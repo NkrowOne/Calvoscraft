@@ -1,0 +1,4 @@
+# Datos dinámicos del servidor Minecraft (mundos, bases de datos, logs, jars descargados)
+/data/
+*.log
+.env
