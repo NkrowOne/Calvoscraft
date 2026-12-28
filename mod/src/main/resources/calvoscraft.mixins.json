@@ -6,6 +6,7 @@
     "BlockAttachedEntityMixin",
     "ChunkGeneratorMixin",
     "CommandsMixin",
+    "ConnectionMixin",
     "FireBlockMixin",
     "SignBlockEntityMixin",
     "FlowingFluidMixin",

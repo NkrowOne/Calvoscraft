@@ -2,7 +2,7 @@ package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import gg.calvos.craft.ciudad.Constructor;
+import gg.calvos.craft.ciudad.Ciudad;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -18,8 +18,8 @@ import org.spongepowered.asm.mixin.Mixin;
 abstract class ChunkGeneratorMixin {
 	@WrapMethod(method = "applyBiomeDecoration")
 	private void calvoscraft$construir(WorldGenLevel nivel, ChunkAccess chunk, StructureManager estructuras, Operation<Void> original) {
-		if (nivel.getLevel().dimension() == Level.OVERWORLD && Constructor.ocupa(chunk.getPos())) {
-			Constructor.construir(nivel, chunk.getPos());
+		if (nivel.getLevel().dimension() == Level.OVERWORLD && Ciudad.ocupa(chunk.getPos())) {
+			Ciudad.construir(nivel, chunk.getPos());
 		} else {
 			original.call(nivel, chunk, estructuras);
 		}
@@ -30,7 +30,7 @@ abstract class ChunkGeneratorMixin {
 		RegistryAccess registros, ChunkGeneratorStructureState estado, StructureManager estructuras, ChunkAccess chunk,
 		StructureTemplateManager plantillas, ResourceKey<Level> dimension, Operation<Void> original
 	) {
-		if (dimension != Level.OVERWORLD || !Constructor.cercaDeCiudad(chunk.getPos())) {
+		if (dimension != Level.OVERWORLD || !Ciudad.cercaDeCiudad(chunk.getPos())) {
 			original.call(registros, estado, estructuras, chunk, plantillas, dimension);
 		}
 	}

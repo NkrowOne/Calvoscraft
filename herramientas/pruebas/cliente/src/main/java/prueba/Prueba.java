@@ -43,9 +43,13 @@ public class Prueba implements ClientModInitializer {
       case "hueco" -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId,Integer.parseInt(a),0,net.minecraft.world.inventory.ContainerInput.PICKUP,mc.player);
       case "mano" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(a));
       case "inv" -> { var sb=new StringBuilder("inv "); for(int i=0;i<36;i++){var s=mc.player.getInventory().getItem(i); if(!s.isEmpty())sb.append(i+":"+s+" ");} log(sb.toString()); }
+      case "ventana" -> { var sb=new StringBuilder("ventana "+mc.gui.screen()+": "); recorre(mc.gui.screen(), w->{ if(w instanceof net.minecraft.client.gui.components.AbstractWidget q) sb.append("[").append(q.getClass().getSimpleName()).append(" ").append(q.getMessage().getString()).append("] "); }); log(sb.toString()); }
+      case "boton" -> { boolean[] ya={false}; recorre(mc.gui.screen(), w->{ if(!ya[0] && w instanceof net.minecraft.client.gui.components.AbstractButton q && q.getMessage().getString().contains(a)){ ya[0]=true; q.onPress(new net.minecraft.client.input.KeyEvent(257,0,0)); } }); log("boton "+a+" "+ya[0]); }
+      case "escribe" -> { int[] n={Integer.parseInt(a.split(" ",2)[0])}; String t=a.split(" ",2)[1]; recorre(mc.gui.screen(), w->{ if(w instanceof net.minecraft.client.gui.components.EditBox q && n[0]--==0) q.setValue(t); }); }
       case "fin" -> mc.stop();
       default -> log("?? "+l);
     }
     log("> "+l);
   }
+  static void recorre(Object o, java.util.function.Consumer<Object> f){ if(o==null) return; f.accept(o); if(o instanceof net.minecraft.client.gui.components.events.ContainerEventHandler c) for(var h: java.util.List.copyOf(c.children())) recorre(h,f); }
 }

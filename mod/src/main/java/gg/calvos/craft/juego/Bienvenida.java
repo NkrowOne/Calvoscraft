@@ -1,8 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.ciudad.CalvosEnlaces;
-import gg.calvos.craft.ciudad.Constructor;
+import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashSet;
 import java.util.Set;
@@ -37,7 +36,7 @@ public final class Bienvenida {
 			String b = p.getY() == 64
 				? lado == 0 ? "sea_lantern" : lado == 1 ? "chiseled_polished_blackstone" : lado == 4 ? "gold_block" : "polished_blackstone_bricks"
 				: lado == 4 || p.getY() == 70 ? "barrier" : "air";
-			limbo.setBlock(p, Constructor.bloque(b), 2);
+			limbo.setBlock(p, Boceto.bloque("minecraft:" + b), 2);
 		}
 	}
 
@@ -70,8 +69,8 @@ public final class Bienvenida {
 		Parcelas.recordar(j.getUUID(), nombre);
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido al servidor de &b&lCalvos Inc." : "&fOtra vez por aquí, &e" + nombre)));
-		j.connection.send(new ClientboundSetTitleTextPacket(Component.literal(Texto.LOGO)));
+		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fOtra vez por aquí, &b" + nombre)));
+		j.connection.send(new ClientboundSetTitleTextPacket(Texto.logo()));
 		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa.
 		j.sendSystemMessage(Component.literal("§f§a§i§r§x§a§e§r§o"));
 		if (nuevo) {
@@ -82,14 +81,8 @@ public final class Bienvenida {
 			}) {
 				j.getInventory().add(i);
 			}
-			j.sendSystemMessage(Texto.aviso("&eTe he dejado herramientas y pan. Lo primero, tu terreno:"));
-			j.sendSystemMessage(Texto.boton("  &a&l[ CONSEGUIR MI PARCELA ]", "/parcela", "&7Gratis y protegida"));
+			Ventanas.bienvenida(j);
 		}
-		j.sendSystemMessage(
-			Texto.boton("  &e[Ayuda] ", "/ayuda", "&7Todos los comandos")
-				.append(Texto.enlace("&9[Discord] ", CalvosEnlaces.DISCORD))
-				.append(Texto.enlace("&b[Web]", CalvosEnlaces.WEB))
-		);
 		Discord.ivy((nuevo ? "🆕 **" + nombre + "** ha entrado por primera vez. Un calvo más" : "🟢 **" + nombre + "** ha entrado"));
 	}
 }

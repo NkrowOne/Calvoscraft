@@ -44,7 +44,7 @@ def estanque(cx, cz, r):
                 L.pon(x, n, z, "lily_pad")
         elif q <= r + 1.3:
             if rng.random() < 0.3:
-                L.pon(x, s(x, z), z, rng.choice(["mossy_cobblestone", "cobblestone", "gravel"]))
+                L.pon(x, s(x, z), z, rng.choice(["mossy_cobblestone", "sand", "gravel"]))
             elif rng.random() < 0.4:
                 alta(x, z, rng.choice(["tall_grass", "large_fern"]))
 
@@ -170,24 +170,32 @@ def zona_laberinto(cx, cz):
     L.pon(cx, y0 + 2, cz, "lantern[hanging=false]")
 
 
-def zona_ruinas(cx, cz):
-    for i in range(10):
-        a = i * math.tau / 10
-        x, z = round(cx + 10 * math.cos(a)), round(cz + 10 * math.sin(a))
-        h = rng.choice([2, 3, 5, 7, 7])
-        y = s(x, z)
-        for j in range(1, h + 1):
-            for dx in (0, 1):
-                for dz_ in (0, 1):
-                    L.pon(x + dx, y + j, z + dz_, pz.mezcla(rng, [("mossy_stone_bricks", 4), ("stone_bricks", 3), ("cracked_stone_bricks", 2), ("mossy_cobblestone", 1)]))
-        if h == 7:
-            for dx in range(-1, 3):
-                for dz_ in range(-1, 3):
-                    L.si_libre(x + dx, y + h + 1, z + dz_, "stone_brick_slab[type=bottom]")
-    for x, z in disco(cx, cz, 6):
-        if rng.random() < 0.7:
-            pintar(x, z, rng.choice(["mossy_cobblestone", "stone_bricks", "moss_block", "cobblestone"]))
-    pz.arbol(L, cx, s(cx, cz) + 1, cz, "florido", 9, 4.6, rng, 4)
+def zona_deporte(cx, cz):
+    """Campo de fútbol."""
+    n = nivel[round(cx / 40), round(cz / 40)]
+    for x in range(cx - 15, cx + 16):
+        for z in range(cz - 15, cz + 16):
+            a, b = idx(x, z)
+            i, k = x - cx, z - cz
+            campo = abs(i) <= 10
+            for y in range(n - 3, n):
+                L.pon(x, y, z, "dirt")
+            for y in range(n + 1, n + 9):
+                L.pon(x, y, z, "air")
+            linea = campo and (abs(i) == 10 or abs(k) == 14 or k == 0 or 3.4 < math.hypot(i, k) <= 4.3 or abs(i) == 5 and abs(k) >= 10 or abs(k) == 10 and abs(i) <= 5)
+            L.pon(x, n, z, "white_concrete" if linea and abs(k) <= 14 else ("green_concrete_powder" if (k // 3) % 2 else "green_concrete") if campo and abs(k) <= 14 else "terracotta" if abs(i) <= 12 else "grass_block")
+            SUELO[a, b], ocupado[a, b] = n, True
+    for sg in (-1, 1):
+        for i in range(-3, 4):
+            for y in range(1, 4):
+                if abs(i) == 3 or y == 3:
+                    L.pon(cx + i, n + y, cz + sg * 14, "white_concrete")
+                L.pon(cx + i, n + y, cz + sg * 15, "iron_bars")
+        for k in range(-9, 10):
+            for q in range(3):
+                L.pon(cx + sg * (13 + q), n + 1 + q, cz + k, "light_gray" + f"_concrete_stairs[facing={'east' if sg > 0 else 'west'},half=bottom,shape=straight]")
+                for y in range(1, 1 + q):
+                    L.pon(cx + sg * (13 + q), n + y, cz + k, "white_concrete")
 
 
 def zona_flores(cx, cz):
@@ -206,7 +214,7 @@ def zona_flores(cx, cz):
     pz.arbol(L, cx, s(cx, cz) + 1, cz, "cerezo", 9, 4.8, rng, 4)
 
 
-TIPOS = [zona_estanque, zona_cerezos, zona_prado, zona_bosque, zona_flores, zona_laberinto, zona_otono, zona_huerto, zona_ruinas]
+TIPOS = [zona_estanque, zona_cerezos, zona_prado, zona_bosque, zona_flores, zona_laberinto, zona_otono, zona_huerto, zona_deporte]
 for n_z, (i, j) in enumerate(ZONAS):
     TIPOS[n_z % len(TIPOS)](i * CELDA, j * CELDA)
 
@@ -227,7 +235,7 @@ for i, j in PARCELAS:
                 ocupado[idx(x, z)] = True
     for x in range(x0 + 14, x0 + 18):
         for z in range(z0 + 32, z0 + 35):
-            pintar(x, z, pz.mezcla(rng, SENDA_B))
+            pintar(x, z, "smooth_stone")
             ocupado[idx(x, z)] = True
     a, b = idx(x0, z0)
     ocupado[a:a + 32, b:b + 32] = True
@@ -239,7 +247,7 @@ for k in range(-5, 5):
         for x, z, br in ((c + 3, t + 8, "west"), (t + 8, c + 3, "north")):
             a, b = idx(x, z)
             if not (abs(x) < 101 and abs(z) < 141) and seco(x, z) and not ocupado[a, b] and L.libre(x, s(x, z) + 1, z):
-                pz.farola(L, x, s(x, z) + 1, z, brazo=br)
+                md.farola(L, x, s(x, z) + 1, z, brazo=br)
                 ocupado[a, b] = True
 for lado in (-1, 1):
     for t in range(46, 206, 9):
@@ -249,67 +257,55 @@ for lado in (-1, 1):
             a, b = idx(x, z)
             if seco(x, z) and not ocupado[a, b] and not camino[a, b] and L.libre(x, s(x, z) + 1, z) and abs(t - 66) > 5:
                 if t % 2 == 0:
-                    pz.farola(L, x, s(x, z) + 1, z, brazo="north" if q > 0 else "south")
+                    md.farola(L, x, s(x, z) + 1, z, brazo="north" if q > 0 else "south")
                 elif t > 98:
-                    pz.arbol(L, x, s(x, z) + 1, z, "cerezo" if lado > 0 else "otono", 6, 2.8, rng)
+                    pz.arbol(L, x, s(x, z) + 1, z, "cerezo" if lado > 0 else "roble", 6, 2.8, rng)
                 ocupado[a, b] = True
     for t in range(146, 214, 9):
         z = lado * t
         for x in (-8, 7):
             if t % 2 == 0:
-                pz.farola(L, x, s(x, z) + 1, z, brazo="east" if x < 0 else "west")
+                md.farola(L, x, s(x, z) + 1, z, brazo="east" if x < 0 else "west")
             else:
                 pz.arbol(L, x + (3 if x > 0 else -3), s(x, z) + 1, z, "abedul" if lado > 0 else "florido", 7, 3, rng)
-# Farolas del pueblo.
-for x in (-69, -63, 62, 69):
-    for z in (-46, -37, -24, -12, 11, 24, 37, 46):
-        a, b = idx(x, z)
-        if seco(x, z) and not ocupado[a, b] and L.libre(x, s(x, z) + 1, z):
-            pz.farola(L, x, s(x, z) + 1, z, brazo="east" if abs(x) == 69 and x < 0 or x == 62 else "west")
-            ocupado[a, b] = True
+# Farolas y árboles de las aceras del centro.
+for sx in (-1, 1):
+    for z in (-54, -40, -26, -13, 13, 26, 40, 54):
+        for q, br in ((62, "east"), (70, "west")):
+            x = sx * q if sx > 0 else -q - 1
+            a, b = idx(x, z)
+            if seco(x, z) and L.libre(x, s(x, z) + 1, z):
+                md.farola(L, x, s(x, z) + 1, z, brazo=br if sx > 0 else {"east": "west", "west": "east"}[br])
 
-# Montañas: abetos arriba, robles en las faldas, rocas.
-ma, mb = np.nonzero((mn + ms > 0.3) & ~roca & ~ocupado & ~mojado)
+# Lomas: arboledas sueltas, sin tapar los carteles desde la plaza.
+ma, mb = np.nonzero((loma > 2) & ~ocupado & ~mojado)
 orden = list(range(len(ma)))
 rng.shuffle(orden)
 puestos = []
 for o in orden:
     x, z = int(ma[o]) - R, int(mb[o]) - R
-    if len(puestos) > 130:
+    if len(puestos) > 110:
         break
-    cerca = 5.2 if abs(x) > 50 else 6
-    if any((x - p) ** 2 + (z - q) ** 2 < cerca**2 for p, q in puestos):
-        continue
-    # Nada que tape el título ni el escudo desde la plaza.
-    if abs(x) < 63 and -92 < z < -60 or abs(x) < 47 and 74 < z < 116:
+    tapa = abs(x) < 66 and -95 < z < 0 or abs(x) < 80 and 0 < z < 108 or abs(x) < 13
+    if tapa or any((x - p) ** 2 + (z - q) ** 2 < 42 for p, q in puestos):
         continue
     puestos.append((x, z))
-    pz.abeto(L, x, s(x, z) + 1, z, rng.randint(7, 14), rng) if rng.random() < 0.75 else pz.arbol(L, x, s(x, z) + 1, z, "florido", rng.randint(5, 7), 2.6, rng)
-# Matorral al pie del título y del escudo.
-for x in range(-60, 61):
-    for z in (TZ + 2, TZ + 3, TZ + 4):
-        if rng.random() < 0.4 and seco(x, z) and not ocupado[idx(x, z)] and L.libre(x, s(x, z) + 1, z):
-            L.pon(x, s(x, z) + 1, z, rng.choice(["azalea_leaves", "flowering_azalea_leaves", "oak_leaves"]) + "[persistent=true]")
-# Enredaderas en los riscos.
-for a in range(R - 104, R + 104):
-    for b in range(R - 140, R + 141):
-        if mont[a, b] and rng.random() < 0.10 and SUELO[a, b] > 78:
-            for da, db, cara in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
-                y = int(SUELO[a, b])
-                if y - int(SUELO[a + da, b + db]) >= 4:
-                    for y2 in range(y, y - rng.randint(2, 7), -1):
-                        L.si_libre(a + da - R, y2, b + db - R, f"vine[{cara}=true]")
+    pz.arbol(L, x, s(x, z) + 1, z, rng.choice(["roble", "florido", "abedul", "roble", "oscuro"]), rng.randint(6, 9), rng.uniform(2.8, 4), rng)
+# Setos floridos al pie de los carteles.
+for x in range(-72, 73):
+    for z in (TZ + 2, TZ + 3, CZ - 5, CZ - 4, CZ + 5):
+        if abs(x) < (60 if z < 0 else 72) and rng.random() < 0.55 and not ocupado[idx(x, z)] and L.libre(x, s(x, z) + 1, z):
+            L.pon(x, s(x, z) + 1, z, rng.choice(["azalea_leaves", "flowering_azalea_leaves", "oak_leaves"]))
 
-# Árboles sueltos del pueblo y del campo abierto.
-sueltos = [(-46, -44, "roble", 11, 5.5), (43, 24, "florido", 7, 3), (-43, 24, "florido", 7, 3), (88, -10, "roble", 8, 3.6), (-88, -11, "cerezo", 7, 3.4), (90, 42, "roble", 9, 4),
-           (62, 52, "cerezo", 7, 3.2), (-64, 52, "roble", 8, 3.6), (89, -43, "cerezo", 7, 3.3), (-90, -44, "roble", 9, 4), (45, -20, "cerezo", 6, 2.6), (-44, -21, "cerezo", 6, 2.6), (89, 11, "abedul", 8, 3), (-90, 9, "abedul", 8, 3)]
+sueltos = [(43, 25, "florido", 7, 3), (-43, 25, "roble", 7, 3), (42, -26, "abedul", 7, 2.6), (-42, -26, "roble", 6, 2.6), (36, -44, "roble", 8, 3.6), (-36, -44, "cerezo", 8, 3.6), (36, 44, "cerezo", 7, 3),
+           (22, -44, "florido", 6, 2.6), (-22, -44, "abedul", 7, 2.6), (-101, 34, "roble", 7, 3.4), (-66, 62, "florido", 7, 3), (64, 62, "roble", 7, 3.2), (64, -61, "abedul", 7, 3), (-64, -61, "florido", 7, 3)]
 for x, z, t, h, r in sueltos:
-    if seco(x, z):
-        pz.arbol(L, x, s(x, z) + 1, z, t, h, r, rng, 3 if h > 8 else 0)
+    if seco(x, z) and not ocupado[idx(x, z)]:
+        pz.arbol(L, x, s(x, z) + 1, z, t, h, r, rng, 3 if h > 7 else 0)
 for _ in range(420):
     x, z = rng.randint(-250, 250), rng.randint(-250, 250)
     a, b = idx(x, z)
-    if RAD[a, b] < 228 or ocupado[a, b]:
+    if RAD[a, b] < 230 or ocupado[a, b]:
         continue
     pz.arbol(L, x, s(x, z) + 1, z, rng.choice(["roble", "florido", "abedul"]), rng.randint(5, 8), rng.uniform(2.4, 3.4), rng) if rng.random() < 0.5 else None
 
@@ -330,12 +326,12 @@ for a in range(2 * R):
             alta(x, z, "tall_grass")
         elif q < 0.295:
             planta(x, z, rng.choice(["fern", "bush", "firefly_bush"]))
-        elif q < 0.30 and mont[a, b] and not roca[a, b] and abs(x) > 8:
-            pz.roca(L, x, s(x, z), z, rng.uniform(1.2, 2.2), rng)
 # Luz tenue por el pueblo: que de noche se vea sin llenarlo todo de farolas.
 for a in range(R - 104, R + 104, 9):
     for b in range(R - 60, R + 61, 9):
         L.si_libre(a - R, int(SUELO[a, b]) + 3, b - R, "light[level=9]")
+
+exec((Path(__file__).parent / "detalles.py").read_text())
 
 # Paseos de los vecinos: bucles de puntos (x, y, z) a paso de medio bloque.
 def bucle(puntos):
@@ -348,11 +344,17 @@ def bucle(puntos):
 
 
 meta["_paseos"] = [
-    bucle([(39.2 * math.cos(math.radians(g)), 39.2 * math.sin(math.radians(g))) for g in range(0, 360, 6)]),
-    bucle([(41 * math.cos(math.radians(-g)), 41 * math.sin(math.radians(-g))) for g in range(0, 360, 6)]),
-    bucle([(25 * math.cos(math.radians(g)), 25 * math.sin(math.radians(g))) for g in (-95, -85, 95, 85)] if False else [(3, -26), (3, -40), (-3, -40), (-3, -26)]),
-    bucle([(65, -46), (65, -11), (68, -11), (68, -46)]),
-    bucle([(-65, 46), (-65, 11), (-68, 11), (-68, 46)]),
+    bucle([(42 * math.cos(math.radians(g)), 42 * math.sin(math.radians(g))) for g in range(0, 360, 6)]),
+    bucle([(39.6 * math.cos(math.radians(-g)), 39.6 * math.sin(math.radians(-g))) for g in range(0, 360, 6)]),
+    bucle([(2.5, 25), (2.5, 44), (-2.5, 44), (-2.5, 25)]),
+    bucle([(2.5, -24), (2.5, -52), (-2.5, -52), (-2.5, -24)]),
+    bucle([(61.3, -56), (61.3, -13), (70.6, -13), (70.6, -56)]),
+    bucle([(61.3, 13), (61.3, 56), (70.6, 56), (70.6, 13)]),
+    bucle([(-61.3, -56), (-61.3, -13), (-70.6, -13), (-70.6, -56)]),
+    bucle([(-61.3, 13), (-61.3, 56), (-70.6, 56), (-70.6, 13)]),
+    bucle([(46, 7.6), (60, 7.6), (60, 7), (46, 7)]),
+    bucle([(-74, -7.4), (-98, -7.4), (-98, -8), (-74, -8)]),
+    bucle([(11 * math.cos(math.radians(g)), 4 + 9 * math.sin(math.radians(g))) for g in range(0, 360, 15)]),
 ]
 for camino_v in meta.pop("_paseos"):
     lista = []

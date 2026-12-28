@@ -2,7 +2,7 @@ package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import gg.calvos.craft.ciudad.Constructor;
+import gg.calvos.craft.ciudad.Ciudad;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -27,7 +27,7 @@ abstract class NoiseBasedChunkGeneratorMixin {
 		ChunkAccess chunk, Blender mezcla, NoiseChunk ruido, RandomState azar, BiomeManager biomas, WorldGenRegion region, MaterialRule regla, Operation<Void> original
 	) {
 		boolean overworld = this.generatorSettings().value().seaLevel() == 63;
-		if (!overworld || !Constructor.ocupa(chunk.getPos())) {
+		if (!overworld || !Ciudad.ocupa(chunk.getPos())) {
 			original.call(chunk, mezcla, ruido, azar, biomas, region, regla);
 		}
 	}

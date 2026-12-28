@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Vida;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -147,6 +148,12 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			if (e.entityTags().contains(Vida.VECINO)) {
+				if (mano == InteractionHand.MAIN_HAND && golpe == null && j instanceof ServerPlayer sp) {
+					Ivy.charlar(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e instanceof Player || puede(j, nivel, e.blockPosition())) {
 				return InteractionResult.PASS;
 			}
@@ -157,7 +164,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (e.entityTags().contains(Ivy.ETIQUETA)) {
+			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {
 				return InteractionResult.FAIL;
 			}
 			return e instanceof Player || puede(j, nivel, e.blockPosition()) ? InteractionResult.PASS : InteractionResult.FAIL;

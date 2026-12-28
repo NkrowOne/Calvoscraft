@@ -1,6 +1,8 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Vida;
+import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Bienvenida;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
@@ -46,6 +48,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		if (FabricLoader.getInstance().isModLoaded("polymer-resource-pack")) {
 			PaqueteRecursos.registrar();
 		}
+		Vida.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
 		Discord.registrar();
@@ -63,10 +66,13 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			Vaciado.tick(s.overworld());
 			Portales.tick(s);
+			Acceso.tick(s);
 			Bienvenida.tick(s);
+			Vida.tick(s.overworld());
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> {
 			Bienvenida.salir(red.player);
+			Acceso.olvidar(red.player.getUUID());
 			Portales.olvidar(red.player.getUUID());
 		});
 	}
@@ -78,6 +84,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			s.overworld().getWorldBorder().setSize(BORDE_MUNDO);
 		}
 		Bienvenida.crearLimbo(s);
+		Vida.preparar(s.overworld());
 		s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:respawn_radius 0");
 		Discord.ivy("✅ CalvosCraft está en marcha: `calvos.gg`");
 		LOG.info("CalvosCraft listo: {} parcelas, {} libres", Plano.PARCELAS.size(), Parcelas.libres());

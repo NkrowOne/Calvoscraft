@@ -10,9 +10,6 @@ import net.minecraft.network.chat.Style;
 
 /** Textos con códigos «&» para no escribir componentes a mano. */
 public final class Texto {
-	/** Insignia del logo en la fuente del paquete de recursos. */
-	public static final String INSIGNIA = "\uE001";
-	public static final String LOGO = "\uE000";
 
 	private Texto() {
 	}
@@ -41,8 +38,13 @@ public final class Texto {
 		return raiz;
 	}
 
+	/** El logo dibujado; si el jugador no ha cargado los gráficos del servidor, en letras. */
+	public static MutableComponent logo() {
+		return Component.translatableWithFallback("calvoscraft.logo", "§6§lCALVOS§f§lCRAFT");
+	}
+
 	public static MutableComponent aviso(String texto) {
-		return Component.literal(INSIGNIA + " ").append(de(texto));
+		return Component.empty().append(Component.translatableWithFallback("calvoscraft.insignia", "§6§lCC §8» ")).append(de(texto));
 	}
 
 	public static MutableComponent boton(String texto, String comando, String ayuda) {

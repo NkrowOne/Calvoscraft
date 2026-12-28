@@ -1,12 +1,18 @@
 {
   "providers": [
     {
+      "type": "space",
+      "advances": {
+        "\ue003": -1
+      }
+    },
+    {
       "type": "bitmap",
       "file": "calvoscraft:font/logo.png",
       "ascent": 28,
       "height": 48,
       "chars": [
-        "\ue000"
+        "\ue000\ue002"
       ]
     },
     {

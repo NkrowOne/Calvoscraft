@@ -19,7 +19,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -45,7 +44,7 @@ public final class Comandos {
 	}
 
 	public static void registrar(CommandDispatcher<CommandSourceStack> d) {
-		d.register(literal("ayuda").executes(c -> con(c, (j, x) -> ayuda(j))));
+		d.register(literal("ayuda").executes(c -> con(c, (j, x) -> Ventanas.ayuda(j))));
 		d.register(literal("menu").executes(c -> con(c, (j, x) -> MenuIvy.abrir(j))));
 		d.register(literal("ciudad").executes(c -> con(c, (j, x) -> Bienvenida.alSpawn(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
@@ -56,6 +55,7 @@ public final class Comandos {
 			literal("parcela")
 				.executes(c -> con(c, (j, x) -> miParcela(j)))
 				.then(literal("elegir").executes(c -> con(c, (j, x) -> elegir(j))))
+				.then(literal("sotano").executes(c -> con(c, (j, x) -> sotano(j))))
 				.then(literal("info").executes(c -> con(c, (j, x) -> info(j))))
 				.then(literal("visitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::visitar))))
 				.then(
@@ -108,9 +108,18 @@ public final class Comandos {
 		Parcelas.recordar(j.getUUID(), nombre);
 		Parcelas.asignar(p, j.getUUID());
 		Carteles.escribir(ciudad(), p, nombre);
-		j.sendSystemMessage(Texto.aviso("&a¡La parcela &e" + p.id() + " &aes tuya! Todo el césped, de abajo a arriba. Solo tú puedes tocarla."));
-		j.sendSystemMessage(Texto.sugerir("  &b[Añadir a un amigo]", "/parcela amigo añadir ", "&7Para construir juntos"));
+		j.sendSystemMessage(Texto.aviso("&a¡La parcela &e" + p.id() + " &aes tuya! ").append(Texto.boton("&7Menú: &e/ayuda", "/ayuda", "&7Abrir el menú")));
 		Discord.ivy("🏠 **" + nombre + "** se ha quedado la parcela " + p.id());
+	}
+
+	private static void sotano(ServerPlayer j) {
+		Plano.Parcela p = Parcelas.de(j.getUUID());
+		if (p == null) {
+			j.sendSystemMessage(Texto.aviso("&cAún no tienes parcela. ").append(Texto.boton("&a[Dame una]", "/parcela", "&7Tu terreno gratis")));
+			return;
+		}
+		ir(j, p);
+		Sotano.hacer(j, ciudad(), p);
 	}
 
 	private static Plano.Parcela aqui(ServerPlayer j) {
@@ -221,28 +230,6 @@ public final class Comandos {
 		}
 		if (puesto == 1) {
 			j.sendSystemMessage(Texto.de("  &7Nadie ha perdido el pelo todavía."));
-		}
-	}
-
-	private static void ayuda(ServerPlayer j) {
-		String[][] lineas = {
-			{"/menu", "el menú de Ivy: regalo diario, cura y viajes"},
-			{"/parcela", "tu terreno: lo consigues o vuelves a él"},
-			{"/parcela elegir", "quedarte la parcela libre en la que estás"},
-			{"/parcela amigo añadir ", "dejar que alguien construya contigo"},
-			{"/parcela visitar ", "ver la parcela de otro"},
-			{"/ciudad", "volver a la plaza"},
-			{"/salvaje", "aparecer en un sitio al azar del mundo"},
-			{"/sethome ", "guardar un sitio, y /home para volver"},
-			{"/tpa ", "pedir ir con un amigo"},
-			{"/calvas", "quién ha matado más"},
-			{"/skin set mojang skin ", "ponerte la skin de otro nombre"},
-			{"/discord", "la comunidad"},
-		};
-		j.sendSystemMessage(Texto.aviso("&6&lAYUDA &7(haz clic en un comando)"));
-		for (String[] l : lineas) {
-			MutableComponent c = Texto.sugerir(" &e" + l[0].trim(), l[0], "&7Clic para escribirlo");
-			j.sendSystemMessage(c.append(Texto.de(" &8» &7" + l[1])));
 		}
 	}
 }

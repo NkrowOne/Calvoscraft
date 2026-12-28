@@ -31,15 +31,25 @@ def glifo(img):
 
 
 def fuentes():
-    guardar(glifo(a_ancho(512).quantize(256).convert("RGBA")), RES / "calvoscraft/textures/font/logo.png")
+    # Un glifo no puede pasar de 256 píxeles: el logo va en dos mitades, unidas con un espacio de -1.
+    logo = a_ancho(500).quantize(256).convert("RGBA")
+    mitades = [glifo(logo.crop((x, 0, x + 250, logo.height))) for x in (0, 250)]
+    for x, m in zip((0, 250), mitades):
+        logo.paste(m, (x, 0))
+    guardar(logo, RES / "calvoscraft/textures/font/logo.png")
     guardar(glifo(a_ancho(160)), RES / "calvoscraft/textures/font/badge.png")
     fuente = {"providers": [
-        {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 28, "height": 48, "chars": ["\ue000"]},
+        {"type": "space", "advances": {"\ue003": -1}},
+        {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 28, "height": 48, "chars": ["\ue000\ue002"]},
         {"type": "bitmap", "file": "calvoscraft:font/badge.png", "ascent": 9, "height": 11, "chars": ["\ue001"]},
     ]}
     ruta = RES / "minecraft/font/default.json"
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(json.dumps(fuente, indent=2) + "\n")
+    # Quien no haya cargado los gráficos verá en su lugar el texto de reserva que manda el servidor.
+    ruta = RES / "calvoscraft/lang/en_us.json"
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(json.dumps({"calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.insignia": "\ue001 "}, indent=2) + "\n")
 
 
 def menu():
