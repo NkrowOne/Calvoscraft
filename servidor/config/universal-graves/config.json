@@ -84,8 +84,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>",
-          "<red><lang:'text.graves.break_time':'<white>${break_time}'>"
+          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>"
         ]
       },
       "alt": {
@@ -94,8 +93,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.not_protected'>",
-          "<red><lang:'text.graves.break_time':'<white>${break_time}'>"
+          "<blue><lang:'text.graves.not_protected'>"
         ]
       }
     },
@@ -106,8 +104,7 @@
           "<dark_gray>[<white>${player}</>]</> ${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>",
-          "<red><lang:'text.graves.break_time':'<white>${break_time}'>"
+          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>"
         ]
       },
       "alt": {
@@ -116,8 +113,7 @@
           "<dark_gray>[<white>${player}</>]</> ${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.not_protected'>",
-          "<red><lang:'text.graves.break_time':'<white>${break_time}'>"
+          "<blue><lang:'text.graves.not_protected'>"
         ]
       }
     },
@@ -128,8 +124,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>",
-          "<red><lang:'text.graves.break_time':'<white>${break_time}'>"
+          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>"
         ]
       },
       "alt": {
@@ -138,8 +133,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.not_protected'>",
-          "<red><lang:'text.graves.break_time':'<white>${break_time}'>"
+          "<blue><lang:'text.graves.not_protected'>"
         ]
       }
     },
@@ -295,7 +289,7 @@
     },
     "back_button": {
       "icon": "minecraft:structure_void",
-      "text": "<red><lang:'text.graves.gui.quick_pickup'>"
+      "text": "<red>Volver"
     },
     "bar": {
       "icon": "minecraft:white_stained_glass_pane",
@@ -303,20 +297,24 @@
     }
   },
   "text": {
-    "grave_created": "<white><lang:'text.graves.created_at':'<yellow>${position}':'<gray>${world}':'<red>${break_time}'>",
+    "grave_created": "<white><lang:'text.graves.created_at':'<yellow>${position}':'<gray>${world}'>",
     "protection_ended": "<red><lang:'text.graves.no_longer_protected':'<gold>${position}':'<white>${world}':'<yellow>${item_count}'>",
     "grave_expired": "<red><lang:'text.graves.expired':'<gold>${position}':'<white>${world}':'<yellow>${item_count}'>",
     "grave_broken": "<gray><lang:'text.graves.somebody_broke':'<white>${position}':'<white>${world}':'<white>${item_count}'>",
     "grave_access_payment_no_access": "<red><lang:'text.graves.grave_unlock_payment.no_access'>",
     "grave_payment_accepted": "<white><lang:'text.graves.grave_unlock_payment.accepted'>",
     "grave_payment_failed": "<red><lang:'text.graves.grave_unlock_payment.failed':'<yellow>${cost}'>",
-    "years_suffix": "y",
-    "days_suffix": "d",
-    "hours_suffix": "h",
-    "minutes_suffix": "m",
-    "seconds_suffix": "s",
+    "years_suffix": " a ",
+    "days_suffix": " d ",
+    "hours_suffix": " h ",
+    "minutes_suffix": " min ",
+    "seconds_suffix": " s",
     "infinity": "∞",
-    "date_format": "dd.MM.yyyy, HH:mm",
-    "world_names": {}
+    "date_format": "dd/MM/yyyy HH:mm",
+    "world_names": {
+      "minecraft:overworld": "Mundo",
+      "minecraft:the_nether": "Nether",
+      "minecraft:the_end": "End"
+    }
   }
 }

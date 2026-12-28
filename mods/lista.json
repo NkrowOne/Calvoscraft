@@ -2,19 +2,37 @@
   "minecraft": "26.3",
   "fabric_loader": "0.20.1",
   "mods": {
-    "fabric-api": "ambos", "fabric-language-kotlin": "servidor", "polymer": "servidor",
-    "easyauth": "servidor", "vanish": "servidor", "skinrestorer": "servidor",
-    "luckperms": "servidor", "ledger": "servidor", "worldedit": "servidor",
-    "solstice-essentials": "servidor", "universal-graves": "servidor",
-    "terralith": "servidor", "nullscape": "servidor", "explorify": "servidor", "structory": "servidor",
-    "towns-and-towers": "servidor", "dungeons-and-taverns": "servidor",
-    "polydecorations": "servidor", "polydex": "servidor",
-    "leaves-be-gone": "servidor", "fallingtree": "servidor", "audioplayer": "servidor",
-    "ferrite-core": "ambos", "lithium": "ambos", "spark": "servidor", "chunky": "servidor",
-    "simple-voice-chat": "ambos", "emotecraft": "ambos",
-    "sodium": "cliente", "iris": "cliente", "modmenu": "cliente", "entityculling": "cliente",
-    "xaeros-minimap": "cliente", "xaeros-world-map": "cliente",
-    "jei": "cliente", "jade": "cliente", "appleskin": "cliente", "mouse-tweaks": "cliente",
-    "not-enough-animations": "cliente", "litematica": "cliente"
+    "base y rendimiento": {
+      "fabric-api": "ambos", "fabric-language-kotlin": "servidor", "polymer": "servidor",
+      "ferrite-core": "ambos", "lithium": "ambos", "cloth-config": "ambos"
+    },
+    "cuentas": {
+      "easyauth": "servidor", "skinrestorer": "servidor"
+    },
+    "administración": {
+      "luckperms": "servidor", "ledger": "servidor", "vanish": "servidor", "worldedit": "servidor",
+      "chunky": "servidor", "spark": "servidor"
+    },
+    "mundo y mazmorras": {
+      "terralith": "servidor", "nullscape": "servidor",
+      "dungeons-and-taverns": "servidor", "towns-and-towers": "servidor", "explorify": "servidor",
+      "structory": "servidor", "mns-moogs-nether-structures": "servidor"
+    },
+    "decoración": {
+      "polydecorations": "servidor", "polydex": "servidor"
+    },
+    "comodidad": {
+      "solstice-essentials": "servidor", "universal-graves": "servidor", "fallingtree": "servidor"
+    },
+    "social": {
+      "simple-voice-chat": "ambos", "audioplayer": "servidor", "emotecraft": "ambos", "sit": "servidor"
+    },
+    "cliente": {
+      "sodium": "cliente", "iris": "cliente", "entityculling": "cliente", "modmenu": "cliente",
+      "configured-defaults": "cliente",
+      "xaeros-minimap": "cliente", "xaeros-world-map": "cliente",
+      "jei": "cliente", "jade": "cliente", "appleskin": "cliente", "mouse-tweaks": "cliente",
+      "not-enough-animations": "cliente", "litematica": "cliente"
+    }
   }
 }

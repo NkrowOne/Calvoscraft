@@ -1,0 +1,7 @@
+{
+  "mods_button_style": "icon",
+  "game_menu_button_style": "icon",
+  "count_libraries": false,
+  "update_checker": false,
+  "button_update_badge": false
+}
