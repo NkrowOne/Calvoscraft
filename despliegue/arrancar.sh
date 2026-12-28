@@ -50,17 +50,6 @@ ajustar() {
 	cp $S/server-icon.png $D/server-icon.png
 }
 
-# Los paquetes de datos nuestros son siempre los de la imagen; los que ya no trae, se quitan.
-datos() {
-	local n destino=$D/world/datapacks lista=$REF/datapacks
-	mkdir -p "$destino"
-	if [[ -f $lista ]]; then
-		while IFS= read -r n; do [[ -n $n ]] && rm -rf "${destino:?}/$n"; done < "$lista"
-	fi
-	ls $S/datapacks > "$lista"
-	cp -r $S/datapacks/. "$destino/"
-}
-
 # Memoria para Java: lo que diga MEMORIA_JAVA_MB o, si no, una parte de la del contenedor.
 memoria() {
 	local limite
@@ -72,6 +61,7 @@ memoria() {
 # Espera a que el servidor responda y entonces da permiso de administrador a ADMINS.
 # Si Minecraft falla al arrancar (por ejemplo, LuckPerms no ha podido bajar sus librerías) se queda
 # colgado sin cerrarse: aquí se cierra para que el alojamiento lo vuelva a intentar.
+# Después sigue comprobando que conteste.
 vigilar() {
 	local n
 	sleep 20
@@ -84,6 +74,16 @@ vigilar() {
 	done
 	for n in ${ADMINS//,/ }; do
 		if [[ $n =~ ^[A-Za-z0-9_]{3,16}$ ]]; then orden "op $n"; fi
+	done
+	# Si lleva cinco minutos sin contestar, está colgado: se cierra para que vuelva a arrancar solo.
+	local fallos=0
+	while sleep 30 && kill -0 $java 2>/dev/null; do
+		if salud >/dev/null 2>&1; then fallos=0; else fallos=$((fallos + 1)); fi
+		if (( fallos >= 10 )); then
+			decir "El servidor lleva cinco minutos sin contestar. Lo cierro para que arranque de nuevo."
+			kill -KILL $java
+			return
+		fi
 	done
 }
 
@@ -105,7 +105,6 @@ trap cerrar TERM INT
 
 mkdir -p $REF
 configurar
-datos
 [[ -p /run/calvoscraft/consola ]] || mkfifo -m 600 /run/calvoscraft/consola
 exec 3<>/run/calvoscraft/consola
 
@@ -116,6 +115,9 @@ OPCIONES=(
 	-XX:+UseCompactObjectHeaders
 	-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
 )
+
+# Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
+[[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")
 
 while (( ! parar )); do
 	ajustar

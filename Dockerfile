@@ -33,14 +33,13 @@ RUN . /tmp/versiones && mkdir /servidor && cd /servidor \
  && java -jar /tmp/instalador.jar server -dir /servidor -mcversion "$MINECRAFT" -loader "$FABRIC" -downloadMinecraft \
  && java -DbundlerRepoDir=/servidor -DbundlerMainClass= -jar server.jar
 
-# 4. Lo nuestro. datapacks/ es opcional: la imagen se construye igual si desaparece.
+# 4. Lo nuestro
 FROM python:3.13-alpine AS propio
 COPY . /repo
-RUN mkdir -p /propio/datapacks && cd /repo \
+RUN mkdir -p /propio/bin && cd /repo \
  && cp -r servidor/config /propio/config \
  && cp despliegue/server.properties assets/server-icon.png /propio/ \
- && if [ -d datapacks ]; then cp -r datapacks/. /propio/datapacks/; fi \
- && mkdir /propio/bin && cp despliegue/arrancar.sh /propio/bin/arrancar \
+ && cp despliegue/arrancar.sh /propio/bin/arrancar \
  && cp despliegue/salud.sh /propio/bin/salud && cp despliegue/orden.sh /propio/bin/orden \
  && chmod 755 /propio/bin/*
 
@@ -54,7 +53,7 @@ COPY --from=propio /propio /servidor
 # Aquí va la consola del servidor (ver despliegue/orden.sh).
 RUN mkdir -m 777 /run/calvoscraft
 WORKDIR /data
-EXPOSE 25565/tcp 24454/udp
+EXPOSE 25565/tcp 24454/udp 19132/tcp 19132/udp
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=4 CMD ["salud"]
 ENTRYPOINT ["arrancar"]

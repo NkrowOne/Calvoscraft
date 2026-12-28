@@ -8,14 +8,15 @@
     "CommandsMixin",
     "ConnectionMixin",
     "FireBlockMixin",
-    "SignBlockEntityMixin",
     "FlowingFluidMixin",
     "NaturalSpawnerMixin",
     "NoiseBasedChunkGeneratorMixin",
     "PistonStructureResolverMixin",
     "RandomStateMixin",
     "ServerExplosionMixin",
-    "ServerRecipeBookMixin"
+    "ServerRecipeBookMixin",
+    "SignBlockEntityMixin",
+    "TicketStorageMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -3,7 +3,6 @@
 !mod
 !mods/mods.lock.json
 !servidor/config
-!datapacks
 !assets/server-icon.png
 !despliegue
 mod/build

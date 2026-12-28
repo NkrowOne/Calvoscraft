@@ -14,13 +14,13 @@ En TCP no puede ser el mismo número que el puerto de Java.
 
 ## Cambiar puerto o dirección sin tocar archivos
 
-Son opciones de arranque de Java (en la imagen `itzg/minecraft-server`, dentro de `JVM_OPTS`):
+La dirección pública se pone con la variable `IP_PUBLICA`. Lo demás son opciones de arranque de Java y van en la variable `OPCIONES_JAVA`:
 
 | Opción | Para qué |
 |---|---|
 | `-DgeyserUdpPort=19132` | Puerto de Bedrock dentro del servidor (TCP y UDP) |
 | `-DgeyserWebrtcPort=19150` | Solo si el UDP va por otro puerto |
-| `-DgeyserAdvertiseAddresses=ip:puerto` | Dirección UDP pública, si es distinta de la interna |
+| `-DgeyserAdvertiseAddresses=ip:puerto` | Dirección UDP pública. Es lo que pone `IP_PUBLICA`; solo hace falta aquí si el puerto cambia |
 | `-DgeyserSignalingMode=nxs` | Si no hay TCP: usa un servicio externo gratuito (Warden) y basta el UDP. Sin probar |
 
 Con el modo `nxs` los jugadores entran con la dirección que Geyser escribe en el registro al arrancar.
