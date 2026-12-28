@@ -1,0 +1,10 @@
+*
+!mod
+!modpack
+!mods/mods.lock.json
+!web
+mod/.gradle
+mod/build
+modpack/dist
+web/descargas
+**/__pycache__
