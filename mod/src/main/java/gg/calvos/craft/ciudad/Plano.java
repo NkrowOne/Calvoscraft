@@ -14,11 +14,8 @@ import net.minecraft.util.Mth;
 public final class Plano {
 	/** Altura del terreno en el borde de la ciudad, donde se funde con el mundo. */
 	public static final int SUELO = 72;
-	public static final int LADO_PARCELA = 32;
-	public static final int CELDA = 40;
-	public static final int CELDAS = 5;
-	/** Fin de la cuadrícula de calles; a partir de aquí empieza la muralla. */
-	public static final int BORDE = CELDA * CELDAS + CELDA / 2;
+	/** Fin de la cuadrícula de calles; a partir de aquí empieza el muro. */
+	public static final int BORDE = 220;
 	public static final int MURALLA = BORDE + 5;
 	/** Hasta aquí llega el boceto de la ciudad. */
 	public static final int LLANO = 256;
@@ -27,28 +24,43 @@ public final class Plano {
 
 	public static final BlockPos SPAWN = spawn();
 
+	/** Cada jugador puede tener una de cada tamaño, y se consiguen en este orden. */
+	public enum Tamano {
+		PEQUENA("pequeña", 0), MEDIANA("mediana", 1500), GRANDE("grande", 6000);
+
+		public final String nombre;
+		/** En monedas; la primera es un regalo. */
+		public final int precio;
+
+		Tamano(String nombre, int precio) {
+			this.nombre = nombre;
+			this.precio = precio;
+		}
+	}
+
 	/** {@code y} es la altura del césped. */
-	public record Parcela(int id, int minX, int y, int minZ) {
+	public record Parcela(int id, Tamano tamano, int minX, int y, int minZ, int lado) {
 		public int maxX() {
-			return this.minX + LADO_PARCELA - 1;
+			return this.minX + this.lado - 1;
 		}
 
 		public int maxZ() {
-			return this.minZ + LADO_PARCELA - 1;
+			return this.minZ + this.lado - 1;
 		}
 
 		public BlockPos cartel() {
-			return new BlockPos(this.minX + LADO_PARCELA / 2, this.y + 1, this.maxZ() + 1);
+			return new BlockPos(this.minX + this.lado / 2, this.y + 1, this.maxZ() + 1);
 		}
 
-		/** Punto de llegada: en la acera sur, junto al cartel y mirando a la parcela. */
+		/** Punto de llegada: al sur, junto al cartel y mirando a la parcela. */
 		public BlockPos entrada() {
-			BlockPos p = this.cartel().offset(-2, 0, 2);
+			BlockPos p = this.cartel().offset(-1, 0, 1);
 			return p.atY(Boceto.pisar(p.getX(), p.getY(), p.getZ()));
 		}
 	}
 
-	private static final Parcela[][] POR_CELDA = new Parcela[CELDAS * 2 + 1][CELDAS * 2 + 1];
+	/** Parcela de cada columna de la ciudad, o null. */
+	private static final Parcela[] POR_COLUMNA = new Parcela[4 * BORDE * BORDE];
 	public static final List<Parcela> PARCELAS = crear();
 
 	private Plano() {
@@ -63,8 +75,14 @@ public final class Plano {
 		List<Parcela> lista = new ArrayList<>();
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("parcelas")) {
 			JsonObject o = e.getAsJsonObject();
-			Parcela p = new Parcela(o.get("id").getAsInt(), o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
-			POR_CELDA[Math.floorDiv(p.minX + CELDA / 2, CELDA) + CELDAS][Math.floorDiv(p.minZ + CELDA / 2, CELDA) + CELDAS] = p;
+			Parcela p = new Parcela(
+				o.get("id").getAsInt(), Tamano.values()[o.get("t").getAsInt()], o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt(), o.get("l").getAsInt()
+			);
+			for (int x = p.minX; x <= p.maxX(); x++) {
+				for (int z = p.minZ; z <= p.maxZ(); z++) {
+					POR_COLUMNA[(x + BORDE) * 2 * BORDE + z + BORDE] = p;
+				}
+			}
 			lista.add(p);
 		}
 		return List.copyOf(lista);
@@ -79,18 +97,8 @@ public final class Plano {
 		return radio(x, z) < MURALLA;
 	}
 
-	public static boolean enParcelaLocal(int x, int z) {
-		return Math.floorMod(x + CELDA / 2, CELDA) - 4 >= 0
-			&& Math.floorMod(x + CELDA / 2, CELDA) - 4 < LADO_PARCELA
-			&& Math.floorMod(z + CELDA / 2, CELDA) - 4 >= 0
-			&& Math.floorMod(z + CELDA / 2, CELDA) - 4 < LADO_PARCELA;
-	}
-
 	public static Parcela parcelaEn(int x, int z) {
-		if (radio(x, z) >= BORDE || !enParcelaLocal(x, z)) {
-			return null;
-		}
-		return POR_CELDA[Math.floorDiv(x + CELDA / 2, CELDA) + CELDAS][Math.floorDiv(z + CELDA / 2, CELDA) + CELDAS];
+		return radio(x, z) >= BORDE ? null : POR_COLUMNA[(x + BORDE) * 2 * BORDE + z + BORDE];
 	}
 
 	/** 0 = suelo público, >0 = parcela, -1 = fuera de la ciudad. Dos bloques con zona distinta no deben influirse. */

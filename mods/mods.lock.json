@@ -228,6 +228,36 @@
    "servidor": "optional"
   },
   {
+   "slug": "floodgate",
+   "nombre": "Floodgate",
+   "categoria": "entrada desde Bedrock",
+   "version": "2.2.7-b69",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "Floodgate-Fabric-2.2.7-b69.jar",
+   "url": "https://cdn.modrinth.com/data/bWrNNfkb/versions/m9eO07Zi/Floodgate-Fabric-2.2.7-b69.jar",
+   "tamano": 2606580,
+   "sha1": "4ab50be457208b6b3067219f577c4414ff043209",
+   "sha512": "9185fc96c0f301ee0867d83065c210277062ad3d1536e9d4231263fa32ed3223d008268c48de9e00f0e9a2240a2c45c438934d01efa40b1b523b0d072eb322d5",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
+   "slug": "geyser",
+   "nombre": "Geyser",
+   "categoria": "entrada desde Bedrock",
+   "version": "2.12.2-b1352",
+   "tipo": "beta",
+   "lado": "servidor",
+   "archivo": "Geyser-Fabric-2.12.2-b1352.jar",
+   "url": "https://cdn.modrinth.com/data/wKkoqHrH/versions/IxhxsJW9/Geyser-Fabric-2.12.2-b1352.jar",
+   "tamano": 46403634,
+   "sha1": "fda5ce2191204fae9cdd577bd1dc3c29c2ba5af3",
+   "sha512": "af93af473a6b3aeae0eeb8d1bf508868461b5fd9df72de6a2875c80ddc977b51dd22a906ee6cb60dab67c471182048dd559cc65dc14a7aaef3c0249d247d68bb",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
    "slug": "iris",
    "nombre": "Iris Shaders",
    "categoria": "cliente",

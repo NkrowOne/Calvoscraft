@@ -100,6 +100,12 @@ public final class Proteccion {
 				return InteractionResult.PASS;
 			}
 			BlockPos pos = golpe.getBlockPos();
+			if (nivel.dimension() == Level.OVERWORLD && Calvomatica.es(pos) && !j.isShiftKeyDown() && j instanceof ServerPlayer sp && !puede(j, nivel, pos)) {
+				if (mano == InteractionHand.MAIN_HAND) {
+					Ventanas.calvomatica(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			BlockPos vecino = pos.relative(golpe.getDirection());
 			boolean dentro = puede(j, nivel, pos);
 			// Poner un bloque en el borde de tu parcela no debe colocarlo en la acera.
@@ -143,13 +149,19 @@ public final class Proteccion {
 				return InteractionResult.PASS;
 			}
 			if (e.entityTags().contains(Ivy.ETIQUETA)) {
-				if (mano == InteractionHand.MAIN_HAND && golpe == null && j instanceof ServerPlayer sp) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Ivy.hablar(sp);
 				}
 				return InteractionResult.SUCCESS;
 			}
+			if (e.entityTags().contains(Calvomatica.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
+					Ventanas.calvomatica(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Vida.VECINO)) {
-				if (mano == InteractionHand.MAIN_HAND && golpe == null && j instanceof ServerPlayer sp) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Ivy.charlar(sp);
 				}
 				return InteractionResult.SUCCESS;
@@ -203,7 +215,7 @@ public final class Proteccion {
 		if (victima instanceof ServerPlayer) {
 			if (autor instanceof Player && autor != victima && (victimaDentro || ciudad(autor))) {
 				if (autor instanceof ServerPlayer sp) {
-					sp.sendSystemMessage(Texto.de("&cEn la ciudad no hay PvP. Fuera de la muralla, lo que quieras."), true);
+					sp.sendSystemMessage(Texto.de("&cEn la ciudad no hay PvP. Fuera del muro, lo que quieras."), true);
 				}
 				return false;
 			}

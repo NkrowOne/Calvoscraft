@@ -3,8 +3,19 @@
     {
       "type": "space",
       "advances": {
-        "\ue003": -1
+        "\ue003": -1,
+        "\ue004": -8,
+        "\ue005": -169
       }
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/menu_ivy.png",
+      "ascent": 13,
+      "height": 204,
+      "chars": [
+        "\ue006"
+      ]
     },
     {
       "type": "bitmap",

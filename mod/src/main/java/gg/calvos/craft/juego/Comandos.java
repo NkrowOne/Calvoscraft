@@ -12,6 +12,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Plano;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -48,6 +49,25 @@ public final class Comandos {
 		d.register(literal("menu").executes(c -> con(c, (j, x) -> MenuIvy.abrir(j))));
 		d.register(literal("ciudad").executes(c -> con(c, (j, x) -> Bienvenida.alSpawn(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
+		var cuantas = IntegerArgumentType.integer(1, 1_000_000);
+		d.register(
+			literal("monedas")
+				.executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fTienes &e" + Parcelas.cuenta(j.getUUID()).monedas + " monedas"))))
+				.then(literal("enviar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).then(argument("cuantas", cuantas).executes(c -> con(c, Comandos::enviar)))))
+				.then(
+					literal("dar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).then(argument("cuantas", cuantas).executes(Comandos::regalar)))
+				)
+		);
+		d.register(literal("regalo").executes(c -> con(c, (j, x) -> Economia.recoger(j))));
+		d.register(
+			literal("calvomatica")
+				.executes(c -> con(c, (j, x) -> Ventanas.calvomatica(j)))
+				.then(literal("tirar").executes(c -> con(c, (j, x) -> Calvomatica.tirar(j))))
+				.then(literal("premios").executes(c -> con(c, (j, x) -> Ventanas.premios(j))))
+				.then(literal("auras").executes(c -> con(c, (j, x) -> Ventanas.auras(j))))
+				.then(literal("aura").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, Comandos::aura))))
+		);
 		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra a ").append(Texto.enlace("&9&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> calvas(j))));
 
@@ -55,7 +75,9 @@ public final class Comandos {
 			literal("parcela")
 				.executes(c -> con(c, (j, x) -> miParcela(j)))
 				.then(literal("elegir").executes(c -> con(c, (j, x) -> elegir(j))))
-				.then(literal("sotano").executes(c -> con(c, (j, x) -> sotano(j))))
+				.then(literal("lista").executes(c -> con(c, (j, x) -> Ventanas.parcelas(j))))
+				.then(literal("ir").then(argument("numero", IntegerArgumentType.integer(1, Plano.PARCELAS.size())).executes(c -> con(c, Comandos::irA))))
+				.then(literal("conseguir").executes(c -> con(c, (j, x) -> conseguir(j, null))))
 				.then(literal("info").executes(c -> con(c, (j, x) -> info(j))))
 				.then(literal("visitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::visitar))))
 				.then(
@@ -65,7 +87,7 @@ public final class Comandos {
 				)
 				.then(
 					literal("abandonar")
-						.executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&cSe borrará todo lo que hay en tu parcela y no se puede deshacer. Para seguir: &e/parcela abandonar confirmar"))))
+						.executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&cSe borrará todo lo que hay en la parcela que pisas, sin vuelta atrás y sin devolver monedas. Para seguir: &e/parcela abandonar confirmar"))))
 						.then(literal("confirmar").executes(c -> con(c, (j, x) -> abandonar(j))))
 				)
 				.then(
@@ -87,16 +109,44 @@ public final class Comandos {
 		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), 180, 0, true);
 	}
 
+	/** A la parcela; si hay varias, a elegir; si no hay ninguna, se da la primera. */
 	public static void miParcela(ServerPlayer j) {
-		Plano.Parcela p = Parcelas.de(j.getUUID());
-		if (p != null) {
+		List<Plano.Parcela> mias = Parcelas.de(j.getUUID());
+		if (mias.isEmpty()) {
+			conseguir(j, null);
+		} else if (mias.size() == 1) {
+			ir(j, mias.getFirst());
+			j.sendSystemMessage(Texto.de("&aEstás en tu parcela, la número &e" + mias.getFirst().id()), true);
+		} else {
+			Ventanas.parcelas(j);
+		}
+	}
+
+	private static void irA(ServerPlayer j, CommandContext<CommandSourceStack> c) {
+		Plano.Parcela p = Plano.PARCELAS.get(IntegerArgumentType.getInteger(c, "numero") - 1);
+		if (Parcelas.puede(p.id(), j.getUUID())) {
 			ir(j, p);
-			j.sendSystemMessage(Texto.de("&aEstás en tu parcela, la número &e" + p.id()), true);
+		}
+	}
+
+	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */
+	private static void conseguir(ServerPlayer j, Plano.Parcela elegida) {
+		Plano.Tamano t = Parcelas.siguiente(j.getUUID());
+		if (t == null) {
+			j.sendSystemMessage(Texto.aviso("&eYa tienes las tres parcelas. ¡A construir!"));
 			return;
 		}
-		p = Parcelas.primeraLibre();
-		if (p == null) {
-			j.sendSystemMessage(Texto.aviso("&cNo quedan parcelas libres. Avisa a un administrador."));
+		if (elegida != null && elegida.tamano() != t) {
+			j.sendSystemMessage(Texto.aviso("&cAhora te toca una " + t.nombre + ", y esta es " + elegida.tamano().nombre + "."));
+			return;
+		}
+		Plano.Parcela p = elegida != null ? elegida : Parcelas.primeraLibre(t);
+		if (p == null || !Parcelas.libre(p)) {
+			j.sendSystemMessage(Texto.aviso(elegida == null ? "&cNo quedan parcelas libres de ese tamaño. Avisa a un administrador." : "&cEsta parcela no está libre."));
+			return;
+		}
+		if (!Parcelas.pagar(j.getUUID(), t.precio)) {
+			j.sendSystemMessage(Texto.aviso("&cLa " + t.nombre + " cuesta &e" + t.precio + " monedas &cy tienes &e" + Parcelas.cuenta(j.getUUID()).monedas + "&c. Ivy te da más cada día."));
 			return;
 		}
 		dar(j, p);
@@ -108,18 +158,55 @@ public final class Comandos {
 		Parcelas.recordar(j.getUUID(), nombre);
 		Parcelas.asignar(p, j.getUUID());
 		Carteles.escribir(ciudad(), p, nombre);
-		j.sendSystemMessage(Texto.aviso("&a¡La parcela &e" + p.id() + " &aes tuya! ").append(Texto.boton("&7Menú: &e/ayuda", "/ayuda", "&7Abrir el menú")));
-		Discord.ivy("🏠 **" + nombre + "** se ha quedado la parcela " + p.id());
+		j.sendSystemMessage(
+			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fConstruye hacia arriba y hacia abajo. ").append(Texto.boton("&e/ayuda", "/ayuda", "&7Abrir el menú"))
+		);
+		Discord.ivy("🏠 **" + nombre + "** se ha quedado una parcela " + p.tamano().nombre);
 	}
 
-	private static void sotano(ServerPlayer j) {
-		Plano.Parcela p = Parcelas.de(j.getUUID());
-		if (p == null) {
-			j.sendSystemMessage(Texto.aviso("&cAún no tienes parcela. ").append(Texto.boton("&a[Dame una]", "/parcela", "&7Tu terreno gratis")));
+	private static void enviar(ServerPlayer j, CommandContext<CommandSourceStack> c) {
+		UUID id = pedido(j, c);
+		int n = IntegerArgumentType.getInteger(c, "cuantas");
+		if (id == null || id.equals(j.getUUID())) {
 			return;
 		}
-		ir(j, p);
-		Sotano.hacer(j, ciudad(), p);
+		if (!Parcelas.pagar(j.getUUID(), n)) {
+			j.sendSystemMessage(Texto.aviso("&cNo tienes tantas monedas."));
+			return;
+		}
+		ingresar(id, n, j.getGameProfile().name());
+		j.sendSystemMessage(Texto.aviso("&fHas enviado &e" + n + " monedas &fa " + Parcelas.nombre(id)));
+	}
+
+	private static void ingresar(UUID id, int n, String quien) {
+		Parcelas.cambiar(id, q -> q.monedas += n);
+		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+		if (otro != null) {
+			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha dado &e" + n + " monedas"));
+		}
+	}
+
+	private static int regalar(CommandContext<CommandSourceStack> c) {
+		UUID id = Parcelas.buscar(StringArgumentType.getString(c, "jugador"));
+		if (id == null) {
+			c.getSource().sendFailure(Texto.de("&cNo conozco a ese jugador."));
+			return 0;
+		}
+		int n = IntegerArgumentType.getInteger(c, "cuantas");
+		ingresar(id, n, "El servidor");
+		c.getSource().sendSuccess(() -> Texto.aviso("&a" + n + " monedas para " + Parcelas.nombre(id)), true);
+		return 1;
+	}
+
+	private static void aura(ServerPlayer j, CommandContext<CommandSourceStack> c) {
+		String cual = StringArgumentType.getString(c, "cual");
+		if (cual.equals("ninguna")) {
+			Parcelas.cambiar(j.getUUID(), q -> q.aura = null);
+			j.sendSystemMessage(Texto.de("&7Aura apagada"), true);
+		} else if (Parcelas.cuenta(j.getUUID()).auras.contains(cual)) {
+			Parcelas.cambiar(j.getUUID(), q -> q.aura = cual);
+			j.sendSystemMessage(Texto.de("&aAura puesta: &f" + Premios.aura(cual).nombre()), true);
+		}
 	}
 
 	private static Plano.Parcela aqui(ServerPlayer j) {
@@ -128,22 +215,17 @@ public final class Comandos {
 
 	private static void elegir(ServerPlayer j) {
 		Plano.Parcela p = aqui(j);
-		Plano.Parcela mia = Parcelas.de(j.getUUID());
-		if (mia != null) {
-			j.sendSystemMessage(Texto.aviso("&cYa tienes la parcela " + mia.id() + ". Solo se puede tener una."));
-		} else if (p == null) {
+		if (p == null) {
 			j.sendSystemMessage(Texto.aviso("&cPonte encima del césped de la parcela que quieras."));
-		} else if (Parcelas.titulo(p.id()) != null || Vaciado.enMarcha(p)) {
-			j.sendSystemMessage(Texto.aviso("&cEsta parcela no está libre."));
 		} else {
-			dar(j, p);
+			conseguir(j, p);
 		}
 	}
 
 	private static void info(ServerPlayer j) {
 		Plano.Parcela p = aqui(j);
 		if (p == null) {
-			j.sendSystemMessage(Texto.aviso("&7No estás en ninguna parcela. Quedan &a" + Parcelas.libres() + " &7libres."));
+			j.sendSystemMessage(Texto.aviso("&7No estás en ninguna parcela."));
 			return;
 		}
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
@@ -165,17 +247,16 @@ public final class Comandos {
 		if (id == null) {
 			return;
 		}
-		Plano.Parcela p = Parcelas.de(id);
-		if (p == null) {
+		List<Plano.Parcela> suyas = Parcelas.de(id);
+		if (suyas.isEmpty()) {
 			j.sendSystemMessage(Texto.aviso("&c" + Parcelas.nombre(id) + " no tiene parcela."));
 		} else {
-			ir(j, p);
+			ir(j, suyas.getLast());
 		}
 	}
 
 	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
-		Plano.Parcela p = Parcelas.de(j.getUUID());
-		if (p == null) {
+		if (Parcelas.de(j.getUUID()).isEmpty()) {
 			j.sendSystemMessage(Texto.aviso("&cPrimero consigue una parcela con &e/parcela"));
 			return;
 		}
@@ -185,24 +266,24 @@ public final class Comandos {
 		}
 		String nombre = Parcelas.nombre(id);
 		if (id.equals(j.getUUID())) {
-			j.sendSystemMessage(Texto.aviso("&eTú ya mandas en tu parcela."));
+			j.sendSystemMessage(Texto.aviso("&eTú ya mandas en lo tuyo."));
 		} else if (poner) {
-			Parcelas.ponerAmigo(p, id);
-			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir en tu parcela."));
+			Parcelas.ponerAmigo(j.getUUID(), id);
+			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo."));
 			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (otro != null) {
-				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te deja construir en su parcela, la &e" + p.id()));
+				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te deja construir en sus parcelas."));
 			}
 		} else {
-			boolean estaba = Parcelas.quitarAmigo(p, id);
-			j.sendSystemMessage(Texto.aviso(estaba ? "&e" + nombre + " ya no puede construir en tu parcela." : "&c" + nombre + " no estaba en tu lista."));
+			boolean estaba = Parcelas.quitarAmigo(j.getUUID(), id);
+			j.sendSystemMessage(Texto.aviso(estaba ? "&e" + nombre + " ya no puede construir contigo." : "&c" + nombre + " no estaba en tu lista."));
 		}
 	}
 
 	private static void abandonar(ServerPlayer j) {
-		Plano.Parcela p = Parcelas.de(j.getUUID());
-		if (p == null) {
-			j.sendSystemMessage(Texto.aviso("&cNo tienes parcela."));
+		Plano.Parcela p = aqui(j);
+		if (p == null || !Parcelas.de(j.getUUID()).contains(p)) {
+			j.sendSystemMessage(Texto.aviso("&cPonte encima de la parcela tuya que quieras dejar."));
 			return;
 		}
 		Vaciado.encolar(p);

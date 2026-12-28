@@ -1,42 +1,74 @@
 package gg.calvos.craft.juego;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Plano;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /** Sala de espera de quien aún no ha iniciado sesión, y recibimiento de quien ya está dentro. */
 public final class Bienvenida {
 	private static final Set<UUID> RECIBIDOS = new HashSet<>();
+	private static final JsonObject ESPERA = Boceto.json("espera.json");
+
+	/** Lo que tarda en irse el logo. */
+	private static final int LOGO = 90;
+	private static final Map<UUID, Llegada> LLEGADAS = new HashMap<>();
+
+	private record Llegada(int cuando, boolean nuevo) {
+	}
 
 	private Bienvenida() {
 	}
 
+	/** Coloca la azotea de espera la primera vez, y otra vez solo si el dibujo ha cambiado. */
 	public static void crearLimbo(MinecraftServer servidor) {
 		ServerLevel limbo = servidor.getLevel(CalvosCraft.LIMBO);
 		if (limbo == null) {
 			CalvosCraft.LOG.error("Falta la dimensión calvoscraft:limbo");
 			return;
 		}
-		for (BlockPos p : BlockPos.betweenClosed(-4, 64, -4, 4, 70, 4)) {
-			int lado = Math.max(Math.abs(p.getX()), Math.abs(p.getZ()));
-			String b = p.getY() == 64
-				? lado == 0 ? "sea_lantern" : lado == 1 ? "chiseled_polished_blackstone" : lado == 4 ? "gold_block" : "polished_blackstone_bricks"
-				: lado == 4 || p.getY() == 70 ? "barrier" : "air";
-			limbo.setBlock(p, Boceto.bloque("minecraft:" + b), 2);
+		StructureTemplate azotea = servidor.getStructureTemplateManager().get(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "espera")).orElseThrow();
+		String version = azotea.getSize().toShortString() + "/" + ESPERA.get("version").getAsString();
+		if (Parcelas.salaDeEspera(version)) {
+			return;
+		}
+		JsonArray o = ESPERA.getAsJsonArray("origen");
+		BlockPos origen = new BlockPos(o.get(0).getAsInt(), o.get(1).getAsInt(), o.get(2).getAsInt());
+		BlockPos esquina = new BlockPos(0, 64, 0).subtract(origen);
+		// Dibujada mirando al norte; girada así, el logo queda al oeste, delante de la puesta de sol.
+		StructurePlaceSettings giro = new StructurePlaceSettings().setRotation(Rotation.COUNTERCLOCKWISE_90).setRotationPivot(origen).setKnownShape(true);
+		azotea.placeInWorld(limbo, esquina, esquina, giro, limbo.getRandom(), Block.UPDATE_CLIENTS);
+		Parcelas.guardarSalaDeEspera(version);
+	}
+
+	/** A la azotea, mirando al logo. */
+	static void alLimbo(ServerPlayer j) {
+		ServerLevel limbo = CalvosCraft.servidor().getLevel(CalvosCraft.LIMBO);
+		if (limbo != null) {
+			j.teleportTo(limbo, 0.5, 65, 0.5, Set.<Relative>of(), 90, -6, true);
 		}
 	}
 
@@ -46,13 +78,21 @@ public final class Bienvenida {
 			return;
 		}
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(j) && j.level().dimension() != CalvosCraft.LIMBO && RECIBIDOS.add(j.getUUID())) {
+			if (!Sesion.iniciada(j)) {
+				continue;
+			}
+			if (j.level().dimension() == CalvosCraft.LIMBO) {
+				alSpawn(j);
+			} else if (RECIBIDOS.add(j.getUUID())) {
 				recibir(j);
+			} else if (LLEGADAS.containsKey(j.getUUID()) && LLEGADAS.get(j.getUUID()).cuando <= servidor.getTickCount()) {
+				segundoPaso(j, LLEGADAS.remove(j.getUUID()).nuevo);
 			}
 		}
 	}
 
 	public static void salir(ServerPlayer j) {
+		LLEGADAS.remove(j.getUUID());
 		if (RECIBIDOS.remove(j.getUUID())) {
 			Discord.ivy("🔴 **" + j.getGameProfile().name() + "** se ha ido");
 		}
@@ -62,6 +102,24 @@ public final class Bienvenida {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		BlockPos s = Plano.SPAWN;
 		j.teleportTo(nivel, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, Set.<Relative>of(), 180, -8, true);
+	}
+
+	/** Cuando el logo ya se ha ido: una sola cosa, y solo si hace falta. */
+	private static void segundoPaso(ServerPlayer j, boolean nuevo) {
+		if (nuevo) {
+			Ventanas.bienvenida(j);
+		} else if (Economia.pendiente(j.getUUID())) {
+			j.sendSystemMessage(Texto.de("&d&lIvy &8» &ftengo tu regalo de hoy. ").append(Texto.boton("&6&l[Recoger]", "/menu", "&7Abrir el menú de Ivy")));
+		}
+	}
+
+	/** Da por hecho el progreso del pico inicial, que si no saltaría encima de la bienvenida. */
+	private static void estrenar(ServerPlayer j) {
+		AdvancementHolder a = CalvosCraft.servidor().getAdvancements().get(Identifier.withDefaultNamespace("story/upgrade_tools"));
+		if (a != null) {
+			a.value().criteria().keySet().forEach(c -> j.getAdvancements().award(a, c));
+			j.getAdvancements().flushDirty(j, false);
+		}
 	}
 
 	private static void recibir(ServerPlayer j) {
@@ -81,8 +139,14 @@ public final class Bienvenida {
 			}) {
 				j.getInventory().add(i);
 			}
-			Ventanas.bienvenida(j);
+			estrenar(j);
+			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
+				if (otro != j && Sesion.iniciada(otro)) {
+					otro.sendSystemMessage(Texto.aviso("&a&l¡Nuevo calvo! &fDadle la bienvenida a &b" + nombre));
+				}
+			}
 		}
+		LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LOGO, nuevo));
 		Discord.ivy((nuevo ? "🆕 **" + nombre + "** ha entrado por primera vez. Un calvo más" : "🟢 **" + nombre + "** ha entrado"));
 	}
 }

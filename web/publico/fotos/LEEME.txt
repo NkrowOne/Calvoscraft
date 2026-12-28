@@ -1,0 +1,2 @@
+Deja aquí las capturas (.png, .jpg o .webp) y la galería de la web aparece sola.
+Salen por orden alfabético y el nombre es el pie de foto: "01-plaza-de-noche.png" se lee "Plaza de noche".

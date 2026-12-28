@@ -10,7 +10,6 @@ import json
 import math
 import random
 import struct
-import sys
 import zlib
 from pathlib import Path
 
@@ -41,18 +40,30 @@ def idx(x, z):
 
 
 # --- Reparto de celdas -------------------------------------------------------------------------------
-def celdas():
-    parcelas, zonas = [], []
-    for i in range(-5, 6):
-        for j in range(-5, 6):
-            if i == 0 or j == 0 or (abs(i) <= 2 and abs(j) <= 3):
-                continue
-            (zonas if (i + 2 * j) % 3 == 0 else parcelas).append((i, j))
-    clave = lambda c: (c[0] ** 2 + c[1] ** 2, math.atan2(c[1], c[0]))
-    return sorted(parcelas, key=clave), sorted(zonas, key=clave)
+# Cada cuadrante de la ciudad es el mismo reparto en espejo. Las celdas miden 32 y van separadas por calles de 8.
+PEQUENAS = [(3, 1), (3, 2), (1, 4)]  # cuatro parcelas de 14 x 14 por celda, con un paso en cruz
+MEDIANAS = [(4, 1), (3, 3), (2, 4), (1, 5), (3, 5)]  # una de 32 x 32
+GRANDES = [(4, 2), (4, 4)]  # una de 72 x 72 que ocupa cuatro celdas, contando desde esta hacia fuera
+VERDES = [(5, 1), (3, 4), (2, 5)]
 
 
-PARCELAS, ZONAS = celdas()
+def espejo(celdas_):
+    cerca = lambda c: (c[0] ** 2 + c[1] ** 2, math.atan2(c[1], c[0]))
+    return sorted(((i * si, j * sj) for i, j in celdas_ for si in (-1, 1) for sj in (-1, 1)), key=cerca)
+
+
+ZONAS = espejo(VERDES)
+RECINTOS = []  # (tamaño, x, z, lado, grupo): las del mismo grupo comparten altura
+for i, j in espejo(PEQUENAS):
+    x0, z0 = i * CELDA - 16, j * CELDA - 16
+    RECINTOS += [(0, x0 + u, z0 + v, 14, (x0, z0, 32)) for v in (18, 0) for u in (0, 18)]
+for i, j in espejo(MEDIANAS):
+    x0, z0 = i * CELDA - 16, j * CELDA - 16
+    RECINTOS.append((1, x0, z0, 32, (x0, z0, 32)))
+for i, j in espejo(GRANDES):
+    x0, z0 = (i if i > 0 else i - 1) * CELDA - 16, (j if j > 0 else j - 1) * CELDA - 16
+    RECINTOS.append((2, x0, z0, 72, (x0, z0, 72)))
+GRUPOS = sorted({g for *_, g in RECINTOS})
 
 # --- Relieve: todo césped, con dos lomas largas que sostienen los carteles ------------------------------------
 onda = ruido(XC, ZC, 62, 5, 3)
@@ -105,10 +116,19 @@ H = H + (72 - H) * suave(RAD, 206, 219)
 
 # --- Parcelas y solares -------------------------------------------------------------------------------
 nivel = {}
-for i, j in PARCELAS + ZONAS:
-    a, b = idx(i * CELDA - 16, j * CELDA - 16)
-    n = int(round(float(H[a:a + 32, b:b + 32].mean())))
-    nivel[i, j] = max(73, min(80, n)) if max(abs(i), abs(j)) < 5 else max(72, min(77, n))
+
+
+def altura_media(x, z, lado):
+    a, b = idx(x, z)
+    n = int(round(float(H[a:a + lado, b:b + lado].mean())))
+    lejos = max(abs(x + lado / 2), abs(z + lado / 2)) > 180
+    return max(72, min(77, n)) if lejos else max(73, min(80, n))
+
+
+for i, j in ZONAS:
+    nivel[i, j] = altura_media(i * CELDA - 16, j * CELDA - 16, 32)
+for g in GRUPOS:
+    nivel[g] = altura_media(*g)
 H0 = H.copy()
 
 
@@ -120,8 +140,8 @@ def explanar(x0, z0, x1, z1, n, falda=5.0):
     H = np.where(e < falda, n * q + H * (1 - q), H)
 
 
-for (i, j) in PARCELAS:
-    explanar(i * CELDA - 16, j * CELDA - 16, i * CELDA + 15, j * CELDA + 15, nivel[i, j])
+for x0, z0, lado in GRUPOS:
+    explanar(x0, z0, x0 + lado - 1, z0 + lado - 1, nivel[x0, z0, lado])
 
 # --- Caminos -----------------------------------------------------------------------------------------
 paseo = (D > 36.5) & (D < 44.5)
@@ -142,6 +162,9 @@ for k in range(-5, 5):
         rejilla |= (np.abs(eje - c) < 2.1) & (np.abs(otro) < 219)
 rejilla |= np.abs(np.maximum(np.abs(XC), np.abs(ZC)) - 217) < 2
 rejilla &= ~((np.abs(XC) < 97.5) & (np.abs(ZC) < 137.5)) & (RAD < BORDE)
+for t_, x0, z0, lado, _ in RECINTOS:
+    if t_ == 2:
+        rejilla &= ~((X >= x0 - 1) & (X <= x0 + lado) & (Z >= z0 - 1) & (Z <= z0 + lado))
 camino = (paseo | muelle | av_ns | calzada | acera | rejilla) & (RAD < MURO + 14)
 
 # Solares del centro: (x0, z0, ancho, fondo, pisos, estilo, opciones, rótulo).
@@ -515,6 +538,75 @@ quiosco(17, -6)
 meta["ivy"] = {"x": 17.5, "y": P + 1, "z": -5.5, "giro": 45}
 
 
+def calvomatica(cx, cz):
+    """Máquina de bolas con forma de cabeza calva: gafas, barba, la lengua por rampa y la calva de cristal. Mira al este."""
+    dentro = lambda x, z, r: (abs(x) / r) ** 3 + (abs(z) / r) ** 3 <= 1
+    capsulas = ["blue_concrete", "yellow_concrete", "red_concrete", "white_concrete", "light_blue_concrete"]
+    for x in range(-7, 8):
+        for z in range(-7, 8):
+            if dentro(x, z, 7.2):
+                L.pon(cx + x, P, cz + z, "polished_deepslate" if not dentro(x, z, 6.2) else "polished_diorite")
+            if dentro(x, z, 5.6):
+                L.pon(cx + x, P + 1, cz + z, "polished_deepslate")
+            if dentro(x, z, 4.7):
+                for y in range(2, 10):
+                    L.pon(cx + x, P + y, cz + z, "white_terracotta")
+                L.pon(cx + x, P + 10, cz + z, "gold_block" if not dentro(x, z, 3.7) else "sea_lantern")
+    # La calva: un huevo de cristal que continúa la cabeza, con las cápsulas amontonadas dentro.
+    calva = lambda x, y, z: (abs(x) / 4.75) ** 2.6 + (abs(z) / 4.75) ** 2.6 + (abs(y) / 6.2) ** 2.6 <= 1
+    for x in range(-5, 6):
+        for z in range(-5, 6):
+            for y in range(1, 7):
+                if not calva(x, y, z):
+                    continue
+                if not all(calva(x + i, y + j, z + k) for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1))):
+                    L.pon(cx + x, P + 10 + y, cz + z, "white_stained_glass")
+                elif y <= 3.4 - math.hypot(x, z) * 0.45 + rng.random():
+                    L.pon(cx + x, P + 10 + y, cz + z, rng.choice(capsulas))
+    barba, cristal = "brown_concrete", "black_concrete"
+    for z in range(-5, 6):
+        for y in range(2, 9):
+            x = next(x for x in range(6, -1, -1) if x == 0 or dentro(x, z, 4.7))
+            a = abs(z)
+            b = None
+            if y == 8 and 1 <= a <= 3:
+                b = barba  # cejas
+            elif y == 7 and a <= 4 or y == 6 and 1 <= a <= 3:
+                b = cristal
+            elif y == 4 and 1 <= a <= 3 or y in (2, 3) and a <= 4:
+                b = barba
+            if b and x:
+                L.pon(cx + x, P + y, cz + z, b)
+    for sg in (-1, 1):  # patillas de las gafas, orejas y barba por los lados
+        for x in range(-1, 5):
+            z = next(z for z in range(6, 0, -1) if dentro(x, z, 4.7))
+            L.pon(cx + x, P + 7, cz + sg * z, cristal)
+            for y in (2, 3) if x > 1 else (3,) if x > 0 else ():
+                L.pon(cx + x, P + y, cz + sg * z, barba)
+        for x in (-1, 0):
+            for y in (5, 6):
+                L.pon(cx + x, P + y, cz + sg * 5, "white_terracotta")
+        L.pon(cx, P + 4, cz + sg * 5, "gold_block" if sg > 0 else "white_terracotta")
+    for z in (-2, 2):
+        L.pon(cx + 4, P + 7, cz + z - 1, "light_blue_concrete")  # brillo de las gafas
+    L.pon(cx + 5, P + 5, cz, "white_terracotta")
+    L.pon(cx + 5, P + 6, cz, "white_terracotta")
+    for z in (-1, 0, 1):  # boca abierta y lengua
+        for y in (2, 3):
+            L.pon(cx + 4, P + y, cz + z, "air")
+            L.pon(cx + 3, P + y, cz + z, "black_concrete")
+        L.pon(cx + 4, P + 2, cz + z, "cherry_planks")
+        L.pon(cx + 5, P + 2, cz + z, "cherry_slab[type=bottom]")
+        L.pon(cx + 6, P + 1, cz + z, "cherry_planks" if z == 0 else "cherry_slab[type=top]")
+    L.pon(cx + 7, P + 1, cz, "cherry_slab[type=bottom]")
+    a, b = idx(cx, cz)
+    ocupado[a - 8:a + 9, b - 8:b + 9] = True
+    meta["calvomatica"] = {"x": cx + 4.5, "y": P + 3.3, "z": cz + 0.5}
+
+
+calvomatica(-19, -5)
+
+
 def portal(cx, cz, tipo):
     """Aro de 9 de ancho mirando al sur; el velo de luz lo pone el servidor."""
     c1, c2 = ("smooth_quartz", "polished_deepslate") if tipo == "parcela" else ("moss_block", "mossy_stone_bricks")
@@ -522,18 +614,18 @@ def portal(cx, cz, tipo):
         for z in range(-2, 4):
             if (abs(x) / 6.4) ** 2 + (abs(z) / 3.4) ** 2 <= 1:
                 L.pon(cx + x, P, cz + z, "smooth_quartz" if abs(z) < 1 and abs(x) < 4 else "polished_deepslate")
-        for y in range(0, 12):
-            q = math.hypot(x, y - 5)
+        for y in range(0, 11):
+            q = math.hypot(x, y - 4)  # el aro se hunde en el suelo: se cruza sin saltar
             if 3.6 < q <= 5.5 and y > 0:
                 b = ("stone_bricks" if tipo == "parcela" else pz.mezcla(rng, [("mossy_stone_bricks", 3), ("stone_bricks", 1), ("mossy_cobblestone", 1)])) if q > 4.6 else c1
                 for z in (-1, 0) if q > 4.6 else (-1, 0, 1):
                     L.pon(cx + x, P + y, cz + z, b)
                 if q > 4.6:
                     L.pon(cx + x, P + y, cz - 2, c2)
-    L.pon(cx, P + 10, cz + 1, "gold_block" if tipo == "parcela" else "emerald_block")
+    L.pon(cx, P + 9, cz + 1, "gold_block" if tipo == "parcela" else "emerald_block")
     if tipo == "salvaje":
         for _ in range(3):
-            pz.copa(L, cx + rng.choice([-4, 4, 5, -3]), P + rng.randint(3, 9), cz - 1, 1.7, 1.4, 1.5, lambda: pz.mezcla(rng, pz.HOJAS["florido"]) + "[persistent=true]", rng)
+            pz.copa(L, cx + rng.choice([-4, 4, 5, -3]), P + rng.randint(3, 8), cz - 1, 1.7, 1.4, 1.5, lambda: pz.mezcla(rng, pz.HOJAS["florido"]) + "[persistent=true]", rng)
     for x in (-6, 6):
         L.pon(cx + x, P + 1, cz, "lantern[hanging=false]")
     meta[f"portal_{tipo}"] = {"x": cx + 0.5, "y": P + 1, "z": cz + 0.5}
@@ -572,11 +664,11 @@ for x in range(-ancho_web // 2 - 14, ancho_web // 2 + 2):
             SUELO[a, b] = alto_m
 
 # --- Límite de cada parcela bajo tierra -------------------------------------------------------------------
-# Muro que rodea la parcela por fuera: al excavar un sótano se ve hasta dónde llega el terreno. Una franja con luz cada 5 bloques.
-for i, j in PARCELAS:
-    px, pz_, n = i * CELDA - 17, j * CELDA - 17, nivel[i, j]
-    for t in range(34):
-        for x, z in ((px + t, pz_), (px + t, pz_ + 33), (px, pz_ + t), (px + 33, pz_ + t)):
+# Muro que rodea la parcela por fuera: al cavar un sótano se ve hasta dónde llega el terreno. Una franja con luz cada 5 bloques.
+for _, x0, z0, lado, g in RECINTOS:
+    px, pz_, n = x0 - 1, z0 - 1, nivel[g]
+    for t in range(lado + 2):
+        for x, z in ((px + t, pz_), (px + t, pz_ + lado + 1), (px, pz_ + t), (px + lado + 1, pz_ + t)):
             for y in range(Y0, min(n, s(x, z)) - 1):
                 L.pon(x, y, z, "smooth_stone" if (n - y) % 5 else "sea_lantern" if t % 8 == 4 else "light_blue_concrete")
 
@@ -706,9 +798,11 @@ for eje_p in (0, 1):
 # --- Zonas verdes, vegetación y paseos ------------------------------------------------------------------------
 exec((Path(__file__).parent / "barrios.py").read_text())
 
+exec((Path(__file__).parent / "luces.py").read_text())
+
 # --- Metadatos y salida -----------------------------------------------------------------------------------
 meta["spawn"] = {"x": 0, "y": P + 1, "z": 15}
-meta["parcelas"] = [{"id": n + 1, "x": i * CELDA - 16, "z": j * CELDA - 16, "y": nivel[i, j]} for n, (i, j) in enumerate(PARCELAS)]
+meta["parcelas"] = [{"id": n + 1, "t": t, "x": x0, "z": z0, "y": nivel[g], "l": lado} for n, (t, x0, z0, lado, g) in enumerate(RECINTOS)]
 L.conectar()
 
 
@@ -729,7 +823,7 @@ def exportar():
             f.write(struct.pack(">II", o, n))
         f.write(datos)
     (RECURSOS / "ciudad.json").write_text(json.dumps(meta, separators=(",", ":"), ensure_ascii=False))
-    print("bloques distintos", len(L.paleta), "| tamaño", len(datos) // 1024, "KB | parcelas", len(PARCELAS))
+    print("bloques distintos", len(L.paleta), "| tamaño", len(datos) // 1024, "KB | parcelas", [sum(1 for q in RECINTOS if q[0] == t) for t in range(3)])
 
 
 exportar()

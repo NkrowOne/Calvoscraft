@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.CalvosCraft;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -35,6 +36,8 @@ public final class Acceso {
 				if (ABIERTAS.remove(id) != null) {
 					j.connection.send(ClientboundClearDialogPacket.INSTANCE);
 				}
+			} else if (j.level().dimension() != CalvosCraft.LIMBO) {
+				Bienvenida.alLimbo(j); // A quien entra por primera vez lo dejan en la plaza; también espera arriba.
 			} else if (!ABIERTAS.containsKey(id)) {
 				if (j.tickCount > 10) {
 					abrir(j, null);

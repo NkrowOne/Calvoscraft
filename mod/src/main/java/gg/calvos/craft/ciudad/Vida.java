@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Transformation;
+import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.joml.Quaternionf;
@@ -120,9 +122,27 @@ public final class Vida {
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("norias")) {
 			noria(nivel, e.getAsJsonObject());
 		}
+		JsonObject maquina = Boceto.DATOS.getAsJsonObject("calvomatica");
+		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
+		poner(mx - 2.2, my - 2, mz, () -> {
+			Interaction i = new Interaction(EntityTypes.INTERACTION, nivel);
+			i.setWidth(6.2F);
+			i.setHeight(5.5F);
+			i.setResponse(true);
+			i.addTag(Calvomatica.ETIQUETA);
+			return i;
+		});
+		texto(nivel, mx - 4, my + 15, mz, "&6&lLA CALVOMÁTICA", 3F, null);
 		avioneta(nivel);
 		paseos(nivel);
 		animales(nivel);
+	}
+
+	/** Algo que aparece un rato y no debe guardarse con el mundo. */
+	public static void pasajera(ServerLevel nivel, Entity e) {
+		e.addTag(ETIQUETA);
+		PROPIAS.add(e);
+		nivel.addFreshEntity(e);
 	}
 
 	private static Pieza poner(double x, double y, double z, Supplier<Entity> crear) {
@@ -171,12 +191,12 @@ public final class Vida {
 
 	private static void velo(ServerLevel nivel, int lado, String cristal, String rotulo) {
 		var c = Ciudad.centroPortal(lado);
-		poner(c.x, c.y + 4, c.z, () -> {
+		poner(c.x, c.y + 3, c.z, () -> {
 			Display.BlockDisplay b = bloque(nivel, cristal, true);
 			b.setTransformation(new Transformation(new Vector3f(-3.6F, -3.6F, -0.55F), null, new Vector3f(7.2F, 7.2F, 0.1F), null));
 			return b;
 		});
-		texto(nivel, c.x, c.y + 10.2, c.z + 0.6, rotulo, 5F, null);
+		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, null);
 	}
 
 	// --- Noria y avioneta ---------------------------------------------------------------------------
@@ -318,9 +338,7 @@ public final class Vida {
 				if (!p.viva() && nivel.isPositionEntityTicking(BlockPos.containing(p.x, p.y, p.z))) {
 					p.entidad = p.crear.get();
 					p.entidad.setPos(p.x, p.y, p.z);
-					p.entidad.addTag(ETIQUETA);
-					PROPIAS.add(p.entidad);
-					nivel.addFreshEntity(p.entidad);
+					pasajera(nivel, p.entidad);
 				}
 			}
 		}

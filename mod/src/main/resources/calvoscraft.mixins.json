@@ -14,7 +14,8 @@
     "NoiseBasedChunkGeneratorMixin",
     "PistonStructureResolverMixin",
     "RandomStateMixin",
-    "ServerExplosionMixin"
+    "ServerExplosionMixin",
+    "ServerRecipeBookMixin"
   ],
   "injectors": {
     "defaultRequire": 1

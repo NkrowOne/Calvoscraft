@@ -4,6 +4,7 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Bienvenida;
+import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Discord;
@@ -59,6 +60,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+			Calvomatica.cerrar(null);
 			Vaciado.terminar(s.overworld());
 			Discord.ivy("🔧 El servidor se apaga");
 		});
@@ -69,9 +71,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Acceso.tick(s);
 			Bienvenida.tick(s);
 			Vida.tick(s.overworld());
+			Calvomatica.tick(s);
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> {
 			Bienvenida.salir(red.player);
+			Calvomatica.cerrar(red.player.getUUID());
 			Acceso.olvidar(red.player.getUUID());
 			Portales.olvidar(red.player.getUUID());
 		});
@@ -85,8 +89,10 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		}
 		Bienvenida.crearLimbo(s);
 		Vida.preparar(s.overworld());
-		s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:respawn_radius 0");
+		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
+			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
+		}
 		Discord.ivy("✅ CalvosCraft está en marcha: `calvos.gg`");
-		LOG.info("CalvosCraft listo: {} parcelas, {} libres", Plano.PARCELAS.size(), Parcelas.libres());
+		LOG.info("CalvosCraft listo: {} parcelas", Plano.PARCELAS.size());
 	}
 }

@@ -30,7 +30,7 @@ def main():
             fila += min(PALETA, key=lambda k: sum(w * (c - d) ** 2 for w, c, d in zip((3, 4, 2), (r, g, b), PALETA[k][1])))
         filas.append(fila)
     cab = [f"{k}=minecraft:{'yellow_terracotta' if k == 't' else v[0]}" for k, v in PALETA.items()]
-    (RAIZ / "mod/src/main/resources/calvoscraft/logo_bloques.txt").write_text("\n".join(cab + ["---"] + filas) + "\n")
+    (RAIZ / "herramientas/ciudad/titulo.txt").write_text("\n".join(cab + ["---"] + filas) + "\n")
     print("\n".join(filas))
 
 

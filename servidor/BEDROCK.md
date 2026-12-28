@@ -1,0 +1,51 @@
+# Entrar desde Minecraft Bedrock (móvil, consola, Windows)
+
+Lo hacen dos mods: **Geyser** (traduce entre Bedrock y Java) y **Floodgate** (comprueba la cuenta de Xbox).
+No hace falta tener Minecraft de Java ni registrarse. Los nombres de Bedrock llevan un punto delante: `.Pepe`.
+
+## Qué hay que abrir
+
+Desde la versión 26.60 (octubre de 2026), Bedrock **ya no entra solo por UDP**. Hace falta el puerto 19132 en:
+
+- **TCP**: el móvil encuentra el servidor.
+- **UDP**: se juega.
+
+En TCP no puede ser el mismo número que el puerto de Java.
+
+## Cambiar puerto o dirección sin tocar archivos
+
+Son opciones de arranque de Java (en la imagen `itzg/minecraft-server`, dentro de `JVM_OPTS`):
+
+| Opción | Para qué |
+|---|---|
+| `-DgeyserUdpPort=19132` | Puerto de Bedrock dentro del servidor (TCP y UDP) |
+| `-DgeyserWebrtcPort=19150` | Solo si el UDP va por otro puerto |
+| `-DgeyserAdvertiseAddresses=ip:puerto` | Dirección UDP pública, si es distinta de la interna |
+| `-DgeyserSignalingMode=nxs` | Si no hay TCP: usa un servicio externo gratuito (Warden) y basta el UDP. Sin probar |
+
+Con el modo `nxs` los jugadores entran con la dirección que Geyser escribe en el registro al arrancar.
+
+## Que no se pierda ni se publique
+
+`config/floodgate/key.pem` y `config/Geyser-Fabric/nethernet/` se crean solos al arrancar.
+Son secretos: no van al repositorio. Tienen que conservarse entre despliegues; si se borra el segundo,
+los móviles vuelven a preguntar si confían en el servidor.
+
+## Seguridad
+
+- No cambies `validate-bedrock-login` ni quites el punto de `username-prefix`: se podría entrar con el nombre de otro.
+- Si el alojamiento hace que todos lleguen con la misma IP, EasyAuth solo deja 10 a la vez
+  (`max-concurrent-sessions-per-ip` en `EasyAuth/extended.conf`).
+
+## Qué se ve distinto
+
+- No se ven: la noria, la avioneta, el velo de color de los portales ni los muebles hechos con piezas flotantes.
+- Ivy y los vecinos salen con un aspecto normal, no con el suyo.
+- El logo sale en letras, y las ventanas como formularios de Bedrock.
+- El chat de voz y los gestos de los mods no funcionan en Bedrock.
+
+## Versiones
+
+Geyser 2.12.2-b1352 es la última para Java 26.3 y admite Bedrock 26.40 a 26.71. Geyser ya solo saca versiones para
+Java 26.4.1: cuando Bedrock se actualice más allá, habrá que subir el servidor de versión para que sigan entrando.
+En consola no se puede escribir una dirección: hace falta un truco como BedrockConnect o una app que lo muestre como partida local.

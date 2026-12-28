@@ -347,29 +347,6 @@ def banco(L, x, y, z, giro):
     M.pon(3, 0, 0, "spruce_trapdoor[facing=east,half=bottom,open=true]")
 
 
-def puesto(L, x, y, z, giro, color, genero, rng):
-    """Puesto de mercado de 5x4 que mira al norte local."""
-    M = Marco(L, x, y, z, giro)
-    for i in (0, 4):
-        for k in (0, 3):
-            for j in range(0, 3 if k == 0 else 4):
-                M.pon(i, j, k, "spruce_fence")
-    for i in range(-1, 6):
-        c = color if i % 2 else "white"
-        M.pon(i, 3, -1, f"{c}_wool_slab[type=bottom]")
-        M.pon(i, 3, 0, f"{c}_wool_stairs[facing=south,half=bottom,shape=straight]")
-        M.pon(i, 4, 1, f"{c}_wool_stairs[facing=south,half=bottom,shape=straight]")
-        M.pon(i, 4, 2, f"{c}_wool")
-        M.pon(i, 4, 3, f"{c}_wool_stairs[facing=north,half=bottom,shape=straight]")
-    for i in range(1, 4):
-        M.pon(i, 0, 0, "barrel[facing=north]" if i != 2 else "spruce_planks")
-        M.pon(i, 1, 0, genero[(i - 1) % len(genero)])
-    M.pon(1, 0, 3, "barrel[facing=up]")
-    M.pon(3, 0, 3, "composter[level=6]")
-    M.pon(3, 1, 3, rng.choice(["potted_cornflower", "potted_oxeye_daisy"]))
-    M.pon(2, 3, 2, "lantern[hanging=true]")
-
-
 def globo(L, x, y, z, r, colores, rng):
     """Globo aerostático: gajos de lana y cesta colgada. y = centro de la esfera."""
     for i in range(-r - 1, r + 2):
@@ -439,69 +416,6 @@ def molino(L, x, y, z, rng):
     for k in (-4, -5):
         L.pon(x, y + 14, z + k, "dark_oak_log[axis=z]")
     return x + 0.5, y + 14.5, z - 5.6
-
-
-def torre_reloj(L, x, y, z, rng):
-    """Torre alta con reloj y chapitel azul; esquina en (x, z), 7x7."""
-    w = 7
-    for j in range(-6, 30):
-        for i in range(w):
-            for k in range(w):
-                orilla = i in (0, w - 1) or k in (0, w - 1)
-                esq = i in (0, w - 1) and k in (0, w - 1)
-                if not orilla:
-                    L.pon(x + i, y + j, z + k, "spruce_planks" if j in (0, 20) else "air" if j > 0 else "stone")
-                    continue
-                if j < 8:
-                    b = mezcla(rng, PIEDRA)
-                elif esq:
-                    b = "stone_bricks"
-                else:
-                    b = mezcla(rng, [("calcite", 6), ("diorite", 1), ("polished_diorite", 1)])
-                if j in (8, 19, 29):
-                    b = "polished_deepslate"
-                L.pon(x + i, y + j, z + k, b)
-        if j in (9, 20, 29):
-            for i in range(-1, w + 1):
-                for k in range(-1, w + 1):
-                    if i in (-1, w) or k in (-1, w):
-                        L.pon(x + i, y + j, z + k, "stone_brick_slab[type=top]")
-    for c, (ax, az, ux, uz) in enumerate(((0, -1, 1, 0), (0, w, 1, 0), (-1, 0, 0, 1), (w, 0, 0, 1))):
-        for a in range(1, 6):
-            for j in range(22, 27):
-                r = math.hypot(a - 3, j - 24)
-                px, pz = x + ax + ux * a, z + az + uz * a
-                if r < 2.9:
-                    b = "gold_block" if r > 1.9 else "white_concrete"
-                    if (a, j) in ((3, 24), (3, 25), (4, 24)):
-                        b = "black_concrete"
-                    L.pon(px, j + y, pz, b)
-        for j in (12, 13, 15, 16):
-            L.pon(x + (3 if ux else (0 if ax < 0 else w - 1)), y + j, z + (3 if uz else (0 if az < 0 else w - 1)), "light_blue_stained_glass_pane")
-    # Campanario abierto.
-    for j in range(30, 34):
-        for i in range(w):
-            for k in range(w):
-                esq = i in (0, w - 1) and k in (0, w - 1)
-                L.pon(x + i, y + j, z + k, "stripped_dark_oak_log[axis=y]" if esq else "air")
-    L.pon(x + 3, y + 33, z + 3, "bell[attachment=ceiling,facing=north]")
-    n = 0
-    j = 34
-    while n <= 4:
-        a, b = -1 + n, w - n
-        for rep in range(1 if n < 1 else 2 if n < 3 else 3):
-            for i in range(a, b + 1):
-                for k in range(a, b + 1):
-                    if i in (a, b) or k in (a, b) or rep == 0 and n == 0:
-                        L.pon(x + i, y + j, z + k, mezcla(rng, [("light_blue_concrete", 5), ("cyan_concrete", 2)]))
-            j += 1
-        n += 1
-    L.pon(x + 3, y + j - 1, z + 3, "gold_block")
-    L.pon(x + 3, y + j, z + 3, "gold_block")
-    L.pon(x + 3, y + j + 1, z + 3, "lightning_rod[facing=up]")
-    for i in (3,):
-        L.pon(x + i, y + 1, z, "dark_oak_door[facing=south,half=lower,hinge=left,open=false]")
-        L.pon(x + i, y + 2, z, "dark_oak_door[facing=south,half=upper,hinge=left,open=false]")
 
 
 def barca(L, x, y, z, giro, color="light_blue"):

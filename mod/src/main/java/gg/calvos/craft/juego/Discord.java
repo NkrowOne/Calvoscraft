@@ -41,7 +41,7 @@ public final class Discord {
 		ServerMessageEvents.CHAT_MESSAGE.register((mensaje, autor, tipo) -> enviar(autor.getGameProfile().name(), ICONO, mensaje.signedContent()));
 		ServerLivingEntityEvents.AFTER_DEATH.register((victima, fuente) -> {
 			if (victima instanceof ServerPlayer v) {
-				ivy("☠️ " + fuente.getLocalizedDeathMessage(v).getString());
+				ivy(Muertes.contar(v, fuente));
 			}
 		});
 	}

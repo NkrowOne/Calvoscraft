@@ -20,8 +20,9 @@ public final class Carteles {
 			return;
 		}
 		Component[] lineas = dueno == null
-			? new Component[] {Texto.de("&6&lParcela " + p.id()), Texto.de("&a&lLIBRE"), Texto.de("&fEscribe"), Texto.de("&e/parcela")}
-			: new Component[] {Texto.de("&6&lParcela " + p.id()), Texto.de("&f" + dueno), Component.empty(), Texto.de("&7calvos.gg")};
+			? new Component[] {Texto.de("&6&lParcela " + p.id()), Texto.de("&a&lLIBRE"), Texto.de("&f" + p.tamano().nombre + " " + p.lado() + "×" + p.lado()),
+				Texto.de(p.tamano().precio == 0 ? "&eGratis" : "&e" + p.tamano().precio + " monedas")}
+			: new Component[] {Texto.de("&6&lParcela " + p.id()), Texto.de("&f&l" + dueno), Texto.de("&7" + p.tamano().nombre), Component.empty()};
 		SignText.Mutable t = SignText.EMPTY.asMutable();
 		for (int i = 0; i < 4; i++) {
 			t.setLine(i, lineas[i]);
