@@ -9,12 +9,14 @@ ENV GRADLE_USER_HOME=/gradle
 RUN mkdir -p /gradle && printf '%s\n' org.gradle.jvmargs=-Xmx1536M org.gradle.workers.max=2 \
       systemProp.org.gradle.internal.repository.max.tentatives=6 \
       systemProp.org.gradle.internal.repository.initial.backoff=1000 > /gradle/gradle.properties
+COPY despliegue/espejo.gradle /gradle/init.d/
 COPY mod/gradlew mod/build.gradle mod/settings.gradle mod/gradle.properties ./
 COPY mod/gradle gradle
 # Las librerías se bajan en un paso propio, con una clase vacía: queda en caché mientras no cambien
-# y se reintenta, porque a veces los repositorios limitan las descargas.
+# y se reintenta. Si el espejo no sirve, los dos últimos intentos van al repositorio original.
 RUN mkdir -p src/main/java && echo 'class Nada {}' > src/main/java/Nada.java \
- && for i in 1 2 3 4 5; do ./gradlew --no-daemon --console=plain compileJava && break; [ $i -lt 5 ] && sleep $((i * 15)) || exit 1; done \
+ && for i in 1 2 3 4 5; do ./gradlew --no-daemon --console=plain compileJava && break; \
+      [ $i -lt 5 ] || exit 1; [ $i -lt 3 ] || rm -f /gradle/init.d/espejo.gradle; sleep $((i * 10)); done \
  && rm -r src build
 COPY mod/src src
 RUN ./gradlew --no-daemon --console=plain build && mkdir /salida && cp build/libs/calvoscraft-*.jar /salida/ && rm -f /salida/*-sources.jar
