@@ -9,7 +9,7 @@ Continúas el servidor de Minecraft CalvosCraft, de la comunidad Calvos Inc. (ca
 Repositorio: NkrowOne/Calvoscraft, rama claude/magical-planck-qwbvfn.
 
 Antes de tocar nada lee RELEVO.md, README.md, servidor/BEDROCK.md y web/LEEME.md.
-Es Minecraft Java 26.3 con Fabric, Java 25 y nombres de Mojang. No subas de versión: 9 mods no la tienen.
+Es Minecraft Java 26.3 con Fabric, Java 25 y nombres de Mojang. No pases a 26.4.1: faltan 9 mods por actualizar.
 
 Cómo quiero que trabajes:
 - Háblame en español de España, corto y sin tecnicismos. Lo hecho, hecho y probado.
