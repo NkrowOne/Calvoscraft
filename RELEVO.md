@@ -1,6 +1,6 @@
 # Relevo: cómo seguir con CalvosCraft
 
-Para quien continúe el trabajo, persona o IA. Todo está en la rama `claude/magical-planck-qwbvfn` (sin pull request; `main` solo tiene el arranque inicial).
+Para quien continúe el trabajo, persona o IA. Todo está en la rama `claude/magical-planck-qwbvfn`, con su pull request hacia `main`.
 
 ## Prompt para copiar y pegar
 
