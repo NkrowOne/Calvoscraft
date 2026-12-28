@@ -128,6 +128,7 @@ public final class Calvomatica {
 			t.jugador.level().getServer().getPlayerList().broadcastSystemMessage(
 				Texto.aviso("&6✦ &f" + t.jugador.getGameProfile().name() + " ha sacado &6&l" + p.nombre() + " &fen la Calvomática"), false
 			);
+			Discord.ivy("✨ **" + t.jugador.getGameProfile().name() + "** ha sacado **" + p.nombre() + "** en la Calvomática");
 		}
 	}
 
