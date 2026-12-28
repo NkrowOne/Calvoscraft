@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "calvoscraft",
+  "version": "${version}",
+  "name": "CalvosCraft",
+  "description": "La ciudad, las parcelas y el menú del servidor de Calvos Inc.",
+  "authors": [
+    "Calvos Inc."
+  ],
+  "contact": {
+    "homepage": "https://calvos.gg"
+  },
+  "icon": "assets/calvoscraft/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "server": [
+      "gg.calvos.craft.CalvosCraft"
+    ],
+    "client": [
+      "gg.calvos.craft.cliente.CalvosCraftCliente"
+    ]
+  },
+  "mixins": [
+    "calvoscraft.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.3",
+    "fabric-api": "*"
+  }
+}

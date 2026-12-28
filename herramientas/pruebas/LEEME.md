@@ -1,0 +1,8 @@
+# Pruebas con un cliente de verdad
+
+`S` es una carpeta de trabajo fuera del repositorio con: `jdk/` (Java 25), `gr/gradle-9.9.4/`, `srv/` (servidor: `fabric.jar`, `mods/`, `config/` copiado de `servidor/config`, `eula.txt`) y `cli/` (copia de `cliente/`).
+
+- `servidor.sh` reinicia el servidor de pruebas y espera a que arranque (registro en `srv/out.log`).
+- `rcon.py "orden"` manda órdenes por RCON (contraseña de pruebas `x`).
+- `cliente.sh NICK CARPETA` abre un cliente bajo Xvfb (hace falta `mesa-vulkan-drivers`; usa un nick que no exista en Mojang).
+- `ordenes.sh CARPETA [segundos] <<< "orden"` maneja el cliente: conecta, cmd, chat, espera, foto, mira, hud, cierra, anda, para, donde, bloque, rompe, usa, pega, hueco, mano, inv, fin.

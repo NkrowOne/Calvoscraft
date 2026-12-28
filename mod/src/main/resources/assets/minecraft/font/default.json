@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/logo.png",
+      "ascent": 28,
+      "height": 48,
+      "chars": [
+        "\ue000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/badge.png",
+      "ascent": 9,
+      "height": 11,
+      "chars": [
+        "\ue001"
+      ]
+    }
+  ]
+}

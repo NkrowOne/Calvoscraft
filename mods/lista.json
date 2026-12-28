@@ -1,0 +1,20 @@
+{
+  "minecraft": "26.3",
+  "fabric_loader": "0.20.1",
+  "mods": {
+    "fabric-api": "ambos", "fabric-language-kotlin": "servidor", "polymer": "servidor",
+    "easyauth": "servidor", "vanish": "servidor", "skinrestorer": "servidor",
+    "luckperms": "servidor", "ledger": "servidor", "worldedit": "servidor",
+    "solstice-essentials": "servidor", "universal-graves": "servidor",
+    "terralith": "servidor", "nullscape": "servidor", "explorify": "servidor", "structory": "servidor",
+    "towns-and-towers": "servidor", "dungeons-and-taverns": "servidor",
+    "polydecorations": "servidor", "polydex": "servidor",
+    "leaves-be-gone": "servidor", "fallingtree": "servidor", "audioplayer": "servidor",
+    "ferrite-core": "ambos", "lithium": "ambos", "spark": "servidor", "chunky": "servidor",
+    "simple-voice-chat": "ambos", "emotecraft": "ambos",
+    "sodium": "cliente", "iris": "cliente", "modmenu": "cliente", "entityculling": "cliente",
+    "xaeros-minimap": "cliente", "xaeros-world-map": "cliente",
+    "jei": "cliente", "jade": "cliente", "appleskin": "cliente", "mouse-tweaks": "cliente",
+    "not-enough-animations": "cliente", "litematica": "cliente"
+  }
+}

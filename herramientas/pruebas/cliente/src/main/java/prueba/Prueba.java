@@ -1,0 +1,51 @@
+package prueba;
+import java.nio.file.*;
+import java.util.*;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.*;
+import net.minecraft.client.gui.screens.*;
+import net.minecraft.client.multiplayer.*;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.*;
+public class Prueba implements ClientModInitializer {
+  Path in = Path.of("ordenes.txt"), out = Path.of("salida.txt");
+  Deque<String> cola = new ArrayDeque<>(); int espera = 0;
+  void log(String s){ try { Files.writeString(out, s+"\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);} catch(Exception e){} }
+  public void onInitializeClient(){
+    ClientReceiveMessageEvents.GAME.register((m,o)->log((o?"[barra] ":"[chat] ")+m.getString()));
+    ClientTickEvents.END_CLIENT_TICK.register(mc->{
+      if (mc.gui.overlay()==null && Files.exists(in)) try { cola.addAll(Files.readAllLines(in)); Files.delete(in);} catch(Exception e){}
+      if (espera>0){espera--;return;}
+      String l=cola.poll(); if(l==null||l.isBlank())return;
+      try { hacer(mc,l);} catch(Throwable e){ log("ERROR "+l+" "+e);} });
+  }
+  void hacer(Minecraft mc,String l){
+    String[] p=l.split(" ",2); String a=p.length>1?p[1]:"";
+    switch(p[0]){
+      case "conecta" -> { ServerData d=new ServerData("x",a,ServerData.Type.OTHER); d.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED); ConnectScreen.startConnecting(new TitleScreen(),mc,ServerAddress.parseString(a),d,false,null);}
+      case "cmd" -> mc.player.connection.sendCommand(a);
+      case "chat" -> mc.player.connection.sendChat(a);
+      case "espera" -> espera=Integer.parseInt(a);
+      case "foto" -> Screenshot.grab(mc.gameDirectory,a+".png",mc.gameRenderer.mainRenderTarget(),1,c->log("foto "+a));
+      case "mira" -> { String[] q=a.split(" "); mc.player.setYRot(Float.parseFloat(q[0])); mc.player.setXRot(Float.parseFloat(q[1])); }
+      case "hud" -> { if (mc.gui.hud.isHidden()!=a.equals("no")) mc.gui.hud.toggle(); }
+      case "cierra" -> mc.gui.setScreen(null);
+      case "anda" -> { mc.options.keyUp.setDown(true); }
+      case "para" -> { mc.options.keyUp.setDown(false); }
+      case "donde" -> log("pos "+mc.player.position()+" "+mc.level.dimension().identifier()+" vida "+mc.player.getHealth()+" pantalla "+mc.gui.screen());
+      case "bloque" -> { var q=a.split(" "); log("bloque "+a+" "+mc.level.getBlockState(new net.minecraft.core.BlockPos(Integer.parseInt(q[0]),Integer.parseInt(q[1]),Integer.parseInt(q[2]))));}
+      case "rompe" -> { if(mc.hitResult instanceof BlockHitResult b && b.getType()!=HitResult.Type.MISS){ log("rompe "+b.getBlockPos()+" "+mc.gameMode.startDestroyBlock(b.getBlockPos(),b.getDirection())); } else log("rompe nada "+mc.hitResult);}
+      case "usa" -> { if(mc.hitResult instanceof EntityHitResult e){ log("usa ent "+e.getEntity()+" "+mc.gameMode.interact(mc.player,e.getEntity(),e,InteractionHand.MAIN_HAND)); } else if(mc.hitResult instanceof BlockHitResult b && b.getType()!=HitResult.Type.MISS) log("usa "+b.getBlockPos()+" "+mc.gameMode.useItemOn(mc.player,InteractionHand.MAIN_HAND,b)); else log("usa item "+mc.gameMode.useItem(mc.player,InteractionHand.MAIN_HAND)); }
+      case "pega" -> { if(mc.hitResult instanceof EntityHitResult e){ mc.gameMode.attack(mc.player,e.getEntity()); log("pega "+e.getEntity()); } else log("pega nada"); }
+      case "hueco" -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId,Integer.parseInt(a),0,net.minecraft.world.inventory.ContainerInput.PICKUP,mc.player);
+      case "mano" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(a));
+      case "inv" -> { var sb=new StringBuilder("inv "); for(int i=0;i<36;i++){var s=mc.player.getInventory().getItem(i); if(!s.isEmpty())sb.append(i+":"+s+" ");} log(sb.toString()); }
+      case "fin" -> mc.stop();
+      default -> log("?? "+l);
+    }
+    log("> "+l);
+  }
+}
