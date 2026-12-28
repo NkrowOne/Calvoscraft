@@ -1,0 +1,23 @@
+{
+ "filled_map.mns.giant_skull_map": "Mapa: calavera gigante",
+ "filled_map.mns.train_map": "Mapa: tren",
+ "filled_map.mns.copper_tower_map": "Mapa: torre de cobre",
+ "filled_map.mns.small_arena_map": "Mapa: arena pequeña",
+ "filled_map.mns.nether_tower_map": "Mapa: torre del Nether",
+ "filled_map.mns.large_arena_map": "Mapa: arena grande",
+ "filled_map.mns.dragon_arena_map": "Mapa: arena del dragón",
+ "advancements.mns.root.title": "Ruinas del Nether",
+ "advancements.mns.root.description": "Encuentra una construcción perdida del Nether",
+ "advancements.mns.arena.title": "¡A la arena!",
+ "advancements.mns.arena.description": "Entra en una arena pequeña, grande o del dragón",
+ "advancements.mns.dragon_hoard.title": "El tesoro del dragón",
+ "advancements.mns.dragon_hoard.description": "Abre el cofre épico de la arena del dragón",
+ "advancements.mns.hanging_spire.title": "Pendiente de un hilo",
+ "advancements.mns.hanging_spire.description": "Encuentra una aguja colgada del techo",
+ "advancements.mns.giant_bones.title": "En los huesos",
+ "advancements.mns.giant_bones.description": "Encuentra una calavera o unas costillas gigantes",
+ "advancements.mns.fungus_landmarks.title": "Hogar, dulce hongo",
+ "advancements.mns.fungus_landmarks.description": "Visita la mansión o la biblioteca carmesí, la ciudadela o la torre distorsionada",
+ "advancements.mns.nether_tour.title": "Un viaje infernal",
+ "advancements.mns.nether_tour.description": "Encuentra una arena, una aguja colgante, un esqueleto gigante, un edificio de hongos, las dos torres y el tren"
+}

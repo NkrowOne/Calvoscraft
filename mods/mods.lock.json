@@ -5,6 +5,7 @@
   {
    "slug": "appleskin",
    "nombre": "AppleSkin",
+   "categoria": "cliente",
    "version": "3.0.10+mc26.3",
    "tipo": "release",
    "lado": "cliente",
@@ -19,6 +20,7 @@
   {
    "slug": "audioplayer",
    "nombre": "AudioPlayer",
+   "categoria": "social",
    "version": "fabric-2.5.2+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -33,6 +35,7 @@
   {
    "slug": "chunky",
    "nombre": "Chunky",
+   "categoria": "administración",
    "version": "1.5.116",
    "tipo": "release",
    "lado": "servidor",
@@ -47,9 +50,10 @@
   {
    "slug": "cloth-config",
    "nombre": "Cloth Config API",
+   "categoria": "base y rendimiento",
    "version": "26.3.172+fabric",
    "tipo": "release",
-   "lado": "servidor",
+   "lado": "ambos",
    "archivo": "cloth-config-fabric-26.3.172.jar",
    "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/vlfDgGDj/cloth-config-fabric-26.3.172.jar",
    "tamano": 1135848,
@@ -59,8 +63,24 @@
    "servidor": "optional"
   },
   {
+   "slug": "configured-defaults",
+   "nombre": "Configured Defaults",
+   "categoria": "cliente",
+   "version": "26.3.0",
+   "tipo": "release",
+   "lado": "cliente",
+   "archivo": "configureddefaults-v26.3.0-mc26.3.x+fabric.jar",
+   "url": "https://cdn.modrinth.com/data/SISoSFPP/versions/frAVVzBj/configureddefaults-v26.3.0-mc26.3.x%2Bfabric.jar",
+   "tamano": 22924,
+   "sha1": "7ef2dcf334981926798c1bc72eed854dcdd702f1",
+   "sha512": "cf0d8acbf4ce1ecee8bf2a350b43782cdb7248ff0606f14b21f5c7f9a34420af7a700ce3cf17b724d4e73368ab4c27a4883202dd3f117f4bb46fe1984a5d0b53",
+   "cliente": "optional",
+   "servidor": "optional"
+  },
+  {
    "slug": "cristel-lib",
    "nombre": "Cristel Lib",
+   "categoria": "biblioteca",
    "version": "fabric-26.3-3.1.13",
    "tipo": "release",
    "lado": "servidor",
@@ -75,6 +95,7 @@
   {
    "slug": "dungeons-and-taverns",
    "nombre": "Dungeons and Taverns",
+   "categoria": "mundo y mazmorras",
    "version": "6.2.0+mod",
    "tipo": "release",
    "lado": "servidor",
@@ -89,6 +110,7 @@
   {
    "slug": "easyauth",
    "nombre": "EasyAuth",
+   "categoria": "cuentas",
    "version": "3.5.3",
    "tipo": "release",
    "lado": "servidor",
@@ -103,6 +125,7 @@
   {
    "slug": "emotecraft",
    "nombre": "Emotecraft",
+   "categoria": "social",
    "version": "3.6.0-b.build.182+mc26.1-26.4",
    "tipo": "beta",
    "lado": "ambos",
@@ -117,6 +140,7 @@
   {
    "slug": "entityculling",
    "nombre": "Entity Culling",
+   "categoria": "cliente",
    "version": "1.12.3",
    "tipo": "release",
    "lado": "cliente",
@@ -131,6 +155,7 @@
   {
    "slug": "explorify",
    "nombre": "Explorify",
+   "categoria": "mundo y mazmorras",
    "version": "v1.6.6",
    "tipo": "release",
    "lado": "servidor",
@@ -145,6 +170,7 @@
   {
    "slug": "fabric-api",
    "nombre": "Fabric API",
+   "categoria": "base y rendimiento",
    "version": "0.170.0+26.3",
    "tipo": "release",
    "lado": "ambos",
@@ -159,6 +185,7 @@
   {
    "slug": "fabric-language-kotlin",
    "nombre": "Fabric Language Kotlin",
+   "categoria": "base y rendimiento",
    "version": "1.14.4+kotlin.2.5.0",
    "tipo": "release",
    "lado": "servidor",
@@ -173,6 +200,7 @@
   {
    "slug": "fallingtree",
    "nombre": "FallingTree",
+   "categoria": "comodidad",
    "version": "26.3-26.3.0.5",
    "tipo": "release",
    "lado": "servidor",
@@ -187,6 +215,7 @@
   {
    "slug": "ferrite-core",
    "nombre": "FerriteCore",
+   "categoria": "base y rendimiento",
    "version": "9.0.0-fabric",
    "tipo": "release",
    "lado": "ambos",
@@ -199,22 +228,9 @@
    "servidor": "optional"
   },
   {
-   "slug": "forge-config-api-port",
-   "nombre": "Forge Config API Port",
-   "version": "26.3.1",
-   "tipo": "release",
-   "lado": "servidor",
-   "archivo": "ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
-   "url": "https://cdn.modrinth.com/data/ohNO6lps/versions/JpKvrr9J/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
-   "tamano": 609574,
-   "sha1": "a0d802d2cb010a5054c72f1ccf248433b6e0bafb",
-   "sha512": "b9339c21e14beec2eae0ca215317284bcaacef72e1d1dee8b3dfbe2de0eefaa758a172446df85419b6534557c479abe972d7d21f4ec194f2d436f9ed4329cb9f",
-   "cliente": "optional",
-   "servidor": "optional"
-  },
-  {
    "slug": "iris",
    "nombre": "Iris Shaders",
+   "categoria": "cliente",
    "version": "1.12.3+26.3-fabric",
    "tipo": "release",
    "lado": "cliente",
@@ -229,6 +245,7 @@
   {
    "slug": "jade",
    "nombre": "Jade 🔍",
+   "categoria": "cliente",
    "version": "26.3.5+fabric",
    "tipo": "release",
    "lado": "cliente",
@@ -243,6 +260,7 @@
   {
    "slug": "jei",
    "nombre": "Just Enough Items (JEI)",
+   "categoria": "cliente",
    "version": "31.24.0.132",
    "tipo": "release",
    "lado": "cliente",
@@ -255,22 +273,9 @@
    "servidor": "optional"
   },
   {
-   "slug": "leaves-be-gone",
-   "nombre": "Leaves Be Gone",
-   "version": "26.3.0",
-   "tipo": "release",
-   "lado": "servidor",
-   "archivo": "leavesbegone-v26.3.0-mc26.3.x+fabric.jar",
-   "url": "https://cdn.modrinth.com/data/AVq17PqV/versions/Ttuy044k/leavesbegone-v26.3.0-mc26.3.x%2Bfabric.jar",
-   "tamano": 42796,
-   "sha1": "a0d33c0e9a6ba5a53cb4af42deb8426ee45767e3",
-   "sha512": "8b9ac3bd8fb28cf4c1c06ec3d1f4c33b86993461e298fc4517e017518d22b0588fb4ac8a1daa8d6f8f6a74406bc69dcdbc8f39714d7b303d03bdd17e4336ccc2",
-   "cliente": "unsupported",
-   "servidor": "required"
-  },
-  {
    "slug": "ledger",
    "nombre": "Ledger",
+   "categoria": "administración",
    "version": "1.3.25",
    "tipo": "release",
    "lado": "servidor",
@@ -285,6 +290,7 @@
   {
    "slug": "litematica",
    "nombre": "Litematica",
+   "categoria": "cliente",
    "version": "0.29.3",
    "tipo": "release",
    "lado": "cliente",
@@ -299,6 +305,7 @@
   {
    "slug": "lithium",
    "nombre": "Lithium",
+   "categoria": "base y rendimiento",
    "version": "mc26.3-0.26.6-fabric",
    "tipo": "release",
    "lado": "ambos",
@@ -313,6 +320,7 @@
   {
    "slug": "lithostitched",
    "nombre": "Lithostitched",
+   "categoria": "biblioteca",
    "version": "2.0.8-fabric-26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -327,6 +335,7 @@
   {
    "slug": "luckperms",
    "nombre": "LuckPerms",
+   "categoria": "administración",
    "version": "v5.5.85-fabric",
    "tipo": "release",
    "lado": "servidor",
@@ -341,6 +350,7 @@
   {
    "slug": "malilib",
    "nombre": "MaLiLib",
+   "categoria": "biblioteca",
    "version": "0.30.4",
    "tipo": "release",
    "lado": "cliente",
@@ -355,6 +365,7 @@
   {
    "slug": "mezzconfig",
    "nombre": "MezzConfig",
+   "categoria": "biblioteca",
    "version": "0.7.6",
    "tipo": "beta",
    "lado": "cliente",
@@ -367,8 +378,24 @@
    "servidor": "optional"
   },
   {
+   "slug": "mns-moogs-nether-structures",
+   "nombre": "MNS - Moog's Nether Structures",
+   "categoria": "mundo y mazmorras",
+   "version": "3.2.2",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "MoogsNetherStructures-universal-1.21-3.2.2.jar",
+   "url": "https://cdn.modrinth.com/data/nGUXvjTa/versions/5J0Tdae7/MoogsNetherStructures-universal-1.21-3.2.2.jar",
+   "tamano": 5048651,
+   "sha1": "35759ad92b8536ea2bd44d38d2e54211daa3a813",
+   "sha512": "7c8c7beab425d283cd38c79810360bec8e70541ca8f89aab658e9ccbba4759520229a21e1da0aa384561ad150200c3863bd5d9c8c40ba00afb11e8fc7873001d",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
    "slug": "modmenu",
    "nombre": "Mod Menu",
+   "categoria": "cliente",
    "version": "21.0.3",
    "tipo": "release",
    "lado": "cliente",
@@ -381,8 +408,24 @@
    "servidor": "unsupported"
   },
   {
+   "slug": "moogs-structure-lib",
+   "nombre": "Moog's Structure Lib (moogs_structures)",
+   "categoria": "biblioteca",
+   "version": "4.1.1-fabric-26.3",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "MoogsStructureLib-fabric-26.3-4.1.1.jar",
+   "url": "https://cdn.modrinth.com/data/1oUDhxuy/versions/FTWnGmVI/MoogsStructureLib-fabric-26.3-4.1.1.jar",
+   "tamano": 1188378,
+   "sha1": "fa2e0f979e04e0cc1564646961d3faf773006297",
+   "sha512": "a236c7c1ad5b758be026575210103df9d83407d7b41b280436dfe19d587297e608db5cece560562606df0f6dc6d7b26d9c46bb7343c375dfea264d66e049beb5",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
    "slug": "mouse-tweaks",
    "nombre": "Mouse Tweaks",
+   "categoria": "cliente",
    "version": "26.3-2.31-fabric",
    "tipo": "release",
    "lado": "cliente",
@@ -397,6 +440,7 @@
   {
    "slug": "not-enough-animations",
    "nombre": "Not Enough Animations",
+   "categoria": "cliente",
    "version": "1.12.8",
    "tipo": "release",
    "lado": "cliente",
@@ -411,6 +455,7 @@
   {
    "slug": "nullscape",
    "nombre": "Nullscape",
+   "categoria": "mundo y mazmorras",
    "version": "2.0.1+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -423,8 +468,24 @@
    "servidor": "required"
   },
   {
+   "slug": "otterlib",
+   "nombre": "OtterLib",
+   "categoria": "biblioteca",
+   "version": "0.4.0.2+26.3",
+   "tipo": "beta",
+   "lado": "servidor",
+   "archivo": "otterlib-0.4.0.2+26.3-fabric.jar",
+   "url": "https://cdn.modrinth.com/data/zVVpzurY/versions/EZmdLF7S/otterlib-0.4.0.2%2B26.3-fabric.jar",
+   "tamano": 1357981,
+   "sha1": "1079f41d140630ff8136a73164d1dfac4e0f711a",
+   "sha512": "854daeddea696399fdf7630a1f9ff860d9dca260948dd7fb6f28b39b99b60e40965b731837fd8e3e87ff4e200ec9b209c6db396da83df4bf63cb73f945d4250c",
+   "cliente": "required",
+   "servidor": "required"
+  },
+  {
    "slug": "placeholder-api",
    "nombre": "Text Placeholder API",
+   "categoria": "biblioteca",
    "version": "3.2.0+26.3",
    "tipo": "release",
    "lado": "cliente",
@@ -439,6 +500,7 @@
   {
    "slug": "player-animation-library",
    "nombre": "Player Animation Library",
+   "categoria": "biblioteca",
    "version": "1.3.1+mc.26.x",
    "tipo": "beta",
    "lado": "ambos",
@@ -453,6 +515,7 @@
   {
    "slug": "polydecorations",
    "nombre": "PolyDecorations",
+   "categoria": "decoración",
    "version": "0.13.5+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -467,6 +530,7 @@
   {
    "slug": "polydex",
    "nombre": "Polydex",
+   "categoria": "decoración",
    "version": "1.11.0+26.3-rc-1",
    "tipo": "release",
    "lado": "servidor",
@@ -481,6 +545,7 @@
   {
    "slug": "polymer",
    "nombre": "Polymer",
+   "categoria": "base y rendimiento",
    "version": "0.18.8+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -493,22 +558,9 @@
    "servidor": "required"
   },
   {
-   "slug": "puzzles-lib",
-   "nombre": "Puzzles Lib",
-   "version": "26.3.19",
-   "tipo": "release",
-   "lado": "servidor",
-   "archivo": "puzzleslib-v26.3.19-mc26.3.x+fabric.jar",
-   "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/DD11hxwX/puzzleslib-v26.3.19-mc26.3.x%2Bfabric.jar",
-   "tamano": 1097860,
-   "sha1": "55fda18d4f90799340ccc0c61769a9ea4e3a9495",
-   "sha512": "fe974d66f6ab0390de5f1893e13abcfb5566430c7d188f3a38f034b8d3ffc8d004ea8335b472085a4b19313085474f7d4aa471d628774122feb6c1546bd940f9",
-   "cliente": "optional",
-   "servidor": "optional"
-  },
-  {
    "slug": "simple-voice-chat",
    "nombre": "Simple Voice Chat",
+   "categoria": "social",
    "version": "fabric-2.6.28+26.3",
    "tipo": "beta",
    "lado": "ambos",
@@ -521,8 +573,24 @@
    "servidor": "optional"
   },
   {
+   "slug": "sit",
+   "nombre": "Sit!",
+   "categoria": "social",
+   "version": "1.2.6.4+26.3",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "sit!-1.2.6.4+26.3.jar",
+   "url": "https://cdn.modrinth.com/data/EsYqsGV4/versions/9zKJaj9v/sit%21-1.2.6.4%2B26.3.jar",
+   "tamano": 391103,
+   "sha1": "9124091b2c0c0a6b4cf1c38842fd27835aa96e66",
+   "sha512": "4e6ffa81816571fcd69336406015d7f3daaf36709b8abaa5a72934db7138d1409e32ea2b9c4e324559041f7cdfaaee5cd3fdd7291b4e34e9e944ba2d4e0db683",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
    "slug": "skinrestorer",
    "nombre": "Skin Restorer",
+   "categoria": "cuentas",
    "version": "2.11.1+26.3-fabric",
    "tipo": "release",
    "lado": "servidor",
@@ -537,6 +605,7 @@
   {
    "slug": "sodium",
    "nombre": "Sodium",
+   "categoria": "cliente",
    "version": "mc26.3-0.9.4-fabric",
    "tipo": "release",
    "lado": "cliente",
@@ -551,6 +620,7 @@
   {
    "slug": "solstice-essentials",
    "nombre": "Solstice Essentials",
+   "categoria": "comodidad",
    "version": "1.9.7+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -565,6 +635,7 @@
   {
    "slug": "spark",
    "nombre": "spark",
+   "categoria": "administración",
    "version": "1.10.199-fabric",
    "tipo": "release",
    "lado": "servidor",
@@ -579,6 +650,7 @@
   {
    "slug": "structory",
    "nombre": "Structory",
+   "categoria": "mundo y mazmorras",
    "version": "1.3.18+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -593,6 +665,7 @@
   {
    "slug": "terralith",
    "nombre": "Terralith",
+   "categoria": "mundo y mazmorras",
    "version": "2.6.5+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -607,6 +680,7 @@
   {
    "slug": "towns-and-towers",
    "nombre": "Towns and Towers",
+   "categoria": "mundo y mazmorras",
    "version": "1.13.13",
    "tipo": "release",
    "lado": "servidor",
@@ -621,6 +695,7 @@
   {
    "slug": "universal-graves",
    "nombre": "Universal Graves",
+   "categoria": "comodidad",
    "version": "3.13.0+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -635,6 +710,7 @@
   {
    "slug": "vanish",
    "nombre": "Vanish",
+   "categoria": "administración",
    "version": "1.6.17+26.3",
    "tipo": "release",
    "lado": "servidor",
@@ -649,6 +725,7 @@
   {
    "slug": "worldedit",
    "nombre": "WorldEdit",
+   "categoria": "administración",
    "version": "7.4.6",
    "tipo": "release",
    "lado": "servidor",
@@ -663,6 +740,7 @@
   {
    "slug": "xaeros-minimap",
    "nombre": "Xaero's Minimap",
+   "categoria": "cliente",
    "version": "fabric-26.3-26.6.3",
    "tipo": "release",
    "lado": "cliente",
@@ -677,6 +755,7 @@
   {
    "slug": "xaeros-world-map",
    "nombre": "Xaero's World Map",
+   "categoria": "cliente",
    "version": "fabric-26.3-1.47.3",
    "tipo": "release",
    "lado": "cliente",
