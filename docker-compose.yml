@@ -1,119 +1,20 @@
+# Para ponerlo fuera de Skyway: cp .env.example .env && docker compose up -d --build
 services:
-  calvoscraft-rp:
-    image: nginx:alpine
-    container_name: calvoscraft-rp
-    restart: unless-stopped
-    ports:
-      - "${RESOURCEPACK_PORT:-8085}:80"
-    volumes:
-      - ./resourcepack/dist:/usr/share/nginx/html:ro
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/calvoscraft-rp.zip || exit 1"]
-      interval: 15s
-      timeout: 3s
-      retries: 3
-
   calvoscraft:
-    image: itzg/minecraft-server:java25
+    build: .
     container_name: calvoscraft
-    depends_on:
-      calvoscraft-rp:
-        condition: service_healthy
     restart: unless-stopped
-    tty: true
-    stdin_open: true
+    stop_grace_period: 120s
+    mem_limit: 6g
+    env_file:
+      - path: .env
+        required: false
     ports:
-      - "${MC_PORT:-25565}:25565"
-      - "${VOICECHAT_PORT:-24454}:24454/udp"
-    environment:
-      TZ: "Europe/Madrid"
-      EULA: "TRUE"
-      TYPE: "FABRIC"
-      VERSION: "26.3"
-      SERVER_NAME: "CALVOSCRAFT"
-
-      # Rendimiento JVM (Java 25 requerido por Minecraft 26.3)
-      MEMORY: "${MC_MEMORY:-4G}"
-      USE_AIKAR_FLAGS: "true"
-
-      # ========================================================================
-      # MODO MIXTO CON EASYAUTH + AUTOLOGIN PREMIUM
-      # Nota importante: A diferencia de Bukkit/AuthMe (que usan ONLINE_MODE=FALSE),
-      # EasyAuth en Fabric intercepta el paquete de login cuando ONLINE_MODE=TRUE
-      # y ENFORCE_SECURE_PROFILE=FALSE:
-      #  - Cuentas oficiales (Mojang/Microsoft): verificadas criptográficamente -> Autologin directo + skin oficial.
-      #  - Cuentas no-premium (offline): EasyAuth omite el cifrado Mojang, les asigna UUID offline
-      #    y las envía a la sala de espera (calvoscraft:limbo) hasta hacer /register o /login.
-      # (Si se pusiera ONLINE_MODE=FALSE, Mojang nunca cifraría la sesión y el autologin oficial no funcionaría).
-      # ========================================================================
-      ONLINE_MODE: "TRUE"
-      ENFORCE_SECURE_PROFILE: "FALSE"
-
-      # Ajustes generales del mundo y servidor
-      MOTD: "§6§l⚡ CALVOSCRAFT §8| §eFabric 26.3 §7• §aVoz & Exploración\n§7Modo Mixto §8• §f¡Entra y vive la aventura!"
-      ICON: "/icon.png"
-      OVERRIDE_ICON: "TRUE"
-      LEVEL: "world"
-      DIFFICULTY: "normal"
-      MODE: "survival"
-      MAX_PLAYERS: "30"
-      VIEW_DISTANCE: "10"
-      SIMULATION_DISTANCE: "8"
-      SPAWN_PROTECTION: "0"
-      ALLOW_FLIGHT: "TRUE"
-      SYNC_SKIP_NEWER_IN_DESTINATION: "false"
-
-      # Administración y RCON (define MC_OPS en .env o usa: docker exec calvoscraft rcon-cli op <tu_nick>)
-      OPS: "${MC_OPS:-}"
-      ENABLE_RCON: "true"
-      RCON_PASSWORD: "${RCON_PASSWORD:-calvoscraft_rcon_change_me}"
-
-      # Data Pack propio (sala Limbo calvoscraft:limbo + logo CALVOSCRAFT al iniciar sesión)
-      DATAPACKS: "/datapacks/calvoscraft_core"
-
-      # Resource Pack ligero (47.5 KB) con el logo oficial de CALVOSCRAFT (\uE000) al iniciar sesión.
-      # Por defecto se descarga por HTTPS desde GitHub (funciona desde cualquier red sin abrir el puerto 8085);
-      # también queda disponible localmente en http://<TU_IP>:8085/calvoscraft-rp.zip mediante calvoscraft-rp.
-      RESOURCE_PACK: "${RESOURCE_PACK_URL:-https://raw.githubusercontent.com/NkrowOne/Calvoscraft/main/resourcepack/dist/calvoscraft-rp.zip}"
-      RESOURCE_PACK_SHA1: "9a93a80e59dc05055ba0f3211d4da8c3cb0489c3"
-      RESOURCE_PACK_ENFORCE: "FALSE"
-      RESOURCE_PACK_PROMPT: '{"text":"Descarga el Resource Pack oficial de CALVOSCRAFT (48 KB) para ver el logo del servidor","color":"gold"}'
-
-      # Mods de Modrinth compatibles con Fabric 26.3 (100% compatibles con clientes vanilla o Fabric + VoiceChat)
-      # - Base: fabric-api, fabric-language-kotlin
-      # - Auth & Limbo: easyauth, vanish
-      # - Admin: luckperms, ledger, solstice-essentials (reemplazo 26.3 server-side de FTB Essentials)
-      # - Voz & Diversión: simple-voice-chat, audioplayer
-      # - Exploración: terralith, nullscape, explorify, structory, towns-and-towers (+ libs)
-      # - QoL & Rendimiento: universal-graves, leaves-be-gone, lithium, ferrite-core (+ libs)
-      MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
-      MODRINTH_PROJECTS: |
-        fabric-api
-        fabric-language-kotlin
-        easyauth
-        vanish
-        luckperms
-        ledger
-        solstice-essentials
-        simple-voice-chat:beta
-        audioplayer
-        terralith
-        nullscape
-        lithostitched
-        explorify
-        structory
-        towns-and-towers
-        cristel-lib
-        cloth-config
-        universal-graves
-        polymer
-        leaves-be-gone
-        puzzles-lib
-        forge-config-api-port
-        lithium
-        ferrite-core
+      - "25565:25565/tcp"
+      - "24454:24454/udp"   # Voz
+      # - "19132:19132/udp" # Bedrock (móvil y consola), aún en pruebas
     volumes:
-      - ./data:/data
-      - ./config:/config:ro
-      - ./datapacks:/datapacks:ro
-      - ./assets/server-icon.png:/icon.png:ro
+      - datos:/data
+
+volumes:
+  datos:

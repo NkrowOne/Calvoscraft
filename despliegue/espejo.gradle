@@ -1,0 +1,14 @@
+// Baja las librerías del espejo de Maven Central de Google: el original limita mucho las descargas
+// desde servidores en la nube (error 429) y dejaba la construcción a medias.
+def espejo = { repositorios ->
+	repositorios.withType(MavenArtifactRepository).configureEach { r ->
+		if (r.url?.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
+			r.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+		}
+	}
+}
+beforeSettings { espejo(it.pluginManagement.repositories) }
+allprojects {
+	espejo(buildscript.repositories)
+	espejo(repositories)
+}
