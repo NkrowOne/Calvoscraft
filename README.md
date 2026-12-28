@@ -79,4 +79,5 @@ Haz copias del volumen de vez en cuando, y siempre antes de actualizar Minecraft
 - `servidor/config/`: configuración de los mods.
 - `despliegue/`: arranque, comprobación de salud y ajustes del servidor.
 - `modpack/`: paquete opcional para jugadores, con voz, mapa y mejor rendimiento.
+- `RELEVO.md`: qué está hecho, qué falta y cómo seguir.
 - `web/`: la página con la dirección, las fotos y la descarga del modpack.
