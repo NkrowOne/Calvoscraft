@@ -799,6 +799,8 @@ for eje_p in (0, 1):
 # --- Zonas verdes, vegetación y paseos ------------------------------------------------------------------------
 exec((Path(__file__).parent / "barrios.py").read_text())
 
+exec((Path(__file__).parent / "luces.py").read_text())
+
 # --- Metadatos y salida -----------------------------------------------------------------------------------
 meta["spawn"] = {"x": 0, "y": P + 1, "z": 15}
 meta["parcelas"] = [{"id": n + 1, "t": t, "x": x0, "z": z0, "y": nivel[g], "l": lado} for n, (t, x0, z0, lado, g) in enumerate(RECINTOS)]
