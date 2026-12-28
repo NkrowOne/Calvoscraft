@@ -1,0 +1,11 @@
+{
+ "text.vanish.command.vanish.enable.other": "%s ahora es invisible",
+ "text.vanish.command.vanish.disable.other": "%s ya no es invisible",
+ "text.vanish.command.vanish.enable": "Ahora eres invisible",
+ "text.vanish.command.vanish.disable": "Ya no eres invisible",
+ "text.vanish.command.vanish.reload": "Configuración recargada",
+ "text.vanish.command.vanish.reload.error": "Ha fallado, mira la consola",
+ "text.vanish.general.vanished": "Eres invisible",
+ "text.vanish.chat.hidden": " (oculto)",
+ "text.vanish.chat.disabled": "No puedes escribir mientras eres invisible."
+}

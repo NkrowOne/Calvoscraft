@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"prueba","version":"1","environment":"client","entrypoints":{"client":["prueba.Prueba"]},"depends":{"fabric-api":"*"}}

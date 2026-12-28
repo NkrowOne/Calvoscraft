@@ -1,0 +1,10 @@
+{
+  "name": "calvoscraft-web",
+  "private": true,
+  "description": "Web de CalvosCraft. Sin dependencias.",
+  "scripts": {
+    "start": "node servidor.js",
+    "test": "node --test pruebas/web.test.js"
+  },
+  "engines": { "node": ">=22" }
+}

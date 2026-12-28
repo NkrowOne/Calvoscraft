@@ -1,94 +1,85 @@
 <p align="center">
-  <img src="assets/calvoscraft-logo.png" width="540" alt="CALVOSCRAFT Logo" />
+  <img src="assets/calvoscraft-logo.png" width="480" alt="CalvosCraft" />
 </p>
 
-# ⚡ CALVOSCRAFT — Servidor Minecraft Fabric 26.3 en Docker
+# CalvosCraft
 
-Servidor de Minecraft **Java Edition 26.3** sobre **Fabric** y **Java 25** (`itzg/minecraft-server:java25`), listo para clonar y desplegar con un solo comando. Incluye modo mixto (cuentas oficiales con autologin + cuentas no-premium con registro y sala **Limbo**), chat de voz por proximidad, herramientas de administración, generación de mundo mejorada y Resource Pack oficial ligero (~48 KB) con el logotipo de **CALVOSCRAFT** al iniciar sesión.
+Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia, parcelas, economía, premios, voz por cercanía y supervivencia. Se entra con Minecraft normal, con cuenta comprada o sin ella, y también desde Bedrock (móvil, consola y Windows).
 
----
+<p align="center"><img src="web/publico/fotos/01-la-plaza.webp" width="720" alt="La plaza de CalvosCraft" /></p>
 
-## 🚀 Instalación rápida desde GitHub
+## Ponerlo en Skyway
+
+1. Crea un servicio desde este repositorio. Usa el `Dockerfile` de la raíz, sin más ajustes de construcción.
+2. **Volumen** montado en `/data`. Ahí están el mundo y las cuentas: sin él se pierde todo en cada despliegue.
+3. **Memoria**: 6144 MB. **Margen al parar**: 120 segundos.
+4. **Puerto**: 25565 TCP, publicado también como 25565.
+5. **Puertos adicionales** (en «Dirección interna»), y ábrelos en el cortafuegos de la máquina:
+
+| Puerto | Para qué |
+|---|---|
+| 19132 TCP y 19132 UDP | Bedrock: hacen falta los dos |
+| 24454 UDP | Chat de voz |
+
+6. **Variables**:
+
+| Variable | Valor |
+|---|---|
+| `EULA` | `true` si aceptas las [condiciones de Minecraft](https://aka.ms/MinecraftEULA). Obligatoria |
+| `ADMINS` | Tu nick. Varios, separados por comas |
+| `IP_PUBLICA` | Para Bedrock: la IP de la máquina, con números |
+| `DISCORD_WEBHOOK_URL` | Opcional: canal al que contar quién entra, el chat y las muertes |
+| `DISCORD_BOT_TOKEN` y `DISCORD_CHANNEL_ID` | Opcionales: para que lo que se escriba en un canal de Discord salga también en el chat del juego |
+| `IVY_API_URL` e `IVY_API_KEY` | Opcionales: por si quieres conectar a Ivy en el chat del juego con una IA externa (sin ellas, Ivy ya responde sola en español) |
+| `MEMORIA_JAVA_MB` | Opcional: solo si cambias la memoria del servicio |
+
+7. Despliega. Está listo cuando sale `CalvosCraft listo` en el registro.
+
+Pon en `ADMINS` solo cuentas compradas: un nick sin comprar es de quien lo registre primero. Quitar un nick de la lista no le quita el permiso; para eso, `/deop Nick`.
+
+La web es otro servicio del mismo repositorio, con `web/Dockerfile` ([instrucciones](web/LEEME.md)). Más sobre Bedrock en [servidor/BEDROCK.md](servidor/BEDROCK.md).
+
+## Ponerlo con Docker
 
 ```bash
-git clone https://github.com/NkrowOne/Calvoscraft.git
-cd Calvoscraft
-cp .env.example .env   # Opcional: edita MC_MEMORY, RCON_PASSWORD o MC_OPS
-docker compose up -d
+cp .env.example .env      # y pon EULA=true
+docker compose up -d --build
+docker compose logs -f
 ```
 
-> **Puertos necesarios en el router / firewall del servidor:**
-> - `25565/tcp` → Servidor Minecraft
-> - `24454/udp` → Simple Voice Chat (chat de voz por proximidad)
-> - *(El Resource Pack se descarga automáticamente por HTTPS desde este repositorio de GitHub, o localmente en `8085/tcp` si personalizas `RESOURCE_PACK_URL`).*
+Abre en el router 25565 TCP, 19132 TCP y UDP, y 24454 UDP.
 
-Para ver el arranque en directo o dar permisos de operador (`op`):
+## Dar órdenes
+
+En el juego, con `/`. Desde fuera, en la terminal del contenedor (la respuesta sale en el registro):
+
 ```bash
-docker compose logs -f calvoscraft
-docker exec calvoscraft rcon-cli op TuNick
+docker exec calvoscraft orden "op TuNick"
 ```
 
----
+El servidor se reinicia solo cada día a las 06:00. `/stop` también lo reinicia; para pararlo de verdad, páralo desde Skyway o con `docker compose stop`.
 
-## 📁 Estructura del proyecto
+## Qué cambia al desplegar
 
-```text
-Calvoscraft/
-├── docker-compose.yml               # Orquestación de Minecraft (Fabric 26.3) + Nginx Resource Pack
-├── .env.example                     # Plantilla de variables de entorno (RAM, puertos, RCON, OP)
-├── assets/
-│   ├── calvoscraft-logo.png         # Logotipo oficial maestro de CALVOSCRAFT
-│   └── server-icon.png              # Icono 64x64 oficial para la lista multijugador
-├── config/
-│   ├── EasyAuth/                    # EasyAuth en español, autologin oficial y sala Limbo
-│   │   ├── main.conf
-│   │   ├── extended.conf
-│   │   ├── storage.conf
-│   │   ├── technical.conf
-│   │   └── translation.conf
-│   └── voicechat/
-│       └── voicechat-server.properties
-├── datapacks/
-│   └── calvoscraft_core/            # Dimensión vacía calvoscraft:limbo + logo en pantalla al entrar
-├── resourcepack/
-│   ├── build_pack.py                # Generador determinista del Resource Pack y su hash SHA-1
-│   ├── src/                         # Fuentes del Resource Pack (format 97.1 para 26.3)
-│   └── dist/
-│       ├── calvoscraft-rp.zip       # Resource Pack ligero (~47.5 KB)
-│       └── calvoscraft-rp.zip.sha1
-└── data/                            # Datos persistentes del servidor (ignorado en Git)
-```
+| Se actualiza | Se conserva |
+|---|---|
+| Minecraft, mods y mod propio | Mundo, inventarios y parcelas |
+| `despliegue/server.properties`, en cada arranque | Cuentas (EasyAuth), permisos (LuckPerms) y claves de Bedrock |
+| Los archivos de `servidor/config` que hayan cambiado en el repositorio | Los cambios hechos a mano en el resto |
 
----
+Si un despliegue pisa un archivo de configuración cambiado a mano, el anterior queda en `/data/config-anterior`.
 
-## 🔐 Modo Mixto + Autologin + Sala Limbo
+Nunca borres `/data/mods` ni `/data/config/floodgate`: ahí están los permisos y las claves.
 
-A diferencia de servidores Paper/AuthMe antiguos donde se usaba `ONLINE_MODE=FALSE`, **EasyAuth en Fabric** implementa el modo mixto manteniendo `ONLINE_MODE=TRUE` junto con `ENFORCE_SECURE_PROFILE=FALSE`:
+Haz copias del volumen de vez en cuando, y siempre antes de actualizar Minecraft: un mundo actualizado no vuelve atrás.
 
-1. **Cuentas oficiales (Premium)**: EasyAuth verifica su UUID real con Mojang, completa el cifrado oficial y activa `premium-auto-login = true` (entran directamente con su skin oficial y sin escribir contraseña, protegidas contra suplantación con `prevent-offline-players-with-online-usernames = true`).
-2. **Cuentas no-premium (Offline)**: EasyAuth intercepta el handshake antes del cifrado Mojang, les asigna UUID offline y las envía a la cápsula aislada de la dimensión vacía **`calvoscraft:limbo`**, ocultas entre sí con **Vanish**, invulnerables y con el inventario oculto hasta autenticarse con `/register <contraseña> <contraseña>` o `/login <contraseña>` (100 % en español).
+## Dónde está cada cosa
 
----
-
-## 🧩 Mods incluidos (Fabric 26.3)
-
-Todos los mods del servidor son **server-side** (`client: optional/unsupported`), por lo que cualquier jugador puede entrar incluso con un cliente 26.3 vanilla (solo se recomienda instalar **Simple Voice Chat** en el cliente para usar el chat de voz):
-
-- **Autenticación y Limbo**: `EasyAuth`, `Vanish`
-- **Administración**:
-  - `LuckPerms` (`/lp editor`)
-  - `Ledger` (`/ledger inspect`, `/ledger rollback`)
-  - `Solstice Essentials` (`/home`, `/sethome`, `/warp`, `/spawn`, `/rtp`, `/tpa`, `/tpaccept`, `/back`, `/trash`, `/ec`, `/invsee`, `/afk`) — *Nota: FTB aún no ha publicado una release oficial de FTB Essentials / FTB Library para Minecraft 26.3 (su última versión publicada es `26.1.2.5`); Solstice ofrece todos sus comandos en 26.3 sin obligar a instalar mods en el cliente.*
-- **Diversión y Voz**: `Simple Voice Chat` (`24454/udp`), `AudioPlayer`
-- **Exploración**: `Terralith`, `Nullscape`, `Explorify`, `Structory`, `Towns and Towers`
-- **Calidad de vida y Optimización**: `Universal Graves` (tumbas al morir), `Leaves Be Gone` (caída rápida de hojas), `Lithium`, `FerriteCore`
-
----
-
-## 🎨 Regenerar el Resource Pack si cambias el logo
-
-Si sustituyes `assets/calvoscraft-logo.png`:
-```bash
-python3 resourcepack/build_pack.py
-```
-Actualiza `RESOURCE_PACK_SHA1` en `docker-compose.yml` con el nuevo SHA-1 impreso por el script y aplica cambios con `docker compose up -d`.
+- `mod/`: el mod propio (ciudad, parcelas, economía, Calvomática, menús).
+- `herramientas/`: los programas que construyen la ciudad y dibujan los gráficos.
+- `mods/`: lista de mods con versiones fijas. En el repositorio no hay jars de terceros.
+- `servidor/config/`: configuración de los mods.
+- `despliegue/`: arranque, comprobación de salud y ajustes del servidor.
+- `modpack/`: paquete opcional para jugadores, con voz, mapa y mejor rendimiento.
+- `RELEVO.md`: qué está hecho, qué falta y cómo seguir.
+- `web/`: la página con la dirección, las fotos y la descarga del modpack.

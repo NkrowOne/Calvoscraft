@@ -1,0 +1,412 @@
+{
+  "version": 3,
+  "shared": {
+    "unit.months": "${n} meses",
+    "buttonSuggest": "<click:suggest_command:'${command}'><hover:show_text:'${hoverText}'><aqua>[</aqua>${label}<aqua>]</aqua></hover></click>",
+    "refuse.hover": "Clic para rechazar",
+    "unit.day": "${n} día",
+    "unit.year": "${n} año",
+    "unit.hour": "${n} hora",
+    "accept": "<green>Aceptar</green>",
+    "unit.month": "${n} mes",
+    "unit.seconds": "${n} segundos",
+    "button": "<click:run_command:'${command}'><hover:show_text:'${hoverText}'><aqua>[</aqua>${label}<aqua>]</aqua></hover></click>",
+    "unit.years": "${n} años",
+    "unit.minutes": "${n} minutos",
+    "refuse": "<red>Rechazar</red>",
+    "unit.weeks": "${n} semanas",
+    "unit.hours": "${n} horas",
+    "unit.minute": "${n} minuto",
+    "unit.second": "${n} segundo",
+    "unit.week": "${n} semana",
+    "accept.hover": "Clic para aceptar",
+    "unit.days": "${n} días",
+    "tooManyTargets": "<red>Has elegido a demasiados jugadores.</red>"
+  },
+  "modules": {
+    "solstice.ignore": {
+      "blockedPlayer": "<gold>Ya no verás los mensajes de <yellow>${targetName}</yellow>.</gold>",
+      "unblockedPlayer": "<gold>Vuelves a ver los mensajes de <yellow>${targetName}</yellow>.</gold>",
+      "ignoreListEmpty": "<gold>No ignoras a nadie.</gold>",
+      "ignoreList": "<gold>Ignoras a: ${playerList}</gold>",
+      "playerNotFound": "<red>No encuentro a ese jugador.</red>",
+      "ignoreListComma": "<gold>, </gold>",
+      "ignoreListFormat": "<run_cmd:'/ignore ${player}'><hover:'Clic para dejar de ignorar'><yellow>${player}</yellow></hover></run_cmd>",
+      "targetIsSelf": "<red>No puedes ignorarte a ti mismo.</red>"
+    },
+    "solstice.core": {
+      "stat.uptime": "<gold>Encendido desde hace <yellow>${uptime}</yellow></gold>",
+      "ping.self": "<gold>Ping: <yellow>${ping}ms</yellow></gold>",
+      "ping.other": "<gold>Ping de <yellow>${player}</yellow>: <yellow>${ping} ms</yellow></gold>",
+      "stat.tps": "<gold>TPS: %server:tps_colored%<gray>/20.0</gray></gold>",
+      "stat.dedicatedMemory": "<hover:'${hover}'><gold>Memoria en uso: <yellow>${memory} MB</yellow></gold></hover>",
+      "stat.maxMemory.hover": "Lo máximo que puede usar Java.",
+      "stat.title": "<gold>Estado del servidor</gold>",
+      "stat.maxMemory": "<hover:'${hover}'><gold>Memoria máxima: <yellow>${memory} MB</yellow></gold></hover>",
+      "stat.freeMemory.hover": "Lo que queda libre de la memoria reservada.",
+      "stat.freeMemory": "<hover:'${hover}'><gold>Memoria libre: <yellow>${memory} MB</yellow></gold></hover>",
+      "stat.dedicatedMemory.hover": "Memoria reservada por Java. Puede crecer hasta la máxima."
+    },
+    "solstice.fly": {
+      "enabledForOther": "<green>${player} ya puede volar</green>",
+      "disabled": "<gold>Vuelo quitado</gold>",
+      "disabledForOther": "<gold>${player} ya no puede volar</gold>",
+      "enabled": "<green>Ya puedes volar</green>"
+    },
+    "solstice.home": {
+      "forceSetLabel": "<yellow>Moverla aquí</yellow>",
+      "homeListOther": "<gold>Casas de <yellow>${owner}</yellow>: ${homeList}</gold>",
+      "homeDeleted": "<gold>Casa <yellow>${home}</yellow> borrada.</gold>",
+      "homeNotFound": "<red>No tienes ninguna casa llamada <yellow>${home}</yellow>.</red>",
+      "teleporting": "<gold>Viajando a <yellow>${home}</yellow>...</gold>",
+      "homesFormat": "<run_cmd:'/home ${home}'><hover:'Clic para ir'><yellow>${home}</yellow></hover></run_cmd>",
+      "maxHomesReached": "<red>Ya no puedes guardar más casas.</red>",
+      "forceSetHover": "Clic para mover la casa aquí",
+      "noHomesOther": "<gold><yellow>${owner}</yellow> no tiene casas guardadas.</gold>",
+      "homeSetSuccess": "<gold>Casa <yellow>${home}</yellow> guardada. Vuelve con <yellow>/home ${home}</yellow>.</gold>",
+      "homesFormatOther": "<run_cmd:'/homeother ${owner} ${home}'><hover:'Clic para ir'><yellow>${home}</yellow></hover></run_cmd>",
+      "noHomes": "<gold>Aún no has guardado ninguna casa. Usa <yellow>/sethome</yellow>.</gold>",
+      "forceHover": "Ir a ${home} aunque sea peligroso",
+      "teleportFailed": "<red><yellow>${home}</yellow> no es un sitio seguro ahora mismo.</red>\n ${forceHomeButton}",
+      "homesComma": "<gold>, </gold>",
+      "teleportingOther": "<gold>Viajando a <yellow>${home}</yellow>, de ${owner}</gold>",
+      "homeExists": "<gold>Ya tienes una casa con ese nombre.</gold>\n ${forceSetButton}",
+      "homeList": "<gold>Tus casas: ${homeList}</gold>",
+      "forceLabel": "<gold>Ir igualmente</gold>"
+    },
+    "solstice.rtp": {
+      "noWorldPermission": "<gold>You do not have permission to run this command in this world.</gold>",
+      "noBiomePermission": "<gold>You do not have permission to use this biome.</gold>",
+      "success": "<green>Teleporting to a random location...</green>",
+      "searching": "<yellow>Finding a good spot...</yellow>",
+      "unsafe": "<gold>Could not place you in a safe spot.</gold>",
+      "tooManyAttempts": "<gold>Too many failed attempts at locating a valid spot.</gold>",
+      "timeout": "<gold>Could not find a valid spot in a timely manner.</gold>"
+    },
+    "solstice.feed": {
+      "fedMultiple": "<gold><yellow>${count}</yellow> jugadores sin hambre</gold>",
+      "fed": "<gold><yellow>${entity}</yellow> ya no tiene hambre</gold>"
+    },
+    "solstice.miscellaneous": {
+      "walkSpeedSet": "<gold>Walk speed set to <yellow>${speed}</yellow>.</gold>",
+      "noEffects": "<gold>This player has no active effects.</gold>",
+      "top": "<gold>Whoosh!</gold>",
+      "infinite": "infinite",
+      "effect": "<gold><yellow>${effect}</yellow>: <yellow>x${amplifier}</yellow> for <yellow>${duration}</yellow></gold>",
+      "effectHeader": "<gold>Active effects:</gold>",
+      "flySpeedSet": "<gold>Flight speed set to <yellow>${speed}</yellow>.</gold>",
+      "flySpeedReset": "<gold>Flight speed reset.</gold>",
+      "walkSpeedReset": "<gold>Walk speed reset.</gold>"
+    },
+    "solstice.staffchat": {
+      "disabled": "<gold>Vuelves al chat normal.</gold>",
+      "message": "🔧 ${name}<gray>: ${message}</gray>",
+      "enabled": "<green>Ahora escribes en el chat de administradores.</green>"
+    },
+    "solstice.heal": {
+      "healed": "<gold>Vida completa para <yellow>${entity}</yellow></gold>",
+      "healedMultiple": "<gold>Vida completa para <yellow>${count}</yellow></gold>",
+      "noLiving": "<red>Ahí no hay nadie vivo.</red>"
+    },
+    "solstice.back": {
+      "forceHover": "Volver aunque el sitio sea peligroso",
+      "teleporting": "<gold>Volviendo al sitio anterior...</gold>",
+      "teleportFailed": "<red>El sitio anterior no es seguro.</red>\n ${forceBackButton}",
+      "noPosition": "<red>No hay ningún sitio al que volver.</red>",
+      "forceLabel": "<gold>Volver igualmente</gold>"
+    },
+    "solstice.near": {
+      "comma": "<gold>, </gold>",
+      "noOne": "<gold>There are no players near you.</gold>",
+      "nearestPlayers": "<gold>Nearest players: ${playerList}</gold>",
+      "format": "${player} <gold>(</gold><yellow>${distance}</yellow><gold>)</gold>"
+    },
+    "solstice.customname": {
+      "setOther": "<gold><yellow>${player}</yellow> ahora se llama <yellow>${nickname}</yellow></gold>",
+      "clearedOther": "<gold>Apodo de <yellow>${player}</yellow> quitado</gold>",
+      "errorEmpty": "<red>El apodo no puede estar vacío.</red>",
+      "setSelf": "<gold>Ahora te llamas <yellow>${nickname}</yellow>.</gold>",
+      "errorInvalid": "<red>Ese apodo no vale.</red>",
+      "clearedSelf": "<gold>Apodo quitado.</gold>"
+    },
+    "solstice.afk": {
+      "leaderboardHeader": "<gold>Los que más horas llevan:</gold>",
+      "leaderboardEntry": "<gold> <gold>${index}.</gold> <yellow>${player}</yellow>: <gray>${time}</gray></gold>",
+      "yourActiveTime": "<gold>Llevas jugado <yellow>${activeTime}</yellow>.</gold>",
+      "returnAfk": "<gray>%player:displayname% ha vuelto</gray>",
+      "neverPlayed": "<gold>Ese jugador no ha entrado nunca.</gold>",
+      "leaderboardRecalculated": "<gold>Tabla de horas recalculada.</gold>",
+      "playerActiveTime": "<gold><yellow>${player}</yellow> lleva jugado <yellow>${activeTime}</yellow>.</gold>",
+      "notFound": "<gold>No encuentro a ese jugador.</gold>",
+      "activeTimeSet": "<gold>Tiempo de <yellow>${player}</yellow>: <yellow>${time}</yellow></gold>",
+      "goneAfk": "<gray>%player:displayname% está AFK</gray>"
+    },
+    "solstice.notifications": {
+      "getAfkOnly.false": "  <gold>AFK-Only: <red>disabled</red></gold>",
+      "setOnChatEnabled": "<green>Chat pings enabled.</green>",
+      "setAfkOnlyDisabled": "<gold>Notifications always enabled.</gold>",
+      "setVolume": "<gold>Notifications volume set to <yellow>${volume}</yellow>.</gold>",
+      "getAfkOnly.true": "  <gold>AFK-Only: <green>enabled</green></gold>",
+      "getHeader": "<gold>Your notifications settings:</gold>",
+      "getOnChat.false": "  <gold>On chat: <red>disabled</red></gold>",
+      "getOnChat.true": "  <gold>On chat: <green>enabled</green></gold>",
+      "setAfkOnlyEnabled": "<gold>Notifications enabled only while AFK.</gold>",
+      "getVolume": "  <gold>Volume: <yellow>${volume}</yellow></gold>",
+      "getPitch": "  <gold>Pitch: <yellow>${pitch}</yellow></gold>",
+      "setOnChatDisabled": "<gold>Chat pings disabled.</gold>",
+      "toggleDisabled": "<gold>Notifications disabled.</gold>",
+      "setPitch": "<gold>Notifications pitch set to <yellow>${pitch}</yellow>.</gold>",
+      "setSound": "<gold>Notifications sound set to <yellow>${sound}</yellow>.</gold>",
+      "reset": "<gold>Notification settings cleared.</gold>",
+      "getEnabled.true": "  <gold>Enabled: <green>enabled</green></gold>",
+      "getEnabled.false": "  <gold>Enabled: <red>disabled</red></gold>",
+      "toggleEnabled": "<green>Notifications enabled.</green>",
+      "getSound": "  <gold>Sound: <yellow>${sound}</yellow></gold>"
+    },
+    "solstice.item": {
+      "noItem": "<gold>You are not holding any item!</gold>",
+      "notRepairable": "<gold>This item is not repairable!</gold>",
+      "alreadyRepaired": "<gold>This item is already repaired!</gold>",
+      "nameSet": "<green>Successfully set the new item name!</green>",
+      "loreCleared": "<gold>Item lore cleared!</gold>",
+      "loreSet": "<green>Successfully set the new item lore!</green>",
+      "nameCleared": "<gold>Item name cleared!</gold>",
+      "repaired": "<green>Item repaired!</green>",
+      "stackRefilled": "<green>Item stack refilled!</green>"
+    },
+    "solstice.mute": {
+      "youAreMuted": "<gold>Estás silenciado.</gold>",
+      "mutedTimespan": "<gold><yellow>${player}</yellow> silenciado durante <yellow>${timespan}</yellow>.</gold>",
+      "unmutedMultiple": "<gold><yellow>${count}</yellow> jugadores ya pueden hablar.</gold>",
+      "unmuted": "<gold><yellow>${player}</yellow> ya puede hablar.</gold>",
+      "mutedMultiple": "<gold><yellow>${count}</yellow> jugadores silenciados.</gold>",
+      "mutedMultipleTimespan": "<gold><yellow>${count}</yellow> jugadores silenciados durante <yellow>${timespan}</yellow>.</gold>",
+      "muted": "<gold><yellow>${player}</yellow> silenciado.</gold>"
+    },
+    "solstice.hat": {
+      "success": "<green>Check out your new hat!</green>",
+      "notAllowed": "<gold>You cannot wear this item!</gold>",
+      "emptyStack": "<red>You are not holding any item!</red>"
+    },
+    "solstice.jail": {
+      "playerJailedFor": "<red>You have been jailed for <yellow>${duration}</yellow>!</red>",
+      "notJailed": "<gold>This user is not jailed!</gold>",
+      "infoJailReason": "<gold>Reason: <yellow>${reason}</yellow></gold>",
+      "infoJailedBy": "<gold>Jailed by: <yellow>${operator}</yellow></gold>",
+      "jailNotFound": "<gold>This jail does not exist.</gold>",
+      "noJails": "<gold>There are no jails yet.</gold>",
+      "jailedFor": "<gold><yellow>${player}</yellow> has been jailed at <yellow>${jail}</yellow> for <yellow>${duration}</yellow>!</gold>",
+      "jailed": "<gold><yellow>${player}</yellow> has been jailed at <yellow>${jail}</yellow> indefinitely!</gold>",
+      "unjailed": "<gold>Unjailed <yellow>${player}</yellow>!</gold>",
+      "playerUnjailed": "<green>You have been unjailed!</green>",
+      "infoJailedFor": "<gold>Jail time: <yellow>${duration}</yellow></gold>",
+      "cannotUseBlocks": "<red>You are not allowed to use blocks in jail!</red>",
+      "infoJailReasonEmpty": "No reason",
+      "alreadyJailed": "<gold>This player is already jailed!</gold>",
+      "playerJailedForWithReason": "<red>You have been jailed for <yellow>${duration}</yellow> with reason: <yellow>${reason}</yellow></red>",
+      "jailList": "<gold>Jails: ${list}.</gold>",
+      "created": "<green>New jail <yellow>${jail}</yellow> created!</green>",
+      "playerExempt": "<gold>This player is exempt from being jailed!</gold>",
+      "teleporting": "<gold>Teleporting to <yellow>${jail}</yellow>...</gold>",
+      "jailAlreadyExists": "<gold>A jail with this name already exists.</gold>",
+      "infoJailedAt": "<gold>Jailed at: <yellow>${jail}</yellow></gold>",
+      "jailedForWithReason": "<gold><yellow>${player}</yellow> has been jailed at <yellow>${jail}</yellow> for <yellow>${duration}</yellow> with reason: <yellow>${reason}</yellow></gold>",
+      "listEntry": "<yellow>${jail}</yellow>",
+      "cannotAttackEntities": "<red>You are not allowed to attack entities in jail!</red>",
+      "cannotUseEntities": "<red>You are not allowed to interact with entities in jail!</red>",
+      "comma": "<gold>, </gold>",
+      "cannotRunCommands": "<red>You are not allowed to run this command in jail!</red>",
+      "deleted": "<gold>Jail <yellow>${jail}</yellow> deleted!</gold>",
+      "infoJailedOn": "<gold>Jailed on: <yellow>${date}</yellow></gold>",
+      "playerJailed": "<red>You have been jailed!</red>",
+      "cannotSpeak": "<red>You are not allowed to speak in jail!</red>",
+      "infoHeader": "<gold><yellow>${player}</yellow> Jail Information:</gold>",
+      "cannotBreakBlocks": "<red>You are not allowed to break blocks in jail!</red>",
+      "infoJailedForEmpty": "Indefinitely",
+      "cannotUseItems": "<red>You are not allowed to use items in jail!</red>"
+    },
+    "solstice.inventorysee": {
+      "offlineNotAllowed": "<gold>No puedes abrir el inventario de quien no está conectado.</gold>",
+      "openedTrinkets": "<gold>Accesorios de <yellow>${user}</yellow></gold>",
+      "trinketsNotInstalled": "<gold>Este servidor no tiene accesorios.</gold>",
+      "playerNotFound": "<gold>No encuentro a ese jugador.</gold>",
+      "exempt": "<gold>Ese inventario no se puede abrir.</gold>",
+      "openedInventory": "<gold>Inventario de <yellow>${user}</yellow></gold>"
+    },
+    "solstice.kit": {
+      "listAvailableKit": "<run_cmd:'/kit claim ${kit}'><hover:'Click to claim'><yellow>${kit}</yellow></hover></run_cmd>",
+      "noPermission": "<gold>You do not have permission to claim this kit!</gold>",
+      "claimed": "<green>Kit <yellow>${kit}</yellow> claimed!</green>",
+      "kitsUnavailableName": "<gray><st>${kit}</st></gray>",
+      "claimKit": "<green>Click to claim this kit!</green>",
+      "setFirstJoin": "<gold>Set first join to <yellow>${value}</yellow> for kit <yellow>${kit}</yellow>.</gold>",
+      "newKitTitle": "New kit: ${kit}",
+      "alreadyClaimed": "<gold>You already claimed this kit!</gold>",
+      "kitsUnavailableLore": "<yellow>This kit is currently unavailable!</yellow>",
+      "listNoKits": "<gold>There are no kits available.</gold>",
+      "noStackInHand": "<gold>You need to hold an item to set a kit icon!</gold>",
+      "edited": "<green>Kit <yellow>${kit}</yellow> edited!</green>",
+      "created": "<green>New kit <yellow>${kit}</yellow> created!</green>",
+      "onCooldown": "<gold>You can claim this kit again in <yellow>${timespan}</yellow>!</gold>",
+      "setCooldown": "<gold>Set cooldown to <yellow>${value}</yellow> for kit <yellow>${kit}</yellow>.</gold>",
+      "listHeader": "<gold>Available kits: ${list}.</gold>",
+      "listComma": ", ",
+      "setOneTime": "<gold>Set one time to <yellow>${value}</yellow> for kit <yellow>${kit}</yellow>.</gold>",
+      "kits": "Kits",
+      "setIcon": "<gold>Set icon for kit <yellow>${kit}</yellow>.</gold>",
+      "deleted": "<gold>Kit <yellow>${kit}</yellow> deleted!</gold>",
+      "listUnavailableKit": "<hover:'This kit is unavailable'><gray><st>${kit}</st></gray></hover>",
+      "notFound": "<gold>The kit <yellow>${kit}</yellow> does not exist!</gold>",
+      "editKitTitle": "Edit kit: ${kit}",
+      "alreadyExists": "<gold>A kit with this name already exists!</gold>"
+    },
+    "solstice.help": {
+      "nextButton": "<run_cmd:'/help ${page}'><hover:'Next page'><aqua>»</aqua></hover></run_cmd>",
+      "entry": "<gold>- <run_cmd:'/help ${name}'><yellow>${command}</yellow></run_cmd></gold>",
+      "nextButtonInactive": "<gray>»</gray>",
+      "previousButton": "<run_cmd:'/help ${page}'><hover:'Previous page'><aqua>«</aqua></hover></run_cmd>",
+      "footer": "<gold>${previous} <yellow>${page}</yellow>/<yellow>${pages}</yellow> ${next}</gold>",
+      "previousButtonInactive": "<gray>«</gray>",
+      "header": "<gold>Help Page <yellow>${label}</yellow></gold>",
+      "notFound": "<gold>Command not found. Type <run_cmd:'/help'><yellow>/help</yellow></run_cmd> for a list of commands.</gold>"
+    },
+    "solstice.teleportrequest": {
+      "sourceRefused": "<gold>${player} ha dicho que no.</gold>",
+      "noPending": "<gold>No tienes peticiones de viaje.</gold>",
+      "unavailable": "<red>Esa petición ha caducado.</red>",
+      "teleporting": "<gold>Viajando...</gold>",
+      "pendingTeleportHere": "${requesterPlayer} <gold>te pide que viajes hasta donde está.</gold>\n ${acceptButton} ${refuseButton}",
+      "requestSent": "<gold>Petición enviada.</gold>",
+      "sourceAccepted": "<green>${player} ha aceptado.</green>",
+      "playerUnavailable": "<red>El otro jugador ya no está.</red>",
+      "targetAccepted": "<green>Petición aceptada.</green>",
+      "targetRefused": "<gold>Petición rechazada.</gold>",
+      "requestSentAll": "<gold>Petición enviada a todos.</gold>",
+      "pendingTeleport": "${requesterPlayer} <gold>quiere viajar hasta ti.</gold>\n ${acceptButton} ${refuseButton}"
+    },
+    "solstice.helpop": {
+      "helpRequestMessage": "❗ <gold>[%player:displayname%]</gold> <gray>${message}</gray>",
+      "helpRequestFeedback": "<gold>Help request sent: </gold><gray>${message}</gray>"
+    },
+    "solstice.warp": {
+      "deleted": "<gold>Warp <yellow>${warp}</yellow> deleted!</gold>",
+      "warpsFormat": "<run_cmd:'/warp ${warp}'><hover:'Click to teleport'><yellow>${warp}</yellow></hover></run_cmd>",
+      "noWarps": "<gold>No hay destinos todavía.</gold>",
+      "noPermission": "<gold>No puedes ir a <yellow>${warp}</yellow>.</gold>",
+      "created": "<green>New warp <yellow>${warp}</yellow> created!<green>",
+      "warpNotFound": "<red>No existe el destino <yellow>${warp}</yellow>.</red>",
+      "teleporting": "<gold>Viajando a <yellow>${warp}</yellow>...</gold>",
+      "warpsComma": "<gold>, </gold>",
+      "warpList": "<gold>Destinos: ${warpList}</gold>"
+    },
+    "solstice.ban": {
+      "tempBanMessageFormat": "<red>Estás expulsado temporalmente de CalvosCraft:</red>\n\n${reason}\n\n<gray>Hasta: ${expiry_date}</gray>",
+      "banMessageFormat": "<red>Estás expulsado de CalvosCraft:</red>\n\n${reason}"
+    },
+    "solstice.spawn": {
+      "noWorldPermission": "<gold>No puedes viajar al inicio de ese mundo.</gold>",
+      "noFirstSpawn": "<gold>No hay un inicio para nuevos.</gold>",
+      "worldSpawnSet": "<green>Inicio de <yellow>${world}</yellow> puesto en <yellow>${coordinates}</yellow></green>",
+      "teleporting": "<gold>Viajando a la plaza...</gold>",
+      "firstSpawnDeleted": "<gold>Inicio para nuevos borrado.</gold>",
+      "firstSpawnSet": "<green>Inicio para nuevos guardado.</green>"
+    },
+    "solstice.note": {
+      "deleteButton": "<red>Delete</red>",
+      "checkButton": "<gold>Check</gold>",
+      "hoverCheck": "Click to check the note",
+      "addedNotification": "<gold><yellow>${operator}</yellow> added a note to <yellow>${user}</yellow>!</gold> ${checkButton}",
+      "userNotFound": "<red>User <yellow>${user}</yellow> not found!</red>",
+      "hoverDelete": "Click to delete the note",
+      "noteListHeader": "<gold><yellow>${user}</yellow>'s notes:</gold>",
+      "loginInfo": "<gold><yellow>${user}</yellow> has <yellow>${notes}</yellow> notes!</gold> ${checkButton}",
+      "noteAdded": "<gold>Note added!</gold>",
+      "noteDetails": "<gold>From <yellow>${operator}</yellow> on <yellow>${date}</yellow></gold>\n ${message}\n\n ${deleteButton}",
+      "emptyNotes": "<gold>There are no notes for this user.</gold>",
+      "notFound": "<red>Note not found</red>",
+      "noteListEntry": "<gold><gray>[${date}]</gray> <yellow>${operator}</yellow>:</gold> ${message} ${checkButton}",
+      "notesCleared": "<gold>All ${user}'s notes cleared!</gold>",
+      "noteDeleted": "<gold>Note deleted!</gold>"
+    },
+    "solstice.restart": {
+      "barLabel": "El servidor se reinicia en ${remaining_time}",
+      "chatMessage": "<red>El servidor se reinicia en </red><gold>${remaining_time}</gold>",
+      "kickMessage": "CalvosCraft se está reiniciando. Vuelve en un minuto."
+    },
+    "solstice.commandspy": {
+      "spyFormat": "👁 <dark_gray>${player}:</dark_gray> <gray>/${command}</gray>"
+    },
+    "solstice.god": {
+      "enabledForOther": "<green>${player} es invencible</green>",
+      "disabled": "<gold>Ya no eres invencible</gold>",
+      "disabledForOther": "<gold>${player} ya no es invencible</gold>",
+      "enabled": "<green>Eres invencible</green>"
+    },
+    "solstice.seen": {
+      "online": "conectado",
+      "playerNotFound": "<red>No encuentro a ese jugador.</red>",
+      "extended": " <gold>IP:</gold> <yellow>${ipAddress}</yellow>\n <gold>Lugar:</gold> <yellow>${location}</yellow>",
+      "unknown": "desconocido",
+      "base": "<gold>Ficha de <yellow>${username}</yellow></gold>\n <gold>UUID:</gold> <yellow><copy:'${uuid}'>${uuid}</copy></yellow>\n <gold>Primera vez:</gold> <yellow>${firstSeenDate}</yellow>\n <gold>Última vez:</gold> <yellow>${lastSeenDate}</yellow>",
+      "neverJoined": "Nunca ha entrado"
+    },
+    "solstice.info": {
+      "noPages ": "<gold>There are no pages so far.</gold>",
+      "pageNotFound": "<red>This page does not exist!</red>",
+      "pageError": "<red>There was an error opening the info page.</red>",
+      "pagesFormat": "<run_cmd:'/info ${page}'><hover:'Click to read'><yellow>${page}</yellow></hover></run_cmd>",
+      "pageList": "<gold>Available pages: ${pageList}</gold>",
+      "pagesComma": "<gold>, </gold>"
+    },
+    "solstice.cooldown": {
+      "noCooldown": "<gold><yellow>${player}</yellow> has no cooldown for <yellow>${key}</yellow>.</gold>",
+      "cooldown": "<gold>You are on cooldown for <yellow>${timespan}</yellow>.</gold>",
+      "exempt": "<gold><yellow>${player}</yellow> is exempt for <yellow>${key}</yellow>.</gold>",
+      "checkResult": "<gold><yellow>${player}</yellow> has a cooldown of <yellow>${timespan}</yellow> for <yellow>${key}</yellow>.</gold>",
+      "cleared": "<gold>Cleared <yellow>${key}</yellow> cooldown for <yellow>${player}</yellow>.</gold>"
+    },
+    "solstice.trash": {
+      "trash": "Papelera"
+    },
+    "solstice.powertool": {
+      "checkEntry": "<gold> - <yellow>${action}</yellow>: <gray>${command}</gray></gold>",
+      "allCleared": "<gold>All commands cleared from <yellow>${item}</yellow>!</gold>",
+      "actionCleared": "<gold>Command cleared from <yellow>${item}</yellow> on <yellow>${action}</yellow>.</gold>",
+      "checkEntryNotSet": "<gold> - <yellow>${action}</yellow>: <gray><i>Not set</i></gray></gold>",
+      "emptyHand": "<gold>You are not holding any item.</gold>",
+      "check": "<gold>Actions for <yellow>${item}</yellow>:</gold>",
+      "actionSet": "<green>Command bound to <yellow>${item}</yellow> on <yellow>${action}</yellow>.</green>",
+      "noAction": "<gold>This action is not bound for this item.</gold>"
+    },
+    "solstice.enderchest": {
+      "opened": "<gold>Cofre de ender de <yellow>${player}</yellow></gold>",
+      "exempt": "<red>Ese cofre de ender no se puede abrir.</red>",
+      "title": "Cofre de ender de ${player}"
+    },
+    "solstice.mail": {
+      "deleteButton": "<red>Borrar</red>",
+      "replyButton": "<gold>Responder</gold>",
+      "mailDeleted": "<gold>Correo borrado.</gold>",
+      "hoverRead": "Clic para leerlo",
+      "playerNotFound": "<red>No encuentro a <yellow>${recipient}</yellow>.</red>",
+      "mailPending": "<green>Tienes correo sin leer: <click:run_command:'/mail'><aqua>/mail</aqua></click></green>",
+      "mailSent": "<gold>Correo enviado.</gold>",
+      "emptyMailbox": "<gold>No tienes correo.</gold>",
+      "mailListEntry": "<yellow>${index}.</yellow> <gold>De</gold> <yellow>${sender}</yellow> <gold>el</gold> <yellow>${date}</yellow> ${readButton}",
+      "hoverDelete": "Clic para borrarlo",
+      "hoverReply": "Clic para responder",
+      "readButton": "<gold>Leer</gold>",
+      "mailReceived": "<gold>Te ha llegado un correo: <click:run_command:'/mail'><aqua>/mail</aqua></click></gold>",
+      "notFound": "<red>Ese correo no existe.</red>",
+      "mailListHeader": "<gold>Tu correo:</gold>",
+      "mailDetails": "<gold>De</gold> <yellow>${sender}</yellow> <gold>el</gold> <yellow>${date}</yellow>\n ${message}\n\n ${replyButton} ${deleteButton}"
+    },
+    "solstice.tell": {
+      "playerNotFound": "<red>No encuentro a <yellow>${targetPlayer}</yellow>.</red>",
+      "message": "<gold>[</gold>${sourcePlayer} <gray>→</gray> ${targetPlayer}<gold>]</gold> ${message}",
+      "noLastSenderReply": "<red>No tienes a quién responder.</red>",
+      "messageSpy": "👁 <gray>[${sourcePlayer} → ${targetPlayer}] ${message}</gray>",
+      "you": "<gray><i>Tú</i></gray>"
+    }
+  }
+}

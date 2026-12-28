@@ -1,0 +1,40 @@
+# Geyser: deja entrar a CalvosCraft desde Minecraft Bedrock (móvil, consola y Windows).
+# Solo está lo que cambia respecto a lo normal; Geyser rellena el resto al arrancar.
+# Cómo cambiar el puerto o la dirección sin tocar este archivo: servidor/BEDROCK.md
+
+bedrock:
+  address: 0.0.0.0
+  # Hay que abrir este puerto en TCP (para encontrar el servidor) y en UDP (para jugar).
+  port: 19132
+  # Conexión que usa Bedrock desde la versión 26.60; la antigua (solo UDP) ya no sirve.
+  transport: nethernet
+  signaling:
+    mode: builtin
+    # Dirección pública, "ip:puerto" o "dominio:puerto". Vacío: Geyser la averigua solo.
+    advertise-addresses: []
+
+java:
+  # Floodgate: se entra con la cuenta de Xbox, sin tener Minecraft de Java.
+  auth-type: floodgate
+
+motd:
+  passthrough-motd: false
+  primary-motd: CalvosCraft
+  secondary-motd: Ciudad, parcelas y aventura
+  passthrough-player-counts: true
+
+gameplay:
+  server-name: CalvosCraft
+  # Cabezas con dibujo que se ven a la vez; pocas, para que vaya bien en móviles.
+  max-visible-custom-skulls: 32
+
+default-locale: es_es
+saved-user-logins: []
+enable-metrics: false
+
+advanced:
+  bedrock:
+    # No lo pongas en false: cualquiera podría entrar con el nombre de otro.
+    validate-bedrock-login: true
+
+config-version: 12

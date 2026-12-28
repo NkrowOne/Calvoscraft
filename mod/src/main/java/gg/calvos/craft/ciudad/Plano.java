@@ -1,0 +1,125 @@
+package gg.calvos.craft.ciudad;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+
+/**
+ * Geometría de la ciudad: funciones puras sobre coordenadas, sin tocar el mundo.
+ * Cambiar estos números o las parcelas con un mundo ya generado descoloca las parcelas existentes.
+ */
+public final class Plano {
+	/** Altura del terreno en el borde de la ciudad, donde se funde con el mundo. */
+	public static final int SUELO = 72;
+	/** Fin de la cuadrícula de calles; a partir de aquí empieza el muro. */
+	public static final int BORDE = 220;
+	public static final int MURALLA = BORDE + 5;
+	/** Hasta aquí llega el boceto de la ciudad. */
+	public static final int LLANO = 256;
+	/** Aquí el terreno natural ya manda del todo. */
+	public static final int MEZCLA = LLANO + 130;
+
+	public static final BlockPos SPAWN = spawn();
+
+	/** Cada jugador puede tener una de cada tamaño, y se consiguen en este orden. */
+	public enum Tamano {
+		PEQUENA("pequeña", 0), MEDIANA("mediana", 1500), GRANDE("grande", 6000);
+
+		public final String nombre;
+		/** En monedas; la primera es un regalo. */
+		public final int precio;
+
+		Tamano(String nombre, int precio) {
+			this.nombre = nombre;
+			this.precio = precio;
+		}
+	}
+
+	/** {@code y} es la altura del césped. */
+	public record Parcela(int id, Tamano tamano, int minX, int y, int minZ, int lado) {
+		public int maxX() {
+			return this.minX + this.lado - 1;
+		}
+
+		public int maxZ() {
+			return this.minZ + this.lado - 1;
+		}
+
+		public BlockPos cartel() {
+			return new BlockPos(this.minX + this.lado / 2, this.y + 1, this.maxZ() + 1);
+		}
+
+		/** Punto de llegada: al sur, junto al cartel y mirando a la parcela. */
+		public BlockPos entrada() {
+			BlockPos p = this.cartel().offset(-1, 0, 1);
+			return p.atY(Boceto.pisar(p.getX(), p.getY(), p.getZ()));
+		}
+	}
+
+	/** Parcela de cada columna de la ciudad, o null. */
+	private static final Parcela[] POR_COLUMNA = new Parcela[4 * BORDE * BORDE];
+	public static final List<Parcela> PARCELAS = crear();
+
+	private Plano() {
+	}
+
+	private static BlockPos spawn() {
+		JsonObject o = Boceto.DATOS.getAsJsonObject("spawn");
+		return new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
+	}
+
+	private static List<Parcela> crear() {
+		List<Parcela> lista = new ArrayList<>();
+		for (JsonElement e : Boceto.DATOS.getAsJsonArray("parcelas")) {
+			JsonObject o = e.getAsJsonObject();
+			Parcela p = new Parcela(
+				o.get("id").getAsInt(), Tamano.values()[o.get("t").getAsInt()], o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt(), o.get("l").getAsInt()
+			);
+			for (int x = p.minX; x <= p.maxX(); x++) {
+				for (int z = p.minZ; z <= p.maxZ(); z++) {
+					POR_COLUMNA[(x + BORDE) * 2 * BORDE + z + BORDE] = p;
+				}
+			}
+			lista.add(p);
+		}
+		return List.copyOf(lista);
+	}
+
+	public static int radio(int x, int z) {
+		// La cuadrícula es [-n, n-1]; se simetriza para que ambos lados midan igual.
+		return Math.max(x < 0 ? -x - 1 : x, z < 0 ? -z - 1 : z);
+	}
+
+	public static boolean enCiudad(int x, int z) {
+		return radio(x, z) < MURALLA;
+	}
+
+	public static Parcela parcelaEn(int x, int z) {
+		return radio(x, z) >= BORDE ? null : POR_COLUMNA[(x + BORDE) * 2 * BORDE + z + BORDE];
+	}
+
+	/** 0 = suelo público, >0 = parcela, -1 = fuera de la ciudad. Dos bloques con zona distinta no deben influirse. */
+	public static int zona(int x, int z) {
+		if (!enCiudad(x, z)) {
+			return -1;
+		}
+		Parcela p = parcelaEn(x, z);
+		return p == null ? 0 : p.id;
+	}
+
+	/** Cuánto pesa la ciudad sobre el terreno natural: 1 dentro, 0 lejos, transición suave entre medias. */
+	public static float peso(int x, int z) {
+		int r = radio(x, z);
+		if (r <= LLANO) {
+			return 1.0F;
+		}
+		// Fuera del cuadrado, distancia redondeada para que la transición no dibuje esquinas.
+		double dx = Math.max(0, Math.abs(x) - LLANO);
+		double dz = Math.max(0, Math.abs(z) - LLANO);
+		double d = Math.sqrt(dx * dx + dz * dz) / (MEZCLA - LLANO);
+		return d >= 1.0 ? 0.0F : (float) (1.0 - Mth.smoothstep((float) d));
+	}
+}

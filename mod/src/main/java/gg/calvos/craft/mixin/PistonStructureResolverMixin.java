@@ -1,0 +1,53 @@
+package gg.calvos.craft.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import gg.calvos.craft.ciudad.Plano;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.piston.PistonStructureResolver;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(PistonStructureResolver.class)
+abstract class PistonStructureResolverMixin {
+	@Shadow
+	@Final
+	private Level level;
+	@Shadow
+	@Final
+	private BlockPos pistonPos;
+	@Shadow
+	@Final
+	private Direction pushDirection;
+	@Shadow
+	@Final
+	private List<BlockPos> toPush;
+	@Shadow
+	@Final
+	private List<BlockPos> toDestroy;
+
+	/** Un pistón solo mueve bloques dentro de su propia zona. */
+	@ModifyReturnValue(method = "resolve", at = @At("RETURN"))
+	private boolean calvoscraft$sinCruzar(boolean puede) {
+		if (!puede || this.level.dimension() != Level.OVERWORLD) {
+			return puede;
+		}
+		int zona = Plano.zona(this.pistonPos.getX(), this.pistonPos.getZ());
+		for (BlockPos p : this.toPush) {
+			BlockPos d = p.relative(this.pushDirection);
+			if (Plano.zona(p.getX(), p.getZ()) != zona || Plano.zona(d.getX(), d.getZ()) != zona) {
+				return false;
+			}
+		}
+		for (BlockPos p : this.toDestroy) {
+			if (Plano.zona(p.getX(), p.getZ()) != zona) {
+				return false;
+			}
+		}
+		return true;
+	}
+}

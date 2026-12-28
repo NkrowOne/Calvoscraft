@@ -1,4 +1,9 @@
-# Datos dinámicos del servidor Minecraft (mundos, bases de datos, logs, jars descargados)
+# Mundos, bases de datos, registros y mods descargados
 /data/
 *.log
 .env
+
+# Compilación
+mod/.gradle/
+mod/build/
+__pycache__/

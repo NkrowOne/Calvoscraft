@@ -1,0 +1,11 @@
+# Solo entra lo que usa el Dockerfile
+*
+!mod
+!mods/mods.lock.json
+!servidor/config
+!assets/server-icon.png
+!despliegue
+mod/build
+mod/.gradle
+mod/run
+**/__pycache__

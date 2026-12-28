@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "gg.calvos.craft.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "server": [
+    "BlockAttachedEntityMixin",
+    "ChunkGeneratorMixin",
+    "CommandsMixin",
+    "ConnectionMixin",
+    "FireBlockMixin",
+    "FlowingFluidMixin",
+    "NaturalSpawnerMixin",
+    "NoiseBasedChunkGeneratorMixin",
+    "PistonStructureResolverMixin",
+    "RandomStateMixin",
+    "ServerExplosionMixin",
+    "ServerRecipeBookMixin",
+    "SignBlockEntityMixin",
+    "TicketStorageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

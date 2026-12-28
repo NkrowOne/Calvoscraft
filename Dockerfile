@@ -1,0 +1,59 @@
+# CalvosCraft: una sola imagen con el juego, los mods y la configuración.
+# El mundo y las cuentas viven en el volumen /data (ver README.md).
+
+# 1. Mod propio
+FROM eclipse-temurin:25-jdk AS mod
+WORKDIR /mod
+ENV GRADLE_USER_HOME=/gradle
+# Manda sobre mod/gradle.properties: así compila en máquinas con poca memoria.
+RUN mkdir -p /gradle && printf '%s\n' org.gradle.jvmargs=-Xmx1536M org.gradle.workers.max=2 \
+      systemProp.org.gradle.internal.repository.max.tentatives=6 \
+      systemProp.org.gradle.internal.repository.initial.backoff=1000 > /gradle/gradle.properties
+COPY despliegue/espejo.gradle /gradle/init.d/
+COPY mod/gradlew mod/build.gradle mod/settings.gradle mod/gradle.properties ./
+COPY mod/gradle gradle
+# Las librerías se bajan en un paso propio, con una clase vacía: queda en caché mientras no cambien
+# y se reintenta. Si el espejo no sirve, los dos últimos intentos van al repositorio original.
+RUN mkdir -p src/main/java && echo 'class Nada {}' > src/main/java/Nada.java \
+ && for i in 1 2 3 4 5; do ./gradlew --no-daemon --console=plain compileJava && break; \
+      [ $i -lt 5 ] || exit 1; [ $i -lt 3 ] || rm -f /gradle/init.d/espejo.gradle; sleep $((i * 10)); done \
+ && rm -r src build
+COPY mod/src src
+RUN ./gradlew --no-daemon --console=plain build && mkdir /salida && cp build/libs/calvoscraft-*.jar /salida/ && rm -f /salida/*-sources.jar
+
+# 2. Mods de terceros fijados en mods.lock.json e instalador de Fabric
+FROM python:3.13-alpine AS descargas
+COPY despliegue/descargar.py mods/mods.lock.json /tmp/
+RUN python /tmp/descargar.py /tmp/mods.lock.json /descargas
+
+# 3. Juego con Fabric, ya descomprimido para que el arranque no dependa de la red
+FROM eclipse-temurin:25-jdk AS juego
+COPY --from=descargas /descargas/instalador.jar /descargas/versiones /tmp/
+RUN . /tmp/versiones && mkdir /servidor && cd /servidor \
+ && java -jar /tmp/instalador.jar server -dir /servidor -mcversion "$MINECRAFT" -loader "$FABRIC" -downloadMinecraft \
+ && java -DbundlerRepoDir=/servidor -DbundlerMainClass= -jar server.jar
+
+# 4. Lo nuestro
+FROM python:3.13-alpine AS propio
+COPY . /repo
+RUN mkdir -p /propio/bin && cd /repo \
+ && cp -r servidor/config /propio/config \
+ && cp despliegue/server.properties assets/server-icon.png /propio/ \
+ && cp despliegue/arrancar.sh /propio/bin/arrancar \
+ && cp despliegue/salud.sh /propio/bin/salud && cp despliegue/orden.sh /propio/bin/orden \
+ && chmod 755 /propio/bin/*
+
+# 5. Imagen final
+FROM eclipse-temurin:25-jre
+ENV TZ=Europe/Madrid LANG=C.UTF-8 LC_ALL=C.UTF-8 PATH=/servidor/bin:$PATH
+COPY --from=juego /servidor /servidor
+COPY --from=descargas /descargas/mods /servidor/mods
+COPY --from=mod /salida /servidor/mods
+COPY --from=propio /propio /servidor
+# Aquí va la consola del servidor (ver despliegue/orden.sh).
+RUN mkdir -m 777 /run/calvoscraft
+WORKDIR /data
+EXPOSE 25565/tcp 24454/udp 19132/tcp 19132/udp
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=4 CMD ["salud"]
+ENTRYPOINT ["arrancar"]
