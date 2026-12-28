@@ -1,0 +1,33 @@
+# Se construye desde la raíz del repositorio:  docker build -f web/Dockerfile -t calvoscraft-web .
+
+# 1. Mod propio, que va dentro del modpack
+FROM eclipse-temurin:25-jdk AS mod
+WORKDIR /mod
+COPY mod/ ./
+# Maven Central corta a veces por exceso de peticiones; lo ya bajado se aprovecha en el siguiente intento.
+RUN for i in 1 2 3 4; do sh ./gradlew build --no-daemon -q && exit 0; sleep $((i * 15)); done; exit 1
+
+# 2. Modpack, instalador de Windows y fotos ligeras. No se guarda ningún mod de terceros: solo su dirección y su huella.
+FROM python:3.14-alpine AS descargas
+RUN pip install --no-cache-dir --root-user-action=ignore pillow
+WORKDIR /obra
+COPY mods/mods.lock.json mods/
+COPY modpack/ modpack/
+COPY web/instalador/ web/instalador/
+COPY web/publico/ web/publico/
+COPY --from=mod /mod/build/libs/ mod/build/libs/
+RUN python3 modpack/crear_mrpack.py --salida /descargas \
+ && python3 web/instalador/crear_descargas.py /descargas \
+ && python3 web/instalador/aligerar_fotos.py web/publico/fotos
+
+# 3. La web
+FROM node:24-alpine
+ENV NODE_ENV=production PORT=8080
+WORKDIR /web
+COPY web/*.js ./
+COPY --from=descargas /obra/web/publico/ publico/
+COPY --from=descargas /descargas/ descargas/
+USER node
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- "http://127.0.0.1:$PORT/salud" || exit 1
+CMD ["node", "--max-old-space-size=64", "servidor.js"]
