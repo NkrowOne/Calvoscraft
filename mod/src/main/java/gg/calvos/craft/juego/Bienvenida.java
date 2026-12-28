@@ -5,9 +5,12 @@ import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Plano;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -29,6 +32,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 public final class Bienvenida {
 	private static final Set<UUID> RECIBIDOS = new HashSet<>();
 	private static final JsonObject ESPERA = Boceto.json("espera.json");
+
+	/** Lo que tarda en irse el logo. */
+	private static final int LOGO = 90;
+	private static final Map<UUID, Llegada> LLEGADAS = new HashMap<>();
+
+	private record Llegada(int cuando, boolean nuevo) {
+	}
 
 	private Bienvenida() {
 	}
@@ -75,11 +85,14 @@ public final class Bienvenida {
 				alSpawn(j);
 			} else if (RECIBIDOS.add(j.getUUID())) {
 				recibir(j);
+			} else if (LLEGADAS.containsKey(j.getUUID()) && LLEGADAS.get(j.getUUID()).cuando <= servidor.getTickCount()) {
+				segundoPaso(j, LLEGADAS.remove(j.getUUID()).nuevo);
 			}
 		}
 	}
 
 	public static void salir(ServerPlayer j) {
+		LLEGADAS.remove(j.getUUID());
 		if (RECIBIDOS.remove(j.getUUID())) {
 			Discord.ivy("🔴 **" + j.getGameProfile().name() + "** se ha ido");
 		}
@@ -89,6 +102,24 @@ public final class Bienvenida {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		BlockPos s = Plano.SPAWN;
 		j.teleportTo(nivel, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, Set.<Relative>of(), 180, -8, true);
+	}
+
+	/** Cuando el logo ya se ha ido: una sola cosa, y solo si hace falta. */
+	private static void segundoPaso(ServerPlayer j, boolean nuevo) {
+		if (nuevo) {
+			Ventanas.bienvenida(j);
+		} else if (Economia.pendiente(j.getUUID())) {
+			j.sendSystemMessage(Texto.de("&d&lIvy &8» &ftengo tu regalo de hoy. ").append(Texto.boton("&6&l[Recoger]", "/menu", "&7Abrir el menú de Ivy")));
+		}
+	}
+
+	/** Da por hecho el progreso del pico inicial, que si no saltaría encima de la bienvenida. */
+	private static void estrenar(ServerPlayer j) {
+		AdvancementHolder a = CalvosCraft.servidor().getAdvancements().get(Identifier.withDefaultNamespace("story/upgrade_tools"));
+		if (a != null) {
+			a.value().criteria().keySet().forEach(c -> j.getAdvancements().award(a, c));
+			j.getAdvancements().flushDirty(j, false);
+		}
 	}
 
 	private static void recibir(ServerPlayer j) {
@@ -108,10 +139,14 @@ public final class Bienvenida {
 			}) {
 				j.getInventory().add(i);
 			}
-			Ventanas.bienvenida(j);
-		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&d&lIvy &8» &ftengo tu regalo de hoy. ").append(Texto.boton("&6&l[Recoger]", "/menu", "&7Abrir el menú de Ivy")));
+			estrenar(j);
+			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
+				if (otro != j && Sesion.iniciada(otro)) {
+					otro.sendSystemMessage(Texto.aviso("&a&l¡Nuevo calvo! &fDadle la bienvenida a &b" + nombre));
+				}
+			}
 		}
+		LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LOGO, nuevo));
 		Discord.ivy((nuevo ? "🆕 **" + nombre + "** ha entrado por primera vez. Un calvo más" : "🟢 **" + nombre + "** ha entrado"));
 	}
 }

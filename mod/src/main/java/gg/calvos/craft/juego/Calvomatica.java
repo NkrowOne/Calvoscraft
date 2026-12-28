@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -64,6 +65,11 @@ public final class Calvomatica {
 	}
 
 	private Calvomatica() {
+	}
+
+	/** Si el bloque es parte de la cabeza. La boca queda en X, delante, y el resto va hacia atrás. */
+	static boolean es(BlockPos p) {
+		return p.getX() <= X + 1 && p.getX() >= X - 10 && Math.abs(p.getZ() + 0.5 - Z) <= 5 && p.getY() >= Y - 2.3 && p.getY() < Y + 14;
 	}
 
 	private static double coordenada(String eje) {

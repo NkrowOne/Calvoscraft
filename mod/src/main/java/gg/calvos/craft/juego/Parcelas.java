@@ -165,7 +165,13 @@ public final class Parcelas {
 		return datos.nombres.getOrDefault(id, "desconocido");
 	}
 
+	/** Los de Bedrock llevan un punto delante, así que vale con o sin él. */
 	public static UUID buscar(String nombre) {
+		UUID id = exacto(nombre);
+		return id != null ? id : exacto("." + nombre);
+	}
+
+	private static UUID exacto(String nombre) {
 		for (Map.Entry<UUID, String> e : datos.nombres.entrySet()) {
 			if (e.getValue().equalsIgnoreCase(nombre)) {
 				return e.getKey();
