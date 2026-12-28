@@ -1,0 +1,97 @@
+package gg.calvos.craft.juego;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** El regalo diario de Ivy. Cada semana seguida cierra con premio gordo, y al mes con uno mayor. */
+public final class Economia {
+	private static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
+	private static final int SEMANA = 7;
+	private static final int MES = 30;
+
+	/** Lo que toca un día de la racha. */
+	record Regalo(int monedas, int fichas, List<ItemStack> objetos) {
+	}
+
+	private Economia() {
+	}
+
+	private static long hoy() {
+		return LocalDate.now(ZONA).toEpochDay();
+	}
+
+	public static boolean pendiente(UUID id) {
+		return Parcelas.cuenta(id).dia < hoy();
+	}
+
+	/** Día de racha que se cobra hoy, o el ya cobrado. */
+	static int diaDeRacha(UUID id) {
+		Parcelas.Cuenta c = Parcelas.cuenta(id);
+		return c.dia == hoy() ? c.racha : c.dia == hoy() - 1 ? c.racha + 1 : 1;
+	}
+
+	static Regalo regalo(int dia) {
+		int enSemana = (dia - 1) % SEMANA + 1;
+		int monedas = 100 + 25 * (Math.min(dia, SEMANA) - 1);
+		int fichas = 0;
+		List<ItemStack> l = new ArrayList<>();
+		switch (enSemana) {
+			case 1 -> l.add(new ItemStack(Items.BREAD, 16));
+			case 2 -> l.add(new ItemStack(Items.IRON_INGOT, 8));
+			case 3 -> l.add(new ItemStack(Items.EXPERIENCE_BOTTLE, 8));
+			case 4 -> l.add(new ItemStack(Items.GOLD_INGOT, 8));
+			case 5 -> fichas = 1;
+			case 6 -> l.add(new ItemStack(Items.GOLDEN_CARROT, 16));
+			default -> {
+				monedas += 300;
+				fichas = 1;
+				l.add(new ItemStack(Items.DIAMOND, 3));
+			}
+		}
+		if (dia % MES == 0) {
+			monedas += 1500;
+			fichas += 5;
+			l.add(new ItemStack(Items.NETHERITE_SCRAP, 2));
+		}
+		return new Regalo(monedas, fichas, l);
+	}
+
+	static String resumen(Regalo r) {
+		StringBuilder s = new StringBuilder("&e" + r.monedas + " monedas");
+		if (r.fichas > 0) {
+			s.append("&f, &d").append(r.fichas).append(r.fichas == 1 ? " tirada gratis" : " tiradas gratis");
+		}
+		return s.toString();
+	}
+
+	static void recoger(ServerPlayer j) {
+		UUID id = j.getUUID();
+		if (!pendiente(id)) {
+			MenuIvy.ivy(j, "ya has pillado el de hoy, no te flipes. mañana más");
+			return;
+		}
+		int dia = diaDeRacha(id);
+		Regalo r = regalo(dia);
+		Parcelas.cambiar(id, c -> {
+			c.dia = hoy();
+			c.racha = dia;
+			c.mejorRacha = Math.max(c.mejorRacha, dia);
+			c.monedas += r.monedas;
+			c.fichas += r.fichas;
+		});
+		for (ItemStack i : r.objetos) {
+			j.getInventory().placeItemBackInInventory(i.copy(), Prediction.SERVER_ONLY);
+		}
+		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
+		MenuIvy.ivy(j, (dia == 1 ? "toma, tu regalo: " : "día " + dia + " seguido, así me gusta: ") + resumen(r));
+	}
+}

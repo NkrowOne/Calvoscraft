@@ -1,5 +1,5 @@
 {
-  "ambient_light": 0.45,
+  "ambient_light": 0.18,
   "attributes": {
     "minecraft:gameplay/bed_rule": {
       "can_set_spawn": "never",
@@ -12,11 +12,20 @@
       "can_sleep": "never",
       "destroy_on_use": false
     },
-    "minecraft:visual/ambient_light_color": "#3f473f",
-    "minecraft:visual/fog_color": "#100d18",
-    "minecraft:visual/sky_color": "#05040a",
-    "minecraft:visual/sky_light_color": "#f5be2d",
-    "minecraft:visual/sky_light_factor": 0.0
+    "minecraft:visual/ambient_light_color": "#4a4f78",
+    "minecraft:visual/fog_color": "#e08a6a",
+    "minecraft:visual/sky_color": "#2b3a78",
+    "minecraft:visual/sky_light_color": "#ffb48a",
+    "minecraft:visual/sky_light_factor": 0.55,
+    "minecraft:visual/sunrise_sunset_color": "#ffff8a4d",
+    "minecraft:visual/sun_angle": 88.0,
+    "minecraft:visual/moon_angle": 268.0,
+    "minecraft:visual/star_angle": 88.0,
+    "minecraft:visual/star_brightness": 0.45,
+    "minecraft:visual/cloud_color": "#e6ffc9b0",
+    "minecraft:visual/cloud_height": 34.0,
+    "minecraft:visual/fog_start_distance": 90.0,
+    "minecraft:visual/fog_end_distance": 420.0
   },
   "coordinate_scale": 1.0,
   "default_clock": "minecraft:the_end",
@@ -30,6 +39,5 @@
   "min_y": 0,
   "monster_spawn_block_light_limit": 0,
   "monster_spawn_light_level": 0,
-  "skybox": "end",
-  "timelines": "#minecraft:in_end"
+  "skybox": "overworld"
 }

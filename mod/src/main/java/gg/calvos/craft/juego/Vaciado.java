@@ -59,9 +59,9 @@ public final class Vaciado {
 			nivel.getEntitiesOfClass(Entity.class, zona, e -> !(e instanceof Player)).forEach(Entity::discard);
 		}
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		for (int i = 0; i < COLUMNAS_POR_TICK && t.columna < Plano.LADO_PARCELA * Plano.LADO_PARCELA; i++, t.columna++) {
-			int x = p.minX() + t.columna % Plano.LADO_PARCELA;
-			int z = p.minZ() + t.columna / Plano.LADO_PARCELA;
+		for (int i = 0; i < COLUMNAS_POR_TICK && t.columna < p.lado() * p.lado(); i++, t.columna++) {
+			int x = p.minX() + t.columna % p.lado();
+			int z = p.minZ() + t.columna / p.lado();
 			for (int y = nivel.getMaxY(); y > nivel.getMinY() + 5; y--) {
 				BlockState debe = y >= Boceto.yMin() ? Boceto.en(x, y, z) : y >= 0 ? PIEDRA : PIZARRA;
 				if (nivel.getBlockState(pos.set(x, y, z)) != debe) {
@@ -69,7 +69,7 @@ public final class Vaciado {
 				}
 			}
 		}
-		if (t.columna >= Plano.LADO_PARCELA * Plano.LADO_PARCELA) {
+		if (t.columna >= p.lado() * p.lado()) {
 			COLA.remove();
 			Carteles.escribir(nivel, p, null);
 		}

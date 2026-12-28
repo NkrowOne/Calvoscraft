@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Boceto {
 	private static final int FIRMA = 0xCA1705;
 	/** Datos que acompañan a los bloques: parcelas, portales, rótulos, paseos… */
-	public static final JsonObject DATOS = datos();
+	public static final JsonObject DATOS = json("ciudad.json");
 
 	private static int radio;
 	private static int alto;
@@ -46,8 +46,8 @@ public final class Boceto {
 		return Objects.requireNonNull(Boceto.class.getResourceAsStream("/calvoscraft/" + nombre), nombre);
 	}
 
-	private static JsonObject datos() {
-		try (InputStreamReader r = new InputStreamReader(abrir("ciudad.json"), StandardCharsets.UTF_8)) {
+	public static JsonObject json(String nombre) {
+		try (InputStreamReader r = new InputStreamReader(abrir(nombre), StandardCharsets.UTF_8)) {
 			return JsonParser.parseReader(r).getAsJsonObject();
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);

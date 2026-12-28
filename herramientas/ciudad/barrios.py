@@ -219,26 +219,36 @@ for n_z, (i, j) in enumerate(ZONAS):
     TIPOS[n_z % len(TIPOS)](i * CELDA, j * CELDA)
 
 # Setos, farolas y entrada de cada parcela.
-for i, j in PARCELAS:
-    x0, z0, n = i * CELDA - 16, j * CELDA - 16, nivel[i, j]
-    for t in range(-1, 33):
-        for x, z in ((x0 + t, z0 - 1), (x0 + t, z0 + 32), (x0 - 1, z0 + t), (x0 + 32, z0 + t)):
-            esquina = t in (-1, 32)
-            hueco = 12 < t < 20
-            if esquina:
+for x0, z0, lado in GRUPOS:
+    if any(q[0] == 0 and q[4] == (x0, z0, lado) for q in RECINTOS):
+        # Paso en cruz entre las cuatro parcelas pequeñas.
+        for t in range(-2, lado + 2):
+            for u in (15, 16):
+                for x, z in ((x0 + t, z0 + u), (x0 + u, z0 + t)):
+                    if s(x, z) >= nivel[x0, z0, lado] - 1:
+                        pintar(x, z, pz.mezcla(rng, ACERA))
+                        ocupado[idx(x, z)] = True
+for tam, x0, z0, lado, g in RECINTOS:
+    n = nivel[g]
+    paso = {0: 1.6, 1: 3.6, 2: 4.6}[tam]
+    for t in range(-1, lado + 1):
+        for x, z in ((x0 + t, z0 - 1), (x0 + t, z0 + lado), (x0 - 1, z0 + t), (x0 + lado, z0 + t)):
+            esquina = t in (-1, lado)
+            if esquina or tam == 2 and t in (17, 54):
                 L.pon(x, n + 1, z, "stone_brick_wall")
                 L.pon(x, n + 2, z, "lantern[hanging=false]")
-            elif not hueco and s(x, z) >= n - 1:
+            elif abs(t + 0.5 - lado / 2) > paso and s(x, z) >= n - 1:
                 L.pon(x, n, z, "grass_block")
                 L.pon(x, n + 1, z, rng.choice(["oak_leaves", "oak_leaves", "azalea_leaves", "flowering_azalea_leaves"]) + "[persistent=true]")
             if not esquina:
                 ocupado[idx(x, z)] = True
-    for x in range(x0 + 14, x0 + 18):
-        for z in range(z0 + 32, z0 + 35):
+    medio = lado // 2
+    for x in range(x0 + medio - (1 if tam == 0 else 2), x0 + medio + (1 if tam == 0 else 2)):
+        for z in range(z0 + lado, z0 + lado + (1 if tam == 0 else 3)):
             pintar(x, z, "smooth_stone")
             ocupado[idx(x, z)] = True
     a, b = idx(x0, z0)
-    ocupado[a:a + 32, b:b + 32] = True
+    ocupado[a:a + lado, b:b + lado] = True
 
 # Farolas y árboles por las calles.
 for k in range(-5, 5):

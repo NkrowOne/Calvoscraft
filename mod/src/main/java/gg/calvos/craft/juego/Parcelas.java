@@ -10,17 +10,21 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
-/** Quién tiene qué parcela. Vive en world/calvoscraft/datos.json, junto al mundo, para que entren en la misma copia. */
+/** Quién tiene qué: parcelas, monedas y cosméticos. Vive en world/calvoscraft/datos.json, junto al mundo, para que entren en la misma copia. */
 public final class Parcelas {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -29,10 +33,19 @@ public final class Parcelas {
 		public Set<UUID> amigos = new HashSet<>();
 	}
 
-	/** Último día en que se recogió el regalo y cuántos seguidos van. */
-	public static final class Racha {
+	/** Lo que cada jugador lleva ganado. Se cambia con {@link #cambiar}, que lo guarda. */
+	public static final class Cuenta {
+		public int monedas;
+		/** Tiradas gratis de la Calvomática. */
+		public int fichas;
+		/** Último día en que se recogió el regalo, y cuántos seguidos van. */
 		public long dia;
-		public int seguidos;
+		public int racha;
+		public int mejorRacha;
+		/** Tiradas desde el último premio dorado. */
+		public int sinOro;
+		public Set<String> auras = new TreeSet<>();
+		public String aura;
 	}
 
 	private static final class Datos {
@@ -40,7 +53,9 @@ public final class Parcelas {
 		Map<UUID, String> nombres = new HashMap<>();
 		Map<UUID, Integer> calvas = new HashMap<>();
 		Set<UUID> kits = new HashSet<>();
-		Map<UUID, Racha> regalos = new HashMap<>();
+		Map<UUID, Cuenta> cuentas = new HashMap<>();
+		/** Qué dibujo de la azotea de espera está puesto en el mundo. */
+		String espera;
 	}
 
 	private static Datos datos = new Datos();
@@ -83,26 +98,34 @@ public final class Parcelas {
 		return datos.parcelas.get(id);
 	}
 
-	public static Plano.Parcela de(UUID jugador) {
-		for (Map.Entry<Integer, Titulo> e : datos.parcelas.entrySet()) {
-			if (e.getValue().dueno.equals(jugador)) {
-				return Plano.PARCELAS.get(e.getKey() - 1);
-			}
-		}
-		return null;
+	/** Las parcelas de un jugador, de la más pequeña a la más grande. */
+	public static List<Plano.Parcela> de(UUID jugador) {
+		return datos.parcelas.entrySet().stream()
+			.filter(e -> e.getValue().dueno.equals(jugador)).map(e -> Plano.PARCELAS.get(e.getKey() - 1)).sorted(Comparator.comparing(Plano.Parcela::tamano)).toList();
 	}
 
-	public static Plano.Parcela primeraLibre() {
-		return Plano.PARCELAS.stream().filter(p -> !datos.parcelas.containsKey(p.id()) && !Vaciado.enMarcha(p)).findFirst().orElse(null);
+	/** El tamaño que le toca conseguir ahora, o null si ya las tiene todas. */
+	public static Plano.Tamano siguiente(UUID jugador) {
+		List<Plano.Tamano> tiene = de(jugador).stream().map(Plano.Parcela::tamano).toList();
+		return Arrays.stream(Plano.Tamano.values()).filter(t -> !tiene.contains(t)).findFirst().orElse(null);
 	}
 
-	public static long libres() {
-		return Plano.PARCELAS.size() - datos.parcelas.size();
+	public static boolean libre(Plano.Parcela p) {
+		return !datos.parcelas.containsKey(p.id()) && !Vaciado.enMarcha(p);
+	}
+
+	public static Plano.Parcela primeraLibre(Plano.Tamano t) {
+		return Plano.PARCELAS.stream().filter(p -> p.tamano() == t && libre(p)).findFirst().orElse(null);
+	}
+
+	public static long libres(Plano.Tamano t) {
+		return Plano.PARCELAS.stream().filter(p -> p.tamano() == t && libre(p)).count();
 	}
 
 	public static void asignar(Plano.Parcela p, UUID dueno) {
 		Titulo t = new Titulo();
 		t.dueno = dueno;
+		de(dueno).forEach(otra -> t.amigos.addAll(titulo(otra.id()).amigos));
 		datos.parcelas.put(p.id(), t);
 		guardar();
 	}
@@ -112,16 +135,19 @@ public final class Parcelas {
 		guardar();
 	}
 
-	public static boolean ponerAmigo(Plano.Parcela p, UUID amigo) {
-		boolean cambio = datos.parcelas.get(p.id()).amigos.add(amigo);
+	/** Un amigo lo es en todas las parcelas del dueño. */
+	public static void ponerAmigo(UUID dueno, UUID amigo) {
+		de(dueno).forEach(p -> titulo(p.id()).amigos.add(amigo));
 		guardar();
-		return cambio;
 	}
 
-	public static boolean quitarAmigo(Plano.Parcela p, UUID amigo) {
-		boolean cambio = datos.parcelas.get(p.id()).amigos.remove(amigo);
+	public static boolean quitarAmigo(UUID dueno, UUID amigo) {
+		boolean estaba = false;
+		for (Plano.Parcela p : de(dueno)) {
+			estaba |= titulo(p.id()).amigos.remove(amigo);
+		}
 		guardar();
-		return cambio;
+		return estaba;
 	}
 
 	public static boolean puede(int id, UUID jugador) {
@@ -161,18 +187,34 @@ public final class Parcelas {
 		return nuevo;
 	}
 
-	public static boolean regaloPendiente(UUID id, long hoy) {
-		Racha r = datos.regalos.get(id);
-		return r == null || r.dia < hoy;
+	private static final Cuenta VACIA = new Cuenta();
+
+	/** Solo para leer. */
+	public static Cuenta cuenta(UUID id) {
+		return datos.cuentas.getOrDefault(id, VACIA);
 	}
 
-	/** Marca el regalo de hoy como recogido y devuelve los días seguidos. */
-	public static int recogerRegalo(UUID id, long hoy) {
-		Racha r = datos.regalos.computeIfAbsent(id, k -> new Racha());
-		r.seguidos = r.dia == hoy - 1 ? r.seguidos + 1 : 1;
-		r.dia = hoy;
+	public static void cambiar(UUID id, Consumer<Cuenta> cambio) {
+		cambio.accept(datos.cuentas.computeIfAbsent(id, k -> new Cuenta()));
 		guardar();
-		return r.seguidos;
+	}
+
+	/** Cobra si hay bastante; si no, no toca nada. */
+	public static boolean pagar(UUID id, int precio) {
+		if (cuenta(id).monedas < precio) {
+			return false;
+		}
+		cambiar(id, c -> c.monedas -= precio);
+		return true;
+	}
+
+	static boolean salaDeEspera(String version) {
+		return version.equals(datos.espera);
+	}
+
+	static void guardarSalaDeEspera(String version) {
+		datos.espera = version;
+		guardar();
 	}
 
 	public static int sumarCalva(UUID id) {

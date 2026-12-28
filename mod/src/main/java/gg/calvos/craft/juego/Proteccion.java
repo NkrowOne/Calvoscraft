@@ -148,6 +148,12 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			if (e.entityTags().contains(Calvomatica.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && golpe == null && j instanceof ServerPlayer sp) {
+					Ventanas.calvomatica(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Vida.VECINO)) {
 				if (mano == InteractionHand.MAIN_HAND && golpe == null && j instanceof ServerPlayer sp) {
 					Ivy.charlar(sp);
@@ -203,7 +209,7 @@ public final class Proteccion {
 		if (victima instanceof ServerPlayer) {
 			if (autor instanceof Player && autor != victima && (victimaDentro || ciudad(autor))) {
 				if (autor instanceof ServerPlayer sp) {
-					sp.sendSystemMessage(Texto.de("&cEn la ciudad no hay PvP. Fuera de la muralla, lo que quieras."), true);
+					sp.sendSystemMessage(Texto.de("&cEn la ciudad no hay PvP. Fuera del muro, lo que quieras."), true);
 				}
 				return false;
 			}
