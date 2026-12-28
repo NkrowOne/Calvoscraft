@@ -10,7 +10,6 @@ import json
 import math
 import random
 import struct
-import sys
 import zlib
 from pathlib import Path
 
