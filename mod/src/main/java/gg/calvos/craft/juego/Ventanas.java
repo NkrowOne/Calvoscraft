@@ -87,7 +87,8 @@ public final class Ventanas {
 	static void entrar(ServerPlayer j, boolean registrado, String error) {
 		String saludo = registrado ? "&fHola otra vez, &b" + j.getGameProfile().name() : "&f¡Hola, &b" + j.getGameProfile().name() + "&f! Elige una contraseña.";
 		abrir(
-			j, registrado ? "&lIniciar sesión" : "&lCrear cuenta", false, DialogAction.WAIT_FOR_RESPONSE, cuerpo(error == null ? saludo : "&c" + error),
+			j, registrado ? "&lIniciar sesión" : "&lCrear cuenta", false, DialogAction.WAIT_FOR_RESPONSE,
+			cuerpo((error == null ? saludo : "&c" + error) + "\n&7calvos.gg · Alojado por &bNubimio.com"),
 			registrado ? List.of(campo("clave", "Contraseña")) : List.of(campo("clave", "Contraseña"), campo("otra", "Repítela")),
 			List.of(boton(registrado ? "&f&lEntrar" : "&f&lCrear cuenta y entrar", null, 200, propia(ENTRAR))), boton("Salir", null, 100, propia(SALIR)), 1
 		);
@@ -95,11 +96,12 @@ public final class Ventanas {
 
 	static void bienvenida(ServerPlayer j) {
 		abrir(
-			j, "&l¡Bienvenido a la ciudad!", true, DialogAction.CLOSE, cuerpo("&fTienes un terreno &agratis y protegido&f. Fuera de la ciudad, &cvale todo&f."), List.of(),
+			j, "&l¡Bienvenido a la ciudad!", true, DialogAction.CLOSE,
+			cuerpo("&fTu parcela es &agratis y protegida&f. Fuera del muro, &chay PvP&f.\n&7calvos.gg · Alojado por &bNubimio.com"), List.of(),
 			List.of(
-				boton("&a&lDame mi parcela", "&7Te llevo a tu terreno", 200, orden("/parcela")),
-				boton("&b&lDar una vuelta", "&7Pasea y habla con Ivy", 200, null),
-				boton("&6&lIr a la aventura", "&7Un sitio al azar del mundo. Hay PvP", 200, orden("/salvaje"))
+				boton("&a&lDame mi parcela", "&7Te llevo a tu terreno gratis", 210, orden("/parcela")),
+				boton("&b&lDar una vuelta", "&7Pasea por la plaza, Ivy y la noria", 210, null),
+				boton("&6&lIr a la aventura", "&7Un sitio al azar del mundo · Hay PvP", 210, orden("/salvaje"))
 			),
 			null, 1
 		);
@@ -107,19 +109,21 @@ public final class Ventanas {
 
 	static void ayuda(ServerPlayer j) {
 		abrir(
-			j, "&l¿Qué quieres hacer?", true, DialogAction.CLOSE, List.of(), List.of(),
+			j, "&l¿Qué quieres hacer?", true, DialogAction.CLOSE,
+			List.of(texto(saldo(j) + "   &7·   &7Alojado por &bNubimio.com")), List.of(),
 			List.of(
-				boton("&aMis parcelas", "&7Ir, conseguir otra más grande…", 150, orden("/parcela lista")),
-				boton("&aAñadir a un amigo", "&7Para construir juntos en tus parcelas", 150, propia(AMIGO)),
-				boton("&dIvy", "&7Regalo diario, monedas, cura…", 150, orden("/menu")),
-				boton("&6Calvomática", "&7Tira y llévate gorros, auras y más", 150, orden("/calvomatica")),
-				boton("&bPlaza", "&7/ciudad", 150, orden("/ciudad")),
-				boton("&6Mundo salvaje", "&7/salvaje · un sitio al azar, con PvP", 150, orden("/salvaje")),
-				boton("&eGuardar esta casa", "&7/sethome", 150, orden("/sethome casa")),
-				boton("&eVolver a casa", "&7/home", 150, orden("/home casa")),
-				boton("&6Cazacalvas", "&7Quién ha ganado más peleas", 150, orden("/calvas")),
-				boton("&9Discord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)),
-				boton("&3calvos.gg", "&7Nuestra web", 150, enlace(CalvosEnlaces.WEB))
+				boton("&a&lMis parcelas", "&7Ir a tu terreno o conseguir otro", 154, orden("/parcela lista")),
+				boton("&aAñadir a un amigo", "&7Construir juntos en tus parcelas", 154, propia(AMIGO)),
+				boton("&d&lMenú de Ivy", "&7Regalo diario, monedas y cura", 154, orden("/menu")),
+				boton("&6&lLa Calvomática", "&7Gorros, auras y premios", 154, orden("/calvomatica")),
+				boton("&bIr a la plaza", "&7/ciudad · volver al centro", 154, orden("/ciudad")),
+				boton("&bSubir a la noria", "&7/noria · vistas desde arriba", 154, orden("/noria")),
+				boton("&6Mundo salvaje", "&7/salvaje · explorar y PvP", 154, orden("/salvaje")),
+				boton("&6Cazacalvas", "&7/calvas · marcador de peleas", 154, orden("/calvas")),
+				boton("&eGuardar casa", "&7/sethome · marcar este sitio", 154, orden("/sethome casa")),
+				boton("&eVolver a casa", "&7/home · ir al sitio guardado", 154, orden("/home casa")),
+				boton("&fDiscord", "&7discord.gg/Calvos", 154, enlace(CalvosEnlaces.DISCORD)),
+				boton("&fcalvos.gg", "&7Web y modpack opcional", 154, enlace(CalvosEnlaces.WEB))
 			),
 			boton("Cerrar", null, 100, null), 2
 		);

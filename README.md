@@ -29,6 +29,8 @@ Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia,
 | `ADMINS` | Tu nick. Varios, separados por comas |
 | `IP_PUBLICA` | Para Bedrock: la IP de la máquina, con números |
 | `DISCORD_WEBHOOK_URL` | Opcional: canal al que contar quién entra, el chat y las muertes |
+| `DISCORD_BOT_TOKEN` y `DISCORD_CHANNEL_ID` | Opcionales: para que lo que se escriba en un canal de Discord salga también en el chat del juego |
+| `IVY_API_URL` e `IVY_API_KEY` | Opcionales: por si quieres conectar a Ivy en el chat del juego con una IA externa (sin ellas, Ivy ya responde sola en español) |
 | `MEMORIA_JAVA_MB` | Opcional: solo si cambias la memoria del servicio |
 
 7. Despliega. Está listo cuando sale `CalvosCraft listo` en el registro.

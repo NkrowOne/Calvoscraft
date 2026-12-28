@@ -11,6 +11,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
+import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +50,17 @@ public final class Comandos {
 		d.register(literal("menu").executes(c -> con(c, (j, x) -> MenuIvy.abrir(j))));
 		d.register(literal("ciudad").executes(c -> con(c, (j, x) -> Bienvenida.alSpawn(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
+		d.register(
+			literal("noria")
+				.executes(c -> con(c, (j, x) -> Noria.ir(j)))
+				.then(literal("subir").executes(c -> con(c, (j, x) -> Noria.subir(j))))
+				.then(literal("bajar").executes(c -> con(c, (j, x) -> Noria.bajar(j))))
+		);
+		d.register(
+			literal("ivy")
+				.executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fMenciona a &dIvy &fen el chat o escribe &e/ivy <mensaje>"))))
+				.then(argument("mensaje", StringArgumentType.greedyString()).executes(c -> con(c, (j, x) -> IvyChat.preguntar(j, StringArgumentType.getString(x, "mensaje")))))
+		);
 		var cuantas = IntegerArgumentType.integer(1, 1_000_000);
 		d.register(
 			literal("monedas")

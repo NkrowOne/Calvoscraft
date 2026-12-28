@@ -42,7 +42,7 @@ import org.joml.Vector3f;
 public final class Vida {
 	public static final String ETIQUETA = "calvoscraft_vida";
 	public static final String VECINO = "calvoscraft_vecino";
-	private static final int CICLO = 40;
+	static final int CICLO = 40;
 	private static final Brightness LUZ = new Brightness(15, 15);
 
 	private static final class Pieza {
@@ -107,6 +107,7 @@ public final class Vida {
 	}
 
 	public static void preparar(ServerLevel nivel) {
+		Noria.limpiar();
 		PIEZAS.clear();
 		GIROS.clear();
 		PASEANTES.clear();
@@ -218,6 +219,17 @@ public final class Vida {
 		return new Transformation(t.sub(q.transform(new Vector3f(a / 2, b / 2, c / 2))), q, new Vector3f(a, b, c), null);
 	}
 
+	private static void interaccionNoria(ServerLevel nivel, double x, double y, double z, float ancho, float alto) {
+		poner(x, y, z, () -> {
+			Interaction i = new Interaction(EntityTypes.INTERACTION, nivel);
+			i.setWidth(ancho);
+			i.setHeight(alto);
+			i.setResponse(true);
+			i.addTag(Noria.ETIQUETA);
+			return i;
+		});
+	}
+
 	private static void noria(ServerLevel nivel, JsonObject o) {
 		double x = n(o, "x"), y = n(o, "y"), z = n(o, "z"), r = n(o, "r");
 		double paso = Math.toRadians(10);
@@ -239,11 +251,17 @@ public final class Vida {
 		for (int i = 0; i < 8; i++) {
 			double f = i * Math.TAU / 8;
 			String c = colores[i % colores.length];
-			girar(nivel, x, y, z, () -> bloque(nivel, "minecraft:" + c + "_concrete", false), a -> caja(r, a + f, 0, 2.2, 0, 2F, 1F, 2F), paso);
-			girar(nivel, x, y, z, () -> bloque(nivel, "minecraft:light_blue_stained_glass", false), a -> caja(r, a + f, 0, 1.2, 0, 1.9F, 1F, 1.9F), paso);
-			girar(nivel, x, y, z, () -> bloque(nivel, "minecraft:" + c + "_concrete", false), a -> caja(r, a + f, 0, 0.6, 0, 2.2F, 0.25F, 2.2F), paso);
+			girar(nivel, x, y, z, () -> bloque(nivel, "minecraft:" + c + "_concrete", false), a -> caja(r, a + f, 0, 2.55, 0, 2F, 0.7F, 2F), paso);
+			girar(nivel, x, y, z, () -> bloque(nivel, "minecraft:light_blue_stained_glass", false), a -> caja(r, a + f, 0, 1.40, 0, 1.9F, 1.6F, 1.9F), paso);
+			girar(nivel, x, y, z, () -> bloque(nivel, "minecraft:" + c + "_concrete", false), a -> caja(r, a + f, 0, 0.50, 0, 2.2F, 0.25F, 2.2F), paso);
 			girar(nivel, x, y, z, () -> bloque(nivel, "minecraft:white_concrete", false), a -> caja(r, a + f, 0, 0, 0, 0.3F, 0.3F, 3.4F), paso);
 		}
+		double suelo = Boceto.pisar((int) Math.floor(x), (int) Math.round(y - r - 4.5), (int) Math.floor(z));
+		Noria.registrarRueda(x, y, z, r, suelo);
+		texto(nivel, x, suelo + 2.9, z, "&b&lLA NORIA\n&fClic derecho para subir", 1.35F, null);
+		interaccionNoria(nivel, x, suelo, z, 5.2F, 4.2F);
+		interaccionNoria(nivel, x, suelo, z - 4.2, 3.2F, 3.2F);
+		interaccionNoria(nivel, x, suelo, z + 4.2, 3.2F, 3.2F);
 	}
 
 	/** Punto de la avioneta: gira alrededor de la plaza a 78 bloques, con el morro hacia delante. */

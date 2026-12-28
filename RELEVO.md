@@ -24,13 +24,14 @@ Empieza por la sección «Qué falta» de RELEVO.md, en ese orden. Prueba cada c
 
 ## Qué está hecho y probado en el juego
 
-- **Entrada**: sin cuenta oficial, ventana en español para crear contraseña o entrar; sala de espera propia. Bienvenida de una sola ventana.
+- **Entrada**: sin cuenta oficial, ventana en español para crear contraseña o entrar; sala de espera propia. Bienvenida de una sola ventana y crédito «Alojado por Nubimio.com» en el inicio, `/ayuda`, lista de jugadores, MOTD y web.
 - **Ciudad** moderna generada por código, con noria, avioneta, vecinos, Ivy, alumbrado nocturno y rótulo Calvos.gg. Se crea sola en un mundo nuevo.
+- **Noria**: se puede subir haciendo clic derecho en el andén o con `/noria`, dar la vuelta viendo la ciudad desde arriba en cabinas panorámicas y bajar al andén con Shift sin caerse.
 - **76 parcelas** vacías con sótano, de tres tamaños (pequeña gratis, mediana 1500 y grande 6000 monedas). Hasta 3 por jugador, con amigos y protección.
 - **Economía**: regalo diario de Ivy, rachas, `/monedas`, envíos entre jugadores.
 - **La Calvomática**: tiradas con premios, gorros, auras y premio gordo asegurado a las 40.
 - **Fuera**: `/salvaje`, PvP, tumbas, bloqueo de comandos en combate, marcador de calvas.
-- **Discord** por webhook: entradas, chat, muertes en español, parcelas y premios gordos. Probado contra un receptor falso.
+- **Chat con Ivy y puente con Discord**: Ivy responde en español si la mencionan en el chat o con `/ivy` (con opción de conectarla a una IA externa con `IVY_API_URL`); el puente envía entradas, chat, respuestas de Ivy, muertes en español, parcelas y premios gordos a Discord, y trae al chat del juego lo escrito en Discord (con `DISCORD_BOT_TOKEN` y `DISCORD_CHANNEL_ID`, filtrando bots y webhooks para evitar bucles). Probado en ambos sentidos contra un receptor falso.
 - **Docker**: imagen única. Guarda al parar, se reinicia a diario y, si se cuelga, se levanta sola.
 - **Web**: 6 pruebas automáticas, vista en ordenador y móvil, instalador y modpack.
 - **Bedrock** con Geyser y Floodgate, probado con un cliente automático.
@@ -40,16 +41,18 @@ Empieza por la sección «Qué falta» de RELEVO.md, en ese orden. Prueba cada c
 
 1. **Desplegar en Skyway** siguiendo `README.md`: un servicio para el juego y otro para la web. Actualizar antes Skyway, que trae los puertos nuevos.
 2. **Abrir en el proveedor** 25565 TCP, 19132 TCP y UDP, y 24454 UDP.
-3. **Probar lo que aquí no se puede**: entrar con una cuenta comprada (debe pasar sin contraseña), un móvil real con Bedrock, la voz entre dos personas, el instalador en un Windows real, el modpack en Modrinth o Prism, el webhook en el Discord real y 10 jugadores a la vez.
+3. **Probar lo que aquí no se puede**: entrar con una cuenta comprada (debe pasar sin contraseña), un móvil real con Bedrock, la voz entre dos personas, el instalador en un Windows real, el modpack en Modrinth o Prism, el webhook y el puente de mensajes en el Discord real, y 10 jugadores a la vez.
 4. **Pendiente de permiso del dueño**: enlace a la web desde calvos.gg, que está en el repositorio del bot de Ivy.
-5. **Ideas sin empezar**: hablar con Ivy por el chat del juego y puente con Discord, jefe semanal «Creeper calvo», recompensas por cabeza, concurso de construcción, parkour y noria a la que subirse.
+5. **Ideas sin empezar**: jefe semanal «Creeper calvo», recompensas por cabeza, concurso de construcción y parkour.
 
 ## Dónde se toca cada cosa
 
 | Quiero cambiar | Está en |
 |---|---|
 | La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `mod/src/main/resources/calvoscraft/ciudad.bin` |
+| La noria interactiva | `mod/.../ciudad/Noria.java` y `mod/.../ciudad/Vida.java` |
 | Menús, textos y dibujos de botones | `mod/.../juego/Ventanas.java`, `MenuIvy.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
+| Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
 | Precios, premios y rachas | `mod/.../juego/Economia.java`, `Premios.java`, `Calvomatica.java` y `Parcelas.java` |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
 | Ajustes del servidor | `despliegue/server.properties` y `servidor/config/` |

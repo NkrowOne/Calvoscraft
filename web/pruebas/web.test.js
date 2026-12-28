@@ -66,6 +66,8 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
   assert.ok(!/\{\{|<!--si:|undefined/.test(html));
   assert.ok(!html.includes('Bedrock'));
   assert.ok(html.includes('/descargas/P-9.mrpack'));
+  assert.ok(html.includes('Alojado por'));
+  assert.ok(html.includes('https://nubimio.com'));
   for (const [, ruta] of html.matchAll(/(?:src|href|srcset)="(\/[^"#]+)"/g)) assert.equal((await fetch(url + ruta)).status, 200, ruta);
 });
 
