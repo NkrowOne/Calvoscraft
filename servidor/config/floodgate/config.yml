@@ -1,0 +1,29 @@
+# Floodgate: reconoce a quien entra desde Bedrock con su cuenta de Xbox.
+# key.pem se crea solo al arrancar. Es secreto: no lo subas al repositorio ni lo compartas.
+key-file-name: key.pem
+
+# Los nombres de Bedrock llevan un punto delante (.Pepe), así nadie puede hacerse pasar por
+# un jugador de Java. No lo quites ni lo cambies por letras o números.
+username-prefix: "."
+replace-spaces: true
+default-locale: es_ES
+
+disconnect:
+  invalid-key: "No se ha podido comprobar tu cuenta. Avisa a un administrador."
+  invalid-arguments-length: "Geyser y Floodgate no se entienden (se esperaban {} datos y han llegado {}). Avisa a un administrador."
+
+# Unir una cuenta de Java con una de Bedrock: apagado, cada una es un jugador distinto.
+player-link:
+  enabled: false
+  require-link: false
+  enable-own-linking: false
+  allowed: false
+  link-code-timeout: 300
+  type: sqlite
+  enable-global-linking: false
+
+metrics:
+  enabled: false
+  uuid: 00000000-0000-0000-0000-000000000000
+
+config-version: 3

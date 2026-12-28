@@ -9,6 +9,9 @@
     "cuentas": {
       "easyauth": "servidor", "skinrestorer": "servidor"
     },
+    "entrada desde Bedrock": {
+      "geyser": "servidor", "floodgate": "servidor"
+    },
     "administración": {
       "luckperms": "servidor", "ledger": "servidor", "vanish": "servidor", "worldedit": "servidor",
       "chunky": "servidor", "spark": "servidor"
