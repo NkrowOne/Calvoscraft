@@ -185,7 +185,7 @@ func TestNadaSaleDeSuCarpeta(t *testing.T) {
 func TestAvisosClaros(t *testing.T) {
 	b := nuevo(t)
 	b.archivos["/descargas/instalador.json"] = []byte(`{"formato":2}`)
-	if err := b.Instalar(context.Background()); err == nil || !strings.Contains(mensaje(err), "ya no es válida") {
+	if err := b.Instalar(context.Background()); err == nil || !strings.Contains(mensaje(err), "ya no es la versión actual") {
 		t.Errorf("formato nuevo: %v", err)
 	}
 	os.Remove(b.ruta(".minecraft/launcher_profiles.json"))

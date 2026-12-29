@@ -19,7 +19,7 @@ La imagen compila el mod, crea el modpack y construye el [instalador de Windows]
 |---|---|---|
 | `PORT` | `8080` | Puerto de la web |
 | `DIRECCION` | `minecraft.calvos.gg` | Dirección que se enseña y se copia |
-| `MC_DIRECCION` | se busca sola | Solo si la web no encuentra el servidor: dónde preguntar si está en línea (`host` o `host:puerto`) |
+| `MC_DIRECCION` | se busca sola | Solo si la web no encuentra el servidor: dónde preguntar (`host` o `host:puerto`). En Skyway, `${{nombre-del-servicio.INTERNAL_HOST}}` |
 | `WEB_URL` | `https://` y `DIRECCION` | Dirección pública de la web, si no es la misma que la del juego |
 | `DISCORD_URL` | `https://discord.gg/Calvos` | Enlace a Discord |
 | `BEDROCK_DIRECCION` | vacía | Si se pone, aparece el bloque de móvil y consola |
@@ -27,7 +27,7 @@ La imagen compila el mod, crea el modpack y construye el [instalador de Windows]
 
 ## Estado del servidor
 
-La web pregunta cuánta gente hay sin que haya que configurar nada. Desde dentro de un contenedor a veces no se llega a la dirección pública de la propia máquina, así que prueba por orden `MC_DIRECCION`, `DIRECCION`, la propia máquina en el 25565 y los nombres `calvoscraft` y `minecraft`. Se queda con la que contesta y la escribe en el registro.
+La web pregunta cuánta gente hay sin que haya que configurar nada. Desde dentro de un contenedor a veces no se llega a la dirección pública de la propia máquina, así que prueba por orden `MC_DIRECCION`, `DIRECCION`, la propia máquina en el 25565 y los nombres internos habituales (`calvoscraft`, `minecraft`, `juego` y `servidor`, también con `.railway.internal`). Se queda con la que contesta y la escribe en el registro.
 
 Si no contesta ninguna no enseña nada. Solo dice que está apagado cuando antes contestaba y ha fallado dos veces seguidas.
 

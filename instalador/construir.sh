@@ -2,7 +2,7 @@
 # Crea el instalador de Windows. Con la misma versión de Go sale siempre el mismo archivo, byte a byte.
 #   sh instalador/construir.sh [salida.exe]
 set -e
-salida=${1:-Instalar-CalvosCraft.exe}
+salida=${1:-CalvosCraft.exe}
 case $salida in /*) ;; *) salida=$PWD/$salida ;; esac
 cd "$(dirname "$0")"
 go tool go-winres make --in winres.json --arch amd64 --out recursos

@@ -112,12 +112,15 @@ function puertasDeEnlace(rutas = '/proc/net/route', redes = os.networkInterfaces
   return [...new Set(puertas)];
 }
 
+// Cómo se suele llamar el servicio del juego. En Skyway responde por su nombre, y también con .railway.internal.
+const NOMBRES = ['calvoscraft', 'minecraft', 'juego', 'servidor'];
+
 /**
  * Dónde puede estar el servidor, por orden de preferencia. Desde dentro de un contenedor no siempre se llega a la
  * dirección pública de la propia máquina, así que también se prueba la máquina misma y los nombres internos habituales.
  */
 function candidatas(publica, elegida) {
-  const internas = [...puertasDeEnlace(), 'host.docker.internal', 'calvoscraft', 'minecraft'];
+  const internas = [...puertasDeEnlace(), 'host.docker.internal', ...NOMBRES, ...NOMBRES.map((n) => `${n}.railway.internal`)];
   return [...new Set([elegida, publica, ...internas.map((h) => `${h}:25565`)].filter(Boolean))];
 }
 

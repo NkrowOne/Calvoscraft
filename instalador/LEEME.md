@@ -1,14 +1,25 @@
-# Instalador para Windows
+# CalvosCraft para Windows
 
-Un solo `.exe` con ventana que pone el modpack en el lanzador oficial. Es opcional: para jugar basta Minecraft normal.
+Un solo `.exe` con ventana que instala el modpack en el lanzador oficial, lo comprueba y abre el juego. Es opcional: para jugar basta Minecraft normal.
 
 ## Qué hace
 
-1. Pregunta a `https://minecraft.calvos.gg/descargas/instalador.json` qué hay que instalar.
-2. Baja los mods de Modrinth a `%APPDATA%\.calvoscraft` y comprueba el sha512 de cada uno.
-3. Añade a `.minecraft` la versión de Fabric y el perfil CalvosCraft. Guarda una copia de los perfiles (`.antes-de-calvoscraft`).
+Al abrirse compara lo instalado con `https://minecraft.calvos.gg/descargas/instalador.json`, archivo por archivo, y su único botón ofrece lo que toque:
 
-No toca mundos, mods ni perfiles del jugador, no pide permisos de administrador y no envía datos. Abrirlo otra vez actualiza o repara. Para quitarlo: borrar esa carpeta y el perfil.
+| Botón | Cuándo |
+|---|---|
+| Descargar Minecraft | No está el lanzador oficial, o nunca se ha abierto. Continúa solo cuando aparece |
+| Instalar | Primera vez |
+| Actualizar | La web tiene un modpack más nuevo |
+| Reparar | Falta algo o no es el original. Solo baja lo que esté mal |
+| Jugar | Todo correcto. Abre el lanzador oficial con el perfil CalvosCraft puesto |
+
+- Los mods se bajan de Modrinth a `%APPDATA%\.calvoscraft` y se comprueba el sha512 de cada uno.
+- En `.minecraft` solo añade la versión de Fabric y el perfil. Guarda una copia de los perfiles (`.antes-de-calvoscraft`).
+- No toca mundos, mods ni perfiles del jugador, no pide permisos de administrador, no usa cuentas ni contraseñas y no envía datos.
+- Sin conexión también deja jugar, si lo instalado está bien.
+
+Para quitarlo: borrar esa carpeta y el perfil.
 
 ## Construirlo
 
@@ -24,7 +35,7 @@ La cabecera y el pie de la ventana salen de las imágenes de la web con `node in
 
     cd instalador && go test ./...
     go run . -carpeta /tmp/casa        # en Linux o Mac, sin ventana
-    Instalar-CalvosCraft.exe -callado  # en Windows, sin ventana
+    CalvosCraft.exe -callado          # en Windows, sin ventana
 
 Con `-web http://127.0.0.1:8080` usa una web local. En Wine funciona la ventana completa.
 

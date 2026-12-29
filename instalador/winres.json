@@ -4,7 +4,7 @@
     "#1": {
       "0409": {
         "identity": { "name": "Calvos.CalvosCraft.Instalador", "version": "1.0.0.0" },
-        "description": "Instalador de CalvosCraft",
+        "description": "CalvosCraft",
         "minimum-os": "win10",
         "execution-level": "as invoker",
         "dpi-awareness": "system",
@@ -20,9 +20,9 @@
         "info": {
           "0C0A": {
             "CompanyName": "Calvos Inc.",
-            "FileDescription": "Instalador de CalvosCraft",
+            "FileDescription": "CalvosCraft",
             "FileVersion": "1.0.0",
-            "OriginalFilename": "Instalar-CalvosCraft.exe",
+            "OriginalFilename": "CalvosCraft.exe",
             "ProductName": "CalvosCraft",
             "ProductVersion": "1.0.0"
           }
