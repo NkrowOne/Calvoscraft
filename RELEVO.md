@@ -153,6 +153,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Las tumbas dejan una marca vacía que impedía apagar el servidor: lo arregla `TicketStorageMixin`. No lo quites al ordenar.
 - EasyAuth descarta sin avisar todo paquete propio que llegue antes de entrar, salvo los de `allowed-custom-packets` (`servidor/config/EasyAuth/extended.conf`). Compara el nombre completo: un prefijo como «voicechat:» no sirve.
 - El chat de voz va por su propio puerto (UDP), donde EasyAuth no llega. `juego/Voz.java` no entrega la clave hasta iniciar sesión, y la retira con `/logout`. Sin eso, los que esperan en la azotea se oirían entre sí.
+- La obra del mapa no debe leer una zona sin cargar: el servidor entero espera al disco. `Obras.pedir` la pide antes, con sus vecinas, porque el mod Lithium mira las tolvas de al lado al cambiar un bloque del borde.
 - Una imagen de interfaz muy ancha desaparece sin avisar: los botones miden 40×20 y se estiran.
 - El logo `calvoscraft.logo` está partido en dos glifos (`\uE000\uE003\uE002`). Si se usa solo `\uE000` (como pasaba en el tablist) sale cortado a `CALVOS`.
 - `herramientas/ciudad/parcelas.npz` guarda las parcelas tal y como están en producción: no las muevas de sitio.
