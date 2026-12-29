@@ -66,7 +66,7 @@ public final class Obra {
 	/** Lo que se puede estar más lejos todavía, con un aviso en pantalla. */
 	private static final int GRACIA = 6 * 20;
 	private static final int CADA = 4;
-	/** Para bajar con suavidad si se sale volando: lo más que dura, porque se acaba al llegar al suelo. */
+	/** Para bajar sin daño si se sale volando fuera de la ciudad: lo más que dura, porque se acaba al llegar al suelo. */
 	private static final int CAIDA = 20 * 20;
 	private static final int REPETIR = 60 * 20;
 	/** Animales, vehículos y soportes por parcela: sin tope, un puñado de huevos dejaría el servidor sin fuerzas. */
@@ -125,7 +125,7 @@ public final class Obra {
 	/** De qué parcela es una entidad creada en ella; {@link #DE_FUERA} si la ha soltado alguien en supervivencia. */
 	private static final AttachmentType<Integer> HOGAR = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "hogar"), Codec.INT);
 	private static final int DE_FUERA = 0;
-	/** Lo lleva quien está bajando tras salir volando: los tics de caída lenta que ya tenía por su cuenta, o 0. Se guarda por si se va a media bajada. */
+	/** Lo lleva quien está bajando tras salir volando de la ciudad: los tics de caída lenta que ya tenía por su cuenta, o 0. Se guarda por si se va a media bajada. */
 	private static final AttachmentType<Integer> BAJANDO = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bajando"), Codec.INT);
 
 	private static final Map<UUID, Integer> AVISADOS = new HashMap<>();
@@ -395,7 +395,7 @@ public final class Obra {
 			j.setGameMode(GameType.SURVIVAL);
 		}
 		j.inventoryMenu.sendAllDataToRemote();
-		if (volaba) {
+		if (volaba && !Proteccion.ciudad(j)) { // En la ciudad no hay daño por caída.
 			MobEffectInstance propia = j.getEffect(MobEffects.SLOW_FALLING);
 			if (propia == null || propia.endsWithin(CAIDA)) {
 				j.setAttached(BAJANDO, propia == null ? 0 : propia.getDuration());
