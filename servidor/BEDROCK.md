@@ -39,7 +39,8 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 ## Qué se ve distinto
 
-- No se ven: la noria, la avioneta, el velo de color de los portales ni los muebles hechos con piezas flotantes.
+- No se ven: la noria, la avioneta ni el velo de color de los portales.
+- Los muebles de mods salen como bloques normales parecidos: una silla es una escalera; un armario, un barril (`Muebles.java`). Al acercarse por primera vez, una línea en el chat cuenta que en Java se ven completos; como mucho una por semana.
 - Ivy y los vecinos salen como personajes normales, con ropa de sus colores y su nombre encima. La zona de juego de Ivy no se ve. Lo que dicen sale también sobre la barra de objetos.
 - El logo sale en letras, y las ventanas como formularios de Bedrock.
 - El chat de voz y los gestos de los mods no funcionan en Bedrock.

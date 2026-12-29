@@ -64,18 +64,19 @@ class Local:
                 self.pon(ala, u, v, h, self.rng.choice(b) if isinstance(b, list) else b)
 
     def mueble(self, ala, u, v, tipo, mira="d", madera=None, h=1):
-        """Mueble de Toms Server Additions. (u, v) es su celda menor; las demás se tapan con una barrera para que no se atraviese."""
+        """Mueble de Toms Server Additions. (u, v) es su celda menor; las demás llevan un relleno (ver Muebles.java)."""
         ancho, alto = TAMANO.get(tipo, (1, 1))
         lado = self.lado(ala, mira)
         a_lo_largo = lado in ("east", "west")
         celdas = [self.sitio(ala, u + (0 if a_lo_largo else i), v + (i if a_lo_largo else 0)) for i in range(ancho)]
         if not all(c in self.dentro and all(self.M.libre(c[0], self.y + h + j, c[1]) for j in range(alto)) for c in celdas):
             return
+        pieza = next(p for p in ("bench", "shelf", "table", "cabinet") if p in tipo or p == "cabinet")
         dx, dz = PASO[RELOJ[lado]]
         origen = min(celdas, key=lambda c: c[0] * dx + c[1] * dz)
         for x, z in celdas:
             for j in range(alto):
-                self.M.pon(x, self.y + h + j, z, "barrier")
+                self.M.pon(x, self.y + h + j, z, f"calvoscraft:relleno[pieza={pieza},madera={self.madera_poly(madera)},facing={lado}]")
         n = tipo if ":" in tipo else nombre_tsa(tipo, madera or self.madera)
         self.M.pon(origen[0], self.y + h, origen[1], f"{n}[rotation={GIRO_TSA[lado]}]")
 
@@ -90,8 +91,10 @@ class Local:
         self.silla(ala, u, v, "s")
         self.silla(ala, u, v + 2, "n")
 
-    def madera_poly(self):
-        return {"darkoak": "dark_oak", "paleoak": "pale_oak"}.get(self.madera, self.madera)
+    def madera_poly(self, madera=None):
+        """El nombre de la madera en Minecraft y en PolyDecorations; Toms Server Additions junta las dos palabras."""
+        madera = madera or self.madera
+        return {"darkoak": "dark_oak", "paleoak": "pale_oak"}.get(madera, madera)
 
     def planta(self, ala, u, v, flor="flowering_azalea"):
         self.pon(ala, u, v, 1, "polydecorations:large_flower_pot")

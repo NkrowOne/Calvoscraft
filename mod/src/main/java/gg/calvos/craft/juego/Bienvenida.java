@@ -113,6 +113,12 @@ public final class Bienvenida {
 		j.teleportTo(nivel, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, Set.<Relative>of(), 180, -8, true);
 	}
 
+	/** Si aún no ha visto la bienvenida. */
+	static boolean ocupada(ServerPlayer j) {
+		Llegada l = LLEGADAS.get(j.getUUID());
+		return !RECIBIDOS.contains(j.getUUID()) || l != null && l.nuevo;
+	}
+
 	/** Cuando el logo ya se ha ido: una sola cosa, y solo si hace falta. */
 	private static void segundoPaso(ServerPlayer j, boolean nuevo) {
 		if (Boolean.getBoolean("calvoscraft.sinVolumen") && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
@@ -131,7 +137,7 @@ public final class Bienvenida {
 	}
 
 	/** A quien le falta el modpack o lo lleva viejo: una línea con su botón, como mucho una vez por semana o por versión. */
-	private static boolean recordarModpack(ServerPlayer j) {
+	static boolean recordarModpack(ServerPlayer j) {
 		Modpack.Estado estado = Modpack.de(j);
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		if (estado == Modpack.Estado.AL_DIA || estado == Modpack.Estado.NO_PUEDE

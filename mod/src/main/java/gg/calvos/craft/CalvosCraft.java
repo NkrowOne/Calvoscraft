@@ -1,5 +1,6 @@
 package gg.calvos.craft;
 
+import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
@@ -18,6 +19,7 @@ import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.Viajes;
+import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Zonas;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -57,6 +59,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		if (FabricLoader.getInstance().isModLoaded("polymer-resource-pack")) {
 			PaqueteRecursos.registrar();
 		}
+		Muebles.registrar();
 		Vida.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
@@ -89,6 +92,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Portales.tick(s);
 			Acceso.tick(s);
 			Bienvenida.tick(s);
+			Vistas.tick(s);
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
