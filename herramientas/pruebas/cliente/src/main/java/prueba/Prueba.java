@@ -12,12 +12,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.*;
 public class Prueba implements ClientModInitializer {
   Path in = Path.of("ordenes.txt"), out = Path.of("salida.txt");
-  Deque<String> cola = new ArrayDeque<>(); int espera = 0;
+  Deque<String> cola = new ArrayDeque<>(); int espera = 0; String serie; int van = 0, son = 0, cada = 1, cuenta = 0;
   void log(String s){ try { Files.writeString(out, s+"\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);} catch(Exception e){} }
   public void onInitializeClient(){
     ClientReceiveMessageEvents.GAME.register((m,o)->log((o?"[barra] ":"[chat] ")+m.getString()));
     ClientTickEvents.END_CLIENT_TICK.register(mc->{
       if (mc.gui.overlay()==null && Files.exists(in)) try { cola.addAll(Files.readAllLines(in)); Files.delete(in);} catch(Exception e){}
+      if (van<son && cuenta++%cada==0) { String f=String.format("%s_%03d.png",serie,van++); Screenshot.grab(mc.gameDirectory,f,mc.gameRenderer.mainRenderTarget(),1,c->{}); }
       if (espera>0){espera--;return;}
       String l=cola.poll(); if(l==null||l.isBlank())return;
       try { hacer(mc,l);} catch(Throwable e){ log("ERROR "+l+" "+e);} });
@@ -30,6 +31,10 @@ public class Prueba implements ClientModInitializer {
       case "chat" -> mc.player.connection.sendChat(a);
       case "espera" -> espera=Integer.parseInt(a);
       case "foto" -> Screenshot.grab(mc.gameDirectory,a+".png",mc.gameRenderer.mainRenderTarget(),1,c->log("foto "+a));
+      case "serie" -> { String[] q=a.split(" "); serie=q[0]; son=Integer.parseInt(q[1]); cada=Integer.parseInt(q[2]); van=0; cuenta=0; }
+      case "talla" -> { String[] q=a.split(" "); mc.getWindow().setWindowed(Integer.parseInt(q[0]),Integer.parseInt(q[1])); }
+      case "escala" -> { mc.options.guiScale().set(Integer.parseInt(a)); }
+      case "agacha" -> mc.options.keyShift.setDown(a.equals("si"));
       case "mira" -> { String[] q=a.split(" "); mc.player.setYRot(Float.parseFloat(q[0])); mc.player.setXRot(Float.parseFloat(q[1])); }
       case "hud" -> { if (mc.gui.hud.isHidden()!=a.equals("no")) mc.gui.hud.toggle(); }
       case "cierra" -> mc.gui.setScreen(null);
