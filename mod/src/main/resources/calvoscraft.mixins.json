@@ -5,6 +5,7 @@
   "client": [
     "JadeClientMixin",
     "ScreenHelperMixin",
+    "LoadingOverlayMixin",
     "TitleScreenAccessor"
   ],
   "server": [
