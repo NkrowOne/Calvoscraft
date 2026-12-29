@@ -3,10 +3,13 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "JadeClientMixin",
     "ScreenHelperMixin",
     "LoadingOverlayMixin",
-    "TitleScreenAccessor"
+    "TitleScreenAccessor",
+    "WailaConfigGeneralMixin",
+    "ModNameProviderMixin",
+    "ModIdHelperMixin",
+    "RecipeBookmarkElementMixin"
   ],
   "server": [
     "AbstractProviderMixin",
