@@ -129,6 +129,7 @@ public final class Ventanas {
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
 				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
 				boton("&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
+				boton("&6Mis vecinos", "&7/misiones · Historias y misión en marcha", 150, orden("/misiones")),
 				boton("&eGuardar casa", "&7/sethome · Guarda este lugar", 150, orden("/sethome casa")),
 				boton("&eVolver a casa", "&7/home · Vuelve al lugar guardado", 150, orden("/home casa")),
 				boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)),

@@ -407,11 +407,13 @@ final class Administracion {
 	}
 
 	private static void jugadores(ServerPlayer j, String aviso) {
+		List<String> nombres = CalvosCraft.servidor().getPlayerList().getPlayers().stream().filter(Sesion::iniciada).map(o -> o.getGameProfile().name()).sorted(String.CASE_INSENSITIVE_ORDER).toList();
+		// Con el servidor lleno, en una sola columna habría que desplazarse demasiado.
+		int columnas = nombres.size() > 5 ? 2 : 1, ancho = columnas == 2 ? ANCHO : 220;
 		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("&e&lBuscar", "&7También vale para quien no está conectado", 220, orden("admin buscar =$(nombre)")));
-		CalvosCraft.servidor().getPlayerList().getPlayers().stream().filter(Sesion::iniciada).map(o -> o.getGameProfile().name()).sorted(String.CASE_INSENSITIVE_ORDER)
-			.forEach(n -> botones.add(boton("&f" + n, "&7Abrir su ficha", 220, orden("/admin jugador " + n))));
-		ventana(j, "Jugadores", con(aviso, "&fEscribe un nombre o elige a alguien conectado."), List.of(campo("nombre", "Nombre del jugador")), botones, "/admin", 1);
+		botones.add(boton("&e&lBuscar", "&7También vale para quien no está conectado", ancho, orden("admin buscar =$(nombre)")));
+		nombres.forEach(n -> botones.add(boton("&f" + n, "&7Abrir su ficha", ancho, orden("/admin jugador " + n))));
+		ventana(j, "Jugadores", con(aviso, "&fEscribe un nombre o elige a alguien conectado."), List.of(campo("nombre", "Nombre del jugador")), botones, "/admin", columnas);
 	}
 
 	private static void buscado(ServerPlayer j, String nombre) {
@@ -490,7 +492,8 @@ final class Administracion {
 			List.of(
 				boton("&e&lConsultar", null, 220, orden("admin numero =$(cual)")),
 				boton("&aLa parcela en la que estoy", null, 220, orden("/admin aqui")),
-				boton("&6Parcelas con dueño", null, 220, orden("/admin parcelas lista 1"))
+				boton("&6Parcelas con dueño", null, 220, orden("/admin parcelas lista 1")),
+				boton("&bEstado del barrio norte", "&7Sale en el chat", 220, orden("/ampliacion"))
 			), "/admin", 1
 		);
 	}

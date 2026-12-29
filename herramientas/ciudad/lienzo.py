@@ -1,4 +1,4 @@
-"""Lienzo de bloques: un volumen de 512x128x512 centrado en la plaza, con giros y conexiones automáticas."""
+"""Lienzo de bloques: un volumen de 512x136x512 centrado en la plaza, que puede crecer hacia el norte, con giros y conexiones automáticas."""
 import numpy as np
 
 R, Y0, ALTO = 256, 52, 136
@@ -55,6 +55,12 @@ class Lienzo:
     def __init__(self):
         self.W = np.zeros((2 * R, ALTO, 2 * R), np.uint16)
         self.ids, self.paleta = {"air": 0}, ["air"]
+        self.rz = R  # hasta dónde llega hacia el norte
+
+    def ampliar_norte(self, n):
+        """Añade n bloques vacíos por el norte (z negativa) sin mover lo ya dibujado."""
+        self.W = np.concatenate([np.zeros((2 * R, ALTO, n), np.uint16), self.W], 2)
+        self.rz += n
 
     def id(self, b):
         if b not in self.ids:
@@ -63,21 +69,21 @@ class Lienzo:
         return self.ids[b]
 
     def dentro(self, x, y, z):
-        return -R <= x < R and Y0 <= y < Y0 + ALTO and -R <= z < R
+        return -R <= x < R and Y0 <= y < Y0 + ALTO and -self.rz <= z < R
 
     def pon(self, x, y, z, b):
         x, y, z = int(x), int(y), int(z)
         if self.dentro(x, y, z):
             if "leaves" in b and "[" not in b:
                 b += "[persistent=true]"
-            self.W[x + R, y - Y0, z + R] = self.id(b)
+            self.W[x + R, y - Y0, z + self.rz] = self.id(b)
 
     def ver(self, x, y, z):
         x, y, z = int(x), int(y), int(z)
-        return self.paleta[self.W[x + R, y - Y0, z + R]] if self.dentro(x, y, z) else "air"
+        return self.paleta[self.W[x + R, y - Y0, z + self.rz]] if self.dentro(x, y, z) else "air"
 
     def libre(self, x, y, z):
-        return self.dentro(x, y, z) and self.W[int(x) + R, int(y) - Y0, int(z) + R] == 0
+        return self.dentro(x, y, z) and self.W[int(x) + R, int(y) - Y0, int(z) + self.rz] == 0
 
     def si_libre(self, x, y, z, b):
         if self.libre(x, y, z):
@@ -85,7 +91,7 @@ class Lienzo:
 
     def cima(self, x, z):
         """Altura del bloque más alto de la columna."""
-        c = np.flatnonzero(self.W[int(x) + R, :, int(z) + R])
+        c = np.flatnonzero(self.W[int(x) + R, :, int(z) + self.rz])
         return int(c[-1]) + Y0 if len(c) else Y0
 
     # --- Conexiones -----------------------------------------------------------------------------
@@ -116,7 +122,7 @@ class Lienzo:
         nuevos = []
         n0 = len(ll)
         for i, k, j in pos:
-            x, y, z = i - R, k + Y0, j - R
+            x, y, z = i - R, k + Y0, j - self.rz
             b = self.paleta[self.W[i, k, j]]
             f = fam[self.W[i, k, j]] if self.W[i, k, j] < n0 else ""
             nombre, _, props = b.partition("[")
@@ -128,7 +134,7 @@ class Lienzo:
                 continue
             con = {}
             for d, (dx, dz) in DIRS.items():
-                v = int(self.W[i + dx, k, j + dz]) if 0 <= i + dx < 2 * R and 0 <= j + dz < 2 * R else 0
+                v = int(self.W[i + dx, k, j + dz]) if 0 <= i + dx < self.W.shape[0] and 0 <= j + dz < self.W.shape[2] else 0
                 vf, vb = fam[v] if v < n0 else "", self.paleta[v]
                 ok = ll[v] if v < n0 else False
                 if f == "valla":
