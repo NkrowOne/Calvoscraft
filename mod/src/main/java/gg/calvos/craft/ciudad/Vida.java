@@ -205,7 +205,7 @@ public final class Vida {
 			Display d = crear.get();
 			d.setViewRange(4);
 			d.setTransformation(forma);
-			d.setPosRotInterpolationDuration(CICLO);
+			d.setPosRotInterpolationDuration(Noria.TRAMO);
 			d.setYRot(rumbo(nivel.getServer().getTickCount() / CICLO + 1));
 			return d;
 		}));

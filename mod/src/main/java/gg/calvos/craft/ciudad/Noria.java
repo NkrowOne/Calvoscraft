@@ -43,6 +43,8 @@ import org.joml.Vector3f;
 public final class Noria {
 	public static final String ETIQUETA = "calvoscraft_noria";
 	private static final int CICLO = Vida.CICLO;
+	/** Un tick más que el ciclo: si el aviso siguiente llega tarde, la rueda no se para a esperarlo. */
+	static final int TRAMO = CICLO + 1;
 	/** Los giros viajan en 256 partes de vuelta: avanzar 8 por ciclo es exacto y da una vuelta cada 64 segundos. */
 	private static final int PASO = 8;
 	private static final int VUELTA = 256 / PASO;
@@ -53,11 +55,12 @@ public final class Noria {
 	private static final double CERCA = 20;
 	/** Más que la distancia a la que el cliente deja de recibir entidades: fuera de aquí nadie la ve. */
 	private static final double PUBLICO = 200;
-	/** De noche la estructura queda en penumbra y las bombillas y techos, encendidos; de día manda el sol. */
-	private static final Brightness PENUMBRA = new Brightness(9, 15);
+	/** De noche la estructura queda en penumbra y el aro, los cables y las bombillas, encendidos; de día manda el sol. */
+	private static final Brightness PENUMBRA = new Brightness(11, 15);
 	private static final Brightness LUZ = new Brightness(15, 15);
 	private static final String[] PINTURA = {"yellow_concrete", "light_blue_concrete", "white_concrete", "blue_concrete"};
-	private static final String[] BOMBILLAS = {"yellow_concrete", "light_blue_concrete", "white_concrete"};
+	private static final String[] DE_DIA = {"yellow_concrete", "light_blue_concrete", "white_concrete"};
+	private static final String[] DE_NOCHE = {"ochre_froglight", "sea_lantern", "pearlescent_froglight"};
 
 
 	private static final class Rueda {
@@ -66,9 +69,9 @@ public final class Noria {
 		final double z;
 		final double r;
 		final double suelo;
-		/** Lo que gira con la rueda, y de ello las bombillas en orden. */
+		/** Lo que gira con la rueda, y de ello las bombillas con su puesto en el aro. */
 		final List<Display> giros = new ArrayList<>();
-		final List<Display.BlockDisplay> bombillas = new ArrayList<>();
+		final Map<Display.BlockDisplay, Integer> bombillas = new LinkedHashMap<>();
 		final List<Entity> cabinas = new ArrayList<>();
 		final List<Entity> todo = new ArrayList<>();
 		Display flecha;
@@ -142,7 +145,7 @@ public final class Noria {
 		d.setTransformation(new Transformation(lado.transform(new Vector3f(t.translation())), new Quaternionf(lado).mul(t.leftRotation()), t.scale(), null));
 		d.setYRot(90);
 		d.setXRot(grados(partes(ciclo(nivel) + 1)));
-		d.setPosRotInterpolationDuration(CICLO);
+		d.setPosRotInterpolationDuration(TRAMO);
 		rueda.giros.add(d);
 		return poner(nivel, rueda, d, rueda.x, rueda.y, rueda.z);
 	}
@@ -152,17 +155,23 @@ public final class Noria {
 		double largo = 2 * (r + 0.22) * Math.tan(Math.PI / TRAMOS);
 		for (int cara = -1; cara <= 1; cara += 2) {
 			for (int i = 0; i < TRAMOS; i++) {
-				girar(nivel, rueda, "white_concrete", PENUMBRA, r, i * Math.TAU / TRAMOS, cara * 1.5, 0.44, largo, 0.34);
+				girar(nivel, rueda, "white_concrete", LUZ, r, i * Math.TAU / TRAMOS, cara * 1.5, 0.44, largo, 0.34);
 			}
 			for (int i = 0; i < CABINAS; i++) {
 				// Radios: cuatro gruesos que llegan a las cabinas y cuatro cables finos entre ellos.
 				boolean fino = i % 2 == 1;
-				girar(nivel, rueda, fino ? "light_blue_concrete" : "white_concrete", PENUMBRA, 0, i * Math.PI / CABINAS, cara * (fino ? 1.36 : 1.5), 2 * r, fino ? 0.1 : 0.24, fino ? 0.1 : 0.2);
+				girar(nivel, rueda, fino ? "light_blue_concrete" : "white_concrete", fino ? LUZ : PENUMBRA, 0, i * Math.PI / CABINAS, cara * (fino ? 1.36 : 1.5), 2 * r, fino ? 0.1 : 0.24, fino ? 0.1 : 0.2);
 			}
 		}
-		// Las bombillas atraviesan la rueda de lado a lado: se ven desde las dos caras y hacen de travesaños.
+		// Una de cada tres bombillas cruza de lado a lado. Las que quedan junto a una cabina no: la atravesarían al pasar por los lados.
 		for (int i = 0; i < TRAMOS; i++) {
-			rueda.bombillas.add(girar(nivel, rueda, BOMBILLAS[i % BOMBILLAS.length], LUZ, r, (i + 0.5) * Math.TAU / TRAMOS, 0, 0.5, 0.5, 3.6));
+			double fase = (i + 0.5) * Math.TAU / TRAMOS;
+			if (i % 3 == 1) {
+				rueda.bombillas.put(girar(nivel, rueda, DE_DIA[i % DE_DIA.length], LUZ, r, fase, 0, 0.5, 0.5, 3.6), i);
+			} else {
+				rueda.bombillas.put(girar(nivel, rueda, DE_DIA[i % DE_DIA.length], LUZ, r, fase, 1.5, 0.56, 0.56, 0.6), i);
+				rueda.bombillas.put(girar(nivel, rueda, DE_DIA[i % DE_DIA.length], LUZ, r, fase, -1.5, 0.56, 0.56, 0.6), i);
+			}
 		}
 		for (int i = 0; i < 2; i++) {
 			girar(nivel, rueda, "blue_concrete", PENUMBRA, 0, i * Math.PI / 4, 0, 2.6, 2.6, 4.6 - i * 0.1);
@@ -173,7 +182,7 @@ public final class Noria {
 			double[] p = cabina(rueda, i, ciclo(nivel) + 1);
 			Display.BlockDisplay casco = bloque(nivel, color, PENUMBRA);
 			casco.setTransformation(fija(0, -0.23, 0, 2, 0.8, 2));
-			casco.setPosRotInterpolationDuration(CICLO);
+			casco.setPosRotInterpolationDuration(TRAMO);
 			rueda.cabinas.add(poner(nivel, rueda, casco, p[0], p[1], p[2]));
 			colgar(nivel, rueda, casco, bloque(nivel, "white_concrete", PENUMBRA), fija(0, -0.7, 0, 1.4, 0.16, 1.4));
 			colgar(nivel, rueda, casco, bloque(nivel, color.startsWith("white") ? "yellow_concrete" : "white_concrete", PENUMBRA), fija(0, 0.13, 0, 2.12, 0.12, 2.12));
@@ -210,9 +219,14 @@ public final class Noria {
 		Display.TextDisplay ayuda = letrero(nivel, "&fHaz &e&lclic derecho &faquí para subir", 1.1F, 0);
 		ayuda.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
 		ayuda.setBackgroundColor(0xB0101C34);
+		// De cerca se lee aunque pase una cabina por delante.
+		ayuda.setFlags(Display.TextDisplay.FLAG_SEE_THROUGH);
+		ayuda.setViewRange(0.35F);
 		poner(nivel, rueda, ayuda, x, y + 2.3, z);
 		rueda.flecha = letrero(nivel, "&e▼", 3F, 0);
 		rueda.flecha.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
+		((Display.TextDisplay) rueda.flecha).setFlags(Display.TextDisplay.FLAG_SEE_THROUGH);
+		rueda.flecha.setViewRange(0.35F);
 		rueda.flecha.setPosRotInterpolationDuration(CICLO / 2);
 		poner(nivel, rueda, rueda.flecha, x, y + 1.4, z);
 		for (double[] zona : new double[][] {{0, 5.2, 4.2}, {-4.2, 3.2, 3.2}, {4.2, 3.2, 3.2}}) {
@@ -263,7 +277,12 @@ public final class Noria {
 
 	private static double[] cabina(Rueda rueda, int cabina, int ciclo) {
 		double a = (ciclo % VUELTA) * Math.TAU / VUELTA + cabina * Math.TAU / CABINAS;
-		return new double[] {rueda.x + rueda.r * Math.cos(a), rueda.y + rueda.r * Math.sin(a) - COLGAR, rueda.z};
+		return new double[] {justo(rueda.x + rueda.r * Math.cos(a)), justo(rueda.y + rueda.r * Math.sin(a) - COLGAR), justo(rueda.z)};
+	}
+
+	/** Los pasos cortos viajan redondeados y de vez en cuando va la posición entera: si no coinciden, el cliente reinicia el tramo y la cabina se retrasa. */
+	private static double justo(double v) {
+		return Math.round(v * 4096) / 4096.0;
 	}
 
 	/** Dónde está de verdad la cabina en este instante, como la ve el cliente. */
@@ -277,7 +296,7 @@ public final class Noria {
 	private static void saltar(ServerLevel nivel, Display d, int partes) {
 		avisar(nivel, d, 0);
 		nivel.getChunkSource().sendToTrackingPlayers(d, new ClientboundMoveEntityPacket.Rot(d.getId(), (byte) 64, (byte) partes, false));
-		avisar(nivel, d, CICLO);
+		avisar(nivel, d, TRAMO);
 	}
 
 	private static void avisar(ServerLevel nivel, Display d, int duracion) {
@@ -303,10 +322,8 @@ public final class Noria {
 				rueda.cabinas.get(i).setPos(p[0], p[1], p[2]);
 			}
 			// De noche los colores corren por el aro.
-			int corre = nivel.isDarkOutside() ? k : 0;
-			for (int i = 0; i < rueda.bombillas.size(); i++) {
-				rueda.bombillas.get(i).setBlockState(Boceto.bloque("minecraft:" + BOMBILLAS[(i + corre) % BOMBILLAS.length]));
-			}
+			boolean noche = nivel.isDarkOutside();
+			rueda.bombillas.forEach((d, i) -> d.setBlockState(Boceto.bloque("minecraft:" + (noche ? DE_NOCHE[(i + k) % DE_NOCHE.length] : DE_DIA[i % DE_DIA.length]))));
 		}
 		if (t % (CICLO / 2) == 0) {
 			float sube = t % CICLO == 0 ? 0.35F : 0;
