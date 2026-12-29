@@ -32,6 +32,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
 - **Sin nuestros gráficos** (quien los rechaza, o Bedrock) todo funciona, con menús sencillos.
+- **Persistencia**: probado con la imagen completa. Se destruye el contenedor, se despliega otro sobre el mismo volumen y siguen la cuenta, la parcela, el inventario y lo construido.
 - **Bedrock** con Geyser y Floodgate, probado con un cliente automático.
 
 ## Reglas del juego
@@ -63,7 +64,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Qué falta
 
 1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.
-2. **Decide el dueño**: firmar el instalador (`instalador/LEEME.md`) y hacer obligatorios los gráficos (`required` en `servidor/config/polymer/auto-host.json`).
+2. **Decide el dueño**: firmar el instalador (`instalador/LEEME.md`) y hacer obligatorios los gráficos (`required` en `servidor/config/polymer/auto-host.json`). Quien los rechaza ve cubos rosas y negros en los muebles de dentro de los locales; en Bedrock esos muebles son invisibles pero sólidos.
 3. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
 4. **Ideas sin empezar**: jefe semanal «Creeper calvo», recompensas por cabeza en PvP, concurso de construcción y circuito de parkour.
 
@@ -76,7 +77,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` y `mod/.../ciudad/Vida.java` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
-| Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java` |
+| Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Encargos, viajes, avisos de zona, logros | `mod/.../juego/Encargos.java`, `Viajes.java`, `Zonas.java`, `Logros.java` |
