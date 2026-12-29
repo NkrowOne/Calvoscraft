@@ -204,7 +204,7 @@ final class Administracion {
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
 		String que = "&fParcela &e" + p.id() + "&f, " + p.tamano().nombre + " de " + p.lado() + "×" + p.lado() + ": ";
 		if (t == null) {
-			return que + (Parcelas.libre(p) ? "&alibre&f." : "&evaciándose&f.");
+			return que + (Parcelas.libre(p) ? "&alibre&f." : "&etodavía no está disponible&f.");
 		}
 		String amigos = t.amigos.isEmpty() ? "ninguno" : t.amigos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "));
 		return que + "de &6" + Parcelas.nombre(t.dueno) + "&f. Amigos: &7" + amigos + "&f.";
@@ -218,7 +218,7 @@ final class Administracion {
 	/** Por qué no se le puede dar esta parcela, o null si se puede. No cuentan ni el precio ni el orden de tamaños. */
 	private static String pega(UUID id, Plano.Parcela p) {
 		if (!Parcelas.libre(p)) {
-			return "La parcela " + p.id() + " no está libre.";
+			return "La parcela " + p.id() + " no está disponible.";
 		}
 		return Parcelas.de(id).stream().anyMatch(q -> q.tamano() == p.tamano()) ? Parcelas.nombre(id) + " ya tiene una parcela " + p.tamano().nombre + "." : null;
 	}
