@@ -31,6 +31,8 @@ LUCES = {
 }
 # El mismo cielo con el sol al suroeste, para ver con luz las fachadas que miran al sur.
 LUCES["tarde"] = {**LUCES["manana"], "sol": unidad((-0.42, 0.50, 0.62))}
+# Y con el sol al noroeste, para la cara norte de la noria. En el juego nunca está ahí.
+LUCES["norte"] = {**LUCES["manana"], "sol": unidad((-0.42, 0.62, -0.40)), "color": (10.0, 8.9, 7.3)}
 
 
 @njit(fastmath=True)
