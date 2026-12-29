@@ -138,7 +138,7 @@ public final class GranCalva {
 
 	// --- Los bloques -------------------------------------------------------------------------------------
 
-	/** Solo ocupa aire: si el dibujo de la ciudad puso algo ahí, se respeta. */
+	/** Solo ocupa aire, hierba y luces: si el dibujo de la ciudad puso otra cosa ahí, se respeta. */
 	private static void colocar(ServerLevel nivel, int fase) {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int y = 0; y < ALTO; y++) {
@@ -147,7 +147,7 @@ public final class GranCalva {
 					Material m = material(fase, x, y, z);
 					BlockState hay = nivel.getBlockState(p.set(X + x, Y + y, Z + z));
 					BlockState toca = m == null ? Blocks.AIR.defaultBlockState() : bloque.defaultBlockState().setValue(Macizo.MATERIAL, m);
-					if (hay != toca && (hay.isAir() || hay.is(bloque))) {
+					if (hay != toca && (hay.is(bloque) || m != null && hay.canBeReplaced())) {
 						nivel.setBlock(p, toca, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 					}
 				}

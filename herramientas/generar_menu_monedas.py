@@ -144,7 +144,7 @@ def fase(n):
 
 
 def progreso(n):
-    l = Lienzo(61, 55, 107, 6)
+    l = Lienzo(61, 55, 108, 6)
     l.caja(61.5, 55.8, 105, 4.4, 2.2, BARRA_VACIA)
     if n:
         l.caja(61.5, 55.8, 105 * n / 20, 4.4, 2.2, VERDE if n == 20 else ORO)
@@ -183,8 +183,11 @@ def main():
             trozos["entradas"][ENTRADAS[f * 3 + c]] = vistas.en(c, x + 2)
     h = Hoja("fase", [fase(n) for n in range(FASES)], 37, letras, prov, "monedas")
     trozos["fases"] = [h.en(n, 8) for n in range(FASES)]
-    h = Hoja("progreso", [progreso(n) for n in range(21)], 55, letras, prov, "monedas")
-    trozos["progreso"] = [h.en(n, 61) for n in range(21)]
+    # En tres partes: el juego no dibuja letras de más de 256 píxeles.
+    barras, trozos["progreso"] = [progreso(n) for n in range(21)], [""] * 21
+    for i in range(3):
+        h = Hoja(f"progreso{i}", [b.crop((36 * E * i, 0, 36 * E * (i + 1), b.height)) for b in barras], 55, letras, prov, "monedas")
+        trozos["progreso"] = [t + h.en(n, 61 + 36 * i) for n, t in enumerate(trozos["progreso"])]
     h = Hoja("aporte", [aporte(n) for n in (False, True)], 90, letras, prov, "monedas")
     trozos["aportes"] = [[h.en(n, round(x + 0.1)) for n in range(2)] for x in COLUMNAS]
     fuentes = RES / "font"
