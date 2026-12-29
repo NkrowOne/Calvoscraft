@@ -22,7 +22,7 @@ AQUI = RES / "assets/calvomatica"
 PREMIOS = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Premios.java").read_text()
 AN, AL = 128, 160  # Un glifo no puede pasar de 256 píxeles.
 FUENTE = sys.argv[1]
-NOMBRES = {"PELUSILLA": "PELUSILLA", "MECHON": "MECHÓN", "MELENA": "MELENA", "CALVA": "CALVA DORADA"}
+NOMBRES = {"PELUSILLA": "COMÚN", "MECHON": "RARO", "MELENA": "ÉPICO", "CALVA": "ULTRARRARO"}
 COLOR = {"PELUSILLA": (206, 218, 236), "MECHON": (79, 195, 255), "MELENA": (228, 107, 255), "CALVA": (255, 201, 60)}
 
 
@@ -307,7 +307,10 @@ def tarjeta(rareza, nombre, clave):
     d = ImageDraw.Draw(im)
     y = 128 - (len(lineas) - 1) * paso / 2
     for l in lineas:
-        escribir(d, (64, round(y)), l, f, (255, 255, 255) if rareza != "CALVA" else (255, 236, 170))
+        escribir(d, (64, round(y)), l, f, mezcla(COLOR[rareza], (255, 255, 255), 0.45))
+        x0, y0, x1, y1 = d.textbbox((64, round(y)), l, font=f, anchor="mm")
+        if x0 < 7 or x1 > AN - 7 or y0 < 102 or y1 > AL - 5:
+            raise SystemExit(f"El nombre se sale de la tarjeta: {nombre}")
         y += paso
     return im
 
@@ -347,6 +350,22 @@ def destello():
     return im
 
 
+def bombillas():
+    """Una bombilla arriba y otra abajo de la tira, blancas para teñirlas desde el juego."""
+    w, h, m = 48, 256, 4
+    a = Image.new("L", (w * m, h * m))
+    d = ImageDraw.Draw(a)
+    for y in (24, h - 24):
+        d.ellipse([v * m for v in (8, y - 16, 40, y + 16)], fill=110)
+    a = a.filter(ImageFilter.GaussianBlur(5 * m))
+    d = ImageDraw.Draw(a)
+    for y in (24, h - 24):
+        d.ellipse([v * m for v in (14, y - 10, 34, y + 10)], fill=255)
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+    im.putalpha(a.resize((w, h), Image.Resampling.LANCZOS))
+    return im
+
+
 def main():
     texturas = AQUI / "textures/font"
     texturas.mkdir(parents=True, exist_ok=True)
@@ -363,10 +382,11 @@ def main():
 
     letra("marco", marco(), 27, 14, 0)
     letra("destello", destello(), 32, 16, 1)
-    for n, (rareza, nombre, clave) in enumerate(premios(), 2):
+    letra("bombillas", bombillas(), 26, 13, 2)
+    for n, (rareza, nombre, clave) in enumerate(premios(), 3):
         im = tarjeta(rareza, nombre, clave)
         muestras.append(im)
-        dato = {"letra": letra(f"tarjeta_{n - 1:02d}", im, 20, 11, n)}
+        dato = {"letra": letra(f"tarjeta_{n - 2:02d}", im, 20, 11, n)}
         if isinstance(DIBUJOS.get(nombre), str):
             dato["icono"] = DIBUJOS[nombre]
         elif not clave and nombre not in DIBUJOS:

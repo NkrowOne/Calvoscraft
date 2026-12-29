@@ -244,18 +244,7 @@ public final class Ventanas {
 	}
 
 	static void calvomatica(ServerPlayer j) {
-		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		String tabla = String.join("   ", Calvomatica.tabla().values());
-		abrir(
-			j, "&6&lLa Calvomática", true, DialogAction.CLOSE,
-			List.of(texto(saldo(j)), texto(tabla + "\n&7Dorado seguro como mucho en &6" + (Calvomatica.SEGURO - c.sinOro) + " &7tiradas")), List.of(),
-			List.of(
-				boton(c.fichas > 0 ? "&d&l¡Tirar gratis!" : "&6&l¡Tirar! &e" + Calvomatica.PRECIO + " monedas", null, 220, orden("/calvomatica tirar")),
-				boton("&bQué puede tocar", null, 220, orden("/calvomatica premios")),
-				boton("&dMis auras", "&7Partículas que te acompañan", 220, orden("/calvomatica auras"))
-			),
-			boton("Cerrar", null, 100, null), 1
-		);
+		VentanaCalvomatica.abrir(j);
 	}
 
 	static void premios(ServerPlayer j) {
