@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.contents.objects.AtlasSprite;
+import net.minecraft.resources.Identifier;
 
 /** Textos con códigos «&» para no escribir componentes a mano. */
 public final class Texto {
@@ -57,9 +59,14 @@ public final class Texto {
 		return Component.empty().append(Component.translatableWithFallback("calvoscraft.insignia", "§6§lCC §7» ")).append(de(texto));
 	}
 
-	/** Una corona posada en el centro de un botón. Va detrás de su texto y está medida para «Descargar CalvosCraft Launcher» en negrita: ver generar_recursos.py. */
+	/** Una corona posada en el centro de un botón y un resplandor a su alrededor. Va detrás de su texto y está medida para «Descargar CalvosCraft Launcher» en negrita: ver generar_recursos.py. */
 	static MutableComponent corona() {
-		return Component.translatableWithFallback("calvoscraft.corona", "");
+		return Component.translatableWithFallback("calvoscraft.corona", "").withStyle(Style::withoutShadow);
+	}
+
+	/** Un destello que se enciende y se apaga despacio. Hay dos, que no coinciden. */
+	static MutableComponent destello(int cual) {
+		return Component.object(new AtlasSprite(AtlasSprite.DEFAULT_ATLAS.withPath("gui"), Identifier.fromNamespaceAndPath("calvoscraft", "destello_" + cual)), Component.empty()).withStyle(Style::withoutShadow);
 	}
 
 	public static MutableComponent boton(String texto, String comando, String ayuda) {
