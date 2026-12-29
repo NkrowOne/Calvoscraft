@@ -25,7 +25,7 @@ def girar_estado(b, r):
         if k == "axis" and r % 2 and v != "y":
             v = "z" if v == "x" else "x"
         if k == "rotation":
-            v = str((int(v) + 4 * r) % 16)
+            v = str((int(v) + 2 * r) % 8 if nombre.startswith("tsa:") else (int(v) + 4 * r) % 16)
         sal.append(f"{k}={v}")
     return f"{nombre}[{','.join(sal)}]"
 

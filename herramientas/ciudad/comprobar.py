@@ -54,7 +54,7 @@ def leer(archivo):
 SIN_CHOQUE = ("air", "light", "short_grass", "tall_grass", "fern", "large_fern", "bush", "firefly_bush", "torch", "wall_torch", "leaf_litter", "pink_petals", "wildflowers", "wheat", "carrots",
               "potatoes", "beetroots", "cornflower", "azure_bluet", "oxeye_daisy", "allium", "lily_of_the_valley", "blue_orchid", "peony", "dandelion", "poppy", "lilac", "sugar_cane",
               "white_tulip", "pink_tulip", "orange_tulip", "red_tulip", "cave_vines", "cave_vines_plant", "vine", "structure_void", "hanging_roots", "glow_lichen", "red_mushroom", "brown_mushroom",
-              "redstone_wire", "tripwire", "spore_blossom", "pale_hanging_moss", "rail", "cobweb")
+              "redstone_wire", "tripwire", "spore_blossom", "pale_hanging_moss", "rail", "cobweb", "tsa:striped_towel")
 SIN_CHOQUE_FINAL = ("_button", "_pressure_plate", "_sign", "_banner", "_rail", "_coral_fan")
 MUEBLE_BAJO = {"polydecorations:long_flower_pot": 0.44, "polydecorations:basket": 0.44, "polydecorations:copper_campfire": 0.44}
 MUEBLE_LIBRE = ("tsa:scattered_gold_coins", "tsa:small_gold_coin_piles", "tsa:document_stack", "tsa:striped_towel", "polydecorations:ghost_light", "polydecorations:burning_ghost_light",
@@ -366,6 +366,9 @@ def comprobar(archivo):
             n = c.num(px, y, pz)
             if andando[n] < 0 or vuelta_andando[n] < 0:
                 anotar("puertas a las que no se llega andando", f"{e['n']} {(px, y, pz)}")
+            for k in (1, 2, 3):
+                if andando[c.num(px - dx * k, y, pz - dz * k)] < 0:
+                    anotar("puertas que no dejan pasar adentro", f"{e['n']} {(px - dx * k, y, pz - dz * k)}")
             alto = y
             for k in range(1, e["libre"] + 1):
                 qx, qz = px + dx * k, pz + dz * k
@@ -406,7 +409,9 @@ def comprobar(archivo):
             pie = (F3[ax:bx + 1, y, az:bz + 1] >= 0) & (llega3[ax:bx + 1, y, az:bz + 1] >= 0) & (bajo_techo[ax:bx + 1, y + 1, az:bz + 1] > 0)
             for i, k in zip(*np.nonzero(pie & ~c.macizo[ax:bx + 1, y, az:bz + 1])):
                 x, z = ax + i, az + k
-                if c.macizo[x, y - 1, z] and c.macizo[x, y + 1:y + 3, z].any():
+                bajo_pie = slice(max(0, y - 3), y)  # si al lado se está más abajo, esto es la parte de arriba de un mueble
+                encima_de_mueble = max(llega3[x + i, bajo_pie, z + k].max() for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 0
+                if c.macizo[x, y - 1, z] and c.macizo[x, y + 1:y + 3, z].any() and not encima_de_mueble:
                     anotar("techos bajos dentro de un edificio", f"{e['n']} {(int(x) - c.R, y + c.Y0, int(z) - c.R)}")
             # Rincones sin sitio para estar de pie pegados a donde sí se está.
             hueco = c.macizo[ax:bx + 1, y - 1, az:bz + 1] & (c.cl[ax:bx + 1, y, az:bz + 1] == AIRE) & c.macizo[ax:bx + 1, y + 1, az:bz + 1]

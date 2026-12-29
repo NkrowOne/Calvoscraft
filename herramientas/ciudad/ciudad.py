@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
+import interiores
 import moderno as md
 import piezas as pz
 from comprobar import parcelas_guardadas
@@ -542,7 +543,7 @@ for lado in (-1, 1):
 for i in range(24):
     g = math.radians((i + 0.5) * 15)
     x, z = math.floor(43 * math.cos(g)), math.floor(43 * math.sin(g))
-    if abs(z) > 6 and abs(x) > 6:
+    if abs(z) > 6 and abs(x) > 6 and not (abs(x) > 34 and 12 < abs(z) < 24):  # ahí están las puertas de los edificios
         md.farola(L, x, P + 1, z, "west" if x > 0 else "east")
 
 # --- Plaza -----------------------------------------------------------------------------------------------
@@ -841,12 +842,14 @@ for xa, za, n, w, d, pisos, estilo, op, rotulo_t, (sx, sz) in SOLARES:
     reservar(xa - 1, za - 1, xa + w, za + d)
     meta["edificios"].append({"n": rotulo_t, "x0": xa, "z0": za, "x1": xa + w - 1, "z1": za + d - 1, "y0": n, "y1": alto})
     for atras in (False, True):
-        puertas(md.Marco(L, *md.esquina(xa, za, w, d, n, sx, atras)), d, rotulo_t, atras, ACENTOS.get(rotulo_t, op.get("acento", "light_blue")))
+        puertas(md.en_marco(L, xa, za, w, d, n, sx, atras), d, rotulo_t, atras, ACENTOS.get(rotulo_t, op.get("acento", "light_blue")))
+    interiores.amueblar(md.en_marco(L, xa, za, w, d, 0, sx), rotulo_t, d, w, n, pisos, rng, meta["neones"])
 alto = md.rascacielos(L, xt, zt, nt, rng)
 reservar(xt - 1, zt - 1, xt + 18, zt + 18)
 meta["edificios"].append({"n": "TORRE CALVA", "x0": xt, "z0": zt, "x1": xt + 17, "z1": zt + 17, "y0": nt, "y1": alto})
 for atras in (False, True):
-    puertas(md.Marco(L, *md.esquina(xt, zt, 18, 18, nt, 1, atras)), 18, "TORRE CALVA", atras, "light_blue")
+    puertas(md.en_marco(L, xt, zt, 18, 18, nt, 1, atras), 18, "TORRE CALVA", atras, "light_blue")
+interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18, nt, 1, rng, meta["neones"], {(i, k) for i in range(6, 12) for k in range(6, 12)})
 eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})
 reservar(NORIA[0] - 14, NORIA[1] - 6, NORIA[0] + 14, NORIA[1] + 6)
@@ -864,10 +867,11 @@ for q_, est in zip((1, 3, 4, 5), ("curva", "cubos", "escalones", "curva")):
     for x in range(xc1 + 1, xc1 + 11):
         for z in range(zc1, zc1 + 13):
             L.pon(x, n, z, "polished_andesite" if z < zc1 + 9 else "smooth_stone")
-    alto = md.diseno(L, xc1 + 1, zc1, 10, 9, n, 2, est, rng, acento="light_blue", verde=0.6, cara=sx)
+    alto = md.diseno(L, xc1 + 1, zc1, 10, 9, n, 2, est, rng, acento="light_blue", verde=0.6, cara=sx, puerta=(md.Marco(L, xc1 + 10, n, zc1 + 8, 2), 10, 9))
     nombre = f"CHALÉ {len(meta['edificios']) - len(SOLARES)}"
     meta["edificios"].append({"n": nombre, "x0": xc1 + 1, "z0": zc1, "x1": xc1 + 10, "z1": zc1 + 8, "y0": n, "y1": alto})
     puertas(md.Marco(L, xc1 + 10, n, zc1 + 8, 2), 10, nombre, False, "light_blue", rotulo=False)  # la puerta da a la piscina
+    interiores.amueblar(md.Marco(L, xc1 + 10, 0, zc1 + 8, 2), nombre, 10, 9, n, 2, rng, meta["neones"])
     for x in range(xc1 + 2, xc1 + 10):
         for z in range(zc1 + 13, zc2):
             orilla = x in (xc1 + 2, xc1 + 9) or z in (zc1 + 13, zc2 - 1)

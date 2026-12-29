@@ -140,10 +140,11 @@ def edificio(L, x0, z0, w, d, y, pisos, estilo, rng, unidad=3, balcones=False, t
                     L.pon(x, top + 2, z, f"{cornisa}_slab[type=bottom]")
         _azotea(L, ax, az, bx, bz, top, azotea, toldo, rng)
     # Con mansarda la escalera acaba en la última planta: debajo del tejado no se cabe.
+    M = en_marco(L, x0, z0, w, d, y, cara)
     if tejado_t == "mansarda":
-        escalera(L, x0, z0, w, d, y, alt(pisos - 1), cara, pilar)
+        escalera(M, d, w, alt(pisos - 1) - y, pilar)
     else:
-        escalera(L, x0, z0, w, d, y, top, cara, pilar, caseta=forjado)
+        escalera(M, d, w, top - y, pilar, caseta=forjado)
     return top
 
 
@@ -165,8 +166,9 @@ def _azotea(L, ax, az, bx, bz, top, tipo, color, rng):
             if abs(z - cz) > 2 and min(x - ax, bx - x) > 1 and (z - az == 1 or bz - z == 1):
                 L.pon(x, top + 1, z, "moss_block")
                 L.si_libre(x, top + 2, z, mezcla(rng, JARDIN))
-    for x in (ax + 3, bx - 3):
-        sombrilla(L, x, top + 1, cz + 2, color)
+    if bx - ax > 11:
+        for x in (ax + 3, bx - 3):
+            sombrilla(L, x, top + 1, cz + 2, color)
 
 
 PLANTAS_BALCON = [("azalea_leaves[persistent=true]", 5), ("flowering_azalea_leaves[persistent=true]", 3), ("oak_leaves[persistent=true]", 4), ("jungle_leaves[persistent=true]", 2)]
@@ -196,10 +198,11 @@ def _arbolito(L, x, y, z, rng):
                     L.si_libre(x + i, y + j, z + k, mezcla(rng, PLANTAS_BALCON))
 
 
-def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="stripped_oak_wood[axis=y]", verde=0.5, azotea="jardin", cara=1, bajo=5, muro="white_concrete"):
+def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="stripped_oak_wood[axis=y]", verde=0.5, azotea="jardin", cara=1, bajo=5, muro="white_concrete", puerta=None):
     """Edificio de diseño: forjados blancos que vuelan, cristal retranqueado, lamas de madera y plantas en los balcones.
 
     forma: curva, ola (cada planta ondula), escalones (terrazas hacia `cara` en x) o cubos (volúmenes desplazados).
+    puerta: (Marco, ancho, fondo) si la entrada no da a `cara`.
     """
     forjado = "white_concrete" if muro != "white_concrete" else "smooth_quartz"
     cristal = "light_blue_stained_glass"
@@ -291,7 +294,8 @@ def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="s
     top, M = alt(pisos), masas[-1]
     util = M & ~_vecinas(M)
     dentro = util & ~_vecinas(util)
-    nucleo = zona_nucleo(L, x0, z0, w, d, y, cara)
+    puerta = puerta or (en_marco(L, x0, z0, w, d, y, cara), d, w)
+    nucleo = zona_nucleo(*puerta)
     celdas = [(int(i), int(k)) for i, k in zip(*np.nonzero(dentro)) if (x0 + i, z0 + k) not in nucleo]
     if azotea == "piscina":
         # Piscina elevada: el vaso se apoya en la azotea y no roba altura a la planta de abajo.
@@ -316,7 +320,7 @@ def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="s
             L.pon(x0 + i, top + 2, z0 + k, mezcla(rng, JARDIN))
         for i, k in rng.sample(macizos, min(len(macizos), 3)):
             _arbolito(L, x0 + i, top + 2, z0 + k, rng)
-    escalera(L, x0, z0, w, d, y, top, cara, muro, caseta=forjado)
+    escalera(*puerta, top - y, muro, caseta=forjado)
     return top
 
 
@@ -325,34 +329,36 @@ def esquina(x0, z0, w, d, y, cara, atras=False):
     return (x0, y, z0 + d - 1, 3) if (cara > 0) != atras else (x0 + w - 1, y, z0, 1)
 
 
+def en_marco(L, *sitio):
+    return Marco(L, *esquina(*sitio))
+
+
 def centro(ancho):
     """Columnas del eje de la fachada: dos si el ancho es par, tres si es impar."""
     return (ancho // 2 - 1, ancho // 2 if ancho % 2 == 0 else ancho // 2 + 1)
 
 
-def _sitio_escalera(L, x0, z0, w, d, y, cara):
-    M = Marco(L, *esquina(x0, z0, w, d, y, cara))
-    c0, c1 = centro(d)
-    return M, c0, c1, w - 5
+def fondo_escalera(fondo):
+    """A qué distancia de la puerta está el muro de la escalera."""
+    return fondo - 5 if fondo > 12 else fondo - 3
 
 
-def zona_nucleo(L, x0, z0, w, d, y, cara):
+def zona_nucleo(M, ancho, fondo):
     """Columnas de la azotea que quedan libres alrededor de la salida de la escalera."""
-    M, c0, c1, k = _sitio_escalera(L, x0, z0, w, d, y, cara)
-    return {(lambda p: (p[0], p[2]))(M.abs(i, 0, j)) for i in range(c0 - 1, c1 + 2) for j in range(k - 4, k + 2)}
+    (c0, c1), k = centro(ancho), fondo_escalera(fondo)
+    return {(p[0], p[2]) for i in range(c0 - 1, c1 + 2) for j in range(k - 4, k + 2) for p in [M.abs(i, 0, j)]}
 
 
-def escalera(L, x0, z0, w, d, y, hasta, cara, muro, caseta=None):
-    """Escaleras de mano anchas en el eje, de cara a la puerta, desde el bajo hasta `hasta`. `caseta` = material del tejadillo si sale a la azotea."""
-    M, c0, c1, k = _sitio_escalera(L, x0, z0, w, d, y, cara)
+def escalera(M, ancho, fondo, top, muro, caseta=None):
+    """Escaleras de mano anchas en el eje, de cara a la puerta, desde el bajo hasta `top`. `caseta` = material del tejadillo si sale a la azotea."""
+    (c0, c1), k = centro(ancho), fondo_escalera(fondo)
     for i in range(c0, c1 + 1):
-        for j in range(1, hasta - y + 1):
+        for j in range(1, top + 1):
             M.pon(i, j, k, muro)
             M.pon(i, j, k - 1, "ladder[facing=north]")
         for j in (1, 2, 3):
-            M.pon(i, hasta - y + j, k - 1, "air")
+            M.pon(i, top + j, k - 1, "air")
     if caseta:
-        top = hasta - y
         for i in range(c0 - 1, c1 + 2):
             for j in (1, 2, 3):
                 M.pon(i, top + j, k, caseta if i in (c0 - 1, c1 + 1) else "light_blue_stained_glass")
@@ -415,7 +421,7 @@ def rascacielos(L, x0, z0, y, rng):
                 ang = capa == 0 and i in (0, lado - 1) and k in (0, lado - 1)
                 for j in range(h + 1):
                     yy = a + j
-                    piso = (j - (1 if n == 0 else 0)) % 4 == 0
+                    piso = j > 1 and (j - (1 if n == 0 else 0)) % 4 == 0
                     if ang:
                         continue
                     if capa == 0:
