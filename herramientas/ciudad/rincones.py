@@ -134,6 +134,8 @@ for a, b in zip(*np.nonzero(en_puentes & (np.abs(XC) > 104))):
     if abs(z - float(zrio[a, b])) > 6:
         y = next(q for q in range(80, 70, -1) if L.ver(x, q, z) in ("smooth_stone", "stone_bricks", "gray_concrete") or "_slab" in L.ver(x, q, z))
         B[a, b], pasa[a, b] = y - 0.5 * ("_slab" in L.ver(x, y, z)), True
+junto_l = camina & franja  # las calles que cruzan o terminan aquí mandan sobre la altura del paseo
+B[junto_l], pasa[junto_l] = A[junto_l], True
 B0 = B.copy()
 for _ in range(40):
     suma, n_v = B * pasa, pasa.astype(float)

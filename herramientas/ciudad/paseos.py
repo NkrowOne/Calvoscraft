@@ -22,6 +22,8 @@ def boca(cx, cz, ux, uz, medio=16):
     return [[sitio(w, d) for d in range(medio - 1, medio + 3)] for w in (-2, -1, 0, 1)]
 
 
+PASEABLE = {"smooth_stone", "polished_andesite", "polished_deepslate", "stone_bricks", "smooth_quartz", "andesite", "cobblestone", "mossy_stone_bricks", "quartz_block", "quartz_bricks",
+            "ochre_froglight", "smooth_sandstone", "polished_diorite", "gray_concrete", "white_concrete", "stone", "polished_tuff", "bricks", "dirt_path", "gravel", "deepslate_tiles", "light_gray_concrete", "spruce_planks", "oak_planks", "dark_oak_planks"}
 CUATRO = ((0, 1), (0, -1), (1, 0), (-1, 0))
 BOCAS_PASAJE = [boca(i * CELDA, j * CELDA, *u) for i, j in espejo(PEQUENAS) for u in CUATRO]
 BOCAS_PARQUE = [boca(i * CELDA, j * CELDA, *u) for n_z, (i, j) in enumerate(ZONAS) for u in CUATRO if n_z % 9 not in (2, 5, 7, 8) or n_z % 9 != 8 and u == (0, 1)]
@@ -74,7 +76,7 @@ def tierra(x, z, y, arriba="grass_block"):
 calle = np.zeros_like(mojado)
 vale = ~mojado & ~en_puentes & ~es_parcela
 for x0, z0, x1, z1 in LATERALES:  # los chalés y las canchas llegan hasta la calle de al lado
-    vale &= ~((X >= x0) & (X <= x1) & (Z >= z0) & (Z <= z1))
+    vale &= ~((X >= max(x0, -99)) & (X <= min(x1, 98)) & (Z >= z0) & (Z <= z1))
 antigua = rejilla & (RAD < 215)
 borde_viejo = np.zeros_like(calle)  # la calle que iba junto a la muralla norte, que ahora es un bordillo
 borde_viejo[:, idx(0, -217)[1]:idx(0, -214)[1]] = True
@@ -89,8 +91,13 @@ for eje, lineas in ((XC, LINEAS_X), (ZC, LINEAS_Z)):
         calle |= (np.abs(eje - c) < 2.1) & en_norte
 calle |= antigua & ~nuevo
 calle &= vale
+calle &= ~((np.abs(XC) > 160) & (np.abs(ZC) < 18) & (distancia(agua, 9) <= 5))  # en los lagos, la calle acaba en el paseo de la orilla
+for _ in range(5):  # hasta el paseo de la muralla
+    for eje, lineas, d_ in ((XC, LINEAS_X, 1), (ZC, LINEAS_Z, 0)):
+        en_linea = np.any([np.abs(eje - c) < 2.1 for c in lineas], 0) & (RAD >= 213) & (RAD <= 216) & vale
+        calle |= en_linea & (np.roll(calle, 1, d_) | np.roll(calle, -1, d_))
 RONDA = (RAD >= 217) & (RAD <= 219) & vale  # paseo junto a la muralla
-avenida = (X >= -5) & (X <= 4) & ((Z >= 143) & (Z <= 217) | (Z <= -143) & (Z >= -217 - NORTE)) & ~((Z >= PLAZA_N[1]) & (Z <= PLAZA_N[3]))
+avenida = (X >= -5) & (X <= 4) & ((Z >= 142) & (Z <= 217) | (Z <= -143) & (Z >= -217 - NORTE)) & ~((Z >= PLAZA_N[1]) & (Z <= PLAZA_N[3]))
 
 # Tramos de avenida entre calles: cada uno, de 32 x 32, queda a una sola altura.
 TRAMOS = [(144 + 40 * k, 175 + 40 * k) for k in (0, 1)] + [(-176, -145), (-216, -185), (-256, -225), (-336, -305)]
@@ -99,53 +106,225 @@ for z0, z1 in TRAMOS:
     a, b = idx(-5, z0)
     nivel_tramo[z0] = int(round(float(np.mean([altura(x, z) for x in (-3, 0, 2) for z in range(z0, z1 + 1, 4)]))))
 
-# --- Alturas: a lo ancho, la calle es llana; a lo largo sube medio bloque como mucho ---------------------------------------
+# --- Alturas: tramos llanos delante de las parcelas y, junto a los cruces, peldaños de medio bloque a todo lo ancho --------------
 camina = calle | RONDA | avenida
 A = np.zeros(SUELO.shape)
 for a, b in zip(*np.nonzero(camina)):
     A[a, b] = altura(int(a) - R, int(b) - RZ)
-fija = np.zeros_like(camina)
-for z0, z1 in TRAMOS:
-    a, b = idx(-5, z0)
-    A[a:a + 10, b:b + z1 - z0 + 1] = nivel_tramo[z0]
-    fija[a:a + 10, b:b + z1 - z0 + 1] = True
-# Junto a cada entrada, a la altura de la parcela.
+canto_paso = np.zeros_like(camina)  # el borde de cada peldaño, que se marca en oscuro
+VIAS = [("x", c, c - 2, c + 1) for c in LINEAS_Z] + [("z", c, c - 2, c + 1) for c in LINEAS_X] + [("z", 0, -5, 4)]
+VIAS += [("x", 218, 217, 219), ("x", -219 - NORTE, -220 - NORTE, -218 - NORTE), ("z", 218, 217, 219), ("z", -219, -220, -218)]
+
+
+class Via:
+    """Una calle recta. eje = coordenada que cambia al recorrerla; [d0, d1] = su ancho."""
+
+    def __init__(self, eje, c, d0, d1):
+        self.eje, self.c, self.d0, self.d1 = eje, c, d0, d1
+        self.ronda = d1 - d0 == 2
+        self.t0 = -R if eje == "x" else -RZ
+        zona_ = RONDA if self.ronda else calle | avenida | RONDA
+        self.hay = zona_[:, idx(0, d0)[1]:idx(0, d1)[1] + 1].any(1) if eje == "x" else zona_[idx(d0, 0)[0]:idx(d1, 0)[0] + 1].any(0)
+        self.fijo = {}  # t -> altura obligada
+        self.llano = {}  # t -> nudo al que pertenece
+        self.sin_peldano = set()  # filas en las que no puede cambiar la altura
+
+    def celdas(self, t):
+        return [(t, d) if self.eje == "x" else (d, t) for d in range(self.d0, self.d1 + 1)]
+
+
+vias = [Via(*v) for v in VIAS]
+por_x, por_z = [v for v in vias if v.eje == "x"], [v for v in vias if v.eje == "z"]
+# Alturas obligadas: las entradas de las parcelas, los tramos de la avenida y la plaza del Gran Cerezo.
 for _, x0, z0, lado, g in RECINTOS:
-    a, b = idx(x0 + lado // 2 - 2, z0 + lado + 1)
-    m = (calle | RONDA)[a:a + 4, b:b + 4]
-    A[a:a + 4, b:b + 4][m] = nivel[g]
-    fija[a:a + 4, b:b + 4] |= m
-# Delante de los chalés y de las canchas, a medio bloque de su suelo.
+    for v in por_x:
+        if v.d0 in (z0 + lado + 1, z0 + lado + 2):
+            medio_, ancho_ = x0 + lado // 2, 4 if lado > 20 else 5
+            for t in range(medio_ - ancho_, medio_ + ancho_):
+                v.fijo[t] = nivel[g]
+# Junto a los chalés y las canchas, la calle va a su altura o un bloque por debajo.
 for (x0, z0, x1, z1), n in zip(LATERALES, niveles_lat):
-    a, b = idx(98 if x0 > 0 else -102, z0 + 1)
-    trozo = (slice(a, a + 4), slice(b, b + z1 - z0 - 1))
-    m = calle[trozo] & ~fija[trozo]
-    A[trozo] = np.where(m, n - 0.5, A[trozo])
-    fija[trozo] |= m
+    calle_l = next(v for v in por_z if v.c == (100 if x0 > 0 else -100))
+    frente_l = range(z0 + 8, z0 + 15) if n > 75 else [t for t in range(z0, z1 + 1) if abs(t) >= 20]  # la entrada de cada chalé, o la cancha
+    calle_l.fijo.update({t: n - (n > 75) for t in frente_l})
+# El paseo de la muralla, llano por tres de los lados. Por el sur sube y baja, porque en él hay entradas de parcelas.
+for v in vias:
+    if v.ronda and (v.eje, v.c) != ("x", 218):
+        v.fijo.update({int(i) + v.t0: 73 for i in np.nonzero(v.hay)[0]})
+# Delante de la boca de un pasaje o de un parque la calle no cambia de altura.
+for filas_ in BOCAS_PASAJE + BOCAS_PARQUE + BOCAS_NORTE:
+    for v in vias:
+        ts = sorted(q[3][v.eje == "z"] for q in filas_ if v.d0 <= q[3][v.eje == "x"] <= v.d1)
+        if len(set(ts)) == 4:
+            v.sin_peldano.update(ts[1:])
+avenida_v = next(v for v in por_z if v.c == 0)
+for z0, z1 in TRAMOS:
+    avenida_v.fijo.update({t: nivel_tramo[z0] for t in range(z0 + 12 * (z0 == -336), z1 + 1 - 12 * (z1 == 215))})  # los de las puertas bajan hasta la muralla
+for v in por_x:
+    if v.d0 in (PLAZA_N[3] + 1, PLAZA_N[1] - 4):
+        for t in range(PLAZA_N[0], PLAZA_N[2] + 1):
+            v.fijo.setdefault(t, PN)
+# Cruces: cada uno, a una sola altura.
+nudos = {}
+for v in por_x:
+    for w in por_z:
+        dentro_v, dentro_w = range(w.d0, w.d1 + 1), range(v.d0, v.d1 + 1)
+        if any(v.hay[t - v.t0] for t in dentro_v) and any(w.hay[t - w.t0] for t in dentro_w):
+            nudos[v.c, w.c] = (v, w)
+            margen = 0 if w.c == 0 else 1
+            v.llano.update({t: (v.c, w.c) for t in range(w.d0 - margen, w.d1 + 1 + margen)})
+            w.llano.update({t: (v.c, w.c) for t in range(v.d0 - margen, v.d1 + 1 + margen)})
+def piso(x, z):
+    """Lo que se pisa de verdad en un puente o un embarcadero: bloque entero más alto y si lleva media losa encima."""
+    for y in range(82, 68, -1):
+        n = L.ver(x, y, z)
+        if n.split("[")[0] in PASEABLE:
+            return y, "_slab[type=bottom]" in L.ver(x, y + 1, z)
+    return s(x, z), False
 
 
-def allanar_ancho():
-    global A
-    for c in LINEAS_X:
-        a = c - 2 + R
-        m = calle[a:a + 4].all(0)
-        A[a:a + 4] = np.where(m, A[a:a + 4].mean(0), A[a:a + 4])
-    for c in LINEAS_Z:
-        b = c - 2 + RZ
-        m = calle[:, b:b + 4].all(1)
-        A[:, b:b + 4] = np.where(m[:, None], A[:, b:b + 4].mean(1, keepdims=True), A[:, b:b + 4])
+# Donde una calle termina en otro suelo (un puente, un paseo de la orilla), a su altura.
+def arrimar_puentes():
+    """Los extremos de los puentes suben hasta la calle, para que el arco no empiece con un bache."""
+    for v in vias:
+        for t in [int(i) + v.t0 for i in np.nonzero(v.hay)[0]]:
+            for paso_ in (-1, 1):
+                if v.hay[t + paso_ - v.t0] or t not in v.perfil:
+                    continue
+                for k in range(1, 6):
+                    for x, z in v.celdas(t + paso_ * k):
+                        if not dentro(x, z) or not en_puentes[idx(x, z)]:
+                            continue
+                        y, media_ = piso(x, z)
+                        if y + 0.5 * media_ < v.perfil[t]:
+                            SUELO[idx(x, z)] = y
+                            losa(x, z, v.perfil[t], "claro")
 
 
-A0 = A.copy()
-for _ in range(60):
-    suma, n_v = A * camina, camina.astype(float)
-    for d, eje in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
-        suma = suma + np.roll(A * camina, d, eje)
-        n_v = n_v + np.roll(camina, d, eje)
-    A = np.where(camina & ~fija, suma / np.maximum(n_v, 1), A)
-    allanar_ancho()
-    A = np.where(fija, A0, A)
-A = np.round(A * 2) / 2
+finales = []
+for v in vias:
+    ts = [i + v.t0 for i in np.nonzero(v.hay)[0]]
+    for t in ts:
+        for paso_ in (-1, 1):
+            q = t + paso_
+            if v.hay[q - v.t0] or t in v.llano or abs(q) > 214 or q < -NORTE - 214:
+                continue
+            if all(mojado[idx(*c)] or L.ver(c[0], s(*c), c[1]).split("[")[0] in ("sand", "gravel", "moss_block") for c in v.celdas(q)):
+                h = round(2 * float(np.median([A[idx(*c)] for k in range(3, 6) for c in v.celdas(t - paso_ * k)]))) / 2
+                v.fijo.update({t - paso_ * k: h for k in range(4)})
+                continue
+            fuera_ = [piso(*c)[0] + 0.5 * piso(*c)[1] if en_puentes[idx(*c)] else altura(*c) for c in v.celdas(q) if dentro(*c) and not mojado[idx(*c)] and L.ver(*c[:1], s(*c), c[1]).split("[")[0] not in ("grass_block", "moss_block", "dirt", "sand", "gravel", "podzol")]
+            if len(fuera_) >= 2:
+                h = round(2 * float(np.median(fuera_))) / 2
+                for k in range(3):
+                    v.fijo.setdefault(t - paso_ * k, h)
+                finales.append((v.eje, v.c, t, h))
+
+
+def tramos_de(v):
+    """Lista de llanos de la calle, en orden: (desde, hasta, altura o nudo)."""
+    lista = []
+    for i in np.nonzero(v.hay)[0]:
+        t = int(i) + v.t0
+        que = v.llano.get(t, v.fijo.get(t))
+        if que is None:
+            continue
+        if lista and lista[-1][2] == que and (lista[-1][1] == t - 1 or not isinstance(que, tuple)) and all(v.hay[k - v.t0] for k in range(lista[-1][1], t)):
+            lista[-1][1] = t
+        else:
+            lista.append([t, t, que])
+    return lista
+
+
+# La altura de cada cruce: la que menos escalones pide entre las parcelas y los cruces vecinos.
+vecinos_n = {n: [] for n in nudos}
+obligado = {}
+for v in vias:
+    ls = tramos_de(v)
+    for (a0, a1, qa), (b0, b1, qb) in zip(ls, ls[1:]):
+        if not all(v.hay[k - v.t0] for k in range(a1, b0 + 1)):
+            continue
+        for n, otro in ((qa, qb), (qb, qa)):
+            if isinstance(n, tuple):
+                vecinos_n[n].append((otro, b0 - a1 - 1))
+    for t, n in v.llano.items():
+        if t in v.fijo and (v.ronda or v.eje == "x" or v.c in (0, -100, 100)):
+            obligado[n] = v.fijo[t]
+terreno_n = {n: float(np.mean([A[idx(*c)] for t in range(w.d0, w.d1 + 1) for c in v.celdas(t) if dentro(*c)])) for n, (v, w) in nudos.items()}
+hn = {n: obligado.get(n, round(terreno_n[n])) for n in nudos}
+
+
+def coste(n, h):
+    total = 0.12 * abs(h - terreno_n[n]) + (0.15 if h % 1 else 0)
+    for otro, hueco_ in vecinos_n[n]:
+        d = abs(h - (hn[otro] if isinstance(otro, tuple) else otro))
+        total += d + 0.15 * d * d + 6 * max(0, 2 * d - hueco_ / 2)
+    return total
+
+
+for _ in range(30):
+    for n in nudos:
+        if n not in obligado:
+            hn[n] = min((k / 2 for k in range(142, 164)), key=lambda h: coste(n, h))
+
+
+def peldanos(a1, b0, n, sube, paso_dibujo, corto, evitar):
+    """Filas en las que cambia la altura entre dos llanos: siguiendo el dibujo del suelo y repartidas por igual."""
+    libres = [t for t in range(a1 + 1, b0 + 1) if t not in evitar]
+    desvio = 0 if sube else 1
+    for paso_ in ([paso_dibujo, paso_dibujo // 2, 2, 1] if not corto else [3, 2, 1]):
+        if corto:  # pegados al cruce, con huellas iguales
+            v_ = libres[1::paso_] if corto > 0 else libres[-2::-paso_][::-1]
+            v_ = v_ or libres
+        else:
+            v_ = [t for t in libres if (t - desvio) % paso_ == 0]
+        if len(v_) >= n:
+            if corto:
+                return v_[:n] if corto > 0 else v_[-n:]
+            return [v_[int((k + 0.5) * len(v_) / n)] for k in range(n)]
+    return [libres[int(k * len(libres) / n)] for k in range(n)]
+
+
+bruscos = []
+for v in vias:
+    ls = tramos_de(v)
+    alto = lambda q: hn[q] if isinstance(q, tuple) else q
+    perfil = {t: alto(q) for a0, a1, q in ls for t in range(a0, a1 + 1)}
+    for (a0, a1, qa), (b0, b1, qb) in zip(ls, ls[1:]):
+        if not all(v.hay[k - v.t0] for k in range(a1, b0 + 1)):
+            continue
+        ha, hb = alto(qa), alto(qb)
+        n = int(round(2 * abs(hb - ha)))
+        corto = 0
+        if v.eje == "x" and not v.ronda and isinstance(qa, tuple) != isinstance(qb, tuple):
+            corto = 1 if isinstance(qa, tuple) else -1
+        filas_p = peldanos(a1, b0, n, hb > ha, 10 if v.ronda else 8, corto, v.sin_peldano) if n and b0 > a1 + 1 or n == 1 else []
+        if len(set(filas_p)) < n:
+            bruscos.append((v.eje, v.c, a1, b0, ha, hb))
+        for t in range(a1 + 1, b0):
+            perfil[t] = ha + (0.5 if hb > ha else -0.5) * sum(t >= f for f in filas_p)
+        for f in filas_p:
+            canto = f if hb > ha else f - 1
+            for c in v.celdas(canto):
+                canto_paso[idx(*c)] = True
+    # Hasta la punta de la calle, a la altura del último llano.
+    ts = [int(i) + v.t0 for i in np.nonzero(v.hay)[0]]
+    for orden in (ts, ts[::-1]):
+        ultimo = anterior_ = None
+        for t in orden:
+            if anterior_ is not None and abs(t - anterior_) > 1:
+                ultimo = None
+            anterior_ = t
+            if t in perfil:
+                ultimo = perfil[t]
+            elif ultimo is not None and (t - 1 in perfil or t + 1 in perfil):
+                perfil[t] = ultimo
+    v.perfil = perfil
+    for t, h in perfil.items():
+        for c in v.celdas(t):
+            if dentro(*c) and camina[idx(*c)]:
+                A[idx(*c)] = h
+print("calles:", len(nudos), "cruces |", int(canto_paso.sum()), "celdas de peldaño | finales", finales, "| bruscos", bruscos)
 
 # --- Pavimento ------------------------------------------------------------------------------------------------
 azar_desde(610001)
@@ -158,9 +337,9 @@ for cx in LINEAS_X:
             cruce[a:a + 4, b:b + 4] = True
 
 
-def tono(d, t, ns):
+def tono(d, t, ns, fuera=False):
     """Dibujo de la calle: d, a lo ancho (-2..1); t, a lo largo. Pasajes de norte a sur, con franjas; calles con entradas, a cuadros."""
-    fuera = d in (-2, 1)
+    fuera = fuera or d in (-2, 1)
     if ns:
         if t % 8 == 0:
             return LUZ_SUELO if fuera and t % 16 == 0 else "borde"
@@ -177,7 +356,7 @@ for a, b in zip(*np.nonzero(calle)):
     if cruce[a, b]:
         m = "cuarzo" if dx in (-1, 0) and dz in (-1, 0) else "borde"
     else:
-        m = tono(dx, z, True) if -2 <= dx <= 1 else tono(dz, x, False)
+        m = "borde" if canto_paso[a, b] else tono(dx, z, True, not (camina[a - 1, b] and camina[a + 1, b])) if -2 <= dx <= 1 else tono(dz, x, False)
     if h % 1 and m == LUZ_SUELO:
         m = "borde"
     losa(x, z, h, m)
@@ -205,6 +384,27 @@ for a, b in zip(*np.nonzero(RONDA & ~calle)):
     if t % 10 == 0:
         m = LUZ_SUELO if r == 218 and t % 20 == 0 and not A[a, b] % 1 else "borde"
     losa(x, z, A[a, b], m)
+alto_ronda = np.where(RONDA, np.floor(A), 0).astype(int)
+for _ in range(2):  # el césped de los dos lados del paseo queda a su ras
+    for paso_, eje in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
+        alto_ronda = np.maximum(alto_ronda, np.where(alto_ronda == 0, np.roll(alto_ronda, paso_, eje), 0))
+for a, b in zip(*np.nonzero(np.isin(RAD, (216, 220, 221)) & vale & ~camina & (alto_ronda > 0))):
+    x, z, h = int(a) - R, int(b) - RZ, int(alto_ronda[a, b])
+    if h != s(x, z) and L.ver(x, s(x, z), z) in ("grass_block", "moss_block", "dirt"):
+        encima = L.ver(x, s(x, z) + 1, z)
+        tierra(x, z, h)
+        if "leaves" in encima and RAD[a, b] == 221:
+            L.pon(x, h + 1, z, encima)
+# Donde el paseo sube, la muralla sube con él.
+for a, b in zip(*np.nonzero((RAD == 222) & (np.abs(XC) > 6) & (np.abs(ZC) > 6))):
+    x, z = int(a) - R, int(b) - RZ
+    h = max(int(alto_ronda[min(max(a + i, 0), 2 * R - 1), min(b + k, alto_ronda.shape[1] - 1)]) for i in (-1, 0, 1) for k in (-1, 0, 1))
+    if h > 73 and "iron_bars" in L.ver(x, 76, z) or h > 73 and "lantern" in L.ver(x, 78, z):
+        pilar = "lantern" in L.ver(x, 78, z)
+        for y in range(75, h + 4 + pilar):
+            L.pon(x, y, z, "polished_andesite" if pilar else "stone_bricks" if y < h + 2 else "iron_bars")
+        if pilar:
+            L.pon(x, h + 5, z, "lantern[hanging=false]")
 for a, b in zip(*np.nonzero(avenida)):
     x, z = int(a) - R, int(b) - RZ
     d = min(x + 5, 4 - x)  # 0 en el canto, 4 en el eje
@@ -216,6 +416,8 @@ for a, b in zip(*np.nonzero(avenida)):
         m = "cuarzo" if d == 4 else "ladrillo" if d == 1 else "claro" if (x // 2 + z // 2) % 2 else "medio"
     losa(x, z, A[a, b], m)
 
+
+arrimar_puentes()
 
 # --- Lo que se planta en los bordillos --------------------------------------------------------------------------------
 def es_borde(x, z):
@@ -449,10 +651,14 @@ for a, b in zip(*np.nonzero((RAD == 220) & vale)):
 
 def abrir(filas_):
     """Quita el seto y las flores de una boca y une los dos suelos con el mismo pavimento, a medios bloques."""
+    en_uso = [q for q in filas_ if camina[idx(*q[3])]]
+    if not en_uso:
+        return
+    h0, h1 = (float(np.median([altura(*q[k]) for q in en_uso])) for k in (0, 3))
+    h0, h1 = math.floor(2 * h0 + 0.5) / 2, math.floor(2 * h1 + 0.5) / 2
     for n_f, (dentro_, seto, bordillo, fuera_) in enumerate(filas_):
         if not camina[idx(*fuera_)] or not vale[idx(*bordillo)] or not vale[idx(*seto)]:
             continue
-        h0, h1 = altura(*dentro_), altura(*fuera_)
         for q, p_ in ((seto, 1 / 3), (bordillo, 2 / 3)):
             for j in range(1, 6):
                 if "leaves" not in L.ver(q[0], s(*q) + j, q[1]) or j < 4:

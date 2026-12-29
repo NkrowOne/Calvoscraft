@@ -439,10 +439,10 @@ def boca(z, cara, n=P):
                     L.pon(x, y, z - k * cara, b)
 
 
-for z, cara in ((-60, 1), (80, -1)):
+for z, cara in ((-60, 1),):  # las portadas del túnel del sur están en tunel.py
     boca(z, cara)
 boca(-125, -1)
-boca(127, 1)
+
 
 # --- Puentes de la plaza ---------------------------------------------------------------------------------
 PUENTES = [-90, 90, 20, -20, 160, 200]
@@ -1046,7 +1046,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "nivelar.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "nivelar.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------

@@ -315,10 +315,24 @@ for n_z, (i, j) in enumerate(ZONAS):
     for ux, uz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         if t_ in (2, 5, 7) and (ux, uz) != (0, 1) or t_ == 8:
             continue
+        fila_s = {}
         for d in range(HASTA[t_], 19):
             onda_s = 0 if d > 13 else round(1.6 * math.sin(d / 3.4 + n_z))
-            for w_ in (-2, -1, 0, 1):
-                x, z = (cx + w_ + onda_s, cz + (uz * d if uz > 0 else -d - 1)) if uz else (cx + (ux * d if ux > 0 else -d - 1), cz + w_ + onda_s)
+            fila_s[d] = [(cx + w_ + onda_s, cz + (uz * d if uz > 0 else -d - 1)) if uz else (cx + (ux * d if ux > 0 else -d - 1), cz + w_ + onda_s) for w_ in (-2, -1, 0, 1)]
+        # Cada fila, a una sola altura; de la calle hacia dentro cambia de medio en medio bloque, con dos baldosas por peldaño al menos.
+        alto_s, ultimo_s = {}, 99
+        for d in sorted(fila_s, reverse=True):
+            libres_s = [altura(*c) for c in fila_s[d] if dentro(*c) and not es_parcela[idx(*c)] and not mojado[idx(*c)]]
+            h_t = math.floor(2 * float(np.median(libres_s)) + 0.5) / 2 if libres_s else None
+            h_a = alto_s.get(d + 1)
+            if h_a is None or h_t is None:
+                alto_s[d] = h_t if h_a is None else h_a
+            elif abs(h_t - h_a) >= 0.5 and ultimo_s - d >= 2:
+                alto_s[d], ultimo_s = h_a + (0.5 if h_t > h_a else -0.5), d
+            else:
+                alto_s[d] = h_a
+        for d in fila_s:
+            for w_, (x, z) in zip((-2, -1, 0, 1), fila_s[d]):
                 a, b = idx(x, z)
                 y = s(x, z)
                 if calle[a, b] or es_parcela[a, b] or mojado[a, b] or L.ver(x, y, z) not in ("grass_block", "moss_block", "dirt_path", "gravel", "smooth_stone", "sand") or "log" in L.ver(x, y + 1, z) or "wood" in L.ver(x, y + 1, z):
@@ -327,7 +341,11 @@ for n_z, (i, j) in enumerate(ZONAS):
                     for jj in (1, 2, 3):
                         if "leaves" not in L.ver(x, y + jj, z) or jj < 3:
                             L.pon(x, y + jj, z, "air")
-                L.pon(x, y, z, "polished_andesite" if w_ in (-2, 1) else "smooth_stone" if (d // 2) % 2 else "stone_bricks")
+                m = "medio" if w_ in (-2, 1) else "claro" if (d // 2) % 2 else "ladrillo"
+                if "fence" in L.ver(x, y + 1, z) or abs(alto_s[d] - y) > 2:
+                    L.pon(x, y, z, LOSA.get(m, m))
+                else:
+                    losa(x, z, alto_s[d], m)
                 ocupado[a, b] = True
         # Arco de flores en la boca y una farola a cada lado.
         d = 16

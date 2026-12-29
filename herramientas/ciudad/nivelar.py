@@ -3,22 +3,11 @@
 # 1. Los caminos se recorren andando: donde dos suelos se unían con un escalón entero, se pone media losa por delante.
 # 2. Junto a las parcelas, un zócalo de piedra a su altura.
 # 3. Ningún corte de tierra a la vista: musgo en el césped, que es verde por todos lados, y piedra junto a caminos y parcelas.
-PASEABLE = {"smooth_stone", "polished_andesite", "polished_deepslate", "stone_bricks", "smooth_quartz", "andesite", "cobblestone", "mossy_stone_bricks", "quartz_block", "quartz_bricks",
-            "ochre_froglight", "smooth_sandstone", "polished_diorite", "gray_concrete", "white_concrete", "stone", "polished_tuff", "bricks", "dirt_path", "gravel", "deepslate_tiles", "light_gray_concrete", "spruce_planks", "oak_planks", "dark_oak_planks"}
 CON_LOSA = {"smooth_stone", "polished_andesite", "polished_deepslate", "smooth_quartz", "andesite", "cobblestone", "polished_diorite", "smooth_sandstone", "polished_tuff"}
 LOSA_DE = {"stone_bricks": "stone_brick", "mossy_stone_bricks": "mossy_stone_brick", "quartz_block": "quartz", "bricks": "brick", "deepslate_tiles": "deepslate_tile", "quartz_bricks": "smooth_quartz",
            "ochre_froglight": "smooth_quartz", "white_concrete": "smooth_quartz", "gray_concrete": "polished_deepslate", "light_gray_concrete": "polished_andesite", "spruce_planks": "spruce", "oak_planks": "oak", "dark_oak_planks": "dark_oak"}
 
 # --- Puentes del canal: el pretil deja paso a los dos paseos de la orilla -------------------------------------------------
-
-
-def piso(x, z):
-    """Lo que se pisa de verdad en un puente o un embarcadero: bloque entero más alto y si lleva media losa encima."""
-    for y in range(82, 68, -1):
-        n = L.ver(x, y, z)
-        if n.split("[")[0] in PASEABLE:
-            return y, "_slab[type=bottom]" in L.ver(x, y + 1, z)
-    return s(x, z), False
 
 
 pasos_puente = 0
@@ -50,12 +39,58 @@ for xc, medio_p in ((-66, 4), (66, 4), (-120, 3), (120, 3), (-140, 3), (140, 3))
                 hechas += 1
                 pasos_puente += 1
 
+# --- Chalés y canchas: el patio acaba en un muro de contención con seto, y no en la mitad de la calle antigua -----------------
+azar_desde(655001)
+for (x0, z0, x1, z1), n in zip(LATERALES, niveles_lat):
+    hacia = 1 if x0 > 0 else -1
+    xm = 98 if hacia > 0 else -99  # la última columna del patio; la siguiente ya es calle
+    chale = z1 - z0 in (17, 18)
+    for z in range(z0, z1 + 1):
+        h = altura(xm + hacia, z)
+        if n - h < 0.5 and not chale:
+            continue  # canchas y juegos, a ras de calle
+        if not L.libre(xm, n + 1, z) and not L.libre(xm, n + 3, z):
+            for y in range(int(h) - 1, n):
+                L.pon(xm, y, z, "stone_bricks")
+            continue  # aquí la pared del chalé da a la calle
+        for y in range(int(h) - 1, n):
+            L.pon(xm, y, z, "stone_bricks")
+        L.pon(xm, n, z, "polished_andesite")
+        for y in range(n + 1, n + 4):
+            L.pon(xm, y, z, "air")
+        SUELO[idx(xm, z)] = n
+        if abs(z - z0 - 11) <= 1:
+            if n - h > 0.6:
+                losa(xm, z, n - 0.5, "medio")
+        elif abs(z - z0 - 11) == 2 or z == z1:
+            L.pon(xm, n + 1, z, "stone_brick_wall")
+            L.pon(xm, n + 2, z, "lantern[hanging=false]")
+        else:
+            L.pon(xm, n + 1, z, pz.mezcla(rng, SETO) + HOJA)
+
 # Entrada del laberinto: del césped del parque al sendero, a medio bloque.
 for x in (199, 200):
     L.pon(x, 73, -25, "polished_andesite")
     L.pon(x, 74, -25, "polished_andesite_slab[type=bottom]")
     L.pon(x, 75, -25, "air")
     SUELO[idx(x, -25)] = 73
+
+# --- Bocas de parques y pasajes: las cuatro baldosas de cada fila, a la misma altura, y de fila en fila medio bloque como mucho --------
+en_boca = np.zeros_like(camina)
+for filas_ in BOCAS_PASAJE + BOCAS_PARQUE + BOCAS_NORTE:
+    if not all(camina[idx(*q[3])] for q in filas_) or not all(L.ver(x, s(x, z), z).split("[")[0] in PASEABLE for q in filas_ for x, z in q[1:3]):
+        continue
+    meta_h = math.floor(2 * float(np.median([altura(*q[0]) for q in filas_])) + 0.5) / 2
+    h = altura(*filas_[1][3])
+    for k in (2, 1, 0):
+        h += min(0.5, max(-0.5, meta_h - h))
+        for q in filas_:
+            if k == 0 and L.ver(q[k][0], s(*q[k]), q[k][1]).split("[")[0] not in PASEABLE:
+                continue
+            en_boca[idx(*q[k])] = True
+            if altura(*q[k]) != h:
+                m = L.ver(q[k][0], s(*q[k]), q[k][1]).split("[")[0]
+                losa(*q[k], h, m if m in CON_LOSA else "medio")
 
 nombres = [b.split("[")[0] for b in L.paleta]
 plano = lambda f: np.array([f(b, n) for b, n in zip(L.paleta, nombres)])
@@ -78,13 +113,46 @@ senda_ = (de_paseo[entero] | hay_media) & libre_ & ~es_parcela & (~mojado | tabl
 senda_ &= D > 44.6
 (a, b), (c, d) = idx(NORIA[0] - 14, NORIA[1] - 11), idx(NORIA[0] + 15, NORIA[1] + 8)
 senda_[a:c, b:d] = False
+(a, b), (c, d) = idx(-26, ZN - 3), idx(26, 138)  # el gran túnel ya está nivelado
+senda_[a:c, b:d] = False
 nueva = altura_.copy()
+# Un umbral un bloque más alto que la calle baja medio, y lo mismo la fila de detrás: queda un peldaño en cada una.
+bajadas = np.zeros_like(senda_)
+for _ in range(3):
+    antes_, junto_calle = nueva.copy(), camina | bajadas
+    for paso_, eje in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
+        vecina, es_calle = np.roll(antes_, paso_, eje), np.roll(junto_calle & senda_, paso_, eje)
+        d_ = antes_ - vecina
+        baja_ = senda_ & ~camina & es_calle & (d_ > 0.6) & (d_ < 1.1)
+        nueva = np.where(baja_, np.minimum(nueva, vecina + 0.5), nueva)
+        bajadas |= baja_
+# Y en los demás caminos, ninguna baldosa suelta más alta o más baja que las de alrededor.
+for _ in range(2):
+    iguales, por_encima, por_debajo = (np.zeros(nueva.shape, int) for _ in range(3))
+    for i in (-1, 0, 1):
+        for k in (-1, 0, 1):
+            if i or k:
+                v_ = np.roll(nueva, (i, k), (0, 1)) - nueva
+                en_ = np.roll(senda_, (i, k), (0, 1)) & (np.abs(v_) < 1.1)
+                por_encima += en_ & (v_ > 0.1)
+                por_debajo += en_ & (v_ < -0.1)
+    suelto = senda_ & ~camina & ~en_boca & ((por_encima >= 6) | (por_debajo >= 6))
+    nueva = np.where(suelto, nueva + np.where(por_encima >= 6, 0.5, -0.5), nueva)
+sueltas = int((nueva != altura_).sum())
+for a, b in zip(*np.nonzero(nueva != altura_)):
+    x, z = int(a) - R, int(b) - RZ
+    m = L.ver(x, int(SUELO[a, b]), z).split("[")[0]
+    if hay_media[a, b] and m == "stone":
+        m = "smooth_stone"
+    losa(x, z, float(nueva[a, b]), m if m in CON_LOSA else "medio")
+altura_ = nueva.copy()
+hay_media = altura_ % 1 > 0
 for _ in range(6):
     antes_ = nueva.copy()
     for paso_, eje in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
         vecina, es_senda = np.roll(antes_, paso_, eje), np.roll(senda_, paso_, eje)
         salto = vecina - antes_
-        nueva = np.where(senda_ & es_senda & (salto > 0.6) & (salto < 2.1), np.maximum(nueva, vecina - 0.5), nueva)
+        nueva = np.where(senda_ & ~camina & ~bajadas & es_senda & (salto > 0.6) & (salto < 2.1), np.maximum(nueva, vecina - 0.5), nueva)
 subidas = 0
 en_ribera = (np.abs(ZC) < 18) & (np.abs(np.abs(XC) - 66) < 9)
 for a, b in zip(*np.nonzero(nueva > altura_)):
@@ -115,6 +183,16 @@ for a, b in zip(*np.nonzero(falda_ & (np.abs(XC) > 80) & (np.abs(XC) < 98) & ~oc
         if L.ver(x, int(SUELO[a, b]) + j, z).split("[")[0] in ("oak_leaves", "dark_oak_leaves", "birch_leaves", "azalea_leaves", "flowering_azalea_leaves", "cherry_leaves"):
             L.pon(x, int(SUELO[a, b]) + j, z, "air")
 
+# Las escaleras de mano del canal llegan hasta el borde, aunque la calle haya subido.
+for a, b in zip(*np.nonzero((W == I("water"))[:, AGUA - Y0, :])):
+    x, z = int(a) - R, int(b) - RZ
+    for y in range(AGUA + 1, AGUA + 6):
+        m = L.ver(x, y, z)
+        if m.startswith("ladder") and L.libre(x, y + 1, z) and "ladder" not in L.ver(x, y + 1, z):
+            i, k = {"north": (0, 1), "south": (0, -1), "east": (-1, 0), "west": (1, 0)}[m.split("facing=")[1].split(",")[0].split("]")[0]]
+            if L.ver(x + i, y + 1, z + k).split("[")[0] in PASEABLE:
+                L.pon(x, y + 1, z, m)
+
 # --- Zócalo de las parcelas ---------------------------------------------------------------------------------------------
 verdes_ = ("grass_block", "dirt", "moss_block", "podzol", "coarse_dirt", "rooted_dirt")
 zocalos = 0
@@ -137,6 +215,25 @@ for _, x0, z0, lado, g in RECINTOS:
         SUELO[a, b] = yp
         zocalos += 1
 
+# El hueco del seto que da a un camino mucho más bajo se cierra: por ahí no se entra, y la entrada de cada parcela sigue libre.
+cerrados = 0
+for tam, x0, z0, lado, g in RECINTOS:
+    yp = nivel[g]
+    for t in range(lado):
+        for (x, z), (i, k) in (((x0 + t, z0 - 1), (0, -1)), ((x0 - 1, z0 + t), (-1, 0)), ((x0 + lado, z0 + t), (1, 0))):
+            if dentro(x + i, z + k) and L.libre(x, yp + 1, z) and camina[idx(x + i, z + k)] and yp - altura(x + i, z + k) > 1.4:
+                L.pon(x, yp, z, "grass_block")
+                L.pon(x, yp + 1, z, pz.mezcla(rng, SETO) + HOJA)
+                cerrados += 1
+
+# Los hoyos de césped de una o dos casillas, a la altura de lo que los rodea.
+for _ in range(2):
+    borde_h = np.minimum.reduce([np.roll(SUELO, paso_, eje) for paso_, eje in ((1, 0), (-1, 0), (1, 1), (-1, 1))])
+    for a, b in zip(*np.nonzero((SUELO < borde_h) & (RAD < 221) & ~es_parcela & ~mojado & (D > 46))):
+        x, z = int(a) - R, int(b) - RZ
+        if L.ver(x, int(SUELO[a, b]), z) in ("grass_block", "moss_block", "dirt") and borde_h[a, b] - SUELO[a, b] < 4 and L.libre(x, int(borde_h[a, b]) + 1, z):
+            tierra(x, z, int(borde_h[a, b]))
+
 # --- Cortes de tierra ---------------------------------------------------------------------------------------------------
 nombres = [b.split("[")[0] for b in L.paleta]
 ES_AIRE = plano(lambda b, n: n in ("air", "light", "short_grass", "tall_grass", "fern", "large_fern", "bush", "firefly_bush", "leaf_litter", "wildflowers", "pink_petals", "lantern") or n in pz.FLORES or n.endswith(("_wall", "_fence", "_slab", "_stairs", "_leaves")))
@@ -157,4 +254,4 @@ corte = al_lado & dentro_[:, None, :]
 en_loma = (loma > 0.4)[:, None, :]
 W[:] = np.where(corte & (W == cesped), I("moss_block"), W)
 W[:] = np.where(corte & (W == barro), np.where(junto_camino[:, None, :] & ~en_loma, I("stone_bricks"), I("moss_block")), W)
-print("nivelado:", pasos_puente, "pasos en los puentes |", subidas, "rampas |", zocalos, "zócalos |", int((corte & np.isin(W, [cesped, barro])).sum()), "cortes sin cubrir")
+print("nivelado:", pasos_puente, "pasos en los puentes |", sueltas, "baldosas igualadas |", subidas, "rampas |", zocalos, "zócalos |", cerrados, "setos cerrados |", int((corte & np.isin(W, [cesped, barro])).sum()), "cortes sin cubrir")
