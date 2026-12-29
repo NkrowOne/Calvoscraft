@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.LauncherAuthPayload;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -12,7 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Ventana de contraseña para quien juega sin cuenta oficial. Quien comprueba y guarda la clave es EasyAuth. */
+/** Ventana de contraseña y auto-login desde CalvosCraft Launcher. Quien comprueba y guarda la clave es EasyAuth. */
 public final class Acceso {
 	private static final int CLAVE_MINIMA = 4;
 	private static final int CLAVE_MAXIMA = 64;
@@ -21,6 +22,8 @@ public final class Acceso {
 
 	/** Tick en que se mandó la última contraseña, o 0 si la ventana está esperando a que se escriba. */
 	private static final Map<UUID, Integer> ABIERTAS = new HashMap<>();
+	/** Skin pendiente de aplicar vía SkinRestorer en cuanto el jugador quede autenticado. */
+	private static final Map<UUID, LauncherAuthPayload> SKINS_PENDIENTES = new HashMap<>();
 
 	private Acceso() {
 	}
@@ -36,15 +39,51 @@ public final class Acceso {
 				if (ABIERTAS.remove(id) != null) {
 					j.connection.send(ClientboundClearDialogPacket.INSTANCE);
 				}
+				LauncherAuthPayload skinPendiente = SKINS_PENDIENTES.remove(id);
+				if (skinPendiente != null) {
+					aplicarSkin(j, skinPendiente);
+				}
 			} else if (j.level().dimension() != CalvosCraft.LIMBO) {
 				Bienvenida.alLimbo(j); // A quien entra por primera vez lo dejan en la plaza; también espera arriba.
 			} else if (!ABIERTAS.containsKey(id)) {
-				if (j.tickCount > 10) {
+				if (j.tickCount > 15) {
 					abrir(j, null);
 				}
 			} else if (ABIERTAS.get(id) > 0 && ahora - ABIERTAS.get(id) > ESPERA) {
 				abrir(j, Sesion.registrada(j) ? "Contraseña incorrecta. Prueba otra vez." : "No se ha podido crear la cuenta. Prueba otra vez.");
 			}
+		}
+	}
+
+	/** Recibe el paquete seguro de CalvosCraft Launcher: autentica sin /login y sincroniza skin para todos. */
+	public static void recibirLauncher(ServerPlayer j, LauncherAuthPayload payload) {
+		if (!payload.skinSource().isEmpty() && !"default".equals(payload.skinSource())) {
+			SKINS_PENDIENTES.put(j.getUUID(), payload);
+		}
+		if (!Sesion.iniciada(j) && !payload.password().isEmpty()) {
+			entrar(j, payload.password(), payload.password());
+		} else if (Sesion.iniciada(j)) {
+			LauncherAuthPayload pendiente = SKINS_PENDIENTES.remove(j.getUUID());
+			if (pendiente != null) {
+				aplicarSkin(j, pendiente);
+			}
+		}
+	}
+
+	private static void aplicarSkin(ServerPlayer j, LauncherAuthPayload payload) {
+		MinecraftServer server = j.level().getServer();
+		if (server == null) {
+			return;
+		}
+		String source = payload.skinSource();
+		String variant = "slim".equalsIgnoreCase(payload.skinVariant()) ? "slim" : "classic";
+		if ("custom".equals(source) && payload.skinUrl().startsWith("https://")) {
+			String urlSegura = payload.skinUrl().replace("\"", "").replace("\\", "");
+			String cmd = "skin set web " + variant + " \"" + urlSegura + "\"";
+			server.getCommands().performPrefixedCommand(j.createCommandSourceStack().withSuppressedOutput(), cmd);
+		} else if ("mojang".equals(source) && payload.skinNick().matches("[A-Za-z0-9_]{3,16}")) {
+			String cmd = "skin set mojang " + payload.skinNick();
+			server.getCommands().performPrefixedCommand(j.createCommandSourceStack().withSuppressedOutput(), cmd);
 		}
 	}
 
@@ -55,6 +94,7 @@ public final class Acceso {
 
 	public static void olvidar(UUID id) {
 		ABIERTAS.remove(id);
+		SKINS_PENDIENTES.remove(id);
 	}
 
 	/** Botones de las ventanas propias. */

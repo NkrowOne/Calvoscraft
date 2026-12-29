@@ -14,11 +14,14 @@ import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Vaciado;
+import gg.calvos.craft.red.LauncherAuthPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -45,6 +48,10 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 
 	@Override
 	public void onInitializeServer() {
+		PayloadTypeRegistry.playC2S().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(LauncherAuthPayload.TYPE, (payload, ctx) ->
+			ctx.server().execute(() -> Acceso.recibirLauncher(ctx.player(), payload))
+		);
 		ResourceLoader.registerBuiltinPack(
 			Identifier.fromNamespaceAndPath(ID, "servidor"), FabricLoader.getInstance().getModContainer(ID).orElseThrow(), PackActivationType.ALWAYS_ENABLED
 		);

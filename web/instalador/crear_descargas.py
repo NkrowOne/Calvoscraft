@@ -54,8 +54,10 @@ def main():
 
     datos = {
         "minecraft": juego,
+        "fabric_loader": cargador,
         "version": indice["versionId"],
         "paquete": paquete.name,
+        "sha512": valores["PAQUETE_SHA512"],
         "mods": len(indice["files"]),
         "megas": round(sum(f["fileSize"] for f in indice["files"]) / 1e6),
     }

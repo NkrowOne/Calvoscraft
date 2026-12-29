@@ -174,6 +174,19 @@ const servidor = http.createServer(async (req, res) => {
   if (url === '/api/estado') {
     return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-store' }, JSON.stringify(await estado()));
   }
+  if (url === '/api/launcher/manifest.json' && paquete) {
+    const web = direccionWeb(req) || (process.env.WEB_URL || 'https://minecraft.calvos.gg').replace(/\/+$/, '');
+    const manifiesto = {
+      version: paquete.version || '1.0.0',
+      minecraft: paquete.minecraft || '26.3',
+      fabric_loader: paquete.fabric_loader || '0.20.1',
+      mrpack_url: `${web}/descargas/${paquete.paquete}`,
+      mrpack_sha512: paquete.sha512 || null,
+      mods_count: paquete.mods || 0,
+      size_mb: paquete.megas || 0,
+    };
+    return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-cache' }, JSON.stringify(manifiesto));
+  }
   if (instalador && (url === '/descargas/' + INSTALADOR || url === '/descargas/instalador.txt')) {
     const web = direccionWeb(req);
     if (!web) return noEsta(req, res);
