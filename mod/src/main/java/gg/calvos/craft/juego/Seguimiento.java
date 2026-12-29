@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -67,9 +68,11 @@ public final class Seguimiento {
 		return CalvosCraft.servidor().getTickCount();
 	}
 
-	/** Algo ha cambiado: se enseña un rato. */
+	/** Algo ha cambiado: se enseña un rato, y deja de señalar a quien se buscara. */
 	static void avisar(ServerPlayer j) {
-		linea(j).hasta = ahora() + RATO;
+		Linea l = linea(j);
+		l.hasta = ahora() + RATO;
+		l.busca = null;
 	}
 
 	static void buscar(ServerPlayer j, String vecino) {
@@ -208,6 +211,8 @@ public final class Seguimiento {
 					marca = true;
 				}
 			}
+			case "cuenta" -> texto = "descubierto".equals(p.stat) && !j.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+				? "Quítate lo que llevas en la cabeza" : texto + " &e" + lleva + " de " + p.n + p.unidad;
 			default -> texto += " &e" + lleva + " de " + p.n + p.unidad;
 		}
 		float lleno = p.n > 0 ? lleva / (float) p.n : 1;

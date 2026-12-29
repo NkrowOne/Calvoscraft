@@ -40,7 +40,7 @@ public final class IvyChat {
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
 		regalo diario y curas. Conoces el servidor: parcelas (/parcela, /parcela amigo añadir) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), el baúl personal (/baul), máquina de gorros y auras (/calvomatica), \
 		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
-		un clic. Las monedas se ganan con el regalo diario, el encargo del día, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
+		un clic. Las monedas se ganan con el regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona.""";
 
 	private static final Map<UUID, Long> ULTIMA = new ConcurrentHashMap<>();
@@ -344,7 +344,7 @@ public final class IvyChat {
 		}
 		if (tiene(f, " moned", " diner", " encarg", " logro")) {
 			return elegir(List.of(
-				"Las monedas se ganan con mi regalo diario, el encargo del día, los logros y vendiendo a Candela en el mercado.",
+				"Las monedas se ganan con mi regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela.",
 				"Haz clic en mí para ver el encargo de hoy. La recompensa es de " + Encargos.PAGA + " monedas. También puedes vender tus recursos en /mercado."
 			));
 		}

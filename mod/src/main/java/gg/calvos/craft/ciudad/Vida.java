@@ -19,6 +19,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
@@ -80,7 +82,13 @@ public final class Vida {
 				nivel.getServer().execute(e::discard);
 			}
 		});
-		ServerEntityEvents.ENTITY_UNLOAD.register((e, nivel) -> PROPIAS.remove(e));
+		// Al quedarse la ciudad sin jugadores dejan de verse sin llegar a quitarse; si siguieran ahí, al volver no aparecería nadie en su lugar.
+		ServerEntityEvents.ENTITY_UNLOAD.register((e, nivel) -> {
+			if (PROPIAS.remove(e) && !e.isRemoved()) {
+				MinecraftServer s = nivel.getServer();
+				s.schedule(new TickTask(s.getTickCount(), e::discard));
+			}
+		});
 		Charla.registrar();
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> Charla.guardar());
 		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> Charla.olvidar(red.player.getUUID()));

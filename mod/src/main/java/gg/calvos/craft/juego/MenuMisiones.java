@@ -19,6 +19,9 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.phys.Vec3;
 
@@ -418,10 +421,14 @@ final class MenuMisiones {
 				int n = Misiones.hechos(id, v);
 				boolean fin = Misiones.terminada(id, v), suya = v.equals(activa);
 				ItemStack icono = icono(
-					Items.PLAYER_HEAD, (fin ? "&a✔ " : suya ? "&6" : "&f") + Vecinos.nombre(v),
+					this.dibujado ? Items.PLAYER_HEAD : Items.LEATHER_HELMET, (fin ? "&a✔ " : suya ? "&6" : "&f") + Vecinos.nombre(v),
 					"&7Capítulos: &f" + n + " de " + h.capitulos.size(), "&7Premio final: &f" + h.premio, suya ? "&eMisión en marcha" : fin ? "&aHistoria completada" : "&eHaz clic para saber dónde está"
 				);
 				if (!this.dibujado) {
+					// Su gorro: es el premio de su historia y así se distinguen unos de otros.
+					icono.set(DataComponents.DYED_COLOR, new DyedItemColor(tinte(v)));
+					icono.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+					icono.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.DYED_COLOR, true));
 					icono.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, suya);
 				}
 				int hueco = 10 + i % 7 + i / 7 * 18;

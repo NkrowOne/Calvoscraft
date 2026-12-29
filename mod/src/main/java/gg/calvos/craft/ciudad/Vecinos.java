@@ -104,6 +104,11 @@ public final class Vecinos {
 					m.mirar(this.giro);
 				}
 			}
+			for (int i = 1; i < this.senales.length; i += 2) {
+				if (this.senales[i] != null) {
+					this.senales[i].mover(this.x, this.y, this.z);
+				}
+			}
 		}
 
 		void quitar() {
@@ -309,7 +314,14 @@ public final class Vecinos {
 				v.sinSenal(i);
 			}
 			if (hace && v.senales[i] == null) {
-				v.senales[i] = Globo.senal(nivel, SENALES[cual - 1], 0.9F, ve, (float) (v.voz.alto + 0.04 - lleva.getBbHeight())).encima(nivel, lleva);
+				float sube = (float) (v.voz.alto + 0.04);
+				if (graficos) {
+					v.senales[i] = Globo.senal(nivel, SENALES[cual - 1], 0.9F, ve, sube - lleva.getBbHeight()).encima(nivel, lleva);
+				} else {
+					// Sin montarla: el juego esconde el nombre de quien lleva a alguien encima.
+					v.senales[i] = Globo.senal(nivel, SENALES[cual - 1], 0.9F, ve, sube).poner(nivel, v.x, v.y, v.z);
+					v.senales[i].suavizar(3);
+				}
 			}
 		}
 	}
