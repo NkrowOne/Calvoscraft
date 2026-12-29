@@ -12,8 +12,10 @@ const DESCARGAS = process.env.DESCARGAS || path.join(__dirname, 'descargas');
 
 const PUERTO = Number(process.env.PORT) || 8080;
 const DIRECCION = process.env.DIRECCION || 'minecraft.calvos.gg';
-const WEB = (process.env.WEB_URL || `https://${DIRECCION}`).replace(/\/+$/, '');
-const DISCORD = process.env.DISCORD_URL || 'https://discord.gg/Calvos';
+// Sin «https://» no funcionan ni la descarga del launcher ni el botón de Prism: si falta en la variable, se añade.
+const enlace = (d) => (/^https?:\/\//i.test(d) ? d : `https://${d}`).replace(/\/+$/, '');
+const WEB = enlace((process.env.WEB_URL || '').trim() || DIRECCION);
+const DISCORD = enlace((process.env.DISCORD_URL || '').trim() || 'discord.gg/Calvos');
 const estado = crearEstado(candidatas(DIRECCION, process.env.MC_DIRECCION));
 
 const TIPOS = {

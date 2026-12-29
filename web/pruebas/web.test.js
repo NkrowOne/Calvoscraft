@@ -81,7 +81,7 @@ before(async () => {
   pon('C.zip', 'PK');
   pon('instalador.json', '{"formato":1}');
   web = spawn(process.execPath, [path.join(__dirname, '../servidor.js')], {
-    env: { ...process.env, PORT: PUERTO, DESCARGAS: descargas, MC_DIRECCION: '127.0.0.1:1', BEDROCK_DIRECCION: '', WEB_URL: 'https://web.es/' },
+    env: { ...process.env, PORT: PUERTO, DESCARGAS: descargas, MC_DIRECCION: '127.0.0.1:1', BEDROCK_DIRECCION: '', WEB_URL: 'web.es/' },
   });
   await new Promise((bien) => web.stdout.once('data', bien));
 });
