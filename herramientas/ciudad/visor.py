@@ -134,6 +134,9 @@ def preparar(paleta):
             cajas.append(((0, 0, 0, 16, alto, 16), [t] * 6, TINTES["agua"], 0))
             tipo.append(2)
             continue
+        if nombre == "calvoscraft:relleno":
+            tipo.append(0)
+            continue
         if ":" in nombre:  # muebles de otros mods: una caja de madera
             t = atlas.id("block/spruce_planks")
             cajas.append(((2, 0, 2, 14, 14, 14), [t] * 6, None, 0))
