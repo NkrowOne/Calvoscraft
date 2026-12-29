@@ -12,7 +12,17 @@
     "WailaConfigGeneralMixin",
     "ModNameProviderMixin",
     "ModIdHelperMixin",
-    "RecipeBookmarkElementMixin"
+    "RecipeBookmarkElementMixin",
+    "EmotecraftDonativosMixin",
+    "SodiumAvisoMixin",
+    "SodiumDonativosMixin",
+    "TextosFijosMixin",
+    "XaeroDatosMixin",
+    "XaeroDimensionMixin",
+    "XaeroMapaMixin",
+    "XaeroPerfilMixin",
+    "XaeroTeclaMixin",
+    "ClientLanguageMixin"
   ],
   "server": [
     "AbstractProviderMixin",

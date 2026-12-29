@@ -1,0 +1,21 @@
+{
+  "text.fabric-mod-protocol-v1.and_x_more": "...y %s más...",
+  "text.fabric-mod-protocol-v1.entry": "%s (aquí: %s; en el servidor: %s)",
+  "text.fabric-mod-protocol-v1.fabric_api": "Fabric API",
+  "text.fabric-mod-protocol-v1.loader_and_fabric_api": "Fabric Loader y Fabric API",
+  "text.fabric-mod-protocol-v1.local": "Aquí",
+  "text.fabric-mod-protocol-v1.mismatched.contact": "Pide más información al administrador del servidor.",
+  "text.fabric-mod-protocol-v1.mismatched.desc": "Normalmente significa que tus mods no coinciden con los del servidor.",
+  "text.fabric-mod-protocol-v1.mismatched.entries.title": "== Diferencias ==",
+  "text.fabric-mod-protocol-v1.mismatched.title": "Las versiones de los mods necesarios no coinciden.",
+  "text.fabric-mod-protocol-v1.mismatched.vanilla_client.desc": "Significa que te faltan todos los mods que necesita este servidor.",
+  "text.fabric-mod-protocol-v1.mismatched.vanilla_client.title": "Para entrar en este servidor debes instalar %s.",
+  "text.fabric-mod-protocol-v1.mismatched.vanilla_server.desc": "Algunos de tus mods deben estar instalados también en el servidor.",
+  "text.fabric-mod-protocol-v1.mismatched.vanilla_server.title": "Este servidor no admite los mods que tienes instalados.",
+  "text.fabric-mod-protocol-v1.mismatched_versions.button": "Versiones que no coinciden...",
+  "text.fabric-mod-protocol-v1.mismatched_versions.title": "Versiones de mods que no coinciden",
+  "text.fabric-mod-protocol-v1.missing": "Falta",
+  "text.fabric-mod-protocol-v1.mod_name": "Nombre del mod",
+  "text.fabric-mod-protocol-v1.remote": "Servidor",
+  "text.fabric-mod-protocol-v1.status.incompatible_mods": "Mods incompatibles"
+}
