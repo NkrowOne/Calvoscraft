@@ -5,7 +5,7 @@ services:
     container_name: calvoscraft
     restart: unless-stopped
     stop_grace_period: 120s
-    mem_limit: 6g
+    mem_limit: 8g
     env_file:
       - path: .env
         required: false

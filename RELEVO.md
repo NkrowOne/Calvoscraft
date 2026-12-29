@@ -61,7 +61,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - `/ciudad` y `/home` desde fuera: 5 segundos sin moverse. En combate, ninguno.
 - `/sethome` solo en tu parcela o fuera de la ciudad.
 - **Franja sin construir**: 4 chunks (64 bloques) alrededor de la muralla. Se puede romper, pero no colocar (`Proteccion.FRANJA`).
-- `/salvaje` lleva a sitios ya generados por adelantado (hasta 4 en reserva) para no dar tirones.
+- `/salvaje` lleva a sitios ya generados por adelantado (hasta 12 en reserva) para no dar tirones.
 
 **Muerte y combate**
 - La tumba guarda las cosas 8 minutos. `/tumba` acerca una vez por muerte. Su contenido se ve de lejos con la brújula, pero solo se saca allí.
@@ -95,7 +95,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 ## Qué falta
 
-1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.
+1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 30 jugadores a la vez.
 2. **Firma del instalador**: el dueño ha elegido SignPath y falta abrir la cuenta y enviar la solicitud (`instalador/LEEME.md`). Mientras tanto, no toques `instalador/`. No quiere publicar el modpack en Modrinth.
 3. **CalvosCraft Launcher**: la 1.1.0 está preparada y sin publicar. Se publica al crear la etiqueta `v1.1.0` en su `main`, y desde ese momento los launchers instalados se actualizan. Falta probarlo en Windows y Mac y con una cuenta de Microsoft real, y registrar un identificador propio en Microsoft (los pasos están en su `README.md`).
 4. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
@@ -157,6 +157,9 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Bedrock necesita 19132 en TCP y en UDP, y la variable `IP_PUBLICA` dentro de Docker.
 - `/forceload` de muchos trozos de golpe bloquea el servidor más de un minuto y este se reinicia solo.
 - El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; como son obligatorios, no lo ve nadie. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
+- Nada que se ejecute en cada tick puede pedir un trozo sin cargar con `getChunk` o `getBlockState`: detiene a todo el servidor hasta generarlo. `StructureManagerMixin` y `PolymerImplUtilsMixin` evitan los dos casos de otros mods (parones medidos de 5,2 segundos). En código propio, `getChunkNow`.
+- `PlayerListMixin` frena los avisos de nombre de Solstice, que crecen con el cuadrado de los jugadores.
+- El aviso de `polydecorations:canvas_clone` en el registro es inofensivo: la receta para copiar lienzos funciona y solo queda fuera del autocompletado. También lo son los de «Reference map», `simibubi` y MineSkin.
 - Skyway deja 30 segundos para cerrar si no se le indica otra cosa: «Gracia de parada (s)» debe valer 120. Un corte en seco no borra el dueño ni las monedas, pero sí lo construido desde el último guardado. Si ocurre, el siguiente arranque lo avisa en el registro.
 - Los datos propios se escriben con `Archivos.escribir`, que nunca deja un archivo a medias.
 - `/data` tiene que ser un volumen en Skyway. Si no lo es, sale un AVISO en el registro y se lo dice a los administradores al entrar.
@@ -176,3 +179,6 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | 10 jugadores simulados, separados y andando por terreno nuevo, con Bedrock | 3 a 3,9 GB |
 | Un par de minutos después de irse todos | 2,2 GB |
 | Peor caso, con Java al máximo, 10 jugadores y Bedrock | 5,1 GB de 6 |
+| 30 jugadores simulados de Java (10 en la ciudad y 20 separados, andando por terreno nuevo) | hasta 3,7 GB con 4 GB para Java; 2,3 a 2,6 núcleos de 3 |
+
+Con esos 30 jugadores, en núcleos de 2,1 GHz, cada tick tarda de 38 a 80 ms de media (por encima de 50, el juego va más lento). El límite es la velocidad de un solo núcleo, no la memoria: casi todo se va en criaturas y trozos alrededor de cada grupo separado. Con jugadores conectados, `/tick query` da la cifra real. Lo primero que ayudaría es bajar `simulation-distance` de 6 a 5, pero cambia el juego: pregúntalo antes.

@@ -26,7 +26,7 @@ public final class Salvaje {
 	private static final int INTENTOS = 12;
 	private static final int MINIMO = 700;
 	/** Sitios generados por adelantado, para que el viaje sea inmediato y no dé tirones a los demás. */
-	private static final int PREPARADOS = 4;
+	private static final int PREPARADOS = 12;
 	private static final int ALREDEDORES = 5;
 	private static final int CADA = 15 * 20;
 	private static final long OCIOSO = 15_000_000;

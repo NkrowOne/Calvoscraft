@@ -4,7 +4,7 @@
 
 # CalvosCraft
 
-Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia, parcelas, economía, premios, voz por cercanía y supervivencia. Se entra con Minecraft normal, con cuenta comprada o sin ella, y también desde Bedrock (móvil, consola y Windows).
+Servidor de Minecraft Java 26.3 (Fabric) para hasta 30 jugadores: ciudad propia, parcelas, economía, premios, voz por cercanía y supervivencia. Se entra con Minecraft normal, con cuenta comprada o sin ella, y también desde Bedrock (móvil, consola y Windows).
 
 <p align="center"><img src="web/publico/fotos/01-la-plaza.webp" width="720" alt="La plaza de CalvosCraft" /></p>
 
@@ -12,7 +12,7 @@ Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia,
 
 1. Crea un servicio desde este repositorio. Usa el `Dockerfile` de la raíz, sin más ajustes de construcción.
 2. **Volumen** montado en `/data` (Ajustes → Volúmenes persistentes). Ahí están el mundo y las cuentas: sin él se pierde todo en cada despliegue.
-3. **Memoria**: 6144 MB. **Gracia de parada (s)**: 120. Vacía son 30, y si el guardado no termina a tiempo se pierde lo último que se haya construido.
+3. **Memoria**: 8192 MB y 4 núcleos, para 30 jugadores. **Gracia de parada (s)**: 120. Vacía son 30, y si el guardado no termina a tiempo se pierde lo último que se haya construido.
 4. **Puerto**: 25565 TCP, publicado también como 25565.
 5. **Puertos adicionales** (en «Dirección interna»), y ábrelos en el cortafuegos de la máquina:
 
@@ -31,7 +31,7 @@ Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia,
 | `DISCORD_WEBHOOK_URL` | Opcional: canal al que contar quién entra, el chat y las muertes |
 | `DISCORD_BOT_TOKEN` y `DISCORD_CHANNEL_ID` | Opcionales: para que lo que se escriba en un canal de Discord salga también en el chat del juego |
 | `IVY_API_URL` e `IVY_API_KEY` | Opcionales: por si quieres conectar a Ivy en el chat del juego con un servicio externo de respuestas (sin ellas, Ivy ya responde sola en español) |
-| `MEMORIA_JAVA_MB` | Opcional: solo si cambias la memoria del servicio |
+| `MEMORIA_JAVA_MB` | Opcional, mejor sin poner: Java toma la memoria del servicio menos 2 GB. Si la pones, manda sobre ese cálculo |
 
 7. Despliega. Está listo cuando sale `CalvosCraft listo` en el registro.
 
