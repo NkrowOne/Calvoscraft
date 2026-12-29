@@ -41,7 +41,7 @@ Lo demás sale de la ciudad real, sin abrir Minecraft:
 
 - `portada/crear_portada.py`: la portada, el cielo, el globo, la isla, la Calvomática y las parcelas. La luz, la niebla, los haces y las nubes se ajustan en `LUCES`, en `portada/cine.py`. Todas tardan unos 10 minutos; con `--prueba` salen pequeñas en uno.
 - `portada/dibujar_gorros.py`: los gorros, a partir de sus modelos. Sus nombres y frases están en `publico/web.js`.
-- `portada/dibujar_personajes.py`: Ivy y los vecinos, a partir de sus modelos y su ropa.
+- `portada/dibujar_personajes.py`: Ivy, Nube y los vecinos, a partir de sus modelos y su ropa.
 
 Si la ciudad, los gorros o los personajes cambian, vuelve a lanzarlos.
 

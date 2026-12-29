@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Dibuja a Ivy y a los vecinos con sus modelos y su ropa del juego, para la web.
+"""Dibuja a Ivy, a Nube y a los vecinos con sus modelos y su ropa del juego, para la web.
 
     pip install numpy pillow
-    python3 web/portada/dibujar_personajes.py
+    CALVOS_ASSETS=carpeta python3 web/portada/dibujar_personajes.py
+
+CALVOS_ASSETS es la carpeta donde se ha descomprimido el cliente de Minecraft: Nube es su gato blanco.
 """
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -80,11 +83,44 @@ def cuerpo(nombre):
     ):
         d = 8 if h == 8 else 4
         for (a, b), crece in (((u, v), 0), ((u2, v2), 0.25)):
-            zonas = {"north": (a + d, b + d, w, h), "east": (a, b + d, d, h), "west": (a + d + w, b + d, d, h), "south": (a + 2 * d + w, b + d, w, h), "up": (a + d + w, b + d, -w, -d), "down": (a + d + w, b, w, d)}
-            caja = esquinas((x - w / 2 - crece, y - crece, -d / 2 - crece), (x + w / 2 + crece, y + h + crece, d / 2 + crece))
-            for cara, p in caja.items():
-                zu, zv, zw, zh = zonas[cara]
-                yield [np.array(q, float) for q in p], t, (zu, zv, zu + zw, zv + zh), LUZ[cara]
+            yield from caja_de_piel(t, a, b, (x - w / 2 - crece, y - crece, -d / 2 - crece), (x + w / 2 + crece, y + h + crece, d / 2 + crece), w, h, d)
+
+
+def caja_de_piel(t, a, b, desde, hasta, w, h, d, colocar=lambda p: p):
+    """Una caja con el dibujo repartido como en las criaturas del juego, a partir del punto (a, b) de su textura."""
+    zonas = {"north": (a + d, b + d, w, h), "east": (a, b + d, d, h), "west": (a + d + w, b + d, d, h), "south": (a + 2 * d + w, b + d, w, h), "up": (a + d + w, b + d, -w, -d), "down": (a + d + w, b, w, d)}
+    for cara, p in esquinas(desde, hasta).items():
+        zu, zv, zw, zh = zonas[cara]
+        yield [np.array(colocar(np.array(q, float))) for q in p], t, (zu, zv, zu + zw, zv + zh), LUZ[cara]
+
+
+# El gato del juego, sentado: (punto de la textura), (esquina y medidas de la caja), (dónde se une al cuerpo), giro.
+GATO = (
+    ((0, 0), (-2.5, -2, -3, 5, 4, 5), (0, 11.7, -8), 0),  # cabeza, hocico y orejas
+    ((0, 24), (-1.5, 0, -4, 3, 2, 2), (0, 11.7, -8), 0),
+    ((0, 10), (-2, -3, 0, 1, 1, 2), (0, 11.7, -8), 0),
+    ((6, 10), (1, -3, 0, 1, 1, 2), (0, 11.7, -8), 0),
+    ((20, 0), (-2, 3, -8, 4, 16, 6), (0, 8, -5), math.pi / 4),  # cuerpo
+    ((0, 15), (-0.5, 0, 0, 1, 8, 1), (0, 23, 6), 1.7279),  # cola, en dos trozos
+    ((4, 15), (-0.5, 0, 0, 1, 8, 1), (0, 22, 13.2), 2.6704),
+    ((8, 13), (-1, 0, 1, 2, 6, 2), (1.1, 21, 1), -math.pi / 2),  # patas de atrás y de delante
+    ((8, 13), (-1, 0, 1, 2, 6, 2), (-1.1, 21, 1), -math.pi / 2),
+    ((40, 0), (-1, 0, 0, 2, 10, 2), (1.2, 16.1, -7), -math.pi / 20),
+    ((40, 0), (-1, 0, 0, 2, 10, 2), (-1.2, 16.1, -7), -math.pi / 20),
+)
+
+
+def gato(color, x, z):
+    """Un gato de Minecraft sentado en (x, z). En sus medidas la y va hacia abajo y el suelo está en 24."""
+    t = np.asarray(Image.open(Path(os.environ["CALVOS_ASSETS"]) / f"assets/minecraft/textures/entity/cat/cat_{color}.png").convert("RGBA")).astype(np.float32)
+    for (a, b), (cx, cy, cz, w, h, d), (ux, uy, uz), giro in GATO:
+        c, s = math.cos(giro), math.sin(giro)
+
+        def colocar(p, c=c, s=s, ux=ux, uy=uy, uz=uz):
+            y, z0 = -p[1] * c - p[2] * s, -p[1] * s + p[2] * c
+            return np.array([(p[0] - ux) * 0.8 + x, (24 - uy - y) * 0.8, (z0 + uz) * 0.8 + z])
+
+        yield from caja_de_piel(t, a, b, (-cx - w, -cy - h, cz), (-cx, -cy, cz + d), w, h, d, colocar)
 
 
 def dibujar(caras, ancho, alto, escala, giro=0, inclinacion=0, centro=0.0, suelo=0.0):
@@ -136,10 +172,11 @@ def guardar(im, nombre):
 def main():
     ejes = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/ivy.json").read_text())
     ivy = []
-    for parte in ("pierna_derecha", "pierna_izquierda", "torso", "brazo_derecho", "brazo_izquierdo", "melena", "cabeza_contenta"):
+    for parte in ("pierna_derecha", "pierna_izquierda", "torso", "brazo_derecho", "brazo_izquierdo", "coleta_derecha", "coleta_izquierda", "cabeza_contenta"):
         eje = np.array(ejes[parte.removesuffix("_contenta")]) - 8
         ivy += pieza("ivy/" + parte, lambda p, eje=eje: p + eje)
-    im = dibujar(ivy, 1100, 1500, 34, giro=-20, inclinacion=6, centro=2, suelo=-2)
+    ivy += gato("white", 17.6, 2.4)
+    im = dibujar(ivy, 1600, 1500, 34, giro=-20, inclinacion=6, centro=8, suelo=-4)
     guardar(im.crop(im.getbbox()), "ivy")
 
     # Los vecinos van rectos y todos a la misma medida: así los gorros de la Calvomática les encajan.
