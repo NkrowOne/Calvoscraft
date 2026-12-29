@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Parcelas;
 import java.io.IOException;
 import java.io.Reader;
@@ -47,7 +48,7 @@ public final class Charla {
 		List<String> ropa;
 		String hola;
 		List<String> frases, manana, noche, lluvia, finde, parcela, sinparcela, racha, derrota, historia, fin;
-		List<String> regalo, celebra, celebraRacha, celebraSemana, celebraMes, despierta;
+		List<String> regalo, celebra, celebraRacha, celebraSemana, celebraMes;
 		/** Solo quien tiene puesto: frases cortas para la cabecera de su menú. */
 		List<String> tienda;
 	}
@@ -111,7 +112,7 @@ public final class Charla {
 		return fichas.getOrDefault(j.getUUID(), Map.of()).containsKey(r.id);
 	}
 
-	/** Lo que se dice al hacerle clic: se presenta, sigue su historia o comenta lo que toque. */
+	/** Lo que se dice al hacerle clic: se presenta, sigue su historia o comenta lo que toque. La de los vecinos se sigue con sus misiones. */
 	static String responder(ServerPlayer j, Repertorio r) {
 		Ficha f = fichas.computeIfAbsent(j.getUUID(), k -> new HashMap<>()).computeIfAbsent(r.id, k -> new Ficha());
 		porGuardar = true;
@@ -122,7 +123,7 @@ public final class Charla {
 		if (caido(j) && dichas(j, r).add("derrota")) {
 			return rellenar(una(r.derrota, j.getRandom()), j);
 		}
-		if (f.capitulo < r.historia.size() && minuto - f.minuto >= ENTRE_CAPITULOS) {
+		if (!Misiones.tiene(r.id) && f.capitulo < r.historia.size() && minuto - f.minuto >= ENTRE_CAPITULOS) {
 			f.minuto = minuto;
 			return rellenar(r.historia.get(f.capitulo++), j);
 		}
@@ -170,7 +171,7 @@ public final class Charla {
 			l.addAll(r.racha);
 		}
 		Ficha f = fichas.getOrDefault(j.getUUID(), Map.of()).get(r.id);
-		if (f != null && f.capitulo >= r.historia.size()) {
+		if (Misiones.tiene(r.id) ? Misiones.terminada(j.getUUID(), r.id) : f != null && f.capitulo >= r.historia.size()) {
 			l.addAll(r.fin);
 		}
 		return l;
@@ -202,5 +203,6 @@ public final class Charla {
 	static void olvidar(UUID id) {
 		DICHAS.remove(id);
 		CAIDAS.remove(id);
+		Bocadillo.olvidar(id);
 	}
 }

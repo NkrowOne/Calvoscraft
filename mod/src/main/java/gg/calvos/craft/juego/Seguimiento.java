@@ -1,0 +1,311 @@
+package gg.calvos.craft.juego;
+
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Lugares;
+import gg.calvos.craft.ciudad.Plano;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * La línea de arriba de la pantalla que dice qué toca ahora, cuánto falta y hacia dónde ir. Es una sola: la misión en marcha,
+ * el vecino que se busca desde la libreta o, para quien acaba de llegar, los primeros pasos.
+ */
+public final class Seguimiento {
+	private static final int CADA = 4;
+	/** Lo que se queda a la vista cuando cambia algo. */
+	private static final int RATO = 8 * 20;
+	private static final int BUSCAR = 3 * 60 * 20;
+	private static final double BRILLA = 40;
+	private static final FontDescription RUMBO = new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "rumbo"));
+	/** Para quien juega sin los dibujos propios. */
+	private static final String[] FLECHAS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+
+	/** Cómo se quiere ver: cuando cambia o hay que ir a algún sitio, siempre o nunca. */
+	static final int SOLO = 0, SIEMPRE = 1, NUNCA = 2;
+
+	/** Los primeros pasos de quien llega nuevo, en este orden. En {@link Parcelas.Cuenta#guia} hay un bit por cada uno hecho y otro mientras dura. */
+	static final int IVY = 0, PARCELA = 1, BAUL = 2, MERCADO = 3, SALVAJE = 4;
+	private static final int PASOS = 5;
+	static final int ESTRENO = 1 << PASOS;
+
+	/** @param sitio adónde hay que ir, o null; @param marca si conviene señalar el lugar con destellos */
+	private record Meta(String clave, String texto, Vec3 sitio, float lleno, BossEvent.BossBarColor color, boolean marca) {
+	}
+
+	private static final class Linea {
+		ServerBossEvent barra;
+		String clave = "";
+		int hasta;
+		String busca;
+		int buscaHasta;
+	}
+
+	private static final Map<UUID, Linea> LINEAS = new HashMap<>();
+
+	private Seguimiento() {
+	}
+
+	private static Linea linea(ServerPlayer j) {
+		return LINEAS.computeIfAbsent(j.getUUID(), k -> new Linea());
+	}
+
+	private static int ahora() {
+		return CalvosCraft.servidor().getTickCount();
+	}
+
+	/** Algo ha cambiado: se enseña un rato, y deja de señalar a quien se buscara. */
+	static void avisar(ServerPlayer j) {
+		Linea l = linea(j);
+		l.hasta = ahora() + RATO;
+		l.busca = null;
+	}
+
+	static void buscar(ServerPlayer j, String vecino) {
+		Linea l = linea(j);
+		l.busca = vecino;
+		l.buscaHasta = ahora() + BUSCAR;
+	}
+
+	static void salir(UUID id) {
+		Linea l = LINEAS.remove(id);
+		if (l != null && l.barra != null) {
+			l.barra.removeAllPlayers();
+		}
+	}
+
+	// --- Primeros pasos ---------------------------------------------------------------------------------
+
+	static void estrenar(ServerPlayer j) {
+		Parcelas.cambiar(j.getUUID(), c -> c.guia = ESTRENO);
+	}
+
+	/** Da por hecho uno de los primeros pasos. */
+	public static void paso(ServerPlayer j, int cual) {
+		int guia = Parcelas.cuenta(j.getUUID()).guia;
+		if ((guia & ESTRENO) == 0 || (guia >> cual & 1) == 1) {
+			return;
+		}
+		int nueva = guia | 1 << cual;
+		boolean fin = nueva == (ESTRENO << 1) - 1;
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.guia = fin ? 0 : nueva;
+			c.fichas += fin ? 1 : 0;
+		});
+		Misiones.sonar(j, fin ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F);
+		if (fin) {
+			j.sendSystemMessage(Texto.aviso("&a&lPrimeros pasos completados. &fTienes &duna tirada gratis &fen la Calvomática"));
+		}
+		avisar(j);
+	}
+
+	public static void saludarIvy(ServerPlayer j) {
+		paso(j, IVY);
+	}
+
+	private static Meta guia(ServerPlayer j) {
+		int guia = Parcelas.cuenta(j.getUUID()).guia;
+		if ((guia & ESTRENO) == 0) {
+			return null;
+		}
+		int cual = Integer.numberOfTrailingZeros(~guia);
+		String texto = switch (cual) {
+			case IVY -> "Saluda a Ivy y recoge tu regalo";
+			case PARCELA -> "Elige tu parcela gratuita con /parcela";
+			case BAUL -> "Abre el baúl morado de tu parcela";
+			case MERCADO -> "Visita a Candela en el mercado";
+			default -> "Explora el mundo salvaje con /salvaje";
+		};
+		Vec3 sitio = switch (cual) {
+			case IVY -> Lugares.quien("ivy");
+			case BAUL -> Parcelas.de(j.getUUID()).stream().findFirst().map(Plano.Parcela::baul).map(Vec3::atCenterOf).orElse(null);
+			case MERCADO -> Lugares.quien("candela");
+			default -> null;
+		};
+		int hechos = Integer.bitCount(guia) - 1;
+		return new Meta("guia" + cual, "&bPrimeros pasos " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, hechos / (float) PASOS, BossEvent.BossBarColor.BLUE, false);
+	}
+
+	// --- Qué toca ----------------------------------------------------------------------------------------
+
+	private static Meta meta(ServerPlayer j, Linea l) {
+		UUID id = j.getUUID();
+		if (l.busca != null) {
+			Vec3 sitio = Lugares.quien(l.busca);
+			if (sitio != null && ahora() < l.buscaHasta && Proteccion.ciudad(j) && sitio.distanceToSqr(j.position()) > 16) {
+				return new Meta("busca" + l.busca, "&fBusca a &e" + Misiones.historia(l.busca).corto, sitio, 1, BossEvent.BossBarColor.WHITE, false);
+			}
+			l.busca = null;
+		}
+		String v = Misiones.activa(id);
+		return v == null ? guia(j) : mision(j, v);
+	}
+
+	private static Meta mision(ServerPlayer j, String v) {
+		UUID id = j.getUUID();
+		Misiones.Capitulo c = Misiones.capitulo(id, v);
+		Misiones.Paso p = Misiones.paso(id);
+		String corto = Misiones.historia(v).corto, cabeza = "&e" + c.titulo + " &8· &f";
+		if (Misiones.estado(j, v) == Misiones.Estado.LISTA) {
+			return new Meta(v + "lista", cabeza + "&aVuelve con " + corto, Lugares.quien(v), 1, BossEvent.BossBarColor.GREEN, false);
+		}
+		if (p == null) {
+			for (Misiones.Entrega e : c.entrega) {
+				int tiene = e.tiene(j);
+				if (tiene < e.n) {
+					return new Meta(v + e.que + tiene, cabeza + e.que + " &e" + tiene + " de " + e.n, null, tiene / (float) e.n, BossEvent.BossBarColor.YELLOW, false);
+				}
+			}
+			return new Meta(v + "creativo", cabeza + "Sal del modo creativo para entregar", null, 1, BossEvent.BossBarColor.YELLOW, false);
+		}
+		if (Misiones.parado(j)) {
+			return new Meta(v + "parado", cabeza + "Habla con " + corto + " para empezar", Lugares.quien(v), 0, BossEvent.BossBarColor.WHITE, false);
+		}
+		int lleva = Misiones.llevo(j), quedan = Misiones.segundos(j);
+		String clave = v + Parcelas.cuenta(id).paso + "/" + lleva;
+		String texto = p.que;
+		Vec3 sitio = null;
+		boolean marca = false;
+		switch (p.tipo) {
+			case "habla" -> sitio = Lugares.quien(p.con);
+			case "adivina" -> sitio = Lugares.quien(v);
+			case "caricia" -> sitio = Lugares.quien("nube");
+			case "visita" -> {
+				sitio = Lugares.cerca(j, p.sitio);
+				marca = true;
+			}
+			case "carrera" -> {
+				int punto = Misiones.punto(j);
+				texto = p.tramos.get(punto) + " &7(" + (punto + 1) + " de " + p.sitios.size() + ")";
+				sitio = Lugares.cerca(j, p.sitios.get(punto));
+				marca = true;
+			}
+			case "noria" -> {
+				if (Lugares.enNoria(j)) {
+					texto = p.noche && !Lugares.deNoche(j) ? "Espera a que anochezca" : texto + " &e" + lleva + " de " + p.n + " s";
+				} else {
+					sitio = Lugares.cerca(j, "NORIA");
+					marca = true;
+				}
+			}
+			case "mira" -> texto = p.a.equals("luna") && !Lugares.deNoche(j) ? "Espera a que anochezca" : lleva > 0 ? texto + " &e" + lleva + " de " + p.n + " s" : texto;
+			case "quieto" -> {
+				if (Lugares.dentro(j, p.sitio)) {
+					texto += " &e" + lleva + " de " + p.n + " s";
+				} else {
+					sitio = Lugares.cerca(j, p.sitio);
+					marca = true;
+				}
+			}
+			case "cuenta" -> texto = "descubierto".equals(p.stat) && !j.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+				? "Quítate lo que llevas en la cabeza" : texto + " &e" + lleva + " de " + p.n + p.unidad;
+			default -> texto += " &e" + lleva + " de " + p.n + p.unidad;
+		}
+		float lleno = p.n > 0 ? lleva / (float) p.n : 1;
+		BossEvent.BossBarColor color = BossEvent.BossBarColor.YELLOW;
+		if (quedan > 0) {
+			lleno = Math.min(1, quedan / (float) p.segundos);
+			color = quedan <= 10 ? BossEvent.BossBarColor.RED : color;
+			texto += (quedan <= 10 ? " &c" : " &e") + quedan + " s";
+		}
+		return new Meta(clave, cabeza + texto, sitio, lleno, color, marca);
+	}
+
+	private static MutableComponent rumbo(ServerPlayer j, Vec3 sitio) {
+		double dx = sitio.x - j.getX(), dz = sitio.z - j.getZ();
+		float hacia = (float) Math.toDegrees(Math.atan2(-dx, dz)) - j.getYRot();
+		MutableComponent t = Component.literal("  ");
+		if (PaqueteRecursos.tiene(j)) {
+			t.append(Component.literal(Character.toString(0xE400 + Math.floorMod(Math.round(hacia / 22.5F), 16))).withStyle(s -> s.withFont(RUMBO).withColor(0x55FFFF)));
+		} else {
+			t.append(Texto.de("&b" + FLECHAS[Math.floorMod(Math.round(hacia / 45), 8)]));
+		}
+		return t.append(Texto.de(" &f" + Math.round(Math.hypot(dx, dz)) + " m"));
+	}
+
+	// --- Cada poco ----------------------------------------------------------------------------------------
+
+	static void tick(MinecraftServer servidor) {
+		int t = servidor.getTickCount();
+		if (t % CADA != 0) {
+			return;
+		}
+		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+			if (!Sesion.iniciada(j) || j.level().dimension() == CalvosCraft.LIMBO || Bienvenida.ocupada(j)) {
+				continue;
+			}
+			if (t % 20 == 0) {
+				guiar(j);
+			}
+			ver(j, t);
+		}
+	}
+
+	/** Los primeros pasos que se dan sin pasar por ningún menú. */
+	private static void guiar(ServerPlayer j) {
+		if ((Parcelas.cuenta(j.getUUID()).guia & ESTRENO) == 0) {
+			return;
+		}
+		if (!Parcelas.de(j.getUUID()).isEmpty()) {
+			paso(j, PARCELA);
+		}
+		if (Obra.activa(j)) {
+			paso(j, BAUL);
+		}
+		if (j.level().dimension() == Level.OVERWORLD && !Proteccion.ciudad(j)) {
+			paso(j, SALVAJE);
+		}
+	}
+
+	private static void ver(ServerPlayer j, int t) {
+		Linea l = linea(j);
+		int modo = Parcelas.cuenta(j.getUUID()).avanceVisto;
+		Meta m = meta(j, l);
+		if (m != null && !m.clave.equals(l.clave)) {
+			l.clave = m.clave;
+			l.hasta = t + RATO;
+		}
+		boolean ir = m != null && m.sitio != null && Proteccion.ciudad(j);
+		if (m == null || modo == NUNCA && l.busca == null || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
+			if (l.barra != null) {
+				l.barra.removeAllPlayers();
+				l.barra = null;
+			}
+			return;
+		}
+		MutableComponent texto = Component.empty().append(Texto.de(m.texto));
+		if (ir) {
+			texto.append(rumbo(j, m.sitio));
+		}
+		if (l.barra == null) {
+			l.barra = new ServerBossEvent(UUID.randomUUID(), texto, m.color, BossEvent.BossBarOverlay.PROGRESS);
+			l.barra.setProgress(m.lleno);
+			l.barra.addPlayer(j);
+		} else {
+			// Solo viaja por la red lo que cambia.
+			l.barra.setName(texto);
+			l.barra.setColor(m.color);
+			l.barra.setProgress(m.lleno);
+			if (!l.barra.getPlayers().contains(j)) {
+				l.barra.addPlayer(j);
+			}
+		}
+		if (ir && m.marca && t % 20 == 0 && m.sitio.distanceToSqr(j.position()) < BRILLA * BRILLA) {
+			j.level().sendParticles(j, ParticleTypes.WAX_ON, true, false, m.sitio.x, m.sitio.y + 1.6, m.sitio.z, 8, 0.25, 0.9, 0.25, 0);
+		}
+	}
+}

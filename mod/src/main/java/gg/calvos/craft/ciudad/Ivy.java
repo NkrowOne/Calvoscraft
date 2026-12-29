@@ -5,8 +5,9 @@ import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.MenuIvy;
+import gg.calvos.craft.juego.Misiones;
+import gg.calvos.craft.juego.Seguimiento;
 import gg.calvos.craft.juego.Sesion;
-import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -16,7 +17,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +44,8 @@ public final class Ivy {
 	private static final double SE_QUEDA = 5.5;
 	private static final double SALUDA = 6.5;
 	private static final int ENTRE_SALUDOS = 3 * 60 * 20;
+	/** Pasado este tiempo con el menú abierto, ya no dice nada al cerrarlo. */
+	private static final int TRAS_MENU = 30 * 20;
 	private static final double DEL_REGALO = 64;
 	private static final float CUELLO = 22.5F / 16;
 	private static final double NOMBRE = 2.12;
@@ -74,8 +76,9 @@ public final class Ivy {
 		Adorno.Figura regalo;
 		Globo aviso;
 		Adorno.Figura baliza;
-		/** Lo que le dirá cuando cierre el menú, para no hablarle encima. */
+		/** Lo que le dirá cuando cierre el menú, para no hablarle encima, y hasta cuándo tiene sentido decírselo. */
 		String frase;
+		int caduca;
 	}
 
 	private record Paso(int cuando, Runnable que) {
@@ -320,7 +323,6 @@ public final class Ivy {
 		if (t % ZANCADA == 0) {
 			pasear(t);
 		}
-		colocarNombre();
 		// Nube va a su derecha, medio paso por detrás.
 		double a = Math.toRadians(cuerpo);
 		Nube.tick(nivel, t, px - 1.1 * Math.cos(a) + 0.15 * Math.sin(a), pz - 1.1 * Math.sin(a) - 0.15 * Math.cos(a), cuerpo);
@@ -434,14 +436,6 @@ public final class Ivy {
 				trato.regalo.setPos(px, y, pz);
 				trato.aviso.mover(px, trato.aviso.y(), pz);
 			}
-		}
-	}
-
-	/** Mientras habla, su nombre sube y deja el texto pegado a la cabeza: de cerca, más arriba no se leería. */
-	private static void colocarNombre() {
-		double alto = y + NOMBRE + Bocadillo.hueco(voz.id);
-		if (Math.abs(rotulo.y() - alto) > 0.01) {
-			rotulo.mover(px, alto, pz);
 		}
 	}
 
@@ -599,8 +593,9 @@ public final class Ivy {
 			}
 			trato.pendiente = pendiente;
 			if (trato.frase != null && !conMenu(j)) {
-				if (d < 14) {
-					decir(j, trato.frase);
+				if (d < 7 && t < trato.caduca) {
+					// Si no ha recogido el regalo, se lo recuerda.
+					decir(j, pendiente && Charla.conoce(j, voz) ? Charla.rellenar(Charla.una(voz.regalo, j.getRandom()), j) : trato.frase);
 				}
 				trato.frase = null;
 			}
@@ -673,27 +668,20 @@ public final class Ivy {
 		Trato trato = TRATOS.computeIfAbsent(j.getUUID(), k -> new Trato());
 		if (conMenu(j)) {
 			trato.frase = frase;
+			trato.caduca = nivel.getServer().getTickCount() + TRAS_MENU;
 		} else {
 			trato.frase = null;
 			Bocadillo.decir(nivel, voz, px, y, pz, frase, j);
 		}
 	}
 
+	/** A quien llega lo saluda con la mano; hablar, solo habla con quien le hace clic. */
 	private static void recibir(ServerPlayer j, int t, boolean pendiente) {
 		saludar(t);
 		Bocadillo.sonido(j, cabeza, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.3F);
-		String frase;
-		if (!Charla.conoce(j, voz)) {
-			frase = Charla.rellenar(voz.hola, j);
-		} else if (pendiente) {
-			frase = Charla.rellenar(Charla.una(voz.regalo, j.getRandom()), j);
+		if (pendiente) {
 			Nube.festejar(t, 40);
-		} else if (nivel.isDarkOutside() && j.getRandom().nextInt(3) == 0) {
-			frase = Charla.rellenar(Charla.una(voz.despierta, j.getRandom()), j);
-		} else {
-			frase = Charla.comentar(j, voz);
 		}
-		decir(j, frase);
 	}
 
 	private static void felicitar(ServerPlayer j, int t) {
@@ -712,8 +700,15 @@ public final class Ivy {
 		}
 	}
 
+	static Vec3 donde() {
+		return PIEZAS.isEmpty() ? new Vec3(x, y, z) : new Vec3(px, y, pz);
+	}
+
 	/** Clic sobre ella. */
 	public static void hablar(ServerPlayer jugador) {
+		if (Bocadillo.pulsado(jugador)) {
+			return;
+		}
 		int t = jugador.level().getServer().getTickCount();
 		if (nivel != null && !PIEZAS.isEmpty()) {
 			if (destino != null) {
@@ -727,8 +722,15 @@ public final class Ivy {
 			}
 		}
 		Bocadillo.callar(voz.id, jugador);
+		Seguimiento.saludarIvy(jugador);
+		String mision = Misiones.hablar(jugador, voz.id, true, true);
+		if (mision != null) {
+			decir(jugador, Charla.rellenar(mision, jugador));
+			return;
+		}
+		boolean espera = Bocadillo.espera(voz.id, jugador);
 		MenuIvy.abrir(jugador);
-		if (nivel != null && !PIEZAS.isEmpty()) {
+		if (!espera && nivel != null && !PIEZAS.isEmpty()) {
 			decir(jugador, Charla.responder(jugador, voz));
 		}
 	}
