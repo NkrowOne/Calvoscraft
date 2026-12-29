@@ -1,54 +1,513 @@
 package gg.calvos.craft.ciudad;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.mojang.math.Transformation;
+import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.MenuIvy;
+import gg.calvos.craft.juego.Sesion;
 import gg.calvos.craft.juego.Texto;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 
-/** Ivy, la IA de Calvos Inc., como anfitriona del spawn. */
+/**
+ * Ivy, la anfitriona de la plaza, y Brillito, la calva voladora que la acompaña.
+ * Está hecha de siete piezas con modelo propio (herramientas/generar_ivy.py). El servidor solo manda posturas y el cliente dibuja el movimiento.
+ * Quien no tiene los gráficos del servidor (Bedrock incluido) ve un muñeco normal en el mismo sitio.
+ */
 public final class Ivy {
 	public static final String ETIQUETA = "calvoscraft_ivy";
-	private static final List<String> FRASES = List.of(
-		"ey, bienvenido al server. pilla parcela antes de que te la quiten, va",
-		"yo jugaba de pequeña eh. luego perdí todo en lava y lo dejé un mes",
-		"el nether me estresa. ve tú y me cuentas",
-		"los creepers me dan ptsd, no te rías",
-		"nunca entendí el redstone. si tú sí, +1000 aura",
-		"fuera del muro hay pvp. si te matan es skill issue, yo aviso",
-		"si te quedas sin pelo no pasa nada, aquí es requisito",
-		"construye algo guapo, que luego hago captura para el discord",
-		"alguien ha visto mi mechero? ah no, que esto es minecraft"
-	);
+	private static final JsonObject EJES = Boceto.json("ivy.json");
+	private static final int APARECE = 80;
+	private static final double ATIENDE = 9;
+	private static final double SALUDA = 6.5;
+	private static final int ENTRE_SALUDOS = 3 * 60 * 20;
+	private static final double DEL_REGALO = 40;
+	private static final float CUELLO = 19.6F / 16;
+	private static final int[] CONFETI = {0x5CFFC8, 0xFACC54, 0xC4A0DE, 0xFF82D6, 0x78DCFF};
+	private static final float REPOSO = -6;
 
-	private static final List<String> CHARLA = List.of(
-		"Yo tenía melena. Era 2009.", "¿Peine? ¿Qué es un peine?", "Con este sol, crema en la calva y a la calle.", "La peluquería cerró. No sé de qué me extraño.",
-		"Dicen que en el mundo salvaje te quitan hasta las cejas.", "He visto tu parcela. Le falta amor.", "Tres vueltas a la noria y sigo sin pelo.", "No es calvicie, es aerodinámica.",
-		"El café de la esquina, buenísimo. El peinado del camarero, no.", "Pregúntale a Ivy, que yo solo paseo.", "¡Aparta, que me tapas el brillo!", "Mañana me compro un champú, por nostalgia."
-	);
+	/** Lo que Ivy sabe de cada jugador que anda cerca. */
+	private static final class Trato {
+		boolean cerca;
+		int saludado = -ENTRE_SALUDOS;
+		boolean pendiente;
+		Adorno.Figura regalo;
+		Adorno.Letrero aviso;
+	}
+
+	private record Paso(int cuando, Runnable que) {
+	}
+
+	static Charla.Repertorio voz;
+	private static final Map<UUID, Trato> TRATOS = new HashMap<>();
+	private static final List<Paso> PASOS = new ArrayList<>();
+	private static final List<Entity> PIEZAS = new ArrayList<>();
+	private static ServerLevel nivel;
+	private static double x;
+	private static double y;
+	private static double z;
+	private static float giro;
+
+	private static Adorno.Figura cabeza;
+	private static Adorno.Figura melena;
+	private static Adorno.Figura torso;
+	private static Adorno.Figura piernas;
+	private static Adorno.Figura derecho;
+	private static Adorno.Figura izquierdo;
+	private static Adorno.Figura brillito;
+	private static Adorno.Muneco sencilla;
+
+	// Postura: pose() la convierte en movimientos.
+	private static boolean aire;
+	private static float salto;
+	private static float brazoDerecho;
+	private static float brazoIzquierdo;
+	private static float ladeo;
+	private static float cuerpo;
+	private static float haciaGiro;
+	private static float haciaAltura;
+	private static int ocupadaHasta;
+	private static int fiestaHasta;
+	private static String cara;
+	private static int caraHasta;
+	private static int proximoGesto;
+	private static float gestoGiro;
+	private static float gestoAltura;
+	private static int gestoHasta;
 
 	private Ivy() {
 	}
 
-	static Entity crear(ServerLevel nivel, float giro) {
-		Entity ivy = Vida.deNbt(nivel, """
-			{id:"minecraft:mannequin",immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:["%s"],
-			 profile:{name:"Ivy",texture:"calvoscraft:entity/ivy",model:"slim"}}""".formatted(ETIQUETA));
-		ivy.setYRot(giro);
-		ivy.setYHeadRot(giro);
-		ivy.setYBodyRot(giro);
-		return ivy;
+	static void preparar(ServerLevel n, JsonObject sitio) {
+		nivel = n;
+		x = sitio.get("x").getAsDouble();
+		y = sitio.get("y").getAsDouble();
+		z = sitio.get("z").getAsDouble();
+		giro = sitio.get("giro").getAsFloat();
+		TRATOS.clear();
+		PIEZAS.clear();
+		PASOS.clear();
 	}
 
+	// --- Montaje -----------------------------------------------------------------------------------
+
+	private static float eje(String pieza, int i) {
+		JsonArray a = EJES.getAsJsonArray(pieza);
+		// El dibujo mira a z negativa; en el juego, una pieza sin girar mira a z positiva.
+		return a.get(i).getAsFloat() / 16 * (i == 1 ? 1 : -1);
+	}
+
+	private static <T extends Entity> T poner(T e, double px, double py, double pz, float yaw) {
+		e.setPos(px, py, pz);
+		e.setYRot(yaw);
+		Vida.pasajera(nivel, e);
+		PIEZAS.add(e);
+		return e;
+	}
+
+	private static Adorno.Figura parte(String modelo, double alto) {
+		return poner(new Adorno.Figura(nivel, "ivy/" + modelo, Adorno::conGraficos), x, y + alto, z, giro);
+	}
+
+	private static void montar() {
+		cuerpo = haciaGiro = giro;
+		haciaAltura = 0;
+		salto = ladeo = 0;
+		brazoDerecho = REPOSO;
+		brazoIzquierdo = 0;
+		ocupadaHasta = fiestaHasta = caraHasta = gestoHasta = 0;
+		proximoGesto = nivel.getServer().getTickCount() + 100;
+		cara = "";
+		cabeza = parte("cabeza", CUELLO);
+		melena = parte("melena", CUELLO);
+		torso = parte("torso", 0);
+		piernas = parte("piernas", 0);
+		derecho = parte("brazo_derecho", 0);
+		izquierdo = parte("brazo_izquierdo", 0);
+		brillito = parte("brillito", 0);
+		piernas.setShadowRadius(0.45F);
+		piernas.setTransformation(Adorno.forma(0, 0, 0, null, 1));
+		pose(0);
+		volar(nivel.getServer().getTickCount(), 0);
+		// Su rincón: alfombra, arco con el rótulo detrás y la mesa a un lado.
+		double a = Math.toRadians(giro), dx = -Math.sin(a), dz = Math.cos(a);
+		mueble("alfombra", 0, 0, giro, 1.15F, 0.01F);
+		mueble("arco", -2.4 * dx, -2.4 * dz, giro, 1.5F, eje("arco", 1) * 1.5F);
+		mueble("mesa", -1.2 * dx + 2.5 * dz, -1.2 * dz - 2.5 * dx, giro + 50, 1, eje("mesa", 1));
+		poner(new Adorno.Zona(nivel, 2.4F, 2.3F, ETIQUETA), x, y, z, 0);
+		sencilla = poner(
+			new Adorno.Muneco(nivel, "Ivy", ETIQUETA, "{texture:\"minecraft:entity/player/slim/ari\",model:\"slim\"}", j -> !Adorno.conGraficos(j)).vestir(0x8B66A0, 0x3A345C), x, y, z, giro
+		);
+		sencilla.mirar(giro);
+	}
+
+	private static void mueble(String modelo, double dx, double dz, float yaw, float escala, float alto) {
+		Adorno.Figura f = poner(new Adorno.Figura(nivel, "ivy/" + modelo, Adorno::conGraficos), x + dx, y, z + dz, yaw);
+		f.setTransformation(Adorno.forma(0, alto, 0, null, escala));
+	}
+
+	private static void desmontar() {
+		PIEZAS.forEach(Entity::discard);
+		PIEZAS.clear();
+		PASOS.clear();
+		TRATOS.values().forEach(Ivy::quitarRegalo);
+		TRATOS.clear();
+	}
+
+	// --- Postura -----------------------------------------------------------------------------------
+
+	private static Quaternionf grados(float gx, float gy, float gz) {
+		return new Quaternionf().rotationZYX(gz * Mth.DEG_TO_RAD, gy * Mth.DEG_TO_RAD, gx * Mth.DEG_TO_RAD);
+	}
+
+	private static void pose(int tics) {
+		float sube = salto + (aire ? 0.022F : 0);
+		torso.mover(Adorno.forma(0, eje("torso", 1) + salto, 0, null, 1, aire ? 1.02F : 1, aire ? 1.03F : 1), tics);
+		piernas.mover(Adorno.forma(0, salto, 0, null, 1), tics);
+		derecho.mover(Adorno.forma(eje("brazo_derecho", 0), eje("brazo_derecho", 1) + sube, 0, grados(0, 0, brazoDerecho), 1), tics);
+		izquierdo.mover(Adorno.forma(eje("brazo_izquierdo", 0), eje("brazo_izquierdo", 1) + sube, 0, grados(brazoIzquierdo * -0.5F, 0, brazoIzquierdo * 0.45F), 1), tics);
+		cabeza.mover(Adorno.forma(0, sube, 0, grados(0, 0, ladeo), 1), tics);
+		// El pelo va por detrás del resto: al subir, cae; al bajar, se abre.
+		melena.mover(Adorno.forma(0, eje("melena", 1) - CUELLO + sube, eje("melena", 2), grados((aire ? 2.2F : 0) - salto * 40, 0, ladeo * 0.4F + (aire ? 1.2F : -1.2F)), 1), tics);
+	}
+
+	private static void volar(int t, int tics) {
+		boolean fiesta = fiestaHasta > t;
+		float vuelta = fiesta ? (t % 40) * Mth.TWO_PI / 40 : 0.12F * Mth.sin(t / 45F);
+		float radio = fiesta ? 1.2F : 1.02F;
+		brillito.mover(Adorno.forma(
+			-radio * Mth.cos(vuelta), 1.7F + (fiesta ? 0.25F : 0.07F) * Mth.sin(t / 11F), radio * Mth.sin(vuelta), grados(0, fiesta ? -vuelta * Mth.RAD_TO_DEG : 10 * Mth.sin(t / 37F), 5 * Mth.sin(t / 23F)), 0.85F
+		), tics);
+	}
+
+	private static void cara(String nueva, int hasta) {
+		caraHasta = hasta;
+		if (!nueva.equals(cara)) {
+			cara = nueva;
+			cabeza.modelo("ivy/cabeza" + (nueva.isEmpty() ? "" : "_" + nueva));
+		}
+	}
+
+	private static void luego(int tics, Runnable que) {
+		PASOS.add(new Paso(nivel.getServer().getTickCount() + tics, que));
+	}
+
+	private static void brazos(int cuando, float d, float i, float alto, int tics) {
+		luego(cuando, () -> {
+			brazoDerecho = d;
+			brazoIzquierdo = i;
+			salto = alto;
+			pose(tics);
+		});
+	}
+
+	private static void saludar(int t) {
+		if (ocupadaHasta > t) {
+			return;
+		}
+		ocupadaHasta = t + 46;
+		cara("contenta", t + 90);
+		ladeo = 5;
+		brazos(0, -152, 0, 0, 6);
+		for (int i = 0; i < 4; i++) {
+			brazos(8 + i * 6, i % 2 == 0 ? -128 : -160, 0, 0, 5);
+		}
+		luego(32, () -> ladeo = 0);
+		brazos(34, REPOSO, 0, 0, 8);
+	}
+
+	private static void celebrar(int t) {
+		PASOS.clear();
+		ocupadaHasta = t + 62;
+		cara("feliz", t + 100);
+		ladeo = 0;
+		for (int i = 0; i < 4; i++) {
+			brazos(i * 14, -162, 60, 0.3F, 6);
+			brazos(i * 14 + 6, -140, 40, 0, 6);
+		}
+		brazos(56, REPOSO, 0, 0, 8);
+		fiesta(t, 80);
+	}
+
+	private static void fiesta(int t, int tics) {
+		fiestaHasta = t + tics;
+		brillito.modelo("ivy/brillito_fiesta");
+		luego(tics, () -> brillito.modelo("ivy/brillito"));
+	}
+
+	// --- Cada dos tics -------------------------------------------------------------------------------
+
+	static void tick(ServerLevel n, int t) {
+		if (nivel != n) {
+			return;
+		}
+		if (t % 20 == 0) {
+			boolean hay = n.isPositionEntityTicking(BlockPos.containing(x, y, z)) && n.players().stream().anyMatch(j -> j.distanceToSqr(x, y, z) < APARECE * APARECE);
+			if (!hay || PIEZAS.stream().anyMatch(Entity::isRemoved)) {
+				desmontar();
+			}
+			if (hay && PIEZAS.isEmpty()) {
+				montar();
+			}
+		}
+		if (PIEZAS.isEmpty()) {
+			return;
+		}
+		for (int i = 0; i < PASOS.size(); i++) {
+			if (PASOS.get(i).cuando <= t) {
+				PASOS.remove(i--).que.run();
+			}
+		}
+		if (t % 34 == 0) {
+			aire = !aire;
+			if (ocupadaHasta <= t) {
+				pose(34);
+			}
+		}
+		if (t % (fiestaHasta > t ? 4 : 12) == 0) {
+			volar(t, fiestaHasta > t ? 4 : 12);
+		}
+		if (t % 4 == 0) {
+			atender(t);
+		}
+		if (t % 10 == 0) {
+			tratar(t);
+		}
+		if (t % 40 == 0 && nivel.getRandom().nextBoolean()) {
+			double a = Math.toRadians(giro);
+			double lado = nivel.getRandom().nextDouble() * 3 - 1.5;
+			nivel.sendParticles(new DustParticleOptions(CONFETI[0], 0.6F), x + 2.3 * Math.sin(a) + lado * Math.cos(a), y + 3, z - 2.3 * Math.cos(a) + lado * Math.sin(a), 1, 0.1, 0.3, 0.1, 0);
+		}
+	}
+
+	/** A quién mira y con qué cara. */
+	private static void atender(int t) {
+		ServerPlayer cerca = null;
+		double menor = ATIENDE * ATIENDE;
+		for (ServerPlayer j : nivel.players()) {
+			double d = j.distanceToSqr(x, y, z);
+			if (d < menor && !j.isSpectator() && !j.isInvisible()) {
+				menor = d;
+				cerca = j;
+			}
+			if (d < 0.7 && Adorno.conGraficos(j) && !j.isSpectator()) {
+				// Es de aire: sin esto se podría estar dentro de ella.
+				Vec3 fuera = new Vec3(j.getX() - x, 0, j.getZ() - z).normalize().scale(0.22);
+				j.connection.send(new ClientboundSetEntityMotionPacket(j.getId(), fuera));
+			}
+		}
+		float quiere;
+		float altura;
+		if (cerca != null) {
+			quiere = (float) Math.toDegrees(Math.atan2(x - cerca.getX(), cerca.getZ() - z));
+			altura = (float) Math.toDegrees(Math.atan2(y + 1.6 - cerca.getEyeY(), Math.sqrt(menor)));
+			gestoHasta = 0;
+			float falta = Mth.wrapDegrees(quiere - cuerpo);
+			if (Math.abs(falta) > 38) {
+				cuerpo = Mth.wrapDegrees(cuerpo + falta - Math.signum(falta) * 12);
+			}
+		} else {
+			gestos(t);
+			cuerpo = Mth.wrapDegrees(cuerpo + Mth.clamp(Mth.wrapDegrees(giro - cuerpo), -12, 12));
+			quiere = cuerpo + (gestoHasta > t ? gestoGiro : 0);
+			altura = gestoHasta > t ? gestoAltura : 0;
+		}
+		quiere = Mth.wrapDegrees(cuerpo + Mth.clamp(Mth.wrapDegrees(quiere - cuerpo), -50, 50));
+		altura = Mth.clamp(altura, -30, 26);
+		if (caraHasta <= t) {
+			cara(cerca == null && nivel.isDarkOutside() ? "sueno" : "", 0);
+		}
+		for (Entity e : List.of(torso, piernas, derecho, izquierdo, brillito)) {
+			girar(e, cuerpo, 0);
+		}
+		if (Math.abs(Mth.wrapDegrees(quiere - haciaGiro)) > 2.5 || Math.abs(altura - haciaAltura) > 2.5) {
+			haciaGiro = quiere;
+			haciaAltura = altura;
+			girar(cabeza, quiere, altura);
+			girar(melena, quiere, altura * 0.3F);
+			sencilla.mirar(quiere);
+		}
+	}
+
+	private static void girar(Entity e, float yaw, float altura) {
+		e.setYRot(yaw);
+		e.setXRot(altura);
+	}
+
+	/** Lo que hace cuando no hay nadie: mira el móvil, la plaza o a Brillito, o sigue el ritmo de los cascos. */
+	private static void gestos(int t) {
+		if (t < proximoGesto || ocupadaHasta > t) {
+			return;
+		}
+		RandomSource azar = nivel.getRandom();
+		proximoGesto = t + 140 + azar.nextInt(160);
+		gestoHasta = t + 70 + azar.nextInt(50);
+		switch (azar.nextInt(5)) {
+			case 0, 1 -> {
+				gestoGiro = -14;
+				gestoAltura = 24;
+			}
+			case 2 -> {
+				gestoGiro = azar.nextBoolean() ? 38 : -38;
+				gestoAltura = -4;
+			}
+			case 3 -> {
+				gestoGiro = 48;
+				gestoAltura = 0;
+				cara("contenta", t + 60);
+			}
+			default -> {
+				gestoGiro = 0;
+				gestoAltura = 6;
+				ocupadaHasta = t + 100;
+				cara("feliz", t + 96);
+				for (int i = 0; i < 8; i++) {
+					float lado = i % 2 == 0 ? 7 : -7;
+					luego(i * 12, () -> {
+						ladeo = lado;
+						pose(10);
+						nivel.sendParticles(ParticleTypes.NOTE, x, y + 2.1, z, 1, 0.4, 0.1, 0.4, 1);
+					});
+				}
+				luego(98, () -> {
+					ladeo = 0;
+					pose(10);
+				});
+			}
+		}
+	}
+
+	/** Quién llega, quién tiene regalo y quién lo acaba de recoger. */
+	private static void tratar(int t) {
+		TRATOS.entrySet().removeIf(e -> {
+			ServerPlayer j = nivel.getServer().getPlayerList().getPlayer(e.getKey());
+			if (j != null && j.level() == nivel) {
+				return false;
+			}
+			quitarRegalo(e.getValue());
+			// Quien se ha ido del servidor vuelve a tener saludo; quien solo ha salido un momento, no.
+			return j == null;
+		});
+		for (ServerPlayer j : nivel.players()) {
+			double d = Math.sqrt(j.distanceToSqr(x, y, z));
+			if (d > DEL_REGALO * 1.3 && !TRATOS.containsKey(j.getUUID()) || !Sesion.iniciada(j)) {
+				continue;
+			}
+			Trato trato = TRATOS.computeIfAbsent(j.getUUID(), k -> new Trato());
+			boolean pendiente = Economia.pendiente(j.getUUID());
+			if (trato.pendiente && !pendiente && d < 16) {
+				felicitar(j, t);
+			}
+			trato.pendiente = pendiente;
+			if (pendiente && d < DEL_REGALO && Adorno.conGraficos(j)) {
+				if (trato.regalo == null || trato.regalo.isRemoved()) {
+					ponerRegalo(trato, j);
+				}
+				if (t % 20 == 0) {
+					trato.regalo.mover(formaRegalo(t / 20), 20);
+				}
+			} else if (!pendiente || d > DEL_REGALO * 1.2) {
+				quitarRegalo(trato);
+			}
+			if (d > 14) {
+				trato.cerca = false;
+			} else if (d < SALUDA && !trato.cerca && !j.isSpectator()) {
+				trato.cerca = true;
+				if (t - trato.saludado > ENTRE_SALUDOS) {
+					trato.saludado = t;
+					recibir(j, t, pendiente);
+				}
+			}
+		}
+	}
+
+	private static Transformation formaRegalo(int paso) {
+		return Adorno.forma(0, 2.95F + (paso % 2 == 0 ? 0.07F : -0.05F), 0, new Quaternionf().rotationY(paso % 4 * Mth.HALF_PI), paso % 2 == 0 ? 0.72F : 0.66F);
+	}
+
+	private static void ponerRegalo(Trato trato, ServerPlayer j) {
+		quitarRegalo(trato);
+		trato.regalo = new Adorno.Figura(nivel, "ivy/regalo", otro -> otro == j);
+		trato.regalo.setPos(x, y, z);
+		trato.regalo.mover(formaRegalo(0), 0);
+		trato.aviso = new Adorno.Letrero(nivel, Texto.de("&6&l¡Tu regalo!"), 200, 0, otro -> otro == j);
+		trato.aviso.setPos(x, y + 3.3, z);
+		trato.aviso.setTransformation(Adorno.forma(0, 0, 0, null, 0.8F));
+		Vida.pasajera(nivel, trato.regalo);
+		Vida.pasajera(nivel, trato.aviso);
+	}
+
+	private static void quitarRegalo(Trato trato) {
+		if (trato.regalo != null) {
+			trato.regalo.discard();
+			trato.aviso.discard();
+			trato.regalo = null;
+			trato.aviso = null;
+		}
+	}
+
+	private static void decir(ServerPlayer j, String frase) {
+		Bocadillo.decir(nivel, voz, x, y, z, frase, j);
+	}
+
+	private static void recibir(ServerPlayer j, int t, boolean pendiente) {
+		saludar(t);
+		Bocadillo.sonido(j, cabeza, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.3F);
+		String frase;
+		if (!Charla.conoce(j, voz)) {
+			frase = Charla.rellenar(voz.hola, j);
+		} else if (pendiente) {
+			frase = Charla.rellenar(Charla.una(voz.regalo, j.getRandom()), j);
+			fiesta(t, 40);
+		} else if (nivel.isDarkOutside() && j.getRandom().nextInt(3) == 0) {
+			frase = Charla.rellenar(Charla.una(voz.despierta, j.getRandom()), j);
+		} else {
+			frase = Charla.comentar(j, voz);
+		}
+		decir(j, frase);
+	}
+
+	private static void felicitar(ServerPlayer j, int t) {
+		int racha = Charla.racha(j);
+		List<String> frases = racha > 0 && racha % 30 == 0 ? voz.celebraMes : racha > 0 && racha % 7 == 0 ? voz.celebraSemana : racha >= 3 ? voz.celebraRacha : voz.celebra;
+		decir(j, Charla.rellenar(Charla.una(frases, j.getRandom()), j));
+		celebrar(t);
+		// Cuanto más larga la racha, más confeti.
+		int tandas = racha % 7 == 0 ? 5 : racha >= 3 ? 3 : 2;
+		for (int i = 0; i < tandas; i++) {
+			luego(i * 10, () -> {
+				for (int c : CONFETI) {
+					nivel.sendParticles(new DustParticleOptions(c, 1), x, y + 2.6, z, 7, 0.9, 0.5, 0.9, 0);
+				}
+			});
+		}
+	}
+
+	/** Clic sobre ella. */
 	public static void hablar(ServerPlayer jugador) {
-		String frase = FRASES.get(jugador.getRandom().nextInt(FRASES.size()));
-		jugador.sendSystemMessage(Texto.de("&d&lIvy &8» &f" + frase), true);
+		int t = jugador.level().getServer().getTickCount();
+		if (nivel != null && !PIEZAS.isEmpty()) {
+			if (ocupadaHasta <= t) {
+				cara("guino", t + 60);
+			}
+			decir(jugador, Charla.responder(jugador, voz));
+		}
 		MenuIvy.abrir(jugador);
-	}
-
-	/** Lo que sueltan los vecinos calvos si les haces clic. */
-	public static void charlar(ServerPlayer jugador) {
-		jugador.sendSystemMessage(Texto.de("&f«" + CHARLA.get(jugador.getRandom().nextInt(CHARLA.size())) + "»"), true);
 	}
 }
