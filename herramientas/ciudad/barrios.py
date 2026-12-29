@@ -301,7 +301,7 @@ for sx in (-1, 1):
 
 # Lomas: arboledas sueltas, sin tapar los carteles desde la plaza.
 azar_desde(400719)
-ma, mb = np.nonzero((loma > 2) & ~ocupado & ~mojado)
+ma, mb = np.nonzero((loma_ancha > 2) & ~ocupado & ~mojado)
 orden = list(range(len(ma)))
 rng.shuffle(orden)
 puestos = []

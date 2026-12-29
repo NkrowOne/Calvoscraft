@@ -84,13 +84,18 @@ m_pueblo = suave(np.abs(XC), 40, 52) * (1 - suave(np.abs(XC), 98, 118)) * (1 - s
 H = H * (1 - m_pueblo) + pueblo * m_pueblo
 H = P + (H - P) * suave(D, 45, 56)
 fn, fs = -54 - ZC, ZC - 74  # cuánto se ha entrado en cada loma
-ANCHO_N = 1 - suave(np.abs(XC), 70, 108)
-ANCHO_S = 1 - suave(np.abs(XC), 74, 112)
-loma_n = 21.5 * suave(fn, 0, 27) * (1 - suave(-ZC, 90, 139)) * ANCHO_N
-loma_s = 18 * suave(fs, 0, 25) * (1 - suave(ZC, 108, 140)) * ANCHO_S
-loma_n += 9 * np.exp(-(((np.abs(XC) - 84) / 17) ** 2) - ((ZC + 98) / 17) ** 2) + 5 * np.exp(-((XC / 34) ** 2) - ((ZC + 101) / 10) ** 2)
-loma_s += 9 * np.exp(-(((np.abs(XC) - 88) / 16) ** 2) - ((ZC - 104) / 15) ** 2)
-loma = loma_n + loma_s
+
+
+def dos_lomas(xa):
+    """Altura de las dos lomas; xa es la distancia al eje de la avenida."""
+    norte_ = 21.5 * suave(fn, 0, 27) * (1 - suave(-ZC, 90, 139)) * (1 - suave(xa, 70, 108))
+    sur_ = 18 * suave(fs, 0, 25) * (1 - suave(ZC, 108, 140)) * (1 - suave(xa, 74, 112))
+    norte_ += 9 * np.exp(-(((xa - 84) / 17) ** 2) - ((ZC + 98) / 17) ** 2) + 5 * np.exp(-((xa / 34) ** 2) - ((ZC + 101) / 10) ** 2)
+    sur_ += 9 * np.exp(-(((xa - 88) / 16) ** 2) - ((ZC - 104) / 15) ** 2)
+    return norte_ + sur_
+
+
+loma = dos_lomas(np.abs(XC))
 H = H + loma + fina * 5 * np.clip(loma / 12, 0, 1)
 lomas = loma > 1.5
 CN, CS = 95, 91  # altura de las repisas de los carteles
@@ -139,6 +144,11 @@ for i, j in ZONAS:
     nivel[i, j] = altura_media(i * CELDA - 16, j * CELDA - 16, 32)
 for g in GRUPOS:
     nivel[g] = altura_media(*g)
+# Las faldas de las lomas acaban antes de las calles de los lados, que así van llanas. Las parcelas conservan la altura de siempre.
+loma_ancha = loma
+loma = dos_lomas(np.where(np.abs(XC) > 80, 80 + (np.abs(XC) - 80) * 1.55, np.abs(XC)))
+H = H + loma - loma_ancha + fina * 5 * (np.clip(loma / 12, 0, 1) - np.clip(loma_ancha / 12, 0, 1))
+lomas = loma > 1.5
 H0 = H.copy()
 
 
@@ -1036,7 +1046,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "nivelar.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------

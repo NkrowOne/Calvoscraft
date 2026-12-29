@@ -115,6 +115,13 @@ for _, x0, z0, lado, g in RECINTOS:
     m = (calle | RONDA)[a:a + 4, b:b + 4]
     A[a:a + 4, b:b + 4][m] = nivel[g]
     fija[a:a + 4, b:b + 4] |= m
+# Delante de los chalés y de las canchas, a medio bloque de su suelo.
+for (x0, z0, x1, z1), n in zip(LATERALES, niveles_lat):
+    a, b = idx(98 if x0 > 0 else -102, z0 + 1)
+    trozo = (slice(a, a + 4), slice(b, b + z1 - z0 - 1))
+    m = calle[trozo] & ~fija[trozo]
+    A[trozo] = np.where(m, n - 0.5, A[trozo])
+    fija[trozo] |= m
 
 
 def allanar_ancho():
