@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -68,6 +70,8 @@ final class Ampliacion {
 	);
 	private static final int DEMASIADOS = 60;
 	private static final int MAZMORRA = 8;
+	/** Aire que tiene que haber bajo un techo de roca para tomarlo por un saliente y no por una grieta. */
+	private static final int HUECO = 5;
 	private static final String[] CARPETAS = {"region", "entities", "poi"};
 	private static final BlockState AIRE = Blocks.AIR.defaultBlockState();
 	private static final BlockState TIERRA = Blocks.DIRT.defaultBlockState();
@@ -85,6 +89,8 @@ final class Ampliacion {
 
 	/** Altura del terreno natural en cada columna antes de empezar, para que la obra se pueda retomar si se corta a medias. */
 	private final short[] alturas;
+	/** Las mismas alturas sin picos, salientes ni pozos: con ellas baja el terreno hasta la muralla. */
+	private float[] suaves;
 	private final int radio;
 	private final int norte;
 	/** Hasta dónde llegaba el dibujo con el que se hizo el mundo. */
@@ -116,9 +122,12 @@ final class Ampliacion {
 		Ampliacion a = new Ampliacion(norteViejo);
 		for (ChunkPos c : zona()) {
 			ChunkAccess chunk = nivel.getChunk(c.x(), c.z());
-			a.medir(chunk);
+			a.medir(nivel, chunk);
 			buscar(chunk, antes, hallazgos);
 		}
+		a.quitarPicos();
+		a.quitarPicos();
+		a.alisar();
 		return a;
 	}
 
@@ -156,7 +165,7 @@ final class Ampliacion {
 		return (x + this.radio) * (this.norte - this.norteViejo) + z + this.norte;
 	}
 
-	private void medir(ChunkAccess chunk) {
+	private void medir(ServerLevel nivel, ChunkAccess chunk) {
 		ChunkPos c = chunk.getPos();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int x = c.getMinBlockX(); x <= c.getMaxBlockX(); x++) {
@@ -165,9 +174,82 @@ final class Ampliacion {
 				while (y > chunk.getMinY() && !esTerreno(chunk.getBlockState(pos.set(x, y, z)))) {
 					y--;
 				}
-				this.alturas[this.indice(x, z)] = (short) y;
+				this.alturas[this.indice(x, z)] = (short) bajoSaliente(nivel, pos, y);
 			}
 		}
+	}
+
+	/** Si lo de arriba es el techo de un saliente abierto, el suelo de verdad es el de debajo. */
+	private static int bajoSaliente(ServerLevel nivel, BlockPos.MutableBlockPos pos, int techo) {
+		int hueco = 0;
+		boolean abierto = false;
+		for (int y = techo - 1; y >= Plano.SUELO - 2; y--) {
+			if (!nivel.getBlockState(pos.setY(y)).isSolid()) {
+				hueco++;
+				abierto |= nivel.getBrightness(LightLayer.SKY, pos) > 0;
+			} else if (hueco >= HUECO && abierto || hueco >= 2 * HUECO) {
+				return y;
+			} else {
+				hueco = 0;
+				abierto = false;
+			}
+		}
+		return techo;
+	}
+
+	/** Una columna muy distinta de las ocho que la rodean es un resto suelto: cuenta como ellas. */
+	private void quitarPicos() {
+		int fondo = this.norte - this.norteViejo;
+		short[] v = this.alturas.clone();
+		short[] nueve = new short[9];
+		for (int i = 0; i < v.length; i++) {
+			int k = i % fondo, n = 0;
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					int j = i + dx * fondo;
+					nueve[n++] = v[(j < 0 || j >= v.length ? i : j) + (k + dz < 0 || k + dz >= fondo ? 0 : dz)];
+				}
+			}
+			Arrays.sort(nueve);
+			if (Math.abs(v[i] - nueve[4]) > HUECO) {
+				this.alturas[i] = nueve[4];
+			}
+		}
+	}
+
+	private void alisar() {
+		float[] v = new float[this.alturas.length];
+		for (int i = 0; i < v.length; i++) {
+			v[i] = this.alturas[i];
+		}
+		v = this.pasar(v, 3, Math::min, false);
+		v = this.pasar(v, 3, Math::max, false);
+		v = this.pasar(v, 4, Float::sum, true);
+		this.suaves = this.pasar(v, 4, Float::sum, true);
+	}
+
+	/** Junta cada altura con las de alrededor, primero a lo largo y después a lo ancho. */
+	private float[] pasar(float[] v, int vecinos, FloatBinaryOperator juntar, boolean media) {
+		int fondo = this.norte - this.norteViejo;
+		for (int paso : new int[] {1, fondo}) {
+			float[] w = new float[v.length];
+			for (int i = 0; i < v.length; i++) {
+				int sitio = paso == 1 ? i % fondo : i / fondo, ultimo = (paso == 1 ? fondo : v.length / fondo) - 1;
+				float t = v[i];
+				for (int k = 1; k <= vecinos; k++) {
+					t = juntar.apply(t, v[i - Math.min(k, sitio) * paso]);
+					t = juntar.apply(t, v[i + Math.min(k, ultimo - sitio) * paso]);
+				}
+				w[i] = media ? t / (2 * vecinos + 1) : t;
+			}
+			v = w;
+		}
+		return v;
+	}
+
+	@FunctionalInterface
+	private interface FloatBinaryOperator {
+		float apply(float a, float b);
 	}
 
 	private static boolean esTerreno(BlockState b) {
@@ -224,6 +306,7 @@ final class Ampliacion {
 			ByteBuffer b = ByteBuffer.wrap(Files.readAllBytes(archivo));
 			Ampliacion a = new Ampliacion(b.getInt());
 			b.asShortBuffer().get(a.alturas);
+			a.alisar();
 			return a;
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
@@ -298,11 +381,23 @@ final class Ampliacion {
 		return y;
 	}
 
+	/** Si por encima del suelo queda el techo de un saliente. */
+	private static boolean techado(ServerLevel nivel, int x, int z, int altura) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int y = nivel.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1; y > altura + HUECO; y--) {
+			if (esTerreno(nivel.getBlockState(pos.set(x, y, z)))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private int fundir(ServerLevel nivel, int x, int z, int altura) {
 		float natural = this.natural(x, z);
 		int dibujo = sueloDelDibujo(x, z);
-		int suelo = Math.round(Mth.lerp(natural, dibujo, altura));
-		if (suelo == altura && natural > 0.85F) {
+		// Solo al final manda la altura exacta de cada columna; antes, la del conjunto.
+		int suelo = Math.round(Mth.lerp(natural, dibujo, Mth.lerp(natural * natural * natural, this.suaves[this.indice(x, z)], altura)));
+		if (Math.abs(suelo - altura) <= 1 && natural > 0.85F && !techado(nivel, x, z, altura)) {
 			return 0; // Tan cerca del borde se queda como estaba, con sus árboles.
 		}
 		int n = 0;
@@ -322,6 +417,10 @@ final class Ampliacion {
 		n += poner(nivel, pos.set(x, suelo, z), camino ? encima : sumergido ? TIERRA : natural < 0.6F || !esTerreno(cima) || cima == TIERRA || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
 		for (int y = suelo - 1; y >= Math.min(altura, suelo - 3); y--) {
 			n += poner(nivel, pos.set(x, y, z), y >= suelo - 3 ? TIERRA : PIEDRA);
+		}
+		// Bajo un saliente, el suelo nuevo no puede quedar colgado.
+		for (int y = Math.min(altura, suelo - 3) - 1; natural < 0.95F && y > mar - 30 && !nivel.getBlockState(pos.set(x, y, z)).isSolid(); y--) {
+			n += poner(nivel, pos, PIEDRA);
 		}
 		return n;
 	}
