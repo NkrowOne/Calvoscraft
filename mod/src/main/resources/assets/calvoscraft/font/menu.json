@@ -265,6 +265,150 @@
    "chars": [
     "\ue21a"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_recibo_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue21b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_recibo_01.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue21c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_recibo_02.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue21d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_recibo_10.png",
+   "height": 30,
+   "ascent": -84,
+   "chars": [
+    "\ue21e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_recibo_11.png",
+   "height": 30,
+   "ascent": -84,
+   "chars": [
+    "\ue21f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_recibo_12.png",
+   "height": 30,
+   "ascent": -84,
+   "chars": [
+    "\ue220"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio10_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue221"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio20_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue222"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio21_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue223"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio30_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue224"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio31_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue225"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio32_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue226"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio40_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue227"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio41_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue228"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio42_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue229"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_premio43_00.png",
+   "height": 46,
+   "ascent": -35,
+   "chars": [
+    "\ue22a"
+   ]
   }
  ]
 }

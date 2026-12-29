@@ -305,7 +305,6 @@
       "type": "TEXT",
       "text": [
         "<gold>Tumba de <yellow>${player}",
-        "<white>${death_cause}",
         "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
         {
           "text": "<aqua>Protegida: <white>${protection_time}",
@@ -315,7 +314,7 @@
           ]
         },
         {
-          "text": "<red>Sin protección: cualquiera puede abrirla",
+          "text": "<red>Sin protección: puedes abrirla",
           "tags": [
             "graves:if_unprotected"
           ]
@@ -449,8 +448,7 @@
     {
       "type": "TEXT",
       "text": [
-        "<gold>Tumba de <yellow>${player}",
-        "<white>${death_cause}"
+        "<gold>Tumba de <yellow>${player}"
       ],
       "text_width": 9999,
       "text_background": -1,

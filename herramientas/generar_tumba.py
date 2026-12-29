@@ -200,7 +200,7 @@ def colocacion():
     lapida = lambda n: {"item_model_transformation": "NONE", "display_item": {"id": "minecraft:paper", "count": 1, "components": {"minecraft:item_model": f"calvoscraft:tumba/{n}"}}}
     cabeza = dict(sitio=(0, 16.4, -5.4), tam=0.56, giro=(-5, 9, -5))
     texto = lambda lineas, etiquetas: pieza("TEXT", (0, 21.4, 0), 0.6, etiquetas, mira="center", text=lineas, text_width=9999, text_background=-1, text_opacity=-1, text_shadow=True, text_see_through=False, text_default_background=True, text_alignment="center", brightness={"block": 15, "sky": 15})
-    nombre, causa = "<gold>Tumba de <yellow>${player}", "<white>${death_cause}"
+    nombre = "<gold>Tumba de <yellow>${player}"
     return {"format": 0, "tick_time": 20, "elements": [
         pieza("ITEM", (0, 8, 0), 1.0, ["if_protected"], **lapida("tumba")),
         pieza("ITEM", (0, 8, 0), 1.0, ["if_unprotected"], **lapida("tumba_abierta")),
@@ -210,13 +210,13 @@ def colocacion():
         pieza("ITEM", (5.35, 5.9, -5.4), 0.42, ["item"], giro=(0, 90, 10), **objeto),
         pieza("ITEM", (-1.2, 2.1, 4.7), 0.3, ["item"], giro=(-90, 20, 0), **objeto),
         texto([
-            nombre, causa, "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
+            nombre, "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
             {"text": "<aqua>Protegida: <white>${protection_time}", "tags": ["graves:if_protected", "graves:has_protection_timer"]},
-            {"text": "<red>Sin protección: cualquiera puede abrirla", "tags": ["graves:if_unprotected"]},
+            {"text": "<red>Sin protección: puedes abrirla", "tags": ["graves:if_unprotected"]},
             {"text": "<red>Desaparecerá en <white>${break_time}", "tags": ["graves:has_breaking_timer"]},
         ], ["if_not_visual"]),
         texto(["${text_1}", "${text_2}", "${text_3}", "${text_4}"], ["if_player_made", "if_visual"]),
-        texto([nombre, causa], ["if_visual", "if_not_player_made"]),
+        texto([nombre], ["if_visual", "if_not_player_made"]),
     ]}
 
 
