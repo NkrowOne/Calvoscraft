@@ -179,6 +179,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).
 - Lo que cambie monedas por objetos tiene que guardar al jugador en el acto (`Mercado.asentar`): las monedas se guardan al momento y el inventario cada varios minutos, y un corte duplicaría cosas.
 - Lo que se crea con `Vida.pasajera` se quita cuando la ciudad se queda sin jugadores. Antes quedaba a medias y, al volver del mundo salvaje, algunos vecinos no aparecían.
+- Los nombres de los personajes se ven hasta a 16 bloques y las señales de las misiones, hasta a 32 (`Globo`), nunca a través de las paredes. El de Candela está en el frente del mostrador y su señal, encima del rótulo del puesto, porque el toldo los taparía. El nombre normal del juego, que es el que ven quienes no tienen los gráficos, sí atraviesa paredes: solo se enciende con alguien cerca (`Muneco.nombrar`).
 - El juego esconde el nombre de quien lleva a alguien montado: sin los gráficos del servidor, las señales de los vecinos los siguen sin ir montadas.
 - No pongas una zona de clic (`Interaction`) delante de bloques que también se pulsan: entre 3 y 4,5 bloques el clic no hace nada.
 

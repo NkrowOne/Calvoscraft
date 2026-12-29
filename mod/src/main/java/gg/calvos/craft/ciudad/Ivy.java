@@ -315,6 +315,9 @@ public final class Ivy {
 		if (PIEZAS.isEmpty()) {
 			return;
 		}
+		if (t % 20 == 0) {
+			sencilla.nombrar();
+		}
 		for (int i = 0; i < PASOS.size(); i++) {
 			if (PASOS.get(i).cuando <= t) {
 				PASOS.remove(i--).que.run();
