@@ -96,8 +96,6 @@ public final class Comandos {
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))
 				.then(literal("tirar").executes(c -> desdeCasa(c, (j, x) -> Calvomatica.tirar(j))))
-				.then(literal("premios").executes(c -> con(c, (j, x) -> Ventanas.premios(j))))
-				.then(literal("auras").executes(c -> con(c, (j, x) -> Ventanas.auras(j))))
 				.then(literal("aura").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, Comandos::aura))))
 		);
 		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra a ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));

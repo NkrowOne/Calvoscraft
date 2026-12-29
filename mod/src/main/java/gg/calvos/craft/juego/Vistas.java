@@ -3,12 +3,9 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.Modpack;
-import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Boceto;
-import gg.calvos.craft.ciudad.CalvosEnlaces;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -62,31 +59,12 @@ public final class Vistas {
 	}
 
 	private static void avisar(ServerPlayer j) {
-		Modpack.Estado modpack = Modpack.de(j);
-		boolean bedrock = modpack == Modpack.Estado.NO_PUEDE;
-		if (!bedrock && PaqueteRecursos.tiene(j)) {
-			// Lo ve todo bien. Si no lleva el modpack vale el recordatorio de siempre, con su mismo límite.
+		if (Modpack.de(j) != Modpack.Estado.NO_PUEDE) {
+			// En Java los gráficos son obligatorios y los muebles se ven bien; si no lleva el modpack, vale el recordatorio de siempre, con su mismo límite.
 			Bienvenida.recordarModpack(j);
-			return;
+		} else if (Economia.hoy() - Parcelas.cuenta(j.getUUID()).diaVistas >= SEMANA) {
+			Parcelas.cambiar(j.getUUID(), c -> c.diaVistas = Economia.hoy());
+			j.sendSystemMessage(Texto.aviso("&fAquí ves una versión sencilla. Con &bMinecraft Java &fsalen los muebles y la noria completos: &bminecraft.calvos.gg"));
 		}
-		if (Economia.hoy() - Parcelas.cuenta(j.getUUID()).diaVistas < SEMANA) {
-			return;
-		}
-		Parcelas.cambiar(j.getUUID(), c -> {
-			c.diaVistas = Economia.hoy();
-			if (!bedrock) {
-				// Ya se le ofrece el modpack aquí: que no le salga además el recordatorio general.
-				c.modpack = Modpack.VERSION;
-				c.diaModpack = c.diaVistas;
-			}
-		});
-		MutableComponent linea = bedrock
-			? Texto.aviso("&fAquí ves una versión sencilla. Con &bMinecraft Java &fsalen los muebles y la noria completos: &bminecraft.calvos.gg")
-			: switch (modpack) {
-				case AL_DIA -> Texto.aviso("&fTienes apagados los gráficos del servidor. Enciéndelos en &bMultijugador → Editar&f.");
-				case VIEJO -> Texto.aviso("&fEstos muebles se ven mejor con el modpack al día. ").append(Texto.enlace("&a&l[Actualizar modpack]", CalvosEnlaces.MODPACK));
-				default -> Texto.aviso("&fEstos muebles se ven mucho mejor con el modpack. ").append(Texto.enlace("&a&l[Instalar modpack]", CalvosEnlaces.MODPACK));
-			};
-		j.sendSystemMessage(linea);
 	}
 }

@@ -55,7 +55,7 @@ public final class Parcelas {
 		/** Último recordatorio del modpack: de qué versión y qué día. */
 		public String modpack;
 		public long diaModpack;
-		/** Día en que se le dijo que no está viendo todos los gráficos (ver Vistas). */
+		/** Día en que se le contó a quien viene de Bedrock que en Java se ve completo (ver Vistas). */
 		public long diaVistas;
 		/** El encargo de Ivy: de qué día es, por dónde iba la cuenta al empezar y en qué punto está. */
 		public long encargo;

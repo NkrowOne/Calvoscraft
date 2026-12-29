@@ -271,22 +271,18 @@ func (i *Instalador) quitarViejos(puestos []string) error {
 
 // ponerPerfil añade o actualiza el perfil CalvosCraft y deja todo lo demás igual. La primera vez guarda una copia.
 func (i *Instalador) ponerPerfil(ruta, version string, ahora time.Time) error {
-	antes, err := os.ReadFile(ruta)
+	todo, lista, err := leerPerfiles(ruta)
 	if err != nil {
 		return err
 	}
-	todo, lista, mio := map[string]json.RawMessage{}, map[string]json.RawMessage{}, map[string]any{}
-	if err := json.Unmarshal(bytes.TrimPrefix(antes, []byte("\ufeff")), &todo); err != nil {
-		return fallo("La lista de perfiles del lanzador está dañada. Ábrelo, ciérralo y pulsa Reintentar.")
-	}
-	if p, hay := todo["profiles"]; hay {
-		if err := json.Unmarshal(p, &lista); err != nil {
-			return err
-		}
-	}
+	mio := map[string]any{}
 	fecha := ahora.UTC().Format("2006-01-02T15:04:05.000Z")
 	p, hay := lista[perfil]
 	if !hay {
+		antes, err := os.ReadFile(ruta)
+		if err != nil {
+			return err
+		}
 		if err := escribir(ruta+".antes-de-calvoscraft", antes); err != nil {
 			return err
 		}
@@ -303,14 +299,34 @@ func (i *Instalador) ponerPerfil(ruta, version string, ahora time.Time) error {
 	if lista[perfil], err = aJSON(mio); err != nil {
 		return err
 	}
+	return escribirPerfiles(ruta, todo, lista)
+}
+
+// leerPerfiles separa los perfiles del resto del archivo del lanzador, sin interpretar nada más.
+func leerPerfiles(ruta string) (todo, lista map[string]json.RawMessage, err error) {
+	datos, err := os.ReadFile(ruta)
+	if err != nil {
+		return nil, nil, err
+	}
+	todo, lista = map[string]json.RawMessage{}, map[string]json.RawMessage{}
+	if err := json.Unmarshal(bytes.TrimPrefix(datos, []byte("\ufeff")), &todo); err != nil {
+		return nil, nil, fallo("La lista de perfiles del lanzador está dañada. Ábrelo, ciérralo y pulsa Reintentar.")
+	}
+	if p, hay := todo["profiles"]; hay {
+		err = json.Unmarshal(p, &lista)
+	}
+	return todo, lista, err
+}
+
+func escribirPerfiles(ruta string, todo, lista map[string]json.RawMessage) (err error) {
 	if todo["profiles"], err = aJSON(lista); err != nil {
 		return err
 	}
-	despues, err := aJSON(todo)
+	datos, err := aJSON(todo)
 	if err != nil {
 		return err
 	}
-	return escribir(ruta, despues)
+	return escribir(ruta, datos)
 }
 
 func aJSON(v any) ([]byte, error) {

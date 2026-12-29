@@ -5,7 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Transformation;
-import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,7 +29,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.level.Level;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -105,14 +103,6 @@ public final class Vida {
 		}
 		JsonObject maquina = Boceto.DATOS.getAsJsonObject("calvomatica");
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
-		poner(mx - 2.2, my - 2, mz, () -> {
-			Interaction i = new Interaction(EntityTypes.INTERACTION, nivel);
-			i.setWidth(6.2F);
-			i.setHeight(5.5F);
-			i.setResponse(true);
-			i.addTag(Calvomatica.ETIQUETA);
-			return i;
-		});
 		texto(nivel, mx - 4, my + 15, mz, "&6&lLA CALVOMÁTICA", 3F, null);
 		avioneta(nivel);
 		animales(nivel);
