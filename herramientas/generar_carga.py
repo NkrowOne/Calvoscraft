@@ -242,7 +242,7 @@ def guardar(imagen, archivo):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--launcher", type=Path)
+    p.add_argument("--launcher", type=Path, metavar="CARPETA", help="public/img/apertura, en el repositorio del launcher")
     a = p.parse_args()
     SALIDA.mkdir(parents=True, exist_ok=True)
     Image.fromarray(globo()).save(SALIDA / "globo.png", optimize=True)
