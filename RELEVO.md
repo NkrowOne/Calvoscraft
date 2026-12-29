@@ -69,6 +69,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - `/sethome` solo en tu parcela o fuera de la ciudad.
 - **Franja protegida**: 4 chunks (64 bloques) alrededor de la muralla, que por el norte llega ahora 120 bloques más lejos. No se puede construir ni romper, salvo tumbas y fuego (`Proteccion.FRANJA`). El límite queda en x −289 y 288, z 288 por el sur y z −409 por el norte (−289 mientras no se construya el barrio norte).
 - **`/gamemode creative`** (solo administradores, también en `/admin` → Servidor): vale en todo el servidor y se mantiene hasta que se cambie, aunque se cruce una parcela. Si se construía en una, antes se recupera el inventario. Mientras dura, el mercado no está disponible.
+- **Avisos de protección** («Esta zona es común…», «Parcela de…», «Zona protegida…»): solo al ir a colocar algo (bloques, cubos llenos, cuadros, soportes, barcas, vagonetas o huevos), y el mismo no se repite hasta pasados 5 segundos. Con la mano vacía, con una herramienta o al romper se impide sin decir nada (`Proteccion.coloca` y `Proteccion.decir`).
 - **`/construir`** (solo administradores): activa y desactiva el permiso de construir y romper en cualquier lugar. Un texto en la parte superior lo recuerda y se apaga al salir del servidor (`Construir.java`). Es una barra de jefe azul, que el paquete de recursos hace transparente: no usar ese color para una barra que deba verse.
 - `/salvaje` lleva a sitios ya generados por adelantado (hasta 12 en reserva) para no dar tirones.
 

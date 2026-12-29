@@ -153,6 +153,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Viajes.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
 			Construir.apagar(j);
+			Proteccion.olvidar(j.getUUID());
 			Noria.salir(j);
 			Misiones.salir(j);
 			Bienvenida.salir(j);
