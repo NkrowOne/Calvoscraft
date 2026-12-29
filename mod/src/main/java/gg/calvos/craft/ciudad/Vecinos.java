@@ -375,6 +375,9 @@ public final class Vecinos {
 		int t = nivel.getServer().getTickCount();
 		for (Vecino v : VECINOS) {
 			if (e == v.muneco || e == v.sencillo) {
+				if (Bocadillo.pulsado(j)) {
+					return;
+				}
 				v.mirarA(j.getX(), j.getZ());
 				v.aplicar();
 				String mision = Misiones.hablar(j, v.voz.id, Charla.conoce(j, v.voz), v.puesto != null);
@@ -386,7 +389,11 @@ public final class Vecinos {
 				} else if (v.puesto != null) {
 					Bocadillo.callar(v.voz.id, j);
 					Mercado.abrir(j);
-					LUEGO.put(j.getUUID(), new Luego(v, t + TRAS_MENU));
+					if (!Bocadillo.espera(v.voz.id, j)) {
+						LUEGO.put(j.getUUID(), new Luego(v, t + TRAS_MENU));
+					}
+				} else if (Bocadillo.espera(v.voz.id, j)) {
+					return;
 				} else {
 					decir(nivel, v, Charla.responder(j, v.voz), j, t);
 				}

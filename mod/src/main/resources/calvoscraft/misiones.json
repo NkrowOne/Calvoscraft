@@ -12,7 +12,7 @@
 			"premio": "Destello para la calva",
 			"ofrece": "Quiero fabricar la mejor cera para calvas. ¿Me echas una mano?",
 			"espera": "Tómate tu tiempo. Yo, para frotar, nunca tengo prisa.",
-			"lista": "¡Estupendo! Da gusto trabajar con gente que cumple.",
+			"lista": "¡Olé! Da gusto trabajar con gente que cumple, joder.",
 			"capitulos": [
 				{
 					"titulo": "Un paseo sin casco",
@@ -53,7 +53,7 @@
 							"tipo": "habla",
 							"con": "candela",
 							"que": "Pregunta a Candela por la miel",
-							"dice": "¿Miel? Se me ha acabado. Paco viene mucho a por miel, y yo ya no pregunto para qué. Prueba con Fermín."
+							"dice": "¿Miel? Se me ha acabado. Paco viene mucho a por miel, y prefiero no saber para qué. Prueba con Fermín."
 						},
 						{
 							"tipo": "habla",
@@ -82,7 +82,7 @@
 							"tipo": "habla",
 							"con": "tono",
 							"que": "Pide café a Toño",
-							"dice": "¿Café para untarlo en una calva? He servido cosas peores. Toma, un termo lleno, y no me cuentes más."
+							"dice": "¿Café para untarlo en una calva? Joder con Paco. Toma, un termo lleno, y no me cuentes más, que luego me lo imagino."
 						}
 					]
 				},
@@ -107,9 +107,9 @@
 		"maruja": {
 			"corto": "Maruja",
 			"premio": "Rulos de peluquera",
-			"ofrece": "Mi peluquería se va a pique. No te rías y ayúdame.",
-			"espera": "Te espero aquí. Total, clientes no van a venir.",
-			"lista": "¡Olé! Eres lo mejor que ha entrado por mi puerta este año.",
+			"ofrece": "Mi peluquería se va a la mierda. No te rías y ayúdame.",
+			"espera": "Te espero aquí. Total, clientes no va a entrar ni uno, joder.",
+			"lista": "¡Hostias, qué apaño! Lo mejor que ha entrado por mi puerta.",
 			"capitulos": [
 				{
 					"titulo": "Pan para Maruja",
@@ -124,7 +124,7 @@
 				},
 				{
 					"titulo": "Consulta con la almohada",
-					"pide": "Necesito una idea para atraer clientes. Dicen que las mejores llegan en la cama. Duerme una noche y me cuentas.",
+					"pide": "Necesito una idea para atraer clientes, joder. Dicen que las mejores llegan en la cama. Duerme una noche y me cuentas.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -142,7 +142,7 @@
 							"tipo": "habla",
 							"con": "iker",
 							"que": "Pide a Iker algo que peinar",
-							"dice": "¿Algo para peinar? Tengo una cuerda de saltar con flecos. ¡Y mucho pelo en el pecho, pero eso no se toca!"
+							"dice": "¿Algo para peinar? Tengo una cuerda de saltar con flecos. ¡Y pelo en el pecho para hacer una alfombra, joder, pero eso no se toca!"
 						}
 					]
 				},
@@ -154,7 +154,7 @@
 							"tipo": "habla",
 							"con": "fermin",
 							"que": "Habla con Fermín",
-							"dice": "¿Mi barba? Me la recorto yo solo, con el cuchillo del pescado. ¿Tanto se nota?"
+							"dice": "¿Mi barba? Me la recorto yo solo, con el cuchillo del pescado. ¿Tanto se nota, joder?"
 						},
 						{
 							"tipo": "habla",
@@ -171,13 +171,13 @@
 								"Ganas de trabajar",
 								"Un barco de pesca"
 							],
-							"falla": "Eso no me sirve de nada. Piensa en su barba y en su bigote."
+							"falla": "¡Que no, coño! Piensa en su barba y en su bigote."
 						}
 					]
 				},
 				{
 					"titulo": "La nueva peluquería",
-					"pide": "Mañana abro una peluquería de barbas y bigotes. Necesito lana para hacer toallas y unas tijeras nuevas.",
+					"pide": "¡Mañana abro una peluquería de barbas y bigotes, con dos cojones! Necesito lana para hacer toallas y unas tijeras nuevas.",
 					"entrega": [
 						{
 							"que": "Bloques de lana blanca",
@@ -198,7 +198,7 @@
 			"premio": "Boina de jubilado",
 			"ofrece": "Estoy haciendo un banco. Ayúdame, pero no me digas cómo se hace.",
 			"espera": "Tú sigue, que yo vigilo. Alguien tiene que mandar, joder.",
-			"lista": "Buen trabajo. No lo cuentes, que tengo una reputación.",
+			"lista": "Está bien hecho, me cago en la leche. No lo cuentes por ahí.",
 			"capitulos": [
 				{
 					"titulo": "Inspector de obras",
@@ -215,7 +215,7 @@
 				},
 				{
 					"titulo": "En busca de un modelo",
-					"pide": "Quiero ver cómo son los asientos de los demás, para criticarlos. Visita el hotel y la escuela y cuéntame.",
+					"pide": "Quiero ver los asientos de los demás, para ponerlos a parir. Visita el hotel y la escuela y cuéntame.",
 					"pasos": [
 						{
 							"tipo": "visita",
@@ -249,7 +249,7 @@
 				},
 				{
 					"titulo": "El banco cojea",
-					"pide": "Mi banco se mueve y yo no me equivoco nunca. Pide a Nuria el nivel, comprueba si está recto y dame la razón.",
+					"pide": "Mi banco se mueve y yo no me equivoco nunca, cojones. Pide a Nuria el nivel, comprueba si está recto y dame la razón.",
 					"pasos": [
 						{
 							"tipo": "habla",
@@ -272,7 +272,7 @@
 				},
 				{
 					"titulo": "Los últimos detalles",
-					"pide": "Al banco solo le faltan los clavos y un cojín. Tráeme hierro y lana. Lo del cojín es para un amigo.",
+					"pide": "Al banco solo le faltan los clavos y un cojín. Tráeme hierro y lana. El cojín es para un amigo, cojones.",
 					"entrega": [
 						{
 							"que": "Pepitas de hierro",
@@ -303,7 +303,7 @@
 							"tipo": "habla",
 							"con": "iker",
 							"que": "Entrega la carta de Iker",
-							"dice": "¡Una carta de mi madre! Dice que coma más. ¡Si desayuno seis huevos, joder!"
+							"dice": "¡Una carta de mi madre! Dice que me ve flojo. ¡Flojo, yo! ¡Me cago en todo, si levanto a don Anselmo con una mano!"
 						},
 						{
 							"tipo": "habla",
@@ -351,7 +351,7 @@
 							"tipo": "habla",
 							"con": "pura",
 							"que": "Pide consejo a la abuela Pura",
-							"dice": "¿Alguien con mucho pelo? Mira en la plaza, cielo, bajo la cúpula. Y dile a Chema que se compre unas gafas."
+							"dice": "¿Alguien con mucho pelo? Mira en la plaza, cielo, bajo la cúpula. Y dile a Chema que se compre unas gafas, que no ve tres en un burro."
 						}
 					],
 					"entrega": [
@@ -496,7 +496,7 @@
 			"premio": "Bigote de camarero",
 			"ofrece": "Busco la receta del café perfecto. ¿Me ayudas?",
 			"espera": "Tranquilidad. Lo bueno se hace despacio y con la leche caliente.",
-			"lista": "¡Muchas gracias! Te has ganado el respeto de este bigote.",
+			"lista": "¡De puta madre! Te has ganado el respeto de este bigote.",
 			"capitulos": [
 				{
 					"titulo": "Ingredientes para el café",
@@ -516,7 +516,7 @@
 				},
 				{
 					"titulo": "La primera prueba",
-					"pide": "Ya he hecho un primer café y necesito a alguien que lo pruebe. Da una taza a Chema y otra a Berto. Si se desmayan, me avisas.",
+					"pide": "Ya he hecho un primer café y necesito a alguien que lo pruebe. Da una taza a Chema y otra a Berto. Si se caen redondos, me avisas.",
 					"pasos": [
 						{
 							"tipo": "habla",
@@ -548,7 +548,7 @@
 				},
 				{
 					"titulo": "El ingrediente que falta",
-					"pide": "El café de mi madre llevaba algo más y no recuerdo qué era. Pregunta a Fermín, que la conocía bien. No sé cómo de bien.",
+					"pide": "El café de mi madre llevaba algo más y no recuerdo qué era. Pregunta a Fermín, que la conocía bien. Demasiado bien, el cabrón.",
 					"pasos": [
 						{
 							"tipo": "habla",
@@ -566,7 +566,7 @@
 				},
 				{
 					"titulo": "El café perfecto",
-					"pide": "Ya conozco la receta completa del café de mi madre. Tráeme leche, miel y cacao, y te haré llorar de gusto.",
+					"pide": "Ya conozco la receta completa del café de mi madre. Tráeme leche, miel y cacao, y vas a llorar de gusto, joder.",
 					"entrega": [
 						{
 							"que": "Cubos de leche",
@@ -613,7 +613,7 @@
 							"tipo": "habla",
 							"con": "maruja",
 							"que": "Habla a Maruja de la planta",
-							"dice": "¿Una planta con pelo? ¿En esta ciudad? ¡Me cago en la leche, voy a por el peine!"
+							"dice": "¿Una planta con pelo? ¿En esta puta ciudad? ¡Hostias, que nadie la toque! ¡Voy a por el peine!"
 						}
 					]
 				},
@@ -704,7 +704,7 @@
 							"tipo": "habla",
 							"con": "nuria",
 							"que": "Pregunta a Nuria por la noria",
-							"dice": "Es una noria, coño. Da vueltas y no se cansa. Dile a Iker que deje de gritarle, que la gente se baja."
+							"dice": "Es una noria, coño. Da vueltas y no se cansa. Dile a Iker que deje de gritarle, que me acojona a los clientes."
 						},
 						{
 							"tipo": "noria",
@@ -757,7 +757,7 @@
 			"premio": "Gorro de papel de plata",
 			"ofrece": "Investigo la avioneta que vuela sobre la ciudad. Ayúdame.",
 			"espera": "Te espero aquí. Si no me ves, es que me escondo muy bien.",
-			"lista": "Misión cumplida. Ahora olvídalo todo.",
+			"lista": "Misión cumplida. Ahora olvídalo todo. Y a mí, el primero.",
 			"capitulos": [
 				{
 					"titulo": "La avioneta sospechosa",
@@ -849,7 +849,7 @@
 			"premio": "Casco de obra",
 			"ofrece": "Arreglo la noria, pero tengo vértigo. Como te rías, cobras.",
 			"espera": "Te espero aquí abajo, en el suelo, como Dios manda.",
-			"lista": "¡De lujo! Así da gusto, y no con los manazas de siempre.",
+			"lista": "¡De lujo, joder! Y no como los manazas de siempre.",
 			"capitulos": [
 				{
 					"titulo": "Un ruido en la noria",
@@ -903,7 +903,7 @@
 				},
 				{
 					"titulo": "Una bufanda para subir",
-					"pide": "Arriba hace un frío de narices y ya no me quedan más excusas. Encarga una bufanda a la abuela Pura y trae la lana.",
+					"pide": "Arriba hace un frío de cojones y ya no me quedan más excusas. Encarga una bufanda a la abuela Pura y trae la lana.",
 					"pasos": [
 						{
 							"tipo": "habla",
@@ -922,7 +922,7 @@
 				},
 				{
 					"titulo": "El gran día",
-					"pide": "Hoy subo a la noria aunque me muera. Monta tú antes durante 40 segundos, para que yo vea que nadie se mata.",
+					"pide": "Hoy subo a la puta noria aunque me muera. Monta tú antes durante 40 segundos, para que yo vea que nadie se mata.",
 					"pasos": [
 						{
 							"tipo": "noria",
@@ -936,7 +936,7 @@
 		"fermin": {
 			"corto": "Fermín",
 			"premio": "Gorro de pescador",
-			"ofrece": "Hay un pez en la fuente y nadie me cree. ¿Me ayudas?",
+			"ofrece": "Hay un pez en la fuente y nadie me cree, coño. ¿Me ayudas?",
 			"espera": "Paciencia. Yo llevo nueve años con la caña en la mano.",
 			"lista": "¡Muchas gracias! Eso ha sido una buena captura.",
 			"capitulos": [

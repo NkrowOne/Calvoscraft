@@ -706,6 +706,9 @@ public final class Ivy {
 
 	/** Clic sobre ella. */
 	public static void hablar(ServerPlayer jugador) {
+		if (Bocadillo.pulsado(jugador)) {
+			return;
+		}
 		int t = jugador.level().getServer().getTickCount();
 		if (nivel != null && !PIEZAS.isEmpty()) {
 			if (destino != null) {
@@ -725,8 +728,9 @@ public final class Ivy {
 			decir(jugador, Charla.rellenar(mision, jugador));
 			return;
 		}
+		boolean espera = Bocadillo.espera(voz.id, jugador);
 		MenuIvy.abrir(jugador);
-		if (nivel != null && !PIEZAS.isEmpty()) {
+		if (!espera && nivel != null && !PIEZAS.isEmpty()) {
 			decir(jugador, Charla.responder(jugador, voz));
 		}
 	}
