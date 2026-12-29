@@ -1,0 +1,5 @@
+{
+  "malilib.gui.tooltip.lore.is_age_locked": "§6Edad bloqueada§r",
+  "malilib.gui.tooltip.lore.is_baby": "§dCría§r",
+  "malilib.message.error.failed_to_create_writeable_directory": "No se ha podido crear una carpeta en la que escribir\n  §e«%s»§r"
+}

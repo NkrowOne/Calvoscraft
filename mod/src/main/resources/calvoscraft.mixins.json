@@ -13,7 +13,17 @@
     "ModNameProviderMixin",
     "ModIdHelperMixin",
     "RecipeBookmarkElementMixin",
-    "HealthElementMixin"
+    "HealthElementMixin",
+    "EmotecraftDonativosMixin",
+    "SodiumAvisoMixin",
+    "SodiumDonativosMixin",
+    "TextosFijosMixin",
+    "XaeroDatosMixin",
+    "XaeroDimensionMixin",
+    "XaeroMapaMixin",
+    "XaeroPerfilMixin",
+    "XaeroTeclaMixin",
+    "ClientLanguageMixin"
   ],
   "server": [
     "AbstractProviderMixin",

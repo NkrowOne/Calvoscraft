@@ -1,0 +1,18 @@
+{
+  "fabric-registry-sync-v0.missing-entries.description": "Falta parte del contenido que se usaba en este mundo. Cuando el juego intente cargarlo, se perderá y solo podrás recuperarlo con una versión anterior del mundo. Suele ocurrir al quitar mods que usabas en él o cambiarlos de versión. Más abajo puedes ver qué falta.",
+  "fabric-registry-sync-v0.missing-entries.details.missing_for_namespace": "%s elementos del espacio de nombres «%s»:",
+  "fabric-registry-sync-v0.missing-entries.details.missing_for_namespace.entry": " - %s",
+  "fabric-registry-sync-v0.missing-entries.details.missing_for_namespace.too_many": "Y %d más...",
+  "fabric-registry-sync-v0.missing-entries.details.missing_registry": "Faltan registros de contenido.",
+  "fabric-registry-sync-v0.missing-entries.details.missing_registry.entry": " - %s",
+  "fabric-registry-sync-v0.missing-entries.details.missing_registry_entry": "Faltan elementos en los registros «%s» (%s en total).",
+  "fabric-registry-sync-v0.missing-entries.details.title": "Detalles del contenido que falta",
+  "fabric-registry-sync-v0.missing-entries.invalid_file": "No se ha podido leer el archivo con los datos de los registros. Puede estar dañado o bloqueado por otro proceso. Por eso no se puede saber si el mundo es compatible con esta instalación de Minecraft.",
+  "fabric-registry-sync-v0.missing-entries.title": "Falta contenido",
+  "fabric-registry-sync-v0.missing-entries.unsupported_version": "El archivo con los datos de los registros se escribió con una versión incompatible. Puede que parte de la información se pierda o se ignore.",
+  "fabric-registry-sync-v0.unknown-registry.footer": "Y %d más...",
+  "fabric-registry-sync-v0.unknown-registry.subtitle.1": "Suele ocurrir cuando los mods del jugador y los del servidor no coinciden.",
+  "fabric-registry-sync-v0.unknown-registry.subtitle.2": " Consulta el registro del juego para más información.\nEstos registros no existen en tu juego:\n\n",
+  "fabric-registry-sync-v0.unknown-registry.title.plural": "Se han recibido %d registros que tu juego no conoce.\n",
+  "fabric-registry-sync-v0.unknown-registry.title.singular": "Se ha recibido un registro que tu juego no conoce.\n"
+}
