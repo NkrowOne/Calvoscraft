@@ -5,4 +5,4 @@
 - `servidor.sh` reinicia el servidor de pruebas y espera a que arranque (registro en `srv/out.log`).
 - `rcon.py "orden"` manda órdenes por RCON (contraseña de pruebas `x`).
 - `cliente.sh NICK CARPETA` abre un cliente bajo Xvfb (hace falta `mesa-vulkan-drivers`; usa un nick que no exista en Mojang).
-- `ordenes.sh CARPETA [segundos] <<< "orden"` maneja el cliente: conecta, cmd, chat, espera, foto, mira, hud, cierra, anda, para, donde, bloque, rompe, usa, pega, hueco, mano, inv, fin.
+- `ordenes.sh CARPETA [segundos] <<< "orden"` maneja el cliente. Órdenes: anda, bloque, boton, chat, cierra, cmd, conecta, donde, escribe, espera, fin, foto, hud, hueco, inv, mano, mira, para, pega, rompe, usa, ventana.

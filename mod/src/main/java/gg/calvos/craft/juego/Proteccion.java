@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.ciudad.Ivy;
+import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -157,6 +158,12 @@ public final class Proteccion {
 			if (e.entityTags().contains(Calvomatica.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Ventanas.calvomatica(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
+			if (e.entityTags().contains(Noria.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
+					Noria.subir(sp);
 				}
 				return InteractionResult.SUCCESS;
 			}

@@ -1,5 +1,6 @@
 package gg.calvos.craft;
 
+import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
@@ -8,6 +9,7 @@ import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Proteccion;
@@ -53,6 +55,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Proteccion.registrar();
 		Combate.registrar();
 		Discord.registrar();
+		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
@@ -60,20 +63,26 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+			Noria.desmontarTodos(s.overworld());
 			Calvomatica.cerrar(null);
 			Vaciado.terminar(s.overworld());
 			Discord.ivy("🔧 El servidor se apaga");
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(s -> Discord.cerrar());
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			IvyChat.cerrar();
+			Discord.cerrar();
+		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			Vaciado.tick(s.overworld());
 			Portales.tick(s);
 			Acceso.tick(s);
 			Bienvenida.tick(s);
 			Vida.tick(s.overworld());
+			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> {
+			Noria.salir(red.player);
 			Bienvenida.salir(red.player);
 			Calvomatica.cerrar(red.player.getUUID());
 			Acceso.olvidar(red.player.getUUID());

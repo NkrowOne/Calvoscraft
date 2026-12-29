@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 public final class Combate {
 	private static final int TICKS = 15 * 20;
 	private static final Set<String> HUIDAS = Set.of(
-		"spawn", "ciudad", "parcela", "p", "salvaje", "home", "tpa", "tpahere", "tpaccept", "back", "warp", "rtp", "calvomatica"
+		"spawn", "ciudad", "parcela", "p", "salvaje", "home", "tpa", "tpahere", "tpaccept", "back", "warp", "rtp", "calvomatica", "noria"
 	);
 	private static final Map<UUID, Integer> HASTA = new HashMap<>();
 

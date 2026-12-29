@@ -4,32 +4,40 @@
 
 # CalvosCraft
 
-Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia, parcelas, voz por cercanía y supervivencia. Se entra con Minecraft de Java normal, con cuenta comprada o sin ella, y desde Bedrock (móvil, consola y Windows).
+Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia, parcelas, economía, premios, voz por cercanía y supervivencia. Se entra con Minecraft normal, con cuenta comprada o sin ella, y también desde Bedrock (móvil, consola y Windows).
+
+<p align="center"><img src="web/publico/fotos/01-la-plaza.webp" width="720" alt="La plaza de CalvosCraft" /></p>
 
 ## Ponerlo en Skyway
 
 1. Crea un servicio desde este repositorio. Usa el `Dockerfile` de la raíz, sin más ajustes de construcción.
 2. **Volumen** montado en `/data`. Ahí están el mundo y las cuentas: sin él se pierde todo en cada despliegue.
 3. **Memoria**: 6144 MB. **Margen al parar**: 120 segundos.
-4. **Puertos**:
-   - 25565 TCP: Java. Es el único imprescindible.
-   - 24454 UDP: chat de voz.
-   - 19132 TCP y UDP: Bedrock. Hacen falta los dos.
-5. **Variables**:
+4. **Puerto**: 25565 TCP, publicado también como 25565.
+5. **Puertos adicionales** (en «Dirección interna»), y ábrelos en el cortafuegos de la máquina:
+
+| Puerto | Para qué |
+|---|---|
+| 19132 TCP y 19132 UDP | Bedrock: hacen falta los dos |
+| 24454 UDP | Chat de voz |
+
+6. **Variables**:
 
 | Variable | Valor |
 |---|---|
 | `EULA` | `true` si aceptas las [condiciones de Minecraft](https://aka.ms/MinecraftEULA). Obligatoria |
 | `ADMINS` | Tu nick. Varios, separados por comas |
+| `IP_PUBLICA` | Para Bedrock: la IP de la máquina, con números |
 | `DISCORD_WEBHOOK_URL` | Opcional: canal al que contar quién entra, el chat y las muertes |
-| `BEDROCK_DIRECCION` | Solo si Bedrock no conecta: `ip:puerto` públicos del 19132 UDP |
+| `DISCORD_BOT_TOKEN` y `DISCORD_CHANNEL_ID` | Opcionales: para que lo que se escriba en un canal de Discord salga también en el chat del juego |
+| `IVY_API_URL` e `IVY_API_KEY` | Opcionales: por si quieres conectar a Ivy en el chat del juego con una IA externa (sin ellas, Ivy ya responde sola en español) |
 | `MEMORIA_JAVA_MB` | Opcional: solo si cambias la memoria del servicio |
 
-6. Despliega. Está listo cuando sale `CalvosCraft listo` en el registro.
+7. Despliega. Está listo cuando sale `CalvosCraft listo` en el registro.
 
 Pon en `ADMINS` solo cuentas compradas: un nick sin comprar es de quien lo registre primero. Quitar un nick de la lista no le quita el permiso; para eso, `/deop Nick`.
 
-Si Skyway publica Bedrock en otro número, `BEDROCK_PUERTO` cambia el de dentro (TCP y UDP), `BEDROCK_PUERTO_UDP` solo el de UDP y `BEDROCK_MODO` la forma de conectar. Detalles en [servidor/BEDROCK.md](servidor/BEDROCK.md).
+La web es otro servicio del mismo repositorio, con `web/Dockerfile` ([instrucciones](web/LEEME.md)). Más sobre Bedrock en [servidor/BEDROCK.md](servidor/BEDROCK.md).
 
 ## Ponerlo con Docker
 
@@ -39,7 +47,7 @@ docker compose up -d --build
 docker compose logs -f
 ```
 
-Abre en el router 25565 TCP, 24454 UDP y 19132 TCP y UDP.
+Abre en el router 25565 TCP, 19132 TCP y UDP, y 24454 UDP.
 
 ## Dar órdenes
 
@@ -53,7 +61,7 @@ El servidor se reinicia solo cada día a las 06:00. `/stop` también lo reinicia
 
 ### Generar el mapa por adelantado (opcional)
 
-Explorar va más suelto, pero tarda y ocupa disco. Está apagado; se lanza una vez, con el radio en bloques:
+Explorar va más suelto, pero tarda y ocupa disco. Se lanza una vez, con el radio en bloques:
 
 ```bash
 docker exec calvoscraft orden "chunky radius 2000"
@@ -72,12 +80,17 @@ Si se reinicia a medias, sigue con `chunky continue`.
 
 Si un despliegue pisa un archivo de configuración cambiado a mano, el anterior queda en `/data/config-anterior`.
 
+Nunca borres `/data/mods` ni `/data/config/floodgate`: ahí están los permisos y las claves.
+
 Haz copias del volumen de vez en cuando, y siempre antes de actualizar Minecraft: un mundo actualizado no vuelve atrás.
 
 ## Dónde está cada cosa
 
-- `mod/`: el mod propio (ciudad, parcelas, menú).
+- `mod/`: el mod propio (ciudad, parcelas, economía, Calvomática, menús).
+- `herramientas/`: los programas que construyen la ciudad y dibujan los gráficos.
 - `mods/`: lista de mods con versiones fijas. En el repositorio no hay jars de terceros.
 - `servidor/config/`: configuración de los mods.
 - `despliegue/`: arranque, comprobación de salud y ajustes del servidor.
 - `modpack/`: paquete opcional para jugadores, con voz, mapa y mejor rendimiento.
+- `RELEVO.md`: qué está hecho, qué falta y cómo seguir.
+- `web/`: la página con la dirección, las fotos y la descarga del modpack.

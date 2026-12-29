@@ -61,6 +61,7 @@ memoria() {
 # Espera a que el servidor responda y entonces da permiso de administrador a ADMINS.
 # Si Minecraft falla al arrancar (por ejemplo, LuckPerms no ha podido bajar sus librerías) se queda
 # colgado sin cerrarse: aquí se cierra para que el alojamiento lo vuelva a intentar.
+# Después sigue comprobando que conteste.
 vigilar() {
 	local n
 	sleep 20
@@ -73,6 +74,16 @@ vigilar() {
 	done
 	for n in ${ADMINS//,/ }; do
 		if [[ $n =~ ^[A-Za-z0-9_]{3,16}$ ]]; then orden "op $n"; fi
+	done
+	# Si lleva cinco minutos sin contestar, está colgado: se cierra para que vuelva a arrancar solo.
+	local fallos=0
+	while sleep 30 && kill -0 $java 2>/dev/null; do
+		if salud >/dev/null 2>&1; then fallos=0; else fallos=$((fallos + 1)); fi
+		if (( fallos >= 10 )); then
+			decir "El servidor lleva cinco minutos sin contestar. Lo cierro para que arranque de nuevo."
+			kill -KILL $java
+			return
+		fi
 	done
 }
 
@@ -106,11 +117,8 @@ OPCIONES=(
 	-XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent
 	-XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
 )
-# Bedrock (ver servidor/BEDROCK.md)
-[[ -z ${BEDROCK_PUERTO:-} ]] || OPCIONES+=("-DgeyserUdpPort=$BEDROCK_PUERTO")
-[[ -z ${BEDROCK_PUERTO_UDP:-} ]] || OPCIONES+=("-DgeyserWebrtcPort=$BEDROCK_PUERTO_UDP")
-[[ -z ${BEDROCK_DIRECCION:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$BEDROCK_DIRECCION")
-[[ -z ${BEDROCK_MODO:-} ]] || OPCIONES+=("-DgeyserSignalingMode=$BEDROCK_MODO")
+# Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
+[[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")
 
 while (( ! parar )); do
 	ajustar
