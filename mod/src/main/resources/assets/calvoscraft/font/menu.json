@@ -1,0 +1,270 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_00.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue200"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_01.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue201"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_02.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue202"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_10.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue203"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_11.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue204"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_12.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue205"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_20.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue206"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_21.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue207"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_22.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue208"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_30.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue209"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_31.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue20a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_ivy_32.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue20b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_recoger_00.png",
+   "height": 18,
+   "ascent": -41,
+   "chars": [
+    "\ue20c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_recoger_01.png",
+   "height": 18,
+   "ascent": -41,
+   "chars": [
+    "\ue20d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_vuelve_00.png",
+   "height": 18,
+   "ascent": -41,
+   "chars": [
+    "\ue20e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_vuelve_01.png",
+   "height": 18,
+   "ascent": -41,
+   "chars": [
+    "\ue20f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso0_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue210"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso1_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue211"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso2_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue212"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso3_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue213"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso4_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue214"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso5_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue215"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso6_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue216"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso7_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue217"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso8_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue218"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso9_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue219"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/menu_progreso10_00.png",
+   "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue21a"
+   ]
+  }
+ ]
+}

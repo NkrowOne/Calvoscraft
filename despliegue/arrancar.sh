@@ -11,6 +11,13 @@ if [[ ${EULA:-} != [Tt][Rr][Uu][Ee] ]]; then
 	exit 1
 fi
 
+# Un volumen sin nombre (o ninguno) se queda atrás en el siguiente despliegue, con el mundo dentro.
+sin_volumen() {
+	local raiz
+	raiz=$(awk -v d=$D '$5 == d {r = $4} END {print r}' /proc/self/mountinfo)
+	[[ -z $raiz || $raiz =~ /volumes/[0-9a-f]{64}/_data$ ]]
+}
+
 # El juego no necesita ser administrador del contenedor: solo se usa para quedarse con el volumen.
 if [[ $(id -u) == 0 ]]; then
 	[[ -z $(find $D ! -user 1000 -print -quit) ]] || chown -R 1000:1000 $D
@@ -118,6 +125,12 @@ OPCIONES=(
 
 # Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
 [[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")
+
+if sin_volumen; then
+	OPCIONES+=(-Dcalvoscraft.sinVolumen=true)
+	decir "AVISO: /data NO ESTÁ EN UN VOLUMEN. El mundo, las parcelas y las cuentas se PERDERÁN en el próximo despliegue."
+	decir "AVISO: en Skyway, Ajustes del servicio > Volúmenes persistentes > añade /data y vuelve a desplegar."
+fi
 
 while (( ! parar )); do
 	ajustar

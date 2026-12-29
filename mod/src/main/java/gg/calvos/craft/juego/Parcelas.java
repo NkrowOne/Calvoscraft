@@ -10,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -21,6 +22,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -46,6 +48,14 @@ public final class Parcelas {
 		public int sinOro;
 		public Set<String> auras = new TreeSet<>();
 		public String aura;
+		/** Monedas regaladas a otros en {@link #diaEnvio}. */
+		public int enviadas;
+		public long diaEnvio;
+		/** El encargo de Ivy: de qué día es, por dónde iba la cuenta al empezar y en qué punto está. */
+		public long encargo;
+		public int encargoBase;
+		public boolean encargoAvisado;
+		public boolean encargoCobrado;
 	}
 
 	private static final class Datos {
@@ -59,16 +69,18 @@ public final class Parcelas {
 	}
 
 	private static Datos datos = new Datos();
+	private static final int COPIAS = 14;
 	private static Path archivo;
 
 	private Parcelas() {
 	}
 
-	public static void cargar(MinecraftServer servidor) {
+	/** @return si el mundo se estrena ahora */
+	public static boolean cargar(MinecraftServer servidor) {
 		archivo = servidor.getWorldPath(LevelResource.ROOT).resolve("calvoscraft/datos.json");
 		datos = new Datos();
 		if (!Files.exists(archivo)) {
-			return;
+			return true;
 		}
 		// Si el archivo está dañado, arrancar en blanco regalaría las parcelas de todos: mejor no arrancar.
 		try (Reader r = Files.newBufferedReader(archivo)) {
@@ -78,7 +90,27 @@ public final class Parcelas {
 			}
 			datos = leidos;
 		} catch (IOException | RuntimeException e) {
-			throw new IllegalStateException("No se puede leer " + archivo + "; restaura una copia antes de arrancar", e);
+			throw new IllegalStateException("No se puede leer " + archivo + "; restaura una de las que hay en la carpeta copias antes de arrancar", e);
+		}
+		copiar();
+		return false;
+	}
+
+	/** Una copia por día de quién tiene qué, por si algún día hay que volver atrás. */
+	private static void copiar() {
+		Path carpeta = archivo.resolveSibling("copias");
+		try {
+			Files.createDirectories(carpeta);
+			Files.copy(archivo, carpeta.resolve("datos-" + LocalDate.now() + ".json"), StandardCopyOption.REPLACE_EXISTING);
+			List<Path> copias;
+			try (Stream<Path> s = Files.list(carpeta)) {
+				copias = s.sorted(Comparator.reverseOrder()).toList();
+			}
+			for (Path vieja : copias.subList(Math.min(COPIAS, copias.size()), copias.size())) {
+				Files.delete(vieja);
+			}
+		} catch (IOException e) {
+			CalvosCraft.LOG.error("No se ha podido hacer la copia diaria de las parcelas", e);
 		}
 	}
 
@@ -112,6 +144,24 @@ public final class Parcelas {
 
 	public static boolean libre(Plano.Parcela p) {
 		return !datos.parcelas.containsKey(p.id()) && !Vaciado.enMarcha(p);
+	}
+
+	/** Por qué este jugador no puede quedarse esta parcela ahora mismo, o null si puede. */
+	public static String pega(UUID jugador, Plano.Parcela p) {
+		if (!libre(p)) {
+			return "&fEsta parcela no está libre.";
+		}
+		Plano.Tamano t = p.tamano();
+		Plano.Tamano toca = siguiente(jugador);
+		if (toca == null) {
+			return "&fYa tienes las tres parcelas. ¡A construir!";
+		}
+		if (t != toca) {
+			return t.ordinal() < toca.ordinal() || de(jugador).stream().anyMatch(q -> q.tamano() == t)
+				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta es " + t.nombre + ": antes consigue la " + toca.nombre + ".";
+		}
+		int falta = t.precio - cuenta(jugador).monedas;
+		return falta > 0 ? "&fTe faltan &e" + falta + " monedas &fpara una " + t.nombre + ". Ivy te da más cada día en la plaza." : null;
 	}
 
 	public static Plano.Parcela primeraLibre(Plano.Tamano t) {
@@ -148,6 +198,10 @@ public final class Parcelas {
 		}
 		guardar();
 		return estaba;
+	}
+
+	public static List<String> amigos(UUID dueno) {
+		return de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream()).distinct().map(Parcelas::nombre).sorted().toList();
 	}
 
 	public static boolean puede(int id, UUID jugador) {
@@ -203,6 +257,19 @@ public final class Parcelas {
 	public static void cambiar(UUID id, Consumer<Cuenta> cambio) {
 		cambio.accept(datos.cuentas.computeIfAbsent(id, k -> new Cuenta()));
 		guardar();
+	}
+
+	static int enviadoHoy(UUID id) {
+		Cuenta c = cuenta(id);
+		return c.diaEnvio == Economia.hoy() ? c.enviadas : 0;
+	}
+
+	static void apuntarEnvio(UUID id, int n) {
+		int antes = enviadoHoy(id);
+		cambiar(id, c -> {
+			c.enviadas = antes + n;
+			c.diaEnvio = Economia.hoy();
+		});
 	}
 
 	/** Cobra si hay bastante; si no, no toca nada. */

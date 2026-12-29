@@ -25,7 +25,7 @@ public final class Economia {
 	private Economia() {
 	}
 
-	private static long hoy() {
+	static long hoy() {
 		return LocalDate.now(ZONA).toEpochDay();
 	}
 
@@ -73,11 +73,11 @@ public final class Economia {
 		return s.toString();
 	}
 
-	static void recoger(ServerPlayer j) {
+	/** @return lo que dice Ivy */
+	static String recoger(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (!pendiente(id)) {
-			MenuIvy.ivy(j, "ya has pillado el de hoy, no te flipes. mañana más");
-			return;
+			return "Ese ya lo tienes. Mañana más.";
 		}
 		int dia = diaDeRacha(id);
 		Regalo r = regalo(dia);
@@ -92,6 +92,6 @@ public final class Economia {
 			j.getInventory().placeItemBackInInventory(i.copy(), Prediction.SERVER_ONLY);
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-		MenuIvy.ivy(j, (dia == 1 ? "toma, tu regalo: " : "día " + dia + " seguido, así me gusta: ") + resumen(r));
+		return "+" + r.monedas + " monedas" + (r.fichas > 0 ? " y " + r.fichas + (r.fichas == 1 ? " tirada" : " tiradas") : "") + ". ¡Disfruta!";
 	}
 }

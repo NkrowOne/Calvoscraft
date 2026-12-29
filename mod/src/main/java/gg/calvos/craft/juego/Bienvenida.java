@@ -20,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -106,10 +107,13 @@ public final class Bienvenida {
 
 	/** Cuando el logo ya se ha ido: una sola cosa, y solo si hace falta. */
 	private static void segundoPaso(ServerPlayer j, boolean nuevo) {
+		if (Boolean.getBoolean("calvoscraft.sinVolumen") && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+			j.sendSystemMessage(Texto.aviso("&c&lFalta el volumen /data. &fEl mundo se borrará en el próximo despliegue. Créalo en Skyway: Ajustes → Volúmenes."));
+		}
 		if (nuevo) {
 			Ventanas.bienvenida(j);
 		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&d&lIvy &8» &ftengo tu regalo de hoy. ").append(Texto.boton("&6&l[Recoger]", "/menu", "&7Abrir el menú de Ivy")));
+			j.sendSystemMessage(Texto.de("&d&lIvy &8» &ftengo tu regalo de hoy. pásate por la plaza"));
 		}
 	}
 
@@ -117,7 +121,7 @@ public final class Bienvenida {
 	private static void estrenar(ServerPlayer j) {
 		AdvancementHolder a = CalvosCraft.servidor().getAdvancements().get(Identifier.withDefaultNamespace("story/upgrade_tools"));
 		if (a != null) {
-			a.value().criteria().keySet().forEach(c -> j.getAdvancements().award(a, c));
+			Logros.callar(j.getUUID(), () -> a.value().criteria().keySet().forEach(c -> j.getAdvancements().award(a, c)));
 			j.getAdvancements().flushDirty(j, false);
 		}
 	}
@@ -128,7 +132,7 @@ public final class Bienvenida {
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fOtra vez por aquí, &b" + nombre)));
-		j.connection.send(new ClientboundSetTitleTextPacket(Texto.logo()));
+		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));
 		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa.
 		j.sendSystemMessage(Component.literal("§f§a§i§r§x§a§e§r§o"));
 		if (nuevo) {

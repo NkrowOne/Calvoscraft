@@ -37,12 +37,17 @@ def fuentes():
     for x, m in zip((0, 250), mitades):
         logo.paste(m, (x, 0))
     guardar(logo, RES / "calvoscraft/textures/font/logo.png")
-    guardar(glifo(a_ancho(160)), RES / "calvoscraft/textures/font/badge.png")
+    # Firma de los mensajes del servidor: solo la corona, para que acompañe al texto sin tapar.
+    w, h = LOGO.size
+    corona = LOGO.crop((int(w * 0.41), 0, int(w * 0.575), int(h * 0.345)))
+    corona = corona.crop(corona.getbbox())
+    guardar(corona.resize((round(corona.width * 36 / corona.height), 36), Image.Resampling.LANCZOS), RES / "calvoscraft/textures/font/badge.png")
     fuente = {"providers": [
-        {"type": "space", "advances": {"\ue003": -1, "\ue004": -8, "\ue005": -169}},
-        {"type": "bitmap", "file": "calvoscraft:font/menu_ivy.png", "ascent": 13, "height": 204, "chars": ["\ue006"]},
+        {"type": "space", "advances": {"\ue003": -1}},
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 28, "height": 48, "chars": ["\ue000\ue002"]},
-        {"type": "bitmap", "file": "calvoscraft:font/badge.png", "ascent": 9, "height": 11, "chars": ["\ue001"]},
+        # El juego agranda los títulos cuatro veces: a esta altura el logo cabe entero en una ventana pequeña.
+        {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 14, "height": 14, "chars": ["\ue007\ue008"]},
+        {"type": "bitmap", "file": "calvoscraft:font/badge.png", "ascent": 8, "height": 9, "chars": ["\ue001"]},
     ]}
     ruta = RES / "minecraft/font/default.json"
     ruta.parent.mkdir(parents=True, exist_ok=True)
@@ -50,7 +55,9 @@ def fuentes():
     # Quien no haya cargado los gráficos verá en su lugar el texto de reserva que manda el servidor.
     ruta = RES / "calvoscraft/lang/en_us.json"
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_text(json.dumps({"calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.insignia": "\ue001 ", "calvoscraft.menu_ivy": "\ue004\ue006\ue005"}, indent=2) + "\n")
+    ruta.write_text(json.dumps({
+        "calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.titulo": "\ue007\ue003\ue008", "calvoscraft.insignia": "\ue001 ",
+    }, indent=2) + "\n")
 
 
 def menu():
@@ -106,69 +113,22 @@ def botones():
         guardar(panel(40, 20, *estilo), base / f"{nombre}.png")
         corte = {"gui": {"scaling": {"type": "nine_slice", "width": 40, "height": 20, "border": 6, "stretch_inner": True}}}
         (base / f"{nombre}.png.mcmeta").write_text(json.dumps(corte) + "\n")
+    # Al pasar por encima de una casilla: un brillo suave en vez del recuadro gris de serie.
+    base = RES / "minecraft/textures/gui/sprites/container"
+    guardar(panel(24, 24, (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), 1, 4), base / "slot_highlight_back.png")
+    brillo = Image.new("RGBA", (96, 96), (255, 255, 255, 0))
+    brillo.putalpha(Image.radial_gradient("L").resize((96, 96)).point(lambda d: round(max(0, 1 - d / 150) ** 0.7 * 105)))
+    guardar(brillo, base / "slot_highlight_front.png")
+    # El juego escribe «Inventario» en gris oscuro encima de cualquier cofre, y en los menús propios no se lee: fuera, que sobra.
+    for idioma in ("es_es", "es_mx", "es_ar", "es_cl", "es_ec", "es_uy", "es_ve", "ca_es", "val_es", "gl_es", "eu_es", "ast_es", "en_us", "en_gb", "pt_br", "pt_pt"):
+        ruta = RES / f"minecraft/lang/{idioma}.json"
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text('{\n  "container.inventory": ""\n}\n')
     # Velo que se pone sobre el mundo detrás de cada ventana.
     guardar(Image.new("RGBA", (16, 16), (6, 14, 34, 150)), RES / "minecraft/textures/gui/inworld_menu_background.png")
     raya = Image.new("RGBA", (32, 2), (63, 150, 232, 90))
     for n in ("header", "footer"):
         guardar(raya, RES / f"minecraft/textures/gui/inworld_{n}_separator.png")
-
-
-LETRAS = {  # letra de cinco filas en binario para los nombres de los botones
-    "A": "111 101 111 101 101", "C": "111 100 100 100 111", "D": "110 101 101 101 110", "E": "111 100 110 100 111",
-    "G": "111 100 101 101 111", "I": "1 1 1 1 1", "J": "011 001 001 101 111", "L": "100 100 100 100 111",
-    "M": "10001 11011 10101 10001 10001", "N": "1001 1101 1011 1001 1001", "O": "111 101 101 101 111", "P": "111 101 111 100 100",
-    "R": "111 101 110 101 101", "S": "111 100 111 001 111", "T": "111 010 010 010 010", "U": "101 101 101 101 111",
-    "V": "101 101 101 101 010", " ": "00 00 00 00 00",
-}
-
-
-def menu_ivy():
-    """Fondo del menú de Ivy. Va como una letra gigante delante del título, así que tapa el cofre de serie."""
-    im = Image.new("RGBA", (176, 204))
-    d = ImageDraw.Draw(im)
-    marino, borde, cian, gris = (11, 24, 50, 255), (63, 150, 232, 255), (108, 234, 255, 255), (40, 62, 104, 255)
-    d.rounded_rectangle((0, 0, 175, 203), 5, fill=marino, outline=borde)
-    for y in range(1, 16):  # cabecera
-        t = y / 16
-        d.line((2 if y < 3 else 1, y, 173 if y < 3 else 174, y), fill=(round(31 - 12 * t), round(82 - 34 * t), round(146 - 50 * t), 255))
-    d.line((1, 16, 174, 16), fill=borde)
-
-    def hueco(x, y, fondo=(6, 13, 30, 255), linea=gris):
-        d.rounded_rectangle((x, y, x + 17, y + 17), 2, fill=fondo, outline=linea)
-
-    def texto(t, cx, y, color):
-        dibujos = [LETRAS[letra].split() for letra in t]
-        x = cx - sum(len(f[0]) + 1 for f in dibujos) // 2
-        for dibujo in dibujos:
-            for f, fila in enumerate(dibujo):
-                for c, punto in enumerate(fila):
-                    if punto == "1":
-                        im.putpixel((x + c, y + f), color)
-            x += len(dibujo[0]) + 1
-
-    casilla = lambda n: (7 + n % 9 * 18, 17 + n // 9 * 18)
-    cara = ivy().crop((8, 8, 16, 16))
-    cara.alpha_composite(ivy().crop((40, 8, 48, 16)))
-    d.rounded_rectangle((7, 20, 34, 47), 3, fill=(31, 82, 146, 255), outline=cian)
-    im.paste(cara.resize((24, 24), Image.Resampling.NEAREST), (9, 22))
-    x, y = casilla(8)
-    hueco(x, y, (44, 34, 8, 255), (245, 197, 66, 255))
-    texto("MONEDAS", x - 19, y + 8, (245, 197, 66, 255))
-    # La semana de regalos, unida por una línea.
-    texto("REGALO DIARIO", 70, 26, cian)
-    x, y = casilla(11)
-    d.rectangle((x + 9, y + 8, x + 6 * 18 + 9, y + 10), fill=gris)
-    for i in range(7):
-        x, y = casilla(11 + i)
-        hueco(x, y, linea=(245, 197, 66, 255) if i == 6 else borde)
-    for n, nombre in ((27, "PARCELAS"), (29, "PREMIOS"), (31, "CURAR"), (33, "SALVAJE"), (35, "TOP")):
-        x, y = casilla(n)
-        hueco(x, y, (17, 45, 90, 255), cian)
-        texto(nombre, x + 9 + (3 if n == 27 else 0), y + 20, (214, 228, 250, 255))
-    for f in range(4):
-        for c in range(9):
-            hueco(7 + c * 18, 120 + f * 18 + (4 if f == 3 else 0))
-    guardar(im, RES / "calvoscraft/textures/font/menu_ivy.png")
 
 
 def icono(lado):
@@ -261,7 +221,6 @@ if __name__ == "__main__":
     fuentes()
     menu()
     botones()
-    menu_ivy()
     guardar(icono(64), RAIZ / "assets/server-icon.png")
     guardar(icono(128), RES / "calvoscraft/icon.png")
     guardar(ivy(), RES / "calvoscraft/textures/entity/ivy.png")

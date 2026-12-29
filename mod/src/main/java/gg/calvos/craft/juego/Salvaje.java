@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,27 +30,42 @@ public final class Salvaje {
 		int ahora = CalvosCraft.servidor().getTickCount();
 		int falta = SIGUIENTE.getOrDefault(j.getUUID(), 0) - ahora;
 		if (falta > 0) {
-			j.sendSystemMessage(Texto.de("&cEspera " + (falta / 20 + 1) + " segundos para volver a viajar."), true);
+			decir(j, "&cEspera " + (falta / 20 + 1) + " segundos para volver a viajar");
+			return;
+		}
+		if (!Viajes.enCasa(j)) {
 			return;
 		}
 		SIGUIENTE.put(j.getUUID(), ahora + ESPERA);
-		j.sendSystemMessage(Texto.aviso("&dBuscando un sitio en el mundo salvaje..."));
-		buscar(j, INTENTOS);
+		decir(j, "&dBuscando un sitio en el mundo salvaje...");
+		double maximo = Math.min(CalvosCraft.servidor().overworld().getWorldBorder().getSize() / 2 - 64, 5000);
+		llevar(
+			j, INTENTOS,
+			() -> {
+				double angulo = j.getRandom().nextDouble() * Math.PI * 2;
+				double radio = MINIMO + j.getRandom().nextDouble() * (maximo - MINIMO);
+				return ChunkPos.containing(new BlockPos((int) (Math.cos(angulo) * radio), 0, (int) (Math.sin(angulo) * radio)));
+			},
+			sitio -> j.sendSystemMessage(Texto.aviso("&fMundo salvaje: aquí vale todo. Vuelves con &e/ciudad")),
+			() -> {
+				SIGUIENTE.remove(j.getUUID());
+				j.sendSystemMessage(Texto.aviso("&cNo he encontrado un sitio seguro. Prueba otra vez."));
+			}
+		);
 	}
 
-	private static void buscar(ServerPlayer j, int quedan) {
-		ServerLevel nivel = CalvosCraft.servidor().overworld();
-		if (quedan == 0) {
-			SIGUIENTE.remove(j.getUUID());
-			j.sendSystemMessage(Texto.aviso("&cNo he encontrado un sitio seguro. Prueba otra vez."));
+	private static void decir(ServerPlayer j, String texto) {
+		j.sendSystemMessage(Texto.de(texto), true);
+	}
+
+	/** Prueba sitios hasta dar con uno donde se pueda pisar, y lleva allí al jugador. */
+	static void llevar(ServerPlayer j, int intentos, Supplier<ChunkPos> candidato, Consumer<BlockPos> alLlegar, Runnable sinSitio) {
+		if (intentos == 0) {
+			sinSitio.run();
 			return;
 		}
-		double maximo = Math.min(nivel.getWorldBorder().getSize() / 2 - 64, 5000);
-		double angulo = j.getRandom().nextDouble() * Math.PI * 2;
-		double radio = MINIMO + j.getRandom().nextDouble() * (maximo - MINIMO);
-		int x = (int) (Math.cos(angulo) * radio);
-		int z = (int) (Math.sin(angulo) * radio);
-		ChunkPos chunk = ChunkPos.containing(new BlockPos(x, 0, z));
+		ServerLevel nivel = CalvosCraft.servidor().overworld();
+		ChunkPos chunk = candidato.get();
 		// Se genera en segundo plano: cargarlo aquí mismo congelaría a todo el servidor.
 		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, chunk, 1).whenCompleteAsync((r, error) -> {
 			if (j.hasDisconnected() || !j.isAlive()) {
@@ -56,15 +73,15 @@ public final class Salvaje {
 			}
 			BlockPos sitio = error == null ? sueloSeguro(nivel, chunk) : null;
 			if (sitio == null) {
-				buscar(j, quedan - 1);
+				llevar(j, intentos - 1, candidato, alLlegar, sinSitio);
 				return;
 			}
-			if (Combate.enCombate(j)) {
-				j.sendSystemMessage(Texto.de("&cViaje cancelado: estás en combate."), true);
+			if (!Proteccion.ciudad(j) || Combate.enCombate(j)) {
+				decir(j, "&cViaje cancelado: te has ido de la ciudad");
 				return;
 			}
 			j.teleportTo(nivel, sitio.getX() + 0.5, sitio.getY(), sitio.getZ() + 0.5, Set.of(), j.getYRot(), 0, true);
-			j.sendSystemMessage(Texto.aviso("&aEstás en &f" + sitio.getX() + ", " + sitio.getZ() + "&a. Aquí vale todo: suerte. Vuelve con &e/ciudad"));
+			alLlegar.accept(sitio);
 		}, CalvosCraft.servidor());
 	}
 

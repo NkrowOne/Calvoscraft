@@ -43,6 +43,11 @@ public final class Texto {
 		return Component.translatableWithFallback("calvoscraft.logo", "§6§lCALVOS§f§lCRAFT");
 	}
 
+	/** El logo para los títulos del juego, que salen cuatro veces más grandes. */
+	public static MutableComponent titulo() {
+		return Component.translatableWithFallback("calvoscraft.titulo", "§6§lCALVOS§f§lCRAFT");
+	}
+
 	public static MutableComponent aviso(String texto) {
 		return Component.empty().append(Component.translatableWithFallback("calvoscraft.insignia", "§6§lCC §8» ")).append(de(texto));
 	}

@@ -12,7 +12,7 @@
     "forced_address": ""
   },
   "_c5": "Message sent to clients before pack is loaded",
-  "message": "CalvosCraft usa unos gráficos propios (logo, iconos y decoración). Pesa muy poco: acéptalo para verlo todo bien.",
+  "message": "Paquete gráfico oficial de CalvosCraft. Ligero y recomendado.",
   "_c6": "Disconnect message in case of failure",
   "disconnect_message": {
     "translate": "multiplayer.texturePrompt.failure.line1"
