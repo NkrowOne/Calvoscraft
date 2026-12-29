@@ -19,6 +19,8 @@ final class Puestos {
 	private static final int DIAS = 14;
 	private static final int PRECIO_MAXIMO = 50_000;
 	/** Lo que se queda el mercado, en tanto por ciento. */
+	/** Todo se guarda en el mismo archivo: una caja llena de libros escritos ocuparía más que el servidor entero. */
+	private static final int LETRAS_MAXIMAS = 40_000;
 	static final int COMISION = 10;
 
 	/** Un objeto a la venta, tal y como se guarda. */
@@ -117,11 +119,16 @@ final class Puestos {
 			j.sendSystemMessage(Texto.aviso("&cNo se ha podido poner a la venta. Prueba otra vez."));
 			return;
 		}
+		JsonElement guardado = ItemStack.CODEC.encodeStart(formato(), p.objeto).getOrThrow();
+		if (guardado.toString().length() > LETRAS_MAXIMAS) {
+			j.sendSystemMessage(Texto.aviso("&cEso lleva demasiado dentro. Sácalo y véndelo por partes."));
+			return;
+		}
 		Venta v = new Venta();
 		v.dueno = j.getUUID();
 		v.precio = precio;
 		v.dia = Economia.hoy();
-		v.objeto = ItemStack.CODEC.encodeStart(formato(), p.objeto).getOrThrow();
+		v.objeto = guardado;
 		j.getInventory().setItem(p.hueco, ItemStack.EMPTY);
 		Parcelas.ventas().add(v);
 		Parcelas.guardar();

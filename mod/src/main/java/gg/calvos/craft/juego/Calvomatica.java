@@ -152,7 +152,7 @@ public final class Calvomatica {
 		if (c.fichas > 0 || c.monedas >= PRECIO) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (PRECIO - c.monedas) + " monedas&c. Ivy te da más cada día."));
+		j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (PRECIO - c.monedas) + " monedas&c. Consíguelas con Ivy o en el mercado."));
 		return false;
 	}
 
