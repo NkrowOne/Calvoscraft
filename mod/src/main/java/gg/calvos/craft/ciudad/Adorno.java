@@ -150,6 +150,7 @@ final class Adorno {
 				throw new IllegalStateException(perfil, e);
 			}
 			this.setCustomName(Component.literal(nombre));
+			this.setCustomNameVisible(true);
 		}
 
 		/** Ropa de cuero teñida: camisa, pantalón y, si hay tercer color, gorro. */
@@ -161,7 +162,6 @@ final class Adorno {
 				prenda.set(DataComponents.DYED_COLOR, new DyedItemColor(colores[i]));
 				this.setItemSlot(huecos[i], prenda);
 			}
-			this.setCustomNameVisible(true);
 			return this;
 		}
 

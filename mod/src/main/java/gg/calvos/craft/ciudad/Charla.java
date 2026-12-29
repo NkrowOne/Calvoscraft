@@ -40,7 +40,6 @@ public final class Charla {
 	static final class Repertorio {
 		String id;
 		String nombre;
-		String color;
 		double alto;
 		int ruta;
 		int sentido;

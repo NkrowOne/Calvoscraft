@@ -1,6 +1,6 @@
 {
  "ivy": {
-  "id": "ivy", "nombre": "Ivy", "color": "#7CF5CB", "alto": 1.25,
+  "id": "ivy", "nombre": "Ivy", "alto": 2.42,
   "hola": "¡Hola, {n}! Soy Ivy, la anfitriona de la plaza. Haz clic en mí y te enseño tu regalo diario.",
   "regalo": [
    "¡{n}, tu regalo de hoy ya está aquí! Haz clic en mí para recogerlo.",
@@ -10,7 +10,7 @@
   ],
   "frases": [
    "Te presento a Brillito. Lo programé para ayudar en la plaza y decidió dejarse bigote.",
-   "La hiedra de mi rincón creció sola. Remedios, la jardinera, todavía no se lo explica.",
+   "Tengo el récord de la recreativa de mi zona. Bueno, hasta que Iker aprendió a saltar.",
    "Desde la noria se ve toda la ciudad. Escribe /noria para acercarte y sube a una cabina.",
    "Si buscas un gorro o un aura, prueba suerte en la Calvomática, junto a la fuente.",
    "Fuera de la muralla hay combates entre jugadores. Deja aquí lo valioso antes de salir.",
@@ -48,8 +48,8 @@
  },
  "vecinos": [
   {
-   "id": "paco", "nombre": "Paco Brillos", "oficio": "abrillantador de calvas", "color": "#FFD75E", "ruta": 0, "sentido": 1, "mano": "sponge",
-   "ropa": ["#F6C84A", "#2C385C"], "alto": 2.45,
+   "id": "paco", "nombre": "Paco Brillos", "oficio": "abrillantador de calvas", "ruta": 0, "sentido": 1, "mano": "sponge",
+   "ropa": ["#F6C84A", "#2C385C"], "alto": 2.62,
    "hola": "Paco Brillos, abrillantador. Pulo calvas, pomos y, si hay prisa, cucharas.",
    "frases": [
     "A ojo, tu frente refleja un sesenta por ciento. Hay margen de mejora.",
@@ -84,8 +84,8 @@
    "fin": ["Desde que tengo la cera del abuelo, duermo con gafas de sol.", "Maruja me ha pedido un tarro. «Para una amiga», dice."]
   },
   {
-   "id": "maruja", "nombre": "Maruja Tijeras", "oficio": "peluquera en paro", "color": "#FF8AC2", "ruta": 0, "sentido": -1, "mano": "shears",
-   "ropa": ["#F482B2", "#463C54"], "alto": 2.35,
+   "id": "maruja", "nombre": "Maruja Tijeras", "oficio": "peluquera en paro", "ruta": 0, "sentido": -1, "mano": "shears",
+   "ropa": ["#F482B2", "#463C54"], "alto": 2.58,
    "hola": "Maruja, peluquera. Abrí en la ciudad de los calvos. No hice estudio de mercado.",
    "frases": [
     "Inauguré a las nueve y cerré a las nueve y cuarto. Hubo cola, pero para reírse.",
@@ -120,8 +120,8 @@
    "fin": ["Barbas, bigotes y cejas. Los calvos, al fondo, que hay revistas.", "Al peine le he puesto nombre. No te lo digo, que te ríes."]
   },
   {
-   "id": "anselmo", "nombre": "Don Anselmo", "oficio": "supervisor de obras ajenas", "color": "#C9B28F", "ruta": 1, "sentido": 1, "mano": "stick",
-   "ropa": ["#8E6842", "#686460", "#564E4A"], "alto": 2.35,
+   "id": "anselmo", "nombre": "Don Anselmo", "oficio": "supervisor de obras ajenas", "ruta": 1, "sentido": 1, "mano": "stick",
+   "ropa": ["#8E6842", "#686460", "#564E4A"], "alto": 2.58,
    "hola": "Anselmo, jubilado. Superviso obras. No me lo ha pedido nadie, pero alguien tiene que hacerlo.",
    "frases": [
     "Eso no va a aguantar. No sé qué es, pero no va a aguantar.",
@@ -156,8 +156,8 @@
    "fin": ["¿Has visto mi banco? Cojea a compás. Eso no lo hace cualquiera.", "Ahora paso yo por mi obra y me doy consejos. No me hago caso."]
   },
   {
-   "id": "chema", "nombre": "Chema el Cartero", "oficio": "cartero sin direcciones", "color": "#7FB8FF", "ruta": 1, "sentido": -1, "mano": "writable_book",
-   "ropa": ["#3A68B0", "#283658", "#3A68B0"], "alto": 2.35,
+   "id": "chema", "nombre": "Chema el Cartero", "oficio": "cartero sin direcciones", "ruta": 1, "sentido": -1, "mano": "writable_book",
+   "ropa": ["#3A68B0", "#283658", "#3A68B0"], "alto": 2.58,
    "hola": "Chema, Correos de Calvos. Setenta y seis parcelas y ni un buzón. Así estamos.",
    "frases": [
     "Tengo una carta para «el calvo». Llevo tres semanas acotando.",
@@ -192,7 +192,7 @@
    "fin": ["Ivy me ha dado una respuesta. Sin dirección. Vuelta a empezar, qué alegría.", "Ahora todos quieren cartas misteriosas. Me ha salido un filón."]
   },
   {
-   "id": "lucia", "nombre": "Lucía Cráter", "oficio": "astrónoma", "color": "#B9A2FF", "ruta": 2, "sentido": 1, "mano": "spyglass",
+   "id": "lucia", "nombre": "Lucía Cráter", "oficio": "astrónoma", "ruta": 2, "sentido": 1, "mano": "spyglass",
    "ropa": ["#2E265C", "#1E1C38"], "alto": 2.75,
    "hola": "Lucía, astrónoma. Estudio la Luna, que es la calva más antigua que se conoce.",
    "frases": [
@@ -228,8 +228,8 @@
    "fin": ["Le escribo todas las semanas. Contesta poco, pero no falta nunca.", "Le he hablado de ti. No ha dicho nada malo."]
   },
   {
-   "id": "tono", "nombre": "Toño Espuma", "oficio": "camarero del Café Brillo", "color": "#E8A35C", "ruta": 8, "sentido": 1, "mano": "honey_bottle",
-   "ropa": ["#F4F4F0", "#24242C"], "alto": 2.35,
+   "id": "tono", "nombre": "Toño Espuma", "oficio": "camarero del Café Brillo", "ruta": 8, "sentido": 1, "mano": "honey_bottle",
+   "ropa": ["#F4F4F0", "#24242C"], "alto": 2.58,
    "hola": "Toño, del Café Brillo. ¿Solo, con leche o con problemas?",
    "frases": [
     "A cada café le pongo nombre. El tuyo se llama Ramón. Trátalo bien.",
@@ -264,8 +264,8 @@
    "fin": ["El perfecto lo sirvo una vez al día. No aviso de cuándo.", "He cambiado el filtro por un calcetín. Nuevo. Deja de mirarme así."]
   },
   {
-   "id": "remedios", "nombre": "Remedios Brote", "oficio": "jardinera municipal", "color": "#8FE07A", "ruta": 3, "sentido": 1, "mano": "poppy",
-   "ropa": ["#548246", "#548246", "#ECCC78"], "alto": 2.45,
+   "id": "remedios", "nombre": "Remedios Brote", "oficio": "jardinera municipal", "ruta": 3, "sentido": 1, "mano": "poppy",
+   "ropa": ["#548246", "#548246", "#ECCC78"], "alto": 2.62,
    "hola": "Remedios, jardinera. Habla flojito, que el seto de la derecha está pasando una mala época.",
    "frases": [
     "A las plantas hay que hablarles. A las personas, según.",
@@ -300,8 +300,8 @@
    "fin": ["Rizos quiere raya al lado. Está en la edad.", "He sacado un esqueje de Rizos. No se lo digas a Paco, que lo encera."]
   },
   {
-   "id": "iker", "nombre": "Iker Repeticiones", "oficio": "entrenador del gimnasio", "color": "#FF7A5C", "ruta": 4, "sentido": 1, "mano": "iron_ingot",
-   "ropa": ["#E64638", "#282834", "#E64638"], "alto": 2.35,
+   "id": "iker", "nombre": "Iker Repeticiones", "oficio": "entrenador del gimnasio", "ruta": 4, "sentido": 1, "mano": "iron_ingot",
+   "ropa": ["#E64638", "#282834", "#E64638"], "alto": 2.58,
    "hola": "¡Iker, del gimnasio! Has venido andando, ¿no? ¡Bien! ¡Ya cuenta como calentamiento!",
    "frases": [
     "Llevo ocho mil doce pasos. Trece. Catorce. Sigue hablando, que puedo.",
@@ -336,7 +336,7 @@
    "fin": ["La noria y yo ahora somos amigos. Quedamos los martes.", "Siguiente rival: la avioneta. Ya me he comprado zapatillas."]
   },
   {
-   "id": "berto", "nombre": "Berto Papel de Plata", "oficio": "investigador por libre", "color": "#D5DEE8", "ruta": 5, "sentido": 1, "mano": "recovery_compass",
+   "id": "berto", "nombre": "Berto Papel de Plata", "oficio": "investigador por libre", "ruta": 5, "sentido": 1, "mano": "recovery_compass",
    "ropa": ["#968C74", "#464642", "#CED6E0"], "alto": 2.85,
    "hola": "Berto. Investigador. Baja la voz: esa farola lleva todo el día encendida. Sospechoso.",
    "frases": [
@@ -372,8 +372,8 @@
    "fin": ["Caso nuevo: ¿quién riega los balcones? Remedios lo niega con mucha calma.", "Saludo a la avioneta cada mañana. El peluche se lo merece."]
   },
   {
-   "id": "nuria", "nombre": "Nuria Tuercas", "oficio": "mecánica de la noria", "color": "#FFC24A", "ruta": 9, "sentido": 1, "mano": "copper_ingot",
-   "ropa": ["#EC7C2C", "#EC7C2C", "#FCCC3C"], "alto": 2.35,
+   "id": "nuria", "nombre": "Nuria Tuercas", "oficio": "mecánica de la noria", "ruta": 9, "sentido": 1, "mano": "copper_ingot",
+   "ropa": ["#EC7C2C", "#EC7C2C", "#FCCC3C"], "alto": 2.58,
    "hola": "Nuria, mecánica de la noria. Si oyes un «clac», es normal. Si oyes dos, avísame andando.",
    "frases": [
     "Oigo un tornillo flojo a trescientos bloques. Es un don y no me deja dormir.",
@@ -408,8 +408,8 @@
    "fin": ["Subo los jueves. Con los dos ojos, ya.", "La pieza que sobraba era del mercado. Por eso no cerraba la persiana."]
   },
   {
-   "id": "fermin", "nombre": "Fermín Anzuelo", "oficio": "pescador de fuente", "color": "#6FD6E0", "ruta": 10, "sentido": 1, "mano": "fishing_rod",
-   "ropa": ["#C4B084", "#6C624C", "#808A60"], "alto": 2.35,
+   "id": "fermin", "nombre": "Fermín Anzuelo", "oficio": "pescador de fuente", "ruta": 10, "sentido": 1, "mano": "fishing_rod",
+   "ropa": ["#C4B084", "#6C624C", "#808A60"], "alto": 2.58,
    "hola": "Fermín. Pesco en la fuente. No, no hay peces. Gracias por comentarlo, eres el noveno hoy.",
    "frases": [
     "El pez no está en el agua. Está en la paciencia. En el agua hay monedas.",
@@ -444,8 +444,8 @@
    "fin": ["Domingo está bien, gracias. Hoy anda de mal humor, como es lunes para él…", "Le traje a Domingo una amiga. Era una bota. No ha cuajado."]
   },
   {
-   "id": "candela", "nombre": "Candela Miga", "oficio": "panadera del mercado", "color": "#FFDDA8", "ruta": 6, "sentido": 1, "mano": "bread",
-   "ropa": ["#FAF8F0", "#967860", "#FAF8F2"], "alto": 2.5,
+   "id": "candela", "nombre": "Candela Miga", "oficio": "panadera del mercado", "ruta": 6, "sentido": 1, "mano": "bread",
+   "ropa": ["#FAF8F0", "#967860", "#FAF8F2"], "alto": 2.62,
    "hola": "Candela, del mercado. El pan está recién hecho y yo, recién levantada desde las cuatro.",
    "frases": [
     "La corteza tiene que sonar. Si no suena, es una almohada.",
@@ -480,8 +480,8 @@
    "fin": ["Los brillitos de pan vuelan. Es un decir. Casi siempre.", "Conchi, la masa madre, ha pedido vacaciones. Está burbujeando muy seria."]
   },
   {
-   "id": "gus", "nombre": "Gus Bemol", "oficio": "músico callejero", "color": "#FF9DE0", "ruta": 10, "sentido": -1, "mano": "goat_horn",
-   "ropa": ["#E04696", "#24242C", "#CE345C"], "alto": 2.35,
+   "id": "gus", "nombre": "Gus Bemol", "oficio": "músico callejero", "ruta": 10, "sentido": -1, "mano": "goat_horn",
+   "ropa": ["#E04696", "#24242C", "#CE345C"], "alto": 2.58,
    "hola": "Gus Bemol, cantautor. Compongo una oda a la calva y me falta una rima. ¿Tienes un rato?",
    "frases": [
     "Calva… malva… salva… No. Demasiado fácil. Me conozco.",
@@ -516,8 +516,8 @@
    "fin": ["Ahora voy con la oda al codo. Nadie le escribe nunca al codo.", "Me la han pedido para una boda. Los novios, calvísimos. Lloramos."]
   },
   {
-   "id": "pura", "nombre": "Abuela Pura", "oficio": "tejedora de gorros", "color": "#F2B0B0", "ruta": 7, "sentido": 1, "mano": "string",
-   "ropa": ["#BEA0DC", "#785482", "#EC788C"], "alto": 2.55,
+   "id": "pura", "nombre": "Abuela Pura", "oficio": "tejedora de gorros", "ruta": 7, "sentido": 1, "mano": "string",
+   "ropa": ["#BEA0DC", "#785482", "#EC788C"], "alto": 2.62,
    "hola": "Soy Pura. ¿Tú vas así, con la cabeza al aire? Ay, criatura. ¿Qué talla usas?",
    "frases": [
     "Una ciudad entera de calvos y nadie lleva gorro. Yo así no duermo.",
