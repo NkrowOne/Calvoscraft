@@ -69,7 +69,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 **Muerte y combate**
 - La tumba guarda las cosas 8 minutos. `/tumba` acerca una vez por muerte. Su contenido se ve de lejos con la brújula, pero solo se saca allí.
 - Al vencer a una criatura puede caer su cabeza (entre el 2 % y el 20 %, según cuál). Las crías de animales no sueltan nada.
-- Las mazmorras (Roguelike Dungeons) solo aparecen en terreno que se genere después de instalarlas, a más de 636 bloques del centro de la ciudad en línea recta por X o por Z.
+- Las mazmorras (Roguelike Dungeons) solo aparecen en terreno que se genere después de instalarlas, a más de 636 bloques del centro de la ciudad por el este, el sur o el oeste, y a más de 756 por el norte, donde está el barrio nuevo.
 - Desconectarse en combate es morir.
 
 **Monedas**
