@@ -12,6 +12,9 @@
   },
   "calvoscraft_miniatura_calva": {
    "textures": "textures/blocks/miniatura/calva"
+  },
+  "calvoscraft_miniatura_kraken": {
+   "textures": "textures/blocks/miniatura/kraken"
   }
  }
 }
