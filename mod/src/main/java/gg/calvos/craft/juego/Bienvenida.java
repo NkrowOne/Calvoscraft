@@ -6,6 +6,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
+import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -125,6 +126,9 @@ public final class Bienvenida {
 	private static void segundoPaso(ServerPlayer j, boolean nuevo) {
 		if (Boolean.getBoolean("calvoscraft.sinVolumen") && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
 			j.sendSystemMessage(Texto.aviso("&c&lFalta el volumen /data. &fEl mundo se borrará en el próximo despliegue. Créalo en Skyway: Ajustes → Volúmenes."));
+		}
+		if (!Obras.estorbos().isEmpty() && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+			j.sendSystemMessage(Texto.aviso("&fEl barrio norte está en espera: hay construcciones de jugadores en su sitio. Consúltalas con &e/ampliacion&f."));
 		}
 		if (nuevo) {
 			Ventanas.bienvenida(j);

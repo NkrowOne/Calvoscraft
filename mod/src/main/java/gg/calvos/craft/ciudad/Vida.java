@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -70,6 +71,8 @@ public final class Vida {
 	private static final List<Pieza> PIEZAS = new ArrayList<>();
 	/** Las piezas de la avioneta: todas en el centro de la plaza, giran sobre sí mismas y el cliente las anima. */
 	private static final List<Pieza> GIROS = new ArrayList<>();
+	/** Piezas guardadas en una sesión anterior que hay que retirar al acabar el turno. */
+	private static final List<Entity> SOBRAN = new ArrayList<>();
 	private static final Set<Entity> PROPIAS = Collections.newSetFromMap(new IdentityHashMap<>());
 
 	private Vida() {
@@ -79,8 +82,13 @@ public final class Vida {
 		// Las que quedaron guardadas en una sesión anterior sobran: ya hay otra en su sitio.
 		ServerEntityEvents.ENTITY_LOAD.register((e, nivel) -> {
 			if (e.entityTags().contains(ETIQUETA) && !PROPIAS.contains(e)) {
-				nivel.getServer().execute(e::discard);
+				SOBRAN.add(e);
 			}
+		});
+		// Se retiran al acabar el turno: quitar una mientras el juego recorre las del chunk detiene el servidor.
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			SOBRAN.forEach(Entity::discard);
+			SOBRAN.clear();
 		});
 		// Al quedarse la ciudad sin jugadores dejan de verse sin llegar a quitarse; si siguieran ahí, al volver no aparecería nadie en su lugar.
 		ServerEntityEvents.ENTITY_UNLOAD.register((e, nivel) -> {
