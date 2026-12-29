@@ -24,7 +24,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * Lleva a un mundo ya creado los cambios del dibujo de la ciudad, sin entrar en ninguna parcela.
+ * Lleva a un mundo ya creado los cambios del dibujo de la ciudad, sin entrar en ninguna parcela ni salir de la muralla.
  * Con el mundo se guarda una copia del último dibujo aplicado: solo se cambia lo que cambia entre los dos,
  * y se respeta lo que un administrador haya puesto a mano.
  */
@@ -114,7 +114,8 @@ public final class Obras {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
 			for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-				if (Plano.zona(x, z) > 0) {
+				// Ni parcelas ni nada de fuera de la muralla: ahí puede haber cosas de los jugadores.
+				if (Plano.zona(x, z) > 0 || !Plano.enCiudad(x, z)) {
 					continue;
 				}
 				for (int y = Boceto.yMin(); y < Boceto.yFin(); y++) {
