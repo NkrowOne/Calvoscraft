@@ -115,11 +115,12 @@ public final class Ventanas {
 			boton("&6&lExplorar el mundo", "&7Un lugar aleatorio · Hay combates entre jugadores", 210, orden("/salvaje"))
 		));
 		if (Modpack.de(j) == Modpack.Estado.NO) {
-			botones.add(boton("", null, 1, null)); // Las ventanas no admiten huecos entre botones: este, de un punto de ancho, separa el siguiente, y su corona lo tapa.
+			botones.add(boton("", null, 2, null)); // Las ventanas no admiten huecos entre botones. Este mide lo que los dos bordes transparentes de su textura: no se ve.
 			botones.add(new ActionButton(
-				new CommonButtonData(Texto.de("&e&lDescargar CalvosCraft Launcher").append(Texto.corona()), Optional.of(Texto.de(LAUNCHER)), 250),
+				new CommonButtonData(Component.empty().append(Texto.destello(1)).append("  ").append(Texto.de("&e&lDescargar CalvosCraft Launcher")).append(Texto.corona()).append("  ").append(Texto.destello(2)), Optional.of(Texto.de(LAUNCHER)), 250),
 				Optional.of(enlace(CalvosEnlaces.MODPACK))
 			));
+			botones.add(boton("", null, 2, null)); // Y otro debajo: la ventana recorta lo que sobresale del último botón, y el resplandor sobresale.
 		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,

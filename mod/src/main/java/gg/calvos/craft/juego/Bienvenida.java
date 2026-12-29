@@ -159,7 +159,7 @@ public final class Bienvenida {
 		});
 		boolean viejo = estado == Modpack.Estado.VIEJO;
 		// Con una línea en blanco arriba y otra abajo, para que no se pierda entre lo demás.
-		j.sendSystemMessage(Component.literal("\n").append(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&b&lCalvosCraft Launcher&f: voz, mapa, gestos e inicio de sesión automático. ")
+		j.sendSystemMessage(Component.literal("\n").append(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&b&lCalvosCraft Launcher&f: Voz, mapa, gestos e inicio de sesión automático. ")
 			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Descargar]", CalvosEnlaces.MODPACK))).append("\n"));
 		return true;
 	}
