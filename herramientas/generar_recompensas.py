@@ -187,7 +187,7 @@ if __name__ == "__main__":
         hechas[nombre] = e.tallar(paleta)
         print(nombre, *e.escribir(f"obra/{nombre}", EJES.get(nombre, (0, 0, 0))))
         if nombre not in EJES:
-            colocar(RES / f"models/item/obra/{nombre}.json")
+            colocar(RES / f"models/item/obra/{nombre}.json", 0.65)
         if fotos:
             e.foto(25, 10, 24).save(f"{fotos}/{nombre}.png")
     partes = [{"type": "minecraft:model", "model": f"calvoscraft:item/{n}"} for n in ("obra/peana", "monumento/calva5")]
