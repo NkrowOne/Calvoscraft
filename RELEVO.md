@@ -63,6 +63,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 **Muerte y combate**
 - La tumba guarda las cosas 8 minutos. `/tumba` acerca una vez por muerte. Su contenido se ve de lejos con la brújula, pero solo se saca allí.
+- Al vencer a una criatura puede caer su cabeza (entre el 2 % y el 20 %, según cuál). Las crías de animales no sueltan nada.
+- Las mazmorras (Roguelike Dungeons) solo aparecen en terreno que se genere después de instalarlas, a más de 636 bloques del centro de la ciudad en línea recta por X o por Z.
 - Desconectarse en combate es morir.
 
 **Monedas**
@@ -100,6 +102,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
 | Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
 | La tumba: lápida, cabeza y texto flotante | `herramientas/generar_tumba.py` (dibujo, colocación y texto, para Java y Bedrock) y `mod/.../ciudad/Tumbas.java` (Bedrock); el paquete de gráficos de Bedrock es `servidor/bedrock/` |
+| Cabezas de criaturas: cuáles, probabilidad y nombre | `herramientas/generar_cabezas.py` (tablas `cabezas/` y dibujos para Bedrock, a partir de Jodek's Mob Heads, licencia MIT) y `mod/.../juego/Cabezas.java` |
+| Mazmorras: tamaño y frecuencia; distancia a la ciudad y textos | `servidor/config/roguelike-dungeons.json`; `mod/.../juego/Mazmorras.java` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
