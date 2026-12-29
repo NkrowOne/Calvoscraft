@@ -5,7 +5,6 @@ El menú es un cofre de Minecraft. El fondo va como letras enormes delante del t
 Todo se dibuja a 4× (un píxel del menú son cuatro) y se reparte en piezas de 256, el máximo de una letra.
 """
 import json
-import math
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
@@ -89,58 +88,10 @@ def tono(a, b, y0, y1):
     return en
 
 
-def busto(piel, alto):
-    """La cabeza y los hombros de una skin vistos en tres cuartos, con su capa exterior."""
-    giro, cabeceo, z = math.radians(-24), math.radians(9), alto / 13
-    caras = []
-
-    def caja(origen, tam, uv, crece, corte=99):
-        (ox, oy, oz), (w, h, d), (u, v) = origen, tam, uv
-        for cara, cu, cv, cw, ch in (("frente", u + d, v + d, w, h), ("izq", u + d + w, v + d, d, h), ("der", u, v + d, d, h), ("arriba", u + d, v, w, d)):
-            for i in range(cw):
-                for j in range(min(ch, corte) if cara != "arriba" else ch):
-                    c = piel.getpixel((cu + i, cv + j))
-                    if c[3] < 128:
-                        continue
-                    quad = []
-                    for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
-                        if cara == "frente":
-                            p = (a / w, 1 - b / h, 1)
-                        elif cara == "izq":
-                            p = (1, 1 - b / h, 1 - a / d)
-                        elif cara == "der":
-                            p = (0, 1 - b / h, a / d)
-                        else:
-                            p = (a / w, 1, b / d)
-                        quad.append(tuple(o + (q * (t + 2 * crece) - crece) for o, q, t in zip((ox, oy, oz), p, (w, h, d))))
-                    luz = {"frente": 1, "izq": 0.78, "der": 0.88, "arriba": 1.08}[cara]
-                    caras.append((quad, tuple(min(255, round(k * luz)) for k in c[:3])))
-
-    caja((-4, 0, -4), (8, 8, 8), (0, 0), 0)
-    caja((-4, 0, -4), (8, 8, 8), (32, 0), 0.5)
-    caja((-4, -12, -2), (8, 12, 4), (16, 16), 0, 5)
-    caja((-4, -12, -2), (8, 12, 4), (16, 32), 0.25, 5)
-    caja((-7, -12, -2), (3, 12, 4), (40, 16), 0, 5)
-    caja((4, -12, -2), (3, 12, 4), (32, 48), 0, 5)
-
-    def proyectar(p):
-        x, y, zz = p
-        x, zz = x * math.cos(giro) + zz * math.sin(giro), -x * math.sin(giro) + zz * math.cos(giro)
-        y, zz = y * math.cos(cabeceo) - zz * math.sin(cabeceo), y * math.sin(cabeceo) + zz * math.cos(cabeceo)
-        return x, y, zz
-
-    k = z * E * SS
-    im = Image.new("RGBA", (round(16 * k), round(16 * k)))
-    d = ImageDraw.Draw(im)
-    listas = []
-    for quad, color in caras:
-        ps = [proyectar(p) for p in quad]
-        area = sum(ps[i][0] * ps[(i + 1) % 4][1] - ps[(i + 1) % 4][0] * ps[i][1] for i in range(4))
-        if area < 0:
-            listas.append((sum(p[2] for p in ps), [((p[0] + 8) * k, (10 - p[1]) * k) for p in ps], color))
-    for _, ps, color in sorted(listas, key=lambda c: c[0]):
-        d.polygon(ps, fill=color + (255,), outline=color + (255,))
-    return im
+def busto(alto):
+    """El retrato que saca retrato_ivy.py de su modelo; alto, en píxeles del menú."""
+    n = round(alto * E * SS)
+    return Image.open(RAIZ / "herramientas/retrato_ivy.png").convert("RGBA").resize((n, n), Image.Resampling.LANCZOS)
 
 
 def moneda(l, x, y, r):
@@ -201,7 +152,7 @@ def boton(l, x, y, w, h, nombre, color):
     l.texto(nombre, x + 11, y + h / 2 + 2.3, 6.4, BLANCO)
 
 
-def fondo(piel):
+def fondo():
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
     l.caja(-3, -3, 182, 228, 8, LINEA)
@@ -215,8 +166,7 @@ def fondo(piel):
         halo.im.putalpha(ImageChops.multiply(halo.im.getchannel("A"), l.im.getchannel("A")))
         l.im.alpha_composite(halo.im.crop((0, 0, halo.im.width, round((32 - Y0) * E * SS))))
     # Asoma un poco por arriba, sin salirse de una ventana pequeña.
-    cara = busto(piel, 33)
-    l.pegar(cara.crop((0, 0, cara.width, round((32 - (-10)) * E * SS))), 1, -10)
+    l.pegar(busto(42), 0, -10)
     l.texto("Ivy", 45, 12, 13, BLANCO)
     l.caja(118, 2, 54, 13, 6.5, (34, 30, 74))
     moneda(l, 125.5, 8.5, 4.6)
@@ -312,10 +262,9 @@ def main():
     hoja = RES / "textures/font"
     for viejo in hoja.glob("menu_*.png"):
         viejo.unlink()
-    piel = Image.open(RES / "textures/entity/ivy.png").convert("RGBA")
     letras = iter(range(0xE200, 0xE300))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    trozos = {"fondo": piezas(fondo(piel), X0, Y0, letras, prov, "menu_ivy")}
+    trozos = {"fondo": piezas(fondo(), X0, Y0, letras, prov, "menu_ivy")}
     trozos["recoger"] = piezas(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), 26, 54, letras, prov, "menu_recoger")
     trozos["vuelve"] = piezas(barra("Mañana hay otro", CARTA2, (20, 30, 54), SUAVE), 26, 54, letras, prov, "menu_vuelve")
     trozos["progreso"] = [piezas(progreso(n), 26, 80, letras, prov, f"menu_progreso{n}") for n in range(11)]
@@ -341,7 +290,7 @@ if __name__ == "__main__":
     # Para verlo sin abrir el juego: python3 generar_menu_ivy.py ver.png
     import sys
     if len(sys.argv) > 1:
-        im = fondo(Image.open(RES / "textures/entity/ivy.png").convert("RGBA"))
+        im = fondo()
         im.alpha_composite(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), ((26 - X0) * E, (54 - Y0) * E))
         im.alpha_composite(progreso(6), ((26 - X0) * E, (80 - Y0) * E))
         for i, n in enumerate(("hecho", "hecho", "hoy", "luego", "luego", "luego", "gordo")):

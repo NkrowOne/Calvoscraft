@@ -8,6 +8,7 @@ import gg.calvos.craft.juego.MenuIvy;
 import gg.calvos.craft.juego.Sesion;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
@@ -57,10 +60,11 @@ public final class Ivy {
 	private record Lugar(double lado, double frente, double miraLado, double miraFrente) {
 	}
 
-	private static final Lugar ENTRADA = new Lugar(0.7, 0.9, 0, 9);
+	// En todos estos sitios se la ve desde la aparición, sin columnas por medio, y descansa mirando hacia allí.
+	private static final Lugar ENTRADA = new Lugar(1.75, 1.0, 12.9, 23.7);
 	private static final Lugar RECREATIVA = new Lugar(1.55, -0.2, 3, -0.9);
 	private static final Lugar MESA = new Lugar(0.75, -1.75, 0.3, -4);
-	private static final List<Lugar> PASEO = List.of(ENTRADA, new Lugar(-0.9, 0.6, -4, 6), RECREATIVA, MESA, new Lugar(-1.35, -0.6, -3, -1.2), new Lugar(0.0, -0.3, 0, 9));
+	private static final List<Lugar> PASEO = List.of(ENTRADA, RECREATIVA, MESA, new Lugar(-2.0, 1.0, 12.9, 23.7), new Lugar(-2.0, 0.2, -3, -1.0));
 
 	/** Lo que Ivy sabe de cada jugador que anda cerca. */
 	private static final class Trato {
@@ -70,6 +74,8 @@ public final class Ivy {
 		Adorno.Figura regalo;
 		Adorno.Letrero aviso;
 		Adorno.Figura baliza;
+		/** Lo que le dirá cuando cierre el menú, para no hablarle encima. */
+		String frase;
 	}
 
 	private record Paso(int cuando, Runnable que) {
@@ -91,6 +97,8 @@ public final class Ivy {
 	private static int salir;
 	private static boolean zancada;
 	private static UUID espera;
+	/** Va a un sitio donde se la vea, aunque haya gente cerca. */
+	private static boolean seAparta;
 
 	private static Adorno.Figura cabeza;
 	private static Adorno.Figura melena;
@@ -165,6 +173,7 @@ public final class Ivy {
 		aqui = ENTRADA;
 		destino = null;
 		espera = null;
+		seAparta = false;
 		px = mundoX(aqui.lado, aqui.frente);
 		pz = mundoZ(aqui.lado, aqui.frente);
 		salir = nivel.getServer().getTickCount() + 120;
@@ -355,27 +364,58 @@ public final class Ivy {
 
 	private static void pararse() {
 		destino = null;
+		seAparta = false;
 		compas = adelante = 0;
 		pose(6);
 	}
 
+	private static ServerPlayer compania(double hasta) {
+		ServerPlayer cerca = null;
+		for (ServerPlayer j : nivel.players()) {
+			double d = j.distanceToSqr(px, y, pz);
+			if (d < hasta * hasta && !j.isSpectator()) {
+				cerca = j;
+				hasta = Math.sqrt(d);
+			}
+		}
+		return cerca;
+	}
+
+	/** Si no hay una columna entre el jugador y ese punto. */
+	private static boolean seVe(ServerPlayer j, double tx, double tz) {
+		return nivel.clip(new ClipContext(j.getEyePosition(), new Vec3(tx, y + 1.2, tz), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, j)).getType() == HitResult.Type.MISS;
+	}
+
+	/** El sitio más cercano a Ivy en el que ese jugador la vería. */
+	private static Lugar aLaVistaDe(ServerPlayer j) {
+		return PASEO.stream().filter(l -> seVe(j, mundoX(l.lado, l.frente), mundoZ(l.lado, l.frente)))
+			.min(Comparator.comparingDouble(l -> Math.hypot(mundoX(l.lado, l.frente) - px, mundoZ(l.lado, l.frente) - pz))).orElse(ENTRADA);
+	}
+
 	/** Una zancada cada medio segundo: el cliente dibuja el camino entre una y otra. */
 	private static void pasear(int t) {
-		boolean compania = nivel.players().stream().anyMatch(j -> !j.isSpectator() && j.distanceToSqr(px, y, pz) < SE_QUEDA * SE_QUEDA);
+		ServerPlayer compania = compania(SE_QUEDA);
 		if (ocupadaHasta > t) {
 			return;
 		}
 		if (destino == null) {
-			if (compania) {
+			ServerPlayer mira = compania(ATIENDE);
+			if (mira != null && !seVe(mira, px, pz)) {
+				ir(aLaVistaDe(mira));
+				seAparta = destino != aqui;
+			} else if (compania != null) {
 				salir = t + 60;
 			} else if (t >= salir) {
-				ir(PASEO.get(nivel.getRandom().nextInt(PASEO.size())));
+				Lugar otro = PASEO.get(nivel.getRandom().nextInt(PASEO.size()));
+				if (mira == null || seVe(mira, mundoX(otro.lado, otro.frente), mundoZ(otro.lado, otro.frente))) {
+					ir(otro);
+				}
 			}
 			if (destino == null || destino == aqui) {
 				destino = null;
 				return;
 			}
-		} else if (compania && espera == null) {
+		} else if (compania != null && espera == null && !seAparta && seVe(compania, px, pz)) {
 			aqui = null;
 			pararse();
 			salir = t + 60;
@@ -424,7 +464,7 @@ public final class Ivy {
 			if (j != null && j.level() == nivel && j.distanceToSqr(x, y, z) < 12 * 12) {
 				recibir(j, t, Economia.pendiente(j.getUUID()));
 			}
-		} else if (aqui == RECREATIVA || aqui == MESA) {
+		} else if ((aqui == RECREATIVA || aqui == MESA) && compania(SE_QUEDA) == null) {
 			// Una partidita: la mano a los mandos y a celebrar los puntos.
 			adelante = 62;
 			pose(8);
@@ -567,6 +607,12 @@ public final class Ivy {
 				felicitar(j, t);
 			}
 			trato.pendiente = pendiente;
+			if (trato.frase != null && !conMenu(j)) {
+				if (d < 14) {
+					decir(j, trato.frase);
+				}
+				trato.frase = null;
+			}
 			if (pendiente && d < DEL_REGALO && Adorno.conGraficos(j)) {
 				if (trato.regalo == null || trato.regalo.isRemoved()) {
 					ponerRegalo(trato, j);
@@ -583,12 +629,12 @@ public final class Ivy {
 				trato.cerca = true;
 				if (t - trato.saludado > ENTRE_SALUDOS) {
 					trato.saludado = t;
-					if (aqui != null && aqui.frente > 0.3 && destino == null) {
+					if (destino == null && aqui != MESA && aqui != RECREATIVA && seVe(j, px, pz)) {
 						recibir(j, t, pendiente);
 					} else {
-						// Está liada al fondo: sale a la entrada y saluda al llegar.
+						// Está liada o la tapa una columna: va adonde se la vea y saluda al llegar.
 						espera = j.getUUID();
-						ir(ENTRADA);
+						ir(aLaVistaDe(j));
 					}
 				}
 			}
@@ -629,8 +675,19 @@ public final class Ivy {
 		}
 	}
 
+	private static boolean conMenu(ServerPlayer j) {
+		return j.containerMenu != j.inventoryMenu;
+	}
+
+	/** Con un menú abierto se lo guarda y lo dice al cerrarlo. */
 	private static void decir(ServerPlayer j, String frase) {
-		Bocadillo.decir(nivel, voz, px, y, pz, frase, j);
+		Trato trato = TRATOS.computeIfAbsent(j.getUUID(), k -> new Trato());
+		if (conMenu(j)) {
+			trato.frase = frase;
+		} else {
+			trato.frase = null;
+			Bocadillo.decir(nivel, voz, px, y, pz, frase, j);
+		}
 	}
 
 	private static void recibir(ServerPlayer j, int t, boolean pendiente) {
@@ -679,8 +736,11 @@ public final class Ivy {
 			if (ocupadaHasta <= t) {
 				cara("guino", t + 60);
 			}
+		}
+		Bocadillo.callar(voz.id, jugador);
+		MenuIvy.abrir(jugador);
+		if (nivel != null && !PIEZAS.isEmpty()) {
 			decir(jugador, Charla.responder(jugador, voz));
 		}
-		MenuIvy.abrir(jugador);
 	}
 }

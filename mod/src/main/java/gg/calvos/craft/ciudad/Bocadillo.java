@@ -53,7 +53,7 @@ final class Bocadillo {
 		}
 	}
 
-	private static void callar(String quien, ServerPlayer para) {
+	static void callar(String quien, ServerPlayer para) {
 		VIVOS.removeIf(v -> {
 			boolean sobra = v.quien.equals(quien) && (para == null || v.para == null || v.para == para);
 			if (sobra) {

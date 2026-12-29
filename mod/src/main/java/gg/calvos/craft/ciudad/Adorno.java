@@ -2,10 +2,9 @@ package gg.calvos.craft.ciudad;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Transformation;
-import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import java.util.function.Predicate;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
@@ -29,19 +28,11 @@ import org.joml.Vector3f;
 
 /** Piezas de los personajes de la ciudad: no se guardan con el mundo y cada una decide qué jugadores la ven. */
 final class Adorno {
-	private static final boolean POLYMER = FabricLoader.getInstance().isModLoaded("polymer-resource-pack");
 	/** De noche siguen viéndose, como bajo una farola. */
 	private static final Brightness FAROLA = new Brightness(11, 15);
 	private static final Brightness PLENA = new Brightness(15, 15);
 
 	private Adorno() {
-	}
-
-	/** Aparte para que el mod arranque también sin Polymer. */
-	private static final class Paquete {
-		static boolean tiene(ServerPlayer j) {
-			return PolymerResourcePackUtils.hasMainPack(j.connection);
-		}
 	}
 
 	/** Los de Bedrock entran por Floodgate, que les da identificadores que empiezan por ceros. */
@@ -51,7 +42,7 @@ final class Adorno {
 
 	/** Si ve los modelos propios. Los demás ven un muñeco normal, vestido con los mismos colores. */
 	static boolean conGraficos(ServerPlayer j) {
-		return POLYMER && !esBedrock(j) && Paquete.tiene(j);
+		return !esBedrock(j) && PaqueteRecursos.tiene(j);
 	}
 
 	/** Modelo del paquete del servidor. */
