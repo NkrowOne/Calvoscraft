@@ -121,6 +121,18 @@ def opciones():
     return l.lista()
 
 
+def cobrado():
+    """Al entregar: cómo sigue la historia, lo que se recibe y un botón de lado a lado."""
+    l = Lienzo(4, 34, 168, 93)
+    l.caja(5, 34.5, 166, 47, 6, CARTA)
+    l.caja(5, 84.5, 166, 25, 6, CARTA2)
+    l.caja(5.8, 85.3, 164.4, 23.4, 5.3, CARTA)
+    l.caja(5, 113.4, 166, 13, 6, ORO2)
+    l.caja(5, 112, 166, 13, 6, ORO)
+    l.texto("Continuar", 88, 121.4, 8, TINTA, "ms")
+    return l.lista()
+
+
 # --- Libreta ------------------------------------------------------------------------------------------
 
 FILAS = (36, 71)
@@ -220,7 +232,7 @@ def main():
 
     trozos = {
         "fondo": pieza(base().lista(), X0, Y0, "fondo"), "cabecera": pieza(cabecera(), X0, Y0, "cabecera"), "monedero": pieza(monedero(), 130, 2, "monedero"),
-        "tarjetas": pieza(tarjetas(), 4, 34, "tarjetas"), "pago": pieza(pago(), 4, 107, "pago"), "opciones": pieza(opciones(), 4, 34, "opciones"), "estante": pieza(estante(), 4, 34, "estante"),
+        "tarjetas": pieza(tarjetas(), 4, 34, "tarjetas"), "pago": pieza(pago(), 4, 107, "pago"), "opciones": pieza(opciones(), 4, 34, "opciones"), "cobrado": pieza(cobrado(), 4, 34, "cobrado"), "estante": pieza(estante(), 4, 34, "estante"),
         "botones": {n: pieza(boton(*c), 61, 107, f"boton_{n}") for n, c in {
             "aceptar": (ORO, ORO2), "entregar": (VERDE, (52, 146, 80)), "dejar": (CARTA2, (20, 30, 54)), "seguro": (CORAL, (186, 72, 78)),
         }.items()},
@@ -260,6 +272,7 @@ def main():
     for nombre, tam, y in (
         ("monedas", 8, 11.3), ("nombre", 8.6, 12), ("grande", 13, 13), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("titulo", 8.6, 45), ("texto0", 6.4, 55.6), ("texto1", 6.4, 63.4),
         ("fila0", 6.4, 79.2), ("fila1", 6.4, 90.2), ("fila2", 6.4, 101.2), ("boton", 8, 118.3), ("pago", 7, 118.4), ("opcion0", 7, 82.6), ("opcion1", 7, 100.6), ("opcion2", 7, 118.6),
+        ("texto2", 6.4, 71.2), ("cobro", 8.6, 97.4), ("cobro0", 6.4, 96.6), ("cobro1", 6, 104.4),
         ("activa", 7.2, 114), ("objetivo", 6, 121.6),
     ):
         (fuentes / f"mision_{nombre}.json").write_text(json.dumps({"providers": [

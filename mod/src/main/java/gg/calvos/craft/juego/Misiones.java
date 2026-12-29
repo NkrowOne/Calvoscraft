@@ -19,9 +19,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -95,6 +92,10 @@ public final class Misiones {
 	static final class Historia {
 		String corto, premio, ofrece, espera, lista;
 		List<Capitulo> capitulos;
+	}
+
+	/** Lo que se acaba de cobrar por un capítulo, para enseñarlo. */
+	record Cobro(int paga, int capitulo, boolean fin) {
 	}
 
 	public enum Estado {
@@ -436,12 +437,12 @@ public final class Misiones {
 		j.sendSystemMessage(Texto.aviso("&f" + que));
 	}
 
-	/** Entrega lo que pedía, cobra y escucha cómo sigue la historia. @return si estaba todo */
-	static boolean entregar(ServerPlayer j) {
+	/** Entrega lo que pedía, cobra y escucha cómo sigue la historia. @return lo que ha cobrado, o null si falta algo */
+	static Cobro entregar(ServerPlayer j) {
 		UUID id = j.getUUID();
 		String v = activa(id);
 		if (v == null || paso(id) != null || Obra.activa(j) || !todo(j, capitulo(id, v))) {
-			return false;
+			return null;
 		}
 		Historia h = HISTORIAS.get(v);
 		int cual = hechos(id, v), paga = paga(id, v);
@@ -476,27 +477,23 @@ public final class Misiones {
 			Baul.entregar(j, premio(j, v));
 		}
 		Mercado.asentar(j);
-		j.closeContainer();
-		celebrar(j, v, h, cual, paga, fin);
-		return true;
+		celebrar(j, v, h, paga, fin);
+		return new Cobro(paga, cual, fin);
 	}
 
-	private static void celebrar(ServerPlayer j, String v, Historia h, int cual, int paga, boolean fin) {
+	private static void celebrar(ServerPlayer j, String v, Historia h, int paga, boolean fin) {
 		Vec3 p = Vecinos.donde(v);
 		if (p != null) {
 			j.level().sendParticles(fin ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 1.4, p.z, fin ? 60 : 16, 0.5, 0.6, 0.5, fin ? 0.3 : 0);
 		}
-		Vecinos.decir(j, v, Vecinos.historia(v, cual));
-		avisar(j, "&e+" + paga + " monedas &7· &fCapítulo " + (cual + 1) + " de " + h.capitulos.size());
+		// Queda escrito, por si se cierra el menú sin leerlo.
+		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : "Capítulo completado") + ": &e" + paga + " monedas" + (fin ? " &fy &e" + h.premio : "") + "&f. Ahora tienes &e" + Parcelas.cuenta(j.getUUID()).monedas + " monedas&f."));
 		Seguimiento.avisar(j);
 		if (!fin) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.2F);
 			return;
 		}
 		sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1);
-		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
-		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de("&f" + h.premio + ", un regalo de " + h.corto)));
-		j.connection.send(new ClientboundSetTitleTextPacket(Texto.de("&6&lHistoria completada")));
 		Discord.ivy("📖 **" + j.getGameProfile().name() + "** ha completado la historia de " + Vecinos.nombre(v));
 	}
 

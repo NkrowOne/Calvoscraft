@@ -400,13 +400,8 @@ public final class Vecinos {
 	}
 
 	/** Lo que cuenta al completar ese capítulo. */
-	public static String historia(String id, int capitulo) {
-		return de(id).voz.historia.get(capitulo);
-	}
-
-	/** Dice algo que solo ve ese jugador. */
-	public static void decir(ServerPlayer j, String id, String frase) {
-		decir(j.level(), de(id), Charla.rellenar(frase, j), j, j.level().getServer().getTickCount());
+	public static String historia(ServerPlayer j, String id, int capitulo) {
+		return Charla.rellenar(de(id).voz.historia.get(capitulo), j);
 	}
 
 	/** Clic sobre un vecino. */

@@ -19,6 +19,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.phys.Vec3;
 
 /** Los menús de las misiones: el de cada vecino y la libreta que las reúne todas. El dibujo sale de herramientas/generar_menu_misiones.py. */
@@ -93,6 +94,8 @@ final class MenuMisiones {
 		private final Misiones.Historia historia;
 		/** Ya ha hecho un clic en dejarla. */
 		private boolean seguro;
+		/** Lo que acaba de cobrar, mientras se enseña. */
+		private Misiones.Cobro cobro;
 
 		Mision(ServerPlayer j, String vecino) {
 			this.j = j;
@@ -139,6 +142,9 @@ final class MenuMisiones {
 			if (!PaqueteRecursos.tiene(this.j)) {
 				return Texto.de("&0&l" + Vecinos.nombre(this.vecino));
 			}
+			if (this.cobro != null) {
+				return this.cobrado();
+			}
 			Misiones.Capitulo c = Misiones.capitulo(this.id, this.vecino);
 			Misiones.Paso p = this.pregunta();
 			MutableComponent t = cabecera(this.j, tinte(this.vecino), 45, frase)
@@ -173,6 +179,30 @@ final class MenuMisiones {
 				.append(LAMINA.centrar("mision_boton", 8, 116.2, o.texto, o.dibujo.equals("dejar") ? SUAVE : o.dibujo.equals("seguro") ? CLARO : TINTA));
 		}
 
+		String falta() {
+			int n = this.historia.capitulos.size() - this.cobro.capitulo() - 1;
+			return n == 0 ? "Clic derecho para llevarlo" : n == 1 ? "Falta un capítulo" : "Faltan " + n + " capítulos";
+		}
+
+		/** Cómo sigue la historia y lo que ha recibido. */
+		private Component cobrado() {
+			boolean fin = this.cobro.fin();
+			MutableComponent t = cabecera(this.j, tinte(this.vecino), 45, this.historia.lista)
+				.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(this.vecino).getAsString()))
+				.append(LAMINA.escribir("mision_nombre", 8.6, 45, Vecinos.nombre(this.vecino), CLARO))
+				.append(LAMINA.pieza(arte("cobrado")))
+				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capitulos").get(this.cobro.capitulo() + 1).getAsString()))
+				.append(LAMINA.escribir("mision_titulo", 8.6, 12, fin ? "Historia completada" : "Capítulo completado", fin ? ORO : VERDE));
+			List<String> l = LAMINA.partir(Vecinos.historia(this.j, this.vecino, this.cobro.capitulo()), 6.4, 152);
+			for (int i = 0; i < Math.min(3, l.size()); i++) {
+				t.append(LAMINA.escribir("mision_texto" + i, 6.4, 12, l.get(i), CLARO));
+			}
+			return t.append(LAMINA.escribir("mision_cobro", 8.6, 29, "+" + this.cobro.paga(), ORO))
+				.append(LAMINA.escribir("mision_cobro1", 6, 29, "monedas", CLARO))
+				.append(LAMINA.escribir("mision_cobro0", 6.4, 83, this.historia.premio, fin ? ORO : SUAVE))
+				.append(LAMINA.escribir("mision_cobro1", 6, 83, this.falta(), fin ? CLARO : SUAVE));
+		}
+
 		boolean ultima() {
 			return Misiones.hechos(this.id, this.vecino) == this.historia.capitulos.size() - 1;
 		}
@@ -193,9 +223,8 @@ final class MenuMisiones {
 				}
 				case LISTA -> {
 					return aMano ? new Orden("entregar", Misiones.capitulo(this.id, this.vecino).entrega.isEmpty() ? "Completar" : "Entregar", Items.CHEST, b -> {
-						if (!Misiones.entregar(this.j)) {
-							b.seguir(this.historia.espera);
-						}
+						this.cobro = Misiones.entregar(this.j);
+						b.seguir(this.cobro == null ? this.historia.espera : Vecinos.historia(this.j, this.vecino, this.cobro.capitulo()));
 					}) : new Orden("dejar", "Vuelve con " + this.historia.corto, Items.COMPASS, b -> b.buscar());
 				}
 				default -> {
@@ -245,12 +274,39 @@ final class MenuMisiones {
 			}
 		}
 
+		/** Lo cobrado, y de vuelta a su menú si hoy aún puede seguir con él. */
+		private void ensenar() {
+			ItemStack monedas = icono(Items.GOLD_INGOT, "&e" + this.m.cobro.paga() + " monedas", "&7Ahora tienes &f" + Parcelas.cuenta(this.m.id).monedas + " monedas");
+			ItemStack premio = Misiones.premio(this.jugador, this.m.vecino);
+			if (!this.m.cobro.fin()) {
+				premio.set(DataComponents.LORE, new ItemLore(List.of(linea("&7Premio al completar su historia"), linea("&7" + this.m.falta()))));
+			}
+			if (this.dibujado) {
+				this.getContainer().setItem(36, con(monedas, "premio_monedas"));
+				this.getContainer().setItem(39, premio);
+			} else {
+				String[] l = LAMINA.partir(Vecinos.historia(this.jugador, this.m.vecino, this.m.cobro.capitulo()), 6.4, 152).stream().map(x -> "&f" + x).toArray(String[]::new);
+				this.getContainer().setItem(4, icono(Items.WRITTEN_BOOK, this.m.cobro.fin() ? "&6&lHistoria completada" : "&a&lCapítulo completado", l));
+				this.getContainer().setItem(21, monedas);
+				this.getContainer().setItem(23, premio);
+			}
+			this.boton(45, 9, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.irse(j -> {
+				if (Misiones.estado(j, this.m.vecino) == Misiones.Estado.DISPONIBLE) {
+					abrir(j, this.m.vecino);
+				}
+			}));
+		}
+
 		void buscar() {
 			this.irse(j -> Seguimiento.buscar(j, this.m.vecino));
 		}
 
 		@Override
 		protected void rellenar() {
+			if (this.m.cobro != null) {
+				this.ensenar();
+				return;
+			}
 			Misiones.Paso p = this.m.pregunta();
 			Misiones.Capitulo c = Misiones.capitulo(this.m.id, this.m.vecino);
 			if (!this.dibujado) {
