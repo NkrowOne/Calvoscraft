@@ -3,6 +3,7 @@
 `S` es una carpeta de trabajo fuera del repositorio con: `jdk/` (Java 25), `gr/gradle-9.9.4/`, `srv/` (servidor: `fabric.jar`, `mods/`, `config/` copiado de `servidor/config`, `eula.txt`) y `cli/` (copia de `cliente/`).
 
 - `servidor.sh` reinicia el servidor de pruebas y espera a que arranque (registro en `srv/out.log`).
+- `despliegue.sh IMAGEN_ANTERIOR IMAGEN_NUEVA` comprueba con Docker que una versión nueva conserva los datos y que su copia de seguridad se puede restaurar. No necesita `S`. Pásala antes de fusionar cambios de `despliegue/`, `Dockerfile` o `Parcelas.java`.
 - `rcon.py "orden"` manda órdenes por RCON (contraseña de pruebas `x`).
 - `cliente.sh NICK CARPETA` abre un cliente bajo Xvfb (hace falta `mesa-vulkan-drivers`; usa un nick que no exista en Mojang).
 - `ordenes.sh CARPETA [segundos] <<< "orden"` maneja el cliente. Órdenes: agacha si/no, anda, bloque, boton, chat, cierra, cmd, conecta, conectasin (sin los gráficos del servidor, como en Bedrock), donde, escala N, escribe, espera, fin, foto, hud, hueco, inv, mano, manten si/no (el botón derecho pulsado), mira, para, pega, rompe, serie NOMBRE CUANTAS CADA (una foto cada tantos ticks), sigue TICKS X,Y,Z (anota cada tick dónde están las piezas de adorno), talla ANCHO ALTO, usa, ventana.

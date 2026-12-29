@@ -2,6 +2,7 @@ package gg.calvos.craft.ciudad;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Parcelas;
@@ -9,7 +10,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -102,10 +102,7 @@ public final class Charla {
 		}
 		porGuardar = false;
 		try {
-			Files.createDirectories(archivo.getParent());
-			Path nuevo = archivo.resolveSibling("charlas.json.nuevo");
-			Files.writeString(nuevo, GSON.toJson(fichas));
-			Files.move(nuevo, archivo, StandardCopyOption.REPLACE_EXISTING);
+			Archivos.escribir(archivo, GSON.toJson(fichas));
 		} catch (IOException e) {
 			CalvosCraft.LOG.warn("No se han podido guardar las charlas con los vecinos", e);
 		}

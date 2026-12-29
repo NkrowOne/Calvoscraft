@@ -49,6 +49,99 @@ configurar() {
 	done < <(cd $S/config && find . -type f -printf '%P\0')
 }
 
+# Antes de aplicar una versión nueva se guarda todo lo que hay en el volumen, con el juego aún cerrado.
+# Sin comprimir: el mundo ya lo está, y así la copia tarda segundos y no retrasa el arranque.
+# Si no se puede, se avisa y se vuelve a intentar en el siguiente arranque.
+respaldar() {
+	local version ocupa archivo inicio=$SECONDS
+	version=$(<$S/version)
+	rm -f $D/copias/*.parte
+	[[ $version != "$(cat $REF/version 2>/dev/null)" ]] || return 0
+	if [[ -d $D/world ]] && ! sin_volumen; then
+		mkdir -p $D/copias
+		ocupa=$(du -sm --exclude=./copias --exclude=./antes-de-restaurar $D | cut -f1)
+		hacer_sitio $((ocupa + 1024))
+		if (( $(df -m --output=avail $D | tail -1) < ocupa + 1024 )); then
+			decir "AVISO: NO SE HA HECHO LA COPIA DE SEGURIDAD: hacen falta $((ocupa + 1024)) MB libres en el disco."
+			return 0
+		fi
+		archivo=$D/copias/$(date +%Y-%m-%d_%H%M%S).tar
+		decir "Versión nueva: guardando una copia de seguridad de $ocupa MB antes de aplicarla"
+		if ! tar -C $D --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports -cf "$archivo.parte" .; then
+			rm -f "$archivo.parte"
+			decir "AVISO: NO SE HA PODIDO HACER LA COPIA DE SEGURIDAD."
+			return 0
+		fi
+		sync "$archivo.parte"
+		mv "$archivo.parte" "$archivo"
+		decir "Copia guardada en ${archivo#$D/} en $((SECONDS - inicio)) s"
+		limpiar_copias
+	fi
+	echo "$version" > $REF/version
+}
+
+# Se conservan las 3 últimas copias y, además, la primera de cada uno de los 5 últimos días con copias:
+# así, un día con muchos despliegues no se lleva las de los anteriores.
+limpiar_copias() {
+	local f dia n=0
+	local -A primera=()
+	local -a dias=()
+	while IFS= read -r f; do
+		dia=${f:0:10}
+		[[ -n ${primera[$dia]:-} ]] || dias+=("$dia")
+		primera[$dia]=$f
+	done < <(listar_copias)
+	while IFS= read -r f; do
+		n=$((n + 1))
+		(( n > 3 )) || continue
+		[[ $f == "${primera[${f:0:10}]}" && " ${dias[*]:0:5} " == *" ${f:0:10} "* ]] || rm -f "$D/copias/$f"
+	done < <(listar_copias)
+}
+
+# De la más nueva a la más antigua.
+listar_copias() { find $D/copias -maxdepth 1 -name '20*.tar' -printf '%f\n' 2>/dev/null | sort -r; }
+
+# Si el disco está justo, se eliminan las copias más antiguas. La última no se elimina nunca.
+hacer_sitio() {
+	local f libre viejas
+	libre=$(df -m --output=avail $D | tail -1)
+	viejas=$(listar_copias | tail -n +2 | (cd $D/copias && xargs -r du -cm) | tail -1 | cut -f1)
+	# Si ni así cupiera la nueva, no se elimina ninguna.
+	(( libre + ${viejas:-0} >= $1 )) || return 0
+	while (( $(df -m --output=avail $D | tail -1) < $1 )) && (( $(listar_copias | wc -l) > 1 )); do
+		f=$(listar_copias | tail -1)
+		decir "Falta espacio: elimino la copia más antigua, $f"
+		rm -f "$D/copias/$f"
+	done
+}
+
+# Aplica la copia pedida con la orden «restaurar». Lo que había pasa a antes-de-restaurar/, por si hay que volver.
+restaurar_pedida() {
+	local copia f n
+	[[ -f $D/restaurar.pedido ]] || return 0
+	copia=$D/copias/$(basename "$(<$D/restaurar.pedido)")
+	rm -rf $D/restaurar.pedido $D/copias/.abierta
+	mkdir -p $D/copias/.abierta
+	decir "Restaurando ${copia#$D/}"
+	if ! tar -C $D/copias/.abierta -xf "$copia" || [[ ! -d $D/copias/.abierta/world ]]; then
+		rm -rf $D/copias/.abierta
+		decir "AVISO: la copia no se puede leer. No se ha cambiado nada."
+		return 0
+	fi
+	rm -rf $D/antes-de-restaurar
+	mkdir $D/antes-de-restaurar
+	while IFS= read -r -d '' f; do
+		n=${f##*/}
+		[[ ! -e $D/$n ]] || mv "$D/$n" $D/antes-de-restaurar/
+		mv "$f" "$D/$n"
+	done < <(find $D/copias/.abierta -mindepth 1 -maxdepth 1 -print0)
+	rm -rf $D/copias/.abierta
+	mkdir -p $REF
+	cp $S/version $REF/version
+	configurar
+	decir "Copia restaurada. Lo que había antes está en antes-de-restaurar/"
+}
+
 ajustar() {
 	local p=$D/server.properties
 	touch $p
@@ -84,6 +177,7 @@ vigilar() {
 		fi
 		sleep 5
 	done
+	touch /run/calvoscraft/listo
 	for n in ${ADMINS//,/ }; do
 		if [[ $n =~ ^[A-Za-z0-9_]{3,16}$ ]]; then orden "op $n"; fi
 	done
@@ -105,17 +199,25 @@ cerrar() {
 	parar=1
 	[[ -n $java ]] || return 0
 	decir "Guardando el mundo y cerrando"
-	if salud >/dev/null 2>&1; then
+	cierre=$SECONDS
+	# Sin preguntarle antes si contesta: con el juego cargado, la respuesta puede gastar parte del margen de parada.
+	if [[ -f /run/calvoscraft/listo ]]; then
 		orden stop
 		{ sleep 90; kill -TERM $java; } 2>/dev/null &
 	else
 		kill -TERM $java 2>/dev/null || true
 	fi
 }
-parar=0 java=
+parar=0 java= cierre=0
 trap cerrar TERM INT
 
 mkdir -p $REF
+# Esta marca solo sobrevive si el juego se cortó sin llegar a cerrarse.
+if [[ -f $REF/en-marcha ]]; then
+	decir "AVISO: la última vez el servidor se cortó sin terminar de guardar. Pueden faltar los últimos minutos."
+	decir "AVISO: en Skyway, Ajustes del servicio > Gracia de parada (s) > 120."
+fi
+respaldar
 configurar
 [[ -p /run/calvoscraft/consola ]] || mkfifo -m 600 /run/calvoscraft/consola
 exec 3<>/run/calvoscraft/consola
@@ -139,7 +241,10 @@ if sin_volumen; then
 fi
 
 while (( ! parar )); do
+	restaurar_pedida
 	ajustar
+	rm -f /run/calvoscraft/listo
+	touch $REF/en-marcha
 	inicio=$SECONDS codigo=0
 	decir "Arrancando con ${HEAP} MB para Java"
 	java "${OPCIONES[@]}" ${OPCIONES_JAVA:-} \
@@ -149,6 +254,8 @@ while (( ! parar )); do
 	vigilar &
 	# wait vuelve antes de tiempo cuando llega una señal: hay que esperar a que Java termine de guardar.
 	while kill -0 $java 2>/dev/null; do wait $java && codigo=0 || codigo=$?; done
+	# 143: se cerró por la señal, que también guarda.
+	if (( codigo == 0 || codigo == 143 )); then rm -f $REF/en-marcha; fi
 	(( parar )) && break
 	# Se ha cerrado solo: por un fallo, o por el reinicio diario de Solstice.
 	if (( codigo != 0 || SECONDS - inicio < 60 )); then
@@ -157,4 +264,8 @@ while (( ! parar )); do
 	fi
 	decir "Reinicio"
 done
-decir "Mundo guardado. Hasta luego."
+if [[ -f $REF/en-marcha ]]; then
+	decir "AVISO: el juego se ha cerrado con un fallo (código $codigo) y puede no haberlo guardado todo."
+	exit 1
+fi
+decir "Mundo guardado en $((SECONDS - cierre)) s. Hasta luego."
