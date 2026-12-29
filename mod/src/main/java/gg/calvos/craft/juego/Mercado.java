@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -41,6 +43,7 @@ public final class Mercado {
 	static final int TOPE = 300;
 	/** Desde este precio hay que hacer clic dos veces. */
 	private static final int CARO = 200;
+	private static final double[] HUECOS = {0, 1, -1};
 	private static final double CERCA = 8;
 	private static final Lamina LAMINA = new Lamina("menu_mercado.json", "mercado");
 
@@ -269,7 +272,28 @@ public final class Mercado {
 			return;
 		}
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
-		j.teleportTo(nivel, x, y, z, Set.of(), l.get("giro").getAsFloat(), 0, true);
+		// Cada uno a un hueco libre del mostrador: dos en el mismo punto se ven por dentro.
+		double giro = Math.toRadians(l.get("giro").getAsDouble()), lx = Math.cos(giro), lz = Math.sin(giro), lado = 0;
+		for (double d : HUECOS) {
+			double ox = x + d * lx, oz = z + d * lz;
+			lado = d;
+			if (nivel.players().stream().noneMatch(o -> o != j && o.distanceToSqr(ox, y, oz) < 0.7)) {
+				break;
+			}
+		}
+		double sx = x + lado * lx, sz = z + lado * lz;
+		double tx = m.get("x").getAsDouble() - sx, tz = m.get("z").getAsDouble() - sz;
+		j.teleportTo(nivel, sx, y, sz, Set.of(), (float) Math.toDegrees(Math.atan2(-tx, tz)), 0, true);
+	}
+
+	/** Si ese bloque es del puesto: vale como si se hiciera clic en Candela. */
+	static boolean es(BlockPos p) {
+		JsonObject m = Boceto.DATOS.getAsJsonObject("mercado");
+		if (m == null) {
+			return false;
+		}
+		int dx = p.getX() - Mth.floor(m.get("x").getAsDouble()), dy = p.getY() - m.get("y").getAsInt(), dz = p.getZ() - Mth.floor(m.get("z").getAsDouble());
+		return dx >= -2 && dx <= 1 && dy >= 0 && dy <= 4 && Math.abs(dz) <= 3;
 	}
 
 	// ---- El menú ----
@@ -297,7 +321,7 @@ public final class Mercado {
 		return switch (p) {
 			case COMPRAR -> "Muebles de hoy: " + NOMBRES_MADERA.get(madera());
 			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Has llegado al máximo de hoy" : "Hoy has ganado " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
-			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : "Haz clic en algo tuyo para venderlo";
+			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) ? "Haz clic en algo tuyo para venderlo" : "Con " + Economia.HORAS + " horas jugadas podrás comerciar";
 		};
 	}
 
@@ -332,7 +356,7 @@ public final class Mercado {
 			this.contestar(switch (p) {
 				case COMPRAR -> "¿Qué te pongo?";
 				case VENDER -> "Lo que brilla, ya lo llevas.";
-				case JUGADORES -> Puestos.hay(this.jugador.getUUID()) ? "Lo venden otros jugadores." : "Aún no hay nada. ¡Estrénalo!";
+				case JUGADORES -> Puestos.hay(this.jugador.getUUID()) ? "Lo venden otros jugadores." : Economia.veterano(this.jugador) ? "Aún no hay nada. ¡Estrénalo!" : "Aún no hay nada a la venta.";
 			});
 		}
 

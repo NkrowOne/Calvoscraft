@@ -110,7 +110,9 @@ public final class Bienvenida {
 	public static void alSpawn(ServerPlayer j) {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		BlockPos s = Plano.SPAWN;
-		j.teleportTo(nivel, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, Set.<Relative>of(), 180, -8, true);
+		// Repartidos un poco: si dos llegan a la vez al mismo punto, se ven por dentro.
+		double x = s.getX() + 0.5 + (j.getRandom().nextDouble() - 0.5) * 2.4, z = s.getZ() + 0.5 + (j.getRandom().nextDouble() - 0.5) * 1.6;
+		j.teleportTo(nivel, x, s.getY(), z, Set.<Relative>of(), 180, -8, true);
 	}
 
 	/** Si aún no ha visto la bienvenida. */

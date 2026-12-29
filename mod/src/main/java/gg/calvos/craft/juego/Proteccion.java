@@ -124,6 +124,12 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			if (nivel.dimension() == Level.OVERWORLD && Mercado.es(pos) && !j.isCreative() && j instanceof ServerPlayer sp) {
+				if (mano == InteractionHand.MAIN_HAND) {
+					Mercado.abrir(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			Plano.Parcela delCartel = nivel.dimension() == Level.OVERWORLD ? Carteles.en(pos) : null;
 			if (delCartel != null && j instanceof ServerPlayer sp && !j.isCreative()) {
 				if (mano == InteractionHand.MAIN_HAND) {
