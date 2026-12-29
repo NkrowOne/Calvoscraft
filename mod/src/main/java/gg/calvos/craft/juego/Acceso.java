@@ -76,11 +76,11 @@ public final class Acceso {
 		if (clave.isEmpty()) {
 			abrir(j, "Escribe tu contraseña.");
 		} else if (clave.length() > CLAVE_MAXIMA) {
-			abrir(j, "Es demasiado larga.");
+			abrir(j, "La contraseña es demasiado larga.");
 		} else if (!registrada && clave.length() < CLAVE_MINIMA) {
-			abrir(j, "Tiene que tener al menos " + CLAVE_MINIMA + " letras o números.");
+			abrir(j, "Debe tener al menos " + CLAVE_MINIMA + " letras o números.");
 		} else if (!registrada && !clave.equals(otra)) {
-			abrir(j, "Las dos contraseñas no son iguales.");
+			abrir(j, "Las contraseñas no coinciden.");
 		} else {
 			ABIERTAS.put(j.getUUID(), j.level().getServer().getTickCount());
 			String c = '"' + clave.replace("\\", "\\\\").replace("\"", "\\\"") + '"';

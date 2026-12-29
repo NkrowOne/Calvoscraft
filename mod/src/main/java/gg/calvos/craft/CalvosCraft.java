@@ -119,7 +119,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}
-		Discord.ivy("✅ CalvosCraft está en marcha: `calvos.gg`");
+		Discord.ivy("✅ CalvosCraft está en marcha: `minecraft.calvos.gg`");
 		LOG.info("CalvosCraft listo: {} parcelas", Plano.PARCELAS.size());
 	}
 }

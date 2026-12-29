@@ -87,7 +87,7 @@ public final class Ventanas {
 	}
 
 	static void entrar(ServerPlayer j, boolean registrado, String error) {
-		String saludo = registrado ? "&fHola otra vez, &b" + j.getGameProfile().name() : "&f¡Hola, &b" + j.getGameProfile().name() + "&f! Elige una contraseña.";
+		String saludo = registrado ? "&fHola de nuevo, &b" + j.getGameProfile().name() : "&f¡Hola, &b" + j.getGameProfile().name() + "&f! Elige una contraseña.";
 		abrir(
 			j, registrado ? "&lIniciar sesión" : "&lCrear cuenta", false, DialogAction.WAIT_FOR_RESPONSE,
 			cuerpo(error == null ? saludo : "&c" + error),
@@ -167,7 +167,7 @@ public final class Ventanas {
 			String precio = falta.precio == 0 ? "gratis" : falta.precio + " monedas";
 			nota = resta > 0
 				? "&fSiguiente: &e" + falta.nombre + " de " + medida(falta) + "&f, " + precio + ". Te faltan &e" + resta + "&f."
-				: "&fPuedes quedarte una &a" + falta.nombre + "&f de " + medida(falta) + ": " + precio + ".";
+				: "&fPuedes reclamar una &a" + falta.nombre + "&f de " + medida(falta) + ": " + precio + ".";
 			if (resta <= 0) {
 				botones.add(boton("&e&lElegir mi parcela " + falta.nombre, "&7Quedan " + Parcelas.libres(falta) + " libres", 230, orden("/parcela libres")));
 			}
@@ -192,7 +192,7 @@ public final class Ventanas {
 		});
 		abrir(
 			j, "&lElegir parcela " + t.nombre, true, DialogAction.CLOSE,
-			List.of(texto(botones.isEmpty() ? "&cNo queda ninguna libre de este tamaño." : "&fVe a verlas. Para quedarte una, haz clic en su cartel.")),
+			List.of(texto(botones.isEmpty() ? "&cNo queda ninguna libre de este tamaño." : "&fVisítalas. Para reclamar una, haz clic en su cartel.")),
 			List.of(), botones.isEmpty() ? List.of(boton("Volver", null, 110, orden("/parcela lista"))) : botones, boton("Cerrar", null, 100, null), 3
 		);
 	}
@@ -205,7 +205,7 @@ public final class Ventanas {
 		if (t == null) {
 			String pega = Parcelas.pega(j.getUUID(), p);
 			if (pega == null) {
-				botones.add(boton("&a&lMe la quedo" + (p.tamano().precio == 0 ? "" : " &e" + p.tamano().precio + " monedas"), null, 220, orden("/parcela quedarme " + p.id())));
+				botones.add(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e" + p.tamano().precio + " monedas"), null, 220, orden("/parcela quedarme " + p.id())));
 			}
 			que += "\n" + (pega != null ? pega : p.tamano().precio == 0 ? "&aEs gratis." : saldo(j));
 		} else if (t.dueno.equals(j.getUUID())) {
@@ -226,7 +226,7 @@ public final class Ventanas {
 		abrir(
 			j, "&c&l¿Dejar la parcela " + p.id() + "?", true, DialogAction.CLOSE,
 			List.of(texto("&fSe borra &ctodo lo que hay en ella&f, cofres incluidos.\nNo se puede deshacer ni se devuelven monedas.")), List.of(),
-			List.of(boton("&fNo, me la quedo", null, 220, null), boton("&cSí, bórrala", null, 220, orden("/parcela dejar " + p.id() + " confirmar"))), null, 1
+			List.of(boton("&fNo, conservarla", null, 220, null), boton("&cSí, borrarla", null, 220, orden("/parcela dejar " + p.id() + " confirmar"))), null, 1
 		);
 	}
 

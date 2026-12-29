@@ -58,7 +58,7 @@ public final class Combate {
 		int ahora = CalvosCraft.servidor().getTickCount();
 		Pelea antes = PELEAS.put(j.getUUID(), new Pelea(ahora + TICKS, rival));
 		if (antes == null || antes.hasta < ahora) {
-			j.sendSystemMessage(Texto.de("&c⚔ En combate: ni viajes ni desconectarse"), true);
+			j.sendSystemMessage(Texto.de("&c⚔ En combate: no puedes viajar ni desconectarte"), true);
 		}
 	}
 
