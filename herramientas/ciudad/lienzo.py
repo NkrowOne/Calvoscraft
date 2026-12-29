@@ -101,7 +101,7 @@ class Lienzo:
         ll, fam = [], []
         for b in self.paleta:
             n = b.split("[")[0]
-            macizo = n in llenos or not any(k in n for k in no_lleno)
+            macizo = n in llenos or ":" not in n and not any(k in n for k in no_lleno)
             ll.append(macizo)
             f = ("valla" if n.endswith("_fence") and "nether" not in n else "vallab" if n == "nether_brick_fence" else "puerta" if n.endswith("fence_gate")
                  else "muro" if n.endswith("_wall") else "panel" if n.endswith(("_pane", "_bars")) else "escalera" if n.endswith("_stairs") else "")
