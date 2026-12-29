@@ -19,6 +19,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
@@ -30,6 +32,7 @@ import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -79,7 +82,13 @@ public final class Vida {
 				nivel.getServer().execute(e::discard);
 			}
 		});
-		ServerEntityEvents.ENTITY_UNLOAD.register((e, nivel) -> PROPIAS.remove(e));
+		// Al quedarse la ciudad sin jugadores dejan de verse sin llegar a quitarse; si siguieran ahí, al volver no aparecería nadie en su lugar.
+		ServerEntityEvents.ENTITY_UNLOAD.register((e, nivel) -> {
+			if (PROPIAS.remove(e) && !e.isRemoved()) {
+				MinecraftServer s = nivel.getServer();
+				s.schedule(new TickTask(s.getTickCount(), e::discard));
+			}
+		});
 		Charla.registrar();
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> Charla.guardar());
 		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> Charla.olvidar(red.player.getUUID()));
@@ -179,6 +188,12 @@ public final class Vida {
 	/** Los giros viajan en 256 partes de vuelta: tres por ciclo es exacto y no da tirones. */
 	private static float rumbo(int ciclo) {
 		return ciclo * 3 % 256 * 360 / 256F;
+	}
+
+	/** Dónde la ve el cliente en este instante. */
+	static Vec3 avioneta(int t) {
+		double a = Math.toRadians(rumbo(t / CICLO) + t % CICLO / (double) CICLO * 3 * 360 / 256);
+		return new Vec3(0.5 + 78 * Math.cos(a), 158, 0.5 + 78 * Math.sin(a));
 	}
 
 	private static void girar(ServerLevel nivel, double x, double y, double z, Supplier<Display> crear, Transformation forma) {

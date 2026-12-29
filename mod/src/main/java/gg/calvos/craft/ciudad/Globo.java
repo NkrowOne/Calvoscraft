@@ -69,7 +69,7 @@ public final class Globo {
 		List<String> lineas = partir(frase);
 		Globo g = new Globo(nivel, lineas, Component.literal(String.join("\n", lineas)).withColor(0xFFFFFF), tamano, 0, false, ve, sencillo);
 		g.letreros.forEach(l -> l.setViewRange(0.4F));
-		return g;
+		return g.despejado();
 	}
 
 	/** @param sencillo si también lo ve quien no tiene los gráficos del servidor */
@@ -84,6 +84,17 @@ public final class Globo {
 
 	static Globo aviso(ServerLevel nivel, String texto, float tamano, Predicate<ServerPlayer> ve) {
 		return new Globo(nivel, List.of(texto.split("\n")), Texto.de(texto), tamano, 0, false, ve, true);
+	}
+
+	/** Un signo encima del nombre de alguien, que ven solo algunos. @param sube lo que se separa de quien lo lleva */
+	static Globo senal(ServerLevel nivel, String signo, float tamano, Predicate<ServerPlayer> ve, float sube) {
+		return new Globo(nivel, List.of(signo), Texto.de(signo), tamano, sube, true, ve, true);
+	}
+
+	/** Se dibuja por encima de los bloques: no lo tapan ni un mostrador ni un toldo. */
+	Globo despejado() {
+		this.letreros.forEach(l -> l.setFlags(Display.TextDisplay.FLAG_SEE_THROUGH));
+		return this;
 	}
 
 	List<Adorno.Letrero> piezas() {

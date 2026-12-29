@@ -20,6 +20,7 @@ import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,6 +68,20 @@ public final class Comandos {
 		d.register(literal("ayuda").executes(c -> con(c, (j, x) -> Ventanas.ayuda(j))));
 		d.register(literal("menu").executes(c -> con(c, (j, x) -> MenuIvy.deLejos(j))));
 		d.register(literal("ciudad").executes(c -> con(c, (j, x) -> Viajes.ciudad(j))));
+		d.register(
+			literal("misiones")
+				.executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j)))
+				.then(
+					literal("poner").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.then(argument("jugador", EntityArgument.player()).then(argument("vecino", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Misiones.vecinos(), b)).then(argument("capitulos", IntegerArgumentType.integer(0, 5)).executes(c -> {
+							if (!Misiones.tiene(StringArgumentType.getString(c, "vecino"))) {
+								return 0;
+							}
+							Misiones.poner(EntityArgument.getPlayer(c, "jugador"), StringArgumentType.getString(c, "vecino"), IntegerArgumentType.getInteger(c, "capitulos"));
+							return 1;
+						}))))
+				)
+		);
 		d.register(literal("tumba").executes(c -> con(c, (j, x) -> Viajes.tumba(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
 		d.register(

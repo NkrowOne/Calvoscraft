@@ -14,7 +14,7 @@ Es Minecraft Java 26.3 con Fabric, Java 25 y nombres de Mojang. No pases a 26.4.
 Cómo quiero que trabajes:
 - Háblame en español de España, corto y sin tecnicismos. Lo hecho, hecho y probado.
 - Todo lo que ve el jugador va en español, con menús claros y pocos textos, paso a paso: nunca varias ventanas o avisos a la vez.
-- Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos tienen humor, pero hablan con la misma corrección.
+- Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos e Ivy son la excepción, por decisión del dueño: humor gamberro de barrio, con tacos, pullas entre vecinos, chistes de bar y dobles sentidos, cada uno con su personalidad y no todos malhablados (quién es quién, en «Dónde se toca»). El chiste se entiende a la primera y la frase nombra aquello de lo que habla, porque se lee suelta en un bocadillo. Los objetivos, botones, avisos y errores siguen siendo neutros y precisos.
 - Cuida muchísimo la interfaz de usuario (tamaños, centrado, contraste, también en ventana pequeña sin pantalla completa).
 - Ciudad moderna y con vegetación, colorida sin pasarse, poco ladrillo. El rótulo «Calvos.gg» no se cambia: amarillo y blanco, borde negro y la Tierra a la izquierda.
 - Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y no hay protección, y no se construye a menos de 4 chunks de la muralla.
@@ -30,7 +30,9 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Ciudad** moderna generada por código. Entradas a ras de suelo, salidas del agua, interiores amueblados. **Se actualiza sola en mundos ya creados** (`Obras.java`): solo cambia los bloques que cambian en el dibujo y nunca toca las parcelas. Probado con un mundo viejo: 130.000 bloques en 9 segundos y las construcciones intactas.
 - **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas); al cobrar cualquiera de los dos se abre un recibo con cada premio, la racha y el saldo, y queda una línea en el chat, parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
 - **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
-- **Vecinos** con nombre, historia y frases, que pasean solo por suelo firme (`comprobar.py` recorre las rutas de los 14); **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
+- **Misiones de los vecinos**: 14 historias de 5 capítulos. El vecino que necesita ayuda lleva un «!»; el clic abre su misión y, al terminarla, un recibo con la historia y el premio. Una línea arriba de la pantalla dice qué falta, con flecha y distancia. `/misiones` abre la libreta con los 14 vecinos: el clic en uno lleva hasta él y el ojo elige cuánto se ve la línea. Probados todos los tipos de tarea menos pescar, a 1600×900, a 854×480 y sin los gráficos del servidor.
+- **Primeros pasos** de quien llega nuevo: Ivy, parcela, baúl morado, mercado y mundo salvaje, con la misma línea. Al acabar, una tirada gratis.
+- **Vecinos** con nombre, historia y frases, que pasean solo por suelo firme (`comprobar.py` recorre las rutas de los 14). Ni ellos ni Ivy dicen nada si no se les hace clic derecho, por decisión del dueño. La frase sale delante de quien habla, bajo la cara, y se dibuja por encima de los bloques (`Bocadillo.java`): sobre la cabeza la tapaban los toldos, y a la altura del pecho, los mostradores. En Bedrock sale también encima de la barra de objetos; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
 - **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
 - **CalvosCraft Launcher** (repositorio `NkrowOne/CalvosCraft-Launcher`): instala el modpack que anuncia la web en `/api/launcher/manifest.json`, crea la cuenta y entra sin escribir la contraseña y con la skin elegida. El mod lee la sesión de `.calvoscraft-launcher/launch-session.json`, la borra en el acto y solo manda la contraseña a `minecraft.calvos.gg`. Si la contraseña no es correcta, el servidor avisa al mod, que no la repite en esa partida y deja escrito `launch-result.json` para que el launcher pida otra. Las skins solo se aceptan de `textures.minecraft.net`, una cada 30 segundos, y no se vuelven a pedir si el jugador ya la lleva; si fallan, se le dice. Probado de principio a fin en Linux: cuenta nueva, volver a entrar, contraseña incorrecta y otra dirección (allí no la manda).
@@ -66,12 +68,18 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Desconectarse en combate es morir.
 
 **Monedas**
-- Regalo de Ivy, encargo del día, calvas de otros jugadores y logros de Minecraft (20, 50 o 150).
+- Se ganan con el regalo de Ivy, el encargo del día, las misiones de los vecinos, los logros de Minecraft (20, 50 o 150) y las ventas a Candela. Las calvas de otros jugadores no dan monedas.
 - Candela compra hasta 300 monedas al día por jugador. Así una granja automática no rompe los precios.
 - Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas jugadas.
 - Lo que cuesta 200 o más pide un segundo clic.
 - El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
 - Enviar monedas pide 3 horas jugadas y no pasa de 500 al día, para que las cuentas de usar y tirar no sirvan.
+
+**Misiones**
+- Una a la vez y dos capítulos al día. Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
+- Dejar una misión no tiene coste. El capítulo se repite desde el principio.
+- Las tareas con tiempo empiezan al hablar con el vecino. Se repiten sin límite, y los viajes rápidos no cuentan.
+- Los primeros pasos no se enseñan a quien ya jugaba antes.
 
 **Lo que no se puede hacer** (probado): sacar agua, lava, arena, pistones o dispensadores de una parcela a la calle o a la de al lado; romper cuadros, soportes o vagonetas a flechazos; abrir un portal del Nether que salga en la ciudad; cobrar dos veces el encargo o el regalo.
 
@@ -113,6 +121,12 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Entrada de las parcelas: pérgola, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
+| Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
+| El menú de una misión, su recibo y la libreta | `herramientas/generar_menu_misiones.py` los dibuja y `mod/.../juego/MenuMisiones.java` les da vida |
+| La línea de seguimiento y los primeros pasos | `mod/.../juego/Seguimiento.java` |
+| Lo que dicen Ivy y los vecinos | `vecinos.json` (al hacerles clic y al completar cada capítulo) y `misiones.json` (lo que piden y responden), en `mod/src/main/resources/calvoscraft`. Muy malhablados: Maruja, Anselmo, Iker y Nuria. Pícaros y con tacos: Paco, Toño y Fermín. Pura parece un encanto hasta que suelta uno. Doble sentido casi sin tacos: Remedios y Candela. Finos e irónicos: Ivy, Chema, Lucía, Berto y Gus. Se meten entre ellos, nunca con el jugador ni con colectivos |
+| Cómo se ven los gorros de los vecinos en el inventario | `herramientas/colocar_gorros.py` |
+| Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |
 | Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
@@ -147,6 +161,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - No borrar nunca del volumen `/data/world`, `/data/EasyAuth`, `/data/mods` ni `/data/config/floodgate`.
 - Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).
 - Lo que cambie monedas por objetos tiene que guardar al jugador en el acto (`Mercado.asentar`): las monedas se guardan al momento y el inventario cada varios minutos, y un corte duplicaría cosas.
+- Lo que se crea con `Vida.pasajera` se quita cuando la ciudad se queda sin jugadores. Antes quedaba a medias y, al volver del mundo salvaje, algunos vecinos no aparecían.
+- El juego esconde el nombre de quien lleva a alguien montado: sin los gráficos del servidor, las señales de los vecinos los siguen sin ir montadas.
 - No pongas una zona de clic (`Interaction`) delante de bloques que también se pulsan: entre 3 y 4,5 bloques el clic no hace nada.
 
 ## Memoria y consumo medidos
