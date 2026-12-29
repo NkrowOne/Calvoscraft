@@ -36,6 +36,7 @@
     "FireBlockMixin",
     "FishingHookMixin",
     "FlowingFluidMixin",
+    "GameModeCommandMixin",
     "ItemEntityMixin",
     "LavaFluidMixin",
     "LevelMixin",

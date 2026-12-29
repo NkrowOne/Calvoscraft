@@ -258,7 +258,7 @@ public final class Mercado {
 	}
 
 	private static void abrir(ServerPlayer j, Pestana p, String frase) {
-		if (!Sesion.iniciada(j) || Obra.impide(j)) {
+		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
 			return;
 		}
 		Seguimiento.paso(j, Seguimiento.MERCADO);
