@@ -16,10 +16,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -238,7 +234,6 @@ public final class Obra {
 		}
 		if (cerca(j) != null) {
 			if (LEJOS.remove(j.getUUID()) != null) {
-				j.connection.send(new ClientboundClearTitlesPacket(true));
 				j.sendSystemMessage(Texto.de("&a&lModo creativo"), true);
 			}
 			return;
@@ -247,11 +242,11 @@ public final class Obra {
 		if (lleva >= GRACIA) {
 			salir(j);
 		} else if (lleva % 20 == 0) {
-			j.connection.send(new ClientboundSetTitlesAnimationPacket(0, 30, 5));
-			j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de("&fVuelve a tu parcela")));
-			j.connection.send(new ClientboundSetTitleTextPacket(Texto.de("&e&l" + (GRACIA - lleva) / 20)));
-			j.sendSystemMessage(Texto.de("&fSi no vuelves, pasarás a &esupervivencia"), true);
-			j.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_HAT, SoundSource.PLAYERS, j.getX(), j.getY(), j.getZ(), 0.7F, 1.2F, 0));
+			// Una línea pequeña y un toque suave al empezar: ni tapa la vista ni interrumpe a quien construye.
+			j.sendSystemMessage(Texto.de("&fVuelve a tu parcela · Supervivencia en &e" + (GRACIA - lleva) / 20 + " s"), true);
+			if (lleva == 0) {
+				j.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_HAT, SoundSource.PLAYERS, j.getX(), j.getY(), j.getZ(), 0.5F, 1.2F, 0));
+			}
 		}
 	}
 
@@ -374,9 +369,7 @@ public final class Obra {
 
 	private static void salir(ServerPlayer j) {
 		boolean devuelto = terminar(j);
-		if (LEJOS.remove(j.getUUID()) != null) {
-			j.connection.send(new ClientboundClearTitlesPacket(true));
-		}
+		LEJOS.remove(j.getUUID());
 		j.sendSystemMessage(Texto.de("&e&lSupervivencia &7· &f" + (devuelto ? "Has recuperado tu inventario" : "Has salido del modo creativo")), true);
 		if (Baul.hayPremios(j)) {
 			j.sendSystemMessage(Texto.aviso("&fLo que has recibido mientras construías está en tu baúl. ").append(Texto.boton("&e[Abrir mi baúl]", "/baul", "&7Desde cualquier punto de la ciudad")));

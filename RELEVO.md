@@ -47,7 +47,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Los amigos construyen y abren cofres también cuando el dueño no está.
 - De visita no se recibe daño, no se rompe nada y no se pisan los cultivos.
 - **Modo creativo**: se activa al abrir el **baúl morado** de la entrada de tu parcela, o de la de un amigo (también con `/creativo`, desde la placa o, con el inventario vacío, solo con entrar). El baúl guarda el inventario completo, con la armadura y la otra mano. Al abrirlo otra vez, al salir o al desconectarte, lo creado desaparece y recuperas todo en su sitio, además de vida, hambre y experiencia. Se vuela con dos saltos.
-- **Margen**: puedes asomarte 5 bloques fuera de la parcela, aunque solo se construye dentro. Más lejos, un aviso en pantalla cuenta 6 segundos para volver antes de pasar a supervivencia. Al teletransportarte o cruzar la muralla, pasas en el acto. En la ciudad no hay daño por caída.
+- **Margen**: puedes asomarte 5 bloques fuera de la parcela, aunque solo se construye dentro. Más lejos, una línea discreta sobre la barra de objetos cuenta 6 segundos para volver antes de pasar a supervivencia. Al teletransportarte o cruzar la muralla, pasas en el acto. En la ciudad no hay daño por caída.
 - Lo guardado va en el archivo de cada jugador, no en el bloque: si el servidor se corta, al volver a entrar se devuelve sin perder ni duplicar nada. `/baul` es otra cosa: el cofre personal.
 - Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón. Los cofres de la parcela no dan nada a quien está en supervivencia.
 - **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
