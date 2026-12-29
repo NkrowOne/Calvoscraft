@@ -14,7 +14,7 @@ WORKDIR /instalador
 COPY instalador/go.mod instalador/go.sum ./
 RUN go mod download
 COPY instalador/ ./
-RUN go test ./... && sh construir.sh /Instalar-CalvosCraft.exe
+RUN go test ./... && sh construir.sh /CalvosCraft.exe
 
 # 3. Modpack y fotos ligeras. No se guarda ningún mod de terceros: solo su dirección y su huella.
 FROM python:3.14-alpine AS descargas
@@ -25,7 +25,7 @@ COPY modpack/ modpack/
 COPY web/*.py web/
 COPY web/publico/ web/publico/
 COPY --from=mod /mod/build/libs/ mod/build/libs/
-COPY --from=instalador /Instalar-CalvosCraft.exe /descargas/
+COPY --from=instalador /CalvosCraft.exe /descargas/
 RUN python3 modpack/crear_mrpack.py --salida /descargas \
  && python3 web/crear_descargas.py /descargas \
  && python3 web/aligerar_fotos.py web/publico/fotos

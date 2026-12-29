@@ -221,7 +221,20 @@ h1 em { font-style: normal; color: var(--oro); }
 .instalar ol { display: grid; gap: .9rem; align-content: center; counter-reset: orden; }
 .instalar li { counter-increment: orden; display: block; position: relative; padding-left: 2.6rem; }
 .instalar li::before { content: counter(orden); position: absolute; left: 0; top: -.1em; font: 800 1.5em/1.2 var(--titulos); }
-.sigue { margin-top: 3.4rem; }
+.programa { grid-template-columns: 1fr; }
+.programa .principal p:not(.menor) { margin-top: .7rem; max-width: 40rem; }
+.programa ol { grid-template-columns: repeat(3, 1fr); gap: 1.6rem clamp(1.4rem, 2.6vw, 3rem); align-content: start; }
+.programa li { padding-left: 0; }
+.programa li::before { top: -.5em; left: -.5rem; z-index: 1; width: 1.6em; background: var(--oro); border: 3px solid var(--tinta); color: var(--tinta); text-align: center; font-size: 1.3em; }
+.dibujo { display: grid; place-content: center; justify-items: center; gap: .7rem; height: 11rem; margin-bottom: 1rem; border: 3px solid var(--tinta); color: var(--tinta); font-size: .92rem; font-weight: 700; }
+.d-archivo { background: #bcdcff; }
+.d-archivo span { padding: .1rem .5rem; background: #fff; }
+.d-aviso { justify-items: start; padding-inline: 1.2rem; background: #0b4f9e; color: #fff; }
+.d-aviso b { font-size: 1.15rem; }
+.d-aviso i { justify-self: end; padding: .35rem .8rem; border: 2px solid #fff; font-style: normal; }
+.d-jugar { grid-auto-flow: column; background: var(--cesped-claro); }
+.d-jugar span { padding: .55rem 1.1rem .75rem; background: var(--oro); border: 3px solid var(--tinta); box-shadow: inset 0 -.28rem 0 #d9950f; }
+.nota { margin-top: 1.2rem; max-width: 46rem; }
 .detalles { margin-top: 2.6rem; }
 details { border-top: 2px solid #4b5aa8; padding-block: .6rem; }
 summary { cursor: pointer; font-weight: 800; padding-block: .6rem; width: max-content; max-width: 100%; }
@@ -256,7 +269,7 @@ footer { background: var(--tinta); color: #fff; padding-top: var(--aire); overfl
 
 @media (max-width: 960px) {
   .cabeza, .cartel { grid-template-columns: 1fr; }
-  .instalar { grid-template-columns: 1fr; }
+  .instalar, .programa ol { grid-template-columns: 1fr; }
   .mostrador { display: grid; grid-template-columns: auto minmax(0, 1fr); width: min(100% - 2 * var(--margen), 40rem); }
   .dato { border-bottom: 3px solid var(--tinta); }
   .direccion { border-right: 0; }

@@ -58,6 +58,9 @@ var (
 	sendMessage        = user32.NewProc("SendMessageW")
 	setFocus           = user32.NewProc("SetFocus")
 	setWindowText      = user32.NewProc("SetWindowTextW")
+	setTimer           = user32.NewProc("SetTimer")
+	killTimer          = user32.NewProc("KillTimer")
+	setWindowPos       = user32.NewProc("SetWindowPos")
 	showWindow         = user32.NewProc("ShowWindow")
 	translateMessage   = user32.NewProc("TranslateMessage")
 
@@ -79,15 +82,18 @@ var (
 
 // Medidas a tamaño normal; en pantallas con más densidad se multiplican.
 const (
-	ancho, alto, altoCabecera, altoPie = 560, 484, 200, 64
-	margen                             = 32
+	ancho, alto, altoCabecera, altoPie, altoDetalles = 560, 510, 200, 64, 150
+	// Ventana normal con cerrar y minimizar, sin cambiar de tamaño.
+	estilo = 0x00C00000 | 0x00080000 | 0x00020000 | 0x02000000
+	margen = 32
 )
 
 const (
 	wmDestroy, wmPaint, wmClose, wmSetFont, wmDrawItem, wmCtlColorStatic, wmCommand = 0x02, 0x0F, 0x10, 0x30, 0x2B, 0x138, 0x111
-	wmAvance, wmFin                                                                 = 0x8001, 0x8002
+	wmTimer, wmAvance, wmFin, wmInforme, wmServidor                                 = 0x113, 0x8001, 0x8002, 0x8003, 0x8004
 	pbmSetPos, pbmSetRange32, pbmSetBarColor, pbmSetBkColor                         = 0x402, 0x406, 0x409, 0x2001
 	idBoton                                                                         = 1 // IDOK: así también responde a Intro
+	idDetalles                                                                      = 10
 	colorFondo, colorTinta, colorOro, colorOroSombra, colorGris                     = 0xF4F8F7, 0x0E1317, 0x33C9FF, 0x0F95D9, 0xD6CFC9
 )
 
@@ -129,27 +135,35 @@ type mensajeWin struct {
 type fase int
 
 const (
-	inicio fase = iota
+	comprobando fase = iota
+	sinMinecraft
+	porInstalar // también actualizar y reparar
 	trabajando
 	listo
+	antiguo
 	roto
 )
 
 type ventana struct {
-	hwnd, titulo, texto, barra, boton  uintptr
-	fondo, oro, oroSombra, tinta, gris uintptr
-	fuente, fuenteTitulo, fuenteBoton  uintptr
-	escala                             float64
-	cabecera, pie                      *image.RGBA
-	rotulo                             string // del botón
-	fase                               fase
-	instalador                         *Instalador
-	cancelar                           context.CancelFunc
+	hwnd, titulo, texto, barra, boton                uintptr
+	servidor, masDetalles, detalles                  uintptr
+	fondo, oro, oroSombra, tinta, gris               uintptr
+	fuente, fuenteTitulo, fuenteBoton, fuentePequena uintptr
+	escala                                           float64
+	cabecera, pie                                    *image.RGBA
+	rotulo                                           string // del botón
+	fase                                             fase
+	abierta                                          bool // la zona de detalles
+	recien                                           bool // se acaba de instalar
+	instalador                                       *Instalador
+	cancelar                                         context.CancelFunc
 
-	mu    sync.Mutex // lo que sigue lo escribe la instalación
-	aviso string
-	hecho float64
-	fin   error
+	mu      sync.Mutex // lo que sigue lo escriben otros hilos
+	aviso   string
+	hecho   float64
+	fin     error
+	informe Informe
+	estado  string
 }
 
 var v ventana
@@ -206,7 +220,7 @@ func (v *ventana) abrir() error {
 	controles := [2]uint32{8, 0x20} // barra de progreso
 	initCommonControlsEx.Call(uintptr(unsafe.Pointer(&controles)))
 	v.fondo, v.oro, v.oroSombra, v.tinta, v.gris = brocha(colorFondo), brocha(colorOro), brocha(colorOroSombra), brocha(colorTinta), brocha(colorGris)
-	v.fuente, v.fuenteTitulo, v.fuenteBoton = v.letra(17, 400), v.letra(28, 700), v.letra(18, 700)
+	v.fuente, v.fuenteTitulo, v.fuenteBoton, v.fuentePequena = v.letra(17, 400), v.letra(28, 700), v.letra(18, 700), v.letra(15, 400)
 
 	var modulo windows.Handle
 	if err := windows.GetModuleHandleEx(0, nil, &modulo); err != nil {
@@ -220,11 +234,8 @@ func (v *ventana) abrir() error {
 		return err
 	}
 
-	// Ventana normal con cerrar y minimizar, sin cambiar de tamaño, en el centro de la pantalla.
-	const estilo = 0x00C00000 | 0x00080000 | 0x00020000 | 0x02000000
-	z := rect{0, 0, v.px(ancho), v.px(alto)}
-	adjustWindowRectEx.Call(uintptr(unsafe.Pointer(&z)), estilo, 0, 0)
-	w, h := z.derecha-z.izquierda, z.abajo-z.arriba
+	// En el centro de la pantalla.
+	w, h := v.medida(alto)
 	pantallaW, _, _ := getSystemMetrics.Call(0)
 	pantallaH, _, _ := getSystemMetrics.Call(1)
 	r, _, err := createWindowEx.Call(0, uintptr(unsafe.Pointer(utf16("CalvosCraft"))), uintptr(unsafe.Pointer(utf16("CalvosCraft"))), estilo, uintptr((int32(pantallaW)-w)/2), uintptr((int32(pantallaH)-h)/2), uintptr(w), uintptr(h), 0, 0, uintptr(modulo), 0)
@@ -234,14 +245,19 @@ func (v *ventana) abrir() error {
 	v.hwnd = r
 	v.titulo = v.control("STATIC", "", 0x80, margen, altoCabecera+20, ancho-2*margen, 38, 0, v.fuenteTitulo)
 	v.texto = v.control("STATIC", "", 0x80, margen, altoCabecera+62, ancho-2*margen, 68, 0, v.fuente)
-	v.barra = v.control("msctls_progress32", "", 0, margen, altoCabecera+112, ancho-2*margen, 18, 0, 0)
+	v.barra = v.control("msctls_progress32", "", 0, margen, altoCabecera+110, ancho-2*margen, 18, 0, 0)
 	setWindowTheme.Call(v.barra, uintptr(unsafe.Pointer(utf16(""))), uintptr(unsafe.Pointer(utf16("")))) // sin el verde de Windows: con nuestros colores
 	sendMessage.Call(v.barra, pbmSetBarColor, 0, colorOro)
 	sendMessage.Call(v.barra, pbmSetBkColor, 0, colorGris)
 	sendMessage.Call(v.barra, pbmSetRange32, 0, 1000)
-	v.boton = v.control("BUTTON", "", 0x0B|0x10000, margen, altoCabecera+152, 240, 48, idBoton, v.fuenteBoton)
+	v.boton = v.control("BUTTON", "", 0x0B|0x10000, margen, altoCabecera+146, 240, 48, idBoton, v.fuenteBoton)
+	v.servidor = v.control("STATIC", "", 0x80, margen, altoCabecera+208, 380, 22, 0, v.fuentePequena)
+	v.masDetalles = v.control("BUTTON", "Detalles", 0x0B|0x10000, ancho-margen-120, altoCabecera+204, 120, 26, idDetalles, v.fuentePequena)
+	v.detalles = v.control("EDIT", "", 0x00200000|0x0004|0x0040|0x0800, margen, alto-altoPie-4, ancho-2*margen, altoDetalles-14, 0, v.fuentePequena)
+	showWindow.Call(v.detalles, 0)
 
-	v.cambiar(inicio, "Instalación de CalvosCraft", "Paquete oficial de mods: chat de voz, mapa y mejor rendimiento. Se instala en una carpeta propia y no modifica tus partidas ni otras instalaciones.", "Instalar")
+	v.comprobar()
+	go v.mirarServidor()
 	showWindow.Call(v.hwnd, 5)
 
 	var m mensajeWin
@@ -273,10 +289,67 @@ func (v *ventana) cambiar(f fase, titulo, texto, boton string) {
 	setFocus.Call(v.boton)
 }
 
+// comprobar mira en qué punto está la instalación. Al acabar llega wmInforme.
+func (v *ventana) comprobar() {
+	v.cambiar(comprobando, "CalvosCraft", "Comprobando la instalación…", "Un momento")
+	go func() {
+		inf := v.instalador.Comprobar(context.Background())
+		v.mu.Lock()
+		v.informe = inf
+		v.mu.Unlock()
+		postMessage.Call(v.hwnd, wmInforme, 0, 0)
+	}()
+}
+
+// presentar enseña el resultado de la comprobación, con el botón que toca.
+func (v *ventana) presentar() {
+	v.mu.Lock()
+	inf := v.informe
+	v.mu.Unlock()
+	setWindowText.Call(v.detalles, uintptr(unsafe.Pointer(utf16(strings.Join(inf.Detalles, "\r\n")))))
+	recien := v.recien
+	v.recien = false
+	switch inf.Situacion {
+	case faltaMinecraft:
+		v.cambiar(sinMinecraft, "Primero, Minecraft", "Instala el lanzador oficial y ábrelo una vez con tu cuenta. Esta ventana continuará sola cuando esté listo.", "Descargar Minecraft")
+		setTimer.Call(v.hwnd, 1, 2000, 0)
+	case sinInstalar:
+		v.cambiar(porInstalar, "Instalación de CalvosCraft", "Añade chat de voz, mapa y mejor rendimiento. Tus partidas y tu Minecraft habitual no se modifican.", "Instalar")
+	case porActualizar:
+		v.cambiar(porInstalar, "Actualización disponible", "Hay una versión más reciente de CalvosCraft. Tus partidas y ajustes se conservan.", "Actualizar")
+	case porReparar:
+		v.cambiar(porInstalar, "Es necesario reparar", "Faltan archivos o están dañados. La reparación solo descarga lo necesario y conserva tus partidas y ajustes.", "Reparar")
+	case programaViejo:
+		v.cambiar(antiguo, "Nueva versión del programa", "Descarga la versión actual de este programa para continuar.", "Descargar")
+	case noSeSabe:
+		v.cambiar(roto, "Sin conexión", "No se ha podido contactar con CalvosCraft. Comprueba la conexión a internet y pulsa Reintentar.", "Reintentar")
+	case correcto:
+		titulo, texto := "Todo a punto", "Se abrirá el lanzador de Minecraft con el perfil CalvosCraft. Pulsa Jugar también allí."
+		if recien {
+			titulo = "Instalación completada"
+		}
+		if inf.SinRed {
+			texto = "No hay conexión, así que no se ha comprobado si existe una versión más reciente."
+		}
+		if lanzador() == nil {
+			v.cambiar(listo, titulo, "Abre el lanzador de Minecraft, selecciona el perfil CalvosCraft y pulsa Jugar.", "Finalizar")
+		} else {
+			v.cambiar(listo, titulo, texto, "Jugar")
+		}
+	}
+}
+
 // pulsar es lo que hace el botón en cada momento.
 func (v *ventana) pulsar() {
 	switch v.fase {
-	case inicio, roto:
+	case sinMinecraft:
+		abrirWeb("https://www.minecraft.net/download")
+	case antiguo:
+		abrirWeb(webOficial + "/#modpack")
+	case roto:
+		v.comprobar()
+		go v.mirarServidor()
+	case porInstalar:
 		ctx, cancelar := context.WithCancel(context.Background())
 		v.cancelar = cancelar
 		v.instalador.total.Store(0)
@@ -293,9 +366,41 @@ func (v *ventana) pulsar() {
 	case trabajando:
 		v.cancelar()
 	case listo:
+		if err := v.instalador.Preparar(); err != nil {
+			v.comprobar()
+			return
+		}
 		abrirLanzador()
 		destroyWindow.Call(v.hwnd)
 	}
+}
+
+// desplegar abre o cierra los detalles: la ventana crece por debajo.
+func (v *ventana) desplegar() {
+	v.abierta = !v.abierta
+	h, ver := alto, uintptr(0)
+	if v.abierta {
+		h, ver = alto+altoDetalles, 5
+	}
+	w, total := v.medida(h)
+	setWindowPos.Call(v.hwnd, 0, 0, 0, uintptr(w), uintptr(total), 0x0002|0x0004)
+	showWindow.Call(v.detalles, ver)
+	invalidateRect.Call(v.hwnd, 0, 1)
+}
+
+// medida es el tamaño por fuera de una ventana con h de alto por dentro.
+func (v *ventana) medida(h int) (int32, int32) {
+	z := rect{0, 0, v.px(ancho), v.px(h)}
+	adjustWindowRectEx.Call(uintptr(unsafe.Pointer(&z)), estilo, 0, 0)
+	return z.derecha - z.izquierda, z.abajo - z.arriba
+}
+
+func (v *ventana) mirarServidor() {
+	dice := v.instalador.Servidor(context.Background())
+	v.mu.Lock()
+	v.estado = dice
+	v.mu.Unlock()
+	postMessage.Call(v.hwnd, wmServidor, 0, 0)
 }
 
 // avance lo llama la instalación desde otro hilo.
@@ -315,15 +420,13 @@ func (v *ventana) terminar() {
 	v.mu.Unlock()
 	switch {
 	case err == nil:
-		boton := "Abrir Minecraft"
-		if lanzador() == nil {
-			boton = "Finalizar"
-		}
-		v.cambiar(listo, "Instalación completada", "Selecciona el perfil CalvosCraft en el lanzador, junto al botón Jugar. El servidor ya figura en la lista Multijugador.", boton)
+		// Se vuelve a comprobar todo: «completada» solo sale si de verdad está bien.
+		v.recien = true
+		v.comprobar()
 	case errors.Is(err, context.Canceled):
-		v.cambiar(inicio, "Instalación cancelada", "Puedes reanudarla cuando quieras. Los archivos ya descargados se conservan.", "Instalar")
+		v.cambiar(porInstalar, "Instalación cancelada", "Puedes reanudarla cuando quieras. Los archivos ya descargados se conservan.", "Reanudar")
 	default:
-		v.cambiar(roto, "Instalación no completada", mensaje(err)+"\nSoporte: discord.gg/Calvos", "Reintentar")
+		v.cambiar(porInstalar, "Instalación no completada", mensaje(err)+"\nSoporte: discord.gg/Calvos", "Reintentar")
 	}
 }
 
@@ -340,10 +443,29 @@ func recibir(hwnd, que, w, l uintptr) uintptr {
 		setBkColor.Call(w, colorFondo)
 		return v.fondo
 	case wmCommand:
-		if w&0xFFFF == idBoton {
+		switch w & 0xFFFF {
+		case idBoton:
 			v.pulsar()
 			return 0
+		case idDetalles:
+			v.desplegar()
+			return 0
 		}
+	case wmTimer:
+		if v.fase == sinMinecraft && len(v.instalador.perfiles()) > 0 {
+			killTimer.Call(hwnd, 1)
+			v.comprobar()
+		}
+		return 0
+	case wmInforme:
+		v.presentar()
+		return 0
+	case wmServidor:
+		v.mu.Lock()
+		dice := v.estado
+		v.mu.Unlock()
+		setWindowText.Call(v.servidor, uintptr(unsafe.Pointer(utf16(dice))))
+		return 0
 	case wmAvance:
 		v.mu.Lock()
 		texto, hecho := v.aviso, v.hecho
@@ -373,7 +495,11 @@ func (v *ventana) pintar(hwnd uintptr) {
 	defer endPaint.Call(hwnd, uintptr(unsafe.Pointer(&p)))
 	setStretchBltMode.Call(hdc, 4) // la mejor calidad al reducir
 	v.pintarImagen(hdc, v.cabecera, 0, altoCabecera)
-	v.pintarImagen(hdc, v.pie, alto-altoPie, altoPie)
+	y := alto - altoPie
+	if v.abierta {
+		y += altoDetalles
+	}
+	v.pintarImagen(hdc, v.pie, y, altoPie)
 	linea := rect{0, v.px(altoCabecera), v.px(ancho), v.px(altoCabecera + 4)}
 	fillRect.Call(hdc, uintptr(unsafe.Pointer(&linea)), v.tinta)
 }
@@ -398,11 +524,15 @@ func abrirImagen(datos []byte) (*image.RGBA, error) {
 
 // pintarBoton lo dibuja con el canto de los botones del juego.
 func (v *ventana) pintarBoton(d *dibujo) {
+	if d.id == idDetalles {
+		v.pintarEnlace(d)
+		return
+	}
 	z, borde, canto := d.zona, v.px(3), v.px(5)
 	hundido := d.estado&1 != 0
 	caja := func(z rect, b uintptr) { fillRect.Call(d.hdc, uintptr(unsafe.Pointer(&z)), b) }
 	cara, sombra := v.oro, v.oroSombra
-	if v.fase == trabajando {
+	if v.fase == trabajando || v.fase == comprobando {
 		cara, sombra = v.gris, v.tinta
 	}
 	caja(z, v.tinta)
@@ -422,6 +552,23 @@ func (v *ventana) pintarBoton(d *dibujo) {
 	if d.estado&0x10 != 0 && d.estado&0x200 == 0 {
 		foco := rect{z.izquierda + borde, z.arriba + borde, z.derecha - borde, z.abajo - borde}
 		drawFocusRect.Call(d.hdc, uintptr(unsafe.Pointer(&foco)))
+	}
+}
+
+// pintarEnlace dibuja el texto que abre y cierra los detalles.
+func (v *ventana) pintarEnlace(d *dibujo) {
+	fillRect.Call(d.hdc, uintptr(unsafe.Pointer(&d.zona)), v.fondo)
+	selectObject.Call(d.hdc, v.fuentePequena)
+	setBkMode.Call(d.hdc, 1)
+	setTextColor.Call(d.hdc, colorTinta)
+	rotulo := "Ver detalles"
+	if v.abierta {
+		rotulo = "Ocultar detalles"
+	}
+	texto, _ := windows.UTF16FromString(rotulo)
+	drawText.Call(d.hdc, uintptr(unsafe.Pointer(&texto[0])), uintptr(len(texto)-1), uintptr(unsafe.Pointer(&d.zona)), 0x26)
+	if d.estado&0x10 != 0 && d.estado&0x200 == 0 {
+		drawFocusRect.Call(d.hdc, uintptr(unsafe.Pointer(&d.zona)))
 	}
 }
 
@@ -461,6 +608,10 @@ func abrirLanzador() {
 	if l := lanzador(); l != nil {
 		windows.ShellExecute(0, utf16("open"), utf16(l[0]), utf16(l[1]), nil, windows.SW_SHOWNORMAL)
 	}
+}
+
+func abrirWeb(direccion string) {
+	windows.ShellExecute(0, utf16("open"), utf16(direccion), nil, nil, windows.SW_SHOWNORMAL)
 }
 
 func memoria() uint64 {

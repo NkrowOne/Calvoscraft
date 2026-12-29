@@ -55,6 +55,7 @@ test('estado: puertas de enlace del contenedor y lista sin repetir', () => {
   fs.rmSync(rutas);
   assert.deepEqual(candidatas('juego.es', 'dentro:1').slice(0, 2), ['dentro:1', 'juego.es']);
   assert.equal(candidatas('juego.es')[0], 'juego.es');
+  assert.ok(candidatas('juego.es').includes('calvoscraft.railway.internal:25565'));
 });
 
 test('estado: muchas visitas a la vez son una sola pregunta', async () => {

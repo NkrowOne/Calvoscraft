@@ -1,4 +1,4 @@
-// Instala el modpack de CalvosCraft en el lanzador oficial de Minecraft.
+// Instala, comprueba y abre el modpack de CalvosCraft en el lanzador oficial de Minecraft.
 //
 // Lo que hay que instalar no va dentro del programa: lo pregunta a la web. Así el programa no cambia
 // cuando cambia el modpack, y Windows no lo trata cada vez como un archivo desconocido.
@@ -48,7 +48,10 @@ type fallo string
 
 func (f fallo) Error() string { return string(f) }
 
-const errSinLanzador = fallo("No se ha encontrado el lanzador de Minecraft. Ábrelo una vez con tu cuenta, ciérralo y pulsa Reintentar.")
+const (
+	errSinLanzador = fallo("No se ha encontrado el lanzador de Minecraft. Ábrelo una vez con tu cuenta, ciérralo y pulsa Reintentar.")
+	errAntiguo     = fallo("Este programa ya no es la versión actual. Descárgalo de nuevo en minecraft.calvos.gg.")
+)
 
 // Instalador sabe dónde está cada cosa. Avisar recibe el texto y lo que va hecho, de 0 a 1.
 type Instalador struct {
@@ -60,7 +63,8 @@ type Instalador struct {
 	// LanzadorAbierto dice si hay que cerrar el lanzador antes de tocar sus perfiles.
 	LanzadorAbierto func() bool
 
-	total, bajado atomic.Int64 // bytes; total es 0 hasta que se sabe
+	total, bajado    atomic.Int64 // bytes; total es 0 hasta que se sabe
+	archivos, listos atomic.Int64
 }
 
 type archivo struct {
@@ -75,6 +79,9 @@ type receta struct {
 	Paquete archivo `json:"paquete"`
 	Fabric  archivo `json:"fabric"` // su nombre sin .json es el de la versión
 }
+
+// version es el nombre de la versión de Fabric en el lanzador.
+func (r receta) version() string { return strings.TrimSuffix(r.Fabric.Archivo, ".json") }
 
 // indice es la lista de mods de un .mrpack.
 type indice struct {
@@ -94,15 +101,10 @@ func (i *Instalador) Instalar(ctx context.Context) error {
 	}
 
 	i.Avisar("Comprobando la versión disponible…", 0)
-	var r receta
-	datos, err := i.leer(ctx, i.Web+"/descargas/instalador.json", 1<<20)
+	r, err := i.pedirReceta(ctx)
 	if err != nil {
 		return err
 	}
-	if json.Unmarshal(datos, &r) != nil || r.Formato != 1 {
-		return fallo("Esta versión del instalador ya no es válida. Descarga la actual en " + strings.TrimPrefix(webOficial, "https://") + ".")
-	}
-
 	temporal, err := os.MkdirTemp("", "calvoscraft-")
 	if err != nil {
 		return err
@@ -112,11 +114,7 @@ func (i *Instalador) Instalar(ctx context.Context) error {
 	if err := i.bajar(ctx, i.deLaWeb(r.Paquete), mrpack, r.Paquete.Sha512); err != nil {
 		return err
 	}
-	version := strings.TrimSuffix(r.Fabric.Archivo, ".json")
-	if !filepath.IsLocal(version) || strings.ContainsAny(version, `/\`) {
-		return fmt.Errorf("versión no válida: %q", version)
-	}
-	if err := i.bajar(ctx, i.deLaWeb(r.Fabric), filepath.Join(i.Minecraft, "versions", version, version+".json"), r.Fabric.Sha512); err != nil {
+	if err := i.bajar(ctx, i.deLaWeb(r.Fabric), i.archivoDeVersion(r), r.Fabric.Sha512); err != nil {
 		return err
 	}
 	z, err := zip.OpenReader(mrpack)
@@ -146,11 +144,11 @@ func (i *Instalador) Instalar(ctx context.Context) error {
 		}
 	}
 	for _, p := range perfiles {
-		if err := i.ponerPerfil(p, version, time.Now()); err != nil {
+		if err := i.ponerPerfil(p, r.version(), time.Now()); err != nil {
 			return err
 		}
 	}
-	return nil
+	return i.recordar(r, mrpack)
 }
 
 // perfiles da los archivos de perfiles que existen: uno el del lanzador clásico y otro el de la tienda de Microsoft.
@@ -164,14 +162,18 @@ func (i *Instalador) perfiles() []string {
 	return hay
 }
 
-func (i *Instalador) ponerMods(ctx context.Context, z *zip.Reader) ([]string, error) {
+func leerIndice(z *zip.Reader) (lista indice, err error) {
 	f, err := z.Open("modrinth.index.json")
 	if err != nil {
-		return nil, err
+		return lista, err
 	}
 	defer f.Close()
-	var lista indice
-	if err := json.NewDecoder(f).Decode(&lista); err != nil {
+	return lista, json.NewDecoder(f).Decode(&lista)
+}
+
+func (i *Instalador) ponerMods(ctx context.Context, z *zip.Reader) ([]string, error) {
+	lista, err := leerIndice(z)
+	if err != nil {
 		return nil, err
 	}
 	total := i.bajado.Load()
@@ -179,6 +181,8 @@ func (i *Instalador) ponerMods(ctx context.Context, z *zip.Reader) ([]string, er
 		total += m.FileSize
 	}
 	i.total.Store(total)
+	i.archivos.Store(int64(len(lista.Files)))
+	i.listos.Store(0)
 
 	ctx, parar := context.WithCancelCause(ctx)
 	defer parar(nil)
@@ -205,7 +209,10 @@ func (i *Instalador) ponerMods(ctx context.Context, z *zip.Reader) ([]string, er
 			defer func() { <-turno }()
 			if err := i.bajar(ctx, m.Downloads[0], destino, m.Hashes["sha512"]); err != nil {
 				parar(err)
+				return
 			}
+			i.listos.Add(1)
+			i.sumar(0)
 		})
 	}
 	grupo.Wait()
@@ -449,7 +456,8 @@ func (c contador) Write(b []byte) (int, error) {
 func (i *Instalador) sumar(n int64) {
 	hecho, total := i.bajado.Add(n), i.total.Load()
 	if total > 0 {
-		i.Avisar(fmt.Sprintf("Descargando componentes: %d de %d MB", hecho/1e6, total/1e6), float64(hecho)/float64(total))
+		archivos := i.archivos.Load()
+		i.Avisar(fmt.Sprintf("Descargando %d de %d…", min(i.listos.Load()+1, archivos), archivos), float64(hecho)/float64(total))
 	}
 }
 

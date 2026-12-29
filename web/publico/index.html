@@ -106,6 +106,7 @@
       </div>
       <!--fin:bedrock-->
     </div>
+    <p class="menor nota">¿Un aviso sobre el chat al entrar? El chat no va firmado por Microsoft, porque aquí también juega gente sin cuenta oficial.</p>
   </div>
 </section>
 
@@ -215,8 +216,8 @@
 <section id="modpack">
   <div class="ancho">
     <div class="cabeza">
-      <h2>El modpack, si te apetece</h2>
-      <p>Para jugar no hace falta. Añade voz con quien tengas cerca, mapa, gestos y recetas, y el juego va más fluido.</p>
+      <h2>Instalar o actualizar el modpack</h2>
+      <p>Es opcional: para jugar no hace falta. Añade voz con quien tengas cerca, mapa, gestos y recetas, y el juego va más fluido.</p>
     </div>
     <!--si:sin-descargas-->
     <p>La descarga estará aquí muy pronto.</p>
@@ -229,16 +230,26 @@
     </div>
     <p class="en-movil" id="en-movil" hidden>El modpack es para ordenador. Abre esta página allí.</p>
 
-    <div class="instalar" id="i-programa">
+    <div class="instalar programa" id="i-programa">
       <div class="principal">
-        <h3>Instalador para Windows</h3>
+        <h3>CalvosCraft para Windows</h3>
+        <p>Un programa que instala, actualiza, repara y abre el juego. Con un solo botón.</p>
         <a class="boton oro grande" href="/descargas/{{INSTALADOR}}" download>Descargar para Windows</a>
-        <p class="menor">{{INSTALADOR_MEGAS}} MB, y luego baja unos {{MEGAS}} MB de mods.</p>
+        <p class="menor">{{INSTALADOR_MEGAS}} MB, y luego baja unos {{MEGAS}} MB.</p>
       </div>
       <ol>
-        <li><b>Abre el archivo.</b> Instala todo en una carpeta propia y no modifica tus partidas ni tus otros mods.</li>
-        <li><b>Acepta el aviso de Windows.</b> Aparece porque el programa aún no tiene firma digital. Pulsa «Más información» y «Ejecutar de todas formas».</li>
-        <li><b>Selecciona CalvosCraft</b> en el lanzador, junto al botón Jugar. El servidor ya está en tu lista.</li>
+        <li>
+          <div class="dibujo d-archivo" aria-hidden="true"><img src="/img/icono-64.png" alt="" width="64" height="64"><span>{{INSTALADOR}}</span></div>
+          <b>Abre el archivo.</b> Lo encontrarás en Descargas.
+        </li>
+        <li>
+          <div class="dibujo d-aviso" aria-hidden="true"><b>Windows protegió su PC</b><u>Más información</u><i>Ejecutar de todas formas</i></div>
+          <b>Acepta el aviso de Windows.</b> Aparece porque el programa aún no tiene firma digital. Pulsa «Más información» y «Ejecutar de todas formas».
+        </li>
+        <li>
+          <div class="dibujo d-jugar" aria-hidden="true"><span>Instalar</span><span>Jugar</span></div>
+          <b>Pulsa Instalar y luego Jugar.</b> Se abre el lanzador de Minecraft con todo preparado.
+        </li>
       </ol>
     </div>
 
@@ -284,9 +295,9 @@
         </dl>
       </details>
       <details>
-        <summary>Qué hace el instalador, y cómo quitarlo</summary>
+        <summary>Qué hace el programa, y cómo quitarlo</summary>
         <p>Baja los mods de Modrinth y comprueba que cada uno es el original. Los deja en la carpeta <code>.calvoscraft</code> y añade el perfil CalvosCraft al lanzador oficial. No pide permisos de administrador ni envía ningún dato. <a href="https://github.com/NkrowOne/Calvoscraft/tree/main/instalador">Su código es público</a>.</p>
-        <p>Para quitarlo, borra el perfil en el lanzador y esa carpeta. Volver a abrirlo lo actualiza o lo repara.</p>
+        <p>Para quitarlo, borra el perfil en el lanzador y esa carpeta. Cada vez que lo abres comprueba que todo esté bien y al día.</p>
         <p>Huella SHA-256 del archivo: <code class="huella">{{INSTALADOR_SHA256}}</code></p>
       </details>
     </div>
