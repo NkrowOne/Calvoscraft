@@ -125,19 +125,22 @@ public final class Encargos {
 		}
 	}
 
-	/** @return lo que dice Ivy */
-	static String cobrar(ServerPlayer j) {
-		if (cobrado(j.getUUID())) {
-			return "Completado. Mañana habrá otro.";
-		}
-		if (llevo(j) < hoy().cuanto) {
-			return hoy().que + ".";
+	/** Lo que dice Ivy cuando no hay nada que cobrar. */
+	static String estado(ServerPlayer j) {
+		return cobrado(j.getUUID()) ? "Completado. Mañana habrá otro." : hoy().que + ".";
+	}
+
+	/** @return lo que ha recibido, o null si aún no toca o ya lo cobró */
+	static Economia.Recibo cobrar(ServerPlayer j) {
+		if (cobrado(j.getUUID()) || llevo(j) < hoy().cuanto) {
+			return null;
 		}
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.encargoCobrado = true;
 			c.monedas += PAGA;
 		});
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-		return "Has recibido " + PAGA + " monedas.";
+		Mercado.asentar(j);
+		return new Economia.Recibo("Encargo completado", "Encargo completado.", "Has recibido", new Economia.Regalo(PAGA, 0, List.of()), "Mañana habrá otro", "");
 	}
 }
