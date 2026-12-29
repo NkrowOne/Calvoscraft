@@ -330,6 +330,18 @@ for g in range(0, 360, 45):
         mira = md.LADOS[(1 if math.cos(a_) > 0 else -1, 0) if abs(math.cos(a_)) > abs(math.sin(a_)) else (0, 1 if math.sin(a_) > 0 else -1)]
         L.pon(ex, PN, ez, "smooth_stone")
         L.pon(ex, PN + 1, ez, f"spruce_stairs[facing={mira},half=bottom,shape=straight]")
+# Alrededor del anillo, un seto que abraza los bancos, un cerco de tulipanes y pradera hasta los jardines.
+for x in range(-20, 20):
+    for z in range(pz0 + 1, pz1):
+        q = math.hypot(x + 0.5, z + 0.5 - PZ)
+        if q < 18.4 or L.ver(x, PN, z) != "grass_block" or not L.libre(x, PN + 1, z):
+            continue
+        if q < 19.4:
+            L.pon(x, PN + 1, z, pz.mezcla(rng, SETO) + HOJA)
+        elif q < 21.2:
+            L.pon(x, PN + 1, z, "pink_tulip" if q < 20.3 else "white_tulip")
+        elif rng.random() < 0.6:
+            L.pon(x, PN + 1, z, rng.choice(["short_grass", "short_grass", "fern", "allium", "oxeye_daisy"]))
 
 
 def cuadro(x0, z0, w, d, y, tonos_):
