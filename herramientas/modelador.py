@@ -62,14 +62,14 @@ class Modelo:
         self.nombre, self.eje, self.detalle = nombre, eje, detalle
         self.cajas, self.laminas, self.variantes = [], {}, {}
 
-    def caja(self, x0, y0, z0, x1, y1, z1, pinta, giro=None, centro=None, luz=0, caras=CARAS, detalle=None, sombra=True, trozo=(0, 0, 16, 16)):
-        """giro: (x, y, z) en grados alrededor de centro (el de la caja si no se dice). pinta: color, función o nombre de una lámina, de la que se usa un trozo."""
+    def caja(self, x0, y0, z0, x1, y1, z1, pinta, giro=None, centro=None, luz=0, caras=CARAS, detalle=None, sombra=True, trozo=(0, 0, 16, 16), pix=None):
+        """giro: (x, y, z) en grados alrededor de centro (el de la caja si no se dice). pinta: color, función o nombre de una lámina, de la que se usa un trozo. pix: píxeles de ancho, alto y fondo, si no salen del detalle."""
         if isinstance(pinta, tuple):
             pinta = liso(pinta)
         x0, x1 = sorted((x0, x1))
         y0, y1 = sorted((y0, y1))
         z0, z1 = sorted((z0, z1))
-        self.cajas.append(dict(a=(x0, y0, z0), b=(x1, y1, z1), pinta=pinta, giro=giro, centro=centro, luz=luz, caras=caras, detalle=detalle or self.detalle, sombra=sombra, trozo=trozo))
+        self.cajas.append(dict(a=(x0, y0, z0), b=(x1, y1, z1), pinta=pinta, giro=giro, centro=centro, luz=luz, caras=caras, detalle=detalle or self.detalle, sombra=sombra, trozo=trozo, pix=pix))
         return self
 
     def par(self, x0, y0, z0, x1, y1, z1, pinta, giro=None, centro=None, **k):
@@ -112,8 +112,12 @@ class Modelo:
             if isinstance(c["pinta"], str):
                 continue
             for cara in c["caras"]:
-                w, h = self._medidas(c, cara)
-                trozos.append((n, cara, max(1, round(w * c["detalle"])), max(1, round(h * c["detalle"]))))
+                if c["pix"]:
+                    dx, dy, dz = c["pix"]
+                    w, h = (dz, dy) if cara in ("east", "west") else (dx, dz) if cara in ("up", "down") else (dx, dy)
+                else:
+                    w, h = (round(q * c["detalle"]) for q in self._medidas(c, cara))
+                trozos.append((n, cara, max(1, w), max(1, h)))
         trozos.sort(key=lambda t: (-t[3], -t[2]))
         lado, sitios = 32, None
         while sitios is None:

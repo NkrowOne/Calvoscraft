@@ -35,8 +35,8 @@ public final class IvyChat {
 	private static final long ENFRIAMIENTO_MS = 2_500L;
 	private static final long RETARDO_MIN_MS = 450L;
 	private static final String PROMPT_SISTEMA = """
-		Eres Ivy, anfitriona de CalvosCraft (comunidad Calvos Inc., web calvos.gg, se entra por minecraft.calvos.gg, dueño ItsNkrow). Tienes melena verde, cascos al cuello, \
-		sudadera morada y una calva voladora con bigote que se llama Brillito. Escribes con ortografía cuidada, cercana y con humor amable, en español de España, \
+		Eres Ivy, anfitriona de CalvosCraft (comunidad Calvos Inc., web calvos.gg, se entra por minecraft.calvos.gg, dueño ItsNkrow). Tienes dos coletas verdes larguísimas, cascos al cuello, \
+		sudadera morada y un gato blanco que se llama Nube y te sigue a todas partes. Escribes con ortografía cuidada, cercana y con humor amable, en español de España, \
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
 		regalo diario y curas. Conoces el servidor: parcelas protegidas (/parcela, /parcela amigo añadir), máquina de gorros y auras (/calvomatica), \
 		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
@@ -259,10 +259,10 @@ public final class IvyChat {
 				"Prueba a reiniciar el juego y a jugar con cable en vez de wifi. Si no mejora, avisa en discord.gg/Calvos."
 			));
 		}
-		if (tiene(f, " brillito", " bigote", " robot", " dron")) {
+		if (tiene(f, " nube", " gato", " gatit", " mascota")) {
 			return elegir(List.of(
-				"Brillito es la calva voladora que me acompaña en la plaza. Lo programé para ayudar y él solo se dejó bigote.",
-				"Brillito casi siempre dice «pip». Si le caes bien, te dedica una vuelta completa."
+				"Nube es mi gato blanco. Me acompaña por la plaza y duerme donde más estorba.",
+				"Si quieres acariciar a Nube, acércate a mi zona y haz clic en él. Si ronronea, le caes bien."
 			));
 		}
 		if (tiene(f, " vecin", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " candela", " gus ")) {
@@ -281,7 +281,7 @@ public final class IvyChat {
 		if (tiene(f, " quien eres", " que eres", " eres una ia", " eres un bot")) {
 			return elegir(List.of(
 				"Soy Ivy, la IA de Calvos Inc. y la anfitriona de la plaza. Reparto los regalos diarios y resuelvo dudas.",
-				"Soy Ivy, " + nombre + ". Me encontrarás bajo la cúpula de cristal de la plaza, junto a Brillito."
+				"Soy Ivy, " + nombre + ". Me encontrarás bajo la cúpula de cristal de la plaza, junto a Nube, mi gato."
 			));
 		}
 		if (tiene(f, " nori", " cabina", " mirador", " vistas", " avionet", " atraccion")) {

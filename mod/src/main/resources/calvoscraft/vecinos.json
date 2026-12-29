@@ -6,10 +6,10 @@
    "¡{n}, tu regalo de hoy ya está aquí! Haz clic en mí para recogerlo.",
    "Te estaba esperando, {n}. La caja que flota a mi lado es para ti.",
    "Hoy tienes regalo, {n}. Si vienes también mañana, tu racha crece y el premio mejora.",
-   "Brillito lleva toda la mañana cuidando tu regalo. Haz clic en mí y es tuyo."
+   "Nube se ha pasado la mañana durmiendo encima de tu regalo. Haz clic en mí y es tuyo."
   ],
   "frases": [
-   "Te presento a Brillito. Lo programé para ayudar en la plaza y decidió dejarse bigote.",
+   "Te presento a Nube, mi gato. Haz clic en él si quieres acariciarlo.",
    "Tengo el récord de la recreativa de mi zona. Bueno, hasta que Iker aprendió a saltar.",
    "Desde la noria se ve toda la ciudad. Escribe /noria para acercarte y sube a una cabina.",
    "Si buscas un gorro o un aura, prueba suerte en la Calvomática, junto a la fuente.",
@@ -33,15 +33,15 @@
   "racha": ["Llevas {racha} días seguidos viniendo a verme. ¡Gracias por la constancia, {n}!", "{racha} días de racha. Cada siete hay un premio especial, no lo dejes ahora."],
   "derrota": ["Me han contado que has caído ahí fuera. Haz clic en mí y te curo antes de la revancha.", "Has perdido un combate, pero tus cosas te esperan en tu tumba. Ve a por ellas con cuidado."],
   "historia": [
-   "¿Quieres saber de dónde salió Brillito? Llegó en una caja sin remitente. Ponía «No abrir», así que la abrí.",
-   "Al principio solo sabía decir «pip». Le enseñé a decir «hola», y ahora dice «pip» con mucha más educación.",
-   "Un día desapareció tres horas. Lo encontré en el escaparate de la Calvomática, haciéndose pasar por el premio gordo.",
-   "Le pregunté qué quería ser de mayor. Proyectó una peluca en la pared. Nos reímos los dos, y luego nos quedamos callados.",
-   "Ayer volví a mirar la caja. En el fondo ponía: «Para Ivy, para que no se quede sola». Aún no sé quién la envió, pero acertó."
+   "¿Quieres saber cómo llegó Nube? Una noche de lluvia apareció en mi silla. Le dije que esperase fuera, y me miró como si la visita fuera yo.",
+   "Le puse Nube porque es blanco y porque nunca está donde lo dejaste.",
+   "Un día desapareció tres horas. Lo encontré dormido en el escaparate de la Calvomática, entre los premios. Alguien ya había preguntado cuántas tiradas costaba.",
+   "Pregunté por toda la plaza si era de alguien. Nadie dijo nada, pero todos le habían puesto ya un plato de comida.",
+   "Ayer me quedé hasta tarde en la mesa y se durmió sobre el teclado. Perdí la partida. Fue la mejor noche del mes."
   ],
-  "fin": ["Brillito dice que le caes bien. En realidad ha dicho «pip», pero ya lo entiendo."],
-  "celebra": ["¡Aquí tienes, {n}! Mañana te espero con otro.", "¡Que lo disfrutes, {n}! Vuelve mañana para empezar una racha.", "¡Todo tuyo! Brillito, ¡confeti!"],
-  "celebraRacha": ["¡{racha} días seguidos, {n}! Brillito te dedica una vuelta de honor.", "¡Ya son {racha} días de racha! Recuerda: cada siete hay premio especial."],
+  "fin": ["A Nube le caes bien: te ha mirado y no se ha ido. En un gato, eso es muchísimo."],
+  "celebra": ["¡Aquí tienes, {n}! Mañana te espero con otro.", "¡Que lo disfrutes, {n}! Vuelve mañana para empezar una racha.", "¡Todo tuyo! Nube ya le había echado el ojo al lazo."],
+  "celebraRacha": ["¡{racha} días seguidos, {n}! Hasta Nube se ha levantado a saltar.", "¡Ya son {racha} días de racha! Recuerda: cada siete hay premio especial."],
   "celebraSemana": ["¡Otra semana completa, {n}! {racha} días seguidos merecen el premio especial."],
   "celebraMes": ["¡{racha} días seguidos! {n}, esto lo consigue muy poca gente. Enhorabuena de corazón."],
   "despierta": ["¡Uy, {n}! Me has pillado con los ojos cerrados. ¿En qué te ayudo?"]
@@ -351,7 +351,7 @@
     "Tengo una pared llena de hilos rojos. Pura dice que con eso salía una bufanda.",
     "El Sol y la Luna nunca están juntos. ¿Casualidad? ¿O son el mismo con otra ropa?",
     "No escribo mis secretos. Los memorizo. Ya se me han olvidado casi todos.",
-    "¿Has visto a Brillito pestañear? Exacto. Cada cuatro segundos. Exacto.",
+    "¿Has visto cómo pestañea Nube, el gato de Ivy? Despacio. Muy despacio. Ese gato sabe algo.",
     "Lo que más miedo me da es tener razón un día y que me toque organizarlo."
    ],
    "manana": ["El amanecer llega siempre a la misma hora. ¿Quién le avisa?"],
@@ -471,13 +471,13 @@
    "racha": ["{racha} días sin fallar. Tú subirías solo, sin levadura."],
    "derrota": ["Has cobrado, ¿eh? Toma aire. Y come algo, que con hambre se pelea fatal."],
    "historia": [
-    "Quiero hacer un pan con forma de Brillito. Se me aplasta el bigote en el horno.",
+    "Quiero hacer un pan con forma de Nube, el gato de Ivy. Se me aplastan las orejas en el horno.",
     "Segundo intento: ha salido Anselmo. Clavado. Se lo he regalado y no lo ha pillado.",
-    "Tercer intento: flotaba. Lo juro. Dos dedos. Conchi, la masa madre, está rarísima.",
-    "Brillito vino a verlo. Lo escaneó, hizo «pip» y le dio un cabezazo cariñoso. Lo desmigó entero.",
-    "Ya sale perfecto. Lo vendo los domingos. Ivy compra dos: uno para comer y otro para presentárselo a Brillito."
+    "Tercer intento: le salieron orejas, pero ocho. Conchi, la masa madre, está rarísima.",
+    "Nube vino a verlo. Lo olió, le dio con la patita y se sentó encima. Ahora es una torta.",
+    "Ya sale perfecto. Lo vendo los domingos. Ivy compra dos: uno para comer y otro para que Nube lo tire de la mesa."
    ],
-   "fin": ["Los brillitos de pan vuelan. Es un decir. Casi siempre.", "Conchi, la masa madre, ha pedido vacaciones. Está burbujeando muy seria."]
+   "fin": ["Los gatitos de pan se acaban antes de las diez. Las orejas, antes de las nueve.", "Conchi, la masa madre, ha pedido vacaciones. Está burbujeando muy seria."]
   },
   {
    "id": "gus", "nombre": "Gus Bemol", "oficio": "músico callejero", "ruta": 10, "sentido": -1, "mano": "goat_horn",
@@ -543,13 +543,13 @@
    "racha": ["{racha} días viniendo. Más que mis nietos. Pero no digo nada, ¿eh? Nada."],
    "derrota": ["¿Quién te ha hecho eso? Dime el nombre, que lo dejo sin bufanda."],
    "historia": [
-    "Le estoy tejiendo un gorro a Brillito. El pobre va volando sin nada en la cabeza. ¡Si es todo cabeza!",
-    "Le tomé medidas. No paraba quieto y me quitó el metro. Tiene cosquillas, el aparato.",
-    "Hay que dejarle un agujero para la antena. Es el gorro más raro que he hecho, y he tejido para un ghast.",
-    "Se lo puse. Dio tres vueltas de contento y se le cayó a la fuente. Fermín lo pescó. Por fin pescó algo.",
+    "Le estoy tejiendo un gorro a Nube, el gato de Ivy. Es el único de la ciudad con pelo y el único que me deja probarle cosas.",
+    "Le tomé medidas. Me quitó el metro, luego el ovillo y luego la silla.",
+    "Hay que dejarle dos agujeros para las orejas. Es el gorro más raro que he hecho, y he tejido para un ghast.",
+    "Se lo puse. Dio tres pasos hacia atrás, muy digno, y se le cayó a la fuente. Fermín lo pescó. Por fin pescó algo.",
     "Ya lo tiene, seco y planchado. Lo guarda para las fiestas. Ivy me dio un abrazo y me manchó de pintalabios el moño que no tengo."
    ],
-   "fin": ["Ahora le hago unos patucos. No tiene pies. Ya, pero ¿y el detalle?", "He empezado un gorro para la noria. Voy por la fila cuatro mil."]
+   "fin": ["Ahora le hago unos patucos. Cuatro. Me ha mirado mal, pero son cuatro.", "He empezado un gorro para la noria. Voy por la fila cuatro mil."]
   }
  ],
  "charlas": [
