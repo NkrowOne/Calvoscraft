@@ -82,7 +82,7 @@ Para winget: poner en `InstallerSha256` la huella del archivo publicado (sale en
 
 ### Si dicen que no
 
-[Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) cuesta 49 € y enseña el nombre real de la persona. [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart), unos 10 $ al mes, es solo para empresas en la UE. Con cualquiera de las dos, el `firma.pem` se saca igual: `osslsigncode extract-signature -pem -in CalvosCraft.exe -out instalador/firma.pem`.
+[Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) cuesta 49 € y enseña el nombre real de la persona. [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart), unos 10 $ al mes con una suscripción de pago, es solo para organizaciones en la UE; Microsoft [no ha aclarado](https://learn.microsoft.com/answers/questions/6034844/) si acepta a un autónomo español. Con cualquiera de las dos, el `firma.pem` se saca igual: `osslsigncode extract-signature -pem -in CalvosCraft.exe -out instalador/firma.pem`.
 
 ## Mac y Linux
 
