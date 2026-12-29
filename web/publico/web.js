@@ -86,7 +86,7 @@ $('#tirar').addEventListener('click', async () => {
 });
 
 // Modpack: lo mejor para cada sistema, primero
-const ORDEN = { windows: ['programa', 'prism', 'modrinth'], mac: ['prism', 'modrinth'], linux: ['prism', 'modrinth'] };
+const ORDEN = { windows: ['programa', 'zip', 'prism'], mac: ['prism', 'zip'], linux: ['prism', 'zip'] };
 const sistemas = $('.sistemas');
 if (sistemas) {
   const u = navigator.userAgent;
@@ -107,8 +107,8 @@ if (sistemas) {
   $('#en-movil').hidden = !movil;
   poner(/Macintosh/.test(u) && !movil ? 'mac' : /Linux|X11|CrOS/.test(u) && !movil ? 'linux' : 'windows');
   // El enlace de Prism lleva la dirección completa del paquete en esta misma web.
-  const paquete = $('#i-modrinth a.boton').href;
-  $('#prism').href = 'prismlauncher://import?url=' + encodeURIComponent(paquete);
+  const prism = $('#prism');
+  prism.href = 'prismlauncher://import?url=' + encodeURIComponent(new URL(prism.dataset.paquete, location));
 }
 
 // Fotos en grande

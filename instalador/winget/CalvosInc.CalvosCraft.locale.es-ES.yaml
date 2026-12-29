@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: CalvosInc.CalvosCraft
+PackageVersion: 1.0.0
+PackageLocale: es-ES
+Publisher: Calvos Inc.
+PublisherUrl: https://calvos.gg
+PackageName: CalvosCraft
+PackageUrl: https://minecraft.calvos.gg/#modpack
+License: Propietaria
+ShortDescription: Instala, actualiza y abre el modpack de CalvosCraft en el lanzador oficial de Minecraft.
+Tags:
+  - minecraft
+  - modpack
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

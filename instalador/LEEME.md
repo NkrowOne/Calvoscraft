@@ -70,6 +70,16 @@ La opción elegida es [SignPath Foundation](https://signpath.org/terms), gratis 
 
 Si el código del programa cambia, la construcción de la web se para y pide volver a firmar o borrar `firma.pem`.
 
+### Otras vías gratuitas
+
+| Vía | Cómo está, a diciembre de 2026 |
+|---|---|
+| [OSSign](https://ossign.org/), otra firma gratuita | Solicitudes suspendidas. Pide licencia libre y 6 meses de actividad: no antes de finales de junio de 2027 |
+| winget, el instalador por comandos de Windows | Preparado en `winget/`. Solo cuando este programa esté ya en la web |
+| Tienda de Microsoft | Descartada: haría falta un permiso especial para escribir en la carpeta de Minecraft |
+
+Para winget: poner en `InstallerSha256` la huella del archivo publicado (sale en la web), comprobar con `winget validate instalador/winget` y enviar esos archivos a [winget-pkgs](https://learn.microsoft.com/windows/package-manager/package/repository). Cada cambio del programa pide versión y huella nuevas. Lo analizan varios antivirus y pueden rechazarlo.
+
 ### Si dicen que no
 
 [Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) cuesta 49 € y enseña el nombre real de la persona. [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart), unos 10 $ al mes, es solo para empresas en la UE. Con cualquiera de las dos, el `firma.pem` se saca igual: `osslsigncode extract-signature -pem -in CalvosCraft.exe -out instalador/firma.pem`.

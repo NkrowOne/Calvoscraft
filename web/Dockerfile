@@ -23,7 +23,7 @@ RUN pip install --no-cache-dir --root-user-action=ignore pillow
 WORKDIR /obra
 COPY mods/mods.lock.json mods/
 COPY modpack/ modpack/
-COPY web/*.py web/
+COPY web/*.py web/leeme.txt web/
 COPY web/publico/ web/publico/
 COPY --from=mod /mod/build/libs/ mod/build/libs/
 COPY --from=instalador /CalvosCraft.exe /descargas/

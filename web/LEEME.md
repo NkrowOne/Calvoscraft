@@ -13,6 +13,8 @@ En Railway: servicio nuevo con este repositorio, carpeta raíz `/` y la variable
 
 La imagen compila el mod, crea el modpack y construye el [instalador de Windows](../instalador/LEEME.md). No se guarda ningún mod de terceros.
 
+La descarga en ZIP lleva el programa, el paquete y `leeme.txt` con los datos de cada versión.
+
 ## Variables (todas opcionales)
 
 | Variable | De serie | Para qué |
