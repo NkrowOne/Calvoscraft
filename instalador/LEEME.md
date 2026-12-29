@@ -16,10 +16,10 @@ Al abrirse compara lo instalado con `https://minecraft.calvos.gg/descargas/insta
 
 - Los mods se bajan de Modrinth a `%APPDATA%\.calvoscraft` y se comprueba el sha512 de cada uno.
 - En `.minecraft` solo añade la versión de Fabric y el perfil. Guarda una copia de los perfiles (`.antes-de-calvoscraft`).
-- No toca mundos, mods ni perfiles del jugador, no pide permisos de administrador, no usa cuentas ni contraseñas y no envía datos.
+- No toca mundos, mods ni perfiles del jugador, no pide permisos de administrador, no usa cuentas ni contraseñas y no envía datos. Solo se conecta a la web de CalvosCraft y a Modrinth.
 - Sin conexión también deja jugar, si lo instalado está bien.
 
-Para quitarlo: borrar esa carpeta y el perfil.
+Para quitarlo: «Ver detalles» y «Desinstalar». Borra lo que puso y conserva partidas, capturas, ajustes y los mods que haya añadido el jugador.
 
 ## Construirlo
 
@@ -43,26 +43,36 @@ Con `-web http://127.0.0.1:8080` usa una web local. En Wine funciona la ventana 
 
 Sin firma, al abrirlo sale «Windows protegió su PC»: hay que pulsar «Más información» y «Ejecutar de todas formas». Donde esté activado el Control inteligente de aplicaciones de Windows 11 puede no abrirse; ahí queda Prism o Modrinth.
 
-La firma dice quién lo ha hecho y suma confianza entre versiones, pero **ninguna quita el aviso el primer día**: hacen falta semanas y cientos de descargas. Opciones, a diciembre de 2026:
+La opción elegida es [SignPath Foundation](https://signpath.org/terms), gratis para proyectos de código libre. **Aún no está solicitada.** Ninguna firma quita el aviso el primer día: hacen falta semanas y cientos de descargas.
 
-| Opción | Precio | Nombre que se ve | Para quién |
-|---|---|---|---|
-| [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart) | Unos 10 $ al mes | El de la empresa | Empresas de la UE. Un particular español no puede |
-| [Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) | 49 € | «Open Source Developer» y el nombre real de la persona | Particulares. Piden DNI, un recibo a su nombre y una web pública del proyecto que los relacione. No vale para programas de pago |
-| [SignPath Foundation](https://signpath.org/terms) | Gratis | SignPath Foundation | Proyectos con licencia libre y algo de recorrido. Pueden decir que no |
-| [Certum Standard](https://shop.certum.eu/standard-code-signing-in-the-cloud.html) | Desde 209 € al año | El de la persona o empresa | Cualquiera |
+### Qué pide SignPath
 
-Un certificado EV cuesta más y ya no se salta el aviso. Certum Open Source y SignPath son para código libre, y este repositorio aún no tiene licencia.
+| Condición | Cómo está |
+|---|---|
+| Licencia libre reconocida (OSI) para todo | **Falta** |
+| Construido desde el código, en máquinas de GitHub | Hecho: `.github/workflows/programa-windows.yml` |
+| Nombre y versión iguales en cada programa | Hecho: `winres.json` |
+| Se puede desinstalar y dice lo que hace | Hecho |
+| Publicado y con uso demostrable | **Falta**: el proyecto es nuevo, y pueden rechazarlo por eso |
+| Verificación en dos pasos en GitHub y SignPath | La activa el dueño de cada cuenta |
+| Una persona aprueba cada firma | En SignPath |
+| Página con su «Code signing policy» | Al aceptarlo: el texto está abajo |
 
-### Cuando haya certificado
+### Cuando lo acepten
 
-La firma se guarda en `instalador/firma.pem`: no es secreta y solo encaja con este programa exacto. La clave nunca va al repositorio.
+1. En GitHub, Settings, Secrets and variables, Actions: el secreto `SIGNPATH_API_TOKEN` y las variables `SIGNPATH_ORGANIZACION`, `SIGNPATH_PROYECTO` y `SIGNPATH_POLITICA`, con lo que dé SignPath.
+2. En SignPath, configuración del archivo: un `<zip-file>` con `<pe-file path="CalvosCraft.exe">` y dentro `<authenticode-sign />`.
+3. En GitHub, Actions, «Programa de Windows», Run workflow con «Pedir la firma» marcado. Hay una hora para aprobarla en SignPath.
+4. Descarga `CalvosCraft-firmado`, sube su `firma.pem` a `instalador/` y despliega. No es secreta y solo encaja con este programa exacto. La imagen construye el programa, le pone la firma y la comprueba; la web cambia sola el texto del aviso.
+5. Pon en la web y aquí la política, con ese título:
 
-1. Descarga el programa de la web y fírmalo con el certificado, **con sello de tiempo** (así sigue valiendo cuando caduque). Con SignTool en Windows: `signtool sign /n "Nombre del certificado" /fd sha256 /tr http://time.certum.pl /td sha256 CalvosCraft.exe`
-2. Saca la firma: `osslsigncode extract-signature -pem -in CalvosCraft.exe -out instalador/firma.pem`
-3. Sube `firma.pem` y despliega. La imagen construye el programa, le pone la firma y comprueba que encaja; la web cambia sola el texto del aviso.
+> **Code signing policy**: Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). Committers, reviewers and approvers: los del repositorio. Privacy policy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-Si el código del programa cambia, la construcción se para y pide volver a firmar o borrar `firma.pem`.
+Si el código del programa cambia, la construcción de la web se para y pide volver a firmar o borrar `firma.pem`.
+
+### Si dicen que no
+
+[Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) cuesta 49 € y enseña el nombre real de la persona. [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart), unos 10 $ al mes, es solo para empresas en la UE. Con cualquiera de las dos, el `firma.pem` se saca igual: `osslsigncode extract-signature -pem -in CalvosCraft.exe -out instalador/firma.pem`.
 
 ## Mac y Linux
 

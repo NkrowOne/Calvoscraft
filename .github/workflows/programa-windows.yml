@@ -1,0 +1,62 @@
+# Construye el programa de Windows a la vista de todos y, cuando SignPath esté configurado, lo firma.
+name: Programa de Windows
+
+on:
+  push:
+    paths: ["instalador/**", ".github/workflows/programa-windows.yml"]
+  workflow_dispatch:
+    inputs:
+      firmar:
+        description: Pedir la firma a SignPath
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: instalador/go.sum
+      - name: Probar
+        run: go vet ./... && GOOS=windows go vet ./... && go test ./...
+        working-directory: instalador
+      - name: Construir sin firma
+        run: rm -f instalador/firma.pem && mkdir salida && sh instalador/construir.sh salida/CalvosCraft.exe | tee -a "$GITHUB_STEP_SUMMARY"
+      - id: subida
+        uses: actions/upload-artifact@v7
+        with:
+          name: CalvosCraft-sin-firma
+          path: salida/CalvosCraft.exe
+          if-no-files-found: error
+
+      # Necesita el secreto SIGNPATH_API_TOKEN y las variables SIGNPATH_ORGANIZACION, SIGNPATH_PROYECTO y SIGNPATH_POLITICA.
+      - name: Firmar
+        if: inputs.firmar
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZACION }}
+          project-slug: ${{ vars.SIGNPATH_PROYECTO }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLITICA }}
+          github-artifact-id: ${{ steps.subida.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: firmado
+      - name: Sacar la firma
+        if: inputs.firmar
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends osslsigncode
+          osslsigncode extract-signature -pem -in firmado/CalvosCraft.exe -out firmado/firma.pem
+      - if: inputs.firmar
+        uses: actions/upload-artifact@v7
+        with:
+          name: CalvosCraft-firmado
+          path: firmado/
+          if-no-files-found: error
