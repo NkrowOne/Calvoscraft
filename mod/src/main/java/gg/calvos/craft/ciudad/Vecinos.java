@@ -49,6 +49,7 @@ public final class Vecinos {
 		/** Con sus gráficos, y vestido con ropa normal para quien no los tiene. */
 		Adorno.Muneco muneco;
 		Adorno.Muneco sencillo;
+		Globo rotulo;
 		int quieto;
 
 		Vecino(Charla.Repertorio voz, double[][] ruta, double en, double[] puesto) {
@@ -92,6 +93,7 @@ public final class Vecinos {
 
 		void quitar() {
 			if (this.muneco != null) {
+				this.rotulo.quitar();
 				this.muneco.discard();
 			}
 			if (this.sencillo != null) {
@@ -208,7 +210,7 @@ public final class Vecinos {
 
 	private static void crear(ServerLevel nivel, Vecino v) {
 		String id = v.voz.id;
-		v.muneco = new Adorno.Muneco(nivel, v.voz.nombre, Vida.VECINO, "{texture:\"calvoscraft:entity/vecino_" + id + "\",model:\"wide\"}", Adorno::conGraficos);
+		v.muneco = new Adorno.Muneco(nivel, null, Vida.VECINO, "{texture:\"calvoscraft:entity/vecino_" + id + "\",model:\"wide\"}", Adorno::conGraficos);
 		ItemStack cabeza = new ItemStack(Items.PAPER);
 		cabeza.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("calvoscraft", "vecinos/" + id));
 		v.muneco.setItemSlot(EquipmentSlot.HEAD, cabeza);
@@ -216,6 +218,8 @@ public final class Vecinos {
 		v.colocar();
 		v.aplicar();
 		Vida.pasajera(nivel, v.muneco);
+		// Por encima del gorro y por debajo de lo que diga en voz alta.
+		v.rotulo = Globo.nombre(nivel, v.voz.nombre, 0xFFFFFF, (float) (v.voz.alto - 0.36 - v.muneco.getBbHeight()), false).encima(nivel, v.muneco);
 	}
 
 	private static ItemStack enMano(Vecino v) {

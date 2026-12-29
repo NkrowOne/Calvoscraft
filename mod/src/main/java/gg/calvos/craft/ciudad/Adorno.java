@@ -141,8 +141,11 @@ final class Adorno {
 			} catch (CommandSyntaxException e) {
 				throw new IllegalStateException(perfil, e);
 			}
-			this.setCustomName(Component.literal(nombre));
-			this.setCustomNameVisible(true);
+			// Con los gráficos del servidor lleva el nombre en un Globo.
+			if (nombre != null) {
+				this.setCustomName(Component.literal(nombre));
+				this.setCustomNameVisible(true);
+			}
 		}
 
 		/** Ropa de cuero teñida: camisa, pantalón y, si hay tercer color, gorro. */
@@ -176,7 +179,7 @@ final class Adorno {
 
 	/** El gato blanco de Minecraft, que solo hace lo que se le manda. */
 	static final class Gato extends Cat {
-		Gato(ServerLevel nivel, String nombre, String etiqueta) {
+		Gato(ServerLevel nivel, String etiqueta) {
 			super(EntityTypes.CAT, nivel);
 			try {
 				this.load(TagValueInput.create(ProblemReporter.DISCARDING, nivel.registryAccess(), TagParser.parseCompoundFully(
@@ -185,8 +188,6 @@ final class Adorno {
 			} catch (CommandSyntaxException e) {
 				throw new IllegalStateException(e);
 			}
-			this.setCustomName(Component.literal(nombre));
-			this.setCustomNameVisible(true);
 		}
 
 		void mirar(float giro) {

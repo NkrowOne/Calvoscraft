@@ -1,0 +1,139 @@
+package gg.calvos.craft.ciudad;
+
+import com.mojang.math.Transformation;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import org.joml.Vector3f;
+
+/**
+ * Texto flotante con el fondo redondeado: los nombres y lo que dicen los personajes.
+ * Son dos letreros, uno con el texto y otro justo detrás con el fondo, que es una letra de una fuente propia (herramientas/generar_globos.py).
+ * Quien no tiene los gráficos del servidor ve, si hace falta, un letrero normal.
+ */
+final class Globo {
+	/** Lo que mide como mucho una línea, en píxeles de letra. */
+	static final int ANCHO = 230;
+	private static final int LINEAS = 6;
+	private static final int MARGEN = 3;
+	private static final int A_LOS_LADOS = 6;
+	private static final int MINIMO = 16;
+	private static final int PASO = 4;
+	private static final int ANCHOS = 58;
+	/** Los que hay con el doble de finura, para los nombres. */
+	private static final int NOMBRES = 27;
+	private static final int COLOR = 0x1E1A2C;
+	private static final int OPACO = 0xDC;
+	private static final int SUAVE = 0x8C;
+	private static final Style FUENTE = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("calvoscraft", "globo"))).withColor(COLOR);
+
+	private final List<Adorno.Letrero> letreros = new ArrayList<>();
+	/** Lo que ocupa de alto, en bloques. */
+	final double alto;
+
+	private Globo(ServerLevel nivel, List<String> lineas, int color, float tamano, float sube, boolean nombre, Predicate<ServerPlayer> ve, boolean sencillo) {
+		this.alto = (lineas.size() * 10 + 2 * MARGEN) * 0.025 * tamano;
+		int ancho = lineas.stream().mapToInt(Globo::medir).max().orElse(0) + 2 * A_LOS_LADOS;
+		int cual = Math.clamp((ancho - MINIMO + PASO - 1) / PASO, 0, ANCHOS - 1);
+		int fila = nombre && cual < NOMBRES ? 0 : Math.min(lineas.size(), LINEAS);
+		Component texto = Component.literal(String.join("\n", lineas)).withColor(color);
+		Component fondo = Component.literal(Character.toString(0xE000 + fila * 64 + cual)).setStyle(FUENTE);
+		Predicate<ServerPlayer> bien = j -> ve.test(j) && Adorno.conGraficos(j);
+		// El fondo, un pelo más lejos de quien mira, para que nunca tape las letras.
+		Adorno.Letrero detras = this.letrero(nivel, fondo, 0, bien, tamano, sube, -0.03F);
+		detras.setTextOpacity((byte) (nombre ? SUAVE : OPACO));
+		this.letrero(nivel, texto, 0, bien, tamano, sube, 0);
+		if (sencillo) {
+			this.letrero(nivel, texto, OPACO << 24 | COLOR, j -> ve.test(j) && !Adorno.conGraficos(j), tamano, sube, 0);
+		}
+	}
+
+	private Adorno.Letrero letrero(ServerLevel nivel, Component texto, int fondo, Predicate<ServerPlayer> ve, float tamano, float sube, float cerca) {
+		Adorno.Letrero l = new Adorno.Letrero(nivel, texto, 1000, fondo, ve);
+		l.setTransformation(new Transformation(new Vector3f(0, sube, cerca), null, new Vector3f(tamano), null));
+		this.letreros.add(l);
+		return l;
+	}
+
+	/** Lo que alguien dice, repartido en líneas. */
+	static Globo frase(ServerLevel nivel, String frase, float tamano, Predicate<ServerPlayer> ve) {
+		boolean sencillo = nivel.players().stream().anyMatch(j -> ve.test(j) && !Adorno.conGraficos(j));
+		Globo g = new Globo(nivel, partir(frase), 0xFFFFFF, tamano, 0, false, ve, sencillo);
+		g.letreros.forEach(l -> l.setViewRange(0.4F));
+		return g;
+	}
+
+	/** @param sencillo si también lo ve quien no tiene los gráficos del servidor */
+	static Globo nombre(ServerLevel nivel, String nombre, int color, float sube, boolean sencillo) {
+		return new Globo(nivel, List.of(nombre), color, 1, sube, true, j -> true, sencillo);
+	}
+
+	Globo poner(ServerLevel nivel, double x, double y, double z) {
+		this.mover(x, y, z);
+		this.letreros.forEach(l -> Vida.pasajera(nivel, l));
+		return this;
+	}
+
+	/** Lo lleva encima alguien que anda: así se mueve con él sin mandar nada más. */
+	Globo encima(ServerLevel nivel, Entity quien) {
+		this.poner(nivel, quien.getX(), quien.getY(), quien.getZ());
+		this.letreros.forEach(l -> l.startRiding(quien, true, false));
+		return this;
+	}
+
+	void mover(double x, double y, double z) {
+		this.letreros.forEach(l -> l.setPos(x, y, z));
+	}
+
+	void suavizar(int tics) {
+		this.letreros.forEach(l -> l.setPosRotInterpolationDuration(tics));
+	}
+
+	double y() {
+		return this.letreros.getFirst().getY();
+	}
+
+	void quitar() {
+		this.letreros.forEach(Entity::discard);
+	}
+
+	boolean quitado() {
+		return this.letreros.stream().anyMatch(Entity::isRemoved);
+	}
+
+	// --- Medidas ---------------------------------------------------------------------------------------
+
+	/** Lo que mide un texto con la letra del juego. */
+	private static int medir(String texto) {
+		int ancho = 0;
+		for (int i = 0; i < texto.length(); i++) {
+			char c = texto.charAt(i);
+			ancho += "!',.:;i|¡·".indexOf(c) >= 0 ? 2 : "`lí‘’".indexOf(c) >= 0 ? 3 : " \"()*I[]t{}Í".indexOf(c) >= 0 ? 4 : "<>fkªº“”".indexOf(c) >= 0 ? 5 : "@~«»–€".indexOf(c) >= 0 ? 7 : c == '…' ? 8 : c == '—' ? 9 : 6;
+		}
+		return ancho;
+	}
+
+	private static List<String> partir(String frase) {
+		int total = medir(frase);
+		// Líneas parecidas entre sí, para que no quede una palabra suelta en la última.
+		int tope = Math.min(ANCHO, Math.max(total / Math.max(1, (int) Math.ceil(total / (ANCHO * 0.92))) + 24, 60));
+		List<String> lineas = new ArrayList<>();
+		StringBuilder linea = new StringBuilder();
+		for (String palabra : frase.split(" ")) {
+			if (!linea.isEmpty() && medir(linea + " " + palabra) > tope) {
+				lineas.add(linea.toString());
+				linea.setLength(0);
+			}
+			linea.append(linea.isEmpty() ? "" : " ").append(palabra);
+		}
+		lineas.add(linea.toString());
+		return lineas;
+	}
+}

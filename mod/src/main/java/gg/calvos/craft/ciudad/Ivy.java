@@ -108,7 +108,7 @@ public final class Ivy {
 	private static Adorno.Figura izquierdo;
 	private static Adorno.Muneco sencilla;
 	private static Adorno.Zona zona;
-	private static Adorno.Letrero rotulo;
+	private static Globo rotulo;
 
 	// Postura: pose() la convierte en movimientos.
 	private static boolean aire;
@@ -194,8 +194,8 @@ public final class Ivy {
 		mueble("recreativa", 2.95, -0.95, 58, 1.05F, eje("recreativa", 1) * 1.05F);
 		mueble("descanso", -2.95, -0.95, -52, 0.95F, eje("descanso", 1) * 0.95F);
 		zona = poner(new Adorno.Zona(nivel, 1.1F, 2.2F, ETIQUETA), px, y, pz, 0);
-		rotulo = poner(new Adorno.Letrero(nivel, Component.literal(voz.nombre).withColor(CONFETI[0]), 200, 0x40000000, Adorno::conGraficos), px, y + NOMBRE, pz, 0);
-		rotulo.setPosRotInterpolationDuration(ZANCADA);
+		rotulo = Globo.nombre(nivel, voz.nombre, CONFETI[0], 0, false).poner(nivel, px, y + NOMBRE, pz);
+		rotulo.suavizar(ZANCADA);
 		sencilla = poner(
 			new Adorno.Muneco(nivel, voz.nombre, ETIQUETA, "{texture:\"minecraft:entity/player/slim/ari\",model:\"slim\"}", j -> !Adorno.conGraficos(j)).vestir(0x8B66A0, 0x3A345C), px, y, pz, GIRO
 		);
@@ -219,6 +219,10 @@ public final class Ivy {
 	private static void desmontar() {
 		PIEZAS.forEach(Entity::discard);
 		PIEZAS.clear();
+		if (rotulo != null) {
+			rotulo.quitar();
+			rotulo = null;
+		}
 		Nube.quitar();
 		PASOS.clear();
 		TRATOS.values().forEach(Ivy::quitarRegalo);
@@ -422,7 +426,7 @@ public final class Ivy {
 			girar(f, cuerpo, 0);
 		}
 		zona.setPos(px, y, pz);
-		rotulo.setPos(px, rotulo.getY(), pz);
+		rotulo.mover(px, rotulo.y(), pz);
 		sencilla.setPos(px, y, pz);
 		sencilla.mirar(cuerpo);
 		for (Trato trato : TRATOS.values()) {
@@ -436,8 +440,8 @@ public final class Ivy {
 	/** Mientras habla, su nombre sube y deja el texto pegado a la cabeza: de cerca, más arriba no se leería. */
 	private static void colocarNombre() {
 		double alto = y + NOMBRE + Bocadillo.hueco(voz.id);
-		if (Math.abs(rotulo.getY() - alto) > 0.01) {
-			rotulo.setPos(px, alto, pz);
+		if (Math.abs(rotulo.y() - alto) > 0.01) {
+			rotulo.mover(px, alto, pz);
 		}
 	}
 
