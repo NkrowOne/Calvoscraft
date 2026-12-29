@@ -123,7 +123,7 @@ public final class Vida {
 		JsonObject maquina = Boceto.DATOS.getAsJsonObject("calvomatica");
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
 		texto(nivel, mx - 4, my + 15, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
-		GranCalva.preparar(nivel);
+		Estatua.prepararTodas(nivel);
 		avioneta(nivel);
 		animales(nivel);
 	}

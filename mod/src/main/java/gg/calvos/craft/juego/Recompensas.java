@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -12,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -20,7 +22,7 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
 
 /**
- * Lo que recibe cada uno por aportar a la Gran Calva: tres premios según las monedas que lleva puestas y, al terminar la obra, otros tres para los que más han aportado.
+ * Lo que recibe cada uno por aportar a las obras de la ciudad. En cada una (ver Monumento), tres premios según las monedas que lleva puestas y, al terminar la obra, otros tres para los que más han aportado.
  * Solo sirven para lucirse. Son personales: se pueden recoger otra vez si se pierden, pero nadie puede vender ni llevar el de otro.
  */
 public final class Recompensas {
@@ -43,50 +45,89 @@ public final class Recompensas {
 		}
 	}
 
-	/** Del más común al más raro: primero los que se consiguen con monedas y después los de la clasificación final. */
-	enum Premio {
-		TITULO("Título", Rareza.COMUN, 500, 0, "El título «Pelón». Se muestra delante de tu nombre en el chat.", "tu título"),
-		CASCO("Casco", Rareza.COMUN, 500, 0, "El casco de la obra. Es decorativo: no protege.", "el casco"),
-		BIGOTE("Bigote", Rareza.POCO_COMUN, 1500, 0, "El bigote de oro de la estatua. Es decorativo: no protege.", "el bigote"),
-		LAUREL("Laurel", Rareza.RARO, 0, 5, "Corona de oro para los cinco que más aporten a la obra.", ""),
-		FIGURA("Figura", Rareza.RARO, 0, 5, "Al terminar la obra, los cinco primeros tendrán su figura en la plaza.", ""),
-		MINIATURA("Miniatura", Rareza.EPICO, 0, 3, "La estatua en pequeño para tu parcela. Solo para los tres que más aporten.", "");
+	/**
+	 * Lo que se lleva en la cabeza.
+	 * @param nombre el del menú; @param completo el del objeto; @param modelo el de herramientas/generar_recompensas.py; @param corto como se nombra en una frase; @param icono para el menú sin dibujo
+	 */
+	record Pieza(String nombre, String completo, String modelo, String corto, String que, Item icono) {
+	}
 
-		final String nombre;
+	/** Los de cada obra, del más común al más raro: primero los que se consiguen con monedas y después los de la clasificación final. */
+	enum Premio {
+		TITULO(-1, Rareza.COMUN, 500, 0, "Título", "", Items.NAME_TAG),
+		SENCILLO(0, Rareza.COMUN, 500, 0, null, null, null),
+		VISTOSO(1, Rareza.POCO_COMUN, 1500, 0, null, null, null),
+		CORONA(2, Rareza.RARO, 0, 5, null, null, null),
+		FIGURA(-1, Rareza.RARO, 0, 5, "Figura", "Al terminar la obra, los cinco primeros tendrán su figura en la plaza.", Items.ARMOR_STAND),
+		MINIATURA(-1, Rareza.EPICO, 0, 3, "Miniatura", "La estatua en pequeño para tu parcela. Solo para los tres que más aporten.", Items.CHISELED_QUARTZ_BLOCK);
+
+		/** Cuál es de lo que se lleva en la cabeza, o -1 si no es de eso. */
+		private final int pieza;
 		final Rareza rareza;
 		/** Monedas que hay que haber aportado, o 0 si depende del puesto. */
 		final int precio;
 		/** Hasta qué puesto se consigue, o 0 si depende de las monedas. */
 		final int puestos;
-		final String que;
-		/** Como se nombra en una frase. */
-		final String corto;
+		private final String nombre, que;
+		private final Item icono;
 
-		Premio(String nombre, Rareza rareza, int precio, int puestos, String que, String corto) {
-			this.nombre = nombre;
+		Premio(int pieza, Rareza rareza, int precio, int puestos, String nombre, String que, Item icono) {
+			this.pieza = pieza;
 			this.rareza = rareza;
 			this.precio = precio;
 			this.puestos = puestos;
+			this.nombre = nombre;
 			this.que = que;
-			this.corto = corto;
+			this.icono = icono;
 		}
+
+		Pieza pieza(Monumento m) {
+			return this.pieza < 0 ? null : m.piezas.get(this.pieza);
+		}
+
+		String nombre(Monumento m) {
+			return this.pieza < 0 ? this.nombre : this.pieza(m).nombre;
+		}
+
+		String que(Monumento m) {
+			return this == TITULO ? "El título «" + m.titulo.nombre() + "». Se muestra delante de tu nombre en el chat." : this.pieza < 0 ? this.que : this.pieza(m).que;
+		}
+
+		Item icono(Monumento m) {
+			return this.pieza < 0 ? this.icono : this.pieza(m).icono;
+		}
+
+		/** Como se nombra en una frase. */
+		private String corto(Monumento m) {
+			return this == TITULO ? "el título «" + m.titulo.nombre() + "»" : this.pieza(m).corto;
+		}
+	}
+
+	/** El nombre de un modelo de los premios: los de la Gran Calva, que fue la primera, no llevan delante el de su obra. */
+	public static String modelo(Monumento m, String cual) {
+		return "obra/" + (m == Monumento.CALVA ? "" : m.clave + "_") + cual;
+	}
+
+	/** Lo que llevan puesto los cinco primeros en la plaza. */
+	public static String corona(Monumento m) {
+		return modelo(m, Premio.CORONA.pieza(m).modelo);
 	}
 
 	private Recompensas() {
 	}
 
-	/** El puesto que ocupa entre quienes han aportado, desde 1, o 0 si no ha aportado nada. */
-	static int puesto(UUID id) {
-		List<Map.Entry<UUID, Integer>> l = Parcelas.mecenas(Integer.MAX_VALUE);
+	/** El puesto que ocupa entre quienes han aportado, desde 1, o 0 si no ha aportado nada a esa obra. */
+	static int puesto(UUID id, Monumento m) {
+		List<Map.Entry<UUID, Integer>> l = Parcelas.mecenas(m, Integer.MAX_VALUE);
 		return IntStream.range(0, l.size()).filter(i -> l.get(i).getKey().equals(id)).map(i -> i + 1).findFirst().orElse(0);
 	}
 
-	static boolean tiene(UUID id, Premio p) {
+	static boolean tiene(UUID id, Monumento m, Premio p) {
 		if (p.precio > 0) {
-			return Parcelas.cuenta(id).aportado >= p.precio;
+			return Parcelas.aportado(id, m) >= p.precio;
 		}
-		int puesto = puesto(id);
-		return Monumento.terminada() && puesto > 0 && puesto <= p.puestos;
+		int puesto = puesto(id, m);
+		return m.terminada() && puesto > 0 && puesto <= p.puestos;
 	}
 
 	/** El primero que todavía no ha conseguido con sus monedas, o null. */
@@ -100,28 +141,28 @@ public final class Recompensas {
 	}
 
 	/** Lo que se le contesta al aportar; si ha conseguido algo, además queda escrito en el chat. */
-	static String tras(ServerPlayer j, int puestas) {
-		int ahora = Parcelas.cuenta(j.getUUID()).aportado;
-		List<String> nuevos = java.util.Arrays.stream(Premio.values()).filter(p -> p.precio > ahora - puestas && p.precio <= ahora).map(p -> p.corto).toList();
+	static String tras(ServerPlayer j, Monumento m, int puestas) {
+		int ahora = Parcelas.aportado(j.getUUID(), m);
+		List<String> nuevos = Arrays.stream(Premio.values()).filter(p -> p.precio > ahora - puestas && p.precio <= ahora).map(p -> p.corto(m)).toList();
 		if (!nuevos.isEmpty()) {
 			String todos = String.join(" y ", nuevos);
-			j.sendSystemMessage(Texto.aviso("&fHas conseguido &e" + todos + "&f. ").append(Texto.boton("&a[Ver mis premios]", "/monedas premios", "&7Los que consigues al aportar a la Gran Calva")));
+			j.sendSystemMessage(Texto.aviso("&fHas conseguido &e" + todos + "&f. ").append(Texto.boton("&a[Ver mis premios]", "/monedas premios", "&7Los que consigues al aportar " + m.a())));
 			return "¡Has conseguido " + todos + "! Abre «Tus premios».";
 		}
-		Premio p = Monumento.terminada() ? null : siguiente(ahora);
-		return "Has aportado " + puestas + " monedas. " + (p == null ? "¡Gracias!" : "Te faltan " + (p.precio - ahora) + " para " + p.corto + ".");
+		Premio p = m.terminada() ? null : siguiente(ahora);
+		return "Has aportado " + puestas + " monedas. " + (p == null ? "¡Gracias!" : "Te faltan " + (p.precio - ahora) + " para " + p.corto(m) + ".");
 	}
 
 	// --- Los que se llevan puestos ------------------------------------------------------------------------
 
 	/** Quien no ve los modelos propios recibe un casco dorado normal. Ninguno protege. */
-	static ItemStack objeto(ServerPlayer j, Premio p) {
+	static ItemStack objeto(ServerPlayer j, Monumento m, Premio p) {
 		boolean dibujado = PaqueteRecursos.tiene(j);
 		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.GOLDEN_HELMET);
-		String nombre = p == Premio.CASCO ? "Casco de la obra" : p == Premio.BIGOTE ? "Bigote de la Gran Calva" : "Laurel de la Gran Calva";
-		i.set(DataComponents.ITEM_NAME, Texto.de(p.rareza.letra + nombre));
+		Pieza pieza = p.pieza(m);
+		i.set(DataComponents.ITEM_NAME, Texto.de(p.rareza.letra + pieza.completo));
 		i.set(DataComponents.LORE, new ItemLore(List.of(
-			Botonera.linea("&7Premio de &f" + Parcelas.nombre(j.getUUID())), Botonera.linea("&7Por aportar a la Gran Calva"), Botonera.linea("&7Clic derecho para ponértelo")
+			Botonera.linea("&7Premio de &f" + Parcelas.nombre(j.getUUID())), Botonera.linea("&7Por aportar " + m.a()), Botonera.linea("&7Clic derecho para ponértelo")
 		)));
 		CompoundTag marca = new CompoundTag();
 		marca.putString(MARCA, j.getUUID().toString());
@@ -137,7 +178,7 @@ public final class Recompensas {
 		}
 		if (dibujado || j.getUUID().getMostSignificantBits() == 0) {
 			// En Bedrock no se dibuja, pero así los demás lo ven como es.
-			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "obra/" + p.name().toLowerCase(java.util.Locale.ROOT)));
+			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, modelo(m, pieza.modelo)));
 		}
 		return i;
 	}
@@ -150,8 +191,8 @@ public final class Recompensas {
 	}
 
 	/** Si ya lo lleva encima o puesto. */
-	static boolean lleva(ServerPlayer j, Premio p) {
-		ItemStack este = objeto(j, p);
+	static boolean lleva(ServerPlayer j, Monumento m, Premio p) {
+		ItemStack este = objeto(j, m, p);
 		for (int k = 0; k < j.getInventory().getContainerSize(); k++) {
 			ItemStack i = j.getInventory().getItem(k);
 			if (j.getUUID().equals(dueno(i)) && i.getHoverName().getString().equals(este.getHoverName().getString())) {
@@ -183,7 +224,7 @@ public final class Recompensas {
 	public static void retratar(ServerPlayer j) {
 		var t = j.getGameProfile().properties().get("textures").stream().findFirst().orElse(null);
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (c.aportado > 0 && t != null && !t.value().equals(c.aspecto)) {
+		if (Arrays.stream(Monumento.values()).anyMatch(m -> Parcelas.aportado(j.getUUID(), m) > 0) && t != null && !t.value().equals(c.aspecto)) {
 			Parcelas.cambiar(j.getUUID(), x -> {
 				x.aspecto = t.value();
 				x.firma = t.signature();
@@ -196,8 +237,8 @@ public final class Recompensas {
 	}
 
 	/** Los cinco que más han aportado, cuando la obra está terminada. */
-	public static List<Primero> primeros() {
-		return !Monumento.terminada() ? List.of() : Parcelas.mecenas(Premio.FIGURA.puestos).stream().map(e -> {
+	public static List<Primero> primeros(Monumento m) {
+		return !m.terminada() ? List.of() : Parcelas.mecenas(m, Premio.FIGURA.puestos).stream().map(e -> {
 			Parcelas.Cuenta c = Parcelas.cuenta(e.getKey());
 			String aspecto = c.aspecto == null ? "{texture:\"minecraft:entity/player/wide/steve\",model:\"wide\"}"
 				: "{properties:[{name:\"textures\",value:\"" + c.aspecto + "\"" + (c.firma == null ? "" : ",signature:\"" + c.firma + "\"") + "}]}";

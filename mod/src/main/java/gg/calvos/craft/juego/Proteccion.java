@@ -1,6 +1,6 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.ciudad.GranCalva;
+import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
@@ -313,9 +313,10 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (e.entityTags().contains(GranCalva.ETIQUETA)) {
+			Monumento obra = Estatua.de(e);
+			if (obra != null) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
-					MenuMonedas.obra(sp);
+					MenuMonedas.obra(sp, obra);
 				}
 				return InteractionResult.SUCCESS;
 			}

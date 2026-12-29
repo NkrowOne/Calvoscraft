@@ -96,8 +96,9 @@ public final class Parcelas {
 		public String entrada;
 		public Set<String> titulos = new TreeSet<>();
 		public String titulo;
-		/** Monedas aportadas a la obra de la ciudad. */
-		public int aportado;
+		/** Monedas aportadas a la Gran Calva y a las obras que han venido después (ver Monumento). */
+		int aportado;
+		Map<String, Integer> aportes = new TreeMap<>();
 		/** Dónde ha puesto la miniatura de cada obra; las que no están aquí las tiene guardadas (ver Miniaturas). */
 		public Map<String, Sitio> miniaturas = new TreeMap<>();
 		/** Su aspecto, para su figura junto a la estatua (ver Recompensas). */
@@ -122,7 +123,9 @@ public final class Parcelas {
 		List<Puestos.Venta> ventas = new ArrayList<>();
 		/** Monedas que nacen y desaparecen cada semana, por motivos; la clave es el día en que empieza. */
 		TreeMap<Long, Map<String, Integer>> semanas = new TreeMap<>();
+		/** La Gran Calva y las obras que han venido después. */
 		Monumento.Estado monumento = new Monumento.Estado();
+		Map<String, Monumento.Estado> obras = new TreeMap<>();
 	}
 
 	private static Datos datos = new Datos();
@@ -388,8 +391,8 @@ public final class Parcelas {
 		return datos.semanas.getOrDefault(Economia.semana() - 7L * hace, Map.of());
 	}
 
-	static Monumento.Estado monumento() {
-		return datos.monumento;
+	static Monumento.Estado obra(Monumento m) {
+		return m == Monumento.CALVA ? datos.monumento : datos.obras.computeIfAbsent(m.clave, k -> new Monumento.Estado());
 	}
 
 	/** Cuántos han recogido el regalo diario en los últimos siete días. */
@@ -397,15 +400,34 @@ public final class Parcelas {
 		return (int) datos.cuentas.values().stream().filter(c -> c.dia > Economia.hoy() - 7).count();
 	}
 
-	/** Quienes más han aportado a la obra de la ciudad, de más a menos. */
-	static List<Map.Entry<UUID, Integer>> mecenas(int cuantos) {
-		return datos.cuentas.entrySet().stream().filter(e -> e.getValue().aportado > 0).map(e -> Map.entry(e.getKey(), e.getValue().aportado))
+	private static int aportado(Cuenta c, Monumento m) {
+		return m == Monumento.CALVA ? c.aportado : c.aportes.getOrDefault(m.clave, 0);
+	}
+
+	/** Las monedas que ha puesto en esa obra. */
+	static int aportado(UUID id, Monumento m) {
+		return aportado(cuenta(id), m);
+	}
+
+	static void aportar(UUID id, Monumento m, int n) {
+		cambiar(id, c -> {
+			if (m == Monumento.CALVA) {
+				c.aportado += n;
+			} else {
+				c.aportes.merge(m.clave, n, Integer::sum);
+			}
+		});
+	}
+
+	/** Quienes más han aportado a esa obra, de más a menos. */
+	static List<Map.Entry<UUID, Integer>> mecenas(Monumento m, int cuantos) {
+		return datos.cuentas.entrySet().stream().map(e -> Map.entry(e.getKey(), aportado(e.getValue(), m))).filter(e -> e.getValue() > 0)
 			.sorted(Map.Entry.<UUID, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())).limit(cuantos).toList();
 	}
 
 	/** Quién ha puesto en ese sitio su miniatura de esa obra, o null. */
-	static UUID conMiniatura(String obra, Sitio donde) {
-		return datos.cuentas.entrySet().stream().filter(e -> donde.equals(e.getValue().miniaturas.get(obra))).map(Map.Entry::getKey).findFirst().orElse(null);
+	static UUID conMiniatura(Monumento m, Sitio donde) {
+		return datos.cuentas.entrySet().stream().filter(e -> donde.equals(e.getValue().miniaturas.get(m.clave))).map(Map.Entry::getKey).findFirst().orElse(null);
 	}
 
 	static boolean salaDeEspera(String version) {

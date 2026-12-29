@@ -102,6 +102,7 @@ public final class Comandos {
 		d.register(
 			literal("monedas")
 				.executes(c -> con(c, (j, x) -> MenuMonedas.abrir(j)))
+				.then(literal("estatua").executes(c -> con(c, (j, x) -> MenuMonedas.obra(j, Monumento.ultima()))))
 				.then(literal("premios").executes(c -> con(c, (j, x) -> MenuMonedas.premios(j))))
 				.then(
 					literal("semana").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

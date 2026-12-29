@@ -35,7 +35,7 @@ final class MenuMonedas extends Botonera {
 	private static final int[] APORTES = {50, 200, 1000};
 
 	private enum Pantalla {
-		INICIO("Tus monedas"), BAUL("Baúl ampliado"), ENTRADA("Entrada"), TITULO("Título"), OBRA("Gran Calva"), PREMIOS("Tus premios");
+		INICIO("Tus monedas"), BAUL("Baúl ampliado"), ENTRADA("Entrada"), TITULO("Título"), OBRA("Estatua"), PREMIOS("Tus premios");
 
 		final String nombre;
 
@@ -52,13 +52,15 @@ final class MenuMonedas extends Botonera {
 	private Pantalla pantalla;
 	/** Lo que tiene marcado en un catálogo, y cuánto quiere aportar a la obra. */
 	private Capricho elegido;
-	private Premio premio = Premio.TITULO;
+	private Monumento obra;
+	private Premio premio;
 	private int aporte = APORTES[0];
 	/** Ya ha hecho un clic en comprar. */
 	private boolean seguro;
 
-	private MenuMonedas(int id, Inventory inventario, ServerPlayer j, Pantalla pantalla, Premio premio) {
+	private MenuMonedas(int id, Inventory inventario, ServerPlayer j, Pantalla pantalla, Monumento obra, Premio premio) {
 		super(id, inventario, j);
+		this.obra = obra;
 		this.premio = premio;
 		this.id = j.getUUID();
 		this.pantalla = pantalla;
@@ -67,29 +69,25 @@ final class MenuMonedas extends Botonera {
 	}
 
 	static void abrir(ServerPlayer j) {
-		abrir(j, Pantalla.INICIO);
+		abrir(j, Pantalla.INICIO, Monumento.ultima(), Premio.TITULO);
 	}
 
-	static void obra(ServerPlayer j) {
-		abrir(j, Pantalla.OBRA);
+	static void obra(ServerPlayer j, Monumento m) {
+		abrir(j, Pantalla.OBRA, m, Premio.TITULO);
 	}
 
 	static void premios(ServerPlayer j) {
-		abrir(j, Pantalla.PREMIOS);
+		abrir(j, Pantalla.PREMIOS, Monumento.actual(), Premio.TITULO);
 	}
 
-	static void miniatura(ServerPlayer j) {
-		abrir(j, Pantalla.PREMIOS, Premio.MINIATURA);
+	static void miniatura(ServerPlayer j, Monumento m) {
+		abrir(j, Pantalla.PREMIOS, m, Premio.MINIATURA);
 	}
 
-	private static void abrir(ServerPlayer j, Pantalla p) {
-		abrir(j, p, Premio.TITULO);
-	}
-
-	private static void abrir(ServerPlayer j, Pantalla p, Premio premio) {
+	private static void abrir(ServerPlayer j, Pantalla p, Monumento obra, Premio premio) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
-		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, p, premio);
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, premio), m.titulo(m.saludo())));
+		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, p, obra, premio);
+		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, obra, premio), m.titulo(m.saludo())));
 	}
 
 	// --- Qué toca en cada pantalla ------------------------------------------------------------------------
@@ -112,9 +110,20 @@ final class MenuMonedas extends Botonera {
 			case BAUL -> Parcelas.cuenta(this.id).baul ? "Ya lo tienes ampliado. Ábrelo con /baul." : "El doble de espacio para tus objetos.";
 			case ENTRADA -> "Cambia la entrada de todas tus parcelas.";
 			case TITULO -> "Se muestra delante de tu nombre en el chat.";
-			case OBRA -> Monumento.terminada() ? "La ciudad ha completado la obra." : "Una estatua que levantamos entre todos.";
-			case PREMIOS -> this.premio.que;
+			case OBRA -> this.obra.terminada() ? "La ciudad ha completado la obra." : this.obra.empezada() ? "Una estatua que levantamos entre todos." : "La próxima estatua de la ciudad.";
+			case PREMIOS -> this.premio.que(this.obra);
 		};
+	}
+
+	/** La obra anterior o la siguiente de las que se pueden ver, o null si no hay más. */
+	private Monumento otra(int paso) {
+		List<Monumento> l = Monumento.anunciadas();
+		int i = l.indexOf(this.obra) + paso;
+		return i < 0 || i >= l.size() ? null : l.get(i);
+	}
+
+	private String nombre() {
+		return this.pantalla == Pantalla.OBRA ? this.obra.titular() : this.pantalla.nombre;
 	}
 
 	private void ir(Pantalla p) {
@@ -167,14 +176,18 @@ final class MenuMonedas extends Botonera {
 				});
 			case ENTRADA, TITULO -> this.deCatalogo();
 			case OBRA -> {
-				if (Monumento.terminada()) {
+				Monumento m = this.obra;
+				if (m.terminada()) {
 					yield new Orden("aceptar", "Ver mis premios", Items.GOLD_BLOCK, () -> this.ir(Pantalla.PREMIOS));
 				}
-				int n = Math.min(this.aporte, Monumento.meta() - Monumento.lleva());
+				if (!m.empezada()) {
+					yield new Orden("aceptar", "Ver los premios", Items.CHEST, () -> this.ir(Pantalla.PREMIOS));
+				}
+				int n = Math.min(this.aporte, m.meta() - m.lleva());
 				yield this.compra("Aportar " + n, n, "¿Aportar " + n + " monedas? No se devuelven.", () -> {
-					int puestas = Monumento.aportar(this.jugador, n);
+					int puestas = m.aportar(this.jugador, n);
 					this.sonar(puestas > 0);
-					this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, puestas) : this.saludo());
+					this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, m, puestas) : this.saludo());
 				});
 			}
 			case PREMIOS -> this.dePremio();
@@ -187,29 +200,30 @@ final class MenuMonedas extends Botonera {
 
 	private Orden dePremio() {
 		Premio p = this.premio;
-		if (!Recompensas.tiene(this.id, p)) {
-			int puesto = Recompensas.puesto(this.id);
-			return this.dejar(p.precio > 0 && Monumento.terminada() ? "La obra ha terminado" : p.precio > 0 ? "Aporta " + (p.precio - Parcelas.cuenta(this.id).aportado) + " más"
+		Monumento m = this.obra;
+		if (!Recompensas.tiene(this.id, m, p)) {
+			int puesto = Recompensas.puesto(this.id, m);
+			return this.dejar(!m.empezada() ? "Desde el " + m.fecha() : p.precio > 0 && m.terminada() ? "La obra ha terminado" : p.precio > 0 ? "Aporta " + (p.precio - Parcelas.aportado(this.id, m)) + " más"
 				: puesto == 0 ? "No has aportado" : "Tu puesto: " + puesto + ".º");
 		}
 		return switch (p) {
 			case TITULO -> {
-				boolean puesto = Caprichos.PELON.equals(Clase.TITULO.puesto(this.id));
+				boolean puesto = m.titulo.equals(Clase.TITULO.puesto(this.id));
 				yield new Orden(puesto ? "dejar" : "aceptar", puesto ? "Quitar el título" : "Usar este título", puesto ? Items.BARRIER : Items.EMERALD, () -> {
-					Clase.TITULO.poner(this.id, puesto ? null : Caprichos.PELON);
-					this.contestar(puesto ? "Tu nombre se muestra sin título." : "Tu título es ahora «Pelón».");
+					Clase.TITULO.poner(this.id, puesto ? null : m.titulo);
+					this.contestar(puesto ? "Tu nombre se muestra sin título." : "Tu título es ahora «" + m.titulo.nombre() + "».");
 				});
 			}
 			case MINIATURA -> Parcelas.de(this.id).isEmpty() ? this.dejar("Necesitas una parcela")
-				: new Orden("aceptar", Miniaturas.puesta(this.id) == null ? "Colocar en mi parcela" : "Mover o guardar", Items.EMERALD, () -> this.irse(j -> {
+				: new Orden("aceptar", Miniaturas.puesta(this.id, m) == null ? "Colocar en mi parcela" : "Mover o guardar", Items.EMERALD, () -> this.irse(j -> {
 					if (Viajes.enCasa(j)) {
-						Miniaturas.colocar(j);
+						Miniaturas.colocar(j, m);
 					}
 				}));
-			case FIGURA -> this.dejar("Tu puesto: " + Recompensas.puesto(this.id) + ".º");
-			default -> Recompensas.lleva(this.jugador, p) ? this.dejar("Ya lo llevas encima") : Obra.activa(this.jugador) ? this.dejar("Sal del modo creativo")
+			case FIGURA -> this.dejar("Tu puesto: " + Recompensas.puesto(this.id, m) + ".º");
+			default -> Recompensas.lleva(this.jugador, m, p) ? this.dejar("Ya lo llevas encima") : Obra.activa(this.jugador) ? this.dejar("Sal del modo creativo")
 				: new Orden("aceptar", "Recoger", Items.EMERALD, () -> {
-					Baul.entregar(this.jugador, Recompensas.objeto(this.jugador, p));
+					Baul.entregar(this.jugador, Recompensas.objeto(this.jugador, m, p));
 					this.sonar(true);
 					this.contestar("Lo tienes en tu inventario. Si lo pierdes, puedes recogerlo aquí otra vez.");
 				});
@@ -251,8 +265,16 @@ final class MenuMonedas extends Botonera {
 			case BAUL -> c.baul ? "Ampliado" : BAUL + " monedas";
 			case ENTRADA -> Clase.ENTRADA.puesto(this.id) == null ? "Clásica" : Clase.ENTRADA.puesto(this.id).nombre();
 			case TITULO -> Clase.TITULO.puesto(this.id) == null ? "Sin título" : Clase.TITULO.puesto(this.id).nombre();
-			default -> Monumento.terminada() ? "Terminada" : "Fase " + (Monumento.fase() + 1) + " de " + Monumento.FASES;
+			default -> {
+				Monumento m = Monumento.ultima();
+				yield m.titular() + punto(m);
+			}
 		};
+	}
+
+	/** Se lee detrás del nombre de la obra. */
+	private static String punto(Monumento m) {
+		return !m.empezada() ? ", desde el " + m.fecha() : m.terminada() ? ": obra terminada" : ": fase " + (m.fase() + 1) + " de " + Monumento.FASES;
 	}
 
 	// --- El dibujo ----------------------------------------------------------------------------------------
@@ -272,9 +294,9 @@ final class MenuMonedas extends Botonera {
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			return Texto.de("&0&l" + this.pantalla.nombre + " &8· &0" + this.saldo() + " monedas");
+			return Texto.de("&0&l" + this.nombre() + " &8· &0" + this.saldo() + " monedas");
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, TINTE, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.pantalla.nombre, CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, TINTE, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
 		if (this.pantalla == Pantalla.INICIO) {
 			t.append(LAMINA.pieza(arte("inicio")));
 			for (int i = 0; i < 4; i++) {
@@ -319,15 +341,25 @@ final class MenuMonedas extends Botonera {
 	}
 
 	private void dibujarObra(MutableComponent t) {
-		boolean fin = Monumento.terminada();
-		int lleno = fin ? 20 : Math.min(19, 20 * Monumento.lleva() / Monumento.meta());
-		t.append(LAMINA.pieza(arte("obra"))).append(LAMINA.pieza(arte("fases", Monumento.fase()))).append(LAMINA.pieza(arte("progreso", lleno)))
-			.append(LAMINA.escribir("moneda_obra", 7.4, 62, fin ? "Obra terminada" : "Fase " + (Monumento.fase() + 1) + " de " + Monumento.FASES, CLARO))
-			.append(LAMINA.escribir("moneda_obra0", 6, 62, fin ? "Gracias a toda la ciudad" : Monumento.lleva() + " de " + Monumento.meta() + " monedas", ORO))
-			.append(LAMINA.escribir("moneda_obra1", 6, 62, "Tú has aportado " + Parcelas.cuenta(this.id).aportado, CLARO));
+		Monumento m = this.obra;
+		boolean fin = m.terminada(), antes = !m.empezada();
+		int lleno = fin ? 20 : antes ? 0 : Math.min(19, 20 * m.lleva() / m.meta());
+		String arriba = fin ? "Obra terminada" : antes ? "Próximamente" : "Fase " + (m.fase() + 1) + " de " + Monumento.FASES;
+		String medio = fin ? "Gracias a toda la ciudad" : antes ? "Empieza el " + m.fecha() : m.lleva() + " de " + m.meta() + " monedas";
+		t.append(LAMINA.pieza(arte("obra"))).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("fases").getAsJsonArray(m.clave).get(antes ? Monumento.FASES : m.fase()).getAsString()))
+			.append(LAMINA.pieza(arte("progreso", lleno)))
+			.append(LAMINA.escribir("moneda_obra", 7.4, 62, arriba, CLARO)).append(LAMINA.escribir("moneda_obra0", 6, 62, medio, ORO));
+		if (!antes) {
+			t.append(LAMINA.escribir("moneda_obra1", 6, 62, "Tú has aportado " + Parcelas.aportado(this.id, m), CLARO));
+		}
+		for (int i = 0; i < 2; i++) {
+			if (this.otra(i * 2 - 1) != null) {
+				t.append(LAMINA.pieza(arte("flechas", i)));
+			}
+		}
 		String premios = this.conseguidos();
 		t.append(LAMINA.escribir("moneda_obra2", 6.4, 156 - LAMINA.ancho(premios, 6.4), premios, ORO));
-		if (!fin) {
+		if (!fin && !antes) {
 			for (int i = 0; i < APORTES.length; i++) {
 				boolean este = APORTES[i] == this.aporte;
 				t.append(LAMINA.pieza(arte("aportes", i, este ? 1 : 0)))
@@ -339,16 +371,16 @@ final class MenuMonedas extends Botonera {
 	/** Cuántos de los que se consiguen con monedas tiene ya. */
 	private String conseguidos() {
 		List<Premio> l = Arrays.stream(Premio.values()).filter(p -> p.precio > 0).toList();
-		return l.stream().filter(p -> Recompensas.tiene(this.id, p)).count() + " de " + l.size();
+		return l.stream().filter(p -> Recompensas.tiene(this.id, this.obra, p)).count() + " de " + l.size();
 	}
 
 	private void dibujarPremios(MutableComponent t) {
 		for (Premio p : Premio.values()) {
 			int i = p.ordinal(), f = i / 3, izquierda = (int) Math.round(5.1 + 56.5 * (i % 3));
-			boolean suyo = Recompensas.tiene(this.id, p);
-			t.append(LAMINA.pieza(arte("casillas", i, p == this.premio ? 1 : 0))).append(LAMINA.pieza(arte("premios", i)))
+			boolean suyo = Recompensas.tiene(this.id, this.obra, p);
+			t.append(LAMINA.pieza(arte("casillas", i, p == this.premio ? 1 : 0))).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("premios").getAsJsonArray(this.obra.clave).get(i).getAsString()))
 				.append(LAMINA.pieza(arte("sellos", i, suyo ? 1 : p.precio > 0 ? 0 : p.rareza == Rareza.RARO ? 2 : 3)));
-			t.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 4, p.nombre, p.rareza.color));
+			t.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 4, p.nombre(this.obra), p.rareza.color));
 			if (p.puestos > 0 || !suyo) {
 				// Lo que hace falta: las monedas o el puesto.
 				String pide = p.puestos > 0 ? "1.º-" + p.puestos + ".º" : String.valueOf(p.precio);
@@ -369,7 +401,7 @@ final class MenuMonedas extends Botonera {
 		switch (this.pantalla) {
 			case INICIO -> {
 				Item[] iconos = {Items.CHEST, Items.OAK_FENCE_GATE, Items.NAME_TAG, Items.GOLD_BLOCK};
-				String[] que = {"Dobla el espacio de tu baúl", "Cambia la entrada de tus parcelas", "Un título delante de tu nombre en el chat", "Aporta monedas al monumento de la ciudad"};
+				String[] que = {"Dobla el espacio de tu baúl", "Cambia la entrada de tus parcelas", "Un título delante de tu nombre en el chat", "Aporta monedas a la obra de la ciudad"};
 				for (int i = 0; i < 4; i++) {
 					Pantalla p = Pantalla.values()[i + 1];
 					this.linea(i, icono(iconos[i], "&e" + p.nombre, "&7" + que[i], "&fAhora: &e" + this.estado(p)), x -> this.ir(p));
@@ -397,14 +429,27 @@ final class MenuMonedas extends Botonera {
 				}
 			}
 			case OBRA -> {
+				Monumento m = this.obra;
 				if (!this.dibujado) {
-					List<String> l = new ArrayList<>(List.of("&f" + this.estado(Pantalla.OBRA), "&7Tú has aportado &f" + Parcelas.cuenta(this.id).aportado));
-					if (!Monumento.terminada()) {
-						l.add(1, "&e" + Monumento.lleva() + " de " + Monumento.meta() + " monedas");
+					List<String> l = new ArrayList<>(List.of("&f" + (m.terminada() ? "Obra terminada" : m.empezada() ? "Fase " + (m.fase() + 1) + " de " + Monumento.FASES : "Empieza el " + m.fecha())));
+					if (m.empezada()) {
+						if (!m.terminada()) {
+							l.add("&e" + m.lleva() + " de " + m.meta() + " monedas");
+						}
+						l.add("&7Tú has aportado &f" + Parcelas.aportado(this.id, m));
 					}
-					this.getContainer().setItem(13, icono(Items.GOLD_BLOCK, "&6&lLa Gran Calva", l.toArray(String[]::new)));
+					this.getContainer().setItem(13, icono(Items.GOLD_BLOCK, "&6&l" + m.titular(), l.toArray(String[]::new)));
 				}
-				for (int i = 0; i < APORTES.length && !Monumento.terminada(); i++) {
+				for (int i = 0; i < 2; i++) {
+					Monumento otra = this.otra(i * 2 - 1);
+					if (otra != null) {
+						this.boton(this.dibujado ? 9 + 2 * i : 11 + 4 * i, 1, this.dibujado ? 3 : 1, icono(Items.ARROW, "&e" + otra.titular(), i == 0 ? "&7La obra anterior" : "&7La obra siguiente"), q -> {
+							this.obra = otra;
+							this.ir(Pantalla.OBRA);
+						});
+					}
+				}
+				for (int i = 0; i < APORTES.length && m.empezada() && !m.terminada(); i++) {
 					int n = APORTES[i];
 					this.boton(36 + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + n + " monedas"), q -> {
 						this.aporte = n;
@@ -415,11 +460,10 @@ final class MenuMonedas extends Botonera {
 				this.boton(30, 6, 1, icono(Items.CHEST, "&eTus premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.ir(Pantalla.PREMIOS));
 			}
 			case PREMIOS -> {
-				Item[] iconos = {Items.NAME_TAG, Items.LEATHER_HELMET, Items.GOLD_INGOT, Items.GOLDEN_HELMET, Items.ARMOR_STAND, Items.CHISELED_QUARTZ_BLOCK};
 				for (Premio p : Premio.values()) {
 					int i = p.ordinal();
-					String nota = Recompensas.tiene(this.id, p) ? "&aConseguido" : p.precio > 0 ? "&eAl aportar " + p.precio + " monedas" : "&eDel 1.º al " + p.puestos + ".º al terminar la obra";
-					this.boton(9 + i % 3 * 3 + i / 3 * 18, 3, 2, icono(iconos[i], p.rareza.letra + (p == this.premio ? "&l" : "") + p.nombre, nota), q -> {
+					String nota = Recompensas.tiene(this.id, this.obra, p) ? "&aConseguido" : p.precio > 0 ? "&eAl aportar " + p.precio + " monedas" : "&eDel 1.º al " + p.puestos + ".º al terminar la obra";
+					this.boton(9 + i % 3 * 3 + i / 3 * 18, 3, 2, icono(p.icono(this.obra), p.rareza.letra + (p == this.premio ? "&l" : "") + p.nombre(this.obra), nota), q -> {
 						this.premio = p;
 						this.contestar(this.saludo());
 					});
