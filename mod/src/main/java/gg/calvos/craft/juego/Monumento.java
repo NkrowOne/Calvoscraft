@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
-/** La obra de la ciudad: un monumento que se levanta por fases con las monedas que quiera aportar cada uno. No da nada a cambio, salvo el nombre en la placa. */
+/** La obra de la ciudad: un monumento que se levanta por fases con las monedas que quiera aportar cada uno. Lo que recibe quien aporta está en {@link Recompensas}. */
 public final class Monumento {
 	public static final int FASES = 5;
 	/** Lo que se pide por cada jugador que ha venido esta semana, y cuántos se cuentan como mínimo. */
@@ -66,6 +66,7 @@ public final class Monumento {
 			e.lleva = e.meta = 0;
 		}
 		Parcelas.cambiar(id, c -> c.aportado += n);
+		Recompensas.retratar(j);
 		GranCalva.actualizar(CalvosCraft.servidor().overworld(), estreno);
 		if (estreno) {
 			anunciar();
@@ -75,13 +76,14 @@ public final class Monumento {
 
 	private static void anunciar() {
 		String que = terminada() ? "La Gran Calva está terminada." : "Fase " + fase() + " de la Gran Calva completada.";
-		Component aviso = Texto.aviso("&6&l" + que + " &fGracias a quienes han aportado monedas.");
+		String gracias = terminada() ? "Los cinco que más han aportado ya tienen su figura en la plaza. Los tres primeros reciben además la miniatura." : "Gracias a quienes han aportado monedas.";
+		Component aviso = Texto.aviso("&6&l" + que + " &f" + gracias);
 		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(j)) {
 				j.sendSystemMessage(aviso);
 				j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.9F);
 			}
 		}
-		Discord.ivy("🏗️ **" + que + "** Gracias a quienes han aportado monedas.");
+		Discord.ivy("🏗️ **" + que + "** " + gracias);
 	}
 }

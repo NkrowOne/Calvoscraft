@@ -23,7 +23,7 @@ def girar(p, giro):
     return x, y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
 
 
-for archivo in sorted(CARPETA.glob("*.json")):
+def colocar(archivo):
     modelo = json.loads(archivo.read_text())
     puntos = [tuple(v - 8 for v in p) for e in modelo["elements"] for p in itertools.product(*zip(e["from"], e["to"]))]
     modelo["display"] = {}
@@ -35,3 +35,8 @@ for archivo in sorted(CARPETA.glob("*.json")):
             "rotation": list(giro), "translation": [round(-(a + b) / 2 * escala, 2) for a, b in zip(menor, mayor)], "scale": [round(escala, 3)] * 3,
         }
     archivo.write_text(json.dumps(modelo, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+if __name__ == "__main__":
+    for archivo in sorted(CARPETA.glob("*.json")):
+        colocar(archivo)

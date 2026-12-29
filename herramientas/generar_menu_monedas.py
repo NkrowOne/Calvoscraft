@@ -10,11 +10,15 @@ import numpy as np
 from PIL import Image, ImageFont
 
 from generar_menu_ivy import BLANCO, CARTA, CARTA2, CIELO, E, ESPACIOS, LILA, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, moneda, piezas
-from generar_menu_misiones import DATOS, FINO, LETRAS, Hoja
+from generar_menu_misiones import DATOS, FINO, LETRAS as COMUNES, Hoja
 from retrato_ivy import Foto
 
 ENTRADAS = ("jardin", "cristal", "oriental", "piedra", "neon", "dorada")
 FASES = 6
+LETRAS = [*COMUNES, "º", "[", "]"]
+LETRAS = list(dict.fromkeys(LETRAS))
+#: Los premios por aportar, en el orden de Recompensas.java; el título va escrito.
+PREMIOS = (None, ("obra/casco",), ("obra/bigote",), ("obra/peana", "monumento/calva5"), ("obra/laurel",), ("obra/pedestal",))
 #: Las cuatro líneas del principio, una por fila del cofre, y las columnas y filas de las seis casillas de cada catálogo.
 FILAS = [35.6 + 18 * n for n in range(4)]
 COLUMNAS, CASILLAS = (5, 61.5, 118), (34.5, 71.5)
@@ -92,10 +96,13 @@ def casilla(estado):
 
 
 def sello(cual):
-    """En la esquina de cada casilla: lo que cuesta va escrito al lado de una moneda; lo ya comprado lleva una marca."""
+    """En la esquina de cada casilla: lo que cuesta va escrito al lado de una moneda; lo ya comprado lleva una marca y lo que solo ganan los primeros, una estrella."""
     l = Lienzo(0, 0, 9, 9)
     if cual == 0:
         moneda(l, 4.5, 4.5, 3)
+    elif cual == 2:
+        l.disco(4.5, 4.5, 3.6, LILA)
+        l.forma([(4.5 + r * math.sin(a), 4.6 - r * math.cos(a)) for a, r in ((math.pi * k / 5, 1.2 if k % 2 else 2.7) for k in range(10))], BLANCO)
     else:
         l.disco(4.5, 4.5, 3.6, VERDE)
         l.trazo([(2.9, 4.6), (4.1, 5.8), (6.3, 3.3)], 1, BLANCO)
@@ -138,7 +145,27 @@ def obra():
     l = Lienzo(4, 34, 168, 72)
     l.caja(5, 34.5, 166, 54, 6, CARTA)
     l.caja(8, 37.5, 48, 48, 4.4, (58, 84, 128))
+    l.caja(61.5, 72.6, 105, 13, 6, ORO2)
+    l.caja(62.2, 73.3, 103.6, 11.6, 5.4, CARTA2)
+    l.texto("Tus premios", 68, 81.4, 6.4, BLANCO)
+    l.trazo([(159.4, 76.7), (161.8, 79.1), (159.4, 81.5)], 1.1, SUAVE)
     return l.lista()
+
+
+def premio(cual):
+    """27 × 24. El pedestal lleva encima un laurel con el número uno."""
+    if cual is None:
+        return Image.new("RGBA", (27 * E, 24 * E))
+    if cual != ("obra/pedestal",):
+        return foto(cual[0], 27, 23, -24, -12, 60, *cual[1:])
+    hoja = Image.new("RGBA", (27 * E, 24 * E))
+    hoja.alpha_composite(foto("obra/pedestal", 21, 11, -24, -12), (3 * E, 13 * E))
+    l = Lienzo(0, 0, 27, 24)
+    l.disco(13.5, 4.2, 3, ORO)
+    l.caja(9.3, 7.8, 8.4, 6.2, 2.4, ORO)
+    l.texto("1", 13.5, 13, 5.4, TINTA, "ms")
+    hoja.alpha_composite(l.lista())
+    return hoja
 
 
 def fase(n):
@@ -174,18 +201,22 @@ def main():
         return piezas(im, x, y, letras, prov, f"monedas_{nombre}")
 
     trozos = {"inicio": pieza(inicio(), 4, 34, "inicio"), "volver": pieza(volver(), 4, 107, "volver"), "baul": pieza(baul(), 4, 34, "baul"), "obra": pieza(obra(), 4, 34, "obra")}
-    trozos["casillas"], trozos["sellos"], trozos["entradas"] = [], [], {}
+    trozos["casillas"], trozos["sellos"], trozos["entradas"], trozos["premios"] = [], [], {}, []
     fotos = [foto(f"entrada/{n}", 27, 24, -24, -12) for n in ENTRADAS]
+    premios = [premio(n) for n in PREMIOS]
     for f, y in enumerate(CASILLAS):
         y = round(y)
         marcos = Hoja(f"casilla{f}", [casilla(n) for n in range(4)], y, letras, prov, "monedas")
-        sellos = Hoja(f"sello{f}", [sello(n) for n in range(2)], y + 3, letras, prov, "monedas")
+        sellos = Hoja(f"sello{f}", [sello(n) for n in range(3)], y + 3, letras, prov, "monedas")
         vistas = Hoja(f"entrada{f}", fotos[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas")
+        logros = Hoja(f"premio{f}", premios[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas")
         for c, x in enumerate(COLUMNAS):
             x = round(x + 0.1)
             trozos["casillas"].append([marcos.en(n, x) for n in range(4)])
-            trozos["sellos"].append([sellos.en(n, x + 42) for n in range(2)])
+            trozos["sellos"].append([sellos.en(n, x + 42) for n in range(3)])
             trozos["entradas"][ENTRADAS[f * 3 + c]] = vistas.en(c, x + 2)
+            # En los de la clasificación, a la izquierda va el puesto.
+            trozos["premios"].append(logros.en(c, x + (16 if f else 8)))
     h = Hoja("fase", [fase(n) for n in range(FASES)], 37, letras, prov, "monedas")
     trozos["fases"] = [h.en(n, 8) for n in range(FASES)]
     # En tres partes: el juego no dibuja letras de más de 256 píxeles.
@@ -201,7 +232,7 @@ def main():
     for nombre, tam, y in (
         *((f"fila{i}", 6.4, FILAS[i] + 10.2) for i in range(4)), *((f"nombre{i}", 6.4, round(y) + 31.4) for i, y in enumerate(CASILLAS)), *((f"precio{i}", 6, round(y) + 9.6) for i, y in enumerate(CASILLAS)),
         *((f"titulo{i}", 6.4, round(y) + 21) for i, y in enumerate(CASILLAS)),
-        ("obra", 7.4, 44.6), ("obra0", 6, 52.4), ("obra1", 6, 67.4), ("obra2", 6, 75), ("obra3", 6, 82.6), ("aporte", 7, 99.9),
+        ("obra", 7.4, 44.6), ("obra0", 6, 52.4), ("obra1", 6, 68), ("obra2", 6.4, 81.4), ("aporte", 7, 99.9),
     ):
         (fuentes / f"moneda_{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},

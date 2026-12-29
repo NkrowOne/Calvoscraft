@@ -92,7 +92,9 @@ final class Puestos {
 
 	static void pedirPrecio(ServerPlayer j, int hueco) {
 		ItemStack i = j.getInventory().getItem(hueco);
-		if (!i.isEmpty()) {
+		if (Recompensas.dueno(i) != null) {
+			Mercado.abrirPuestos(j, "Los premios son personales y no se venden.");
+		} else if (!i.isEmpty()) {
 			PENDIENTES.put(j.getUUID(), new Pendiente(hueco, i.copy()));
 			Ventanas.precio(j, i, null);
 		}

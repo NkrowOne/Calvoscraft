@@ -40,6 +40,10 @@ public final class Parcelas {
 		public boolean creativa;
 	}
 
+	/** Un punto de la ciudad. */
+	public record Sitio(int x, int y, int z) {
+	}
+
 	/** Lo que cada jugador lleva ganado. Se cambia con {@link #cambiar}, que lo guarda. */
 	public static final class Cuenta {
 		public int monedas;
@@ -94,6 +98,11 @@ public final class Parcelas {
 		public String titulo;
 		/** Monedas aportadas a la obra de la ciudad. */
 		public int aportado;
+		/** Dónde ha puesto la miniatura de cada obra; las que no están aquí las tiene guardadas (ver Miniaturas). */
+		public Map<String, Sitio> miniaturas = new TreeMap<>();
+		/** Su aspecto, para su figura junto a la estatua (ver Recompensas). */
+		public String aspecto;
+		public String firma;
 		/** Monedas que otros le han regalado en {@link #diaRecibo}. */
 		public int recibidas;
 		public long diaRecibo;
@@ -391,7 +400,12 @@ public final class Parcelas {
 	/** Quienes más han aportado a la obra de la ciudad, de más a menos. */
 	static List<Map.Entry<UUID, Integer>> mecenas(int cuantos) {
 		return datos.cuentas.entrySet().stream().filter(e -> e.getValue().aportado > 0).map(e -> Map.entry(e.getKey(), e.getValue().aportado))
-			.sorted(Map.Entry.<UUID, Integer>comparingByValue().reversed()).limit(cuantos).toList();
+			.sorted(Map.Entry.<UUID, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())).limit(cuantos).toList();
+	}
+
+	/** Quién ha puesto en ese sitio su miniatura de esa obra, o null. */
+	static UUID conMiniatura(String obra, Sitio donde) {
+		return datos.cuentas.entrySet().stream().filter(e -> donde.equals(e.getValue().miniaturas.get(obra))).map(Map.Entry::getKey).findFirst().orElse(null);
 	}
 
 	static boolean salaDeEspera(String version) {

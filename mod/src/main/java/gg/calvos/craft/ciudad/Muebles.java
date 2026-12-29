@@ -4,6 +4,7 @@ import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Entradas;
+import gg.calvos.craft.juego.Miniaturas;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -120,6 +121,7 @@ public final class Muebles {
 			case "stone_brick_pile" -> "stone_brick_slab";
 			case "entrada" -> Entradas.normal(m);
 			case "obra" -> GranCalva.normal(m);
+			case "miniatura" -> Miniaturas.normal(m);
 			case "baul_morado" -> "amethyst_block";
 			case "globe", "dark_oak_globe" -> "conduit[waterlogged=false]";
 			case "display_case" -> "glass";

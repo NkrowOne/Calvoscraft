@@ -172,9 +172,12 @@ public final class Proteccion {
 			if (!ok) {
 				avisar(j, pos);
 			}
-			return ok;
+			return ok && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
+			if (j instanceof ServerPlayer sp && Miniaturas.cancelar(sp)) {
+				return InteractionResult.FAIL;
+			}
 			if (nivel.isClientSide() || puede(j, nivel, pos)) {
 				return InteractionResult.PASS;
 			}
@@ -187,6 +190,10 @@ public final class Proteccion {
 			}
 			if (sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
+			}
+			if (j instanceof ServerPlayer sp && Miniaturas.usar(sp, mano, golpe)) {
+				reenviar(j);
+				return InteractionResult.SUCCESS;
 			}
 			BlockPos pos = golpe.getBlockPos();
 			if (nivel.dimension() == Level.OVERWORLD && Calvomatica.es(pos) && !j.isShiftKeyDown() && j instanceof ServerPlayer sp && !puede(j, nivel, pos)) {

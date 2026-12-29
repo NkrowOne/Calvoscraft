@@ -40,6 +40,9 @@ public final class Caprichos {
 		/** El que lleva puesto, o null. */
 		Capricho puesto(UUID id) {
 			String clave = this.clave(Parcelas.cuenta(id));
+			if (this == TITULO && PELON.clave.equals(clave)) {
+				return PELON;
+			}
 			return this.lista.stream().filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
 		}
 
@@ -73,6 +76,9 @@ public final class Caprichos {
 			return true;
 		}
 	}
+
+	/** El que se consigue al aportar a la Gran Calva: no se vende. */
+	static final Capricho PELON = new Capricho("pelon", "Pelón", 0, 0xFFC93C);
 
 	private Caprichos() {
 	}
