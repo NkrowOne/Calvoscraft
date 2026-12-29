@@ -11,6 +11,8 @@ import net.minecraft.world.level.ChunkPos;
 public final class Mazmorras {
 	/** Lo que puede extenderse una mazmorra desde su torre, con holgura. */
 	private static final int ALCANCE = 250;
+	/** Lo que ocupa el barrio norte: el NORTE de {@link Plano}. */
+	private static final int NORTE = 120;
 
 	/** Piezas de armadura: nombre y terminación de sus adjetivos. */
 	private static final Map<String, String[]> PIEZAS = Map.ofEntries(
@@ -74,9 +76,13 @@ public final class Mazmorras {
 		return Map.entry(ingles, new String[] {espanol, fin});
 	}
 
-	/** Ni debajo de la ciudad ni asomando en sus alrededores. */
+	/** Ni debajo de la ciudad ni asomando en sus alrededores. El sitio del barrio norte se respeta también antes de construirlo. */
 	public static boolean cabe(ChunkPos c) {
-		return Plano.radio(c.getMiddleBlockX(), c.getMiddleBlockZ()) > Plano.MEZCLA + ALCANCE;
+		int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
+		if (z < 0 && !Plano.ampliada()) {
+			z = Math.min(z + NORTE, -1);
+		}
+		return Plano.radio(x, z) > Plano.MEZCLA + ALCANCE;
 	}
 
 	/** Traduce un nombre o una descripción, con su código de color si lo lleva. Lo que no conoce lo deja igual. */
