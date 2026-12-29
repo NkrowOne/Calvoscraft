@@ -57,6 +57,11 @@ public final class Texto {
 		return Component.empty().append(Component.translatableWithFallback("calvoscraft.insignia", "§6§lCC §7» ")).append(de(texto));
 	}
 
+	/** Una corona posada en el centro de un botón. Va detrás de su texto y está medida para «Descargar CalvosCraft Launcher» en negrita: ver generar_recursos.py. */
+	static MutableComponent corona() {
+		return Component.translatableWithFallback("calvoscraft.corona", "");
+	}
+
 	public static MutableComponent boton(String texto, String comando, String ayuda) {
 		return de(texto).withStyle(s -> s.withClickEvent(new ClickEvent.RunCommand(comando)).withHoverEvent(new HoverEvent.ShowText(de(ayuda))));
 	}
