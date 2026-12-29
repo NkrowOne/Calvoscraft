@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Dibuja la obra de la ciudad (ver Monumento.java): la Gran Calva, un busto de oro que se levanta por fases con las monedas de todos.
+"""Dibuja la obra de la ciudad (ver Monumento.java): la Gran Calva, que se levanta por fases con las monedas de todos.
+La escultura está en gran_calva.py: aquí van el pedestal, los andamios y las cinco fases, y los bloques que la representan sin gráficos (monumento.json).
 Se muestra al cuádruple de tamaño: 4 puntos son un bloque, así que ocupa 12 × 12 y mide 12 de alto. Mira hacia z negativa.
 
   python3 generar_monumento.py
 """
-import math
+import json
+from collections import Counter
 
 from generar_entrada import color, mata
-from modelador import Modelo, azar, mezcla, por
+from gran_calva import APOYO, moai
+from modelador import RES, Modelo, azar, mezcla, por
 
 FASES = 6  # del solar vacío a la terminada
 MADERA, MADERA2, HIERRO, LUZ = (176, 132, 82), (142, 102, 62), (70, 74, 84), (255, 222, 160)
@@ -26,23 +29,8 @@ def tierra(p):
     return por((134, 98, 66), 0.88 + 0.22 * azar("tierra", p.cara, p.i // 2, p.j // 2))
 
 
-def yeso(p):
-    return por((212, 208, 202), (1.06 if p.cara == "up" else 1) * (0.95 + 0.06 * azar("yeso", p.cara, p.i, p.j)))
-
-
-def oro(p):
-    alto = 0.86 + 0.2 * min(1, max(0, (p.y - 12) / 34))
-    return por((240, 186, 62), alto * (1.16 if p.cara == "up" else 0.8 if p.cara == "down" else 1) * (0.97 + 0.05 * azar("oro", p.cara, p.i, p.j)))
-
-
 def tabla(n):
     return lambda p: por(mezcla(MADERA, MADERA2, azar(n, p.cara, p.i // 6, p.j // 2)), 0.92 + 0.12 * azar(n))
-
-
-def capa(m, y0, y1, ancho, fondo, z, pinta, x=0):
-    """Una rodaja de contorno redondeado."""
-    for a, b in ((1, 0.62), (0.86, 0.86), (0.62, 1)):
-        m.caja(x - ancho * a, y0, z - fondo * b, x + ancho * a, y1, z + fondo * b, pinta)
 
 
 def suelo(m, limpio):
@@ -123,45 +111,6 @@ def pedestal(m, entero):
     m.caja(-8, 4.4, -9.9, 8, 10.8, -9.4, lambda p: por((222, 172, 66), 1.1) if p.borde else mezcla((46, 34, 26), (36, 26, 20), azar(p.i // 9, p.j)))
 
 
-def hombros(m, pinta):
-    capa(m, 13, 14.6, 9.4, 5.6, 0, pinta)
-    capa(m, 14.6, 17.2, 10, 5.8, 0, pinta)
-    capa(m, 17.2, 19, 9, 5.2, 0, pinta)
-    capa(m, 19, 20.4, 6.6, 4.4, 0, pinta)
-    capa(m, 20.4, 24, 3.7, 3.5, 0.4, pinta)
-    # El cuello de la camisa.
-    for s in (-1, 1):
-        m.caja(s * 1.2, 17.4, -5.9, s * 5, 19.8, -4.6, pinta, (0, 0, s * 24), (s * 3, 18.6, -5.2))
-
-
-def cabeza(m, pinta, final):
-    y0, y1, n = 22.6, 47, 14
-    for k in range(n):
-        a, b = y0 + (y1 - y0) * k / n, y0 + (y1 - y0) * (k + 1) / n
-        t = ((a + b) / 2 - 35.6) / (11.6 if (a + b) / 2 > 35.6 else 12.4)
-        r = max(0.36 if t < 0 else 0.2, 1 - abs(t) ** (2.4 if t > 0 else 3)) ** 0.5
-        capa(m, a, b, 8.4 * r, 8.8 * r, 0.3, pinta)
-    oscuro = (lambda p: (92, 58, 18)) if final else (lambda p: (150, 146, 140))
-    for s in (-1, 1):
-        m.caja(s * 8, 31.4, -1.6, s * 9.5, 36.4, 1.6, pinta).caja(s * 9.2, 32.2, -0.9, s * 10, 35.8, 1, pinta)
-        m.caja(s * 1.7, 35.2, -8.75, s * 4.7, 36.9, -7, oscuro)
-        m.caja(s * 2.5, 35.2, -8.9, s * 3.9, 36.6, -7, (lambda p: (255, 246, 214)) if final else pinta)
-        m.caja(s * 1.4, 37.7, -9.3, s * 5.2, 38.6, -7, pinta, (0, 0, -s * 8), (s * 3.3, 38.1, -8))
-        m.caja(s * 2.9, 28.7, -8.5, s * 4.1, 30.1, -6, oscuro)
-    m.caja(-1.1, 31.6, -10.4, 1.1, 34.2, -7, pinta).caja(-0.8, 34.2, -9.6, 0.8, 37, -7, pinta)
-    m.caja(-3, 28, -8.9, 3, 28.9, -6, oscuro)
-    if final:
-        # El brillo de la calva y la corona de laurel, que deja la frente a la vista.
-        m.caja(-4.6, 43.4, -6.2, -2.2, 44.6, -5, lambda p: (255, 250, 226), (0, 0, 20), luz=12)
-        hoja = color((74, 138, 66), 0.14)
-        for k in range(24):
-            g = math.radians(26 + k * 308 / 23)
-            x, z = 8.5 * math.sin(g), 0.3 - 8.9 * math.cos(g)
-            for q in (0, 1):
-                y = 39.4 + 1.1 * q
-                m.caja(x - 0.4, y - 0.8, z - 1.4, x + 0.4, y + 0.8, z + 1.4, hoja, (0, -math.degrees(g) + 90 + 24 * (2 * q - 1), 0), (x, y, z))
-
-
 def jardineras(m):
     for x in (-18.5, 18.5):
         for z in (-18.5, 18.5):
@@ -192,15 +141,50 @@ def monumento(fase):
         pedestal(m, fase > 1)
     if 1 <= fase < 5:
         andamio(m, (0, 13, 22, 31, 44)[fase], 14)
-    if fase >= 3:
-        hombros(m, oro if final else yeso)
-    if fase >= 4:
-        cabeza(m, oro if final else yeso, final)
     if final:
         jardineras(m)
     return m
 
 
+#: La escultura que lleva cada fase: hasta qué altura llega y si es de un solo material.
+ESCULTURA = {3: ("yeso", 27), 4: ("yeso", None), 5: (None, None)}
+
+
+def bloques(e, paleta):
+    """La escultura en bloques de los del juego, de abajo arriba: una letra por bloque, por filas de z y dentro de x."""
+    n, pisos = 8, []
+    abajo = int(APOYO / e.dado)
+    for y in range(3, 12):
+        piso = []
+        for z in range(12):
+            fila = ""
+            for x in range(12):
+                trozo = (slice(x * n, x * n + n), slice(max(y * n, abajo), y * n + n), slice(z * n, z * n + n))
+                hay = e.lleno[trozo]
+                if hay.mean() < 0.3:
+                    fila += "."
+                    continue
+                cuenta = Counter(paleta[e.materiales[k]]["bloque"] for k in e.m[trozo][hay])
+                # Los ojos ocupan poco, pero sin ellos no hay cara.
+                cuenta["luz"] *= 999
+                fila += cuenta.most_common(1)[0][0][0]
+            piso.append(fila)
+        pisos.append(piso)
+    return pisos
+
+
 if __name__ == "__main__":
+    e, paleta = moai()
     for f in range(FASES):
         print(f, *monumento(f).escribir("monumento"))
+        if f not in ESCULTURA:
+            continue
+        solo, hasta = ESCULTURA[f]
+        print("  escultura", *e.tallar(paleta, hasta, solo).escribir(f"monumento/calva{f}"))
+        partes = [{"type": "minecraft:model", "model": f"calvoscraft:item/monumento/{n}"} for n in (f"fase{f}", f"calva{f}")]
+        (RES / f"items/monumento/fase{f}.json").write_text(json.dumps({"model": {"type": "minecraft:composite", "models": partes}}, separators=(",", ":")) + "\n")
+        (RES / f"items/monumento/calva{f}.json").unlink()
+    sitio = RES.parent.parent / "calvoscraft/monumento.json"
+    datos = json.loads(sitio.read_text())
+    datos["bloques"] = bloques(e, paleta)
+    sitio.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + "\n")

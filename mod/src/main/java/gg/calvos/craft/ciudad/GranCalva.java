@@ -1,5 +1,6 @@
 package gg.calvos.craft.ciudad;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
@@ -38,7 +39,7 @@ import org.joml.Vector3f;
 
 /**
  * La obra de la ciudad, tal como se ve: un modelo por fase (herramientas/generar_monumento.py), la placa con los nombres y el cartel de lo que falta.
- * Debajo hay bloques propios para que no se atraviese: con los gráficos del servidor son invisibles y, sin ellos, forman un busto sencillo.
+ * Debajo hay bloques propios para que no se atraviese: con los gráficos del servidor son invisibles y, sin ellos, forman una estatua sencilla.
  * El lugar está en monumento.json. Va aparte del dibujo de la ciudad porque cambia según lo que aportan los jugadores (ver Monumento).
  */
 public final class GranCalva {
@@ -48,6 +49,8 @@ public final class GranCalva {
 	/** Lo que se amplía el modelo, y a qué altura queda su centro. Son medidas de herramientas/generar_monumento.py. */
 	private static final float ESCALA = 4, CENTRO = 6, PLACA = 1.9F, LETRA = 0.9F;
 	private static final int MITAD = 6, ALTO = 13;
+	/** La escultura en bloques, de abajo arriba desde el pedestal: la calcula el mismo programa que la dibuja. */
+	private static final JsonArray BLOQUES = SITIO.getAsJsonArray("bloques");
 	private static final Brightness TARDE = new Brightness(11, 15), PLENA = new Brightness(15, 15);
 
 	private static Block bloque;
@@ -180,18 +183,16 @@ public final class GranCalva {
 	private static Material material(int fase, int x, int y, int z) {
 		// Distancia al centro por cada lado: 1, 2, 3…
 		int a = x < 0 ? -x : x + 1, b = z < 0 ? -z : z + 1;
-		Material busto = fase == Monumento.FASES ? Material.ORO : Material.YESO;
 		if (y < 3) {
 			boolean dentro = a <= (y == 0 ? 3 : 2) && b <= (y == 0 ? 3 : 2);
 			return !dentro || fase == 0 || fase == 1 && y == 2 ? null : fase == 1 ? Material.PIEDRA : Material.MARMOL;
 		}
-		if (y < 6) {
-			return fase >= 3 && a <= (y == 5 ? 1 : 2) && b == 1 ? busto : null;
-		}
-		if (fase < 4 || y > 11 || a > (y == 11 ? 1 : 2) || b > (y == 11 ? 1 : 2)) {
+		// La escultura: en la tercera fase llega a la cintura y hasta la última es de yeso.
+		if (fase < 3 || y - 3 >= BLOQUES.size() || fase == 3 && y > 6) {
 			return null;
 		}
-		return z == -2 && (y == 9 && a == 2 || y == 7 && a == 1) ? Material.CARA : busto;
+		char letra = BLOQUES.get(y - 3).getAsJsonArray().get(z + MITAD).getAsString().charAt(x + MITAD);
+		return letra == '.' ? null : fase < Monumento.FASES ? Material.YESO : Material.de(letra);
 	}
 
 	/** El bloque normal que ve en su lugar quien no tiene los gráficos. */
@@ -200,12 +201,22 @@ public final class GranCalva {
 	}
 
 	private enum Material implements StringRepresentable {
-		PIEDRA("stone_bricks"), MARMOL("quartz_block"), YESO("white_concrete"), ORO("gold_block"), CARA("black_concrete");
+		PIEDRA("stone_bricks"), MARMOL("quartz_block"), YESO("white_concrete"), ORO("gold_block"), LUZ("light_blue_concrete");
 
 		final String normal;
 
 		Material(String normal) {
 			this.normal = normal;
+		}
+
+		/** La letra con la que lo escribe herramientas/generar_monumento.py: la primera de su nombre. */
+		static Material de(char letra) {
+			for (Material m : values()) {
+				if (Character.toLowerCase(m.name().charAt(0)) == letra) {
+					return m;
+				}
+			}
+			return ORO;
 		}
 
 		@Override

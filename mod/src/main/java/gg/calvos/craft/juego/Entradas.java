@@ -47,8 +47,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3f;
 
 /**
- * La entrada de cada parcela: una pérgola sobre el camino, con una placa que cuelga y dice de quién es.
- * Los bloques los coloca el dibujo de la ciudad y no se ven ni estorban; dos de ellos sostienen la pérgola y las letras, y los demás son lo que ve quien no tiene los gráficos.
+ * La entrada de cada parcela: un arco sobre el camino, con una placa que cuelga y dice de quién es.
+ * Los bloques los coloca el dibujo de la ciudad y no se ven ni estorban; dos de ellos sostienen el arco y las letras, y los demás son lo que ve quien no tiene los gráficos.
  */
 public final class Entradas extends Block implements PolymerBlock, BlockWithElementHolder {
 	public static final EnumProperty<Pieza> PIEZA = EnumProperty.create("pieza", Pieza.class);

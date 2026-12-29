@@ -21,9 +21,11 @@ COLUMNAS, CASILLAS = (5, 61.5, 118), (34.5, 71.5)
 BARRA_VACIA = (16, 24, 44)
 
 
-def foto(modelo, ancho, alto, vuelta, cabeceo, unidades=60):
+def foto(modelo, ancho, alto, vuelta, cabeceo, unidades=60, *otros):
+    """@param otros más modelos en el mismo sitio"""
     f = Foto(900, unidades, -99, math.radians(vuelta), math.radians(cabeceo))
-    f.modelo(modelo, np.zeros(3) - 8)
+    for m in (modelo, *otros):
+        f.modelo(m, np.zeros(3) - 8)
     im = f.revelar()
     im = im.crop(im.getbbox())
     k = min(ancho * E / im.width, alto * E / im.height)
@@ -139,7 +141,8 @@ def obra():
 
 def fase(n):
     l = Lienzo(8, 37, 48, 49)
-    l.im.alpha_composite(foto(f"monumento/fase{n}", 46, 45, -28, -20, 80).resize((46 * E * 3, 45 * E * 3), Image.Resampling.LANCZOS), (1 * E * 3, 3 * E * 3))
+    otros = [f"monumento/calva{n}"] if n >= 3 else []
+    l.im.alpha_composite(foto(f"monumento/fase{n}", 46, 45, -28, -20, 80, *otros).resize((46 * E * 3, 45 * E * 3), Image.Resampling.LANCZOS), (1 * E * 3, 3 * E * 3))
     return l.lista()
 
 
