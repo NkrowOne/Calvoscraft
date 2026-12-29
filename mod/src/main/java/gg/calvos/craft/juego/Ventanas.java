@@ -257,7 +257,7 @@ public final class Ventanas {
 	static void dejar(ServerPlayer j, Plano.Parcela p) {
 		abrir(
 			j, "&c&l¿Dejar la parcela " + p.id() + "?", true, DialogAction.CLOSE,
-			List.of(texto("&fSe eliminará &ctodo su contenido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven.")), List.of(),
+			List.of(texto("&fSe eliminará &ctodo lo construido&f, incluidos los cofres.\nLo que guardas en ellos en supervivencia pasa a tu baúl.\nNo se puede deshacer y las monedas no se devuelven.")), List.of(),
 			List.of(boton("&fNo, conservarla", null, 220, null), boton("&cSí, borrarla", null, 220, orden("/parcela dejar " + p.id() + " confirmar"))), null, 1
 		);
 	}

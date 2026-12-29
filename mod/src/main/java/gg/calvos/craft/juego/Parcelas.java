@@ -223,8 +223,11 @@ public final class Parcelas {
 	}
 
 	public static void liberar(Plano.Parcela p) {
-		datos.parcelas.remove(p.id());
+		Titulo t = datos.parcelas.remove(p.id());
 		guardar();
+		if (t != null) {
+			Cofres.desalojar(p, t.dueno);
+		}
 	}
 
 	/** Un amigo lo es en todas las parcelas del dueño. */

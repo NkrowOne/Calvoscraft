@@ -106,6 +106,11 @@ public final class Proteccion {
 		return true;
 	}
 
+	/** Los muebles que guardan algo se usan antes de llegar a UseBlock (ver MuebleQueGuardaMixin). */
+	public static boolean puedeUsar(ServerPlayer j, BlockPos p) {
+		return puede(j, j.level(), p);
+	}
+
 	private static boolean puede(Player j, Level nivel, BlockPos p) {
 		return puede(j, nivel, p.getX(), p.getZ());
 	}
@@ -153,7 +158,7 @@ public final class Proteccion {
 			if (!ok) {
 				avisar(j, pos);
 			}
-			return ok;
+			return ok && !Cofres.impideRomper(j, nivel, pos);
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
 			if (nivel.isClientSide() || puede(j, nivel, pos)) {
@@ -197,6 +202,9 @@ public final class Proteccion {
 			BlockPos vecino = pos.relative(golpe.getDirection());
 			if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino)) {
 				return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
+			}
+			if (mano == InteractionHand.MAIN_HAND && !(j.isShiftKeyDown() && !j.getMainHandItem().isEmpty()) && j instanceof ServerPlayer sp && Cofres.abrir(sp, pos)) {
+				return InteractionResult.SUCCESS;
 			}
 			boolean dentro = puede(j, nivel, pos);
 			// Poner un bloque en el borde de tu parcela no debe colocarlo en la acera.
