@@ -26,13 +26,14 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 ## Qué está hecho y probado en el juego
 
-- **Entrada**: con cuenta oficial, directo; sin ella, contraseña en una ventana en español. Al llegar sale el logo y luego una sola cosa: la bienvenida (la primera vez), el aviso del modpack o el del regalo.
+- **Entrada**: con cuenta oficial, directo; sin ella, contraseña en una ventana en español (con CalvosCraft Launcher no hace falta escribirla). Al llegar sale el logo y luego una sola cosa: la bienvenida (la primera vez), el aviso del modpack o el del regalo.
 - **Ciudad** moderna generada por código. Entradas a ras de suelo, salidas del agua, interiores amueblados. **Se actualiza sola en mundos ya creados** (`Obras.java`): solo cambia los bloques que cambian en el dibujo y nunca toca las parcelas. Probado con un mundo viejo: 130.000 bloques en 9 segundos y las construcciones intactas.
 - **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas), parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
 - **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
 - **Vecinos** con nombre, historia y frases; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
 - **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
+- **CalvosCraft Launcher** (repositorio `NkrowOne/CalvosCraft-Launcher`): instala el modpack que anuncia la web en `/api/launcher/manifest.json`, crea la cuenta y entra sin escribir la contraseña y con la skin elegida. El mod lee la sesión de `.calvoscraft-launcher/launch-session.json`, la borra en el acto y solo manda la contraseña a `minecraft.calvos.gg`. Si la contraseña no es correcta, el servidor avisa al mod, que no la repite en esa partida y deja escrito `launch-result.json` para que el launcher pida otra. Las skins solo se aceptan de `textures.minecraft.net`, una cada 30 segundos, y no se vuelven a pedir si el jugador ya la lleva; si fallan, se le dice. Probado de principio a fin en Linux: cuenta nueva, volver a entrar, contraseña incorrecta y otra dirección (allí no la manda).
 - **Los gráficos del servidor son obligatorios** en Java (3 MB, se cargan solos; decisión del dueño). En Bedrock no: `AbstractProviderMixin` se los manda como opcionales, porque Geyser contesta «ya los tengo» si son obligatorios y les saldrían los menús dibujados, rotos. Allí salen menús sencillos.
 - **Persistencia**: probado con la imagen completa. Se destruye el contenedor, se despliega otro sobre el mismo volumen y siguen la cuenta, la parcela, el inventario y lo construido.
 - **Bedrock** con Geyser y Floodgate. Menús sencillos y muebles de mods traducidos a bloques normales; probado con un jugador simulado, no con un móvil.
@@ -76,8 +77,9 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.
 2. **Firma del instalador**: el dueño ha elegido SignPath y falta abrir la cuenta y enviar la solicitud (`instalador/LEEME.md`). Mientras tanto, no toques `instalador/`. No quiere publicar el modpack en Modrinth.
-3. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
-4. **Ideas sin empezar**: jefe semanal «Creeper calvo», recompensas por cabeza en PvP, concurso de construcción y circuito de parkour.
+3. **CalvosCraft Launcher**: falta probarlo en Windows y Mac y con una cuenta de Microsoft real, y registrar un identificador propio en Microsoft (los pasos están en su `README.md`).
+4. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
+5. **Ideas sin empezar**: jefe semanal «Creeper calvo», recompensas por cabeza en PvP, concurso de construcción y circuito de parkour.
 
 ## Dónde se toca cada cosa
 
@@ -93,6 +95,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
+| Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |
+| Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
 | Modo creativo de las parcelas, baúl y conversión de las antiguas | `mod/.../juego/Obra.java`, `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
@@ -113,6 +117,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Trampas ya conocidas
 
 - Las tumbas dejan una marca vacía que impedía apagar el servidor: lo arregla `TicketStorageMixin`. No lo quites al ordenar.
+- EasyAuth descarta sin avisar todo paquete propio que llegue antes de entrar, salvo los de `allowed-custom-packets` (`servidor/config/EasyAuth/extended.conf`).
 - Una imagen de interfaz muy ancha desaparece sin avisar: los botones miden 40×20 y se estiran.
 - El logo `calvoscraft.logo` está partido en dos glifos (`\uE000\uE003\uE002`). Si se usa solo `\uE000` (como pasaba en el tablist) sale cortado a `CALVOS`.
 - `herramientas/ciudad/parcelas.npz` guarda las parcelas tal y como están en producción: no las muevas de sitio.

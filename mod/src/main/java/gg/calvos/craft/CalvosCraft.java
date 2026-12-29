@@ -24,11 +24,15 @@ import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Zonas;
+import gg.calvos.craft.red.LauncherAuthPayload;
+import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -56,6 +60,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 
 	@Override
 	public void onInitializeServer() {
+		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(LauncherAuthPayload.TYPE, (payload, ctx) ->
+			ctx.server().execute(() -> Acceso.recibirLauncher(ctx.player(), payload))
+		);
 		ResourceLoader.registerBuiltinPack(
 			Identifier.fromNamespaceAndPath(ID, "servidor"), FabricLoader.getInstance().getModContainer(ID).orElseThrow(), PackActivationType.ALWAYS_ENABLED
 		);

@@ -74,6 +74,17 @@ for (const nombre of paquete ? listar(DESCARGAS) : []) {
   if (tipo && nombre !== 'datos.json') archivos.set('/descargas/' + nombre, { ruta: path.join(DESCARGAS, nombre), tipo, descarga: !nombre.endsWith('.json') });
 }
 
+// Lo que lee CalvosCraft Launcher para instalar y actualizar el modpack.
+const manifiesto = paquete && JSON.stringify({
+  version: paquete.version,
+  minecraft: paquete.minecraft,
+  fabric_loader: paquete.fabric_loader,
+  mrpack_url: `${WEB}/descargas/${paquete.paquete}`,
+  mrpack_sha512: paquete.sha512,
+  mods_count: paquete.mods,
+  size_mb: paquete.megas,
+});
+
 // --- Página ------------------------------------------------------------------------------------------------
 const plantilla = fs.readFileSync(path.join(PUBLICO, 'index.html'), 'utf8');
 const bedrock = process.env.BEDROCK_DIRECCION;
@@ -172,6 +183,9 @@ const servidor = http.createServer(async (req, res) => {
   if (url === '/salud') return enviar(req, res, 200, { 'Content-Type': TIPOS['.txt'] }, 'bien');
   if (url === '/api/estado') {
     return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-store' }, JSON.stringify(await estado()));
+  }
+  if (url === '/api/launcher/manifest.json' && manifiesto) {
+    return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-cache' }, manifiesto);
   }
   const archivo = archivos.get(url);
   if (archivo) {

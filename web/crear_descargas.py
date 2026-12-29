@@ -7,7 +7,7 @@ CARPETA contiene el .mrpack de modpack/crear_mrpack.py y el instalador de instal
 - el archivo de versión de Fabric, bajado de su web oficial;
 - instalador.json, lo que lee el instalador para saber qué poner y comprobarlo;
 - CalvosCraft.zip, con el programa, el paquete y leeme.txt ya rellenado;
-- datos.json, lo que enseña la web.
+- datos.json, lo que enseña la web y lo que lee CalvosCraft Launcher.
 """
 import hashlib
 import json
@@ -66,8 +66,10 @@ def main():
 
     datos = {
         "minecraft": juego,
+        "fabric_loader": cargador,
         "version": indice["versionId"],
         "paquete": paquete.name,
+        "sha512": receta["paquete"]["sha512"],
         "mods": len(indice["files"]),
         "megas": round(sum(f["fileSize"] for f in indice["files"]) / 1e6),
         "instalador": programa.name,
