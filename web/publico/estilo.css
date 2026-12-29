@@ -115,7 +115,7 @@ h1 em { font-style: normal; color: var(--oro); }
 .mc-verde, .mc-gris { margin-top: .5rem; padding: .55rem .7rem .75rem; text-align: center; background: #257a38; box-shadow: inset 0 -4px 0 #15511f; }
 .mc-gris { background: #6b6a68; box-shadow: inset 0 -4px 0 #45443f; }
 .llegada { position: relative; padding: 0; overflow: hidden; background: url("/img/compartir.webp") 62% 78% / 210%; }
-.llegada img { position: absolute; left: 1%; bottom: -7%; width: 55%; }
+.llegada img { position: absolute; left: 1%; bottom: -8%; width: 51%; }
 .llegada span { position: absolute; right: 3%; top: 8%; width: 42%; padding: .7rem .9rem; background: #fff; color: var(--tinta); border: 3px solid var(--tinta); font-size: clamp(.95rem, 1.1vw, 1.25rem); line-height: 1.3; }
 
 .pregunta { margin-top: clamp(3.5rem, 6vw, 6rem); font-size: clamp(1.9rem, 3.2vw, 3.4rem); }

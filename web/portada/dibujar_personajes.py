@@ -172,7 +172,7 @@ def guardar(im, nombre):
 def main():
     ejes = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/ivy.json").read_text())
     ivy = []
-    for parte in ("pierna_derecha", "pierna_izquierda", "torso", "brazo_derecho", "brazo_izquierdo", "coleta_derecha", "coleta_izquierda", "cabeza_contenta"):
+    for parte in ("pierna_derecha", "pierna_izquierda", "torso", "brazo_derecho", "brazo_izquierdo", "cabeza_contenta"):
         eje = np.array(ejes[parte.removesuffix("_contenta")]) - 8
         ivy += pieza("ivy/" + parte, lambda p, eje=eje: p + eje)
     ivy += gato("white", 17.6, 2.4)
