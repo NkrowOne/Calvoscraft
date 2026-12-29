@@ -27,8 +27,13 @@ public final class Plano {
 	/** El dibujo sobresale por ahí un poco más, para acabar en un chunk entero. */
 	private static final int RESTO = 8;
 
+	/** Hasta dónde llega el dibujo por ese lado. */
+	static final int LLANO_NORTE = LLANO + NORTE + RESTO;
+
 	/** Falso en un mundo de antes del barrio norte, hasta que {@link Obras} lo construye. Lo leen también los hilos que generan terreno. */
 	private static volatile boolean ampliada = true;
+	/** Si alrededor del barrio norte el terreno es el que había antes de construirlo, y no uno hecho a su medida. */
+	private static volatile boolean terrenoDeAntes;
 
 	public static final BlockPos SPAWN = spawn();
 
@@ -112,7 +117,8 @@ public final class Plano {
 		return ampliada;
 	}
 
-	static void ampliada(boolean si) {
+	static void ampliada(boolean si, boolean conTerrenoDeAntes) {
+		terrenoDeAntes = conTerrenoDeAntes;
 		ampliada = si;
 	}
 
@@ -137,7 +143,7 @@ public final class Plano {
 
 	/** Terreno que no era de la ciudad antes de crecer hacia el norte, y que ahora lo es o la rodea. */
 	static boolean esNueva(int x, int z) {
-		return z < 0 && radio(x, z, 0) >= MURALLA && Boceto.cubre(x, z) && (radio(x, z, NORTE) < MURALLA || z < -LLANO);
+		return z < 0 && z >= -LLANO_NORTE && x >= -LLANO && x < LLANO && radio(x, z, 0) >= MURALLA && (radio(x, z, NORTE) < MURALLA || z < -LLANO);
 	}
 
 	private static int radio(int x, int z, int norte) {
@@ -183,7 +189,7 @@ public final class Plano {
 
 	/** Cuánto pesa la ciudad sobre el terreno natural: 1 dentro, 0 lejos, transición suave entre medias. */
 	public static float peso(int x, int z) {
-		int norte = ampliada ? NORTE + RESTO : 0;
+		int norte = ampliada && !terrenoDeAntes ? NORTE + RESTO : 0;
 		if (radio(x, z, norte) <= LLANO) {
 			return 1.0F;
 		}

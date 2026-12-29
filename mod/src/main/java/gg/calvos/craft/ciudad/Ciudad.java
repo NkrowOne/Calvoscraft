@@ -4,7 +4,9 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /** Coloca la ciudad al generar el mundo, chunk a chunk. */
@@ -63,6 +65,9 @@ public final class Ciudad {
 					for (int y = nivel.getMinY() + 5; y < Boceto.yMin(); y++) {
 						nivel.setBlock(pos.set(x, y, z), muro(y), 2);
 					}
+				}
+				for (int y = nivel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1; y >= Boceto.yFin(); y--) {
+					nivel.setBlock(pos.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
 				}
 				for (int y = Boceto.yMin(); y < Boceto.yFin(); y++) {
 					BlockState b = Boceto.en(x, y, z);

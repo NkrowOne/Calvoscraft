@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +27,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -37,7 +37,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
@@ -62,8 +61,13 @@ final class Ampliacion {
 		Blocks.BEEHIVE, Blocks.BREWING_STAND, Blocks.LODESTONE, Blocks.BEACON, Blocks.CONDUIT, Blocks.LECTERN, Blocks.LOOM, Blocks.CARTOGRAPHY_TABLE,
 		Blocks.FLETCHING_TABLE, Blocks.SMITHING_TABLE, Blocks.STONECUTTER, Blocks.GRINDSTONE, Blocks.COMPOSTER, Blocks.JUKEBOX, Blocks.NOTE_BLOCK
 	);
+	/** Los adornos del terreno también ponen algunos de esos: si no hay ninguno de los demás cerca, hacen falta muchos para pensar en una persona. */
+	private static final Set<Block> A_VECES_NATURAL = Set.of(
+		Blocks.STONE_SLAB, Blocks.ANDESITE_SLAB, Blocks.SANDSTONE_SLAB, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.BEEHIVE, Blocks.FARMLAND, Blocks.WHEAT, Blocks.HAY_BLOCK,
+		Blocks.SOUL_LANTERN, Blocks.IRON_CHAIN
+	);
+	private static final int DEMASIADOS = 60;
 	private static final int MAZMORRA = 8;
-	private static final short SIN_DATOS = Short.MIN_VALUE;
 	private static final String[] CARPETAS = {"region", "entities", "poi"};
 	private static final BlockState AIRE = Blocks.AIR.defaultBlockState();
 	private static final BlockState TIERRA = Blocks.DIRT.defaultBlockState();
@@ -73,6 +77,10 @@ final class Ampliacion {
 
 	/** Lo que alguien ha puesto en un chunk: dónde, cuántos bloques y qué. */
 	record Hallazgo(BlockPos sitio, int cuantos, String que) {
+		@Override
+		public String toString() {
+			return this.sitio.getX() + " " + this.sitio.getY() + " " + this.sitio.getZ() + ": " + this.cuantos + (this.cuantos == 1 ? " bloque (" : " bloques (") + this.que + ")";
+		}
 	}
 
 	/** Altura del terreno natural en cada columna antes de empezar, para que la obra se pueda retomar si se corta a medias. */
@@ -84,32 +92,42 @@ final class Ampliacion {
 	private final Deque<ChunkPos> seres = new ArrayDeque<>();
 
 	private Ampliacion(int norteViejo) {
-		this.radio = Boceto.radio();
-		this.norte = Boceto.norte();
+		this.radio = Plano.LLANO;
+		this.norte = Plano.LLANO_NORTE;
 		this.norteViejo = norteViejo;
 		this.alturas = new short[2 * this.radio * (this.norte - norteViejo)];
 	}
 
 	// --- Antes de empezar -------------------------------------------------------------------------------
 
-	/** Recorre la zona nueva y apunta lo que hayan puesto los jugadores en {@code hallazgos}. Va con el dibujo nuevo ya elegido. */
+	/** Los chunks de la zona nueva, de la muralla hacia fuera. */
+	static List<ChunkPos> zona() {
+		List<ChunkPos> l = new ArrayList<>();
+		for (int cz = -Plano.MURALLA >> 4; cz >= -Plano.LLANO_NORTE >> 4; cz--) {
+			for (int cx = -Plano.LLANO >> 4; cx < Plano.LLANO >> 4; cx++) {
+				l.add(new ChunkPos(cx, cz));
+			}
+		}
+		return l;
+	}
+
+	/** Mide el terreno de la zona nueva, que ya tiene que estar generada, y apunta en {@code hallazgos} lo que hayan puesto los jugadores. */
 	static Ampliacion estudiar(ServerLevel nivel, Boceto.Dibujo antes, int norteViejo, List<Hallazgo> hallazgos) {
 		Ampliacion a = new Ampliacion(norteViejo);
-		Arrays.fill(a.alturas, SIN_DATOS);
-		for (int cx = -a.radio >> 4; cx < a.radio >> 4; cx++) {
-			for (int cz = -a.norte >> 4; cz <= -Plano.MURALLA >> 4; cz++) {
-				ChunkAccess chunk = nivel.getChunk(cx, cz, ChunkStatus.EMPTY, true);
-				if (chunk != null && chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)) {
-					a.medir(chunk);
-					buscar(chunk, antes, hallazgos);
-				}
-			}
+		for (ChunkPos c : zona()) {
+			ChunkAccess chunk = nivel.getChunk(c.x(), c.z());
+			a.medir(chunk);
+			buscar(chunk, antes, hallazgos);
 		}
 		return a;
 	}
 
 	private static boolean dePersona(BlockState b) {
 		return !b.isAir() && (TAMBIEN.contains(b.getBlock()) || DE_JUGADORES.stream().anyMatch(b::is) || !BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("minecraft"));
+	}
+
+	private static boolean natural(Block b) {
+		return A_VECES_NATURAL.contains(b) || b.defaultBlockState().is(BlockTags.CONCRETE) || b.defaultBlockState().is(BlockTags.WOOL);
 	}
 
 	private static void buscar(ChunkAccess chunk, Boceto.Dibujo antes, List<Hallazgo> hallazgos) {
@@ -119,7 +137,7 @@ final class Ampliacion {
 		BlockPos[] primero = {null};
 		chunk.findBlocks(Ampliacion::dePersona, (p, b) -> {
 			if (!Plano.esNueva(p.getX(), p.getZ()) || antes != null && antes.cubre(p.getX(), p.getZ()) && b.equals(antes.en(p.getX(), p.getY(), p.getZ()))
-				|| jaulas.stream().anyMatch(j -> j.closerThan(p, MAZMORRA))) {
+				|| jaulas.stream().anyMatch(j -> j.closerThan(p, MAZMORRA)) || chunk.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null) {
 				return;
 			}
 			cuenta.merge(b.getBlock(), 1, Integer::sum);
@@ -127,7 +145,7 @@ final class Ampliacion {
 				primero[0] = p.immutable();
 			}
 		});
-		if (primero[0] != null) {
+		if (cuenta.entrySet().stream().anyMatch(e -> !natural(e.getKey()) || e.getValue() > DEMASIADOS)) {
 			String que = cuenta.entrySet().stream().sorted(Map.Entry.<Block, Integer>comparingByValue().reversed()).limit(3)
 				.map(e -> e.getKey().getName().getString()).collect(Collectors.joining(", "));
 			hallazgos.add(new Hallazgo(primero[0], cuenta.values().stream().mapToInt(Integer::intValue).sum(), que));
@@ -143,7 +161,7 @@ final class Ampliacion {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int x = c.getMinBlockX(); x <= c.getMaxBlockX(); x++) {
 			for (int z = c.getMinBlockZ(); z <= c.getMaxBlockZ() && z < -this.norteViejo; z++) {
-				int y = chunk.getHighestSectionPosition() + 15;
+				int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
 				while (y > chunk.getMinY() && !esTerreno(chunk.getBlockState(pos.set(x, y, z)))) {
 					y--;
 				}
@@ -153,7 +171,7 @@ final class Ampliacion {
 	}
 
 	private static boolean esTerreno(BlockState b) {
-		return b.blocksMotion() && !b.is(BlockTags.LEAVES) && !b.is(BlockTags.LOGS) && !b.is(BlockTags.SNOW) && !b.is(BlockTags.BAMBOO_BLOCKS)
+		return b.isSolid() && !b.is(BlockTags.LEAVES) && !b.is(BlockTags.LOGS) && !b.is(BlockTags.SNOW) && !b.is(BlockTags.BAMBOO_BLOCKS)
 			&& !b.is(Blocks.BAMBOO) && !b.is(Blocks.CACTUS) && !b.is(Blocks.MUSHROOM_STEM) && !b.is(Blocks.RED_MUSHROOM_BLOCK) && !b.is(Blocks.BROWN_MUSHROOM_BLOCK)
 			&& !b.is(Blocks.PUMPKIN) && !b.is(Blocks.MELON) && !b.is(Blocks.BEE_NEST);
 	}
@@ -231,7 +249,7 @@ final class Ampliacion {
 		if (Plano.enCiudad(x, z)) {
 			return rehacer(nivel, x, z);
 		}
-		return z < -this.norteViejo && this.alturas[this.indice(x, z)] != SIN_DATOS ? this.fundir(nivel, x, z, this.alturas[this.indice(x, z)]) : 0;
+		return z < -this.norteViejo ? this.fundir(nivel, x, z, this.alturas[this.indice(x, z)]) : 0;
 	}
 
 	/** El muro que marca bajo tierra el límite de las parcelas nuevas. */
@@ -258,7 +276,7 @@ final class Ampliacion {
 		for (int y = Boceto.yFin() - 1; y >= Boceto.yMin(); y--) {
 			n += poner(nivel, pos.set(x, y, z), Boceto.en(x, y, z));
 		}
-		for (int y = Boceto.yMin() - 1; y > nivel.getMinY() + 5 && !nivel.getBlockState(pos.set(x, y, z)).blocksMotion(); y--) {
+		for (int y = Boceto.yMin() - 1; y > nivel.getMinY() + 5 && !nivel.getBlockState(pos.set(x, y, z)).isSolid(); y--) {
 			n += poner(nivel, pos, y >= 0 ? PIEDRA : PIZARRA);
 		}
 		return n;
@@ -301,7 +319,7 @@ final class Ampliacion {
 		}
 		BlockState encima = Boceto.en(x, dibujo, z);
 		boolean camino = !encima.is(Blocks.GRASS_BLOCK) && natural < 0.95F;
-		n += poner(nivel, pos.set(x, suelo, z), camino ? encima : sumergido ? TIERRA : natural < 0.6F || !esTerreno(cima) || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
+		n += poner(nivel, pos.set(x, suelo, z), camino ? encima : sumergido ? TIERRA : natural < 0.6F || !esTerreno(cima) || cima == TIERRA || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
 		for (int y = suelo - 1; y >= Math.min(altura, suelo - 3); y--) {
 			n += poner(nivel, pos.set(x, y, z), y >= suelo - 3 ? TIERRA : PIEDRA);
 		}
@@ -347,12 +365,5 @@ final class Ampliacion {
 			}
 		}
 		return this.seres.isEmpty();
-	}
-
-	static void contar(List<Hallazgo> hallazgos) {
-		CalvosCraft.LOG.warn("El barrio norte no se construye todavía: hay construcciones de jugadores en su sitio. La ciudad sigue como estaba.");
-		for (Hallazgo h : hallazgos) {
-			CalvosCraft.LOG.warn("  {}, {}, {}: {} bloques ({})", h.sitio.getX(), h.sitio.getY(), h.sitio.getZ(), h.cuantos, h.que);
-		}
 	}
 }
