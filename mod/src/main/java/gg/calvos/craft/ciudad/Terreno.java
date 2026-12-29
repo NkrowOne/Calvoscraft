@@ -1,7 +1,9 @@
 package gg.calvos.craft.ciudad;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
@@ -20,7 +22,12 @@ public final class Terreno {
 		float en(int y);
 	}
 
+	/** Lo más que puede asomar el terreno natural entre medias, en bloques: su densidad no pasa de medio, y la explanada baja a razón de 24 por unidad. */
+	private static final float ASOMA = 12.0F;
+
 	private final Map<DensityFunction, Objetivo> objetivos = new HashMap<>();
+	/** Las que dicen a qué altura queda el suelo: una para la hierba y otra para el agua. */
+	private final Set<DensityFunction> cotas = new HashSet<>();
 	private final Map<DensityFunction, DensitySampler> envueltos = new ConcurrentHashMap<>();
 
 	public Terreno(NoiseRouter router) {
@@ -31,16 +38,29 @@ public final class Terreno {
 		this.objetivos.put(router.erosion(), y -> 0.3F);
 		this.objetivos.put(router.ridges(), y -> 0.3F);
 		this.objetivos.put(router.depth(), y -> (Plano.SUELO + 1 - y) / 128.0F);
-		this.objetivos.put(router.chunkSurfaceLevel(), y -> Plano.SUELO);
+		this.cota(router.chunkSurfaceLevel());
 		this.objetivos.put(router.finalDensity(), y -> Math.clamp((Plano.SUELO + 0.5F - y) / 24.0F, -1.0F, 1.0F));
+	}
+
+	/** Aplana también una función que dice la altura del suelo. */
+	public void cota(DensityFunction funcion) {
+		this.objetivos.put(funcion, y -> Plano.SUELO);
+		this.cotas.add(funcion);
 	}
 
 	public DensitySampler envolver(DensityFunction funcion, DensitySampler original) {
 		Objetivo objetivo = this.objetivos.get(funcion);
-		return objetivo == null ? original : this.envueltos.computeIfAbsent(funcion, f -> new Mezcla(original, objetivo));
+		return objetivo == null ? original : this.envueltos.computeIfAbsent(funcion, f -> new Mezcla(original, objetivo, this.cotas.contains(f)));
 	}
 
-	private record Mezcla(DensitySampler original, Objetivo objetivo) implements DensitySampler {
+	private record Mezcla(DensitySampler original, Objetivo objetivo, boolean cota) implements DensitySampler {
+		private float fundir(float natural, int y, float peso) {
+			float v = natural + (this.objetivo.en(y) - natural) * peso;
+			// Bajo una montaña el suelo fundido queda mucho más bajo que la media de las dos alturas. Con la media, el juego dejaría
+			// lagos colgados en el aire y piedra sin hierba.
+			return this.cota ? Math.min(v, Plano.SUELO + ASOMA * (1.0F - peso) / peso) : v;
+		}
+
 		@Override
 		public float sampleValue(SamplerContext ctx, int x, int y, int z) {
 			float peso = Plano.peso(x, z);
@@ -48,7 +68,7 @@ public final class Terreno {
 				return this.objetivo.en(y);
 			}
 			float natural = this.original.sampleValue(ctx, x, y, z);
-			return peso <= 0.0F ? natural : natural + (this.objetivo.en(y) - natural) * peso;
+			return peso <= 0.0F ? natural : this.fundir(natural, y, peso);
 		}
 
 		@Override
@@ -62,8 +82,7 @@ public final class Terreno {
 					}
 					for (int iy = 0; iy < v.sizeY(); iy++) {
 						int i = v.indexUnchecked(ix, iy, iz);
-						float natural = salida.get(i);
-						salida.set(i, natural + (this.objetivo.en(v.blockY(iy)) - natural) * peso);
+						salida.set(i, this.fundir(salida.get(i), v.blockY(iy), peso));
 					}
 				}
 			}

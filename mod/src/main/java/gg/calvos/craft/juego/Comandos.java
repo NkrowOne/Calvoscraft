@@ -13,6 +13,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Noria;
+import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.List;
 import java.util.Set;
@@ -20,6 +21,7 @@ import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,6 +69,20 @@ public final class Comandos {
 		d.register(literal("ayuda").executes(c -> con(c, (j, x) -> Ventanas.ayuda(j))));
 		d.register(literal("menu").executes(c -> con(c, (j, x) -> MenuIvy.deLejos(j))));
 		d.register(literal("ciudad").executes(c -> con(c, (j, x) -> Viajes.ciudad(j))));
+		d.register(
+			literal("misiones")
+				.executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j)))
+				.then(
+					literal("poner").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.then(argument("jugador", EntityArgument.player()).then(argument("vecino", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Misiones.vecinos(), b)).then(argument("capitulos", IntegerArgumentType.integer(0, 5)).executes(c -> {
+							if (!Misiones.tiene(StringArgumentType.getString(c, "vecino"))) {
+								return 0;
+							}
+							Misiones.poner(EntityArgument.getPlayer(c, "jugador"), StringArgumentType.getString(c, "vecino"), IntegerArgumentType.getInteger(c, "capitulos"));
+							return 1;
+						}))))
+				)
+		);
 		d.register(literal("tumba").executes(c -> con(c, (j, x) -> Viajes.tumba(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
 		d.register(
@@ -108,6 +124,11 @@ public final class Comandos {
 					.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
 			);
 		}
+		d.register(
+			literal("ampliacion").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.executes(c -> ampliacion(c.getSource()))
+				.then(literal("aceptar").executes(c -> aceptarAmpliacion(c.getSource())))
+		);
 		d.register(literal("creativo").executes(c -> desdeCasa(c, (j, x) -> Obra.alternar(j))));
 		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra a ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
@@ -174,6 +195,10 @@ public final class Comandos {
 	/** De visita a una libre, para decidir. */
 	private static void ver(ServerPlayer j, CommandContext<CommandSourceStack> c) {
 		Plano.Parcela p = cual(c);
+		if (!Obras.disponible(p)) {
+			j.sendSystemMessage(Texto.aviso("&fLa parcela " + p.id() + " todavía no está construida."));
+			return;
+		}
 		ir(j, p);
 		j.sendSystemMessage(Texto.de(Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : "&fEsta parcela ya tiene dueño"), true);
 	}
@@ -334,6 +359,26 @@ public final class Comandos {
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
 		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está vaciando."));
+	}
+
+	/** Cómo va el barrio norte y, si está parado, qué hay en su sitio. */
+	private static int ampliacion(CommandSourceStack fuente) {
+		fuente.sendSuccess(() -> Texto.aviso("&f" + Obras.estado()), false);
+		List<String> estorbos = Obras.estorbos();
+		estorbos.stream().limit(12).forEach(e -> fuente.sendSuccess(() -> Texto.de("&7" + e), false));
+		if (!estorbos.isEmpty()) {
+			fuente.sendSuccess(() -> Texto.de("&fRetira esas construcciones y reinicia el servidor. Para construir encima, escribe &e/ampliacion aceptar&f: se guardará antes una copia de esa zona."), false);
+		}
+		return 1;
+	}
+
+	private static int aceptarAmpliacion(CommandSourceStack fuente) {
+		if (!Obras.aceptar(fuente.getServer().overworld())) {
+			fuente.sendFailure(Texto.de("&cNo hay nada que aceptar. " + Obras.estado()));
+			return 0;
+		}
+		fuente.sendSuccess(() -> Texto.aviso("&aEmpieza la obra del barrio norte."), true);
+		return 1;
 	}
 
 	private static int liberar(CommandSourceStack fuente, int numero) {

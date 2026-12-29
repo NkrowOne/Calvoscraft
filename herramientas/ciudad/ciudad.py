@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Genera la ciudad de CalvosCraft: valle verde con plaza y canal, centro moderno, parcelas y muro.
+"""Genera la ciudad de CalvosCraft: valle verde con plaza y canal, centro moderno, parcelas, barrio norte y muro.
 
   python3 ciudad.py            escribe mod/src/main/resources/calvoscraft/ciudad.{bin,json}
-  python3 ciudad.py --fotos D  además dibuja vistas previas en D (necesita CALVOS_ASSETS)
+  python3 ciudad.py CARPETA    los escribe en CARPETA, para probar sin tocar el mod
 
 Con un mundo ya generado no hay que cambiar la posición ni la altura de las parcelas.
 """
@@ -10,6 +10,7 @@ import json
 import math
 import random
 import struct
+import sys
 import zlib
 from pathlib import Path
 
@@ -23,7 +24,7 @@ from comprobar import parcelas_guardadas
 from lienzo import ALTO, R, Y0, Lienzo, ruido, suave
 
 RAIZ = Path(__file__).resolve().parents[2]
-RECURSOS = RAIZ / "mod/src/main/resources/calvoscraft"
+RECURSOS = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "mod/src/main/resources/calvoscraft"
 
 P = 74  # suelo de la plaza (se camina en P + 1)
 AGUA = 71  # bloque de agua más alto
@@ -83,13 +84,18 @@ m_pueblo = suave(np.abs(XC), 40, 52) * (1 - suave(np.abs(XC), 98, 118)) * (1 - s
 H = H * (1 - m_pueblo) + pueblo * m_pueblo
 H = P + (H - P) * suave(D, 45, 56)
 fn, fs = -54 - ZC, ZC - 74  # cuánto se ha entrado en cada loma
-ANCHO_N = 1 - suave(np.abs(XC), 70, 108)
-ANCHO_S = 1 - suave(np.abs(XC), 74, 112)
-loma_n = 21.5 * suave(fn, 0, 27) * (1 - suave(-ZC, 90, 139)) * ANCHO_N
-loma_s = 18 * suave(fs, 0, 25) * (1 - suave(ZC, 108, 140)) * ANCHO_S
-loma_n += 9 * np.exp(-(((np.abs(XC) - 84) / 17) ** 2) - ((ZC + 98) / 17) ** 2) + 5 * np.exp(-((XC / 34) ** 2) - ((ZC + 101) / 10) ** 2)
-loma_s += 9 * np.exp(-(((np.abs(XC) - 88) / 16) ** 2) - ((ZC - 104) / 15) ** 2)
-loma = loma_n + loma_s
+
+
+def dos_lomas(xa):
+    """Altura de las dos lomas; xa es la distancia al eje de la avenida."""
+    norte_ = 21.5 * suave(fn, 0, 27) * (1 - suave(-ZC, 90, 139)) * (1 - suave(xa, 70, 108))
+    sur_ = 18 * suave(fs, 0, 25) * (1 - suave(ZC, 108, 140)) * (1 - suave(xa, 74, 112))
+    norte_ += 9 * np.exp(-(((xa - 84) / 17) ** 2) - ((ZC + 98) / 17) ** 2) + 5 * np.exp(-((xa / 34) ** 2) - ((ZC + 101) / 10) ** 2)
+    sur_ += 9 * np.exp(-(((xa - 88) / 16) ** 2) - ((ZC - 104) / 15) ** 2)
+    return norte_ + sur_
+
+
+loma = dos_lomas(np.abs(XC))
 H = H + loma + fina * 5 * np.clip(loma / 12, 0, 1)
 lomas = loma > 1.5
 CN, CS = 95, 91  # altura de las repisas de los carteles
@@ -138,6 +144,11 @@ for i, j in ZONAS:
     nivel[i, j] = altura_media(i * CELDA - 16, j * CELDA - 16, 32)
 for g in GRUPOS:
     nivel[g] = altura_media(*g)
+# Las faldas de las lomas acaban antes de las calles de los lados, que así van llanas. Las parcelas conservan la altura de siempre.
+loma_ancha = loma
+loma = dos_lomas(np.where(np.abs(XC) > 80, 80 + (np.abs(XC) - 80) * 1.55, np.abs(XC)))
+H = H + loma - loma_ancha + fina * 5 * (np.clip(loma / 12, 0, 1) - np.clip(loma_ancha / 12, 0, 1))
+lomas = loma > 1.5
 H0 = H.copy()
 
 
@@ -428,10 +439,10 @@ def boca(z, cara, n=P):
                     L.pon(x, y, z - k * cara, b)
 
 
-for z, cara in ((-60, 1), (80, -1)):
+for z, cara in ((-60, 1),):  # las portadas del túnel del sur están en tunel.py
     boca(z, cara)
 boca(-125, -1)
-boca(127, 1)
+
 
 # --- Puentes de la plaza ---------------------------------------------------------------------------------
 PUENTES = [-90, 90, 20, -20, 160, 200]
@@ -897,8 +908,12 @@ eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})
 reservar(NORIA[0] - 14, NORIA[1] - 6, NORIA[0] + 14, NORIA[1] + 6)
 # Las patas y los pórticos son un modelo y no ocupan bloques: se guarda cómo queda su sitio para retirar después lo que los atraviese.
-SITIO_NORIA = (slice(NORIA[0] - 14 + R, NORIA[0] + 15 + R), slice(None), slice(NORIA[1] - 11 + R, NORIA[1] + 8 + R))
-noria_sola = W[SITIO_NORIA].copy()
+def sitio_noria():
+    (a, b), (c, d) = idx(NORIA[0] - 14, NORIA[1] - 11), idx(NORIA[0] + 15, NORIA[1] + 8)
+    return W[a:c, :, b:d]
+
+
+noria_sola = sitio_noria().copy()
 
 # Laterales: cancha, parque infantil y chalés con piscina.
 (xc1, zc1, xc2, zc2), n = LATERALES[0], niveles_lat[0]
@@ -954,6 +969,9 @@ pz.barca(L, -177, AGUA + 1, -4, 2, "white")
 
 
 # Puentes de las calles sobre el río.
+en_puentes = np.zeros_like(mojado)
+
+
 def puente_rio(xc, media_a):
     z0 = float(zrio[idx(xc, 0)])
     for x in range(math.floor(xc - media_a), math.ceil(xc + media_a)):
@@ -978,7 +996,7 @@ def puente_rio(xc, media_a):
                 L.pon(x, y + 1, z, "stone_brick_wall")
             elif medio > y:
                 L.pon(x, y + 1, z, f"{'gray_concrete' if asfalto else 'smooth_stone'}_slab[type=bottom]")
-            ocupado[a, b], mojado[a, b] = True, False
+            ocupado[a, b], mojado[a, b], en_puentes[a, b] = True, False, True
 
 
 for x, media_c in ((-66, 4), (66, 4), (-120, 3), (120, 3), (-140, 3), (140, 3)):
@@ -1027,6 +1045,10 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 
 exec((Path(__file__).parent / "luces.py").read_text())
 
+# --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "nivelar.py"):
+    exec((Path(__file__).parent / parte).read_text())
+
 # --- Metadatos y salida -----------------------------------------------------------------------------------
 meta["spawn"] = {"x": 0, "y": P + 1, "z": 15}
 meta["parcelas"] = [{"id": n + 1, "t": t, "x": x0, "z": z0, "y": nivel[g], "l": lado} for n, (t, x0, z0, lado, g) in enumerate(RECINTOS)]
@@ -1043,7 +1065,7 @@ for _, x0, z0, lado, g in RECINTOS:
         L.si_libre(x + i, y + j, z, f"calvoscraft:entrada[pieza={pieza}]")
 # Ni ramas ni guirnaldas entre las patas de la noria.
 cruza = np.array([b.split("[")[0].endswith(("_leaves", "_log", "_wood", "chain", "lantern")) for b in L.paleta])
-W[SITIO_NORIA] = np.where(cruza[W[SITIO_NORIA]], noria_sola, W[SITIO_NORIA])
+sitio_noria()[:] = np.where(cruza[sitio_noria()], noria_sola, sitio_noria())
 L.conectar()
 # Las parcelas ya son de alguien: se copian tal y como están en el mundo creado.
 for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():
@@ -1057,14 +1079,14 @@ meta["paseos"] = [rutas.trazar(L.ver, g, lambda x, z: any(x0 < x < x1 and z0 < z
 
 def exportar():
     datos, indice = bytearray(), []
-    for cx in range(2 * R // 16):
-        for cz in range(2 * R // 16):
+    for cx in range(W.shape[0] // 16):
+        for cz in range(W.shape[2] // 16):
             t = W[cx * 16:cx * 16 + 16, :, cz * 16:cz * 16 + 16].transpose(1, 2, 0).astype("<u2").tobytes()
             z = zlib.compress(t, 9)
             indice.append((len(datos), len(z)))
             datos += z
     with open(RECURSOS / "ciudad.bin", "wb") as f:
-        f.write(struct.pack(">IIIII", 0xCA1705, R, Y0, ALTO, len(L.paleta)))
+        f.write(struct.pack(">IIIIII", 0xCA1706, R, RZ, Y0, ALTO, len(L.paleta)))  # hasta dónde llega al sur, este y oeste, y hasta dónde al norte
         for b in L.paleta:
             e = (b if ":" in b.split("[")[0] else "minecraft:" + b).encode()
             f.write(struct.pack(">H", len(e)) + e)

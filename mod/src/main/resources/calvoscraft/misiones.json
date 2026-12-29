@@ -1,0 +1,1307 @@
+{
+	"paga": [
+		40,
+		50,
+		60,
+		70,
+		80
+	],
+	"vecinos": {
+		"paco": {
+			"corto": "Paco",
+			"premio": "Destello para la calva",
+			"ofrece": "Quiero fabricar la mejor cera para calvas. ¿Me echas una mano?",
+			"espera": "Tómate tu tiempo. Yo, para frotar, nunca tengo prisa.",
+			"lista": "¡Olé! Da gusto trabajar con gente que cumple, joder.",
+			"capitulos": [
+				{
+					"titulo": "Un paseo sin casco",
+					"pide": "Solo cuento mi secreto a quien va con la cabeza al aire y sin vergüenza. Quítate el casco y pasea 300 metros.",
+					"pasos": [
+						{
+							"tipo": "cuenta",
+							"que": "Pasea sin nada en la cabeza",
+							"stat": "descubierto",
+							"n": 300,
+							"unidad": " m"
+						}
+					]
+				},
+				{
+					"titulo": "La libreta del abuelo",
+					"pide": "Mi abuelo escondió la libreta con la receta de su cera. Empieza a buscarla en el Museo del Peine, donde nunca entra nadie.",
+					"pasos": [
+						{
+							"tipo": "visita",
+							"que": "Busca en el Museo del Peine",
+							"sitio": "MUSEO DEL PEINE",
+							"dice": "En el museo hay una nota del abuelo de Paco: «Aquí no está, listillo. Prueba en la librería»."
+						},
+						{
+							"tipo": "visita",
+							"que": "Busca la libreta en la librería",
+							"sitio": "LIBRERÍA",
+							"dice": "Has encontrado la libreta del abuelo de Paco. Estaba detrás de un libro que nadie ha abierto: «Peinados para el verano»."
+						}
+					]
+				},
+				{
+					"titulo": "En busca de miel",
+					"pide": "La receta de la cera lleva miel y no sé de dónde sacarla. Pregunta a Candela y después a Fermín.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "candela",
+							"que": "Pregunta a Candela por la miel",
+							"dice": "¿Miel? Se me ha acabado. Paco viene mucho a por miel, y prefiero no saber para qué. Prueba con Fermín."
+						},
+						{
+							"tipo": "habla",
+							"con": "fermin",
+							"que": "Pregunta a Fermín por la miel",
+							"dice": "En la fuente no hay miel. Hay abejas en el mundo salvaje, pero no les gusta que les toquen el panal. Como a cualquiera."
+						}
+					]
+				},
+				{
+					"titulo": "La mancha de la receta",
+					"pide": "Hay una mancha encima del último ingrediente de la receta. Dime de qué es la mancha y pídele ese ingrediente a Toño.",
+					"pasos": [
+						{
+							"tipo": "adivina",
+							"que": "Averigua de qué es la mancha",
+							"pregunta": "La mancha es marrón, huele a desayuno y quita el sueño. ¿De qué es?",
+							"opciones": [
+								"De café",
+								"De champú",
+								"De tinta de calamar"
+							],
+							"falla": "No puede ser. Piensa en algo que se bebe por la mañana."
+						},
+						{
+							"tipo": "habla",
+							"con": "tono",
+							"que": "Pide café a Toño",
+							"dice": "¿Café para untarlo en una calva? Joder con Paco. Toma, un termo lleno, y no me cuentes más, que luego me lo imagino."
+						}
+					]
+				},
+				{
+					"titulo": "La cera perfecta",
+					"pide": "Ya tengo el café. Tráeme panales y granos de cacao, y prepararé por fin la cera de mi abuelo.",
+					"entrega": [
+						{
+							"que": "Panales",
+							"item": "minecraft:honeycomb",
+							"n": 6
+						},
+						{
+							"que": "Granos de cacao",
+							"item": "minecraft:cocoa_beans",
+							"n": 8
+						}
+					]
+				}
+			]
+		},
+		"maruja": {
+			"corto": "Maruja",
+			"premio": "Rulos de peluquera",
+			"ofrece": "Mi peluquería se va a la mierda. No te rías y ayúdame.",
+			"espera": "Te espero aquí. Total, clientes no va a entrar ni uno, joder.",
+			"lista": "¡Hostias, qué apaño! Lo mejor que ha entrado por mi puerta.",
+			"capitulos": [
+				{
+					"titulo": "Pan para Maruja",
+					"pide": "Hoy tampoco ha entrado ni un puñetero cliente en la peluquería, y tengo un hambre que me muero. ¿Me traes cuatro panes?",
+					"entrega": [
+						{
+							"que": "Panes",
+							"item": "minecraft:bread",
+							"n": 4
+						}
+					]
+				},
+				{
+					"titulo": "Consulta con la almohada",
+					"pide": "Necesito una idea para atraer clientes, joder. Dicen que las mejores llegan en la cama. Duerme una noche y me cuentas.",
+					"pasos": [
+						{
+							"tipo": "cuenta",
+							"que": "Duerme en una cama",
+							"stat": "duerme",
+							"n": 1
+						}
+					]
+				},
+				{
+					"titulo": "Algo que peinar",
+					"pide": "Estoy perdiendo práctica, coño. Pregunta a Iker si en el gimnasio hay algo que pueda peinar. Lo que sea.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "iker",
+							"que": "Pide a Iker algo que peinar",
+							"dice": "¿Algo para peinar? Tengo una cuerda de saltar con flecos. ¡Y pelo en el pecho para hacer una alfombra, joder, pero eso no se toca!"
+						}
+					]
+				},
+				{
+					"titulo": "Se buscan clientes",
+					"pide": "Necesito saber si a alguien de esta ciudad le queda algo de pelo. Habla con Fermín y con Toño, y mírales bien la cara.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "fermin",
+							"que": "Habla con Fermín",
+							"dice": "¿Mi barba? Me la recorto yo solo, con el cuchillo del pescado. ¿Tanto se nota, joder?"
+						},
+						{
+							"tipo": "habla",
+							"con": "tono",
+							"que": "Habla con Toño",
+							"dice": "¿Te gusta mi bigote? Lo peino cada mañana. A veces creo que la gente viene más por él que por el café."
+						},
+						{
+							"tipo": "adivina",
+							"que": "Cuenta a Maruja lo que has visto",
+							"pregunta": "¿Qué tienen Fermín y Toño que no tienen los demás vecinos?",
+							"opciones": [
+								"Pelo en la cara",
+								"Ganas de trabajar",
+								"Un barco de pesca"
+							],
+							"falla": "¡Que no, coño! Piensa en su barba y en su bigote."
+						}
+					]
+				},
+				{
+					"titulo": "La nueva peluquería",
+					"pide": "¡Mañana abro una peluquería de barbas y bigotes, con dos cojones! Necesito lana para hacer toallas y unas tijeras nuevas.",
+					"entrega": [
+						{
+							"que": "Bloques de lana blanca",
+							"item": "minecraft:white_wool",
+							"n": 8
+						},
+						{
+							"que": "Tijeras nuevas",
+							"item": "minecraft:shears",
+							"n": 1
+						}
+					]
+				}
+			]
+		},
+		"anselmo": {
+			"corto": "don Anselmo",
+			"premio": "Boina de jubilado",
+			"ofrece": "Estoy haciendo un banco. Ayúdame, pero no me digas cómo se hace.",
+			"espera": "Tú sigue, que yo vigilo. Alguien tiene que mandar, joder.",
+			"lista": "Está bien hecho, me cago en la leche. No lo cuentes por ahí.",
+			"capitulos": [
+				{
+					"titulo": "Inspector de obras",
+					"pide": "Voy a hacer un banco, pero antes hay que revisar el suelo. Agáchate y camina así 60 metros. Yo no puedo, por la espalda.",
+					"pasos": [
+						{
+							"tipo": "cuenta",
+							"que": "Camina mientras te agachas",
+							"stat": "agachado",
+							"n": 60,
+							"unidad": " m"
+						}
+					]
+				},
+				{
+					"titulo": "En busca de un modelo",
+					"pide": "Quiero ver los asientos de los demás, para ponerlos a parir. Visita el hotel y la escuela y cuéntame.",
+					"pasos": [
+						{
+							"tipo": "visita",
+							"que": "Mira los asientos del hotel",
+							"sitio": "HOTEL IVY",
+							"dice": "Los sillones del hotel son blandísimos. Si don Anselmo se sienta en uno, no lo levanta ni una grúa."
+						},
+						{
+							"tipo": "visita",
+							"que": "Mira los bancos de la escuela",
+							"sitio": "ESCUELA",
+							"dice": "Los bancos de la escuela son duros, rectos e incómodos. A don Anselmo le van a encantar."
+						}
+					]
+				},
+				{
+					"titulo": "Madera para el banco",
+					"pide": "Ya tengo el plano del banco y me falta la madera. Tráeme tablas y palos. La madera, la que quieras, que tampoco soy tan pesado.",
+					"entrega": [
+						{
+							"que": "Tablas de madera",
+							"item": "#planks",
+							"n": 24
+						},
+						{
+							"que": "Palos",
+							"item": "minecraft:stick",
+							"n": 8
+						}
+					]
+				},
+				{
+					"titulo": "El banco cojea",
+					"pide": "Mi banco se mueve y yo no me equivoco nunca, cojones. Pide a Nuria el nivel, comprueba si está recto y dame la razón.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "nuria",
+							"que": "Pide el nivel a Nuria",
+							"dice": "Toma el nivel. Y que me lo devuelva, que todavía estoy esperando el martillo, coño."
+						},
+						{
+							"tipo": "adivina",
+							"que": "Averigua qué está torcido",
+							"pregunta": "Según el nivel, el banco está recto. Entonces, ¿qué cojones está torcido?",
+							"opciones": [
+								"El suelo",
+								"El banco",
+								"El nivel de Nuria"
+							],
+							"falla": "Piénsalo mejor. Y recuerda que el banco lo he hecho yo."
+						}
+					]
+				},
+				{
+					"titulo": "Los últimos detalles",
+					"pide": "Al banco solo le faltan los clavos y un cojín. Tráeme hierro y lana. El cojín es para un amigo, cojones.",
+					"entrega": [
+						{
+							"que": "Pepitas de hierro",
+							"item": "minecraft:iron_nugget",
+							"n": 16
+						},
+						{
+							"que": "Bloques de lana",
+							"item": "#wool",
+							"n": 2
+						}
+					]
+				}
+			]
+		},
+		"chema": {
+			"corto": "Chema",
+			"premio": "Gorra de cartero",
+			"ofrece": "Tengo mucho correo atrasado. ¿Me ayudas a repartirlo?",
+			"espera": "Te espero aquí. Si me muevo, me pierdo.",
+			"lista": "¡Qué maravilla! Contigo, Correos sería otra cosa.",
+			"capitulos": [
+				{
+					"titulo": "Correo atrasado",
+					"pide": "Tengo tres cartas atrasadas desde… mejor no preguntes. Entrega una a Iker, otra a Lucía y otra a Gus.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "iker",
+							"que": "Entrega la carta de Iker",
+							"dice": "¡Una carta de mi madre! Dice que me ve flojo. ¡Flojo, yo! ¡Me cago en todo, si levanto a don Anselmo con una mano!"
+						},
+						{
+							"tipo": "habla",
+							"con": "lucia",
+							"que": "Entrega la carta de Lucía",
+							"dice": "Es del observatorio. Me felicitan la Navidad. La de hace tres años."
+						},
+						{
+							"tipo": "habla",
+							"con": "gus",
+							"que": "Entrega la carta de Gus",
+							"dice": "Es una factura de la luz. Por un momento pensé que alguien me quería."
+						}
+					]
+				},
+				{
+					"titulo": "La carta sin nombre",
+					"pide": "En este sobre solo pone «Para quien tenga más pelo». Busca a esa persona en la peluquería, el Banco de Pelo y la Torre Calva.",
+					"pasos": [
+						{
+							"tipo": "visita",
+							"que": "Busca en la peluquería",
+							"sitio": "PELUQUERÍA (CERRADA)",
+							"dice": "La peluquería está cerrada. En la puerta pone: «Vuelvo cuando os salga pelo»."
+						},
+						{
+							"tipo": "visita",
+							"que": "Busca en el Banco de Pelo",
+							"sitio": "BANCO DE PELO",
+							"dice": "En el Banco de Pelo guardan muchísimo pelo, pero todos los empleados son calvos. Qué crueldad."
+						},
+						{
+							"tipo": "visita",
+							"que": "Busca en la Torre Calva",
+							"sitio": "TORRE CALVA",
+							"dice": "En la Torre Calva no hay nadie con pelo. El nombre ya daba una pista."
+						}
+					]
+				},
+				{
+					"titulo": "El consejo de Pura",
+					"pide": "La abuela Pura lo sabe todo de todos. Pregúntale de quién puede ser la carta y tráeme papel para los recibos.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "pura",
+							"que": "Pide consejo a la abuela Pura",
+							"dice": "¿Alguien con mucho pelo? Mira en la plaza, cielo, bajo la cúpula. Y dile a Chema que se compre unas gafas, que no ve tres en un burro."
+						}
+					],
+					"entrega": [
+						{
+							"que": "Hojas de papel",
+							"item": "minecraft:paper",
+							"n": 8
+						}
+					]
+				},
+				{
+					"titulo": "¿Para quién es?",
+					"pide": "Ya sé que la carta es para alguien de la plaza con mucho pelo. Ayúdame a averiguar quién es, que yo no caigo.",
+					"pasos": [
+						{
+							"tipo": "adivina",
+							"que": "Averigua para quién es la carta",
+							"pregunta": "Tiene una melena larga, sabe leer y siempre está en la plaza. ¿Para quién es la carta?",
+							"opciones": [
+								"Para Ivy",
+								"Para Nube, el gato de Ivy",
+								"Para don Anselmo"
+							],
+							"falla": "No creo. Tiene que tener mucho pelo y saber leer."
+						}
+					]
+				},
+				{
+					"titulo": "Una carta para Ivy",
+					"pide": "La carta es para Ivy. Llévasela a la plaza en menos de 60 segundos, antes de que la pierda otra vez.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "ivy",
+							"que": "Entrega la carta a Ivy",
+							"dice": "¿Esta carta es para mí? ¡Gracias! Tiene fecha de hace tres semanas y una mancha de bocadillo. Seguro que es cosa de Chema.",
+							"segundos": 60
+						}
+					]
+				}
+			]
+		},
+		"lucia": {
+			"corto": "Lucía",
+			"premio": "Diadema de la Luna",
+			"ofrece": "Quiero mandarle un mensaje a la Luna y necesito ayudante.",
+			"espera": "Sin prisa. El universo tiene trece mil millones de años.",
+			"lista": "Excelente. Te citaré en mi próximo artículo, al final del todo.",
+			"capitulos": [
+				{
+					"titulo": "Observa la Luna",
+					"pide": "Antes de escribir a la Luna quiero otra opinión. Espera a que sea de noche y mírala fijamente durante cinco segundos.",
+					"pasos": [
+						{
+							"tipo": "mira",
+							"que": "Mira la Luna de noche",
+							"a": "luna",
+							"n": 5
+						}
+					]
+				},
+				{
+					"titulo": "Una carta para la Luna",
+					"pide": "Voy a preparar el mensaje en papel. Tráeme hojas y plumas, y ayúdame a decidir cómo empieza.",
+					"pasos": [
+						{
+							"tipo": "adivina",
+							"que": "Elige cómo empieza el mensaje",
+							"pregunta": "Es la primera vez que escribo a la Luna. ¿Cómo empiezo el mensaje?",
+							"opciones": [
+								"Con un «Hola»",
+								"Con un «¿Estudias o trabajas?»",
+								"Con un «Devuélveme la marea»"
+							],
+							"falla": "Demasiado directo. Quiero contactar con ella, no que me bloquee."
+						}
+					],
+					"entrega": [
+						{
+							"que": "Hojas de papel",
+							"item": "minecraft:paper",
+							"n": 4
+						},
+						{
+							"que": "Plumas",
+							"item": "minecraft:feather",
+							"n": 2
+						}
+					]
+				},
+				{
+					"titulo": "Una canción para la Luna",
+					"pide": "Quiero que el mensaje lleve música. Pide una canción a Gus y toca después diez notas en un bloque musical.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "gus",
+							"que": "Pide una canción a Gus",
+							"dice": "¿Una canción para la Luna? Encantado. Será la primera de mi público que no se marcha a la mitad."
+						},
+						{
+							"tipo": "cuenta",
+							"que": "Toca 10 notas en un bloque musical",
+							"stat": "toca",
+							"n": 10
+						}
+					]
+				},
+				{
+					"titulo": "Un mensaje de luz",
+					"pide": "Voy a escribir «HOLA» con antorchas en una colina, para que se lea desde la Luna. Necesito 64. No escribiré nada más largo.",
+					"entrega": [
+						{
+							"que": "Antorchas",
+							"item": "minecraft:torch",
+							"n": 64
+						}
+					]
+				},
+				{
+					"titulo": "La respuesta de la Luna",
+					"pide": "Creo que la Luna contestará esta noche. Sube a la noria cuando oscurezca y mira la Luna desde arriba.",
+					"pasos": [
+						{
+							"tipo": "noria",
+							"que": "Sube a la noria de noche",
+							"n": 3,
+							"noche": true
+						},
+						{
+							"tipo": "mira",
+							"que": "Mira la Luna desde la noria",
+							"a": "luna",
+							"n": 4
+						}
+					]
+				}
+			]
+		},
+		"tono": {
+			"corto": "Toño",
+			"premio": "Bigote de camarero",
+			"ofrece": "Busco la receta del café perfecto. ¿Me ayudas?",
+			"espera": "Tranquilidad. Lo bueno se hace despacio y con la leche caliente.",
+			"lista": "¡De puta madre! Te has ganado el respeto de este bigote.",
+			"capitulos": [
+				{
+					"titulo": "Ingredientes para el café",
+					"pide": "Quiero preparar el café perfecto, el que hacía mi madre. Para empezar, tráeme granos de cacao y azúcar.",
+					"entrega": [
+						{
+							"que": "Granos de cacao",
+							"item": "minecraft:cocoa_beans",
+							"n": 12
+						},
+						{
+							"que": "Azúcar",
+							"item": "minecraft:sugar",
+							"n": 8
+						}
+					]
+				},
+				{
+					"titulo": "La primera prueba",
+					"pide": "Ya he hecho un primer café y necesito a alguien que lo pruebe. Da una taza a Chema y otra a Berto. Si se caen redondos, me avisas.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "chema",
+							"que": "Da a probar el café a Chema",
+							"dice": "Está muy rico, pero le falta algo dulce. ¿Me das otra taza? Es para no perderme en la siguiente calle."
+						},
+						{
+							"tipo": "habla",
+							"con": "berto",
+							"que": "Da a probar el café a Berto",
+							"dice": "Primero bebe tú. Bien, sigues con vida. Está bueno, pero amarga un poco. Como la verdad."
+						}
+					]
+				},
+				{
+					"titulo": "Café recién hecho",
+					"pide": "Lleva esta taza a don Anselmo en menos de 75 segundos, que se enfría. No saltes, o acabará en tus pantalones.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "anselmo",
+							"que": "Lleva el café sin saltar",
+							"dice": "Hostias, qué bueno está. Que no se entere Toño de que he dicho algo agradable.",
+							"segundos": 75,
+							"sinsaltar": true
+						}
+					]
+				},
+				{
+					"titulo": "El ingrediente que falta",
+					"pide": "El café de mi madre llevaba algo más y no recuerdo qué era. Pregunta a Fermín, que la conocía bien. Demasiado bien, el cabrón.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "fermin",
+							"que": "Pregunta a Fermín por la receta",
+							"dice": "¿La madre de Toño? Qué mujer. Guardaba la receta en el Café Brillo, detrás de la barra. No me preguntes cómo lo sé."
+						},
+						{
+							"tipo": "visita",
+							"que": "Busca la receta en el Café Brillo",
+							"sitio": "CAFÉ BRILLO",
+							"dice": "Detrás de la barra hay una receta antigua: «Café, leche, cacao y una cucharada de miel». Y un corazón con el nombre de Fermín."
+						}
+					]
+				},
+				{
+					"titulo": "El café perfecto",
+					"pide": "Ya conozco la receta completa del café de mi madre. Tráeme leche, miel y cacao, y vas a llorar de gusto, joder.",
+					"entrega": [
+						{
+							"que": "Cubos de leche",
+							"item": "minecraft:milk_bucket",
+							"n": 1
+						},
+						{
+							"que": "Frascos de miel",
+							"item": "minecraft:honey_bottle",
+							"n": 1
+						},
+						{
+							"que": "Granos de cacao",
+							"item": "minecraft:cocoa_beans",
+							"n": 16
+						}
+					]
+				}
+			]
+		},
+		"remedios": {
+			"corto": "Remedios",
+			"premio": "Sombrero de paja",
+			"ofrece": "Me ha salido una cosa rara detrás del seto. ¿Me ayudas?",
+			"espera": "Te espero aquí, agachada entre las flores.",
+			"lista": "¡Qué alegría! Las plantas y yo te lo agradecemos.",
+			"capitulos": [
+				{
+					"titulo": "Una planta misteriosa",
+					"pide": "Detrás del seto me ha brotado una planta rarísima. Tráeme huesos para hacer abono, a ver lo grande que se pone.",
+					"entrega": [
+						{
+							"que": "Huesos",
+							"item": "minecraft:bone",
+							"n": 16
+						}
+					]
+				},
+				{
+					"titulo": "Una planta con pelo",
+					"pide": "A mi planta nueva le crece pelo en lugar de hojas. Cuéntaselo a Maruja, que es peluquera y sabrá qué hacer.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "maruja",
+							"que": "Habla a Maruja de la planta",
+							"dice": "¿Una planta con pelo? ¿En esta puta ciudad? ¡Hostias, que nadie la toque! ¡Voy a por el peine!"
+						}
+					]
+				},
+				{
+					"titulo": "Abrigo para Rizos",
+					"pide": "Por la noche hace frío y a Rizos, mi planta con pelo, se le encoge todo. Tráeme lana blanca para taparla.",
+					"entrega": [
+						{
+							"que": "Bloques de lana blanca",
+							"item": "minecraft:white_wool",
+							"n": 16
+						}
+					]
+				},
+				{
+					"titulo": "Ocho árboles nuevos",
+					"pide": "Rizos, mi planta con pelo, crece mejor si hay árboles cerca. Planta ocho fuera de la ciudad. Mancharse las manos es gratis.",
+					"pasos": [
+						{
+							"tipo": "cuenta",
+							"que": "Planta 8 árboles",
+							"stat": "planta",
+							"n": 8
+						}
+					]
+				},
+				{
+					"titulo": "Una maceta para Rizos",
+					"pide": "Rizos, mi planta con pelo, está enorme y necesita una maceta. Trae también amapolas, que le gusta arreglarse.",
+					"entrega": [
+						{
+							"que": "Macetas",
+							"item": "minecraft:flower_pot",
+							"n": 1
+						},
+						{
+							"que": "Amapolas",
+							"item": "minecraft:poppy",
+							"n": 8
+						}
+					]
+				}
+			]
+		},
+		"iker": {
+			"corto": "Iker",
+			"premio": "Cinta deportiva",
+			"ofrece": "¡Voy a ganarle una carrera a la noria! ¿Me ayudas a entrenar?",
+			"espera": "¡Vamos, joder! Te espero aquí haciendo sentadillas.",
+			"lista": "¡Así se hace, hostia! ¡Choca esos cinco!",
+			"capitulos": [
+				{
+					"titulo": "Calentamiento",
+					"pide": "¡Voy a echarle una carrera a la noria! Pero sin calentar te da un tirón y a tomar por saco. ¡Venga, salta 100 veces!",
+					"pasos": [
+						{
+							"tipo": "cuenta",
+							"que": "Salta 100 veces",
+							"stat": "salta",
+							"n": 100
+						}
+					]
+				},
+				{
+					"titulo": "Carrera hasta la noria",
+					"pide": "Corre desde aquí hasta el Café Brillo y, después, hasta la noria. Tienes 70 segundos desde que aceptes. ¡Vamos!",
+					"pasos": [
+						{
+							"tipo": "carrera",
+							"que": "Corre al café y luego a la noria",
+							"sitios": [
+								"CAFÉ BRILLO",
+								"NORIA"
+							],
+							"tramos": [
+								"Corre hasta el Café Brillo",
+								"Corre hasta la noria"
+							],
+							"segundos": 70
+						}
+					]
+				},
+				{
+					"titulo": "Conoce a tu rival",
+					"pide": "Quiero saber por qué es tan rápida la noria. Pregúntaselo a Nuria y después sube a una cabina para estudiarla por dentro.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "nuria",
+							"que": "Pregunta a Nuria por la noria",
+							"dice": "Es una noria, coño. Da vueltas y no se cansa. Dile a Iker que deje de gritarle, que me acojona a los clientes."
+						},
+						{
+							"tipo": "noria",
+							"que": "Sube a la noria",
+							"n": 15
+						}
+					]
+				},
+				{
+					"titulo": "Comida de campeones",
+					"pide": "Para correr hay que comer, joder. Tráeme filetes y patatas asadas. Nada de lechuga, que eso es agua con ínfulas.",
+					"entrega": [
+						{
+							"que": "Filetes cocinados",
+							"item": "minecraft:cooked_beef",
+							"n": 8
+						},
+						{
+							"que": "Patatas asadas",
+							"item": "minecraft:baked_potato",
+							"n": 8
+						}
+					]
+				},
+				{
+					"titulo": "La carrera final",
+					"pide": "Corre desde aquí a la Torre Calva, después a la librería y acaba en la noria. Tienes 95 segundos desde que aceptes.",
+					"pasos": [
+						{
+							"tipo": "carrera",
+							"que": "Torre Calva, librería y noria",
+							"sitios": [
+								"TORRE CALVA",
+								"LIBRERÍA",
+								"NORIA"
+							],
+							"tramos": [
+								"Corre hasta la Torre Calva",
+								"Corre hasta la librería",
+								"Corre hasta la noria"
+							],
+							"segundos": 95
+						}
+					]
+				}
+			]
+		},
+		"berto": {
+			"corto": "Berto",
+			"premio": "Gorro de papel de plata",
+			"ofrece": "Investigo la avioneta que vuela sobre la ciudad. Ayúdame.",
+			"espera": "Te espero aquí. Si no me ves, es que me escondo muy bien.",
+			"lista": "Misión cumplida. Ahora olvídalo todo. Y a mí, el primero.",
+			"capitulos": [
+				{
+					"titulo": "La avioneta sospechosa",
+					"pide": "Hay una avioneta que da vueltas sobre la ciudad y nunca aterriza. Mírala durante cinco segundos. Con disimulo, por favor.",
+					"pasos": [
+						{
+							"tipo": "mira",
+							"que": "Mira la avioneta",
+							"a": "avioneta",
+							"n": 5
+						}
+					]
+				},
+				{
+					"titulo": "¿Y el combustible?",
+					"pide": "Si la avioneta no aterriza, ¿cuándo reposta? Ayúdame con las cuentas y tráeme carbón para escribirlas: los bolígrafos escuchan.",
+					"pasos": [
+						{
+							"tipo": "adivina",
+							"que": "Haz las cuentas con Berto",
+							"pregunta": "La avioneta vuela todo el día y nunca reposta. ¿Cuánto combustible debería quedarle?",
+							"opciones": [
+								"Nada",
+								"Medio depósito",
+								"El depósito lleno"
+							],
+							"falla": "Eso es lo que quieren que creas. Recuerda que nunca reposta."
+						}
+					],
+					"entrega": [
+						{
+							"que": "Carbón",
+							"item": "minecraft:coal",
+							"n": 16
+						}
+					]
+				},
+				{
+					"titulo": "Señales para el piloto",
+					"pide": "Quiero saber si el piloto de la avioneta nos ve. Lanza tres cohetes fuera de la ciudad. Si preguntan, no te conozco.",
+					"pasos": [
+						{
+							"tipo": "cuenta",
+							"que": "Lanza 3 cohetes fuera de la ciudad",
+							"stat": "cohete",
+							"n": 3
+						}
+					]
+				},
+				{
+					"titulo": "Una vista mejor",
+					"pide": "Desde la noria se ve muy bien la avioneta. Sube a una cabina, mira la avioneta y descubre quién la pilota. Yo cubro la salida.",
+					"pasos": [
+						{
+							"tipo": "noria",
+							"que": "Sube a la noria",
+							"n": 5
+						},
+						{
+							"tipo": "mira",
+							"que": "Mira la avioneta desde la noria",
+							"a": "avioneta",
+							"n": 4
+						}
+					]
+				},
+				{
+					"titulo": "Carta para el piloto",
+					"pide": "He escrito al piloto de la avioneta. Da la carta a Chema para que la envíe y guarda mi informe en Calvos Inc.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "chema",
+							"que": "Entrega la carta a Chema",
+							"dice": "¿Una carta para una avioneta en marcha? He entregado cosas más difíciles. Bueno, no. Pero lo intentaré."
+						},
+						{
+							"tipo": "visita",
+							"que": "Guarda el informe en Calvos Inc.",
+							"sitio": "CALVOS INC.",
+							"dice": "Has archivado el informe de Berto en la carpeta «Tonterías». Es la más llena del edificio."
+						}
+					]
+				}
+			]
+		},
+		"nuria": {
+			"corto": "Nuria",
+			"premio": "Casco de obra",
+			"ofrece": "Arreglo la noria, pero tengo vértigo. Como te rías, cobras.",
+			"espera": "Te espero aquí abajo, en el suelo, como Dios manda.",
+			"lista": "¡De lujo, joder! Y no como los manazas de siempre.",
+			"capitulos": [
+				{
+					"titulo": "Un ruido en la noria",
+					"pide": "He oído un ruido raro en la noria, pero con el vértigo se me aflojan hasta las tuercas. Acércate tú y escucha.",
+					"pasos": [
+						{
+							"tipo": "visita",
+							"que": "Acércate a la noria",
+							"sitio": "NORIA",
+							"dice": "Se oye un crujido cada poco tiempo. La noria sigue en pie, que ya es bastante."
+						}
+					]
+				},
+				{
+					"titulo": "Piezas de repuesto",
+					"pide": "Voy a cambiar las piezas viejas de una cabina, con la noria parada y bien parada. Tráeme cobre y hierro.",
+					"entrega": [
+						{
+							"que": "Lingotes de cobre",
+							"item": "minecraft:copper_ingot",
+							"n": 16
+						},
+						{
+							"que": "Lingotes de hierro",
+							"item": "minecraft:iron_ingot",
+							"n": 4
+						}
+					]
+				},
+				{
+					"titulo": "¿Qué se ve desde arriba?",
+					"pide": "Antes de subir quiero saber qué se ve desde la noria. Sube tú y cuéntamelo, pero con tacto, que me conozco.",
+					"pasos": [
+						{
+							"tipo": "noria",
+							"que": "Sube a la noria",
+							"n": 15
+						},
+						{
+							"tipo": "adivina",
+							"que": "Cuenta a Nuria qué se ve",
+							"pregunta": "Dime, ¿qué se ve desde lo alto de la noria? Con tacto, que tengo vértigo.",
+							"opciones": [
+								"Toda la ciudad, y es preciosa",
+								"El suelo, lejísimos",
+								"Una hostia segura si te caes"
+							],
+							"falla": "¡Me cago en todo! ¡He dicho con tacto!"
+						}
+					]
+				},
+				{
+					"titulo": "Una bufanda para subir",
+					"pide": "Arriba hace un frío de cojones y ya no me quedan más excusas. Encarga una bufanda a la abuela Pura y trae la lana.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "pura",
+							"que": "Encarga una bufanda a Pura",
+							"dice": "¿Una bufanda para Nuria? Eso no es frío, cielo, eso es que está cagada de miedo. Pero yo se la hago."
+						}
+					],
+					"entrega": [
+						{
+							"que": "Bloques de lana",
+							"item": "#wool",
+							"n": 6
+						}
+					]
+				},
+				{
+					"titulo": "El gran día",
+					"pide": "Hoy subo a la puta noria aunque me muera. Monta tú antes durante 40 segundos, para que yo vea que nadie se mata.",
+					"pasos": [
+						{
+							"tipo": "noria",
+							"que": "Sube a la noria",
+							"n": 40
+						}
+					]
+				}
+			]
+		},
+		"fermin": {
+			"corto": "Fermín",
+			"premio": "Gorro de pescador",
+			"ofrece": "Hay un pez en la fuente y nadie me cree, coño. ¿Me ayudas?",
+			"espera": "Paciencia. Yo llevo nueve años con la caña en la mano.",
+			"lista": "¡Muchas gracias! Eso ha sido una buena captura.",
+			"capitulos": [
+				{
+					"titulo": "Silencio en la fuente",
+					"pide": "En la fuente hay un pez, pero se asusta con el ruido. Quédate a su lado 20 segundos sin moverte. Yo llevo así nueve años.",
+					"pasos": [
+						{
+							"tipo": "quieto",
+							"que": "No te muevas junto a la fuente",
+							"sitio": "FUENTE",
+							"n": 20
+						}
+					]
+				},
+				{
+					"titulo": "Un cebo diferente",
+					"pide": "El pez de la fuente me ha robado el corcho, el muy listo. Tráeme hilo para la caña y un botón para usarlo de cebo.",
+					"entrega": [
+						{
+							"que": "Hilo",
+							"item": "minecraft:string",
+							"n": 8
+						},
+						{
+							"que": "Botones",
+							"item": "#buttons",
+							"n": 1
+						}
+					]
+				},
+				{
+					"titulo": "Dos testigos",
+					"pide": "Nadie cree que haya un pez en la fuente. Lucía y Berto estaban allí anoche. Pregúntales si lo vieron o si es cosa del vino.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "lucia",
+							"que": "Pregunta a Lucía por el pez",
+							"dice": "Sí, vi un pez en la fuente. Y no había bebido, que es lo primero que me ha preguntado todo el mundo."
+						},
+						{
+							"tipo": "habla",
+							"con": "berto",
+							"que": "Pregunta a Berto por el pez",
+							"dice": "¿El pez de la fuente? Lo vi. Llevaba gafas de sol. Bueno, eso no puedo demostrarlo."
+						}
+					]
+				},
+				{
+					"titulo": "Aprende a pescar",
+					"pide": "Para entender al pez de la fuente hay que tratar con otros peces. Pesca cinco y cuéntame cómo son. No hace falta intimar.",
+					"pasos": [
+						{
+							"tipo": "cuenta",
+							"que": "Pesca 5 peces",
+							"stat": "pesca",
+							"n": 5
+						}
+					]
+				},
+				{
+					"titulo": "Un nombre para el pez",
+					"pide": "El pez de la fuente viene a verme todos los domingos. Ayúdame a ponerle nombre y trae semillas para darle de comer.",
+					"pasos": [
+						{
+							"tipo": "adivina",
+							"que": "Elige un nombre para el pez",
+							"pregunta": "El pez viene a verme todos los domingos. ¿Qué nombre le ponemos?",
+							"opciones": [
+								"Domingo",
+								"Merluzo",
+								"Fritura"
+							],
+							"falla": "No le va a gustar. ¿Y si lleva el nombre del día en que viene?"
+						}
+					],
+					"entrega": [
+						{
+							"que": "Semillas de trigo",
+							"item": "minecraft:wheat_seeds",
+							"n": 16
+						}
+					]
+				}
+			]
+		},
+		"candela": {
+			"corto": "Candela",
+			"premio": "Gorro de panadera",
+			"ofrece": "Quiero hornear un pan con forma de gato. ¿Me ayudas?",
+			"espera": "Sin prisa, que la masa todavía no se me ha levantado.",
+			"lista": "¡Muchas gracias! Eres más de fiar que mi levadura.",
+			"capitulos": [
+				{
+					"titulo": "Un pan con forma de gato",
+					"pide": "Quiero hacer un pan con la forma de Nube, el gato de Ivy. Acarícialo y fíjate bien en sus orejas. Si te muerde, es cariño.",
+					"pasos": [
+						{
+							"tipo": "caricia",
+							"que": "Acaricia a Nube, el gato de Ivy",
+							"dice": "Nube tiene las orejas pequeñas y puntiagudas, y cara de que le debes dinero. Cuéntaselo a Candela."
+						}
+					]
+				},
+				{
+					"titulo": "Más masa",
+					"pide": "El primer pan con forma de gato me ha salido plano, como si lo hubieran atropellado. Tráeme trigo y huevos para otra masa.",
+					"entrega": [
+						{
+							"que": "Trigo",
+							"item": "minecraft:wheat",
+							"n": 32
+						},
+						{
+							"que": "Huevos",
+							"item": "minecraft:egg",
+							"n": 4
+						}
+					]
+				},
+				{
+					"titulo": "Las orejas del pan",
+					"pide": "Me he hecho un lío con las orejas del pan. Dime cuántas tiene un gato y trae azúcar, para el pan y para mis nervios.",
+					"pasos": [
+						{
+							"tipo": "adivina",
+							"que": "Resuelve la duda de Candela",
+							"pregunta": "¿Cuántas orejas le pongo al pan con forma de gato?",
+							"opciones": [
+								"Dos",
+								"Ocho, por si acaso",
+								"Las que pida el cliente"
+							],
+							"falla": "Eso no es un gato, eso es una pesadilla. Piensa en Nube."
+						}
+					],
+					"entrega": [
+						{
+							"que": "Azúcar",
+							"item": "minecraft:sugar",
+							"n": 12
+						}
+					]
+				},
+				{
+					"titulo": "El crítico más duro",
+					"pide": "Quiero saber si a Nube le gusta el pan. Lleva un pan en la mano y enséñaselo en menos de 60 segundos, que se enfría.",
+					"pasos": [
+						{
+							"tipo": "caricia",
+							"que": "Enseña un pan a Nube",
+							"dice": "Nube ha olido el pan, se ha sentado encima y se ha dormido. En un gato, eso son cinco estrellas.",
+							"lleva": "minecraft:bread",
+							"conque": "un pan",
+							"segundos": 60
+						}
+					]
+				},
+				{
+					"titulo": "Reparto a domicilio",
+					"pide": "¡El pan con forma de gato ha quedado precioso! Lleva uno a Ivy y otro a la abuela Pura, antes de que me los coma yo.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "ivy",
+							"que": "Lleva un pan a Ivy",
+							"dice": "¡Qué monada de pan! Tiene las orejas y la mala leche de mi gato. Dile a Candela que es una artista."
+						},
+						{
+							"tipo": "habla",
+							"con": "pura",
+							"que": "Lleva un pan a la abuela Pura",
+							"dice": "¿Un pan con forma de gato? Qué penita me da comérmelo… Ya está. ¿Hay más?"
+						}
+					]
+				}
+			]
+		},
+		"gus": {
+			"corto": "Gus",
+			"premio": "Boina con nota musical",
+			"ofrece": "Escribo una canción sobre los calvos y estoy atascado. ¡Ayuda!",
+			"espera": "Te espero aquí, sufriendo, que es lo que hacemos los artistas.",
+			"lista": "¡Bravo! Te dedicaría un disco, si tuviera un disco.",
+			"capitulos": [
+				{
+					"titulo": "En busca de inspiración",
+					"pide": "Escribo una canción sobre los calvos y no se me ocurre nada. Ve a la radio y a la sala de fiestas y dime qué se escucha.",
+					"pasos": [
+						{
+							"tipo": "visita",
+							"que": "Escucha qué suena en la radio",
+							"sitio": "RADIO CALVOS",
+							"dice": "En Radio Calvos suena una balada sobre un hombre al que abandonó su flequillo. El locutor está llorando."
+						},
+						{
+							"tipo": "visita",
+							"que": "Escucha en la Sala de Fiestas",
+							"sitio": "SALA DE FIESTAS",
+							"dice": "En la Sala de Fiestas suena un tema muy alegre. Nadie se sabe la letra, pero todos la gritan."
+						}
+					]
+				},
+				{
+					"titulo": "Palabras que riman",
+					"pide": "Mi canción empieza así: «Mi calva brilla cada mañana». Pide a Berto y a Paco una palabra que rime con «mañana».",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "berto",
+							"que": "Pide una rima a Berto",
+							"dice": "«Persiana». Yo siempre la tengo bajada. Así no saben si estoy en casa ni si llevo pantalones."
+						},
+						{
+							"tipo": "habla",
+							"con": "paco",
+							"que": "Pide una rima a Paco",
+							"dice": "«Ventana». Las limpio con la misma cera que las calvas, y se quejan bastante menos."
+						}
+					]
+				},
+				{
+					"titulo": "El segundo verso",
+					"pide": "Tengo tres finales para mi canción y no me decido. Elige el que mejor rime y léeselo a Maruja.",
+					"pasos": [
+						{
+							"tipo": "adivina",
+							"que": "Elige el segundo verso",
+							"pregunta": "«Mi calva brilla cada mañana…». ¿Cómo sigue la canción?",
+							"opciones": [
+								"«…más que el cristal de mi ventana»",
+								"«…porque la lavo con jabón»",
+								"«…y me la pela la opinión»"
+							],
+							"falla": "Me gusta, pero no rima con «mañana». Prueba con otro."
+						},
+						{
+							"tipo": "habla",
+							"con": "maruja",
+							"que": "Lee el verso a Maruja",
+							"dice": "«Más que el cristal de mi ventana»… Joder, qué bonito. Se me ha corrido el rímel."
+						}
+					]
+				},
+				{
+					"titulo": "Ensayo general",
+					"pide": "Antes del estreno hay que ensayar. Toca dieciséis notas en un bloque musical. Si alguien se queja, es que tiene envidia.",
+					"pasos": [
+						{
+							"tipo": "cuenta",
+							"que": "Toca 16 notas en un bloque musical",
+							"stat": "toca",
+							"n": 16
+						}
+					]
+				},
+				{
+					"titulo": "El gran estreno",
+					"pide": "Esta noche estreno mi canción sobre los calvos. Tráeme cohetes para el final y una tarta, que si no, no viene nadie.",
+					"entrega": [
+						{
+							"que": "Cohetes",
+							"item": "minecraft:firework_rocket",
+							"n": 4
+						},
+						{
+							"que": "Tartas",
+							"item": "minecraft:cake",
+							"n": 1
+						}
+					]
+				}
+			]
+		},
+		"pura": {
+			"corto": "la abuela Pura",
+			"premio": "Gorro de lana",
+			"ofrece": "Le estoy tejiendo un gorro a un gato. ¿Me ayudas, corazón?",
+			"espera": "Abrígate por el camino, cielo. Y no hables con desconocidos.",
+			"lista": "¡Ay, qué bien! Vales más que todos mis nietos juntos.",
+			"capitulos": [
+				{
+					"titulo": "Lana de colores",
+					"pide": "Quiero tejer un gorro para Nube, el gato de Ivy. Tráeme lana roja, amarilla y azul, que ese gato es más soso que un funeral.",
+					"entrega": [
+						{
+							"que": "Bloques de lana roja",
+							"item": "minecraft:red_wool",
+							"n": 4
+						},
+						{
+							"que": "Bloques de lana amarilla",
+							"item": "minecraft:yellow_wool",
+							"n": 4
+						},
+						{
+							"que": "Bloques de lana azul",
+							"item": "minecraft:blue_wool",
+							"n": 4
+						}
+					]
+				},
+				{
+					"titulo": "La cinta métrica perdida",
+					"pide": "Fui a medirle la cabeza a Nube, el gato de Ivy, y perdí la cinta métrica. Acaricia al gato y mira si la tiene él.",
+					"pasos": [
+						{
+							"tipo": "caricia",
+							"que": "Acaricia a Nube y busca la cinta",
+							"dice": "Nube estaba sentado encima de la cinta métrica y te ha bufado. Has recuperado la cinta. La dignidad, no tanto."
+						}
+					]
+				},
+				{
+					"titulo": "Un gorro con agujeros",
+					"pide": "El gorro necesita dos agujeros para las orejas del gato. Pregunta a Candela cómo las tiene y tráeme hilo.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "candela",
+							"que": "Pregunta a Candela por las orejas",
+							"dice": "Las orejas de Nube son pequeñas, puntiagudas y están arriba. Lo último parece obvio, pero a mí me costó tres panes."
+						}
+					],
+					"entrega": [
+						{
+							"que": "Hilo",
+							"item": "minecraft:string",
+							"n": 12
+						}
+					]
+				},
+				{
+					"titulo": "El gorro en la fuente",
+					"pide": "¡El gorro del gato se me ha caído a la fuente, me cago en la mar! Avisa a Fermín en menos de 60 segundos, antes de que se hunda.",
+					"pasos": [
+						{
+							"tipo": "habla",
+							"con": "fermin",
+							"que": "Pide ayuda a Fermín",
+							"dice": "¡Ya lo tengo! Nueve años pescando en esta fuente y mi mejor captura es un gorro de gato. No se lo cuentes a nadie.",
+							"segundos": 60
+						}
+					]
+				},
+				{
+					"titulo": "Un gorro para Nube",
+					"pide": "El gorro ya está seco. Pónselo tú a Nube, que a mí me bufa, y tráeme hierro, que se me ha roto la plancha.",
+					"pasos": [
+						{
+							"tipo": "caricia",
+							"que": "Pon el gorro a Nube",
+							"dice": "Nube se ha dejado poner el gorro. Te mira como si planeara tu muerte, pero está guapísimo."
+						}
+					],
+					"entrega": [
+						{
+							"que": "Lingotes de hierro",
+							"item": "minecraft:iron_ingot",
+							"n": 4
+						}
+					]
+				}
+			]
+		}
+	}
+}
