@@ -80,6 +80,13 @@ public final class Mercado {
 		new Pedido(Items.REDSTONE, 32, 24), new Pedido(Items.LAPIS_LAZULI, 32, 30), new Pedido(Items.EMERALD, 4, 30), new Pedido(Items.DIAMOND, 1, 60)
 	);
 
+	/** Cómo los dice Candela, en el mismo orden. */
+	private static final String[] NOMBRES_PEDIDO = {
+		"trigo", "zanahorias", "patatas", "calabazas", "melones", "caña de azúcar", "cacao", "huevos",
+		"bacalao", "salmón", "ternera", "cuero", "miel", "hilo", "huesos", "perlas de ender",
+		"carbón", "cobre", "hierro", "oro", "redstone", "lapislázuli", "esmeraldas", "diamantes"
+	};
+
 	private static List<Articulo> deHoy;
 	private static long diaDeHoy;
 
@@ -355,7 +362,7 @@ public final class Mercado {
 			this.armado = null;
 			this.contestar(switch (p) {
 				case COMPRAR -> "¿Qué te pongo?";
-				case VENDER -> "Lo que brilla, ya lo llevas.";
+				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Por hoy es todo. ¡Hasta mañana!" : "Hoy pago el doble: " + NOMBRES_PEDIDO[PEDIDOS.indexOf(estrella())] + ".";
 				case JUGADORES -> Puestos.hay(this.jugador.getUUID()) ? "Lo venden otros jugadores." : Economia.veterano(this.jugador) ? "Aún no hay nada. ¡Estrénalo!" : "Aún no hay nada a la venta.";
 			});
 		}
