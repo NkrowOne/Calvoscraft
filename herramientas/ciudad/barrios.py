@@ -373,7 +373,7 @@ meta["_paseos"] = [
     bucle([(-61.3, 13), (-61.3, 56), (-70.6, 56), (-70.6, 13)]),
     bucle([(46, 7.6), (60, 7.6), (60, 7), (46, 7)]),
     bucle([(-74, -7.4), (-98, -7.4), (-98, -8), (-74, -8)]),
-    bucle([(11 * math.cos(math.radians(g)), 4 + 9 * math.sin(math.radians(g))) for g in range(0, 360, 15)]),
+    bucle([(7.5 * math.cos(math.radians(g)), 7.7 + 5.2 * math.sin(math.radians(g))) for g in range(0, 360, 15)]),
 ]
 for camino_v in meta.pop("_paseos"):
     lista = []
