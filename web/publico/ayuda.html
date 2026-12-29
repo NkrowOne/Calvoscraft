@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cómo jugar en CalvosCraft</title>
+<meta name="description" content="Guía breve de CalvosCraft: tu parcela, las monedas, los viajes, el mundo salvaje y los mods, paso a paso.">
+<meta name="theme-color" content="#17130e">
+<meta property="og:title" content="Cómo jugar en CalvosCraft">
+<meta property="og:description" content="Tu parcela, las monedas, los viajes y los mods, paso a paso.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{WEB}}/img/compartir.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icono.png">
+<link rel="apple-touch-icon" href="/img/icono-ios.png">
+<link rel="preload" href="/letras/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/copiar.js" defer></script>
+<script src="/ayuda.js" defer></script>
+</head>
+<body class="guia java">
+<a class="saltar" href="#guia">Ir a la guía</a>
+
+<nav class="menu" aria-label="Secciones">
+  <a class="casa" href="/"><img src="/img/logo.webp" alt="CalvosCraft, página principal" width="960" height="209"></a>
+  <a class="en-ancho" href="/#entrar">Cómo entrar</a>
+  <a class="en-ancho" href="/#ciudad">La ciudad</a>
+  <a href="/ayuda" aria-current="page">Cómo jugar</a>
+  <a class="en-ancho" href="/#modpack">Modpack</a>
+  <a href="{{DISCORD}}">Discord</a>
+</nav>
+
+<main id="guia">
+<header class="guia-cabeza">
+  <div>
+    <h1>Cómo se juega</h1>
+    <p>Capítulos cortos, con fotos del servidor. Empieza por el primero o ve directamente al que necesites.</p>
+  </div>
+  <!--si:bedrock-->
+  <div class="edicion" role="group" aria-label="Tu edición de Minecraft" hidden>
+    <button type="button" data-edicion="java" aria-pressed="true">Java<small>Ordenador</small></button>
+    <button type="button" data-edicion="bedrock" aria-pressed="false">Bedrock<small>Móvil, tablet y Windows</small></button>
+  </div>
+  <!--fin:bedrock-->
+</header>
+
+<div class="guia-cuerpo">
+<aside class="indice" hidden>
+  <button type="button" class="indice-abrir" aria-expanded="false" aria-controls="indice"><span></span></button>
+  <nav id="indice" aria-label="Capítulos"></nav>
+</aside>
+
+<div class="capitulos">
+<!-- Cómo añadir un capítulo: web/LEEME.md -->
+
+<article class="capitulo" id="llegada" data-grupo="Empezar">
+  <img class="foto-guia" src="/img/ayuda-llegada.webp" alt="Ventana de bienvenida con tres botones: Reclamar mi parcela, Visitar la ciudad y Explorar el mundo" width="1120" height="630">
+  <h2>Tu llegada</h2>
+  <p class="entradilla">Apareces en la plaza y esta ventana te propone por dónde empezar.</p>
+  <ol class="lista-pasos">
+    <li class="solo-java"><b>Entra con tu cuenta.</b> Si es oficial, el acceso es directo. Si no lo es, elige una contraseña la primera vez; se te pedirá en cada visita.</li>
+    <li class="solo-bedrock"><b>Entra con tu cuenta de Xbox.</b> No necesitas contraseña. En el servidor, tu nombre lleva un punto delante, como <b>.Pepe</b>.</li>
+    <li><b>Revisa tu equipo.</b> Recibes espada, pico y hacha de piedra, 16 panes y 16 antorchas.</li>
+    <li><b>Escribe <code>/ayuda</code> en el chat.</b> Abre un menú con todo lo importante. Si solo vas a recordar un comando, que sea este.</li>
+  </ol>
+</article>
+
+<article class="capitulo" id="parcela" data-grupo="Empezar">
+  <img class="foto-guia" src="/img/ayuda-parcela.webp" alt="Una parcela pequeña con una casa de madera y cristal, su pérgola de entrada y el baúl morado" width="1120" height="630">
+  <h2>Tu parcela</h2>
+  <p class="entradilla">Un terreno propio dentro de la ciudad. Solo construís tú y quien tú autorices.</p>
+  <ol class="lista-pasos">
+    <li><b>Reclama la primera, gratis.</b> Escribe <code>/parcela</code> y recibirás una pequeña al momento. Si prefieres elegirla, visita una que esté libre y abre su baúl morado.</li>
+    <li><b>Invita a tus amigos.</b> Con <code>/parcela amigo</code> los añades por su nombre. Podrán construir y abrir cofres aunque no estés conectado.</li>
+    <li><b>Amplía cuando quieras.</b> Puedes tener una de cada tamaño, en este orden:</li>
+  </ol>
+  <ul class="fichas tres">
+    <li><b>Pequeña</b><span>14 × 14 bloques</span><strong>Gratis</strong></li>
+    <li><b>Mediana</b><span>32 × 32 bloques</span><strong>1500 monedas</strong></li>
+    <li><b>Grande</b><span>72 × 72 bloques</span><strong>6000 monedas</strong></li>
+  </ul>
+  <p class="aviso"><b>Antes de dejar una parcela:</b> se elimina todo su contenido y las monedas no se devuelven.</p>
+</article>
+
+<article class="capitulo" id="creativo" data-grupo="Empezar">
+  <img class="foto-guia" src="/img/ayuda-creativo.webp" alt="El baúl morado con cierre dorado, a la entrada de una parcela" width="1120" height="630">
+  <h2>Construir en modo creativo</h2>
+  <p class="entradilla">En tu parcela tienes todos los bloques y puedes volar. La llave es el baúl morado de la entrada.</p>
+  <ol class="lista-pasos">
+    <li><b>Abre el baúl morado.</b> Guarda tu inventario completo y activa el modo creativo. También sirve <code>/creativo</code>.</li>
+    <li><b>Construye.</b> Salta dos veces seguidas para volar.</li>
+    <li><b>Ábrelo de nuevo al terminar,</b> o sal de la parcela. Recuperas tu inventario, tu vida y tu experiencia tal como estaban.</li>
+  </ol>
+  <p class="aviso"><b>Lo creado se queda en la parcela.</b> Para guardar los objetos que consigas fuera, usa <code>/baul</code>: es tu cofre personal, con 54 huecos, y se abre desde cualquier punto de la ciudad.</p>
+</article>
+
+<article class="capitulo con-menu" id="ivy" data-grupo="La ciudad">
+  <img class="foto-guia" src="/img/ayuda-ivy.webp" alt="Ivy, con el pelo verde y sudadera lila, junto a su gato blanco, Nube" width="1120" height="630">
+  <img class="menu-guia" src="/img/ayuda-menu-ivy.webp" alt="Menú de Ivy, con el regalo del día, el encargo, las parcelas y la curación" width="550" height="700">
+  <h2>Ivy, tu anfitriona</h2>
+  <p class="entradilla">Está en la cúpula de cristal de la plaza. Haz clic en ella para abrir su menú.</p>
+  <ol class="lista-pasos">
+    <li><b>Recoge el regalo de cada día.</b> Empieza en 100 monedas y sube cada día consecutivo. El séptimo trae 550 monedas, 3 diamantes y una tirada gratis.</li>
+    <li><b>Completa el encargo del día.</b> Puede ser pescar, talar o derrotar criaturas. Al terminarlo, vuelve con Ivy y recibe 150 monedas.</li>
+    <li><b>Recupera la salud.</b> Ivy te cura gratis cada cinco minutos.</li>
+  </ol>
+  <p class="aviso"><b>También responde en el chat.</b> Menciona su nombre o escribe <code>/ivy</code> y tu pregunta.</p>
+</article>
+
+<article class="capitulo con-menu" id="monedas" data-grupo="La ciudad">
+  <img class="foto-guia" src="/img/ayuda-mercado.webp" alt="El puesto de Candela en el mercado de la plaza" width="1120" height="630">
+  <img class="menu-guia" src="/img/ayuda-menu-mercado.webp" alt="Menú del mercado, en la pestaña Vender, con los productos que compra Candela" width="550" height="712">
+  <h2>Monedas y mercado</h2>
+  <p class="entradilla">Las monedas se consiguen jugando, nunca con dinero real. Escribe <code>/monedas</code> para ver cuántas tienes.</p>
+  <ul class="fichas">
+    <li><b>Regalo de Ivy</b><span>Cada día</span><strong>100 a 250</strong></li>
+    <li><b>Encargo del día</b><span>Cada día</span><strong>150</strong></li>
+    <li><b>Vender a Candela</b><span>Cosechas, caza y mina</span><strong>Unas 300 al día</strong></li>
+    <li><b>Logros de Minecraft</b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
+  </ul>
+  <ol class="lista-pasos">
+    <li><b>Ve al mercado.</b> <code>/mercado</code> te lleva hasta el puesto de Candela. Haz clic en ella.</li>
+    <li><b>Compra o vende.</b> En <b>Comprar</b> hay muebles, materiales y caprichos. En <b>Vender</b>, un producto distinto vale el doble cada día.</li>
+    <li><b>Comercia con otros jugadores.</b> En <b>Jugadores</b> eliges el precio y tu artículo se vende aunque no estés. El mercado retiene un 10 %. Necesitas 3 horas de juego.</li>
+  </ol>
+</article>
+
+<article class="capitulo" id="calvomatica" data-grupo="La ciudad">
+  <img class="foto-guia" src="/img/ayuda-calvomatica.webp" alt="Ventana de la Calvomática, con el botón Hacer una tirada por 100 monedas" width="1120" height="630">
+  <h2>La Calvomática</h2>
+  <p class="entradilla">La cabeza gigante de la plaza entrega gorros, auras y otros premios. Ninguno da ventaja en combate.</p>
+  <ol class="lista-pasos">
+    <li><b>Acércate y haz clic en ella,</b> o escribe <code>/calvomatica</code>.</li>
+    <li><b>Haz una tirada.</b> Cuesta 100 monedas, o nada si tienes una tirada gratis.</li>
+    <li><b>Estrena tu premio.</b> Los gorros se ponen con clic derecho. Las auras se activan en <b>Mis auras</b>.</li>
+  </ol>
+  <ul class="fichas">
+    <li><b>Común</b><strong>55 %</strong></li>
+    <li><b>Raro</b><strong>29 %</strong></li>
+    <li><b>Épico</b><strong>13 %</strong></li>
+    <li><b>Ultrarraro</b><strong>3 %</strong></li>
+  </ul>
+  <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. La ventana indica cuántas te quedan.</p>
+</article>
+
+<article class="capitulo" id="viajar" data-grupo="La ciudad">
+  <img class="foto-guia" src="/img/ayuda-viajar.webp" alt="La plaza, con los portales Tu parcela y Mundo salvaje a los lados de la fuente" width="1120" height="630">
+  <h2>Moverse por el servidor</h2>
+  <p class="entradilla">En la plaza hay dos portales: el azul lleva a tu parcela y el verde, al mundo salvaje. También puedes viajar con comandos.</p>
+  <ul class="ordenes">
+    <li><code>/ciudad</code><span>Vuelve a la plaza desde cualquier lugar.</span></li>
+    <li><code>/parcela</code><span>Ve a tu parcela.</span></li>
+    <li><code>/noria</code><span>Ve a la noria. Haz clic en ella para subir y agáchate para bajar.</span></li>
+    <li><code>/sethome casa</code><span>Guarda el lugar donde estás. Funciona en tu parcela y fuera de la ciudad.</span></li>
+    <li><code>/home casa</code><span>Vuelve al lugar guardado. Puedes tener hasta tres.</span></li>
+    <li><code>/tpa Nombre</code><span>Pide a otro jugador permiso para viajar hasta donde está.</span></li>
+  </ul>
+  <p class="aviso"><b>Fuera de la ciudad,</b> <code>/ciudad</code> y <code>/home</code> tardan cinco segundos. No te muevas, o el viaje se cancelará.</p>
+</article>
+
+<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla">
+  <img class="foto-guia" src="/img/ayuda-salvaje.webp" alt="Un bosque de cerezos en el mundo salvaje, con una ruina al fondo" width="1120" height="630">
+  <h2>El mundo salvaje</h2>
+  <p class="entradilla">Supervivencia de verdad, con cuevas, mazmorras y pueblos. Aquí no hay protección y otros jugadores pueden atacarte.</p>
+  <ol class="lista-pasos">
+    <li><b>Prepárate en la ciudad.</b> Deja en <code>/baul</code> lo que no quieras perder.</li>
+    <li><b>Cruza el portal verde</b> o escribe <code>/salvaje</code>. Aparecerás en un lugar al azar, lejos de la ciudad.</li>
+    <li><b>Construye tu base</b> a más de 64 bloques de la muralla y guarda el lugar con <code>/sethome casa</code>.</li>
+  </ol>
+  <p class="aviso"><b>Si entras en combate,</b> durante 15 segundos no puedes viajar. Desconectarte equivale a perder. Quien pierde deja su calva como trofeo; la clasificación está en <code>/calvas</code>.</p>
+</article>
+
+<article class="capitulo" id="tumba" data-grupo="Fuera de la muralla">
+  <img class="foto-guia" src="/img/ayuda-tumba.webp" alt="De vuelta en la plaza, con la brújula que señala la tumba y el aviso para viajar hasta ella" width="1120" height="630">
+  <h2>Si mueres</h2>
+  <p class="entradilla">Tus objetos y tu experiencia no se pierden: quedan en una tumba, en el lugar donde caíste.</p>
+  <ol class="lista-pasos">
+    <li><b>Date prisa.</b> La tumba está protegida 8 minutos. Después, cualquiera puede abrirla.</li>
+    <li><b>Escribe <code>/tumba</code> en la ciudad.</b> Te deja cerca y el chat indica las coordenadas. Dispones de un viaje por cada muerte.</li>
+    <li class="solo-java"><b>Sigue la brújula</b> que recibes al reaparecer: señala la tumba.</li>
+    <li><b>Recupera tus cosas.</b> Haz clic en la tumba para abrirla o agáchate y haz clic para recogerlo todo a la vez.</li>
+  </ol>
+  <p class="aviso"><b>Dos excepciones:</b> quien te derrota en combate también puede abrir tu tumba, y <code>/tumba</code> no llega al Nether ni al End.</p>
+</article>
+
+<article class="capitulo" id="mods" data-grupo="Mods">
+  <img class="foto-guia" src="/img/ayuda-tala.webp" alt="Un árbol que cae entero al cortar un solo tronco" width="1120" height="630">
+  <h2>Mods que ya funcionan</h2>
+  <p class="entradilla">Están en el servidor. No tienes que instalar nada: pruébalos en cuanto entres.</p>
+  <ul class="ordenes texto">
+    <li><b>Talar un árbol entero</b><span>Corta un tronco con un hacha y caerá todo el árbol. Agáchate si solo quieres un bloque.</span></li>
+    <li><b>Sentarse</b><span>Haz clic derecho, con la mano vacía, en una escalera, una losa o una alfombra. Agáchate para levantarte.</span></li>
+    <li><b>Muebles</b><span>Sillas, mesas, armarios y bancos. Candela los vende en el mercado, cada día en una madera distinta.<span class="solo-bedrock"> En Bedrock se muestran como bloques normales parecidos.</span></span></li>
+    <li><b>Un mundo más grande</b><span>Paisajes, pueblos, ruinas y mazmorras nuevos por descubrir en el mundo salvaje.</span></li>
+    <li class="solo-java"><b>Cambiar de skin</b><span>Escribe <code>/skin set mojang Nombre</code> para usar la de una cuenta oficial.</span></li>
+  </ul>
+</article>
+
+<article class="capitulo" id="modpack" data-grupo="Mods">
+  <img class="foto-guia" src="/img/ayuda-mapa.webp" alt="El mapa del modpack, con la plaza, el río y las parcelas vistos desde arriba" width="1008" height="567">
+  <h2>El modpack: voz, mapa y gestos</h2>
+  <p class="entradilla solo-java">Es opcional y se instala una sola vez. Después, basta con recordar estas teclas.</p>
+  <p class="entradilla solo-bedrock">El modpack es para Minecraft Java en ordenador, por lo que en Bedrock no están disponibles la voz, el mapa ni los gestos.</p>
+  <div class="solo-bedrock">
+    <p>Tienes a tu alcance la ciudad, las parcelas, el mercado, la supervivencia y los <a href="#mods">mods del servidor</a>. Para hablar con los demás, usa el chat o <a href="{{DISCORD}}">Discord</a>.</p>
+  </div>
+  <div class="solo-java">
+    <dl class="teclas">
+      <div><dt><kbd>X</kbd></dt><dd><b>Hablar.</b> Mantenla pulsada. Se te oye a unos 48 bloques.</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd><b>Menú de voz.</b> Elige el micrófono y crea un grupo.</dd></div>
+      <div><dt><kbd>N</kbd></dt><dd><b>Silenciar</b> tu micrófono.</dd></div>
+      <div><dt><kbd>B</kbd></dt><dd><b>Gestos.</b> En «Todos los Emotes» están los bailes y saludos.</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd><b>Mapa</b> de todo lo que has explorado.</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd><b>Marcar</b> el lugar donde estás.</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd><b>Receta</b> del objeto que señalas en el inventario.</dd></div>
+      <div><dt><kbd>K</kbd></dt><dd><b>Sombras.</b> Desactívalas si el juego va lento.</dd></div>
+    </dl>
+    <p><a class="boton oro" href="/#modpack">Instalar el modpack</a></p>
+  </div>
+</article>
+
+<article class="capitulo" id="comandos" data-grupo="A mano">
+  <h2>Todos los comandos</h2>
+  <p class="entradilla">Se escriben en el chat. Pulsa uno para copiarlo.</p>
+  <ul class="ordenes copiables">
+    <li><button type="button" data-copiar="/ayuda">/ayuda</button><span>Menú con lo más importante</span></li>
+    <li><button type="button" data-copiar="/ciudad">/ciudad</button><span>Volver a la plaza</span></li>
+    <li><button type="button" data-copiar="/parcela">/parcela</button><span>Ir a tu parcela o reclamar la primera</span></li>
+    <li><button type="button" data-copiar="/parcela libres">/parcela libres</button><span>Ver las parcelas libres que te corresponden</span></li>
+    <li><button type="button" data-copiar="/parcela amigo">/parcela amigo</button><span>Elegir quién puede construir contigo</span></li>
+    <li><button type="button" data-copiar="/parcela visitar ">/parcela visitar Nombre</button><span>Visitar la parcela de otra persona</span></li>
+    <li><button type="button" data-copiar="/creativo">/creativo</button><span>Entrar o salir del modo creativo en tu parcela</span></li>
+    <li><button type="button" data-copiar="/baul">/baul</button><span>Abrir tu cofre personal</span></li>
+    <li><button type="button" data-copiar="/monedas">/monedas</button><span>Ver tus monedas</span></li>
+    <li><button type="button" data-copiar="/monedas enviar ">/monedas enviar Nombre 100</button><span>Enviar monedas, tras 3 horas de juego</span></li>
+    <li><button type="button" data-copiar="/mercado">/mercado</button><span>Ir al mercado</span></li>
+    <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abrir la Calvomática</span></li>
+    <li><button type="button" data-copiar="/noria">/noria</button><span>Ir a la noria</span></li>
+    <li><button type="button" data-copiar="/salvaje">/salvaje</button><span>Viajar al mundo salvaje</span></li>
+    <li><button type="button" data-copiar="/sethome casa">/sethome casa</button><span>Guardar el lugar donde estás</span></li>
+    <li><button type="button" data-copiar="/home casa">/home casa</button><span>Volver al lugar guardado</span></li>
+    <li><button type="button" data-copiar="/tpa ">/tpa Nombre</button><span>Pedir permiso para viajar hasta alguien</span></li>
+    <li><button type="button" data-copiar="/tumba">/tumba</button><span>Viajar cerca de tu tumba</span></li>
+    <li><button type="button" data-copiar="/calvas">/calvas</button><span>Clasificación de combates</span></li>
+    <li><button type="button" data-copiar="/ivy ">/ivy Mensaje</button><span>Preguntar a Ivy</span></li>
+  </ul>
+</article>
+
+<article class="capitulo" id="dudas" data-grupo="A mano">
+  <h2>Preguntas frecuentes</h2>
+  <p class="entradilla">Lo que más se consulta. Si tu duda no está aquí, escríbenos en <a href="{{DISCORD}}">Discord</a>.</p>
+  <div class="preguntas">
+    <details class="solo-java">
+      <summary>No puedo entrar en el servidor</summary>
+      <p>Comprueba que usas Minecraft Java <b>{{VERSION}}</b>: el servidor solo admite esa versión. Se reinicia cada día a las 6:00, hora de Madrid, y tarda unos minutos en volver.</p>
+    </details>
+    <details class="solo-bedrock">
+      <summary>No puedo entrar en el servidor</summary>
+      <p>Revisa la dirección, <b>{{BEDROCK_DIRECCION}}</b>, y el puerto, <b>{{BEDROCK_PUERTO}}</b>. El servidor se reinicia cada día a las 6:00, hora de Madrid, y tarda unos minutos en volver.</p>
+    </details>
+    <details class="solo-bedrock">
+      <summary>¿Puedo jugar desde una consola?</summary>
+      <p>Las consolas no permiten escribir la dirección de un servidor. Entra desde un móvil, una tablet o Windows.</p>
+    </details>
+    <details class="solo-java">
+      <summary>He olvidado mi contraseña</summary>
+      <p>Escríbenos en <a href="{{DISCORD}}">Discord</a> con tu nombre de jugador y un administrador te ayudará.</p>
+    </details>
+    <details>
+      <summary>No puedo colocar ni romper bloques</summary>
+      <p>Las calles de la ciudad no se pueden modificar. En tu parcela, abre antes el <a href="#creativo">baúl morado</a>. Fuera, aléjate más de 64 bloques de la muralla para construir.</p>
+    </details>
+    <details>
+      <summary>¿Dónde está mi inventario?</summary>
+      <p>Si estás en modo creativo, en el baúl morado. Ábrelo de nuevo, o escribe <code>/creativo</code>, y lo recuperas completo.</p>
+    </details>
+    <details>
+      <summary>¿Cómo juego con un amigo?</summary>
+      <p>Dentro de la ciudad, añádelo a tu parcela con <code>/parcela amigo</code>. Para reuniros en cualquier otro lugar, usa <code>/tpa Nombre</code>.</p>
+    </details>
+    <details>
+      <summary>¿Se puede comprar algo con dinero real?</summary>
+      <p>No. Todo se consigue jugando.</p>
+    </details>
+  </div>
+</article>
+
+<div class="pasar" hidden>
+  <a class="boton" id="anterior" href="#"></a>
+  <a class="boton oro" id="siguiente" href="#"></a>
+</div>
+</div>
+</div>
+</main>
+
+<footer class="breve">
+  <div class="ancho">
+    <a class="calvos" href="https://calvos.gg"><img src="/img/calvos.webp" alt="" width="256" height="256" loading="lazy"><span>Calvos Inc.</span></a>
+    <p class="legal">CalvosCraft no es un producto oficial de Minecraft ni está aprobado por Mojang o Microsoft, ni asociado con ellos.</p>
+    <a class="nubimio" href="https://nubimio.com">Alojado por <img src="/img/nubimio.svg" alt="Nubimio" width="4137" height="874" loading="lazy"></a>
+  </div>
+</footer>
+</body>
+</html>

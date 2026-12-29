@@ -2,33 +2,6 @@
 const $ = (s) => document.querySelector(s);
 const todos = (s) => [...document.querySelectorAll(s)];
 
-// Copiar direcciones
-async function copiar(texto) {
-  try {
-    await navigator.clipboard.writeText(texto);
-    return true;
-  } catch {
-    // Navegadores sin permiso de portapapeles
-    const t = document.createElement('textarea');
-    t.value = texto;
-    document.body.append(t);
-    t.select();
-    const bien = document.execCommand('copy');
-    t.remove();
-    return bien;
-  }
-}
-for (const b of todos('[data-copiar]')) {
-  const antes = b.textContent;
-  let reloj;
-  b.setAttribute('aria-live', 'polite');
-  b.addEventListener('click', async () => {
-    b.textContent = (await copiar(b.dataset.copiar)) ? '¡Copiado!' : b.dataset.copiar;
-    clearTimeout(reloj);
-    reloj = setTimeout(() => { b.textContent = antes; }, 2000);
-  });
-}
-
 // Estado del servidor. Si no se sabe (null), no se enseña nada.
 const estado = $('#estado');
 async function mirar() {

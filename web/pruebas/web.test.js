@@ -106,6 +106,19 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
   assert.equal((await fetch(url + '/favicon.ico')).headers.get('content-type'), 'image/x-icon');
 });
 
+test('guía: completa, con sus recursos y enlaces a capítulos que existen', async () => {
+  const r = await fetch(url + '/ayuda');
+  const html = await r.text();
+  assert.equal(r.status, 200);
+  assert.ok(!/\{\{|<!--si:|undefined/.test(html));
+  assert.ok(!html.includes('data-edicion'), 'sin Bedrock no se ofrece elegir edición');
+  for (const [, ruta] of html.matchAll(/(?:src|href)="(\/[^"#]+)"/g)) assert.equal((await fetch(url + ruta)).status, 200, ruta);
+  const capitulos = [...html.matchAll(/<article class="capitulo[^"]*" id="([^"]+)" data-grupo="[^"]+"/g)].map((c) => c[1]);
+  assert.equal(capitulos.length, html.split('<article').length - 1);
+  const portada = await (await fetch(url)).text();
+  for (const [, id] of [...portada.matchAll(/href="\/ayuda#([^"]+)"/g), ...html.matchAll(/href="#([^"]+)"/g)]) assert.ok(capitulos.includes(id) || id === 'guia', id);
+});
+
 test('descargas: el programa y el paquete se guardan, y el instalador puede leer su receta', async () => {
   for (const [archivo, dentro] of [['P-9.mrpack', 'zip'], ['I.exe', 'MZ'], ['C.zip', 'PK']]) {
     const r = await fetch(url + '/descargas/' + archivo);
@@ -126,5 +139,5 @@ test('no se puede leer nada fuera de lo publicado', async () => {
   const pedir = (ruta) => new Promise((bien, mal) => {
     require('node:http').get({ port: PUERTO, host: '127.0.0.1', path: ruta }, (r) => { r.resume(); bien(r.statusCode); }).on('error', mal);
   });
-  for (const ruta of ['/../servidor.js', '/%2e%2e/servidor.js', '/fotos/..%2findex.html', '/fotos/LEEME.txt', '/descargas/datos.json', '/index.html', '/%', '/.git']) assert.equal(await pedir(ruta), 404, ruta);
+  for (const ruta of ['/../servidor.js', '/%2e%2e/servidor.js', '/fotos/..%2findex.html', '/fotos/LEEME.txt', '/descargas/datos.json', '/index.html', '/ayuda.html', '/%', '/.git']) assert.equal(await pedir(ruta), 404, ruta);
 });

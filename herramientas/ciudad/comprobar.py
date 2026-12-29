@@ -9,7 +9,8 @@ Comprueba que:
   3. el agua tiene una salida cerca;
   4. dentro de los edificios se cabe de pie en todas partes y cada escalera de mano lleva a una planta;
   5. no se ve tierra desde dentro ni colgando de un techo;
-  6. las parcelas siguen siendo las del mundo ya creado (parcelas.npz).
+  6. las parcelas siguen siendo las del mundo ya creado (parcelas.npz);
+  7. cada vecino recorre su paseo entero por suelo firme, sin agua, sin atravesar nada y sin entrar en una parcela.
 """
 import json
 import struct
@@ -21,6 +22,7 @@ from pathlib import Path
 import numpy as np
 from numba import njit
 
+import rutas
 from lienzo import ALTO
 
 AQUI = Path(__file__).resolve().parent
@@ -448,8 +450,16 @@ def comprobar(archivo):
         x, z, l = p["x"] + c.R, p["z"] + c.R, p["l"]
         if [p[k] for k in ("id", "t", "x", "y", "z", "l")] != q or (c.W[x:x + l, :, z:z + l] != np.array([ids.get(b, -1) for b in nombres])[celdas]).any():
             anotar("parcelas cambiadas", str(p["id"]))
+
+    # 7. Paseos de los vecinos.
+    paseos, van = c.meta["paseos"], rutas.quien_va(RECURSOS)
+    for r in sorted(van):
+        if r >= len(paseos):
+            anotar("vecinos sin ruta", " y ".join(van[r]))
+    for r, que, donde in rutas.revisar(c.bloque, paseos, c.meta["parcelas"]):
+        anotar("vecinos que no pueden andar por su ruta", f"ruta {r} ({' y '.join(van.get(r, ['nadie']))}): {que} en {donde}")
     publico = int((llega >= 0).sum())
-    print(f"{publico} sitios a los que se llega, {len(c.meta['entradas'])} puertas, {len(c.meta['edificios'])} edificios, salida del agua más lejana a {int(lejos[agua & (llega >= 0)].max())} bloques")
+    print(f"{publico} sitios a los que se llega, {len(c.meta['entradas'])} puertas, {len(c.meta['edificios'])} edificios, {len(c.meta['paseos'])} paseos de vecinos, salida del agua más lejana a {int(lejos[agua & (llega >= 0)].max())} bloques")
     for que, donde in fallos.items():
         print(f"\nMAL · {que}: {len(donde)}")
         for d in donde[:25]:

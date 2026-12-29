@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import gg.calvos.craft.ciudad.Muebles;
+import gg.calvos.craft.ciudad.Tumbas;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,7 +20,7 @@ abstract class PolymerBlockUtilsMixin {
 	)
 	private static void calvoscraft$normal(PolymerBlock bloque, BlockState estado, int vueltas, PacketContext quien, CallbackInfoReturnable<BlockState> r) {
 		if (quien != null && Muebles.sinModelos(quien)) {
-			BlockState normal = Muebles.normal(estado);
+			BlockState normal = Tumbas.es(estado) ? Tumbas.disfraz(estado, quien) : Muebles.normal(estado);
 			if (normal != null) {
 				r.setReturnValue(normal);
 			}

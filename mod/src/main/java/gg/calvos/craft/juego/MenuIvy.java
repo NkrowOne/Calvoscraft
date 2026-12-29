@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -27,7 +28,7 @@ public final class MenuIvy {
 	private static final Map<UUID, Integer> CURA = new HashMap<>();
 	private static final Lamina LAMINA = new Lamina("menu_ivy.json", "menu");
 	private static final Map<Item, String> NOMBRES = Map.of(
-		Items.BREAD, "pan", Items.IRON_INGOT, "hierro", Items.EXPERIENCE_BOTTLE, "frascos de experiencia", Items.GOLD_INGOT, "oro", Items.GOLDEN_CARROT, "zanahorias doradas",
+		Items.BREAD, "panes", Items.IRON_INGOT, "lingotes de hierro", Items.EXPERIENCE_BOTTLE, "frascos de experiencia", Items.GOLD_INGOT, "lingotes de oro", Items.GOLDEN_CARROT, "zanahorias doradas",
 		Items.DIAMOND, "diamantes", Items.NETHERITE_SCRAP, "restos de netherita"
 	);
 
@@ -68,7 +69,59 @@ public final class MenuIvy {
 			.append(LAMINA.escribir("cuenta", 6.4, 40 - LAMINA.ancho(cuenta, 6.4) / 2, cuenta, llevo >= e.cuanto() ? 0x7FE09A : 0xA5B4D4));
 	}
 
+	/** Un premio: el objeto que lo enseña, cuánto y de qué. */
+	private record Pieza(ItemStack icono, int cuanto, String que) {
+	}
+
+	private static List<Pieza> piezas(Economia.Regalo r) {
+		List<Pieza> l = new ArrayList<>();
+		l.add(new Pieza(new ItemStack(Items.GOLD_INGOT), r.monedas(), "monedas"));
+		if (r.fichas() > 0) {
+			l.add(new Pieza(new ItemStack(Items.NAME_TAG), r.fichas(), r.fichas() == 1 ? "tirada gratis" : "tiradas gratis"));
+		}
+		r.objetos().forEach(i -> l.add(new Pieza(i.copy(), i.getCount(), NOMBRES.getOrDefault(i.getItem(), "?"))));
+		return l;
+	}
+
+	/** Lo recibido, premio a premio, en el sitio de la semana y las tarjetas. */
+	private static Component titulo(ServerPlayer j, Economia.Recibo r) {
+		int saldo = Parcelas.cuenta(j.getUUID()).monedas;
+		if (!PaqueteRecursos.tiene(j)) {
+			return Texto.de("&5&l" + r.motivo().split(" ")[0] + " &8· &0+" + r.regalo().monedas() + " monedas");
+		}
+		List<Pieza> piezas = piezas(r.regalo());
+		MutableComponent t = Component.empty()
+			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
+			.append(LAMINA.pieza(LAMINA.datos.get("recibo").getAsString()));
+		LAMINA.datos.getAsJsonArray("premios").get(piezas.size() - 1).getAsJsonArray().forEach(x -> t.append(LAMINA.pieza(x.getAsString())));
+		t.append(LAMINA.centrar("monedas", 8, 152, String.valueOf(saldo), 0xFFFFFF))
+			.append(LAMINA.escribir("frase", 8, 45, r.frase(), 0xDDD3FF))
+			.append(LAMINA.centrar("recibo_titulo", 8, 88, r.titulo(), r.extra() ? 0xFFD66E : 0xFFFFFF))
+			.append(LAMINA.escribir("recibo_pie", 6.4, 18, r.pie(), 0xFFFFFF))
+			.append(LAMINA.escribir("recibo_pie", 6.4, 103, "Tienes " + saldo + " monedas", 0xFFFFFF));
+		for (int i = 0; i < piezas.size(); i++) {
+			Pieza p = piezas.get(i);
+			int x = 88 + (2 * i - piezas.size() + 1) * 18;
+			t.append(LAMINA.centrar("recibo_cuanto", 8.6, x, "+" + p.cuanto, 0xFFD66E));
+			List<String> que = LAMINA.partir(p.que, 5.6, 32);
+			for (int k = 0; k < Math.min(2, que.size()); k++) {
+				t.append(LAMINA.centrar("recibo_que" + k, 5.6, x, que.get(k), 0xDCE4F7));
+			}
+		}
+		return t;
+	}
+
+	/** Queda escrito en el chat, por si se cierra el menú sin leerlo. */
+	private static void apuntar(ServerPlayer j, Economia.Recibo r) {
+		List<String> l = piezas(r.regalo()).stream().map(p -> "&e" + p.cuanto + " " + p.que).toList();
+		String todo = l.size() == 1 ? l.getFirst() : String.join("&f, ", l.subList(0, l.size() - 1)) + " &fy " + l.getLast();
+		ivy(j, r.motivo() + ": " + todo + "&f. " + r.donde() + "Ahora tienes &e" + Parcelas.cuenta(j.getUUID()).monedas + " monedas&f.");
+	}
+
 	private static final class Botones extends Botonera {
+		/** Lo que se acaba de cobrar, mientras se enseña. */
+		private Economia.Recibo recibo;
+
 		Botones(int id, Inventory inventario, ServerPlayer j) {
 			super(id, inventario, j);
 			this.colocar();
@@ -76,12 +129,51 @@ public final class MenuIvy {
 
 		@Override
 		protected Component titulo(String frase) {
-			return MenuIvy.titulo(this.jugador, frase);
+			return this.recibo != null ? MenuIvy.titulo(this.jugador, this.recibo) : MenuIvy.titulo(this.jugador, frase);
 		}
 
 		@Override
 		protected void decir(String frase) {
-			ivy(this.jugador, frase);
+			// El recibo ya se apunta en el chat.
+			if (this.recibo == null) {
+				ivy(this.jugador, frase);
+			}
+		}
+
+		/** Enseña lo cobrado; si no había nada que cobrar, lo dice Ivy. */
+		private void cobrar(Economia.Recibo r, String sino) {
+			this.recibo = r;
+			if (r != null) {
+				apuntar(this.jugador, r);
+			}
+			this.contestar(r != null ? r.frase() : sino);
+		}
+
+		private void regalo() {
+			this.cobrar(Economia.recoger(this.jugador), "Ya has recogido el regalo de hoy.");
+		}
+
+		private void ensenar() {
+			List<Pieza> piezas = piezas(this.recibo.regalo());
+			for (int i = 0; i < piezas.size(); i++) {
+				Pieza p = piezas.get(i);
+				ItemStack icono = icono(p.icono.getItem(), "&e" + p.cuanto + " " + p.que);
+				if (!this.dibujado) {
+					// Un montón no pasa de 64: las monedas ya van en el título.
+					icono.setCount(i == 0 ? 1 : p.cuanto);
+				} else if (i == 0) {
+					con(icono, "premio_monedas");
+				} else if (p.icono.is(Items.NAME_TAG)) {
+					con(icono, "premio_tirada");
+				}
+				this.getContainer().setItem(22 + 2 * i - piezas.size() + 1, icono);
+			}
+			if (!this.dibujado) {
+				this.getContainer().setItem(4, icono(Items.CHEST, (this.recibo.extra() ? "&6&l" : "&f&l") + this.recibo.titulo()));
+				this.getContainer().setItem(39, icono(Items.CLOCK, "&a" + this.recibo.pie()));
+				this.getContainer().setItem(41, icono(Items.GOLD_BLOCK, "&fTienes &e" + Parcelas.cuenta(this.jugador.getUUID()).monedas + " monedas"));
+			}
+			this.boton(46, 7, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.irse(MenuIvy::abrir));
 		}
 
 		private void hacer(Function<ServerPlayer, String> accion) {
@@ -92,10 +184,14 @@ public final class MenuIvy {
 		protected void rellenar() {
 			ServerPlayer j = this.jugador;
 			UUID quien = j.getUUID();
+			if (this.recibo != null) {
+				this.ensenar();
+				return;
+			}
 			this.semana();
 			boolean pendiente = Economia.pendiente(quien);
 			if (pendiente) {
-				this.boton(19, 7, 1, icono(Items.CHEST, "&6&lRecoger el regalo de hoy"), x -> this.hacer(Economia::recoger));
+				this.boton(19, 7, 1, icono(Items.CHEST, "&6&lRecoger el regalo de hoy"), x -> this.regalo());
 			}
 			Encargos.Encargo e = Encargos.hoy();
 			boolean cobrado = Encargos.cobrado(quien);
@@ -105,7 +201,7 @@ public final class MenuIvy {
 					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que(), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
 					cobrado ? "&aCompletado" : "&7Progreso: &f" + Encargos.llevo(j) + "&7 de &f" + e.cuanto() + e.unidad()
 				),
-				x -> this.hacer(Encargos::cobrar)
+				x -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j))
 			);
 			Plano.Tamano falta = Parcelas.siguiente(quien);
 			this.boton(
@@ -138,7 +234,7 @@ public final class MenuIvy {
 				);
 				this.getContainer().setItem(10 + i, this.dibujado ? con(caja, hecho ? "dia_hecho" : hoy ? "dia_hoy" : i == 6 ? "dia_gordo" : "dia_luego") : caja);
 				if (hoy) {
-					this.acciones.put(10 + i, x -> this.hacer(Economia::recoger));
+					this.acciones.put(10 + i, x -> this.regalo());
 				}
 			}
 		}
