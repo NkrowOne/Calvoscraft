@@ -11,9 +11,11 @@ import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
+import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
+import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
@@ -91,6 +93,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Vida.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
+		Cabezas.registrar();
 		Obra.registrar();
 		Baul.registrar();
 		Discord.registrar();
@@ -142,6 +145,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
+			Construir.apagar(j);
 			Noria.salir(j);
 			Misiones.salir(j);
 			Bienvenida.salir(j);

@@ -17,7 +17,7 @@ Cómo quiero que trabajes:
 - Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos e Ivy son la excepción, por decisión del dueño: humor gamberro de barrio, con tacos, pullas entre vecinos, chistes de bar y dobles sentidos, cada uno con su personalidad y no todos malhablados (quién es quién, en «Dónde se toca»). El chiste se entiende a la primera y la frase nombra aquello de lo que habla, porque se lee suelta en un bocadillo. Los objetivos, botones, avisos y errores siguen siendo neutros y precisos.
 - Cuida muchísimo la interfaz de usuario (tamaños, centrado, contraste, también en ventana pequeña sin pantalla completa).
 - Ciudad moderna y con vegetación, colorida sin pasarse, poco ladrillo. El rótulo «Calvos.gg» no se cambia: amarillo y blanco, borde negro y la Tierra a la izquierda.
-- Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y no hay protección, y no se construye a menos de 4 chunks de la muralla.
+- Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y no hay protección, y no se construye ni se rompe a menos de 4 chunks de la muralla.
 - Mándame capturas reales del juego de lo que cambies (incluyendo pruebas en ventana pequeña 854×480 y pantalla normal) y propón ideas.
 - No borres datos del servidor, no subas secretos y pregúntame antes de tocar los repositorios Skyway o IA-Calva-Ivy.
 
@@ -65,11 +65,14 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - `/parcela`, `/noria`, `/salvaje` y `/calvomatica` solo desde la ciudad.
 - `/ciudad` y `/home` desde fuera: 5 segundos sin moverse. En combate, ninguno.
 - `/sethome` solo en tu parcela o fuera de la ciudad.
-- **Franja sin construir**: 4 chunks (64 bloques) alrededor de la muralla, que por el norte llega ahora 120 bloques más lejos. Se puede romper, pero no colocar (`Proteccion.FRANJA`).
+- **Franja protegida**: 4 chunks (64 bloques) alrededor de la muralla, que por el norte llega ahora 120 bloques más lejos. No se puede construir ni romper, salvo tumbas y fuego (`Proteccion.FRANJA`). El límite queda en x −289 y 288, z 288 por el sur y z −409 por el norte (−289 mientras no se construya el barrio norte).
+- **`/construir`** (solo administradores): activa y desactiva el permiso de construir y romper en cualquier lugar. Un texto en la parte superior lo recuerda y se apaga al salir del servidor (`Construir.java`). Es una barra de jefe azul, que el paquete de recursos hace transparente: no usar ese color para una barra que deba verse.
 - `/salvaje` lleva a sitios ya generados por adelantado (hasta 12 en reserva) para no dar tirones.
 
 **Muerte y combate**
 - La tumba guarda las cosas 8 minutos. `/tumba` acerca una vez por muerte. Su contenido se ve de lejos con la brújula, pero solo se saca allí.
+- Al vencer a una criatura puede caer su cabeza (entre el 2 % y el 20 %, según cuál). Las crías de animales no sueltan nada.
+- Las mazmorras (Roguelike Dungeons) solo aparecen en terreno que se genere después de instalarlas, a más de 636 bloques del centro de la ciudad por el este, el sur o el oeste, y a más de 756 por el norte, donde está el barrio nuevo.
 - Desconectarse en combate es morir.
 
 **Monedas**
@@ -117,6 +120,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
 | Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
 | La tumba: lápida, cabeza y texto flotante | `herramientas/generar_tumba.py` (dibujo, colocación y texto, para Java y Bedrock) y `mod/.../ciudad/Tumbas.java` (Bedrock); el paquete de gráficos de Bedrock es `servidor/bedrock/` |
+| Cabezas de criaturas: cuáles, probabilidad y nombre | `herramientas/generar_cabezas.py` (tablas `cabezas/` y dibujos para Bedrock, a partir de Jodek's Mob Heads, licencia MIT) y `mod/.../juego/Cabezas.java` |
+| Mazmorras: tamaño y frecuencia; distancia a la ciudad y textos | `servidor/config/roguelike-dungeons.json`; `mod/.../juego/Mazmorras.java` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
@@ -124,7 +129,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Cómo crece un mundo ya creado | `mod/.../ciudad/Obras.java` (orden de la obra), `Ampliacion.java` (terreno, copia y construcciones de jugadores) y `Terreno.java` (cómo se funde la ciudad con el paisaje) |
 | Por dónde pasea cada vecino | `GUIAS`, en `herramientas/ciudad/rutas.py`: marca los puntos y `ciudad.py` busca el camino andable. Las rutas nuevas van al final de la lista, porque `vecinos.json` las nombra por su número |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
-| Menú de inicio del juego: botón de entrar, Discord y frase amarilla (se oculta en ventanas bajas) | `mod/.../cliente/CalvosCraftCliente.java` |
+| Menú de inicio del juego: botón de entrar, Discord (en el sitio de Realms, que se retira con sus avisos) y frase amarilla (se oculta en ventanas bajas) | `mod/.../cliente/CalvosCraftCliente.java` |
+| Pantalla de carga del juego, de día y de noche según el reloj del ordenador | `mod/.../cliente/PantallaCarga.java` y `mod/.../mixin/LoadingOverlayMixin.java`; el dibujo, `herramientas/generar_carga.py`, que con `--launcher .../public/img/apertura` escribe también el del final de la apertura del launcher. La regla de la hora está repetida en el launcher (`src/lib/daytime.ts`): cambia las dos a la vez |
 | Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |
 | Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
@@ -141,6 +147,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |
 | Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
 | Menú y guía de administración (`/admin`) y órdenes `/monedas ver, quitar, fijar` y `/parcela admin info, asignar, liberar` | `mod/.../juego/Administracion.java`. Sus botones no usan `RunCommand`: Minecraft pediría confirmación en cada clic por ser órdenes de administrador |
+| Permiso de administrador para construir y romper en cualquier lugar (`/construir`) | `mod/.../juego/Construir.java` |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
@@ -171,6 +178,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; como son obligatorios, no lo ve nadie. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
 - Nada que se ejecute en cada tick puede pedir un trozo sin cargar con `getChunk` o `getBlockState`: detiene a todo el servidor hasta generarlo. `StructureManagerMixin` y `PolymerImplUtilsMixin` evitan los dos casos de otros mods (parones medidos de 5,2 segundos). En código propio, `getChunkNow`.
 - `PlayerListMixin` frena los avisos de nombre de Solstice, que crecen con el cuadrado de los jugadores.
+- Los mapas de Xaero consultan internet mientras carga el juego y detienen la pantalla hasta recibir respuesta (de 1,3 a 1,6 segundos en las pruebas). `modpack/ajustes/config/xaero/lib/common.cfg` lo desactiva: solo se pierde el aviso de versiones nuevas de esos mods. No llega a quien ya tenga ese archivo, porque Configured Defaults no sustituye nada.
 - El aviso de `polydecorations:canvas_clone` en el registro es inofensivo: la receta para copiar lienzos funciona y solo queda fuera del autocompletado. También lo son los de «Reference map», `simibubi` y MineSkin.
 - Skyway deja 30 segundos para cerrar si no se le indica otra cosa: «Gracia de parada (s)» debe valer 120. Un corte en seco no borra el dueño ni las monedas, pero sí lo construido desde el último guardado. Si ocurre, el siguiente arranque lo avisa en el registro.
 - Los datos propios se escriben con `Archivos.escribir`, que nunca deja un archivo a medias.
