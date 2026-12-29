@@ -48,7 +48,7 @@ public final class Charla {
 		List<String> ropa;
 		String hola;
 		List<String> frases, manana, noche, lluvia, finde, parcela, sinparcela, racha, derrota, historia, fin;
-		List<String> regalo, celebra, celebraRacha, celebraSemana, celebraMes, despierta;
+		List<String> regalo, celebra, celebraRacha, celebraSemana, celebraMes;
 		/** Solo quien tiene puesto: frases cortas para la cabecera de su menú. */
 		List<String> tienda;
 	}
