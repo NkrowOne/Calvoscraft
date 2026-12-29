@@ -31,20 +31,40 @@ def cara(nombre, a, b, u, v):
     }[nombre], -1)
 
 
-def retrato(lado):
-    ejes = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/ivy.json").read_text())
-    escala = lado * 2 / ALTO
-    camara = giro("x", CABECEO) @ giro("y", GIRO)
-    puntos, colores = [], []
-    for pieza in PIEZAS:
-        modelo = json.loads((RES / f"models/item/ivy/{pieza}.json").read_text())
+class Foto:
+    """Lienzo cuadrado al que se añaden caras en unidades de modelo; al revelar, las de delante tapan a las de detrás."""
+
+    def __init__(self, lado, alto, corte, vuelta=GIRO, cabeceo=CABECEO):
+        self.lado, self.corte = lado, corte
+        self.escala = lado * 2 / alto
+        self.camara = giro("x", cabeceo) @ giro("y", vuelta)
+        self.puntos, self.colores = [], []
+
+    def cara(self, nombre, a, b, im, uv, matriz=np.eye(3), centro=np.zeros(3), sitio=np.zeros(3), tamano=1.0):
+        """Una cara de la caja a-b con el trozo uv (de 0 a 1) de im; gira sobre centro y después se escala y se lleva a su sitio."""
+        esquinas = cara(nombre, a, b, np.array([0.0, 1, 0]), np.array([0.0, 0, 1])) * tamano
+        nu, nv = (max(2, int(np.linalg.norm(esquinas[k] - esquinas[0]) * self.escala * 1.3)) for k in (1, 2))
+        v, u = np.meshgrid((np.arange(nv) + 0.5) / nv, (np.arange(nu) + 0.5) / nu, indexing="ij")
+        p = ((cara(nombre, a, b, u, v) - centro) @ matriz.T + centro) * tamano + sitio
+        u0, v0, u1, v1 = uv
+        tx = np.clip(((u0 + (u1 - u0) * u) * im.shape[1]).astype(int), 0, im.shape[1] - 1)
+        ty = np.clip(((v0 + (v1 - v0) * v) * im.shape[0]).astype(int), 0, im.shape[0] - 1)
+        color = im[ty, tx]
+        normal = self.camara @ matriz @ np.array({"north": (0, 0, -1), "south": (0, 0, 1), "east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}[nombre])
+        luz = 1.0 if abs(normal[2]) > 0.75 else 1.04 if normal[1] > 0.6 else 0.86
+        color = np.concatenate([np.minimum(255, color[..., :3] * luz), color[..., 3:]], -1)
+        bien = (color[..., 3] > 128) & (p[..., 1] > self.corte)
+        self.puntos.append(p[bien] @ self.camara.T)
+        self.colores.append(color[bien])
+
+    def modelo(self, ruta, sitio, tamano=1.0):
+        """Un modelo de objeto del paquete de recursos."""
+        modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
         texturas = modelo["textures"]
         while "parent" in modelo:
             modelo = json.loads((RES / f"models/{modelo['parent'].split(':')[1]}.json").read_text())
             texturas = modelo["textures"] | texturas
-        eje = np.array(ejes[pieza.split("_")[0] if pieza.startswith("cabeza") else pieza]) - 8
         for e in modelo["elements"]:
-            a, b = e["from"], e["to"]
             matriz, centro = np.eye(3), np.zeros(3)
             if "rotation" in e:
                 r = e["rotation"]
@@ -54,30 +74,27 @@ def retrato(lado):
                 im = np.asarray(Image.open(RES / f"textures/{texturas[c['texture'][1:]].split(':')[1]}.png").convert("RGBA")).astype(float)
                 if c["texture"] == "#cara":
                     im = im[:im.shape[1]]  # el primer fotograma: con los ojos abiertos
-                esquinas = cara(nombre, a, b, np.array([0.0, 1, 0]), np.array([0.0, 0, 1]))
-                nu, nv = (max(2, int(np.linalg.norm(esquinas[k] - esquinas[0]) * escala * 1.3)) for k in (1, 2))
-                v, u = np.meshgrid((np.arange(nv) + 0.5) / nv, (np.arange(nu) + 0.5) / nu, indexing="ij")
-                p = ((cara(nombre, a, b, u, v) - centro) @ matriz.T + centro + eje)
-                u0, v0, u1, v1 = c["uv"]
-                tx = np.clip(((u0 + (u1 - u0) * u) / 16 * im.shape[1]).astype(int), 0, im.shape[1] - 1)
-                ty = np.clip(((v0 + (v1 - v0) * v) / 16 * im.shape[0]).astype(int), 0, im.shape[0] - 1)
-                color = im[ty, tx]
-                normal = camara @ matriz @ np.array({"north": (0, 0, -1), "south": (0, 0, 1), "east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}[nombre])
-                luz = 1.0 if abs(normal[2]) > 0.75 else 1.04 if normal[1] > 0.6 else 0.86
-                color = np.concatenate([np.minimum(255, color[..., :3] * luz), color[..., 3:]], -1)
-                bien = (color[..., 3] > 128) & (p[..., 1] > CORTE)
-                puntos.append(p[bien] @ camara.T)
-                colores.append(color[bien])
-    puntos, colores = np.concatenate(puntos), np.concatenate(colores)
-    orden = np.argsort(-puntos[:, 2], kind="stable")  # la cara mira a z negativa: lo de atrás, primero
-    puntos, colores = puntos[orden], colores[orden]
-    n = lado * 2
-    x = (n / 2 - puntos[:, 0] * escala).astype(int)
-    y = (n - (puntos[:, 1] - puntos[:, 1].min()) * escala).astype(int) - 1
-    dentro = (x >= 0) & (x < n) & (y >= 0) & (y < n)
-    lienzo = np.zeros((n, n, 4), np.uint8)
-    lienzo[y[dentro], x[dentro]] = colores[dentro].round()
-    return Image.fromarray(lienzo, "RGBA").resize((lado, lado), Image.Resampling.LANCZOS)
+                self.cara(nombre, e["from"], e["to"], im, [q / 16 for q in c["uv"]], matriz, centro, sitio, tamano)
+
+    def revelar(self):
+        puntos, colores = np.concatenate(self.puntos), np.concatenate(self.colores)
+        orden = np.argsort(-puntos[:, 2], kind="stable")  # la cara mira a z negativa: lo de atrás, primero
+        puntos, colores = puntos[orden], colores[orden]
+        n = self.lado * 2
+        x = (n / 2 - puntos[:, 0] * self.escala).astype(int)
+        y = (n - (puntos[:, 1] - puntos[:, 1].min()) * self.escala).astype(int) - 1
+        dentro = (x >= 0) & (x < n) & (y >= 0) & (y < n)
+        lienzo = np.zeros((n, n, 4), np.uint8)
+        lienzo[y[dentro], x[dentro]] = colores[dentro].round()
+        return Image.fromarray(lienzo, "RGBA").resize((self.lado, self.lado), Image.Resampling.LANCZOS)
+
+
+def retrato(lado):
+    ejes = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/ivy.json").read_text())
+    foto = Foto(lado, ALTO, CORTE)
+    for pieza in PIEZAS:
+        foto.modelo(f"ivy/{pieza}", np.array(ejes[pieza.split("_")[0] if pieza.startswith("cabeza") else pieza]) - 8)
+    return foto.revelar()
 
 
 def main():
