@@ -7,16 +7,17 @@ import math
 from pathlib import Path
 
 import numpy as np
+from casas_de_muestra import construir
 from cine import a_imagen, cielo, desenfocar, fuerza_haces, pintar
 from crear_portada import AGUA, GLOBO, SALIDA, iluminar, leer_ciudad
 from PIL import Image
 from visor import preparar
 
-# haces: de dónde salen en la imagen, y su fuerza. quitar: lo que el launcher dibuja suelto o estorba.
+# haces: de dónde salen en la imagen, y su fuerza. quitar: lo que el launcher dibuja suelto o estorba. casas: con casas de ejemplo en las parcelas.
 MANANA = dict(hora="manana", haces=(0.02, -0.15, 0.62))
 VISTAS = {
     "ciudad": dict(pos=(0, 96, 62), giro=180, inclinacion=-7, apertura=62, quitar=[GLOBO], **MANANA),
-    "parcelas": dict(pos=(-104, 112, 0), giro=90, inclinacion=20, apertura=60, **MANANA),
+    "parcelas": dict(pos=(149, 97, 77), giro=133.5, inclinacion=18, apertura=60, casas=True, hora="tarde", haces=(0.02, -0.15, 0.62)),
     "calvos": dict(pos=(0, 90, -14), giro=0, inclinacion=-2, apertura=66, **MANANA),
     "noche": dict(pos=(0, 92, 56), giro=180, inclinacion=-6, apertura=62, quitar=[GLOBO], hora="noche", haces=(0.85, -0.15, 0.3)),
 }
@@ -50,7 +51,8 @@ def main():
     a.carpeta.mkdir(parents=True, exist_ok=True)
     W, paleta, origen = leer_ciudad()
     paleta = ["iron_bars" if e.startswith("iron_chain") else e for e in paleta]
-    datos, (luz, clase) = preparar(paleta), iluminar(W, paleta)
+    con_casas, paleta = construir(W, paleta, origen)
+    datos, luces = preparar(paleta), {}
     medida = tuple(n // 3 for n in MEDIDA) if a.prueba else MEDIDA
     media = tuple(n // 2 for n in medida)
     for nombre in a.nombres or VISTAS:
@@ -59,7 +61,11 @@ def main():
         F = np.array([-math.sin(y) * math.cos(i), -math.sin(i), math.cos(y) * math.cos(i)])
         R = np.array([-math.cos(y), 0.0, -math.sin(y)])
         camara = np.array(v["pos"], float) - origen, F, R, np.cross(R, F), math.tan(math.radians(v["apertura"]) / 2)
-        trozo = W.copy()
+        casas = v.get("casas", False)
+        trozo = (con_casas if casas else W).copy()
+        if casas not in luces:
+            luces[casas] = iluminar(trozo, paleta)
+        luz, clase = luces[casas]
         for q in v.get("quitar", ()):
             x0, y0, z0, x1, y1, z1 = np.array(q) - np.array(origen * 2)
             trozo[x0:x1, y0:y1, z0:z1] = paleta.index("air")
@@ -68,7 +74,7 @@ def main():
         capas = {"ciudad": a_imagen(ciudad), "cielo": fondo, "nubes": nubes}
         for n, ondas in enumerate(ONDAS):
             I = fuerza_haces(tapa, *v["haces"], ondas)
-            capa = np.ones((*I.shape, 4), np.float32) * np.array([*((1.0, 0.985, 0.94) if v["hora"] == "manana" else (0.72, 0.84, 1.0)), 1.0], np.float32)
+            capa = np.ones((*I.shape, 4), np.float32) * np.array([*((1.0, 0.985, 0.94) if v["hora"] != "noche" else (0.72, 0.84, 1.0)), 1.0], np.float32)
             capa[..., 3] = I
             capas[f"haces-{n + 1}"] = a_imagen(capa).resize(tuple(n // 3 for n in medida), Image.Resampling.LANCZOS)
         for capa, img in capas.items():

@@ -57,6 +57,7 @@ Las capturas del juego van en `publico/fotos/` y el nombre es el pie: `01-plaza-
 Lo demás sale de la ciudad real, sin abrir Minecraft:
 
 - `portada/crear_portada.py`: la portada, el cielo, el globo, la isla, la Calvomática y las parcelas. La luz, la niebla, los haces y las nubes se ajustan en `LUCES`, en `portada/cine.py`. Todas tardan unos 10 minutos; con `--prueba` salen pequeñas en uno.
+- `portada/crear_launcher.py`: los fondos del launcher, por capas. En «parcelas» añade las casas de ejemplo de `portada/casas_de_muestra.py`, que no existen en el juego.
 - `portada/dibujar_gorros.py`: los gorros, a partir de sus modelos. Sus nombres y frases están en `publico/web.js`.
 - `portada/dibujar_personajes.py`: Ivy, Nube y los vecinos, a partir de sus modelos y su ropa.
 
