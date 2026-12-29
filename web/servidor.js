@@ -47,7 +47,7 @@ for (const carpeta of ['', 'img', 'letras']) {
   for (const nombre of listar(path.join(PUBLICO, carpeta))) {
     const ruta = path.join(PUBLICO, carpeta, nombre);
     const tipo = TIPOS[path.extname(nombre).toLowerCase()];
-    if (!tipo || nombre === 'index.html' || !fs.statSync(ruta).isFile()) continue;
+    if (!tipo || nombre.endsWith('.html') || !fs.statSync(ruta).isFile()) continue;
     const url = path.posix.join('/', carpeta, nombre);
     huellas[url] = crypto.createHash('sha256').update(fs.readFileSync(ruta)).digest('hex').slice(0, 10);
     archivos.set(url, { ruta, tipo });
@@ -89,6 +89,7 @@ const manifiesto = paquete && JSON.stringify({
 
 // --- Página ------------------------------------------------------------------------------------------------
 const plantilla = fs.readFileSync(path.join(PUBLICO, 'index.html'), 'utf8');
+const plantillaAyuda = fs.readFileSync(path.join(PUBLICO, 'ayuda.html'), 'utf8');
 const bedrock = process.env.BEDROCK_DIRECCION;
 
 function galeria(fotos) {
@@ -100,7 +101,7 @@ function galeria(fotos) {
   }).join('\n');
 }
 
-function componer(todas) {
+function componer(todas, base = plantilla) {
   // Las que ya salen en la página no se repiten en la galería.
   const fotos = todas.filter((f) => !plantilla.includes('/fotos/' + f));
   const partes = { bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
@@ -123,7 +124,7 @@ function componer(todas) {
     FOTOS: galeria(fotos),
   };
   const elegir = (texto) => texto.replace(/<!--si:([\w-]+)-->([\s\S]*?)<!--fin:\1-->/g, (_, parte, dentro) => (partes[parte] ? elegir(dentro) : ''));
-  let html = elegir(plantilla);
+  let html = elegir(base);
   html = html.replace(/\{\{(\w+)\}\}/g, (_, clave) => valores[clave]);
   return comprimir(TIPOS['.html'], conHuella(html));
 }
@@ -142,6 +143,7 @@ function portada() {
   return pagina;
 }
 portada();
+const ayuda = componer([], plantillaAyuda);
 
 // --- Respuestas --------------------------------------------------------------------------------------------
 function enviar(req, res, codigo, cabeceras, cuerpo) {
@@ -182,6 +184,7 @@ const servidor = http.createServer(async (req, res) => {
     return noEsta(req, res);
   }
   if (url === '/') return enviarTexto(req, res, portada(), 'no-cache');
+  if (url === '/ayuda') return enviarTexto(req, res, ayuda, 'no-cache');
   if (url === '/salud') return enviar(req, res, 200, { 'Content-Type': TIPOS['.txt'] }, 'bien');
   if (url === '/api/estado') {
     return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-store' }, JSON.stringify(await estado()));

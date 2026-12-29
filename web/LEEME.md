@@ -1,6 +1,6 @@
 # Web de CalvosCraft
 
-Página única con servidor Node propio, sin dependencias. Va como servicio aparte del servidor de Minecraft.
+Portada y guía de juego (`/ayuda`), con servidor Node propio y sin dependencias. Va como servicio aparte del servidor de Minecraft.
 
 ## Ponerla en marcha
 
@@ -32,6 +32,14 @@ La descarga en ZIP lleva el programa, el paquete y `leeme.txt` con los datos de 
 La web pregunta cuánta gente hay sin que haya que configurar nada. Desde dentro de un contenedor a veces no se llega a la dirección pública de la propia máquina, así que prueba por orden `MC_DIRECCION`, `DIRECCION`, la propia máquina en el 25565 y los nombres internos habituales (`calvoscraft`, `minecraft`, `juego` y `servidor`, también con `.railway.internal`). Se queda con la que contesta y la escribe en el registro.
 
 Si no contesta ninguna no enseña nada. Solo dice que está apagado cuando antes contestaba y ha fallado dos veces seguidas.
+
+## Guía de juego
+
+Está en `publico/ayuda.html`. Cada capítulo es un `<article class="capitulo">`; el índice, el orden y los botones «Anterior» y «Siguiente» se crean a partir de ellos.
+
+Para añadir un capítulo, copia un artículo, cambia su `id` y colócalo junto a los de su `data-grupo`. Lo que solo valga para una edición lleva la clase `solo-java` o `solo-bedrock`. Las fotos van en `publico/img/`, con el prefijo `ayuda-`, en formato webp de 1120 × 630.
+
+Explica solo lo que ya está en el juego. Si cambian los precios, los comandos o las teclas, actualízala.
 
 ## Imágenes
 
