@@ -167,7 +167,8 @@ final class Puestos {
 		}
 		int cobra = v.precio - v.precio * COMISION / 100;
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(v.dueno);
-		Parcelas.pagar(j.getUUID(), v.precio);
+		Parcelas.anotar("Comisión entre jugadores", cobra - v.precio);
+		Parcelas.pagar(j.getUUID(), v.precio, null);
 		Parcelas.cambiar(v.dueno, c -> {
 			c.monedas += cobra;
 			c.ventas += otro == null ? cobra : 0;

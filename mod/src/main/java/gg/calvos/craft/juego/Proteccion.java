@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.ciudad.GranCalva;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
@@ -264,6 +265,12 @@ public final class Proteccion {
 			if (e.entityTags().contains(Noria.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Noria.subir(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
+			if (e.entityTags().contains(GranCalva.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					MenuMonedas.obra(sp);
 				}
 				return InteractionResult.SUCCESS;
 			}

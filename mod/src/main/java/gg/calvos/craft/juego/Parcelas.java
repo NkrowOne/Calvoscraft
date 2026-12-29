@@ -83,6 +83,18 @@ public final class Parcelas {
 		/** Cuándo se ve el avance en pantalla, y los primeros pasos de quien llega nuevo (ver Seguimiento). */
 		public int avanceVisto;
 		public int guia;
+		/** Si ha ampliado el baúl (ver Baul). */
+		public boolean baul;
+		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
+		public Set<String> entradas = new TreeSet<>();
+		public String entrada;
+		public Set<String> titulos = new TreeSet<>();
+		public String titulo;
+		/** Monedas aportadas a la obra de la ciudad. */
+		public int aportado;
+		/** Monedas que otros le han regalado en {@link #diaRecibo}. */
+		public int recibidas;
+		public long diaRecibo;
 	}
 
 	private static final class Datos {
@@ -97,10 +109,15 @@ public final class Parcelas {
 		List<Long> salidas = new ArrayList<>();
 		/** Lo que hay a la venta entre jugadores, de lo más antiguo a lo más nuevo. */
 		List<Puestos.Venta> ventas = new ArrayList<>();
+		/** Monedas que nacen y desaparecen cada semana, por motivos; la clave es el día en que empieza. */
+		TreeMap<Long, Map<String, Integer>> semanas = new TreeMap<>();
+		Monumento.Estado monumento = new Monumento.Estado();
 	}
 
 	private static Datos datos = new Datos();
 	private static final int COPIAS = 14;
+	/** Semanas de recuento de monedas que se conservan. */
+	private static final int SEMANAS = 12;
 	private static Path archivo;
 
 	private Parcelas() {
@@ -313,7 +330,17 @@ public final class Parcelas {
 		return c.diaEnvio == Economia.hoy() ? c.enviadas : 0;
 	}
 
-	static void apuntarEnvio(UUID id, int n) {
+	static int recibidoHoy(UUID id) {
+		Cuenta c = cuenta(id);
+		return c.diaRecibo == Economia.hoy() ? c.recibidas : 0;
+	}
+
+	static void apuntarEnvio(UUID id, UUID para, int n) {
+		int tenia = recibidoHoy(para);
+		cambiar(para, c -> {
+			c.recibidas = tenia + n;
+			c.diaRecibo = Economia.hoy();
+		});
 		int antes = enviadoHoy(id);
 		cambiar(id, c -> {
 			c.enviadas = antes + n;
@@ -322,12 +349,43 @@ public final class Parcelas {
 	}
 
 	/** Cobra si hay bastante; si no, no toca nada. */
-	public static boolean pagar(UUID id, int precio) {
+	public static boolean pagar(UUID id, int precio, String destino) {
 		if (cuenta(id).monedas < precio) {
 			return false;
 		}
+		anotar(destino, -precio);
 		cambiar(id, c -> c.monedas -= precio);
 		return true;
+	}
+
+	/** Para el recuento semanal: positivas las que se crean y negativas las que desaparecen. Lo que va de un jugador a otro no se anota. Se guarda con el siguiente cambio. */
+	static void anotar(String motivo, int monedas) {
+		if (motivo != null && monedas != 0) {
+			datos.semanas.computeIfAbsent(Economia.semana(), k -> new TreeMap<>()).merge(motivo, monedas, Integer::sum);
+			while (datos.semanas.size() > SEMANAS) {
+				datos.semanas.pollFirstEntry();
+			}
+		}
+	}
+
+	/** Lo anotado esa semana, contando hacia atrás desde la de hoy. */
+	static Map<String, Integer> semana(int hace) {
+		return datos.semanas.getOrDefault(Economia.semana() - 7L * hace, Map.of());
+	}
+
+	static Monumento.Estado monumento() {
+		return datos.monumento;
+	}
+
+	/** Cuántos han recogido el regalo diario en los últimos siete días. */
+	static int activos() {
+		return (int) datos.cuentas.values().stream().filter(c -> c.dia > Economia.hoy() - 7).count();
+	}
+
+	/** Quienes más han aportado a la obra de la ciudad, de más a menos. */
+	static List<Map.Entry<UUID, Integer>> mecenas(int cuantos) {
+		return datos.cuentas.entrySet().stream().filter(e -> e.getValue().aportado > 0).map(e -> Map.entry(e.getKey(), e.getValue().aportado))
+			.sorted(Map.Entry.<UUID, Integer>comparingByValue().reversed()).limit(cuantos).toList();
 	}
 
 	static boolean salaDeEspera(String version) {

@@ -40,6 +40,11 @@ public final class Economia {
 		return LocalDate.now(ZONA).toEpochDay();
 	}
 
+	/** El lunes de esta semana. */
+	static long semana() {
+		return hoy() - Math.floorMod(hoy() + 3, 7);
+	}
+
 	static boolean veterano(ServerPlayer j) {
 		return j.getStats().getValue(Stats.CUSTOM, Stats.PLAY_TIME) >= HORAS * 60 * 60 * 20;
 	}
@@ -101,6 +106,7 @@ public final class Economia {
 			c.racha = dia;
 			c.mejorRacha = Math.max(c.mejorRacha, dia);
 			c.monedas += r.monedas;
+			Parcelas.anotar("Regalo diario", r.monedas);
 			c.fichas += r.fichas;
 		});
 		boolean suelo = false;

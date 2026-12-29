@@ -1,0 +1,213 @@
+package gg.calvos.craft.ciudad;
+
+import com.google.gson.JsonObject;
+import com.mojang.math.Transformation;
+import eu.pb4.polymer.core.api.block.PolymerBlock;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Monumento;
+import gg.calvos.craft.juego.Texto;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Brightness;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * La obra de la ciudad, tal como se ve: un modelo por fase (herramientas/generar_monumento.py), la placa con los nombres y el cartel de lo que falta.
+ * Debajo hay bloques propios para que no se atraviese: con los gráficos del servidor son invisibles y, sin ellos, forman un busto sencillo.
+ * El lugar está en monumento.json. Va aparte del dibujo de la ciudad porque cambia según lo que aportan los jugadores (ver Monumento).
+ */
+public final class GranCalva {
+	public static final String ETIQUETA = "calvoscraft_monumento";
+	private static final JsonObject SITIO = Boceto.json("monumento.json");
+	private static final int X = SITIO.get("x").getAsInt(), Y = SITIO.get("y").getAsInt(), Z = SITIO.get("z").getAsInt();
+	/** Lo que se amplía el modelo, y a qué altura queda su centro. Son medidas de herramientas/generar_monumento.py. */
+	private static final float ESCALA = 4, CENTRO = 6;
+	private static final int MITAD = 6, ALTO = 13;
+	private static final Brightness TARDE = new Brightness(11, 15), PLENA = new Brightness(15, 15);
+
+	private static Block bloque;
+	private static Adorno.Figura figura;
+	private static Display.TextDisplay placa, cartel;
+
+	private GranCalva() {
+	}
+
+	public static void registrar() {
+		ResourceKey<Block> clave = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "obra"));
+		bloque = Registry.register(BuiltInRegistries.BLOCK, clave, new Macizo(BlockBehaviour.Properties.of().setId(clave).noOcclusion().noLootTable().strength(-1, 3600000)));
+	}
+
+	static void preparar(ServerLevel nivel) {
+		Vida.poner(X, Y + CENTRO, Z, () -> {
+			colocar(nivel, Monumento.fase());
+			figura = new Adorno.Figura(nivel, modelo(), Adorno::conGraficos);
+			figura.setTransformation(Adorno.forma(0, 0, 0, new Quaternionf(), ESCALA));
+			figura.setBrightnessOverride(TARDE);
+			figura.setViewRange(3);
+			return figura;
+		});
+		Vida.poner(X, Y + 1.12, Z - 2.52, () -> placa = letras(nivel, nombres(), 0.62F, false));
+		Vida.poner(X, Y + 3.7, Z - 6.4, () -> cartel = letras(nivel, avance(), 1.05F, true));
+		Vida.poner(X, Y, Z, () -> new Adorno.Zona(nivel, 7, 3.4F, ETIQUETA));
+	}
+
+	private static String modelo() {
+		return "monumento/fase" + Monumento.fase();
+	}
+
+	private static Display.TextDisplay letras(ServerLevel nivel, Component texto, float tamano, boolean gira) {
+		Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
+		t.setText(texto);
+		t.setLineWidth(1000);
+		t.setBackgroundColor(gira ? 0xD01E1A2C : 0);
+		t.setFlags(Display.TextDisplay.FLAG_SHADOW);
+		t.setBrightnessOverride(PLENA);
+		t.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
+		t.setViewRange(gira ? 0.9F : 0.5F);
+		if (gira) {
+			t.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
+		} else {
+			t.setYRot(180);
+		}
+		return t;
+	}
+
+	/** La placa del pedestal, que existe desde la segunda fase: quienes más han aportado. */
+	private static Component nombres() {
+		if (Monumento.fase() < 2) {
+			return Component.empty();
+		}
+		List<String> l = new ArrayList<>(Monumento.mecenas(5));
+		String todos = l.isEmpty() ? "&fAquí aparecerán los nombres\n&fde quienes más aporten" : "&f" + String.join("\n&f", l);
+		return Texto.de("&6&lLA GRAN CALVA\n" + todos);
+	}
+
+	private static Component avance() {
+		return Texto.de(" &6&lLa Gran Calva \n" + (Monumento.terminada() ? " &fObra terminada gracias a la ciudad " : " &fFase " + (Monumento.fase() + 1) + " de " + Monumento.FASES + " · &e" + Monumento.lleva() + " de " + Monumento.meta() + " monedas \n &7Clic derecho en la obra para aportar "));
+	}
+
+	/** Pone al día lo que se ve. @param estreno si acaba de completarse una fase */
+	public static void actualizar(ServerLevel nivel, boolean estreno) {
+		if (viva(placa)) {
+			placa.setText(nombres());
+		}
+		if (viva(cartel)) {
+			cartel.setText(avance());
+		}
+		if (!estreno || !viva(figura)) {
+			return;
+		}
+		colocar(nivel, Monumento.fase());
+		figura.modelo(modelo());
+		for (int i = 0; i < 6; i++) {
+			double a = i * Math.TAU / 6;
+			nivel.sendParticles(ParticleTypes.FIREWORK, X + 5 * Math.cos(a), Y + 5 + i, Z + 5 * Math.sin(a), 60, 0.2, 0.2, 0.2, 0.2);
+		}
+		nivel.sendParticles(ParticleTypes.POOF, X, Y + 5, Z, 120, 2.6, 3.4, 2.6, 0.04);
+		nivel.playSound(null, BlockPos.containing(X, Y + 4, Z), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.BLOCKS, 2, 1);
+		nivel.playSound(null, BlockPos.containing(X, Y + 4, Z), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1, 0.9F);
+	}
+
+	private static boolean viva(Entity e) {
+		return e != null && !e.isRemoved();
+	}
+
+	// --- Los bloques -------------------------------------------------------------------------------------
+
+	/** Solo ocupa aire: si el dibujo de la ciudad puso algo ahí, se respeta. */
+	private static void colocar(ServerLevel nivel, int fase) {
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		for (int y = 0; y < ALTO; y++) {
+			for (int x = -MITAD; x < MITAD; x++) {
+				for (int z = -MITAD; z < MITAD; z++) {
+					Material m = material(fase, x, y, z);
+					BlockState hay = nivel.getBlockState(p.set(X + x, Y + y, Z + z));
+					BlockState toca = m == null ? Blocks.AIR.defaultBlockState() : bloque.defaultBlockState().setValue(Macizo.MATERIAL, m);
+					if (hay != toca && (hay.isAir() || hay.is(bloque))) {
+						nivel.setBlock(p, toca, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					}
+				}
+			}
+		}
+	}
+
+	private static Material material(int fase, int x, int y, int z) {
+		// Distancia al centro por cada lado: 1, 2, 3…
+		int a = x < 0 ? -x : x + 1, b = z < 0 ? -z : z + 1;
+		Material busto = fase == Monumento.FASES ? Material.ORO : Material.YESO;
+		if (y < 3) {
+			boolean dentro = a <= (y == 0 ? 3 : 2) && b <= (y == 0 ? 3 : 2);
+			return !dentro || fase == 0 || fase == 1 && y == 2 ? null : fase == 1 ? Material.PIEDRA : Material.MARMOL;
+		}
+		if (y < 6) {
+			return fase >= 3 && a <= (y == 5 ? 1 : 2) && b == 1 ? busto : null;
+		}
+		if (fase < 4 || y > 11 || a > (y == 11 ? 1 : 2) || b > (y == 11 ? 1 : 2)) {
+			return null;
+		}
+		return z == -2 && (y == 9 && a == 2 || y == 7 && a == 1) ? Material.CARA : busto;
+	}
+
+	/** El bloque normal que ve en su lugar quien no tiene los gráficos. */
+	static String normal(BlockState b) {
+		return b.getValue(Macizo.MATERIAL).normal;
+	}
+
+	private enum Material implements StringRepresentable {
+		PIEDRA("stone_bricks"), MARMOL("quartz_block"), YESO("white_concrete"), ORO("gold_block"), CARA("black_concrete");
+
+		final String normal;
+
+		Material(String normal) {
+			this.normal = normal;
+		}
+
+		@Override
+		public String getSerializedName() {
+			return this.name().toLowerCase(Locale.ROOT);
+		}
+	}
+
+	private static final class Macizo extends Block implements PolymerBlock {
+		static final EnumProperty<Material> MATERIAL = EnumProperty.create("material", Material.class);
+
+		Macizo(Properties p) {
+			super(p);
+			this.registerDefaultState(this.defaultBlockState().setValue(MATERIAL, Material.PIEDRA));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+			b.add(MATERIAL);
+		}
+
+		@Override
+		public BlockState getPolymerBlockState(BlockState estado, PacketContext quien) {
+			return Blocks.BARRIER.defaultBlockState();
+		}
+	}
+}

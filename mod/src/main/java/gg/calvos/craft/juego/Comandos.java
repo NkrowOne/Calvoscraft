@@ -28,6 +28,8 @@ import net.minecraft.world.level.Level;
 
 public final class Comandos {
 	private static final int ENVIAR_AL_DIA = 500;
+	/** Lo que se puede recibir de otros en un día: así no compensa juntar en una cuenta las monedas de muchas. */
+	private static final int RECIBIR_AL_DIA = 1000;
 	private static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(), b);
 
 	@FunctionalInterface
@@ -98,7 +100,11 @@ public final class Comandos {
 		var cuantas = IntegerArgumentType.integer(1, 1_000_000);
 		d.register(
 			literal("monedas")
-				.executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fTienes &e" + Parcelas.cuenta(j.getUUID()).monedas + " monedas"))))
+				.executes(c -> con(c, (j, x) -> MenuMonedas.abrir(j)))
+				.then(
+					literal("semana").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.executes(c -> semana(c, 0)).then(argument("hace", IntegerArgumentType.integer(0, 11)).executes(c -> semana(c, IntegerArgumentType.getInteger(c, "hace"))))
+				)
 				.then(literal("enviar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).then(argument("cuantas", cuantas).executes(c -> con(c, Comandos::enviar)))))
 				.then(
 					literal("dar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -202,7 +208,7 @@ public final class Comandos {
 			return;
 		}
 		String pega = Parcelas.pega(j.getUUID(), p);
-		if (pega != null || !Parcelas.pagar(j.getUUID(), p.tamano().precio)) {
+		if (pega != null || !Parcelas.pagar(j.getUUID(), p.tamano().precio, "Parcelas")) {
 			j.sendSystemMessage(Texto.aviso(pega));
 			return;
 		}
@@ -236,11 +242,16 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso("&fPuedes enviar hasta &e" + ENVIAR_AL_DIA + " monedas &fal día. Hoy puedes enviar &e" + (ENVIAR_AL_DIA - hoy) + " más&f."));
 			return;
 		}
-		if (!Parcelas.pagar(j.getUUID(), n)) {
+		int suyas = RECIBIR_AL_DIA - Parcelas.recibidoHoy(id);
+		if (n > suyas) {
+			j.sendSystemMessage(Texto.aviso("&fCada jugador puede recibir hasta &e" + RECIBIR_AL_DIA + " monedas &fal día. " + Parcelas.nombre(id) + (suyas <= 0 ? " ya ha llegado al límite de hoy." : " aún puede recibir &e" + suyas + "&f.")));
+			return;
+		}
+		if (!Parcelas.pagar(j.getUUID(), n, null)) {
 			j.sendSystemMessage(Texto.aviso("&cNo tienes monedas suficientes."));
 			return;
 		}
-		Parcelas.apuntarEnvio(j.getUUID(), n);
+		Parcelas.apuntarEnvio(j.getUUID(), id, n);
 		ingresar(id, n, j.getGameProfile().name());
 		j.sendSystemMessage(Texto.aviso("&fHas enviado &e" + n + " monedas &fa " + Parcelas.nombre(id)));
 	}
@@ -253,6 +264,18 @@ public final class Comandos {
 		}
 	}
 
+	/** Cuántas monedas se han creado y gastado esa semana, por motivos: si se crean muchas más de las que se gastan, dejan de valer. */
+	private static int semana(CommandContext<CommandSourceStack> c, int hace) {
+		var todo = Parcelas.semana(hace);
+		int creadas = todo.values().stream().filter(n -> n > 0).mapToInt(n -> n).sum(), gastadas = -todo.values().stream().filter(n -> n < 0).mapToInt(n -> n).sum();
+		StringBuilder s = new StringBuilder("&fMonedas " + (hace == 0 ? "de esta semana" : hace == 1 ? "de la semana pasada" : "de hace " + hace + " semanas"));
+		s.append("\n&aCreadas: &f").append(creadas).append("  &cGastadas: &f").append(gastadas).append("  &eDiferencia: &f").append(creadas - gastadas);
+		todo.entrySet().stream().sorted((a, b) -> Math.abs(b.getValue()) - Math.abs(a.getValue()))
+			.forEach(e -> s.append(e.getValue() > 0 ? "\n&a+" : "\n&c").append(e.getValue()).append(" &7").append(e.getKey()));
+		c.getSource().sendSuccess(() -> Texto.aviso(s.toString()), false);
+		return 1;
+	}
+
 	private static int regalar(CommandContext<CommandSourceStack> c) {
 		UUID id = Parcelas.buscar(StringArgumentType.getString(c, "jugador"));
 		if (id == null) {
@@ -260,6 +283,7 @@ public final class Comandos {
 			return 0;
 		}
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
+		Parcelas.anotar("Entregadas por administradores", n);
 		ingresar(id, n, "El servidor");
 		c.getSource().sendSuccess(() -> Texto.aviso("&a" + n + " monedas para " + Parcelas.nombre(id)), true);
 		return 1;
