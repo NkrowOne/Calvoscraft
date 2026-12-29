@@ -151,6 +151,8 @@ function componer(todas, base = plantilla) {
     WEB: escapar(WEB),
     FOTOS: galeria(fotos),
   };
+  // Un nombre tan largo solo se parte por sus separaciones, nunca por mitad de una palabra
+  valores.LAUNCHER_ARCHIVO_PARTIDO = valores.LAUNCHER_ARCHIVO.replace(/[_-]|\.(?=[A-Z])/g, '$&<wbr>');
   const elegir = (texto) => texto.replace(/<!--si:([\w-]+)-->([\s\S]*?)<!--fin:\1-->/g, (_, parte, dentro) => (partes[parte] ? elegir(dentro) : ''));
   let html = elegir(base);
   html = html.replace(/\{\{(\w+)\}\}/g, (_, clave) => valores[clave]);
