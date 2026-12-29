@@ -19,7 +19,8 @@ public final class Rehechos {
 
 	public static void registrar() {
 		PlayerBlockBreakEvents.AFTER.register((nivel, j, pos, estado, be) -> {
-			if (j instanceof ServerPlayer sp && PUESTOS.remove(GlobalPos.of(nivel.dimension(), pos.immutable()))) {
+			// En creativo, o sin la herramienta adecuada, la estadística no sube y no hay nada que descontar.
+			if (j instanceof ServerPlayer sp && PUESTOS.remove(GlobalPos.of(nivel.dimension(), pos.immutable())) && !sp.hasInfiniteMaterials() && sp.hasCorrectToolForDrops(estado)) {
 				Encargos.rehecho(sp, estado.getBlock());
 			}
 		});

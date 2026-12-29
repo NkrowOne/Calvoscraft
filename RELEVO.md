@@ -52,7 +52,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Margen**: puedes asomarte 5 bloques fuera de la parcela, aunque solo se construye dentro. Más lejos, una línea discreta sobre la barra de objetos cuenta 6 segundos para volver antes de pasar a supervivencia. Al teletransportarte o cruzar la muralla, pasas en el acto. En la ciudad no hay daño por caída.
 - Lo guardado va en el archivo de cada jugador, no en el bloque: si el servidor se corta, al volver a entrar se devuelve sin perder ni duplicar nada. `/baul` es otra cosa: el cofre personal.
 - Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón. Los cofres de la parcela no dan nada a quien está en supervivencia.
-- **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
+- **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, o 108 en tres páginas para quien lo amplía por 2500 monedas, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
 - Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
 
@@ -73,7 +73,11 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas jugadas.
 - Lo que cuesta 200 o más pide un segundo clic.
 - El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
-- Enviar monedas pide 3 horas jugadas y no pasa de 500 al día, para que las cuentas de usar y tirar no sirvan.
+- Enviar monedas pide 3 horas jugadas y no pasa de 500 al día; cada jugador recibe como mucho 1000 al día. Así las cuentas de usar y tirar no sirven.
+- `/monedas` abre **Tus monedas**: baúl ampliado (2500), seis entradas de parcela (de 800 a 2500, valen para todas las del jugador), seis títulos para el chat (500) y la Gran Calva. Desde 200 monedas pide un segundo clic. Nada da ventaja en los combates.
+- **La Gran Calva**: estatua de la ciudad en cinco fases, que se pagan entre todos. Cada fase pide 1000 monedas por jugador activo esa semana (mínimo 3000), fijadas al empezarla. La placa muestra a los cinco que más han aportado.
+- `/monedas semana [hace]` (administradores): monedas creadas y gastadas por motivos, hasta 12 semanas. Sirve para ver si sobran monedas.
+- En los encargos de talar y extraer no cuentan los bloques que ha colocado un jugador (los últimos 40 000, hasta reiniciar).
 
 **Misiones**
 - Una a la vez y dos capítulos al día. Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
@@ -124,6 +128,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
 | El menú de una misión, su recibo y la libreta | `herramientas/generar_menu_misiones.py` los dibuja y `mod/.../juego/MenuMisiones.java` les da vida |
 | La línea de seguimiento y los primeros pasos | `mod/.../juego/Seguimiento.java` |
+| Usos de las monedas | `MenuMonedas.java` (dibujo: `herramientas/generar_menu_monedas.py`), `Caprichos.java` (entradas y títulos, con sus precios) y `Baul.java`. La estatua: `Monumento.java` (fases y metas), `ciudad/GranCalva.java` (lo que se ve), `herramientas/generar_monumento.py` (modelos) y `monumento.json` (el sitio). El título sale en el chat con la variable propia de `servidor/config/solstice/config.conf` |
 | Lo que dicen Ivy y los vecinos | `vecinos.json` (al hacerles clic y al completar cada capítulo) y `misiones.json` (lo que piden y responden), en `mod/src/main/resources/calvoscraft`. Muy malhablados: Maruja, Anselmo, Iker y Nuria. Pícaros y con tacos: Paco, Toño y Fermín. Pura parece un encanto hasta que suelta uno. Doble sentido casi sin tacos: Remedios y Candela. Finos e irónicos: Ivy, Chema, Lucía, Berto y Gus. Se meten entre ellos, nunca con el jugador ni con colectivos |
 | Cómo se ven los gorros de los vecinos en el inventario | `herramientas/colocar_gorros.py` |
 | Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |
