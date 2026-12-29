@@ -33,7 +33,7 @@ public final class Globo {
 	private static final int NOMBRES = 27;
 	private static final int COLOR = 0x1E1A2C;
 	private static final int OPACO = 0xDC;
-	private static final int SUAVE = 0x8C;
+	private static final int SUAVE = 0xB8;
 	private static final Style FUENTE = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("calvoscraft", "globo"))).withColor(COLOR);
 
 	private final List<Adorno.Letrero> letreros = new ArrayList<>();
@@ -79,7 +79,11 @@ public final class Globo {
 
 	/** Un aviso que ve todo el mundo, con los colores de {@link Texto} y las líneas ya partidas. */
 	public static Globo aviso(ServerLevel nivel, String texto, float tamano) {
-		return new Globo(nivel, List.of(texto.split("\n")), Texto.de(texto), tamano, 0, false, j -> true, true);
+		return aviso(nivel, texto, tamano, j -> true);
+	}
+
+	static Globo aviso(ServerLevel nivel, String texto, float tamano, Predicate<ServerPlayer> ve) {
+		return new Globo(nivel, List.of(texto.split("\n")), Texto.de(texto), tamano, 0, false, ve, true);
 	}
 
 	List<Adorno.Letrero> piezas() {
@@ -131,7 +135,7 @@ public final class Globo {
 	// --- Medidas ---------------------------------------------------------------------------------------
 
 	/** Lo que mide un texto con la letra del juego. */
-	private static int medir(String texto) {
+	public static int medir(String texto) {
 		int ancho = 0;
 		boolean negrita = false;
 		for (int i = 0; i < texto.length(); i++) {

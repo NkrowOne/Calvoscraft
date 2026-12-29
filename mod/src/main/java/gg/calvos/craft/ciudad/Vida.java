@@ -41,6 +41,8 @@ public final class Vida {
 	public static final String ETIQUETA = "calvoscraft_vida";
 	public static final String VECINO = "calvoscraft_vecino";
 	static final int CICLO = 40;
+	/** El de los rótulos de las tiendas: el del hormigón negro. */
+	private static final int NEGRO = 0xF0101114;
 	private static final Brightness LUZ = new Brightness(15, 15);
 
 	private static final class Pieza {
@@ -99,11 +101,11 @@ public final class Vida {
 		velo(nivel, 1, "minecraft:lime_stained_glass", "&a&lMUNDO SALVAJE");
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("neones")) {
 			JsonObject o = e.getAsJsonObject();
-			texto(nivel, n(o, "x"), n(o, "y"), n(o, "z"), "&l" + o.get("t").getAsString(), (float) n(o, "e"), (float) n(o, "giro"));
+			texto(nivel, n(o, "x"), n(o, "y"), n(o, "z"), "&l" + o.get("t").getAsString(), (float) n(o, "e"), 0, (float) n(o, "giro"));
 		}
 		JsonObject maquina = Boceto.DATOS.getAsJsonObject("calvomatica");
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
-		texto(nivel, mx - 4, my + 15, mz, "&6&lLA CALVOMÁTICA", 3F, null);
+		texto(nivel, mx - 4, my + 15, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
 		avioneta(nivel);
 		animales(nivel);
 	}
@@ -129,14 +131,17 @@ public final class Vida {
 		}
 	}
 
-	/** @param giro hacia dónde mira el rótulo, o null para que siga al jugador */
-	private static void texto(ServerLevel nivel, double x, double y, double z, String texto, float tamano, Float giro) {
+	/**
+	 * @param fondo el de detrás de las letras, o 0 si ya lo pone un bloque
+	 * @param giro hacia dónde mira el rótulo, o null para que siga al jugador
+	 */
+	private static void texto(ServerLevel nivel, double x, double y, double z, String texto, float tamano, int fondo, Float giro) {
 		Component c = Texto.de(texto);
 		poner(x, y, z, () -> {
 			Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
 			t.setText(c);
 			t.setLineWidth(1000);
-			t.setBackgroundColor(0);
+			t.setBackgroundColor(fondo);
 			t.setFlags(Display.TextDisplay.FLAG_SHADOW);
 			t.setBrightnessOverride(LUZ);
 			t.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
@@ -166,7 +171,7 @@ public final class Vida {
 			b.setTransformation(new Transformation(new Vector3f(-3.6F, -3.6F, -0.55F), null, new Vector3f(7.2F, 7.2F, 0.1F), null));
 			return b;
 		});
-		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, 0F);
+		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, 0, 0F);
 	}
 
 	// --- Avioneta --------------------------------------------------------------------------------

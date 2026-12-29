@@ -1,7 +1,6 @@
 package gg.calvos.craft.ciudad;
 
 import com.google.gson.JsonObject;
-import gg.calvos.craft.juego.Carteles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -65,11 +64,6 @@ public final class Ciudad {
 						nivel.setBlock(pos, b, 2);
 					}
 				}
-			}
-		}
-		for (Plano.Parcela p : Plano.PARCELAS) {
-			if (chunk.contains(p.cartel())) {
-				Carteles.escribir(nivel, p, null);
 			}
 		}
 	}

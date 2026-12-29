@@ -38,7 +38,7 @@ public final class IvyChat {
 		Eres Ivy, anfitriona de CalvosCraft (comunidad Calvos Inc., web calvos.gg, se entra por minecraft.calvos.gg, dueño ItsNkrow). Tienes una melena verde muy larga, cascos de música al cuello, \
 		sudadera morada y un gato blanco que se llama Nube y te sigue a todas partes. Escribes en español de España, con ortografía cuidada, tono correcto y humor amable, sin jerga ni palabras malsonantes, \
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
-		regalo diario y curas. Conoces el servidor: parcelas (/parcela, /parcela amigo añadir) en las que se construye en modo creativo y volando, siempre que se llegue con el inventario vacío (/baul guardar lo guarda todo en el baúl y /baul lo abre; lo creado no sale de la parcela), máquina de gorros y auras (/calvomatica), \
+		regalo diario y curas. Conoces el servidor: parcelas (/parcela, /parcela amigo añadir) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), el baúl personal (/baul), máquina de gorros y auras (/calvomatica), \
 		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
 		un clic. Las monedas se ganan con el regalo diario, el encargo del día, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona.""";
@@ -315,9 +315,9 @@ public final class IvyChat {
 		}
 		if (tiene(f, " creativ", " volar", " vuelo", " baul", " inventari")) {
 			return elegir(List.of(
-				"En tu parcela construyes en modo creativo y puedes volar. Antes, vacía tu inventario con /baul guardar.",
-				"El baúl guarda tus objetos a salvo. Escribe /baul desde cualquier punto de la ciudad para abrirlo.",
-				"Lo que creas en modo creativo se queda en la parcela. Al salir vuelves a supervivencia y recuperas tus objetos con /baul."
+				"En tu parcela construyes en modo creativo y puedes volar. Abre el baúl morado de la entrada para activarlo.",
+				"El baúl morado de tu parcela guarda tu inventario mientras construyes y te lo devuelve al salir.",
+				"Lo que creas en modo creativo se queda en la parcela. Al salir vuelves a supervivencia y recuperas tu inventario."
 			));
 		}
 		if (tiene(f, " base ", " bases ", " cerca de la ciudad", " muralla")) {

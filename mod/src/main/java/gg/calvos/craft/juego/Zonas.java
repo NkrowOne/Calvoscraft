@@ -98,7 +98,7 @@ public final class Zonas {
 		if (t == null) {
 			// Solo se ofrece la que de verdad se puede quedar ahora mismo.
 			if (Parcelas.pega(j.getUUID(), p) == null) {
-				j.sendSystemMessage(Texto.de("&aParcela " + p.tamano().nombre + " libre &7· &fHaz clic en su cartel para reclamarla"), true);
+				j.sendSystemMessage(Texto.de("&aParcela " + p.tamano().nombre + " libre &7· &fAbre su baúl morado para reclamarla"), true);
 			}
 		} else if (!Parcelas.puede(zona, j.getUUID())) { // En las propias avisa Obra.
 			j.sendSystemMessage(Texto.de("&fParcela de &6" + Parcelas.nombre(t.dueno)), true);

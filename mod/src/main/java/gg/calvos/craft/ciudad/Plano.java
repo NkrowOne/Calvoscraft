@@ -49,14 +49,25 @@ public final class Plano {
 			return this.minZ + this.lado - 1;
 		}
 
-		public BlockPos cartel() {
+		/** El centro de la entrada: el camino ocupa este bloque y el de su izquierda. */
+		public BlockPos umbral() {
 			return new BlockPos(this.minX + this.lado / 2, this.y + 1, this.maxZ() + 1);
 		}
 
-		/** Punto de llegada: al sur, junto al cartel y mirando a la parcela. */
+		/** El baúl morado que activa el modo creativo, a la derecha del camino. */
+		public BlockPos baul() {
+			return this.umbral().east();
+		}
+
+		/** Punto de llegada: al sur y mirando a la parcela, a la distancia en que se lee la placa, salvo que ahí haya un desnivel. */
 		public BlockPos entrada() {
-			BlockPos p = this.cartel().offset(-1, 0, 1);
-			return p.atY(Boceto.pisar(p.getX(), p.getY(), p.getZ()));
+			for (int lejos = 3;; lejos--) {
+				BlockPos p = this.umbral().offset(-1, 0, lejos);
+				int suelo = Boceto.pisar(p.getX(), p.getY(), p.getZ());
+				if (lejos == 1 || Math.abs(suelo - p.getY()) <= 1) {
+					return p.atY(suelo);
+				}
+			}
 		}
 	}
 

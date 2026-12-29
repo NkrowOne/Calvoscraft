@@ -72,7 +72,7 @@ public final class Ivy {
 		int saludado = -ENTRE_SALUDOS;
 		boolean pendiente;
 		Adorno.Figura regalo;
-		Adorno.Letrero aviso;
+		Globo aviso;
 		Adorno.Figura baliza;
 		/** Lo que le dirá cuando cierre el menú, para no hablarle encima. */
 		String frase;
@@ -432,7 +432,7 @@ public final class Ivy {
 		for (Trato trato : TRATOS.values()) {
 			if (trato.regalo != null) {
 				trato.regalo.setPos(px, y, pz);
-				trato.aviso.setPos(px, trato.aviso.getY(), pz);
+				trato.aviso.mover(px, trato.aviso.y(), pz);
 			}
 		}
 	}
@@ -642,10 +642,9 @@ public final class Ivy {
 		trato.regalo.setPosRotInterpolationDuration(ZANCADA);
 		trato.regalo.setPos(px, y, pz);
 		trato.regalo.mover(formaRegalo(0), 0);
-		trato.aviso = new Adorno.Letrero(nivel, Texto.de("&6&l¡Tu regalo!"), 200, 0, otro -> otro == j);
-		trato.aviso.setPosRotInterpolationDuration(ZANCADA);
-		trato.aviso.setPos(px, y + 3.5, pz);
-		trato.aviso.setTransformation(Adorno.forma(0, 0, 0, null, 0.6F));
+		trato.aviso = Globo.aviso(nivel, "&eTu regalo", 0.7F, otro -> otro == j);
+		trato.aviso.suavizar(ZANCADA);
+		trato.aviso.poner(nivel, px, y + 3.55, pz);
 		trato.baliza = new Adorno.Figura(nivel, "ivy/regalo", otro -> otro == j);
 		trato.baliza.setPos(x, y + CUPULA, z);
 		trato.baliza.setTransformation(Adorno.forma(0, 0, 0, null, 2.4F));
@@ -653,13 +652,12 @@ public final class Ivy {
 		trato.baliza.setViewRange(2);
 		Vida.pasajera(nivel, trato.baliza);
 		Vida.pasajera(nivel, trato.regalo);
-		Vida.pasajera(nivel, trato.aviso);
 	}
 
 	private static void quitarRegalo(Trato trato) {
 		if (trato.regalo != null) {
 			trato.regalo.discard();
-			trato.aviso.discard();
+			trato.aviso.quitar();
 			trato.baliza.discard();
 			trato.regalo = null;
 			trato.aviso = null;

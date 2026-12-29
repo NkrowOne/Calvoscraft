@@ -8,7 +8,10 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -27,8 +30,8 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Cofre personal al que se llega desde cualquier punto de la ciudad. Es el único sitio de las parcelas donde se guardan cosas de supervivencia:
- * en los cofres normales podría haber objetos creados en modo creativo.
+ * Cofre personal al que se llega desde cualquier punto de la ciudad, para dejar cosas de supervivencia a salvo: en los cofres de las parcelas podría haber objetos creados.
+ * No es el baúl morado de las parcelas, que guarda el inventario mientras se construye (ver Obra y BaulMorado).
  * Va en el archivo del jugador, junto a su inventario: así un apagón no puede duplicar ni perder nada entre los dos.
  */
 public final class Baul extends SimpleContainer {
@@ -44,6 +47,9 @@ public final class Baul extends SimpleContainer {
 		Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul"), b -> b.initializer(Baul::new).persistent(Datos.CODEC.xmap(Baul::leer, Baul::escribir)).copyOnDeath()
 	);
 
+	/** A quién se le ha dejado algo aquí mientras construía. */
+	private static final Set<UUID> PREMIADOS = new HashSet<>();
+
 	/** Lo que no cabe: va entrando según queda sitio. */
 	private final List<ItemStack> pendientes = new ArrayList<>();
 
@@ -56,7 +62,7 @@ public final class Baul extends SimpleContainer {
 	}
 
 	/** Como en el inventario normal: si un objeto es de un mod que ya no está, se pierde ese y no el baúl entero. */
-	private static <A> Codec<List<A>> tolerante(Codec<A> uno) {
+	static <A> Codec<List<A>> tolerante(Codec<A> uno) {
 		return Codec.of(uno.listOf(), new Decoder<>() {
 			@Override
 			public <T> DataResult<Pair<List<A>, T>> decode(DynamicOps<T> formato, T datos) {
@@ -90,9 +96,9 @@ public final class Baul extends SimpleContainer {
 		return j.getAttachedOrCreate(TIPO);
 	}
 
-	static boolean vacio(ServerPlayer j) {
-		Baul b = de(j);
-		return b.isEmpty() && b.pendientes.isEmpty();
+	/** Si ha recibido algo mientras construía, para contárselo una vez al salir. */
+	static boolean hayPremios(ServerPlayer j) {
+		return PREMIADOS.remove(j.getUUID());
 	}
 
 	@Override
@@ -160,6 +166,7 @@ public final class Baul extends SimpleContainer {
 	static void entregar(ServerPlayer j, ItemStack premio) {
 		if (Obra.activa(j)) {
 			recibir(j, List.of(premio));
+			PREMIADOS.add(j.getUUID());
 		} else {
 			j.getInventory().placeItemBackInInventory(premio, Prediction.SERVER_ONLY);
 		}

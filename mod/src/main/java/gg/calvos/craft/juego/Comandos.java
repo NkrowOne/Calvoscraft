@@ -108,6 +108,7 @@ public final class Comandos {
 					.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
 			);
 		}
+		d.register(literal("creativo").executes(c -> desdeCasa(c, (j, x) -> Obra.alternar(j))));
 		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra a ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
 
@@ -173,10 +174,8 @@ public final class Comandos {
 	/** De visita a una libre, para decidir. */
 	private static void ver(ServerPlayer j, CommandContext<CommandSourceStack> c) {
 		Plano.Parcela p = cual(c);
-		BlockPos e = p.entrada();
-		// Mirando de lado, para que se vea el cartel además de la parcela.
-		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), -152, 18, true);
-		j.sendSystemMessage(Texto.de(Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Haz clic en su cartel para reclamarla" : "&fEsta parcela ya tiene dueño"), true);
+		ir(j, p);
+		j.sendSystemMessage(Texto.de(Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : "&fEsta parcela ya tiene dueño"), true);
 	}
 
 	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */
@@ -200,7 +199,7 @@ public final class Comandos {
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
 		Parcelas.asignar(p, j.getUUID());
-		Carteles.escribir(ciudad(), p, nombre);
+		Entradas.escribir(ciudad(), p, nombre);
 		j.sendSystemMessage(
 			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fDentro construyes en &amodo creativo&f. Vuelve con &e/parcela")
 		);

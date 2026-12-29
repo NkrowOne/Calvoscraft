@@ -7,11 +7,13 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Baul;
+import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
 import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Mercado;
@@ -72,6 +74,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			PaqueteRecursos.registrar();
 		}
 		Muebles.registrar();
+		BaulMorado.registrar();
+		Entradas.registrar();
 		Vida.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
@@ -112,8 +116,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
 		});
+		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
 		ServerPlayerEvents.JOIN.register(Obra::deshacer);
-		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar);
+		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
 			Obra.deshacer(j);

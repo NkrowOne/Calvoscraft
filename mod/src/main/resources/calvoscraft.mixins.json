@@ -2,6 +2,9 @@
   "required": true,
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
+  "client": [
+    "TitleScreenAccessor"
+  ],
   "server": [
     "AbstractProviderMixin",
     "BeaconBlockEntityMixin",

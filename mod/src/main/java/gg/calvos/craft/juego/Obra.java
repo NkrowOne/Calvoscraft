@@ -5,14 +5,22 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +30,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
@@ -37,6 +47,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -50,12 +61,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Las parcelas son de modo creativo: quien puede construir en una y llega con el inventario vacío crea y vuela dentro de ella.
+ * Las parcelas son de modo creativo: quien puede construir en una crea y vuela dentro de ella, con lo que llevaba encima guardado en el baúl morado de la entrada.
  * Fuera se juega en supervivencia, así que nada de lo creado puede salir: ni en el inventario, ni en el suelo, ni a lomos de una mula.
  */
 public final class Obra {
 	/** Bloques que se puede asomar fuera, para trabajar en la fachada sin perder el modo. */
-	private static final int MARGEN = 4;
+	private static final int MARGEN = 5;
+	/** Lo que se puede estar más lejos todavía, con un aviso en pantalla. */
+	private static final int GRACIA = 6 * 20;
 	private static final int CADA = 4;
 	/** Para bajar con suavidad si se sale volando. */
 	private static final int CAIDA = 20 * 20;
@@ -73,21 +86,30 @@ public final class Obra {
 	private static final Set<Identifier> CUENTAN = Set.of(Stats.PLAY_TIME, Stats.TOTAL_WORLD_TIME, Stats.TIME_SINCE_DEATH, Stats.TIME_SINCE_REST);
 
 	/** Cómo estaba en supervivencia, para devolvérselo al salir. */
-	private record Estado(int nivel, float progreso, int total, float vida, int comida, float saciedad, List<MobEffectInstance> efectos) {
+	private record Estado(int nivel, float progreso, int total, float vida, int comida, float saciedad, List<MobEffectInstance> efectos, List<ItemStackWithSlot> objetos) {
 		static final Codec<Estado> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("nivel").forGetter(Estado::nivel), Codec.FLOAT.fieldOf("progreso").forGetter(Estado::progreso), Codec.INT.fieldOf("total").forGetter(Estado::total),
 			Codec.FLOAT.fieldOf("vida").forGetter(Estado::vida), Codec.INT.fieldOf("comida").forGetter(Estado::comida), Codec.FLOAT.fieldOf("saciedad").forGetter(Estado::saciedad),
-			MobEffectInstance.CODEC.listOf().fieldOf("efectos").forGetter(Estado::efectos)
+			MobEffectInstance.CODEC.listOf().fieldOf("efectos").forGetter(Estado::efectos), Baul.tolerante(ItemStackWithSlot.CODEC).optionalFieldOf("objetos", List.of()).forGetter(Estado::objetos)
 		).apply(i, Estado::new));
 
 		static Estado de(ServerPlayer j) {
+			Inventory lleva = j.getInventory();
 			return new Estado(
 				j.experienceLevel, j.experienceProgress, j.totalExperience, j.getHealth(), j.getFoodData().getFoodLevel(), j.getFoodData().getSaturationLevel(),
-				j.getActiveEffects().stream().map(MobEffectInstance::new).toList()
+				j.getActiveEffects().stream().map(MobEffectInstance::new).toList(),
+				IntStream.range(0, lleva.getContainerSize()).filter(i -> !lleva.getItem(i).isEmpty()).mapToObj(i -> new ItemStackWithSlot(i, lleva.getItem(i).copy())).toList()
 			);
 		}
 
 		void devolver(ServerPlayer j) {
+			for (ItemStackWithSlot i : this.objetos) {
+				if (i.isValidInContainer(j.getInventory().getContainerSize())) {
+					j.getInventory().setItem(i.slot(), i.stack().copy());
+				} else {
+					j.getInventory().placeItemBackInInventory(i.stack().copy(), Prediction.SERVER_ONLY);
+				}
+			}
 			j.removeAllEffects();
 			this.efectos.forEach(j::addEffect);
 			j.setExperienceLevels(-1); // Para que el cliente se entere aunque el nivel sea el mismo.
@@ -100,7 +122,7 @@ public final class Obra {
 		}
 	}
 
-	/** Lo lleva quien está en modo creativo de parcela. Se guarda en su archivo, con el inventario: si el servidor se corta, al volver se deshace. */
+	/** Lo lleva quien está en modo creativo de parcela. Se guarda en su archivo, en el sitio del inventario: si el servidor se corta, al volver se deshace sin perder ni duplicar nada. */
 	private static final AttachmentType<Estado> ESTADO = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(CalvosCraft.ID, "obra"), b -> b.persistent(Estado.CODEC).copyOnDeath()
 	);
@@ -109,6 +131,10 @@ public final class Obra {
 	private static final int DE_FUERA = 0;
 
 	private static final Map<UUID, Integer> AVISADOS = new HashMap<>();
+	/** Cuántos tics lleva lejos de la parcela quien está creando. */
+	private static final Map<UUID, Integer> LEJOS = new HashMap<>();
+	/** Quien ha salido del modo a propósito: no vuelve a empezar solo mientras siga en la parcela. */
+	private static final Set<UUID> EN_PAUSA = new HashSet<>();
 
 	private Obra() {
 	}
@@ -155,19 +181,24 @@ public final class Obra {
 
 	// --- Entrar y salir -------------------------------------------------------------------------------
 
-	private static boolean suya(ServerPlayer j, int zona) {
+	static boolean suya(Player j, int zona) {
 		return zona > 0 && Parcelas.puede(zona, j.getUUID()) && Parcelas.titulo(zona).creativa;
 	}
 
-	/** Una parcela suya a menos de {@link #MARGEN}, o null. Cualquiera mide más que el margen, así que basta con mirar las esquinas y los lados. */
+	/** Una parcela suya a menos de {@link #MARGEN}, o null. */
 	private static Plano.Parcela cerca(ServerPlayer j) {
+		return cerca(j, zona -> suya(j, zona));
+	}
+
+	/** Cualquier parcela mide más que el margen, así que basta con mirar las esquinas y los lados. */
+	private static Plano.Parcela cerca(ServerPlayer j, IntPredicate vale) {
 		if (j.level().dimension() != Level.OVERWORLD) {
 			return null;
 		}
 		for (int x = -MARGEN; x <= MARGEN; x += MARGEN) {
 			for (int z = -MARGEN; z <= MARGEN; z += MARGEN) {
 				int zona = Plano.zona(j.getBlockX() + x, j.getBlockZ() + z);
-				if (suya(j, zona)) {
+				if (zona > 0 && vale.test(zona)) {
 					return Plano.PARCELAS.get(zona - 1);
 				}
 			}
@@ -182,37 +213,67 @@ public final class Obra {
 	public static void tick(MinecraftServer servidor) {
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
 			if (activa(j)) {
-				revisar(j);
+				seguir(j);
 			} else if (servidor.getTickCount() % CADA == 0 && j.gameMode() == GameType.SURVIVAL && j.isAlive() && j.level().dimension() == Level.OVERWORLD && Sesion.iniciada(j)) {
 				llegar(j);
 			}
 		}
 	}
 
-	/** Se llama también en cuanto alguien es llevado a otro sitio: en el mismo instante podrían llegar más órdenes suyas. */
+	/** En cuanto alguien es llevado a otro sitio, sin esperar: en el mismo instante podrían llegar más órdenes suyas. */
 	public static void revisar(ServerPlayer j) {
+		if (activa(j) && cerca(j) == null) {
+			salir(j);
+		}
+	}
+
+	private static void seguir(ServerPlayer j) {
+		if (!j.isAlive()) {
+			return; // Lo suyo se le devuelve al reaparecer.
+		}
 		boolean cambiado = j.gameMode() != GameType.CREATIVE; // Un administrador con /gamemode.
-		if (activa(j) && (cambiado || !j.isAlive() || cerca(j) == null || !Sesion.iniciada(j))) {
-			terminar(j);
-			avisarSalida(j);
+		if (cambiado || !Sesion.iniciada(j) || !Proteccion.ciudad(j)) {
+			salir(j);
+			return;
+		}
+		if (cerca(j) != null) {
+			if (LEJOS.remove(j.getUUID()) != null) {
+				j.connection.send(new ClientboundClearTitlesPacket(true));
+				j.sendSystemMessage(Texto.de("&a&lModo creativo"), true);
+			}
+			return;
+		}
+		int lleva = LEJOS.merge(j.getUUID(), 1, Integer::sum) - 1;
+		if (lleva >= GRACIA) {
+			salir(j);
+		} else if (lleva % 20 == 0) {
+			j.connection.send(new ClientboundSetTitlesAnimationPacket(0, 30, 5));
+			j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de("&fVuelve a tu parcela")));
+			j.connection.send(new ClientboundSetTitleTextPacket(Texto.de("&e&l" + (GRACIA - lleva) / 20)));
+			j.sendSystemMessage(Texto.de("&fSi no vuelves, pasarás a &esupervivencia"), true);
+			j.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_HAT, SoundSource.PLAYERS, j.getX(), j.getY(), j.getZ(), 0.7F, 1.2F, 0));
 		}
 	}
 
 	private static void llegar(ServerPlayer j) {
 		int zona = Plano.zona(j.getBlockX(), j.getBlockZ());
 		if (zona <= 0 || !Parcelas.puede(zona, j.getUUID())) {
+			EN_PAUSA.remove(j.getUUID());
+			return;
+		}
+		if (EN_PAUSA.contains(j.getUUID())) {
 			return;
 		}
 		Parcelas.Titulo t = Parcelas.titulo(zona);
 		if (!t.creativa) {
 			if (t.dueno.equals(j.getUUID())) {
 				Mudanza.hacer(j, Plano.PARCELAS.get(zona - 1));
-				toca(j); // Un aviso cada vez: lo de vaciar el inventario, más tarde.
+				toca(j); // Un aviso cada vez: lo del baúl morado, más tarde.
 			} else if (toca(j)) {
 				j.sendSystemMessage(Texto.de("&fEsta parcela pasará a modo creativo cuando entre &6" + Parcelas.nombre(t.dueno)), true);
 			}
 		} else if (vacio(j)) {
-			empezar(j);
+			empezar(j, Plano.PARCELAS.get(zona - 1));
 		} else {
 			pedir(j);
 		}
@@ -233,14 +294,52 @@ public final class Obra {
 	private static void pedir(ServerPlayer j) {
 		if (toca(j)) {
 			j.sendSystemMessage(
-				Texto.aviso("&fPara construir en &amodo creativo&f, vacía antes tu inventario. ").append(Texto.boton("&e[Guardarlo en mi baúl]", "/baul guardar", "&7Podrás recuperarlo al salir de la parcela"))
+				Texto.aviso("&fEl baúl morado activa el &amodo creativo&f. ").append(Texto.boton("&a[Activar]", "/creativo", "&7Tu inventario queda guardado en el baúl y lo recuperas al salir"))
 			);
 		}
 	}
 
-	private static void empezar(ServerPlayer j) {
-		j.setAttached(ESTADO, Estado.de(j));
+	/** El comando /creativo. */
+	static void alternar(ServerPlayer j) {
+		Plano.Parcela p = activa(j) ? cerca(j) : cerca(j, zona -> Parcelas.puede(zona, j.getUUID()));
+		if (p != null || activa(j)) {
+			alternar(j, p);
+		} else {
+			j.sendSystemMessage(Texto.de("&fEl modo creativo se activa en tu parcela: &e/parcela"), true);
+		}
+	}
+
+	/** Al abrir el baúl morado: guarda lo que se lleva encima y empieza, o lo devuelve y acaba. */
+	static void alternar(ServerPlayer j, Plano.Parcela p) {
+		if (activa(j)) {
+			EN_PAUSA.add(j.getUUID());
+			if (p != null) {
+				BaulMorado.abrir(j.level(), p);
+			}
+			salir(j);
+			return;
+		}
+		Parcelas.Titulo t = Parcelas.titulo(p.id());
+		if (t == null || !Parcelas.puede(p.id(), j.getUUID())) {
+			Ventanas.parcela(j, p);
+		} else if (!t.creativa && !t.dueno.equals(j.getUUID())) {
+			j.sendSystemMessage(Texto.de("&fEsta parcela pasará a modo creativo cuando entre &6" + Parcelas.nombre(t.dueno)), true);
+		} else if (j.gameMode() == GameType.SURVIVAL && j.isAlive()) {
+			if (!t.creativa) {
+				Mudanza.hacer(j, p);
+			}
+			empezar(j, p);
+		}
+	}
+
+	private static void empezar(ServerPlayer j, Plano.Parcela p) {
+		j.closeContainer();
+		j.inventoryMenu.removed(j); // Lo que tuviera a medio colocar vuelve al inventario.
 		j.stopRiding();
+		Estado antes = Estado.de(j);
+		j.getInventory().clearContent();
+		j.setAttached(ESTADO, antes);
+		EN_PAUSA.remove(j.getUUID());
 		j.removeAllEffects();
 		j.setGameMode(GameType.CREATIVE);
 		if (!j.onGround()) {
@@ -248,10 +347,14 @@ public final class Obra {
 			j.onUpdateAbilities();
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.4F, 1.6F);
-		j.sendSystemMessage(Texto.de("&a&lModo creativo &7· &fSalta dos veces para volar"), true);
+		if (!antes.objetos.isEmpty()) {
+			BaulMorado.abrir(j.level(), p);
+		}
+		j.sendSystemMessage(Texto.de("&a&lModo creativo &7· &f" + (antes.objetos.isEmpty() ? "Salta dos veces para volar" : "Tu inventario está guardado en el baúl")), true);
 	}
 
-	private static void terminar(ServerPlayer j) {
+	/** @return si tenía algo guardado */
+	private static boolean terminar(ServerPlayer j) {
 		boolean volaba = j.getAbilities().flying && j.isAlive();
 		j.closeContainer();
 		j.inventoryMenu.getCraftSlots().clearContent();
@@ -266,22 +369,35 @@ public final class Obra {
 		if (volaba) {
 			j.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, CAIDA, 0, false, false));
 		}
+		return !antes.objetos.isEmpty();
 	}
 
-	private static void avisarSalida(ServerPlayer j) {
-		if (Baul.vacio(j) || !Proteccion.ciudad(j)) {
-			j.sendSystemMessage(Texto.de("&fHas salido de la parcela: vuelves a &esupervivencia"), true);
-		} else {
-			j.sendSystemMessage(Texto.aviso("&fVuelves a &esupervivencia&f. ").append(Texto.boton("&e[Abrir mi baúl]", "/baul", "&7Recupera tus objetos")));
+	private static void salir(ServerPlayer j) {
+		boolean devuelto = terminar(j);
+		if (LEJOS.remove(j.getUUID()) != null) {
+			j.connection.send(new ClientboundClearTitlesPacket(true));
+		}
+		j.sendSystemMessage(Texto.de("&e&lSupervivencia &7· &f" + (devuelto ? "Has recuperado tu inventario" : "Has salido del modo creativo")), true);
+		if (Baul.hayPremios(j)) {
+			j.sendSystemMessage(Texto.aviso("&fLo que has recibido mientras construías está en tu baúl. ").append(Texto.boton("&e[Abrir mi baúl]", "/baul", "&7Desde cualquier punto de la ciudad")));
+		}
+	}
+
+	/** Quien muere mientras crea recupera lo suyo al reaparecer: un cuerpo muerto lo perdería. */
+	public static void reaparecer(ServerPlayer j) {
+		if (activa(j)) {
+			salir(j);
 		}
 	}
 
 	/** Al irse y al volver tras un corte: en el archivo del jugador siempre queda su estado de supervivencia. */
 	public static void deshacer(ServerPlayer j) {
-		if (activa(j)) {
+		if (activa(j) && j.isAlive()) {
 			terminar(j);
 		}
 		AVISADOS.remove(j.getUUID());
+		LEJOS.remove(j.getUUID());
+		EN_PAUSA.remove(j.getUUID());
 	}
 
 	// --- Que nada salga -------------------------------------------------------------------------------

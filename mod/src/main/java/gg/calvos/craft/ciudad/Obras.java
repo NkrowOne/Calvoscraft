@@ -2,7 +2,6 @@ package gg.calvos.craft.ciudad;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Bienvenida;
-import gg.calvos.craft.juego.Carteles;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -15,10 +14,12 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.storage.LevelResource;
@@ -125,7 +126,7 @@ public final class Obras {
 						continue;
 					}
 					BlockState hay = nivel.getBlockState(pos.set(x, y, z));
-					if (hay != nuevo && (viejo == null || hay.is(viejo.getBlock()) || hay.canBeReplaced()) && Carteles.en(pos) == null) {
+					if (hay != nuevo && (viejo == null || hay.is(viejo.getBlock()) || hay.canBeReplaced())) {
 						nivel.setBlock(pos, nuevo, SIN_AVISOS);
 						cambiados++;
 					}
@@ -133,8 +134,9 @@ public final class Obras {
 			}
 		}
 		for (Plano.Parcela p : Plano.PARCELAS) {
-			if (chunk.contains(p.cartel())) {
-				Carteles.renovar(nivel, p);
+			// Los carteles de madera que hubo en medio del camino no salían en el dibujo.
+			if (chunk.contains(p.umbral()) && nivel.getBlockState(p.umbral()).is(BlockTags.STANDING_SIGNS)) {
+				nivel.setBlock(p.umbral(), Blocks.AIR.defaultBlockState(), SIN_AVISOS);
 			}
 		}
 		if (cambiados > previos) {
