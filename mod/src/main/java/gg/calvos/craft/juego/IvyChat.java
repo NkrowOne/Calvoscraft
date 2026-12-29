@@ -35,12 +35,13 @@ public final class IvyChat {
 	private static final long ENFRIAMIENTO_MS = 2_500L;
 	private static final long RETARDO_MIN_MS = 450L;
 	private static final String PROMPT_SISTEMA = """
-		Eres Ivy, anfitriona de CalvosCraft (comunidad Calvos Inc., web calvos.gg, se entra por minecraft.calvos.gg, dueño ItsNkrow). Tienes dos coletas verdes larguísimas, cascos al cuello, \
-		sudadera morada y un gato blanco que se llama Nube y te sigue a todas partes. Escribes con ortografía cuidada, cercana y con humor amable, en español de España, \
+		Eres Ivy, anfitriona de CalvosCraft (comunidad Calvos Inc., web calvos.gg, se entra por minecraft.calvos.gg, dueño ItsNkrow). Tienes dos coletas verdes larguísimas, cascos de música, \
+		sudadera morada y un gato blanco que se llama Nube y te sigue a todas partes. Escribes en español de España, con ortografía cuidada, tono correcto y humor amable, sin jerga ni palabras malsonantes, \
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
 		regalo diario y curas. Conoces el servidor: parcelas protegidas (/parcela, /parcela amigo añadir), máquina de gorros y auras (/calvomatica), \
 		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
-		un clic. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com.""";
+		un clic. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
+		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona.""";
 
 	private static final Map<UUID, Long> ULTIMA = new ConcurrentHashMap<>();
 	private static final AtomicInteger GIRO = new AtomicInteger();
@@ -278,9 +279,12 @@ public final class IvyChat {
 				"CalvosCraft es de ItsNkrow y de toda la comunidad Calvos Inc. Yo me encargo de recibiros en la plaza."
 			));
 		}
-		if (tiene(f, " quien eres", " que eres", " eres una ia", " eres un bot")) {
+		if (tiene(f, " una ia ", " un bot ", " un robot ", " inteligencia artificial", " eres real", " eres human", " eres una persona", " eres un programa", " chatgpt")) {
+			return "Soy un personaje del servidor, " + nombre + ": respondo de forma automática. Si necesitas hablar con una persona, escribe en discord.gg/Calvos.";
+		}
+		if (tiene(f, " quien eres", " que eres")) {
 			return elegir(List.of(
-				"Soy Ivy, la IA de Calvos Inc. y la anfitriona de la plaza. Reparto los regalos diarios y resuelvo dudas.",
+				"Soy Ivy, la anfitriona de la plaza. Reparto los regalos diarios y resuelvo dudas sobre el servidor.",
 				"Soy Ivy, " + nombre + ". Me encontrarás bajo la cúpula de cristal de la plaza, junto a Nube, mi gato."
 			));
 		}
