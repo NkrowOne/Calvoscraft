@@ -54,10 +54,10 @@ class Traje:
             p(x, 2, mezcla(self.piel, cejas, 0.85))
         for x, c in ((1, BLANCO), (2, ojos), (5, ojos), (6, BLANCO)):
             p(x, 4, c)
-            p(x, 3, por(c, 0.92) if c != BLANCO else por(ojos, 0.55))
+            p(x, 3, por(c, 0.95 if c == BLANCO else 0.7))
         for x in (3, 4):
             p(x, 5, por(self.piel, 0.86))
-        labio = mezcla(self.piel, (170, 60, 60), 0.6)
+        labio = mezcla(self.piel, (190, 80, 80), 0.42)
         if boca == "sonrisa":
             for x in (3, 4):
                 p(x, 6, labio)
@@ -67,7 +67,7 @@ class Traje:
                 p(x, 6, labio)
         elif boca == "labios":
             for x in (2, 3, 4, 5):
-                p(x, 6, (214, 50, 84))
+                p(x, 6, mezcla(self.piel, (224, 70, 104), 0.7))
         if colorete:
             p(1, 5, mezcla(self.piel, colorete, 0.5)), p(6, 5, mezcla(self.piel, colorete, 0.5))
         for x, y, f in ((2, 2, .8), (3, 2, .9), (2, 3, .7), (3, 1, .5), (5, 5, .3)):  # brillo de la calva
@@ -96,9 +96,9 @@ class Traje:
 
     def gafas(self, montura, cristal):
         def f(cara, x, y):
-            if cara == "frente" and y in (3, 4):
-                return cristal if x in (1, 2, 5, 6) and y == 4 else montura if y == 3 or x in (0, 3, 4, 7) else None
-            return montura if cara in ("derecha", "izquierda") and y == 3 else None
+            if cara == "frente" and y == 4:
+                return cristal if x in (1, 2, 5, 6) else montura
+            return montura if cara == "derecha" and y == 4 and x > 3 or cara == "izquierda" and y == 4 and x < 4 else None
         return self.pinta("cabeza", f, encima=True)
 
     def delantal(self, c, borde=None, peto=True):

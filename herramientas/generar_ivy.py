@@ -7,8 +7,9 @@ La acompaña Brillito, una calva voladora. Los ejes de giro van a calvoscraft/iv
 """
 import json
 import math
+from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from modelador import RES, Modelo, azar, dibujo, liso, mezcla, por
 
@@ -379,174 +380,217 @@ def regalo():
 
 # --- El rincón --------------------------------------------------------------------------------------
 
-def alfombra():
-    n = 96
+NOCHE, CIRUELA, ROSA, LILA = (26, 20, 48), (62, 42, 96), (255, 150, 214), (200, 170, 255)
+SUAVE = 4  # se dibuja a este tamaño y se reduce, para que las curvas salgan limpias
+DOS = ("north", "south")
+
+
+def entero(c, alfa=255):
+    return tuple(round(v) for v in c) + (alfa,)
+
+
+def reducir(im):
+    return im.resize((im.width // SUAVE, im.height // SUAVE), Image.Resampling.LANCZOS)
+
+
+def nombre(ancho, alto, cuerpo, sombra=False):
+    """«Ivy» en neón: trazo de menta a rosa, alma blanca y resplandor."""
+    n = SUAVE
+    letra = ImageFont.truetype(str(Path(__file__).parent / "fuentes/Pacifico-Regular.ttf"), cuerpo * n)
+    caja = letra.getbbox("Ivy")
+    sitio = ((ancho * n - caja[2] - caja[0]) / 2, (alto * n - caja[3] - caja[1]) / 2)
+
+    def capa(grosor, difuso=0):
+        im = Image.new("L", (ancho * n, alto * n))
+        ImageDraw.Draw(im).text(sitio, "Ivy", 255, letra, stroke_width=round(grosor * n))
+        return im.filter(ImageFilter.GaussianBlur(difuso * n)) if difuso else im
+
+    fondo = Image.new("RGB", (ancho * n, alto * n))
+    lapiz = ImageDraw.Draw(fondo)
+    for x in range(fondo.width):
+        lapiz.line((x, 0, x, fondo.height), entero(mezcla((70, 255, 200), (255, 140, 220), (x / fondo.width - 0.2) / 0.6))[:3])
+    im = Image.new("RGBA", fondo.size)
+    if sombra:
+        im.paste((*NOCHE, 255), (0, 0), capa(3.2))
+    for mascara in (capa(2.2, 3.4).point(lambda v: round(v * 0.85)), capa(1.0)):
+        luz = fondo.convert("RGBA")
+        luz.putalpha(mascara)
+        im.alpha_composite(luz)
+    im.paste((255, 255, 255, 255), (0, 0), capa(0).filter(ImageFilter.MinFilter(5)))
+    return reducir(im)
+
+
+def ramita(d, x, y, giro, largo, color):
+    """Hoja apuntada para los adornos planos."""
+    c, s = math.cos(giro), math.sin(giro)
+    borde = [(0, 0), (0.3, 0.34), (0.62, 0.3), (1, 0), (0.62, -0.3), (0.3, -0.34)]
+    d.polygon([(x + largo * (u * c - v * s), y + largo * (u * s + v * c)) for u, v in borde], fill=color)
+
+
+def escenario():
+    """Tarima redonda y baja, de madera oscura, con una corona de hiedra y el canto iluminado."""
+    m = Modelo("escenario", (0, 0, 0), detalle=2)
+    n, medio = 160 * SUAVE, 80 * SUAVE
     im = Image.new("RGBA", (n, n))
-    luz = Image.new("RGBA", (n, n))
-    for i in range(n):
-        for j in range(n):
-            x, y = i - n / 2 + 0.5, j - n / 2 + 0.5
-            r, a = math.hypot(x, y) / (n / 2), math.atan2(y, x)
-            if r > 1:
-                continue
-            g = 0.95 + 0.08 * azar(i, j)
-            if r > 0.93:
-                c = MORADO2 if int((a + 4) * 40) % 2 else (206, 196, 204)  # flecos
-            elif 0.86 < r <= 0.9:
-                luz.putpixel((i, j), (*MENTA, 255))
-                c = MENTA
-            elif r > 0.62:
-                c = (74, 56, 92)
-                # Corona de hojas de hiedra.
-                k = (a / math.tau * 14) % 1 - 0.5
-                d = r - 0.74
-                if abs(d) < 0.09 and abs(k) < 0.34 - abs(d) * 2.6:
-                    c = (44, 112, 66) if abs(k) < 0.04 else (72, 148, 80)
-                elif abs(d - 0.02 * math.sin(a * 14)) < 0.012:
-                    c = HOJA2
-            elif 0.59 < r:
-                c = (206, 166, 84)
-            else:
-                c = (110, 82, 122) if (int((x + y) // 6) + int((x - y) // 6)) % 2 else (102, 75, 114)
-            im.putpixel((i, j), tuple(round(min(255, v * g)) for v in c) + (255,))
-    m = Modelo("alfombra", (0, 0, 0))
-    m.caja(-24, 0, -24, 24, 0.3, 24, "suelo", caras=("up",)).caja(-24, 0.3, -24, 24, 0.34, 24, "luz", caras=("up",), luz=15, sombra=False)
-    m.lamina("suelo", [im]).lamina("luz", [luz])
+    d = ImageDraw.Draw(im)
+    lugar = lambda r: (medio - r * medio, medio - r * medio, medio + r * medio, medio + r * medio)
+    d.ellipse(lugar(0.985), (*CIRUELA, 255))
+    d.ellipse(lugar(0.90), (48, 34, 76, 255))
+    for k in range(48):  # tablas en abanico
+        a = k * math.tau / 48
+        if k % 2:
+            d.pieslice(lugar(0.88), k * 7.5, k * 7.5 + 7.5, fill=(54, 39, 85, 255))
+        d.line((medio + 0.3 * medio * math.cos(a), medio + 0.3 * medio * math.sin(a), medio + 0.88 * medio * math.cos(a), medio + 0.88 * medio * math.sin(a)), (38, 27, 62, 255), SUAVE)
+    d.ellipse(lugar(0.30), (66, 46, 102, 255))
+    for r, color, grosor in ((0.30, ORO, 0.8), (0.62, ORO, 0.8), (0.88, ORO, 0.8), (0.975, LILA, 1.6)):
+        d.ellipse(lugar(r), outline=(*color, 255), width=round(grosor * SUAVE))
+    for k in range(36):
+        a = k * math.tau / 36
+        r = medio * (0.75 + 0.022 * math.sin(a * 9))
+        for lado in (0.75, -0.75):
+            ramita(d, medio + r * math.cos(a), medio + r * math.sin(a), a + math.pi / 2 + lado, 0.085 * medio, (116, 204, 150, 255) if lado > 0 else (78, 158, 122, 255))
+    for k in range(8):
+        a = k * math.tau / 8
+        ramita(d, medio + 0.1 * medio * math.cos(a), medio + 0.1 * medio * math.sin(a), a, 0.17 * medio, entero(mezcla(ORO, CIRUELA, 0.25 * (k % 2))))
+    m.lamina("suelo", [reducir(im)])
+    m.caja(-20, 0.55, -20, 20, 0.6, 20, "suelo", caras=("up",))
+    for k in range(40):
+        a = k * 9
+        x, z = 19.75 * math.cos(math.radians(a)), 19.75 * math.sin(math.radians(a))
+        m.caja(x - 0.22, 0, z - 1.6, x + 0.22, 0.5, z + 1.6, liso(mezcla(MENTA, ROSA, 0.5 - 0.5 * math.cos(math.radians(a))), 0, 1), (0, -a, 0), luz=15, caras=("east", "up"))
     return m
 
 
-def hoja_plana():
-    return dibujo(["...aa...", ".a.ab.a.", "aabaabaa", "abaabaab", ".aabbaa.", "..abba..", "...bb...", "...b...."], {"a": HOJA, "b": HOJA2})
+def hoja_hiedra(tono=0.0):
+    c = {"o": por((38, 112, 70), 1 - tono * 0.2), "a": mezcla((84, 176, 92), (54, 140, 86), tono), "b": mezcla((128, 214, 116), (88, 176, 104), tono), "v": (176, 236, 150)}
+    return dibujo([".....o......", "....obo.....", "....obvo....", ".oo.obvao...", "obaooavaooo.", "obbavavabbao", ".oabbvvbbaao", "..oaavvaaoo.", "oabbavvabao.", "obaaoovoaao.", ".ooo.ovo.o..", "......o....."], {k: entero(v)[:3] for k, v in c.items()})
 
 
-def neon():
-    """«Ivy» en letra ligada, como un tubo de luz doblado a mano, con su resplandor y una hojita por punto."""
-    k = 4
-    ancho, alto = 96 * k, 45 * k
-    trazos = [
-        [(17, 11), (22, 6), (31, 7), (35, 10)], [(27, 8), (26, 18), (22, 28), (21, 36)], [(12, 35), (17, 39), (27, 38), (32, 34)],
-        [(32, 34), (37, 30), (38, 24), (40, 19)], [(40, 19), (42, 27), (43, 32), (46, 36)], [(46, 36), (52, 31), (54, 24), (55, 19)], [(55, 19), (60, 23), (63, 23), (66, 19)],
-        [(66, 19), (64, 28), (68, 35), (74, 30)], [(74, 30), (78, 26), (79, 22), (80, 19)], [(80, 19), (79, 30), (76, 44), (66, 42)], [(66, 42), (61, 40), (70, 34), (88, 31)],
-    ]
-    puntos = []
-    for a, b, c, d in trazos:
-        for i in range(61):
-            t = i / 60
-            puntos.append(tuple(k * ((1 - t) ** 3 * a[q] + 3 * (1 - t) ** 2 * t * b[q] + 3 * (1 - t) * t * t * c[q] + t ** 3 * d[q]) for q in (0, 1)))
-
-    def capa(radio):
-        im = Image.new("L", (ancho, alto))
-        d = ImageDraw.Draw(im)
-        for x, y in puntos:
-            d.ellipse((x - radio * k, y - radio * k, x + radio * k, y + radio * k), fill=255)
-        return im
-
-    im = Image.new("RGBA", (ancho, alto))
-    for mascara, color, fuerza in ((capa(3.0).filter(ImageFilter.GaussianBlur(3.2 * k)), (60, 240, 190), 0.95), (capa(1.9), (96, 255, 206), 1), (capa(0.85), (255, 255, 255), 1)):
-        im.alpha_composite(Image.merge("RGBA", (*(Image.new("L", im.size, v) for v in color), mascara.point(lambda v: round(v * fuerza)))))
-    borde = Image.new("RGBA", im.size)
-    d = ImageDraw.Draw(borde)
-    d.rounded_rectangle((2.5 * k, 2.5 * k, ancho - 2.5 * k, alto - 2.5 * k), 5 * k, outline=(255, 130, 214, 255), width=round(1.3 * k))
-    im = Image.alpha_composite(Image.alpha_composite(borde.filter(ImageFilter.GaussianBlur(2 * k)), borde), im)
-    return im.resize((96, 45), Image.Resampling.LANCZOS)
+def flor():
+    return dibujo(["..aa.aa..", ".aaaaaaa.", "aabaaabaa", ".aaaoaaa.", "aaaoooaaa", ".aaaoaaa.", "aabaaabaa", ".aaaaaaa.", "..aa.aa.."], {"a": (255, 236, 248), "b": (255, 196, 226), "o": ORO})
 
 
-def arco():
-    """Marco con hiedra y el nombre en neón."""
-    m = Modelo("arco", (0, 20, 0), detalle=1)
-    madera = lambda p: por((236, 232, 240), 0.95 + 0.07 * azar(p.i // 2, p.j, p.cara))
-    m.par(17.0, 0, -1, 18.8, 38, 1, madera).caja(-18.8, 38, -1, 18.8, 39.8, 1, madera).par(15.8, 0, -2, 20.0, 1.2, 2, NEGRO)
-    # Rótulo de neón: el nombre a mano sobre una tabla oscura, igual por los dos lados.
-    m.caja(-12, 25.8, -0.4, 12, 37, 0.4, lambda p: None if (p.cara in ("north", "south") and p.borde and (p.i in (0, p.w - 1)) and (p.j in (0, p.h - 1))) else (48, 34, 66))
-    m.par(8.6, 36.8, -0.3, 9.2, 38.2, 0.3, METAL)
-    m.lamina("neon", [neon()])
-    m.caja(-12, 25.8, -0.65, 12, 37, -0.6, "neon", luz=15, caras=("north",), sombra=False).caja(-12, 25.8, 0.6, 12, 37, 0.65, "neon", luz=15, caras=("south",), sombra=False)
-    # Hiedra que trepa por los postes y cuelga del travesaño.
-    for s in (1, -1):
-        for k in range(13 if s == 1 else 7):
-            a = azar("h", s, k)
-            y = 1.0 + k * 2.7
-            m.caja(s * 17.9 - 2.4 + a * 2 - 1, y, -1.3 - a, s * 17.9 + 2.4 + a * 2 - 1, y + 4.8, -1.25 - a, "hoja", (20 * a, 40 * (a - 0.5), 120 * (a - 0.5)), caras=("north", "south"))
-            if k % 2:
-                m.caja(s * 17.9 - 2.4, y, 1.2 + a, s * 17.9 + 2.4, y + 4.8, 1.25 + a, "hoja", (-18 * a, 0, 90 * (a - 0.5)), caras=("north", "south"))
-    for k in range(14):
-        x = 17.5 - k * 2.7
-        tira = 4 if k == 0 else 3 if k in (1, 12) else 5 if k == 13 else 1
-        for q in range(tira):
-            a = azar("t", k, q)
-            y = 37.0 - q * 3.0
-            m.caja(x - 2.4, y, -1.5 - a, x + 2.4, y + 4.8, -1.45 - a, "hoja", (24 * (a - 0.5), 50 * (a - 0.5), 100 * (a - 0.5)), caras=("north", "south"))
-        if k % 3 == 0:
-            m.caja(x - 2.4, 38.6, 1.1, x + 2.4, 43.4, 1.15, "hoja", (-50, 0, 180 + 60 * azar(k)), caras=("north", "south"))
-            m.caja(x - 2.4, 36.6, 1.3, x + 2.4, 41.4, 1.35, "hoja", (10, 0, 90 * azar(k)), caras=("north", "south"))
-    m.lamina("hoja", [hoja_plana()])
+def hiedra(m, x, y, z, k, tamano=3.6):
+    """Una hoja suelta, girada a su aire."""
+    a, b = azar("ha", k), azar("hb", k)
+    s = tamano * (0.75 + 0.5 * a) / 2
+    m.caja(x - s, y - s, z, x + s, y + s, z + 0.04, ("hoja", "hoja2")[k % 2], (34 * (a - 0.5), 60 * (b - 0.5), 360 * azar("hc", k)), caras=DOS)
+
+
+def portal():
+    """Gran aro de luna detrás de Ivy: por dentro, un cristal de noche con su nombre; por fuera, hiedra en flor."""
+    m = Modelo("portal", (0, 22, 0), detalle=2)
+    r, cy, tramos = 19.0, 20.6, 44
+    marco = lambda p: mezcla((250, 246, 255), LILA, 0.30 if p.cara in DOS and p.i == p.w - 1 else 0.05)
+    for k in range(tramos):
+        a = 360 * k / tramos
+        x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
+        w = math.pi * r / tramos + 0.12
+        m.caja(r * x - 0.95, cy + r * y - w, -0.9, r * x + 0.95, cy + r * y + w, 0.9, marco, (0, 0, a), caras=("north", "south", "east", "west"))
+        d, w = r - 1.2, math.pi * (r - 1.2) / tramos + 0.1
+        m.caja(d * x - 0.28, cy + d * y - w, -1.05, d * x + 0.28, cy + d * y + w, 1.05, liso(mezcla(MENTA, ROSA, (1 - y) / 2), 0, 1), (0, 0, a), luz=15, caras=("north", "south", "west"))
+    # Cristal: cielo de noche, estrellas pequeñas y el nombre arriba.
+    n = 144
+    grande = n * SUAVE
+    cristal = Image.new("RGBA", (grande, grande))
+    d = ImageDraw.Draw(cristal)
+    for i in range(60):
+        q = grande / 2 * (1 - i / 59 * 0.9)
+        d.ellipse((grande / 2 - q, grande / 2 - q, grande / 2 + q, grande / 2 + q), fill=entero(mezcla((44, 26, 84), (24, 18, 52), i / 59), 214))
+    for k in range(46):
+        a, q = azar("ea", k) * math.tau, azar("er", k) ** 0.5 * grande * 0.45
+        g = SUAVE * (0.5 + 0.8 * azar("eg", k))
+        x, y = grande / 2 + q * math.cos(a), grande / 2 + q * math.sin(a)
+        d.ellipse((x - g, y - g, x + g, y + g), fill=(*(LILA if k % 3 else (255, 250, 220)), 235))
+    cristal = reducir(cristal)
+    cristal.alpha_composite(nombre(104, 60, 36), ((n - 104) // 2, 6))
+    m.lamina("cristal", [cristal])
+    m.caja(-18, cy - 18, -0.12, 18, cy + 18, -0.08, "cristal", luz=13, caras=("north",), sombra=False).caja(-18, cy - 18, 0.08, 18, cy + 18, 0.12, "cristal", luz=13, caras=("south",), sombra=False)
+    # Hiedra: sube por un lado, corona el aro y cae un poco por el otro.
+    m.lamina("hoja", [hoja_hiedra()]).lamina("hoja2", [hoja_hiedra(1)]).lamina("flor", [flor()])
+    k = 0
+    for a in list(range(-64, 118, 4)) + list(range(196, 236, 5)):
+        for q in range(2 if a % 8 else 1):
+            k += 1
+            f = min(r + (azar("fr", k) - 0.45) * 3.4, 20.4)
+            hiedra(m, f * math.cos(math.radians(a)), cy + f * math.sin(math.radians(a)), (-1.4 - 1.0 * azar("fz", k)) * (1 if q == 0 else -1), k)
+    for x, largo in ((13.6, 4), (10.4, 3), (16.4, 5), (-14.6, 3), (-12.0, 2)):  # ramas que cuelgan
+        alto = cy + math.sqrt(r * r - x * x) - 1.5
+        for q in range(largo):
+            k += 1
+            hiedra(m, x + 0.8 * (azar("rx", k) - 0.5), alto - 2.0 * q, -1.7, k, 2.9 - q * 0.2)
+    for i, a in enumerate((-52, -40, -31, -12, 4, 19, 33, 52, 68, 86, 104, 206, 222)):
+        f = r + 0.9 * math.sin(i * 2.3)
+        s = 1.25 + 0.35 * azar("fl", i)
+        x, y = f * math.cos(math.radians(a)), cy + f * math.sin(math.radians(a))
+        for z in (-3.1, 2.8):
+            m.caja(x - s, y - s, z, x + s, y + s, z + 0.04, "flor", (12, 20 * (azar("fg", i) - 0.5), 70 * azar("fh", i)), luz=5, caras=DOS)
     return m
 
 
-def mesa():
-    """Su mesa de directo: monitor con un calvo que bota, teclado, taza y maceta."""
-    m = Modelo("mesa", (0, 16, 0), detalle=1)
-    tabla = lambda p: por((206, 166, 124), 0.92 + 0.1 * azar(p.j // 1, round(p.lado / 5)))
-    m.caja(-15, 14.4, -7, 15, 16, 7, tabla).caja(-15, 14.0, -7.1, 15, 14.5, -6.7, liso(MENTA, 0.01, 1), luz=15)
-    m.par(12.6, 0, -5.6, 14, 14.4, -4.2, NEGRO).par(12.6, 0, 4.2, 14, 14.4, 5.6, NEGRO).par(12.8, 1.5, -5, 13.8, 2.7, 5, NEGRO)
-    # Monitor.
-    m.caja(-3, 16, 1.6, 3, 16.6, 5, NEGRO).caja(-0.8, 16.4, 3.4, 0.8, 21, 4.4, NEGRO).caja(-10.4, 18.4, 2.2, 10.4, 31, 3.6, liso((38, 36, 48)))
-    m.caja(-9.8, 19.2, 2.1, 9.8, 30.4, 2.2, "pantalla", caras=("north",), luz=14, sombra=False)
-    m.caja(-6, 22, 3.6, 6, 28, 3.9, MORADO).caja(-1.6, 23.4, 3.9, 1.6, 26.6, 4.0, ORO, luz=8)
-    # Teclado de colores, ratón, taza de calvo y maceta.
-    m.caja(-6.4, 16, -4.6, 4, 16.7, -1.2, lambda p: (NEGRO if (p.i % 2 or p.j % 2) and p.cara == "up" else [(255, 120, 170), MENTA, (130, 170, 255), ORO][p.i // 2 % 4]), luz=6, detalle=2)
-    m.caja(6, 16, -4, 7.6, 16.8, -1.6, CREMA)
-    m.caja(-12.4, 16, -3.6, -9.4, 19.4, -0.6, brillo((250, 206, 160), (255, 255, 255), 0.7)).caja(-9.5, 16.8, -2.6, -8.5, 18.8, -1.6, (250, 206, 160)).caja(-12, 19.3, -3.2, -9.8, 19.5, -1.0, (96, 58, 40))
-    m.caja(10, 16, 0.6, 13.4, 18.8, 4, liso((226, 120, 90)))
-    for k in range(7):
-        a = azar("m", k)
-        m.caja(9.6, 18, 2.2 + a, 14, 22.6, 2.25 + a, "hoja", (30 * (a - 0.5), 51 * k, 70 * (a - 0.5)), (11.7, 18, 2.3), caras=("north", "south"))
-    # Silla de jugar, girada como si se acabara de levantar.
-    g, c = (0, 32, 0), (2, 8, -15)
-    f = lambda x0, y0, z0, x1, y1, z1, q, luz=0: m.caja(2 + x0, y0, -15 + z0, 2 + x1, y1, -15 + z1, q, g, c, luz=luz)
-    cuero, lila = lambda p: por((46, 42, 56), 0.94 + 0.1 * azar(p.i, p.j)), tela(MORADO3, MORADO)
-    f(-6, 0.6, -0.9, 6, 1.8, 0.9, NEGRO), f(-0.9, 0.6, -6, 0.9, 1.8, 6, NEGRO), f(-0.8, 1.8, -0.8, 0.8, 7.4, 0.8, METAL)
-    f(-5, 7.4, -5, 5, 9.4, 5, cuero), f(-3, 9.2, -4.8, 3, 9.8, 4.6, lila)
-    f(-4.6, 9.4, -6.6, 4.6, 24, -4.8, cuero), f(-2.6, 10.4, -4.9, 2.6, 23, -4.4, lila), f(-3.2, 23.6, -6.4, 3.2, 27.4, -4.6, cuero), f(-2, 24.4, -4.7, 2, 26.6, -4.2, ORO)
-    f(-5.2, 12, -6.2, -4.5, 21, -4.4, liso(MENTA, 0.02, 1), 10), f(4.5, 12, -6.2, 5.2, 21, -4.4, liso(MENTA, 0.02, 1), 10)
-    f(-6.4, 12.4, -4, -5, 13.4, 2.4, NEGRO), f(5, 12.4, -4, 6.4, 13.4, 2.4, NEGRO), f(-6, 9, -1.4, -5.2, 12.4, -0.4, NEGRO), f(5.2, 9, -1.4, 6, 12.4, -0.4, NEGRO)
-    m.lamina("hoja", [hoja_plana()])
-    fotos = []
+def redonda(m, y0, y1, radio, pinta):
+    """Un disco hecho con cuatro cajas giradas."""
+    w = radio * math.tan(math.pi / 8)
+    for i in range(4):
+        m.caja(-radio, y0 + i * 0.005, -w, radio, y1 + i * 0.005, w, pinta, (0, i * 45, 0), (0, y0, 0))
+
+
+def pantalla(ancho, alto, fondo, borde):
+    n = SUAVE
+    im = Image.new("RGBA", (ancho * n, alto * n))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((n, n, (ancho - 1) * n, (alto - 1) * n), alto * n // 7, fill=(*fondo, 205), outline=(*borde, 255), width=round(1.4 * n))
+    return im, d
+
+
+def mesita():
+    """Velador de café con su té de burbujas y una planta, y dos pantallas de luz flotando encima."""
+    m = Modelo("mesita", (0, 14, 0), detalle=2)
+    blanco, dorado = liso((250, 246, 255), 0.01, 0.98), liso(ORO, 0, 0.95)
+    redonda(m, 11.4, 12.2, 7.0, blanco), redonda(m, 11.1, 11.42, 7.15, dorado), redonda(m, 0, 0.7, 4.0, dorado)
+    m.caja(-0.55, 0.6, -0.55, 0.55, 11.2, 0.55, dorado).caja(-0.45, 0.6, -0.45, 0.45, 11.2, 0.45, dorado, (0, 45, 0))
+    te = lambda p: (70, 44, 52) if p.y < 13.9 and (p.i + p.j) % 2 else mezcla((214, 164, 196), (246, 214, 232), (p.y - 12.2) / 4)
+    m.caja(-4.4, 12.2, -2.6, -2.0, 16.2, -0.2, te).caja(-4.55, 16.2, -2.75, -1.85, 16.8, -0.05, blanco).caja(-3.4, 16.6, -1.6, -3.0, 19.2, -1.2, liso(ROSA, 0, 1), (0, 0, 12))
+    m.caja(1.6, 12.2, 0.4, 4.6, 14.6, 3.4, liso(LILA, 0.01, 0.95)).caja(1.4, 14.2, 0.2, 4.8, 15.0, 3.6, liso((226, 206, 255), 0.01, 1))
+    m.lamina("hoja", [hoja_hiedra()]).lamina("hoja2", [hoja_hiedra(1)])
+    for k in range(11):
+        hiedra(m, 3.1 + 3.4 * (azar("mx", k) - 0.5), 15.4 + 2.6 * azar("my", k), 1.9 + 2.6 * (azar("mz", k) - 0.5), 200 + k, 2.8)
+    # Una calva que bota al ritmo de la música y un corazón que late.
+    grande, chica, n = [], [], SUAVE
     for f in range(12):
-        im = Image.new("RGBA", (40, 23), (34, 26, 58, 255))
-        for i in range(40):
-            for j in range(23):
-                if (i + j + f) % 10 == 0:
-                    im.putpixel((i, j), (44, 34, 74, 255))
-        for i in range(28):
-            h = 2 + int(3 * abs(math.sin(i * 0.9 + f * math.tau / 12 * (1 + i % 3))))
-            for j in range(h):
-                im.putpixel((i, 22 - j), tuple(round(v) for v in mezcla(MENTA, (190, 110, 240), i / 28)) + (255,))
-        for j in range(23):
-            im.putpixel((28, j), (20, 16, 36, 255))
-        for q in range(6):  # el chat sube
-            largo = 3 + int(azar("chat", (q + f // 2) % 6) * 7)
-            for i in range(largo):
-                im.putpixel((30 + i, 20 - q * 3), ((255, 170, 200, 255), (*MENTA, 255), (150, 180, 255, 255))[(q + f // 2) % 6 % 3])
-        cx, cy = 14, 10 - 3 * abs(math.sin(f / 12 * math.tau))
-        for i in range(28):
-            for j in range(19):
-                d = math.hypot(i - cx + 0.5, j - cy + 0.5)
-                if d < 5.2:
-                    c = (250, 206, 160)
-                    dx, dy = i - cx + 0.5, j - cy + 0.5
-                    if 1.4 < abs(dx) < 2.6 and -1.6 < dy < 0.4 or abs(dx) < 2.2 and 1.8 < dy < 2.8:
-                        c = (60, 40, 40)
-                    elif -3.6 < dx < -1.4 and -4 < dy < -2.4:
-                        c = (255, 255, 255)
-                    im.putpixel((i, j), (*c, 255))
-        fotos.append(im)
-    m.lamina("pantalla", fotos, [(i, 3) for i in range(12)])
+        im, d = pantalla(72, 48, (34, 24, 74), MENTA)
+        for i in range(13):
+            h = (4 + 9 * abs(math.sin(i * 1.1 + f * math.tau / 12 * (1 + i % 2)))) * n
+            d.rounded_rectangle(((7 + i * 4.6) * n, 42 * n - h, (10 + i * 4.6) * n, 42 * n), n, fill=entero(mezcla(MENTA, ROSA, i / 12)))
+        x, y = 36 * n, (18 - 4 * abs(math.sin(f / 12 * math.tau))) * n
+        d.ellipse((x - 9 * n, y - 9 * n, x + 9 * n, y + 9 * n), fill=(255, 218, 176, 255))
+        d.ellipse((x - 6 * n, y - 7 * n, x - 1.5 * n, y - 3.6 * n), fill=(255, 250, 240, 255))
+        for s in (-1, 1):
+            d.arc((x + s * 3.6 * n - 2 * n, y - 1.6 * n, x + s * 3.6 * n + 2 * n, y + 2.4 * n), 180, 360, (70, 44, 60, 255), round(1.1 * n))
+        d.arc((x - 2.4 * n, y + 0.6 * n, x + 2.4 * n, y + 4.6 * n), 10, 170, (200, 84, 100, 255), round(1.1 * n))
+        grande.append(reducir(im))
+        im, d = pantalla(40, 28, (60, 26, 74), ROSA)
+        g, x, y = (6.4 + (1.0 if f % 6 < 2 else 0)) * n, 20 * n, 14 * n
+        for s in (-1, 1):
+            d.ellipse((x + s * g * 0.5 - g * 0.56, y - g * 0.85, x + s * g * 0.5 + g * 0.56, y + g * 0.27), fill=(255, 130, 180, 255))
+        d.polygon([(x - g, y - g * 0.05), (x + g, y - g * 0.05), (x, y + g * 1.05)], fill=(255, 130, 180, 255))
+        chica.append(reducir(im))
+    tiempos = [(i, 3) for i in range(12)]
+    m.lamina("grande", grande, tiempos).lamina("chica", chica, tiempos)
+    m.caja(-8, 21.5, 1.0, 10, 33.5, 1.04, "grande", (-6, 0, 0), luz=15, caras=DOS, sombra=False).caja(-13.5, 18.4, -3.2, -5.5, 24, -3.16, "chica", (-4, 24, 0), luz=15, caras=DOS, sombra=False)
+    return m
+
+
+def rotulo():
+    """El nombre en neón que corona la cúpula."""
+    m = Modelo("rotulo", (0, 0, 0), detalle=2)
+    m.lamina("neon", [nombre(120, 76, 46, sombra=True)])
+    m.caja(-12, -7.6, -0.05, 12, 7.6, 0, "neon", luz=15, caras=DOS, sombra=False)
     return m
 
 
 def main():
-    piezas = [cabeza(), melena(), torso(), brazo("derecho"), brazo("izquierdo"), piernas(), brillito(), regalo(), alfombra(), arco(), mesa()]
+    piezas = [cabeza(), melena(), torso(), brazo("derecho"), brazo("izquierdo"), piernas(), brillito(), regalo(), escenario(), portal(), mesita(), rotulo()]
     for m in piezas:
         print(m.nombre, *m.escribir())
     ejes = {m.nombre: list(m.eje) for m in piezas}

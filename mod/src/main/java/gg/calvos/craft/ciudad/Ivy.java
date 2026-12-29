@@ -21,13 +21,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
  * Ivy, la anfitriona de la plaza, y Brillito, la calva voladora que la acompaña.
- * Está hecha de siete piezas con modelo propio (herramientas/generar_ivy.py). El servidor solo manda posturas y el cliente dibuja el movimiento.
+ * Está hecha de siete piezas, más las de su rincón, con modelo propio (herramientas/generar_ivy.py). El servidor solo manda posturas y el cliente dibuja el movimiento.
  * Quien no tiene los gráficos del servidor (Bedrock incluido) ve un muñeco normal en el mismo sitio.
  */
 public final class Ivy {
@@ -37,10 +38,14 @@ public final class Ivy {
 	private static final double ATIENDE = 9;
 	private static final double SALUDA = 6.5;
 	private static final int ENTRE_SALUDOS = 3 * 60 * 20;
-	private static final double DEL_REGALO = 40;
+	private static final double DEL_REGALO = 64;
 	private static final float CUELLO = 19.6F / 16;
 	private static final int[] CONFETI = {0x5CFFC8, 0xFACC54, 0xC4A0DE, 0xFF82D6, 0x78DCFF};
 	private static final float REPOSO = -6;
+	/** Mira por un hueco entre las columnas de la cúpula, hacia la fuente. */
+	private static final float GIRO = 67.5F;
+	/** Altura del rótulo que corona la cúpula, para verla desde toda la plaza. */
+	private static final float CUPULA = 11.9F;
 
 	/** Lo que Ivy sabe de cada jugador que anda cerca. */
 	private static final class Trato {
@@ -49,6 +54,7 @@ public final class Ivy {
 		boolean pendiente;
 		Adorno.Figura regalo;
 		Adorno.Letrero aviso;
+		Adorno.Figura baliza;
 	}
 
 	private record Paso(int cuando, Runnable que) {
@@ -62,7 +68,6 @@ public final class Ivy {
 	private static double x;
 	private static double y;
 	private static double z;
-	private static float giro;
 
 	private static Adorno.Figura cabeza;
 	private static Adorno.Figura melena;
@@ -99,7 +104,6 @@ public final class Ivy {
 		x = sitio.get("x").getAsDouble();
 		y = sitio.get("y").getAsDouble();
 		z = sitio.get("z").getAsDouble();
-		giro = sitio.get("giro").getAsFloat();
 		TRATOS.clear();
 		PIEZAS.clear();
 		PASOS.clear();
@@ -122,11 +126,11 @@ public final class Ivy {
 	}
 
 	private static Adorno.Figura parte(String modelo, double alto) {
-		return poner(new Adorno.Figura(nivel, "ivy/" + modelo, Adorno::conGraficos), x, y + alto, z, giro);
+		return poner(new Adorno.Figura(nivel, "ivy/" + modelo, Adorno::conGraficos), x, y + alto, z, GIRO);
 	}
 
 	private static void montar() {
-		cuerpo = haciaGiro = giro;
+		cuerpo = haciaGiro = GIRO;
 		haciaAltura = 0;
 		salto = ladeo = 0;
 		brazoDerecho = REPOSO;
@@ -145,16 +149,20 @@ public final class Ivy {
 		piernas.setTransformation(Adorno.forma(0, 0, 0, null, 1));
 		pose(0);
 		volar(nivel.getServer().getTickCount(), 0);
-		// Su rincón: alfombra, arco con el rótulo detrás y la mesa a un lado.
-		double a = Math.toRadians(giro), dx = -Math.sin(a), dz = Math.cos(a);
-		mueble("alfombra", 0, 0, giro, 1.15F, 0.01F);
-		mueble("arco", -2.4 * dx, -2.4 * dz, giro, 1.5F, eje("arco", 1) * 1.5F);
-		mueble("mesa", -1.2 * dx + 2.5 * dz, -1.2 * dz - 2.5 * dx, giro + 50, 1, eje("mesa", 1));
+		// Su rincón: tarima, el aro con su nombre detrás y un velador a un lado.
+		double a = Math.toRadians(GIRO), dx = -Math.sin(a), dz = Math.cos(a);
+		mueble("escenario", 0, 0, GIRO, 1.6F, 0.01F);
+		mueble("portal", -1.5 * dx, -1.5 * dz, GIRO, 1.5F, eje("portal", 1) * 1.5F - 0.1F);
+		mueble("mesita", 0.1 * dx + 2.7 * dz, 0.1 * dz - 2.7 * dx, GIRO + 32, 1, eje("mesita", 1));
+		Adorno.Figura rotulo = poner(new Adorno.Figura(nivel, "ivy/rotulo", Adorno::conGraficos), x, y + CUPULA, z, 0);
+		rotulo.setTransformation(Adorno.forma(0, 0, 0, null, 4));
+		rotulo.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
+		rotulo.setViewRange(2);
 		poner(new Adorno.Zona(nivel, 2.4F, 2.3F, ETIQUETA), x, y, z, 0);
 		sencilla = poner(
-			new Adorno.Muneco(nivel, "Ivy", ETIQUETA, "{texture:\"minecraft:entity/player/slim/ari\",model:\"slim\"}", j -> !Adorno.conGraficos(j)).vestir(0x8B66A0, 0x3A345C), x, y, z, giro
+			new Adorno.Muneco(nivel, "Ivy", ETIQUETA, "{texture:\"minecraft:entity/player/slim/ari\",model:\"slim\"}", j -> !Adorno.conGraficos(j)).vestir(0x8B66A0, 0x3A345C), x, y, z, GIRO
 		);
-		sencilla.mirar(giro);
+		sencilla.mirar(GIRO);
 	}
 
 	private static void mueble(String modelo, double dx, double dz, float yaw, float escala, float alto) {
@@ -190,9 +198,9 @@ public final class Ivy {
 	private static void volar(int t, int tics) {
 		boolean fiesta = fiestaHasta > t;
 		float vuelta = fiesta ? (t % 40) * Mth.TWO_PI / 40 : 0.12F * Mth.sin(t / 45F);
-		float radio = fiesta ? 1.2F : 1.02F;
+		float radio = fiesta ? 1.1F : 1.02F;
 		brillito.mover(Adorno.forma(
-			-radio * Mth.cos(vuelta), 1.7F + (fiesta ? 0.25F : 0.07F) * Mth.sin(t / 11F), radio * Mth.sin(vuelta), grados(0, fiesta ? -vuelta * Mth.RAD_TO_DEG : 10 * Mth.sin(t / 37F), 5 * Mth.sin(t / 23F)), 0.85F
+			-radio * Mth.cos(vuelta), (fiesta ? 2.95F : 1.7F) + 0.07F * Mth.sin(t / 11F), radio * Mth.sin(vuelta), grados(0, fiesta ? -vuelta * Mth.RAD_TO_DEG : 10 * Mth.sin(t / 37F), 5 * Mth.sin(t / 23F)), 0.85F
 		), tics);
 	}
 
@@ -224,9 +232,9 @@ public final class Ivy {
 		ocupadaHasta = t + 46;
 		cara("contenta", t + 90);
 		ladeo = 5;
-		brazos(0, -152, 0, 0, 6);
+		brazos(0, -125, 0, 0, 6);
 		for (int i = 0; i < 4; i++) {
-			brazos(8 + i * 6, i % 2 == 0 ? -128 : -160, 0, 0, 5);
+			brazos(8 + i * 6, i % 2 == 0 ? -104 : -138, 0, 0, 5);
 		}
 		luego(32, () -> ladeo = 0);
 		brazos(34, REPOSO, 0, 0, 8);
@@ -290,7 +298,7 @@ public final class Ivy {
 			tratar(t);
 		}
 		if (t % 40 == 0 && nivel.getRandom().nextBoolean()) {
-			double a = Math.toRadians(giro);
+			double a = Math.toRadians(GIRO);
 			double lado = nivel.getRandom().nextDouble() * 3 - 1.5;
 			nivel.sendParticles(new DustParticleOptions(CONFETI[0], 0.6F), x + 2.3 * Math.sin(a) + lado * Math.cos(a), y + 3, z - 2.3 * Math.cos(a) + lado * Math.sin(a), 1, 0.1, 0.3, 0.1, 0);
 		}
@@ -324,7 +332,7 @@ public final class Ivy {
 			}
 		} else {
 			gestos(t);
-			cuerpo = Mth.wrapDegrees(cuerpo + Mth.clamp(Mth.wrapDegrees(giro - cuerpo), -12, 12));
+			cuerpo = Mth.wrapDegrees(cuerpo + Mth.clamp(Mth.wrapDegrees(GIRO - cuerpo), -12, 12));
 			quiere = cuerpo + (gestoHasta > t ? gestoGiro : 0);
 			altura = gestoHasta > t ? gestoAltura : 0;
 		}
@@ -438,7 +446,7 @@ public final class Ivy {
 	}
 
 	private static Transformation formaRegalo(int paso) {
-		return Adorno.forma(0, 2.95F + (paso % 2 == 0 ? 0.07F : -0.05F), 0, new Quaternionf().rotationY(paso % 4 * Mth.HALF_PI), paso % 2 == 0 ? 0.72F : 0.66F);
+		return Adorno.forma(0.95F, 2.3F + (paso % 2 == 0 ? 0.07F : -0.05F), 0, new Quaternionf().rotationY(paso % 4 * Mth.HALF_PI), paso % 2 == 0 ? 0.72F : 0.66F);
 	}
 
 	private static void ponerRegalo(Trato trato, ServerPlayer j) {
@@ -447,8 +455,15 @@ public final class Ivy {
 		trato.regalo.setPos(x, y, z);
 		trato.regalo.mover(formaRegalo(0), 0);
 		trato.aviso = new Adorno.Letrero(nivel, Texto.de("&6&l¡Tu regalo!"), 200, 0, otro -> otro == j);
-		trato.aviso.setPos(x, y + 3.3, z);
-		trato.aviso.setTransformation(Adorno.forma(0, 0, 0, null, 0.8F));
+		double a = Math.toRadians(GIRO);
+		trato.aviso.setPos(x + 0.95 * Math.cos(a), y + 2.75, z + 0.95 * Math.sin(a));
+		trato.aviso.setTransformation(Adorno.forma(0, 0, 0, null, 0.6F));
+		trato.baliza = new Adorno.Figura(nivel, "ivy/regalo", otro -> otro == j);
+		trato.baliza.setPos(x, y + CUPULA + 2.6, z);
+		trato.baliza.setTransformation(Adorno.forma(0, 0, 0, null, 2.4F));
+		trato.baliza.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
+		trato.baliza.setViewRange(2);
+		Vida.pasajera(nivel, trato.baliza);
 		Vida.pasajera(nivel, trato.regalo);
 		Vida.pasajera(nivel, trato.aviso);
 	}
@@ -457,13 +472,16 @@ public final class Ivy {
 		if (trato.regalo != null) {
 			trato.regalo.discard();
 			trato.aviso.discard();
+			trato.baliza.discard();
 			trato.regalo = null;
 			trato.aviso = null;
 		}
 	}
 
 	private static void decir(ServerPlayer j, String frase) {
-		Bocadillo.decir(nivel, voz, x, y, z, frase, j);
+		// A su izquierda, para no tapar el nombre que lleva detrás.
+		double a = Math.toRadians(GIRO);
+		Bocadillo.decir(nivel, voz, x + 1.55 * Math.cos(a), y, z + 1.55 * Math.sin(a), frase, j);
 	}
 
 	private static void recibir(ServerPlayer j, int t, boolean pendiente) {

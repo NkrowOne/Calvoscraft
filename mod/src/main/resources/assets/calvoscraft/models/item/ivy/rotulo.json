@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/ivy/rotulo","particle":"calvoscraft:item/ivy/rotulo","neon":"calvoscraft:item/ivy/rotulo_neon"},"elements":[{"from":[-4,0.4,7.95],"to":[20,15.6,8],"faces":{"north":{"uv":[0,0,16,16],"texture":"#neon"},"south":{"uv":[0,0,16,16],"texture":"#neon"}},"light_emission":15,"shade_direction_override":"up"}]}

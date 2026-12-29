@@ -3,8 +3,8 @@
 Se dibuja en unidades de 1/16 de bloque: x a la derecha del personaje, y hacia arriba desde el suelo y la cara mirando a z negativa.
 Cada modelo gira alrededor de su eje, que en el juego es el punto donde se coloca.
 """
+import hashlib
 import json
-import zlib
 from pathlib import Path
 
 from PIL import Image
@@ -15,7 +15,7 @@ CARAS = ("north", "south", "east", "west", "up", "down")
 
 def azar(*clave):
     """Número de 0 a 1 siempre igual para la misma clave."""
-    return zlib.crc32(repr(clave).encode()) / 0xFFFFFFFF
+    return int.from_bytes(hashlib.blake2b(repr(clave).encode(), digest_size=4).digest()) / 0xFFFFFFFF
 
 
 def mezcla(a, b, t):

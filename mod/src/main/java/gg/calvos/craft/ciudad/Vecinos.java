@@ -127,7 +127,7 @@ public final class Vecinos {
 		Map<String, Vecino> porId = new HashMap<>();
 		for (var e : datos.getAsJsonArray("vecinos")) {
 			Charla.Repertorio r = gson.fromJson(e, Charla.Repertorio.class);
-			double[][] ruta = gson.fromJson(paseos.get(r.ruta), double[][].class);
+			double[][] ruta = andable(gson.fromJson(paseos.get(r.ruta), double[][].class));
 			Vecino v = new Vecino(r, ruta, nivel.getRandom().nextInt(ruta.length));
 			VECINOS.add(v);
 			porId.put(r.id, v);
@@ -139,6 +139,36 @@ public final class Vecinos {
 			}
 			CHARLAS.computeIfAbsent(pareja(l.get(0).quien, l.get(1).quien), k -> new ArrayList<>()).add(l);
 		}
+	}
+
+	/** Algunas rutas trepan de golpe a la fuente o a un bordillo alto: de esas se usa el trozo llano más largo, de ida y vuelta. */
+	private static double[][] andable(double[][] ruta) {
+		int n = ruta.length;
+		double tope = 0.6;
+		int desde = 0;
+		int largo = 0;
+		// Primero sin escalones; si queda poco trecho, se admiten los de un bloque.
+		while (largo < n * 0.4 && tope < 1.1) {
+			for (int i = 0; i < n; i++) {
+				int k = 1;
+				while (k < n && Math.abs(ruta[(i + k) % n][1] - ruta[(i + k - 1) % n][1]) <= tope) {
+					k++;
+				}
+				if (k > largo) {
+					desde = i;
+					largo = k;
+				}
+			}
+			tope += 0.45;
+		}
+		if (largo == n) {
+			return ruta;
+		}
+		double[][] camino = new double[2 * largo - 2][];
+		for (int i = 0; i < camino.length; i++) {
+			camino[i] = ruta[(desde + (i < largo ? i : 2 * largo - 2 - i)) % n];
+		}
+		return camino;
 	}
 
 	private static String pareja(Vecino a, Vecino b) {

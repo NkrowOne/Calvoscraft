@@ -17,7 +17,7 @@ import com.mojang.math.Transformation;
 /** Lo que dice un personaje, escrito sobre su cabeza. No pasa por el chat y solo lo ven unos pocos. */
 final class Bocadillo {
 	private static final int FONDO = 0xDC1E1A2C;
-	private static final float TAMANO = 0.52F;
+	private static final float TAMANO = 0.45F;
 	private static final double OIDO = 9;
 
 	private record Vivo(String quien, ServerPlayer para, Adorno.Letrero letrero, int hasta) {
