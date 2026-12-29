@@ -23,6 +23,9 @@ import (
 //go:embed recursos/cabecera.png
 var cabecera []byte
 
+//go:embed recursos/pie.png
+var pie []byte
+
 var (
 	user32   = windows.NewLazySystemDLL("user32.dll")
 	gdi32    = windows.NewLazySystemDLL("gdi32.dll")
@@ -76,8 +79,8 @@ var (
 
 // Medidas a tamaño normal; en pantallas con más densidad se multiplican.
 const (
-	ancho, altoCabecera, alto = 560, 200, 420
-	margen                    = 32
+	ancho, alto, altoCabecera, altoPie = 560, 484, 200, 64
+	margen                             = 32
 )
 
 const (
@@ -137,7 +140,7 @@ type ventana struct {
 	fondo, oro, oroSombra, tinta, gris uintptr
 	fuente, fuenteTitulo, fuenteBoton  uintptr
 	escala                             float64
-	imagen                             *image.RGBA
+	cabecera, pie                      *image.RGBA
 	rotulo                             string // del botón
 	fase                               fase
 	instalador                         *Instalador
@@ -160,7 +163,7 @@ func main() {
 	direccion, err := webValida(*web)
 	datos := os.Getenv("APPDATA")
 	if err == nil && datos == "" {
-		err = fallo("Windows no dice dónde guarda los programas sus datos (APPDATA).")
+		err = fallo("No se ha encontrado la carpeta de datos de usuario de Windows (APPDATA).")
 	}
 	if err != nil {
 		avisar(err)
@@ -187,12 +190,13 @@ func avisar(err error) {
 }
 
 func (v *ventana) abrir() error {
-	img, err := png.Decode(bytes.NewReader(cabecera))
-	if err != nil {
+	var err error
+	if v.cabecera, err = abrirImagen(cabecera); err != nil {
 		return err
 	}
-	v.imagen = image.NewRGBA(img.Bounds())
-	draw.Draw(v.imagen, img.Bounds(), img, image.Point{}, draw.Src)
+	if v.pie, err = abrirImagen(pie); err != nil {
+		return err
+	}
 
 	v.escala = 1
 	if getDpiForSystem.Find() == nil {
@@ -237,7 +241,7 @@ func (v *ventana) abrir() error {
 	sendMessage.Call(v.barra, pbmSetRange32, 0, 1000)
 	v.boton = v.control("BUTTON", "", 0x0B|0x10000, margen, altoCabecera+152, 240, 48, idBoton, v.fuenteBoton)
 
-	v.cambiar(inicio, "Modpack de CalvosCraft", "Añade voz, mapa y gestos, y el juego va más fluido. Se instala en una carpeta aparte: tus mundos y tus mods no se tocan.", "Instalar")
+	v.cambiar(inicio, "Instalación de CalvosCraft", "Paquete oficial de mods: chat de voz, mapa y mejor rendimiento. Se instala en una carpeta propia y no modifica tus partidas ni otras instalaciones.", "Instalar")
 	showWindow.Call(v.hwnd, 5)
 
 	var m mensajeWin
@@ -278,7 +282,7 @@ func (v *ventana) pulsar() {
 		v.instalador.total.Store(0)
 		v.instalador.bajado.Store(0)
 		sendMessage.Call(v.barra, pbmSetPos, 0, 0)
-		v.cambiar(trabajando, "Instalando…", "", "Cancelar")
+		v.cambiar(trabajando, "Instalando", "", "Cancelar")
 		go func() {
 			err := v.instalador.Instalar(ctx)
 			v.mu.Lock()
@@ -313,13 +317,13 @@ func (v *ventana) terminar() {
 	case err == nil:
 		boton := "Abrir Minecraft"
 		if lanzador() == nil {
-			boton = "Cerrar"
+			boton = "Finalizar"
 		}
-		v.cambiar(listo, "¡Listo!", "En el lanzador, elige CalvosCraft junto al botón Jugar. El servidor ya está en tu lista de Multijugador.", boton)
+		v.cambiar(listo, "Instalación completada", "Selecciona el perfil CalvosCraft en el lanzador, junto al botón Jugar. El servidor ya figura en la lista Multijugador.", boton)
 	case errors.Is(err, context.Canceled):
-		v.cambiar(inicio, "Instalación cancelada", "Cuando quieras seguir, lo que ya se ha descargado no se vuelve a bajar.", "Instalar")
+		v.cambiar(inicio, "Instalación cancelada", "Puedes reanudarla cuando quieras. Los archivos ya descargados se conservan.", "Instalar")
 	default:
-		v.cambiar(roto, "No ha podido ser", mensaje(err)+"\nSi sigue igual, pregunta en discord.gg/Calvos", "Volver a intentarlo")
+		v.cambiar(roto, "Instalación no completada", mensaje(err)+"\nSoporte: discord.gg/Calvos", "Reintentar")
 	}
 }
 
@@ -367,13 +371,29 @@ func (v *ventana) pintar(hwnd uintptr) {
 	var p pintura
 	hdc, _, _ := beginPaint.Call(hwnd, uintptr(unsafe.Pointer(&p)))
 	defer endPaint.Call(hwnd, uintptr(unsafe.Pointer(&p)))
-	b := v.imagen.Bounds()
-	// BITMAPINFO de 32 bits, de arriba abajo, con dónde está cada color.
-	datos := [13]uint32{40, uint32(b.Dx()), uint32(-int32(b.Dy())), 1 | 32<<16, 3, 0, 0, 0, 0, 0, 0xFF, 0xFF00, 0xFF0000}
-	setStretchBltMode.Call(hdc, 4)
-	stretchDIBits.Call(hdc, 0, 0, uintptr(v.px(ancho)), uintptr(v.px(altoCabecera)), 0, 0, uintptr(b.Dx()), uintptr(b.Dy()), uintptr(unsafe.Pointer(&v.imagen.Pix[0])), uintptr(unsafe.Pointer(&datos)), 0, 0x00CC0020)
+	setStretchBltMode.Call(hdc, 4) // la mejor calidad al reducir
+	v.pintarImagen(hdc, v.cabecera, 0, altoCabecera)
+	v.pintarImagen(hdc, v.pie, alto-altoPie, altoPie)
 	linea := rect{0, v.px(altoCabecera), v.px(ancho), v.px(altoCabecera + 4)}
 	fillRect.Call(hdc, uintptr(unsafe.Pointer(&linea)), v.tinta)
+}
+
+// pintarImagen ocupa todo el ancho de la ventana.
+func (v *ventana) pintarImagen(hdc uintptr, img *image.RGBA, y, h int) {
+	b := img.Bounds()
+	// BITMAPINFO de 32 bits, de arriba abajo, con dónde está cada color.
+	datos := [13]uint32{40, uint32(b.Dx()), uint32(-int32(b.Dy())), 1 | 32<<16, 3, 0, 0, 0, 0, 0, 0xFF, 0xFF00, 0xFF0000}
+	stretchDIBits.Call(hdc, 0, uintptr(v.px(y)), uintptr(v.px(ancho)), uintptr(v.px(h)), 0, 0, uintptr(b.Dx()), uintptr(b.Dy()), uintptr(unsafe.Pointer(&img.Pix[0])), uintptr(unsafe.Pointer(&datos)), 0, 0x00CC0020)
+}
+
+func abrirImagen(datos []byte) (*image.RGBA, error) {
+	img, err := png.Decode(bytes.NewReader(datos))
+	if err != nil {
+		return nil, err
+	}
+	sal := image.NewRGBA(img.Bounds())
+	draw.Draw(sal, img.Bounds(), img, image.Point{}, draw.Src)
+	return sal, nil
 }
 
 // pintarBoton lo dibuja con el canto de los botones del juego.

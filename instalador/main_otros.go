@@ -29,5 +29,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, mensaje(err))
 		os.Exit(1)
 	}
-	fmt.Println("Listo. Abre el lanzador y elige CalvosCraft junto al botón Jugar.")
+	fmt.Println("Instalación completada. Selecciona el perfil CalvosCraft en el lanzador.")
 }

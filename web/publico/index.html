@@ -29,14 +29,16 @@
 
 <header class="portada" id="inicio">
   <div class="cielo" aria-hidden="true">
-    <img class="nubes" src="/img/nubes.webp" alt="" width="2600" height="800">
-    <img class="globo" src="/img/globo.webp" alt="" width="420" height="560">
+    <img class="fondo" src="/img/cielo.webp" alt="" width="1600" height="866">
+    <img class="nubes" src="/img/nubes.webp" alt="" width="1600" height="866">
   </div>
   <h1><span class="oculto">CalvosCraft: </span>La ciudad más <em>calva</em> de Minecraft</h1>
   <picture class="skyline">
-    <source media="(max-width: 760px)" srcset="/img/ciudad-movil.webp" width="1000" height="1200">
+    <source media="(max-width: 760px), (max-width: 1100px) and (orientation: portrait)" srcset="/img/ciudad-movil.webp" width="1000" height="1200">
+    <source media="(max-width: 1440px) and (max-resolution: 1.2dppx)" srcset="/img/ciudad-media.webp" width="1600" height="867">
     <img src="/img/ciudad.webp" alt="La plaza de CalvosCraft: torres con jardines, una fuente y el rótulo dorado sobre la colina" width="2400" height="1300" fetchpriority="high">
   </picture>
+  <img class="globo" src="/img/globo.webp" alt="" width="420" height="560">
   <div class="mostrador">
     <p class="dato"><span>Versión</span><b>Java {{VERSION}}</b></p>
     <p class="dato direccion"><span>Dirección del servidor</span><b>{{DIRECCION}}</b></p>
@@ -234,9 +236,9 @@
         <p class="menor">{{INSTALADOR_MEGAS}} MB, y luego baja unos {{MEGAS}} MB de mods.</p>
       </div>
       <ol>
-        <li><b>Ábrelo.</b> Pone todo en una carpeta aparte. No toca tus mundos ni tus otros mods.</li>
-        <li><b>Si Windows avisa, es normal.</b> Aún no tiene firma de pago. Pulsa «Más información» y «Ejecutar de todas formas».</li>
-        <li><b>Elige CalvosCraft</b> junto al botón Jugar. El servidor ya está en tu lista.</li>
+        <li><b>Abre el archivo.</b> Instala todo en una carpeta propia y no modifica tus partidas ni tus otros mods.</li>
+        <li><b>Acepta el aviso de Windows.</b> Aparece porque el programa aún no tiene firma digital. Pulsa «Más información» y «Ejecutar de todas formas».</li>
+        <li><b>Selecciona CalvosCraft</b> en el lanzador, junto al botón Jugar. El servidor ya está en tu lista.</li>
       </ol>
     </div>
 
@@ -302,7 +304,11 @@
     <div class="paseo" aria-hidden="true">
       <img src="/img/vecino-1.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-2.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-3.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-4.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-5.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-6.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-7.png" alt="" width="16" height="32" loading="lazy">
     </div>
-    <p class="legal">CalvosCraft es de la comunidad <a href="https://calvos.gg">Calvos Inc.</a> No es un producto oficial de Minecraft ni está aprobado por Mojang o Microsoft, ni asociado con ellos. Alojado por <a href="https://nubimio.com">Nubimio.com</a>.</p>
+    <div class="firma">
+      <a class="calvos" href="https://calvos.gg"><img src="/img/calvos.webp" alt="" width="256" height="256" loading="lazy"><span>Calvos Inc.</span></a>
+      <p class="legal">CalvosCraft no es un producto oficial de Minecraft ni está aprobado por Mojang o Microsoft, ni asociado con ellos.</p>
+      <a class="nubimio" href="https://nubimio.com">Alojado por <img src="/img/nubimio.svg" alt="Nubimio" width="4137" height="874" loading="lazy"></a>
+    </div>
   </div>
 </footer>
 <!--si:fotos-->

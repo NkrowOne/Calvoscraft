@@ -66,9 +66,10 @@ b { font-weight: 800; }
 /* --- Portada: cielo, título, ciudad recortada y mostrador --- */
 .portada { position: relative; display: flex; flex-direction: column; height: calc(100svh - var(--barra)); min-height: 32rem; max-height: 62vw; overflow: hidden; background: linear-gradient(var(--cielo), var(--cielo-bajo) 62%); isolation: isolate; }
 .cielo { position: absolute; inset: 0; z-index: -2; }
-.nubes { position: absolute; left: -8%; top: -4%; width: 116%; max-width: none; height: 62%; object-fit: cover; object-position: 50% 0; animation: nubes 90s ease-in-out infinite alternate; }
-@keyframes nubes { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
-.globo { position: absolute; left: 7%; top: 9%; width: clamp(5rem, 11vw, 14rem); animation: globo 9s ease-in-out infinite alternate; }
+.fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.nubes { position: absolute; left: -4%; bottom: 0; width: 108%; max-width: none; min-height: 100%; object-fit: cover; object-position: 50% 100%; animation: nubes 90s ease-in-out infinite alternate; }
+@keyframes nubes { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+.globo { position: absolute; z-index: -1; left: 20%; top: 35%; width: clamp(4.5rem, 7.5vw, 11rem); animation: globo 9s ease-in-out infinite alternate; }
 @keyframes globo { from { transform: translate(-6%, 5%); } to { transform: translate(7%, -5%); } }
 .skyline img { position: absolute; z-index: -1; inset: auto 0 0; width: 100%; height: auto; min-height: 100%; object-fit: cover; object-position: 50% 100%; }
 h1 {
@@ -237,7 +238,13 @@ footer { background: var(--tinta); color: #fff; padding-top: var(--aire); overfl
 .discord h2 { font-size: clamp(2rem, 4.2vw, 4.4rem); }
 .paseo { display: flex; justify-content: space-between; margin-top: clamp(2.5rem, 6vw, 6rem); border-bottom: 4px solid var(--cesped-claro); }
 .paseo img { width: clamp(2rem, 6vw, 6.5rem); image-rendering: pixelated; }
-.legal { padding-block: 1.6rem 2.2rem; font-size: .88rem; color: #cfcac0; max-width: 64rem; }
+.firma { display: flex; align-items: center; gap: 1.4rem 3rem; padding-block: 1.8rem 2.2rem; }
+.calvos { display: flex; align-items: center; gap: .9rem; font: 800 1.5rem/1 var(--titulos); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.calvos img { width: 4.6rem; }
+.legal { flex: 1; font-size: .86rem; color: #cfcac0; max-width: 40rem; }
+.nubimio { display: flex; align-items: center; gap: .7rem; margin-left: auto; font-size: .92rem; font-weight: 600; color: #cfcac0; text-decoration: none; white-space: nowrap; }
+.nubimio img { width: 6.6rem; margin-top: -.15rem; }
+.calvos:hover, .nubimio:hover { text-decoration: underline; }
 .perdido { display: grid; place-content: center; justify-items: center; gap: 1.8rem; min-height: 100vh; text-align: center; background: var(--cielo); }
 
 /* Con guion, en pantalla ancha la ficha del sitio elegido va en la esquina libre de la isla */
@@ -269,7 +276,7 @@ footer { background: var(--tinta); color: #fff; padding-top: var(--aire); overfl
 }
 
 @media (max-width: 760px) {
-  h1 { font-size: clamp(2.6rem, 13.2vw, 5rem); margin-top: 1.6rem; }
+  h1 { font-size: clamp(2.6rem, 13.2vw, 4.4rem); margin-top: 1.6rem; }
   .menu { gap: 1.1rem; font-size: .95rem; }
   .menu .casa img { width: 7.4rem; }
   .menu a[href="#ciudad"], .menu a[href="#modpack"] { display: none; }
@@ -278,9 +285,8 @@ footer { background: var(--tinta); color: #fff; padding-top: var(--aire); overfl
   .mostrador .estado { grid-column: 2; order: 0; border: 0; border-bottom: 3px solid var(--tinta); }
   .mostrador .boton { order: 1; }
   .mostrador:has(.estado[hidden]) .dato:first-child { grid-column: 1 / -1; border-right: 0; }
-  .skyline img { left: -21%; width: 142%; max-width: none; min-height: 0; }
-  .nubes { height: 48%; }
-  .globo { left: 2%; top: 33%; }
+  .skyline img { left: -21%; width: 142%; max-width: none; min-height: 0; mask-image: linear-gradient(#0000, #000 42%); }
+  .globo { left: 5%; top: 31%; }
   .dato { padding: .6rem .9rem; }
   .cuentas > div + div { box-shadow: 0 -4px 0 var(--tinta); }
   #parcelas .cabeza { max-width: none; }
@@ -291,6 +297,8 @@ footer { background: var(--tinta); color: #fff; padding-top: var(--aire); overfl
   .retrato { width: 14rem; justify-self: center; margin-top: 2.6rem; }
   .galeria .foto:nth-child(n) { grid-column: 1 / -1; }
   .principal .boton { width: 100%; }
+  .firma { flex-direction: column; align-items: flex-start; }
+  .nubimio { margin-left: 0; }
   .paseo img:nth-child(n + 6) { display: none; }
   .discord .boton { width: 100%; }
 }
