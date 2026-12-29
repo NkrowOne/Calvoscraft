@@ -241,7 +241,7 @@ public final class Parcelas {
 				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta parcela es " + t.nombre + ". Antes necesitas la " + toca.nombre + ".";
 		}
 		int falta = t.precio - cuenta(jugador).monedas;
-		return falta > 0 ? "&fTe faltan &e" + falta + " monedas &fpara una " + t.nombre + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
+		return falta > 0 ? "&fTe faltan &e" + Texto.numero(falta) + " monedas &fpara una " + t.nombre + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
 	}
 
 	public static Plano.Parcela primeraLibre(Plano.Tamano t) {

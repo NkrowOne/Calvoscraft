@@ -326,7 +326,7 @@ public final class IvyChat {
 		if (tiene(f, " parcel", " terren", " constru", " solar", " sethome", " home ", " casa")) {
 			return elegir(List.of(
 				"Escribe /parcela para reclamar tu primera parcela. Es gratis, y en ella construyes en modo creativo.",
-				"Puedes tener tres parcelas: la pequeña es gratis, la mediana cuesta 1500 monedas y la grande, 6000.",
+				"Puedes tener tres parcelas: la pequeña es gratis, la mediana cuesta 1500 monedas y la grande, 15 000.",
 				"Dentro de tu parcela, escribe /sethome para guardar tu casa y /home para volver a ella."
 			));
 		}

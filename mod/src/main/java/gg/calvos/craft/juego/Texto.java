@@ -55,6 +55,11 @@ public final class Texto {
 		return Component.translatableWithFallback("calvoscraft.titulo", "§6§lCALVOS§f§lCRAFT");
 	}
 
+	/** Desde cinco cifras, con un espacio entre los millares: 15 000. */
+	static String numero(int n) {
+		return n < 10000 ? String.valueOf(n) : n / 1000 + " " + String.format("%03d", n % 1000);
+	}
+
 	public static MutableComponent aviso(String texto) {
 		return Component.empty().append(Component.translatableWithFallback("calvoscraft.insignia", "§6§lCC §7» ")).append(de(texto));
 	}
