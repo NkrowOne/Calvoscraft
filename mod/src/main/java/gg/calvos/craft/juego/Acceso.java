@@ -22,6 +22,8 @@ public final class Acceso {
 
 	/** Tick en que se mandó la última contraseña, o 0 si la ventana está esperando a que se escriba. */
 	private static final Map<UUID, Integer> ABIERTAS = new HashMap<>();
+	/** Contraseña pendiente enviada por CalvosCraft Launcher (auto-registro o auto-login sin /login). */
+	private static final Map<UUID, String> CLAVES_PENDIENTES = new HashMap<>();
 	/** Skin pendiente de aplicar vía SkinRestorer en cuanto el jugador quede autenticado. */
 	private static final Map<UUID, LauncherAuthPayload> SKINS_PENDIENTES = new HashMap<>();
 
@@ -36,6 +38,7 @@ public final class Acceso {
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
 			UUID id = j.getUUID();
 			if (Sesion.iniciada(j)) {
+				CLAVES_PENDIENTES.remove(id);
 				if (ABIERTAS.remove(id) != null) {
 					j.connection.send(ClientboundClearDialogPacket.INSTANCE);
 				}
@@ -43,10 +46,15 @@ public final class Acceso {
 				if (skinPendiente != null) {
 					aplicarSkin(j, skinPendiente);
 				}
+			} else if (CLAVES_PENDIENTES.containsKey(id) && j.tickCount >= 5) {
+				String clave = CLAVES_PENDIENTES.remove(id);
+				if (clave != null && !clave.isEmpty()) {
+					entrar(j, clave, clave);
+				}
 			} else if (j.level().dimension() != CalvosCraft.LIMBO) {
 				Bienvenida.alLimbo(j); // A quien entra por primera vez lo dejan en la plaza; también espera arriba.
 			} else if (!ABIERTAS.containsKey(id)) {
-				if (j.tickCount > 15) {
+				if (j.tickCount > 20) {
 					abrir(j, null);
 				}
 			} else if (ABIERTAS.get(id) > 0 && ahora - ABIERTAS.get(id) > ESPERA) {
@@ -55,13 +63,13 @@ public final class Acceso {
 		}
 	}
 
-	/** Recibe el paquete seguro de CalvosCraft Launcher: autentica sin /login y sincroniza skin para todos. */
+	/** Recibe el paquete seguro de CalvosCraft Launcher: crea/sincroniza cuenta sin /login y aplica skin para todos. */
 	public static void recibirLauncher(ServerPlayer j, LauncherAuthPayload payload) {
 		if (!payload.skinSource().isEmpty() && !"default".equals(payload.skinSource())) {
 			SKINS_PENDIENTES.put(j.getUUID(), payload);
 		}
 		if (!Sesion.iniciada(j) && !payload.password().isEmpty()) {
-			entrar(j, payload.password(), payload.password());
+			CLAVES_PENDIENTES.put(j.getUUID(), payload.password());
 		} else if (Sesion.iniciada(j)) {
 			LauncherAuthPayload pendiente = SKINS_PENDIENTES.remove(j.getUUID());
 			if (pendiente != null) {
@@ -94,6 +102,7 @@ public final class Acceso {
 
 	public static void olvidar(UUID id) {
 		ABIERTAS.remove(id);
+		CLAVES_PENDIENTES.remove(id);
 		SKINS_PENDIENTES.remove(id);
 	}
 
