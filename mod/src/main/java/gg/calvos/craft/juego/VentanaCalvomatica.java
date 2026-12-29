@@ -29,8 +29,8 @@ final class VentanaCalvomatica {
 		return new PlainMessage(c, ANCHO);
 	}
 
-	private static DialogBody linea(String icono, String texto) {
-		return cuerpo(con(icono, texto));
+	private static DialogBody lineas(Component una, Component otra) {
+		return cuerpo(Component.empty().append(una).append("\n").append(otra));
 	}
 
 	private static MutableComponent con(String icono, String texto) {
@@ -64,7 +64,7 @@ final class VentanaCalvomatica {
 		String tirar = c.fichas > 0 ? "&d&l¡Tirar gratis!" : c.monedas >= Calvomatica.PRECIO ? "&6&l¡Tirar! &f" + Calvomatica.PRECIO + " monedas" : "&7Te faltan " + (Calvomatica.PRECIO - c.monedas) + " monedas · &dVer a Ivy";
 		boolean puede = c.fichas > 0 || c.monedas >= Calvomatica.PRECIO;
 		mostrar(
-			j, "&6&lLa Calvomática", List.of(cuerpo(saldo), cuerpo(Texto.de(barra + "\n&6Calva Dorada &fsegura en &6" + (Calvomatica.SEGURO - c.sinOro)))),
+			j, "&6&lLa Calvomática", List.of(cuerpo(saldo), cuerpo(Texto.de(barra + "\n&6Ultrarraro &fseguro en &6" + (Calvomatica.SEGURO - c.sinOro)))),
 			List.of(
 				boton("&bPremios", "&7Todo lo que puede tocar", 80, "/calvomatica premios"), boton("&dMis auras", "&7Partículas que te acompañan", 80, "/calvomatica auras"),
 				boton("&e&l? &fAyuda", "&7Cómo funciona", 80, "/calvomatica ayuda"), boton(tirar, puede ? null : "&7Te da monedas cada día", 244, puede ? "/calvomatica tirar" : "/menu")
@@ -74,7 +74,7 @@ final class VentanaCalvomatica {
 	}
 
 	private static String porcentaje(Premios.Rareza r) {
-		return r.color + "■ " + r.nombre + " &f" + r.peso + " %";
+		return r.color + "■ " + r.nivel + " &f" + r.peso + " %";
 	}
 
 	static void ayuda(ServerPlayer j) {
@@ -84,11 +84,9 @@ final class VentanaCalvomatica {
 		mostrar(
 			j, "&6&l¿Cómo funciona?",
 			List.of(
-				linea("item/gold_ingot", "&eMonedas: &fIvy te da cada día en &b/menu"),
-				linea("item/name_tag", "&eUna tirada: &f" + Calvomatica.PRECIO + " monedas o una tirada gratis"),
+				lineas(con("item/gold_ingot", "&eMonedas: &fIvy te da cada día en &b/menu"), con("item/name_tag", "&eUna tirada: &f" + Calvomatica.PRECIO + " monedas o una tirada gratis")),
 				cuerpo(Texto.de(porcentaje(r[0]) + "    " + porcentaje(r[1]) + "\n" + porcentaje(r[2]) + "    " + porcentaje(r[3]))),
-				linea("item/nether_star", "&6Calva Dorada &fsegura cada " + Calvomatica.SEGURO + " tiradas. Te quedan &6" + (Calvomatica.SEGURO - c.sinOro)),
-				linea("item/ender_pearl", "&eAura repetida: &fte devuelve " + repetidas + " &fmonedas"),
+				lineas(con("item/nether_star", "&6Ultrarraro &fseguro cada " + Calvomatica.SEGURO + " tiradas. Te quedan &6" + (Calvomatica.SEGURO - c.sinOro)), con("item/ender_pearl", "&eAura repetida: &fte devuelve " + repetidas + " &fmonedas")),
 				cuerpo(Texto.de("&7El premio se decide al pulsar, con esas probabilidades.\n&7Agáchate para saltarte el giro. Aquí no vale dinero real."))
 			),
 			List.of(boton("&bPremios", "&7Todo lo que puede tocar", 120, "/calvomatica premios")), volver(), 1
@@ -101,7 +99,7 @@ final class VentanaCalvomatica {
 			List<Premios.Premio> l = Premios.de(r);
 			String cada = String.format(java.util.Locale.of("es"), "%.1f", r.peso / (double) l.size());
 			cuerpo.add(cuerpo(Texto.de(
-				r.color + "&l" + r.nombre + " &f" + r.peso + " % &7· " + cada + " % cada uno\n&f" + l.stream().map(Premios.Premio::nombre).collect(Collectors.joining("&7, &f"))
+				r.color + "&l" + r.nivel + " &7(" + r.nombre + ") &f" + r.peso + " % &7· " + cada + " % cada uno\n" + l.stream().map(p -> r.color + p.nombre()).collect(Collectors.joining("&8, "))
 			)));
 		}
 		mostrar(j, "&6&lQué puede tocar", cuerpo, List.of(boton("&e&l? &fCómo funciona", null, 120, "/calvomatica ayuda")), volver(), 1);
@@ -113,7 +111,7 @@ final class VentanaCalvomatica {
 		for (Premios.Aura a : Premios.AURAS) {
 			boolean tiene = c.auras.contains(a.clave());
 			botones.add(boton(
-				(tiene ? a.rareza().color : "&8") + a.nombre() + (a.clave().equals(c.aura) ? " &a✔" : ""), tiene ? null : "&7Sale en la Calvomática", 220, tiene ? "/calvomatica aura " + a.clave() : null
+				(tiene ? a.rareza().color : "&7") + a.nombre() + (a.clave().equals(c.aura) ? " &a✔" : ""), tiene ? null : "&7Sale en la Calvomática", 220, tiene ? "/calvomatica aura " + a.clave() : null
 			));
 		}
 		botones.add(boton("&7Ninguna", null, 220, "/calvomatica aura ninguna"));

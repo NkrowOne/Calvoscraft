@@ -18,7 +18,10 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,6 +34,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -71,6 +75,8 @@ public final class Calvomatica {
 		Display letrero;
 		/** Ticks desde que se paró. */
 		int parada;
+		/** Tarjetas que han pasado bajo el marco. */
+		int pasan;
 		boolean dado;
 
 		Tirada(ServerPlayer jugador, Premios.Premio premio, Ruleta ruleta) {
@@ -168,12 +174,19 @@ public final class Calvomatica {
 		}
 		float giro = (float) (Math.toDegrees(Math.atan2(EJE.z - MIRADOR.z, EJE.x - MIRADOR.x)) - 90);
 		j.teleportTo(nivel, MIRADOR.x, MIRADOR.y, MIRADOR.z, Set.of(), giro, -20, true);
+		// Quien siga en el sitio (casi siempre, el que acaba de tirar) pasa atrás, a un lado: así no tapa y también lo ve.
+		for (ServerPlayer otro : nivel.players()) {
+			if (otro != j && !otro.isSpectator() && Sesion.iniciada(otro) && otro.distanceToSqr(MIRADOR) < 4) {
+				otro.teleportTo(nivel, MIRADOR.x + 0.4, MIRADOR.y, MIRADOR.z + 4.5, Set.of(), giro + 14, -14, true);
+			}
+		}
 		if (bedrock(j)) {
 			j.sendSystemMessage(Texto.aviso("&fLa Calvomática está girando. Tu premio sale aquí en unos segundos."));
 		} else {
 			j.sendSystemMessage(Texto.de("&7Agáchate para saltarte el giro"), true);
 		}
-		sonar(nivel, SoundEvents.NOTE_BLOCK_BELL.value(), 1, 0.7F);
+		sonar(nivel, SoundEvents.LEVER_CLICK, 1, 0.8F);
+		sonar(nivel, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 1.5F);
 	}
 
 	private static boolean espera(ServerPlayer j) {
@@ -213,11 +226,33 @@ public final class Calvomatica {
 		t.jugador.sendSystemMessage(
 			Texto.aviso("&fTe ha tocado " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton("&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))
 		);
-		if (p.rareza() == Premios.Rareza.CALVA) {
-			t.jugador.level().getServer().getPlayerList().broadcastSystemMessage(
-				Texto.aviso("&6✦ &f" + t.jugador.getGameProfile().name() + " ha sacado &6&l" + p.nombre() + " &fen la Calvomática"), false
-			);
-			Discord.ivy("✨ **" + t.jugador.getGameProfile().name() + "** ha sacado **" + p.nombre() + "** en la Calvomática");
+		anunciar(t.jugador, p);
+	}
+
+	/** Los épicos y los ultrarraros se cuentan a todo el servidor. */
+	private static void anunciar(ServerPlayer j, Premios.Premio p) {
+		Premios.Rareza r = p.rareza();
+		if (r.ordinal() < Premios.Rareza.MELENA.ordinal()) {
+			return;
+		}
+		String nombre = j.getGameProfile().name();
+		boolean oro = r == Premios.Rareza.CALVA;
+		Component aviso = Component.empty()
+			.append(Texto.de(r.color + "&l" + (oro ? "✦ ¡ULTRARRARO! " : "◆ ÉPICO ") + "&f" + nombre + " ha sacado " + r.color + (oro ? "&l" : "") + p.nombre() + " "))
+			.append(Texto.boton("&8[&7Calvomática&8]", "/calvomatica", "&fSale un " + r.peso + " % de las veces\n&7Pulsa para probar tú"));
+		for (ServerPlayer otro : j.level().getServer().getPlayerList().getPlayers()) {
+			// Quien lo ha sacado ya tiene su propio mensaje.
+			if (otro == j || !Sesion.iniciada(otro)) {
+				continue;
+			}
+			otro.sendSystemMessage(aviso);
+			if (oro) {
+				// Un toque de campana para todos, estén donde estén.
+				otro.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_BELL, SoundSource.PLAYERS, otro.getX(), otro.getY(), otro.getZ(), 0.6F, 1.6F, 0));
+			}
+		}
+		if (oro) {
+			Discord.ivy("✨ **" + nombre + "** ha sacado **" + p.nombre() + "** en la Calvomática");
 		}
 	}
 
@@ -294,6 +329,13 @@ public final class Calvomatica {
 			if (actual == null) {
 				cartel(nivel);
 			}
+			if (!CARTEL.isEmpty()) {
+				// El cartel respira para llamar la atención.
+				Display d = (Display) CARTEL.getFirst();
+				d.setTransformationInterpolationDuration(20);
+				d.setTransformationInterpolationDelay(0);
+				d.setTransformation(new Transformation(null, null, new Vector3f(servidor.getTickCount() % 40 == 0 ? 2.1F : 2.3F), null));
+			}
 		}
 		if (actual == null) {
 			if (!COLA.isEmpty()) {
@@ -311,12 +353,21 @@ public final class Calvomatica {
 				r.prisa();
 			}
 			double falta = r.falta();
+			int tick = servidor.getTickCount();
 			if (r.tick()) {
-				sonar(nivel, SoundEvents.NOTE_BLOCK_HAT.value(), 0.9F, (float) (1.7 - falta));
+				// Cada tarjeta es una nota: mientras corre, un repiqueteo; al frenar, una escala que sube.
+				t.pasan++;
+				sonar(nivel, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8F, (float) (1.8 - falta));
+				if (falta < 0.75) {
+					sonar(nivel, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 0.55F, nota(ESCALA[t.pasan % ESCALA.length] + (falta < 0.35 ? 0 : -12)));
+				}
 			}
-			// El redoble sube mientras frena.
-			if (falta < 0.5 && servidor.getTickCount() % 2 == 0) {
-				sonar(nivel, SoundEvents.NOTE_BLOCK_SNARE.value(), (float) (0.5 - 0.8 * falta), 0.8F);
+			// El redoble sube mientras frena y, con la última tarjeta a medio pasar, solo queda el corazón.
+			if (falta < 0.55 && falta > 0.2 && tick % 2 == 0) {
+				sonar(nivel, SoundEvents.NOTE_BLOCK_SNARE.value(), (float) (0.55 - 0.8 * falta), 0.8F);
+			}
+			if (falta <= 0.2 && tick % 6 == 0) {
+				sonar(nivel, SoundEvents.WARDEN_HEARTBEAT, 1.6F, (float) (1.5 - 2 * falta));
 			}
 			return;
 		}
@@ -324,15 +375,24 @@ public final class Calvomatica {
 		if (n == CENTRA) {
 			r.centrar();
 		} else if (n == ENSENA) {
-			r.ensenar(t.premio.rareza());
+			r.ensenar(t.premio);
 			fiesta(nivel, t);
 			dar(t);
 		} else if (n > ENSENA) {
 			r.brillar(n - ENSENA, t.premio.rareza());
-			if (t.premio.rareza() == Premios.Rareza.CALVA && n % 12 == 0 && n < FIN - 12) {
-				Vec3 p = r.frente(1, 3 + nivel.getRandom().nextDouble() * 3);
-				nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, 40, 0.3, 0.3, 0.3, 0.18);
-				sonar(nivel, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.8F, 1);
+			melodia(nivel, t.premio.rareza(), n - ENSENA);
+			if (t.premio.rareza() == Premios.Rareza.CALVA) {
+				if (n % 3 == 0) {
+					// Llueve oro sobre quien ha tirado.
+					Vec3 p = r.frente(4, 6);
+					nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_INGOT), p.x, p.y, p.z, 14, 3, 0.4, 3, 0.02);
+				}
+				if (n % 10 == 0) {
+					Vec3 p = r.frente(1, 3 + nivel.getRandom().nextDouble() * 5).add(0, 0, nivel.getRandom().nextDouble() * 10 - 5);
+					nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, 70, 0.1, 0.1, 0.1, 0.22);
+					sonar(nivel, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 0.7F, 1.1F);
+					sonar(nivel, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.8F, 1);
+				}
 			}
 			// Con gente esperando, o si se agacha, no se alarga.
 			if (n >= FIN || n > ENSENA + 24 && (t.jugador.isShiftKeyDown() || n > ENSENA + 40 && !COLA.isEmpty())) {
@@ -344,26 +404,43 @@ public final class Calvomatica {
 	private static void fiesta(ServerLevel nivel, Tirada t) {
 		Premios.Rareza r = t.premio.rareza();
 		Vec3 p = t.ruleta.frente(1.2, 0);
-		Display.TextDisplay letrero = letrero(nivel, r.color + "&l" + r.nombre + "\n&f" + t.premio.nombre(), 1.5F);
+		Display.TextDisplay letrero = letrero(nivel, r.color + "&l¡" + r.nivel + "!\n" + r.color + t.premio.nombre(), 1.5F);
 		letrero.setBackgroundColor(0xC0101820);
 		Vec3 arriba = t.ruleta.frente(1.2, 2.75);
 		letrero.setPos(arriba);
 		Vida.pasajera(nivel, letrero);
 		t.letrero = letrero;
 		nivel.sendParticles(new DustParticleOptions(r.tinte, 1.4F), p.x, p.y, p.z, 20 + 25 * r.ordinal(), 1.6, 1.6, 1.6, 0);
-		switch (r) {
-			case PELUSILLA -> sonar(nivel, SoundEvents.NOTE_BLOCK_CHIME.value(), 1, 1);
-			case MECHON -> sonar(nivel, SoundEvents.PLAYER_LEVELUP, 1, 1.4F);
-			case MELENA -> {
-				sonar(nivel, SoundEvents.PLAYER_LEVELUP, 1, 0.9F);
-				sonar(nivel, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1.3F);
-				nivel.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 50, 0.4, 0.4, 0.4, 0.15);
-			}
-			case CALVA -> {
-				sonar(nivel, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.4F, 1);
-				sonar(nivel, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.2F, 0.9F);
-				nivel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.x, p.y, p.z, 200, 0.8, 1, 0.8, 0.6);
-			}
+		sonar(nivel, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2F);
+		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {
+			sonar(nivel, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, r == Premios.Rareza.CALVA ? 1.4F : 0.8F, r == Premios.Rareza.CALVA ? 1 : 1.3F);
+			sonar(nivel, SoundEvents.BEACON_ACTIVATE, 1.2F, 1.4F);
+			nivel.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 40 * r.ordinal(), 0.4, 0.4, 0.4, 0.18);
+		}
+		if (r == Premios.Rareza.CALVA) {
+			sonar(nivel, SoundEvents.TOTEM_USE, 0.6F, 1.2F);
+			nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_NUGGET), p.x, p.y, p.z, 120, 0.5, 0.5, 0.5, 0.35);
+		}
+	}
+
+	/** Escala que van tocando las tarjetas, en semitonos. */
+	private static final int[] ESCALA = {0, 2, 4, 7, 9, 12, 9, 7, 4, 2};
+	/** Melodía de cada rareza: una nota cada tres ticks, en semitonos; 99 es silencio. */
+	private static final int[][] MELODIAS = {{0, 7}, {0, 4, 7, 12}, {0, 4, 7, 12, 7, 12, 16}, {0, 0, 0, 5, 99, 5, 7, 7, 9, 99, 12, 99, 12, 12, 16, 17, 12, 17}};
+
+	private static float nota(int semitonos) {
+		return (float) Math.clamp(Math.pow(2, (semitonos - 6) / 12.0), 0.5, 2);
+	}
+
+	private static void melodia(ServerLevel nivel, Premios.Rareza r, int n) {
+		int[] m = MELODIAS[r.ordinal()];
+		if (n % 3 != 0 || n / 3 >= m.length || m[n / 3] == 99) {
+			return;
+		}
+		float tono = nota(m[n / 3]);
+		sonar(nivel, SoundEvents.NOTE_BLOCK_BELL.value(), 0.9F, tono);
+		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {
+			sonar(nivel, SoundEvents.NOTE_BLOCK_PLING.value(), 0.7F, tono);
 		}
 	}
 

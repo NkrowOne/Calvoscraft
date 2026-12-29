@@ -1,96 +1,96 @@
 {
  "Bocata de calamares": {
-  "letra": "",
+  "letra": "",
   "icono": "item/cooked_cod"
  },
  "Champú caducado": {
-  "letra": "",
+  "letra": "",
   "icono": "item/experience_bottle"
  },
  "Pelusas del ombligo": {
-  "letra": ""
+  "letra": ""
  },
  "Farolillos de feria": {
-  "letra": "",
+  "letra": "",
   "icono": "item/lantern"
  },
  "Petardos del barrio": {
-  "letra": "",
+  "letra": "",
   "icono": "item/firework_rocket"
  },
  "Cristal de escaparate": {
-  "letra": "",
+  "letra": "",
   "icono": "block/glass"
  },
  "Calderilla: 60 monedas": {
-  "letra": ""
- },
- "Gorro de ducha": {
   "letra": ""
  },
- "Patito de cabecera": {
+ "Gorro de ducha": {
   "letra": ""
  },
- "Peine clavado": {
+ "Patito de cabecera": {
   "letra": ""
  },
+ "Peine clavado": {
+  "letra": ""
+ },
  "Zanahorias de gimnasio": {
-  "letra": "",
+  "letra": "",
   "icono": "item/golden_carrot"
  },
  "Etiqueta de «este es mi perro»": {
-  "letra": "",
+  "letra": "",
   "icono": "item/name_tag"
  },
  "Silla de montar heredada": {
-  "letra": "",
+  "letra": "",
   "icono": "item/saddle"
  },
  "Gafas de calvo peligroso": {
-  "letra": ""
- },
- "Afro de los setenta": {
   "letra": ""
  },
- "Chistera de la casa": {
+ "Afro de los setenta": {
   "letra": ""
  },
- "Gorra con hélice": {
+ "Chistera de la casa": {
   "letra": ""
  },
- "Maleta sin fondo": {
+ "Gorra con hélice": {
   "letra": ""
  },
+ "Maleta sin fondo": {
+  "letra": ""
+ },
  "Segunda oportunidad": {
-  "letra": "",
+  "letra": "",
   "icono": "item/totem_of_undying"
  },
  "Corona del Rey Calvo": {
-  "letra": ""
- },
- "Halo de San Calvo": {
   "letra": ""
  },
+ "Halo de San Calvo": {
+  "letra": ""
+ },
  "Lingote de calva pura": {
-  "letra": "",
+  "letra": "",
   "icono": "item/netherite_ingot"
  },
  "El bote: 1000 monedas": {
-  "letra": ""
- },
- "Aura musical": {
   "letra": ""
  },
- "Aura de cerezo": {
+ "Aura musical": {
   "letra": ""
  },
- "Aura de amor calvo": {
+ "Aura de cerezo": {
   "letra": ""
  },
- "Aura en llamas": {
+ "Aura de amor calvo": {
   "letra": ""
  },
- "Brillo de calva recién encerada": {
+ "Aura en llamas": {
   "letra": ""
+ },
+ "Brillo de calva recién encerada": {
+  "letra": ""
  }
 }
