@@ -21,7 +21,8 @@
       "gg.calvos.craft.CalvosCraft"
     ],
     "client": [
-      "gg.calvos.craft.cliente.CalvosCraftCliente"
+      "gg.calvos.craft.cliente.CalvosCraftCliente",
+      "gg.calvos.craft.cliente.GestosEnDosClics"
     ]
   },
   "mixins": [
