@@ -2,7 +2,6 @@ package gg.calvos.craft.ciudad;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -12,10 +11,15 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 
-/** Lo que dice un personaje, escrito sobre su cabeza. No pasa por el chat y solo lo ven unos pocos. */
+/**
+ * Lo que dice un personaje a quien le hace clic. Sale delante de él, justo debajo de la cara, igual en todos: encima de la cabeza lo taparían los toldos.
+ * Se dibuja sobre los bloques, no pasa por el chat y solo lo ve ese jugador.
+ */
 final class Bocadillo {
-	private static final float TAMANO = 0.4F;
-	private static final double OIDO = 9;
+	/** De lejos se amplía, para que siempre se lea igual de bien. */
+	private static final double TAMANO = 0.165, MENOR = 0.4, MAYOR = 0.75;
+	/** Hasta dónde llega por arriba, sin taparle la cara, y lo que se separa del cuerpo. */
+	private static final double BARBILLA = 1.34, DELANTE = 0.6;
 
 	private record Vivo(String quien, ServerPlayer para, Globo globo, int hasta) {
 	}
@@ -29,36 +33,23 @@ final class Bocadillo {
 		return Math.max(60, 36 + frase.length() * 3 / 2);
 	}
 
-	/** @param para único jugador que lo ve, o null para todos los que estén al lado */
+	/** @param x dónde tiene los pies quien habla */
 	static void decir(ServerLevel nivel, Charla.Repertorio quien, double x, double y, double z, String frase, ServerPlayer para) {
-		int ahora = nivel.getServer().getTickCount();
 		callar(quien.id, para);
-		// Sin nombre: ya lo lleva cada uno flotando justo debajo.
-		Predicate<ServerPlayer> ve = para != null ? j -> j == para : j -> j.distanceToSqr(x, y, z) < OIDO * OIDO;
-		Globo g = Globo.frase(nivel, frase, TAMANO, ve).poner(nivel, x, y + quien.alto, z);
-		VIVOS.add(new Vivo(quien.id, para, g, ahora + duracion(frase)));
+		double dx = para.getX() - x, dz = para.getZ() - z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+		double cerca = Math.min(DELANTE, lejos / 2);
+		Globo g = Globo.frase(nivel, frase, (float) Math.clamp(lejos * TAMANO, MENOR, MAYOR), j -> j == para);
+		g.poner(nivel, x + dx / lejos * cerca, y + BARBILLA - g.alto, z + dz / lejos * cerca);
+		VIVOS.add(new Vivo(quien.id, para, g, nivel.getServer().getTickCount() + duracion(frase)));
 		// En Bedrock los textos flotantes no siempre salen bien: la frase va también encima de la barra de objetos.
-		for (ServerPlayer j : nivel.players()) {
-			if (Adorno.esBedrock(j) && ve.test(j)) {
-				j.sendOverlayMessage(Component.literal(quien.nombre + ": " + frase));
-			}
+		if (Adorno.esBedrock(para)) {
+			para.sendOverlayMessage(Component.literal(quien.nombre + ": " + frase));
 		}
-	}
-
-	/** Lo que hay que subir su nombre para que no tape lo que está diciendo; 0 si calla. */
-	static double hueco(String quien) {
-		double alto = 0;
-		for (Vivo v : VIVOS) {
-			if (v.quien.equals(quien)) {
-				alto = Math.max(alto, v.globo.alto + 0.07);
-			}
-		}
-		return alto;
 	}
 
 	static void callar(String quien, ServerPlayer para) {
 		VIVOS.removeIf(v -> {
-			boolean sobra = v.quien.equals(quien) && (para == null || v.para == null || v.para == para);
+			boolean sobra = v.quien.equals(quien) && v.para == para;
 			if (sobra) {
 				v.globo.quitar();
 			}
@@ -68,7 +59,7 @@ final class Bocadillo {
 
 	static void tick(int ahora) {
 		VIVOS.removeIf(v -> {
-			boolean sobra = v.hasta <= ahora || v.para != null && v.para.isRemoved();
+			boolean sobra = v.hasta <= ahora || v.para.isRemoved();
 			if (sobra) {
 				v.globo.quitar();
 			}

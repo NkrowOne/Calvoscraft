@@ -16,7 +16,7 @@
 			"capitulos": [
 				{
 					"titulo": "Un paseo sin casco",
-					"pide": "Solo le cuento mi secreto a quien no le da vergüenza ir con la cabeza al aire. Quítate el casco y pasea 300 metros.",
+					"pide": "Solo cuento mi secreto a quien va con la cabeza al aire y sin vergüenza. Quítate el casco y pasea 300 metros.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -29,7 +29,7 @@
 				},
 				{
 					"titulo": "La libreta del abuelo",
-					"pide": "Mi abuelo escondió la libreta con la receta de su cera. Empieza a buscarla en el Museo del Peine, que es donde nadie entra.",
+					"pide": "Mi abuelo escondió la libreta con la receta de su cera. Empieza a buscarla en el Museo del Peine, donde nunca entra nadie.",
 					"pasos": [
 						{
 							"tipo": "visita",
@@ -107,7 +107,7 @@
 		"maruja": {
 			"corto": "Maruja",
 			"premio": "Rulos de peluquera",
-			"ofrece": "Quiero salvar mi peluquería de calvos. No te rías y ayúdame.",
+			"ofrece": "Mi peluquería se va a pique. No te rías y ayúdame.",
 			"espera": "Te espero aquí. Total, clientes no van a venir.",
 			"lista": "¡Olé! Eres lo mejor que ha entrado por mi puerta este año.",
 			"capitulos": [
@@ -233,7 +233,7 @@
 				},
 				{
 					"titulo": "Madera para el banco",
-					"pide": "Ya tengo el plano del banco y me falta la madera. Tráeme tablas y palos. De la madera que quieras, no soy tan pesado.",
+					"pide": "Ya tengo el plano del banco y me falta la madera. Tráeme tablas y palos. La madera, la que quieras, que tampoco soy tan pesado.",
 					"entrega": [
 						{
 							"que": "Tablas de madera",
@@ -249,7 +249,7 @@
 				},
 				{
 					"titulo": "El banco cojea",
-					"pide": "Mi banco se mueve y yo no me equivoco nunca. Pide un nivel a Nuria, para medir si está recto, y dame la razón.",
+					"pide": "Mi banco se mueve y yo no me equivoco nunca. Pide a Nuria el nivel, comprueba si está recto y dame la razón.",
 					"pasos": [
 						{
 							"tipo": "habla",
@@ -333,7 +333,7 @@
 							"tipo": "visita",
 							"que": "Busca en el Banco de Pelo",
 							"sitio": "BANCO DE PELO",
-							"dice": "En el Banco de Pelo guardan muchísimo pelo, pero los empleados son todos calvos. Qué mala leche."
+							"dice": "En el Banco de Pelo guardan muchísimo pelo, pero todos los empleados son calvos. Qué crueldad."
 						},
 						{
 							"tipo": "visita",
@@ -397,7 +397,7 @@
 		"lucia": {
 			"corto": "Lucía",
 			"premio": "Diadema de la Luna",
-			"ofrece": "Quiero mandarle un mensaje a la Luna. ¿Me ayudas?",
+			"ofrece": "Quiero mandarle un mensaje a la Luna y necesito ayudante.",
 			"espera": "Sin prisa. El universo tiene trece mil millones de años.",
 			"lista": "Excelente. Te citaré en mi próximo artículo, al final del todo.",
 			"capitulos": [
@@ -522,7 +522,7 @@
 							"tipo": "habla",
 							"con": "chema",
 							"que": "Da a probar el café a Chema",
-							"dice": "Está muy rico, pero le falta algo dulce. ¿Me da otra taza? Es para no perderme en la siguiente calle."
+							"dice": "Está muy rico, pero le falta algo dulce. ¿Me das otra taza? Es para no perderme en la siguiente calle."
 						},
 						{
 							"tipo": "habla",
@@ -596,7 +596,7 @@
 			"capitulos": [
 				{
 					"titulo": "Una planta misteriosa",
-					"pide": "Detrás del seto me ha brotado una planta rarísima. Tráeme huesos para hacer abono, a ver cómo de grande se pone.",
+					"pide": "Detrás del seto me ha brotado una planta rarísima. Tráeme huesos para hacer abono, a ver lo grande que se pone.",
 					"entrega": [
 						{
 							"que": "Huesos",
@@ -642,7 +642,7 @@
 				},
 				{
 					"titulo": "Una maceta para Rizos",
-					"pide": "Rizos, mi planta con pelo, está enorme y necesita una maceta. Trae también amapolas, que le gusta ir de punta en blanco.",
+					"pide": "Rizos, mi planta con pelo, está enorme y necesita una maceta. Trae también amapolas, que le gusta arreglarse.",
 					"entrega": [
 						{
 							"que": "Macetas",
@@ -757,7 +757,7 @@
 			"premio": "Gorro de papel de plata",
 			"ofrece": "Investigo la avioneta que vuela sobre la ciudad. Ayúdame.",
 			"espera": "Te espero aquí. Si no me ves, es que me escondo muy bien.",
-			"lista": "Excelente trabajo. Ahora olvídalo todo.",
+			"lista": "Misión cumplida. Ahora olvídalo todo.",
 			"capitulos": [
 				{
 					"titulo": "La avioneta sospechosa",
@@ -1029,7 +1029,7 @@
 			"premio": "Gorro de panadera",
 			"ofrece": "Quiero hornear un pan con forma de gato. ¿Me ayudas?",
 			"espera": "Sin prisa, que la masa todavía no se me ha levantado.",
-			"lista": "¡Muchas gracias! Vales más que el pan bendito.",
+			"lista": "¡Muchas gracias! Eres más de fiar que mi levadura.",
 			"capitulos": [
 				{
 					"titulo": "Un pan con forma de gato",
