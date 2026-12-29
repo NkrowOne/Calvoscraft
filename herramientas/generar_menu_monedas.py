@@ -16,8 +16,8 @@ from retrato_ivy import Foto
 ENTRADAS = ("jardin", "cristal", "oriental", "piedra", "neon", "dorada")
 #: Las obras de la ciudad (ver Monumento.java). De cada una, el título que se consigue y su color, y los modelos de sus otros premios, en el orden de Recompensas.java: del más común al más raro.
 OBRAS = {
-    "calva": (("Pelón", (190, 112, 0)), ("obra/casco",), ("obra/bigote",), ("obra/laurel",), ("obra/pedestal", "obra/laurel"), ("obra/peana", "monumento/calva5")),
-    "kraken": (("Lobo de mar", (206, 62, 78)), ("obra/kraken_parche",), ("obra/kraken_tricornio",), ("obra/kraken_pulpo",), ("obra/kraken_pedestal", "obra/kraken_pulpo"), ("obra/kraken_peana", "monumento/kraken5")),
+    "calva": (("Pelón", (255, 201, 60)), ("obra/casco",), ("obra/bigote",), ("obra/laurel",), ("obra/pedestal", "obra/laurel"), ("obra/peana", "monumento/calva5")),
+    "kraken": (("Lobo de mar", (255, 138, 128)), ("obra/kraken_parche",), ("obra/kraken_tricornio",), ("obra/kraken_pulpo",), ("obra/kraken_pedestal", "obra/kraken_pulpo"), ("obra/kraken_peana", "monumento/kraken5")),
 }
 FASES = 6
 LETRAS = [*COMUNES, "º", "[", "]"]
@@ -226,7 +226,7 @@ def premio(cual, fondo=COMUN):
         return Foto(unidades * grande // 2, unidades, -99, math.radians(-24), math.radians(cabeceo))
 
     if titulo:
-        # Lo que se ve en el chat: el título delante del nombre.
+        # Lo que se ve en el chat: el título, en su etiqueta, detrás del nombre.
         l.disco(6.6, 16.4, 6.4, fondo)
         f = nueva(40)
         calvo(f)
@@ -234,11 +234,12 @@ def premio(cual, fondo=COMUN):
         l.caja(12.4, 6.6, 27.4, 15.4, 3.6, BLANCO)
         l.forma([(13.2, 14.4), (15.6, 20.6), (10.6, 21)], BLANCO)
         texto, color = cual
-        # Los largos, algo más pequeños: el bocadillo no puede crecer.
-        ancho = letra(5).getlength(f"[{texto}] Tú") / grande
-        tam = min(5, 5 * 23.6 / ancho)
-        l.texto(f"[{texto}]", 14.4, 13, tam, color)
-        l.texto("Tú", 14.4 + letra(tam).getlength(f"[{texto}] ") / grande, 13, tam, TINTA)
+        l.texto("Tú", 14.6, 13.2, 4.8, TINTA)
+        x = 14.6 + letra(4.8).getlength("Tú ") / grande
+        ancho = min(letra(4.2).getlength(texto) / grande, 38.6 - x - 2.6)
+        tam = 4.2 * ancho / (letra(4.2).getlength(texto) / grande)
+        l.caja(x, 8.4, ancho + 2.6, 6.2, 3, color)
+        l.texto(texto, x + 1.3, 11.5 + tam * 0.35, tam, TINTA)
         l.caja(15, 15.6, 17.6, 1.7, 0.8, (176, 184, 204))
         l.caja(15, 18.4, 11.4, 1.7, 0.8, (176, 184, 204))
         return l.lista()

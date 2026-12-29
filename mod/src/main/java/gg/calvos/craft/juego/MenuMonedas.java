@@ -109,7 +109,7 @@ final class MenuMonedas extends Botonera {
 			case INICIO -> "Elige en qué quieres gastarlas.";
 			case BAUL -> Parcelas.cuenta(this.id).baul ? "Ya lo tienes ampliado. Ábrelo con /baul." : "El doble de espacio para tus objetos.";
 			case ENTRADA -> "Cambia la entrada de todas tus parcelas.";
-			case TITULO -> "Se muestra delante de tu nombre en el chat.";
+			case TITULO -> "Se muestra junto a tu nombre en el chat.";
 			case OBRA -> this.obra.terminada() ? "La ciudad ha completado la obra." : this.obra.empezada() ? "Una estatua que levantamos entre todos." : "La próxima estatua de la ciudad.";
 			case PREMIOS -> this.premio.que(this.obra);
 		};
@@ -401,7 +401,7 @@ final class MenuMonedas extends Botonera {
 		switch (this.pantalla) {
 			case INICIO -> {
 				Item[] iconos = {Items.CHEST, Items.OAK_FENCE_GATE, Items.NAME_TAG, Items.GOLD_BLOCK};
-				String[] que = {"Dobla el espacio de tu baúl", "Cambia la entrada de tus parcelas", "Un título delante de tu nombre en el chat", "Aporta monedas a la obra de la ciudad"};
+				String[] que = {"Dobla el espacio de tu baúl", "Cambia la entrada de tus parcelas", "Un título junto a tu nombre en el chat", "Aporta monedas a la obra de la ciudad"};
 				for (int i = 0; i < 4; i++) {
 					Pantalla p = Pantalla.values()[i + 1];
 					this.linea(i, icono(iconos[i], "&e" + p.nombre, "&7" + que[i], "&fAhora: &e" + this.estado(p)), x -> this.ir(p));

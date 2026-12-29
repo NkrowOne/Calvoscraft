@@ -90,7 +90,7 @@ public final class Recompensas {
 		}
 
 		String que(Monumento m) {
-			return this == TITULO ? "El título «" + m.titulo.nombre() + "». Se muestra delante de tu nombre en el chat." : this.pieza < 0 ? this.que : this.pieza(m).que;
+			return this == TITULO ? "El título «" + m.titulo.nombre() + "». Se muestra junto a tu nombre en el chat." : this.pieza < 0 ? this.que : this.pieza(m).que;
 		}
 
 		Item icono(Monumento m) {
