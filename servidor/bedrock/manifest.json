@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "CalvosCraft",
+    "description": "Gráficos de CalvosCraft para Minecraft Bedrock",
+    "uuid": "b6c1f0a4-5c0e-4d53-9f43-7a1d2f6e8c31",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "2f0d7f0e-93a4-4c1b-8a57-c4e0b91d5a62",
+      "version": [1, 0, 0]
+    }
+  ]
+}

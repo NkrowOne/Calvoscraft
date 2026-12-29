@@ -3,6 +3,7 @@
 !mod
 !mods/mods.lock.json
 !servidor/config
+!servidor/bedrock
 !assets/server-icon.png
 !despliegue
 mod/build
