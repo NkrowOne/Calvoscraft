@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
@@ -100,6 +101,11 @@ public final class Parcelas {
 		archivo = servidor.getWorldPath(LevelResource.ROOT).resolve("calvoscraft/datos.json");
 		datos = new Datos();
 		if (!Files.exists(archivo)) {
+			// Si hay copias, este mundo tuvo dueños: seguir dejaría libres las parcelas de todos.
+			if (Files.exists(archivo.resolveSibling("copias"))) {
+				throw new IllegalStateException("Falta " + archivo + "; restaura una de las que hay en la carpeta copias antes de arrancar");
+			}
+			CalvosCraft.LOG.info("Mundo sin parcelas con dueño: empieza de cero");
 			return true;
 		}
 		// Si el archivo está dañado, arrancar en blanco regalaría las parcelas de todos: mejor no arrancar.
@@ -114,6 +120,8 @@ public final class Parcelas {
 			throw new IllegalStateException("No se puede leer " + archivo + "; restaura una de las que hay en la carpeta copias antes de arrancar", e);
 		}
 		copiar();
+		CalvosCraft.LOG.info("Datos conservados: {} parcelas con dueño, {} jugadores y {} cuentas de monedas",
+			datos.parcelas.size(), datos.nombres.size(), datos.cuentas.size());
 		return false;
 	}
 
@@ -153,10 +161,7 @@ public final class Parcelas {
 
 	static void guardar() {
 		try {
-			Files.createDirectories(archivo.getParent());
-			Path nuevo = archivo.resolveSibling("datos.json.nuevo");
-			Files.writeString(nuevo, GSON.toJson(datos));
-			Files.move(nuevo, archivo, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			Archivos.escribir(archivo, GSON.toJson(datos));
 		} catch (IOException e) {
 			CalvosCraft.LOG.error("No se han podido guardar las parcelas", e);
 			throw new UncheckedIOException(e);

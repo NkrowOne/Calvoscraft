@@ -1,12 +1,12 @@
 package gg.calvos.craft.ciudad;
 
+import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Bienvenida;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -76,10 +76,7 @@ public final class Obras {
 	private static void guardar(ServerLevel nivel) {
 		Path copia = copia(nivel.getServer());
 		try {
-			Files.createDirectories(copia.getParent());
-			Path nuevo = copia.resolveSibling("ciudad.bin.nuevo");
-			Files.write(nuevo, Boceto.archivo());
-			Files.move(nuevo, copia, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			Archivos.escribir(copia, Boceto.archivo());
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
