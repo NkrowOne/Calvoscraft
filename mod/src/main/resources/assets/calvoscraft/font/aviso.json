@@ -1,0 +1,18 @@
+{
+ "providers": [
+  {
+   "type": "ttf",
+   "file": "calvoscraft:fredoka.ttf",
+   "size": 8.9,
+   "oversample": 6,
+   "shift": [
+    0,
+    0
+   ]
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:default"
+  }
+ ]
+}

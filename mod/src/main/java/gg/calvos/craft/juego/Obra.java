@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntPredicate;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -70,13 +71,13 @@ public final class Obra {
 	/** Bloques que se puede asomar fuera, para trabajar en la fachada sin perder el modo. */
 	private static final int MARGEN = 5;
 	/** Lo que se puede estar más lejos todavía, con un aviso en pantalla. */
-	private static final int GRACIA = 6 * 20;
+	private static final int GRACIA = 4 * 20;
 	private static final int CADA = 4;
 	/** Para bajar sin daño si se sale volando fuera de la ciudad: lo más que dura, porque se acaba al llegar al suelo. */
 	private static final int CAIDA = 20 * 20;
 	private static final int REPETIR = 60 * 20;
-	/** Animales, vehículos y soportes por parcela: sin tope, un puñado de huevos dejaría el servidor sin fuerzas. */
-	private static final int CRIATURAS = 60;
+	/** Vehículos y soportes por parcela. Las criaturas van aparte, en {@link #criaturas}. */
+	private static final int VEHICULOS = 60;
 	/** Lo de más abajo no se toca: Vaciado no lo repone, y debajo está el vacío. */
 	private static final int CIMIENTOS = 5;
 	/** Cofres dentro de cofres que se revisan; nadie necesita más. */
@@ -138,6 +139,10 @@ public final class Obra {
 
 	/** Mientras vuelve a aparecer la montura con la que alguien se desconectó: es suya, no de la parcela. */
 	private static boolean montura;
+	/** La criatura creada que está actuando o recibiendo un golpe ahora mismo: lo que suelte no aparece. */
+	private static Entity actua;
+	/** Mientras una criatura se convierte en otra, como el renacuajo en rana: sigue siendo la misma, y no cuenta dos veces. */
+	private static boolean cambia;
 
 	private static final Map<UUID, Integer> AVISADOS = new HashMap<>();
 	/** Cuántos tics lleva lejos de la parcela quien está creando. */
@@ -531,18 +536,60 @@ public final class Obra {
 		if (e instanceof WitherBoss || e instanceof EnderDragon || e instanceof Warden || e instanceof ElderGuardian || e instanceof PrimedTnt || e instanceof MinecartTNT || e instanceof EndCrystal) {
 			return false;
 		}
-		if (seQueda(e)) {
+		if (actua != null && (e instanceof ItemEntity || e instanceof ExperienceOrb)) {
+			return false;
+		}
+		if (seQueda(e) && !cambia) {
 			Plano.Parcela p = Plano.PARCELAS.get(zona - 1);
 			AABB dentro = new AABB(p.minX(), nivel.getMinY(), p.minZ(), p.maxX() + 1, nivel.getMaxY() + 1, p.maxZ() + 1);
-			if (nivel.getEntitiesOfClass(Entity.class, dentro, Obra::seQueda).size() >= CRIATURAS) {
+			boolean viva = e instanceof Mob;
+			int tope = viva ? criaturas(p) : VEHICULOS;
+			if (nivel.getEntitiesOfClass(Entity.class, dentro, x -> seQueda(x) && x instanceof Mob == viva && creada(x) && x.isAlive()).size() >= tope) {
 				for (ServerPlayer j : nivel.getEntitiesOfClass(ServerPlayer.class, dentro, Obra::activa)) {
-					j.sendSystemMessage(Texto.de("&cLa parcela ha alcanzado el límite de " + CRIATURAS + " animales y vehículos"), true);
+					j.sendSystemMessage(Texto.de("&fEsta parcela admite &e" + tope + (viva ? " criaturas&f. Elimina una para crear otra" : " vehículos y soportes")), true);
 				}
 				return false;
 			}
 		}
 		adoptar(e, zona);
 		return true;
+	}
+
+	/** Las criaturas que se pueden crear en una parcela: animales, monstruos, aldeanos y gólems. Las que ya hubiera de más se quedan. */
+	private static int criaturas(Plano.Parcela p) {
+		return switch (p.tamano()) {
+			case PEQUENA -> 3;
+			case MEDIANA -> 5;
+			case GRANDE -> 7;
+		};
+	}
+
+	/** Las criaturas creadas en una parcela no dejan nada en el suelo: ni botín, ni huevos, ni lana, ni experiencia. */
+	public static boolean sueltaNada(Entity e) {
+		return seQueda(e) && creada(e);
+	}
+
+	/** Mientras actúa o la tocan. */
+	public static <T> T actuando(Entity e, Supplier<T> hace) {
+		if (actua != null || !(e instanceof Mob) || !creada(e)) {
+			return hace.get();
+		}
+		actua = e;
+		try {
+			return hace.get();
+		} finally {
+			actua = null;
+		}
+	}
+
+	public static <T> T cambiando(Entity e, Supplier<T> hace) {
+		boolean antes = cambia;
+		cambia = creada(e);
+		try {
+			return hace.get();
+		} finally {
+			cambia = antes;
+		}
 	}
 
 	private static boolean seQueda(Entity e) {
