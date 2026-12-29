@@ -22,6 +22,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
  * Las criaturas sueltan a veces su cabeza cuando las vence un jugador, para coleccionarlas y decorar.
+ * Las crías de animales y lo creado en modo creativo en una parcela no sueltan nada.
  * Qué cae, con qué probabilidad y con qué nombre está en las tablas «cabezas», que escribe herramientas/generar_cabezas.py.
  */
 public final class Cabezas {
@@ -38,7 +39,7 @@ public final class Cabezas {
 
 	private static void soltar(ServerLevel nivel, LivingEntity victima, DamageSource fuente, ServerPlayer j) {
 		Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(victima.getType());
-		if (!id.getNamespace().equals("minecraft") || victima.isBaby() && !(victima instanceof Enemy) || !nivel.getGameRules().get(GameRules.MOB_DROPS)) {
+		if (!id.getNamespace().equals("minecraft") || victima.isBaby() && !(victima instanceof Enemy) || Obra.creada(victima) || !nivel.getGameRules().get(GameRules.MOB_DROPS)) {
 			return;
 		}
 		LootTable tabla = nivel.getServer().reloadableRegistries().getLootTable(
@@ -54,7 +55,7 @@ public final class Cabezas {
 			.create(LootContextParamSets.ENTITY);
 		for (ItemStack cabeza : tabla.getRandomItems(datos)) {
 			victima.spawnAtLocation(nivel, cabeza);
-			j.sendOverlayMessage(Texto.de("&6✦ Trofeo: &f").append(cabeza.getHoverName()));
+			j.sendSystemMessage(Texto.de("&6✦ Trofeo: &f").append(cabeza.getHoverName()), true);
 			nivel.playSound(null, victima.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.6F);
 		}
 	}
