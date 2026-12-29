@@ -103,6 +103,7 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
   assert.equal(new Set(fotos).size, fotos.length, 'ninguna foto sale dos veces');
   assert.equal(fotos.length, fs.readdirSync(path.join(__dirname, '../publico/fotos')).filter((f) => f.endsWith('.webp')).length, 'y salen todas');
   for (const [, ruta] of html.matchAll(/(?:src|href|srcset)="(\/[^"#]+)"/g)) assert.equal((await fetch(url + ruta)).status, 200, ruta);
+  assert.equal((await fetch(url + '/favicon.ico')).headers.get('content-type'), 'image/x-icon');
 });
 
 test('descargas: el programa y el paquete se guardan, y el instalador puede leer su receta', async () => {
