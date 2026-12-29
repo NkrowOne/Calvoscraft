@@ -234,27 +234,33 @@ for x0, z0, lado in GRUPOS:
                     if s(x, z) >= nivel[x0, z0, lado] - 1:
                         pintar(x, z, pz.mezcla(rng, ACERA))
                         ocupado[idx(x, z)] = True
-for tam, x0, z0, lado, g in RECINTOS:
-    n = nivel[g]
-    paso = {0: 1.6, 1: 3.6, 2: 4.6}[tam]
-    for t in range(-1, lado + 1):
-        for x, z in ((x0 + t, z0 - 1), (x0 + t, z0 + lado), (x0 - 1, z0 + t), (x0 + lado, z0 + t)):
-            esquina = t in (-1, lado)
-            if esquina or tam == 2 and t in (17, 54):
-                L.pon(x, n + 1, z, "stone_brick_wall")
-                L.pon(x, n + 2, z, "lantern[hanging=false]")
-            elif abs(t + 0.5 - lado / 2) > paso and s(x, z) >= n - 1:
-                L.pon(x, n, z, "grass_block")
-                L.pon(x, n + 1, z, rng.choice(["oak_leaves", "oak_leaves", "azalea_leaves", "flowering_azalea_leaves"]) + "[persistent=true]")
-            if not esquina:
+
+def cercar(recintos):
+    """Setos, faroles de esquina y camino de entrada de cada parcela."""
+    for tam, x0, z0, lado, g in RECINTOS:
+        n = nivel[g]
+        paso = {0: 1.6, 1: 3.6, 2: 4.6}[tam]
+        for t in range(-1, lado + 1):
+            for x, z in ((x0 + t, z0 - 1), (x0 + t, z0 + lado), (x0 - 1, z0 + t), (x0 + lado, z0 + t)):
+                esquina = t in (-1, lado)
+                if esquina or tam == 2 and t in (17, 54):
+                    L.pon(x, n + 1, z, "stone_brick_wall")
+                    L.pon(x, n + 2, z, "lantern[hanging=false]")
+                elif abs(t + 0.5 - lado / 2) > paso and s(x, z) >= n - 1:
+                    L.pon(x, n, z, "grass_block")
+                    L.pon(x, n + 1, z, rng.choice(["oak_leaves", "oak_leaves", "azalea_leaves", "flowering_azalea_leaves"]) + "[persistent=true]")
+                if not esquina:
+                    ocupado[idx(x, z)] = True
+        medio = lado // 2
+        for x in range(x0 + medio - (1 if tam == 0 else 2), x0 + medio + (1 if tam == 0 else 2)):
+            for z in range(z0 + lado, z0 + lado + (1 if tam == 0 else 3)):
+                pintar(x, z, "smooth_stone")
                 ocupado[idx(x, z)] = True
-    medio = lado // 2
-    for x in range(x0 + medio - (1 if tam == 0 else 2), x0 + medio + (1 if tam == 0 else 2)):
-        for z in range(z0 + lado, z0 + lado + (1 if tam == 0 else 3)):
-            pintar(x, z, "smooth_stone")
-            ocupado[idx(x, z)] = True
-    a, b = idx(x0, z0)
-    ocupado[a:a + lado, b:b + lado] = True
+        a, b = idx(x0, z0)
+        ocupado[a:a + lado, b:b + lado] = True
+
+
+cercar(RECINTOS)
 
 # Farolas y árboles por las calles.
 for k in range(-5, 5):

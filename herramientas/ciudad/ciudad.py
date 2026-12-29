@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Genera la ciudad de CalvosCraft: valle verde con plaza y canal, centro moderno, parcelas y muro.
+"""Genera la ciudad de CalvosCraft: valle verde con plaza y canal, centro moderno, parcelas, barrio norte y muro.
 
   python3 ciudad.py            escribe mod/src/main/resources/calvoscraft/ciudad.{bin,json}
-  python3 ciudad.py --fotos D  además dibuja vistas previas en D (necesita CALVOS_ASSETS)
+  python3 ciudad.py CARPETA    los escribe en CARPETA, para probar sin tocar el mod
 
 Con un mundo ya generado no hay que cambiar la posición ni la altura de las parcelas.
 """
@@ -10,6 +10,7 @@ import json
 import math
 import random
 import struct
+import sys
 import zlib
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from comprobar import parcelas_guardadas
 from lienzo import ALTO, R, Y0, Lienzo, ruido, suave
 
 RAIZ = Path(__file__).resolve().parents[2]
-RECURSOS = RAIZ / "mod/src/main/resources/calvoscraft"
+RECURSOS = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "mod/src/main/resources/calvoscraft"
 
 P = 74  # suelo de la plaza (se camina en P + 1)
 AGUA = 71  # bloque de agua más alto
@@ -950,6 +951,9 @@ pz.barca(L, -177, AGUA + 1, -4, 2, "white")
 
 
 # Puentes de las calles sobre el río.
+en_puentes = np.zeros_like(mojado)
+
+
 def puente_rio(xc, media_a):
     z0 = float(zrio[idx(xc, 0)])
     for x in range(math.floor(xc - media_a), math.ceil(xc + media_a)):
@@ -974,7 +978,7 @@ def puente_rio(xc, media_a):
                 L.pon(x, y + 1, z, "stone_brick_wall")
             elif medio > y:
                 L.pon(x, y + 1, z, f"{'gray_concrete' if asfalto else 'smooth_stone'}_slab[type=bottom]")
-            ocupado[a, b], mojado[a, b] = True, False
+            ocupado[a, b], mojado[a, b], en_puentes[a, b] = True, False, True
 
 
 for x, media_c in ((-66, 4), (66, 4), (-120, 3), (120, 3), (-140, 3), (140, 3)):
@@ -1023,6 +1027,10 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 
 exec((Path(__file__).parent / "luces.py").read_text())
 
+# --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py"):
+    exec((Path(__file__).parent / parte).read_text())
+
 # --- Metadatos y salida -----------------------------------------------------------------------------------
 meta["spawn"] = {"x": 0, "y": P + 1, "z": 15}
 meta["parcelas"] = [{"id": n + 1, "t": t, "x": x0, "z": z0, "y": nivel[g], "l": lado} for n, (t, x0, z0, lado, g) in enumerate(RECINTOS)]
@@ -1046,14 +1054,14 @@ for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():
 
 def exportar():
     datos, indice = bytearray(), []
-    for cx in range(2 * R // 16):
-        for cz in range(2 * R // 16):
+    for cx in range(W.shape[0] // 16):
+        for cz in range(W.shape[2] // 16):
             t = W[cx * 16:cx * 16 + 16, :, cz * 16:cz * 16 + 16].transpose(1, 2, 0).astype("<u2").tobytes()
             z = zlib.compress(t, 9)
             indice.append((len(datos), len(z)))
             datos += z
     with open(RECURSOS / "ciudad.bin", "wb") as f:
-        f.write(struct.pack(">IIIII", 0xCA1705, R, Y0, ALTO, len(L.paleta)))
+        f.write(struct.pack(">IIIIII", 0xCA1706, R, RZ, Y0, ALTO, len(L.paleta)))  # hasta dónde llega al sur, este y oeste, y hasta dónde al norte
         for b in L.paleta:
             e = (b if ":" in b.split("[")[0] else "minecraft:" + b).encode()
             f.write(struct.pack(">H", len(e)) + e)
