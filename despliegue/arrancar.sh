@@ -50,17 +50,6 @@ ajustar() {
 	cp $S/server-icon.png $D/server-icon.png
 }
 
-# Los paquetes de datos nuestros son siempre los de la imagen; los que ya no trae, se quitan.
-datos() {
-	local n destino=$D/world/datapacks lista=$REF/datapacks
-	mkdir -p "$destino"
-	if [[ -f $lista ]]; then
-		while IFS= read -r n; do [[ -n $n ]] && rm -rf "${destino:?}/$n"; done < "$lista"
-	fi
-	ls $S/datapacks > "$lista"
-	cp -r $S/datapacks/. "$destino/"
-}
-
 # Memoria para Java: lo que diga MEMORIA_JAVA_MB o, si no, una parte de la del contenedor.
 memoria() {
 	local limite
@@ -105,17 +94,23 @@ trap cerrar TERM INT
 
 mkdir -p $REF
 configurar
-datos
 [[ -p /run/calvoscraft/consola ]] || mkfifo -m 600 /run/calvoscraft/consola
 exec 3<>/run/calvoscraft/consola
 
 HEAP=$(memoria)
-# Los tres últimos hacen que Java devuelva la memoria que ya no usa, también cuando no hay nadie.
+# Los cuatro últimos hacen que Java devuelva la memoria que ya no usa. Si pasa un minuto sin actividad
+# (no hay nadie), hace una limpieza completa: medio segundo de pausa que no nota ningún jugador.
 OPCIONES=(
 	-Xms1G "-Xmx${HEAP}M"
 	-XX:+UseCompactObjectHeaders
-	-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
+	-XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent
+	-XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
 )
+# Bedrock (ver servidor/BEDROCK.md)
+[[ -z ${BEDROCK_PUERTO:-} ]] || OPCIONES+=("-DgeyserUdpPort=$BEDROCK_PUERTO")
+[[ -z ${BEDROCK_PUERTO_UDP:-} ]] || OPCIONES+=("-DgeyserWebrtcPort=$BEDROCK_PUERTO_UDP")
+[[ -z ${BEDROCK_DIRECCION:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$BEDROCK_DIRECCION")
+[[ -z ${BEDROCK_MODO:-} ]] || OPCIONES+=("-DgeyserSignalingMode=$BEDROCK_MODO")
 
 while (( ! parar )); do
 	ajustar

@@ -12,7 +12,8 @@ services:
     ports:
       - "25565:25565/tcp"
       - "24454:24454/udp"   # Voz
-      # - "19132:19132/udp" # Bedrock (móvil y consola), aún en pruebas
+      - "19132:19132/tcp"   # Bedrock (móvil, consola y Windows): hacen falta los dos
+      - "19132:19132/udp"
     volumes:
       - datos:/data
 

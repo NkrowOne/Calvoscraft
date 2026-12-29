@@ -4,14 +4,17 @@
 
 # CalvosCraft
 
-Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia, parcelas, voz por cercanía y supervivencia. Se entra con Minecraft normal, con cuenta comprada o sin ella.
+Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia, parcelas, voz por cercanía y supervivencia. Se entra con Minecraft de Java normal, con cuenta comprada o sin ella, y desde Bedrock (móvil, consola y Windows).
 
 ## Ponerlo en Skyway
 
 1. Crea un servicio desde este repositorio. Usa el `Dockerfile` de la raíz, sin más ajustes de construcción.
 2. **Volumen** montado en `/data`. Ahí están el mundo y las cuentas: sin él se pierde todo en cada despliegue.
 3. **Memoria**: 6144 MB. **Margen al parar**: 120 segundos.
-4. **Puerto**: 25565 TCP.
+4. **Puertos**:
+   - 25565 TCP: Java. Es el único imprescindible.
+   - 24454 UDP: chat de voz.
+   - 19132 TCP y UDP: Bedrock. Hacen falta los dos.
 5. **Variables**:
 
 | Variable | Valor |
@@ -19,13 +22,14 @@ Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia,
 | `EULA` | `true` si aceptas las [condiciones de Minecraft](https://aka.ms/MinecraftEULA). Obligatoria |
 | `ADMINS` | Tu nick. Varios, separados por comas |
 | `DISCORD_WEBHOOK_URL` | Opcional: canal al que contar quién entra, el chat y las muertes |
+| `BEDROCK_DIRECCION` | Solo si Bedrock no conecta: `ip:puerto` públicos del 19132 UDP |
 | `MEMORIA_JAVA_MB` | Opcional: solo si cambias la memoria del servicio |
 
 6. Despliega. Está listo cuando sale `CalvosCraft listo` en el registro.
 
 Pon en `ADMINS` solo cuentas compradas: un nick sin comprar es de quien lo registre primero. Quitar un nick de la lista no le quita el permiso; para eso, `/deop Nick`.
 
-El chat de voz necesita además el puerto 24454 UDP.
+Si Skyway publica Bedrock en otro número, `BEDROCK_PUERTO` cambia el de dentro (TCP y UDP), `BEDROCK_PUERTO_UDP` solo el de UDP y `BEDROCK_MODO` la forma de conectar. Detalles en [servidor/BEDROCK.md](servidor/BEDROCK.md).
 
 ## Ponerlo con Docker
 
@@ -35,7 +39,7 @@ docker compose up -d --build
 docker compose logs -f
 ```
 
-Abre en el router 25565 TCP y 24454 UDP.
+Abre en el router 25565 TCP, 24454 UDP y 19132 TCP y UDP.
 
 ## Dar órdenes
 
@@ -47,12 +51,23 @@ docker exec calvoscraft orden "op TuNick"
 
 El servidor se reinicia solo cada día a las 06:00. `/stop` también lo reinicia; para pararlo de verdad, páralo desde Skyway o con `docker compose stop`.
 
+### Generar el mapa por adelantado (opcional)
+
+Explorar va más suelto, pero tarda y ocupa disco. Está apagado; se lanza una vez, con el radio en bloques:
+
+```bash
+docker exec calvoscraft orden "chunky radius 2000"
+docker exec calvoscraft orden "chunky start"
+```
+
+Si se reinicia a medias, sigue con `chunky continue`.
+
 ## Qué cambia al desplegar
 
 | Se actualiza | Se conserva |
 |---|---|
 | Minecraft, mods y mod propio | Mundo, inventarios y parcelas |
-| `despliegue/server.properties`, en cada arranque | Cuentas (EasyAuth) y permisos (LuckPerms) |
+| `despliegue/server.properties`, en cada arranque | Cuentas (EasyAuth), permisos (LuckPerms) y claves de Bedrock |
 | Los archivos de `servidor/config` que hayan cambiado en el repositorio | Los cambios hechos a mano en el resto |
 
 Si un despliegue pisa un archivo de configuración cambiado a mano, el anterior queda en `/data/config-anterior`.
