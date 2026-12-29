@@ -101,7 +101,7 @@ public final class Ventanas {
 			j, "&l¡Bienvenido a la ciudad!", true, DialogAction.CLOSE,
 			cuerpo("&fTu parcela es &agratis y protegida&f. Fuera del muro, &chay PvP&f."), List.of(),
 			List.of(
-				boton("&a&lReclamar mi parcela", "&7Te llevo a tu terreno gratis", 210, orden("/parcela")),
+				boton("&a&lReclamar mi parcela", null, 210, orden("/parcela")),
 				boton("&b&lDar una vuelta", "&7La plaza, Ivy y la noria", 210, null),
 				boton("&6&lIr a la aventura", "&7Un sitio al azar del mundo · Hay PvP", 210, orden("/salvaje"))
 			),
