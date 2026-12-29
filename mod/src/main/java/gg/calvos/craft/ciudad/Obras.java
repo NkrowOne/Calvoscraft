@@ -12,12 +12,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +37,8 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class Obras {
 	private static final long CON_GENTE = 12_000_000;
 	private static final long SIN_GENTE = 40_000_000;
+	private static final int A_LA_VEZ = 24;
+	private static final int CADA_PEDIDO = 10;
 	static final int SIN_AVISOS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
 	private static final Deque<ChunkPos> PENDIENTES = new ArrayDeque<>();
@@ -212,16 +216,30 @@ public final class Obras {
 		return Plano.existe(p) && (barrio == null || !Plano.esDelNorte(p));
 	}
 
+	/** Pide el terreno que falta, unos pocos chunks a la vez, sin parar el juego mientras se genera. */
+	private static void generar(ServerLevel nivel) {
+		boolean pedir = nivel.getGameTime() % CADA_PEDIDO == 0;
+		int pedidos = 0;
+		for (Iterator<ChunkPos> it = SIN_VER.iterator(); it.hasNext() && pedidos < A_LA_VEZ;) {
+			ChunkPos c = it.next();
+			if (nivel.getChunkSource().getChunkNow(c.x(), c.z()) != null) {
+				it.remove();
+				continue;
+			}
+			if (pedir) {
+				nivel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, c, 0);
+			}
+			pedidos++;
+		}
+	}
+
 	public static void tick(ServerLevel nivel) {
 		if (SIN_VER.isEmpty() && PENDIENTES.isEmpty() && barrio == null) {
 			return;
 		}
 		long fin = System.nanoTime() + (nivel.getServer().getPlayerCount() == 0 ? SIN_GENTE : CON_GENTE);
 		if (!SIN_VER.isEmpty()) {
-			do {
-				ChunkPos c = SIN_VER.poll();
-				nivel.getChunk(c.x(), c.z());
-			} while (!SIN_VER.isEmpty() && System.nanoTime() < fin);
+			generar(nivel);
 			if (SIN_VER.isEmpty()) {
 				decidir(nivel, false);
 			}

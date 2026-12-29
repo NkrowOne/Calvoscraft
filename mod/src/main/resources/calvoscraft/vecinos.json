@@ -158,7 +158,7 @@
   {
    "id": "chema", "nombre": "Chema el Cartero", "oficio": "cartero sin direcciones", "ruta": 12, "sentido": -1, "mano": "writable_book",
    "ropa": ["#3A68B0", "#283658", "#3A68B0"], "alto": 2.58,
-   "hola": "Soy Chema, de Correos de Calvos. Hay setenta y seis parcelas y todavía ningún buzón.",
+   "hola": "Soy Chema, de Correos de Calvos. Hay noventa y tres parcelas y todavía ningún buzón.",
    "frases": [
     "Tengo una carta dirigida a «el calvo». Llevo tres semanas buscando al destinatario.",
     "Camino dieciocho kilómetros al día. Doce de ellos, por amor al oficio.",
@@ -342,7 +342,7 @@
    "frases": [
     "Las nubes siempre van en la misma dirección. Alguien debería investigarlo.",
     "El gorro tiene una función: proteger las ideas.",
-    "Hay setenta y seis parcelas. Siete y seis suman trece. No añadiré nada más.",
+    "Hay noventa y tres parcelas. Entre tres, treinta y uno: trece al revés. No añadiré nada más.",
     "Las ovejas saben algo. Por eso mastican todo el tiempo.",
     "Seguí a una gallina durante tres horas. Al final descubrí que ella me seguía a mí.",
     "La fuente siempre tiene la misma agua. La he marcado con una hoja.",
