@@ -73,6 +73,18 @@ public final class Parcelas {
 		public int vuelo;
 		/** Lo cobrado en el mercado mientras no estaba, para contárselo al volver. */
 		public int ventas;
+		/** Las misiones de los vecinos: capítulos completados de cada uno, la que está en marcha y por qué paso va (ver Misiones). */
+		public Map<String, Integer> capitulos = new TreeMap<>();
+		public String mision;
+		public int paso;
+		public int base;
+		public int avance;
+		/** Las completadas en {@link #diaMisiones}. */
+		public int misionesHoy;
+		public long diaMisiones;
+		/** Cuándo se ve el avance en pantalla, y los primeros pasos de quien llega nuevo (ver Seguimiento). */
+		public int avanceVisto;
+		public int guia;
 	}
 
 	private static final class Datos {

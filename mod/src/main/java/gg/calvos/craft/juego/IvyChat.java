@@ -40,7 +40,7 @@ public final class IvyChat {
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
 		regalo diario y curas. Conoces el servidor: parcelas (/parcela, /parcela amigo añadir) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), el baúl personal (/baul), máquina de gorros y auras (/calvomatica), \
 		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
-		un clic. Las monedas se ganan con el regalo diario, el encargo del día, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
+		un clic. Las monedas se ganan con el regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona.""";
 
 	private static final Map<UUID, Long> ULTIMA = new ConcurrentHashMap<>();
@@ -272,9 +272,9 @@ public final class IvyChat {
 				"En el mercado también puedes comerciar con otros jugadores. Escribe /mercado para ir y haz clic en Candela."
 			));
 		}
-		if (tiene(f, " vecin", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " gus ")) {
+		if (tiene(f, " vecin", " mision", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " gus ")) {
 			return elegir(List.of(
-				"Haz clic en los vecinos para hablar con ellos. Cada uno tiene una historia por capítulos: vuelve a visitarlos para conocer el siguiente.",
+				"Los vecinos con el signo «!» necesitan ayuda. Completa sus misiones para conocer su historia y consigue monedas. Escribe /misiones para ver cómo vas.",
 				"En la ciudad viven catorce vecinos. Empieza por Berto, el del gorro de papel de plata: tiene teorías sobre todo.",
 				"La Abuela Pura teje gorros, Candela hace el pan y Fermín pesca en la fuente. Salúdalos cuando pases."
 			));
@@ -344,7 +344,7 @@ public final class IvyChat {
 		}
 		if (tiene(f, " moned", " diner", " encarg", " logro")) {
 			return elegir(List.of(
-				"Las monedas se ganan con mi regalo diario, el encargo del día, los logros y vendiendo a Candela en el mercado.",
+				"Las monedas se ganan con mi regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela.",
 				"Haz clic en mí para ver el encargo de hoy. La recompensa es de " + Encargos.PAGA + " monedas. También puedes vender tus recursos en /mercado."
 			));
 		}
@@ -392,9 +392,9 @@ public final class IvyChat {
 		}
 		if (tiene(f, " calv", " pelo", " pelaz", " melen", " pein", " champu", " peluquer", " alopeci", " injert", " turqui", " brill", " frent")) {
 			return elegir(List.of(
-				"En esta ciudad la calva es motivo de orgullo. Paco Brillos te la abrillanta si se lo pides.",
-				"Maruja abrió una peluquería en la ciudad de los calvos. Pregúntale cómo le fue: es una gran historia.",
-				"Con lo que se ahorra en champú se podría pagar la parcela grande. Está calculado."
+				"En esta ciudad la calva se lleva con orgullo. Paco Brillos se dedica a abrillantarlas, y pone muchas ganas.",
+				"Maruja abrió una peluquería en una ciudad de calvos. Pregúntale cómo le fue, pero siéntate antes.",
+				"Aquí el champú caduca en las estanterías. Yo soy la única clienta."
 			));
 		}
 		if (tiene(f, " graci", " thx ", " ty ", " crack", " grande ", " maquina ", " guap")) {
