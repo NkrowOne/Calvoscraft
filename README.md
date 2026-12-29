@@ -11,8 +11,8 @@ Servidor de Minecraft Java 26.3 (Fabric) para hasta 30 jugadores: ciudad propia,
 ## Ponerlo en Skyway
 
 1. Crea un servicio desde este repositorio. Usa el `Dockerfile` de la raíz, sin más ajustes de construcción.
-2. **Volumen** montado en `/data`. Ahí están el mundo y las cuentas: sin él se pierde todo en cada despliegue.
-3. **Memoria**: 8192 MB y 4 núcleos, para 30 jugadores. **Margen al parar**: 120 segundos.
+2. **Volumen** montado en `/data` (Ajustes → Volúmenes persistentes). Ahí están el mundo y las cuentas: sin él se pierde todo en cada despliegue.
+3. **Memoria**: 8192 MB y 4 núcleos, para 30 jugadores. **Gracia de parada (s)**: 120. Vacía son 30, y si el guardado no termina a tiempo se pierde lo último que se haya construido.
 4. **Puerto**: 25565 TCP, publicado también como 25565.
 5. **Puertos adicionales** (en «Dirección interna»), y ábrelos en el cortafuegos de la máquina:
 
@@ -82,7 +82,20 @@ Si un despliegue pisa un archivo de configuración cambiado a mano, el anterior 
 
 Nunca borres `/data/mods` ni `/data/config/floodgate`: ahí están los permisos y las claves.
 
-Haz copias del volumen de vez en cuando, y siempre antes de actualizar Minecraft: un mundo actualizado no vuelve atrás.
+### Copias de seguridad
+
+Antes de aplicar cada versión nueva, el arranque guarda todo el volumen en `/data/copias`, con el juego cerrado. Se conservan las 3 últimas copias y la primera de cada uno de los 5 últimos días con copias. Si no hay espacio, se avisa en el registro y el servidor arranca sin hacerla.
+
+Desde la terminal del contenedor:
+
+```bash
+restaurar                          # enseña las copias que hay
+restaurar 2026-12-29_190552.tar    # cierra el juego, aplica esa copia y lo abre
+```
+
+Restaurar devuelve todo el servidor a ese momento, no solo una parcela. Lo que había antes queda en `/data/antes-de-restaurar`.
+
+Estas copias están en el mismo disco que el mundo: guarda también alguna fuera de la máquina, y siempre antes de actualizar Minecraft, porque un mundo actualizado no vuelve atrás.
 
 ## Dónde está cada cosa
 

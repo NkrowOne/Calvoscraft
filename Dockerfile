@@ -49,6 +49,9 @@ COPY despliegue/server.properties assets/server-icon.png /servidor/
 COPY despliegue/arrancar.sh /servidor/bin/arrancar
 COPY despliegue/salud.sh /servidor/bin/salud
 COPY despliegue/orden.sh /servidor/bin/orden
+COPY despliegue/restaurar.sh /servidor/bin/restaurar
+# Huella de esta versión: cuando cambia, el arranque guarda antes una copia de seguridad.
+RUN cd /servidor && find mods config bin server.properties -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16 > version
 # Aquí va la consola del servidor (ver despliegue/orden.sh).
 RUN mkdir -m 777 /run/calvoscraft
 # Sin un volumen propio aquí, cada despliegue empezaría con el mundo en blanco: Skyway lo avisa al ver esta línea.
