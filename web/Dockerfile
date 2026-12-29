@@ -7,20 +7,30 @@ COPY mod/ ./
 # Maven Central corta a veces por exceso de peticiones; lo ya bajado se aprovecha en el siguiente intento.
 RUN for i in 1 2 3 4; do sh ./gradlew build --no-daemon -q && exit 0; sleep $((i * 15)); done; exit 1
 
-# 2. Modpack, instalador de Windows y fotos ligeras. No se guarda ningún mod de terceros: solo su dirección y su huella.
+# 2. Instalador de Windows. Go va con versión exacta para que el archivo salga siempre idéntico: Windows se fía más
+#    de un programa que ya conoce, así que no conviene cambiarlo sin motivo.
+FROM golang:1.27.5-alpine AS instalador
+WORKDIR /instalador
+COPY instalador/go.mod instalador/go.sum ./
+RUN go mod download
+COPY instalador/ ./
+RUN go test ./... && sh construir.sh /Instalar-CalvosCraft.exe
+
+# 3. Modpack y fotos ligeras. No se guarda ningún mod de terceros: solo su dirección y su huella.
 FROM python:3.14-alpine AS descargas
 RUN pip install --no-cache-dir --root-user-action=ignore pillow
 WORKDIR /obra
 COPY mods/mods.lock.json mods/
 COPY modpack/ modpack/
-COPY web/instalador/ web/instalador/
+COPY web/*.py web/
 COPY web/publico/ web/publico/
 COPY --from=mod /mod/build/libs/ mod/build/libs/
+COPY --from=instalador /Instalar-CalvosCraft.exe /descargas/
 RUN python3 modpack/crear_mrpack.py --salida /descargas \
- && python3 web/instalador/crear_descargas.py /descargas \
- && python3 web/instalador/aligerar_fotos.py web/publico/fotos
+ && python3 web/crear_descargas.py /descargas \
+ && python3 web/aligerar_fotos.py web/publico/fotos
 
-# 3. La web
+# 4. La web
 FROM node:24-alpine
 ENV NODE_ENV=production PORT=8080
 WORKDIR /web

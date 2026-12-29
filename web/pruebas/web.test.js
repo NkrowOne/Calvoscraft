@@ -74,11 +74,12 @@ let web, descargas;
 before(async () => {
   descargas = fs.mkdtempSync(path.join(os.tmpdir(), 'calvos-'));
   const pon = (n, t) => fs.writeFileSync(path.join(descargas, n), t);
-  pon('datos.json', JSON.stringify({ minecraft: '26.3', version: '9', paquete: 'P-9.mrpack', mods: 1, megas: 7 }));
+  pon('datos.json', JSON.stringify({ minecraft: '26.3', version: '9', paquete: 'P-9.mrpack', mods: 1, megas: 7, instalador: 'I.exe', instalador_megas: 8, instalador_sha256: 'abc' }));
   pon('P-9.mrpack', 'zip');
-  pon('Instalar-CalvosCraft.bat', "$Web = '@WEB@'");
+  pon('I.exe', 'MZ');
+  pon('instalador.json', '{"formato":1}');
   web = spawn(process.execPath, [path.join(__dirname, '../servidor.js')], {
-    env: { ...process.env, PORT: PUERTO, DESCARGAS: descargas, MC_DIRECCION: '127.0.0.1:1', BEDROCK_DIRECCION: '', WEB_URL: '' },
+    env: { ...process.env, PORT: PUERTO, DESCARGAS: descargas, MC_DIRECCION: '127.0.0.1:1', BEDROCK_DIRECCION: '', WEB_URL: 'https://web.es/' },
   });
   await new Promise((bien) => web.stdout.once('data', bien));
 });
@@ -91,18 +92,23 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
   assert.ok(!/\{\{|<!--si:|undefined/.test(html));
   assert.ok(!html.includes('Bedrock'));
   assert.ok(html.includes('/descargas/P-9.mrpack'));
-  assert.ok(html.includes('Alojado por'));
-  assert.ok(html.includes('https://nubimio.com'));
+  assert.ok(html.includes('/descargas/I.exe'));
+  assert.ok(html.includes('prismlauncher://import?url=https%3A%2F%2Fweb.es%2Fdescargas%2FP-9.mrpack'));
+  assert.ok(html.includes('id="estado" role="status" hidden'), 'el estado no se enseña hasta saberlo');
+  assert.equal(html.split('Nubimio').length, 2, 'el crédito va una sola vez');
+  const fotos = [...html.matchAll(/<img src="(\/fotos\/[^"]+)"/g)].map((f) => decodeURIComponent(f[1]));
+  assert.equal(new Set(fotos).size, fotos.length, 'ninguna foto sale dos veces');
+  assert.equal(fotos.length, fs.readdirSync(path.join(__dirname, '../publico/fotos')).filter((f) => f.endsWith('.webp')).length, 'y salen todas');
   for (const [, ruta] of html.matchAll(/(?:src|href|srcset)="(\/[^"#]+)"/g)) assert.equal((await fetch(url + ruta)).status, 200, ruta);
 });
 
-test('descargas: instalador con la dirección de esta web', async () => {
-  const r = await fetch(url + '/descargas/Instalar-CalvosCraft.bat');
-  assert.match(r.headers.get('content-disposition'), /attachment/);
-  assert.equal(await r.text(), `$Web = '${url}'`);
-  const raro = await fetch(url + '/descargas/instalador.txt', { headers: { 'x-forwarded-host': "a'; malo" } });
-  assert.equal(raro.status, 404);
-  assert.equal(await (await fetch(url + '/descargas/P-9.mrpack')).text(), 'zip');
+test('descargas: el programa y el paquete se guardan, y el instalador puede leer su receta', async () => {
+  for (const [archivo, dentro] of [['P-9.mrpack', 'zip'], ['I.exe', 'MZ']]) {
+    const r = await fetch(url + '/descargas/' + archivo);
+    assert.match(r.headers.get('content-disposition'), /attachment/);
+    assert.equal(await r.text(), dentro);
+  }
+  assert.equal((await (await fetch(url + '/descargas/instalador.json')).json()).formato, 1);
 });
 
 test('no se puede leer nada fuera de lo publicado', async () => {
