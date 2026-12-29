@@ -84,7 +84,7 @@ public final class Economia {
 	static String recoger(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (!pendiente(id)) {
-			return "Ya lo tienes. ¡Hasta mañana!";
+			return "Ya has recogido el regalo de hoy.";
 		}
 		int dia = diaDeRacha(id);
 		Regalo r = regalo(dia);
@@ -99,6 +99,6 @@ public final class Economia {
 			j.getInventory().placeItemBackInInventory(i.copy(), Prediction.SERVER_ONLY);
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-		return "+" + r.monedas + " monedas" + (r.fichas > 0 ? " y " + r.fichas + (r.fichas == 1 ? " tirada" : " tiradas") : "") + ". ¡Disfruta!";
+		return "Has recibido " + r.monedas + " monedas" + (r.fichas > 0 ? " y " + r.fichas + (r.fichas == 1 ? " tirada" : " tiradas") : "") + ".";
 	}
 }

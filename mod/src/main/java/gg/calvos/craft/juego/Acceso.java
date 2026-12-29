@@ -43,7 +43,7 @@ public final class Acceso {
 					abrir(j, null);
 				}
 			} else if (ABIERTAS.get(id) > 0 && ahora - ABIERTAS.get(id) > ESPERA) {
-				abrir(j, Sesion.registrada(j) ? "Contraseña incorrecta. Prueba otra vez." : "No se ha podido crear la cuenta. Prueba otra vez.");
+				abrir(j, Sesion.registrada(j) ? "Contraseña incorrecta. Inténtalo de nuevo." : "No se ha podido crear la cuenta. Inténtalo de nuevo.");
 			}
 		}
 	}

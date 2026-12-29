@@ -400,7 +400,7 @@ public final class Noria {
 			}
 		}
 		if (cabina < 0) {
-			j.sendSystemMessage(Texto.de("&eTodas las cabinas están ocupadas · Espera un momento"), true);
+			j.sendSystemMessage(Texto.de("&eTodas las cabinas están ocupadas. Espera un momento"), true);
 			return;
 		}
 		if (j.isPassenger()) {
@@ -457,7 +457,7 @@ public final class Noria {
 	public static void bajar(ServerPlayer j) {
 		Viaje v = VIAJES.remove(j.getUUID());
 		if (v == null) {
-			j.sendSystemMessage(Texto.de("&7No estás subido en la noria"), true);
+			j.sendSystemMessage(Texto.de("&7No estás en la noria"), true);
 			return;
 		}
 		aterrizar(v);
@@ -490,7 +490,7 @@ public final class Noria {
 			ServerLevel overworld = CalvosCraft.servidor().overworld();
 			j.teleportTo(overworld, v.rueda.x, v.rueda.suelo, v.rueda.z - 4.2, Set.of(), 0F, -10F, true);
 			j.resetFallDistance();
-			j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fDe vuelta en el andén"), true);
+			j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fHas vuelto al andén"), true);
 		} else if (j.hasDisconnected()) {
 			j.setPos(v.rueda.x, v.rueda.suelo, v.rueda.z - 4.2);
 			j.resetFallDistance();

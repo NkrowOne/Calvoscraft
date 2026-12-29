@@ -32,18 +32,18 @@ public final class Encargos {
 		new Encargo("Derrota a 5 creepers", 5, "", matados(EntityTypes.CREEPER)),
 		new Encargo("Tala 48 troncos", 48, "", picados(BlockTags.LOGS)),
 		new Encargo("Pesca 6 peces", 6, "", propia(Stats.FISH_CAUGHT)),
-		new Encargo("Pica 24 de hierro", 24, "", picados(BlockTags.IRON_ORES)),
+		new Encargo("Extrae 24 menas de hierro", 24, "", picados(BlockTags.IRON_ORES)),
 		new Encargo("Camina 2 km", 2000, " m", j -> metros(j, Stats.WALK_ONE_CM) + metros(j, Stats.SPRINT_ONE_CM)),
 		new Encargo("Derrota a 12 zombis", 12, "", matados(EntityTypes.ZOMBIE)),
 		new Encargo("Cría 6 animales", 6, "", propia(Stats.ANIMALS_BRED)),
-		new Encargo("Pica 32 de carbón", 32, "", j -> picado(j, Blocks.COAL_ORE) + picado(j, Blocks.DEEPSLATE_COAL_ORE)),
+		new Encargo("Extrae 32 menas de carbón", 32, "", j -> picado(j, Blocks.COAL_ORE) + picado(j, Blocks.DEEPSLATE_COAL_ORE)),
 		new Encargo("Navega 1 km en barca", 1000, " m", j -> metros(j, Stats.BOAT_ONE_CM)),
-		new Encargo("Recoge 40 de trigo", 40, "", j -> picado(j, Blocks.WHEAT)),
+		new Encargo("Cosecha 40 plantas de trigo", 40, "", j -> picado(j, Blocks.WHEAT)),
 		new Encargo("Derrota a 8 esqueletos", 8, "", matados(EntityTypes.SKELETON)),
 		new Encargo("Hornea 24 panes", 24, "", j -> j.getStats().getValue(Stats.ITEM_CRAFTED, Items.BREAD)),
-		new Encargo("Pica 3 de diamante", 3, "", j -> picado(j, Blocks.DIAMOND_ORE) + picado(j, Blocks.DEEPSLATE_DIAMOND_ORE)),
+		new Encargo("Extrae 3 menas de diamante", 3, "", j -> picado(j, Blocks.DIAMOND_ORE) + picado(j, Blocks.DEEPSLATE_DIAMOND_ORE)),
 		new Encargo("Comercia 5 veces con aldeanos", 5, "", propia(Stats.TRADED_WITH_VILLAGER)),
-		new Encargo("Pica 16 de oro", 16, "", picados(BlockTags.GOLD_ORES)),
+		new Encargo("Extrae 16 menas de oro", 16, "", picados(BlockTags.GOLD_ORES)),
 		new Encargo("Derrota a 8 arañas", 8, "", matados(EntityTypes.SPIDER)),
 		new Encargo("Planta 16 árboles", 16, "", Encargos::plantados)
 	);
@@ -120,7 +120,7 @@ public final class Encargos {
 			if (Sesion.iniciada(j) && llevo(j) >= hoy().cuanto && !Parcelas.cuenta(j.getUUID()).encargoAvisado) {
 				Parcelas.cambiar(j.getUUID(), c -> c.encargoAvisado = true);
 				j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
-				j.sendSystemMessage(Texto.de("&a¡Encargo hecho! &fIvy tiene tus &e" + PAGA + " monedas"), true);
+				j.sendSystemMessage(Texto.de("&aEncargo completado. &fRecoge con Ivy tus &e" + PAGA + " monedas"), true);
 			}
 		}
 	}
@@ -128,7 +128,7 @@ public final class Encargos {
 	/** @return lo que dice Ivy */
 	static String cobrar(ServerPlayer j) {
 		if (cobrado(j.getUUID())) {
-			return "Ya está cobrado. ¡Hasta mañana!";
+			return "Completado. Mañana habrá otro.";
 		}
 		if (llevo(j) < hoy().cuanto) {
 			return hoy().que + ".";
@@ -138,6 +138,6 @@ public final class Encargos {
 			c.monedas += PAGA;
 		});
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-		return "+" + PAGA + " monedas. ¡Buen trabajo!";
+		return "Has recibido " + PAGA + " monedas.";
 	}
 }

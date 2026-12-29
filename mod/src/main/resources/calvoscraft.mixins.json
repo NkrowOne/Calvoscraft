@@ -8,6 +8,7 @@
     "ChunkGeneratorMixin",
     "CommandsMixin",
     "ConnectionMixin",
+    "DecorationItemMixin",
     "DispenserBlockMixin",
     "ElementHolderMixin",
     "FallingBlockEntityMixin",

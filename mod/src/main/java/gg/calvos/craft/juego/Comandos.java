@@ -169,7 +169,7 @@ public final class Comandos {
 		BlockPos e = p.entrada();
 		// Mirando de lado, para que se vea el cartel además de la parcela.
 		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), -152, 18, true);
-		j.sendSystemMessage(Texto.de(Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. ¿Te gusta? Haz clic en su cartel" : "&fEsta ya tiene dueño"), true);
+		j.sendSystemMessage(Texto.de(Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Haz clic en su cartel para reclamarla" : "&fEsta parcela ya tiene dueño"), true);
 	}
 
 	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */
@@ -207,16 +207,16 @@ public final class Comandos {
 			return;
 		}
 		if (!Economia.veterano(j)) {
-			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas cuando lleves &e" + Economia.HORAS + " horas &fjugadas."));
+			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego."));
 			return;
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
 		if (hoy + n > ENVIAR_AL_DIA) {
-			j.sendSystemMessage(Texto.aviso("&fPuedes enviar hasta &e" + ENVIAR_AL_DIA + " monedas &fal día. Hoy te quedan &e" + (ENVIAR_AL_DIA - hoy) + "&f."));
+			j.sendSystemMessage(Texto.aviso("&fPuedes enviar hasta &e" + ENVIAR_AL_DIA + " monedas &fal día. Hoy puedes enviar &e" + (ENVIAR_AL_DIA - hoy) + " más&f."));
 			return;
 		}
 		if (!Parcelas.pagar(j.getUUID(), n)) {
-			j.sendSystemMessage(Texto.aviso("&cNo tienes tantas monedas."));
+			j.sendSystemMessage(Texto.aviso("&cNo tienes monedas suficientes."));
 			return;
 		}
 		Parcelas.apuntarEnvio(j.getUUID(), n);
@@ -228,7 +228,7 @@ public final class Comandos {
 		Parcelas.cambiar(id, q -> q.monedas += n);
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha dado &e" + n + " monedas"));
+			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e" + n + " monedas"));
 		}
 	}
 
@@ -299,13 +299,13 @@ public final class Comandos {
 		}
 		String nombre = Parcelas.nombre(id);
 		if (id.equals(j.getUUID())) {
-			j.sendSystemMessage(Texto.aviso("&eYa puedes construir en tus propias parcelas."));
+			j.sendSystemMessage(Texto.aviso("&eEn tus parcelas ya tienes permiso para construir."));
 		} else if (poner) {
 			Parcelas.ponerAmigo(j.getUUID(), id);
 			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo."));
 			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (otro != null) {
-				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te deja construir en sus parcelas."));
+				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te ha dado permiso para construir en sus parcelas."));
 			}
 		} else {
 			boolean estaba = Parcelas.quitarAmigo(j.getUUID(), id);
@@ -324,7 +324,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está limpiando."));
+		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está vaciando."));
 	}
 
 	private static int liberar(CommandSourceStack fuente, int numero) {
@@ -335,7 +335,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Se está limpiando."), true);
+		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Se está vaciando."), true);
 		return 1;
 	}
 }

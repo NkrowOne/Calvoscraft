@@ -206,9 +206,9 @@ def gorro(clave):
 
 # Lo que se ve en cada tarjeta: un icono del propio juego (texto) o un dibujo nuestro.
 DIBUJOS = {
-    "Bocata de calamares": "item/cooked_cod", "Champú caducado": "item/experience_bottle", "Pelusas del ombligo": pelusa, "Farolillos de feria": "item/lantern",
-    "Petardos del barrio": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: 60 monedas": calderilla,
-    "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta de «este es mi perro»": "item/name_tag", "Silla de montar heredada": "item/saddle",
+    "Bocadillo de calamares": "item/cooked_cod", "Champú caducado": "item/experience_bottle", "Ovillo de pelusas": pelusa, "Farolillos de feria": "item/lantern",
+    "Cohetes de feria": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: 60 monedas": calderilla,
+    "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta para mascotas": "item/name_tag", "Silla de montar heredada": "item/saddle",
     "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: 1000 monedas": bote,
     "Aura musical": nota, "Aura de cerezo": petalo, "Aura de amor calvo": corazon, "Aura en llamas": llama, "Brillo de calva recién encerada": calva,
 }

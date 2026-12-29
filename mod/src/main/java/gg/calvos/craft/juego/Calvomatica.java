@@ -138,9 +138,9 @@ public final class Calvomatica {
 		if (actual == null && COLA.isEmpty()) {
 			empezar(j);
 		} else if (COLA.contains(j)) {
-			j.sendSystemMessage(Texto.de("&eYa estás en la cola: vas el &l" + (COLA.indexOf(j) + 1) + ".º"), true);
+			j.sendSystemMessage(Texto.de("&eYa estás en la cola. Tu turno: &l" + (COLA.indexOf(j) + 1)), true);
 		} else if (EJE.distanceTo(j.position()) > LEJOS) {
-			j.sendSystemMessage(Texto.aviso("&eHay alguien tirando. Acércate a la cabeza de la plaza para ponerte a la cola."));
+			j.sendSystemMessage(Texto.aviso("&eLa Calvomática está en uso. Acércate a ella para esperar tu turno."));
 		} else {
 			COLA.add(j);
 			turnos();
@@ -181,9 +181,9 @@ public final class Calvomatica {
 			}
 		}
 		if (bedrock(j)) {
-			j.sendSystemMessage(Texto.aviso("&fLa Calvomática está girando. Tu premio sale aquí en unos segundos."));
+			j.sendSystemMessage(Texto.aviso("&fLa Calvomática está en marcha. Tu premio aparecerá en unos segundos."));
 		} else {
-			j.sendSystemMessage(Texto.de("&7Agáchate para saltarte el giro"), true);
+			j.sendSystemMessage(Texto.de("&7Agáchate para omitir la animación"), true);
 		}
 		sonar(nivel, SoundEvents.LEVER_CLICK, 1, 0.8F);
 		sonar(nivel, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 1.5F);
@@ -196,7 +196,7 @@ public final class Calvomatica {
 	private static void turnos() {
 		COLA.removeIf(j -> !espera(j));
 		for (int i = 0; i < COLA.size(); i++) {
-			COLA.get(i).sendSystemMessage(Texto.de(i == 0 ? "&6Calvomática · &fEres el siguiente" : "&6Calvomática · &fVas el &e&l" + (i + 1) + ".º &fen la cola"), true);
+			COLA.get(i).sendSystemMessage(Texto.de(i == 0 ? "&6Calvomática · &fEl siguiente turno es el tuyo" : "&6Calvomática · &fTurno &e&l" + (i + 1) + " &fde la cola"), true);
 		}
 	}
 
@@ -224,7 +224,7 @@ public final class Calvomatica {
 			t.jugador.getInventory().placeItemBackInInventory(p.icono().get(), Prediction.SERVER_ONLY);
 		}
 		t.jugador.sendSystemMessage(
-			Texto.aviso("&fTe ha tocado " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton("&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))
+			Texto.aviso("&fHas obtenido " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton("&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))
 		);
 		anunciar(t.jugador, p);
 	}
@@ -238,8 +238,8 @@ public final class Calvomatica {
 		String nombre = j.getGameProfile().name();
 		boolean oro = r == Premios.Rareza.CALVA;
 		Component aviso = Component.empty()
-			.append(Texto.de(r.color + "&l" + (oro ? "✦ ¡ULTRARRARO! " : "◆ ÉPICO ") + "&f" + nombre + " ha sacado " + r.color + (oro ? "&l" : "") + p.nombre() + " "))
-			.append(Texto.boton("&8[&7Calvomática&8]", "/calvomatica", "&fSale un " + r.peso + " % de las veces\n&7Pulsa para probar tú"));
+			.append(Texto.de(r.color + "&l" + (oro ? "✦ ¡ULTRARRARO! " : "◆ ÉPICO ") + "&f" + nombre + " ha obtenido " + r.color + (oro ? "&l" : "") + p.nombre() + " "))
+			.append(Texto.boton("&8[&7Calvomática&8]", "/calvomatica", "&fProbabilidad: " + r.peso + " %\n&7Haz clic para participar"));
 		for (ServerPlayer otro : j.level().getServer().getPlayerList().getPlayers()) {
 			// Quien lo ha sacado ya tiene su propio mensaje.
 			if (otro == j || !Sesion.iniciada(otro)) {
@@ -252,7 +252,7 @@ public final class Calvomatica {
 			}
 		}
 		if (oro) {
-			Discord.ivy("✨ **" + nombre + "** ha sacado **" + p.nombre() + "** en la Calvomática");
+			Discord.ivy("✨ **" + nombre + "** ha obtenido **" + p.nombre() + "** en la Calvomática");
 		}
 	}
 
@@ -297,7 +297,7 @@ public final class Calvomatica {
 		placa.setBlockState(Boceto.bloque("minecraft:black_concrete"));
 		placa.setTransformation(new Transformation(new Vector3f(0, -0.36F, -3), null, new Vector3f(0.08F, 0.72F, 6), null));
 		colocar(nivel, placa, new Vec3(X + 0.5, Y + 6.2, Z));
-		Display.TextDisplay t = letrero(nivel, "&fMírame y haz &e&lclic derecho", 1.55F);
+		Display.TextDisplay t = letrero(nivel, "&fApunta y haz &e&lclic derecho", 1.55F);
 		t.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 		t.setYRot(-90);
 		t.setBackgroundColor(0);
@@ -313,7 +313,7 @@ public final class Calvomatica {
 				AVISADOS.remove(j.getUUID());
 			} else if (!AVISADOS.contains(j.getUUID()) && Sesion.iniciada(j) && apunta(j)) {
 				AVISADOS.add(j.getUUID());
-				j.sendSystemMessage(Texto.de("&fMira la cabeza y haz &eclic derecho &fpara tirar"), true);
+				j.sendSystemMessage(Texto.de("&fApunta a la cabeza y haz &eclic derecho &fpara participar"), true);
 			}
 		}
 	}

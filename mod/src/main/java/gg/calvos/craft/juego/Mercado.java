@@ -138,8 +138,8 @@ public final class Mercado {
 			objeto(l, Items.GRASS_BLOCK, 64, 60);
 			objeto(l, Items.MOSS_BLOCK, 64, 60);
 			objeto(l, Items.FLOWERING_AZALEA, 8, 50);
-			l.add(new Articulo(300, "En tus parcelas. Solo gasta mientras vuelas", j -> Botonera.icono(Items.FEATHER, "&bUna hora de vuelo"), j -> Vuelo.sumar(j, 3600)));
-			l.add(new Articulo(150, "Para decorar con tu cara", Mercado::cabeza, j -> meter(j, cabeza(j))));
+			l.add(new Articulo(300, "Solo en tus parcelas. El tiempo corre al volar", j -> Botonera.icono(Items.FEATHER, "&bUna hora de vuelo"), j -> Vuelo.sumar(j, 3600)));
+			l.add(new Articulo(150, "Cabeza decorativa con tu aspecto", Mercado::cabeza, j -> meter(j, cabeza(j))));
 			mueble(l, "polydecorations:globe", 120);
 			mueble(l, "polydecorations:brazier", 90);
 			objeto(l, Items.FIREWORK_ROCKET, 16, 60);
@@ -200,24 +200,24 @@ public final class Mercado {
 			return "Te faltan " + falta + " monedas.";
 		}
 		if (lleno(j)) {
-			return "No te cabe nada más.";
+			return "Tu inventario está lleno.";
 		}
 		Parcelas.pagar(j.getUUID(), a.precio);
 		a.entregar.accept(j);
 		asentar(j);
 		sonar(j, SoundEvents.VILLAGER_YES, 1.2F);
-		return "-" + a.precio + " monedas. ¡Que lo disfrutes!";
+		return "Compra realizada: -" + a.precio + " monedas.";
 	}
 
 	private static String vender(ServerPlayer j, Pedido p) {
 		UUID id = j.getUUID();
 		int llevas = vendidoHoy(id);
 		if (llevas >= TOPE) {
-			return "Por hoy es todo. ¡Hasta mañana!";
+			return "Has alcanzado el límite de hoy.";
 		}
 		int tiene = cuantos(j, p.item);
 		if (tiene < p.lote) {
-			return tiene == 0 ? "De eso no llevas nada." : "Te faltan " + (p.lote - tiene) + " para un lote.";
+			return tiene == 0 ? "No tienes ese objeto." : "Faltan " + (p.lote - tiene) + " para completar el lote.";
 		}
 		ItemStack limpio = new ItemStack(p.item);
 		int quedan = p.lote;
@@ -236,7 +236,7 @@ public final class Mercado {
 		});
 		asentar(j);
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F);
-		return "+" + paga + " monedas. ¡Gracias!";
+		return "Venta realizada: +" + paga + " monedas.";
 	}
 
 	// ---- Cómo se llega ----
@@ -248,7 +248,7 @@ public final class Mercado {
 	/** Clic en Candela. */
 	public static void abrir(ServerPlayer j) {
 		String frase = Vecinos.fraseTienda(j);
-		abrir(j, Pestana.COMPRAR, frase.isEmpty() ? "¿Qué te pongo?" : frase);
+		abrir(j, Pestana.COMPRAR, frase.isEmpty() ? "¿En qué puedo ayudarte?" : frase);
 	}
 
 	static void abrirPuestos(ServerPlayer j, String frase) {
@@ -326,9 +326,9 @@ public final class Mercado {
 
 	private static String pie(ServerPlayer j, Pestana p, int pagina, int paginas) {
 		return switch (p) {
-			case COMPRAR -> "Muebles de hoy: " + NOMBRES_MADERA.get(madera());
-			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Has llegado al máximo de hoy" : "Hoy has ganado " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
-			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) ? "Haz clic en algo tuyo para venderlo" : "Con " + Economia.HORAS + " horas jugadas podrás comerciar";
+			case COMPRAR -> "Muebles del día: " + NOMBRES_MADERA.get(madera());
+			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Límite diario alcanzado" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
+			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) ? "Haz clic en un objeto para venderlo" : "Disponible tras " + Economia.HORAS + " horas de juego";
 		};
 	}
 
@@ -361,9 +361,9 @@ public final class Mercado {
 			this.pagina = pagina;
 			this.armado = null;
 			this.contestar(switch (p) {
-				case COMPRAR -> "¿Qué te pongo?";
-				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Por hoy es todo. ¡Hasta mañana!" : "Hoy pago el doble: " + NOMBRES_PEDIDO[PEDIDOS.indexOf(estrella())] + ".";
-				case JUGADORES -> Puestos.hay(this.jugador.getUUID()) ? "Lo venden otros jugadores." : Economia.veterano(this.jugador) ? "Aún no hay nada. ¡Estrénalo!" : "Aún no hay nada a la venta.";
+				case COMPRAR -> "¿En qué puedo ayudarte?";
+				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Has alcanzado el límite de hoy." : "Precio doble hoy: " + NOMBRES_PEDIDO[PEDIDOS.indexOf(estrella())] + ".";
+				case JUGADORES -> Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta.";
 			});
 		}
 
@@ -371,7 +371,7 @@ public final class Mercado {
 		private void cobrar(Object cual, int precio, Function<ServerPlayer, String> compra) {
 			if (precio >= CARO && !cual.equals(this.armado) && Parcelas.cuenta(this.jugador.getUUID()).monedas >= precio) {
 				this.armado = cual;
-				this.contestar("¿Seguro? Son " + precio + ". Otro clic.");
+				this.contestar("Confirma con otro clic: " + precio + ".");
 				return;
 			}
 			this.armado = null;
@@ -387,9 +387,9 @@ public final class Mercado {
 					case JUGADORES -> Items.PLAYER_HEAD;
 				};
 				String nota = switch (p) {
-					case COMPRAR -> "&7Muebles, obra y caprichos";
-					case VENDER -> "&7Tus cosechas y minerales, por monedas";
-					case JUGADORES -> "&7Lo que venden otros jugadores";
+					case COMPRAR -> "&7Muebles, materiales y artículos especiales";
+					case VENDER -> "&7Cosechas, minerales y otros recursos";
+					case JUGADORES -> "&7Artículos de otros jugadores";
 				};
 				this.boton(9 + 3 * p.ordinal(), 3, 1, icono(icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, nota), x -> this.pasar(p, 0));
 			}
@@ -420,8 +420,8 @@ public final class Mercado {
 
 		private void escaparate() {
 			this.fila(0, Items.OAK_STAIRS, "&fMuebles de " + NOMBRES_MADERA.get(madera()));
-			this.fila(1, Items.BRICKS, "&fObra y jardín");
-			this.fila(2, Items.FIREWORK_STAR, "&fCaprichos");
+			this.fila(1, Items.BRICKS, "&fConstrucción y jardín");
+			this.fila(2, Items.FIREWORK_STAR, "&fArtículos especiales");
 			List<Articulo> l = articulos();
 			int tengo = Parcelas.cuenta(this.jugador.getUUID()).monedas;
 			for (int n = 0; n < l.size(); n++) {
@@ -439,9 +439,9 @@ public final class Mercado {
 		}
 
 		private void pedidos() {
-			this.fila(0, Items.WHEAT, "&fHuerto");
+			this.fila(0, Items.WHEAT, "&fCultivos");
 			this.fila(1, Items.FISHING_ROD, "&fGranja, pesca y aventura");
-			this.fila(2, Items.IRON_PICKAXE, "&fMina");
+			this.fila(2, Items.IRON_PICKAXE, "&fMinerales");
 			for (int n = 0; n < PEDIDOS.size(); n++) {
 				Pedido p = PEDIDOS.get(n);
 				int tiene = cuantos(this.jugador, p.item);
@@ -450,7 +450,7 @@ public final class Mercado {
 				List<String> notas = new ArrayList<>();
 				notas.add("&fLote de " + p.lote + ": &e" + paga(p) + " monedas");
 				if (p == estrella()) {
-					notas.add("&6&l¡Hoy paga el doble!");
+					notas.add("&6&lPrecio doble hoy");
 				}
 				notas.add("&7Tienes " + tiene);
 				this.poner(PRIMERO + n / 8 * 9 + 1 + n % 8, i, notas, x -> this.contestar(vender(x, p)));
@@ -465,8 +465,8 @@ public final class Mercado {
 			for (Puestos.Venta v : Puestos.pagina(yo, this.pagina)) {
 				boolean mio = v.dueno.equals(yo);
 				List<String> notas = mio
-					? List.of("&e" + v.precio + " monedas", Puestos.caducada(v) ? "&cHa caducado. Clic para recogerlo" : "&aEs tuyo. &7Clic para retirarlo")
-					: List.of("&e" + v.precio + " monedas", "&7Lo vende &f" + Parcelas.nombre(v.dueno));
+					? List.of("&e" + v.precio + " monedas", Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
+					: List.of("&e" + v.precio + " monedas", "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
 				this.poner(hueco++, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
 			}
 			if (paginas > 1) {
@@ -485,7 +485,7 @@ public final class Mercado {
 			}
 			if (this.pestana == Pestana.VENDER) {
 				Pedido p = PEDIDOS.stream().filter(q -> i.is(q.item)).findFirst().orElse(null);
-				return p == null ? x -> this.contestar("Eso no me lo puedo quedar.") : x -> this.contestar(vender(x, p));
+				return p == null ? x -> this.contestar("Ese objeto no se puede vender aquí.") : x -> this.contestar(vender(x, p));
 			}
 			String pega = Puestos.pega(this.jugador);
 			return pega != null ? x -> this.contestar(pega) : x -> this.irse(q -> Puestos.pedirPrecio(q, s.getContainerSlot()));

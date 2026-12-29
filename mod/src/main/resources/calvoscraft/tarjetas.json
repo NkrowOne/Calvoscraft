@@ -1,5 +1,5 @@
 {
- "Bocata de calamares": {
+ "Bocadillo de calamares": {
   "letra": "",
   "icono": "item/cooked_cod"
  },
@@ -7,14 +7,14 @@
   "letra": "",
   "icono": "item/experience_bottle"
  },
- "Pelusas del ombligo": {
+ "Ovillo de pelusas": {
   "letra": ""
  },
  "Farolillos de feria": {
   "letra": "",
   "icono": "item/lantern"
  },
- "Petardos del barrio": {
+ "Cohetes de feria": {
   "letra": "",
   "icono": "item/firework_rocket"
  },
@@ -38,7 +38,7 @@
   "letra": "",
   "icono": "item/golden_carrot"
  },
- "Etiqueta de «este es mi perro»": {
+ "Etiqueta para mascotas": {
   "letra": "",
   "icono": "item/name_tag"
  },
@@ -46,7 +46,7 @@
   "letra": "",
   "icono": "item/saddle"
  },
- "Gafas de calvo peligroso": {
+ "Gafas de calvo distinguido": {
   "letra": ""
  },
  "Afro de los setenta": {

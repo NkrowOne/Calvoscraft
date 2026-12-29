@@ -41,13 +41,13 @@ public final class MenuIvy {
 	private static String saludo(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (Economia.pendiente(id)) {
-			return "¡Tengo algo para ti!";
+			return "Tu regalo de hoy está listo.";
 		}
 		if (!Encargos.cobrado(id) && Encargos.llevo(j) >= Encargos.hoy().cuanto()) {
-			return "¡Encargo hecho! Cóbralo aquí.";
+			return "Encargo completado. Recógelo.";
 		}
 		int racha = Parcelas.cuenta(id).racha;
-		return racha >= 3 ? racha + " días seguidos. ¡Sigue así!" : "¿En qué te ayudo?";
+		return racha >= 3 ? racha + " días seguidos. ¡Enhorabuena!" : "¿En qué puedo ayudarte?";
 	}
 
 	private static Component titulo(ServerPlayer j, String frase) {
@@ -58,7 +58,7 @@ public final class MenuIvy {
 		}
 		Encargos.Encargo e = Encargos.hoy();
 		int llevo = Encargos.cobrado(id) ? e.cuanto() : Encargos.llevo(j);
-		String cuenta = Encargos.cobrado(id) ? "Cobrado" : llevo >= e.cuanto() ? "¡Listo!" : llevo + "/" + e.cuanto();
+		String cuenta = Encargos.cobrado(id) ? "Hecho" : llevo >= e.cuanto() ? "Listo" : llevo + "/" + e.cuanto();
 		return Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get(Economia.pendiente(id) ? "recoger" : "vuelve").getAsString()))
@@ -102,8 +102,8 @@ public final class MenuIvy {
 			this.boton(
 				27, 3, 2,
 				icono(
-					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que(), "&7Paga: &e" + Encargos.PAGA + " monedas",
-					cobrado ? "&aHecho y cobrado" : "&7Llevas &f" + Encargos.llevo(j) + "&7 de &f" + e.cuanto() + e.unidad()
+					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que(), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
+					cobrado ? "&aCompletado" : "&7Progreso: &f" + Encargos.llevo(j) + "&7 de &f" + e.cuanto() + e.unidad()
 				),
 				x -> this.hacer(Encargos::cobrar)
 			);
@@ -112,14 +112,14 @@ public final class MenuIvy {
 				30, 3, 2,
 				icono(
 					Items.GRASS_BLOCK, "&a&lTus parcelas",
-					falta == null ? "&7Ya tienes las tres" : falta.precio == 0 ? "&7La primera es gratis" : "&7Siguiente: &f" + falta.nombre + "&7, &e" + falta.precio + " monedas"
+					falta == null ? "&7Ya tienes las tres parcelas" : falta.precio == 0 ? "&7La primera es gratis" : "&7Siguiente: &f" + falta.nombre + "&7, &e" + falta.precio + " monedas"
 				),
 				x -> this.irse(Ventanas::parcelas)
 			);
 			this.boton(33, 3, 2, icono(Items.GOLDEN_APPLE, "&c&lCúrame", "&7Recupera vida y hambre", "&7Cada 5 minutos"), x -> this.hacer(MenuIvy::curar));
-			this.boton(45, 3, 1, icono(Items.ENDER_PEARL, "&b&lMundo salvaje", "&7Un sitio al azar para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar));
-			this.boton(48, 3, 1, icono(Items.IRON_SWORD, "&6&lCazacalvas", "&7Quién ha dejado sin pelo a más gente"), x -> this.irse(Ventanas::calvas));
-			this.boton(51, 3, 1, icono(Items.BOOK, "&d&lAyuda", "&7Todo lo que puedes hacer"), x -> this.irse(Ventanas::ayuda));
+			this.boton(45, 3, 1, icono(Items.ENDER_PEARL, "&b&lMundo salvaje", "&7Un lugar aleatorio para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar));
+			this.boton(48, 3, 1, icono(Items.IRON_SWORD, "&6&lClasificación", "&7Clasificación de combates entre jugadores"), x -> this.irse(Ventanas::calvas));
+			this.boton(51, 3, 1, icono(Items.BOOK, "&d&lAyuda", "&7Guía de opciones del servidor"), x -> this.irse(Ventanas::ayuda));
 		}
 
 		/** La semana de regalos: lo cobrado, el de hoy y lo que viene. */
@@ -158,14 +158,14 @@ public final class MenuIvy {
 	/** Ivy no atiende por el móvil: hay que ir a verla. */
 	static void deLejos(ServerPlayer j) {
 		var texto = Texto.de("&d&lIvy &7» &fTe atiendo en persona, en la plaza.");
-		j.sendSystemMessage(Proteccion.ciudad(j) ? texto : texto.append(" ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Cinco segundos sin moverte")));
+		j.sendSystemMessage(Proteccion.ciudad(j) ? texto : texto.append(" ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
 	}
 
 	private static String curar(ServerPlayer j) {
 		int ahora = CalvosCraft.servidor().getTickCount();
 		int falta = CURA.getOrDefault(j.getUUID(), 0) - ahora;
 		if (falta > 0) {
-			return "Ya te he curado. Vuelve en " + (falta / 1200 + 1) + " min.";
+			return "Disponible de nuevo en " + (falta / 1200 + 1) + " min.";
 		}
 		if (j.getHealth() >= j.getMaxHealth() && !j.getFoodData().needsFood()) {
 			return "Tu salud ya está completa.";
@@ -176,6 +176,6 @@ public final class MenuIvy {
 		j.getFoodData().setSaturation(10);
 		j.clearFire();
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
-		return "Listo, ya estás recuperado.";
+		return "Has recuperado toda la salud.";
 	}
 }

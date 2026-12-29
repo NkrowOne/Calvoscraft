@@ -84,9 +84,9 @@ public final class Proteccion {
 		String pega = zona > 0 && t == null ? Parcelas.pega(j.getUUID(), Plano.PARCELAS.get(zona - 1)) : null;
 		sp.sendSystemMessage(
 			Texto.de(
-				zona <= 0 ? "&fAquí no se construye: es de todos. Para eso tienes &e/parcela"
+				zona <= 0 ? "&fEsta zona es común y no se puede modificar. Construye en &e/parcela"
 					: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
-					: pega != null ? pega : "&aParcela libre. &fHaz clic en su cartel para quedártela."
+					: pega != null ? pega : "&aParcela libre. &fHaz clic en su cartel para reclamarla."
 			),
 			true
 		);
@@ -246,7 +246,7 @@ public final class Proteccion {
 		if (victima instanceof ServerPlayer) {
 			if (autor instanceof Player && autor != victima && (victimaDentro || ciudad(autor))) {
 				if (autor instanceof ServerPlayer sp) {
-					sp.sendSystemMessage(Texto.de("&cEn la ciudad no hay PvP. Solo se puede luchar fuera del muro."), true);
+					sp.sendSystemMessage(Texto.de("&cEn la ciudad no hay PvP. Solo se puede combatir fuera de la muralla."), true);
 				}
 				return false;
 			}

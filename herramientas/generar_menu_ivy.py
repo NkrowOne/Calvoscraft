@@ -176,9 +176,9 @@ def fondo():
     # Tarjetas
     carta(l, 5, 77, 53, 31, ORO2, "Encargo", "", i_encargo)
     carta(l, 61.5, 77, 53, 31, VERDE, "Parcelas", "", i_casa)
-    carta(l, 118, 77, 53, 31, CORAL, "Cúrame", "gratis", i_cura)
+    carta(l, 118, 77, 53, 31, CORAL, "Curación", "gratis", i_cura)
     boton(l, 5, 111, 53, 13, "Salvaje", CIELO)
-    boton(l, 61.5, 111, 53, 13, "Cazacalvas", ORO)
+    boton(l, 61.5, 111, 53, 13, "Clasificación", ORO)
     boton(l, 118, 111, 53, 13, "Ayuda", LILA)
     # Inventario del jugador
     l.caja(5, 128.5, 166, 91, 6, (13, 20, 38))
@@ -266,7 +266,7 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {"fondo": piezas(fondo(), X0, Y0, letras, prov, "menu_ivy")}
     trozos["recoger"] = piezas(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), 26, 54, letras, prov, "menu_recoger")
-    trozos["vuelve"] = piezas(barra("Mañana hay otro", CARTA2, (20, 30, 54), SUAVE), 26, 54, letras, prov, "menu_vuelve")
+    trozos["vuelve"] = piezas(barra("Vuelve mañana", CARTA2, (20, 30, 54), SUAVE), 26, 54, letras, prov, "menu_vuelve")
     trozos["progreso"] = [piezas(progreso(n), 26, 80, letras, prov, f"menu_progreso{n}") for n in range(11)]
     fuentes = RES / "font"
     fuentes.mkdir(parents=True, exist_ok=True)

@@ -86,7 +86,7 @@ public final class IvyChat {
 			return;
 		}
 		if (!puedeHablar(autor.getUUID())) {
-			autor.sendSystemMessage(Texto.de("&dIvy está pensando. Espera un segundo."), true);
+			autor.sendSystemMessage(Texto.de("&dIvy está respondiendo. Espera un momento."), true);
 			return;
 		}
 		String nombre = autor.getGameProfile().name();
@@ -256,25 +256,25 @@ public final class IvyChat {
 		}
 		if (tiene(f, " lag ", " laggea", " ping ", " tirones")) {
 			return elegir(List.of(
-				"Si notas tirones, baja la distancia de renderizado en Opciones > Vídeo. Si sigue igual, cuéntalo en el Discord.",
-				"Prueba a reiniciar el juego y a jugar con cable en vez de wifi. Si no mejora, avisa en discord.gg/Calvos."
+				"Si el juego no va fluido, reduce la distancia de renderizado en Opciones > Vídeo. Si continúa, escribe en el Discord.",
+				"Reinicia el juego y, si puedes, conéctate por cable. Si no mejora, escribe en discord.gg/Calvos."
 			));
 		}
 		if (tiene(f, " nube", " gato", " gatit", " mascota")) {
 			return elegir(List.of(
-				"Nube es mi gato blanco. Me acompaña por la plaza y duerme donde más estorba.",
-				"Si quieres acariciar a Nube, acércate a mi zona y haz clic en él. Si ronronea, le caes bien."
+				"Nube es mi gato blanco. Me acompaña por la plaza y duerme donde más le apetece.",
+				"Si quieres acariciar a Nube, acércate a mi zona y haz clic en él. Si ronronea, es buena señal."
 			));
 		}
 		if (tiene(f, " mercad", " tiend", " candela", " comerci", " vender ", " vendo ", " vende ")) {
 			return elegir(List.of(
-				"Candela atiende el mercado de la plaza: compra lo que te sobra y vende lo que te falta. Escribe /mercado y te llevo.",
+				"Candela atiende el mercado de la plaza: puedes comprar muebles y materiales, o vender tus recursos. Escribe /mercado para ir.",
 				"En el mercado también puedes comerciar con otros jugadores. Escribe /mercado para ir y haz clic en Candela."
 			));
 		}
 		if (tiene(f, " vecin", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " gus ")) {
 			return elegir(List.of(
-				"Haz clic en los vecinos para hablar con ellos. Cada uno tiene una historia por capítulos: vuelve a verlos para saber cómo sigue.",
+				"Haz clic en los vecinos para hablar con ellos. Cada uno tiene una historia por capítulos: vuelve a visitarlos para conocer el siguiente.",
 				"En la ciudad viven catorce vecinos. Empieza por Berto, el del gorro de papel de plata: tiene teorías sobre todo.",
 				"La Abuela Pura teje gorros, Candela hace el pan y Fermín pesca en la fuente. Salúdalos cuando pases."
 			));
@@ -296,15 +296,15 @@ public final class IvyChat {
 		}
 		if (tiene(f, " nori", " cabina", " mirador", " vistas", " avionet", " atraccion")) {
 			return elegir(List.of(
-				"Escribe /noria para ir a la noria y haz clic derecho en el andén para subir. Con Shift te bajas cuando quieras.",
+				"Escribe /noria para ir a la noria y haz clic derecho en el andén para subir. Para bajar, pulsa Shift.",
 				"La noria tiene ocho cabinas y se ve toda la ciudad. Escribe /noria para acercarte."
 			));
 		}
 		if (tiene(f, " calvomatic", " gacha", " tirad", " gorro", " coron", " aura", " particul", " capsul", " premi")) {
 			return elegir(List.of(
-				"En la Calvomática cada tirada cuesta 100 monedas o una ficha. Salen gorros y auras, y cada 40 tiradas hay premio dorado asegurado.",
+				"En la Calvomática cada tirada cuesta 100 monedas o una tirada gratis. Hay gorros y auras, y cada 40 tiradas el premio ultrarraro está garantizado.",
 				"Escribe /calvomatica para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo.",
-				"Las fichas para tirar gratis te las doy yo con el regalo diario, al mantener la racha."
+				"Las tiradas gratis se consiguen con mi regalo diario, al mantener la racha."
 			));
 		}
 		if (tiene(f, " moned", " diner") && tiene(f, " envi", " pasar", " dar ", " darle", " regalar")) {
@@ -322,43 +322,43 @@ public final class IvyChat {
 		}
 		if (tiene(f, " curam", " curar", " cura ", " hambr", " comid", " vida ")) {
 			return elegir(List.of(
-				"Ven a verme a la plaza, haz clic en mí y elige la manzana dorada: te devuelvo toda la vida y el hambre.",
+				"Ven a verme a la plaza, haz clic en mí y elige Curación: recuperarás toda la vida y el hambre.",
 				"Puedo curarte gratis cada cinco minutos. Estoy bajo la cúpula de cristal de la plaza."
 			));
 		}
 		if (tiene(f, " moned", " diner", " encarg", " logro") && tiene(f, " gast", " sirve", " para que ", " en que ", " hago con ", " uso ", " compr")) {
 			return elegir(List.of(
-				"Con las monedas puedes ampliar tus parcelas, tirar en la Calvomática y comprar en el mercado. Escribe /mercado para ir.",
-				"La parcela mediana cuesta 1500 monedas y cada tirada de la Calvomática, 100. Para lo demás está el mercado de Candela: /mercado."
+				"Con las monedas puedes conseguir parcelas más grandes, participar en la Calvomática y comprar en el mercado. Escribe /mercado para ir.",
+				"La parcela mediana cuesta 1500 monedas y cada tirada de la Calvomática, 100. En /mercado encontrarás muebles, materiales y mucho más."
 			));
 		}
 		if (tiene(f, " moned", " diner", " encarg", " logro")) {
 			return elegir(List.of(
 				"Las monedas se ganan con mi regalo diario, el encargo del día, los logros y vendiendo a Candela en el mercado.",
-				"Haz clic en mí para ver el encargo de hoy: paga " + Encargos.PAGA + " monedas. También puedes vender lo que te sobre en /mercado."
+				"Haz clic en mí para ver el encargo de hoy. La recompensa es de " + Encargos.PAGA + " monedas. También puedes vender tus recursos en /mercado."
 			));
 		}
 		if (tiene(f, " compra ", " comprar ", " compro ")) {
-			return "Para comprar, visita el mercado de Candela en la plaza. Escribe /mercado y te llevo.";
+			return "Para comprar, visita el mercado de Candela en la plaza. Escribe /mercado para ir.";
 		}
 		if (tiene(f, " pasta ", " regal", " diari", " rach", " fich", " menu ")) {
 			return elegir(List.of(
 				"Ven a verme cada día a la plaza y recoge tu regalo: trae monedas y objetos. A los 7 y a los 30 días seguidos hay premios especiales.",
-				"Mi regalo mejora cada día que vuelves seguido. Mira en mi menú lo que te toca hoy y lo que viene después.",
+				"Mi regalo mejora cada día que vuelves seguido. En mi menú puedes ver el de hoy y los siguientes.",
 				"Si ves una caja flotando sobre la cúpula de la plaza, es tu regalo de hoy. Acércate y haz clic en mí."
 			));
 		}
 		if (tiene(f, " salvaj", " pvp", " pele", " matar", " matan", " muert", " morir", " tumb", " cazacalv", " calvas", " trofe", " murall", " muro", " aventur")) {
 			return elegir(List.of(
 				"Con /salvaje sales a explorar lejos de la ciudad. Allí hay combates entre jugadores, así que lleva solo lo necesario.",
-				"Si mueres fuera, tus cosas se quedan en una tumba en ese mismo sitio. Vuelve a por ellas.",
-				"En la ciudad nadie puede atacarte. Fuera de la muralla sí, y quien gana se lleva la calva del rival: mira la clasificación en /calvas."
+				"Si mueres fuera, tus objetos quedan en una tumba en ese mismo lugar. Con /tumba puedes viajar cerca de ella.",
+				"En la ciudad nadie puede atacarte. Fuera de la muralla sí, y quien gana se lleva la calva del rival: consulta la clasificación con /calvas."
 			));
 		}
 		if (tiene(f, " voz ", " micro", " voice", " audio", " modpack", " mods", " minimap", " mapa", " xaero", " zoom", " tecl", " shader", " textur")) {
 			return elegir(List.of(
 				"Puedes jugar sin instalar nada. Si quieres chat de voz y minimapa, descarga el modpack en calvos.gg.",
-				"Con el modpack de calvos.gg, pulsa la tecla V para configurar el chat de voz: se oye a quien tienes cerca."
+				"Con el modpack de calvos.gg, pulsa la tecla V para configurar el chat de voz: oirás a los jugadores cercanos."
 			));
 		}
 		if (tiene(f, " discord", " web ", " pagina ", " ip ", " calvos gg", " enlace", " link")) {
@@ -370,7 +370,7 @@ public final class IvyChat {
 		if (tiene(f, " creeper", " nether", " infiern", " end ", " dragon", " redston", " lava", " diamant", " netherit", " minar", " mina ")) {
 			return elegir(List.of(
 				"Para conseguir minerales, sal con /salvaje y baja a las capas más profundas. En la ciudad solo puedes excavar dentro de tu parcela.",
-				"Antes de ir al Nether, ponte una pieza de oro para que los piglins no te ataquen, y lleva comida de sobra.",
+				"Antes de ir al Nether, ponte una pieza de oro para que los piglins no te ataquen, y lleva comida suficiente.",
 				"Los creepers no pueden romper nada dentro de la ciudad. Fuera, mantén la distancia y usa el arco."
 			));
 		}
@@ -383,14 +383,14 @@ public final class IvyChat {
 		if (tiene(f, " calv", " pelo", " pelaz", " melen", " pein", " champu", " peluquer", " alopeci", " injert", " turqui", " brill", " frent")) {
 			return elegir(List.of(
 				"En esta ciudad la calva es motivo de orgullo. Paco Brillos te la abrillanta si se lo pides.",
-				"Maruja abrió una peluquería en la ciudad de los calvos. Pregúntale cómo le fue: la historia mejora con el tiempo.",
-				"Lo que ahorráis en champú da para la parcela grande. Está más que calculado."
+				"Maruja abrió una peluquería en la ciudad de los calvos. Pregúntale cómo le fue: es una gran historia.",
+				"Con lo que se ahorra en champú se podría pagar la parcela grande. Está calculado."
 			));
 		}
 		if (tiene(f, " graci", " thx ", " ty ", " crack", " grande ", " maquina ", " guap")) {
 			return elegir(List.of(
-				"¡De nada, " + nombre + "! Para eso estoy.",
-				"Gracias a ti, " + nombre + ". Pásate por la plaza cuando quieras."
+				"¡De nada, " + nombre + "! Es un placer ayudarte.",
+				"Gracias a ti, " + nombre + ". Te espero en la plaza cuando quieras."
 			));
 		}
 		if (tiene(f, " adios", " chao", " chau", " hasta luego", " hasta manana", " me voy", " nos vemos", " a dormir")) {

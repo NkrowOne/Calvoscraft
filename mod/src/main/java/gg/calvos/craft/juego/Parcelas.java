@@ -179,11 +179,11 @@ public final class Parcelas {
 		Plano.Tamano t = p.tamano();
 		Plano.Tamano toca = siguiente(jugador);
 		if (toca == null) {
-			return "&fYa tienes las tres parcelas. ¡A construir!";
+			return "&fYa tienes las tres parcelas.";
 		}
 		if (t != toca) {
 			return t.ordinal() < toca.ordinal() || de(jugador).stream().anyMatch(q -> q.tamano() == t)
-				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta es " + t.nombre + ": antes consigue la " + toca.nombre + ".";
+				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta parcela es " + t.nombre + ". Antes necesitas la " + toca.nombre + ".";
 		}
 		int falta = t.precio - cuenta(jugador).monedas;
 		return falta > 0 ? "&fTe faltan &e" + falta + " monedas &fpara una " + t.nombre + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;

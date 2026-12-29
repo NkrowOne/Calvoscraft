@@ -41,7 +41,7 @@ async function mirar() {
   }
   estado.hidden = e.enLinea === null;
   estado.classList.toggle('si', e.enLinea === true);
-  const nuevo = e.enLinea ? `${e.jugadores} de ${e.maximo} jugando` : 'Ahora está apagado';
+  const nuevo = e.enLinea ? `${e.jugadores} de ${e.maximo} jugando` : 'Servidor no disponible';
   const texto = estado.querySelector('span');
   if (texto.textContent !== nuevo) texto.textContent = nuevo;
 }
@@ -62,9 +62,9 @@ elegir('s-plaza');
 
 // La Calvomática de prueba: los mismos gorros que en el juego
 const GORROS = [
-  ['ducha', 'Gorro de ducha', 'Por si vuelve a crecer.'], ['pato', 'Patito de cabecera', 'Cuac.'], ['peine', 'Peine clavado', 'Lo intentó. No pudo.'],
-  ['gafas', 'Gafas de calvo peligroso', 'La mitad del estilo es la actitud.'], ['afro', 'Afro de los setenta', 'Tu yo de otra dimensión.'], ['copa', 'Chistera de la casa', 'Calvo, pero con clase.'],
-  ['helice', 'Gorra con hélice', 'No vuela. Lo hemos probado.'], ['corona', 'Corona del Rey Calvo', 'Pesa más que una melena.'], ['halo', 'Halo de San Calvo', 'Patrón de las cabezas pulidas.'],
+  ['ducha', 'Gorro de ducha', 'Por si vuelve a crecer.'], ['pato', 'Patito de cabecera', 'Recuerdo de la infancia.'], ['peine', 'Peine clavado', 'Un intento con más valor que éxito.'],
+  ['gafas', 'Gafas de calvo distinguido', 'La actitud es la mitad del estilo.'], ['afro', 'Afro de los setenta', 'Un recuerdo de otra época.'], ['copa', 'Chistera de la casa', 'Calvo, pero con clase.'],
+  ['helice', 'Gorra con hélice', 'No vuela, pero se ha intentado.'], ['corona', 'Corona del Rey Calvo', 'Pesa más que una melena.'], ['halo', 'Halo de San Calvo', 'Patrón de las cabezas pulidas.'],
 ];
 let bolsa = [];
 function animar(que, clase) {

@@ -64,7 +64,7 @@ public final class Vistas {
 			Bienvenida.recordarModpack(j);
 		} else if (Economia.hoy() - Parcelas.cuenta(j.getUUID()).diaVistas >= SEMANA) {
 			Parcelas.cambiar(j.getUUID(), c -> c.diaVistas = Economia.hoy());
-			j.sendSystemMessage(Texto.aviso("&fAquí ves una versión sencilla. Con &bMinecraft Java &fsalen los muebles y la noria completos: &bminecraft.calvos.gg"));
+			j.sendSystemMessage(Texto.aviso("&fEsta es una versión sencilla de la ciudad. En &bMinecraft Java &fse muestran los muebles y la noria completos: &bminecraft.calvos.gg"));
 		}
 	}
 }

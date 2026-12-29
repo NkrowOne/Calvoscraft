@@ -84,7 +84,7 @@ public final class Salvaje {
 			return;
 		}
 		SIGUIENTE.put(j.getUUID(), ahora + ESPERA);
-		decir(j, "&dBuscando un sitio en el mundo salvaje...");
+		decir(j, "&dBuscando un lugar en el mundo salvaje...");
 		llevar(
 			j, INTENTOS,
 			() -> siguiente(CalvosCraft.servidor().overworld()),
@@ -92,7 +92,7 @@ public final class Salvaje {
 			sitio -> j.sendSystemMessage(Texto.aviso("&fMundo salvaje: hay PvP y no hay protección. Vuelve con &e/ciudad")),
 			() -> {
 				SIGUIENTE.remove(j.getUUID());
-				j.sendSystemMessage(Texto.aviso("&cNo he encontrado un sitio seguro. Prueba otra vez."));
+				j.sendSystemMessage(Texto.aviso("&cNo se ha encontrado un lugar seguro. Inténtalo de nuevo."));
 			}
 		);
 	}

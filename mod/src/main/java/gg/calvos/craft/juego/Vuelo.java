@@ -72,7 +72,7 @@ public final class Vuelo {
 			Parcelas.guardar();
 		}
 		if (queda <= 10 || queda == 60 || queda % 600 == 0) {
-			j.sendSystemMessage(Texto.de(queda > 0 ? "&bTe quedan " + queda(id) + " de vuelo" : "&fSe ha acabado el tiempo de vuelo"), true);
+			j.sendSystemMessage(Texto.de(queda > 0 ? "&bTiempo de vuelo: " + queda(id) : "&fTu tiempo de vuelo ha terminado"), true);
 		}
 	}
 

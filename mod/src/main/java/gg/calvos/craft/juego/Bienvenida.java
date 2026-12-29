@@ -132,12 +132,12 @@ public final class Bienvenida {
 		} else if (Combate.enCombate(j)) {
 			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
 		} else if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
-			j.sendSystemMessage(Texto.aviso("&fSe han vendido cosas tuyas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
+			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
 			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
 		} else if (recordarModpack(j)) {
 			return;
 		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&d&lIvy &7» &fTengo tu regalo de hoy. Te espero en la plaza."));
+			j.sendSystemMessage(Texto.de("&d&lIvy &7» &fTu regalo de hoy está disponible en la plaza."));
 		}
 	}
 
@@ -154,7 +154,7 @@ public final class Bienvenida {
 			x.diaModpack = Economia.hoy();
 		});
 		boolean viejo = estado == Modpack.Estado.VIEJO;
-		j.sendSystemMessage(Texto.aviso(viejo ? "&fHay modpack nuevo. " : "&fJuega con voz, mapa y gestos. ")
+		j.sendSystemMessage(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&fEl modpack añade voz, mapa y gestos. ")
 			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Instalar modpack]", CalvosEnlaces.MODPACK)));
 		return true;
 	}
@@ -211,7 +211,7 @@ public final class Bienvenida {
 			estrenar(j);
 			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (otro != j && Sesion.iniciada(otro)) {
-					otro.sendSystemMessage(Texto.aviso("&a&l¡Nuevo calvo! &fDadle la bienvenida a &b" + nombre));
+					otro.sendSystemMessage(Texto.aviso("&a&l¡Nuevo miembro! &fDamos la bienvenida a &b" + nombre));
 				}
 			}
 		}

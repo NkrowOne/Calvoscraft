@@ -53,7 +53,7 @@ public final class Viajes {
 		} else if (Proteccion.ciudad(j) || Proteccion.libre(j) || j.isSpectator()) {
 			salida.run();
 		} else {
-			decir(j, "&fNo te muevas: sales en &e5");
+			decir(j, "&fNo te muevas. Salida en &e5");
 			ESPERAS.put(j.getUUID(), new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida));
 		}
 	}
@@ -63,7 +63,7 @@ public final class Viajes {
 		if (Proteccion.ciudad(j) || Proteccion.libre(j)) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&fSolo se puede desde la ciudad. ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Cinco segundos sin moverte")));
+		j.sendSystemMessage(Texto.aviso("&fDisponible solo desde la ciudad. ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
 		return false;
 	}
 
@@ -89,7 +89,7 @@ public final class Viajes {
 				return; // La salida puede haber apuntado otra espera.
 			}
 			if (faltan % 20 == 0) {
-				decir(j, "&fNo te muevas: sales en &e" + faltan / 20);
+				decir(j, "&fNo te muevas. Salida en &e" + faltan / 20);
 				j.level().playSound(null, j.blockPosition(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.4F, 1.4F);
 			}
 		}
@@ -108,7 +108,7 @@ public final class Viajes {
 				if (Proteccion.puede(j, j.level(), j.getBlockX(), j.getBlockZ())) {
 					return false;
 				}
-				j.sendSystemMessage(Texto.aviso("&cAquí no puedes guardar casa. &fHazlo en tu parcela o fuera de la ciudad."));
+				j.sendSystemMessage(Texto.aviso("&cNo puedes guardar tu casa aquí. &fHazlo en tu parcela o fuera de la ciudad."));
 			}
 			default -> {
 				return false;
@@ -138,7 +138,7 @@ public final class Viajes {
 		Muerte m = reciente(j);
 		if (m != null && m.sitio.dimension() == Level.OVERWORLD) {
 			j.sendSystemMessage(
-				Texto.aviso("&fTu tumba guarda tus cosas &e8 minutos&f. ").append(Texto.boton("&e[Ir cerca]", "/tumba", "&7Un solo viaje por muerte. Te deja a unos pasos, no encima"))
+				Texto.aviso("&fTu tumba guarda tus objetos &e8 minutos&f. ").append(Texto.boton("&e[Viajar hasta ella]", "/tumba", "&7Un viaje por cada muerte. Llegarás a unos pasos de la tumba"))
 			);
 		}
 	}
@@ -169,7 +169,7 @@ public final class Viajes {
 				},
 				() -> {
 					MUERTES.put(j.getUUID(), m);
-					j.sendSystemMessage(Texto.aviso("&cNo hay suelo seguro cerca de tu tumba. Prueba otra vez."));
+					j.sendSystemMessage(Texto.aviso("&cNo hay suelo seguro cerca de tu tumba. Inténtalo de nuevo."));
 				}
 			);
 		}

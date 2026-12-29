@@ -84,10 +84,10 @@ final class Puestos {
 	/** Por qué no puede poner nada más a la venta, o null. */
 	static String pega(ServerPlayer j) {
 		if (!Economia.veterano(j)) {
-			return "Podrás con " + Economia.HORAS + " horas jugadas.";
+			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
 		long mias = Parcelas.ventas().stream().filter(v -> v.dueno.equals(j.getUUID())).count();
-		return mias >= A_LA_VEZ ? "Solo " + A_LA_VEZ + " cosas a la vez." : null;
+		return mias >= A_LA_VEZ ? "Límite: " + A_LA_VEZ + " artículos a la vez." : null;
 	}
 
 	static void pedirPrecio(ServerPlayer j, int hueco) {
@@ -116,12 +116,12 @@ final class Puestos {
 		PENDIENTES.remove(j.getUUID());
 		ItemStack ahora = j.getInventory().getItem(p.hueco);
 		if (!Proteccion.ciudad(j) || pega(j) != null || !ItemStack.matches(ahora, p.objeto)) {
-			j.sendSystemMessage(Texto.aviso("&cNo se ha podido poner a la venta. Prueba otra vez."));
+			j.sendSystemMessage(Texto.aviso("&cNo se ha podido poner a la venta. Inténtalo de nuevo."));
 			return;
 		}
 		JsonElement guardado = ItemStack.CODEC.encodeStart(formato(), p.objeto).getOrThrow();
 		if (guardado.toString().length() > LETRAS_MAXIMAS) {
-			j.sendSystemMessage(Texto.aviso("&cEso lleva demasiado dentro. Sácalo y véndelo por partes."));
+			j.sendSystemMessage(Texto.aviso("&cEl contenido es demasiado grande. Vende los objetos por separado."));
 			return;
 		}
 		Venta v = new Venta();
@@ -134,36 +134,36 @@ final class Puestos {
 		Parcelas.guardar();
 		Mercado.asentar(j);
 		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.0F);
-		Mercado.abrirPuestos(j, "¡Ya está a la venta!");
+		Mercado.abrirPuestos(j, "Artículo puesto a la venta.");
 	}
 
 	static String retirar(ServerPlayer j, Venta v) {
 		if (Mercado.lleno(j)) {
-			return "No te cabe nada más.";
+			return "Tu inventario está lleno.";
 		}
 		if (!Parcelas.ventas().remove(v)) {
-			return "Eso ya se ha vendido.";
+			return "Ese artículo ya se ha vendido.";
 		}
 		Parcelas.guardar();
 		j.getInventory().add(objeto(v).copy());
 		Mercado.asentar(j);
-		return "Aquí lo tienes de vuelta.";
+		return "Artículo devuelto.";
 	}
 
 	static String comprar(ServerPlayer j, Venta v) {
 		// Igual que al enviar monedas: si no, bastaría con cuentas nuevas que «compren» tierra a precio de oro.
 		if (!Economia.veterano(j)) {
-			return "Podrás con " + Economia.HORAS + " horas jugadas.";
+			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
 		int falta = v.precio - Parcelas.cuenta(j.getUUID()).monedas;
 		if (falta > 0) {
 			return "Te faltan " + falta + " monedas.";
 		}
 		if (Mercado.lleno(j)) {
-			return "No te cabe nada más.";
+			return "Tu inventario está lleno.";
 		}
 		if (!Parcelas.ventas().remove(v)) {
-			return "Eso ya se ha vendido.";
+			return "Ese artículo ya se ha vendido.";
 		}
 		int cobra = v.precio - v.precio * COMISION / 100;
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(v.dueno);
@@ -173,11 +173,11 @@ final class Puestos {
 			c.ventas += otro == null ? cobra : 0;
 		});
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + j.getGameProfile().name() + " te ha comprado &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+" + cobra + " monedas")));
+			otro.sendSystemMessage(Texto.aviso("&f" + j.getGameProfile().name() + " ha comprado tu artículo &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+" + cobra + " monedas")));
 		}
 		j.getInventory().add(objeto(v).copy());
 		Mercado.asentar(j);
 		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.2F);
-		return "-" + v.precio + " monedas. ¡Buena compra!";
+		return "Compra realizada: -" + v.precio + " monedas.";
 	}
 }
