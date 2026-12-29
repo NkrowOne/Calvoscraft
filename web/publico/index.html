@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="/img/icono-ios.png">
 <link rel="preload" href="/letras/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css">
+<script src="/copiar.js" defer></script>
 <script src="/web.js" defer></script>
 </head>
 <body>
@@ -23,12 +24,14 @@
 
 <nav class="menu" aria-label="Secciones">
   <a class="casa" href="#inicio"><img src="/img/logo.webp" alt="CalvosCraft, al principio" width="960" height="209"></a>
-  <a href="#entrar">Cómo entrar</a>
-  <a href="#ciudad">La ciudad</a>
-  <a href="#modpack">Modpack</a>
+  <a class="en-ancho" href="#entrar">Cómo entrar</a>
+  <a class="en-ancho" href="#ciudad">La ciudad</a>
+  <a href="/ayuda">Cómo jugar</a>
+  <a class="en-ancho" href="#modpack">Modpack</a>
   <a href="{{DISCORD}}">Discord</a>
 </nav>
 
+<main class="paneles">
 <header class="portada" id="inicio">
   <div class="cielo" aria-hidden="true">
     <img class="fondo" src="/img/cielo.webp" alt="" width="1600" height="866">
@@ -49,7 +52,6 @@
   </div>
 </header>
 
-<main>
 <section id="entrar">
   <div class="ancho">
     <div class="cabeza">
@@ -110,6 +112,19 @@
     </div>
     <p class="menor nota">Si al entrar aparece un aviso sobre el chat, puedes continuar con tranquilidad: el chat no lleva la firma de Microsoft porque también admitimos jugadores sin cuenta oficial.</p>
   </div>
+</section>
+
+<section id="guia">
+  <div class="titular">
+    <h2>¿Primera vez aquí?</h2>
+    <a class="boton oro" href="/ayuda">Abrir la guía</a>
+  </div>
+  <ul class="atajos">
+    <li><a href="/ayuda#parcela"><img src="/img/ayuda-parcela.webp" alt="" width="1120" height="630" loading="lazy"><b>Consigue tu parcela</b></a></li>
+    <li><a href="/ayuda#monedas"><img src="/img/ayuda-mercado.webp" alt="" width="1120" height="630" loading="lazy"><b>Gana y usa monedas</b></a></li>
+    <li><a href="/ayuda#salvaje"><img src="/img/ayuda-salvaje.webp" alt="" width="1120" height="630" loading="lazy"><b>Sal a explorar</b></a></li>
+    <li><a href="/ayuda#mods"><img src="/img/ayuda-mapa.webp" alt="" width="1008" height="567" loading="lazy"><b>Aprovecha los mods</b></a></li>
+  </ul>
 </section>
 
 <section id="ciudad">
