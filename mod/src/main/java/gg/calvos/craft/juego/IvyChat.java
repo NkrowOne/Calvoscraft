@@ -89,7 +89,7 @@ public final class IvyChat {
 			return;
 		}
 		String nombre = autor.getGameProfile().name();
-		Component pregunta = Texto.de("&b" + nombre + " &7→ &dIvy &8» &f" + limpio);
+		Component pregunta = Texto.de("&b" + nombre + " &7→ &dIvy &7» &f" + limpio);
 		for (ServerPlayer p : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(p)) {
 				p.sendSystemMessage(pregunta);
@@ -144,7 +144,7 @@ public final class IvyChat {
 	}
 
 	private static void publicar(MinecraftServer servidor, String respuesta) {
-		Component linea = Texto.de("&d&lIvy &8» &f" + respuesta);
+		Component linea = Texto.de("&d&lIvy &7» &f" + respuesta);
 		for (ServerPlayer p : servidor.getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(p)) {
 				p.sendSystemMessage(linea);

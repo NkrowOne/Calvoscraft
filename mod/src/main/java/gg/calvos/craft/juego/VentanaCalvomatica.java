@@ -113,7 +113,7 @@ final class VentanaCalvomatica {
 		for (Premios.Aura a : Premios.AURAS) {
 			boolean tiene = c.auras.contains(a.clave());
 			botones.add(boton(
-				(tiene ? a.rareza().color : "&8") + a.nombre() + (a.clave().equals(c.aura) ? " &a✔" : ""), tiene ? null : "&7Sale en la Calvomática", 220, tiene ? "/calvomatica aura " + a.clave() : null
+				(tiene ? a.rareza().color : "&7") + a.nombre() + (a.clave().equals(c.aura) ? " &a✔" : ""), tiene ? null : "&7Sale en la Calvomática", 220, tiene ? "/calvomatica aura " + a.clave() : null
 			));
 		}
 		botones.add(boton("&7Ninguna", null, 220, "/calvomatica aura ninguna"));

@@ -70,7 +70,7 @@ public final class Premios {
 		for (String t : lineas) {
 			l.add(Texto.de("&7" + t));
 		}
-		l.add(Texto.de(r.color + r.nombre + " &8· Calvomática"));
+		l.add(Texto.de(r.color + r.nombre + " &7· Calvomática"));
 		i.set(DataComponents.LORE, new ItemLore(l));
 		return i;
 	}
