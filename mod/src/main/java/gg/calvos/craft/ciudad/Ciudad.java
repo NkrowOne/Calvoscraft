@@ -4,7 +4,9 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /** Coloca la ciudad al generar el mundo, chunk a chunk. */
@@ -33,30 +35,39 @@ public final class Ciudad {
 		return Plano.radio(c.getMiddleBlockX(), c.getMiddleBlockZ()) < Plano.MEZCLA;
 	}
 
-	/** Justo por fuera de una parcela: ahí va el muro que marca su límite bajo tierra. */
-	private static boolean limite(int x, int z) {
+	/** La parcela que tiene su límite en esa columna, justo por fuera, o null: ahí va el muro que lo marca bajo tierra. */
+	static Plano.Parcela limite(int x, int z) {
 		if (Plano.parcelaEn(x, z) != null) {
-			return false;
+			return null;
 		}
 		for (int i = -1; i <= 1; i++) {
 			for (int k = -1; k <= 1; k++) {
-				if (Plano.parcelaEn(x + i, z + k) != null) {
-					return true;
+				Plano.Parcela p = Plano.parcelaEn(x + i, z + k);
+				if (p != null) {
+					return p;
 				}
 			}
 		}
-		return false;
+		return null;
+	}
+
+	/** El muro del límite de una parcela por debajo del dibujo. */
+	static BlockState muro(int y) {
+		return Math.floorMod(y, 5) == 0 ? FRANJA : LIMITE;
 	}
 
 	public static void construir(WorldGenLevel nivel, ChunkPos chunk) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
 			for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-				if (limite(x, z)) {
+				if (limite(x, z) != null) {
 					// El boceto acaba en yMin; el muro sigue hasta la roca madre.
 					for (int y = nivel.getMinY() + 5; y < Boceto.yMin(); y++) {
-						nivel.setBlock(pos.set(x, y, z), Math.floorMod(y, 5) == 0 ? FRANJA : LIMITE, 2);
+						nivel.setBlock(pos.set(x, y, z), muro(y), 2);
 					}
+				}
+				for (int y = nivel.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1; y >= Boceto.yFin(); y--) {
+					nivel.setBlock(pos.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
 				}
 				for (int y = Boceto.yMin(); y < Boceto.yFin(); y++) {
 					BlockState b = Boceto.en(x, y, z);

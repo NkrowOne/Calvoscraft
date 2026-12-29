@@ -14,7 +14,7 @@ Es Minecraft Java 26.3 con Fabric, Java 25 y nombres de Mojang. No pases a 26.4.
 Cómo quiero que trabajes:
 - Háblame en español de España, corto y sin tecnicismos. Lo hecho, hecho y probado.
 - Todo lo que ve el jugador va en español, con menús claros y pocos textos, paso a paso: nunca varias ventanas o avisos a la vez.
-- Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos tienen humor, pero hablan con la misma corrección.
+- Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos e Ivy son la excepción, por decisión del dueño: humor gamberro de barrio, con tacos, pullas entre vecinos, chistes de bar y dobles sentidos, cada uno con su personalidad y no todos malhablados (quién es quién, en «Dónde se toca»). El chiste se entiende a la primera y la frase nombra aquello de lo que habla, porque se lee suelta en un bocadillo. Los objetivos, botones, avisos y errores siguen siendo neutros y precisos.
 - Cuida muchísimo la interfaz de usuario (tamaños, centrado, contraste, también en ventana pequeña sin pantalla completa).
 - Ciudad moderna y con vegetación, colorida sin pasarse, poco ladrillo. El rótulo «Calvos.gg» no se cambia: amarillo y blanco, borde negro y la Tierra a la izquierda.
 - Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y no hay protección, y no se construye a menos de 4 chunks de la muralla.
@@ -30,12 +30,17 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Ciudad** moderna generada por código. Entradas a ras de suelo, salidas del agua, interiores amueblados. **Se actualiza sola en mundos ya creados** (`Obras.java`): solo cambia los bloques que cambian en el dibujo y nunca toca las parcelas. Probado con un mundo viejo: 130.000 bloques en 9 segundos y las construcciones intactas.
 - **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas); al cobrar cualquiera de los dos se abre un recibo con cada premio, la racha y el saldo, y queda una línea en el chat, parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
 - **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
-- **Vecinos** con nombre, historia y frases, que pasean solo por suelo firme (`comprobar.py` recorre las rutas de los 14); **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
-- **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
+- **Misiones de los vecinos**: 14 historias de 5 capítulos. El vecino que necesita ayuda lleva un «!»; el clic abre su misión y, al terminarla, un recibo con la historia y el premio. Una línea arriba de la pantalla dice qué falta, con flecha y distancia. `/misiones` abre la libreta con los 14 vecinos: el clic en uno lleva hasta él y el ojo elige cuánto se ve la línea. Probados todos los tipos de tarea menos pescar, a 1600×900, a 854×480 y sin los gráficos del servidor.
+- **Primeros pasos** de quien llega nuevo: Ivy, parcela, baúl morado, mercado y mundo salvaje, con la misma línea. Al acabar, una tirada gratis.
+- **Vecinos** con nombre, historia y frases, que pasean solo por suelo firme (`comprobar.py` recorre las rutas de los 14). Ni ellos ni Ivy dicen nada si no se les hace clic derecho, por decisión del dueño. La frase sale delante de quien habla, bajo la cara, y se dibuja por encima de los bloques (`Bocadillo.java`): sobre la cabeza la tapaban los toldos, y a la altura del pecho, los mostradores. En Bedrock sale también encima de la barra de objetos; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
+- **Barrio norte** (`Ampliacion.java` y `Obras.java`): la ciudad crece 120 bloques hacia el norte, con 17 parcelas nuevas (15 medianas y 2 grandes), la plaza del Gran Cerezo, un ajedrez gigante, un jardín japonés, un invernadero, un lago con auditorio y calles arboladas en toda la ciudad. En un mundo ya creado se construye solo al arrancar: mira antes si hay construcciones de jugadores en ese terreno y, si las hay, no toca nada y avisa a los administradores. `/ampliacion` dice cómo va y qué ha encontrado; `/ampliacion aceptar` construye encima. Antes de empezar guarda una copia de esa zona en `world/calvoscraft/antes-del-barrio-norte`. Probado con un mundo nuevo y con uno antiguo: 1,2 millones de bloques en unos 40 segundos, las parcelas con dueño intactas y, si se corta a medias, continúa al volver a arrancar.
+- **Caminos y desniveles** (`paseos.py` y `nivelar.py`): todas las calles tienen la misma altura de lado a lado, van en tramos llanos con escalones de media losa cada pocos bloques y conservan el dibujo del suelo; los patios de los chalés acaban en muros de piedra con seto; el paseo de la muralla va llano; los seis puentes del canal dejan paso a la orilla y los cortes de tierra se cubren de musgo o de piedra. Las parcelas conservan su altura.
+- **Gran túnel de Calvos.gg** (`tunel.py`): cruza la colina del sur en línea recta (z 74 a 137). Portada con la cabeza calva del logotipo, arcos de luz, cúpula con un cristal colgado y dos guardianes con escudo. El túnel gemelo del norte, bajo «CALVOSCRAFT», sigue sin rehacer.
+- **93 parcelas** (48 pequeñas, 35 medianas y 10 grandes), economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
 - **CalvosCraft Launcher** (repositorio `NkrowOne/CalvosCraft-Launcher`): instala el modpack que anuncia la web en `/api/launcher/manifest.json`, crea la cuenta y entra sin escribir la contraseña y con la skin elegida. El mod lee la sesión de `.calvoscraft-launcher/launch-session.json`, la borra en el acto y solo manda la contraseña a `minecraft.calvos.gg`. Si la contraseña no es correcta, el servidor avisa al mod, que no la repite en esa partida y deja escrito `launch-result.json` para que el launcher pida otra. Las skins solo se aceptan de `textures.minecraft.net`, una cada 30 segundos, y no se vuelven a pedir si el jugador ya la lleva; si fallan, se le dice. Probado de principio a fin en Linux: cuenta nueva, volver a entrar, contraseña incorrecta y otra dirección (allí no la manda).
 - **Los gráficos del servidor son obligatorios** en Java (3 MB, se cargan solos; decisión del dueño). En Bedrock no: `AbstractProviderMixin` se los manda como opcionales, porque Geyser contesta «ya los tengo» si son obligatorios y les saldrían los menús dibujados, rotos. Allí salen menús sencillos.
-- **Persistencia**: probado con la imagen completa. Se destruye el contenedor, se despliega otro sobre el mismo volumen y siguen la cuenta, la parcela, el inventario y lo construido.
+- **Persistencia**: antes de cada versión nueva se guarda una copia del volumen en `/data/copias` (`despliegue/arrancar.sh`), y `restaurar` vuelve a ella. `herramientas/pruebas/despliegue.sh` repite lo que hace Skyway y comprueba que siguen el dueño, lo construido, el cofre y las monedas. Al arrancar, el registro dice cuántas parcelas con dueño ha leído («Datos conservados»).
 - **Bedrock** con Geyser y Floodgate. Menús sencillos y muebles de mods traducidos a bloques normales; probado con un jugador simulado, no con un móvil.
 
 ## Reglas del juego
@@ -58,20 +63,26 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - `/parcela`, `/noria`, `/salvaje` y `/calvomatica` solo desde la ciudad.
 - `/ciudad` y `/home` desde fuera: 5 segundos sin moverse. En combate, ninguno.
 - `/sethome` solo en tu parcela o fuera de la ciudad.
-- **Franja sin construir**: 4 chunks (64 bloques) alrededor de la muralla. Se puede romper, pero no colocar (`Proteccion.FRANJA`).
-- `/salvaje` lleva a sitios ya generados por adelantado (hasta 4 en reserva) para no dar tirones.
+- **Franja sin construir**: 4 chunks (64 bloques) alrededor de la muralla, que por el norte llega ahora 120 bloques más lejos. Se puede romper, pero no colocar (`Proteccion.FRANJA`).
+- `/salvaje` lleva a sitios ya generados por adelantado (hasta 12 en reserva) para no dar tirones.
 
 **Muerte y combate**
 - La tumba guarda las cosas 8 minutos. `/tumba` acerca una vez por muerte. Su contenido se ve de lejos con la brújula, pero solo se saca allí.
 - Desconectarse en combate es morir.
 
 **Monedas**
-- Regalo de Ivy, encargo del día, calvas de otros jugadores y logros de Minecraft (20, 50 o 150).
+- Se ganan con el regalo de Ivy, el encargo del día, las misiones de los vecinos, los logros de Minecraft (20, 50 o 150) y las ventas a Candela. Las calvas de otros jugadores no dan monedas.
 - Candela compra hasta 300 monedas al día por jugador. Así una granja automática no rompe los precios.
 - Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas jugadas.
 - Lo que cuesta 200 o más pide un segundo clic.
 - El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
 - Enviar monedas pide 3 horas jugadas y no pasa de 500 al día, para que las cuentas de usar y tirar no sirvan.
+
+**Misiones**
+- Una a la vez y dos capítulos al día. Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
+- Dejar una misión no tiene coste. El capítulo se repite desde el principio.
+- Las tareas con tiempo empiezan al hablar con el vecino. Se repiten sin límite, y los viajes rápidos no cuentan.
+- Los primeros pasos no se enseñan a quien ya jugaba antes.
 
 **Lo que no se puede hacer** (probado): sacar agua, lava, arena, pistones o dispensadores de una parcela a la calle o a la de al lado; romper cuadros, soportes o vagonetas a flechazos; abrir un portal del Nether que salga en la ciudad; cobrar dos veces el encargo o el regalo.
 
@@ -83,7 +94,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 ## Qué falta
 
-1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.
+1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 30 jugadores a la vez.
 2. **Firma del instalador**: el dueño ha elegido SignPath y falta abrir la cuenta y enviar la solicitud (`instalador/LEEME.md`). Mientras tanto, no toques `instalador/`. No quiere publicar el modpack en Modrinth.
 3. **CalvosCraft Launcher**: la 1.1.0 está preparada y sin publicar. Se publica al crear la etiqueta `v1.1.0` en su `main`, y desde ese momento los launchers instalados se actualizan. Falta probarlo en Windows y Mac y con una cuenta de Microsoft real, y registrar un identificador propio en Microsoft (los pasos están en su `README.md`).
 4. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
@@ -103,6 +114,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
+| El barrio norte y las calles arboladas | `herramientas/ciudad/`: `norte.py` (terreno, parcelas y muralla), `paseos.py` (calles), `rincones.py` (avenida, plaza y paseo del lago), `parques.py`, `tunel.py` (el gran túnel del sur) y `nivelar.py` (muros, rampas y desniveles). `ciudad.py` los une y `comprobar.py` revisa el resultado |
+| Cómo crece un mundo ya creado | `mod/.../ciudad/Obras.java` (orden de la obra), `Ampliacion.java` (terreno, copia y construcciones de jugadores) y `Terreno.java` (cómo se funde la ciudad con el paisaje) |
 | Por dónde pasea cada vecino | `GUIAS`, en `herramientas/ciudad/rutas.py`: marca los puntos y `ciudad.py` busca el camino andable. Las rutas nuevas van al final de la lista, porque `vecinos.json` las nombra por su número |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
 | Menú de inicio del juego: botón de entrar, Discord (en el sitio de Realms, que se retira con sus avisos) y frase amarilla (se oculta en ventanas bajas) | `mod/.../cliente/CalvosCraftCliente.java` |
@@ -113,6 +126,12 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Entrada de las parcelas: pérgola, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
+| Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
+| El menú de una misión, su recibo y la libreta | `herramientas/generar_menu_misiones.py` los dibuja y `mod/.../juego/MenuMisiones.java` les da vida |
+| La línea de seguimiento y los primeros pasos | `mod/.../juego/Seguimiento.java` |
+| Lo que dicen Ivy y los vecinos | `vecinos.json` (al hacerles clic y al completar cada capítulo) y `misiones.json` (lo que piden y responden), en `mod/src/main/resources/calvoscraft`. Muy malhablados: Maruja, Anselmo, Iker y Nuria. Pícaros y con tacos: Paco, Toño y Fermín. Pura parece un encanto hasta que suelta uno. Doble sentido casi sin tacos: Remedios y Candela. Finos e irónicos: Ivy, Chema, Lucía, Berto y Gus. Se meten entre ellos, nunca con el jugador ni con colectivos |
+| Cómo se ven los gorros de los vecinos en el inventario | `herramientas/colocar_gorros.py` |
+| Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |
 | Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
@@ -134,14 +153,23 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Una imagen de interfaz muy ancha desaparece sin avisar: los botones miden 40×20 y se estiran.
 - El logo `calvoscraft.logo` está partido en dos glifos (`\uE000\uE003\uE002`). Si se usa solo `\uE000` (como pasaba en el tablist) sale cortado a `CALVOS`.
 - `herramientas/ciudad/parcelas.npz` guarda las parcelas tal y como están en producción: no las muevas de sitio.
+- El número de una parcela decide de quién es: las nuevas van siempre al final de la lista. Las 77 a 93 son las del barrio norte.
+- `world/calvoscraft/relieve.bin` indica que ese mundo creció con el barrio norte: no lo borres, o el paisaje de alrededor saldría cortado.
 - `ServerPlayConnectionEvents.DISCONNECT` no va por el hilo del servidor. Para tocar el mundo o el inventario al salir, `ServerPlayerEvents.LEAVE`; si no, se duplican objetos.
 - Bedrock necesita 19132 en TCP y en UDP, y la variable `IP_PUBLICA` dentro de Docker.
 - `/forceload` de muchos trozos de golpe bloquea el servidor más de un minuto y este se reinicia solo.
 - El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; como son obligatorios, no lo ve nadie. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
+- Nada que se ejecute en cada tick puede pedir un trozo sin cargar con `getChunk` o `getBlockState`: detiene a todo el servidor hasta generarlo. `StructureManagerMixin` y `PolymerImplUtilsMixin` evitan los dos casos de otros mods (parones medidos de 5,2 segundos). En código propio, `getChunkNow`.
+- `PlayerListMixin` frena los avisos de nombre de Solstice, que crecen con el cuadrado de los jugadores.
+- El aviso de `polydecorations:canvas_clone` en el registro es inofensivo: la receta para copiar lienzos funciona y solo queda fuera del autocompletado. También lo son los de «Reference map», `simibubi` y MineSkin.
+- Skyway deja 30 segundos para cerrar si no se le indica otra cosa: «Gracia de parada (s)» debe valer 120. Un corte en seco no borra el dueño ni las monedas, pero sí lo construido desde el último guardado. Si ocurre, el siguiente arranque lo avisa en el registro.
+- Los datos propios se escriben con `Archivos.escribir`, que nunca deja un archivo a medias.
 - `/data` tiene que ser un volumen en Skyway. Si no lo es, sale un AVISO en el registro y se lo dice a los administradores al entrar.
 - No borrar nunca del volumen `/data/world`, `/data/EasyAuth`, `/data/mods` ni `/data/config/floodgate`.
 - Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).
 - Lo que cambie monedas por objetos tiene que guardar al jugador en el acto (`Mercado.asentar`): las monedas se guardan al momento y el inventario cada varios minutos, y un corte duplicaría cosas.
+- Lo que se crea con `Vida.pasajera` se quita cuando la ciudad se queda sin jugadores. Antes quedaba a medias y, al volver del mundo salvaje, algunos vecinos no aparecían.
+- El juego esconde el nombre de quien lleva a alguien montado: sin los gráficos del servidor, las señales de los vecinos los siguen sin ir montadas.
 - No pongas una zona de clic (`Interaction`) delante de bloques que también se pulsan: entre 3 y 4,5 bloques el clic no hace nada.
 
 ## Memoria y consumo medidos
@@ -153,3 +181,6 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | 10 jugadores simulados, separados y andando por terreno nuevo, con Bedrock | 3 a 3,9 GB |
 | Un par de minutos después de irse todos | 2,2 GB |
 | Peor caso, con Java al máximo, 10 jugadores y Bedrock | 5,1 GB de 6 |
+| 30 jugadores simulados de Java (10 en la ciudad y 20 separados, andando por terreno nuevo) | hasta 3,7 GB con 4 GB para Java; 2,3 a 2,6 núcleos de 3 |
+
+Con esos 30 jugadores, en núcleos de 2,1 GHz, cada tick tarda de 38 a 80 ms de media (por encima de 50, el juego va más lento). El límite es la velocidad de un solo núcleo, no la memoria: casi todo se va en criaturas y trozos alrededor de cada grupo separado. Con jugadores conectados, `/tick query` da la cifra real. Lo primero que ayudaría es bajar `simulation-distance` de 6 a 5, pero cambia el juego: pregúntalo antes.
