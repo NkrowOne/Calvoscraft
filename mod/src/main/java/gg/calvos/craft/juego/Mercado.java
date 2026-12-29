@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.mixin.PlayerListAccessor;
 import java.util.ArrayList;
 import java.util.List;
@@ -236,7 +237,8 @@ public final class Mercado {
 
 	/** Clic en Candela. */
 	public static void abrir(ServerPlayer j) {
-		abrir(j, Pestana.COMPRAR, "¿Qué te pongo?");
+		String frase = Vecinos.fraseTienda(j);
+		abrir(j, Pestana.COMPRAR, frase.isEmpty() ? "¿Qué te pongo?" : frase);
 	}
 
 	static void abrirPuestos(ServerPlayer j, String frase) {
@@ -268,7 +270,6 @@ public final class Mercado {
 		}
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		j.teleportTo(nivel, x, y, z, Set.of(), l.get("giro").getAsFloat(), 0, true);
-		j.sendSystemMessage(Texto.de("&aEl mercado &7· &fHaz clic en Candela"), true);
 	}
 
 	// ---- El menú ----
