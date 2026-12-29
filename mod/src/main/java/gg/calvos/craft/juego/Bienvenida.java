@@ -3,7 +3,9 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,6 +41,9 @@ public final class Bienvenida {
 
 	/** Lo que tarda en irse el logo. */
 	private static final int LOGO = 90;
+	/** Lo que se espera para lo que no corre prisa. */
+	private static final int LUEGO = 5 * 60 * 20;
+	private static final int SEMANA = 7;
 	private static final Map<UUID, Llegada> LLEGADAS = new HashMap<>();
 
 	private record Llegada(int cuando, boolean nuevo) {
@@ -115,9 +120,32 @@ public final class Bienvenida {
 		}
 		if (nuevo) {
 			Ventanas.bienvenida(j);
+			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
+		} else if (Combate.enCombate(j)) {
+			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
+		} else if (recordarModpack(j)) {
+			return;
 		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&d&lIvy &7» &ftengo tu regalo de hoy. pásate por la plaza"));
+			j.sendSystemMessage(Texto.de("&d&lIvy &7» &fTengo tu regalo de hoy. Pásate por la plaza."));
 		}
+	}
+
+	/** A quien le falta el modpack o lo lleva viejo: una línea con su botón, como mucho una vez por semana o por versión. */
+	private static boolean recordarModpack(ServerPlayer j) {
+		Modpack.Estado estado = Modpack.de(j);
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		if (estado == Modpack.Estado.AL_DIA || estado == Modpack.Estado.NO_PUEDE
+			|| Modpack.VERSION.equals(c.modpack) && Economia.hoy() - c.diaModpack < SEMANA) {
+			return false;
+		}
+		Parcelas.cambiar(j.getUUID(), x -> {
+			x.modpack = Modpack.VERSION;
+			x.diaModpack = Economia.hoy();
+		});
+		boolean viejo = estado == Modpack.Estado.VIEJO;
+		j.sendSystemMessage(Texto.aviso(viejo ? "&fHay modpack nuevo. " : "&fJuega con voz, mapa y gestos. ")
+			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Instalar modpack]", CalvosEnlaces.MODPACK)));
+		return true;
 	}
 
 	/** Da por hecho el progreso del pico inicial, que si no saltaría encima de la bienvenida. */

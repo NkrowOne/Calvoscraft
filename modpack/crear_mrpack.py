@@ -7,6 +7,7 @@ Los mods de terceros no van dentro: el lanzador los baja de Modrinth y comprueba
 Lo único que se incluye son nuestros ajustes, la lista de servidores y el mod propio.
 """
 import argparse
+import hashlib
 import json
 import struct
 import sys
@@ -19,6 +20,12 @@ SERVIDORES = [("CalvosCraft", "calvos.gg")]
 # Configured Defaults copia lo de esta carpeta solo si el jugador aún no lo tiene:
 # así una actualización del modpack no le cambia las teclas ni le borra sus servidores.
 DESTINO = "overrides/configureddefaults/"
+
+
+def huella(lock):
+    """Cambia cuando cambia algún mod de los que lleva el jugador."""
+    mods = sorted(m["sha512"] for m in lock["mods"] if m["lado"] in ("cliente", "ambos"))
+    return hashlib.sha256("".join([lock["minecraft"], lock["fabric_loader"], *mods]).encode()).hexdigest()[:8]
 
 
 def texto(t):
@@ -48,6 +55,9 @@ def main():
         a.mod = jars[0]
 
     lock = json.loads((RAIZ / "mods/mods.lock.json").read_text())
+    with zipfile.ZipFile(a.mod) as jar:
+        if not jar.read("calvoscraft/modpack.txt").decode().startswith(huella(lock) + "-"):
+            sys.exit("mod/src/main/resources/calvoscraft/modpack.txt no corresponde a mods.lock.json: el juego no sabría quién lleva el modpack viejo. Debería poner " + huella(lock))
     mods = [m for m in lock["mods"] if m["lado"] in ("cliente", "ambos")]
     indice = {
         "formatVersion": 1,

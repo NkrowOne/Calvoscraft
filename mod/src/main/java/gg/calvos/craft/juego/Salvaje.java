@@ -6,10 +6,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
@@ -23,9 +25,52 @@ public final class Salvaje {
 	private static final int ESPERA = 60 * 20;
 	private static final int INTENTOS = 12;
 	private static final int MINIMO = 700;
+	/** Sitios generados por adelantado, para que el viaje sea inmediato y no dé tirones a los demás. */
+	private static final int PREPARADOS = 4;
+	private static final int ALREDEDORES = 5;
+	private static final int CADA = 15 * 20;
+	private static final long OCIOSO = 15_000_000;
+	private static boolean preparando;
 	private static final Map<UUID, Integer> SIGUIENTE = new HashMap<>();
 
 	private Salvaje() {
+	}
+
+	/** Va generando sitios de uno en uno mientras el servidor tiene poco que hacer. */
+	public static void tick(MinecraftServer servidor) {
+		if (preparando || servidor.getTickCount() % CADA != 0 || servidor.getPlayerCount() == 0 || servidor.getAverageTickTimeNanos() > OCIOSO || Parcelas.salidas().size() >= PREPARADOS) {
+			return;
+		}
+		preparando = true;
+		ServerLevel nivel = servidor.overworld();
+		ChunkPos chunk = azar(nivel);
+		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, chunk, 1).thenComposeAsync(r -> {
+			// Primero se mira si hay tierra firme; solo entonces merece la pena generar lo de alrededor.
+			return suelo(chunk, Plano.MEZCLA, false) == null ? CompletableFuture.completedFuture(false)
+				: nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, chunk, ALREDEDORES).thenApply(x -> true);
+		}, servidor).whenCompleteAsync((vale, error) -> {
+			preparando = false;
+			if (error == null && vale) {
+				Parcelas.salidas().add(chunk.pack());
+				Parcelas.guardar();
+			}
+		}, servidor);
+	}
+
+	private static ChunkPos azar(ServerLevel nivel) {
+		double maximo = Math.min(nivel.getWorldBorder().getSize() / 2 - 64, 5000);
+		double angulo = nivel.getRandom().nextDouble() * Math.PI * 2;
+		double radio = MINIMO + nivel.getRandom().nextDouble() * (maximo - MINIMO);
+		return ChunkPos.containing(new BlockPos((int) (Math.cos(angulo) * radio), 0, (int) (Math.sin(angulo) * radio)));
+	}
+
+	private static ChunkPos siguiente(ServerLevel nivel) {
+		if (Parcelas.salidas().isEmpty()) {
+			return azar(nivel);
+		}
+		ChunkPos c = ChunkPos.unpack(Parcelas.salidas().removeFirst());
+		Parcelas.guardar();
+		return c;
 	}
 
 	public static void viajar(ServerPlayer j) {
@@ -40,14 +85,9 @@ public final class Salvaje {
 		}
 		SIGUIENTE.put(j.getUUID(), ahora + ESPERA);
 		decir(j, "&dBuscando un sitio en el mundo salvaje...");
-		double maximo = Math.min(CalvosCraft.servidor().overworld().getWorldBorder().getSize() / 2 - 64, 5000);
 		llevar(
 			j, INTENTOS,
-			() -> {
-				double angulo = j.getRandom().nextDouble() * Math.PI * 2;
-				double radio = MINIMO + j.getRandom().nextDouble() * (maximo - MINIMO);
-				return ChunkPos.containing(new BlockPos((int) (Math.cos(angulo) * radio), 0, (int) (Math.sin(angulo) * radio)));
-			},
+			() -> siguiente(CalvosCraft.servidor().overworld()),
 			chunk -> suelo(chunk, Plano.MEZCLA, false),
 			sitio -> j.sendSystemMessage(Texto.aviso("&fMundo salvaje: aquí vale todo. Vuelves con &e/ciudad")),
 			() -> {

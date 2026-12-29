@@ -15,6 +15,7 @@ import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Zonas;
@@ -81,6 +82,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vaciado.tick(s.overworld());
 			Obras.tick(s.overworld());
 			Viajes.tick(s);
+			Salvaje.tick(s);
 			Encargos.tick(s);
 			Zonas.tick(s);
 			Portales.tick(s);

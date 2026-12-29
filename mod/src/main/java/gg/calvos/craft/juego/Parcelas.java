@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -51,6 +52,9 @@ public final class Parcelas {
 		/** Monedas regaladas a otros en {@link #diaEnvio}. */
 		public int enviadas;
 		public long diaEnvio;
+		/** Último recordatorio del modpack: de qué versión y qué día. */
+		public String modpack;
+		public long diaModpack;
 		/** El encargo de Ivy: de qué día es, por dónde iba la cuenta al empezar y en qué punto está. */
 		public long encargo;
 		public int encargoBase;
@@ -66,6 +70,8 @@ public final class Parcelas {
 		Map<UUID, Cuenta> cuentas = new HashMap<>();
 		/** Qué dibujo de la azotea de espera está puesto en el mundo. */
 		String espera;
+		/** Sitios del mundo salvaje ya generados (ver Salvaje). */
+		List<Long> salidas = new ArrayList<>();
 	}
 
 	private static Datos datos = new Datos();
@@ -114,7 +120,11 @@ public final class Parcelas {
 		}
 	}
 
-	private static void guardar() {
+	static List<Long> salidas() {
+		return datos.salidas;
+	}
+
+	static void guardar() {
 		try {
 			Files.createDirectories(archivo.getParent());
 			Path nuevo = archivo.resolveSibling("datos.json.nuevo");

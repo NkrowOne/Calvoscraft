@@ -277,7 +277,7 @@ public final class MenuIvy {
 
 	/** Ivy no atiende por el móvil: hay que ir a verla. */
 	static void deLejos(ServerPlayer j) {
-		var texto = Texto.de("&d&lIvy &7» &fen persona mejor, estoy en la plaza");
+		var texto = Texto.de("&d&lIvy &7» &fEn persona mejor: estoy en la plaza.");
 		j.sendSystemMessage(Proteccion.ciudad(j) ? texto : texto.append(" ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Cinco segundos sin moverte")));
 	}
 

@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Plano;
 import java.net.URI;
@@ -100,7 +101,7 @@ public final class Ventanas {
 			j, "&l¡Bienvenido a la ciudad!", true, DialogAction.CLOSE,
 			cuerpo("&fTu parcela es &agratis y protegida&f. Fuera del muro, &chay PvP&f."), List.of(),
 			List.of(
-				boton("&a&lDame mi parcela", "&7Te llevo a tu terreno gratis", 210, orden("/parcela")),
+				boton("&a&lReclamar mi parcela", "&7Te llevo a tu terreno gratis", 210, orden("/parcela")),
 				boton("&b&lDar una vuelta", "&7La plaza, Ivy y la noria", 210, null),
 				boton("&6&lIr a la aventura", "&7Un sitio al azar del mundo · Hay PvP", 210, orden("/salvaje"))
 			),
@@ -120,7 +121,11 @@ public final class Ventanas {
 				boton("&eGuardar casa", "&7/sethome · Marca este sitio", 150, orden("/sethome casa")),
 				boton("&eVolver a casa", "&7/home · Va al sitio marcado", 150, orden("/home casa")),
 				boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)),
-				boton("&fWeb", "&7calvos.gg", 150, enlace(CalvosEnlaces.WEB))
+				switch (Modpack.de(j)) {
+					case VIEJO -> boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.MODPACK));
+					case NO -> boton("&aInstalar modpack", "&7Voz, mapa y gestos. Es opcional", 150, enlace(CalvosEnlaces.MODPACK));
+					default -> boton("&fWeb", "&7calvos.gg", 150, enlace(CalvosEnlaces.WEB));
+				}
 			),
 			boton("Cerrar", null, 100, null), 2
 		);
