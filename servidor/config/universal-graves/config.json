@@ -93,7 +93,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
-          "<red>Sin protección: cualquiera puede abrirla"
+          "<red>Sin protección: puedes abrirla"
         ]
       }
     },
@@ -113,7 +113,7 @@
           "<gray>[<white>${player}</>]</> ${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
-          "<red>Sin protección: cualquiera puede abrirla"
+          "<red>Sin protección: puedes abrirla"
         ]
       }
     },
@@ -133,7 +133,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
-          "<red>Sin protección: cualquiera puede abrirla"
+          "<red>Sin protección: puedes abrirla"
         ]
       }
     },
