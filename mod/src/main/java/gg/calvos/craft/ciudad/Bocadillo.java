@@ -36,9 +36,8 @@ final class Bocadillo {
 	static void decir(ServerLevel nivel, Charla.Repertorio quien, double x, double y, double z, String frase, ServerPlayer para) {
 		int ahora = nivel.getServer().getTickCount();
 		callar(quien.id, para);
-		Component texto = Component.empty()
-			.append(Component.literal(quien.nombre).withStyle(s -> s.withBold(true).withColor(Adorno.color(quien.color))))
-			.append(Component.literal("\n" + frase).withColor(0xFFFFFF));
+		// Sin nombre: ya lo lleva cada uno flotando justo debajo.
+		Component texto = Component.literal(frase).withColor(0xFFFFFF);
 		Predicate<ServerPlayer> ve = para != null ? j -> j == para : j -> j.distanceToSqr(x, y, z) < OIDO * OIDO;
 		Adorno.Letrero l = new Adorno.Letrero(nivel, texto, 160, FONDO, ve);
 		l.setViewRange(0.4F);
