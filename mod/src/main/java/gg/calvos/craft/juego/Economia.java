@@ -17,11 +17,20 @@ public final class Economia {
 	private static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
 	private static final int SEMANA = 7;
 	private static final int MES = 30;
+	private static final int DE_SEMANA = 300;
+	private static final int DEL_MES = 1500;
 	/** Horas jugadas para poder mover monedas entre jugadores: sin esto bastaría con crear cuentas, cobrar su primer regalo y pasárselo. */
 	static final int HORAS = 3;
 
 	/** Lo que toca un día de la racha. */
 	record Regalo(int monedas, int fichas, List<ItemStack> objetos) {
+	}
+
+	/** Lo que se acaba de cobrar, para enseñarlo. @param titulo lo que encabeza los premios; @param pie lo que se dice de los días; @param donde lo que se añade si los objetos no han ido al inventario */
+	record Recibo(String motivo, String frase, String titulo, Regalo regalo, String pie, String donde) {
+		boolean extra() {
+			return !this.titulo.equals("Has recibido");
+		}
 	}
 
 	private Economia() {
@@ -58,13 +67,13 @@ public final class Economia {
 			case 5 -> fichas = 1;
 			case 6 -> l.add(new ItemStack(Items.GOLDEN_CARROT, 16));
 			default -> {
-				monedas += 300;
+				monedas += DE_SEMANA;
 				fichas = 1;
 				l.add(new ItemStack(Items.DIAMOND, 3));
 			}
 		}
 		if (dia % MES == 0) {
-			monedas += 1500;
+			monedas += DEL_MES;
 			fichas += 5;
 			l.add(new ItemStack(Items.NETHERITE_SCRAP, 2));
 		}
@@ -79,11 +88,11 @@ public final class Economia {
 		return s.toString();
 	}
 
-	/** @return lo que dice Ivy */
-	static String recoger(ServerPlayer j) {
+	/** @return lo que ha recibido, o null si ya lo recogió hoy */
+	static Recibo recoger(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (!pendiente(id)) {
-			return "Ya has recogido el regalo de hoy.";
+			return null;
 		}
 		int dia = diaDeRacha(id);
 		Regalo r = regalo(dia);
@@ -94,10 +103,15 @@ public final class Economia {
 			c.monedas += r.monedas;
 			c.fichas += r.fichas;
 		});
+		boolean suelo = false;
 		for (ItemStack i : r.objetos) {
+			int antes = j.getInventory().countItem(i.getItem());
 			Baul.entregar(j, i.copy());
+			suelo |= !Obra.activa(j) && j.getInventory().countItem(i.getItem()) < antes + i.getCount();
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-		return "Has recibido " + r.monedas + " monedas" + (r.fichas > 0 ? " y " + r.fichas + (r.fichas == 1 ? " tirada" : " tiradas") : "") + ".";
+		Mercado.asentar(j);
+		String titulo = dia % MES == 0 ? "Un mes seguido · " + DEL_MES + " monedas extra" : dia % SEMANA == 0 ? "Semana completa · " + DE_SEMANA + " monedas extra" : "Has recibido";
+		return new Recibo("Regalo de hoy", "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : suelo ? "Lo que no cabía está en el suelo, a tus pies. " : "");
 	}
 }
