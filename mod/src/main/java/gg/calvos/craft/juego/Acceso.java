@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class Acceso {
 	private static final int CLAVE_MINIMA = 4;
 	private static final int CLAVE_MAXIMA = 64;
+	static final String NO_COINCIDEN = "Las contraseñas no coinciden.";
 	/** Ticks de margen para que EasyAuth calcule el resumen de la contraseña. */
 	private static final int ESPERA = 30;
 
@@ -78,9 +79,9 @@ public final class Acceso {
 		} else if (clave.length() > CLAVE_MAXIMA) {
 			abrir(j, "La contraseña es demasiado larga.");
 		} else if (!registrada && clave.length() < CLAVE_MINIMA) {
-			abrir(j, "Debe tener al menos " + CLAVE_MINIMA + " letras o números.");
+			abrir(j, "Demasiado corta: usa al menos " + CLAVE_MINIMA + " caracteres.");
 		} else if (!registrada && !clave.equals(otra)) {
-			abrir(j, "Las contraseñas no coinciden.");
+			abrir(j, NO_COINCIDEN);
 		} else {
 			ABIERTAS.put(j.getUUID(), j.level().getServer().getTickCount());
 			String c = '"' + clave.replace("\\", "\\\\").replace("\"", "\\\"") + '"';

@@ -90,11 +90,14 @@ public final class Ventanas {
 	}
 
 	static void entrar(ServerPlayer j, boolean registrado, String error) {
-		String saludo = registrado ? "&fHola de nuevo, &b" + j.getGameProfile().name() : "&f¡Hola, &b" + j.getGameProfile().name() + "&f! Elige una contraseña.";
+		String saludo = registrado ? "&fHola de nuevo, &b" + j.getGameProfile().name() : "&f¡Hola, &b" + j.getGameProfile().name() + "&f! Elige una contraseña";
+		// El error se lee en la casilla que hay que corregir.
+		boolean repetir = Acceso.NO_COINCIDEN.equals(error);
+		Input clave = campo("clave", error == null || repetir ? "Contraseña" : "&c" + error);
 		abrir(
-			j, registrado ? "&lIniciar sesión" : "&lCrear cuenta", false, DialogAction.WAIT_FOR_RESPONSE,
-			cuerpo(error == null ? saludo : "&c" + error),
-			registrado ? List.of(campo("clave", "Contraseña")) : List.of(campo("clave", "Contraseña"), campo("otra", "Repítela")),
+			j, saludo, false, DialogAction.WAIT_FOR_RESPONSE,
+			List.of(new PlainMessage(Component.literal("\n\n").append(Texto.logoMenor()), 320)),
+			registrado ? List.of(clave) : List.of(clave, campo("otra", repetir ? "&c" + error : "Repite la contraseña")),
 			// Los dos en la misma fila: con «Salir» abajo, en una ventana pequeña el botón principal quedaba medio tapado.
 			List.of(boton(registrado ? "&f&lEntrar" : "&f&lCrear cuenta y entrar", null, 160, propia(ENTRAR)), boton("Salir", null, 60, propia(SALIR))), null, 2
 		);

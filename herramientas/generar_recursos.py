@@ -47,6 +47,8 @@ def fuentes():
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 28, "height": 48, "chars": ["\ue000\ue002"]},
         # El juego agranda los títulos cuatro veces: a esta altura el logo cabe entero en una ventana pequeña.
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 14, "height": 14, "chars": ["\ue007\ue008"]},
+        # Más pequeño para las ventanas de la cuenta, que llevan casillas y botones y necesitan aire.
+        {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 29, "height": 32, "chars": ["\ue009\ue00a"]},
         {"type": "bitmap", "file": "calvoscraft:font/badge.png", "ascent": 8, "height": 9, "chars": ["\ue001"]},
     ]}
     ruta = RES / "minecraft/font/default.json"
@@ -56,7 +58,7 @@ def fuentes():
     ruta = RES / "calvoscraft/lang/en_us.json"
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(json.dumps({
-        "calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.titulo": "\ue007\ue003\ue008", "calvoscraft.insignia": "\ue001 ",
+        "calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.titulo": "\ue007\ue003\ue008", "calvoscraft.logo_menor": "\ue009\ue003\ue00a", "calvoscraft.insignia": "\ue001 ",
     }, indent=2) + "\n")
 
 
