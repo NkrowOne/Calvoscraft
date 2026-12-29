@@ -39,9 +39,10 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 ## Qué se ve distinto
 
-- No se ven: la noria, la avioneta ni el velo de color de los portales.
+- No se ven: la avioneta ni el velo de color de los portales.
 - Los muebles de mods salen como bloques normales parecidos: una silla es una escalera; un armario, un barril (`Muebles.java`). Al acercarse por primera vez, una línea en el chat cuenta que en Java se ven completos; como mucho una por semana.
 - La tumba es la misma lápida que en Java, con corona, velas, flores y el texto flotando encima. Cuando deja de estar protegida y la puede abrir cualquiera, sale agrietada y con las velas apagadas. La cabeza del jugador y los dos objetos que la acompañan solo se ven en Java.
+- La noria es la misma que en Java: gira a la vez, enciende sus luces de noche y se puede subir a ella.
 - Las cabezas de criaturas se ven con su dibujo, también en el inventario. Las mazmorras están hechas con bloques normales: se ven igual que en Java.
 - Ivy y los vecinos salen como personajes normales, con ropa de sus colores y su nombre encima. La zona de juego de Ivy no se ve. Lo que dicen sale también sobre la barra de objetos.
 - El logo sale en letras, y las ventanas como formularios de Bedrock.
@@ -49,10 +50,11 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 ## Gráficos propios para Bedrock
 
-- `servidor/bedrock/` es el paquete que Geyser reparte al entrar (unos 40 KB). Al construir la imagen, `despliegue/empaquetar_bedrock.py` lo comprime y le pone una versión que sale del contenido: si algo cambia, los móviles lo descargan de nuevo.
+- `servidor/bedrock/` es el paquete que Geyser reparte al entrar. Al construir la imagen, `despliegue/empaquetar_bedrock.py` lo comprime y le pone una versión que sale del contenido: si algo cambia, los móviles lo descargan de nuevo.
 - La lápida se dibuja con `python3 herramientas/generar_tumba.py`, que también escribe `config/Geyser-Fabric/custom_mappings/tumbas.json` y, para Java, el modelo del mod y `config/universal-graves/models/calvoscraft.json` (colocación y texto flotante).
 - El servidor le manda a Bedrock un bloque de órdenes, que nadie puede conseguir, y Geyser lo cambia por la lápida (`Tumbas.java`). Por eso un bloque de órdenes de verdad también se vería como una lápida desde Bedrock.
 - Las cabezas de criaturas están en `config/Geyser-Fabric/custom_mappings/cabezas.json` y sus dibujos en `cache/player_skulls/`, en la misma carpeta. Los escribe `herramientas/generar_cabezas.py`. No borres los dibujos: sin ellos, Geyser los baja de uno en uno al arrancar y el servidor tarda minutos en abrir.
+- La noria se dibuja con `python3 herramientas/generar_noria.py`, que escribe la versión de Java y la de Bedrock. En Bedrock es una sola entidad propia, `calvoscraft:noria`. El mod la registra al arrancar con una extensión de Geyser que instala él mismo (`PrepararGeyser.java` y `ExtensionGeyser.java`), y cada 2 segundos le manda por qué punto de la vuelta va (`NoriaBedrock.java`). Las entidades propias son una función experimental de Geyser: al cambiar de versión, comprueba que la noria sigue saliendo.
 
 ## Versiones
 
