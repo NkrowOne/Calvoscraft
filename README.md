@@ -4,7 +4,7 @@
 
 # CalvosCraft
 
-Servidor de Minecraft Java 26.3 (Fabric) para hasta 10 jugadores: ciudad propia, parcelas, economía, premios, voz por cercanía y supervivencia. Se entra con Minecraft normal, con cuenta comprada o sin ella, y también desde Bedrock (móvil, consola y Windows).
+Servidor de Minecraft Java 26.3 (Fabric) para hasta 30 jugadores: ciudad propia, parcelas, economía, premios, voz por cercanía y supervivencia. Se entra con Minecraft normal, con cuenta comprada o sin ella, y también desde Bedrock (móvil, consola y Windows).
 
 <p align="center"><img src="web/publico/fotos/01-la-plaza.webp" width="720" alt="La plaza de CalvosCraft" /></p>
 
