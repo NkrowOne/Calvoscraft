@@ -9,10 +9,10 @@ from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources/assets/calvoscraft"
-PIEZAS = ("coleta_derecha", "coleta_izquierda", "torso", "brazo_derecho", "brazo_izquierdo", "cabeza_contenta")
+PIEZAS = ("torso", "brazo_derecho", "brazo_izquierdo", "cabeza_contenta")
 GIRO, CABECEO = math.radians(-20), math.radians(8)
 CORTE = 18.6  # por debajo del pecho no se ve nada
-ALTO = 17.6  # unidades del modelo que caben a lo alto
+ALTO = 15.4  # unidades del modelo que caben a lo alto
 
 
 def giro(eje, a):

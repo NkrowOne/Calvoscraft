@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Modelos de Ivy y de su zona de juego en la plaza, con sus texturas.
 
-Ivy es la del bot (pelo verde larguísimo, ojos verdes, pecas, cascos al cuello y sudadera morada) con dos coletas.
-Lleva las medidas de un jugador de brazos finos (cabeza de 8x8x8) y sus mismos píxeles, con la capa exterior, las coletas y los cascos en volumen.
+Ivy es la del bot: melena verde, larga y suelta, ojos verdes, cascos al cuello y sudadera morada. Es una skin normal de jugador, de 64x64 y brazos
+finos (herramientas/ivy_skin.png), con las mismas cajas y capas; va por piezas para poder moverse y poner caras.
 Los ejes de giro van a calvoscraft/ivy.json, que es de donde los lee el juego.
 """
 import json
@@ -12,12 +12,12 @@ from PIL import Image, ImageDraw
 
 from modelador import RES, Modelo, azar, dibujo, liso, mezcla, por
 
-PIEL, PIEL2, RUBOR, PECA = (255, 226, 208), (250, 196, 178), (255, 150, 150), (226, 150, 124)
-PELO0, PELO1, PELO2, PELO3 = (16, 100, 96), (30, 152, 126), (56, 196, 154), (188, 255, 222)
+PIEL, PIEL2, RUBOR = (255, 226, 208), (250, 196, 178), (255, 150, 150)
+PELOS = ((28, 98, 72), (38, 126, 90), (52, 156, 108), (98, 194, 136))
 MORADO, MORADO2, MORADO3 = (166, 126, 196), (128, 92, 160), (196, 160, 222)
-RIBETE = (72, 214, 154)
-MENTA, ORO, CREMA, NEGRO, METAL = (92, 255, 200), (250, 204, 84), (244, 238, 226), (30, 30, 38), (88, 90, 104)
-HOJA, HOJA2 = (92, 190, 84), (48, 132, 66)
+VAQUERO, VAQUERO2, BLANCO = (58, 70, 108), (44, 54, 86), (238, 240, 242)
+ORO, METAL = (250, 204, 84), (88, 90, 104)
+HIEDRA, HIEDRA2, HIEDRA3, OSCURO = (122, 214, 84), (62, 150, 66), (178, 240, 120), (34, 32, 42)
 
 
 def entero(c, alfa=255):
@@ -37,11 +37,6 @@ def tela(c, c2=None, arruga=0.5):
     return f
 
 
-def canale(c):
-    """Punto elástico de puños y bajo."""
-    return lambda p: por(c, (1.06 if p.i % 2 else 0.84) * (0.96 + 0.06 * azar(p.i, p.j)))
-
-
 def brillo(c, claro=(255, 255, 255), fuerza=0.5):
     """Superficie pulida: reflejo arriba a la izquierda."""
     def f(p):
@@ -51,52 +46,51 @@ def brillo(c, claro=(255, 255, 255), fuerza=0.5):
     return f
 
 
-# --- Ivy, a medidas de Minecraft ----------------------------------------------------------------------
+# --- Ivy, con una skin como la de cualquier jugador ------------------------------------------------------
 
-# Se mide en píxeles de skin: 32 de alto, con los pies en el 0. El juego dibuja a los jugadores algo más pequeños que un bloque por cada 16.
+# Todo lo suyo sale de un dibujo de 64x64 y brazos finos, el mismo que usaría un jugador: un píxel del dibujo es un píxel en el juego.
+# Las medidas van en píxeles de skin: 32 de alto, con los pies en el 0. El juego dibuja a los jugadores algo más pequeños que un bloque por cada 16.
 K = 0.9375
-PELOS = (PELO0, PELO1, PELO2, mezcla(PELO2, PELO3, 0.45))
-BANDAS = (1, 2, 1, 3, 2, 1, 2, 1, 0, 1, 3, 2)  # tono de cada columna de pelo
-OSCURO, OSCURO2 = (34, 32, 42), (56, 54, 68)
+# Parte: dónde empieza en el dibujo su capa de dentro y la de fuera, ancho, alto y fondo, esquina en el cuerpo y lo que se hincha la capa de fuera.
+# La x positiva es su derecha, que queda a la izquierda de quien la mira.
+CUERPO = {
+    "cabeza": ((0, 0), (32, 0), (8, 8, 8), (-4, 24, -4), 0.5),
+    "torso": ((16, 16), (16, 32), (8, 12, 4), (-4, 12, -2), 0.25),
+    "brazo_derecho": ((40, 16), (40, 32), (3, 12, 4), (4, 12, -2), 0.25),
+    "brazo_izquierdo": ((32, 48), (48, 48), (3, 12, 4), (-7, 12, -2), 0.25),
+    "pierna_derecha": ((0, 16), (0, 32), (4, 12, 4), (0, 0, -2), 0.25),
+    "pierna_izquierda": ((16, 48), (0, 48), (4, 12, 4), (-4, 0, -2), 0.25),
+}
+EJES = {"cabeza": (0, 24, 0), "torso": (0, 12, 0), "brazo_derecho": (5, 22, 0), "brazo_izquierdo": (-5, 22, 0), "pierna_derecha": (2, 12, 0), "pierna_izquierda": (-2, 12, 0)}
+MECHONES = (1, 2, 2, 1, 2, 3, 2, 1)  # tono de cada columna de pelo, de un lado a otro
 
 
-def cubo(m, x0, y0, z0, x1, y1, z1, pinta, crece=0.0, giro=None, centro=None, **k):
-    """Caja en píxeles de skin; crece la hincha como la capa exterior, sin cambiar sus píxeles."""
-    x0, x1 = sorted((x0, x1))
-    pix = tuple(max(1, round(q)) for q in (x1 - x0, y1 - y0, z1 - z0))
-    e = lambda v: tuple(q * K for q in v)
-    a, b = e((x0 - crece, y0 - crece, z0 - crece)), e((x1 + crece, y1 + crece, z1 + crece))
-    m.caja(*a, *b, pinta, giro, e(centro) if centro else None, pix=pix, **k)
+def sitio(cara, u, v, w, h, d):
+    """Dónde cae cada cara en el dibujo de una skin: esquina, ancho y alto."""
+    return {"up": (u + d, v, w, d), "down": (u + d + w, v, w, d), "east": (u, v + d, d, h), "north": (u + d, v + d, w, h), "west": (u + d + w, v + d, d, h), "south": (u + 2 * d + w, v + d, w, h)}[cara]
 
 
-def pelo(columna=0, puntas=None):
-    """Mechones de un píxel de ancho. puntas: hasta qué fila baja cada columna de cada cara; lo demás queda transparente."""
-    def f(p):
-        if puntas and p.cara in puntas and p.j >= puntas[p.cara][p.i % len(puntas[p.cara])]:
-            return (0, 0, 0, 0)
-        if p.cara == "down":
-            return PELO0
-        n = p.i + columna + {"north": 0, "east": 5, "west": 2, "south": 7, "up": 0, "down": 0}[p.cara]
-        c = PELOS[BANDAS[n % len(BANDAS)]]
-        if p.cara != "up" and p.j == 1 + n % 2 and BANDAS[n % len(BANDAS)] > 1:  # aro de brillo
-            c = mezcla(c, PELO3, 0.55)
-        return por(c, 0.86) if p.h > 4 and p.j >= p.h - 1 else c
-    return f
+def pelo(x, y, alto=8):
+    """Mechones rectos y anchos: un reflejo arriba y más oscuro hacia las puntas."""
+    n = MECHONES[x % 8]
+    c = PELOS[n]
+    if y == 1 and n > 1:
+        c = mezcla(c, PELOS[3], 0.6)
+    return por(c, 1 - 0.14 * y / alto)
 
 
 def cara(ojos="abiertos", boca="sonrisa"):
     """Los 8x8 píxeles de delante de la cabeza."""
-    pestana, iris, claro, blanco, gris = (30, 34, 38), (28, 140, 84), (104, 232, 132), (255, 255, 255), (214, 222, 228)
+    pestana, iris, claro, blanco, gris = (30, 40, 36), (34, 128, 68), (116, 212, 108), (255, 255, 255), (214, 222, 228)
     im = Image.new("RGBA", (8, 8), (*PIEL, 255))
     p = lambda x, y, c: im.putpixel((x, y), entero(c))
     for x in range(8):
-        for y in range(3):
-            if y < 2 or x not in (2, 5):
-                p(x, y, PELOS[BANDAS[x]] if y < 2 else PELOS[max(0, BANDAS[x] - 1)])
-    for x, y in ((2, 2), (5, 2), (3, 3), (4, 3), (1, 3), (6, 3), (2, 3), (5, 3)):
-        p(x, y, mezcla(PIEL, PIEL2, 0.8 if y == 2 else 0.35))
-    for y in range(3, 8):  # patillas
-        p(0, y, PELOS[1]), p(7, y, PELOS[1])
+        for y in range(2):
+            p(x, y, por(pelo(x, y), 0.9))
+        p(x, 2, mezcla(PIEL, PIEL2, 0.9))
+        p(x, 3, mezcla(PIEL, PIEL2, 0.3))
+    for y in range(2, 8):
+        p(0, y, por(pelo(0, y), 0.9)), p(7, y, por(pelo(7, y), 0.9))
     for lado in (0, 1):
         fuera, dentro = (6, 5) if lado else (1, 2)
         modo = ojos if isinstance(ojos, str) else ojos[lado]
@@ -109,8 +103,9 @@ def cara(ojos="abiertos", boca="sonrisa"):
         else:  # felices
             p(fuera, 5, pestana), p(dentro, 5, pestana), p(fuera, 6, mezcla(PIEL, RUBOR, 0.7))
     p(1, 7, mezcla(PIEL, RUBOR, 0.4)), p(6, 7, mezcla(PIEL, RUBOR, 0.4))
+    labio = mezcla(PIEL, (226, 120, 120), 0.5)
     for x in (3, 4):
-        p(x, 7, {"sonrisa": mezcla(PIEL, (226, 120, 120), 0.5), "abierta": (208, 86, 98), "media": mezcla(PIEL, (226, 120, 120), 0.6), "o": PIEL}[boca])
+        p(x, 7, {"sonrisa": labio, "abierta": (208, 86, 98), "media": labio, "o": PIEL}[boca])
     if boca == "media":
         p(5, 7, mezcla(PIEL, (226, 120, 120), 0.45))
     elif boca == "o":
@@ -118,29 +113,89 @@ def cara(ojos="abiertos", boca="sonrisa"):
     return im
 
 
-def cabeza():
-    m = Modelo("cabeza", (0, 24 * K, 0))
-    cubo(m, -4, 24, -4, 4, 32, 4, pelo(), caras=("south", "east", "west", "up"))
-    cubo(m, -4, 24, -4, 4, 32, 4, lambda p: PIEL2, caras=("down",))
-    cubo(m, -4, 24, -4, 4, 32, 4, "cara", caras=("north",))
-    # Capa exterior: flequillo a picos, patillas largas y la nuca desigual.
-    largo = {"north": (8, 5, 3, 4, 5, 3, 4, 8), "east": (6, 7, 8, 7, 6, 5, 7, 8), "west": (8, 7, 5, 6, 7, 8, 7, 6), "south": (8, 7, 8, 6, 8, 7, 8, 8)}
-    cubo(m, -4, 24, -4, 4, 32, 4, pelo(1, largo), crece=0.5, caras=("north", "south", "east", "west", "up"))
-    # Mechones que caen por delante, a los lados de la cara.
-    for k in (1, -1):
-        cubo(m, k * 3.6, 18, -4.9, k * 5.6, 26, -3.9, pelo(3, {"north": (8, 7), "south": (7, 8), "east": (8,), "west": (8,)}), giro=(0, 0, 3 * k), centro=(k * 4.5, 26, -4.4))
-    # Gomas: cuadros oscuros con filo morado. De ahí salen las coletas.
-    for k in (1, -1):
-        cubo(m, k * 4.4, 27, 0, k * 6.4, 31, 4, lambda p: MORADO if p.borde else OSCURO, giro=(0, 0, -14 * k), centro=(k * 5, 29, 2))
-    # Cascos puestos: diadema, almohadillas y su luz.
-    cubo(m, -5, 32.4, -1.5, 5, 33.4, 0.5, lambda p: OSCURO2 if p.cara == "up" else OSCURO)
-    for k in (1, -1):
-        cubo(m, k * 4.5, 28, -1.5, k * 5.5, 33, 0.5, lambda p: OSCURO), cubo(m, k * 4.5, 25.4, -2.5, k * 6.1, 29.4, 1.5, lambda p: OSCURO if p.borde else OSCURO2)
-        cubo(m, k * 6.05, 26.4, -1.5, k * 6.3, 28.4, 0.5, lambda p: MENTA, luz=14)
-    # Hoja de hiedra prendida en el flequillo, a su izquierda.
-    m.lamina("hoja", [dibujo([".a.a.", "abaab", ".abba", "aabab", "..o.."], {"a": (120, 226, 110), "b": (64, 176, 92), "o": (44, 140, 78)})])
-    m.caja(-4.6 * K, 29.2 * K, -4.86 * K, -1.4 * K, 32.4 * K, -4.82 * K, "hoja", (0, 0, 12), luz=5, caras=("north", "south"))
+def skin():
+    """Melena larga y suelta con la raya a un lado, sudadera morada, cascos al cuello, vaqueros y zapatillas."""
+    im = Image.new("RGBA", (64, 64))
 
+    def pinta(parte, caras, f, fuera=False):
+        """f(x, y) da el color de cada píxel de la cara, o None para no tocarlo."""
+        base, encima, medidas, _, _ = CUERPO[parte]
+        for c in caras.split():
+            x0, y0, w, h = sitio(c, *(encima if fuera else base), *medidas)
+            for x in range(w):
+                for y in range(h):
+                    q = f(x, y)
+                    if q is not None:
+                        im.putpixel((x0 + x, y0 + y), entero(q))
+
+    # Cabeza: por dentro, y la melena en la capa de fuera, abierta solo por la cara.
+    pinta("cabeza", "up east west south", lambda x, y: por(pelo(x, y), 0.9))
+    pinta("cabeza", "down", lambda x, y: PIEL2)
+    im.paste(cara(), (8, 8))
+    flequillo = (8, 5, 4, 3, 2, 3, 3, 8)
+    pinta("cabeza", "north", lambda x, y: pelo(x, y) if y < flequillo[x] else None, True)
+    pinta("cabeza", "up", lambda x, y: PELOS[0] if x == 4 and y > 1 else pelo(x, 3), True)
+    pinta("cabeza", "east west south", pelo, True)
+    # La hoja de hiedra, prendida en el pelo.
+    for x, y, c in ((5, 1, HIEDRA), (6, 0, HIEDRA), (6, 1, HIEDRA3), (6, 2, HIEDRA2)):
+        im.putpixel((40 + x, 8 + y), entero(c))
+
+    # Sudadera: lisa, con una sombra a los lados, bolsillo.
+    def sudadera(x, y):
+        return MORADO2 if y >= 10 or x in (0, 7) else MORADO
+
+    pinta("torso", "north south", sudadera)
+    pinta("torso", "east west", lambda x, y: MORADO2 if y >= 10 or x == 0 else MORADO)
+    pinta("torso", "up", lambda x, y: MORADO3)
+    pinta("torso", "down", lambda x, y: VAQUERO2)
+    pinta("torso", "north", lambda x, y: PIEL2 if y == 0 and x in (3, 4) else MORADO3 if y == 7 and 2 <= x <= 5 else mezcla(MORADO, MORADO2, 0.5) if y in (8, 9) and 1 < x < 6 else None)
+    # Por fuera: la melena cae por la espalda y en dos mechones por delante; los cascos, alrededor del cuello.
+    espalda = (10, 11, 12, 11, 12, 12, 11, 10)
+    pinta("torso", "south", lambda x, y: pelo(x, y, 11) if y < espalda[x] else None, True)
+    pinta("torso", "up", lambda x, y: pelo(x, 2) if y == 3 or x in (0, 7) else OSCURO if y == 0 else None, True)
+    pinta("torso", "east", lambda x, y: pelo(x, y, 11) if y < (10, 6, 0, 6)[x] else None, True)
+    pinta("torso", "west", lambda x, y: pelo(7 - x, y, 11) if y < (4, 0, 6, 10)[x] else None, True)
+    pinta("torso", "north", lambda x, y: pelo(x, y, 9) if y < (7, 5, 0, 0, 0, 0, 0, 5)[x] else OSCURO if y == 0 or x in (2, 5) and y == 1 else METAL if x in (2, 5) and y == 2 else None, True)
+
+    # Mangas largas con puño, y la mano.
+    for lado in ("derecho", "izquierdo"):
+        pinta(f"brazo_{lado}", "north south east west", lambda x, y: PIEL if y > 9 else MORADO2 if y > 7 or x == 0 else MORADO)
+        pinta(f"brazo_{lado}", "up", lambda x, y: MORADO3)
+        pinta(f"brazo_{lado}", "down", lambda x, y: PIEL2)
+        pinta(f"brazo_{lado}", "north south east west", lambda x, y: MORADO2 if y in (8, 9) else None, True)
+    # Vaqueros y zapatillas. El lado de dentro, más oscuro, separa las piernas.
+    for lado, dentro in (("derecha", 3), ("izquierda", 0)):
+        pierna = lambda x, y, d=None: BLANCO if y == 11 else HIEDRA2 if y == 10 else BLANCO if y == 9 else VAQUERO2 if y == 8 else mezcla(VAQUERO, VAQUERO2, 0.7) if x == d else VAQUERO
+        pinta(f"pierna_{lado}", "north", lambda x, y: pierna(x, y, dentro))
+        pinta(f"pierna_{lado}", "south", lambda x, y: pierna(x, y, 3 - dentro))
+        pinta(f"pierna_{lado}", "east west", pierna)
+        pinta(f"pierna_{lado}", "up", lambda x, y: VAQUERO2)
+        pinta(f"pierna_{lado}", "down", lambda x, y: (206, 210, 214))
+    return im
+
+
+def parte(nombre, dibujo):
+    """La caja de esa parte del cuerpo y su capa de fuera, como las dibuja el juego en un jugador."""
+    m = Modelo(nombre, tuple(q * K for q in EJES[nombre]))
+    base, encima, (w, h, d), (x, y, z), crece = CUERPO[nombre]
+    for (u, v), hincha in ((base, 0), (encima, crece)):
+        def f(p, u=u, v=v):
+            x0, y0, an, al = sitio(p.cara, u, v, w, h, d)
+            # Las caras de arriba y abajo de una skin van giradas respecto a las del modelo.
+            i, j = (an - 1 - p.i, al - 1 - p.j) if p.cara == "up" else (an - 1 - p.i, p.j) if p.cara == "down" else (p.i, p.j)
+            return dibujo.getpixel((x0 + i, y0 + j))
+
+        a, b = ((q - hincha) * K for q in (x, y, z)), ((q + hincha) * K for q in (x + w, y + h, z + d))
+        cara_aparte = nombre == "cabeza" and not hincha
+        a, b = tuple(a), tuple(b)
+        m.caja(*a, *b, f, pix=(w, h, d), caras=("south", "east", "west", "up", "down") if cara_aparte else ("north", "south", "east", "west", "up", "down"))
+        if cara_aparte:
+            m.caja(*a, *b, "cara", caras=("north",))
+    return m
+
+
+def cabeza(dibujo):
+    m = parte("cabeza", dibujo)
     caras = {
         "normal": ([cara(), cara("medio"), cara("cerrados")], [(0, 62), (1, 1), (2, 2), (1, 1), (0, 44), (1, 1), (2, 2), (1, 1), (0, 4), (1, 1), (2, 2), (1, 1), (0, 90), (1, 1), (2, 2), (1, 1)]),
         "contenta": ([cara(boca="abierta"), cara("cerrados", "abierta")], [(0, 46), (1, 3), (0, 60), (1, 3)]),
@@ -156,134 +211,10 @@ def cabeza():
     return m
 
 
-def coleta(lado):
-    """Coleta larguísima en cinco tramos; va suelta para que se balancee desde la goma."""
-    k = 1 if lado == "derecha" else -1
-    eje = (k * 6, 29.5, 2)
-    m = Modelo(f"coleta_{lado}", tuple(q * K for q in eje))
-
-    def mecha(picos=None):
-        """El mismo mechón de arriba abajo: el tono sale de su sitio en la coleta, no de cada tramo."""
-        def f(p):
-            if picos and p.cara not in ("up", "down") and p.j >= p.h - picos[p.i % len(picos)]:
-                return (0, 0, 0, 0)
-            if p.cara == "down":
-                return PELO0
-            n = math.floor(abs(p.x) / K) if p.cara in ("north", "south", "up") else math.floor(p.z / K) + 3
-            c = (PELO1, PELO2, PELO1, PELOS[3], PELO2, PELO1)[n % 6]
-            alto = p.y / K
-            if 24 < alto < 25 + n % 2 and c != PELO1:
-                c = mezcla(c, PELO3, 0.5)
-            return mezcla(c, PELO0, 0.10 if alto > 27 else 0)
-        return f
-
-    f = lambda x0, y0, z0, x1, y1, z1, g, picos=None: cubo(m, k * x0, y0, z0, k * x1, y1, z1, mecha(picos), giro=(0, 0, g * k), centro=eje)
-    f(5.5, 27, 0.5, 8.5, 31, 3.5, 3), f(5.3, 17, 0, 9.3, 28, 4, 5), f(5.3, 10, 0, 9.3, 18, 4, 5, (1, 0, 2, 0)), f(5.8, 6, 0.5, 8.8, 13, 3.5, 5, (0, 2, 1)), f(6.3, 4, 1, 8.3, 9, 3, 5, (1, 0))
-    return m
-
-
-def torso():
-    m = Modelo("torso", (0, 12 * K, 0))
-
-    def sudadera(p):
-        """12 filas, de los hombros a la cintura."""
-        if p.cara == "up":
-            return MORADO3 if 2 <= p.i <= 5 else MORADO
-        if p.cara == "down":
-            return OSCURO
-        c = MORADO3 if p.i in (2, 5) and p.cara != "north" else MORADO2 if p.i == 0 or p.i == p.w - 1 else MORADO
-        if p.cara == "north":
-            if p.j < 2 and p.i in (3, 4):
-                return PIEL2 if p.j == 0 else MORADO2
-            if p.j < 2 and p.i in (2, 5):
-                return MORADO3
-            if p.i in (2, 5) and 2 <= p.j <= 5:
-                return CREMA if p.j < 5 else ORO
-            if (p.i, p.j) in ((6, 3), (6, 4)):
-                return ORO
-            if 6 <= p.j <= 8 and 2 <= p.i <= 5:
-                return MORADO3 if p.j == 6 else mezcla(MORADO3, MORADO, 0.5)
-        if p.cara == "south" and p.j < 4 and 1 <= p.i <= 6:
-            return MORADO2 if p.j == 3 else MORADO3
-        return MORADO2 if p.j == 9 else c
-
-    cubo(m, -4, 12, -2, 4, 24, 2, sudadera)
-    # Falda tableada con ribete, algo salida, y el bajo de la sudadera por encima.
-    tabla = lambda p: RIBETE if p.j == p.h - 1 and p.cara not in ("up", "down") else OSCURO if p.i % 2 or p.cara == "down" else OSCURO2
-    cubo(m, -4, 11.4, -2, 4, 14.4, 2, tabla, crece=0.95)
-    cubo(m, -4, 14, -2, 4, 16, 2, lambda p: MORADO2 if p.i % 2 else MORADO, crece=0.45)
-    # Capucha caída a la espalda.
-    cubo(m, -3, 20, 2, 3, 24, 4, lambda p: MORADO2 if p.j == p.h - 1 or p.cara == "down" else MORADO3)
-    return m
-
-
-def brazo(lado):
-    """El derecho cuelga y saluda; el izquierdo va levantado hacia delante con el móvil en la mano."""
-    s = 1 if lado == "derecho" else -1
-    hombro = (s * 5, 22, 0)
-    m = Modelo(f"brazo_{lado}", tuple(q * K for q in hombro))
-    alza = dict(giro=(48, 0, 0), centro=hombro) if s < 0 else {}
-
-    def manga(p):
-        if p.cara == "up":
-            return MORADO3
-        if p.cara == "down":
-            return PIEL2
-        if p.j >= 11:
-            return PIEL
-        if p.j in (5, 10):
-            return RIBETE
-        if p.j > 5:
-            return OSCURO2 if p.i == 1 else OSCURO
-        return MORADO3 if p.i == 1 else MORADO
-
-    cubo(m, s * 4, 12, -2, s * 7, 24, 2, manga, **alza)
-    cubo(m, s * 4, 13.6, -2, s * 7, 18.6, 2, lambda p: RIBETE if p.j in (0, p.h - 1) else OSCURO2 if p.i == 1 else OSCURO, crece=0.3, caras=("north", "south", "east", "west"), **alza)
-    cubo(m, s * 7.25, 15.5, -0.5, s * 7.4, 16.5, 0.5, lambda p: MENTA, luz=14, **alza)
-    if s < 0:
-        cubo(m, -7, 10, -2.9, -4, 15, -2.35, lambda p: OSCURO, crece=0.2, **alza)
-        pantalla = []
-        for n in range(4):
-            im = Image.new("RGBA", (3, 5), (26, 30, 52, 255))
-            for f in range(3):
-                propio = (f + n) % 2
-                for k in range(1 + int(azar("msj", (f + n) % 5) * 2)):
-                    im.putpixel((2 - k if propio else k, 4 - f * 2), (*(MENTA if propio else (190, 160, 230)), 255))
-            pantalla.append(im)
-        m.lamina("movil", pantalla, [(0, 40), (1, 25), (2, 55), (3, 30)])
-        m.caja(-7 * K, 10 * K, -3.16 * K, -4 * K, 15 * K, -3.12 * K, "movil", (48, 0, 0), tuple(q * K for q in hombro), luz=13, caras=("north",))
-    return m
-
-
-def pierna(lado):
-    s = 1 if lado == "derecha" else -1
-    m = Modelo(f"pierna_{lado}", (s * 2 * K, 12 * K, 0))
-
-    # La columna de dentro va casi negra: separa las dos piernas y esconde donde se tocan.
-    dentro = lambda p: p.cara in ("north", "south") and abs(p.x) < K
-    HUECO = (14, 12, 18)
-
-    def media(p):
-        """Las medias; lo de abajo lo tapa la bota."""
-        if p.cara in ("up", "down"):
-            return RIBETE if p.cara == "down" else OSCURO
-        return (56, 45, 76) if dentro(p) else (104, 84, 132) if p.i in (1, 2) else (84, 68, 110)
-
-    def bota(p):
-        """Bota con el borde y la suela en verde, y una luz a los lados."""
-        if p.j == p.h - 1:
-            return por(RIBETE, 0.55) if dentro(p) else RIBETE
-        if dentro(p):
-            return HUECO
-        if p.j == 0:
-            return CARBON2
-        if p.cara in ("east", "west") and (p.i, p.j) == (1, 3):
-            return MENTA
-        return OSCURO2 if p.i in (1, 2) else OSCURO
-
-    cubo(m, 0, 0, -2, s * 4, 12, 2, media)
-    cubo(m, 0, 0, -2, s * 4, 6, 2, bota, crece=0.24, caras=("north", "south", "east", "west"))
-    return m
+def ivy():
+    dibujo = skin()
+    dibujo.save(RES.parents[5] / "herramientas/ivy_skin.png", optimize=True)
+    return [cabeza(dibujo)] + [parte(n, dibujo) for n in CUERPO if n != "cabeza"]
 
 
 # --- El regalo --------------------------------------------------------------------------------------
@@ -647,7 +578,7 @@ def descanso():
 
 
 def main():
-    piezas = [cabeza(), coleta("derecha"), coleta("izquierda"), torso(), brazo("derecho"), brazo("izquierdo"), pierna("derecha"), pierna("izquierda"), regalo(), suelo(), escritorio(), silla(), recreativa(), descanso()]
+    piezas = ivy() + [regalo(), suelo(), escritorio(), silla(), recreativa(), descanso()]
     for m in piezas:
         print(m.nombre, *m.escribir())
     ejes = {m.nombre: list(m.eje) for m in piezas}
