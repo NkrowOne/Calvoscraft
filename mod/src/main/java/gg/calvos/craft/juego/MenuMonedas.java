@@ -174,7 +174,7 @@ final class MenuMonedas extends Botonera {
 			return new Orden("dejar", entrada ? "Usar la clásica" : "Quitar el título", Items.BARRIER, () -> {
 				c.poner(this.id, null);
 				this.elegido = null;
-				this.contestar(entrada ? "Tus parcelas vuelven a tener la entrada clásica." : "Tu nombre se muestra sin título.");
+				this.contestar(entrada ? "Has vuelto a la entrada clásica." : "Tu nombre se muestra sin título.");
 			});
 		}
 		String puesto = entrada ? "Tus parcelas ya tienen la entrada " + x.nombre() + "." : "Tu título es ahora «" + x.nombre() + "».";
@@ -184,7 +184,7 @@ final class MenuMonedas extends Botonera {
 				this.contestar(puesto);
 			});
 		}
-		return this.compra("Comprar por " + x.precio(), x.precio(), "¿Comprar " + (entrada ? "la entrada " + x.nombre() : "el título «" + x.nombre() + "»") + " por " + x.precio() + " monedas?", () -> {
+		return this.compra("Comprar por " + x.precio(), x.precio(), "¿Comprar «" + x.nombre() + "» por " + x.precio() + " monedas?", () -> {
 			boolean bien = c.comprar(this.id, x);
 			this.sonar(bien);
 			this.contestar(bien ? entrada && Parcelas.de(this.id).isEmpty() ? "Comprada. La verás en tu primera parcela." : puesto : this.saludo());

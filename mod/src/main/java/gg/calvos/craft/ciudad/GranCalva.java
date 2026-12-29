@@ -28,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -45,7 +46,7 @@ public final class GranCalva {
 	private static final JsonObject SITIO = Boceto.json("monumento.json");
 	private static final int X = SITIO.get("x").getAsInt(), Y = SITIO.get("y").getAsInt(), Z = SITIO.get("z").getAsInt();
 	/** Lo que se amplía el modelo, y a qué altura queda su centro. Son medidas de herramientas/generar_monumento.py. */
-	private static final float ESCALA = 4, CENTRO = 6;
+	private static final float ESCALA = 4, CENTRO = 6, PLACA = 1.9F, LETRA = 0.9F;
 	private static final int MITAD = 6, ALTO = 13;
 	private static final Brightness TARDE = new Brightness(11, 15), PLENA = new Brightness(15, 15);
 
@@ -65,13 +66,17 @@ public final class GranCalva {
 		Vida.poner(X, Y + CENTRO, Z, () -> {
 			colocar(nivel, Monumento.fase());
 			figura = new Adorno.Figura(nivel, modelo(), Adorno::conGraficos);
-			figura.setTransformation(Adorno.forma(0, 0, 0, new Quaternionf(), ESCALA));
+			figura.setTransformation(Adorno.forma(0, 0, 0, new Quaternionf().rotateY((float) Math.PI), ESCALA));
 			figura.setBrightnessOverride(TARDE);
 			figura.setViewRange(3);
 			return figura;
 		});
-		Vida.poner(X, Y + 1.12, Z - 2.52, () -> placa = letras(nivel, nombres(), 0.62F, false));
-		Vida.poner(X, Y + 3.7, Z - 6.4, () -> cartel = letras(nivel, avance(), 1.05F, true));
+		Vida.poner(X, Y + PLACA, Z - 2.52, () -> {
+			placa = letras(nivel, nombres(), 1, false);
+			centrar();
+			return placa;
+		});
+		Vida.poner(X, Y + 1.7, Z - 6.4, () -> cartel = letras(nivel, avance(), 1.05F, true));
 		Vida.poner(X, Y, Z, () -> new Adorno.Zona(nivel, 7, 3.4F, ETIQUETA));
 	}
 
@@ -83,7 +88,7 @@ public final class GranCalva {
 		Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
 		t.setText(texto);
 		t.setLineWidth(1000);
-		t.setBackgroundColor(gira ? 0xD01E1A2C : 0);
+		t.setBackgroundColor(gira ? fondo() : 0);
 		t.setFlags(Display.TextDisplay.FLAG_SHADOW);
 		t.setBrightnessOverride(PLENA);
 		t.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
@@ -106,17 +111,30 @@ public final class GranCalva {
 		return Texto.de("&6&lLA GRAN CALVA\n" + todos);
 	}
 
+	/** Los nombres, en el centro de la placa aunque sean pocos: el texto crece hacia arriba desde su sitio. */
+	private static void centrar() {
+		float alto = 0.25F * LETRA * (1 + Math.max(2, Monumento.mecenas(5).size()));
+		placa.setTransformation(new Transformation(new Vector3f(0, -alto / 2, 0), null, new Vector3f(LETRA), null));
+	}
+
+	/** El cartel desaparece al terminar la obra: para entonces ya está todo en la placa. */
+	private static int fondo() {
+		return Monumento.terminada() ? 0 : 0xD01E1A2C;
+	}
+
 	private static Component avance() {
-		return Texto.de(" &6&lLa Gran Calva \n" + (Monumento.terminada() ? " &fObra terminada gracias a la ciudad " : " &fFase " + (Monumento.fase() + 1) + " de " + Monumento.FASES + " · &e" + Monumento.lleva() + " de " + Monumento.meta() + " monedas \n &7Clic derecho en la obra para aportar "));
+		return Monumento.terminada() ? Component.empty() : Texto.de(" &6&lLa Gran Calva \n" + (" &fFase " + (Monumento.fase() + 1) + " de " + Monumento.FASES + " · &e" + Monumento.lleva() + " de " + Monumento.meta() + " monedas \n &7Clic derecho en la obra para aportar "));
 	}
 
 	/** Pone al día lo que se ve. @param estreno si acaba de completarse una fase */
 	public static void actualizar(ServerLevel nivel, boolean estreno) {
 		if (viva(placa)) {
 			placa.setText(nombres());
+			centrar();
 		}
 		if (viva(cartel)) {
 			cartel.setText(avance());
+			cartel.setBackgroundColor(fondo());
 		}
 		if (!estreno || !viva(figura)) {
 			return;
@@ -138,7 +156,7 @@ public final class GranCalva {
 
 	// --- Los bloques -------------------------------------------------------------------------------------
 
-	/** Solo ocupa aire, hierba y luces: si el dibujo de la ciudad puso otra cosa ahí, se respeta. */
+	/** Solo ocupa aire, hierba y luces, y quita las plantas que asomarían por el suelo de la obra: si el dibujo de la ciudad puso otra cosa ahí, se respeta. */
 	private static void colocar(ServerLevel nivel, int fase) {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int y = 0; y < ALTO; y++) {
@@ -147,12 +165,16 @@ public final class GranCalva {
 					Material m = material(fase, x, y, z);
 					BlockState hay = nivel.getBlockState(p.set(X + x, Y + y, Z + z));
 					BlockState toca = m == null ? Blocks.AIR.defaultBlockState() : bloque.defaultBlockState().setValue(Macizo.MATERIAL, m);
-					if (hay != toca && (hay.is(bloque) || m != null && hay.canBeReplaced())) {
+					if (hay != toca && (hay.is(bloque) || m != null && hay.canBeReplaced() || y < 2 && planta(hay))) {
 						nivel.setBlock(p, toca, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 					}
 				}
 			}
 		}
+	}
+
+	private static boolean planta(BlockState b) {
+		return b.getBlock() instanceof VegetationBlock;
 	}
 
 	private static Material material(int fase, int x, int y, int z) {
