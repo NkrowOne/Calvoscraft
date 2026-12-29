@@ -6,7 +6,7 @@ S=/servidor D=/data ADMINS=${ADMINS:-}
 decir() { echo "[CalvosCraft] $*"; }
 
 # Al pegar un valor en el panel es fácil arrastrar un espacio, y con él la dirección o el enlace dejan de valer.
-for v in EULA IP_PUBLICA MEMORIA_JAVA_MB DISCORD_WEBHOOK_URL DISCORD_BOT_TOKEN DISCORD_CHANNEL_ID IVY_API_URL IVY_API_KEY; do
+for v in EULA IP_PUBLICA MEMORIA_JAVA_MB COPIAS_MINUTOS COPIAS_MAX_MB DISCORD_WEBHOOK_URL DISCORD_BOT_TOKEN DISCORD_CHANNEL_ID IVY_API_URL IVY_API_KEY; do
 	[[ -z ${!v:-} ]] || export "$v=${!v//[[:space:]]/}"
 done
 
@@ -59,7 +59,8 @@ respaldar() {
 	[[ $version != "$(cat $REF/version 2>/dev/null)" ]] || return 0
 	if [[ -d $D/world ]] && ! sin_volumen; then
 		mkdir -p $D/copias
-		ocupa=$(du -sm --exclude=./copias --exclude=./antes-de-restaurar $D | cut -f1)
+		# Desde dentro: con la ruta completa, du no reconoce lo excluido y sumaría también las copias anteriores.
+		ocupa=$(cd $D && du -sm --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports . | cut -f1)
 		hacer_sitio $((ocupa + 1024))
 		if (( $(df -m --output=avail $D | tail -1) < ocupa + 1024 )); then
 			decir "AVISO: NO SE HA HECHO LA COPIA DE SEGURIDAD: hacen falta $((ocupa + 1024)) MB libres en el disco."
@@ -98,16 +99,27 @@ limpiar_copias() {
 	done < <(listar_copias)
 }
 
+# Las periódicas las hace el juego en marcha (Copias.java). Cada una es una carpeta completa.
+listar_periodicas() { { find $D/copias/horas -maxdepth 1 -type d -name '20*' -printf '%f\n' 2>/dev/null || true; } | sort -r; }
+
 # De la más nueva a la más antigua.
 listar_copias() { find $D/copias -maxdepth 1 -name '20*.tar' -printf '%f\n' 2>/dev/null | sort -r; }
 
-# Si el disco está justo, se eliminan las copias más antiguas. La última no se elimina nunca.
+# Si el disco está justo, se eliminan las copias más antiguas: primero las periódicas y después las de cada versión.
+# La última de cada clase no se elimina nunca.
 hacer_sitio() {
-	local f libre viejas
+	local f libre viejas periodicas
 	libre=$(df -m --output=avail $D | tail -1)
 	viejas=$(listar_copias | tail -n +2 | (cd $D/copias && xargs -r du -cm) | tail -1 | cut -f1)
+	# du cuenta una sola vez lo que comparten: descontada la última, queda lo que liberan las demás.
+	periodicas=$(listar_periodicas | { cd $D/copias/horas 2>/dev/null && xargs -r du -sm || true; } | awk 'NR > 1 {s += $1} END {print s + 0}')
 	# Si ni así cupiera la nueva, no se elimina ninguna.
-	(( libre + ${viejas:-0} >= $1 )) || return 0
+	(( libre + ${viejas:-0} + periodicas >= $1 )) || return 0
+	while (( $(df -m --output=avail $D | tail -1) < $1 )) && (( $(listar_periodicas | wc -l) > 1 )); do
+		f=$(listar_periodicas | tail -1)
+		decir "Falta espacio: elimino la copia periódica más antigua, $f"
+		rm -rf "$D/copias/horas/$f"
+	done
 	while (( $(df -m --output=avail $D | tail -1) < $1 )) && (( $(listar_copias | wc -l) > 1 )); do
 		f=$(listar_copias | tail -1)
 		decir "Falta espacio: elimino la copia más antigua, $f"
@@ -118,12 +130,21 @@ hacer_sitio() {
 # Aplica la copia pedida con la orden «restaurar». Lo que había pasa a antes-de-restaurar/, por si hay que volver.
 restaurar_pedida() {
 	local copia f n
+	local -a abrir
 	[[ -f $D/restaurar.pedido ]] || return 0
-	copia=$D/copias/$(basename "$(<$D/restaurar.pedido)")
+	n=$(basename "$(<$D/restaurar.pedido)")
+	if [[ $n == *.tar ]]; then
+		copia=$D/copias/$n
+		abrir=(tar -C $D/copias/.abierta -xf "$copia")
+	else
+		# Se copia, no se enlaza: el juego modificaría la copia al seguir jugando.
+		copia=$D/copias/horas/$n
+		abrir=(cp -a "$copia/." $D/copias/.abierta/)
+	fi
 	rm -rf $D/restaurar.pedido $D/copias/.abierta
 	mkdir -p $D/copias/.abierta
 	decir "Restaurando ${copia#$D/}"
-	if ! tar -C $D/copias/.abierta -xf "$copia" || [[ ! -d $D/copias/.abierta/world ]]; then
+	if ! "${abrir[@]}" || [[ ! -d $D/copias/.abierta/world ]]; then
 		rm -rf $D/copias/.abierta
 		decir "AVISO: la copia no se puede leer. No se ha cambiado nada."
 		return 0
@@ -243,6 +264,9 @@ if sin_volumen; then
 	OPCIONES+=(-Dcalvoscraft.sinVolumen=true)
 	decir "AVISO: /data NO ESTÁ EN UN VOLUMEN. El mundo, las parcelas y las cuentas se PERDERÁN en el próximo despliegue."
 	decir "AVISO: en Skyway, Ajustes del servicio > Volúmenes persistentes > añade /data y vuelve a desplegar."
+else
+	# Copias con el juego en marcha: cada cuántos minutos (0, nunca) y cuánto pueden ocupar entre todas.
+	OPCIONES+=("-Dcalvoscraft.copias=${COPIAS_MINUTOS:-60}" "-Dcalvoscraft.copiasMaxMB=${COPIAS_MAX_MB:-10240}")
 fi
 
 while (( ! parar )); do
