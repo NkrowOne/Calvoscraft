@@ -18,6 +18,7 @@ import numpy as np
 import interiores
 import moderno as md
 import piezas as pz
+import rutas
 from comprobar import parcelas_guardadas
 from lienzo import ALTO, R, Y0, Lienzo, ruido, suave
 
@@ -1042,6 +1043,10 @@ L.conectar()
 for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():
     a, b = idx(x0, z0)
     W[a:a + lado, :, b:b + lado] = np.array([I(n) for n in nombres], np.uint16)[celdas]
+
+# Los paseos de los vecinos se trazan sobre la ciudad terminada, sin entrar en las parcelas ni en los edificios.
+VETADO = [(p["x"] - 1, p["z"] - 1, p["x"] + p["l"] + 1, p["z"] + p["l"] + 1) for p in meta["parcelas"]] + [(e["x0"], e["z0"], e["x1"] + 1, e["z1"] + 1) for e in meta["edificios"]]
+meta["paseos"] = [rutas.trazar(L.ver, g, lambda x, z: any(x0 < x < x1 and z0 < z < z1 for x0, z0, x1, z1 in VETADO)) for g in rutas.GUIAS]
 
 
 def exportar():
