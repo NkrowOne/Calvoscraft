@@ -82,7 +82,8 @@ Fallos y mejoras detectados al entrar por primera vez en `minecraft.calvos.gg` c
 
 | Quiero cambiar | Está en |
 |---|---|
-| La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `mod/src/main/resources/calvoscraft/ciudad.bin` |
+| La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `mod/src/main/resources/calvoscraft/ciudad.bin` y `python3 comprobar.py` la recorre como un jugador: no subas nada si falla |
+| Los muebles de cada local | `herramientas/ciudad/interiores.py` (mods PolyDecorations y Toms Server Additions, que deben estar en el servidor) |
 | La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` y `mod/.../ciudad/Vida.java` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `MenuIvy.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |

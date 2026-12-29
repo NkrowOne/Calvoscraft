@@ -307,7 +307,7 @@ def cine(s):
         for v in (1, 2, 3, 5, 6, 7):
             s.silla("i", u, v, "d", "crimson")
     s.pon("d", 2, 0, 1, "polydecorations:trashcan[facing=$d]")
-    s.neones.append(dict(s.punto("d", 4.5, 2.35), t="HOY: EL PLANETA\nDE LOS CALVOS", e=1.15))
+    s.neones.append(dict(s.punto("d", 4, 2.35), t="HOY: EL PLANETA\nDE LOS CALVOS", e=1.15))
 
 
 def hotel(s):
@@ -388,7 +388,7 @@ def escuela(s):
     for v in range(2, 8):
         for h in (1, 2, 3):
             s.M.pon(x, s.y + h, 2 + v, "stripped_oak_wood[axis=z]" if h == 1 else "green_terracotta")
-    s.neones.append(dict(s.punto("d", 5, 2.45), t="1 PELO - 1 PELO = CALVO", e=1.0))
+    s.neones.append(dict(s.punto("d", 4.5, 2.45), t="1 PELO - 1 PELO = CALVO", e=1.0))
     for v in (1, 3, 5, 7):
         s.pon("i", 2, v, 1, "polydecorations:oak_table")
         s.pon("i", 2, v, 2, "tsa:document_stack[rotation=2]")
