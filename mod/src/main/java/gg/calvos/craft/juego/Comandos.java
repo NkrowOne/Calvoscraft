@@ -27,17 +27,17 @@ import net.minecraft.world.level.Level;
 
 public final class Comandos {
 	private static final int ENVIAR_AL_DIA = 500;
-	private static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(), b);
+	static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(), b);
 
 	@FunctionalInterface
-	private interface Accion {
+	interface Accion {
 		void hacer(ServerPlayer j, CommandContext<CommandSourceStack> c);
 	}
 
 	private Comandos() {
 	}
 
-	private static int con(CommandContext<CommandSourceStack> c, Accion a) throws CommandSyntaxException {
+	static int con(CommandContext<CommandSourceStack> c, Accion a) throws CommandSyntaxException {
 		ServerPlayer j = c.getSource().getPlayerOrException();
 		if (j.level().dimension() == CalvosCraft.LIMBO) {
 			return 0;
@@ -55,11 +55,11 @@ public final class Comandos {
 		});
 	}
 
-	private static RequiredArgumentBuilder<CommandSourceStack, Integer> numero() {
+	static RequiredArgumentBuilder<CommandSourceStack, Integer> numero() {
 		return argument("numero", IntegerArgumentType.integer(1, Plano.PARCELAS.size()));
 	}
 
-	private static Plano.Parcela cual(CommandContext<CommandSourceStack> c) {
+	static Plano.Parcela cual(CommandContext<CommandSourceStack> c) {
 		return Plano.PARCELAS.get(IntegerArgumentType.getInteger(c, "numero") - 1);
 	}
 
@@ -89,6 +89,9 @@ public final class Comandos {
 					literal("dar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).then(argument("cuantas", cuantas).executes(Comandos::regalar)))
 				)
+				.then(Administracion.saldo("ver"))
+				.then(Administracion.ajuste("quitar"))
+				.then(Administracion.ajuste("fijar"))
 		);
 		d.register(
 			literal("calvomatica")
@@ -135,14 +138,24 @@ public final class Comandos {
 				.then(
 					literal("admin").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(
-							literal("liberar").then(numero().executes(c -> liberar(c.getSource(), IntegerArgumentType.getInteger(c, "numero"))))
+							literal("liberar")
+								.then(
+									numero().executes(c -> Administracion.pedirLiberar(c.getSource(), cual(c)))
+										.then(literal("confirmar").executes(c -> liberar(c.getSource(), IntegerArgumentType.getInteger(c, "numero"))))
+								)
+						)
+						.then(literal("info").then(numero().executes(c -> Administracion.consultar(c.getSource(), cual(c)))))
+						.then(
+							literal("asignar")
+								.then(numero().then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> Administracion.asignar(c.getSource(), cual(c), StringArgumentType.getString(c, "jugador")))))
 						)
 				)
 		);
+		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}
 
-	private static ServerLevel ciudad() {
+	static ServerLevel ciudad() {
 		return CalvosCraft.servidor().overworld();
 	}
 
@@ -230,7 +243,7 @@ public final class Comandos {
 		j.sendSystemMessage(Texto.aviso("&fHas enviado &e" + n + " monedas &fa " + Parcelas.nombre(id)));
 	}
 
-	private static void ingresar(UUID id, int n, String quien) {
+	static void ingresar(UUID id, int n, String quien) {
 		Parcelas.cambiar(id, q -> q.monedas += n);
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (otro != null) {
@@ -336,7 +349,7 @@ public final class Comandos {
 		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está vaciando."));
 	}
 
-	private static int liberar(CommandSourceStack fuente, int numero) {
+	static int liberar(CommandSourceStack fuente, int numero) {
 		Plano.Parcela p = Plano.PARCELAS.get(numero - 1);
 		if (Parcelas.titulo(numero) == null) {
 			fuente.sendFailure(Texto.de("&cLa parcela " + numero + " ya está libre."));

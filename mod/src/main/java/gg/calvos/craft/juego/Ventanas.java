@@ -44,7 +44,7 @@ public final class Ventanas {
 	private Ventanas() {
 	}
 
-	private static DialogBody texto(String t) {
+	static DialogBody texto(String t) {
 		return new PlainMessage(Texto.de(t), 320);
 	}
 
@@ -56,11 +56,15 @@ public final class Ventanas {
 		return l;
 	}
 
-	private static Input campo(String clave, String nombre) {
-		return new Input(clave, new TextInput(220, Texto.de(nombre), true, "", 64, Optional.empty()));
+	static Input campo(String clave, String nombre) {
+		return campo(clave, nombre, 64);
 	}
 
-	private static ActionButton boton(String nombre, String ayuda, int ancho, Action accion) {
+	static Input campo(String clave, String nombre, int largo) {
+		return new Input(clave, new TextInput(220, Texto.de(nombre), true, "", largo, Optional.empty()));
+	}
+
+	static ActionButton boton(String nombre, String ayuda, int ancho, Action accion) {
 		return new ActionButton(new CommonButtonData(Texto.de(nombre), Optional.ofNullable(ayuda).map(Texto::de), ancho), Optional.ofNullable(accion));
 	}
 
@@ -80,7 +84,7 @@ public final class Ventanas {
 		return new CommandTemplate(ParsedTemplate.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive(texto)).getOrThrow());
 	}
 
-	private static void abrir(
+	static void abrir(
 		ServerPlayer j, String titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
 	) {
 		Dialog d = new MultiActionDialog(
@@ -117,9 +121,7 @@ public final class Ventanas {
 	}
 
 	static void ayuda(ServerPlayer j) {
-		abrir(
-			j, "&l¿Qué quieres hacer?", true, DialogAction.CLOSE,
-			List.of(texto(saldo(j) + "\n&7Regalo diario, encargos y curación: &dIvy&7, en la plaza.")), List.of(),
+		List<ActionButton> botones = new ArrayList<>(
 			List.of(
 				boton("&aMis parcelas", "&7Visita tu parcela o consigue otra", 150, orden("/parcela lista")),
 				boton("&aMi baúl", "&7/baul · Guarda tus objetos a salvo", 150, orden("/baul")),
@@ -135,8 +137,14 @@ public final class Ventanas {
 					case NO -> boton("&aInstalar modpack", "&7Voz, mapa y gestos. Es opcional", 150, enlace(CalvosEnlaces.MODPACK));
 					default -> boton("&fWeb", "&7calvos.gg", 150, enlace(CalvosEnlaces.WEB));
 				}
-			),
-			boton("Cerrar", null, 100, null), 2
+			)
+		);
+		if (Administracion.puede(j)) {
+			botones.add(boton("&c&lAdministración", "&7/admin · Solo la ven los administradores", 150, Administracion.orden("/admin")));
+		}
+		abrir(
+			j, "&l¿Qué quieres hacer?", true, DialogAction.CLOSE,
+			List.of(texto(saldo(j) + "\n&7Regalo diario, encargos y curación: &dIvy&7, en la plaza.")), List.of(), botones, boton("Cerrar", null, 100, null), 2
 		);
 	}
 
