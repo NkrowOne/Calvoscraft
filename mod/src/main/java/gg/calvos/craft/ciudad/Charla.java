@@ -48,6 +48,8 @@ public final class Charla {
 		String hola;
 		List<String> frases, manana, noche, lluvia, finde, parcela, sinparcela, racha, derrota, historia, fin;
 		List<String> regalo, celebra, celebraRacha, celebraSemana, celebraMes, despierta;
+		/** Solo quien tiene puesto: frases cortas para la cabecera de su menú. */
+		List<String> tienda;
 	}
 
 	/** Lo que un personaje recuerda de un jugador. */

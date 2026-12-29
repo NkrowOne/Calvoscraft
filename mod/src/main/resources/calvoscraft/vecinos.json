@@ -446,7 +446,7 @@
   {
    "id": "candela", "nombre": "Candela Miga", "oficio": "panadera del mercado", "ruta": 6, "sentido": 1, "mano": "bread",
    "ropa": ["#FAF8F0", "#967860", "#FAF8F2"], "alto": 2.62,
-   "hola": "Candela, del mercado. El pan está recién hecho y yo, recién levantada desde las cuatro.",
+   "hola": "Soy Candela, la del mercado. Haz clic en mí para comprar, o para venderme lo que te sobre.",
    "frases": [
     "La corteza tiene que sonar. Si no suena, es una almohada.",
     "Toda la vida amasando y aún hay quien me pide el pan «sin miga». ¿Qué te hizo la miga?",
@@ -460,9 +460,13 @@
     "Si te cruzas con un cerdo, dile que era broma lo del cartel.",
     "Toño dice que el croissant es suyo. El croissant es de quien madruga, Toño.",
     "Con pan las penas pesan igual, pero se sujetan mejor.",
-    "He soñado que una magdalena me despedía. Con razón, encima."
+    "He soñado que una magdalena me despedía. Con razón, encima.",
+    "Si te sobra algo de la última salida, enséñamelo. Pago al momento.",
+    "Entre jugadores también se comercia: lo que tú no quieres, otro lo busca.",
+    "Las monedas guardadas no crían. Las magdalenas tampoco, pero alegran más."
    ],
    "manana": ["¡Recién salido del horno! El pan, digo. Yo salí hace horas."],
+   "tienda": ["Te doy la bienvenida al mercado.", "Hoy hay buen género.", "Pasa y mira sin prisa.", "Todo recién colocado.", "Compro lo que te sobre.", "Precio justo, para ti y para mí.", "¿Qué te llevas hoy?", "Aquí nada se tira: se vende.", "El pan, siempre del día.", "Cuento las monedas dos veces.", "Lo bueno se acaba pronto.", "Conchi, la masa madre, te saluda."],
    "noche": ["A estas horas la masa descansa y yo la miro con envidia."],
    "lluvia": ["Con humedad el pan se pone tierno. Yo también, no te creas."],
    "finde": ["El fin de semana hago roscos. Con agujero, como la semana."],

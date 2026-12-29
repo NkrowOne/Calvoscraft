@@ -3,6 +3,7 @@ package gg.calvos.craft.ciudad;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import gg.calvos.craft.juego.Mercado;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,12 +20,16 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Los vecinos que pasean por la ciudad. Quiénes son y qué dicen está en calvoscraft/vecinos.json; su aspecto sale de herramientas/generar_vecinos.py. */
+/** Los vecinos que pasean por la ciudad, y Candela, que atiende el mercado. Quiénes son y qué dicen está en calvoscraft/vecinos.json; su aspecto sale de herramientas/generar_vecinos.py. */
 public final class Vecinos {
 	private static final int VISTA = 72;
 	private static final double SE_PARA = 2.6;
 	/** Lo que avanzan cada dos tics, en puntos de la ruta, que están a medio bloque. */
 	private static final double PASO = 0.34;
+	private static final String TENDERA = "candela";
+	/** Desde dónde atiende a quien se acerca a su puesto. */
+	private static final double ATIENDE = 5;
+	private static final double PECHO = 1.02;
 	private static final int ENTRE_CHARLAS = 4 * 60 * 20;
 	private static final double SE_OYE = 9;
 
@@ -34,6 +39,8 @@ public final class Vecinos {
 	private static final class Vecino {
 		final Charla.Repertorio voz;
 		final double[][] ruta;
+		/** Sitio fijo (x, y, z y giro) de quien atiende un puesto; null si pasea. */
+		final double[] puesto;
 		double en;
 		double x;
 		double y;
@@ -44,14 +51,22 @@ public final class Vecinos {
 		Adorno.Muneco sencillo;
 		int quieto;
 
-		Vecino(Charla.Repertorio voz, double[][] ruta, double en) {
+		Vecino(Charla.Repertorio voz, double[][] ruta, double en, double[] puesto) {
 			this.voz = voz;
 			this.ruta = ruta;
+			this.puesto = puesto;
 			this.en = en;
 			this.colocar();
 		}
 
 		void colocar() {
+			if (this.puesto != null) {
+				this.x = this.puesto[0];
+				this.y = this.puesto[1];
+				this.z = this.puesto[2];
+				this.giro = (float) this.puesto[3];
+				return;
+			}
 			int i = (int) this.en;
 			double[] a = this.ruta[i];
 			double[] b = this.ruta[(i + 1) % this.ruta.length];
@@ -128,7 +143,7 @@ public final class Vecinos {
 		for (var e : datos.getAsJsonArray("vecinos")) {
 			Charla.Repertorio r = gson.fromJson(e, Charla.Repertorio.class);
 			double[][] ruta = andable(gson.fromJson(paseos.get(r.ruta), double[][].class));
-			Vecino v = new Vecino(r, ruta, nivel.getRandom().nextInt(ruta.length));
+			Vecino v = new Vecino(r, ruta, nivel.getRandom().nextInt(ruta.length), r.id.equals(TENDERA) ? puesto() : null);
 			VECINOS.add(v);
 			porId.put(r.id, v);
 		}
@@ -139,6 +154,22 @@ public final class Vecinos {
 			}
 			CHARLAS.computeIfAbsent(pareja(l.get(0).quien, l.get(1).quien), k -> new ArrayList<>()).add(l);
 		}
+	}
+
+	/** El sitio de Candela en el mercado; null si la ciudad aún no lo tiene. */
+	private static double[] puesto() {
+		JsonObject m = Boceto.DATOS.getAsJsonObject("mercado");
+		return m == null ? null : new double[] {m.get("x").getAsDouble(), m.get("y").getAsDouble(), m.get("z").getAsDouble(), m.get("giro").getAsDouble()};
+	}
+
+	/** Algo corto de Candela, para la cabecera del menú del mercado. */
+	public static String fraseTienda(ServerPlayer j) {
+		for (Vecino v : VECINOS) {
+			if (v.voz.tienda != null) {
+				return Charla.una(v.voz.tienda, j.getRandom());
+			}
+		}
+		return "";
 	}
 
 	/** Algunas rutas trepan de golpe a la fuente o a un bordillo alto: de esas se usa el trozo llano más largo, de ida y vuelta. */
@@ -248,7 +279,7 @@ public final class Vecinos {
 			return;
 		}
 		ServerPlayer cerca = null;
-		double menor = SE_PARA * SE_PARA;
+		double menor = v.puesto != null ? ATIENDE * ATIENDE : SE_PARA * SE_PARA;
 		for (ServerPlayer j : nivel.players()) {
 			double d = j.distanceToSqr(v.x, v.y, v.z);
 			if (d < menor && !j.isSpectator()) {
@@ -262,6 +293,11 @@ public final class Vecinos {
 			if (t % 20 == 0 && v.quieto <= t) {
 				saludar(nivel, v, cerca, t);
 			}
+			return;
+		}
+		if (v.puesto != null) {
+			v.colocar();
+			v.aplicar();
 			return;
 		}
 		if (v.quieto > t) {
@@ -282,6 +318,14 @@ public final class Vecinos {
 		if (t - SALUDOS.getOrDefault(clave, -ENTRE_CHARLAS) < ENTRE_CHARLAS) {
 			return;
 		}
+		if (v.puesto != null) {
+			// Al hacerle clic abre la tienda, así que su historia la cuenta al llegar.
+			if (j.containerMenu == j.inventoryMenu) {
+				SALUDOS.put(clave, t);
+				decir(nivel, v, Charla.responder(j, v.voz), j, t);
+			}
+			return;
+		}
 		SALUDOS.put(clave, t);
 		if (nivel.getRandom().nextInt(3) > 0) {
 			decir(nivel, v, Charla.conoce(j, v.voz) ? Charla.comentar(j, v.voz) : Charla.rellenar(v.voz.hola, j), j, t);
@@ -289,7 +333,13 @@ public final class Vecinos {
 	}
 
 	private static void decir(ServerLevel nivel, Vecino v, String frase, ServerPlayer para, int t) {
-		Bocadillo.decir(nivel, v.voz, v.x, v.y, v.z, frase, para);
+		if (para != null) {
+			// Delante y por debajo de la cara: tan de cerca, encima de la cabeza se saldría de la pantalla o lo taparía un toldo.
+			double a = Math.toRadians(v.giro);
+			Bocadillo.decir(nivel, v.voz, v.x - 0.75 * Math.sin(a), v.y + PECHO - v.voz.alto, v.z + 0.75 * Math.cos(a), frase, para);
+		} else {
+			Bocadillo.decir(nivel, v.voz, v.x, v.y, v.z, frase, para);
+		}
 		v.quieto = t + Bocadillo.duracion(frase);
 	}
 
@@ -305,8 +355,13 @@ public final class Vecinos {
 				EN_MARCHA.removeIf(c -> c.participa(v));
 				v.mirarA(j.getX(), j.getZ());
 				v.aplicar();
-				SALUDOS.put(v.voz.id + j.getUUID(), t);
-				decir(nivel, v, Charla.responder(j, v.voz), j, t);
+				if (v.puesto != null) {
+					Bocadillo.callar(v.voz.id, j);
+					Mercado.abrir(j);
+				} else {
+					SALUDOS.put(v.voz.id + j.getUUID(), t);
+					decir(nivel, v, Charla.responder(j, v.voz), j, t);
+				}
 				Bocadillo.sonido(j, e, SoundEvents.VILLAGER_AMBIENT, 0.35F, 0.85F + VECINOS.indexOf(v) * 0.045F);
 				return;
 			}
