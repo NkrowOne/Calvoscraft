@@ -1,6 +1,6 @@
 # Paquete para jugadores
 
-Es opcional: se puede entrar a `calvos.gg` con Minecraft normal. Añade voz, gestos, mapa, recetas y mejor rendimiento.
+Es opcional: se puede entrar a `minecraft.calvos.gg` con Minecraft normal. Añade voz, gestos, mapa, recetas y mejor rendimiento.
 
 ## Crearlo
 

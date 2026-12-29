@@ -38,9 +38,10 @@ async function mirar() {
   } catch {
     return;
   }
-  estado.classList.toggle('si', e.enLinea);
-  estado.classList.toggle('no', !e.enLinea);
-  const nuevo = e.enLinea ? `${e.jugadores}/${e.maximo} jugando` : 'Apagado ahora';
+  // Si no se sabe (null), no se dice nada.
+  estado.classList.toggle('si', e.enLinea === true);
+  estado.classList.toggle('no', e.enLinea === false);
+  const nuevo = e.enLinea ? `${e.jugadores}/${e.maximo} jugando` : e.enLinea === false ? 'Apagado ahora' : '';
   if (texto.textContent !== nuevo) texto.textContent = nuevo;
 }
 mirar();

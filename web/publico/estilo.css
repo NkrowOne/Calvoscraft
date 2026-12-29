@@ -68,22 +68,22 @@ section { scroll-margin-top: 1.5rem; }
 
 /* La fila de la lista multijugador, tal cual se ve en el juego */
 .servidor {
-  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .9rem 1.1rem; max-width: 41rem; padding: .7rem;
-  background: rgb(5 11 26 / .88); border: 2px solid #c9d3e6;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .3rem 1.1rem; max-width: 41rem; padding: .8rem;
+  background: rgb(5 11 26 / .88); border: 2px solid #c9d3e6; container-type: inline-size;
 }
-.servidor > img { width: 4.25rem; image-rendering: pixelated; }
+.servidor > img { grid-row: 1 / 3; width: 4.25rem; image-rendering: pixelated; }
 .nombre { min-width: 0; line-height: 1.2; }
+.nombre:not(:has(+ .si, + .no)) { grid-row: 1 / 3; }
 .nombre span { display: block; color: var(--suave); font-size: .9rem; }
-.nombre strong { font: 750 clamp(1.7rem, 3vw, 2.15rem)/1.15 var(--titulos); letter-spacing: -.02em; user-select: all; }
-.estado { display: grid; justify-items: end; gap: .3rem; font-size: .92rem; font-weight: 700; line-height: 1.2; text-align: right; color: var(--suave); }
+.nombre strong { display: block; font: 750 clamp(1.15rem, 5.4cqi, 2.15rem)/1.15 var(--titulos); letter-spacing: -.02em; overflow-wrap: anywhere; user-select: all; }
+.estado { display: none; grid-column: 2; align-items: center; gap: .5rem; font-size: .92rem; font-weight: 700; line-height: 1.2; color: var(--suave); }
+.estado.si, .estado.no { display: flex; }
 .barras { display: flex; align-items: flex-end; gap: 2px; height: 1rem; }
 .barras i { width: 4px; background: #3a4a68; }
 .barras i:nth-child(1) { height: 20%; } .barras i:nth-child(2) { height: 40%; } .barras i:nth-child(3) { height: 60%; } .barras i:nth-child(4) { height: 80%; } .barras i:nth-child(5) { height: 100%; }
 .estado.si { color: var(--texto); }
 .estado.si .barras i { background: #5fd36a; }
-.estado.no .barras { position: relative; }
-.estado.no .barras::after { content: "×"; position: absolute; inset: -.35rem 0 0; text-align: center; font: 800 1.5rem/1 var(--titulos); color: var(--rosa); }
-.servidor .boton { min-width: 7.4rem; }
+.servidor .boton { grid-area: 1 / 3 / 3; min-width: 7.4rem; }
 .esquina { position: absolute; left: var(--lado); bottom: 1.1rem; font-size: .9rem; font-weight: 700; color: var(--texto); text-shadow: 0 1px 6px var(--noche); }
 
 /* --- Entrar --- */
@@ -206,9 +206,10 @@ footer .menor a { color: inherit; }
   .titulo h1 img { width: 100%; }
   .mc { height: 10.5rem; }
   .titulo > p { margin: 1.1rem 0 1.4rem; }
-  .servidor { grid-template-columns: auto 1fr auto; }
+  .servidor { grid-template-columns: auto minmax(0, 1fr); }
   .servidor > img { width: 3.4rem; }
-  .servidor .boton { grid-column: 1 / -1; }
+  .nombre strong { font-size: clamp(1.1rem, 7cqi, 2rem); }
+  .servidor .boton { grid-area: 3 / 1 / 4 / -1; margin-top: .5rem; }
 
   .pasos { grid-template-columns: 1fr; gap: 2.6rem; }
   .avisos { grid-template-columns: 1fr; }
@@ -237,8 +238,6 @@ footer .menor a { color: inherit; }
 
 @media (max-width: 350px) {
   .menu { gap: .8rem; font-size: .84rem; }
-  .servidor { grid-template-columns: 1fr auto; }
-  .servidor > img { display: none; }
   .bedrock { padding: 1.2rem 1rem; }
   .bedrock .boton { padding-inline: .9rem; }
   .tamanos img:nth-child(1) { width: 3.5rem; } .tamanos img:nth-child(2) { width: 5.25rem; } .tamanos img:nth-child(3) { width: 7rem; }

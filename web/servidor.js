@@ -4,16 +4,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
-const { crearEstado } = require('./estado');
+const { candidatas, crearEstado } = require('./estado');
 
 const PUBLICO = path.join(__dirname, 'publico');
 const FOTOS = path.join(PUBLICO, 'fotos');
 const DESCARGAS = process.env.DESCARGAS || path.join(__dirname, 'descargas');
 
 const PUERTO = Number(process.env.PORT) || 8080;
-const DIRECCION = process.env.DIRECCION || 'calvos.gg';
+const DIRECCION = process.env.DIRECCION || 'minecraft.calvos.gg';
 const DISCORD = process.env.DISCORD_URL || 'https://discord.gg/Calvos';
-const estado = crearEstado(process.env.MC_DIRECCION || DIRECCION);
+const estado = crearEstado(candidatas(DIRECCION, process.env.MC_DIRECCION));
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -107,7 +107,7 @@ function componer(fotos) {
     BEDROCK_PUERTO: escapar(process.env.BEDROCK_PUERTO || '19132'),
     PAQUETE: escapar(paquete?.paquete || ''),
     MEGAS: escapar(paquete?.megas || ''),
-    WEB: escapar((process.env.WEB_URL || 'https://craft.calvos.gg').replace(/\/+$/, '')),
+    WEB: escapar((process.env.WEB_URL || 'https://minecraft.calvos.gg').replace(/\/+$/, '')),
     N_FOTOS: Math.min(fotos.length, 5),
     FOTOS: galeria(fotos),
   };
@@ -195,7 +195,10 @@ const servidor = http.createServer(async (req, res) => {
   noEsta(req, res);
 });
 
-servidor.listen(PUERTO, () => console.log(`Web de CalvosCraft en el puerto ${PUERTO}`));
+servidor.listen(PUERTO, () => {
+  console.log(`Web de CalvosCraft en el puerto ${PUERTO}`);
+  estado(); // así la primera visita ya lo encuentra sabido
+});
 for (const s of ['SIGTERM', 'SIGINT']) {
   process.on(s, () => {
     servidor.close(() => process.exit(0));

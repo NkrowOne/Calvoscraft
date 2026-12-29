@@ -6,37 +6,62 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { crearEstado } = require('../estado');
+const { candidatas, crearEstado, puertasDeEnlace } = require('../estado');
 const { crear } = require('./servidor_falso');
 
 const escuchar = (s) => new Promise((bien) => s.listen(0, '127.0.0.1', () => bien(s.address().port)));
+
+const parado = (s) => new Promise((bien) => s.close(bien));
 
 test('estado: servidor encendido, también si la respuesta llega a trozos', async () => {
   for (const trozos of [false, true]) {
     const s = crear(4, 10, trozos);
     const puerto = await escuchar(s);
-    assert.deepEqual(await crearEstado(`127.0.0.1:${puerto}`)(), { enLinea: true, jugadores: 4, maximo: 10 });
+    assert.deepEqual(await crearEstado([`127.0.0.1:${puerto}`])(), { enLinea: true, jugadores: 4, maximo: 10 });
     s.close();
   }
 });
 
-test('estado: apagado, mudo o con basura no rompe nada', async () => {
+test('estado: si nadie contesta bien no se sabe, y no se dice apagado', async () => {
   const mudo = net.createServer(() => {});
   const basura = net.createServer((s) => { s.on('error', () => {}); s.end(Buffer.from([5, 0, 3, 123, 123, 123])); });
   const enorme = net.createServer((s) => { s.on('error', () => {}); s.write(Buffer.from([255, 255, 255, 255, 7])); });
   for (const s of [mudo, basura, enorme]) {
-    const puerto = await escuchar(s);
-    assert.deepEqual(await crearEstado(`127.0.0.1:${puerto}`, { espera: 200 })(), { enLinea: false });
+    const estado = crearEstado([`127.0.0.1:${await escuchar(s)}`, '127.0.0.1:1', 'no.existe.invalid:25565'], { espera: 200, cache: 0 });
+    for (let i = 0; i < 3; i++) assert.deepEqual(await estado(), { enLinea: null });
     s.close();
   }
-  assert.deepEqual(await crearEstado('127.0.0.1:1')(), { enLinea: false });
+});
+
+test('estado: manda el orden de la lista, y si deja de contestar se busca otra', async () => {
+  const [primera, segunda] = [crear(1), crear(2)];
+  const mudo = net.createServer(() => {});
+  const lista = [mudo, primera, segunda];
+  const estado = crearEstado(await Promise.all(lista.map(async (s) => `127.0.0.1:${await escuchar(s)}`)), { espera: 200, cache: 0 });
+  assert.equal((await estado()).jugadores, 1);
+  await parado(primera);
+  assert.equal((await estado()).jugadores, 2);
+  await parado(segunda);
+  assert.equal((await estado()).enLinea, true, 'un fallo suelto no cuenta');
+  assert.equal((await estado()).enLinea, false);
+  mudo.close();
+});
+
+test('estado: puertas de enlace del contenedor y lista sin repetir', () => {
+  const rutas = path.join(os.tmpdir(), `rutas-${process.pid}`);
+  fs.writeFileSync(rutas, 'Iface\tDestination\tGateway\neth0\t00000000\t010012AC\t0003\neth0\t000012AC\t00000000\t0001\n');
+  const red = (address, netmask, internal = false) => [{ family: 'IPv4', address, netmask, internal }];
+  assert.deepEqual(puertasDeEnlace(rutas, { lo: red('127.0.0.1', '255.0.0.0', true), eth0: red('172.18.0.5', '255.255.0.0'), eth1: red('10.0.9.7', '255.255.255.0') }), ['172.18.0.1', '10.0.9.1']);
+  fs.rmSync(rutas);
+  assert.deepEqual(candidatas('juego.es', 'dentro:1').slice(0, 2), ['dentro:1', 'juego.es']);
+  assert.equal(candidatas('juego.es')[0], 'juego.es');
 });
 
 test('estado: muchas visitas a la vez son una sola pregunta', async () => {
   let preguntas = 0;
   const s = crear();
   s.on('connection', () => preguntas++);
-  const estado = crearEstado(`127.0.0.1:${await escuchar(s)}`);
+  const estado = crearEstado([`127.0.0.1:${await escuchar(s)}`]);
   await Promise.all(Array.from({ length: 50 }, estado));
   await estado();
   assert.equal(preguntas, 1);

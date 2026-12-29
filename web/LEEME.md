@@ -18,8 +18,8 @@ La imagen compila el mod, crea el modpack y prepara el instalador de Windows. No
 | Variable | De serie | Para qué |
 |---|---|---|
 | `PORT` | `8080` | Puerto de la web |
-| `DIRECCION` | `calvos.gg` | Dirección que se enseña y se copia |
-| `MC_DIRECCION` | la misma | Dónde preguntar si el servidor está en línea (`host` o `host:puerto`) |
+| `DIRECCION` | `minecraft.calvos.gg` | Dirección que se enseña y se copia |
+| `MC_DIRECCION` | se busca sola | Solo si la web no encuentra el servidor: dónde preguntar si está en línea (`host` o `host:puerto`) |
 | `WEB_URL` | la de cada visita | Dirección pública fija de la web, p. ej. `https://craft.calvos.gg` |
 | `DISCORD_URL` | `https://discord.gg/Calvos` | Enlace a Discord |
 | `BEDROCK_DIRECCION` | vacía | Si se pone, aparece el bloque de móvil y consola |
