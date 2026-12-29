@@ -365,7 +365,7 @@ public final class Proteccion {
 		if (victima instanceof ServerPlayer) {
 			if (autor instanceof Player && autor != victima && (victimaDentro || ciudad(autor))) {
 				if (autor instanceof ServerPlayer sp) {
-					sp.sendSystemMessage(Avisos.alerta("&cEn la ciudad no hay PvP. Solo se puede combatir fuera de la muralla."), true);
+					sp.sendSystemMessage(Texto.de("&cEn la ciudad no hay PvP. Solo se puede combatir fuera de la muralla."), true);
 				}
 				return false;
 			}
