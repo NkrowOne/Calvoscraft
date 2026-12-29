@@ -12,7 +12,8 @@
     "WailaConfigGeneralMixin",
     "ModNameProviderMixin",
     "ModIdHelperMixin",
-    "RecipeBookmarkElementMixin"
+    "RecipeBookmarkElementMixin",
+    "HealthElementMixin"
   ],
   "server": [
     "AbstractProviderMixin",
