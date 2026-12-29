@@ -28,7 +28,7 @@ public final class Tumbas {
 		return estado.hasProperty(BlockStateProperties.ROTATION_16) && BuiltInRegistries.BLOCK.getKey(estado.getBlock()).getNamespace().equals("universal_graves");
 	}
 
-	/** El bloque que Geyser convierte en lápida, o null si no es de Bedrock: en Java la tumba se ve como siempre. */
+	/** El bloque que Geyser convierte en lápida, o null si no es de Bedrock: en Java la lápida es una figura del propio mod de tumbas. */
 	public static BlockState disfraz(BlockState tumba, PacketContext quien) {
 		var perfil = quien.get(PacketContext.GAME_PROFILE);
 		if (perfil == null || perfil.id().getMostSignificantBits() != 0) {

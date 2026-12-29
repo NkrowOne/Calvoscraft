@@ -93,6 +93,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | El fondo redondeado de nombres, frases y avisos flotantes (todo letrero nuevo debe usarlo) | `mod/.../ciudad/Globo.java` y `herramientas/generar_globos.py` (comparten medidas) |
 | La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
 | Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
+| La tumba: lápida, cabeza y texto flotante | `herramientas/generar_tumba.py` (dibujo, colocación y texto, para Java y Bedrock) y `mod/.../ciudad/Tumbas.java` (Bedrock); el paquete de gráficos de Bedrock es `servidor/bedrock/` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
