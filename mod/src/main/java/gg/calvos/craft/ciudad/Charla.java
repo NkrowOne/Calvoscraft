@@ -206,5 +206,6 @@ public final class Charla {
 	static void olvidar(UUID id) {
 		DICHAS.remove(id);
 		CAIDAS.remove(id);
+		Bocadillo.olvidar(id);
 	}
 }

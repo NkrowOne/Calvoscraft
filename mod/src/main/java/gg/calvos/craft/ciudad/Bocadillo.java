@@ -1,7 +1,10 @@
 package gg.calvos.craft.ciudad;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -25,6 +28,13 @@ final class Bocadillo {
 	}
 
 	private static final List<Vivo> VIVOS = new ArrayList<>();
+	/** Lo que tarda un personaje en volver a decirle algo al mismo jugador. */
+	private static final int ENTRE_FRASES = 5 * 20;
+	/** Con el botón pulsado, el juego repite el clic varias veces por segundo. */
+	private static final int REPITE = 10;
+	/** Cuándo le habló cada personaje, y cuándo hizo clic por última vez. */
+	private static final Map<UUID, Map<String, Integer>> DICHO = new HashMap<>();
+	private static final Map<UUID, Integer> CLIC = new HashMap<>();
 
 	private Bocadillo() {
 	}
@@ -33,9 +43,28 @@ final class Bocadillo {
 		return Math.max(60, 36 + frase.length() * 3 / 2);
 	}
 
+	/** Un clic en un personaje. @return si es el mismo de antes, que sigue pulsado: entonces no cuenta */
+	static boolean pulsado(ServerPlayer j) {
+		int t = j.level().getServer().getTickCount();
+		Integer antes = CLIC.put(j.getUUID(), t);
+		return antes != null && t - antes <= REPITE;
+	}
+
+	/** Si le ha hablado hace tan poco que todavía no le dice nada más. */
+	static boolean espera(String quien, ServerPlayer j) {
+		Integer antes = DICHO.getOrDefault(j.getUUID(), Map.of()).get(quien);
+		return antes != null && j.level().getServer().getTickCount() - antes < ENTRE_FRASES;
+	}
+
+	static void olvidar(UUID id) {
+		DICHO.remove(id);
+		CLIC.remove(id);
+	}
+
 	/** @param x dónde tiene los pies quien habla */
 	static void decir(ServerLevel nivel, Charla.Repertorio quien, double x, double y, double z, String frase, ServerPlayer para) {
 		callar(quien.id, para);
+		DICHO.computeIfAbsent(para.getUUID(), k -> new HashMap<>()).put(quien.id, nivel.getServer().getTickCount());
 		double dx = para.getX() - x, dz = para.getZ() - z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
 		double cerca = Math.min(DELANTE, lejos / 2);
 		Globo g = Globo.frase(nivel, frase, (float) Math.clamp(lejos * TAMANO, MENOR, MAYOR), j -> j == para);
@@ -69,6 +98,8 @@ final class Bocadillo {
 
 	static void limpiar() {
 		VIVOS.clear();
+		DICHO.clear();
+		CLIC.clear();
 	}
 
 	/** Un sonido que solo oye ese jugador. */
