@@ -387,7 +387,7 @@ public final class Calvomatica {
 			dar(t);
 		} else if (n > ENSENA) {
 			r.brillar(n - ENSENA, t.premio.rareza());
-			melodia(nivel, t.premio.rareza(), n - ENSENA);
+			melodia(nivel, t.premio.rareza(), n - ENSENA - 1);
 			if (t.premio.rareza() == Premios.Rareza.CALVA) {
 				if (n % 3 == 0) {
 					// Llueve oro sobre quien ha tirado.
