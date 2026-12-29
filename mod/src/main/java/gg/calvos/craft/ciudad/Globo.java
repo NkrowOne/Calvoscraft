@@ -86,6 +86,11 @@ public final class Globo {
 		return new Globo(nivel, List.of(texto.split("\n")), Texto.de(texto), tamano, 0, false, ve, true);
 	}
 
+	/** Un signo encima del nombre de alguien, que ven solo algunos. @param sube lo que se separa de quien lo lleva */
+	static Globo senal(ServerLevel nivel, String signo, float tamano, Predicate<ServerPlayer> ve, float sube) {
+		return new Globo(nivel, List.of(signo), Texto.de(signo), tamano, sube, true, ve, true);
+	}
+
 	List<Adorno.Letrero> piezas() {
 		return this.letreros;
 	}

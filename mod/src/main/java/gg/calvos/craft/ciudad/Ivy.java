@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.MenuIvy;
+import gg.calvos.craft.juego.Misiones;
+import gg.calvos.craft.juego.Seguimiento;
 import gg.calvos.craft.juego.Sesion;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
@@ -712,6 +714,10 @@ public final class Ivy {
 		}
 	}
 
+	static Vec3 donde() {
+		return PIEZAS.isEmpty() ? new Vec3(x, y, z) : new Vec3(px, y, pz);
+	}
+
 	/** Clic sobre ella. */
 	public static void hablar(ServerPlayer jugador) {
 		int t = jugador.level().getServer().getTickCount();
@@ -727,6 +733,12 @@ public final class Ivy {
 			}
 		}
 		Bocadillo.callar(voz.id, jugador);
+		Seguimiento.saludarIvy(jugador);
+		String mision = Misiones.hablar(jugador, voz.id, true, true);
+		if (mision != null) {
+			decir(jugador, Charla.rellenar(mision, jugador));
+			return;
+		}
 		MenuIvy.abrir(jugador);
 		if (nivel != null && !PIEZAS.isEmpty()) {
 			decir(jugador, Charla.responder(jugador, voz));

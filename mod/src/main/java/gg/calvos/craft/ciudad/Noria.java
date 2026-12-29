@@ -99,6 +99,10 @@ public final class Noria {
 	private Noria() {
 	}
 
+	static boolean montado(UUID id) {
+		return VIAJES.containsKey(id);
+	}
+
 	static void preparar(JsonArray norias) {
 		RUEDAS.clear();
 		for (JsonElement e : norias) {

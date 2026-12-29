@@ -80,7 +80,7 @@ public final class Encargos {
 		};
 	}
 
-	private static int plantados(ServerPlayer j) {
+	static int plantados(ServerPlayer j) {
 		return BROTES.stream().mapToInt(i -> j.getStats().getValue(Stats.ITEM_USED, i)).sum();
 	}
 

@@ -30,6 +30,7 @@ import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -179,6 +180,12 @@ public final class Vida {
 	/** Los giros viajan en 256 partes de vuelta: tres por ciclo es exacto y no da tirones. */
 	private static float rumbo(int ciclo) {
 		return ciclo * 3 % 256 * 360 / 256F;
+	}
+
+	/** Dónde la ve el cliente en este instante. */
+	static Vec3 avioneta(int t) {
+		double a = Math.toRadians(rumbo(t / CICLO) + t % CICLO / (double) CICLO * 3 * 360 / 256);
+		return new Vec3(0.5 + 78 * Math.cos(a), 158, 0.5 + 78 * Math.sin(a));
 	}
 
 	private static void girar(ServerLevel nivel, double x, double y, double z, Supplier<Display> crear, Transformation forma) {

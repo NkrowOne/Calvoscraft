@@ -1,0 +1,397 @@
+package gg.calvos.craft.juego;
+
+import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Lugares;
+import gg.calvos.craft.ciudad.Vecinos;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+/** Los menús de las misiones: el de cada vecino y la libreta que las reúne todas. El dibujo sale de herramientas/generar_menu_misiones.py. */
+final class MenuMisiones {
+	private static final Lamina LAMINA = new Lamina("menu_misiones.json", "misiones");
+	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, APAGADO = 0x66779F, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608, SALUDO = 0xEFF4FF;
+	/** Hasta dónde llega la voz: más lejos solo se consulta. */
+	private static final double A_MANO = 7;
+	private static final String[] MODOS = {"cuando cambia algo", "siempre visible", "oculto"};
+
+	private MenuMisiones() {
+	}
+
+	static int tinte(String vecino) {
+		return LAMINA.datos.getAsJsonObject("tintes").get(vecino).getAsInt();
+	}
+
+	static void abrir(ServerPlayer j, String vecino) {
+		Mision m = new Mision(j, vecino);
+		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.titulo(m.saludo())));
+	}
+
+	static void libreta(ServerPlayer j) {
+		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), Libreta.titulo(j)));
+	}
+
+	private static String arte(String clave) {
+		return LAMINA.datos.get(clave).getAsString();
+	}
+
+	private static MutableComponent cabecera(ServerPlayer j, int tinte, int x, String frase) {
+		String monedas = String.valueOf(Parcelas.cuenta(j.getUUID()).monedas);
+		MutableComponent t = Component.empty()
+			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cabecera"), tinte)).append(LAMINA.pieza(arte("monedero")))
+			.append(LAMINA.centrar("mision_monedas", 8, 155, monedas, CLARO));
+		List<String> l = LAMINA.partir(frase, 6.6, x == 45 ? 126 : 138);
+		for (int i = 0; i < Math.min(2, l.size()); i++) {
+			t.append(LAMINA.escribir("mision_frase" + (l.size() > 1 ? i : ""), 6.6, x, l.get(i), SALUDO));
+		}
+		return t;
+	}
+
+	/** Una línea de lo que hay que hacer. */
+	private record Fila(int marca, String que, String cuenta) {
+	}
+
+	/** Las partes ya descubiertas y lo que hay que llevar. */
+	private static List<Fila> filas(ServerPlayer j, String vecino) {
+		UUID id = j.getUUID();
+		boolean mia = vecino.equals(Misiones.activa(id));
+		int van = mia ? Parcelas.cuenta(id).paso : 0;
+		Misiones.Capitulo c = Misiones.capitulo(id, vecino);
+		List<Fila> l = new ArrayList<>();
+		for (int i = 0; i < c.pasos.size(); i++) {
+			Misiones.Paso p = c.pasos.get(i);
+			String cuenta = p.n < 2 ? "" : i == van && mia ? Misiones.llevo(j) + " de " + p.n + p.unidad : p.n + (p.unidad.isEmpty() && !p.es("cuenta") ? " s" : p.unidad);
+			l.add(i > van ? new Fila(0, "Por descubrir", "") : new Fila(i < van ? 2 : 1, p.que, i < van ? "" : p.conPrisa() ? p.segundos + " s" : cuenta));
+		}
+		for (Misiones.Entrega e : c.entrega) {
+			int tiene = Math.min(e.n, e.tiene(j));
+			l.add(new Fila(tiene >= e.n ? 2 : van < c.pasos.size() ? 0 : 1, e.que, tiene + " de " + e.n));
+		}
+		return l;
+	}
+
+	// --- La de un vecino ---------------------------------------------------------------------------------
+
+	private static final class Mision {
+		private final ServerPlayer j;
+		private final UUID id;
+		private final String vecino;
+		private final Misiones.Historia historia;
+		/** Ya ha hecho un clic en dejarla. */
+		private boolean seguro;
+
+		Mision(ServerPlayer j, String vecino) {
+			this.j = j;
+			this.id = j.getUUID();
+			this.vecino = vecino;
+			this.historia = Misiones.historia(vecino);
+		}
+
+		Botones botones(int id, Inventory inventario) {
+			return new Botones(id, inventario, this);
+		}
+
+		boolean aMano() {
+			Vec3 p = Lugares.quien(this.vecino);
+			return p != null && Proteccion.ciudad(this.j) && p.distanceToSqr(this.j.position()) < A_MANO * A_MANO;
+		}
+
+		Misiones.Estado estado() {
+			return Misiones.estado(this.j, this.vecino);
+		}
+
+		/** La pregunta que hace, si es lo que toca y se le tiene delante. */
+		Misiones.Paso pregunta() {
+			Misiones.Paso p = this.vecino.equals(Misiones.activa(this.id)) && this.aMano() ? Misiones.paso(this.id) : null;
+			return p != null && p.es("adivina") ? p : null;
+		}
+
+		/** Barajadas, pero siempre igual para el mismo jugador: si no, saltarían de sitio al fallar. */
+		List<Integer> orden(Misiones.Paso p) {
+			List<Integer> l = new ArrayList<>(List.of(0, 1, 2));
+			Collections.shuffle(l, new Random(this.id.hashCode() * 31L + p.pregunta.hashCode()));
+			return l;
+		}
+
+		String saludo() {
+			return switch (this.estado()) {
+				case DISPONIBLE -> this.historia.ofrece;
+				case LISTA -> this.historia.lista;
+				default -> this.historia.espera;
+			};
+		}
+
+		Component titulo(String frase) {
+			if (!PaqueteRecursos.tiene(this.j)) {
+				return Texto.de("&0&l" + Vecinos.nombre(this.vecino));
+			}
+			Misiones.Capitulo c = Misiones.capitulo(this.id, this.vecino);
+			Misiones.Paso p = this.pregunta();
+			MutableComponent t = cabecera(this.j, tinte(this.vecino), 45, frase)
+				.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(this.vecino).getAsString()))
+				.append(LAMINA.escribir("mision_nombre", 8.6, 45, Vecinos.nombre(this.vecino), CLARO))
+				.append(LAMINA.pieza(arte(p != null ? "opciones" : "tarjetas")))
+				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capitulos").get(Misiones.hechos(this.id, this.vecino)).getAsString()))
+				.append(LAMINA.escribir("mision_titulo", 8.6, 12, c.titulo, CLARO));
+			List<String> pide = LAMINA.partir(p != null ? p.pregunta : c.pide, 6.4, 152);
+			for (int i = 0; i < Math.min(2, pide.size()); i++) {
+				t.append(LAMINA.escribir("mision_texto" + i, 6.4, 12, pide.get(i), p != null ? CLARO : SUAVE));
+			}
+			if (p != null) {
+				List<Integer> orden = this.orden(p);
+				for (int i = 0; i < 3; i++) {
+					t.append(LAMINA.escribir("mision_opcion" + i, 7, 24, p.opciones.get(orden.get(i)), CLARO));
+				}
+				return t;
+			}
+			List<Fila> filas = filas(this.j, this.vecino);
+			for (int i = 0; i < Math.min(3, filas.size()); i++) {
+				Fila f = filas.get(i);
+				int color = f.marca == 2 ? VERDE : f.marca == 1 ? CLARO : APAGADO;
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("marcas").get(i).getAsJsonArray().get(f.marca).getAsString()))
+					.append(LAMINA.escribir("mision_fila" + i, 6.4, 20, f.que, color))
+					.append(LAMINA.escribir("mision_fila" + i, 6.4, 165 - LAMINA.ancho(f.cuenta, 6.4), f.cuenta, f.marca == 1 ? ORO : color));
+			}
+			Orden o = this.orden();
+			return t.append(LAMINA.pieza(arte("pago")))
+				.append(LAMINA.escribir("mision_pago", 7, 22, Misiones.paga(this.id, this.vecino) + (this.ultima() ? " + gorro" : " mon."), ORO))
+				.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("botones").get(o.dibujo).getAsString()))
+				.append(LAMINA.centrar("mision_boton", 8, 116.2, o.texto, o.dibujo.equals("dejar") ? SUAVE : o.dibujo.equals("seguro") ? CLARO : TINTA));
+		}
+
+		boolean ultima() {
+			return Misiones.hechos(this.id, this.vecino) == this.historia.capitulos.size() - 1;
+		}
+
+		/** El botón de abajo: siempre hay uno solo. */
+		record Orden(String dibujo, String texto, Item icono, Consumer<Botones> accion) {
+		}
+
+		Orden orden() {
+			boolean aMano = this.aMano();
+			switch (this.estado()) {
+				case DISPONIBLE -> {
+					return aMano ? new Orden("aceptar", "Aceptar", Items.EMERALD, b -> {
+						if (Misiones.aceptar(this.j, this.vecino)) {
+							b.seguir(Misiones.segundos(this.j) > 0 ? "" : this.historia.espera);
+						}
+					}) : new Orden("dejar", "Habla con " + this.historia.corto, Items.COMPASS, b -> b.buscar());
+				}
+				case LISTA -> {
+					return aMano ? new Orden("entregar", Misiones.capitulo(this.id, this.vecino).entrega.isEmpty() ? "Completar" : "Entregar", Items.CHEST, b -> {
+						if (!Misiones.entregar(this.j)) {
+							b.seguir(this.historia.espera);
+						}
+					}) : new Orden("dejar", "Vuelve con " + this.historia.corto, Items.COMPASS, b -> b.buscar());
+				}
+				default -> {
+					if (aMano && Misiones.parado(this.j)) {
+						return new Orden("aceptar", "Empezar", Items.CLOCK, b -> {
+							Misiones.correr(this.j);
+							b.seguir("");
+						});
+					}
+					return this.seguro ? new Orden("seguro", "Sí, dejarla", Items.BARRIER, b -> {
+						Misiones.dejar(this.j);
+						b.irse(MenuMisiones::libreta);
+					}) : new Orden("dejar", "Dejar la misión", Items.BARRIER, b -> {
+						this.seguro = true;
+						b.seguir("¿Seguro? Podrás empezar este capítulo de nuevo cuando quieras.");
+					});
+				}
+			}
+		}
+	}
+
+	private static final class Botones extends Botonera {
+		private final Mision m;
+
+		Botones(int id, Inventory inventario, Mision m) {
+			super(id, inventario, m.j);
+			this.m = m;
+			this.colocar();
+		}
+
+		@Override
+		protected Component titulo(String frase) {
+			return this.m.titulo(frase);
+		}
+
+		@Override
+		protected void decir(String frase) {
+			this.jugador.sendSystemMessage(Texto.de("&e&l" + Vecinos.nombre(this.m.vecino) + " &7» &f" + frase));
+		}
+
+		/** Contesta y sigue abierto; sin nada que decir, se cierra: hay prisa. */
+		void seguir(String frase) {
+			if (frase.isEmpty()) {
+				this.jugador.closeContainer();
+			} else {
+				this.contestar(frase);
+			}
+		}
+
+		void buscar() {
+			this.irse(j -> Seguimiento.buscar(j, this.m.vecino));
+		}
+
+		@Override
+		protected void rellenar() {
+			Misiones.Paso p = this.m.pregunta();
+			Misiones.Capitulo c = Misiones.capitulo(this.m.id, this.m.vecino);
+			if (!this.dibujado) {
+				List<String> l = new ArrayList<>(List.of("&7Capítulo " + (Misiones.hechos(this.m.id, this.m.vecino) + 1) + " de " + this.m.historia.capitulos.size()));
+				LAMINA.partir(p != null ? p.pregunta : c.pide, 6.4, 152).forEach(x -> l.add("&f" + x));
+				this.getContainer().setItem(4, icono(Items.WRITTEN_BOOK, "&6&l" + c.titulo, l.toArray(String[]::new)));
+			}
+			if (p != null) {
+				List<Integer> orden = this.m.orden(p);
+				for (int i = 0; i < 3; i++) {
+					int cual = orden.get(i);
+					this.boton(27 + 9 * i, 9, 1, icono(Items.PAPER, "&f" + p.opciones.get(cual)), x -> {
+						boolean bien = Misiones.responder(this.jugador, cual);
+						this.contestar(bien ? this.m.saludo() : p.falla);
+					});
+				}
+				return;
+			}
+			if (!this.dibujado) {
+				List<Fila> filas = filas(this.jugador, this.m.vecino);
+				for (int i = 0; i < filas.size(); i++) {
+					Fila f = filas.get(i);
+					this.getContainer().setItem(22 + (i * 2 - filas.size() + 1), icono(
+						f.marca == 2 ? Items.DYE.pick(DyeColor.LIME) : f.marca == 1 ? Items.DYE.pick(DyeColor.YELLOW) : Items.DYE.pick(DyeColor.GRAY),
+						(f.marca == 2 ? "&a✔ " : f.marca == 1 ? "&e" : "&7") + f.que, f.cuenta.isEmpty() ? new String[0] : new String[] {"&f" + f.cuenta}
+					));
+				}
+			}
+			ItemStack pago = icono(Items.GOLD_INGOT, "&eRecompensa: " + Misiones.paga(this.m.id, this.m.vecino) + " monedas", this.m.ultima()
+				? "&7Y además: &f" + this.m.historia.premio : "&7Al completar los cinco capítulos: &f" + this.m.historia.premio);
+			for (int i = 45; i < (this.dibujado ? 48 : 46); i++) {
+				this.getContainer().setItem(i, this.dibujado ? con(pago.copy(), "nada") : pago);
+			}
+			Mision.Orden o = this.m.orden();
+			// Sin dibujo, el icono sale en la casilla del centro.
+			this.boton(this.dibujado ? 48 : 47, this.dibujado ? 6 : 5, 1, icono(o.icono, "&f&l" + o.texto), x -> o.accion.accept(this));
+		}
+	}
+
+	// --- La libreta ---------------------------------------------------------------------------------------
+
+	private static final class Libreta extends Botonera {
+		Libreta(int id, Inventory inventario, ServerPlayer j) {
+			super(id, inventario, j);
+			this.colocar();
+		}
+
+		private static String frase(ServerPlayer j) {
+			int n = Misiones.historias(j.getUUID()), todas = Misiones.vecinos().size();
+			if (n == todas) {
+				return "Has completado todas las historias de la ciudad. ¡Enhorabuena!";
+			}
+			if (Misiones.activa(j.getUUID()) == null && Misiones.quedanHoy(j.getUUID()) == 0) {
+				return "Hoy has completado dos capítulos. Mañana podrás continuar.";
+			}
+			return n == 0 ? "Cada vecino tiene una historia. Ayúdalo para conocerla." : "Historias completadas: " + n + " de " + todas + ".";
+		}
+
+		static Component titulo(ServerPlayer j) {
+			UUID id = j.getUUID();
+			if (!PaqueteRecursos.tiene(j)) {
+				return Texto.de("&0&lMis vecinos &8· &0" + Misiones.historias(id) + " de " + Misiones.vecinos().size());
+			}
+			String activa = Misiones.activa(id);
+			MutableComponent t = cabecera(j, LAMINA.datos.get("libreta").getAsInt(), 10, frase(j))
+				.append(LAMINA.escribir("mision_grande", 13, 10, "Mis vecinos", CLARO))
+				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("ojo").get(Parcelas.cuenta(id).avanceVisto).getAsString()))
+				.append(LAMINA.pieza(arte("estante")));
+			for (String v : Misiones.vecinos()) {
+				int n = Misiones.hechos(id, v);
+				boolean suya = v.equals(activa);
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("marcos").getAsJsonArray(v).get(suya ? 3 : Misiones.terminada(id, v) ? 2 : n > 0 ? 1 : 0).getAsString()))
+					.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("caras").getAsJsonArray(v).get(n > 0 || suya ? 1 : 0).getAsString()))
+					.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("puntos").getAsJsonArray(v).get(Math.min(5, n)).getAsString()));
+			}
+			if (activa == null) {
+				return t.append(LAMINA.centrar("mision_activa", 7.2, 88, "Ninguna misión en marcha", CLARO))
+					.append(LAMINA.centrar("mision_objetivo", 6, 88, Misiones.quedanHoy(id) == 0 ? "Mañana habrá dos capítulos más" : "Los vecinos con el signo «!» necesitan ayuda", SUAVE));
+			}
+			Avance a = avance(j, activa);
+			return t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("activa").get(activa).getAsString()))
+				.append(LAMINA.escribir("mision_activa", 7.2, 31, Misiones.capitulo(id, activa).titulo, CLARO))
+				.append(LAMINA.escribir("mision_objetivo", 6, 31, a.que, SUAVE))
+				.append(LAMINA.escribir("mision_activa", 7.2, 166 - LAMINA.ancho(a.cuenta, 7.2), a.cuenta, a.lleno >= 1 ? VERDE : ORO));
+		}
+
+		@Override
+		protected Component titulo(String frase) {
+			return titulo(this.jugador);
+		}
+
+		@Override
+		protected void decir(String frase) {
+		}
+
+		@Override
+		protected void rellenar() {
+			UUID id = this.jugador.getUUID();
+			int modo = Parcelas.cuenta(id).avanceVisto;
+			this.boton(8, 1, 1, icono(Items.ENDER_EYE, "&fAvance en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
+				Parcelas.cambiar(id, c -> c.avanceVisto = (c.avanceVisto + 1) % MODOS.length);
+				this.contestar("");
+			});
+			String activa = Misiones.activa(id);
+			List<String> todos = Misiones.vecinos();
+			for (int i = 0; i < todos.size(); i++) {
+				String v = todos.get(i);
+				Misiones.Historia h = Misiones.historia(v);
+				int n = Misiones.hechos(id, v);
+				boolean fin = Misiones.terminada(id, v), suya = v.equals(activa);
+				ItemStack icono = icono(
+					Items.PLAYER_HEAD, (fin ? "&a✔ " : suya ? "&6" : "&f") + Vecinos.nombre(v),
+					"&7Capítulos: &f" + n + " de " + h.capitulos.size(), "&7Premio final: &f" + h.premio, suya ? "&eMisión en marcha" : fin ? "&aHistoria completada" : "&eHaz clic para saber dónde está"
+				);
+				if (!this.dibujado) {
+					icono.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, suya);
+				}
+				int hueco = 10 + i % 7 + i / 7 * 18;
+				Consumer<ServerPlayer> accion = suya ? x -> this.irse(q -> abrir(q, v)) : x -> this.irse(q -> {
+					if (Viajes.enCasa(q)) {
+						Seguimiento.buscar(q, v);
+					}
+				});
+				this.boton(hueco, 1, this.dibujado ? 2 : 1, icono, accion);
+			}
+			if (activa != null) {
+				Avance a = avance(this.jugador, activa);
+				this.boton(45, 9, 1, icono(Items.WRITABLE_BOOK, "&6&l" + Misiones.capitulo(id, activa).titulo, "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta), "&7Haz clic para ver la misión"), x -> this.irse(q -> abrir(q, activa)));
+			}
+		}
+	}
+
+	private record Avance(String que, String cuenta, float lleno) {
+	}
+
+	/** Lo que toca ahora, en una línea. */
+	private static Avance avance(ServerPlayer j, String vecino) {
+		if (Misiones.estado(j, vecino) == Misiones.Estado.LISTA) {
+			return new Avance("Vuelve con " + Misiones.historia(vecino).corto, "Lista", 1);
+		}
+		List<Fila> filas = filas(j, vecino);
+		return filas.stream().filter(f -> f.marca == 1).findFirst().map(f -> new Avance(f.que, f.cuenta, 0)).orElse(new Avance(filas.getLast().que, filas.getLast().cuenta, 0));
+	}
+}

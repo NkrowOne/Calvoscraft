@@ -4,10 +4,12 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.juego.Mercado;
+import gg.calvos.craft.juego.Misiones;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 /** Los vecinos que pasean por la ciudad, y Candela, que atiende el mercado. Quiénes son y qué dicen está en calvoscraft/vecinos.json; su aspecto sale de herramientas/generar_vecinos.py. */
 public final class Vecinos {
@@ -32,6 +35,9 @@ public final class Vecinos {
 	private static final double PECHO = 1.02;
 	private static final int ENTRE_CHARLAS = 4 * 60 * 20;
 	private static final double SE_OYE = 9;
+	/** En el orden de {@link Misiones#senal}. */
+	private static final String[] SENALES = {"&6&l!", "&a&l✔", "&b&l▼"};
+	private static final double SE_SENALA = 48;
 
 	private record Frase(Vecino quien, String texto) {
 	}
@@ -51,6 +57,8 @@ public final class Vecinos {
 		Adorno.Muneco sencillo;
 		Globo rotulo;
 		int quieto;
+		/** Lo que lleva encima para cada jugador: que tiene algo que pedir, que espera la entrega o que hay que hablar con él. */
+		final Globo[] senales = new Globo[2 * SENALES.length];
 
 		Vecino(Charla.Repertorio voz, double[][] ruta, double en, double[] puesto) {
 			this.voz = voz;
@@ -78,6 +86,13 @@ public final class Vecinos {
 			this.giro = (float) Math.toDegrees(Math.atan2(a[0] - b[0], b[2] - a[2])) + (this.voz.sentido < 0 ? 180 : 0);
 		}
 
+		void sinSenal(int i) {
+			if (this.senales[i] != null) {
+				this.senales[i].quitar();
+				this.senales[i] = null;
+			}
+		}
+
 		void mirarA(double px, double pz) {
 			this.giro = (float) Math.toDegrees(Math.atan2(this.x - px, pz - this.z));
 		}
@@ -92,6 +107,9 @@ public final class Vecinos {
 		}
 
 		void quitar() {
+			for (int i = 0; i < this.senales.length; i++) {
+				this.sinSenal(i);
+			}
 			if (this.muneco != null) {
 				this.rotulo.quitar();
 				this.muneco.discard();
@@ -276,6 +294,24 @@ public final class Vecinos {
 			v.sencillo.discard();
 			v.sencillo = null;
 		}
+		senalar(nivel, v);
+	}
+
+	/** Cada señal la ven solo los jugadores a los que les toca, encima del muñeco que ve cada uno. */
+	private static void senalar(ServerLevel nivel, Vecino v) {
+		for (int i = 0; i < v.senales.length; i++) {
+			int cual = i / 2 + 1;
+			boolean graficos = i % 2 == 0;
+			Adorno.Muneco lleva = graficos ? v.muneco : v.sencillo;
+			Predicate<ServerPlayer> ve = j -> Adorno.conGraficos(j) == graficos && Misiones.senal(j, v.voz.id) == cual;
+			boolean hace = lleva != null && nivel.players().stream().anyMatch(j -> j.distanceToSqr(v.x, v.y, v.z) < SE_SENALA * SE_SENALA && ve.test(j));
+			if (!hace || v.senales[i] != null && v.senales[i].quitado()) {
+				v.sinSenal(i);
+			}
+			if (hace && v.senales[i] == null) {
+				v.senales[i] = Globo.senal(nivel, SENALES[cual - 1], 0.9F, ve, (float) (v.voz.alto + 0.04 - lleva.getBbHeight())).encima(nivel, lleva);
+			}
+		}
 	}
 
 	private static void andar(ServerLevel nivel, Vecino v, int t) {
@@ -349,9 +385,34 @@ public final class Vecinos {
 		v.quieto = t + Bocadillo.duracion(frase);
 	}
 
+	private static Vecino de(String id) {
+		return VECINOS.stream().filter(v -> v.voz.id.equals(id)).findFirst().orElse(null);
+	}
+
+	/** Dónde está ahora, o null si no existe. */
+	public static Vec3 donde(String id) {
+		Vecino v = de(id);
+		return v == null ? null : new Vec3(v.x, v.y, v.z);
+	}
+
+	public static String nombre(String id) {
+		return de(id).voz.nombre;
+	}
+
+	/** Lo que cuenta al completar ese capítulo. */
+	public static String historia(String id, int capitulo) {
+		return de(id).voz.historia.get(capitulo);
+	}
+
+	/** Dice algo que solo ve ese jugador. */
+	public static void decir(ServerPlayer j, String id, String frase) {
+		decir(j.level(), de(id), Charla.rellenar(frase, j), j, j.level().getServer().getTickCount());
+	}
+
 	/** Clic sobre un vecino. */
 	public static void hablar(ServerPlayer j, Entity e) {
 		if (Nube.acariciar(j, e)) {
+			Misiones.acariciar(j);
 			return;
 		}
 		ServerLevel nivel = j.level();
@@ -361,7 +422,14 @@ public final class Vecinos {
 				EN_MARCHA.removeIf(c -> c.participa(v));
 				v.mirarA(j.getX(), j.getZ());
 				v.aplicar();
-				if (v.puesto != null) {
+				String mision = Misiones.hablar(j, v.voz.id, Charla.conoce(j, v.voz), v.puesto != null);
+				if (mision != null) {
+					SALUDOS.put(v.voz.id + j.getUUID(), t);
+					Bocadillo.callar(v.voz.id, j);
+					if (!mision.isEmpty()) {
+						decir(nivel, v, Charla.rellenar(mision, j), j, t);
+					}
+				} else if (v.puesto != null) {
 					Bocadillo.callar(v.voz.id, j);
 					Mercado.abrir(j);
 				} else {

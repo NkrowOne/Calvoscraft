@@ -272,9 +272,9 @@ public final class IvyChat {
 				"En el mercado también puedes comerciar con otros jugadores. Escribe /mercado para ir y haz clic en Candela."
 			));
 		}
-		if (tiene(f, " vecin", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " gus ")) {
+		if (tiene(f, " vecin", " mision", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " gus ")) {
 			return elegir(List.of(
-				"Haz clic en los vecinos para hablar con ellos. Cada uno tiene una historia por capítulos: vuelve a visitarlos para conocer el siguiente.",
+				"Los vecinos con el signo «!» necesitan ayuda. Completa sus misiones para conocer su historia y consigue monedas. Escribe /misiones para ver cómo vas.",
 				"En la ciudad viven catorce vecinos. Empieza por Berto, el del gorro de papel de plata: tiene teorías sobre todo.",
 				"La Abuela Pura teje gorros, Candela hace el pan y Fermín pesca en la fuente. Salúdalos cuando pases."
 			));
