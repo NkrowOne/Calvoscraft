@@ -122,6 +122,7 @@ public final class Muebles {
 			case "entrada" -> Entradas.normal(m);
 			case "obra" -> GranCalva.normal(m);
 			case "miniatura" -> Miniaturas.normal(m);
+			case "senal" -> "barrier";
 			case "baul_morado" -> "amethyst_block";
 			case "globe", "dark_oak_globe" -> "conduit[waterlogged=false]";
 			case "display_case" -> "glass";

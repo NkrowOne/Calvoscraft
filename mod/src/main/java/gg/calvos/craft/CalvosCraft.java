@@ -5,6 +5,7 @@ import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Baul;
@@ -87,6 +88,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Entradas.registrar();
 		GranCalva.registrar();
 		Miniaturas.registrar();
+		Senales.registrar();
 		Rehechos.registrar();
 		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
 			Rotulos.registrar();
