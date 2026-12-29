@@ -160,7 +160,10 @@ memoria() {
 	local limite
 	if [[ -n ${MEMORIA_JAVA_MB:-} ]]; then echo "$MEMORIA_JAVA_MB"; return; fi
 	limite=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo max)
-	if [[ $limite == max ]] || (( limite / 1048576 >= 6144 )); then echo 4096; else echo $(( limite / 1048576 * 2 / 3 )); fi
+	if [[ $limite == max ]]; then echo 4096; return; fi
+	limite=$((limite / 1048576))
+	# Fuera de Java hacen falta unos 2 GB. Más de 8 GB para Java no aporta nada y alarga las limpiezas de memoria.
+	if (( limite >= 10240 )); then echo 8192; elif (( limite >= 6144 )); then echo $((limite - 2048)); else echo $((limite * 2 / 3)); fi
 }
 
 # Espera a que el servidor responda y entonces da permiso de administrador a ADMINS.
@@ -223,13 +226,15 @@ configurar
 exec 3<>/run/calvoscraft/consola
 
 HEAP=$(memoria)
-# Los cuatro últimos hacen que Java devuelva la memoria que ya no usa. Si pasa un minuto sin actividad
+# Las opciones G1 y FreeRatio hacen que Java devuelva la memoria que ya no usa. Si pasa un minuto sin actividad
 # (no hay nadie), hace una limpieza completa: medio segundo de pausa que no nota ningún jugador.
 OPCIONES=(
 	-Xms1G "-Xmx${HEAP}M"
 	-XX:+UseCompactObjectHeaders
 	-XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent
 	-XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
+	# Permisos que piden las librerías del juego; sin ellos, Java llena el registro de avisos.
+	--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow
 )
 # Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
 [[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")
