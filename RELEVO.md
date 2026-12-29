@@ -124,7 +124,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Cómo crece un mundo ya creado | `mod/.../ciudad/Obras.java` (orden de la obra), `Ampliacion.java` (terreno, copia y construcciones de jugadores) y `Terreno.java` (cómo se funde la ciudad con el paisaje) |
 | Por dónde pasea cada vecino | `GUIAS`, en `herramientas/ciudad/rutas.py`: marca los puntos y `ciudad.py` busca el camino andable. Las rutas nuevas van al final de la lista, porque `vecinos.json` las nombra por su número |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
-| Menú de inicio del juego: botón de entrar, Discord y frase amarilla (se oculta en ventanas bajas) | `mod/.../cliente/CalvosCraftCliente.java` |
+| Menú de inicio del juego: botón de entrar, Discord (en el sitio de Realms, que se retira con sus avisos) y frase amarilla (se oculta en ventanas bajas) | `mod/.../cliente/CalvosCraftCliente.java` |
 | Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |
 | Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
