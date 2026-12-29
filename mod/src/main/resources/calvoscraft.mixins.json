@@ -5,6 +5,7 @@
   "client": [
     "AbstractWaypointRenderProviderMixin",
     "WaypointWorldRendererMixin",
+    "GuiWaypointContainersMixin",
     "ScreenHelperMixin",
     "LoadingOverlayMixin",
     "TitleScreenAccessor",
