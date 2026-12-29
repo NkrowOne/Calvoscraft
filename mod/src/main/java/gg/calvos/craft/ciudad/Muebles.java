@@ -120,6 +120,7 @@ public final class Muebles {
 			case "stone_brick_pile" -> "stone_brick_slab";
 			case "entrada" -> Entradas.normal(m);
 			case "obra" -> GranCalva.normal(m);
+			case "senal" -> "barrier";
 			case "baul_morado" -> "amethyst_block";
 			case "globe", "dark_oak_globe" -> "conduit[waterlogged=false]";
 			case "display_case" -> "glass";

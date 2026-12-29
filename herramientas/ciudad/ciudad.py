@@ -1046,7 +1046,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "nivelar.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "nivelar.py", "salidas.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------
@@ -1066,6 +1066,15 @@ for _, x0, z0, lado, g in RECINTOS:
 # Ni ramas ni guirnaldas entre las patas de la noria.
 cruza = np.array([b.split("[")[0].endswith(("_leaves", "_log", "_wood", "chain", "lantern")) for b in L.paleta])
 sitio_noria()[:] = np.where(cruza[sitio_noria()], noria_sola, sitio_noria())
+# Los carteles, donde los puso senalizar.py: un bloque sostiene cada uno y otros invisibles, a los lados, evitan que se atraviese (Senales.java).
+for q in json.loads((RECURSOS / "senales.json").read_text())["senales"]:
+    for x, z in q.get("celdas", [(q["x"], q["z"])]):
+        L.pon(x, q["y"], z, "calvoscraft:senal" if (x, z) == (q["x"], q["z"]) else "barrier")
+        if "celdas" in q:
+            L.pon(x, q["y"] + 1, z, "barrier")
+        for y in range(q["y"] + 1 + ("celdas" in q), q["y"] + 5):
+            if "leaves" not in L.ver(x, y, z):
+                L.pon(x, y, z, "air")
 L.conectar()
 # Las parcelas ya son de alguien: se copian tal y como están en el mundo creado.
 for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():
