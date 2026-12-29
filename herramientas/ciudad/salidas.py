@@ -76,10 +76,13 @@ cx, cz, G_ESC = JARDIN
 for z in range(cz + 9, cz + 15):
     for x in range(cx - 2, cx + 2):
         losa(x, z, G_ESC, "borde" if x in (cx - 2, cx + 1) else "claro" if (x // 2 + z // 2) % 2 else "medio")
-# Árboles a los lados y al fondo, con las copas fuera de la plaza.
+# Árboles a los lados y al fondo. Las ramas que asoman sobre la plaza se quitan: ahí va la obra.
 for i, k, tipo, h, r in ((-13, -9, "roble", 9, 3.4), (12, -9, "roble", 9, 3.4), (-14, 0, "abedul", 9, 3), (13, 0, "abedul", 9, 3), (-13, 9, "roble", 10, 3.6), (12, 9, "roble", 10, 3.6), (-6, 13, "abedul", 9, 3), (5, 13, "abedul", 9, 3)):
     if L.ver(cx + i, G_ESC, cz + k) in ("grass_block", "moss_block", "dirt"):
         pz.arbol(L, cx + i, s(cx + i, cz + k) + 1, cz + k, tipo, h, r, rng)
+for x in range(cx - 9, cx + 9):
+    for z in range(cz - 9, cz + 9):
+        limpiar(x, z, 18, True)
 # Alrededor, un seto bajo; delante de él, amapolas, helechos y alguna piedra con musgo.
 for x in range(cx - 15, cx + 15):
     for z in range(cz - 16, cz + 14):
