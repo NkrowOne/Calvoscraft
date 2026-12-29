@@ -75,6 +75,12 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 **Lo que no se puede hacer** (probado): sacar agua, lava, arena, pistones o dispensadores de una parcela a la calle o a la de al lado; romper cuadros, soportes o vagonetas a flechazos; abrir un portal del Nether que salga en la ciudad; cobrar dos veces el encargo o el regalo.
 
+**Dentro de la muralla** (probado)
+- Lo que crece (árboles, musgo, sculk) se queda en la parcela donde empezó. Lo limita `Crecer.java`.
+- Los rayos no prenden. En las calles y en las parcelas libres solo arde el fuego del dibujo y el que está sobre netherrack o un bloque de magma.
+- Un mueble o una cama tiene que caber entero en la parcela.
+- `/audioplayer`: los jugadores solo suben sonidos con `filebin`; las demás formas son de administradores.
+
 ## Qué falta
 
 1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.

@@ -1,9 +1,14 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.juego.Obra;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HasCustomInventoryScreen;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,6 +26,19 @@ abstract class ServerGamePacketListenerImplMixin {
 		if (Obra.activa(this.player) && Obra.vetado(paquete.itemStack())) {
 			this.player.inventoryMenu.sendAllDataToRemote();
 			ci.cancel();
+		}
+	}
+
+	/** Las alforjas de lo creado solo las abre quien está creando. */
+	@WrapOperation(
+		method = "handlePlayerCommand",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/HasCustomInventoryScreen;openCustomInventoryScreen(Lnet/minecraft/world/entity/player/Player;)V")
+	)
+	private void calvoscraft$alforjas(HasCustomInventoryScreen montura, Player j, Operation<Void> original) {
+		if (Obra.creada((Entity) montura) == Obra.activa(j)) {
+			original.call(montura, j);
+		} else {
+			j.stopRiding();
 		}
 	}
 }
