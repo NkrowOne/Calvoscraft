@@ -59,7 +59,8 @@ respaldar() {
 	[[ $version != "$(cat $REF/version 2>/dev/null)" ]] || return 0
 	if [[ -d $D/world ]] && ! sin_volumen; then
 		mkdir -p $D/copias
-		ocupa=$(du -sm --exclude=./copias --exclude=./antes-de-restaurar $D | cut -f1)
+		# Desde dentro: con la ruta completa, du no reconoce lo excluido y sumaría también las copias anteriores.
+		ocupa=$(cd $D && du -sm --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports . | cut -f1)
 		hacer_sitio $((ocupa + 1024))
 		if (( $(df -m --output=avail $D | tail -1) < ocupa + 1024 )); then
 			decir "AVISO: NO SE HA HECHO LA COPIA DE SEGURIDAD: hacen falta $((ocupa + 1024)) MB libres en el disco."
