@@ -50,6 +50,7 @@ def fuentes():
         # Más pequeño para las ventanas de la cuenta, que llevan casillas y botones y necesitan aire.
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 29, "height": 32, "chars": ["\ue009\ue00a"]},
         {"type": "bitmap", "file": "calvoscraft:font/badge.png", "ascent": 8, "height": 9, "chars": ["\ue001"]},
+        {"type": "bitmap", "file": "calvoscraft:font/discord.png", "ascent": 8, "height": 9, "chars": ["\ue00b"]},
     ]}
     ruta = RES / "minecraft/font/default.json"
     ruta.parent.mkdir(parents=True, exist_ok=True)

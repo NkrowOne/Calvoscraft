@@ -71,7 +71,7 @@ public final class Vaciado {
 		}
 		if (t.columna >= p.lado() * p.lado()) {
 			COLA.remove();
-			Carteles.escribir(nivel, p, null);
+			Entradas.escribir(nivel, p, null);
 		}
 	}
 }

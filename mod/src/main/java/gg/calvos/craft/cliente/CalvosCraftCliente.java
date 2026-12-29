@@ -4,9 +4,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
+import gg.calvos.craft.ciudad.CalvosEnlaces;
+import gg.calvos.craft.mixin.TitleScreenAccessor;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
@@ -18,6 +21,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -29,6 +33,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	/** La misma carpeta que usa el launcher para la sesión. */
 	private static final Path CARPETA_LAUNCHER = FabricLoader.getInstance().getGameDir().resolve(".calvoscraft-launcher");
 	private static final String DIRECCION = System.getProperty("calvoscraft.servidor", "minecraft.calvos.gg");
+	/** En una ventana más baja que esto, la frase amarilla del menú taparía el botón. */
+	private static final int SIN_FRASE = 290;
 	private static LauncherAuthPayload sesionLauncher;
 
 	@Override
@@ -52,7 +58,15 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			var botones = Screens.getWidgets(pantalla);
 			// Ocupa el sitio de «Un jugador», que baja a la fila de Realms.
 			int y = alto / 4 + 48;
+			if (alto < SIN_FRASE) {
+				((TitleScreenAccessor) pantalla).calvoscraft$setSplash(null);
+			}
 			botones.add(Button.builder(texto, b -> entrar(mc, pantalla)).bounds(ancho / 2 - 100, y - 24, 200, 20).build());
+			// Discord comparte fila con Realms.
+			botones.stream().filter(b -> b.getMessage().equals(Component.translatable("menu.online"))).findFirst().ifPresent(realms -> {
+				realms.setWidth(98);
+				botones.add(Button.builder(Component.literal("\ue00b Discord"), ConfirmLinkScreen.confirmLink(pantalla, URI.create(CalvosEnlaces.DISCORD), true)).bounds(realms.getX() + 102, realms.getY(), 98, 20).build());
+			});
 		});
 	}
 

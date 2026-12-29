@@ -3,6 +3,7 @@ package gg.calvos.craft.ciudad;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Entradas;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -117,6 +118,8 @@ public final class Muebles {
 			case "document_stack" -> "pale_oak_pressure_plate";
 			case "striped_towel" -> "light_blue_carpet";
 			case "stone_brick_pile" -> "stone_brick_slab";
+			case "entrada" -> Entradas.normal(m);
+			case "baul_morado" -> "amethyst_block";
 			case "globe", "dark_oak_globe" -> "conduit[waterlogged=false]";
 			case "display_case" -> "glass";
 			case "trashcan" -> "cauldron";

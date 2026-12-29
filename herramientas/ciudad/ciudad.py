@@ -1026,6 +1026,17 @@ exec((Path(__file__).parent / "luces.py").read_text())
 # --- Metadatos y salida -----------------------------------------------------------------------------------
 meta["spawn"] = {"x": 0, "y": P + 1, "z": 15}
 meta["parcelas"] = [{"id": n + 1, "t": t, "x": x0, "z": z0, "y": nivel[g], "l": lado} for n, (t, x0, z0, lado, g) in enumerate(RECINTOS)]
+# La entrada de cada parcela: el baúl morado junto al camino y, por encima, la pérgola con la placa (Entradas.java). Delante no crece nada.
+for _, x0, z0, lado, g in RECINTOS:
+    x, y, z = x0 + lado // 2, nivel[g] + 1, z0 + lado
+    L.pon(x + 1, y, z, "calvoscraft:baul_morado")
+    for i in (-1, 0, 1):
+        if L.ver(x + i, y, z + 1).split("[")[0] in (*pz.FLORES, "short_grass", "tall_grass", "fern", "large_fern"):
+            L.pon(x + i, y, z + 1, "air")
+            L.pon(x + i, y + 1, z + 1, "air")
+    piezas = [(-1, 3, "letras"), (0, 3, "pergola")] + [(i, 3, "techo") for i in (-2, 1)] + [(i, j, "poste") for i in (-3, 2) for j in range(4)]
+    for i, j, pieza in piezas:
+        L.si_libre(x + i, y + j, z, f"calvoscraft:entrada[pieza={pieza}]")
 L.conectar()
 # Las parcelas ya son de alguien: se copian tal y como están en el mundo creado.
 for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():

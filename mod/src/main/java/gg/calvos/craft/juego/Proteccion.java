@@ -65,7 +65,7 @@ public final class Proteccion {
 			return true;
 		}
 		int zona = Plano.zona(x, z);
-		return zona > 0 && Obra.activa(j) && Parcelas.puede(zona, j.getUUID());
+		return Obra.activa(j) && Obra.suya(j, zona);
 	}
 
 	/** Alrededor de la muralla no se construye, para que las bases queden repartidas por el mundo. @return si no puede, y ya se lo ha dicho */
@@ -106,9 +106,9 @@ public final class Proteccion {
 		sp.sendSystemMessage(
 			Texto.de(
 				zona <= 0 ? "&fEsta zona es común y no se puede modificar. Construye en &e/parcela"
-					: t != null && Parcelas.puede(zona, j.getUUID()) ? "&fPara construir aquí, vacía tu inventario: &e/baul guardar"
+					: t != null && Parcelas.puede(zona, j.getUUID()) ? "&fPara construir, abre el baúl morado de la entrada o escribe &e/creativo"
 					: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
-					: pega != null ? pega : "&aParcela libre. &fHaz clic en su cartel para reclamarla."
+					: pega != null ? pega : "&aParcela libre. &fAbre su baúl morado para reclamarla."
 			),
 			true
 		);
@@ -152,10 +152,10 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			Plano.Parcela delCartel = nivel.dimension() == Level.OVERWORLD ? Carteles.en(pos) : null;
-			if (delCartel != null && j instanceof ServerPlayer sp && !libre(j)) {
+			Plano.Parcela delBaul = nivel.dimension() == Level.OVERWORLD ? BaulMorado.en(pos) : null;
+			if (delBaul != null && j instanceof ServerPlayer sp && !libre(j)) {
 				if (mano == InteractionHand.MAIN_HAND) {
-					Ventanas.cartel(sp, delCartel);
+					Obra.alternar(sp, delBaul);
 				}
 				return InteractionResult.SUCCESS;
 			}

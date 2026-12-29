@@ -207,19 +207,19 @@ public final class Ventanas {
 			return;
 		}
 		List<ActionButton> botones = new ArrayList<>();
-		Plano.PARCELAS.stream().filter(p -> p.tamano() == t && Parcelas.libre(p)).sorted(Comparator.comparingDouble(p -> p.cartel().distSqr(Plano.SPAWN))).limit(12).forEach(p -> {
-			int pasos = (int) Math.sqrt(p.cartel().distSqr(Plano.SPAWN));
+		Plano.PARCELAS.stream().filter(p -> p.tamano() == t && Parcelas.libre(p)).sorted(Comparator.comparingDouble(p -> p.umbral().distSqr(Plano.SPAWN))).limit(12).forEach(p -> {
+			int pasos = (int) Math.sqrt(p.umbral().distSqr(Plano.SPAWN));
 			botones.add(boton("&fNº " + p.id() + " &7· a " + pasos + " m", "&7Visitar esta parcela", 110, orden("/parcela ver " + p.id())));
 		});
 		abrir(
 			j, "&lElegir parcela " + t.nombre, true, DialogAction.CLOSE,
-			List.of(texto(botones.isEmpty() ? "&cNo quedan parcelas libres de este tamaño." : "&fVisítalas. Para reclamar una, haz clic en su cartel.")),
+			List.of(texto(botones.isEmpty() ? "&cNo quedan parcelas libres de este tamaño." : "&fVisítalas. Para reclamar una, abre el baúl morado de su entrada.")),
 			List.of(), botones.isEmpty() ? List.of(boton("Volver", null, 110, orden("/parcela lista"))) : botones, boton("Cerrar", null, 100, null), 3
 		);
 	}
 
-	/** Lo que sale al hacer clic en el cartel de una parcela. */
-	static void cartel(ServerPlayer j, Plano.Parcela p) {
+	/** Lo que sale al hacer clic en la placa de una parcela, o en su baúl si no puede construir en ella. */
+	static void parcela(ServerPlayer j, Plano.Parcela p) {
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
 		String que = "&fParcela &e" + p.tamano().nombre + "&f de " + p.lado() + "×" + p.lado() + ", con sótano.";
 		List<ActionButton> botones = new ArrayList<>();
@@ -230,20 +230,28 @@ public final class Ventanas {
 			}
 			que += "\n" + (pega != null ? pega : p.tamano().precio == 0 ? "&aEs gratuita." : saldo(j));
 		} else if (t.dueno.equals(j.getUUID())) {
-			que += "\n&fDentro construyes en &amodo creativo&f, con el inventario vacío.";
-			botones.add(boton("&eGuardar mi inventario en el baúl", "&7Podrás recuperarlo al salir de la parcela", 220, orden("/baul guardar")));
-			botones.add(boton("&eAbrir mi baúl", null, 220, orden("/baul")));
+			que += "\n&fDentro construyes en &amodo creativo&f.";
+			botones.add(creativo(j));
 			botones.add(boton("&bAmigos", "&7Quién puede construir contigo", 220, propia(AMIGO)));
 			botones.add(boton("&cDejar esta parcela", "&7Se elimina todo su contenido", 220, orden("/parcela dejar " + p.id())));
 		} else {
-			que += "\n&fEs de &6" + Parcelas.nombre(t.dueno) + (Parcelas.puede(p.id(), j.getUUID()) ? "&f. Puedes construir aquí." : "&f.");
+			boolean amigo = Parcelas.puede(p.id(), j.getUUID());
+			que += "\n&fEs de &6" + Parcelas.nombre(t.dueno) + (amigo ? "&f. Puedes construir aquí." : "&f.");
+			if (amigo) {
+				botones.add(creativo(j));
+			}
 		}
 		if (botones.isEmpty()) {
-			botones.add(boton("Vale", null, 120, null));
+			botones.add(boton("Cerrar", null, 120, null));
 			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, List.of(texto(que)), List.of(), botones, null, 1);
 		} else {
 			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, List.of(texto(que)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
 		}
+	}
+
+	private static ActionButton creativo(ServerPlayer j) {
+		return Obra.activa(j) ? boton("&e&lSalir del modo creativo", "&7Recuperas tu inventario", 220, orden("/creativo"))
+			: boton("&a&lActivar modo creativo", "&7Tu inventario queda guardado en el baúl morado", 220, orden("/creativo"));
 	}
 
 	static void dejar(ServerPlayer j, Plano.Parcela p) {

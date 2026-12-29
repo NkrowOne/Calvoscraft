@@ -17,7 +17,6 @@ import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -45,7 +44,7 @@ public final class Boceto {
 		private record Chunk(int cx, int cz, short[] celdas) {
 		}
 
-		/** @param estricto si un bloque que ya no existe es un error, o basta con dejarlo en null */
+		/** @param estricto si un bloque que ya no existe, o que ha cambiado de variantes, es un error, o basta con dejarlo en null */
 		Dibujo(byte[] archivo, boolean estricto) {
 			try (DataInputStream d = new DataInputStream(new ByteArrayInputStream(archivo))) {
 				if (d.readInt() != FIRMA) {
@@ -59,7 +58,13 @@ public final class Boceto {
 					byte[] t = new byte[d.readUnsignedShort()];
 					d.readFully(t);
 					String texto = new String(t, StandardCharsets.UTF_8);
-					this.paleta[i] = estricto || BuiltInRegistries.BLOCK.containsKey(Identifier.parse(texto.split("\\[", 2)[0])) ? bloque(texto) : null;
+					try {
+						this.paleta[i] = bloque(texto);
+					} catch (IllegalStateException e) {
+						if (estricto) {
+							throw e;
+						}
+					}
 				}
 				int lado = this.radio / 8;
 				this.indice = new int[lado * lado * 2];

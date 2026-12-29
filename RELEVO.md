@@ -42,11 +42,13 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 **Parcelas**
 - Pequeña (14×14) gratis, mediana (32×32) 1500 monedas, grande (72×72) 6000. Una de cada, en ese orden.
-- El cartel solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
+- La **entrada** es una pérgola sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - Los amigos construyen y abren cofres también cuando el dueño no está.
 - De visita no se recibe daño, no se rompe nada y no se pisan los cultivos.
-- **Modo creativo**: se activa solo al entrar en tu parcela, o en la de un amigo, con el inventario vacío. Si llevas algo, un aviso con un botón lo guarda en tu baúl. Al salir, lo creado desaparece y recuperas vida, hambre y experiencia. Se vuela con dos saltos.
+- **Modo creativo**: se activa al abrir el **baúl morado** de la entrada de tu parcela, o de la de un amigo (también con `/creativo`, desde la placa o, con el inventario vacío, solo con entrar). El baúl guarda el inventario completo, con la armadura y la otra mano. Al abrirlo otra vez, al salir o al desconectarte, lo creado desaparece y recuperas todo en su sitio, además de vida, hambre y experiencia. Se vuela con dos saltos.
+- **Margen**: puedes asomarte 5 bloques fuera de la parcela, aunque solo se construye dentro. Más lejos, un aviso en pantalla cuenta 6 segundos para volver antes de pasar a supervivencia. Al teletransportarte o cruzar la muralla, pasas en el acto. En la ciudad no hay daño por caída.
+- Lo guardado va en el archivo de cada jugador, no en el bloque: si el servidor se corta, al volver a entrar se devuelve sin perder ni duplicar nada. `/baul` es otra cosa: el cofre personal.
 - Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón. Los cofres de la parcela no dan nada a quien está en supervivencia.
 - **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
 - Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
@@ -91,14 +93,16 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | El fondo redondeado de nombres, frases y avisos flotantes (todo letrero nuevo debe usarlo) | `mod/.../ciudad/Globo.java` y `herramientas/generar_globos.py` (comparten medidas) |
 | La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
 | Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
-| Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
+| Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
+| Menú de inicio del juego: botón de entrar, Discord y frase amarilla (se oculta en ventanas bajas) | `mod/.../cliente/CalvosCraftCliente.java` |
 | Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |
 | Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
-| Modo creativo de las parcelas, baúl y conversión de las antiguas | `mod/.../juego/Obra.java`, `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
+| Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
+| Entrada de las parcelas: pérgola, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Encargos, viajes, avisos de zona, logros | `mod/.../juego/Encargos.java`, `Viajes.java`, `Zonas.java`, `Logros.java` |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
