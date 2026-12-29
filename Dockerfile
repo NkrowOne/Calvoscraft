@@ -25,6 +25,10 @@ RUN ./gradlew --no-daemon --console=plain build && mkdir /salida && cp build/lib
 FROM python:3.13-alpine AS descargas
 COPY despliegue/descargar.py mods/mods.lock.json /tmp/
 RUN python /tmp/descargar.py /tmp/mods.lock.json /descargas
+# Gráficos para quien entra desde Bedrock: los reparte Geyser
+COPY despliegue/empaquetar_bedrock.py /tmp/
+COPY servidor/bedrock /tmp/bedrock
+RUN python /tmp/empaquetar_bedrock.py /tmp/bedrock /descargas/packs/calvoscraft.mcpack
 
 # 3. Juego con Fabric, ya descomprimido para que el arranque no dependa de la red
 FROM eclipse-temurin:25-jdk AS juego
@@ -40,10 +44,14 @@ COPY --from=juego /servidor /servidor
 COPY --from=descargas /descargas/mods /servidor/mods
 COPY --from=mod /salida /servidor/mods
 COPY servidor/config /servidor/config
+COPY --from=descargas /descargas/packs /servidor/config/Geyser-Fabric/packs
 COPY despliegue/server.properties assets/server-icon.png /servidor/
 COPY despliegue/arrancar.sh /servidor/bin/arrancar
 COPY despliegue/salud.sh /servidor/bin/salud
 COPY despliegue/orden.sh /servidor/bin/orden
+COPY despliegue/restaurar.sh /servidor/bin/restaurar
+# Huella de esta versión: cuando cambia, el arranque guarda antes una copia de seguridad.
+RUN cd /servidor && find mods config bin server.properties -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16 > version
 # Aquí va la consola del servidor (ver despliegue/orden.sh).
 RUN mkdir -m 777 /run/calvoscraft
 # Sin un volumen propio aquí, cada despliegue empezaría con el mundo en blanco: Skyway lo avisa al ver esta línea.

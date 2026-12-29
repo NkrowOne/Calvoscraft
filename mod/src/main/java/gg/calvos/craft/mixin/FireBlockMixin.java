@@ -1,5 +1,8 @@
 package gg.calvos.craft.mixin;
 
+import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Proteccion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -13,11 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FireBlock.class)
 abstract class FireBlockMixin {
-	/** En la ciudad el fuego no se propaga ni quema; las chimeneas decorativas siguen encendidas. */
+	/** En la ciudad el fuego no se propaga ni quema. Las chimeneas y lo que enciende cada uno en su parcela siguen; lo demás se apaga. */
 	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinIncendios(BlockState estado, ServerLevel nivel, BlockPos pos, RandomSource azar, CallbackInfo ci) {
 		if (Proteccion.ciudad(nivel, pos.getX(), pos.getZ())) {
 			ci.cancel();
+			if (Parcelas.titulo(Plano.zona(pos.getX(), pos.getZ())) == null && !nivel.getBlockState(pos.below()).is(nivel.dimensionType().infiniburn()) && !Boceto.fuego(pos)) {
+				nivel.removeBlock(pos, false);
+			}
 		}
 	}
 }

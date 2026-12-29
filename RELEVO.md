@@ -28,14 +28,14 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 - **Entrada**: con cuenta oficial, directo; sin ella, contraseña en una ventana en español (con CalvosCraft Launcher no hace falta escribirla). Al llegar sale el logo y luego una sola cosa: la bienvenida (la primera vez), el aviso del modpack o el del regalo.
 - **Ciudad** moderna generada por código. Entradas a ras de suelo, salidas del agua, interiores amueblados. **Se actualiza sola en mundos ya creados** (`Obras.java`): solo cambia los bloques que cambian en el dibujo y nunca toca las parcelas. Probado con un mundo viejo: 130.000 bloques en 9 segundos y las construcciones intactas.
-- **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas), parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
+- **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas); al cobrar cualquiera de los dos se abre un recibo con cada premio, la racha y el saldo, y queda una línea en el chat, parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
 - **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
-- **Vecinos** con nombre, historia y frases; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
+- **Vecinos** con nombre, historia y frases, que pasean solo por suelo firme (`comprobar.py` recorre las rutas de los 14); **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
 - **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
 - **CalvosCraft Launcher** (repositorio `NkrowOne/CalvosCraft-Launcher`): instala el modpack que anuncia la web en `/api/launcher/manifest.json`, crea la cuenta y entra sin escribir la contraseña y con la skin elegida. El mod lee la sesión de `.calvoscraft-launcher/launch-session.json`, la borra en el acto y solo manda la contraseña a `minecraft.calvos.gg`. Si la contraseña no es correcta, el servidor avisa al mod, que no la repite en esa partida y deja escrito `launch-result.json` para que el launcher pida otra. Las skins solo se aceptan de `textures.minecraft.net`, una cada 30 segundos, y no se vuelven a pedir si el jugador ya la lleva; si fallan, se le dice. Se cierra cuando aparece el juego y vuelve al salir, salvo que se desactive en Ajustes. Probado de principio a fin en Linux: cuenta nueva, volver a entrar, contraseña incorrecta y otra dirección (allí no la manda).
 - **Los gráficos del servidor son obligatorios** en Java (3 MB, se cargan solos; decisión del dueño). En Bedrock no: `AbstractProviderMixin` se los manda como opcionales, porque Geyser contesta «ya los tengo» si son obligatorios y les saldrían los menús dibujados, rotos. Allí salen menús sencillos.
-- **Persistencia**: probado con la imagen completa. Se destruye el contenedor, se despliega otro sobre el mismo volumen y siguen la cuenta, la parcela, el inventario y lo construido.
+- **Persistencia**: antes de cada versión nueva se guarda una copia del volumen en `/data/copias` (`despliegue/arrancar.sh`), y `restaurar` vuelve a ella. `herramientas/pruebas/despliegue.sh` repite lo que hace Skyway y comprueba que siguen el dueño, lo construido, el cofre y las monedas. Al arrancar, el registro dice cuántas parcelas con dueño ha leído («Datos conservados»).
 - **Bedrock** con Geyser y Floodgate. Menús sencillos y muebles de mods traducidos a bloques normales; probado con un jugador simulado, no con un móvil.
 
 ## Reglas del juego
@@ -46,7 +46,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - Los amigos construyen y abren cofres también cuando el dueño no está.
 - De visita no se recibe daño, no se rompe nada y no se pisan los cultivos.
-- **Modo creativo**: se activa al abrir el **baúl morado** de la entrada de tu parcela, o de la de un amigo (también con `/creativo`, desde la placa o, con el inventario vacío, solo con entrar). El baúl guarda el inventario completo, con la armadura y la otra mano. Al abrirlo otra vez, al salir o al desconectarte, lo creado desaparece y recuperas todo en su sitio, además de vida, hambre y experiencia. Se vuela con dos saltos.
+- **Modo creativo**: se activa al abrir el **baúl morado** de la entrada de tu parcela, o de la de un amigo (también con `/creativo`, desde la placa o, con el inventario vacío, solo con entrar). El baúl guarda el inventario completo, con la armadura y la otra mano. Al abrirlo otra vez, al salir o al desconectarte, lo creado desaparece y recuperas todo en su sitio, además de vida, hambre y experiencia. Se vuela con dos saltos. Al salir volando se cae a velocidad normal, porque en la ciudad no hay daño. Solo quien cruza la muralla en vuelo baja con caída lenta, que termina al tocar el suelo o el agua.
 - **Margen**: puedes asomarte 5 bloques fuera de la parcela, aunque solo se construye dentro. Más lejos, una línea discreta sobre la barra de objetos cuenta 6 segundos para volver antes de pasar a supervivencia. Al teletransportarte o cruzar la muralla, pasas en el acto. En la ciudad no hay daño por caída.
 - Lo guardado va en el archivo de cada jugador, no en el bloque: si el servidor se corta, al volver a entrar se devuelve sin perder ni duplicar nada. `/baul` es otra cosa: el cofre personal.
 - Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón. Los cofres de la parcela no dan nada a quien está en supervivencia.
@@ -75,11 +75,17 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 **Lo que no se puede hacer** (probado): sacar agua, lava, arena, pistones o dispensadores de una parcela a la calle o a la de al lado; romper cuadros, soportes o vagonetas a flechazos; abrir un portal del Nether que salga en la ciudad; cobrar dos veces el encargo o el regalo.
 
+**Dentro de la muralla** (probado)
+- Lo que crece (árboles, musgo, sculk) se queda en la parcela donde empezó. Lo limita `Crecer.java`.
+- Los rayos no prenden. En las calles y en las parcelas libres solo arde el fuego del dibujo y el que está sobre netherrack o un bloque de magma.
+- Un mueble o una cama tiene que caber entero en la parcela.
+- `/audioplayer`: los jugadores solo suben sonidos con `filebin`; las demás formas son de administradores.
+
 ## Qué falta
 
 1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.
 2. **Firma del instalador**: el dueño ha elegido SignPath y falta abrir la cuenta y enviar la solicitud (`instalador/LEEME.md`). Mientras tanto, no toques `instalador/`. No quiere publicar el modpack en Modrinth.
-3. **CalvosCraft Launcher**: la 1.1.0 está creada, sin firma, y falta que GitHub termine sus archivos de Linux; hasta entonces se descarga la 1.0.0. Si no termina, en **Actions** se cancela y se pulsa «Re-run failed jobs». Para otra versión: sube el número y las novedades, fusiona en `main` y publica desde GitHub, en **Releases > Draft a new release**, con una etiqueta nueva (`v1.2.0`) y **sin** «Set as the latest release»; se marca sola como la última cuando están los cinco archivos, y entonces se actualizan los launchers instalados. Falta probarlo en Mac y con una cuenta de Microsoft real, y registrar un identificador propio en Microsoft (los pasos están en su `README.md`).
+3. **CalvosCraft Launcher**: la 1.1.1 está publicada, sin firma (la 1.1.0 se quedó a medias y no la recibe nadie). La 1.1.2 está en pruebas, en el canal beta. Para otra versión estable: sube el número y las novedades, fusiona en `main` y publica desde GitHub, en **Releases > Draft a new release**, con una etiqueta nueva (`v1.2.0`) y **sin** «Set as the latest release»; se marca sola como la última cuando están los cinco archivos, y entonces se actualizan los launchers instalados. Si la compilación se atasca, en **Actions** se cancela y se pulsa «Re-run failed jobs». Falta probarlo en Mac y con una cuenta de Microsoft real, y registrar un identificador propio en Microsoft (los pasos están en su `README.md`).
 4. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
 5. **Ideas sin empezar**: jefe semanal «Creeper calvo», recompensas por cabeza en PvP, concurso de construcción y circuito de parkour.
 
@@ -89,13 +95,15 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 |---|---|
 | La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `ciudad.bin` y `python3 comprobar.py` la recorre como un jugador y avisa si algo estorba o atrapa |
 | Los muebles de cada local | `herramientas/ciudad/interiores.py` (mods PolyDecorations y Toms Server Additions, que deben estar en el servidor) |
-| La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` |
+| La noria: dibujo; movimiento y paseo; versión de Bedrock; andén y taquilla | `herramientas/generar_noria.py` (escribe los modelos de Java y de Bedrock); `mod/.../ciudad/Noria.java`; `NoriaBedrock.java` y `mod/.../red/ExtensionGeyser.java`; `noria_base` en `herramientas/ciudad/moderno.py` |
 | El fondo redondeado de nombres, frases y avisos flotantes (todo letrero nuevo debe usarlo) | `mod/.../ciudad/Globo.java` y `herramientas/generar_globos.py` (comparten medidas) |
 | La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
 | Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
+| La tumba: lápida, cabeza y texto flotante | `herramientas/generar_tumba.py` (dibujo, colocación y texto, para Java y Bedrock) y `mod/.../ciudad/Tumbas.java` (Bedrock); el paquete de gráficos de Bedrock es `servidor/bedrock/` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
+| Por dónde pasea cada vecino | `GUIAS`, en `herramientas/ciudad/rutas.py`: marca los puntos y `ciudad.py` busca el camino andable. Las rutas nuevas van al final de la lista, porque `vecinos.json` las nombra por su número |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
 | Menú de inicio del juego: botón de entrar, Discord y frase amarilla (se oculta en ventanas bajas) | `mod/.../cliente/CalvosCraftCliente.java` |
 | Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |
@@ -104,7 +112,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Entrada de las parcelas: pérgola, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
-| Encargos, viajes, avisos de zona, logros | `mod/.../juego/Encargos.java`, `Viajes.java`, `Zonas.java`, `Logros.java` |
+| Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
+| Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
@@ -129,6 +138,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Bedrock necesita 19132 en TCP y en UDP, y la variable `IP_PUBLICA` dentro de Docker.
 - `/forceload` de muchos trozos de golpe bloquea el servidor más de un minuto y este se reinicia solo.
 - El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; como son obligatorios, no lo ve nadie. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
+- Skyway deja 30 segundos para cerrar si no se le indica otra cosa: «Gracia de parada (s)» debe valer 120. Un corte en seco no borra el dueño ni las monedas, pero sí lo construido desde el último guardado. Si ocurre, el siguiente arranque lo avisa en el registro.
+- Los datos propios se escriben con `Archivos.escribir`, que nunca deja un archivo a medias.
 - `/data` tiene que ser un volumen en Skyway. Si no lo es, sale un AVISO en el registro y se lo dice a los administradores al entrar.
 - No borrar nunca del volumen `/data/world`, `/data/EasyAuth`, `/data/mods` ni `/data/config/floodgate`.
 - Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).

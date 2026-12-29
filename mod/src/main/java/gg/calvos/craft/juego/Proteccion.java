@@ -6,6 +6,7 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -35,14 +36,20 @@ import net.minecraft.world.item.HangingEntityItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Dentro de la muralla solo se toca lo propio y nadie hace daño a nadie. */
 public final class Proteccion {
 	/** Cuatro chunks. */
 	private static final int FRANJA = 64;
+	private static final ClipContext.Fluid[] MIRADAS = {ClipContext.Fluid.NONE, ClipContext.Fluid.SOURCE_ONLY, ClipContext.Fluid.ANY};
 
 	private Proteccion() {
 	}
@@ -75,6 +82,26 @@ public final class Proteccion {
 			return false;
 		}
 		sp.sendSystemMessage(Texto.de("&fDemasiado cerca de la ciudad. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " más &fpara construir"), true);
+		reenviar(j);
+		return true;
+	}
+
+	/** Última comprobación al poner un bloque, venga de donde venga la orden. @return si no puede, y ya se lo ha dicho */
+	public static boolean impideColocar(BlockPlaceContext donde, Block bloque) {
+		Player j = donde.getPlayer();
+		BlockPos p = donde.getClickedPos();
+		if (franja(j, p)) {
+			return true;
+		}
+		if (!(j instanceof ServerPlayer)) {
+			return false;
+		}
+		// La cabecera de la cama ocupa el bloque siguiente.
+		BlockPos otro = bloque instanceof AbstractBedBlock ? p.relative(donde.getHorizontalDirection()) : p;
+		if (puede(j, donde.getLevel(), p) && puede(j, donde.getLevel(), otro)) {
+			return false;
+		}
+		avisar(j, puede(j, donde.getLevel(), p) ? otro : p);
 		reenviar(j);
 		return true;
 	}
@@ -139,6 +166,9 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (sinVetados(j, mano)) {
+				return InteractionResult.FAIL;
+			}
 			BlockPos pos = golpe.getBlockPos();
 			if (nivel.dimension() == Level.OVERWORLD && Calvomatica.es(pos) && !j.isShiftKeyDown() && j instanceof ServerPlayer sp && !puede(j, nivel, pos)) {
 				if (mano == InteractionHand.MAIN_HAND) {
@@ -176,7 +206,13 @@ public final class Proteccion {
 			ItemStack enMano = j.getItemInHand(mano);
 			boolean soloAbrir = enMano.isEmpty() || !j.isShiftKeyDown();
 			if (soloAbrir && deVisita(nivel.getBlockState(pos))) {
-				return InteractionResult.PASS;
+				if (enMano.isEmpty()) {
+					return InteractionResult.PASS;
+				}
+				// De visita se usa el bloque, no lo que se lleva en la mano.
+				if (nivel.getBlockState(pos).useWithoutItem(nivel, j, golpe).consumesAction()) {
+					return InteractionResult.SUCCESS;
+				}
 			}
 			if (dentro && enMano.isEmpty()) {
 				return InteractionResult.PASS;
@@ -193,13 +229,16 @@ public final class Proteccion {
 			if (!nivel.isClientSide() && j.getItemInHand(mano).getItem() instanceof BucketItem && !j.getItemInHand(mano).is(Items.BUCKET) && franja(j, j.blockPosition())) {
 				return InteractionResult.FAIL;
 			}
+			if (!nivel.isClientSide() && sinVetados(j, mano)) {
+				return InteractionResult.FAIL;
+			}
 			// Cubos, barcas y huevos se colocan sin pasar por UseBlock.
 			if (nivel.isClientSide() || puede(j, nivel, j.blockPosition()) && mirando(j, nivel)) {
 				return InteractionResult.PASS;
 			}
 			ItemStack enMano = j.getItemInHand(mano);
-			if (Obra.activa(j) && Plano.zona(j.getBlockX(), j.getBlockZ()) <= 0) {
-				reenviar(j); // Asomado fuera de la parcela solo se colocan bloques: nada de lanzar cosas a la calle.
+			if (Obra.activa(j) && !Obra.suya(j, Plano.zona(j.getBlockX(), j.getBlockZ()))) {
+				reenviar(j); // Asomado fuera de la parcela solo se colocan bloques: nada de lanzar cosas a la calle ni a otra parcela.
 				return InteractionResult.FAIL;
 			}
 			boolean coloca = enMano.getItem() instanceof BucketItem
@@ -264,6 +303,12 @@ public final class Proteccion {
 			}
 			return e instanceof Player || puede(j, nivel, e.blockPosition()) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
+		// El fuego que quedó encendido de antes: se le vuelve a dar su turno, y FireBlockMixin decide si se queda.
+		ServerChunkEvents.CHUNK_LOAD.register((nivel, chunk, nuevo) -> {
+			if (!nuevo && ciudad(nivel, chunk.getPos().getMiddleBlockX(), chunk.getPos().getMiddleBlockZ())) {
+				chunk.findBlocks(b -> b.is(Blocks.FIRE), (p, b) -> nivel.scheduleTick(p.immutable(), Blocks.FIRE, 40));
+			}
+		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((victima, fuente, dano) -> permiteDano(victima, fuente));
 	}
 
@@ -273,14 +318,31 @@ public final class Proteccion {
 	}
 
 	private static boolean mirando(Player j, Level nivel) {
-		var golpe = j.pick(j.blockInteractionRange() + 1, 1.0F, true);
-		BlockPos p = BlockPos.containing(golpe.getLocation());
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			if (!puede(j, nivel, p.relative(d))) {
+		Vec3 ojos = j.getEyePosition();
+		Vec3 fin = ojos.add(j.getViewVector(1.0F).scale(j.blockInteractionRange() + 1));
+		// Según el objeto, el agua se atraviesa o no: tiene que valer de todas las maneras.
+		for (ClipContext.Fluid agua : MIRADAS) {
+			BlockPos p = BlockPos.containing(nivel.clip(new ClipContext(ojos, fin, ClipContext.Block.OUTLINE, agua, j)).getLocation());
+			if (!puede(j, nivel, p)) {
 				return false;
 			}
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				if (!puede(j, nivel, p.relative(d))) {
+					return false;
+				}
+			}
 		}
-		return puede(j, nivel, p);
+		return true;
+	}
+
+	/** Lo que no se admite en modo creativo tampoco se usa. */
+	private static boolean sinVetados(Player j, InteractionHand mano) {
+		if (!Obra.activa(j) || !Obra.vetado(j.getItemInHand(mano))) {
+			return false;
+		}
+		j.setItemInHand(mano, ItemStack.EMPTY);
+		reenviar(j);
+		return true;
 	}
 
 	private static InteractionResult comer(Player j, Level nivel, InteractionHand mano) {

@@ -5,6 +5,7 @@ El menú es un cofre de Minecraft. El fondo va como letras enormes delante del t
 Todo se dibuja a 4× (un píxel del menú son cuatro) y se reparte en piezas de 256, el máximo de una letra.
 """
 import json
+import math
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
@@ -12,6 +13,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources/assets/calvoscraft"
 E = 4  # píxeles de imagen por píxel de menú
 SS = 3  # suavizado
+FINO = 6  # divisiones de cada píxel al escribir
+LETRAS = [*map(chr, range(32, 127)), *"áéíóúüñÁÉÍÓÚÜÑ¡¿·×«»…"]
 X0, Y0, ANCHO, ALTO = -4, -10, 184, 236  # el lienzo, respecto a la esquina del cofre
 TITULO = (8, 6 + 7)  # dónde empieza a escribir el juego: x, y de la línea base
 
@@ -198,6 +201,30 @@ def barra(texto, color, sombra, tinta):
     return l.lista()
 
 
+def recibo():
+    """Lo que se acaba de recibir: tapa la semana, las tarjetas y los botones, y deja la cabecera y el inventario."""
+    l = Lienzo(0, 33, 176, 94)
+    l.caja(1, 33, 174, 94, 0, NOCHE)
+    l.caja(5, 34.5, 166, 59.6, 6, CARTA)
+    l.caja(5, 96.2, 81, 10, 5, CARTA2)
+    l.caja(90, 96.2, 81, 10, 5, CARTA2)
+    l.disco(12, 101.2, 2, VERDE)
+    moneda(l, 97, 101.2, 3.1)
+    l.caja(26, 110.4, 126, 14.6, 6, ORO2)
+    l.caja(26, 109, 126, 14, 6, ORO)
+    l.texto("Continuar", 89, 119, 8, TINTA, "ms")
+    return l.lista()
+
+
+def premio(i, n):
+    """El sitio del premio i de n: el objeto cae en una casilla del cofre."""
+    x = 88 + (2 * i - n + 1) * 18
+    l = Lienzo(x - 18, 48, 36, 46)
+    l.caja(x - 17, 48.5, 34, 44, 5, LINEA)
+    l.caja(x - 16.2, 49.3, 32.4, 42.4, 4.3, CARTA2)
+    return l.lista()
+
+
 def progreso(n):
     """Barra del encargo, de 0 a 10."""
     l = Lienzo(26, 80, 29, 8)
@@ -205,6 +232,16 @@ def progreso(n):
     if n:
         l.caja(26, 85, 28 * n / 10, 3, 1.5, VERDE if n == 10 else ORO)
     return l.lista()
+
+
+def vale(l):
+    """Una tirada gratis: un vale con sus dos muescas y una estrella."""
+    l.caja(0.8, 3.4, 14.4, 9.6, 2, (132, 92, 196))
+    l.caja(0.8, 3, 14.4, 9, 2, LILA)
+    for x in (0.6, 15.4):
+        l.disco(x, 7.6, 1.7, CARTA2)
+    puntas = [(8 + r * math.sin(k * math.pi / 5), 7.6 - r * math.cos(k * math.pi / 5)) for k in range(10) for r in ((3.4, 1.5)[k % 2],)]
+    l.forma(puntas, ORO)
 
 
 def casillas():
@@ -224,6 +261,8 @@ def casillas():
     una("dia_hoy", lambda l: regalo(l, 8, 8.4, 12.5, (214, 66, 84), BLANCO), ORO)
     una("dia_luego", lambda l: regalo(l, 8, 8.4, 11, (96, 116, 162), (134, 153, 198)), LINEA)
     una("dia_gordo", lambda l: regalo(l, 8, 8.4, 12.5, LILA, ORO), (76, 58, 128))
+    una("premio_monedas", lambda l: moneda(l, 8, 8, 6.6), (0, 0, 0, 0))
+    una("premio_tirada", vale, (0, 0, 0, 0))
     # Botón sin dibujo: el dibujo está en el fondo.
     (RES / "items/nada.json").write_text(json.dumps({"model": {"type": "minecraft:empty"}}) + "\n")
 
@@ -268,20 +307,29 @@ def main():
     trozos["recoger"] = piezas(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), 26, 54, letras, prov, "menu_recoger")
     trozos["vuelve"] = piezas(barra("Vuelve mañana", CARTA2, (20, 30, 54), SUAVE), 26, 54, letras, prov, "menu_vuelve")
     trozos["progreso"] = [piezas(progreso(n), 26, 80, letras, prov, f"menu_progreso{n}") for n in range(11)]
+    trozos["recibo"] = piezas(recibo(), 0, 33, letras, prov, "menu_recibo")
+    trozos["premios"] = [[piezas(premio(i, n), 88 + (2 * i - n + 1) * 18 - 18, 48, letras, prov, f"menu_premio{n}{i}") for i in range(n)] for n in range(1, 5)]
     fuentes = RES / "font"
     fuentes.mkdir(parents=True, exist_ok=True)
     (fuentes / "menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     # Las mismas letras a distintas alturas, para escribir en cualquier sitio del menú.
-    for nombre, tam, y in (("monedas", 8, 11.3), ("frase", 8, 25.5), ("cuenta", 6.4, 83)):
+    medidas = {}
+    for nombre, tam, y in (
+        ("monedas", 8, 11.3), ("frase", 8, 25.5), ("cuenta", 6.4, 83),
+        ("recibo_titulo", 8, 44.4), ("recibo_cuanto", 8.6, 79), ("recibo_que0", 5.6, 84.8), ("recibo_que1", 5.6, 89.8), ("recibo_pie", 6.4, 103.5),
+    ):
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
-            {"type": "space", "advances": ESPACIOS},
-            {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": 6, "shift": [0, y - TITULO[1]]},
+            {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},
+            {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": FINO, "shift": [0, round(y - TITULO[1], 2)]},
         ]}, indent=1) + "\n")
+        # Lo que avanza cada letra en el juego, que redondea a sextos de píxel: con tantos textos seguidos, medir a ojo los descolocaría.
+        f = ImageFont.truetype(str(RAIZ / "herramientas/letras/fredoka.ttf"), round(tam * FINO), layout_engine=ImageFont.Layout.BASIC)
+        medidas[str(float(tam))] = {c: round(f.getlength(c)) for c in LETRAS}
     (fuentes / "fredoka.ttf").write_bytes((RAIZ / "herramientas/letras/fredoka.ttf").read_bytes())
     # Cuánto ocupa cada letra, para poder centrar: el servidor no sabe medir.
     f = ImageFont.truetype(str(RAIZ / "herramientas/letras/fredoka.ttf"), 1000)
-    anchos = {c: round(f.getlength(c)) for c in map(chr, [*range(32, 127), *map(ord, "áéíóúüñÁÉÍÓÚÜÑ¡¿·×«»…")])}
-    (RAIZ / "mod/src/main/resources/calvoscraft/menu_ivy.json").write_text(json.dumps(trozos | {"anchos": anchos}) + "\n")
+    anchos = {c: round(f.getlength(c)) for c in LETRAS}
+    (RAIZ / "mod/src/main/resources/calvoscraft/menu_ivy.json").write_text(json.dumps(trozos | {"anchos": anchos, "medidas": medidas}) + "\n")
     casillas()
 
 

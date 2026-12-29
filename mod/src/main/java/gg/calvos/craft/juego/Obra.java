@@ -16,6 +16,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -38,16 +40,20 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.ElderGuardian;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,13 +72,15 @@ public final class Obra {
 	/** Lo que se puede estar más lejos todavía, con un aviso en pantalla. */
 	private static final int GRACIA = 6 * 20;
 	private static final int CADA = 4;
-	/** Para bajar con suavidad si se sale volando. */
+	/** Para bajar sin daño si se sale volando fuera de la ciudad: lo más que dura, porque se acaba al llegar al suelo. */
 	private static final int CAIDA = 20 * 20;
 	private static final int REPETIR = 60 * 20;
 	/** Animales, vehículos y soportes por parcela: sin tope, un puñado de huevos dejaría el servidor sin fuerzas. */
 	private static final int CRIATURAS = 60;
 	/** Lo de más abajo no se toca: Vaciado no lo repone, y debajo está el vacío. */
 	private static final int CIMIENTOS = 5;
+	/** Cofres dentro de cofres que se revisan; nadie necesita más. */
+	private static final int ANIDADO = 8;
 
 	/** Lo que solo sirve para dar tirones a los demás o abrir atajos. */
 	private static final Set<Item> VETADOS = Set.of(
@@ -125,6 +133,11 @@ public final class Obra {
 	/** De qué parcela es una entidad creada en ella; {@link #DE_FUERA} si la ha soltado alguien en supervivencia. */
 	private static final AttachmentType<Integer> HOGAR = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "hogar"), Codec.INT);
 	private static final int DE_FUERA = 0;
+	/** Lo lleva quien está bajando tras salir volando de la ciudad: los tics de caída lenta que ya tenía por su cuenta, o 0. Se guarda por si se va a media bajada. */
+	private static final AttachmentType<Integer> BAJANDO = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bajando"), Codec.INT);
+
+	/** Mientras vuelve a aparecer la montura con la que alguien se desconectó: es suya, no de la parcela. */
+	private static boolean montura;
 
 	private static final Map<UUID, Integer> AVISADOS = new HashMap<>();
 	/** Cuántos tics lleva lejos de la parcela quien está creando. */
@@ -163,8 +176,25 @@ public final class Obra {
 		return true;
 	}
 
+	/** También revisa lo que lleve dentro. */
 	public static boolean vetado(ItemStack i) {
-		return VETADOS.contains(i.getItem());
+		return !i.isEmpty() && (vetado(i, 0) || disfrazado(i));
+	}
+
+	private static boolean vetado(ItemStack i, int dentro) {
+		if (VETADOS.contains(i.getItem()) || dentro > ANIDADO) {
+			return true;
+		}
+		var cofre = i.get(DataComponents.CONTAINER);
+		var saco = i.get(DataComponents.BUNDLE_CONTENTS);
+		return cofre != null && cofre.nonEmptyItemCopyStream().anyMatch(x -> vetado(x, dentro + 1))
+			|| saco != null && saco.itemCopies().anyMatch(x -> vetado(x, dentro + 1));
+	}
+
+	/** La marca de origen solo la pone este mod. */
+	private static boolean disfrazado(ItemStack i) {
+		return !i.getComponentsPatch().isEmpty() && ItemStack.CODEC.encodeStart(CalvosCraft.servidor().registryAccess().createSerializationContext(NbtOps.INSTANCE), i)
+			.result().map(t -> t.toString().contains(HOGAR.identifier().toString())).orElse(true);
 	}
 
 	public static boolean cuenta(Stat<?> s) {
@@ -208,6 +238,9 @@ public final class Obra {
 
 	public static void tick(MinecraftServer servidor) {
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+			if (j.hasAttached(BAJANDO)) {
+				bajar(j);
+			}
 			if (activa(j)) {
 				seguir(j);
 			} else if (servidor.getTickCount() % CADA == 0 && j.gameMode() == GameType.SURVIVAL && j.isAlive() && j.level().dimension() == Level.OVERWORLD && Sesion.iniciada(j)) {
@@ -327,7 +360,36 @@ public final class Obra {
 		}
 	}
 
+	/** La caída lenta es solo para llegar al suelo: si durase más, los saltos parecerían de poca gravedad. */
+	private static void bajar(ServerPlayer j) {
+		if (!Sesion.iniciada(j)) {
+			// En la sala de espera pisa suelo, pero al identificarse vuelve al aire donde estaba.
+			j.addEffect(caidaLenta());
+		} else if (j.onGround() || j.isInWater() || j.isInLava() || j.isPassenger() || !j.hasEffect(MobEffects.SLOW_FALLING)) {
+			posar(j);
+		}
+	}
+
+	private static MobEffectInstance caidaLenta() {
+		return new MobEffectInstance(MobEffects.SLOW_FALLING, CAIDA, 0, false, false);
+	}
+
+	/** Retira la caída lenta de la salida y deja lo que quede de la que ya tenía. */
+	private static void posar(ServerPlayer j) {
+		Integer propia = j.removeAttached(BAJANDO);
+		MobEffectInstance lleva = j.getEffect(MobEffects.SLOW_FALLING);
+		if (propia == null || lleva == null || lleva.isVisible()) {
+			return; // Si se ve, viene de una poción tomada durante la bajada.
+		}
+		j.removeEffect(MobEffects.SLOW_FALLING);
+		int queda = propia - (CAIDA - lleva.getDuration());
+		if (queda > 0) {
+			j.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, queda));
+		}
+	}
+
 	private static void empezar(ServerPlayer j, Plano.Parcela p) {
+		posar(j); // Antes de guardar su estado, o la caída lenta volvería con él al salir.
 		j.closeContainer();
 		j.inventoryMenu.removed(j); // Lo que tuviera a medio colocar vuelve al inventario.
 		j.stopRiding();
@@ -351,6 +413,7 @@ public final class Obra {
 	/** @return si tenía algo guardado */
 	private static boolean terminar(ServerPlayer j) {
 		boolean volaba = j.getAbilities().flying && j.isAlive();
+		j.stopRiding(); // Las alforjas de lo creado también son creadas.
 		j.closeContainer();
 		j.inventoryMenu.getCraftSlots().clearContent();
 		j.inventoryMenu.setCarried(ItemStack.EMPTY);
@@ -361,8 +424,12 @@ public final class Obra {
 			j.setGameMode(GameType.SURVIVAL);
 		}
 		j.inventoryMenu.sendAllDataToRemote();
-		if (volaba) {
-			j.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, CAIDA, 0, false, false));
+		if (volaba && !Proteccion.ciudad(j)) { // En la ciudad no hay daño por caída.
+			MobEffectInstance propia = j.getEffect(MobEffects.SLOW_FALLING);
+			if (propia == null || propia.endsWithin(CAIDA)) {
+				j.setAttached(BAJANDO, propia == null ? 0 : propia.getDuration());
+				j.addEffect(caidaLenta());
+			}
 		}
 		return !antes.objetos.isEmpty();
 	}
@@ -417,19 +484,51 @@ public final class Obra {
 		return hogar != null && hogar > 0;
 	}
 
+	/** Si está dentro de la parcela en la que se creó. */
+	public static boolean enCasa(Entity e) {
+		return creada(e) && zona(e) == e.getAttached(HOGAR);
+	}
+
+	/** La montura de quien se conecta vuelve como estaba. */
+	public static void conMontura(Runnable aparecer) {
+		montura = true;
+		try {
+			aparecer.run();
+		} finally {
+			montura = false;
+		}
+	}
+
 	/** Al aparecer algo en una parcela. @return si se le deja */
 	public static boolean nace(ServerLevel nivel, Entity e) {
-		if (e instanceof Player || e instanceof Display || e instanceof LightningBolt || nivel.dimension() != Level.OVERWORLD || e.hasAttached(HOGAR)) {
+		if (e instanceof Player || e instanceof Display || e instanceof LightningBolt || nivel.dimension() != Level.OVERWORLD || montura || creada(e)) {
+			return true;
+		}
+		boolean suelto = e instanceof ItemEntity || e instanceof Projectile;
+		if (suelto && e.hasAttached(HOGAR)) {
 			return true;
 		}
 		int zona = Plano.zona(e.getBlockX(), e.getBlockZ());
 		if (zona == 0 && (e instanceof ItemEntity || e instanceof ExperienceOrb)) {
 			zona = pegada(e);
 		}
+		if (e instanceof Projectile lanzado && lanzado.getOwner() instanceof ServerPlayer autor) {
+			if (activa(autor)) {
+				if (!suya(autor, zona) && !(e instanceof FireworkRocketEntity)) {
+					return false; // Asomado fuera de su parcela no lanza nada.
+				}
+			} else if (conDueno(zona)) {
+				e.setAttached(HOGAR, DE_FUERA); // Una flecha o un tridente de supervivencia: podrá recogerlo.
+				return true;
+			}
+		}
+		if (Vaciado.enMarcha(zona)) {
+			return false;
+		}
 		if (!conDueno(zona)) {
 			return true;
 		}
-		if (e instanceof WitherBoss || e instanceof EnderDragon || e instanceof PrimedTnt) {
+		if (e instanceof WitherBoss || e instanceof EnderDragon || e instanceof Warden || e instanceof ElderGuardian || e instanceof PrimedTnt || e instanceof MinecartTNT || e instanceof EndCrystal) {
 			return false;
 		}
 		if (seQueda(e)) {
@@ -466,7 +565,14 @@ public final class Obra {
 	/** Lo creado en una parcela no pasa de su borde: lo suelto desaparece y lo que tiene vida o ruedas vuelve dentro. */
 	public static void vigilar(Entity e) {
 		Integer hogar = e.getAttached(HOGAR);
-		if (hogar == null || hogar <= 0 || e.isRemoved() || zona(e) == hogar) {
+		if (hogar == null || hogar <= 0 || e.isRemoved()) {
+			return;
+		}
+		if (!conDueno(hogar)) {
+			e.discard(); // Su parcela se ha dejado mientras estaba sin cargar.
+			return;
+		}
+		if (zona(e) == hogar) {
 			return;
 		}
 		if (e instanceof FireworkRocketEntity) {

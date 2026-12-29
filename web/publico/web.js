@@ -2,33 +2,6 @@
 const $ = (s) => document.querySelector(s);
 const todos = (s) => [...document.querySelectorAll(s)];
 
-// Copiar direcciones
-async function copiar(texto) {
-  try {
-    await navigator.clipboard.writeText(texto);
-    return true;
-  } catch {
-    // Navegadores sin permiso de portapapeles
-    const t = document.createElement('textarea');
-    t.value = texto;
-    document.body.append(t);
-    t.select();
-    const bien = document.execCommand('copy');
-    t.remove();
-    return bien;
-  }
-}
-for (const b of todos('[data-copiar]')) {
-  const antes = b.textContent;
-  let reloj;
-  b.setAttribute('aria-live', 'polite');
-  b.addEventListener('click', async () => {
-    b.textContent = (await copiar(b.dataset.copiar)) ? '¡Copiado!' : b.dataset.copiar;
-    clearTimeout(reloj);
-    reloj = setTimeout(() => { b.textContent = antes; }, 2000);
-  });
-}
-
 // Estado del servidor. Si no se sabe (null), no se enseña nada.
 const estado = $('#estado');
 async function mirar() {
@@ -85,7 +58,7 @@ $('#tirar').addEventListener('click', async () => {
   $('#premio span').textContent = frase;
 });
 
-// Modpack: lo mejor para cada sistema, primero
+// Modpack: el launcher del sistema elegido y, después, las demás formas que le sirven
 const ORDEN = { windows: ['programa', 'zip', 'prism'], mac: ['prism', 'zip'], linux: ['prism', 'zip'] };
 const sistemas = $('.sistemas');
 if (sistemas) {
@@ -93,20 +66,15 @@ if (sistemas) {
   const movil = /Android|iPhone|iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
   const poner = (sistema) => {
     for (const b of sistemas.children) b.setAttribute('aria-pressed', b.dataset.sistema === sistema);
-    let antes = $('#en-movil');
-    for (const caja of todos('.instalar')) caja.hidden = !ORDEN[sistema].includes(caja.id.slice(2));
-    ORDEN[sistema].forEach((nombre, i) => {
-      const caja = document.getElementById('i-' + nombre);
-      caja.classList.toggle('primera', i === 0);
-      antes.after(caja);
-      antes = caja;
-    });
+    for (const parte of todos('[data-para]')) parte.hidden = parte.dataset.para !== sistema;
+    for (const caja of todos('.otras .instalar')) caja.hidden = !ORDEN[sistema].includes(caja.id.slice(2));
+    $('.otras').append(...ORDEN[sistema].map((nombre) => document.getElementById('i-' + nombre)));
   };
   for (const b of sistemas.children) b.addEventListener('click', () => poner(b.dataset.sistema));
   sistemas.hidden = false;
   $('#en-movil').hidden = !movil;
   poner(/Macintosh/.test(u) && !movil ? 'mac' : /Linux|X11|CrOS/.test(u) && !movil ? 'linux' : 'windows');
-  // El enlace de Prism lleva la dirección completa del paquete en esta misma web.
+  // El enlace de Prism lleva la dirección completa del paquete aunque se sirva desde esta misma web.
   const prism = $('#prism');
   prism.href = 'prismlauncher://import?url=' + encodeURIComponent(new URL(prism.dataset.paquete, location));
 }
