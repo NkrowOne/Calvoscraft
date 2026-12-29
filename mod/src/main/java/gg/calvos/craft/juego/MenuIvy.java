@@ -8,6 +8,7 @@ import gg.calvos.craft.ciudad.Plano;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -36,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -49,6 +51,8 @@ public final class MenuIvy {
 	private static final int BORDE_TITULO = 8;
 
 	private static final Map<UUID, Integer> CURA = new HashMap<>();
+	/** Donde cae el ratón al abrir el menú: ahí no sale la descripción, que taparía medio menú nada más verlo. */
+	private static final int RATON = 49;
 	private static final JsonObject DIBUJO = Boceto.json("menu_ivy.json");
 	private static final Map<Item, String> NOMBRES = Map.of(
 		Items.BREAD, "pan", Items.IRON_INGOT, "hierro", Items.EXPERIENCE_BOTTLE, "frascos de experiencia", Items.GOLD_INGOT, "oro", Items.GOLDEN_CARROT, "zanahorias doradas",
@@ -224,7 +228,11 @@ public final class MenuIvy {
 					boolean medio = f == 0 && c == ancho / 2;
 					if (this.dibujado || medio) {
 						int n = hueco + f * 9 + c;
-						this.getContainer().setItem(n, this.dibujado ? con(icono.copy(), "nada") : icono);
+						ItemStack puesto = this.dibujado ? con(icono.copy(), "nada") : icono;
+						if (this.dibujado && n == RATON) {
+							puesto.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
+						}
+						this.getContainer().setItem(n, puesto);
 						this.acciones.put(n, accion);
 					}
 				}

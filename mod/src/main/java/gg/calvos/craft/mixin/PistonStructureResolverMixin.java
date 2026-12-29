@@ -25,18 +25,25 @@ abstract class PistonStructureResolverMixin {
 	private Direction pushDirection;
 	@Shadow
 	@Final
+	private boolean extending;
+	@Shadow
+	@Final
 	private List<BlockPos> toPush;
 	@Shadow
 	@Final
 	private List<BlockPos> toDestroy;
 
-	/** Un pistón solo mueve bloques dentro de su propia zona. */
+	/** Un pistón solo mueve bloques dentro de su propia zona, y tampoco saca el brazo a la calle. */
 	@ModifyReturnValue(method = "resolve", at = @At("RETURN"))
 	private boolean calvoscraft$sinCruzar(boolean puede) {
 		if (!puede || this.level.dimension() != Level.OVERWORLD) {
 			return puede;
 		}
 		int zona = Plano.zona(this.pistonPos.getX(), this.pistonPos.getZ());
+		BlockPos brazo = this.pistonPos.relative(this.pushDirection);
+		if (this.extending && Plano.zona(brazo.getX(), brazo.getZ()) != zona) {
+			return false;
+		}
 		for (BlockPos p : this.toPush) {
 			BlockPos d = p.relative(this.pushDirection);
 			if (Plano.zona(p.getX(), p.getZ()) != zona || Plano.zona(d.getX(), d.getZ()) != zona) {
