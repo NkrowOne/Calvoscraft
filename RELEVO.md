@@ -1,6 +1,6 @@
 # Relevo: cómo seguir con CalvosCraft
 
-Para quien continúe el trabajo, persona o IA. Ya está fusionado en `main` y desplegado en producción en **`minecraft.calvos.gg`** (juego + web en Skyway).
+Para quien continúe el trabajo. Ya está fusionado en `main` y desplegado en producción en **`minecraft.calvos.gg`** (juego + web en Skyway).
 
 ## Prompt para copiar y pegar
 
@@ -14,6 +14,7 @@ Es Minecraft Java 26.3 con Fabric, Java 25 y nombres de Mojang. No pases a 26.4.
 Cómo quiero que trabajes:
 - Háblame en español de España, corto y sin tecnicismos. Lo hecho, hecho y probado.
 - Todo lo que ve el jugador va en español, con menús claros y pocos textos, paso a paso: nunca varias ventanas o avisos a la vez.
+- Sin menciones a IA en ningún sitio (juego, web, instalador, commits) y con un lenguaje formal y cuidado, tuteando.
 - Cuida muchísimo la interfaz de usuario (tamaños, centrado, contraste, también en ventana pequeña sin pantalla completa).
 - Ciudad moderna y con vegetación, colorida sin pasarse, poco ladrillo. El rótulo «Calvos.gg» no se cambia: amarillo y blanco, borde negro y la Tierra a la izquierda.
 - Las parcelas van vacías. Fuera de la ciudad hay PvP y no hay protección.

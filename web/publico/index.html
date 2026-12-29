@@ -233,9 +233,10 @@
     <div class="instalar programa" id="i-programa">
       <div class="principal">
         <h3>CalvosCraft para Windows</h3>
-        <p>Un programa que instala, actualiza, repara y abre el juego. Con un solo botón.</p>
+        <p>Instala, actualiza, repara y abre el juego con un solo botón.</p>
         <a class="boton oro grande" href="/descargas/{{INSTALADOR}}" download>Descargar para Windows</a>
-        <p class="menor">{{INSTALADOR_MEGAS}} MB, y luego baja unos {{MEGAS}} MB.</p>
+        <p class="menor">{{INSTALADOR_MEGAS}} MB. Durante la instalación se descargan unos {{MEGAS}} MB más.</p>
+        <p class="menor"><!--si:sin-firma-->Programa pendiente de firma digital: Windows mostrará un aviso al abrirlo. Descárgalo únicamente desde esta web.<!--fin:sin-firma--><!--si:firmado-->Con firma digital.<!--fin:firmado--></p>
       </div>
       <ol>
         <li>
@@ -244,7 +245,7 @@
         </li>
         <li>
           <div class="dibujo d-aviso" aria-hidden="true"><b>Windows protegió su PC</b><u>Más información</u><i>Ejecutar de todas formas</i></div>
-          <b>Acepta el aviso de Windows.</b> <!--si:sin-firma-->Aparece porque el programa aún no tiene firma digital.<!--fin:sin-firma--><!--si:firmado-->Puede salir mientras el programa sea nuevo, aunque lleva firma digital.<!--fin:firmado--> Pulsa «Más información» y «Ejecutar de todas formas».
+          <b>Acepta el aviso de Windows.</b> <!--si:sin-firma-->Se muestra porque el programa está pendiente de firma digital.<!--fin:sin-firma--><!--si:firmado-->Puede mostrarse mientras el programa sea reciente, aunque esté firmado.<!--fin:firmado--> Pulsa «Más información» y «Ejecutar de todas formas».
         </li>
         <li>
           <div class="dibujo d-jugar" aria-hidden="true"><span>Instalar</span><span>Jugar</span></div>
@@ -256,26 +257,26 @@
     <div class="instalar" id="i-prism">
       <div class="principal">
         <h3>Con Prism Launcher</h3>
-        <a class="boton oro grande" id="prism" href="{{PRISM}}">Añadir a Prism</a>
-        <p class="menor">Hace falta la versión 11 o posterior. Es gratis: <a href="https://prismlauncher.org/download/">bájalo aquí</a>.</p>
+        <a class="boton oro grande" id="prism" href="{{PRISM}}" data-paquete="/descargas/{{PAQUETE}}">Añadir a Prism</a>
+        <p class="menor">Requiere la versión 11 o posterior. <a href="https://prismlauncher.org/download/">Descargar Prism Launcher</a>, gratuito.</p>
       </div>
       <ol>
-        <li><b>Ten Prism abierto</b> y con tu cuenta puesta.</li>
-        <li><b>Pulsa «Añadir a Prism»</b> y di que sí. Él baja unos {{MEGAS}} MB.</li>
-        <li><b>Abre CalvosCraft.</b> El servidor ya está en tu lista.</li>
+        <li><b>Abre Prism Launcher</b> e inicia sesión con tu cuenta.</li>
+        <li><b>Pulsa «Añadir a Prism»</b> y confirma la importación. Se descargan unos {{MEGAS}} MB.</li>
+        <li><b>Inicia CalvosCraft.</b> El servidor ya figura en la lista.</li>
       </ol>
     </div>
 
-    <div class="instalar" id="i-modrinth">
+    <div class="instalar" id="i-zip">
       <div class="principal">
-        <h3>Con Modrinth App u otro lanzador</h3>
-        <a class="boton grande" href="/descargas/{{PAQUETE}}" download>Descargar el paquete</a>
-        <p class="menor">Es gratis: <a href="https://modrinth.com/app">baja Modrinth App aquí</a>.</p>
+        <h3>Paquete completo en ZIP</h3>
+        <a class="boton grande" href="/descargas/{{ZIP}}" download>Descargar ZIP</a>
+        <p class="menor">{{ZIP_MEGAS}} MB. Incluye el programa para Windows, el paquete para otros lanzadores y las instrucciones.</p>
       </div>
       <ol>
-        <li><b>Ten Modrinth App instalado</b> y con tu cuenta puesta.</li>
-        <li><b>Descarga el paquete</b> y ábrelo con doble clic. En ATLauncher, usa Importar.</li>
-        <li><b>Pulsa Jugar.</b> El servidor ya está en tu lista.</li>
+        <li><b>Extrae el contenido</b> en una carpeta.</li>
+        <li><b>Consulta LÉEME.txt.</b> Explica la instalación en cada lanzador.</li>
+        <li><b>Importa el archivo .mrpack</b> en tu lanzador, o abre CalvosCraft.exe en Windows.</li>
       </ol>
     </div>
 
@@ -295,9 +296,9 @@
         </dl>
       </details>
       <details>
-        <summary>Qué hace el programa, y cómo quitarlo</summary>
-        <p>Baja los mods de Modrinth y comprueba que cada uno es el original. Los deja en la carpeta <code>.calvoscraft</code> y añade el perfil CalvosCraft al lanzador oficial. No pide permisos de administrador ni envía ningún dato. <a href="https://github.com/NkrowOne/Calvoscraft/tree/main/instalador">Su código es público</a>.</p>
-        <p>Para quitarlo, ábrelo, pulsa «Ver detalles» y «Desinstalar»: tus partidas, capturas y ajustes se conservan. Cada vez que lo abres comprueba que todo esté bien y al día.</p>
+        <summary>Funcionamiento y desinstalación</summary>
+        <p>El programa descarga cada componente de su fuente oficial y verifica que sea el original. Los guarda en la carpeta <code>.calvoscraft</code> y añade el perfil CalvosCraft al lanzador oficial. No requiere permisos de administrador ni envía datos personales. <a href="https://github.com/NkrowOne/Calvoscraft/tree/main/instalador">Su código es público</a>.</p>
+        <p>Cada vez que se abre comprueba la instalación. Para desinstalarlo, pulsa «Ver detalles» y «Desinstalar»: las partidas, capturas y ajustes se conservan.</p>
         <p>Huella SHA-256 del archivo: <code class="huella">{{INSTALADOR_SHA256}}</code></p>
       </details>
     </div>

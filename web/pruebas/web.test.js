@@ -75,9 +75,10 @@ let web, descargas;
 before(async () => {
   descargas = fs.mkdtempSync(path.join(os.tmpdir(), 'calvos-'));
   const pon = (n, t) => fs.writeFileSync(path.join(descargas, n), t);
-  pon('datos.json', JSON.stringify({ minecraft: '26.3', version: '9', paquete: 'P-9.mrpack', mods: 1, megas: 7, instalador: 'I.exe', instalador_megas: 8, instalador_sha256: 'abc' }));
+  pon('datos.json', JSON.stringify({ minecraft: '26.3', version: '9', paquete: 'P-9.mrpack', mods: 1, megas: 7, instalador: 'I.exe', zip: 'C.zip', zip_megas: 9, instalador_megas: 8, instalador_sha256: 'abc' }));
   pon('P-9.mrpack', 'zip');
   pon('I.exe', 'MZ');
+  pon('C.zip', 'PK');
   pon('instalador.json', '{"formato":1}');
   web = spawn(process.execPath, [path.join(__dirname, '../servidor.js')], {
     env: { ...process.env, PORT: PUERTO, DESCARGAS: descargas, MC_DIRECCION: '127.0.0.1:1', BEDROCK_DIRECCION: '', WEB_URL: 'https://web.es/' },
@@ -93,8 +94,8 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
   assert.ok(!/\{\{|<!--si:|undefined/.test(html));
   assert.ok(!html.includes('Bedrock'));
   assert.ok(html.includes('/descargas/P-9.mrpack'));
-  assert.ok(html.includes('/descargas/I.exe'));
-  assert.ok(html.includes('aún no tiene firma digital') && !html.includes('aunque lleva firma'));
+  assert.ok(html.includes('/descargas/I.exe') && html.includes('/descargas/C.zip'));
+  assert.ok(html.includes('pendiente de firma digital') && !html.includes('aunque esté firmado'));
   assert.ok(html.includes('prismlauncher://import?url=https%3A%2F%2Fweb.es%2Fdescargas%2FP-9.mrpack'));
   assert.ok(html.includes('id="estado" role="status" hidden'), 'el estado no se enseña hasta saberlo');
   assert.equal(html.split('Alojado por').length, 2, 'el crédito va una sola vez');
@@ -105,7 +106,7 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
 });
 
 test('descargas: el programa y el paquete se guardan, y el instalador puede leer su receta', async () => {
-  for (const [archivo, dentro] of [['P-9.mrpack', 'zip'], ['I.exe', 'MZ']]) {
+  for (const [archivo, dentro] of [['P-9.mrpack', 'zip'], ['I.exe', 'MZ'], ['C.zip', 'PK']]) {
     const r = await fetch(url + '/descargas/' + archivo);
     assert.match(r.headers.get('content-disposition'), /attachment/);
     assert.equal(await r.text(), dentro);

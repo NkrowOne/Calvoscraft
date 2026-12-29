@@ -89,7 +89,7 @@ public final class Salvaje {
 			j, INTENTOS,
 			() -> siguiente(CalvosCraft.servidor().overworld()),
 			chunk -> suelo(chunk, Plano.MEZCLA, false),
-			sitio -> j.sendSystemMessage(Texto.aviso("&fMundo salvaje: aquí vale todo. Vuelves con &e/ciudad")),
+			sitio -> j.sendSystemMessage(Texto.aviso("&fMundo salvaje: hay PvP y no hay protección. Vuelve con &e/ciudad")),
 			() -> {
 				SIGUIENTE.remove(j.getUUID());
 				j.sendSystemMessage(Texto.aviso("&cNo he encontrado un sitio seguro. Prueba otra vez."));
@@ -122,7 +122,7 @@ public final class Salvaje {
 				return;
 			}
 			if (!Proteccion.ciudad(j) || Combate.enCombate(j)) {
-				decir(j, "&cViaje cancelado: te has ido de la ciudad");
+				decir(j, "&cViaje cancelado: has salido de la ciudad");
 				return;
 			}
 			j.teleportTo(nivel, sitio.getX() + 0.5, sitio.getY(), sitio.getZ() + 0.5, Set.of(), j.getYRot(), 0, true);

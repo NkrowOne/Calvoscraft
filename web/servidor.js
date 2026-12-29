@@ -20,7 +20,7 @@ const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
-  '.mrpack': 'application/x-modrinth-modpack+zip', '.exe': 'application/vnd.microsoft.portable-executable',
+  '.mrpack': 'application/x-modrinth-modpack+zip', '.zip': 'application/zip', '.exe': 'application/vnd.microsoft.portable-executable',
 };
 const SEGURIDAD = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
@@ -99,6 +99,8 @@ function componer(todas) {
     BEDROCK_PUERTO: escapar(process.env.BEDROCK_PUERTO || '19132'),
     PAQUETE: escapar(paquete?.paquete || ''),
     MEGAS: escapar(paquete?.megas || ''),
+    ZIP: escapar(paquete?.zip || ''),
+    ZIP_MEGAS: escapar(paquete?.zip_megas || ''),
     INSTALADOR: escapar(paquete?.instalador || ''),
     INSTALADOR_MEGAS: escapar(paquete?.instalador_megas || ''),
     INSTALADOR_SHA256: escapar(paquete?.instalador_sha256 || ''),

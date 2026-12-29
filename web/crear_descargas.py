@@ -6,6 +6,7 @@
 CARPETA contiene el .mrpack de modpack/crear_mrpack.py y el instalador de instalador/construir.sh. A su lado deja:
 - el archivo de versión de Fabric, bajado de su web oficial;
 - instalador.json, lo que lee el instalador para saber qué poner y comprobarlo;
+- CalvosCraft.zip, con el programa, el paquete y leeme.txt ya rellenado;
 - datos.json, lo que enseña la web.
 """
 import hashlib
@@ -33,6 +34,15 @@ def firmado(programa):
     d = programa.read_bytes()
     cabecera = int.from_bytes(d[60:64], "little") + 24
     return int.from_bytes(d[cabecera + 148 : cabecera + 152], "little") > 0
+
+
+def comprimir(destino, archivos):
+    """Mismo contenido, mismo ZIP: sin fechas."""
+    with zipfile.ZipFile(destino, "w") as z:
+        for nombre, datos in archivos.items():
+            entrada = zipfile.ZipInfo(nombre, (1980, 1, 1, 0, 0, 0))
+            entrada.compress_type, entrada.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
+            z.writestr(entrada, datos)
 
 
 def main():
@@ -65,6 +75,17 @@ def main():
         "instalador_firmado": firmado(programa),
         "instalador_sha256": hashlib.sha256(programa.read_bytes()).hexdigest(),
     }
+    aviso = "Windows puede mostrar un aviso mientras el programa sea reciente." if datos["instalador_firmado"] else "Windows mostrará un aviso: el programa está pendiente de firma digital."
+    leeme = (Path(__file__).parent / "leeme.txt").read_text(encoding="utf-8")
+    for clave, valor in {
+        "VERSION": juego, "PAQUETE": paquete.name, "MEGAS": datos["megas"], "HUELLA": datos["instalador_sha256"], "DIRECCION": "minecraft.calvos.gg", "DISCORD": "https://discord.gg/Calvos",
+        "AVISO": aviso + "\n     Pulsar «Más información» y «Ejecutar de todas formas».",
+    }.items():
+        leeme = leeme.replace(f"@{clave}@", str(valor))
+    # Con BOM y saltos de Windows, para que el Bloc de notas lo muestre bien.
+    comprimir(carpeta / "CalvosCraft.zip", {"LÉEME.txt": leeme.replace("\n", "\r\n").encode("utf-8-sig"), programa.name: programa.read_bytes(), paquete.name: paquete.read_bytes()})
+    datos["zip"] = "CalvosCraft.zip"
+    datos["zip_megas"] = round((carpeta / "CalvosCraft.zip").stat().st_size / 1e6)
     (carpeta / "datos.json").write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
     print(datos)
 

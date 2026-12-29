@@ -49,7 +49,7 @@ public final class Viajes {
 	/** Hace el viaje ya, o tras la espera si se está fuera de la ciudad. */
 	public static void salir(ServerPlayer j, Runnable salida) {
 		if (Combate.enCombate(j)) {
-			decir(j, "&cEstás en combate: aquí no se viaja");
+			decir(j, "&cEstás en combate: no puedes viajar");
 		} else if (Proteccion.ciudad(j) || Proteccion.libre(j) || j.isSpectator()) {
 			salida.run();
 		} else {
@@ -63,7 +63,7 @@ public final class Viajes {
 		if (Proteccion.ciudad(j) || Proteccion.libre(j)) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&fEso solo desde la ciudad. ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Cinco segundos sin moverte")));
+		j.sendSystemMessage(Texto.aviso("&fSolo se puede desde la ciudad. ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Cinco segundos sin moverte")));
 		return false;
 	}
 
@@ -79,7 +79,7 @@ public final class Viajes {
 			}
 			if (Combate.enCombate(j) || j.getHealth() < v.vida || j.position().distanceToSqr(v.sitio) > 0.6) {
 				i.remove();
-				decir(j, "&cViaje cancelado: había que estarse quieto");
+				decir(j, "&cViaje cancelado: te has movido");
 				continue;
 			}
 			int faltan = v.cuando - ahora();
@@ -138,7 +138,7 @@ public final class Viajes {
 		Muerte m = reciente(j);
 		if (m != null && m.sitio.dimension() == Level.OVERWORLD) {
 			j.sendSystemMessage(
-				Texto.aviso("&fTu tumba guarda tus cosas &e8 minutos&f. ").append(Texto.boton("&e[Llévame cerca]", "/tumba", "&7Un solo viaje por muerte. Te deja a unos pasos, no encima"))
+				Texto.aviso("&fTu tumba guarda tus cosas &e8 minutos&f. ").append(Texto.boton("&e[Ir cerca]", "/tumba", "&7Un solo viaje por muerte. Te deja a unos pasos, no encima"))
 			);
 		}
 	}
@@ -149,7 +149,7 @@ public final class Viajes {
 		if (m == null) {
 			j.sendSystemMessage(Texto.aviso("&fNo tienes ninguna tumba reciente."));
 		} else if (m.sitio.dimension() != Level.OVERWORLD) {
-			j.sendSystemMessage(Texto.aviso("&fTu tumba está en otra dimensión: a esa tienes que llegar andando."));
+			j.sendSystemMessage(Texto.aviso("&fTu tumba está en otra dimensión: debes llegar por tu cuenta."));
 		} else if (enCasa(j) && !Combate.enCombate(j)) {
 			MUERTES.remove(j.getUUID());
 			ChunkPos centro = ChunkPos.containing(m.sitio.pos());
