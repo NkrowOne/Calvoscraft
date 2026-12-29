@@ -33,28 +33,23 @@ RUN . /tmp/versiones && mkdir /servidor && cd /servidor \
  && java -jar /tmp/instalador.jar server -dir /servidor -mcversion "$MINECRAFT" -loader "$FABRIC" -downloadMinecraft \
  && java -DbundlerRepoDir=/servidor -DbundlerMainClass= -jar server.jar
 
-# 4. Lo nuestro
-FROM python:3.13-alpine AS propio
-COPY . /repo
-RUN mkdir -p /propio/bin && cd /repo \
- && cp -r servidor/config /propio/config \
- && cp despliegue/server.properties assets/server-icon.png /propio/ \
- && cp despliegue/arrancar.sh /propio/bin/arrancar \
- && cp despliegue/salud.sh /propio/bin/salud && cp despliegue/orden.sh /propio/bin/orden \
- && chmod 755 /propio/bin/*
-
-# 5. Imagen final
+# 4. Imagen final
 FROM eclipse-temurin:25-jre
 ENV TZ=Europe/Madrid LANG=C.UTF-8 LC_ALL=C.UTF-8 PATH=/servidor/bin:$PATH
 COPY --from=juego /servidor /servidor
 COPY --from=descargas /descargas/mods /servidor/mods
 COPY --from=mod /salida /servidor/mods
-COPY --from=propio /propio /servidor
+COPY servidor/config /servidor/config
+COPY despliegue/server.properties assets/server-icon.png /servidor/
+COPY despliegue/arrancar.sh /servidor/bin/arrancar
+COPY despliegue/salud.sh /servidor/bin/salud
+COPY despliegue/orden.sh /servidor/bin/orden
 # Aquí va la consola del servidor (ver despliegue/orden.sh).
 RUN mkdir -m 777 /run/calvoscraft
 # Sin un volumen propio aquí, cada despliegue empezaría con el mundo en blanco: Skyway lo avisa al ver esta línea.
 VOLUME /data
 WORKDIR /data
+# Java, voz y Bedrock (que necesita su puerto en TCP y en UDP)
 EXPOSE 25565/tcp 24454/udp 19132/tcp 19132/udp
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=4 CMD ["salud"]

@@ -115,5 +115,6 @@ Fallos y mejoras detectados al entrar por primera vez en `minecraft.calvos.gg` c
 |---|---|
 | Recién arrancado, con Bedrock | 1,5 a 1,7 GB |
 | Dos jugadores en la plaza | 1,9 GB y un 14 % de un núcleo |
-| Mundo cargado como con 10 jugadores separados (simulado, sin Bedrock) | 2,9 GB |
-| Peor caso, con Java al máximo (sin Bedrock) | 4,9 GB de 6 |
+| 10 jugadores simulados, separados y andando por terreno nuevo, con Bedrock | 3 a 3,9 GB |
+| Un par de minutos después de irse todos | 2,2 GB |
+| Peor caso, con Java al máximo, 10 jugadores y Bedrock | 5,1 GB de 6 |

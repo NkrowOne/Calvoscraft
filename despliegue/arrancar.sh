@@ -116,13 +116,14 @@ configurar
 exec 3<>/run/calvoscraft/consola
 
 HEAP=$(memoria)
-# Los tres últimos hacen que Java devuelva la memoria que ya no usa, también cuando no hay nadie.
+# Los cuatro últimos hacen que Java devuelva la memoria que ya no usa. Si pasa un minuto sin actividad
+# (no hay nadie), hace una limpieza completa: medio segundo de pausa que no nota ningún jugador.
 OPCIONES=(
 	-Xms1G "-Xmx${HEAP}M"
 	-XX:+UseCompactObjectHeaders
-	-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
+	-XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent
+	-XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
 )
-
 # Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
 [[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")
 
