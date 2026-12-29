@@ -3,6 +3,8 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "JadeClientMixin",
+    "ScreenHelperMixin",
     "TitleScreenAccessor"
   ],
   "server": [
