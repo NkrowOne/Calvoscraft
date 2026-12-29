@@ -216,13 +216,11 @@ public final class Noria {
 				poner(nivel, rueda, letrero(nivel, "&f&lLA NORIA", 3.4F, cara > 0 ? 0 : 180), x, y + 3.98, z + lado * 5.1 + cara * 0.19);
 			}
 		}
-		Display.TextDisplay ayuda = letrero(nivel, "&fHaz &e&lclic derecho &faquí para subir", 1.1F, 0);
-		ayuda.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
-		ayuda.setBackgroundColor(0xB0101C34);
-		// De cerca se lee aunque pase una cabina por delante.
-		ayuda.setFlags(Display.TextDisplay.FLAG_SEE_THROUGH);
-		ayuda.setViewRange(0.35F);
-		poner(nivel, rueda, ayuda, x, y + 2.3, z);
+		for (Adorno.Letrero ayuda : Globo.aviso(nivel, "&fHaz &e&lclic derecho &faquí para subir", 1.1F).piezas()) {
+			ayuda.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
+			ayuda.setViewRange(0.35F);
+			poner(nivel, rueda, ayuda, x, y + 2.3, z);
+		}
 		rueda.flecha = letrero(nivel, "&e▼", 3F, 0);
 		rueda.flecha.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
 		((Display.TextDisplay) rueda.flecha).setFlags(Display.TextDisplay.FLAG_SEE_THROUGH);

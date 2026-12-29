@@ -5,8 +5,8 @@ import static net.minecraft.commands.Commands.literal;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.math.Transformation;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,16 +28,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Brightness;
 import net.minecraft.util.Prediction;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 /**
  * La Calvomática: una cabeza calva gigante. Se paga con monedas del juego, que solo se ganan jugando. El premio se sortea al pagar;
@@ -66,14 +61,14 @@ public final class Calvomatica {
 	private static Tirada actual;
 	private static final List<ServerPlayer> COLA = new ArrayList<>();
 	/** Invitación a jugar que lleva la cabeza mientras nadie tira. */
-	private static final List<Entity> CARTEL = new ArrayList<>();
+	private static Globo cartel;
 	private static final Set<UUID> AVISADOS = new HashSet<>();
 
 	private static final class Tirada {
 		final ServerPlayer jugador;
 		final Premios.Premio premio;
 		final Ruleta ruleta;
-		Display letrero;
+		Globo letrero;
 		/** Ticks desde que se paró. */
 		int parada;
 		/** Tarjetas que han pasado bajo el marco. */
@@ -269,7 +264,7 @@ public final class Calvomatica {
 	private static void recoger() {
 		actual.ruleta.recoger();
 		if (actual.letrero != null) {
-			actual.letrero.discard();
+			actual.letrero.quitar();
 		}
 		actual = null;
 	}
@@ -281,27 +276,21 @@ public final class Calvomatica {
 	// --- Cartel ---------------------------------------------------------------------------------------
 
 	private static void quitarCartel() {
-		CARTEL.forEach(Entity::discard);
-		CARTEL.clear();
+		if (cartel != null) {
+			cartel.quitar();
+			cartel = null;
+		}
 	}
 
 	private static void cartel(ServerLevel nivel) {
-		if (CARTEL.stream().anyMatch(Entity::isRemoved)) {
+		if (cartel != null && cartel.quitado()) {
 			quitarCartel();
 		}
-		if (!CARTEL.isEmpty() || !nivel.isPositionEntityTicking(BlockPos.containing(EJE))) {
+		if (cartel != null || !nivel.isPositionEntityTicking(BlockPos.containing(EJE))) {
 			return;
 		}
-		// Una placa fina en la frente, a juego con las gafas: fija, para que no tape ni siga a la cámara.
-		Display.BlockDisplay placa = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
-		placa.setBlockState(Boceto.bloque("minecraft:black_concrete"));
-		placa.setTransformation(new Transformation(new Vector3f(0, -0.36F, -3), null, new Vector3f(0.08F, 0.72F, 6), null));
-		colocar(nivel, placa, new Vec3(X + 0.5, Y + 6.2, Z));
-		Display.TextDisplay t = letrero(nivel, "&fApunta y haz &e&lclic derecho", 1.55F);
-		t.setBillboardConstraints(Display.BillboardConstraints.FIXED);
-		t.setYRot(-90);
-		t.setBackgroundColor(0);
-		colocar(nivel, t, new Vec3(X + 0.6, Y + 6.02, Z));
+		// Fijo en la frente, como una placa: así no tapa ni sigue a la cámara.
+		cartel = Globo.aviso(nivel, "&fApunta y haz &e&lclic derecho", 1.55F).fijo(-90).poner(nivel, X + 0.6, Y + 5.93, Z);
 		// No hay zona de clic aparte: valen los bloques de la cabeza (ver es), que se alcanzan desde más lejos que una entidad.
 		// Una delante de ellos dejaba un punto muerto entre 3 y 4,5 bloques en el que el clic no hacía nada.
 	}
@@ -321,22 +310,6 @@ public final class Calvomatica {
 	/** Si un clic suyo daría ahora mismo en la cabeza. */
 	private static boolean apunta(ServerPlayer j) {
 		return j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult r && r.getType() == HitResult.Type.BLOCK && es(r.getBlockPos());
-	}
-
-	private static void colocar(ServerLevel nivel, Entity e, Vec3 donde) {
-		e.setPos(donde);
-		Vida.pasajera(nivel, e);
-		CARTEL.add(e);
-	}
-
-	private static Display.TextDisplay letrero(ServerLevel nivel, String texto, float tamano) {
-		Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
-		t.setText(Texto.de(texto));
-		t.setLineWidth(1000);
-		t.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
-		t.setBrightnessOverride(new Brightness(15, 15));
-		t.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
-		return t;
 	}
 
 	// --- Cada tick ------------------------------------------------------------------------------------
@@ -418,12 +391,8 @@ public final class Calvomatica {
 	private static void fiesta(ServerLevel nivel, Tirada t) {
 		Premios.Rareza r = t.premio.rareza();
 		Vec3 p = t.ruleta.frente(1.2, 0);
-		Display.TextDisplay letrero = letrero(nivel, r.color + "&l¡" + r.nivel + "!\n" + r.color + t.premio.nombre(), 1.5F);
-		letrero.setBackgroundColor(0xC0101820);
 		Vec3 arriba = t.ruleta.frente(1.2, 2.75);
-		letrero.setPos(arriba);
-		Vida.pasajera(nivel, letrero);
-		t.letrero = letrero;
+		t.letrero = Globo.aviso(nivel, r.color + "&l¡" + r.nivel + "!\n" + r.color + t.premio.nombre(), 1.5F).poner(nivel, arriba.x, arriba.y, arriba.z);
 		nivel.sendParticles(new DustParticleOptions(r.tinte, 1.4F), p.x, p.y, p.z, 20 + 25 * r.ordinal(), 1.6, 1.6, 1.6, 0);
 		sonar(nivel, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2F);
 		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {

@@ -340,7 +340,8 @@ public final class Vecinos {
 		if (para != null) {
 			// Delante y por debajo de la cara: tan de cerca, encima de la cabeza se saldría de la pantalla o lo taparía un toldo.
 			double a = Math.toRadians(v.giro);
-			double delante = v.puesto != null ? 1.55 : 0.75; // pasado el mostrador, que si no lo tapa el género
+			// Pasado el mostrador o la caña, que si no tapan las letras.
+			double delante = v.puesto != null ? 1.55 : v.voz.mano.equals("fishing_rod") ? 1.2 : 0.75;
 			Bocadillo.decir(nivel, v.voz, v.x - delante * Math.sin(a), v.y + PECHO - v.voz.alto, v.z + delante * Math.cos(a), frase, para);
 		} else {
 			Bocadillo.decir(nivel, v.voz, v.x, v.y, v.z, frase, para);
