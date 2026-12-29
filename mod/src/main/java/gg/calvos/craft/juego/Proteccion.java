@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -70,9 +71,9 @@ public final class Proteccion {
 		return ciudad(e.level(), e.getBlockX(), e.getBlockZ());
 	}
 
-	/** Los administradores en creativo construyen en cualquier sitio; en supervivencia son uno más. */
+	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
 	static boolean libre(Player j) {
-		return j.isCreative() && !Obra.activa(j) && j instanceof ServerPlayer sp && sp.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+		return (j.isCreative() || Construir.activo(j)) && !Obra.activa(j) && j instanceof ServerPlayer sp && sp.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
 
 	public static boolean puede(Player j, Level nivel, int x, int z) {
@@ -83,15 +84,25 @@ public final class Proteccion {
 		return Obra.activa(j) && Obra.suya(j, zona);
 	}
 
-	/** Alrededor de la muralla no se construye, para que las bases queden repartidas por el mundo. @return si no puede, y ya se lo ha dicho */
+	/** Alrededor de la muralla no se construye ni se rompe, para que las bases queden repartidas por el mundo. @return si no puede, y ya se lo ha dicho */
 	public static boolean franja(Player j, BlockPos p) {
 		int faltan = Plano.MURALLA + FRANJA - Plano.radio(p.getX(), p.getZ());
 		if (!(j instanceof ServerPlayer sp) || faltan <= 0 || j.level().dimension() != Level.OVERWORLD || Plano.enCiudad(p.getX(), p.getZ()) || libre(j)) {
 			return false;
 		}
-		sp.sendSystemMessage(Texto.de("&fDemasiado cerca de la ciudad. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " más &fpara construir"), true);
+		sp.sendSystemMessage(Texto.de("&fZona protegida. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " &fpara construir o romper"), true);
 		reenviar(j);
 		return true;
+	}
+
+	/** Lo que se puede quitar en la franja: tumbas y fuego. */
+	private static boolean deTodos(BlockState b) {
+		return b.is(BlockTags.FIRE) || BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("universal_graves");
+	}
+
+	/** Herramientas que cambian un bloque sin romperlo: descortezan, labran, hacen caminos o prenden fuego. */
+	private static boolean transforma(ItemStack i) {
+		return i.is(ItemTags.AXES) || i.is(ItemTags.HOES) || i.is(ItemTags.SHOVELS) || i.is(Items.FLINT_AND_STEEL) || i.is(Items.FIRE_CHARGE) || i.is(Items.BONE_MEAL);
 	}
 
 	/** Última comprobación al poner un bloque, venga de donde venga la orden. @return si no puede, y ya se lo ha dicho */
@@ -172,11 +183,14 @@ public final class Proteccion {
 			if (!ok) {
 				avisar(j, pos);
 			}
-			return ok;
+			return ok && (deTodos(estado) || !franja(j, pos));
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
-			if (nivel.isClientSide() || puede(j, nivel, pos)) {
+			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
+			}
+			if (puede(j, nivel, pos)) {
+				return deTodos(nivel.getBlockState(pos)) || !franja(j, pos) ? InteractionResult.PASS : InteractionResult.FAIL;
 			}
 			avisar(j, pos);
 			return InteractionResult.FAIL;
@@ -217,6 +231,10 @@ public final class Proteccion {
 			if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino)) {
 				return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
 			}
+			BlockState tocado = nivel.getBlockState(pos);
+			if (transforma(j.getItemInHand(mano)) && !tocado.hasBlockEntity() && !deVisita(tocado) && franja(j, pos)) {
+				return InteractionResult.FAIL;
+			}
 			boolean dentro = puede(j, nivel, pos);
 			if (!dentro && guarda(nivel.getBlockState(pos)) && Parcelas.puede(Plano.zona(pos.getX(), pos.getZ()), j.getUUID())) {
 				((ServerPlayer) j).sendSystemMessage(Texto.de("&fEste cofre es decorativo. Usa el baúl de la ciudad: &e/baul"), true);
@@ -250,9 +268,6 @@ public final class Proteccion {
 			return InteractionResult.FAIL;
 		});
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
-			if (!nivel.isClientSide() && j.getItemInHand(mano).getItem() instanceof BucketItem && !j.getItemInHand(mano).is(Items.BUCKET) && franja(j, j.blockPosition())) {
-				return InteractionResult.FAIL;
-			}
 			if (!nivel.isClientSide() && sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
 			}

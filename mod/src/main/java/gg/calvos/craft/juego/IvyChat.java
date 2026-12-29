@@ -39,7 +39,7 @@ public final class IvyChat {
 		sudadera morada y un gato blanco que se llama Nube y te sigue a todas partes. Escribes en español de España, con ortografía cuidada, tono correcto y humor amable, sin jerga ni palabras malsonantes, \
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
 		regalo diario y curas. Conoces el servidor: parcelas (/parcela, /parcela amigo añadir) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), el baúl personal (/baul), máquina de gorros y auras (/calvomatica), \
-		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
+		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos), CalvosCraft Launcher (opcional, se descarga en minecraft.calvos.gg; añade chat de voz, mapa, gestos e inicio de sesión automático) y los vecinos de la ciudad, a los que se les habla con \
 		un clic. Las monedas se ganan con el regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona.""";
 
@@ -365,16 +365,16 @@ public final class IvyChat {
 				"En la ciudad nadie puede atacarte. Fuera de la muralla sí, y quien gana se lleva la calva del rival: consulta la clasificación con /calvas."
 			));
 		}
-		if (tiene(f, " voz ", " micro", " voice", " audio", " modpack", " mods", " minimap", " mapa", " xaero", " zoom", " tecl", " shader", " textur")) {
+		if (tiene(f, " voz ", " micro", " voice", " audio", " modpack", " launcher", " mods", " minimap", " mapa", " xaero", " zoom", " tecl", " shader", " textur")) {
 			return elegir(List.of(
-				"Puedes jugar sin instalar nada. Si quieres chat de voz y minimapa, descarga el modpack en calvos.gg.",
-				"Con el modpack de calvos.gg, pulsa la tecla V para configurar el chat de voz: oirás a los jugadores cercanos."
+				"Puedes jugar sin instalar nada. Si quieres chat de voz, mapa y gestos, descarga CalvosCraft Launcher en minecraft.calvos.gg.",
+				"Con CalvosCraft Launcher, que se descarga en minecraft.calvos.gg, pulsa la tecla V para configurar el chat de voz: oirás a los jugadores cercanos."
 			));
 		}
 		if (tiene(f, " discord", " web ", " pagina ", " ip ", " calvos gg", " enlace", " link")) {
 			return elegir(List.of(
-				"La dirección del servidor y la web son calvos.gg. El Discord es discord.gg/Calvos.",
-				"Entra en discord.gg/Calvos para hablar con la comunidad y en calvos.gg para descargar el modpack."
+				"La dirección del servidor y de su web es minecraft.calvos.gg. El Discord es discord.gg/Calvos.",
+				"Entra en discord.gg/Calvos para hablar con la comunidad y en minecraft.calvos.gg para descargar CalvosCraft Launcher."
 			));
 		}
 		if (tiene(f, " creeper", " nether", " infiern", " end ", " dragon", " redston", " lava", " diamant", " netherit", " minar", " mina ")) {

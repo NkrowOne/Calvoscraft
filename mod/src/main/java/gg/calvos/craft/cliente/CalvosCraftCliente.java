@@ -62,11 +62,10 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 				((TitleScreenAccessor) pantalla).calvoscraft$setSplash(null);
 			}
 			botones.add(Button.builder(texto, b -> entrar(mc, pantalla)).bounds(ancho / 2 - 100, y - 24, 200, 20).build());
-			// Discord comparte fila con Realms.
-			botones.stream().filter(b -> b.getMessage().equals(Component.translatable("menu.online"))).findFirst().ifPresent(realms -> {
-				realms.setWidth(98);
-				botones.add(Button.builder(Component.literal("\ue00b Discord"), ConfirmLinkScreen.confirmLink(pantalla, URI.create(CalvosEnlaces.DISCORD), true)).bounds(realms.getX() + 102, realms.getY(), 98, 20).build());
-			});
+			// Discord ocupa el sitio de Realms, que no se usa aquí. Sus avisos (noticias, invitaciones, prueba gratuita) se dibujan aparte, encima de esa fila: se retiran también.
+			((TitleScreenAccessor) pantalla).calvoscraft$setRealmsNotificationsScreen(null);
+			botones.stream().filter(b -> b.getMessage().equals(Component.translatable("menu.online"))).findFirst().ifPresent(realms ->
+				botones.set(botones.indexOf(realms), Button.builder(Component.literal("\ue00b Discord"), ConfirmLinkScreen.confirmLink(pantalla, URI.create(CalvosEnlaces.DISCORD), true)).bounds(realms.getX(), realms.getY(), realms.getWidth(), realms.getHeight()).build()));
 		});
 	}
 

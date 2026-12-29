@@ -603,6 +603,21 @@
    "servidor": "required"
   },
   {
+   "slug": "roguelikedungeons",
+   "nombre": "Roguelike Dungeons",
+   "categoria": "mundo y mazmorras",
+   "version": "fabric-2.1.2+mc26.3",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "roguelike-dungeons-fabric-2.1.2+mc26.3.jar",
+   "url": "https://cdn.modrinth.com/data/MFpvbNGE/versions/kcbfVSMp/roguelike-dungeons-fabric-2.1.2%2Bmc26.3.jar",
+   "tamano": 712647,
+   "sha1": "c811ac3d13ae2777b46c9e0d7bdee943ae5f84d3",
+   "sha512": "b4da4ce47fd9e9ccbe335b46836d8f5d2c35c49870c7d3d323ea98fb2194ce2a7029ae87bdcddb05fab9caa3bef1884bbf4db176433dbd59cbaa7baacddd2c97",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
    "slug": "simple-voice-chat",
    "nombre": "Simple Voice Chat",
    "categoria": "social",
