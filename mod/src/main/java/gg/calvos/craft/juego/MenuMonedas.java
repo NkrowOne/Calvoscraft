@@ -294,7 +294,8 @@ final class MenuMonedas extends Botonera {
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			return Texto.de("&0&l" + this.nombre() + " &8· &0" + this.saldo() + " monedas");
+			// El nombre de la obra no deja sitio para el saldo, que va en su icono.
+			return Texto.de("&0&l" + this.nombre() + (this.pantalla == Pantalla.OBRA ? "" : " &8· &0" + this.saldo() + " monedas"));
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, TINTE, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
 		if (this.pantalla == Pantalla.INICIO) {
@@ -438,6 +439,7 @@ final class MenuMonedas extends Botonera {
 						}
 						l.add("&7Tú has aportado &f" + Parcelas.aportado(this.id, m));
 					}
+					l.add("&7Tienes &e" + this.saldo() + " monedas");
 					this.getContainer().setItem(13, icono(Items.GOLD_BLOCK, "&6&l" + m.titular(), l.toArray(String[]::new)));
 				}
 				for (int i = 0; i < 2; i++) {
