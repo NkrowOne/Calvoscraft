@@ -83,6 +83,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Obra.registrar();
 		Baul.registrar();
 		Discord.registrar();
+		Copias.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		Calvomatica.registrar();

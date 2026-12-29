@@ -1,7 +1,7 @@
 #!/bin/bash
 # Comprueba que una versión nueva conserva los datos: parcela con dueño, lo construido, un cofre lleno y las monedas.
 # Hace lo mismo que Skyway: detiene el contenedor con su margen, lo elimina y crea otro con la imagen nueva y el mismo volumen.
-# Uso: despliegue.sh IMAGEN_ANTERIOR IMAGEN_NUEVA     (tarda unos tres minutos)
+# Uso: despliegue.sh IMAGEN_ANTERIOR IMAGEN_NUEVA     (tarda unos cuatro minutos)
 #   GRACIA=120           segundos entre el aviso de parada y el corte; con 0 se simula un corte en seco
 #   VOLUMEN=no           sin volumen en /data, para ver qué se pierde (la prueba debe fallar)
 #   DOCKER_OPCIONES=...  opciones añadidas a «docker run»
@@ -20,7 +20,7 @@ arrancar() {
 	docker rm $N >/dev/null 2>&1 || true
 	DESDE=$(date +%s)
 	# shellcheck disable=SC2086
-	docker run -d --init --restart unless-stopped --name $N --stop-timeout "$GRACIA" -e EULA=true "${MONTAJE[@]}" ${DOCKER_OPCIONES:-} "$1" >/dev/null
+	docker run -d --init --restart unless-stopped --name $N --stop-timeout "$GRACIA" -e EULA=true -e COPIAS_MINUTOS=1 "${MONTAJE[@]}" ${DOCKER_OPCIONES:-} "$1" >/dev/null
 	esperar 'CalvosCraft listo'
 }
 registro() { docker logs --since "$DESDE" $N 2>&1 || true; }
@@ -80,19 +80,27 @@ echo "3. Arrancar la versión nueva"
 arrancar "$DESPUES"; sleep 3
 todo
 if [[ ${VOLUMEN:-si} == si && $(docker inspect -f '{{.Id}}' "$ANTES") != $(docker inspect -f '{{.Id}}' "$DESPUES") ]]; then
-	copia=$(docker exec $N sh -c 'ls /data/copias | tail -1' 2>/dev/null || true)
+	copia=$(docker exec $N sh -c 'cd /data/copias && ls -d 20*.tar | tail -1' 2>/dev/null || true)
 	if [[ $copia == *.tar ]]; then echo "✓ Copia de seguridad hecha antes de aplicarla: $copia"; else echo "✗ No hay copia de seguridad"; fallos=$((fallos + 1)); fi
 fi
 
-if [[ -n ${copia:-} ]]; then
-	echo "4. Destrozar la parcela y volver a la copia"
+volver() {
 	orden "setblock $X $Y $Z minecraft:air"
 	orden "setblock $((X + 1)) $Y $Z minecraft:air"
 	comprobar "La parcela está destrozada" "unless block $X $Y $Z minecraft:diamond_block"
 	DESDE=$(date +%s)
-	docker exec $N restaurar "$copia" >/dev/null
+	docker exec $N restaurar "$1" >/dev/null
 	esperar 'Copia restaurada'; esperar 'CalvosCraft listo'; sleep 3
 	todo
+}
+if [[ -n ${copia:-} ]]; then
+	echo "4. Destrozar la parcela y volver a la copia"
+	volver "$copia"
+	echo "5. Lo mismo con una copia periódica, hecha con el juego en marcha"
+	DESDE=$(date +%s)
+	orden save-all
+	esperar 'Copia periódica guardada'
+	volver "$(docker exec $N sh -c 'ls /data/copias/horas | tail -1')"
 fi
 registro | grep -F '[CalvosCraft]' | sed 's/^/  /' || true
 detener
