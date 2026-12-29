@@ -1,6 +1,10 @@
 package gg.calvos.craft.juego;
 
+import static net.minecraft.commands.Commands.literal;
+
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Vida;
@@ -9,6 +13,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,14 +28,15 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.item.ItemDisplayContext;
-import org.joml.Quaternionf;
+import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * La Calvomática: una cabeza calva gigante con la calva de cristal, llena de cápsulas. Se paga con monedas del juego,
- * que solo se ganan jugando. El premio se sortea al pagar; lo demás es espectáculo, y si el jugador se va a mitad se le da igual.
+ * La Calvomática: una cabeza calva gigante. Se paga con monedas del juego, que solo se ganan jugando. El premio se sortea al pagar;
+ * la tira de tarjetas ({@link Ruleta}) es espectáculo, y si el jugador se va a mitad se le da igual.
  */
 public final class Calvomatica {
 	public static final String ETIQUETA = "calvoscraft_calvomatica";
@@ -36,35 +44,65 @@ public final class Calvomatica {
 	/** A las tantas tiradas sin premio dorado, la siguiente lo es seguro. */
 	public static final int SEGURO = 40;
 
-	// Momentos de la tirada, en ticks.
-	private static final int CAE = 40;
-	private static final int TIEMBLA = 56;
-	private static final int ABRE = 90;
-	private static final int FIN = 170;
+	// Desde que se para el anillo, en ticks.
+	private static final int CENTRA = 5;
+	private static final int ENSENA = 14;
+	private static final int FIN = ENSENA + 64;
+	/** Quien se aleja más de esto pierde el turno. */
+	private static final double LEJOS = 45;
 
-	/** Boca de la máquina, por donde sale la cápsula. La máquina mira al este. */
+	/** Boca de la máquina. La máquina mira al este. */
 	private static final double X = coordenada("x");
 	private static final double Y = coordenada("y");
 	private static final double Z = coordenada("z");
+	/** Eje de la cabeza, a la altura de las tarjetas, y sitio desde el que mira quien tira. */
+	private static final Vec3 EJE = new Vec3(X - 4, Y + 1.5, Z);
+	private static final Vec3 MIRADOR = new Vec3(X + 8.5, Y - 2.3, Z + 5.5);
 
 	private static Tirada actual;
+	private static final List<ServerPlayer> COLA = new ArrayList<>();
+	/** Invitación a jugar que lleva la cabeza mientras nadie tira. */
+	private static final List<Entity> CARTEL = new ArrayList<>();
 
 	private static final class Tirada {
 		final ServerPlayer jugador;
 		final Premios.Premio premio;
-		final List<Display> adornos = new ArrayList<>();
-		/** Las dos mitades de la cápsula: abajo blanca y arriba del color de la rareza. */
-		Display.BlockDisplay[] capsula;
-		int t;
+		final Ruleta ruleta;
+		Display letrero;
+		/** Ticks desde que se paró. */
+		int parada;
 		boolean dado;
 
-		Tirada(ServerPlayer jugador, Premios.Premio premio) {
+		Tirada(ServerPlayer jugador, Premios.Premio premio, Ruleta ruleta) {
 			this.jugador = jugador;
 			this.premio = premio;
+			this.ruleta = ruleta;
 		}
 	}
 
 	private Calvomatica() {
+	}
+
+	public static void registrar() {
+		// Va después de Comandos: lo que se repite aquí manda.
+		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> d.register(
+			literal("calvomatica").executes(c -> con(c, VentanaCalvomatica::abrir))
+				.then(literal("ayuda").executes(c -> con(c, VentanaCalvomatica::ayuda)))
+				.then(literal("premios").executes(c -> con(c, VentanaCalvomatica::premios)))
+				.then(literal("auras").executes(c -> con(c, VentanaCalvomatica::auras)))
+		));
+	}
+
+	private static int con(CommandContext<CommandSourceStack> c, Consumer<ServerPlayer> hacer) throws CommandSyntaxException {
+		ServerPlayer j = c.getSource().getPlayerOrException();
+		if (Sesion.iniciada(j)) {
+			hacer.accept(j);
+		}
+		return 1;
+	}
+
+	public static void abrir(ServerPlayer j) {
+		VentanaCalvomatica.abrir(j);
 	}
 
 	/** Si el bloque es parte de la cabeza. La boca queda en X, delante, y el resto va hacia atrás. */
@@ -77,27 +115,76 @@ public final class Calvomatica {
 		return o.get(eje).getAsDouble();
 	}
 
+	/** Los de Bedrock llevan un punto delante del nombre; no ven las tarjetas. */
+	private static boolean bedrock(ServerPlayer j) {
+		return j.getGameProfile().name().startsWith(".");
+	}
+
 	public static void tirar(ServerPlayer j) {
 		if (!Proteccion.ciudad(j)) {
 			j.sendSystemMessage(Texto.aviso("&cLa Calvomática está en la plaza: &e/ciudad"));
 			return;
 		}
-		if (actual != null) {
-			j.sendSystemMessage(Texto.de("&eEstá " + actual.jugador.getGameProfile().name() + " tirando. Espera un poquito"), true);
+		if (!alcanza(j)) {
 			return;
 		}
+		if (actual == null && COLA.isEmpty()) {
+			empezar(j);
+		} else if (COLA.contains(j)) {
+			j.sendSystemMessage(Texto.de("&eYa estás en la cola: vas el &l" + (COLA.indexOf(j) + 1) + ".º"), true);
+		} else if (EJE.distanceTo(j.position()) > LEJOS) {
+			j.sendSystemMessage(Texto.aviso("&eHay alguien tirando. Acércate a la cabeza de la plaza para ponerte a la cola."));
+		} else {
+			COLA.add(j);
+			turnos();
+		}
+	}
+
+	private static boolean alcanza(ServerPlayer j) {
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		if (c.fichas > 0 || c.monedas >= PRECIO) {
+			return true;
+		}
+		j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (PRECIO - c.monedas) + " monedas&c. Ivy te da más cada día."));
+		return false;
+	}
+
+	/** Se cobra aquí, al llegar el turno, y no al ponerse a la cola. */
+	private static void empezar(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (Parcelas.cuenta(id).fichas > 0) {
 			Parcelas.cambiar(id, c -> c.fichas--);
 		} else if (!Parcelas.pagar(id, PRECIO)) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (PRECIO - Parcelas.cuenta(id).monedas) + " monedas&c. Ivy te da más cada día."));
 			return;
 		}
 		Premios.Premio p = Premios.sacar(j.getRandom(), Parcelas.cuenta(id).sinOro + 1 >= SEGURO);
 		Parcelas.cambiar(id, c -> c.sinOro = p.rareza() == Premios.Rareza.CALVA ? 0 : c.sinOro + 1);
-		actual = new Tirada(j, p);
-		// Todos la ven desde el mismo sitio: la cabeza entera y la lengua, por donde sale la cápsula.
-		j.teleportTo((ServerLevel) j.level(), X + 8, Y - 2.3, Z + 5, Set.of(), 113, -20, true);
+		ServerLevel nivel = (ServerLevel) j.level();
+		quitarCartel();
+		actual = new Tirada(j, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
+		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la cabeza entera.
+		if (j.isPassenger()) {
+			j.stopRiding();
+		}
+		float giro = (float) (Math.toDegrees(Math.atan2(EJE.z - MIRADOR.z, EJE.x - MIRADOR.x)) - 90);
+		j.teleportTo(nivel, MIRADOR.x, MIRADOR.y, MIRADOR.z, Set.of(), giro, -20, true);
+		if (bedrock(j)) {
+			j.sendSystemMessage(Texto.aviso("&fLa Calvomática está girando. Tu premio sale aquí en unos segundos."));
+		} else {
+			j.sendSystemMessage(Texto.de("&7Agáchate para saltarte el giro"), true);
+		}
+		sonar(nivel, SoundEvents.NOTE_BLOCK_BELL.value(), 1, 0.7F);
+	}
+
+	private static boolean espera(ServerPlayer j) {
+		return !j.isRemoved() && !j.hasDisconnected() && j.isAlive() && Proteccion.ciudad(j) && EJE.distanceTo(j.position()) <= LEJOS;
+	}
+
+	private static void turnos() {
+		COLA.removeIf(j -> !espera(j));
+		for (int i = 0; i < COLA.size(); i++) {
+			COLA.get(i).sendSystemMessage(Texto.de(i == 0 ? "&6Calvomática · &fEres el siguiente" : "&6Calvomática · &fVas el &e&l" + (i + 1) + ".º &fen la cola"), true);
+		}
 	}
 
 	private static void dar(Tirada t) {
@@ -123,7 +210,9 @@ public final class Calvomatica {
 		} else {
 			t.jugador.getInventory().placeItemBackInInventory(p.icono().get(), Prediction.SERVER_ONLY);
 		}
-		t.jugador.sendSystemMessage(Texto.aviso("&fTe ha tocado " + p.rareza().color + "&l" + p.nombre() + resto));
+		t.jugador.sendSystemMessage(
+			Texto.aviso("&fTe ha tocado " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton("&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))
+		);
 		if (p.rareza() == Premios.Rareza.CALVA) {
 			t.jugador.level().getServer().getPlayerList().broadcastSystemMessage(
 				Texto.aviso("&6✦ &f" + t.jugador.getGameProfile().name() + " ha sacado &6&l" + p.nombre() + " &fen la Calvomática"), false
@@ -134,140 +223,147 @@ public final class Calvomatica {
 
 	/** Al irse el jugador o apagarse el servidor: el premio no se pierde. */
 	public static void cerrar(UUID quien) {
+		COLA.removeIf(j -> quien == null || j.getUUID().equals(quien));
 		if (actual != null && (quien == null || actual.jugador.getUUID().equals(quien))) {
 			dar(actual);
-			recoger(actual);
-			actual = null;
+			recoger();
 		}
 	}
 
-	private static void recoger(Tirada t) {
-		t.adornos.forEach(Display::discard);
-		if (t.capsula != null) {
-			for (Display mitad : t.capsula) {
-				mitad.discard();
-			}
-			t.capsula = null;
+	private static void recoger() {
+		actual.ruleta.recoger();
+		if (actual.letrero != null) {
+			actual.letrero.discard();
 		}
+		actual = null;
 	}
 
 	private static void sonar(ServerLevel nivel, SoundEvent s, float volumen, float tono) {
-		nivel.playSound(null, X, Y, Z, s, SoundSource.BLOCKS, volumen, tono);
+		nivel.playSound(null, X + 3, Y, Z + 1.5, s, SoundSource.BLOCKS, volumen, tono);
 	}
 
-	/** Mueve la cápsula entera: cada mitad gira alrededor del centro común. */
-	private static void capsula(Tirada t, int ticks, float lado, float giro, float x, float y) {
-		Quaternionf q = new Quaternionf().rotateZ(giro * 0.25F).rotateY(giro);
-		for (int i = 0; i < 2; i++) {
-			float encoge = i == 0 ? 1 : 0.94F;
-			Vector3f tamano = new Vector3f(lado * encoge, lado / 2, lado * encoge);
-			Vector3f esquina = new Vector3f(-tamano.x / 2, i == 0 ? -tamano.y : 0, -tamano.z / 2);
-			mover(t.capsula[i], ticks, new Transformation(q.transform(esquina).add(x, y, 0), new Quaternionf(q), tamano, null));
+	// --- Cartel ---------------------------------------------------------------------------------------
+
+	private static void quitarCartel() {
+		CARTEL.forEach(Entity::discard);
+		CARTEL.clear();
+	}
+
+	private static void cartel(ServerLevel nivel) {
+		if (CARTEL.stream().anyMatch(Entity::isRemoved)) {
+			quitarCartel();
 		}
+		if (!CARTEL.isEmpty() || !nivel.isPositionEntityTicking(BlockPos.containing(EJE))) {
+			return;
+		}
+		Display.TextDisplay t = letrero(nivel, "&f ¡Mírame y haz \n&e&lCLIC DERECHO!", 2.1F);
+		t.setBackgroundColor(0xE0101C34);
+		colocar(nivel, t, new Vec3(X + 2.3, Y + 0.6, Z + 0.9));
+		// Vale el clic desde unos pasos, sin tener que pegarse a la cabeza.
+		Interaction zona = new Interaction(EntityTypes.INTERACTION, nivel);
+		zona.setWidth(7);
+		zona.setHeight(6);
+		zona.setResponse(true);
+		zona.addTag(ETIQUETA);
+		colocar(nivel, zona, new Vec3(X + 0.5, Y - 2, Z));
 	}
 
-	private static void mover(Display d, int ticks, Transformation t) {
-		d.setTransformationInterpolationDuration(ticks);
-		d.setTransformationInterpolationDelay(0);
-		d.setTransformation(t);
+	private static void colocar(ServerLevel nivel, Entity e, Vec3 donde) {
+		e.setPos(donde);
+		Vida.pasajera(nivel, e);
+		CARTEL.add(e);
 	}
 
-	private static <T extends Display> T poner(ServerLevel nivel, T d, double x, double y, double z) {
-		d.setPos(x, y, z);
-		d.setBrightnessOverride(new Brightness(15, 15));
-		Vida.pasajera(nivel, d);
-		return d;
+	private static Display.TextDisplay letrero(ServerLevel nivel, String texto, float tamano) {
+		Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
+		t.setText(Texto.de(texto));
+		t.setLineWidth(1000);
+		t.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
+		t.setBrightnessOverride(new Brightness(15, 15));
+		t.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
+		return t;
 	}
 
-	/** Color de la cápsula de cada rareza. */
-	private static final String[] COLORES = {"minecraft:light_gray_concrete", "minecraft:light_blue_concrete", "minecraft:magenta_concrete", "minecraft:gold_block"};
-	private static final String[] CAPSULAS = {"light_blue", "yellow", "red", "lime", "orange", "white"};
+	// --- Cada tick ------------------------------------------------------------------------------------
 
 	public static void tick(MinecraftServer servidor) {
 		auras(servidor);
-		Tirada t = actual;
-		if (t == null) {
+		ServerLevel nivel = servidor.overworld();
+		if (servidor.getTickCount() % 20 == 0) {
+			turnos();
+			if (actual == null) {
+				cartel(nivel);
+			}
+		}
+		if (actual == null) {
+			if (!COLA.isEmpty()) {
+				ServerPlayer j = COLA.removeFirst();
+				if (espera(j) && alcanza(j)) {
+					empezar(j);
+				}
+			}
 			return;
 		}
-		ServerLevel nivel = servidor.overworld();
-		Premios.Rareza r = t.premio.rareza();
-		int n = t.t++;
-		if (n == 0) {
-			for (int i = 0; i < CAPSULAS.length; i++) {
-				Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
-				d.setBlockState(Boceto.bloque("minecraft:" + CAPSULAS[i] + "_concrete"));
-				t.adornos.add(poner(nivel, d, X - 4, Y + 10.6, Z));
+		Tirada t = actual;
+		Ruleta r = t.ruleta;
+		if (!r.parada()) {
+			if (t.jugador.isShiftKeyDown()) {
+				r.prisa();
 			}
+			double falta = r.falta();
+			if (r.tick()) {
+				sonar(nivel, SoundEvents.NOTE_BLOCK_HAT.value(), 0.9F, (float) (1.7 - falta));
+			}
+			// El redoble sube mientras frena.
+			if (falta < 0.5 && servidor.getTickCount() % 2 == 0) {
+				sonar(nivel, SoundEvents.NOTE_BLOCK_SNARE.value(), (float) (0.5 - 0.8 * falta), 0.8F);
+			}
+			return;
 		}
-		if (n < CAE && n % 4 == 0) {
-			// Las cápsulas dan vueltas dentro de la calva.
-			for (int i = 0; i < t.adornos.size(); i++) {
-				double a = n * 0.28 + i * Math.TAU / t.adornos.size();
-				Quaternionf q = new Quaternionf().rotateXYZ(n * 0.2F, n * 0.3F, i);
-				mover(t.adornos.get(i), 4, new Transformation(
-					new Vector3f((float) (2.2 * Math.cos(a)), (float) (Math.sin(n * 0.35 + i * 1.7) * 0.9), (float) (2.2 * Math.sin(a))), q, new Vector3f(0.75F), null
-				));
-			}
-			sonar(nivel, SoundEvents.NOTE_BLOCK_HAT.value(), 0.7F, 0.8F + n * 0.02F);
-		}
-		if (n == CAE) {
-			t.adornos.forEach(Display::discard);
-			t.adornos.clear();
-			t.capsula = new Display.BlockDisplay[2];
-			for (int i = 0; i < 2; i++) {
-				t.capsula[i] = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
-				t.capsula[i].setBlockState(Boceto.bloque(i == 0 ? "minecraft:white_concrete" : COLORES[0]));
-			}
-			capsula(t, 0, 0.5F, 0, -0.6F, 0);
-			for (Display mitad : t.capsula) {
-				poner(nivel, mitad, X, Y, Z);
-			}
-			sonar(nivel, SoundEvents.NOTE_BLOCK_BELL.value(), 1, 0.7F);
-		}
-		if (n == CAE + 2) {
-			capsula(t, 12, 1.3F, 6.28F, 2.8F, 0.5F);
-		}
-		if (n >= TIEMBLA && n < ABRE) {
-			// Va subiendo de color hasta donde llegue el premio.
-			int nivelColor = Math.min((n - TIEMBLA) / 9, r.ordinal());
-			if (n > TIEMBLA && (n - TIEMBLA) % 9 == 0 && (n - TIEMBLA) / 9 <= r.ordinal()) {
-				t.capsula[1].setBlockState(Boceto.bloque(COLORES[nivelColor]));
-				nivel.sendParticles(new DustParticleOptions(Premios.Rareza.values()[nivelColor].tinte, 1.2F), X + 2.8, Y + 0.6, Z, 25, 0.8, 0.8, 0.8, 0);
-				sonar(nivel, SoundEvents.EXPERIENCE_ORB_PICKUP, 1, 0.7F + nivelColor * 0.3F);
-			}
-			if (n % 3 == 0) {
-				float fuerza = 0.06F + (n - TIEMBLA) * 0.008F;
-				capsula(t, 3, 1.3F + fuerza * 0.6F, 6.28F + (n % 6 == 0 ? fuerza : -fuerza) * 2, 2.8F, 0.5F);
-				sonar(nivel, SoundEvents.NOTE_BLOCK_PLING.value(), 0.5F, 0.6F + (n - TIEMBLA) * 0.035F);
-			}
-		}
-		if (n == ABRE) {
-			recoger(t);
-			t.adornos.clear();
-			Display.ItemDisplay premio = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, nivel);
-			premio.setItemStack(t.premio.icono().get());
-			premio.setItemTransform(ItemDisplayContext.FIXED);
-			premio.setTransformation(new Transformation(null, null, new Vector3f(0.3F), null));
-			t.adornos.add(poner(nivel, premio, X + 2.8, Y + 0.6, Z));
-			Display.TextDisplay letrero = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
-			letrero.setText(Texto.de(r.color + "&l" + r.nombre + "\n&f" + t.premio.nombre()));
-			letrero.setBackgroundColor(0x90101820);
-			letrero.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
-			letrero.setTransformation(new Transformation(null, null, new Vector3f(1.2F), null));
-			t.adornos.add(poner(nivel, letrero, X + 2.8, Y + 2.9, Z));
-			nivel.sendParticles(new DustParticleOptions(r.tinte, 1.2F), X + 2.8, Y + 0.8, Z, 20 + 20 * r.ordinal(), 1.3, 1.1, 1.3, 0);
-			sonar(nivel, r.ordinal() >= 2 ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 1, r.ordinal() == 0 ? 1.4F : 1.1F);
-			if (r == Premios.Rareza.CALVA) {
-				nivel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, X + 2.8, Y + 1.5, Z, 160, 1.2, 1.4, 1.2, 0.5);
-			}
+		int n = t.parada++;
+		if (n == CENTRA) {
+			r.centrar();
+		} else if (n == ENSENA) {
+			r.ensenar(t.premio.rareza());
+			fiesta(nivel, t);
 			dar(t);
+		} else if (n > ENSENA) {
+			r.brillar(n - ENSENA, t.premio.rareza());
+			if (t.premio.rareza() == Premios.Rareza.CALVA && n % 12 == 0 && n < FIN - 12) {
+				Vec3 p = r.frente(1, 3 + nivel.getRandom().nextDouble() * 3);
+				nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, 40, 0.3, 0.3, 0.3, 0.18);
+				sonar(nivel, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.8F, 1);
+			}
+			// Con gente esperando, o si se agacha, no se alarga.
+			if (n >= FIN || n > ENSENA + 24 && (t.jugador.isShiftKeyDown() || n > ENSENA + 40 && !COLA.isEmpty())) {
+				recoger();
+			}
 		}
-		if (n > ABRE && n < FIN && (n - ABRE) % 10 == 2) {
-			mover(t.adornos.getFirst(), 10, new Transformation(new Vector3f(0, 0.4F, 0), new Quaternionf().rotateY((n - ABRE) * 0.12F), new Vector3f(1.6F), null));
-		}
-		if (n >= FIN) {
-			recoger(t);
-			actual = null;
+	}
+
+	private static void fiesta(ServerLevel nivel, Tirada t) {
+		Premios.Rareza r = t.premio.rareza();
+		Vec3 p = t.ruleta.frente(1.2, 0);
+		Display.TextDisplay letrero = letrero(nivel, r.color + "&l" + r.nombre + "\n&f" + t.premio.nombre(), 1.5F);
+		letrero.setBackgroundColor(0xC0101820);
+		Vec3 arriba = t.ruleta.frente(1.2, 2.75);
+		letrero.setPos(arriba);
+		Vida.pasajera(nivel, letrero);
+		t.letrero = letrero;
+		nivel.sendParticles(new DustParticleOptions(r.tinte, 1.4F), p.x, p.y, p.z, 20 + 25 * r.ordinal(), 1.6, 1.6, 1.6, 0);
+		switch (r) {
+			case PELUSILLA -> sonar(nivel, SoundEvents.NOTE_BLOCK_CHIME.value(), 1, 1);
+			case MECHON -> sonar(nivel, SoundEvents.PLAYER_LEVELUP, 1, 1.4F);
+			case MELENA -> {
+				sonar(nivel, SoundEvents.PLAYER_LEVELUP, 1, 0.9F);
+				sonar(nivel, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1.3F);
+				nivel.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 50, 0.4, 0.4, 0.4, 0.15);
+			}
+			case CALVA -> {
+				sonar(nivel, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.4F, 1);
+				sonar(nivel, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.2F, 0.9F);
+				nivel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.x, p.y, p.z, 200, 0.8, 1, 0.8, 0.6);
+			}
 		}
 	}
 
