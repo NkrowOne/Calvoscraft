@@ -246,26 +246,4 @@ public final class Ventanas {
 	static void calvomatica(ServerPlayer j) {
 		VentanaCalvomatica.abrir(j);
 	}
-
-	static void premios(ServerPlayer j) {
-		List<DialogBody> cuerpo = new ArrayList<>();
-		for (Premios.Rareza r : Premios.Rareza.values()) {
-			String lista = String.join("&7, &f", Premios.de(r).stream().map(Premios.Premio::nombre).toList());
-			cuerpo.add(texto(r.color + "&l" + r.nombre + " &7(" + r.peso + " %)\n&f" + lista));
-		}
-		abrir(j, "&6&lQué puede tocar", true, DialogAction.CLOSE, cuerpo, List.of(), List.of(boton("&6Volver a la máquina", null, 180, orden("/calvomatica"))), null, 1);
-	}
-
-	static void auras(ServerPlayer j) {
-		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		List<ActionButton> botones = new ArrayList<>();
-		for (Premios.Aura a : Premios.AURAS) {
-			boolean tiene = c.auras.contains(a.clave());
-			botones.add(
-				boton((tiene ? a.rareza().color : "&7") + a.nombre() + (a.clave().equals(c.aura) ? " &a✔" : ""), tiene ? null : "&7Sale en la Calvomática", 220, tiene ? orden("/calvomatica aura " + a.clave()) : null)
-			);
-		}
-		botones.add(boton("&7Ninguna", null, 220, orden("/calvomatica aura ninguna")));
-		abrir(j, "&d&lMis auras", true, DialogAction.CLOSE, List.of(), List.of(), botones, boton("Cerrar", null, 100, null), 1);
-	}
 }

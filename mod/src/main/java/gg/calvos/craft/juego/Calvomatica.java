@@ -34,6 +34,8 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -307,13 +309,18 @@ public final class Calvomatica {
 	/** Al llegar a donde alcanza el clic, una línea discreta sobre la barra de objetos: una vez por visita. */
 	private static void pista(ServerLevel nivel) {
 		for (ServerPlayer j : nivel.players()) {
-			double d = Math.hypot(j.getX() - X, j.getZ() - Z);
-			if (d > 14) {
+			if (Math.hypot(j.getX() - X, j.getZ() - Z) > 14) {
 				AVISADOS.remove(j.getUUID());
-			} else if (d < 5.5 && Sesion.iniciada(j) && j.getLookAngle().dot(EJE.subtract(j.getEyePosition()).normalize()) > 0.8 && AVISADOS.add(j.getUUID())) {
+			} else if (!AVISADOS.contains(j.getUUID()) && Sesion.iniciada(j) && apunta(j)) {
+				AVISADOS.add(j.getUUID());
 				j.sendSystemMessage(Texto.de("&fMira la cabeza y haz &eclic derecho &fpara tirar"), true);
 			}
 		}
+	}
+
+	/** Si un clic suyo daría ahora mismo en la cabeza. */
+	private static boolean apunta(ServerPlayer j) {
+		return j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult r && r.getType() == HitResult.Type.BLOCK && es(r.getBlockPos());
 	}
 
 	private static void colocar(ServerLevel nivel, Entity e, Vec3 donde) {
