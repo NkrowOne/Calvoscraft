@@ -3,6 +3,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const http = require('node:http');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
@@ -72,6 +73,29 @@ test('estado: muchas visitas a la vez son una sola pregunta', async () => {
 const PUERTO = 18080 + (process.pid % 1000);
 const url = `http://127.0.0.1:${PUERTO}`;
 let web, descargas;
+
+// GitHub de mentira: sin versión del modpack hasta que se publica
+const VERSIONES = '/NkrowOne/CalvosCraft-Launcher/releases';
+let publicado = null;
+let fallo = false;
+let base;
+const falso = http.createServer((req, res) => {
+  const a = (n) => ({ name: n, size: 41e6, browser_download_url: `${base}/download/v2.3.4/${n}` });
+  const cuerpo = req.url === '/api'
+    ? { tag_name: 'v2.3.4', assets: [a('CalvosCraft.Launcher_2.3.4_x64-setup.exe'), { ...a('CalvosCraft.Launcher_2.3.4_aarch64.dmg'), browser_download_url: 'https://otra.es/malo.dmg' }] }
+    : publicado && req.url === `${VERSIONES}/download/${publicado.etiqueta}/publicado.json` && publicado;
+  res.writeHead(fallo ? 500 : cuerpo ? 200 : 404);
+  res.end(JSON.stringify(cuerpo));
+});
+const direccion = async (archivo) => (await fetch(`${url}/descargas/${archivo}`, { redirect: 'manual' })).headers.get('location');
+const hasta = async (que) => {
+  for (let i = 0; i < 100; i++) {
+    if (await que()) return;
+    await new Promise((bien) => setTimeout(bien, 30));
+  }
+  assert.fail('no ha llegado a tiempo');
+};
+
 before(async () => {
   descargas = fs.mkdtempSync(path.join(os.tmpdir(), 'calvos-'));
   const pon = (n, t) => fs.writeFileSync(path.join(descargas, n), t);
@@ -80,12 +104,14 @@ before(async () => {
   pon('I.exe', 'MZ');
   pon('C.zip', 'PK');
   pon('instalador.json', '{"formato":1}');
+  const puerto = await escuchar(falso);
+  base = `http://127.0.0.1:${puerto}${VERSIONES}`;
   web = spawn(process.execPath, [path.join(__dirname, '../servidor.js')], {
-    env: { ...process.env, PORT: PUERTO, DESCARGAS: descargas, MC_DIRECCION: '127.0.0.1:1', BEDROCK_DIRECCION: '', WEB_URL: 'web.es/' },
+    env: { ...process.env, PORT: PUERTO, DESCARGAS: descargas, MC_DIRECCION: '127.0.0.1:1', BEDROCK_DIRECCION: '', WEB_URL: 'web.es/', GITHUB_VERSIONES: base, GITHUB_API: `http://127.0.0.1:${puerto}/api`, GITHUB_CADA: 50 },
   });
   await new Promise((bien) => web.stdout.once('data', bien));
 });
-after(() => { web.kill(); fs.rmSync(descargas, { recursive: true }); });
+after(() => { web.kill(); falso.close(); falso.closeAllConnections(); fs.rmSync(descargas, { recursive: true }); });
 
 test('página: completa, sin huecos por rellenar y con Bedrock oculto', async () => {
   const r = await fetch(url);
@@ -133,6 +159,37 @@ test('launcher: el manifiesto dice qué instalar, de dónde y cómo comprobarlo'
   assert.deepEqual(await r.json(), {
     version: '9', minecraft: '26.3', fabric_loader: '0.20.1', mrpack_url: 'https://web.es/descargas/P-9.mrpack', mrpack_sha512: 'def', mods_count: 1, size_mb: 7,
   });
+});
+
+test('launcher: cada sistema descarga la última versión, y si falta su archivo va a la página de versiones', async () => {
+  await hasta(async () => (await (await fetch(url)).text()).includes('Versión 2.3.4'));
+  const html = await (await fetch(url)).text();
+  assert.ok(html.includes(`href="${base}/download/v2.3.4/CalvosCraft.Launcher_2.3.4_x64-setup.exe"`) && html.includes('41 MB. Versión 2.3.4'));
+  assert.ok(!html.includes('otra.es'), 'solo valen archivos de su repositorio');
+  assert.equal(html.split(`href="${base}/latest"`).length, 3, 'Mac y Linux');
+});
+
+test('GitHub: enlaces directos al publicarse, los antiguos siguen valiendo y sin GitHub sirve la web', async () => {
+  const lista = await (await fetch(url + '/api/descargas.json')).json();
+  assert.match(lista.etiqueta, /^modpack-9-[0-9a-f]{8}$/);
+  assert.deepEqual(lista.archivos.map((a) => a.nombre).sort(), ['C.zip', 'I.exe', 'P-9.mrpack']);
+  assert.equal(await direccion('P-9.mrpack'), null);
+
+  publicado = lista;
+  const enGitHub = `${base}/download/${lista.etiqueta}/P-9.mrpack`;
+  await hasta(async () => await direccion('P-9.mrpack') === enGitHub);
+  assert.equal(await direccion('instalador.json'), null, 'la receta la da siempre la web');
+  assert.equal(await (await fetch(url + '/descargas/P-9.mrpack?origen=web')).text(), 'zip');
+  assert.equal((await (await fetch(url + '/api/launcher/manifest.json')).json()).mrpack_url, enGitHub);
+  const html = await (await fetch(url)).text();
+  assert.ok(!html.includes('"/descargas/') && html.includes(`import?url=${encodeURIComponent(enGitHub)}`));
+
+  fallo = true;
+  await new Promise((bien) => setTimeout(bien, 200));
+  assert.equal(await direccion('P-9.mrpack'), enGitHub, 'un fallo pasajero no cambia nada');
+  fallo = false;
+  publicado = null;
+  await hasta(async () => await direccion('P-9.mrpack') === null);
 });
 
 test('no se puede leer nada fuera de lo publicado', async () => {

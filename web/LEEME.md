@@ -27,6 +27,15 @@ La descarga en ZIP lleva el programa, el paquete y `leeme.txt` con los datos de 
 | `BEDROCK_DIRECCION` | vacía | Si se pone, aparece el bloque de móvil y consola |
 | `BEDROCK_PUERTO` | `19132` | Puerto de Bedrock |
 
+## Descargas desde GitHub
+
+Los archivos se descargan de las versiones de `NkrowOne/CalvosCraft-Launcher`, con enlace directo.
+
+- **Launcher:** los botones llevan a los archivos de su última versión. La web la consulta cada cinco minutos.
+- **Modpack, programa de Windows y ZIP:** la web anuncia sus archivos y sus huellas en `/api/descargas.json`. La acción `modpack.yml` de aquel repositorio los copia en una versión preliminar llamada `modpack-VERSIÓN-HUELLA`. Cuando está completa, la web cambia sus enlaces y `/descargas/ARCHIVO` redirige a GitHub, así que los programas ya instalados siguen funcionando.
+
+Hasta que la versión está publicada, o si se borra, los archivos los sirve la propia web. No hay que hacer nada al cambiar el modpack: basta con desplegar la web. Para probar sin GitHub están `GITHUB_VERSIONES`, `GITHUB_API` y `GITHUB_CADA` (milisegundos).
+
 ## Estado del servidor
 
 La web pregunta cuánta gente hay sin que haya que configurar nada. Desde dentro de un contenedor a veces no se llega a la dirección pública de la propia máquina, así que prueba por orden `MC_DIRECCION`, `DIRECCION`, la propia máquina en el 25565 y los nombres internos habituales (`calvoscraft`, `minecraft`, `juego` y `servidor`, también con `.railway.internal`). Se queda con la que contesta y la escribe en el registro.

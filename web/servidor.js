@@ -5,6 +5,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const { candidatas, crearEstado } = require('./estado');
+const { anunciar, crearGitHub } = require('./github');
 
 const PUBLICO = path.join(__dirname, 'publico');
 const FOTOS = path.join(PUBLICO, 'fotos');
@@ -76,12 +77,25 @@ for (const nombre of paquete ? listar(DESCARGAS) : []) {
   if (tipo && nombre !== 'datos.json') archivos.set('/descargas/' + nombre, { ruta: path.join(DESCARGAS, nombre), tipo, descarga: !nombre.endsWith('.json') });
 }
 
+// Todo menos la receta del instalador, que cambia de contenido en la misma dirección, se sirve desde GitHub.
+const anuncio = paquete && anunciar(paquete.version, listar(DESCARGAS)
+  .filter((n) => archivos.has('/descargas/' + n) && n !== 'instalador.json')
+  .map((nombre) => ({ nombre, datos: fs.readFileSync(path.join(DESCARGAS, nombre)) })));
+const github = crearGitHub({
+  versiones: process.env.GITHUB_VERSIONES || 'https://github.com/NkrowOne/CalvosCraft-Launcher/releases',
+  api: process.env.GITHUB_API || 'https://api.github.com/repos/NkrowOne/CalvosCraft-Launcher/releases/latest',
+  anuncio,
+  alCambiar: () => rehacer(),
+});
+const descarga = (nombre) => github.modpack(nombre) || `/descargas/${nombre}`;
+const completa = (nombre) => github.modpack(nombre) || `${WEB}/descargas/${nombre}`;
+
 // Lo que lee CalvosCraft Launcher para instalar y actualizar el modpack.
-const manifiesto = paquete && JSON.stringify({
+const manifiesto = () => JSON.stringify({
   version: paquete.version,
   minecraft: paquete.minecraft,
   fabric_loader: paquete.fabric_loader,
-  mrpack_url: `${WEB}/descargas/${paquete.paquete}`,
+  mrpack_url: completa(paquete.paquete),
   mrpack_sha512: paquete.sha512,
   mods_count: paquete.mods,
   size_mb: paquete.megas,
@@ -111,14 +125,21 @@ function componer(todas, base = plantilla) {
     VERSION: escapar(paquete?.minecraft || '26.3'),
     BEDROCK_DIRECCION: escapar(bedrock || ''),
     BEDROCK_PUERTO: escapar(process.env.BEDROCK_PUERTO || '19132'),
-    PAQUETE: escapar(paquete?.paquete || ''),
+    PAQUETE_URL: escapar(paquete ? descarga(paquete.paquete) : ''),
     MEGAS: escapar(paquete?.megas || ''),
-    ZIP: escapar(paquete?.zip || ''),
+    ZIP_URL: escapar(paquete ? descarga(paquete.zip) : ''),
     ZIP_MEGAS: escapar(paquete?.zip_megas || ''),
     INSTALADOR: escapar(paquete?.instalador || ''),
+    INSTALADOR_URL: escapar(paquete ? descarga(paquete.instalador) : ''),
     INSTALADOR_MEGAS: escapar(paquete?.instalador_megas || ''),
     INSTALADOR_SHA256: escapar(paquete?.instalador_sha256 || ''),
-    PRISM: escapar(`prismlauncher://import?url=${encodeURIComponent(`${WEB}/descargas/${paquete?.paquete}`)}`),
+    PRISM: escapar(`prismlauncher://import?url=${encodeURIComponent(completa(paquete?.paquete))}`),
+    LAUNCHER_VERSION: escapar(github.version() ? `Versión ${github.version()}` : 'Última versión'),
+    ...Object.fromEntries(['windows', 'mac', 'linux'].flatMap((sistema) => {
+      const { url, megas } = github.launcher(sistema);
+      const clave = `LAUNCHER_${sistema.toUpperCase()}`;
+      return [[clave, escapar(url)], [`${clave}_MEGAS`, megas ? `${megas} MB. ` : '']];
+    })),
     WEB: escapar(WEB),
     N_FOTOS: Math.min(fotos.length, 5),
     FOTOS: galeria(fotos),
@@ -143,7 +164,13 @@ function portada() {
   return pagina;
 }
 portada();
-const ayuda = componer([], plantillaAyuda);
+let ayuda = componer([], plantillaAyuda);
+
+// Al publicarse una versión en GitHub cambian los enlaces.
+function rehacer() {
+  pagina = componer(listaFotos);
+  ayuda = componer([], plantillaAyuda);
+}
 
 // --- Respuestas --------------------------------------------------------------------------------------------
 function enviar(req, res, codigo, cabeceras, cuerpo) {
@@ -189,11 +216,17 @@ const servidor = http.createServer(async (req, res) => {
   if (url === '/api/estado') {
     return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-store' }, JSON.stringify(await estado()));
   }
-  if (url === '/api/launcher/manifest.json' && manifiesto) {
-    return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-cache' }, manifiesto);
+  if (url === '/api/descargas.json' && anuncio) {
+    return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-cache' }, JSON.stringify(anuncio));
+  }
+  if (url === '/api/launcher/manifest.json' && paquete) {
+    return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-cache' }, manifiesto());
   }
   const archivo = archivos.get(url);
   if (archivo) {
+    // Las direcciones de siempre siguen valiendo. «?origen=web» es para quien copia los archivos a GitHub.
+    const enGitHub = url.startsWith('/descargas/') && !/[?&]origen=web(&|$)/.test(req.url) && github.modpack(url.slice(11));
+    if (enGitHub) return enviar(req, res, 302, { Location: enGitHub, 'Cache-Control': 'no-cache' }, '');
     const cache = req.url.includes('?v=') ? 'public, max-age=31536000, immutable' : 'public, max-age=300';
     return archivo.cuerpo ? enviarTexto(req, res, archivo, cache) : enviarArchivo(req, res, archivo, cache);
   }
@@ -206,6 +239,8 @@ const servidor = http.createServer(async (req, res) => {
 servidor.listen(PUERTO, () => {
   console.log(`Web de CalvosCraft en el puerto ${PUERTO}`);
   estado(); // así la primera visita ya lo encuentra sabido
+  github.mirar();
+  setInterval(github.mirar, Number(process.env.GITHUB_CADA) || 5 * 60_000).unref();
 });
 for (const s of ['SIGTERM', 'SIGINT']) {
   process.on(s, () => {

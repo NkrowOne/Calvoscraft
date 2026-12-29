@@ -201,6 +201,11 @@ public final class Boceto {
 		return b == null ? Blocks.AIR.defaultBlockState() : b;
 	}
 
+	/** Si en el dibujo de la ciudad hay fuego aquí. */
+	public static boolean fuego(net.minecraft.core.BlockPos p) {
+		return cubre(p.getX(), p.getZ()) && p.getY() >= yMin() && en(p.getX(), p.getY(), p.getZ()).is(net.minecraft.tags.BlockTags.FIRE);
+	}
+
 	/** Altura a la que se pisa cerca de {@code y}. */
 	public static int pisar(int x, int y, int z) {
 		for (int j = y + 3; j > y - 6; j--) {
