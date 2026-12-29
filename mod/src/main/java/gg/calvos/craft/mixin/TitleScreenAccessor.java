@@ -1,5 +1,6 @@
 package gg.calvos.craft.mixin;
 
+import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -9,4 +10,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface TitleScreenAccessor {
 	@Accessor("splash")
 	void calvoscraft$setSplash(SplashRenderer frase);
+
+	@Accessor("realmsNotificationsScreen")
+	void calvoscraft$setRealmsNotificationsScreen(RealmsNotificationsScreen avisos);
 }

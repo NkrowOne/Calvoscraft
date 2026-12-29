@@ -19,7 +19,7 @@
     "mundo y mazmorras": {
       "terralith": "servidor", "nullscape": "servidor",
       "dungeons-and-taverns": "servidor", "towns-and-towers": "servidor", "explorify": "servidor",
-      "structory": "servidor", "mns-moogs-nether-structures": "servidor"
+      "structory": "servidor", "mns-moogs-nether-structures": "servidor", "roguelikedungeons": "servidor"
     },
     "decoración": {
       "polydecorations": "servidor", "tsa-decorations": "servidor", "polydex": "servidor"

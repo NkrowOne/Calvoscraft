@@ -24,7 +24,7 @@ public class Prueba implements ClientModInitializer {
       String l=cola.poll(); if(l==null||l.isBlank())return;
       try { hacer(mc,l);} catch(Throwable e){ log("ERROR "+l+" "+e);} });
   }
-  void hacer(Minecraft mc,String l){
+  void hacer(Minecraft mc,String l) throws Exception {
     String[] p=l.split(" ",2); String a=p.length>1?p[1]:"";
     switch(p[0]){
       case "conecta", "conectasin" -> { ServerData d=new ServerData("x",a,ServerData.Type.OTHER); d.setResourcePackStatus(l.startsWith("conectasin")?ServerData.ServerPackStatus.DISABLED:ServerData.ServerPackStatus.ENABLED); ConnectScreen.startConnecting(new TitleScreen(),mc,ServerAddress.parseString(a),d,false,null);}
@@ -55,6 +55,12 @@ public class Prueba implements ClientModInitializer {
       case "ventana" -> { var sb=new StringBuilder("ventana "+mc.gui.screen()+": "); recorre(mc.gui.screen(), w->{ if(w instanceof net.minecraft.client.gui.components.AbstractWidget q) sb.append("[").append(q.getClass().getSimpleName()).append(" ").append(q.getMessage().getString()).append("] "); }); log(sb.toString()); }
       case "boton" -> { boolean[] ya={false}; recorre(mc.gui.screen(), w->{ if(!ya[0] && w instanceof net.minecraft.client.gui.components.AbstractButton q && q.getMessage().getString().contains(a)){ ya[0]=true; q.onPress(new net.minecraft.client.input.KeyEvent(257,0,0)); } }); log("boton "+a+" "+ya[0]); }
       case "escribe" -> { int[] n={Integer.parseInt(a.split(" ",2)[0])}; String t=a.split(" ",2)[1]; recorre(mc.gui.screen(), w->{ if(w instanceof net.minecraft.client.gui.components.EditBox q && n[0]--==0) q.setValue(t); }); }
+      case "avisos" -> { // Como una cuenta con todos los avisos de Realms pendientes.
+        var f=com.mojang.realmsclient.RealmsAvailability.class.getDeclaredField("future"); f.setAccessible(true); f.set(null,java.util.concurrent.CompletableFuture.completedFuture(new com.mojang.realmsclient.RealmsAvailability.Result(com.mojang.realmsclient.RealmsAvailability.Type.SUCCESS)));
+        for (String n: List.of("trialAvailable","hasUnreadNews","hasUnseenNotifications")) { var c=com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen.class.getDeclaredField(n); c.setAccessible(true); c.setBoolean(null,true); }
+        net.minecraft.SharedConstants.IS_RUNNING_IN_IDE=false; // Sin el botón «TW», que solo sale al desarrollar.
+        mc.gui.setScreen(new TitleScreen()); }
+      case "medidas" -> { var sb=new StringBuilder("medidas "+mc.getWindow().getGuiScaledWidth()+"x"+mc.getWindow().getGuiScaledHeight()+": "); recorre(mc.gui.screen(), w->{ if(w instanceof net.minecraft.client.gui.components.AbstractWidget q) sb.append("[").append(q.getMessage().getString()).append(" ").append(q.getX()).append(",").append(q.getY()).append(" ").append(q.getWidth()).append("x").append(q.getHeight()).append("] "); }); log(sb.toString()); }
       case "fin" -> mc.stop();
       default -> log("?? "+l);
     }

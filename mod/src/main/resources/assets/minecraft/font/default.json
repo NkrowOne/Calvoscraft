@@ -3,8 +3,30 @@
     {
       "type": "space",
       "advances": {
-        "\ue003": -1
+        "\ue003": -1,
+        "\ue00c": -114,
+        "\ue00e": 85,
+        "\ue00f": -235,
+        "\ue013": -36
       }
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/halo.png",
+      "ascent": 23,
+      "height": 40,
+      "chars": [
+        "\ue010\ue011\ue012"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/crown.png",
+      "ascent": 28,
+      "height": 28,
+      "chars": [
+        "\ue00d"
+      ]
     },
     {
       "type": "bitmap",
