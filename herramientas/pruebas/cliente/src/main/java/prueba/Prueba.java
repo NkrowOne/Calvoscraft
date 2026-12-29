@@ -47,6 +47,7 @@ public class Prueba implements ClientModInitializer {
       case "bloque" -> { var q=a.split(" "); log("bloque "+a+" "+mc.level.getBlockState(new net.minecraft.core.BlockPos(Integer.parseInt(q[0]),Integer.parseInt(q[1]),Integer.parseInt(q[2]))));}
       case "rompe" -> { if(mc.hitResult instanceof BlockHitResult b && b.getType()!=HitResult.Type.MISS){ log("rompe "+b.getBlockPos()+" "+mc.gameMode.startDestroyBlock(b.getBlockPos(),b.getDirection())); } else log("rompe nada "+mc.hitResult);}
       case "usa" -> { if(mc.hitResult instanceof EntityHitResult e){ log("usa ent "+e.getEntity()+" "+mc.gameMode.interact(mc.player,e.getEntity(),e,InteractionHand.MAIN_HAND)); } else if(mc.hitResult instanceof BlockHitResult b && b.getType()!=HitResult.Type.MISS) log("usa "+b.getBlockPos()+" "+mc.gameMode.useItemOn(mc.player,InteractionHand.MAIN_HAND,b)); else log("usa item "+mc.gameMode.useItem(mc.player,InteractionHand.MAIN_HAND)); }
+      case "manten" -> mc.options.keyUse.setDown(a.equals("si"));
       case "pega" -> { if(mc.hitResult instanceof EntityHitResult e){ mc.gameMode.attack(mc.player,e.getEntity()); log("pega "+e.getEntity()); } else log("pega nada"); }
       case "hueco" -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId,Integer.parseInt(a),0,net.minecraft.world.inventory.ContainerInput.PICKUP,mc.player);
       case "mano" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(a));

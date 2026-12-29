@@ -45,6 +45,7 @@ public final class Mercado {
 	private static final int CARO = 200;
 	private static final double[] HUECOS = {0, 1, -1};
 	private static final double CERCA = 8;
+	private static final String TENDERA = "candela";
 	private static final Lamina LAMINA = new Lamina("menu_mercado.json", "mercado");
 
 	private enum Pestana {
@@ -259,6 +260,7 @@ public final class Mercado {
 		if (!Sesion.iniciada(j) || Obra.impide(j)) {
 			return;
 		}
+		Seguimiento.paso(j, Seguimiento.MERCADO);
 		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j, p), titulo(j, p, 0, frase)));
 	}
 
@@ -397,6 +399,14 @@ public final class Mercado {
 				case COMPRAR -> this.escaparate();
 				case VENDER -> this.pedidos();
 				case JUGADORES -> this.puestos();
+			}
+			Misiones.Estado suya = Misiones.estado(this.jugador, TENDERA);
+			if (this.pestana != Pestana.JUGADORES && suya != Misiones.Estado.NADA) {
+				boolean nueva = suya == Misiones.Estado.DISPONIBLE;
+				ItemStack libro = icono(nueva ? Items.WRITABLE_BOOK : Items.WRITTEN_BOOK, nueva ? "&6&lCandela necesita ayuda" : "&6&lTu misión con Candela", "&7Haz clic para " + (nueva ? "saber qué pide" : "ver cómo va"));
+				libro.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, nueva);
+				this.getContainer().setItem(53, libro);
+				this.acciones.put(53, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)));
 			}
 			if (!this.dibujado) {
 				this.getContainer().setItem(49, icono(Items.PAPER, "&f" + pie(this.jugador, this.pestana, this.pagina, Puestos.paginas(this.jugador.getUUID()))));

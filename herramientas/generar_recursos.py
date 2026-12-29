@@ -229,6 +229,6 @@ if __name__ == "__main__":
     fuentes()
     menu()
     botones()
-    guardar(icono(64), RAIZ / "assets/server-icon.png")
+    # assets/server-icon.png no sale de aquí: es la corona de CalvosCraft Launcher (public/img/app-icon-64.png).
     guardar(icono(128), RES / "calvoscraft/icon.png")
     guardar(ivy(), RES / "calvoscraft/textures/entity/ivy.png")

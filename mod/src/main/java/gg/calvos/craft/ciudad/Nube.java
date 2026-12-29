@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 /** El gato blanco de Ivy: la sigue, se sienta a su lado, se tumba si no hay nadie y se deja acariciar con un clic. */
 final class Nube {
@@ -48,6 +49,10 @@ final class Nube {
 			gato.discard();
 			gato = null;
 		}
+	}
+
+	static Vec3 donde() {
+		return gato != null ? gato.position() : Ivy.donde();
 	}
 
 	/** Cada dos tics. Recibe el sitio que le toca al lado de Ivy y hacia dónde mira ella. */
