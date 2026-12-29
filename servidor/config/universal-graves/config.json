@@ -2,7 +2,7 @@
   "_comment": "Before changing anything, see https://github.com/Patbox/UniversalGraves#configuration",
   "config_version": 4,
   "protection": {
-    "non_owner_protection_time": 300,
+    "non_owner_protection_time": 480,
     "self_destruction_time": -1,
     "drop_items_on_expiration": true,
     "attackers_bypass_protection": true,
@@ -18,8 +18,8 @@
     "enable_click_to_open_gui": true,
     "shift_and_use_quick_pickup": true,
     "break_quick_pickup": true,
-    "allow_remote_protection_removal": true,
-    "allow_remote_breaking": true,
+    "allow_remote_protection_removal": false,
+    "allow_remote_breaking": false,
     "allow_remote_unlocking": false
   },
   "storage": {
@@ -84,7 +84,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>"
+          "<aqua><lang:'text.graves.protected_time':'<white>${protection_time}'>"
         ]
       },
       "alt": {
@@ -93,7 +93,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.not_protected'>"
+          "<aqua><lang:'text.graves.not_protected'>"
         ]
       }
     },
@@ -101,19 +101,19 @@
       "base": {
         "icon": "minecraft:chest",
         "text": [
-          "<dark_gray>[<white>${player}</>]</> ${position} <gray>(${world})",
+          "<gray>[<white>${player}</>]</> ${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>"
+          "<aqua><lang:'text.graves.protected_time':'<white>${protection_time}'>"
         ]
       },
       "alt": {
         "icon": "minecraft:trapped_chest",
         "text": [
-          "<dark_gray>[<white>${player}</>]</> ${position} <gray>(${world})",
+          "<gray>[<white>${player}</>]</> ${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.not_protected'>"
+          "<aqua><lang:'text.graves.not_protected'>"
         ]
       }
     },
@@ -124,7 +124,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.protected_time':'<white>${protection_time}'>"
+          "<aqua><lang:'text.graves.protected_time':'<white>${protection_time}'>"
         ]
       },
       "alt": {
@@ -133,7 +133,7 @@
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
           "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<blue><lang:'text.graves.not_protected'>"
+          "<aqua><lang:'text.graves.not_protected'>"
         ]
       }
     },
@@ -148,7 +148,7 @@
       "alt": {
         "icon": "minecraft:gold_ingot",
         "text": [
-          "<dark_gray><lang:'text.graves.gui.unlock_grave'>",
+          "<gray><lang:'text.graves.gui.unlock_grave'>",
           "<white><lang:'text.graves.gui.cost'> <#cfcfcf>${cost} <gray>(<red><lang:'text.graves.gui.cost.not_enough'></red>)"
         ]
       }
@@ -172,7 +172,7 @@
             "universal_graves:texture": "previous_page_blocked"
           }
         },
-        "text": "<dark_gray><lang:'text.graves.gui.previous_page'>"
+        "text": "<gray><lang:'text.graves.gui.previous_page'>"
       }
     },
     "next_button": {
@@ -194,7 +194,7 @@
             "universal_graves:texture": "next_page_blocked"
           }
         },
-        "text": "<dark_gray><lang:'text.graves.gui.next_page'>"
+        "text": "<gray><lang:'text.graves.gui.next_page'>"
       }
     },
     "remove_protection_button": {
@@ -218,7 +218,7 @@
         },
         "text": [
           "<red><lang:'text.graves.gui.remove_protection'>",
-          "<dark_red><bold><lang:'text.graves.gui.cant_reverse'>",
+          "<red><bold><lang:'text.graves.gui.cant_reverse'>",
           "",
           "<white><lang:'text.graves.gui.click_to_confirm'>"
         ]
@@ -245,7 +245,7 @@
         },
         "text": [
           "<red><lang:'text.graves.gui.break_grave'>",
-          "<dark_red><bold><lang:'text.graves.gui.cant_reverse'>",
+          "<red><bold><lang:'text.graves.gui.cant_reverse'>",
           "",
           "<white><lang:'text.graves.gui.click_to_confirm'>"
         ]
@@ -275,14 +275,14 @@
       "base": {
         "icon": "minecraft:ender_pearl",
         "text": [
-          "<#a52dfa><lang:'text.graves.gui.teleport'>",
+          "<#d59bff><lang:'text.graves.gui.teleport'>",
           "<white><lang:'text.graves.gui.cost'> <#cfcfcf>${cost}"
         ]
       },
       "alt": {
         "icon": "minecraft:ender_pearl",
         "text": [
-          "<dark_gray><lang:'text.graves.gui.teleport'>",
+          "<gray><lang:'text.graves.gui.teleport'>",
           "<white><lang:'text.graves.gui.cost'> <#cfcfcf>${cost} <gray>(<red><lang:'text.graves.gui.cost.not_enough'></red>)"
         ]
       }
@@ -297,7 +297,7 @@
     }
   },
   "text": {
-    "grave_created": "<white><lang:'text.graves.created_at':'<yellow>${position}':'<gray>${world}'>",
+    "grave_created": null,
     "protection_ended": "<red><lang:'text.graves.no_longer_protected':'<gold>${position}':'<white>${world}':'<yellow>${item_count}'>",
     "grave_expired": "<red><lang:'text.graves.expired':'<gold>${position}':'<white>${world}':'<yellow>${item_count}'>",
     "grave_broken": "<gray><lang:'text.graves.somebody_broke':'<white>${position}':'<white>${world}':'<white>${item_count}'>",

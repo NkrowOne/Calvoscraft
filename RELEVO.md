@@ -1,6 +1,6 @@
 # Relevo: cómo seguir con CalvosCraft
 
-Para quien continúe el trabajo, persona o IA. Ya está fusionado en `main` y desplegado en producción en **`minecraft.calvos.gg`** (juego + web en Skyway).
+Para quien continúe el trabajo. Ya está fusionado en `main` y desplegado en producción en **`minecraft.calvos.gg`** (juego + web en Skyway).
 
 ## Prompt para copiar y pegar
 
@@ -14,79 +14,91 @@ Es Minecraft Java 26.3 con Fabric, Java 25 y nombres de Mojang. No pases a 26.4.
 Cómo quiero que trabajes:
 - Háblame en español de España, corto y sin tecnicismos. Lo hecho, hecho y probado.
 - Todo lo que ve el jugador va en español, con menús claros y pocos textos, paso a paso: nunca varias ventanas o avisos a la vez.
+- Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos tienen humor, pero hablan con la misma corrección.
 - Cuida muchísimo la interfaz de usuario (tamaños, centrado, contraste, también en ventana pequeña sin pantalla completa).
 - Ciudad moderna y con vegetación, colorida sin pasarse, poco ladrillo. El rótulo «Calvos.gg» no se cambia: amarillo y blanco, borde negro y la Tierra a la izquierda.
-- Las parcelas van vacías. Fuera de la ciudad hay PvP y no hay protección.
+- Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y no hay protección, y no se construye a menos de 4 chunks de la muralla.
 - Mándame capturas reales del juego de lo que cambies (incluyendo pruebas en ventana pequeña 854×480 y pantalla normal) y propón ideas.
 - No borres datos del servidor, no subas secretos y pregúntame antes de tocar los repositorios Skyway o IA-Calva-Ivy.
 
-Empieza por la sección «Prioritario tras la primera prueba real» de RELEVO.md, en ese orden. Prueba cada cambio dentro del juego antes de darlo por bueno y actualiza RELEVO.md al terminar.
+Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro del juego antes de darlo por bueno y actualiza RELEVO.md al terminar.
 ```
 
 ## Qué está hecho y probado en el juego
 
-- **Entrada y despliegue real**: ya desplegado en Skyway en `minecraft.calvos.gg` (web y juego). Probado con cuenta oficial (`ItsNkrow`): entra directo sin contraseña. Sin cuenta oficial, ventana en español en sala de espera propia. Bienvenida de una sola ventana y crédito «Alojado por Nubimio.com» en inicio, `/ayuda`, lista de jugadores, MOTD y web.
-- **Ciudad** moderna generada por código, con noria, avioneta, vecinos, Ivy, alumbrado nocturno y rótulo Calvos.gg. Se crea sola en un mundo nuevo.
-- **Noria**: se puede subir haciendo clic derecho en el andén o con `/noria`, dar la vuelta viendo la ciudad desde arriba y bajar al andén con Shift sin caerse *(requiere arreglo visual y de giro, ver abajo)*.
-- **76 parcelas** vacías con sótano, de tres tamaños (pequeña gratis, mediana 1500 y grande 6000 monedas). Hasta 3 por jugador, con amigos y protección *(requiere ajustes de avisos, teletransporte y progresión, ver abajo)*.
-- **Economía**: regalo diario de Ivy, rachas, `/monedas`, envíos entre jugadores.
-- **La Calvomática**: tiradas con premios, gorros, auras y premio gordo asegurado a las 40.
-- **Fuera**: `/salvaje`, PvP, tumbas, bloqueo de comandos en combate, marcador de calvas.
-- **Chat con Ivy y puente con Discord**: Ivy responde en español si la mencionan en el chat o con `/ivy` (con opción de conectarla a una IA externa con `IVY_API_URL`); el puente envía entradas, chat, respuestas de Ivy, muertes en español, parcelas y premios gordos a Discord, y trae al chat del juego lo escrito en Discord (`DISCORD_BOT_TOKEN` + `DISCORD_CHANNEL_ID`, sin bucles).
-- **Docker**: imagen única. Guarda al parar, se reinicia a diario y, si se cuelga, se levanta sola.
-- **Web**: 6 pruebas automáticas, vista en ordenador y móvil, instalador y modpack, publicada en `https://minecraft.calvos.gg`.
-- **Bedrock** con Geyser y Floodgate, probado con un cliente automático.
+- **Entrada**: con cuenta oficial, directo; sin ella, contraseña en una ventana en español. Al llegar sale el logo y luego una sola cosa: la bienvenida (la primera vez), el aviso del modpack o el del regalo.
+- **Ciudad** moderna generada por código. Entradas a ras de suelo, salidas del agua, interiores amueblados. **Se actualiza sola en mundos ya creados** (`Obras.java`): solo cambia los bloques que cambian en el dibujo y nunca toca las parcelas. Probado con un mundo viejo: 130.000 bloques en 9 segundos y las construcciones intactas.
+- **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas), parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
+- **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
+- **Vecinos** con nombre, historia y frases; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
+- **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
+- **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
+- **Los gráficos del servidor son obligatorios** en Java (3 MB, se cargan solos; decisión del dueño). En Bedrock no: `AbstractProviderMixin` se los manda como opcionales, porque Geyser contesta «ya los tengo» si son obligatorios y les saldrían los menús dibujados, rotos. Allí salen menús sencillos.
+- **Persistencia**: probado con la imagen completa. Se destruye el contenedor, se despliega otro sobre el mismo volumen y siguen la cuenta, la parcela, el inventario y lo construido.
+- **Bedrock** con Geyser y Floodgate. Menús sencillos y muebles de mods traducidos a bloques normales; probado con un jugador simulado, no con un móvil.
 
-## Prioritario tras la primera prueba real (empezar por aquí)
+## Reglas del juego
 
-Fallos y mejoras detectados al entrar por primera vez en `minecraft.calvos.gg` con cliente real:
+**Parcelas**
+- Pequeña (14×14) gratis, mediana (32×32) 1500 monedas, grande (72×72) 6000. Una de cada, en ese orden.
+- El cartel solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
+- Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
+- Los amigos construyen y abren cofres también cuando el dueño no está.
+- De visita no se recibe daño, no se rompe nada y no se pisan los cultivos.
+- **Modo creativo**: se activa solo al entrar en tu parcela, o en la de un amigo, con el inventario vacío. Si llevas algo, un aviso con un botón lo guarda en tu baúl. Al salir, lo creado desaparece y recuperas vida, hambre y experiencia. Se vuela con dos saltos.
+- Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón. Los cofres de la parcela no dan nada a quien está en supervivencia.
+- **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
+- Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
+- Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
 
-1. **Primer mensaje del paquete de recursos (`servidor/config/polymer/auto-host.json`)**:
-   - Ahora pone un texto largo en dos líneas. Acortarlo para que **quepa en una sola línea**, con **tono profesional y escueto** (ej.: `"Paquete gráfico oficial de CalvosCraft (ligero y recomendado)."`).
-2. **Logo de CalvosCraft desbordado al entrar en ventana pequeña (sin pantalla completa)**:
-   - En `Bienvenida.recibir()` se envía `Texto.logo()` (`height: 48`, 500 px) dentro de `ClientboundSetTitleTextPacket`, que Minecraft escala **4×** en pantalla. En ventana normal/pequeña (854×480) sale gigantesco y se sale por ambos lados, solapándose con `Bienvenido, <nick>`.
-   - Afinar los glifos en `herramientas/generar_recursos.py`: crear un glifo proporcionado para el título de entrada (p. ej. `height: 16–20` bien centrado) o dejar el logo grande solo en ventanas/diálogos (`scale 1×`) y comprobarlo **en ventana pequeña sin pantalla completa** (854×480, `guiScale: 2` y `3`).
-3. **Logo cortado en la lista de jugadores / Tablist (`servidor/config/solstice/config.conf`)**:
-   - Ahora solo se ve `CALVOS` (falta `CRAFT`) y el texto `1/10 calvos conectados` se solapa por debajo con el logo.
-   - **Causa exacta**: `tablist.header` tiene `"<white>\uE000</white>"` en lugar de las dos mitades juntas (`\uE000\uE003\uE002`, ya que `generar_recursos.py` divide el logo en `\uE000` + `\uE003` + `\uE002`). Corregirlo, ajustar la altura/espaciado vertical (líneas vacías arriba/abajo) y verificar en captura real que `CALVOSCRAFT` entero queda centrado y no pisa ningún texto.
-4. **Carteles de las parcelas casi ilegibles (`mod/.../juego/Carteles.java` y `herramientas/ciudad/`)**:
-   - Los carteles actuales usan madera casi blanca (`pale_oak_sign`) con texto blanco/amarillo/verde brillante y brillo (`glowing`), de modo que apenas se lee `pequeña 14x14` ni `Gratis`.
-   - Mejorar el contraste radicalmente: cambiar a madera oscura (`dark_oak_sign` o `spruce_sign` en el bloque al escribir/actualizar carteles, funcionando también en mundos ya creados sin regenerar `ciudad.bin`) o usar tinta oscura de alto contraste sin brillo blanco sobre fondo claro. Comprobar en captura real a distancia normal.
-5. **Avisos de parcelas inteligentes y coherentes (`Proteccion.java`, `Comandos.java`, `Ventanas.java`, `Carteles.java`)**:
-   - **No mostrar** el aviso de elegir una parcela pequeña libre (ni el error `Ahora te toca una mediana, y esta es pequeña.`) si el jugador **ya tiene** parcela pequeña.
-   - Mostrar el aviso para reclamar parcela **mediana o grande** **solo si el jugador ya tiene las monedas necesarias** (y cuando no las tenga, recordar de forma breve y clara que Ivy da regalos cada día en `/menu`).
-   - Revisar también la insignia del logo de CalvosCraft en el chat (`calvoscraft.insignia` / `\uE001`): ajustar su tamaño y centrado para que acompañe al texto sin desproporcionarse.
-6. **Noria: arreglo del «desintegrado» al girar y mejora visual (`Vida.java` y `Noria.java`)**:
-   - **Bug real observado**: al empezar a girar o al cruzar el cambio de ángulo, la noria «se desintegra» una vez (las piezas saltan/giran al revés) y luego ya gira normal.
-   - **Causa probable en `Vida.java`**: la primera interpolación tras aparecer las entidades `BlockDisplay` (al no llevar `setTransformationInterpolationDuration` en el spawn o al cruzar de `+π` a `-π` el cuaternión `rotateZ` cambia de signo y el cliente interpola 350° por el camino largo en vez de 10°). Solucionarlo normalizando la continuidad de cuaterniones / ángulos (mantener producto escalar positivo entre el cuaternión anterior y el nuevo o usar ángulos continuos sin salto) y fijando bien el estado inicial antes de la primera interpolación.
-   - **Mejora visual**: hacer la noria más vistosa y cuidada (mejor combinación de colores, iluminación nocturna en el aro y cabinas, radios/cabinas más estilizados y andén más pulido) sin romper `ciudad.bin` en mundos ya creados.
-7. **Reglas de teletransporte y progresión real de Parcelas 1, 2 y 3**:
-   - **Teletransporte a la parcela (`/parcela`, `/p`, `/parcela ir`, `/parcela visitar`, botón en ventanas)**: permitirlo **únicamente cuando el jugador esté dentro de la ciudad** (nunca desde el mundo salvaje, Nether ni End, para que no sea un atajo gratuito para escapar con loot).
-   - **Sistema real de Parcelas 1, 2 y 3 y ampliación/mejora**: diseñar y documentar un sistema sólido con todas sus reglas y excepciones:
-     - Cómo se desbloquea o amplía de Parcela 1 → 2 → 3 (monedas de Ivy + metas de juego o subida de nivel/tamaño real sin perder construcciones si es mejora, o progresión clara 1 pequeña → 2 mediana → 3 grande con incentivos reales).
-     - **Excepciones y casos límite**: qué ocurre si un jugador abandona la parcela 1 teniendo ya la 2; si un amigo puede visitar o construir mientras el dueño está desconectado; qué pasa si alguien se desconecta en parcela ajena; qué ocurre si un jugador intenta usar `/sethome` dentro de una parcela ajena o zona pública de la ciudad.
-8. **Revisión integral de lógicas, diversión y prevención de exploits ("qué NO debe poder pasar")**:
-   - **Escapes y atajos desde el mundo salvaje**: revisar `/ciudad`, `/parcela`, `/noria`, `/menu` (cura), `/calvomatica`, `/home`, `/sethome`, `/tpa`, `/back` y `/spawn` de Solstice. Decidir qué teletransportes requieren estar en la ciudad o tienen espera sin moverse (ej. 5 s quieto) para que el mundo salvaje y el PvP tengan riesgo real.
-   - **Abuso de cuentas secundarias (alts) sin comprar**: `EasyAuth` limita por IP, pero revisar si alguien puede crear cuentas nuevas para cobrar el regalo del día 1 de Ivy y pasarse monedas con `/monedas enviar` (p. ej. exigir mínimo de tiempo jugado o racha antes de poder enviar monedas, o limitar envíos en cuentas recién creadas).
-   - **Griefing indirecto en ciudad y parcelas**: comprobar Wither, TNT/vagonetas con TNT, camas/anclas en Nether/End, bolas de fuego, rayos/tridentes, barcos/vagonetas empujando a Ivy o vecinos, pistones en el borde de parcelas, líquidos/arena/grava cayendo desde fuera al borde, corus/ender pearls hacia zonas cerradas, y **portales del Nether** que puedan generarse dentro de la ciudad o en una parcela ajena.
-   - **Compatibilidad con el mundo ya desplegado en producción**: el servidor de `minecraft.calvos.gg` ya tiene `/data/world` creado. Todo cambio debe funcionar **sin borrar el mundo** (recuerda que `ciudad.bin` solo se aplica en mundos nuevos, así que mejoras de carteles, noria, menús y lógica deben aplicarse en runtime desde el mod).
-   - **Experiencia del primer minuto**: revisar el ritmo de avisos al entrar (en producción salió el aviso de tutorial vanilla `Destruye el árbol` + `Mensajes no verificados` + `Interacciones sociales` + título + bienvenida). Mantener la bienvenida limpia y sin solapamientos.
+**Viajes**
+- `/parcela`, `/noria`, `/salvaje` y `/calvomatica` solo desde la ciudad.
+- `/ciudad` y `/home` desde fuera: 5 segundos sin moverse. En combate, ninguno.
+- `/sethome` solo en tu parcela o fuera de la ciudad.
+- **Franja sin construir**: 4 chunks (64 bloques) alrededor de la muralla. Se puede romper, pero no colocar (`Proteccion.FRANJA`).
+- `/salvaje` lleva a sitios ya generados por adelantado (hasta 4 en reserva) para no dar tirones.
 
-## Qué falta (despliegue y pruebas en el mundo real)
+**Muerte y combate**
+- La tumba guarda las cosas 8 minutos. `/tumba` acerca una vez por muerte. Su contenido se ve de lejos con la brújula, pero solo se saca allí.
+- Desconectarse en combate es morir.
 
-1. **Probar lo que falta en producción**: un móvil real con Bedrock, la voz entre dos personas, el instalador en un Windows real, el modpack en Modrinth o Prism, el webhook y puente de mensajes en el canal específico de Discord, y 10 jugadores a la vez.
-2. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
-3. **Ideas sin empezar**: jefe semanal «Creeper calvo», recompensas por cabeza en PvP, concurso de construcción y circuito de parkour.
+**Monedas**
+- Regalo de Ivy, encargo del día, calvas de otros jugadores y logros de Minecraft (20, 50 o 150).
+- Candela compra hasta 300 monedas al día por jugador. Así una granja automática no rompe los precios.
+- Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas jugadas.
+- Lo que cuesta 200 o más pide un segundo clic.
+- El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
+- Enviar monedas pide 3 horas jugadas y no pasa de 500 al día, para que las cuentas de usar y tirar no sirvan.
+
+**Lo que no se puede hacer** (probado): sacar agua, lava, arena, pistones o dispensadores de una parcela a la calle o a la de al lado; romper cuadros, soportes o vagonetas a flechazos; abrir un portal del Nether que salga en la ciudad; cobrar dos veces el encargo o el regalo.
+
+## Qué falta
+
+1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.
+2. **Firma del instalador**: el dueño ha elegido SignPath y falta abrir la cuenta y enviar la solicitud (`instalador/LEEME.md`). Mientras tanto, no toques `instalador/`. No quiere publicar el modpack en Modrinth.
+3. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
+4. **Ideas sin empezar**: jefe semanal «Creeper calvo», recompensas por cabeza en PvP, concurso de construcción y circuito de parkour.
 
 ## Dónde se toca cada cosa
 
 | Quiero cambiar | Está en |
 |---|---|
-| La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `mod/src/main/resources/calvoscraft/ciudad.bin` |
-| La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` y `mod/.../ciudad/Vida.java` |
-| Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `MenuIvy.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
+| La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `ciudad.bin` y `python3 comprobar.py` la recorre como un jugador y avisa si algo estorba o atrapa |
+| Los muebles de cada local | `herramientas/ciudad/interiores.py` (mods PolyDecorations y Toms Server Additions, que deben estar en el servidor) |
+| La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` |
+| El fondo redondeado de nombres, frases y avisos flotantes (todo letrero nuevo debe usarlo) | `mod/.../ciudad/Globo.java` y `herramientas/generar_globos.py` (comparten medidas) |
+| La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
+| Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
+| Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
+| El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
+| El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
+| Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
+| Modo creativo de las parcelas, baúl y conversión de las antiguas | `mod/.../juego/Obra.java`, `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
+| Encargos, viajes, avisos de zona, logros | `mod/.../juego/Encargos.java`, `Viajes.java`, `Zonas.java`, `Logros.java` |
+| Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
+| Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
 | Ajustes del servidor, Tablist y AutoHost | `despliegue/server.properties`, `servidor/config/solstice/config.conf` y `servidor/config/polymer/auto-host.json` |
 | Fotos y portada de la web | `web/publico/fotos/` y `web/portada/crear_portada.py` |
@@ -103,11 +115,16 @@ Fallos y mejoras detectados al entrar por primera vez en `minecraft.calvos.gg` c
 - Las tumbas dejan una marca vacía que impedía apagar el servidor: lo arregla `TicketStorageMixin`. No lo quites al ordenar.
 - Una imagen de interfaz muy ancha desaparece sin avisar: los botones miden 40×20 y se estiran.
 - El logo `calvoscraft.logo` está partido en dos glifos (`\uE000\uE003\uE002`). Si se usa solo `\uE000` (como pasaba en el tablist) sale cortado a `CALVOS`.
-- La ciudad solo se construye en un mundo nuevo. Cambiar `ciudad.bin` no modifica un mundo ya creado.
+- `herramientas/ciudad/parcelas.npz` guarda las parcelas tal y como están en producción: no las muevas de sitio.
+- `ServerPlayConnectionEvents.DISCONNECT` no va por el hilo del servidor. Para tocar el mundo o el inventario al salir, `ServerPlayerEvents.LEAVE`; si no, se duplican objetos.
 - Bedrock necesita 19132 en TCP y en UDP, y la variable `IP_PUBLICA` dentro de Docker.
 - `/forceload` de muchos trozos de golpe bloquea el servidor más de un minuto y este se reinicia solo.
-- El aviso de «mensajes no verificados» lo pone el propio Minecraft por admitir cuentas sin comprar. No se puede quitar sin engañar al jugador.
+- El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; como son obligatorios, no lo ve nadie. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
+- `/data` tiene que ser un volumen en Skyway. Si no lo es, sale un AVISO en el registro y se lo dice a los administradores al entrar.
 - No borrar nunca del volumen `/data/world`, `/data/EasyAuth`, `/data/mods` ni `/data/config/floodgate`.
+- Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).
+- Lo que cambie monedas por objetos tiene que guardar al jugador en el acto (`Mercado.asentar`): las monedas se guardan al momento y el inventario cada varios minutos, y un corte duplicaría cosas.
+- No pongas una zona de clic (`Interaction`) delante de bloques que también se pulsan: entre 3 y 4,5 bloques el clic no hace nada.
 
 ## Memoria y consumo medidos
 

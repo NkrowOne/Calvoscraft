@@ -10,6 +10,8 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -21,6 +23,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -31,6 +34,8 @@ public final class Parcelas {
 	public static final class Titulo {
 		public UUID dueno;
 		public Set<UUID> amigos = new HashSet<>();
+		/** Falso en las de antes del modo creativo hasta que su dueño recupera lo que guardaba en ellas (ver Mudanza). */
+		public boolean creativa;
 	}
 
 	/** Lo que cada jugador lleva ganado. Se cambia con {@link #cambiar}, que lo guarda. */
@@ -46,6 +51,26 @@ public final class Parcelas {
 		public int sinOro;
 		public Set<String> auras = new TreeSet<>();
 		public String aura;
+		/** Monedas regaladas a otros en {@link #diaEnvio}. */
+		public int enviadas;
+		public long diaEnvio;
+		/** Último recordatorio del modpack: de qué versión y qué día. */
+		public String modpack;
+		public long diaModpack;
+		/** Día en que se le contó a quien viene de Bedrock que en Java se ve completo (ver Vistas). */
+		public long diaVistas;
+		/** El encargo de Ivy: de qué día es, por dónde iba la cuenta al empezar y en qué punto está. */
+		public long encargo;
+		public int encargoBase;
+		public boolean encargoAvisado;
+		public boolean encargoCobrado;
+		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
+		public int vendido;
+		public long diaVenta;
+		/** Segundos de vuelo comprados cuando el vuelo se vendía. Se devuelven en monedas al arrancar. */
+		public int vuelo;
+		/** Lo cobrado en el mercado mientras no estaba, para contárselo al volver. */
+		public int ventas;
 	}
 
 	private static final class Datos {
@@ -56,19 +81,25 @@ public final class Parcelas {
 		Map<UUID, Cuenta> cuentas = new HashMap<>();
 		/** Qué dibujo de la azotea de espera está puesto en el mundo. */
 		String espera;
+		/** Sitios del mundo salvaje ya generados (ver Salvaje). */
+		List<Long> salidas = new ArrayList<>();
+		/** Lo que hay a la venta entre jugadores, de lo más antiguo a lo más nuevo. */
+		List<Puestos.Venta> ventas = new ArrayList<>();
 	}
 
 	private static Datos datos = new Datos();
+	private static final int COPIAS = 14;
 	private static Path archivo;
 
 	private Parcelas() {
 	}
 
-	public static void cargar(MinecraftServer servidor) {
+	/** @return si el mundo se estrena ahora */
+	public static boolean cargar(MinecraftServer servidor) {
 		archivo = servidor.getWorldPath(LevelResource.ROOT).resolve("calvoscraft/datos.json");
 		datos = new Datos();
 		if (!Files.exists(archivo)) {
-			return;
+			return true;
 		}
 		// Si el archivo está dañado, arrancar en blanco regalaría las parcelas de todos: mejor no arrancar.
 		try (Reader r = Files.newBufferedReader(archivo)) {
@@ -77,12 +108,49 @@ public final class Parcelas {
 				throw new IOException("archivo vacío");
 			}
 			datos = leidos;
+			devolverVuelo();
 		} catch (IOException | RuntimeException e) {
-			throw new IllegalStateException("No se puede leer " + archivo + "; restaura una copia antes de arrancar", e);
+			throw new IllegalStateException("No se puede leer " + archivo + "; restaura una de las que hay en la carpeta copias antes de arrancar", e);
+		}
+		copiar();
+		return false;
+	}
+
+	/** En las parcelas ya se vuela gratis: lo que quedaba por gastar se devuelve a lo que costó, 300 monedas la hora. */
+	private static void devolverVuelo() {
+		for (Cuenta c : datos.cuentas.values()) {
+			c.monedas += (c.vuelo * 300 + 3599) / 3600;
+			c.vuelo = 0;
 		}
 	}
 
-	private static void guardar() {
+	/** Una copia por día de quién tiene qué, por si algún día hay que volver atrás. */
+	private static void copiar() {
+		Path carpeta = archivo.resolveSibling("copias");
+		try {
+			Files.createDirectories(carpeta);
+			Files.copy(archivo, carpeta.resolve("datos-" + LocalDate.now() + ".json"), StandardCopyOption.REPLACE_EXISTING);
+			List<Path> copias;
+			try (Stream<Path> s = Files.list(carpeta)) {
+				copias = s.sorted(Comparator.reverseOrder()).toList();
+			}
+			for (Path vieja : copias.subList(Math.min(COPIAS, copias.size()), copias.size())) {
+				Files.delete(vieja);
+			}
+		} catch (IOException e) {
+			CalvosCraft.LOG.error("No se ha podido hacer la copia diaria de las parcelas", e);
+		}
+	}
+
+	static List<Puestos.Venta> ventas() {
+		return datos.ventas;
+	}
+
+	static List<Long> salidas() {
+		return datos.salidas;
+	}
+
+	static void guardar() {
 		try {
 			Files.createDirectories(archivo.getParent());
 			Path nuevo = archivo.resolveSibling("datos.json.nuevo");
@@ -114,6 +182,24 @@ public final class Parcelas {
 		return !datos.parcelas.containsKey(p.id()) && !Vaciado.enMarcha(p);
 	}
 
+	/** Por qué este jugador no puede quedarse esta parcela ahora mismo, o null si puede. */
+	public static String pega(UUID jugador, Plano.Parcela p) {
+		if (!libre(p)) {
+			return "&fEsta parcela no está libre.";
+		}
+		Plano.Tamano t = p.tamano();
+		Plano.Tamano toca = siguiente(jugador);
+		if (toca == null) {
+			return "&fYa tienes las tres parcelas.";
+		}
+		if (t != toca) {
+			return t.ordinal() < toca.ordinal() || de(jugador).stream().anyMatch(q -> q.tamano() == t)
+				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta parcela es " + t.nombre + ". Antes necesitas la " + toca.nombre + ".";
+		}
+		int falta = t.precio - cuenta(jugador).monedas;
+		return falta > 0 ? "&fTe faltan &e" + falta + " monedas &fpara una " + t.nombre + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
+	}
+
 	public static Plano.Parcela primeraLibre(Plano.Tamano t) {
 		return Plano.PARCELAS.stream().filter(p -> p.tamano() == t && libre(p)).findFirst().orElse(null);
 	}
@@ -125,6 +211,7 @@ public final class Parcelas {
 	public static void asignar(Plano.Parcela p, UUID dueno) {
 		Titulo t = new Titulo();
 		t.dueno = dueno;
+		t.creativa = true;
 		de(dueno).forEach(otra -> t.amigos.addAll(titulo(otra.id()).amigos));
 		datos.parcelas.put(p.id(), t);
 		guardar();
@@ -148,6 +235,10 @@ public final class Parcelas {
 		}
 		guardar();
 		return estaba;
+	}
+
+	public static List<String> amigos(UUID dueno) {
+		return de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream()).distinct().map(Parcelas::nombre).sorted().toList();
 	}
 
 	public static boolean puede(int id, UUID jugador) {
@@ -203,6 +294,19 @@ public final class Parcelas {
 	public static void cambiar(UUID id, Consumer<Cuenta> cambio) {
 		cambio.accept(datos.cuentas.computeIfAbsent(id, k -> new Cuenta()));
 		guardar();
+	}
+
+	static int enviadoHoy(UUID id) {
+		Cuenta c = cuenta(id);
+		return c.diaEnvio == Economia.hoy() ? c.enviadas : 0;
+	}
+
+	static void apuntarEnvio(UUID id, int n) {
+		int antes = enviadoHoy(id);
+		cambiar(id, c -> {
+			c.enviadas = antes + n;
+			c.diaEnvio = Economia.hoy();
+		});
 	}
 
 	/** Cobra si hay bastante; si no, no toca nada. */

@@ -4,40 +4,48 @@ Página única con servidor Node propio, sin dependencias. Va como servicio apar
 
 ## Ponerla en marcha
 
-Desde la raíz del repositorio (la imagen necesita también `mod/`, `mods/` y `modpack/`):
+Desde la raíz del repositorio (la imagen necesita también `mod/`, `mods/`, `modpack/` e `instalador/`):
 
     docker build -f web/Dockerfile -t calvoscraft-web .
     docker run -p 8080:8080 calvoscraft-web
 
 En Railway: servicio nuevo con este repositorio, carpeta raíz `/` y la variable `RAILWAY_DOCKERFILE_PATH=web/Dockerfile`. Comprobación de salud: `/salud`.
 
-La imagen compila el mod, crea el modpack y prepara el instalador de Windows. No se guarda ningún mod de terceros.
+La imagen compila el mod, crea el modpack y construye el [instalador de Windows](../instalador/LEEME.md). No se guarda ningún mod de terceros.
+
+La descarga en ZIP lleva el programa, el paquete y `leeme.txt` con los datos de cada versión.
 
 ## Variables (todas opcionales)
 
 | Variable | De serie | Para qué |
 |---|---|---|
 | `PORT` | `8080` | Puerto de la web |
-| `DIRECCION` | `calvos.gg` | Dirección que se enseña y se copia |
-| `MC_DIRECCION` | la misma | Dónde preguntar si el servidor está en línea (`host` o `host:puerto`) |
-| `WEB_URL` | la de cada visita | Dirección pública fija de la web, p. ej. `https://craft.calvos.gg` |
+| `DIRECCION` | `minecraft.calvos.gg` | Dirección que se enseña y se copia |
+| `MC_DIRECCION` | se busca sola | Solo si la web no encuentra el servidor: dónde preguntar (`host` o `host:puerto`). En Skyway, `${{nombre-del-servicio.INTERNAL_HOST}}` |
+| `WEB_URL` | `https://` y `DIRECCION` | Dirección pública de la web, si no es la misma que la del juego |
 | `DISCORD_URL` | `https://discord.gg/Calvos` | Enlace a Discord |
 | `BEDROCK_DIRECCION` | vacía | Si se pone, aparece el bloque de móvil y consola |
 | `BEDROCK_PUERTO` | `19132` | Puerto de Bedrock |
 
-## Fotos
+## Estado del servidor
 
-Deja capturas en `publico/fotos/` y la galería aparece sola; sin fotos, no sale. Van por orden alfabético y el nombre es el pie: `01-plaza-de-noche.png` se lee «Plaza de noche». Al construir la imagen se aligeran.
+La web pregunta cuánta gente hay sin que haya que configurar nada. Desde dentro de un contenedor a veces no se llega a la dirección pública de la propia máquina, así que prueba por orden `MC_DIRECCION`, `DIRECCION`, la propia máquina en el 25565 y los nombres internos habituales (`calvoscraft`, `minecraft`, `juego` y `servidor`, también con `.railway.internal`). Se queda con la que contesta y la escribe en el registro.
 
-Las imágenes de la ciudad salen de la ciudad real con `portada/crear_portada.py`. Si la ciudad cambia, vuelve a lanzarlo.
+Si no contesta ninguna no enseña nada. Solo dice que está apagado cuando antes contestaba y ha fallado dos veces seguidas.
 
-## Instalador de Windows
+## Imágenes
 
-`instalador/cabecera.bat` + `instalador/instalar.ps1` se juntan en un solo `.bat` que se puede leer.
+Las capturas del juego van en `publico/fotos/` y el nombre es el pie: `01-plaza-de-noche.png` se lee «Plaza de noche». Las que no usa `index.html` salen solas en «Más fotos». Al construir la imagen se aligeran. Si cambias el nombre de una que ya usa la página, cámbialo también allí.
 
-- Los mods van a `%APPDATA%\.calvoscraft`; en `.minecraft` solo añade la versión de Fabric y el perfil, y guarda copia de los perfiles (`.antes-de-calvoscraft`).
-- Comprueba el sha512 de todo. Abrirlo otra vez actualiza o repara, y respeta los mods que haya añadido el jugador.
-- Para quitarlo: borrar esa carpeta y el perfil CalvosCraft del lanzador.
+Lo demás sale de la ciudad real, sin abrir Minecraft:
+
+- `portada/crear_portada.py`: la portada, el cielo, el globo, la isla, la Calvomática y las parcelas. La luz, la niebla, los haces y las nubes se ajustan en `LUCES`, en `portada/cine.py`. Todas tardan unos 10 minutos; con `--prueba` salen pequeñas en uno.
+- `portada/dibujar_gorros.py`: los gorros, a partir de sus modelos. Sus nombres y frases están en `publico/web.js`.
+- `portada/dibujar_personajes.py`: Ivy, Nube y los vecinos, a partir de sus modelos y su ropa.
+
+Si la ciudad, los gorros o los personajes cambian, vuelve a lanzarlos.
+
+`nubimio.svg` y `calvos.webp` son los logos oficiales de Nubimio y de Calvos Inc.
 
 ## Probar
 

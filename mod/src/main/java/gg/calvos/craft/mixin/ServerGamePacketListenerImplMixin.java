@@ -1,0 +1,26 @@
+package gg.calvos.craft.mixin;
+
+import gg.calvos.craft.juego.Obra;
+import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** En las parcelas no se crean explosivos ni otras cosas que afecten a todo el servidor. */
+@Mixin(ServerGamePacketListenerImpl.class)
+abstract class ServerGamePacketListenerImplMixin {
+	@Shadow
+	public ServerPlayer player;
+
+	@Inject(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;hasInfiniteMaterials()Z"), cancellable = true)
+	private void calvoscraft$vetados(ServerboundSetCreativeModeSlotPacket paquete, CallbackInfo ci) {
+		if (Obra.activa(this.player) && Obra.vetado(paquete.itemStack())) {
+			this.player.inventoryMenu.sendAllDataToRemote();
+			ci.cancel();
+		}
+	}
+}

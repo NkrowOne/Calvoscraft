@@ -46,6 +46,8 @@ COPY despliegue/salud.sh /servidor/bin/salud
 COPY despliegue/orden.sh /servidor/bin/orden
 # Aquí va la consola del servidor (ver despliegue/orden.sh).
 RUN mkdir -m 777 /run/calvoscraft
+# Sin un volumen propio aquí, cada despliegue empezaría con el mundo en blanco: Skyway lo avisa al ver esta línea.
+VOLUME /data
 WORKDIR /data
 # Java, voz y Bedrock (que necesita su puerto en TCP y en UDP)
 EXPOSE 25565/tcp 24454/udp 19132/tcp 19132/udp

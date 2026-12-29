@@ -20,9 +20,11 @@ import net.minecraft.world.item.equipment.Equippable;
 public final class Premios {
 	/** Cuanto menos pelo, mejor premio. */
 	public enum Rareza {
-		PELUSILLA("Pelusilla", "&f", 0xE6E6E6, 55, 0), MECHON("Mechón", "&b", 0x4FC3FF, 29, 60), MELENA("Melena", "&d", 0xE46BFF, 13, 200), CALVA("Calva Dorada", "&6", 0xFFC93C, 3, 600);
+		PELUSILLA("Pelusilla", "Común", "&f", 0xE6E6E6, 55, 0), MECHON("Mechón", "Raro", "&b", 0x4FC3FF, 29, 60), MELENA("Melena", "Épico", "&d", 0xE46BFF, 13, 200), CALVA("Calva Dorada", "Ultrarraro", "&6", 0xFFC93C, 3, 600);
 
 		public final String nombre;
+		/** Cómo se llama ese nivel en cualquier otro juego. */
+		public final String nivel;
 		public final String color;
 		public final int tinte;
 		/** Probabilidad en tanto por ciento. */
@@ -30,8 +32,9 @@ public final class Premios {
 		/** Monedas que se devuelven por un aura repetida. */
 		public final int repetido;
 
-		Rareza(String nombre, String color, int tinte, int peso, int repetido) {
+		Rareza(String nombre, String nivel, String color, int tinte, int peso, int repetido) {
 			this.nombre = nombre;
+			this.nivel = nivel;
 			this.color = color;
 			this.tinte = tinte;
 			this.peso = peso;
@@ -70,7 +73,7 @@ public final class Premios {
 		for (String t : lineas) {
 			l.add(Texto.de("&7" + t));
 		}
-		l.add(Texto.de(r.color + r.nombre + " &8· Calvomática"));
+		l.add(Texto.de(r.color + r.nivel + " &7· Calvomática"));
 		i.set(DataComponents.LORE, new ItemLore(l));
 		return i;
 	}
@@ -88,24 +91,24 @@ public final class Premios {
 
 	private static List<Premio> lista() {
 		List<Premio> l = new java.util.ArrayList<>(List.of(
-			objeto(Rareza.PELUSILLA, "Bocata de calamares", Items.COOKED_COD, 16, "Con limón, que si no, no es."),
-			objeto(Rareza.PELUSILLA, "Champú caducado", Items.EXPERIENCE_BOTTLE, 12, "Total, ¿para qué lo quieres?"),
-			objeto(Rareza.PELUSILLA, "Pelusas del ombligo", Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 32, "Suaves y sin dueño."),
-			objeto(Rareza.PELUSILLA, "Farolillos de feria", Items.LANTERN, 16, "Para que tu parcela se vea."),
-			objeto(Rareza.PELUSILLA, "Petardos del barrio", Items.FIREWORK_ROCKET, 16, "Los vecinos te van a adorar."),
-			objeto(Rareza.PELUSILLA, "Cristal de escaparate", Items.GLASS, 48, "Ideal para casas de diseño."),
+			objeto(Rareza.PELUSILLA, "Bocadillo de calamares", Items.COOKED_COD, 16, "Se sirve con limón."),
+			objeto(Rareza.PELUSILLA, "Champú caducado", Items.EXPERIENCE_BOTTLE, 12, "No se ha echado en falta."),
+			objeto(Rareza.PELUSILLA, "Ovillo de pelusas", Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 32, "Suaves y de origen desconocido."),
+			objeto(Rareza.PELUSILLA, "Farolillos de feria", Items.LANTERN, 16, "Iluminan toda una parcela."),
+			objeto(Rareza.PELUSILLA, "Cohetes de feria", Items.FIREWORK_ROCKET, 16, "Para las grandes ocasiones."),
+			objeto(Rareza.PELUSILLA, "Cristal de escaparate", Items.GLASS, 48, "Ideal para una casa de diseño."),
 			new Premio(Rareza.PELUSILLA, "Calderilla: 60 monedas", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Calderilla"), null, 60),
 			gorro(Rareza.MECHON, "ducha", "Gorro de ducha", "Por si vuelve a crecer."),
-			gorro(Rareza.MECHON, "pato", "Patito de cabecera", "Cuac."),
-			gorro(Rareza.MECHON, "peine", "Peine clavado", "Lo intentó. No pudo."),
-			objeto(Rareza.MECHON, "Zanahorias de gimnasio", Items.GOLDEN_CARROT, 24, "Proteína no, pero brillan."),
-			objeto(Rareza.MECHON, "Etiqueta de «este es mi perro»", Items.NAME_TAG, 2, "O tu vaca. No juzgamos."),
-			objeto(Rareza.MECHON, "Silla de montar heredada", Items.SADDLE, 1, "Huele a caballo del 98."),
-			gorro(Rareza.MELENA, "gafas", "Gafas de calvo peligroso", "La mitad del estilo es la actitud."),
-			gorro(Rareza.MELENA, "afro", "Afro de los setenta", "Tu yo de otra dimensión."),
+			gorro(Rareza.MECHON, "pato", "Patito de cabecera", "Recuerdo de la infancia."),
+			gorro(Rareza.MECHON, "peine", "Peine clavado", "Un intento con más valor que éxito."),
+			objeto(Rareza.MECHON, "Zanahorias de gimnasio", Items.GOLDEN_CARROT, 24, "Las favoritas de Iker."),
+			objeto(Rareza.MECHON, "Etiqueta para mascotas", Items.NAME_TAG, 2, "Para que todos conozcan su nombre."),
+			objeto(Rareza.MECHON, "Silla de montar heredada", Items.SADDLE, 1, "Una pieza con mucha historia."),
+			gorro(Rareza.MELENA, "gafas", "Gafas de calvo distinguido", "La actitud es la mitad del estilo."),
+			gorro(Rareza.MELENA, "afro", "Afro de los setenta", "Un recuerdo de otra época."),
 			gorro(Rareza.MELENA, "copa", "Chistera de la casa", "Calvo, pero con clase."),
-			gorro(Rareza.MELENA, "helice", "Gorra con hélice", "No vuela. Lo hemos probado."),
-			objeto(Rareza.MELENA, "Maleta sin fondo", Items.SHULKER_BOX, 1, "Caben todos los peines del mundo."),
+			gorro(Rareza.MELENA, "helice", "Gorra con hélice", "No vuela, pero se ha intentado."),
+			objeto(Rareza.MELENA, "Maleta sin fondo", Items.SHULKER_BOX, 1, "Tiene sitio para todos los peines."),
 			objeto(Rareza.MELENA, "Segunda oportunidad", Items.TOTEM_OF_UNDYING, 1, "El pelo no la tuvo."),
 			gorro(Rareza.CALVA, "corona", "Corona del Rey Calvo", "Pesa más que una melena."),
 			gorro(Rareza.CALVA, "halo", "Halo de San Calvo", "Patrón de las cabezas pulidas."),

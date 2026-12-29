@@ -12,12 +12,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.*;
 public class Prueba implements ClientModInitializer {
   Path in = Path.of("ordenes.txt"), out = Path.of("salida.txt");
-  Deque<String> cola = new ArrayDeque<>(); int espera = 0;
+  Deque<String> cola = new ArrayDeque<>(); int espera = 0; String serie; int sigue = 0; String donde; int van = 0, son = 0, cada = 1, cuenta = 0;
   void log(String s){ try { Files.writeString(out, s+"\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);} catch(Exception e){} }
   public void onInitializeClient(){
     ClientReceiveMessageEvents.GAME.register((m,o)->log((o?"[barra] ":"[chat] ")+m.getString()));
     ClientTickEvents.END_CLIENT_TICK.register(mc->{
       if (mc.gui.overlay()==null && Files.exists(in)) try { cola.addAll(Files.readAllLines(in)); Files.delete(in);} catch(Exception e){}
+      if (van<son && cuenta++%cada==0) { String f=String.format("%s_%03d.png",serie,van++); Screenshot.grab(mc.gameDirectory,f,mc.gameRenderer.mainRenderTarget(),1,c->{}); }
+      if (sigue-->0 && mc.level!=null) { var sb=new StringBuilder("sigue"); String[] q=donde.split(","); for (var e: mc.level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,new AABB(Double.parseDouble(q[0])-20,Double.parseDouble(q[1])-20,Double.parseDouble(q[2])-20,Double.parseDouble(q[0])+20,Double.parseDouble(q[1])+20,Double.parseDouble(q[2])+20))) sb.append(String.format(Locale.ROOT," %d:%.4f:%.4f:%.3f",e.getId(),e.getX(),e.getY(),e.getXRot())); log(sb.toString()); }
       if (espera>0){espera--;return;}
       String l=cola.poll(); if(l==null||l.isBlank())return;
       try { hacer(mc,l);} catch(Throwable e){ log("ERROR "+l+" "+e);} });
@@ -30,11 +32,17 @@ public class Prueba implements ClientModInitializer {
       case "chat" -> mc.player.connection.sendChat(a);
       case "espera" -> espera=Integer.parseInt(a);
       case "foto" -> Screenshot.grab(mc.gameDirectory,a+".png",mc.gameRenderer.mainRenderTarget(),1,c->log("foto "+a));
+      case "serie" -> { String[] q=a.split(" "); serie=q[0]; son=Integer.parseInt(q[1]); cada=Integer.parseInt(q[2]); van=0; cuenta=0; }
+      case "sigue" -> { String[] q=a.split(" "); donde=q[1]; sigue=Integer.parseInt(q[0]); }
+      case "talla" -> { String[] q=a.split(" "); mc.getWindow().setWindowed(Integer.parseInt(q[0]),Integer.parseInt(q[1])); }
+      case "escala" -> { mc.options.guiScale().set(Integer.parseInt(a)); }
+      case "agacha" -> mc.options.keyShift.setDown(a.equals("si"));
       case "mira" -> { String[] q=a.split(" "); mc.player.setYRot(Float.parseFloat(q[0])); mc.player.setXRot(Float.parseFloat(q[1])); }
       case "hud" -> { if (mc.gui.hud.isHidden()!=a.equals("no")) mc.gui.hud.toggle(); }
-      case "cierra" -> mc.gui.setScreen(null);
+      case "cierra" -> { if (mc.player != null && mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer(); else mc.gui.setScreen(null); }
       case "anda" -> { mc.options.keyUp.setDown(true); }
-      case "para" -> { mc.options.keyUp.setDown(false); }
+      case "salta" -> { mc.options.keyJump.setDown(true); }
+      case "para" -> { mc.options.keyUp.setDown(false); mc.options.keyJump.setDown(false); }
       case "donde" -> log("pos "+mc.player.position()+" "+mc.level.dimension().identifier()+" vida "+mc.player.getHealth()+" pantalla "+mc.gui.screen());
       case "bloque" -> { var q=a.split(" "); log("bloque "+a+" "+mc.level.getBlockState(new net.minecraft.core.BlockPos(Integer.parseInt(q[0]),Integer.parseInt(q[1]),Integer.parseInt(q[2]))));}
       case "rompe" -> { if(mc.hitResult instanceof BlockHitResult b && b.getType()!=HitResult.Type.MISS){ log("rompe "+b.getBlockPos()+" "+mc.gameMode.startDestroyBlock(b.getBlockPos(),b.getDirection())); } else log("rompe nada "+mc.hitResult);}

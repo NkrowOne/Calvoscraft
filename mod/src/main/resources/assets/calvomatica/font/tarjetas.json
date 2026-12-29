@@ -1,0 +1,290 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue0f0": -13,
+    "\ue0f1": 5
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/marco.png",
+   "height": 27,
+   "ascent": 14,
+   "chars": [
+    "\ue100"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/destello.png",
+   "height": 32,
+   "ascent": 16,
+   "chars": [
+    "\ue101"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/bombillas.png",
+   "height": 26,
+   "ascent": 13,
+   "chars": [
+    "\ue102"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_01.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue103"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_02.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue104"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_03.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue105"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_04.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue106"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_05.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue107"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_06.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue108"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_07.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue109"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_08.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue10a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_09.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue10b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_10.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue10c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_11.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue10d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_12.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue10e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_13.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue10f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_14.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue110"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_15.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue111"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_16.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue112"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_17.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue113"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_18.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue114"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_19.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue115"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_20.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue116"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_21.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue117"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_22.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue118"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_23.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue119"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_24.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue11a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_25.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue11b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_26.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue11c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_27.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue11d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_28.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue11e"
+   ]
+  }
+ ]
+}

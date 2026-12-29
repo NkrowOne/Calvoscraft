@@ -4,22 +4,23 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
-const { crearEstado } = require('./estado');
+const { candidatas, crearEstado } = require('./estado');
 
 const PUBLICO = path.join(__dirname, 'publico');
 const FOTOS = path.join(PUBLICO, 'fotos');
 const DESCARGAS = process.env.DESCARGAS || path.join(__dirname, 'descargas');
 
 const PUERTO = Number(process.env.PORT) || 8080;
-const DIRECCION = process.env.DIRECCION || 'calvos.gg';
+const DIRECCION = process.env.DIRECCION || 'minecraft.calvos.gg';
+const WEB = (process.env.WEB_URL || `https://${DIRECCION}`).replace(/\/+$/, '');
 const DISCORD = process.env.DISCORD_URL || 'https://discord.gg/Calvos';
-const estado = crearEstado(process.env.MC_DIRECCION || DIRECCION);
+const estado = crearEstado(candidatas(DIRECCION, process.env.MC_DIRECCION));
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
-  '.mrpack': 'application/x-modrinth-modpack+zip',
+  '.mrpack': 'application/x-modrinth-modpack+zip', '.zip': 'application/zip', '.exe': 'application/vnd.microsoft.portable-executable',
 };
 const SEGURIDAD = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
@@ -68,20 +69,9 @@ try {
 } catch {
   console.warn('Sin modpack en', DESCARGAS, '- la web sale sin los botones de descarga');
 }
-const INSTALADOR = 'Instalar-CalvosCraft.bat';
-const instalador = paquete && fs.readFileSync(path.join(DESCARGAS, INSTALADOR), 'utf8');
 for (const nombre of paquete ? listar(DESCARGAS) : []) {
-  if (nombre === paquete.paquete || nombre.startsWith('fabric-loader-')) {
-    archivos.set('/descargas/' + nombre, { ruta: path.join(DESCARGAS, nombre), tipo: TIPOS[path.extname(nombre)], descarga: nombre.endsWith('.mrpack') });
-  }
-}
-
-/** Dirección pública de esta web, para que el instalador sepa de dónde bajar. */
-function direccionWeb(req) {
-  const host = req.headers['x-forwarded-host'] || req.headers.host || '';
-  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
-  const url = (process.env.WEB_URL || `${local ? 'http' : 'https'}://${host}`).replace(/\/+$/, '');
-  return /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(url) ? url : null;
+  const tipo = TIPOS[path.extname(nombre)];
+  if (tipo && nombre !== 'datos.json') archivos.set('/descargas/' + nombre, { ruta: path.join(DESCARGAS, nombre), tipo, descarga: !nombre.endsWith('.json') });
 }
 
 // --- Página ------------------------------------------------------------------------------------------------
@@ -97,8 +87,10 @@ function galeria(fotos) {
   }).join('\n');
 }
 
-function componer(fotos) {
-  const partes = { bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete };
+function componer(todas) {
+  // Las que ya salen en la página no se repiten en la galería.
+  const fotos = todas.filter((f) => !plantilla.includes('/fotos/' + f));
+  const partes = { bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
   const valores = {
     DIRECCION: escapar(DIRECCION),
     DISCORD: escapar(DISCORD),
@@ -107,11 +99,18 @@ function componer(fotos) {
     BEDROCK_PUERTO: escapar(process.env.BEDROCK_PUERTO || '19132'),
     PAQUETE: escapar(paquete?.paquete || ''),
     MEGAS: escapar(paquete?.megas || ''),
-    WEB: escapar((process.env.WEB_URL || 'https://craft.calvos.gg').replace(/\/+$/, '')),
+    ZIP: escapar(paquete?.zip || ''),
+    ZIP_MEGAS: escapar(paquete?.zip_megas || ''),
+    INSTALADOR: escapar(paquete?.instalador || ''),
+    INSTALADOR_MEGAS: escapar(paquete?.instalador_megas || ''),
+    INSTALADOR_SHA256: escapar(paquete?.instalador_sha256 || ''),
+    PRISM: escapar(`prismlauncher://import?url=${encodeURIComponent(`${WEB}/descargas/${paquete?.paquete}`)}`),
+    WEB: escapar(WEB),
     N_FOTOS: Math.min(fotos.length, 5),
     FOTOS: galeria(fotos),
   };
-  let html = plantilla.replace(/<!--si:([\w-]+)-->([\s\S]*?)<!--fin:\1-->/g, (_, parte, dentro) => (partes[parte] ? dentro : ''));
+  const elegir = (texto) => texto.replace(/<!--si:([\w-]+)-->([\s\S]*?)<!--fin:\1-->/g, (_, parte, dentro) => (partes[parte] ? elegir(dentro) : ''));
+  let html = elegir(plantilla);
   html = html.replace(/\{\{(\w+)\}\}/g, (_, clave) => valores[clave]);
   return comprimir(TIPOS['.html'], conHuella(html));
 }
@@ -156,7 +155,7 @@ function enviarArchivo(req, res, a, cache) {
   });
 }
 
-const PERDIDO = conHuella('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Aquí no hay nada</title><link rel="stylesheet" href="/estilo.css"></head><body class="perdido"><h1>Aquí no hay nada</h1><a class="boton oro" href="/">Volver a CalvosCraft</a></body></html>');
+const PERDIDO = conHuella('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Aquí no hay nada</title><link rel="stylesheet" href="/estilo.css"></head><body class="perdido"><h1>Aquí no hay nada</h1><a class="boton oro grande" href="/">Volver a CalvosCraft</a></body></html>');
 function noEsta(req, res) {
   enviar(req, res, 404, { 'Content-Type': TIPOS['.html'] }, PERDIDO);
 }
@@ -174,16 +173,6 @@ const servidor = http.createServer(async (req, res) => {
   if (url === '/api/estado') {
     return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-store' }, JSON.stringify(await estado()));
   }
-  if (instalador && (url === '/descargas/' + INSTALADOR || url === '/descargas/instalador.txt')) {
-    const web = direccionWeb(req);
-    if (!web) return noEsta(req, res);
-    const baja = url.endsWith('.bat');
-    return enviar(req, res, 200, {
-      'Content-Type': baja ? 'application/octet-stream' : TIPOS['.txt'],
-      'Cache-Control': 'no-store',
-      ...(baja && { 'Content-Disposition': `attachment; filename="${INSTALADOR}"` }),
-    }, instalador.replace('@WEB@', web));
-  }
   const archivo = archivos.get(url);
   if (archivo) {
     const cache = req.url.includes('?v=') ? 'public, max-age=31536000, immutable' : 'public, max-age=300';
@@ -195,7 +184,10 @@ const servidor = http.createServer(async (req, res) => {
   noEsta(req, res);
 });
 
-servidor.listen(PUERTO, () => console.log(`Web de CalvosCraft en el puerto ${PUERTO}`));
+servidor.listen(PUERTO, () => {
+  console.log(`Web de CalvosCraft en el puerto ${PUERTO}`);
+  estado(); // así la primera visita ya lo encuentra sabido
+});
 for (const s of ['SIGTERM', 'SIGINT']) {
   process.on(s, () => {
     servidor.close(() => process.exit(0));

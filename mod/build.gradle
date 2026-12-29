@@ -20,12 +20,24 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    compileOnly "eu.pb4:polymer-core:${project.polymer_version}"
+    compileOnly "eu.pb4:polymer-virtual-entity:${project.polymer_version}"
     compileOnly "eu.pb4:polymer-resource-pack:${project.polymer_version}"
 }
 
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
+    // La versión del modpack: la huella de sus mods (la escribe herramientas/resolver_mods.py) y la de nuestro código de cliente.
+    def cliente = fileTree('src/main/java/gg/calvos/craft/cliente')
+    inputs.files cliente
+    filesMatching('calvoscraft/modpack.txt') {
+        filter { mods ->
+            def suma = java.security.MessageDigest.getInstance('SHA-256')
+            cliente.files.sort { it.name }.each { suma.update it.bytes }
+            mods + '-' + suma.digest().encodeHex().toString().take(8)
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
