@@ -1,11 +1,19 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.juego.Obra;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -18,5 +26,16 @@ abstract class MobMixin {
 		if (Obra.iguales(yo, objeto)) {
 			original.call(yo, nivel, objeto);
 		}
+	}
+
+	/** Esquilar, dar de comer o interactuar con lo creado tampoco deja nada en el suelo. */
+	@WrapMethod(method = "interact")
+	private InteractionResult calvoscraft$trato(Player j, InteractionHand mano, Vec3 donde, Operation<InteractionResult> original) {
+		return Obra.actuando((Mob) (Object) this, () -> original.call(j, mano, donde));
+	}
+
+	@WrapMethod(method = "convertTo(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/ConversionParams;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/ConversionParams$AfterConversion;)Lnet/minecraft/world/entity/Mob;")
+	private Mob calvoscraft$cambia(EntityType<?> en, ConversionParams como, EntitySpawnReason motivo, ConversionParams.AfterConversion<?> luego, Operation<Mob> original) {
+		return Obra.cambiando((Mob) (Object) this, () -> original.call(en, como, motivo, luego));
 	}
 }

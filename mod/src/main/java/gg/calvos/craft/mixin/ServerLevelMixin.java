@@ -1,5 +1,7 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Obra;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +19,16 @@ abstract class ServerLevelMixin {
 		if (!Obra.nace((ServerLevel) (Object) this, e)) {
 			cir.setReturnValue(false);
 		}
+	}
+
+	@WrapMethod(method = "tickNonPassenger")
+	private void calvoscraft$actua(Entity e, Operation<Void> original) {
+		Obra.actuando(e, () -> original.call(e));
+	}
+
+	@WrapMethod(method = "tickPassenger")
+	private void calvoscraft$actuaPasajero(Entity vehiculo, Entity e, Operation<Void> original) {
+		Obra.actuando(e, () -> original.call(vehiculo, e));
 	}
 
 	@Inject(method = "tickNonPassenger", at = @At("RETURN"))

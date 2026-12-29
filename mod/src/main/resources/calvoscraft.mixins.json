@@ -35,6 +35,7 @@
     "LightningBoltMixin",
     "LivingEntityMixin",
     "MobMixin",
+    "MuebleQueGuardaMixin",
     "NaturalSpawnerMixin",
     "NetherPortalBlockMixin",
     "NoiseBasedChunkGeneratorMixin",
