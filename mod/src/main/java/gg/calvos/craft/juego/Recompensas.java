@@ -28,16 +28,32 @@ public final class Recompensas {
 	private static final String MARCA = "calvoscraft_premio";
 	private static final int CADA = 20;
 
-	/** Primero los que se consiguen con monedas y después los de la clasificación final. */
+	/** Con los colores que usa Minecraft para sus objetos. */
+	enum Rareza {
+		COMUN("&f", 0xFFFFFF), POCO_COMUN("&e", 0xFFD66E), RARO("&b", 0x77D6FF), EPICO("&d", 0xC79BFF);
+
+		/** En los objetos y en los menús sin dibujo. */
+		final String letra;
+		/** En el menú dibujado. */
+		final int color;
+
+		Rareza(String letra, int color) {
+			this.letra = letra;
+			this.color = color;
+		}
+	}
+
+	/** Del más común al más raro: primero los que se consiguen con monedas y después los de la clasificación final. */
 	enum Premio {
-		TITULO("Título", 500, 0, "El título «Pelón». Se muestra delante de tu nombre en el chat.", "tu título"),
-		CASCO("Casco", 500, 0, "El casco de la obra. Es decorativo: no protege.", "el casco"),
-		BIGOTE("Bigote", 1500, 0, "El bigote de oro de la estatua. Es decorativo: no protege.", "el bigote"),
-		MINIATURA("Miniatura", 0, 3, "La estatua en pequeño para tu parcela. Solo para los tres que más aporten.", ""),
-		LAUREL("Laurel", 0, 5, "Corona de oro para los cinco que más aporten a la obra.", ""),
-		FIGURA("Figura", 0, 5, "Al terminar la obra, los cinco primeros tendrán su figura en la plaza.", "");
+		TITULO("Título", Rareza.COMUN, 500, 0, "El título «Pelón». Se muestra delante de tu nombre en el chat.", "tu título"),
+		CASCO("Casco", Rareza.COMUN, 500, 0, "El casco de la obra. Es decorativo: no protege.", "el casco"),
+		BIGOTE("Bigote", Rareza.POCO_COMUN, 1500, 0, "El bigote de oro de la estatua. Es decorativo: no protege.", "el bigote"),
+		LAUREL("Laurel", Rareza.RARO, 0, 5, "Corona de oro para los cinco que más aporten a la obra.", ""),
+		FIGURA("Figura", Rareza.RARO, 0, 5, "Al terminar la obra, los cinco primeros tendrán su figura en la plaza.", ""),
+		MINIATURA("Miniatura", Rareza.EPICO, 0, 3, "La estatua en pequeño para tu parcela. Solo para los tres que más aporten.", "");
 
 		final String nombre;
+		final Rareza rareza;
 		/** Monedas que hay que haber aportado, o 0 si depende del puesto. */
 		final int precio;
 		/** Hasta qué puesto se consigue, o 0 si depende de las monedas. */
@@ -46,8 +62,9 @@ public final class Recompensas {
 		/** Como se nombra en una frase. */
 		final String corto;
 
-		Premio(String nombre, int precio, int puestos, String que, String corto) {
+		Premio(String nombre, Rareza rareza, int precio, int puestos, String que, String corto) {
 			this.nombre = nombre;
+			this.rareza = rareza;
 			this.precio = precio;
 			this.puestos = puestos;
 			this.que = que;
@@ -102,7 +119,7 @@ public final class Recompensas {
 		boolean dibujado = PaqueteRecursos.tiene(j);
 		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.GOLDEN_HELMET);
 		String nombre = p == Premio.CASCO ? "Casco de la obra" : p == Premio.BIGOTE ? "Bigote de la Gran Calva" : "Laurel de la Gran Calva";
-		i.set(DataComponents.ITEM_NAME, Texto.de("&6" + nombre));
+		i.set(DataComponents.ITEM_NAME, Texto.de(p.rareza.letra + nombre));
 		i.set(DataComponents.LORE, new ItemLore(List.of(
 			Botonera.linea("&7Premio de &f" + Parcelas.nombre(j.getUUID())), Botonera.linea("&7Por aportar a la Gran Calva"), Botonera.linea("&7Clic derecho para ponértelo")
 		)));

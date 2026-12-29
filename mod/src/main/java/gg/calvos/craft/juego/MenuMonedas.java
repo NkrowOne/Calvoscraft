@@ -4,6 +4,7 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Caprichos.Capricho;
 import gg.calvos.craft.juego.Caprichos.Clase;
 import gg.calvos.craft.juego.Recompensas.Premio;
+import gg.calvos.craft.juego.Recompensas.Rareza;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -346,8 +347,8 @@ final class MenuMonedas extends Botonera {
 			int i = p.ordinal(), f = i / 3, izquierda = (int) Math.round(5.1 + 56.5 * (i % 3));
 			boolean suyo = Recompensas.tiene(this.id, p);
 			t.append(LAMINA.pieza(arte("casillas", i, p == this.premio ? 1 : 0))).append(LAMINA.pieza(arte("premios", i)))
-				.append(LAMINA.pieza(arte("sellos", i, suyo ? 1 : p.precio > 0 ? 0 : 2)));
-			t.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 4, p.nombre, CLARO));
+				.append(LAMINA.pieza(arte("sellos", i, suyo ? 1 : p.precio > 0 ? 0 : p.rareza == Rareza.RARO ? 2 : 3)));
+			t.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 4, p.nombre, p.rareza.color));
 			if (p.puestos > 0 || !suyo) {
 				// Lo que hace falta: las monedas o el puesto.
 				String pide = p.puestos > 0 ? "1.º-" + p.puestos + ".º" : String.valueOf(p.precio);
@@ -414,11 +415,11 @@ final class MenuMonedas extends Botonera {
 				this.boton(30, 6, 1, icono(Items.CHEST, "&eTus premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.ir(Pantalla.PREMIOS));
 			}
 			case PREMIOS -> {
-				Item[] iconos = {Items.NAME_TAG, Items.LEATHER_HELMET, Items.GOLD_INGOT, Items.CHISELED_QUARTZ_BLOCK, Items.GOLDEN_HELMET, Items.ARMOR_STAND};
+				Item[] iconos = {Items.NAME_TAG, Items.LEATHER_HELMET, Items.GOLD_INGOT, Items.GOLDEN_HELMET, Items.ARMOR_STAND, Items.CHISELED_QUARTZ_BLOCK};
 				for (Premio p : Premio.values()) {
 					int i = p.ordinal();
 					String nota = Recompensas.tiene(this.id, p) ? "&aConseguido" : p.precio > 0 ? "&eAl aportar " + p.precio + " monedas" : "&eDel 1.º al " + p.puestos + ".º al terminar la obra";
-					this.boton(9 + i % 3 * 3 + i / 3 * 18, 3, 2, icono(iconos[i], (p == this.premio ? "&e&l" : "&f") + p.nombre, nota), q -> {
+					this.boton(9 + i % 3 * 3 + i / 3 * 18, 3, 2, icono(iconos[i], p.rareza.letra + (p == this.premio ? "&l" : "") + p.nombre, nota), q -> {
 						this.premio = p;
 						this.contestar(this.saludo());
 					});

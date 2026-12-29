@@ -17,8 +17,11 @@ ENTRADAS = ("jardin", "cristal", "oriental", "piedra", "neon", "dorada")
 FASES = 6
 LETRAS = [*COMUNES, "º", "[", "]"]
 LETRAS = list(dict.fromkeys(LETRAS))
-#: Los premios por aportar, en el orden de Recompensas.java; el título va escrito.
-PREMIOS = (None, ("obra/casco",), ("obra/bigote",), ("obra/peana", "monumento/calva5"), ("obra/laurel",), ("obra/pedestal",))
+#: Los premios por aportar, en el orden de Recompensas.java, del más común al más raro; el título va escrito.
+PREMIOS = (None, ("obra/casco",), ("obra/bigote",), ("obra/laurel",), ("obra/pedestal",), ("obra/peana", "monumento/calva5"))
+#: El disco que llevan detrás, según lo raros que son.
+COMUN, POCO_COMUN, RARO, EPICO = (62, 82, 122), (126, 98, 40), (30, 104, 138), (98, 70, 150)
+FONDOS = (COMUN, COMUN, POCO_COMUN, RARO, RARO, EPICO)
 #: Las cuatro líneas del principio, una por fila del cofre, y las columnas y filas de las seis casillas de cada catálogo.
 FILAS = [35.6 + 18 * n for n in range(4)]
 COLUMNAS, CASILLAS = (5, 61.5, 118), (34.5, 71.5)
@@ -96,12 +99,12 @@ def casilla(estado):
 
 
 def sello(cual):
-    """En la esquina de cada casilla: lo que cuesta va escrito al lado de una moneda; lo ya comprado lleva una marca y lo que solo ganan los primeros, una estrella."""
+    """En la esquina de cada casilla: lo que cuesta va escrito al lado de una moneda; lo ya comprado lleva una marca y lo que solo ganan los primeros, una estrella del color de su rareza."""
     l = Lienzo(0, 0, 9, 9)
     if cual == 0:
         moneda(l, 4.5, 4.5, 3)
-    elif cual == 2:
-        l.disco(4.5, 4.5, 3.6, LILA)
+    elif cual > 1:
+        l.disco(4.5, 4.5, 3.6, (52, 158, 204) if cual == 2 else (146, 100, 214))
         l.forma([(4.5 + r * math.sin(a), 4.6 - r * math.cos(a)) for a, r in ((math.pi * k / 5, 1.2 if k % 2 else 2.7) for k in range(10))], BLANCO)
     else:
         l.disco(4.5, 4.5, 3.6, VERDE)
@@ -194,7 +197,7 @@ def calvo(f, prenda=None, cuerpo=False):
         f.modelo(prenda, np.array((0, 1.7 if prenda == "obra/laurel" else 0, 0)) - 8)
 
 
-def premio(cual):
+def premio(cual, fondo=COMUN):
     """40 × 24, con un disco detrás. Lo que se lleva puesto lo enseña un calvo."""
     grande = E * 3
     l = Lienzo(0, 0, 40, 24)
@@ -214,7 +217,6 @@ def premio(cual):
     def nueva(unidades, cabeceo=-7):
         return Foto(unidades * grande // 2, unidades, -99, math.radians(-24), math.radians(cabeceo))
 
-    fondo = (58, 84, 128)
     if cual is None:
         # Lo que se ve en el chat: el título delante del nombre.
         l.disco(6.6, 16.4, 6.4, fondo)
@@ -287,17 +289,17 @@ def main():
     trozos = {"inicio": pieza(inicio(), 4, 34, "inicio"), "volver": pieza(volver(), 4, 107, "volver"), "baul": pieza(baul(), 4, 34, "baul"), "obra": pieza(obra(), 4, 34, "obra")}
     trozos["casillas"], trozos["sellos"], trozos["entradas"], trozos["premios"] = [], [], {}, []
     fotos = [foto(f"entrada/{n}", 27, 24, -24, -12) for n in ENTRADAS]
-    premios = [premio(n) for n in PREMIOS]
+    premios = [premio(*n) for n in zip(PREMIOS, FONDOS)]
     for f, y in enumerate(CASILLAS):
         y = round(y)
         marcos = Hoja(f"casilla{f}", [casilla(n) for n in range(4)], y, letras, prov, "monedas")
-        sellos = Hoja(f"sello{f}", [sello(n) for n in range(3)], y + 3, letras, prov, "monedas")
+        sellos = Hoja(f"sello{f}", [sello(n) for n in range(4)], y + 3, letras, prov, "monedas")
         vistas = Hoja(f"entrada{f}", fotos[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas")
         logros = Hoja(f"premio{f}", premios[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas")
         for c, x in enumerate(COLUMNAS):
             x = round(x + 0.1)
             trozos["casillas"].append([marcos.en(n, x) for n in range(4)])
-            trozos["sellos"].append([sellos.en(n, x + 42) for n in range(3)])
+            trozos["sellos"].append([sellos.en(n, x + 42) for n in range(4)])
             trozos["entradas"][ENTRADAS[f * 3 + c]] = vistas.en(c, x + 2)
             trozos["premios"].append(logros.en(c, x + 6))
     h = Hoja("fase", [fase(n) for n in range(FASES)], 37, letras, prov, "monedas")
