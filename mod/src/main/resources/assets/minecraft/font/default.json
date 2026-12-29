@@ -3,8 +3,19 @@
     {
       "type": "space",
       "advances": {
-        "\ue003": -1
+        "\ue003": -1,
+        "\ue00c": -120,
+        "\ue00e": 79
       }
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/crown.png",
+      "ascent": 36,
+      "height": 36,
+      "chars": [
+        "\ue00d"
+      ]
     },
     {
       "type": "bitmap",

@@ -10,6 +10,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources/assets"
+LETRERO = 200  # «Descargar CalvosCraft Launcher»
 LOGO = Image.open(RAIZ / "assets/calvoscraft-logo.png").convert("RGBA")
 
 
@@ -42,8 +43,17 @@ def fuentes():
     corona = LOGO.crop((int(w * 0.41), 0, int(w * 0.575), int(h * 0.345)))
     corona = corona.crop(corona.getbbox())
     guardar(corona.resize((round(corona.width * 36 / corona.height), 36), Image.Resampling.LANCZOS), RES / "calvoscraft/textures/font/badge.png")
+    # La corona que va posada en el botón del launcher. Mide 22 puntos y lleva hueco debajo, porque un glifo no puede subir más que su propia altura.
+    corona = corona.crop(corona.getchannel("A").point(lambda a: 255 * (a > 100)).getbbox())
+    ancho = 2 * round(corona.width * 11 / corona.height)
+    posada = Image.new("RGBA", (ancho * 4, 36 * 4))
+    posada.paste(corona.resize((ancho * 4, 22 * 4), Image.Resampling.LANCZOS))
+    guardar(posada, RES / "calvoscraft/textures/font/crown.png")
+    # Se dibuja después del texto del botón: vuelve atrás hasta el centro y, tras la corona, al final. LETRERO es lo que mide ese texto en negrita.
+    vuelta = -(LETRERO + ancho) // 2
     fuente = {"providers": [
-        {"type": "space", "advances": {"\ue003": -1}},
+        {"type": "space", "advances": {"\ue003": -1, "\ue00c": vuelta, "\ue00e": -vuelta - ancho - 1}},
+        {"type": "bitmap", "file": "calvoscraft:font/crown.png", "ascent": 36, "height": 36, "chars": ["\ue00d"]},
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 28, "height": 48, "chars": ["\ue000\ue002"]},
         # El juego agranda los títulos cuatro veces: a esta altura el logo cabe entero en una ventana pequeña.
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 14, "height": 14, "chars": ["\ue007\ue008"]},
@@ -60,6 +70,7 @@ def fuentes():
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(json.dumps({
         "calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.titulo": "\ue007\ue003\ue008", "calvoscraft.logo_menor": "\ue009\ue003\ue00a", "calvoscraft.insignia": "\ue001 ",
+        "calvoscraft.corona": "\ue00c\ue00d\ue00e",
     }, indent=2) + "\n")
 
 

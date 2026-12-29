@@ -115,7 +115,11 @@ public final class Ventanas {
 			boton("&6&lExplorar el mundo", "&7Un lugar aleatorio · Hay combates entre jugadores", 210, orden("/salvaje"))
 		));
 		if (Modpack.de(j) == Modpack.Estado.NO) {
-			botones.add(boton("&fDescargar CalvosCraft Launcher", LAUNCHER, 210, enlace(CalvosEnlaces.MODPACK)));
+			botones.add(boton("", null, 1, null)); // Las ventanas no admiten huecos entre botones: este, de un punto de ancho, separa el siguiente, y su corona lo tapa.
+			botones.add(new ActionButton(
+				new CommonButtonData(Texto.de("&e&lDescargar CalvosCraft Launcher").append(Texto.corona()), Optional.of(Texto.de(LAUNCHER)), 250),
+				Optional.of(enlace(CalvosEnlaces.MODPACK))
+			));
 		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
