@@ -6,6 +6,7 @@ import com.mojang.math.Transformation;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Monumento;
+import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.Locale;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,6 +29,10 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VegetationBlock;
@@ -53,7 +59,12 @@ public final class GranCalva {
 	private static final int MITAD = 6, ALTO = 13;
 	/** La escultura en bloques, de abajo arriba desde el pedestal: una letra por bloque, por filas de z. */
 	private static final JsonArray BLOQUES = SITIO.getAsJsonArray("bloques");
+	private static final int FONDO = 0xD01E1A2C;
 	private static final Brightness TARDE = new Brightness(11, 15), PLENA = new Brightness(15, 15);
+
+	/** Lo alto que está la calva, donde se pone de pie quien más ha aportado, y las peanas de los cuatro siguientes: lo que se apartan del centro y lo que se adelantan. */
+	private static final double CALVA = 11.75, TAMANO_PRIMERO = 1.7, TAMANO = 1.1;
+	private static final double[][] PEANAS = {{-7.5, 4.5}, {7.5, 4.5}, {-7.5, -1.5}, {7.5, -1.5}};
 
 	private static Block bloque;
 	private static Adorno.Figura figura;
@@ -83,6 +94,48 @@ public final class GranCalva {
 		});
 		Vida.poner(X, Y + 2.9, Z + 6.4 * FRENTE, () -> cartel = letras(nivel, avance(), 1.05F, true));
 		Vida.poner(X, Y, Z, () -> new Adorno.Zona(nivel, 7, 3.4F, ETIQUETA));
+		primeros(nivel);
+	}
+
+	// --- Los cinco primeros --------------------------------------------------------------------------------
+
+	/** Cuando la obra está terminada: el primero, de pie sobre la calva, y los demás en sus peanas. */
+	private static void primeros(ServerLevel nivel) {
+		List<Recompensas.Primero> l = Recompensas.primeros();
+		for (int i = 0; i < l.size(); i++) {
+			Recompensas.Primero quien = l.get(i);
+			if (i == 0) {
+				figura(nivel, quien, 1, X, Y + CALVA, Z, TAMANO_PRIMERO);
+				continue;
+			}
+			double x = X + PEANAS[i - 1][0], z = Z + PEANAS[i - 1][1] * FRENTE;
+			Vida.poner(x, Y + 0.5, z, () -> {
+				Adorno.Figura peana = new Adorno.Figura(nivel, "obra/pedestal", Adorno::conGraficos);
+				peana.setBrightnessOverride(TARDE);
+				return peana;
+			});
+			figura(nivel, quien, i + 1, x, Y + 1.02, z, TAMANO);
+		}
+	}
+
+	private static void figura(ServerLevel nivel, Recompensas.Primero quien, int puesto, double x, double y, double z, double tamano) {
+		ItemStack laurel = new ItemStack(Items.PAPER);
+		laurel.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "obra/laurel"));
+		for (boolean graficos : new boolean[] {true, false}) {
+			Vida.poner(x, y, z, () -> {
+				Adorno.Muneco m = new Adorno.Muneco(nivel, null, ETIQUETA, quien.aspecto(), j -> Adorno.conGraficos(j) == graficos);
+				m.getAttribute(Attributes.SCALE).setBaseValue(tamano);
+				m.setItemSlot(EquipmentSlot.HEAD, graficos ? laurel : new ItemStack(Items.GOLDEN_HELMET));
+				m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SHOVEL));
+				m.mirar(FRENTE < 0 ? 180 : 0);
+				return m;
+			});
+		}
+		Vida.poner(x, y + 2.3 * tamano, z, () -> {
+			Display.TextDisplay t = letras(nivel, Texto.de(" &6&l" + puesto + ".º &f" + quien.nombre() + " "), puesto == 1 ? 2.2F : 0.9F, true);
+			t.setBackgroundColor(FONDO);
+			return t;
+		});
 	}
 
 	private static String modelo() {
@@ -124,7 +177,7 @@ public final class GranCalva {
 
 	/** El cartel desaparece al terminar la obra: para entonces ya está todo en la placa. */
 	private static int fondo() {
-		return Monumento.terminada() ? 0 : 0xD01E1A2C;
+		return Monumento.terminada() ? 0 : FONDO;
 	}
 
 	private static Component avance() {
@@ -146,6 +199,7 @@ public final class GranCalva {
 		}
 		colocar(nivel, Monumento.fase());
 		figura.modelo(modelo());
+		primeros(nivel);
 		for (int i = 0; i < 6; i++) {
 			double a = i * Math.TAU / 6;
 			nivel.sendParticles(ParticleTypes.FIREWORK, X + 5 * Math.cos(a), Y + 5 + i, Z + 5 * Math.sin(a), 60, 0.2, 0.2, 0.2, 0.2);
@@ -174,6 +228,19 @@ public final class GranCalva {
 						nivel.setBlock(p, toca, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 					}
 				}
+			}
+		}
+		asentar(nivel);
+	}
+
+	/** Lo que se pisa de las peanas de los cuatro que siguen al primero. */
+	private static void asentar(ServerLevel nivel) {
+		int cuantas = Recompensas.primeros().size() - 1;
+		for (int i = 0; i < cuantas; i++) {
+			BlockPos p = BlockPos.containing(X + PEANAS[i][0], Y, Z + PEANAS[i][1] * FRENTE);
+			BlockState hay = nivel.getBlockState(p);
+			if (hay.canBeReplaced() || planta(hay)) {
+				nivel.setBlock(p, bloque.defaultBlockState().setValue(Macizo.MATERIAL, Material.MARMOL), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
 		}
 	}

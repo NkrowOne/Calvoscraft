@@ -90,7 +90,7 @@ public final class IvyChat {
 			return;
 		}
 		String nombre = autor.getGameProfile().name();
-		Component pregunta = Texto.de("&b" + nombre + " &7→ &dIvy &7» &f" + limpio);
+		Component pregunta = Chat.jugador(autor, Component.literal(limpio));
 		for (ServerPlayer p : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(p)) {
 				p.sendSystemMessage(pregunta);
@@ -145,7 +145,7 @@ public final class IvyChat {
 	}
 
 	private static void publicar(MinecraftServer servidor, String respuesta) {
-		Component linea = Texto.de("&d&lIvy &7» &f" + respuesta);
+		Component linea = Chat.vecino("ivy", respuesta);
 		for (ServerPlayer p : servidor.getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(p)) {
 				p.sendSystemMessage(linea);
@@ -326,7 +326,7 @@ public final class IvyChat {
 		if (tiene(f, " parcel", " terren", " constru", " solar", " sethome", " home ", " casa")) {
 			return elegir(List.of(
 				"Escribe /parcela para reclamar tu primera parcela. Es gratis, y en ella construyes en modo creativo.",
-				"Puedes tener tres parcelas: la pequeña es gratis, la mediana cuesta 1500 monedas y la grande, 6000.",
+				"Puedes tener tres parcelas: la pequeña es gratis, la mediana cuesta 1500 monedas y la grande, 15 000.",
 				"Dentro de tu parcela, escribe /sethome para guardar tu casa y /home para volver a ella."
 			));
 		}

@@ -310,12 +310,17 @@ public final class Obras {
 					continue;
 				}
 				BlockState hay = nivel.getBlockState(pos.set(x, y, z));
-				if (hay != nuevo && (viejo == null || hay.is(viejo.getBlock()) || hay.canBeReplaced())) {
+				if (hay != nuevo && (viejo == null || hay.is(viejo.getBlock()) || hay.canBeReplaced() || tierra(hay) && tierra(viejo))) {
 					nivel.setBlock(pos, nuevo, SIN_AVISOS);
 					cambiados++;
 				}
 			}
 		}
+	}
+
+	/** El césped se vuelve tierra donde pasta una oveja o donde lo tapa algo, y la tierra vuelve a ser césped. */
+	private static boolean tierra(BlockState b) {
+		return b.is(Blocks.GRASS_BLOCK) || b.is(Blocks.DIRT);
 	}
 
 	/** Lo que se hace con la zona ya cambiada: el clima, los seres que había y los jugadores que hayan quedado dentro de un muro. */

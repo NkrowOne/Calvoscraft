@@ -33,7 +33,7 @@ public final class PantallaCarga {
 	private static final Identifier[] NORIA = {Identifier.fromNamespaceAndPath("calvoscraft", "carga/noria_noche"), Identifier.fromNamespaceAndPath("calvoscraft", "carga/noria_dia")};
 
 	/** Medidas de los dibujos, en sus propios píxeles. */
-	private static final int ANCHO = 640, ALTO = 112, GRUPOS = 8, RUEDA = 72, GIROS = 16, CABINAS = 12, EJE_X = 241, EJE_Y = 42;
+	private static final int ANCHO = 640, ALTO = 112, GRUPOS = 8, RUEDA = 72, GIROS = 16, CABINAS = 12, EJE_Y = 50;
 	/** Dónde está el logotipo dentro de la imagen del menú principal. */
 	private static final int LOGO_X = 112, LOGO_ANCHO = 800, LOGO_ALTO = 174;
 	private static final int ORO = 0xFFC933;
@@ -146,10 +146,9 @@ public final class PantallaCarga {
 	}
 
 	private void ciudad(GuiGraphicsExtractor g, Medidas m, float t, float alfa) {
-		float paseo = 5 * Mth.sin(t * 0.16F);
-		capa(g, m, 0, paseo * 0.4F, alfa);
-		noria(g, m.ancho / 2F - ANCHO / 2F + paseo + EJE_X, m.alto - EJE_Y, t, alfa);
-		capa(g, m, 1, paseo, alfa);
+		capa(g, m, 0, alfa);
+		noria(g, m.centro(), m.suelo() - EJE_Y, t, alfa);
+		capa(g, m, 1, alfa);
 		if (momento == 1) {
 			return;
 		}
@@ -158,17 +157,17 @@ public final class PantallaCarga {
 			float luz = Mth.clamp(avance * (GRUPOS + 1.5F) - i, 0, 1);
 			if (luz > 0) {
 				float vive = 0.88F + 0.12F * Mth.sin(t * (0.7F + i * 0.13F) + i * 2);
-				capa(g, m, 2 + i, paseo, alfa * luz * vive);
+				capa(g, m, 2 + i, alfa * luz * vive);
 			}
 		}
 	}
 
-	/** Una fila de la imagen de la ciudad, repetida si la pantalla es más ancha. */
-	private void capa(GuiGraphicsExtractor g, Medidas m, int fila, float x, float alfa) {
+	/** Una fila de la imagen de la ciudad, centrada y repetida si la pantalla es más ancha. */
+	private void capa(GuiGraphicsExtractor g, Medidas m, int fila, float alfa) {
 		int filas = momento == 1 ? 2 : 2 + GRUPOS;
 		g.pose().pushMatrix();
-		g.pose().translate(m.ancho / 2F - ANCHO / 2F + x, m.alto - ALTO);
-		int lados = Math.max(0, Mth.ceil((m.ancho / 2F + 6 - ANCHO / 2F) / ANCHO));
+		g.pose().translate(m.centro() - ANCHO / 2F, m.suelo() - ALTO);
+		int lados = Math.max(0, Mth.ceil((m.ancho / 2F - ANCHO / 2F) / ANCHO));
 		for (int i = -lados; i <= lados; i++) {
 			g.blit(RenderPipelines.GUI_TEXTURED, CIUDAD[momento], i * ANCHO, 0, 0, fila * ALTO, ANCHO, ALTO, ANCHO, filas * ALTO, ARGB.white(alfa));
 		}
@@ -184,8 +183,8 @@ public final class PantallaCarga {
 			float a = (i + paso / (float) GIROS) * Mth.TWO_PI / CABINAS;
 			int cx = Math.round(32 * Mth.cos(a)), cy = Math.round(32 * Mth.sin(a));
 			int tono = COLORES[i % COLORES.length];
-			g.fill(cx - 2, cy, cx + 3, cy + 4, color(momento == 1 ? tono : ARGB.scaleRGB(tono, 0.75F), alfa));
-			g.fill(cx - 1, cy + 1, cx + 2, cy + 3, color(momento == 1 ? 0x4C7FA8 : 0xFFE9A8, alfa));
+			g.fill(cx - 2, cy, cx + 2, cy + 4, color(momento == 1 ? tono : ARGB.scaleRGB(tono, 0.75F), alfa));
+			g.fill(cx - 1, cy + 1, cx + 1, cy + 3, color(momento == 1 ? 0x4C7FA8 : 0xFFE9A8, alfa));
 		}
 		g.pose().popMatrix();
 	}
@@ -252,6 +251,15 @@ public final class PantallaCarga {
 			int w = g.guiWidth() * escala, h = g.guiHeight() * escala;
 			int unidad = Math.max(1, Math.round(h / 270F));
 			return new Medidas(escala, w, h, unidad, Mth.ceil((float) w / unidad), Mth.ceil((float) h / unidad));
+		}
+
+		/** En píxeles del dibujo, pero exactos: la pantalla no siempre mide un número entero de ellos. */
+		float centro() {
+			return pantallaAncho / 2F / unidad;
+		}
+
+		float suelo() {
+			return (float) pantallaAlto / unidad;
 		}
 
 		int logoAncho() {

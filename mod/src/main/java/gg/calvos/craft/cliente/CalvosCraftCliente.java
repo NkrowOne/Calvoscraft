@@ -32,7 +32,7 @@ import net.minecraft.network.chat.Component;
 public final class CalvosCraftCliente implements ClientModInitializer {
 	/** La misma carpeta que usa el launcher para la sesión. */
 	private static final Path CARPETA_LAUNCHER = FabricLoader.getInstance().getGameDir().resolve(".calvoscraft-launcher");
-	private static final String DIRECCION = System.getProperty("calvoscraft.servidor", "minecraft.calvos.gg");
+	public static final String DIRECCION = System.getProperty("calvoscraft.servidor", "minecraft.calvos.gg");
 	/** En una ventana más baja que esto, la frase amarilla del menú taparía el botón. */
 	private static final int SIN_FRASE = 290;
 	private static LauncherAuthPayload sesionLauncher;

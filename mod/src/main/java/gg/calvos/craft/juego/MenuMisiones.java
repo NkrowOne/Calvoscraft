@@ -265,7 +265,7 @@ final class MenuMisiones {
 
 		@Override
 		protected void decir(String frase) {
-			this.jugador.sendSystemMessage(Texto.de("&e&l" + Vecinos.nombre(this.m.vecino) + " &7» &f" + frase));
+			this.jugador.sendSystemMessage(Chat.vecino(this.m.vecino, frase));
 		}
 
 		/** Contesta y sigue abierto; sin nada que decir, se cierra: hay prisa. */

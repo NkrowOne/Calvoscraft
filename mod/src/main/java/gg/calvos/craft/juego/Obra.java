@@ -202,6 +202,18 @@ public final class Obra {
 			.result().map(t -> t.toString().contains(HOGAR.identifier().toString())).orElse(true);
 	}
 
+	/** Lo que llega a otros jugadores a cambio de monedas no se hace en modo creativo, tampoco en el de los administradores. @return si no puede, y ya se lo ha dicho */
+	static boolean impideVender(ServerPlayer j) {
+		if (impide(j)) {
+			return true;
+		}
+		if (!j.isCreative()) {
+			return false;
+		}
+		j.sendSystemMessage(Texto.de("&fNo disponible en modo creativo. Vuelve antes a &e/gamemode survival"), true);
+		return true;
+	}
+
 	public static boolean cuenta(Stat<?> s) {
 		return s.getValue() instanceof Identifier cual && CUENTAN.contains(cual);
 	}
@@ -438,6 +450,15 @@ public final class Obra {
 			}
 		}
 		return !antes.objetos.isEmpty();
+	}
+
+	/** Al cambiar de modo con /gamemode: si creaba en una parcela, recupera antes lo suyo, y el modo elegido se mantiene aunque siga en ella. */
+	public static void elegir(ServerPlayer j) {
+		if (activa(j) && j.isAlive()) {
+			terminar(j);
+			LEJOS.remove(j.getUUID());
+		}
+		EN_PAUSA.add(j.getUUID());
 	}
 
 	private static void salir(ServerPlayer j) {

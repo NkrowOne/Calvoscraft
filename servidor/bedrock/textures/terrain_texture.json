@@ -9,6 +9,9 @@
   },
   "calvoscraft_tumba_abierta": {
    "textures": "textures/blocks/tumba/tumba_abierta"
+  },
+  "calvoscraft_miniatura_calva": {
+   "textures": "textures/blocks/miniatura/calva"
   }
  }
 }
