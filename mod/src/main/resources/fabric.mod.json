@@ -14,7 +14,8 @@
   "environment": "*",
   "entrypoints": {
     "preLaunch": [
-      "gg.calvos.craft.red.PrepararGeyser"
+      "gg.calvos.craft.red.PrepararGeyser",
+      "gg.calvos.craft.cliente.GestosDeSerie"
     ],
     "server": [
       "gg.calvos.craft.CalvosCraft"
