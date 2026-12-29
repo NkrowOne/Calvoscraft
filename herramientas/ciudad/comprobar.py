@@ -33,23 +33,23 @@ AIRE, SOLIDO, AGUA, TREPA = 0, 1, 2, 3
 
 
 def leer(archivo):
-    """Bloques [x][y][z], paleta y (radio, altura base)."""
+    """Bloques [x][y][z], paleta, hasta dónde llega (al sur, este y oeste, y al norte) y altura base."""
     d = Path(archivo).read_bytes()
-    _, r, y0, alto, n = struct.unpack(">IIIII", d[:20])
-    p, paleta = 20, []
+    _, r, rz, y0, alto, n = struct.unpack(">IIIIII", d[:24])
+    p, paleta = 24, []
     for _ in range(n):
         k = struct.unpack(">H", d[p:p + 2])[0]
         paleta.append(d[p + 2:p + 2 + k].decode().removeprefix("minecraft:"))
         p += 2 + k
-    lado = r // 8
-    indice = [struct.unpack(">II", d[p + 8 * i:p + 8 * i + 8]) for i in range(lado * lado)]
-    p += 8 * lado * lado
-    W = np.zeros((2 * r, alto, 2 * r), np.uint16)
+    nx, nz = r // 8, (r + rz) // 16
+    indice = [struct.unpack(">II", d[p + 8 * i:p + 8 * i + 8]) for i in range(nx * nz)]
+    p += 8 * nx * nz
+    W = np.zeros((2 * r, alto, r + rz), np.uint16)
     for i, (o, m) in enumerate(indice):
-        cx, cz = divmod(i, lado)
+        cx, cz = divmod(i, nz)
         t = np.frombuffer(zlib.decompress(d[p + o:p + o + m]), "<u2").reshape(alto, 16, 16)
         W[cx * 16:cx * 16 + 16, :, cz * 16:cz * 16 + 16] = t.transpose(2, 0, 1)
-    return W, paleta, r, y0
+    return W, paleta, r, rz, y0
 
 
 # --- Cómo choca cada bloque -----------------------------------------------------------------------------
@@ -294,7 +294,7 @@ def _lejania(ini, sal, origen):
 
 class Ciudad:
     def __init__(self, archivo):
-        self.W, self.paleta, self.R, self.Y0 = leer(archivo)
+        self.W, self.paleta, self.R, self.RZ, self.Y0 = leer(archivo)
         self.meta = json.loads(Path(archivo).with_suffix(".json").read_text())
         fs = [forma(b) for b in self.paleta]
         tabla = lambda i, t: np.array([f[i] for f in fs], t)[self.W]
@@ -311,11 +311,11 @@ class Ciudad:
 
     def num(self, x, y, z):
         _, ny, nz = self.W.shape
-        return ((int(np.floor(x)) + self.R) * ny + int(np.floor(y)) - self.Y0) * nz + int(np.floor(z)) + self.R
+        return ((int(np.floor(x)) + self.R) * ny + int(np.floor(y)) - self.Y0) * nz + int(np.floor(z)) + self.RZ
 
     def pos(self, n):
         x, y, z = np.unravel_index(n, self.W.shape)
-        return int(x) - self.R, int(y) + self.Y0, int(z) - self.R
+        return int(x) - self.R, int(y) + self.Y0, int(z) - self.RZ
 
     def red(self, tipos, reves=False):
         v = np.isin(self.tipo, tipos)
@@ -323,7 +323,7 @@ class Ciudad:
         return _csr(a, b, self.W.size)
 
     def bloque(self, x, y, z):
-        return self.paleta[self.W[x + self.R, y - self.Y0, z + self.R]]
+        return self.paleta[self.W[x + self.R, y - self.Y0, z + self.RZ]]
 
 
 def grupos(c, celdas):
@@ -374,7 +374,7 @@ def comprobar(archivo):
             alto = y
             for k in range(1, e["libre"] + 1):
                 qx, qz = px + dx * k, pz + dz * k
-                sitio = [j for j in (alto + 1, alto, alto - 1) if c.F[qx + c.R, j - c.Y0, qz + c.R] >= 0]
+                sitio = [j for j in (alto + 1, alto, alto - 1) if c.F[qx + c.R, j - c.Y0, qz + c.RZ] >= 0]
                 if not sitio:
                     anotar("puertas con algo delante", f"{e['n']} {(qx, alto, qz)} {c.bloque(qx, alto, qz)}")
                     break
@@ -406,7 +406,7 @@ def comprobar(archivo):
     F3, llega3 = c.F, llega.reshape(c.W.shape)
     bajo_techo = np.flip(np.cumsum(np.flip(c.macizo, 1), 1), 1)
     for e in c.meta["edificios"]:
-        ax, bx, az, bz = e["x0"] + c.R, e["x1"] + c.R, e["z0"] + c.R, e["z1"] + c.R
+        ax, bx, az, bz = e["x0"] + c.R, e["x1"] + c.R, e["z0"] + c.RZ, e["z1"] + c.RZ
         for y in range(e["y0"] - c.Y0, e["y1"] - c.Y0 + 1):
             pie = (F3[ax:bx + 1, y, az:bz + 1] >= 0) & (llega3[ax:bx + 1, y, az:bz + 1] >= 0) & (bajo_techo[ax:bx + 1, y + 1, az:bz + 1] > 0)
             for i, k in zip(*np.nonzero(pie & ~c.macizo[ax:bx + 1, y, az:bz + 1])):
@@ -414,13 +414,13 @@ def comprobar(archivo):
                 bajo_pie = slice(max(0, y - 3), y)  # si al lado se está más abajo, esto es la parte de arriba de un mueble
                 encima_de_mueble = max(llega3[x + i, bajo_pie, z + k].max() for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 0
                 if c.macizo[x, y - 1, z] and c.macizo[x, y + 1:y + 3, z].any() and not encima_de_mueble:
-                    anotar("techos bajos dentro de un edificio", f"{e['n']} {(int(x) - c.R, y + c.Y0, int(z) - c.R)}")
+                    anotar("techos bajos dentro de un edificio", f"{e['n']} {(int(x) - c.R, y + c.Y0, int(z) - c.RZ)}")
             # Rincones sin sitio para estar de pie pegados a donde sí se está.
             hueco = c.macizo[ax:bx + 1, y - 1, az:bz + 1] & (c.cl[ax:bx + 1, y, az:bz + 1] == AIRE) & c.macizo[ax:bx + 1, y + 1, az:bz + 1]
             for i, k in zip(*np.nonzero(hueco)):
                 x, z = ax + i, az + k
                 if max(llega3[x + 1, y, z], llega3[x - 1, y, z], llega3[x, y, z + 1], llega3[x, y, z - 1]) >= 0:
-                    anotar("techos bajos dentro de un edificio", f"{e['n']} {(int(x) - c.R, y + c.Y0, int(z) - c.R)}")
+                    anotar("techos bajos dentro de un edificio", f"{e['n']} {(int(x) - c.R, y + c.Y0, int(z) - c.RZ)}")
     trepa = c.cl == TREPA
     for x, y, z in np.argwhere(trepa & ~np.roll(trepa, -1, 1)):
         n = (x * c.W.shape[1] + y) * c.W.shape[2] + z
@@ -434,7 +434,7 @@ def comprobar(archivo):
     vacio = ~c.macizo & (c.cl != AGUA)
     dentro_e = np.zeros_like(vacio)
     for e in c.meta["edificios"]:
-        dentro_e[e["x0"] + c.R:e["x1"] + c.R + 1, e["y0"] - c.Y0:e["y1"] - c.Y0 + 1, e["z0"] + c.R:e["z1"] + c.R + 1] = True
+        dentro_e[e["x0"] + c.R:e["x1"] + c.R + 1, e["y0"] - c.Y0:e["y1"] - c.Y0 + 1, e["z0"] + c.RZ:e["z1"] + c.RZ + 1] = True
     interior = vacio & dentro_e & (bajo_techo > 0)
     ve = np.zeros_like(vacio)
     for eje in (0, 1, 2):
@@ -444,10 +444,17 @@ def comprobar(archivo):
     for g in grupos(c, np.flatnonzero((c.tierra & ve).ravel())):
         anotar("tierra a la vista en un interior o en un techo", g)
 
-    # 6. Parcelas intactas.
+    # 6. Parcelas intactas: las del mundo ya creado, idénticas; las nuevas, después de ellas, llanas y vacías.
     ids = {b: i for i, b in enumerate(c.paleta)}
-    for p, (q, nombres, celdas) in zip(c.meta["parcelas"], parcelas_guardadas(), strict=True):
-        x, z, l = p["x"] + c.R, p["z"] + c.R, p["l"]
+    viejas = list(parcelas_guardadas())
+    if [p["id"] for p in c.meta["parcelas"]] != list(range(1, len(c.meta["parcelas"]) + 1)):
+        anotar("parcelas cambiadas", "los números no van seguidos")
+    for p in c.meta["parcelas"][len(viejas):]:
+        x, z, l, y = p["x"] + c.R, p["z"] + c.RZ, p["l"], p["y"] - c.Y0
+        if (c.W[x:x + l, y, z:z + l] != ids["grass_block"]).any() or c.W[x:x + l, y + 1:, z:z + l].any():
+            anotar("parcelas nuevas con algo dentro", str(p["id"]))
+    for p, (q, nombres, celdas) in zip(c.meta["parcelas"], viejas):
+        x, z, l = p["x"] + c.R, p["z"] + c.RZ, p["l"]
         if [p[k] for k in ("id", "t", "x", "y", "z", "l")] != q or (c.W[x:x + l, :, z:z + l] != np.array([ids.get(b, -1) for b in nombres])[celdas]).any():
             anotar("parcelas cambiadas", str(p["id"]))
 

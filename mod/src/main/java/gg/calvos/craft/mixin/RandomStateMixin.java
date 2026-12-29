@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import gg.calvos.craft.ciudad.Terreno;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
@@ -28,6 +29,19 @@ abstract class RandomStateMixin {
 		if (!antiguo && mar == 63) {
 			this.calvoscraft$terreno = new Terreno(router);
 		}
+	}
+
+	/** El agua subterránea calcula por su cuenta a qué altura queda el suelo. Sin esto, junto a la ciudad salen lagos colgados en el aire. */
+	@ModifyReturnValue(
+		method = "create(Lnet/minecraft/core/HolderGetter;JLnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;)Lnet/minecraft/world/level/levelgen/RandomState;",
+		at = @At("RETURN")
+	)
+	private static RandomState calvoscraft$agua(RandomState estado, HolderGetter<NormalNoise> ruidos, long semilla, NoiseGeneratorSettings ajustes) {
+		Terreno terreno = ((RandomStateMixin) (Object) estado).calvoscraft$terreno;
+		if (terreno != null) {
+			ajustes.aquifers().ifPresent(a -> terreno.cota(a.surfaceLevel()));
+		}
+		return estado;
 	}
 
 	@ModifyReturnValue(method = "getSampler", at = @At("RETURN"))

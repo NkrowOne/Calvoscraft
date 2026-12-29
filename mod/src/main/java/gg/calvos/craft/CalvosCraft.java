@@ -90,6 +90,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
+			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
@@ -154,6 +155,6 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}
 		Discord.ivy("✅ CalvosCraft está en marcha: `minecraft.calvos.gg`");
-		LOG.info("CalvosCraft listo: {} parcelas", Plano.PARCELAS.size());
+		LOG.info("CalvosCraft listo: {} parcelas", Plano.PARCELAS.stream().filter(Plano::existe).count());
 	}
 }
