@@ -1,11 +1,15 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -15,10 +19,10 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.BlockTags;
@@ -35,11 +39,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.ArmorStandItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.EndCrystalItem;
 import net.minecraft.world.item.HangingEntityItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MinecartItem;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -58,6 +67,13 @@ public final class Proteccion {
 	private static final int FRANJA = 64;
 	/** El único mueble con cajones. */
 	private static final Identifier COFRE_DE_MUEBLES = Identifier.parse("tsa:darkoak_chest");
+	/** Lo que tarda en poder repetirse el mismo aviso. */
+	private static final int REPETIR = 5 * 20;
+
+	private record Dicho(String cual, int cuando) {
+	}
+
+	private static final Map<UUID, Dicho> DICHOS = new HashMap<>();
 	private static final ClipContext.Fluid[] MIRADAS = {ClipContext.Fluid.NONE, ClipContext.Fluid.SOURCE_ONLY, ClipContext.Fluid.ANY};
 
 	private Proteccion() {
@@ -84,15 +100,46 @@ public final class Proteccion {
 		return Obra.activa(j) && Obra.suya(j, zona);
 	}
 
-	/** Alrededor de la muralla no se construye ni se rompe, para que las bases queden repartidas por el mundo. @return si no puede, y ya se lo ha dicho */
+	/** Alrededor de la muralla no se construye ni se rompe, para que las bases queden repartidas por el mundo. */
+	private static boolean enFranja(Player j, BlockPos p) {
+		return j instanceof ServerPlayer && faltan(p) > 0 && j.level().dimension() == Level.OVERWORLD && !Plano.enCiudad(p.getX(), p.getZ()) && !libre(j);
+	}
+
+	private static int faltan(BlockPos p) {
+		return Plano.MURALLA + FRANJA - Plano.radio(p.getX(), p.getZ());
+	}
+
+	/** Al ir a colocar algo. @return si está en la franja, y ya se lo ha dicho */
 	public static boolean franja(Player j, BlockPos p) {
-		int faltan = Plano.MURALLA + FRANJA - Plano.radio(p.getX(), p.getZ());
-		if (!(j instanceof ServerPlayer sp) || faltan <= 0 || j.level().dimension() != Level.OVERWORLD || Plano.enCiudad(p.getX(), p.getZ()) || libre(j)) {
+		if (!enFranja(j, p)) {
 			return false;
 		}
-		sp.sendSystemMessage(Texto.de("&fZona protegida. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " &fpara construir o romper"), true);
+		int faltan = faltan(p);
+		decir((ServerPlayer) j, "franja", "&fZona protegida. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " &fpara construir o romper");
 		reenviar(j);
 		return true;
+	}
+
+	/** Un aviso no se repite en clics seguidos; otro distinto sale al momento. */
+	private static void decir(ServerPlayer j, String cual, String texto) {
+		int ahora = CalvosCraft.servidor().getTickCount();
+		Dicho antes = DICHOS.get(j.getUUID());
+		if (antes != null && antes.cual.equals(cual) && ahora - antes.cuando < REPETIR) {
+			return;
+		}
+		DICHOS.put(j.getUUID(), new Dicho(cual, ahora));
+		j.sendSystemMessage(Texto.de(texto), true);
+	}
+
+	public static void olvidar(UUID id) {
+		DICHOS.remove(id);
+	}
+
+	/** Lo que se coloca en el mundo: bloques, cubos llenos, cuadros, soportes, barcas, vagonetas y huevos. Con otra cosa en la mano no se avisa: nadie iba a construir. */
+	private static boolean coloca(ItemStack i) {
+		Item cual = i.getItem();
+		return cual instanceof BlockItem || cual instanceof BucketItem && cual != Items.BUCKET || cual instanceof BoatItem || cual instanceof MinecartItem
+			|| cual instanceof SpawnEggItem || cual instanceof EndCrystalItem || decoracion(cual);
 	}
 
 	/** Lo que se puede quitar en la franja: tumbas y fuego. */
@@ -147,6 +194,7 @@ public final class Proteccion {
 		return zona > 0 && zona == Plano.zona(autor.getBlockX(), autor.getBlockZ()) && !(autor instanceof Enemy) && !(autor instanceof Projectile);
 	}
 
+	/** Solo al ir a colocar algo. */
 	private static void avisar(Player j, BlockPos p) {
 		if (!(j instanceof ServerPlayer sp)) {
 			return;
@@ -154,15 +202,11 @@ public final class Proteccion {
 		int zona = Plano.zona(p.getX(), p.getZ());
 		Parcelas.Titulo t = zona > 0 ? Parcelas.titulo(zona) : null;
 		String pega = zona > 0 && t == null ? Parcelas.pega(j.getUUID(), Plano.PARCELAS.get(zona - 1)) : null;
-		sp.sendSystemMessage(
-			Texto.de(
-				zona <= 0 ? "&fEsta zona es común y no se puede modificar. Construye en &e/parcela"
-					: t != null && Parcelas.puede(zona, j.getUUID()) ? "&fPara construir, abre el baúl morado de la entrada o escribe &e/creativo"
-					: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
-					: pega != null ? pega : "&aParcela libre. &fAbre su baúl morado para reclamarla."
-			),
-			true
-		);
+		String texto = zona <= 0 ? "&fEsta zona es común y no se puede modificar. Construye en &e/parcela"
+			: t != null && Parcelas.puede(zona, j.getUUID()) ? "&fPara construir, abre el baúl morado de la entrada o escribe &e/creativo"
+			: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
+			: pega != null ? pega : "&aParcela libre. &fAbre su baúl morado para reclamarla.";
+		decir(sp, texto, texto);
 	}
 
 	/** Cofres, barriles y cajas: guardan lo que se usa en modo creativo, y en supervivencia solo decoran. */
@@ -180,10 +224,7 @@ public final class Proteccion {
 	public static void registrar() {
 		PlayerBlockBreakEvents.BEFORE.register((nivel, j, pos, estado, be) -> {
 			boolean ok = puede(j, nivel, pos) && !(Obra.activa(j) && Obra.cimientos(nivel, pos));
-			if (!ok) {
-				avisar(j, pos);
-			}
-			return ok && (deTodos(estado) || !franja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
+			return ok && (deTodos(estado) || !enFranja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
 			if (j instanceof ServerPlayer sp && Miniaturas.cancelar(sp)) {
@@ -192,11 +233,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (puede(j, nivel, pos)) {
-				return deTodos(nivel.getBlockState(pos)) || !franja(j, pos) ? InteractionResult.PASS : InteractionResult.FAIL;
-			}
-			avisar(j, pos);
-			return InteractionResult.FAIL;
+			return puede(j, nivel, pos) && (deTodos(nivel.getBlockState(pos)) || !enFranja(j, pos)) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		UseBlockCallback.EVENT.register((j, nivel, mano, golpe) -> {
 			if (nivel.isClientSide()) {
@@ -239,7 +276,8 @@ public final class Proteccion {
 				return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
 			}
 			BlockState tocado = nivel.getBlockState(pos);
-			if (transforma(j.getItemInHand(mano)) && !tocado.hasBlockEntity() && !deVisita(tocado) && franja(j, pos)) {
+			if (transforma(j.getItemInHand(mano)) && !tocado.hasBlockEntity() && !deVisita(tocado) && enFranja(j, pos)) {
+				reenviar(j);
 				return InteractionResult.FAIL;
 			}
 			boolean dentro = puede(j, nivel, pos);
@@ -270,7 +308,9 @@ public final class Proteccion {
 				// Comer mirando al suelo de la ciudad.
 				return mano == InteractionHand.MAIN_HAND ? comer(j, nivel, mano) : InteractionResult.FAIL;
 			}
-			avisar(j, dentro ? vecino : pos);
+			if (coloca(enMano)) {
+				avisar(j, dentro ? vecino : pos);
+			}
 			reenviar(j);
 			return InteractionResult.FAIL;
 		});
@@ -287,13 +327,12 @@ public final class Proteccion {
 				reenviar(j); // Asomado fuera de la parcela solo se colocan bloques: nada de lanzar cosas a la calle ni a otra parcela.
 				return InteractionResult.FAIL;
 			}
-			boolean coloca = enMano.getItem() instanceof BucketItem
-				|| enMano.getItem() instanceof net.minecraft.world.item.BoatItem
-				|| enMano.getItem() instanceof net.minecraft.world.item.SpawnEggItem;
-			if (!coloca) {
+			if (!(enMano.getItem() instanceof BucketItem || enMano.getItem() instanceof BoatItem || enMano.getItem() instanceof SpawnEggItem)) {
 				return InteractionResult.PASS;
 			}
-			avisar(j, j.blockPosition());
+			if (coloca(enMano)) {
+				avisar(j, j.blockPosition());
+			}
 			reenviar(j);
 			return InteractionResult.FAIL;
 		});
@@ -341,11 +380,7 @@ public final class Proteccion {
 					return InteractionResult.PASS;
 				}
 			}
-			if (puede(j, nivel, e.blockPosition())) {
-				return InteractionResult.PASS;
-			}
-			avisar(j, e.blockPosition());
-			return InteractionResult.FAIL;
+			return puede(j, nivel, e.blockPosition()) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		AttackEntityCallback.EVENT.register((j, nivel, mano, e, golpe) -> {
 			if (nivel.isClientSide()) {
