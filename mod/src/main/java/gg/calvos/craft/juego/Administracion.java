@@ -91,6 +91,12 @@ final class Administracion {
 			&f4. Si es correcto, pulsa &aAplicar&f. Si no, &cDescartar&f.
 
 			&7Actúa a 20 bloques a tu alrededor. El historial guarda 60 días."""},
+		new String[] {"Construir en la zona protegida", """
+			&fLa ciudad y los 64 bloques que la rodean están protegidos: nadie construye ni rompe en ellos, salvo en su parcela.
+			&e/construir &fte da permiso en cualquier lugar, también en las parcelas de otros. Escríbelo de nuevo para retirarlo.
+			&fMientras está activo, una barra en la parte superior te lo recuerda. Se desactiva al salir del servidor y al entrar en el modo creativo de una parcela.
+
+			&7Con un hacha se tala el árbol entero: agáchate para quitar un solo tronco."""},
 		new String[] {"Servidor", """
 			&eAnunciar &fmuestra un mensaje a todos los jugadores.
 			&eGuardar el mundo &fescribe en el disco lo que haya pendiente. No es una copia de seguridad: las copias se hacen desde el volumen &b/data &fdel alojamiento.
@@ -268,6 +274,7 @@ final class Administracion {
 	// ---- Menú ----
 
 	static void registrar(CommandDispatcher<CommandSourceStack> d) {
+		d.register(soloAdmin("construir").executes(c -> Comandos.con(c, (j, x) -> Construir.alternar(j))));
 		d.register(
 			soloAdmin("admin")
 				.executes(c -> Comandos.con(c, (j, x) -> inicio(j)))
@@ -404,7 +411,11 @@ final class Administracion {
 				boton("&a&lParcelas", "&7Consultar, asignar y liberar", ANCHO, orden("/admin parcelas")),
 				boton("&6&lDestrozos", "&7Ver quién ha sido y deshacerlos", ANCHO, orden("/admin destrozos")),
 				boton("&b&lServidor", "&7Anuncios, guardado y tu visibilidad", ANCHO, orden("/admin servidor")),
-				boton("&d&lGuía", "&7Cómo se usa cada opción", ANCHO * 2 + 4, orden("/admin guia"))
+				boton(
+					Construir.activo(j) ? "&c&lDejar de construir" : "&6&lConstruir libremente",
+					Construir.activo(j) ? "&7Vuelve a proteger la ciudad de tus cambios" : "&7Construye y rompe en cualquier lugar", ANCHO, orden("/construir")
+				),
+				boton("&d&lGuía", "&7Cómo se usa cada opción", ANCHO, orden("/admin guia"))
 			), null, 2
 		);
 	}

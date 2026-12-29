@@ -14,6 +14,7 @@ import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
+import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
@@ -142,6 +143,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
+			Construir.apagar(j);
 			Noria.salir(j);
 			Misiones.salir(j);
 			Bienvenida.salir(j);
