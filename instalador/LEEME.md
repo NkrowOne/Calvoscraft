@@ -18,6 +18,8 @@ Hace falta Go 1.27.5. La imagen de la web lo construye sola. Con la misma versi√
 
 **No lo cambies sin motivo.** Windows avisa ante programas que no conoce, y los reconoce por su huella. Por eso los mods no van dentro: el modpack puede cambiar y el programa sigue siendo el mismo.
 
+La cabecera y el pie de la ventana salen de las im√°genes de la web con `node instalador/recursos/dibujar.js`.
+
 ## Probarlo
 
     cd instalador && go test ./...

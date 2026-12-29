@@ -48,7 +48,7 @@ type fallo string
 
 func (f fallo) Error() string { return string(f) }
 
-const errSinLanzador = fallo("No encuentro el lanzador de Minecraft. Ábrelo una vez con tu cuenta, ciérralo y vuelve a intentarlo.")
+const errSinLanzador = fallo("No se ha encontrado el lanzador de Minecraft. Ábrelo una vez con tu cuenta, ciérralo y pulsa Reintentar.")
 
 // Instalador sabe dónde está cada cosa. Avisar recibe el texto y lo que va hecho, de 0 a 1.
 type Instalador struct {
@@ -93,14 +93,14 @@ func (i *Instalador) Instalar(ctx context.Context) error {
 		return errSinLanzador
 	}
 
-	i.Avisar("Preguntando qué hay que instalar…", 0)
+	i.Avisar("Comprobando la versión disponible…", 0)
 	var r receta
 	datos, err := i.leer(ctx, i.Web+"/descargas/instalador.json", 1<<20)
 	if err != nil {
 		return err
 	}
 	if json.Unmarshal(datos, &r) != nil || r.Formato != 1 {
-		return fallo("Este instalador se ha quedado antiguo. Baja el nuevo desde " + strings.TrimPrefix(webOficial, "https://"))
+		return fallo("Esta versión del instalador ya no es válida. Descarga la actual en " + strings.TrimPrefix(webOficial, "https://") + ".")
 	}
 
 	temporal, err := os.MkdirTemp("", "calvoscraft-")
@@ -138,7 +138,7 @@ func (i *Instalador) Instalar(ctx context.Context) error {
 	}
 
 	for i.LanzadorAbierto() {
-		i.Avisar("Cierra el lanzador de Minecraft para terminar.", 1)
+		i.Avisar("Para finalizar, cierra el lanzador de Minecraft.", 1)
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
@@ -270,7 +270,7 @@ func (i *Instalador) ponerPerfil(ruta, version string, ahora time.Time) error {
 	}
 	todo, lista, mio := map[string]json.RawMessage{}, map[string]json.RawMessage{}, map[string]any{}
 	if err := json.Unmarshal(bytes.TrimPrefix(antes, []byte("\ufeff")), &todo); err != nil {
-		return fallo("El lanzador tiene su lista de perfiles estropeada. Ábrelo, ciérralo y vuelve a intentarlo.")
+		return fallo("La lista de perfiles del lanzador está dañada. Ábrelo, ciérralo y pulsa Reintentar.")
 	}
 	if p, hay := todo["profiles"]; hay {
 		if err := json.Unmarshal(p, &lista); err != nil {
@@ -350,7 +350,7 @@ func (i *Instalador) bajar(ctx context.Context, direccion, destino, sha string) 
 			if err != nil {
 				return errDeRed(err)
 			}
-			return fallo(filepath.Base(destino) + " no ha llegado bien, así que no lo he instalado. Vuelve a intentarlo en un rato.")
+			return fallo(filepath.Base(destino) + " no ha superado la verificación y no se ha instalado. Inténtalo de nuevo más tarde.")
 		}
 		select {
 		case <-ctx.Done():
@@ -396,7 +396,7 @@ func errDeRed(err error) error {
 	if errors.As(err, &ruta) || errors.Is(err, context.Canceled) {
 		return err
 	}
-	return fallo("No puedo descargar. Comprueba tu conexión y vuelve a intentarlo.")
+	return fallo("No se ha podido completar la descarga. Comprueba la conexión a internet y pulsa Reintentar.")
 }
 
 // pedir abre una descarga. Si pasa mucho rato sin llegar nada, la corta.
@@ -449,7 +449,7 @@ func (c contador) Write(b []byte) (int, error) {
 func (i *Instalador) sumar(n int64) {
 	hecho, total := i.bajado.Add(n), i.total.Load()
 	if total > 0 {
-		i.Avisar(fmt.Sprintf("Descargando… %d de %d MB", hecho/1e6, total/1e6), float64(hecho)/float64(total))
+		i.Avisar(fmt.Sprintf("Descargando componentes: %d de %d MB", hecho/1e6, total/1e6), float64(hecho)/float64(total))
 	}
 }
 
@@ -498,7 +498,7 @@ func escribir(ruta string, datos []byte) error {
 func mover(de, a string) error {
 	if err := os.Rename(de, a); err != nil {
 		os.Remove(de)
-		return fallo("No puedo cambiar " + filepath.Base(a) + ". Cierra Minecraft y vuelve a intentarlo.")
+		return fallo("No se puede actualizar " + filepath.Base(a) + " porque está en uso. Cierra Minecraft y pulsa Reintentar.")
 	}
 	return nil
 }
@@ -518,5 +518,5 @@ func mensaje(err error) string {
 	if errors.As(err, &f) {
 		return string(f)
 	}
-	return "Algo ha fallado: " + err.Error()
+	return "Se ha producido un error: " + err.Error()
 }
