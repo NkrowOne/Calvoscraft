@@ -173,7 +173,7 @@ def disfraces():
 
 # --- Muestra -----------------------------------------------------------------------------------
 
-def muestra(modelos, archivo, vueltas=(0, 1), tam=520):
+def muestra(modelos, archivo, vueltas=(0,), tam=900):
     """Dibujo de comprobación, hecho con la misma geometría de Bedrock que se entrega."""
     import numpy as np
 

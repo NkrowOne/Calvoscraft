@@ -41,9 +41,16 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 - No se ven: la noria, la avioneta ni el velo de color de los portales.
 - Los muebles de mods salen como bloques normales parecidos: una silla es una escalera; un armario, un barril (`Muebles.java`). Al acercarse por primera vez, una línea en el chat cuenta que en Java se ven completos; como mucho una por semana.
+- La tumba es una lápida con corona, velas y flores, con el nombre y el tiempo flotando encima. Cuando deja de estar protegida y la puede abrir cualquiera, sale agrietada y con las velas apagadas. En Java sigue siendo la cabeza del jugador.
 - Ivy y los vecinos salen como personajes normales, con ropa de sus colores y su nombre encima. La zona de juego de Ivy no se ve. Lo que dicen sale también sobre la barra de objetos.
 - El logo sale en letras, y las ventanas como formularios de Bedrock.
 - El chat de voz y los gestos de los mods no funcionan en Bedrock.
+
+## Gráficos propios para Bedrock
+
+- `servidor/bedrock/` es el paquete que Geyser reparte al entrar (unos 40 KB). Al construir la imagen, `despliegue/empaquetar_bedrock.py` lo comprime y le pone una versión que sale del contenido: si algo cambia, los móviles lo descargan de nuevo.
+- La lápida se dibuja con `python3 herramientas/generar_tumba.py`, que también escribe `config/Geyser-Fabric/custom_mappings/tumbas.json`.
+- El servidor le manda a Bedrock un bloque de órdenes, que nadie puede conseguir, y Geyser lo cambia por la lápida (`Tumbas.java`). Por eso un bloque de órdenes de verdad también se vería como una lápida desde Bedrock.
 
 ## Versiones
 
