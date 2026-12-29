@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** La orden /construir: un administrador construye y rompe en cualquier lugar mientras la tiene activada. Se apaga al salir del servidor. */
 public final class Construir {
-	/** Quien la tiene activada, con la barra que se lo recuerda. */
+	/** Quien la tiene activada, con el texto que se lo recuerda. */
 	private static final Map<UUID, ServerBossEvent> ACTIVOS = new HashMap<>();
 
 	private Construir() {
@@ -38,8 +38,9 @@ public final class Construir {
 		if (Obra.activa(j)) {
 			Obra.alternar(j); // Lo creado en la parcela no sale de ella: primero recupera su inventario.
 		}
-		Component aviso = Texto.de("&6Construcción libre activada &8· &fDesactívala con &e/construir");
-		ServerBossEvent barra = new ServerBossEvent(UUID.randomUUID(), aviso, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
+		Component aviso = Texto.de("&6Construcción libre activada");
+		// La barra azul es transparente en el paquete de recursos: solo se ve el texto.
+		ServerBossEvent barra = new ServerBossEvent(UUID.randomUUID(), aviso, BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
 		barra.addPlayer(j);
 		ACTIVOS.put(j.getUUID(), barra);
 		j.sendSystemMessage(Texto.de("&aPuedes construir y romper en cualquier lugar"), true);

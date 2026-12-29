@@ -94,7 +94,7 @@ final class Administracion {
 		new String[] {"Construir en la zona protegida", """
 			&fLa ciudad y los 64 bloques que la rodean están protegidos: nadie construye ni rompe en ellos, salvo en su parcela.
 			&e/construir &fte da permiso en cualquier lugar, también en las parcelas de otros. Escríbelo de nuevo para retirarlo.
-			&fMientras está activo, una barra en la parte superior te lo recuerda. Se desactiva al salir del servidor y al entrar en el modo creativo de una parcela.
+			&fMientras está activo, un texto en la parte superior te lo recuerda. Se desactiva al salir del servidor y al entrar en el modo creativo de una parcela.
 
 			&7Con un hacha se tala el árbol entero: agáchate para quitar un solo tronco."""},
 		new String[] {"Servidor", """
