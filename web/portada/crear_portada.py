@@ -64,7 +64,7 @@ def leer_ciudad():
     p, paleta = 20, []
     for _ in range(n):
         (largo,) = struct.unpack(">H", d[p : p + 2])
-        paleta.append(d[p + 2 : p + 2 + largo].decode().split(":", 1)[1])
+        paleta.append(d[p + 2 : p + 2 + largo].decode().removeprefix("minecraft:"))
         p += 2 + largo
     lado = 2 * radio // 16
     indice = [struct.unpack(">II", d[p + 8 * i : p + 8 * i + 8]) for i in range(lado * lado)]

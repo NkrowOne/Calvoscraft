@@ -39,21 +39,30 @@ La cabecera y el pie de la ventana salen de las imágenes de la web con `node in
 
 Con `-web http://127.0.0.1:8080` usa una web local. En Wine funciona la ventana completa.
 
-## El aviso de Windows
+## Firma
 
 Sin firma, al abrirlo sale «Windows protegió su PC»: hay que pulsar «Más información» y «Ejecutar de todas formas». Donde esté activado el Control inteligente de aplicaciones de Windows 11 puede no abrirse; ahí queda Prism o Modrinth.
 
-Firmarlo pone nombre al programa y ayuda a que Windows se fíe, pero **ninguna firma quita el aviso el primer día**: hacen falta semanas y cientos de descargas. Opciones, a diciembre de 2026:
+La firma dice quién lo ha hecho y suma confianza entre versiones, pero **ninguna quita el aviso el primer día**: hacen falta semanas y cientos de descargas. Opciones, a diciembre de 2026:
 
-| Opción | Precio | Para quién |
-|---|---|---|
-| [SignPath Foundation](https://signpath.org/terms) | Gratis | Proyectos con licencia libre, ya publicados y conocidos. Pueden decir que no. Firma a nombre de SignPath |
-| [Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) | 49 € | Particulares con un proyecto de código abierto. Firma a nombre de la persona |
-| [Azure Artifact Signing](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options) | Unos 10 $ al mes | Empresas de la UE. Particulares, solo en EE. UU. y Canadá |
-| Certificado OV normal | 150 a 300 $ al año | Cualquiera |
-| Certificado EV | Más de 400 $ al año | No compensa: ya no se salta el aviso |
+| Opción | Precio | Nombre que se ve | Para quién |
+|---|---|---|---|
+| [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart) | Unos 10 $ al mes | El de la empresa | Empresas de la UE. Un particular español no puede |
+| [Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) | 49 € | «Open Source Developer» y el nombre real de la persona | Particulares. Piden DNI, un recibo a su nombre y una web pública del proyecto que los relacione. No vale para programas de pago |
+| [SignPath Foundation](https://signpath.org/terms) | Gratis | SignPath Foundation | Proyectos con licencia libre y algo de recorrido. Pueden decir que no |
+| [Certum Standard](https://shop.certum.eu/standard-code-signing-in-the-cloud.html) | Desde 209 € al año | El de la persona o empresa | Cualquiera |
 
-Para SignPath o Certum, antes habría que ponerle una licencia libre al repositorio.
+Un certificado EV cuesta más y ya no se salta el aviso. Certum Open Source y SignPath son para código libre, y este repositorio aún no tiene licencia.
+
+### Cuando haya certificado
+
+La firma se guarda en `instalador/firma.pem`: no es secreta y solo encaja con este programa exacto. La clave nunca va al repositorio.
+
+1. Descarga el programa de la web y fírmalo con el certificado, **con sello de tiempo** (así sigue valiendo cuando caduque). Con SignTool en Windows: `signtool sign /n "Nombre del certificado" /fd sha256 /tr http://time.certum.pl /td sha256 CalvosCraft.exe`
+2. Saca la firma: `osslsigncode extract-signature -pem -in CalvosCraft.exe -out instalador/firma.pem`
+3. Sube `firma.pem` y despliega. La imagen construye el programa, le pone la firma y comprueba que encaja; la web cambia sola el texto del aviso.
+
+Si el código del programa cambia, la construcción se para y pide volver a firmar o borrar `firma.pem`.
 
 ## Mac y Linux
 

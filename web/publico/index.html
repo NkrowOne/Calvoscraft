@@ -78,7 +78,7 @@
       </li>
       <li>
         <div class="mc llegada" aria-hidden="true">
-          <img src="/img/ivy.png" alt="" width="16" height="32">
+          <img src="/img/ivy.webp" alt="" width="566" height="1143">
           <span>¡Bienvenido! Tengo un regalo para ti.</span>
         </div>
         <h3>Busca a Ivy</h3>
@@ -168,12 +168,12 @@
 
 <section id="ivy">
   <div class="ancho">
-    <img class="retrato" src="/img/ivy.png" alt="Ivy, la anfitriona, con el pelo verde" width="16" height="32" loading="lazy">
+    <img class="retrato" src="/img/ivy.webp" alt="Ivy, la anfitriona, con su melena verde, sudadera lila y cascos al cuello" width="566" height="1143" loading="lazy">
     <div class="charla">
       <h2>Ivy te da un regalo cada día</h2>
       <p>Si vienes días seguidos, mejora. El séptimo es el bueno.</p>
       <ol class="racha" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
-      <p>También contesta en el chat. Es la única de la ciudad con pelo, y no presume.</p>
+      <p>También contesta en el chat. Siempre la acompaña Nube, su gato blanco.</p>
     </div>
   </div>
 </section>
@@ -188,7 +188,7 @@
     </div>
     <img class="maquina" src="/img/calvomatica.webp" alt="La Calvomática: una cabeza calva gigante con gafas de sol, la calva de cristal llena de cápsulas y la lengua fuera" width="1100" height="1100" loading="lazy">
     <div class="maniqui" aria-hidden="true">
-      <img class="cuerpo" id="cuerpo" src="/img/vecino-0.png" alt="" width="16" height="32" loading="lazy">
+      <img class="cuerpo" id="cuerpo" src="/img/maniqui.webp" alt="" width="240" height="460" loading="lazy">
       <img class="gorro" id="gorro" src="/img/gorro-peine.webp" alt="" width="160" height="160" loading="lazy">
     </div>
   </div>
@@ -244,7 +244,7 @@
         </li>
         <li>
           <div class="dibujo d-aviso" aria-hidden="true"><b>Windows protegió su PC</b><u>Más información</u><i>Ejecutar de todas formas</i></div>
-          <b>Acepta el aviso de Windows.</b> Aparece porque el programa aún no tiene firma digital. Pulsa «Más información» y «Ejecutar de todas formas».
+          <b>Acepta el aviso de Windows.</b> <!--si:sin-firma-->Aparece porque el programa aún no tiene firma digital.<!--fin:sin-firma--><!--si:firmado-->Puede salir mientras el programa sea nuevo, aunque lleva firma digital.<!--fin:firmado--> Pulsa «Más información» y «Ejecutar de todas formas».
         </li>
         <li>
           <div class="dibujo d-jugar" aria-hidden="true"><span>Instalar</span><span>Jugar</span></div>
@@ -312,9 +312,18 @@
       <h2>¿Te atascas? Pregunta en Discord</h2>
       <a class="boton oro grande" href="{{DISCORD}}">Entrar al Discord</a>
     </div>
-    <div class="paseo" aria-hidden="true">
-      <img src="/img/vecino-1.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-2.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-3.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-4.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-5.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-6.png" alt="" width="16" height="32" loading="lazy"><img src="/img/vecino-7.png" alt="" width="16" height="32" loading="lazy">
-    </div>
+    <ul class="paseo" aria-label="Algunos vecinos de la ciudad">
+      <li><img src="/img/vecino-anselmo.webp" alt="" width="240" height="460" loading="lazy">Don Anselmo</li>
+      <li><img src="/img/vecino-candela.webp" alt="" width="240" height="460" loading="lazy">Candela Miga</li>
+      <li><img src="/img/vecino-chema.webp" alt="" width="240" height="460" loading="lazy">Chema el Cartero</li>
+      <li><img src="/img/vecino-lucia.webp" alt="" width="240" height="460" loading="lazy">Lucía Cráter</li>
+      <li><img src="/img/vecino-berto.webp" alt="" width="240" height="460" loading="lazy">Berto Papel de Plata</li>
+      <li><img src="/img/vecino-maruja.webp" alt="" width="240" height="460" loading="lazy">Maruja Tijeras</li>
+      <li><img src="/img/vecino-fermin.webp" alt="" width="240" height="460" loading="lazy">Fermín Anzuelo</li>
+      <li><img src="/img/vecino-remedios.webp" alt="" width="240" height="460" loading="lazy">Remedios Brote</li>
+      <li><img src="/img/vecino-gus.webp" alt="" width="240" height="460" loading="lazy">Gus Bemol</li>
+      <li><img src="/img/vecino-tono.webp" alt="" width="240" height="460" loading="lazy">Toño Espuma</li>
+    </ul>
     <div class="firma">
       <a class="calvos" href="https://calvos.gg"><img src="/img/calvos.webp" alt="" width="256" height="256" loading="lazy"><span>Calvos Inc.</span></a>
       <p class="legal">CalvosCraft no es un producto oficial de Minecraft ni está aprobado por Mojang o Microsoft, ni asociado con ellos.</p>

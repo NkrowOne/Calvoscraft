@@ -94,6 +94,7 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
   assert.ok(!html.includes('Bedrock'));
   assert.ok(html.includes('/descargas/P-9.mrpack'));
   assert.ok(html.includes('/descargas/I.exe'));
+  assert.ok(html.includes('aún no tiene firma digital') && !html.includes('aunque lleva firma'));
   assert.ok(html.includes('prismlauncher://import?url=https%3A%2F%2Fweb.es%2Fdescargas%2FP-9.mrpack'));
   assert.ok(html.includes('id="estado" role="status" hidden'), 'el estado no se enseña hasta saberlo');
   assert.equal(html.split('Alojado por').length, 2, 'el crédito va una sola vez');

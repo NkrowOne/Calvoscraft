@@ -9,11 +9,12 @@ RUN for i in 1 2 3 4; do sh ./gradlew build --no-daemon -q && exit 0; sleep $((i
 
 # 2. Instalador de Windows. Go va con versión exacta para que el archivo salga siempre idéntico: Windows se fía más
 #    de un programa que ya conoce, así que no conviene cambiarlo sin motivo.
-FROM golang:1.27.5-alpine AS instalador
+FROM golang:1.27.5 AS instalador
 WORKDIR /instalador
 COPY instalador/go.mod instalador/go.sum ./
 RUN go mod download
 COPY instalador/ ./
+RUN if [ -f firma.pem ]; then apt-get update && apt-get install -y --no-install-recommends osslsigncode; fi
 RUN go test ./... && sh construir.sh /CalvosCraft.exe
 
 # 3. Modpack y fotos ligeras. No se guarda ningún mod de terceros: solo su dirección y su huella.
