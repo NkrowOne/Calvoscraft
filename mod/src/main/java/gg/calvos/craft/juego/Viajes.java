@@ -43,7 +43,7 @@ public final class Viajes {
 	}
 
 	private static void decir(ServerPlayer j, String texto) {
-		j.sendSystemMessage(Texto.de(texto), true);
+		j.sendSystemMessage(Avisos.alerta(texto), true);
 	}
 
 	/** Hace el viaje ya, o tras la espera si se está fuera de la ciudad. */

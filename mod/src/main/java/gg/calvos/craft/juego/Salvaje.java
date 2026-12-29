@@ -98,7 +98,7 @@ public final class Salvaje {
 	}
 
 	private static void decir(ServerPlayer j, String texto) {
-		j.sendSystemMessage(Texto.de(texto), true);
+		j.sendSystemMessage(Avisos.alerta(texto), true);
 	}
 
 	/** Prueba sitios hasta dar con uno donde se pueda pisar, y lleva allí al jugador. */

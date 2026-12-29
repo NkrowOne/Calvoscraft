@@ -2,7 +2,9 @@ package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import gg.calvos.craft.juego.Avisos;
 import gg.calvos.craft.juego.Obra;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.util.Prediction;
@@ -13,6 +15,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -38,6 +41,12 @@ abstract class ServerPlayerMixin {
 	@Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At("RETURN"))
 	private void calvoscraft$alLlegar(TeleportTransition viaje, CallbackInfoReturnable<ServerPlayer> cir) {
 		Obra.revisar((ServerPlayer) (Object) this);
+	}
+
+	/** Lo que sale encima de la barra de objetos, con la letra a su tamaño. */
+	@ModifyVariable(method = "sendSystemMessage(Lnet/minecraft/network/chat/Component;Z)V", at = @At("HEAD"), argsOnly = true)
+	private Component calvoscraft$tamano(Component mensaje, Component mismo, boolean encima) {
+		return encima ? Avisos.ajustar((ServerPlayer) (Object) this, mensaje) : mensaje;
 	}
 
 	/** La barca o el caballo con el que alguien se fue estando en una parcela sigue siendo suyo al volver. */

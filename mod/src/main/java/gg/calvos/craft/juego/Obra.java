@@ -276,7 +276,7 @@ public final class Obra {
 			salir(j);
 		} else if (lleva % 20 == 0) {
 			// Una línea pequeña y un toque suave al empezar: ni tapa la vista ni interrumpe a quien construye.
-			j.sendSystemMessage(Texto.de("&fVuelve a tu parcela · Supervivencia en &e" + (GRACIA - lleva) / 20 + " s"), true);
+			j.sendSystemMessage(Avisos.alerta("&fVuelve a tu parcela · Supervivencia en &e" + (GRACIA - lleva) / 20 + " s"), true);
 			if (lleva == 0) {
 				j.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_HAT, SoundSource.PLAYERS, j.getX(), j.getY(), j.getZ(), 0.5F, 1.2F, 0));
 			}

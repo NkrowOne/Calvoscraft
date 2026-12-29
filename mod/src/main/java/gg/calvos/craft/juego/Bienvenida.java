@@ -194,7 +194,7 @@ public final class Bienvenida {
 		Parcelas.recordar(j.getUUID(), nombre);
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre)));
+		j.connection.send(new ClientboundSetSubtitleTextPacket(Avisos.informa(j, Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre))));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));
 		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa.
 		// La palabra del final hace que la tome por un punto compartido y no la escriba en el chat; sola, dejaba una línea en blanco.
