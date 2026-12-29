@@ -43,7 +43,7 @@ LUGARES = {
 }
 ENTRADA_BARRIO = {"norte": [(0, -142)], "sur": [(0, 140)], "este": [(100, -20), (100, 20)], "oeste": [(-100, -20), (-100, 20)]}
 # Planos: centro de la base, hacia dónde miran (0 al sur, 90 al oeste, 180 al norte, 270 al este) y qué bloques ocupan de lado a lado.
-PLANOS = [((9.5, 8.5), 45), ((-7.5, -145.5), 0), ((-9.5, -256.5), 180), ((-9.5, 144.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90)]
+PLANOS = [((9.5, 8.5), 45), ((-7.5, -145.5), 0), ((7.5, -257.5), 180), ((-15.5, 142.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90)]
 
 
 class Calles:
@@ -248,6 +248,10 @@ def main():
             debajo = k.nombre(x, y - 1, z)
             if (x, z) in sitio.paseo or not sitio.quitable(k.nombre(x, y, z)) or debajo in BLANDO:
                 avisos.append(f"el plano de {(cx, cz)} choca en {(x, y, z)}: {k.nombre(x, y, z)} sobre {debajo}")
+            for d in (1, 2, 3):
+                delante = math.floor(x + 0.5 - math.sin(a) * d), math.floor(z + 0.5 + math.cos(a) * d)
+                if delante not in celdas and not sitio.libre(*delante, y + 1, y + 3):
+                    avisos.append(f"delante del plano de {(cx, cz)} hay algo que lo tapa, en {delante}")
         ocupados.update(celdas)
         carteles.append({"n": f"plano_{len(carteles) + 1}", "x": celdas[1][0], "y": y, "z": celdas[1][1], "celdas": celdas, "cx": cx if giro % 90 else sum(c[0] for c in celdas) / len(celdas) + 0.5, "cz": cz if giro % 90 else sum(c[1] for c in celdas) / len(celdas) + 0.5, "giro": giro})
     for p in parcelas.values():

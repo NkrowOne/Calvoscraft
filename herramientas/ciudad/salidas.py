@@ -1,4 +1,4 @@
-# Fragmento de ciudad.py: la salida del túnel del norte a la avenida y las dos plazas donde irán las próximas esculturas.
+# Fragmento de ciudad.py: la salida del túnel del norte a la avenida y las tres plazas donde irán las próximas esculturas.
 azar_desde(820001)
 
 # --- Salida del norte: del túnel a la avenida, a todo lo ancho y de medio en medio bloque ---------------------------------------------
@@ -11,16 +11,21 @@ for z in range(Z_CALLE + 1, -126):
         losa(x, z, h, "borde" if x in (-5, 4) else "cuarzo" if x in (-1, 0) else "claro" if (x // 2 + z // 2) % 2 else "medio")
 
 # --- Plazas de las esculturas ---------------------------------------------------------------------------------------------------
-# A los dos lados del lago del sur, delante de «Calvos.gg» y mirando a la plaza. En cada una cabe una obra de 12 x 12 y 16 de alto, con cuatro peanas.
-# Hasta que se haga, son una plaza llana sin nada encima, con la corona de la ciudad en el suelo, del derecho para quien llega de la plaza.
-G_ESC = 74
-ESCULTURAS = [(36, 67), (-36, 67)]
+# Dos, a los lados del lago del sur, delante de «Calvos.gg»; la tercera, en un jardín del Barrio Sur. Las tres miran al norte.
+# En cada una cabe una obra de 12 x 12 y 18 de alto, con cuatro peanas. Hasta que se haga, son una plaza llana sin nada encima, con la corona de la ciudad en el suelo, del derecho para quien llega de la plaza.
+ESCULTURAS = [(36, 67, 74), (-36, 67, 74), (-80, 201, 73)]  # centro y altura del suelo
+JARDIN = ESCULTURAS[2]
+# El jardín ocupa el prado que había detrás de la parcela 60: fuera la valla, la paja y los animales.
+for x in range(JARDIN[0] - 15, JARDIN[0] + 15):
+    for z in range(JARDIN[1] - 16, JARDIN[1] + 14):
+        limpiar(x, z, 18, True)
+meta["animales"] = [a for a in meta["animales"] if math.dist((a["x"], a["z"]), JARDIN[:2]) > 16]
 CORONA_SUELO = ["............", "............", "..#..##..#..", "..#..##..#..", "..##.##.##..", "..########..", "..########..", "..########..", "............", "..########..", "............", "............"]
-for cx, cz in ESCULTURAS:
+for cx, cz, G_ESC in ESCULTURAS:
     x0, x1, z0, z1 = cx - 9, cx + 8, cz - 19, cz + 8  # 18 de ancho; al norte, 10 más de frente
     lado_i = 1 if cx < 0 else -1  # hacia dónde queda el lago
     # Al otro lado del lago están el Arcade y los juguetes: el frente es más estrecho para no comerse su acera.
-    en_plaza = lambda x, z: z0 <= z <= z1 and x0 <= x <= x1 and (z >= cz - 9 or lado_i * (x + 0.5 - cx) > -2)
+    en_plaza = lambda x, z: z0 <= z <= z1 and x0 <= x <= x1 and (z >= cz - 9 or (abs(x + 0.5 - cx) < 3 if cz == JARDIN[1] else lado_i * (x + 0.5 - cx) > -2))
     # El césped de alrededor sube o baja de bloque en bloque hasta la plaza.
     for d in range(1, 7):
         for x in range(x0 - d, x1 + d + 1):
@@ -53,6 +58,8 @@ for cx, cz in ESCULTURAS:
                 L.pon(x, y, z, "air")
             L.pon(x, G_ESC, z, m)
             SUELO[idx(x, z)], ocupado[idx(x, z)] = G_ESC, True
+    if cz == JARDIN[1]:
+        continue
     # El paseo hasta el anillo de la plaza, por el lado del lago.
     xa = cx + lado_i * 5 - 2
     for z in range(z0 - 1, 24, -1):
@@ -62,3 +69,42 @@ for cx, cz in ESCULTURAS:
         h = G_ESC if z > z0 - 5 else max(G_ESC, min(round(2 * float(np.median([altura(*c) for c in fila_p]))) / 2, 75))
         for n_, (x, z) in enumerate(fila_p):
             losa(x, z, h, "borde" if n_ in (0, 3) else "claro" if (x // 2 + z // 2) % 2 else "medio")
+
+# --- El jardín de la tercera ----------------------------------------------------------------------------------------------------
+cx, cz, G_ESC = JARDIN
+# Por detrás, una senda hasta el arco que da al paseo de la muralla.
+for z in range(cz + 9, cz + 15):
+    for x in range(cx - 2, cx + 2):
+        losa(x, z, G_ESC, "borde" if x in (cx - 2, cx + 1) else "claro" if (x // 2 + z // 2) % 2 else "medio")
+# Árboles a los lados y al fondo, con las copas fuera de la plaza.
+for i, k, tipo, h, r in ((-13, -9, "roble", 9, 3.4), (12, -9, "roble", 9, 3.4), (-14, 0, "abedul", 9, 3), (13, 0, "abedul", 9, 3), (-13, 9, "roble", 10, 3.6), (12, 9, "roble", 10, 3.6), (-6, 13, "abedul", 9, 3), (5, 13, "abedul", 9, 3)):
+    if L.ver(cx + i, G_ESC, cz + k) in ("grass_block", "moss_block", "dirt"):
+        pz.arbol(L, cx + i, s(cx + i, cz + k) + 1, cz + k, tipo, h, r, rng)
+# Alrededor, un seto bajo; delante de él, amapolas, helechos y alguna piedra con musgo.
+for x in range(cx - 15, cx + 15):
+    for z in range(cz - 16, cz + 14):
+        if L.ver(x, s(x, z), z) not in ("grass_block", "moss_block") or not L.libre(x, s(x, z) + 1, z):
+            continue
+        y = s(x, z)
+        fuera = max(cx - 9 - x, x - cx - 8, cz - 9 - z, z - cz - 8)  # a cuántos bloques queda de la plaza
+        senda = min(abs(x - cx + 3), abs(x - cx - 3)) if z < cz - 9 else 9
+        if x in (cx - 15, cx + 14) or z in (cz - 16, cz + 13) and abs(x + 0.5 - cx) > 3:
+            L.pon(x, y + 1, z, pz.mezcla(rng, SETO) + HOJA)
+            continue
+        q = rng.random()
+        if (fuera == 1 or senda == 0) and q < 0.8:
+            L.pon(x, y + 1, z, "poppy" if q < 0.42 else "fern" if q < 0.6 else "oxeye_daisy" if q < 0.7 else "short_grass")
+        elif q < 0.03:
+            L.pon(x, y + 1, z, "mossy_cobblestone" if q < 0.018 else "mossy_stone_bricks")
+        elif q < 0.12:
+            L.pon(x, y, z, "moss_block")
+        elif q < 0.2:
+            L.pon(x, y + 1, z, "poppy")
+        elif q < 0.4:
+            L.pon(x, y + 1, z, "fern" if q < 0.28 else "short_grass")
+        elif q < 0.42:
+            L.pon(x, y + 1, z, "firefly_bush")
+for i, k, mira in ((-4, -13, "east"), (3, -13, "west")):
+    banco_paseo([(cx + i, cz + k), (cx + i, cz + k + 1), (cx + i, cz + k + 2)], mira)
+for i, k in ((-4, -10), (3, -10), (-4, 11), (3, 11)):
+    md.farola(L, cx + i, s(cx + i, cz + k) + 1, cz + k)
