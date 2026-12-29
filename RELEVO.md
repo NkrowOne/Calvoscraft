@@ -37,7 +37,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
 - **CalvosCraft Launcher** (repositorio `NkrowOne/CalvosCraft-Launcher`): instala el modpack que anuncia la web en `/api/launcher/manifest.json`, crea la cuenta y entra sin escribir la contraseña y con la skin elegida. El mod lee la sesión de `.calvoscraft-launcher/launch-session.json`, la borra en el acto y solo manda la contraseña a `minecraft.calvos.gg`. Si la contraseña no es correcta, el servidor avisa al mod, que no la repite en esa partida y deja escrito `launch-result.json` para que el launcher pida otra. Las skins solo se aceptan de `textures.minecraft.net`, una cada 30 segundos, y no se vuelven a pedir si el jugador ya la lleva; si fallan, se le dice. Probado de principio a fin en Linux: cuenta nueva, volver a entrar, contraseña incorrecta y otra dirección (allí no la manda).
 - **Los gráficos del servidor son obligatorios** en Java (3 MB, se cargan solos; decisión del dueño). En Bedrock no: `AbstractProviderMixin` se los manda como opcionales, porque Geyser contesta «ya los tengo» si son obligatorios y les saldrían los menús dibujados, rotos. Allí salen menús sencillos.
-- **Persistencia**: probado con la imagen completa. Se destruye el contenedor, se despliega otro sobre el mismo volumen y siguen la cuenta, la parcela, el inventario y lo construido.
+- **Persistencia**: antes de cada versión nueva se guarda una copia del volumen en `/data/copias` (`despliegue/arrancar.sh`), y `restaurar` vuelve a ella. `herramientas/pruebas/despliegue.sh` repite lo que hace Skyway y comprueba que siguen el dueño, lo construido, el cofre y las monedas. Al arrancar, el registro dice cuántas parcelas con dueño ha leído («Datos conservados»).
 - **Bedrock** con Geyser y Floodgate. Menús sencillos y muebles de mods traducidos a bloques normales; probado con un jugador simulado, no con un móvil.
 
 ## Reglas del juego
@@ -157,6 +157,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Bedrock necesita 19132 en TCP y en UDP, y la variable `IP_PUBLICA` dentro de Docker.
 - `/forceload` de muchos trozos de golpe bloquea el servidor más de un minuto y este se reinicia solo.
 - El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; como son obligatorios, no lo ve nadie. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
+- Skyway deja 30 segundos para cerrar si no se le indica otra cosa: «Gracia de parada (s)» debe valer 120. Un corte en seco no borra el dueño ni las monedas, pero sí lo construido desde el último guardado. Si ocurre, el siguiente arranque lo avisa en el registro.
+- Los datos propios se escriben con `Archivos.escribir`, que nunca deja un archivo a medias.
 - `/data` tiene que ser un volumen en Skyway. Si no lo es, sale un AVISO en el registro y se lo dice a los administradores al entrar.
 - No borrar nunca del volumen `/data/world`, `/data/EasyAuth`, `/data/mods` ni `/data/config/floodgate`.
 - Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).
