@@ -68,6 +68,9 @@ public final class Zonas {
 		MODOS.put(j.getUUID(), ahora);
 		GameType tipo = mirar ? GameType.ADVENTURE : j.gameMode();
 		j.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.CHANGE_GAME_MODE, tipo.getId()));
+		if (j.getAbilities().mayfly) {
+			j.onUpdateAbilities(); // El aviso anterior le hace olvidar que puede volar.
+		}
 	}
 
 	private static boolean construyeCerca(ServerPlayer j) {
@@ -98,7 +101,8 @@ public final class Zonas {
 				j.sendSystemMessage(Texto.de("&aParcela " + p.tamano().nombre + " libre &7· &fHaz clic en su cartel para quedártela"), true);
 			}
 		} else {
-			j.sendSystemMessage(Texto.de(t.dueno.equals(j.getUUID()) ? "&aTu parcela " + p.tamano().nombre : "&fParcela de &6" + Parcelas.nombre(t.dueno)), true);
+			String vuelo = Vuelo.queda(j.getUUID());
+			j.sendSystemMessage(Texto.de(t.dueno.equals(j.getUUID()) ? "&aTu parcela " + p.tamano().nombre + (vuelo.isEmpty() ? "" : " &7· &bVuelo: " + vuelo + ", salta dos veces") : "&fParcela de &6" + Parcelas.nombre(t.dueno)), true);
 		}
 	}
 

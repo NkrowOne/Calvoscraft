@@ -21,6 +21,7 @@
     "NoiseBasedChunkGeneratorMixin",
     "PistonStructureResolverMixin",
     "PlayerAdvancementsMixin",
+    "PlayerListAccessor",
     "PolymerBlockUtilsMixin",
     "ProjectileMixin",
     "RandomStateMixin",

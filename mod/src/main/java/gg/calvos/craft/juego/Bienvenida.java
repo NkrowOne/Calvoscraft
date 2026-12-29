@@ -129,6 +129,9 @@ public final class Bienvenida {
 			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
 		} else if (Combate.enCombate(j)) {
 			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
+		} else if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
+			j.sendSystemMessage(Texto.aviso("&fSe han vendido cosas tuyas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
+			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
 		} else if (recordarModpack(j)) {
 			return;
 		} else if (Economia.pendiente(j.getUUID())) {

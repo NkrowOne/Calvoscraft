@@ -28,9 +28,12 @@ import net.minecraft.server.dialog.action.CustomAll;
 import net.minecraft.server.dialog.action.ParsedTemplate;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
+import net.minecraft.server.dialog.body.ItemBody;
 import net.minecraft.server.dialog.body.PlainMessage;
 import net.minecraft.server.dialog.input.TextInput;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 
 /** Ventanas con botones del propio Minecraft: funcionan sin instalar nada. */
 public final class Ventanas {
@@ -118,6 +121,8 @@ public final class Ventanas {
 				boton("&aAmigos", "&7Quién puede construir contigo", 150, propia(AMIGO)),
 				boton("&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
+				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
+				boton("&eCalvomática", "&7Premios por monedas", 150, orden("/calvomatica")),
 				boton("&eGuardar casa", "&7/sethome · Marca este sitio", 150, orden("/sethome casa")),
 				boton("&eVolver a casa", "&7/home · Va al sitio marcado", 150, orden("/home casa")),
 				boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)),
@@ -128,6 +133,18 @@ public final class Ventanas {
 				}
 			),
 			boton("Cerrar", null, 100, null), 2
+		);
+	}
+
+	/** Por cuánto se pone a la venta algo en el mercado. */
+	static void precio(ServerPlayer j, ItemStack que, String error) {
+		abrir(
+			j, "&lPoner a la venta", true, DialogAction.CLOSE,
+			List.of(
+				new ItemBody(ItemStackTemplate.fromNonEmptyStack(que), Optional.of(new PlainMessage(Component.empty().append(que.getHoverName()).append(que.getCount() > 1 ? " ×" + que.getCount() : ""), 130)), true, true, 16, 16),
+				texto(error != null ? "&c" + error : "&fPrecio por todo. El mercado se queda un " + Puestos.COMISION + " %.")
+			),
+			List.of(campo("precio", "Monedas")), List.of(boton("&a&lPoner a la venta", null, 220, plantilla("mercado precio $(precio)"))), boton("Cancelar", null, 100, null), 1
 		);
 	}
 

@@ -23,11 +23,9 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.level.Level;
 
 public final class Comandos {
-	private static final int ENVIAR_DESDE = 3 * 60 * 60 * 20;
 	private static final int ENVIAR_AL_DIA = 500;
 	private static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(), b);
 
@@ -97,6 +95,11 @@ public final class Comandos {
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))
 				.then(literal("tirar").executes(c -> desdeCasa(c, (j, x) -> Calvomatica.tirar(j))))
 				.then(literal("aura").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, Comandos::aura))))
+		);
+		d.register(
+			literal("mercado")
+				.executes(c -> desdeCasa(c, (j, x) -> Mercado.ir(j)))
+				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
 		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra a ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
@@ -203,9 +206,8 @@ public final class Comandos {
 		if (id == null || id.equals(j.getUUID())) {
 			return;
 		}
-		// Sin esto, bastaría con crear cuentas nuevas, cobrar su primer regalo y pasarse las monedas.
-		if (j.getStats().getValue(Stats.CUSTOM, Stats.PLAY_TIME) < ENVIAR_DESDE) {
-			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas cuando lleves &e3 horas &fjugadas."));
+		if (!Economia.veterano(j)) {
+			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas cuando lleves &e" + Economia.HORAS + " horas &fjugadas."));
 			return;
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());

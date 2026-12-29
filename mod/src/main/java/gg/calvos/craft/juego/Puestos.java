@@ -1,0 +1,176 @@
+package gg.calvos.craft.juego;
+
+import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
+import gg.calvos.craft.CalvosCraft;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+
+/** Lo que los jugadores ponen a la venta. Quien compra paga el precio; quien vende cobra un poco menos, y esa diferencia desaparece del juego. */
+final class Puestos {
+	static final int POR_PAGINA = 27;
+	private static final int A_LA_VEZ = 5;
+	private static final int DIAS = 14;
+	private static final int PRECIO_MAXIMO = 50_000;
+	/** Lo que se queda el mercado, en tanto por ciento. */
+	static final int COMISION = 10;
+
+	/** Un objeto a la venta, tal y como se guarda. */
+	static final class Venta {
+		UUID dueno;
+		int precio;
+		long dia;
+		JsonElement objeto;
+		private transient ItemStack visto;
+	}
+
+	private record Pendiente(int hueco, ItemStack objeto) {
+	}
+
+	/** Lo que cada uno está a punto de poner a la venta, mientras decide el precio. */
+	private static final Map<UUID, Pendiente> PENDIENTES = new HashMap<>();
+
+	private Puestos() {
+	}
+
+	static void olvidar(UUID id) {
+		PENDIENTES.remove(id);
+	}
+
+	private static com.mojang.serialization.DynamicOps<JsonElement> formato() {
+		return CalvosCraft.servidor().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+	}
+
+	/** Vacío si es de un mod que ya no está: se conserva guardado, pero no se enseña. */
+	static ItemStack objeto(Venta v) {
+		if (v.visto == null) {
+			v.visto = ItemStack.CODEC.parse(formato(), v.objeto).result().orElse(ItemStack.EMPTY);
+		}
+		return v.visto;
+	}
+
+	static boolean caducada(Venta v) {
+		return Economia.hoy() - v.dia >= DIAS;
+	}
+
+	/** Las que ve este jugador: primero las suyas, para que las encuentre, y luego las más recientes. */
+	private static List<Venta> visibles(UUID quien) {
+		List<Venta> todas = Parcelas.ventas().reversed().stream().filter(v -> !objeto(v).isEmpty()).toList();
+		return java.util.stream.Stream.concat(
+			todas.stream().filter(v -> v.dueno.equals(quien)), todas.stream().filter(v -> !v.dueno.equals(quien) && !caducada(v))
+		).toList();
+	}
+
+	static boolean hay(UUID quien) {
+		return !visibles(quien).isEmpty();
+	}
+
+	static int paginas(UUID quien) {
+		return Math.max(1, (visibles(quien).size() + POR_PAGINA - 1) / POR_PAGINA);
+	}
+
+	static List<Venta> pagina(UUID quien, int n) {
+		return visibles(quien).stream().skip((long) n * POR_PAGINA).limit(POR_PAGINA).toList();
+	}
+
+	/** Por qué no puede poner nada más a la venta, o null. */
+	static String pega(ServerPlayer j) {
+		if (!Economia.veterano(j)) {
+			return "Podrás con " + Economia.HORAS + " horas jugadas.";
+		}
+		long mias = Parcelas.ventas().stream().filter(v -> v.dueno.equals(j.getUUID())).count();
+		return mias >= A_LA_VEZ ? "Solo " + A_LA_VEZ + " cosas a la vez." : null;
+	}
+
+	static void pedirPrecio(ServerPlayer j, int hueco) {
+		ItemStack i = j.getInventory().getItem(hueco);
+		if (!i.isEmpty()) {
+			PENDIENTES.put(j.getUUID(), new Pendiente(hueco, i.copy()));
+			Ventanas.precio(j, i, null);
+		}
+	}
+
+	static void poner(ServerPlayer j, String texto) {
+		Pendiente p = PENDIENTES.get(j.getUUID());
+		if (p == null) {
+			return;
+		}
+		int precio;
+		try {
+			precio = Integer.parseInt(texto.strip());
+		} catch (NumberFormatException e) {
+			precio = 0;
+		}
+		if (precio < 1 || precio > PRECIO_MAXIMO) {
+			Ventanas.precio(j, p.objeto, "Escribe un número entre 1 y " + PRECIO_MAXIMO + ".");
+			return;
+		}
+		PENDIENTES.remove(j.getUUID());
+		ItemStack ahora = j.getInventory().getItem(p.hueco);
+		if (!Proteccion.ciudad(j) || pega(j) != null || !ItemStack.matches(ahora, p.objeto)) {
+			j.sendSystemMessage(Texto.aviso("&cNo se ha podido poner a la venta. Prueba otra vez."));
+			return;
+		}
+		Venta v = new Venta();
+		v.dueno = j.getUUID();
+		v.precio = precio;
+		v.dia = Economia.hoy();
+		v.objeto = ItemStack.CODEC.encodeStart(formato(), p.objeto).getOrThrow();
+		j.getInventory().setItem(p.hueco, ItemStack.EMPTY);
+		Parcelas.ventas().add(v);
+		Parcelas.guardar();
+		Mercado.asentar(j);
+		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.0F);
+		Mercado.abrirPuestos(j, "¡Ya está a la venta!");
+	}
+
+	static String retirar(ServerPlayer j, Venta v) {
+		if (Mercado.lleno(j)) {
+			return "No te cabe nada más.";
+		}
+		if (!Parcelas.ventas().remove(v)) {
+			return "Eso ya se ha vendido.";
+		}
+		Parcelas.guardar();
+		j.getInventory().add(objeto(v).copy());
+		Mercado.asentar(j);
+		return "Aquí lo tienes de vuelta.";
+	}
+
+	static String comprar(ServerPlayer j, Venta v) {
+		// Igual que al enviar monedas: si no, bastaría con cuentas nuevas que «compren» tierra a precio de oro.
+		if (!Economia.veterano(j)) {
+			return "Podrás con " + Economia.HORAS + " horas jugadas.";
+		}
+		int falta = v.precio - Parcelas.cuenta(j.getUUID()).monedas;
+		if (falta > 0) {
+			return "Te faltan " + falta + " monedas.";
+		}
+		if (Mercado.lleno(j)) {
+			return "No te cabe nada más.";
+		}
+		if (!Parcelas.ventas().remove(v)) {
+			return "Eso ya se ha vendido.";
+		}
+		int cobra = v.precio - v.precio * COMISION / 100;
+		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(v.dueno);
+		Parcelas.pagar(j.getUUID(), v.precio);
+		Parcelas.cambiar(v.dueno, c -> {
+			c.monedas += cobra;
+			c.ventas += otro == null ? cobra : 0;
+		});
+		if (otro != null) {
+			otro.sendSystemMessage(Texto.aviso("&f" + j.getGameProfile().name() + " te ha comprado &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+" + cobra + " monedas")));
+		}
+		j.getInventory().add(objeto(v).copy());
+		Mercado.asentar(j);
+		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.2F);
+		return "-" + v.precio + " monedas. ¡Buena compra!";
+	}
+}

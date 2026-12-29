@@ -62,6 +62,13 @@ public final class Parcelas {
 		public int encargoBase;
 		public boolean encargoAvisado;
 		public boolean encargoCobrado;
+		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
+		public int vendido;
+		public long diaVenta;
+		/** Segundos de vuelo que le quedan en sus parcelas. */
+		public int vuelo;
+		/** Lo cobrado en el mercado mientras no estaba, para contárselo al volver. */
+		public int ventas;
 	}
 
 	private static final class Datos {
@@ -74,6 +81,8 @@ public final class Parcelas {
 		String espera;
 		/** Sitios del mundo salvaje ya generados (ver Salvaje). */
 		List<Long> salidas = new ArrayList<>();
+		/** Lo que hay a la venta entre jugadores, de lo más antiguo a lo más nuevo. */
+		List<Puestos.Venta> ventas = new ArrayList<>();
 	}
 
 	private static Datos datos = new Datos();
@@ -120,6 +129,10 @@ public final class Parcelas {
 		} catch (IOException e) {
 			CalvosCraft.LOG.error("No se ha podido hacer la copia diaria de las parcelas", e);
 		}
+	}
+
+	static List<Puestos.Venta> ventas() {
+		return datos.ventas;
 	}
 
 	static List<Long> salidas() {
@@ -173,7 +186,7 @@ public final class Parcelas {
 				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta es " + t.nombre + ": antes consigue la " + toca.nombre + ".";
 		}
 		int falta = t.precio - cuenta(jugador).monedas;
-		return falta > 0 ? "&fTe faltan &e" + falta + " monedas &fpara una " + t.nombre + ". Ivy te da más cada día en la plaza." : null;
+		return falta > 0 ? "&fTe faltan &e" + falta + " monedas &fpara una " + t.nombre + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
 	}
 
 	public static Plano.Parcela primeraLibre(Plano.Tamano t) {
@@ -282,6 +295,15 @@ public final class Parcelas {
 			c.enviadas = antes + n;
 			c.diaEnvio = Economia.hoy();
 		});
+	}
+
+	/** Un segundo menos de vuelo. Sin guardar: se llama a cada segundo. @return lo que queda */
+	static int gastarVuelo(UUID id) {
+		Cuenta c = datos.cuentas.get(id);
+		if (c == null || c.vuelo <= 0) {
+			return 0;
+		}
+		return --c.vuelo;
 	}
 
 	/** Cobra si hay bastante; si no, no toca nada. */

@@ -13,6 +13,7 @@ import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.IvyChat;
+import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Proteccion;
@@ -20,6 +21,7 @@ import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
+import gg.calvos.craft.juego.Vuelo;
 import gg.calvos.craft.juego.Zonas;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -89,6 +91,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Salvaje.tick(s);
 			Encargos.tick(s);
 			Zonas.tick(s);
+			Vuelo.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);
 			Bienvenida.tick(s);
@@ -100,6 +103,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar);
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
+			Vuelo.salir(j);
+			Mercado.salir(j.getUUID());
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
