@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class BucketItemMixin {
 	@Inject(method = "emptyContents", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$dondePuede(LivingEntity quien, Level nivel, BlockPos pos, BlockHitResult golpe, CallbackInfoReturnable<Boolean> cir) {
-		if (!nivel.isClientSide() && quien instanceof Player j && !Proteccion.puede(j, nivel, pos.getX(), pos.getZ())) {
+		if (!nivel.isClientSide() && quien instanceof Player j && (!Proteccion.puede(j, nivel, pos.getX(), pos.getZ()) || Proteccion.franja(j, pos))) {
 			cir.setReturnValue(false);
 		}
 	}

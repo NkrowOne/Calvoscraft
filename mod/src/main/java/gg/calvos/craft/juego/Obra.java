@@ -248,7 +248,7 @@ public final class Obra {
 			}
 			if (activa(j)) {
 				seguir(j);
-			} else if (servidor.getTickCount() % CADA == 0 && j.gameMode() == GameType.SURVIVAL && j.isAlive() && j.level().dimension() == Level.OVERWORLD && Sesion.iniciada(j)) {
+			} else if (servidor.getTickCount() % CADA == 0 && j.gameMode() == GameType.SURVIVAL && j.isAlive() && j.level().dimension() == Level.OVERWORLD && Sesion.iniciada(j) && !Construir.activo(j)) {
 				llegar(j);
 			}
 		}
@@ -394,6 +394,7 @@ public final class Obra {
 	}
 
 	private static void empezar(ServerPlayer j, Plano.Parcela p) {
+		Construir.apagar(j);
 		posar(j); // Antes de guardar su estado, o la caída lenta volvería con él al salir.
 		j.closeContainer();
 		j.inventoryMenu.removed(j); // Lo que tuviera a medio colocar vuelve al inventario.
