@@ -108,7 +108,7 @@
   <p class="entradilla">Un terreno propio dentro de la ciudad. Solo construís tú y quien tú autorices.</p>
   <ol class="lista-pasos">
     <li><b>Reclama la primera, gratis.</b> Escribe <code>/parcela</code> y recibirás una pequeña al momento.</li>
-    <li><b>Si prefieres elegirla,</b> escribe <code>/parcela libres</code>, visita la que más te guste y abre su baúl morado.</li>
+    <li><b>Si prefieres elegirla,</b> escribe <code>/parcela libres</code>, visita la que más te guste y abre su baúl morado. El número de cada una está en el <a href="#carteles">pilar</a> de su entrada.</li>
     <li><b>Amplía cuando quieras.</b> Puedes tener una de cada tamaño, en este orden:</li>
   </ol>
   <ul class="fichas tres">
@@ -148,7 +148,7 @@
   <ol class="lista-pasos">
     <li><b>Comparte tu parcela.</b> Escribe <code>/parcela amigo</code> y elige a quién añadir. Podrá construir aunque no estés conectado.</li>
     <li><b>Reuníos.</b> <code>/tpa Nombre</code> pide permiso para ir con alguien. <code>/tpahere Nombre</code> le propone venir contigo. Se acepta con <code>/tpaccept</code>.</li>
-    <li><b>Hablad en privado.</b> <code>/msg Nombre Mensaje</code> solo lo lee esa persona. Para contestar, basta con <code>/r</code> y tu respuesta.</li>
+    <li><b>Hablad en privado.</b> <code>/msg Nombre Mensaje</code> solo lo lee esa persona. <span class="solo-java">También puedes abrir el chat y hacer clic en su nombre.</span> Para contestar, basta con <code>/r</code> y tu respuesta.</li>
   </ol>
   <ul class="ordenes texto">
     <li><b>Si no está conectado</b><span>Déjale un mensaje con <code>/mail send Nombre Mensaje</code>. Lo recibirá al entrar.</span></li>
@@ -259,7 +259,7 @@
   <ul class="fichas">
     <li><b>Baúl ampliado</b><span>De 54 a 108 huecos</span><strong>2500</strong></li>
     <li><b>Entrada de tus parcelas</b><span>Seis estilos</span><strong>800 a 2500</strong></li>
-    <li><b>Título</b><span>Delante de tu nombre en el chat</span><strong>500</strong></li>
+    <li><b>Título</b><span>Junto a tu nombre en el chat</span><strong>500</strong></li>
     <li><b>La Gran Calva</b><span>Una estatua entre todos</span><strong>Desde 50</strong></li>
   </ul>
   <details class="mas" id="entradas">
@@ -276,12 +276,25 @@
   </details>
   <details class="mas" id="titulos">
     <summary><span><b>Títulos para el chat</b><small>Seis, a 500 monedas cada uno</small></span></summary>
-    <p>«Bola de billar», «Frente infinita», «Sin champú», «Bolsillo roto», «Brillo propio» y «Leyenda calva». Cada uno tiene su color. Puedes cambiarlo o quitártelo desde el mismo menú.</p>
+    <p>Se muestran junto a tu nombre cada vez que escribes:</p>
+    <p class="titulos"><img src="/img/titulo-billar.webp" alt="Bola de billar" width="348" height="64" loading="lazy"><img src="/img/titulo-frente.webp" alt="Frente infinita" width="370" height="64" loading="lazy"><img src="/img/titulo-champu.webp" alt="Sin champú" width="299" height="64" loading="lazy"><img src="/img/titulo-bolsillo.webp" alt="Bolsillo roto" width="320" height="64" loading="lazy"><img src="/img/titulo-brillo.webp" alt="Brillo propio" width="327" height="64" loading="lazy"><img src="/img/titulo-leyenda.webp" alt="Leyenda calva" width="377" height="64" loading="lazy"></p>
+    <p>Puedes cambiarlo o quitártelo desde el mismo menú.<span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span></p>
+    <p>Este otro no se vende: se consigue al aportar a la <a href="#gran-calva">Gran Calva</a>.</p>
+    <p class="titulos"><img src="/img/titulo-pelon.webp" alt="Pelón" width="171" height="64" loading="lazy"></p>
   </details>
   <details class="mas" id="gran-calva">
-    <summary><span><b>La Gran Calva</b><small>La estatua que levanta toda la ciudad</small></span></summary>
-    <p>Se construye en cinco fases. Cada una se completa con las monedas que aportan los jugadores, y puedes ver cómo crece en el barrio norte, junto a la plaza del Gran Cerezo.</p>
-    <p>Su placa muestra los nombres de las cinco personas que más han aportado. Las monedas aportadas no se devuelven.</p>
+    <summary><span><b>La Gran Calva</b><small>La estatua que levanta toda la ciudad, y sus premios</small></span></summary>
+    <p>Se construye en cinco fases. Cada una se completa con las monedas que aportan los jugadores, y puedes ver cómo crece en el barrio norte, junto a la plaza del Gran Cerezo. Las monedas aportadas no se devuelven, pero dan premios:</p>
+    <div class="parte">
+      <img src="/img/ayuda-premios.webp" alt="La Gran Calva terminada, con los nombres en su placa y la figura de un jugador con el laurel de oro" width="1120" height="630" loading="lazy">
+      <ul class="ordenes texto">
+        <li><b>500 monedas</b><span>El título «Pelón» y un casco de obra.</span></li>
+        <li><b>1500 monedas</b><span>Un bigote de oro.</span></li>
+        <li><b>Los cinco primeros</b><span>Un laurel de oro, su figura junto a la estatua y su nombre en la placa.</span></li>
+        <li><b>Los tres primeros</b><span>La estatua en miniatura, para colocarla en su parcela.</span></li>
+      </ul>
+    </div>
+    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima obra empieza una semana después.</p>
   </details>
 </article>
 
@@ -303,7 +316,7 @@
   <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un aura, recibes monedas a cambio.</p>
 </article>
 
-<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="teletransporte tp volver casa portal noria plaza spawn home">
+<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="cartel señal flecha plano barrio teletransporte tp volver casa portal noria plaza spawn home">
   <img class="foto-guia" src="/img/ayuda-viajar.webp" alt="La plaza, con los portales Tu parcela y Mundo salvaje a los lados de la fuente" width="1120" height="630" loading="lazy">
   <h2>Moverse por el servidor</h2>
   <p class="entradilla">En la plaza hay dos portales: el azul lleva a tu parcela y el verde, al mundo salvaje. También puedes viajar con comandos.</p>
@@ -316,6 +329,23 @@
     <li><code>/tpa Nombre</code><span>Pide permiso para ir hasta otro jugador. La petición caduca en un minuto.</span></li>
   </ul>
   <p class="aviso"><b>Fuera de la ciudad,</b> los viajes tardan cinco segundos. No te muevas, o se cancelarán. En combate no se puede viajar.</p>
+  <details class="mas" id="carteles">
+    <summary><span><b>Los carteles de la ciudad</b><small>Para llegar a pie a cualquier parcela</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-carteles.webp" alt="Un indicador en un cruce, con flechas hacia la plaza y hacia varias parcelas por su número" width="1120" height="630" loading="lazy">
+      <ul class="ordenes texto">
+        <li><b>Flechas</b><span>En los cruces, indican el camino más corto a la plaza, a cada barrio y a las parcelas.</span></li>
+        <li><b>Pilares</b><span>Junto a la entrada de cada parcela, muestran su número.</span></li>
+      </ul>
+    </div>
+    <div class="parte">
+      <img src="/img/ayuda-plano-ciudad.webp" alt="Un plano de la ciudad en la calle, con las parcelas numeradas, los cuatro barrios y la marca Estás aquí" width="1120" height="630" loading="lazy">
+      <ul class="ordenes texto">
+        <li><b>Planos</b><span>Hay seis repartidos por la ciudad. La marca roja «Estás aquí» señala tu posición.</span></li>
+        <li><b>Colores</b><span>El Barrio Norte es morado; el Este, verde; el Sur, naranja, y el Oeste, azul.</span></li>
+      </ul>
+    </div>
+  </details>
 </article>
 
 <article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
@@ -368,7 +398,7 @@
   <ol class="lista-pasos">
     <li><b>Date prisa.</b> La tumba está protegida 8 minutos. Después, cualquiera puede abrirla.</li>
     <li><b>Escribe <code>/tumba</code> en la ciudad.</b> Te deja cerca y el chat indica las coordenadas. Dispones de un viaje por cada muerte.</li>
-    <li class="solo-java"><b>Sigue la brújula</b> que recibes al reaparecer: señala la tumba.</li>
+    <li class="solo-java"><b>Sigue la brújula</b> que recibes al reaparecer: señala la tumba. Con el launcher, el mapa también marca el lugar cuando estás a menos de 2000 bloques.</li>
     <li><b>Recupera tus cosas.</b> <span class="solo-java">Haz clic en la tumba para abrirla o agáchate y haz clic</span><span class="solo-bedrock">Toca la tumba para abrirla o agáchate y tócala</span> para recogerlo todo a la vez.</li>
   </ol>
   <p class="aviso"><b>Dos excepciones:</b> quien te derrota en combate también puede abrir tu tumba, y <code>/tumba</code> no llega al Nether ni al End.</p>
@@ -705,6 +735,7 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/monedas">/monedas</button><span>Cuántas monedas tienes y en qué gastarlas.</span></li>
       <li><button type="button" data-copiar="/monedas enviar ">/monedas enviar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
+      <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la Gran Calva.</span></li>
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abre la Calvomática.</span></li>
       <li><button type="button" data-copiar="/calvomatica auras">/calvomatica auras</button><span>Elige o quita tu aura.</span></li>

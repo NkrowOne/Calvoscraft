@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Decide qué dice cada cartel de la ciudad y dónde se pone, y lo guarda en senales.json (ver Senales.java y generar_senales.py).
+
+  python3 senalizar.py
+
+Las flechas no se escriben a mano: se mide a pie, por las calles de la ciudad ya dibujada, cuánto se tarda desde cada cruce hasta cada parcela
+y cada lugar, y la flecha apunta hacia donde se llega antes. Por eso dibuja la ciudad dos veces: sin carteles, para medirla, y ya con ellos.
+Después hay que ejecutar generar_senales.py, que hace los modelos.
+"""
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
+
+import comprobar as C
+
+sys.path.append(str(C.AQUI.parent))
+from plano_ciudad import barrio  # noqa: E402
+
+SALIDA = C.RECURSOS / "senales.json"
+CESPED = ("grass_block", "moss_block", "dirt", "podzol", "sand", "coarse_dirt", "rooted_dirt", "farmland")
+RUMBO = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "O": (-1, 0)}
+LEJOS, LEJOS_LUGAR = 84, 115  # hasta cuántos pasos se anuncia una parcela y un lugar
+
+# Cruces con indicador, en la mitad este; en la oeste se repiten. Uno sí y uno no: así toda calle tiene uno en un extremo.
+CRUCES = [(0, -300), (100, -300), (60, -260), (140, -260), (0, -220), (100, -220), (60, -180), (140, -180), (0, -140), (100, -140), (140, -100), (100, -60), (180, -60), (140, -20),
+          (100, 20), (180, 20), (140, 60), (100, 100), (0, 140), (100, 140), (60, 180), (140, 180)]
+# Alrededor de la plaza las calles no van en cuadrícula: centro del cruce y hacia dónde sale cada una.
+PLAZA = [((0, -41), [(0, -54), (14, -40), (0, -33), (-15, -40)]), ((0, 41), [(0, 54), (14, 40), (0, 33), (-15, 40)])] + [
+    ((40 * a, 8), [(54 * a, 8), (41 * a, -4), (38 * a, 16)]) for a in (1, -1)]
+# Lo que sirve para orientarse: dónde se llega, qué se lee en la flecha, qué icono lleva y de qué color es.
+LUGARES = {
+    "plaza": ((0, 30), "Plaza", "corona", "centro"), "noria": ((-84, 58), "Noria", "noria", "oeste"), "cerezo": ((0, -262), "Gran Cerezo", "flor", "norte"),
+    "japones": ((-120, -262), "Jardín japonés", "torii", "norte"), "ajedrez": ((120, -262), "Ajedrez", "ajedrez", "norte"), "auditorio": ((-160, -222), "Auditorio", "musica", "norte"),
+    "invernadero": ((200, -222), "Invernadero", "hoja", "norte"), "futbol": ((-80, -182), "Fútbol", "balon", "norte"), "laberinto": ((200, -22), "Laberinto", None, "este"), "huerto": ((-200, 58), "Huerto", None, "oeste"),
+    "lago_o": ((-178, 14), "Lago", "ola", "oeste"), "lago_e": ((178, 14), "Lago", "ola", "este"),
+    "salida_n": ((0, -334), "Salida", "salida", "norte"), "salida_s": ((0, 214), "Salida", "salida", "sur"), "salida_e": ((214, 0), "Salida", "salida", "este"), "salida_o": ((-214, 0), "Salida", "salida", "oeste"),
+}
+ENTRADA_BARRIO = {"norte": [(0, -142)], "sur": [(0, 140)], "este": [(100, -20), (100, 20)], "oeste": [(-100, -20), (-100, 20)]}
+# Planos: centro de la base, hacia dónde miran (0 al sur, 90 al oeste, 180 al norte, 270 al este) y qué bloques ocupan de lado a lado.
+PLANOS = [((9.5, 8.5), 45), ((-7.5, -145.5), 0), ((7.5, -257.5), 180), ((-15.5, 142.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90)]
+
+
+class Calles:
+    """La ciudad vista por quien va andando, sin saltar y sin pisar parcelas ni edificios. El césped cuenta más, para que se vaya por las calles."""
+
+    def __init__(self, archivo):
+        self.c = c = C.Ciudad(archivo)
+        _, ny, nz = c.W.shape
+        fuera = np.zeros((c.W.shape[0], nz), bool)
+        for p in c.meta["parcelas"]:
+            fuera[p["x"] + c.R:p["x"] + p["l"] + c.R, p["z"] + c.RZ:p["z"] + p["l"] + c.RZ] = True
+        for e in c.meta["edificios"]:
+            fuera[e["x0"] + c.R:e["x1"] + c.R + 1, e["z0"] + c.RZ:e["z1"] + c.RZ + 1] = True
+        v = c.tipo == 0
+        de, a = c.de[v], c.a[v]
+        v = ~fuera[de // (ny * nz), de % nz] & ~fuera[a // (ny * nz), a % nz]
+        de, a = de[v], a[v]
+        self.celdas = np.flatnonzero(C._lejania(*C._csr(de, a, c.W.size), np.array([c.spawn])) >= 0)
+        num = np.full(c.W.size, -1, np.int32)
+        num[self.celdas] = np.arange(len(self.celdas))
+        v = (num[de] >= 0) & (num[a] >= 0)
+        de, a = num[de[v]], num[a[v]]
+        x, y, z = np.unravel_index(self.celdas, c.W.shape)
+        self.x, self.y, self.z = x - c.R, y + c.Y0, z - c.RZ
+        cesped = np.array([b.split("[")[0] in CESPED for b in c.paleta])[c.W.ravel()[self.celdas - nz]]
+        self.red = csr_matrix((np.where(cesped[a], 2.2, 1.0), (a, de)), (len(x), len(x)))  # del revés: cuánto falta para llegar
+        self.camino = {}
+        for i in np.flatnonzero(~cesped):
+            self.camino.setdefault((int(self.x[i]), int(self.z[i])), []).append(int(i))
+
+    def cerca(self, x, z, tope, y=None):
+        d = (self.x - x) ** 2 + (self.z - z) ** 2 + (0 if y is None else 4 * (self.y - y) ** 2)
+        i = int(d.argmin())
+        if d[i] > tope * tope:
+            raise SystemExit(f"no hay por dónde llegar a {(x, z)}")
+        return i
+
+    def en(self, x, z):
+        """Las celdas de camino de alrededor de un punto, las más bajas de cada columna."""
+        return [self.camino[x + i, z + j][0] for i in (-1, 0) for j in (-1, 0) if (x + i, z + j) in self.camino]
+
+    def nombre(self, x, y, z):
+        return self.c.bloque(x, y, z).split("[")[0]
+
+
+# --- Dónde cabe cada cartel -------------------------------------------------------------------------------------------------
+
+BLANDO = ("air", "cave_air", "light", "short_grass", "tall_grass", "fern", "bush", "large_fern", "leaf_litter", "pink_petals", "wildflowers", "firefly_bush")
+
+
+class Sitio:
+    def __init__(self, calles, ocupados):
+        self.k, self.ocupados = calles, ocupados
+        c = calles.c
+        self.dentro = {(x, z) for p in c.meta["parcelas"] for x in range(p["x"], p["x"] + p["l"]) for z in (*range(p["z"], p["z"] + 3), *range(p["z"] + p["l"] - 3, p["z"] + p["l"]))}
+        self.paseo = {(math.floor(q[0] + i), math.floor(q[-1] + j)) for r in c.meta["paseos"] for q in (r["puntos"] if isinstance(r, dict) else r) if isinstance(q, list) for i in (-0.6, 0, 0.6) for j in (-0.6, 0, 0.6)}
+
+    def suelo(self, x, z, y):
+        """A qué altura queda el pie sobre el césped o el jardín de esa columna, cerca de y, o None si ahí hay camino, agua o un mueble."""
+        k = self.k
+        if (x, z) in self.dentro or (x, z) in self.ocupados or (x, z) in k.camino or (x, z) in self.paseo:
+            return None
+        for h in (y, y + 1, y - 1):
+            seto = "leaves" in k.nombre(x, h, z) and k.nombre(x, h - 1, z) not in BLANDO
+            if (k.nombre(x, h - 1, z) in CESPED or seto) and self.quitable(k.nombre(x, h, z)):
+                return h
+        return None
+
+    @staticmethod
+    def quitable(b):
+        """Flores, hierba y setos: lo que se puede cambiar por un cartel."""
+        return b in BLANDO or b in C.SIN_CHOQUE or "leaves" in b or b in ("azalea", "flowering_azalea")
+
+    def libre(self, x, z, y0, y1):
+        return all(self.k.nombre(x, y, z) in BLANDO or self.k.nombre(x, y, z) in C.SIN_CHOQUE for y in range(y0, y1))
+
+
+# --- Qué dice cada uno --------------------------------------------------------------------------------------------------------
+
+
+def grupo(p, parcelas):
+    """Las pequeñas van de cuatro en cuatro y se anuncian juntas."""
+    if p["l"] != 14:
+        return (p["id"],)
+    i = (p["id"] - 1) // 4 * 4
+    return tuple(range(i + 1, i + 5))
+
+
+def tramos(numeros):
+    return f"{numeros[0]}-{numeros[-1]}" if len(numeros) > 1 else str(numeros[0])
+
+
+def dibujar(carteles):
+    SALIDA.write_text(json.dumps({"senales": carteles}, ensure_ascii=False, separators=(",", ":")).replace('{"n"', '\n{"n"') + "\n")
+    subprocess.run([sys.executable, C.AQUI / "ciudad.py"], check=True)
+
+
+def main():
+    dibujar([])
+    k = Calles(C.RECURSOS / "ciudad.bin")
+    parcelas = {p["id"]: p for p in k.c.meta["parcelas"]}
+    grupos = sorted({grupo(p, parcelas) for p in parcelas.values()})
+    destinos = [("p", g, [k.cerca(parcelas[i]["x"] + parcelas[i]["l"] // 2 - 1, parcelas[i]["z"] + parcelas[i]["l"] + 1, 4, parcelas[i]["y"] + 1) for i in g]) for g in grupos]
+    destinos += [("l", n, [k.cerca(*sitio, 14)]) for n, (sitio, *_) in LUGARES.items()]
+    destinos += [("b", b, [k.cerca(*s, 6) for s in sitios]) for b, sitios in ENTRADA_BARRIO.items()]
+    # A un grupo de cuatro se va contando las cuatro; a un barrio, por su entrada más cercana.
+    todos = [i for _, _, l in destinos for i in l]
+    uno = dijkstra(k.red, indices=todos)
+    faltan, i = [], 0
+    for t, _, l in destinos:
+        m = uno[i:i + len(l)]
+        faltan.append(m.min(0) if t == "b" else m.mean(0))
+        i += len(l)
+    faltan = np.stack(faltan)
+
+    ocupados, carteles, avisos = set(), [], []
+    sitio = Sitio(k, ocupados)
+
+    def hojas(centro, brazos, plaza):
+        """Las flechas de un cruce, de arriba abajo: (rumbo, barrio, partes)."""
+        aqui = faltan[:, k.en(*centro)].min(1)
+        lejos = np.stack([faltan[:, k.en(*b)].min(1) + math.dist(b, centro) for b in brazos])
+        mejor = lejos.argmin(0)
+        giro = [round(math.degrees(math.atan2(b[0] - centro[0], b[1] - centro[1]))) % 360 for b in brazos]
+        giro = [round(g / 90) * 90 % 360 if min(g % 90, 90 - g % 90) < 12 else g for g in giro]
+        salen, lugares = {}, []
+        for n in np.argsort(aqui):
+            tipo, que, _ = destinos[n]
+            if lejos[mejor[n], n] > aqui[n] + 9:
+                continue  # Ya se está ahí.
+            g = giro[mejor[n]]
+            if tipo == "p" and not plaza and aqui[n] < LEJOS:
+                salen.setdefault(g, []).append((tramos(que), barrio(parcelas[que[0]])))
+            elif tipo == "b" and plaza:
+                lugares.append((aqui[n], (g, que, [("Barrio " + que.capitalize(), None)])))
+            elif tipo == "l" and (que == "plaza" and not (plaza and aqui[n] < 16) or aqui[n] < LEJOS_LUGAR):
+                _, texto, icono, b = LUGARES[que]
+                lugares.append((-1 if que == "plaza" else aqui[n] + (200 if plaza else 0), (g, b, ([("@" + icono, b)] if icono else []) + [(texto, None)])))
+        numeros = [(g, l[0][1], [list(p) for p in l[:3]]) for g, l in salen.items()]
+        lugares.sort(key=lambda q: q[0])
+        abajo = [q for d, q in lugares if d < 0]
+        arriba = [q for d, q in lugares if d >= 0][:5 - len(abajo) - len(numeros)]
+        # Se reparten para que dos seguidas no apunten al mismo lado.
+        orden, quedan = [], arriba + numeros
+        while quedan:
+            q = next((q for q in quedan if not orden or q[0] != orden[-1][0]), quedan[0])
+            quedan.remove(q)
+            orden.append(q)
+        return orden + abajo
+
+    def poste(centro, brazos, plaza=False):
+        cx, cz = centro
+        y = int(k.y[k.en(cx, cz)[0]])
+        h = hojas(centro, brazos, plaza)
+        alto = 3 + math.ceil(len(h) / 2)
+        mejor = None
+        anillo = [(i, j) for i in range(-9, 9) for j in range(-9, 9)]
+        for i, j in anillo:
+            x, z = cx + i, cz + j
+            pie = sitio.suelo(x, z, y)
+            if pie is None or not sitio.libre(x, z, pie + 1, pie + alto + 1):
+                continue
+            if any(abs(x + 0.5 - q["x"] - q["l"] / 2) < 4.5 and 0 <= z - q["z"] - q["l"] < 4 for q in parcelas.values()):
+                continue  # Taparía el pórtico de esa parcela.
+            # Que se vea desde la calle y que ninguna flecha se meta en un árbol, en un seto alto o en una farola.
+            pega = 0
+            for g, *_ in h:
+                ux, uz = math.sin(math.radians(g)), math.cos(math.radians(g))
+                pega += sum(not sitio.libre(math.floor(x + 0.5 + ux * t), math.floor(z + 0.5 + uz * t), pie + 2, pie + alto) for t in (0.9, 1.6))
+            calle = min(math.dist((x, z), q) for q in ((x + a, z + b) for a in range(-4, 5) for b in range(-4, 5)) if q in k.camino) if any((x + a, z + b) in k.camino for a in range(-4, 5) for b in range(-4, 5)) else 9
+            nota = pega * 6 + max(0, calle - 1) * 3 + math.dist((i + 0.5, j + 0.5), (0, 0)) + (i < 0) * 0.1 + abs(pie - y) * 3
+            if mejor is None or nota < mejor[0]:
+                mejor = (nota, x, pie, z, pega)
+        if not mejor:
+            avisos.append(f"sin sitio para el indicador de {centro}")
+            return
+        _, x, pie, z, pega = mejor
+        if pega:
+            avisos.append(f"el indicador de {centro}, en {(x, pie, z)}, tiene {pega} choques")
+        ocupados.add((x, z))
+        carteles.append({"n": f"flechas_{len([q for q in carteles if q['n'].startswith('flechas')]) + 1}", "x": x, "y": pie, "z": z, "hojas": h})
+
+    def pilar(p):
+        ux, uy, uz = p["x"] + p["l"] // 2, p["y"] + 1, p["z"] + p["l"]
+        for dx, dz in ((-5, 1), (-4, 1), (4, 1), (5, 1), (-5, 0), (-4, 0), (-6, 1), (5, 0), (6, 1), (-6, 0), (6, 0)):
+            x, z = ux + dx, uz + dz
+            pie = sitio.suelo(x, z, uy)
+            if pie is not None and sitio.libre(x, z, pie + 1, pie + 3):
+                ocupados.add((x, z))
+                carteles.append({"n": f"hito_{p['id']}", "x": x, "y": pie, "z": z, "numero": str(p["id"]), "barrio": barrio(p)})
+                return
+        avisos.append(f"sin sitio para el número de la parcela {p['id']}")
+
+    for (cx, cz), giro in PLANOS:
+        # El panel mide tres bloques y medio: de lado a lado ocupa cuatro, o tres en diagonal.
+        a = math.radians(giro)
+        lx, lz = math.cos(a), math.sin(a)
+        celdas = sorted({(math.floor(cx + lx * t), math.floor(cz + lz * t)) for t in ((-1.41, 0, 1.41) if giro % 90 else (-1.5, -0.5, 0.5, 1.5))}) if giro % 90 else sorted({(math.floor(cx + lx * t), math.floor(cz + lz * t)) for t in (-2, -1, 0, 1)})
+        ys = [k.y[i] for i in np.flatnonzero((abs(k.x - cx) < 4) & (abs(k.z - cz) < 4))]
+        y = int(np.median(ys))
+        for x, z in celdas:
+            debajo = k.nombre(x, y - 1, z)
+            if (x, z) in sitio.paseo or not sitio.quitable(k.nombre(x, y, z)) or debajo in BLANDO:
+                avisos.append(f"el plano de {(cx, cz)} choca en {(x, y, z)}: {k.nombre(x, y, z)} sobre {debajo}")
+            for d in (1, 2, 3):
+                delante = math.floor(x + 0.5 - math.sin(a) * d), math.floor(z + 0.5 + math.cos(a) * d)
+                if delante not in celdas and not sitio.libre(*delante, y + 1, y + 3):
+                    avisos.append(f"delante del plano de {(cx, cz)} hay algo que lo tapa, en {delante}")
+        ocupados.update(celdas)
+        carteles.append({"n": f"plano_{len(carteles) + 1}", "x": celdas[1][0], "y": y, "z": celdas[1][1], "celdas": celdas, "cx": cx if giro % 90 else sum(c[0] for c in celdas) / len(celdas) + 0.5, "cz": cz if giro % 90 else sum(c[1] for c in celdas) / len(celdas) + 0.5, "giro": giro})
+    for p in parcelas.values():
+        pilar(p)
+    for x, z in CRUCES:
+        for s in (1, -1) if x else (1,):
+            centro = (s * x, z)
+            brazos = [(s * x + ux * 11, z + uz * 11) for ux, uz in RUMBO.values() if all(k.en(s * x + ux * t, z + uz * t) for t in (4, 7, 11))]
+            poste(centro, brazos)
+    for centro, brazos in PLAZA:
+        poste(centro, [b for b in brazos if k.en(*b)], True)
+    dibujar(carteles)
+    for a in avisos:
+        print("AVISO:", a)
+    return carteles
+
+
+if __name__ == "__main__":
+    for q in main():
+        if "hojas" in q:
+            print(q["n"], (q["x"], q["y"], q["z"]))
+            for g, b, partes in q["hojas"]:
+                print("   ", {0: "S", 90: "E", 180: "N", 270: "O"}.get(g, g), b, " ".join(t for t, _ in partes))
+        elif "giro" in q:
+            print(q)

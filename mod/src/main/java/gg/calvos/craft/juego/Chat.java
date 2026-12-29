@@ -1,0 +1,129 @@
+package gg.calvos.craft.juego;
+
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Vecinos;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.ObjectContents;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.chat.contents.objects.PlayerSprite;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.component.ResolvableProfile;
+
+/**
+ * Cómo se ve cada línea del chat: la cara de quien habla, su título, su nombre y lo que dice; en los avisos, un icono delante.
+ * Los dibujos salen de herramientas/generar_chat.py. Quien no tiene los gráficos del servidor, como en Bedrock, ve el texto de reserva.
+ */
+public final class Chat {
+	private static final FontDescription LETRA = letra("chat"), GRUESA = letra("chat_nombre");
+	/** El color de nombre que pone Solstice a quien no tiene un cargo (customname, en config.conf). */
+	private static final TextColor COMUN = TextColor.fromRgb(0x6CEAFF);
+	/** Un color para cada jugador: así se sigue una conversación de un vistazo. */
+	private static final int[] NOMBRES = {0x7FD8FF, 0xFFB86B, 0x9BE88C, 0xFF9EC4, 0xC9A8FF, 0xFFE07A, 0x7EE8D0, 0xFF9A8A};
+	/** Los colores de Minecraft, demasiado vivos sobre el paisaje, en el tono de los menús. */
+	private static final Map<TextColor, TextColor> TONOS = Map.of(
+		TextColor.YELLOW, TextColor.fromRgb(0xFFD76A), TextColor.GOLD, TextColor.fromRgb(0xFFB84D), TextColor.GREEN, TextColor.fromRgb(0x7CEBA0),
+		TextColor.AQUA, TextColor.fromRgb(0x7FD8FF), TextColor.RED, TextColor.fromRgb(0xFF8F8F), TextColor.LIGHT_PURPLE, TextColor.fromRgb(0xF0A6FF),
+		TextColor.GRAY, TextColor.fromRgb(0xB4BED6), TextColor.DARK_GRAY, TextColor.fromRgb(0x8C97B4)
+	);
+
+	/** Los últimos en aparecer en el chat, del más antiguo al más reciente, y su color. */
+	private static final Map<String, Integer> RECIENTES = new LinkedHashMap<>(16, 0.75F, true);
+
+	private Chat() {
+	}
+
+	private static FontDescription letra(String cual) {
+		return new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, cual));
+	}
+
+	/** El color depende del nombre, pero dos jugadores de una misma conversación nunca comparten el suyo. */
+	private static synchronized int color(String nombre) {
+		if (!RECIENTES.containsKey(nombre) && RECIENTES.size() == NOMBRES.length) {
+			RECIENTES.remove(RECIENTES.keySet().iterator().next());
+		}
+		return RECIENTES.computeIfAbsent(nombre, n -> {
+			int i = Math.floorMod(n.hashCode(), NOMBRES.length);
+			while (RECIENTES.containsValue(NOMBRES[i])) {
+				i = (i + 1) % NOMBRES.length;
+			}
+			return NOMBRES[i];
+		});
+	}
+
+	static MutableComponent habla(Component cara, Component titulo, Component nombre, Component texto) {
+		return Component.translatableWithFallback("calvoscraft.chat.habla", "%2$s%3$s §7»§r %4$s", cara, titulo, nombre, texto);
+	}
+
+	/** Lo que dice Ivy o un vecino. */
+	public static MutableComponent vecino(String quien, String frase) {
+		boolean ivy = quien.equals("ivy");
+		return habla(Component.translatableWithFallback("calvoscraft.cara." + quien, ""), Component.empty(), Component.literal(ivy ? "Ivy" : Vecinos.nombre(quien)).withColor(ivy ? 0xE79BFF : 0xFFD76A), Texto.de("&f" + frase));
+	}
+
+	public static MutableComponent jugador(ServerPlayer j, Component texto) {
+		return habla(cara(j), Caprichos.titulo(j.getUUID()), nombre(j), Component.empty().withColor(0xFFFFFF).append(texto));
+	}
+
+	/** Un icono y un espacio. @param reserva lo que ve quien no tiene los gráficos */
+	static MutableComponent icono(String cual, String reserva) {
+		return Component.translatableWithFallback("calvoscraft.icono." + cual, reserva);
+	}
+
+	static Component cara(ServerPlayer j) {
+		return Component.translatableWithFallback("calvoscraft.cara", "",
+			MutableComponent.create(new ObjectContents(new PlayerSprite(ResolvableProfile.createResolved(j.getGameProfile()), true), Optional.of(Component.empty()))));
+	}
+
+	static Component nombre(ServerPlayer j) {
+		return j.getDisplayName().copy().withStyle(s -> s.withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
+	}
+
+	/** Todo lo que llega al chat pasa por aquí: quien escribe un mensaje no tiene que hacer nada. */
+	public static Component ajustar(ServerPlayer j, Component mensaje) {
+		// La señal de Xaero's Minimap (Bienvenida.java) no es un mensaje: no se toca.
+		if (!PaqueteRecursos.tiene(j) || mensaje.getString().startsWith("§f§a§i§r")) {
+			return mensaje;
+		}
+		return Component.empty().withStyle(s -> s.withFont(LETRA)).append(vestir(mensaje));
+	}
+
+	private static MutableComponent vestir(Component c) {
+		MutableComponent m = c.plainCopy();
+		if (c.getContents() instanceof TranslatableContents t && t.getArgs().length > 0) {
+			Object[] partes = Arrays.stream(t.getArgs()).map(a -> a instanceof Component x ? vestir(x) : a).toArray();
+			if (t.getKey().startsWith("calvoscraft.chat.")) {
+				// La segunda y la tercera son los nombres.
+				for (int i = 1; i <= 2; i++) {
+					partes[i] = Component.empty().withStyle(s -> s.withFont(GRUESA)).append((Component) partes[i]);
+				}
+			}
+			m = MutableComponent.create(new TranslatableContents(t.getKey(), t.getFallback(), partes));
+		}
+		Style s = c.getStyle();
+		if (s.isBold()) {
+			// Con la negrita de siempre, el juego dibuja cada letra dos veces y se emborrona.
+			s = s.withBold(null).withFont(GRUESA);
+		}
+		if (COMUN.equals(s.getColor())) {
+			s = s.withColor(color(c.getString())).withFont(GRUESA);
+		} else if (s.getColor() != null) {
+			s = s.withColor(TONOS.getOrDefault(s.getColor(), s.getColor()));
+		}
+		m.setStyle(s);
+		for (Component h : c.getSiblings()) {
+			m.append(vestir(h));
+		}
+		return m;
+	}
+}

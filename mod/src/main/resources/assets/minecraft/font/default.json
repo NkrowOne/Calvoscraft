@@ -72,6 +72,87 @@
       "chars": [
         "\ue00b"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/iconos.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue020\ue021\ue022\ue023\ue024\ue025\ue026\ue027"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/caras.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue040\ue041\ue042\ue043\ue044\ue045\ue046\ue047\ue048\ue049\ue04a\ue04b\ue04c\ue04d\ue04e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_billar.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue060"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_frente.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue061"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_champu.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue062"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_bolsillo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue063"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_brillo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue064"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_leyenda.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue065"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_pelon.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue066"
+      ]
     }
   ]
 }

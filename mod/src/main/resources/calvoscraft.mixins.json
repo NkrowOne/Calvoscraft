@@ -3,10 +3,16 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "JadeClientMixin",
+    "AbstractWaypointRenderProviderMixin",
+    "WaypointWorldRendererMixin",
+    "GuiWaypointContainersMixin",
     "ScreenHelperMixin",
     "LoadingOverlayMixin",
-    "TitleScreenAccessor"
+    "TitleScreenAccessor",
+    "WailaConfigGeneralMixin",
+    "ModNameProviderMixin",
+    "ModIdHelperMixin",
+    "RecipeBookmarkElementMixin"
   ],
   "server": [
     "AbstractProviderMixin",
@@ -32,6 +38,9 @@
     "FireBlockMixin",
     "FishingHookMixin",
     "FlowingFluidMixin",
+    "GameModeCommandMixin",
+    "GraveModelHandlerMixin",
+    "ItemDisplayElementMixin",
     "ItemEntityMixin",
     "LavaFluidMixin",
     "LevelMixin",

@@ -67,6 +67,7 @@ En `publico/img/`, el principio del nombre dice qué es cada una:
 | `carga` | El fondo de «Instalación automática, actualizaciones automáticas», con forma de pantalla de carga: 1920 × 1200, y 1200 × 750 la que acaba en `-media` |
 | `v-` y `cara-` | Los vecinos, de cuerpo entero y de cerca |
 | `ayuda-` | Las fotos de la guía |
+| `titulo-` | Los títulos del chat, dibujados con `etiqueta()` de `herramientas/generar_chat.py` al doble de tamaño (`P = 64`) |
 
 Son montajes con la ciudad, los vecinos y el launcher reales. Si cambia el aspecto del launcher, hay que repetir `pantalla-`, `paso-`, `compartir` y las de la guía en las que aparece: `ayuda-launcher`, `ayuda-launcher-dentro`, `ayuda-skins`, `ayuda-extras`, `ayuda-paisajes` y `ayuda-ajustes`.
 

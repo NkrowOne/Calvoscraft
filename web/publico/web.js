@@ -72,7 +72,7 @@ const PASE = ['jugar', 'skins', 'preparando', 'noche'];
 const dato = (texto) => crear('span', 'dato', texto);
 const servidor = (nombre, detalle) => {
   const icono = new Image(64, 64), titulo = crear('strong', '', 'CalvosCraft');
-  icono.src = '/img/icono-64.png';
+  icono.src = '/img/icono.png';
   icono.alt = '';
   return crear('div', 'fila', icono, crear('span', '', titulo, detalle), nombre);
 };

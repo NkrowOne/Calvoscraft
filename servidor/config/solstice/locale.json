@@ -403,7 +403,7 @@
     },
     "solstice.tell": {
       "playerNotFound": "<red>No se ha encontrado a <yellow>${targetPlayer}</yellow>.</red>",
-      "message": "<gold>[</gold>${sourcePlayer} <gray>→</gray> ${targetPlayer}<gold>]</gold> ${message}",
+      "message": "<lang_fallback:'calvoscraft.chat.privado':'§6[§r%2$s §7→§r %3$s§6]§r %4$s':\"<lang_fallback:'calvoscraft.icono.privado':''>\":'${sourcePlayer}':'${targetPlayer}':'<white>${message}</white>'>",
       "noLastSenderReply": "<red>No hay ningún mensaje al que responder.</red>",
       "messageSpy": "👁 <gray>[${sourcePlayer} → ${targetPlayer}] ${message}</gray>",
       "you": "<gray><i>Tú</i></gray>"

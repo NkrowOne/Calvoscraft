@@ -107,6 +107,8 @@ summary::-webkit-details-marker { display: none; }
 .mas > :not(summary) { margin: 1.3rem 1.3rem 0; }
 .mas > :last-child { margin-bottom: 1.5rem; }
 .mas > p { max-width: 47rem; }
+.titulos { display: flex; flex-wrap: wrap; gap: .6rem .7rem; }
+.titulos img { width: auto; height: 1.75rem; }
 .mas > .cotejo { max-width: 42rem; margin: 1.8rem 1.8rem 0; }
 .mas > .ordenes { margin-inline: .3rem; }
 .parte { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); align-items: center; gap: 1.4rem 2rem; }

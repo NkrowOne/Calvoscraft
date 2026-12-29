@@ -201,7 +201,7 @@ public final class Ventanas {
 
 	private static String saldo(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		return "&fTienes &e&l" + c.monedas + " monedas" + (c.fichas > 0 ? " &fy &d&l" + c.fichas + (c.fichas == 1 ? " tirada gratis" : " tiradas gratis") : "");
+		return "&fTienes &e&l" + Texto.numero(c.monedas) + " monedas" + (c.fichas > 0 ? " &fy &d&l" + c.fichas + (c.fichas == 1 ? " tirada gratis" : " tiradas gratis") : "");
 	}
 
 	private static String medida(Plano.Tamano t) {
@@ -218,9 +218,9 @@ public final class Ventanas {
 		String nota = "&fYa tienes las tres parcelas.";
 		if (falta != null) {
 			int resta = falta.precio - Parcelas.cuenta(j.getUUID()).monedas;
-			String precio = falta.precio == 0 ? "gratis" : falta.precio + " monedas";
+			String precio = falta.precio == 0 ? "gratis" : Texto.numero(falta.precio) + " monedas";
 			nota = resta > 0
-				? "&fSiguiente: &e" + falta.nombre + " de " + medida(falta) + "&f, " + precio + ". Te faltan &e" + resta + "&f."
+				? "&fSiguiente: &e" + falta.nombre + " de " + medida(falta) + "&f, " + precio + ". Te faltan &e" + Texto.numero(resta) + "&f."
 				: "&fPuedes reclamar una &a" + falta.nombre + "&f de " + medida(falta) + ": " + precio + ".";
 			if (resta <= 0) {
 				botones.add(boton("&e&lElegir mi parcela " + falta.nombre, "&7Quedan " + Parcelas.libres(falta) + " libres", 230, orden("/parcela libres")));
@@ -259,7 +259,7 @@ public final class Ventanas {
 		if (t == null) {
 			String pega = Parcelas.pega(j.getUUID(), p);
 			if (pega == null) {
-				botones.add(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e" + p.tamano().precio + " monedas"), null, 220, orden("/parcela quedarme " + p.id())));
+				botones.add(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e" + Texto.numero(p.tamano().precio) + " monedas"), null, 220, orden("/parcela quedarme " + p.id())));
 			}
 			que += "\n" + (pega != null ? pega : p.tamano().precio == 0 ? "&aEs gratuita." : saldo(j));
 		} else if (t.dueno.equals(j.getUUID())) {

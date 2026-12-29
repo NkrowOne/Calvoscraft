@@ -23,15 +23,21 @@ def girar(p, giro):
     return x, y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
 
 
-for archivo in sorted(CARPETA.glob("*.json")):
+def colocar(archivo, mano=1):
+    """«mano» reduce o amplía el objeto cuando el propio jugador lo ve en su mano."""
     modelo = json.loads(archivo.read_text())
     puntos = [tuple(v - 8 for v in p) for e in modelo["elements"] for p in itertools.product(*zip(e["from"], e["to"]))]
     modelo["display"] = {}
     for vista, (giro, lado) in VISTAS.items():
         vistos = [girar(p, giro) for p in puntos]
         menor, mayor = [min(c) for c in zip(*vistos)], [max(c) for c in zip(*vistos)]
-        escala = lado / max(mayor[0] - menor[0], mayor[1] - menor[1])
+        escala = (mano if vista.startswith("first") else 1) * lado / max(mayor[0] - menor[0], mayor[1] - menor[1])
         modelo["display"][vista] = {
             "rotation": list(giro), "translation": [round(-(a + b) / 2 * escala, 2) for a, b in zip(menor, mayor)], "scale": [round(escala, 3)] * 3,
         }
     archivo.write_text(json.dumps(modelo, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+if __name__ == "__main__":
+    for archivo in sorted(CARPETA.glob("*.json")):
+        colocar(archivo)

@@ -5,6 +5,7 @@ import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Baul;
@@ -20,11 +21,13 @@ import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Mercado;
+import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Rehechos;
 import gg.calvos.craft.juego.Rotulos;
 import gg.calvos.craft.juego.Salvaje;
@@ -84,6 +87,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		BaulMorado.registrar();
 		Entradas.registrar();
 		GranCalva.registrar();
+		Miniaturas.registrar();
+		Senales.registrar();
 		Rehechos.registrar();
 		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
 			Rotulos.registrar();
@@ -124,6 +129,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Misiones.tick(s);
 			Zonas.tick(s);
 			Obra.tick(s);
+			Miniaturas.tick(s);
+			Recompensas.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);
 			Voz.tick(s);
@@ -140,6 +147,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.LEAVE.register(j -> {
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
+			Miniaturas.salir(j.getUUID());
+			Recompensas.retratar(j);
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
