@@ -194,7 +194,7 @@ public final class Comandos {
 		j.sendSystemMessage(
 			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fConstruye hacia arriba y hacia abajo. Vuelve con &e/parcela")
 		);
-		Discord.ivy("🏠 **" + nombre + "** se ha quedado una parcela " + p.tamano().nombre);
+		Discord.ivy("🏠 **" + nombre + "** ha reclamado una parcela " + p.tamano().nombre);
 	}
 
 	private static void enviar(ServerPlayer j, CommandContext<CommandSourceStack> c) {
@@ -210,7 +210,7 @@ public final class Comandos {
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
 		if (hoy + n > ENVIAR_AL_DIA) {
-			j.sendSystemMessage(Texto.aviso("&fComo mucho &e" + ENVIAR_AL_DIA + " monedas &fal día. Hoy te quedan &e" + (ENVIAR_AL_DIA - hoy) + "&f."));
+			j.sendSystemMessage(Texto.aviso("&fPuedes enviar hasta &e" + ENVIAR_AL_DIA + " monedas &fal día. Hoy te quedan &e" + (ENVIAR_AL_DIA - hoy) + "&f."));
 			return;
 		}
 		if (!Parcelas.pagar(j.getUUID(), n)) {
@@ -233,7 +233,7 @@ public final class Comandos {
 	private static int regalar(CommandContext<CommandSourceStack> c) {
 		UUID id = Parcelas.buscar(StringArgumentType.getString(c, "jugador"));
 		if (id == null) {
-			c.getSource().sendFailure(Texto.de("&cNo conozco a ese jugador."));
+			c.getSource().sendFailure(Texto.de("&cNo se encuentra a ese jugador."));
 			return 0;
 		}
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
@@ -246,10 +246,10 @@ public final class Comandos {
 		String cual = StringArgumentType.getString(c, "cual");
 		if (cual.equals("ninguna")) {
 			Parcelas.cambiar(j.getUUID(), q -> q.aura = null);
-			j.sendSystemMessage(Texto.de("&7Aura apagada"), true);
+			j.sendSystemMessage(Texto.de("&7Aura desactivada"), true);
 		} else if (Parcelas.cuenta(j.getUUID()).auras.contains(cual)) {
 			Parcelas.cambiar(j.getUUID(), q -> q.aura = cual);
-			j.sendSystemMessage(Texto.de("&aAura puesta: &f" + Premios.aura(cual).nombre()), true);
+			j.sendSystemMessage(Texto.de("&aAura activada: &f" + Premios.aura(cual).nombre()), true);
 		}
 	}
 
@@ -268,7 +268,7 @@ public final class Comandos {
 		String nombre = StringArgumentType.getString(c, "jugador");
 		UUID id = Parcelas.buscar(nombre);
 		if (id == null) {
-			j.sendSystemMessage(Texto.aviso("&cNo conozco a &f" + nombre + "&c. Tiene que haber entrado al menos una vez."));
+			j.sendSystemMessage(Texto.aviso("&cNo se encuentra a &f" + nombre + "&c. Debe haber entrado al menos una vez."));
 		}
 		return id;
 	}
@@ -297,7 +297,7 @@ public final class Comandos {
 		}
 		String nombre = Parcelas.nombre(id);
 		if (id.equals(j.getUUID())) {
-			j.sendSystemMessage(Texto.aviso("&eTú ya mandas en lo tuyo."));
+			j.sendSystemMessage(Texto.aviso("&eYa puedes construir en tus propias parcelas."));
 		} else if (poner) {
 			Parcelas.ponerAmigo(j.getUUID(), id);
 			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo."));

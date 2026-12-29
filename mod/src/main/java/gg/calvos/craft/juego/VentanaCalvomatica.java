@@ -84,7 +84,7 @@ final class VentanaCalvomatica {
 		mostrar(
 			j, "&6&l¿Cómo funciona?",
 			List.of(
-				lineas(con("item/gold_ingot", "&eMonedas: &fIvy te da cada día en &b/menu"), con("item/name_tag", "&eUna tirada: &f" + Calvomatica.PRECIO + " monedas o una tirada gratis")),
+				lineas(con("item/gold_ingot", "&eMonedas: &fIvy te da cada día en la plaza"), con("item/name_tag", "&eUna tirada: &f" + Calvomatica.PRECIO + " monedas o una tirada gratis")),
 				cuerpo(Texto.de(porcentaje(r[0]) + "    " + porcentaje(r[1]) + "\n" + porcentaje(r[2]) + "    " + porcentaje(r[3]))),
 				lineas(con("item/nether_star", "&6Ultrarraro &fseguro cada " + Calvomatica.SEGURO + " tiradas. Te quedan &6" + (Calvomatica.SEGURO - c.sinOro)), con("item/ender_pearl", "&eAura repetida: &fte devuelve " + repetidas + " &fmonedas")),
 				cuerpo(Texto.de("&7El premio se decide al pulsar, con esas probabilidades.\n&7Agáchate para saltarte el giro. Aquí no vale dinero real."))

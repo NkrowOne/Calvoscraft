@@ -187,7 +187,7 @@ public final class MenuIvy {
 				),
 				x -> this.irse(Ventanas::parcelas)
 			);
-			this.boton(33, 3, 2, icono(Items.GOLDEN_APPLE, "&c&lCúrame", "&7Vida y hambre a tope", "&7Cada 5 minutos"), x -> this.contestar(MenuIvy::curar));
+			this.boton(33, 3, 2, icono(Items.GOLDEN_APPLE, "&c&lCúrame", "&7Recupera vida y hambre", "&7Cada 5 minutos"), x -> this.contestar(MenuIvy::curar));
 			this.boton(45, 3, 1, icono(Items.ENDER_PEARL, "&b&lMundo salvaje", "&7Un sitio al azar para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar));
 			this.boton(48, 3, 1, icono(Items.IRON_SWORD, "&6&lCazacalvas", "&7Quién ha dejado sin pelo a más gente"), x -> this.irse(Ventanas::calvas));
 			this.boton(51, 3, 1, icono(Items.BOOK, "&d&lAyuda", "&7Todo lo que puedes hacer"), x -> this.irse(Ventanas::ayuda));
@@ -285,7 +285,7 @@ public final class MenuIvy {
 
 	/** Ivy no atiende por el móvil: hay que ir a verla. */
 	static void deLejos(ServerPlayer j) {
-		var texto = Texto.de("&d&lIvy &7» &fEn persona mejor: estoy en la plaza.");
+		var texto = Texto.de("&d&lIvy &7» &fTe atiendo en persona, en la plaza.");
 		j.sendSystemMessage(Proteccion.ciudad(j) ? texto : texto.append(" ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Cinco segundos sin moverte")));
 	}
 
@@ -293,10 +293,10 @@ public final class MenuIvy {
 		int ahora = CalvosCraft.servidor().getTickCount();
 		int falta = CURA.getOrDefault(j.getUUID(), 0) - ahora;
 		if (falta > 0) {
-			return "Te curé hace nada. En " + (falta / 1200 + 1) + " min.";
+			return "Ya te he curado. Vuelve en " + (falta / 1200 + 1) + " min.";
 		}
 		if (j.getHealth() >= j.getMaxHealth() && !j.getFoodData().needsFood()) {
-			return "Pero si estás perfecto.";
+			return "Tu salud ya está completa.";
 		}
 		CURA.put(j.getUUID(), ahora + ESPERA_CURA);
 		j.setHealth(j.getMaxHealth());
@@ -304,6 +304,6 @@ public final class MenuIvy {
 		j.getFoodData().setSaturation(10);
 		j.clearFire();
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
-		return "Como nuevo. El pelo, ni idea.";
+		return "Listo, ya estás recuperado.";
 	}
 }

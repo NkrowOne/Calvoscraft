@@ -23,7 +23,7 @@ abstract class CommandsMixin {
 		String raiz = (texto.startsWith("/") ? texto.substring(1) : texto).split(" ", 2)[0];
 		raiz = raiz.substring(raiz.indexOf(':') + 1);
 		if (Combate.prohibido(j, raiz)) {
-			j.sendSystemMessage(Texto.aviso("&cEstás en combate. Da la cara o corre, pero sin comandos."));
+			j.sendSystemMessage(Texto.aviso("&cEstás en combate: no puedes usar comandos."));
 			ci.cancel();
 		} else if (Viajes.atender(j, raiz)) {
 			ci.cancel();

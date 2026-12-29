@@ -126,7 +126,7 @@ public final class Bienvenida {
 		} else if (recordarModpack(j)) {
 			return;
 		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&d&lIvy &7» &fTengo tu regalo de hoy. Pásate por la plaza."));
+			j.sendSystemMessage(Texto.de("&d&lIvy &7» &fTengo tu regalo de hoy. Te espero en la plaza."));
 		}
 	}
 
@@ -183,7 +183,7 @@ public final class Bienvenida {
 		Parcelas.recordar(j.getUUID(), nombre);
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fOtra vez por aquí, &b" + nombre)));
+		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));
 		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa. A los demás les dejaría una línea en blanco en el chat.
 		if (ServerPlayNetworking.getSendable(j).stream().anyMatch(canal -> canal.getNamespace().startsWith("xaero"))) {
@@ -205,6 +205,6 @@ public final class Bienvenida {
 			}
 		}
 		LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LOGO, nuevo));
-		Discord.ivy((nuevo ? "🆕 **" + nombre + "** ha entrado por primera vez. Un calvo más" : "🟢 **" + nombre + "** ha entrado"));
+		Discord.ivy((nuevo ? "🆕 **" + nombre + "** ha entrado por primera vez" : "🟢 **" + nombre + "** ha entrado"));
 	}
 }
