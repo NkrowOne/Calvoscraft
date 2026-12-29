@@ -24,6 +24,8 @@ TINTES = {
 }
 LIBRETA = 0xCE703E
 FINO = 6
+#: Altura de la primera línea de lo que hay que hacer y cuánto baja cada una.
+FILA, SALTO = 80.4, 9.4
 LETRAS = [*map(chr, range(32, 127)), *"áéíóúüñÁÉÍÓÚÜÑ¡¿·×«»…"]
 
 
@@ -63,9 +65,9 @@ def monedero():
 def tarjetas():
     """Lo fijo de una misión: la tarjeta de lo que pide y la de lo que falta."""
     l = Lienzo(4, 34, 168, 72)
-    l.caja(5, 34.5, 166, 33, 6, CARTA)
-    l.caja(5, 70, 166, 35.5, 6, CARTA2)
-    l.caja(5.8, 70.8, 164.4, 33.9, 5.3, CARTA)
+    l.caja(5, 34.5, 166, 38.5, 6, CARTA)
+    l.caja(5, 75, 166, 30.5, 6, CARTA2)
+    l.caja(5.8, 75.8, 164.4, 28.9, 5.3, CARTA)
     return l.lista()
 
 
@@ -81,7 +83,7 @@ def capitulos(n):
 
 
 def marca(fila, estado):
-    y = 76.9 + 11 * fila
+    y = FILA + SALTO * fila
     l = Lienzo(9, round(y) - 4, 9, 8)
     if estado == 0:
         l.disco(13.2, y, 2.6, LINEA)
@@ -241,7 +243,7 @@ def main():
     trozos["capitulos"] = [h.en(n, 120) for n in range(6)]
     trozos["marcas"] = []
     for f in range(3):
-        h = Hoja(f"marca{f}", [marca(f, s) for s in range(3)], round(76.9 + 11 * f) - 4, letras, prov)
+        h = Hoja(f"marca{f}", [marca(f, s) for s in range(3)], round(FILA + SALTO * f) - 4, letras, prov)
         trozos["marcas"].append([h.en(s, 9) for s in range(3)])
     h = Hoja("ojo", [ojo(n) for n in range(3)], 18, letras, prov)
     trozos["ojo"] = [h.en(n, 150) for n in range(3)]
@@ -270,9 +272,9 @@ def main():
     # Lo que avanza cada letra en el juego, que redondea a sextos de píxel: con tantos textos seguidos, medir a ojo los descolocaría.
     medidas = {}
     for nombre, tam, y in (
-        ("monedas", 8, 11.3), ("nombre", 8.6, 12), ("grande", 13, 13), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("titulo", 8.6, 45), ("texto0", 6.4, 55.6), ("texto1", 6.4, 63.4),
-        ("fila0", 6.4, 79.2), ("fila1", 6.4, 90.2), ("fila2", 6.4, 101.2), ("boton", 8, 118.3), ("pago", 7, 118.4), ("opcion0", 7, 82.6), ("opcion1", 7, 100.6), ("opcion2", 7, 118.6),
-        ("texto2", 6.4, 71.2), ("cobro", 8.6, 97.4), ("cobro0", 6.4, 96.6), ("cobro1", 6, 104.4),
+        ("monedas", 8, 11.3), ("nombre", 8.6, 12), ("grande", 13, 13), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("titulo", 8.6, 45), ("texto0", 6.4, 54.4), ("texto1", 6.4, 61.7),
+        *((f"fila{i}", 6.4, round(FILA + 2.3 + SALTO * i, 1)) for i in range(3)), ("boton", 8, 118.3), ("pago", 6, 118.1), ("opcion0", 7, 82.6), ("opcion1", 7, 100.6), ("opcion2", 7, 118.6),
+        ("texto2", 6.4, 69), ("texto3", 6.4, 76.3), ("cobro", 8.6, 97.4), ("cobro0", 6.4, 96.6), ("cobro1", 6, 104.4),
         ("activa", 7.2, 114), ("objetivo", 6, 121.6),
     ):
         (fuentes / f"mision_{nombre}.json").write_text(json.dumps({"providers": [

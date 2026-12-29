@@ -9,14 +9,14 @@
 	"vecinos": {
 		"paco": {
 			"corto": "Paco",
-			"premio": "Destello",
-			"ofrece": "Acércate, que esto requiere brillo y discreción.",
-			"espera": "Sin prisa. La cera buena también necesita reposo.",
-			"lista": "Se te ve radiante. Eso es que lo tienes.",
+			"premio": "Destello para la calva",
+			"ofrece": "Quiero fabricar la mejor cera para calvas. ¿Me echas una mano?",
+			"espera": "Tómate tu tiempo. Yo, para frotar, nunca tengo prisa.",
+			"lista": "¡Estupendo! Da gusto trabajar con gente que cumple.",
 			"capitulos": [
 				{
-					"titulo": "Cabeza despejada",
-					"pide": "Solo confío secretos a cabezas despejadas. Quítate el casco y pasea un poco.",
+					"titulo": "Un paseo sin casco",
+					"pide": "Solo le cuento mi secreto a quien no le da vergüenza ir con la cabeza al aire. Quítate el casco y pasea 300 metros.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -29,66 +29,66 @@
 				},
 				{
 					"titulo": "La libreta del abuelo",
-					"pide": "Mi abuelo escondió su libreta donde ningún calvo miraría: el Museo del Peine.",
+					"pide": "Mi abuelo escondió la libreta con la receta de su cera. Empieza a buscarla en el Museo del Peine, que es donde nadie entra.",
 					"pasos": [
 						{
 							"tipo": "visita",
 							"que": "Busca en el Museo del Peine",
 							"sitio": "MUSEO DEL PEINE",
-							"dice": "Hay una nota: «Frío, frío. Busca donde los libros duermen de pie»."
+							"dice": "En el museo hay una nota del abuelo de Paco: «Aquí no está, listillo. Prueba en la librería»."
 						},
 						{
 							"tipo": "visita",
-							"que": "Busca donde duermen los libros",
+							"que": "Busca la libreta en la librería",
 							"sitio": "LIBRERÍA",
-							"dice": "¡La libreta estaba aquí! Huele a cera y a café."
+							"dice": "Has encontrado la libreta del abuelo de Paco. Estaba detrás de un libro que nadie ha abierto: «Peinados para el verano»."
 						}
 					]
 				},
 				{
-					"titulo": "Miel de la buena",
-					"pide": "La receta lleva miel. Alguien en esta ciudad tiene que saber de miel.",
+					"titulo": "En busca de miel",
+					"pide": "La receta de la cera lleva miel y no sé de dónde sacarla. Pregunta a Candela y después a Fermín.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "candela",
 							"que": "Pregunta a Candela por la miel",
-							"dice": "¿Miel? Llévale mejor un pan. Cura más disgustos de los que parece."
+							"dice": "¿Miel? Se me ha acabado. Paco viene mucho a por miel, y yo ya no pregunto para qué. Prueba con Fermín."
 						},
 						{
 							"tipo": "habla",
 							"con": "fermin",
-							"que": "Pregunta también a Fermín",
-							"dice": "¿Miel? Solo tengo lombrices. No las recomiendo para la cabeza."
+							"que": "Pregunta a Fermín por la miel",
+							"dice": "En la fuente no hay miel. Hay abejas en el mundo salvaje, pero no les gusta que les toquen el panal. Como a cualquiera."
 						}
 					]
 				},
 				{
-					"titulo": "La mancha misteriosa",
-					"pide": "He olido la mancha de la receta doce veces. Ayúdame antes de que me maree.",
+					"titulo": "La mancha de la receta",
+					"pide": "Hay una mancha encima del último ingrediente de la receta. Dime de qué es la mancha y pídele ese ingrediente a Toño.",
 					"pasos": [
 						{
 							"tipo": "adivina",
 							"que": "Averigua de qué es la mancha",
-							"pregunta": "La mancha es marrón, huele a mañana y quita el sueño. ¿Qué es?",
+							"pregunta": "La mancha es marrón, huele a desayuno y quita el sueño. ¿De qué es?",
 							"opciones": [
-								"Café",
-								"Champú caducado",
-								"Tinta de calamar"
+								"De café",
+								"De champú",
+								"De tinta de calamar"
 							],
-							"falla": "No lo creo. Eso no me habría quitado el sueño."
+							"falla": "No puede ser. Piensa en algo que se bebe por la mañana."
 						},
 						{
 							"tipo": "habla",
 							"con": "tono",
-							"que": "Pide un termo de café a Toño",
-							"dice": "¿Un termo para una calva? He atendido peticiones más raras. Aquí tienes."
+							"que": "Pide café a Toño",
+							"dice": "¿Café para untarlo en una calva? He servido cosas peores. Toma, un termo lleno, y no me cuentes más."
 						}
 					]
 				},
 				{
 					"titulo": "La cera perfecta",
-					"pide": "Ha llegado el momento. Tráeme los ingredientes y ponte gafas de sol.",
+					"pide": "Ya tengo el café. Tráeme panales y granos de cacao, y prepararé por fin la cera de mi abuelo.",
 					"entrega": [
 						{
 							"que": "Panales",
@@ -106,14 +106,14 @@
 		},
 		"maruja": {
 			"corto": "Maruja",
-			"premio": "Rulos",
-			"ofrece": "¡Alguien con tiempo libre! Siéntate, no muerdo.",
-			"espera": "Aquí sigo, peinando el aire. Se deja muy bien.",
-			"lista": "¡Has vuelto! Casi nadie vuelve a mi peluquería.",
+			"premio": "Rulos de peluquera",
+			"ofrece": "Quiero salvar mi peluquería de calvos. No te rías y ayúdame.",
+			"espera": "Te espero aquí. Total, clientes no van a venir.",
+			"lista": "¡Olé! Eres lo mejor que ha entrado por mi puerta este año.",
 			"capitulos": [
 				{
-					"titulo": "Se cambia peine por pan",
-					"pide": "Hoy tampoco ha entrado nadie. ¿Me traes algo de comer? Pago con conversación.",
+					"titulo": "Pan para Maruja",
+					"pide": "Hoy tampoco ha entrado ni un puñetero cliente en la peluquería, y tengo un hambre que me muero. ¿Me traes cuatro panes?",
 					"entrega": [
 						{
 							"que": "Panes",
@@ -123,8 +123,8 @@
 					]
 				},
 				{
-					"titulo": "Un sueño con púas",
-					"pide": "Anoche soñé algo importante y lo he olvidado. Duerme tú, a ver si lo encuentras.",
+					"titulo": "Consulta con la almohada",
+					"pide": "Necesito una idea para atraer clientes. Dicen que las mejores llegan en la cama. Duerme una noche y me cuentas.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -135,49 +135,49 @@
 					]
 				},
 				{
-					"titulo": "Manos inquietas",
-					"pide": "Necesito peinar algo hoy mismo. Lo que sea. Pregunta en el gimnasio.",
+					"titulo": "Algo que peinar",
+					"pide": "Estoy perdiendo práctica, coño. Pregunta a Iker si en el gimnasio hay algo que pueda peinar. Lo que sea.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "iker",
-							"que": "Pregunta a Iker si tiene algo",
-							"dice": "¿Para peinar? Solo tengo una cuerda de saltar. Que venga, pero sin raya al lado."
+							"que": "Pide a Iker algo que peinar",
+							"dice": "¿Algo para peinar? Tengo una cuerda de saltar con flecos. ¡Y mucho pelo en el pecho, pero eso no se toca!"
 						}
 					]
 				},
 				{
-					"titulo": "Estudio de mercado",
-					"pide": "Esta vez haré el estudio antes de abrir. Observa a dos posibles clientes.",
+					"titulo": "Se buscan clientes",
+					"pide": "Necesito saber si a alguien de esta ciudad le queda algo de pelo. Habla con Fermín y con Toño, y mírales bien la cara.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "fermin",
-							"que": "Observa a Fermín",
-							"dice": "¿Que si me recorto la barba? Se la lleva el viento, y siempre vuelve."
+							"que": "Habla con Fermín",
+							"dice": "¿Mi barba? Me la recorto yo solo, con el cuchillo del pescado. ¿Tanto se nota?"
 						},
 						{
 							"tipo": "habla",
 							"con": "tono",
-							"que": "Observa a Toño",
-							"dice": "Mi bigote tiene nombre, horario y seguro. Pregunta lo que quieras."
+							"que": "Habla con Toño",
+							"dice": "¿Te gusta mi bigote? Lo peino cada mañana. A veces creo que la gente viene más por él que por el café."
 						},
 						{
 							"tipo": "adivina",
-							"que": "Cuéntale a Maruja qué has visto",
-							"pregunta": "¿Qué tienen Fermín y Toño que no tiene el resto de la ciudad?",
+							"que": "Cuenta a Maruja lo que has visto",
+							"pregunta": "¿Qué tienen Fermín y Toño que no tienen los demás vecinos?",
 							"opciones": [
 								"Pelo en la cara",
-								"Mucha prisa",
-								"Un barco"
+								"Ganas de trabajar",
+								"Un barco de pesca"
 							],
-							"falla": "Interesante, pero eso no se puede peinar."
+							"falla": "Eso no me sirve de nada. Piensa en su barba y en su bigote."
 						}
 					]
 				},
 				{
-					"titulo": "Gran inauguración",
-					"pide": "Mañana abro la peluquería de barbas. Me faltan toallas y tijeras nuevas.",
+					"titulo": "La nueva peluquería",
+					"pide": "Mañana abro una peluquería de barbas y bigotes. Necesito lana para hacer toallas y unas tijeras nuevas.",
 					"entrega": [
 						{
 							"que": "Bloques de lana blanca",
@@ -194,19 +194,19 @@
 			]
 		},
 		"anselmo": {
-			"corto": "Don Anselmo",
-			"premio": "Boina",
-			"ofrece": "Tengo una obra entre manos. Esta es mía.",
-			"espera": "Yo superviso desde aquí. Vas razonablemente bien.",
-			"lista": "Veamos ese trabajo. Hum. No está nada mal.",
+			"corto": "don Anselmo",
+			"premio": "Boina de jubilado",
+			"ofrece": "Estoy haciendo un banco. Ayúdame, pero no me digas cómo se hace.",
+			"espera": "Tú sigue, que yo vigilo. Alguien tiene que mandar, joder.",
+			"lista": "Buen trabajo. No lo cuentes, que tengo una reputación.",
 			"capitulos": [
 				{
-					"titulo": "Supervisor en prácticas",
-					"pide": "Una obra se inspecciona de cerca y sin prisa. Agáchate y mira bien el suelo.",
+					"titulo": "Inspector de obras",
+					"pide": "Voy a hacer un banco, pero antes hay que revisar el suelo. Agáchate y camina así 60 metros. Yo no puedo, por la espalda.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
-							"que": "Inspecciona el suelo agachado",
+							"que": "Camina mientras te agachas",
 							"stat": "agachado",
 							"n": 60,
 							"unidad": " m"
@@ -214,26 +214,26 @@
 					]
 				},
 				{
-					"titulo": "Medir dos veces",
-					"pide": "Quiero hacer un banco, pero antes hay que ver otros. Ve y toma nota.",
+					"titulo": "En busca de un modelo",
+					"pide": "Quiero ver cómo son los asientos de los demás, para criticarlos. Visita el hotel y la escuela y cuéntame.",
 					"pasos": [
 						{
 							"tipo": "visita",
 							"que": "Mira los asientos del hotel",
 							"sitio": "HOTEL IVY",
-							"dice": "Demasiado cómodo. Quien se siente aquí no supervisa nada."
+							"dice": "Los sillones del hotel son blandísimos. Si don Anselmo se sienta en uno, no lo levanta ni una grúa."
 						},
 						{
 							"tipo": "visita",
 							"que": "Mira los bancos de la escuela",
 							"sitio": "ESCUELA",
-							"dice": "Recto, duro y con un chicle debajo. Este es el modelo."
+							"dice": "Los bancos de la escuela son duros, rectos e incómodos. A don Anselmo le van a encantar."
 						}
 					]
 				},
 				{
-					"titulo": "La primera tabla",
-					"pide": "Tráeme tablas de cualquier madera. Usaré tres, pero me gusta elegir.",
+					"titulo": "Madera para el banco",
+					"pide": "Ya tengo el plano del banco y me falta la madera. Tráeme tablas y palos. De la madera que quieras, no soy tan pesado.",
 					"entrega": [
 						{
 							"que": "Tablas de madera",
@@ -248,31 +248,31 @@
 					]
 				},
 				{
-					"titulo": "Ligeramente torcido",
-					"pide": "Algo no cuadra en mi banco. Pídele el nivel a Nuria y dame tu opinión.",
+					"titulo": "El banco cojea",
+					"pide": "Mi banco se mueve y yo no me equivoco nunca. Pide un nivel a Nuria, para medir si está recto, y dame la razón.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "nuria",
 							"que": "Pide el nivel a Nuria",
-							"dice": "Que me lo devuelva. La última vez se puso a medir a los vecinos."
+							"dice": "Toma el nivel. Y que me lo devuelva, que todavía estoy esperando el martillo, coño."
 						},
 						{
 							"tipo": "adivina",
-							"que": "Da tu opinión sobre el banco",
-							"pregunta": "El nivel dice que algo está torcido. ¿Qué es?",
+							"que": "Averigua qué está torcido",
+							"pregunta": "Según el nivel, el banco está recto. Entonces, ¿qué cojones está torcido?",
 							"opciones": [
-								"El suelo, sin duda",
+								"El suelo",
 								"El banco",
-								"Don Anselmo"
+								"El nivel de Nuria"
 							],
-							"falla": "Piénsalo otra vez. Con más tacto, por favor."
+							"falla": "Piénsalo mejor. Y recuerda que el banco lo he hecho yo."
 						}
 					]
 				},
 				{
-					"titulo": "El último clavo",
-					"pide": "Solo faltan los clavos y un cojín. Lo del cojín no se lo digas a nadie.",
+					"titulo": "Los últimos detalles",
+					"pide": "Al banco solo le faltan los clavos y un cojín. Tráeme hierro y lana. Lo del cojín es para un amigo.",
 					"entrega": [
 						{
 							"que": "Pepitas de hierro",
@@ -291,67 +291,67 @@
 		"chema": {
 			"corto": "Chema",
 			"premio": "Gorra de cartero",
-			"ofrece": "Necesito refuerzos y tú tienes cara de puntual.",
-			"espera": "El correo siempre llega. Yo suelo llegar después.",
-			"lista": "¡Entregado! Esa palabra me emociona cada vez.",
+			"ofrece": "Tengo mucho correo atrasado. ¿Me ayudas a repartirlo?",
+			"espera": "Te espero aquí. Si me muevo, me pierdo.",
+			"lista": "¡Qué maravilla! Contigo, Correos sería otra cosa.",
 			"capitulos": [
 				{
-					"titulo": "Correo urgente",
-					"pide": "Tengo tres cartas atrasadas y solo dos piernas. ¿Me ayudas con el reparto?",
+					"titulo": "Correo atrasado",
+					"pide": "Tengo tres cartas atrasadas desde… mejor no preguntes. Entrega una a Iker, otra a Lucía y otra a Gus.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "iker",
 							"que": "Entrega la carta de Iker",
-							"dice": "¡Una carta! La leeré mientras hago sentadillas."
+							"dice": "¡Una carta de mi madre! Dice que coma más. ¡Si desayuno seis huevos, joder!"
 						},
 						{
 							"tipo": "habla",
 							"con": "lucia",
 							"que": "Entrega la carta de Lucía",
-							"dice": "Es del observatorio: «La Luna sigue ahí». Qué alivio."
+							"dice": "Es del observatorio. Me felicitan la Navidad. La de hace tres años."
 						},
 						{
 							"tipo": "habla",
 							"con": "gus",
 							"que": "Entrega la carta de Gus",
-							"dice": "Una factura. Rima con «tortura». Me la quedo."
+							"dice": "Es una factura de la luz. Por un momento pensé que alguien me quería."
 						}
 					]
 				},
 				{
-					"titulo": "De puerta en puerta",
-					"pide": "La carta dice «Para quien tenga más pelo». Hay que buscar en los sitios lógicos.",
+					"titulo": "La carta sin nombre",
+					"pide": "En este sobre solo pone «Para quien tenga más pelo». Busca a esa persona en la peluquería, el Banco de Pelo y la Torre Calva.",
 					"pasos": [
 						{
 							"tipo": "visita",
-							"que": "Prueba en la peluquería",
+							"que": "Busca en la peluquería",
 							"sitio": "PELUQUERÍA (CERRADA)",
-							"dice": "Cerrada. En esta ciudad, era de esperar."
+							"dice": "La peluquería está cerrada. En la puerta pone: «Vuelvo cuando os salga pelo»."
 						},
 						{
 							"tipo": "visita",
-							"que": "Prueba en el Banco de Pelo",
+							"que": "Busca en el Banco de Pelo",
 							"sitio": "BANCO DE PELO",
-							"dice": "Guardan mucho pelo, pero no reciben cartas."
+							"dice": "En el Banco de Pelo guardan muchísimo pelo, pero los empleados son todos calvos. Qué mala leche."
 						},
 						{
 							"tipo": "visita",
-							"que": "Prueba en la Torre Calva",
+							"que": "Busca en la Torre Calva",
 							"sitio": "TORRE CALVA",
-							"dice": "El edificio más alto de la ciudad, y ni un solo cabello."
+							"dice": "En la Torre Calva no hay nadie con pelo. El nombre ya daba una pista."
 						}
 					]
 				},
 				{
-					"titulo": "Consejo de abuela",
-					"pide": "La Abuela Pura lo sabe todo. Pregúntale, y tráeme papel para los recibos.",
+					"titulo": "El consejo de Pura",
+					"pide": "La abuela Pura lo sabe todo de todos. Pregúntale de quién puede ser la carta y tráeme papel para los recibos.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "pura",
-							"que": "Pide consejo a la Abuela Pura",
-							"dice": "Quien más pelo tiene es mi gorro de lana. Pregúntale a él, que yo espero."
+							"que": "Pide consejo a la abuela Pura",
+							"dice": "¿Alguien con mucho pelo? Mira en la plaza, cielo, bajo la cúpula. Y dile a Chema que se compre unas gafas."
 						}
 					],
 					"entrega": [
@@ -363,31 +363,31 @@
 					]
 				},
 				{
-					"titulo": "Quien tenga más pelo",
-					"pide": "Lo tengo delante y no lo veo. Ayúdame a pensar, que ya no sé ni mi dirección.",
+					"titulo": "¿Para quién es?",
+					"pide": "Ya sé que la carta es para alguien de la plaza con mucho pelo. Ayúdame a averiguar quién es, que yo no caigo.",
 					"pasos": [
 						{
 							"tipo": "adivina",
-							"que": "Resuelve el misterio de la carta",
-							"pregunta": "Melena larga, sabe leer y siempre está en la plaza. ¿Para quién es?",
+							"que": "Averigua para quién es la carta",
+							"pregunta": "Tiene una melena larga, sabe leer y siempre está en la plaza. ¿Para quién es la carta?",
 							"opciones": [
 								"Para Ivy",
-								"Para Nube, el gato",
-								"Para el peine de Maruja"
+								"Para Nube, el gato de Ivy",
+								"Para don Anselmo"
 							],
-							"falla": "Casi. Pero tiene que saber abrir un sobre."
+							"falla": "No creo. Tiene que tener mucho pelo y saber leer."
 						}
 					]
 				},
 				{
-					"titulo": "Entrega en mano",
-					"pide": "Llévale la carta a Ivy. ¡Corre, antes de que me ponga sentimental!",
+					"titulo": "Una carta para Ivy",
+					"pide": "La carta es para Ivy. Llévasela a la plaza en menos de 60 segundos, antes de que la pierda otra vez.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "ivy",
 							"que": "Entrega la carta a Ivy",
-							"dice": "¿Para mí? La has traído con las dos manos. Gracias. Prefiero leerla a solas.",
+							"dice": "¿Esta carta es para mí? ¡Gracias! Tiene fecha de hace tres semanas y una mancha de bocadillo. Seguro que es cosa de Chema.",
 							"segundos": 60
 						}
 					]
@@ -396,14 +396,14 @@
 		},
 		"lucia": {
 			"corto": "Lucía",
-			"premio": "Diadema lunar",
-			"ofrece": "¿Tienes un momento, o quizá una órbita entera?",
-			"espera": "Las estrellas esperan. Yo también, con un té.",
-			"lista": "Lo he visto venir por el telescopio. ¡Enhorabuena!",
+			"premio": "Diadema de la Luna",
+			"ofrece": "Quiero mandarle un mensaje a la Luna. ¿Me ayudas?",
+			"espera": "Sin prisa. El universo tiene trece mil millones de años.",
+			"lista": "Excelente. Te citaré en mi próximo artículo, al final del todo.",
 			"capitulos": [
 				{
-					"titulo": "Primera observación",
-					"pide": "Quiero una segunda opinión sobre la Luna. Mírala bien, con mucha educación.",
+					"titulo": "Observa la Luna",
+					"pide": "Antes de escribir a la Luna quiero otra opinión. Espera a que sea de noche y mírala fijamente durante cinco segundos.",
 					"pasos": [
 						{
 							"tipo": "mira",
@@ -414,19 +414,19 @@
 					]
 				},
 				{
-					"titulo": "Cuestión de protocolo",
-					"pide": "Voy a escribirle. Tráeme con qué, y ayúdame a empezar la carta.",
+					"titulo": "Una carta para la Luna",
+					"pide": "Voy a preparar el mensaje en papel. Tráeme hojas y plumas, y ayúdame a decidir cómo empieza.",
 					"pasos": [
 						{
 							"tipo": "adivina",
-							"que": "Elige el saludo para la Luna",
-							"pregunta": "Es la primera vez que le escribo. ¿Qué le pongo?",
+							"que": "Elige cómo empieza el mensaje",
+							"pregunta": "Es la primera vez que escribo a la Luna. ¿Cómo empiezo el mensaje?",
 							"opciones": [
-								"Hola",
-								"¿Estás libre el martes?",
-								"Devuélveme la marea"
+								"Con un «Hola»",
+								"Con un «¿Estudias o trabajas?»",
+								"Con un «Devuélveme la marea»"
 							],
-							"falla": "Demasiado directo. Acabamos de conocernos."
+							"falla": "Demasiado directo. Quiero contactar con ella, no que me bloquee."
 						}
 					],
 					"entrega": [
@@ -444,13 +444,13 @@
 				},
 				{
 					"titulo": "Una canción para la Luna",
-					"pide": "El mensaje necesita música. Habla con Gus y practica un poco tú también.",
+					"pide": "Quiero que el mensaje lleve música. Pide una canción a Gus y toca después diez notas en un bloque musical.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "gus",
 							"que": "Pide una canción a Gus",
-							"dice": "¿Para la Luna? Se la toco gratis. Lleva años iluminando mis conciertos."
+							"dice": "¿Una canción para la Luna? Encantado. Será la primera de mi público que no se marcha a la mitad."
 						},
 						{
 							"tipo": "cuenta",
@@ -461,8 +461,8 @@
 					]
 				},
 				{
-					"titulo": "Cuatro letras de luz",
-					"pide": "Escribiré «HOLA» con antorchas en la colina. La «H» lleva muchísimas.",
+					"titulo": "Un mensaje de luz",
+					"pide": "Voy a escribir «HOLA» con antorchas en una colina, para que se lea desde la Luna. Necesito 64. No escribiré nada más largo.",
 					"entrega": [
 						{
 							"que": "Antorchas",
@@ -472,8 +472,8 @@
 					]
 				},
 				{
-					"titulo": "¿Hay alguien ahí?",
-					"pide": "Creo que esta noche contestará. Sube a la noria y no apartes la vista.",
+					"titulo": "La respuesta de la Luna",
+					"pide": "Creo que la Luna contestará esta noche. Sube a la noria cuando oscurezca y mira la Luna desde arriba.",
 					"pasos": [
 						{
 							"tipo": "noria",
@@ -483,7 +483,7 @@
 						},
 						{
 							"tipo": "mira",
-							"que": "Busca la respuesta en la Luna",
+							"que": "Mira la Luna desde la noria",
 							"a": "luna",
 							"n": 4
 						}
@@ -493,14 +493,14 @@
 		},
 		"tono": {
 			"corto": "Toño",
-			"premio": "Bigote",
-			"ofrece": "Prueba a decirme que no con este aroma delante.",
-			"espera": "Tranquilidad. El buen café tampoco tiene prisa.",
-			"lista": "Lo sabía. El bigote me temblaba desde esta mañana.",
+			"premio": "Bigote de camarero",
+			"ofrece": "Busco la receta del café perfecto. ¿Me ayudas?",
+			"espera": "Tranquilidad. Lo bueno se hace despacio y con la leche caliente.",
+			"lista": "¡Muchas gracias! Te has ganado el respeto de este bigote.",
 			"capitulos": [
 				{
-					"titulo": "Materia prima",
-					"pide": "Sin grano no hay café, y sin azúcar no hay conversación. Necesito las dos cosas.",
+					"titulo": "Ingredientes para el café",
+					"pide": "Quiero preparar el café perfecto, el que hacía mi madre. Para empezar, tráeme granos de cacao y azúcar.",
 					"entrega": [
 						{
 							"que": "Granos de cacao",
@@ -515,58 +515,58 @@
 					]
 				},
 				{
-					"titulo": "Primera cata",
-					"pide": "Necesito catadores valientes. Reparte dos tazas y fíjate en su cara.",
+					"titulo": "La primera prueba",
+					"pide": "Ya he hecho un primer café y necesito a alguien que lo pruebe. Da una taza a Chema y otra a Berto. Si se desmayan, me avisas.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "chema",
 							"que": "Da a probar el café a Chema",
-							"dice": "¡Ya sé dónde dejé aquel paquete! Llevo años sentado encima."
+							"dice": "Está muy rico, pero le falta algo dulce. ¿Me da otra taza? Es para no perderme en la siguiente calle."
 						},
 						{
 							"tipo": "habla",
 							"con": "berto",
 							"que": "Da a probar el café a Berto",
-							"dice": "No bebo nada sin investigarlo. Está muy bueno. Demasiado bueno."
+							"dice": "Primero bebe tú. Bien, sigues con vida. Está bueno, pero amarga un poco. Como la verdad."
 						}
 					]
 				},
 				{
-					"titulo": "Que no se enfríe",
-					"pide": "Lleva esta taza a Don Anselmo. Sin saltar: se derrama. Y rápido: se enfría.",
+					"titulo": "Café recién hecho",
+					"pide": "Lleva esta taza a don Anselmo en menos de 75 segundos, que se enfría. No saltes, o acabará en tus pantalones.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "anselmo",
-							"que": "Lleva la taza sin saltar",
-							"dice": "…  Hacía cuarenta años que no me quedaba sin palabras.",
+							"que": "Lleva el café sin saltar",
+							"dice": "Hostias, qué bueno está. Que no se entere Toño de que he dicho algo agradable.",
 							"segundos": 75,
 							"sinsaltar": true
 						}
 					]
 				},
 				{
-					"titulo": "El grano perdido",
-					"pide": "Me falta un tipo de grano. Fermín asegura que en su fuente hay de todo.",
+					"titulo": "El ingrediente que falta",
+					"pide": "El café de mi madre llevaba algo más y no recuerdo qué era. Pregunta a Fermín, que la conocía bien. No sé cómo de bien.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "fermin",
-							"que": "Pregunta a Fermín por el grano",
-							"dice": "En la fuente hay de todo menos peces. Y eso no se lo digas a nadie."
+							"que": "Pregunta a Fermín por la receta",
+							"dice": "¿La madre de Toño? Qué mujer. Guardaba la receta en el Café Brillo, detrás de la barra. No me preguntes cómo lo sé."
 						},
 						{
 							"tipo": "visita",
-							"que": "Busca en la fuente",
-							"sitio": "FUENTE",
-							"dice": "Un botón, una moneda y un corcho. Ni rastro de café."
+							"que": "Busca la receta en el Café Brillo",
+							"sitio": "CAFÉ BRILLO",
+							"dice": "Detrás de la barra hay una receta antigua: «Café, leche, cacao y una cucharada de miel». Y un corazón con el nombre de Fermín."
 						}
 					]
 				},
 				{
-					"titulo": "El café de los domingos",
-					"pide": "Hoy sí. Me lo dice el bigote. Tráeme lo último y no hagas ruido.",
+					"titulo": "El café perfecto",
+					"pide": "Ya conozco la receta completa del café de mi madre. Tráeme leche, miel y cacao, y te haré llorar de gusto.",
 					"entrega": [
 						{
 							"que": "Cubos de leche",
@@ -590,13 +590,13 @@
 		"remedios": {
 			"corto": "Remedios",
 			"premio": "Sombrero de paja",
-			"ofrece": "Habla bajito y acércate. Tengo un secreto verde.",
-			"espera": "Todo crece a su ritmo. Los encargos también.",
-			"lista": "¡Qué alegría! Hasta el seto se ha enderezado.",
+			"ofrece": "Me ha salido una cosa rara detrás del seto. ¿Me ayudas?",
+			"espera": "Te espero aquí, agachada entre las flores.",
+			"lista": "¡Qué alegría! Las plantas y yo te lo agradecemos.",
 			"capitulos": [
 				{
-					"titulo": "Algo detrás del seto",
-					"pide": "Algo crece detrás del seto. Con unos huesos haré abono sin asustarlo.",
+					"titulo": "Una planta misteriosa",
+					"pide": "Detrás del seto me ha brotado una planta rarísima. Tráeme huesos para hacer abono, a ver cómo de grande se pone.",
 					"entrega": [
 						{
 							"que": "Huesos",
@@ -606,20 +606,20 @@
 					]
 				},
 				{
-					"titulo": "Se llama Rizos",
-					"pide": "El brote ya tiene nombre. Cuéntaselo a Maruja: necesito a una profesional.",
+					"titulo": "Una planta con pelo",
+					"pide": "A mi planta nueva le crece pelo en lugar de hojas. Cuéntaselo a Maruja, que es peluquera y sabrá qué hacer.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "maruja",
-							"que": "Cuenta a Maruja lo del brote",
-							"dice": "¿Pelo? ¿Aquí? Necesito sentarme. Dile que voy enseguida, con el peine."
+							"que": "Habla a Maruja de la planta",
+							"dice": "¿Una planta con pelo? ¿En esta ciudad? ¡Me cago en la leche, voy a por el peine!"
 						}
 					]
 				},
 				{
-					"titulo": "Suave como la lana",
-					"pide": "He medido el brote y sigue creciendo. Necesito lana para compararlos.",
+					"titulo": "Abrigo para Rizos",
+					"pide": "Por la noche hace frío y a Rizos, mi planta con pelo, se le encoge todo. Tráeme lana blanca para taparla.",
 					"entrega": [
 						{
 							"que": "Bloques de lana blanca",
@@ -629,8 +629,8 @@
 					]
 				},
 				{
-					"titulo": "Un poco de sombra",
-					"pide": "Rizos se inspira con el paisaje. Planta unos árboles fuera de la ciudad.",
+					"titulo": "Ocho árboles nuevos",
+					"pide": "Rizos, mi planta con pelo, crece mejor si hay árboles cerca. Planta ocho fuera de la ciudad. Mancharse las manos es gratis.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -641,8 +641,8 @@
 					]
 				},
 				{
-					"titulo": "Una maceta al sol",
-					"pide": "Hoy se muda a su propia maceta. Trae también flores: es una celebración.",
+					"titulo": "Una maceta para Rizos",
+					"pide": "Rizos, mi planta con pelo, está enorme y necesita una maceta. Trae también amapolas, que le gusta ir de punta en blanco.",
 					"entrega": [
 						{
 							"que": "Macetas",
@@ -661,13 +661,13 @@
 		"iker": {
 			"corto": "Iker",
 			"premio": "Cinta deportiva",
-			"ofrece": "¡Justo a tiempo! Tengo un ejercicio para ti.",
-			"espera": "¡No pares! Descansar también cuenta, pero menos.",
-			"lista": "¡Eso es! Choca esos cinco. Con técnica.",
+			"ofrece": "¡Voy a ganarle una carrera a la noria! ¿Me ayudas a entrenar?",
+			"espera": "¡Vamos, joder! Te espero aquí haciendo sentadillas.",
+			"lista": "¡Así se hace, hostia! ¡Choca esos cinco!",
 			"capitulos": [
 				{
 					"titulo": "Calentamiento",
-					"pide": "Antes de hablar de retos, cien saltos. Yo los cuento. Tú los das.",
+					"pide": "¡Voy a echarle una carrera a la noria! Pero sin calentar te da un tirón y a tomar por saco. ¡Venga, salta 100 veces!",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -678,40 +678,44 @@
 					]
 				},
 				{
-					"titulo": "Primer asalto",
-					"pide": "Corre por mí contra la noria. Yo estoy estirando. Pasa por el café y llega a ella.",
+					"titulo": "Carrera hasta la noria",
+					"pide": "Corre desde aquí hasta el Café Brillo y, después, hasta la noria. Tienes 70 segundos desde que aceptes. ¡Vamos!",
 					"pasos": [
 						{
 							"tipo": "carrera",
-							"que": "Corre hasta la noria",
+							"que": "Corre al café y luego a la noria",
 							"sitios": [
 								"CAFÉ BRILLO",
 								"NORIA"
+							],
+							"tramos": [
+								"Corre hasta el Café Brillo",
+								"Corre hasta la noria"
 							],
 							"segundos": 70
 						}
 					]
 				},
 				{
-					"titulo": "Espionaje deportivo",
-					"pide": "La noria no se cansa nunca. Habla con Nuria y estudia a la rival desde dentro.",
+					"titulo": "Conoce a tu rival",
+					"pide": "Quiero saber por qué es tan rápida la noria. Pregúntaselo a Nuria y después sube a una cabina para estudiarla por dentro.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "nuria",
 							"que": "Pregunta a Nuria por la noria",
-							"dice": "¿Su secreto? No se para a hablar con nadie. Dile que no se desespere."
+							"dice": "Es una noria, coño. Da vueltas y no se cansa. Dile a Iker que deje de gritarle, que la gente se baja."
 						},
 						{
 							"tipo": "noria",
-							"que": "Observa a la rival desde dentro",
+							"que": "Sube a la noria",
 							"n": 15
 						}
 					]
 				},
 				{
-					"titulo": "Dieta de campeón",
-					"pide": "Entrenar da hambre, y mirar cómo entrenan otros, también.",
+					"titulo": "Comida de campeones",
+					"pide": "Para correr hay que comer, joder. Tráeme filetes y patatas asadas. Nada de lechuga, que eso es agua con ínfulas.",
 					"entrega": [
 						{
 							"que": "Filetes cocinados",
@@ -726,16 +730,21 @@
 					]
 				},
 				{
-					"titulo": "La carrera definitiva",
-					"pide": "La última: por la torre, por la librería y hasta la noria. ¡Por la gloria!",
+					"titulo": "La carrera final",
+					"pide": "Corre desde aquí a la Torre Calva, después a la librería y acaba en la noria. Tienes 95 segundos desde que aceptes.",
 					"pasos": [
 						{
 							"tipo": "carrera",
-							"que": "Gana a la noria",
+							"que": "Torre Calva, librería y noria",
 							"sitios": [
 								"TORRE CALVA",
 								"LIBRERÍA",
 								"NORIA"
+							],
+							"tramos": [
+								"Corre hasta la Torre Calva",
+								"Corre hasta la librería",
+								"Corre hasta la noria"
 							],
 							"segundos": 95
 						}
@@ -745,37 +754,37 @@
 		},
 		"berto": {
 			"corto": "Berto",
-			"premio": "Gorro de aluminio",
-			"ofrece": "Disimula y asiente. Necesito a alguien de fiar.",
-			"espera": "No mires atrás. Bueno, mira, pero con naturalidad.",
-			"lista": "¿Te ha seguido alguien? ¿Una farola, quizá?",
+			"premio": "Gorro de papel de plata",
+			"ofrece": "Investigo la avioneta que vuela sobre la ciudad. Ayúdame.",
+			"espera": "Te espero aquí. Si no me ves, es que me escondo muy bien.",
+			"lista": "Excelente trabajo. Ahora olvídalo todo.",
 			"capitulos": [
 				{
-					"titulo": "Vigilancia discreta",
-					"pide": "¿Ves esa avioneta? No la señales. Obsérvala como si miraras una nube.",
+					"titulo": "La avioneta sospechosa",
+					"pide": "Hay una avioneta que da vueltas sobre la ciudad y nunca aterriza. Mírala durante cinco segundos. Con disimulo, por favor.",
 					"pasos": [
 						{
 							"tipo": "mira",
-							"que": "Observa la avioneta",
+							"que": "Mira la avioneta",
 							"a": "avioneta",
 							"n": 5
 						}
 					]
 				},
 				{
-					"titulo": "Cálculos confidenciales",
-					"pide": "He hecho cuentas y no salen. Trae carbón para escribir: los lápices dejan rastro.",
+					"titulo": "¿Y el combustible?",
+					"pide": "Si la avioneta no aterriza, ¿cuándo reposta? Ayúdame con las cuentas y tráeme carbón para escribirlas: los bolígrafos escuchan.",
 					"pasos": [
 						{
 							"tipo": "adivina",
-							"que": "Repasa las cuentas de Berto",
-							"pregunta": "Vuela todo el día y nunca reposta. ¿Cuánto combustible le queda?",
+							"que": "Haz las cuentas con Berto",
+							"pregunta": "La avioneta vuela todo el día y nunca reposta. ¿Cuánto combustible debería quedarle?",
 							"opciones": [
-								"Ninguno: debería haberse caído",
+								"Nada",
 								"Medio depósito",
-								"El que le presta la noria"
+								"El depósito lleno"
 							],
-							"falla": "Eso quieren que creamos. Repasa los números."
+							"falla": "Eso es lo que quieren que creas. Recuerda que nunca reposta."
 						}
 					],
 					"entrega": [
@@ -787,8 +796,8 @@
 					]
 				},
 				{
-					"titulo": "Señales en el cielo",
-					"pide": "Necesito que me vea sin que me vea. Lanza unos cohetes. Yo negaré conocerte.",
+					"titulo": "Señales para el piloto",
+					"pide": "Quiero saber si el piloto de la avioneta nos ve. Lanza tres cohetes fuera de la ciudad. Si preguntan, no te conozco.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -799,8 +808,8 @@
 					]
 				},
 				{
-					"titulo": "Reconocimiento aéreo",
-					"pide": "Hay que verla de cerca. Yo tengo el gorro; tú, el valor. Sube a la noria.",
+					"titulo": "Una vista mejor",
+					"pide": "Desde la noria se ve muy bien la avioneta. Sube a una cabina, mira la avioneta y descubre quién la pilota. Yo cubro la salida.",
 					"pasos": [
 						{
 							"tipo": "noria",
@@ -809,27 +818,27 @@
 						},
 						{
 							"tipo": "mira",
-							"que": "Mira la avioneta desde arriba",
+							"que": "Mira la avioneta desde la noria",
 							"a": "avioneta",
 							"n": 4
 						}
 					]
 				},
 				{
-					"titulo": "Caso archivado",
-					"pide": "He escrito al piloto. Pide a Chema que envíe la carta y archiva el expediente.",
+					"titulo": "Carta para el piloto",
+					"pide": "He escrito al piloto de la avioneta. Da la carta a Chema para que la envíe y guarda mi informe en Calvos Inc.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "chema",
 							"que": "Entrega la carta a Chema",
-							"dice": "¿Correo aéreo? Sale con la próxima nube."
+							"dice": "¿Una carta para una avioneta en marcha? He entregado cosas más difíciles. Bueno, no. Pero lo intentaré."
 						},
 						{
 							"tipo": "visita",
-							"que": "Archiva el caso en Calvos Inc.",
+							"que": "Guarda el informe en Calvos Inc.",
 							"sitio": "CALVOS INC.",
-							"dice": "Guardado entre «Avestruz» y «Azotea». Nadie mirará aquí."
+							"dice": "Has archivado el informe de Berto en la carpeta «Tonterías». Es la más llena del edificio."
 						}
 					]
 				}
@@ -838,25 +847,25 @@
 		"nuria": {
 			"corto": "Nuria",
 			"premio": "Casco de obra",
-			"ofrece": "¿Tienes buen pulso? Yo, en el suelo, también.",
-			"espera": "Sigo aquí abajo. Muy a gusto, muy abajo.",
-			"lista": "¡Lo has logrado! Sin un solo chasquido.",
+			"ofrece": "Arreglo la noria, pero tengo vértigo. Como te rías, cobras.",
+			"espera": "Te espero aquí abajo, en el suelo, como Dios manda.",
+			"lista": "¡De lujo! Así da gusto, y no con los manazas de siempre.",
 			"capitulos": [
 				{
-					"titulo": "Un chasquido normal",
-					"pide": "He oído un ruido en la noria. No puedo acercarme por motivos… técnicos.",
+					"titulo": "Un ruido en la noria",
+					"pide": "He oído un ruido raro en la noria, pero con el vértigo se me aflojan hasta las tuercas. Acércate tú y escucha.",
 					"pasos": [
 						{
 							"tipo": "visita",
-							"que": "Escucha la noria de cerca",
+							"que": "Acércate a la noria",
 							"sitio": "NORIA",
-							"dice": "Clac. Solo uno. Todo está en orden."
+							"dice": "Se oye un crujido cada poco tiempo. La noria sigue en pie, que ya es bastante."
 						}
 					]
 				},
 				{
 					"titulo": "Piezas de repuesto",
-					"pide": "Voy a revisar una cabina. Parada. Muy parada. Tráeme material.",
+					"pide": "Voy a cambiar las piezas viejas de una cabina, con la noria parada y bien parada. Tráeme cobre y hierro.",
 					"entrega": [
 						{
 							"que": "Lingotes de cobre",
@@ -871,8 +880,8 @@
 					]
 				},
 				{
-					"titulo": "Cuéntame qué se ve",
-					"pide": "Sube tú primero y dime cómo es. Con cariño, que tengo vértigo.",
+					"titulo": "¿Qué se ve desde arriba?",
+					"pide": "Antes de subir quiero saber qué se ve desde la noria. Sube tú y cuéntamelo, pero con tacto, que me conozco.",
 					"pasos": [
 						{
 							"tipo": "noria",
@@ -882,25 +891,25 @@
 						{
 							"tipo": "adivina",
 							"que": "Cuenta a Nuria qué se ve",
-							"pregunta": "¿Qué se ve desde arriba?",
+							"pregunta": "Dime, ¿qué se ve desde lo alto de la noria? Con tacto, que tengo vértigo.",
 							"opciones": [
 								"Toda la ciudad, y es preciosa",
 								"El suelo, lejísimos",
-								"Mi vida entera pasar"
+								"Una hostia segura si te caes"
 							],
-							"falla": "Eso no me ayuda nada. Prueba con más delicadeza."
+							"falla": "¡Me cago en todo! ¡He dicho con tacto!"
 						}
 					]
 				},
 				{
-					"titulo": "Abrigo para las alturas",
-					"pide": "Ahí arriba hace frío. Seguro que es eso. Pide ayuda a la Abuela Pura.",
+					"titulo": "Una bufanda para subir",
+					"pide": "Arriba hace un frío de narices y ya no me quedan más excusas. Encarga una bufanda a la abuela Pura y trae la lana.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "pura",
 							"que": "Encarga una bufanda a Pura",
-							"dice": "¿Vértigo? Eso es frío en el ánimo. Con seis ovillos se arregla."
+							"dice": "¿Una bufanda para Nuria? Eso no es frío, cielo, eso es que está cagada de miedo. Pero yo se la hago."
 						}
 					],
 					"entrega": [
@@ -912,12 +921,12 @@
 					]
 				},
 				{
-					"titulo": "La vuelta completa",
-					"pide": "Hoy subo. Da tú una vuelta larga antes, para que me crea que se puede.",
+					"titulo": "El gran día",
+					"pide": "Hoy subo a la noria aunque me muera. Monta tú antes durante 40 segundos, para que yo vea que nadie se mata.",
 					"pasos": [
 						{
 							"tipo": "noria",
-							"que": "Pasea un rato en la noria",
+							"que": "Sube a la noria",
 							"n": 40
 						}
 					]
@@ -926,26 +935,26 @@
 		},
 		"fermin": {
 			"corto": "Fermín",
-			"premio": "Gorro de pesca",
-			"ofrece": "Chist. Siéntate a mi lado y escucha esto.",
-			"espera": "Paciencia. Llevo años practicándola con esta caña.",
-			"lista": "Esto sí que es una buena captura.",
+			"premio": "Gorro de pescador",
+			"ofrece": "Hay un pez en la fuente y nadie me cree. ¿Me ayudas?",
+			"espera": "Paciencia. Yo llevo nueve años con la caña en la mano.",
+			"lista": "¡Muchas gracias! Eso ha sido una buena captura.",
 			"capitulos": [
 				{
-					"titulo": "Silencio, se pesca",
-					"pide": "Ponte junto a la fuente y no te muevas. Los peces notan los nervios.",
+					"titulo": "Silencio en la fuente",
+					"pide": "En la fuente hay un pez, pero se asusta con el ruido. Quédate a su lado 20 segundos sin moverte. Yo llevo así nueve años.",
 					"pasos": [
 						{
 							"tipo": "quieto",
-							"que": "Quédate quieto junto a la fuente",
+							"que": "No te muevas junto a la fuente",
 							"sitio": "FUENTE",
 							"n": 20
 						}
 					]
 				},
 				{
-					"titulo": "Cebo de primera",
-					"pide": "Se ha llevado el corcho. Tráeme hilo y un botón: creo que colecciona cosas.",
+					"titulo": "Un cebo diferente",
+					"pide": "El pez de la fuente me ha robado el corcho, el muy listo. Tráeme hilo para la caña y un botón para usarlo de cebo.",
 					"entrega": [
 						{
 							"que": "Hilo",
@@ -960,26 +969,26 @@
 					]
 				},
 				{
-					"titulo": "Testigos oculares",
-					"pide": "Dos personas lo vieron saltar. Tómales declaración, con calma.",
+					"titulo": "Dos testigos",
+					"pide": "Nadie cree que haya un pez en la fuente. Lucía y Berto estaban allí anoche. Pregúntales si lo vieron o si es cosa del vino.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "lucia",
-							"que": "Pregunta a Lucía qué vio",
-							"dice": "Saltó a las once y cuarto. Brillaba, y no estaba en mis mapas."
+							"que": "Pregunta a Lucía por el pez",
+							"dice": "Sí, vi un pez en la fuente. Y no había bebido, que es lo primero que me ha preguntado todo el mundo."
 						},
 						{
 							"tipo": "habla",
 							"con": "berto",
-							"que": "Pregunta a Berto qué vio",
-							"dice": "¿Un pez que regala botones? Abro expediente ahora mismo."
+							"que": "Pregunta a Berto por el pez",
+							"dice": "¿El pez de la fuente? Lo vi. Llevaba gafas de sol. Bueno, eso no puedo demostrarlo."
 						}
 					]
 				},
 				{
-					"titulo": "Prácticas en aguas abiertas",
-					"pide": "Para entenderlo hay que pensar como un pez. O, al menos, pescar unos cuantos.",
+					"titulo": "Aprende a pescar",
+					"pide": "Para entender al pez de la fuente hay que tratar con otros peces. Pesca cinco y cuéntame cómo son. No hace falta intimar.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -990,19 +999,19 @@
 					]
 				},
 				{
-					"titulo": "Un nombre para un amigo",
-					"pide": "Viene a verme cada semana y no sé cómo llamarlo. Trae unas migas para él.",
+					"titulo": "Un nombre para el pez",
+					"pide": "El pez de la fuente viene a verme todos los domingos. Ayúdame a ponerle nombre y trae semillas para darle de comer.",
 					"pasos": [
 						{
 							"tipo": "adivina",
 							"que": "Elige un nombre para el pez",
-							"pregunta": "Siempre aparece el mismo día, sin falta. ¿Cómo lo llamo?",
+							"pregunta": "El pez viene a verme todos los domingos. ¿Qué nombre le ponemos?",
 							"opciones": [
 								"Domingo",
-								"Merluza",
-								"Señor Escamas"
+								"Merluzo",
+								"Fritura"
 							],
-							"falla": "Lo he dicho en voz alta y no ha salido a saludar."
+							"falla": "No le va a gustar. ¿Y si lleva el nombre del día en que viene?"
 						}
 					],
 					"entrega": [
@@ -1018,24 +1027,24 @@
 		"candela": {
 			"corto": "Candela",
 			"premio": "Gorro de panadera",
-			"ofrece": "Entre barra y barra, tengo un pequeño encargo.",
-			"espera": "No hay prisa: la masa todavía está subiendo.",
-			"lista": "¡Qué buena pinta tiene esto! Y no es el pan.",
+			"ofrece": "Quiero hornear un pan con forma de gato. ¿Me ayudas?",
+			"espera": "Sin prisa, que la masa todavía no se me ha levantado.",
+			"lista": "¡Muchas gracias! Vales más que el pan bendito.",
 			"capitulos": [
 				{
-					"titulo": "El modelo",
-					"pide": "Quiero hornear un pan con forma de Nube. Acarícialo y fíjate en las orejas.",
+					"titulo": "Un pan con forma de gato",
+					"pide": "Quiero hacer un pan con la forma de Nube, el gato de Ivy. Acarícialo y fíjate bien en sus orejas. Si te muerde, es cariño.",
 					"pasos": [
 						{
 							"tipo": "caricia",
 							"que": "Acaricia a Nube, el gato de Ivy",
-							"dice": "Dos orejas, muy suaves. Tomo nota."
+							"dice": "Nube tiene las orejas pequeñas y puntiagudas, y cara de que le debes dinero. Cuéntaselo a Candela."
 						}
 					]
 				},
 				{
-					"titulo": "Más harina",
-					"pide": "El primero no se parecía. El segundo saldrá mejor si no me falta de nada.",
+					"titulo": "Más masa",
+					"pide": "El primer pan con forma de gato me ha salido plano, como si lo hubieran atropellado. Tráeme trigo y huevos para otra masa.",
 					"entrega": [
 						{
 							"que": "Trigo",
@@ -1050,19 +1059,19 @@
 					]
 				},
 				{
-					"titulo": "¿Cuántas orejas?",
-					"pide": "Con los nervios he perdido la cuenta de las orejas. Trae azúcar para el susto.",
+					"titulo": "Las orejas del pan",
+					"pide": "Me he hecho un lío con las orejas del pan. Dime cuántas tiene un gato y trae azúcar, para el pan y para mis nervios.",
 					"pasos": [
 						{
 							"tipo": "adivina",
-							"que": "Ayuda a Candela con las orejas",
-							"pregunta": "¿Cuántas orejas le pongo al pan?",
+							"que": "Resuelve la duda de Candela",
+							"pregunta": "¿Cuántas orejas le pongo al pan con forma de gato?",
 							"opciones": [
 								"Dos",
 								"Ocho, por si acaso",
 								"Las que pida el cliente"
 							],
-							"falla": "Eso mismo hice yo, y mira el resultado."
+							"falla": "Eso no es un gato, eso es una pesadilla. Piensa en Nube."
 						}
 					],
 					"entrega": [
@@ -1074,13 +1083,13 @@
 					]
 				},
 				{
-					"titulo": "El cliente más exigente",
-					"pide": "Lleva un pan en la mano y enséñaselo a Nube. ¡Recién hecho, que se enfría!",
+					"titulo": "El crítico más duro",
+					"pide": "Quiero saber si a Nube le gusta el pan. Lleva un pan en la mano y enséñaselo en menos de 60 segundos, que se enfría.",
 					"pasos": [
 						{
 							"tipo": "caricia",
-							"que": "Enseña a Nube un pan",
-							"dice": "Lo ha olido, ha dado una vuelta y se ha sentado encima.",
+							"que": "Enseña un pan a Nube",
+							"dice": "Nube ha olido el pan, se ha sentado encima y se ha dormido. En un gato, eso son cinco estrellas.",
 							"lleva": "minecraft:bread",
 							"conque": "un pan",
 							"segundos": 60
@@ -1089,19 +1098,19 @@
 				},
 				{
 					"titulo": "Reparto a domicilio",
-					"pide": "¡Por fin tiene dos orejas! Reparte los primeros antes de que me los coma.",
+					"pide": "¡El pan con forma de gato ha quedado precioso! Lleva uno a Ivy y otro a la abuela Pura, antes de que me los coma yo.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "ivy",
-							"que": "Lleva los panes a Ivy",
-							"dice": "¡Con orejas! Nube finge que no le importa. Le importa muchísimo."
+							"que": "Lleva un pan a Ivy",
+							"dice": "¡Qué monada de pan! Tiene las orejas y la mala leche de mi gato. Dile a Candela que es una artista."
 						},
 						{
 							"tipo": "habla",
 							"con": "pura",
-							"que": "Lleva un pan a la Abuela Pura",
-							"dice": "Con orejas da pena comérselo. Se me pasa enseguida."
+							"que": "Lleva un pan a la abuela Pura",
+							"dice": "¿Un pan con forma de gato? Qué penita me da comérmelo… Ya está. ¿Hay más?"
 						}
 					]
 				}
@@ -1109,73 +1118,73 @@
 		},
 		"gus": {
 			"corto": "Gus",
-			"premio": "Boina con nota",
-			"ofrece": "Me falta inspiración y a ti te sobra talento.",
-			"espera": "Mientras te espero, he rimado «espera» con «espera».",
-			"lista": "Eso merece un aplauso. En si bemol, si puede ser.",
+			"premio": "Boina con nota musical",
+			"ofrece": "Escribo una canción sobre los calvos y estoy atascado. ¡Ayuda!",
+			"espera": "Te espero aquí, sufriendo, que es lo que hacemos los artistas.",
+			"lista": "¡Bravo! Te dedicaría un disco, si tuviera un disco.",
 			"capitulos": [
 				{
-					"titulo": "Se busca inspiración",
-					"pide": "Escribo una oda a la calva y me he quedado en blanco. Escucha por mí.",
+					"titulo": "En busca de inspiración",
+					"pide": "Escribo una canción sobre los calvos y no se me ocurre nada. Ve a la radio y a la sala de fiestas y dime qué se escucha.",
 					"pasos": [
 						{
 							"tipo": "visita",
-							"que": "Escucha en Radio Calvos",
+							"que": "Escucha qué suena en la radio",
 							"sitio": "RADIO CALVOS",
-							"dice": "Suena una balada. La letra trata sobre un champú que se fue."
+							"dice": "En Radio Calvos suena una balada sobre un hombre al que abandonó su flequillo. El locutor está llorando."
 						},
 						{
 							"tipo": "visita",
 							"que": "Escucha en la Sala de Fiestas",
 							"sitio": "SALA DE FIESTAS",
-							"dice": "Un eco excelente. Público, ninguno."
+							"dice": "En la Sala de Fiestas suena un tema muy alegre. Nadie se sabe la letra, pero todos la gritan."
 						}
 					]
 				},
 				{
-					"titulo": "Se buscan rimas",
-					"pide": "Necesito una rima con «calva». Pregunta por ahí, sin decir que es para mí.",
+					"titulo": "Palabras que riman",
+					"pide": "Mi canción empieza así: «Mi calva brilla cada mañana». Pide a Berto y a Paco una palabra que rime con «mañana».",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "berto",
 							"que": "Pide una rima a Berto",
-							"dice": "«Conspiralva». No existe, y eso la hace más peligrosa."
+							"dice": "«Persiana». Yo siempre la tengo bajada. Así no saben si estoy en casa ni si llevo pantalones."
 						},
 						{
 							"tipo": "habla",
 							"con": "paco",
 							"que": "Pide una rima a Paco",
-							"dice": "«Malva». También «salva». Y «bálsamo», si lo dices deprisa."
+							"dice": "«Ventana». Las limpio con la misma cera que las calvas, y se quejan bastante menos."
 						}
 					]
 				},
 				{
 					"titulo": "El segundo verso",
-					"pide": "Tengo tres finales y ninguna certeza. Elige uno y léeselo a Maruja.",
+					"pide": "Tengo tres finales para mi canción y no me decido. Elige el que mejor rime y léeselo a Maruja.",
 					"pasos": [
 						{
 							"tipo": "adivina",
 							"que": "Elige el segundo verso",
-							"pregunta": "«Oh, calva, llanura donde el viento no tropieza…» ¿Cómo sigue?",
+							"pregunta": "«Mi calva brilla cada mañana…». ¿Cómo sigue la canción?",
 							"opciones": [
-								"«Ni peine te cruza ni duda te pesa»",
-								"«Compre usted champú de fresa»",
-								"«Cuidado con la cabeza»"
+								"«…más que el cristal de mi ventana»",
+								"«…porque la lavo con jabón»",
+								"«…y me la pela la opinión»"
 							],
-							"falla": "Rima, pero me ha dolido un poco."
+							"falla": "Me gusta, pero no rima con «mañana». Prueba con otro."
 						},
 						{
 							"tipo": "habla",
 							"con": "maruja",
 							"que": "Lee el verso a Maruja",
-							"dice": "Perdona, se me ha metido un verso en el ojo."
+							"dice": "«Más que el cristal de mi ventana»… Joder, qué bonito. Se me ha corrido el rímel."
 						}
 					]
 				},
 				{
-					"titulo": "Prueba de sonido",
-					"pide": "Hay que afinar antes del estreno. Tú tocas y yo asiento con los ojos cerrados.",
+					"titulo": "Ensayo general",
+					"pide": "Antes del estreno hay que ensayar. Toca dieciséis notas en un bloque musical. Si alguien se queja, es que tiene envidia.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
@@ -1186,8 +1195,8 @@
 					]
 				},
 				{
-					"titulo": "Estreno mundial",
-					"pide": "La oda está lista. Un estreno serio necesita cohetes y una tarta.",
+					"titulo": "El gran estreno",
+					"pide": "Esta noche estreno mi canción sobre los calvos. Tráeme cohetes para el final y una tarta, que si no, no viene nadie.",
 					"entrega": [
 						{
 							"que": "Cohetes",
@@ -1204,15 +1213,15 @@
 			]
 		},
 		"pura": {
-			"corto": "la Abuela Pura",
+			"corto": "la abuela Pura",
 			"premio": "Gorro de lana",
-			"ofrece": "Ven aquí, que te veo con cara de querer ayudar.",
-			"espera": "Abrígate bien por el camino. Hazme caso.",
-			"lista": "¡Ay, qué bien! Te guardaré un sitio junto a la lana.",
+			"ofrece": "Le estoy tejiendo un gorro a un gato. ¿Me ayudas, corazón?",
+			"espera": "Abrígate por el camino, cielo. Y no hables con desconocidos.",
+			"lista": "¡Ay, qué bien! Vales más que todos mis nietos juntos.",
 			"capitulos": [
 				{
-					"titulo": "Ovillos de colores",
-					"pide": "Voy a tejer un gorro para Nube. Tráeme colores alegres, que él es muy serio.",
+					"titulo": "Lana de colores",
+					"pide": "Quiero tejer un gorro para Nube, el gato de Ivy. Tráeme lana roja, amarilla y azul, que ese gato es más soso que un funeral.",
 					"entrega": [
 						{
 							"que": "Bloques de lana roja",
@@ -1232,25 +1241,25 @@
 					]
 				},
 				{
-					"titulo": "El metro desaparecido",
-					"pide": "Nube se ha quedado con mi metro. Acarícialo y mira si está sentado encima.",
+					"titulo": "La cinta métrica perdida",
+					"pide": "Fui a medirle la cabeza a Nube, el gato de Ivy, y perdí la cinta métrica. Acaricia al gato y mira si la tiene él.",
 					"pasos": [
 						{
 							"tipo": "caricia",
-							"que": "Acaricia a Nube y busca el metro",
-							"dice": "El metro estaba debajo. También había un ovillo y una cucharilla."
+							"que": "Acaricia a Nube y busca la cinta",
+							"dice": "Nube estaba sentado encima de la cinta métrica y te ha bufado. Has recuperado la cinta. La dignidad, no tanto."
 						}
 					]
 				},
 				{
-					"titulo": "Talla de gato",
-					"pide": "Un gorro con orejas no se teje todos los días. Candela sabe mucho de orejas.",
+					"titulo": "Un gorro con agujeros",
+					"pide": "El gorro necesita dos agujeros para las orejas del gato. Pregunta a Candela cómo las tiene y tráeme hilo.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "candela",
-							"que": "Pide consejo a Candela",
-							"dice": "Dos orejas. Lo sé porque antes probé con ocho."
+							"que": "Pregunta a Candela por las orejas",
+							"dice": "Las orejas de Nube son pequeñas, puntiagudas y están arriba. Lo último parece obvio, pero a mí me costó tres panes."
 						}
 					],
 					"entrega": [
@@ -1262,26 +1271,26 @@
 					]
 				},
 				{
-					"titulo": "Gorro al agua",
-					"pide": "¡El gorro se ha caído a la fuente! Recógelo antes de que encoja.",
+					"titulo": "El gorro en la fuente",
+					"pide": "¡El gorro del gato se me ha caído a la fuente, me cago en la mar! Avisa a Fermín en menos de 60 segundos, antes de que se hunda.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "fermin",
-							"que": "Recoge el gorro con Fermín",
-							"dice": "Ha picado un gorro. Es mi mejor captura del año.",
+							"que": "Pide ayuda a Fermín",
+							"dice": "¡Ya lo tengo! Nueve años pescando en esta fuente y mi mejor captura es un gorro de gato. No se lo cuentes a nadie.",
 							"segundos": 60
 						}
 					]
 				},
 				{
-					"titulo": "Seco y planchado",
-					"pide": "Falta plancharlo. Después, pónselo tú a Nube: a ti te mira mejor.",
+					"titulo": "Un gorro para Nube",
+					"pide": "El gorro ya está seco. Pónselo tú a Nube, que a mí me bufa, y tráeme hierro, que se me ha roto la plancha.",
 					"pasos": [
 						{
 							"tipo": "caricia",
 							"que": "Pon el gorro a Nube",
-							"dice": "Se ha dejado. Solo ha suspirado una vez."
+							"dice": "Nube se ha dejado poner el gorro. Te mira como si planeara tu muerte, pero está guapísimo."
 						}
 					],
 					"entrega": [

@@ -31,7 +31,7 @@ final class MenuMisiones {
 	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, APAGADO = 0x66779F, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608, SALUDO = 0xEFF4FF;
 	/** Hasta dónde llega la voz: más lejos solo se consulta. */
 	private static final double A_MANO = 7;
-	private static final String[] MODOS = {"cuando cambia algo", "siempre visible", "oculto"};
+	private static final String[] MODOS = {"solo cuando hay cambios", "siempre", "nunca"};
 
 	private MenuMisiones() {
 	}
@@ -157,7 +157,7 @@ final class MenuMisiones {
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capitulos").get(Misiones.hechos(this.id, this.vecino)).getAsString()))
 				.append(LAMINA.escribir("mision_titulo", 8.6, 12, c.titulo, CLARO));
 			List<String> pide = LAMINA.partir(p != null ? p.pregunta : c.pide, 6.4, 152);
-			for (int i = 0; i < Math.min(2, pide.size()); i++) {
+			for (int i = 0; i < Math.min(3, pide.size()); i++) {
 				t.append(LAMINA.escribir("mision_texto" + i, 6.4, 12, pide.get(i), p != null ? CLARO : SUAVE));
 			}
 			if (p != null) {
@@ -177,14 +177,14 @@ final class MenuMisiones {
 			}
 			Orden o = this.orden();
 			return t.append(LAMINA.pieza(arte("pago")))
-				.append(LAMINA.escribir("mision_pago", 7, 22, Misiones.paga(this.id, this.vecino) + (this.ultima() ? " + gorro" : " mon."), ORO))
+				.append(LAMINA.escribir("mision_pago", 6, 22, Misiones.paga(this.id, this.vecino) + (this.ultima() ? " y regalo" : " monedas"), ORO))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("botones").get(o.dibujo).getAsString()))
 				.append(LAMINA.centrar("mision_boton", 8, 116.2, o.texto, o.dibujo.equals("dejar") ? SUAVE : o.dibujo.equals("seguro") ? CLARO : TINTA));
 		}
 
 		String falta() {
 			int n = this.historia.capitulos.size() - this.cobro.capitulo() - 1;
-			return n == 0 ? "Clic derecho para llevarlo" : n == 1 ? "Falta un capítulo" : "Faltan " + n + " capítulos";
+			return n == 0 ? "Clic derecho para ponértelo" : n == 1 ? "Falta un capítulo" : "Faltan " + n + " capítulos";
 		}
 
 		/** Cómo sigue la historia y lo que ha recibido. */
@@ -197,7 +197,7 @@ final class MenuMisiones {
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capitulos").get(this.cobro.capitulo() + 1).getAsString()))
 				.append(LAMINA.escribir("mision_titulo", 8.6, 12, fin ? "Historia completada" : "Capítulo completado", fin ? ORO : VERDE));
 			List<String> l = LAMINA.partir(Vecinos.historia(this.j, this.vecino, this.cobro.capitulo()), 6.4, 152);
-			for (int i = 0; i < Math.min(3, l.size()); i++) {
+			for (int i = 0; i < Math.min(4, l.size()); i++) {
 				t.append(LAMINA.escribir("mision_texto" + i, 6.4, 12, l.get(i), CLARO));
 			}
 			return t.append(LAMINA.escribir("mision_cobro", 8.6, 29, "+" + this.cobro.paga(), ORO))
@@ -242,7 +242,7 @@ final class MenuMisiones {
 						b.irse(MenuMisiones::libreta);
 					}) : new Orden("dejar", "Dejar la misión", Items.BARRIER, b -> {
 						this.seguro = true;
-						b.seguir("¿Seguro? Podrás empezar este capítulo de nuevo cuando quieras.");
+						b.seguir("¿Quieres dejar la misión? Podrás repetir este capítulo cuando quieras.");
 					});
 				}
 			}
@@ -387,7 +387,7 @@ final class MenuMisiones {
 			}
 			if (activa == null) {
 				return t.append(LAMINA.centrar("mision_activa", 7.2, 88, "Ninguna misión en marcha", CLARO))
-					.append(LAMINA.centrar("mision_objetivo", 6, 88, Misiones.quedanHoy(id) == 0 ? "Mañana habrá dos capítulos más" : "Los vecinos con el signo «!» necesitan ayuda", SUAVE));
+					.append(LAMINA.centrar("mision_objetivo", 6, 88, Misiones.quedanHoy(id) == 0 ? "Mañana podrás completar otros dos capítulos" : "Los vecinos con el signo «!» necesitan ayuda", SUAVE));
 			}
 			Avance a = avance(j, activa);
 			return t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("activa").get(activa).getAsString()))
@@ -409,7 +409,7 @@ final class MenuMisiones {
 		protected void rellenar() {
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
-			this.boton(8, 1, 1, icono(Items.ENDER_EYE, "&fAvance en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
+			this.boton(8, 1, 1, icono(Items.ENDER_EYE, "&fMostrar el objetivo en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
 				Parcelas.cambiar(id, c -> c.avanceVisto = (c.avanceVisto + 1) % MODOS.length);
 				this.contestar("");
 			});

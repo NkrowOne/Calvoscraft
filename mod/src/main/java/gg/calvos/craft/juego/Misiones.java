@@ -52,7 +52,8 @@ public final class Misiones {
 	/** Una parte de la misión; van en orden y las siguientes no se enseñan hasta que tocan. */
 	static final class Paso {
 		String tipo, que, stat, unidad = "", sitio, dice, con, pregunta, falla, a, lleva, conque;
-		List<String> opciones, sitios;
+		/** «tramos» dice cómo ir a cada uno de los «sitios» de una carrera. */
+		List<String> opciones, sitios, tramos;
 		int n, segundos;
 		boolean noche, sinsaltar;
 
@@ -353,7 +354,7 @@ public final class Misiones {
 	private static void fallar(ServerPlayer j, String motivo) {
 		marcha(j).limite = 0;
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
-		avisar(j, "&c" + motivo + " &fHabla con " + HISTORIAS.get(activa(j.getUUID())).corto + " para repetirlo");
+		avisar(j, "&c" + motivo + " &fHabla con " + HISTORIAS.get(activa(j.getUUID())).corto + " para volver a intentarlo");
 		Seguimiento.avisar(j);
 	}
 
@@ -400,7 +401,7 @@ public final class Misiones {
 		Paso p = paso(id);
 		if (p != null && p.es("habla") && quien.equals(p.con)) {
 			if (parado(j)) {
-				avisar(j, "&fEmpieza hablando con " + HISTORIAS.get(v).corto);
+				avisar(j, "&fHabla primero con " + HISTORIAS.get(v).corto + " para empezar");
 				return null;
 			}
 			hecho(j);
@@ -423,7 +424,7 @@ public final class Misiones {
 			return;
 		}
 		if (parado(j)) {
-			avisar(j, "&fEmpieza hablando con " + HISTORIAS.get(activa(j.getUUID())).corto);
+			avisar(j, "&fHabla primero con " + HISTORIAS.get(activa(j.getUUID())).corto + " para empezar");
 		} else if (p.lleva != null && !j.getMainHandItem().is(objeto(p.lleva)) && !j.getOffhandItem().is(objeto(p.lleva))) {
 			avisar(j, "&fSostén " + p.conque + " en la mano");
 		} else {
@@ -563,11 +564,11 @@ public final class Misiones {
 				return;
 			}
 			if (p.sinsaltar && contador(j, "salta") > m.saltos) {
-				fallar(j, "Se ha derramado con el salto.");
+				fallar(j, "Has saltado y se ha derramado el café.");
 				return;
 			}
 			if (m.sitio.distanceTo(j.position()) > ATAJO) {
-				fallar(j, "Los viajes rápidos no cuentan.");
+				fallar(j, "En esta misión no puedes usar viajes rápidos.");
 				return;
 			}
 			m.sitio = j.position();
@@ -593,7 +594,7 @@ public final class Misiones {
 			case "carrera" -> {
 				if (Lugares.dentro(j, p.sitios.get(m.punto))) {
 					if (++m.punto == p.sitios.size()) {
-						avisar(j, "&a¡Meta! &fTe han sobrado " + segundos(j) + " segundos");
+						avisar(j, "&a¡Has llegado a tiempo! &fTiempo restante: " + segundos(j) + " s");
 						hecho(j);
 						return;
 					}

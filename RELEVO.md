@@ -14,7 +14,7 @@ Es Minecraft Java 26.3 con Fabric, Java 25 y nombres de Mojang. No pases a 26.4.
 Cómo quiero que trabajes:
 - Háblame en español de España, corto y sin tecnicismos. Lo hecho, hecho y probado.
 - Todo lo que ve el jugador va en español, con menús claros y pocos textos, paso a paso: nunca varias ventanas o avisos a la vez.
-- Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos tienen humor, pero hablan con la misma corrección.
+- Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos e Ivy son la excepción, por decisión del dueño: humor adulto, ironía, dobles sentidos y algún taco, cada uno con su personalidad y no todos con tacos (quién es quién, en «Dónde se toca»). El chiste se entiende a la primera y la frase nombra aquello de lo que habla, porque se lee suelta en un bocadillo. Los objetivos, botones, avisos y errores siguen siendo neutros y precisos.
 - Cuida muchísimo la interfaz de usuario (tamaños, centrado, contraste, también en ventana pequeña sin pantalla completa).
 - Ciudad moderna y con vegetación, colorida sin pasarse, poco ladrillo. El rótulo «Calvos.gg» no se cambia: amarillo y blanco, borde negro y la Tierra a la izquierda.
 - Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y no hay protección, y no se construye a menos de 4 chunks de la muralla.
@@ -124,6 +124,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
 | El menú de una misión, su recibo y la libreta | `herramientas/generar_menu_misiones.py` los dibuja y `mod/.../juego/MenuMisiones.java` les da vida |
 | La línea de seguimiento y los primeros pasos | `mod/.../juego/Seguimiento.java` |
+| Lo que dicen Ivy y los vecinos | `vecinos.json` (por la calle, entre ellos y al completar cada capítulo) y `misiones.json` (lo que piden y responden), en `mod/src/main/resources/calvoscraft`. Con tacos: Maruja, Anselmo, Iker, Nuria y, por sorpresa, Pura. Con doble sentido: Paco, Toño, Remedios, Fermín y Candela. Con ironía y sin tacos: Ivy, Chema, Lucía, Berto y Gus |
 | Cómo se ven los gorros de los vecinos en el inventario | `herramientas/colocar_gorros.py` |
 | Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |
 | Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |

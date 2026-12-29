@@ -477,7 +477,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_marca0.png",
    "height": 8,
-   "ascent": -60,
+   "ascent": -63,
    "chars": [
     "\ue437\ue438\ue439"
    ]
@@ -486,7 +486,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_marca1.png",
    "height": 8,
-   "ascent": -71,
+   "ascent": -73,
    "chars": [
     "\ue43a\ue43b\ue43c"
    ]

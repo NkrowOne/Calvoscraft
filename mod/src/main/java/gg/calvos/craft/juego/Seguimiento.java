@@ -190,7 +190,7 @@ public final class Seguimiento {
 			}
 			case "carrera" -> {
 				int punto = Misiones.punto(j);
-				texto = nombre(p.sitios.get(punto)) + " &7(" + (punto + 1) + " de " + p.sitios.size() + ")";
+				texto = p.tramos.get(punto) + " &7(" + (punto + 1) + " de " + p.sitios.size() + ")";
 				sitio = Lugares.cerca(j, p.sitios.get(punto));
 				marca = true;
 			}
@@ -223,15 +223,6 @@ public final class Seguimiento {
 			texto += (quedan <= 10 ? " &c" : " &e") + quedan + " s";
 		}
 		return new Meta(clave, cabeza + texto, sitio, lleno, color, marca);
-	}
-
-	/** «CAFÉ BRILLO» en un rótulo es «Café Brillo» en una frase. */
-	private static String nombre(String rotulo) {
-		StringBuilder s = new StringBuilder();
-		for (String p : rotulo.toLowerCase(java.util.Locale.ROOT).split(" ")) {
-			s.append(s.isEmpty() ? "" : " ").append(Character.toUpperCase(p.charAt(0))).append(p.substring(1));
-		}
-		return s.toString();
 	}
 
 	private static MutableComponent rumbo(ServerPlayer j, Vec3 sitio) {

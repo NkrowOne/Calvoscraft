@@ -392,9 +392,9 @@ public final class IvyChat {
 		}
 		if (tiene(f, " calv", " pelo", " pelaz", " melen", " pein", " champu", " peluquer", " alopeci", " injert", " turqui", " brill", " frent")) {
 			return elegir(List.of(
-				"En esta ciudad la calva es motivo de orgullo. Paco Brillos te la abrillanta si se lo pides.",
-				"Maruja abrió una peluquería en la ciudad de los calvos. Pregúntale cómo le fue: es una gran historia.",
-				"Con lo que se ahorra en champú se podría pagar la parcela grande. Está calculado."
+				"En esta ciudad la calva se lleva con orgullo. Paco Brillos se dedica a abrillantarlas, y pone muchas ganas.",
+				"Maruja abrió una peluquería en una ciudad de calvos. Pregúntale cómo le fue, pero siéntate antes.",
+				"Aquí el champú caduca en las estanterías. Yo soy la única clienta."
 			));
 		}
 		if (tiene(f, " graci", " thx ", " ty ", " crack", " grande ", " maquina ", " guap")) {
