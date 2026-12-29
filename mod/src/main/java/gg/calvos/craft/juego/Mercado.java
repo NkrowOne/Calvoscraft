@@ -138,7 +138,7 @@ public final class Mercado {
 			objeto(l, Items.GRASS_BLOCK, 64, 60);
 			objeto(l, Items.MOSS_BLOCK, 64, 60);
 			objeto(l, Items.FLOWERING_AZALEA, 8, 50);
-			l.add(new Articulo(300, "Solo en tus parcelas. El tiempo corre al volar", j -> Botonera.icono(Items.FEATHER, "&bUna hora de vuelo"), j -> Vuelo.sumar(j, 3600)));
+			objeto(l, Items.ENDER_CHEST, 1, 350);
 			l.add(new Articulo(150, "Cabeza decorativa con tu aspecto", Mercado::cabeza, j -> meter(j, cabeza(j))));
 			mueble(l, "polydecorations:globe", 120);
 			mueble(l, "polydecorations:brazier", 90);
@@ -256,7 +256,7 @@ public final class Mercado {
 	}
 
 	private static void abrir(ServerPlayer j, Pestana p, String frase) {
-		if (!Sesion.iniciada(j)) {
+		if (!Sesion.iniciada(j) || Obra.impide(j)) {
 			return;
 		}
 		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j, p), titulo(j, p, 0, frase)));

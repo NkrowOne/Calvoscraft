@@ -34,6 +34,8 @@ public final class Parcelas {
 	public static final class Titulo {
 		public UUID dueno;
 		public Set<UUID> amigos = new HashSet<>();
+		/** Falso en las de antes del modo creativo hasta que su dueño recupera lo que guardaba en ellas (ver Mudanza). */
+		public boolean creativa;
 	}
 
 	/** Lo que cada jugador lleva ganado. Se cambia con {@link #cambiar}, que lo guarda. */
@@ -65,7 +67,7 @@ public final class Parcelas {
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
 		public int vendido;
 		public long diaVenta;
-		/** Segundos de vuelo que le quedan en sus parcelas. */
+		/** Segundos de vuelo comprados cuando el vuelo se vendía. Se devuelven en monedas al arrancar. */
 		public int vuelo;
 		/** Lo cobrado en el mercado mientras no estaba, para contárselo al volver. */
 		public int ventas;
@@ -106,11 +108,20 @@ public final class Parcelas {
 				throw new IOException("archivo vacío");
 			}
 			datos = leidos;
+			devolverVuelo();
 		} catch (IOException | RuntimeException e) {
 			throw new IllegalStateException("No se puede leer " + archivo + "; restaura una de las que hay en la carpeta copias antes de arrancar", e);
 		}
 		copiar();
 		return false;
+	}
+
+	/** En las parcelas ya se vuela gratis: lo que quedaba por gastar se devuelve a lo que costó, 300 monedas la hora. */
+	private static void devolverVuelo() {
+		for (Cuenta c : datos.cuentas.values()) {
+			c.monedas += (c.vuelo * 300 + 3599) / 3600;
+			c.vuelo = 0;
+		}
 	}
 
 	/** Una copia por día de quién tiene qué, por si algún día hay que volver atrás. */
@@ -200,6 +211,7 @@ public final class Parcelas {
 	public static void asignar(Plano.Parcela p, UUID dueno) {
 		Titulo t = new Titulo();
 		t.dueno = dueno;
+		t.creativa = true;
 		de(dueno).forEach(otra -> t.amigos.addAll(titulo(otra.id()).amigos));
 		datos.parcelas.put(p.id(), t);
 		guardar();
@@ -295,15 +307,6 @@ public final class Parcelas {
 			c.enviadas = antes + n;
 			c.diaEnvio = Economia.hoy();
 		});
-	}
-
-	/** Un segundo menos de vuelo. Sin guardar: se llama a cada segundo. @return lo que queda */
-	static int gastarVuelo(UUID id) {
-		Cuenta c = datos.cuentas.get(id);
-		if (c == null || c.vuelo <= 0) {
-			return 0;
-		}
-		return --c.vuelo;
 	}
 
 	/** Cobra si hay bastante; si no, no toca nada. */

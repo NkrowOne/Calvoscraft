@@ -106,7 +106,7 @@ public final class Ventanas {
 	static void bienvenida(ServerPlayer j) {
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
-			cuerpo("&fTu parcela es &agratuita y está protegida&f. Fuera de la muralla &chay PvP&f."), List.of(),
+			cuerpo("&fTu parcela es &agratuita&f y en ella construyes en &amodo creativo&f. Fuera de la muralla &chay PvP&f."), List.of(),
 			List.of(
 				boton("&a&lReclamar mi parcela", null, 210, orden("/parcela")),
 				boton("&b&lVisitar la ciudad", "&7La plaza, Ivy y la noria", 210, null),
@@ -122,7 +122,7 @@ public final class Ventanas {
 			List.of(texto(saldo(j) + "\n&7Regalo diario, encargos y curación: &dIvy&7, en la plaza.")), List.of(),
 			List.of(
 				boton("&aMis parcelas", "&7Visita tu parcela o consigue otra", 150, orden("/parcela lista")),
-				boton("&aAmigos", "&7Quién puede construir contigo", 150, propia(AMIGO)),
+				boton("&aMi baúl", "&7/baul · Guarda tus objetos a salvo", 150, orden("/baul")),
 				boton("&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
 				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
@@ -230,6 +230,9 @@ public final class Ventanas {
 			}
 			que += "\n" + (pega != null ? pega : p.tamano().precio == 0 ? "&aEs gratuita." : saldo(j));
 		} else if (t.dueno.equals(j.getUUID())) {
+			que += "\n&fDentro construyes en &amodo creativo&f, con el inventario vacío.";
+			botones.add(boton("&eGuardar mi inventario en el baúl", "&7Podrás recuperarlo al salir de la parcela", 220, orden("/baul guardar")));
+			botones.add(boton("&eAbrir mi baúl", null, 220, orden("/baul")));
 			botones.add(boton("&bAmigos", "&7Quién puede construir contigo", 220, propia(AMIGO)));
 			botones.add(boton("&cDejar esta parcela", "&7Se elimina todo su contenido", 220, orden("/parcela dejar " + p.id())));
 		} else {

@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -96,7 +95,7 @@ public final class Economia {
 			c.fichas += r.fichas;
 		});
 		for (ItemStack i : r.objetos) {
-			j.getInventory().placeItemBackInInventory(i.copy(), Prediction.SERVER_ONLY);
+			Baul.entregar(j, i.copy());
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		return "Has recibido " + r.monedas + " monedas" + (r.fichas > 0 ? " y " + r.fichas + (r.fichas == 1 ? " tirada" : " tiradas") : "") + ".";

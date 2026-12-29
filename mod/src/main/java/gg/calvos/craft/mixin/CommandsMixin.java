@@ -2,6 +2,7 @@ package gg.calvos.craft.mixin;
 
 import com.mojang.brigadier.ParseResults;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Sesion;
 import gg.calvos.craft.juego.Texto;
 import gg.calvos.craft.juego.Viajes;
@@ -24,6 +25,9 @@ abstract class CommandsMixin {
 		raiz = raiz.substring(raiz.indexOf(':') + 1);
 		if (Combate.prohibido(j, raiz)) {
 			j.sendSystemMessage(Texto.aviso("&cEstás en combate: no puedes usar comandos."));
+			ci.cancel();
+		} else if (raiz.equals("enderchest") && Obra.activa(j)) {
+			Obra.impide(j);
 			ci.cancel();
 		} else if (Viajes.atender(j, raiz)) {
 			ci.cancel();

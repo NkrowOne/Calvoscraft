@@ -1,0 +1,39 @@
+package gg.calvos.craft.mixin;
+
+import gg.calvos.craft.juego.Obra;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stat;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.portal.TeleportTransition;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** El modo creativo de las parcelas: lo que se suelta desaparece, no suma en los encargos y se acaba en cuanto se sale. */
+@Mixin(ServerPlayer.class)
+abstract class ServerPlayerMixin {
+	@Inject(
+		method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true
+	)
+	private void calvoscraft$sinSoltar(ItemStack objeto, boolean aMano, Prediction prediccion, CallbackInfoReturnable<ItemEntity> cir) {
+		if (Obra.activa((ServerPlayer) (Object) this)) {
+			cir.setReturnValue(null);
+		}
+	}
+
+	@Inject(method = "awardStat(Lnet/minecraft/stats/Stat;I)V", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$sinContar(Stat<?> cual, int cuanto, CallbackInfo ci) {
+		if (Obra.activa((ServerPlayer) (Object) this) && !Obra.cuenta(cual)) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At("RETURN"))
+	private void calvoscraft$alLlegar(TeleportTransition viaje, CallbackInfoReturnable<ServerPlayer> cir) {
+		Obra.revisar((ServerPlayer) (Object) this);
+	}
+}

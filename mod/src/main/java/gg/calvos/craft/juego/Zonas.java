@@ -100,10 +100,8 @@ public final class Zonas {
 			if (Parcelas.pega(j.getUUID(), p) == null) {
 				j.sendSystemMessage(Texto.de("&aParcela " + p.tamano().nombre + " libre &7· &fHaz clic en su cartel para reclamarla"), true);
 			}
-		} else {
-			String queda = Vuelo.queda(j.getUUID());
-			String vuelo = queda.isEmpty() || !Parcelas.puede(p.id(), j.getUUID()) ? "" : " &7· &bVuelo: " + queda + ", salta dos veces";
-			j.sendSystemMessage(Texto.de((t.dueno.equals(j.getUUID()) ? "&aTu parcela " + p.tamano().nombre : "&fParcela de &6" + Parcelas.nombre(t.dueno)) + vuelo), true);
+		} else if (!Parcelas.puede(zona, j.getUUID())) { // En las propias avisa Obra.
+			j.sendSystemMessage(Texto.de("&fParcela de &6" + Parcelas.nombre(t.dueno)), true);
 		}
 	}
 

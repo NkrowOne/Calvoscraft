@@ -28,7 +28,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -216,7 +215,7 @@ public final class Calvomatica {
 		} else if (p.monedas() > 0) {
 			Parcelas.cambiar(id, c -> c.monedas += p.monedas());
 		} else {
-			t.jugador.getInventory().placeItemBackInInventory(p.icono().get(), Prediction.SERVER_ONLY);
+			Baul.entregar(t.jugador, p.icono().get());
 		}
 		t.jugador.sendSystemMessage(
 			Texto.aviso("&fHas obtenido " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton("&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))

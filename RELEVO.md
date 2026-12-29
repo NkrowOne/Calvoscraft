@@ -17,7 +17,7 @@ Cómo quiero que trabajes:
 - Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos tienen humor, pero hablan con la misma corrección.
 - Cuida muchísimo la interfaz de usuario (tamaños, centrado, contraste, también en ventana pequeña sin pantalla completa).
 - Ciudad moderna y con vegetación, colorida sin pasarse, poco ladrillo. El rótulo «Calvos.gg» no se cambia: amarillo y blanco, borde negro y la Tierra a la izquierda.
-- Las parcelas van vacías. Fuera de la ciudad hay PvP y no hay protección.
+- Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y no hay protección, y no se construye a menos de 4 chunks de la muralla.
 - Mándame capturas reales del juego de lo que cambies (incluyendo pruebas en ventana pequeña 854×480 y pantalla normal) y propón ideas.
 - No borres datos del servidor, no subas secretos y pregúntame antes de tocar los repositorios Skyway o IA-Calva-Ivy.
 
@@ -29,7 +29,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Entrada**: con cuenta oficial, directo; sin ella, contraseña en una ventana en español. Al llegar sale el logo y luego una sola cosa: la bienvenida (la primera vez), el aviso del modpack o el del regalo.
 - **Ciudad** moderna generada por código. Entradas a ras de suelo, salidas del agua, interiores amueblados. **Se actualiza sola en mundos ya creados** (`Obras.java`): solo cambia los bloques que cambian en el dibujo y nunca toca las parcelas. Probado con un mundo viejo: 130.000 bloques en 9 segundos y las construcciones intactas.
 - **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas), parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
-- **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos, entre ellos una hora de vuelo en tus parcelas), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
+- **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
 - **Vecinos** con nombre, historia y frases; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
 - **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
@@ -45,12 +45,17 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - Los amigos construyen y abren cofres también cuando el dueño no está.
 - De visita no se recibe daño, no se rompe nada y no se pisan los cultivos.
+- **Modo creativo**: se activa solo al entrar en tu parcela, o en la de un amigo, con el inventario vacío. Si llevas algo, un aviso con un botón lo guarda en tu baúl. Al salir, lo creado desaparece y recuperas vida, hambre y experiencia. Se vuela con dos saltos.
+- Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón. Los cofres de la parcela no dan nada a quien está en supervivencia.
+- **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
+- Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
 
 **Viajes**
 - `/parcela`, `/noria`, `/salvaje` y `/calvomatica` solo desde la ciudad.
 - `/ciudad` y `/home` desde fuera: 5 segundos sin moverse. En combate, ninguno.
 - `/sethome` solo en tu parcela o fuera de la ciudad.
+- **Franja sin construir**: 4 chunks (64 bloques) alrededor de la muralla. Se puede romper, pero no colocar (`Proteccion.FRANJA`).
 - `/salvaje` lleva a sitios ya generados por adelantado (hasta 4 en reserva) para no dar tirones.
 
 **Muerte y combate**
@@ -62,7 +67,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Candela compra hasta 300 monedas al día por jugador. Así una granja automática no rompe los precios.
 - Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas jugadas.
 - Lo que cuesta 200 o más pide un segundo clic.
-- El vuelo solo vale en tus parcelas y en las de amigos, y solo gasta mientras vuelas. Al salir o acabarse, bajas despacio.
+- El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
 - Enviar monedas pide 3 horas jugadas y no pasa de 500 al día, para que las cuentas de usar y tirar no sirvan.
 
 **Lo que no se puede hacer** (probado): sacar agua, lava, arena, pistones o dispensadores de una parcela a la calle o a la de al lado; romper cuadros, soportes o vagonetas a flechazos; abrir un portal del Nether que salga en la ciudad; cobrar dos veces el encargo o el regalo.
@@ -86,9 +91,10 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
-| El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el vuelo, `Vuelo.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
+| El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
+| Modo creativo de las parcelas, baúl y conversión de las antiguas | `mod/.../juego/Obra.java`, `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Encargos, viajes, avisos de zona, logros | `mod/.../juego/Encargos.java`, `Viajes.java`, `Zonas.java`, `Logros.java` |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |

@@ -24,16 +24,26 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.item.ArmorStandItem;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.HangingEntityItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Dentro de la muralla solo se toca lo propio y nadie hace daño a nadie. */
 public final class Proteccion {
+	/** Cuatro chunks. */
+	private static final int FRANJA = 64;
+
 	private Proteccion() {
 	}
 
@@ -47,7 +57,7 @@ public final class Proteccion {
 
 	/** Los administradores en creativo construyen en cualquier sitio; en supervivencia son uno más. */
 	static boolean libre(Player j) {
-		return j.isCreative() && j instanceof ServerPlayer sp && sp.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+		return j.isCreative() && !Obra.activa(j) && j instanceof ServerPlayer sp && sp.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
 
 	public static boolean puede(Player j, Level nivel, int x, int z) {
@@ -55,7 +65,18 @@ public final class Proteccion {
 			return true;
 		}
 		int zona = Plano.zona(x, z);
-		return zona > 0 && Parcelas.puede(zona, j.getUUID());
+		return zona > 0 && Obra.activa(j) && Parcelas.puede(zona, j.getUUID());
+	}
+
+	/** Alrededor de la muralla no se construye, para que las bases queden repartidas por el mundo. @return si no puede, y ya se lo ha dicho */
+	public static boolean franja(Player j, BlockPos p) {
+		int faltan = Plano.MURALLA + FRANJA - Plano.radio(p.getX(), p.getZ());
+		if (!(j instanceof ServerPlayer sp) || faltan <= 0 || j.level().dimension() != Level.OVERWORLD || Plano.enCiudad(p.getX(), p.getZ()) || libre(j)) {
+			return false;
+		}
+		sp.sendSystemMessage(Texto.de("&fDemasiado cerca de la ciudad. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " más &fpara construir"), true);
+		reenviar(j);
+		return true;
 	}
 
 	private static boolean puede(Player j, Level nivel, BlockPos p) {
@@ -85,6 +106,7 @@ public final class Proteccion {
 		sp.sendSystemMessage(
 			Texto.de(
 				zona <= 0 ? "&fEsta zona es común y no se puede modificar. Construye en &e/parcela"
+					: t != null && Parcelas.puede(zona, j.getUUID()) ? "&fPara construir aquí, vacía tu inventario: &e/baul guardar"
 					: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
 					: pega != null ? pega : "&aParcela libre. &fHaz clic en su cartel para reclamarla."
 			),
@@ -100,7 +122,7 @@ public final class Proteccion {
 
 	public static void registrar() {
 		PlayerBlockBreakEvents.BEFORE.register((nivel, j, pos, estado, be) -> {
-			boolean ok = puede(j, nivel, pos);
+			boolean ok = puede(j, nivel, pos) && !(Obra.activa(j) && Obra.cimientos(nivel, pos));
 			if (!ok) {
 				avisar(j, pos);
 			}
@@ -124,20 +146,28 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (nivel.dimension() == Level.OVERWORLD && Mercado.es(pos) && !j.isCreative() && j instanceof ServerPlayer sp) {
+			if (nivel.dimension() == Level.OVERWORLD && Mercado.es(pos) && !libre(j) && j instanceof ServerPlayer sp) {
 				if (mano == InteractionHand.MAIN_HAND) {
 					Mercado.abrir(sp);
 				}
 				return InteractionResult.SUCCESS;
 			}
 			Plano.Parcela delCartel = nivel.dimension() == Level.OVERWORLD ? Carteles.en(pos) : null;
-			if (delCartel != null && j instanceof ServerPlayer sp && !j.isCreative()) {
+			if (delCartel != null && j instanceof ServerPlayer sp && !libre(j)) {
 				if (mano == InteractionHand.MAIN_HAND) {
 					Ventanas.cartel(sp, delCartel);
 				}
 				return InteractionResult.SUCCESS;
 			}
+			if (Obra.activa(j) && nivel.getBlockState(pos).is(Blocks.ENDER_CHEST)) {
+				// Es el mismo en todas partes: por ahí saldría lo creado.
+				Obra.impide((ServerPlayer) j);
+				return InteractionResult.FAIL;
+			}
 			BlockPos vecino = pos.relative(golpe.getDirection());
+			if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino)) {
+				return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
+			}
 			boolean dentro = puede(j, nivel, pos);
 			// Poner un bloque en el borde de tu parcela no debe colocarlo en la acera.
 			if (dentro && puede(j, nivel, vecino)) {
@@ -160,12 +190,19 @@ public final class Proteccion {
 			return InteractionResult.FAIL;
 		});
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
+			if (!nivel.isClientSide() && j.getItemInHand(mano).getItem() instanceof BucketItem && !j.getItemInHand(mano).is(Items.BUCKET) && franja(j, j.blockPosition())) {
+				return InteractionResult.FAIL;
+			}
 			// Cubos, barcas y huevos se colocan sin pasar por UseBlock.
 			if (nivel.isClientSide() || puede(j, nivel, j.blockPosition()) && mirando(j, nivel)) {
 				return InteractionResult.PASS;
 			}
 			ItemStack enMano = j.getItemInHand(mano);
-			boolean coloca = enMano.getItem() instanceof net.minecraft.world.item.BucketItem
+			if (Obra.activa(j) && Plano.zona(j.getBlockX(), j.getBlockZ()) <= 0) {
+				reenviar(j); // Asomado fuera de la parcela solo se colocan bloques: nada de lanzar cosas a la calle.
+				return InteractionResult.FAIL;
+			}
+			boolean coloca = enMano.getItem() instanceof BucketItem
 				|| enMano.getItem() instanceof net.minecraft.world.item.BoatItem
 				|| enMano.getItem() instanceof net.minecraft.world.item.SpawnEggItem;
 			if (!coloca) {
@@ -197,7 +234,22 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (e instanceof Player || puede(j, nivel, e.blockPosition())) {
+			if (e instanceof Player) {
+				return InteractionResult.PASS;
+			}
+			boolean deFuera = (e instanceof Mob || e instanceof VehicleEntity) && !Obra.creada(e);
+			if (deFuera && ciudad(e)) {
+				// Un animal o un vehículo de supervivencia que ya estaba en la parcela: su dueño puede sacarlo, pero no cargarlo de cosas creadas.
+				if (Obra.activa(j)) {
+					((ServerPlayer) j).sendSystemMessage(Texto.de("&fEn modo creativo solo puedes usar los animales creados aquí"), true);
+					return InteractionResult.FAIL;
+				}
+				int zona = Plano.zona(e.getBlockX(), e.getBlockZ());
+				if (zona > 0 && Parcelas.puede(zona, j.getUUID())) {
+					return InteractionResult.PASS;
+				}
+			}
+			if (puede(j, nivel, e.blockPosition())) {
 				return InteractionResult.PASS;
 			}
 			avisar(j, e.blockPosition());
@@ -213,6 +265,11 @@ public final class Proteccion {
 			return e instanceof Player || puede(j, nivel, e.blockPosition()) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((victima, fuente, dano) -> permiteDano(victima, fuente));
+	}
+
+	/** Lo que se cuelga o se pone de pie sin ser un bloque, muebles incluidos. */
+	private static boolean decoracion(Item i) {
+		return i instanceof HangingEntityItem || i instanceof ArmorStandItem || i.getClass().getName().startsWith("de.tomalbrc.filament.decoration");
 	}
 
 	private static boolean mirando(Player j, Level nivel) {
@@ -250,9 +307,8 @@ public final class Proteccion {
 				}
 				return false;
 			}
-			// En la calle y de visita no se sufre ningún daño: nada de trampas para quedarse con lo de otro. En lo propio se vive en supervivencia normal.
-			int zona = Plano.zona(victima.getBlockX(), victima.getBlockZ());
-			return !victimaDentro || zona > 0 && Parcelas.puede(zona, victima.getUUID());
+			// Dentro de la muralla no se sufre ningún daño: nada de trampas para quedarse con lo de otro.
+			return !victimaDentro;
 		}
 		if (!victimaDentro) {
 			return true;

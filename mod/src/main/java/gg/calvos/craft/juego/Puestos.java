@@ -100,7 +100,7 @@ final class Puestos {
 
 	static void poner(ServerPlayer j, String texto) {
 		Pendiente p = PENDIENTES.get(j.getUUID());
-		if (p == null) {
+		if (p == null || Obra.impide(j)) {
 			return;
 		}
 		int precio;

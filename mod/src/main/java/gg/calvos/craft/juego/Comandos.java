@@ -101,6 +101,13 @@ public final class Comandos {
 				.executes(c -> desdeCasa(c, (j, x) -> Mercado.ir(j)))
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
+		for (String nombre : new String[] {"baul", "baúl"}) {
+			d.register(
+				literal(nombre)
+					.executes(c -> desdeCasa(c, (j, x) -> Baul.abrir(j)))
+					.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
+			);
+		}
 		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra a ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
 
@@ -138,7 +145,7 @@ public final class Comandos {
 		return CalvosCraft.servidor().overworld();
 	}
 
-	private static void ir(ServerPlayer j, Plano.Parcela p) {
+	static void ir(ServerPlayer j, Plano.Parcela p) {
 		BlockPos e = p.entrada();
 		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), 180, 0, true);
 	}
@@ -195,7 +202,7 @@ public final class Comandos {
 		Parcelas.asignar(p, j.getUUID());
 		Carteles.escribir(ciudad(), p, nombre);
 		j.sendSystemMessage(
-			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fConstruye hacia arriba y hacia abajo. Vuelve con &e/parcela")
+			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fDentro construyes en &amodo creativo&f. Vuelve con &e/parcela")
 		);
 		Discord.ivy("🏠 **" + nombre + "** ha reclamado una parcela " + p.tamano().nombre);
 	}
@@ -321,6 +328,9 @@ public final class Comandos {
 		if (!seguro) {
 			Ventanas.dejar(j, p);
 			return;
+		}
+		if (!Parcelas.titulo(p.id()).creativa) {
+			Mudanza.hacer(j, p);
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
