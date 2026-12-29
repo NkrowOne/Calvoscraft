@@ -295,6 +295,9 @@ public final class Vecinos {
 
 	/** Clic sobre un vecino. */
 	public static void hablar(ServerPlayer j, Entity e) {
+		if (Nube.acariciar(j, e)) {
+			return;
+		}
 		ServerLevel nivel = j.level();
 		int t = nivel.getServer().getTickCount();
 		for (Vecino v : VECINOS) {

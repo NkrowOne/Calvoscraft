@@ -9,10 +9,10 @@ from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources/assets/calvoscraft"
-PIEZAS = ("melena", "torso", "brazo_derecho", "brazo_izquierdo", "cabeza_contenta")
-GIRO, CABECEO = math.radians(-13), math.radians(4)
-CORTE = 16.2  # por debajo del pecho no se ve nada
-ALTO = 17.4  # unidades del modelo que caben a lo alto
+PIEZAS = ("coleta_derecha", "coleta_izquierda", "torso", "brazo_derecho", "brazo_izquierdo", "cabeza_contenta")
+GIRO, CABECEO = math.radians(-20), math.radians(8)
+CORTE = 18.6  # por debajo del pecho no se ve nada
+ALTO = 17.6  # unidades del modelo que caben a lo alto
 
 
 def giro(eje, a):
@@ -53,7 +53,7 @@ def retrato(lado):
             for nombre, c in e["faces"].items():
                 im = np.asarray(Image.open(RES / f"textures/{texturas[c['texture'][1:]].split(':')[1]}.png").convert("RGBA")).astype(float)
                 if c["texture"] == "#cara":
-                    im = im[:36]  # el primer fotograma: con los ojos abiertos
+                    im = im[:im.shape[1]]  # el primer fotograma: con los ojos abiertos
                 esquinas = cara(nombre, a, b, np.array([0.0, 1, 0]), np.array([0.0, 0, 1]))
                 nu, nv = (max(2, int(np.linalg.norm(esquinas[k] - esquinas[0]) * escala * 1.3)) for k in (1, 2))
                 v, u = np.meshgrid((np.arange(nv) + 0.5) / nv, (np.arange(nu) + 0.5) / nu, indexing="ij")
