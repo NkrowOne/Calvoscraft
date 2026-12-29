@@ -54,6 +54,7 @@
     "ServerLocationMixin",
     "ServerPlayerMixin",
     "ServerRecipeBookMixin",
+    "ServerVoiceEventsMixin",
     "SignBlockEntityMixin",
     "SmallFireballMixin",
     "ThrownEggMixin",
