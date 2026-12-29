@@ -28,7 +28,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 - **Entrada**: con cuenta oficial, directo; sin ella, contraseña en una ventana en español (con CalvosCraft Launcher no hace falta escribirla). Al llegar sale el logo y luego una sola cosa: la bienvenida (la primera vez), el aviso del modpack o el del regalo.
 - **Ciudad** moderna generada por código. Entradas a ras de suelo, salidas del agua, interiores amueblados. **Se actualiza sola en mundos ya creados** (`Obras.java`): solo cambia los bloques que cambian en el dibujo y nunca toca las parcelas. Probado con un mundo viejo: 130.000 bloques en 9 segundos y las construcciones intactas.
-- **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas), parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
+- **Ivy** en la plaza, con medidas de jugador de Minecraft (aspecto aprobado por el dueño) y Nube, su gato blanco. Tiene menú propio: regalo diario con racha, encargo del día (150 monedas); al cobrar cualquiera de los dos se abre un recibo con cada premio, la racha y el saldo, y queda una línea en el chat, parcelas, cura y ayuda. `/menu` ya no lo abre a distancia: hay que ir a verla.
 - **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
 - **Vecinos** con nombre, historia y frases; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
 - **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
@@ -104,7 +104,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Entrada de las parcelas: pérgola, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
-| Encargos, viajes, avisos de zona, logros | `mod/.../juego/Encargos.java`, `Viajes.java`, `Zonas.java`, `Logros.java` |
+| Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
+| Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
