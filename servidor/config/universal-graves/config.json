@@ -297,7 +297,7 @@
     }
   },
   "text": {
-    "grave_created": "<white><lang:'text.graves.created_at':'<yellow>${position}':'<gray>${world}'>",
+    "grave_created": null,
     "protection_ended": "<red><lang:'text.graves.no_longer_protected':'<gold>${position}':'<white>${world}':'<yellow>${item_count}'>",
     "grave_expired": "<red><lang:'text.graves.expired':'<gold>${position}':'<white>${world}':'<yellow>${item_count}'>",
     "grave_broken": "<gray><lang:'text.graves.somebody_broke':'<white>${position}':'<white>${world}':'<white>${item_count}'>",
