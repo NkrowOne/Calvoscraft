@@ -17,6 +17,7 @@ final class Nube {
 	private static final SoundEvent RONRONEO = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.cat.purr"));
 
 	private static Adorno.Gato gato;
+	private static Globo rotulo;
 	private static double suelo;
 	private static float giro;
 	private static boolean camina;
@@ -34,14 +35,16 @@ final class Nube {
 		camina = false;
 		saltaHasta = caricia = 0;
 		visto = nivel.getServer().getTickCount();
-		gato = new Adorno.Gato(nivel, "Nube", Vida.VECINO);
+		gato = new Adorno.Gato(nivel, Vida.VECINO);
 		gato.setPos(x, y, z);
 		gato.mirar(giro);
 		Vida.pasajera(nivel, gato);
+		rotulo = Globo.nombre(nivel, "Nube", 0xFFFFFF, 0.3F, true).encima(nivel, gato);
 	}
 
 	static void quitar() {
 		if (gato != null) {
+			rotulo.quitar();
 			gato.discard();
 			gato = null;
 		}
