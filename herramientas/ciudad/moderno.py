@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from lienzo import Marco
 from piezas import mezcla
 
 AQUI = Path(__file__).parent
@@ -31,12 +32,11 @@ def vanos(largo, unidad):
     return [ini <= u < ini + m * unidad - 1 and (u - ini) % unidad < unidad - 1 for u in range(largo)]
 
 
-def edificio(L, x0, z0, w, d, y, pisos, estilo, rng, unidad=3, balcones=False, toldo="blue", retranqueos=(), bajo=5, azotea="terraza"):
+def edificio(L, x0, z0, w, d, y, pisos, estilo, rng, unidad=3, balcones=False, toldo="blue", retranqueos=(), bajo=5, azotea="terraza", cara=1):
     """Edificio rectangular. Las ventanas van hundidas un bloque; `retranqueos` = pisos en los que la planta mengua uno por lado."""
     mezcla_muro, pilar, forjado, cornisa, cristal, tejado_t = ESTILOS[estilo]
     muro = lambda: mezcla(rng, mezcla_muro)
     alt = lambda p: y + (0 if p == 0 else bajo + (p - 1) * 4)
-    cx, cz = x0 + w // 2, z0 + d // 2
     mengua = lambda p: sum(1 for r in retranqueos if p >= r) * 2
     for p in range(pisos):
         m = mengua(p)
@@ -139,21 +139,12 @@ def edificio(L, x0, z0, w, d, y, pisos, estilo, rng, unidad=3, balcones=False, t
                     L.pon(x, top + 1, z, muro())
                     L.pon(x, top + 2, z, f"{cornisa}_slab[type=bottom]")
         _azotea(L, ax, az, bx, bz, top, azotea, toldo, rng)
-    # Escalera de mano interior hasta arriba.
-    fin = top + (3 if tejado_t == "mansarda" else 0)
-    for yy in range(y + 1, fin + 1):
-        L.pon(cx, yy, cz, "smooth_stone")
-        L.pon(cx, yy, cz + 1, "ladder[facing=south]")
-    L.pon(cx, fin + 1, cz + 1, "air")
-    # Entradas centradas en los cuatro lados.
-    for (dx, dz), nom in LADOS.items():
-        for t in (0, 1):
-            for prof in (0, 1):
-                x = (x0 + w - 1 - prof if dx > 0 else x0 + prof) if dx else cx + t
-                z = (z0 + d - 1 - prof if dz > 0 else z0 + prof) if dz else cz + t
-                for yy in range(y + 1, y + 4):
-                    L.pon(x, yy, z, "air")
-    _tienda(L, x0, z0, w, d, y, rng, cx, cz)
+    # Con mansarda la escalera acaba en la última planta: debajo del tejado no se cabe.
+    M = en_marco(L, x0, z0, w, d, y, cara)
+    if tejado_t == "mansarda":
+        escalera(M, d, w, alt(pisos - 1) - y, pilar)
+    else:
+        escalera(M, d, w, top - y, pilar, caseta=forjado)
     return top
 
 
@@ -162,79 +153,28 @@ def _terraza(L, ax, az, bx, bz, y, ancho, pilar, cornisa, rng):
         for z in range(az, bz + 1):
             i = min(x - ax, bx - x, z - az, bz - z)
             if i < ancho:
-                L.pon(x, y, z, pilar if i == 0 else "grass_block")
-                L.pon(x, y + 1, z, f"{cornisa}_slab[type=bottom]" if i == 0 else rng.choice(["azalea_leaves[persistent=true]", "flowering_azalea_leaves[persistent=true]", "short_grass", "fern"]))
-
-
-def _tienda(L, x0, z0, w, d, y, rng, cx, cz):
-    """Mobiliario del bajo: mostrador, mesas, estanterías."""
-    for x in range(x0 + 3, x0 + w - 3):
-        for z in range(z0 + 3, z0 + d - 3):
-            if abs(x - cx) < 2 or abs(z - cz) < 2:
-                continue
-            q = rng.random()
-            if z == z0 + 3 and q < 0.85:
-                L.si_libre(x, y + 1, z, "spruce_planks")
-                if q < 0.4:
-                    L.si_libre(x, y + 2, z, rng.choice(["potted_azalea_bush", "candle[candles=3,lit=true]", "flower_pot", "lantern[hanging=false]"]))
-            elif q < 0.12:
-                L.si_libre(x, y + 1, z, "dark_oak_fence")
-                L.si_libre(x, y + 2, z, "spruce_pressure_plate")
-            elif q < 0.2:
-                L.si_libre(x, y + 1, z, "bookshelf")
-                L.si_libre(x, y + 2, z, "bookshelf")
+                L.pon(x, y, z, pilar if i == 0 else "spruce_planks")
+                L.pon(x, y + 1, z, f"{cornisa}_slab[type=bottom]" if i == 0 else mezcla(rng, TERRAZA))
 
 
 def _azotea(L, ax, az, bx, bz, top, tipo, color, rng):
+    """Azotea transitable: tarima en el centro y jardineras de musgo en los costados."""
     cx, cz = (ax + bx + 1) // 2, (az + bz + 1) // 2
-    if tipo == "terraza":
-        for x in range(ax + 1, bx):
-            for z in range(az + 1, bz):
-                L.pon(x, top, z, "spruce_planks" if z > cz else "grass_block" if x < cx - 2 or x > cx + 2 else "smooth_stone")
-                if z <= cz - 1 and abs(x - cx) > 2 and rng.random() < 0.7:
-                    L.pon(x, top + 1, z, rng.choice(["short_grass", "azalea_leaves[persistent=true]", "oxeye_daisy", "azure_bluet", "fern", "flowering_azalea_leaves[persistent=true]"]))
-        for x in (cx - 3, cx + 3):
-            sombrilla(L, x, top + 1, bz - 3, color)
-    elif tipo == "piscina":
-        for x in range(ax + 1, bx):
-            for z in range(az + 1, bz):
-                dentro = ax + 2 < x < bx - 2 and cz + 1 < z < bz - 1
-                L.pon(x, top, z, "water" if dentro else "spruce_planks")
-                if dentro:
-                    L.pon(x, top - 1, z, "light_blue_concrete" if (x + z) % 4 else "sea_lantern")
-        for x in (cx - 3, cx + 3):
-            sombrilla(L, x, top + 1, az + 3, color)
-    else:
-        for x in range(ax + 1, bx):
-            for z in range(az + 1, bz):
-                L.pon(x, top, z, mezcla(rng, [("gravel", 3), ("smooth_stone", 1), ("andesite", 2)]))
-        if tipo == "solar":
-            for x in range(ax + 2, bx - 1):
-                for z in range(az + 2, bz - 1):
-                    if (z - az) % 3 and (x - ax) % 5 and abs(x - cx) + abs(z - cz) > 3:
-                        L.pon(x, top + 1, z, "daylight_detector[inverted=true]")
-        elif tipo == "maquinas":
-            for x, z in ((ax + 3, az + 3), (bx - 4, az + 3)):
-                for i in range(3):
-                    for k in range(2):
-                        L.pon(x + i, top + 1, z + k, "light_gray_concrete")
-                        L.pon(x + i, top + 2, z + k, "iron_trapdoor[facing=north,half=bottom,open=false]")
-            # Depósito de agua de madera.
-            for i in range(-2, 3):
-                for k in range(-2, 3):
-                    q = math.hypot(i, k)
-                    x, z = bx - 4 + i, bz - 4 + k
-                    if abs(i) == abs(k) == 1:
-                        for j in range(1, 4):
-                            L.pon(x, top + j, z, "spruce_fence")
-                    if q < 2.4:
-                        for j in range(4, 8):
-                            L.pon(x, top + j, z, "spruce_planks" if j != 6 else "stripped_spruce_wood[axis=y]")
-                        L.pon(x, top + 8, z, "dark_oak_slab[type=bottom]" if q > 1.2 else "dark_oak_planks")
+    for x in range(ax + 1, bx):
+        for z in range(az + 1, bz):
+            L.pon(x, top, z, "spruce_planks")
+            if abs(z - cz) > 2 and min(x - ax, bx - x) > 1 and (z - az == 1 or bz - z == 1):
+                L.pon(x, top + 1, z, "moss_block")
+                L.si_libre(x, top + 2, z, mezcla(rng, JARDIN))
+    if bx - ax > 11:
+        for x in (ax + 3, bx - 3):
+            sombrilla(L, x, top + 1, cz + 2, color)
 
 
 PLANTAS_BALCON = [("azalea_leaves[persistent=true]", 5), ("flowering_azalea_leaves[persistent=true]", 3), ("oak_leaves[persistent=true]", 4), ("jungle_leaves[persistent=true]", 2)]
 JARDIN = [("short_grass", 5), ("fern", 3), ("azalea_leaves[persistent=true]", 3), ("flowering_azalea_leaves[persistent=true]", 2), ("oxeye_daisy", 1), ("cornflower", 1), ("air", 4)]
+# Lo que se planta sobre una terraza sin echar tierra: el suelo es de madera y es el techo de la planta de abajo.
+TERRAZA = [("moss_carpet", 7), ("azalea_leaves[persistent=true]", 2), ("flowering_azalea_leaves[persistent=true]", 2), ("air", 3)]
 
 
 def _vecinas(m):
@@ -258,10 +198,11 @@ def _arbolito(L, x, y, z, rng):
                     L.si_libre(x + i, y + j, z + k, mezcla(rng, PLANTAS_BALCON))
 
 
-def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="stripped_oak_wood[axis=y]", verde=0.5, azotea="jardin", cara=1, bajo=5, muro="white_concrete"):
+def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="stripped_oak_wood[axis=y]", verde=0.5, azotea="jardin", cara=1, bajo=5, muro="white_concrete", puerta=None):
     """Edificio de diseño: forjados blancos que vuelan, cristal retranqueado, lamas de madera y plantas en los balcones.
 
     forma: curva, ola (cada planta ondula), escalones (terrazas hacia `cara` en x) o cubos (volúmenes desplazados).
+    puerta: (Marco, ancho, fondo) si la entrada no da a `cara`.
     """
     forjado = "white_concrete" if muro != "white_concrete" else "smooth_quartz"
     cristal = "light_blue_stained_glass"
@@ -288,7 +229,6 @@ def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="s
 
     masas = [planta(p) for p in range(pisos)]
     alt = lambda p: y + (0 if p == 0 else bajo + (p - 1) * 4)
-    cx, cz = x0 + w // 2, z0 + d // 2
     for p, M in enumerate(masas):
         a0, a1 = alt(p), alt(p + 1)
         borde = _vecinas(M)
@@ -339,10 +279,9 @@ def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="s
                         L.pon(x, a1, z, forjado)
                         L.pon(x, a1 + 1, z, mezcla(rng, PLANTAS_BALCON) if planta_b else "light_gray_stained_glass_pane")
                     else:
-                        cesped = azotea != "piscina" or p + 1 < pisos
-                        L.pon(x, a1, z, "grass_block" if cesped else "spruce_planks")
-                        if cesped:
-                            L.pon(x, a1 + 1, z, mezcla(rng, JARDIN))
+                        L.pon(x, a1, z, "spruce_planks")
+                        if p + 1 < pisos:
+                            L.pon(x, a1 + 1, z, mezcla(rng, TERRAZA))
         # Plantas que cuelgan del forjado de arriba.
         if p + 1 < pisos and p:
             for i in range(w):
@@ -354,38 +293,116 @@ def diseno(L, x0, z0, w, d, y, pisos, forma, rng, acento="light_blue", madera="s
                         L.pon(x0 + i, a1 - 2, z0 + k, "cave_vines[age=25,berries=true]")
     top, M = alt(pisos), masas[-1]
     util = M & ~_vecinas(M)
-    util &= ~_vecinas(util)
-    celdas = [(int(i), int(k)) for i, k in zip(*np.nonzero(util))]
-    mi, mk = np.mean([c[0] for c in celdas]), np.mean([c[1] for c in celdas])
+    dentro = util & ~_vecinas(util)
+    puerta = puerta or (en_marco(L, x0, z0, w, d, y, cara), d, w)
+    nucleo = zona_nucleo(*puerta)
+    celdas = [(int(i), int(k)) for i, k in zip(*np.nonzero(dentro)) if (x0 + i, z0 + k) not in nucleo]
     if azotea == "piscina":
+        # Piscina elevada: el vaso se apoya en la azotea y no roba altura a la planta de abajo.
+        mk = np.mean([c[1] for c in celdas])
+        vaso = np.zeros_like(M)
         for i, k in celdas:
-            if k > mk and _vecinas(util)[i, k] == 0:
-                L.pon(x0 + i, top, z0 + k, "water")
-                L.pon(x0 + i, top - 1, z0 + k, "sea_lantern" if (i + k) % 4 == 0 else "light_blue_concrete")
+            vaso[i, k] = k > mk and (cara > 0) == (i < w / 2)
+        agua = vaso & ~_vecinas(vaso)
+        for i, k in zip(*np.nonzero(vaso)):
+            L.pon(x0 + i, top + 1, z0 + k, "water" if agua[i, k] else "smooth_quartz")
+            if agua[i, k]:
+                L.pon(x0 + i, top, z0 + k, "sea_lantern" if (i + k) % 4 == 0 else "light_blue_concrete")
         for i, k in celdas:
             if k == int(mk) - 2 and i % 5 == 1:
                 sombrilla(L, x0 + i, top + 1, z0 + k, acento)
     else:
-        lejos = [c for c in celdas if abs(x0 + c[0] - cx) > 2 or abs(z0 + c[1] - cz) > 2]
-        for i, k in rng.sample(lejos, min(len(lejos), 3)):
-            _arbolito(L, x0 + i, top + 1, z0 + k, rng)
-    # Hueco de escalera: solo hasta donde el núcleo sigue dentro del edificio.
-    for p, M in enumerate(masas):
-        if not (M[cx - x0, cz - z0] and M[cx - x0, cz + 1 - z0]):
-            break
-        for yy in range(alt(p) + 1, alt(p + 1) + 1):
-            L.pon(cx, yy, cz, muro)
-            L.pon(cx, yy, cz + 1, "ladder[facing=south]")
-            L.pon(cx, yy + 1, cz + 1, "air")
-    for (dx, dz) in LADOS:
-        for t in (0, 1):
-            for prof in (0, 1):
-                x = (x0 + w - 1 - prof if dx > 0 else x0 + prof) if dx else cx + t
-                z = (z0 + d - 1 - prof if dz > 0 else z0 + prof) if dz else cz + t
-                for yy in range(y + 1, y + 4):
-                    L.pon(x, yy, z, "air")
-    _tienda(L, x0, z0, w, d, y, rng, cx, cz)
+        # Jardineras altas de musgo junto a la barandilla, con algún arbolito; el centro queda de paseo.
+        orilla = util & ~_vecinas(M & ~util) & (_vecinas(util) | _vecinas(dentro))
+        macizos = [(int(i), int(k)) for i, k in zip(*np.nonzero(orilla)) if (x0 + i, z0 + k) not in nucleo and abs(k - (d - 1) / 2) > 2]
+        for i, k in macizos:
+            L.pon(x0 + i, top + 1, z0 + k, "moss_block")
+            L.pon(x0 + i, top + 2, z0 + k, mezcla(rng, JARDIN))
+        for i, k in rng.sample(macizos, min(len(macizos), 3)):
+            _arbolito(L, x0 + i, top + 2, z0 + k, rng)
+    escalera(*puerta, top - y, muro, caseta=forjado)
     return top
+
+
+def esquina(x0, z0, w, d, y, cara, atras=False):
+    """Origen y giro del Marco de un edificio: x a lo largo de la fachada, z hacia dentro y la puerta en z = 0."""
+    return (x0, y, z0 + d - 1, 3) if (cara > 0) != atras else (x0 + w - 1, y, z0, 1)
+
+
+def en_marco(L, *sitio):
+    return Marco(L, *esquina(*sitio))
+
+
+def centro(ancho):
+    """Columnas del eje de la fachada: dos si el ancho es par, tres si es impar."""
+    return (ancho // 2 - 1, ancho // 2 if ancho % 2 == 0 else ancho // 2 + 1)
+
+
+def fondo_escalera(fondo):
+    """A qué distancia de la puerta está el muro de la escalera."""
+    return fondo - 5 if fondo > 12 else fondo - 3
+
+
+def zona_nucleo(M, ancho, fondo):
+    """Columnas de la azotea que quedan libres alrededor de la salida de la escalera."""
+    (c0, c1), k = centro(ancho), fondo_escalera(fondo)
+    return {(p[0], p[2]) for i in range(c0 - 1, c1 + 2) for j in range(k - 4, k + 2) for p in [M.abs(i, 0, j)]}
+
+
+def escalera(M, ancho, fondo, top, muro, caseta=None):
+    """Escaleras de mano anchas en el eje, de cara a la puerta, desde el bajo hasta `top`. `caseta` = material del tejadillo si sale a la azotea."""
+    (c0, c1), k = centro(ancho), fondo_escalera(fondo)
+    for i in range(c0, c1 + 1):
+        for j in range(1, top + 1):
+            M.pon(i, j, k, muro)
+            M.pon(i, j, k - 1, "ladder[facing=north]")
+        for j in (1, 2, 3):
+            M.pon(i, top + j, k - 1, "air")
+    if caseta:
+        for i in range(c0 - 1, c1 + 2):
+            for j in (1, 2, 3):
+                M.pon(i, top + j, k, caseta if i in (c0 - 1, c1 + 1) else "light_blue_stained_glass")
+            for q in (k - 1, k):
+                M.pon(i, top + 4, q, caseta)
+            for q in range(k - 4, k - 1):
+                for j in (1, 2, 3):
+                    M.pon(i, top + j, q, "air")
+        M.pon(c0, top + 3, k - 1, "lantern[hanging=true]")
+
+
+def portal_edificio(M, ancho, acento, rotulo=True):
+    """Entrada a ras de suelo: hueco de 2 o 3 de ancho, marco de color, marquesina con luz y dos macetones a los lados."""
+    c0, c1 = centro(ancho)
+    for i in range(c0, c1 + 1):
+        for k in range(-2, 3):
+            if k >= 0:
+                M.pon(i, 0, k, "polished_diorite")
+            for j in (1, 2, 3):
+                M.pon(i, j, k, "air")
+    for i in (c0 - 1, c1 + 1):
+        for k in (0, 1):
+            for j in (1, 2, 3):
+                M.pon(i, j, k, f"{acento}_concrete")
+    vuelo = range(1, ancho - 1) if rotulo else range(c0 - 1, c1 + 2)
+    for i in vuelo:
+        if rotulo:
+            M.pon(i, 4, -1, "gray_concrete")
+            if "wool" in M.ver(i, 3, -1):
+                M.pon(i, 3, -1, "air")  # el toldo del escaparate sobra donde va la marquesina
+            for k in (-1, -2):
+                M.pon(i, 5, k, f"{acento}_concrete_slab[type=bottom]")
+            if M.ver(i, 4, 0) == "air":
+                M.pon(i, 4, 0, "gray_concrete")
+        else:
+            M.pon(i, 4, -1, f"{acento}_concrete_slab[type=bottom]")
+    for i in (c0 - 2, c1 + 2):
+        if rotulo:
+            M.pon(i, 3, -1, "lantern[hanging=true]")
+        M.pon(i, 1, -1, "polydecorations:large_flower_pot")
+        M.pon(i, 2, -1, "flowering_azalea")
+    for i in (c0, c1):
+        M.pon(i, 3, 0, "light[level=15]")
+    return c0, c1
 
 
 def rascacielos(L, x0, z0, y, rng):
@@ -404,7 +421,7 @@ def rascacielos(L, x0, z0, y, rng):
                 ang = capa == 0 and i in (0, lado - 1) and k in (0, lado - 1)
                 for j in range(h + 1):
                     yy = a + j
-                    piso = (j - (1 if n == 0 else 0)) % 4 == 0
+                    piso = j > 1 and (j - (1 if n == 0 else 0)) % 4 == 0
                     if ang:
                         continue
                     if capa == 0:
@@ -425,28 +442,24 @@ def rascacielos(L, x0, z0, y, rng):
                 if capa == 0:
                     L.pon(x, a + h + 1, z, mezcla(rng, PLANTAS_BALCON))
         a += h
-    c = 9
-    for n, (r, h) in enumerate(((3, 3), (2, 3), (1, 4))):
+    # Remate: una caseta con puerta por la que se sale a la azotea y, encima, la aguja.
+    c, azotea = 9, a
+    for r, h in ((3, 3), (2, 3), (1, 4)):
         for i in range(-r, r):
             for k in range(-r, r):
                 for j in range(h):
                     borde = i in (-r, r - 1) or k in (-r, r - 1)
-                    L.pon(x0 + c + i, a + j + 1, z0 + c + k, "smooth_quartz" if borde else "sea_lantern")
+                    L.pon(x0 + c + i, a + j + 1, z0 + c + k, "smooth_quartz" if borde else "air" if r == 3 else "sea_lantern")
         a += h
     for j in range(1, 9):
         L.pon(x0 + c, a + j, z0 + c, "iron_bars" if j < 4 else "end_rod[facing=up]" if j == 8 else "iron_chain[axis=y]")
-    # Vestíbulo: dos puertas por lado, marquesina y ascensor de mano.
-    for t in (8, 9):
-        for u, v in ((t, 0), (t, 17), (0, t), (17, t)):
-            for j in range(1, 4):
-                L.pon(x0 + u, y + j, z0 + v, "air")
-    for i in range(5, 13):
-        for x, z in ((x0 + i, z0 - 1), (x0 + i, z0 + 18), (x0 - 1, z0 + i), (x0 + 18, z0 + i)):
-            L.pon(x, y + 5, z, "smooth_quartz_slab[type=top]")
-    for yy in range(y + 1, a - 8):
-        L.pon(x0 + 9, yy, z0 + 8, "smooth_quartz")
-        L.pon(x0 + 9, yy, z0 + 9, "ladder[facing=south]")
-    return a
+    for x in (x0 + 8, x0 + 9):
+        for yy in range(y + 1, azotea + 1):
+            L.pon(x, yy, z0 + 8, "smooth_quartz")
+            L.pon(x, yy, z0 + 9, "ladder[facing=south]")
+        for j in (1, 2, 3):
+            L.pon(x, azotea + j, z0 + 11, "air")
+    return azotea
 
 
 # --- Calle ---------------------------------------------------------------------------------------------------
@@ -476,17 +489,19 @@ def sombrilla(L, x, y, z, color, mesa=True):
         L.si_libre(x - 1, y, z, "spruce_stairs[facing=west,half=bottom,shape=straight]")
 
 
-def coche(L, x, y, z, color, eje="z"):
-    """Coche de 4 x 2 aparcado."""
+def coche(L, x, y, z, color):
+    """Utilitario de 5 x 2 aparcado a lo largo de z: morro y maletero bajos, cabina de cristal con techo y ruedas."""
     c = f"{color}_concrete"
-    for t in range(4):
-        for a in range(2):
-            px, pz = (x + a, z + t) if eje == "z" else (x + t, z + a)
-            f = {("z", 0): "south", ("z", 3): "north", ("x", 0): "east", ("x", 3): "west"}.get((eje, t))
-            L.pon(px, y, pz, f"{c}_stairs[facing={f},half=bottom,shape=straight]" if f else c)
-            if t in (1, 2):
-                L.pon(px, y + 1, pz, "gray_stained_glass" if t == 1 else f"{c}_slab[type=bottom]")
-    return
+    for t in range(5):
+        for a in (0, 1):
+            L.pon(x + a, y, z + t, c)
+            L.pon(x + 3 * a - 1, y, z + t, f"polished_blackstone_button[face=wall,facing={'east' if a else 'west'},powered=false]" if t in (0, 4) else "air")
+            if 0 < t < 4:
+                L.pon(x + a, y + 1, z + t, "light_blue_stained_glass")
+                L.pon(x + a, y + 2, z + t, f"{color}_carpet")
+    for a in (0, 1):
+        L.pon(x + a, y + 1, z, f"{color}_carpet")
+        L.pon(x + a, y + 1, z + 4, f"{color}_carpet")
 
 
 def furgoneta(L, x, y, z, color, cara=1):
@@ -532,16 +547,16 @@ def parque_infantil(L, cx, cz, y, rng):
             q = math.hypot((x - cx) / 5.6, (z - cz) / 6.6)
             if q <= 1:
                 L.pon(x, y, z, "green_wool" if q > 0.75 else "sand")
-                for j in range(1, 7):
+                for j in range(1, 8):
                     L.pon(x, y + j, z, "air")
     # Tobogán.
-    for j in range(1, 5):
+    for j in range(1, 6):
         for a, b in ((0, 0), (2, 0), (0, 2), (2, 2)):
-            L.pon(cx - 1 + a, y + j, cz - 4 + b, "pale_oak_fence" if j < 3 or j == 4 else "spruce_planks")
+            L.pon(cx - 1 + a, y + j, cz - 4 + b, "pale_oak_fence")
     for a in range(3):
         for b in range(3):
             L.pon(cx - 1 + a, y + 3, cz - 4 + b, "spruce_planks")
-            L.pon(cx - 1 + a, y + 5, cz - 4 + b, "dark_oak_slab[type=bottom]" if (a, b) != (1, 1) else "dark_oak_planks")
+            L.pon(cx - 1 + a, y + 6, cz - 4 + b, "dark_oak_slab[type=bottom]" if (a, b) != (1, 1) else "dark_oak_planks")
     for t in range(3):
         L.pon(cx, y + 3 - t, cz - 1 + t, "light_blue_concrete_stairs[facing=north,half=bottom,shape=straight]")
     for j in range(1, 4):

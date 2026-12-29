@@ -25,7 +25,7 @@ def girar_estado(b, r):
         if k == "axis" and r % 2 and v != "y":
             v = "z" if v == "x" else "x"
         if k == "rotation":
-            v = str((int(v) + 4 * r) % 16)
+            v = str((int(v) + 2 * r) % 8 if nombre.startswith("tsa:") else (int(v) + 4 * r) % 16)
         sal.append(f"{k}={v}")
     return f"{nombre}[{','.join(sal)}]"
 
@@ -101,7 +101,7 @@ class Lienzo:
         ll, fam = [], []
         for b in self.paleta:
             n = b.split("[")[0]
-            macizo = n in llenos or not any(k in n for k in no_lleno)
+            macizo = n in llenos or ":" not in n and not any(k in n for k in no_lleno)
             ll.append(macizo)
             f = ("valla" if n.endswith("_fence") and "nether" not in n else "vallab" if n == "nether_brick_fence" else "puerta" if n.endswith("fence_gate")
                  else "muro" if n.endswith("_wall") else "panel" if n.endswith(("_pane", "_bars")) else "escalera" if n.endswith("_stairs") else "")

@@ -6,12 +6,12 @@ SETO = [("azalea_leaves", 4), ("flowering_azalea_leaves", 3), ("oak_leaves", 3)]
 
 def despejado(x, z, alto=3):
     y = s(x, z)
-    return seco(x, z) and L.ver(x, y, z) != "air" and all(L.libre(x, y + j, z) for j in range(1, alto + 1))
+    return seco(x, z) and not despejo[idx(x, z)] and L.ver(x, y, z) != "air" and all(L.libre(x, y + j, z) for j in range(1, alto + 1))
 
 
 def arbol_acera(x, z, tipo="oak", tronco=4, radio=2.3):
     """Árbol de calle: tronco de un bloque en su alcorque y copa por encima de la cabeza."""
-    if not despejado(x, z, tronco + 1):
+    if not despejado(x, z, tronco + 1) or any(despejo[idx(x + i, z + k)] for i in (-2, 0, 2) for k in (-2, 0, 2)):
         return False
     y = s(x, z)
     L.pon(x, y, z, "grass_block")
@@ -101,22 +101,15 @@ for sx in (-1, 1):
         for z in range(14, 57):
             zz = sz * z
             for q, x in enumerate((borde_i, borde_d)):
-                if z in (17, 23, 30, 36, 44, 50) and L.libre(x, s(x, zz) + 1, zz):
+                if z in (23, 43, 53) and L.libre(x, s(x, zz) + 1, zz):
                     n_a += 1
                     arbol_acera(x, zz, TIPOS[(n_a // 2) % 4], 5, 2.2)
                 elif z % 7 in (4, 5) and (z // 7 + q) % 2:
                     seto(x, zz)
-            if z in (28, 42) and sz > 0:
-                parada_bus(borde_i, zz) if sx * sz > 0 else None
-        for z, b in ((21, "cauldron"), (38, "composter[level=0]"), (52, "cauldron")):
-            for x in (borde_i, borde_d):
-                if despejado(x, sz * z, 1):
-                    L.pon(x, s(x, sz * z) + 1, sz * z, b)
-        x, z = borde_i, sz * 34
-        if despejado(x, z, 2):
-            L.pon(x, s(x, z) + 1, z, "yellow_concrete")
-            L.pon(x, s(x, z) + 2, z, "yellow_concrete_slab[type=bottom]")
-        for z in (19, 33, 47):
+        for x, z, cara_b in ((borde_i, sz * 37, "west" if sx > 0 else "east"), (borde_d, sz * 37, "east" if sx > 0 else "west")):
+            if despejado(x, z, 1):
+                L.pon(x, s(x, z) + 1, z, f"polydecorations:trashcan[facing={cara_b}]")
+        for z in (23, 28, 45):
             guirnalda(min(pared_i, pared_d), sz * z, max(pared_i, pared_d), sz * z, max(s(borde_i, sz * z), s(borde_d, sz * z)) + 7)
         # Callejones entre edificios: farolillos arriba y macetas alternas junto a las paredes.
         for zc in (25, 40):
@@ -125,7 +118,7 @@ for sx in (-1, 1):
                 z0, z1 = (zc - 1, zc + 1) if sz > 0 else (-zc - 2, -zc)
                 if x % 5 == 2:
                     guirnalda(xx, z0 - 1, xx, z1 + 1, s(xx, (z0 + z1) // 2) + 6)
-                if x % 3 == 0:
+                if x % 3 == 0 and 48 < x < 60 or x % 3 == 0 and 73 < x < 85:
                     maceta(xx, z0 if x % 2 else z1)
 
 # --- Paseo del río: árboles, bancos y terrazas junto a las fachadas; el lado del agua queda libre ---------------
@@ -155,7 +148,7 @@ for sx in (-1, 1):
 for g in range(0, 360, 9):
     ca, sa = math.cos(math.radians(g)), math.sin(math.radians(g))
     x, z = math.floor(46.5 * ca), math.floor(46.5 * sa)
-    if abs(z) < 13 or abs(x) < 7 or ocupado[idx(x, z)]:
+    if abs(z) < 13 or abs(x) < 7 or ocupado[idx(x, z)] or despejo[idx(x, z)]:
         continue
     if abs(x) > 34:
         arbol_acera(x, z, TIPOS[(g // 9) % 4], 4, 2.5)
@@ -175,7 +168,7 @@ for g in range(0, 360, 15):
     for d_m in (23.3, 15.2):
         x, z = math.floor(d_m * math.cos(math.radians(g + 7.5))), math.floor(d_m * math.sin(math.radians(g + 7.5)))
         celdas = [(x + i, z + k) for i in range(-3, 4) for k in range(-3, 4) if math.hypot(i, k) < 3.2]
-        if abs(x) < 8 or any(not L.libre(a, P + j, b) or D[idx(a, b)] > 27 for a, b in celdas for j in (1, 2, 3)):
+        if abs(x) < 8 or tapa_portal(x, z) or any(not L.libre(a, P + j, b) or D[idx(a, b)] > 27 for a, b in celdas for j in (1, 2, 3)):
             continue
         for a, b in celdas:
             q = math.hypot(a - x, b - z)
@@ -183,7 +176,7 @@ for g in range(0, 360, 15):
                 L.pon(a, P, b, "grass_block" if q < 1.5 else "stone_bricks")
                 L.pon(a, P + 1, b, rng.choice(["azalea_leaves" + HOJA, "flowering_azalea_leaves" + HOJA, "cornflower", "oxeye_daisy", "allium", "white_tulip"]) if q < 1.5 else "stone_brick_slab[type=bottom]")
         L.pon(x, P + 1, z, "air")
-        arbol_acera(x, z, "cherry" if g % 30 else "birch", 3, 1.9)
+        arbol_acera(x, z, "cherry" if g % 30 else "birch", 4, 1.9)
 
 # --- Agua: nenúfares junto a las orillas ----------------------------------------------------------------------
 cerca = distancia(~agua, 4)
