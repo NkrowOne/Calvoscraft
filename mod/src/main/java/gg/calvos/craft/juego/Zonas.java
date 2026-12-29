@@ -95,7 +95,7 @@ public final class Zonas {
 		if (t == null) {
 			// Solo se ofrece la que de verdad se puede quedar ahora mismo.
 			if (Parcelas.pega(j.getUUID(), p) == null) {
-				j.sendSystemMessage(Texto.de("&aParcela " + p.tamano().nombre + " libre &8· &fHaz clic en su cartel para quedártela"), true);
+				j.sendSystemMessage(Texto.de("&aParcela " + p.tamano().nombre + " libre &7· &fHaz clic en su cartel para quedártela"), true);
 			}
 		} else {
 			j.sendSystemMessage(Texto.de(t.dueno.equals(j.getUUID()) ? "&aTu parcela " + p.tamano().nombre : "&fParcela de &6" + Parcelas.nombre(t.dueno)), true);

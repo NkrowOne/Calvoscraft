@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -115,7 +116,7 @@ public final class Bienvenida {
 		if (nuevo) {
 			Ventanas.bienvenida(j);
 		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&d&lIvy &8» &ftengo tu regalo de hoy. pásate por la plaza"));
+			j.sendSystemMessage(Texto.de("&d&lIvy &7» &ftengo tu regalo de hoy. pásate por la plaza"));
 		}
 	}
 
@@ -156,8 +157,10 @@ public final class Bienvenida {
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fOtra vez por aquí, &b" + nombre)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));
-		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa.
-		j.sendSystemMessage(Component.literal("§f§a§i§r§x§a§e§r§o"));
+		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa. A los demás les dejaría una línea en blanco en el chat.
+		if (ServerPlayNetworking.getSendable(j).stream().anyMatch(canal -> canal.getNamespace().startsWith("xaero"))) {
+			j.sendSystemMessage(Component.literal("§f§a§i§r§x§a§e§r§o"));
+		}
 		if (nuevo) {
 			alSpawn(j);
 			for (ItemStack i : new ItemStack[] {

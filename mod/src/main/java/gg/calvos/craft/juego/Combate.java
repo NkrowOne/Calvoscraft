@@ -87,7 +87,7 @@ public final class Combate {
 		GameProfile perfil = victima.getGameProfile();
 		calva.set(DataComponents.PROFILE, ResolvableProfile.createResolved(perfil));
 		calva.set(DataComponents.ITEM_NAME, Texto.de("&6Calva de " + nombre));
-		calva.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7Pulida por &f" + asesino.getGameProfile().name()), Texto.de("&8Trofeo de CalvosCraft"))));
+		calva.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7Pulida por &f" + asesino.getGameProfile().name()), Texto.de("&7Trofeo de CalvosCraft"))));
 		victima.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(victima.level(), victima.getX(), victima.getY() + 0.5, victima.getZ(), calva));
 		int total = Parcelas.sumarCalva(asesino.getUUID());
 		asesino.sendSystemMessage(Texto.aviso("&eHas dejado sin pelo a &f" + nombre + "&e. Calvas: &6" + total));

@@ -49,7 +49,7 @@ public final class Texto {
 	}
 
 	public static MutableComponent aviso(String texto) {
-		return Component.empty().append(Component.translatableWithFallback("calvoscraft.insignia", "§6§lCC §8» ")).append(de(texto));
+		return Component.empty().append(Component.translatableWithFallback("calvoscraft.insignia", "§6§lCC §7» ")).append(de(texto));
 	}
 
 	public static MutableComponent boton(String texto, String comando, String ayuda) {
