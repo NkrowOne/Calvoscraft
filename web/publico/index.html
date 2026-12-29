@@ -247,11 +247,37 @@
     </div>
     <p class="en-movil" id="en-movil" hidden>El modpack es para ordenador. Abre esta página desde un ordenador.</p>
 
+    <div class="instalar primera" id="i-launcher">
+      <div class="principal">
+        <h3>CalvosCraft Launcher</h3>
+        <p>Instala el juego con los mods, lo mantiene actualizado y entra directamente en el servidor.</p>
+        <div data-para="windows">
+          <a class="boton oro grande" href="{{LAUNCHER_WINDOWS}}">Descargar para Windows</a>
+          <p class="menor">{{LAUNCHER_WINDOWS_MEGAS}}{{LAUNCHER_VERSION}}, para Windows 10 y 11.</p>
+        </div>
+        <div data-para="mac">
+          <a class="boton oro grande" href="{{LAUNCHER_MAC}}">Descargar para Mac</a>
+          <p class="menor">{{LAUNCHER_MAC_MEGAS}}{{LAUNCHER_VERSION}}, para Mac con procesador Apple (M1 o posterior).</p>
+        </div>
+        <div data-para="linux">
+          <a class="boton oro grande" href="{{LAUNCHER_LINUX}}">Descargar para Linux</a>
+          <p class="menor">{{LAUNCHER_LINUX_MEGAS}}{{LAUNCHER_VERSION}}, en formato AppImage.</p>
+        </div>
+      </div>
+      <ol>
+        <li><b>Descarga e instala el launcher.</b> <span data-para="windows">Si Windows muestra un aviso, pulsa «Más información» y «Ejecutar de todas formas»: el programa no lleva firma digital.</span></li>
+        <li><b>Elige tu cuenta</b>, de Microsoft o de CalvosCraft.</li>
+        <li><b>Pulsa «Jugar».</b> La primera vez se descargan el juego y los mods.</li>
+      </ol>
+    </div>
+
+    <details class="otras">
+      <summary>Otras formas de instalar el modpack</summary>
     <div class="instalar programa" id="i-programa">
       <div class="principal">
-        <h3>CalvosCraft para Windows</h3>
-        <p>Instala, actualiza, repara y abre el juego con un solo botón.</p>
-        <a class="boton oro grande" href="/descargas/{{INSTALADOR}}" download>Descargar para Windows</a>
+        <h3>Con el lanzador oficial de Minecraft</h3>
+        <p>Un programa para Windows que instala, actualiza y repara los mods y añade el perfil CalvosCraft al lanzador oficial.</p>
+        <a class="boton grande" href="{{INSTALADOR_URL}}" download>Descargar el programa</a>
         <p class="menor">{{INSTALADOR_MEGAS}} MB. Durante la instalación se descargan unos {{MEGAS}} MB más.</p>
         <p class="menor"><!--si:sin-firma-->Programa pendiente de firma digital: Windows mostrará un aviso al abrirlo. Descárgalo únicamente desde esta web.<!--fin:sin-firma--><!--si:firmado-->Con firma digital.<!--fin:firmado--></p>
       </div>
@@ -274,7 +300,7 @@
     <div class="instalar" id="i-prism">
       <div class="principal">
         <h3>Con Prism Launcher</h3>
-        <a class="boton oro grande" id="prism" href="{{PRISM}}" data-paquete="/descargas/{{PAQUETE}}">Añadir a Prism</a>
+        <a class="boton grande" id="prism" href="{{PRISM}}" data-paquete="{{PAQUETE_URL}}">Añadir a Prism</a>
         <p class="menor">Requiere la versión 11 o posterior. <a href="https://prismlauncher.org/download/">Descargar Prism Launcher</a>, gratuito.</p>
       </div>
       <ol>
@@ -287,7 +313,7 @@
     <div class="instalar" id="i-zip">
       <div class="principal">
         <h3>Paquete completo en ZIP</h3>
-        <a class="boton grande" href="/descargas/{{ZIP}}" download>Descargar ZIP</a>
+        <a class="boton grande" href="{{ZIP_URL}}" download>Descargar ZIP</a>
         <p class="menor">{{ZIP_MEGAS}} MB. Incluye el programa para Windows, el paquete para otros lanzadores y las instrucciones.</p>
       </div>
       <ol>
@@ -296,6 +322,7 @@
         <li><b>Importa el archivo .mrpack</b> en tu lanzador, o abre CalvosCraft.exe en Windows.</li>
       </ol>
     </div>
+    </details>
 
     <div class="detalles">
       <details>
