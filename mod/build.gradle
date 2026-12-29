@@ -13,8 +13,14 @@ repositories {
             includeGroup 'xyz.nucleoid'
         }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
     maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 }
+
+configurations { geyser }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -23,6 +29,9 @@ dependencies {
     compileOnly "eu.pb4:polymer-core:${project.polymer_version}"
     compileOnly "eu.pb4:polymer-virtual-entity:${project.polymer_version}"
     compileOnly "eu.pb4:polymer-resource-pack:${project.polymer_version}"
+    // El mismo archivo que lleva el servidor (mods/mods.lock.json), y dentro de él, lo que usa su interfaz.
+    geyser "maven.modrinth:geyser:${project.geyser_version}"
+    compileOnly files({ configurations.geyser.files + configurations.geyser.files.collectMany { zipTree(it).matching { include 'META-INF/jars/events-*.jar', 'META-INF/jars/base-api-*.jar' }.files } })
 }
 
 processResources {

@@ -25,20 +25,21 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.level.Level;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * La noria: rueda, cabinas, andén y el paseo. Todo son entidades de adorno, así que vale para mundos ya creados.
+ * La noria: la rueda, las ocho cabinas, lo que las sostiene y el paseo. Los modelos salen de herramientas/generar_noria.py, para Java y para Bedrock.
+ * Son pocas entidades y no se guardan con el mundo, así que vale para mundos ya creados.
  *
  * El cliente mueve las piezas solo y el servidor le dice una vez por ciclo hasta dónde. Hay dos formas de pedírselo y solo una es de fiar:
  * animar la transformación parte de donde el cliente dibujó la pieza por última vez, y si aún no la ha dibujado (el jugador llegó
  * de espaldas) el giro se le acumula y al verla las piezas cruzan por el medio. En cambio, la posición y la inclinación de la entidad
- * las lleva al día aunque no la dibuje. Por eso las piezas de la rueda están todas en el eje y lo que cambia es su inclinación,
+ * las lleva al día aunque no la dibuje. Por eso lo que cambia de la rueda es su inclinación,
  * y las cabinas, que van siempre derechas, cambian de posición. Quien sube va sentado en la propia cabina y no se despega de ella.
+ *
+ * En Bedrock es una sola entidad, que gira con su propia animación: ver {@link NoriaBedrock}.
  */
 public final class Noria {
 	public static final String ETIQUETA = "calvoscraft_noria";
@@ -49,19 +50,30 @@ public final class Noria {
 	private static final int PASO = 8;
 	private static final int VUELTA = 256 / PASO;
 	private static final int CABINAS = 8;
-	private static final int TRAMOS = 24;
-	/** Altura de la cabina respecto a su eje: deja los ojos de quien va dentro en mitad del cristal. */
+	/** Estas cuatro medidas son las de herramientas/generar_noria.py. Altura de la cabina respecto a su eje: deja los ojos de quien va dentro en mitad del cristal. */
 	private static final double COLGAR = 2.37;
+	/** Altura del andén respecto al eje de la rueda. */
+	private static final double ANDEN = -19.5;
+	/** Cuánto se amplían los modelos grandes y los de las cabinas. */
+	private static final float ESCALA = 12;
+	private static final float ESCALA_CABINA = 2;
+	/** El modelo de lo que no gira está centrado por debajo del eje. */
+	private static final double SOPORTE = -8;
 	private static final double CERCA = 20;
 	/** Más que la distancia a la que el cliente deja de recibir entidades: fuera de aquí nadie la ve. */
 	private static final double PUBLICO = 200;
-	/** De noche la estructura queda en penumbra y el aro, los cables y las bombillas, encendidos; de día manda el sol. */
-	private static final Brightness PENUMBRA = new Brightness(11, 15);
-	private static final Brightness LUZ = new Brightness(15, 15);
-	private static final String[] PINTURA = {"yellow_concrete", "light_blue_concrete", "white_concrete", "blue_concrete"};
-	private static final String[] DE_DIA = {"yellow_concrete", "light_blue_concrete", "white_concrete"};
-	private static final String[] DE_NOCHE = {"ochre_froglight", "sea_lantern", "pearlescent_froglight"};
+	/** De noche la estructura queda en penumbra para que destaquen las luces, que brillan siempre por sí mismas. */
+	private static final Brightness PENUMBRA = new Brightness(7, 15);
+	private static final Brightness DIA = new Brightness(11, 15);
+	private static final Quaternionf MEDIA_VUELTA = new Quaternionf().rotateY((float) Math.PI);
 
+	/** Una pieza que cambia de luces al anochecer. */
+	private record Pieza(Adorno.Figura figura, String modelo) {
+		void encender(boolean noche) {
+			this.figura.modelo("noria/" + this.modelo + (noche ? "_noche" : "_dia"));
+			this.figura.setBrightnessOverride(noche ? PENUMBRA : DIA);
+		}
+	}
 
 	private static final class Rueda {
 		final double x;
@@ -69,19 +81,19 @@ public final class Noria {
 		final double z;
 		final double r;
 		final double suelo;
-		/** Lo que gira con la rueda, y de ello las bombillas con su puesto en el aro. */
-		final List<Display> giros = new ArrayList<>();
-		final Map<Display.BlockDisplay, Integer> bombillas = new LinkedHashMap<>();
+		final List<Pieza> piezas = new ArrayList<>();
 		final List<Entity> cabinas = new ArrayList<>();
 		final List<Entity> todo = new ArrayList<>();
+		Display giro;
 		Display flecha;
+		boolean noche;
 
-		Rueda(double x, double y, double z, double r, double suelo) {
+		Rueda(double x, double y, double z, double r) {
 			this.x = x;
 			this.y = y;
 			this.z = z;
 			this.r = r;
-			this.suelo = suelo;
+			this.suelo = y + ANDEN;
 		}
 
 		boolean entera() {
@@ -99,24 +111,19 @@ public final class Noria {
 	private Noria() {
 	}
 
+	static boolean montado(UUID id) {
+		return VIAJES.containsKey(id);
+	}
+
 	static void preparar(JsonArray norias) {
 		RUEDAS.clear();
 		for (JsonElement e : norias) {
 			JsonObject o = e.getAsJsonObject();
-			double x = o.get("x").getAsDouble(), y = o.get("y").getAsDouble(), z = o.get("z").getAsDouble(), r = o.get("r").getAsDouble();
-			RUEDAS.add(new Rueda(x, y, z, r, Boceto.pisar((int) Math.floor(x), (int) Math.round(y - r - 4.5), (int) Math.floor(z))));
+			RUEDAS.add(new Rueda(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("r").getAsDouble()));
 		}
 	}
 
 	// --- Montaje ------------------------------------------------------------------------------------
-
-	private static Display.BlockDisplay bloque(ServerLevel nivel, String material, Brightness luz) {
-		Display.BlockDisplay b = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
-		b.setBlockState(Boceto.bloque("minecraft:" + material));
-		b.setBrightnessOverride(luz);
-		b.setViewRange(4);
-		return b;
-	}
 
 	private static <T extends Entity> T poner(ServerLevel nivel, Rueda rueda, T e, double x, double y, double z) {
 		e.setPos(x, y, z);
@@ -125,140 +132,65 @@ public final class Noria {
 		return e;
 	}
 
-	/** Caja de tamaño (a, b, c) centrada en (x, y, z) y girada sobre el eje de la rueda. */
-	private static Transformation caja(double x, double y, double z, double giro, double a, double b, double c) {
-		Quaternionf q = new Quaternionf().rotateZ((float) giro);
-		Vector3f esquina = q.transform(new Vector3f((float) (-a / 2), (float) (-b / 2), (float) (-c / 2)));
-		return new Transformation(esquina.add((float) x, (float) y, (float) z), q, new Vector3f((float) a, (float) b, (float) c), null);
-	}
-
-	private static Transformation fija(double x, double y, double z, double a, double b, double c) {
-		return caja(x, y, z, 0, a, b, c);
-	}
-
-	/** Pieza fija a la rueda, a cierta distancia del eje y con cierto desfase. */
-	private static Display.BlockDisplay girar(ServerLevel nivel, Rueda rueda, String material, Brightness luz, double radio, double fase, double prof, double a, double b, double c) {
-		Display.BlockDisplay d = bloque(nivel, material, luz);
-		// La entidad mira de lado para que inclinarla sea girar sobre el eje de la noria; la forma lo compensa.
-		Quaternionf lado = new Quaternionf().rotateY((float) (Math.PI / 2));
-		Transformation t = caja(radio * Math.cos(fase), radio * Math.sin(fase), prof, fase, a, b, c);
-		d.setTransformation(new Transformation(lado.transform(new Vector3f(t.translation())), new Quaternionf(lado).mul(t.leftRotation()), t.scale(), null));
-		d.setYRot(90);
-		d.setXRot(grados(partes(ciclo(nivel) + 1)));
-		d.setPosRotInterpolationDuration(TRAMO);
-		rueda.giros.add(d);
-		return poner(nivel, rueda, d, rueda.x, rueda.y, rueda.z);
+	private static Adorno.Figura pieza(ServerLevel nivel, Rueda rueda, String modelo, Quaternionf giro, float escala, double x, double y, double z) {
+		Adorno.Figura f = new Adorno.Figura(nivel, "noria/" + modelo + "_dia", j -> !Adorno.esBedrock(j));
+		f.setTransformation(Adorno.forma(0, 0, 0, giro, escala));
+		f.setPosRotInterpolationDuration(TRAMO);
+		f.setViewRange(4);
+		Pieza p = new Pieza(f, modelo);
+		p.encender(rueda.noche);
+		rueda.piezas.add(p);
+		return poner(nivel, rueda, f, x, y, z);
 	}
 
 	private static void montar(ServerLevel nivel, Rueda rueda) {
-		double r = rueda.r;
-		double largo = 2 * (r + 0.22) * Math.tan(Math.PI / TRAMOS);
-		for (int cara = -1; cara <= 1; cara += 2) {
-			for (int i = 0; i < TRAMOS; i++) {
-				girar(nivel, rueda, "white_concrete", LUZ, r, i * Math.TAU / TRAMOS, cara * 1.5, 0.44, largo, 0.34);
-			}
-			for (int i = 0; i < CABINAS; i++) {
-				// Radios: cuatro gruesos que llegan a las cabinas y cuatro cables finos entre ellos.
-				boolean fino = i % 2 == 1;
-				girar(nivel, rueda, fino ? "light_blue_concrete" : "white_concrete", fino ? LUZ : PENUMBRA, 0, i * Math.PI / CABINAS, cara * (fino ? 1.36 : 1.5), 2 * r, fino ? 0.1 : 0.24, fino ? 0.1 : 0.2);
-			}
-		}
-		// Una de cada tres bombillas cruza de lado a lado. Las que quedan junto a una cabina no: la atravesarían al pasar por los lados.
-		for (int i = 0; i < TRAMOS; i++) {
-			double fase = (i + 0.5) * Math.TAU / TRAMOS;
-			if (i % 3 == 1) {
-				rueda.bombillas.put(girar(nivel, rueda, DE_DIA[i % DE_DIA.length], LUZ, r, fase, 0, 0.5, 0.5, 3.6), i);
-			} else {
-				rueda.bombillas.put(girar(nivel, rueda, DE_DIA[i % DE_DIA.length], LUZ, r, fase, 1.5, 0.56, 0.56, 0.6), i);
-				rueda.bombillas.put(girar(nivel, rueda, DE_DIA[i % DE_DIA.length], LUZ, r, fase, -1.5, 0.56, 0.56, 0.6), i);
-			}
-		}
-		for (int i = 0; i < 2; i++) {
-			girar(nivel, rueda, "blue_concrete", PENUMBRA, 0, i * Math.PI / 4, 0, 2.6, 2.6, 4.6 - i * 0.1);
-			girar(nivel, rueda, "yellow_concrete", LUZ, 0, i * Math.PI / 4, 0, 1.4, 1.4, 5 - i * 0.1);
-		}
+		int k = ciclo(nivel);
+		rueda.noche = nivel.isDarkOutside();
+		pieza(nivel, rueda, "soporte", MEDIA_VUELTA, ESCALA, rueda.x, rueda.y + SOPORTE, rueda.z);
+		// La entidad mira de lado para que inclinarla sea girar sobre el eje de la noria; la forma lo compensa.
+		rueda.giro = pieza(nivel, rueda, "rueda", new Quaternionf().rotateY((float) (-Math.PI / 2)), ESCALA, rueda.x, rueda.y, rueda.z);
+		rueda.giro.setYRot(90);
+		rueda.giro.setXRot(grados(partes(k + 1)));
 		for (int i = 0; i < CABINAS; i++) {
-			String color = PINTURA[i % PINTURA.length];
-			double[] p = cabina(rueda, i, ciclo(nivel) + 1);
-			Display.BlockDisplay casco = bloque(nivel, color, PENUMBRA);
-			casco.setTransformation(fija(0, -0.23, 0, 2, 0.8, 2));
-			casco.setPosRotInterpolationDuration(TRAMO);
-			rueda.cabinas.add(poner(nivel, rueda, casco, p[0], p[1], p[2]));
-			colgar(nivel, rueda, casco, bloque(nivel, "white_concrete", PENUMBRA), fija(0, -0.7, 0, 1.4, 0.16, 1.4));
-			colgar(nivel, rueda, casco, bloque(nivel, color.startsWith("white") ? "yellow_concrete" : "white_concrete", PENUMBRA), fija(0, 0.13, 0, 2.12, 0.12, 2.12));
-			colgar(nivel, rueda, casco, bloque(nivel, "light_blue_stained_glass", PENUMBRA), fija(0, 0.93, 0, 1.86, 1.48, 1.86));
-			colgar(nivel, rueda, casco, bloque(nivel, "sea_lantern", LUZ), fija(0, 1.71, 0, 1.5, 0.08, 1.5));
-			colgar(nivel, rueda, casco, bloque(nivel, color, PENUMBRA), fija(0, 1.84, 0, 2.12, 0.18, 2.12));
-			// La barra de la que cuelga: une las dos mitades del aro.
-			colgar(nivel, rueda, casco, bloque(nivel, "white_concrete", PENUMBRA), fija(0, 2.18, 0, 0.5, 0.5, 2.66));
+			double[] p = cabina(rueda, i, k + 1);
+			rueda.cabinas.add(pieza(nivel, rueda, "cabina_" + (i + 1), MEDIA_VUELTA, ESCALA_CABINA, p[0], p[1], p[2]));
+		}
+		// Solo la primera: su identificador es único.
+		if (rueda == RUEDAS.getFirst()) {
+			NoriaBedrock.avisar(nivel, fase(k));
+			poner(nivel, rueda, new NoriaBedrock.Ancla(nivel), rueda.x, rueda.y, rueda.z);
 		}
 		anden(nivel, rueda);
 	}
 
-	private static void colgar(ServerLevel nivel, Rueda rueda, Entity casco, Display.BlockDisplay d, Transformation forma) {
-		d.setTransformation(forma);
-		poner(nivel, rueda, d, casco.getX(), casco.getY(), casco.getZ()).startRiding(casco, true, false);
-	}
-
 	private static void anden(ServerLevel nivel, Rueda rueda) {
 		double x = rueda.x, y = rueda.suelo, z = rueda.z;
-		fijo(nivel, rueda, "sea_lantern", LUZ, fija(0, 0.02, 0, 7.3, 0.04, 11.1));
-		fijo(nivel, rueda, "white_concrete", PENUMBRA, fija(0, 0.035, 0, 7, 0.07, 10.8));
-		fijo(nivel, rueda, "light_blue_concrete", PENUMBRA, fija(0, 0.05, 0, 3, 0.1, 10.81));
-		for (int lado = -1; lado <= 1; lado += 2) {
-			for (int s = -1; s <= 1; s += 2) {
-				fijo(nivel, rueda, "white_concrete", PENUMBRA, fija(s * 3.2, 1.9, lado * 5.1, 0.3, 3.8, 0.3));
-			}
-			fijo(nivel, rueda, "blue_concrete", PENUMBRA, fija(0, 4.35, lado * 5.1, 7, 1.3, 0.36));
-			fijo(nivel, rueda, "yellow_concrete", LUZ, fija(0, 3.64, lado * 5.1, 7, 0.12, 0.42));
-			fijo(nivel, rueda, "yellow_concrete", LUZ, fija(0, 5.06, lado * 5.1, 7, 0.12, 0.42));
-			for (int cara = -1; cara <= 1; cara += 2) {
-				poner(nivel, rueda, letrero(nivel, "&f&lLA NORIA", 3.4F, cara > 0 ? 0 : 180), x, y + 3.98, z + lado * 5.1 + cara * 0.19);
-			}
-		}
 		for (Adorno.Letrero ayuda : Globo.aviso(nivel, "&fHaz &e&lclic derecho &faquí para subir", 1.1F).piezas()) {
 			ayuda.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
 			ayuda.setViewRange(0.35F);
 			poner(nivel, rueda, ayuda, x, y + 2.3, z);
 		}
-		rueda.flecha = letrero(nivel, "&e▼", 3F, 0);
+		rueda.flecha = new Adorno.Letrero(nivel, Texto.de("&e▼"), 1000, 0, j -> true);
+		rueda.flecha.setTransformation(new Transformation(null, null, new Vector3f(3), null));
 		rueda.flecha.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
 		((Display.TextDisplay) rueda.flecha).setFlags(Display.TextDisplay.FLAG_SEE_THROUGH);
 		rueda.flecha.setViewRange(0.35F);
 		rueda.flecha.setPosRotInterpolationDuration(CICLO / 2);
 		poner(nivel, rueda, rueda.flecha, x, y + 1.4, z);
-		for (double[] zona : new double[][] {{0, 5.2, 4.2}, {-4.2, 3.2, 3.2}, {4.2, 3.2, 3.2}}) {
-			Interaction i = new Interaction(EntityTypes.INTERACTION, nivel);
-			i.setWidth((float) zona[1]);
-			i.setHeight((float) zona[2]);
-			i.setResponse(true);
-			i.addTag(ETIQUETA);
-			poner(nivel, rueda, i, x, y, z + zona[0]);
+		for (float[] zona : new float[][] {{0, 5.2F, 4.2F}, {-4.2F, 3.2F, 3.2F}, {4.2F, 3.2F, 3.2F}}) {
+			poner(nivel, rueda, new Adorno.Zona(nivel, zona[1], zona[2], ETIQUETA), x, y, z + zona[0]);
 		}
-	}
-
-	private static void fijo(ServerLevel nivel, Rueda rueda, String material, Brightness luz, Transformation forma) {
-		Display.BlockDisplay d = bloque(nivel, material, luz);
-		d.setTransformation(forma);
-		poner(nivel, rueda, d, rueda.x, rueda.suelo, rueda.z);
-	}
-
-	private static Display.TextDisplay letrero(ServerLevel nivel, String texto, float tamano, float giro) {
-		Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
-		t.setText(Texto.de(texto));
-		t.setLineWidth(1000);
-		t.setBackgroundColor(0);
-		t.setBrightnessOverride(LUZ);
-		t.setViewRange(1.6F);
-		t.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
-		t.setYRot(giro);
-		return t;
 	}
 
 	// --- Movimiento ---------------------------------------------------------------------------------
 
 	private static int ciclo(ServerLevel nivel) {
 		return nivel.getServer().getTickCount() / CICLO;
+	}
+
+	/** Por dónde va la rueda al empezar un ciclo, de 0 a 255. */
+	private static int fase(int ciclo) {
+		return Math.floorMod(ciclo * PASO, 256);
 	}
 
 	/**
@@ -309,19 +241,20 @@ public final class Noria {
 		if (t % CICLO == 0) {
 			int k = t / CICLO;
 			int hasta = partes(k + 1);
-			for (Display d : rueda.giros) {
-				if (hasta - PASO == -64) {
-					saltar(nivel, d, -64);
-				}
-				d.setXRot(grados(hasta));
+			if (hasta - PASO == -64) {
+				saltar(nivel, rueda.giro, -64);
 			}
+			rueda.giro.setXRot(grados(hasta));
 			for (int i = 0; i < CABINAS; i++) {
 				double[] p = cabina(rueda, i, k + 1);
 				rueda.cabinas.get(i).setPos(p[0], p[1], p[2]);
 			}
-			// De noche los colores corren por el aro.
-			boolean noche = nivel.isDarkOutside();
-			rueda.bombillas.forEach((d, i) -> d.setBlockState(Boceto.bloque("minecraft:" + (noche ? DE_NOCHE[(i + k) % DE_NOCHE.length] : DE_DIA[i % DE_DIA.length]))));
+			NoriaBedrock.avisar(nivel, fase(k));
+			// De noche, los colores corren por el aro: eso lo anima cada cliente.
+			if (rueda.noche != nivel.isDarkOutside()) {
+				rueda.noche = !rueda.noche;
+				rueda.piezas.forEach(p -> p.encender(rueda.noche));
+			}
 		}
 		if (t % (CICLO / 2) == 0) {
 			float sube = t % CICLO == 0 ? 0.35F : 0;
@@ -406,8 +339,8 @@ public final class Noria {
 		}
 		j.teleportTo(overworld, destino[0], destino[1], destino[2], Set.of(), -115F, -4F, true);
 		j.resetFallDistance();
-		// Desde Bedrock no se ven las cabinas y no se puede ir sentado en ellas: llevan un asiento invisible aparte.
-		boolean propio = bedrock(j) || !rueda.entera();
+		// En Bedrock las cabinas son parte de una sola pieza y no se puede ir sentado en ellas: llevan un asiento invisible aparte.
+		boolean propio = Adorno.esBedrock(j) || !rueda.entera();
 		Entity asiento = propio ? Vida.deNbt(overworld, "{id:\"minecraft:armor_stand\",Invisible:1b,NoGravity:1b,Invulnerable:1b,Silent:1b,Marker:1b,Small:1b}") : rueda.cabinas.get(cabina);
 		if (propio) {
 			asiento.setPos(destino[0], destino[1], destino[2]);
@@ -495,11 +428,6 @@ public final class Noria {
 		}
 	}
 
-	/** Los de Bedrock llevan un punto delante del nombre. */
-	private static boolean bedrock(ServerPlayer j) {
-		return j.getGameProfile().name().startsWith(".");
-	}
-
 	public static void tick(ServerLevel nivel) {
 		int t = nivel.getServer().getTickCount();
 		for (Rueda rueda : RUEDAS) {
@@ -512,8 +440,7 @@ public final class Noria {
 				// Falta algo (o todo): se monta entera de nuevo.
 				rueda.todo.forEach(Entity::discard);
 				rueda.todo.clear();
-				rueda.giros.clear();
-				rueda.bombillas.clear();
+				rueda.piezas.clear();
 				rueda.cabinas.clear();
 				montar(nivel, rueda);
 			}

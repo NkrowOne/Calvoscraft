@@ -577,23 +577,69 @@ def parque_infantil(L, cx, cz, y, rng):
         L.pon(cx - 2 + b, y + 1, cz + 4, "birch_slab[type=top]")
 
 
-def noria_base(L, cx, y, cz, r, color="light_blue"):
-    """Patas y andén de la noria; la rueda la mueve el servidor."""
-    alto = r + 4
+def noria_base(L, cx, y, cz, r):
+    """Andén de la noria: tarima con escalones, dos estanques bajo la rueda, taquilla y jardineras. La rueda, las patas y los pórticos son un modelo (generar_noria.py)."""
+    P = lambda dx, dy, dz, b: L.pon(cx + dx, y + dy, cz + dz, b)
+    for dx in range(3 - r, r - 2):
+        for dz in range(-6, 7):
+            P(dx, -1, dz, "smooth_stone" if (cx + dx + cz + dz) % 2 else "polished_andesite")
+    # La tarima: borde celeste, franja central hacia la cabina y luces a ras de suelo.
+    for dx in range(-8, 9):
+        for dz in range(-5, 6):
+            if abs(dz) < 2 and abs(dx) > 2:
+                continue
+            borde = abs(dx) == 8 or abs(dz) == 5 or abs(dz) == 2 and abs(dx) > 2
+            luz = abs(dz) == 5 and abs(dx) in (4, 8) or abs(dx) == 8 and abs(dz) == 2 or abs(dx) == 2 and abs(dz) == 1
+            P(dx, 0, dz, "sea_lantern" if luz else "light_blue_concrete" if borde else "white_concrete" if abs(dx) < 2 else "smooth_quartz")
+    # Escalones por los cuatro lados y, junto a los de delante, setos con flores.
     for s in (-1, 1):
-        for j in range(alto + 1):
-            q = 1 - j / alto
-            for m in (-1, 1):
-                x = cx + round(m * q * r * 0.62)
-                L.pon(x, y + j, cz + s * 3, "white_concrete")
-                L.pon(x + m, y + j, cz + s * 3, "light_gray_concrete")
-        for i in range(-1, 2):
-            for j in (-1, 0, 1):
-                L.pon(cx + i, y + alto + j, cz + s * 3, "gold_block" if i == j == 0 else f"{color}_concrete")
-    for x in range(cx - r + 3, cx + r - 2):
-        for z in range(cz - 5, cz + 6):
-            L.pon(x, y - 1, z, "smooth_stone" if (x + z) % 2 else "polished_andesite")
-    return cx + 0.5, y + alto + 0.5, cz + 0.5
+        for dx in range(-8, 9):
+            if abs(dx) < 5:
+                P(dx, 0, 6 * s, f"smooth_quartz_stairs[facing={'south' if s < 0 else 'north'},half=bottom,shape=straight]")
+            else:
+                P(dx, 0, 6 * s, "flowering_azalea_leaves[persistent=true]" if dx % 2 else "azalea_leaves[persistent=true]")
+        for dz in (2, 3, 4, 5):
+            for t in (-1, 1):
+                # Donde apoyan las patas no hay escalón.
+                if dz < 4:
+                    P(9 * s, 0, dz * t, f"smooth_quartz_stairs[facing={'west' if s > 0 else 'east'},half=bottom,shape=straight]")
+        # Los estanques, con luz en el fondo y barandilla de cristal hacia la tarima.
+        for dx in range(3, 10):
+            for dz in (-1, 0, 1):
+                P(dx * s, -2, dz, "sea_lantern" if dz == 0 and dx % 3 == 0 else "prismarine_bricks")
+                P(dx * s, -1, dz, "water[level=0]")
+        for dx in range(3, 9):
+            for t in (-1, 1):
+                P(dx * s, 1, 2 * t, "light_blue_stained_glass_pane")
+        for dz in (-1, 0, 1):
+            P(3 * s, 1, dz, "light_blue_stained_glass_pane")
+        # Pedestales de las patas.
+        for t in (-1, 1):
+            for dx in (10, 11, 12):
+                for dz in (4, 5, 6):
+                    P(dx * s, 0, dz * t, "smooth_quartz")
+    # Taquilla, a la izquierda de quien llega desde el museo.
+    for dx in (5, 6, 7):
+        for dz in (-4, -3):
+            P(dx, 4, dz, "yellow_concrete" if dx != 6 else "white_concrete")
+            if dz == -4:
+                P(dx, 1, dz, "light_blue_concrete")
+                P(dx, 3, dz, "sea_lantern" if dx == 6 else "white_concrete")
+            else:
+                for j in (1, 2, 3):
+                    P(dx, j, dz, "white_concrete")
+    for dx in (5, 7):
+        P(dx, 2, -4, "white_concrete")
+    P(6, 2, -4, "light_blue_stained_glass")
+    for dx in (5, 6, 7):
+        P(dx, 4, -5, "smooth_quartz_slab[type=bottom]")
+    # Bancos y jardineras en las otras tres esquinas.
+    for sx, sz in ((-1, -1), (-1, 1), (1, 1)):
+        for dx in (5, 6):
+            P(dx * sx, 1, 4 * sz, f"birch_stairs[facing={'south' if sz > 0 else 'north'},half=bottom,shape=straight]")
+        P(7 * sx, 1, 4 * sz, "moss_block")
+        P(7 * sx, 2, 4 * sz, "flowering_azalea")
+    return cx + 0.5, y + r + 4.5, cz + 0.5
 
 
 # --- Carteles gigantes ----------------------------------------------------------------------------------------
