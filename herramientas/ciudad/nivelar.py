@@ -234,6 +234,16 @@ for _ in range(2):
         if L.ver(x, int(SUELO[a, b]), z) in ("grass_block", "moss_block", "dirt") and borde_h[a, b] - SUELO[a, b] < 4 and L.libre(x, int(borde_h[a, b]) + 1, z):
             tierra(x, z, int(borde_h[a, b]))
 
+# Ningún tronco ni raíz pisa el pavimento de una calle.
+for a, b in zip(*np.nonzero(calle & ~es_parcela)):
+    x, z = int(a) - R, int(b) - RZ
+    y = max((int(SUELO[a + i, b + k]) for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1)) if calle[a + i, b + k]), default=P)
+    if L.ver(x, y, z).split("[")[0].endswith("_wood"):
+        L.pon(x, y, z, "polished_deepslate")
+        for h in range(y + 1, y + 4):
+            L.pon(x, h, z, "air")
+        SUELO[a, b] = y
+
 # --- Cortes de tierra ---------------------------------------------------------------------------------------------------
 nombres = [b.split("[")[0] for b in L.paleta]
 ES_AIRE = plano(lambda b, n: n in ("air", "light", "short_grass", "tall_grass", "fern", "large_fern", "bush", "firefly_bush", "leaf_litter", "wildflowers", "pink_petals", "lantern") or n in pz.FLORES or n.endswith(("_wall", "_fence", "_slab", "_stairs", "_leaves")))
