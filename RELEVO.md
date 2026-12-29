@@ -73,7 +73,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 |---|---|
 | La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `ciudad.bin` y `python3 comprobar.py` la recorre como un jugador y avisa si algo estorba o atrapa |
 | Los muebles de cada local | `herramientas/ciudad/interiores.py` (mods PolyDecorations y Toms Server Additions, que deben estar en el servidor) |
-| La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` y `mod/.../ciudad/Vida.java` |
+| La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` |
+| La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java` |
@@ -105,6 +106,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; solo lo ve quien los rechaza. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
 - `/data` tiene que ser un volumen en Skyway. Si no lo es, sale un AVISO en el registro y se lo dice a los administradores al entrar.
 - No borrar nunca del volumen `/data/world`, `/data/EasyAuth`, `/data/mods` ni `/data/config/floodgate`.
+- Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).
+- No pongas una zona de clic (`Interaction`) delante de bloques que también se pulsan: entre 3 y 4,5 bloques el clic no hace nada.
 
 ## Memoria y consumo medidos
 

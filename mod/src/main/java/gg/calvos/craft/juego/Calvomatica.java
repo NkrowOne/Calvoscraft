@@ -458,8 +458,8 @@ public final class Calvomatica {
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
 			String clave = Parcelas.cuenta(j.getUUID()).aura;
 			Premios.Aura a = clave == null ? null : Premios.aura(clave);
-			// En combate o a escondidas no se ve: delataría al jugador.
-			if (a != null && !j.isInvisible() && !j.isSpectator() && !j.isShiftKeyDown() && !Combate.enCombate(j) && Sesion.iniciada(j)) {
+			// En combate o a escondidas no se ve: delataría al jugador. Tirando tampoco: se le cruzaría por delante de las tarjetas.
+			if (a != null && (actual == null || actual.jugador != j) && !j.isInvisible() && !j.isSpectator() && !j.isShiftKeyDown() && !Combate.enCombate(j) && Sesion.iniciada(j)) {
 				((ServerLevel) j.level()).sendParticles(a.particula(), j.getX(), j.getY() + 2.1, j.getZ(), 1, 0.3, 0.12, 0.3, 0);
 			}
 		}
