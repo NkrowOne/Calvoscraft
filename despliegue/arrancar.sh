@@ -5,6 +5,11 @@ S=/servidor D=/data ADMINS=${ADMINS:-}
 
 decir() { echo "[CalvosCraft] $*"; }
 
+# Al pegar un valor en el panel es fácil arrastrar un espacio, y con él la dirección o el enlace dejan de valer.
+for v in EULA IP_PUBLICA MEMORIA_JAVA_MB DISCORD_WEBHOOK_URL DISCORD_BOT_TOKEN DISCORD_CHANNEL_ID IVY_API_URL IVY_API_KEY; do
+	[[ -z ${!v:-} ]] || export "$v=${!v//[[:space:]]/}"
+done
+
 if [[ ${EULA:-} != [Tt][Rr][Uu][Ee] ]]; then
 	decir "Falta aceptar las condiciones de Minecraft: https://aka.ms/MinecraftEULA"
 	decir "Si estás de acuerdo, pon la variable EULA con el valor true y vuelve a desplegar."

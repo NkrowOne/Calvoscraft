@@ -3,5 +3,13 @@
     "description": "CALVOSCRAFT Core - Sala Limbo y Logo de Bienvenida (26.3)",
     "min_format": 121,
     "max_format": 121
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "nova_structures",
+        "path": "function/(structure_search/.*|check_structure\\.mcfunction)"
+      }
+    ]
   }
 }
