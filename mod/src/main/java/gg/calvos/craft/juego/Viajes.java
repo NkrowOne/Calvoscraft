@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -23,7 +24,7 @@ public final class Viajes {
 	private static final int QUIETO = 5 * 20;
 	/** Lo mismo que la tumba protege las cosas (universal-graves/config.json). */
 	private static final int TUMBA = 8 * 60 * 20;
-	private static final int INTENTOS_TUMBA = 9;
+	private static final int INTENTOS_TUMBA = 16;
 
 	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida) {
 	}
@@ -52,6 +53,7 @@ public final class Viajes {
 		} else if (Proteccion.ciudad(j) || Proteccion.libre(j) || j.isSpectator()) {
 			salida.run();
 		} else {
+			decir(j, "&fNo te muevas: sales en &e5");
 			ESPERAS.put(j.getUUID(), new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida));
 		}
 	}
@@ -152,12 +154,15 @@ public final class Viajes {
 			MUERTES.remove(j.getUUID());
 			ChunkPos centro = ChunkPos.containing(m.sitio.pos());
 			int[] vuelta = {j.getRandom().nextInt(8)};
+			int[] vueltas = {0};
 			Salvaje.llevar(
 				j, INTENTOS_TUMBA,
 				() -> {
 					double a = Math.PI / 4 * vuelta[0]++;
 					return new ChunkPos(centro.x() + (int) Math.round(Math.cos(a) * 2), centro.z() + (int) Math.round(Math.sin(a) * 2));
 				},
+				// Una vuelta entera buscando tierra firme; si se murió en el mar, vale con flotar.
+				chunk -> Salvaje.suelo(chunk, Plano.MURALLA + 16, vueltas[0]++ >= INTENTOS_TUMBA / 2),
 				sitio -> {
 					BlockPos t = m.sitio.pos();
 					j.sendSystemMessage(Texto.aviso("&fTu tumba está en &e" + t.getX() + ", " + t.getY() + ", " + t.getZ() + "&f. La brújula la señala."));

@@ -20,9 +20,9 @@ import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Zonas;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -90,15 +90,17 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> {
-			Combate.desconectar(red.player);
-			Viajes.olvidar(red.player.getUUID());
-			Zonas.olvidar(red.player.getUUID());
-			Noria.salir(red.player);
-			Bienvenida.salir(red.player);
-			Calvomatica.cerrar(red.player.getUUID());
-			Acceso.olvidar(red.player.getUUID());
-			Portales.olvidar(red.player.getUUID());
+		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar);
+		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
+		ServerPlayerEvents.LEAVE.register(j -> {
+			Combate.desconectar(j);
+			Viajes.olvidar(j.getUUID());
+			Zonas.olvidar(j.getUUID());
+			Noria.salir(j);
+			Bienvenida.salir(j);
+			Calvomatica.cerrar(j.getUUID());
+			Acceso.olvidar(j.getUUID());
+			Portales.olvidar(j.getUUID());
 		});
 	}
 

@@ -1,3 +1,5 @@
 {
-  "container.inventory": ""
+  "container.inventory": "",
+  "multiplayer.unsecureserver.toast.title": "",
+  "multiplayer.unsecureserver.toast": ""
 }

@@ -21,6 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 /** Sala de espera de quien aún no ha iniciado sesión, y recibimiento de quien ya está dentro. */
 public final class Bienvenida {
 	private static final Set<UUID> RECIBIDOS = new HashSet<>();
+	private static final Set<UUID> REANIMADOS = new HashSet<>();
 	private static final JsonObject ESPERA = Boceto.json("espera.json");
 
 	/** Lo que tarda en irse el logo. */
@@ -126,7 +128,28 @@ public final class Bienvenida {
 		}
 	}
 
+	/** Quien se fue estando muerto vuelve muerto, y así no hay forma de pasar de la contraseña: se le reanima al entrar, como si hubiera reaparecido. */
+	public static void reanimar(ServerPlayer j) {
+		if (!j.isDeadOrDying()) {
+			return;
+		}
+		REANIMADOS.add(j.getUUID());
+		j.deathTime = 0;
+		j.setHealth(j.getMaxHealth());
+		j.removeAllEffects();
+		j.clearFire();
+		j.getFoodData().setFoodLevel(20);
+		j.getFoodData().setSaturation(5);
+		j.setExperienceLevels(0);
+		j.setExperiencePoints(0);
+		j.setPose(Pose.STANDING);
+	}
+
 	private static void recibir(ServerPlayer j) {
+		if (REANIMADOS.remove(j.getUUID())) {
+			alSpawn(j);
+			Viajes.renacer(j);
+		}
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());

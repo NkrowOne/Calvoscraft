@@ -165,7 +165,9 @@ public final class Comandos {
 	/** De visita a una libre, para decidir. */
 	private static void ver(ServerPlayer j, CommandContext<CommandSourceStack> c) {
 		Plano.Parcela p = cual(c);
-		ir(j, p);
+		BlockPos e = p.entrada();
+		// Mirando de lado, para que se vea el cartel además de la parcela.
+		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), -152, 18, true);
 		j.sendSystemMessage(Texto.de(Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. ¿Te gusta? Haz clic en su cartel" : "&fEsta ya tiene dueño"), true);
 	}
 

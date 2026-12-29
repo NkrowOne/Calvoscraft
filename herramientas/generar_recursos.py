@@ -119,11 +119,16 @@ def botones():
     brillo = Image.new("RGBA", (96, 96), (255, 255, 255, 0))
     brillo.putalpha(Image.radial_gradient("L").resize((96, 96)).point(lambda d: round(max(0, 1 - d / 150) ** 0.7 * 105)))
     guardar(brillo, base / "slot_highlight_front.png")
+    # Avisos del sistema de Minecraft: solo la letra. Con el recuadro, el de los mensajes no verificados se quedaría en una caja vacía.
+    guardar(Image.new("RGBA", (16, 16)), RES / "minecraft/textures/gui/sprites/toast/system.png")
     # El juego escribe «Inventario» en gris oscuro encima de cualquier cofre, y en los menús propios no se lee: fuera, que sobra.
     for idioma in ("es_es", "es_mx", "es_ar", "es_cl", "es_ec", "es_uy", "es_ve", "ca_es", "val_es", "gl_es", "eu_es", "ast_es", "en_us", "en_gb", "pt_br", "pt_pt"):
         ruta = RES / f"minecraft/lang/{idioma}.json"
         ruta.parent.mkdir(parents=True, exist_ok=True)
-        ruta.write_text('{\n  "container.inventory": ""\n}\n')
+        textos = {"container.inventory": ""}
+        # El aviso de «mensajes no verificados» sale siempre que se admite gente sin cuenta oficial. La web ya lo cuenta; aquí sobra.
+        textos["multiplayer.unsecureserver.toast.title"] = textos["multiplayer.unsecureserver.toast"] = ""
+        ruta.write_text(json.dumps(textos, indent=2, ensure_ascii=False) + "\n")
     # Velo que se pone sobre el mundo detrás de cada ventana.
     guardar(Image.new("RGBA", (16, 16), (6, 14, 34, 150)), RES / "minecraft/textures/gui/inworld_menu_background.png")
     raya = Image.new("RGBA", (32, 2), (63, 150, 232, 90))

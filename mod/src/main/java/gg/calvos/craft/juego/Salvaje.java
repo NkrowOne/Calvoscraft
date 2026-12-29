@@ -7,11 +7,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -46,6 +48,7 @@ public final class Salvaje {
 				double radio = MINIMO + j.getRandom().nextDouble() * (maximo - MINIMO);
 				return ChunkPos.containing(new BlockPos((int) (Math.cos(angulo) * radio), 0, (int) (Math.sin(angulo) * radio)));
 			},
+			chunk -> suelo(chunk, Plano.MEZCLA, false),
 			sitio -> j.sendSystemMessage(Texto.aviso("&fMundo salvaje: aquí vale todo. Vuelves con &e/ciudad")),
 			() -> {
 				SIGUIENTE.remove(j.getUUID());
@@ -59,7 +62,9 @@ public final class Salvaje {
 	}
 
 	/** Prueba sitios hasta dar con uno donde se pueda pisar, y lleva allí al jugador. */
-	static void llevar(ServerPlayer j, int intentos, Supplier<ChunkPos> candidato, Consumer<BlockPos> alLlegar, Runnable sinSitio) {
+	static void llevar(
+		ServerPlayer j, int intentos, Supplier<ChunkPos> candidato, Function<ChunkPos, BlockPos> donde, Consumer<BlockPos> alLlegar, Runnable sinSitio
+	) {
 		if (intentos == 0) {
 			sinSitio.run();
 			return;
@@ -71,9 +76,9 @@ public final class Salvaje {
 			if (j.hasDisconnected() || !j.isAlive()) {
 				return;
 			}
-			BlockPos sitio = error == null ? sueloSeguro(nivel, chunk) : null;
+			BlockPos sitio = error == null ? donde.apply(chunk) : null;
 			if (sitio == null) {
-				llevar(j, intentos - 1, candidato, alLlegar, sinSitio);
+				llevar(j, intentos - 1, candidato, donde, alLlegar, sinSitio);
 				return;
 			}
 			if (!Proteccion.ciudad(j) || Combate.enCombate(j)) {
@@ -85,8 +90,10 @@ public final class Salvaje {
 		}, CalvosCraft.servidor());
 	}
 
-	private static BlockPos sueloSeguro(ServerLevel nivel, ChunkPos c) {
-		if (Plano.radio(c.getMiddleBlockX(), c.getMiddleBlockZ()) < Plano.MEZCLA) {
+	/** Donde se puede poner los pies en ese trozo de mundo, o null. @param agua si vale también quedarse a flote */
+	static BlockPos suelo(ChunkPos c, int minimo, boolean agua) {
+		ServerLevel nivel = CalvosCraft.servidor().overworld();
+		if (Plano.radio(c.getMiddleBlockX(), c.getMiddleBlockZ()) < minimo) {
 			return null;
 		}
 		for (int i = 0; i < 16; i++) {
@@ -97,6 +104,9 @@ public final class Salvaje {
 			if (suelo.getFluidState().isEmpty() && suelo.isFaceSturdy(nivel, pies.below(), net.minecraft.core.Direction.UP)
 				&& nivel.getBlockState(pies).getCollisionShape(nivel, pies).isEmpty() && nivel.getFluidState(pies).isEmpty()
 				&& nivel.getBlockState(pies.above()).getCollisionShape(nivel, pies.above()).isEmpty()) {
+				return pies;
+			}
+			if (agua && suelo.getFluidState().is(FluidTags.WATER)) {
 				return pies;
 			}
 		}
