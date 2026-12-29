@@ -39,6 +39,7 @@ public final class Logros {
 			case GOAL -> 50;
 			case CHALLENGE -> 150;
 		};
+		Parcelas.anotar("Progresos", monedas);
 		Parcelas.cambiar(j.getUUID(), c -> c.monedas += monedas);
 		// Varios progresos seguidos se pisarían en la misma línea: se suman.
 		int ahora = CalvosCraft.servidor().getTickCount();

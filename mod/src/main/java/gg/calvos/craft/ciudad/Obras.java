@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -24,7 +23,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
@@ -215,18 +213,26 @@ public final class Obras {
 
 	/** Pide el terreno que falta, unos pocos chunks a la vez, sin parar el juego mientras se genera. */
 	private static void generar(ServerLevel nivel) {
-		boolean pedir = nivel.getGameTime() % CADA_PEDIDO == 0;
-		int pedidos = 0;
-		for (Iterator<ChunkPos> it = SIN_VER.iterator(); it.hasNext() && pedidos < A_LA_VEZ;) {
-			ChunkPos c = it.next();
-			if (nivel.getChunkSource().getChunkNow(c.x(), c.z()) != null) {
-				it.remove();
-				continue;
+		SIN_VER.removeIf(c -> cargado(nivel, c, 0));
+		pedir(nivel, SIN_VER, 0);
+	}
+
+	/** Si esa zona y sus vecinas, hasta esa distancia, ya se pueden leer sin esperar. */
+	private static boolean cargado(ServerLevel nivel, ChunkPos c, int lejos) {
+		for (int x = -lejos; x <= lejos; x++) {
+			for (int z = -lejos; z <= lejos; z++) {
+				if (nivel.getChunkSource().getChunkNow(c.x() + x, c.z() + z) == null) {
+					return false;
+				}
 			}
-			if (pedir) {
-				nivel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, c, 0);
-			}
-			pedidos++;
+		}
+		return true;
+	}
+
+	/** Mantiene cargadas, o a punto, las primeras zonas de la lista. */
+	private static void pedir(ServerLevel nivel, Deque<ChunkPos> zonas, int lejos) {
+		if (nivel.getServer().getTickCount() % CADA_PEDIDO == 0) {
+			zonas.stream().limit(A_LA_VEZ).forEach(c -> nivel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, c, lejos));
 		}
 	}
 
@@ -242,7 +248,10 @@ public final class Obras {
 			}
 			return;
 		}
-		while (!PENDIENTES.isEmpty() && System.nanoTime() < fin) {
+		pedir(nivel, PENDIENTES, 1);
+		// Si aún no está cargada, se espera al siguiente tick: leerla aquí pararía el juego entero.
+		// Las de al lado también cuentan: al cambiar un bloque del borde se miran las tolvas vecinas.
+		while (!PENDIENTES.isEmpty() && System.nanoTime() < fin && cargado(nivel, PENDIENTES.peek(), 1)) {
 			if (renovar(nivel, PENDIENTES.peek())) {
 				PENDIENTES.poll();
 				fila = 0;
@@ -263,10 +272,6 @@ public final class Obras {
 
 	/** Una fila de bloques de esa zona, para no dar tirones. @return si ya era la última */
 	private static boolean renovar(ServerLevel nivel, ChunkPos chunk) {
-		// Lo que aún no se ha construido ya saldrá con el dibujo nuevo.
-		if (fila == 0 && !nivel.getChunk(chunk.x(), chunk.z(), ChunkStatus.EMPTY, true).getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)) {
-			return true;
-		}
 		boolean delNorte = barrio != null && chunk.getMinBlockZ() <= -Plano.BORDE;
 		if (fila < 16) {
 			if (fila == 0) {

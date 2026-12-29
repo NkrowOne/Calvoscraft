@@ -38,6 +38,8 @@ public final class Vecinos {
 	/** En el orden de {@link Misiones#senal}. */
 	private static final String[] SENALES = {"&6&l!", "&a&l✔", "&b&l▼"};
 	private static final double SE_SENALA = 48;
+	/** Lo que hay del tendero a la cara de fuera del mostrador. */
+	private static final double MOSTRADOR = 1.53;
 
 	private static final class Vecino {
 		final Charla.Repertorio voz;
@@ -83,6 +85,12 @@ public final class Vecinos {
 			this.giro = (float) Math.toDegrees(Math.atan2(a[0] - b[0], b[2] - a[2])) + (this.voz.sentido < 0 ? 180 : 0);
 		}
 
+		/** En un punto fijo del puesto, a esa distancia por delante de quien atiende. */
+		void delante(Globo g, ServerLevel nivel, double lejos, double alto) {
+			double a = Math.toRadians(this.puesto[3]);
+			g.poner(nivel, this.puesto[0] - Math.sin(a) * lejos, this.puesto[1] + alto, this.puesto[2] + Math.cos(a) * lejos);
+		}
+
 		void sinSenal(int i) {
 			if (this.senales[i] != null) {
 				this.senales[i].quitar();
@@ -102,7 +110,7 @@ public final class Vecinos {
 				}
 			}
 			for (int i = 1; i < this.senales.length; i += 2) {
-				if (this.senales[i] != null) {
+				if (this.senales[i] != null && this.puesto == null) {
 					this.senales[i].mover(this.x, this.y, this.z);
 				}
 			}
@@ -205,11 +213,14 @@ public final class Vecinos {
 		v.colocar();
 		v.aplicar();
 		Vida.pasajera(nivel, v.muneco);
+		if (v.puesto != null) {
+			// Por encima del gorro lo taparía el toldo: va en el frente del mostrador.
+			v.rotulo = Globo.nombre(nivel, v.voz.nombre, 0xFFFFFF, 0, false).fijo((float) v.puesto[3]);
+			v.delante(v.rotulo, nivel, MOSTRADOR, 0.42);
+			return;
+		}
 		// Por encima del gorro.
 		v.rotulo = Globo.nombre(nivel, v.voz.nombre, 0xFFFFFF, (float) (v.voz.alto - 0.36 - v.muneco.getBbHeight()), false).encima(nivel, v.muneco);
-		if (v.puesto != null) {
-			v.rotulo.despejado();
-		}
 	}
 
 	private static ItemStack enMano(Vecino v) {
@@ -263,6 +274,9 @@ public final class Vecinos {
 			v.sencillo.discard();
 			v.sencillo = null;
 		}
+		if (v.sencillo != null) {
+			v.sencillo.nombrar();
+		}
 		senalar(nivel, v);
 	}
 
@@ -279,12 +293,12 @@ public final class Vecinos {
 			}
 			if (hace && v.senales[i] == null) {
 				float sube = (float) (v.voz.alto + 0.04);
-				if (graficos) {
+				if (v.puesto != null) {
+					// Encima del rótulo del puesto: debajo del toldo no se vería.
+					v.senales[i] = Globo.senal(nivel, SENALES[cual - 1], 1.4F, ve, 0);
+					v.delante(v.senales[i], nivel, 1.5, 4.25);
+				} else if (graficos) {
 					v.senales[i] = Globo.senal(nivel, SENALES[cual - 1], 0.9F, ve, sube - lleva.getBbHeight()).encima(nivel, lleva);
-					if (v.puesto != null) {
-						// El toldo del puesto la taparía.
-						v.senales[i].despejado();
-					}
 				} else {
 					// Sin montarla: el juego esconde el nombre de quien lleva a alguien encima.
 					v.senales[i] = Globo.senal(nivel, SENALES[cual - 1], 0.9F, ve, sube).poner(nivel, v.x, v.y, v.z);

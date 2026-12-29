@@ -14,6 +14,7 @@ import gg.calvos.craft.ciudad.Plano;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
@@ -46,8 +47,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3f;
 
 /**
- * La entrada de cada parcela: una pérgola sobre el camino, con una placa que cuelga y dice de quién es.
- * Los bloques los coloca el dibujo de la ciudad y no se ven ni estorban; dos de ellos sostienen la pérgola y las letras, y los demás son lo que ve quien no tiene los gráficos.
+ * La entrada de cada parcela: un arco sobre el camino, con una placa que cuelga y dice de quién es.
+ * Los bloques los coloca el dibujo de la ciudad y no se ven ni estorban; dos de ellos sostienen el arco y las letras, y los demás son lo que ve quien no tiene los gráficos.
  */
 public final class Entradas extends Block implements PolymerBlock, BlockWithElementHolder {
 	public static final EnumProperty<Pieza> PIEZA = EnumProperty.create("pieza", Pieza.class);
@@ -131,6 +132,11 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 	private abstract static class Placa extends ElementHolder {
 		abstract void escribir(Plano.Parcela p, String dueno);
 
+		static UUID de(Plano.Parcela p) {
+			Parcelas.Titulo t = Parcelas.titulo(p.id());
+			return t == null ? null : t.dueno;
+		}
+
 		/** @param lado de cada bloque al centro de la entrada */
 		TextDisplayElement linea(double lado, double alto, double cerca) {
 			TextDisplayElement t = new TextDisplayElement();
@@ -186,21 +192,32 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 	private static final class Pergola extends Placa {
 		private final TextDisplayElement datos = this.linea(-0.5, -0.99, 0.08), detras = this.linea(-0.5, -0.85, -0.08);
 
+		private final ItemDisplayElement e = new ItemDisplayElement();
+		private String modelo;
+
 		private Pergola() {
-			ItemStack i = new ItemStack(Items.PAPER);
-			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entrada/pergola"));
-			ItemDisplayElement e = new ItemDisplayElement(i);
-			e.setOffset(new Vec3(-0.5, -1.5, 0));
-			e.setScale(new Vector3f(2));
-			e.setBrightness(new Brightness(11, 15));
-			this.addElement(e);
+			this.e.setOffset(new Vec3(-0.5, -1.5, 0));
+			this.e.setScale(new Vector3f(2));
+			this.e.setBrightness(new Brightness(11, 15));
+			this.addElement(this.e);
 		}
 
 		@Override
 		void escribir(Plano.Parcela p, String dueno) {
+			this.vestir(Caprichos.modelo(dueno == null ? null : de(p)));
 			String precio = dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas";
 			poner(this.datos, "Parcela " + p.id() + " · " + p.lado() + "×" + p.lado() + precio, ARENA, 0.8F);
 			nombre(this.detras, dueno);
+		}
+
+		/** El estilo que ha elegido el dueño. */
+		private void vestir(String modelo) {
+			if (!modelo.equals(this.modelo)) {
+				this.modelo = modelo;
+				ItemStack i = new ItemStack(Items.PAPER);
+				i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, modelo));
+				this.e.setItem(i);
+			}
 		}
 	}
 }

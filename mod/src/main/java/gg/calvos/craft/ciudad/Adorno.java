@@ -144,7 +144,6 @@ final class Adorno {
 			// Con los gráficos del servidor lleva el nombre en un Globo.
 			if (nombre != null) {
 				this.setCustomName(Component.literal(nombre));
-				this.setCustomNameVisible(true);
 			}
 		}
 
@@ -158,6 +157,12 @@ final class Adorno {
 				this.setItemSlot(huecos[i], prenda);
 			}
 			return this;
+		}
+
+		/** El nombre normal del juego se ve desde muy lejos y a través de las paredes: solo se enciende si hay cerca alguien que lo necesite. */
+		void nombrar() {
+			double lejos = Globo.NOMBRE_SE_VE * Globo.NOMBRE_SE_VE;
+			this.setCustomNameVisible(this.level().players().stream().anyMatch(j -> j instanceof ServerPlayer s && this.ve.test(s) && this.distanceToSqr(j) < lejos));
 		}
 
 		void mirar(float giro) {

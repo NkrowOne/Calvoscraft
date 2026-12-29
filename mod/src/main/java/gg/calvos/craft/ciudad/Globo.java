@@ -36,6 +36,11 @@ public final class Globo {
 	private static final int SUAVE = 0xB8;
 	private static final Style FUENTE = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("calvoscraft", "globo"))).withColor(COLOR);
 
+	/** Desde dónde se ven los nombres y, algo más lejos, las señales de las misiones, en bloques. */
+	static final int NOMBRE_SE_VE = 16;
+	private static final int SENAL_SE_VE = 32;
+	private static final int FRASE_SE_VE = 26;
+
 	private final List<Adorno.Letrero> letreros = new ArrayList<>();
 	/** Lo que ocupa de alto, en bloques. */
 	final double alto;
@@ -68,13 +73,12 @@ public final class Globo {
 		boolean sencillo = nivel.players().stream().anyMatch(j -> ve.test(j) && !Adorno.conGraficos(j));
 		List<String> lineas = partir(frase);
 		Globo g = new Globo(nivel, lineas, Component.literal(String.join("\n", lineas)).withColor(0xFFFFFF), tamano, 0, false, ve, sencillo);
-		g.letreros.forEach(l -> l.setViewRange(0.4F));
-		return g.despejado();
+		return g.hasta(FRASE_SE_VE).despejado();
 	}
 
 	/** @param sencillo si también lo ve quien no tiene los gráficos del servidor */
 	static Globo nombre(ServerLevel nivel, String nombre, int color, float sube, boolean sencillo) {
-		return new Globo(nivel, List.of(nombre), Component.literal(nombre).withColor(color), 1, sube, true, j -> true, sencillo);
+		return new Globo(nivel, List.of(nombre), Component.literal(nombre).withColor(color), 1, sube, true, j -> true, sencillo).hasta(NOMBRE_SE_VE);
 	}
 
 	/** Un aviso que ve todo el mundo, con los colores de {@link Texto} y las líneas ya partidas. */
@@ -88,7 +92,13 @@ public final class Globo {
 
 	/** Un signo encima del nombre de alguien, que ven solo algunos. @param sube lo que se separa de quien lo lleva */
 	static Globo senal(ServerLevel nivel, String signo, float tamano, Predicate<ServerPlayer> ve, float sube) {
-		return new Globo(nivel, List.of(signo), Texto.de(signo), tamano, sube, true, ve, true);
+		return new Globo(nivel, List.of(signo), Texto.de(signo), tamano, sube, true, ve, true).hasta(SENAL_SE_VE);
+	}
+
+	/** Más lejos de esos bloques no se dibuja. El juego lo mide en tramos de 64, con la distancia de entidades al 100 %. */
+	private Globo hasta(int bloques) {
+		this.letreros.forEach(l -> l.setViewRange(bloques / 64F));
+		return this;
 	}
 
 	/** Se dibuja por encima de los bloques: no lo tapan ni un mostrador ni un toldo. */

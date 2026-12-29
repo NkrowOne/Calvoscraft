@@ -186,6 +186,8 @@ public final class Acceso {
 			j.connection.disconnect(Component.literal("¡Hasta luego!"));
 		} else if (boton.equals(Ventanas.AMIGO) && Sesion.iniciada(j)) {
 			Ventanas.amigo(j);
+		} else if (boton.equals(Administracion.BOTON) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {
+			Administracion.pulsar(j, t);
 		} else if (boton.equals(Ventanas.ENTRAR) && !Sesion.iniciada(j) && datos instanceof CompoundTag t) {
 			entrar(j, t.getStringOr("clave", ""), t.getStringOr("otra", ""));
 		}

@@ -1,6 +1,8 @@
 package gg.calvos.craft.mixin;
 
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Rehechos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,6 +23,13 @@ abstract class BlockItemMixin {
 	private void calvoscraft$dondePuede(BlockPlaceContext donde, CallbackInfoReturnable<InteractionResult> cir) {
 		if (Proteccion.impideColocar(donde, this.getBlock())) {
 			cir.setReturnValue(InteractionResult.FAIL);
+		}
+	}
+
+	@Inject(method = "place", at = @At("RETURN"))
+	private void calvoscraft$apuntar(BlockPlaceContext donde, CallbackInfoReturnable<InteractionResult> cir) {
+		if (cir.getReturnValue().consumesAction() && donde.getLevel() instanceof ServerLevel nivel && donde.getPlayer() != null) {
+			Rehechos.puesto(nivel, donde.getClickedPos());
 		}
 	}
 }

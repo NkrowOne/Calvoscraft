@@ -1,0 +1,295 @@
+"""Esculturas con volumen: se modelan con formas suaves, se convierten en dados pequeños y la luz va pintada en ellos.
+
+Mismas medidas que modelador.py: x hacia la izquierda de quien mira de frente a la figura con signo contrario, y hacia arriba y la cara hacia z negativa.
+Cada pieza es una función que da la distancia a su superficie; se juntan con suavidad y se pinta cada dado con el material de la pieza más cercana.
+"""
+
+import json
+
+import numpy as np
+from PIL import Image
+
+from modelador import RES
+
+CARAS = (("east", 0, 1), ("west", 0, -1), ("up", 1, 1), ("down", 1, -1), ("south", 2, 1), ("north", 2, -1))
+SOL = np.array((-0.42, 0.74, -0.52)) / np.linalg.norm((-0.42, 0.74, -0.52))
+
+
+def _v(*a):
+    return np.array(a, dtype=np.float32)
+
+
+def giro(x=0, y=0, z=0):
+    """Matriz de giro en grados: primero z, después x y por último y."""
+    x, y, z = np.radians((x, y, z))
+    rx = np.array(((1, 0, 0), (0, np.cos(x), -np.sin(x)), (0, np.sin(x), np.cos(x))))
+    ry = np.array(((np.cos(y), 0, np.sin(y)), (0, 1, 0), (-np.sin(y), 0, np.cos(y))))
+    rz = np.array(((np.cos(z), -np.sin(z), 0), (np.sin(z), np.cos(z), 0), (0, 0, 1)))
+    return ry @ rx @ rz
+
+
+class Escultura:
+    def __init__(self, caja=((-24, 0, -24), (24, 48, 24)), dado=0.5):
+        self.a, self.b, self.dado = np.array(caja[0], float), np.array(caja[1], float), dado
+        self.n = tuple(int(round(v)) for v in (self.b - self.a) / dado)
+        e = [self.a[k] + dado * (np.arange(self.n[k]) + 0.5) for k in range(3)]
+        self.p = np.stack(np.meshgrid(*e, indexing="ij"), -1).astype(np.float32)
+        self.d = np.full(self.n, 99, np.float32)
+        self.m = np.zeros(self.n, np.int16)
+        self.materiales = []
+
+    # --- Las formas: distancia a la superficie, negativa por dentro ---------------------------------------
+
+    def _local(self, c, g):
+        q = self.p - _v(*c)
+        return q if g is None else q @ g.astype(np.float32)
+
+    def bola(self, c, r, g=None):
+        """Elipsoide de radios r."""
+        r = _v(*(r if hasattr(r, "__len__") else (r, r, r)))
+        q = self._local(c, g)
+        k0, k1 = np.linalg.norm(q / r, axis=-1), np.linalg.norm(q / (r * r), axis=-1)
+        return k0 * (k0 - 1) / np.maximum(k1, 1e-6)
+
+    def hueso(self, a, b, ra, rb=None):
+        """De a a b, con el grosor que va de ra a rb."""
+        a, b, rb = _v(*a), _v(*b), ra if rb is None else rb
+        ab = b - a
+        t = np.clip(((self.p - a) @ ab) / float(ab @ ab), 0, 1)
+        return np.linalg.norm(self.p - a - t[..., None] * ab, axis=-1) - (ra + (rb - ra) * t)
+
+    def tubo(self, puntos, radios):
+        d = np.full(self.n, 99, np.float32)
+        for i in range(len(puntos) - 1):
+            d = np.minimum(d, self.hueso(puntos[i], puntos[i + 1], radios[i], radios[i + 1]))
+        return d
+
+    def bloque(self, c, medio, canto=0.0, g=None):
+        q = np.abs(self._local(c, g)) - (_v(*medio) - canto)
+        return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - canto
+
+    def disco(self, c, r, medio, canto=0.0, g=None):
+        """Cilindro con el eje en su y."""
+        q = self._local(c, g)
+        w = np.stack((np.linalg.norm(q[..., (0, 2)], axis=-1) - (r - canto), np.abs(q[..., 1]) - (medio - canto)), -1)
+        return np.linalg.norm(np.maximum(w, 0), axis=-1) + np.minimum(w.max(-1), 0) - canto
+
+    def aro(self, c, r, grueso, g=None):
+        q = self._local(c, g)
+        return np.hypot(np.linalg.norm(q[..., (0, 2)], axis=-1) - r, q[..., 1]) - grueso
+
+    # --- Juntar -------------------------------------------------------------------------------------------
+
+    @staticmethod
+    def unir(a, b, k):
+        h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+        return b + (a - b) * h - k * h * (1 - h)
+
+    def pon(self, d, material, suave=0.0):
+        """Añade una pieza. suave: cuánto se funde con lo que ya hay."""
+        if material not in self.materiales:
+            self.materiales.append(material)
+        gana = d < self.d
+        self.d = self.unir(self.d, d, suave) if suave else np.minimum(self.d, d)
+        self.m[gana] = self.materiales.index(material)
+        return self
+
+    def quita(self, d, suave=0.0):
+        self.d = -self.unir(-self.d, d, suave) if suave else np.maximum(self.d, -d)
+        return self
+
+    def tinta(self, d, material):
+        """Cambia el material de lo que quede dentro, sin tocar la forma."""
+        if material not in self.materiales:
+            self.materiales.append(material)
+        self.m[d < 0] = self.materiales.index(material)
+        return self
+
+    # --- Pintar -------------------------------------------------------------------------------------------
+
+    @staticmethod
+    def _borroso(o, r):
+        """Media en un cubo de radio r."""
+        for eje in range(3):
+            s = np.cumsum(np.pad(o, [(r + 1, r) if e == eje else (0, 0) for e in range(3)], mode="edge"), axis=eje)
+            n = s.shape[eje]
+            o = (np.take(s, range(2 * r + 1, n), eje) - np.take(s, range(0, n - 2 * r - 1), eje)) / (2 * r + 1)
+        return o
+
+    def tallar(self, paleta, hasta=None, solo=None, dos_caras=False):
+        """@param paleta material -> dict(c, brillo, metal, luz, veta, alfa, dibujo, hueco) @param dos_caras se ve igual por delante y por detrás @param hasta corta por esa altura @param solo un único material para todo"""
+        lleno = self.d < 0
+        if hasta is not None:
+            lleno = lleno & (self.p[..., 1] < hasta)
+        g = np.stack(np.gradient(self._borroso(self._borroso(np.minimum(self.d, 4), 1), 1), self.dado), -1)
+        g /= np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-6)
+        # Lo que tapa el cielo a cada punto: cuánto se aleja de verdad de la figura al salir hacia fuera.
+        hueco = np.ones(self.n, np.float32)
+        for paso, peso in ((1.2, 0.22), (2.6, 0.24), (5, 0.2)):
+            i = np.clip(np.round((self.p + g * paso - self.a) / self.dado - 0.5).astype(int), 0, np.array(self.n) - 1)
+            hueco -= peso * (1 - np.clip((self.d[i[..., 0], i[..., 1], i[..., 2]] - self.d) / paso, 0, 1))
+        if dos_caras:
+            g[..., 2] = -np.abs(g[..., 2])
+        luz = np.clip(g @ SOL, -1, 1)
+        mira = np.array((0, 0.12, -1)) / np.linalg.norm((0, 0.12, -1))
+        medio = (SOL + mira) / np.linalg.norm(SOL + mira)
+        reflejo = np.clip(g @ medio, 0, 1)
+        color, self.alfa = np.zeros((*self.n, 3), np.float32), np.full(self.n, 255, np.float32)
+        ruido = np.random.default_rng(7).random(self.n).astype(np.float32)
+        x, y, z = (self.p[..., k] for k in range(3))
+        for i, nombre in enumerate(self.materiales):
+            q = paleta[solo or nombre]
+            w = lleno & (self.m == i)
+            if not w.any():
+                continue
+            c = np.array(q["c"], np.float32) * np.ones((int(w.sum()), 1), np.float32)
+            if q.get("dibujo"):
+                k = np.asarray(q["dibujo"](x[w], y[w], z[w], g[w]), np.float32)
+                c = c * k[:, None] if k.ndim == 1 else k
+            self.alfa[w] = q.get("alfa", 255)
+            if q.get("luz"):
+                f = 0.86 + 0.22 * luz[w] + 0.06 * ruido[w]
+                color[w] = c * f[:, None]
+                continue
+            if q.get("veta"):
+                v = np.abs(np.sin(0.33 * x[w] + 0.21 * y[w] + 0.27 * z[w] + 1.5 * np.sin(0.19 * y[w] + 0.23 * x[w])))
+                c *= (0.86 + 0.14 * np.clip(v * 9, 0, 1))[:, None]
+            if q.get("patina"):
+                t = np.clip((1.0 - hueco[w]) * 1.15 + 0.2 * (ruido[w] - 0.5) - 0.06, 0, 0.5)[:, None]
+                c = c * (1 - t) + np.array(q["patina"], np.float32) * t
+            metal = q.get("metal", 0)
+            f = (0.62 - 0.12 * metal) + (0.42 + 0.16 * metal) * luz[w]
+            # En el metal, una franja oscura a la altura del horizonte, como si reflejara el suelo.
+            f -= metal * 0.2 * np.exp(-(((g[w][:, 1] + 0.12) / 0.2) ** 2))
+            f = np.maximum(f, 0.24) * (1 - (1 - hueco[w]) * q.get("hueco", 1)) * (0.985 + 0.03 * ruido[w]) + 0.1
+            r = q.get("brillo", 0) * reflejo[w] ** q.get("fino", 24)
+            color[w] = c * f[:, None] * 1.42 + 255 * r[:, None]
+        self.lleno, self.color = lleno, np.concatenate((np.clip(color, 0, 255), self.alfa[..., None]), -1)
+        self.brilla = np.isin(self.m, [i for i, n in enumerate(self.materiales) if paleta[solo or n].get("luz")]) & lleno
+        return self
+
+    # --- Escribir -----------------------------------------------------------------------------------------
+
+    def laminas(self):
+        """Cada plano de caras a la vista, partido en rectángulos: (cara, eje, plano, u0, v0, u1, v1, brilla)."""
+        for cara, eje, s in CARAS:
+            lleno = np.moveaxis(self.lleno, eje, 0)
+            fuera = np.zeros_like(lleno)
+            if s > 0:
+                fuera[:-1] = lleno[1:]
+            else:
+                fuera[1:] = lleno[:-1]
+            vista = lleno & ~fuera
+            brilla = np.moveaxis(self.brilla, eje, 0)
+            for k in range(vista.shape[0]):
+                for b in (False, True):
+                    v = vista[k] & (brilla[k] == b)
+                    while v.any():
+                        i, j = np.unravel_index(np.argmax(v), v.shape)
+                        w = 1
+                        while j + w < v.shape[1] and v[i, j + w]:
+                            w += 1
+                        h = 1
+                        while i + h < v.shape[0] and v[i + h, j : j + w].all():
+                            h += 1
+                        v[i : i + h, j : j + w] = False
+                        yield cara, eje, k + (s > 0), k, i, j, i + h, j + w, b
+
+    def _dibujo(self, cara, eje, k, i, j, i1, j1):
+        """Los colores de un rectángulo, tal como los pide esa cara en el juego."""
+        c = np.moveaxis(self.color, eje, 0)[k, i:i1, j:j1]
+        return {
+            "east": lambda: c[::-1, ::-1],
+            "west": lambda: c[::-1],
+            "up": lambda: c.transpose(1, 0, 2),
+            "down": lambda: c.transpose(1, 0, 2)[::-1],
+            "south": lambda: c.transpose(1, 0, 2)[::-1],
+            "north": lambda: c.transpose(1, 0, 2)[::-1, ::-1],
+        }[cara]()
+
+    def elementos(self, eje_modelo):
+        trozos = [(q, self._dibujo(q[0], q[1], *q[3:8])) for q in self.laminas()]
+        trozos.sort(key=lambda t: (-t[1].shape[0], -t[1].shape[1]))
+        lado, sitios = 64, None
+        while sitios is None:
+            sitios, x, y, fila = [], 0, 0, 0
+            for _, c in trozos:
+                h, w = c.shape[0] + 2, c.shape[1] + 2
+                if x + w > lado:
+                    x, y, fila = 0, y + fila, 0
+                if w > lado or y + h > lado:
+                    sitios = None
+                    break
+                sitios.append((x + 1, y + 1))
+                x, fila = x + w, max(fila, h)
+            if sitios is None:
+                lado *= 2
+        im = np.zeros((lado, lado, 4), np.uint8)
+        l = []
+        for ((cara, eje, plano, k, i, j, i1, j1, brilla), c), (x, y) in zip(trozos, sitios):
+            h, w = c.shape[:2]
+            # Con un borde de su mismo color: sin él, en las juntas se colaría lo que hay detrás.
+            im[y - 1 : y + h + 1, x - 1 : x + w + 1] = np.pad(np.round(c / 3) * 3, ((1, 1), (1, 1), (0, 0)), mode="edge")
+            otros = [e for e in range(3) if e != eje]
+            a, b = np.zeros(3), np.zeros(3)
+            a[eje] = b[eje] = plano
+            a[otros[0]], a[otros[1]], b[otros[0]], b[otros[1]] = i, j, i1, j1
+            # Un pelo de más por cada lado: sin él se abren rendijas entre láminas vecinas.
+            borde = np.array([0 if e == eje else 0.03 for e in range(3)])
+            a, b = a - borde, b + borde
+            a, b = (np.clip(self.a + v * self.dado - np.array(eje_modelo) + 8, -16, 32) for v in (a, b))
+            q = 16 / lado
+            e = {
+                "from": [round(float(v), 3) for v in a],
+                "to": [round(float(v), 3) for v in b],
+                "shade_direction_override": "up",
+                "faces": {cara: {"uv": [x * q, y * q, (x + w) * q, (y + h) * q], "texture": "#t"}},
+            }
+            if brilla:
+                e["light_emission"] = 15
+            l.append(e)
+        return l, Image.fromarray(im)
+
+    def escribir(self, ruta, eje=(0, 24, 0)):
+        l, im = self.elementos(eje)
+        f = RES / f"textures/item/{ruta}.png"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        im.save(f, optimize=True)
+        for carpeta, dato in (
+            ("models/item", {"textures": {"t": f"calvoscraft:item/{ruta}", "particle": f"calvoscraft:item/{ruta}"}, "elements": l}),
+            ("items", {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/{ruta}"}}),
+        ):
+            f = RES / carpeta / f"{ruta}.json"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(dato, separators=(",", ":")) + "\n")
+        return len(l), im.size[0]
+
+    def foto(self, giro_y=25, alto=8, t=8):
+        """Vista de prueba, sin abrir el juego."""
+        r = giro(0, giro_y).T
+        r = giro(-alto) @ r
+        caras = []
+        for cara, eje, s in CARAS:
+            n = np.zeros(3)
+            n[eje] = s
+            if (r @ n)[2] >= -0.02:
+                continue
+            fuera = np.roll(self.lleno, -s, eje)
+            v = self.lleno & ~fuera
+            idx = np.argwhere(v)
+            o = [e for e in range(3) if e != eje]
+            esq = np.zeros((4, 3))
+            esq[:, eje] = s > 0
+            esq[1, o[0]] = esq[2, o[0]] = esq[2, o[1]] = esq[3, o[1]] = 1
+            p = (idx[:, None] + esq[None]) * self.dado + self.a - np.array((0, (self.a[1] + self.b[1]) / 2, 0))
+            q = p @ r.T
+            caras.append((q, self.color[v]))
+        q, c = np.concatenate([a for a, _ in caras]), np.concatenate([b for _, b in caras])
+        from PIL import ImageDraw
+
+        lado = int(62 * t)
+        im = Image.new("RGB", (lado, lado), (138, 178, 232))
+        d = ImageDraw.Draw(im)
+        for k in np.argsort(-q[:, :, 2].mean(1)):
+            d.polygon([(lado / 2 - a[0] * t, lado / 2 - a[1] * t) for a in q[k]], fill=tuple(int(v) for v in c[k][:3]))
+        return im

@@ -203,7 +203,7 @@ public final class Mercado {
 		if (lleno(j)) {
 			return "Tu inventario está lleno.";
 		}
-		Parcelas.pagar(j.getUUID(), a.precio);
+		Parcelas.pagar(j.getUUID(), a.precio, "Compras en el mercado");
 		a.entregar.accept(j);
 		asentar(j);
 		sonar(j, SoundEvents.VILLAGER_YES, 1.2F);
@@ -232,6 +232,7 @@ public final class Mercado {
 		int paga = paga(p);
 		Parcelas.cambiar(id, c -> {
 			c.monedas += paga;
+			Parcelas.anotar("Ventas a Candela", paga);
 			c.vendido = llevas + paga;
 			c.diaVenta = Economia.hoy();
 		});

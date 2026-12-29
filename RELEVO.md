@@ -40,14 +40,14 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
 - **CalvosCraft Launcher** (repositorio `NkrowOne/CalvosCraft-Launcher`): instala el modpack que anuncia la web en `/api/launcher/manifest.json`, crea la cuenta y entra sin escribir la contraseña y con la skin elegida. El mod lee la sesión de `.calvoscraft-launcher/launch-session.json`, la borra en el acto y solo manda la contraseña a `minecraft.calvos.gg`. Si la contraseña no es correcta, el servidor avisa al mod, que no la repite en esa partida y deja escrito `launch-result.json` para que el launcher pida otra. Las skins solo se aceptan de `textures.minecraft.net`, una cada 30 segundos, y no se vuelven a pedir si el jugador ya la lleva; si fallan, se le dice. Probado de principio a fin en Linux: cuenta nueva, volver a entrar, contraseña incorrecta y otra dirección (allí no la manda).
 - **Los gráficos del servidor son obligatorios** en Java (3 MB, se cargan solos; decisión del dueño). En Bedrock no: `AbstractProviderMixin` se los manda como opcionales, porque Geyser contesta «ya los tengo» si son obligatorios y les saldrían los menús dibujados, rotos. Allí salen menús sencillos.
-- **Persistencia**: antes de cada versión nueva se guarda una copia del volumen en `/data/copias` (`despliegue/arrancar.sh`), y `restaurar` vuelve a ella. `herramientas/pruebas/despliegue.sh` repite lo que hace Skyway y comprueba que siguen el dueño, lo construido, el cofre y las monedas. Al arrancar, el registro dice cuántas parcelas con dueño ha leído («Datos conservados»).
+- **Persistencia**: antes de cada versión nueva se guarda una copia del volumen en `/data/copias` (`despliegue/arrancar.sh`), y `restaurar` vuelve a ella. Además, `Copias.java` hace una cada hora con el juego en marcha, en `/data/copias/horas`: copia desde otro hilo y a 40 MB/s, aprovecha el autoguardado del juego y enlaza lo que no ha cambiado (nunca un archivo vivo). `herramientas/pruebas/despliegue.sh` repite lo que hace Skyway y comprueba que siguen el dueño, lo construido, el cofre y las monedas. Al arrancar, el registro dice cuántas parcelas con dueño ha leído («Datos conservados»).
 - **Bedrock** con Geyser y Floodgate. Menús sencillos y muebles de mods traducidos a bloques normales; probado con un jugador simulado, no con un móvil.
 
 ## Reglas del juego
 
 **Parcelas**
 - Pequeña (14×14) gratis, mediana (32×32) 1500 monedas, grande (72×72) 6000. Una de cada, en ese orden.
-- La **entrada** es una pérgola sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
+- La **entrada** es un arco de piedra con faroles sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - Los amigos construyen y abren cofres también cuando el dueño no está.
 - De visita no se recibe daño, no se rompe nada y no se pisan los cultivos.
@@ -57,7 +57,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón.
 - **Cofres de las parcelas**: se usan en modo creativo. En supervivencia son decorativos: al abrirlos, un aviso remite al baúl de la ciudad (`/baul`). Las baldas y el cofre del mod de muebles siguen la misma regla (`MuebleQueGuardaMixin`).
 - **Criaturas**: 3 en la parcela pequeña, 5 en la mediana y 7 en la grande (`Obra.criaturas`), sin contar vehículos ni soportes. No dejan nada en el suelo: ni botín, ni lana, ni huevos, ni experiencia.
-- **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
+- **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, o 108 en tres páginas para quien lo amplía por 2500 monedas, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
 - Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
 
@@ -78,7 +78,11 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas jugadas.
 - Lo que cuesta 200 o más pide un segundo clic.
 - El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
-- Enviar monedas pide 3 horas jugadas y no pasa de 500 al día, para que las cuentas de usar y tirar no sirvan.
+- Enviar monedas pide 3 horas jugadas y no pasa de 500 al día; cada jugador recibe como mucho 1000 al día. Así las cuentas de usar y tirar no sirven.
+- `/monedas` abre **Tus monedas**: baúl ampliado (2500), seis entradas de parcela (de 800 a 2500, valen para todas las del jugador), seis títulos para el chat (500) y la Gran Calva. Desde 200 monedas pide un segundo clic. Nada da ventaja en los combates.
+- **La Gran Calva**: un moái con la calva y el bigote de oro, elegido por el dueño entre tres propuestas, en el barrio norte, junto a la plaza del Gran Cerezo. Se levanta en cinco fases, que se pagan entre todos. Cada fase pide 1000 monedas por jugador activo esa semana (mínimo 3000), fijadas al empezarla. La placa muestra a los cinco que más han aportado.
+- `/monedas semana [hace]` (administradores): monedas creadas y gastadas por motivos, hasta 12 semanas. Sirve para ver si sobran monedas.
+- En los encargos de talar y extraer no cuentan los bloques que ha colocado un jugador (los últimos 40 000, hasta reiniciar).
 
 **Misiones**
 - Una a la vez y dos capítulos al día. Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
@@ -125,16 +129,18 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
-| Entrada de las parcelas: pérgola, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
+| Entrada de las parcelas: arco, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
 | Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
 | El menú de una misión, su recibo y la libreta | `herramientas/generar_menu_misiones.py` los dibuja y `mod/.../juego/MenuMisiones.java` les da vida |
 | La línea de seguimiento y los primeros pasos | `mod/.../juego/Seguimiento.java` |
+| Usos de las monedas | `MenuMonedas.java` (dibujo: `herramientas/generar_menu_monedas.py`), `Caprichos.java` (entradas y títulos, con sus precios) y `Baul.java`. La estatua: `Monumento.java` (fases y metas), `ciudad/GranCalva.java` (lo que se ve), `herramientas/gran_calva.py` (la escultura), `generar_monumento.py` (las fases) y `monumento.json` (el sitio y los bloques que ve quien no tiene los gráficos). Para esculpir algo con volumen: `herramientas/escultor.py`. El título sale en el chat con la variable propia de `servidor/config/solstice/config.conf` |
 | Lo que dicen Ivy y los vecinos | `vecinos.json` (al hacerles clic y al completar cada capítulo) y `misiones.json` (lo que piden y responden), en `mod/src/main/resources/calvoscraft`. Muy malhablados: Maruja, Anselmo, Iker y Nuria. Pícaros y con tacos: Paco, Toño y Fermín. Pura parece un encanto hasta que suelta uno. Doble sentido casi sin tacos: Remedios y Candela. Finos e irónicos: Ivy, Chema, Lucía, Berto y Gus. Se meten entre ellos, nunca con el jugador ni con colectivos |
 | Cómo se ven los gorros de los vecinos en el inventario | `herramientas/colocar_gorros.py` |
 | Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |
 | Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
+| Menú y guía de administración (`/admin`) y órdenes `/monedas ver, quitar, fijar` y `/parcela admin info, asignar, liberar` | `mod/.../juego/Administracion.java`. Sus botones no usan `RunCommand`: Minecraft pediría confirmación en cada clic por ser órdenes de administrador |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
@@ -153,6 +159,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Las tumbas dejan una marca vacía que impedía apagar el servidor: lo arregla `TicketStorageMixin`. No lo quites al ordenar.
 - EasyAuth descarta sin avisar todo paquete propio que llegue antes de entrar, salvo los de `allowed-custom-packets` (`servidor/config/EasyAuth/extended.conf`). Compara el nombre completo: un prefijo como «voicechat:» no sirve.
 - El chat de voz va por su propio puerto (UDP), donde EasyAuth no llega. `juego/Voz.java` no entrega la clave hasta iniciar sesión, y la retira con `/logout`. Sin eso, los que esperan en la azotea se oirían entre sí.
+- La obra del mapa no debe leer una zona sin cargar: el servidor entero espera al disco. `Obras.pedir` la pide antes, con sus vecinas, porque el mod Lithium mira las tolvas de al lado al cambiar un bloque del borde.
 - Una imagen de interfaz muy ancha desaparece sin avisar: los botones miden 40×20 y se estiran.
 - El logo `calvoscraft.logo` está partido en dos glifos (`\uE000\uE003\uE002`). Si se usa solo `\uE000` (como pasaba en el tablist) sale cortado a `CALVOS`.
 - `herramientas/ciudad/parcelas.npz` guarda las parcelas tal y como están en producción: no las muevas de sitio.
@@ -172,6 +179,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).
 - Lo que cambie monedas por objetos tiene que guardar al jugador en el acto (`Mercado.asentar`): las monedas se guardan al momento y el inventario cada varios minutos, y un corte duplicaría cosas.
 - Lo que se crea con `Vida.pasajera` se quita cuando la ciudad se queda sin jugadores. Antes quedaba a medias y, al volver del mundo salvaje, algunos vecinos no aparecían.
+- Los nombres de los personajes se ven hasta a 16 bloques y las señales de las misiones, hasta a 32 (`Globo`), nunca a través de las paredes. El de Candela está en el frente del mostrador y su señal, encima del rótulo del puesto, porque el toldo los taparía. El nombre normal del juego, que es el que ven quienes no tienen los gráficos, sí atraviesa paredes: solo se enciende con alguien cerca (`Muneco.nombrar`).
 - El juego esconde el nombre de quien lleva a alguien montado: sin los gráficos del servidor, las señales de los vecinos los siguen sin ir montadas.
 - No pongas una zona de clic (`Interaction`) delante de bloques que también se pulsan: entre 3 y 4,5 bloques el clic no hace nada.
 

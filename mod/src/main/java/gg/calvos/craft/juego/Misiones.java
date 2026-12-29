@@ -467,6 +467,7 @@ public final class Misiones {
 		Parcelas.cambiar(id, c -> {
 			c.capitulos.put(v, cual + 1);
 			c.monedas += paga;
+			Parcelas.anotar("Misiones", paga);
 			c.misionesHoy = c.diaMisiones == Economia.hoy() ? c.misionesHoy + 1 : 1;
 			c.diaMisiones = Economia.hoy();
 			c.mision = null;

@@ -204,7 +204,7 @@ def flecha(rumbo):
 class Hoja:
     """Dibujos del mismo tamaño en un solo archivo, cada uno una letra. Devuelve cómo ponerlos en cualquier sitio de su altura."""
 
-    def __init__(self, nombre, dibujos, y, letras, prov):
+    def __init__(self, nombre, dibujos, y, letras, prov, menu="misiones"):
         self.w = dibujos[0].width // E
         hoja = Image.new("RGBA", (dibujos[0].width * len(dibujos), dibujos[0].height))
         for i, d in enumerate(dibujos):
@@ -213,7 +213,7 @@ class Hoja:
             if d.getpixel((d.width - 1, 0))[3] == 0:
                 d.putpixel((d.width - 1, 0), (0, 0, 0, 1))
             hoja.paste(d, (i * d.width, 0))
-        archivo = f"misiones_{nombre}.png"
+        archivo = f"{menu}_{nombre}.png"
         hoja.save(RES / "textures/font" / archivo, optimize=True)
         self.letras = [chr(next(letras)) for _ in dibujos]
         prov.append({"type": "bitmap", "file": f"calvoscraft:font/{archivo}", "height": dibujos[0].height // E, "ascent": TITULO[1] - y, "chars": ["".join(self.letras)]})
