@@ -66,7 +66,7 @@ public final class Obra {
 	/** Lo que se puede estar más lejos todavía, con un aviso en pantalla. */
 	private static final int GRACIA = 6 * 20;
 	private static final int CADA = 4;
-	/** Para bajar con suavidad si se sale volando. */
+	/** Para bajar con suavidad si se sale volando: lo más que dura, porque se acaba al llegar al suelo. */
 	private static final int CAIDA = 20 * 20;
 	private static final int REPETIR = 60 * 20;
 	/** Animales, vehículos y soportes por parcela: sin tope, un puñado de huevos dejaría el servidor sin fuerzas. */
@@ -125,6 +125,8 @@ public final class Obra {
 	/** De qué parcela es una entidad creada en ella; {@link #DE_FUERA} si la ha soltado alguien en supervivencia. */
 	private static final AttachmentType<Integer> HOGAR = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "hogar"), Codec.INT);
 	private static final int DE_FUERA = 0;
+	/** Lo lleva quien está bajando tras salir volando: los tics de caída lenta que ya tenía por su cuenta, o 0. Se guarda por si se va a media bajada. */
+	private static final AttachmentType<Integer> BAJANDO = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bajando"), Codec.INT);
 
 	private static final Map<UUID, Integer> AVISADOS = new HashMap<>();
 	/** Cuántos tics lleva lejos de la parcela quien está creando. */
@@ -208,6 +210,9 @@ public final class Obra {
 
 	public static void tick(MinecraftServer servidor) {
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+			if (j.hasAttached(BAJANDO)) {
+				bajar(j);
+			}
 			if (activa(j)) {
 				seguir(j);
 			} else if (servidor.getTickCount() % CADA == 0 && j.gameMode() == GameType.SURVIVAL && j.isAlive() && j.level().dimension() == Level.OVERWORLD && Sesion.iniciada(j)) {
@@ -327,7 +332,36 @@ public final class Obra {
 		}
 	}
 
+	/** La caída lenta es solo para llegar al suelo: si durase más, los saltos parecerían de poca gravedad. */
+	private static void bajar(ServerPlayer j) {
+		if (!Sesion.iniciada(j)) {
+			// En la sala de espera pisa suelo, pero al identificarse vuelve al aire donde estaba.
+			j.addEffect(caidaLenta());
+		} else if (j.onGround() || j.isInWater() || j.isInLava() || j.isPassenger() || !j.hasEffect(MobEffects.SLOW_FALLING)) {
+			posar(j);
+		}
+	}
+
+	private static MobEffectInstance caidaLenta() {
+		return new MobEffectInstance(MobEffects.SLOW_FALLING, CAIDA, 0, false, false);
+	}
+
+	/** Retira la caída lenta de la salida y deja lo que quede de la que ya tenía. */
+	private static void posar(ServerPlayer j) {
+		Integer propia = j.removeAttached(BAJANDO);
+		MobEffectInstance lleva = j.getEffect(MobEffects.SLOW_FALLING);
+		if (propia == null || lleva == null || lleva.isVisible()) {
+			return; // Si se ve, viene de una poción tomada durante la bajada.
+		}
+		j.removeEffect(MobEffects.SLOW_FALLING);
+		int queda = propia - (CAIDA - lleva.getDuration());
+		if (queda > 0) {
+			j.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, queda));
+		}
+	}
+
 	private static void empezar(ServerPlayer j, Plano.Parcela p) {
+		posar(j); // Antes de guardar su estado, o la caída lenta volvería con él al salir.
 		j.closeContainer();
 		j.inventoryMenu.removed(j); // Lo que tuviera a medio colocar vuelve al inventario.
 		j.stopRiding();
@@ -362,7 +396,11 @@ public final class Obra {
 		}
 		j.inventoryMenu.sendAllDataToRemote();
 		if (volaba) {
-			j.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, CAIDA, 0, false, false));
+			MobEffectInstance propia = j.getEffect(MobEffects.SLOW_FALLING);
+			if (propia == null || propia.endsWithin(CAIDA)) {
+				j.setAttached(BAJANDO, propia == null ? 0 : propia.getDuration());
+				j.addEffect(caidaLenta());
+			}
 		}
 		return !antes.objetos.isEmpty();
 	}
