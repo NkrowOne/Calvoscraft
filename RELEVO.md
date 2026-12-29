@@ -52,9 +52,11 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Los amigos construyen y abren cofres también cuando el dueño no está.
 - De visita no se recibe daño, no se rompe nada y no se pisan los cultivos.
 - **Modo creativo**: se activa al abrir el **baúl morado** de la entrada de tu parcela, o de la de un amigo (también con `/creativo`, desde la placa o, con el inventario vacío, solo con entrar). El baúl guarda el inventario completo, con la armadura y la otra mano. Al abrirlo otra vez, al salir o al desconectarte, lo creado desaparece y recuperas todo en su sitio, además de vida, hambre y experiencia. Se vuela con dos saltos. Al salir volando se cae a velocidad normal, porque en la ciudad no hay daño. Solo quien cruza la muralla en vuelo baja con caída lenta, que termina al tocar el suelo o el agua.
-- **Margen**: puedes asomarte 5 bloques fuera de la parcela, aunque solo se construye dentro. Más lejos, una línea discreta sobre la barra de objetos cuenta 6 segundos para volver antes de pasar a supervivencia. Al teletransportarte o cruzar la muralla, pasas en el acto. En la ciudad no hay daño por caída.
+- **Margen**: puedes asomarte 5 bloques fuera de la parcela, aunque solo se construye dentro. Más lejos, una línea discreta sobre la barra de objetos cuenta 4 segundos para volver antes de pasar a supervivencia. Al teletransportarte o cruzar la muralla, pasas en el acto. En la ciudad no hay daño por caída.
 - Lo guardado va en el archivo de cada jugador, no en el bloque: si el servidor se corta, al volver a entrar se devuelve sin perder ni duplicar nada. `/baul` es otra cosa: el cofre personal.
-- Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón. Los cofres de la parcela no dan nada a quien está en supervivencia.
+- Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón.
+- **Cofres de las parcelas**: se usan en modo creativo. En supervivencia son decorativos: al abrirlos, un aviso remite al baúl de la ciudad (`/baul`). Las baldas y el cofre del mod de muebles siguen la misma regla (`MuebleQueGuardaMixin`).
+- **Criaturas**: 3 en la parcela pequeña, 5 en la mediana y 7 en la grande (`Obra.criaturas`), sin contar vehículos ni soportes. No dejan nada en el suelo: ni botín, ni lana, ni huevos, ni experiencia.
 - **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
 - Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
@@ -153,7 +155,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Trampas ya conocidas
 
 - Las tumbas dejan una marca vacía que impedía apagar el servidor: lo arregla `TicketStorageMixin`. No lo quites al ordenar.
-- EasyAuth descarta sin avisar todo paquete propio que llegue antes de entrar, salvo los de `allowed-custom-packets` (`servidor/config/EasyAuth/extended.conf`).
+- EasyAuth descarta sin avisar todo paquete propio que llegue antes de entrar, salvo los de `allowed-custom-packets` (`servidor/config/EasyAuth/extended.conf`). Compara el nombre completo: un prefijo como «voicechat:» no sirve.
+- El chat de voz va por su propio puerto (UDP), donde EasyAuth no llega. `juego/Voz.java` no entrega la clave hasta iniciar sesión, y la retira con `/logout`. Sin eso, los que esperan en la azotea se oirían entre sí.
 - Una imagen de interfaz muy ancha desaparece sin avisar: los botones miden 40×20 y se estiran.
 - El logo `calvoscraft.logo` está partido en dos glifos (`\uE000\uE003\uE002`). Si se usa solo `\uE000` (como pasaba en el tablist) sale cortado a `CALVOS`.
 - `herramientas/ciudad/parcelas.npz` guarda las parcelas tal y como están en producción: no las muevas de sitio.

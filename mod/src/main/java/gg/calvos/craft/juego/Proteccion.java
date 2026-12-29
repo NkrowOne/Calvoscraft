@@ -14,6 +14,8 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,8 +42,11 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,6 +54,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Proteccion {
 	/** Cuatro chunks. */
 	private static final int FRANJA = 64;
+	/** El único mueble con cajones. */
+	private static final Identifier COFRE_DE_MUEBLES = Identifier.parse("tsa:darkoak_chest");
 	private static final ClipContext.Fluid[] MIRADAS = {ClipContext.Fluid.NONE, ClipContext.Fluid.SOURCE_ONLY, ClipContext.Fluid.ANY};
 
 	private Proteccion() {
@@ -106,6 +113,11 @@ public final class Proteccion {
 		return true;
 	}
 
+	/** Los muebles que guardan algo se usan antes de llegar a UseBlock (ver MuebleQueGuardaMixin). */
+	public static boolean puedeUsar(ServerPlayer j, BlockPos p) {
+		return puede(j, j.level(), p);
+	}
+
 	private static boolean puede(Player j, Level nivel, BlockPos p) {
 		return puede(j, nivel, p.getX(), p.getZ());
 	}
@@ -139,6 +151,12 @@ public final class Proteccion {
 			),
 			true
 		);
+	}
+
+	/** Cofres, barriles y cajas: guardan lo que se usa en modo creativo, y en supervivencia solo decoran. */
+	private static boolean guarda(BlockState b) {
+		return b.getBlock() instanceof ChestBlock || b.getBlock() instanceof BarrelBlock || b.getBlock() instanceof ShulkerBoxBlock
+			|| BuiltInRegistries.BLOCK.getKey(b.getBlock()).equals(COFRE_DE_MUEBLES);
 	}
 
 	/** Cosas que cualquiera puede usar de visita: puertas, botones y puestos de trabajo que no guardan nada. */
@@ -199,6 +217,11 @@ public final class Proteccion {
 				return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
 			}
 			boolean dentro = puede(j, nivel, pos);
+			if (!dentro && guarda(nivel.getBlockState(pos)) && Parcelas.puede(Plano.zona(pos.getX(), pos.getZ()), j.getUUID())) {
+				((ServerPlayer) j).sendSystemMessage(Texto.de("&fEste cofre es decorativo. Usa el baúl de la ciudad: &e/baul"), true);
+				reenviar(j);
+				return InteractionResult.FAIL;
+			}
 			// Poner un bloque en el borde de tu parcela no debe colocarlo en la acera.
 			if (dentro && puede(j, nivel, vecino)) {
 				return InteractionResult.PASS;
