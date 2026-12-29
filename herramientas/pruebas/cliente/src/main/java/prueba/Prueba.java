@@ -39,7 +39,7 @@ public class Prueba implements ClientModInitializer {
       case "agacha" -> mc.options.keyShift.setDown(a.equals("si"));
       case "mira" -> { String[] q=a.split(" "); mc.player.setYRot(Float.parseFloat(q[0])); mc.player.setXRot(Float.parseFloat(q[1])); }
       case "hud" -> { if (mc.gui.hud.isHidden()!=a.equals("no")) mc.gui.hud.toggle(); }
-      case "cierra" -> mc.gui.setScreen(null);
+      case "cierra" -> { if (mc.player != null && mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer(); else mc.gui.setScreen(null); }
       case "anda" -> { mc.options.keyUp.setDown(true); }
       case "salta" -> { mc.options.keyJump.setDown(true); }
       case "para" -> { mc.options.keyUp.setDown(false); mc.options.keyJump.setDown(false); }
