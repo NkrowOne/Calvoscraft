@@ -14,12 +14,16 @@ public final class Monumento {
 	public static final int FASES = 5;
 	/** Lo que se pide por cada jugador que ha venido esta semana, y cuántos se cuentan como mínimo. */
 	private static final int POR_JUGADOR = 1000, MINIMO = 3;
+	/** Al terminar la obra, los días que el regalo de Ivy es doble. Empiezan al día siguiente, para que cuenten enteros también para quien ya ha recogido el de hoy. */
+	private static final int FIESTA = 3;
 
 	/** Se guarda con las cuentas. La meta se fija al empezar cada fase, para que no cambie a mitad. */
 	static final class Estado {
 		int fase;
 		int lleva;
 		int meta;
+		/** El día en que se terminó. */
+		long fin;
 	}
 
 	private Monumento() {
@@ -32,6 +36,12 @@ public final class Monumento {
 
 	public static boolean terminada() {
 		return fase() == FASES;
+	}
+
+	/** Si ese día el regalo de Ivy es doble. */
+	static boolean fiesta(long dia) {
+		long fin = Parcelas.monumento().fin;
+		return fin > 0 && dia > fin && dia <= fin + FIESTA;
 	}
 
 	public static int lleva() {
@@ -64,6 +74,9 @@ public final class Monumento {
 		if (estreno) {
 			e.fase++;
 			e.lleva = e.meta = 0;
+			if (terminada()) {
+				e.fin = Economia.hoy();
+			}
 		}
 		Parcelas.cambiar(id, c -> c.aportado += n);
 		Recompensas.retratar(j);
@@ -76,7 +89,7 @@ public final class Monumento {
 
 	private static void anunciar() {
 		String que = terminada() ? "La Gran Calva está terminada." : "Fase " + fase() + " de la Gran Calva completada.";
-		String gracias = terminada() ? "Los cinco que más han aportado ya tienen su figura en la plaza. Los tres primeros reciben además la miniatura." : "Gracias a quienes han aportado monedas.";
+		String gracias = terminada() ? "Los cinco que más han aportado ya tienen su figura en la plaza. Los tres primeros reciben además la miniatura. Desde mañana, el regalo diario de Ivy será doble durante tres días." : "Gracias a quienes han aportado monedas.";
 		Component aviso = Texto.aviso("&6&l" + que + " &f" + gracias);
 		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(j)) {

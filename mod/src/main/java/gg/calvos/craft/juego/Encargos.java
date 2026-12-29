@@ -115,7 +115,7 @@ public final class Encargos {
 	/** Lo que lleva hecho hoy, sin pasar del total. */
 	static int llevo(ServerPlayer j) {
 		empezar(j);
-		return Math.min(hoy().cuanto, hoy().cuenta.applyAsInt(j) - Parcelas.cuenta(j.getUUID()).encargoBase);
+		return Math.clamp(hoy().cuenta.applyAsInt(j) - Parcelas.cuenta(j.getUUID()).encargoBase, 0, hoy().cuanto);
 	}
 
 	static boolean cobrado(UUID id) {

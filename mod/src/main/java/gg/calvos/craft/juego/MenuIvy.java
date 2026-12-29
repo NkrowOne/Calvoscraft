@@ -42,7 +42,7 @@ public final class MenuIvy {
 	private static String saludo(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (Economia.pendiente(id)) {
-			return "Tu regalo de hoy está listo.";
+			return Monumento.fiesta(Economia.hoy()) ? "Tu regalo de hoy es doble." : "Tu regalo de hoy está listo.";
 		}
 		if (!Encargos.cobrado(id) && Encargos.llevo(j) >= Encargos.hoy().cuanto()) {
 			return "Encargo completado. Recógelo.";
@@ -228,9 +228,10 @@ public final class MenuIvy {
 				int d = primero + i;
 				boolean hecho = d < dia || d == dia && !hay;
 				boolean hoy = d == dia && hay;
+				long fecha = Economia.hoy() + d - dia;
 				ItemStack caja = icono(
 					hecho ? Items.STAINED_GLASS_PANE.pick(DyeColor.LIME) : hoy ? Items.CHEST : i == 6 ? Items.DIAMOND : Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY),
-					(hecho ? "&a✔ Día " : hoy ? "&6&lHoy, día " : "&fDía ") + d, premios(Economia.regalo(d))
+					(hecho ? "&a✔ Día " : hoy ? "&6&lHoy, día " : "&fDía ") + d + (Monumento.fiesta(fecha) ? " · regalo doble" : ""), premios(Economia.regalo(d, fecha))
 				);
 				this.getContainer().setItem(10 + i, this.dibujado ? con(caja, hecho ? "dia_hecho" : hoy ? "dia_hoy" : i == 6 ? "dia_gordo" : "dia_luego") : caja);
 				if (hoy) {

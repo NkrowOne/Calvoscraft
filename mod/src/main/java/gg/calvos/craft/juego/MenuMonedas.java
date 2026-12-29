@@ -347,15 +347,11 @@ final class MenuMonedas extends Botonera {
 			boolean suyo = Recompensas.tiene(this.id, p);
 			t.append(LAMINA.pieza(arte("casillas", i, p == this.premio ? 1 : 0))).append(LAMINA.pieza(arte("premios", i)))
 				.append(LAMINA.pieza(arte("sellos", i, suyo ? 1 : p.precio > 0 ? 0 : 2)));
-			if (p == Premio.TITULO) {
-				t.append(LAMINA.centrar("moneda_titulo" + f, 6.4, izquierda + 24, "[Pelón]", Caprichos.PELON.color()));
-			}
 			t.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 4, p.nombre, CLARO));
-			if (p.puestos > 0) {
-				t.append(LAMINA.escribir("moneda_precio" + f, 6, izquierda + 4, "1.º a " + p.puestos + ".º", ORO));
-			} else if (!suyo) {
-				String precio = String.valueOf(p.precio);
-				t.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 49 - LAMINA.ancho(precio, 6.4), precio, ORO));
+			if (p.puestos > 0 || !suyo) {
+				// Lo que hace falta: las monedas o el puesto.
+				String pide = p.puestos > 0 ? "1.º-" + p.puestos + ".º" : String.valueOf(p.precio);
+				t.append(LAMINA.escribir("moneda_precio" + f, 5.6, izquierda + 4, pide, ORO));
 			}
 		}
 	}

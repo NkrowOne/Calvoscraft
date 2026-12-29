@@ -7,9 +7,9 @@ import json
 import math
 
 import numpy as np
-from PIL import Image, ImageFont
+from PIL import Image, ImageChops, ImageFont
 
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, CIELO, E, ESPACIOS, LILA, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, moneda, piezas
+from generar_menu_ivy import BLANCO, CARTA, CARTA2, CIELO, E, ESPACIOS, LILA, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, letra, moneda, piezas
 from generar_menu_misiones import DATOS, FINO, LETRAS as COMUNES, Hoja
 from retrato_ivy import Foto
 
@@ -152,20 +152,104 @@ def obra():
     return l.lista()
 
 
+PIEL, PIEL2, CAMISA = (236, 184, 142), (206, 150, 110), (64, 132, 188)
+
+
+def dibujo(filas, colores):
+    """Una textura a partir de letras, un píxel cada una."""
+    return np.array([[colores[c] + (255,) for c in fila] for fila in filas], float)
+
+
+#: La cara del calvo que enseña los premios.
+CARA = dibujo((
+    "aaaabbbbbaaaaaaa", "aaabbbbbbbaaaaaa", "aaaabbbbbaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaa", "aaccccaaaaccccaa", "aaaaaaaaaaaaaaaa",
+    "aabbeeaaaaeebbaa", "aabbeeaaaaeebbaa", "aaaaaaaddaaaaaaa", "aaaaaaaddaaaaaaa", "aaaaaaaaaaaaaaaa", "aaaafffffffffaaa", "aaaaafffffffaaaa", "dddddddddddddddd",
+), {"a": PIEL, "b": (255, 248, 238), "c": (122, 82, 56), "d": PIEL2, "e": (54, 38, 34), "f": (150, 70, 62)})
+
+
+def lisa(color):
+    return np.array([[color + (255,)]], float)
+
+
+def calvo(f, prenda=None, cuerpo=False):
+    """La cabeza ocupa de -6,4 a 6,4, como en generar_recompensas.py. Con cuerpo, una figura entera de piernas cortas; si no, los hombros."""
+    def caja(a, b, color, cara=None):
+        for lado in ("north", "south", "east", "west", "up", "down"):
+            f.cara(lado, a, b, cara if lado == "north" and cara is not None else lisa(color), (0, 0, 1, 1))
+
+    caja((-6.4, -6.4, -6.4), (6.4, 6.4, 6.4), PIEL, np.vstack((CARA[:12], CARA[12:13], CARA[12:13], CARA[12:13], CARA[15:])) if prenda == "obra/bigote" else CARA)
+    caja((-5.6, -16.4 if cuerpo else -13, -3), (5.6, -6.4, 3), CAMISA)
+    for q in (-1, 1):
+        def lateral(x0, x1, y0, y1, z, color):
+            x = sorted((q * x0, q * x1))
+            caja((x[0], y0, -z), (x[1], y1, z), color)
+
+        lateral(6.4, 7.4, -2.4, 1.6, 1.6, PIEL2)
+        lateral(5.6, 9.4, -14.4 if cuerpo else -13, -6.6, 2.6, CAMISA)
+        if cuerpo:
+            lateral(5.6, 9.4, -17, -14.4, 2.6, PIEL)
+            lateral(0.2, 5.4, -22.4, -16.4, 2.5, (52, 62, 96))
+    if prenda:
+        # El laurel, algo más arriba que en el juego: desde aquí taparía los ojos.
+        f.modelo(prenda, np.array((0, 1.7 if prenda == "obra/laurel" else 0, 0)) - 8)
+
+
 def premio(cual):
-    """27 × 24. El pedestal lleva encima un laurel con el número uno."""
+    """40 × 24, con un disco detrás. Lo que se lleva puesto lo enseña un calvo."""
+    grande = E * 3
+    l = Lienzo(0, 0, 40, 24)
+
+    def poner(f, unidades, x, y, k, disco=None):
+        """x es el centro e y, el suelo. Con disco, lo que sale por debajo de él se recorta: es su centro y su radio."""
+        im = f.revelar().resize((round(unidades * k * grande),) * 2, Image.Resampling.LANCZOS)
+        capa = Image.new("RGBA", l.im.size)
+        capa.paste(im, (round(x * grande - im.width / 2), round(y * grande) - im.height))
+        if disco:
+            m = Lienzo(0, 0, 40, 24)
+            m.caja(0, 0, 40, disco[1], 0, BLANCO)
+            m.disco(*disco, BLANCO)
+            capa.putalpha(ImageChops.multiply(capa.getchannel("A"), m.im.getchannel("A")))
+        l.im.alpha_composite(capa)
+
+    def nueva(unidades, cabeceo=-7):
+        return Foto(unidades * grande // 2, unidades, -99, math.radians(-24), math.radians(cabeceo))
+
+    fondo = (58, 84, 128)
     if cual is None:
-        return Image.new("RGBA", (27 * E, 24 * E))
-    if cual != ("obra/pedestal",):
-        return foto(cual[0], 27, 23, -24, -12, 60, *cual[1:])
-    hoja = Image.new("RGBA", (27 * E, 24 * E))
-    hoja.alpha_composite(foto("obra/pedestal", 21, 11, -24, -12), (3 * E, 13 * E))
-    l = Lienzo(0, 0, 27, 24)
-    l.disco(13.5, 4.2, 3, ORO)
-    l.caja(9.3, 7.8, 8.4, 6.2, 2.4, ORO)
-    l.texto("1", 13.5, 13, 5.4, TINTA, "ms")
-    hoja.alpha_composite(l.lista())
-    return hoja
+        # Lo que se ve en el chat: el título delante del nombre.
+        l.disco(6.6, 16.4, 6.4, fondo)
+        f = nueva(40)
+        calvo(f)
+        poner(f, 40, 6.6, 24, 0.56, (6.6, 16.4, 6.4))
+        l.caja(12.4, 6.6, 27.4, 15.4, 3.6, BLANCO)
+        l.forma([(13.2, 14.4), (15.6, 20.6), (10.6, 21)], BLANCO)
+        l.texto("[Pelón]", 14.8, 13.2, 5, (190, 112, 0))
+        l.texto("Tú", 14.8 + letra(5).getlength("[Pelón] ") / grande, 13.2, 5, TINTA)
+        l.caja(15, 15.6, 17.6, 1.7, 0.8, (176, 184, 204))
+        l.caja(15, 18.4, 11.4, 1.7, 0.8, (176, 184, 204))
+        return l.lista()
+    # Algo a la derecha: arriba a la izquierda de la casilla se escribe lo que hace falta para conseguirlo.
+    centro = 24
+    disco = (centro, 12.6, 11.2)
+    l.disco(*disco, fondo)
+    if len(cual) > 1:
+        # La miniatura, sobre la hierba de una parcela.
+        f, azar = nueva(80, -14), np.random.default_rng(4)
+        verdes = np.array([(104, 168, 72, 255), (92, 152, 62, 255), (118, 182, 82, 255)], float)[azar.integers(0, 3, (12, 12))]
+        f.cara("up", (-24, 0, -24), (24, 0, 24), verdes, (0, 0, 1, 1))
+        poner(f, 80, centro, 27, 0.62, disco)
+        l.im.alpha_composite(foto(cual[0], 26, 22.6, -24, -12, 60, *cual[1:]).resize((26 * grande, round(22.6 * grande)), Image.Resampling.LANCZOS), ((centro - 13) * grande, 0))
+        return l.lista()
+    if cual == ("obra/pedestal",):
+        f = nueva(80)
+        f.modelo("obra/pedestal", np.array((0, -30.6, 0)) - 8)
+        calvo(f, "obra/laurel", True)
+        poner(f, 80, centro, 29.4, 0.56, disco)
+        return l.lista()
+    f = nueva(40)
+    calvo(f, *cual)
+    poner(f, 40, centro, 26.4, 0.94, disco)
+    return l.lista()
 
 
 def fase(n):
@@ -215,8 +299,7 @@ def main():
             trozos["casillas"].append([marcos.en(n, x) for n in range(4)])
             trozos["sellos"].append([sellos.en(n, x + 42) for n in range(3)])
             trozos["entradas"][ENTRADAS[f * 3 + c]] = vistas.en(c, x + 2)
-            # En los de la clasificación, a la izquierda va el puesto.
-            trozos["premios"].append(logros.en(c, x + (16 if f else 8)))
+            trozos["premios"].append(logros.en(c, x + 6))
     h = Hoja("fase", [fase(n) for n in range(FASES)], 37, letras, prov, "monedas")
     trozos["fases"] = [h.en(n, 8) for n in range(FASES)]
     # En tres partes: el juego no dibuja letras de más de 256 píxeles.
@@ -230,7 +313,7 @@ def main():
     (fuentes / "monedas_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
-        *((f"fila{i}", 6.4, FILAS[i] + 10.2) for i in range(4)), *((f"nombre{i}", 6.4, round(y) + 31.4) for i, y in enumerate(CASILLAS)), *((f"precio{i}", 6, round(y) + 9.6) for i, y in enumerate(CASILLAS)),
+        *((f"fila{i}", 6.4, FILAS[i] + 10.2) for i in range(4)), *((f"nombre{i}", 6.4, round(y) + 31.4) for i, y in enumerate(CASILLAS)), *((f"precio{i}", 5.6, round(y) + 9.4) for i, y in enumerate(CASILLAS)),
         *((f"titulo{i}", 6.4, round(y) + 21) for i, y in enumerate(CASILLAS)),
         ("obra", 7.4, 44.6), ("obra0", 6, 52.4), ("obra1", 6, 68), ("obra2", 6.4, 81.4), ("aporte", 7, 99.9),
     ):

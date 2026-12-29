@@ -260,7 +260,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/monedas_premio1.png",
-   "height": 23,
+   "height": 24,
    "ascent": -61,
    "chars": [
     "\ue62a\ue62b\ue62c"
