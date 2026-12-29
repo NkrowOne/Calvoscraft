@@ -29,6 +29,10 @@ LUCES = {
     "noche": dict(sol=unidad((0.45, 0.5, 0.74)), color=(0.55, 0.8, 1.45), cenit=(0.004, 0.014, 0.07), horizonte=(0.03, 0.075, 0.22), brillo=(0.02, 0.03, 0.05), niebla=0.0032, foco=0.5, exposicion=0.42, viveza=1.12, haces=(0.9, -0.12, 0.3)),
     "dia": dict(sol=unidad((0.55, 0.72, 0.38)), color=(7.0, 6.3, 5.2), cenit=(0.42, 0.66, 1.15), horizonte=(0.80, 0.95, 1.10), brillo=(0.3, 0.3, 0.2), niebla=0.0, foco=0.12, exposicion=0.27, viveza=0.92, haces=None),
 }
+# El mismo cielo con el sol al suroeste, para ver con luz las fachadas que miran al sur.
+LUCES["tarde"] = {**LUCES["manana"], "sol": unidad((-0.42, 0.50, 0.62))}
+# Y con el sol al noroeste, para la cara norte de la noria. En el juego nunca está ahí.
+LUCES["norte"] = {**LUCES["manana"], "sol": unidad((-0.42, 0.62, -0.40)), "color": (10.0, 8.9, 7.3)}
 
 
 @njit(fastmath=True)
