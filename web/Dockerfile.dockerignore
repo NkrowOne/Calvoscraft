@@ -1,5 +1,6 @@
 *
 !mod
+!instalador
 !modpack
 !mods/mods.lock.json
 !web
@@ -7,4 +8,5 @@ mod/.gradle
 mod/build
 modpack/dist
 web/descargas
+web/portada
 **/__pycache__

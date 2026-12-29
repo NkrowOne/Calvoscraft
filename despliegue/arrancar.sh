@@ -5,11 +5,23 @@ S=/servidor D=/data ADMINS=${ADMINS:-}
 
 decir() { echo "[CalvosCraft] $*"; }
 
+# Al pegar un valor en el panel es fácil arrastrar un espacio, y con él la dirección o el enlace dejan de valer.
+for v in EULA IP_PUBLICA MEMORIA_JAVA_MB DISCORD_WEBHOOK_URL DISCORD_BOT_TOKEN DISCORD_CHANNEL_ID IVY_API_URL IVY_API_KEY; do
+	[[ -z ${!v:-} ]] || export "$v=${!v//[[:space:]]/}"
+done
+
 if [[ ${EULA:-} != [Tt][Rr][Uu][Ee] ]]; then
 	decir "Falta aceptar las condiciones de Minecraft: https://aka.ms/MinecraftEULA"
 	decir "Si estás de acuerdo, pon la variable EULA con el valor true y vuelve a desplegar."
 	exit 1
 fi
+
+# Un volumen sin nombre (o ninguno) se queda atrás en el siguiente despliegue, con el mundo dentro.
+sin_volumen() {
+	local raiz
+	raiz=$(awk -v d=$D '$5 == d {r = $4} END {print r}' /proc/self/mountinfo)
+	[[ -z $raiz || $raiz =~ /volumes/[0-9a-f]{64}/_data$ ]]
+}
 
 # El juego no necesita ser administrador del contenedor: solo se usa para quedarse con el volumen.
 if [[ $(id -u) == 0 ]]; then
@@ -109,15 +121,22 @@ configurar
 exec 3<>/run/calvoscraft/consola
 
 HEAP=$(memoria)
-# Los tres últimos hacen que Java devuelva la memoria que ya no usa, también cuando no hay nadie.
+# Los cuatro últimos hacen que Java devuelva la memoria que ya no usa. Si pasa un minuto sin actividad
+# (no hay nadie), hace una limpieza completa: medio segundo de pausa que no nota ningún jugador.
 OPCIONES=(
 	-Xms1G "-Xmx${HEAP}M"
 	-XX:+UseCompactObjectHeaders
-	-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
+	-XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent
+	-XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
 )
-
 # Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
 [[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")
+
+if sin_volumen; then
+	OPCIONES+=(-Dcalvoscraft.sinVolumen=true)
+	decir "AVISO: /data NO ESTÁ EN UN VOLUMEN. El mundo, las parcelas y las cuentas se PERDERÁN en el próximo despliegue."
+	decir "AVISO: en Skyway, Ajustes del servicio > Volúmenes persistentes > añade /data y vuelve a desplegar."
+fi
 
 while (( ! parar )); do
 	ajustar

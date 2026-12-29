@@ -223,7 +223,7 @@ public final class Discord {
 					limpio = limpio.isEmpty() ? "[archivo adjunto]" : limpio + " [adjunto]";
 				}
 				if (!limpio.isEmpty()) {
-					paraJuego.add(Texto.de("&9&lDiscord &8· &b" + autor + " &8» &f" + limpio));
+					paraJuego.add(Texto.de("&b&lDiscord &7· &e" + autor + " &7» &f" + limpio));
 				}
 			}
 			MinecraftServer servidor = CalvosCraft.servidor();

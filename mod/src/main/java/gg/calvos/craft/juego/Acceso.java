@@ -13,18 +13,19 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Ventana de contraseña y auto-login desde CalvosCraft Launcher. Quien comprueba y guarda la clave es EasyAuth. */
+/** Ventana de contraseña y entrada automática desde CalvosCraft Launcher. Quien comprueba y guarda la clave es EasyAuth. */
 public final class Acceso {
 	private static final int CLAVE_MINIMA = 4;
 	private static final int CLAVE_MAXIMA = 64;
+	static final String NO_COINCIDEN = "Las contraseñas no coinciden.";
 	/** Ticks de margen para que EasyAuth calcule el resumen de la contraseña. */
 	private static final int ESPERA = 30;
 
 	/** Tick en que se mandó la última contraseña, o 0 si la ventana está esperando a que se escriba. */
 	private static final Map<UUID, Integer> ABIERTAS = new HashMap<>();
-	/** Contraseña pendiente enviada por CalvosCraft Launcher (auto-registro o auto-login sin /login). */
+	/** Contraseña que ha mandado CalvosCraft Launcher y todavía no se ha comprobado. */
 	private static final Map<UUID, String> CLAVES_PENDIENTES = new HashMap<>();
-	/** Skin pendiente de aplicar vía SkinRestorer en cuanto el jugador quede autenticado. */
+	/** Skin elegida en el launcher: se pone cuando el jugador ya ha entrado. */
 	private static final Map<UUID, LauncherAuthPayload> SKINS_PENDIENTES = new HashMap<>();
 
 	private Acceso() {
@@ -58,12 +59,12 @@ public final class Acceso {
 					abrir(j, null);
 				}
 			} else if (ABIERTAS.get(id) > 0 && ahora - ABIERTAS.get(id) > ESPERA) {
-				abrir(j, Sesion.registrada(j) ? "Contraseña incorrecta. Prueba otra vez." : "No se ha podido crear la cuenta. Prueba otra vez.");
+				abrir(j, Sesion.registrada(j) ? "Contraseña incorrecta. Inténtalo de nuevo." : "No se ha podido crear la cuenta.");
 			}
 		}
 	}
 
-	/** Recibe el paquete seguro de CalvosCraft Launcher: crea/sincroniza cuenta sin /login y aplica skin para todos. */
+	/** Llega de CalvosCraft Launcher, sin cifrar si la cuenta no es oficial, como cualquier contraseña escrita en la ventana. */
 	public static void recibirLauncher(ServerPlayer j, LauncherAuthPayload payload) {
 		if (!payload.skinSource().isEmpty() && !"default".equals(payload.skinSource())) {
 			SKINS_PENDIENTES.put(j.getUUID(), payload);
@@ -125,11 +126,11 @@ public final class Acceso {
 		if (clave.isEmpty()) {
 			abrir(j, "Escribe tu contraseña.");
 		} else if (clave.length() > CLAVE_MAXIMA) {
-			abrir(j, "Es demasiado larga.");
+			abrir(j, "La contraseña es demasiado larga.");
 		} else if (!registrada && clave.length() < CLAVE_MINIMA) {
-			abrir(j, "Tiene que tener al menos " + CLAVE_MINIMA + " letras o números.");
+			abrir(j, "Usa al menos " + CLAVE_MINIMA + " caracteres.");
 		} else if (!registrada && !clave.equals(otra)) {
-			abrir(j, "Las dos contraseñas no son iguales.");
+			abrir(j, NO_COINCIDEN);
 		} else {
 			ABIERTAS.put(j.getUUID(), j.level().getServer().getTickCount());
 			String c = '"' + clave.replace("\\", "\\\\").replace("\"", "\\\"") + '"';

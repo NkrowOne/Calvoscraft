@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Paquete enviado por CalvosCraft Launcher al conectar: auto-login (sin /login) y sincronización de skin. */
+/** Lo que manda al conectar quien juega con CalvosCraft Launcher: su contraseña y la skin que ha elegido. */
 public record LauncherAuthPayload(
 	String password,
 	String skinSource,

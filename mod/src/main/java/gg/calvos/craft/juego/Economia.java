@@ -8,7 +8,7 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -17,6 +17,8 @@ public final class Economia {
 	private static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
 	private static final int SEMANA = 7;
 	private static final int MES = 30;
+	/** Horas jugadas para poder mover monedas entre jugadores: sin esto bastaría con crear cuentas, cobrar su primer regalo y pasárselo. */
+	static final int HORAS = 3;
 
 	/** Lo que toca un día de la racha. */
 	record Regalo(int monedas, int fichas, List<ItemStack> objetos) {
@@ -25,8 +27,12 @@ public final class Economia {
 	private Economia() {
 	}
 
-	private static long hoy() {
+	static long hoy() {
 		return LocalDate.now(ZONA).toEpochDay();
+	}
+
+	static boolean veterano(ServerPlayer j) {
+		return j.getStats().getValue(Stats.CUSTOM, Stats.PLAY_TIME) >= HORAS * 60 * 60 * 20;
 	}
 
 	public static boolean pendiente(UUID id) {
@@ -73,11 +79,11 @@ public final class Economia {
 		return s.toString();
 	}
 
-	static void recoger(ServerPlayer j) {
+	/** @return lo que dice Ivy */
+	static String recoger(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (!pendiente(id)) {
-			MenuIvy.ivy(j, "ya has pillado el de hoy, no te flipes. mañana más");
-			return;
+			return "Ya has recogido el regalo de hoy.";
 		}
 		int dia = diaDeRacha(id);
 		Regalo r = regalo(dia);
@@ -89,9 +95,9 @@ public final class Economia {
 			c.fichas += r.fichas;
 		});
 		for (ItemStack i : r.objetos) {
-			j.getInventory().placeItemBackInInventory(i.copy(), Prediction.SERVER_ONLY);
+			Baul.entregar(j, i.copy());
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-		MenuIvy.ivy(j, (dia == 1 ? "toma, tu regalo: " : "día " + dia + " seguido, así me gusta: ") + resumen(r));
+		return "Has recibido " + r.monedas + " monedas" + (r.fichas > 0 ? " y " + r.fichas + (r.fichas == 1 ? " tirada" : " tiradas") : "") + ".";
 	}
 }

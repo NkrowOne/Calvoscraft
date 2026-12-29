@@ -15,8 +15,10 @@ from pathlib import Path
 
 import numpy as np
 
+import interiores
 import moderno as md
 import piezas as pz
+from comprobar import parcelas_guardadas
 from lienzo import ALTO, R, Y0, Lienzo, ruido, suave
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -32,7 +34,13 @@ X, Z = np.meshgrid(np.arange(-R, R), np.arange(-R, R), indexing="ij")
 XC, ZC = X + 0.5, Z + 0.5
 D = np.hypot(XC, ZC)
 RAD = np.maximum(np.where(X < 0, -X - 1, X), np.where(Z < 0, -Z - 1, Z))
-meta = {"neones": [], "paseos": [], "norias": [], "animales": [], "particulas": []}
+meta = {"neones": [], "paseos": [], "norias": [], "animales": [], "particulas": [], "entradas": [], "edificios": []}
+
+
+def azar_desde(n):
+    """Pone el azar en un punto fijo: así retocar una zona no cambia los árboles de todas las demás."""
+    rng.seed(1907)
+    rng.getrandbits(32 * n)
 
 
 def idx(x, z):
@@ -149,12 +157,19 @@ muelle = (np.abs(np.abs(ZC - zrio) - 8.2) < 2.6) & (np.abs(XC) > 42) & (np.abs(X
 muelle &= ~((np.abs(XC) > 156) & (lago_e < 17))
 # En el centro el paseo llega hasta el borde del agua, todo a la misma altura.
 ribera = (np.abs(ZC - zrio) < 10.8) & (np.abs(XC) > 43) & (np.abs(XC) < 104)
+muelle &= d_agua > 2  # entre el paseo y el agua queda una playa por la que se sale del río
 muelle |= ribera
 av_ns = (np.abs(XC) < 4.5) & (np.abs(ZC) > 43)
 en_centro = (np.abs(XC) < 101) & (np.abs(ZC) < 58)
 calzada = (np.abs(np.abs(XC) - 66) < 2.6) & (np.abs(ZC) < 58)
 acera = (np.abs(np.abs(XC) - 66) < 5.2) & (np.abs(ZC) < 58) & (np.abs(ZC) > 9) & ~calzada
-acera |= ((np.abs(np.abs(ZC) - 25.5) < 1.6) | (np.abs(np.abs(ZC) - 40.5) < 1.6)) & (np.abs(XC) > 44) & (np.abs(XC) < 88) & ~calzada
+# Aceras delante y detrás de los edificios: todas las puertas dan a una.
+fachada_x = np.where(ZC < -41, 47, np.where(ZC > 41, 44, 46))
+frente = (np.abs(XC) < fachada_x) & (np.abs(XC) > fachada_x - 4) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 56) & (D > 45.5)
+frente |= (np.abs(np.abs(ZC) - 33) < 2) & (np.abs(XC) < 43) & (np.abs(XC) > 28) & (D > 44.5)  # senda del paseo a la segunda fila
+trasera = (np.abs(XC) > 85) & (np.abs(XC) < 88) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 56) & ~((XC < 0) & (ZC > 27))
+acera |= frente | trasera
+acera |= ((np.abs(np.abs(ZC) - 25.5) < 1.6) | (np.abs(np.abs(ZC) - 40.5) < 1.6)) & (np.abs(XC) > 42) & (np.abs(XC) < 88) & ~calzada & ~((XC < -72) & (ZC > 38))
 rejilla = np.zeros_like(canal)
 for k in range(-5, 5):
     c = 40 * k + 20
@@ -203,17 +218,40 @@ explanar(xt - 1, zt - 1, xt + 18, zt + 18, nt, 3)
 nn = int(round(float(H[idx(NORIA[0], NORIA[1])])))
 explanar(NORIA[0] - 16, NORIA[1] - 14, NORIA[0] + 14, NORIA[1] + 13, nn, 4)
 # Zonas junto a la segunda fila: cancha, parque infantil y chalés.
-LATERALES = [(88, -32, 98, -13), (88, -55, 99, -38), (87, 15, 98, 30), (87, 36, 99, 54), (-100, -31, -88, -14), (-100, -55, -88, -38)]
+LATERALES = [(88, -32, 98, -13), (88, -55, 99, -38), (88, 15, 99, 30), (88, 36, 99, 54), (-100, -31, -88, -14), (-100, -55, -88, -38)]
 niveles_lat = []
 for x0, z0, x1, z1 in LATERALES:
     n = int(round(float(H[idx((x0 + x1) // 2, (z0 + z1) // 2)])))
     niveles_lat.append(n)
     explanar(x0, z0, x1, z1, n, 3)
+# Las calles del centro suben con una pendiente única, a la altura justa de cada portal: 74, 76 y 77.
+calle_c = (calzada | acera) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 58)
+PERFIL = np.interp(np.abs(ZC), [10.8, 13, 21.5, 29, 37, 43.5], [73, P, P, P + 2, P + 2, P + 3])
+senda = (np.abs(XC) < 42) & frente
+PERFIL = np.where(senda, np.interp(D, [46, 53], [P, P + 2]), PERFIL)
 seco_ = camino & ~agua
 for _ in range(8):
     m = (H + np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1)) / 5
     H = np.where(seco_ & (D > 46) & ~lomas, m, H)
 H = np.where(ribera & ~agua & (D > 45.5), 73, H)
+H = np.where(calle_c, PERFIL, H)
+# El césped de alrededor se acomoda a las aceras.
+solar = np.zeros_like(calle_c)
+for xa, za, _, w, d, *_ in SOLARES:
+    a, b = idx(xa, za)
+    solar[a:a + w, b:b + d] = True
+for x0, z0, x1, z1 in LATERALES:
+    a, b = idx(x0, z0)
+    solar[a:a + x1 - x0 + 1, b:b + z1 - z0 + 1] = True
+cerca_c = (distancia(calle_c, 6) < 6) & ~camino & ~agua & ~solar & ~lomas & (D > 45.5)
+for _ in range(12):
+    H = np.where(cerca_c, (np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1)) / 4, H)
+# Playa: la orilla baja hasta quedar a ras del agua, para que se pueda salir a pie por cualquier lado.
+d_orilla = distancia(agua, 4)
+playa = (d_orilla > 0) & (d_orilla < 4) & (D > 45.5) & ~camino & ~solar
+for _, x0, z0, lado, _ in RECINTOS:
+    playa &= ~((X >= x0 - 2) & (X <= x0 + lado + 1) & (Z >= z0 - 2) & (Z <= z0 + lado + 1))
+H = np.where(playa, np.minimum(H, AGUA - 1 + d_orilla), H)
 H = np.where(D <= 45.5, P, H)
 SUELO = np.round(H).astype(int)
 print("relieve listo", SUELO.min(), SUELO.max())
@@ -239,6 +277,8 @@ for k, y in enumerate(ys):
     W[:, k, :] = np.where(agua & (y > lecho) & (y <= AGUA), I("water"), W[:, k, :])
     W[:, k, :] = np.where(agua & (y > AGUA), 0, W[:, k, :])
     W[:, k, :] = np.where(agua & (y <= lecho) & (y > lecho - 3), fondo_b, W[:, k, :])
+arena = np.where(u < 0.5, I("sand"), np.where(u < 0.68, I("gravel"), I("moss_block")))
+W[:, AGUA - Y0, :] = np.where(playa & (d_orilla == 1), arena, W[:, AGUA - Y0, :])
 mojado = agua.copy()
 SUELO = np.where(mojado, AGUA, SUELO)
 ocupado = np.zeros_like(mojado)
@@ -435,10 +475,75 @@ for a in range(R - 40, R + 40):
             L.si_libre(x, P + 1, z, "stone_brick_wall")
         if 36.5 <= d < 37.5 and abs(z + 0.5) >= 5.5:
             L.si_libre(x, P + 1, z, pz.mezcla(rng, [("azalea_leaves", 4), ("flowering_azalea_leaves", 1)]))
+
+# --- Salidas del agua -----------------------------------------------------------------------------------
+# El foso y el río del centro tienen muros: cada pocos metros hay una escala con luz y, a los lados de la plaza, escalinatas.
+def escala(x, z, dx, dz, borde):
+    """Escala de mano en la celda de agua (x, z), pegada al muro que tiene hacia (dx, dz)."""
+    mira = md.OPUESTO[md.LADOS[dx, dz]]
+    for y in range(AGUA - 1, borde + 1):
+        L.pon(x, y, z, f"ladder[facing={mira},waterlogged={'true' if y <= AGUA else 'false'}]")
+    L.pon(x + dx, borde, z + dz, "sea_lantern")
+    for y in (borde + 1, borde + 2):
+        L.pon(x + dx, y, z + dz, "air")
+
+
+def escalinata(x, z, dx, dz, ancho, borde):
+    """Escalones anchos que suben desde el agua hasta la orilla, hacia (dx, dz). (x, z) = una celda de agua en la primera fila."""
+    filas = [(x + t * abs(dz), z + t * abs(dx)) for t in range(ancho)]
+    ini = max(next(k for k in range(12) if seco(a + dx * k, b + dz * k)) for a, b in filas)
+    for a, b in filas:
+        for k in range(ini + borde - AGUA + 1):
+            px, pz_ = a + dx * k, b + dz * k
+            if k < ini and not seco(px, pz_):
+                continue
+            sube = max(0, k - ini)
+            for y in range(AGUA - 3, AGUA + sube):
+                L.pon(px, y, pz_, "stone_bricks")
+            L.pon(px, AGUA + sube, pz_, f"smooth_quartz_stairs[facing={md.LADOS[dx, dz]},half=bottom,shape=straight]" if sube else "smooth_quartz")
+            for y in range(AGUA + sube + 1, borde + 4):
+                L.pon(px, y, pz_, "air")
+            SUELO[idx(px, pz_)], ocupado[idx(px, pz_)] = AGUA + sube, True
+    for t in (-1, ancho):
+        for k in range(ini, ini + borde - AGUA + 1):
+            px, pz_ = x + t * abs(dz) + dx * k, z + t * abs(dx) + dz * k
+            if seco(px, pz_):
+                for y in range(AGUA - 2, borde):
+                    L.pon(px, y, pz_, "stone_bricks")
+                L.pon(px, borde, pz_, "polished_deepslate")
+                L.pon(px, borde + 1, pz_, "stone_brick_wall")
+                ocupado[idx(px, pz_)] = True
+        L.pon(px, borde + 2, pz_, "lantern[hanging=false]")
+
+
+for lado in (-1, 1):
+    for hacia in (-1, 1):
+        escalinata(math.floor(0.5 + lado * 33.5), -2, lado * hacia, 0, 4, P)
+for g in range(6, 360, 12):
+    ca, sa = math.cos(math.radians(g)), math.sin(math.radians(g))
+    for hacia in (-1, 1):
+        x, z = next((math.floor(q * ca), math.floor(q * sa)) for q in np.arange(33.5, 33.5 + 6 * hacia, 0.25 * hacia)
+                    if mojado[idx(math.floor(q * ca), math.floor(q * sa))] and not mojado[idx(math.floor((q + hacia) * ca), math.floor((q + hacia) * sa))])
+        if en_puente(x + 0.5, z + 0.5, 5) or abs(z + 0.5) < 5:
+            continue
+        ejes = [(int(math.copysign(1, ca)) * hacia, 0), (0, int(math.copysign(1, sa)) * hacia)]
+        for dx, dz in ejes if abs(ca) > abs(sa) else ejes[::-1]:
+            if seco(x + dx, z + dz):
+                escala(x, z, dx, dz, P)
+                break
+for lado in (-1, 1):
+    for orilla in (-1, 1):
+        for t in (46, 57, 74, 87, 99):
+            x = lado * t
+            z = next(z for z in range(int(round(float(zrio[idx(x, 0)]))), 40 * orilla, orilla) if not mojado[idx(x, z + orilla)])
+            escala(x, z, 0, orilla, 73)
+        for t in (51, 80, 93):
+            x = lado * t - 1
+            escalinata(x, int(round(float(zrio[idx(x, 0)]))), 0, orilla, 3, 73)
 for i in range(24):
     g = math.radians((i + 0.5) * 15)
     x, z = math.floor(43 * math.cos(g)), math.floor(43 * math.sin(g))
-    if abs(z) > 6 and abs(x) > 6:
+    if abs(z) > 6 and abs(x) > 6 and not (abs(x) > 34 and 12 < abs(z) < 24):  # ahí están las puertas de los edificios
         md.farola(L, x, P + 1, z, "west" if x > 0 else "east")
 
 # --- Plaza -----------------------------------------------------------------------------------------------
@@ -497,11 +602,11 @@ def jardinera(cx, cz, r, tipo, h, ra):
 
 jardinera(-21, 5, 4, "roble", 9, 4.6)
 jardinera(20, 6, 4, "roble", 9, 4.6)
-for x, z, g in ((-13, 2, 1), (12, 10, 3), (-13, 7, 1)):
+for x, z, g in ((12, 10, 3), (-13, 10, 1)):
     f = {1: "west", 3: "east"}[g]
     for t in range(3):
         L.pon(x, P + 1, z + t, f"spruce_stairs[facing={f},half=bottom,shape=straight]")
-for x, z in ((-9, -21), (8, -21), (-9, 22), (8, 22), (-25, -5), (25, -5)):
+for x, z in ((-6, -25), (5, -25), (-9, 22), (8, 22), (-25, -5), (25, -5)):
     md.farola(L, x, P + 1, z)
 for x, z, c in ((-12, 17, "blue"), (-16, 20, "blue"), (-19, 15, "blue"), (12, 18, "red"), (17, 15, "red")):
     md.sombrilla(L, x, P + 1, z, c)
@@ -607,32 +712,109 @@ def calvomatica(cx, cz):
 calvomatica(-19, -5)
 
 
+def mercado(x0, z0):
+    """Puesto de Candela, mirando al este: (x0, z0) es la esquina del mostrador más cercana a la Calvomática. Mide 5 de ancho y 4 de fondo."""
+    M = md.Marco(L, x0, P, z0, 1)  # x a lo largo del mostrador, z hacia dentro
+    for i in range(5):
+        for k in range(4):
+            M.pon(i, 0, k, "stripped_oak_wood[axis=x]" if k == 0 else "birch_planks")
+        # Mostrador blanco con encimera de madera, y toldo a rayas que baja hacia el cliente.
+        M.pon(i, 1, 0, "white_concrete" if i % 2 else "stripped_oak_wood[axis=y]")
+        c = "white" if i % 2 else "green"
+        for k, h, medio in ((-1, 3, "bottom"), (0, 3, "top"), (1, 4, "bottom"), (2, 4, "top"), (3, 4, "top")):
+            M.pon(i, h, k, f"{c}_wool_slab[type={medio}]")
+        M.pon(i, 4, 0, "gray_concrete")  # fondo del rótulo
+        for h in (1, 2, 3):
+            M.pon(i, h, 3, "stripped_oak_wood[axis=y]" if i in (0, 4) else "white_concrete" if h == 3 else "barrel[facing=north]")
+    for i in (0, 4):
+        M.pon(i, 2, 0, "oak_fence")
+        M.pon(i, 5, 0, "lantern[hanging=false]")
+    # Género: a los lados y al fondo, para que a la vendedora se la vea de frente y en diagonal.
+    for i, k, h, b in ((0, 1, 1, "polydecorations:cardboard_box[facing=north]"), (0, 1, 2, "melon"), (0, 2, 1, "hay_block[axis=y]"), (0, 2, 2, "pumpkin"),
+                       (4, 1, 1, "polydecorations:cardboard_box[facing=north]"), (4, 1, 2, "polydecorations:basket[facing=north]"), (4, 2, 1, "hay_block[axis=x]"), (4, 2, 2, "melon"),
+                       (1, 0, 2, "polydecorations:basket[facing=north]"), (3, 0, 2, "cake[bites=0]"), (2, 3, 2, "hay_block[axis=x]"),
+                       (-1, 0, 1, "barrel[facing=up]"), (-1, 0, 2, "melon"), (-1, 1, 1, "pumpkin"), (5, 0, 1, "polydecorations:cardboard_box[facing=north]"), (5, 1, 1, "hay_block[axis=y]"),
+                       (5, 1, 2, "polydecorations:basket[facing=north]"), (2, 2, 3, "light[level=15]")):
+        M.pon(i, h, k, b)
+    punto = lambda i, k: {"x": x0 - k + 0.5, "y": P + 1, "z": z0 + i + 0.5}
+    meta["mercado"] = {**punto(2, 1), "giro": -90, "llegada": {**punto(2, -2), "giro": 90}}
+    meta["neones"].append({"t": "MERCADO", "x": x0 + 1.06, "y": P + 4.13, "z": z0 + 2.5, "giro": -90, "e": 3.0})
+    ocupado[idx(x0 - 4, z0 - 2)[0]:idx(x0 + 5, 0)[0], idx(0, z0 - 2)[1]:idx(0, z0 + 7)[1]] = True
+
+
+mercado(-11, 3)
+
+
 def portal(cx, cz, tipo):
-    """Aro de 9 de ancho mirando al sur; el velo de luz lo pone el servidor."""
-    c1, c2 = ("smooth_quartz", "polished_deepslate") if tipo == "parcela" else ("moss_block", "mossy_stone_bricks")
+    """Pórtico de 13 de ancho mirando al sur con un aro que se cruza sin saltar; el velo de luz y el nombre los pone el servidor."""
+    casa = tipo == "parcela"
+    pilar, aro, borde, luz = ("quartz_pillar[axis=y]", "smooth_quartz", "light_blue_concrete", "sea_lantern") if casa else ("stripped_oak_wood[axis=y]", "moss_block", "mossy_stone_bricks", "shroomlight")
+    remate = "smooth_quartz" if casa else "dark_oak"
+    hojas = [("azalea_leaves", 3), ("flowering_azalea_leaves", 3), ("cherry_leaves", 2)] if casa else [("oak_leaves", 4), ("azalea_leaves", 3), ("jungle_leaves", 2), ("flowering_azalea_leaves", 1)]
+    # Alfombra de piedra clara con luces a ras de suelo.
+    for x in range(-7, 8):
+        for z in range(-2, 6):
+            q = (abs(x) / 7.4) ** 2 + (abs(z - 1) / 4.6) ** 2
+            if q <= 1:
+                L.pon(cx + x, P, cz + z, luz if abs(x) == 3 and z in (1, 4) else borde if abs(x) == 3 and z > 0 else "smooth_quartz" if abs(x) < 3 else "polished_deepslate" if q > 0.72 else "polished_andesite")
     for x in range(-6, 7):
-        for z in range(-2, 4):
-            if (abs(x) / 6.4) ** 2 + (abs(z) / 3.4) ** 2 <= 1:
-                L.pon(cx + x, P, cz + z, "smooth_quartz" if abs(z) < 1 and abs(x) < 4 else "polished_deepslate")
-        for y in range(0, 11):
-            q = math.hypot(x, y - 4)  # el aro se hunde en el suelo: se cruza sin saltar
-            if 3.6 < q <= 5.5 and y > 0:
-                b = ("stone_bricks" if tipo == "parcela" else pz.mezcla(rng, [("mossy_stone_bricks", 3), ("stone_bricks", 1), ("mossy_cobblestone", 1)])) if q > 4.6 else c1
-                for z in (-1, 0) if q > 4.6 else (-1, 0, 1):
-                    L.pon(cx + x, P + y, cz + z, b)
-                if q > 4.6:
-                    L.pon(cx + x, P + y, cz - 2, c2)
-    L.pon(cx, P + 9, cz + 1, "gold_block" if tipo == "parcela" else "emerald_block")
-    if tipo == "salvaje":
-        for _ in range(3):
-            pz.copa(L, cx + rng.choice([-4, 4, 5, -3]), P + rng.randint(3, 8), cz - 1, 1.7, 1.4, 1.5, lambda: pz.mezcla(rng, pz.HOJAS["florido"]) + "[persistent=true]", rng)
+        for y in range(1, 10):
+            q = math.hypot(x, y - 4)  # el aro se hunde en el suelo
+            if q <= 3.6:
+                continue
+            if q <= 4.6:
+                enlucido = luz if min(abs(q_ - y) for q_ in (4, 8)) == 0 and abs(x) in (0, 4) or abs(x) == 3 and y == 7 else aro
+                for z in (-1, 0, 1):
+                    L.pon(cx + x, P + y, cz + z, enlucido if z == 0 or enlucido == aro else borde)
+            elif q <= 5.5:
+                for z in (-1, 0):
+                    L.pon(cx + x, P + y, cz + z, borde)
+            elif abs(x) < 6:
+                for z in (-1, 0):  # el verde rellena las esquinas entre el aro y el marco
+                    L.pon(cx + x, P + y, cz + z, pz.mezcla(rng, hojas) + "[persistent=true]")
     for x in (-6, 6):
-        L.pon(cx + x, P + 1, cz, "lantern[hanging=false]")
+        for z in (-1, 0):
+            for y in range(1, 10):
+                L.pon(cx + x, P + y, cz + z, "polished_deepslate" if y == 1 else pilar)
+        L.pon(cx + x, P + 9, cz + 1, f"{'smooth_quartz' if casa else 'dark_oak'}_slab[type=top]")
+        L.pon(cx + x, P + 8, cz + 1, "iron_chain[axis=y]")
+        L.pon(cx + x, P + 7, cz + 1, "lantern[hanging=true]")
+        # Jardinera con flores al pie de cada pilar.
+        for i in (0, -1 if x > 0 else 1):
+            L.pon(cx + x + i, P + 1, cz + 1, "moss_block")
+            L.pon(cx + x + i, P + 2, cz + 1, "flowering_azalea" if casa else "fern")
+        L.si_libre(cx + x, P + 1, cz + 2, "flowering_azalea_leaves[persistent=true]")
+    # Dintel oscuro: sobre él se lee el nombre a cualquier hora.
+    for x in range(-6, 7):
+        for z in (-1, 0):
+            for y in (10, 11):
+                L.pon(cx + x, P + y, cz + z, "gray_concrete")
+        L.pon(cx + x, P + 12, cz, f"{remate}_slab[type=bottom]")
+        L.pon(cx + x, P + 12, cz - 1, pz.mezcla(rng, hojas) + "[persistent=true]" if x % 3 else luz)
+    if not casa:
+        for x in (-5, -4, 4, 5):
+            for y in range(rng.randint(6, 8), 10):
+                L.si_libre(cx + x, P + y, cz + 1, "cave_vines_plant[berries=true]" if y > 6 else "cave_vines[age=25,berries=true]")
     meta[f"portal_{tipo}"] = {"x": cx + 0.5, "y": P + 1, "z": cz + 0.5}
 
 
-portal(-18, -16, "parcela")
+# Uno a cada lado del puente norte, los dos a la vista nada más aparecer.
+portal(-14, -21, "parcela")
 portal(14, -21, "salvaje")
+
+
+def tapa_portal(x, z):
+    """Si algo alto en (x, z) taparía alguno de los portales a quien acaba de aparecer."""
+    t = (15 - z) / 36
+    return 0 < t < 1.1 and any(c * t - 9 * t - 2.5 < x < c * t + 9 * t + 2.5 for c in (-14, 14))
+
+
+def tapa_mercado(x, z):
+    """Lo mismo con el puesto del mercado, y además deja libre el sitio de los clientes."""
+    m = meta["mercado"]
+    t = min(1, max(0, ((x - 0) * m["x"] + (z - 15) * (m["z"] - 15)) / (m["x"] ** 2 + (m["z"] - 15) ** 2)))
+    return math.hypot(x - t * m["x"], z - 15 - t * (m["z"] - 15)) < 5
+
 
 # --- Carteles gigantes ------------------------------------------------------------------------------------
 lineas = (Path(__file__).parent / "titulo.txt").read_text().split("\n")
@@ -673,17 +855,43 @@ for _, x0, z0, lado, g in RECINTOS:
                 L.pon(x, y, z, "smooth_stone" if (n - y) % 5 else "sea_lantern" if t % 8 == 4 else "light_blue_concrete")
 
 # --- Edificios --------------------------------------------------------------------------------------------
+ACENTOS = {"CINE CALVO": "red", "MERCADO": "green", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue"}
+
+
+def puertas(M, ancho, texto, atras, acento, rotulo=True):
+    """Abre una entrada con su marquesina y apunta dónde queda, para el rótulo, el despeje de la calle y el comprobador."""
+    c0, c1 = md.portal_edificio(M, ancho, acento, rotulo)
+    (x0, y, z0), (x1, _, z1), (xf, _, zf) = M.abs(c0, 1, 0), M.abs(c1, 1, 0), M.abs(c0, 1, -1)
+    meta["entradas"].append({"n": texto + (" (detrás)" if atras else ""), "x": min(x0, x1), "y": y, "z": min(z0, z1), "dx": xf - x0, "dz": zf - z0, "ancho": c1 - c0 + 1,
+                             "libre": 4 if atras or not rotulo else 5})
+    if rotulo:
+        # El rótulo va delante de la marquesina, sobre un fondo oscuro que lo hace legible de día y de noche.
+        e = min(3.1, (ancho - 2.8) / (0.165 * len(texto)))
+        meta["neones"].append({"t": texto, "x": round((x0 + x1 + 1) / 2 + (xf - x0) * 1.56, 2), "y": round(y + 3.5 - 0.125 * e, 2), "z": round((z0 + z1 + 1) / 2 + (zf - z0) * 1.56, 2),
+                               "giro": {(-1, 0): 90, (1, 0): -90, (0, 1): 0, (0, -1): 180}[xf - x0, zf - z0], "e": round(e, 2)})
+
+
 for xa, za, n, w, d, pisos, estilo, op, rotulo_t, (sx, sz) in SOLARES:
+    for x in range(xa, xa + w):
+        for z in range(za, za + d):
+            L.pon(x, n, z, "polished_andesite")  # también las esquinas que quedan bajo los voladizos
+            for y in range(n + 1, n + 5):
+                L.pon(x, y, z, "air")
     if estilo in md.ESTILOS:
-        md.edificio(L, xa, za, w, d, n, pisos, estilo, rng, **op)
+        alto = md.edificio(L, xa, za, w, d, n, pisos, estilo, rng, cara=sx, **op)
     else:
-        md.diseno(L, xa, za, w, d, n, pisos, estilo, rng, cara=sx, **op)
+        alto = md.diseno(L, xa, za, w, d, n, pisos, estilo, rng, cara=sx, **op)
     reservar(xa - 1, za - 1, xa + w, za + d)
-    # El rótulo va sobre los escaparates, en la cara que da a la plaza o a la calle.
-    cara_x = xa - 0.06 if sx > 0 else xa + w + 0.06
-    meta["neones"].append({"t": rotulo_t, "x": round(cara_x, 2), "y": n + 4.05, "z": za + d / 2, "giro": 90 if sx > 0 else -90, "e": round(min(3.0, 26 / max(9, len(rotulo_t))), 2)})
-md.rascacielos(L, xt, zt, nt, rng)
+    meta["edificios"].append({"n": rotulo_t, "x0": xa, "z0": za, "x1": xa + w - 1, "z1": za + d - 1, "y0": n, "y1": alto})
+    for atras in (False, True):
+        puertas(md.en_marco(L, xa, za, w, d, n, sx, atras), d, rotulo_t, atras, ACENTOS.get(rotulo_t, op.get("acento", "light_blue")))
+    interiores.amueblar(md.en_marco(L, xa, za, w, d, 0, sx), rotulo_t, d, w, n, pisos, rng, meta["neones"])
+alto = md.rascacielos(L, xt, zt, nt, rng)
 reservar(xt - 1, zt - 1, xt + 18, zt + 18)
+meta["edificios"].append({"n": "TORRE CALVA", "x0": xt, "z0": zt, "x1": xt + 17, "z1": zt + 17, "y0": nt, "y1": alto})
+for atras in (False, True):
+    puertas(md.en_marco(L, xt, zt, 18, 18, nt, 1, atras), 18, "TORRE CALVA", atras, "light_blue")
+interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18, nt, 1, rng, meta["neones"], {(i, k) for i in range(6, 12) for k in range(6, 12)})
 eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})
 reservar(NORIA[0] - 14, NORIA[1] - 6, NORIA[0] + 14, NORIA[1] + 6)
@@ -697,27 +905,41 @@ md.parque_infantil(L, (xc1 + xc2) // 2, (zc1 + zc2) // 2, n, rng)
 reservar(xc1 - 1, zc1 - 1, xc2 + 1, zc2 + 1)
 for q_, est in zip((1, 3, 4, 5), ("curva", "cubos", "escalones", "curva")):
     (xc1, zc1, xc2, zc2), n = LATERALES[q_], niveles_lat[q_]
-    md.diseno(L, xc1 + 1, zc1 + 1, 10, 9, n, 2, est, rng, acento="light_blue", bajo=4, verde=0.6)
+    sx = 1 if xc1 > 0 else -1
+    for x in range(xc1 + 1, xc1 + 11):
+        for z in range(zc1, zc1 + 13):
+            L.pon(x, n, z, "polished_andesite" if z < zc1 + 9 else "smooth_stone")
+    alto = md.diseno(L, xc1 + 1, zc1, 10, 9, n, 2, est, rng, acento="light_blue", verde=0.6, cara=sx, puerta=(md.Marco(L, xc1 + 10, n, zc1 + 8, 2), 10, 9))
+    nombre = f"CHALÉ {len(meta['edificios']) - len(SOLARES)}"
+    meta["edificios"].append({"n": nombre, "x0": xc1 + 1, "z0": zc1, "x1": xc1 + 10, "z1": zc1 + 8, "y0": n, "y1": alto})
+    puertas(md.Marco(L, xc1 + 10, n, zc1 + 8, 2), 10, nombre, False, "light_blue", rotulo=False)  # la puerta da a la piscina
+    interiores.amueblar(md.Marco(L, xc1 + 10, 0, zc1 + 8, 2), nombre, 10, 9, n, 2, rng, meta["neones"])
     for x in range(xc1 + 2, xc1 + 10):
-        for z in range(zc1 + 12, zc2 - 1):
-            orilla = x in (xc1 + 2, xc1 + 9) or z in (zc1 + 12, zc2 - 2)
+        for z in range(zc1 + 13, zc2):
+            orilla = x in (xc1 + 2, xc1 + 9) or z in (zc1 + 13, zc2 - 1)
             L.pon(x, n, z, "smooth_quartz" if orilla else "water")
             if not orilla:
                 L.pon(x, n - 1, z, "light_blue_concrete")
                 L.pon(x, n - 2, z, "sea_lantern")
     reservar(xc1, zc1, xc2, zc2)
 
-# Coches aparcados junto a la acera.
-for x, z, c in ((62, -23, "white"), (69, -36, "gray"), (62, -48, "blue"), (69, 16, "red"), (62, 31, "white"), (69, 46, "black"), (-64, -19, "gray"), (-71, -33, "white"), (-64, -50, "blue"),
-                (-71, 17, "white"), (-64, 33, "black"), (-71, 47, "red")):
-    y = max(s(x + i, z + k) for i in range(2) for k in range(4)) + 1
+# Delante de cada puerta no se pone nada: ni árboles, ni setos, ni farolas.
+despejo = np.zeros_like(mojado)
+for e in meta["entradas"]:
+    for k in range(1, 8):
+        for t in range(-2, e["ancho"] + 2):
+            despejo[idx(e["x"] + e["dx"] * k + (t if e["dz"] else 0), e["z"] + e["dz"] * k + (t if e["dx"] else 0))] = True
+
+# Coches aparcados al final de la calle, donde no tapan ninguna puerta.
+for x, z, c in ((63, -58, "light_blue"), (67, -58, "white"), (63, 53, "red"), (67, 53, "white"), (-65, -58, "white"), (-69, -58, "yellow"), (-65, 53, "light_blue"), (-69, 53, "white")):
+    y = max(s(x + i, z + k) for i in range(2) for k in range(5)) + 1
     for i in range(2):
-        for k in range(4):
+        for k in range(5):
             L.pon(x + i, y, z + k, "air")
             if s(x + i, z + k) < y - 1:
                 L.pon(x + i, y - 1, z + k, "smooth_stone")
     md.coche(L, x, y, z, c)
-    reservar(x, z, x + 1, z + 3)
+    reservar(x, z, x + 1, z + 4)
 
 for g in ((-46, 140, -30, 9, ["light_blue", "white"]), (122, 128, -52, 7, ["red", "white"])):
     pz.globo(L, *g, rng)
@@ -796,6 +1018,7 @@ for eje_p in (0, 1):
             md.farola(L, x, s(x, z) + 1, z)
 
 # --- Zonas verdes, vegetación y paseos ------------------------------------------------------------------------
+azar_desde(142379)
 exec((Path(__file__).parent / "barrios.py").read_text())
 
 exec((Path(__file__).parent / "luces.py").read_text())
@@ -804,6 +1027,10 @@ exec((Path(__file__).parent / "luces.py").read_text())
 meta["spawn"] = {"x": 0, "y": P + 1, "z": 15}
 meta["parcelas"] = [{"id": n + 1, "t": t, "x": x0, "z": z0, "y": nivel[g], "l": lado} for n, (t, x0, z0, lado, g) in enumerate(RECINTOS)]
 L.conectar()
+# Las parcelas ya son de alguien: se copian tal y como están en el mundo creado.
+for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():
+    a, b = idx(x0, z0)
+    W[a:a + lado, :, b:b + lado] = np.array([I(n) for n in nombres], np.uint16)[celdas]
 
 
 def exportar():
@@ -817,7 +1044,7 @@ def exportar():
     with open(RECURSOS / "ciudad.bin", "wb") as f:
         f.write(struct.pack(">IIIII", 0xCA1705, R, Y0, ALTO, len(L.paleta)))
         for b in L.paleta:
-            e = ("minecraft:" + b).encode()
+            e = (b if ":" in b.split("[")[0] else "minecraft:" + b).encode()
             f.write(struct.pack(">H", len(e)) + e)
         for o, n in indice:
             f.write(struct.pack(">II", o, n))

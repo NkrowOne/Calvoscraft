@@ -228,6 +228,21 @@
    "servidor": "optional"
   },
   {
+   "slug": "filament",
+   "nombre": "filament",
+   "categoria": "biblioteca",
+   "version": "1.8.13+26.3",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "filament-1.8.13+26.3.jar",
+   "url": "https://cdn.modrinth.com/data/yANxwqSX/versions/BT1aHM5K/filament-1.8.13%2B26.3.jar",
+   "tamano": 11930196,
+   "sha1": "a828b29e6661af00c42855634faeaa68656fe277",
+   "sha512": "9b7b58eabed2d001c3765a39e29a7776266f4fce291916a2e7f7a4558f0f45073a064cff188beaa132fb7d432905cad7700de0c608b8a6bd84cbbfeada5b3867",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
    "slug": "floodgate",
    "nombre": "Floodgate",
    "categoria": "entrada desde Bedrock",
@@ -720,6 +735,21 @@
    "sha1": "02e5907b2a2db5337fc84f56f2221ddc77abd74e",
    "sha512": "bd0469d23a80d1bbbb0a3696b3c1a62f90cc5ad16e4cc58fe9e0e08e7453c3015ff7619b1d429106a034279b46fe909a0962b6dc9e970920f717fc518d9e292d",
    "cliente": "optional",
+   "servidor": "required"
+  },
+  {
+   "slug": "tsa-decorations",
+   "nombre": "Toms Server Additions: Decorations & Furniture",
+   "categoria": "decoración",
+   "version": "2.3.0+26.3",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "tsa-decorations-2.3.0+26.3.jar",
+   "url": "https://cdn.modrinth.com/data/DLsxkJLC/versions/3iPJJLuP/tsa-decorations-2.3.0%2B26.3.jar",
+   "tamano": 793859,
+   "sha1": "f45ab8d0e2c20d3909568eca414e6a18b515fa40",
+   "sha512": "2210a457280e3d9e2f90919003160f246ba9efaf727ede85606255063eb72a2cbc7ee5c57b0fb1cb72b03baecd8e73193843335466a49e8d25d8891ac98375c9",
+   "cliente": "unsupported",
    "servidor": "required"
   },
   {

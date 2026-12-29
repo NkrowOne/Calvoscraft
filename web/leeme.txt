@@ -1,0 +1,88 @@
+CALVOSCRAFT
+Paquete oficial para Minecraft Java @VERSION@
+
+Este paquete es opcional: se puede jugar con Minecraft sin modificar.
+Añade chat de voz por proximidad, mapa, gestos, consulta de recetas y
+mejor rendimiento.
+
+
+CONTENIDO
+
+  CalvosCraft.exe     Programa para Windows: instala, actualiza, repara y
+                      abre el juego.
+  @PAQUETE@
+                      Paquete para otros lanzadores, en Windows, Mac y Linux.
+  LÉEME.txt           Este documento.
+
+
+REQUISITOS
+
+  - Minecraft Java Edition, versión @VERSION@.
+  - Conexión a internet: se descargan unos @MEGAS@ MB.
+  - 8 GB de memoria recomendados.
+
+
+INSTALACIÓN EN WINDOWS
+
+  1. Extraer el contenido de este archivo ZIP en una carpeta.
+  2. Abrir CalvosCraft.exe.
+  3. @AVISO@
+  4. Pulsar «Instalar» y, al finalizar, «Jugar».
+
+  Es necesario haber abierto antes el lanzador oficial de Minecraft, al
+  menos una vez, con la cuenta propia.
+
+
+INSTALACIÓN CON OTROS LANZADORES
+
+  Prism Launcher:  Añadir instancia > Importar, y seleccionar el .mrpack.
+  ATLauncher:      Instancias > Importar, y seleccionar el .mrpack.
+
+
+ACCESO AL SERVIDOR
+
+  Dirección:  @DIRECCION@
+  El servidor ya figura en la lista Multijugador.
+
+  Con cuenta oficial, el acceso es directo. Sin ella, la primera vez se
+  elige una contraseña.
+
+
+TECLAS PRINCIPALES
+
+  X   Hablar (mantener pulsada)      M   Mapa
+  V   Opciones de voz                Z   Ampliar el minimapa
+  N   Silenciar el micrófono         H   Marcar un punto
+  B   Gestos                         K   Activar o desactivar sombras
+
+
+ACTUALIZACIÓN Y DESINSTALACIÓN
+
+  CalvosCraft.exe comprueba la instalación cada vez que se abre e indica
+  si hay una versión nueva.
+  Para desinstalar, pulsar «Ver detalles» y «Desinstalar». Las partidas,
+  capturas y ajustes se conservan.
+
+
+SEGURIDAD
+
+  Descargar este paquete únicamente desde https://@DIRECCION@
+  El programa no requiere permisos de administrador, no solicita
+  contraseñas y no envía datos personales. Los componentes se descargan
+  de sus fuentes oficiales y se verifica que sean los originales.
+
+  Huella SHA-256 de CalvosCraft.exe:
+  @HUELLA@
+
+
+SOPORTE
+
+  @DISCORD@
+
+
+Calvos Inc. - https://calvos.gg
+Alojado por Nubimio.com
+
+CalvosCraft no es un producto oficial de Minecraft ni está aprobado por
+Mojang o Microsoft, ni asociado con ellos. Cada componente conserva la
+licencia de sus autores.

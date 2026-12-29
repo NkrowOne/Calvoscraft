@@ -32,40 +32,40 @@ final class Muertes {
 		String nombre = "**" + victima.getGameProfile().name() + "**";
 		Entity quien = fuente.getEntity();
 		if (quien instanceof Player p && p != victima) {
-			return "⚔️ **" + p.getGameProfile().name() + "** ha dejado sin pelo a " + nombre;
+			return "⚔️ **" + p.getGameProfile().name() + "** ha derrotado a " + nombre;
 		}
-		String por = quien == null || quien == victima ? "" : " por culpa de " + bicho(quien);
+		String por = quien == null || quien == victima ? "" : " a causa de " + bicho(quien);
 		if (fuente.is(DamageTypeTags.IS_EXPLOSION)) {
-			return "💥 " + nombre + " ha saltado por los aires" + por;
+			return "💥 " + nombre + " ha muerto en una explosión" + por;
 		}
 		if (!por.isEmpty()) {
 			return "☠️ " + nombre + " ha caído ante " + bicho(quien);
 		}
 		if (fuente.is(DamageTypeTags.IS_FALL)) {
-			return "🪂 " + nombre + " se ha olvidado el paracaídas";
+			return "🪂 " + nombre + " ha caído desde demasiada altura";
 		}
 		if (fuente.is(DamageTypeTags.IS_FIRE)) {
-			return "🔥 " + nombre + " se ha tostado la calva";
+			return "🔥 " + nombre + " ha muerto en el fuego";
 		}
 		if (fuente.is(DamageTypeTags.IS_DROWNING)) {
-			return "🌊 " + nombre + " ha descubierto que no tiene branquias";
+			return "🌊 " + nombre + " ha muerto en el agua";
 		}
 		if (fuente.is(DamageTypeTags.IS_FREEZING)) {
-			return "🥶 " + nombre + " se ha quedado tieso. Un gorro habría ayudado";
+			return "🥶 " + nombre + " ha muerto de frío";
 		}
 		if (fuente.is(DamageTypes.STARVE)) {
 			return "🍞 " + nombre + " ha muerto de hambre";
 		}
 		if (fuente.is(DamageTypes.CACTUS)) {
-			return "🌵 " + nombre + " ha abrazado un cactus";
+			return "🌵 " + nombre + " ha muerto por un cactus";
 		}
 		if (fuente.is(DamageTypes.FELL_OUT_OF_WORLD)) {
-			return "🕳️ " + nombre + " se ha caído del mundo";
+			return "🕳️ " + nombre + " ha caído al vacío";
 		}
-		return "☠️ " + nombre + " ha pasado a mejor vida";
+		return "☠️ " + nombre + " ha muerto";
 	}
 
 	private static String bicho(Entity e) {
-		return e.hasCustomName() ? e.getCustomName().getString() : BICHOS.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), "un bicho");
+		return e.hasCustomName() ? e.getCustomName().getString() : BICHOS.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), "una criatura");
 	}
 }

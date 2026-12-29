@@ -2,6 +2,8 @@
 // Pregunta al servidor de Minecraft cuánta gente hay, con su protocolo de estado (el de la lista multijugador).
 const net = require('node:net');
 const dns = require('node:dns').promises;
+const fs = require('node:fs');
+const os = require('node:os');
 
 const MAXIMO = 512 * 1024;
 
@@ -91,20 +93,72 @@ function preguntar({ host, puerto }, espera) {
 
 const entero = (n) => (Number.isInteger(n) && n >= 0 ? n : 0);
 
-/** Devuelve una función que da el estado; por mucha gente que mire la web, pregunta una vez cada `cache` ms. */
-function crearEstado(direccion, { cache = 10_000, espera = 3_000 } = {}) {
-  let ultimo = null;
+/** Direcciones de la propia máquina vista desde dentro de un contenedor: la salida por defecto y la primera de cada red. */
+function puertasDeEnlace(rutas = '/proc/net/route', redes = os.networkInterfaces()) {
+  const puertas = [];
+  try {
+    for (const linea of fs.readFileSync(rutas, 'utf8').split('\n').slice(1)) {
+      const [, destino, puerta] = linea.split('\t');
+      if (destino === '00000000' && puerta !== '00000000') puertas.push([...Buffer.from(puerta, 'hex')].reverse().join('.'));
+    }
+  } catch { /* fuera de Linux no existe */ }
+  for (const r of Object.values(redes).flat()) {
+    if (r.family !== 'IPv4' || r.internal) continue;
+    const mascara = r.netmask.split('.').map(Number);
+    const primera = r.address.split('.').map((n, i) => Number(n) & mascara[i]);
+    primera[3] += 1;
+    puertas.push(primera.join('.'));
+  }
+  return [...new Set(puertas)];
+}
+
+// Cómo se suele llamar el servicio del juego. En Skyway responde por su nombre, y también con .railway.internal.
+const NOMBRES = ['calvoscraft', 'minecraft', 'juego', 'servidor'];
+
+/**
+ * Dónde puede estar el servidor, por orden de preferencia. Desde dentro de un contenedor no siempre se llega a la
+ * dirección pública de la propia máquina, así que también se prueba la máquina misma y los nombres internos habituales.
+ */
+function candidatas(publica, elegida) {
+  const internas = [...puertasDeEnlace(), 'host.docker.internal', ...NOMBRES, ...NOMBRES.map((n) => `${n}.railway.internal`)];
+  return [...new Set([elegida, publica, ...internas.map((h) => `${h}:25565`)].filter(Boolean))];
+}
+
+/**
+ * Devuelve una función que da el estado; por mucha gente que mire la web, pregunta una vez cada `cache` ms.
+ * `enLinea` es null si no se sabe: solo se da por apagado un servidor que antes contestaba y ha fallado dos veces seguidas.
+ */
+function crearEstado(direcciones, { cache = 10_000, espera = 3_000 } = {}) {
+  let ultimo = { enLinea: null };
   let caduca = 0;
   let enCurso = null;
+  let buena = null;
+  let fallos = 0;
+
+  async function probar(direccion) {
+    const plazo = new Promise((_, mal) => setTimeout(() => mal(new Error('sin respuesta')), espera).unref());
+    const { players } = await preguntar(await Promise.race([resolver(direccion), plazo]), espera);
+    return { enLinea: true, jugadores: entero(players?.online), maximo: entero(players?.max) };
+  }
+
+  /** Pregunta a todas a la vez y se queda con la primera de la lista que conteste. */
+  async function buscar() {
+    const respuestas = await Promise.allSettled(direcciones.map(probar));
+    const i = respuestas.findIndex((r) => r.status === 'fulfilled');
+    if (i < 0) throw new Error('no contesta nadie');
+    if (buena !== direcciones[i]) console.log('El servidor de Minecraft contesta en', direcciones[i]);
+    buena = direcciones[i];
+    return respuestas[i].value;
+  }
 
   async function mirar() {
     try {
-      const plazo = new Promise((_, mal) => setTimeout(() => mal(new Error('sin respuesta')), espera).unref());
-      const destino = await Promise.race([resolver(direccion), plazo]);
-      const { players } = await preguntar(destino, espera);
-      ultimo = { enLinea: true, jugadores: entero(players?.online), maximo: entero(players?.max) };
+      ultimo = await (buena ? probar(buena).catch(buscar) : buscar());
+      fallos = 0;
     } catch {
-      ultimo = { enLinea: false };
+      fallos++;
+      if (!buena) ultimo = { enLinea: null };
+      else if (fallos > 1) ultimo = { enLinea: false };
     }
     caduca = Date.now() + cache;
     enCurso = null;
@@ -114,4 +168,4 @@ function crearEstado(direccion, { cache = 10_000, espera = 3_000 } = {}) {
   return () => (Date.now() < caduca ? Promise.resolve(ultimo) : (enCurso ??= mirar()));
 }
 
-module.exports = { crearEstado, leerRespuesta, leerVarint, paquete, varint };
+module.exports = { candidatas, crearEstado, leerRespuesta, leerVarint, paquete, puertasDeEnlace, varint };

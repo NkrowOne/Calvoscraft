@@ -3,7 +3,7 @@
   "shared": {
     "unit.months": "${n} meses",
     "buttonSuggest": "<click:suggest_command:'${command}'><hover:show_text:'${hoverText}'><aqua>[</aqua>${label}<aqua>]</aqua></hover></click>",
-    "refuse.hover": "Clic para rechazar",
+    "refuse.hover": "Haz clic para rechazar",
     "unit.day": "${n} día",
     "unit.year": "${n} año",
     "unit.hour": "${n} hora",
@@ -19,7 +19,7 @@
     "unit.minute": "${n} minuto",
     "unit.second": "${n} segundo",
     "unit.week": "${n} semana",
-    "accept.hover": "Clic para aceptar",
+    "accept.hover": "Haz clic para aceptar",
     "unit.days": "${n} días",
     "tooManyTargets": "<red>Has elegido a demasiados jugadores.</red>"
   },
@@ -29,13 +29,13 @@
       "unblockedPlayer": "<gold>Vuelves a ver los mensajes de <yellow>${targetName}</yellow>.</gold>",
       "ignoreListEmpty": "<gold>No ignoras a nadie.</gold>",
       "ignoreList": "<gold>Ignoras a: ${playerList}</gold>",
-      "playerNotFound": "<red>No encuentro a ese jugador.</red>",
+      "playerNotFound": "<red>No se ha encontrado a ese jugador.</red>",
       "ignoreListComma": "<gold>, </gold>",
-      "ignoreListFormat": "<run_cmd:'/ignore ${player}'><hover:'Clic para dejar de ignorar'><yellow>${player}</yellow></hover></run_cmd>",
+      "ignoreListFormat": "<run_cmd:'/ignore ${player}'><hover:'Haz clic para dejar de ignorar'><yellow>${player}</yellow></hover></run_cmd>",
       "targetIsSelf": "<red>No puedes ignorarte a ti mismo.</red>"
     },
     "solstice.core": {
-      "stat.uptime": "<gold>Encendido desde hace <yellow>${uptime}</yellow></gold>",
+      "stat.uptime": "<gold>Tiempo en funcionamiento: <yellow>${uptime}</yellow></gold>",
       "ping.self": "<gold>Ping: <yellow>${ping}ms</yellow></gold>",
       "ping.other": "<gold>Ping de <yellow>${player}</yellow>: <yellow>${ping} ms</yellow></gold>",
       "stat.tps": "<gold>TPS: %server:tps_colored%<gray>/20.0</gray></gold>",
@@ -49,25 +49,25 @@
     },
     "solstice.fly": {
       "enabledForOther": "<green>${player} ya puede volar</green>",
-      "disabled": "<gold>Vuelo quitado</gold>",
+      "disabled": "<gold>Vuelo desactivado</gold>",
       "disabledForOther": "<gold>${player} ya no puede volar</gold>",
       "enabled": "<green>Ya puedes volar</green>"
     },
     "solstice.home": {
       "forceSetLabel": "<yellow>Moverla aquí</yellow>",
       "homeListOther": "<gold>Casas de <yellow>${owner}</yellow>: ${homeList}</gold>",
-      "homeDeleted": "<gold>Casa <yellow>${home}</yellow> borrada.</gold>",
+      "homeDeleted": "<gold>Casa <yellow>${home}</yellow> eliminada.</gold>",
       "homeNotFound": "<red>No tienes ninguna casa llamada <yellow>${home}</yellow>.</red>",
       "teleporting": "<gold>Viajando a <yellow>${home}</yellow>...</gold>",
-      "homesFormat": "<run_cmd:'/home ${home}'><hover:'Clic para ir'><yellow>${home}</yellow></hover></run_cmd>",
+      "homesFormat": "<run_cmd:'/home ${home}'><hover:'Haz clic para ir'><yellow>${home}</yellow></hover></run_cmd>",
       "maxHomesReached": "<red>Ya no puedes guardar más casas.</red>",
-      "forceSetHover": "Clic para mover la casa aquí",
+      "forceSetHover": "Haz clic para trasladar la casa aquí",
       "noHomesOther": "<gold><yellow>${owner}</yellow> no tiene casas guardadas.</gold>",
       "homeSetSuccess": "<gold>Casa <yellow>${home}</yellow> guardada. Vuelve con <yellow>/home ${home}</yellow>.</gold>",
-      "homesFormatOther": "<run_cmd:'/homeother ${owner} ${home}'><hover:'Clic para ir'><yellow>${home}</yellow></hover></run_cmd>",
+      "homesFormatOther": "<run_cmd:'/homeother ${owner} ${home}'><hover:'Haz clic para ir'><yellow>${home}</yellow></hover></run_cmd>",
       "noHomes": "<gold>Aún no has guardado ninguna casa. Usa <yellow>/sethome</yellow>.</gold>",
       "forceHover": "Ir a ${home} aunque sea peligroso",
-      "teleportFailed": "<red><yellow>${home}</yellow> no es un sitio seguro ahora mismo.</red>\n ${forceHomeButton}",
+      "teleportFailed": "<red><yellow>${home}</yellow> no es un lugar seguro en este momento.</red>\n ${forceHomeButton}",
       "homesComma": "<gold>, </gold>",
       "teleportingOther": "<gold>Viajando a <yellow>${home}</yellow>, de ${owner}</gold>",
       "homeExists": "<gold>Ya tienes una casa con ese nombre.</gold>\n ${forceSetButton}",
@@ -106,13 +106,13 @@
     "solstice.heal": {
       "healed": "<gold>Vida completa para <yellow>${entity}</yellow></gold>",
       "healedMultiple": "<gold>Vida completa para <yellow>${count}</yellow></gold>",
-      "noLiving": "<red>Ahí no hay nadie vivo.</red>"
+      "noLiving": "<red>No hay ninguna criatura en ese lugar.</red>"
     },
     "solstice.back": {
-      "forceHover": "Volver aunque el sitio sea peligroso",
-      "teleporting": "<gold>Volviendo al sitio anterior...</gold>",
-      "teleportFailed": "<red>El sitio anterior no es seguro.</red>\n ${forceBackButton}",
-      "noPosition": "<red>No hay ningún sitio al que volver.</red>",
+      "forceHover": "Volver aunque el lugar sea peligroso",
+      "teleporting": "<gold>Volviendo al lugar anterior...</gold>",
+      "teleportFailed": "<red>El lugar anterior no es seguro.</red>\n ${forceBackButton}",
+      "noPosition": "<red>No hay ningún lugar al que volver.</red>",
       "forceLabel": "<gold>Volver igualmente</gold>"
     },
     "solstice.near": {
@@ -123,21 +123,21 @@
     },
     "solstice.customname": {
       "setOther": "<gold><yellow>${player}</yellow> ahora se llama <yellow>${nickname}</yellow></gold>",
-      "clearedOther": "<gold>Apodo de <yellow>${player}</yellow> quitado</gold>",
+      "clearedOther": "<gold>Apodo de <yellow>${player}</yellow> eliminado</gold>",
       "errorEmpty": "<red>El apodo no puede estar vacío.</red>",
       "setSelf": "<gold>Ahora te llamas <yellow>${nickname}</yellow>.</gold>",
-      "errorInvalid": "<red>Ese apodo no vale.</red>",
-      "clearedSelf": "<gold>Apodo quitado.</gold>"
+      "errorInvalid": "<red>Ese apodo no es válido.</red>",
+      "clearedSelf": "<gold>Apodo eliminado.</gold>"
     },
     "solstice.afk": {
-      "leaderboardHeader": "<gold>Los que más horas llevan:</gold>",
+      "leaderboardHeader": "<gold>Jugadores con más horas de juego:</gold>",
       "leaderboardEntry": "<gold> <gold>${index}.</gold> <yellow>${player}</yellow>: <gray>${time}</gray></gold>",
-      "yourActiveTime": "<gold>Llevas jugado <yellow>${activeTime}</yellow>.</gold>",
+      "yourActiveTime": "<gold>Tu tiempo de juego: <yellow>${activeTime}</yellow>.</gold>",
       "returnAfk": "<gray>%player:displayname% ha vuelto</gray>",
       "neverPlayed": "<gold>Ese jugador no ha entrado nunca.</gold>",
       "leaderboardRecalculated": "<gold>Tabla de horas recalculada.</gold>",
-      "playerActiveTime": "<gold><yellow>${player}</yellow> lleva jugado <yellow>${activeTime}</yellow>.</gold>",
-      "notFound": "<gold>No encuentro a ese jugador.</gold>",
+      "playerActiveTime": "<gold><yellow>${player}</yellow> ha jugado <yellow>${activeTime}</yellow>.</gold>",
+      "notFound": "<gold>No se ha encontrado a ese jugador.</gold>",
       "activeTimeSet": "<gold>Tiempo de <yellow>${player}</yellow>: <yellow>${time}</yellow></gold>",
       "goneAfk": "<gray>%player:displayname% está AFK</gray>"
     },
@@ -226,10 +226,10 @@
       "cannotUseItems": "<red>You are not allowed to use items in jail!</red>"
     },
     "solstice.inventorysee": {
-      "offlineNotAllowed": "<gold>No puedes abrir el inventario de quien no está conectado.</gold>",
+      "offlineNotAllowed": "<gold>No puedes abrir el inventario de un jugador que no está en línea.</gold>",
       "openedTrinkets": "<gold>Accesorios de <yellow>${user}</yellow></gold>",
       "trinketsNotInstalled": "<gold>Este servidor no tiene accesorios.</gold>",
-      "playerNotFound": "<gold>No encuentro a ese jugador.</gold>",
+      "playerNotFound": "<gold>No se ha encontrado a ese jugador.</gold>",
       "exempt": "<gold>Ese inventario no se puede abrir.</gold>",
       "openedInventory": "<gold>Inventario de <yellow>${user}</yellow></gold>"
     },
@@ -271,18 +271,18 @@
       "notFound": "<gold>Command not found. Type <run_cmd:'/help'><yellow>/help</yellow></run_cmd> for a list of commands.</gold>"
     },
     "solstice.teleportrequest": {
-      "sourceRefused": "<gold>${player} ha dicho que no.</gold>",
+      "sourceRefused": "<gold>${player} ha rechazado la petición.</gold>",
       "noPending": "<gold>No tienes peticiones de viaje.</gold>",
       "unavailable": "<red>Esa petición ha caducado.</red>",
       "teleporting": "<gold>Viajando...</gold>",
-      "pendingTeleportHere": "${requesterPlayer} <gold>te pide que viajes hasta donde está.</gold>\n ${acceptButton} ${refuseButton}",
+      "pendingTeleportHere": "${requesterPlayer} <gold>te invita a viajar hasta su posición.</gold>\n ${acceptButton} ${refuseButton}",
       "requestSent": "<gold>Petición enviada.</gold>",
       "sourceAccepted": "<green>${player} ha aceptado.</green>",
-      "playerUnavailable": "<red>El otro jugador ya no está.</red>",
+      "playerUnavailable": "<red>El otro jugador ya no está en línea.</red>",
       "targetAccepted": "<green>Petición aceptada.</green>",
       "targetRefused": "<gold>Petición rechazada.</gold>",
       "requestSentAll": "<gold>Petición enviada a todos.</gold>",
-      "pendingTeleport": "${requesterPlayer} <gold>quiere viajar hasta ti.</gold>\n ${acceptButton} ${refuseButton}"
+      "pendingTeleport": "${requesterPlayer} <gold>solicita viajar hasta tu posición.</gold>\n ${acceptButton} ${refuseButton}"
     },
     "solstice.helpop": {
       "helpRequestMessage": "❗ <gold>[%player:displayname%]</gold> <gray>${message}</gray>",
@@ -334,7 +334,7 @@
       "kickMessage": "CalvosCraft se está reiniciando. Vuelve en un minuto."
     },
     "solstice.commandspy": {
-      "spyFormat": "👁 <dark_gray>${player}:</dark_gray> <gray>/${command}</gray>"
+      "spyFormat": "👁 <yellow>${player}:</yellow> <gray>/${command}</gray>"
     },
     "solstice.god": {
       "enabledForOther": "<green>${player} es invencible</green>",
@@ -344,7 +344,7 @@
     },
     "solstice.seen": {
       "online": "conectado",
-      "playerNotFound": "<red>No encuentro a ese jugador.</red>",
+      "playerNotFound": "<red>No se ha encontrado a ese jugador.</red>",
       "extended": " <gold>IP:</gold> <yellow>${ipAddress}</yellow>\n <gold>Lugar:</gold> <yellow>${location}</yellow>",
       "unknown": "desconocido",
       "base": "<gold>Ficha de <yellow>${username}</yellow></gold>\n <gold>UUID:</gold> <yellow><copy:'${uuid}'>${uuid}</copy></yellow>\n <gold>Primera vez:</gold> <yellow>${firstSeenDate}</yellow>\n <gold>Última vez:</gold> <yellow>${lastSeenDate}</yellow>",
@@ -387,24 +387,24 @@
       "deleteButton": "<red>Borrar</red>",
       "replyButton": "<gold>Responder</gold>",
       "mailDeleted": "<gold>Correo borrado.</gold>",
-      "hoverRead": "Clic para leerlo",
-      "playerNotFound": "<red>No encuentro a <yellow>${recipient}</yellow>.</red>",
+      "hoverRead": "Haz clic para leerlo",
+      "playerNotFound": "<red>No se ha encontrado a <yellow>${recipient}</yellow>.</red>",
       "mailPending": "<green>Tienes correo sin leer: <click:run_command:'/mail'><aqua>/mail</aqua></click></green>",
       "mailSent": "<gold>Correo enviado.</gold>",
       "emptyMailbox": "<gold>No tienes correo.</gold>",
       "mailListEntry": "<yellow>${index}.</yellow> <gold>De</gold> <yellow>${sender}</yellow> <gold>el</gold> <yellow>${date}</yellow> ${readButton}",
-      "hoverDelete": "Clic para borrarlo",
-      "hoverReply": "Clic para responder",
+      "hoverDelete": "Haz clic para borrarlo",
+      "hoverReply": "Haz clic para responder",
       "readButton": "<gold>Leer</gold>",
-      "mailReceived": "<gold>Te ha llegado un correo: <click:run_command:'/mail'><aqua>/mail</aqua></click></gold>",
+      "mailReceived": "<gold>Has recibido un correo: <click:run_command:'/mail'><aqua>/mail</aqua></click></gold>",
       "notFound": "<red>Ese correo no existe.</red>",
       "mailListHeader": "<gold>Tu correo:</gold>",
       "mailDetails": "<gold>De</gold> <yellow>${sender}</yellow> <gold>el</gold> <yellow>${date}</yellow>\n ${message}\n\n ${replyButton} ${deleteButton}"
     },
     "solstice.tell": {
-      "playerNotFound": "<red>No encuentro a <yellow>${targetPlayer}</yellow>.</red>",
+      "playerNotFound": "<red>No se ha encontrado a <yellow>${targetPlayer}</yellow>.</red>",
       "message": "<gold>[</gold>${sourcePlayer} <gray>→</gray> ${targetPlayer}<gold>]</gold> ${message}",
-      "noLastSenderReply": "<red>No tienes a quién responder.</red>",
+      "noLastSenderReply": "<red>No hay ningún mensaje al que responder.</red>",
       "messageSpy": "👁 <gray>[${sourcePlayer} → ${targetPlayer}] ${message}</gray>",
       "you": "<gray><i>Tú</i></gray>"
     }

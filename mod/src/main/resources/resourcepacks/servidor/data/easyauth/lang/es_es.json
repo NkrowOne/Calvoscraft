@@ -1,7 +1,7 @@
 {
- "text.easyauth.ipLimitExceeded": "§4Hay demasiadas cuentas desde tu conexión. El máximo es %d.",
+ "text.easyauth.ipLimitExceeded": "§cHay demasiadas cuentas desde tu conexión. El máximo es %d.",
  "text.easyauth.ipLimitAdminNotify": "§e[EasyAuth] §c%s §fdesde la IP §e%s §fpasa del límite de §e%d §fcuentas. Ya tiene: §e%s",
- "text.easyauth.sessionLimitExceeded": "§4Demasiadas conexiones desde tu red. Prueba más tarde.",
+ "text.easyauth.sessionLimitExceeded": "§cDemasiadas conexiones desde tu red. Inténtalo más tarde.",
  "text.easyauth.uuidSet": "§aEl UUID de §e%s §aahora es §e%s§a. Se le expulsará para aplicarlo.",
  "text.easyauth.uuidCleared": "§aSe ha quitado el UUID forzado de §e%s§a. Al volver a entrar usará el normal.",
  "text.easyauth.uuidChanged": "§6Un administrador ha cambiado tu cuenta. Vuelve a entrar.",

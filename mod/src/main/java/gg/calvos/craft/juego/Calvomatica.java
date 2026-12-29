@@ -1,75 +1,114 @@
 package gg.calvos.craft.juego;
 
+import static net.minecraft.commands.Commands.literal;
+
 import com.google.gson.JsonObject;
-import com.mojang.math.Transformation;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Brightness;
-import net.minecraft.util.Prediction;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.item.ItemDisplayContext;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * La Calvomática: una cabeza calva gigante con la calva de cristal, llena de cápsulas. Se paga con monedas del juego,
- * que solo se ganan jugando. El premio se sortea al pagar; lo demás es espectáculo, y si el jugador se va a mitad se le da igual.
+ * La Calvomática: una cabeza calva gigante. Se paga con monedas del juego, que solo se ganan jugando. El premio se sortea al pagar;
+ * la tira de tarjetas ({@link Ruleta}) es espectáculo, y si el jugador se va a mitad se le da igual.
  */
 public final class Calvomatica {
-	public static final String ETIQUETA = "calvoscraft_calvomatica";
 	public static final int PRECIO = 100;
 	/** A las tantas tiradas sin premio dorado, la siguiente lo es seguro. */
 	public static final int SEGURO = 40;
 
-	// Momentos de la tirada, en ticks.
-	private static final int CAE = 40;
-	private static final int TIEMBLA = 56;
-	private static final int ABRE = 90;
-	private static final int FIN = 170;
+	// Desde que se para el anillo, en ticks.
+	private static final int CENTRA = 5;
+	private static final int ENSENA = 14;
+	private static final int FIN = ENSENA + 64;
+	/** Quien se aleja más de esto pierde el turno. */
+	private static final double LEJOS = 45;
 
-	/** Boca de la máquina, por donde sale la cápsula. La máquina mira al este. */
+	/** Boca de la máquina. La máquina mira al este. */
 	private static final double X = coordenada("x");
 	private static final double Y = coordenada("y");
 	private static final double Z = coordenada("z");
+	/** Eje de la cabeza, a la altura de las tarjetas, y sitio desde el que mira quien tira. */
+	private static final Vec3 EJE = new Vec3(X - 4, Y + 1.5, Z);
+	private static final Vec3 MIRADOR = new Vec3(X + 8.5, Y - 2.3, Z + 5.5);
 
 	private static Tirada actual;
+	private static final List<ServerPlayer> COLA = new ArrayList<>();
+	/** Invitación a jugar que lleva la cabeza mientras nadie tira. */
+	private static Globo cartel;
+	private static final Set<UUID> AVISADOS = new HashSet<>();
 
 	private static final class Tirada {
 		final ServerPlayer jugador;
 		final Premios.Premio premio;
-		final List<Display> adornos = new ArrayList<>();
-		/** Las dos mitades de la cápsula: abajo blanca y arriba del color de la rareza. */
-		Display.BlockDisplay[] capsula;
-		int t;
+		final Ruleta ruleta;
+		Globo letrero;
+		/** Ticks desde que se paró. */
+		int parada;
+		/** Tarjetas que han pasado bajo el marco. */
+		int pasan;
 		boolean dado;
 
-		Tirada(ServerPlayer jugador, Premios.Premio premio) {
+		Tirada(ServerPlayer jugador, Premios.Premio premio, Ruleta ruleta) {
 			this.jugador = jugador;
 			this.premio = premio;
+			this.ruleta = ruleta;
 		}
 	}
 
 	private Calvomatica() {
 	}
 
-	/** Si el bloque es parte de la cabeza. La boca queda en X, delante, y el resto va hacia atrás. */
+	public static void registrar() {
+		// Se suma a lo que pone Comandos; va después, así que lo que se repite aquí manda.
+		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> d.register(
+			literal("calvomatica")
+				.then(literal("ayuda").executes(c -> con(c, VentanaCalvomatica::ayuda)))
+				.then(literal("premios").executes(c -> con(c, VentanaCalvomatica::premios)))
+				.then(literal("auras").executes(c -> con(c, VentanaCalvomatica::auras)))
+		));
+	}
+
+	private static int con(CommandContext<CommandSourceStack> c, Consumer<ServerPlayer> hacer) throws CommandSyntaxException {
+		ServerPlayer j = c.getSource().getPlayerOrException();
+		if (Sesion.iniciada(j)) {
+			hacer.accept(j);
+		}
+		return 1;
+	}
+
+	public static void abrir(ServerPlayer j) {
+		VentanaCalvomatica.abrir(j);
+	}
+
+	/** Si el bloque es parte de la cabeza. La boca queda en X, la lengua sale por delante y el resto va hacia atrás. */
 	static boolean es(BlockPos p) {
-		return p.getX() <= X + 1 && p.getX() >= X - 10 && Math.abs(p.getZ() + 0.5 - Z) <= 5 && p.getY() >= Y - 2.3 && p.getY() < Y + 14;
+		return p.getX() <= X + 3 && p.getX() >= X - 10 && Math.abs(p.getZ() + 0.5 - Z) <= 5 && p.getY() >= Y - 2.3 && p.getY() < Y + 14;
 	}
 
 	private static double coordenada(String eje) {
@@ -77,27 +116,82 @@ public final class Calvomatica {
 		return o.get(eje).getAsDouble();
 	}
 
+	/** Los de Bedrock llevan un punto delante del nombre; no ven las tarjetas. */
+	private static boolean bedrock(ServerPlayer j) {
+		return j.getGameProfile().name().startsWith(".");
+	}
+
 	public static void tirar(ServerPlayer j) {
 		if (!Proteccion.ciudad(j)) {
 			j.sendSystemMessage(Texto.aviso("&cLa Calvomática está en la plaza: &e/ciudad"));
 			return;
 		}
-		if (actual != null) {
-			j.sendSystemMessage(Texto.de("&eEstá " + actual.jugador.getGameProfile().name() + " tirando. Espera un poquito"), true);
+		if (!alcanza(j)) {
 			return;
 		}
+		if (actual == null && COLA.isEmpty()) {
+			empezar(j);
+		} else if (COLA.contains(j)) {
+			j.sendSystemMessage(Texto.de("&eYa estás en la cola. Tu turno: &l" + (COLA.indexOf(j) + 1)), true);
+		} else if (EJE.distanceTo(j.position()) > LEJOS) {
+			j.sendSystemMessage(Texto.aviso("&eLa Calvomática está en uso. Acércate a ella para esperar tu turno."));
+		} else {
+			COLA.add(j);
+			turnos();
+		}
+	}
+
+	private static boolean alcanza(ServerPlayer j) {
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		if (c.fichas > 0 || c.monedas >= PRECIO) {
+			return true;
+		}
+		j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (PRECIO - c.monedas) + " monedas&c. Consíguelas con Ivy o en el mercado."));
+		return false;
+	}
+
+	/** Se cobra aquí, al llegar el turno, y no al ponerse a la cola. */
+	private static void empezar(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (Parcelas.cuenta(id).fichas > 0) {
 			Parcelas.cambiar(id, c -> c.fichas--);
 		} else if (!Parcelas.pagar(id, PRECIO)) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (PRECIO - Parcelas.cuenta(id).monedas) + " monedas&c. Ivy te da más cada día."));
 			return;
 		}
 		Premios.Premio p = Premios.sacar(j.getRandom(), Parcelas.cuenta(id).sinOro + 1 >= SEGURO);
 		Parcelas.cambiar(id, c -> c.sinOro = p.rareza() == Premios.Rareza.CALVA ? 0 : c.sinOro + 1);
-		actual = new Tirada(j, p);
-		// Todos la ven desde el mismo sitio: la cabeza entera y la lengua, por donde sale la cápsula.
-		j.teleportTo((ServerLevel) j.level(), X + 8, Y - 2.3, Z + 5, Set.of(), 113, -20, true);
+		ServerLevel nivel = (ServerLevel) j.level();
+		actual = new Tirada(j, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
+		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la cabeza entera.
+		if (j.isPassenger()) {
+			j.stopRiding();
+		}
+		float giro = (float) (Math.toDegrees(Math.atan2(EJE.z - MIRADOR.z, EJE.x - MIRADOR.x)) - 90);
+		j.teleportTo(nivel, MIRADOR.x, MIRADOR.y, MIRADOR.z, Set.of(), giro, -20, true);
+		// Quien siga en el sitio (casi siempre, el que acaba de tirar) pasa atrás, a un lado: así no tapa y también lo ve.
+		for (ServerPlayer otro : nivel.players()) {
+			if (otro != j && !otro.isSpectator() && Sesion.iniciada(otro) && otro.distanceToSqr(MIRADOR) < 4) {
+				otro.teleportTo(nivel, MIRADOR.x + 0.4, MIRADOR.y, MIRADOR.z + 4.5, Set.of(), giro + 14, -14, true);
+			}
+		}
+		if (bedrock(j)) {
+			j.sendSystemMessage(Texto.aviso("&fLa Calvomática está en marcha. Tu premio aparecerá en unos segundos."));
+		} else {
+			j.sendSystemMessage(Texto.de("&7Agáchate para omitir la animación"), true);
+		}
+		sonar(nivel, SoundEvents.LEVER_CLICK, 1, 0.8F);
+		sonar(nivel, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 1.5F);
+	}
+
+	private static boolean espera(ServerPlayer j) {
+		return !j.isRemoved() && !j.hasDisconnected() && j.isAlive() && Proteccion.ciudad(j) && EJE.distanceTo(j.position()) <= LEJOS;
+	}
+
+	private static void turnos() {
+		COLA.removeIf(j -> !espera(j));
+		for (int i = 0; i < COLA.size(); i++) {
+			COLA.get(i).sendSystemMessage(Texto.de(i == 0 ? "&6Calvomática · &fEl siguiente turno es el tuyo" : "&6Calvomática · &fTurno &e&l" + (i + 1) + " &fde la cola"), true);
+		}
 	}
 
 	private static void dar(Tirada t) {
@@ -121,153 +215,214 @@ public final class Calvomatica {
 		} else if (p.monedas() > 0) {
 			Parcelas.cambiar(id, c -> c.monedas += p.monedas());
 		} else {
-			t.jugador.getInventory().placeItemBackInInventory(p.icono().get(), Prediction.SERVER_ONLY);
+			Baul.entregar(t.jugador, p.icono().get());
 		}
-		t.jugador.sendSystemMessage(Texto.aviso("&fTe ha tocado " + p.rareza().color + "&l" + p.nombre() + resto));
-		if (p.rareza() == Premios.Rareza.CALVA) {
-			t.jugador.level().getServer().getPlayerList().broadcastSystemMessage(
-				Texto.aviso("&6✦ &f" + t.jugador.getGameProfile().name() + " ha sacado &6&l" + p.nombre() + " &fen la Calvomática"), false
-			);
-			Discord.ivy("✨ **" + t.jugador.getGameProfile().name() + "** ha sacado **" + p.nombre() + "** en la Calvomática");
+		t.jugador.sendSystemMessage(
+			Texto.aviso("&fHas obtenido " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton("&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))
+		);
+		anunciar(t.jugador, p);
+	}
+
+	/** Los épicos y los ultrarraros se cuentan a todo el servidor. */
+	private static void anunciar(ServerPlayer j, Premios.Premio p) {
+		Premios.Rareza r = p.rareza();
+		if (r.ordinal() < Premios.Rareza.MELENA.ordinal()) {
+			return;
+		}
+		String nombre = j.getGameProfile().name();
+		boolean oro = r == Premios.Rareza.CALVA;
+		Component aviso = Component.empty()
+			.append(Texto.de(r.color + "&l" + (oro ? "✦ ¡ULTRARRARO! " : "◆ ÉPICO ") + "&f" + nombre + " ha obtenido " + r.color + (oro ? "&l" : "") + p.nombre() + " "))
+			.append(Texto.boton("&8[&7Calvomática&8]", "/calvomatica", "&fProbabilidad: " + r.peso + " %\n&7Haz clic para participar"));
+		for (ServerPlayer otro : j.level().getServer().getPlayerList().getPlayers()) {
+			// Quien lo ha sacado ya tiene su propio mensaje.
+			if (otro == j || !Sesion.iniciada(otro)) {
+				continue;
+			}
+			otro.sendSystemMessage(aviso);
+			if (oro) {
+				// Un toque de campana para todos, estén donde estén.
+				otro.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_BELL, SoundSource.PLAYERS, otro.getX(), otro.getY(), otro.getZ(), 0.6F, 1.6F, 0));
+			}
+		}
+		if (oro) {
+			Discord.ivy("✨ **" + nombre + "** ha obtenido **" + p.nombre() + "** en la Calvomática");
 		}
 	}
 
 	/** Al irse el jugador o apagarse el servidor: el premio no se pierde. */
 	public static void cerrar(UUID quien) {
+		COLA.removeIf(j -> quien == null || j.getUUID().equals(quien));
+		AVISADOS.remove(quien);
 		if (actual != null && (quien == null || actual.jugador.getUUID().equals(quien))) {
 			dar(actual);
-			recoger(actual);
-			actual = null;
+			recoger();
 		}
 	}
 
-	private static void recoger(Tirada t) {
-		t.adornos.forEach(Display::discard);
-		if (t.capsula != null) {
-			for (Display mitad : t.capsula) {
-				mitad.discard();
-			}
-			t.capsula = null;
+	private static void recoger() {
+		actual.ruleta.recoger();
+		if (actual.letrero != null) {
+			actual.letrero.quitar();
 		}
+		actual = null;
 	}
 
 	private static void sonar(ServerLevel nivel, SoundEvent s, float volumen, float tono) {
-		nivel.playSound(null, X, Y, Z, s, SoundSource.BLOCKS, volumen, tono);
+		nivel.playSound(null, X + 3, Y, Z + 1.5, s, SoundSource.BLOCKS, volumen, tono);
 	}
 
-	/** Mueve la cápsula entera: cada mitad gira alrededor del centro común. */
-	private static void capsula(Tirada t, int ticks, float lado, float giro, float x, float y) {
-		Quaternionf q = new Quaternionf().rotateZ(giro * 0.25F).rotateY(giro);
-		for (int i = 0; i < 2; i++) {
-			float encoge = i == 0 ? 1 : 0.94F;
-			Vector3f tamano = new Vector3f(lado * encoge, lado / 2, lado * encoge);
-			Vector3f esquina = new Vector3f(-tamano.x / 2, i == 0 ? -tamano.y : 0, -tamano.z / 2);
-			mover(t.capsula[i], ticks, new Transformation(q.transform(esquina).add(x, y, 0), new Quaternionf(q), tamano, null));
+	// --- Cartel ---------------------------------------------------------------------------------------
+
+	private static void quitarCartel() {
+		if (cartel != null) {
+			cartel.quitar();
+			cartel = null;
 		}
 	}
 
-	private static void mover(Display d, int ticks, Transformation t) {
-		d.setTransformationInterpolationDuration(ticks);
-		d.setTransformationInterpolationDelay(0);
-		d.setTransformation(t);
+	private static void cartel(ServerLevel nivel) {
+		if (cartel != null && cartel.quitado()) {
+			quitarCartel();
+		}
+		if (cartel != null || !nivel.isPositionEntityTicking(BlockPos.containing(EJE))) {
+			return;
+		}
+		// Fijo en la frente, como una placa: así no tapa ni sigue a la cámara.
+		cartel = Globo.aviso(nivel, "&fApunta y haz &e&lclic derecho", 1.55F).fijo(-90).poner(nivel, X + 0.6, Y + 5.93, Z);
+		// No hay zona de clic aparte: valen los bloques de la cabeza (ver es), que se alcanzan desde más lejos que una entidad.
+		// Una delante de ellos dejaba un punto muerto entre 3 y 4,5 bloques en el que el clic no hacía nada.
 	}
 
-	private static <T extends Display> T poner(ServerLevel nivel, T d, double x, double y, double z) {
-		d.setPos(x, y, z);
-		d.setBrightnessOverride(new Brightness(15, 15));
-		Vida.pasajera(nivel, d);
-		return d;
+	/** Al llegar a donde alcanza el clic, una línea discreta sobre la barra de objetos: una vez por visita. */
+	private static void pista(ServerLevel nivel) {
+		for (ServerPlayer j : nivel.players()) {
+			if (Math.hypot(j.getX() - X, j.getZ() - Z) > 14) {
+				AVISADOS.remove(j.getUUID());
+			} else if (!AVISADOS.contains(j.getUUID()) && Sesion.iniciada(j) && apunta(j)) {
+				AVISADOS.add(j.getUUID());
+				j.sendSystemMessage(Texto.de("&fApunta a la cabeza y haz &eclic derecho &fpara participar"), true);
+			}
+		}
 	}
 
-	/** Color de la cápsula de cada rareza. */
-	private static final String[] COLORES = {"minecraft:light_gray_concrete", "minecraft:light_blue_concrete", "minecraft:magenta_concrete", "minecraft:gold_block"};
-	private static final String[] CAPSULAS = {"light_blue", "yellow", "red", "lime", "orange", "white"};
+	/** Si un clic suyo daría ahora mismo en la cabeza. */
+	private static boolean apunta(ServerPlayer j) {
+		return j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult r && r.getType() == HitResult.Type.BLOCK && es(r.getBlockPos());
+	}
+
+	// --- Cada tick ------------------------------------------------------------------------------------
 
 	public static void tick(MinecraftServer servidor) {
 		auras(servidor);
-		Tirada t = actual;
-		if (t == null) {
+		ServerLevel nivel = servidor.overworld();
+		if (servidor.getTickCount() % 20 == 0) {
+			turnos();
+			cartel(nivel);
+			if (actual == null) {
+				pista(nivel);
+			}
+		}
+		if (actual == null) {
+			if (!COLA.isEmpty()) {
+				ServerPlayer j = COLA.removeFirst();
+				if (espera(j) && alcanza(j)) {
+					empezar(j);
+				}
+			}
 			return;
 		}
-		ServerLevel nivel = servidor.overworld();
-		Premios.Rareza r = t.premio.rareza();
-		int n = t.t++;
-		if (n == 0) {
-			for (int i = 0; i < CAPSULAS.length; i++) {
-				Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
-				d.setBlockState(Boceto.bloque("minecraft:" + CAPSULAS[i] + "_concrete"));
-				t.adornos.add(poner(nivel, d, X - 4, Y + 10.6, Z));
+		Tirada t = actual;
+		Ruleta r = t.ruleta;
+		if (!r.parada()) {
+			if (t.jugador.isShiftKeyDown()) {
+				r.prisa();
 			}
+			double falta = r.falta();
+			int tick = servidor.getTickCount();
+			if (r.tick()) {
+				// Cada tarjeta es una nota: mientras corre, un repiqueteo; al frenar, una escala que sube.
+				t.pasan++;
+				sonar(nivel, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8F, (float) (1.8 - falta));
+				if (falta < 0.75) {
+					sonar(nivel, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 0.55F, nota(ESCALA[t.pasan % ESCALA.length] + (falta < 0.35 ? 0 : -12)));
+				}
+			}
+			// El redoble sube mientras frena y, con la última tarjeta a medio pasar, solo queda el corazón.
+			if (falta < 0.55 && falta > 0.2 && tick % 2 == 0) {
+				sonar(nivel, SoundEvents.NOTE_BLOCK_SNARE.value(), (float) (0.55 - 0.8 * falta), 0.8F);
+			}
+			if (falta <= 0.2 && tick % 6 == 0) {
+				sonar(nivel, SoundEvents.WARDEN_HEARTBEAT, 1.6F, (float) (1.5 - 2 * falta));
+			}
+			return;
 		}
-		if (n < CAE && n % 4 == 0) {
-			// Las cápsulas dan vueltas dentro de la calva.
-			for (int i = 0; i < t.adornos.size(); i++) {
-				double a = n * 0.28 + i * Math.TAU / t.adornos.size();
-				Quaternionf q = new Quaternionf().rotateXYZ(n * 0.2F, n * 0.3F, i);
-				mover(t.adornos.get(i), 4, new Transformation(
-					new Vector3f((float) (2.2 * Math.cos(a)), (float) (Math.sin(n * 0.35 + i * 1.7) * 0.9), (float) (2.2 * Math.sin(a))), q, new Vector3f(0.75F), null
-				));
-			}
-			sonar(nivel, SoundEvents.NOTE_BLOCK_HAT.value(), 0.7F, 0.8F + n * 0.02F);
-		}
-		if (n == CAE) {
-			t.adornos.forEach(Display::discard);
-			t.adornos.clear();
-			t.capsula = new Display.BlockDisplay[2];
-			for (int i = 0; i < 2; i++) {
-				t.capsula[i] = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
-				t.capsula[i].setBlockState(Boceto.bloque(i == 0 ? "minecraft:white_concrete" : COLORES[0]));
-			}
-			capsula(t, 0, 0.5F, 0, -0.6F, 0);
-			for (Display mitad : t.capsula) {
-				poner(nivel, mitad, X, Y, Z);
-			}
-			sonar(nivel, SoundEvents.NOTE_BLOCK_BELL.value(), 1, 0.7F);
-		}
-		if (n == CAE + 2) {
-			capsula(t, 12, 1.3F, 6.28F, 2.8F, 0.5F);
-		}
-		if (n >= TIEMBLA && n < ABRE) {
-			// Va subiendo de color hasta donde llegue el premio.
-			int nivelColor = Math.min((n - TIEMBLA) / 9, r.ordinal());
-			if (n > TIEMBLA && (n - TIEMBLA) % 9 == 0 && (n - TIEMBLA) / 9 <= r.ordinal()) {
-				t.capsula[1].setBlockState(Boceto.bloque(COLORES[nivelColor]));
-				nivel.sendParticles(new DustParticleOptions(Premios.Rareza.values()[nivelColor].tinte, 1.2F), X + 2.8, Y + 0.6, Z, 25, 0.8, 0.8, 0.8, 0);
-				sonar(nivel, SoundEvents.EXPERIENCE_ORB_PICKUP, 1, 0.7F + nivelColor * 0.3F);
-			}
-			if (n % 3 == 0) {
-				float fuerza = 0.06F + (n - TIEMBLA) * 0.008F;
-				capsula(t, 3, 1.3F + fuerza * 0.6F, 6.28F + (n % 6 == 0 ? fuerza : -fuerza) * 2, 2.8F, 0.5F);
-				sonar(nivel, SoundEvents.NOTE_BLOCK_PLING.value(), 0.5F, 0.6F + (n - TIEMBLA) * 0.035F);
-			}
-		}
-		if (n == ABRE) {
-			recoger(t);
-			t.adornos.clear();
-			Display.ItemDisplay premio = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, nivel);
-			premio.setItemStack(t.premio.icono().get());
-			premio.setItemTransform(ItemDisplayContext.FIXED);
-			premio.setTransformation(new Transformation(null, null, new Vector3f(0.3F), null));
-			t.adornos.add(poner(nivel, premio, X + 2.8, Y + 0.6, Z));
-			Display.TextDisplay letrero = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
-			letrero.setText(Texto.de(r.color + "&l" + r.nombre + "\n&f" + t.premio.nombre()));
-			letrero.setBackgroundColor(0x90101820);
-			letrero.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
-			letrero.setTransformation(new Transformation(null, null, new Vector3f(1.2F), null));
-			t.adornos.add(poner(nivel, letrero, X + 2.8, Y + 2.9, Z));
-			nivel.sendParticles(new DustParticleOptions(r.tinte, 1.2F), X + 2.8, Y + 0.8, Z, 20 + 20 * r.ordinal(), 1.3, 1.1, 1.3, 0);
-			sonar(nivel, r.ordinal() >= 2 ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 1, r.ordinal() == 0 ? 1.4F : 1.1F);
-			if (r == Premios.Rareza.CALVA) {
-				nivel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, X + 2.8, Y + 1.5, Z, 160, 1.2, 1.4, 1.2, 0.5);
-			}
+		int n = t.parada++;
+		if (n == CENTRA) {
+			r.centrar();
+		} else if (n == ENSENA) {
+			r.ensenar(t.premio);
+			fiesta(nivel, t);
 			dar(t);
+		} else if (n > ENSENA) {
+			r.brillar(n - ENSENA, t.premio.rareza());
+			melodia(nivel, t.premio.rareza(), n - ENSENA - 1);
+			if (t.premio.rareza() == Premios.Rareza.CALVA) {
+				if (n % 3 == 0) {
+					// Llueve oro sobre quien ha tirado.
+					Vec3 p = r.frente(4, 6);
+					nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_INGOT), p.x, p.y, p.z, 14, 3, 0.4, 3, 0.02);
+				}
+				if (n % 10 == 0) {
+					Vec3 p = r.frente(1, 3 + nivel.getRandom().nextDouble() * 5).add(0, 0, nivel.getRandom().nextDouble() * 10 - 5);
+					nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, 70, 0.1, 0.1, 0.1, 0.22);
+					sonar(nivel, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 0.7F, 1.1F);
+					sonar(nivel, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.8F, 1);
+				}
+			}
+			// Con gente esperando, o si se agacha, no se alarga.
+			if (n >= FIN || n > ENSENA + 24 && (t.jugador.isShiftKeyDown() || n > ENSENA + 40 && !COLA.isEmpty())) {
+				recoger();
+			}
 		}
-		if (n > ABRE && n < FIN && (n - ABRE) % 10 == 2) {
-			mover(t.adornos.getFirst(), 10, new Transformation(new Vector3f(0, 0.4F, 0), new Quaternionf().rotateY((n - ABRE) * 0.12F), new Vector3f(1.6F), null));
+	}
+
+	private static void fiesta(ServerLevel nivel, Tirada t) {
+		Premios.Rareza r = t.premio.rareza();
+		Vec3 p = t.ruleta.frente(1.2, 0);
+		Vec3 arriba = t.ruleta.frente(1.2, 2.75);
+		t.letrero = Globo.aviso(nivel, r.color + "&l¡" + r.nivel + "!\n" + r.color + t.premio.nombre(), 1.5F).poner(nivel, arriba.x, arriba.y, arriba.z);
+		nivel.sendParticles(new DustParticleOptions(r.tinte, 1.4F), p.x, p.y, p.z, 20 + 25 * r.ordinal(), 1.6, 1.6, 1.6, 0);
+		sonar(nivel, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2F);
+		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {
+			sonar(nivel, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, r == Premios.Rareza.CALVA ? 1.4F : 0.8F, r == Premios.Rareza.CALVA ? 1 : 1.3F);
+			sonar(nivel, SoundEvents.BEACON_ACTIVATE, 1.2F, 1.4F);
+			nivel.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 40 * r.ordinal(), 0.4, 0.4, 0.4, 0.18);
 		}
-		if (n >= FIN) {
-			recoger(t);
-			actual = null;
+		if (r == Premios.Rareza.CALVA) {
+			sonar(nivel, SoundEvents.TOTEM_USE, 0.6F, 1.2F);
+			nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_NUGGET), p.x, p.y, p.z, 120, 0.5, 0.5, 0.5, 0.35);
+		}
+	}
+
+	/** Escala que van tocando las tarjetas, en semitonos. */
+	private static final int[] ESCALA = {0, 2, 4, 7, 9, 12, 9, 7, 4, 2};
+	/** Melodía de cada rareza: una nota cada tres ticks, en semitonos; 99 es silencio. */
+	private static final int[][] MELODIAS = {{0, 7}, {0, 4, 7, 12}, {0, 4, 7, 12, 7, 12, 16}, {0, 0, 0, 5, 99, 5, 7, 7, 9, 99, 12, 99, 12, 12, 16, 17, 12, 17}};
+
+	private static float nota(int semitonos) {
+		return (float) Math.clamp(Math.pow(2, (semitonos - 6) / 12.0), 0.5, 2);
+	}
+
+	private static void melodia(ServerLevel nivel, Premios.Rareza r, int n) {
+		int[] m = MELODIAS[r.ordinal()];
+		if (n % 3 != 0 || n / 3 >= m.length || m[n / 3] == 99) {
+			return;
+		}
+		float tono = nota(m[n / 3]);
+		sonar(nivel, SoundEvents.NOTE_BLOCK_BELL.value(), 0.9F, tono);
+		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {
+			sonar(nivel, SoundEvents.NOTE_BLOCK_PLING.value(), 0.7F, tono);
 		}
 	}
 
@@ -278,18 +433,10 @@ public final class Calvomatica {
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
 			String clave = Parcelas.cuenta(j.getUUID()).aura;
 			Premios.Aura a = clave == null ? null : Premios.aura(clave);
-			// En combate o a escondidas no se ve: delataría al jugador.
-			if (a != null && !j.isInvisible() && !j.isSpectator() && !j.isShiftKeyDown() && !Combate.enCombate(j) && Sesion.iniciada(j)) {
+			// En combate o a escondidas no se ve: delataría al jugador. Tirando tampoco: se le cruzaría por delante de las tarjetas.
+			if (a != null && (actual == null || actual.jugador != j) && !j.isInvisible() && !j.isSpectator() && !j.isShiftKeyDown() && !Combate.enCombate(j) && Sesion.iniciada(j)) {
 				((ServerLevel) j.level()).sendParticles(a.particula(), j.getX(), j.getY() + 2.1, j.getZ(), 1, 0.3, 0.12, 0.3, 0);
 			}
 		}
-	}
-
-	static Map<Premios.Rareza, String> tabla() {
-		Map<Premios.Rareza, String> m = new java.util.EnumMap<>(Premios.Rareza.class);
-		for (Premios.Rareza r : Premios.Rareza.values()) {
-			m.put(r, r.color + r.nombre + " &7" + r.peso + " %");
-		}
-		return m;
 	}
 }

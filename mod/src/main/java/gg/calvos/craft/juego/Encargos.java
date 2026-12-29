@@ -1,0 +1,143 @@
+package gg.calvos.craft.juego;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.function.ToIntFunction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+/** El encargo del día de Ivy, el mismo para todos. Se cuenta solo mientras se juega y se cobra hablando con ella. */
+public final class Encargos {
+	static final int PAGA = 150;
+	private static final int CADA = 40;
+
+	/** @param cuenta total de toda la vida del jugador; lo del día es lo que ha subido desde que empezó */
+	record Encargo(String que, int cuanto, String unidad, ToIntFunction<ServerPlayer> cuenta) {
+	}
+
+	private static final List<Encargo> LISTA = List.of(
+		new Encargo("Derrota a 5 creepers", 5, "", matados(EntityTypes.CREEPER)),
+		new Encargo("Tala 48 troncos", 48, "", picados(BlockTags.LOGS)),
+		new Encargo("Pesca 6 peces", 6, "", propia(Stats.FISH_CAUGHT)),
+		new Encargo("Extrae 24 menas de hierro", 24, "", picados(BlockTags.IRON_ORES)),
+		new Encargo("Camina 2 km", 2000, " m", j -> metros(j, Stats.WALK_ONE_CM) + metros(j, Stats.SPRINT_ONE_CM)),
+		new Encargo("Derrota a 12 zombis", 12, "", matados(EntityTypes.ZOMBIE)),
+		new Encargo("Cría 6 animales", 6, "", propia(Stats.ANIMALS_BRED)),
+		new Encargo("Extrae 32 menas de carbón", 32, "", j -> picado(j, Blocks.COAL_ORE) + picado(j, Blocks.DEEPSLATE_COAL_ORE)),
+		new Encargo("Navega 1 km en barca", 1000, " m", j -> metros(j, Stats.BOAT_ONE_CM)),
+		new Encargo("Cosecha 40 plantas de trigo", 40, "", j -> picado(j, Blocks.WHEAT)),
+		new Encargo("Derrota a 8 esqueletos", 8, "", matados(EntityTypes.SKELETON)),
+		new Encargo("Hornea 24 panes", 24, "", j -> j.getStats().getValue(Stats.ITEM_CRAFTED, Items.BREAD)),
+		new Encargo("Extrae 3 menas de diamante", 3, "", j -> picado(j, Blocks.DIAMOND_ORE) + picado(j, Blocks.DEEPSLATE_DIAMOND_ORE)),
+		new Encargo("Comercia 5 veces con aldeanos", 5, "", propia(Stats.TRADED_WITH_VILLAGER)),
+		new Encargo("Extrae 16 menas de oro", 16, "", picados(BlockTags.GOLD_ORES)),
+		new Encargo("Derrota a 8 arañas", 8, "", matados(EntityTypes.SPIDER)),
+		new Encargo("Planta 16 árboles", 16, "", Encargos::plantados)
+	);
+	private static final List<Item> BROTES = List.of(
+		Items.OAK_SAPLING, Items.SPRUCE_SAPLING, Items.BIRCH_SAPLING, Items.JUNGLE_SAPLING, Items.ACACIA_SAPLING, Items.DARK_OAK_SAPLING, Items.CHERRY_SAPLING, Items.PALE_OAK_SAPLING, Items.MANGROVE_PROPAGULE
+	);
+
+	private Encargos() {
+	}
+
+	private static ToIntFunction<ServerPlayer> propia(Identifier cual) {
+		return j -> j.getStats().getValue(Stats.CUSTOM, cual);
+	}
+
+	private static int metros(ServerPlayer j, Identifier cual) {
+		return j.getStats().getValue(Stats.CUSTOM, cual) / 100;
+	}
+
+	private static ToIntFunction<ServerPlayer> matados(EntityType<?> bicho) {
+		return j -> j.getStats().getValue(Stats.ENTITY_KILLED, bicho);
+	}
+
+	private static int picado(ServerPlayer j, Block b) {
+		return j.getStats().getValue(Stats.BLOCK_MINED, b);
+	}
+
+	private static ToIntFunction<ServerPlayer> picados(TagKey<Block> grupo) {
+		return j -> {
+			int n = 0;
+			for (var b : BuiltInRegistries.BLOCK.getTagOrEmpty(grupo)) {
+				n += picado(j, b.value());
+			}
+			return n;
+		};
+	}
+
+	private static int plantados(ServerPlayer j) {
+		return BROTES.stream().mapToInt(i -> j.getStats().getValue(Stats.ITEM_USED, i)).sum();
+	}
+
+	static Encargo hoy() {
+		// 7 no divide al tamaño de la lista: pasan todos antes de repetir y no salen en orden.
+		return LISTA.get((int) Math.floorMod(Economia.hoy() * 7, LISTA.size()));
+	}
+
+	/** Lo que lleva hecho hoy, sin pasar del total. */
+	static int llevo(ServerPlayer j) {
+		empezar(j);
+		return Math.min(hoy().cuanto, hoy().cuenta.applyAsInt(j) - Parcelas.cuenta(j.getUUID()).encargoBase);
+	}
+
+	static boolean cobrado(UUID id) {
+		Parcelas.Cuenta c = Parcelas.cuenta(id);
+		return c.encargo == Economia.hoy() && c.encargoCobrado;
+	}
+
+	private static void empezar(ServerPlayer j) {
+		if (Parcelas.cuenta(j.getUUID()).encargo != Economia.hoy()) {
+			int base = hoy().cuenta.applyAsInt(j);
+			Parcelas.cambiar(j.getUUID(), c -> {
+				c.encargo = Economia.hoy();
+				c.encargoBase = base;
+				c.encargoAvisado = false;
+				c.encargoCobrado = false;
+			});
+		}
+	}
+
+	public static void tick(MinecraftServer servidor) {
+		if (servidor.getTickCount() % CADA != 0) {
+			return;
+		}
+		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+			if (Sesion.iniciada(j) && llevo(j) >= hoy().cuanto && !Parcelas.cuenta(j.getUUID()).encargoAvisado) {
+				Parcelas.cambiar(j.getUUID(), c -> c.encargoAvisado = true);
+				j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
+				j.sendSystemMessage(Texto.de("&aEncargo completado. &fRecoge con Ivy tus &e" + PAGA + " monedas"), true);
+			}
+		}
+	}
+
+	/** @return lo que dice Ivy */
+	static String cobrar(ServerPlayer j) {
+		if (cobrado(j.getUUID())) {
+			return "Completado. Mañana habrá otro.";
+		}
+		if (llevo(j) < hoy().cuanto) {
+			return hoy().que + ".";
+		}
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.encargoCobrado = true;
+			c.monedas += PAGA;
+		});
+		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
+		return "Has recibido " + PAGA + " monedas.";
+	}
+}

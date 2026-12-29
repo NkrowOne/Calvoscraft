@@ -9,3 +9,6 @@ mod/build
 mod/.gradle
 mod/run
 **/__pycache__
+# Secretos de Bedrock: solo pueden estar en el volumen
+**/key.pem
+**/nethernet

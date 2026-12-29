@@ -8,7 +8,7 @@ def pintar(x, z, b):
 
 def planta(x, z, b):
     y = s(x, z)
-    if seco(x, z) and L.ver(x, y, z) in ("grass_block", "podzol", "moss_block") and L.libre(x, y + 1, z):
+    if seco(x, z) and not despejo[idx(x, z)] and L.ver(x, y, z) in ("grass_block", "podzol", "moss_block") and L.libre(x, y + 1, z):
         L.pon(x, y + 1, z, b)
         return True
     return False
@@ -42,7 +42,12 @@ def estanque(cx, cz, r):
             mojado[a, b] = True
             if rng.random() < 0.12:
                 L.pon(x, n, z, "lily_pad")
-        elif q <= r + 1.3:
+        elif q <= r + 1.6:
+            # La orilla queda a ras del agua para poder salir a pie.
+            for y in range(n, int(SUELO[a, b]) + 1):
+                L.pon(x, y, z, "air")
+            L.pon(x, n - 1, z, "moss_block")
+            SUELO[a, b] = n - 1
             if rng.random() < 0.3:
                 L.pon(x, s(x, z), z, rng.choice(["mossy_cobblestone", "sand", "gravel"]))
             elif rng.random() < 0.4:
@@ -219,6 +224,7 @@ for n_z, (i, j) in enumerate(ZONAS):
     TIPOS[n_z % len(TIPOS)](i * CELDA, j * CELDA)
 
 # Setos, farolas y entrada de cada parcela.
+azar_desde(296948)
 for x0, z0, lado in GRUPOS:
     if any(q[0] == 0 and q[4] == (x0, z0, lado) for q in RECINTOS):
         # Paso en cruz entre las cuatro parcelas pequeñas.
@@ -280,14 +286,15 @@ for lado in (-1, 1):
                 pz.arbol(L, x + (3 if x > 0 else -3), s(x, z) + 1, z, "abedul" if lado > 0 else "florido", 7, 3, rng)
 # Farolas y árboles de las aceras del centro.
 for sx in (-1, 1):
-    for z in (-54, -40, -26, -13, 13, 26, 40, 54):
+    for z in (-56, -38, -28, -13, 13, 28, 38, 56):
         for q, br in ((62, "east"), (70, "west")):
             x = sx * q if sx > 0 else -q - 1
             a, b = idx(x, z)
-            if seco(x, z) and L.libre(x, s(x, z) + 1, z):
+            if seco(x, z) and not despejo[idx(x, z)] and L.libre(x, s(x, z) + 1, z):
                 md.farola(L, x, s(x, z) + 1, z, brazo=br if sx > 0 else {"east": "west", "west": "east"}[br])
 
 # Lomas: arboledas sueltas, sin tapar los carteles desde la plaza.
+azar_desde(400719)
 ma, mb = np.nonzero((loma > 2) & ~ocupado & ~mojado)
 orden = list(range(len(ma)))
 rng.shuffle(orden)
@@ -307,11 +314,13 @@ for x in range(-72, 73):
         if abs(x) < (60 if z < 0 else 72) and rng.random() < 0.55 and not ocupado[idx(x, z)] and L.libre(x, s(x, z) + 1, z):
             L.pon(x, s(x, z) + 1, z, rng.choice(["azalea_leaves", "flowering_azalea_leaves", "oak_leaves"]))
 
+azar_desde(811617)
 sueltos = [(43, 25, "florido", 7, 3), (-43, 25, "roble", 7, 3), (42, -26, "abedul", 7, 2.6), (-42, -26, "roble", 6, 2.6), (36, -44, "roble", 8, 3.6), (-36, -44, "cerezo", 8, 3.6), (36, 44, "cerezo", 7, 3),
-           (22, -44, "florido", 6, 2.6), (-22, -44, "abedul", 7, 2.6), (-101, 34, "roble", 7, 3.4), (-66, 62, "florido", 7, 3), (64, 62, "roble", 7, 3.2), (64, -61, "abedul", 7, 3), (-64, -61, "florido", 7, 3)]
+           (22, -44, "florido", 6, 2.6), (-101, 34, "roble", 7, 3.4), (-66, 62, "florido", 7, 3), (64, 62, "roble", 7, 3.2), (64, -61, "abedul", 7, 3), (-64, -61, "florido", 7, 3)]
 for x, z, t, h, r in sueltos:
-    if seco(x, z) and not ocupado[idx(x, z)]:
+    if seco(x, z) and not any(ocupado[idx(x + i, z + k)] for i in (-2, 0, 2) for k in (-2, 0, 2)):
         pz.arbol(L, x, s(x, z) + 1, z, t, h, r, rng, 3 if h > 7 else 0)
+azar_desde(848754)
 for _ in range(420):
     x, z = rng.randint(-250, 250), rng.randint(-250, 250)
     a, b = idx(x, z)
@@ -355,7 +364,7 @@ def bucle(puntos):
 
 meta["_paseos"] = [
     bucle([(42 * math.cos(math.radians(g)), 42 * math.sin(math.radians(g))) for g in range(0, 360, 6)]),
-    bucle([(39.6 * math.cos(math.radians(-g)), 39.6 * math.sin(math.radians(-g))) for g in range(0, 360, 6)]),
+    bucle([(41.4 * math.cos(math.radians(-g)), 41.4 * math.sin(math.radians(-g))) for g in range(0, 360, 6)]),
     bucle([(2.5, 25), (2.5, 44), (-2.5, 44), (-2.5, 25)]),
     bucle([(2.5, -24), (2.5, -52), (-2.5, -52), (-2.5, -24)]),
     bucle([(61.3, -56), (61.3, -13), (70.6, -13), (70.6, -56)]),
@@ -364,7 +373,7 @@ meta["_paseos"] = [
     bucle([(-61.3, 13), (-61.3, 56), (-70.6, 56), (-70.6, 13)]),
     bucle([(46, 7.6), (60, 7.6), (60, 7), (46, 7)]),
     bucle([(-74, -7.4), (-98, -7.4), (-98, -8), (-74, -8)]),
-    bucle([(11 * math.cos(math.radians(g)), 4 + 9 * math.sin(math.radians(g))) for g in range(0, 360, 15)]),
+    bucle([(7.5 * math.cos(math.radians(g)), 7.7 + 5.2 * math.sin(math.radians(g))) for g in range(0, 360, 15)]),
 ]
 for camino_v in meta.pop("_paseos"):
     lista = []
