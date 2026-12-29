@@ -168,7 +168,7 @@ def trajes():
     t.chaleco((196, 176, 132), (166, 146, 104)).pinta("pierna_d pierna_i", lambda c, x, y: (52, 70, 60) if c != "arriba" and y >= 6 else None).guardar()
 
     t = Traje("candela", (250, 216, 192)).ropa((250, 248, 240), 8, (150, 120, 96), (240, 230, 220)).cara((120, 80, 50), (170, 110, 70), "sonrisa", (250, 140, 130)).delantal((232, 178, 96), (206, 140, 62))
-    for x, y in ((6, 5), (6, 6), (1, 1)):
+    for x, y in ((7, 6), (6, 7), (1, 1)):
         t.punto(8 + x, 8 + y, BLANCO)
     t.pinta("cuerpo", lambda c, x, y: (120, 90, 60) if c == "frente" and x in (2, 5) and y in (0, 1) else None).guardar()
 
