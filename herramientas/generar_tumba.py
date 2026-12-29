@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Dibuja la tumba que ven quienes entran desde Bedrock (ver Muebles.java) y la registra en Geyser.
+"""Dibuja la tumba, la misma para Java y para Bedrock, y la coloca en el mod de tumbas y en Geyser.
 
   python3 generar_tumba.py [CARPETA]    con CARPETA, guarda además una imagen de muestra
 
-Escribe el modelo y las texturas en servidor/bedrock/ y las equivalencias en custom_mappings/tumbas.json.
+Para Java escribe el modelo en el mod y su colocación, con el texto flotante, en universal-graves/models/calvoscraft.json.
+Para Bedrock, el modelo y las texturas en servidor/bedrock/ y las equivalencias en custom_mappings/tumbas.json (ver Tumbas.java).
 """
 import json
 import math
@@ -16,6 +17,7 @@ from modelador import Modelo, azar, liso, mezcla, por
 
 RAIZ = Path(__file__).resolve().parent.parent
 PAQUETE = RAIZ / "servidor/bedrock"
+JAVA = RAIZ / "servidor/config/universal-graves/models/calvoscraft.json"
 EQUIVALENCIAS = RAIZ / "servidor/config/Geyser-Fabric/custom_mappings/tumbas.json"
 
 PIEDRA, HUECO = (134, 134, 146), (92, 92, 106)
@@ -30,12 +32,14 @@ GRIETA = {(3, 0), (3, 1), (4, 2), (4, 3), (5, 4), (4, 5), (3, 6), (3, 7), (2, 8)
 
 
 class Tumba(Modelo):
-    """Un modelo que, en vez de ir al paquete de Java, se queda aquí para pasarlo a Bedrock."""
+    """Un modelo que, además de ir al paquete de Java, se queda aquí para pasarlo a Bedrock."""
 
     def _imagen(self, im, ruta):
+        super()._imagen(im, ruta)
         self.imagen = im
 
     def _modelo(self, ruta, modelo):
+        super()._modelo(ruta, modelo)
         self.elementos = modelo["elements"]
 
 
@@ -163,12 +167,57 @@ def escribir(ruta, dato):
 
 
 def disfraces():
-    """Estados de bloques que nadie puede conseguir ni salen en el mundo, uno por vuelta y tipo. El mismo orden que en Muebles.java."""
+    """Estados de bloques que nadie puede conseguir ni salen en el mundo, uno por vuelta y tipo. El mismo orden que en Tumbas.java."""
     lados = ("north", "east", "south", "west", "up", "down")
     for bloque in ("repeating_command_block", "chain_command_block", "command_block"):
         for condicional in ("true", "false"):
             for lado in lados:
                 yield f"minecraft:{bloque}", f"conditional={condicional},facing={lado}"
+
+
+# --- Java -------------------------------------------------------------------------------------
+
+def cuaternion(x=0, y=0, z=0):
+    """Primero la vuelta en z, luego en x y al final en y, en grados."""
+    (sx, cx), (sy, cy), (sz, cz) = ((math.sin(math.radians(v) / 2), math.cos(math.radians(v) / 2)) for v in (x, y, z))
+    return [round(v, 6) for v in (cy * sx * cz + sy * cx * sz, sy * cx * cz - cy * sx * sz, cy * cx * sz - sy * sx * cz, cy * cx * cz + sy * sx * sz)]
+
+
+def pieza(tipo, sitio, tam, etiquetas, giro=(0, 0, 0), mira="fixed", **mas):
+    """sitio: en 1/16 de bloque desde el centro del suelo; la z crece hacia delante de la tumba."""
+    x, y, z = sitio
+    return {
+        "type": tipo, **mas,
+        "transformation": {"translation": [round(x / 16, 4), round(y / 16 - 0.5, 4), round(z / 16, 4)], "left_rotation": cuaternion(*giro), "scale": [tam] * 3, "right_rotation": [0.0, 0.0, 0.0, 1.0]},
+        "billboard": mira, "view_range": 1.0, "shadow_radius": 0.0, "shadow_strength": 0.0, "culling": [2.0, 2.0], "glow_color": -1,
+        "tags": [f"graves:{e}" for e in etiquetas], "rotate_position": True, "rotate_yaw": True, "position": [0.0, 0.0, 0.0],
+    }
+
+
+def colocacion():
+    """La tumba de Java: la lápida, la cabeza encima, dos objetos del jugador y el texto, que también es el de Bedrock."""
+    objeto = {"item_model_transformation": "FIXED"}
+    lapida = lambda n: {"item_model_transformation": "NONE", "display_item": {"id": "minecraft:paper", "count": 1, "components": {"minecraft:item_model": f"calvoscraft:tumba/{n}"}}}
+    cabeza = dict(sitio=(0, 16.4, -5.4), tam=0.56, giro=(-5, 9, -5))
+    texto = lambda lineas, etiquetas: pieza("TEXT", (0, 21.4, 0), 0.6, etiquetas, mira="center", text=lineas, text_width=9999, text_background=-1, text_opacity=-1, text_shadow=True, text_see_through=False, text_default_background=True, text_alignment="center", brightness={"block": 15, "sky": 15})
+    nombre, causa = "<gold>Tumba de <yellow>${player}", "<white>${death_cause}"
+    return {"format": 0, "tick_time": 20, "elements": [
+        pieza("ITEM", (0, 8, 0), 1.0, ["if_protected"], **lapida("tumba")),
+        pieza("ITEM", (0, 8, 0), 1.0, ["if_unprotected"], **lapida("tumba_abierta")),
+        pieza("ITEM", etiquetas=["if_protected", "player_head"], display_item="minecraft:player_head", **cabeza, **objeto),
+        pieza("ITEM", etiquetas=["if_unprotected"], display_item="minecraft:skeleton_skull", **cabeza, **objeto),
+        # Uno apoyado en la losa y otro sobre la tierra.
+        pieza("ITEM", (5.35, 5.9, -5.4), 0.42, ["item"], giro=(0, 90, 10), **objeto),
+        pieza("ITEM", (-1.2, 2.1, 4.7), 0.3, ["item"], giro=(-90, 20, 0), **objeto),
+        texto([
+            nombre, causa, "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
+            {"text": "<aqua>Protegida: <white>${protection_time}", "tags": ["graves:if_protected", "graves:has_protection_timer"]},
+            {"text": "<red>Sin protección: cualquiera puede abrirla", "tags": ["graves:if_unprotected"]},
+            {"text": "<red>Desaparecerá en <white>${break_time}", "tags": ["graves:has_breaking_timer"]},
+        ], ["if_not_visual"]),
+        texto(["${text_1}", "${text_2}", "${text_3}", "${text_4}"], ["if_player_made", "if_visual"]),
+        texto([nombre, causa], ["if_visual", "if_not_player_made"]),
+    ]}
 
 
 # --- Muestra -----------------------------------------------------------------------------------
@@ -263,6 +312,8 @@ def principal():
             "light_dampening": 0,
             "interactable": True,
         }
+    JAVA.parent.mkdir(parents=True, exist_ok=True)
+    JAVA.write_text(json.dumps(colocacion(), indent=2, ensure_ascii=False) + "\n")
     escribir(EQUIVALENCIAS, {"format_version": 1, "blocks": bloques})
     if len(sys.argv) > 1:
         muestra(modelos, Path(sys.argv[1]) / "tumba.png")

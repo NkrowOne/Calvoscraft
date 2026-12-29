@@ -68,7 +68,7 @@
     }
   },
   "model": {
-    "default": "default",
+    "default": "calvoscraft",
     "alternative": [],
     "hide_f3_debug_lines": true,
     "gravestone_item_base": "minecraft:skeleton_skull",
@@ -83,8 +83,8 @@
         "text": [
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
-          "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<aqua><lang:'text.graves.protected_time':'<white>${protection_time}'>"
+          "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
+          "<aqua>Protegida: <white>${protection_time}"
         ]
       },
       "alt": {
@@ -92,8 +92,8 @@
         "text": [
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
-          "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<aqua><lang:'text.graves.not_protected'>"
+          "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
+          "<red>Sin protección: cualquiera puede abrirla"
         ]
       }
     },
@@ -103,8 +103,8 @@
         "text": [
           "<gray>[<white>${player}</>]</> ${position} <gray>(${world})",
           "<yellow>${death_cause}",
-          "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<aqua><lang:'text.graves.protected_time':'<white>${protection_time}'>"
+          "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
+          "<aqua>Protegida: <white>${protection_time}"
         ]
       },
       "alt": {
@@ -112,8 +112,8 @@
         "text": [
           "<gray>[<white>${player}</>]</> ${position} <gray>(${world})",
           "<yellow>${death_cause}",
-          "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<aqua><lang:'text.graves.not_protected'>"
+          "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
+          "<red>Sin protección: cualquiera puede abrirla"
         ]
       }
     },
@@ -123,8 +123,8 @@
         "text": [
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
-          "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<aqua><lang:'text.graves.protected_time':'<white>${protection_time}'>"
+          "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
+          "<aqua>Protegida: <white>${protection_time}"
         ]
       },
       "alt": {
@@ -132,8 +132,8 @@
         "text": [
           "${position} <gray>(${world})",
           "<yellow>${death_cause}",
-          "<gray><lang:'text.graves.items_xp':'<white>${item_count}':'<white>${xp}'>",
-          "<aqua><lang:'text.graves.not_protected'>"
+          "<gray>Objetos: <white>${item_count}</white>  Experiencia: <white>${xp}",
+          "<red>Sin protección: cualquiera puede abrirla"
         ]
       }
     },
