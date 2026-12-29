@@ -25,7 +25,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * Se descomprime solo el chunk que haga falta.
  */
 public final class Boceto {
-	private static final int FIRMA = 0xCA1705;
+	/** La primera forma del archivo, un cuadrado; la guardan los mundos de antes de que la ciudad creciera hacia el norte. */
+	private static final int CUADRADO = 0xCA1705;
+	private static final int FIRMA = 0xCA1706;
 	/** Datos que acompañan a los bloques: parcelas, portales, rótulos, paseos… */
 	public static final JsonObject DATOS = json("ciudad.json");
 
@@ -34,6 +36,8 @@ public final class Boceto {
 	/** Un ciudad.bin abierto: el de esta versión, o el que se guardó con el mundo. */
 	static final class Dibujo {
 		private final int radio;
+		/** Hasta dónde llega hacia el norte, que puede ser más que hacia los otros lados. */
+		private final int norte;
 		private final int base;
 		private final int alto;
 		private final BlockState[] paleta;
@@ -47,10 +51,12 @@ public final class Boceto {
 		/** @param estricto si un bloque que ya no existe, o que ha cambiado de variantes, es un error, o basta con dejarlo en null */
 		Dibujo(byte[] archivo, boolean estricto) {
 			try (DataInputStream d = new DataInputStream(new ByteArrayInputStream(archivo))) {
-				if (d.readInt() != FIRMA) {
+				int firma = d.readInt();
+				if (firma != FIRMA && firma != CUADRADO) {
 					throw new IOException("ciudad.bin no es un boceto");
 				}
 				this.radio = d.readInt();
+				this.norte = firma == FIRMA ? d.readInt() : this.radio;
 				this.base = d.readInt();
 				this.alto = d.readInt();
 				this.paleta = new BlockState[d.readInt()];
@@ -66,8 +72,7 @@ public final class Boceto {
 						}
 					}
 				}
-				int lado = this.radio / 8;
-				this.indice = new int[lado * lado * 2];
+				this.indice = new int[(this.radio >> 3) * this.largo() * 2];
 				for (int i = 0; i < this.indice.length; i++) {
 					this.indice[i] = d.readInt();
 				}
@@ -78,11 +83,20 @@ public final class Boceto {
 		}
 
 		boolean cubre(int x, int z) {
-			return x >= -this.radio && x < this.radio && z >= -this.radio && z < this.radio;
+			return x >= -this.radio && x < this.radio && z >= -this.norte && z < this.radio;
 		}
 
 		int radio() {
 			return this.radio;
+		}
+
+		int norte() {
+			return this.norte;
+		}
+
+		/** Chunks de norte a sur. */
+		private int largo() {
+			return this.norte + this.radio >> 4;
 		}
 
 		private Chunk chunk(int cx, int cz) {
@@ -90,8 +104,7 @@ public final class Boceto {
 			if (c != null && c.cx == cx && c.cz == cz) {
 				return c;
 			}
-			int lado = this.radio / 8;
-			int i = ((cx + lado / 2) * lado + cz + lado / 2) * 2;
+			int i = ((cx + (this.radio >> 4)) * this.largo() + cz + (this.norte >> 4)) * 2;
 			byte[] salida = new byte[256 * this.alto * 2];
 			Inflater inflador = new Inflater();
 			try {
@@ -149,6 +162,11 @@ public final class Boceto {
 		return actual;
 	}
 
+	/** Cambia el dibujo por el que se guardó con el mundo; con null, vuelve el de esta versión. */
+	static synchronized void usar(Dibujo otro) {
+		actual = otro;
+	}
+
 	public static BlockState bloque(String texto) {
 		try {
 			return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, texto, false).blockState();
@@ -167,15 +185,20 @@ public final class Boceto {
 	}
 
 	public static boolean cubre(int x, int z) {
-		return dibujo().cubre(x, z);
+		return dibujo().cubre(x, z) && (Plano.ampliada() || z >= -dibujo().radio);
 	}
 
-	public static int radio() {
+	static int radio() {
 		return dibujo().radio;
 	}
 
+	static int norte() {
+		return dibujo().norte;
+	}
+
 	public static BlockState en(int x, int y, int z) {
-		return dibujo().en(x, y, z);
+		BlockState b = dibujo().en(x, y, z);
+		return b == null ? Blocks.AIR.defaultBlockState() : b;
 	}
 
 	/** Si en el dibujo de la ciudad hay fuego aquí. */
