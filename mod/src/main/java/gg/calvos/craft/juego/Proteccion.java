@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -192,7 +193,7 @@ public final class Proteccion {
 			}
 			if (e.entityTags().contains(Vida.VECINO)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
-					Ivy.charlar(sp);
+					Vecinos.hablar(sp, e);
 				}
 				return InteractionResult.SUCCESS;
 			}
