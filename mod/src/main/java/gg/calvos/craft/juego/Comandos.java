@@ -102,6 +102,7 @@ public final class Comandos {
 		d.register(
 			literal("monedas")
 				.executes(c -> con(c, (j, x) -> MenuMonedas.abrir(j)))
+				.then(literal("premios").executes(c -> con(c, (j, x) -> MenuMonedas.premios(j))))
 				.then(
 					literal("semana").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.executes(c -> semana(c, 0)).then(argument("hace", IntegerArgumentType.integer(0, 11)).executes(c -> semana(c, IntegerArgumentType.getInteger(c, "hace"))))

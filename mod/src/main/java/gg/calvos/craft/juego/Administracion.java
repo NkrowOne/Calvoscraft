@@ -101,6 +101,7 @@ final class Administracion {
 			&eAnunciar &fmuestra un mensaje a todos los jugadores.
 			&eGuardar el mundo &fescribe en el disco lo que haya pendiente. No es una copia de seguridad: las copias se hacen desde el volumen &b/data &fdel alojamiento.
 			&eInvisible &fte oculta de los demás jugadores. &eEspectador &fte permite volar y atravesar paredes.
+			&eModo creativo &fvale en todo el servidor y se mantiene hasta que lo cambies. Al volver a supervivencia conservas lo que lleves encima, también lo creado.
 
 			&7Para nombrar a otro administrador, escribe &e/op Nick&7. Para retirarle el permiso, &e/deop Nick&7."""}
 	);
@@ -600,9 +601,14 @@ final class Administracion {
 		botones.add(boton("&fGuardar el mundo", "&7No es una copia de seguridad", ANCHO, orden("/save-all flush")));
 		botones.add(boton("&bHacerme invisible", "&7Los demás dejan de verte", ANCHO, orden("/vanish on")));
 		botones.add(boton("&bHacerme visible", null, ANCHO, orden("/vanish off")));
-		// En modo creativo de parcela, cambiar de modo interrumpe la obra: primero se sale de ella.
-		if (!Obra.activa(j)) {
+		// Los dos modos en los que no está; el creativo de parcela no cuenta, porque acaba al salir de ella.
+		if (!j.isCreative() || Obra.activa(j)) {
+			botones.add(boton("&dModo creativo", "&7En todo el servidor, hasta que lo cambies", ANCHO, orden("/gamemode creative")));
+		}
+		if (!j.isSpectator()) {
 			botones.add(boton("&dModo espectador", "&7Vuela y atraviesa paredes", ANCHO, orden("/gamemode spectator")));
+		}
+		if (j.isCreative() && !Obra.activa(j) || j.isSpectator()) {
 			botones.add(boton("&dModo supervivencia", "&7El modo normal", ANCHO, orden("/gamemode survival")));
 		}
 		ventana(j, "Servidor", con(aviso, "&fEstas opciones se aplican al momento."), List.of(campo("mensaje", "Mensaje para todos", 200)), botones, "/admin", 2);

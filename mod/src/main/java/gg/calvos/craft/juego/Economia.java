@@ -59,7 +59,13 @@ public final class Economia {
 		return c.dia == hoy() ? c.racha : c.dia == hoy() - 1 ? c.racha + 1 : 1;
 	}
 
-	static Regalo regalo(int dia) {
+	/** El de un día de la racha que se cobra en esa fecha: tras terminar una obra, es doble. */
+	static Regalo regalo(int dia, long fecha) {
+		Regalo r = regalo(dia);
+		return !Monumento.fiesta(fecha) ? r : new Regalo(r.monedas * 2, r.fichas * 2, r.objetos.stream().map(i -> i.copyWithCount(i.getCount() * 2)).toList());
+	}
+
+	private static Regalo regalo(int dia) {
 		int enSemana = (dia - 1) % SEMANA + 1;
 		int monedas = 100 + 25 * (Math.min(dia, SEMANA) - 1);
 		int fichas = 0;
@@ -100,7 +106,9 @@ public final class Economia {
 			return null;
 		}
 		int dia = diaDeRacha(id);
-		Regalo r = regalo(dia);
+		boolean doble = Monumento.fiesta(hoy());
+		int veces = doble ? 2 : 1;
+		Regalo r = regalo(dia, hoy());
 		Parcelas.cambiar(id, c -> {
 			c.dia = hoy();
 			c.racha = dia;
@@ -117,7 +125,7 @@ public final class Economia {
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		Mercado.asentar(j);
-		String titulo = dia % MES == 0 ? "Un mes seguido · " + DEL_MES + " monedas extra" : dia % SEMANA == 0 ? "Semana completa · " + DE_SEMANA + " monedas extra" : "Has recibido";
-		return new Recibo("Regalo de hoy", "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : suelo ? "Lo que no cabía está en el suelo, a tus pies. " : "");
+		String titulo = dia % MES == 0 ? "Un mes seguido · " + DEL_MES * veces + " monedas extra" : dia % SEMANA == 0 ? "Semana completa · " + DE_SEMANA * veces + " monedas extra" : doble ? "Regalo doble" : "Has recibido";
+		return new Recibo("Regalo de hoy", doble ? "Hoy, tu regalo es doble." : "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : suelo ? "Lo que no cabía está en el suelo, a tus pies. " : "");
 	}
 }

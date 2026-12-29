@@ -4,8 +4,9 @@
     python3 herramientas/generar_carga.py [--launcher CARPETA]
 
 Cada archivo lleva, de arriba abajo: la ciudad del fondo, la de delante y, de noche, los grupos de ventanas
-que se van encendiendo según avanza la carga. La noria va aparte porque gira. La apertura de CalvosCraft Launcher
-termina con la misma ciudad, en una sola imagen: su carpeta es public/img/apertura.
+que se van encendiendo según avanza la carga. La noria va aparte porque gira. La ciudad es simétrica, con la noria en
+el centro, bajo el logotipo: así queda equilibrada en cualquier pantalla y también al repetirse. La apertura de CalvosCraft Launcher
+termina con la misma ciudad, en tres imágenes: su carpeta es public/img/apertura.
 """
 import argparse
 import math
@@ -17,7 +18,8 @@ from PIL import Image
 
 SALIDA = Path(__file__).resolve().parent.parent / "mod/src/main/resources/assets/calvoscraft/textures/gui/carga"
 ANCHO, ALTO, GRUPOS = 640, 112, 8
-NORIA, EJE, GIROS = 72, 241, 16
+MITAD = ANCHO // 2
+NORIA, EJE_Y, GIROS = 72, 50, 16  # El eje, en el centro y a esta altura del suelo (PantallaCarga.java)
 
 DIA = dict(
     lejos=0x8FC1E6, lejos2=0x7FB4DE, lejosv=0xA9D2EF,
@@ -34,6 +36,7 @@ NOCHE = dict(
     hierba=0x12303A, hierba2=0x0D2430, piedra=0x1F3055, piedra2=0x172545, farol=0xFFC933, acero=0x5E7DB4, acero2=0x3A5488,
 )
 LUZ, LUZ_VIVA = 0xFFC44A, 0xFFE9A8
+CABINAS = 0xFFC933, 0x7FE3FF, 0xF3A9CB, 0xF1F5FD
 
 
 def rgba(color, alfa=255):
@@ -47,8 +50,7 @@ class Lienzo:
         self.t, self.a, self.ventanas = tonos, np.zeros((ALTO, ANCHO, 4), np.uint8), []
 
     def caja(self, x, y, w, h, tono):
-        for i in range(w):  # Lo que se sale por un lado entra por el otro: el dibujo se repite en pantallas muy anchas
-            self.a[max(0, ALTO - y - h) : ALTO - y, (x + i) % ANCHO] = rgba(self.t[tono])
+        self.a[max(0, ALTO - y - h) : ALTO - y, max(0, x) : max(0, x + w)] = rgba(self.t[tono])
 
     def ventana(self, x, y, w, h, tono="vidrio"):
         self.caja(x, y, w, h, tono)
@@ -58,6 +60,13 @@ class Lienzo:
     def tapa(self, x, y, w, h):
         """Quita las ventanas que quedan detrás de algo dibujado después."""
         self.ventanas = [v for v in self.ventanas if not (v[0] < x + w and x < v[0] + v[2] and v[1] < y + h and y < v[1] + v[3])]
+
+
+    def espejo(self):
+        """Solo se dibuja la mitad izquierda: la derecha es su reflejo."""
+        self.a[:, MITAD:] = self.a[:, :MITAD][:, ::-1]
+        enteras = [v for v in self.ventanas if v[0] >= 0 and v[0] + v[2] <= MITAD]
+        self.ventanas = enteras + [(ANCHO - x - w, y, w, h) for x, y, w, h in enteras]
 
 
 def torre_jardin(c, x, ancho, pisos, azar):
@@ -129,12 +138,12 @@ def arbol(c, x, tronco, r, azar, tono="hoja"):
 
 def ciudad_lejos(c, azar):
     x = 0
-    while x < ANCHO:
+    while x < MITAD:
         w = azar.randint(12, 26)
         # Más baja en el centro, para dejar sitio al logotipo
-        lado = abs(x + w / 2 - ANCHO / 2) / (ANCHO / 2)
+        lado = abs(x + w / 2 - MITAD) / MITAD
         alto = round(18 + 34 * min(1, lado * 1.5) * azar.uniform(0.55, 1) + azar.randint(0, 6))
-        w = min(w, ANCHO - x)
+        w = min(w, MITAD - x)
         c.caja(x, 0, w, alto, "lejos" if azar.random() < 0.5 else "lejos2")
         if azar.random() < 0.4 and w > 12:
             c.caja(x + 4, alto, w - 8, 5, "lejos2")
@@ -143,49 +152,42 @@ def ciudad_lejos(c, azar):
                 if azar.random() < 0.55:
                     c.ventana(vx, vy, 2, 2, "lejosv")
         x += w
+    c.espejo()
 
 
 def ciudad_cerca(c, azar):
     # La colina, con el césped de la ladera
-    for x in range(ANCHO):
-        alto = round(9 + 7 * math.exp(-(((x - 320) / 95) ** 2)) + 1.5 * math.sin(x * 2 * math.pi * 6 / ANCHO))
+    for x in range(MITAD):
+        alto = round(9 + 7 * math.exp(-(((x - MITAD) / 95) ** 2)) + 1.5 * math.sin(x * 2 * math.pi * 6 / ANCHO))
         c.caja(x, 0, 1, alto, "hierba2")
         c.caja(x, alto - 2, 1, 2, "hierba")
-    torre_jardin(c, 26, 30, 9, azar)
-    rascacielos(c, 582, azar)
-    torre_jardin(c, 118, 38, 11, azar)
-    torre_jardin(c, 160, 28, 6, azar)
-    rascacielos(c, 484, azar)
-    torre_jardin(c, 452, 30, 7, azar)
-    torre_jardin(c, 526, 30, 5, azar)
-    # Las patas de la noria: su eje está a 42 píxeles del suelo (PantallaCarga.java)
-    for y in range(5, 43):
-        for lado in (-1, 1):
-            c.caja(EJE + round(lado * (42 - y) * 0.42) - (lado < 0), y, 2, 1, "acero" if lado < 0 else "acero2")
-    casa(c, 84, 18, 11)
-    casa(c, 200, 17, 10)
-    casa(c, 262, 15, 9)
-    casa(c, 356, 16, 9)
-    casa(c, 418, 18, 11)
-    casa(c, 562, 16, 10)
+    # Suben del centro a los lados. Más allá del rascacielos, solo casas y árboles: lo que corte el borde será bajo
+    torre_jardin(c, 212, 28, 6, azar)
+    torre_jardin(c, 158, 38, 11, azar)
+    rascacielos(c, 112, azar)
+    for y in range(5, EJE_Y + 1):  # Las patas de la noria
+        c.caja(MITAD - round((EJE_Y - y) * 0.42) - 2, y, 2, 1, "acero")
+    casa(c, 250, 17, 10)
+    casa(c, 198, 13, 8)
+    casa(c, 74, 18, 11)
+    casa(c, 24, 16, 10)
     # La boca del túnel, en mitad de la colina
-    for i in range(-11, 12):
-        c.caja(320 + i, 4, 1, round(4 + math.sqrt(max(0, 121 - i * i))), "piedra")
-    for i in range(-7, 8):
-        c.caja(320 + i, 4, 1, round(2 + math.sqrt(max(0, 49 - i * i))), "puerta")
-    for x, t, r, tono in ((8, 7, 7, "hoja"), (70, 6, 6, "rosa"), (108, 7, 7, "hoja"), (190, 6, 6, "hoja"), (226, 6, 6, "rosa"), (246, 7, 7, "hoja"),
-                          (290, 5, 6, "rosa"), (344, 5, 5, "hoja"), (382, 7, 7, "hoja"), (402, 6, 6, "rosa"), (440, 6, 7, "hoja"),
-                          (520, 6, 6, "rosa"), (554, 7, 6, "hoja"), (628, 7, 7, "hoja")):
+    for radio, tono, suelo in ((11.5, "piedra", 4), (7.5, "puerta", 2)):
+        for x in range(MITAD - int(radio + 0.5), MITAD):
+            c.caja(x, 4, 1, round(suelo + math.sqrt(max(0, radio**2 - (MITAD - 0.5 - x) ** 2))), tono)
+    for x, t, r, tono in ((4, 7, 7, "hoja"), (50, 6, 6, "rosa"), (64, 7, 7, "hoja"), (102, 6, 6, "hoja"), (152, 6, 6, "rosa"),
+                          (242, 7, 6, "hoja"), (276, 5, 6, "rosa"), (292, 5, 5, "hoja")):
         arbol(c, x, t, r, azar, tono)
     # La muralla, con almenas y faroles
-    c.tapa(0, 0, ANCHO, 6)
-    c.caja(0, 0, ANCHO, 5, "piedra")
-    c.caja(0, 0, ANCHO, 2, "piedra2")
-    for x in range(0, ANCHO, 8):
+    c.tapa(0, 0, MITAD, 6)
+    c.caja(0, 0, MITAD, 5, "piedra")
+    c.caja(0, 0, MITAD, 2, "piedra2")
+    for x in range(-2, MITAD, 8):
         c.caja(x, 5, 4, 2, "piedra")
-    for x in range(20, ANCHO, 40):
+    for x in range(20, MITAD, 40):
         c.caja(x, 5, 1, 5, "piedra2")
         c.caja(x - 1, 10, 3, 2, "farol")
+    c.espejo()
 
 
 def rueda(tonos):
@@ -207,6 +209,23 @@ def rueda(tonos):
         a[r < 2] = rgba(LUZ)
         posturas.append(a)
     return np.concatenate(posturas, 1)
+
+
+def cabinas(rueda, luz):
+    """La noria del launcher, con las cabinas puestas como en PantallaCarga.java. Una fila por cada color que ocupa el sitio del siguiente."""
+    filas = []
+    for fila in range(len(CABINAS)):
+        a = rueda.copy()
+        for giro in range(GIROS):
+            for i in range(12):
+                d = (i + fila + giro / GIROS) * math.pi / 6
+                x, y = giro * NORIA + NORIA // 2 + math.floor(32 * math.cos(d) + 0.5), NORIA // 2 + math.floor(32 * math.sin(d) + 0.5)
+                a[y : y + 4, max(giro * NORIA, x - 2) : min((giro + 1) * NORIA, x + 2)] = rgba(CABINAS[i % len(CABINAS)])
+                if luz:
+                    a[y : y + 4, x - 2 : x + 2, :3] = a[y : y + 4, x - 2 : x + 2, :3] * 0.75
+                a[y + 1 : y + 3, x - 1 : x + 1] = rgba(LUZ_VIVA if luz else 0x4C7FA8)
+        filas.append(a)
+    return np.concatenate(filas)
 
 
 def globo():
@@ -231,8 +250,7 @@ def luces(ventanas, azar):
         if azar.random() > (0.62 if capa else 0.4):
             continue
         g, tono = grupos[azar.randrange(GRUPOS)], LUZ_VIVA if azar.random() < 0.3 else LUZ
-        for i in range(w):
-            g[ALTO - y - h : ALTO - y, (x + i) % ANCHO] = rgba(tono, 255 if capa else 120)
+        g[ALTO - y - h : ALTO - y, x : x + w] = rgba(tono, 255 if capa else 120)
     return grupos
 
 
@@ -261,10 +279,8 @@ def main():
         noria.save(SALIDA / f"noria_{nombre}.png", optimize=True)
         if a.launcher:
             a.launcher.mkdir(parents=True, exist_ok=True)
-            junta = Image.fromarray(lejos.a)
-            junta.alpha_composite(noria.crop((0, 0, NORIA, NORIA)), (EJE - NORIA // 2, ALTO - 42 - NORIA // 2))
-            junta.alpha_composite(Image.fromarray(cerca.a))
-            guardar(junta, a.launcher / f"ciudad-{nombre}.png")
+            for archivo, dibujo in (("lejos", lejos.a), ("noria", cabinas(np.asarray(noria), nombre == "noche")), ("cerca", cerca.a)):
+                guardar(Image.fromarray(dibujo), a.launcher / f"{archivo}-{nombre}.png")
 
 
 if __name__ == "__main__":

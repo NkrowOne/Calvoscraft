@@ -3,6 +3,9 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AbstractWaypointRenderProviderMixin",
+    "WaypointWorldRendererMixin",
+    "GuiWaypointContainersMixin",
     "ScreenHelperMixin",
     "LoadingOverlayMixin",
     "TitleScreenAccessor",
@@ -36,6 +39,7 @@
     "FireBlockMixin",
     "FishingHookMixin",
     "FlowingFluidMixin",
+    "GameModeCommandMixin",
     "GraveModelHandlerMixin",
     "ItemDisplayElementMixin",
     "ItemEntityMixin",
