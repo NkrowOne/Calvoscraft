@@ -26,6 +26,7 @@ def unidad(v):
 # haces: de dónde salen en la imagen (de 0 a 1, puede ser fuera) y su fuerza.
 LUCES = {
     "manana": dict(sol=unidad((-0.86, 0.42, 0.22)), color=(13.5, 12.0, 9.8), cenit=(0.02, 0.22, 1.05), horizonte=(0.42, 1.05, 1.9), brillo=(1.0, 1.0, 0.8), niebla=0.0046, foco=0.9, exposicion=0.215, viveza=1.16, haces=(0.02, -0.15, 0.58)),
+    "noche": dict(sol=unidad((0.45, 0.5, 0.74)), color=(0.55, 0.8, 1.45), cenit=(0.004, 0.014, 0.07), horizonte=(0.03, 0.075, 0.22), brillo=(0.02, 0.03, 0.05), niebla=0.0032, foco=0.5, exposicion=0.42, viveza=1.12, haces=(0.9, -0.12, 0.3)),
     "dia": dict(sol=unidad((0.55, 0.72, 0.38)), color=(7.0, 6.3, 5.2), cenit=(0.42, 0.66, 1.15), horizonte=(0.80, 0.95, 1.10), brillo=(0.3, 0.3, 0.2), niebla=0.0, foco=0.12, exposicion=0.27, viveza=0.92, haces=None),
 }
 
@@ -293,8 +294,8 @@ def revelar(luz, exposicion, viveza):
     return np.clip(x + 0.55 * (x - 0.46) * x * (1 - x) * 4 * 0.5 - 0.012, 0, 1)
 
 
-def pintar(W, medida, camara, modelos, hora, luz, clase, agua_y, muestras=16, cristal=0.75, sol=(1, 1, 1)):
-    """Devuelve la imagen RGBA, de 0 a 1."""
+def pintar(W, medida, camara, modelos, hora, luz, clase, agua_y, muestras=16, cristal=0.75, sol=(1, 1, 1), haces=True):
+    """Devuelve la imagen RGBA, de 0 a 1. Sin haces, devuelve también lo que tapa la ciudad, para ponerlos aparte."""
     ancho, alto = medida
     h = LUCES[hora]
     base, luces, directo, vapor, guia = (np.zeros((alto, ancho, 4), np.float32) for _ in range(5))
@@ -319,10 +320,15 @@ def pintar(W, medida, camara, modelos, hora, luz, clase, agua_y, muestras=16, cr
     visto = revelar(color / np.maximum(tapa, 0.35 + 0.65 * tapa), h["exposicion"], h["viveza"])
     alfa = tapa + (1 - tapa) * 0.9 * visto.max(-1, keepdims=True)
     sal = np.concatenate([visto, alfa], -1)
+    if not haces:
+        return sal, tapa[..., 0]
     return poner_haces(sal, tapa[..., 0], *h["haces"]) if h["haces"] else sal
 
 
-def poner_haces(img, tapa, x, y, fuerza):
+FRANJAS = ((0.5, 23, 1.0), (0.32, 41, 4.0), (0.24, 67, 2.2), (0.14, 113, 0.7))
+
+
+def fuerza_haces(tapa, x, y, fuerza, ondas=FRANJAS):
     """Haces de sol como los de los shaders: salen de un punto y las siluetas de la ciudad los van cortando."""
     alto, ancho = tapa.shape
     cx, cy = x * ancho, y * alto
@@ -337,9 +343,13 @@ def poner_haces(img, tapa, x, y, fuerza):
     b, a = np.mgrid[0:alto, 0:ancho].astype(np.float32)
     a, b = a - cx, b - cy
     giro, lejos = np.arctan2(b, a), np.hypot(a, b) / ancho
-    franjas = sum(q * np.sin(giro * f + s) for q, f, s in ((0.5, 23, 1.0), (0.32, 41, 4.0), (0.24, 67, 2.2), (0.14, 113, 0.7)))
+    franjas = sum(q * np.sin(giro * f + s) for q, f, s in ondas)
     franjas = np.clip(0.42 + 0.85 * franjas, 0, 1) ** 1.5
-    I = (fuerza * (0.08 + 0.92 * np.asarray(luz) ** 1.6) * franjas * np.exp(-lejos * 1.15))[..., None].clip(0, 0.8)
+    return (fuerza * (0.08 + 0.92 * np.asarray(luz) ** 1.6) * franjas * np.exp(-lejos * 1.15)).clip(0, 0.8)
+
+
+def poner_haces(img, tapa, x, y, fuerza):
+    I = fuerza_haces(tapa, x, y, fuerza)[..., None]
     alfa = img[..., 3:]
     sale = I + alfa * (1 - I)
     color = (I * np.array([1.0, 0.985, 0.94]) + img[..., :3] * alfa * (1 - I)) / np.maximum(sale, 1e-4)

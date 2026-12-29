@@ -5,6 +5,8 @@ import com.google.gson.JsonParser;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.red.LauncherAuthPayload;
+import gg.calvos.craft.red.LauncherClaveIncorrecta;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
@@ -24,6 +26,8 @@ import net.minecraft.network.chat.Component;
 
 /** En el modpack: el menú principal entra directamente al servidor. Con CalvosCraft Launcher, además, sin escribir la contraseña y con la skin elegida. */
 public final class CalvosCraftCliente implements ClientModInitializer {
+	/** La misma carpeta que usa el launcher para la sesión. */
+	private static final Path CARPETA_LAUNCHER = FabricLoader.getInstance().getGameDir().resolve(".calvoscraft-launcher");
 	private static final String DIRECCION = System.getProperty("calvoscraft.servidor", "minecraft.calvos.gg");
 	private static LauncherAuthPayload sesionLauncher;
 
@@ -32,6 +36,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(Modpack.CANAL, Modpack.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Modpack.CANAL, (nada, contexto) -> {});
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(LauncherClaveIncorrecta.TYPE, (nada, contexto) -> olvidarClave(contexto.client().getUser().getName()));
 		sesionLauncher = leerSesion();
 		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> {
 			if (sesionLauncher != null && oficial(conexion.getServerData()) && ClientPlayNetworking.canSend(LauncherAuthPayload.TYPE)) {
@@ -55,8 +61,24 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		return datos != null && ServerAddress.parseString(datos.ip).getHost().equalsIgnoreCase(ServerAddress.parseString(DIRECCION).getHost());
 	}
 
+	/** Repetirla en cada entrada gastaría los intentos del jugador. El launcher lee el aviso cuando se cierra el juego y pide otra. */
+	private static void olvidarClave(String nombre) {
+		if (sesionLauncher == null) {
+			return;
+		}
+		sesionLauncher = sesionLauncher.sinClave();
+		JsonObject aviso = new JsonObject();
+		aviso.addProperty("wrong_password", nombre);
+		try {
+			Files.createDirectories(CARPETA_LAUNCHER);
+			Files.writeString(CARPETA_LAUNCHER.resolve("launch-result.json"), aviso.toString());
+		} catch (IOException e) {
+			CalvosCraft.LOG.warn("No se ha podido avisar al launcher de que la contraseña no es correcta", e);
+		}
+	}
+
 	private static LauncherAuthPayload leerSesion() {
-		Path archivo = FabricLoader.getInstance().getGameDir().resolve(".calvoscraft-launcher/launch-session.json");
+		Path archivo = CARPETA_LAUNCHER.resolve("launch-session.json");
 		try {
 			if (!Files.isRegularFile(archivo)) {
 				return null;

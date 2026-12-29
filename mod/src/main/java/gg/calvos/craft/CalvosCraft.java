@@ -25,6 +25,7 @@ import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.LauncherAuthPayload;
+import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -60,6 +61,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	@Override
 	public void onInitializeServer() {
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAuthPayload.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirLauncher(ctx.player(), payload))
 		);

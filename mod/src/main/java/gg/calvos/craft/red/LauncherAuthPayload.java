@@ -27,6 +27,10 @@ public record LauncherAuthPayload(
 		LauncherAuthPayload::new
 	);
 
+	public LauncherAuthPayload sinClave() {
+		return new LauncherAuthPayload("", skinSource, skinUrl, skinNick, skinVariant);
+	}
+
 	@Override
 	public Type<? extends CustomPacketPayload> type() {
 		return TYPE;
