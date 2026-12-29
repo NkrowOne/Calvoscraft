@@ -22,6 +22,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -132,6 +133,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	private static ItemStack modelo() {
 		ItemStack i = new ItemStack(Items.PAPER);
 		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "obra/miniatura"));
+		i.set(DataComponents.ITEM_NAME, Component.literal("Miniatura de la Gran Calva"));
 		return i;
 	}
 

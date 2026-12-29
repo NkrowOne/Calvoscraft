@@ -17,6 +17,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -86,6 +88,12 @@ public final class Senales extends Block implements PolymerBlock, BlockWithEleme
 	@Override
 	public BlockState getPolymerBlockState(BlockState estado, PacketContext quien) {
 		return Blocks.BARRIER.defaultBlockState();
+	}
+
+	/** Lo que dice el panel superior al mirarlo. */
+	@Override
+	public MutableComponent getName() {
+		return Component.literal("Cartel de la ciudad");
 	}
 
 	@Override

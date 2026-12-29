@@ -38,6 +38,8 @@
     "FishingHookMixin",
     "FlowingFluidMixin",
     "GameModeCommandMixin",
+    "GraveModelHandlerMixin",
+    "ItemDisplayElementMixin",
     "ItemEntityMixin",
     "LavaFluidMixin",
     "LevelMixin",

@@ -23,6 +23,9 @@
     "client": [
       "gg.calvos.craft.cliente.CalvosCraftCliente",
       "gg.calvos.craft.cliente.GestosEnDosClics"
+    ],
+    "jade": [
+      "gg.calvos.craft.cliente.PanelJade"
     ]
   },
   "mixins": [
