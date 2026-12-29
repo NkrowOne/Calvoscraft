@@ -103,7 +103,7 @@ public final class Proteccion {
 			BlockPos pos = golpe.getBlockPos();
 			if (nivel.dimension() == Level.OVERWORLD && Calvomatica.es(pos) && !j.isShiftKeyDown() && j instanceof ServerPlayer sp && !puede(j, nivel, pos)) {
 				if (mano == InteractionHand.MAIN_HAND) {
-					Ventanas.calvomatica(sp);
+					Calvomatica.abrir(sp);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -157,7 +157,7 @@ public final class Proteccion {
 			}
 			if (e.entityTags().contains(Calvomatica.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
-					Ventanas.calvomatica(sp);
+					Calvomatica.abrir(sp);
 				}
 				return InteractionResult.SUCCESS;
 			}

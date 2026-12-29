@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+"""Tarjetas de la Calvomática: una imagen por premio, más el marco y el destello.
+
+Los premios salen de Premios.java; aquí solo se elige el dibujo de cada uno (DIBUJOS). Son letras de una tipografía propia
+(calvomatica:tarjetas) porque así el juego las enseña a todo color, sin sombras. Los objetos normales usan el icono que el jugador
+ya tiene en su Minecraft: aquí no se copia nada de Mojang.
+
+La letra es Jersey 10 (licencia OFL). Se pasa como argumento:
+    npm pack @fontsource/jersey-10 && tar xzf fontsource-jersey-10-*.tgz
+    python3 generar_tarjetas.py package/files/jersey-10-latin-400-normal.woff2 [muestra.png]
+"""
+import json
+import math
+import re
+import sys
+from pathlib import Path
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+RAIZ = Path(__file__).resolve().parent.parent
+RES = RAIZ / "mod/src/main/resources"
+AQUI = RES / "assets/calvomatica"
+PREMIOS = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Premios.java").read_text()
+AN, AL = 128, 160  # Un glifo no puede pasar de 256 píxeles.
+FUENTE = sys.argv[1]
+NOMBRES = {"PELUSILLA": "PELUSILLA", "MECHON": "MECHÓN", "MELENA": "MELENA", "CALVA": "CALVA DORADA"}
+COLOR = {"PELUSILLA": (206, 218, 236), "MECHON": (79, 195, 255), "MELENA": (228, 107, 255), "CALVA": (255, 201, 60)}
+
+
+# --- Dibujos de 16×16 ---------------------------------------------------------------------------------------
+
+def lienzo():
+    im = Image.new("RGBA", (16, 16))
+    return im, ImageDraw.Draw(im)
+
+
+def contorno(im, color=(14, 20, 40, 255)):
+    """Borde oscuro de un píxel alrededor del dibujo."""
+    a = im.getchannel("A").point(lambda v: 255 if v else 0)
+    borde = Image.new("L", im.size)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        borde = ImageChops.lighter(borde, ImageChops.offset(a, dx, dy))
+    fondo = Image.new("RGBA", im.size)
+    fondo.paste(color, (0, 0), borde)
+    fondo.alpha_composite(im)
+    return fondo
+
+
+def pelusa():
+    im, d = lienzo()
+    for x, y, r, c in ((8, 9, 5, (214, 222, 236)), (4, 10, 2, (214, 222, 236)), (12, 7, 2, (232, 238, 248)), (7, 7, 3, (240, 244, 252)), (6, 6, 1, (255, 255, 255))):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+    for p in ((3, 5), (12, 13), (13, 11), (2, 13), (9, 2), (10, 3)):
+        d.point(p, (232, 238, 248))
+    for p in ((8, 11), (9, 12), (10, 10), (6, 12), (11, 9)):
+        d.point(p, (176, 188, 212))
+    return contorno(im)
+
+
+def moneda(d, x, y, r=3):
+    d.ellipse((x - r, y - r, x + r, y + r), fill=(214, 146, 28))
+    d.ellipse((x - r, y - r, x + r - 1, y + r - 1), fill=(252, 208, 74))
+    d.point((x - 1, y - 1), (255, 246, 190))
+    d.line((x, y - 1, x, y + 1), fill=(214, 146, 28))
+
+
+def calderilla():
+    im, d = lienzo()
+    for x, y in ((5, 10), (10, 11), (8, 6)):
+        moneda(d, x, y)
+    return contorno(im)
+
+
+def bote():
+    im, d = lienzo()
+    for x, y in ((5, 5), (10, 5), (8, 3)):
+        moneda(d, x, y, 2)
+    d.rectangle((1, 7, 14, 14), fill=(132, 78, 40))
+    d.rectangle((1, 7, 14, 8), fill=(168, 104, 56))
+    for x in (1, 14):
+        d.rectangle((x, 7, x, 14), fill=(247, 196, 58))
+    d.rectangle((1, 9, 14, 9), fill=(247, 196, 58))
+    d.rectangle((6, 9, 9, 12), fill=(255, 232, 140))
+    d.rectangle((7, 10, 8, 11), fill=(60, 34, 16))
+    return contorno(im)
+
+
+def maleta():
+    im, d = lienzo()
+    d.rectangle((6, 2, 9, 3), fill=(70, 46, 96))
+    d.rectangle((7, 3, 8, 3), fill=(0, 0, 0, 0))
+    d.rectangle((2, 4, 13, 13), fill=(150, 92, 190))
+    d.rectangle((2, 4, 13, 5), fill=(184, 128, 222))
+    d.rectangle((2, 12, 13, 13), fill=(116, 66, 152))
+    for x in (4, 11):
+        d.rectangle((x, 4, x, 13), fill=(247, 196, 58))
+    d.rectangle((7, 8, 8, 9), fill=(255, 236, 150))
+    return contorno(im)
+
+
+def nota():
+    im, d = lienzo()
+    c, s = (120, 236, 130), (60, 176, 92)
+    d.rectangle((5, 2, 13, 4), fill=c)
+    d.rectangle((5, 2, 5, 12), fill=c)
+    d.rectangle((13, 2, 13, 10), fill=c)
+    d.ellipse((2, 10, 5, 13), fill=c)
+    d.ellipse((10, 8, 13, 11), fill=c)
+    d.line((3, 13, 5, 13), fill=s)
+    d.line((11, 11, 13, 11), fill=s)
+    return contorno(im)
+
+
+def petalo():
+    im, d = lienzo()
+    for i in range(5):
+        a = -math.pi / 2 + i * math.tau / 5
+        x, y = 7.5 + 4 * math.cos(a), 7.7 + 4 * math.sin(a)
+        d.ellipse((x - 2.4, y - 2.4, x + 2.4, y + 2.4), fill=(255, 176, 214))
+        d.point((round(7.5 + 5 * math.cos(a)), round(7.7 + 5 * math.sin(a))), (255, 226, 240))
+    d.ellipse((6, 6, 9, 9), fill=(255, 224, 120))
+    d.point((7, 7), (232, 120, 160))
+    return contorno(im)
+
+
+def corazon():
+    im, d = lienzo()
+    c = (240, 62, 84)
+    d.ellipse((2, 3, 8, 9), fill=c)
+    d.ellipse((7, 3, 13, 9), fill=c)
+    d.polygon(((2, 7), (13, 7), (8, 13), (7, 13)), fill=c)
+    d.line((4, 5, 5, 4), fill=(255, 190, 200))
+    d.point((4, 6), (255, 190, 200))
+    d.line((9, 11, 12, 8), fill=(184, 32, 62))
+    return contorno(im)
+
+
+def llama():
+    im, d = lienzo()
+    d.polygon(((8, 1), (12, 7), (12, 11), (9, 14), (6, 14), (3, 11), (3, 8), (5, 6), (6, 8)), fill=(240, 104, 34))
+    d.polygon(((8, 6), (10, 9), (10, 12), (8, 14), (7, 14), (5, 12), (5, 10), (7, 10)), fill=(255, 190, 56))
+    d.rectangle((7, 11, 8, 13), fill=(255, 246, 190))
+    return contorno(im)
+
+
+def calva():
+    """Una calva recién encerada, con su brillo."""
+    im, d = lienzo()
+    d.ellipse((2, 4, 12, 14), fill=(240, 188, 160))
+    d.rectangle((3, 9, 11, 13), fill=(240, 188, 160))
+    d.rectangle((2, 9, 12, 9), fill=(20, 26, 44))
+    d.rectangle((3, 10, 5, 10), fill=(20, 26, 44))
+    d.rectangle((9, 10, 11, 10), fill=(20, 26, 44))
+    d.rectangle((4, 13, 10, 14), fill=(110, 70, 44))
+    im = contorno(im)
+    d = ImageDraw.Draw(im)
+    for r, c in ((3, (255, 240, 170)), (1, (255, 255, 255))):
+        d.line((11 - r, 4, 11 + r, 4), fill=c)
+        d.line((11, 4 - r, 11, 4 + r), fill=c)
+    d.line((5, 6, 6, 5), fill=(255, 236, 220))
+    return im
+
+
+def gorro(clave):
+    """Dibuja el modelo del gorro visto en tres cuartos, ordenando las caras por profundidad."""
+    modelo = json.loads((RES / f"assets/calvoscraft/models/item/gorro_{clave}.json").read_text())
+    tex = Image.open(RES / "assets/calvoscraft/textures/item/gorros.png").convert("RGB")
+    lado, elev = math.radians(-28), math.radians(22)
+    ejes = {"x": (1, 2), "y": (2, 0), "z": (0, 1)}
+
+    def girar(p, eje, grados, centro):
+        a, b = ejes[eje]
+        c, s = math.cos(math.radians(grados)), math.sin(math.radians(grados))
+        q = [p[i] - centro[i] for i in range(3)]
+        q[a], q[b] = q[a] * c - q[b] * s, q[a] * s + q[b] * c
+        return [q[i] + centro[i] for i in range(3)]
+
+    def vista(p):
+        x, y, z = 8 - p[0], p[1] - 8, p[2] - 8  # la cara del gorro mira al norte
+        x, z = x * math.cos(lado) + z * math.sin(lado), -x * math.sin(lado) + z * math.cos(lado)
+        y, z = y * math.cos(elev) - z * math.sin(elev), y * math.sin(elev) + z * math.cos(elev)
+        return x, -y, z
+
+    caras = []
+    for e in modelo["elements"]:
+        (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+        u, v = e["faces"]["north"]["uv"][:2]
+        base = tex.getpixel((int(u * 4) + 3, int(v * 4) + 3))
+        for q, luz in (
+            (((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)), 0.92), (((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)), 0.7),
+            (((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)), 0.74), (((x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0)), 0.74),
+            (((x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)), 1.08), (((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)), 0.5),
+        ):
+            if "rotation" in e:
+                r = e["rotation"]
+                q = [girar(p, r["axis"], r["angle"], r["origin"]) for p in q]
+            w = [vista(p) for p in q]
+            caras.append((-sum(p[2] for p in w) / 4, w, tuple(min(255, round(c * luz)) for c in base)))
+    xs, ys = [p[0] for c in caras for p in c[1]], [p[1] for c in caras for p in c[1]]
+    e = 236 / max(max(xs) - min(xs), max(ys) - min(ys))
+    im = Image.new("RGBA", (256, 256))
+    d = ImageDraw.Draw(im)
+    for _, w, c in sorted(caras, key=lambda c: c[0]):
+        d.polygon([(128 + (p[0] - (max(xs) + min(xs)) / 2) * e, 128 + (p[1] - (max(ys) + min(ys)) / 2) * e) for p in w], fill=c + (255,))
+    return contorno(im.resize((32, 32), Image.Resampling.BOX).point(lambda v: v)).resize((64, 64), Image.Resampling.NEAREST)
+
+
+# Lo que se ve en cada tarjeta: un icono del propio juego (texto) o un dibujo nuestro.
+DIBUJOS = {
+    "Bocata de calamares": "item/cooked_cod", "Champú caducado": "item/experience_bottle", "Pelusas del ombligo": pelusa, "Farolillos de feria": "item/lantern",
+    "Petardos del barrio": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: 60 monedas": calderilla,
+    "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta de «este es mi perro»": "item/name_tag", "Silla de montar heredada": "item/saddle",
+    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: 1000 monedas": bote,
+    "Aura musical": nota, "Aura de cerezo": petalo, "Aura de amor calvo": corazon, "Aura en llamas": llama, "Brillo de calva recién encerada": calva,
+}
+
+
+def premios():
+    """Rareza, nombre y clave del gorro de cada premio, leídos del código."""
+    l = []
+    for m in re.finditer(r'(objeto|gorro|new Premio)\(Rareza\.(\w+), "([^"]+)"(?:, "([^"]+)")?', PREMIOS):
+        l.append((m[2], m[4], m[3]) if m[1] == "gorro" else (m[2], m[3], None))
+    l += [(m[2], m[1], None) for m in re.finditer(r'new Aura\("\w+", "([^"]+)", Rareza\.(\w+)', PREMIOS)]
+    return l
+
+
+# --- Tarjeta ------------------------------------------------------------------------------------------------
+
+def mezcla(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def redondo(caja, radio, tam=(AN, AL)):
+    m = Image.new("L", (tam[0] * 4, tam[1] * 4))
+    ImageDraw.Draw(m).rounded_rectangle([v * 4 + (3 if i > 1 else 0) for i, v in enumerate(caja)], radio * 4, fill=255)
+    return m.resize(tam, Image.Resampling.LANCZOS)
+
+
+def partir(texto, ancho, maximo):
+    """El nombre en las menos líneas posibles y con la letra más grande que quepa."""
+    for tam in range(30, 13, -1):
+        f = ImageFont.truetype(FUENTE, tam)
+        lineas, linea = [], ""
+        for p in texto.split():
+            prueba = f"{linea} {p}".strip()
+            if f.getlength(prueba) <= ancho:
+                linea = prueba
+            else:
+                lineas.append(linea)
+                linea = p
+        lineas.append(linea)
+        paso = round(tam * 0.7)
+        if all(f.getlength(x) <= ancho for x in lineas) and len(lineas) * paso <= maximo:
+            return f, lineas, paso
+    raise SystemExit(f"No cabe: {texto}")
+
+
+def escribir(d, xy, t, f, color, sombra=(4, 8, 20)):
+    d.fontmode = "1"
+    d.text((xy[0] + 1, xy[1] + 2), t, font=f, fill=sombra, anchor="mm")
+    d.text(xy, t, font=f, fill=color, anchor="mm")
+
+
+def fondo(rareza):
+    c = COLOR[rareza]
+    oro = rareza == "CALVA"
+    arriba, abajo = (mezcla((30, 46, 88), c, 0.3), (12, 20, 46)) if not oro else ((150, 98, 20), (44, 26, 8))
+    im = Image.new("RGBA", (AN, AL))
+    for y in range(AL):
+        im.paste(mezcla(arriba, abajo, y / AL) + (255,), (0, y, AN, y + 1))
+    # Halo del color de la rareza detrás del dibujo, con rayos en las dos mejores.
+    luz = Image.new("L", (AN, AL))
+    d = ImageDraw.Draw(luz)
+    if rareza in ("MELENA", "CALVA"):
+        for i in range(12):
+            a = i * math.tau / 12 + 0.13
+            d.polygon([(64, 64)] + [(64 + 130 * math.cos(a + s), 64 + 130 * math.sin(a + s)) for s in (-0.11, 0.11)], fill=70)
+    d.ellipse((22, 22, 106, 106), fill=175)
+    im.paste(Image.new("RGBA", im.size, mezcla(c, (255, 255, 255), 0.45) + (255,)), (0, 0), luz.filter(ImageFilter.GaussianBlur(9)))
+    d = ImageDraw.Draw(im)
+    # Placa del nombre.
+    d.rectangle((0, 100, AN, AL), fill=(10, 16, 36, 255) if not oro else (38, 22, 6, 255))
+    d.rectangle((0, 100, AN, 101), fill=c + (255,))
+    # Marco.
+    borde = Image.new("RGBA", im.size, c + (255,))
+    for y in range(AL):
+        borde.paste(mezcla(mezcla(c, (255, 255, 255), 0.35), mezcla(c, (0, 0, 0), 0.3), y / AL) + (255,), (0, y, AN, y + 1))
+    borde.paste(im, (0, 0), redondo((5, 5, AN - 6, AL - 6), 9))
+    borde.putalpha(redondo((0, 0, AN - 1, AL - 1), 13).point(lambda v: 255 if v > 127 else 0))
+    # Etiqueta con la rareza.
+    d = ImageDraw.Draw(borde)
+    f = ImageFont.truetype(FUENTE, 20)
+    d.fontmode = "1"
+    largo = f.getlength(NOMBRES[rareza]) / 2 + 9
+    d.polygon(((64 - largo - 6, 0), (64 + largo + 6, 0), (64 + largo, 20), (64 - largo, 20)), fill=c)
+    d.text((64, 9), NOMBRES[rareza], font=f, fill=mezcla(c, (8, 10, 24), 0.9), anchor="mm")
+    return borde
+
+
+def tarjeta(rareza, nombre, clave):
+    im = fondo(rareza)
+    dibujo = DIBUJOS.get(nombre)
+    if clave:
+        im.alpha_composite(gorro(clave), (32, 30))
+    elif callable(dibujo):
+        im.alpha_composite(dibujo().resize((64, 64), Image.Resampling.NEAREST), (32, 30))
+    f, lineas, paso = partir(nombre, AN - 16, 50)
+    d = ImageDraw.Draw(im)
+    y = 128 - (len(lineas) - 1) * paso / 2
+    for l in lineas:
+        escribir(d, (64, round(y)), l, f, (255, 255, 255) if rareza != "CALVA" else (255, 236, 170))
+        y += paso
+    return im
+
+
+def marco():
+    """Marco dorado que señala la tarjeta ganadora, con una flecha arriba y otra abajo. Blanco para teñirlo desde el juego."""
+    w, h = 160, 216
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+    a = ImageChops.subtract(redondo((8, 20, w - 9, h - 21), 18, (w, h)), redondo((14, 26, w - 15, h - 27), 13, (w, h)))
+    d = ImageDraw.Draw(a)
+    for s, y in ((1, 2), (-1, h - 3)):
+        d.polygon(((80 - 20, y), (80 + 20, y), (80, y + s * 30)), fill=255)
+    im.putalpha(a.point(lambda v: 255 if v > 127 else 0))
+    sombra = Image.new("RGBA", (w, h))
+    sombra.paste((10, 14, 30, 255), (0, 0), im.getchannel("A").filter(ImageFilter.MaxFilter(5)))
+    sombra.alpha_composite(im)
+    return sombra
+
+
+def destello():
+    """Rayos blancos que se tiñen con el color de la rareza."""
+    n, m = 256, 4
+    g = Image.new("L", (n * m, n * m))
+    d = ImageDraw.Draw(g)
+    c = n * m / 2
+    for i in range(16):
+        a, r = i * math.tau / 16, c * (0.98 if i % 2 else 0.78)
+        d.polygon([(c, c)] + [(c + r * math.cos(a + s), c + r * math.sin(a + s)) for s in (-0.085, 0.085)], fill=235)
+    g = g.resize((n, n), Image.Resampling.LANCZOS)
+    im = Image.new("RGBA", (n, n), (255, 255, 255, 255))
+    alfa = Image.new("L", (n, n))
+    for y in range(n):
+        for x in range(n):
+            q = math.hypot(x - n / 2 + 0.5, y - n / 2 + 0.5) / (n / 2)
+            alfa.putpixel((x, y), round(max(g.getpixel((x, y)), 200 if q < 0.55 else 0) * max(0, 1 - q) ** 0.8))
+    im.putalpha(alfa)
+    return im
+
+
+def main():
+    texturas = AQUI / "textures/font"
+    texturas.mkdir(parents=True, exist_ok=True)
+    (AQUI / "font").mkdir(exist_ok=True)
+    proveedores, mapa, muestras = [], {}, []
+
+    def letra(nombre, im, alto, subida, n):
+        # El juego recorta las columnas vacías al medir la letra: una esquina casi invisible conserva el centrado.
+        if im.getpixel((im.width - 1, im.height - 1))[3] == 0:
+            im.putpixel((im.width - 1, im.height - 1), (255, 255, 255, 1))
+        im.quantize(255, method=Image.Quantize.FASTOCTREE).convert("RGBA").save(texturas / f"{nombre}.png", optimize=True)
+        proveedores.append({"type": "bitmap", "file": f"calvomatica:font/{nombre}.png", "height": alto, "ascent": subida, "chars": [chr(0xE100 + n)]})
+        return chr(0xE100 + n)
+
+    letra("marco", marco(), 27, 14, 0)
+    letra("destello", destello(), 32, 16, 1)
+    for n, (rareza, nombre, clave) in enumerate(premios(), 2):
+        im = tarjeta(rareza, nombre, clave)
+        muestras.append(im)
+        dato = {"letra": letra(f"tarjeta_{n - 1:02d}", im, 20, 11, n)}
+        if isinstance(DIBUJOS.get(nombre), str):
+            dato["icono"] = DIBUJOS[nombre]
+        elif not clave and nombre not in DIBUJOS:
+            raise SystemExit(f"Falta el dibujo de «{nombre}» en DIBUJOS")
+        mapa[nombre] = dato
+    # Retrocesos para poner el icono del juego encima de la tarjeta.
+    proveedores.insert(0, {"type": "space", "advances": {"\ue0f0": -13, "\ue0f1": 5}})
+    (AQUI / "font/tarjetas.json").write_text(json.dumps({"providers": proveedores}, indent=1) + "\n")
+    (RES / "calvoscraft/tarjetas.json").write_text(json.dumps(mapa, indent=1, ensure_ascii=False) + "\n")
+    if len(sys.argv) > 2:
+        hoja = Image.new("RGB", (8 * 136 + 8, math.ceil(len(muestras) / 8) * 168 + 232), (70, 96, 130))
+        for i, im in enumerate(muestras):
+            hoja.paste(im, (8 + i % 8 * 136, 8 + i // 8 * 168), im)
+        for x, im in ((8, marco()), (200, destello())):
+            hoja.paste(im, (x, hoja.height - 260 if im.height > 220 else hoja.height - 224), im)
+        hoja.save(sys.argv[2])
+    print(len(muestras), "tarjetas")
+
+
+if __name__ == "__main__":
+    main()
