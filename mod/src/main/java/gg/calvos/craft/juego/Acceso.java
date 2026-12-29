@@ -44,7 +44,7 @@ public final class Acceso {
 					abrir(j, null);
 				}
 			} else if (ABIERTAS.get(id) > 0 && ahora - ABIERTAS.get(id) > ESPERA) {
-				abrir(j, Sesion.registrada(j) ? "Contraseña incorrecta. Inténtalo de nuevo." : "No se ha podido crear la cuenta. Inténtalo de nuevo.");
+				abrir(j, Sesion.registrada(j) ? "Contraseña incorrecta. Inténtalo de nuevo." : "No se ha podido crear la cuenta.");
 			}
 		}
 	}
@@ -79,7 +79,7 @@ public final class Acceso {
 		} else if (clave.length() > CLAVE_MAXIMA) {
 			abrir(j, "La contraseña es demasiado larga.");
 		} else if (!registrada && clave.length() < CLAVE_MINIMA) {
-			abrir(j, "Demasiado corta: usa al menos " + CLAVE_MINIMA + " caracteres.");
+			abrir(j, "Usa al menos " + CLAVE_MINIMA + " caracteres.");
 		} else if (!registrada && !clave.equals(otra)) {
 			abrir(j, NO_COINCIDEN);
 		} else {
