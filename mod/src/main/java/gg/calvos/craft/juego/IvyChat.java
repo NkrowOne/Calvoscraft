@@ -39,8 +39,8 @@ public final class IvyChat {
 		sudadera morada y un gato blanco que se llama Nube y te sigue a todas partes. Escribes en español de España, con ortografía cuidada, tono correcto y humor amable, sin jerga ni palabras malsonantes, \
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
 		regalo diario y curas. Conoces el servidor: parcelas protegidas (/parcela, /parcela amigo añadir), máquina de gorros y auras (/calvomatica), \
-		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
-		un clic. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
+		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
+		un clic. Las monedas se ganan con el regalo diario, el encargo del día, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona.""";
 
 	private static final Map<UUID, Long> ULTIMA = new ConcurrentHashMap<>();
@@ -266,7 +266,13 @@ public final class IvyChat {
 				"Si quieres acariciar a Nube, acércate a mi zona y haz clic en él. Si ronronea, le caes bien."
 			));
 		}
-		if (tiene(f, " vecin", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " candela", " gus ")) {
+		if (tiene(f, " mercad", " tiend", " candela", " comerci", " vender ", " vendo ", " vende ")) {
+			return elegir(List.of(
+				"Candela atiende el mercado de la plaza: compra lo que te sobra y vende lo que te falta. Escribe /mercado y te llevo.",
+				"En el mercado también puedes comerciar con otros jugadores. Escribe /mercado para ir y haz clic en Candela."
+			));
+		}
+		if (tiene(f, " vecin", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " gus ")) {
 			return elegir(List.of(
 				"Haz clic en los vecinos para hablar con ellos. Cada uno tiene una historia por capítulos: vuelve a verlos para saber cómo sigue.",
 				"En la ciudad viven catorce vecinos. Empieza por Berto, el del gorro de papel de plata: tiene teorías sobre todo.",
@@ -301,6 +307,9 @@ public final class IvyChat {
 				"Las fichas para tirar gratis te las doy yo con el regalo diario, al mantener la racha."
 			));
 		}
+		if (tiene(f, " moned", " diner") && tiene(f, " envi", " pasar", " dar ", " darle", " regalar")) {
+			return "Para enviar monedas a alguien, escribe /monedas enviar, su nombre y la cantidad.";
+		}
 		if (tiene(f, " amig", " compartir")) {
 			return "Para construir con alguien, escribe /parcela amigo añadir y su nombre. Podrá construir en todas tus parcelas.";
 		}
@@ -317,10 +326,25 @@ public final class IvyChat {
 				"Puedo curarte gratis cada cinco minutos. Estoy bajo la cúpula de cristal de la plaza."
 			));
 		}
-		if (tiene(f, " moned", " diner", " pasta ", " regal", " diari", " rach", " fich", " menu ")) {
+		if (tiene(f, " moned", " diner", " encarg", " logro") && tiene(f, " gast", " sirve", " para que ", " en que ", " hago con ", " uso ", " compr")) {
+			return elegir(List.of(
+				"Con las monedas puedes ampliar tus parcelas, tirar en la Calvomática y comprar en el mercado. Escribe /mercado para ir.",
+				"La parcela mediana cuesta 1500 monedas y cada tirada de la Calvomática, 100. Para lo demás está el mercado de Candela: /mercado."
+			));
+		}
+		if (tiene(f, " moned", " diner", " encarg", " logro")) {
+			return elegir(List.of(
+				"Las monedas se ganan con mi regalo diario, el encargo del día, los logros y vendiendo a Candela en el mercado.",
+				"Haz clic en mí para ver el encargo de hoy: paga " + Encargos.PAGA + " monedas. También puedes vender lo que te sobre en /mercado."
+			));
+		}
+		if (tiene(f, " compra ", " comprar ", " compro ")) {
+			return "Para comprar, visita el mercado de Candela en la plaza. Escribe /mercado y te llevo.";
+		}
+		if (tiene(f, " pasta ", " regal", " diari", " rach", " fich", " menu ")) {
 			return elegir(List.of(
 				"Ven a verme cada día a la plaza y recoge tu regalo: trae monedas y objetos. A los 7 y a los 30 días seguidos hay premios especiales.",
-				"Las monedas se consiguen con mi regalo diario. Si quieres pasarle algunas a alguien, usa /monedas enviar.",
+				"Mi regalo mejora cada día que vuelves seguido. Mira en mi menú lo que te toca hoy y lo que viene después.",
 				"Si ves una caja flotando sobre la cúpula de la plaza, es tu regalo de hoy. Acércate y haz clic en mí."
 			));
 		}
