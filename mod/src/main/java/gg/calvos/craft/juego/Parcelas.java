@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
 import java.io.IOException;
 import java.io.Reader;
@@ -196,7 +197,7 @@ public final class Parcelas {
 	}
 
 	public static boolean libre(Plano.Parcela p) {
-		return !datos.parcelas.containsKey(p.id()) && !Vaciado.enMarcha(p);
+		return !datos.parcelas.containsKey(p.id()) && !Vaciado.enMarcha(p) && Obras.disponible(p);
 	}
 
 	/** Por qué este jugador no puede quedarse esta parcela ahora mismo, o null si puede. */
