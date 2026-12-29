@@ -14,7 +14,7 @@ fi
 copia=$(basename "$1")
 if [[ $copia != *.tar ]]; then
 	[[ $copia == 20* && -d $C/horas/$copia/world ]] || { echo "No existe la copia $copia"; exit 1; }
-	(( $(du -sm $C/horas/$copia | cut -f1) + 1024 < $(df -m --output=avail /data | tail -1) )) || { echo "No hay espacio libre en el disco para abrir la copia $copia"; exit 1; }
+	(( $(du -sm "$C/horas/$copia" | cut -f1) + 1024 < $(df -m --output=avail /data | tail -1) )) || { echo "No hay espacio libre en el disco para abrir la copia $copia"; exit 1; }
 else
 	[[ -f $C/$copia ]] || { echo "No existe la copia $copia"; exit 1; }
 	tar -tf "$C/$copia" >/dev/null || { echo "La copia $copia está dañada"; exit 1; }

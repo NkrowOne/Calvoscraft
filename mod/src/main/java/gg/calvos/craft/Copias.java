@@ -170,9 +170,9 @@ public final class Copias {
 		}
 	}
 
-	/** Los trozos ya están escritos; quedan las criaturas y otros datos, que el juego escribe por su cuenta. */
+	/** Los trozos ya están escritos; quedan las criaturas y otros datos, que el juego escribe por su cuenta. Si no para, se sigue. */
 	private static void esperarCalma() throws IOException, InterruptedException {
-		for (int i = 0; i < 20 && !cerrando; i++) {
+		for (int i = 0; i < 4 && !cerrando; i++) {
 			long[] ultimo = {0};
 			recorrer((r, a) -> {
 				if (r.startsWith("world/") && !esBase(r)) {
@@ -305,6 +305,12 @@ public final class Copias {
 				} else if (!definitiva) {
 					return;
 				}
+				// El juego escribe las criaturas aunque no guarde el mundo. Cada escritura va a un hueco libre del archivo,
+				// así que una copia hecha en milésimas, aunque coincida con una, vale más que la de hace una hora.
+				if (!esBase(r) && intento == 3) {
+					nuevos++;
+					return;
+				}
 				if (intento == 9) {
 					if (previo != null && datos(previo) != null) {
 						enlazar(previo, destino);
@@ -315,7 +321,7 @@ public final class Copias {
 					CalvosCraft.LOG.warn("AVISO: {} no ha dejado de cambiar. La copia periódica lleva {}.", r, previo != null && datos(previo) != null ? "su versión anterior" : "todo lo demás");
 					return;
 				}
-				Thread.sleep(300L * (intento + 1));
+				Thread.sleep((esBase(r) ? 300L : 50L) * (intento + 1));
 			}
 		}
 
