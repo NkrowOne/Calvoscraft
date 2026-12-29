@@ -16,7 +16,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 AJUSTES = RAIZ / "modpack/ajustes"
-SERVIDORES = [("CalvosCraft", "calvos.gg")]
+SERVIDORES = [("CalvosCraft", "minecraft.calvos.gg")]
 # Configured Defaults copia lo de esta carpeta solo si el jugador aún no lo tiene:
 # así una actualización del modpack no le cambia las teclas ni le borra sus servidores.
 DESTINO = "overrides/configureddefaults/"
@@ -64,7 +64,7 @@ def main():
         "game": "minecraft",
         "versionId": a.version,
         "name": "CalvosCraft",
-        "summary": "Voz, gestos, mapa y buen rendimiento para jugar en calvos.gg",
+        "summary": "Voz, gestos, mapa y buen rendimiento para jugar en minecraft.calvos.gg",
         "files": [
             {
                 "path": "mods/" + m["archivo"],
