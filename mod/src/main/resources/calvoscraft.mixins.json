@@ -35,6 +35,8 @@
     "FireBlockMixin",
     "FishingHookMixin",
     "FlowingFluidMixin",
+    "GraveModelHandlerMixin",
+    "ItemDisplayElementMixin",
     "ItemEntityMixin",
     "LavaFluidMixin",
     "LevelMixin",

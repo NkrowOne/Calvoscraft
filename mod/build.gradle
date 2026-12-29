@@ -32,6 +32,8 @@ dependencies {
     // Los mismos archivos que lleva el modpack (mods/mods.lock.json).
     compileOnly "maven.modrinth:emotecraft:${project.emotecraft_version}"
     compileOnly "maven.modrinth:player-animation-library:${project.player_animation_version}"
+    compileOnly "maven.modrinth:universal-graves:${project.graves_version}"
+    compileOnly "maven.modrinth:jade:${project.jade_version}"
     // La lleva dentro Solstice, que escribe el chat.
     compileOnly "eu.pb4:placeholder-api:3.2.0+26.3"
     // El mismo archivo que lleva el servidor (mods/mods.lock.json), y dentro de él, lo que usa su interfaz.
