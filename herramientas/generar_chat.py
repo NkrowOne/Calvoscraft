@@ -29,7 +29,7 @@ VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedi
 # Los de juego/Caprichos.java, con el mismo color.
 TITULO = {
     "billar": ("Bola de billar", 0x8FD3FF), "frente": ("Frente infinita", 0xFFB27A), "champu": ("Sin champú", 0x8CF0C0),
-    "bolsillo": ("Bolsillo roto", 0xFFD66E), "brillo": ("Brillo propio", 0xFFF3B0), "leyenda": ("Leyenda calva", 0xE0A6FF),
+    "bolsillo": ("Bolsillo roto", 0xFFD66E), "brillo": ("Brillo propio", 0xFFF3B0), "leyenda": ("Leyenda calva", 0xE0A6FF), "pelon": ("Pelón", 0xFFC93C),
 }
 
 

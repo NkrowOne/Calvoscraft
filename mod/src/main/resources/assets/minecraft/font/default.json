@@ -144,6 +144,15 @@
       "chars": [
         "\ue065"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_pelon.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue066"
+      ]
     }
   ]
 }
