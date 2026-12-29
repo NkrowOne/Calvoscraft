@@ -40,6 +40,7 @@ public final class Ventanas {
 	static final Identifier ENTRAR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entrar");
 	static final Identifier SALIR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "salir");
 	static final Identifier AMIGO = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "amigo");
+	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
 
 	private Ventanas() {
 	}
@@ -108,15 +109,18 @@ public final class Ventanas {
 	}
 
 	static void bienvenida(ServerPlayer j) {
+		List<ActionButton> botones = new ArrayList<>(List.of(
+			boton("&a&lReclamar mi parcela", null, 210, orden("/parcela")),
+			boton("&b&lVisitar la ciudad", "&7La plaza, Ivy y la noria", 210, null),
+			boton("&6&lExplorar el mundo", "&7Un lugar aleatorio · Hay combates entre jugadores", 210, orden("/salvaje"))
+		));
+		if (Modpack.de(j) == Modpack.Estado.NO) {
+			botones.add(boton("&fDescargar CalvosCraft Launcher", LAUNCHER, 210, enlace(CalvosEnlaces.MODPACK)));
+		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
 			cuerpo("&fTu parcela es &agratuita&f y en ella construyes en &amodo creativo&f. Fuera de la muralla &chay PvP&f."), List.of(),
-			List.of(
-				boton("&a&lReclamar mi parcela", null, 210, orden("/parcela")),
-				boton("&b&lVisitar la ciudad", "&7La plaza, Ivy y la noria", 210, null),
-				boton("&6&lExplorar el mundo", "&7Un lugar aleatorio · Hay combates entre jugadores", 210, orden("/salvaje"))
-			),
-			null, 1
+			botones, null, 1
 		);
 	}
 
@@ -136,7 +140,7 @@ public final class Ventanas {
 				boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)),
 				switch (Modpack.de(j)) {
 					case VIEJO -> boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.MODPACK));
-					case NO -> boton("&aInstalar modpack", "&7Voz, mapa y gestos. Es opcional", 150, enlace(CalvosEnlaces.MODPACK));
+					case NO -> boton("&aCalvosCraft Launcher", LAUNCHER, 150, enlace(CalvosEnlaces.MODPACK));
 					default -> boton("&fWeb", "&7calvos.gg", 150, enlace(CalvosEnlaces.WEB));
 				}
 			)
