@@ -263,6 +263,11 @@ h1 em { font-style: normal; color: var(--oro); }
 .d-jugar { grid-auto-flow: column; background: var(--cesped-claro); }
 .d-jugar span { padding: .55rem 1.1rem .75rem; background: var(--oro); border: 3px solid var(--tinta); box-shadow: inset 0 -.28rem 0 #d9950f; }
 .nota { margin-top: 1.2rem; max-width: 46rem; }
+#i-launcher .principal > p { margin-top: .7rem; }
+.otras { margin-top: 1.4rem; }
+.otras + .detalles { margin-top: 0; }
+.otras[open] { padding-bottom: 1.4rem; }
+.otras .instalar { margin-top: .8rem; }
 .detalles { margin-top: 1.4rem; }
 details { border-top: 2px solid #4b5aa8; padding-block: .2rem; }
 summary { cursor: pointer; font-weight: 800; padding-block: .6rem; width: max-content; max-width: 100%; }
