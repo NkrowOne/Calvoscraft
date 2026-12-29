@@ -1,7 +1,9 @@
 package gg.calvos.craft.juego;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -25,25 +27,39 @@ public final class Encargos {
 	private static final int CADA = 40;
 
 	/** @param cuenta total de toda la vida del jugador; lo del día es lo que ha subido desde que empezó */
-	record Encargo(String que, int cuanto, String unidad, ToIntFunction<ServerPlayer> cuenta) {
+	record Encargo(String que, int cuanto, String unidad, ToIntFunction<ServerPlayer> cuenta, Predicate<Block> pica) {
+		Encargo(String que, int cuanto, String unidad, ToIntFunction<ServerPlayer> cuenta) {
+			this(que, cuanto, unidad, cuenta, b -> false);
+		}
+
+		/** Uno de picar: no valen los bloques que ha puesto un jugador (ver Rehechos). */
+		static Encargo picar(String que, int cuanto, Predicate<Block> cuales) {
+			List<Block> l = new ArrayList<>();
+			return new Encargo(que, cuanto, "", j -> {
+				if (l.isEmpty()) {
+					BuiltInRegistries.BLOCK.stream().filter(cuales).forEach(l::add);
+				}
+				return l.stream().mapToInt(b -> picado(j, b)).sum();
+			}, cuales);
+		}
 	}
 
 	private static final List<Encargo> LISTA = List.of(
 		new Encargo("Derrota a 5 creepers", 5, "", matados(EntityTypes.CREEPER)),
-		new Encargo("Tala 48 troncos", 48, "", picados(BlockTags.LOGS)),
+		Encargo.picar("Tala 48 troncos", 48, de(BlockTags.LOGS)),
 		new Encargo("Pesca 6 peces", 6, "", propia(Stats.FISH_CAUGHT)),
-		new Encargo("Extrae 24 menas de hierro", 24, "", picados(BlockTags.IRON_ORES)),
+		Encargo.picar("Extrae 24 menas de hierro", 24, de(BlockTags.IRON_ORES)),
 		new Encargo("Camina 2 km", 2000, " m", j -> metros(j, Stats.WALK_ONE_CM) + metros(j, Stats.SPRINT_ONE_CM)),
 		new Encargo("Derrota a 12 zombis", 12, "", matados(EntityTypes.ZOMBIE)),
 		new Encargo("Cría 6 animales", 6, "", propia(Stats.ANIMALS_BRED)),
-		new Encargo("Extrae 32 menas de carbón", 32, "", j -> picado(j, Blocks.COAL_ORE) + picado(j, Blocks.DEEPSLATE_COAL_ORE)),
+		Encargo.picar("Extrae 32 menas de carbón", 32, b -> b == Blocks.COAL_ORE || b == Blocks.DEEPSLATE_COAL_ORE),
 		new Encargo("Navega 1 km en barca", 1000, " m", j -> metros(j, Stats.BOAT_ONE_CM)),
 		new Encargo("Cosecha 40 plantas de trigo", 40, "", j -> picado(j, Blocks.WHEAT)),
 		new Encargo("Derrota a 8 esqueletos", 8, "", matados(EntityTypes.SKELETON)),
 		new Encargo("Hornea 24 panes", 24, "", j -> j.getStats().getValue(Stats.ITEM_CRAFTED, Items.BREAD)),
-		new Encargo("Extrae 3 menas de diamante", 3, "", j -> picado(j, Blocks.DIAMOND_ORE) + picado(j, Blocks.DEEPSLATE_DIAMOND_ORE)),
+		Encargo.picar("Extrae 3 menas de diamante", 3, b -> b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE),
 		new Encargo("Comercia 5 veces con aldeanos", 5, "", propia(Stats.TRADED_WITH_VILLAGER)),
-		new Encargo("Extrae 16 menas de oro", 16, "", picados(BlockTags.GOLD_ORES)),
+		Encargo.picar("Extrae 16 menas de oro", 16, de(BlockTags.GOLD_ORES)),
 		new Encargo("Derrota a 8 arañas", 8, "", matados(EntityTypes.SPIDER)),
 		new Encargo("Planta 16 árboles", 16, "", Encargos::plantados)
 	);
@@ -70,14 +86,21 @@ public final class Encargos {
 		return j.getStats().getValue(Stats.BLOCK_MINED, b);
 	}
 
-	private static ToIntFunction<ServerPlayer> picados(TagKey<Block> grupo) {
-		return j -> {
-			int n = 0;
-			for (var b : BuiltInRegistries.BLOCK.getTagOrEmpty(grupo)) {
-				n += picado(j, b.value());
-			}
-			return n;
-		};
+	private static Predicate<Block> de(TagKey<Block> grupo) {
+		return b -> b.defaultBlockState().is(grupo);
+	}
+
+	/** Si algún encargo consiste en picarlo. */
+	static boolean pica(Block b) {
+		return LISTA.stream().anyMatch(e -> e.pica.test(b));
+	}
+
+	/** Ha picado un bloque que había puesto un jugador: la estadística sube, pero el encargo no. */
+	static void rehecho(ServerPlayer j, Block b) {
+		if (hoy().pica.test(b)) {
+			empezar(j);
+			Parcelas.cambiar(j.getUUID(), c -> c.encargoBase++);
+		}
 	}
 
 	static int plantados(ServerPlayer j) {
@@ -138,6 +161,7 @@ public final class Encargos {
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.encargoCobrado = true;
 			c.monedas += PAGA;
+			Parcelas.anotar("Encargo de Ivy", PAGA);
 		});
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		Mercado.asentar(j);

@@ -1,5 +1,6 @@
 package gg.calvos.craft;
 
+import gg.calvos.craft.ciudad.GranCalva;
 import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
@@ -23,6 +24,8 @@ import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Rehechos;
+import gg.calvos.craft.juego.Rotulos;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.Viajes;
@@ -79,6 +82,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Muebles.registrar();
 		BaulMorado.registrar();
 		Entradas.registrar();
+		GranCalva.registrar();
+		Rehechos.registrar();
+		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
+			Rotulos.registrar();
+		}
 		Vida.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
@@ -86,6 +94,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Obra.registrar();
 		Baul.registrar();
 		Discord.registrar();
+		Copias.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		Calvomatica.registrar();

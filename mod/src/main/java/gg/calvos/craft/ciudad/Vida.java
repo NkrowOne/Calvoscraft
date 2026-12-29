@@ -49,7 +49,7 @@ public final class Vida {
 	private static final int NEGRO = 0xF0101114;
 	private static final Brightness LUZ = new Brightness(15, 15);
 
-	private static final class Pieza {
+	static final class Pieza {
 		final double x;
 		final double y;
 		final double z;
@@ -123,6 +123,7 @@ public final class Vida {
 		JsonObject maquina = Boceto.DATOS.getAsJsonObject("calvomatica");
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
 		texto(nivel, mx - 4, my + 15, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
+		GranCalva.preparar(nivel);
 		avioneta(nivel);
 		animales(nivel);
 	}
@@ -134,7 +135,7 @@ public final class Vida {
 		nivel.addFreshEntity(e);
 	}
 
-	private static Pieza poner(double x, double y, double z, Supplier<Entity> crear) {
+	static Pieza poner(double x, double y, double z, Supplier<Entity> crear) {
 		Pieza p = new Pieza(x, y, z, crear);
 		PIEZAS.add(p);
 		return p;

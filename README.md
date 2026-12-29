@@ -84,13 +84,19 @@ Nunca borres `/data/mods` ni `/data/config/floodgate`: ahí están los permisos 
 
 ### Copias de seguridad
 
-Antes de aplicar cada versión nueva, el arranque guarda todo el volumen en `/data/copias`, con el juego cerrado. Se conservan las 3 últimas copias y la primera de cada uno de los 5 últimos días con copias. Si no hay espacio, se avisa en el registro y el servidor arranca sin hacerla.
+Hay dos clases, las dos automáticas:
+
+- **Periódicas**, con el juego en marcha: cada hora, si ha entrado alguien desde la anterior, en `/data/copias/horas`. Solo ocupan lo que ha cambiado. Se conservan las 12 últimas y la última de cada uno de los 7 últimos días con copias, hasta un máximo de 10 GB entre todas. `COPIAS_MINUTOS` cambia cada cuánto se hacen (`0` las desactiva) y `COPIAS_MAX_MB`, el máximo.
+- **Antes de aplicar cada versión nueva**, con el juego cerrado: todo el volumen, en `/data/copias`. Se conservan las 3 últimas y la primera de cada uno de los 5 últimos días con copias.
+
+Si falta espacio en el disco, se eliminan primero las periódicas más antiguas. Si ni así cabe la nueva, no se hace y se avisa en el registro.
 
 Desde la terminal del contenedor:
 
 ```bash
 restaurar                          # enseña las copias que hay
 restaurar 2026-12-29_190552.tar    # cierra el juego, aplica esa copia y lo abre
+restaurar 2026-12-29_201500        # lo mismo, con una copia periódica
 ```
 
 Restaurar devuelve todo el servidor a ese momento, no solo una parcela. Lo que había antes queda en `/data/antes-de-restaurar`.

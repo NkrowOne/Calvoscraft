@@ -9,13 +9,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -27,7 +30,13 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
  * Cofre personal al que se llega desde cualquier punto de la ciudad, para dejar cosas de supervivencia a salvo: en los cofres de las parcelas podría haber objetos creados.
@@ -35,7 +44,8 @@ import net.minecraft.world.item.ItemStack;
  * Va en el archivo del jugador, junto a su inventario: así un apagón no puede duplicar ni perder nada entre los dos.
  */
 public final class Baul extends SimpleContainer {
-	private static final int HUECOS = 54;
+	/** Los que tiene quien lo amplía, en páginas; los demás usan solo los {@link #NORMAL} primeros. */
+	private static final int HUECOS = 108, NORMAL = 54, PAGINA = 36;
 
 	private record Datos(List<ItemStackWithSlot> objetos, List<ItemStack> pendientes) {
 		static final Codec<Datos> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -52,6 +62,7 @@ public final class Baul extends SimpleContainer {
 
 	/** Lo que no cabe: va entrando según queda sitio. */
 	private final List<ItemStack> pendientes = new ArrayList<>();
+	private int usables = NORMAL;
 
 	private Baul() {
 		super(HUECOS);
@@ -93,7 +104,31 @@ public final class Baul extends SimpleContainer {
 	}
 
 	private static Baul de(ServerPlayer j) {
-		return j.getAttachedOrCreate(TIPO);
+		Baul b = j.getAttachedOrCreate(TIPO);
+		b.usables = Parcelas.cuenta(j.getUUID()).baul ? HUECOS : NORMAL;
+		return b;
+	}
+
+	/** Al guardar algo se rellena solo hasta donde llega el suyo. */
+	@Override
+	public ItemStack addItem(ItemStack que) {
+		ItemStack resto = que.copy();
+		for (boolean juntar : new boolean[] {true, false}) {
+			for (int i = 0; i < this.usables && !resto.isEmpty(); i++) {
+				ItemStack hay = this.getItem(i);
+				if (juntar && ItemStack.isSameItemSameComponents(hay, resto)) {
+					int n = Math.min(resto.getCount(), this.getMaxStackSize(hay) - hay.getCount());
+					if (n > 0) {
+						hay.grow(n);
+						resto.shrink(n);
+					}
+				} else if (!juntar && hay.isEmpty()) {
+					this.setItem(i, resto.copyAndClear());
+				}
+			}
+		}
+		this.setChanged();
+		return resto;
 	}
 
 	/** Si ha recibido algo mientras construía, para contárselo una vez al salir. */
@@ -125,7 +160,8 @@ public final class Baul extends SimpleContainer {
 		b.rellenar();
 		int faltan = b.pendientes.size();
 		Component titulo = Texto.de(faltan == 0 ? "&0Tu baúl" : "&0Tu baúl &8· Quedan " + faltan + " por entrar");
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> ChestMenu.sixRows(id, inventario, b), titulo));
+		j.openMenu(b.usables == NORMAL ? new SimpleMenuProvider((id, inventario, quien) -> ChestMenu.sixRows(id, inventario, b), titulo)
+			: new SimpleMenuProvider((id, inventario, quien) -> new Paginas(id, inventario, j, b), Paginas.titulo(0, faltan)));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
 	}
 
@@ -169,6 +205,149 @@ public final class Baul extends SimpleContainer {
 			PREMIADOS.add(j.getUUID());
 		} else {
 			j.getInventory().placeItemBackInInventory(premio, Prediction.SERVER_ONLY);
+		}
+	}
+
+	/** Lo que enseña el cofre del ampliado: una página y, debajo, una fila de botones. */
+	private static final class Hoja extends SimpleContainer {
+		private final Baul baul;
+		private int pagina;
+
+		Hoja(Baul baul) {
+			super(PAGINA + 9);
+			this.baul = baul;
+		}
+
+		@Override
+		public ItemStack getItem(int i) {
+			return i < PAGINA ? this.baul.getItem(this.pagina * PAGINA + i) : super.getItem(i);
+		}
+
+		@Override
+		public ItemStack removeItem(int i, int n) {
+			return i < PAGINA ? this.baul.removeItem(this.pagina * PAGINA + i, n) : ItemStack.EMPTY;
+		}
+
+		@Override
+		public ItemStack removeItemNoUpdate(int i) {
+			return i < PAGINA ? this.baul.removeItemNoUpdate(this.pagina * PAGINA + i) : ItemStack.EMPTY;
+		}
+
+		@Override
+		public void setItem(int i, ItemStack que) {
+			if (i < PAGINA) {
+				this.baul.setItem(this.pagina * PAGINA + i, que);
+			} else {
+				super.setItem(i, que);
+			}
+		}
+
+		@Override
+		public boolean stillValid(Player j) {
+			return this.baul.stillValid(j);
+		}
+	}
+
+	private static final class Paginas extends ChestMenu {
+		private static final int CUANTAS = HUECOS / PAGINA, PRIMERO = PAGINA + 3, GUARDAR = PAGINA + 8;
+		private final ServerPlayer jugador;
+		private final Hoja hoja;
+
+		Paginas(int id, Inventory inventario, ServerPlayer j, Baul b) {
+			this(id, inventario, j, new Hoja(b));
+		}
+
+		private Paginas(int id, Inventory inventario, ServerPlayer j, Hoja hoja) {
+			super(MenuType.GENERIC_9x5, id, inventario, hoja, 5);
+			this.jugador = j;
+			this.hoja = hoja;
+			this.botones();
+		}
+
+		static Component titulo(int pagina, int faltan) {
+			return Texto.de("&0Tu baúl &8· Página " + (pagina + 1) + " de " + CUANTAS + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
+		}
+
+		private void botones() {
+			ItemStack hueco = new ItemStack(Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY));
+			hueco.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
+			for (int i = PAGINA; i < PAGINA + 9; i++) {
+				this.hoja.setItem(i, hueco.copy());
+			}
+			for (int p = 0; p < CUANTAS; p++) {
+				boolean esta = p == this.hoja.pagina;
+				ItemStack i = Botonera.icono(esta ? Items.MAP : Items.PAPER, esta ? "&ePágina " + (p + 1) + " &7(la que ves)" : "&fPágina " + (p + 1), "&7Objetos: &f" + this.ocupados(p) + " de " + PAGINA);
+				i.setCount(p + 1);
+				i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, esta);
+				this.hoja.setItem(PRIMERO + p, i);
+			}
+			this.hoja.setItem(GUARDAR, Botonera.icono(Items.HOPPER, "&aGuardar todo", "&7Pasa al baúl todo lo que llevas encima"));
+		}
+
+		private int ocupados(int pagina) {
+			return (int) IntStream.range(pagina * PAGINA, (pagina + 1) * PAGINA).filter(i -> !this.hoja.baul.getItem(i).isEmpty()).count();
+		}
+
+		private static boolean boton(int hueco) {
+			return hueco >= PAGINA && hueco < PAGINA + 9;
+		}
+
+		@Override
+		public void clicked(int hueco, int raton, ContainerInput tipo, Player quien) {
+			if (!boton(hueco)) {
+				super.clicked(hueco, raton, tipo, quien);
+				this.botones();
+				return;
+			}
+			int p = hueco - PRIMERO;
+			if (tipo == ContainerInput.PICKUP && this.getCarried().isEmpty()) {
+				if (p >= 0 && p < CUANTAS && p != this.hoja.pagina) {
+					this.hoja.pagina = p;
+					this.botones();
+					this.jugador.connection.send(new ClientboundOpenScreenPacket(this.containerId, this.getType(), titulo(p, this.hoja.baul.pendientes.size())));
+				} else if (hueco == GUARDAR) {
+					guardar(this.jugador);
+					return;
+				}
+			}
+			this.sendAllDataToRemote();
+		}
+
+		@Override
+		public boolean canDragTo(Slot s) {
+			return !boton(s.index);
+		}
+
+		@Override
+		public boolean canTakeItemForPickAll(ItemStack que, Slot s) {
+			return !boton(s.index);
+		}
+
+		/** Con mayúsculas: del baúl al inventario y, al revés, primero a la página que se ve y después a las demás. */
+		@Override
+		public ItemStack quickMoveStack(Player quien, int hueco) {
+			Slot s = this.slots.get(hueco);
+			if (boton(hueco) || !s.hasItem()) {
+				return ItemStack.EMPTY;
+			}
+			ItemStack que = s.getItem();
+			ItemStack antes = que.copy();
+			if (hueco < PAGINA) {
+				if (!this.moveItemStackTo(que, PAGINA + 9, this.slots.size(), true)) {
+					return ItemStack.EMPTY;
+				}
+			} else {
+				this.moveItemStackTo(que, 0, PAGINA, false);
+				if (!que.isEmpty()) {
+					que = this.hoja.baul.addItem(que);
+				}
+				if (que.getCount() == antes.getCount()) {
+					return ItemStack.EMPTY;
+				}
+			}
+			s.setByPlayer(que.isEmpty() ? ItemStack.EMPTY : que);
+			// Ya está todo movido: repetirlo no haría nada más.
+			return ItemStack.EMPTY;
 		}
 	}
 }

@@ -64,6 +64,7 @@ class Foto:
         while "parent" in modelo:
             modelo = json.loads((RES / f"models/{modelo['parent'].split(':')[1]}.json").read_text())
             texturas = modelo["textures"] | texturas
+        laminas = {k: np.asarray(Image.open(RES / f"textures/{v.split(':')[1]}.png").convert("RGBA")).astype(float) for k, v in texturas.items()}
         for e in modelo["elements"]:
             matriz, centro = np.eye(3), np.zeros(3)
             if "rotation" in e:
@@ -71,7 +72,7 @@ class Foto:
                 centro = np.array(r["origin"])
                 matriz = giro("z", math.radians(r["z"])) @ giro("y", math.radians(r["y"])) @ giro("x", math.radians(r["x"]))
             for nombre, c in e["faces"].items():
-                im = np.asarray(Image.open(RES / f"textures/{texturas[c['texture'][1:]].split(':')[1]}.png").convert("RGBA")).astype(float)
+                im = laminas[c["texture"][1:]]
                 if c["texture"] == "#cara":
                     im = im[:im.shape[1]]  # el primer fotograma: con los ojos abiertos
                 self.cara(nombre, e["from"], e["to"], im, [q / 16 for q in c["uv"]], matriz, centro, sitio, tamano)

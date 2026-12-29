@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Los menús de las misiones: el de cada vecino y la libreta que las reúne todas. El dibujo sale de herramientas/generar_menu_misiones.py. */
 final class MenuMisiones {
-	private static final Lamina LAMINA = new Lamina("menu_misiones.json", "misiones");
-	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, APAGADO = 0x66779F, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608, SALUDO = 0xEFF4FF;
+	static final Lamina LAMINA = new Lamina("menu_misiones.json", "misiones");
+	static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, APAGADO = 0x66779F, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608, SALUDO = 0xEFF4FF;
 	/** Hasta dónde llega la voz: más lejos solo se consulta. */
 	private static final double A_MANO = 7;
 	private static final String[] MODOS = {"solo cuando hay cambios", "siempre", "nunca"};
@@ -49,11 +49,11 @@ final class MenuMisiones {
 		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), Libreta.titulo(j)));
 	}
 
-	private static String arte(String clave) {
+	static String arte(String clave) {
 		return LAMINA.datos.get(clave).getAsString();
 	}
 
-	private static MutableComponent cabecera(ServerPlayer j, int tinte, int x, String frase) {
+	static MutableComponent cabecera(ServerPlayer j, int tinte, int x, String frase) {
 		String monedas = String.valueOf(Parcelas.cuenta(j.getUUID()).monedas);
 		MutableComponent t = Component.empty()
 			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cabecera"), tinte)).append(LAMINA.pieza(arte("monedero")))

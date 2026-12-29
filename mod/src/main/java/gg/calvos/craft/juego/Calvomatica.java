@@ -155,7 +155,7 @@ public final class Calvomatica {
 		UUID id = j.getUUID();
 		if (Parcelas.cuenta(id).fichas > 0) {
 			Parcelas.cambiar(id, c -> c.fichas--);
-		} else if (!Parcelas.pagar(id, PRECIO)) {
+		} else if (!Parcelas.pagar(id, PRECIO, "Calvomática")) {
 			return;
 		}
 		Premios.Premio p = Premios.sacar(j.getRandom(), Parcelas.cuenta(id).sinOro + 1 >= SEGURO);
@@ -204,6 +204,7 @@ public final class Calvomatica {
 		String resto = "";
 		if (p.aura() != null) {
 			if (Parcelas.cuenta(id).auras.contains(p.aura().clave())) {
+				Parcelas.anotar("Premios de la Calvomática", p.rareza().repetido);
 				Parcelas.cambiar(id, c -> c.monedas += p.rareza().repetido);
 				resto = " &7(repetida: +" + p.rareza().repetido + " monedas)";
 			} else {
@@ -213,9 +214,11 @@ public final class Calvomatica {
 				});
 			}
 		} else if (p.monedas() > 0) {
+			Parcelas.anotar("Premios de la Calvomática", p.monedas());
 			Parcelas.cambiar(id, c -> c.monedas += p.monedas());
 		} else {
 			Baul.entregar(t.jugador, p.icono().get());
+			Mercado.asentar(t.jugador);
 		}
 		t.jugador.sendSystemMessage(
 			Texto.aviso("&fHas obtenido " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton("&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))
