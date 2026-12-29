@@ -158,8 +158,8 @@ public final class Bienvenida {
 			x.diaModpack = Economia.hoy();
 		});
 		boolean viejo = estado == Modpack.Estado.VIEJO;
-		j.sendSystemMessage(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&fEl modpack añade voz, mapa y gestos. ")
-			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Instalar modpack]", CalvosEnlaces.MODPACK)));
+		j.sendSystemMessage(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&b&lCalvosCraft Launcher&f: voz, mapa, gestos e inicio de sesión automático. ")
+			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Descargar]", CalvosEnlaces.MODPACK)));
 		return true;
 	}
 
