@@ -41,7 +41,7 @@
   ],
   "fin": ["Brillito dice que le caes bien. En realidad ha dicho «pip», pero ya lo entiendo."],
   "celebra": ["¡Aquí tienes, {n}! Mañana te espero con otro.", "¡Que lo disfrutes, {n}! Vuelve mañana para empezar una racha.", "¡Todo tuyo! Brillito, ¡confeti!"],
-  "celebraRacha": ["¡{racha} días seguidos, {n}! Brillito te dedica una vuelta de honor.", "¡Ya son {racha} días de racha! Sigue así, que el premio de la semana está cerca."],
+  "celebraRacha": ["¡{racha} días seguidos, {n}! Brillito te dedica una vuelta de honor.", "¡Ya son {racha} días de racha! Recuerda: cada siete hay premio especial."],
   "celebraSemana": ["¡Otra semana completa, {n}! {racha} días seguidos merecen el premio especial."],
   "celebraMes": ["¡{racha} días seguidos! {n}, esto lo consigue muy poca gente. Enhorabuena de corazón."],
   "despierta": ["¡Uy, {n}! Me has pillado con los ojos cerrados. ¿En qué te ayudo?"]
