@@ -1,0 +1,44 @@
+{
+ "dura": 1.3716,
+ "antes": 1,
+ "ordenes": [
+  "gamerule advance_time false",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "time set 1600"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    104,
+    82,
+    -270
+   ],
+   "mira": [
+    124.5,
+    78,
+    -290
+   ],
+   "fov": 64
+  },
+  {
+   "t": 1.3716,
+   "p": [
+    112,
+    79,
+    -268
+   ],
+   "mira": [
+    124.5,
+    78,
+    -290
+   ],
+   "fov": 60
+  }
+ ]
+}

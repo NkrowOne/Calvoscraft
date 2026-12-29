@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "rodaje",
+  "version": "1.0.0",
+  "name": "Rodaje",
+  "description": "Cámara de cine, actores y grabación fotograma a fotograma para los vídeos de CalvosCraft. No va en el servidor ni en el modpack.",
+  "environment": "*",
+  "entrypoints": { "server": ["rodaje.servidor.Estudio"], "client": ["rodaje.cliente.Director"] },
+  "mixins": ["rodaje.mixins.json"],
+  "depends": { "minecraft": "~26.3", "fabric-api": "*" }
+}
