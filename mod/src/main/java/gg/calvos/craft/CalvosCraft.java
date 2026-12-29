@@ -29,6 +29,7 @@ import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
+import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
@@ -121,6 +122,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Obra.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);
+			Voz.tick(s);
 			Bienvenida.tick(s);
 			Vistas.tick(s);
 			Vida.tick(s.overworld());
@@ -142,6 +144,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bienvenida.salir(j);
 			Calvomatica.cerrar(j.getUUID());
 			Acceso.olvidar(j.getUUID());
+			Voz.olvidar(j.getUUID());
 			Portales.olvidar(j.getUUID());
 		});
 	}

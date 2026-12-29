@@ -1,8 +1,12 @@
 package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Obra;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,6 +19,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
+	@WrapMethod(method = "hurtServer")
+	private boolean calvoscraft$golpe(ServerLevel nivel, DamageSource fuente, float dano, Operation<Boolean> original) {
+		return Obra.actuando((LivingEntity) (Object) this, () -> original.call(nivel, fuente, dano));
+	}
+
 	/** Desde una parcela no se regalan pociones de modo creativo a quien va a salir a combatir. */
 	@Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinRegalos(MobEffectInstance efecto, Entity origen, CallbackInfoReturnable<Boolean> cir) {
