@@ -113,7 +113,7 @@ senda_ = (de_paseo[entero] | hay_media) & libre_ & ~es_parcela & (~mojado | tabl
 senda_ &= D > 44.6
 (a, b), (c, d) = idx(NORIA[0] - 14, NORIA[1] - 11), idx(NORIA[0] + 15, NORIA[1] + 8)
 senda_[a:c, b:d] = False
-(a, b), (c, d) = idx(-26, ZN - 3), idx(26, 138)  # el gran túnel ya está nivelado
+(a, b), (c, d) = idx(-26, ZN - 5), idx(26, 138)  # el gran túnel ya está nivelado
 senda_[a:c, b:d] = False
 nueva = altura_.copy()
 # Un umbral un bloque más alto que la calle baja medio, y lo mismo la fila de detrás: queda un peldaño en cada una.

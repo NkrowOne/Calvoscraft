@@ -294,6 +294,37 @@ for z in range(ZS + 1, 138):
                 L.pon(x, y1 + 1, z, pz.mezcla(rng, SETO) + HOJA)
             SUELO[idx(x, z)] = y1
         ocupado[idx(x, z)] = True
+# --- Terraza del norte: un mirador llano sobre el lago delante de la portada, igual a los dos lados del puente --------------------------
+for x in range(-15, 15):
+    a = abs(x + 0.5)
+    if a < 5:
+        continue
+    for z in range(ZN - 5, ZN):
+        hondo = next((y for y in range(P, P - 9, -1) if L.ver(x, y, z).split("[")[0] in ("stone", "dirt", "sand", "gravel", "clay")), P - 6)
+        for y in range(P + 1, P + 9):
+            L.pon(x, y, z, "air")
+        for y in range(hondo, P):
+            L.pon(x, y, z, "stone_bricks")
+        filo = z == ZN - 5 or a > 14
+        L.pon(x, P, z, "polished_deepslate" if filo or a < 6 else "smooth_stone" if (x // 2 + z // 2) % 2 else "polished_andesite")
+        SUELO[idx(x, z)] = P
+        ocupado[idx(x, z)] = True
+        if a > 14:  # el muro de los lados sujeta la ladera
+            alto_l = max(P + 1, min(P + 4, s(x + (2 if x > 0 else -2), z)))
+            for y in range(P, alto_l + 1):
+                L.pon(x, y, z, "stone_bricks" if y < alto_l else "polished_andesite")
+            SUELO[idx(x, z)] = alto_l
+        elif z == ZN - 5:
+            L.pon(x, P + 1, z, "chiseled_quartz_block" if int(a) in (5, 9, 13) else "stone_brick_wall[east=low,west=low]")
+            if int(a) in (5, 9, 13):
+                L.pon(x, P + 2, z, "soul_lantern[hanging=false]")
+        elif z == ZN - 1 and 7 < a < 11:
+            L.pon(x, P + 1, z, pz.mezcla(rng, [("azalea_leaves", 2), ("flowering_azalea_leaves", 3)]) + "[persistent=true]")
+for x in (-6, 5):  # el pretil del puente llega a la terraza por los dos lados
+    for y in range(P - 4, P + 1):
+        L.si_libre(x, y, ZN - 6, "stone_bricks")
+    L.pon(x, P, ZN - 6, "stone_bricks")
+    L.pon(x, P + 1, ZN - 6, "stone_brick_wall[north=low,south=low]")
 # La ladera llega hasta la portada, sin zanja delante de los pilares, y la piedra de la cúpula no asoma entre la hierba.
 for x in list(range(-14, -7)) + list(range(7, 14)):
     alto_l = next(y for y in range(P + 9, P - 3, -1) if L.ver(x, y, ZS + 2).split("[")[0] == "moss_block")
@@ -316,3 +347,5 @@ for lado in (-1, 1):
     for v in (-5, 0, 5):
         for y in (P + 6, P + 13):
             L.si_libre(14 if lado > 0 else -15, y, ZT + v, "light[level=15]")
+    for x, y, v in ((16, P + 13, -2), (16, P + 13, 2), (16, P + 17, 0), (18, P + 16, -6), (18, P + 16, 6), (14, P + 4, -3), (14, P + 4, 3)):  # la cara y el escudo
+        L.si_libre(x if lado > 0 else -x - 1, y, ZT + v, "light[level=15]")
