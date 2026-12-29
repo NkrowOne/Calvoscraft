@@ -296,6 +296,7 @@ public final class Baul extends SimpleContainer {
 		public void clicked(int hueco, int raton, ContainerInput tipo, Player quien) {
 			if (!boton(hueco)) {
 				super.clicked(hueco, raton, tipo, quien);
+				this.botones();
 				return;
 			}
 			int p = hueco - PRIMERO;

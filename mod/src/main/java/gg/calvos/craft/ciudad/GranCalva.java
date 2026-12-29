@@ -76,7 +76,7 @@ public final class GranCalva {
 			centrar();
 			return placa;
 		});
-		Vida.poner(X, Y + 1.7, Z - 6.4, () -> cartel = letras(nivel, avance(), 1.05F, true));
+		Vida.poner(X, Y + 2.9, Z - 6.4, () -> cartel = letras(nivel, avance(), 1.05F, true));
 		Vida.poner(X, Y, Z, () -> new Adorno.Zona(nivel, 7, 3.4F, ETIQUETA));
 	}
 
