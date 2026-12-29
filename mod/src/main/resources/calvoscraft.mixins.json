@@ -43,7 +43,9 @@
     "PistonStructureResolverMixin",
     "PlayerAdvancementsMixin",
     "PlayerListAccessor",
+    "PlayerListMixin",
     "PolymerBlockUtilsMixin",
+    "PolymerImplUtilsMixin",
     "ProjectileMixin",
     "RandomStateMixin",
     "RecogerMixin",
@@ -57,6 +59,7 @@
     "SignBlockEntityMixin",
     "SmallFireballMixin",
     "ThrownEggMixin",
+    "StructureManagerMixin",
     "TicketStorageMixin",
     "TransportItemsBetweenContainersMixin"
   ],

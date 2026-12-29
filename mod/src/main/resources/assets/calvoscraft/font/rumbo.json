@@ -1,0 +1,13 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_rumbo.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e\ue40f"
+   ]
+  }
+ ]
+}

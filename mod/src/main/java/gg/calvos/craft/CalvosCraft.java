@@ -18,6 +18,7 @@ import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Mercado;
+import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
@@ -90,6 +91,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
+			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
@@ -108,6 +110,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Viajes.tick(s);
 			Salvaje.tick(s);
 			Encargos.tick(s);
+			Misiones.tick(s);
 			Zonas.tick(s);
 			Obra.tick(s);
 			Portales.tick(s);
@@ -129,6 +132,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Viajes.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
 			Noria.salir(j);
+			Misiones.salir(j);
 			Bienvenida.salir(j);
 			Calvomatica.cerrar(j.getUUID());
 			Acceso.olvidar(j.getUUID());
@@ -145,10 +149,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Bienvenida.crearLimbo(s);
 		Obras.preparar(s.overworld(), mundoNuevo);
 		Vida.preparar(s.overworld());
+		Misiones.comprobar();
 		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}
 		Discord.ivy("✅ CalvosCraft está en marcha: `minecraft.calvos.gg`");
-		LOG.info("CalvosCraft listo: {} parcelas", Plano.PARCELAS.size());
+		LOG.info("CalvosCraft listo: {} parcelas", Plano.PARCELAS.stream().filter(Plano::existe).count());
 	}
 }
