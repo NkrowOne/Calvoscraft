@@ -332,11 +332,6 @@ public final class Obra {
 		}
 	}
 
-	/** Que siga en supervivencia hasta que salga de la parcela, aunque se quede sin nada encima. */
-	static void quedarse(ServerPlayer j) {
-		EN_PAUSA.add(j.getUUID());
-	}
-
 	/** El comando /creativo. */
 	static void alternar(ServerPlayer j) {
 		Plano.Parcela p = activa(j) ? cerca(j) : cerca(j, zona -> Parcelas.puede(zona, j.getUUID()));

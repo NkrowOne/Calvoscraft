@@ -10,7 +10,6 @@ import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
 import gg.calvos.craft.juego.Calvomatica;
-import gg.calvos.craft.juego.Cofres;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Discord;
@@ -88,7 +87,6 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Calvomatica.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
-			Cofres.cargar(s);
 			mundoNuevo = Parcelas.cargar(s);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
@@ -96,7 +94,6 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Noria.desmontarTodos(s.overworld());
 			Calvomatica.cerrar(null);
 			Vaciado.terminar(s.overworld());
-			Cofres.cerrar();
 			Discord.ivy("🔧 El servidor se apaga");
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
@@ -111,7 +108,6 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Encargos.tick(s);
 			Zonas.tick(s);
 			Obra.tick(s);
-			Cofres.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);
 			Bienvenida.tick(s);
