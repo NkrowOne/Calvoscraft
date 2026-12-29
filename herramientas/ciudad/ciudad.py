@@ -897,6 +897,10 @@ interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18,
 eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})
 reservar(NORIA[0] - 14, NORIA[1] - 6, NORIA[0] + 14, NORIA[1] + 6)
+# Las patas y los pórticos son un modelo y no ocupan bloques: se guarda cómo queda su sitio para retirar después lo que los atraviese.
+(xn1, zn1), (xn2, zn2) = idx(NORIA[0] - 14, NORIA[1] - 11), idx(NORIA[0] + 15, NORIA[1] + 8)
+SITIO_NORIA = (slice(xn1, xn2), slice(None), slice(zn1, zn2))
+noria_sola = W[SITIO_NORIA].copy()
 
 # Laterales: cancha, parque infantil y chalés con piscina.
 (xc1, zc1, xc2, zc2), n = LATERALES[0], niveles_lat[0]
@@ -1046,6 +1050,9 @@ for _, x0, z0, lado, g in RECINTOS:
     piezas = [(-1, 3, "letras"), (0, 3, "pergola")] + [(i, 3, "techo") for i in (-2, 1)] + [(i, j, "poste") for i in (-3, 2) for j in range(4)]
     for i, j, pieza in piezas:
         L.si_libre(x + i, y + j, z, f"calvoscraft:entrada[pieza={pieza}]")
+# Ni ramas ni guirnaldas entre las patas de la noria.
+cruza = np.array([b.split("[")[0].endswith(("_leaves", "_log", "_wood", "chain", "lantern")) for b in L.paleta])
+W[SITIO_NORIA] = np.where(cruza[W[SITIO_NORIA]], noria_sola, W[SITIO_NORIA])
 L.conectar()
 # Las parcelas ya son de alguien: se copian tal y como están en el mundo creado.
 for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():

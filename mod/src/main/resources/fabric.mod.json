@@ -13,6 +13,9 @@
   "icon": "assets/calvoscraft/icon.png",
   "environment": "*",
   "entrypoints": {
+    "preLaunch": [
+      "gg.calvos.craft.red.PrepararGeyser"
+    ],
     "server": [
       "gg.calvos.craft.CalvosCraft"
     ],

@@ -27,7 +27,7 @@ public class Prueba implements ClientModInitializer {
   void hacer(Minecraft mc,String l){
     String[] p=l.split(" ",2); String a=p.length>1?p[1]:"";
     switch(p[0]){
-      case "conecta" -> { ServerData d=new ServerData("x",a,ServerData.Type.OTHER); d.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED); ConnectScreen.startConnecting(new TitleScreen(),mc,ServerAddress.parseString(a),d,false,null);}
+      case "conecta", "conectasin" -> { ServerData d=new ServerData("x",a,ServerData.Type.OTHER); d.setResourcePackStatus(l.startsWith("conectasin")?ServerData.ServerPackStatus.DISABLED:ServerData.ServerPackStatus.ENABLED); ConnectScreen.startConnecting(new TitleScreen(),mc,ServerAddress.parseString(a),d,false,null);}
       case "cmd" -> mc.player.connection.sendCommand(a);
       case "chat" -> mc.player.connection.sendChat(a);
       case "espera" -> espera=Integer.parseInt(a);
