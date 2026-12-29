@@ -43,7 +43,11 @@ processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
     // La versión del modpack: la huella de sus mods (la escribe herramientas/resolver_mods.py) y la de nuestro código de cliente.
-    def cliente = fileTree('src/main/java/gg/calvos/craft/cliente')
+    def mixins = new groovy.json.JsonSlurper().parse(file('src/main/resources/calvoscraft.mixins.json')).client
+    def cliente = fileTree('src/main/java/gg/calvos/craft') {
+        include 'cliente/**'
+        include mixins.collect { "mixin/${it}.java".toString() }
+    }
     inputs.files cliente
     filesMatching('calvoscraft/modpack.txt') {
         filter { mods ->
