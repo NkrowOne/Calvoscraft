@@ -3,13 +3,16 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -20,6 +23,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,10 +36,14 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 /** Sala de espera de quien aún no ha iniciado sesión, y recibimiento de quien ya está dentro. */
 public final class Bienvenida {
 	private static final Set<UUID> RECIBIDOS = new HashSet<>();
+	private static final Set<UUID> REANIMADOS = new HashSet<>();
 	private static final JsonObject ESPERA = Boceto.json("espera.json");
 
 	/** Lo que tarda en irse el logo. */
 	private static final int LOGO = 90;
+	/** Lo que se espera para lo que no corre prisa. */
+	private static final int LUEGO = 5 * 60 * 20;
+	private static final int SEMANA = 7;
 	private static final Map<UUID, Llegada> LLEGADAS = new HashMap<>();
 
 	private record Llegada(int cuando, boolean nuevo) {
@@ -106,31 +115,80 @@ public final class Bienvenida {
 
 	/** Cuando el logo ya se ha ido: una sola cosa, y solo si hace falta. */
 	private static void segundoPaso(ServerPlayer j, boolean nuevo) {
+		if (Boolean.getBoolean("calvoscraft.sinVolumen") && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+			j.sendSystemMessage(Texto.aviso("&c&lFalta el volumen /data. &fEl mundo se borrará en el próximo despliegue. Créalo en Skyway: Ajustes → Volúmenes."));
+		}
 		if (nuevo) {
 			Ventanas.bienvenida(j);
+			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
+		} else if (Combate.enCombate(j)) {
+			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
+		} else if (recordarModpack(j)) {
+			return;
 		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&d&lIvy &8» &ftengo tu regalo de hoy. ").append(Texto.boton("&6&l[Recoger]", "/menu", "&7Abrir el menú de Ivy")));
+			j.sendSystemMessage(Texto.de("&d&lIvy &7» &fTengo tu regalo de hoy. Pásate por la plaza."));
 		}
+	}
+
+	/** A quien le falta el modpack o lo lleva viejo: una línea con su botón, como mucho una vez por semana o por versión. */
+	private static boolean recordarModpack(ServerPlayer j) {
+		Modpack.Estado estado = Modpack.de(j);
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		if (estado == Modpack.Estado.AL_DIA || estado == Modpack.Estado.NO_PUEDE
+			|| Modpack.VERSION.equals(c.modpack) && Economia.hoy() - c.diaModpack < SEMANA) {
+			return false;
+		}
+		Parcelas.cambiar(j.getUUID(), x -> {
+			x.modpack = Modpack.VERSION;
+			x.diaModpack = Economia.hoy();
+		});
+		boolean viejo = estado == Modpack.Estado.VIEJO;
+		j.sendSystemMessage(Texto.aviso(viejo ? "&fHay modpack nuevo. " : "&fJuega con voz, mapa y gestos. ")
+			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Instalar modpack]", CalvosEnlaces.MODPACK)));
+		return true;
 	}
 
 	/** Da por hecho el progreso del pico inicial, que si no saltaría encima de la bienvenida. */
 	private static void estrenar(ServerPlayer j) {
 		AdvancementHolder a = CalvosCraft.servidor().getAdvancements().get(Identifier.withDefaultNamespace("story/upgrade_tools"));
 		if (a != null) {
-			a.value().criteria().keySet().forEach(c -> j.getAdvancements().award(a, c));
+			Logros.callar(j.getUUID(), () -> a.value().criteria().keySet().forEach(c -> j.getAdvancements().award(a, c)));
 			j.getAdvancements().flushDirty(j, false);
 		}
 	}
 
+	/** Quien se fue estando muerto vuelve muerto, y así no hay forma de pasar de la contraseña: se le reanima al entrar, como si hubiera reaparecido. */
+	public static void reanimar(ServerPlayer j) {
+		if (!j.isDeadOrDying()) {
+			return;
+		}
+		REANIMADOS.add(j.getUUID());
+		j.deathTime = 0;
+		j.setHealth(j.getMaxHealth());
+		j.removeAllEffects();
+		j.clearFire();
+		j.getFoodData().setFoodLevel(20);
+		j.getFoodData().setSaturation(5);
+		j.setExperienceLevels(0);
+		j.setExperiencePoints(0);
+		j.setPose(Pose.STANDING);
+	}
+
 	private static void recibir(ServerPlayer j) {
+		if (REANIMADOS.remove(j.getUUID())) {
+			alSpawn(j);
+			Viajes.renacer(j);
+		}
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fOtra vez por aquí, &b" + nombre)));
-		j.connection.send(new ClientboundSetTitleTextPacket(Texto.logo()));
-		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa.
-		j.sendSystemMessage(Component.literal("§f§a§i§r§x§a§e§r§o"));
+		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));
+		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa. A los demás les dejaría una línea en blanco en el chat.
+		if (ServerPlayNetworking.getSendable(j).stream().anyMatch(canal -> canal.getNamespace().startsWith("xaero"))) {
+			j.sendSystemMessage(Component.literal("§f§a§i§r§x§a§e§r§o"));
+		}
 		if (nuevo) {
 			alSpawn(j);
 			for (ItemStack i : new ItemStack[] {

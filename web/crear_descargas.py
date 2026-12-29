@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Prepara la carpeta de descargas de la web.
+
+    python3 web/crear_descargas.py CARPETA
+
+CARPETA contiene el .mrpack de modpack/crear_mrpack.py y el instalador de instalador/construir.sh. A su lado deja:
+- el archivo de versión de Fabric, bajado de su web oficial;
+- instalador.json, lo que lee el instalador para saber qué poner y comprobarlo;
+- datos.json, lo que enseña la web.
+"""
+import hashlib
+import json
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+
+def ficha(archivo):
+    datos = archivo.read_bytes()
+    return {"archivo": archivo.name, "sha512": hashlib.sha512(datos).hexdigest(), "tamano": len(datos)}
+
+
+def unico(carpeta, patron):
+    hay = list(carpeta.glob(patron))
+    if len(hay) != 1:
+        sys.exit(f"Tiene que haber un solo {patron} en {carpeta}")
+    return hay[0]
+
+
+def main():
+    carpeta = Path(sys.argv[1])
+    paquete, programa = unico(carpeta, "*.mrpack"), unico(carpeta, "*.exe")
+    with zipfile.ZipFile(paquete) as z:
+        indice = json.loads(z.read("modrinth.index.json"))
+    juego, cargador = indice["dependencies"]["minecraft"], indice["dependencies"]["fabric-loader"]
+
+    pedido = urllib.request.Request(
+        f"https://meta.fabricmc.net/v2/versions/loader/{juego}/{cargador}/profile/json", headers={"User-Agent": "CalvosCraft-web"}
+    )
+    with urllib.request.urlopen(pedido, timeout=60) as r:
+        perfil = r.read()
+    fabric = carpeta / (json.loads(perfil)["id"] + ".json")
+    fabric.write_bytes(perfil)
+
+    # El instalador rechaza un formato que no conozca: si cambia algo de aquí que no entienda, hay que subir el número.
+    receta = {"formato": 1, "paquete": ficha(paquete), "fabric": ficha(fabric)}
+    (carpeta / "instalador.json").write_text(json.dumps(receta), encoding="utf-8")
+
+    datos = {
+        "minecraft": juego,
+        "version": indice["versionId"],
+        "paquete": paquete.name,
+        "mods": len(indice["files"]),
+        "megas": round(sum(f["fileSize"] for f in indice["files"]) / 1e6),
+        "instalador": programa.name,
+        "instalador_megas": round(programa.stat().st_size / 1e6),
+        "instalador_sha256": hashlib.sha256(programa.read_bytes()).hexdigest(),
+    }
+    (carpeta / "datos.json").write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
+    print(datos)
+
+
+if __name__ == "__main__":
+    main()

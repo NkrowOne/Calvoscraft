@@ -22,7 +22,7 @@
       "structory": "servidor", "mns-moogs-nether-structures": "servidor"
     },
     "decoración": {
-      "polydecorations": "servidor", "polydex": "servidor"
+      "polydecorations": "servidor", "tsa-decorations": "servidor", "polydex": "servidor"
     },
     "comodidad": {
       "solstice-essentials": "servidor", "universal-graves": "servidor", "fallingtree": "servidor"

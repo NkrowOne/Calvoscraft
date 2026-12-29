@@ -5,7 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Transformation;
-import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -14,6 +13,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.TagParser;
@@ -28,8 +29,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.Interaction;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -63,24 +62,9 @@ public final class Vida {
 		}
 	}
 
-	private static final class Paseante {
-		static final double PASO = 0.085;
-		final Pieza pieza;
-		final double[][] ruta;
-		double en;
-		int parado;
-
-		Paseante(Pieza pieza, double[][] ruta, double en) {
-			this.pieza = pieza;
-			this.ruta = ruta;
-			this.en = en;
-		}
-	}
-
 	private static final List<Pieza> PIEZAS = new ArrayList<>();
 	/** Las piezas de la avioneta: todas en el centro de la plaza, giran sobre sí mismas y el cliente las anima. */
 	private static final List<Pieza> GIROS = new ArrayList<>();
-	private static final List<Paseante> PASEANTES = new ArrayList<>();
 	private static final Set<Entity> PROPIAS = Collections.newSetFromMap(new IdentityHashMap<>());
 
 	private Vida() {
@@ -94,6 +78,9 @@ public final class Vida {
 			}
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((e, nivel) -> PROPIAS.remove(e));
+		Charla.registrar();
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> Charla.guardar());
+		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> Charla.olvidar(red.player.getUUID()));
 	}
 
 	// --- Creación ---------------------------------------------------------------------------------
@@ -106,10 +93,8 @@ public final class Vida {
 		Noria.preparar(Boceto.DATOS.getAsJsonArray("norias"));
 		PIEZAS.clear();
 		GIROS.clear();
-		PASEANTES.clear();
-		JsonObject ivy = Boceto.DATOS.getAsJsonObject("ivy");
-		poner(n(ivy, "x"), n(ivy, "y"), n(ivy, "z"), () -> Ivy.crear(nivel, (float) n(ivy, "giro")));
-		texto(nivel, n(ivy, "x"), n(ivy, "y") + 2.15, n(ivy, "z"), "&d&lIvy", 1.2F, null);
+		Vecinos.preparar(nivel);
+		Ivy.preparar(nivel, Boceto.DATOS.getAsJsonObject("ivy"));
 		velo(nivel, -1, "minecraft:light_blue_stained_glass", "&b&lTU PARCELA");
 		velo(nivel, 1, "minecraft:lime_stained_glass", "&a&lMUNDO SALVAJE");
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("neones")) {
@@ -118,17 +103,8 @@ public final class Vida {
 		}
 		JsonObject maquina = Boceto.DATOS.getAsJsonObject("calvomatica");
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
-		poner(mx - 2.2, my - 2, mz, () -> {
-			Interaction i = new Interaction(EntityTypes.INTERACTION, nivel);
-			i.setWidth(6.2F);
-			i.setHeight(5.5F);
-			i.setResponse(true);
-			i.addTag(Calvomatica.ETIQUETA);
-			return i;
-		});
 		texto(nivel, mx - 4, my + 15, mz, "&6&lLA CALVOMÁTICA", 3F, null);
 		avioneta(nivel);
-		paseos(nivel);
 		animales(nivel);
 	}
 
@@ -190,7 +166,7 @@ public final class Vida {
 			b.setTransformation(new Transformation(new Vector3f(-3.6F, -3.6F, -0.55F), null, new Vector3f(7.2F, 7.2F, 0.1F), null));
 			return b;
 		});
-		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, null);
+		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, 0F);
 	}
 
 	// --- Avioneta --------------------------------------------------------------------------------
@@ -229,7 +205,7 @@ public final class Vida {
 		for (int cara = -1; cara <= 1; cara += 2) {
 			girar(nivel, 0.5, 158, 0.5, () -> {
 				Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
-				t.setText(Texto.de("&9&lCALVOS.GG"));
+				t.setText(Texto.de("&b&lCALVOS.GG"));
 				t.setBackgroundColor(0);
 				t.setBrightnessOverride(LUZ);
 				return t;
@@ -237,28 +213,7 @@ public final class Vida {
 		}
 	}
 
-	// --- Vecinos y animales ----------------------------------------------------------------------------
-
-	private static void paseos(ServerLevel nivel) {
-		int numero = 0;
-		for (JsonElement e : Boceto.DATOS.getAsJsonArray("paseos")) {
-			JsonArray puntos = e.getAsJsonArray();
-			double[][] ruta = new double[puntos.size()][];
-			for (int i = 0; i < ruta.length; i++) {
-				JsonArray p = puntos.get(i).getAsJsonArray();
-				ruta[i] = new double[] {p.get(0).getAsDouble(), p.get(1).getAsDouble(), p.get(2).getAsDouble()};
-			}
-			for (int k = 0; k < 2; k++) {
-				int skin = numero++ % 8;
-				int inicio = k * ruta.length / 2 + numero * 7 % 20;
-				double[] p = ruta[inicio % ruta.length];
-				Pieza pieza = poner(p[0], p[1], p[2], () -> deNbt(nivel, """
-					{id:"minecraft:mannequin",immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:["%s"],
-					 profile:{texture:"calvoscraft:entity/vecino_%d",model:"wide"}}""".formatted(VECINO, skin)));
-				PASEANTES.add(new Paseante(pieza, ruta, inicio % ruta.length));
-			}
-		}
-	}
+	// --- Animales ----------------------------------------------------------------------------
 
 	private static void animales(ServerLevel nivel) {
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("animales")) {
@@ -306,47 +261,13 @@ public final class Vida {
 				}
 			}
 		}
-		for (Paseante p : PASEANTES) {
-			if (p.pieza.viva()) {
-				andar(nivel, p);
-			}
-		}
+		Vecinos.tick(nivel, t);
+		Ivy.tick(nivel, t);
 		if (t % 6 == 0) {
 			for (JsonElement e : Boceto.DATOS.getAsJsonArray("particulas")) {
 				JsonObject o = e.getAsJsonObject();
 				nivel.sendParticles(ParticleTypes.SPLASH, n(o, "x"), n(o, "y"), n(o, "z"), 12, 0.5, 0.2, 0.5, 0.1);
 			}
 		}
-	}
-
-	private static void andar(ServerLevel nivel, Paseante p) {
-		Entity v = p.pieza.entidad;
-		Player cerca = nivel.getNearestPlayer(v, 2.6);
-		if (cerca != null && !cerca.isSpectator()) {
-			mirar(v, cerca.getX() - v.getX(), cerca.getZ() - v.getZ());
-			return;
-		}
-		if (p.parado > 0) {
-			p.parado--;
-			return;
-		}
-		if (nivel.getRandom().nextInt(400) == 0) {
-			p.parado = 20 + nivel.getRandom().nextInt(60);
-			return;
-		}
-		// Los puntos de la ruta están a medio bloque unos de otros.
-		p.en = (p.en + Paseante.PASO * 2 * 2) % p.ruta.length;
-		double[] a = p.ruta[(int) p.en];
-		double[] b = p.ruta[((int) p.en + 1) % p.ruta.length];
-		double f = p.en - (int) p.en;
-		mirar(v, b[0] - a[0], b[2] - a[2]);
-		v.setPos(a[0] + (b[0] - a[0]) * f, f < 0.5 ? a[1] : b[1], a[2] + (b[2] - a[2]) * f);
-	}
-
-	private static void mirar(Entity v, double dx, double dz) {
-		float giro = (float) Math.toDegrees(Math.atan2(-dx, dz));
-		v.setYRot(giro);
-		v.setYHeadRot(giro);
-		v.setYBodyRot(giro);
 	}
 }

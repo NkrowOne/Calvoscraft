@@ -1,8 +1,11 @@
 package gg.calvos.craft.cliente;
 
+import gg.calvos.craft.Modpack;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -13,10 +16,12 @@ import net.minecraft.network.chat.Component;
 
 /** En el modpack: el menú principal entra directamente al servidor. */
 public final class CalvosCraftCliente implements ClientModInitializer {
-	private static final String DIRECCION = System.getProperty("calvoscraft.servidor", "calvos.gg");
+	private static final String DIRECCION = System.getProperty("calvoscraft.servidor", "minecraft.calvos.gg");
 
 	@Override
 	public void onInitializeClient() {
+		PayloadTypeRegistry.clientboundPlay().register(Modpack.CANAL, Modpack.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Modpack.CANAL, (nada, contexto) -> {});
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
 			if (!(pantalla instanceof TitleScreen)) {
 				return;

@@ -7,6 +7,7 @@ así que un despliegue nunca cambia de versiones por su cuenta.
 Sin opciones respeta las versiones ya fijadas y solo busca las de los mods nuevos.
 Con --actualizar pone la última versión estable de todos.
 """
+import hashlib
 import json
 import sys
 import urllib.parse
@@ -16,6 +17,12 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 API = "https://api.modrinth.com/v2"
 ESTABILIDAD = {"release": 0, "beta": 1, "alpha": 2}
+
+
+def huella(lock):
+    """Cambia cuando cambia algún mod de los que lleva el jugador."""
+    mods = sorted(m["sha512"] for m in lock["mods"] if m["lado"] in ("cliente", "ambos"))
+    return hashlib.sha256("".join([lock["minecraft"], lock["fabric_loader"], *mods]).encode()).hexdigest()[:8]
 
 
 def pedir(ruta):
@@ -76,6 +83,7 @@ def main():
         del m["_deps"]
     salida = {"minecraft": mc, "fabric_loader": lista["fabric_loader"], "mods": mods}
     lock.write_text(json.dumps(salida, indent=1, ensure_ascii=False) + "\n")
+    (RAIZ / "mod/src/main/resources/calvoscraft/modpack.txt").write_text(huella(salida) + "\n")
     for m in mods:
         print(f"{m['lado']:9}{m['categoria']:20}{m['slug']:32}{m['version']:34}{m['tipo']:8} cliente={m['cliente']:12} servidor={m['servidor']:12}{m['tamano']//1024:>7} KB")
 

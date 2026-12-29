@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/ivy/suelo","particle":"calvoscraft:item/ivy/suelo","dibujo":"calvoscraft:item/ivy/suelo_dibujo"},"elements":[{"from":[-14,8.35,-14],"to":[30,8.4,30],"faces":{"up":{"uv":[0,0,16,16],"texture":"#dibujo"}}}]}

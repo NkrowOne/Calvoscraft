@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja las imágenes de la web a partir de la ciudad real, al anochecer y sin abrir Minecraft.
+"""Dibuja las imágenes de la web a partir de la ciudad real, de día o al anochecer y sin abrir Minecraft.
 
     pip install numpy numba pillow
     CALVOS_ASSETS=carpeta python3 web/portada/crear_portada.py [--prueba] [nombre ...]
@@ -21,18 +21,40 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "web/publico/img"
 sys.path.insert(0, str(RAIZ / "herramientas/ciudad"))
+from cine import HOJA, _suavizar, a_imagen, cielo, pintar  # noqa: E402
 from visor import _rayo, partir, preparar  # noqa: E402
 
-# nombre: (posición, giro, inclinación, apertura vertical, tamaño, luna (giro, altura) o None)
+def maqueta(centro, alto, giro, inclinacion=30, lejos=3000, **resto):
+    """Vista desde muy lejos y con mucho aumento: sin perspectiva. alto = bloques que caben de arriba abajo."""
+    a, b = math.radians(giro), math.radians(inclinacion)
+    mira = -math.sin(a) * math.cos(b), -math.sin(b), math.cos(a) * math.cos(b)
+    pos = tuple(c - lejos * m for c, m in zip(centro, mira))
+    return dict(pos=pos, giro=giro, inclinacion=inclinacion, apertura=math.degrees(2 * math.atan(alto / 2 / lejos)), hora="dia", **resto)
+
+
+# giro e inclinacion como en el juego; apertura vertical en grados; luna = (giro, altura).
+# hora: la luz de cine.py, con el cielo transparente (sin hora, el anochecer de siempre). caja = (x0, z0, x1, z1): solo ese trozo de ciudad, desde la altura suelo.
+# ajustar: recorta lo que sobra alrededor. Las tres parcelas van a la misma escala: 12,5 puntos por bloque.
+# cristal: cuánto blanquea el cristal; de lejos conviene más, para que no parezca humo.
+# quitar: cajas (x0, y0, z0, x1, y1, z1) que no se dibujan. sol: por dónde da (signos de x, y, z).
+GLOBO = (-60, 116, -45, -30, 160, -14)
+PLAZA = dict(hora="manana", giro=180, quitar=[GLOBO])
 VISTAS = {
-    "portada": ((168, 93, 1), 88, -18, 58, (2400, 1350), (87, 43)),
-    "portada-movil": ((168, 93, 1), 86, -20, 74, (1080, 1920), None),
-    "parcelas": ((190, 120, -150), 50, 14, 46, (2000, 1000), None),
-    "puerta": ((0, 82, 196), 0, -3, 58, (1500, 1000), (8, 18)),
-    "compartir": ((0, 86, -14), 0, -4, 62, (1200, 630), None),
+    "ciudad": dict(pos=(0, 96, 62), inclinacion=-7, apertura=58, tam=(2400, 1300), **PLAZA),
+    "ciudad-movil": dict(pos=(0, 96, 66), inclinacion=-4, apertura=84, tam=(1000, 1200), **PLAZA),
+    "globo": maqueta((-46, 134, -30), 38, 180, 0, tam=(420, 560), sol=(-1, 1, 1), caja=(-60, -45, -30, -14), suelo=116),
+    "plano": maqueta((0, 71, 0), 314, 45, 33, tam=(2400, 1360), caja=(-183, -183, 184, 184), suelo=62, sol=(1, 1, -1)),
+    "calvomatica": maqueta((-18, 82, -5), 31, 115, 22, tam=(1100, 1100), caja=(-29, -15, -7, 7), suelo=71, cristal=0.2),
+    "parcela-1": maqueta((-129, 76, -31), 24, 135, 32, tam=(420, 300), caja=(-138, -40, -120, -22), suelo=71, ajustar=True),
+    "parcela-2": maqueta((-160, 76, -40), 44, 135, 32, tam=(840, 550), caja=(-178, -58, -142, -22), suelo=70, ajustar=True),
+    "parcela-3": maqueta((-180, 76, -100), 90, 135, 32, tam=(1700, 1125), caja=(-218, -138, -142, -62), suelo=70, ajustar=True),
+    "puerta": dict(pos=(0, 82, 196), giro=0, inclinacion=-3, apertura=58, tam=(1500, 1000), luna=(8, 18)),
+    "compartir": dict(pos=(0, 92, 40), inclinacion=-9, apertura=60, tam=(1200, 630), hora="manana", giro=180, cielo=True),
 }
 SOL = np.array([-0.85, 0.28, -0.2]) / np.linalg.norm([-0.85, 0.28, -0.2])
 LAMPARAS = {"sea_lantern": 15, "lantern": 15, "glowstone": 15, "shroomlight": 15, "froglight": 15, "campfire": 15, "end_rod": 14, "torch": 14, "light": 13, "candle": 6}
+PLANTAS = ("leaves", "grass", "flower", "vine", "petals", "fern", "azalea", "bush")
+AGUA = 71.88  # altura a la que se ve el río
 DEJAN_PASAR = ("glass", "leaves", "slab", "stairs", "fence", "bars", "grass", "flower", "lantern", "rod", "carpet", "wall", "chain", "door", "vine", "pane")
 
 
@@ -67,14 +89,16 @@ def _crecer(L, resta):
 
 
 def iluminar(W, paleta):
-    """Luz de lámparas como en el juego (baja 1 por bloque) y clase de cada bloque: 1 lámpara, -1 cristal."""
-    nivel, clase = np.zeros(len(paleta), np.int8), np.zeros(len(paleta), np.int8)
+    """Luz de lámparas como en el juego (baja 1 por bloque), clase de cada bloque: 1 lámpara, 2 planta, -1 cristal, -2 cristal blanco."""
+    nivel, clase = np.zeros(len(paleta), np.int8), np.zeros(len(paleta), np.int64)
     solido = np.zeros(len(paleta), bool)
     for i, e in enumerate(paleta):
         nombre, props = partir(e)
         if props.get("lit") != "false":
             nivel[i] = max((v for k, v in LAMPARAS.items() if nombre == k or nombre.endswith("_" + k)), default=0)
-        clase[i] = 1 if nivel[i] and nombre != "light" else -1 if "glass" in nombre else 0
+        clase[i] = 1 if nivel[i] and nombre != "light" else -2 if nombre == "white_stained_glass" else -1 if "glass" in nombre else 0
+        if clase[i] == 0 and nombre != "grass_block" and any(q in nombre for q in PLANTAS):
+            clase[i] = HOJA
         solido[i] = nombre in ("grass_block", "sea_lantern") or not (nombre in ("air", "light", "water", "barrier") or any(q in nombre for q in DEJAN_PASAR))
     L, S = nivel[W], solido[W]
     foco = L > 0
@@ -127,13 +151,8 @@ def _dibujar(W, img, o, F, R, U, tan, B, T, C, K, ini, tipo, tex, sol, luz, clas
                 l = caras[cara]
                 x, y, z = o[0] + t * dx - dx * 2e-3, o[1] + t * dy - dy * 2e-3, o[2] + t * dz - dz * 2e-3
                 sombra = _rayo(W, x, y + 1e-3, z, sol[0], sol[1], sol[2], 90.0, B, T, C, K, ini, tipo, tex, True)[0] >= 0
-                ambiente, directa, L = 0.46 * l, 0.0 if sombra else 0.42 * l, 0.0
-                i0, j0, k0 = int(math.floor(x - 0.5)), int(math.floor(y - 0.5)), int(math.floor(z - 0.5))
-                fx, fy, fz = x - 0.5 - i0, y - 0.5 - j0, z - 0.5 - k0
-                for q in range(8):
-                    qx, qy, qz = q & 1, q >> 1 & 1, q >> 2
-                    if 0 <= i0 + qx < nx and 0 <= j0 + qy < ny and 0 <= k0 + qz < nz:
-                        L += (fx if qx else 1 - fx) * (fy if qy else 1 - fy) * (fz if qz else 1 - fz) * luz[i0 + qx, j0 + qy, k0 + qz]
+                ambiente, directa = 0.46 * l, 0.0 if sombra else 0.42 * l
+                L = _suavizar(luz, x, y, z)
                 L = (L / 15.0) ** 1.7 * 1.15 * (0.55 + 0.45 * l)
                 bx, by, bz = int(o[0] + t * dx + dx * 2e-3), int(o[1] + t * dy + dy * 2e-3), int(o[2] + t * dz + dz * 2e-3)
                 dentro = 0 <= bx < nx and 0 <= by < ny and 0 <= bz < nz
@@ -141,7 +160,7 @@ def _dibujar(W, img, o, F, R, U, tan, B, T, C, K, ini, tipo, tex, sol, luz, clas
                 encendida = False
                 if que == 1:
                     ambiente, L = 0.2, 1.25
-                elif que == -1:
+                elif que < 0:
                     # Ventanas: unas con luz y otras no, por habitaciones de 3x4 bloques.
                     h = ((bx // 3 * 73856093) ^ (by // 4 * 19349663) ^ (bz // 3 * 83492791)) & 1023
                     if h < 400:
@@ -159,7 +178,7 @@ def _dibujar(W, img, o, F, R, U, tan, B, T, C, K, ini, tipo, tex, sol, luz, clas
             if agua > 0:
                 q = min(agua, 0.8)
                 r, g, bl = r * (1 - q) + 26 * q, g * (1 - q) + 66 * q, bl * (1 - q) + 128 * q
-            img[j, i, 0], img[j, i, 1], img[j, i, 2] = r, g, bl
+            img[j, i, 0], img[j, i, 1], img[j, i, 2], img[j, i, 3] = r, g, bl, 255.0
 
 
 def main():
@@ -168,22 +187,47 @@ def main():
     p.add_argument("--prueba", action="store_true", help="pequeñas y rápidas, para buscar encuadre")
     p.add_argument("--salida", type=Path, default=SALIDA)
     a = p.parse_args()
-    W, paleta, origen = leer_ciudad()
-    datos, (luz, clase) = preparar(paleta), iluminar(W, paleta)
     a.salida.mkdir(parents=True, exist_ok=True)
+    W, paleta, origen = leer_ciudad()
+    # El visor no dibuja cadenas: se cambian por barrotes, que son igual de finos.
+    paleta = ["iron_bars" if e.startswith("iron_chain") else e for e in paleta]
+    datos, (luz, clase) = preparar(paleta), iluminar(W, paleta)
     for nombre in a.nombres or VISTAS:
-        pos, giro, inclinacion, apertura, (ancho, alto), luna = VISTAS[nombre]
-        if a.prueba:
-            ancho, alto = ancho // 3, alto // 3
-        y, i = math.radians(giro), math.radians(inclinacion)
+        v = VISTAS[nombre]
+        ancho, alto = (n // 3 for n in v["tam"]) if a.prueba else v["tam"]
+        y, i = math.radians(v["giro"]), math.radians(v["inclinacion"])
         F = np.array([-math.sin(y) * math.cos(i), -math.sin(i), math.cos(y) * math.cos(i)])
         R = np.array([-math.cos(y), 0.0, -math.sin(y)])
-        muestras = 1 if a.prueba else 3
-        img = np.zeros((alto * muestras, ancho * muestras, 3), np.float32)
-        _dibujar(W, img, np.array(pos, float) - origen, F, R, np.cross(R, F), math.tan(math.radians(apertura) / 2), *datos, SOL, luz, clase, np.array(luna or (0, 0), float))
-        final = img.reshape(alto, muestras, ancho, muestras, 3).mean((1, 3))
+        camara = np.array(v["pos"], float) - origen, F, R, np.cross(R, F), math.tan(math.radians(v["apertura"]) / 2)
+        if "hora" in v:
+            trozo = W
+            if "caja" in v:
+                x0, z0, x1, z1 = np.array(v["caja"]) - np.array([origen[0], origen[2]] * 2)
+                trozo = np.full_like(W, paleta.index("air"))
+                trozo[x0:x1, :, z0:z1] = W[x0:x1, :, z0:z1]
+                trozo[:, : v["suelo"] - origen[1]] = paleta.index("air")
+            for q in v.get("quitar", ()):
+                x0, y0, z0, x1, y1, z1 = np.array(q) - np.array(origen * 2)
+                trozo = trozo.copy()
+                trozo[x0:x1, y0:y1, z0:z1] = paleta.index("air")
+            final = a_imagen(pintar(trozo, (ancho, alto), camara, datos, v["hora"], luz, clase, AGUA - origen[1], 4 if a.prueba else 14, v.get("cristal", 0.75), v.get("sol", (1, 1, 1))))
+            if v.get("cielo") or nombre == "ciudad":
+                fondo, nubes = (a_imagen(c) for c in cielo((ancho, alto) if v.get("cielo") else (ancho * 2 // 3, alto * 2 // 3), camara, v["hora"]))
+            if v.get("cielo"):
+                final = Image.alpha_composite(Image.alpha_composite(fondo.convert("RGBA"), nubes), final).convert("RGB")
+            elif nombre == "ciudad":
+                fondo.save(a.salida / "cielo.webp", quality=82, method=6)
+                nubes.save(a.salida / "nubes.webp", quality=72, method=6)
+                final.resize((ancho * 2 // 3, alto * 2 // 3), Image.Resampling.LANCZOS).save(a.salida / "ciudad-media.webp", quality=76, method=6)
+        else:
+            muestras = 1 if a.prueba else 3
+            img = np.zeros((alto * muestras, ancho * muestras, 4), np.float32)
+            _dibujar(W, img, *camara, *datos, SOL, luz, clase, np.array(v.get("luna", (0, 0)), float))
+            final = Image.fromarray(img.reshape(alto, muestras, ancho, muestras, 4).mean((1, 3)).clip(0, 255).astype(np.uint8)).convert("RGB")
+        if v.get("ajustar"):
+            final = final.crop(final.getbbox())
         archivo = a.salida / f"{nombre}.webp"
-        Image.fromarray(final.clip(0, 255).astype(np.uint8)).save(archivo, quality=80, method=6)
+        final.save(archivo, quality=72 if nombre.startswith("ciudad") else 80, method=6)
         print(archivo, archivo.stat().st_size // 1024, "KB")
 
 

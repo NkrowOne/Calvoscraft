@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 
 /**
  * Geometría de la ciudad: funciones puras sobre coordenadas, sin tocar el mundo.
@@ -108,6 +109,21 @@ public final class Plano {
 		}
 		Parcela p = parcelaEn(x, z);
 		return p == null ? 0 : p.id;
+	}
+
+	/** Si lo que pasa en un bloque puede afectar al otro. Fuera del mundo normal no hay zonas. */
+	public static boolean mismaZona(Level nivel, BlockPos a, BlockPos b) {
+		return nivel.dimension() != Level.OVERWORLD || zona(a.getX(), a.getZ()) == zona(b.getX(), b.getZ());
+	}
+
+	/** El sitio más cercano que ya es campo abierto, bien pasada la muralla. */
+	public static BlockPos fuera(BlockPos p) {
+		int r = radio(p.getX(), p.getZ());
+		int lejos = LLANO + 40;
+		if (r >= lejos) {
+			return p;
+		}
+		return Math.abs(p.getX()) >= Math.abs(p.getZ()) ? new BlockPos(p.getX() < 0 ? -lejos : lejos, p.getY(), p.getZ()) : new BlockPos(p.getX(), p.getY(), p.getZ() < 0 ? -lejos : lejos);
 	}
 
 	/** Cuánto pesa la ciudad sobre el terreno natural: 1 dentro, 0 lejos, transición suave entre medias. */

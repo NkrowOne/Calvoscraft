@@ -1,6 +1,7 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Noria;
+import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
@@ -9,16 +10,20 @@ import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.Vaciado;
+import gg.calvos.craft.juego.Viajes;
+import gg.calvos.craft.juego.Zonas;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -38,6 +43,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	public static final ResourceKey<Level> LIMBO = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(ID, "limbo"));
 	private static final double BORDE_MUNDO = 12000;
 	private static MinecraftServer servidor;
+	private static boolean mundoNuevo;
 
 	public static MinecraftServer servidor() {
 		return servidor;
@@ -60,7 +66,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Calvomatica.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
-			Parcelas.cargar(s);
+			mundoNuevo = Parcelas.cargar(s);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
@@ -75,6 +81,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			Vaciado.tick(s.overworld());
+			Obras.tick(s.overworld());
+			Viajes.tick(s);
+			Salvaje.tick(s);
+			Encargos.tick(s);
+			Zonas.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);
 			Bienvenida.tick(s);
@@ -82,12 +93,17 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> {
-			Noria.salir(red.player);
-			Bienvenida.salir(red.player);
-			Calvomatica.cerrar(red.player.getUUID());
-			Acceso.olvidar(red.player.getUUID());
-			Portales.olvidar(red.player.getUUID());
+		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar);
+		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
+		ServerPlayerEvents.LEAVE.register(j -> {
+			Combate.desconectar(j);
+			Viajes.olvidar(j.getUUID());
+			Zonas.olvidar(j.getUUID());
+			Noria.salir(j);
+			Bienvenida.salir(j);
+			Calvomatica.cerrar(j.getUUID());
+			Acceso.olvidar(j.getUUID());
+			Portales.olvidar(j.getUUID());
 		});
 	}
 
@@ -98,6 +114,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			s.overworld().getWorldBorder().setSize(BORDE_MUNDO);
 		}
 		Bienvenida.crearLimbo(s);
+		Obras.preparar(s.overworld(), mundoNuevo);
 		Vida.preparar(s.overworld());
 		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);

@@ -372,7 +372,7 @@ public final class Noria {
 			return;
 		}
 		if (VIAJES.containsKey(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&b&lLa Noria &8· &fPulsa &eShift &fpara bajar"), true);
+			j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fPulsa &eShift &fpara bajar"), true);
 			return;
 		}
 		if (Combate.enCombate(j)) {
@@ -422,7 +422,7 @@ public final class Noria {
 			return;
 		}
 		VIAJES.put(j.getUUID(), new Viaje(j, rueda, cabina, asiento, propio));
-		j.sendSystemMessage(Texto.de("&b&lLa Noria &8· &fPulsa &eShift &fpara bajar"), true);
+		j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fPulsa &eShift &fpara bajar"), true);
 		overworld.playSound(null, destino[0], destino[1], destino[2], SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.8F, 1.2F);
 	}
 
@@ -451,7 +451,7 @@ public final class Noria {
 		ServerLevel overworld = CalvosCraft.servidor().overworld();
 		j.teleportTo(overworld, rueda.x, rueda.suelo, rueda.z - 4.8, Set.of(), 0F, -22F, true);
 		j.resetFallDistance();
-		j.sendSystemMessage(Texto.de("&b&lLa Noria &8· &fClic derecho o &e/noria &fpara subir"), true);
+		j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fClic derecho o &e/noria &fpara subir"), true);
 	}
 
 	public static void bajar(ServerPlayer j) {
@@ -490,7 +490,7 @@ public final class Noria {
 			ServerLevel overworld = CalvosCraft.servidor().overworld();
 			j.teleportTo(overworld, v.rueda.x, v.rueda.suelo, v.rueda.z - 4.2, Set.of(), 0F, -10F, true);
 			j.resetFallDistance();
-			j.sendSystemMessage(Texto.de("&b&lLa Noria &8· &fDe vuelta en el andén"), true);
+			j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fDe vuelta en el andén"), true);
 		} else if (j.hasDisconnected()) {
 			j.setPos(v.rueda.x, v.rueda.suelo, v.rueda.z - 4.2);
 			j.resetFallDistance();

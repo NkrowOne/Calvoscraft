@@ -10,7 +10,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Coloca la ciudad al generar el mundo, chunk a chunk. */
 public final class Ciudad {
-	private static final BlockState CARTEL = Boceto.bloque("minecraft:pale_oak_sign[rotation=0]");
 	/** -1 = tu parcela, 1 = mundo salvaje. */
 	private static final Vec3 PORTAL_PARCELA = punto("portal_parcela");
 	private static final Vec3 PORTAL_SALVAJE = punto("portal_salvaje");
@@ -70,7 +69,6 @@ public final class Ciudad {
 		}
 		for (Plano.Parcela p : Plano.PARCELAS) {
 			if (chunk.contains(p.cartel())) {
-				nivel.setBlock(p.cartel(), CARTEL, 2);
 				Carteles.escribir(nivel, p, null);
 			}
 		}

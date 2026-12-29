@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -23,7 +24,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -43,7 +46,7 @@ public final class Proteccion {
 	}
 
 	/** Los administradores en creativo construyen en cualquier sitio; en supervivencia son uno más. */
-	private static boolean libre(Player j) {
+	static boolean libre(Player j) {
 		return j.isCreative() && j instanceof ServerPlayer sp && sp.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
 
@@ -59,17 +62,31 @@ public final class Proteccion {
 		return puede(j, nivel, p.getX(), p.getZ());
 	}
 
+	/** Criaturas y proyectiles: los de un jugador pueden lo que él; los demás, solo dentro de su misma parcela y sin ser monstruos. */
+	public static boolean puedeRomper(Entity quien, Level nivel, BlockPos p) {
+		if (!ciudad(nivel, p.getX(), p.getZ())) {
+			return true;
+		}
+		Entity autor = quien instanceof Projectile proyectil && proyectil.getOwner() != null ? proyectil.getOwner() : quien;
+		if (autor instanceof Player j) {
+			return puede(j, nivel, p);
+		}
+		int zona = Plano.zona(p.getX(), p.getZ());
+		return zona > 0 && zona == Plano.zona(autor.getBlockX(), autor.getBlockZ()) && !(autor instanceof Enemy) && !(autor instanceof Projectile);
+	}
+
 	private static void avisar(Player j, BlockPos p) {
 		if (!(j instanceof ServerPlayer sp)) {
 			return;
 		}
 		int zona = Plano.zona(p.getX(), p.getZ());
 		Parcelas.Titulo t = zona > 0 ? Parcelas.titulo(zona) : null;
+		String pega = zona > 0 && t == null ? Parcelas.pega(j.getUUID(), Plano.PARCELAS.get(zona - 1)) : null;
 		sp.sendSystemMessage(
 			Texto.de(
-				zona <= 0 ? "&cEsto es zona pública de la ciudad. Usa &e/parcela &cpara construir."
-					: t == null ? "&eParcela " + zona + " libre. &fEscribe &e/parcela elegir &fpara quedártela."
-					: "&cParcela de &f" + Parcelas.nombre(t.dueno) + "&c. Pídele que te añada como amigo."
+				zona <= 0 ? "&fAquí no se construye: es de todos. Para eso tienes &e/parcela"
+					: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
+					: pega != null ? pega : "&aParcela libre. &fHaz clic en su cartel para quedártela."
 			),
 			true
 		);
@@ -104,6 +121,13 @@ public final class Proteccion {
 			if (nivel.dimension() == Level.OVERWORLD && Calvomatica.es(pos) && !j.isShiftKeyDown() && j instanceof ServerPlayer sp && !puede(j, nivel, pos)) {
 				if (mano == InteractionHand.MAIN_HAND) {
 					Calvomatica.abrir(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
+			Plano.Parcela delCartel = nivel.dimension() == Level.OVERWORLD ? Carteles.en(pos) : null;
+			if (delCartel != null && j instanceof ServerPlayer sp && !j.isCreative()) {
+				if (mano == InteractionHand.MAIN_HAND) {
+					Ventanas.cartel(sp, delCartel);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -155,12 +179,6 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (e.entityTags().contains(Calvomatica.ETIQUETA)) {
-				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
-					Calvomatica.abrir(sp);
-				}
-				return InteractionResult.SUCCESS;
-			}
 			if (e.entityTags().contains(Noria.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Noria.subir(sp);
@@ -169,7 +187,7 @@ public final class Proteccion {
 			}
 			if (e.entityTags().contains(Vida.VECINO)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
-					Ivy.charlar(sp);
+					Vecinos.hablar(sp, e);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -226,9 +244,15 @@ public final class Proteccion {
 				}
 				return false;
 			}
-			// En calles y plaza no se sufre ningún daño; en las parcelas se vive en supervivencia normal.
-			return !victimaDentro || Plano.zona(victima.getBlockX(), victima.getBlockZ()) > 0;
+			// En la calle y de visita no se sufre ningún daño: nada de trampas para quedarse con lo de otro. En lo propio se vive en supervivencia normal.
+			int zona = Plano.zona(victima.getBlockX(), victima.getBlockZ());
+			return !victimaDentro || zona > 0 && Parcelas.puede(zona, victima.getUUID());
 		}
-		return !victimaDentro || !(autor instanceof Player j) || puede(j, victima.level(), victima.blockPosition());
+		if (!victimaDentro) {
+			return true;
+		}
+		Entity directa = fuente.getDirectEntity();
+		boolean deAlLado = directa != null && Plano.zona(directa.getBlockX(), directa.getBlockZ()) != Plano.zona(victima.getBlockX(), victima.getBlockZ());
+		return autor instanceof Player j ? puede(j, victima.level(), victima.blockPosition()) : !deAlLado;
 	}
 }

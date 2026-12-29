@@ -41,7 +41,8 @@ public class Prueba implements ClientModInitializer {
       case "hud" -> { if (mc.gui.hud.isHidden()!=a.equals("no")) mc.gui.hud.toggle(); }
       case "cierra" -> mc.gui.setScreen(null);
       case "anda" -> { mc.options.keyUp.setDown(true); }
-      case "para" -> { mc.options.keyUp.setDown(false); }
+      case "salta" -> { mc.options.keyJump.setDown(true); }
+      case "para" -> { mc.options.keyUp.setDown(false); mc.options.keyJump.setDown(false); }
       case "donde" -> log("pos "+mc.player.position()+" "+mc.level.dimension().identifier()+" vida "+mc.player.getHealth()+" pantalla "+mc.gui.screen());
       case "bloque" -> { var q=a.split(" "); log("bloque "+a+" "+mc.level.getBlockState(new net.minecraft.core.BlockPos(Integer.parseInt(q[0]),Integer.parseInt(q[1]),Integer.parseInt(q[2]))));}
       case "rompe" -> { if(mc.hitResult instanceof BlockHitResult b && b.getType()!=HitResult.Type.MISS){ log("rompe "+b.getBlockPos()+" "+mc.gameMode.startDestroyBlock(b.getBlockPos(),b.getDirection())); } else log("rompe nada "+mc.hitResult);}

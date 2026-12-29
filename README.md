@@ -59,6 +59,17 @@ docker exec calvoscraft orden "op TuNick"
 
 El servidor se reinicia solo cada día a las 06:00. `/stop` también lo reinicia; para pararlo de verdad, páralo desde Skyway o con `docker compose stop`.
 
+### Generar el mapa por adelantado (opcional)
+
+Explorar va más suelto, pero tarda y ocupa disco. Se lanza una vez, con el radio en bloques:
+
+```bash
+docker exec calvoscraft orden "chunky radius 2000"
+docker exec calvoscraft orden "chunky start"
+```
+
+Si se reinicia a medias, sigue con `chunky continue`.
+
 ## Qué cambia al desplegar
 
 | Se actualiza | Se conserva |
@@ -81,5 +92,6 @@ Haz copias del volumen de vez en cuando, y siempre antes de actualizar Minecraft
 - `servidor/config/`: configuración de los mods.
 - `despliegue/`: arranque, comprobación de salud y ajustes del servidor.
 - `modpack/`: paquete opcional para jugadores, con voz, mapa y mejor rendimiento.
+- `instalador/`: programa de Windows que instala ese paquete, lo comprueba y abre el juego.
 - `RELEVO.md`: qué está hecho, qué falta y cómo seguir.
 - `web/`: la página con la dirección, las fotos y la descarga del modpack.

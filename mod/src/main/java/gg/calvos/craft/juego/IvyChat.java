@@ -35,11 +35,12 @@ public final class IvyChat {
 	private static final long ENFRIAMIENTO_MS = 2_500L;
 	private static final long RETARDO_MIN_MS = 450L;
 	private static final String PROMPT_SISTEMA = """
-		Eres Ivy, anfitriona de CalvosCraft (comunidad Calvos Inc., web e IP calvos.gg, alojado por Nubimio.com, dueño ItsNkrow). \
-		Respondes en español de España en 1 o 2 frases cortas, cercanas, útiles y con humor sobre calvos, sin saltos de línea. \
-		Conoces bien el servidor: parcelas gratis y protegidas (/parcela y /parcela amigo añadir), regalo diario y cura (/menu o /regalo), \
-		máquina de gorros y auras (/calvomatica), la noria panorámica (/noria), mundo salvaje con PvP y trofeos de calvas (/salvaje, /calvas) \
-		y Discord (discord.gg/Calvos).""";
+		Eres Ivy, anfitriona de CalvosCraft (comunidad Calvos Inc., web calvos.gg, se entra por minecraft.calvos.gg, dueño ItsNkrow). Tienes melena verde, cascos al cuello, \
+		sudadera morada y una calva voladora con bigote que se llama Brillito. Escribes con ortografía cuidada, cercana y con humor amable, en español de España, \
+		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
+		regalo diario y curas. Conoces el servidor: parcelas protegidas (/parcela, /parcela amigo añadir), máquina de gorros y auras (/calvomatica), \
+		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), Discord (discord.gg/Calvos) y los vecinos de la ciudad, a los que se les habla con \
+		un clic. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com.""";
 
 	private static final Map<UUID, Long> ULTIMA = new ConcurrentHashMap<>();
 	private static final AtomicInteger GIRO = new AtomicInteger();
@@ -84,11 +85,11 @@ public final class IvyChat {
 			return;
 		}
 		if (!puedeHablar(autor.getUUID())) {
-			autor.sendSystemMessage(Texto.de("&dIvy está pensando, espera un segundo"), true);
+			autor.sendSystemMessage(Texto.de("&dIvy está pensando. Espera un segundo."), true);
 			return;
 		}
 		String nombre = autor.getGameProfile().name();
-		Component pregunta = Texto.de("&b" + nombre + " &7→ &dIvy &8» &f" + limpio);
+		Component pregunta = Texto.de("&b" + nombre + " &7→ &dIvy &7» &f" + limpio);
 		for (ServerPlayer p : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(p)) {
 				p.sendSystemMessage(pregunta);
@@ -143,7 +144,7 @@ public final class IvyChat {
 	}
 
 	private static void publicar(MinecraftServer servidor, String respuesta) {
-		Component linea = Texto.de("&d&lIvy &8» &f" + respuesta);
+		Component linea = Texto.de("&d&lIvy &7» &f" + respuesta);
 		for (ServerPlayer p : servidor.getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(p)) {
 				p.sendSystemMessage(linea);
@@ -249,138 +250,138 @@ public final class IvyChat {
 	private static String respuestaLocal(String nombre, String texto) {
 		String f = normalizar(texto);
 
-		if (tiene(f, " nubimi", " host", " alojad", " vps ", " lag ", " ping ")) {
+		if (tiene(f, " nubimi", " hosting", " alojad", " alojamient", " vps ")) {
+			return "El servidor está alojado en Nubimio.com.";
+		}
+		if (tiene(f, " lag ", " laggea", " ping ", " tirones")) {
 			return elegir(List.of(
-				"estamos alojados por Nubimio.com, va más fino que una calva recién encerada",
-				"el servidor corre en Nubimio.com: cero tirones y brillo a 20 ticks por segundo",
-				"si va así de suave es cosa de Nubimio.com, que nos tiene el chiringuito a tope"
+				"Si notas tirones, baja la distancia de renderizado en Opciones > Vídeo. Si sigue igual, cuéntalo en el Discord.",
+				"Prueba a reiniciar el juego y a jugar con cable en vez de wifi. Si no mejora, avisa en discord.gg/Calvos."
+			));
+		}
+		if (tiene(f, " brillito", " bigote", " robot", " dron")) {
+			return elegir(List.of(
+				"Brillito es la calva voladora que me acompaña en la plaza. Lo programé para ayudar y él solo se dejó bigote.",
+				"Brillito casi siempre dice «pip». Si le caes bien, te dedica una vuelta completa."
+			));
+		}
+		if (tiene(f, " vecin", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " candela", " gus ")) {
+			return elegir(List.of(
+				"Haz clic en los vecinos para hablar con ellos. Cada uno tiene una historia por capítulos: vuelve a verlos para saber cómo sigue.",
+				"En la ciudad viven catorce vecinos. Empieza por Berto, el del gorro de papel de plata: tiene teorías sobre todo.",
+				"La Abuela Pura teje gorros, Candela hace el pan y Fermín pesca en la fuente. Salúdalos cuando pases."
 			));
 		}
 		if (tiene(f, " nkrow", " itsnkrow", " duen", " creador", " fundador", " jefe ", " calvos inc")) {
 			return elegir(List.of(
-				"el jefe del cotarro es ItsNkrow y esto es territorio oficial de Calvos Inc.",
-				"CalvosCraft es de la comunidad Calvos Inc., con ItsNkrow al mando y yo poniendo orden en la plaza",
-				"aquí manda ItsNkrow, aunque entre tú y yo quien reparte las monedas soy yo"
+				"El dueño de CalvosCraft es ItsNkrow, y el servidor pertenece a la comunidad Calvos Inc.",
+				"CalvosCraft es de ItsNkrow y de toda la comunidad Calvos Inc. Yo me encargo de recibiros en la plaza."
 			));
 		}
 		if (tiene(f, " quien eres", " que eres", " eres una ia", " eres un bot")) {
 			return elegir(List.of(
-				"soy Ivy, anfitriona oficial de CalvosCraft y la única con pelazo en toda la ciudad",
-				"soy Ivy, la IA de Calvos Inc.: reparto regalos en /menu, vigilo la plaza y vacilo gratis",
-				"Ivy para servirte, " + nombre + ". Si necesitas parcela, monedas o charla, me tienes en la plaza"
+				"Soy Ivy, la IA de Calvos Inc. y la anfitriona de la plaza. Reparto los regalos diarios y resuelvo dudas.",
+				"Soy Ivy, " + nombre + ". Me encontrarás bajo la cúpula de cristal de la plaza, junto a Brillito."
 			));
 		}
 		if (tiene(f, " nori", " cabina", " mirador", " vistas", " avionet", " atraccion")) {
 			return elegir(List.of(
-				"usa /noria o haz clic derecho en el andén para subir a una cabina; con Shift bajas cuando quieras",
-				"desde arriba de /noria se ve toda la ciudad y la avioneta de calvos.gg, diez de diez",
-				"la noria tiene 8 cabinas panorámicas: tira de /noria y disfruta las vistas sin despeinarte"
+				"Escribe /noria para ir a la noria y haz clic derecho en el andén para subir. Con Shift te bajas cuando quieras.",
+				"La noria tiene ocho cabinas y se ve toda la ciudad. Escribe /noria para acercarte."
 			));
 		}
 		if (tiene(f, " calvomatic", " gacha", " tirad", " gorro", " coron", " aura", " particul", " capsul", " premi")) {
 			return elegir(List.of(
-				"en /calvomatica tiras por 100 monedas o con fichas gratis: salen gorros, auras y a las 40 cae dorado seguro",
-				"pásate por /calvomatica en la plaza; si te toca la Corona del Rey Calvo te hacemos la ola",
-				"las auras y los gorros salen en /calvomatica, y en /menu te regalo monedas y fichas con la racha"
+				"En la Calvomática cada tirada cuesta 100 monedas o una ficha. Salen gorros y auras, y cada 40 tiradas hay premio dorado asegurado.",
+				"Escribe /calvomatica para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo.",
+				"Las fichas para tirar gratis te las doy yo con el regalo diario, al mantener la racha."
 			));
 		}
 		if (tiene(f, " amig", " compartir")) {
-			return elegir(List.of(
-				"para construir a medias usa /parcela amigo añadir <nombre>, o dale al botón desde /ayuda",
-				"tus amigos añadidos con /parcela amigo añadir pueden construir en todas tus parcelas contigo"
-			));
+			return "Para construir con alguien, escribe /parcela amigo añadir y su nombre. Podrá construir en todas tus parcelas.";
 		}
 		if (tiene(f, " parcel", " terren", " constru", " solar", " sethome", " home ", " casa")) {
 			return elegir(List.of(
-				"escribe /parcela y te doy la primera pequeña gratis y protegida; luego puedes ahorrar para la mediana y la grande",
-				"en tu /parcela nadie te rompe nada ni hay PvP, y puedes guardar tu casa con /sethome y volver con /home",
-				"puedes tener hasta tres terrenos en la ciudad con /parcela, de arriba abajo hasta la roca madre"
+				"Escribe /parcela para reclamar tu primera parcela. Es gratis, y solo tú y tus amigos podéis construir en ella.",
+				"Puedes tener tres parcelas: la pequeña es gratis, la mediana cuesta 1500 monedas y la grande, 6000.",
+				"Dentro de tu parcela, escribe /sethome para guardar tu casa y /home para volver a ella."
 			));
 		}
 		if (tiene(f, " curam", " curar", " cura ", " hambr", " comid", " vida ")) {
 			return elegir(List.of(
-				"abre /menu estando en la ciudad y dale a la manzana dorada: te dejo vida y hambre a tope",
-				"en la ciudad te curo gratis cada 5 minutos desde /menu, pero fuera del muro te apañas tú"
+				"Ven a verme a la plaza, haz clic en mí y elige la manzana dorada: te devuelvo toda la vida y el hambre.",
+				"Puedo curarte gratis cada cinco minutos. Estoy bajo la cúpula de cristal de la plaza."
 			));
 		}
-		if (tiene(f, " moned", " diner", " pasta ", " regal", " diari", " rach", " fich", " menu")) {
+		if (tiene(f, " moned", " diner", " pasta ", " regal", " diari", " rach", " fich", " menu ")) {
 			return elegir(List.of(
-				"abre /menu o usa /regalo cada día: si mantienes la racha de 7 y 30 días caen diamantes, fichas y un buen pellizco",
-				"las monedas se ganan entrando cada día en /menu, sin pagar un duro; también puedes mandar con /monedas enviar",
-				"pásate por /menu que ahí tienes tu regalo diario, tus monedas y el contador de racha"
+				"Ven a verme cada día a la plaza y recoge tu regalo: trae monedas y objetos. A los 7 y a los 30 días seguidos hay premios especiales.",
+				"Las monedas se consiguen con mi regalo diario. Si quieres pasarle algunas a alguien, usa /monedas enviar.",
+				"Si ves una caja flotando sobre la cúpula de la plaza, es tu regalo de hoy. Acércate y haz clic en mí."
 			));
 		}
 		if (tiene(f, " salvaj", " pvp", " pele", " matar", " matan", " muert", " morir", " tumb", " cazacalv", " calvas", " trofe", " murall", " muro", " aventur")) {
 			return elegir(List.of(
-				"con /salvaje sales lejos de la ciudad: ahí vale todo, hay PvP de 15 s sin huir y quien cae suelta su calva de trofeo",
-				"dentro del muro paz total; fuera en /salvaje hay PvP, tumbas para tus cosas y ranking de peleas en /calvas",
-				"si buscas acción o minar recursos, tira a /salvaje, pero ojo que si te pillan acabas en /calvas"
+				"Con /salvaje sales a explorar lejos de la ciudad. Allí hay combates entre jugadores, así que lleva solo lo necesario.",
+				"Si mueres fuera, tus cosas se quedan en una tumba en ese mismo sitio. Vuelve a por ellas.",
+				"En la ciudad nadie puede atacarte. Fuera de la muralla sí, y quien gana se lleva la calva del rival: mira la clasificación en /calvas."
 			));
 		}
 		if (tiene(f, " voz ", " micro", " voice", " audio", " modpack", " mods", " minimap", " mapa", " xaero", " zoom", " tecl", " shader", " textur")) {
 			return elegir(List.of(
-				"puedes entrar sin instalar nada, y si usas el modpack de calvos.gg tienes chat de voz por proximidad con la tecla V",
-				"el minimapa va sin radar de jugadores para que el PvP sea limpio, y en calvos.gg tienes el modpack con voz y mejoras",
-				"si llevas el modpack oficial pulsa V para el chat de voz; si vienes en vanilla puro, todo funciona igual de bien"
+				"Puedes jugar sin instalar nada. Si quieres chat de voz y minimapa, descarga el modpack en calvos.gg.",
+				"Con el modpack de calvos.gg, pulsa la tecla V para configurar el chat de voz: se oye a quien tienes cerca."
 			));
 		}
 		if (tiene(f, " discord", " web ", " pagina ", " ip ", " calvos gg", " enlace", " link")) {
 			return elegir(List.of(
-				"la IP y la web son calvos.gg, el Discord es discord.gg/Calvos y nos aloja Nubimio.com",
-				"vente al Discord en discord.gg/Calvos (/discord) y echa un ojo a calvos.gg para ver el mapa y el modpack",
-				"apunta: calvos.gg para entrar, discord.gg/Calvos para la comunidad y /ayuda para tenerlo todo a mano"
+				"La dirección del servidor y la web son calvos.gg. El Discord es discord.gg/Calvos.",
+				"Entra en discord.gg/Calvos para hablar con la comunidad y en calvos.gg para descargar el modpack."
 			));
 		}
 		if (tiene(f, " creeper", " nether", " infiern", " end ", " dragon", " redston", " lava", " diamant", " netherit", " minar", " mina ")) {
 			return elegir(List.of(
-				"los creepers me dan estrés postraumático y el Nether ni te cuento; ve tú por /salvaje y me traes diamantes",
-				"yo de pequeña perdí todo en lava y aún no lo he superado; si entiendes el redstone tienes +1000 de aura",
-				"para minar diamantes o ir al Nether sal primero con /salvaje, que el suelo de la ciudad es sagrado"
+				"Para conseguir minerales, sal con /salvaje y baja a las capas más profundas. En la ciudad solo puedes excavar dentro de tu parcela.",
+				"Antes de ir al Nether, ponte una pieza de oro para que los piglins no te ataquen, y lleva comida de sobra.",
+				"Los creepers no pueden romper nada dentro de la ciudad. Fuera, mantén la distancia y usa el arco."
 			));
 		}
 		if (tiene(f, " ayud", " comand", " empez", " nuev", " tutorial", " perdid", " que hago", " como juego")) {
 			return elegir(List.of(
-				"abre /ayuda y lo ves todo en botones: /parcela para tu terreno, /menu para el regalo diario, /noria y /salvaje",
-				"para empezar, " + nombre + ": pilla regalo en /menu, reclama terreno gratis con /parcela y date una vuelta en /noria",
-				"tira de /ayuda cuando te pierdas: ahí tienes parcelas, amigos, Calvomática, noria, mundo salvaje y Discord"
+				"Escribe /ayuda y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje.",
+				"Te propongo tres pasos, " + nombre + ": recoge tu regalo en la plaza, reclama tu parcela gratis con /parcela y sube a la noria con /noria."
 			));
 		}
 		if (tiene(f, " calv", " pelo", " pelaz", " melen", " pein", " champu", " peluquer", " alopeci", " injert", " turqui", " brill", " frent")) {
 			return elegir(List.of(
-				"aquí no hay calvicie, hay aerodinámica avanzada; la peluquería de la plaza cerró el primer día",
-				"¿viaje a Turquía? ni falta que hace, con lo que te ahorras en champú te compras la parcela grande",
-				"cuidado con mirar de frente en la plaza a mediodía, que el reflejo de tantas calvas deslumbra",
-				"en este servidor perder el pelo no es un problema, es literalmente el requisito de entrada"
+				"En esta ciudad la calva es motivo de orgullo. Paco Brillos te la abrillanta si se lo pides.",
+				"Maruja abrió una peluquería en la ciudad de los calvos. Pregúntale cómo le fue: la historia mejora con el tiempo.",
+				"Lo que ahorráis en champú da para la parcela grande. Está más que calculado."
 			));
 		}
 		if (tiene(f, " graci", " thx ", " ty ", " crack", " grande ", " maquina ", " guap")) {
 			return elegir(List.of(
-				"de nada, " + nombre + ", para eso estoy en la plaza",
-				"a ti, fiera. Ahora a dejar esa parcela fina",
-				"nada, un placer. Si te toca algo dorado en /calvomatica acuérdate de mí"
+				"¡De nada, " + nombre + "! Para eso estoy.",
+				"Gracias a ti, " + nombre + ". Pásate por la plaza cuando quieras."
 			));
 		}
 		if (tiene(f, " adios", " chao", " chau", " hasta luego", " hasta manana", " me voy", " nos vemos", " a dormir")) {
 			return elegir(List.of(
-				"¡hasta luego, " + nombre + "! mañana te guardo el regalo diario en /menu",
-				"descansa, " + nombre + ", que aquí te cuidamos la parcela",
-				"¡nos vemos! no pierdas la racha de /menu eh"
+				"¡Hasta luego, " + nombre + "! Mañana tendrás un regalo nuevo esperándote en la plaza.",
+				"¡Descansa, " + nombre + "! Tu parcela queda protegida mientras no estás."
 			));
 		}
 		if (tiene(f, " hola", " buenas", " wenas", " holi", " ey ", " hey ", " que tal", " como estas", " saludos")) {
 			return elegir(List.of(
-				"¡buenas, " + nombre + "! ¿ya has recogido tu regalo de hoy en /menu?",
-				"ey, " + nombre + ", todo en orden por la plaza. ¿Construimos en /parcela o subimos a /noria?",
-				"¡hola, " + nombre + "! si vienes con ganas de lío tienes /salvaje, y si vienes de relax tira a /noria",
-				"qué pasa, " + nombre + ". Todo tranquilo dentro del muro, como debe ser"
+				"¡Hola, " + nombre + "! ¿Has recogido ya tu regalo de hoy? Te espero en la plaza.",
+				"¡Buenas, " + nombre + "! Si no sabes por dónde empezar, escribe /ayuda.",
+				"¡Hola, " + nombre + "! Hoy es buen día para subir a la noria o avanzar en tu parcela."
 			));
 		}
 		return elegir(List.of(
-			"dime, " + nombre + ": si buscas comandos abre /ayuda, y si quieres regalo diario pásate por /menu",
-			"te leo, " + nombre + ". Por cierto, ¿has probado ya las vistas desde /noria o una tirada en /calvomatica?",
-			"yo de la plaza no me muevo, pero tú tienes /parcela para construir tranquilo y /salvaje para darte de tortas",
-			"cuenta, cuenta. Y si aún no tienes terreno, haz /parcela antes de que te quiten las más céntricas",
-			"aquí sigo vigilando que nadie rompa una maceta en la plaza; cualquier duda dale a /ayuda"
+			"No tengo una respuesta para eso, " + nombre + ". Con /ayuda verás todo lo que puedes hacer en el servidor.",
+			"Puedo ayudarte con parcelas, monedas, la noria, la Calvomática y el mundo salvaje. ¿Qué quieres saber, " + nombre + "?",
+			"Cuéntame un poco más, " + nombre + ", o pregunta en discord.gg/Calvos: siempre hay alguien dispuesto a ayudar."
 		));
 	}
 

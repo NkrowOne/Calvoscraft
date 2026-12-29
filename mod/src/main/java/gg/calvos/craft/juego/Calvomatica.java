@@ -9,8 +9,8 @@ import com.mojang.math.Transformation;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -33,7 +33,6 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -43,7 +42,6 @@ import org.joml.Vector3f;
  * la tira de tarjetas ({@link Ruleta}) es espectáculo, y si el jugador se va a mitad se le da igual.
  */
 public final class Calvomatica {
-	public static final String ETIQUETA = "calvoscraft_calvomatica";
 	public static final int PRECIO = 100;
 	/** A las tantas tiradas sin premio dorado, la siguiente lo es seguro. */
 	public static final int SEGURO = 40;
@@ -67,6 +65,7 @@ public final class Calvomatica {
 	private static final List<ServerPlayer> COLA = new ArrayList<>();
 	/** Invitación a jugar que lleva la cabeza mientras nadie tira. */
 	private static final List<Entity> CARTEL = new ArrayList<>();
+	private static final Set<UUID> AVISADOS = new HashSet<>();
 
 	private static final class Tirada {
 		final ServerPlayer jugador;
@@ -90,9 +89,9 @@ public final class Calvomatica {
 	}
 
 	public static void registrar() {
-		// Va después de Comandos: lo que se repite aquí manda.
+		// Se suma a lo que pone Comandos; va después, así que lo que se repite aquí manda.
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> d.register(
-			literal("calvomatica").executes(c -> con(c, VentanaCalvomatica::abrir))
+			literal("calvomatica")
 				.then(literal("ayuda").executes(c -> con(c, VentanaCalvomatica::ayuda)))
 				.then(literal("premios").executes(c -> con(c, VentanaCalvomatica::premios)))
 				.then(literal("auras").executes(c -> con(c, VentanaCalvomatica::auras)))
@@ -111,9 +110,9 @@ public final class Calvomatica {
 		VentanaCalvomatica.abrir(j);
 	}
 
-	/** Si el bloque es parte de la cabeza. La boca queda en X, delante, y el resto va hacia atrás. */
+	/** Si el bloque es parte de la cabeza. La boca queda en X, la lengua sale por delante y el resto va hacia atrás. */
 	static boolean es(BlockPos p) {
-		return p.getX() <= X + 1 && p.getX() >= X - 10 && Math.abs(p.getZ() + 0.5 - Z) <= 5 && p.getY() >= Y - 2.3 && p.getY() < Y + 14;
+		return p.getX() <= X + 3 && p.getX() >= X - 10 && Math.abs(p.getZ() + 0.5 - Z) <= 5 && p.getY() >= Y - 2.3 && p.getY() < Y + 14;
 	}
 
 	private static double coordenada(String eje) {
@@ -166,7 +165,6 @@ public final class Calvomatica {
 		Premios.Premio p = Premios.sacar(j.getRandom(), Parcelas.cuenta(id).sinOro + 1 >= SEGURO);
 		Parcelas.cambiar(id, c -> c.sinOro = p.rareza() == Premios.Rareza.CALVA ? 0 : c.sinOro + 1);
 		ServerLevel nivel = (ServerLevel) j.level();
-		quitarCartel();
 		actual = new Tirada(j, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
 		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la cabeza entera.
 		if (j.isPassenger()) {
@@ -259,6 +257,7 @@ public final class Calvomatica {
 	/** Al irse el jugador o apagarse el servidor: el premio no se pierde. */
 	public static void cerrar(UUID quien) {
 		COLA.removeIf(j -> quien == null || j.getUUID().equals(quien));
+		AVISADOS.remove(quien);
 		if (actual != null && (quien == null || actual.jugador.getUUID().equals(quien))) {
 			dar(actual);
 			recoger();
@@ -291,16 +290,30 @@ public final class Calvomatica {
 		if (!CARTEL.isEmpty() || !nivel.isPositionEntityTicking(BlockPos.containing(EJE))) {
 			return;
 		}
-		Display.TextDisplay t = letrero(nivel, "&f ¡Mírame y haz \n&e&lCLIC DERECHO!", 2.1F);
-		t.setBackgroundColor(0xE0101C34);
-		colocar(nivel, t, new Vec3(X + 2.3, Y + 0.6, Z + 0.9));
-		// Vale el clic desde unos pasos, sin tener que pegarse a la cabeza.
-		Interaction zona = new Interaction(EntityTypes.INTERACTION, nivel);
-		zona.setWidth(7);
-		zona.setHeight(6);
-		zona.setResponse(true);
-		zona.addTag(ETIQUETA);
-		colocar(nivel, zona, new Vec3(X + 0.5, Y - 2, Z));
+		// Una placa fina en la frente, a juego con las gafas: fija, para que no tape ni siga a la cámara.
+		Display.BlockDisplay placa = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
+		placa.setBlockState(Boceto.bloque("minecraft:black_concrete"));
+		placa.setTransformation(new Transformation(new Vector3f(0, -0.36F, -3), null, new Vector3f(0.08F, 0.72F, 6), null));
+		colocar(nivel, placa, new Vec3(X + 0.5, Y + 6.2, Z));
+		Display.TextDisplay t = letrero(nivel, "&fMírame y haz &e&lclic derecho", 1.55F);
+		t.setBillboardConstraints(Display.BillboardConstraints.FIXED);
+		t.setYRot(-90);
+		t.setBackgroundColor(0);
+		colocar(nivel, t, new Vec3(X + 0.6, Y + 6.02, Z));
+		// No hay zona de clic aparte: valen los bloques de la cabeza (ver es), que se alcanzan desde más lejos que una entidad.
+		// Una delante de ellos dejaba un punto muerto entre 3 y 4,5 bloques en el que el clic no hacía nada.
+	}
+
+	/** Al llegar a donde alcanza el clic, una línea discreta sobre la barra de objetos: una vez por visita. */
+	private static void pista(ServerLevel nivel) {
+		for (ServerPlayer j : nivel.players()) {
+			double d = Math.hypot(j.getX() - X, j.getZ() - Z);
+			if (d > 14) {
+				AVISADOS.remove(j.getUUID());
+			} else if (d < 5.5 && Sesion.iniciada(j) && j.getLookAngle().dot(EJE.subtract(j.getEyePosition()).normalize()) > 0.8 && AVISADOS.add(j.getUUID())) {
+				j.sendSystemMessage(Texto.de("&fMira la cabeza y haz &eclic derecho &fpara tirar"), true);
+			}
+		}
 	}
 
 	private static void colocar(ServerLevel nivel, Entity e, Vec3 donde) {
@@ -326,15 +339,9 @@ public final class Calvomatica {
 		ServerLevel nivel = servidor.overworld();
 		if (servidor.getTickCount() % 20 == 0) {
 			turnos();
+			cartel(nivel);
 			if (actual == null) {
-				cartel(nivel);
-			}
-			if (!CARTEL.isEmpty()) {
-				// El cartel respira para llamar la atención.
-				Display d = (Display) CARTEL.getFirst();
-				d.setTransformationInterpolationDuration(20);
-				d.setTransformationInterpolationDelay(0);
-				d.setTransformation(new Transformation(null, null, new Vector3f(servidor.getTickCount() % 40 == 0 ? 2.1F : 2.3F), null));
+				pista(nivel);
 			}
 		}
 		if (actual == null) {
@@ -456,13 +463,5 @@ public final class Calvomatica {
 				((ServerLevel) j.level()).sendParticles(a.particula(), j.getX(), j.getY() + 2.1, j.getZ(), 1, 0.3, 0.12, 0.3, 0);
 			}
 		}
-	}
-
-	static Map<Premios.Rareza, String> tabla() {
-		Map<Premios.Rareza, String> m = new java.util.EnumMap<>(Premios.Rareza.class);
-		for (Premios.Rareza r : Premios.Rareza.values()) {
-			m.put(r, r.color + r.nombre + " &7" + r.peso + " %");
-		}
-		return m;
 	}
 }

@@ -15,7 +15,7 @@ TEXTOS = RAIZ / "mod/src/main/resources/resourcepacks/servidor/data"
 SALIDA = RAIZ / "servidor/config/polymer/textos_es.zip"
 
 with zipfile.ZipFile(SALIDA, "w", zipfile.ZIP_DEFLATED) as z:
-    for mod in ("audioplayer", "dnt", "mns", "polydecorations"):
+    for mod in ("audioplayer", "dnt", "mns", "polydecorations", "tsadecorations"):
         entrada = zipfile.ZipInfo(f"assets/{mod}/lang/es_es.json", (1980, 1, 1, 0, 0, 0))
         entrada.compress_type = zipfile.ZIP_DEFLATED
         z.writestr(entrada, (TEXTOS / mod / "lang/es_es.json").read_bytes())
