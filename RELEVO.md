@@ -122,6 +122,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | La tumba: lápida, cabeza y texto flotante | `herramientas/generar_tumba.py` (dibujo, colocación y texto, para Java y Bedrock) y `mod/.../ciudad/Tumbas.java` (Bedrock); el paquete de gráficos de Bedrock es `servidor/bedrock/` |
 | Cabezas de criaturas: cuáles, probabilidad y nombre | `herramientas/generar_cabezas.py` (tablas `cabezas/` y dibujos para Bedrock, a partir de Jodek's Mob Heads, licencia MIT) y `mod/.../juego/Cabezas.java` |
 | Mazmorras: tamaño y frecuencia; distancia a la ciudad y textos | `servidor/config/roguelike-dungeons.json`; `mod/.../juego/Mazmorras.java` |
+| Desde qué distancia se ve la marca «Última muerte» de los mapas de Xaero (2.000 bloques) | `mod/.../cliente/UltimaMuerte.java`. Los ajustes de Xaero no la limitan |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
