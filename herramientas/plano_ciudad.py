@@ -11,7 +11,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "mod/src/main/resources/calvoscraft"
 LETRA = RAIZ / "herramientas/letras/fredoka.ttf"
-BARRIOS = {"norte": (150, 92, 214), "sur": (242, 138, 52), "este": (66, 176, 104), "oeste": (62, 148, 232), "centro": (243, 182, 45)}
+BARRIOS = {"norte": (112, 58, 176), "sur": (242, 138, 52), "este": (66, 176, 104), "oeste": (62, 148, 232), "centro": (243, 182, 45)}
 NOMBRES = {"norte": "Norte", "sur": "Sur", "este": "Este", "oeste": "Oeste", "centro": "Centro"}
 FINO = 3  # se dibuja a este tamaño y se reduce, para que los bordes salgan suaves
 
