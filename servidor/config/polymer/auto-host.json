@@ -2,7 +2,7 @@
   "_c1": "Enables Polymer's ResourcePack Auto Hosting",
   "enabled": true,
   "_c2": "Marks resource pack as required",
-  "required": false,
+  "required": true,
   "_c7": "Mods may override the above setting and make the resource pack required, set this to false to disable that.",
   "mod_override": false,
   "_c3": "Type of resource pack provider. Default: 'polymer:automatic'",
@@ -12,11 +12,9 @@
     "forced_address": ""
   },
   "_c5": "Message sent to clients before pack is loaded",
-  "message": "Paquete gráfico oficial de CalvosCraft. Ligero y recomendado.",
+  "message": "Gráficos de CalvosCraft: 3MB, descarga automática.",
   "_c6": "Disconnect message in case of failure",
-  "disconnect_message": {
-    "translate": "multiplayer.texturePrompt.failure.line1"
-  },
+  "disconnect_message": "No se han cargado los gráficos de CalvosCraft.\nVuelve a entrar y acéptalos.",
   "_c20": "Show more information when disconnecting the player",
   "informative_disconnect": true,
   "_c8": "Allows to define more external resource packs. It's an object with 'id' for uuid, 'url' for the pack url and 'hash' for the SHA1 hash.",
