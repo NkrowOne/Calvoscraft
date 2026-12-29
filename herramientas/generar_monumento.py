@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Dibuja la obra de la ciudad (ver Monumento.java): la Gran Calva, que se levanta por fases con las monedas de todos.
-La escultura está en gran_calva.py: aquí van el pedestal, los andamios y las cinco fases, y los bloques que la representan sin gráficos (monumento.json).
+La escultura está en gran_calva.py: aquí van el pedestal, los andamios y las cinco fases. Los bloques que la representan sin gráficos están en monumento.json, de abajo arriba y con la inicial de Material (GranCalva.java).
 Se muestra al cuádruple de tamaño: 4 puntos son un bloque, así que ocupa 12 × 12 y mide 12 de alto. Mira hacia z negativa.
 
   python3 generar_monumento.py
 """
 import json
-from collections import Counter
 
 from generar_entrada import color, mata
-from gran_calva import APOYO, moai
+from gran_calva import moai
 from modelador import RES, Modelo, azar, mezcla, por
 
 FASES = 6  # del solar vacío a la terminada
@@ -150,29 +149,6 @@ def monumento(fase):
 ESCULTURA = {3: ("yeso", 27), 4: ("yeso", None), 5: (None, None)}
 
 
-def bloques(e, paleta):
-    """La escultura en bloques de los del juego, de abajo arriba: una letra por bloque, por filas de z y dentro de x."""
-    n, pisos = 8, []
-    abajo = int(APOYO / e.dado)
-    for y in range(3, 12):
-        piso = []
-        for z in range(12):
-            fila = ""
-            for x in range(12):
-                trozo = (slice(x * n, x * n + n), slice(max(y * n, abajo), y * n + n), slice(z * n, z * n + n))
-                hay = e.lleno[trozo]
-                if hay.mean() < 0.3:
-                    fila += "."
-                    continue
-                cuenta = Counter(paleta[e.materiales[k]]["bloque"] for k in e.m[trozo][hay])
-                # Los ojos ocupan poco, pero sin ellos no hay cara.
-                cuenta["luz"] *= 999
-                fila += cuenta.most_common(1)[0][0][0]
-            piso.append(fila)
-        pisos.append(piso)
-    return pisos
-
-
 if __name__ == "__main__":
     e, paleta = moai()
     for f in range(FASES):
@@ -184,7 +160,3 @@ if __name__ == "__main__":
         partes = [{"type": "minecraft:model", "model": f"calvoscraft:item/monumento/{n}"} for n in (f"fase{f}", f"calva{f}")]
         (RES / f"items/monumento/fase{f}.json").write_text(json.dumps({"model": {"type": "minecraft:composite", "models": partes}}, separators=(",", ":")) + "\n")
         (RES / f"items/monumento/calva{f}.json").unlink()
-    sitio = RES.parent.parent / "calvoscraft/monumento.json"
-    datos = json.loads(sitio.read_text())
-    datos["bloques"] = bloques(e, paleta)
-    sitio.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + "\n")

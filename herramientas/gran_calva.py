@@ -1,25 +1,23 @@
 """La escultura de la Gran Calva (ver generar_monumento.py): un moái de piedra con la calva y el bigote de oro.
-Mide 48 puntos de lado y de alto; apoya en el pedestal, a 13 de altura, y mira hacia z negativa. Cada material dice también qué bloque lo representa sin gráficos.
+Mide 48 puntos de lado y de alto; apoya en el pedestal, a 13 de altura, y mira hacia z negativa.
 """
 
 import numpy as np
 
 from escultor import Escultura
 
-APOYO = 13
-ORO = dict(c=(236, 178, 66), brillo=0.75, metal=1, fino=18, bloque="oro")
-ROCA = dict(c=(132, 130, 132), brillo=0.08, fino=12, bloque="piedra", dibujo=lambda x, y, z, g: 0.9 + 0.2 * np.random.default_rng(1).random(len(x)) ** 2)
-YESO = dict(c=(206, 202, 194), brillo=0.04, bloque="yeso")
-OJO = dict(c=(236, 234, 228), bloque="marmol")
-CRISTAL = dict(c=(96, 214, 255), luz=True, bloque="luz")
-MUSGO = dict(c=(98, 128, 62), bloque="piedra")
+ORO = dict(c=(236, 178, 66), brillo=0.75, metal=1, fino=18)
+ROCA = dict(c=(132, 130, 132), brillo=0.08, fino=12, dibujo=lambda x, y, z, g: 0.9 + 0.2 * np.random.default_rng(1).random(len(x)) ** 2)
+YESO = dict(c=(206, 202, 194), brillo=0.04)
+OJO = dict(c=(236, 234, 228))
+CRISTAL = dict(c=(96, 214, 255), luz=True)
+MUSGO = dict(c=(98, 128, 62))
 
 
 def moai():
     e = Escultura()
     pon = e.pon
     x, y, z = (e.p[..., k] for k in range(3))
-    ax = np.abs(x)
     # torso hundido en la tierra, con las manos en la tripa
     pon(e.bloque((0, 14.2, 2.2), (9.4, 7.0, 5.2), 2.8), "roca")
     for q in (-1, 1):

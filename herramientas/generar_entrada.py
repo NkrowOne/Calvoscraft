@@ -123,7 +123,7 @@ def farol(e, x, y, z, s=1.0):
 
 def arco():
     e = Portico()
-    x, y, z, ax, az = e.x, e.y, e.z, e.ax, e.az
+    y, ax, az = e.y, e.ax, e.az
     v = e.arco(16.5, 11.5, 19.0)
     # Los pilares, con zócalo, cornisa y remate.
     e.caja(17, 24, 0, 25, 4.5, "sillar")
@@ -162,7 +162,7 @@ def arco():
 
 def jardin():
     e = Portico()
-    x, y, z, ax, az = e.x, e.y, e.z, e.ax, e.az
+    x, y, az = e.x, e.y, e.az
     v = e.arco(17.0, 12.0, 18.5)
     for r in (0, 5.0):
         e.pon(e.y_(r - v, v - r - 1.2, np.abs(az - 3.6) - 0.6), "blanco")
@@ -188,7 +188,7 @@ def jardin():
 
 def cristal():
     e = Portico()
-    x, y, z, ax, az = e.x, e.y, e.z, e.ax, e.az
+    x, y, az = e.x, e.y, e.az
     v = e.arco(16.5, 12.0, 19.0)
     ang = np.degrees(np.arctan2((y - 19) * 16.5 / 12, x))
     for r, w, zz in ((0, 1, 4.5), (6.0, 1.2, 4)):
@@ -254,7 +254,7 @@ def oriental():
 
 def piedra():
     e = Portico()
-    x, y, z, ax, az = e.x, e.y, e.z, e.ax, e.az
+    x, y, ax, az = e.x, e.y, e.ax, e.az
     v = e.arco(16.5, 8.5, 20.0)
     e.caja(17, 24, 0, 33, 5, "muro")
     e.caja(16.5, 24, 0, 2.5, 5.5, "zocalo")
@@ -307,7 +307,7 @@ NEO = (
 
 def neon():
     e = Portico()
-    x, y, z, ax, az = e.x, e.y, e.z, e.ax, e.az
+    y, ax, az = e.y, e.ax, e.az
     v = e.arco(16.5, 11.0, 19.0)
     e.pon(e.y_(-v, v - 7, az - 3.5), "negro")
     e.pon(e.y_(np.minimum(np.abs(v - 0.3), np.abs(v - 6.7)) - 0.4, az - 4), "canto")

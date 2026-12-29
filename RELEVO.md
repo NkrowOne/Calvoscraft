@@ -78,7 +78,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
 - Enviar monedas pide 3 horas jugadas y no pasa de 500 al día; cada jugador recibe como mucho 1000 al día. Así las cuentas de usar y tirar no sirven.
 - `/monedas` abre **Tus monedas**: baúl ampliado (2500), seis entradas de parcela (de 800 a 2500, valen para todas las del jugador), seis títulos para el chat (500) y la Gran Calva. Desde 200 monedas pide un segundo clic. Nada da ventaja en los combates.
-- **La Gran Calva**: estatua de la ciudad en cinco fases, que se pagan entre todos. Cada fase pide 1000 monedas por jugador activo esa semana (mínimo 3000), fijadas al empezarla. La placa muestra a los cinco que más han aportado.
+- **La Gran Calva**: un moái con la calva y el bigote de oro, elegido por el dueño entre tres propuestas, en el barrio norte, junto a la plaza del Gran Cerezo. Se levanta en cinco fases, que se pagan entre todos. Cada fase pide 1000 monedas por jugador activo esa semana (mínimo 3000), fijadas al empezarla. La placa muestra a los cinco que más han aportado.
 - `/monedas semana [hace]` (administradores): monedas creadas y gastadas por motivos, hasta 12 semanas. Sirve para ver si sobran monedas.
 - En los encargos de talar y extraer no cuentan los bloques que ha colocado un jugador (los últimos 40 000, hasta reiniciar).
 
@@ -127,13 +127,13 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
-| Entrada de las parcelas: pérgola, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
+| Entrada de las parcelas: arco, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
 | Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
 | El menú de una misión, su recibo y la libreta | `herramientas/generar_menu_misiones.py` los dibuja y `mod/.../juego/MenuMisiones.java` les da vida |
 | La línea de seguimiento y los primeros pasos | `mod/.../juego/Seguimiento.java` |
-| Usos de las monedas | `MenuMonedas.java` (dibujo: `herramientas/generar_menu_monedas.py`), `Caprichos.java` (entradas y títulos, con sus precios) y `Baul.java`. La estatua: `Monumento.java` (fases y metas), `ciudad/GranCalva.java` (lo que se ve), `herramientas/generar_monumento.py` (modelos) y `monumento.json` (el sitio). El título sale en el chat con la variable propia de `servidor/config/solstice/config.conf` |
+| Usos de las monedas | `MenuMonedas.java` (dibujo: `herramientas/generar_menu_monedas.py`), `Caprichos.java` (entradas y títulos, con sus precios) y `Baul.java`. La estatua: `Monumento.java` (fases y metas), `ciudad/GranCalva.java` (lo que se ve), `herramientas/gran_calva.py` (la escultura), `generar_monumento.py` (las fases) y `monumento.json` (el sitio y los bloques que ve quien no tiene los gráficos). Para esculpir algo con volumen: `herramientas/escultor.py`. El título sale en el chat con la variable propia de `servidor/config/solstice/config.conf` |
 | Lo que dicen Ivy y los vecinos | `vecinos.json` (al hacerles clic y al completar cada capítulo) y `misiones.json` (lo que piden y responden), en `mod/src/main/resources/calvoscraft`. Muy malhablados: Maruja, Anselmo, Iker y Nuria. Pícaros y con tacos: Paco, Toño y Fermín. Pura parece un encanto hasta que suelta uno. Doble sentido casi sin tacos: Remedios y Candela. Finos e irónicos: Ivy, Chema, Lucía, Berto y Gus. Se meten entre ellos, nunca con el jugador ni con colectivos |
 | Cómo se ven los gorros de los vecinos en el inventario | `herramientas/colocar_gorros.py` |
 | Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |

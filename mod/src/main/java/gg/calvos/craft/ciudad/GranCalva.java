@@ -46,10 +46,12 @@ public final class GranCalva {
 	public static final String ETIQUETA = "calvoscraft_monumento";
 	private static final JsonObject SITIO = Boceto.json("monumento.json");
 	private static final int X = SITIO.get("x").getAsInt(), Y = SITIO.get("y").getAsInt(), Z = SITIO.get("z").getAsInt();
+	/** 1 si la estatua mira al sur, hacia el paseo del Gran Cerezo, y -1 si mira al norte, que es como está dibujada. */
+	private static final int FRENTE = SITIO.get("sur").getAsBoolean() ? 1 : -1;
 	/** Lo que se amplía el modelo, y a qué altura queda su centro. Son medidas de herramientas/generar_monumento.py. */
 	private static final float ESCALA = 4, CENTRO = 6, PLACA = 1.9F, LETRA = 0.9F;
 	private static final int MITAD = 6, ALTO = 13;
-	/** La escultura en bloques, de abajo arriba desde el pedestal: la calcula el mismo programa que la dibuja. */
+	/** La escultura en bloques, de abajo arriba desde el pedestal: una letra por bloque, por filas de z. */
 	private static final JsonArray BLOQUES = SITIO.getAsJsonArray("bloques");
 	private static final Brightness TARDE = new Brightness(11, 15), PLENA = new Brightness(15, 15);
 
@@ -69,17 +71,17 @@ public final class GranCalva {
 		Vida.poner(X, Y + CENTRO, Z, () -> {
 			colocar(nivel, Monumento.fase());
 			figura = new Adorno.Figura(nivel, modelo(), Adorno::conGraficos);
-			figura.setTransformation(Adorno.forma(0, 0, 0, new Quaternionf().rotateY((float) Math.PI), ESCALA));
+			figura.setTransformation(Adorno.forma(0, 0, 0, new Quaternionf().rotateY(FRENTE < 0 ? (float) Math.PI : 0), ESCALA));
 			figura.setBrightnessOverride(TARDE);
 			figura.setViewRange(3);
 			return figura;
 		});
-		Vida.poner(X, Y + PLACA, Z - 2.52, () -> {
+		Vida.poner(X, Y + PLACA, Z + 2.52 * FRENTE, () -> {
 			placa = letras(nivel, nombres(), 1, false);
 			centrar();
 			return placa;
 		});
-		Vida.poner(X, Y + 2.9, Z - 6.4, () -> cartel = letras(nivel, avance(), 1.05F, true));
+		Vida.poner(X, Y + 2.9, Z + 6.4 * FRENTE, () -> cartel = letras(nivel, avance(), 1.05F, true));
 		Vida.poner(X, Y, Z, () -> new Adorno.Zona(nivel, 7, 3.4F, ETIQUETA));
 	}
 
@@ -99,7 +101,7 @@ public final class GranCalva {
 		if (gira) {
 			t.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
 		} else {
-			t.setYRot(180);
+			t.setYRot(FRENTE < 0 ? 180 : 0);
 		}
 		return t;
 	}
@@ -191,7 +193,7 @@ public final class GranCalva {
 		if (fase < 3 || y - 3 >= BLOQUES.size() || fase == 3 && y > 6) {
 			return null;
 		}
-		char letra = BLOQUES.get(y - 3).getAsJsonArray().get(z + MITAD).getAsString().charAt(x + MITAD);
+		char letra = BLOQUES.get(y - 3).getAsJsonArray().get((FRENTE < 0 ? z : -1 - z) + MITAD).getAsString().charAt((FRENTE < 0 ? x : -1 - x) + MITAD);
 		return letra == '.' ? null : fase < Monumento.FASES ? Material.YESO : Material.de(letra);
 	}
 
@@ -209,7 +211,7 @@ public final class GranCalva {
 			this.normal = normal;
 		}
 
-		/** La letra con la que lo escribe herramientas/generar_monumento.py: la primera de su nombre. */
+		/** La letra con la que está en monumento.json: la primera de su nombre. */
 		static Material de(char letra) {
 			for (Material m : values()) {
 				if (Character.toLowerCase(m.name().charAt(0)) == letra) {

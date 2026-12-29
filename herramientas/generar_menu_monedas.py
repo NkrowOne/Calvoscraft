@@ -56,11 +56,13 @@ def i_titulo(l, x, y):
 
 
 def i_obra(l, x, y):
-    l.disco(x, y - 1.6, 3.5, BLANCO)
-    l.caja(x - 3.2, y - 1, 6.4, 3.4, 1.4, BLANCO)
-    l.caja(x - 4.8, y + 3, 9.6, 1.9, 0.5, BLANCO)
-    for q in (-1.4, 1.4):
-        l.disco(x + q, y - 0.6, 0.6, TINTA)
+    """El moái: la calva de oro, los ojos y el bigote."""
+    l.caja(x - 3.6, y - 5.4, 7.2, 9.6, 3, ORO2)
+    l.caja(x - 3.6, y - 1.8, 7.2, 6, 1, BLANCO)
+    l.caja(x - 5.2, y + 4.4, 10.4, 1.5, 0.5, BLANCO)
+    for q in (-1.7, 1.7):
+        l.disco(x + q, y - 0.4, 0.65, TINTA)
+        l.caja(x + q - 1.9, y + 1.3, 3.8, 1.3, 0.6, TINTA)
 
 
 def inicio():
