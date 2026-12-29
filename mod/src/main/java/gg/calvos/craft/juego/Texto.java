@@ -55,8 +55,13 @@ public final class Texto {
 		return Component.translatableWithFallback("calvoscraft.titulo", "§6§lCALVOS§f§lCRAFT");
 	}
 
+	/** Un aviso del servidor en el chat. El color con el que empieza elige el icono: rojo, algo no se puede hacer; verde, ha salido bien. */
 	public static MutableComponent aviso(String texto) {
-		return Component.empty().append(Component.translatableWithFallback("calvoscraft.insignia", "§6§lCC §7» ")).append(de(texto));
+		if (texto.startsWith("&c")) {
+			// El rojo ya lo lleva el icono: en blanco se lee mejor.
+			return Component.empty().append(Chat.icono("error", "§c§lCC §7» ")).append(de(texto.replace("&c", "&f")));
+		}
+		return Component.empty().append(Chat.icono(texto.startsWith("&a") ? "hecho" : "aviso", "§6§lCC §7» ")).append(de(texto));
 	}
 
 	/** Una corona posada en el centro de un botón y un resplandor a su alrededor. Va detrás de su texto y está medida para «Descargar CalvosCraft Launcher» en negrita: ver generar_recursos.py. */

@@ -86,6 +86,6 @@ public final class Caprichos {
 	/** Lo que va delante de su nombre en el chat, con un espacio al final, o nada. */
 	public static Component titulo(UUID id) {
 		Capricho x = Clase.TITULO.puesto(id);
-		return x == null ? Component.empty() : Component.literal("[" + x.nombre + "] ").withColor(x.color);
+		return x == null ? Component.empty() : Component.translatableWithFallback("calvoscraft.titulo." + x.clave, "[" + x.nombre + "] ").withColor(x.color);
 	}
 }

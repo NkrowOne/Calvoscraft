@@ -356,7 +356,7 @@ public final class Mercado {
 
 		@Override
 		protected void decir(String frase) {
-			this.jugador.sendSystemMessage(Texto.de("&a&lCandela &7» &f" + frase));
+			this.jugador.sendSystemMessage(Chat.vecino("candela", frase));
 		}
 
 		private void pasar(Pestana p, int pagina) {

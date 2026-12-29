@@ -141,7 +141,7 @@ public final class Bienvenida {
 		} else if (recordarModpack(j)) {
 			return;
 		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&d&lIvy &7» &fTu regalo de hoy está disponible en la plaza."));
+			j.sendSystemMessage(Chat.vecino("ivy", "Tu regalo de hoy está disponible en la plaza."));
 		}
 	}
 
