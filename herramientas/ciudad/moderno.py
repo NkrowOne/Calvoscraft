@@ -398,8 +398,12 @@ def portal_edificio(M, ancho, acento, rotulo=True):
     for i in (c0 - 2, c1 + 2):
         if rotulo:
             M.pon(i, 3, -1, "lantern[hanging=true]")
-        M.pon(i, 1, -1, "polydecorations:large_flower_pot")
+        # Macetón con bloques normales: en la calle todo se ve bien aunque alguien rechace el paquete gráfico.
+        M.pon(i, 1, -1, "moss_block")
         M.pon(i, 2, -1, "flowering_azalea")
+        for di, dk, f in ((0, -1, "north"), (-1, 0, "west"), (1, 0, "east")):
+            if M.libre(i + di, 1, -1 + dk):
+                M.pon(i + di, 1, -1 + dk, f"spruce_trapdoor[facing={f},half=bottom,open=true]")
     for i in (c0, c1):
         M.pon(i, 3, 0, "light[level=15]")
     return c0, c1

@@ -176,7 +176,7 @@ public final class Vida {
 			b.setTransformation(new Transformation(new Vector3f(-3.6F, -3.6F, -0.55F), null, new Vector3f(7.2F, 7.2F, 0.1F), null));
 			return b;
 		});
-		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, null);
+		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, 0F);
 	}
 
 	// --- Avioneta --------------------------------------------------------------------------------

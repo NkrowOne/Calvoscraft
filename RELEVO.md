@@ -72,6 +72,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Quiero cambiar | Está en |
 |---|---|
 | La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `ciudad.bin` y `python3 comprobar.py` la recorre como un jugador y avisa si algo estorba o atrapa |
+| Los muebles de cada local | `herramientas/ciudad/interiores.py` (mods PolyDecorations y Toms Server Additions, que deben estar en el servidor) |
 | La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` y `mod/.../ciudad/Vida.java` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |

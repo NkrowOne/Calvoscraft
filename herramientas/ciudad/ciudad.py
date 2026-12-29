@@ -743,7 +743,9 @@ def portal(cx, cz, tipo):
         for z in (-1, 0):
             for y in range(1, 10):
                 L.pon(cx + x, P + y, cz + z, "polished_deepslate" if y == 1 else pilar)
-        L.pon(cx + x, P + 6, cz + 1, "polydecorations:wall_lantern[attached=block,facing=south,waterlogged=false]")
+        L.pon(cx + x, P + 9, cz + 1, f"{'smooth_quartz' if casa else 'dark_oak'}_slab[type=top]")
+        L.pon(cx + x, P + 8, cz + 1, "iron_chain[axis=y]")
+        L.pon(cx + x, P + 7, cz + 1, "lantern[hanging=true]")
         # Jardinera con flores al pie de cada pilar.
         for i in (0, -1 if x > 0 else 1):
             L.pon(cx + x + i, P + 1, cz + 1, "moss_block")

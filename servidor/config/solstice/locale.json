@@ -334,7 +334,7 @@
       "kickMessage": "CalvosCraft se está reiniciando. Vuelve en un minuto."
     },
     "solstice.commandspy": {
-      "spyFormat": "👁 <dark_gray>${player}:</dark_gray> <gray>/${command}</gray>"
+      "spyFormat": "👁 <yellow>${player}:</yellow> <gray>/${command}</gray>"
     },
     "solstice.god": {
       "enabledForOther": "<green>${player} es invencible</green>",

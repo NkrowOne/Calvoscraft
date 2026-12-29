@@ -106,9 +106,6 @@ for sx in (-1, 1):
                     arbol_acera(x, zz, TIPOS[(n_a // 2) % 4], 5, 2.2)
                 elif z % 7 in (4, 5) and (z // 7 + q) % 2:
                     seto(x, zz)
-        for x, z, cara_b in ((borde_i, sz * 37, "west" if sx > 0 else "east"), (borde_d, sz * 37, "east" if sx > 0 else "west")):
-            if despejado(x, z, 1):
-                L.pon(x, s(x, z) + 1, z, f"polydecorations:trashcan[facing={cara_b}]")
         for z in (23, 28, 45):
             guirnalda(min(pared_i, pared_d), sz * z, max(pared_i, pared_d), sz * z, max(s(borde_i, sz * z), s(borde_d, sz * z)) + 7)
         # Callejones entre edificios: farolillos arriba y macetas alternas junto a las paredes.
