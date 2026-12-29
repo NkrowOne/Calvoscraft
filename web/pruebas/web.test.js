@@ -113,6 +113,16 @@ before(async () => {
 });
 after(() => { web.kill(); falso.close(); falso.closeAllConnections(); fs.rmSync(descargas, { recursive: true }); });
 
+/** Todo lo que pide una página existe, y sus imágenes llevan la huella que permite guardarlas en el navegador. */
+async function recursos(html) {
+  for (const [, valor] of html.matchAll(/(?:src|href|srcset)="(\/[^"#]+)"/g)) {
+    for (const ruta of valor.split(', ').map((v) => v.split(' ')[0])) {
+      assert.equal((await fetch(url + ruta)).status, 200, ruta);
+      assert.ok(!ruta.startsWith('/img/') || ruta.includes('?v='), 'sin huella: ' + ruta);
+    }
+  }
+}
+
 test('página: completa, sin huecos por rellenar y con Bedrock oculto', async () => {
   const r = await fetch(url);
   const html = await r.text();
@@ -121,14 +131,15 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
   assert.ok(!html.includes('Bedrock'));
   assert.ok(html.includes('/descargas/P-9.mrpack'));
   assert.ok(html.includes('/descargas/I.exe') && html.includes('/descargas/C.zip'));
-  assert.ok(html.includes('pendiente de firma digital') && !html.includes('aunque esté firmado'));
+  assert.ok(html.includes('no lleva firma digital') && !html.includes('aunque esté firmado'));
   assert.ok(html.includes('prismlauncher://import?url=https%3A%2F%2Fweb.es%2Fdescargas%2FP-9.mrpack'));
   assert.ok(html.includes('id="estado" role="status" hidden'), 'el estado no se enseña hasta saberlo');
+  assert.ok(html.includes('Windows protegió su PC') && html.includes('Ejecutar de todas formas'), 'el aviso de Windows se explica con su ventana');
   assert.equal(html.split('Alojado por').length, 2, 'el crédito va una sola vez');
   const fotos = [...html.matchAll(/<img src="(\/fotos\/[^"]+)"/g)].map((f) => decodeURIComponent(f[1]));
   assert.equal(new Set(fotos).size, fotos.length, 'ninguna foto sale dos veces');
   assert.equal(fotos.length, fs.readdirSync(path.join(__dirname, '../publico/fotos')).filter((f) => f.endsWith('.webp')).length, 'y salen todas');
-  for (const [, ruta] of html.matchAll(/(?:src|href|srcset)="(\/[^"#]+)"/g)) assert.equal((await fetch(url + ruta)).status, 200, ruta);
+  await recursos(html);
   assert.equal((await fetch(url + '/favicon.ico')).headers.get('content-type'), 'image/x-icon');
 });
 
@@ -138,11 +149,12 @@ test('guía: completa, con sus recursos y enlaces a capítulos que existen', asy
   assert.equal(r.status, 200);
   assert.ok(!/\{\{|<!--si:|undefined/.test(html));
   assert.ok(!html.includes('data-edicion'), 'sin Bedrock no se ofrece elegir edición');
-  for (const [, ruta] of html.matchAll(/(?:src|href)="(\/[^"#]+)"/g)) assert.equal((await fetch(url + ruta)).status, 200, ruta);
+  await recursos(html);
   const capitulos = [...html.matchAll(/<article class="capitulo[^"]*" id="([^"]+)" data-grupo="[^"]+"/g)].map((c) => c[1]);
   assert.equal(capitulos.length, html.split('<article').length - 1);
   const portada = await (await fetch(url)).text();
-  for (const [, id] of [...portada.matchAll(/href="\/ayuda#([^"]+)"/g), ...html.matchAll(/href="#([^"]+)"/g)]) assert.ok(capitulos.includes(id) || id === 'guia', id);
+  for (const [, id] of [...portada.matchAll(/href="\/ayuda#([^"]+)"/g), ...html.matchAll(/href="#([^"]+)"/g)]) assert.ok(html.includes(` id="${id}"`), id);
+  for (const [, id] of html.matchAll(/href="\/#([^"]+)"/g)) assert.ok(portada.includes(` id="${id}"`), id);
 });
 
 test('descargas: el programa y el paquete se guardan, y el instalador puede leer su receta', async () => {

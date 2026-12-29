@@ -4,302 +4,329 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CalvosCraft, la ciudad más calva de Minecraft</title>
-<meta name="description" content="Una ciudad en Minecraft Java {{VERSION}} para la comunidad Calvos Inc. Entra en {{DIRECCION}} con el juego normal, sin instalar nada.">
-<meta name="theme-color" content="#17130e">
+<meta name="description" content="Una ciudad en Minecraft Java {{VERSION}} para la comunidad Calvos Inc. Descarga el launcher gratuito: instala el juego y los mods, y te lleva directamente al servidor.">
+<meta name="theme-color" content="#120a24">
 <meta property="og:title" content="CalvosCraft, la ciudad más calva de Minecraft">
-<meta property="og:description" content="Entra en {{DIRECCION}} con Minecraft Java {{VERSION}}, sin instalar nada.">
+<meta property="og:description" content="Descarga CalvosCraft Launcher, elige tu cuenta y pulsa «Jugar». Gratis para Windows, Mac y Linux.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="{{WEB}}/img/compartir.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icono.png">
 <link rel="apple-touch-icon" href="/img/icono-ios.png">
+<link rel="preload" href="/letras/jaro.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/letras/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css">
 <script src="/copiar.js" defer></script>
 <script src="/web.js" defer></script>
 </head>
-<body>
+<body class="inicio">
 <a class="saltar" href="#entrar">Ir a cómo entrar</a>
+
+<header class="titulo" id="inicio">
+  <div class="escena">
+    <picture class="fondo">
+      <source media="(max-width: 900px)" srcset="/img/cine-movil.webp" width="1170" height="1560">
+      <source media="(max-width: 1500px) and (max-resolution: 1.2dppx)" srcset="/img/cine-atardecer-media.webp" width="1440" height="900">
+      <img src="/img/cine-atardecer.webp" alt="La plaza de la ciudad, convertida en un cine de verano: diez vecinos miran una pantalla gigante" width="2400" height="1500" fetchpriority="high">
+    </picture>
+    <div class="pantalla" id="pantalla">
+      <img class="vista ve" src="/img/pantalla-jugar.webp" alt="CalvosCraft Launcher en la pantalla gigante, con la ciudad de fondo y el botón «Jugar»" width="1512" height="945" fetchpriority="high">
+    </div>
+  </div>
+
+  <div class="mando">
+    <h1><img src="/img/logo.webp" alt="CalvosCraft" width="960" height="209"><span>La ciudad más calva de Minecraft</span></h1>
+    <div class="bajada" id="bajada">
+      <div data-para="windows">
+        <a class="jugar" href="{{LAUNCHER_WINDOWS}}" data-descarga><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0h2v1h2v1h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-2v1h-2v1h-2z"/></svg><b>Jugar</b><span>Descargar para Windows</span></a>
+        <p>Gratis. {{LAUNCHER_WINDOWS_MEGAS}}{{LAUNCHER_VERSION}}, para Windows 10 y 11.</p>
+      </div>
+      <div data-para="mac">
+        <!--si:mac-->
+        <a class="jugar" href="{{LAUNCHER_MAC}}" data-descarga><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0h2v1h2v1h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-2v1h-2v1h-2z"/></svg><b>Jugar</b><span>Descargar para Mac</span></a>
+        <p>Gratis. {{LAUNCHER_MAC_MEGAS}}{{LAUNCHER_VERSION}}, para Mac con procesador Apple (M1 o posterior).</p>
+        <!--fin:mac-->
+        <!--si:sin-mac-->
+        <a class="jugar" href="#modpack"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0h2v1h2v1h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-2v1h-2v1h-2z"/></svg><b>Jugar</b><span>Instalar en Mac</span></a>
+        <p>El launcher para Mac llegará muy pronto. Mientras tanto, puedes jugar con Prism Launcher.</p>
+        <!--fin:sin-mac-->
+      </div>
+      <div data-para="linux">
+        <a class="jugar" href="{{LAUNCHER_LINUX}}" data-descarga><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 0h2v1h2v1h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-2v1h-2v1h-2z"/></svg><b>Jugar</b><span>Descargar para Linux</span></a>
+        <p>Gratis. {{LAUNCHER_LINUX_MEGAS}}{{LAUNCHER_VERSION}}, en formato AppImage.</p>
+      </div>
+      <div class="sistemas" role="group" aria-label="Sistema de tu ordenador" hidden>
+        <button type="button" data-sistema="windows">Windows</button>
+        <button type="button" data-sistema="mac">Mac</button>
+        <button type="button" data-sistema="linux">Linux</button>
+      </div>
+    </div>
+    <div class="bajada" id="en-movil" hidden>
+      <button class="jugar corto" type="button" id="enviar" data-enlace="{{WEB}}"><b>Enviar a mi ordenador</b></button>
+      <p>El launcher es para ordenador.<!--si:bedrock--> Desde aquí puedes <a href="#movil">jugar con Minecraft Bedrock</a>.<!--fin:bedrock--></p>
+    </div>
+    <nav class="opciones" aria-label="Menú principal">
+      <a href="#entrar" data-vista="aviso">Cómo se instala</a>
+      <a href="#habitual" data-vista="habitual">Ya tengo Minecraft</a>
+      <!--si:bedrock-->
+      <a href="#movil" data-vista="movil">Móvil y tablet</a>
+      <!--fin:bedrock-->
+      <a href="#ciudad" data-vista="ciudad">Ver la ciudad</a>
+      <a href="/ayuda" data-vista="guia">Guía de juego</a>
+      <a href="{{DISCORD}}">Discord</a>
+    </nav>
+  </div>
+
+  <div class="ajustes">
+    <p class="teclas" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd>Elegir<kbd>Intro</kbd>Aceptar</p>
+    <p class="paisaje" id="paisaje" hidden><span>Paisaje</span><button type="button" data-paso="-1" aria-label="Paisaje anterior">&lsaquo;</button><b role="status">Atardecer</b><button type="button" data-paso="1" aria-label="Paisaje siguiente">&rsaquo;</button></p>
+    <p class="estado" id="estado" role="status" hidden><i aria-hidden="true"></i><span></span></p>
+  </div>
+</header>
 
 <nav class="menu" aria-label="Secciones">
   <a class="casa" href="#inicio"><img src="/img/logo.webp" alt="CalvosCraft, al principio" width="960" height="209"></a>
   <a class="en-ancho" href="#entrar">Cómo entrar</a>
   <a class="en-ancho" href="#ciudad">La ciudad</a>
-  <a href="/ayuda">Cómo jugar</a>
-  <a class="en-ancho" href="#modpack">Modpack</a>
+  <a class="en-ancho" href="#ivy">Los vecinos</a>
+  <a href="/ayuda">Guía</a>
   <a href="{{DISCORD}}">Discord</a>
+  <a class="bajar" href="#inicio">Descargar launcher</a>
 </nav>
 
-<main class="paneles">
-<header class="portada" id="inicio">
-  <div class="cielo" aria-hidden="true">
-    <img class="fondo" src="/img/cielo.webp" alt="" width="1600" height="866">
-    <img class="nubes" src="/img/nubes.webp" alt="" width="1600" height="866">
-  </div>
-  <h1><span class="oculto">CalvosCraft: </span>La ciudad más <em>calva</em> de Minecraft</h1>
-  <picture class="skyline">
-    <source media="(max-width: 760px), (max-width: 1100px) and (orientation: portrait)" srcset="/img/ciudad-movil.webp" width="1000" height="1200">
-    <source media="(max-width: 1440px) and (max-resolution: 1.2dppx)" srcset="/img/ciudad-media.webp" width="1600" height="867">
-    <img src="/img/ciudad.webp" alt="La plaza de CalvosCraft: torres con jardines, una fuente y el rótulo dorado sobre la colina" width="2400" height="1300" fetchpriority="high">
-  </picture>
-  <img class="globo" src="/img/globo.webp" alt="" width="420" height="560">
-  <div class="mostrador">
-    <p class="dato"><span>Versión</span><b>Java {{VERSION}}</b></p>
-    <p class="dato direccion"><span>Dirección del servidor</span><b>{{DIRECCION}}</b></p>
-    <button class="boton oro" type="button" data-copiar="{{DIRECCION}}">Copiar dirección</button>
-    <p class="estado" id="estado" role="status" hidden><i aria-hidden="true"></i><span></span></p>
-  </div>
-</header>
-
-<section id="entrar">
+<main>
+<section class="mision" id="entrar">
   <div class="ancho">
     <div class="cabeza">
-      <h2>Entra en un minuto</h2>
-      <p>Con tu Minecraft habitual, sin instalar nada más.</p>
+      <p class="rotulo">Misión principal</p>
+      <h2 id="t-mision" data-empezada="Tu descarga ha empezado">Entra en la ciudad</h2>
+      <p id="reintento" hidden>Si no empieza, <a href="{{LAUNCHER_WINDOWS}}">descarga el archivo de nuevo</a>.</p>
     </div>
-
-    <ol class="pasos">
+    <ol class="objetivos" id="objetivos">
       <li>
-        <div class="mc" aria-hidden="true">
-          <span class="mc-pestana">Nueva instalación</span>
-          <span class="mc-rotulo">Versión</span>
-          <span class="mc-campo">release {{VERSION}}</span>
-          <span class="mc-verde">Crear</span>
+        <h3>Descarga el launcher</h3>
+        <div class="detalle">
+          <img src="/img/paso-1.webp" alt="CalvosCraft Launcher recién abierto, con el botón «Empezar»" width="1280" height="794" loading="lazy">
+          <p>Es gratuito. Instala Minecraft, Java y los mods por ti, sin buscarlos uno a uno. <a href="#inicio" data-bajar>Descargar launcher</a></p>
         </div>
-        <h3>Elige la {{VERSION}}</h3>
-        <p>En el lanzador, abre <b>Instalaciones</b>, crea una nueva y busca la versión <b>{{VERSION}}</b>. El servidor solo admite esa versión.</p>
+      </li>
+      <li id="instalar" class="actual">
+        <h3>Ábrelo y acepta el aviso</h3>
+        <div class="detalle">
+  <div data-para="windows">
+    <ol class="avisos ventanas">
+      <li>
+        <div class="sistema archivo" role="img" aria-label="El archivo {{LAUNCHER_ARCHIVO}} en la lista de descargas, con la opción «Abrir archivo» señalada">
+          <img src="/img/launcher-icono.webp" alt="" width="160" height="160">
+          <span>{{LAUNCHER_ARCHIVO}}</span>
+          <u class="aqui">Abrir archivo</u>
+        </div>
+        <h3>Abre el archivo</h3>
+        <p>Está en la lista de descargas del navegador y en tu carpeta Descargas.</p>
       </li>
       <li>
-        <div class="mc" aria-hidden="true">
-          <span class="mc-pestana">Añadir servidor</span>
-          <span class="mc-rotulo">Dirección del servidor</span>
-          <span class="mc-campo cursor">{{DIRECCION}}</span>
-          <span class="mc-gris">Hecho</span>
+        <div class="sistema smartscreen" role="img" aria-label="Aviso azul «Windows protegió su PC», con el enlace «Más información» señalado">
+          <b>Windows protegió su PC</b>
+          <span>SmartScreen de Microsoft Defender evitó que se iniciara una aplicación desconocida. Ejecutar esta aplicación puede suponer un riesgo para tu PC.</span>
+          <u class="aqui">Más información</u>
+          <p><i>No ejecutar</i></p>
         </div>
-        <h3>Pega la dirección</h3>
-        <p>En <b>Multijugador</b>, pulsa <b>Añadir servidor</b> y pega <b>{{DIRECCION}}</b>.</p>
+        <h3>Pulsa «Más información»</h3>
+        <p>Windows muestra este aviso antes de abrirlo. El enlace está debajo del texto.</p>
       </li>
       <li>
-        <div class="mc llegada" aria-hidden="true">
-          <img src="/img/ivy.webp" alt="" width="1002" height="1130">
-          <span>¡Bienvenido! Tengo un regalo para ti.</span>
+        <div class="sistema smartscreen" role="img" aria-label="El mismo aviso, ahora con el editor desconocido y el botón «Ejecutar de todas formas» señalado">
+          <b>Windows protegió su PC</b>
+          <span>Aplicación: {{LAUNCHER_ARCHIVO}}</span>
+          <span>Editor: Editor desconocido</span>
+          <p><i class="aqui">Ejecutar de todas formas</i><i>No ejecutar</i></p>
         </div>
-        <h3>Busca a Ivy</h3>
-        <p>Te espera en la plaza. Haz clic en ella: tiene tu regalo y todos los menús.</p>
+        <h3>Pulsa «Ejecutar de todas formas»</h3>
+        <p>Se abre el instalador, en español. Pulsa «Siguiente» hasta terminar.</p>
       </li>
     </ol>
-
-    <h3 class="pregunta">¿Tienes una cuenta oficial de Minecraft?</h3>
-    <div class="cuentas">
-      <div>
-        <b>Sí</b>
-        <p>Entras directo, sin registro ni contraseña.</p>
-      </div>
-      <div>
-        <b>No</b>
-        <p>También puedes jugar. La primera vez eliges una contraseña, que se te pedirá en cada visita.</p>
-        <p class="menor">Elige un nombre que no pertenezca a una cuenta oficial de otra persona.</p>
-      </div>
-      <!--si:bedrock-->
-      <div class="bedrock">
-        <b>Juego en móvil o tablet</b>
-        <p>Con Minecraft Bedrock, en Servidores, Añadir servidor:</p>
-        <p class="copia"><span>{{BEDROCK_DIRECCION}}</span><button class="boton" type="button" data-copiar="{{BEDROCK_DIRECCION}}" aria-label="Copiar dirección de Bedrock">Copiar</button></p>
-        <p class="copia"><span>Puerto {{BEDROCK_PUERTO}}</span><button class="boton" type="button" data-copiar="{{BEDROCK_PUERTO}}" aria-label="Copiar puerto de Bedrock">Copiar</button></p>
-      </div>
-      <!--fin:bedrock-->
-    </div>
-    <p class="menor nota">Si al entrar aparece un aviso sobre el chat, puedes continuar con tranquilidad: el chat no lleva la firma de Microsoft porque también admitimos jugadores sin cuenta oficial.</p>
-  </div>
-</section>
-
-<section id="guia">
-  <div class="titular">
-    <h2>¿Primera vez aquí?</h2>
-    <a class="boton oro" href="/ayuda">Abrir la guía</a>
-  </div>
-  <ul class="atajos">
-    <li><a href="/ayuda#parcela"><img src="/img/ayuda-parcela.webp" alt="" width="1120" height="630" loading="lazy"><b>Consigue tu parcela</b></a></li>
-    <li><a href="/ayuda#monedas"><img src="/img/ayuda-mercado.webp" alt="" width="1120" height="630" loading="lazy"><b>Gana y usa monedas</b></a></li>
-    <li><a href="/ayuda#salvaje"><img src="/img/ayuda-salvaje.webp" alt="" width="1120" height="630" loading="lazy"><b>Sal a explorar</b></a></li>
-    <li><a href="/ayuda#mods"><img src="/img/ayuda-mapa.webp" alt="" width="1008" height="567" loading="lazy"><b>Aprovecha los mods</b></a></li>
-  </ul>
-</section>
-
-<section id="ciudad">
-  <div class="cabeza">
-    <h2>Visita la ciudad</h2>
-    <p>Esta es la ciudad real del servidor. Elige un lugar.</p>
-  </div>
-  <div class="isla">
-    <img src="/img/plano.webp" alt="Toda la ciudad vista desde el aire, como una isla: el centro con torres, el río, las parcelas y los dos rótulos gigantes" width="2400" height="1360" loading="lazy">
-    <button type="button" class="chincheta c-plaza" data-sitio="s-plaza">La plaza</button>
-    <button type="button" class="chincheta c-rotulo" data-sitio="s-rotulo">El rótulo</button>
-    <button type="button" class="chincheta c-noria" data-sitio="s-noria">La noria</button>
-    <button type="button" class="chincheta c-parcelas" data-sitio="s-parcelas">Las parcelas</button>
-    <button type="button" class="chincheta c-fuera" data-sitio="s-fuera">Fuera</button>
-  </div>
-  <div class="sitios">
-    <article id="s-plaza">
-      <img src="/fotos/01-la-plaza.webp" alt="La plaza, con la fuente, los puestos y el rótulo de CalvosCraft al fondo" width="1600" height="900" loading="lazy">
-      <h3>La plaza</h3>
-      <p>El punto de llegada. Ivy, el mercado, la Calvomática y las dos puertas están muy cerca.</p>
-    </article>
-    <article id="s-rotulo">
-      <img src="/fotos/02-calvos.gg-desde-la-colina.webp" alt="El rótulo Calvos.gg sobre una colina verde, con un lago delante" width="1600" height="900" loading="lazy">
-      <h3>El rótulo</h3>
-      <p>Se ve desde cualquier punto de la ciudad.</p>
-    </article>
-    <article id="s-noria">
-      <img src="/fotos/03-la-noria.webp" alt="La noria con la ciudad detrás" width="1600" height="900" loading="lazy">
-      <h3>La noria</h3>
-      <p>Funciona de verdad. Sube en el andén y contempla la ciudad desde lo alto.</p>
-    </article>
-    <article id="s-parcelas">
-      <img src="/fotos/05-tu-barrio-de-parcelas.webp" alt="Parcelas libres a los lados del río" width="1600" height="900" loading="lazy">
-      <h3>Las parcelas</h3>
-      <p>Abre el baúl morado de la entrada para construir en modo creativo: con todos los bloques y volando. Al salir recuperas tu inventario.</p>
-    </article>
-    <article id="s-fuera">
-      <img src="/img/puerta.webp" alt="La puerta de la ciudad de noche" width="1500" height="1000" loading="lazy">
-      <h3>Fuera de la ciudad</h3>
-      <p>Al otro lado de la muralla empieza la supervivencia, con combate entre jugadores y sin protección. Tu base puede empezar a partir de 64 bloques de la ciudad.</p>
-    </article>
-  </div>
-</section>
-
-<section id="parcelas">
-  <div class="ancho">
-    <div class="cabeza">
-      <h2>La primera parcela, gratis</h2>
-      <p>Las demás se consiguen con monedas del juego, nunca con dinero real. Construye en modo creativo con los amigos que autorices.</p>
-    </div>
-    <ul class="escala">
-      <li><img src="/img/parcela-1.webp" alt="" width="318" height="215" loading="lazy"><b>Pequeña</b><span>14 × 14</span></li>
-      <li><img src="/img/parcela-2.webp" alt="" width="636" height="384" loading="lazy"><b>Mediana</b><span>32 × 32</span></li>
-      <li><img src="/img/parcela-3.webp" alt="" width="1344" height="769" loading="lazy"><b>Grande</b><span>72 × 72</span></li>
+    <ul class="motivos">
+      <li><b>Por qué aparece</b> El instalador no lleva firma digital. Windows no puede comprobar quién lo ha creado y por eso te avisa.</li>
+      <li><b>Qué debes comprobar</b> Que lo has descargado de esta web. No desactives el antivirus ni SmartScreen: no hace falta.</li>
+      <li><b>Cuándo parar</b> Si el aviso es distinto o tu antivirus detecta una amenaza, no continúes y <a href="{{DISCORD}}">escríbenos en Discord</a>.</li>
     </ul>
+    <details>
+      <summary>El navegador no guarda el archivo</summary>
+      <p><b>Edge:</b> en la lista de descargas, señala el archivo, abre el menú de los tres puntos y elige «Conservar». Después, pulsa «Mostrar más» y «Mantener de todos modos».</p>
+      <p><b>Chrome:</b> en la lista de descargas, abre el aviso del archivo y elige «Conservar» o «Descargar archivo sin verificar».</p>
+    </details>
+    <!--si:huella-->
+    <details>
+      <summary>Huella para comprobar el archivo</summary>
+      <p>SHA-256: <code class="huella">{{LAUNCHER_SHA256}}</code></p>
+    </details>
+    <!--fin:huella-->
   </div>
-</section>
 
-<section id="ivy">
-  <div class="ancho">
-    <img class="retrato" src="/img/ivy.webp" alt="Ivy, la anfitriona, con la melena verde suelta y sudadera lila. A su lado se sienta Nube, su gato blanco" width="1002" height="1130" loading="lazy">
-    <div class="charla">
-      <h2>Ivy te da un regalo cada día</h2>
-      <p>El regalo mejora cada día consecutivo, y el séptimo es especial. En el mercado podrás usar tus monedas o vender tus recursos.</p>
-      <ol class="racha" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
-      <p>También responde en el chat. Siempre la acompaña Nube, su gato blanco.</p>
-    </div>
-  </div>
-</section>
-
-<section id="calvomatica">
-  <div class="ancho">
-    <div class="texto">
-      <h2>La Calvomática</h2>
-      <p>Entrega un premio a cambio de monedas del juego. Ningún premio da ventaja en los combates y no se admite dinero real.</p>
-      <button class="boton" type="button" id="tirar">Hacer una tirada de prueba</button>
-      <p class="premio" id="premio" role="status"><b>Peine clavado</b><span>Un intento con más valor que éxito.</span></p>
-    </div>
-    <img class="maquina" src="/img/calvomatica.webp" alt="La Calvomática: una cabeza calva gigante con gafas de sol, la calva de cristal llena de cápsulas y la lengua fuera" width="1100" height="1100" loading="lazy">
-    <div class="maniqui" aria-hidden="true">
-      <img class="cuerpo" id="cuerpo" src="/img/maniqui.webp" alt="" width="240" height="460" loading="lazy">
-      <img class="gorro" id="gorro" src="/img/gorro-peine.webp" alt="" width="160" height="160" loading="lazy">
-    </div>
-  </div>
-</section>
-
-<section id="salvaje">
-  <img src="/img/puerta.webp" alt="" width="1500" height="1000" loading="lazy">
-  <div class="cartel">
-    <h2>Fuera de la ciudad no hay protección</h2>
-    <p>Te esperan cuevas, estructuras y combates con otros jugadores. Quien pierde un combate deja su calva como trofeo.</p>
-  </div>
-</section>
-
-<!--si:fotos-->
-<section id="fotos">
-  <div class="ancho">
-    <h2>Más fotos del servidor</h2>
-    <div class="galeria n{{N_FOTOS}}">
-{{FOTOS}}
-    </div>
-  </div>
-</section>
-<!--fin:fotos-->
-
-<section id="modpack">
-  <div class="ancho">
-    <div class="cabeza">
-      <h2>Instalar o actualizar el modpack</h2>
-      <p>Es opcional. Añade voz de proximidad, mapa, gestos y recetas, y mejora el rendimiento del juego.</p>
-    </div>
-    <!--si:sin-descargas-->
-    <p>La descarga estará aquí muy pronto.</p>
-    <!--fin:sin-descargas-->
-    <!--si:descargas-->
-    <div class="sistemas" role="group" aria-label="Tu ordenador" hidden>
-      <button type="button" data-sistema="windows">Windows</button>
-      <button type="button" data-sistema="mac">Mac</button>
-      <button type="button" data-sistema="linux">Linux</button>
-    </div>
-    <p class="en-movil" id="en-movil" hidden>El modpack es para ordenador. Abre esta página desde un ordenador.</p>
-
-    <div class="instalar primera" id="i-launcher">
-      <div class="principal">
-        <h3>CalvosCraft Launcher</h3>
-        <p>Instala el juego con los mods, lo mantiene actualizado y entra directamente en el servidor.</p>
-        <div data-para="windows">
-          <a class="boton oro grande" href="{{LAUNCHER_WINDOWS}}">Descargar para Windows</a>
-          <p class="menor">{{LAUNCHER_WINDOWS_MEGAS}}{{LAUNCHER_VERSION}}, para Windows 10 y 11.</p>
+  <div data-para="mac">
+    <!--si:mac-->
+    <ol class="avisos">
+      <li>
+        <div class="sistema imagen-dmg" role="img" aria-label="El icono de CalvosCraft Launcher se arrastra a la carpeta Aplicaciones">
+          <img src="/img/launcher-icono.webp" alt="" width="160" height="160">
+          <s></s>
+          <em></em>
+          <span>CalvosCraft Launcher</span>
+          <span>Aplicaciones</span>
         </div>
-        <div data-para="mac">
-          <a class="boton oro grande" href="{{LAUNCHER_MAC}}">Descargar para Mac</a>
-          <p class="menor">{{LAUNCHER_MAC_MEGAS}}{{LAUNCHER_VERSION}}, para Mac con procesador Apple (M1 o posterior).</p>
+        <h3>Arrástralo a Aplicaciones</h3>
+        <p>Abre el archivo .dmg de tu carpeta Descargas y mueve el icono.</p>
+      </li>
+      <li>
+        <div class="sistema alerta-mac" role="img" aria-label="Aviso «No se ha abierto CalvosCraft Launcher», con el botón «Aceptar» señalado">
+          <img src="/img/launcher-icono.webp" alt="" width="160" height="160">
+          <b>No se ha abierto CalvosCraft Launcher</b>
+          <span>Apple no ha podido verificar que CalvosCraft Launcher no contenga software malicioso que pueda dañar tu Mac o comprometer tu privacidad.</span>
+          <i>Trasladar a la Papelera</i>
+          <i class="aqui">Aceptar</i>
         </div>
-        <div data-para="linux">
-          <a class="boton oro grande" href="{{LAUNCHER_LINUX}}">Descargar para Linux</a>
-          <p class="menor">{{LAUNCHER_LINUX_MEGAS}}{{LAUNCHER_VERSION}}, en formato AppImage.</p>
+        <h3>Ábrelo y pulsa «Aceptar»</h3>
+        <p>macOS muestra este aviso la primera vez. No lo traslades a la Papelera.</p>
+      </li>
+      <li>
+        <div class="sistema ajustes-mac" role="img" aria-label="Ajustes del Sistema, apartado Privacidad y seguridad, con el botón «Abrir igualmente» señalado">
+          <b>Privacidad y seguridad</b>
+          <span>Se ha bloqueado CalvosCraft Launcher para proteger tu Mac.</span>
+          <i class="aqui">Abrir igualmente</i>
         </div>
-      </div>
+        <h3>Pulsa «Abrir igualmente»</h3>
+        <p>Está en Ajustes del Sistema, Privacidad y seguridad, al final de la página. Confírmalo con tu contraseña.</p>
+      </li>
+    </ol>
+    <ul class="motivos">
+      <li><b>Por qué aparece</b> Apple no ha verificado la aplicación. macOS no puede comprobar quién la ha creado y por eso te avisa.</li>
+      <li><b>Qué debes comprobar</b> Que la has descargado de esta web. No desactives las protecciones de tu Mac: no hace falta.</li>
+      <li><b>Cuándo parar</b> Si el aviso es distinto, no continúes y <a href="{{DISCORD}}">escríbenos en Discord</a>.</li>
+    </ul>
+    <!--fin:mac-->
+    <!--si:sin-mac-->
+    <p>El launcher para Mac llegará muy pronto. Mientras tanto, <a href="#modpack">instala el modpack con Prism Launcher</a>.</p>
+    <!--fin:sin-mac-->
+  </div>
+
+  <div data-para="linux">
+    <ol class="avisos dos">
+      <li>
+        <h3>Permite que se ejecute</h3>
+        <p>Abre las propiedades del archivo AppImage y activa la opción de ejecutarlo como programa.</p>
+      </li>
+      <li>
+        <h3>Ábrelo con doble clic</h3>
+        <p>No necesita instalación. Guárdalo en la carpeta que prefieras.</p>
+      </li>
+    </ol>
+  </div>
+        </div>
+      </li>
+      <li>
+        <h3>Elige tu cuenta</h3>
+        <div class="detalle">
+          <img src="/img/paso-2.webp" alt="Pantalla del launcher para elegir entre cuenta de Microsoft y cuenta de CalvosCraft" width="1280" height="794" loading="lazy">
+          <p>Con la de Microsoft, si tienes Minecraft Java. Si no lo tienes, crea una de CalvosCraft: solo pide un nombre y una contraseña.</p>
+        </div>
+      </li>
+      <li>
+        <h3>Pulsa «Jugar»</h3>
+        <div class="detalle">
+          <img src="/img/paso-3.webp" alt="El launcher con la cuenta preparada y el botón «Jugar»" width="1280" height="794" loading="lazy">
+          <p>La primera vez se descargan el juego y los mods. Después, apareces en la plaza de la ciudad.</p>
+        </div>
+      </li>
+    </ol>
+    <p class="recompensa"><b>Recompensa</b> Tu primera parcela, gratis, y un regalo de Ivy cada día.</p>
+  </div>
+</section>
+
+<section class="carga" id="automatico">
+  <img class="fondo" src="/img/carga.webp" srcset="/img/carga-media.webp 1200w, /img/carga.webp 1920w" sizes="(max-width: 900px) 60vw, 100vw" alt="" width="1920" height="1200" loading="lazy">
+  <div class="ancho">
+    <h2>Instalación automática, <span>actualizaciones automáticas</span></h2>
+    <div class="consejo">
+      <b>Consejo</b>
+      <ul id="consejos">
+        <li>Pulsa <kbd>B</kbd> dentro del juego para saludar, bailar o señalar. <a href="/ayuda#gestos">Los gestos</a></li>
+        <li>Visita a Ivy siete días seguidos: el séptimo regalo es especial. <a href="/ayuda#ivy">Los regalos de Ivy</a></li>
+        <li>Escribe <code>/parcela</code> en el chat y te llevará a tu parcela. <a href="/ayuda#parcela">Tu parcela</a></li>
+        <li>Si mueres fuera de la ciudad, <code>/tumba</code> te deja cerca de tus objetos. <a href="/ayuda#tumba">Recuperar tus objetos</a></li>
+        <li>Habla con los vecinos: sus misiones se pagan con monedas. <a href="/ayuda#vecinos">Las misiones</a></li>
+        <li>Escribe <code>/ciudad</code> para volver a la plaza desde cualquier lugar. <a href="/ayuda#viajar">Cómo viajar</a></li>
+      </ul>
+    </div>
+    <div class="avance" id="avance">
+      <p class="fase"><b>Descargando Minecraft</b><span>64&nbsp;%</span></p>
+      <div class="barra"><i></i></div>
       <ol>
-        <li><b>Descarga e instala el launcher.</b> <span data-para="windows">Si Windows muestra un aviso, pulsa «Más información» y «Ejecutar de todas formas»: el programa no lleva firma digital.</span></li>
-        <li><b>Elige tu cuenta</b>, de Microsoft o de CalvosCraft.</li>
-        <li><b>Pulsa «Jugar».</b> La primera vez se descargan el juego y los mods.</li>
+        <li class="ya">Mods</li>
+        <li class="ya">Java</li>
+        <li class="va">Minecraft</li>
+        <li>Inicio</li>
       </ol>
+      <p class="nota">Pulsa «Jugar» y el launcher instala lo necesario. Cuando haya una versión nueva, la instalará sin que tengas que hacer nada.</p>
     </div>
+  </div>
+</section>
 
-    <details class="otras">
-      <summary>Otras formas de instalar el modpack</summary>
-    <div class="instalar programa" id="i-programa">
+<section class="entradas" id="sin-launcher">
+  <div class="ancho">
+    <h2>Otras formas de entrar</h2>
+    <div class="lista">
+      <article class="servidor" id="habitual">
+        <img src="/img/icono-64.png" alt="" width="64" height="64" loading="lazy">
+        <div>
+          <h3>Con tu Minecraft habitual</h3>
+          <p>Crea una instalación de la versión <b>{{VERSION}}</b>. En <b>Multijugador</b>, pulsa <b>Añadir servidor</b> y pega la dirección.</p>
+          <p class="menor">Con cuenta oficial, entras directamente. Sin ella, la primera vez eliges una contraseña; usa un nombre que no pertenezca a la cuenta oficial de otra persona.</p>
+        </div>
+        <p class="copia"><span>Dirección del servidor</span><b>{{DIRECCION}}</b><button class="boton" type="button" data-copiar="{{DIRECCION}}" aria-label="Copiar dirección del servidor">Copiar</button></p>
+      </article>
+      <!--si:bedrock-->
+      <article class="servidor" id="movil">
+        <img src="/img/icono-64.png" alt="" width="64" height="64" loading="lazy">
+        <div>
+          <h3>En móvil o tablet</h3>
+          <p>Con Minecraft Bedrock, abre <b>Servidores</b>, pulsa <b>Añadir servidor</b> y escribe estos datos.</p>
+          <p class="menor">La voz, el mapa y los gestos solo están en Java. <a href="/ayuda">La guía</a> indica qué cambia.</p>
+        </div>
+        <div>
+          <p class="copia"><span>Dirección del servidor</span><b>{{BEDROCK_DIRECCION}}</b><button class="boton" type="button" data-copiar="{{BEDROCK_DIRECCION}}" aria-label="Copiar dirección de Bedrock">Copiar</button></p>
+          <p class="copia"><span>Puerto</span><b>{{BEDROCK_PUERTO}}</b><button class="boton" type="button" data-copiar="{{BEDROCK_PUERTO}}" aria-label="Copiar puerto de Bedrock">Copiar</button></p>
+        </div>
+      </article>
+      <!--fin:bedrock-->
+      <article class="servidor" id="modpack">
+        <img src="/img/launcher-icono.webp" alt="" width="160" height="160" loading="lazy">
+        <div>
+          <h3>Instalar o actualizar el modpack</h3>
+          <p>El modpack reúne los mods del servidor. El launcher lo instala y lo actualiza por ti.</p>
+          <!--si:sin-descargas-->
+          <p class="menor">Muy pronto podrás instalarlo también en otros lanzadores.</p>
+          <!--fin:sin-descargas-->
+        </div>
+        <p><a class="boton verde" href="#inicio" data-bajar>Descargar launcher</a></p>
+        <!--si:descargas-->
+  <details class="otras">
+    <summary>Instalarlo en otro lanzador</summary>
+    <div class="instalar" id="i-programa">
       <div class="principal">
-        <h3>Con el lanzador oficial de Minecraft</h3>
-        <p>Un programa para Windows que instala, actualiza y repara los mods y añade el perfil CalvosCraft al lanzador oficial.</p>
+        <h3>Lanzador oficial de Minecraft, en Windows</h3>
         <a class="boton grande" href="{{INSTALADOR_URL}}" download>Descargar el programa</a>
-        <p class="menor">{{INSTALADOR_MEGAS}} MB. Durante la instalación se descargan unos {{MEGAS}} MB más.</p>
-        <p class="menor"><!--si:sin-firma-->Programa pendiente de firma digital: Windows mostrará un aviso al abrirlo. Descárgalo únicamente desde esta web.<!--fin:sin-firma--><!--si:firmado-->Con firma digital.<!--fin:firmado--></p>
+        <p class="menor">{{INSTALADOR_MEGAS}} MB. Durante la instalación se descargan unos {{MEGAS}} MB más. <!--si:sin-firma-->No lleva firma digital: Windows mostrará el mismo aviso que con el launcher.<!--fin:sin-firma--><!--si:firmado-->Con firma digital.<!--fin:firmado--></p>
       </div>
       <ol>
-        <li>
-          <div class="dibujo d-archivo" aria-hidden="true"><img src="/img/icono-64.png" alt="" width="64" height="64"><span>{{INSTALADOR}}</span></div>
-          <b>Abre el archivo.</b> Lo encontrarás en Descargas.
-        </li>
-        <li>
-          <div class="dibujo d-aviso" aria-hidden="true"><b>Windows protegió su PC</b><u>Más información</u><i>Ejecutar de todas formas</i></div>
-          <b>Acepta el aviso de Windows.</b> <!--si:sin-firma-->Se muestra porque el programa está pendiente de firma digital.<!--fin:sin-firma--><!--si:firmado-->Puede mostrarse mientras el programa sea reciente, aunque esté firmado.<!--fin:firmado--> Pulsa «Más información» y «Ejecutar de todas formas».
-        </li>
-        <li>
-          <div class="dibujo d-jugar" aria-hidden="true"><span>Instalar</span><span>Jugar</span></div>
-          <b>Pulsa Instalar y luego Jugar.</b> Se abre el lanzador de Minecraft con todo preparado.
-        </li>
+        <li><b>Abre el archivo.</b> Instala, actualiza y repara los mods, y añade el perfil CalvosCraft al lanzador oficial.</li>
+        <li><b>Pulsa Instalar y luego Jugar.</b> Se abre el lanzador de Minecraft con todo preparado.</li>
       </ol>
     </div>
 
     <div class="instalar" id="i-prism">
       <div class="principal">
-        <h3>Con Prism Launcher</h3>
+        <h3>Prism Launcher</h3>
         <a class="boton grande" id="prism" href="{{PRISM}}" data-paquete="{{PAQUETE_URL}}">Añadir a Prism</a>
         <p class="menor">Requiere la versión 11 o posterior. <a href="https://prismlauncher.org/download/">Descargar Prism Launcher</a>, gratuito.</p>
       </div>
@@ -322,53 +349,224 @@
         <li><b>Importa el archivo .mrpack</b> en tu lanzador, o abre CalvosCraft.exe en Windows.</li>
       </ol>
     </div>
-    </details>
 
     <div class="detalles">
-      <details>
-        <summary>Teclas del modpack</summary>
-        <dl class="teclas">
-          <div><dt><kbd>X</kbd></dt><dd>Hablar (mantener)</dd></div>
-          <div><dt><kbd>V</kbd></dt><dd>Menú de voz</dd></div>
-          <div><dt><kbd>N</kbd></dt><dd>Silenciar el micrófono</dd></div>
-          <div><dt><kbd>B</kbd></dt><dd>Gestos</dd></div>
-          <div><dt><kbd>M</kbd></dt><dd>Mapa</dd></div>
-          <div><dt><kbd>Z</kbd></dt><dd>Agrandar el minimapa</dd></div>
-          <div><dt><kbd>H</kbd></dt><dd>Marcar un punto</dd></div>
-          <div><dt><kbd>K</kbd></dt><dd>Activar o desactivar sombras</dd></div>
-          <div><dt><kbd>R</kbd></dt><dd>Receta del objeto señalado</dd></div>
-        </dl>
-      </details>
-      <details>
-        <summary>Funcionamiento y desinstalación</summary>
-        <p>El programa descarga cada componente de su fuente oficial y verifica que sea el original. Los guarda en la carpeta <code>.calvoscraft</code> y añade el perfil CalvosCraft al lanzador oficial. No requiere permisos de administrador ni envía datos personales. <a href="https://github.com/NkrowOne/Calvoscraft/tree/main/instalador">Su código es público</a>.</p>
-        <p>Cada vez que se abre comprueba la instalación. Para desinstalarlo, pulsa «Ver detalles» y «Desinstalar»: las partidas, capturas y ajustes se conservan.</p>
-        <p>Huella SHA-256 del archivo: <code class="huella">{{INSTALADOR_SHA256}}</code></p>
-      </details>
+      <p>El programa para Windows descarga cada componente de su fuente oficial y verifica que sea el original. Los guarda en la carpeta <code>.calvoscraft</code>. No requiere permisos de administrador ni envía datos personales. <a href="https://github.com/NkrowOne/Calvoscraft/tree/main/instalador">Su código es público</a>.</p>
+      <p>Para desinstalarlo, pulsa «Ver detalles» y «Desinstalar»: las partidas, capturas y ajustes se conservan. Huella SHA-256 del archivo: <code class="huella">{{INSTALADOR_SHA256}}</code></p>
     </div>
-    <!--fin:descargas-->
+  </details>
+        <!--fin:descargas-->
+      </article>
+    </div>
   </div>
 </section>
+
+<section class="personaje" id="skins">
+  <div class="ancho">
+    <div class="cabeza">
+      <h2>Elige tu personaje</h2>
+      <p>Guarda en el launcher todas las skins que quieras y cambia de una a otra con un clic. También las ve quien juega desde el móvil.</p>
+    </div>
+    <div class="escenario" id="escenario">
+      <img class="ventana" src="/img/pantalla-skins.webp" alt="La colección de skins en el launcher" width="1512" height="945" loading="lazy">
+      <ul class="reparto">
+        <li><img src="/img/v-gus.webp" alt="Marinero" width="480" height="720" loading="lazy"></li>
+        <li><img src="/img/v-lucia.webp" alt="Noche de fiesta" width="480" height="720" loading="lazy"></li>
+        <li><img src="/img/v-tono.webp" alt="Camarero" width="480" height="720" loading="lazy"></li>
+        <li class="elegido"><img src="/img/v-chema.webp" alt="Mensajero" width="480" height="720" loading="lazy"></li>
+        <li><img src="/img/v-remedios.webp" alt="Hortelano" width="480" height="720" loading="lazy"></li>
+        <li><img src="/img/v-candela.webp" alt="Panadera" width="480" height="720" loading="lazy"></li>
+        <li><img src="/img/v-fermin.webp" alt="Pescador" width="480" height="720" loading="lazy"></li>
+      </ul>
+      <p class="selector" hidden><button type="button" data-paso="-1" aria-label="Personaje anterior">&lsaquo;</button><b role="status">Mensajero</b><button type="button" data-paso="1" aria-label="Personaje siguiente">&rsaquo;</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="controles" id="incluidos">
+  <div class="ancho">
+    <div class="cabeza">
+      <h2>Los mods, ya configurados</h2>
+      <a class="boton" href="/ayuda#mods">Ver qué hace cada mod</a>
+    </div>
+    <div class="cotejo" id="cotejo">
+      <img src="/img/sin-sombreados.webp" alt="La plaza con el aspecto normal del juego" width="1280" height="720" loading="lazy">
+      <img src="/img/con-sombreados.webp" alt="La misma vista con shaders: sombras suaves, reflejos en el agua y luz cálida" width="1280" height="720" loading="lazy">
+      <span>Juego normal</span>
+      <span>Con shaders</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Comparar la imagen con y sin shaders" hidden>
+    </div>
+    <ul class="mandos">
+      <li><span><b>Hablar con quien tengas cerca</b> La voz se oye más o menos según la distancia.</span><kbd>X</kbd></li>
+      <li><span><b>Abrir el mapa</b> Dibuja lo que exploras y marca tus lugares.</span><kbd>M</kbd></li>
+      <li><span><b>Saludar, bailar o señalar</b> Los demás ven tus gestos.</span><kbd>B</kbd></li>
+      <li><span><b>Activar los shaders</b> Elige los que prefieras en Extras, dentro del launcher.</span><kbd>K</kbd></li>
+    </ul>
+  </div>
+</section>
+
+<section class="mapa" id="ciudad">
+  <div class="ancho">
+    <div class="cabeza">
+      <h2>Explora la ciudad</h2>
+      <p>Esta es la ciudad real del servidor. Elige un lugar del mapa.</p>
+    </div>
+  <div class="isla">
+    <img src="/img/plano.webp" alt="Toda la ciudad vista desde el aire, como una isla: el centro con torres, el río, las parcelas, las avenidas de cerezos y los dos rótulos gigantes" width="2000" height="1158" loading="lazy">
+    <button type="button" class="chincheta c-plaza" data-sitio="s-plaza">La plaza</button>
+    <button type="button" class="chincheta c-rotulo" data-sitio="s-rotulo">Gran túnel</button>
+    <button type="button" class="chincheta c-noria" data-sitio="s-noria">La noria</button>
+    <button type="button" class="chincheta c-parcelas" data-sitio="s-parcelas">Las parcelas</button>
+    <button type="button" class="chincheta c-norte" data-sitio="s-norte">Barrio norte</button>
+    <button type="button" class="chincheta c-fuera" data-sitio="s-fuera">Fuera</button>
+  </div>
+  <div class="sitios">
+    <article id="s-plaza">
+      <img src="/fotos/01-la-plaza.webp" alt="La plaza, con la fuente, los puestos y el rótulo de CalvosCraft al fondo" width="1600" height="900" loading="lazy">
+      <h3>La plaza</h3>
+      <p>El punto de llegada. Ivy, el mercado, la Calvomática y las dos puertas están muy cerca.</p>
+    </article>
+    <article id="s-rotulo">
+      <img src="/fotos/02-el-gran-tunel.webp" alt="El rótulo Calvos.gg sobre la colina y, debajo, la entrada del gran túnel, con una cabeza calva gigante y un lago a cada lado" width="1600" height="900" loading="lazy">
+      <h3>El gran túnel</h3>
+      <p>Atraviesa la colina bajo el rótulo de Calvos.gg y lleva al sur de la ciudad. Lo vigila un calvo gigante.</p>
+    </article>
+    <article id="s-noria">
+      <img src="/fotos/03-la-noria.webp" alt="La noria con la ciudad detrás" width="1600" height="900" loading="lazy">
+      <h3>La noria</h3>
+      <p>Funciona de verdad. Sube en el andén y contempla la ciudad desde lo alto.</p>
+    </article>
+    <article id="s-parcelas">
+      <img src="/fotos/05-tu-barrio-de-parcelas.webp" alt="Una casa con jardín en una parcela y las torres de la ciudad detrás" width="1600" height="900" loading="lazy">
+      <h3>Las parcelas</h3>
+      <p>Abre el baúl morado de la entrada para construir en modo creativo: con todos los bloques y volando. Al salir recuperas tu inventario.</p>
+    </article>
+    <article id="s-norte">
+      <img src="/fotos/04-el-barrio-norte.webp" alt="Una avenida entre cerezos en flor que termina en un cerezo gigante" width="1600" height="900" loading="lazy">
+      <h3>El barrio norte</h3>
+      <p>Una avenida de cerezos lleva hasta el Gran Cerezo. Alrededor hay un jardín japonés, un ajedrez gigante, un invernadero y un auditorio junto al lago.</p>
+    </article>
+    <article id="s-fuera">
+      <img src="/fotos/10-mundo-salvaje.webp" alt="Un valle con montañas nevadas y bosques, fuera de la ciudad" width="1600" height="900" loading="lazy">
+      <h3>Fuera de la ciudad</h3>
+      <p>Al otro lado de la muralla empieza la supervivencia, con combate entre jugadores y sin protección. Tu base puede empezar a partir de 64 bloques de la ciudad.</p>
+    </article>
+  </div>
+  </div>
+</section>
+
+<section class="parcelas" id="parcelas">
+  <div class="ancho">
+    <div class="cabeza">
+      <h2>La primera parcela, gratis</h2>
+      <p>Las demás se consiguen con monedas del juego, nunca con dinero real. Construye en modo creativo con los amigos que autorices. <a href="/ayuda#parcela">Consigue la tuya</a></p>
+    </div>
+    <ul class="escala">
+      <li><img src="/img/parcela-1.webp" alt="" width="318" height="215" loading="lazy"><b>Pequeña</b><span>14 × 14</span></li>
+      <li><img src="/img/parcela-2.webp" alt="" width="636" height="384" loading="lazy"><b>Mediana</b><span>32 × 32</span></li>
+      <li><img src="/img/parcela-3.webp" alt="" width="1344" height="769" loading="lazy"><b>Grande</b><span>72 × 72</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="dialogo" id="ivy">
+  <img class="fondo" src="/img/dialogo.webp" alt="" width="1600" height="1000" loading="lazy">
+  <div class="ancho">
+    <h2>Habla con Ivy y con los vecinos</h2>
+    <img class="retrato ivy" id="retrato" src="/img/ivy.webp" alt="Ivy, la anfitriona, con la melena verde suelta y sudadera lila. A su lado se sienta Nube, su gato blanco" width="797" height="763" loading="lazy">
+    <div class="caja" id="caja">
+      <p class="nombre"><b>Ivy</b><span>anfitriona de la ciudad</span></p>
+      <p class="frase" aria-live="polite">Cada día tengo un regalo para ti, y mejora si vienes varios días seguidos. El séptimo es especial.</p>
+      <ul class="respuestas">
+        <li><a href="/ayuda#ivy" data-dice="Usa tus monedas en el mercado o vende allí tus recursos. También puedes preguntarme lo que quieras en el chat, con /ivy.">¿Qué más puedo hacer aquí?</a></li>
+        <li><a href="/ayuda#ivy" data-dice="Se llama Nube y siempre va conmigo. Es quien manda en la plaza, aunque no lo diga.">¿Quién es ese gato?</a></li>
+        <li><a href="/ayuda#vecinos" data-dice="Son catorce. Cada uno tiene su historia y sus misiones, que se pagan con monedas. Elige a uno y salúdalo.">¿Y los demás vecinos?</a></li>
+      </ul>
+    </div>
+    <ul class="elenco" id="elenco">
+      <li><button type="button" data-quien="ivy" data-oficio="anfitriona de la ciudad" data-frase="Cada día tengo un regalo para ti, y mejora si vienes varios días seguidos. El séptimo es especial." aria-pressed="true"><img src="/img/cara-ivy.webp" alt="Ivy" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="paco" data-oficio="abrillantador de calvas" data-frase="Veinte años frotando cabezas y ni una sola denuncia."><img src="/img/cara-paco.webp" alt="Paco Brillos" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="maruja" data-oficio="peluquera en paro" data-frase="Monté una peluquería en una ciudad de calvos. Sin mirar antes, como lo hago yo todo."><img src="/img/cara-maruja.webp" alt="Maruja Tijeras" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="anselmo" data-oficio="supervisor de obras ajenas" data-frase="Vigilo las obras de la ciudad. No me lo ha pedido nadie, y así van todas."><img src="/img/cara-anselmo.webp" alt="Don Anselmo" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="chema" data-oficio="cartero sin direcciones" data-frase="Soy el cartero de una ciudad sin buzones. Paciencia no me falta. Direcciones, todas."><img src="/img/cara-chema.webp" alt="Chema el Cartero" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="lucia" data-oficio="astrónoma" data-frase="Estudio la Luna, que es la calva más grande que se conoce."><img src="/img/cara-lucia.webp" alt="Lucía Cráter" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="tono" data-oficio="camarero del Café Brillo" data-frase="Aquí se sirven cafés, copas y la vida de los demás con todo lujo de detalles."><img src="/img/cara-tono.webp" alt="Toño Espuma" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="remedios" data-oficio="jardinera municipal" data-frase="Me paso el día de rodillas entre las flores, y tan contenta."><img src="/img/cara-remedios.webp" alt="Remedios Brote" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="iker" data-oficio="entrenador del gimnasio" data-frase="Si has venido andando, ya llevas hecho el calentamiento."><img src="/img/cara-iker.webp" alt="Iker Repeticiones" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="berto" data-oficio="investigador por libre" data-frase="Habla en voz baja: esa farola lleva todo el día escuchando."><img src="/img/cara-berto.webp" alt="Berto Papel de Plata" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="nuria" data-oficio="mecánica de la noria" data-frase="Si oyes un crujido, es normal. Si oyes dos, corre."><img src="/img/cara-nuria.webp" alt="Nuria Tuercas" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="fermin" data-oficio="pescador de fuente" data-frase="Ya sé que no hay peces: hoy me lo han dicho nueve personas."><img src="/img/cara-fermin.webp" alt="Fermín Anzuelo" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="candela" data-oficio="panadera del mercado" data-frase="Mirar es gratis; tocar el pan, no."><img src="/img/cara-candela.webp" alt="Candela Miga" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="gus" data-oficio="músico callejero" data-frase="Escribo canciones sobre calvos y vivo en la más absoluta pobreza."><img src="/img/cara-gus.webp" alt="Gus Bemol" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="pura" data-oficio="tejedora de gorros" data-frase="¿Vas a salir así, con la cabeza al aire? Ay, criatura."><img src="/img/cara-pura.webp" alt="Abuela Pura" width="96" height="96" loading="lazy"></button></li>
+    </ul>
+  </div>
+</section>
+
+<section class="premios" id="calvomatica">
+  <div class="ancho">
+    <div class="texto">
+      <h2>La Calvomática</h2>
+      <p>Entrega un premio a cambio de monedas del juego. Ningún premio da ventaja en los combates y no se admite dinero real.</p>
+      <button class="boton oro" type="button" id="tirar">Hacer una tirada de prueba</button>
+    </div>
+    <img class="maquina" src="/img/calvomatica.webp" alt="La Calvomática: una cabeza calva gigante con gafas de sol, la calva de cristal llena de cápsulas y la lengua fuera" width="1100" height="1100" loading="lazy">
+    <div class="botin">
+      <div class="maniqui" aria-hidden="true">
+        <img class="cuerpo" id="cuerpo" src="/img/maniqui.webp" alt="" width="240" height="460" loading="lazy">
+        <img class="gorro" id="gorro" src="/img/gorro-peine.webp" alt="" width="160" height="160" loading="lazy">
+      </div>
+      <p class="premio" id="premio" role="status"><b>Peine clavado</b><span>Un intento con más valor que éxito.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="zona" id="salvaje">
+  <img class="fondo" src="/img/puerta.webp" alt="" width="1500" height="1000" loading="lazy">
+  <div class="letrero">
+    <p>Has entrado en el mundo salvaje</p>
+    <h2>Fuera de la ciudad no hay protección</h2>
+    <p>Te esperan cuevas, <a href="/ayuda#mazmorras">mazmorras</a> y combates con otros jugadores. Quien pierde un combate deja su calva como trofeo.</p>
+    <a class="boton" href="/ayuda#salvaje">Preparar la salida</a>
+  </div>
+</section>
+
+<!--si:fotos-->
+<section class="album" id="fotos">
+  <div class="ancho">
+    <h2>Fotos del servidor</h2>
+    <div class="galeria">
+{{FOTOS}}
+    </div>
+    <p class="menor">Capturas reales del juego con shaders, que puedes añadir desde Extras, en el launcher.</p>
+  </div>
+</section>
+<!--fin:fotos-->
 </main>
 
-<footer>
+<footer class="creditos">
   <div class="ancho">
-    <div class="discord">
-      <h2>¿Necesitas ayuda? Escríbenos en Discord</h2>
-      <a class="boton oro grande" href="{{DISCORD}}">Entrar al Discord</a>
+    <h2>¿Necesitas ayuda? <span>Escríbenos en Discord</span></h2>
+    <a class="boton oro" href="{{DISCORD}}">Entrar al Discord</a>
+    <div class="rollo">
+      <p>Con la participación de</p>
+      <dl>
+        <div><dt>Abrillantador de calvas</dt><dd>Paco Brillos</dd></div>
+        <div><dt>Peluquera en paro</dt><dd>Maruja Tijeras</dd></div>
+        <div><dt>Supervisor de obras ajenas</dt><dd>Don Anselmo</dd></div>
+        <div><dt>Cartero sin direcciones</dt><dd>Chema el Cartero</dd></div>
+        <div><dt>Astrónoma</dt><dd>Lucía Cráter</dd></div>
+        <div><dt>Camarero del Café Brillo</dt><dd>Toño Espuma</dd></div>
+        <div><dt>Jardinera municipal</dt><dd>Remedios Brote</dd></div>
+        <div><dt>Entrenador del gimnasio</dt><dd>Iker Repeticiones</dd></div>
+        <div><dt>Investigador por libre</dt><dd>Berto Papel de Plata</dd></div>
+        <div><dt>Mecánica de la noria</dt><dd>Nuria Tuercas</dd></div>
+        <div><dt>Pescador de fuente</dt><dd>Fermín Anzuelo</dd></div>
+        <div><dt>Panadera del mercado</dt><dd>Candela Miga</dd></div>
+        <div><dt>Músico callejero</dt><dd>Gus Bemol</dd></div>
+        <div><dt>Tejedora de gorros</dt><dd>Abuela Pura</dd></div>
+      </dl>
     </div>
-    <ul class="paseo" aria-label="Algunos vecinos de la ciudad">
-      <li><img src="/img/vecino-anselmo.webp" alt="" width="240" height="460" loading="lazy">Don Anselmo</li>
-      <li><img src="/img/vecino-candela.webp" alt="" width="240" height="460" loading="lazy">Candela Miga</li>
-      <li><img src="/img/vecino-chema.webp" alt="" width="240" height="460" loading="lazy">Chema el Cartero</li>
-      <li><img src="/img/vecino-lucia.webp" alt="" width="240" height="460" loading="lazy">Lucía Cráter</li>
-      <li><img src="/img/vecino-berto.webp" alt="" width="240" height="460" loading="lazy">Berto Papel de Plata</li>
-      <li><img src="/img/vecino-maruja.webp" alt="" width="240" height="460" loading="lazy">Maruja Tijeras</li>
-      <li><img src="/img/vecino-fermin.webp" alt="" width="240" height="460" loading="lazy">Fermín Anzuelo</li>
-      <li><img src="/img/vecino-remedios.webp" alt="" width="240" height="460" loading="lazy">Remedios Brote</li>
-      <li><img src="/img/vecino-gus.webp" alt="" width="240" height="460" loading="lazy">Gus Bemol</li>
-      <li><img src="/img/vecino-tono.webp" alt="" width="240" height="460" loading="lazy">Toño Espuma</li>
-    </ul>
     <div class="firma">
       <a class="calvos" href="https://calvos.gg"><img src="/img/calvos.webp" alt="" width="256" height="256" loading="lazy"><span>Calvos Inc.</span></a>
       <p class="legal">CalvosCraft no es un producto oficial de Minecraft ni está aprobado por Mojang o Microsoft, ni asociado con ellos.</p>
