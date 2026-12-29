@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Avisos;
+import gg.calvos.craft.juego.Chat;
 import gg.calvos.craft.juego.Obra;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,10 +44,10 @@ abstract class ServerPlayerMixin {
 		Obra.revisar((ServerPlayer) (Object) this);
 	}
 
-	/** Lo que sale encima de la barra de objetos, con la letra a su tamaño. */
+	/** Lo que sale encima de la barra de objetos, con la letra a su tamaño; lo demás va al chat, con su letra y sus colores. */
 	@ModifyVariable(method = "sendSystemMessage(Lnet/minecraft/network/chat/Component;Z)V", at = @At("HEAD"), argsOnly = true)
 	private Component calvoscraft$tamano(Component mensaje, Component mismo, boolean encima) {
-		return encima ? Avisos.ajustar((ServerPlayer) (Object) this, mensaje) : mensaje;
+		return encima ? Avisos.ajustar((ServerPlayer) (Object) this, mensaje) : Chat.ajustar((ServerPlayer) (Object) this, mensaje);
 	}
 
 	/** La barca o el caballo con el que alguien se fue estando en una parcela sigue siendo suyo al volver. */

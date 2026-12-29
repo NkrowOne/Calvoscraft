@@ -249,12 +249,12 @@ public final class MenuIvy {
 	}
 
 	static void ivy(ServerPlayer j, String frase) {
-		j.sendSystemMessage(Texto.de("&d&lIvy &7» &f" + frase));
+		j.sendSystemMessage(Chat.vecino("ivy", frase));
 	}
 
 	/** Ivy no atiende por el móvil: hay que ir a verla. */
 	static void deLejos(ServerPlayer j) {
-		var texto = Texto.de("&d&lIvy &7» &fTe atiendo en persona, en la plaza.");
+		var texto = Chat.vecino("ivy", "Te atiendo en persona, en la plaza.");
 		j.sendSystemMessage(Proteccion.ciudad(j) ? texto : texto.append(" ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
 	}
 

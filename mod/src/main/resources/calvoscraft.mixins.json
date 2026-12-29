@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AbstractWaypointRenderProviderMixin",
+    "WaypointWorldRendererMixin",
     "ScreenHelperMixin",
     "LoadingOverlayMixin",
     "TitleScreenAccessor",
@@ -37,6 +38,8 @@
     "FishingHookMixin",
     "FlowingFluidMixin",
     "GameModeCommandMixin",
+    "GraveModelHandlerMixin",
+    "ItemDisplayElementMixin",
     "ItemEntityMixin",
     "LavaFluidMixin",
     "LevelMixin",
