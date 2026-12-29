@@ -329,6 +329,7 @@ public final class Ivy {
 		if (t % ZANCADA == 0) {
 			pasear(t);
 		}
+		colocarNombre();
 		// Nube va a su derecha, medio paso por detrás.
 		double a = Math.toRadians(cuerpo);
 		Nube.tick(nivel, t, px - 1.1 * Math.cos(a) + 0.15 * Math.sin(a), pz - 1.1 * Math.sin(a) - 0.15 * Math.cos(a), cuerpo);
@@ -442,6 +443,14 @@ public final class Ivy {
 				trato.regalo.setPos(px, y, pz);
 				trato.aviso.setPos(px, trato.aviso.getY(), pz);
 			}
+		}
+	}
+
+	/** Mientras habla, su nombre sube y deja el texto pegado a la cabeza: de cerca, más arriba no se leería. */
+	private static void colocarNombre() {
+		double alto = y + NOMBRE + Bocadillo.hueco(voz.id);
+		if (Math.abs(rotulo.getY() - alto) > 0.01) {
+			rotulo.setPos(px, alto, pz);
 		}
 	}
 

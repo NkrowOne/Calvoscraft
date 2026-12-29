@@ -1,6 +1,6 @@
 {
  "ivy": {
-  "id": "ivy", "nombre": "Ivy", "alto": 2.42,
+  "id": "ivy", "nombre": "Ivy", "alto": 2.1,
   "hola": "¡Hola, {n}! Soy Ivy, la anfitriona de la plaza. Haz clic en mí y te enseño tu regalo diario.",
   "regalo": [
    "¡{n}, tu regalo de hoy ya está aquí! Haz clic en mí para recogerlo.",
@@ -97,7 +97,7 @@
     "Un señor me pidió «solo las puntas». Se las corté al bigote. Lloramos los dos.",
     "Mi pesadilla es olvidarme de hacer un flequillo.",
     "Paco dice que lo suyo es cuidado capilar. Capilar. Paco.",
-    "He pensado en peinar césped. Las parcelas están hechas unos zorros.",
+    "He pensado en peinar césped. Las parcelas lo están pidiendo a gritos.",
     "¿Ves ese perro? Yo tampoco. Pero si aparece uno, me avisas.",
     "Una permanente, eso sí que era permanente. No como mi negocio.",
     "El secador lo uso para la ropa. Le doy volumen a los calcetines."
@@ -113,7 +113,7 @@
    "historia": [
     "Me queda un peine. Uno. Los otros los cambié por pan. Este no lo cambio, no sé por qué.",
     "He soñado que el peine me hablaba. Decía «al norte». Miré al norte y estaba el gimnasio.",
-    "Iker me dejó peinar la cuerda de saltar. No es lo mismo, pero oye, me relajó.",
+    "Iker me dejó peinar la cuerda de saltar. No es lo mismo, pero me relajó.",
     "Idea: peluquería de barbas. ¡Barbas! ¿Cómo no lo vi? ¡Si están ahí, colgando!",
     "Primer cliente: Toño, el bigote. Le hice la raya en medio. El peine y yo hemos vuelto."
    ],
@@ -178,7 +178,7 @@
    "noche": ["Reparto nocturno. Las cartas de amor se entregan mejor a oscuras."],
    "lluvia": ["La lluvia corre la tinta. Hoy todas las cartas dicen «blfff»."],
    "finde": ["Los domingos no hay correo. Paseo la bolsa vacía, que si no me caigo a un lado."],
-   "parcela": ["¡Por fin una dirección! Tu parcela es mi parada favorita. Pon buzón, anda."],
+   "parcela": ["¡Por fin una dirección! Tu parcela es mi parada favorita. Pon buzón, por favor."],
    "sinparcela": ["Sin parcela no tengo dónde llevarte nada. Te apunto como «por ahí»."],
    "racha": ["{racha} días seguidos por aquí. Eres más puntual que yo, y yo llevo gorra."],
    "derrota": ["Me han pasado tu nota de anoche. La devolví: «destinatario en el suelo»."],
@@ -189,7 +189,7 @@
     "¡Pero si es Ivy! ¡Tres semanas pasando por delante con la carta en la mano!",
     "Entregada. La abrió, se rio y la guardó en la sudadera. No me ha dicho qué pone. Qué bonito es no saberlo."
    ],
-   "fin": ["Ivy me ha dado una respuesta. Sin dirección. Vuelta a empezar, qué alegría.", "Ahora todos quieren cartas misteriosas. Me ha salido un filón."]
+   "fin": ["Ivy me ha dado una respuesta. Sin dirección. Vuelta a empezar, qué alegría.", "Ahora todos quieren cartas misteriosas. No doy abasto."]
   },
   {
    "id": "lucia", "nombre": "Lucía Cráter", "oficio": "astrónoma", "ruta": 2, "sentido": 1, "mano": "spyglass",
@@ -251,7 +251,7 @@
    "lluvia": ["Con lluvia, café doble y mirar por la ventana. Lo pone en el reglamento."],
    "finde": ["Fin de semana: terraza llena y servilletas volando. Mi deporte."],
    "parcela": ["¿Ya tienes parcela? Monta una cafetera antes que el tejado. Prioridades."],
-   "sinparcela": ["Sin techo propio, el café sabe a estación. Pide tu parcela, hombre."],
+   "sinparcela": ["Sin techo propio, el café sabe a estación. Pide tu parcela."],
    "racha": ["{racha} días seguidos. A la siguiente te pongo tu nombre en una taza."],
    "derrota": ["Traes cara de haber perdido. A esta invita la casa, y no pregunto."],
    "historia": [
@@ -328,7 +328,7 @@
    "derrota": ["¿Has perdido? No. Has hecho cardio con público."],
    "historia": [
     "Tengo un reto: ganarle una carrera a la noria. Ella no lo sabe. Mejor.",
-    "Primer intento: me ganó. Primer intento de verdad: también. Es muy constante, la tía.",
+    "Primer intento: me ganó. Primer intento de verdad: también. Es muy constante.",
     "Nuria me ha dicho su velocidad. He hecho cuentas. He llorado. He estirado.",
     "Hoy hemos ido a la par media vuelta. Me miró. Las norias miran, no me lo discutas.",
     "¡LE GANÉ! Vale, Nuria la había parado para engrasar. Pero la meta es la meta."
@@ -394,7 +394,7 @@
    "noche": ["De noche se le ven las luces y se le olvidan los achaques. Como a todos."],
    "lluvia": ["La lluvia engrasa mal. Hoy me paso la tarde con el trapo."],
    "finde": ["Fin de semana: cola en la noria y yo contando tornillos en voz baja."],
-   "parcela": ["Desde la noria se ve tu parcela. Aprovecha y decora el tejado, que da pena."],
+   "parcela": ["Desde la noria se ve tu parcela. Aprovecha y decora el tejado, que le falta alegría."],
    "sinparcela": ["Sube a la noria y elige parcela desde arriba. Yo miro desde aquí, que estoy bien."],
    "racha": ["{racha} días girando sin parar. Le voy a hablar de ti a la noria."],
    "derrota": ["Eso se arregla: apretar, engrasar y volver a salir. Vale para ti y para la quinta cabina."],
@@ -429,7 +429,7 @@
    "manana": ["A primera hora el agua está callada. Como debe ser."],
    "noche": ["De noche pesco reflejos. Hoy llevo dos farolas y media Luna."],
    "lluvia": ["Con lluvia no hace falta ni caña. Abres la boca y pescas."],
-   "finde": ["El finde los críos echan migas a los peces. ¿Ves? Ellos también creen."],
+   "finde": ["El fin de semana los niños echan migas a los peces. ¿Ves? Ellos también creen."],
    "parcela": ["¿Te cabe un estanque en la parcela? Pequeño. Yo no ocupo. Yo estoy."],
    "sinparcela": ["Parcela cerca del agua. Hazme caso. Y si no hay agua, pones un cubo."],
    "racha": ["{racha} días seguidos viniendo a la orilla. Tú tienes madera de pescador."],
@@ -469,10 +469,10 @@
    "parcela": ["Estrena la parcela con un horno. Una casa que huele a pan ya no necesita cuadros."],
    "sinparcela": ["Coge parcela, corazón, que no puedes estar toda la vida comiendo de pie."],
    "racha": ["{racha} días sin fallar. Tú subirías solo, sin levadura."],
-   "derrota": ["Has cobrado, ¿eh? Toma aire. Y come algo, que con hambre se pelea fatal."],
+   "derrota": ["Vienes de una mala pelea. Toma aire. Y come algo, que con hambre se pelea fatal."],
    "historia": [
     "Quiero hacer un pan con forma de Nube, el gato de Ivy. Se me aplastan las orejas en el horno.",
-    "Segundo intento: ha salido Anselmo. Clavado. Se lo he regalado y no lo ha pillado.",
+    "Segundo intento: ha salido Anselmo. Clavado. Se lo he regalado y no se ha reconocido.",
     "Tercer intento: le salieron orejas, pero ocho. Conchi, la masa madre, está rarísima.",
     "Nube vino a verlo. Lo olió, le dio con la patita y se sentó encima. Ahora es una torta.",
     "Ya sale perfecto. Lo vendo los domingos. Ivy compra dos: uno para comer y otro para que Nube lo tire de la mesa."
@@ -495,7 +495,7 @@
     "Vivo con el miedo de que mi mejor canción me venga en la ducha y sin papel.",
     "Un creeper hace «ssss» en si bemol. Bonito. Breve.",
     "Me pagaron en patatas. Fue mi gira más nutritiva.",
-    "La boina no es postureo. Bueno, un poco. Vale, es postureo.",
+    "La boina no es por presumir. Bueno, un poco. De acuerdo, es por presumir.",
     "Cada paso que das tiene ritmo. El tuyo va a tres por cuatro y medio."
    ],
    "manana": ["Por las mañanas canto en grave. No es estilo, es que no he hablado aún."],
