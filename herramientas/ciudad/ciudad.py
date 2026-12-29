@@ -602,7 +602,7 @@ def jardinera(cx, cz, r, tipo, h, ra):
 
 jardinera(-21, 5, 4, "roble", 9, 4.6)
 jardinera(20, 6, 4, "roble", 9, 4.6)
-for x, z, g in ((-13, 2, 1), (12, 10, 3), (-13, 7, 1)):
+for x, z, g in ((12, 10, 3), (-13, 10, 1)):
     f = {1: "west", 3: "east"}[g]
     for t in range(3):
         L.pon(x, P + 1, z + t, f"spruce_stairs[facing={f},half=bottom,shape=straight]")
@@ -712,6 +712,39 @@ def calvomatica(cx, cz):
 calvomatica(-19, -5)
 
 
+def mercado(x0, z0):
+    """Puesto de Candela, mirando al este: (x0, z0) es la esquina del mostrador más cercana a la Calvomática. Mide 5 de ancho y 4 de fondo."""
+    M = md.Marco(L, x0, P, z0, 1)  # x a lo largo del mostrador, z hacia dentro
+    for i in range(5):
+        for k in range(4):
+            M.pon(i, 0, k, "stripped_oak_wood[axis=x]" if k == 0 else "birch_planks")
+        # Mostrador blanco con encimera de madera, y toldo a rayas que baja hacia el cliente.
+        M.pon(i, 1, 0, "white_concrete" if i % 2 else "stripped_oak_wood[axis=y]")
+        c = "white" if i % 2 else "green"
+        for k, h, medio in ((-1, 3, "bottom"), (0, 3, "top"), (1, 4, "bottom"), (2, 4, "top"), (3, 4, "top")):
+            M.pon(i, h, k, f"{c}_wool_slab[type={medio}]")
+        M.pon(i, 4, 0, "gray_concrete")  # fondo del rótulo
+        for h in (1, 2, 3):
+            M.pon(i, h, 3, "stripped_oak_wood[axis=y]" if i in (0, 4) else "white_concrete" if h == 3 else "barrel[facing=north]")
+    for i in (0, 4):
+        M.pon(i, 2, 0, "oak_fence")
+        M.pon(i, 5, 0, "lantern[hanging=false]")
+    # Género: a los lados y al fondo, para que a la vendedora se la vea de frente y en diagonal.
+    for i, k, h, b in ((0, 1, 1, "polydecorations:cardboard_box[facing=north]"), (0, 1, 2, "melon"), (0, 2, 1, "hay_block[axis=y]"), (0, 2, 2, "pumpkin"),
+                       (4, 1, 1, "polydecorations:cardboard_box[facing=north]"), (4, 1, 2, "polydecorations:basket[facing=north]"), (4, 2, 1, "hay_block[axis=x]"), (4, 2, 2, "melon"),
+                       (1, 0, 2, "polydecorations:basket[facing=north]"), (3, 0, 2, "cake[bites=0]"), (2, 3, 2, "hay_block[axis=x]"),
+                       (-1, 0, 1, "barrel[facing=up]"), (-1, 0, 2, "melon"), (-1, 1, 1, "pumpkin"), (5, 0, 1, "polydecorations:cardboard_box[facing=north]"), (5, 1, 1, "hay_block[axis=y]"),
+                       (5, 1, 2, "polydecorations:basket[facing=north]"), (2, 2, 3, "light[level=15]")):
+        M.pon(i, h, k, b)
+    punto = lambda i, k: {"x": x0 - k + 0.5, "y": P + 1, "z": z0 + i + 0.5}
+    meta["mercado"] = {**punto(2, 1), "giro": -90, "llegada": {**punto(2, -2), "giro": 90}}
+    meta["neones"].append({"t": "MERCADO", "x": x0 + 1.06, "y": P + 4.13, "z": z0 + 2.5, "giro": -90, "e": 3.0})
+    ocupado[idx(x0 - 4, z0 - 2)[0]:idx(x0 + 5, 0)[0], idx(0, z0 - 2)[1]:idx(0, z0 + 7)[1]] = True
+
+
+mercado(-11, 3)
+
+
 def portal(cx, cz, tipo):
     """Pórtico de 13 de ancho mirando al sur con un aro que se cruza sin saltar; el velo de luz y el nombre los pone el servidor."""
     casa = tipo == "parcela"
@@ -774,6 +807,13 @@ def tapa_portal(x, z):
     """Si algo alto en (x, z) taparía alguno de los portales a quien acaba de aparecer."""
     t = (15 - z) / 36
     return 0 < t < 1.1 and any(c * t - 9 * t - 2.5 < x < c * t + 9 * t + 2.5 for c in (-14, 14))
+
+
+def tapa_mercado(x, z):
+    """Lo mismo con el puesto del mercado, y además deja libre el sitio de los clientes."""
+    m = meta["mercado"]
+    t = min(1, max(0, ((x - 0) * m["x"] + (z - 15) * (m["z"] - 15)) / (m["x"] ** 2 + (m["z"] - 15) ** 2)))
+    return math.hypot(x - t * m["x"], z - 15 - t * (m["z"] - 15)) < 5
 
 
 # --- Carteles gigantes ------------------------------------------------------------------------------------

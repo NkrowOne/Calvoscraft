@@ -165,7 +165,7 @@ for g in range(0, 360, 15):
     for d_m in (23.3, 15.2):
         x, z = math.floor(d_m * math.cos(math.radians(g + 7.5))), math.floor(d_m * math.sin(math.radians(g + 7.5)))
         celdas = [(x + i, z + k) for i in range(-3, 4) for k in range(-3, 4) if math.hypot(i, k) < 3.2]
-        if abs(x) < 8 or tapa_portal(x, z) or any(not L.libre(a, P + j, b) or D[idx(a, b)] > 27 for a, b in celdas for j in (1, 2, 3)):
+        if abs(x) < 8 or tapa_portal(x, z) or tapa_mercado(x, z) or any(not L.libre(a, P + j, b) or D[idx(a, b)] > 27 for a, b in celdas for j in (1, 2, 3)):
             continue
         for a, b in celdas:
             q = math.hypot(a - x, b - z)
