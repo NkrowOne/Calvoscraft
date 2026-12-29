@@ -14,13 +14,15 @@
   "environment": "*",
   "entrypoints": {
     "preLaunch": [
-      "gg.calvos.craft.red.PrepararGeyser"
+      "gg.calvos.craft.red.PrepararGeyser",
+      "gg.calvos.craft.cliente.GestosDeSerie"
     ],
     "server": [
       "gg.calvos.craft.CalvosCraft"
     ],
     "client": [
-      "gg.calvos.craft.cliente.CalvosCraftCliente"
+      "gg.calvos.craft.cliente.CalvosCraftCliente",
+      "gg.calvos.craft.cliente.GestosEnDosClics"
     ]
   },
   "mixins": [
