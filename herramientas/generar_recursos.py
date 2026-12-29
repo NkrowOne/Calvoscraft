@@ -5,11 +5,13 @@ Deja en el mod los glifos del logo, el logo del menú principal, el icono y la s
 y en assets/ el icono de la lista de servidores.
 """
 import json
+import math
 from pathlib import Path
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources/assets"
+LETRERO = 200  # «Descargar CalvosCraft Launcher»
 LOGO = Image.open(RAIZ / "assets/calvoscraft-logo.png").convert("RGBA")
 
 
@@ -42,8 +44,18 @@ def fuentes():
     corona = LOGO.crop((int(w * 0.41), 0, int(w * 0.575), int(h * 0.345)))
     corona = corona.crop(corona.getbbox())
     guardar(corona.resize((round(corona.width * 36 / corona.height), 36), Image.Resampling.LANCZOS), RES / "calvoscraft/textures/font/badge.png")
+    # La corona que va posada en el botón del launcher. Mide 16 puntos y lleva hueco debajo, porque un glifo no puede subir más que su propia altura.
+    corona = corona.crop(corona.getchannel("A").point(lambda a: 255 * (a > 100)).getbbox())
+    ancho = 2 * round(corona.width * 8 / corona.height)
+    posada = Image.new("RGBA", (ancho * 4, 28 * 4))
+    posada.paste(corona.resize((ancho * 4, 16 * 4), Image.Resampling.LANCZOS))
+    guardar(posada, RES / "calvoscraft/textures/font/crown.png")
+    # Se dibuja después del texto del botón: vuelve atrás hasta el centro y, tras la corona, al final. LETRERO es lo que mide ese texto en negrita.
+    vuelta = -(LETRERO + ancho) // 2
     fuente = {"providers": [
-        {"type": "space", "advances": {"\ue003": -1}},
+        {"type": "space", "advances": {"\ue003": -1, "\ue00c": vuelta, "\ue00e": -vuelta - ancho - 1, "\ue00f": -235, "\ue013": -36}},
+        {"type": "bitmap", "file": "calvoscraft:font/halo.png", "ascent": 23, "height": 40, "chars": ["\ue010\ue011\ue012"]},
+        {"type": "bitmap", "file": "calvoscraft:font/crown.png", "ascent": 28, "height": 28, "chars": ["\ue00d"]},
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 28, "height": 48, "chars": ["\ue000\ue002"]},
         # El juego agranda los títulos cuatro veces: a esta altura el logo cabe entero en una ventana pequeña.
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 14, "height": 14, "chars": ["\ue007\ue008"]},
@@ -60,7 +72,47 @@ def fuentes():
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(json.dumps({
         "calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.titulo": "\ue007\ue003\ue008", "calvoscraft.logo_menor": "\ue009\ue003\ue00a", "calvoscraft.insignia": "\ue001 ",
+        "calvoscraft.corona": "\ue00f\ue010\ue003\ue011\ue003\ue012\ue013\ue00c\ue00d\ue00e",
     }, indent=2) + "\n")
+
+
+def brillo():
+    """El resplandor que rodea el botón del launcher y los dos destellos de sus lados."""
+    # 270×40 puntos, en tres piezas de 90, alrededor de un botón de 248×20. Va encima del botón, así que por dentro queda vacío.
+    E = 2
+    caja = (11 * E, 10 * E, 259 * E - 1, 30 * E - 1)
+    forma = Image.new("L", (270 * E, 40 * E))
+    ImageDraw.Draw(forma).rounded_rectangle(caja, 5 * E, fill=255)
+    luz = forma.filter(ImageFilter.GaussianBlur(4 * E)).point(lambda a: round(min(1, a / 128) ** 1.3 * 120))
+    luz = ImageChops.multiply(luz, ImageChops.invert(forma))
+    halo = Image.new("RGBA", forma.size, (255, 196, 60, 0))
+    halo.putalpha(luz)
+    for x in (0, 180, 360):
+        halo.paste(glifo(halo.crop((x, 0, x + 180, 80))), (x, 0))
+    guardar(halo, RES / "calvoscraft/textures/font/halo.png")
+    # Cada destello crece y se apaga; el resto del tiempo no se ve. El segundo va medio ciclo después.
+    lado, pasos, encendidos = 32, 24, 9
+    tira = []
+    for n in range(pasos):
+        f = math.sin(math.pi * (n + 1) / (encendidos + 1)) if n < encendidos else 0
+        img = Image.new("RGBA", (lado, lado), (255, 226, 120, 0))
+        for y in range(lado):
+            for x in range(lado):
+                dx, dy = abs(x - 15.5) / 15.5, abs(y - 15.5) / 15.5
+                radio = 0.35 + 0.65 * f
+                punta = (dx / radio) ** 0.55 + (dy / radio) ** 0.55
+                a = f * max(0, min(1, (1.02 - punta) * 5))
+                if a:
+                    blanco = max(0, 1 - 2.2 * (dx + dy))
+                    img.putpixel((x, y), (255, round(214 + 41 * blanco), round(90 + 150 * blanco), round(255 * a)))
+        tira.append(img)
+    for nombre, salto in (("destello_1", 0), ("destello_2", pasos // 2)):
+        todo = Image.new("RGBA", (lado, lado * pasos))
+        for n in range(pasos):
+            todo.paste(tira[(n + salto) % pasos], (0, n * lado))
+        ruta = RES / f"calvoscraft/textures/gui/sprites/{nombre}.png"
+        guardar(todo, ruta)
+        ruta.with_name(ruta.name + ".mcmeta").write_text(json.dumps({"animation": {"frametime": 3, "interpolate": True}}) + "\n")
 
 
 def menu():
@@ -113,8 +165,12 @@ def botones():
         ("text_field", (5, 11, 26, 235), (8, 18, 40, 235), (70, 104, 158, 255), 1, 4),
         ("text_field_highlighted", (6, 14, 32, 245), (10, 24, 52, 245), (108, 234, 255, 255), 1.25, 4),
     ):
-        guardar(panel(40, 20, *estilo), base / f"{nombre}.png")
-        corte = {"gui": {"scaling": {"type": "nine_slice", "width": 40, "height": 20, "border": 6, "stretch_inner": True}}}
+        # Los botones llevan un punto transparente a cada lado: así, uno de dos puntos de ancho es invisible y sirve de separación (ver Ventanas.bienvenida).
+        margen = 1 if nombre.startswith("button") else 0
+        img = Image.new("RGBA", (40 * E, 20 * E))
+        img.paste(panel(40 - 2 * margen, 20, *estilo), (margen * E, 0))
+        guardar(img, base / f"{nombre}.png")
+        corte = {"gui": {"scaling": {"type": "nine_slice", "width": 40, "height": 20, "border": 6 + margen, "stretch_inner": True}}}
         (base / f"{nombre}.png.mcmeta").write_text(json.dumps(corte) + "\n")
     # Al pasar por encima de una casilla: un brillo suave en vez del recuadro gris de serie.
     base = RES / "minecraft/textures/gui/sprites/container"
@@ -227,6 +283,7 @@ def ivy():
 
 if __name__ == "__main__":
     fuentes()
+    brillo()
     menu()
     botones()
     # assets/server-icon.png no sale de aquí: es la corona de CalvosCraft Launcher (public/img/app-icon-64.png).

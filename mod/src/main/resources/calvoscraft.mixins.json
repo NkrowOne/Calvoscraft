@@ -3,6 +3,9 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "JadeClientMixin",
+    "ScreenHelperMixin",
+    "LoadingOverlayMixin",
     "TitleScreenAccessor"
   ],
   "server": [
@@ -34,6 +37,8 @@
     "LevelMixin",
     "LightningBoltMixin",
     "LivingEntityMixin",
+    "MazmorraMixin",
+    "MazmorraTesoroMixin",
     "MobMixin",
     "MuebleQueGuardaMixin",
     "NaturalSpawnerMixin",
