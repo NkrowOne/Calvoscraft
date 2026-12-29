@@ -101,8 +101,9 @@ public final class Zonas {
 				j.sendSystemMessage(Texto.de("&aParcela " + p.tamano().nombre + " libre &7· &fHaz clic en su cartel para quedártela"), true);
 			}
 		} else {
-			String vuelo = Vuelo.queda(j.getUUID());
-			j.sendSystemMessage(Texto.de(t.dueno.equals(j.getUUID()) ? "&aTu parcela " + p.tamano().nombre + (vuelo.isEmpty() ? "" : " &7· &bVuelo: " + vuelo + ", salta dos veces") : "&fParcela de &6" + Parcelas.nombre(t.dueno)), true);
+			String queda = Vuelo.queda(j.getUUID());
+			String vuelo = queda.isEmpty() || !Parcelas.puede(p.id(), j.getUUID()) ? "" : " &7· &bVuelo: " + queda + ", salta dos veces";
+			j.sendSystemMessage(Texto.de((t.dueno.equals(j.getUUID()) ? "&aTu parcela " + p.tamano().nombre : "&fParcela de &6" + Parcelas.nombre(t.dueno)) + vuelo), true);
 		}
 	}
 
