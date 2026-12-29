@@ -1,0 +1,55 @@
+package gg.calvos.craft.red;
+
+import gg.calvos.craft.ciudad.NoriaBedrock;
+import java.util.UUID;
+import org.geysermc.event.subscribe.Subscribe;
+import org.geysermc.geyser.api.connection.GeyserConnection;
+import org.geysermc.geyser.api.entity.custom.CustomEntityDefinition;
+import org.geysermc.geyser.api.entity.data.GeyserEntityDataTypes;
+import org.geysermc.geyser.api.entity.property.type.GeyserIntEntityProperty;
+import org.geysermc.geyser.api.entity.type.GeyserEntity;
+import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
+import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
+import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntityPropertiesEvent;
+import org.geysermc.geyser.api.extension.Extension;
+import org.geysermc.geyser.api.util.Identifier;
+
+/**
+ * Enseña a Geyser las entidades propias que dibuja el paquete de servidor/bedrock. La carga Geyser, no Fabric: ver {@link PrepararGeyser}.
+ */
+public final class ExtensionGeyser implements Extension {
+	private static final CustomEntityDefinition NORIA = CustomEntityDefinition.of(Identifier.of("calvoscraft:noria"));
+
+	private GeyserIntEntityProperty fase;
+
+	@Subscribe
+	public void entidades(GeyserDefineEntitiesEvent e) {
+		e.register(NORIA);
+	}
+
+	@Subscribe
+	public void propiedades(GeyserDefineEntityPropertiesEvent e) {
+		this.fase = e.registerIntegerProperty(NORIA.identifier(), Identifier.of("calvoscraft:fase"), 0, 255, 0);
+		NoriaBedrock.avisador = this::avisar;
+	}
+
+	@Subscribe
+	public void aparece(ServerSpawnEntityEvent e) {
+		if (NoriaBedrock.ID.equals(e.uuid())) {
+			e.definition(NORIA);
+			e.preSpawnConsumer(noria -> {
+				noria.override(GeyserEntityDataTypes.WIDTH, 0F);
+				noria.override(GeyserEntityDataTypes.HEIGHT, 0F);
+				noria.updateProperty(this.fase, NoriaBedrock.fase());
+			});
+		}
+	}
+
+	private void avisar(UUID jugador, int nueva) {
+		GeyserConnection c = this.geyserApi().connectionByUuid(jugador);
+		GeyserEntity noria = c == null ? null : c.entities().byUuid(NoriaBedrock.ID);
+		if (noria != null) {
+			noria.updateProperty(this.fase, nueva);
+		}
+	}
+}

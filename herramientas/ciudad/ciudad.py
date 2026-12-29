@@ -18,6 +18,7 @@ import numpy as np
 import interiores
 import moderno as md
 import piezas as pz
+import rutas
 from comprobar import parcelas_guardadas
 from lienzo import ALTO, R, Y0, Lienzo, ruido, suave
 
@@ -895,6 +896,9 @@ interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18,
 eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})
 reservar(NORIA[0] - 14, NORIA[1] - 6, NORIA[0] + 14, NORIA[1] + 6)
+# Las patas y los pórticos son un modelo y no ocupan bloques: se guarda cómo queda su sitio para retirar después lo que los atraviese.
+SITIO_NORIA = (slice(NORIA[0] - 14 + R, NORIA[0] + 15 + R), slice(None), slice(NORIA[1] - 11 + R, NORIA[1] + 8 + R))
+noria_sola = W[SITIO_NORIA].copy()
 
 # Laterales: cancha, parque infantil y chalés con piscina.
 (xc1, zc1, xc2, zc2), n = LATERALES[0], niveles_lat[0]
@@ -1037,11 +1041,18 @@ for _, x0, z0, lado, g in RECINTOS:
     piezas = [(-1, 3, "letras"), (0, 3, "pergola")] + [(i, 3, "techo") for i in (-2, 1)] + [(i, j, "poste") for i in (-3, 2) for j in range(4)]
     for i, j, pieza in piezas:
         L.si_libre(x + i, y + j, z, f"calvoscraft:entrada[pieza={pieza}]")
+# Ni ramas ni guirnaldas entre las patas de la noria.
+cruza = np.array([b.split("[")[0].endswith(("_leaves", "_log", "_wood", "chain", "lantern")) for b in L.paleta])
+W[SITIO_NORIA] = np.where(cruza[W[SITIO_NORIA]], noria_sola, W[SITIO_NORIA])
 L.conectar()
 # Las parcelas ya son de alguien: se copian tal y como están en el mundo creado.
 for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():
     a, b = idx(x0, z0)
     W[a:a + lado, :, b:b + lado] = np.array([I(n) for n in nombres], np.uint16)[celdas]
+
+# Los paseos de los vecinos se trazan sobre la ciudad terminada, sin entrar en las parcelas ni en los edificios.
+VETADO = [(p["x"] - 1, p["z"] - 1, p["x"] + p["l"] + 1, p["z"] + p["l"] + 1) for p in meta["parcelas"]] + [(e["x0"], e["z0"], e["x1"] + 1, e["z1"] + 1) for e in meta["edificios"]]
+meta["paseos"] = [rutas.trazar(L.ver, g, lambda x, z: any(x0 < x < x1 and z0 < z < z1 for x0, z0, x1, z1 in VETADO)) for g in rutas.GUIAS]
 
 
 def exportar():

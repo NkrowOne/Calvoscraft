@@ -32,7 +32,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Mercado** en la plaza, atendido por Candela (clic en ella o en su puesto; `/mercado` te lleva, no lo abre a distancia). Tres pestañas: **Comprar** (muebles de una madera distinta cada día, materiales y caprichos), **Vender** (24 lotes de cosechas, caza y mina; cada día uno paga el doble) y **Jugadores** (pones algo tuyo con tu precio y te lo compran aunque no estés). Su sitio está en `ciudad.json`, clave `mercado`.
 - **Misiones de los vecinos**: 14 historias de 5 capítulos. El vecino que necesita ayuda lleva un «!»; el clic abre su misión y, al terminarla, un recibo con la historia y el premio. Una línea arriba de la pantalla dice qué falta, con flecha y distancia. `/misiones` abre la libreta con los 14 vecinos: el clic en uno lleva hasta él y el ojo elige cuánto se ve la línea. Probados todos los tipos de tarea menos pescar, a 1600×900, a 854×480 y sin los gráficos del servidor.
 - **Primeros pasos** de quien llega nuevo: Ivy, parcela, baúl morado, mercado y mundo salvaje, con la misma línea. Al acabar, una tirada gratis.
-- **Vecinos** con nombre, historia y frases; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
+- **Vecinos** con nombre, historia y frases, que pasean solo por suelo firme (`comprobar.py` recorre las rutas de los 14); **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
 - **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
 - **CalvosCraft Launcher** (repositorio `NkrowOne/CalvosCraft-Launcher`): instala el modpack que anuncia la web en `/api/launcher/manifest.json`, crea la cuenta y entra sin escribir la contraseña y con la skin elegida. El mod lee la sesión de `.calvoscraft-launcher/launch-session.json`, la borra en el acto y solo manda la contraseña a `minecraft.calvos.gg`. Si la contraseña no es correcta, el servidor avisa al mod, que no la repite en esa partida y deja escrito `launch-result.json` para que el launcher pida otra. Las skins solo se aceptan de `textures.minecraft.net`, una cada 30 segundos, y no se vuelven a pedir si el jugador ya la lleva; si fallan, se le dice. Probado de principio a fin en Linux: cuenta nueva, volver a entrar, contraseña incorrecta y otra dirección (allí no la manda).
@@ -83,6 +83,12 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 **Lo que no se puede hacer** (probado): sacar agua, lava, arena, pistones o dispensadores de una parcela a la calle o a la de al lado; romper cuadros, soportes o vagonetas a flechazos; abrir un portal del Nether que salga en la ciudad; cobrar dos veces el encargo o el regalo.
 
+**Dentro de la muralla** (probado)
+- Lo que crece (árboles, musgo, sculk) se queda en la parcela donde empezó. Lo limita `Crecer.java`.
+- Los rayos no prenden. En las calles y en las parcelas libres solo arde el fuego del dibujo y el que está sobre netherrack o un bloque de magma.
+- Un mueble o una cama tiene que caber entero en la parcela.
+- `/audioplayer`: los jugadores solo suben sonidos con `filebin`; las demás formas son de administradores.
+
 ## Qué falta
 
 1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.
@@ -97,13 +103,15 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 |---|---|
 | La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `ciudad.bin` y `python3 comprobar.py` la recorre como un jugador y avisa si algo estorba o atrapa |
 | Los muebles de cada local | `herramientas/ciudad/interiores.py` (mods PolyDecorations y Toms Server Additions, que deben estar en el servidor) |
-| La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` |
+| La noria: dibujo; movimiento y paseo; versión de Bedrock; andén y taquilla | `herramientas/generar_noria.py` (escribe los modelos de Java y de Bedrock); `mod/.../ciudad/Noria.java`; `NoriaBedrock.java` y `mod/.../red/ExtensionGeyser.java`; `noria_base` en `herramientas/ciudad/moderno.py` |
 | El fondo redondeado de nombres, frases y avisos flotantes (todo letrero nuevo debe usarlo) | `mod/.../ciudad/Globo.java` y `herramientas/generar_globos.py` (comparten medidas) |
 | La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
 | Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
+| La tumba: lápida, cabeza y texto flotante | `herramientas/generar_tumba.py` (dibujo, colocación y texto, para Java y Bedrock) y `mod/.../ciudad/Tumbas.java` (Bedrock); el paquete de gráficos de Bedrock es `servidor/bedrock/` |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
+| Por dónde pasea cada vecino | `GUIAS`, en `herramientas/ciudad/rutas.py`: marca los puntos y `ciudad.py` busca el camino andable. Las rutas nuevas van al final de la lista, porque `vecinos.json` las nombra por su número |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
 | Menú de inicio del juego: botón de entrar, Discord y frase amarilla (se oculta en ventanas bajas) | `mod/.../cliente/CalvosCraftCliente.java` |
 | Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |

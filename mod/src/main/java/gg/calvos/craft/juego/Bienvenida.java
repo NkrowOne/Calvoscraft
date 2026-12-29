@@ -196,9 +196,10 @@ public final class Bienvenida {
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));
-		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa. A los demás les dejaría una línea en blanco en el chat.
-		if (ServerPlayNetworking.getSendable(j).stream().anyMatch(canal -> canal.getNamespace().startsWith("xaero"))) {
-			j.sendSystemMessage(Component.literal("§f§a§i§r§x§a§e§r§o"));
+		// Señal que entiende Xaero's Minimap: sin radar de jugadores, que con PvP sería hacer trampa.
+		// La palabra del final hace que la tome por un punto compartido y no la escriba en el chat; sola, dejaba una línea en blanco.
+		if (ServerPlayNetworking.getSendable(j).stream().anyMatch(canal -> canal.getNamespace().equals("xaerominimap"))) {
+			j.sendSystemMessage(Component.literal("§f§a§i§r§x§a§e§r§oxaero-waypoint:"));
 		}
 		if (nuevo) {
 			alSpawn(j);

@@ -26,7 +26,7 @@ abstract class CommandsMixin {
 		if (Combate.prohibido(j, raiz)) {
 			j.sendSystemMessage(Texto.aviso("&cEstás en combate: no puedes usar comandos."));
 			ci.cancel();
-		} else if (raiz.equals("enderchest") && Obra.activa(j)) {
+		} else if ((raiz.equals("enderchest") || raiz.equals("ec")) && Obra.activa(j)) {
 			Obra.impide(j);
 			ci.cancel();
 		} else if (Viajes.atender(j, raiz)) {
