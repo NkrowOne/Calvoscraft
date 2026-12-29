@@ -31,7 +31,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Vecinos** con nombre, historia y frases; **noria** con luces, a la que se sube; **Calvomática** con tarjetas que pasan y frenan en el premio, y botón de ayuda.
 - **76 parcelas**, economía, gorros, auras, tumbas, marcador de calvas, chat con Ivy y puente con Discord.
 - **Modpack**: instalador de Windows con ventana, Prism y Modrinth. Quien no lo lleva, o lo lleva viejo, ve al entrar una línea en el chat con un botón, como mucho una vez por semana y por versión.
-- **Sin nuestros gráficos** (quien los rechaza, o Bedrock) todo funciona, con menús sencillos.
+- **Los gráficos del servidor son obligatorios** en Java (3 MB, se cargan solos; decisión del dueño). En Bedrock no: `AbstractProviderMixin` se los manda como opcionales, porque Geyser contesta «ya los tengo» si son obligatorios y les saldrían los menús dibujados, rotos. Allí salen menús sencillos.
 - **Persistencia**: probado con la imagen completa. Se destruye el contenedor, se despliega otro sobre el mismo volumen y siguen la cuenta, la parcela, el inventario y lo construido.
 - **Bedrock** con Geyser y Floodgate, probado con un cliente automático.
 
@@ -64,7 +64,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Qué falta
 
 1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 10 jugadores a la vez.
-2. **Decide el dueño**: firmar el instalador (`instalador/LEEME.md`) y hacer obligatorios los gráficos (`required` en `servidor/config/polymer/auto-host.json`). Quien los rechaza ve cubos rosas y negros en los muebles de dentro de los locales; en Bedrock esos muebles son invisibles pero sólidos.
+2. **Decide el dueño**: firmar el instalador (`instalador/LEEME.md`). En Bedrock los muebles de mods son invisibles pero sólidos; lo está traduciendo el hilo de la ciudad.
 3. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
 4. **Ideas sin empezar**: jefe semanal «Creeper calvo», recompensas por cabeza en PvP, concurso de construcción y circuito de parkour.
 
@@ -74,7 +74,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 |---|---|
 | La ciudad | `herramientas/ciudad/`; `python3 ciudad.py` escribe `ciudad.bin` y `python3 comprobar.py` la recorre como un jugador y avisa si algo estorba o atrapa |
 | Los muebles de cada local | `herramientas/ciudad/interiores.py` (mods PolyDecorations y Toms Server Additions, que deben estar en el servidor) |
-| La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` y `mod/.../ciudad/Vida.java` |
+| La noria interactiva y sus visuales | `mod/.../ciudad/Noria.java` |
+| La Calvomática: turnos, sonidos y avisos; tira de tarjetas; ventanas; dibujos | `mod/.../juego/Calvomatica.java`, `Ruleta.java`, `VentanaCalvomatica.java` y `herramientas/generar_tarjetas.py` (hay que pasarlo al añadir un premio en `Premios.java`) |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java`, `Carteles.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
 | Ivy y los vecinos | `mod/.../ciudad/Ivy.java` y `Vecinos.java`. Si cambia el aspecto de Ivy, en este orden: `generar_ivy.py`, `retrato_ivy.py` y `generar_menu_ivy.py` |
@@ -103,9 +104,11 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - `ServerPlayConnectionEvents.DISCONNECT` no va por el hilo del servidor. Para tocar el mundo o el inventario al salir, `ServerPlayerEvents.LEAVE`; si no, se duplican objetos.
 - Bedrock necesita 19132 en TCP y en UDP, y la variable `IP_PUBLICA` dentro de Docker.
 - `/forceload` de muchos trozos de golpe bloquea el servidor más de un minuto y este se reinicia solo.
-- El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; solo lo ve quien los rechaza. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
+- El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; como son obligatorios, no lo ve nadie. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
 - `/data` tiene que ser un volumen en Skyway. Si no lo es, sale un AVISO en el registro y se lo dice a los administradores al entrar.
 - No borrar nunca del volumen `/data/world`, `/data/EasyAuth`, `/data/mods` ni `/data/config/floodgate`.
+- Lo que gira o se mueve sin parar se anima con la posición y la inclinación de la entidad, no con su transformación: esta se queda atrás si el cliente aún no la ha dibujado (así se «rompía» la noria).
+- No pongas una zona de clic (`Interaction`) delante de bloques que también se pulsan: entre 3 y 4,5 bloques el clic no hace nada.
 
 ## Memoria y consumo medidos
 

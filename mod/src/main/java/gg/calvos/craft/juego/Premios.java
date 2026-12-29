@@ -20,9 +20,11 @@ import net.minecraft.world.item.equipment.Equippable;
 public final class Premios {
 	/** Cuanto menos pelo, mejor premio. */
 	public enum Rareza {
-		PELUSILLA("Pelusilla", "&f", 0xE6E6E6, 55, 0), MECHON("Mechón", "&b", 0x4FC3FF, 29, 60), MELENA("Melena", "&d", 0xE46BFF, 13, 200), CALVA("Calva Dorada", "&6", 0xFFC93C, 3, 600);
+		PELUSILLA("Pelusilla", "Común", "&f", 0xE6E6E6, 55, 0), MECHON("Mechón", "Raro", "&b", 0x4FC3FF, 29, 60), MELENA("Melena", "Épico", "&d", 0xE46BFF, 13, 200), CALVA("Calva Dorada", "Ultrarraro", "&6", 0xFFC93C, 3, 600);
 
 		public final String nombre;
+		/** Cómo se llama ese nivel en cualquier otro juego. */
+		public final String nivel;
 		public final String color;
 		public final int tinte;
 		/** Probabilidad en tanto por ciento. */
@@ -30,8 +32,9 @@ public final class Premios {
 		/** Monedas que se devuelven por un aura repetida. */
 		public final int repetido;
 
-		Rareza(String nombre, String color, int tinte, int peso, int repetido) {
+		Rareza(String nombre, String nivel, String color, int tinte, int peso, int repetido) {
 			this.nombre = nombre;
+			this.nivel = nivel;
 			this.color = color;
 			this.tinte = tinte;
 			this.peso = peso;
@@ -70,7 +73,7 @@ public final class Premios {
 		for (String t : lineas) {
 			l.add(Texto.de("&7" + t));
 		}
-		l.add(Texto.de(r.color + r.nombre + " &7· Calvomática"));
+		l.add(Texto.de(r.color + r.nivel + " &7· Calvomática"));
 		i.set(DataComponents.LORE, new ItemLore(l));
 		return i;
 	}

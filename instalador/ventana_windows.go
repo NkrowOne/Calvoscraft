@@ -94,6 +94,7 @@ const (
 	pbmSetPos, pbmSetRange32, pbmSetBarColor, pbmSetBkColor                         = 0x402, 0x406, 0x409, 0x2001
 	idBoton                                                                         = 1 // IDOK: así también responde a Intro
 	idDetalles                                                                      = 10
+	idQuitar                                                                        = 11
 	colorFondo, colorTinta, colorOro, colorOroSombra, colorGris                     = 0xF4F8F7, 0x0E1317, 0x33C9FF, 0x0F95D9, 0xD6CFC9
 )
 
@@ -146,7 +147,7 @@ const (
 
 type ventana struct {
 	hwnd, titulo, texto, barra, boton                uintptr
-	servidor, masDetalles, detalles                  uintptr
+	servidor, masDetalles, detalles, quitar          uintptr
 	fondo, oro, oroSombra, tinta, gris               uintptr
 	fuente, fuenteTitulo, fuenteBoton, fuentePequena uintptr
 	escala                                           float64
@@ -253,8 +254,10 @@ func (v *ventana) abrir() error {
 	v.boton = v.control("BUTTON", "", 0x0B|0x10000, margen, altoCabecera+146, 240, 48, idBoton, v.fuenteBoton)
 	v.servidor = v.control("STATIC", "", 0x80, margen, altoCabecera+208, 380, 22, 0, v.fuentePequena)
 	v.masDetalles = v.control("BUTTON", "Detalles", 0x0B|0x10000, ancho-margen-120, altoCabecera+204, 120, 26, idDetalles, v.fuentePequena)
-	v.detalles = v.control("EDIT", "", 0x00200000|0x0004|0x0040|0x0800, margen, alto-altoPie-4, ancho-2*margen, altoDetalles-14, 0, v.fuentePequena)
+	v.detalles = v.control("EDIT", "", 0x00200000|0x0004|0x0040|0x0800, margen, alto-altoPie-4, ancho-2*margen, altoDetalles-44, 0, v.fuentePequena)
+	v.quitar = v.control("BUTTON", "Desinstalar", 0x0B|0x10000, ancho-margen-120, alto-altoPie+altoDetalles-40, 120, 26, idQuitar, v.fuentePequena)
 	showWindow.Call(v.detalles, 0)
+	showWindow.Call(v.quitar, 0)
 
 	v.comprobar()
 	go v.mirarServidor()
@@ -287,6 +290,27 @@ func (v *ventana) cambiar(f fase, titulo, texto, boton string) {
 	showWindow.Call(v.barra, ver)
 	invalidateRect.Call(v.boton, 0, 1)
 	setFocus.Call(v.boton)
+	v.verQuitar()
+}
+
+// verQuitar enseña «Desinstalar» solo con los detalles abiertos y si hay algo instalado.
+func (v *ventana) verQuitar() {
+	ver := uintptr(0)
+	if v.abierta && v.fase != trabajando && v.fase != comprobando && existe(filepath.Join(v.instalador.Carpeta, recuerdo)) {
+		ver = 5
+	}
+	showWindow.Call(v.quitar, ver)
+}
+
+func (v *ventana) desinstalar() {
+	pregunta := "Se quitarán los archivos de CalvosCraft y su perfil del lanzador.\nTus partidas, capturas y ajustes se conservan.\n\n¿Quieres continuar?"
+	if r, _, _ := messageBox.Call(v.hwnd, uintptr(unsafe.Pointer(utf16(pregunta))), uintptr(unsafe.Pointer(utf16("Desinstalar CalvosCraft"))), 0x24|0x100); r != 6 {
+		return
+	}
+	if err := v.instalador.Desinstalar(); err != nil {
+		messageBox.Call(v.hwnd, uintptr(unsafe.Pointer(utf16(mensaje(err)))), uintptr(unsafe.Pointer(utf16("Desinstalar CalvosCraft"))), 0x30)
+	}
+	v.comprobar()
 }
 
 // comprobar mira en qué punto está la instalación. Al acabar llega wmInforme.
@@ -385,6 +409,7 @@ func (v *ventana) desplegar() {
 	w, total := v.medida(h)
 	setWindowPos.Call(v.hwnd, 0, 0, 0, uintptr(w), uintptr(total), 0x0002|0x0004)
 	showWindow.Call(v.detalles, ver)
+	v.verQuitar()
 	invalidateRect.Call(v.hwnd, 0, 1)
 }
 
@@ -449,6 +474,9 @@ func recibir(hwnd, que, w, l uintptr) uintptr {
 			return 0
 		case idDetalles:
 			v.desplegar()
+			return 0
+		case idQuitar:
+			v.desinstalar()
 			return 0
 		}
 	case wmTimer:
@@ -524,7 +552,7 @@ func abrirImagen(datos []byte) (*image.RGBA, error) {
 
 // pintarBoton lo dibuja con el canto de los botones del juego.
 func (v *ventana) pintarBoton(d *dibujo) {
-	if d.id == idDetalles {
+	if d.id != idBoton {
 		v.pintarEnlace(d)
 		return
 	}
@@ -555,14 +583,16 @@ func (v *ventana) pintarBoton(d *dibujo) {
 	}
 }
 
-// pintarEnlace dibuja el texto que abre y cierra los detalles.
+// pintarEnlace dibuja los dos botones pequeños: ver los detalles y desinstalar.
 func (v *ventana) pintarEnlace(d *dibujo) {
 	fillRect.Call(d.hdc, uintptr(unsafe.Pointer(&d.zona)), v.fondo)
 	selectObject.Call(d.hdc, v.fuentePequena)
 	setBkMode.Call(d.hdc, 1)
 	setTextColor.Call(d.hdc, colorTinta)
 	rotulo := "Ver detalles"
-	if v.abierta {
+	if d.id == idQuitar {
+		rotulo = "Desinstalar"
+	} else if v.abierta {
 		rotulo = "Ocultar detalles"
 	}
 	texto, _ := windows.UTF16FromString(rotulo)

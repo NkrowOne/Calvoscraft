@@ -179,12 +179,6 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (e.entityTags().contains(Calvomatica.ETIQUETA)) {
-				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
-					Calvomatica.abrir(sp);
-				}
-				return InteractionResult.SUCCESS;
-			}
 			if (e.entityTags().contains(Noria.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Noria.subir(sp);

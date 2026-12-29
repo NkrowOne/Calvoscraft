@@ -90,7 +90,7 @@ function galeria(fotos) {
 function componer(todas) {
   // Las que ya salen en la página no se repiten en la galería.
   const fotos = todas.filter((f) => !plantilla.includes('/fotos/' + f));
-  const partes = { bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete };
+  const partes = { bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
   const valores = {
     DIRECCION: escapar(DIRECCION),
     DISCORD: escapar(DISCORD),
@@ -107,7 +107,8 @@ function componer(todas) {
     N_FOTOS: Math.min(fotos.length, 5),
     FOTOS: galeria(fotos),
   };
-  let html = plantilla.replace(/<!--si:([\w-]+)-->([\s\S]*?)<!--fin:\1-->/g, (_, parte, dentro) => (partes[parte] ? dentro : ''));
+  const elegir = (texto) => texto.replace(/<!--si:([\w-]+)-->([\s\S]*?)<!--fin:\1-->/g, (_, parte, dentro) => (partes[parte] ? elegir(dentro) : ''));
+  let html = elegir(plantilla);
   html = html.replace(/\{\{(\w+)\}\}/g, (_, clave) => valores[clave]);
   return comprimir(TIPOS['.html'], conHuella(html));
 }

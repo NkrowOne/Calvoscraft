@@ -28,6 +28,13 @@ def unico(carpeta, patron):
     return hay[0]
 
 
+def firmado(programa):
+    """Si un .exe de 64 bits lleva firma: su cabecera dice cuánto ocupa."""
+    d = programa.read_bytes()
+    cabecera = int.from_bytes(d[60:64], "little") + 24
+    return int.from_bytes(d[cabecera + 148 : cabecera + 152], "little") > 0
+
+
 def main():
     carpeta = Path(sys.argv[1])
     paquete, programa = unico(carpeta, "*.mrpack"), unico(carpeta, "*.exe")
@@ -55,6 +62,7 @@ def main():
         "megas": round(sum(f["fileSize"] for f in indice["files"]) / 1e6),
         "instalador": programa.name,
         "instalador_megas": round(programa.stat().st_size / 1e6),
+        "instalador_firmado": firmado(programa),
         "instalador_sha256": hashlib.sha256(programa.read_bytes()).hexdigest(),
     }
     (carpeta / "datos.json").write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")

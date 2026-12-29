@@ -105,3 +105,46 @@ func TestServidor(t *testing.T) {
 		}
 	}
 }
+
+func TestDesinstalar(t *testing.T) {
+	b := nuevo(t)
+	b.instala()
+	b.poner(".calvoscraft/saves/Mi mundo/level.dat", "partida")
+	b.poner(".calvoscraft/mods/del jugador.jar", "suyo")
+	b.LanzadorAbierto = func() bool { return true }
+	if b.Desinstalar() == nil {
+		t.Error("con el lanzador abierto no se puede")
+	}
+	b.LanzadorAbierto = func() bool { return false }
+	if err := b.Desinstalar(); err != nil {
+		t.Fatal(err)
+	}
+	if b.lee(".calvoscraft/saves/Mi mundo/level.dat") != "partida" || b.lee(".calvoscraft/mods/del jugador.jar") != "suyo" {
+		t.Error("ha borrado algo del jugador")
+	}
+	perfiles := b.lee(".minecraft/launcher_profiles.json")
+	if strings.Contains(perfiles, "calvoscraft") || !strings.Contains(perfiles, "A & <b>") {
+		t.Errorf("perfiles: %s", perfiles)
+	}
+	for _, r := range []string{".calvoscraft/mods/nuestro-1.jar", ".calvoscraft/configureddefaults", ".calvoscraft/" + copia, ".minecraft/versions/fabric-loader-1-26.3"} {
+		if existe(b.ruta(r)) {
+			t.Errorf("queda %s", r)
+		}
+	}
+	b.espera(sinInstalar, false)
+}
+
+func TestDesinstalarSinRestos(t *testing.T) {
+	b := nuevo(t)
+	b.instala()
+	b.poner(".minecraft/launcher_profiles.json", strings.Replace(b.lee(".minecraft/launcher_profiles.json"), `"name": "A & <b>"`, `"name": "A", "lastVersionId": "fabric-loader-1-26.3"`, 1))
+	if err := b.Desinstalar(); err != nil {
+		t.Fatal(err)
+	}
+	if existe(b.Carpeta) {
+		t.Error("sin nada del jugador, la carpeta se va entera")
+	}
+	if !existe(b.ruta(".minecraft/versions/fabric-loader-1-26.3")) {
+		t.Error("esa versión la usa otro perfil: no se borra")
+	}
+}

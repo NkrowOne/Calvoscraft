@@ -4,10 +4,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Vida;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PositionPath;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -45,6 +47,8 @@ final class Ruleta {
 	private static final int TRAMO = 4;
 	/** Tarjetas que pasan antes del premio. */
 	private static final int GANA = 36;
+	private static final int LUCES = 16;
+	private static final String[] CAPSULAS = {"light_blue", "yellow", "red", "white", "blue", "yellow"};
 	private static final int MARGEN = TARJETAS / 2 + 1;
 	/** Bloques por punto de letra: la tarjeta queda de 2,4 × 3. */
 	private static final float PUNTO = 0.025F;
@@ -61,6 +65,15 @@ final class Ruleta {
 	private final int[] puesta = new int[TARJETAS];
 	private final List<Display> todo = new ArrayList<>();
 	private final Display.TextDisplay marco;
+	/** Bombillas por encima y por debajo de la tira, que corren al revés que las tarjetas. */
+	private final Display.TextDisplay[] luces = new Display.TextDisplay[LUCES];
+	/** Cápsulas que se revuelven dentro de la calva de cristal. */
+	private final List<Display.BlockDisplay> capsulas = new ArrayList<>();
+	private final List<Display> focos = new ArrayList<>();
+	private Display.ItemDisplay premio3d;
+	private int golpe;
+	/** Tarjeta de la que tiene el color el marco. */
+	private long vista = -1;
 	private Display.TextDisplay rayos;
 	private int t;
 	/** El tramo de curva en marcha: sale de {@code desde} en el tick {@code inicio} y llega a {@code hasta} en {@code dura} ticks. */
@@ -72,7 +85,8 @@ final class Ruleta {
 	Ruleta(ServerLevel nivel, Vec3 eje, Vec3 mirador, Premios.Premio premio, RandomSource azar) {
 		this.nivel = nivel;
 		this.eje = eje;
-		this.marca = Math.toDegrees(Math.atan2(mirador.z - eje.z, mirador.x - eje.x)) - 90;
+		// Al aparecer, el rumbo viaja en 256 partes de vuelta: se redondea igual para que marco y tarjeta casen.
+		this.marca = Math.round((Math.toDegrees(Math.atan2(mirador.z - eje.z, mirador.x - eje.x)) - 90) * 256 / 360) * 360 / 256.0;
 		for (int i = 0; i < this.orden.length; i++) {
 			this.orden[i] = Premios.sacar(azar, false);
 		}
@@ -84,6 +98,23 @@ final class Ruleta {
 			this.tarjetas[i] = letrero(tarjeta(this.orden[this.puesta[i] + MARGEN]), forma(RADIO, 0.02F, 3), rumbo(i, 0));
 		}
 		this.marco = letrero(letra("\uE100").withColor(0xFFD84A), forma(RADIO + 0.12F, 0.02F, 2.5F), (float) this.marca);
+		for (int i = 0; i < LUCES; i++) {
+			this.luces[i] = letrero(letra("\uE102").withColor(i % 2 == 0 ? 0xFFD84A : 0x8FE3FF), forma(RADIO - 0.12F, 0.02F, 2), this.rumboLuz(i, 0));
+		}
+		for (int i = 0; i < CAPSULAS.length; i++) {
+			Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
+			d.setBlockState(Boceto.bloque("minecraft:" + CAPSULAS[i] + "_concrete"));
+			d.setBrightnessOverride(LUZ);
+			d.setPosRotInterpolationDuration(TRAMO);
+			Quaternionf q = new Quaternionf().rotateXYZ(i, i * 0.7F, i * 1.3F);
+			float lado = 0.9F;
+			d.setTransformation(new Transformation(q.transform(new Vector3f(-lado / 2)).add(0, (i % 3) * 0.5F, 1.3F + (i % 2) * 1.3F), q, new Vector3f(lado), null));
+			d.setPos(eje.add(0, 9.6, 0));
+			d.setYRot(i * 360F / CAPSULAS.length);
+			Vida.pasajera(nivel, d);
+			this.capsulas.add(d);
+			this.todo.add(d);
+		}
 	}
 
 	// --- Dibujo ---------------------------------------------------------------------------------------
@@ -114,8 +145,8 @@ final class Ruleta {
 			return Texto.de(p.rareza().color + p.nombre());
 		}
 		MutableComponent c = Component.empty().append(letra(d.get("letra").getAsString()));
-		// El icono va encima de la tarjeta: se retrocede, se dibuja y se vuelve al final.
-		return d.has("icono") ? c.append(letra("\uE0F0")).append(icono(d.get("icono").getAsString())).append(letra("\uE0F1")) : c;
+		// El icono va encima de la tarjeta: se retrocede, se dibuja y se vuelve al final. La sombra lo adelanta un poco; sin ella parpadea con el fondo.
+		return d.has("icono") ? c.append(letra("\uE0F0")).append(icono(d.get("icono").getAsString()).withStyle(e -> e.withShadowColor(0xA0060A18))).append(letra("\uE0F1")) : c;
 	}
 
 	/** @param centro altura del centro del dibujo sobre el pie del texto, en puntos */
@@ -161,17 +192,34 @@ final class Ruleta {
 		return (float) ((this.marca - (hueco - p) * ENTRE) % 360);
 	}
 
+	private float rumboLuz(int i, double p) {
+		return (float) ((this.marca - i * 360.0 / LUCES - p * ENTRE / 3) % 360);
+	}
+
+	private void mandar(Display d, float rumbo) {
+		// A mano porque el envío normal redondea el giro a 1,4 grados y la frenada iría a tirones.
+		this.nivel.getChunkSource().sendToTrackingPlayers(d, new ClientboundEntityPositionSyncPacket(d.getId(), PositionPath.of(d.position()), rumbo, 0, false));
+	}
+
+	private void adornos(double p) {
+		for (int i = 0; i < LUCES; i++) {
+			this.mandar(this.luces[i], this.rumboLuz(i, p));
+		}
+		for (int i = 0; i < this.capsulas.size(); i++) {
+			// Unas van más deprisa que otras, para que parezca que se revuelven.
+			this.mandar(this.capsulas.get(i), (float) ((i * 360.0 / CAPSULAS.length + p * (26 + i % 3 * 9)) % 360));
+		}
+	}
+
 	private void girar(double p) {
+		this.adornos(p);
 		for (int i = 0; i < TARJETAS; i++) {
 			int n = Math.clamp(indice(i, p), -MARGEN, GANA + MARGEN - 1);
 			if (n != this.puesta[i]) {
 				this.puesta[i] = n;
 				this.tarjetas[i].setText(tarjeta(this.orden[n + MARGEN]));
 			}
-			// A mano porque el envío normal redondea el giro a 1,4 grados y la frenada iría a tirones.
-			this.nivel.getChunkSource().sendToTrackingPlayers(
-				this.tarjetas[i], new ClientboundEntityPositionSyncPacket(this.tarjetas[i].getId(), PositionPath.of(this.eje), this.rumbo(i, p), 0, false)
-			);
+			this.mandar(this.tarjetas[i], this.rumbo(i, p));
 		}
 	}
 
@@ -182,12 +230,31 @@ final class Ruleta {
 			for (Display.TextDisplay d : this.tarjetas) {
 				animar(d, 8, forma(RADIO, 1, 3));
 			}
+			for (Display.TextDisplay d : this.luces) {
+				animar(d, 8, forma(RADIO - 0.12F, 1, 2));
+			}
 			animar(this.marco, 8, forma(RADIO + 0.12F, 1, 2.5F));
 		}
 		if ((n - this.inicio) % TRAMO == 0 && n < this.inicio + this.dura) {
 			this.girar(this.posicion(n + TRAMO));
 		}
-		return Math.round(this.posicion(n)) != Math.round(this.posicion(n - 1));
+		long abajo = Math.round(this.posicion(n));
+		boolean pasa = abajo != Math.round(this.posicion(n - 1));
+		// El marco da un golpecito y se tiñe con la tarjeta que tiene debajo, cuando van lo bastante despacio para verlo.
+		if (abajo != this.vista && n - this.golpe > 3 && n > 10) {
+			this.golpe = n;
+			this.vista = abajo;
+			this.marco.setText(letra("\uE100").withColor(this.orden[(int) abajo + MARGEN].rareza().tinte));
+			animar(this.marco, 1, forma(RADIO + 0.3F, 1.09F, 2.5F));
+		} else if (n == this.golpe + 2 && n > 10) {
+			animar(this.marco, 4, forma(RADIO + 0.12F, 1, 2.5F));
+		}
+		return pasa;
+	}
+
+	/** Tarjetas que faltan por pasar. */
+	double quedan() {
+		return this.hasta - this.posicion(this.t);
 	}
 
 	/** Lo que queda de giro, de 1 a 0. */
@@ -219,7 +286,8 @@ final class Ruleta {
 	}
 
 	/** La ganadora se adelanta, las demás se apagan y salen los rayos de su color. */
-	void ensenar(Premios.Rareza r) {
+	void ensenar(Premios.Premio p) {
+		Premios.Rareza r = p.rareza();
 		int gana = Math.floorMod(GANA, TARJETAS);
 		for (int i = 0; i < TARJETAS; i++) {
 			if (i == gana) {
@@ -231,15 +299,61 @@ final class Ruleta {
 		this.marco.setText(letra("\uE100").withColor(r.tinte));
 		animar(this.marco, 6, forma(RADIO + 0.92F, 1.3F, 2.5F));
 		this.rayos = letrero(letra("\uE101").withColor(r.tinte), forma(RADIO + 0.4F, 0.02F, 2), (float) this.marca);
+		// El premio de verdad, en tres dimensiones y dando vueltas.
+		this.premio3d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, this.nivel);
+		this.premio3d.setItemStack(p.icono().get());
+		this.premio3d.setItemTransform(ItemDisplayContext.FIXED);
+		this.premio3d.setBrightnessOverride(LUZ);
+		this.premio3d.setPosRotInterpolationDuration(20);
+		this.premio3d.setTransformation(new Transformation(null, null, new Vector3f(0.02F), null));
+		this.premio3d.setPos(this.frente(1.2, 4.6));
+		this.premio3d.setYRot((float) this.marca);
+		Vida.pasajera(this.nivel, this.premio3d);
+		this.todo.add(this.premio3d);
+		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {
+			this.focos(r);
+		}
 	}
 
-	/** Los rayos crecen y luego dan vueltas mientras se enseña el premio. */
+	/** Columnas de luz alrededor de la cabeza: se ven desde media ciudad. */
+	private void focos(Premios.Rareza r) {
+		int cuantos = r == Premios.Rareza.CALVA ? 6 : 4;
+		for (int i = 0; i < cuantos; i++) {
+			Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, this.nivel);
+			d.setBlockState(Boceto.bloque(r == Premios.Rareza.CALVA ? "minecraft:yellow_stained_glass" : "minecraft:magenta_stained_glass"));
+			d.setBrightnessOverride(LUZ);
+			d.setViewRange(4);
+			double a = Math.toRadians(this.marca + 90 + (i + 0.5) * 360 / cuantos);
+			d.setPos(this.eje.add(6.4 * Math.cos(a), -3.8, 6.4 * Math.sin(a)));
+			d.setTransformation(new Transformation(new Vector3f(-0.2F, 0, -0.2F), null, new Vector3f(0.4F, 0.1F, 0.4F), null));
+			Vida.pasajera(this.nivel, d);
+			this.focos.add(d);
+			this.todo.add(d);
+		}
+	}
+
+	/** Los rayos crecen y luego dan vueltas mientras se enseña el premio; las bombillas parpadean del color ganador. */
 	void brillar(int n, Premios.Rareza r) {
+		float grande = 1.1F + 0.25F * r.ordinal();
 		if (n == 2) {
-			animar(this.rayos, 8, this.rayo(0, 1.1F + 0.25F * r.ordinal()));
+			animar(this.rayos, 8, this.rayo(0, grande));
+			animar(this.premio3d, 10, new Transformation(null, null, new Vector3f(1.7F), null));
+			for (Display d : this.focos) {
+				animar(d, 14, new Transformation(new Vector3f(-0.2F, 0, -0.2F), null, new Vector3f(0.4F, 70, 0.4F), null));
+			}
 		} else if (n > 2 && n % 10 == 0) {
-			animar(this.rayos, 10, this.rayo(n * 0.02F, 1.1F + 0.25F * r.ordinal()));
-			this.girar(GANA);
+			animar(this.rayos, 10, this.rayo(n * 0.02F, grande));
+			// La tarjeta respira.
+			animar(this.tarjetas[Math.floorMod(GANA, TARJETAS)], 10, forma(RADIO + 0.8F, n % 20 == 0 ? 1.3F : 1.38F, 3));
+			this.adornos(GANA + n * 0.15);
+		}
+		if (n % 20 == 4) {
+			this.premio3d.setYRot(this.premio3d.getYRot() + 135);
+		}
+		if (n % 5 == 0 && n <= 15 + 15 * r.ordinal()) {
+			for (int i = 0; i < LUCES; i++) {
+				this.luces[i].setText(letra("\uE102").withColor((i + n / 5) % 2 == 0 ? r.tinte : 0xFFFFFF));
+			}
 		}
 	}
 

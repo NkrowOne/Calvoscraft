@@ -3,6 +3,7 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "server": [
+    "AbstractProviderMixin",
     "BlockAttachedEntityMixin",
     "ChunkGeneratorMixin",
     "CommandsMixin",
