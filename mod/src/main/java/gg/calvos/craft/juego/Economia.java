@@ -77,7 +77,7 @@ public final class Economia {
 	static String recoger(ServerPlayer j) {
 		UUID id = j.getUUID();
 		if (!pendiente(id)) {
-			return "Ese ya lo tienes. Mañana más.";
+			return "Ya lo tienes. ¡Hasta mañana!";
 		}
 		int dia = diaDeRacha(id);
 		Regalo r = regalo(dia);

@@ -72,10 +72,10 @@ public final class MenuIvy {
 			return "¡Tengo algo para ti!";
 		}
 		if (!Encargos.cobrado(id) && Encargos.llevo(j) >= Encargos.hoy().cuanto()) {
-			return "Encargo hecho. Cobra, anda.";
+			return "¡Encargo hecho! Cóbralo aquí.";
 		}
 		int racha = Parcelas.cuenta(id).racha;
-		return racha >= 3 ? racha + " días seguidos. Respeto." : "¿Qué te pongo?";
+		return racha >= 3 ? racha + " días seguidos. ¡Sigue así!" : "¿En qué te ayudo?";
 	}
 
 	// ---- Dibujo del fondo: va en el título, con letras propias colocadas a mano ----

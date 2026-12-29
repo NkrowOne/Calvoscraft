@@ -128,7 +128,7 @@ public final class Encargos {
 	/** @return lo que dice Ivy */
 	static String cobrar(ServerPlayer j) {
 		if (cobrado(j.getUUID())) {
-			return "Ya está pagado. Mañana, otro.";
+			return "Ya está cobrado. ¡Hasta mañana!";
 		}
 		if (llevo(j) < hoy().cuanto) {
 			return hoy().que + ".";
@@ -138,6 +138,6 @@ public final class Encargos {
 			c.monedas += PAGA;
 		});
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-		return "+" + PAGA + " monedas. Un placer.";
+		return "+" + PAGA + " monedas. ¡Buen trabajo!";
 	}
 }
