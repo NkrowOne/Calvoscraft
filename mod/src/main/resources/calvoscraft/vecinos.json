@@ -84,7 +84,7 @@
    "fin": ["Desde que tengo la cera del abuelo, duermo con gafas de sol.", "Maruja me ha pedido un tarro. Asegura que es para una amiga."]
   },
   {
-   "id": "maruja", "nombre": "Maruja Tijeras", "oficio": "peluquera en paro", "ruta": 0, "sentido": -1, "mano": "shears",
+   "id": "maruja", "nombre": "Maruja Tijeras", "oficio": "peluquera en paro", "ruta": 11, "sentido": -1, "mano": "shears",
    "ropa": ["#F482B2", "#463C54"], "alto": 2.58,
    "hola": "Soy Maruja, peluquera. Abrí mi negocio en la ciudad de los calvos sin hacer un estudio previo.",
    "frases": [
@@ -156,7 +156,7 @@
    "fin": ["¿Has visto mi banco? Cojea con ritmo. No es nada fácil de conseguir.", "Ahora visito mi propia obra y me doy consejos. Casi nunca los sigo."]
   },
   {
-   "id": "chema", "nombre": "Chema el Cartero", "oficio": "cartero sin direcciones", "ruta": 1, "sentido": -1, "mano": "writable_book",
+   "id": "chema", "nombre": "Chema el Cartero", "oficio": "cartero sin direcciones", "ruta": 12, "sentido": -1, "mano": "writable_book",
    "ropa": ["#3A68B0", "#283658", "#3A68B0"], "alto": 2.58,
    "hola": "Soy Chema, de Correos de Calvos. Hay setenta y seis parcelas y todavía ningún buzón.",
    "frases": [
@@ -484,7 +484,7 @@
    "fin": ["Los gatitos de pan se acaban antes de las diez. Las orejas, antes de las nueve.", "Conchi, la masa madre, está en plena forma. Mañana habrá pan de sobra."]
   },
   {
-   "id": "gus", "nombre": "Gus Bemol", "oficio": "músico callejero", "ruta": 10, "sentido": -1, "mano": "goat_horn",
+   "id": "gus", "nombre": "Gus Bemol", "oficio": "músico callejero", "ruta": 13, "sentido": -1, "mano": "goat_horn",
    "ropa": ["#E04696", "#24242C", "#CE345C"], "alto": 2.58,
    "hola": "Soy Gus Bemol, cantautor. Compongo una oda a la calva y me falta una rima.",
    "frases": [

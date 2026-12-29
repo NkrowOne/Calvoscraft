@@ -357,36 +357,3 @@ for a in range(R - 104, R + 104, 9):
         L.si_libre(a - R, int(SUELO[a, b]) + 3, b - R, "light[level=9]")
 
 exec((Path(__file__).parent / "detalles.py").read_text())
-
-# Paseos de los vecinos: bucles de puntos (x, y, z) a paso de medio bloque.
-def bucle(puntos):
-    sal_p = []
-    for (xa, za), (xb, zb) in zip(puntos, puntos[1:] + puntos[:1]):
-        n = max(1, int(math.hypot(xb - xa, zb - za) * 2))
-        for t in range(n):
-            sal_p.append((xa + (xb - xa) * t / n, za + (zb - za) * t / n))
-    return sal_p
-
-
-meta["_paseos"] = [
-    bucle([(42 * math.cos(math.radians(g)), 42 * math.sin(math.radians(g))) for g in range(0, 360, 6)]),
-    bucle([(41.4 * math.cos(math.radians(-g)), 41.4 * math.sin(math.radians(-g))) for g in range(0, 360, 6)]),
-    bucle([(2.5, 25), (2.5, 44), (-2.5, 44), (-2.5, 25)]),
-    bucle([(2.5, -24), (2.5, -52), (-2.5, -52), (-2.5, -24)]),
-    bucle([(61.3, -56), (61.3, -13), (70.6, -13), (70.6, -56)]),
-    bucle([(61.3, 13), (61.3, 56), (70.6, 56), (70.6, 13)]),
-    bucle([(-61.3, -56), (-61.3, -13), (-70.6, -13), (-70.6, -56)]),
-    bucle([(-61.3, 13), (-61.3, 56), (-70.6, 56), (-70.6, 13)]),
-    bucle([(46, 7.6), (60, 7.6), (60, 7), (46, 7)]),
-    bucle([(-74, -7.4), (-98, -7.4), (-98, -8), (-74, -8)]),
-    bucle([(7.5 * math.cos(math.radians(g)), 7.7 + 5.2 * math.sin(math.radians(g))) for g in range(0, 360, 15)]),
-]
-for camino_v in meta.pop("_paseos"):
-    lista = []
-    for x, z in camino_v:
-        for y in range(s(x, z) + 4, s(x, z) - 3, -1):
-            b = L.ver(math.floor(x), y, math.floor(z))
-            if b != "air" and not any(k in b for k in ("light[", "grass[", "short", "tall", "flower", "lantern", "leaves")):
-                lista.append([round(x, 2), y + (0.5 if "_slab[type=bottom]" in b else 1), round(z, 2)])
-                break
-    meta["paseos"].append(lista)
