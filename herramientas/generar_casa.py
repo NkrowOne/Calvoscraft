@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from generar_muebles_bedrock import Paquete, giro
+from generar_muebles_bedrock import Paquete, de_serie, giro
 
 RECURSOS = Path(__file__).resolve().parent.parent / "mod/src/main/resources"
 ASSETS, DATOS = RECURSOS / "assets/casa", RECURSOS / "resourcepacks/servidor/data/casa"
@@ -141,12 +141,6 @@ class Taller:
         escribir(DATOS / f"recipe/{id}.json", {"type": "tsa:carpentry_recipe", "baseIngredient": receta, "ingredient": "tsa:nails", "result": {"id": f"casa:{id}", "count": 1}})
         self.nombres[f"item.casa.{id}"] = self.nombres[f"block.casa.{id}"] = nombre
         self.cuantos += 1
-
-
-def de_serie(cara, a, b):
-    """La parte de la textura que le toca a una cara que no lo dice."""
-    return {"up": [a[0], a[2], b[0], b[2]], "down": [a[0], 16 - b[2], b[0], 16 - a[2]], "north": [16 - b[0], 16 - b[1], 16 - a[0], 16 - a[1]],
-            "south": [a[0], 16 - b[1], b[0], 16 - a[1]], "west": [a[2], 16 - b[1], b[2], 16 - a[1]], "east": [16 - b[2], 16 - b[1], 16 - a[2], 16 - a[1]]}[cara]
 
 
 def cuarto(e):

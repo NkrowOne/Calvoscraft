@@ -10,6 +10,8 @@ import gg.calvos.craft.juego.Miniaturas;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.fabricmc.loader.api.FabricLoader;
@@ -36,9 +38,12 @@ import net.minecraft.world.level.block.state.properties.Property;
  */
 public final class Muebles {
 	private static final Map<BlockState, BlockState> HECHAS = new IdentityHashMap<>();
+	private static final Map<BlockState, BlockState> HECHAS_OTROS = new ConcurrentHashMap<>();
 	/** Los de la ciudad que Bedrock ve con su forma: el bloque que se les manda, que Geyser cambia por el suyo (custom_mappings/muebles.json, de herramientas/generar_muebles_bedrock.py). */
 	private static final Map<BlockState, BlockState> CON_FORMA = new IdentityHashMap<>();
 
+	/** Los otros mods que añaden bloques y dibujan su figura como los de los muebles: cocina, bebidas y ajedrez. */
+	static final Set<String> OTROS = Set.of("farmersdelight", "brewery", "polychess");
 	private static final Map<String, String> COLORES = Map.ofEntries(Map.entry("blanco", "white"), Map.entry("gris_claro", "light_gray"), Map.entry("gris", "gray"), Map.entry("negro", "black"), Map.entry("marron", "brown"),
 		Map.entry("rojo", "red"), Map.entry("naranja", "orange"), Map.entry("amarillo", "yellow"), Map.entry("verde_lima", "lime"), Map.entry("verde", "green"), Map.entry("cian", "cyan"), Map.entry("azul_claro", "light_blue"),
 		Map.entry("azul", "blue"), Map.entry("morado", "purple"), Map.entry("magenta", "magenta"), Map.entry("rosa", "pink"));
@@ -97,6 +102,10 @@ public final class Muebles {
 				// De un farol de pared, la figura es solo el soporte.
 				yield conForma != null ? conForma : conFigura(mueble) && !id.getPath().endsWith("lantern") ? MuebleBedrock.hueco(mueble) : normal(mueble);
 			}
+			case "farmersdelight", "polychess" -> {
+				BlockState conForma = CON_FORMA.get(cerrado(mueble));
+				yield conForma != null ? conForma : conFigura(mueble) ? MuebleBedrock.hueco(mueble) : normal(mueble);
+			}
 			default -> null;
 		};
 	}
@@ -131,7 +140,52 @@ public final class Muebles {
 						: id.getNamespace().equals("casa") ? deCasa(id.getPath(), frente(m).getSerializedName()) : parecido(id.getPath(), m))));
 				}
 			}
+			case "farmersdelight", "polychess" -> id.getPath().endsWith("_sign") ? null : HECHAS_OTROS.computeIfAbsent(mueble, m -> Boceto.bloque("minecraft:" + deCocina(id.getPath(), m)));
 			default -> null;
+		};
+	}
+
+	/** La cocina y el ajedrez. Las cosechas se ven crecer. */
+	private static String deCocina(String n, BlockState m) {
+		String f = frente(m).getSerializedName();
+		if (n.startsWith("chess_")) {
+			return n.endsWith("white") ? "quartz_block" : "polished_blackstone";
+		}
+		if (n.endsWith("_cabinet") || n.endsWith("_crate") || n.endsWith("_basket") || n.equals("rice_bag")) {
+			return "barrel[facing=" + (m.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? f : "up") + "]";
+		}
+		if (n.endsWith("_mushroom_colony")) {
+			return n.replace("_colony", "");
+		}
+		if (n.startsWith("wild_")) {
+			return n.equals("wild_rice") ? "short_grass" : "fern";
+		}
+		int edad = 0;
+		for (Property<?> p : m.getProperties()) {
+			if (p.getName().endsWith("age") && m.getValue(p) instanceof Integer e) {
+				edad = Math.max(edad, e);
+			}
+		}
+		return switch (n) {
+			case "stove" -> "furnace[lit=" + encendido(m) + ",facing=" + f + "]";
+			case "cooking_pot" -> "cauldron";
+			case "skillet" -> "heavy_weighted_pressure_plate";
+			case "cutting_board" -> "oak_pressure_plate";
+			case "tatami", "straw_bale", "rice_bale" -> "hay_block";
+			case "full_tatami_mat", "half_tatami_mat", "canvas_rug" -> "yellow_carpet";
+			case "straw_bed" -> "hay_block";
+			case "rope" -> "iron_chain";
+			case "rope_fence" -> "oak_fence";
+			case "rope_fence_gate" -> "oak_fence_gate[facing=" + f + ",open=" + m.getValue(BlockStateProperties.OPEN) + "]";
+			case "safety_net" -> "white_carpet";
+			case "rich_soil" -> "podzol";
+			case "rich_soil_farmland" -> "farmland[moisture=" + m.getValue(BlockStateProperties.MOISTURE) + "]";
+			case "organic_compost" -> "coarse_dirt";
+			case "sandy_shrub" -> "dead_bush";
+			case "cabbages", "onions" -> "carrots[age=" + Math.min(7, edad) + "]";
+			case "tomatoes", "budding_tomatoes", "tomatoes_on_rope" -> "beetroots[age=" + Math.min(3, edad) + "]";
+			case "rice", "rice_panicles" -> "wheat[age=" + Math.min(7, edad * 2) + "]";
+			default -> n.contains("pie") || n.contains("cake") || n.endsWith("_block") ? "cake" : "spruce_planks";
 		};
 	}
 

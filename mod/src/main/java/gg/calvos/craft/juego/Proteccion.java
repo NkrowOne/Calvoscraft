@@ -251,7 +251,8 @@ public final class Proteccion {
 
 	private static boolean conCajones(Identifier mueble) {
 		return mueble.equals(COFRE_DE_MUEBLES)
-			|| mueble.getNamespace().equals("casa") && (mueble.getPath().startsWith("nevera_") || mueble.getPath().startsWith("cajonera_") || mueble.getPath().startsWith("armario_"));
+			|| mueble.getNamespace().equals("casa") && (mueble.getPath().startsWith("nevera_") || mueble.getPath().startsWith("cajonera_") || mueble.getPath().startsWith("armario_"))
+			|| mueble.getNamespace().equals("farmersdelight") && (mueble.getPath().endsWith("_cabinet") || mueble.getPath().endsWith("_basket"));
 	}
 
 	/** Cosas que cualquiera puede usar de visita: puertas, botones y puestos de trabajo que no guardan nada. */
