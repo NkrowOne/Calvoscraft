@@ -8,7 +8,9 @@ import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Fiera.Especie;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Trofeos;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -33,6 +35,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
@@ -58,28 +61,90 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * La miniatura de cada obra, para los tres que más han aportado: cada uno la coloca donde quiera de sus parcelas. No es un objeto: está en sus premios, así que no se puede perder, vender ni copiar.
- * La cuenta del jugador dice dónde está; los dos bloques del mundo solo la enseñan. Si falta cualquiera de las dos cosas, la miniatura vuelve a estar guardada.
+ * La miniatura de cada obra, para los tres que más han aportado, y los trofeos de la noche de caza: cada uno los coloca donde quiera de sus parcelas. No son objetos: están en su colección, así que no se pueden perder, vender ni copiar.
+ * La cuenta del jugador dice dónde está cada uno; los dos bloques del mundo solo lo enseñan. Si falta cualquiera de las dos cosas, vuelve a estar guardado.
  */
 public final class Miniaturas extends Block implements PolymerBlock, BlockWithElementHolder {
-	private static final EnumProperty<Monumento> OBRA = EnumProperty.create("obra", Monumento.class);
+	private static final EnumProperty<Figura> OBRA = EnumProperty.create("obra", Figura.class);
 	private static final EnumProperty<Direction> MIRA = BlockStateProperties.HORIZONTAL_FACING;
 	private static final BooleanProperty ARRIBA = BooleanProperty.create("arriba");
-	/** Lo que se reduce el modelo y a qué altura del suelo queda su centro: 24 de los 16 píxeles de un bloque. */
-	private static final float ESCALA = 0.66F, CENTRO = 24 / 16F * ESCALA;
 	private static final Brightness LUZ = new Brightness(11, 15);
 	private static final int CADA = 2, RECORDAR = 30, PLAZO = 120 * 20;
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
 	private static Miniaturas bloque;
 
+	/** Lo que se puede colocar. Los nombres están escritos en el mundo: no cambiarlos. */
+	enum Figura implements StringRepresentable {
+		CALVA(Monumento.CALVA), KRAKEN(Monumento.KRAKEN), DRAGON(Monumento.DRAGON), GOLEM(Monumento.GOLEM),
+		ARANA(Especie.ARANA, "cobweb"), JABALI(Especie.JABALI, "piglin_head"), TORTUGA(Especie.TORTUGA, "turtle_egg");
+
+		/** Una de las dos cosas, y la otra es null. */
+		final Monumento obra;
+		final Especie presa;
+		/** Dónde se apunta su sitio en la cuenta, y su puesto en «Mi colección». */
+		final String clave;
+		private final String modelo, normal;
+		/** Lo que se reduce el modelo. */
+		private final float escala;
+
+		Figura(Monumento obra) {
+			this.obra = obra;
+			this.presa = null;
+			this.clave = obra.clave;
+			this.modelo = Recompensas.modelo(obra, "miniatura");
+			this.normal = obra.bloque;
+			this.escala = 0.66F;
+		}
+
+		Figura(Especie presa, String normal) {
+			this.obra = null;
+			this.presa = presa;
+			this.clave = this.modelo = "trofeo/" + presa.clave;
+			this.normal = normal;
+			this.escala = Trofeos.ESCALA;
+		}
+
+		/** A qué altura del suelo queda el centro del modelo: ocupa 24 píxeles por debajo, y un bloque son 16. */
+		float centro() {
+			return 24 / 16F * this.escala;
+		}
+
+		/** «La miniatura» o «El trofeo». */
+		String la() {
+			return this.obra != null ? "La miniatura" : "El trofeo";
+		}
+
+		/** Para concordar con {@link #la}. */
+		String a() {
+			return this.obra != null ? "a" : "o";
+		}
+
+		String guardada() {
+			return this.obra != null ? "&fLa miniatura está guardada en &eMis premios" : "&fEl trofeo está guardado en &eMi colección";
+		}
+
+		static Figura de(Monumento m) {
+			return valueOf(m.name());
+		}
+
+		static Figura de(Especie x) {
+			return valueOf(x.name());
+		}
+
+		@Override
+		public String getSerializedName() {
+			return this.obra != null ? this.obra.clave : this.presa.clave;
+		}
+	}
+
 	/** Quien está eligiendo el sitio: ve la miniatura donde está mirando. */
 	private static final class Eligiendo {
-		final Monumento obra;
+		final Figura obra;
 		final int hasta;
 		Muestra muestra;
 
-		Eligiendo(Monumento obra, int hasta) {
+		Eligiendo(Figura obra, int hasta) {
 			this.obra = obra;
 			this.hasta = hasta;
 		}
@@ -96,7 +161,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 
 	private Miniaturas(Properties p) {
 		super(p);
-		this.registerDefaultState(this.defaultBlockState().setValue(MIRA, Direction.NORTH).setValue(ARRIBA, false).setValue(OBRA, Monumento.CALVA));
+		this.registerDefaultState(this.defaultBlockState().setValue(MIRA, Direction.NORTH).setValue(ARRIBA, false).setValue(OBRA, Figura.CALVA));
 	}
 
 	public static void registrar() {
@@ -122,7 +187,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 
 	/** El bloque normal que ve quien juega en Java sin los gráficos. */
 	public static String normal(BlockState b) {
-		return b.getValue(ARRIBA) ? b.getValue(OBRA).bloque : "chiseled_quartz_block";
+		return b.getValue(ARRIBA) ? b.getValue(OBRA).normal : "chiseled_quartz_block";
 	}
 
 	/** Para Bedrock, un bloque que nadie puede conseguir y que Geyser cambia por la miniatura (ver herramientas/generar_recompensas.py), o null si no es de Bedrock. */
@@ -144,6 +209,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 				case WEST -> StructureMode.DATA;
 				default -> StructureMode.SAVE;
 			});
+			default -> Blocks.BARRIER.defaultBlockState(); // Los trofeos se ven aparte: ver Trofeos.
 		};
 	}
 
@@ -151,10 +217,10 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		return Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.fromFrontAndTop(frente, arriba));
 	}
 
-	private static ItemStack modelo(Monumento m) {
+	private static ItemStack modelo(Figura m) {
 		ItemStack i = new ItemStack(Items.PAPER);
-		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, Recompensas.modelo(m, "miniatura")));
-		i.set(DataComponents.ITEM_NAME, Component.literal("Miniatura " + m.de()));
+		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, m.modelo));
+		i.set(DataComponents.ITEM_NAME, Component.literal(m.obra != null ? "Miniatura " + m.obra.de() : "Trofeo " + m.presa.en("de")));
 		return i;
 	}
 
@@ -165,7 +231,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 
 	@Override
 	public ElementHolder createElementHolder(ServerLevel nivel, BlockPos pos, BlockState estado) {
-		Monumento m = estado.getValue(OBRA);
+		Figura m = estado.getValue(OBRA);
 		if (estado.getValue(ARRIBA)) {
 			return null;
 		}
@@ -179,14 +245,25 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			}));
 			return null;
 		}
+		if (m.presa != null) {
+			// Como con la que sobra: aquí todavía se está cargando la zona.
+			MinecraftServer s = nivel.getServer();
+			s.schedule(new TickTask(s.getTickCount(), () -> enBedrock(nivel, m, pos.immutable(), estado.getValue(MIRA))));
+		}
 		ItemDisplayElement e = new ItemDisplayElement(modelo(m));
-		e.setOffset(new Vec3(0, CENTRO - 0.5, 0));
-		e.setScale(new Vector3f(ESCALA));
+		e.setOffset(new Vec3(0, m.centro() - 0.5, 0));
+		e.setScale(new Vector3f(m.escala));
 		e.setLeftRotation(Axis.YP.rotationDegrees(giro(estado.getValue(MIRA))));
 		e.setBrightness(LUZ);
 		ElementHolder h = new ElementHolder();
 		h.addElement(e);
 		return h;
+	}
+
+	private static void enBedrock(ServerLevel nivel, Figura m, BlockPos p, Direction mira) {
+		if (m.presa != null) {
+			Trofeos.poner(nivel, p, Vec3.atBottomCenterOf(p).add(0, m.centro(), 0), m.presa, mira);
+		}
 	}
 
 	// --- Dónde está la de cada uno ------------------------------------------------------------------------
@@ -196,22 +273,23 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	}
 
 	/** De quién es la de esa obra que está en ese sitio, o null. */
-	private static UUID de(Monumento m, BlockPos pos) {
-		return Parcelas.conMiniatura(m, new Parcelas.Sitio(pos.getX(), pos.getY(), pos.getZ()));
+	private static UUID de(Figura m, BlockPos pos) {
+		return Parcelas.conMiniatura(m.clave, new Parcelas.Sitio(pos.getX(), pos.getY(), pos.getZ()));
 	}
 
 	/** Dónde tiene puesta la suya de esa obra, o null si está guardada. */
-	static BlockPos puesta(UUID id, Monumento m) {
+	static BlockPos puesta(UUID id, Figura m) {
 		Parcelas.Sitio s = Parcelas.cuenta(id).miniaturas.get(m.clave);
 		BlockPos pos = s == null ? null : new BlockPos(s.x(), s.y(), s.z());
 		return pos != null && esDe(ciudad().getBlockState(pos), m) ? pos : null;
 	}
 
-	private static boolean esDe(BlockState b, Monumento m) {
+	private static boolean esDe(BlockState b, Figura m) {
 		return es(b) && b.getValue(OBRA) == m;
 	}
 
 	private static void borrar(ServerLevel nivel, BlockPos pos) {
+		Trofeos.quitar(pos);
 		for (BlockPos p : new BlockPos[] {pos, pos.above()}) {
 			if (es(nivel.getBlockState(p))) {
 				nivel.setBlock(p, Blocks.AIR.defaultBlockState(), CALLADO);
@@ -219,7 +297,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		}
 	}
 
-	private static void guardar(UUID id, Monumento m) {
+	private static void guardar(UUID id, Figura m) {
 		BlockPos pos = puesta(id, m);
 		Parcelas.cambiar(id, c -> c.miniaturas.remove(m.clave));
 		if (pos != null) {
@@ -234,14 +312,14 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	private static final class Muestra extends Display.ItemDisplay {
 		private final UUID de;
 
-		Muestra(ServerLevel nivel, UUID de, Monumento obra) {
+		Muestra(ServerLevel nivel, UUID de, Figura obra) {
 			super(EntityTypes.ITEM_DISPLAY, nivel);
 			this.de = de;
 			this.setItemStack(modelo(obra));
 			this.setBrightnessOverride(new Brightness(15, 15));
 			this.setGlowColorOverride(0x7FE09A);
 			this.setGlowingTag(true);
-			this.setTransformation(new com.mojang.math.Transformation(new Vector3f(0, CENTRO, 0), null, new Vector3f(ESCALA), null));
+			this.setTransformation(new com.mojang.math.Transformation(new Vector3f(0, obra.centro(), 0), null, new Vector3f(obra.escala), null));
 		}
 
 		@Override
@@ -256,7 +334,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	}
 
 	/** Recoge la que tuviera puesta y le deja elegir otro sitio. */
-	static void colocar(ServerPlayer j, Monumento m) {
+	static void colocar(ServerPlayer j, Figura m) {
 		guardar(j.getUUID(), m);
 		soltar(j.getUUID());
 		ELIGIENDO.put(j.getUUID(), new Eligiendo(m, CalvosCraft.servidor().getTickCount() + PLAZO));
@@ -308,7 +386,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 				e.getValue().quitar();
 				it.remove();
 				if (j != null) {
-					j.sendSystemMessage(Texto.de("&fLa miniatura está guardada en &eMis premios"), true);
+					j.sendSystemMessage(Texto.de(e.getValue().obra.guardada()), true);
 				}
 				continue;
 			}
@@ -326,7 +404,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		if (p == null || !cabe(j, p)) {
 			e.quitar();
 			return p != null && enLaSuya(j, p) ? "&fAquí no cabe. Necesita dos bloques libres de alto"
-				: enLaSuya(j, j.blockPosition()) ? "&fMira al suelo donde quieras colocar la miniatura" : "&fEntra en tu parcela para colocar la miniatura";
+				: enLaSuya(j, j.blockPosition()) ? "&fMira al suelo donde quieras colocar " + e.obra.la().toLowerCase() : "&fEntra en tu parcela para colocar " + e.obra.la().toLowerCase();
 		}
 		if (e.muestra == null || e.muestra.isRemoved()) {
 			e.muestra = new Muestra(j.level(), j.getUUID(), e.obra);
@@ -335,7 +413,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		}
 		e.muestra.setPos(Vec3.atBottomCenterOf(p));
 		e.muestra.setYRot(j.getDirection().getOpposite().toYRot());
-		return "&aClic derecho &fpara colocarla · &aClic izquierdo &fpara guardarla";
+		return "&aClic derecho &fpara colocarl" + e.obra.a() + " · &aClic izquierdo &fpara guardarl" + e.obra.a();
 	}
 
 	/** @return si el clic era para ella */
@@ -350,13 +428,20 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		if (!es(b) || j.isShiftKeyDown() && !j.getItemInHand(mano).isEmpty()) {
 			return false;
 		}
-		Monumento m = b.getValue(OBRA);
+		Figura m = b.getValue(OBRA);
 		UUID dueno = de(m, base(golpe.getBlockPos(), b));
 		if (mano == InteractionHand.MAIN_HAND && dueno != null) {
-			if (dueno.equals(j.getUUID())) {
-				MenuColeccion.obra(j, m, m.clave + "/miniatura", false);
+			boolean suya = dueno.equals(j.getUUID());
+			if (m.presa != null) {
+				if (suya) {
+					MenuColeccion.trofeos(j, m.clave);
+				} else {
+					j.sendSystemMessage(Texto.de("&6" + Parcelas.nombre(dueno) + " &fayudó a vencer &e" + m.presa.en("a")), true);
+				}
+			} else if (suya) {
+				MenuColeccion.obra(j, m.obra, m.clave + "/miniatura", false);
 			} else {
-				j.sendSystemMessage(Texto.de("&6" + Parcelas.nombre(dueno) + " &faportó &e" + Parcelas.aportado(dueno, m) + " monedas &f" + m.a()), true);
+				j.sendSystemMessage(Texto.de("&6" + Parcelas.nombre(dueno) + " &faportó &e" + Parcelas.aportado(dueno, m.obra) + " monedas &f" + m.obra.a()), true);
 			}
 		}
 		return true;
@@ -372,7 +457,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			return;
 		}
 		ServerLevel nivel = j.level();
-		Monumento m = ELIGIENDO.get(j.getUUID()).obra;
+		Figura m = ELIGIENDO.get(j.getUUID()).obra;
 		soltar(j.getUUID());
 		Parcelas.cambiar(j.getUUID(), c -> c.miniaturas.put(m.clave, new Parcelas.Sitio(p.getX(), p.getY(), p.getZ())));
 		BlockState b = bloque.defaultBlockState().setValue(OBRA, m).setValue(MIRA, j.getDirection().getOpposite());
@@ -380,16 +465,17 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		nivel.setBlock(p.above(), b.setValue(ARRIBA, true), CALLADO);
 		nivel.playSound(null, p, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 1, 0.8F);
 		nivel.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 14, 0.5, 0.7, 0.5, 0);
-		j.sendSystemMessage(Texto.de("&aMiniatura colocada. &fHaz clic derecho en ella para moverla o guardarla"), true);
+		j.sendSystemMessage(Texto.de(m.obra != null ? "&aMiniatura colocada. &fHaz clic derecho en ella para moverla o guardarla" : "&aTrofeo colocado. &fHaz clic derecho en él para moverlo o guardarlo"), true);
 	}
 
 	/** Clic izquierdo mientras elige el sitio. @return si lo estaba eligiendo */
 	static boolean cancelar(ServerPlayer j) {
-		if (!ELIGIENDO.containsKey(j.getUUID())) {
+		Eligiendo e = ELIGIENDO.get(j.getUUID());
+		if (e == null) {
 			return false;
 		}
 		soltar(j.getUUID());
-		j.sendSystemMessage(Texto.de("&fLa miniatura está guardada en &eMis premios"), true);
+		j.sendSystemMessage(Texto.de(e.obra.guardada()), true);
 		return true;
 	}
 
@@ -399,14 +485,14 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			return false;
 		}
 		BlockPos base = base(p, b);
-		Monumento m = b.getValue(OBRA);
+		Figura m = b.getValue(OBRA);
 		UUID dueno = de(m, base);
 		if (dueno == null) {
 			borrar(j.level(), base);
 			return true;
 		}
 		guardar(dueno, m);
-		j.sendSystemMessage(Texto.de(dueno.equals(j.getUUID()) ? "&fLa miniatura está guardada en &eMis premios" : "&fLa miniatura ha vuelto a los premios de &6" + Parcelas.nombre(dueno)), true);
+		j.sendSystemMessage(Texto.de(dueno.equals(j.getUUID()) ? m.guardada() : "&f" + m.la() + " ha vuelto a la colección de &6" + Parcelas.nombre(dueno)), true);
 		return true;
 	}
 }

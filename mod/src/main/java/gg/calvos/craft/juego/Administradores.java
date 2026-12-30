@@ -73,7 +73,7 @@ public final class Administradores {
 	);
 	/** De nuestros comandos, solo las partes de administrador. */
 	private static final Map<String, Set<String>> PARTES = Map.of(
-		"monedas", Set.of("dar", "quitar", "fijar"), "parcela", Set.of("admin"), "misiones", Set.of("poner"), "juegos", Set.of("activar", "desactivar", "terminar"), "concurso", Set.of("descartar")
+		"monedas", Set.of("dar", "quitar", "fijar"), "parcela", Set.of("admin"), "misiones", Set.of("poner"), "juegos", Set.of("activar", "desactivar", "terminar"), "concurso", Set.of("descartar"), "caza", Set.of("empezar", "terminar")
 	);
 	private static final int GUARDADOS = 500;
 	private static final int POR_PAGINA = 12;
