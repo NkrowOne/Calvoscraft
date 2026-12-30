@@ -687,7 +687,7 @@
 
 {"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
  "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
- "respuesta": "Puedes completar tres misiones de los vecinos cada día. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
+ "respuesta": "Puedes completar cuatro misiones de los vecinos cada día. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
 
 {"id": "misiones_no", "tema": "por qué no avanza una misión",
  "preguntas": ["no avanza la misión", "no puedo terminar una misión", "la misión no funciona", "no me cuenta la misión"],
