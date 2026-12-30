@@ -188,6 +188,11 @@ def trajes():
         t.punto(8 + x, 8 + y, mezcla(t.piel, (170, 90, 60), 0.4) if y == 5 else mezcla(t.piel, NEGRO, 0.35))
     t.guardar()
 
+    t = Traje("amparo", (232, 184, 150)).ropa((46, 130, 112), 12, (44, 52, 64), (150, 44, 60)).cara((96, 70, 44), (70, 44, 34), "labios", (240, 130, 120))
+    t.pinta("cuerpo", lambda c, x, y: BLANCO if c == "frente" and y < 6 - abs(2 * x - 7) and 2 <= x <= 5 else None)  # la blusa, entre las solapas
+    t.pinta("cuerpo", lambda c, x, y: (34, 104, 90) if c == "frente" and y < 7 and abs(2 * x - 7) in (6 - y, 7 - y) else ORO if c == "frente" and (x, y) in ((3, 7), (3, 9)) else (230, 184, 76) if c == "frente" and (x, y) == (6, 3) else None, True)
+    t.pinta("brazo_d brazo_i", lambda c, x, y: BLANCO if c not in ("arriba", "abajo") and y == 9 else None, True).guardar()
+
 
 # --- Lo que llevan en la cabeza (la cabeza va de -6,4 a 6,4 en los tres ejes y mira a z negativa) -------
 
@@ -299,6 +304,14 @@ def cabezas():
     m.par(5.9, -14.8, -6.1, 7.7, -13.8, -4.3, ORO).par(6.0, -16.6, -6.0, 7.5, -14.7, -4.4, pe)
     m.caja(-7.7, 4.8, -7.7, 7.7, 6.2, 7.7, liso((92, 98, 112))).caja(-7.2, 6.0, -7.2, 7.2, 11.6, 7.2, ac).caja(-6.2, 11.4, -6.2, 6.2, 12.6, 6.2, ac)
     m.par(7.1, 8.2, -2.6, 9.4, 9.2, -1.6, liso((60, 62, 72))).par(7.1, 8.2, 1.6, 9.4, 9.2, 2.6, liso((60, 62, 72))).par(8.6, 8.2, -2.6, 9.6, 9.2, 2.6, liso((60, 62, 72)))
+
+    m = nuevo("amparo")  # moño alto con un lápiz atravesado, flequillo a un lado y pendientes de aro
+    mo = lambda p: por((92, 54, 38), 0.8 + 0.34 * azar(p.i // 2, p.j, p.cara))
+    m.caja(-7, 4.6, -7, 7, 8, 7, mo).caja(-6, 7.8, -6, 6, 9.2, 6.4, mo).caja(-6.9, -4.2, 2.2, 6.9, 5, 7.5, mo).par(6.2, -1.8, -4.2, 7.3, 5, 2.6, mo)
+    m.caja(-6.9, 2.6, -7.5, 2.2, 5.6, -6.3, mo, (0, 0, 9)).caja(1.6, 3.2, -7.5, 6.9, 5.8, -6.3, mo, (0, 0, -14))
+    m.caja(-3.4, 8.8, -0.6, 3.4, 13.8, 5.6, mo).caja(-4.1, 9.8, 0.2, 4.1, 12.8, 4.8, mo).caja(-2.6, 9.6, -1.3, 2.6, 13, 6.3, mo).caja(-3.6, 8.7, -0.8, 3.6, 9.6, 5.8, (230, 184, 76))
+    m.caja(-7, 11, 2, 5.6, 11.9, 2.9, (246, 190, 70), (0, 0, 18), (0, 11.4, 2.4)).caja(5.6, 11, 2, 6.8, 11.9, 2.9, (240, 120, 130), (0, 0, 18), (0, 11.4, 2.4)).caja(-8.4, 11.1, 2.1, -7, 11.8, 2.8, (240, 214, 176), (0, 0, 18), (0, 11.4, 2.4))
+    m.par(6.8, -3.6, -1.6, 7.3, -3, 1, ORO).par(6.8, -5.8, -1.6, 7.3, -5.2, 1, ORO).par(6.8, -5.4, -2, 7.3, -3.4, -1.4, ORO).par(6.8, -5.4, 0.8, 7.3, -3.4, 1.4, ORO)
     return l
 
 

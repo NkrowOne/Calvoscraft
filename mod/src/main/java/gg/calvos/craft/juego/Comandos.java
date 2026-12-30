@@ -147,6 +147,18 @@ public final class Comandos {
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
 		d.register(
+			literal("inmobiliaria")
+				.executes(c -> desdeCasa(c, (j, x) -> MenuInmobiliaria.abrir(j)))
+				.then(literal("ver").then(numero().executes(c -> desdeCasa(c, (j, x) -> MenuInmobiliaria.ver(j, cual(x))))))
+				.then(
+					literal("vender").then(
+						numero().executes(c -> desdeCasa(c, (j, x) -> Ventanas.vender(j, cual(x), null)))
+							.then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Inmobiliaria.poner(j, cual(x), StringArgumentType.getString(x, "monedas")))))
+					)
+				)
+				.then(literal("retirar").then(numero().executes(c -> desdeCasa(c, (j, x) -> Inmobiliaria.retirar(j, cual(x))))))
+		);
+		d.register(
 			literal("baul") // Con tilde también vale: ver Ordenes.corregir.
 				.executes(c -> desdeCasa(c, (j, x) -> Baul.abrir(j)))
 				.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
@@ -239,13 +251,16 @@ public final class Comandos {
 
 	/** De visita a una libre, para decidir. */
 	private static void ver(ServerPlayer j, CommandContext<CommandSourceStack> c) {
-		Plano.Parcela p = cual(c);
+		visitar(j, cual(c));
+	}
+
+	static void visitar(ServerPlayer j, Plano.Parcela p) {
 		if (!Obras.disponible(p)) {
 			j.sendSystemMessage(Texto.aviso("&fLa parcela " + p.id() + " todavía no está construida."));
 			return;
 		}
 		ir(j, p);
-		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : "&fEsta parcela ya tiene dueño"), true);
+		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : Inmobiliaria.precio(p) > 0 ? "&fEsta parcela está en venta. Haz clic en la placa de su entrada" : "&fEsta parcela ya tiene dueño"), true);
 	}
 
 	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */

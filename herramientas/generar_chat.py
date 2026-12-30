@@ -25,7 +25,7 @@ AVISOS = {
     "entra": ((44, 58, 88), (124, 235, 160)), "sale": ((44, 58, 88), (170, 180, 204)), "muerte": ((44, 58, 88), (236, 240, 250)),
     "privado": ((160, 122, 255), (255, 255, 255)), "discord": ((88, 101, 242), (255, 255, 255)),
 }
-VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedios", "iker", "berto", "nuria", "fermin", "gus", "pura", "candela", "casilda"]
+VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedios", "iker", "berto", "nuria", "fermin", "gus", "pura", "candela", "casilda", "amparo"]
 # Los de juego/Caprichos.java, con el mismo color.
 TITULO = {
     "billar": ("Bola de billar", 0x8FD3FF), "frente": ("Frente infinita", 0xFFB27A), "champu": ("Sin champú", 0x8CF0C0),

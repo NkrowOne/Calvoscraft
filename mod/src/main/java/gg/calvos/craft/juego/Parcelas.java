@@ -40,6 +40,10 @@ public final class Parcelas {
 		public Set<UUID> amigos = new HashSet<>();
 		/** Falso en las de antes del modo creativo hasta que su dueño recupera lo que guardaba en ellas (ver Mudanza). */
 		public boolean creativa;
+		/** Por cuánto se vende en la inmobiliaria, o 0 (ver Inmobiliaria). */
+		int venta;
+		/** Recién comprada a otro jugador: hasta que termina de vaciarse, nadie construye en ella. */
+		boolean porVaciar;
 	}
 
 	/** Un punto de la ciudad. */
@@ -118,6 +122,8 @@ public final class Parcelas {
 		/** Monedas que otros le han regalado en {@link #diaRecibo}. */
 		public int recibidas;
 		public long diaRecibo;
+		/** Lo que ha pasado mientras no estaba, para contárselo al volver. */
+		List<String> avisos = new ArrayList<>();
 		/** Lo que otros pagan por su derrota, o null (ver SeBusca). */
 		SeBusca.Cartel cartel;
 	}
@@ -248,7 +254,12 @@ public final class Parcelas {
 		if (!libre(p)) {
 			return "&fEsta parcela no está libre.";
 		}
-		Plano.Tamano t = p.tamano();
+		String turno = turno(jugador, p.tamano());
+		return turno != null ? turno : falta(jugador, p.tamano().precio, "para una " + p.tamano().nombre);
+	}
+
+	/** Por qué no le toca una de ese tamaño, o null si le toca. */
+	static String turno(UUID jugador, Plano.Tamano t) {
 		Plano.Tamano toca = siguiente(jugador);
 		if (toca == null) {
 			return "&fYa tienes las tres parcelas.";
@@ -257,8 +268,13 @@ public final class Parcelas {
 			return t.ordinal() < toca.ordinal() || de(jugador).stream().anyMatch(q -> q.tamano() == t)
 				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta parcela es " + t.nombre + ". Antes necesitas la " + toca.nombre + ".";
 		}
-		int falta = t.precio - cuenta(jugador).monedas;
-		return falta > 0 ? "&fTe faltan &e" + Texto.numero(falta) + " monedas &fpara una " + t.nombre + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
+		return null;
+	}
+
+	/** Lo que le falta para pagar ese precio, o null si le llega. */
+	static String falta(UUID jugador, int precio, String para) {
+		int falta = precio - cuenta(jugador).monedas;
+		return falta > 0 ? "&fTe faltan &e" + Texto.numero(falta) + " monedas &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
 	}
 
 	public static Plano.Parcela primeraLibre(Plano.Tamano t) {
@@ -270,10 +286,30 @@ public final class Parcelas {
 	}
 
 	public static void asignar(Plano.Parcela p, UUID dueno) {
+		datos.parcelas.put(p.id(), nuevo(dueno));
+		guardar();
+	}
+
+	/** Con los mismos amigos que en las que ya tiene. */
+	private static Titulo nuevo(UUID dueno) {
 		Titulo t = new Titulo();
 		t.dueno = dueno;
 		t.creativa = true;
 		de(dueno).forEach(otra -> t.amigos.addAll(titulo(otra.id()).amigos));
+		return t;
+	}
+
+	/** Las monedas y la parcela cambian de manos a la vez. @param cobra lo que recibe quien vende; el resto desaparece del juego. @param aviso para quien vende si no está, o null */
+	static void vender(Plano.Parcela p, UUID comprador, int precio, int cobra, String aviso) {
+		Cuenta vende = datos.cuentas.computeIfAbsent(titulo(p.id()).dueno, k -> new Cuenta());
+		datos.cuentas.computeIfAbsent(comprador, k -> new Cuenta()).monedas -= precio;
+		vende.monedas += cobra;
+		if (aviso != null) {
+			vende.avisos.add(aviso);
+		}
+		anotar("Comisión de las parcelas", cobra - precio);
+		Titulo t = nuevo(comprador);
+		t.porVaciar = true;
 		datos.parcelas.put(p.id(), t);
 		guardar();
 	}
@@ -304,7 +340,7 @@ public final class Parcelas {
 
 	public static boolean puede(int id, UUID jugador) {
 		Titulo t = datos.parcelas.get(id);
-		return t != null && (t.dueno.equals(jugador) || t.amigos.contains(jugador));
+		return t != null && !t.porVaciar && (t.dueno.equals(jugador) || t.amigos.contains(jugador));
 	}
 
 	public static void recordar(UUID id, String nombre) {

@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.juego.Formularios;
+import gg.calvos.craft.juego.MenuInmobiliaria;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Misiones;
 import java.util.ArrayList;
@@ -33,7 +34,7 @@ public final class Vecinos {
 	/** Lo que avanzan cada dos tics, en puntos de la ruta, que están a medio bloque. */
 	private static final double PASO = 0.34;
 	/** Lo que abre quien atiende cada puesto. La clave es la de su sitio en ciudad.json y la del «puesto» del vecino en vecinos.json. */
-	private static final Map<String, Consumer<ServerPlayer>> PUESTOS = Map.of("mercado", Mercado::abrir);
+	private static final Map<String, Consumer<ServerPlayer>> PUESTOS = Map.of("mercado", Mercado::abrir, "inmobiliaria", MenuInmobiliaria::abrir);
 	/** Desde dónde atiende a quien se acerca a su puesto. */
 	private static final double ATIENDE = 5;
 	/** Pasado este tiempo con el menú abierto, ya no dice nada al cerrarlo. */

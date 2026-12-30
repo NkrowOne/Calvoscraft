@@ -588,6 +588,40 @@
     "Dejé el ejército con dos medallas y una olla. Las medallas las fundí para arreglar la olla. No me arrepiento de nada."
    ],
    "fin": ["Ya conoces mi vida entera. Ahora compra algo, que la confianza no paga el carbón."]
+  },
+  {
+   "id": "amparo", "nombre": "Amparo Solares", "oficio": "agente inmobiliaria", "puesto": "inmobiliaria", "ruta": -1, "sentido": 1, "mano": "trial_key",
+   "ropa": ["#2E8270", "#2C3440", "#E6B84C"], "alto": 2.5,
+   "hola": "Soy Amparo. Vendo parcelas y guardo secretos, pero lo segundo se me da fatal. Haz clic en mí para ver qué hay en venta.",
+   "frases": [
+    "«Con mucho encanto» quiere decir pequeña. «Con posibilidades», que está hecha una mierda. Yo te lo digo claro.",
+    "Las parcelas se entregan vacías. Lo que dejó el anterior dueño se borra, y a veces es lo mejor que le puede pasar al barrio.",
+    "Al comprar una parcela se miran tres cosas: la situación, el precio y si al lado vive Maruja.",
+    "Tengo una mediana para ti que es una joya. Bueno, tengo varias, pero esto se lo digo a todos.",
+    "A todos les gusta grande hasta que toca limpiarla.",
+    "Don Anselmo viene cada mañana a decirme que todo está carísimo. Lleva así veinte años y no ha comprado ni un ladrillo, el cabrón.",
+    "Antes de comprar una parcela, ve a verla. Yo una vez me fie de una foto, y así conocí a mi segundo marido.",
+    "¿Quieres vender tu parcela? Ponle un precio con cabeza. El cariño que le tienes no lo paga nadie, cielo.",
+    "Si nadie compra tu parcela, baja el precio. Si la compran en un minuto, te has quedado corto. Así de puta es la vida.",
+    "Me quedo una pequeña comisión de cada venta. Alguien tiene que pagar estos tacones.",
+    "Una vez enseñé una parcela inundada y la vendí igual. Dije que la piscina venía incluida.",
+    "Yo no presiono a nadie. Solo digo que hay otra persona interesada, y miro el reloj."
+   ],
+   "manana": ["Buenos días. He enseñado dos parcelas y me he tomado tres cafés. Hoy vendo hasta la fuente de la plaza."],
+   "tienda": ["¿Compras o vendes?", "Pasa, que te enseño lo que hay.", "Hoy hay buenas ofertas.", "Visítala antes de decidir.", "Tengo justo lo que buscas.", "Todas se entregan vacías.", "¿Mediana o grande?", "Aquí se firma y se estrena.", "Ponle precio a la tuya.", "Mira el plano con calma."],
+   "noche": ["De noche no enseño parcelas. A oscuras todas parecen enormes, y luego vienen las reclamaciones."],
+   "lluvia": ["Con lluvia es cuando se ve si una parcela vale la pena. Y si mi peinado también."],
+   "finde": ["El fin de semana vienen todos a mirar y nadie a comprar. Esto parece un museo, joder."],
+   "parcela": ["Ya tienes parcela, muy bien. Cuando se te quede pequeña, vuelve. Todos volvéis."],
+   "sinparcela": ["¿No tienes parcela? La primera es gratis: escribe /parcela. Yo ahí no gano nada, para que veas qué buena soy."],
+   "racha": ["{racha} días seguidos por aquí. O te gusta la ciudad, o te gusto yo. Las dos cosas las entiendo."],
+   "derrota": ["Menuda cara traes. Lo que necesitas es una parcela con sótano y no salir en una semana."],
+   "historia": [
+    "Empecé vendiendo pisos sin ascensor. Subía tan deprisa que los clientes firmaban por no volver a bajar conmigo.",
+    "Una vez vendí la misma parcela tres veces en un mes. Todo legal: los compradores salían espantados por la gaita del vecino.",
+    "Tengo las llaves de media ciudad en un cajón. Las de mi casa, en cambio, las pierdo cada martes."
+   ],
+   "fin": ["Ya te he contado mi vida, y normalmente eso va aparte. Venga, dime: ¿mediana o grande?"]
   }
  ]
 }

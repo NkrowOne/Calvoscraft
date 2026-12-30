@@ -20,6 +20,7 @@ import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Formularios;
+import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Mercado;
@@ -198,6 +199,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Obras.preparar(s.overworld(), mundoNuevo);
 		Vida.preparar(s.overworld());
 		Misiones.comprobar();
+		Inmobiliaria.reanudar();
 		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}
