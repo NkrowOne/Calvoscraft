@@ -39,7 +39,7 @@ public final class Plano {
 
 	/** Cada jugador puede tener una de cada tamaño, y se consiguen en este orden. */
 	public enum Tamano {
-		PEQUENA("pequeña", 0), MEDIANA("mediana", 1500), GRANDE("grande", 15000);
+		PEQUENA("pequeña", 0), MEDIANA("mediana", 3000), GRANDE("grande", 15000);
 
 		public final String nombre;
 		/** En monedas; la primera es un regalo. */

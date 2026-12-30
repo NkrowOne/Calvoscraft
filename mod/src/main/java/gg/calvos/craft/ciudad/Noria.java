@@ -47,7 +47,7 @@ public final class Noria {
 	/** Un tick más que el ciclo: si el aviso siguiente llega tarde, la rueda no se para a esperarlo. */
 	static final int TRAMO = CICLO + 1;
 	/** Los giros viajan en 256 partes de vuelta: avanzar 8 por ciclo es exacto y da una vuelta cada 64 segundos. */
-	private static final int PASO = 8;
+	static final int PASO = 8;
 	private static final int VUELTA = 256 / PASO;
 	private static final int CABINAS = 8;
 	/** Estas cuatro medidas son las de herramientas/generar_noria.py. Altura de la cabina respecto a su eje: deja los ojos de quien va dentro en mitad del cristal. */
@@ -133,12 +133,19 @@ public final class Noria {
 	}
 
 	private static Adorno.Figura pieza(ServerLevel nivel, Rueda rueda, String modelo, Quaternionf giro, float escala, double x, double y, double z) {
+		return pieza(nivel, rueda, modelo, giro, escala, x, y, z, 0, 0);
+	}
+
+	/** El rumbo y la inclinación se ponen antes de añadirla al mundo: si cambian después, quien esté cerca la ve girar hasta su sitio. */
+	private static Adorno.Figura pieza(ServerLevel nivel, Rueda rueda, String modelo, Quaternionf giro, float escala, double x, double y, double z, float rumbo, float inclinacion) {
 		Adorno.Figura f = new Adorno.Figura(nivel, "noria/" + modelo + "_dia", j -> !Adorno.esBedrock(j));
 		f.setTransformation(Adorno.forma(0, 0, 0, giro, escala));
 		f.setPosRotInterpolationDuration(TRAMO);
 		f.setViewRange(4);
 		Pieza p = new Pieza(f, modelo);
 		p.encender(rueda.noche);
+		f.setYRot(rumbo);
+		f.setXRot(inclinacion);
 		rueda.piezas.add(p);
 		return poner(nivel, rueda, f, x, y, z);
 	}
@@ -148,16 +155,14 @@ public final class Noria {
 		rueda.noche = nivel.isDarkOutside();
 		pieza(nivel, rueda, "soporte", MEDIA_VUELTA, ESCALA, rueda.x, rueda.y + SOPORTE, rueda.z);
 		// La entidad mira de lado para que inclinarla sea girar sobre el eje de la noria; la forma lo compensa.
-		rueda.giro = pieza(nivel, rueda, "rueda", new Quaternionf().rotateY((float) (-Math.PI / 2)), ESCALA, rueda.x, rueda.y, rueda.z);
-		rueda.giro.setYRot(90);
-		rueda.giro.setXRot(grados(partes(k + 1)));
+		rueda.giro = pieza(nivel, rueda, "rueda", new Quaternionf().rotateY((float) (-Math.PI / 2)), ESCALA, rueda.x, rueda.y, rueda.z, 90, grados(partes(k + 1)));
 		for (int i = 0; i < CABINAS; i++) {
 			double[] p = cabina(rueda, i, k + 1);
 			rueda.cabinas.add(pieza(nivel, rueda, "cabina_" + (i + 1), MEDIA_VUELTA, ESCALA_CABINA, p[0], p[1], p[2]));
 		}
 		// Solo la primera: su identificador es único.
 		if (rueda == RUEDAS.getFirst()) {
-			NoriaBedrock.avisar(nivel, fase(k));
+			NoriaBedrock.avisar(nivel, fase(k), nivel.getServer().getTickCount() % CICLO);
 			poner(nivel, rueda, new NoriaBedrock.Ancla(nivel), rueda.x, rueda.y, rueda.z);
 		}
 		anden(nivel, rueda);
@@ -249,7 +254,9 @@ public final class Noria {
 				double[] p = cabina(rueda, i, k + 1);
 				rueda.cabinas.get(i).setPos(p[0], p[1], p[2]);
 			}
-			NoriaBedrock.avisar(nivel, fase(k));
+			// Sin esto, a quien la ve desde lejos (más allá de donde el servidor simula) no le llega el giro, y al acercarse la ve cruzar hasta su sitio.
+			rueda.piezas.forEach(p -> p.figura.needsSync = true);
+			NoriaBedrock.avisar(nivel, fase(k), 0);
 			// De noche, los colores corren por el aro: eso lo anima cada cliente.
 			if (rueda.noche != nivel.isDarkOutside()) {
 				rueda.noche = !rueda.noche;
@@ -431,12 +438,10 @@ public final class Noria {
 	public static void tick(ServerLevel nivel) {
 		int t = nivel.getServer().getTickCount();
 		for (Rueda rueda : RUEDAS) {
-			if (!hayPublico(nivel, rueda)) {
-				continue;
-			}
+			// Gira aunque no haya nadie: si se parase, quien llegase la vería en la postura antigua y girando hasta la actual.
 			if (rueda.entera()) {
 				mover(nivel, rueda, t);
-			} else if (t % 20 == 10 && nivel.isPositionEntityTicking(BlockPos.containing(rueda.x, rueda.y, rueda.z))) {
+			} else if (t % 20 == 10 && hayPublico(nivel, rueda) && nivel.isPositionEntityTicking(BlockPos.containing(rueda.x, rueda.y, rueda.z))) {
 				// Falta algo (o todo): se monta entera de nuevo.
 				rueda.todo.forEach(Entity::discard);
 				rueda.todo.clear();

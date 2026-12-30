@@ -61,6 +61,8 @@ public class Prueba implements ClientModInitializer {
         net.minecraft.SharedConstants.IS_RUNNING_IN_IDE=false; // Sin el botón «TW», que solo sale al desarrollar.
         mc.gui.setScreen(new TitleScreen()); }
       case "medidas" -> { var sb=new StringBuilder("medidas "+mc.getWindow().getGuiScaledWidth()+"x"+mc.getWindow().getGuiScaledHeight()+": "); recorre(mc.gui.screen(), w->{ if(w instanceof net.minecraft.client.gui.components.AbstractWidget q) sb.append("[").append(q.getMessage().getString()).append(" ").append(q.getX()).append(",").append(q.getY()).append(" ").append(q.getWidth()).append("x").append(q.getHeight()).append("] "); }); log(sb.toString()); }
+      case "arbol" -> { var d=mc.player.connection.getCommands(); var sb=new StringBuilder(); for(var h: d.getRoot().getChildren().stream().sorted(Comparator.comparing(x->x.getName())).toList()){ sb.append("/").append(h.getName()).append(h.getCommand()!=null?" *":"").append(h.getRedirect()!=null?" -> "+h.getRedirect().getName():"").append(" ").append(h.getChildren().stream().map(x->x.getName()).toList()).append("\n"); } Files.writeString(Path.of(a+".txt"),sb.toString()); log("arbol "+d.getRoot().getChildren().size()); }
+      case "sugiere" -> { mc.player.connection.getSuggestionsProvider(); var d=mc.player.connection.getCommands(); var r=d.parse(a,mc.player.connection.getSuggestionsProvider()); d.getCompletionSuggestions(r).thenAccept(x->log("sugiere "+a+" -> "+x.getList().stream().map(y->y.getText()).toList())); }
       case "fin" -> mc.stop();
       default -> log("?? "+l);
     }

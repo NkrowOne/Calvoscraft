@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.juego.Crecer;
+import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Cruce;
 import net.minecraft.core.BlockPos;
@@ -19,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LevelMixin {
 	@Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinSalirse(BlockPos pos, BlockState estado, int opciones, int limite, CallbackInfoReturnable<Boolean> cir) {
-		if (Crecer.seSale((Level) (Object) this, pos)) {
+		if (Crecer.seSale((Level) (Object) this, pos) || Obra.pisa((Level) (Object) this, pos)) {
 			cir.setReturnValue(false);
 		}
 	}
