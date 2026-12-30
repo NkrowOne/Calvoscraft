@@ -2,8 +2,8 @@ package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Proteccion;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -21,18 +21,20 @@ abstract class ServerExplosionMixin {
 	private ServerLevel level;
 
 	@WrapMethod(method = "interactWithBlocks")
-	private void calvoscraft$ciudadIntacta(List<BlockPos> bloques, Operation<Void> original) {
-		original.call(this.calvoscraft$fuera(bloques));
+	private void calvoscraft$intactos(List<BlockPos> bloques, Operation<Void> original) {
+		original.call(this.calvoscraft$expuestos(bloques));
 	}
 
 	@WrapMethod(method = "createFire")
 	private void calvoscraft$sinFuego(List<BlockPos> bloques, Operation<Void> original) {
-		original.call(this.calvoscraft$fuera(bloques));
+		original.call(this.calvoscraft$expuestos(bloques));
 	}
 
+	/** En una lista nueva y modificable: el juego la baraja. */
 	@Unique
-	private List<BlockPos> calvoscraft$fuera(List<BlockPos> bloques) {
-		boolean juegos = this.level.dimension() == Juegos.MUNDO;
-		return bloques.stream().filter(p -> !juegos && !Proteccion.ciudad(this.level, p.getX(), p.getZ())).collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+	private List<BlockPos> calvoscraft$expuestos(List<BlockPos> bloques) {
+		List<BlockPos> quedan = new ArrayList<>(bloques);
+		quedan.removeIf(p -> Proteccion.aPruebaDeBombas(this.level, p));
+		return quedan;
 	}
 }
