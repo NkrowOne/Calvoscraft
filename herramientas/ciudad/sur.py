@@ -26,6 +26,7 @@ mojado, ocupado, despejo, agua, rejilla, camino, en_puentes, es_parcela, umbral,
 nuevo_s = (Z >= VIEJO_S) & ((np.abs(XC) < 224) | (Z >= R))
 
 # --- Fuera los árboles que había junto a la muralla y al otro lado; los que solo asoman por los lados se quedan y se repasan al final ---------
+ARBOLES_CIUDAD = list(L.arboles)
 ajenos = {c for pie_, bl in L.arboles if pie_[2] < VIEJO_S for c in bl}
 for pie_, bl in L.arboles:
     if pie_[2] >= VIEJO_S and abs(pie_[0] + 0.5) < 224:

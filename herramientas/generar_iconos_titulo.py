@@ -615,11 +615,12 @@ def tumba():
 
 
 @icono
-def monolitos():
-    """El de la plaza, con su cristal dorado."""
-    m = Mini(50, 24, 14)
-    for q in ("cuerpo", "centro"):
-        m.f.modelo(f"monolito/{q}", np.array((-8.0, (-8 if q == "cuerpo" else -7), -8)))
+def poste():
+    """El de la plaza, con su bloque de cielo."""
+    m = Mini(28, 14, 14)
+    m.f.modelo("poste/plaza", np.array((-8.0, 4.0, -8)))
+    m.f.modelo("poste/cielo_centro", np.array((-8.0, 20.0, -8)))
+    m.f.modelo("poste/marco", np.array((-8.0, 20.0, -8)))
     return m
 
 

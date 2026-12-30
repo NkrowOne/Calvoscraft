@@ -127,7 +127,7 @@ public final class Vida {
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
 		texto(nivel, mx - 4, my + 17.2, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
 		Esculpidas.preparar(nivel, maquina, Boceto.DATOS.getAsJsonObject("ivy"), Boceto.DATOS.getAsJsonObject("descartada"));
-		Monolitos.preparar(nivel);
+		Postes.preparar(nivel);
 		Estatua.prepararTodas(nivel);
 		Campeon.preparar(nivel);
 		Laureada.preparar(nivel);
@@ -264,7 +264,7 @@ public final class Vida {
 		for (Trozo t : List.of(
 			new Trozo("white_concrete", 0, 0, 0, 5F, 1.2F, 1.2F), new Trozo("light_blue_concrete", 3, 0, 0, 1.2F, 0.9F, 0.9F), new Trozo("light_blue_stained_glass", 0.8, 0.9, 0, 1.4F, 0.8F, 1F),
 			new Trozo("blue_concrete", 0.6, 0.5, 0, 1.6F, 0.2F, 7.4F), new Trozo("blue_concrete", -2.2, 0.2, 0, 1F, 0.2F, 3F), new Trozo("light_blue_concrete", -2.2, 0.9, 0, 1F, 1.4F, 0.2F),
-			new Trozo("gray_concrete", 3.8, 0, 0, 0.3F, 2.4F, 0.3F), new Trozo("white_concrete", -4.6, 0, 0, 4F, 0.08F, 0.08F), new Trozo("white_concrete", -13.3, 0, 0, 13.4F, 2.6F, 0.1F)
+			new Trozo("gray_concrete", 3.8, 0, 0, 0.3F, 2.4F, 0.3F), new Trozo("white_concrete", -4.6, 0, 0, 4F, 0.08F, 0.08F), new Trozo("blue_concrete", -13.3, 0, 0, 13.4F, 2.6F, 0.1F)
 		)) {
 			girar(nivel, 0.5, 158, 0.5, () -> bloque(nivel, "minecraft:" + t.bloque, true), vuelo(t.delante, t.arriba, t.lado, t.largo, t.alto, t.ancho));
 		}
@@ -276,7 +276,7 @@ public final class Vida {
 						return !Adorno.esBedrock(j) && super.broadcastToPlayer(j);
 					}
 				};
-				t.setText(Texto.de("&b&lCALVOS.GG"));
+				t.setText(Texto.de("&f&lCALVOS.GG"));
 				t.setBackgroundColor(0);
 				t.setBrightnessOverride(LUZ);
 				return t;
@@ -334,7 +334,7 @@ public final class Vida {
 					p.entidad.needsSync = true;
 				}
 			}
-			Monolitos.girar(t);
+			Postes.girar(t);
 			if (deBedrock.viva()) {
 				((FigurasBedrock.Ancla) deBedrock.entidad).con("fase", fase(t / CICLO));
 			}

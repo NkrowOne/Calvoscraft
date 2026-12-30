@@ -161,7 +161,7 @@ def glorieta():
     v.tallar(paleta)
     # Desde donde se la puede mirar: alrededor, de cerca y de lejos, desde el aire y desde dentro.
     fuera = alrededor((34, 90), (7, 30, 70), 16) + alrededor((60,), (200,), 8)
-    e.aligerar(fuera + [(x, 7, z) for x in (-10, 0, 10) for z in (-10, 0, 10)])
+    e.aligerar(fuera + [(0, 7, 0)] + alrededor((6, 12, 17), (4, 7, 12), 16))
     v.aligerar(fuera)
     return e, v
 

@@ -36,7 +36,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "mueble", "creeper", "ruleta")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "mueble", "creeper", "ruleta")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -77,6 +77,7 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "obra", "cual", 63);
 		this.entera(e, "obra", "abierto", 1);
 		this.giro(e, "obra");
+		this.entera(e, "cielo", "cual", 7);
 		this.entera(e, "mueble", "cual", 4095); // Por encima del tope, Geyser deja el tope: todos saldrían con la misma figura.
 		this.giro(e, "mueble");
 		this.giro(e, "rotulo");

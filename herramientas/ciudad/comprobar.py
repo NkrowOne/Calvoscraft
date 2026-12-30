@@ -57,7 +57,7 @@ def leer(archivo):
 
 # --- Cómo choca cada bloque -----------------------------------------------------------------------------
 SIN_CHOQUE = ("air", "light", "short_grass", "tall_grass", "fern", "large_fern", "bush", "firefly_bush", "torch", "wall_torch", "leaf_litter", "pink_petals", "wildflowers", "wheat", "carrots",
-              "potatoes", "beetroots", "cornflower", "azure_bluet", "oxeye_daisy", "allium", "lily_of_the_valley", "blue_orchid", "peony", "dandelion", "poppy", "lilac", "sugar_cane",
+              "potatoes", "beetroots", "cornflower", "azure_bluet", "oxeye_daisy", "allium", "lily_of_the_valley", "blue_orchid", "peony", "dandelion", "poppy", "lilac", "sunflower", "sugar_cane",
               "white_tulip", "pink_tulip", "orange_tulip", "red_tulip", "cave_vines", "cave_vines_plant", "vine", "structure_void", "hanging_roots", "glow_lichen", "red_mushroom", "brown_mushroom",
               "redstone_wire", "tripwire", "spore_blossom", "pale_hanging_moss", "rail", "cobweb", "tsa:striped_towel")
 SIN_CHOQUE_FINAL = ("_button", "_pressure_plate", "_sign", "_banner", "_rail", "_coral_fan")

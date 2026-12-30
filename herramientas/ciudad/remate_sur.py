@@ -38,6 +38,7 @@ for a, b in zip(*np.nonzero(nuevo_s & ~ocupado & ~mojado & ~es_parcela & ~camina
         planta(x, z, rng.choice(["fern", "bush"]))
 
 # --- Repaso: los árboles nuevos, con las mismas reglas que los demás, y la ciudad de siempre, intacta -----------------------------------------
+ARBOLES_CIUDAD += L.arboles
 exec((Path(__file__).parent / "arboledas.py").read_text())
 W[:, :, :VIEJA.shape[2]] = VIEJA
 # Luz de noche en calles y jardines, y dentro del palacio.

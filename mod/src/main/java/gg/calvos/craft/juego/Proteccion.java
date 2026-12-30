@@ -5,7 +5,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
-import gg.calvos.craft.ciudad.Monolitos;
+import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -111,7 +111,7 @@ public final class Proteccion {
 	}
 
 	private static boolean atiendeATodos(BlockPos pos) {
-		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Monolitos.en(pos) != null;
+		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null;
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -332,9 +332,9 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Monolitos.en(pos) instanceof Monolitos.Monolito monolito) {
+			if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Postes.en(pos) instanceof Postes.Poste poste) {
 				if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
-					MenuMonolitos.abrir(sp, monolito);
+					MenuPostes.abrir(sp, poste);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -443,10 +443,10 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			Monolitos.Monolito monolito = Monolitos.de(e);
-			if (monolito != null) {
+			Postes.Poste poste = Postes.de(e);
+			if (poste != null) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
-					MenuMonolitos.abrir(sp, monolito);
+					MenuPostes.abrir(sp, poste);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -486,7 +486,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null || Monolitos.de(e) != null)) {
+			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null || Postes.de(e) != null)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
 			}

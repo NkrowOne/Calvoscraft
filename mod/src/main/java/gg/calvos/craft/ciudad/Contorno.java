@@ -2,6 +2,8 @@ package gg.calvos.craft.ciudad;
 
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -32,25 +34,29 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * Arregla el campo que rodea la muralla en los mundos que ya existían. Al crearlos, el generador dejó allí agua colgada en el aire,
+ * Arregla el campo que rodea la muralla en los mundos que ya existían y planta lo que se ve al salir ({@link Alrededores}). Al crearlos, el generador dejó allí agua colgada en el aire,
  * trozos de roca flotando y claros de piedra; y las ampliaciones, laderas de tierra y salientes cortados a cuchillo.
  *
  * Se hace una sola vez, con la ciudad ya al día: primero se lee todo, después se decide en otro hilo y al final se cambia poco a poco.
- * Donde alguien haya construido no se toca nada.
+ * Donde alguien haya construido no se toca nada. En un mundo nuevo solo se planta más allá del dibujo.
  */
 final class Contorno {
 	/** Hasta dónde se cambia el suelo desde la muralla: es la franja en la que los jugadores no pueden construir. */
-	private static final int FRANJA = 64;
+	static final int FRANJA = 64;
 	/** Hasta donde el generador mezcló la explanada con el terreno natural se arreglan también los lagos, los trozos sueltos y los claros de piedra. */
 	private static final int VISTA = Plano.MEZCLA - Plano.MURALLA + 8;
-	private static final int BAJO = 56;
-	private static final int ALTO = 128;
+	static final int BAJO = 56;
+	static final int ALTO = 128;
 	/** Bloques que se dejan en paz alrededor de lo que haya construido alguien. */
 	private static final int AJENO = 6;
+	/** Fuera de la franja, donde sí se puede construir, bastantes más. */
+	private static final int AJENO_FUERA = 24;
 	/** De lo que están hechas las minas abandonadas: junto a eso basta con no tocar el bloque de al lado. */
 	private static final Set<Block> DE_MINA = Set.of(
 		Blocks.OAK_PLANKS, Blocks.OAK_FENCE, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE, Blocks.RAIL, Blocks.IRON_CHAIN, Blocks.TORCH, Blocks.WALL_TORCH
 	);
+	/** Medio ancho de los caminos que salían por las cuatro puertas de siempre. */
+	private static final int CAMINO = 7;
 	/** Con más bloques fuera de sitio ya no son los restos de una ruina. */
 	private static final int RESTOS = 40;
 	/** Con menos bloques de agua al aire es un manantial. */
@@ -61,15 +67,15 @@ final class Contorno {
 	private static final int ORILLA = 5;
 
 	/** Qué hay en cada bloque. */
-	private static final byte AIRE = 0, PLANTA = 1, TRONCO = 2, HOJAS = 3, AGUA = 4, CORRIENTE = 5, TERRENO = 6, ROCA = 7, HIERBA = 8, AJENA = 9, CIUDAD = 10;
+	static final byte AIRE = 0, PLANTA = 1, TRONCO = 2, HOJAS = 3, AGUA = 4, CORRIENTE = 5, TERRENO = 6, ROCA = 7, HIERBA = 8, AJENA = 9, CIUDAD = 10;
 	/** Qué va a haber. */
-	private static final byte IGUAL = 0, NADA = 1, CESPED = 2, TIERRA = 3, PIEDRA = 4, ANDESITA = 5, TOBA = 6, MUSGO = 7, MATA = 8;
+	static final byte IGUAL = 0, NADA = 1, CESPED = 2, TIERRA = 3, PIEDRA = 4, ANDESITA = 5, TOBA = 6, MUSGO = 7, MATA = 8;
 	private static final BlockState[] NUEVOS = {
 		null, Blocks.AIR.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState(), Blocks.STONE.defaultBlockState(),
 		Blocks.ANDESITE.defaultBlockState(), Blocks.TUFF.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(),
 		Blocks.SHORT_GRASS.defaultBlockState()
 	};
-	private static final int[][] SEIS = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
+	static final int[][] SEIS = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
 
 	private static final Deque<ChunkPos> SIN_LEER = new ArrayDeque<>();
 	private static final Deque<ChunkPos> SIN_CAMBIAR = new ArrayDeque<>();
@@ -84,12 +90,15 @@ final class Contorno {
 	private static int antesDelRepaso;
 	private static int cambiados;
 
-	private final int x0, z0, ancho, largo;
+	final int x0, z0, ancho, largo;
 	/** Por chunk: null donde no se lee nada. */
 	private final byte[][] hay, habra;
-	private final boolean[] ajeno;
-	/** Los caminos que salen por las puertas. */
-	private final boolean[] camino;
+	/** Lo que se planta o se construye, por chunk y con el bloque exacto. Manda sobre lo demás. */
+	private final Int2ObjectMap<BlockState>[] obras;
+	private final boolean mundoNuevo;
+	final boolean[] ajeno;
+	/** Los caminos que salían por las cuatro puertas de siempre y, después, todo lo que ya tiene su propio suelo. */
+	final boolean[] camino;
 	/** Donde había un lago colgado, con sus orillas. */
 	private final boolean[] hoyo;
 	private final Map<BlockState, Byte> clases = new IdentityHashMap<>();
@@ -99,7 +108,9 @@ final class Contorno {
 	private final Set<ChunkPos> mojadas = new HashSet<>();
 	private int lagos, trozos;
 
-	private Contorno() {
+	@SuppressWarnings("unchecked")
+	private Contorno(boolean mundoNuevo) {
+		this.mundoNuevo = mundoNuevo;
 		int lejos = Plano.MURALLA + VISTA >> 4;
 		this.x0 = -lejos - 1 << 4;
 		this.ancho = 2 * (lejos + 1) << 4;
@@ -107,6 +118,7 @@ final class Contorno {
 		this.largo = ((Plano.Lado.SUR.muralla() + VISTA >> 4) + 1 << 4) - this.z0;
 		this.hay = new byte[(this.ancho >> 4) * (this.largo >> 4)][];
 		this.habra = new byte[this.hay.length][];
+		this.obras = new Int2ObjectMap[this.hay.length];
 		this.ajeno = new boolean[this.ancho * this.largo];
 		this.camino = new boolean[this.ajeno.length];
 		this.hoyo = new boolean[this.ajeno.length];
@@ -125,10 +137,8 @@ final class Contorno {
 		decidiendo = null;
 		repasos = 0;
 		cambiados = 0;
-		if (mundoNuevo) {
-			acabar(nivel);
-		} else if (!Files.exists(marca(nivel))) {
-			obra = new Contorno();
+		if (!Files.exists(marca(nivel))) {
+			obra = new Contorno(mundoNuevo);
 			SIN_LEER.addAll(obra.zonas());
 		}
 	}
@@ -184,7 +194,7 @@ final class Contorno {
 		if (SIN_CAMBIAR.isEmpty() && !obra.mojadas.isEmpty() && (repasos == 0 || cambiados > antesDelRepaso) && repasos < BASTANTES) {
 			repasos++;
 		} else if (SIN_CAMBIAR.isEmpty()) {
-			CalvosCraft.LOG.info("Campo de alrededor de la ciudad, arreglado: {} lagos colgados, {} trozos flotando y {} bloques cambiados", obra.lagos, obra.trozos, cambiados);
+			CalvosCraft.LOG.info("Campo de alrededor de la ciudad, arreglado y plantado: {} lagos colgados, {} trozos flotando y {} bloques cambiados", obra.lagos, obra.trozos, cambiados);
 			acabar(nivel);
 		}
 	}
@@ -193,7 +203,9 @@ final class Contorno {
 		List<ChunkPos> l = new ArrayList<>();
 		for (int x = this.x0; x < this.x0 + this.ancho; x += 16) {
 			for (int z = this.z0; z < this.z0 + this.largo; z += 16) {
-				if (!(Plano.enCiudad(x, z) && Plano.enCiudad(x + 15, z) && Plano.enCiudad(x, z + 15) && Plano.enCiudad(x + 15, z + 15))) {
+				int cerca = Math.min(Math.min(Plano.radio(x, z), Plano.radio(x + 15, z)), Math.min(Plano.radio(x, z + 15), Plano.radio(x + 15, z + 15)));
+				int lejos = Math.max(Math.max(Plano.radio(x, z), Plano.radio(x + 15, z)), Math.max(Plano.radio(x, z + 15), Plano.radio(x + 15, z + 15)));
+				if (this.mundoNuevo ? lejos >= Plano.LLANO - 8 && cerca <= Plano.MURALLA + FRANJA + 8 : lejos >= Plano.MURALLA) {
 					l.add(new ChunkPos(x >> 4, z >> 4));
 				}
 			}
@@ -204,7 +216,8 @@ final class Contorno {
 	private List<ChunkPos> conCambios() {
 		List<ChunkPos> l = new ArrayList<>();
 		for (ChunkPos c : this.zonas()) {
-			if (this.habra[this.zona(c.getMinBlockX(), c.getMinBlockZ())] != null) {
+			int i = this.zona(c.getMinBlockX(), c.getMinBlockZ());
+			if (this.habra[i] != null || this.obras[i] != null) {
 				l.add(c);
 			}
 		}
@@ -217,11 +230,11 @@ final class Contorno {
 		return (x - this.x0 >> 4) * (this.largo >> 4) + (z - this.z0 >> 4);
 	}
 
-	private boolean dentro(int x, int z) {
+	boolean dentro(int x, int z) {
 		return x >= this.x0 && x < this.x0 + this.ancho && z >= this.z0 && z < this.z0 + this.largo;
 	}
 
-	private int columna(int x, int z) {
+	int columna(int x, int z) {
 		return (x - this.x0) * this.largo + z - this.z0;
 	}
 
@@ -235,8 +248,13 @@ final class Contorno {
 	}
 
 	/** Lo que hay contando ya con lo que se va a cambiar. */
-	private byte queda(int x, int y, int z) {
+	byte queda(int x, int y, int z) {
 		byte b = this.en(x, y, z);
+		Int2ObjectMap<BlockState> o = b == CIUDAD ? null : this.obras[this.zona(x, z)];
+		BlockState puesto = o == null ? null : o.get(sitio(x, y, z));
+		if (puesto != null) {
+			return this.clase(puesto);
+		}
 		byte[] n = b == CIUDAD ? null : this.habra[this.zona(x, z)];
 		return n == null ? b : switch (n[sitio(x, y, z)]) {
 			case IGUAL -> b;
@@ -248,7 +266,26 @@ final class Contorno {
 		};
 	}
 
-	private void poner(int x, int y, int z, byte b) {
+	void poner(int x, int y, int z, BlockState b) {
+		if (y < BAJO || y >= BAJO + ALTO) {
+			return;
+		}
+		int i = this.zona(x, z);
+		if (this.obras[i] == null) {
+			this.obras[i] = new Int2ObjectOpenHashMap<>();
+		}
+		this.obras[i].put(sitio(x, y, z), b);
+	}
+
+	/** Lo mismo, si ahí no se ha puesto ya otra cosa. */
+	void ponerSiLibre(int x, int y, int z, BlockState b) {
+		Int2ObjectMap<BlockState> o = this.obras[this.zona(x, z)];
+		if (o == null || !o.containsKey(sitio(x, y, z))) {
+			this.poner(x, y, z, b);
+		}
+	}
+
+	void poner(int x, int y, int z, byte b) {
 		int i = this.zona(x, z);
 		if (this.habra[i] == null) {
 			this.habra[i] = new byte[256 * ALTO];
@@ -287,7 +324,7 @@ final class Contorno {
 		List<BlockPos> ajenos = new ArrayList<>();
 		for (int k = 0; k < 256; k++) {
 			int x = c.getMinBlockX() + (k >> 4), z = c.getMinBlockZ() + (k & 15);
-			this.camino[this.columna(x, z)] = !Plano.enCiudad(x, z) && Plano.radio(x, z) < Plano.LLANO && !Boceto.en(x, Ampliacion.sueloDelDibujo(x, z), z).is(Blocks.GRASS_BLOCK);
+			this.camino[this.columna(x, z)] = !this.mundoNuevo && !Plano.enCiudad(x, z) && Plano.radio(x, z) < Plano.LLANO + 8 && Math.min(Math.abs(x), Math.abs(z)) <= CAMINO;
 		}
 		for (int y = BAJO; y < BAJO + ALTO; y += 16 - (y & 15)) {
 			LevelChunkSection s = chunk.getSection(chunk.getSectionIndex(y));
@@ -318,7 +355,7 @@ final class Contorno {
 		}
 		// Unos pocos bloques junto a una mina o una aldea también son suyos: algunos postes se salen de su caja.
 		if (!ajenos.isEmpty() && (ruinas.isEmpty() || ajenos.size() > RESTOS)) {
-			ajenos.forEach(p -> this.respetar(p.getX(), p.getZ(), DE_MINA.contains(nivel.getBlockState(p).getBlock()) ? 1 : AJENO));
+			ajenos.forEach(p -> this.respetar(p.getX(), p.getZ(), DE_MINA.contains(nivel.getBlockState(p).getBlock()) ? 1 : Plano.radio(p.getX(), p.getZ()) < Plano.MURALLA + FRANJA ? AJENO : AJENO_FUERA));
 			BlockPos p = ajenos.getFirst();
 			this.respetado.add(p.getX() + " " + p.getY() + " " + p.getZ() + " (" + ajenos.size() + ", " + nivel.getBlockState(p).getBlock().getName().getString() + ")");
 		}
@@ -338,11 +375,23 @@ final class Contorno {
 
 	private void cambiar(ServerLevel nivel, ChunkPos c) {
 		int i = this.zona(c.getMinBlockX(), c.getMinBlockZ());
+		Int2ObjectMap<BlockState> puestos = this.obras[i];
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int k = 0; k < 256; k++) {
 			// De arriba abajo: así no cae la arena ni queda nada en el aire entre medias.
 			for (int y = ALTO - 1; y >= 0; y--) {
 				byte v = this.habra[i] == null ? IGUAL : this.habra[i][k * ALTO + y], habia = this.hay[i][k * ALTO + y];
+				BlockState puesto = puestos == null ? null : puestos.get(k * ALTO + y);
+				if (puesto != null) {
+					pos.set(c.getMinBlockX() + (k >> 4), BAJO + y, c.getMinBlockZ() + (k & 15));
+					BlockState b = nivel.getBlockState(pos);
+					byte ahora = this.clase(b);
+					if (b != puesto && (ahora == habia || blando(ahora) && (blando(habia) || repasos > 0))) {
+						nivel.setBlock(pos, puesto, Obras.SIN_AVISOS);
+						cambiados++;
+					}
+					continue;
+				}
 				if (v == IGUAL && !(repasos > 0 && (habia == AIRE || habia == PLANTA))) {
 					continue;
 				}
@@ -364,28 +413,37 @@ final class Contorno {
 	// --- Decidir --------------------------------------------------------------------------------------------
 
 	private void decidir() {
+		Alrededores fuera = new Alrededores(this);
+		if (this.mundoNuevo) {
+			fuera.seguir();
+			return;
+		}
 		this.secar();
 		this.allanar();
 		this.soltar();
 		this.morder();
 		this.soltar();
 		this.secar();
+		fuera.limpiar();
+		fuera.allanar();
 		this.vestir();
 		this.podar();
+		fuera.dibujar();
+		fuera.seguir();
 	}
 
 	private static boolean firme(byte b) {
 		return b == TERRENO || b == ROCA || b == HIERBA || b == AJENA;
 	}
 
-	private static boolean agua(byte b) {
+	static boolean agua(byte b) {
 		return b == AGUA || b == CORRIENTE;
 	}
 
 	/** Una pila de bloques; cada uno son tres números. */
-	private static final class Pila {
-		private int[] v = new int[3 * 4096];
-		private int n;
+	static final class Pila {
+		int[] v = new int[3 * 4096];
+		int n;
 
 		void meter(int x, int y, int z) {
 			if (this.n + 3 > this.v.length) {
@@ -398,7 +456,7 @@ final class Contorno {
 	}
 
 	/** Bloques ya vistos. */
-	private final class Vistos {
+	final class Vistos {
 		private final long[][] v = new long[Contorno.this.hay.length][];
 
 		/** @return si es la primera vez que se ve */
@@ -415,11 +473,11 @@ final class Contorno {
 	}
 
 	@FunctionalInterface
-	private interface Bloque {
+	interface Bloque {
 		void ver(int x, int y, int z, byte b);
 	}
 
-	private void recorrer(Bloque f) {
+	void recorrer(Bloque f) {
 		for (int x = this.x0; x < this.x0 + this.ancho; x++) {
 			for (int z = this.z0; z < this.z0 + this.largo; z++) {
 				byte[] b = this.hay[this.zona(x, z)];
@@ -440,7 +498,7 @@ final class Contorno {
 	}
 
 	/** Todos los bloques de esa clase unidos a los que ya hay en la pila. */
-	private void extender(Pila p, Vistos vistos, IntPredicate vale, boolean esquinas, int suelo) {
+	void extender(Pila p, Vistos vistos, IntPredicate vale, boolean esquinas, int suelo) {
 		for (int i = 0; i < p.n; i += 3) {
 			int x = p.v[i], y = p.v[i + 1], z = p.v[i + 2];
 			if (esquinas) {
@@ -455,7 +513,7 @@ final class Contorno {
 		}
 	}
 
-	private void probar(Pila p, Vistos vistos, IntPredicate vale, int x, int y, int z, int suelo) {
+	void probar(Pila p, Vistos vistos, IntPredicate vale, int x, int y, int z, int suelo) {
 		if (y >= suelo && y < BAJO + ALTO && vale.test(this.queda(x, y, z)) && vistos.ver(x, y, z)) {
 			p.meter(x, y, z);
 		}
@@ -536,19 +594,24 @@ final class Contorno {
 		}
 		for (int i = 0; i < p.n; i += 3) {
 			int x = p.v[i], z = p.v[i + 2], y = Math.round(h[this.columna(x, z)]);
-			for (int yy = BAJO + ALTO - 1; yy > y; yy--) {
-				if (this.queda(x, yy, z) != AIRE) {
-					this.poner(x, yy, z, NADA);
-				}
-			}
-			this.poner(x, y, z, CESPED);
-			for (int yy = y - 1; yy > BAJO && (yy >= y - 3 || !firme(this.queda(x, yy, z))); yy--) {
-				this.poner(x, yy, z, yy >= y - 3 ? TIERRA : PIEDRA);
-			}
+			this.rehacer(x, y, z);
 		}
 	}
 
-	private void quitar(Pila p) {
+	/** Deja el suelo de esa columna en y, con hierba encima y sin nada por arriba ni huecos por debajo. */
+	void rehacer(int x, int y, int z) {
+		for (int yy = BAJO + ALTO - 1; yy > y; yy--) {
+			if (this.queda(x, yy, z) != AIRE) {
+				this.poner(x, yy, z, NADA);
+			}
+		}
+		this.poner(x, y, z, CESPED);
+		for (int yy = y - 1; yy > BAJO && (yy >= y - 3 || !firme(this.queda(x, yy, z))); yy--) {
+			this.poner(x, yy, z, yy >= y - 3 ? TIERRA : PIEDRA);
+		}
+	}
+
+	void quitar(Pila p) {
 		for (int i = 0; i < p.n; i += 3) {
 			this.poner(p.v[i], p.v[i + 1], p.v[i + 2], NADA);
 		}
@@ -615,8 +678,13 @@ final class Contorno {
 		}
 	}
 
+	/** Si esa columna se ha leído, es de fuera de la ciudad y nadie ha construido cerca. */
+	boolean libre(int x, int z) {
+		return this.dentro(x, z) && !this.borde(x, z) && this.hay[this.zona(x, z)] != null && !Plano.enCiudad(x, z) && !this.ajeno[this.columna(x, z)];
+	}
+
 	private boolean cambiable(int x, int z) {
-		return this.dentro(x, z) && !this.borde(x, z) && this.hay[this.zona(x, z)] != null && !Plano.enCiudad(x, z) && !this.ajeno[this.columna(x, z)] && !this.camino[this.columna(x, z)];
+		return this.libre(x, z) && !this.camino[this.columna(x, z)];
 	}
 
 	private boolean tocable(int x, int z) {
@@ -624,7 +692,7 @@ final class Contorno {
 	}
 
 	/** El suelo de una columna, o 0 si no se sabe o si está dentro de la ciudad. */
-	private int suelo(int x, int z) {
+	int suelo(int x, int z) {
 		if (!this.dentro(x, z) || this.hay[this.zona(x, z)] == null || Plano.enCiudad(x, z)) {
 			return 0;
 		}
@@ -755,7 +823,7 @@ final class Contorno {
 	}
 
 	/** Un número entre 0 y 1 que cambia poco a poco de un bloque al siguiente. */
-	private static float ruido(int x, int y, int z, float grano, int semilla) {
+	static float ruido(int x, int y, int z, float grano, int semilla) {
 		float fx = x / grano, fy = y / grano, fz = z / grano;
 		int ix = Mth.floor(fx), iy = Mth.floor(fy), iz = Mth.floor(fz);
 		float a = Mth.smoothstep(fx - ix), b = Mth.smoothstep(fy - iy), c = Mth.smoothstep(fz - iz);
@@ -764,7 +832,7 @@ final class Contorno {
 			Mth.lerp(b, Mth.lerp(c, azar(ix + 1, iy, iz, semilla), azar(ix + 1, iy, iz + 1, semilla)), Mth.lerp(c, azar(ix + 1, iy + 1, iz, semilla), azar(ix + 1, iy + 1, iz + 1, semilla))));
 	}
 
-	private static float azar(int x, int y, int z, int semilla) {
+	static float azar(int x, int y, int z, int semilla) {
 		int h = x * 374761393 + y * 668265263 + z * 1440662683 + semilla * 1274126177;
 		h = (h ^ h >>> 13) * 1274126177;
 		h ^= h >>> 16;

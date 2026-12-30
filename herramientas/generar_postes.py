@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Los postes de viaje de la ciudad (ver Monolitos.java), con un cielo de estrellas que se mueve dentro.
+"""Los postes para ir de un barrio a otro (ver Postes.java), con un bloque de cielo estrellado encima.
+Hay que repetirlo si cambia alguno en herramientas/ciudad/postes.py.
 
   python3 generar_postes.py
 
@@ -9,15 +10,14 @@ Medidas en 1/16 de bloque: x al este, y hacia arriba desde el suelo y z al sur.
 import colorsys
 import json
 import math
+import shutil
 
 import numpy as np
 from PIL import Image
 
-from escultor import Escultura
 from generar_senales import CREMA, NEGRO, ORO, PIEDRA, RES, TINTA, Senal, ajustar, guardar, liso, pintada
-from plano_ciudad import BARRIOS
+from plano_ciudad import BARRIOS, datos
 
-MARMOL, MARINO, FILO = (236, 232, 224), (30, 42, 82), (54, 74, 134)
 CUADROS = 64
 TAU = 2 * math.pi
 
@@ -130,55 +130,32 @@ class Poste(Senal):
                 de.replace(a)
 
 
-def rotulo(nombre, x, z, fondo, tinta, color, marco=None):
-    """El nombre y, debajo, las coordenadas."""
-    donde = f"X {x}   Z {z}"
+def tono(c):
+    """Lo bastante oscuro para que se lean encima las letras blancas."""
+    luz = lambda c: sum(k * (v / 255) ** 2.2 for k, v in zip((0.2126, 0.7152, 0.0722), c))
+    while 1.05 / (luz(c) + 0.05) < 3.4:
+        c = tuple(round(v * 0.96) for v in c)
+    return c
 
+
+def rotulo(nombre, color):
+    """El nombre del sitio y, debajo, qué hacer."""
     def f(im, d, w, h, u):
-        d.rectangle([0, 0, w, h], fill=fondo)
-        d.rectangle([0, h - 3.5 * u, w, h], fill=color)
-        d.text((w / 2, (h - 3.5 * u) / 2 + 0.1 * u), nombre, fill=tinta, font=ajustar(nombre, 4.6 * u, w - 2 * u), anchor="mm")
-        d.text((w / 2, h - 1.75 * u), donde, fill=(255, 255, 255), font=ajustar(donde, 2.7 * u, w - 2 * u), anchor="mm")
-        if marco:
-            d.rectangle([0, 0, w - 1, h - 1], outline=marco, width=round(0.4 * u))
+        d.rectangle([0, 0, w, h], fill=CREMA)
+        d.rectangle([0, h - 3.4 * u, w, h], fill=tono(color))
+        d.text((w / 2, (h - 3.4 * u) / 2 + 0.1 * u), nombre, fill=TINTA, font=ajustar(nombre, 4.6 * u, w - 2 * u), anchor="mm")
+        d.text((w / 2, h - 1.72 * u), "Toca para viajar", fill=(255, 255, 255), font=ajustar("Toca para viajar", 2.5 * u, w - 2 * u), anchor="mm")
     return pintada(f, 12)
 
 
-def obelisco(nombre, x, z, barrio):
-    """Un pilar de cielo entre cuatro aristas doradas, sobre un pedestal con el nombre en las cuatro caras."""
-    s, c = Poste("obelisco"), Cielo((0, 20, 0))
-    marmol, marino, oro = liso(MARMOL, 0.04, 1.06), liso(MARINO, 0.05, 1.3), liso(ORO, 0.04, 1.3)
-    s.caja(-10, 0, -10, 10, 1.6, 10, marmol)
-    cara = rotulo(nombre, x, z, CREMA, TINTA, BARRIOS[barrio])
-    s.caja(-8.5, 1.6, -8.5, 8.5, 9.6, 8.5, marino, luz=11, north=cara, south=cara, east=cara, west=cara)
-    s.caja(-9, 9.6, -9, 9, 10.3, 9, oro)
-    s.caja(-7, 10.3, -7, 7, 11.4, 7, marino)
-    Y0, Y1, R = 11.4, 34, 5.2
-    for a in (-1, 1):
-        for b in (-1, 1):
-            p, q = sorted(((R - 0.7) * a, (R + 0.9) * a)), sorted(((R - 0.7) * b, (R + 0.9) * b))
-            s.caja(p[0], Y0, q[0], p[1], Y1, q[1], marino)
-            p, q = sorted(((R - 1.2) * a, (R - 0.7) * a)), sorted(((R - 0.1) * b, (R + 0.5) * b))
-            s.caja(p[0], Y0, q[0], p[1], Y1, q[1], oro)
-            p, q = sorted(((R - 0.1) * a, (R + 0.5) * a)), sorted(((R - 1.2) * b, (R - 0.7) * b))
-            s.caja(p[0], Y0, q[0], p[1], Y1, q[1], oro)
-    s.caja(-6.6, Y1, -6.6, 6.6, Y1 + 0.8, 6.6, oro)
-    for k, r in enumerate((5.6, 4.4, 3.2, 2.0, 0.9)):
-        s.caja(-r, Y1 + 0.8 + k, -r, r, Y1 + 1.8 + k, r, marino if k < 3 else oro)
-    c.caja(R - 1.3, Y0, Y1, "#n")
-    c.caja(R - 0.7, Y0, Y1, "#e")
-    c.caja(R - 0.05, Y0, Y1, "#g")
-    return s, c, None
-
-
-def farol(nombre, x, z, barrio):
-    """Como los indicadores de los cruces y, sobre él, un bloque de cielo que da vueltas apoyado en una esquina."""
-    s, c, m = Poste("farol"), Cielo((0, 0, 0)), Poste("farol_marco")
+def poste(clave, nombre, barrio):
+    """Como los indicadores de los cruces: pie de piedra, pilar cuadrado y el rótulo, que se lee por los dos lados."""
+    s = Poste(clave)
     negro, oro = liso(NEGRO, 0.05, 1.5), liso(ORO, 0.04, 1.3)
     s.caja(-4, 0, -4, 4, 1.4, 4, liso(PIEDRA))
     s.caja(-2.6, 1.4, -2.6, 2.6, 3.8, 2.6, negro)
     s.caja(-1.4, 3.8, -1.4, 1.4, 22, 1.4, negro)
-    cara = rotulo(nombre, x, z, CREMA, TINTA, BARRIOS[barrio])
+    cara = rotulo(nombre, BARRIOS[barrio])
     s.caja(-10.5, 11.6, -1.7, 10.5, 20.1, 1.7, negro, luz=11, north=cara, south=cara)
     s.caja(-11, 20.1, -2.2, 11, 20.8, 2.2, oro)
     s.caja(-11, 10.9, -2.2, 11, 11.6, 2.2, oro)
@@ -186,73 +163,42 @@ def farol(nombre, x, z, barrio):
     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         p, q = (sorted((1.6 * a, 2.4 * a)) if a else (-0.6, 0.6)), (sorted((1.6 * b, 2.4 * b)) if b else (-0.6, 0.6))
         s.caja(p[0], 22.9, q[0], p[1], 24.2, q[1], oro)
-    R, g = 5, 0.75
-    c.caja(R - 0.9, -R + 0.9, R - 0.9, "#n", True)
-    c.caja(R - 0.5, -R + 0.5, R - 0.5, "#e", True)
-    c.caja(R - 0.1, -R + 0.1, R - 0.1, "#g", True)
-    F = R + 0.15
+    return s
+
+
+LADO = 5  # la mitad del bloque de cielo
+
+
+def cielo():
+    c = Cielo((0, 0, 0))
+    for dentro, textura in ((0.9, "#n"), (0.5, "#e"), (0.1, "#g")):
+        c.caja(LADO - dentro, -LADO + dentro, LADO - dentro, textura, True)
+    return c
+
+
+def marco():
+    m, oro = Poste("marco"), liso(ORO, 0.04, 1.3)
+    f, g = LADO + 0.15, 0.75
     for a in (-1, 1):
         for b in (-1, 1):
-            p, q = sorted((a * F, a * (F - g))), sorted((b * F, b * (F - g)))
-            m.caja(p[0], -F, q[0], p[1], F, q[1], oro)
-            m.caja(-F + g, p[0], q[0], F - g, p[1], q[1], oro)
-            m.caja(q[0], p[0], -F + g, q[1], p[1], F - g, oro)
-    return s, c, m
-
-
-def espejo(nombre, x, z, barrio):
-    """Un óvalo en pie, del tamaño de una persona: se mira y dentro está el cielo."""
-    e = Escultura(((-12, 0, -7), (12, 42, 7)), 0.5)
-    X, Y, Z = (e.p[..., k] for k in range(3))
-    CY, RX, RY = 23.6, 9.2, 16.2
-    q = np.sqrt((X / RX) ** 2 + ((Y - CY) / RY) ** 2)
-    lejos = (q - 1) * np.where(q > 0.05, np.sqrt(X**2 + (Y - CY) ** 2) / np.maximum(q, 0.05), RX)
-    aro = np.sqrt(np.maximum(np.abs(lejos) - 0.6, 0) ** 2 + np.maximum(np.abs(Z) - 1.7, 0) ** 2) - 0.8
-    e.pon(aro.astype(np.float32), "piedra")
-    e.tinta(np.maximum(aro - 0.3, np.maximum(lejos + 0.55, np.abs(Z) - 9)).astype(np.float32), "oro")
-    e.tinta(np.maximum(aro - 0.3, np.maximum(-(lejos - 0.95), np.abs(Z) - 0.8)).astype(np.float32), "oro")
-    e.pon(e.bloque((0, 0.9, 0), (9.4, 0.9, 5.4), 0.5), "marmol")
-    e.pon(e.bloque((0, 4.6, 0), (6.6, 3.0, 2.4), 0.6), "piedra", 0.4)
-    e.pon(e.bola((0, CY + RY + 1.1, 0), (1.5, 1.9, 1.5)), "oro", 0.4)
-    for a in (-1, 1):
-        e.pon(e.bola((a * (RX + 0.9), CY, 0), (1.2, 2.6, 1.7)), "oro", 0.3)
-    from calvomatica import MARMOL as M, ORO as O
-    e.tallar(dict(piedra=dict(c=(44, 56, 98), brillo=0.4, veta=True, fino=16), marmol=M, oro=O))
-    from escultor import alrededor
-    e.aligerar(alrededor((34, 90), (5, 25, 50, 80), 16))
-    s, c = Poste("espejo"), Cielo((0, 21, 0))
-    oro = liso(ORO, 0.04, 1.3)
-    cara = rotulo(nombre, x, z, CREMA, TINTA, BARRIOS[barrio])
-    s.caja(-9.6, 1.6, -3.4, 9.6, 9.8, 3.4, liso(MARINO, 0.05, 1.3))
-    for a in (-1, 1):
-        z0, z1 = sorted((a * 3.4, a * 4.4))
-        s.caja(-10, 1.6, z0, 10, 10.1, z1, oro, luz=11, **{"south" if a > 0 else "north": cara})
-    for d, t in ((0.3, "#n"), (0.9, "#e"), (1.6, "#g")):
-        y = CY - RY + 0.2
-        while y < CY + RY - 0.2:
-            y1 = min(y + 1, CY + RY - 0.2)
-            m = ((y + y1) / 2 - CY) / RY
-            w = RX * math.sqrt(max(0, 1 - m * m))
-            if w > 0.3:
-                c.cara("south", (-w, y, d), (w, y1, d), t)
-                c.cara("north", (-w, y, -d), (w, y1, -d), t)
-            y = y1
-    return s, c, e
+            p, q = sorted((a * f, a * (f - g))), sorted((b * f, b * (f - g)))
+            m.caja(p[0], -f, q[0], p[1], f, q[1], oro)
+            m.caja(-f + g, p[0], q[0], f - g, p[1], q[1], oro)
+            m.caja(q[0], p[0], -f + g, q[1], p[1], f - g, oro)
+    return m
 
 
 def main():
+    for carpeta in ("models/item", "items", "textures/item"):
+        shutil.rmtree(RES / carpeta / "poste", ignore_errors=True)
     animada("poste/estrellas", estrellas(5, 70, 0, 1, 0), 2)
     animada("poste/estrellas_grandes", estrellas(11, 13, 6, 2, 6), 2)
     for b, c in BARRIOS.items():
         animada(f"poste/nebulosa_{b}", nebulosa(c), 4, True)
-    for n, f in (("a", obelisco), ("b", farol), ("c", espejo)):
-        s, c, m = f("Gran Cerezo", 18, -295, "norte")
-        s.escribir(f"poste/{n}", (0, 20, 0))
-        c.escribir(f"poste/{n}_cielo", "norte")
-        if isinstance(m, Poste):
-            m.escribir(f"poste/{n}_marco", (0, 0, 0))
-        elif m is not None:
-            print(m.escribir(f"poste/{n}_marco", (0, 21, 0)))
+        cielo().escribir(f"poste/cielo_{b}", b)
+    marco().escribir("poste/marco", (0, 0, 0))
+    for p in datos()["postes"]:
+        poste(p["id"], p["n"], p["barrio"]).escribir(f"poste/{p['id']}", (0, 12, 0))
 
 
 if __name__ == "__main__":

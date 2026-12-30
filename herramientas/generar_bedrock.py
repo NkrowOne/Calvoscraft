@@ -9,6 +9,7 @@
 - ruleta: la tira de tarjetas de la Calvomática, con su marco, sus luces y sus focos.
 - pieza: el regalo de Ivy y los velos de los portales.
 - obra: las entradas de las parcelas, las estatuas, las peanas y los baúles.
+- cielo: el bloque estrellado de los postes para ir de un barrio a otro.
 - avioneta: la del cartel, que da vueltas sobre la plaza.
 
 Sale todo de los modelos de Java y de calvoscraft/*.json, así que hay que ejecutarlo después de generar_ivy.py, de generar_vecinos.py
@@ -23,10 +24,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 import esculpir_juegos
+import generar_postes
 import generar_tarjetas
 import ver_bedrock
 from generar_ivy import cara as cara_ivy
 from plano_ciudad import BARRIOS
+from plano_ciudad import datos as datos_ciudad
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources/assets/calvoscraft"
@@ -128,6 +131,20 @@ def separar(c):
             if c["size"][i] == 0 and all(q in c["uv"] for q in lados):
                 c = {**c, "origin": [r(v - 0.05 * (k == i)) for k, v in enumerate(c["origin"])], "size": [0.1 if k == i else v for k, v in enumerate(c["size"])]}
     return c
+
+
+def esculpida(cubos, cristal=False):
+    """Las láminas de una escultura, un pelo más anchas: en Bedrock se ve una línea de puntos entre dos que solo se tocan. El material transparente solo dibuja la cara de delante: el cristal lleva también la de atrás."""
+    lista = []
+    for c in cubos:
+        c = {**c, "origin": [r(v - 0.05 * (t > 0)) for v, t in zip(c["origin"], c["size"])], "size": [r(t + 0.1 * (t > 0)) for t in c["size"]]}
+        lista.append(c)
+        if cristal:
+            lista += [{**c, "uv": {OPUESTA[cara]: uv}} for cara, uv in c["uv"].items()]
+    return lista
+
+
+OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) for a, b in (q, q[::-1])}
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -493,7 +510,7 @@ def avioneta():
     fuente_java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/Vida.java").read_text()
     trozos = [(m[1], *(float(q.strip().rstrip("F")) for q in m[2].split(","))) for m in re.finditer(r'new Trozo\("(\w+)", ([^)]+)\)', fuente_java)]
     assert len(trozos) == 9, trozos
-    letra, ancho, alto = letrero("CALVOS.GG", (36, 137, 199), colores["white_concrete"])
+    letra, ancho, alto = letrero("CALVOS.GG", (255, 255, 255), colores["blue_concrete"])
     im = Image.new("RGBA", (letra.width, letra.height + 8), (0, 0, 0, 0))
     im.paste(letra, (0, 8))
     lugar = {}
@@ -766,8 +783,8 @@ def obras():
     modelos += [("calvomatica/base", 4), ("calvomatica/tapa", 4), ("calvomatica/cristal", 4), ("glorieta/arcos", 4), ("glorieta/cristal", 4), ("glorieta/suelo", 14 / 3)]
     # El monumento del parque de las Artes.
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
-    # Los monolitos (ver Monolitos.java).
-    modelos += [(f"monolito/{q}", 2) for q in ("cuerpo", *BARRIOS)]
+    # Los postes para ir de un barrio a otro (ver Postes.java); lo que gira encima, en postes().
+    modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3)]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     lista, pesos = [("nada", "nada", "nada")], 0
@@ -781,7 +798,10 @@ def obras():
             cuerpo, tapa = (sum(cubos(f"baul/{q}", atlas, 1, lugar).values(), []) for q, lugar in (("cuerpo", (0, 0, 0)), ("tapa", (0, 9, 7))))
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
-            huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": sum(cubos(m, atlas, escala).values(), [])}]
+            piezas = sum(cubos(m, atlas, escala).values(), [])
+            if m.startswith(("calvomatica/", "glorieta/", "descartada/")) and m != "glorieta/suelo":
+                piezas = esculpida(piezas, m == "glorieta/cristal")
+            huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
         todos = [c for h in huesos for c in h["cubes"]]
         pesos += sum(len(c["uv"]) for c in todos)
         lejos = max(max(abs(c["origin"][i]), abs(c["origin"][i] + c["size"][i])) for c in todos for i in (0, 2))
@@ -806,17 +826,49 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     guardar(BEDROCK / "models/entity/obra.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
     cual = P("cual")
-    # Los cristales de los monolitos dan vueltas: una cada 21 segundos, como en Java.
-    vueltas = [i for i, (n, *_) in enumerate(lista) if n.startswith("monolito_") and n != "monolito_cuerpo"]
     vidrio = [n.endswith("_cristal") and not n.startswith("entrada") for n, *_ in lista]
     entidad("obra", list(dict.fromkeys(f for _, f, _ in lista)), list(dict.fromkeys(d for *_, d in lista)), {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}, "materials": {"Array.telas": [f"Material.{'vidrio' if v else 'default'}" for v in vidrio]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
         materiales={"default": "entity_alphatest", "vidrio": "entity_alphablend"},
-        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, f"{cual} >= {vueltas[0]} && {cual} <= {vueltas[-1]} ? q.life_time * 17 : {P('giro')}", 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
+        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
         scripts={"initialize": ["v.tapa = 0;"], "pre_animation": [f"v.tapa = math.lerp(v.tapa, {P('abierto')} ? -75 : 0, math.min(1, q.delta_time * 9));"], "animate": ["postura"]})
     print(len(lista) - 1, "obras,", pesos, "caras")
     return {"obras": ["nada", *(m for m, _ in modelos)]}
+
+
+def postes():
+    """El bloque de cielo de los postes: tres capas animadas, una dentro de otra, y las aristas doradas. Da una vuelta cada 21 segundos, como en Java."""
+    lado = generar_postes.LADO
+    dibujos, listas, huesos, pintores = {}, {}, [], {}
+    for capa, dentro, nombres, tics in (("nebulosa", 0.9, [f"nebulosa_{b}" for b in BARRIOS], 4), ("estrellas", 0.5, ["estrellas"], 2), ("grandes", 0.1, ["estrellas_grandes"], 2)):
+        listas[capa] = []
+        for n in nombres:
+            tira = abrir(RES / f"textures/item/poste/{n}.png")
+            cuadros = tira.height // tira.width
+            for i in range(cuadros):
+                guardar(BEDROCK / f"textures/entity/cielo/{n}_{i}.png", tira.crop((0, i * tira.width, tira.width, (i + 1) * tira.width)))
+                dibujos[f"{n}_{i}"] = f"textures/entity/cielo/{n}_{i}"
+                listas[capa].append(f"Texture.{n}_{i}")
+        m = lado - dentro
+        # Medidas de un dibujo de 64 por bloque.
+        cara = {"uv": [r((8 - m) * 4), r((8 - m) * 4)], "uv_size": [r(m * 8), r(m * 8)]}
+        huesos.append({"name": capa, "parent": "canto", "pivot": [0, 0, 0], "cubes": [{"origin": [r(-m)] * 3, "size": [r(2 * m)] * 3, "uv": {q: cara for q in ("north", "south", "east", "west", "up", "down")}}]})
+        cual = f"math.mod(math.floor(q.life_time * {20 / tics:g}), {cuadros})" + (f" + {P('cual')} * {cuadros}" if len(nombres) > 1 else "")
+        pintores[capa] = {"arrays": {"textures": {f"Array.{capa}": listas[capa]}}, "geometry": "Geometry.bloque", "materials": [{"*": "Material.default"}], "textures": [f"Array.{capa}[{cual}]"], "part_visibility": solo(capa), **brillo(1, 1)}
+    atlas = Atlas()
+    huesos.append({"name": "marco", "parent": "canto", "pivot": [0, 0, 0], "cubes": sum(cubos("poste/marco", atlas).values(), [])})
+    oro = Image.new("RGBA", (64, 64))
+    oro.paste(atlas.imagen(), (0, 0))
+    assert atlas.ancho <= 64 and atlas.alto <= 64, (atlas.ancho, atlas.alto)
+    guardar(BEDROCK / "textures/entity/cielo/marco.png", oro)
+    dibujos["marco"] = "textures/entity/cielo/marco"
+    pintores["marco"] = {"geometry": "Geometry.bloque", "materials": [{"*": "Material.default"}], "textures": ["Texture.marco"], "part_visibility": solo("marco"), **brillo(1, 0.86)}
+    # Apoyado en una esquina: primero se pone de canto y después se inclina.
+    armazon = [{"name": "giro", "pivot": [0, 0, 0]}, {"name": "inclina", "parent": "giro", "pivot": [0, 0, 0], "rotation": [35.264, 0, 0]}, {"name": "canto", "parent": "inclina", "pivot": [0, 0, 0], "rotation": [0, 0, 45]}]
+    guardar(BEDROCK / "models/entity/cielo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("cielo.bloque", 64, 64, armazon + huesos, (2, 2, 0))]})
+    entidad("cielo", ["bloque"], dibujos, pintores, animaciones={"vueltas": {"loop": True, "bones": {"giro": {"rotation": [0, "q.life_time * 17", 0]}}}}, scripts={"animate": ["vueltas"]})
+    return {"cielos": list(BARRIOS)}
 
 
 def retratos():
@@ -833,14 +885,14 @@ def retratos():
     guardar(BEDROCK / "textures/calvoscraft/ivy.png", Image.open(RAIZ / "herramientas/retrato_ivy.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "ruleta")
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta")
 
 if __name__ == "__main__":
     retratos()
     gorros()
     for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
-    datos = {**personas(), **rotulos(), **piezas(), **obras(), **ruleta()}
+    datos = {**personas(), **rotulos(), **piezas(), **obras(), **postes(), **ruleta()}
     zona()
     avioneta()
     guardar(DATOS / "bedrock.json", datos)

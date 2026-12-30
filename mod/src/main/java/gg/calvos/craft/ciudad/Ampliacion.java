@@ -413,14 +413,6 @@ final class Ampliacion {
 		return (float) Mth.smoothstep(Mth.clamp(Math.max(porX, porZ), 0.0F, 1.0F));
 	}
 
-	static int sueloDelDibujo(int x, int z) {
-		int y = Boceto.yMin();
-		while (y + 1 < Boceto.yFin() && esTerreno(Boceto.en(x, y + 1, z))) {
-			y++;
-		}
-		return y;
-	}
-
 	/** Si por encima del suelo queda el techo de un saliente. */
 	private static boolean techado(ServerLevel nivel, int x, int z, int altura) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -434,7 +426,7 @@ final class Ampliacion {
 
 	private int fundir(ServerLevel nivel, int x, int z, int altura) {
 		float natural = this.natural(x, z);
-		int dibujo = sueloDelDibujo(x, z);
+		int dibujo = Plano.SUELO; // Lo que va fuera de la muralla lo pone después Alrededores, ya sobre este terreno.
 		// Solo al final manda la altura exacta de cada columna; antes, la del conjunto.
 		int suelo = Math.round(Mth.lerp(natural, dibujo, Mth.lerp(natural * natural * natural, this.suaves[this.indice(x, z)], altura)));
 		if (Math.abs(suelo - altura) <= 1 && natural > 0.85F && !techado(nivel, x, z, altura)) {
@@ -446,15 +438,12 @@ final class Ampliacion {
 		BlockState cima = nivel.getBlockState(pos.set(x, altura, z));
 		boolean sumergido = suelo + 1 < mar && nivel.getFluidState(pos.set(x, suelo + 1, z)).is(FluidTags.WATER);
 		for (int y = Math.max(nivel.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, suelo + Boceto.yFin() - dibujo); y > suelo; y--) {
-			BlockState b = sumergido || natural > 0.7F ? AIRE : Boceto.en(x, y - suelo + dibujo, z);
-			if (b.isAir() && y < mar && nivel.getFluidState(pos.set(x, y, z)).is(FluidTags.WATER)) {
+			if (y < mar && nivel.getFluidState(pos.set(x, y, z)).is(FluidTags.WATER)) {
 				continue;
 			}
-			n += poner(nivel, pos.set(x, y, z), b);
+			n += poner(nivel, pos.set(x, y, z), AIRE);
 		}
-		BlockState encima = Boceto.en(x, dibujo, z);
-		boolean camino = !encima.is(Blocks.GRASS_BLOCK) && natural < 0.95F;
-		n += poner(nivel, pos.set(x, suelo, z), camino ? encima : sumergido ? TIERRA : natural < 0.6F || !esTerreno(cima) || cima == TIERRA || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
+		n += poner(nivel, pos.set(x, suelo, z), sumergido ? TIERRA : natural < 0.6F || !esTerreno(cima) || cima == TIERRA || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
 		for (int y = suelo - 1; y >= Math.min(altura, suelo - 3); y--) {
 			n += poner(nivel, pos.set(x, y, z), y >= suelo - 3 ? TIERRA : PIEDRA);
 		}

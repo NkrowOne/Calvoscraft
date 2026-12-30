@@ -360,8 +360,8 @@ class Escultura:
         """Los colores de un rectángulo, tal como los pide esa cara en el juego."""
         c = np.moveaxis(self.color, eje, 0)[k, i:i1, j:j1]
         if hasattr(self, "oculta"):
-            # Lo que no se ve, de un solo color: el archivo pesa mucho menos.
-            nadie = np.moveaxis(self.oculta[cara] | self._detras(self.lleno, eje, 1 if cara in ("east", "up", "south") else -1), eje, 0)[k, i:i1, j:j1]
+            # Lo que queda por dentro, de un solo color: el archivo pesa mucho menos.
+            nadie = np.moveaxis(self._detras(self.lleno, eje, 1 if cara in ("east", "up", "south") else -1), eje, 0)[k, i:i1, j:j1]
             if nadie.any():
                 c = np.where(nadie[..., None], c[~nadie].mean(0), c)
         return {

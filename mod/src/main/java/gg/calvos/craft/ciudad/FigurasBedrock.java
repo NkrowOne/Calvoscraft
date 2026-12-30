@@ -34,7 +34,7 @@ public final class FigurasBedrock {
 		void avisar(UUID jugador, UUID figura, String propiedad, float valor);
 	}
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, mueble, creeper o ruleta */
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, creeper o ruleta */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
 		public Map<String, Float> para(UUID jugador) {
 			Map<String, Float> todos = new ConcurrentHashMap<>(this.valores);
@@ -84,6 +84,11 @@ public final class FigurasBedrock {
 	/** @param modelo el de Java: entrada/arco, monumento/calva5… */
 	static int obra(String modelo) {
 		return puesto("obras", modelo);
+	}
+
+	/** @param barrio el del poste para ir de un barrio a otro */
+	static int cielo(String barrio) {
+		return puesto("cielos", barrio);
 	}
 
 	/** La tarjeta de ese premio en la hoja de la Calvomática. */

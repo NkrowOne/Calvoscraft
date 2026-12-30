@@ -44,13 +44,17 @@ PUESTOS = [("armeria", "Armería", "espada"), ("inmobiliaria", "Inmobiliaria", "
 PORTALES = (0.5, -20.5)
 # A la plaza se llega por el puente más cercano, y con ella, a las tiendas.
 BOCAS = [(0, 27), (0, -27), (26, 11), (26, -12), (-27, 11), (-27, -12)]
+# Las puertas de la muralla, por el barrio del que se sale. En cada indicador se anuncia solo la más cercana.
+SALIDAS = {"norte": [(x, -334) for x in (0, -140, 140)] + [(a, z) for a in (-214, 214) for z in (-260, -140)], "este": [(214, 0), (214, 140)], "oeste": [(-214, 0), (-214, 140)],
+           "artes": [(x, 494) for x in (0, -140, 140)] + [(a, z) for a in (-214, 214) for z in (220, 320, 420)]}
+CERCA_SALIDA = 60  # a menos pasos de una puerta, su flecha va siempre
 # Lo que sirve para orientarse: dónde se llega, qué se lee en la flecha, qué icono lleva y de qué color es.
 LUGARES = {
     "plaza": (BOCAS, "Plaza", "corona", "centro"), "tiendas": (BOCAS, "Tiendas", "bolsa", "centro"), "noria": ((-84, 58), "Noria", "noria", "oeste"), "cerezo": ((0, -262), "Gran Cerezo", "flor", "norte"),
     "japones": ((-120, -262), "Jardín japonés", "torii", "norte"), "ajedrez": ((120, -262), "Ajedrez", "ajedrez", "norte"), "auditorio": ((-160, -222), "Auditorio", "musica", "norte"),
     "invernadero": ((200, -222), "Invernadero", "hoja", "norte"), "futbol": ((-80, -182), "Fútbol", "balon", "norte"), "laberinto": ((200, -22), "Laberinto", None, "este"), "huerto": ((-200, 58), "Huerto", None, "oeste"),
     "lago_o": ((-178, 14), "Lago", "ola", "oeste"), "lago_e": ((178, 14), "Lago", "ola", "este"),
-    "salida_n": ((0, -334), "Salida", "salida", "norte"), "salida_s": ((0, 494), "Salida", "salida", "artes"), "salida_e": ((214, 0), "Salida", "salida", "este"), "salida_o": ((-214, 0), "Salida", "salida", "oeste"),
+    **{f"salida_{b}": (puertas, "Salida", "salida", b) for b, puertas in SALIDAS.items()},
     "artes": ((0, 331), "Lago", "ola", "artes"), "palacio": ((0, 384), "Palacio", "palacio", "artes"), "naranjos": ((200, 338), "Naranjos", "arbol", "artes"), "lavanda": ((-200, 338), "Lavanda", "flor", "artes"),
     "juegos": ((120, 462), "Parque infantil", "columpio", "artes"), "cancha": ((-120, 462), "Baloncesto", "canasta", "artes"),
 }
@@ -189,6 +193,7 @@ def main():
         giro = [round(math.degrees(math.atan2(b[0] - centro[0], b[1] - centro[1]))) % 360 for b in brazos]
         giro = [round(g / 90) * 90 % 360 if min(g % 90, 90 - g % 90) < 12 else g for g in giro]
         salen, lugares, junto = {}, [], set() if plaza else set(al_lado(centro))
+        salida = min((aqui[n], q) for n, (t, q, _) in enumerate(destinos) if t == "l" and q.startswith("salida"))
         for n in np.argsort(aqui):
             tipo, que, _ = destinos[n]
             toca = tipo == "p" and que in junto
@@ -199,6 +204,8 @@ def main():
                 salen.setdefault(g, []).append((tramos(que), barrio(parcelas[que[0]]), toca))
             elif tipo == "b" and (plaza or que == "artes" and 130 < centro[1] < 219 and abs(centro[0]) < 30):
                 lugares.append((aqui[n], (g, que, [("Barrio " + NOMBRES[que], None)])))
+            elif tipo == "l" and que.startswith("salida") and que != salida[1]:
+                continue
             elif tipo == "l" and (que == "plaza" or aqui[n] < (LEJOS_TIENDAS if que == "tiendas" else LEJOS_LUGAR)):
                 _, texto, icono, b = LUGARES[que]
                 lugares.append((-1 if que == "plaza" else -2 if que == "tiendas" else aqui[n] + (200 if plaza else 0), (g, b, ([("@" + icono, b)] if icono else []) + [(texto, None)])))
@@ -207,13 +214,15 @@ def main():
             l.sort(key=lambda p: not p[2])  # Antes que ninguna, las que tocan el cruce.
             numeros.append((g, l[0][1], [[t, b] for t, b, _ in sorted(l[:3], key=lambda p: int(p[0].split("-")[0]))]))
         lugares.sort(key=lambda q: q[0])
+        if not plaza and salida[0] < CERCA_SALIDA:  # En el lado de la muralla, la puerta va antes que lo que quede más lejos.
+            lugares.sort(key=lambda q: (q[0] >= 0 and q[1][2][-1][0] != "Salida", q[0]))
         abajo = [q for d, q in lugares if d < 0]
         cerca = [d for d, _ in lugares if d >= 0][:1]
         if centro[1] > 219 and cerca and cerca[0] < CERCA_LUGAR and len(abajo) + len(numeros) > 4:
             # En el barrio nuevo, junto a un parque o al lago siempre se anuncia: se quita la dirección con las parcelas más lejanas de las que no tocan el cruce.
             sobra = next((g for g in reversed(salen) if not salen[g][0][2]), None)
             numeros = [q for q in numeros if q[0] != sobra]
-        arriba = [q for d, q in lugares if d >= 0][:5 - len(abajo) - len(numeros)]
+        arriba = [q for d, q in lugares if d >= 0][:max(5 - len(abajo) - len(numeros), not plaza and salida[0] < CERCA_SALIDA)]
         # Se reparten para que dos seguidas no apunten al mismo lado.
         orden, quedan = [], arriba + numeros
         while quedan:

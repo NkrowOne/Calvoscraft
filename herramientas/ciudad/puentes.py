@@ -59,9 +59,11 @@ def puente(celda, us, va, vb, pie=None, arriba=0, flores=True):
 
     # El pretil de cada lado va por trozos: se abre donde cruzan los paseos de la orilla.
     trozos = []
+    con_pretil = {v: [u for u in us if any("stone_brick_wall" in en(u, suelo_[u][0] + j, v) for j in (0, 1, 2))] for v in (va, vb)}
     for v, fuera_v in ((va, -1), (vb, 1)):
         for u in us:
-            if any("stone_brick_wall" in en(u, suelo_[u][0] + j, v) for j in (0, 1, 2)):
+            # El del norte y el del sur de la plaza solo lo tenían en un lado.
+            if u in (con_pretil[v] or con_pretil[va + vb - v]):
                 if trozos and trozos[-1][0] == v and trozos[-1][2][-1] == u - 1:
                     trozos[-1][2].append(u)
                 else:
