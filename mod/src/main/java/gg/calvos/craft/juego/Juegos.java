@@ -88,7 +88,9 @@ public final class Juegos {
 	private static final int PAGA_JEFE = 40, PAGA_INTENTO = 10;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
 	/** Lo que se puede hacer sin salir de la partida. */
-	private static final Set<String> PERMITIDOS = Set.of("juegos", "ivy", "msg", "tell", "w", "r", "ignore", "discord", "voicechat", "audioplayer");
+	private static final Set<String> PERMITIDOS = Set.of(
+		"juegos", "ivy", "mensaje", "responder", "ignorar", "msg", "tell", "w", "r", "reply", "ignore", "discord", "voicechat", "audioplayer"
+	);
 
 	private enum Fase {
 		NADA, ESPERA, CUENTA, JUEGO, FINAL
@@ -280,6 +282,7 @@ public final class Juegos {
 	private static void entrar(ServerPlayer j, boolean compite, int i, int n) {
 		if (Obra.activa(j)) {
 			Obra.salir(j);
+			encima(j, "&fEstabas en modo creativo · Volverás en supervivencia, con tu inventario"); // En lugar de «Has recuperado tu inventario».
 		}
 		Construir.apagar(j);
 		Viajes.olvidar(j.getUUID());
