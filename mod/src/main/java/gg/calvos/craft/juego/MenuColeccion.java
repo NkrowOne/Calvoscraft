@@ -74,13 +74,23 @@ final class MenuColeccion extends Compras {
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
 
-	/** Abre un apartado por lo que se lleva puesto, si hay algo. */
+	/** Abre un apartado por lo que se lleva puesto, si hay algo; las estatuas, por la última de la que se tiene un premio, o por la más reciente. */
 	private void entrar(Apartado a) {
 		this.apartado = a;
 		this.grupo = 0;
 		this.elegida = null;
 		List<Grupo> l = a.grupos(this.jugador);
-		for (int g = 0; g < l.size() && a != Apartado.ESTATUAS; g++) {
+		if (a == Apartado.ESTATUAS) {
+			this.grupo = Math.max(0, l.size() - 1);
+			for (int g = l.size() - 1; g >= 0; g--) {
+				if (l.get(g).piezas().stream().anyMatch(Pieza::suya)) {
+					this.grupo = g;
+					return;
+				}
+			}
+			return;
+		}
+		for (int g = 0; g < l.size(); g++) {
 			for (Pieza p : l.get(g).piezas()) {
 				if (p.estado() == Estado.EN_USO) {
 					this.grupo = g;
