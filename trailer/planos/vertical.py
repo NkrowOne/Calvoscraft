@@ -133,7 +133,8 @@ v("critico", [k(0, en(6.2, 1.25, -0.8), None, 63, en(0, 1.35, -0.25)), k(0.5, en
 D = T
 v("critico2", [k(0, en(1.0, 0.75, -5.0), (0, 0, -3), 58, en(0, 1.3, 0)), k(D + COLA, en(0.8, 0.7, -5.4), (0, 0, 2), 62, en(0.05, 1.55, 0))])
 v("mazmorra", m=1.18, mira=(0.65, 0.1, 0.57))
-v("nether", m=1.1)
+d = v("nether", m=1.1)
+d["camara"][-1]["mira"][0] = round(d["camara"][-1]["mira"][0] + 2.6, 3)  # la cámara acompaña a quien vuela: sin esto se sale por la derecha
 v("end", m=1.2)
 D = 5 * T
 v("calva", [k(0, en(4.6, 1.5, 1.1), None, 62, en(0, 1.55, -0.45)), k(0.5358, en(4.4, 1.35, 0.6), None, 62, en(0, 1.65, -0.5)), k(1.15, en(4.6, 0.95, 0.2), None, 66, en(0, 1.9, -0.35)), k(D + COLA, en(4.3, 1.1, -0.9), None, 62, en(0, 1.35, -0.35))])
