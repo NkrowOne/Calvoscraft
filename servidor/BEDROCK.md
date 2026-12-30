@@ -94,6 +94,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 - La forma de un bloque no puede llegar a 22 píxeles hacia los lados ni a 30 hacia arriba, y tampoco puede estar vacía. Si se pasa, el juego no dibuja el bloque y no avisa en el servidor. El generador se queda en 21,9 y 29,9.
 - Bedrock dibuja las dos caras de una lámina, se mire por donde se mire. Dos caras en el mismo plano salen a rayas: `separar`, en `generar_bedrock.py`, las aparta una décima de píxel. Un texto que gira hacia quien lo lee lleva solo la cara de delante.
 - El color que se le pone a una entidad desde el paquete no se aplica con los materiales `entity_alphatest` y `entity_alphablend`: los colores van ya en el dibujo.
+- La chispa de la cera de serie necesita un dato que Geyser no manda y llenaba de errores el registro del jugador. `particles/wax.json` la sustituye por una nuestra; la dibuja `chispa`, en `generar_bedrock.py`.
 - Con los gráficos «Vibrant Visuals», lo que brilla necesita su `.texture_set.json`.
 - Los fallos del paquete solo se ven en el juego: Ajustes, Creador, «Activar el archivo de registro de contenido». En Windows se guarda en `%APPDATA%\Minecraft Bedrock\logs`.
 

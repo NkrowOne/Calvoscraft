@@ -863,11 +863,38 @@ def retratos():
     guardar(BEDROCK / "textures/calvoscraft/ivy.png", Image.open(RAIZ / "herramientas/retrato_ivy.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
 
 
+def chispa():
+    """La chispa de la cera, que aquí marca portales, sitios de una misión y premios.
+
+    La de serie se mueve hacia donde le diga «variable.direction» y Geyser solo le manda el color: cada chispa dejaba varios errores en el registro del jugador.
+    Esta lleva el mismo nombre, así que la sustituye, y le basta con el color."""
+    im = Image.new("RGBA", (8, 8))
+    for x, y, a in ((3, 0, 110), (3, 1, 200), (3, 2, 255), (3, 3, 255), (2, 3, 255), (1, 3, 200), (0, 3, 110), (2, 2, 120)):
+        for p in ((x, y), (7 - x, y), (x, 7 - y), (7 - x, 7 - y)):
+            im.putpixel(p, (255, 255, 255, a))
+    guardar(BEDROCK / "textures/particle/calvos_chispa.png", im)
+    tono = lambda c: f"variable.color.{c} ?? 1"
+    guardar(BEDROCK / "particles/wax.json", {"format_version": "1.10.0", "particle_effect": {
+        "description": {"identifier": "minecraft:wax_particle", "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/particle/calvos_chispa"}},
+        "components": {
+            "minecraft:emitter_rate_instant": {"num_particles": 1},
+            "minecraft:emitter_lifetime_once": {"active_time": 1},
+            "minecraft:emitter_shape_point": {"direction": ["math.random(-1, 1)", "math.random(-0.3, 1)", "math.random(-1, 1)"]},
+            "minecraft:particle_initial_speed": 0.35,
+            "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.6, 1.2)"},
+            "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 1.2},
+            "minecraft:particle_appearance_billboard": {
+                "size": ["0.09 * math.sin(180 * v.particle_age / v.particle_lifetime)"] * 2, "facing_camera_mode": "rotate_xyz",
+                "uv": {"texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8]}},
+            "minecraft:particle_appearance_tinting": {"color": [tono("r"), tono("g"), tono("b"), 1]}}}})
+
+
 FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "ruleta")
 
 if __name__ == "__main__":
     retratos()
     gorros()
+    chispa()
     for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
     datos = {**personas(), **rotulos(), **piezas(), **obras(), **ruleta()}
