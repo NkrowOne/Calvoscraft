@@ -6,6 +6,7 @@ import static gg.calvos.craft.juego.Administracion.orden;
 import static gg.calvos.craft.juego.Administracion.ventana;
 import static gg.calvos.craft.juego.Ventanas.boton;
 import static gg.calvos.craft.juego.Ventanas.campo;
+import static gg.calvos.craft.juego.Ventanas.texto;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -13,6 +14,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import gg.calvos.craft.mixin.CommandNodeAccessor;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -31,10 +33,14 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.DialogAction;
+import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -340,21 +346,24 @@ public final class Administradores {
 	static void registro(ServerPlayer j, int pagina) {
 		List<Apunte> todos = datos.registro.reversed();
 		int paginas = Math.max(1, (todos.size() + POR_PAGINA - 1) / POR_PAGINA), esta = Math.min(pagina, paginas);
-		String cuerpo = todos.isEmpty() ? "&fTodavía no hay nada apuntado."
-			: todos.stream().skip((esta - 1L) * POR_PAGINA).limit(POR_PAGINA)
-				// El texto lo escribe una persona: un «&» suyo no debe cambiar los colores.
-				.map(a -> "&7" + hace(a.cuando) + " · &e" + a.quien + "&f: " + a.que.replace('&', '＆')).collect(Collectors.joining("\n"));
+		List<List<MutableComponent>> filas = todos.stream().skip((esta - 1L) * POR_PAGINA).limit(POR_PAGINA).map(a -> List.of(
+			Texto.de("&7" + hace(a.cuando)), Ventanas.jugador(a.quien), Component.literal(a.que).withStyle(a.que.startsWith("/") ? ChatFormatting.AQUA : ChatFormatting.WHITE)
+		)).toList();
 		List<ActionButton> botones = new ArrayList<>();
 		if (esta > 1) {
-			botones.add(boton("&7Más recientes", null, 150, orden("/admin registro " + (esta - 1))));
+			botones.add(Ventanas.con(boton("Más recientes", null, 150, orden("/admin registro " + (esta - 1))), "anterior"));
 		}
 		if (esta < paginas) {
-			botones.add(boton("&7Más antiguos", null, 150, orden("/admin registro " + (esta + 1))));
+			botones.add(Ventanas.con(boton("Más antiguos", null, 150, orden("/admin registro " + (esta + 1))), "siguiente"));
 		}
 		if (botones.isEmpty()) {
-			botones.add(boton("&fActualizar", null, 150, orden("/admin registro")));
+			botones.add(boton("Actualizar", null, 150, orden("/admin registro")));
 		}
-		ventana(j, "Registro de administración", cuerpo + (paginas > 1 ? "\n\n&7Página " + esta + " de " + paginas : ""), List.of(), botones, "/admin administradores", 2);
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(todos.isEmpty() ? texto("&fTodavía no hay nada apuntado.") : Ventanas.tabla("Cuándo:92,Quién:138,Qué ha hecho", filas)));
+		Ventanas.abrir(
+			j, Marca.poner(Texto.de("&lRegistro de administración"), "seccion=calvoscraft:gorro_corona" + (paginas > 1 ? ";pagina=" + esta + "/" + paginas + ";cuantos=" + todos.size() + " anotaciones" : "")),
+			true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.con(boton("Volver", null, 100, orden("/admin administradores")), "volver"), 2
+		);
 	}
 
 	// ---- Ventanas ----

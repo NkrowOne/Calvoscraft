@@ -79,6 +79,16 @@ abstract class Partida {
 			return this == MENU || this == CREEPER;
 		}
 
+		/** Si guarda la mejor marca de quien juega sin compañía. */
+		boolean conMarca() {
+			return this == MENU;
+		}
+
+		/** Lo que mide esa marca. */
+		String medida(int n) {
+			return n + " segundos";
+		}
+
 		Partida nueva(ServerLevel nivel) {
 			return this.crear.apply(nivel);
 		}

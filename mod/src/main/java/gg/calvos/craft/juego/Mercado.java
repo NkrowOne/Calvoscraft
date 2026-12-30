@@ -348,7 +348,7 @@ public final class Mercado {
 				if (this.tactil && p == this.pestana) {
 					continue; // La pestaña en la que ya está no hace falta tocarla.
 				}
-				this.boton(9 + 3 * p.ordinal(), 3, 1, icono(icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, nota), x -> this.pasar(p, 0));
+				this.boton(9 + 3 * p.ordinal(), 3, 1, icono(icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, nota), x -> this.pasar(p, 0), 5 + 56.5 * p.ordinal(), 36, 53, 15.4);
 			}
 			switch (this.pestana) {
 				case COMPRAR -> this.escaparate();
@@ -360,7 +360,7 @@ public final class Mercado {
 				boolean nueva = suya == Misiones.Estado.DISPONIBLE;
 				ItemStack libro = icono(nueva ? Items.WRITABLE_BOOK : Items.WRITTEN_BOOK, nueva ? "&6&lCandela necesita ayuda" : "&6&lTu misión con Candela", "&7Haz clic para " + (nueva ? "saber qué pide" : "ver cómo va"));
 				libro.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, nueva);
-				this.getContainer().setItem(53, libro);
+				this.getContainer().setItem(53, marcar(libro, 53));
 				this.acciones.put(53, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)));
 			}
 			if (!this.dibujado) {
@@ -423,8 +423,8 @@ public final class Mercado {
 				this.muestra(hueco++, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
 			}
 			if (paginas > 1) {
-				this.boton(45, 2, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina - 1, paginas)));
-				this.boton(52, 2, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina + 1, paginas)));
+				this.boton(45, 2, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina - 1, paginas)), 8, 111.8, 34, 11);
+				this.boton(52, 2, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina + 1, paginas)), 134, 111.8, 34, 11);
 			}
 		}
 

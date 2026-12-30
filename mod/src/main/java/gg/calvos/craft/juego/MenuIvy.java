@@ -173,7 +173,7 @@ public final class MenuIvy {
 				this.getContainer().setItem(39, icono(Items.CLOCK, "&a" + this.recibo.pie()));
 				this.getContainer().setItem(41, icono(Items.GOLD_BLOCK, "&fTienes &e" + Parcelas.cuenta(this.jugador.getUUID()).monedas + " monedas"));
 			}
-			this.boton(46, 7, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.irse(MenuIvy::abrir));
+			this.boton(46, 7, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.irse(MenuIvy::abrir), 26, 109, 126, 14);
 		}
 
 		private void hacer(Function<ServerPlayer, String> accion) {
@@ -191,7 +191,7 @@ public final class MenuIvy {
 			this.semana();
 			boolean pendiente = Economia.pendiente(quien);
 			if (pendiente) {
-				this.boton(19, 7, 1, icono(Items.CHEST, "&6&lRecoger el regalo de hoy"), x -> this.regalo());
+				this.boton(19, 7, 1, icono(Items.CHEST, "&6&lRecoger el regalo de hoy"), x -> this.regalo(), 26, 55, 126, 14);
 			}
 			Encargos.Encargo e = Encargos.hoy();
 			boolean cobrado = Encargos.cobrado(quien);
@@ -201,7 +201,7 @@ public final class MenuIvy {
 					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que() + (this.tactil ? cobrado ? " &a✔" : " &e(" + Encargos.llevo(j) + "/" + e.cuanto() + ")" : ""), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
 					cobrado ? "&aCompletado" : "&7Progreso: &f" + Encargos.llevo(j) + "&7 de &f" + e.cuanto() + e.unidad()
 				),
-				x -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j))
+				x -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j)), 5, 77, 53, 31
 			);
 			Plano.Tamano falta = Parcelas.siguiente(quien);
 			this.boton(
@@ -210,12 +210,15 @@ public final class MenuIvy {
 					Items.GRASS_BLOCK, "&a&lMis parcelas",
 					falta == null ? "&7Ya tienes las tres parcelas" : falta.precio == 0 ? "&7La primera es gratis" : "&7Siguiente: &f" + falta.nombre + "&7, &e" + falta.precio + " monedas"
 				),
-				x -> this.irse(Ventanas::parcelas)
+				x -> this.irse(Ventanas::parcelas), 61.5, 77, 53, 31
 			);
-			this.boton(33, 3, 2, icono(Items.GOLDEN_APPLE, "&c&lCúrame", "&7Recupera vida y hambre", "&7Cada 5 minutos"), x -> this.hacer(MenuIvy::curar));
-			this.boton(45, 3, 1, icono(Items.ENDER_PEARL, "&b&lMundo salvaje", "&7Un lugar aleatorio para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar));
-			this.boton(48, 3, 1, icono(Items.IRON_SWORD, "&6&lClasificación", "&7Clasificación de combates entre jugadores"), x -> this.irse(Ventanas::calvas));
-			this.boton(51, 3, 1, icono(Items.BOOK, "&d&lAyuda", "&7Guía de opciones del servidor"), x -> this.irse(Ventanas::ayuda));
+			this.boton(33, 3, 2, icono(Items.GOLDEN_APPLE, "&c&lCúrame", "&7Recupera vida y hambre", "&7Cada 5 minutos"), x -> this.hacer(MenuIvy::curar), 118, 77, 53, 31);
+			for (int i = 0; i < 3; i++) {
+				this.icono(36 + 3 * i, new ItemStack(i == 0 ? Items.WRITABLE_BOOK : i == 1 ? Items.GRASS_BLOCK : Items.GOLDEN_APPLE));
+			}
+			this.boton(45, 3, 1, icono(Items.ENDER_PEARL, "&b&lMundo salvaje", "&7Un lugar aleatorio para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar), 5, 111, 53, 13);
+			this.boton(48, 3, 1, icono(Items.IRON_SWORD, "&6&lClasificación", "&7Clasificación de combates entre jugadores"), x -> this.irse(Ventanas::calvas), 61.5, 111, 53, 13);
+			this.boton(51, 3, 1, icono(Items.BOOK, "&d&lAyuda", "&7Guía de opciones del servidor"), x -> this.irse(Ventanas::ayuda), 118, 111, 53, 13);
 		}
 
 		/** La semana de regalos: lo cobrado, el de hoy y lo que viene. */
@@ -248,6 +251,7 @@ public final class MenuIvy {
 				);
 				this.getContainer().setItem(10 + i, this.dibujado ? con(caja, hecho ? "dia_hecho" : hoy ? "dia_hoy" : i == 6 ? "dia_gordo" : "dia_luego") : caja);
 				if (hoy) {
+					marcar(this.getContainer().getItem(10 + i), 10 + i);
 					this.acciones.put(10 + i, x -> this.regalo());
 				}
 			}

@@ -7,9 +7,9 @@ import json
 import math
 
 import numpy as np
-from PIL import Image, ImageChops, ImageFont
+from PIL import Image, ImageFont
 
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, CIELO, E, ESPACIOS, LILA, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, letra, moneda, piezas
+from generar_menu_ivy import BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TITULO, VERDE, Lienzo, moneda, piezas
 from generar_menu_misiones import DATOS, FINO, LETRAS as COMUNES, Hoja
 from retrato_ivy import Foto
 
@@ -44,19 +44,6 @@ def foto(modelo, ancho, alto, vuelta, cabeceo, unidades=60, *otros):
     return hoja
 
 
-def i_baul(l, x, y):
-    l.caja(x - 5, y - 3.8, 10, 8, 1.2, BLANCO)
-    l.caja(x - 5, y - 0.6, 10, 1, 0, ORO2)
-    l.caja(x - 1.2, y - 1.4, 2.4, 2.8, 0.6, TINTA)
-
-
-def i_entrada(l, x, y):
-    l.caja(x - 5.4, y - 4.6, 10.8, 1.8, 0.6, BLANCO)
-    for q in (-4.6, 3.2):
-        l.caja(x + q, y - 4, 1.4, 8.8, 0.4, BLANCO)
-    l.caja(x - 2.6, y - 1.8, 5.2, 2.6, 0.6, BLANCO)
-
-
 def i_titulo(l, x, y):
     l.caja(x - 5.6, y - 4.4, 11.2, 7.4, 2.4, BLANCO)
     l.forma([(x - 3.4, y + 2.4), (x - 0.2, y + 2.4), (x - 3.4, y + 5.6)], BLANCO)
@@ -64,33 +51,13 @@ def i_titulo(l, x, y):
         l.caja(x - 3.5, y + k, w, 1.1, 0.5, (124, 88, 184))
 
 
-def i_obra(l, x, y):
-    """El moái: la calva de oro, los ojos y el bigote."""
-    l.caja(x - 3.6, y - 5.4, 7.2, 9.6, 3, ORO2)
-    l.caja(x - 3.6, y - 1.8, 7.2, 6, 1, BLANCO)
-    l.caja(x - 5.2, y + 4.4, 10.4, 1.5, 0.5, BLANCO)
-    for q in (-1.7, 1.7):
-        l.disco(x + q, y - 0.4, 0.65, TINTA)
-        l.caja(x + q - 1.9, y + 1.3, 3.8, 1.3, 0.6, TINTA)
-
-
-def i_busca(l, x, y):
-    """Un cartel con una cara."""
-    l.caja(x - 4.2, y - 5.2, 8.4, 10.6, 0.8, BLANCO)
-    l.caja(x - 3, y - 4, 6, 1.2, 0, (122, 40, 32))
-    l.disco(x, y + 0.6, 2.3, (176, 74, 58))
-    l.caja(x - 2.4, y + 3.6, 4.8, 0.9, 0, (122, 40, 32))
-
-
 def inicio():
     l = Lienzo(4, 34, 168, 92)
-    for y, nombre, color, icono in zip(FILAS, ("Baúl", "Mi colección", "Estatua", "Se busca"), (ORO2, LILA, CIELO, (176, 74, 58)), (i_baul, i_titulo, i_obra, i_busca)):
+    for y, nombre in zip(FILAS, ("Baúl", "Mi colección", "Estatua", "Se busca")):
         l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
         l.caja(5, y, 166, 15.8, 5, CARTA2)
         l.caja(5.8, y + 0.8, 164.4, 14.2, 4.3, CARTA)
-        l.caja(7.4, y + 1.4, 13, 13, 3.6, color)
-        icono(l, 13.9, y + 7.9)
-        l.texto(nombre, 25, y + 10.4, 7.4, BLANCO)
+        l.texto(nombre, 28, y + 10.4, 7.4, BLANCO)
         l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
     l.caja(5, 109.4, 166, 14.6, 7.3, LINEA)
     l.caja(5.7, 110.1, 164.6, 13.2, 6.6, CARTA2)
