@@ -59,6 +59,8 @@ public final class Parcelas {
 		public long dia;
 		public int racha;
 		public int mejorRacha;
+		/** El día de su primer regalo. */
+		public long primero;
 		/** Tiradas desde el último premio dorado. */
 		public int sinOro;
 		public Set<String> auras = new TreeSet<>();

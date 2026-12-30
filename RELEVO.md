@@ -102,6 +102,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Franja protegida**: 4 chunks (64 bloques) alrededor de la muralla, que por el norte llega ahora 120 bloques más lejos. No se puede construir ni romper, salvo tumbas y fuego (`Proteccion.FRANJA`). El límite queda en x −289 y 288, z 288 por el sur y z −409 por el norte (−289 mientras no se construya el barrio norte).
 - **`/gamemode creative`** (solo administradores, también en `/admin` → Mi modo): vale en todo el servidor y se mantiene hasta que se cambie, aunque se cruce una parcela. Si se construía en una, antes se recupera el inventario. Mientras dura, el mercado no está disponible.
 - **Avisos de protección** («Esta zona es común…», «Parcela de…», «Zona protegida…»): solo al ir a colocar algo (bloques, cubos llenos, cuadros, soportes, barcas, vagonetas o huevos), y el mismo no se repite hasta pasados 5 segundos. Con la mano vacía, con una herramienta o al romper se impide sin decir nada (`Proteccion.coloca` y `Proteccion.decir`).
+- **Mods que atienden sus propios bloques** (cocina y bebidas): su aviso de Fabric llega antes que el nuestro, así que la comprobación se adelanta para los bloques de `Proteccion.deCocina`. Al añadir un mod que use `UseBlockCallback`, mirar si hay que añadir ahí los suyos. No se adelanta para todos porque sentarse en escaleras depende del orden actual.
 - **`/construir`** (solo administradores): activa y desactiva el permiso de construir y romper en cualquier lugar. Un texto en la parte superior lo recuerda y se apaga al salir del servidor (`Construir.java`). Es una barra de jefe azul, que el paquete de recursos hace transparente: no usar ese color para una barra que deba verse.
 - `/salvaje` lleva a sitios ya generados por adelantado (hasta 12 en reserva) para no dar tirones.
 
@@ -129,7 +130,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Los administradores los activan y desactivan en `/admin` → Servidor, o con `/juegos activar` y `/juegos desactivar`. `/juegos terminar` corta la partida en curso.
 
 **Globo de carga (`/globo`)**
-- Con alguien conectado, cada 45 minutos aterriza un globo en el mundo salvaje, a entre 170 y 400 bloques de la muralla, y se avisa en el chat. `/globo` pone en la línea de arriba la flecha y la distancia. Lo guardan tres saqueadores y un vindicador: el cofre no se abre hasta vencerlos. Quien lo abre primero cobra 50 monedas, dentro del máximo diario de los juegos. Despega 2 minutos después de abrirse, o a los 25 si nadie lo abre.
+- Con alguien conectado, cada 45 minutos aterriza un globo en el mundo salvaje, a entre 170 y 400 bloques de la muralla, y se avisa en el chat. `/globo` pone en la línea de arriba la flecha y la distancia. Lo guardan tres saqueadores y un vindicador: el cofre no se abre hasta vencerlos. Quien lo abre primero cobra 50 monedas, dentro del máximo diario de los juegos. En ese momento la flecha se quita a todos, estén donde estén, y el chat dice quién se la ha llevado (`Carga.queda`). Despega 2 minutos después de abrirse, o a los 25 si nadie lo abre, y entonces también se avisa.
 - Solo aterriza en un llano seco, sin construcciones ni árboles altos y donde apenas ha estado nadie. No quita ningún bloque: solo hierba y flores, que quedan apuntadas en `world/calvoscraft/globo.json` y se reponen al irse o en el arranque siguiente. Mientras está, nadie puede romper ni colocar nada junto a él.
 - Para probarlo sin esperar, arrancar el servidor con `-Dcalvoscraft.globo=1` (minutos hasta el primero).
 
@@ -275,6 +276,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Trampas ya conocidas
 
 - Las tumbas dejan una marca vacía que impedía apagar el servidor: lo arregla `TicketStorageMixin`. No lo quites al ordenar.
+- Para cargar zonas del mundo en segundo plano, usa siempre `Trozos.cargar`, nunca `addTicketAndLoadWithRadius(…).whenCompleteAsync(…, servidor)`: esa respuesta puede llegar en mitad del apagado y dejarlo colgado sin guardar. Se comprueba con `-Dcalvoscraft.caza=2`: detén el servidor un segundo después de arrancar y debe cerrarse solo.
 - EasyAuth descarta sin avisar todo paquete propio que llegue antes de entrar, salvo los de `allowed-custom-packets` (`servidor/config/EasyAuth/extended.conf`). Compara el nombre completo: un prefijo como «voicechat:» no sirve.
 - El chat de voz va por su propio puerto (UDP), donde EasyAuth no llega. `juego/Voz.java` no entrega la clave hasta iniciar sesión, y la retira con `/logout`. Sin eso, los que esperan en la azotea se oirían entre sí.
 - La obra del mapa no debe leer una zona sin cargar: el servidor entero espera al disco. `Obras.pedir` la pide antes, con sus vecinas, porque el mod Lithium mira las tolvas de al lado al cambiar un bloque del borde.

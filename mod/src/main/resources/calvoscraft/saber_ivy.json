@@ -768,7 +768,7 @@
 
 {"id": "globo", "tema": "el globo de carga",
  "preguntas": ["qué es el globo de carga", "dónde está el globo", "cuándo sale el globo", "cómo abro el cofre del globo", "hay airdrops"],
- "respuesta": "De vez en cuando aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para ver hacia dónde está. Ve con armas y armadura: lo vigilan cuatro guardias."},
+ "respuesta": "De vez en cuando aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para ver hacia dónde está. Ve con armas y armadura: tienes que vencer a los cuatro guardias para abrir el cofre, y la carga es para quien lo abra primero."},
 
 {"id": "mazmorras", "tema": "las mazmorras",
  "preguntas": ["dónde hay mazmorras", "cómo encuentro una mazmorra", "hay dungeons", "qué hay en las torres"],
