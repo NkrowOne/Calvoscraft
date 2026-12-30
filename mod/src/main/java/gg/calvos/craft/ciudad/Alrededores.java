@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -272,6 +273,7 @@ final class Alrededores {
 	/** Todo lo que no es un árbol. */
 	void dibujar() {
 		Contorno c = this.campo;
+		boolean[] roto = this.partidos();
 		this.recorrer((x, z, i) -> {
 			int y = this.suelo[i];
 			if (y == 0) {
@@ -297,7 +299,7 @@ final class Alrededores {
 			boolean fertil = pisa == Contorno.HIERBA || cima.is(Blocks.PODZOL) || cima.is(Blocks.MOSS_BLOCK) || cima.is(Blocks.SAND);
 			for (int k = 1; k <= ENSERES; k++) {
 				BlockState b = Boceto.en(x, cota + k, z);
-				if (b.isAir() || b.is(BlockTags.LOGS) || b.is(BlockTags.LEAVES) && k > 2) {
+				if (b.isAir() || b.is(BlockTags.LOGS) || b.is(BlockTags.LEAVES) && k > 2 || roto[i] && mueble(b)) {
 					continue;
 				}
 				boolean planta = b.getBlock() instanceof VegetationBlock || b.is(Blocks.SUGAR_CANE);
@@ -318,6 +320,44 @@ final class Alrededores {
 				this.plantar(pies[n], this.suelo[c.columna(pies[n], pies[n + 1])], pies[n + 1], m, pies[n + 3]);
 			}
 		}
+	}
+
+	/** Las columnas de los bancos y mesas que en una cuesta quedarían partidos, como escalones sueltos: esos no se ponen. */
+	private boolean[] partidos() {
+		Contorno c = this.campo;
+		boolean[] visto = new boolean[this.suelo.length], roto = new boolean[this.suelo.length];
+		this.recorrer((x0, z0, i0) -> {
+			if (visto[i0] || !mueble(Boceto.en(x0, cota(x0, z0) + 1, z0))) {
+				return;
+			}
+			List<int[]> piezas = new ArrayList<>(List.of(new int[] {x0, z0}));
+			visto[i0] = true;
+			boolean llano = true;
+			for (int n = 0; n < piezas.size(); n++) {
+				int x = piezas.get(n)[0], z = piezas.get(n)[1];
+				llano &= this.suelo[c.columna(x, z)] == this.suelo[i0];
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					int bx = x + d.getStepX(), bz = z + d.getStepZ();
+					if (!Boceto.cubre(bx, bz) || !mueble(Boceto.en(bx, cota(bx, bz) + 1, bz))) {
+						continue;
+					}
+					if (!c.dentro(bx, bz) || !this.dibujada(bx, bz)) {
+						llano = false; // Le falta un trozo.
+					} else if (!visto[c.columna(bx, bz)]) {
+						visto[c.columna(bx, bz)] = true;
+						piezas.add(new int[] {bx, bz});
+					}
+				}
+			}
+			if (!llano || this.suelo[i0] == 0) {
+				piezas.forEach(q -> roto[c.columna(q[0], q[1])] = true);
+			}
+		});
+		return roto;
+	}
+
+	private static boolean mueble(BlockState b) {
+		return b.is(Blocks.SPRUCE_STAIRS) || b.is(Blocks.SPRUCE_SLAB);
 	}
 
 	private void plantar(int x, int suelo, int z, Muestra m, int giro) {
