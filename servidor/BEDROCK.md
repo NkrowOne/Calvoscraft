@@ -3,6 +3,13 @@
 Lo hacen dos mods: **Geyser** (traduce entre Bedrock y Java) y **Floodgate** (comprueba la cuenta de Xbox).
 No hace falta tener Minecraft de Java ni registrarse. Los nombres de Bedrock llevan un punto delante: `.Pepe`.
 
+## Unir la cuenta de Java y la de Bedrock
+
+Cada jugador lo decide con `/vincular` (`Cuentas.java`). El código se recibe en Java y se escribe en Bedrock. Desde entonces, en las dos se usa la partida de Java, con su nombre, su skin y su rango; la de Bedrock se queda guardada y vuelve al separar las cuentas con `/vincular separar`.
+
+- Las uniones están en `calvoscraft/datos.json`, dentro del mundo. `player-link`, de Floodgate, sigue apagado y no hace falta.
+- Una cuenta unida entra con el identificador de Java, que ya no empieza por ceros. Para saber si alguien juega desde Bedrock, usa siempre `Bedrock.es(...)`, que mira la conexión.
+
 ## Qué hay que abrir
 
 Desde la versión 26.60 (octubre de 2026), Bedrock **ya no entra solo por UDP**. Hace falta el puerto 19132 en:
@@ -70,6 +77,8 @@ los móviles vuelven a preguntar si confían en el servidor.
 - `herramientas/ver_bedrock.py` tiene las funciones para dibujar un modelo de Bedrock en una imagen y revisarlo sin abrir el juego.
 
 ## Versiones
+
+Si cambias la versión de Floodgate o de EasyAuth, comprueba que `/vincular` sigue funcionando: con las cuentas unidas, desde Bedrock se entra sin contraseña, y desde Java se sigue pidiendo.
 
 Geyser 2.12.2-b1352 es la última para Java 26.3 y admite Bedrock 26.40 a 26.71. Geyser ya solo saca versiones para
 Java 26.4.1: cuando Bedrock se actualice más allá, habrá que subir el servidor de versión para que sigan entrando.

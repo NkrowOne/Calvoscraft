@@ -988,10 +988,14 @@
     </ul>
   </section>
 
-  <section class="tema solo-java">
+  <section class="tema">
     <h3>Tu cuenta</h3>
     <ul class="ordenes copiables">
-      <li><button type="button" data-copiar="/contrasena">/contrasena</button><span>Cambia la contraseña con la que entras. También sirve <i>/contraseña</i>.</span></li>
+      <li class="solo-java"><button type="button" data-copiar="/contrasena">/contrasena</button><span>Cambia la contraseña con la que entras. También sirve <i>/contraseña</i>.</span></li>
+      <!--si:bedrock-->
+      <li><button type="button" data-copiar="/vincular">/vincular</button><span>Une tu cuenta de Java y la de Bedrock para jugar en las dos con la misma partida.</span></li>
+      <li><button type="button" data-copiar="/vincular separar">/vincular separar</button><span>Vuelve a separarlas.</span></li>
+      <!--fin:bedrock-->
     </ul>
   </section>
 </article>
@@ -1029,6 +1033,10 @@
     <details class="solo-bedrock">
       <summary>¿Qué cambia respecto a la versión de ordenador?</summary>
       <p>Juegas en el mismo mundo y con las mismas personas. No tienes voz, mapa ni gestos, los menús son más sencillos y los muebles se ven como bloques normales parecidos.</p>
+    </details>
+    <details>
+      <summary>¿Puedo usar la misma partida en Java y en Bedrock?</summary>
+      <p>Sí. Entra desde Java, escribe <code>/vincular</code> y copia el código. Después, entra desde Bedrock y escribe <code>/vincular</code> seguido de ese código. En las dos usarás la partida de Java. Lo que tengas en Bedrock no se suma: si quieres conservar algo, pásalo antes a tu jugador de Java. Con <code>/vincular separar</code> recuperas la partida de Bedrock.</p>
     </details>
     <!--fin:bedrock-->
     <details class="solo-java">
