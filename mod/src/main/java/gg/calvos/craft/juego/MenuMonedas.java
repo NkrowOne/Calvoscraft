@@ -298,7 +298,7 @@ final class MenuMonedas extends Compras {
 	private void linea(int i, ItemStack icono, Consumer<ServerPlayer> accion) {
 		if (this.dibujado) {
 			this.boton(9 + 9 * i, 9, 1, icono, accion);
-			this.icono(9 + 9 * i, icono);
+			this.iconoDeLinea(9 + 9 * i, icono);
 		} else {
 			this.boton(19 + 2 * i, 1, 1, icono, accion);
 		}

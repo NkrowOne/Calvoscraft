@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -153,6 +154,15 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
+	/** El icono de una línea entera, a tres cuartos de su tamaño para que no toque los bordes: ver herramientas/generar_iconos_menu.py. */
+	protected final void iconoDeLinea(int hueco, ItemStack icono) {
+		if (this.dibujado) {
+			String cual = BuiltInRegistries.ITEM.getKey(icono.getItem()).getPath();
+			boolean hay = Botonera.class.getResource("/assets/" + CalvosCraft.ID + "/items/chico/" + cual + ".json") != null;
+			this.icono(hueco, hay ? con(icono.copy(), "chico/" + cual) : icono);
+		}
+	}
+
 	/** Dice al modpack qué casillas son el mismo botón, para que lo ilumine entero. */
 	protected static ItemStack marcar(ItemStack i, int boton, double... caja) {
 		i.set(DataComponents.ITEM_NAME, Marca.poner(i.getOrDefault(DataComponents.ITEM_NAME, Component.empty()).copy(), "boton=" + boton + "/" + Arrays.stream(caja).mapToObj(n -> String.valueOf(Math.round(n * 10))).collect(Collectors.joining("/"))));
@@ -163,6 +173,9 @@ abstract class Botonera extends ChestMenu {
 	private static double[] caja(int hueco, int ancho, int alto) {
 		int c = hueco % 9, f = hueco / 9;
 		boolean pie = f == 5;
+		if (ancho == 9 && alto == 1 && !pie) {
+			return new double[] {5, 17.2 + 18 * f, 166, 16.6};
+		}
 		double x = c == 0 ? 5 : c == 3 ? 61.5 : c == 6 && ancho == 3 ? 118 : 7.4 + 18 * c;
 		double fin = c + ancho == 9 ? 171 : c == 0 && ancho == 3 ? 58 : c == 3 && ancho == 3 ? 114.5 : 6.6 + 18 * (c + ancho);
 		return new double[] {x, pie ? 108 : 17.6 + 18 * f, fin - x, pie ? 14.6 : 18 * alto - 2.2};

@@ -23,7 +23,7 @@ LETRAS = [*LETRAS, "’"]
 GORROS = re.findall(r'gorro\(Rareza\.\w+, "(\w+)"', tarjetas.PREMIOS)
 AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None}
 #: Las cinco líneas del principio, una por fila del cofre.
-FILAS = [35.6 + 18 * n for n in range(5)]
+FILAS = [35.2 + 18 * n for n in range(5)]
 #: Donde empieza cada fila de piezas, y las dos de las grandes.
 CHICAS, GRANDES, PESTANAS = (34, 52, 70), (34, 70), 88
 #: La foto de la elegida: sitio y medida.
@@ -62,11 +62,11 @@ def renglones(cuales):
     """Cinco renglones con sitio para un objeto, un detalle, una cuenta y una barra. Sin nombre, lo escribe el juego."""
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, cuales):
-        l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
-        l.caja(5, y, 166, 15.8, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 164.4, 14.2, 4.3, CARTA)
-        l.texto(nombre, 28, y + 7.4, 6.8, BLANCO)
-        l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
+        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
+        l.caja(5, y, 166, 16.6, 5, CARTA2)
+        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
+        l.texto(nombre, 28, y + 7.3, 6.4, BLANCO)
+        l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
     return l.lista()
 
 
@@ -80,7 +80,7 @@ def barra(ancho, alto, n):
 
 
 def aviso():
-    """En la esquina del icono: hay algo que recoger."""
+    """Detrás del nombre: hay algo que recoger."""
     l = Lienzo(0, 0, 8, 8)
     l.disco(4, 4, 3.6, CARTA)
     l.disco(4, 4, 2.8, (255, 92, 92))
@@ -109,11 +109,11 @@ def logro(hecho):
 def inicio():
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, ("Títulos", "Gorros", "Auras", "Entradas", "Estatuas")):
-        l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
-        l.caja(5, y, 166, 15.8, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 164.4, 14.2, 4.3, CARTA)
-        l.texto(nombre, 28, y + 10.4, 7.4, BLANCO)
-        l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
+        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
+        l.caja(5, y, 166, 16.6, 5, CARTA2)
+        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
+        l.texto(nombre, 28, y + 10.9, 7.4, BLANCO)
+        l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
     return l.lista()
 
 
@@ -303,20 +303,20 @@ def main():
     for nombre, ancho, alto, alturas in (("chico", 18, 18, CHICAS), ("ficha", 54, 18, CHICAS), ("grande", 36, 36, GRANDES)):
         trozos[f"marco_{nombre}"] = Hoja(f"marco_{nombre}", [marco(ancho, alto, n) for n in range(6)], alturas, letras, prov, 6).letras
     trozos["pestanas"] = {str(n): Hoja(f"pestana{n}", [pestana(108 // n, q) for q in (False, True)], (PESTANAS,), letras, prov).letras[0] for n in (2, 3)}
-    trozos["barras"] = Hoja("barra", [barra(42, 3, n) for n in range(21)], [round(y + 10.4) for y in FILAS], letras, prov, 11).letras
+    trozos["barras"] = Hoja("barra", [barra(36, 3, n) for n in range(21)], [round(y + 10.8) for y in FILAS], letras, prov, 11).letras
     # Una letra del juego mide como mucho 256 píxeles: la barra larga va en dos mitades.
     enteras = [barra(126, 5, n) for n in range(21)]
     mitades = Hoja("barra_total", [b.crop((x * E, 0, (x + 63) * E, b.height)) for x in (0, 63) for b in enteras], (25,), letras, prov, 7).letras[0]
     trozos["barra"] = [[mitades[n], mitades[21 + n]] for n in range(21)]
-    trozos["avisos"] = [x[0] for x in Hoja("aviso", [aviso()], [round(y - 1.4) for y in FILAS], letras, prov).letras]
+    trozos["avisos"] = [x[0] for x in Hoja("aviso", [aviso()], [round(y + 0.8) for y in FILAS], letras, prov).letras]
     trozos["atras"] = Hoja("atras", [atras()], (18,), letras, prov).letras[0][0]
     trozos["logros"] = Hoja("logro", [logro(h) for h in (False, True)], (35, 53, 71, 89), letras, prov).letras
     fuentes = RES / "font"
     (fuentes / "coleccion_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
-        *((f"fila{i}", 6.2, y + 10.2) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.6, y + 13.4) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.6) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), ("pestana", 5.8, PESTANAS + 11.6),
-        ("nombre", 6.8, 87.6), ("nombre0", 6.4, 84.6), ("nombre1", 6.4, 91.6), ("pie", 5.8, 100.2), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
+        *((f"fila{i}", 6.2, y + 10.7) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.4, y + 7.3) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.4, y + 13.1) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), ("pestana", 5.8, PESTANAS + 11.6), ("pestana_chica", 5, PESTANAS + 11.3),
+        ("nombre", 6.8, 87.6), ("nombre_chico", 6.2, 87.4), ("nombre0", 6.4, 84.6), ("nombre1", 6.4, 91.6), ("pie", 5.8, 100.2), ("pie_chico", 5, 100), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
     ):
         (fuentes / f"coleccion_{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},
