@@ -198,7 +198,7 @@ public final class MenuIvy {
 			this.boton(
 				27, 3, 2,
 				icono(
-					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que() + (this.tactil ? cobrado ? " &a✔" : " &e(" + Encargos.llevo(j) + "/" + e.cuanto() + ")" : ""), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
+					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que(), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
 					cobrado ? "&aCompletado" : "&7Progreso: &f" + Encargos.llevo(j) + "&7 de &f" + e.cuanto() + e.unidad()
 				),
 				x -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j)), 5, 77, 53, 31
@@ -260,7 +260,7 @@ public final class MenuIvy {
 		private static String[] premios(Economia.Regalo r) {
 			List<String> l = new ArrayList<>();
 			l.add(Economia.resumen(r));
-			r.objetos().forEach(i -> l.add("&f" + i.getCount() + " × " + NOMBRES.getOrDefault(i.getItem(), "?")));
+			r.objetos().forEach(i -> l.add("&f" + i.getCount() + " " + NOMBRES.getOrDefault(i.getItem(), "?")));
 			return l.toArray(String[]::new);
 		}
 	}

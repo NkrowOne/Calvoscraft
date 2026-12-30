@@ -90,7 +90,29 @@ def dibujos():
     # Los dos objetos propios que llevan algunos botones.
     for nombre in ("tirada", "monedas"):
         Image.open(OBJETOS / f"premio_{nombre}.png").convert("RGBA").save(BEDROCK / f"textures/ui/calvos/icono_{nombre}.png", optimize=True)
+    # Los de la web y Discord, centrados en un cuadrado. La corona es blanca: en Java también se tiñe al dibujarla.
+    lista = LETRAS.parent / "gui/lista"
+    corona = Image.new("RGBA", (64, 64), (0xFF, 0xCC, 0x4D, 0))
+    corona.putalpha(Image.open(lista / "corona.png").convert("RGBA").getchannel("A"))
+    corona.save(BEDROCK / "textures/ui/calvos/icono_corona.png", optimize=True)
+    discord = Image.open(lista / "discord.png").convert("RGBA").resize((96, 73), Image.Resampling.LANCZOS)
+    fondo = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    fondo.paste(discord, (0, 11))
+    fondo.save(BEDROCK / "textures/ui/calvos/icono_discord.png", optimize=True)
+    # Bedrock no tiene un dibujo plano del escudo.
+    colores = {"H": (0xD8, 0xDC, 0xE2), "h": (0x9A, 0xA1, 0xAC), "M": (0xB0, 0x82, 0x4C), "m": (0x8C, 0x63, 0x36), "o": (0x6B, 0x49, 0x27)}
+    escudo = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, linea in enumerate(ESCUDO):
+        for x, c in enumerate(linea):
+            if c in colores:
+                escudo.putpixel((x, y), (*colores[c], 255))
+    escudo.save(BEDROCK / "textures/ui/calvos/icono_escudo.png", optimize=True)
 
+
+ESCUDO = (
+    "................", "..HHHHHHHHHHHh..", "..HMMMMMMmMMmh..", "..HMMmMMMmMMmh..", "..HMMmMMMMMMmh..", "..HMMmMHhMMomh..", "..HMMMMHhMMomh..", "..HMmMHHhhMomh..",
+    "..HMmMHHhhMmmh..", "..HMMMMHhMMmmh..", "..HMMmMMMmMmoh..", "...HMmMMMmMmh...", "...HMMMmMMmoh...", "....HMMmMmoh....", ".....HhMmhh.....", ".......hh.......",
+)
 
 UI = "textures/ui/calvos/"
 

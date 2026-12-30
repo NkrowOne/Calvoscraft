@@ -58,7 +58,17 @@ public final class Formularios {
 
 		/** Un nombre del propio Minecraft en el idioma del jugador, o null. */
 		String traducir(UUID quien, String clave);
+
+		/** PROVISIONAL, para las pruebas. */
+		void cerrar(UUID quien);
 	}
+
+	// PROVISIONAL: para recorrer los menús sin ratón. Quitar antes de la entrega.
+	record Prueba(String titulo, String texto, List<String> botones, IntConsumer pulsar, Consumer<List<String>> escribir) {
+	}
+
+	static final Map<UUID, Prueba> PRUEBAS = new HashMap<>();
+	static final java.util.Set<UUID> MUDOS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
 	record Boton(String texto, String imagen, Runnable accion) {
@@ -75,7 +85,7 @@ public final class Formularios {
 	private static final int LARGO = 42, LINEAS = 2;
 	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
-	private static final Pattern ICONO = Pattern.compile("[:;]icono=([^;]+)");
+	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
@@ -108,8 +118,6 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
 		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		IMAGENES.put("player_head", "ui/icon_steve");
-		IMAGENES.put("oak_sign", "items/sign");
-		IMAGENES.put("dark_oak_sign", "items/sign_darkoak");
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
 		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
@@ -366,7 +374,12 @@ public final class Formularios {
 				alCerrar.run();
 			}
 		});
-		if (!emisor.lista(id, titulo(j, titulo), texto, l, alContestar)) {
+		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, botones.stream().map(b -> b.texto + " [" + b.imagen + "]").toList(), alContestar, null));
+		if (!emisor.lista(id, titulo(j, titulo), texto, l, n -> {
+			if (n >= 0 || !MUDOS.remove(id)) {
+				alContestar.accept(n);
+			}
+		})) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -436,7 +449,12 @@ public final class Formularios {
 			}
 			hacer(q, b, valores);
 		});
-		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), alContestar)) {
+		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, nombres, null, alContestar));
+		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), t -> {
+			if (t != null || !MUDOS.remove(id)) {
+				alContestar.accept(t);
+			}
+		})) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -455,10 +473,10 @@ public final class Formularios {
 		if (propio != null && (propio.startsWith("calvoscraft/"))) {
 			return propio;
 		}
-		// La marca la pone Ventanas: «cc:icono=bell;…».
+		// La marca la pone Ventanas: «cc:icono=bell;…», «cc:cara=Nombre» o «cc:imagen=discord».
 		String marca = b.button().label().getStyle().getInsertion();
 		Matcher m = ICONO.matcher(marca != null ? marca : "");
-		String deJava = m.find() ? IMAGENES.get(m.group(1)) : null;
+		String deJava = !m.find() ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
 		return deJava != null ? deJava : propio;
 	}
 

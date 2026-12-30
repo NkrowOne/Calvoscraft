@@ -83,7 +83,7 @@ abstract class Compras extends Botonera {
 			}
 			return;
 		}
-		this.boton(48, 6, 1, icono(o.dibujo.equals(APAGADO) || o.dibujo.equals("seguro") ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
+		this.boton(48, 6, 1, icono(this.tactil || o.dibujo.equals(APAGADO) || o.dibujo.equals("seguro") ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
 	}
 
 	/** En Bedrock, lo de comprar o ponerse va arriba: al elegir algo, la lista vuelve al principio. */
