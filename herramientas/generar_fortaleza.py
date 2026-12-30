@@ -955,11 +955,11 @@ def fortaleza():
     suelo(o)
     muralla(o)
     garitas(o)
+    boquete(o)
     torre(o, 27.1, 24.4, 5.2, 29, 18, campanas=True)
     torre(o, -27.1, 24.4, 5.2, 27, rota=True)
     for m in (-1, 1):
         torre(o, m * 27.6, -24.8, 5.2, 34, 19)
-    boquete(o)
     homenaje(o)
     rejas = [None] + [puerta(o, g) for g in PUERTAS]
     trastos(o)
