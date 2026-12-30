@@ -76,7 +76,7 @@ public final class Descubre {
 
 	private static Lugar estatua(Monumento m) {
 		String barrio = Character.toUpperCase(m.donde().charAt(0)) + m.donde().substring(1);
-		return new Lugar(m.clave, m.el(), m.titular().length() > 13 ? m.rotulo() : m.titular(), barrio, m.terminada() ? "La levantamos entre todos." : "Haz clic en su placa para aportar monedas y conseguir premios.", BuiltInRegistries.ITEM.getKey(m.enMano).getPath(), 11, j -> Estatua.de(m).delante());
+		return new Lugar(m.clave, m.el(), m.titular().length() > 13 ? m.rotulo() : m.titular(), barrio, m.terminada() ? "Se construyó entre todos los jugadores." : "Haz clic en su placa para aportar monedas y conseguir premios.", BuiltInRegistries.ITEM.getKey(m.enMano).getPath(), 11, j -> Estatua.de(m).delante());
 	}
 
 	/** Los que existen ahora mismo. */
@@ -161,7 +161,7 @@ public final class Descubre {
 		MutableComponent t = Texto.aviso("&aHas descubierto " + l.nombre + ": &e+" + PAGA + " monedas&f. " + l.dice + " ");
 		if (quedan == 0) {
 			t.append(Texto.de("&a&lYa conoces toda la ciudad. &fTienes &duna tirada gratis &fen la Calvomática."));
-		} else if (!buscaba) {
+		} else if (Seguimiento.lugar(j) == null) {
 			t.append(Texto.boton("&a[Buscar otro lugar]", "/descubrir siguiente", quedan == 1 ? "&7Te queda uno" : "&7Te quedan " + quedan));
 		}
 		j.sendSystemMessage(t);
@@ -183,8 +183,8 @@ public final class Descubre {
 		boolean primera = sabe.isEmpty();
 		Parcelas.cambiar(j.getUUID(), c -> nuevos.forEach(l -> c.lugaresAvisados.add(l.clave)));
 		j.sendSystemMessage((nuevos.size() == 1 && !primera
-			? Texto.destacado("nuevo", "&f&lLugar nuevo en la ciudad: &e" + nuevos.getFirst().nombre + "&f. ").append(Texto.boton("&a[Llévame]", "/descubrir " + nuevos.getFirst().clave, "&7Sigue la flecha"))
-			: Texto.destacado("nuevo", "&f&lDescubre la ciudad: &fhay &e" + nuevos.size() + " lugares" + (primera ? "" : " nuevos") + " &fpor encontrar, con premio. ").append(Texto.boton("&a[Empezar]", "/descubrir", "&7Elige por dónde empezar"))));
+			? Texto.destacado("lugar", "&f&lLugar nuevo en la ciudad: &e" + nuevos.getFirst().nombre + "&f. ").append(Texto.boton("&a[Llévame]", "/descubrir " + nuevos.getFirst().clave, "&7Sigue la flecha"))
+			: Texto.destacado("lugar", "&f&lDescubre la ciudad: &fhay &e" + nuevos.size() + " lugares" + (primera ? "" : " nuevos") + " &fpor encontrar, con premio. ").append(Texto.boton("&a[Empezar]", "/descubrir", "&7Elige por dónde empezar"))));
 	}
 
 	// --- La ventana -------------------------------------------------------------------------------------------
