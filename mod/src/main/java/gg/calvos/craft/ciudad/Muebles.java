@@ -48,6 +48,7 @@ public final class Muebles {
 			for (Map.Entry<String, JsonElement> e : Boceto.json("muebles_bedrock.json").entrySet()) {
 				CON_FORMA.put(Boceto.bloque(e.getKey()), Boceto.bloque(e.getValue().getAsString()));
 			}
+			MuebleBedrock.cargar();
 		});
 		ListaMuebles.registrar();
 	}
@@ -77,7 +78,8 @@ public final class Muebles {
 			};
 			case "tsa", "polydecorations" -> {
 				BlockState conForma = CON_FORMA.get(cerrado(mueble));
-				yield conForma != null ? conForma : conFigura(mueble) ? Blocks.BARRIER.defaultBlockState() : normal(mueble);
+				// De un farol de pared, la figura es solo el soporte.
+				yield conForma != null ? conForma : conFigura(mueble) && !id.getPath().endsWith("lantern") ? MuebleBedrock.hueco(mueble) : normal(mueble);
 			}
 			default -> null;
 		};
@@ -85,7 +87,7 @@ public final class Muebles {
 
 	/** Si en Bedrock se dibuja con {@link MuebleBedrock}. */
 	static boolean conFigura(BlockState mueble) {
-		return BuiltInRegistries.BLOCK.getKey(mueble.getBlock()).getNamespace().equals("tsa") && MuebleBedrock.hay(mueble) && !CON_FORMA.containsKey(cerrado(mueble));
+		return MuebleBedrock.hay(mueble) && !CON_FORMA.containsKey(cerrado(mueble));
 	}
 
 	/** El mismo mueble como suele estar: seco y cerrado. */
@@ -96,6 +98,11 @@ public final class Muebles {
 			}
 		}
 		return mueble;
+	}
+
+	/** El mismo mueble fuera del agua. */
+	static BlockState seco(BlockState mueble) {
+		return mueble.trySetValue(BlockStateProperties.WATERLOGGED, false);
 	}
 
 	/** El bloque normal que más se parece, o null si no es un mueble. */

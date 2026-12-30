@@ -2,6 +2,7 @@ package gg.calvos.craft.ciudad;
 
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
@@ -70,7 +71,7 @@ final class ListaMuebles {
 		});
 	}
 
-	/** Los objetos, y las mesas que juntan sus patas con las de al lado: interesan todas, y no solo las que hay puestas. */
+	/** Los objetos y todo lo que puede colocar un jugador: las mesas, que juntan sus patas con las de al lado, y con «suelto» delante, lo demás. */
 	private static void sinPoner(ServerLevel nivel, ServerPlayer j, TreeSet<String> lista) {
 		for (Item objeto : BuiltInRegistries.ITEM) {
 			Identifier id = BuiltInRegistries.ITEM.getKey(objeto);
@@ -81,10 +82,13 @@ final class ListaMuebles {
 		}
 		for (Block b : BuiltInRegistries.BLOCK) {
 			Identifier id = BuiltInRegistries.BLOCK.getKey(b);
-			if (id.getNamespace().equals("polydecorations") && id.getPath().endsWith("_table") && !id.getPath().contains("carpentry")) {
+			boolean mesa = id.getNamespace().equals("polydecorations") && id.getPath().endsWith("_table") && !id.getPath().contains("carpentry");
+			if (id.getNamespace().equals("polydecorations") || id.getNamespace().equals("tsa") && b.defaultBlockState().getProperties().stream().noneMatch(p -> p.getName().equals("rotation"))) {
 				for (BlockState e : b.getStateDefinition().getPossibleStates()) {
-					if (!e.getValueOrElse(BlockStateProperties.WATERLOGGED, false)) {
-						lista.add(linea(nivel, BlockPos.ZERO, e, BlockWithElementHolder.get(e).createElementHolder(nivel, BlockPos.ZERO, e).getElements()));
+					BlockWithElementHolder con = BlockWithElementHolder.get(e);
+					ElementHolder figura = con == null || e.getValueOrElse(BlockStateProperties.WATERLOGGED, false) ? null : con.createElementHolder(nivel, BlockPos.ZERO, e);
+					if (figura != null) {
+						lista.add((mesa ? "" : "suelto\t") + linea(nivel, BlockPos.ZERO, e, figura.getElements()));
 					}
 				}
 			}
