@@ -20,7 +20,7 @@ import net.minecraft.util.Util;
  */
 public final class ListaJugadores {
 	private static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575;
-	private static final int BARRA = 0xFF6FA3D8, BARRA2 = 0xFF4C7FBA, NOCHE = 0xFF131D38, NOCHE2 = 0xFF0F172D, PIE_FONDO = 0xFF0A1022, CARTA = 0xFF1C2947, PROPIA = 0xFF24477F;
+	private static final int BARRA = 0xFF2B5C9E, BARRA2 = 0xFF1C3F75, NOCHE = 0xFF131D38, NOCHE2 = 0xFF0F172D, PIE_FONDO = 0xFF0A1022, CARTA = 0xFF1C2947, PROPIA = 0xFF24477F;
 	private static final int CABECERA = 58, PIE = 42, MARGEN = 14, AIRE = 10, HUECO = 3, FILA = 30, FILA_MINIMA = 22;
 	/** Hasta cuántos jugadores caben en una sola columna. */
 	private static final int UNA_COLUMNA = 12;
@@ -204,7 +204,7 @@ public final class ListaJugadores {
 		p.caja(x0 + 2, y + vista - 14, ancho - 14, 18, 0, NOCHE2 & 0xFFFFFF, velo2 << 24 | NOCHE2 & 0xFFFFFF, false);
 		float largo = Math.max(28, (float) vista * vista / todas), x = x0 + ancho - MARGEN / 2F - 2;
 		p.caja(x, y, 4, vista, 2, 0x26A5B4D4);
-		p.caja(x, y + (vista - largo) * bajada / tope, 4, largo, 2, 0xFF8FBBE6, BARRA2, false);
+		p.caja(x, y + (vista - largo) * bajada / tope, 4, largo, 2, 0xFF7FB0E6, 0xFF3F74BD, false);
 	}
 
 	/** El logotipo y cuántos hay; la línea de abajo enseña cuántas plazas están ocupadas. */
