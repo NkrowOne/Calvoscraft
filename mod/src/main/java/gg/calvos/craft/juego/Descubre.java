@@ -60,7 +60,7 @@ public final class Descubre {
 		new Lugar("auditorio", "el Auditorio", "Auditorio", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "jukebox", 6, j -> poste("auditorio")),
 		new Lugar("invernadero", "el Invernadero", "Invernadero", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "oak_sapling", 6, j -> poste("invernadero")),
 		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, un palacio, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
-		new Lugar("descartada", "el diseño descartado de la Calvomática", "Descartada", "En el Barrio de las Artes", "Iba a ser la Calvomática y acabó en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
+		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Iba a ser la Calvomática y acabó en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
 		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
 	);
 
