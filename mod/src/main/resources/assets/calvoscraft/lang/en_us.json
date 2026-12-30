@@ -4,6 +4,8 @@
   "calvoscraft.logo_menor": "\ue009\ue003\ue00a",
   "calvoscraft.insignia": "\ue001 ",
   "calvoscraft.corona": "\ue00f\ue010\ue003\ue011\ue003\ue012\ue013\ue00c\ue00d\ue00e",
+  "key.category.calvoscraft.calvoscraft": "CalvosCraft",
+  "key.calvoscraft.perfil": "Abrir mi perfil",
   "calvoscraft.icono.aviso": "\ue020 ",
   "calvoscraft.icono.error": "\ue021 ",
   "calvoscraft.icono.hecho": "\ue022 ",
@@ -36,9 +38,8 @@
   "calvoscraft.titulo.pelon": "\ue066 ",
   "calvoscraft.titulo.lobo": "\ue067 ",
   "calvoscraft.titulo.maquina": "\ue068 ",
+  "calvoscraft.titulo.currante": "\ue069 ",
   "calvoscraft.cara": "%s  ",
   "calvoscraft.chat.habla": "%1$s%3$s %2$s %4$s",
-  "calvoscraft.chat.privado": "%1$s%2$s \u2192 %3$s  %4$s",
-  "key.category.calvoscraft.calvoscraft": "CalvosCraft",
-  "key.calvoscraft.perfil": "Abrir mi perfil"
+  "calvoscraft.chat.privado": "%1$s%2$s \u2192 %3$s  %4$s"
 }

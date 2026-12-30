@@ -70,33 +70,34 @@ public final class Encargos {
 	private Encargos() {
 	}
 
-	private static ToIntFunction<ServerPlayer> propia(Identifier cual) {
+	static ToIntFunction<ServerPlayer> propia(Identifier cual) {
 		return j -> j.getStats().getValue(Stats.CUSTOM, cual);
 	}
 
-	private static int metros(ServerPlayer j, Identifier cual) {
+	static int metros(ServerPlayer j, Identifier cual) {
 		return j.getStats().getValue(Stats.CUSTOM, cual) / 100;
 	}
 
-	private static ToIntFunction<ServerPlayer> matados(EntityType<?> bicho) {
+	static ToIntFunction<ServerPlayer> matados(EntityType<?> bicho) {
 		return j -> j.getStats().getValue(Stats.ENTITY_KILLED, bicho);
 	}
 
-	private static int picado(ServerPlayer j, Block b) {
+	static int picado(ServerPlayer j, Block b) {
 		return j.getStats().getValue(Stats.BLOCK_MINED, b);
 	}
 
-	private static Predicate<Block> de(TagKey<Block> grupo) {
+	static Predicate<Block> de(TagKey<Block> grupo) {
 		return b -> b.defaultBlockState().is(grupo);
 	}
 
 	/** Si algún encargo consiste en picarlo. */
 	static boolean pica(Block b) {
-		return LISTA.stream().anyMatch(e -> e.pica.test(b));
+		return Semana.pica(b) || LISTA.stream().anyMatch(e -> e.pica.test(b));
 	}
 
 	/** Ha picado un bloque que había puesto un jugador: la estadística sube, pero el encargo no. */
 	static void rehecho(ServerPlayer j, Block b) {
+		Semana.rehecho(j, b);
 		if (hoy().pica.test(b)) {
 			empezar(j);
 			Parcelas.cambiar(j.getUUID(), c -> c.encargoBase++);
@@ -136,6 +137,7 @@ public final class Encargos {
 	}
 
 	public static void tick(MinecraftServer servidor) {
+		Semana.tick(servidor);
 		if (servidor.getTickCount() % CADA != 0) {
 			return;
 		}

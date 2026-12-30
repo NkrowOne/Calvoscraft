@@ -43,7 +43,7 @@ public final class IvyChat {
 		regalo diario y curas. Conoces el servidor: parcelas (/parcela) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), \
 		amigos que pueden construir en todas las parcelas de quien los añade, aunque no esté conectado (con /amigos o con un clic en el cartel de la entrada de la parcela; allí mismo se retiran), el baúl personal (/baul: 54 huecos para los objetos de supervivencia, se abre desde cualquier punto de la ciudad y no en modo creativo; no es el baúl morado), máquina de gorros y auras (/calvomatica), \
 		noria (/noria), mundo salvaje con PvP (/salvaje, /clasificacion), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos), CalvosCraft Launcher (opcional, se descarga en minecraft.calvos.gg; añade chat de voz, mapa, gestos e inicio de sesión automático) y los vecinos de la ciudad, a los que se les habla con \
-		un clic. Las monedas se ganan con el regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
+		un clic. Las monedas se ganan con el regalo diario, el encargo del día, el encargo de la semana (tres tareas que propone un vecino y cambian cada lunes; se ven en /perfil encargos y se cobran solas), las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona. \
 		Los comandos de los jugadores son solo estos, escritos así; no menciones ninguno más: /ayuda (menú con todo), /ivy (preguntarte), /discord, /parcela, /amigos, /creativo, /baul, /baul guardar, /ciudad (volver a la plaza), /salvaje, \
 		/tumba (acercarse a los objetos tras morir), /noria, /casa guardar y /casa (guardar un lugar y volver; se puede añadir un nombre), /casa lista, /casa borrar nombre, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /pagar Nombre cantidad, /mercado, /misiones, /calvomatica, /clasificacion (combates entre jugadores), /ir (ir con alguien, con botones), \
@@ -308,7 +308,7 @@ public final class IvyChat {
 			));
 		}
 		if (tiene(f, " perfil", " progreso", " pendiente", " me falta", " me queda")) {
-			return "Escribe /perfil: verás tus misiones, el encargo y el regalo de hoy, tu progreso y lo que te falta por conseguir.";
+			return "Escribe /perfil: verás tus misiones, los encargos, el regalo de hoy, tu progreso y lo que te falta por conseguir.";
 		}
 		if (tiene(f, " coleccion", " titulo", " miniatur", " complement", " cosmetic") || tiene(f, " gorro", " aura", " entrada", " portic", " premi") && tiene(f, " pon", " quit", " cambi", " usar", " activ", " donde", " mis ")) {
 			return elegir(List.of(
@@ -388,7 +388,13 @@ public final class IvyChat {
 				"La parcela mediana cuesta 3000 monedas y cada tirada de la Calvomática, 100. En /mercado encontrarás muebles, materiales y mucho más."
 			));
 		}
-		if (tiene(f, " moned", " diner", " encarg", " logro")) {
+		if (tiene(f, " encarg", " semanal", " semana ")) {
+			return elegir(List.of(
+				"Escribe /perfil encargos: ahí está el de hoy, que se cobra conmigo, y las tres tareas de la semana, que se pagan solas en cuanto las terminas.",
+				"Cada lunes un vecino propone tres tareas nuevas. Míralas en /perfil encargos: dan " + (Semana.TAREAS * Semana.PAGA + Semana.EXTRA) + " monedas si las completas todas."
+			));
+		}
+		if (tiene(f, " moned", " diner", " logro")) {
 			return elegir(List.of(
 				"Las monedas se ganan con mi regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela.",
 				"Haz clic en mí para ver el encargo de hoy. La recompensa es de " + Encargos.PAGA + " monedas. También puedes vender tus recursos en /mercado."

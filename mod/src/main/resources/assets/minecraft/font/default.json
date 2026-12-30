@@ -171,6 +171,15 @@
       "chars": [
         "\ue068"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_currante.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue069"
+      ]
     }
   ]
 }

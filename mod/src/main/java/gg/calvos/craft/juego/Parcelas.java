@@ -72,6 +72,13 @@ public final class Parcelas {
 		public int encargoBase;
 		public boolean encargoAvisado;
 		public boolean encargoCobrado;
+		/** El encargo de la semana: de qué lunes es, por dónde iba cada cuenta al empezar, un bit por tarea cobrada y las semanas completas (ver Semana). */
+		public long semana;
+		public int[] semanaBase = new int[Semana.TAREAS];
+		public int semanaHechas;
+		public int semanas;
+		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
+		public Map<String, Integer> hechos = new TreeMap<>();
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
 		public int vendido;
 		public long diaVenta;
@@ -111,6 +118,8 @@ public final class Parcelas {
 		/** Monedas que otros le han regalado en {@link #diaRecibo}. */
 		public int recibidas;
 		public long diaRecibo;
+		/** Lo que otros pagan por su derrota, o null (ver SeBusca). */
+		SeBusca.Cartel cartel;
 	}
 
 	private static final class Datos {
@@ -377,11 +386,19 @@ public final class Parcelas {
 	}
 
 	static void apuntarEnvio(UUID id, UUID para, int n) {
-		int tenia = recibidoHoy(para);
-		cambiar(para, c -> {
-			c.recibidas = tenia + n;
+		apuntarRecibido(para, n);
+		apuntarEnviado(id, n);
+	}
+
+	static void apuntarRecibido(UUID id, int n) {
+		int antes = recibidoHoy(id);
+		cambiar(id, c -> {
+			c.recibidas = antes + n;
 			c.diaRecibo = Economia.hoy();
 		});
+	}
+
+	static void apuntarEnviado(UUID id, int n) {
 		int antes = enviadoHoy(id);
 		cambiar(id, c -> {
 			c.enviadas = antes + n;
@@ -460,6 +477,11 @@ public final class Parcelas {
 	static void guardarSalaDeEspera(String version) {
 		datos.espera = version;
 		guardar();
+	}
+
+	/** A quienes se busca (ver SeBusca). */
+	static List<UUID> conCartel() {
+		return datos.cuentas.entrySet().stream().filter(e -> e.getValue().cartel != null).map(Map.Entry::getKey).toList();
 	}
 
 	public static int sumarCalva(UUID id) {

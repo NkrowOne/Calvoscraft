@@ -474,6 +474,7 @@ public final class Misiones {
 			c.mision = null;
 			c.paso = c.base = c.avance = 0;
 		});
+		Semana.sumar(j, "misiones", 1);
 		MARCHAS.remove(id);
 		vuelta.forEach(i -> Baul.entregar(j, i));
 		if (fin) {
@@ -646,6 +647,7 @@ public final class Misiones {
 			Parcelas.cambiar(j.getUUID(), c -> { });
 		}
 		Seguimiento.salir(j.getUUID());
+		Semana.salir(j.getUUID());
 	}
 
 	/** Para arreglar a mano lo que haga falta: cuántos capítulos lleva con ese vecino. */

@@ -183,7 +183,7 @@ public final class Ventanas {
 			j, "&lCómo conseguir monedas", true, DialogAction.CLOSE,
 			List.of(texto(
 				saldo(j) + "\n\n&dRegalo diario de Ivy&f: de 100 a 250 monedas, y 550 el séptimo día seguido"
-					+ "\n&dEncargo de Ivy&f: " + Encargos.PAGA + " monedas al día\n&6Misiones de los vecinos&f: de 40 a 80 monedas por capítulo"
+					+ "\n&dEncargo de Ivy&f: " + Encargos.PAGA + " monedas al día\n&dEncargo de la semana&f: " + (Semana.TAREAS * Semana.PAGA + Semana.EXTRA) + " monedas por sus tres tareas (/perfil)\n&6Misiones de los vecinos&f: de 40 a 80 monedas por capítulo"
 					+ "\n&aMercado&f: vende recursos a Candela o a otros jugadores\n&bProgresos&f: de 20 a 150 monedas por cada uno"
 			)),
 			List.of(),
@@ -374,7 +374,7 @@ public final class Ventanas {
 		abrir(
 			j, "&6&lClasificación", true, DialogAction.CLOSE,
 			List.of(texto("&7Clasificación de combates entre jugadores"), texto(s.isEmpty() ? "&fTodavía no hay combates registrados." : s.toString().strip())), List.of(),
-			List.of(boton("Cerrar", null, 120, null)), null, 1
+			List.of(boton("&eSe busca", "&7Recompensas por ganar a otros jugadores", 120, orden("/sebusca")), boton("Cerrar", null, 120, null)), null, 1
 		);
 	}
 

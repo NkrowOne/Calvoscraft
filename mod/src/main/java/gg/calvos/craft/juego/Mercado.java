@@ -236,6 +236,7 @@ public final class Mercado {
 			c.vendido = llevas + paga;
 			c.diaVenta = Economia.hoy();
 		});
+		Semana.sumar(j, "ventas", paga);
 		asentar(j);
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F);
 		return "Venta realizada: +" + paga + " monedas.";

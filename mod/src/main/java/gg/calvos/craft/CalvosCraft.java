@@ -35,6 +35,7 @@ import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Rehechos;
 import gg.calvos.craft.juego.Rotulos;
 import gg.calvos.craft.juego.Salvaje;
+import gg.calvos.craft.juego.SeBusca;
 import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
@@ -143,6 +144,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Viajes.tick(s);
 			Salvaje.tick(s);
 			Encargos.tick(s);
+			SeBusca.tick(s);
 			Misiones.tick(s);
 			Zonas.tick(s);
 			Obra.tick(s);

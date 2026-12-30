@@ -72,9 +72,17 @@ def i_obra(l, x, y):
         l.caja(x + q - 1.9, y + 1.3, 3.8, 1.3, 0.6, TINTA)
 
 
+def i_busca(l, x, y):
+    """Un cartel con una cara."""
+    l.caja(x - 4.2, y - 5.2, 8.4, 10.6, 0.8, BLANCO)
+    l.caja(x - 3, y - 4, 6, 1.2, 0, (122, 40, 32))
+    l.disco(x, y + 0.6, 2.3, (176, 74, 58))
+    l.caja(x - 2.4, y + 3.6, 4.8, 0.9, 0, (122, 40, 32))
+
+
 def inicio():
     l = Lienzo(4, 34, 168, 92)
-    for y, nombre, color, icono in zip(FILAS, ("Baúl", "Entrada", "Título", "Estatua"), (ORO2, VERDE, LILA, CIELO), (i_baul, i_entrada, i_titulo, i_obra)):
+    for y, nombre, color, icono in zip(FILAS, ("Baúl", "Mi colección", "Estatua", "Se busca"), (ORO2, LILA, CIELO, (176, 74, 58)), (i_baul, i_titulo, i_obra, i_busca)):
         l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
         l.caja(5, y, 166, 15.8, 5, CARTA2)
         l.caja(5.8, y + 0.8, 164.4, 14.2, 4.3, CARTA)

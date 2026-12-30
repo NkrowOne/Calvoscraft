@@ -28,9 +28,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
 public final class Comandos {
-	private static final int ENVIAR_AL_DIA = 500;
+	static final int ENVIAR_AL_DIA = 500;
 	/** Lo que se puede recibir de otros en un día: así no compensa juntar en una cuenta las monedas de muchas. */
-	private static final int RECIBIR_AL_DIA = 1000;
+	static final int RECIBIR_AL_DIA = 1000;
 	static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(), b);
 
 	@FunctionalInterface
@@ -119,12 +119,22 @@ public final class Comandos {
 		);
 		var perfil = literal("perfil").executes(c -> con(c, (j, x) -> MenuPerfil.abrir(j)))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
+			.then(literal("encargos").executes(c -> con(c, (j, x) -> MenuPerfil.encargos(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
 			.then(literal("coleccion").executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j))));
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
 			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))));
 		}
 		d.register(perfil);
+		d.register(
+			literal("sebusca").executes(c -> con(c, (j, x) -> MenuSeBusca.abrir(j)))
+				.then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> {
+					UUID id = pedido(j, x);
+					if (id != null) {
+						MenuSeBusca.abrir(j, id);
+					}
+				})))
+		);
 		d.register(
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))

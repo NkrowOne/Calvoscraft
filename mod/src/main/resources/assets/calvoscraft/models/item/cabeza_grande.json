@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/template_skull",
+  "display": {
+    "gui": {"rotation": [12, 22, 0], "translation": [0, 6, 0], "scale": [2.35, 2.35, 2.35]}
+  }
+}

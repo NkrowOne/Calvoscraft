@@ -61,11 +61,6 @@ final class MenuColeccion extends Compras {
 		abrir(j, a, 0, null, false);
 	}
 
-	/** Desde «Mis monedas»: al volver, se vuelve allí. */
-	static void deMonedas(ServerPlayer j, Apartado a) {
-		abrir(j, a, 0, null, true);
-	}
-
 	/** Los premios de una obra, con uno elegido o null. */
 	static void obra(ServerPlayer j, Monumento m, String elegida, boolean deMonedas) {
 		abrir(j, Apartado.ESTATUAS, Math.max(0, Monumento.anunciadas().indexOf(m)), elegida, deMonedas);
