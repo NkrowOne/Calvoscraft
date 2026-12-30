@@ -42,6 +42,8 @@ public final class Seguimiento {
 	static final int IVY = 0, PARCELA = 1, BAUL = 2, MERCADO = 3, SALVAJE = 4;
 	private static final int PASOS = 5;
 	static final int ESTRENO = 1 << PASOS;
+	/** Lo que se busca con {@code /globo}, que no es un vecino. */
+	static final String GLOBO = "globo";
 
 	/** @param sitio adónde hay que ir, o null; @param marca si conviene señalar el lugar con destellos */
 	private record Meta(String clave, String texto, Vec3 sitio, float lleno, BossEvent.BossBarColor color, boolean marca) {
@@ -72,13 +74,13 @@ public final class Seguimiento {
 	static void avisar(ServerPlayer j) {
 		Linea l = linea(j);
 		l.hasta = ahora() + RATO;
-		l.busca = null;
+		l.busca = GLOBO.equals(l.busca) ? GLOBO : null;
 	}
 
 	static void buscar(ServerPlayer j, String vecino) {
 		Linea l = linea(j);
 		l.busca = vecino;
-		l.buscaHasta = ahora() + BUSCAR;
+		l.buscaHasta = GLOBO.equals(vecino) ? Integer.MAX_VALUE : ahora() + BUSCAR;
 	}
 
 	static void salir(UUID id) {
@@ -144,6 +146,13 @@ public final class Seguimiento {
 
 	private static Meta meta(ServerPlayer j, Linea l) {
 		UUID id = j.getUUID();
+		if (GLOBO.equals(l.busca)) {
+			Vec3 sitio = Carga.donde();
+			if (sitio != null && (j.level().dimension() != Level.OVERWORLD || sitio.distanceToSqr(j.position()) > 100)) {
+				return new Meta(GLOBO, "&fGlobo de carga", j.level().dimension() == Level.OVERWORLD ? sitio : null, 1, BossEvent.BossBarColor.YELLOW, false);
+			}
+			l.busca = null;
+		}
 		if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);
 			if (sitio != null && ahora() < l.buscaHasta && Proteccion.ciudad(j) && sitio.distanceToSqr(j.position()) > 16) {
@@ -290,7 +299,7 @@ public final class Seguimiento {
 			l.clave = m.clave;
 			l.hasta = t + RATO;
 		}
-		boolean ir = m != null && m.sitio != null && Proteccion.ciudad(j);
+		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || GLOBO.equals(l.busca));
 		if (m == null || modo == NUNCA && l.busca == null || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
 			ocultar(l);
 			return;

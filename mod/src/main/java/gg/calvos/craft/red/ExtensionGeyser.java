@@ -7,11 +7,13 @@ import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.TumbaBedrock;
 import gg.calvos.craft.juego.Formularios;
+import gg.calvos.craft.juego.Musica;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.fabricmc.loader.api.FabricLoader;
 import org.geysermc.event.subscribe.Subscribe;
 import org.geysermc.geyser.api.connection.GeyserConnection;
 import org.geysermc.geyser.api.entity.custom.CustomEntityDefinition;
@@ -20,6 +22,7 @@ import org.geysermc.geyser.api.entity.property.GeyserEntityProperty;
 import org.geysermc.geyser.api.entity.property.type.GeyserFloatEntityProperty;
 import org.geysermc.geyser.api.entity.property.type.GeyserIntEntityProperty;
 import org.geysermc.geyser.api.entity.type.GeyserEntity;
+import org.geysermc.geyser.api.event.bedrock.SessionLoadResourcePacksEvent;
 import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
@@ -38,6 +41,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "mueble", "creeper", "ruleta")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
+	private MusicaGeyser musica;
 	private GeyserIntEntityProperty fase;
 	private GeyserIntEntityProperty cual;
 	/** Por el nombre de la figura y el de la propiedad. */
@@ -89,7 +93,17 @@ public final class ExtensionGeyser implements Extension {
 		FigurasBedrock.avisador = this::avisar;
 		MapaBedrock.avisador = this::mapa;
 		TumbaBedrock.cabezas = new CabezasGeyser(this.geyserApi());
+		if (FabricLoader.getInstance().isModLoaded("audioplayer")) {
+			Musica.reparto = this.musica = new MusicaGeyser(this.geyserApi());
+		}
 		Formularios.emisor = new FormulariosGeyser(this.geyserApi());
+	}
+
+	@Subscribe
+	public void canciones(SessionLoadResourcePacksEvent e) {
+		if (this.musica != null) {
+			this.musica.entra(e);
+		}
 	}
 
 	private void entera(GeyserDefineEntityPropertiesEvent e, String figura, String nombre, int hasta) {

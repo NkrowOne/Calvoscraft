@@ -18,6 +18,7 @@ import gg.calvos.craft.ciudad.Plano;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -107,6 +108,7 @@ public final class Comandos {
 					.then(argument("segundos", IntegerArgumentType.integer(0, 600)).executes(c -> reiniciar(c.getSource(), IntegerArgumentType.getInteger(c, "segundos"), true))))
 		);
 		d.register(literal("tumba").executes(c -> con(c, (j, x) -> Viajes.tumba(j))));
+		d.register(literal("globo").executes(c -> con(c, (j, x) -> Carga.guiar(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
 		d.register(
 			literal("noria")
@@ -246,9 +248,39 @@ public final class Comandos {
 						)
 				)
 		);
+		if (FabricLoader.getInstance().isModLoaded("emotecraft")) {
+			gestos(d);
+		}
+		if (FabricLoader.getInstance().isModLoaded("audioplayer")) {
+			musica(d);
+		}
 		Juegos.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
+	}
+
+	private static void gestos(CommandDispatcher<CommandSourceStack> d) {
+		var g = literal("gestos").executes(c -> con(c, (j, x) -> Gestos.abrir(j))).then(literal("parar").executes(c -> con(c, (j, x) -> Gestos.parar(j))));
+		for (Gestos.Gesto cual : Gestos.Gesto.values()) {
+			g.then(literal(cual.clave()).executes(c -> con(c, (j, x) -> Gestos.hacer(j, cual))));
+		}
+		d.register(g);
+	}
+
+	private static void musica(CommandDispatcher<CommandSourceStack> d) {
+		d.register(
+			literal("musica")
+				.executes(c -> con(c, (j, x) -> MenuMusica.abrir(j)))
+				.then(literal("mias").executes(c -> con(c, (j, x) -> MenuMusica.mias(j, 1))).then(argument("pagina", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> MenuMusica.mias(j, IntegerArgumentType.getInteger(x, "pagina"))))))
+				.then(literal("subir").executes(c -> con(c, (j, x) -> MenuMusica.subir(j))))
+				.then(literal("subida").executes(c -> con(c, (j, x) -> MenuMusica.subida(j))))
+				.then(literal("borrar").executes(c -> con(c, (j, x) -> MenuMusica.borrar(j))))
+				.then(literal("eliminar").executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j))).then(
+					argument("cancion", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j, StringArgumentType.getString(x, "cancion"), false)))
+						.then(literal("confirmar").executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j, StringArgumentType.getString(x, "cancion"), true))))
+				))
+				.then(literal("grabar").then(argument("cancion", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuMusica.grabar(j, StringArgumentType.getString(x, "cancion"))))))
+		);
 	}
 
 	static ServerLevel ciudad() {

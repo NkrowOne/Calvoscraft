@@ -7,12 +7,16 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -64,6 +68,7 @@ public final class Armeria {
 	private static final List<Existencias.Ficha> FICHAS = new ArrayList<>();
 
 	static {
+		// El cuero tiene que costar más de lo que Candela paga por el que se recupera en la tabla de cortar: hasta 7,5 monedas por pieza.
 		GENERO.put(Pestana.BASICO, List.of(
 			new Fila(Items.CAMPFIRE, "Comida y utensilios", List.of(
 				basico("pan", 10, Items.BREAD, 8), basico("manzanas", 8, Items.APPLE, 8), basico("antorchas", 8, Items.TORCH, 16), basico("pico", 8, Items.STONE_PICKAXE, 1)
@@ -72,7 +77,7 @@ public final class Armeria {
 				basico("espada", 10, Items.STONE_SWORD, 1), basico("hacha", 10, Items.STONE_AXE, 1), basico("arco", 18, Items.BOW, 1), basico("flechas", 12, Items.ARROW, 16), basico("escudo", 20, Items.SHIELD, 1)
 			)),
 			new Fila(Items.LEATHER_CHESTPLATE, "Protección de cuero", List.of(
-				basico("casco", 10, Items.LEATHER_HELMET, 1), basico("peto", 16, Items.LEATHER_CHESTPLATE, 1), basico("grebas", 14, Items.LEATHER_LEGGINGS, 1), basico("botas", 8, Items.LEATHER_BOOTS, 1),
+				basico("casco", 12, Items.LEATHER_HELMET, 1), basico("peto", 16, Items.LEATHER_CHESTPLATE, 1), basico("grebas", 14, Items.LEATHER_LEGGINGS, 1), basico("botas", 10, Items.LEATHER_BOOTS, 1),
 				articulo("conjunto", 50, 0, null, "Kit básico", cosa(Items.LEATHER_CHESTPLATE), cosa(Items.LEATHER_HELMET), cosa(Items.LEATHER_LEGGINGS), cosa(Items.LEATHER_BOOTS), cosa(Items.STONE_SWORD), cosa(Items.BREAD, 8))
 			))
 		));
@@ -103,10 +108,10 @@ public final class Armeria {
 				uno("filete", 60, 12, "ternera", Items.COOKED_BEEF, 16), uno("chuletas", 60, 12, "ternera", Items.COOKED_PORKCHOP, 16), uno("cordero", 48, 12, null, Items.COOKED_MUTTON, 16), uno("pollo", 45, 12, null, Items.COOKED_CHICKEN, 16),
 				uno("salmon", 45, 12, "pescado", Items.COOKED_SALMON, 16), uno("conejo", 40, 12, null, Items.COOKED_RABBIT, 16)
 			)),
-			new Fila(Items.GOLDEN_APPLE, "Dulces y especialidades", List.of(
+			new Fila(Items.GOLDEN_APPLE, "Dulces y especialidades", conPlatos(List.of(
 				uno("galletas", 25, 12, "trigo", Items.COOKIE, 16), uno("tarta_calabaza", 45, 10, "trigo", Items.PUMPKIN_PIE, 8), uno("tarta", 40, 8, "trigo", Items.CAKE, 1), uno("zanahorias_oro", 90, 8, "oro", Items.GOLDEN_CARROT, 16),
 				uno("manzanas_oro", 120, 6, "oro", Items.GOLDEN_APPLE, 2)
-			)),
+			), plato("hamburguesa", 50, 10, "ternera", "hamburger", 8), plato("pasta", 55, 10, "ternera", "pasta_with_meatballs", 8), plato("galletas_miel", 30, 12, "trigo", "honey_cookie", 16))),
 			new Fila(Items.BREWING_STAND, "Pociones", List.of(
 				pocion("curacion", 60, 8, Items.POTION, Potions.STRONG_HEALING), pocion("curacion_lanzar", 75, 6, Items.SPLASH_POTION, Potions.STRONG_HEALING), pocion("regeneracion", 65, 6, Items.POTION, Potions.REGENERATION),
 				pocion("fuerza", 70, 6, Items.POTION, Potions.STRENGTH), pocion("velocidad", 45, 8, Items.POTION, Potions.SWIFTNESS), pocion("fuego", 50, 8, Items.POTION, Potions.LONG_FIRE_RESISTANCE),
@@ -143,6 +148,16 @@ public final class Armeria {
 
 	private static Articulo pocion(String id, int precio, int tope, Item frasco, Holder<Potion> cual) {
 		return articulo(id, precio, tope, null, null, () -> PotionContents.createItemStack(frasco, cual));
+	}
+
+	/** Un plato del mod de cocina (Farmer's Delight), o null si no está instalado. */
+	private static Articulo plato(String id, int precio, int tope, String material, String cual, int cuantos) {
+		Identifier clave = Identifier.fromNamespaceAndPath("farmersdelight", cual);
+		return BuiltInRegistries.ITEM.containsKey(clave) ? uno(id, precio, tope, material, BuiltInRegistries.ITEM.getValue(clave), cuantos) : null;
+	}
+
+	private static List<Articulo> conPlatos(List<Articulo> l, Articulo... platos) {
+		return Stream.concat(l.stream(), Arrays.stream(platos).filter(Objects::nonNull)).toList();
 	}
 
 	/** Candela acaba de comprar ese lote: su metal o su género llega aquí. */

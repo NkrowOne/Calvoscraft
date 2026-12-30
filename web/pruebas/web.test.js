@@ -176,7 +176,7 @@ test('guía: los comandos que explica son los que tienen los jugadores', { skip:
   const lista = ORDENES.match(/String nombre : new String\[\] \{([\s\S]*?)\}/)[1];
   const visibles = new Set([...lista.matchAll(/"([^"]+)"/g), ...ORDENES.matchAll(/VISIBLES\.put\("([^"]+)"/g)].map((m) => m[1]));
   const html = await (await fetch(url + '/ayuda')).text();
-  for (const [, comando] of html.matchAll(/(?:data-copiar="|<code>)\/(\w+)/g)) assert.ok(visibles.has(comando), '/' + comando);
+  for (const [, comando] of html.matchAll(/(?:data-copiar="|<code>)\/([\p{L}\d]+)/gu)) assert.ok(visibles.has(comando), '/' + comando);
 });
 
 test('créditos: están todos los mods, con su autor y su página, y se llega desde la portada y la guía', async () => {

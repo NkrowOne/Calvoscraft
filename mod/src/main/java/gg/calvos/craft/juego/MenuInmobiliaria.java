@@ -244,7 +244,7 @@ public final class MenuInmobiliaria extends Compras {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lInmobiliaria &8· &0" + Texto.numero(this.saldo()) + " monedas");
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, "Inmobiliaria", CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, "venta", "Inmobiliaria", frase);
 		if (this.elegida != null) {
 			this.ficha(t, this.elegida);
 		} else {

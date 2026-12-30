@@ -9,6 +9,7 @@ import gg.calvos.craft.juego.Coleccion.Estado;
 import gg.calvos.craft.juego.Coleccion.Grupo;
 import gg.calvos.craft.juego.Coleccion.Pieza;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -241,7 +242,9 @@ final class MenuColeccion extends Compras {
 		if (!dibujado) {
 			return Texto.de("&0&l" + (this.apartado == null ? "Mi colección" : this.apartado.nombre + (this.grupos.size() > 1 ? " &8· &0" + this.grupos.get(this.grupo).nombre() : "")));
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.apartado == null ? "Mi colección" : this.apartado.nombre, CLARO));
+		MutableComponent t = MenuMisiones.cabecera(
+			this.jugador, this.apartado == null ? "coleccion" : this.apartado.name().toLowerCase(Locale.ROOT), this.apartado == null ? "Mi colección" : this.apartado.nombre, frase
+		);
 		if (this.apartado == null) {
 			t.append(LAMINA.pieza(LAMINA.datos.get("inicio").getAsString())).append(MenuPerfil.atras(151));
 			for (Apartado a : Apartado.values()) {

@@ -10,12 +10,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 
-/** Las subidas por dirección, desde el disco del servidor o por su web quedan para los administradores. Los jugadores usan Filebin. */
+/** Las subidas de AudioPlayer quedan para los administradores. Los jugadores usan /musica, que aplica los límites de Canciones. */
 @Pseudo
 @Mixin(targets = "de.maxhenkel.audioplayer.permission.AudioPlayerPermissionManager", remap = false)
 abstract class AudioPlayerPermissionManagerMixin {
 	@Unique
-	private static final Set<String> CALVOSCRAFT$RESERVADAS = Set.of("audioplayer:upload.url", "audioplayer:upload.serverfile", "audioplayer:upload.web");
+	private static final Set<String> CALVOSCRAFT$RESERVADAS = Set.of("audioplayer:upload.filebin", "audioplayer:upload.url", "audioplayer:upload.serverfile", "audioplayer:upload.web");
 
 	@WrapMethod(method = "hasPermission(Lnet/minecraft/commands/CommandSourceStack;Ljava/lang/String;)Z")
 	private boolean calvoscraft$reservadas(CommandSourceStack quien, String permiso, Operation<Boolean> original) {

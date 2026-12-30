@@ -184,7 +184,7 @@ final class MenuMonedas extends Compras {
 			// El nombre de la obra no deja sitio para el saldo, que va en su icono.
 			return Texto.de("&0&l" + this.nombre() + (this.pantalla == Pantalla.OBRA ? "" : " &8· &0" + Texto.numero(this.saldo()) + " monedas"));
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, this.pantalla == Pantalla.BAUL ? "baul" : this.pantalla == Pantalla.OBRA ? "estatuas" : "monedas", this.nombre(), frase);
 		if (this.pantalla == Pantalla.INICIO) {
 			t.append(LAMINA.pieza(arte("inicio")));
 			for (int i = 0; i < 4; i++) {

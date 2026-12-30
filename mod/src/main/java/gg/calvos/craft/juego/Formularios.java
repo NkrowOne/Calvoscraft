@@ -117,6 +117,9 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_gorros.json", IMAGENES);
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
 		leer("/calvoscraft/iconos_obras.json", IMAGENES);
+		for (String disco : List.of("cat", "blocks", "otherside", "far", "mall", "chirp")) {
+			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
+		}
 		IMAGENES.put("player_head", "ui/icon_steve");
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
