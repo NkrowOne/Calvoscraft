@@ -141,6 +141,7 @@ public final class Comandos {
 		d.register(
 			literal("monedas")
 				.executes(c -> con(c, (j, x) -> MenuMonedas.abrir(j)))
+				.then(literal("ganar").executes(c -> con(c, (j, x) -> Ventanas.ganar(j))))
 				.then(literal("estatua").executes(c -> con(c, (j, x) -> MenuMonedas.obra(j, Monumento.ultima()))))
 				.then(literal("premios").executes(c -> con(c, (j, x) -> MenuColeccion.obra(j, Monumento.actual(), null, false))))
 				.then(

@@ -1141,6 +1141,8 @@ public final class Juegos {
 				.executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.abrir(j)))
 				.then(literal("participar").executes(c -> Comandos.con(c, (j, x) -> participar(j))))
 				.then(literal("salir").executes(c -> Comandos.con(c, (j, x) -> dejar(j))))
+				.then(literal("clasificacion").executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.clasificacion(j))))
+				.then(literal("eventos").executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.eventos(j))))
 				.then(literal("titulo").executes(c -> Comandos.con(c, (j, x) -> encima(j, Marcador.titulo(j.getUUID()) ? "&fLlevas puesto el título &dMáquina" : "&fEl título &dMáquina &fes de quien gana la semana"))))
 				.then(
 					literal("convocar").then(

@@ -7,6 +7,7 @@ import gg.calvos.craft.mixin.EditBoxAccessor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -298,6 +299,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 		boolean tarjetas = this.columnas() > 1 && this.sueltos().stream().anyMatch(Boton::conDibujo);
 		boolean datos = this.datos.common().body().stream().anyMatch(b -> b instanceof PlainMessage m && (Marca.leer(m.contents()).containsKey("tabla") || Marca.leer(m.contents()).containsKey("cifras")));
+		if (this.datos.common().body().stream().anyMatch(b -> b instanceof PlainMessage m && Marca.leer(m.contents()).containsKey("podio"))) {
+			return Math.min(p.ancho - 32, 560);
+		}
 		return Math.min(p.ancho - 32, this.columnas() > 2 && tarjetas ? 800 : tarjetas || datos || this.sueltos().size() > 8 ? 640 : 480);
 	}
 
@@ -453,8 +457,14 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			if (b instanceof PlainMessage m) {
 				Map<String, String> q = Marca.leer(m.contents());
 				List<Pieza> l = q.containsKey("despues") ? despues : todo;
-				if (q.containsKey("tabla")) {
-					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho));
+				if (q.containsKey("podio")) {
+					List<Component> filas = hijos(m.contents(), "fila");
+					l.add(new Podio(filas.stream().limit(3).map(f -> hijos(f, "celda").stream().map(VentanaPropia::plano).toList()).toList(), q.get("tabla").substring(q.get("tabla").lastIndexOf(',') + 1).toLowerCase(Locale.ROOT)));
+					if (filas.size() > 3) {
+						l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 3));
+					}
+				} else if (q.containsKey("tabla")) {
+					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 0));
 				} else if (q.containsKey("cifras")) {
 					l.add(new Cifras(hijos(m.contents(), "cifra")));
 				} else if (q.containsKey("apartado")) {
@@ -475,10 +485,17 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.casillas.forEach(todo::add);
 		if (this.agrupada()) {
 			todo.add(new Grupos(this.sueltos(), ancho));
-		} else if (!this.sueltos().isEmpty()) {
-			todo.add(new Rejilla(p, this.sueltos(), this.columnas(), ancho));
+			todo.addAll(despues);
+			return todo;
+		}
+		List<Boton> primeros = this.sueltos().stream().filter(b -> !b.marcas.containsKey("discreto")).toList(), otros = this.sueltos().stream().filter(b -> b.marcas.containsKey("discreto")).toList();
+		if (!primeros.isEmpty()) {
+			todo.add(new Rejilla(p, primeros, this.columnas(), ancho));
 		}
 		todo.addAll(despues);
+		if (!otros.isEmpty()) {
+			todo.add(new Discretos(otros));
+		}
 		return todo;
 	}
 
@@ -825,6 +842,43 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
+	/** Los tres primeros, con su cara encima de su cajón. */
+	private record Podio(List<List<String>> puestos, String que) implements Pieza {
+		private static final int CAJON = 150, ALTO = 196;
+		private static final int[][] COLORES = {{0xFFFFCC4D, 0xFFC98A24}, {0xFFAEBDDB, 0xFF667799}, {0xFFD6945F, 0xFF8D5630}};
+		private static final int[] SUBE = {70, 52, 36}, CARA = {56, 44, 44};
+
+		@Override
+		public float alto() {
+			return ALTO;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			p.caja(x, y, w, ALTO, 9, HUNDIDA);
+			float cada = Math.min(CAJON, (w - 32) / 3), suelo = y + ALTO;
+			for (int i = 0; i < 3; i++) {
+				float cx = x + w / 2 + (i == 0 ? 0 : i == 1 ? -1 : 1) * (cada + 6), techo = suelo - SUBE[i];
+				p.caja(cx - cada / 2, techo, cada, SUBE[i], 8, COLORES[i][0], COLORES[i][1], false);
+				p.caja(cx - cada / 2, suelo - 9, cada, 9, 0, COLORES[i][1]);
+				String n = String.valueOf(i + 1);
+				p.texto("gruesa_18", n, cx - p.mide("gruesa_18", n) / 2F, techo + SUBE[i] / 2F + 6, 0xFFFFFFFF);
+				if (i >= this.puestos.size()) {
+					p.texto("fina_12", "Libre", cx - p.mide("fina_12", "Libre") / 2F, techo - 12, APAGADO);
+					continue;
+				}
+				String quien = p.recortar("gruesa_13", this.puestos.get(i).get(1), cada), van = this.puestos.get(i).get(2);
+				van += " " + (van.equals("1") ? this.que.substring(0, this.que.length() - 1) : this.que);
+				p.texto("fina_12", van, cx - p.mide("fina_12", van) / 2F, techo - 9, ORO);
+				p.texto("gruesa_13", quien, cx - p.mide("gruesa_13", quien) / 2F, techo - 25, BLANCO);
+				p.cara(piel(this.puestos.get(i).get(1)), true, cx - CARA[i] / 2F, techo - 42 - CARA[i], CARA[i], 8, HUNDIDA);
+				if (i == 0) {
+					p.imagen("corona", cx - 13, techo - 42 - CARA[i] - 20, 26, 26, ORO);
+				}
+			}
+		}
+	}
+
 	private final class Tabla implements Pieza {
 		private static final int FILA = 26, CABEZA = 24;
 		private final String[] columnas;
@@ -832,7 +886,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		private final List<List<Component>> filas = new ArrayList<>();
 
 		/** Cada columna es «nombre:ancho»; sin ancho, ocupa el resto. */
-		Tabla(Pintor p, Component c, String[] que, float ancho) {
+		Tabla(Pintor p, Component c, String[] que, float ancho, int desde) {
 			this.columnas = new String[que.length];
 			this.sitios = new float[que.length + 1];
 			this.sitios[0] = 12;
@@ -841,7 +895,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				this.columnas[i] = q[0];
 				this.sitios[i + 1] = q.length > 1 ? this.sitios[i] + Integer.parseInt(q[1]) : ancho - 12;
 			}
-			for (Component f : hijos(c, "fila")) {
+			for (Component f : hijos(c, "fila").stream().skip(desde).toList()) {
 				this.filas.add(hijos(f, "celda"));
 			}
 		}
@@ -933,11 +987,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			boolean enteras = this.dibujos && todos.size() <= 9 && todos.stream().anyMatch(b -> b.ayuda != null && b.ayuda.contains("\n"));
 			int lineas = 1;
 			for (Boton b : todos) {
-				b.lineas = !enteras || b.ayuda == null ? null : b.partir(p, (ancho - AIRE * (columnas - 1)) / columnas - 72);
+				b.lineas = !enteras || b.ayuda == null ? null : b.partir(p, (ancho - AIRE * (columnas - 1)) / columnas - (b.marcas.containsKey("figura") ? 100 : 72));
 				lineas = b.lineas == null ? lineas : Math.max(lineas, b.lineas.size());
 			}
+			boolean figuras = todos.stream().anyMatch(b -> b.marcas.containsKey("figura"));
 			this.discreto = todos.size() == 1 && todos.getFirst().soloCierra;
-			this.alto = this.discreto ? 30 : this.dibujos ? 38 + 12 * lineas : todos.stream().anyMatch(b -> b.ayuda != null) ? 46 : 36;
+			this.alto = this.discreto ? 30 : this.dibujos ? Math.max(figuras ? 84 : 0, 38 + 12 * lineas) : todos.stream().anyMatch(b -> b.ayuda != null) ? 46 : 36;
 		}
 
 		@Override
@@ -971,7 +1026,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	/** Muchas opciones: arriba, en grande, las principales; en medio, una columna por tema, y abajo, discretas, las que casi no se usan. */
 	private final class Grupos implements Pieza {
-		private static final int AIRE = 8, GRANDE = 50, TITULO = 34, LINEA = 38, BORDE = 6, PEQUENO = 32, MINIMO = 150;
+		private static final int AIRE = 8, GRANDE = 50, TITULO = 34, LINEA = 38, BORDE = 6, MINIMO = 150;
 		private final List<Boton> grandes = new ArrayList<>(), pequenos = new ArrayList<>();
 		private final Map<String, List<Boton>> temas = new LinkedHashMap<>();
 		private final int columnas;
@@ -1001,7 +1056,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public float alto() {
-			return (this.grandes.isEmpty() ? 0 : GRANDE + AIRE) + this.filas().stream().mapToInt(f -> alto(f) + AIRE).sum() + (this.pequenos.isEmpty() ? 0 : PEQUENO + AIRE) - AIRE;
+			return (this.grandes.isEmpty() ? 0 : GRANDE + AIRE) + this.filas().stream().mapToInt(f -> alto(f) + AIRE).sum() + (this.pequenos.isEmpty() ? 0 : Discretos.ALTO + AIRE) - AIRE;
 		}
 
 		@Override
@@ -1032,12 +1087,32 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				y += alto(fila) + AIRE;
 			}
 			if (!this.pequenos.isEmpty()) {
-				float corto = (w - AIRE * (this.pequenos.size() - 1)) / this.pequenos.size(), bx = x;
-				for (Boton b : this.pequenos) {
-					VentanaPropia.this.colocar(b, bx, y, corto, PEQUENO);
-					b.pequeno(p, bx, y, corto, PEQUENO);
-					bx += corto + AIRE;
-				}
+				new Discretos(this.pequenos).pintar(p, x, y, w);
+			}
+		}
+	}
+
+	/** Los secundarios, en una fila aparte. */
+	private final class Discretos implements Pieza {
+		private static final int AIRE = 8, ALTO = 32;
+		private final List<Boton> todos;
+
+		Discretos(List<Boton> todos) {
+			this.todos = todos;
+		}
+
+		@Override
+		public float alto() {
+			return ALTO;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			float cada = (w - AIRE * (this.todos.size() - 1)) / this.todos.size();
+			for (Boton b : this.todos) {
+				VentanaPropia.this.colocar(b, x, y, cada, ALTO);
+				b.pequeno(p, x, y, cada, ALTO);
+				x += cada + AIRE;
 			}
 		}
 	}
@@ -1101,9 +1176,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			if (s > .02F) {
 				p.borde(x, y, w, h, 9, 1.5F, ARGB.color(Math.round(255 * s), this.peligro ? CORAL : BARRA));
 			}
-			boolean dibujo = this.conDibujo();
-			float tx = x + (dibujo ? 54 : 12), cabe = w - (dibujo ? 80 : 24) - (this.quitar ? 20 : 0);
-			if (this.marcas.containsKey("cara")) {
+			boolean dibujo = this.conDibujo(), figura = this.marcas.containsKey("figura");
+			float tx = x + (figura ? 80 : dibujo ? 54 : 12), cabe = w - (figura ? 100 : dibujo ? 80 : 24) - (this.quitar ? 20 : 0);
+			if (figura) {
+				p.figura(this.marcas.get("figura"), x + 6 - 2 * s, y + h / 2 - 34 - 2 * s, Math.round(68 + 4 * s));
+			} else if (this.marcas.containsKey("cara")) {
 				p.cara(piel(this.marcas.get("cara")), true, x + 13, y + h / 2 - 14, 28, 6, ARGB.srgbLerp(k, ARGB.srgbLerp(s, CARTA, this.peligro ? PELIGRO : CARTA2), HUNDIDA));
 			} else if (this.marcas.containsKey("imagen")) {
 				boolean corona = this.marcas.get("imagen").equals("corona");
@@ -1113,10 +1190,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 			if (this.lineas != null) {
 				this.cortado = false;
-				float ly = y + (h - 26 - 12 * this.lineas.size()) / 2 + 17;
+				int salto = figura ? 16 : 13;
+				float ly = y + (h - 27 - (salto - 1) * this.lineas.size()) / 2 + 17;
 				this.nombre(p, tx, ly, cabe, false);
 				for (String l : this.lineas) {
-					p.texto("fina_10", l, tx, ly += 13, this.principal ? 0xFFC9DBF5 : SUAVE);
+					p.texto(this.letra(), l, tx, ly += salto, this.principal ? 0xFFC9DBF5 : SUAVE);
 				}
 				p.icono("siguiente", x + w - 15 + 2 * s, y + h / 2, 10, ARGB.srgbLerp(s, APAGADO, BLANCO));
 				return;
@@ -1168,13 +1246,18 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 		}
 
+		/** La de su explicación: en una tarjeta con figura, mayor. */
+		private String letra() {
+			return this.marcas.containsKey("figura") ? "fina_12" : "fina_10";
+		}
+
 		private List<String> partir(Pintor p, float cabe) {
 			List<String> l = new ArrayList<>();
 			for (String parrafo : this.ayuda.split("\n")) {
 				String linea = "";
 				for (String palabra : parrafo.split(" ")) {
 					String mas = linea.isEmpty() ? palabra : linea + " " + palabra;
-					if (!linea.isEmpty() && p.mide("fina_10", mas) > cabe) {
+					if (!linea.isEmpty() && p.mide(this.letra(), mas) > cabe) {
 						l.add(linea);
 						mas = palabra;
 					}

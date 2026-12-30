@@ -9,6 +9,7 @@ import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -43,9 +44,11 @@ final class VentanaDibujada {
 	private static final double TITULO = 12, FINA = 8, GRUESA = 8.5, CIFRA = 10, BOTON = 9;
 	private static final int CENTRO = 8, MARGEN = 14, RENGLON = 9, LOSA = 64, ALTO_LOSA = 16;
 	/** Las mismas que en el generador. */
+	private static final int PODIO = 240, ALTO_PODIO = 8, CARA = 8;
 	private static final int CABECERA = 27, HUECO = 23, CASILLA = 43, FILA = 22, PIE = 9, BASE = 24;
 	/** La primera línea del texto y lo que miden los botones que solo hacen sitio. */
 	private static final int PRIMERA = 4, INVISIBLE = 2;
+	private static final int ANCHO_ICONO = 18;
 	/** Con tantas filas ya no cabe una vacía. */
 	private static final int SIN_SEPARAR = 6;
 	/** Lo que Minecraft deja a los lados del texto, y algo de holgura para sus redondeos: si se pasa por poco, parte la línea. */
@@ -86,6 +89,15 @@ final class VentanaDibujada {
 		if (columnas > 1) {
 			todos.removeIf(VentanaDibujada::vacio); // Con una sola columna separan unos botones de otros.
 		}
+		int discretos = (int) todos.stream().filter(VentanaDibujada::discreto).count();
+		if (discretos > 0 && discretos < todos.size()) {
+			while (columnas > 1 && (todos.size() - discretos) % columnas != 0) {
+				todos.add(todos.size() - discretos, invisible());
+			}
+			for (int c = 0; c < columnas; c++) {
+				todos.add(todos.size() - discretos, invisible()); // Aire entre lo principal y lo secundario.
+			}
+		}
 		while (!todos.isEmpty() && vacio(todos.getLast())) {
 			todos.removeLast();
 		}
@@ -98,14 +110,14 @@ final class VentanaDibujada {
 				return null;
 			}
 		}
-		columnas = Math.min(columnas, Math.max(1, todos.size()));
+		columnas = Math.min(columnas, Math.max(1, todos.size() + (salida == null ? 0 : 1)));
 		int suyo = todos.stream().mapToInt(b -> b.button().width()).max().orElse(150);
 		if (salida != null) {
 			// La última de su fila, y del ancho de las demás si van varias.
 			while (columnas > 1 && todos.size() % columnas != columnas - 1) {
 				todos.add(invisible());
 			}
-			todos.add(columnas == 1 ? salida : ancho(temas.isEmpty() ? salida : Ventanas.con(salida, "discreto"), suyo));
+			todos.add(columnas == 1 ? salida : ancho(temas.isEmpty() && discretos == 0 ? salida : Ventanas.discreto(salida), suyo));
 		}
 		while (todos.size() % columnas != 0) {
 			todos.add(invisible());
@@ -119,8 +131,9 @@ final class VentanaDibujada {
 			}
 			fila += mayor;
 		}
-		boolean tablas = cuerpo.stream().anyMatch(b -> b instanceof PlainMessage m && Marca.leer(m.contents()).containsKey("tabla"));
-		int hueco = tablas ? Math.max(fila + 20, 304) : fila + 20; // Con una tabla, el más ancho.
+		boolean podio = cuerpo.stream().anyMatch(b -> b instanceof PlainMessage m && Marca.leer(m.contents()).containsKey("podio"));
+		boolean tablas = !podio && cuerpo.stream().anyMatch(b -> b instanceof PlainMessage m && Marca.leer(m.contents()).containsKey("tabla"));
+		int hueco = tablas ? Math.max(fila + 20, 304) : podio ? Math.max(fila + 20, PODIO + 2 * MARGEN) : fila + 20; // Con una tabla, el más ancho.
 		int ancho = LAMINA.datos.getAsJsonObject("cabecera").keySet().stream().mapToInt(Integer::parseInt).filter(a -> a >= hueco).min().orElse(0);
 		if (ancho == 0 || filas > LAMINA.datos.get("filas").getAsInt() || campos.size() >= bases.size()) {
 			return null;
@@ -240,7 +253,7 @@ final class VentanaDibujada {
 		for (int c = 0; l.size() / n < SIN_SEPARAR && c < n; c++) {
 			l.add(invisible()); // Aire antes de lo último, si no hace falta desplazarse.
 		}
-		botones.stream().skip(primero).filter(b -> !Marca.leer(b.button().label()).containsKey("grupo")).map(b -> Ventanas.con(b, "discreto")).forEach(l::add);
+		botones.stream().skip(primero).filter(b -> !Marca.leer(b.button().label()).containsKey("grupo")).map(Ventanas::discreto).forEach(l::add);
 		botones.clear();
 		botones.addAll(l);
 		return titulos;
@@ -281,8 +294,29 @@ final class VentanaDibujada {
 	/** @return si se ha podido escribir todo */
 	private static boolean escribir(List<MutableComponent> lineas, Component c, int x, int cabe) {
 		Map<String, String> marcas = Marca.leer(c);
+		if (marcas.containsKey("podio")) {
+			return podio(lineas, c, marcas.get("tabla"), x, cabe);
+		}
 		if (marcas.containsKey("tabla")) {
 			return tabla(lineas, c, marcas.get("tabla"), x, cabe);
+		}
+		List<Component> cifras = c.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("cifra")).toList();
+		if (cabe >= 300 && cifras.size() == 3) {
+			// Con sitio de sobra, en columnas: arriba qué es y debajo cuánto.
+			MutableComponent arriba = Component.empty(), abajo = Component.empty();
+			for (int i = 0; i < 3; i++) {
+				String[] que = cifras.get(i).getString().strip().split(": ", 2);
+				String nombre = que.length < 2 ? null : conocido(que[0], FINA), cuanto = que.length < 2 ? null : conocido(que[1], GRUESA);
+				if (nombre == null || cuanto == null) {
+					return false;
+				}
+				int cx = x + cabe * i / 3;
+				arriba.append(LAMINA.escribir("ventana_fina", FINA, cx, recortar(nombre, FINA, cabe / 3.0 - 6), SUAVE));
+				abajo.append(LAMINA.escribir("ventana_gruesa", GRUESA, cx, recortar(cuanto, GRUESA, cabe / 3.0 - 6), ORO));
+			}
+			lineas.add(arriba);
+			lineas.add(abajo);
+			return true;
 		}
 		if (marcas.containsKey("cifras")) {
 			for (Component f : c.getSiblings()) {
@@ -306,6 +340,55 @@ final class VentanaDibujada {
 			return resto.size() < 2 || parrafo(lineas, resto.getLast(), x, cabe);
 		}
 		return parrafo(lineas, c, x, cabe);
+	}
+
+	private static MutableComponent cara(String quien, int x) {
+		return Component.empty().append(espacio(x - CENTRO)).append(Component.object(new PlayerSprite(ResolvableProfile.createUnresolved(quien), true), Component.empty())).append(espacio(CENTRO - x - CARA));
+	}
+
+	private static List<String> celdas(Component fila) {
+		return fila.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("celda")).map(q -> q.getString().strip()).toList();
+	}
+
+	/** Los tres primeros, cada uno encima de su cajón, y los demás debajo, en una línea. */
+	private static boolean podio(List<MutableComponent> lineas, Component c, String columnas, int x, int cabe) {
+		String que = columnas.substring(columnas.lastIndexOf(',') + 1).toLowerCase(Locale.ROOT);
+		List<List<String>> filas = c.getSiblings().stream().map(VentanaDibujada::celdas).filter(f -> f.size() == 3).toList();
+		MutableComponent[] suyas = new MutableComponent[ALTO_PODIO];
+		Arrays.setAll(suyas, i -> Component.empty());
+		suyas[0].append(enSitio(LAMINA.datos.get("podio").getAsString(), CENTRO - PODIO / 2));
+		int[] centros = {CENTRO, CENTRO - 80, CENTRO + 80};
+		for (int i = 0; i < 3; i++) {
+			if (i >= filas.size()) {
+				suyas[i + 2].append(LAMINA.centrar("ventana_fina", FINA, centros[i], "Libre", APAGADO));
+				continue;
+			}
+			String quien = filas.get(i).get(1), nombre = conocido(quien, GRUESA), cuanto = conocido(cuantos(filas.get(i).get(2), que), FINA);
+			if (nombre == null || cuanto == null) {
+				return false;
+			}
+			nombre = recortar(nombre, GRUESA, 76 - CARA - 3);
+			int desde = (int) Math.round(centros[i] - (LAMINA.ancho(nombre, GRUESA) + CARA + 3) / 2);
+			suyas[i + 1].append(cara(quien, desde)).append(LAMINA.escribir("ventana_gruesa", GRUESA, desde + CARA + 3, nombre, BLANCO));
+			suyas[i + 2].append(LAMINA.centrar("ventana_fina", FINA, centros[i], cuanto, ORO));
+		}
+		lineas.addAll(List.of(suyas));
+		for (List<String> f : filas.subList(Math.min(3, filas.size()), filas.size())) {
+			String nombre = conocido(f.get(1), GRUESA), cuanto = conocido(f.get(2), GRUESA);
+			if (nombre == null || cuanto == null) {
+				return false;
+			}
+			int izquierda = CENTRO - PODIO / 2 + 2, derecha = CENTRO + PODIO / 2 - 2;
+			lineas.add(LAMINA.escribir("ventana_fina", FINA, izquierda, f.getFirst(), APAGADO).append(cara(f.get(1), izquierda + 14))
+				.append(LAMINA.escribir("ventana_gruesa", GRUESA, izquierda + 14 + CARA + 4, nombre, BLANCO))
+				.append(LAMINA.escribir("ventana_gruesa", GRUESA, derecha - LAMINA.ancho(cuanto, GRUESA), cuanto, ORO)));
+		}
+		return true;
+	}
+
+	/** «14 victorias», pero «1 victoria». */
+	private static String cuantos(String n, String que) {
+		return n + " " + (n.equals("1") ? que.substring(0, que.length() - 1) : que);
 	}
 
 	private static boolean tabla(List<MutableComponent> lineas, Component c, String columnas, int x, int cabe) {
@@ -340,7 +423,13 @@ final class VentanaDibujada {
 					return false;
 				}
 				double van = 0, hay = sitio[i + 1] - sitio[i] - 4;
-				for (Tramo t : tramos) {
+				boolean persona = Marca.leer(celdas.get(i)).containsKey("cara");
+				if (persona) {
+					l.append(cara(celdas.get(i).getString().strip(), x + sitio[i]));
+					van = CARA + 4;
+				}
+				for (Tramo q : tramos) {
+					Tramo t = persona ? new Tramo(q.texto, true, BLANCO, q.estilo) : q;
 					double alto = t.gruesa ? GRUESA : FINA;
 					String s = conocido(t.texto.replace('\n', ' '), alto);
 					if (s == null) {
@@ -505,6 +594,10 @@ final class VentanaDibujada {
 
 	// ---- Botones y casillas ----
 
+	private static boolean discreto(ActionButton b) {
+		return Marca.leer(b.button().label()).containsKey("discreto");
+	}
+
 	private static boolean vacio(ActionButton b) {
 		return b.button().width() <= INVISIBLE;
 	}
@@ -520,6 +613,12 @@ final class VentanaDibujada {
 	/** Con nuestra letra y, si es de un jugador, con su cara. */
 	private static ActionButton rotular(ActionButton b) {
 		MutableComponent rotulo = Marca.leer(b.button().label()).containsKey("imagen") && b.button().width() > LETRERO ? launcher(b.button().label()) : rotulo(b.button().label());
+		String icono = List.of("figura", "imagen", "icono").stream().map(Marca.leer(b.button().label())::get).filter(Objects::nonNull).findFirst().orElse(null);
+		JsonObject iconos = LAMINA.datos.getAsJsonObject("iconos");
+		// Solo si cabe con el nombre: uno que no cabe, Minecraft lo pasea de lado a lado.
+		if (rotulo != null && icono != null && b.button().width() <= LETRERO && iconos.has(icono) && ANCHO_ICONO + LAMINA.ancho(b.button().label().getString(), BOTON) <= b.button().width() - 4) {
+			rotulo = Component.empty().append(LAMINA.pieza(iconos.get(icono).getAsString(), icono.equals("corona") ? ORO : 0xFFFFFF)).append(espacio(3)).append(rotulo).withStyle(Style::withoutShadow);
+		}
 		return rotulo == null || vacio(b) ? b : new ActionButton(new CommonButtonData(rotulo, b.button().tooltip(), b.button().width()), b.action());
 	}
 

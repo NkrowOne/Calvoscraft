@@ -36,11 +36,11 @@ final class Titulos {
 			case "La Calvomática", "¿Cómo funciona?", "Premios" -> "calvomatica";
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Novedades" -> "novedades";
-			case "Juegos del Calvo" -> "juegos";
+			case "Juegos del Calvo", MenuJuegos.EVENTOS -> "juegos";
 			case MenuConcurso.TITULO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
 			case "Gestos" -> "gestos";
-			case "Clasificación" -> "clasificacion";
+			case "Clasificación", MenuJuegos.CLASIFICACION -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";

@@ -2,13 +2,17 @@
 """El panel azul marino de las ventanas para quien entra sin el modpack (juego/VentanaDibujada.java).
 
 Con el modpack las dibuja cliente/VentanaPropia.java. Sin él, el panel va como letras propias en el texto de la ventana de Minecraft, igual que en los cofres.
-Las alturas se cuentan desde arriba de la primera línea de texto; las de la base, desde arriba de la última.
+    python3 herramientas/generar_ventana_sin_mods.py minecraft-client.jar
+Repetirlo si un botón nuevo lleva un objeto que no usaba ninguno. Las alturas se cuentan desde arriba de la primera línea de texto; las de la base, desde arriba de la última.
 """
 import json
+import re
+import sys
+import zipfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from generar_menu_ivy import AZUL, AZUL2, E, ESPACIOS, FINO, RAIZ, RES, SS, TITULO, Lienzo, piezas
+from generar_menu_ivy import AZUL, AZUL2, E, ESPACIOS, FINO, RAIZ, RES, SS, TITULO, Lienzo, corona, piezas, tono
 
 PANEL = (19, 29, 56)
 #: Los anchos que puede tener. El servidor elige el menor en el que caben los botones.
@@ -45,6 +49,50 @@ def base():
     return im
 
 
+#: El podio, de 240 × 68. De cada puesto: el centro, dónde empieza su cajón y el color. El servidor escribe el nombre y los puntos encima de cada cajón.
+PODIO = (("2", 40, 38, (160, 176, 208), (104, 121, 158)), ("1", 120, 29, (255, 204, 77), (214, 140, 32)), ("3", 200, 47, (214, 148, 96), (150, 92, 52)))
+#: Los objetos que no tienen un dibujo plano, por otro que sí: uno del juego o una figura nuestra.
+DIBUJOS = {
+    "grass_block": "titulo/parcela", "purple_shulker_box": "titulo/baul", "ender_chest": "titulo/baul", "chest": "titulo/baul", "player_head": "titulo/amigos", "tnt": "titulo/juegos",
+    "command_block": "titulo/escudo", "shield": "titulo/escudo", "calvoscraft:gorro_corona": "titulo/gorros", "bricks": "minecraft:block/bricks", "glass": "minecraft:block/glass",
+    "note_block": "minecraft:block/note_block", "jukebox": "minecraft:block/jukebox_side", "target": "minecraft:block/target_side", "oak_fence_gate": "titulo/venta",
+    "clock": "minecraft:item/clock_00", "compass": "minecraft:item/compass_00", "recovery_compass": "minecraft:item/recovery_compass_00", "sunflower": "minecraft:block/sunflower_front",
+    "tripwire_hook": "titulo/candado", "red_bed": "minecraft:block/red_bed_head_up",
+}
+
+
+def podio():
+    l = Lienzo(0, 0, 240, 68)
+    for n, x, y, claro, oscuro in PODIO:
+        l.caja(x - 38, y, 76, 68 - y, 4, tono(claro, oscuro, y, 68))
+        l.caja(x - 38, 62, 76, 6, 0, tono(claro, oscuro, y, 68))
+        l.caja(x - 34, y + 1.2, 68, 1.2, .6, (255, 255, 255, 255))
+        l.texto(n, x, (y + 68) / 2 + 5.5, 15, (255, 255, 255), "ms")
+    corona(l, 120, 4, 6, (255, 204, 77))
+    return l.lista()
+
+
+def iconos(suelto, jar):
+    """Los objetos de los botones, por el nombre que les da el servidor en «boton("tnt", ...)», y la figura de cada juego."""
+    java = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
+    usados = sorted({n for f in java.glob("*.java") for n in re.findall(r'\bboton\("([a-z_:]+)",', f.read_text())})
+    hay, salen = set(zipfile.ZipFile(jar).namelist()), {}
+    for n in usados:
+        cual = DIBUJOS.get(n) or (f"calvoscraft:item/{n.split(':')[1]}" if ":" in n else f"minecraft:item/{n}")
+        if cual.startswith("titulo/"):
+            cual = f"calvoscraft:gui/{cual}"
+        existe = f"assets/minecraft/textures/{cual[10:]}.png" in hay if cual.startswith("minecraft:") else (RES / f"textures/{cual.split(':')[1]}.png").exists()
+        if not existe:
+            print("sin dibujo:", n)  # Una letra sin su imagen dejaría sin letras a toda la fuente.
+            continue
+        propia = "/titulo/" in cual
+        salen[n] = suelto(cual, 15 if propia else 11, -4 if propia else -2)
+    for f in sorted((RES / "textures/gui/titulo").glob("juego_*.png")):
+        salen[f.stem] = suelto(f"calvoscraft:gui/titulo/{f.stem}", 19, -6)
+    salen |= {n: suelto(f"calvoscraft:gui/lista/{n}", alto, arriba) for n, alto, arriba in (("corona", 11, -2), ("discord", 9, -1))}
+    return salen
+
+
 def main():
     for viejo in HOJA.glob("ventana_*.png"):
         viejo.unlink()
@@ -54,7 +102,7 @@ def main():
 
     def suelto(archivo, alto, arriba, cuantas=1):
         cs = "".join(chr(next(letras)) for _ in range(cuantas))
-        prov.append({"type": "bitmap", "file": f"calvoscraft:font/{archivo}.png", "height": alto, "ascent": 7 - arriba, "chars": [cs]})
+        prov.append({"type": "bitmap", "file": f"{archivo if ':' in archivo else 'calvoscraft:font/' + archivo}.png", "height": alto, "ascent": 7 - arriba, "chars": [cs]})
         return cs
 
     Image.new("RGBA", LOSA, "white").save(HOJA / "ventana_losa.png")
@@ -66,6 +114,8 @@ def main():
     for i in range(8):
         Image.new("RGBA", (2 ** i, 4), "white").save(HOJA / f"ventana_tira{i}.png")
         datos["tiras"] += suelto(f"ventana_tira{i}", 4, 3)
+    datos["podio"] = piezas(podio(), 8, 6, letras, prov, "ventana_podio")
+    datos["iconos"] = iconos(suelto, sys.argv[1])
     (RES / "font/ventana.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
 
     medidas = {}

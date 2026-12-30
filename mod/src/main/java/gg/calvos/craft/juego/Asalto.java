@@ -21,7 +21,7 @@ import net.minecraft.sounds.SoundEvents;
  */
 final class Asalto {
 	private static final List<LocalTime> HORAS = List.of(LocalTime.of(12, 0), LocalTime.of(18, 0), LocalTime.of(22, 0));
-	private static final int MONEDAS = 200;
+	static final int MONEDAS = 200;
 	/** Minutos antes con los que se avisa. En ese rato no se convoca solo ningún otro juego. */
 	private static final int AVISO = 10;
 	/** Lo que se espera, en minutos, si a la hora hay otra partida en marcha. */
@@ -90,10 +90,9 @@ final class Asalto {
 	}
 
 	/** Lo que se lee en el menú de los juegos. */
-	static String anuncio(ServerPlayer j) {
+	static String cuando() {
 		LocalDate dia = toca().toLocalDate(), hoy = ahora().toLocalDate();
-		String cuando = dia.equals(hoy) ? "hoy" : dia.equals(hoy.plusDays(1)) ? "mañana" : dia.getDayOfWeek() == DayOfWeek.SATURDAY ? "el sábado" : "el domingo";
-		return "&6Asalto del Rey Creeper: &f" + cuando + " a las &e" + RELOJ.format(toca) + "&f. " + (Marcador.asaltado(j.getUUID()) ? "Ya tienes el premio de este fin de semana." : "Derrótalo y llévate &e" + MONEDAS + " monedas &fy &duna tirada gratis&f.");
+		return (dia.equals(hoy) ? "Hoy" : dia.equals(hoy.plusDays(1)) ? "Mañana" : dia.getDayOfWeek() == DayOfWeek.SATURDAY ? "Sábado" : "Domingo") + ", " + RELOJ.format(toca);
 	}
 
 	static void premiar(ServerPlayer j) {

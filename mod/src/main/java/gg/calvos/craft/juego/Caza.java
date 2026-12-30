@@ -400,8 +400,10 @@ public final class Caza {
 	}
 
 	/** Para la ventana de los juegos. */
-	static String anuncio() {
-		return "&6Noche de caza: &f" + (enMarcha() ? "en marcha. Escribe &e/caza &fpara encontrar a las criaturas." : cuando() + ". Vence en grupo a tres criaturas gigantes y gana &dsus trofeos&f.");
+	static String fecha() {
+		LocalDateTime t = siguiente();
+		long dias = ChronoUnit.DAYS.between(LocalDate.now(Economia.ZONA), t.toLocalDate());
+		return enMarcha() ? "Ahora" : (dias == 0 ? "Hoy" : dias == 1 ? "Mañana" : "Miércoles") + ", " + Asalto.RELOJ.format(t);
 	}
 
 	/** {@code /caza} */

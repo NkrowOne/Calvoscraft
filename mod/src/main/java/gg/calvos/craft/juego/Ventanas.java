@@ -11,7 +11,9 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
@@ -142,6 +144,26 @@ public final class Ventanas {
 			t.append(Marca.poner(fila, "fila"));
 		}
 		return new PlainMessage(Marca.poner(t, "tabla=" + columnas), 320);
+	}
+
+	/** Los tres primeros, en un podio, y debajo los demás. Quien no es de los diez primeros se ve al final, en su puesto. */
+	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos) {
+		if (todos.isEmpty()) {
+			return texto("&7Todavía no hay nadie. Puedes ser quien la estrene.");
+		}
+		List<List<MutableComponent>> filas = new ArrayList<>();
+		for (int i = 0; i < todos.size(); i++) {
+			boolean yo = todos.get(i).getKey().equals(j.getUUID());
+			if (i < 10 || yo) {
+				filas.add(List.of(Texto.de((i == 0 ? "&6" : yo ? "&a" : "&f") + (i + 1)), jugador(Parcelas.nombre(todos.get(i).getKey())), Texto.de("&e" + Texto.numero(todos.get(i).getValue()))));
+			}
+		}
+		return new PlainMessage(Marca.poner(((PlainMessage) tabla("Puesto:80,Jugador:300," + que, filas)).contents().copy(), "podio"), 320);
+	}
+
+	/** Un botón secundario: pequeño y sin relleno, debajo de los demás. */
+	static ActionButton discreto(ActionButton b) {
+		return con(b, "discreto");
 	}
 
 	/** Una celda con el nombre de un jugador, precedido de su cara. */
@@ -324,17 +346,17 @@ public final class Ventanas {
 			List.of(
 				saldo(j),
 				tabla("Cómo:150,Cuánto:120,Dónde", List.of(
-					via("Regalo de Ivy", "50 a 110", "Cada día, en la plaza. El séptimo seguido, 310"),
+					via("Regalo de Ivy", "50 a 110", "Cada día. El séptimo seguido, 310"),
 					via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 					via("Misiones semanales", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por las cinco. Están en /perfil"),
-					via("Misiones", "40 a 80", "Por capítulo, con los vecinos de la ciudad"),
+					via("Misiones", "40 a 80", "Por capítulo, con los vecinos"),
 					via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 					via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
 				))
 			),
 			List.of(),
-			List.of(boton("filled_map", "&6Mis vecinos", "&7Misiones disponibles", 150, orden("/misiones")), boton("emerald", "&aIr al mercado", "&7Camino hasta Candela", 150, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 150, orden("/monedas"))),
-			boton("Volver", null, 100, orden("/monedas")), 1
+			List.of(boton("filled_map", "&6Mis vecinos", "&7Misiones disponibles", 100, orden("/misiones")), boton("emerald", "&aIr al mercado", "&7Camino hasta Candela", 100, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 100, orden("/monedas"))),
+			boton("Volver", null, 100, orden("/monedas")), 3
 		);
 	}
 
@@ -511,15 +533,27 @@ public final class Ventanas {
 	static void parcela(ServerPlayer j, Plano.Parcela p) {
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
 		String que = "";
-		List<Cifra> datos = new ArrayList<>(List.of(new Cifra("Tamaño", p.lado() + "×" + p.lado()), new Cifra("Tipo", Administracion.mayuscula(p.tamano().nombre))));
+		DialogBody ahorro = null;
+		List<Cifra> datos = new ArrayList<>(List.of(new Cifra(t == null || !t.dueno.equals(j.getUUID()) ? "Tamaño, con sótano" : "Tamaño", p.lado() + "×" + p.lado()), new Cifra("Tipo", Administracion.mayuscula(p.tamano().nombre))));
 		List<ActionButton> botones = new ArrayList<>();
 		if (t == null) {
 			String pega = Parcelas.pega(j.getUUID(), p);
 			if (pega == null) {
 				botones.add(principal(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e" + Texto.numero(p.tamano().precio) + " monedas"), null, 220, orden("/parcela reclamar " + p.id()))));
 			}
-			datos.add(new Cifra("Precio", p.tamano().precio == 0 ? "Gratis" : Texto.numero(p.tamano().precio)));
-			que += pega != null ? "\n" + pega : p.tamano().precio == 0 ? "" : "\n" + tienes(j);
+			int precio = p.tamano().precio, tengo = Parcelas.cuenta(j.getUUID()).monedas;
+			datos.add(new Cifra("Precio", precio == 0 ? "Gratis" : Texto.numero(precio)));
+			if (pega != null && Parcelas.libre(p) && Parcelas.turno(j.getUUID(), p.tamano()) == null) {
+				// Le toca y solo le faltan monedas: cuánto lleva y cómo conseguir el resto.
+				ahorro = barra(tengo, precio, "&fTienes &e" + Texto.numero(tengo) + "&f. Te faltan &e" + Texto.numero(precio - tengo) + " monedas&f.");
+				botones.add(principal(boton("gold_ingot", "Conseguir monedas", "&7Todas las formas de ganarlas", 150, orden("/monedas ganar"))));
+				botones.add(boton("oak_sign", "Otras parcelas libres", "&7Las más cercanas a la plaza", 150, orden("/parcela libres")));
+			} else if (pega != null) {
+				que += "\n" + pega;
+				botones.add(boton("grass_block", "Mis parcelas", "&7Las que tienes y la siguiente", 220, orden("/parcela lista")));
+			} else if (precio > 0) {
+				que += "\n" + tienes(j);
+			}
 		} else if (t.dueno.equals(j.getUUID())) {
 			datos.addFirst(new Cifra("Dueño", Parcelas.nombre(t.dueno), true));
 			if (t.porVaciar) {
@@ -553,10 +587,10 @@ public final class Ventanas {
 		if (Concurso.laureadas().contains(p.id())) {
 			que += "\n&6Obra de la semana&f. Tema: " + Concurso.temaUltimo() + ".";
 		}
-		if (t == null || !t.dueno.equals(j.getUUID())) {
-			que += "\n&fTiene sótano.";
-		}
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(datos.toArray(Cifra[]::new))));
+		if (ahorro != null) {
+			cuerpo.add(ahorro);
+		}
 		if (!que.isBlank()) {
 			cuerpo.add(texto(que.strip()));
 		}
@@ -564,7 +598,7 @@ public final class Ventanas {
 			botones.add(boton("Cerrar", null, 120, null));
 			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, cuerpo, List.of(), botones, null, 1);
 		} else {
-			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), 1);
+			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), ahorro != null ? 2 : 1);
 		}
 	}
 
@@ -583,14 +617,13 @@ public final class Ventanas {
 	}
 
 	static void calvas(ServerPlayer j) {
-		List<List<MutableComponent>> filas = new ArrayList<>();
-		for (var e : Parcelas.topCalvas()) {
-			filas.add(List.of(Texto.de((filas.isEmpty() ? "&6" : "&f") + (filas.size() + 1)), jugador(Parcelas.nombre(e.getKey())), Texto.de("&e" + e.getValue())));
-		}
 		abrir(
 			j, "&6&lClasificación", true, DialogAction.CLOSE,
-			List.of(texto("&fCombates ganados a otros jugadores."), filas.isEmpty() ? texto("&7Todavía no hay combates registrados.") : tabla("Puesto:80,Jugador:280,Victorias", filas)), List.of(),
-			List.of(boton("target", "&eSe busca", "&7Recompensas por ganar a otros jugadores", 200, orden("/sebusca"))), boton("Cerrar", null, 120, null), 1
+			List.of(texto("&fCombates ganados a otros jugadores."), podio(j, "Victorias", Parcelas.topCalvas())), List.of(),
+			List.of(
+				discreto(boton("target", "Se busca", "&7Recompensas por ganar a otros", 100, orden("/sebusca"))),
+				discreto(boton("tnt", "Juegos", "&7Los puntos de la semana", 100, orden("/juegos clasificacion")))
+			), boton("Cerrar", null, 100, null), 3
 		);
 	}
 

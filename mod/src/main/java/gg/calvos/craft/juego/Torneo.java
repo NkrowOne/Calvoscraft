@@ -123,10 +123,9 @@ final class Torneo {
 	}
 
 	/** Lo que se lee en el menú de los juegos. */
-	static String anuncio() {
+	static String cuando() {
 		LocalDate dia = toca().toLocalDate(), hoy = ahora().toLocalDate();
-		String cuando = dia.equals(hoy) ? "hoy" : dia.equals(hoy.plusDays(1)) ? "mañana" : "el viernes";
-		return "&6Torneo: &f" + cuando + " a las &e" + Asalto.RELOJ.format(toca) + "&f. Tres juegos seguidos. Gana &duna tirada gratis &fy tu figura en la plaza.";
+		return (dia.equals(hoy) ? "Hoy" : dia.equals(hoy.plusDays(1)) ? "Mañana" : "Viernes") + ", " + Asalto.RELOJ.format(toca);
 	}
 
 	/** «Torneo, 1 de 3» */
