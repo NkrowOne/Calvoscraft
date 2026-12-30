@@ -289,6 +289,7 @@ def main():
     que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS] + [("gorro", "obra/corona_creeper", "obra/corona_creeper")]
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
+    que += [("miniatura", f"trofeo/{n}", (f"trofeo/{n}",)) for n in ("arana", "jabali", "tortuga")]
     grandes = [("entrada", n, None) for n in ENTRADAS] + [("aura", n, None) for n in AURAS]
     with ProcessPoolExecutor(3) as e:
         hechos = list(e.map(dibujar, que + grandes))

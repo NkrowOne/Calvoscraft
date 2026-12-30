@@ -18,6 +18,7 @@ VACIOS, FIN = ("helmet", "chestplate", "leggings", "boots", "shield"), (13, 15, 
 #: Lo que se lee antes de confirmar.
 PREGUNTAS = {
     "abrir": ("¿Dejar que otros la abran?", ("Cualquier jugador podrá abrir tu tumba", "y llevarse lo que hay dentro.", "No se puede deshacer."), "No, mantenerla protegida", "Sí, dejar que la abran"),
+    "eliminar": ("¿Eliminar la tumba?", ("Tus objetos quedan en el suelo, donde está.", "Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, conservarla", "Sí, eliminarla"),
     "soltar": ("¿Soltarlo todo al suelo?", ("La tumba se rompe y los objetos caen", "a su lado. Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, dejarlo dentro", "Sí, soltarlo todo"),
 }
 
@@ -152,7 +153,8 @@ PIES = {
     "recoger_abrir": lambda: pie((5, 91, "Recogerlo todo", 7.8, True), (98.6, 72.4, "Dejar que otros la abran", 5.7)),
     "recoger_soltar": lambda: pie((5, 91, "Recogerlo todo", 7.8, True), (98.6, 72.4, "Soltarlo todo al suelo", 5.7)),
     "lejos": lambda: pie(texto=(5, 166)),
-    "viajar": lambda: pie((115.4, 55.6, "Viajar cerca", 7.2, True), texto=(5, 107.4)),
+    "lejos_abrir": lambda: pie((5, 91, "Dejar que otros la abran", 6.6), (98.6, 72.4, "Eliminar la tumba", 6.6)),
+    "lejos_eliminar": lambda: pie((5, 166, "Eliminar la tumba", 7.2)),
 }
 
 
@@ -176,7 +178,7 @@ def main():
         trozos["vacios"].append(mover(x) + c + mover(-x - FIN[n] - 1))
     fuentes = RES / "font"
     (fuentes / "tumba.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    for nombre, tam, y in (("tumba_nombre", 11, 11.6), ("tumba_frase", 7, 11.2), ("tumba_experiencia", 7.4, 28.6), ("tumba_pie", 6.8, 118.7)):
+    for nombre, tam, y in (("tumba_nombre", 11, 11.6), ("tumba_frase", 7, 11.2), ("tumba_experiencia", 7.4, 28.6), ("tumba_pie", 6.8, 118.7), ("tumba_donde", 6.2, 135.6)):
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS},
             {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": 6, "shift": [0, round(y - TITULO[1], 2)]},
@@ -189,7 +191,7 @@ if __name__ == "__main__":
     main()
     # Para verlo sin abrir el juego: python3 generar_menu_tumba.py ver.png
     if len(sys.argv) > 1:
-        casos = [(huecos(), PIES["recoger_abrir"]()), (huecos(), PIES["viajar"]()), (pregunta(*PREGUNTAS["abrir"]), None), (pregunta(*PREGUNTAS["soltar"]), None)]
+        casos = [(huecos(), PIES["recoger_abrir"]()), (huecos(), PIES["lejos_abrir"]()), (pregunta(*PREGUNTAS["abrir"]), None), (pregunta(*PREGUNTAS["eliminar"]), None)]
         todo = Image.new("RGBA", (ANCHO * E * len(casos), ALTO * E), (70, 90, 110, 255))
         for n, (medio, p) in enumerate(casos):
             im = fondo()

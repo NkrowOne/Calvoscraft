@@ -8,6 +8,7 @@
     "EditBoxAccessor",
     "DialogScreensMixin",
     "AbstractWaypointRenderProviderMixin",
+    "DeathpointHandlerMixin",
     "WaypointWorldRendererMixin",
     "GuiWaypointContainersMixin",
     "ScreenHelperMixin",
@@ -71,8 +72,11 @@
     "FloodgateEsperaMixin",
     "FlowingFluidMixin",
     "GameModeCommandMixin",
+    "GraveCompassItemMixin",
     "GraveMixin",
     "GraveModelHandlerMixin",
+    "GraveUtilsMixin",
+    "HojasEsperaMixin",
     "ItemDisplayElementMixin",
     "ItemEntityAccessor",
     "ItemEntityMixin",
@@ -98,6 +102,7 @@
     "PlayerAdvancementsMixin",
     "CommandNodeAccessor",
     "PlayerListAccessor",
+    "SolsticeCopiaMixin",
     "UserBanListMixin",
     "PlayerMixin",
     "PlayerListMixin",
@@ -131,7 +136,8 @@
     "TicketStorageMixin",
     "VehicleEntityMixin",
     "TransportItemsBetweenContainersMixin",
-    "WanderingTraderMixin"
+    "WanderingTraderMixin",
+    "WorldGenRegionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

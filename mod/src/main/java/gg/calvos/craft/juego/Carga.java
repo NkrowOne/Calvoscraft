@@ -88,9 +88,9 @@ public final class Carga {
 	/** Los puntos que se miran alrededor de la cesta. */
 	private static final int RONDA = 16;
 	/** Distancia al centro de la ciudad, medida como {@link Plano#radio}. */
-	private static final int CERCA = Plano.MEZCLA + 10, LEJOS = CERCA + 230;
+	static final int CERCA = Plano.MEZCLA + 10, LEJOS = CERCA + 230;
 	/** Donde alguien ha pasado más rato que este puede haber una casa. */
-	private static final long HABITADO = 20 * MINUTO;
+	static final long HABITADO = 20 * MINUTO;
 	/** Lo que ocupa: la cesta, por abajo, y la tela, por arriba. */
 	private static final int CESTA = 3, TELA = 8, BOCA = 9, ALTO = 25;
 	/** Lo que sube a la vista antes de perderse entre las nubes, y cada cuántos tics lo hace. */
@@ -277,7 +277,7 @@ public final class Carga {
 		for (int i = 0; i < 64; i++) {
 			int x = c.getMinBlockX() + (i % 8) * 2, z = c.getMinBlockZ() + (i / 8) * 2;
 			BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-			if (p.getY() >= nivel.getSeaLevel() && llano(nivel, p) && alrededor(nivel, p).size() >= RONDA * 3 / 4 && dibujo.keySet().stream().allMatch(d -> libre(nivel, p.offset(d)))) {
+			if (p.getY() >= nivel.getSeaLevel() && !Caza.cerca(p) && llano(nivel, p) && alrededor(nivel, p).size() >= RONDA * 3 / 4 && dibujo.keySet().stream().allMatch(d -> libre(nivel, p.offset(d)))) {
 				return p;
 			}
 		}

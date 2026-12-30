@@ -61,9 +61,9 @@ final class SaberIvy {
 		for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("vocabulario").entrySet()) {
 			for (String f : e.getValue().getAsString().split(", *")) {
 				if (f.endsWith("*")) {
-					this.comienzos.put(f.substring(0, f.length() - 1), e.getKey());
+					this.comienzos.put(normalizar(f), e.getKey());
 				} else {
-					this.formas.put(f, e.getKey());
+					this.formas.put(normalizar(f), e.getKey());
 				}
 			}
 		}

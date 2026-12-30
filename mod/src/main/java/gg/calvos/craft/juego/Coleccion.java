@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.ciudad.Fiera.Especie;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Caprichos.Capricho;
 import gg.calvos.craft.juego.Caprichos.Clase;
@@ -34,6 +35,9 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 final class Coleccion {
 	private static final int CASCO = EquipmentSlot.HEAD.getIndex(Inventory.INVENTORY_SIZE);
 	private static final int BLANCO = 0xFFFFFF, DORADO = 0xFFD66E;
+
+	/** La pestaña de los de la noche de caza: la última de las estatuas. */
+	static final String TROFEOS = "Trofeos";
 
 	enum Estado { FALTA, TIENE, EN_USO }
 
@@ -102,11 +106,14 @@ final class Coleccion {
 					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
 					new Grupo("Estatuas", Monumento.anunciadas().stream().flatMap(m -> Arrays.stream(Premio.values()).filter(p -> p.pieza(m) != null).map(p -> premio(j, m, p))).toList()),
 					// Tres como mucho: el menú de Java no enseña más pestañas a la vez.
-					new Grupo("Premios", java.util.stream.Stream.concat(Misiones.vecinos().stream().map(v -> regalo(j, v)), java.util.stream.Stream.of(corona(j))).toList())
+					new Grupo("Premios", Stream.concat(Misiones.vecinos().stream().map(v -> regalo(j, v)), Stream.of(corona(j))).toList())
 				);
 				case AURAS -> List.of(new Grupo("Calvomática", Premios.AURAS.stream().map(a -> aura(j, a)).toList()));
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
-				case ESTATUAS -> Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())).toList();
+				case ESTATUAS -> Stream.concat(
+					Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())),
+					Stream.of(new Grupo(TROFEOS, Arrays.stream(Especie.values()).map(x -> trofeo(j, x)).toList()))
+				).toList();
 			};
 		}
 	}
@@ -343,6 +350,23 @@ final class Coleccion {
 			: Accion.nada(p.precio > 0 ? "La obra ha terminado" : puesto == 0 ? "No has aportado" : "Tu puesto: " + puesto + ".º");
 	}
 
+	/** El de una criatura de la noche de caza. */
+	private static Pieza trofeo(ServerPlayer j, Especie x) {
+		UUID id = j.getUUID();
+		Miniaturas.Figura f = Miniaturas.Figura.de(x);
+		boolean suyo = Parcelas.cuenta(id).trofeos.contains(x.clave), puesto = suyo && Miniaturas.puesta(id, f) != null;
+		Accion a = !suyo ? Accion.nada("Noche de caza") : Parcelas.de(id).isEmpty() ? Accion.nada("Necesitas una parcela")
+			: Accion.ir(puesto ? "Mover o guardar" : "Colocar en mi parcela", q -> {
+				if (Viajes.enCasa(q)) {
+					Miniaturas.colocar(q, f);
+				}
+			});
+		return new Pieza(
+			f.clave, x.apodo(), x.color, "&d", x.icono, suyo ? "Tu trofeo por vencer " + x.en("a") + "." : "Vence " + x.en("a") + " en la noche de caza, el miércoles a las 21:00.",
+			puesto ? "En tu parcela" : suyo ? "Guardado" : "Miércoles, 21:00", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
+		);
+	}
+
 	private static Pieza premio(ServerPlayer j, Monumento m, Premio p) {
 		UUID id = j.getUUID();
 		boolean suyo = Recompensas.tiene(id, m, p);
@@ -379,13 +403,13 @@ final class Coleccion {
 			case MINIATURA -> {
 				clave = m.clave + "/miniatura";
 				if (suyo) {
-					boolean puesta = Miniaturas.puesta(id, m) != null;
+					boolean puesta = Miniaturas.puesta(id, Miniaturas.Figura.de(m)) != null;
 					que = "La estatua en pequeño, para tu parcela.";
 					pie = puesta ? "En tu parcela" : "Guardada";
 					e = puesta ? Estado.EN_USO : Estado.TIENE;
 					a = Parcelas.de(id).isEmpty() ? Accion.nada("Necesitas una parcela") : Accion.ir(puesta ? "Mover o guardar" : "Colocar en mi parcela", q -> {
 						if (Viajes.enCasa(q)) {
-							Miniaturas.colocar(q, m);
+							Miniaturas.colocar(q, Miniaturas.Figura.de(m));
 						}
 					});
 				}

@@ -82,7 +82,7 @@ public final class Juegos {
 	/** La del segundo y el tercer juego del torneo, en los que ya están todos. */
 	private static final int SEGUIDO = 20 * 20;
 	/** La tarjeta de la convocatoria. */
-	private static final String INVITACION = "juegos";
+	static final String INVITACION = "juegos";
 	private static final int CUENTA = 5 * 20;
 	private static final int FINAL = 7 * 20;
 	/** Entre dos convocatorias automáticas; si nadie se apunta, se van separando. */
@@ -293,6 +293,11 @@ public final class Juegos {
 			return false;
 		}
 		return j.isAlive();
+	}
+
+	/** Si se está convocando una partida y aún no se ha apuntado. */
+	static boolean espera(ServerPlayer j) {
+		return fase == Fase.ESPERA && !APUNTADOS.contains(j.getUUID());
 	}
 
 	private static void nota(ServerPlayer j) {

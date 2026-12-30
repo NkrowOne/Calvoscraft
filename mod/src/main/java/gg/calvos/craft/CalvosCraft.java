@@ -6,6 +6,7 @@ import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Senales;
+import gg.calvos.craft.ciudad.Tumbas;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
@@ -17,6 +18,7 @@ import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Carga;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Caza;
 import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Cuentas;
@@ -185,6 +187,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Juegos.tick(s);
 			Carga.tick(s);
 			Concurso.tick(s);
+			Caza.tick(s);
 			Miniaturas.tick(s);
 			Monumento.tick(s);
 			Recompensas.tick(s);
@@ -198,6 +201,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			if (MUSICA) {
 				Musica.tick(s);
 			}
+			Tumbas.tick(s);
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
@@ -248,7 +252,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Vida.preparar(s.overworld());
 		Misiones.comprobar();
 		Inmobiliaria.reanudar();
-		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
+		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false", "players_sleeping_percentage 50"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}
 		Discord.ivy("✅ CalvosCraft está en marcha: `minecraft.calvos.gg`");

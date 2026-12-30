@@ -117,6 +117,7 @@
 	"ganar": "gan*, conseg*, consig*, obten*, farm*, saco dinero, sacar dinero",
 	"gastar": "gast*, en que invertir",
 	"pagar": "paso, doy, dono, dar, dar dinero a, pagar, pago, pay, enviar, envio, pasar, darle, dar dinero, dar monedas, transferir, regalar monedas",
+	"mas_misiones": "mas misiones, otra mision, mas encargos de los vecinos, misiones al dia, misiones cada dia, misiones por dia, misiones diarias, misiones hoy",
 	"mision": "mision*, quest*",
 	"vecino": "vecin*, npc*, aldeano de la ciudad, paco, maruja, anselmo, chema, lucia, remedios, iker, berto, nuria, fermin, gus, pura",
 	"encargo": "encarg*, tarea*, mision diaria, misiones diarias, mision del dia",
@@ -159,6 +160,8 @@
 	"minijuego": "minijueg*, los juegos, juegos, juegos del calvo, partida, partidas, partidita, calva resbaladiza, menu del dia, patata caliente, simon dice, brocha gorda",
 	"creeper": "creeper*, criper*, kriper*",
 	"rey": "rey creeper, asalto, asaltos, jefe final, boss",
+	"danar": "daño, daños, dañar, daña, hago daño, hacer daño, hace daño",
+	"caza": "noche de caza, noches de caza, caza*, cacer*, criatura gigante, criaturas gigantes, bicho gigante, bichos gigantes, monstruo gigante, monstruos gigantes, tejedora, cerril, peñasco, arana gigante, jabali*, tortuga gigante, los miercoles, evento del miercoles",
 	"torneo": "torneo*, podio, evento*, los viernes",
 	"concurso": "concurso*, obra de la semana, votar, votacion*, voto",
 	"globo": "globo*, airdrop, carga, globo de carga, suministro*",
@@ -500,7 +503,7 @@
 
 {"id": "inventario_perdido", "tema": "recuperar tu inventario",
  "preguntas": ["he perdido mi inventario", "han desaparecido mis cosas", "dónde está mi inventario", "no tengo mis objetos", "me falta mi inventario", "se me ha borrado todo el inventario"],
- "respuesta": "Si estás en modo creativo, tu inventario está a salvo: escribe \"/creativo\" para salir y lo recuperas. Si has muerto fuera de la ciudad, está en tu tumba: vuelve a la ciudad y escribe \"/tumba\"."},
+ "respuesta": "Si estás en modo creativo, tu inventario está a salvo: escribe \"/creativo\" para salir y lo recuperas. Si has muerto fuera de la ciudad, está en tu tumba: sigue la brújula que recibes al reaparecer o escribe \"/tumba\" para ver dónde está."},
 
 {"id": "baul", "tema": "usar tu baúl personal",
  "preguntas": ["cómo guardo mis cosas", "dónde guardo mis objetos", "abrir mi baúl", "hay enderchest", "tengo un cofre personal", "dónde dejo mis items", "guardar el inventario", "para qué sirve el baúl"],
@@ -574,14 +577,14 @@
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
- "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Vuelve a la ciudad y escribe \"/tumba\" para llegar cerca. Ábrela, o agáchate y haz clic en ella para recogerlo todo."},
+ "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Sigue la brújula que recibes al reaparecer; con \"/tumba\" ves qué hay dentro y dónde está. Al llegar, ábrela, o agáchate y haz clic en ella para recogerlo todo."},
 
 {"id": "pvp", "tema": "los combates entre jugadores",
  "preguntas": ["hay pvp", "me pueden atacar", "dónde se puede pelear", "me pueden matar en la ciudad", "cómo ataco a un jugador", "se puede matar a otros jugadores", "quitar el pvp"],
  "respuesta": "En la ciudad nadie puede atacarte. Fuera de la muralla sí hay combates entre jugadores: quien gana se lleva la calva del rival y sube en \"/clasificacion\"."},
 
 {"id": "clasificacion", "tema": "la clasificación de combates",
- "preguntas": ["ver el ranking", "quién va primero en la clasificación", "top de jugadores", "para qué sirven las calvas", "clasificación de combates"],
+ "preguntas": ["quién ha ganado más combates", "ver el ranking", "quién va primero en la clasificación", "top de jugadores", "para qué sirven las calvas", "clasificación de combates"],
  "respuesta": "Escribe \"/clasificacion\" para ver quién ha ganado más combates. Cada victoria te deja como trofeo la calva del rival."},
 
 {"id": "sebusca", "tema": "ofrecer una recompensa por un jugador",
@@ -598,7 +601,7 @@
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
- "respuesta": "Recoge mi regalo cada día en la plaza: varios días seguidos traen tiradas gratis. También las dan algunos eventos."},
+ "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También puede tocarte en la propia Calvomática, y las dan algunos eventos."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
@@ -647,6 +650,10 @@
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
  "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. Con \"/misiones\" ves cómo vas y dónde está cada uno.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
+
+{"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
+ "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
+ "respuesta": "Puedes completar tres misiones de los vecinos cada día. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
 
 {"id": "misiones_no", "tema": "por qué no avanza una misión",
  "preguntas": ["no avanza la misión", "no puedo terminar una misión", "la misión no funciona", "no me cuenta la misión"],
@@ -731,6 +738,19 @@
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
  "respuesta": "El torneo es los viernes a las 21:00, hora de España: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar. Quien gana tiene su figura en la plaza hasta el siguiente."},
 
+{"id": "caza", "tema": "la noche de caza", "junto_a": "/caza",
+ "preguntas": ["qué es la noche de caza", "cuándo es la noche de caza", "a qué hora es la caza", "caza", "cómo participo en la noche de caza", "qué pasa los miércoles", "eventos de caza", "cómo encuentro a las criaturas gigantes", "dónde están las criaturas gigantes", "hay noche de caza hoy", "dónde está la tejedora", "cómo se usa la caza"],
+ "respuesta": ["Es cada miércoles a las 21:00, hora de España, y dura 45 minutos. Tres criaturas gigantes aparecen fuera de la ciudad: escribe \"/caza\" y sigue la flecha hasta la más cercana.", "Los miércoles a las 21:00, hora de España, salen a cazar tres criaturas gigantes: la Tejedora, el Cerril y el Peñasco. Reúne a un grupo, prepara tu equipo y escribe \"/caza\" para encontrarlas."]},
+
+{"id": "caza_vencer", "tema": "cómo vencer a las criaturas gigantes", "junto_a": "/caza",
+ "preguntas": ["cómo mato a la tejedora", "cómo venzo al cerril", "cómo venzo al peñasco", "cómo derroto al cerril", "cómo mato a la araña gigante", "cómo mato al jabalí", "cómo mato a la tortuga gigante", "no le hago daño a la tortuga gigante", "consejos para la noche de caza", "cómo se vence a las criaturas gigantes"],
+ "respuesta": "Ve en grupo. De la Tejedora, aléjate cuando prepare el salto. Haz que el Cerril choque contra un árbol al embestir y golpéalo mientras está aturdido. Si el Peñasco se esconde en el caparazón, espera a que salga."},
+
+{"id": "caza_premio", "tema": "los premios de la noche de caza", "junto_a": "/caza",
+ "preguntas": ["qué se gana en la noche de caza", "premios de la noche de caza", "qué dan por vencer a la tejedora", "dónde está mi trofeo de la caza", "cómo coloco el trofeo de la caza", "trofeos de la noche de caza", "poner el trofeo del cerril en mi parcela"],
+ "respuesta": "Si ayudas a vencer a una criatura, recibes 100 monedas y, la primera vez, su trofeo. Colócalo en tu parcela desde \"/perfil trofeos\".",
+ "bedrock": "Si ayudas a vencer a una criatura, recibes 100 monedas y, la primera vez, su trofeo. Colócalo en tu parcela desde \"/perfil coleccion\"."},
+
 {"id": "concurso", "tema": "el concurso de construcción",
  "preguntas": ["cómo participo en el concurso", "cuál es el tema del concurso", "cómo voto en el concurso", "cuándo se vota", "qué es la obra de la semana", "presentar mi parcela al concurso"],
  "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se visitan las obras y se vota.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. La obra más votada lleva una semana el cartel de Obra de la semana."]},
@@ -788,8 +808,8 @@
  "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, junta la pieza con su material en un yunque."},
 
 {"id": "dormir", "tema": "dormir y pasar la noche",
- "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir"],
- "respuesta": "Haz clic en una cama cuando sea de noche. Allí reaparecerás si mueres fuera. Con un saco de dormir pasas la noche sin cambiar ese lugar."},
+ "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir", "cuántos tienen que dormir para que sea de día", "hace falta que duerman todos"],
+ "respuesta": "Haz clic en una cama cuando sea de noche: si duerme la mitad de los jugadores, se hace de día. Allí reaparecerás si mueres fuera. Con un saco de dormir pasas la noche sin cambiar ese lugar."},
 
 {"id": "domar", "tema": "domar y criar animales",
  "preguntas": ["cómo domo un lobo", "cómo domestico un caballo", "cómo crío vacas", "reproducir animales", "domar un gato salvaje", "criar ovejas"],
