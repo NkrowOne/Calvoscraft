@@ -9,6 +9,7 @@ import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -28,13 +29,16 @@ import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
@@ -42,12 +46,14 @@ import net.minecraft.world.item.ArmorStandItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.CushionItem;
 import net.minecraft.world.item.EndCrystalItem;
 import net.minecraft.world.item.HangingEntityItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MinecartItem;
+import net.minecraft.world.item.NameTagItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ClipContext;
@@ -67,6 +73,8 @@ public final class Proteccion {
 	private static final int FRANJA = 64;
 	/** El único mueble con cajones. */
 	private static final Identifier COFRE_DE_MUEBLES = Identifier.parse("tsa:darkoak_chest");
+	/** Lienzos y estatuas del mod de decoración. */
+	private static final Set<String> DE_PIE = Set.of("eu.pb4.polydecorations.item.CanvasItem", "eu.pb4.polydecorations.item.StatueItem");
 	/** Lo que tarda en poder repetirse el mismo aviso. */
 	private static final int REPETIR = 5 * 20;
 
@@ -170,6 +178,29 @@ public final class Proteccion {
 		avisar(j, puede(j, donde.getLevel(), p) ? otro : p);
 		reenviar(j);
 		return true;
+	}
+
+	/** Lo que tocan los muebles y las herramientas de otros mods sin pasar por los avisos de Fabric. */
+	public static boolean puedeTocar(Player j, BlockPos p) {
+		return puede(j, j.level(), p) && !enFranja(j, p);
+	}
+
+	/**
+	 * Monstruos y animales: dentro de su parcela, su dueño y sus amigos también pueden vencerlos en supervivencia; en el resto de la ciudad, nadie.
+	 * Los vehículos traídos de fuera los recoge quien juega en supervivencia, y todo lo demás solo se rompe donde se puede construir.
+	 */
+	public static boolean puedeGolpear(Player j, Entity e) {
+		if (!ciudad(e) || libre(j)) {
+			return true;
+		}
+		int zona = Plano.zona(e.getBlockX(), e.getBlockZ());
+		boolean suya = zona > 0 && Parcelas.puede(zona, j.getUUID());
+		return e instanceof Mob ? suya : Obra.deFuera(e) ? suya && !Obra.activa(j) : puede(j, e.level(), e.blockPosition());
+	}
+
+	/** Las lanzas empujan y desmontan aunque no hagan daño. */
+	public static boolean puedeEmpujar(Player j, Entity e) {
+		return e instanceof Player ? !ciudad(e) && !ciudad(j) : puedeGolpear(j, e);
 	}
 
 	/** Los muebles que guardan algo se usan antes de llegar a UseBlock (ver MuebleQueGuardaMixin). */
@@ -368,7 +399,10 @@ public final class Proteccion {
 			if (e instanceof Player) {
 				return InteractionResult.PASS;
 			}
-			boolean deFuera = (e instanceof Mob || e instanceof VehicleEntity) && !Obra.creada(e);
+			boolean deFuera = Obra.deFuera(e);
+			if (deFuera && e instanceof WanderingTrader && !Obra.activa(j) && !(j.getItemInHand(mano).getItem() instanceof NameTagItem)) {
+				return InteractionResult.PASS; // El vendedor ambulante atiende a todos.
+			}
 			if (deFuera && ciudad(e)) {
 				// Un animal o un vehículo de supervivencia que ya estaba en la parcela: su dueño puede sacarlo, pero no cargarlo de cosas creadas.
 				if (Obra.activa(j)) {
@@ -389,7 +423,7 @@ public final class Proteccion {
 			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {
 				return InteractionResult.FAIL;
 			}
-			return e instanceof Player || puede(j, nivel, e.blockPosition()) ? InteractionResult.PASS : InteractionResult.FAIL;
+			return e instanceof Player || puedeGolpear(j, e) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		// El fuego que quedó encendido de antes: se le vuelve a dar su turno, y FireBlockMixin decide si se queda.
 		ServerChunkEvents.CHUNK_LOAD.register((nivel, chunk, nuevo) -> {
@@ -402,7 +436,7 @@ public final class Proteccion {
 
 	/** Lo que se cuelga o se pone de pie sin ser un bloque, muebles incluidos. */
 	private static boolean decoracion(Item i) {
-		return i instanceof HangingEntityItem || i instanceof ArmorStandItem || i.getClass().getName().startsWith("de.tomalbrc.filament.decoration");
+		return i instanceof HangingEntityItem || i instanceof ArmorStandItem || i instanceof CushionItem || DE_PIE.contains(i.getClass().getName()) || i.getClass().getName().startsWith("de.tomalbrc.filament.decoration");
 	}
 
 	private static boolean mirando(Player j, Level nivel) {
@@ -463,8 +497,11 @@ public final class Proteccion {
 		if (!victimaDentro) {
 			return true;
 		}
-		Entity directa = fuente.getDirectEntity();
-		boolean deAlLado = directa != null && Plano.zona(directa.getBlockX(), directa.getBlockZ()) != Plano.zona(victima.getBlockX(), victima.getBlockZ());
-		return autor instanceof Player j ? puede(j, victima.level(), victima.blockPosition()) : !deAlLado;
+		// Lo que hace un lobo o un gato es cosa de su dueño.
+		if ((autor instanceof OwnableEntity mascota && mascota.getOwner() instanceof Player amo ? amo : autor) instanceof Player j) {
+			return puedeGolpear(j, victima);
+		}
+		Vec3 desde = fuente.getSourcePosition();
+		return desde == null || Plano.zona(Mth.floor(desde.x), Mth.floor(desde.z)) == Plano.zona(victima.getBlockX(), victima.getBlockZ());
 	}
 }

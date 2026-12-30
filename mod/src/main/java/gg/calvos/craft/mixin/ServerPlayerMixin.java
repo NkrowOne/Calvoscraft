@@ -35,7 +35,7 @@ abstract class ServerPlayerMixin {
 
 	@Inject(method = "awardStat(Lnet/minecraft/stats/Stat;I)V", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinContar(Stat<?> cual, int cuanto, CallbackInfo ci) {
-		if (Obra.activa((ServerPlayer) (Object) this) && !Obra.cuenta(cual)) {
+		if (Obra.noCuenta((ServerPlayer) (Object) this) && !Obra.cuenta(cual)) {
 			ci.cancel();
 		}
 	}

@@ -28,6 +28,18 @@ abstract class EntityMixin {
 		}
 	}
 
+	/** Lo que suelta un animal de supervivencia dentro de una parcela lo puede recoger quien lo trajo. */
+	@ModifyReturnValue(
+		method = "spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/entity/item/ItemEntity;",
+		at = @At("RETURN")
+	)
+	private ItemEntity calvoscraft$suyo(ItemEntity soltado) {
+		if (soltado != null && Obra.suyoAqui((Entity) (Object) this)) {
+			Obra.soltar(soltado);
+		}
+		return soltado;
+	}
+
 	@ModifyReturnValue(method = "canUsePortal", at = @At("RETURN"))
 	private boolean calvoscraft$sinPortales(boolean puede) {
 		return puede && !Obra.creada((Entity) (Object) this);

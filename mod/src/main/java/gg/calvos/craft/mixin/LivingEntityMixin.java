@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LivingEntityMixin {
 	@WrapMethod(method = "hurtServer")
 	private boolean calvoscraft$golpe(ServerLevel nivel, DamageSource fuente, float dano, Operation<Boolean> original) {
-		return Obra.actuando((LivingEntity) (Object) this, () -> original.call(nivel, fuente, dano));
+		return Obra.golpeado((LivingEntity) (Object) this, fuente, () -> original.call(nivel, fuente, dano));
 	}
 
 	/** Desde una parcela no se regalan pociones de modo creativo a quien va a salir a combatir. */
@@ -40,8 +40,8 @@ abstract class LivingEntityMixin {
 
 	@ModifyReturnValue(method = "createItemStackToDrop", at = @At("RETURN"))
 	private ItemEntity calvoscraft$deQuien(ItemEntity soltado) {
-		if (soltado != null && (Object) this instanceof ServerPlayer) {
-			Obra.soltar(soltado); // Quien está en modo creativo no llega aquí: ver ServerPlayerMixin.
+		if (soltado != null && (Object) this instanceof ServerPlayer j) {
+			Obra.soltar(j, soltado); // Quien está en modo creativo no llega aquí: ver ServerPlayerMixin.
 		}
 		return soltado;
 	}
