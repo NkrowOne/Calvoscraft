@@ -249,7 +249,7 @@ def aspecto():
 # --- Los dibujos que van entre las letras ---------------------------------------------------------------------
 
 # Bedrock lee las letras U+E500 a U+E5FF de font/glyph_E5.png, una por casilla, y las dibuja a su tamaño: un píxel de la hoja es uno del menú,
-# así que cada casilla mide lo que se vaya a ver. Minecraft no usa estas dos hojas.
+# así que cada casilla mide lo que se vaya a ver. El centro de la casilla queda a la altura del centro de las letras. Minecraft no usa estas dos hojas.
 GRANDE, CHICA = (0xE500, 32), (0xE600, 16)
 #: Lo que mide una línea de texto: lo que lleva dentro no puede ser más alto.
 LINEA = 9
@@ -265,14 +265,14 @@ def letras():
         n = -(-im.width // casilla)
         if sigue[h] % 16 + n > 16:
             sigue[h] = (sigue[h] // 16 + 1) * 16
-        hojas[h].alpha_composite(im, (sigue[h] % 16 * casilla, sigue[h] // 16 * casilla))
+        hojas[h].alpha_composite(im, (sigue[h] % 16 * casilla, sigue[h] // 16 * casilla + (casilla - alto) // 2))
         s = "".join(chr(primera + sigue[h] + i) for i in range(n))
         sigue[h] += n
         return s
 
     logo = Image.open(LETRAS / "logo.png").convert("RGBA")
     # Es más alto que una línea: las que siguen, en blanco, le hacen sitio.
-    textos["calvoscraft.logo"] = textos["calvoscraft.logo_menor"] = poner(logo.crop(logo.getbbox()), GRANDE, 32) + "\n\n\n"
+    textos["calvoscraft.logo"] = textos["calvoscraft.logo_menor"] = poner(logo.crop(logo.getbbox()), GRANDE, 32) + "\n\n"
     propias = json.loads((RAIZ / "mod/src/main/resources/assets/calvoscraft/lang/en_us.json").read_text())
     iconos, caras = Image.open(LETRAS / "chat/iconos.png").convert("RGBA"), Image.open(LETRAS / "chat/caras.png").convert("RGBA")
     for prefijo, tira, alto, filtro in (("calvoscraft.icono.", iconos, LINEA, Image.Resampling.LANCZOS), ("calvoscraft.cara.", caras, 8, Image.Resampling.NEAREST)):

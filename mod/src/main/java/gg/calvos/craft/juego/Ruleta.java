@@ -46,6 +46,8 @@ final class Ruleta {
 	/** Ticks de giro hasta que para, y lo que tarda si el jugador se la salta. */
 	static final int GIRO = 116;
 	private static final int PRISA = 14;
+	/** Lo que está la entidad de Bedrock por encima del eje, donde le da la luz. */
+	private static final int ALZADA = 16;
 	private static final int TARJETAS = 16;
 	private static final double ENTRE = 360.0 / TARJETAS;
 	private static final float RADIO = 6.6F;
@@ -100,7 +102,7 @@ final class Ruleta {
 		// Se para en cualquier punto de la tarjeta ganadora, a veces casi en el borde, y luego se centra.
 		this.hasta = GANA + (azar.nextDouble() - 0.5) * 0.86;
 		this.enBedrock = new FigurasBedrock.Ancla(nivel, "ruleta").con("premio", FigurasBedrock.tarjeta(premio.nombre())).con("semilla", azar.nextInt(256)).con("giro", (float) this.marca).con("para", (float) this.hasta)
-			.poner(eje.x, eje.y, eje.z);
+			.poner(eje.x, eje.y + ALZADA, eje.z);
 		for (int i = 0; i < TARJETAS; i++) {
 			this.puesta[i] = indice(i, 0);
 			this.tarjetas[i] = letrero(tarjeta(this.orden[this.puesta[i] + MARGEN]), forma(RADIO, 0.02F, 3), rumbo(i, 0));

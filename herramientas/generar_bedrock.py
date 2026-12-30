@@ -565,8 +565,8 @@ def gorros():
 
 # --- La Calvomática ------------------------------------------------------------------------------------------------
 
-#: Las mismas cifras que en Ruleta.java: tarjetas del anillo, las que pasan antes de la ganadora, radio (en píxeles) y segundos de giro.
-TARJETAS, GANA, RADIO, GIRO, PRISA = 16, 36, 105.6, 5.8, 0.7
+#: Las mismas cifras que en Ruleta.java: tarjetas del anillo, las que pasan antes de la ganadora, radio (en píxeles), segundos de giro y de prisa, y bloques que está la entidad por encima.
+TARJETAS, GANA, RADIO, GIRO, PRISA, ALZADA = 16, 36, 105.6, 5.8, 0.7, 16
 #: Las que hay a cada lado de la primera y de la última, que nunca llegan a la vez al marco.
 MARGEN = TARJETAS // 2 + 1
 
@@ -609,6 +609,9 @@ def ruleta():
         colores.paste(c, (i * 2, 0, i * 2 + 2, 2))
     guardar(carpeta / "colores.png", colores)
     texturas["colores"] = "textures/entity/ruleta/colores"
+    # Con los gráficos avanzados de Bedrock no vale ignore_lighting: el brillo se dice aquí.
+    for f in carpeta.glob("*.png"):
+        guardar(f.with_name(f.stem + ".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {"color": f.stem, "metalness_emissive_roughness": [0, 110, 255]}})
 
     unidad = 2.4  # píxeles de Bedrock por punto de letra
 
@@ -634,7 +637,14 @@ def ruleta():
             "name": f"f{n}_{i}", "parent": "f", "pivot": [0, 0, 0], "rotation": [0, r((i + 0.5) * 360 / n), 0],
             "cubes": [{"origin": [-3.2, -60, -105.6], "size": [6.4, 1100, 6.4], "uv": {c: {"uv": [12, 8], "uv_size": [1, 1]} for c in ("north", "south", "east", "west")}}]} for n in (4, 6) for i in range(n)],
     }
-    guardar(BEDROCK / "models/entity/ruleta.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"ruleta.{n}", 16, 16, h, (18, 80, 30)) for n, h in formas.items()]})
+    # El eje está dentro de la cabeza, a oscuras, y una entidad se ilumina con la luz del sitio donde está: se pone encima y se dibuja más abajo.
+    for q in (q for h in formas.values() for q in h):
+        q["pivot"] = [q["pivot"][0], q["pivot"][1] - ALZADA * 16, q["pivot"][2]]
+        for cubo in q.get("cubes", ()):
+            for clave in ("origin", "pivot"):
+                if clave in cubo:
+                    cubo[clave] = [cubo[clave][0], r(cubo[clave][1] - ALZADA * 16), cubo[clave][2]]
+    guardar(BEDROCK / "models/entity/ruleta.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"ruleta.{n}", 16, 16, h, (18, 120, 20)) for n, h in formas.items()]})
 
     # El sorteo de las que solo pasan: con las mismas probabilidades que el de verdad. n es el número de tarjeta; sale su puesto en la hoja.
     cartas = []
