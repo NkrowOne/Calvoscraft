@@ -26,6 +26,19 @@ final class Traspasos {
 		return " Cada hora de juego activo añade " + POR_HORA + " monedas.";
 	}
 
+	/** Al vender algo que tiene un precio en la ciudad, como una parcela: a ese precio se cambia una cosa por otra de igual valor y no hay límite. Solo cuenta lo que uno sale ganando a costa del otro. */
+	static String impideVenta(UUID vende, UUID compra, int precio, int valor) {
+		return precio >= valor ? impide(compra, precio - valor) : impide(vende, valor - precio);
+	}
+
+	/** Con la venta ya cobrada. */
+	static void vendido(UUID vende, UUID compra, int precio, int valor) {
+		if (precio != valor) {
+			sale(precio > valor ? compra : vende, Math.abs(precio - valor));
+			entra(precio > valor ? vende : compra, Math.abs(precio - valor));
+		}
+	}
+
 	/** Lo que sale de una cuenta hacia otra. Si se devuelve, se apunta con {@link #entra}. */
 	static void sale(UUID id, int n) {
 		Parcelas.cambiar(id, c -> c.entregadas += n);
