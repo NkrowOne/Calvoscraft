@@ -108,6 +108,8 @@ final class Contorno {
 	private final List<String> respetado = new ArrayList<>();
 	/** Donde había agua que se ha quitado, y las zonas de al lado. */
 	private final Set<ChunkPos> mojadas = new HashSet<>();
+	/** Las casas de las aldeas del mundo. */
+	private final Set<BoundingBox> casas = new HashSet<>();
 	private int lagos, trozos;
 
 	@SuppressWarnings("unchecked")
@@ -323,6 +325,7 @@ final class Contorno {
 	private void leer(ServerLevel nivel, ChunkPos c) {
 		ChunkAccess chunk = nivel.getChunk(c.x(), c.z());
 		byte[] b = new byte[256 * ALTO];
+		Casas.apuntar(nivel, chunk, this.casas);
 		List<BoundingBox> ruinas = null;
 		List<BlockPos> ajenos = new ArrayList<>();
 		for (int k = 0; k < 256; k++) {
@@ -422,6 +425,7 @@ final class Contorno {
 			fuera.seguir();
 			return;
 		}
+		this.despejar();
 		this.secar();
 		this.allanar();
 		this.soltar();
@@ -434,6 +438,41 @@ final class Contorno {
 		this.podar();
 		fuera.dibujar();
 		fuera.seguir();
+	}
+
+	/** Las casas que pisa el dibujo desaparecen enteras; junto a las demás no se toca nada. */
+	private void despejar() {
+		Set<BoundingBox> pisadas = new HashSet<>();
+		for (BoundingBox c : this.casas) {
+			if (Casas.pisada(c)) {
+				pisadas.add(c);
+				continue;
+			}
+			for (int x = c.minX(); x <= c.maxX(); x++) {
+				for (int z = c.minZ(); z <= c.maxZ(); z++) {
+					this.respetar(x, z, Casas.ALERO);
+				}
+			}
+		}
+		Casas.suelos(pisadas, this.casas, this::suelo, (casa, x, z, suelo) -> {
+			if (!this.libre(x, z)) {
+				return;
+			}
+			boolean alero = x < casa.minX() || x > casa.maxX() || z < casa.minZ() || z > casa.maxZ();
+			for (int y = casa.maxY() + 1; y > suelo; y--) {
+				byte b = this.queda(x, y, z);
+				if (b != AIRE && !agua(b) && (!alero || b == AJENA)) {
+					this.poner(x, y, z, NADA);
+				}
+			}
+			if (alero) {
+				return;
+			}
+			this.poner(x, suelo, z, CESPED);
+			for (int y = suelo - 1; y >= BAJO && (y >= suelo - 2 || !firme(this.queda(x, y, z)) || this.queda(x, y, z) == AJENA); y--) {
+				this.poner(x, y, z, TIERRA);
+			}
+		});
 	}
 
 	private static boolean firme(byte b) {

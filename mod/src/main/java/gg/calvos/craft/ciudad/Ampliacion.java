@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -40,10 +41,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -98,6 +97,8 @@ final class Ampliacion {
 	private final short[] alturas;
 	/** Las mismas alturas sin picos, salientes ni pozos: con ellas baja el terreno hasta la muralla. */
 	private float[] suaves;
+	/** Las columnas en las que había una casa de una aldea: se retira entera. */
+	private final byte[] casa;
 	private final Plano.Lado lado;
 	private final int radio = Plano.LLANO;
 	/** Hasta dónde llega el dibujo por ese lado, y hasta dónde llegaba el que tenía el mundo. */
@@ -110,6 +111,7 @@ final class Ampliacion {
 		this.llano = lado.llano();
 		this.viejo = viejo;
 		this.alturas = new short[2 * this.radio * (this.llano - viejo)];
+		this.casa = new byte[this.alturas.length];
 	}
 
 	/** Si esa zona es del barrio, contando los límites de sus parcelas, o de lo que lo rodea. */
@@ -140,11 +142,19 @@ final class Ampliacion {
 	/** Mide el terreno de la zona nueva, que ya tiene que estar generada, y apunta en {@code hallazgos} lo que hayan puesto los jugadores. */
 	static Ampliacion estudiar(ServerLevel nivel, Boceto.Dibujo antes, Plano.Lado lado, List<Hallazgo> hallazgos) {
 		Ampliacion a = new Ampliacion(lado, Obras.llega(antes, lado));
+		Set<BoundingBox> casas = new HashSet<>();
 		for (ChunkPos c : zona(lado)) {
 			ChunkAccess chunk = nivel.getChunk(c.x(), c.z());
 			a.medir(nivel, chunk);
 			a.buscar(nivel, chunk, antes, hallazgos);
+			Casas.apuntar(nivel, chunk, casas);
 		}
+		Casas.suelos(casas, casas, (x, z) -> a.medida(x, z) ? a.alturas[a.indice(x, z)] : 0, (caja, x, z, suelo) -> {
+			if (a.medida(x, z)) {
+				a.alturas[a.indice(x, z)] = (short) suelo;
+				a.casa[a.indice(x, z)] = 1;
+			}
+		});
 		a.quitarPicos();
 		a.quitarPicos();
 		a.alisar();
@@ -183,19 +193,15 @@ final class Ampliacion {
 		}
 	}
 
-	/**
-	 * Dónde hay minas abandonadas, pecios o ruinas, que también son cosa del juego; algunas columnas se salen un poco de su caja.
-	 * Se leen una a una porque StructureManager no cuenta las que nacen en zonas a medio generar.
-	 */
+	/** Dónde hay minas abandonadas, pecios o ruinas, que también son cosa del juego; algunas columnas se salen un poco de su caja. */
 	static List<BoundingBox> ruinas(ServerLevel nivel, ChunkAccess chunk) {
 		List<BoundingBox> l = new ArrayList<>();
-		chunk.getAllReferences().forEach((estructura, origenes) -> origenes.forEach((long o) -> {
-			StructureStart e = nivel.getChunk(ChunkPos.getX(o), ChunkPos.getZ(o), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(estructura);
-			if (e != null) {
-				e.getPieces().forEach(p -> l.add(p.getBoundingBox().inflatedBy(RUINA)));
-			}
-		}));
+		Casas.estructuras(nivel, chunk, (estructura, e) -> e.getPieces().forEach(p -> l.add(p.getBoundingBox().inflatedBy(RUINA))));
 		return l;
+	}
+
+	private boolean medida(int x, int z) {
+		return x >= -this.radio && x < this.radio && this.lado.lejos(z) >= this.viejo && this.lado.lejos(z) < this.llano;
 	}
 
 	private int indice(int x, int z) {
@@ -331,8 +337,9 @@ final class Ampliacion {
 	}
 
 	void guardar(Path archivo) {
-		ByteBuffer b = ByteBuffer.allocate(4 + this.alturas.length * 2).putInt(this.viejo);
+		ByteBuffer b = ByteBuffer.allocate(4 + this.alturas.length * 3).putInt(this.viejo);
 		b.asShortBuffer().put(this.alturas);
+		b.position(4 + this.alturas.length * 2).put(this.casa);
 		try {
 			Path nuevo = archivo.resolveSibling(archivo.getFileName() + ".nuevo");
 			Files.write(nuevo, b.array());
@@ -347,6 +354,9 @@ final class Ampliacion {
 			ByteBuffer b = ByteBuffer.wrap(Files.readAllBytes(archivo));
 			Ampliacion a = new Ampliacion(lado, b.getInt());
 			b.asShortBuffer().get(a.alturas);
+			if (b.position(4 + a.alturas.length * 2).hasRemaining()) { // Los barrios de antes no lo apuntaban.
+				b.get(a.casa);
+			}
 			a.alisar();
 			return a;
 		} catch (IOException e) {
@@ -426,10 +436,11 @@ final class Ampliacion {
 
 	private int fundir(ServerLevel nivel, int x, int z, int altura) {
 		float natural = this.natural(x, z);
+		boolean casa = this.casa[this.indice(x, z)] != 0;
 		int dibujo = Plano.SUELO; // Lo que va fuera de la muralla lo pone después Alrededores, ya sobre este terreno.
 		// Solo al final manda la altura exacta de cada columna; antes, la del conjunto.
 		int suelo = Math.round(Mth.lerp(natural, dibujo, Mth.lerp(natural * natural * natural, this.suaves[this.indice(x, z)], altura)));
-		if (Math.abs(suelo - altura) <= 1 && natural > 0.85F && !techado(nivel, x, z, altura)) {
+		if (Math.abs(suelo - altura) <= 1 && natural > 0.85F && !casa && !techado(nivel, x, z, altura)) {
 			return 0; // Tan cerca del borde se queda como estaba, con sus árboles.
 		}
 		int n = 0;
@@ -443,12 +454,12 @@ final class Ampliacion {
 			}
 			n += poner(nivel, pos.set(x, y, z), AIRE);
 		}
-		n += poner(nivel, pos.set(x, suelo, z), sumergido ? TIERRA : natural < 0.6F || !esTerreno(cima) || cima == TIERRA || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
+		n += poner(nivel, pos.set(x, suelo, z), sumergido ? TIERRA : natural < 0.6F || casa || !esTerreno(cima) || cima == TIERRA || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
 		for (int y = suelo - 1; y >= Math.min(altura, suelo - 3); y--) {
 			n += poner(nivel, pos.set(x, y, z), y >= suelo - 3 ? TIERRA : PIEDRA);
 		}
 		// Bajo un saliente, el suelo nuevo no puede quedar colgado.
-		for (int y = Math.min(altura, suelo - 3) - 1; natural < 0.95F && y > mar - 30 && !nivel.getBlockState(pos.set(x, y, z)).isSolid(); y--) {
+		for (int y = Math.min(altura, suelo - 3) - 1; (natural < 0.95F || casa) && y > mar - 30 && !nivel.getBlockState(pos.set(x, y, z)).isSolid(); y--) {
 			n += poner(nivel, pos, PIEDRA);
 		}
 		return n;
