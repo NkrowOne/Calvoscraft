@@ -304,7 +304,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_viajar_00.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_00.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -313,7 +313,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_viajar_01.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_01.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -322,7 +322,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_viajar_02.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_02.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -331,11 +331,38 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_00.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_01.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_02.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/tumba_pregunta_abrir_00.png",
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue322"
+    "\ue325"
    ]
   },
   {
@@ -344,7 +371,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue323"
+    "\ue326"
    ]
   },
   {
@@ -353,7 +380,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue324"
+    "\ue327"
    ]
   },
   {
@@ -362,7 +389,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue325"
+    "\ue328"
    ]
   },
   {
@@ -371,7 +398,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue326"
+    "\ue329"
    ]
   },
   {
@@ -380,7 +407,61 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue327"
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_eliminar_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_eliminar_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_eliminar_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_eliminar_10.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue32e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_eliminar_11.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue32f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_eliminar_12.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue330"
    ]
   },
   {
@@ -389,7 +470,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue328"
+    "\ue331"
    ]
   },
   {
@@ -398,7 +479,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue329"
+    "\ue332"
    ]
   },
   {
@@ -407,7 +488,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue32a"
+    "\ue333"
    ]
   },
   {
@@ -416,7 +497,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue32b"
+    "\ue334"
    ]
   },
   {
@@ -425,7 +506,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue32c"
+    "\ue335"
    ]
   },
   {
@@ -434,7 +515,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue32d"
+    "\ue336"
    ]
   },
   {
@@ -443,7 +524,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue32e"
+    "\ue337"
    ]
   },
   {
@@ -452,7 +533,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue32f"
+    "\ue338"
    ]
   },
   {
@@ -461,7 +542,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue330"
+    "\ue339"
    ]
   },
   {
@@ -470,7 +551,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue331"
+    "\ue33a"
    ]
   },
   {
@@ -479,7 +560,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue332"
+    "\ue33b"
    ]
   }
  ]

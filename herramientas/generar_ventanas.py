@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lo que necesitan las ventanas (cliente/VentanaPropia.java): dos tamaños de letra y los iconos de los botones pequeños.
+"""Lo que necesitan las ventanas (cliente/VentanaPropia.java): cuatro tamaños de letra y los iconos de los botones pequeños.
 
 Los iconos son de Phosphor Icons (licencia MIT, en esa misma carpeta). Salen en blanco: el juego los tiñe. Hace falta «pip install cairosvg».
 """
@@ -14,7 +14,7 @@ AQUI = Path(__file__).resolve().parent
 SALIDA = AQUI.parent / "mod/src/main/resources/assets/calvoscraft/textures/gui/ventana"
 
 #: Las que no hace ya generar_lista.py, y a cuántos píxeles de pantalla equivale cada unidad.
-LETRAS = (("fina", "fredoka_fina", 12), ("gruesa", "fredoka", 15))
+LETRAS = (("fina", "fredoka_fina", 12), ("fina", "fredoka_fina", 14), ("gruesa", "fredoka", 15), ("gruesa", "fredoka", 18))
 ESCALAS = (1, 1.5, 2, 2.5, 3, 3.5, 4)
 
 
