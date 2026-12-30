@@ -1,29 +1,45 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Obra;
+import gg.calvos.craft.juego.Ordenes;
 import gg.calvos.craft.juego.Sesion;
 import gg.calvos.craft.juego.Texto;
 import gg.calvos.craft.juego.Viajes;
+import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Commands.class)
 abstract class CommandsMixin {
+	@Shadow
+	private static <S> void fillUsableCommands(CommandNode<S> origen, CommandNode<S> destino, S quien, Map<CommandNode<S>, CommandNode<S>> hechos) {
+		throw new AssertionError();
+	}
+
 	@Inject(method = "performCommand", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$viajes(ParseResults<CommandSourceStack> orden, String texto, CallbackInfo ci) {
-		if (!(orden.getContext().getSource().getEntity() instanceof ServerPlayer j) || !Sesion.iniciada(j)) {
+		CommandSourceStack quien = orden.getContext().getSource();
+		if (!(quien.getEntity() instanceof ServerPlayer j) || !Sesion.iniciada(j)) {
 			return;
 		}
-		String raiz = (texto.startsWith("/") ? texto.substring(1) : texto).split(" ", 2)[0];
+		// Vale lo que se ha entendido, que puede no ser lo que se ha escrito letra por letra (ver Ordenes.corregir).
+		var partes = orden.getContext().getNodes();
+		String raiz = partes.isEmpty() ? Commands.trimOptionalPrefix(texto).split(" ", 2)[0] : partes.getFirst().getNode().getName();
 		raiz = raiz.substring(raiz.indexOf(':') + 1);
-		if (Combate.prohibido(j, raiz)) {
+		if (Ordenes.atender(j, quien, raiz, partes.size() > 1 ? partes.get(1).getNode().getName() : "")) {
+			ci.cancel();
+		} else if (Combate.prohibido(j, raiz)) {
 			j.sendSystemMessage(Texto.aviso("&cEstás en combate: no puedes usar comandos."));
 			ci.cancel();
 		} else if ((raiz.equals("enderchest") || raiz.equals("ec")) && Obra.activa(j)) {
@@ -32,5 +48,31 @@ abstract class CommandsMixin {
 		} else if (Viajes.atender(j, raiz)) {
 			ci.cancel();
 		}
+	}
+
+	/** La lista de comandos que se ofrece a cada jugador. */
+	@WrapOperation(method = "fillUsableCommands", at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/tree/CommandNode;canUse(Ljava/lang/Object;)Z", remap = false))
+	private static <S> boolean calvoscraft$visibles(CommandNode<S> parte, Object quien, Operation<Boolean> original, CommandNode<S> padre) {
+		return original.call(parte, quien) && (!(quien instanceof CommandSourceStack q) || Ordenes.ve(padre, parte, q));
+	}
+
+	/** Un comando visible puede ser el atajo de otro que no lo es: se manda con su contenido, sin que el otro salga en la lista. */
+	@WrapOperation(method = "fillUsableCommands", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
+	private static <S> Object calvoscraft$atajos(
+		Map<CommandNode<S>, CommandNode<S>> hechos, Object cual, Operation<Object> original, CommandNode<S> padre, CommandNode<S> destino, S quien
+	) {
+		Object hecho = original.call(hechos, cual);
+		if (hecho != null || !(cual instanceof CommandNode<?>)) {
+			return hecho;
+		}
+		@SuppressWarnings("unchecked")
+		CommandNode<S> oculto = (CommandNode<S>) cual;
+		if (!oculto.canUse(quien)) {
+			return null;
+		}
+		CommandNode<S> copia = oculto.createBuilder().build();
+		hechos.put(oculto, copia);
+		fillUsableCommands(oculto, copia, quien, hechos);
+		return copia;
 	}
 }

@@ -10,6 +10,10 @@ const path = require('node:path');
 const { candidatas, crearEstado, puertasDeEnlace } = require('../estado');
 const { crear } = require('./servidor_falso');
 
+// Los comandos que ve cada jugador
+const RUTA_ORDENES = path.join(__dirname, '../../mod/src/main/java/gg/calvos/craft/juego/Ordenes.java');
+const ORDENES = fs.existsSync(RUTA_ORDENES) && fs.readFileSync(RUTA_ORDENES, 'utf8');
+
 const escuchar = (s) => new Promise((bien) => s.listen(0, '127.0.0.1', () => bien(s.address().port)));
 
 const parado = (s) => new Promise((bien) => s.close(bien));
@@ -168,11 +172,11 @@ test('guía: completa, con sus recursos y enlaces a capítulos que existen', asy
   for (const [, id] of html.matchAll(/href="\/#([^"]+)"/g)) assert.ok(portada.includes(` id="${id}"`), id);
 });
 
-test('guía: lo del cuarto grupo del juego sale entero o no sale', async () => {
+test('guía: los comandos que explica son los que tienen los jugadores', { skip: !ORDENES && 'el juego aún no limita los comandos' }, async () => {
+  const lista = ORDENES.match(/String nombre : new String\[\] \{([\s\S]*?)\}/)[1];
+  const visibles = new Set([...lista.matchAll(/"([^"]+)"/g), ...ORDENES.matchAll(/VISIBLES\.put\("([^"]+)"/g)].map((m) => m[1]));
   const html = await (await fetch(url + '/ayuda')).text();
-  const cuarto = html.includes('id="carteles"');
-  for (const parte of ['#carteles', '/monedas premios', 'ayuda-premios', 'titulo-pelon', '15&nbsp;000 monedas']) assert.equal(html.includes(parte), cuarto, parte);
-  assert.equal(html.includes('6000 monedas'), !cuarto);
+  for (const [, comando] of html.matchAll(/(?:data-copiar="|<code>)\/(\w+)/g)) assert.ok(visibles.has(comando), '/' + comando);
 });
 
 test('créditos: están todos los mods, con su autor y su página, y se llega desde la portada y la guía', async () => {

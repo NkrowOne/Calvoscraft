@@ -13,6 +13,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -50,6 +51,13 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 				ClientPlayNetworking.send(sesionLauncher);
 			}
 		});
+		Recientes recientes = new Recientes(CARPETA_LAUNCHER.resolve("recent-players.json"));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (oficial(mc.getCurrentServer())) {
+				recientes.mirar(mc);
+			}
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> recientes.guardar());
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
 			if (!(pantalla instanceof TitleScreen)) {
 				return;

@@ -67,7 +67,7 @@ final class VentanaCalvomatica {
 			j, "&6&lLa Calvomática", List.of(cuerpo(saldo), cuerpo(Texto.de(barra + "\n&6Ultrarraro &fgarantizado en &6" + (Calvomatica.SEGURO - c.sinOro)))),
 			List.of(
 				boton("&bPremios", "&7Lista completa de premios", 80, "/calvomatica premios"), boton("&dMis auras", "&7Partículas que te acompañan", 80, "/calvomatica auras"),
-				boton("&e&l? &fAyuda", "&7Cómo funciona", 80, "/calvomatica ayuda"), boton(tirar, puede ? null : "&7Ivy entrega monedas cada día", 244, puede ? "/calvomatica tirar" : "/menu")
+				boton("&e&l? &fAyuda", "&7Cómo funciona", 80, "/calvomatica ayuda"), boton(tirar, puede ? null : "&7Ivy entrega monedas cada día", 244, puede ? "/calvomatica tirar" : "/ciudad")
 			),
 			boton("Cerrar", null, 100, null), 3
 		);
