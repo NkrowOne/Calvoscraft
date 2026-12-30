@@ -38,6 +38,7 @@ import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.CompoundTag;
@@ -71,6 +72,7 @@ final class Administracion {
 	private static final int REGALO = 10_000;
 	/** Sin las que se confunden al leerlas o dictarlas. */
 	private static final String LETRAS = "abcdefghjkmnpqrstuvwxyz23456789";
+	private static final boolean MUSICA = FabricLoader.getInstance().isModLoaded("audioplayer");
 	private static final SecureRandom AZAR = new SecureRandom();
 	private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm");
 	private static final int ANCHO = 150;
@@ -125,6 +127,7 @@ final class Administracion {
 			&eAnunciar &fmuestra un mensaje a todos los jugadores.
 			&eEstado &findica si el servidor va fluido, la memoria y la última copia.
 			&eCerrar el servidor &fsolo deja entrar a los administradores, por ejemplo durante un cambio grande.
+			&eCanciones &fmuestra las que han subido los jugadores, primero las que suenan ahora. Puedes retirar una, quitar a un jugador el permiso para subir más o cerrar las subidas para todos.
 			&eGuardar el mundo &fescribe en el disco lo que haya pendiente. No es una copia de seguridad: las copias se hacen desde el volumen &b/data &fdel alojamiento.""", "command_block"},
 		new String[] {"Mi modo", """
 			&eModo creativo &fvale en todo el servidor y se mantiene hasta que lo cambies. Al volver a supervivencia conservas lo que lleves encima, también lo creado.
@@ -309,7 +312,29 @@ final class Administracion {
 
 	// ---- Menú ----
 
+	private static LiteralArgumentBuilder<CommandSourceStack> cancion(String nombre, BiConsumer<ServerPlayer, String> hacer) {
+		return literal(nombre).then(argument("cancion", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> hacer.accept(j, StringArgumentType.getString(x, "cancion")))));
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> musica() {
+		return literal("musica").executes(c -> Comandos.con(c, (j, x) -> Canciones.lista(j, 1, null)))
+			.then(argument("pagina", IntegerArgumentType.integer(1)).executes(c -> Comandos.con(c, (j, x) -> Canciones.lista(j, IntegerArgumentType.getInteger(x, "pagina"), null))))
+			.then(literal("abrir").executes(c -> Comandos.con(c, (j, x) -> Canciones.cerrar(j, false))))
+			.then(literal("cerrar").executes(c -> Comandos.con(c, (j, x) -> Canciones.cerrar(j, true))))
+			.then(cancion("cancion", (j, id) -> Canciones.ficha(j, id, null)))
+			.then(cancion("vetar", (j, id) -> Canciones.vetar(j, id, true)))
+			.then(cancion("permitir", (j, id) -> Canciones.vetar(j, id, false)))
+			.then(literal("retirar").then(
+				argument("cancion", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Canciones.retirar(j, StringArgumentType.getString(x, "cancion"), false)))
+					.then(literal("confirmar").executes(c -> Comandos.con(c, (j, x) -> Canciones.retirar(j, StringArgumentType.getString(x, "cancion"), true))))
+			));
+	}
+
 	static void registrar(CommandDispatcher<CommandSourceStack> d) {
+		if (MUSICA) {
+			// Se une a la de abajo.
+			d.register(soloAdmin("admin").then(musica()));
+		}
 		d.register(soloAdmin("construir").executes(c -> Comandos.con(c, (j, x) -> Construir.alternar(j))));
 		d.register(
 			soloAdmin("admin")
@@ -728,6 +753,9 @@ final class Administracion {
 		botones.add(principal(boton("bell", "Anunciar", "&7Lo ven todos los jugadores", ANCHO, orden("admin anunciar =$(mensaje)"))));
 		botones.add(boton("comparator", "Estado", "&7Rendimiento, memoria y copias", ANCHO, orden("/admin estado")));
 		botones.add(boton("clock", "Hora y tiempo", "&7Día, noche, lluvia o despejado", ANCHO, orden("/admin tiempo")));
+		if (MUSICA) {
+			botones.add(boton("music_disc_cat", "Canciones", "&7Las que suben los jugadores", ANCHO, orden("/admin musica")));
+		}
 		botones.add(
 			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada media hora", ANCHO, orden("/juegos activar"))
 				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no convoca más", ANCHO, orden("/juegos desactivar"))

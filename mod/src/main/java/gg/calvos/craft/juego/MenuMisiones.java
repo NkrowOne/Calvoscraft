@@ -57,7 +57,16 @@ final class MenuMisiones {
 	}
 
 	static MutableComponent cabecera(ServerPlayer j, int x, String frase) {
-		return cabecera(j, x, frase, x == 45 ? 126 : 138);
+		return cabecera(j, x, frase, 126);
+	}
+
+	/** Con la figura del menú y su nombre delante de la frase. */
+	static MutableComponent cabecera(ServerPlayer j, String figura, String nombre, String frase, int ancho) {
+		return cabecera(j, Titulos.TEXTO, frase, ancho).append(Titulos.figura(figura)).append(LAMINA.escribir("mision_grande", 13, Titulos.TEXTO, nombre, CLARO));
+	}
+
+	static MutableComponent cabecera(ServerPlayer j, String figura, String nombre, String frase) {
+		return cabecera(j, figura, nombre, frase, 113);
 	}
 
 	/** @param ancho lo que puede ocupar la frase */
@@ -66,8 +75,12 @@ final class MenuMisiones {
 			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cabecera"), CABECERA)).append(LAMINA.pieza(arte("monedero")))
 			.append(LAMINA.saldo("mision_monedas", 155, Parcelas.cuenta(j.getUUID()).monedas));
 		List<String> l = LAMINA.partir(frase, 6.6, ancho);
+		boolean larga = l.size() > 2;
+		if (larga) {
+			l = LAMINA.partir(frase, 5.8, ancho);
+		}
 		for (int i = 0; i < Math.min(2, l.size()); i++) {
-			t.append(LAMINA.escribir("mision_frase" + (l.size() > 1 ? i : ""), 6.6, x, l.get(i), SALUDO));
+			t.append(LAMINA.escribir(larga ? "mision_menuda" + i : "mision_frase" + (l.size() > 1 ? i : ""), larga ? 5.8 : 6.6, x, l.get(i), SALUDO));
 		}
 		return t;
 	}
@@ -420,8 +433,7 @@ String capitulo = "capítulo " + (n + 1) + " de " + h.capitulos.size();
 				return Texto.de("&0&lMis vecinos &8· &0" + Misiones.historias(id) + " de " + Misiones.vecinos().size());
 			}
 			String activa = Misiones.activa(id);
-			MutableComponent t = cabecera(j, 10, frase(j), 120).append(MenuPerfil.atras(131))
-				.append(LAMINA.escribir("mision_grande", 13, 10, "Mis vecinos", CLARO))
+			MutableComponent t = cabecera(j, "vecinos", "Mis vecinos", frase(j), 93).append(MenuPerfil.atras(131))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("ojo").get(Parcelas.cuenta(id).avanceVisto).getAsString()))
 				.append(LAMINA.pieza(arte("estante")));
 			for (String v : Misiones.vecinos()) {

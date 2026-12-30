@@ -26,7 +26,7 @@ FROM python:3.13-alpine AS descargas
 COPY despliegue/descargar.py mods/mods.lock.json /tmp/
 RUN python /tmp/descargar.py /tmp/mods.lock.json /descargas
 # Gráficos para quien entra desde Bedrock: los reparte Geyser
-COPY despliegue/empaquetar_bedrock.py /tmp/
+COPY despliegue/empaquetar_bedrock.py despliegue/comprobar_bedrock.py /tmp/
 COPY servidor/bedrock /tmp/bedrock
 RUN python /tmp/empaquetar_bedrock.py /tmp/bedrock /descargas/packs/calvoscraft.mcpack
 
@@ -40,11 +40,14 @@ RUN . /tmp/versiones && mkdir /servidor && cd /servidor \
 # 4. Imagen final
 FROM eclipse-temurin:25-jre
 ENV TZ=Europe/Madrid LANG=C.UTF-8 LC_ALL=C.UTF-8 PATH=/servidor/bin:$PATH
+# Convierten las canciones de los discos al formato que oye Bedrock (Musica.java)
+RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends mpg123 vorbis-tools && rm -rf /var/lib/apt/lists/*
 COPY --from=juego /servidor /servidor
 COPY --from=descargas /descargas/mods /servidor/mods
 COPY --from=mod /salida /servidor/mods
 COPY servidor/config /servidor/config
 COPY --from=descargas /descargas/packs /servidor/config/Geyser-Fabric/packs
+COPY --from=descargas /descargas/extensions /servidor/config/Geyser-Fabric/extensions
 COPY despliegue/server.properties assets/server-icon.png /servidor/
 COPY despliegue/arrancar.sh /servidor/bin/arrancar
 COPY despliegue/salud.sh /servidor/bin/salud

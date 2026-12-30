@@ -106,9 +106,18 @@ final class Pintor {
 	}
 
 	void imagen(String cual, float x, float y, int w, int h, int color) {
+		this.textura("lista/" + cual, x, y, w, h, color);
+	}
+
+	/** La figura que acompaña al título de una ventana (herramientas/generar_iconos_titulo.py). */
+	void figura(String cual, float x, float y, int lado) {
+		this.textura("titulo/" + cual, x, y, lado, lado, 0xFFFFFFFF);
+	}
+
+	private void textura(String cual, float x, float y, int w, int h, int color) {
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x), this.encajar(y));
-		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/lista/" + cual + ".png"), 0, 0, 0, 0, w, h, w, h, this.color(color));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/" + cual + ".png"), 0, 0, 0, 0, w, h, w, h, this.color(color));
 		this.g.pose().popMatrix();
 	}
 

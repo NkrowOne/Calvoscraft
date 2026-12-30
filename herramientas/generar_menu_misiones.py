@@ -273,7 +273,7 @@ def main():
     # Lo que avanza cada letra en el juego, que redondea a sextos de píxel: con tantos textos seguidos, medir a ojo los descolocaría.
     medidas = {}
     for nombre, tam, y in (
-        ("monedas", 8, 11.3), ("monedas_chicas", 6.2, 10.7), ("nombre", 8.6, 12), ("grande", 13, 13), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("titulo", 8.6, 45), ("texto0", 6.4, 54.4), ("texto1", 6.4, 61.7),
+        ("monedas", 8, 11.3), ("monedas_chicas", 6.2, 10.7), ("nombre", 8.6, 12), ("grande", 13, 13), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("menuda0", 5.8, 21), ("menuda1", 5.8, 28.2), ("titulo", 8.6, 45), ("texto0", 6.4, 54.4), ("texto1", 6.4, 61.7),
         *((f"fila{i}", 6.4, round(FILA + 2.3 + SALTO * i, 1)) for i in range(3)), ("boton", 8, 118.3), ("pago", 6, 118.1), ("opcion0", 7, 82.6), ("opcion1", 7, 100.6), ("opcion2", 7, 118.6),
         ("texto2", 6.4, 69), ("texto3", 6.4, 76.3), ("cobro", 8.6, 97.4), ("cobro0", 6.4, 96.6), ("cobro1", 6, 104.4),
         ("activa", 7.2, 114), ("objetivo", 6, 121.6),
