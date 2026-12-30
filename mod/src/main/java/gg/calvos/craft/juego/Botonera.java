@@ -2,9 +2,11 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
@@ -15,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +26,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -43,11 +47,67 @@ abstract class Botonera extends ChestMenu {
 	protected final ServerPlayer jugador;
 	private final Vec3 sitio;
 	protected boolean dibujado;
+	/** Quien juega en Bedrock no ve un cofre: ve una lista de botones ({@link Formularios}). */
+	protected final boolean tactil;
 
 	Botonera(int id, Inventory inventario, ServerPlayer j) {
 		super(MenuType.GENERIC_9x6, id, inventario, new SimpleContainer(HUECOS), 6);
 		this.jugador = j;
 		this.sitio = j.position();
+		this.tactil = Formularios.usa(j);
+	}
+
+	/** Lo abre como toque: un cofre en Java y una lista de botones en Bedrock, con la frase arriba. */
+	static void mostrar(ServerPlayer j, MenuProvider menu, String frase) {
+		if (Formularios.usa(j) && menu.createMenu(0, j.getInventory(), j) instanceof Botonera b) {
+			b.enviar(frase);
+		} else {
+			j.openMenu(menu);
+		}
+	}
+
+	static void mostrar(ServerPlayer j, MenuProvider menu) {
+		mostrar(j, menu, "");
+	}
+
+	/** En Bedrock, el botón que va el primero de la lista, o -1. */
+	protected int primero() {
+		return -1;
+	}
+
+	/** En Bedrock, el dibujo de un botón si no vale el de su objeto. */
+	protected String imagen(int hueco) {
+		return null;
+	}
+
+	private void enviar(String frase) {
+		StringBuilder texto = new StringBuilder(Formularios.texto(this.jugador, Texto.de("&f" + frase)));
+		List<Formularios.Boton> botones = new ArrayList<>(), ultimos = new ArrayList<>();
+		for (int n = 0; n < HUECOS; n++) {
+			ItemStack i = this.getContainer().getItem(n);
+			if (i.isEmpty()) {
+				continue;
+			}
+			Consumer<ServerPlayer> accion = this.acciones.get(n);
+			if (accion == null) {
+				texto.append(texto.isEmpty() ? "" : "\n\n").append(Formularios.parrafo(this.jugador, i));
+				continue;
+			}
+			Formularios.Boton b = Formularios.boton(this.jugador, i, this.imagen(n), () -> {
+				this.sonar();
+				accion.accept(this.jugador);
+			});
+			if (n == this.primero()) {
+				botones.addFirst(b);
+			} else if (i.is(Items.ARROW)) {
+				ultimos.add(b);
+			} else {
+				botones.add(b);
+			}
+		}
+		botones.addAll(ultimos);
+		Formularios.lista(this.jugador, this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
+		});
 	}
 
 	/** Pone los botones según cómo estén las cosas ahora. */
@@ -103,6 +163,10 @@ abstract class Botonera extends ChestMenu {
 	/** Se queda abierto y contesta en la cabecera. */
 	protected final void contestar(String frase) {
 		this.colocar();
+		if (this.tactil) {
+			this.enviar(frase);
+			return;
+		}
 		this.jugador.connection.send(new ClientboundOpenScreenPacket(this.containerId, this.getType(), this.titulo(frase)));
 		this.sendAllDataToRemote();
 		if (!this.dibujado) {
@@ -110,8 +174,15 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
+	/** Un formulario se cierra solo al tocar un botón. */
+	protected final void cerrar() {
+		if (!this.tactil) {
+			this.jugador.closeContainer();
+		}
+	}
+
 	protected final void irse(Consumer<ServerPlayer> accion) {
-		this.jugador.closeContainer();
+		this.cerrar();
 		accion.accept(this.jugador);
 	}
 
@@ -125,13 +196,17 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	private void sonar() {
+		Vec3 p = this.jugador.position();
+		this.jugador.connection.send(new ClientboundSoundPacket(SoundEvents.UI_BUTTON_CLICK, SoundSource.MASTER, p.x, p.y, p.z, 0.3F, 1.1F, 0));
+	}
+
 	/** Nada se puede coger ni meter: todo clic es un botón o no es nada. */
 	@Override
 	public void clicked(int hueco, int raton, ContainerInput tipo, Player quien) {
 		Consumer<ServerPlayer> accion = hueco >= HUECOS ? this.propio(hueco) : this.acciones.get(hueco);
 		if (accion != null && tipo == ContainerInput.PICKUP) {
-			Vec3 p = this.jugador.position();
-			this.jugador.connection.send(new ClientboundSoundPacket(SoundEvents.UI_BUTTON_CLICK, SoundSource.MASTER, p.x, p.y, p.z, 0.3F, 1.1F, 0));
+			this.sonar();
 			accion.accept(this.jugador);
 		} else {
 			this.sendAllDataToRemote();

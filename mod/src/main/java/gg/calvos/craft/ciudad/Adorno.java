@@ -2,6 +2,7 @@ package gg.calvos.craft.ciudad;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Transformation;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.function.Predicate;
@@ -36,14 +37,18 @@ final class Adorno {
 	private Adorno() {
 	}
 
-	/** Los de Bedrock entran por Floodgate, que les da identificadores que empiezan por ceros. */
 	static boolean esBedrock(ServerPlayer j) {
-		return j.getUUID().getMostSignificantBits() == 0;
+		return Bedrock.es(j);
 	}
 
-	/** Si ve los modelos propios. Los demás ven un muñeco normal, vestido con los mismos colores. */
+	/** Si ve los modelos propios. Los demás de Java ven un muñeco normal, vestido con los mismos colores. */
 	static boolean conGraficos(ServerPlayer j) {
 		return !esBedrock(j) && PaqueteRecursos.tiene(j);
+	}
+
+	/** El de Java que juega sin ellos. Los de Bedrock tienen los suyos: ver {@link FigurasBedrock}. */
+	static boolean sencillo(ServerPlayer j) {
+		return !esBedrock(j) && !PaqueteRecursos.tiene(j);
 	}
 
 	/** Modelo del paquete del servidor. */
@@ -113,12 +118,20 @@ final class Adorno {
 
 	/** Zona invisible que recoge los clics. */
 	static final class Zona extends Interaction {
-		Zona(ServerLevel nivel, float ancho, float alto, String etiqueta) {
+		private final Predicate<ServerPlayer> ve;
+
+		Zona(ServerLevel nivel, float ancho, float alto, String etiqueta, Predicate<ServerPlayer> ve) {
 			super(EntityTypes.INTERACTION, nivel);
+			this.ve = ve;
 			this.setWidth(ancho);
 			this.setHeight(alto);
 			this.setResponse(true);
 			this.addTag(etiqueta);
+		}
+
+		@Override
+		public boolean broadcastToPlayer(ServerPlayer j) {
+			return this.ve.test(j) && super.broadcastToPlayer(j);
 		}
 
 		@Override

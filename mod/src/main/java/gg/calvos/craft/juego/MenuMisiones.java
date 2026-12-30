@@ -42,11 +42,11 @@ final class MenuMisiones {
 
 	static void abrir(ServerPlayer j, String vecino) {
 		Mision m = new Mision(j, vecino);
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.titulo(m.saludo())));
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.titulo(m.saludo())), "«" + m.saludo() + "»");
 	}
 
 	static void libreta(ServerPlayer j) {
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), Libreta.titulo(j)));
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), Libreta.titulo(j)), Libreta.frase(j));
 	}
 
 	static String arte(String clave) {
@@ -268,10 +268,15 @@ final class MenuMisiones {
 			this.jugador.sendSystemMessage(Chat.vecino(this.m.vecino, frase));
 		}
 
+		/** Bedrock ya parte las líneas por donde caben. */
+		private List<String> parrafo(String texto) {
+			return this.tactil ? List.of(texto) : LAMINA.partir(texto, 6.4, 152);
+		}
+
 		/** Contesta y sigue abierto; sin nada que decir, se cierra: hay prisa. */
 		void seguir(String frase) {
 			if (frase.isEmpty()) {
-				this.jugador.closeContainer();
+				this.cerrar();
 			} else {
 				this.contestar(frase);
 			}
@@ -288,7 +293,7 @@ final class MenuMisiones {
 				this.getContainer().setItem(36, con(monedas, "premio_monedas"));
 				this.getContainer().setItem(39, premio);
 			} else {
-				String[] l = LAMINA.partir(Vecinos.historia(this.jugador, this.m.vecino, this.m.cobro.capitulo()), 6.4, 152).stream().map(x -> "&f" + x).toArray(String[]::new);
+				String[] l = this.parrafo(Vecinos.historia(this.jugador, this.m.vecino, this.m.cobro.capitulo())).stream().map(x -> "&f" + x).toArray(String[]::new);
 				this.getContainer().setItem(4, icono(Items.WRITTEN_BOOK, this.m.cobro.fin() ? "&6&lHistoria completada" : "&a&lCapítulo completado", l));
 				this.getContainer().setItem(21, monedas);
 				this.getContainer().setItem(23, premio);
@@ -314,7 +319,7 @@ final class MenuMisiones {
 			Misiones.Capitulo c = Misiones.capitulo(this.m.id, this.m.vecino);
 			if (!this.dibujado) {
 				List<String> l = new ArrayList<>(List.of("&7Capítulo " + (Misiones.hechos(this.m.id, this.m.vecino) + 1) + " de " + this.m.historia.capitulos.size()));
-				LAMINA.partir(p != null ? p.pregunta : c.pide, 6.4, 152).forEach(x -> l.add("&f" + x));
+				this.parrafo(p != null ? p.pregunta : c.pide).forEach(x -> l.add("&f" + x));
 				this.getContainer().setItem(4, icono(Items.WRITTEN_BOOK, "&6&l" + c.titulo, l.toArray(String[]::new)));
 			}
 			if (p != null) {
@@ -405,13 +410,26 @@ final class MenuMisiones {
 		protected void decir(String frase) {
 		}
 
+		/** En Bedrock, la misión en marcha encabeza la lista y cada vecino lleva su cara. */
+		@Override
+		protected int primero() {
+			return Misiones.activa(this.jugador.getUUID()) == null ? -1 : 49;
+		}
+
+		@Override
+		protected String imagen(int hueco) {
+			int i = hueco % 9 - 1 + (hueco - 10) / 18 * 7;
+			return hueco >= 10 && hueco < 44 && i < Misiones.vecinos().size() ? "calvoscraft/" + Misiones.vecinos().get(i) : null;
+		}
+
 		@Override
 		protected void rellenar() {
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
-			this.boton(8, 1, 1, icono(Items.ENDER_EYE, "&fMostrar el objetivo en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
+			// En una lista, los ajustes van al final.
+			this.boton(this.tactil ? 53 : 8, 1, 1, icono(Items.ENDER_EYE, "&fMostrar el objetivo en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
 				Parcelas.cambiar(id, c -> c.avanceVisto = (c.avanceVisto + 1) % MODOS.length);
-				this.contestar("");
+				this.contestar(this.tactil ? frase(this.jugador) : "");
 			});
 			String activa = Misiones.activa(id);
 			List<String> todos = Misiones.vecinos();

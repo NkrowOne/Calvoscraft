@@ -87,7 +87,7 @@ final class MenuMonedas extends Botonera {
 	private static void abrir(ServerPlayer j, Pantalla p, Monumento obra, Premio premio) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
 		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, p, obra, premio);
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, obra, premio), m.titulo(m.saludo())));
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, obra, premio), m.titulo(m.saludo())), m.saludo());
 	}
 
 	// --- Qué toca en cada pantalla ------------------------------------------------------------------------
@@ -395,6 +395,12 @@ final class MenuMonedas extends Botonera {
 		this.jugador.sendSystemMessage(Texto.aviso("&f" + frase));
 	}
 
+	/** En Bedrock, lo de confirmar va arriba: al elegir algo, la lista vuelve al principio. */
+	@Override
+	protected int primero() {
+		return this.pantalla == Pantalla.INICIO ? -1 : 51;
+	}
+
 	// --- Los botones --------------------------------------------------------------------------------------
 
 	@Override
@@ -474,6 +480,9 @@ final class MenuMonedas extends Botonera {
 		}
 		this.boton(45, 3, 1, icono(Items.ARROW, "&fVolver"), x -> this.ir(this.pantalla == Pantalla.PREMIOS ? Pantalla.OBRA : Pantalla.INICIO));
 		Orden o = this.orden();
+		if (this.tactil && o.icono == Items.PAPER) {
+			return; // «Elige uno»: en una lista ya se ve.
+		}
 		this.boton(48, 6, 1, icono(o.dibujo.equals("dejar") ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
 	}
 

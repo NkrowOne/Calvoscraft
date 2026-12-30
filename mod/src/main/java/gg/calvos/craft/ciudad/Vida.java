@@ -71,6 +71,8 @@ public final class Vida {
 	private static final List<Pieza> PIEZAS = new ArrayList<>();
 	/** Las piezas de la avioneta: todas en el centro de la plaza, giran sobre sí mismas y el cliente las anima. */
 	private static final List<Pieza> GIROS = new ArrayList<>();
+	/** La de Bedrock, que es una sola pieza y la hace girar su propio juego. */
+	private static Pieza deBedrock;
 	/** Piezas guardadas en una sesión anterior que hay que retirar al acabar el turno. */
 	private static final List<Entity> SOBRAN = new ArrayList<>();
 	private static final Set<Entity> PROPIAS = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -155,8 +157,17 @@ public final class Vida {
 	 */
 	private static void texto(ServerLevel nivel, double x, double y, double z, String texto, float tamano, int fondo, Float giro) {
 		Component c = Texto.de(texto);
+		int cual = FigurasBedrock.rotulo(texto, tamano);
+		if (cual > 0) {
+			poner(x, y, z, () -> new FigurasBedrock.Ancla(nivel, "rotulo").con("cual", cual).con("giro", giro == null ? 0 : giro));
+		}
 		poner(x, y, z, () -> {
-			Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
+			Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel) {
+				@Override
+				public boolean broadcastToPlayer(ServerPlayer j) {
+					return !(cual > 0 && Adorno.esBedrock(j)) && super.broadcastToPlayer(j);
+				}
+			};
 			t.setText(c);
 			t.setLineWidth(1000);
 			t.setBackgroundColor(fondo);
@@ -173,8 +184,14 @@ public final class Vida {
 		});
 	}
 
+	/** Un bloque suelto, solo para Java. */
 	private static Display.BlockDisplay bloque(ServerLevel nivel, String estado, boolean brilla) {
-		Display.BlockDisplay b = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
+		Display.BlockDisplay b = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel) {
+			@Override
+			public boolean broadcastToPlayer(ServerPlayer j) {
+				return !Adorno.esBedrock(j) && super.broadcastToPlayer(j);
+			}
+		};
 		b.setBlockState(Boceto.bloque(estado));
 		if (brilla) {
 			b.setBrightnessOverride(LUZ);
@@ -189,14 +206,19 @@ public final class Vida {
 			b.setTransformation(new Transformation(new Vector3f(-3.6F, -3.6F, -0.55F), null, new Vector3f(7.2F, 7.2F, 0.1F), null));
 			return b;
 		});
+		poner(c.x, c.y + 3, c.z, () -> new FigurasBedrock.Ancla(nivel, "pieza").con("cual", FigurasBedrock.pieza(lado < 0 ? "velo_azul" : "velo_verde")));
 		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, 0, 0F);
 	}
 
 	// --- Avioneta --------------------------------------------------------------------------------
 
 	/** Los giros viajan en 256 partes de vuelta: tres por ciclo es exacto y no da tirones. */
+	private static int fase(int ciclo) {
+		return ciclo * 3 % 256;
+	}
+
 	private static float rumbo(int ciclo) {
-		return ciclo * 3 % 256 * 360 / 256F;
+		return fase(ciclo) * 360 / 256F;
 	}
 
 	/** Dónde la ve el cliente en este instante. */
@@ -222,6 +244,7 @@ public final class Vida {
 	}
 
 	private static void avioneta(ServerLevel nivel) {
+		deBedrock = poner(0.5, 158, 0.5, () -> new FigurasBedrock.Ancla(nivel, "avioneta").con("fase", fase(nivel.getServer().getTickCount() / CICLO)));
 		record Trozo(String bloque, double delante, double arriba, double lado, float largo, float alto, float ancho) {
 		}
 		for (Trozo t : List.of(
@@ -233,7 +256,12 @@ public final class Vida {
 		}
 		for (int cara = -1; cara <= 1; cara += 2) {
 			girar(nivel, 0.5, 158, 0.5, () -> {
-				Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
+				Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel) {
+					@Override
+					public boolean broadcastToPlayer(ServerPlayer j) {
+						return !Adorno.esBedrock(j) && super.broadcastToPlayer(j);
+					}
+				};
 				t.setText(Texto.de("&b&lCALVOS.GG"));
 				t.setBackgroundColor(0);
 				t.setBrightnessOverride(LUZ);
@@ -291,9 +319,13 @@ public final class Vida {
 					p.entidad.needsSync = true;
 				}
 			}
+			if (deBedrock.viva()) {
+				((FigurasBedrock.Ancla) deBedrock.entidad).con("fase", fase(t / CICLO));
+			}
 		}
 		Vecinos.tick(nivel, t);
 		Ivy.tick(nivel, t);
+		TextosBedrock.tick(nivel, t);
 		if (t % 6 == 0) {
 			for (JsonElement e : Boceto.DATOS.getAsJsonArray("particulas")) {
 				JsonObject o = e.getAsJsonObject();

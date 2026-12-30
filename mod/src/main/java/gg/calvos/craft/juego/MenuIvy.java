@@ -36,7 +36,7 @@ public final class MenuIvy {
 	}
 
 	public static void abrir(ServerPlayer j) {
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Botones(id, inventario, j), titulo(j, saludo(j))));
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Botones(id, inventario, j), titulo(j, saludo(j))), saludo(j));
 	}
 
 	private static String saludo(ServerPlayer j) {
@@ -158,7 +158,7 @@ public final class MenuIvy {
 			for (int i = 0; i < piezas.size(); i++) {
 				Pieza p = piezas.get(i);
 				ItemStack icono = icono(p.icono.getItem(), "&e" + p.cuanto + " " + p.que);
-				if (!this.dibujado) {
+				if (!this.dibujado && !this.tactil) {
 					// Un montón no pasa de 64: las monedas ya van en el título.
 					icono.setCount(i == 0 ? 1 : p.cuanto);
 				} else if (i == 0) {
@@ -198,7 +198,7 @@ public final class MenuIvy {
 			this.boton(
 				27, 3, 2,
 				icono(
-					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que(), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
+					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que() + (this.tactil ? cobrado ? " &a✔" : " &e(" + Encargos.llevo(j) + "/" + e.cuanto() + ")" : ""), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
 					cobrado ? "&aCompletado" : "&7Progreso: &f" + Encargos.llevo(j) + "&7 de &f" + e.cuanto() + e.unidad()
 				),
 				x -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j))
@@ -224,6 +224,19 @@ public final class MenuIvy {
 			boolean hay = Economia.pendiente(quien);
 			int dia = Economia.diaDeRacha(quien);
 			int primero = dia - (dia - 1) % 7;
+			if (this.tactil) {
+				// Siete casillas no caben en un móvil: la semana, en una línea, y lo próximo.
+				StringBuilder s = new StringBuilder();
+				for (int d = primero; d < primero + 7; d++) {
+					s.append(d < dia || d == dia && !hay ? "&a■ " : d == dia ? "&6■ " : "&7■ ");
+				}
+				int luego = hay ? dia : dia + 1;
+				this.getContainer().setItem(10, icono(
+					Items.CHEST, "&eRegalo diario: día " + dia, s.toString().strip(),
+					"&7" + (hay ? "Hoy: " : "Mañana: ") + String.join("&7, ", premios(Economia.regalo(luego, Economia.hoy() + luego - dia)))
+				));
+				return;
+			}
 			for (int i = 0; i < 7; i++) {
 				int d = primero + i;
 				boolean hecho = d < dia || d == dia && !hay;

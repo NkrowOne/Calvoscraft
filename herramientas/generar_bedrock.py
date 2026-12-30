@@ -1,0 +1,501 @@
+#!/usr/bin/env python3
+"""Lo que Geyser no traduce de los personajes y los rótulos de la ciudad, como entidades del paquete de servidor/bedrock.
+
+    python3 herramientas/generar_bedrock.py
+
+- persona: Ivy y los vecinos, con la misma skin y el mismo gorro que en Java, sus gestos, su nombre y la señal de las misiones.
+- zona_ivy: los muebles de Ivy.
+- rotulo: cada texto fijo de la ciudad, ya dibujado. En Bedrock los textos flotantes se ven a través de las paredes (Geyser, n.º 6876); una entidad sólida, no.
+- pieza: el regalo de Ivy y los velos de los portales.
+- avioneta: la del cartel, que da vueltas sobre la plaza.
+
+Sale todo de los modelos de Java y de calvoscraft/*.json, así que hay que ejecutarlo después de generar_ivy.py, de generar_vecinos.py
+y de cambiar un rótulo de la ciudad. Los números que usa el servidor van a calvoscraft/bedrock.json.
+"""
+import json
+import re
+import shutil
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from generar_ivy import cara as cara_ivy
+
+RAIZ = Path(__file__).resolve().parent.parent
+RES = RAIZ / "mod/src/main/resources/assets/calvoscraft"
+DATOS = RAIZ / "mod/src/main/resources/calvoscraft"
+BEDROCK = RAIZ / "servidor/bedrock"
+LETRA = RAIZ / "herramientas/letras/fredoka.ttf"
+K = 0.9375  # lo que encoge el juego a los jugadores
+NOCHE = "(q.time_of_day < 0.23 || q.time_of_day > 0.77)"
+P = lambda n: f"q.property('calvoscraft:{n}')"
+r = lambda v: round(v, 3) + 0.0
+
+
+def guardar(f, dato):
+    f.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(dato, Image.Image):
+        dato.save(f, optimize=True)
+    else:
+        f.write_text(json.dumps(dato, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+# --- De un modelo de Java a cubos de Bedrock ---------------------------------------------------------------------
+# En sus geometrías la x va al revés que en un modelo de Java, y con ella los giros en x y en y. Las caras se llaman igual, y las de arriba y abajo van giradas media vuelta.
+
+class Atlas:
+    """Las texturas de un modelo, una debajo de otra. Las animadas van aparte, con todos sus fotogramas."""
+
+    def __init__(self):
+        self.sitios, self.alto, self.ancho = {}, 0, 0
+
+    def poner(self, clave, im):
+        if clave not in self.sitios:
+            self.sitios[clave] = (self.alto, im)
+            self.alto += im.height
+            self.ancho = max(self.ancho, im.width)
+        return self.sitios[clave][0]
+
+    def imagen(self):
+        im = Image.new("RGBA", (self.ancho, self.alto))
+        for y, q in self.sitios.values():
+            im.paste(q, (0, y))
+        return im
+
+
+def textura(ruta):
+    return RES / f"textures/{ruta.split(':')[1]}.png"
+
+
+def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
+    """Los cubos de un modelo de Java, por capas: «fijo», «luz» (brilla) o el nombre de una textura animada. lugar: dónde cae el centro del modelo, en píxeles de Bedrock."""
+    modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
+    capas = {}
+    for e in modelo["elements"]:
+        a, b = ([(v - 8) * escala for v in e[q]] for q in ("from", "to"))
+        base = {"origin": [r(lugar[0] - b[0]), r(lugar[1] + a[1]), r(lugar[2] + a[2])], "size": [r(b[i] - a[i]) for i in range(3)]}
+        giro = e.get("rotation")
+        if giro:
+            g = {giro["axis"]: giro["angle"]} if "axis" in giro else giro
+            if any(g.get(q) for q in "xyz"):
+                o = [(v - 8) * escala for v in giro["origin"]]
+                base["pivot"] = [r(lugar[0] - o[0]), r(lugar[1] + o[1]), r(lugar[2] + o[2])]
+                base["rotation"] = [r(-g.get("x", 0)), r(-g.get("y", 0)), r(g.get("z", 0))]
+        caras = {}
+        for cara, c in e["faces"].items():
+            clave = c["texture"][1:]
+            f = textura(modelo["textures"][clave])
+            meta = Path(f"{f}.mcmeta")
+            im = Image.open(f).convert("RGBA")
+            if meta.exists() and animadas is not None:
+                capa, y0 = clave, 0
+                dato = json.loads(meta.read_text())["animation"]
+                animadas[clave] = (im, dato["height"], [q["index"] for q in dato["frames"]], dato["frames"][0]["time"])
+                im = im.crop((0, 0, im.width, dato["height"]))
+            else:
+                capa, y0 = "luz" if e.get("light_emission") else "fijo", atlas.poner(str(f), im)
+            u0, v0, u1, v1 = c["uv"]
+            if cara in ("up", "down"):
+                u0, v0, u1, v1 = u1, v1, u0, v0
+            kx, ky = im.width / 16, im.height / 16
+            caras.setdefault(capa, {})[cara] = {"uv": [r(u0 * kx), r(v0 * ky + y0)], "uv_size": [r((u1 - u0) * kx), r((v1 - v0) * ky)]}
+        for capa, q in caras.items():
+            capas.setdefault(capa, []).append({**base, "uv": q})
+    return capas
+
+
+def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
+    return {"description": {"identifier": f"geometry.calvoscraft.{nombre}", "texture_width": ancho, "texture_height": alto,
+                            "visible_bounds_width": ve[0], "visible_bounds_height": ve[1], "visible_bounds_offset": [0, ve[2], 0]}, "bones": huesos}
+
+
+def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, **resto):
+    """formas y dibujos: listas, sin repetir, de lo que puede elegir el servidor."""
+    guardar(BEDROCK / f"entity/{nombre}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": f"calvoscraft:{nombre}", "materials": materiales or {"default": "entity_alphatest"},
+        "textures": {d: f"textures/entity/{nombre}/{d}" for d in dibujos}, "geometry": {f: f"geometry.calvoscraft.{nombre}.{f}" for f in formas},
+        **({"animations": {a: f"animation.calvoscraft.{nombre}.{a}" for a in animaciones}} if animaciones else {}), **resto,
+        "render_controllers": [f"controller.render.calvoscraft.{nombre}_{p}" for p in pintores]}}})
+    guardar(BEDROCK / f"render_controllers/{nombre}.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {f"controller.render.calvoscraft.{nombre}_{p}": q for p, q in pintores.items()}})
+    if animaciones:
+        guardar(BEDROCK / f"animations/{nombre}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{nombre}.{a}": q for a, q in animaciones.items()}})
+
+
+def solo(*capas):
+    """Que ese pintor dibuje nada más que los huesos de esas capas."""
+    return [{"*": False}] + [{c: True} for c in capas]
+
+
+def brillo(de_dia=1.0, de_noche=0.86):
+    """Luz propia, algo más baja de noche."""
+    k = f"{NOCHE} ? {de_noche} : {de_dia}"
+    return {"ignore_lighting": True, "color": {"r": k, "g": k, "b": k, "a": "1"}}
+
+
+# --- Letras ----------------------------------------------------------------------------------------------------
+
+COLORES = {"0": (0, 0, 0), "6": (255, 170, 0), "a": (85, 255, 85), "b": (85, 255, 255), "e": (255, 255, 85), "f": (255, 255, 255)}
+FINURA = 5  # píxeles del dibujo por cada píxel de la letra de Minecraft
+
+TILDES = 3
+
+
+def medir(texto):
+    """Lo que ocupa un texto en negrita en Java: el mismo cálculo que Globo.medir."""
+    n = 0
+    for c in texto:
+        n += 1 + (2 if c in "!',.:;i|¡·" else 3 if c in "`lí‘’" else 4 if c in " \"()*I[]t{}Í" else 5 if c in "<>fkªº“”" else 7 if c in "@~«»–€" else 6)
+    return n
+
+
+def fuente(alto, grosor=700):
+    f = ImageFont.truetype(str(LETRA), alto)
+    try:
+        f.set_variation_by_axes([grosor, 100][:len(f.get_variation_axes())])
+    except OSError:
+        pass
+    return f
+
+
+def letrero(texto, color=(255, 255, 255), fondo=None):
+    """El texto en la misma caja que ocupa en Java, 10 píxeles por línea, y 3 más arriba para las tildes. Con filo oscuro, para que se lea sobre cualquier pared."""
+    lineas = texto.split("\n")
+    ancho, alto = max(map(medir, lineas)) + 2, 10 * len(lineas) + TILDES
+    im = Image.new("RGBA", (ancho * FINURA, alto * FINURA), (*fondo, 255) if fondo else (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f = fuente(round(9.6 * FINURA))
+    filo = 0 if fondo else round(0.75 * FINURA)
+    while max(d.textlength(q, font=f) for q in lineas) + 2 * filo > im.width:
+        f = fuente(f.size - 1)
+    for i, q in enumerate(lineas):
+        d.text((im.width / 2, (i * 10 + TILDES + 7.9) * FINURA), q, fill=(*color, 255), font=f, anchor="ms", stroke_width=filo, stroke_fill=(24, 20, 34, 255))
+    return im, ancho, alto
+
+
+def etiqueta(texto, color):
+    """Un nombre sobre su fondo redondeado, como los de Java."""
+    n = 4
+    f = fuente(10 * n, 600)
+    ancho = round(f.getlength(texto)) + 12 * n
+    im = Image.new("RGBA", (ancho, 16 * n))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, ancho - 1, 16 * n - 1), 5 * n, fill=(30, 26, 44, 255))
+    d.text((ancho / 2, 11.6 * n), texto, fill=(*color, 255), font=f, anchor="ms")
+    return im
+
+
+def senales():
+    """«!», entregar y buscar: los tres signos que llevan encima los vecinos, uno al lado del otro."""
+    n = 64
+    im = Image.new("RGBA", (3 * n, n))
+    d = ImageDraw.Draw(im)
+    for i, c in enumerate(((255, 190, 40), (96, 224, 112), (92, 222, 250))):
+        d.ellipse((i * n + 3, 3, (i + 1) * n - 4, n - 4), fill=(30, 26, 44, 255), outline=(*c, 255), width=5)
+    d.rounded_rectangle((28, 14, 35, 37), 3, fill=(255, 190, 40, 255)), d.ellipse((27, 42, 36, 51), fill=(255, 190, 40, 255))
+    d.line([(n + 17, 33), (n + 28, 44), (n + 47, 21)], fill=(96, 224, 112, 255), width=8, joint="curve")
+    d.polygon([(2 * n + 16, 23), (2 * n + 48, 23), (2 * n + 32, 47)], fill=(92, 222, 250, 255))
+    return im
+
+
+def plancha(x, y, z, ancho, alto, u, v, w, h, caras=("north",)):
+    """Una lámina de pie, centrada en x, con la base en y."""
+    return {"origin": [r(x - ancho / 2), r(y), r(z)], "size": [r(ancho), r(alto), 0], "uv": {c: {"uv": [u, v], "uv_size": [w, h]} for c in caras}}
+
+
+# --- Ivy y los vecinos -------------------------------------------------------------------------------------------
+
+def cuerpo(fino):
+    """El de cualquier jugador, con las dos capas de la skin."""
+    b = 3 if fino else 4
+    def hueso(n, eje, x, y, z, w, h, d, uv, fuera, hincha, padre=None):
+        c = {"origin": [x, y, z], "size": [w, h, d]}
+        return {"name": n, **({"parent": padre} if padre else {}), "pivot": eje, "cubes": [{**c, "uv": uv}, {**c, "uv": fuera, "inflate": hincha}]}
+    return [
+        {"name": "raiz", "pivot": [0, 0, 0]}, {"name": "cintura", "parent": "raiz", "pivot": [0, 12, 0]},
+        hueso("body", [0, 24, 0], -4, 12, -2, 8, 12, 4, [16, 16], [16, 32], 0.25, "cintura"),
+        hueso("head", [0, 24, 0], -4, 24, -4, 8, 8, 8, [0, 0], [32, 0], 0.5, "cintura"),
+        hueso("rightArm", [-5, 22, 0], -4 - b, 12, -2, b, 12, 4, [40, 16], [40, 32], 0.25, "cintura"),
+        hueso("leftArm", [5, 22, 0], 4, 12, -2, b, 12, 4, [32, 48], [48, 48], 0.25, "cintura"),
+        {"name": "rightItem", "parent": "rightArm", "pivot": [-6, 15, 1], "locators": {"lead_hold": [-6, 15, 1]}},
+        hueso("rightLeg", [-1.9, 12, 0], -4, 0, -2, 4, 12, 4, [0, 16], [0, 32], 0.25, "raiz"),
+        hueso("leftLeg", [1.9, 12, 0], 0, 0, -2, 4, 12, 4, [16, 48], [0, 48], 0.25, "raiz"),
+    ]
+
+
+CARAS_IVY = {"": ("abiertos", "sonrisa", "cerrados", "sonrisa"), "contenta": ("abiertos", "abierta", "cerrados", "abierta"), "feliz": ("felices", "abierta", "felices", "abierta"),
+             "guino": ("abiertos", "media", ("abiertos", "cerrados"), "media"), "sueno": ("medio", "sonrisa", "cerrados", "sonrisa"), "sorpresa": ("abiertos", "o", "cerrados", "o")}
+
+
+def personas():
+    voces = json.loads((DATOS / "vecinos.json").read_text())
+    gente = [("ivy", voces["ivy"]["nombre"], 2.12, (92, 255, 200))] + [(v["id"], v["nombre"], v["alto"] - 0.36, (255, 255, 255)) for v in voces["vecinos"]]
+    # Las skins: seis caras de Ivy con los ojos abiertos y cerrados, y una de cada vecino.
+    dibujos, pieles = [], Image.open(RAIZ / "herramientas/ivy_skin.png").convert("RGBA")
+    for nombre, (o1, b1, o2, b2) in CARAS_IVY.items():
+        for paso, (ojos, boca) in enumerate(((o1, b1), (o2, b2))):
+            im = pieles.copy()
+            im.paste(cara_ivy(ojos, boca), (8, 8))
+            dibujos.append(f"ivy_{nombre or 'normal'}_{paso}")
+            guardar(BEDROCK / f"textures/entity/persona/{dibujos[-1]}.png", im)
+    de_ivy = len(dibujos)
+    # Los nombres y las señales, en una sola imagen.
+    nombres = [etiqueta(n, c) for _, n, _, c in gente]
+    signos = senales()
+    letras = Image.new("RGBA", (max(q.width for q in [*nombres, signos]), sum(q.height for q in nombres) + signos.height))
+    letras.paste(signos, (0, 0))
+    y, sitios = signos.height, []
+    for q in nombres:
+        letras.paste(q, (0, y))
+        sitios.append((y, q.width, q.height))
+        y += q.height
+    guardar(BEDROCK / "textures/entity/persona/letras.png", letras)
+
+    formas, gorros, rotulos = [], [], []
+    lado = letras.size
+    for (quien, _, alto, _), (y, w, h) in zip(gente, sitios):
+        huesos = cuerpo(quien == "ivy")
+        if quien != "ivy":
+            guardar(BEDROCK / f"textures/entity/persona/{quien}.png", Image.open(RES / f"textures/entity/vecino_{quien}.png").convert("RGBA"))
+            dibujos.append(quien)
+        formas.append(geometria(f"persona.{quien}", 64, 64, huesos, (3, 4, 1.5)))
+        # El gorro: la cabeza de Java va a 0,625 y su centro está a 28 píxeles.
+        atlas = Atlas()
+        if quien == "ivy":
+            capas = {}
+            atlas.poner("nada", Image.new("RGBA", (8, 8)))
+        else:
+            capas = cubos(f"vecinos/{quien}", atlas, 0.625, (0, 28, 0))
+        guardar(BEDROCK / f"textures/entity/persona/gorro_{quien}.png", atlas.imagen())
+        esqueleto = [{q: v for q, v in x.items() if q != "cubes"} for x in huesos]
+        gorros.append(geometria(f"persona.gorro_{quien}", atlas.ancho, atlas.alto, esqueleto + [{"name": f"g_{c}", "parent": "head", "pivot": [0, 24, 0], "cubes": q} for c, q in capas.items()], (3, 4, 1.5)))
+        # El nombre y, encima, la señal. En Java, 40 píxeles de letra son un bloque; el dibujo lleva 4 por cada uno.
+        m = 0.8 * 16 / 40 / 4 / K
+        base = alto * 16 / K
+        cartel = [{"name": "cartel", "pivot": [0, 0, 0]}]
+        if quien != "candela":  # el suyo va en el mostrador
+            cartel.append({"name": "nombre", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base, 0, w * m, h * m, 0, y, w, h, ("north", "south"))]})
+            for i in range(3):
+                cartel.append({"name": f"senal_{i + 1}", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base + h * m + 0.8, 0, 8.4, 8.4, i * 64, 0, 64, 64, ("north", "south"))]})
+        rotulos.append(geometria(f"persona.cartel_{quien}", *lado, cartel, (3, 5, 2)))
+    guardar(BEDROCK / "models/entity/persona.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas + gorros + rotulos})
+
+    ids = [q[0] for q in gente]
+    lista = lambda clase, prefijo: [f"{clase}.{prefijo}{q}" for q in ids]
+    cual = P("cual")
+    paso = "math.cos(q.modified_distance_moved * 38.17) * math.min(q.modified_move_speed, 1)"
+    gesto = lambda n: f"{P('gesto')} == {n}"
+    onda = "math.sin(q.life_time * 720)"
+    entidad(
+        "persona", [q["description"]["identifier"].split("persona.")[1] for q in formas + gorros + rotulos], [*dibujos, *(f"gorro_{q}" for q in ids), "letras"],
+        {
+            "cuerpo": {"arrays": {"geometries": {"Array.formas": lista("Geometry", "")}, "textures": {"Array.pieles": [f"Texture.{d}" for d in dibujos]}},
+                       "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}],
+                       # Parpadea cada cuatro segundos.
+                       "textures": [f"Array.pieles[{cual} == 0 ? {P('cara')} * 2 + (math.mod(q.life_time, 4) > 3.85 ? 1 : 0) : {cual} + {de_ivy - 1}]"]},
+            **{f"gorro_{c}": {"arrays": {"geometries": {"Array.formas": lista("Geometry", "gorro_")}, "textures": {"Array.pieles": lista("Texture", "gorro_")}},
+                              "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.pieles[{cual}]"],
+                              "part_visibility": solo(f"g_{c}"), **(brillo() if c == "luz" else {})} for c in ("fijo", "luz")},
+            "cartel": {"arrays": {"geometries": {"Array.formas": lista("Geometry", "cartel_")}}, "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": ["Texture.letras"],
+                       "part_visibility": [{"*": True}, {"nombre": "q.distance_from_camera < 16"}] + [{f"senal_{i}": f"{P('senal')} == {i} && q.distance_from_camera < 40"} for i in (1, 2, 3)], **brillo(1, 0.95)},
+        },
+        animaciones={
+            "mirar": {"loop": True, "bones": {"head": {"rotation": ["q.target_x_rotation", "q.target_y_rotation", 0]}}},
+            "andar": {"loop": True, "bones": {
+                "rightArm": {"rotation": [f"-({paso}) * 45", 0, 0]}, "leftArm": {"rotation": [f"({paso}) * 45", 0, 0]},
+                "rightLeg": {"rotation": [f"({paso}) * 50", 0, 0]}, "leftLeg": {"rotation": [f"-({paso}) * 50", 0, 0]}}},
+            "respirar": {"loop": True, "bones": {
+                "rightArm": {"rotation": ["math.sin(q.life_time * 76) * 2", 0, "math.cos(q.life_time * 103) * 2 + 3"]}, "leftArm": {"rotation": ["-math.sin(q.life_time * 76) * 2", 0, "-math.cos(q.life_time * 103) * 2 - 3"]}}},
+            "en_mano": {"loop": True, "bones": {"rightArm": {"rotation": [-18, 0, 0]}}},
+            "saludo": {"loop": True, "bones": {"rightArm": {"rotation": [0, 0, f"122 + {onda} * 18"]}, "head": {"rotation": [0, 0, 5]}}},
+            "fiesta": {"loop": True, "bones": {
+                "raiz": {"position": [0, "math.abs(math.sin(q.life_time * 257)) * 5", 0]},
+                "rightArm": {"rotation": [0, 0, f"150 + {onda} * 12"]}, "leftArm": {"rotation": [0, 0, f"-150 - {onda} * 12"]}}},
+            "jugar": {"loop": True, "bones": {"rightArm": {"rotation": ["-62 + math.sin(q.life_time * 510) * 6", 0, 0]}, "leftArm": {"rotation": ["-55 - math.sin(q.life_time * 430) * 5", 0, 0]}}},
+            "ritmo": {"loop": True, "bones": {"head": {"rotation": [0, 0, "math.sin(q.life_time * 300) * 7"]}}},
+            # El cartel mira siempre a quien lo lee.
+            "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, "q.camera_rotation(1) - q.body_y_rotation", 0]}}},
+        },
+        scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "cartel"]},
+        enable_attachables=True,
+    )
+    return {"personas": ids, "caras": list(CARAS_IVY)}
+
+
+# --- La zona de Ivy ---------------------------------------------------------------------------------------------
+
+def zona():
+    ejes = json.loads((DATOS / "ivy.json").read_text())
+    fuente_java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/Ivy.java").read_text()
+    # mueble("escritorio", 0, -3.15, 0, 1, eje("escritorio", 1)): las medidas son las del propio juego.
+    muebles = [(m[1], *(float(m[i].rstrip("F")) for i in (2, 3, 4, 5)), m[6]) for m in re.finditer(r'mueble\("(\w+)", ([\d.-]+), ([\d.-]+), ([\d.-]+), ([\d.F]+), (.+)\);', fuente_java)]
+    assert len(muebles) == 5, muebles
+    atlas, animadas, huesos = Atlas(), {}, [{"name": "todo", "pivot": [0, 0, 0]}]
+    for nombre, lado, frente, giro, escala, alto in muebles:
+        sube = 0.16 if nombre == "suelo" else ejes[nombre][1] * escala
+        lugar = (lado * 16, sube, -frente * 16)
+        for capa, q in cubos(f"ivy/{nombre}", atlas, escala, lugar, animadas).items():
+            huesos.append({"name": f"{nombre}_{capa}", "parent": "todo", "pivot": [r(lugar[0]), 0, r(lugar[2])], **({"rotation": [0, r(giro), 0]} if giro else {}), "cubes": q})
+    ve = (12, 6, 2)
+    formas = [geometria("zona_ivy.muebles", atlas.ancho, atlas.alto, huesos, ve)]
+    guardar(BEDROCK / "textures/entity/zona_ivy/muebles.png", atlas.imagen())
+    pinta = {
+        "fijo": {"geometry": "Geometry.muebles", "materials": [{"*": "Material.default"}], "textures": ["Texture.muebles"], "part_visibility": solo("*_fijo")},
+        "luz": {"geometry": "Geometry.muebles", "materials": [{"*": "Material.default"}], "textures": ["Texture.muebles"], "part_visibility": solo("*_luz"), **brillo()},
+    }
+    for clave, (im, alto, orden, tics) in animadas.items():
+        assert orden == list(range(len(orden)))
+        n = im.height // alto
+        guardar(BEDROCK / f"textures/entity/zona_ivy/{clave}.png", im)
+        # La misma forma, con las medidas de un fotograma.
+        formas.append(geometria(f"zona_ivy.{clave}", im.width, alto, [huesos[0]] + [q for q in huesos if q["name"].endswith("_" + clave)], ve))
+        pinta[clave] = {"geometry": f"Geometry.{clave}", "materials": [{"*": "Material.default"}], "textures": [f"Texture.{clave}"], **(brillo() if clave != "aire" else {}),
+                        "uv_anim": {"offset": [0, f"math.mod(math.floor(q.life_time * {20 / tics:g}), {n}) / {n}"], "scale": [1, f"1 / {n}"]}}
+    # Cada animada tiene su forma; de la común se quitan.
+    formas[0]["bones"] = [q for q in huesos if q["name"].rsplit("_", 1)[-1] in ("todo", "fijo", "luz")]
+    guardar(BEDROCK / "models/entity/zona_ivy.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    entidad("zona_ivy", ["muebles", *animadas], ["muebles", *animadas], pinta, animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
+
+
+# --- Los rótulos ------------------------------------------------------------------------------------------------
+
+def rotulos():
+    """Cada uno mide lo mismo que en Java. El servidor los busca por su texto y su tamaño; si falta alguno, se ve como texto flotante."""
+    textos = [(q["t"], q["e"], (255, 255, 255), None, False) for q in json.loads((DATOS / "ciudad.json").read_text())["neones"]]
+    textos += [("TU PARCELA", 5, COLORES["b"], None, False), ("MUNDO SALVAJE", 5, COLORES["a"], None, False), (" LA CALVOMÁTICA ", 3, COLORES["6"], (16, 17, 20), True)]
+    voces = {v["id"]: v["nombre"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"]}
+    claves, formas, dibujos, hechos, gira = {}, [], [], {}, []
+    # El 0 no dibuja nada.
+    vacio = geometria("rotulo.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])
+    formas.append(vacio)
+    guardar(BEDROCK / "textures/entity/rotulo/nada.png", Image.new("RGBA", (16, 16)))
+    lista = [("nada", "nada")]
+
+    def uno(clave, im, ancho, alto, vueltas):
+        if clave in claves:
+            return
+        n = f"r{len(claves) + 1}"
+        puntos = (im.size, im.tobytes())
+        if puntos not in hechos:
+            hechos[puntos] = n
+            dibujos.append(n)
+            guardar(BEDROCK / f"textures/entity/rotulo/{n}.png", im)
+        # Con caras a los dos lados si se gira hacia quien mira.
+        caras = ("north", "south") if vueltas else ("north",)
+        formas.append(geometria(f"rotulo.{n}", *im.size, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [plancha(0, 0, 0, ancho, alto, 0, 0, *im.size, caras)]}], (max(2, r(ancho / 16 + 1)), max(2, r(alto / 16 + 1)), r(alto / 32))))
+        lista.append((n, hechos[puntos]))
+        claves[clave] = len(lista) - 1
+        if vueltas:
+            gira.append(claves[clave])
+
+    for t, e, color, fondo, vueltas in textos:
+        im, ancho, alto = letrero(t, color, fondo)
+        uno(f"{t}|{e:g}", im, ancho * 0.4 * e, alto * 0.4 * e, vueltas)
+    im = etiqueta(voces["candela"], (255, 255, 255))
+    uno("nombre|candela", im, im.width / 10, im.height / 10, False)
+    signos = senales()
+    for i in range(3):
+        uno(f"senal|{i + 1}", signos.crop((i * 64, 0, (i + 1) * 64, 64)), 11, 11, True)
+    im = etiqueta("Tu regalo", (255, 255, 85))
+    uno("regalo|", im, im.width / 12, im.height / 12, True)
+    guardar(BEDROCK / "models/entity/rotulo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    cual = P("cual")
+    vueltas = " || ".join(f"{cual} == {q}" for q in gira)
+    entidad("rotulo", [f for f, _ in lista], ["nada", *dibujos], {"todo": {
+        "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for _, d in lista]}},
+        "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.95)}},
+        animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}, "mirar": {"loop": True, "bones": {"todo": {"rotation": [0, "q.camera_rotation(1) - q.body_y_rotation", 0]}}}},
+        scripts={"animate": [{"giro": f"!({vueltas})"}, {"mirar": vueltas}]})
+    print(f"Rótulos: {len(lista) - 1}")
+    return {"rotulos": claves}
+
+
+# --- El regalo, los velos de los portales y la avioneta ------------------------------------------------------------
+
+def piezas():
+    formas, nombres = [geometria("pieza.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])], ["nada"]
+    guardar(BEDROCK / "textures/entity/pieza/nada.png", Image.new("RGBA", (16, 16)))
+    # En Java el regalo mide 0,7 y el aviso de encima de la cúpula, 2,4. Su centro está donde se coloca.
+    for nombre, escala in (("regalo", 0.7), ("baliza", 2.4)):
+        atlas = Atlas()
+        capas = cubos("ivy/regalo", atlas, escala)
+        formas.append(geometria(f"pieza.{nombre}", atlas.ancho, atlas.alto, [{"name": "todo", "pivot": [0, 0, 0], "cubes": sum(capas.values(), [])}], (4, 4, 0)))
+        nombres.append(nombre)
+        guardar(BEDROCK / f"textures/entity/pieza/{nombre}.png", atlas.imagen())
+    for nombre, c in (("velo_azul", (102, 153, 216)), ("velo_verde", (127, 204, 25))):
+        im = Image.new("RGBA", (64, 64))
+        for x in range(64):
+            for y in range(64):
+                borde = min(x, y, 63 - x, 63 - y)
+                im.putpixel((x, y), (*(min(255, v + (60 if (x - y) % 32 in (3, 4, 5) else 0)) for v in c), 190 if borde < 2 else 96))
+        guardar(BEDROCK / f"textures/entity/pieza/{nombre}.png", im)
+        lado = 7.2 * 16
+        cara = {q: {"uv": [0, 0], "uv_size": [64, 64]} for q in ("north", "south")}
+        # En Java va de -0,55 a -0,45 en z; en Bedrock la z se cuenta al revés.
+        formas.append(geometria(f"pieza.{nombre}", 64, 64, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [r(-lado / 2), r(-lado / 2), 7.2], "size": [r(lado), r(lado), 1.6], "uv": cara}]}], (9, 9, 0)))
+        nombres.append(nombre)
+    guardar(BEDROCK / "models/entity/pieza.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    cual = P("cual")
+    entidad("pieza", nombres, nombres, {"todo": {
+        "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f in nombres]}, "textures": {"Array.dibujos": [f"Texture.{f}" for f in nombres]}, "materials": {"Array.telas": ["Material.default"] * 3 + ["Material.vidrio"] * 2}},
+        "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], "ignore_lighting": True}},
+        materiales={"default": "entity_alphatest", "vidrio": "entity_alphablend"},
+        animaciones={"flotar": {"loop": True, "bones": {"todo": {"rotation": [0, "q.life_time * 90", 0], "position": [0, "math.sin(q.life_time * 180) * 1.2", 0]}}}},
+        scripts={"animate": [{"flotar": f"{cual} == 1 || {cual} == 2"}]})
+    return {"piezas": nombres}
+
+
+def avioneta():
+    """La misma que en Java, con los colores de sus bloques. Está a 78 bloques del centro, sobre el que gira."""
+    colores = {"white_concrete": (207, 213, 214), "light_blue_concrete": (36, 137, 199), "light_blue_stained_glass": (150, 200, 235), "blue_concrete": (45, 47, 143), "gray_concrete": (55, 58, 62)}
+    fuente_java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/Vida.java").read_text()
+    trozos = [(m[1], *(float(q.strip().rstrip("F")) for q in m[2].split(","))) for m in re.finditer(r'new Trozo\("(\w+)", ([^)]+)\)', fuente_java)]
+    assert len(trozos) == 9, trozos
+    letra, ancho, alto = letrero("CALVOS.GG", (36, 137, 199), colores["white_concrete"])
+    im = Image.new("RGBA", (letra.width, letra.height + 8), (0, 0, 0, 0))
+    im.paste(letra, (0, 8))
+    lugar = {}
+    for i, (n, c) in enumerate(colores.items()):
+        lugar[n] = i * 8
+        im.paste((*c, 255), (i * 8, 0, i * 8 + 8, 8))
+    cajas = []
+    for n, delante, arriba, lado, largo, sube, fondo in trozos:
+        liso = {"uv": [lugar[n] + 2, 2], "uv_size": [4, 4]}
+        caras = {q: liso for q in ("north", "south", "east", "west", "up", "down")}
+        if sube == 2.6:
+            # Las letras, en los dos lados de la pancarta.
+            caras["east"] = caras["west"] = {"uv": [0, 8], "uv_size": [letra.width, letra.height]}
+        cajas.append({"origin": [r((78 + lado - fondo / 2) * 16), r((arriba - sube / 2) * 16), r(-(delante + largo / 2) * 16)], "size": [r(fondo * 16), r(sube * 16), r(largo * 16)], "uv": caras})
+    guardar(BEDROCK / "textures/entity/avioneta/pintura.png", im)
+    guardar(BEDROCK / "models/entity/avioneta.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("avioneta.entera", *im.size, [{"name": "todo", "pivot": [0, 0, 0], "cubes": cajas}], (180, 12, 0))]})
+    entidad("avioneta", ["entera"], ["pintura"], {"todo": {"geometry": "Geometry.entera", "materials": [{"*": "Material.default"}], "textures": ["Texture.pintura"], "ignore_lighting": True}},
+        animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, "v.giro", 0]}}}},
+        scripts={
+            "should_update_bones_and_effects_offscreen": True, "initialize": ["v.giro = 0;", "v.aviso = -1;", "v.rato = 0;"],
+            # Como la noria: el servidor dice cada dos segundos por dónde va y entre aviso y aviso sigue sola.
+            "pre_animation": [
+                f"t.fase = {P('fase')} * 1.40625;", "v.rato = t.fase == v.aviso ? math.min(v.rato + q.delta_time, 2.3) : 0;", "v.aviso = t.fase;",
+                "t.falta = math.mod(t.fase + v.rato * 2.109375 - v.giro + 540, 360) - 180;",
+                "v.giro = math.mod(v.giro + (math.abs(t.falta) > 15 ? t.falta : t.falta * math.min(1, q.delta_time * 4)) + 360, 360);"],
+            "animate": ["giro"]})
+
+
+def retratos():
+    """Las caras de los botones de los menús. Las de los vecinos ya las dibuja generar_menu_misiones.py."""
+    hoja = Image.open(RES / "textures/font/misiones_bustos.png")
+    vecinos = [v["id"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"]]
+    n = hoja.height
+    for i, v in enumerate(vecinos):
+        guardar(BEDROCK / f"textures/calvoscraft/{v}.png", hoja.crop((i * n, 0, i * n + n, n)).resize((96, 96), Image.Resampling.LANCZOS))
+    guardar(BEDROCK / "textures/calvoscraft/ivy.png", Image.open(RAIZ / "herramientas/retrato_ivy.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
+
+
+if __name__ == "__main__":
+    retratos()
+    for n in ("persona", "zona_ivy", "rotulo", "pieza", "avioneta"):
+        shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
+    datos = {**personas(), **rotulos(), **piezas()}
+    zona()
+    avioneta()
+    guardar(DATOS / "bedrock.json", datos)
+    for n in ("persona", "zona_ivy", "rotulo", "pieza", "avioneta"):
+        print(n, sum(f.stat().st_size for f in (BEDROCK / f"textures/entity/{n}").iterdir()) // 1024, "KB de dibujos,", (BEDROCK / f"models/entity/{n}.geo.json").stat().st_size // 1024, "KB de formas")
