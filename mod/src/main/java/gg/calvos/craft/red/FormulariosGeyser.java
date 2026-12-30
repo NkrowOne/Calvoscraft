@@ -56,14 +56,6 @@ record FormulariosGeyser(GeyserApi geyser) implements Formularios.Emisor {
 		return c.sendForm(f);
 	}
 
-	@Override
-	public void cerrar(UUID quien) {
-		GeyserConnection c = this.geyser.connectionByUuid(quien);
-		if (c != null) {
-			c.closeForm();
-		}
-	}
-
 	/** Bedrock toma el signo «%» por el principio de un dato que hay que rellenar. */
 	private static String tal(String texto) {
 		return texto.replace("%", "%%");
