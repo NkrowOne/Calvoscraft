@@ -18,8 +18,9 @@ from plano_ciudad import BARRIOS, NOMBRES, barrio, datos, mascara, suelo
 SOMBRA = (10, 16, 32)
 #: Texto, dónde empieza y cuánto mide cada pestaña. A la derecha queda sitio para el botón de la zona.
 PESTANAS = (("Medianas", 5, 37), ("Grandes", 44, 34), ("Mis parcelas", 80, 52))
-#: El botón de cada zona, puesto como en el plano: el norte, arriba.
-ZONAS = {"norte": (61.5, 54.6), "oeste": (5, 72.6), "todas": (61.5, 72.6), "este": (118, 72.6), "sur": (61.5, 90.6)}
+ZONAS = ("norte", "sur", "este", "oeste")
+#: Al elegir la zona, una línea para cada una, a la derecha del plano.
+LINEAS = [34.5 + 18 * n for n in range(4)]
 FILAS = [54.6 + 18 * n for n in range(3)]
 #: El plano: dónde va en el menú y qué trozo de la ciudad enseña, en bloques.
 PX, PY, PW, PH = 7.4, 37, 50, 65
@@ -82,25 +83,28 @@ def filtro(b):
     return l.lista()
 
 
+def linea(l, b, y):
+    l.caja(66, y + 3.4, 47, 9.2, 2.8, BARRIOS[b])
+    l.texto(f"Barrio {NOMBRES[b]}", 89.5, y + 10.2, 6.4, BLANCO, "ms")
+    l.trazo([(163.6, y + 5.3), (166.2, y + 8), (163.6, y + 10.7)], 1.1, SUAVE)
+
+
 def zonas():
-    """Para elegir una: cada barrio en su lado de la ciudad."""
-    l = Lienzo(4, 53, 168, 56)
-    for b, (x, y) in ZONAS.items():
-        l.caja(x, y + 1, 53, 16, 5, SOMBRA)
-        l.caja(x, y, 53, 16, 5, BARRIOS.get(b, LINEA))
-        if b == "todas":
-            l.caja(x + 0.7, y + 0.7, 51.6, 14.6, 4.4, CARTA2)
-        l.texto(NOMBRES.get(b, "Todas"), x + 26.5, y + 7.6, 7, BLANCO, "ms")
+    """Para elegir una: el plano, con cada barrio de su color, y la lista de los cuatro."""
+    l = Lienzo(4, 34, 168, 72)
+    mapa(l, 1)
+    for b, y in zip(ZONAS, LINEAS):
+        l.caja(62, y, 109, 16, 5, CARTA)
+        linea(l, b, y)
     return l.lista()
 
 
-def marco(b):
-    """Señala la zona elegida."""
-    x, y = ZONAS[b]
-    l = Lienzo(int(x) - 1, int(y) - 1, 56, 19)
-    l.caja(x - 0.8, y - 0.8, 54.6, 17.6, 5.6, ORO)
-    l.caja(x + 0.5, y + 0.5, 52, 15, 4.6, BARRIOS.get(b, CARTA2))
-    l.texto(NOMBRES.get(b, "Todas"), x + 26.5, y + 7.6, 7, BLANCO, "ms")
+def marco(b, y):
+    """La línea de la zona elegida, con el borde dorado."""
+    l = Lienzo(61, int(y), 111, 18)
+    l.caja(62, y, 109, 16, 5, ORO)
+    l.caja(63, y + 1, 107, 14, 4, CARTA)
+    linea(l, b, y)
     return l.lista()
 
 
@@ -117,9 +121,8 @@ def vacio():
     return l.lista()
 
 
-def plano():
-    """La ficha de una parcela: el plano a la izquierda y la tarjeta de los datos a la derecha."""
-    l = Lienzo(4, 34, 168, 72)
+def mapa(l, viveza):
+    """El plano de la ciudad, a la izquierda. viveza: cuánto color llevan los barrios, de 0 a 1."""
     l.caja(5, 34.5, 54.6, 70, 6, CARTA2)
     l.caja(5.8, 35.3, 53, 68.4, 5.3, (24, 36, 62))
     m, paleta, r, norte = suelo()
@@ -138,11 +141,17 @@ def plano():
         l.im.paste(Image.new("RGBA", l.im.size, color + (255,)), mask=ImageChops.multiply(mas, forma))
     for p in datos()["parcelas"]:
         a, b = en(p["x"], p["z"])
-        c = tuple(round(0.62 * v + 0.38 * w) for v, w in zip(BARRIOS[barrio(p)], (24, 36, 62)))
+        c = tuple(round(viveza * v + (1 - viveza) * w) for v, w in zip(BARRIOS[barrio(p)], (24, 36, 62)))
         l.caja(a, b, p["l"] * K, p["l"] * K, 0.5 if p["l"] < 70 else 0.9, c)
     x, y = en(0, 0)
     l.disco(x, y, 1.9, SOMBRA)
     l.disco(x, y, 1.4, ORO)
+
+
+def plano():
+    """La ficha de una parcela: el plano a la izquierda y la tarjeta de los datos a la derecha."""
+    l = Lienzo(4, 34, 168, 72)
+    mapa(l, 0.62)
     l.caja(62, 34.5, 109, 52, 6, CARTA)
     moneda(l, 71.4, 78.6, 4.2)
     return l.lista()
@@ -201,18 +210,17 @@ def main():
         "numeros": [], "vacio": pieza(vacio(), 4, 53, "vacio"), "plano": pieza(plano(), 4, 34, "plano"), "siguiente": pieza(siguiente(), 151, 18, "siguiente"),
         "visitar": pieza(accion(61, 111, i_ojo, "Visitar la parcela"), 61, 88, "visitar"),
         "acciones": [pieza(accion(61, 55, i_ojo, "Visitar"), 61, 88, "accion0"), pieza(accion(117, 55, i_lapiz, "Precio"), 117, 88, "accion1")],
-        "sitios": {}, "etiquetas": [], "zonas": pieza(zonas(), 4, 53, "zonas"),
-        "marcos": {b: pieza(marco(b), int(x) - 1, int(y) - 1, f"marco_{b}") for b, (x, y) in ZONAS.items()},
-        "filtros": {b: pieza(filtro(b), 134, 34, f"filtro_{b}") for b in ZONAS},
+        "sitios": {}, "etiquetas": [], "zonas": pieza(zonas(), 4, 34, "zonas"),
+        "marcos": {b: pieza(marco(b, y), 61, int(y), f"marco_{b}") for b, y in zip(ZONAS, LINEAS)},
+        "filtros": {b: pieza(filtro(b), 134, 34, f"filtro_{b}") for b in ("todas", *ZONAS)},
     }
-    barrios = ("norte", "sur", "este", "oeste")
     for f, y in enumerate(FILAS):
-        h = Hoja(f"numero{f}", [ficha(BARRIOS[b]) for b in barrios], round(y + 1), letras, prov, "inmo")
-        trozos["numeros"].append({b: h.en(i, 7) for i, b in enumerate(barrios)})
-        h = Hoja(f"etiqueta{f}", [etiqueta(b) for b in barrios], round(y + 0.6), letras, prov, "inmo")
-        trozos["etiquetas"].append({b: h.en(i, 27) for i, b in enumerate(barrios)})
-    h = Hoja("etiqueta_ficha", [etiqueta(b) for b in barrios], 38, letras, prov, "inmo")
-    trozos["etiqueta"] = {b: h.en(i, 122) for i, b in enumerate(barrios)}
+        h = Hoja(f"numero{f}", [ficha(BARRIOS[b]) for b in ZONAS], round(y + 1), letras, prov, "inmo")
+        trozos["numeros"].append({b: h.en(i, 7) for i, b in enumerate(ZONAS)})
+        h = Hoja(f"etiqueta{f}", [etiqueta(b) for b in ZONAS], round(y + 0.6), letras, prov, "inmo")
+        trozos["etiquetas"].append({b: h.en(i, 27) for i, b in enumerate(ZONAS)})
+    h = Hoja("etiqueta_ficha", [etiqueta(b) for b in ZONAS], 38, letras, prov, "inmo")
+    trozos["etiqueta"] = {b: h.en(i, 122) for i, b in enumerate(ZONAS)}
     alturas = {}
     for p in datos()["parcelas"]:
         if p["t"]:
@@ -225,7 +233,7 @@ def main():
     (fuentes / "inmo_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     renglones = [(f"{n}{i}", tam, y + dy) for i, y in enumerate(FILAS) for n, tam, dy in (("numero", 7, 10.4), ("fila", 6.6, 6.4), ("nota", 5.4, 13.6), ("precio", 7, 10.4))]
-    for nombre, tam, y in (*renglones, *((f"cuantas{i}", 5.4, y + 13.4) for i, y in enumerate(FILAS)), ("vacio0", 6.8, 87), ("vacio1", 6, 96), ("parcela", 8.6, 45), ("dato0", 6, 53.6), ("dato1", 6, 61.4), ("dato2", 6, 69.2), ("precio", 9, 81.8), ("oficial", 5.4, 81)):
+    for nombre, tam, y in (*renglones, *((f"cuantas{i}", 6.6, y + 10.4) for i, y in enumerate(LINEAS)), ("vacio0", 6.8, 87), ("vacio1", 6, 96), ("parcela", 8.6, 45), ("dato0", 6, 53.6), ("dato1", 6, 61.4), ("dato2", 6, 69.2), ("precio", 9, 81.8), ("oficial", 5.4, 81)):
         (fuentes / f"inmo_{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},
             {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": FINO, "shift": [0, round(y - TITULO[1], 2)]},
