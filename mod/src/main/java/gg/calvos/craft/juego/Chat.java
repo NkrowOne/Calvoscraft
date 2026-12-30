@@ -6,8 +6,10 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.net.URI;
+import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -156,7 +158,21 @@ public final class Chat {
 		return t.getArgs()[cual] instanceof Component c ? c.getString() : String.valueOf(t.getArgs()[cual]);
 	}
 
+	/** Lo que se puede pulsar y va entre corchetes sale dibujado como un botón. Si el dibujo no existe, se queda como está: ver herramientas/generar_chat.py. */
+	private static MutableComponent boton(Component c) {
+		String texto = c.getStyle().getClickEvent() == null ? "" : c.getString();
+		if (!texto.matches("\\[[^\\[\\]]+]")) {
+			return null;
+		}
+		String clave = Normalizer.normalize(texto.substring(1, texto.length() - 1), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "_");
+		return Component.translatableWithFallback("calvoscraft.boton." + clave, texto).withStyle(c.getStyle().withColor(0xFFFFFF).withBold(null).withoutShadow());
+	}
+
 	private static MutableComponent vestir(Component c) {
+		MutableComponent boton = boton(c);
+		if (boton != null) {
+			return boton;
+		}
 		MutableComponent m = c.plainCopy();
 		if (c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("calvoscraft.icono.")) {
 			String cual = t.getKey().substring("calvoscraft.icono.".length());
