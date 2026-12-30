@@ -277,7 +277,7 @@ public final class Armeria {
 		protected Component titulo(String frase) {
 			String monedas = String.valueOf(this.saldo());
 			if (!PaqueteRecursos.tiene(this.jugador)) {
-				return Texto.de("&0&lArmería &8· &0" + monedas + " monedas");
+				return Texto.de("&0&lArmería &8· &0" + Texto.numero(this.saldo()) + " monedas");
 			}
 			var t = Component.empty()
 				.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
