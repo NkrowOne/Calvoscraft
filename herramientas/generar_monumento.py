@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Dibuja la obra de la ciudad (ver Monumento.java): la Gran Calva, que se levanta por fases con las monedas de todos.
-La escultura está en gran_calva.py: aquí van el pedestal, los andamios y las cinco fases. Los bloques que la representan sin gráficos están en monumento.json, de abajo arriba y con la inicial de Material (GranCalva.java).
+"""Dibuja las obras de la ciudad (ver Monumento.java), que se levantan por fases con las monedas de todos: la Gran Calva y el kraken.
+Las esculturas están en gran_calva.py y kraken.py: aquí van el pedestal, los andamios y las cinco fases, que comparten todas.
+El lugar de cada una está en obras.json, y también los bloques que la representan sin gráficos: por capas, de abajo arriba, con la letra de Material (Estatua.java).
 Se muestra al cuádruple de tamaño: 4 puntos son un bloque, así que ocupa 12 × 12 y mide 12 de alto. Mira hacia z negativa.
 
-  python3 generar_monumento.py
+  python3 generar_monumento.py [CLAVE...]
 """
 import json
+import sys
+
+import numpy as np
 
 from generar_entrada import color, mata
 from gran_calva import moai
+from kraken import kraken
 from modelador import RES, Modelo, azar, mezcla, por
 
 FASES = 6  # del solar vacío a la terminada
@@ -147,16 +152,46 @@ def monumento(fase):
 
 #: La escultura que lleva cada fase: hasta qué altura llega y si es de un solo material.
 ESCULTURA = {3: ("yeso", 27), 4: ("yeso", None), 5: (None, None)}
+#: Cada obra y la letra de cada uno de sus materiales. La Gran Calva, de formas más sencillas, tiene los bloques puestos a mano.
+OBRAS = {
+    "calva": (moai, None),
+    "kraken": (kraken, dict(piel="r", piel2="g", ventosa="c", ojo="o", pupila="o", madera="t", madera2="t", vela="y", agua="l", espuma="l", bandera="r")),
+}
+SITIOS = RES.parents[1] / "calvoscraft/obras.json"
+
+
+def bloques(e, letras):
+    """Un bloque donde la escultura ocupa casi un tercio de su hueco, del material que más se ve; los ojos cuentan más, o se perderían."""
+    def huecos(v):
+        n = tuple(k // 12 for k in v.shape)
+        return v.reshape(12, n[0], 12, n[1], 12, n[2]).sum((1, 3, 5))
+
+    lleno = e.d < 0
+    votos = {}
+    for i, material in enumerate(e.materiales):
+        letra = letras[material]
+        votos[letra] = votos.get(letra, 0) + huecos(lleno & (e.m == i)) * (8 if material == "ojo" else 1)
+    orden = list(votos)
+    gana = np.argmax([votos[c] for c in orden], 0)
+    hay = huecos(lleno) > 0.3 * (lleno.size / 12**3)
+    return [["".join(orden[gana[x, y, z]] if hay[x, y, z] else "." for x in range(12)) for z in range(12)] for y in range(12)]
+
+
+def main(cuales):
+    for f in range(FASES):
+        print(f, *monumento(f).escribir("monumento"))
+    sitios = json.loads(SITIOS.read_text())
+    for clave in cuales:
+        hacer, letras = OBRAS[clave]
+        e, paleta = hacer()
+        if letras:
+            sitios[clave]["bloques"] = bloques(e, letras)
+        for f, (solo, hasta) in ESCULTURA.items():
+            print(clave, f, *e.tallar(paleta, hasta, solo).escribir(f"monumento/{clave}{f}"))
+            partes = [{"type": "minecraft:model", "model": f"calvoscraft:item/monumento/{n}"} for n in (f"fase{f}", f"{clave}{f}")]
+            (RES / f"items/monumento/{clave}{f}.json").write_text(json.dumps({"model": {"type": "minecraft:composite", "models": partes}}, separators=(",", ":")) + "\n")
+    SITIOS.write_text(json.dumps(sitios, separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":
-    e, paleta = moai()
-    for f in range(FASES):
-        print(f, *monumento(f).escribir("monumento"))
-        if f not in ESCULTURA:
-            continue
-        solo, hasta = ESCULTURA[f]
-        print("  escultura", *e.tallar(paleta, hasta, solo).escribir(f"monumento/calva{f}"))
-        partes = [{"type": "minecraft:model", "model": f"calvoscraft:item/monumento/{n}"} for n in (f"fase{f}", f"calva{f}")]
-        (RES / f"items/monumento/fase{f}.json").write_text(json.dumps({"model": {"type": "minecraft:composite", "models": partes}}, separators=(",", ":")) + "\n")
-        (RES / f"items/monumento/calva{f}.json").unlink()
+    main(sys.argv[1:] or OBRAS)

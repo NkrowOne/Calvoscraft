@@ -137,8 +137,11 @@ function crearEstado(direcciones, { cache = 10_000, espera = 3_000 } = {}) {
 
   async function probar(direccion) {
     const plazo = new Promise((_, mal) => setTimeout(() => mal(new Error('sin respuesta')), espera).unref());
-    const { players } = await preguntar(await Promise.race([resolver(direccion), plazo]), espera);
-    return { enLinea: true, jugadores: entero(players?.online), maximo: entero(players?.max) };
+    const { players, description } = await preguntar(await Promise.race([resolver(direccion), plazo]), espera);
+    const estado = { enLinea: true, jugadores: entero(players?.online), maximo: entero(players?.max) };
+    // La versión del juego viaja escondida en la descripción (MinecraftServerMixin). Los servidores de antes no la dicen.
+    const version = description?.insertion;
+    return typeof version === 'string' && /^[\w/-]{1,60}$/.test(version) ? { ...estado, version } : estado;
   }
 
   /** Pregunta a todas a la vez y se queda con la primera de la lista que conteste. */

@@ -120,7 +120,7 @@ public final class Muebles {
 			case "striped_towel" -> "light_blue_carpet";
 			case "stone_brick_pile" -> "stone_brick_slab";
 			case "entrada" -> Entradas.normal(m);
-			case "obra" -> GranCalva.normal(m);
+			case "obra" -> Estatua.normal(m);
 			case "miniatura" -> Miniaturas.normal(m);
 			case "senal" -> "barrier";
 			case "baul_morado" -> "amethyst_block";

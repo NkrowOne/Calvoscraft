@@ -1,0 +1,11 @@
+{
+  "chat.fallingtree.tree_too_big": "Este árbol es demasiado grande y no se analizará por completo (máximo: %d bloques).",
+  "chat.fallingtree.break_tree_too_small": "Este árbol es demasiado pequeño para talarlo de una vez.",
+  "chat.fallingtree.break_tree_too_big": "Este árbol es demasiado grande para talarlo de una vez (máximo: %d troncos).",
+  "chat.fallingtree.prevented_break_tool": "Tu herramienta está a punto de romperse. Repárala o consigue otra.",
+  "chat.fallingtree.search_aborted": "El árbol no se talará de una vez. Motivo: ",
+  "chat.fallingtree.search_aborted.adjacent": "el bloque %s está junto al tronco y no está permitido.",
+  "chat.fallingtree.force_tool_usage": "Para talar un árbol hay que usar una herramienta adecuada.",
+  "command.fallingtree.toggle.enabled": "Tala de árboles completa activada",
+  "command.fallingtree.toggle.disabled": "Tala de árboles completa desactivada"
+}

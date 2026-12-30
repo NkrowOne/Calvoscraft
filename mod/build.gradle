@@ -46,7 +46,9 @@ processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
     // La versión del modpack: la huella de sus mods (la escribe herramientas/resolver_mods.py) y la de nuestro código de cliente.
-    def mixins = new groovy.json.JsonSlurper().parse(file('src/main/resources/calvoscraft.mixins.json')).client
+    // La imagen del juego baja antes las librerías, cuando este archivo aún no está (ver Dockerfile): entonces no hay nada que sumar.
+    def lista = file('src/main/resources/calvoscraft.mixins.json')
+    def mixins = lista.exists() ? new groovy.json.JsonSlurper().parse(lista).client : []
     def cliente = fileTree('src/main/java/gg/calvos/craft') {
         include 'cliente/**'
         include mixins.collect { "mixin/${it}.java".toString() }

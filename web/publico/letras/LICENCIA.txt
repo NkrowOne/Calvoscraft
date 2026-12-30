@@ -1,4 +1,4 @@
-Bricolage Grotesque y Manrope se distribuyen con la SIL Open Font License 1.1.
+Bricolage Grotesque y Jaro se distribuyen con la SIL Open Font License 1.1.
 
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 
@@ -96,11 +96,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ----
 
-Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+Copyright 2023 The Jaro Project Authors (https://github.com/googlefonts/googlefonts-project-template)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------
