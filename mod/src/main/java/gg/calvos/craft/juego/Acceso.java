@@ -186,6 +186,18 @@ public final class Acceso {
 			j.connection.disconnect(Component.literal("¡Hasta luego!"));
 		} else if (boton.equals(Ventanas.AMIGO) && Sesion.iniciada(j)) {
 			Ventanas.amigo(j);
+		} else if (boton.equals(Ventanas.BAUL) && Sesion.iniciada(j) && Viajes.enCasa(j)) {
+			if (Obra.activa(j)) {
+				Obra.alternar(j);
+			}
+			Baul.abrir(j);
+		} else if (boton.equals(Ventanas.IVY) && Sesion.iniciada(j)) {
+			String pregunta = datos instanceof CompoundTag t ? t.getStringOr("pregunta", "").trim() : "";
+			if (pregunta.isEmpty()) {
+				Ventanas.ivy(j);
+			} else {
+				IvyChat.preguntar(j, pregunta);
+			}
 		} else if (boton.equals(Administracion.BOTON) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {
 			Administracion.pulsar(j, t);
 		} else if (boton.equals(Ventanas.ENTRAR) && !Sesion.iniciada(j) && datos instanceof CompoundTag t) {

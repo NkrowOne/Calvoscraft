@@ -40,6 +40,10 @@ public final class Ventanas {
 	static final Identifier ENTRAR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entrar");
 	static final Identifier SALIR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "salir");
 	static final Identifier AMIGO = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "amigo");
+	static final Identifier BAUL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul");
+	static final Identifier IVY = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "ivy");
+	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
+	private static final int CERCANOS = 6;
 	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
 
 	private Ventanas() {
@@ -124,7 +128,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
-			cuerpo("&fTu parcela es &agratuita&f y en ella construyes en &amodo creativo&f. Fuera de la muralla &chay PvP&f."), List.of(),
+			cuerpo("&fTu parcela es &agratuita&f y en ella construyes en &amodo creativo&f. Fuera de la muralla &chay PvP&f.\n&f¿Dudas? Pregunta a &dIvy&f: &e/ivy &fy tu pregunta."), List.of(),
 			botones, null, 1
 		);
 	}
@@ -132,6 +136,8 @@ public final class Ventanas {
 	static void ayuda(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(
 			List.of(
+				boton("&d&lPregunta a Ivy", "&7/ivy · Resuelve cualquier duda", 150, propia(IVY)),
+				boton("&bAmigos", "&7/amigos · Elige quién construye contigo", 150, propia(AMIGO)),
 				boton("&aMis parcelas", "&7Visita tu parcela o consigue otra", 150, orden("/parcela lista")),
 				boton("&aMi baúl", "&7/baul · Guarda tus objetos a salvo", 150, orden("/baul")),
 				boton("&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
@@ -155,7 +161,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&l¿Qué quieres hacer?", true, DialogAction.CLOSE,
-			List.of(texto(saldo(j) + "\n&7Regalo diario, encargos y curación: &dIvy&7, en la plaza.")), List.of(), botones, boton("Cerrar", null, 100, null), 2
+			List.of(texto(saldo(j) + "\n&f¿Dudas? Pregunta a &dIvy&f: &e/ivy &fy tu pregunta.\n&7Regalo diario, encargos y curación: &dIvy&7, en la plaza.")), List.of(), botones, boton("Cerrar", null, 100, null), 2
 		);
 	}
 
@@ -186,16 +192,36 @@ public final class Ventanas {
 	}
 
 	static void amigo(ServerPlayer j) {
+		if (Parcelas.de(j.getUUID()).isEmpty()) {
+			abrir(
+				j, "&lAmigos", true, DialogAction.CLOSE, List.of(texto("&fPara construir con tus amigos, primero necesitas una parcela. La primera es &agratuita&f.")), List.of(),
+				List.of(boton("&a&lReclamar mi parcela", null, 220, orden("/parcela"))), boton("Cerrar", null, 100, null), 1
+			);
+			return;
+		}
 		List<ActionButton> botones = new ArrayList<>();
 		botones.add(boton("&aAñadir", null, 220, plantilla("parcela amigo añadir $(nombre)")));
 		List<String> tiene = Parcelas.amigos(j.getUUID());
+		CalvosCraft.servidor().getPlayerList().getPlayers().stream()
+			.filter(p -> p != j && Sesion.iniciada(p) && p.broadcastToPlayer(j) && !tiene.contains(p.getGameProfile().name()))
+			.sorted(Comparator.comparingDouble(p -> p.level() == j.level() ? p.distanceToSqr(j) : Double.MAX_VALUE)).limit(CERCANOS).map(p -> p.getGameProfile().name())
+			.forEach(p -> botones.add(boton("&aAñadir a &f" + p, "&7Está en línea. Podrá construir en tus parcelas", 220, orden("/parcela amigo añadir " + p))));
 		for (String a : tiene) {
 			botones.add(boton("&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/parcela amigo quitar " + a)));
 		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto("&fPueden construir y abrir cofres en todas tus parcelas, aunque no estés en línea." + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre para retirarlo:"))),
+			List.of(texto("&fPueden construir y abrir cofres en todas tus parcelas, aunque no estés en línea." + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
 			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
+		);
+	}
+
+	/** Ivy responde en el chat: aquí solo se escribe la pregunta. */
+	static void ivy(ServerPlayer j) {
+		abrir(
+			j, "&lPregunta a Ivy", true, DialogAction.CLOSE,
+			List.of(texto("&fResuelve cualquier duda sobre el servidor.\n&fResponde en el chat, a la vista de todos.\n&7Por ejemplo: ¿cómo añado a un amigo?")),
+			List.of(campo("pregunta", "Tu pregunta", IvyChat.LARGO)), List.of(boton("&d&lPreguntar", "&7También con &e/ivy &7y tu pregunta, o al mencionarla en el chat", 220, propia(IVY))), boton("Cerrar", null, 100, null), 1
 		);
 	}
 
@@ -280,6 +306,31 @@ public final class Ventanas {
 		} else {
 			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, List.of(texto(que)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
 		}
+	}
+
+	/** Al abrir el baúl morado de una parcela en la que se puede construir. En las demás, la ficha de la parcela. */
+	static void baulMorado(ServerPlayer j, Plano.Parcela p) {
+		Parcelas.Titulo t = Parcelas.titulo(p.id());
+		if (t == null || !Parcelas.puede(p.id(), j.getUUID())) {
+			parcela(j, p);
+			return;
+		}
+		BaulMorado.abrir(j.level(), p);
+		boolean crea = Obra.activa(j), suya = t.dueno.equals(j.getUUID());
+		List<ActionButton> botones = new ArrayList<>(List.of(creativo(j)));
+		if (suya) {
+			botones.add(boton("&bAmigos", "&7Elige quién puede construir contigo", 220, propia(AMIGO)));
+		}
+		botones.add(boton("&eAbrir mi baúl", crea ? "&7Sales del modo creativo y recuperas tu inventario" : "&7/baul · Tus objetos de supervivencia, a salvo", 220, propia(BAUL)));
+		botones.add(boton("&dPregunta a Ivy", "&7/ivy · Resuelve cualquier duda", 220, propia(IVY)));
+		abrir(
+			j, "&lBaúl morado", true, DialogAction.CLOSE,
+			List.of(texto(
+				(suya ? "" : "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f.\n")
+					+ (crea ? "&fTu inventario está guardado aquí.\n&fLo recuperas al salir del modo creativo." : "&fGuarda tu inventario mientras construyes\n&fy te lo devuelve al terminar.")
+			)),
+			List.of(), botones, boton("Cerrar", null, 100, null), 1
+		);
 	}
 
 	private static ActionButton creativo(ServerPlayer j) {

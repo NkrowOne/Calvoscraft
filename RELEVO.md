@@ -53,9 +53,9 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Pequeña (14×14) gratis, mediana (32×32) 3000 monedas (antes 1500), grande (72×72) 15 000 (antes 6000); quien ya las tiene las conserva. Una de cada, en ese orden.
 - La **entrada** es un arco de piedra con faroles sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
-- Los amigos construyen y abren cofres también cuando el dueño no está.
+- Los amigos construyen y abren cofres también cuando el dueño no está. Se añaden y se retiran en `/amigos`, en el menú del baúl morado o en `/ayuda`; la ventana ofrece con un botón a los jugadores conectados más cercanos.
 - De visita no se recibe daño, no se rompe nada y no se pisan los cultivos.
-- **Modo creativo**: se activa al abrir el **baúl morado** de la entrada de tu parcela, o de la de un amigo (también con `/creativo`, desde la placa o, con el inventario vacío, solo con entrar). El baúl guarda el inventario completo, con la armadura y la otra mano. Al abrirlo otra vez, al salir o al desconectarte, lo creado desaparece y recuperas todo en su sitio, además de vida, hambre y experiencia. Se vuela con dos saltos. Al salir volando se cae a velocidad normal, porque en la ciudad no hay daño. Solo quien cruza la muralla en vuelo baja con caída lenta, que termina al tocar el suelo o el agua.
+- **Modo creativo**: se activa en el menú del **baúl morado** de la entrada de tu parcela, o de la de un amigo (también con `/creativo`, desde la placa o, con el inventario vacío, solo con entrar). Ese menú lleva además a los amigos, al baúl personal y a Ivy. El baúl guarda el inventario completo, con la armadura y la otra mano. Al desactivarlo en el mismo menú, al salir o al desconectarte, lo creado desaparece y recuperas todo en su sitio, además de vida, hambre y experiencia. Se vuela con dos saltos. Al salir volando se cae a velocidad normal, porque en la ciudad no hay daño. Solo quien cruza la muralla en vuelo baja con caída lenta, que termina al tocar el suelo o el agua.
 - **Margen**: puedes asomarte 5 bloques fuera de la parcela, aunque solo se construye dentro. Más lejos, una línea discreta sobre la barra de objetos cuenta 4 segundos para volver antes de pasar a supervivencia. Al teletransportarte o cruzar la muralla, pasas en el acto. En la ciudad no hay daño por caída.
 - Lo guardado va en el archivo de cada jugador, no en el bloque: si el servidor se corta, al volver a entrar se devuelve sin perder ni duplicar nada. `/baul` es otra cosa: el cofre personal.
 - Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón.
@@ -65,9 +65,15 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Soportes de armadura, estatuas, monturas y alforjas** creados en una parcela: solo se usan en modo creativo. Un animal o un vehículo traído de fuera sigue siendo de supervivencia: en su parcela, su dueño lo monta, lo recoge y conserva lo que suelte (`Obra.deFuera`). Fuera de la ciudad no hay límites.
 - **Tirar objetos al suelo**: permitido en supervivencia en toda la ciudad y se pueden volver a recoger. Vaciar así el inventario no activa el modo creativo.
 - **Vendedor ambulante**: comercia con cualquiera, también en la calle, y siempre se le ve: no bebe pociones ni se queda invisible (`WanderingTraderMixin`). En la ciudad no hay invasiones ni fantasmas.
-- **Baúl** (`/baúl`, o el menú de ayuda): 54 huecos personales, o 108 en tres páginas para quien lo amplía por 2500 monedas, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia.
+- **Baúl** (`/baul`, el menú de ayuda o el baúl morado): 54 huecos personales, o 108 en tres páginas para quien lo amplía por 2500 monedas, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia. En modo creativo no se abre: un aviso en el chat ofrece salir y abrirlo con un clic.
 - Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
+
+**Comandos**
+- Un jugador solo ve y solo puede usar los comandos que le sirven, tanto los nuestros como los de Minecraft y los de los mods (de 94 a 35). Los demás contestan que ese comando no existe o no está disponible y remiten a `/ayuda` y a Ivy. Los administradores conservan todos.
+- La lista está en `Ordenes.VISIBLES`. **Un comando nuevo, nuestro o de un mod, queda oculto para los jugadores hasta que se añade ahí.** Todo comando que ejecute un botón de una ventana o del chat debe estar en la lista: si no, el juego pide confirmación antes de ejecutarlo.
+- `Ordenes.OCULTOS` son los que funcionan sin aparecer en la lista: alias (`/p`, `/w`, `/tell`, `/spawn`, `/menu`, `/help`) y los de EasyAuth.
+- No hay que registrar variantes con tilde: `Ordenes.corregir` ignora tildes y mayúsculas (`/Baúl` es `/baul`), también en Bedrock.
 
 **Viajes**
 - `/parcela`, `/noria`, `/salvaje` y `/calvomatica` solo desde la ciudad.
@@ -156,6 +162,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Entrada de las parcelas: arco, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
+| Qué comandos ve y puede usar un jugador | `mod/.../juego/Ordenes.java`, con `CommandsMixin` y `ServerGamePacketListenerImplMixin` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
 | Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
