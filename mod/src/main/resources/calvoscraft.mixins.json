@@ -41,6 +41,7 @@
     "ContainerEntityMixin",
     "DecorationItemMixin",
     "DispenserBlockMixin",
+    "DisplayAccessor",
     "DragonEggBlockMixin",
     "ElementHolderMixin",
     "EndermanGoalMixin",

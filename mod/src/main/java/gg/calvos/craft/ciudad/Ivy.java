@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.juego.Economia;
+import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.MenuIvy;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Seguimiento;
@@ -76,6 +77,10 @@ public final class Ivy {
 		Adorno.Figura regalo;
 		Globo aviso;
 		Adorno.Figura baliza;
+		/** Lo mismo, si juega en Bedrock. */
+		FigurasBedrock.Ancla regaloBedrock;
+		FigurasBedrock.Ancla avisoBedrock;
+		FigurasBedrock.Ancla balizaBedrock;
 		/** Lo que le dirá cuando cierre el menú, para no hablarle encima, y hasta cuándo tiene sentido decírselo. */
 		String frase;
 		int caduca;
@@ -110,6 +115,10 @@ public final class Ivy {
 	private static Adorno.Figura derecho;
 	private static Adorno.Figura izquierdo;
 	private static Adorno.Muneco sencilla;
+	private static FigurasBedrock.Persona deBedrock;
+	/** El gesto que hace en Bedrock, donde los anima su propio juego, y hasta cuándo. */
+	private static int gestoBedrock;
+	private static int gestoBedrockHasta;
 	private static Adorno.Zona zona;
 	private static Globo rotulo;
 
@@ -196,13 +205,18 @@ public final class Ivy {
 		mueble("silla", -1.05, -1.9, 28, 1, eje("silla", 1));
 		mueble("recreativa", 2.95, -0.95, 58, 1.05F, eje("recreativa", 1) * 1.05F);
 		mueble("descanso", -2.95, -0.95, -52, 0.95F, eje("descanso", 1) * 0.95F);
-		zona = poner(new Adorno.Zona(nivel, 1.1F, 2.2F, ETIQUETA), px, y, pz, 0);
+		zona = poner(new Adorno.Zona(nivel, 1.1F, 2.2F, ETIQUETA, j -> !Adorno.esBedrock(j)), px, y, pz, 0);
 		rotulo = Globo.nombre(nivel, voz.nombre, CONFETI[0], 0, false).poner(nivel, px, y + NOMBRE, pz);
 		rotulo.suavizar(ZANCADA);
 		sencilla = poner(
-			new Adorno.Muneco(nivel, voz.nombre, ETIQUETA, "{texture:\"minecraft:entity/player/slim/ari\",model:\"slim\"}", j -> !Adorno.conGraficos(j)).vestir(0x8B66A0, 0x3A345C), px, y, pz, GIRO
+			new Adorno.Muneco(nivel, voz.nombre, ETIQUETA, "{texture:\"minecraft:entity/player/slim/ari\",model:\"slim\"}", Adorno::sencillo).vestir(0x8B66A0, 0x3A345C), px, y, pz, GIRO
 		);
 		sencilla.mirar(GIRO);
+		gestoBedrock = 0;
+		deBedrock = new FigurasBedrock.Persona(nivel, voz.id, ETIQUETA).con("cara", 0).con("gesto", 0);
+		deBedrock.mirar(GIRO, GIRO, 0);
+		poner(deBedrock, px, y, pz, GIRO);
+		poner(new FigurasBedrock.Ancla(nivel, "zona_ivy").con("giro", GIRO), x, y, z, 0);
 		Nube.aparecer(nivel, px - 1.05 * Math.cos(Math.toRadians(GIRO)), y, pz - 1.05 * Math.sin(Math.toRadians(GIRO)), GIRO);
 	}
 
@@ -253,7 +267,15 @@ public final class Ivy {
 		if (!nueva.equals(cara)) {
 			cara = nueva;
 			cabeza.modelo("ivy/cabeza" + (nueva.isEmpty() ? "" : "_" + nueva));
+			deBedrock.con("cara", FigurasBedrock.cara(nueva));
 		}
+	}
+
+	/** @param cual 1 saluda, 2 celebra, 3 juega y 4 sigue el ritmo */
+	private static void gestoBedrock(int cual, int tics) {
+		gestoBedrock = cual;
+		gestoBedrockHasta = nivel.getServer().getTickCount() + tics;
+		deBedrock.con("gesto", cual);
 	}
 
 	private static void luego(int tics, Runnable que) {
@@ -275,6 +297,7 @@ public final class Ivy {
 		}
 		ocupadaHasta = t + 46;
 		cara("contenta", t + 90);
+		gestoBedrock(1, 38);
 		ladeo = 5;
 		brazos(0, -125, -REPOSO, 0, 6);
 		for (int i = 0; i < 4; i++) {
@@ -288,6 +311,7 @@ public final class Ivy {
 		PASOS.clear();
 		ocupadaHasta = t + 62;
 		cara("feliz", t + 100);
+		gestoBedrock(2, 60);
 		ladeo = 0;
 		for (int i = 0; i < 4; i++) {
 			brazos(i * 14, -162, 162, 0.3F, 6);
@@ -317,6 +341,10 @@ public final class Ivy {
 		}
 		if (t % 20 == 0) {
 			sencilla.nombrar();
+		}
+		deBedrock.andar();
+		if (gestoBedrock != 0 && (gestoBedrockHasta <= t || gestoBedrock == 3 && adelante == 0)) {
+			gestoBedrock(0, 0);
 		}
 		for (int i = 0; i < PASOS.size(); i++) {
 			if (PASOS.get(i).cuando <= t) {
@@ -434,7 +462,13 @@ public final class Ivy {
 		rotulo.mover(px, rotulo.y(), pz);
 		sencilla.setPos(px, y, pz);
 		sencilla.mirar(cuerpo);
+		deBedrock.ir(px, pz, ZANCADA);
+		deBedrock.mirar(cuerpo, cuerpo, 0);
 		for (Trato trato : TRATOS.values()) {
+			if (trato.regaloBedrock != null) {
+				trato.regaloBedrock.mover(px, y + 3.05, pz);
+				trato.avisoBedrock.mover(px, y + 3.55, pz);
+			}
 			if (trato.regalo != null) {
 				trato.regalo.setPos(px, y, pz);
 				trato.aviso.mover(px, trato.aviso.y(), pz);
@@ -457,6 +491,7 @@ public final class Ivy {
 			// Una partidita: la mano a los mandos y a celebrar los puntos.
 			adelante = 62;
 			pose(8);
+			gestoBedrock(3, 600);
 			salir += 120;
 			for (int i = 0; i < 6; i++) {
 				float mano = i % 2 == 0 ? 54 : 66;
@@ -523,6 +558,7 @@ public final class Ivy {
 			girar(cabeza, quiere, altura);
 			sencilla.mirar(quiere);
 		}
+		deBedrock.mirar(cuerpo, haciaGiro, haciaAltura);
 	}
 
 	private static void girar(Entity e, float yaw, float altura) {
@@ -556,6 +592,7 @@ public final class Ivy {
 				gestoGiro = 0;
 				gestoAltura = 6;
 				ocupadaHasta = t + 100;
+				gestoBedrock(4, 100);
 				cara("feliz", t + 96);
 				for (int i = 0; i < 8; i++) {
 					float lado = i % 2 == 0 ? 7 : -7;
@@ -609,6 +646,10 @@ public final class Ivy {
 				if (t % 20 == 0) {
 					trato.regalo.mover(formaRegalo(t / 20), 20);
 				}
+			} else if (pendiente && d < DEL_REGALO && Adorno.esBedrock(j)) {
+				if (trato.regaloBedrock == null || trato.regaloBedrock.isRemoved()) {
+					ponerRegaloBedrock(trato, j);
+				}
 			} else if (!pendiente || d > DEL_REGALO * 1.2) {
 				quitarRegalo(trato);
 			}
@@ -652,7 +693,20 @@ public final class Ivy {
 		Vida.pasajera(nivel, trato.regalo);
 	}
 
+	private static void ponerRegaloBedrock(Trato trato, ServerPlayer j) {
+		quitarRegalo(trato);
+		trato.regaloBedrock = new FigurasBedrock.Ancla(nivel, "pieza", otro -> otro == j).con("cual", FigurasBedrock.pieza("regalo")).poner(px, y + 3.05, pz);
+		trato.avisoBedrock = new FigurasBedrock.Ancla(nivel, "rotulo", otro -> otro == j).con("cual", FigurasBedrock.rotulo("regalo|")).poner(px, y + 3.55, pz);
+		trato.balizaBedrock = new FigurasBedrock.Ancla(nivel, "pieza", otro -> otro == j).con("cual", FigurasBedrock.pieza("baliza")).poner(x, y + CUPULA, z);
+	}
+
 	private static void quitarRegalo(Trato trato) {
+		if (trato.regaloBedrock != null) {
+			trato.regaloBedrock.discard();
+			trato.avisoBedrock.discard();
+			trato.balizaBedrock.discard();
+			trato.regaloBedrock = trato.avisoBedrock = trato.balizaBedrock = null;
+		}
 		if (trato.regalo != null) {
 			trato.regalo.discard();
 			trato.aviso.quitar();
@@ -663,7 +717,7 @@ public final class Ivy {
 	}
 
 	private static boolean conMenu(ServerPlayer j) {
-		return j.containerMenu != j.inventoryMenu;
+		return Formularios.ocupado(j);
 	}
 
 	/** Con un menú abierto se lo guarda y lo dice al cerrarlo. */

@@ -262,7 +262,7 @@ public final class Mercado {
 			return;
 		}
 		Seguimiento.paso(j, Seguimiento.MERCADO);
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j, p), titulo(j, p, 0, frase)));
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j, p), titulo(j, p, 0, frase)), frase);
 	}
 
 	/** Al puesto; si ya se está delante, se abre. */
@@ -331,7 +331,7 @@ public final class Mercado {
 		return switch (p) {
 			case COMPRAR -> "Muebles del día: " + NOMBRES_MADERA.get(madera());
 			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Límite diario alcanzado" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
-			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) ? "Haz clic en un objeto para venderlo" : "Disponible tras " + Economia.HORAS + " horas de juego";
+			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) && Formularios.usa(j) ? "Pon a la venta lo que quieras" : Economia.veterano(j) ? "Haz clic en un objeto para venderlo" : "Disponible tras " + Economia.HORAS + " horas de juego";
 		};
 	}
 
@@ -394,6 +394,9 @@ public final class Mercado {
 					case VENDER -> "&7Cosechas, minerales y otros recursos";
 					case JUGADORES -> "&7Artículos de otros jugadores";
 				};
+				if (this.tactil && p == this.pestana) {
+					continue; // La pestaña en la que ya está no hace falta tocarla.
+				}
 				this.boton(9 + 3 * p.ordinal(), 3, 1, icono(icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, nota), x -> this.pasar(p, 0));
 			}
 			switch (this.pestana) {
@@ -425,6 +428,9 @@ public final class Mercado {
 
 		/** El rótulo de cada fila: con el dibujo ya se ve, y pasando por encima se lee. */
 		private void fila(int f, Item icono, String nombre) {
+			if (this.tactil) {
+				return; // Bedrock no admite rótulos entre botones.
+			}
 			ItemStack i = icono(icono, nombre);
 			this.getContainer().setItem(PRIMERO + 9 * f, this.dibujado ? con(i, "nada") : i);
 		}
@@ -459,7 +465,7 @@ public final class Mercado {
 				ItemStack i = new ItemStack(p.item, p.lote);
 				i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, tiene >= p.lote);
 				List<String> notas = new ArrayList<>();
-				notas.add("&fLote de " + p.lote + ": &e" + paga(p) + " monedas");
+				notas.add((this.tactil ? "&e" : "&fLote de " + p.lote + ": &e") + paga(p) + " monedas");
 				if (p == estrella()) {
 					notas.add("&6&lPrecio doble hoy");
 				}
@@ -473,9 +479,12 @@ public final class Mercado {
 			int paginas = Puestos.paginas(yo);
 			this.pagina = Math.min(this.pagina, paginas - 1);
 			int hueco = PRIMERO;
+			if (this.tactil) {
+				this.boton(17, 1, 1, icono(Items.CHEST, "&a&lVender un objeto mío", "&7Elígelo de tu inventario"), x -> this.mios());
+			}
 			for (Puestos.Venta v : Puestos.pagina(yo, this.pagina)) {
 				boolean mio = v.dueno.equals(yo);
-				List<String> notas = mio
+				List<String> notas = mio && this.tactil ? List.of((Puestos.caducada(v) ? "&cPlazo terminado" : "&aTuyo, a " + v.precio) + " &7· Toca para retirarlo") : mio
 					? List.of("&e" + v.precio + " monedas", Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
 					: List.of("&e" + v.precio + " monedas", "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
 				this.poner(hueco++, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
@@ -484,6 +493,28 @@ public final class Mercado {
 				this.boton(45, 2, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina - 1, paginas)));
 				this.boton(52, 2, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina + 1, paginas)));
 			}
+		}
+
+		/** En Bedrock no se ve el inventario debajo del menú: se elige de una lista. */
+		private void mios() {
+			String pega = Puestos.pega(this.jugador);
+			if (pega != null) {
+				this.contestar(pega);
+				return;
+			}
+			List<Formularios.Boton> l = new ArrayList<>();
+			for (int n = 0; n < Inventory.INVENTORY_SIZE; n++) {
+				ItemStack i = this.jugador.getInventory().getItem(n);
+				int hueco = n;
+				if (!i.isEmpty()) {
+					l.add(Formularios.boton(this.jugador, i, null, () -> Puestos.pedirPrecio(this.jugador, hueco)));
+				}
+			}
+			if (l.isEmpty()) {
+				this.contestar("No llevas nada en el inventario.");
+				return;
+			}
+			Formularios.lista(this.jugador, Texto.de("Vender un objeto"), "§f¿Qué quieres poner a la venta?\n", l, () -> this.stillValid(this.jugador), () -> this.pasar(Pestana.JUGADORES, this.pagina));
 		}
 
 		/** Clic en lo propio: en «Vender» se lo queda Candela; en «Jugadores» se le pone precio. */

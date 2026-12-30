@@ -19,6 +19,7 @@ import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
+import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
@@ -38,8 +39,10 @@ import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
+import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
+import gg.calvos.craft.red.LauncherRechazo;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -77,6 +80,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	public void onInitializeServer() {
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
+			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
+		);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAuthPayload.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirLauncher(ctx.player(), payload))
 		);
@@ -154,6 +162,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.LEAVE.register(j -> {
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
+			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			Recompensas.retratar(j);
 			Combate.desconectar(j);

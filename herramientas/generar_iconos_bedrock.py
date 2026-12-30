@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Qué imagen del propio Bedrock enseña cada objeto de Java en los botones de los menús de Bedrock.
+
+Escribe mod/src/main/resources/calvoscraft/iconos_bedrock.json. Solo hace falta al cambiar de versión de Minecraft.
+Uso: generar_iconos_bedrock.py items.json CARPETA
+  items.json   el de «mappings» dentro del .jar de Geyser
+  CARPETA      con blocks.json, item_texture.json y terrain_texture.json de github.com/Mojang/bedrock-samples (resource_pack)
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+SALIDA = Path(__file__).resolve().parent.parent / "mod/src/main/resources/calvoscraft/iconos_bedrock.json"
+IGUALES = {"golden": "gold", "wooden": "wood", "seeds": "seed"}
+# Los que se llaman de otra forma.
+A_MANO = {"writable_book": "book_writable", "written_book": "book_written", "experience_bottle": "experience_bottle", "golden_carrot": "carrot_golden", "firework_rocket": "fireworks",
+          "sugar_cane": "reeds", "cod": "fish_raw", "salmon": "fish_salmon_raw", "beef": "beef_raw", "cocoa_beans": "dye_powder_brown", "lapis_lazuli": "dye_powder_blue", "fishing_rod": "fishing_rod_uncast",
+          "redstone": "redstone_dust", "clock": "clock_item", "compass": "compass_item", "firework_star": "fireworks_charge", "potion": "potion_bottle_drinkable", "map": "map_empty", "filled_map": "map_filled",
+          "bow": "bow_standby", "melon_slice": "melon", "wheat_seeds": "seeds_wheat", "cooked_beef": "beef_cooked", "porkchop": "porkchop_raw", "chicken": "chicken_raw", "slime_ball": "slimeball", "glistering_melon_slice": "melon_speckled",
+          "fire_charge": "fireball", "nether_brick": "netherbrick", "baked_potato": "potato_baked", "wooden_sword": "wood_sword", "cooked_cod": "fish_cooked", "dragon_breath": "dragons_breath", "ender_eye": "ender_eye",
+          "melon": "melon_side", "pumpkin": "pumpkin_side", "red_bed": "bed_red", "enchanted_book": "book_enchanted", "book": "book_normal", "shulker_box": "shulker_top_undyed", "ender_chest": "ender_chest_front", "chest": "chest_front",
+          "lantern": "lantern", "lead": "lead", "totem_of_undying": "totem", "elytra": "elytra", "saddle": "saddle", "grass_block": "grass_side", "flowering_azalea": "flowering_azalea_side", "ink_sac": "dye_powder_black", "bone_meal": "dye_powder_white", "mutton": "mutton_raw", "minecart": "minecart_normal"}
+for c in "black white blue brown".split():
+    A_MANO[f"{c}_dye"] = f"dye_powder_{c}_new"
+for c in "red green purple cyan gray pink lime yellow light_blue magenta orange light_gray".split():
+    A_MANO[f"{c}_dye"] = "dye_powder_" + c.replace("light_gray", "silver")
+
+
+def cargar(f):
+    return json.loads(re.sub(r"^\s*//.*$", "", f.read_text(), flags=re.M))
+
+
+def rutas(v):
+    """Todas las de una entrada: una, una lista o variantes."""
+    if isinstance(v, str):
+        return [v]
+    if isinstance(v, dict):
+        return rutas(v.get("path", v.get("textures", [])))
+    return [r for q in v for r in rutas(q)]
+
+
+def fichas(n):
+    return frozenset(IGUALES.get(q, q) for q in n.split("_"))
+
+
+objetos = cargar(Path(sys.argv[1]))
+de = Path(sys.argv[2])
+cosas, terreno, bloques = (cargar(de / f"{n}.json") for n in ("item_texture", "terrain_texture", "blocks"))
+cosas, terreno = cosas["texture_data"], terreno["texture_data"]
+de_cosas = [r for v in cosas.values() for r in rutas(v)]
+de_terreno = [r for v in terreno.values() for r in rutas(v)]
+nombre = {**{r.rsplit("/", 1)[1]: r for r in reversed(de_terreno)}, **{r.rsplit("/", 1)[1]: r for r in reversed(de_cosas) if "/items/" in r}}
+por_fichas = {fichas(n): r for n, r in reversed(list(nombre.items()))}
+
+
+def bloque(b):
+    t = (bloques.get(b) or {}).get("textures")
+    if isinstance(t, dict):
+        t = t.get("south") or t.get("side") or t.get("up")
+    return rutas(terreno[t])[0] if t in terreno else None
+
+
+salida, faltan = {}, []
+for clave, dato in objetos.items():
+    java = clave.split(":")[1]
+    bedrock = dato["bedrock_identifier"].split(":")[1]
+    if java in A_MANO:
+        r = nombre.get(A_MANO[java])
+    elif dato.get("is_block") and bloque(bedrock):
+        r = nombre.get(java) if "/items/" in nombre.get(java, "") else bloque(bedrock)
+    else:
+        r = nombre.get(java) or nombre.get(bedrock) or por_fichas.get(fichas(java)) or por_fichas.get(fichas(bedrock)) or (rutas(cosas[bedrock])[0] if bedrock in cosas else None) or bloque(bedrock)
+    if r:
+        salida[java] = r.removeprefix("textures/")
+    else:
+        faltan.append(java)
+SALIDA.write_text(json.dumps(dict(sorted(salida.items())), separators=(",", ":")) + "\n")
+print(len(salida), "objetos con imagen; sin ella:", " ".join(faltan))
