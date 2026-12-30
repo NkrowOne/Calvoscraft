@@ -71,7 +71,7 @@ public final class Inmobiliaria {
 		if (t.porVaciar) {
 			return "La parcela " + p.id() + " todavía se está vaciando.";
 		}
-		return Economia.veterano(j) ? null : "Podrás vender parcelas cuando lleves " + Economia.HORAS + " horas de juego.";
+		return Economia.veterano(j) ? null : "Podrás vender parcelas cuando lleves " + Economia.HORAS + " horas de juego activo.";
 	}
 
 	/** Pone en venta la parcela o cambia su precio. */
@@ -132,10 +132,16 @@ public final class Inmobiliaria {
 			return "Esa parcela ya es tuya.";
 		}
 		if (!Economia.veterano(j)) {
-			return "Podrás comprar parcelas a otros jugadores cuando lleves " + Economia.HORAS + " horas de juego.";
+			return "Podrás comprar parcelas a otros jugadores cuando lleves " + Economia.HORAS + " horas de juego activo.";
 		}
 		String turno = Parcelas.turno(j.getUUID(), p.tamano());
 		return turno == null ? null : turno.replaceAll("&.", "");
+	}
+
+	/** Por qué no puede entregar todavía tantas monedas a otro jugador, o null (ver Traspasos). */
+	static String limite(ServerPlayer j, Plano.Parcela p) {
+		String impide = Traspasos.impide(j.getUUID(), precio(p));
+		return impide == null ? null : impide + Traspasos.explicacion();
 	}
 
 	/** Todo se comprueba aquí otra vez: desde que se abrió la ventana puede haber cambiado. @param visto el precio que ha aceptado. @return por qué no se ha podido, o null si ya es suya */
@@ -151,6 +157,10 @@ public final class Inmobiliaria {
 		}
 		if (Parcelas.cuenta(j.getUUID()).monedas < precio) {
 			return "No tienes monedas suficientes.";
+		}
+		String limite = limite(j, p);
+		if (limite != null) {
+			return limite;
 		}
 		UUID vende = t.dueno;
 		String nombre = j.getGameProfile().name(), quien = Parcelas.nombre(vende);

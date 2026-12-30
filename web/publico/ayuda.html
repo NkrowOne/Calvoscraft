@@ -171,7 +171,7 @@
   </details>
 </article>
 
-<article class="capitulo" id="parcela" data-grupo="Empezar" data-busca="casa terreno construir comprar reclamar visitas permisos proteger robar">
+<article class="capitulo" id="parcela" data-grupo="Empezar" data-busca="casa terreno construir comprar vender inmobiliaria mercado inmobiliario reclamar visitas permisos proteger robar">
   <img class="foto-guia" src="/img/ayuda-parcela.webp" alt="Una parcela pequeña con una casa blanca de cristal y madera, su arco de piedra en la entrada y el baúl morado" width="1120" height="630" loading="lazy">
   <h2>Tu parcela</h2>
   <p class="entradilla">Un terreno propio dentro de la ciudad. Solo construís tú y quien tú autorices.</p>
@@ -197,9 +197,24 @@
       <ul class="ordenes texto">
         <li><b>Amigos</b><span>Elige quién puede construir contigo.</span></li>
         <li><b>Mis parcelas</b><span>Ve a otra de las tuyas o consigue la siguiente.</span></li>
+        <li><b>Poner en venta</b><span>Solo en las medianas y las grandes. Se venden en la <a href="#inmobiliaria">inmobiliaria</a>.</span></li>
         <li><b>Cambiar la entrada</b><span>Elige el <a href="#entradas">arco de tus parcelas</a>.</span></li>
-        <li><b>Dejar esta parcela</b><span>Se elimina todo su contenido y las monedas no se devuelven. Antes te pide confirmación.</span></li>
+        <li><b>Dejar esta parcela</b><span>Se elimina todo su contenido y las monedas no se devuelven. Antes te pide confirmación. Puedes reclamar hasta tres parcelas gratuitas al día.</span></li>
       </ul>
+    </div>
+  </section>
+  <section class="parte" id="inmobiliaria">
+    <img src="/img/ayuda-menu-inmobiliaria.webp" alt="Ficha de una parcela en venta, con su sitio en el plano de la ciudad, el nombre de quien la vende y el precio" width="550" height="700" loading="lazy">
+    <div>
+      <h3>La inmobiliaria</h3>
+      <p>Compra una parcela mediana o grande a otro jugador, o vende la tuya. Habla con Amparo en la plaza o escribe <code>/inmobiliaria</code>.</p>
+      <ol class="lista-pasos">
+        <li><b>Para vender,</b> abre <b>Mis parcelas</b>, elige una y escribe el precio: de 1500 a 9000 monedas por una mediana y de 7500 a 45&nbsp;000 por una grande.</li>
+        <li><b>Mientras nadie la compre, sigue siendo tuya.</b> Puedes cambiar el precio o retirarla de la venta.</li>
+        <li><b>Al venderla, recibes el 90&nbsp;%</b> del precio, aunque no estés conectado.</li>
+        <li><b>Quien la compra la recibe vacía.</b> Todo el contenido se elimina, incluidos los cofres. Antes de vender, guarda en tu baúl lo que quieras conservar.</li>
+      </ol>
+      <p>Para comprar y vender necesitas tres horas de juego activo. También en la inmobiliaria se compra por orden: antes de la grande, necesitas la mediana. Cada hora activa te permite pagar 500 monedas más a otros jugadores.</p>
     </div>
   </section>
 </article>
@@ -397,11 +412,11 @@
       <li><b>Espera a que alguien lo compre.</b> Permanece a la venta 14 días y puedes tener cinco artículos a la vez.</li>
       <li><b>Recibe tus monedas.</b> El mercado retiene un 10&nbsp;%. Si no se vende, <span class="solo-java">haz clic en</span><span class="solo-bedrock">toca</span> tu artículo para recuperarlo.</li>
     </ol>
-    <p>Para vender necesitas tres horas de juego.</p>
+    <p>Para comprar y vender necesitas tres horas de juego activo: el tiempo que pasas ausente no cuenta. Cada hora activa te permite pagar 500 monedas más a otros jugadores.</p>
   </details>
   <details class="mas" id="enviar">
     <summary><span><b>Enviar monedas</b><small>Directamente a otra persona</small></span></summary>
-    <p>Escribe <code>/pagar Nombre 100</code>. Puedes enviar hasta 500 al día, a partir de las tres horas de juego.</p>
+    <p>Escribe <code>/pagar Nombre 100</code>. Puedes enviar hasta 500 al día, a partir de las tres horas de juego activo. Cada hora activa te permite pagar 500 monedas más a otros jugadores, entre envíos, compras y recompensas.</p>
   </details>
 </article>
 
@@ -870,6 +885,7 @@
       <li><button type="button" data-copiar="/parcela info">/parcela info</button><span>De quién es la parcela en la que estás.</span></li>
       <li><button type="button" data-copiar="/amigos">/amigos</button><span>Elige quién puede construir en tus parcelas.</span></li>
       <li><button type="button" data-copiar="/parcela visitar ">/parcela visitar Nombre</button><span>Visita la parcela de otra persona.</span></li>
+      <li><button type="button" data-copiar="/inmobiliaria">/inmobiliaria</button><span>Compra parcelas a otros jugadores o vende las tuyas.</span></li>
       <li><button type="button" data-copiar="/creativo">/creativo</button><span>Entra o sal del modo creativo.</span></li>
       <li><button type="button" data-copiar="/muebles">/muebles</button><span>Muebles y adornos, en modo creativo.</span></li>
       <li><button type="button" data-copiar="/baul">/baul</button><span>Abre tu baúl personal desde cualquier punto de la ciudad.</span></li>
@@ -895,7 +911,7 @@
     <h3>Monedas y premios</h3>
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/monedas">/monedas</button><span>Cuántas monedas tienes y en qué gastarlas.</span></li>
-      <li><button type="button" data-copiar="/pagar ">/pagar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
+      <li><button type="button" data-copiar="/pagar ">/pagar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego activo.</span></li>
       <li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li>
       <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a las estatuas.</span></li>
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>

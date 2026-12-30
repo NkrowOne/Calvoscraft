@@ -401,7 +401,7 @@ public final class Ventanas {
 		botones.add(boton("&cSí, borrarla", null, 220, orden("/parcela dejar " + p.id() + " confirmar")));
 		abrir(
 			j, "&c&l¿Dejar la parcela " + p.id() + "?", true, DialogAction.CLOSE,
-			List.of(texto("&fSe eliminará &ctodo su contenido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven.")), List.of(),
+			List.of(texto("&fSe eliminará &ctodo su contenido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven." + (Parcelas.sinReclamos(j.getUUID()) && p.tamano().precio == 0 ? "\n&eHoy ya no podrás reclamar otra parcela gratuita: tendrás que esperar a mañana." : ""))), List.of(),
 			botones, null, 1
 		);
 	}

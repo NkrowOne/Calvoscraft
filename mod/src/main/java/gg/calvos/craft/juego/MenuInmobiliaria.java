@@ -139,7 +139,7 @@ public final class MenuInmobiliaria extends Compras {
 					this.contestar("Ya no está en venta.");
 				});
 		}
-		String impide = Inmobiliaria.impideComprar(this.jugador, p);
+		String pega = Inmobiliaria.impideComprar(this.jugador, p), impide = pega == null && this.saldo() >= precio ? Inmobiliaria.limite(this.jugador, p) : pega;
 		if (impide != null) {
 			return new Orden("dejar", "No puedes comprarla", Items.BARRIER, () -> {
 				this.sonar(false);

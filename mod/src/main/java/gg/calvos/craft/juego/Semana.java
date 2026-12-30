@@ -100,7 +100,7 @@ public final class Semana {
 			new Tarea(Encargo.picar("Extrae 8 de diamante", 8, b -> b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE), "Cuentan las menas", Items.DIAMOND)
 		)),
 		new Plan("candela", "La masa pide manos calientes y ninguna prisa. Como yo.", List.of(
-			tarea("Cosecha trigo", 160, "", "160 plantas en total", Items.WHEAT, j -> Encargos.picado(j, Blocks.WHEAT)),
+			new Tarea(Encargo.cosechar("Cosecha trigo", 160, Blocks.WHEAT), "160 plantas ya crecidas", Items.WHEAT),
 			tarea("Hornea 48 panes", 48, "", "Tres de trigo por cada pan", Items.BREAD, fabricado(Items.BREAD)),
 			tarea("Prepara 3 tartas", 3, "", "Leche, azúcar, huevo y trigo", Items.CAKE, fabricado(Items.CAKE))
 		)),
@@ -121,12 +121,12 @@ public final class Semana {
 		)),
 		new Plan("anselmo", "Tú tala y planta, cojones. Yo hago lo difícil, que es mirar.", List.of(
 			new Tarea(Encargo.picar("Tala 160 troncos", 160, Encargos.de(BlockTags.LOGS)), "No valen los que pones tú", Items.IRON_AXE),
-			tarea("Planta 40 árboles", 40, "", "De cualquier tipo", Items.OAK_SAPLING, Encargos::plantados),
+			new Tarea(Encargo.plantar("Planta 40 árboles", 40), "De cualquier tipo", Items.OAK_SAPLING),
 			tarea("Fabrica 8 cofres", 8, "", "Ocho tablas por cofre", Items.CHEST, fabricado(Items.CHEST))
 		)),
 		new Plan("remedios", "En mi huerto todo crece con calma. Con prisas, ni el pepino.", List.of(
 			tarea("Cría 24 animales", 24, "", "Dales su comida por parejas", Items.EGG, Encargos.propia(Stats.ANIMALS_BRED)),
-			tarea("Cosecha 120 hortalizas", 120, "", "Zanahorias o patatas", Items.CARROT, j -> Encargos.picado(j, Blocks.CARROTS) + Encargos.picado(j, Blocks.POTATOES)),
+			new Tarea(Encargo.cosechar("Cosecha 120 hortalizas", 120, Blocks.CARROTS, Blocks.POTATOES), "Zanahorias o patatas", Items.CARROT),
 			new Tarea(Encargo.picar("Recoge 24 calabazas", 24, b -> b == Blocks.PUMPKIN || b == Blocks.MELON), "También valen las sandías", Items.PUMPKIN)
 		)),
 		new Plan("berto", "Los creepers no hablan. Alguien les paga, y vamos a saber quién.", List.of(
@@ -158,9 +158,9 @@ public final class Semana {
 		return plan().tareas.get(i);
 	}
 
-	/** Si alguna de esta semana consiste en picarlo. */
+	/** Si alguna consiste en picarlo, sea de la semana que sea: lo que se pone hoy se puede romper en la de su encargo. */
 	static boolean pica(Block b) {
-		return plan().tareas.stream().anyMatch(t -> t.cual.pica().test(b));
+		return PLANES.stream().anyMatch(p -> p.tareas.stream().anyMatch(t -> t.cual.pica().test(b)));
 	}
 
 	/** Apunta algo que Minecraft no cuenta. @param que «juegos», «noria», «ventas» o «misiones» */
@@ -174,6 +174,16 @@ public final class Semana {
 		for (int i = 0; i < TAREAS; i++) {
 			if (tarea(i).cual.pica().test(b)) {
 				empezar(j);
+				int cual = i;
+				Parcelas.cambiar(j.getUUID(), c -> c.semanaBase[cual]++);
+			}
+		}
+	}
+
+	/** Arranca un brote plantado por un jugador: deja de contar, si es que había contado. */
+	static void arrancado(ServerPlayer j, Block b) {
+		for (int i = 0; i < TAREAS; i++) {
+			if (tarea(i).cual.pica().test(b) && !hecha(j.getUUID(), i) && llevo(j, i) > 0) {
 				int cual = i;
 				Parcelas.cambiar(j.getUUID(), c -> c.semanaBase[cual]++);
 			}

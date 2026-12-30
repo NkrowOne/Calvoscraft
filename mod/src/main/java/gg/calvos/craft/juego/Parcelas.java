@@ -126,6 +126,15 @@ public final class Parcelas {
 		List<String> avisos = new ArrayList<>();
 		/** Lo que otros pagan por su derrota, o null (ver SeBusca). */
 		SeBusca.Cartel cartel;
+		/** Minutos de juego activo, o -1 si aún no se han medido (ver Economia). */
+		int activo = -1;
+		/** Lo que ha entregado a otros jugadores menos lo que ha recibido de ellos (ver Traspasos). */
+		int entregadas;
+		/** Si hay una tirada de la Calvomática a medias, las que llevaba antes sin premio dorado; si no, null. */
+		Integer tirada;
+		/** Las veces que ha reclamado una parcela gratuita en {@link #diaReclamo}. */
+		int reclamos;
+		long diaReclamo;
 	}
 
 	private static final class Datos {
@@ -150,6 +159,7 @@ public final class Parcelas {
 
 	private static Datos datos = new Datos();
 	private static final int COPIAS = 14;
+	private static final int RECLAMOS_AL_DIA = 3;
 	/** Semanas de recuento de monedas que se conservan. */
 	private static final int SEMANAS = 12;
 	private static Path archivo;
@@ -220,7 +230,7 @@ public final class Parcelas {
 		return datos.salidas;
 	}
 
-	static void guardar() {
+	public static void guardar() {
 		try {
 			Archivos.escribir(archivo, GSON.toJson(datos));
 		} catch (IOException e) {
@@ -268,6 +278,9 @@ public final class Parcelas {
 			return t.ordinal() < toca.ordinal() || de(jugador).stream().anyMatch(q -> q.tamano() == t)
 				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta parcela es " + t.nombre + ". Antes necesitas la " + toca.nombre + ".";
 		}
+		if (t.precio == 0 && sinReclamos(jugador)) {
+			return "&fHoy ya has reclamado " + RECLAMOS_AL_DIA + " parcelas. Mañana podrás elegir otra.";
+		}
 		return null;
 	}
 
@@ -275,6 +288,24 @@ public final class Parcelas {
 	static String falta(UUID jugador, int precio, String para) {
 		int falta = precio - cuenta(jugador).monedas;
 		return falta > 0 ? "&fTe faltan &e" + Texto.numero(falta) + " monedas &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
+	}
+
+	/** Cada parcela que se deja hay que vaciarla, y cada una que se reclama se anuncia: se puede cambiar de opinión, pero no sin parar. */
+	private static int reclamosHoy(UUID id) {
+		Cuenta c = cuenta(id);
+		return c.diaReclamo == Economia.hoy() ? c.reclamos : 0;
+	}
+
+	static boolean sinReclamos(UUID id) {
+		return reclamosHoy(id) >= RECLAMOS_AL_DIA;
+	}
+
+	static void apuntarReclamo(UUID id) {
+		int antes = reclamosHoy(id);
+		cambiar(id, c -> {
+			c.reclamos = antes + 1;
+			c.diaReclamo = Economia.hoy();
+		});
 	}
 
 	public static Plano.Parcela primeraLibre(Plano.Tamano t) {
@@ -302,8 +333,12 @@ public final class Parcelas {
 	/** Las monedas y la parcela cambian de manos a la vez. @param cobra lo que recibe quien vende; el resto desaparece del juego. @param aviso para quien vende si no está, o null */
 	static void vender(Plano.Parcela p, UUID comprador, int precio, int cobra, String aviso) {
 		Cuenta vende = datos.cuentas.computeIfAbsent(titulo(p.id()).dueno, k -> new Cuenta());
-		datos.cuentas.computeIfAbsent(comprador, k -> new Cuenta()).monedas -= precio;
+		Cuenta compra = datos.cuentas.computeIfAbsent(comprador, k -> new Cuenta());
+		compra.monedas -= precio;
 		vende.monedas += cobra;
+		// Lo mismo que Traspasos.sale y Traspasos.entra, guardado a la vez que lo demás.
+		compra.entregadas += precio;
+		vende.entregadas -= cobra;
 		if (aviso != null) {
 			vende.avisos.add(aviso);
 		}
@@ -396,6 +431,11 @@ public final class Parcelas {
 	public static void cambiar(UUID id, Consumer<Cuenta> cambio) {
 		cambio.accept(datos.cuentas.computeIfAbsent(id, k -> new Cuenta()));
 		guardar();
+	}
+
+	/** Se guarda con el siguiente cambio, o al salir: no merece escribir el archivo cada minuto. */
+	static void sumarMinuto(UUID id) {
+		datos.cuentas.computeIfAbsent(id, k -> new Cuenta()).activo++;
 	}
 
 	static Marcador.Estado juegos() {

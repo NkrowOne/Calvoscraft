@@ -74,6 +74,7 @@
     "NaturalSpawnerMixin",
     "NetherPortalBlockMixin",
     "NoiseBasedChunkGeneratorMixin",
+    "PistonBaseBlockMixin",
     "PistonStructureResolverMixin",
     "PlayerAdvancementsMixin",
     "PlayerListAccessor",

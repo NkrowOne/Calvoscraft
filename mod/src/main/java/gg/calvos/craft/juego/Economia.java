@@ -5,10 +5,12 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -19,7 +21,10 @@ public final class Economia {
 	private static final int MES = 30;
 	private static final int DE_SEMANA = 300;
 	private static final int DEL_MES = 1500;
-	/** Horas jugadas para poder mover monedas entre jugadores: sin esto bastaría con crear cuentas, cobrar su primer regalo y pasárselo. */
+	/** Sin hacer nada durante este tiempo, el que pasa conectado deja de contar. */
+	private static final long AUSENTE = 2 * 60 * 1000;
+	private static final int MINUTO = 1200;
+	/** Horas de juego activo para poder mover monedas entre jugadores: sin esto bastaría con crear cuentas, cobrar su primer regalo y pasárselo. */
 	static final int HORAS = 3;
 
 	/** Lo que toca un día de la racha. */
@@ -46,7 +51,28 @@ public final class Economia {
 	}
 
 	static boolean veterano(ServerPlayer j) {
-		return j.getStats().getValue(Stats.CUSTOM, Stats.PLAY_TIME) >= HORAS * 60 * 60 * 20;
+		return activo(j) >= HORAS * 60;
+	}
+
+	/** Minutos de juego sin contar los que pasa ausente. Hasta que se empezaron a medir, valen todos. */
+	static int activo(ServerPlayer j) {
+		if (Parcelas.cuenta(j.getUUID()).activo < 0) {
+			int antes = j.getStats().getValue(Stats.CUSTOM, Stats.PLAY_TIME) / MINUTO;
+			Parcelas.cambiar(j.getUUID(), c -> c.activo = antes);
+		}
+		return Parcelas.cuenta(j.getUUID()).activo;
+	}
+
+	public static void tick(MinecraftServer servidor) {
+		if (servidor.getTickCount() % MINUTO != 0) {
+			return;
+		}
+		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+			if (Sesion.iniciada(j) && Util.getMillis() - j.getLastActionTime() < AUSENTE) {
+				activo(j);
+				Parcelas.sumarMinuto(j.getUUID());
+			}
+		}
 	}
 
 	public static boolean pendiente(UUID id) {
