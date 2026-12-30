@@ -157,7 +157,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Lo que crece (árboles, musgo, sculk) se queda en la parcela donde empezó. Lo limita `Crecer.java`.
 - Los rayos no prenden. En las calles y en las parcelas libres solo arde el fuego del dibujo y el que está sobre netherrack o un bloque de magma.
 - Un mueble o una cama tiene que caber entero en la parcela.
-- Música: los jugadores la graban y la suben con `/musica`; `/audioplayer` queda para administradores, salvo `filebin`.
+- Música: los jugadores la graban y la suben con `/musica`; las subidas de `/audioplayer` quedan para administradores. Límites de cada jugador (`Canciones.java`): 10 canciones, de 10 MB y 5 minutos cada una; entre todos, 1 GB. Se retiran en `/admin`, Servidor, Canciones: la retirada deja de sonar y no se puede volver a subir. Lo decidido se guarda en `world/calvoscraft/musica.json` y los archivos, en `world/audio_player_data/`.
 
 ## Qué falta
 

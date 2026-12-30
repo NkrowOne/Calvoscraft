@@ -274,6 +274,10 @@ public final class Comandos {
 				.then(literal("subir").executes(c -> con(c, (j, x) -> MenuMusica.subir(j))))
 				.then(literal("subida").executes(c -> con(c, (j, x) -> MenuMusica.subida(j))))
 				.then(literal("borrar").executes(c -> con(c, (j, x) -> MenuMusica.borrar(j))))
+				.then(literal("eliminar").executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j))).then(
+					argument("cancion", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j, StringArgumentType.getString(x, "cancion"), false)))
+						.then(literal("confirmar").executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j, StringArgumentType.getString(x, "cancion"), true))))
+				))
 				.then(literal("grabar").then(argument("cancion", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuMusica.grabar(j, StringArgumentType.getString(x, "cancion"))))))
 		);
 	}
