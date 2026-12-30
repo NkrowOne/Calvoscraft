@@ -162,7 +162,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Qué falta
 
 1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 30 jugadores a la vez.
-2. **Firma del instalador**: el dueño ha elegido SignPath y falta abrir la cuenta y enviar la solicitud (`instalador/LEEME.md`). Mientras tanto, no toques `instalador/`. No quiere publicar el modpack en Modrinth.
+2. **Firma del instalador**: el dueño ha elegido Certum y falta que validen su certificado. Los pasos están en `instalador/LEEME.md`. Si cambias el programa, hay que volver a firmarlo. No quiere publicar el modpack en Modrinth.
 3. **CalvosCraft Launcher**: la 1.1.0 está preparada y sin publicar. Se publica al crear la etiqueta `v1.1.0` en su `main`, y desde ese momento los launchers instalados se actualizan. Falta probarlo en Windows y Mac y con una cuenta de Microsoft real, y registrar un identificador propio en Microsoft (los pasos están en su `README.md`).
 4. **Pendiente de permiso del dueño**: enlace a `minecraft.calvos.gg` desde `calvos.gg`, que está en el repositorio `IA-Calva-Ivy`.
 5. **Ideas sin empezar**: concurso de construcción y circuito de parkour.
