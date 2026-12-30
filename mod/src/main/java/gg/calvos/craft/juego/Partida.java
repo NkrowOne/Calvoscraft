@@ -1,0 +1,697 @@
+package gg.calvos.craft.juego;
+
+import com.google.gson.JsonObject;
+import gg.calvos.craft.ciudad.Boceto;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/** Una partida de uno de los Juegos del Calvo: sus reglas. De llevar y traer a los jugadores se encarga {@link Juegos}. */
+abstract class Partida {
+	/** Los escenarios están en el mismo mundo, muy separados entre sí. */
+	private static final int ENTRE = 512;
+
+	/** Por debajo de 63 el juego pinta el cielo de negro. */
+	private static final int ALTURA = 64;
+
+	enum Tipo {
+		CALVA("calva", "La calva resbaladiza", "Tira a los demás de la calva a bacalazos.", "Tira a los demás a bacalazos", BossEvent.BossBarColor.YELLOW, Calva::new),
+		MENU("menu", "El menú del día", "El suelo que pisas se come. No te quedes quieto.", "No te quedes quieto", BossEvent.BossBarColor.GREEN, Menu::new),
+		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote.", "Golpea a alguien para pasarla", BossEvent.BossBarColor.RED, Patata::new),
+		CREEPER("barberia", "El Creeper calvo", "Vencedlo entre todos. Tenéis tres vidas cada uno.", "Tenéis tres vidas cada uno", BossEvent.BossBarColor.GREEN, Barberia::new);
+
+		final String escenario;
+		final String nombre;
+		final String reglas;
+		/** Lo mismo en 30 letras: es lo que cabe en grande, bajo la cuenta atrás, en una ventana pequeña. */
+		final String breve;
+		final BossEvent.BossBarColor color;
+		private final Function<ServerLevel, Partida> crear;
+
+		Tipo(String escenario, String nombre, String reglas, String breve, BossEvent.BossBarColor color, Function<ServerLevel, Partida> crear) {
+			this.escenario = escenario;
+			this.nombre = nombre;
+			this.reglas = reglas;
+			this.breve = breve;
+			this.color = color;
+			this.crear = crear;
+		}
+
+		/** Como se escribe en la orden. */
+		String clave() {
+			return this.name().toLowerCase(java.util.Locale.ROOT);
+		}
+
+		/** Si se puede jugar sin nadie más. */
+		boolean sola() {
+			return this == MENU || this == CREEPER;
+		}
+
+		Partida nueva(ServerLevel nivel) {
+			return this.crear.apply(nivel);
+		}
+	}
+
+	static final class Jugador {
+		final ServerPlayer j;
+		/** A dónde vuelve. */
+		final Vec3 vuelta;
+		final float giro;
+		boolean vivo;
+		/** Si ha llegado a jugar, o solo mira. */
+		final boolean juega;
+		/** En qué puesto ha quedado. */
+		int puesto;
+		int golpeado = -100;
+		int golpea = -100;
+		/** El último que le ha dado, para saber quién lo ha tirado. */
+		Jugador autor;
+
+		Jugador(ServerPlayer j, Vec3 vuelta, float giro, boolean juega) {
+			this.j = j;
+			this.vuelta = vuelta;
+			this.giro = giro;
+			this.juega = juega;
+			this.vivo = juega;
+		}
+
+		String nombre() {
+			return this.j.getGameProfile().name();
+		}
+	}
+
+	private static final JsonObject ESCENARIOS = Boceto.json("juegos.json");
+
+	final Tipo tipo;
+	final ServerLevel nivel;
+	final JsonObject datos;
+	final int cx;
+	final int suelo;
+	final int grada;
+	final RandomSource azar;
+	final List<Jugador> todos = new ArrayList<>();
+	/** Tics desde que se puede jugar. */
+	int t;
+	/** Lo que se lee encima de la barra de objetos, y hasta cuándo. */
+	private String aviso = "";
+	private int avisoHasta;
+
+	Partida(Tipo tipo, ServerLevel nivel) {
+		this.tipo = tipo;
+		this.nivel = nivel;
+		this.datos = ESCENARIOS.getAsJsonObject(tipo.escenario);
+		this.cx = tipo.ordinal() * ENTRE;
+		this.suelo = ALTURA + this.datos.get("suelo").getAsInt();
+		this.grada = ALTURA + this.datos.get("grada").getAsInt();
+		this.azar = nivel.getRandom();
+	}
+
+	BlockPos esquina() {
+		var e = this.datos.getAsJsonArray("esquina");
+		return new BlockPos(this.cx + e.get(0).getAsInt(), ALTURA + e.get(1).getAsInt(), e.get(2).getAsInt());
+	}
+
+	/** El sitio de salida de uno de los que juegan, mirando al centro. */
+	Vec3 salida(int i, int n) {
+		double a = Math.PI * 2 * i / n, r = this.datos.get("salida").getAsDouble();
+		return this.encima(this.cx + 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r);
+	}
+
+	/** Un sitio de la grada, en cualquier punto de la vuelta. */
+	Vec3 grada() {
+		double a = this.azar.nextDouble() * Math.PI * 2, r = this.datos.get("radio_grada").getAsDouble();
+		return new Vec3(this.cx + 0.5 + Math.cos(a) * r, this.grada + 1, 0.5 + Math.sin(a) * r);
+	}
+
+	Vec3 encima(double x, double z) {
+		return new Vec3(x, this.nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)), z);
+	}
+
+	double lejos(ServerPlayer j) {
+		return Math.hypot(j.getX() - this.cx - 0.5, j.getZ() - 0.5);
+	}
+
+	List<Jugador> vivos() {
+		return this.todos.stream().filter(p -> p.vivo).toList();
+	}
+
+	long jugaban() {
+		return this.todos.stream().filter(p -> p.juega).count();
+	}
+
+	void avisar(String texto, int ticks) {
+		this.aviso = texto;
+		this.avisoHasta = this.t + ticks;
+	}
+
+	/** Lo que lee cada uno encima de la barra de objetos, o nada. */
+	String linea(Jugador p) {
+		return this.t < this.avisoHasta ? this.aviso : "";
+	}
+
+	void suena(SoundEvent cual, float tono) {
+		this.todos.forEach(p -> Juegos.sonar(p.j, cual, 0.8F, tono));
+	}
+
+	void polvo(ParticleOptions que, Vec3 donde, int cuantas, double ancho, double alto, double fuerza) {
+		this.nivel.sendParticles(que, true, false, donde.x, donde.y, donde.z, cuantas, ancho, alto, ancho, fuerza);
+	}
+
+	/** Empuja de verdad: a un jugador lo mueve su propio juego, así que se le manda. */
+	static void empujar(Jugador p, double x, double z, double fuerza, double arriba) {
+		double largo = Math.max(1.0E-3, Math.hypot(x, z));
+		Juegos.mover(p.j, new Vec3(x / largo * fuerza, arriba, z / largo * fuerza));
+	}
+
+	/** Un objeto del juego: no se come ni se gasta. */
+	static ItemStack objeto(Item cual, String nombre, String que) {
+		ItemStack i = new ItemStack(cual);
+		i.set(DataComponents.ITEM_NAME, Texto.de(nombre));
+		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de(que))));
+		i.remove(DataComponents.CONSUMABLE);
+		i.remove(DataComponents.FOOD);
+		i.remove(DataComponents.ATTRIBUTE_MODIFIERS); // Todas golpean al mismo ritmo.
+		return i;
+	}
+
+	/** Lo que lleva mientras juega, en la primera casilla. */
+	abstract ItemStack arma();
+
+	void equipar(Jugador p) {
+		p.j.getInventory().setItem(0, this.arma());
+	}
+
+	abstract void tick();
+
+	/** Cuando uno golpea a otro y los dos siguen en juego. */
+	abstract void golpe(Jugador a, Jugador v);
+
+	/** Cuando uno golpea a algo que no es un jugador. */
+	void tocar(Jugador a, Entity e) {
+	}
+
+	/** Cuando alguien da con un tomate a algo que no es un jugador. */
+	void tomate(ServerPlayer j, Entity e) {
+	}
+
+	/** Si es de todos contra el juego: ganan o pierden a la vez. */
+	boolean juntos() {
+		return false;
+	}
+
+	/** Solo en las de todos juntos. */
+	boolean gana() {
+		return false;
+	}
+
+	/** Con el escenario puesto y los jugadores dentro, antes de la cuenta atrás. */
+	void preparar() {
+	}
+
+	/** Al terminar, antes de los premios; durante la celebración, cada tic; y al cerrar, pase lo que pase. */
+	void rematar() {
+	}
+
+	void despues() {
+	}
+
+	void recoger() {
+	}
+
+	/** Lo que se lee en la barra de arriba. */
+	String barra() {
+		return "&f" + this.tipo.nombre + (this.jugaban() == 1 ? " &7· &e" + this.t / 20 + " s" : " &7· &fQuedan &e" + this.vivos().size());
+	}
+
+	/** Si ya no está encima del escenario. */
+	abstract boolean caido(ServerPlayer j);
+
+	abstract String frase(Jugador p);
+
+	/** Lo que queda por delante, de 0 a 1. */
+	abstract float queda();
+
+	boolean acabada() {
+		return this.vivos().size() <= (this.jugaban() == 1 ? 0 : 1) || this.queda() <= 0;
+	}
+
+	/** Lo que se dice de alguien que cae; {@code %s} es su nombre y {@code %a}, el de quien lo ha tirado. */
+	String elegir(Jugador p, String[] solo, String[] conAutor) {
+		boolean tirado = p.autor != null && this.t - p.golpeado < 5 * 20 && conAutor.length > 0;
+		String[] l = tirado ? conAutor : solo;
+		String f = l[this.azar.nextInt(l.length)].replace("%s", "&e" + p.nombre() + "&f");
+		return tirado ? f.replace("%a", "&6" + p.autor.nombre() + "&f") : f;
+	}
+
+	// --- La calva resbaladiza -------------------------------------------------------------------------
+
+	/** Encima de una cabeza gigante: champú que resbala, estornudos y bacalazos cada vez más fuertes. */
+	private static final class Calva extends Partida {
+		private static final int DURA = 150 * 20;
+		private static final int FINAL = 110 * 20;
+		private static final int CADA = 14 * 20;
+		private static final int AVISO = 45;
+		private static final double RADIO = 14;
+		private static final String[] SOLO = {
+			"%s se ha resbalado con el champú.", "%s ha perdido pie. Y la dignidad.", "%s ha durado menos que un peine en esta cabeza.",
+			"Hostia la que se ha dado %s.", "%s se ha caído como el pelo: sin avisar."
+		};
+		private static final String[] CON_AUTOR = {
+			"%a le ha dado a %s un bacalazo de campeonato.", "%a ha mandado a %s a tomar por saco.", "%s ha probado el bacalao de %a. Venía sin espinas.",
+			"%a le ha hecho a %s un lavado con caída incluida."
+		};
+		private int estornudo = -1;
+		private int sigue = 6 * 20;
+		private int vez;
+
+		Calva(ServerLevel nivel) {
+			super(Tipo.CALVA, nivel);
+		}
+
+		/** Detrás de las cejas no: desde allí no se ve a nadie. */
+		@Override
+		Vec3 salida(int i, int n) {
+			double a = Math.toRadians(-12 + 204.0 * (i + 0.5) / n), r = n > 12 && i % 2 == 0 ? 6 : 10;
+			return this.encima(this.cx + 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r);
+		}
+
+		@Override
+		ItemStack arma() {
+			return objeto(Items.COD, "&bBacalao de guerra", "&7Golpea para empujar. Cuanto más dura la partida, más lejos manda");
+		}
+
+		@Override
+		void tick() {
+			if (this.t == this.sigue) {
+				if (this.vez++ % 2 == 0 && this.t < FINAL) {
+					this.champu();
+				} else {
+					this.estornudo = this.t + AVISO;
+					this.avisar("&e&l¡Va a estornudar! &fAgáchate", AVISO);
+					this.suena(SoundEvents.PANDA_PRE_SNEEZE, 0.6F);
+				}
+				this.sigue = this.t + (this.t < FINAL ? CADA / 2 : 5 * 20);
+			}
+			if (this.t == this.estornudo) {
+				this.estornudar();
+			}
+			// El champú va escurriendo hacia abajo: cada vez queda menos piel seca, y de fuera hacia dentro.
+			if (this.t % 4 == 0) {
+				double dentro = Math.max(3, RADIO - this.t / 240.0);
+				double a = this.azar.nextDouble() * Math.PI * 2, r = dentro + this.azar.nextDouble() * (RADIO - dentro + 2);
+				this.enjabonar(Mth.floor(this.cx + 0.5 + Math.cos(a) * r), Mth.floor(0.5 + Math.sin(a) * r));
+			}
+		}
+
+		private void champu() {
+			this.avisar("&b&l¡Champú! &fEl hielo resbala", 40);
+			this.suena(SoundEvents.SLIME_SQUISH, 0.7F);
+			for (int k = 0; k < 3 + this.t / 700; k++) {
+				double a = this.azar.nextDouble() * Math.PI * 2, r = Math.sqrt(this.azar.nextDouble()) * 11;
+				int x = Mth.floor(this.cx + Math.cos(a) * r), z = Mth.floor(Math.sin(a) * r);
+				for (int dx = -3; dx <= 3; dx++) {
+					for (int dz = -3; dz <= 3; dz++) {
+						if (dx * dx + dz * dz <= 8) {
+							this.enjabonar(x + dx, z + dz);
+						}
+					}
+				}
+				this.polvo(ParticleTypes.CLOUD, this.encima(x + 0.5, z + 0.5), 14, 1.4, 0.3, 0.02);
+			}
+		}
+
+		private void enjabonar(int x, int z) {
+			BlockPos p = new BlockPos(x, this.nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
+			if (p.getY() > this.suelo - 9 && Math.hypot(x - this.cx, z) < RADIO + 4 && !this.nivel.getBlockState(p).is(Blocks.GOLD_BLOCK) && !this.nivel.getBlockState(p).is(Blocks.RAW_GOLD_BLOCK)) {
+				this.nivel.setBlock(p, Blocks.PACKED_ICE.defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+		}
+
+		private void estornudar() {
+			this.suena(SoundEvents.PANDA_SNEEZE, 0.5F);
+			this.polvo(ParticleTypes.CLOUD, new Vec3(this.cx + 0.5, this.suelo + 1, 0.5), 60, 6, 0.6, 0.12);
+			for (Jugador p : this.vivos()) {
+				boolean firme = p.j.isShiftKeyDown() && p.j.onGround();
+				double fuerza = (firme ? 0.16 : 0.62) + (this.t > FINAL ? 0.004 * (this.t - FINAL) / 20.0 * 5 : 0);
+				empujar(p, p.j.getX() - this.cx - 0.5 + this.azar.nextDouble() - 0.5, p.j.getZ() - 0.5 + this.azar.nextDouble() - 0.5, fuerza, firme ? 0.1 : 0.5);
+			}
+			this.avisar("&e&l¡Achís!", 25);
+		}
+
+		@Override
+		void golpe(Jugador a, Jugador v) {
+			double fuerza = 0.72 + 0.85 * this.t / DURA + (a.j.isSprinting() ? 0.22 : 0);
+			Vec3 mira = a.j.getLookAngle();
+			empujar(v, mira.x, mira.z, fuerza, 0.4);
+			this.nivel.playSound(null, v.j.blockPosition(), SoundEvents.COD_FLOP, SoundSource.PLAYERS, 1, 0.8F + this.azar.nextFloat() * 0.3F);
+			this.nivel.playSound(null, v.j.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 1);
+		}
+
+		@Override
+		boolean caido(ServerPlayer j) {
+			return j.getY() < this.suelo - 9 || this.lejos(j) > 21;
+		}
+
+		@Override
+		String frase(Jugador p) {
+			return this.elegir(p, SOLO, CON_AUTOR);
+		}
+
+		@Override
+		float queda() {
+			return 1 - (float) this.t / DURA;
+		}
+	}
+
+	// --- El menú del día ------------------------------------------------------------------------------
+
+	/** Tres platos, uno debajo de otro. Lo que se pisa desaparece. */
+	private static final class Menu extends Partida {
+		private static final int DURA = 240 * 20;
+		private static final int GRACIA = 60;
+		private static final int TARDA = 10;
+		/** Cuándo empieza a comer también el que manda en la mesa. */
+		private static final int PRISA = 60 * 20;
+		private static final String[] SOLO = {
+			"%s no ha llegado ni al café.", "%s se ha caído del plato.", "%s ha acabado en el mantel, como una mancha de vino.",
+			"%s se ha quedado sin postre y sin suelo.", "%s ha pagado la cuenta. Con los dientes."
+		};
+		private static final String[] CON_AUTOR = {"%a ha echado a %s de la mesa.", "%s se ha tragado un eructo de %a."};
+		private final int[] pisos;
+		private final double plato;
+		private final Map<BlockPos, Integer> mordido = new HashMap<>();
+
+		Menu(ServerLevel nivel) {
+			super(Tipo.MENU, nivel);
+			var l = this.datos.getAsJsonArray("pisos");
+			this.pisos = new int[] {ALTURA + l.get(0).getAsInt(), ALTURA + l.get(1).getAsInt(), ALTURA + l.get(2).getAsInt()};
+			this.plato = this.datos.get("plato").getAsDouble();
+		}
+
+		@Override
+		ItemStack arma() {
+			ItemStack i = objeto(Items.WIND_CHARGE, "&aEructo", "&7Lánzalo a otro para apartarlo, o a tus pies para saltar más");
+			i.setCount(2);
+			return i;
+		}
+
+		private boolean esPiso(int y) {
+			return y == this.pisos[0] || y == this.pisos[1] || y == this.pisos[2];
+		}
+
+		@Override
+		void tick() {
+			if (this.t > GRACIA) {
+				for (Jugador p : this.vivos()) {
+					int y = Mth.floor(p.j.getY() - 0.3);
+					if (!this.esPiso(y) || !p.j.onGround()) {
+						continue;
+					}
+					for (int x = Mth.floor(p.j.getX() - 0.3); x <= Mth.floor(p.j.getX() + 0.3); x++) {
+						for (int z = Mth.floor(p.j.getZ() - 0.3); z <= Mth.floor(p.j.getZ() + 0.3); z++) {
+							this.mordido.putIfAbsent(new BlockPos(x, y, z), this.t + TARDA);
+						}
+					}
+				}
+			}
+			if (this.t == PRISA) {
+				this.avisar("&c&l¡La cocina cierra! &fSe llevan los platos", 60);
+				this.suena(SoundEvents.BELL_BLOCK, 0.8F);
+			}
+			if (this.t > PRISA && this.t % 2 == 0) {
+				Set<Integer> con = new HashSet<>();
+				this.vivos().forEach(p -> con.add(p.j.getY() > this.pisos[0] - 1 ? this.pisos[0] : p.j.getY() > this.pisos[1] - 1 ? this.pisos[1] : this.pisos[2]));
+				for (int y : con) {
+					for (int k = 0; k < 1 + (this.t - PRISA) / 300; k++) {
+						double a = this.azar.nextDouble() * Math.PI * 2, r = Math.sqrt(this.azar.nextDouble()) * this.plato;
+						this.mordido.putIfAbsent(new BlockPos(Mth.floor(this.cx + 0.5 + Math.cos(a) * r), y, Mth.floor(0.5 + Math.sin(a) * r)), this.t + TARDA);
+					}
+				}
+			}
+			this.mordido.entrySet().removeIf(e -> {
+				if (e.getValue() > this.t) {
+					return false;
+				}
+				BlockState b = this.nivel.getBlockState(e.getKey());
+				if (!b.isAir()) {
+					Vec3 c = Vec3.atCenterOf(e.getKey());
+					this.nivel.setBlock(e.getKey(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+					this.polvo(new BlockParticleOption(ParticleTypes.BLOCK, b), c, 6, 0.3, 0.2, 0.02);
+					if (this.azar.nextInt(3) == 0) {
+						this.nivel.playSound(null, e.getKey(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.45F, 0.8F + this.azar.nextFloat() * 0.5F);
+					}
+				}
+				return true;
+			});
+		}
+
+		@Override
+		void golpe(Jugador a, Jugador v) {
+			Vec3 mira = a.j.getLookAngle();
+			empujar(v, mira.x, mira.z, 0.3, 0.2);
+			this.nivel.playSound(null, v.j.blockPosition(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 1);
+		}
+
+		@Override
+		boolean caido(ServerPlayer j) {
+			return j.getY() < this.pisos[2] - 4 || this.lejos(j) > 24;
+		}
+
+		@Override
+		String frase(Jugador p) {
+			return this.elegir(p, SOLO, CON_AUTOR);
+		}
+
+		@Override
+		float queda() {
+			return 1 - (float) this.t / DURA;
+		}
+	}
+
+	// --- La patata caliente ---------------------------------------------------------------------------
+
+	/** En una sartén, quien tiene la patata la pasa de un golpe. Cada ronda explotan todas las que haya. */
+	private static final class Patata extends Partida {
+		private static final int DESCANSO = 3 * 20;
+		private static final int MECHA = 20 * 20;
+		private static final int MECHA_MINIMA = 9 * 20;
+		/** Lo que tarda en poder devolverse a quien la acaba de pasar. */
+		private static final int VUELTA = 25;
+		/** Una por cada tantos jugadores. */
+		private static final int REPARTO = 6;
+		private static final int DURA = 6 * 60 * 20;
+		private static final String[] FRASES = {
+			"A %s le ha explotado en las manos.", "%s ya es puré.", "%s se ha comido la patata. Y estaba que ardía.", "%s ha quedado en su punto: crujiente por fuera.",
+			"%s: guarnición para dos personas.", "A %s le han dejado los huevos rotos."
+		};
+		private final Map<Jugador, Integer> llevan = new HashMap<>();
+		private final Map<Jugador, Jugador> deQuien = new HashMap<>();
+		private int ronda;
+		private int empieza = DESCANSO;
+		private int explota;
+
+		Patata(ServerLevel nivel) {
+			super(Tipo.PATATA, nivel);
+		}
+
+		/** En el suelo de la sartén y con sitio delante: nadie empieza con la cara en una patata frita. */
+		@Override
+		Vec3 salida(int i, int n) {
+			Vec3 mejor = super.salida(i, n);
+			for (int k = 0; k < 60; k++) {
+				double a = Math.PI * 2 * (i + (k % 5 - 2) * 0.15) / n, r = 13 - k / 5;
+				Vec3 p = this.encima(this.cx + 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r);
+				boolean libre = p.y == this.suelo + 1;
+				for (int d = 1; d <= 4 && libre; d++) {
+					libre = this.encima(p.x - Math.cos(a) * d, p.z - Math.sin(a) * d).y <= this.suelo + 2;
+				}
+				if (libre) {
+					return p;
+				}
+			}
+			return mejor;
+		}
+
+		@Override
+		ItemStack arma() {
+			// No un palo: con el modpack, es la herramienta de Litematica y muestra sus textos.
+			return objeto(Items.WOODEN_SHOVEL, "&fEspátula", "&7Aparta a quien se acerque. Si te pasan la patata, golpea para soltarla");
+		}
+
+		private void dar(Jugador p, Jugador de) {
+			this.llevan.put(p, this.t);
+			this.deQuien.put(p, de);
+			p.j.getInventory().setItem(0, objeto(Items.BAKED_POTATO, "&c&lPatata caliente", "&7Golpea a alguien para pasársela"));
+			p.j.setItemSlot(EquipmentSlot.HEAD, objeto(Items.TNT, "&cMecha", "&7Le queda poco"));
+			p.j.addEffect(new MobEffectInstance(MobEffects.GLOWING, MECHA + 40, 0, false, false));
+			p.j.addEffect(new MobEffectInstance(MobEffects.SPEED, MECHA + 40, 2, false, false));
+			Juegos.titulo(p.j, "&c&l¡La patata!", "&fGolpea a alguien para pasársela", 0, 25, 8);
+			Juegos.sonar(p.j, SoundEvents.TNT_PRIMED, 0.9F, 1.2F);
+		}
+
+		private void quitar(Jugador p) {
+			this.llevan.remove(p);
+			this.deQuien.remove(p);
+			p.j.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			p.j.removeEffect(MobEffects.GLOWING);
+			this.equipar(p);
+			this.correr(p);
+		}
+
+		private void correr(Jugador p) {
+			p.j.removeEffect(MobEffects.SPEED);
+			p.j.addEffect(new MobEffectInstance(MobEffects.SPEED, DURA, 0, false, false));
+		}
+
+		@Override
+		void tick() {
+			if (this.t == 1) {
+				this.vivos().forEach(this::correr);
+			}
+			this.llevan.keySet().removeIf(p -> !p.vivo);
+			if (this.explota == 0) {
+				if (this.t >= this.empieza) {
+					this.repartir();
+				}
+				return;
+			}
+			if (this.llevan.isEmpty()) { // Se ha ido quien la llevaba.
+				this.explota = 0;
+				this.empieza = this.t + DESCANSO;
+				return;
+			}
+			int faltan = this.explota - this.t;
+			if (faltan <= 0) {
+				this.explotar();
+				return;
+			}
+			int cada = faltan > 160 ? 20 : faltan > 60 ? 10 : 4;
+			if (faltan % cada == 0) {
+				for (Jugador p : this.llevan.keySet()) {
+					this.nivel.playSound(null, p.j.blockPosition(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1.2F, faltan > 60 ? 1 : 1.6F);
+				}
+			}
+			if (this.t % 3 == 0) {
+				// El humo la señala también en Bedrock, donde no se ve el brillo.
+				for (Jugador p : this.llevan.keySet()) {
+					Vec3 c = p.j.position().add(0, 2.5, 0);
+					this.polvo(ParticleTypes.FLAME, c, 3, 0.15, 0.2, 0.01);
+					this.polvo(ParticleTypes.LARGE_SMOKE, c, 2, 0.12, 0.3, 0.01);
+				}
+			}
+		}
+
+		private void repartir() {
+			this.ronda++;
+			List<Jugador> l = new ArrayList<>(this.vivos());
+			Collections.shuffle(l, new java.util.Random(this.azar.nextLong()));
+			this.explota = this.t + Math.max(MECHA_MINIMA, MECHA - 40 * (this.ronda - 1));
+			l.stream().limit((l.size() + REPARTO - 1) / REPARTO).forEach(p -> this.dar(p, null));
+		}
+
+		private void explotar() {
+			List<Jugador> caen = List.copyOf(this.llevan.keySet());
+			this.llevan.clear();
+			this.explota = 0;
+			this.empieza = this.t + DESCANSO;
+			for (Jugador p : caen) {
+				Vec3 c = p.j.position().add(0, 1, 0);
+				this.polvo(ParticleTypes.EXPLOSION_EMITTER, c, 1, 0, 0, 0);
+				this.polvo(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.WOOL.yellow().defaultBlockState()), c, 60, 0.6, 0.6, 0.2);
+				for (Jugador otro : this.vivos()) {
+					double d = otro.j.position().distanceTo(p.j.position());
+					if (!caen.contains(otro) && d < 5) {
+						empujar(otro, otro.j.getX() - p.j.getX(), otro.j.getZ() - p.j.getZ(), 1.1 - d * 0.15, 0.45);
+					}
+				}
+			}
+			this.suena(SoundEvents.GENERIC_EXPLODE.value(), 1);
+			Juegos.eliminar(caen);
+		}
+
+		@Override
+		void golpe(Jugador a, Jugador v) {
+			Vec3 mira = a.j.getLookAngle();
+			Integer desde = this.llevan.get(a);
+			if (desde == null || this.llevan.containsKey(v)) {
+				empujar(v, mira.x, mira.z, 0.4, 0.25);
+				this.nivel.playSound(null, v.j.blockPosition(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 1);
+				return;
+			}
+			if (this.deQuien.get(a) == v && this.t - desde < VUELTA) {
+				return;
+			}
+			this.quitar(a);
+			this.dar(v, a);
+			Juegos.sonar(a.j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F, 0.8F);
+		}
+
+		@Override
+		boolean caido(ServerPlayer j) {
+			if (j.getY() < this.suelo - 1 || this.lejos(j) > 20.5) { // De la sartén no se cae: si alguien se sale, vuelve al centro.
+				Vec3 c = this.encima(this.cx + 0.5, 0.5);
+				j.teleportTo(c.x, c.y, c.z);
+			}
+			return false;
+		}
+
+		@Override
+		String linea(Jugador p) {
+			if (this.explota == 0) {
+				return this.t < 20 ? "" : "&fSiguiente patata en &e" + Math.max(1, (this.empieza - this.t + 19) / 20);
+			}
+			int s = (this.explota - this.t + 19) / 20;
+			if (this.llevan.containsKey(p)) {
+				return "&c&lExplota en " + s + " &f· Golpea a alguien";
+			}
+			List<String> l = this.llevan.keySet().stream().limit(3).map(Jugador::nombre).toList();
+			return "&fLa patata: &c" + String.join("&f, &c", l) + " &7· &f" + s;
+		}
+
+		@Override
+		String frase(Jugador p) {
+			return this.elegir(p, FRASES, new String[0]);
+		}
+
+		@Override
+		float queda() {
+			return this.explota == 0 ? 1 : Mth.clamp((float) (this.explota - this.t) / MECHA, 0.01F, 1);
+		}
+	}
+
+	static UUID id(Jugador p) {
+		return p.j.getUUID();
+	}
+}

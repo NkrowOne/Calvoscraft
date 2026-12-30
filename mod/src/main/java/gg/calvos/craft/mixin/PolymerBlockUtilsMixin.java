@@ -23,7 +23,7 @@ abstract class PolymerBlockUtilsMixin {
 		if (quien != null && Muebles.sinModelos(quien)) {
 			BlockState normal = Tumbas.es(estado) ? Tumbas.disfraz(estado, quien) : Miniaturas.es(estado) ? Miniaturas.disfraz(estado, quien) : null;
 			if (normal == null && !Tumbas.es(estado)) {
-				normal = Muebles.normal(estado);
+				normal = Muebles.normal(estado, quien);
 			}
 			if (normal != null) {
 				r.setReturnValue(normal);

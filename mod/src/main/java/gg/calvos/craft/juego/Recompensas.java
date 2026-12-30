@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.Arrays;
@@ -147,7 +148,7 @@ public final class Recompensas {
 		if (!nuevos.isEmpty()) {
 			String todos = String.join(" y ", nuevos);
 			j.sendSystemMessage(Texto.aviso("&fHas conseguido &e" + todos + "&f. ").append(Texto.boton("&a[Ver mis premios]", "/perfil estatuas", "&7Los que consigues al aportar " + m.a())));
-			return "¡Has conseguido " + todos + "! Abre «Tus premios».";
+			return "¡Has conseguido " + todos + "! Abre «Mis premios».";
 		}
 		Premio p = m.terminada() ? null : siguiente(ahora);
 		return "Has aportado " + puestas + " monedas. " + (p == null ? "¡Gracias!" : "Te faltan " + (p.precio - ahora) + " para " + p.corto(m) + ".");
@@ -157,7 +158,7 @@ public final class Recompensas {
 
 	/** Quien no ve los modelos propios recibe un casco dorado normal. Ninguno protege. */
 	static ItemStack objeto(ServerPlayer j, Monumento m, Premio p) {
-		boolean dibujado = PaqueteRecursos.tiene(j);
+		boolean dibujado = PaqueteRecursos.tiene(j) || Bedrock.es(j);
 		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.GOLDEN_HELMET);
 		Pieza pieza = p.pieza(m);
 		i.set(DataComponents.ITEM_NAME, Texto.de(p.rareza.letra + pieza.completo));
@@ -171,14 +172,11 @@ public final class Recompensas {
 		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		if (dibujado) {
 			i.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setSwappable(true).build());
+			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, modelo(m, pieza.modelo)));
 		} else {
 			i.remove(DataComponents.MAX_DAMAGE);
 			i.remove(DataComponents.DAMAGE);
 			i.remove(DataComponents.ENCHANTABLE);
-		}
-		if (dibujado || j.getUUID().getMostSignificantBits() == 0) {
-			// En Bedrock no se dibuja, pero así los demás lo ven como es.
-			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, modelo(m, pieza.modelo)));
 		}
 		return i;
 	}

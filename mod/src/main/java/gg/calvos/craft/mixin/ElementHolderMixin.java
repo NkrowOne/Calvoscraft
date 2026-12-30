@@ -5,6 +5,8 @@ import eu.pb4.polymer.virtualentity.api.attachment.BlockAwareAttachment;
 import eu.pb4.polymer.virtualentity.api.attachment.HolderAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.ciudad.MuebleBedrock;
 import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.juego.Entradas;
@@ -47,7 +49,8 @@ abstract class ElementHolderMixin {
 	/** El modelo flotante de un mueble no se manda a quien ya lo recibe como bloque normal: lo vería como un cubo rosa. Los carteles eligen ellos a quién. */
 	@Inject(method = "startWatching(Lnet/minecraft/server/network/ServerGamePacketListenerImpl;)Z", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinModelo(ServerGamePacketListenerImpl jugador, CallbackInfoReturnable<Boolean> r) {
-		if (this.getAttachment() instanceof BlockAwareAttachment b && Muebles.sinModelos(jugador.getPacketContext()) && Muebles.normal(b.getBlockState()) != null && !((Object) this instanceof Entradas.Letras) && !(b.getBlockState().getBlock() instanceof Senales)) {
+		if (this.getAttachment() instanceof BlockAwareAttachment b && Muebles.sinModelos(jugador.getPacketContext()) && Muebles.normal(b.getBlockState()) != null && !((Object) this instanceof Entradas.Letras) && !(b.getBlockState().getBlock() instanceof Senales)
+			&& !(Bedrock.es(jugador.player) && MuebleBedrock.poner((ElementHolder) (Object) this, b.getBlockState()))) {
 			r.setReturnValue(false);
 		}
 	}

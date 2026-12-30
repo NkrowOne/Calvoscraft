@@ -34,7 +34,7 @@ public final class FigurasBedrock {
 		void avisar(UUID jugador, UUID figura, String propiedad, float valor);
 	}
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza o avioneta */
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, mueble, creeper o peluquin */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
 		public Map<String, Float> para(UUID jugador) {
 			Map<String, Float> todos = new ConcurrentHashMap<>(this.valores);
@@ -47,7 +47,8 @@ public final class FigurasBedrock {
 	}
 
 	public static Figura de(UUID id) {
-		return FIGURAS.get(id);
+		Figura f = FIGURAS.get(id);
+		return f != null ? f : MuebleBedrock.de(id);
 	}
 
 	private static Figura nueva(UUID id, String tipo) {
@@ -80,6 +81,11 @@ public final class FigurasBedrock {
 		return puesto("piezas", nombre);
 	}
 
+	/** @param modelo el de Java: entrada/arco, monumento/calva5… */
+	static int obra(String modelo) {
+		return puesto("obras", modelo);
+	}
+
 	/** El rótulo dibujado con ese texto, o 0 si no lo hay: entonces se ve como texto flotante. */
 	static int rotulo(String clave) {
 		JsonElement e = DATOS.getAsJsonObject("rotulos").get(clave);
@@ -107,7 +113,7 @@ public final class FigurasBedrock {
 			return; // Se ha descargado su zona: quien la usa la vuelve a crear en un segundo.
 		}
 		Float antes = f.valores.put(propiedad, valor);
-		if (antes != null && antes != valor) {
+		if ((antes == null ? 0F : antes) != valor) {
 			for (ServerPlayer j : nivel.players()) {
 				if (Adorno.esBedrock(j)) {
 					avisar(j, id, propiedad, valor);
@@ -203,15 +209,20 @@ public final class FigurasBedrock {
 		private int faltan;
 
 		Persona(ServerLevel nivel, String quien, String etiqueta) {
+			this(nivel, "persona");
+			this.addTag(etiqueta);
+			this.con("cual", persona(quien));
+		}
+
+		/** Otra figura del paquete a la que se puede tocar. */
+		Persona(ServerLevel nivel, String tipo) {
 			super(EntityTypes.WANDERING_TRADER, nivel);
 			this.setNoAi(true);
 			this.setSilent(true);
 			this.setPermanentlyInvulnerable(true);
 			this.setNoGravity(true);
 			this.setPersistenceRequired();
-			this.addTag(etiqueta);
-			nueva(this.getUUID(), "persona");
-			this.con("cual", persona(quien));
+			nueva(this.getUUID(), tipo);
 		}
 
 		Persona con(String propiedad, float valor) {

@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * «Tus monedas»: el saldo y en qué se puede gastar. El dibujo sale de herramientas/generar_menu_monedas.py; el fondo, la cabecera y los botones son los de las misiones.
+ * «Mis monedas»: el saldo y en qué se puede gastar. El dibujo sale de herramientas/generar_menu_monedas.py; el fondo, la cabecera y los botones son los de las misiones.
  * Nada de lo que se vende aquí da ventaja en los combates.
  */
 final class MenuMonedas extends Compras {
@@ -28,7 +28,7 @@ final class MenuMonedas extends Compras {
 	private static final int[] APORTES = {50, 200, 1000};
 
 	private enum Pantalla {
-		INICIO("Tus monedas"), BAUL("Baúl ampliado"), ENTRADA("Entrada"), TITULO("Título"), OBRA("Estatua");
+		INICIO("Mis monedas"), BAUL("Baúl ampliado"), ENTRADA("Entrada"), TITULO("Título"), OBRA("Estatua");
 
 		final String nombre;
 
@@ -241,7 +241,8 @@ final class MenuMonedas extends Compras {
 				String[] que = {"Dobla el espacio de tu baúl", "Cambia la entrada de tus parcelas", "Un título junto a tu nombre en el chat", "Aporta monedas a la obra de la ciudad"};
 				for (int i = 0; i < 4; i++) {
 					Pantalla p = Pantalla.values()[i + 1];
-					this.linea(i, icono(iconos[i], "&e" + p.nombre, "&7" + que[i], "&fAhora: &e" + this.estado(p)), x -> this.ir(p));
+					var icono = icono(iconos[i], "&e" + p.nombre, "&7" + que[i], (p == Pantalla.BAUL && !Parcelas.cuenta(this.id).baul ? "&fPrecio: &e" : "&fAhora: &e") + this.estado(p));
+					this.linea(i, this.tactil ? Formularios.dibujo(icono, new String[] {"", "neon", "", "calva/miniatura"}[i]) : icono, x -> this.ir(p));
 				}
 				this.boton(45, 9, 1, icono(Items.BOOK, "&aCómo conseguir monedas"), x -> this.irse(Ventanas::ganar));
 				return;
@@ -281,7 +282,7 @@ final class MenuMonedas extends Compras {
 						this.contestar(this.saludo());
 					});
 				}
-				this.boton(30, 6, 1, icono(Items.CHEST, "&eTus premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios());
+				this.boton(30, 6, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios());
 			}
 			default -> {
 			}

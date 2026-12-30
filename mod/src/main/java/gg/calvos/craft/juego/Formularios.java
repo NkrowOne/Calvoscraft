@@ -21,6 +21,7 @@ import java.util.function.IntConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.ClickEvent;
@@ -90,12 +91,16 @@ public final class Formularios {
 			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side"}, {"parcela ver", "blocks/grass_side"}, {"parcela dejar", "ui/icon_trash"},
 			{"parcela", "blocks/grass_side"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
+			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
 			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
 		}
 		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
+		leer("/calvoscraft/iconos_gorros.json", IMAGENES);
+		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
+		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		IMAGENES.put("player_head", "ui/icon_steve");
 		for (String mod : List.of("tsadecorations", "polydecorations")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
@@ -253,8 +258,25 @@ public final class Formularios {
 		return i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
 	}
 
+	/** Le pone al icono de un botón el dibujo de esa pieza, si lo tiene. Solo para los menús táctiles. */
+	static ItemStack dibujo(ItemStack i, String clave) {
+		Identifier modelo = Identifier.fromNamespaceAndPath(CalvosCraft.ID, clave);
+		if (IMAGENES.containsKey(modelo.toString())) {
+			i.set(DataComponents.ITEM_MODEL, modelo);
+		}
+		return i;
+	}
+
 	static String imagen(ItemStack i) {
-		return IMAGENES.get(BuiltInRegistries.ITEM.getKey(i.getItem()).getPath());
+		Identifier id = BuiltInRegistries.ITEM.getKey(i.getItem()), modelo = i.get(DataComponents.ITEM_MODEL);
+		if (modelo != null && modelo.getNamespace().equals(CalvosCraft.ID)) {
+			// Los gorros: los dibuja herramientas/generar_bedrock.py.
+			String propia = IMAGENES.get(modelo.toString());
+			if (propia != null) {
+				return propia;
+			}
+		}
+		return IMAGENES.get(id.getNamespace().equals("minecraft") ? id.getPath() : id.toString());
 	}
 
 	static Boton boton(ServerPlayer j, ItemStack i, String imagen, Runnable accion) {

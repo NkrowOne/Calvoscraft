@@ -1,12 +1,17 @@
 package gg.calvos.craft;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.PlainTextContents;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Quién juega en Bedrock y cómo se le habla: en un móvil no hay ratón ni teclado. */
@@ -54,8 +59,52 @@ public final class Bedrock {
 		if (!c.getString().toLowerCase().contains("clic") && !c.getString().contains("Shift")) {
 			return c;
 		}
-		MutableComponent m = (c.getContents() instanceof PlainTextContents t ? Component.literal(tactil(t.text())) : c.plainCopy()).setStyle(c.getStyle());
+		MutableComponent m = (c.getContents() instanceof PlainTextContents t ? Component.literal(tactil(t.text())) : dentro(c, Bedrock::tactil)).setStyle(c.getStyle());
 		c.getSiblings().forEach(h -> m.append(tactil(h)));
 		return m;
+	}
+
+	/** Lo que dice un vecino va dentro de una plantilla (ver Chat.vecino): el cambio se aplica también ahí. */
+	private static MutableComponent dentro(Component c, UnaryOperator<Component> cambio) {
+		if (c.getContents() instanceof TranslatableContents t && t.getArgs().length > 0) {
+			Object[] partes = Arrays.stream(t.getArgs()).map(a -> a instanceof Component x ? cambio.apply(x) : a).toArray();
+			return MutableComponent.create(new TranslatableContents(t.getKey(), t.getFallback(), partes));
+		}
+		return c.plainCopy();
+	}
+
+	/** En el chat de Bedrock no se puede pulsar nada: cada botón entre corchetes se convierte en el comando que hay que escribir. */
+	public static Component chat(Component mensaje) {
+		return tactil(escrito(mensaje, mensaje.getString()));
+	}
+
+	private static Component escrito(Component c, String entero) {
+		String texto = c.getString().strip();
+		if (c.getStyle().getClickEvent() != null && texto.startsWith("[") && texto.endsWith("]")) {
+			String que = texto.substring(1, texto.length() - 1), orden = orden(c.getStyle().getClickEvent());
+			if (orden == null) {
+				return c;
+			}
+			// Si el mensaje ya dice qué escribir, o el botón es el propio comando, no se repite.
+			if (entero.replace(texto, "").contains(orden)) {
+				return Component.empty();
+			}
+			Component comando = Component.literal(orden).withStyle(ChatFormatting.YELLOW);
+			return que.equals(orden) ? comando : Component.empty().append(Component.literal(que + ": ").withStyle(ChatFormatting.WHITE)).append(comando);
+		}
+		MutableComponent m = dentro(c, x -> escrito(x, entero)).setStyle(c.getStyle());
+		c.getSiblings().forEach(h -> m.append(escrito(h, entero)));
+		return m;
+	}
+
+	private static String orden(ClickEvent e) {
+		return switch (e) {
+			case ClickEvent.RunCommand r -> r.command().startsWith("/") ? r.command() : "/" + r.command();
+			case ClickEvent.SuggestCommand s -> s.command().strip();
+			case ClickEvent.OpenUrl u -> u.uri().toString();
+			case ClickEvent.Custom p when p.id().getPath().equals("ivy") -> "/ivy";
+			case ClickEvent.Custom p when p.id().getPath().equals("baul") -> "/baul";
+			default -> null;
+		};
 	}
 }

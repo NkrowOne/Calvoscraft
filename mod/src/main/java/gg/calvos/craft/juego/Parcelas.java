@@ -130,6 +130,7 @@ public final class Parcelas {
 		/** La Gran Calva y las obras que han venido después. */
 		Monumento.Estado monumento = new Monumento.Estado();
 		Map<String, Monumento.Estado> obras = new TreeMap<>();
+		Marcador.Estado juegos = new Marcador.Estado();
 	}
 
 	private static Datos datos = new Datos();
@@ -349,6 +350,19 @@ public final class Parcelas {
 
 	public static void cambiar(UUID id, Consumer<Cuenta> cambio) {
 		cambio.accept(datos.cuentas.computeIfAbsent(id, k -> new Cuenta()));
+		guardar();
+	}
+
+	static Marcador.Estado juegos() {
+		return datos.juegos;
+	}
+
+	/** Monedas para varios a la vez, guardando una sola vez. */
+	static void repartir(Map<UUID, Integer> cuantas, String motivo) {
+		cuantas.forEach((id, n) -> {
+			datos.cuentas.computeIfAbsent(id, k -> new Cuenta()).monedas += n;
+			anotar(motivo, n);
+		});
 		guardar();
 	}
 

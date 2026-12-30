@@ -21,6 +21,7 @@ import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.IvyChat;
+import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Misiones;
@@ -105,6 +106,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Rotulos.registrar();
 		}
 		Vida.registrar();
+		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
 		Proteccion.registrar();
 		Combate.registrar();
 		Cabezas.registrar();
@@ -125,6 +127,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+			Juegos.terminar();
 			Noria.desmontarTodos(s.overworld());
 			Calvomatica.cerrar(null);
 			Vaciado.terminar(s.overworld());
@@ -143,6 +146,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Misiones.tick(s);
 			Zonas.tick(s);
 			Obra.tick(s);
+			Juegos.tick(s);
 			Miniaturas.tick(s);
 			Monumento.tick(s);
 			Recompensas.tick(s);
@@ -156,10 +160,12 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Calvomatica.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
+		ServerPlayerEvents.JOIN.register(Juegos::recuperar);
 		ServerPlayerEvents.JOIN.register(Obra::deshacer);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
+			Juegos.desconectar(j);
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
 			Formularios.salir(j.getUUID());

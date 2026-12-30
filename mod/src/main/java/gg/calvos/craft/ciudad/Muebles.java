@@ -1,5 +1,6 @@
 package gg.calvos.craft.ciudad;
 
+import com.google.gson.JsonElement;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import gg.calvos.craft.CalvosCraft;
@@ -8,6 +9,7 @@ import gg.calvos.craft.juego.Miniaturas;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -22,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -31,6 +34,8 @@ import net.minecraft.world.level.block.state.properties.Property;
  */
 public final class Muebles {
 	private static final Map<BlockState, BlockState> HECHAS = new IdentityHashMap<>();
+	/** Los de la ciudad que Bedrock ve con su forma: el bloque que se les manda, que Geyser cambia por el suyo (custom_mappings/muebles.json, de herramientas/generar_muebles_bedrock.py). */
+	private static final Map<BlockState, BlockState> CON_FORMA = new IdentityHashMap<>();
 
 	private Muebles() {
 	}
@@ -38,12 +43,59 @@ public final class Muebles {
 	public static void registrar() {
 		ResourceKey<Block> clave = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "relleno"));
 		Registry.register(BuiltInRegistries.BLOCK, clave, new Relleno(BlockBehaviour.Properties.of().setId(clave).noOcclusion().noLootTable().strength(-1, 3600000)));
+		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
+			// Los mods de los muebles ya han registrado sus bloques.
+			for (Map.Entry<String, JsonElement> e : Boceto.json("muebles_bedrock.json").entrySet()) {
+				CON_FORMA.put(Boceto.bloque(e.getKey()), Boceto.bloque(e.getValue().getAsString()));
+			}
+		});
+		ListaMuebles.registrar();
 	}
 
 	/** Si a este jugador hay que darle bloques normales. */
 	public static boolean sinModelos(PacketContext quien) {
 		var perfil = quien.get(PacketContext.GAME_PROFILE);
 		return perfil != null && (perfil.id().getMostSignificantBits() == 0 || !PolymerResourcePackUtils.hasMainPack(quien));
+	}
+
+	private static boolean bedrock(PacketContext quien) {
+		var perfil = quien.get(PacketContext.GAME_PROFILE);
+		return perfil != null && perfil.id().getMostSignificantBits() == 0;
+	}
+
+	/** Lo que ve en su lugar quien no tiene los modelos. En Bedrock, los que se dibujan con {@link FigurasBedrock} no se ven como bloques. */
+	public static BlockState normal(BlockState mueble, PacketContext quien) {
+		if (!bedrock(quien)) {
+			return normal(mueble);
+		}
+		Identifier id = BuiltInRegistries.BLOCK.getKey(mueble.getBlock());
+		return switch (id.getNamespace()) {
+			case CalvosCraft.ID -> switch (id.getPath()) {
+				case "entrada" -> Blocks.AIR.defaultBlockState();
+				case "obra", "baul_morado", "relleno" -> Blocks.BARRIER.defaultBlockState();
+				default -> normal(mueble);
+			};
+			case "tsa", "polydecorations" -> {
+				BlockState conForma = CON_FORMA.get(cerrado(mueble));
+				yield conForma != null ? conForma : conFigura(mueble) ? Blocks.BARRIER.defaultBlockState() : normal(mueble);
+			}
+			default -> null;
+		};
+	}
+
+	/** Si en Bedrock se dibuja con {@link MuebleBedrock}. */
+	static boolean conFigura(BlockState mueble) {
+		return BuiltInRegistries.BLOCK.getKey(mueble.getBlock()).getNamespace().equals("tsa") && MuebleBedrock.hay(mueble) && !CON_FORMA.containsKey(cerrado(mueble));
+	}
+
+	/** El mismo mueble como suele estar: seco y cerrado. */
+	private static BlockState cerrado(BlockState mueble) {
+		for (Property<?> p : mueble.getProperties()) {
+			if (p instanceof BooleanProperty b && (p.getName().endsWith("open") || p == BlockStateProperties.WATERLOGGED)) {
+				mueble = mueble.setValue(b, false);
+			}
+		}
+		return mueble;
 	}
 
 	/** El bloque normal que más se parece, o null si no es un mueble. */

@@ -1,5 +1,6 @@
 package gg.calvos.craft.red;
 
+import gg.calvos.craft.ciudad.CreeperCalvo;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
@@ -29,7 +30,8 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
 	private static final Map<String, CustomEntityDefinition> FIGURAS = Map.of(
-		"persona", definicion("persona"), "zona_ivy", definicion("zona_ivy"), "rotulo", definicion("rotulo"), "pieza", definicion("pieza"), "avioneta", definicion("avioneta")
+		"persona", definicion("persona"), "zona_ivy", definicion("zona_ivy"), "rotulo", definicion("rotulo"), "pieza", definicion("pieza"), "avioneta", definicion("avioneta"), "obra", definicion("obra"), "mueble", definicion("mueble"),
+		"creeper", definicion("creeper"), "peluquin", definicion("peluquin")
 	);
 
 	private GeyserIntEntityProperty fase;
@@ -59,6 +61,15 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "rotulo", "cual", 1023);
 		this.entera(e, "pieza", "cual", 63);
 		this.entera(e, "avioneta", "fase", 255);
+		this.entera(e, "creeper", "gesto", 7);
+		this.entera(e, "creeper", "hincha", 20);
+		this.entera(e, "creeper", "pelucas", 4);
+		this.entera(e, "peluquin", "cual", 3);
+		this.entera(e, "obra", "cual", 63);
+		this.entera(e, "obra", "abierto", 1);
+		this.giro(e, "obra");
+		this.entera(e, "mueble", "cual", 1023);
+		this.giro(e, "mueble");
 		this.giro(e, "rotulo");
 		this.giro(e, "zona_ivy");
 		NoriaBedrock.avisador = this::avisar;
@@ -81,8 +92,12 @@ public final class ExtensionGeyser implements Extension {
 			e.definition(FIGURAS.get(f.tipo()));
 			Map<String, Float> valores = f.para(e.connection().javaUuid());
 			e.preSpawnConsumer(figura -> {
-				if (!f.tipo().equals("persona")) {
-					sinCuerpo(figura);
+				switch (f.tipo()) {
+					case "persona" -> {
+					}
+					case "creeper" -> cuerpo(figura, CreeperCalvo.ANCHO, CreeperCalvo.ALTO);
+					case "peluquin" -> cuerpo(figura, 1.5F, 1.4F);
+					default -> cuerpo(figura, 0, 0); // No se toca ni estorba al apuntar a lo que hay detrás.
 				}
 				valores.forEach((nombre, valor) -> this.cambiar(figura, f.tipo(), nombre, valor));
 			});
@@ -91,7 +106,7 @@ public final class ExtensionGeyser implements Extension {
 		if (NoriaBedrock.ID.equals(e.uuid())) {
 			e.definition(NORIA);
 			e.preSpawnConsumer(noria -> {
-				sinCuerpo(noria);
+				cuerpo(noria, 0, 0);
 				noria.updateProperty(this.fase, NoriaBedrock.fase());
 			});
 			return;
@@ -100,16 +115,15 @@ public final class ExtensionGeyser implements Extension {
 		if (puesto > 0) {
 			e.definition(SENAL);
 			e.preSpawnConsumer(senal -> {
-				sinCuerpo(senal);
+				cuerpo(senal, 0, 0);
 				senal.updateProperty(this.cual, puesto);
 			});
 		}
 	}
 
-	/** No se toca ni estorba al apuntar a lo que hay detrás. */
-	private static void sinCuerpo(GeyserEntity e) {
-		e.override(GeyserEntityDataTypes.WIDTH, 0F);
-		e.override(GeyserEntityDataTypes.HEIGHT, 0F);
+	private static void cuerpo(GeyserEntity e, float ancho, float alto) {
+		e.override(GeyserEntityDataTypes.WIDTH, ancho);
+		e.override(GeyserEntityDataTypes.HEIGHT, alto);
 	}
 
 	private void cambiar(GeyserEntity e, String figura, String nombre, float valor) {

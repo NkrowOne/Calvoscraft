@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Boceto;
@@ -502,7 +503,7 @@ public final class Misiones {
 	/** Lo que lleva en la cabeza ese vecino. Quien no ve los modelos propios recibe un gorro teñido de su color. Ninguno protege. */
 	static ItemStack premio(ServerPlayer j, String v) {
 		Historia h = HISTORIAS.get(v);
-		boolean dibujado = PaqueteRecursos.tiene(j);
+		boolean dibujado = PaqueteRecursos.tiene(j) || Bedrock.es(j);
 		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.LEATHER_HELMET);
 		i.set(DataComponents.ITEM_NAME, Texto.de("&6" + h.premio));
 		i.set(DataComponents.LORE, new ItemLore(List.of(

@@ -41,7 +41,7 @@ public final class Caprichos {
 		/** El que lleva puesto, o null. */
 		Capricho puesto(UUID id) {
 			String clave = this.clave(Parcelas.cuenta(id));
-			return Stream.concat(this.lista.stream(), this == TITULO ? Monumento.titulos() : Stream.empty()).filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
+			return Stream.concat(this.lista.stream(), this == TITULO ? Stream.concat(Monumento.titulos(), Stream.of(Marcador.MAQUINA)) : Stream.empty()).filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
 		}
 
 		boolean tiene(UUID id, Capricho x) {
@@ -79,7 +79,7 @@ public final class Caprichos {
 	}
 
 	/** El modelo de la entrada de sus parcelas (herramientas/generar_entrada.py). */
-	static String modelo(UUID dueno) {
+	public static String modelo(UUID dueno) {
 		Capricho x = dueno == null ? null : Clase.ENTRADA.puesto(dueno);
 		return "entrada/" + (x == null ? "arco" : x.clave);
 	}

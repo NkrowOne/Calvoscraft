@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja el menú «Tus monedas» y lo que se compra en él. Mismo sistema que generar_menu_misiones.py, del que toma el fondo, la cabecera y los botones.
+"""Dibuja el menú «Mis monedas» y lo que se compra en él. Mismo sistema que generar_menu_misiones.py, del que toma el fondo, la cabecera y los botones.
 
 Los dibujos de las entradas y de la obra son fotos de sus modelos: antes hay que generar esos (generar_entrada.py y generar_monumento.py).
 """
@@ -127,7 +127,7 @@ def obra():
     l.caja(8, 37.5, 48, 48, 4.4, (58, 84, 128))
     l.caja(61.5, 72.6, 105, 13, 6, ORO2)
     l.caja(62.2, 73.3, 103.6, 11.6, 5.4, CARTA2)
-    l.texto("Tus premios", 68, 81.4, 6.4, BLANCO)
+    l.texto("Mis premios", 68, 81.4, 6.4, BLANCO)
     l.trazo([(159.4, 76.7), (161.8, 79.1), (159.4, 81.5)], 1.1, SUAVE)
     return l.lista()
 

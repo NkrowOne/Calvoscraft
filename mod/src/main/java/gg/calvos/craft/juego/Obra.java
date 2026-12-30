@@ -96,7 +96,7 @@ public final class Obra {
 	private static final Set<Identifier> CUENTAN = Set.of(Stats.PLAY_TIME, Stats.TOTAL_WORLD_TIME, Stats.TIME_SINCE_DEATH, Stats.TIME_SINCE_REST);
 
 	/** Cómo estaba en supervivencia, para devolvérselo al salir. */
-	private record Estado(int nivel, float progreso, int total, float vida, int comida, float saciedad, List<MobEffectInstance> efectos, List<ItemStackWithSlot> objetos) {
+	record Estado(int nivel, float progreso, int total, float vida, int comida, float saciedad, List<MobEffectInstance> efectos, List<ItemStackWithSlot> objetos) {
 		static final Codec<Estado> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("nivel").forGetter(Estado::nivel), Codec.FLOAT.fieldOf("progreso").forGetter(Estado::progreso), Codec.INT.fieldOf("total").forGetter(Estado::total),
 			Codec.FLOAT.fieldOf("vida").forGetter(Estado::vida), Codec.INT.fieldOf("comida").forGetter(Estado::comida), Codec.FLOAT.fieldOf("saciedad").forGetter(Estado::saciedad),
@@ -485,7 +485,7 @@ public final class Obra {
 		EN_PAUSA.add(j.getUUID());
 	}
 
-	private static void salir(ServerPlayer j) {
+	static void salir(ServerPlayer j) {
 		boolean devuelto = terminar(j);
 		LEJOS.remove(j.getUUID());
 		j.sendSystemMessage(Texto.de("&e&lSupervivencia &7· &f" + (devuelto ? "Has recuperado tu inventario" : "Has salido del modo creativo")), true);

@@ -101,6 +101,9 @@ public final class Proteccion {
 	}
 
 	public static boolean puede(Player j, Level nivel, int x, int z) {
+		if (nivel.dimension() == Juegos.MUNDO) {
+			return libre(j);
+		}
 		if (!ciudad(nivel, x, z) || libre(j)) {
 			return true;
 		}
@@ -481,6 +484,9 @@ public final class Proteccion {
 	private static boolean permiteDano(LivingEntity victima, DamageSource fuente) {
 		if (fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return true;
+		}
+		if (victima.level().dimension() == Juegos.MUNDO) {
+			return false;
 		}
 		Entity autor = fuente.getEntity();
 		boolean victimaDentro = ciudad(victima);

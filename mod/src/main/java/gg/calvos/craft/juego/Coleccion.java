@@ -95,7 +95,8 @@ final class Coleccion {
 			return switch (this) {
 				case TITULOS -> List.of(
 					new Grupo("Tienda", Clase.TITULO.lista.stream().map(x -> comprable(j, Clase.TITULO, x)).toList()),
-					new Grupo("Estatuas", Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO)).toList())
+					new Grupo("Estatuas", Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO)).toList()),
+					new Grupo("Juegos", List.of(campeon(j)))
 				);
 				case GORROS -> List.of(
 					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
@@ -147,6 +148,18 @@ final class Coleccion {
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
 			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre en el chat.", puesto ? "En uso" : suyo ? "Comprado" : x.precio() + " monedas",
 			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
+		);
+	}
+
+	/** El de los Juegos del Calvo dura una semana. */
+	private static Pieza campeon(ServerPlayer j) {
+		UUID id = j.getUUID();
+		Capricho x = Marcador.MAQUINA;
+		boolean suyo = id.equals(Marcador.campeon()), puesto = suyo && x.equals(Clase.TITULO.puesto(id));
+		return new Pieza(
+			"titulo/" + x.clave(), x.nombre(), x.color(), "&d", Items.NAME_TAG, "Para quien gana la semana en los Juegos del Calvo. Dura hasta el lunes siguiente.",
+			puesto ? "En uso" : suyo ? "Hasta el lunes" : "Campeón semanal", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA,
+			suyo ? alternar(Clase.TITULO, x, puesto) : Accion.ir("Ver los juegos", MenuJuegos::abrir)
 		);
 	}
 

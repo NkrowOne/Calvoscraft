@@ -123,6 +123,7 @@ public final class Nombres {
 			literal("pagar").executes(c -> ejemplo(c, "/pagar", "el nombre y la cantidad", "/pagar Ana 100"))
 				.then(
 					argument("jugador", StringArgumentType.word()).suggests(Comandos.NOMBRES)
+						.executes(c -> ejemplo(c, "/pagar", "el nombre y la cantidad", "/pagar " + StringArgumentType.getString(c, "jugador") + " 100"))
 						.then(argument("cuantas", IntegerArgumentType.integer(1, 1_000_000)).executes(c -> Comandos.con(c, Comandos::enviar)))
 				)
 		);
