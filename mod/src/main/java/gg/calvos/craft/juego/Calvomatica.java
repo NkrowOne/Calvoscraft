@@ -470,7 +470,13 @@ public final class Calvomatica {
 			Premios.Aura a = clave == null ? null : Premios.aura(clave);
 			// En combate o a escondidas no se ve: delataría al jugador. Tirando tampoco: se le cruzaría por delante de las tarjetas.
 			if (a != null && (actual == null || actual.jugador != j) && !j.isInvisible() && !j.isSpectator() && !j.isShiftKeyDown() && !Combate.enCombate(j) && Sesion.iniciada(j)) {
-				((ServerLevel) j.level()).sendParticles(a.particula(), j.getX(), j.getY() + 2.1, j.getZ(), 1, 0.3, 0.12, 0.3, 0);
+				ServerLevel nivel = (ServerLevel) j.level();
+				Vec3 mira = Vec3.directionFromRotation(0, j.getYRot());
+				for (ServerPlayer otro : nivel.players()) {
+					// En Bedrock son mucho más grandes y a quien la lleva le tapan la vista: la suya le sale a la espalda.
+					double atras = otro == j && Bedrock.es(j) ? 0.9 : 0;
+					nivel.sendParticles(otro, a.particula(), false, false, j.getX() - mira.x * atras, j.getY() + 2.1, j.getZ() - mira.z * atras, 1, 0.3, 0.12, 0.3, 0);
+				}
 			}
 		}
 	}
