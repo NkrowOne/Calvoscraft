@@ -26,6 +26,7 @@
     "ClientLanguageMixin"
   ],
   "server": [
+    "ArbolEnteroMixin",
     "AbstractProviderMixin",
     "AudioPlayerPermissionManagerMixin",
     "BeaconBlockEntityMixin",
