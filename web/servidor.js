@@ -23,7 +23,7 @@ const estado = crearEstado(candidatas(DIRECCION, process.env.MC_DIRECCION));
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png',
-  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.woff2': 'font/woff2',
   '.mrpack': 'application/x-modrinth-modpack+zip', '.zip': 'application/zip', '.exe': 'application/vnd.microsoft.portable-executable',
 };
 const SEGURIDAD = {
@@ -206,9 +206,21 @@ function enviarArchivo(req, res, a, cache) {
     const cabeceras = { ...SEGURIDAD, 'Content-Type': a.tipo, 'Cache-Control': cache, ETag: etag };
     if (a.descarga) cabeceras['Content-Disposition'] = `attachment; filename="${path.basename(a.ruta)}"`;
     if (req.headers['if-none-match'] === etag) return res.writeHead(304, cabeceras).end();
-    res.writeHead(200, { ...cabeceras, 'Content-Length': info.size });
+    // Los vídeos se piden por trozos: Safari no los reproduce de otra manera
+    const trozo = a.tipo.startsWith('video/') && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    let desde = 0, hasta = info.size - 1, codigo = 200;
+    if (trozo && (trozo[1] || trozo[2])) {
+      if (trozo[1]) [desde, hasta] = [Number(trozo[1]), Math.min(hasta, trozo[2] ? Number(trozo[2]) : hasta)];
+      else desde = Math.max(0, info.size - Number(trozo[2]));
+      if (desde > hasta) return res.writeHead(416, { ...cabeceras, 'Content-Range': `bytes */${info.size}` }).end();
+      codigo = 206;
+      cabeceras['Content-Range'] = `bytes ${desde}-${hasta}/${info.size}`;
+    }
+    if (a.tipo.startsWith('video/')) cabeceras['Accept-Ranges'] = 'bytes';
+    res.writeHead(codigo, { ...cabeceras, 'Content-Length': hasta - desde + 1 });
     if (req.method === 'HEAD') return res.end();
-    fs.createReadStream(a.ruta).on('error', () => res.destroy()).pipe(res);
+    if (!info.size) return res.end();
+    fs.createReadStream(a.ruta, { start: desde, end: hasta }).on('error', () => res.destroy()).pipe(res);
   });
 }
 
