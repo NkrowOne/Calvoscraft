@@ -766,7 +766,7 @@ public final class Juegos {
 		for (Jugador p : DENTRO.values()) {
 			int cobra = cobran.getOrDefault(Partida.id(p), 0);
 			String que = !p.juega ? "" : cobra > 0 ? "&e+" + cobra + " monedas" : "&7Ya has cobrado el máximo de hoy";
-			titulo(p.j, gana ? "&6&l¡Victoria!" : "&c&lOs ha rapado", que, 0, FINAL - 20, 10);
+			titulo(p.j, gana ? "&6&l¡Victoria!" : partida.jugaban() == 1 ? "&c&lTe ha rapado" : "&c&lOs ha rapado", que, 0, FINAL - 20, 10);
 			sonar(p.j, gana ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_BURP, 0.8F, gana ? 1 : 0.6F);
 			if (p.juega) {
 				p.j.sendSystemMessage(Texto.aviso((gana ? "&fEl Creeper calvo ha caído. " : "&fEl Creeper calvo sigue en pie. ") + que + "&f."));
