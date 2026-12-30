@@ -150,14 +150,6 @@ public final class Existencias {
 		return (int) (p < 100 ? Math.round(p) : Math.round(p / 5) * 5);
 	}
 
-	/** −1 si está rebajado, 1 si está caro y 0 si ronda su precio normal. */
-	static int tendencia(Ficha f, int precio) {
-		if (f.basica()) {
-			return 0;
-		}
-		return precio <= f.precio * 0.9 ? -1 : precio >= f.precio * 1.12 ? 1 : 0;
-	}
-
 	private static Map<String, Integer> suyo(UUID id) {
 		if (datos.dia != Economia.hoy()) {
 			datos.dia = Economia.hoy();

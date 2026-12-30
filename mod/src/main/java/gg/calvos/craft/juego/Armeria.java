@@ -34,10 +34,10 @@ public final class Armeria {
 	/** Desde este precio hay que hacer clic dos veces. */
 	private static final int CARO = 200;
 	private static final Lamina LAMINA = new Lamina("menu_armeria.json", "armeria");
-	private static final int VERDE = 0x3F9A5F, NARANJA = 0xC9822E, ROJO = 0xA8434B, ORO = 0xFFD66E, CLARO = 0xF4F7FF, GRIS = 0xF2A7A7;
+	private static final int ROJO = 0xA8434B, ORO = 0xFFD66E, CLARO = 0xF4F7FF, GRIS = 0xF2A7A7;
 
 	private enum Pestana {
-		BASICO("Básico", Items.STONE_SWORD, "Siempre disponible y a buen precio"), KITS("Kits", Items.IRON_CHESTPLATE, "Equipo completo en una sola compra"),
+		BASICO("Básico", Items.STONE_SWORD, "Pan, manzanas y equipo sencillo"), KITS("Kits", Items.IRON_CHESTPLATE, "Equipo completo en una sola compra"),
 		ARMAS("Armas", Items.DIAMOND_SWORD, "Armas, armaduras y munición"), COMIDA("Provisiones", Items.COOKED_BEEF, "Comida y pociones");
 
 		final String nombre, nota;
@@ -202,7 +202,7 @@ public final class Armeria {
 		if (Existencias.quedan(a.ficha) < 1) {
 			return "Agotado. Vuelve en " + horas(Existencias.espera(a.ficha)) + ".";
 		}
-		return Existencias.leQuedan(j.getUUID(), a.ficha) < 1 ? "Hoy ya no puedes llevarte más." : null;
+		return Existencias.leQuedan(j.getUUID(), a.ficha) < 1 ? "Hoy ya no puedes comprar más." : null;
 	}
 
 	// ---- El menú ----
@@ -243,7 +243,7 @@ public final class Armeria {
 			this.pestana = p;
 			this.armado = null;
 			this.contestar(switch (p) {
-				case BASICO -> "Lo básico nunca falta.";
+				case BASICO -> "¿Qué necesitas?";
 				case KITS -> "Listo para llevar.";
 				case ARMAS -> "Elige con calma.";
 				case COMIDA -> "No salgas sin comer.";
@@ -290,31 +290,21 @@ public final class Armeria {
 					continue;
 				}
 				for (int c = 0; c < l.size(); c++) {
-					int color = this.color(l.get(c));
-					if (color != 0) {
-						t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("casillas").get(n).getAsString(), 25 + 18 * c, 18, color));
+					if (pega(this.jugador, l.get(c)) != null) {
+						t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("casillas").get(n).getAsString(), 25 + 18 * c, 18, ROJO));
 					}
 				}
 			}
 			return t;
 		}
 
-		/** El de su casilla: agotado, caro o rebajado; 0 si no hay nada que decir. */
-		private int color(Articulo a) {
-			if (pega(this.jugador, a) != null) {
-				return ROJO;
-			}
-			int t = Existencias.tendencia(a.ficha, Existencias.precio(a.ficha));
-			return t < 0 ? VERDE : t > 0 ? NARANJA : 0;
-		}
-
 		/** El precio de un kit, a la derecha de su fila. */
 		private void etiqueta(net.minecraft.network.chat.MutableComponent t, int n, Articulo a) {
-			int precio = Existencias.precio(a.ficha), color = this.color(a);
-			if (color != 0) {
-				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("etiquetas").get(n).getAsString(), 115, 56, color));
+			int precio = Existencias.precio(a.ficha);
+			boolean hay = pega(this.jugador, a) == null;
+			if (!hay) {
+				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("etiquetas").get(n).getAsString(), 115, 56, ROJO));
 			}
-			boolean hay = color != ROJO;
 			String texto = Existencias.quedan(a.ficha) < 1 ? "Agotado" : hay ? Texto.numero(precio) : "Mañana más";
 			t.append(LAMINA.centrar("armeria_precio" + n, 8, hay ? 146 : 143.5, texto, !hay ? CLARO : this.saldo() < precio ? GRIS : ORO));
 			if (hay) {
@@ -350,9 +340,6 @@ public final class Armeria {
 					this.escaparate(hueco + 1 + c, i, this.notas(a, precio), x -> this.pedir(a, precio));
 				}
 			}
-			if (!this.dibujado) {
-				this.getContainer().setItem(49, icono(Items.PAPER, this.pestana == Pestana.BASICO ? "&fSiempre disponible. El precio varía 4 monedas como máximo." : "&fEl precio y las existencias cambian según lo que se compra."));
-			}
 		}
 
 		/** Cada kit ocupa una fila entera, y toda ella es el botón. */
@@ -387,8 +374,7 @@ public final class Armeria {
 			if (quedan < 1) {
 				l.add(linea("&cAgotado &7· vuelve en " + horas(Existencias.espera(f))));
 			} else {
-				int t = Existencias.tendencia(f, precio);
-				l.add(linea(cuesta + (t < 0 ? " &a▼ rebajado" : t > 0 ? " &6▲ más caro" : "")));
+				l.add(linea(cuesta));
 			}
 			if (a.kit() && !this.tactil) {
 				for (Supplier<ItemStack> s : a.cosas) {
@@ -397,12 +383,8 @@ public final class Armeria {
 					l.add(linea("&7· ").copy().append(i.getHoverName().copy().withStyle(ChatFormatting.GRAY)).append(linea(i.getCount() > 1 ? "&7 ×" + i.getCount() : "")));
 				}
 			}
-			if (f.basica()) {
-				l.add(linea("&7Siempre disponible"));
-			} else if (quedan > 0) {
-				int suyas = Existencias.leQuedan(this.jugador.getUUID(), f);
-				l.add(linea((quedan == 1 ? "&7Queda " : "&7Quedan ") + quedan));
-				l.add(linea(suyas > 0 ? "&7Hoy puedes comprar " + suyas : "&cHas alcanzado tu límite de hoy"));
+			if (!f.basica() && quedan > 0 && Existencias.leQuedan(this.jugador.getUUID(), f) < 1) {
+				l.add(linea("&cHoy ya no puedes comprar más"));
 			}
 			return l;
 		}
