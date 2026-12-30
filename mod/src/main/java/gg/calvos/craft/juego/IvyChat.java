@@ -337,7 +337,7 @@ public final class IvyChat {
 				return "Escribe /amigos y haz clic en el nombre que quieras retirar. Dejará de poder construir en tus parcelas.";
 			}
 			if (tiene(f, " ir ", " voy ", " venir", " reun", " encontr", " tp ", " tpa ", " teletransport", " viaj")) {
-				return "Escribe /ir y elige con quién reunirte. Si prefieres que venga contigo, usa /traer. La otra persona tiene que aceptar.";
+				return "Escribe /ir y elige con quién reunirte. Si prefieres que venga contigo, usa /traer. La otra persona debe aceptar tu petición de teletransporte.";
 			}
 			return "Escribe /amigos y elige a quién añadir; también puedes hacer clic en el cartel de la entrada de tu parcela. Podrá construir en todas tus parcelas, aunque no estés conectado.";
 		}
