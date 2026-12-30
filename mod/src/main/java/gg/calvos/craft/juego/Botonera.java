@@ -41,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
  */
 abstract class Botonera extends ChestMenu {
 	protected static final int HUECOS = 54;
+	private static final int FUERA = -999;
 	/** A esta distancia de donde se abrió, dejan de atender. */
 	private static final double LEJOS = 6;
 	/** Donde cae el ratón al abrir el menú: ahí no sale la descripción, que taparía medio menú nada más verlo. */
@@ -282,11 +283,15 @@ abstract class Botonera extends ChestMenu {
 		this.jugador.connection.send(new ClientboundSoundPacket(SoundEvents.UI_BUTTON_CLICK, SoundSource.MASTER, p.x, p.y, p.z, 0.3F, 1.1F, 0));
 	}
 
-	/** Nada se puede coger ni meter: todo clic es un botón o no es nada. */
+	/** Nada se puede coger ni meter: todo clic es un botón o no es nada. Fuera del cofre, lo cierra; con un objeto cogido, no hace nada, para que no caiga al suelo. */
 	@Override
 	public void clicked(int hueco, int raton, ContainerInput tipo, Player quien) {
 		if (this.libre(hueco, tipo)) {
 			super.clicked(hueco, raton, tipo, quien);
+			return;
+		}
+		if (hueco == FUERA && this.getCarried().isEmpty() && tipo != ContainerInput.QUICK_CRAFT) {
+			this.cerrar();
 			return;
 		}
 		Consumer<ServerPlayer> accion = hueco >= HUECOS ? this.propio(hueco) : this.acciones.get(hueco);

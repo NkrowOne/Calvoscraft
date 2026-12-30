@@ -4,15 +4,24 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import gg.calvos.craft.cliente.FondoRedondo;
+import gg.calvos.craft.cliente.UltimaMuerte;
 import net.minecraft.client.gui.Font;
+import net.minecraft.util.ARGB;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xaero.common.minimap.waypoints.Waypoint;
+import xaero.hud.minimap.element.render.MinimapElementRenderer;
+import xaero.hud.minimap.waypoint.WaypointPurpose;
+import xaero.hud.minimap.waypoint.render.AbstractWaypointRenderContext;
 
 /** Las marcas de Xaero en el mundo, con el mismo fondo redondeado que los nombres de la ciudad. */
 @Pseudo
@@ -21,9 +30,47 @@ abstract class WaypointWorldRendererMixin {
 	/** Hueco entre el icono, el nombre y la distancia, además del que ya deja Xaero. */
 	private static final int HUECO = 2;
 
+	/** Lo cerca que está la marca que se está dibujando, y si es la de la última muerte. */
+	@Unique
+	private float calvoscraft$cercania = 1;
+	@Unique
+	private boolean calvoscraft$muerte;
+	@Unique
+	private String calvoscraft$nombre;
+
+	/** De lejos, la última muerte va más pequeña y más tenue. */
+	@Inject(method = "renderIconWithLabels", at = @At("HEAD"), require = 0)
+	private void calvoscraft$marca(CallbackInfo ci, @Local(argsOnly = true) Waypoint marca) {
+		this.calvoscraft$muerte = marca.getPurpose() == WaypointPurpose.DEATH;
+		this.calvoscraft$cercania = UltimaMuerte.cercania(marca, ((MinimapElementRenderer<?, ? extends AbstractWaypointRenderContext>) (Object) this).getContext().dimCoordinateScale);
+		this.calvoscraft$nombre = marca.getLocalizedName();
+	}
+
+	/** La calavera ya va dibujada con su fondo. */
+	@Inject(method = "renderTexturedIcon", at = @At("HEAD"), cancellable = true, require = 0)
+	private void calvoscraft$sinCuadroNegro(CallbackInfo ci) {
+		if (this.calvoscraft$muerte) {
+			ci.cancel();
+		}
+	}
+
+	@ModifyArg(
+		method = "renderWaypointLabel",
+		at = @At(value = "INVOKE", target = "Lxaero/lib/client/graphics/font/util/FontUtils;drawNormalText(Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/lang/String;FFIZLxaero/lib/client/graphics/XaeroBufferProvider;)V"),
+		index = 4, require = 0
+	)
+	private int calvoscraft$letra(int color) {
+		return ARGB.color(Math.round(255 * UltimaMuerte.opacidad(this.calvoscraft$cercania)), color);
+	}
+
 	@Inject(method = "renderColorBackground", at = @At("HEAD"), cancellable = true, require = 0)
 	private void calvoscraft$icono(PoseStack sitio, int marco, float r, float g, float b, float a, VertexConsumer pincel, CallbackInfo ci) {
-		FondoRedondo.icono(sitio.last().pose(), pincel, marco, r, g, b, a);
+		if (this.calvoscraft$muerte) {
+			FondoRedondo.calavera(sitio.last().pose(), pincel, UltimaMuerte.tamano(this.calvoscraft$cercania), UltimaMuerte.opacidad(this.calvoscraft$cercania));
+			ci.cancel();
+			return;
+		}
+		FondoRedondo.icono(sitio.last().pose(), pincel, marco, r, g, b, a * UltimaMuerte.opacidad(this.calvoscraft$cercania));
 		ci.cancel();
 	}
 
@@ -43,16 +90,30 @@ abstract class WaypointWorldRendererMixin {
 		require = 0
 	)
 	private void calvoscraft$letrero(Matrix4f sitio, VertexConsumer pincel, float x, float y, int ancho, int alto, float r, float g, float b, float a) {
-		FondoRedondo.letrero(sitio, pincel, x, y, ancho, alto);
+		FondoRedondo.letrero(sitio, pincel, x, y, ancho, alto, UltimaMuerte.opacidad(this.calvoscraft$cercania));
 	}
 
-	@Inject(method = "renderWaypointLabel", at = @At("HEAD"), require = 0)
+	@Unique
+	private int calvoscraft$escala(int escala) {
+		return UltimaMuerte.breve(this.calvoscraft$cercania) ? 1 : escala;
+	}
+
+	@ModifyVariable(method = "renderWaypointLabel", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
+	private int calvoscraft$menor(int escala) {
+		return this.calvoscraft$escala(escala);
+	}
+
+	@Inject(method = "renderWaypointLabel", at = @At("HEAD"), cancellable = true, require = 0)
 	private void calvoscraft$antes(String texto, PoseStack sitio, @Coerce Object ayuda, Font letra, int escala, float opacidad, CallbackInfo ci) {
-		sitio.translate(0, FondoRedondo.MARGEN * escala + HUECO, 0);
+		if (UltimaMuerte.breve(this.calvoscraft$cercania) && texto.equals(this.calvoscraft$nombre)) {
+			ci.cancel();
+			return;
+		}
+		sitio.translate(0, FondoRedondo.MARGEN * this.calvoscraft$escala(escala) + HUECO, 0);
 	}
 
 	@Inject(method = "renderWaypointLabel", at = @At("RETURN"), require = 0)
 	private void calvoscraft$despues(String texto, PoseStack sitio, @Coerce Object ayuda, Font letra, int escala, float opacidad, CallbackInfo ci) {
-		sitio.translate(0, FondoRedondo.MARGEN * escala, 0);
+		sitio.translate(0, FondoRedondo.MARGEN * this.calvoscraft$escala(escala), 0);
 	}
 }

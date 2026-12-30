@@ -1,4 +1,4 @@
-"""El escenario del Rey Creeper (mod/.../juego/Fortaleza.java): una fortaleza gótica en ruinas, sobre un cerro y entre montañas.
+"""El escenario del Rey Creeper (mod/.../juego/Fortaleza.java): una fortaleza de planta octogonal, sobre un cerro y entre montañas.
 
 Lo escribe generar_juegos.py. El combate es en el patio de armas; al norte está el portón del rey, al pie de la torre del homenaje,
 y en los otros tres lados, las puertas por las que salen sus tropas. Las rejas de las cuatro se abren durante el combate: sus bloques
@@ -6,6 +6,9 @@ van aparte, en juegos.json («rejas»), en el orden norte, este, sur y oeste.
 
 El patio y la muralla (NUCLEO) se colocan antes de cada partida. Lo de fuera, donde no llega nadie, va en rebanadas (juegos/entorno/N)
 y se coloca una sola vez. Aquí no van figuras ni dibujos hechos con bloques: solo arquitectura y paisaje.
+
+Lo que la mantiene unida: todo está en pie y alineado con los ejes, lo de un lado se repite en el otro, cada camino lleva a algún sitio y los
+materiales son siempre los mismos (ladrillo de piedra, andesita pulida en arcos y cornisas, pizarra en zócalos y tejados, roble oscuro).
 """
 import math
 
@@ -13,13 +16,16 @@ import numpy as np
 
 M, ALTO = 128, 128  # media anchura y altura del lienzo
 NUCLEO, REBANADA = 48, 16
+OBRA = "calvoscraft:obra[material={}]"  # macizo e invisible: lo que se ve es la pieza esculpida que lleva encima
+GIRO = {"south": 0, "west": 90, "north": 180, "east": 270}
 S = 30  # el suelo del patio
 PATIO, MURO, FUERA = 25.5, 26, 33  # hasta dónde se anda, y la muralla por dentro y por fuera
 ADARVE = S + 11  # el suelo del paso de ronda
 PUERTAS = (0, 90, 180)
 F = -24  # la fachada del portón del rey
 AGUA = 4
-RIO = ((-60, -40), (-70, -12), (-66, 24), (-46, 60), (-4, 64), (38, 72), (70, 64), (92, 78))
+RIO = ((-60, -40), (-70, -12), (-68, 26), (-50, 62), (-4, 68), (40, 74), (70, 66), (92, 78))
+CAMINO = ((0, 84), (0, 110), (5, 119), (3, 130))  # del final del puente al collado
 
 
 # --- El lienzo -------------------------------------------------------------------------------------------------
@@ -78,6 +84,7 @@ class Lienzo:
         self.paleta, self.ids, self.M = ["air"], {"air": 0}, M
         self.azar = np.random.default_rng(semilla).random(self.W.shape, np.float32)
         self.n1, self.n2 = ruido(9, 1), ruido(4, 2, 2)
+        self.piezas = []  # las de esculpir_juegos.py: cuál, el centro de su base y hacia dónde mira
 
     def id(self, b):
         if b not in self.ids:
@@ -137,49 +144,73 @@ class Trozo:
             suma += p
         self.W[donde] = ids
 
-    # Los materiales. Son pocos y siempre los mismos: así se lee como un solo edificio.
-    def piedra(self, donde, musgo=True):
-        """Sillares viejos: oscuros y con musgo abajo, claros y gastados arriba."""
+    # Los materiales. Son pocos y de tono parecido: el desgaste va por manchas grandes y la piedra se oscurece hacia el suelo.
+    def piedra(self, donde):
         donde = self.lleno(donde)
-        alto = (self.Y - S) / 30 + (self.n1 - 0.5) * 1.3
-        self.pinta(donde, ("stone_bricks", 8), ("cracked_stone_bricks", 1.5), ("stone", 1))
-        self.pinta(donde & (alto > 0.75), ("stone_bricks", 5), ("andesite", 1.5), ("polished_andesite", 1))
-        self.pinta(donde & (self.n2 > 0.8), ("tuff_bricks", 4), ("stone_bricks", 2), ("polished_tuff", 1))
-        self.pinta(donde & (alto < 0.05), ("deepslate_bricks", 4), ("cracked_deepslate_bricks", 1), ("stone_bricks", 2), ("cobbled_deepslate", 1))
-        if musgo:
-            self.pinta(donde & (alto < 0.32) & (self.n2 < 0.42), ("mossy_stone_bricks", 4), ("mossy_cobblestone", 2), ("moss_block", 0.5))
+        self.pinta(donde, ("stone_bricks", 14), ("cracked_stone_bricks", 1))
+        self.pinta(donde & (self.n2 > 0.6), ("stone_bricks", 5), ("cracked_stone_bricks", 2), ("andesite", 1), ("tuff_bricks", 2))
+        self.pinta(donde & (self.n2 < 0.34), ("stone_bricks", 5), ("tuff_bricks", 3), ("cobblestone", 1))
+        self.pinta(donde & (self.n1 + (self.Y - S) / 18 < 0.46), ("mossy_stone_bricks", 4), ("stone_bricks", 2), ("mossy_cobblestone", 1))
+        for k, parte in ((3, 3), (4, 1.4), (5, 0.6)):  # el zócalo oscuro se deshace hacia arriba
+            self.pinta(donde & (self.Y == S + k) & (self.azar > 1 - parte / 5), ("deepslate_bricks", 2), ("tuff_bricks", 1))
 
     def labrada(self, donde):
         """La piedra buena: arcos, cornisas y esquinas."""
-        self.pinta(donde, ("smooth_stone", 5), ("polished_andesite", 2.5), ("polished_diorite", 0.7))
+        donde = self.lleno(donde)
+        self.pinta(donde, "polished_andesite")
+        self.pinta(donde & (self.n2 > 0.56), ("polished_andesite", 3), ("andesite", 1), ("polished_tuff", 1))
 
     def oscura(self, donde):
-        self.pinta(donde, ("deepslate_bricks", 5), ("cracked_deepslate_bricks", 1.5), ("deepslate_tiles", 2), ("polished_deepslate", 1))
+        self.pinta(donde, ("deepslate_bricks", 6), ("cracked_deepslate_bricks", 1), ("polished_deepslate", 1), ("cobbled_deepslate", 1))
 
     def teja(self, donde):
-        """Pizarra, con hiladas más claras y musgo donde da la sombra."""
-        donde = self.lleno(donde)
-        self.pinta(donde, ("deepslate_tiles", 6), ("cracked_deepslate_tiles", 1.2), ("deepslate_bricks", 1))
-        self.pinta(donde & (self.Y % 4 == 0), ("polished_deepslate", 3), ("deepslate_tiles", 1))
-        self.pinta(donde & (self.n2 > 0.74), ("cobbled_deepslate", 2), ("tuff", 1), ("deepslate_tiles", 2))
-        self.pinta(donde & (self.n1 < 0.24), ("moss_block", 1), ("mossy_cobblestone", 1), ("deepslate_tiles", 3))
+        self.pinta(donde, ("deepslate_tiles", 6), ("cracked_deepslate_tiles", 2), ("deepslate_bricks", 1))
 
     def madera(self, donde):
-        self.pinta(donde, ("dark_oak_planks", 3), ("spruce_planks", 2), ("stripped_dark_oak_wood", 1))
+        self.pinta(donde, "dark_oak_planks")
 
-    # Las formas que se repiten.
-    def cono(self, x, z, r, y, alto, curva=1.3):
-        d, t = np.hypot(self.X - x, self.Z - z), (self.Y - y) / alto
-        self.teja(superficie(self.lleno((t >= 0) & (t <= 1) & (d < r * (1 - np.clip(t, 0, 1)) ** curva + 0.45))))
-        for h in range(4):
-            self.o.pon(x, y + alto + h, z, "polished_deepslate" if h < 1 else "oxidized_cut_copper" if h == 1 else "lightning_rod[facing=up]" if h == 3 else "polished_blackstone_wall")
+    def peldano(self, donde, que, cara, mitad="bottom"):
+        """Escaleras: cara, hacia dónde suben. La forma de las esquinas la pone «unir»."""
+        self.pinta(donde, f"{que}_stairs[facing={cara},half={mitad}]")
 
-    def viga(self, a, b, r, *que):
-        """Un tronco recto de un punto a otro."""
-        a, b = np.array(a, float), np.array(b, float)
-        ab = b - a
-        t = np.clip(((self.X - a[0]) * ab[0] + (self.Y - a[1]) * ab[1] + (self.Z - a[2]) * ab[2]) / (ab @ ab), 0, 1)
-        self.pinta((self.X - a[0] - t * ab[0]) ** 2 + (self.Y - a[1] - t * ab[1]) ** 2 + (self.Z - a[2] - t * ab[2]) ** 2 < r * r, *que)
+    def cornisa(self, caja, y, que="stone_brick"):
+        """Una hilada de escaleras del revés, que vuela un bloque alrededor de una planta rectangular (x0, x1, z0, z1)."""
+        x0, x1, z0, z1 = caja
+        x, z, h = self.X, self.Z, self.Y == y
+        for donde, cara in (((x > x1) & (x < x1 + 1), "west"), ((x < x0) & (x > x0 - 1), "east"), ((z > z1) & (z < z1 + 1), "north"), ((z < z0) & (z > z0 - 1), "south")):
+            self.peldano(donde & h & (x > x0 - 1) & (x < x1 + 1) & (z > z0 - 1) & (z < z1 + 1), que, cara, "top")
+
+    def chapitel(self, x, z, r, y0, alto):
+        """El tejado de una torre redonda: ancho en el alero, y luego se afila."""
+        k = np.clip((self.Y - y0) / alto, 0, 1)
+        ancho = r * (0.3 * (1 - k) ** 6 + 0.7 * (1 - k) ** 1.05)
+        d = np.hypot(self.X - x, self.Z - z)
+        self.teja((self.Y >= y0) & (self.Y < y0 + alto) & (d < np.maximum(ancho, 0.8)) & (d > ancho - 2.4))
+
+    def tejado(self, caja, y0, pende=2, eje=None, que="deepslate_tile"):
+        """Pizarra a cuatro aguas o, con eje, a dos (la cumbrera va por ese eje). La planta ya cuenta con el alero."""
+        x0, x1, z0, z1 = caja
+        x, z, y = self.X, self.Z, self.Y
+        dentro = (x > x0) & (x < x1) & (z > z0) & (z < z1)
+        lejos = 999.0
+        lados = [np.broadcast_to(q, dentro.shape) for q in (x - x0 if eje != "x" else lejos, x1 - x if eje != "x" else lejos, z - z0 if eje != "z" else lejos, z1 - z if eje != "z" else lejos)]
+        lados = np.stack(lados)
+        cual, k = lados.argmin(0), np.floor(lados.min(0))
+        base = y0 + pende * k
+        for i, cara in enumerate(("east", "west", "south", "north")):
+            aqui = self.lleno(dentro & (cual == i))
+            macizo = aqui & (y >= base - 1) & (y < base + pende - 1) & (y >= y0)
+            self.teja(macizo) if que == "deepslate_tile" else self.pinta(macizo, f"{que}_planks")
+            borde = aqui & (y == base + pende - 1)
+            self.peldano(borde, que, cara)
+            if que == "deepslate_tile":
+                self.peldano(borde & (self.azar > 0.86), "deepslate_brick", cara)
+                self.peldano(borde & (self.azar < 0.07), "cobbled_deepslate", cara)
+        cima = int(y0 + pende * k[dentro].max() + pende)
+        cresta = self.lleno(dentro & (k == k[dentro].max()) & (y == cima - 1))
+        self.pinta(cresta, "deepslate_tiles" if que == "deepslate_tile" else f"{que}_planks")
+        self.pinta(self.lleno(dentro & (k == k[dentro].max()) & (y == cima)), f"{que}_slab[type=bottom]")
+        return cima
 
 
 def ojiva(lado, y, ancho, arranque):
@@ -188,17 +219,23 @@ def ojiva(lado, y, ancho, arranque):
     return np.where(y < arranque, l < ancho, (l + ancho * 0.6) ** 2 + (y - arranque) ** 2 < (1.6 * ancho) ** 2)
 
 
-def ventana(v, fondo, lado, y0, ancho, arranque, luz=True):
-    """Una ventana apuntada: marco labrado, el vidrio metido hacia dentro y la lumbre detrás. fondo: cuánto se entra en el muro."""
-    dentro = ojiva(lado, v.Y, ancho, arranque) & (v.Y >= y0)
-    marco = ojiva(lado, v.Y, ancho + 1, arranque) & (v.Y >= y0 - 1) & ~dentro
-    v.labrada(marco & (fondo >= -0.2) & (fondo < 1))
-    v.pinta(dentro & (fondo >= -1) & (fondo < 1), "air")
-    parteluz = (np.abs(lado) < 0.51) & (ancho > 1.4)
-    v.pinta(dentro & (fondo >= 1) & (fondo < 2), "yellow_stained_glass") if luz else v.pinta(dentro & (fondo >= 1) & (fondo < 2), "black_concrete")
+CARAS = {0: "east", 90: "south", 180: "west", 270: "north"}
+
+
+def ventana(v, fondo, lado, y0, alto, g, luz=True, flores=False):
+    """Dos de ancho, con el dintel en arco, alféizar volado y la lumbre detrás del vidrio. fondo: cuánto se entra en el muro; g: hacia dónde mira."""
+    y, hueco = v.Y, (np.abs(lado) < 1) & (fondo > 0)
+    alza = (y >= y0) & (y < y0 + alto)
+    v.labrada((np.abs(lado) < 2) & (fondo > 0) & (fondo < 1) & (y >= y0 - 1) & (y <= y0 + alto))
+    v.pinta(hueco & (fondo < 1) & alza, "air")
+    for m, giro in ((-1, 270), (1, 90)):
+        v.peldano(hueco & (fondo < 1) & (y == y0 + alto - 1) & (lado * m > 0), "stone_brick", CARAS[(g + giro) % 360], "top")
+    v.peldano((np.abs(lado) < 2) & (fondo > -1) & (fondo < 0) & (y == y0 - 1), "stone_brick", CARAS[(g + 180) % 360], "top")
+    v.pinta(hueco & (fondo > 1) & (fondo < 2) & alza, "yellow_stained_glass" if luz else "black_concrete")
     if luz:
-        v.pinta(dentro & (fondo >= 1) & (fondo < 2) & parteluz, "dark_oak_planks")
-        v.pinta(dentro & (fondo >= 2) & (fondo < 3), "shroomlight")
+        v.pinta(hueco & (fondo > 2) & (fondo < 3) & alza, "shroomlight")
+    if flores:
+        v.pinta((np.abs(lado) < 2) & (fondo > -1) & (fondo < 0) & (y == y0), ("potted_red_tulip", 2), ("potted_azalea_bush", 2), ("potted_oxeye_daisy", 1), ("potted_fern", 1))
 
 
 def sitio(g, r, lado=0):
@@ -207,11 +244,11 @@ def sitio(g, r, lado=0):
 
 
 # --- El paisaje --------------------------------------------------------------------------------------------------
-def al_rio(x, z):
-    """A cuánto queda el río."""
+def al_paso(por, x, z):
+    """A cuánto queda una línea que pasa por esos puntos."""
     d = np.full(np.broadcast(x, z).shape, 999.0)
     puntos = []
-    p = np.array(RIO, float)
+    p = np.array(por, float)
     q = np.vstack((2 * p[0] - p[1], p, 2 * p[-1] - p[-2]))
     for i in range(len(p) - 1):
         for u in np.linspace(0, 1, 9)[:-1]:
@@ -229,25 +266,26 @@ def relieve():
     r, g = np.hypot(x, z), np.degrees(np.arctan2(z, x)) % 360
     p1, p2, p3 = plano(34, 5), plano(13, 6), plano(60, 7, 2)
     valle = 7 + 9 * p2 + suave((r - 62) / 30) * 10 * p1
-    # Las montañas, en anillo: más altas detrás de la torre del homenaje, más bajas al sureste, por donde se ve el boquete.
+    # Las montañas, en anillo: más altas detrás de la torre del homenaje, más bajas al sureste, por donde baja el río.
     fuerza = np.interp(g, (0, 40, 62, 95, 130, 180, 220, 270, 320, 360), (0.72, 0.55, 0.42, 0.5, 0.74, 0.85, 1, 1.1, 0.95, 0.72))
     nace = np.interp(g, (0, 90, 180, 225, 270, 315, 360), (68, 74, 72, 66, 54, 62, 68)) + 8 * (p2 - 0.5)
     cresta = (1 - np.abs(2 * p1 - 1)) ** 1.6 * 0.75 + p3 * 0.55
     anillo = suave((r - nace) / 34) * (1 - 0.75 * suave((r - 108) / 20))
     h = valle + anillo * fuerza * (14 + 92 * cresta) + anillo * 14 * (p2 - 0.5)
-    # El cerro, con dos lenguas llanas: la del este, para la sala grande, y la del oeste, para la abadía.
-    pie = 42 + 14 * np.exp(-(((g + 180) % 360 - 180 + 4) / 17) ** 2) + 14 * np.exp(-((g - 164) / 17) ** 2) + 14 * np.exp(-((g - 270) / 24) ** 2) + 4 * (p2 - 0.5)
-    cerro = suave(1 - (r - pie) / (9 + 9 * p1))
+    # El cerro, llano y con sitio para las dos murallas; por el norte se une a la montaña.
+    pie = 53 + 6 * np.exp(-((g - 270) / 24) ** 2) + 3 * (p2 - 0.5)
+    cerro = suave(1 - (r - pie) / (7 + 5 * p1))
     h = np.maximum(h, h * (1 - cerro) + S * cerro)
-    # El bancal de la aldea y el espolón donde acaba el puente.
-    for cx, cz, alto, ancho, cae in ((27, 49, S - 8, 15, 9), (0, 88, S, 13, 14)):
-        k = suave(1 - (np.hypot(x - cx, z - cz) - ancho + 5 * (p2 - 0.5)) / cae)
-        h = np.maximum(h, h * (1 - k) + alto * k)
+    # El llano de la aldea, al otro lado del puente, y el camino que sale de ella hacia el collado.
+    k = suave(1 - (np.hypot(x * 0.8, z - 94) - 21 + 3 * (p2 - 0.5)) / 9)
+    h = h * (1 - k) + S * k
+    k = suave(1 - (al_paso(CAMINO, x, z) - 4) / 9)
+    h = h * (1 - k) + (S + np.clip((z - 113) * 0.4, 0, 6)) * k
     # El cortado de la cascada.
     a, l = -58 - x, np.abs(z + 46 + (x + 60) * 0.25)
     corte = suave(1 - (l - 9 - 6 * p2) / 9) * suave((a - 17) / 1.5) * suave((132 - r) / 20)
     h = h * (1 - corte) + np.maximum(h, 61) * corte
-    rio = al_rio(x, z)
+    rio = al_paso(RIO, x, z)
     cauce = 1.6 + np.maximum(0, rio - 3.5 - 3 * p2) ** 1.22
     h = np.minimum(h, cauce + (58 + np.maximum(0, a - 17) * 1.5) * suave((a - 17) / 1.5) * suave((26 - l - 6 * p1) / 16))
     return x, z, r, h, rio
@@ -262,7 +300,7 @@ def terreno(o):
     col = lambda a: a[:, None, :]
     roca = (v.Y < col(h) + (o.n1 - 0.5) * 9 * col(np.clip(cuesta - 0.7, 0, 1.4)) + (o.n2 - 0.5) * 3 * col(np.clip(cuesta - 0.9, 0, 1))) & (v.R < 126.5)
     # Un cerro macizo bajo el patio, y nada de tierra por encima de él.
-    roca = np.where((v.R < 40) & (v.Y >= S), False, roca | (v.R < 40) & (v.Y < S) & (v.Y > S - 6))
+    roca = np.where((v.R < 50) & (v.Y >= S), False, roca | (v.R < 50) & (v.Y < S) & (v.Y > S - 6))
     # El canal de la cascada y su poza.
     eje = v.lleno(np.abs(v.Z + 46 + (v.X + 60) * 0.25))
     ancho = 3 + (o.n1 - 0.5)
@@ -272,23 +310,24 @@ def terreno(o):
     roca &= ~((eje < 6.5) & (v.X > -76) & (v.X < -62) & (v.Y > 0))
     piel = superficie(roca)
     piel[:, 0] = False
-    estrato = np.floor((v.Y + o.n1 * 9) / 4) % 4
-    v.pinta(piel, ("stone", 5), ("andesite", 2), ("cobblestone", 0.6))
-    v.pinta(piel & (estrato == 1), ("andesite", 4), ("stone", 1.5), ("polished_andesite", 0.4))
-    v.pinta(piel & (estrato == 3), ("tuff", 4), ("stone", 1.5))
-    v.pinta(piel & (o.n1 + (S - v.Y) / 70 > 0.76), ("deepslate", 4), ("cobbled_deepslate", 2), ("tuff", 1))
+    for _ in range(3):  # los materiales siguen la pendiente general, no la de cada bloque
+        q = np.pad(cuesta, 1, mode="edge")
+        cuesta = (q[1:-1, 1:-1] * 2 + q[2:, 1:-1] + q[:-2, 1:-1] + q[1:-1, 2:] + q[1:-1, :-2]) / 6
+    v.pinta(piel, "stone")
+    v.pinta(piel & (o.n2 > 0.62), "andesite")
+    v.pinta(piel & (o.n1 + (S - v.Y) / 70 > 0.76), ("deepslate", 5), ("cobbled_deepslate", 1))
     arriba = np.zeros(roca.shape, bool)
     arriba[:, :-1] = roca[:, :-1] & ~roca[:, 1:]
-    llano = arriba & (col(cuesta) < 1.7 + (o.n2 - 0.5) * 2)
-    v.pinta(llano, ("grass_block", 6), ("podzol", 1.5), ("coarse_dirt", 1))
-    v.pinta(llano & (o.n2 > 0.66), ("podzol", 3), ("coarse_dirt", 2), ("grass_block", 2))
-    v.pinta(llano & (o.n2 < 0.3), ("moss_block", 2), ("grass_block", 2))
-    v.pinta(arriba & ~llano & (o.n1 < 0.6) & (v.Y < 56), ("mossy_cobblestone", 1), ("moss_block", 1.5), ("grass_block", 5))
-    v.pinta(llano & (v.R < 60) & (v.Y > S - 3) & (o.n1 > 0.62), ("gravel", 1), ("coarse_dirt", 2), ("cobblestone", 1))
+    llano = arriba & (col(cuesta) < 2.2 + (o.n1 - 0.5) * 3)
+    v.pinta(llano, "grass_block")
+    v.pinta(llano & (o.n2 > 0.72) & (v.R > 54), ("podzol", 3), ("coarse_dirt", 1))
+    v.pinta(llano & (o.n2 < 0.22), "moss_block")
+    paso = v.lleno(col(al_paso(CAMINO, x, z)) < 2.6 + (o.n2 - 0.5) * 1.2)
+    v.pinta(arriba & paso, ("gravel", 5), ("cobblestone", 1))
     # Nieve en lo alto; más abajo, solo en los rellanos.
     nieve = v.Y + (o.n1 - 0.5) * 26 - col(cuesta) * 3
     v.pinta(arriba & (nieve > 56), "snow_block")
-    v.pinta(piel & ~arriba & (nieve > 64) & (col(cuesta) < 3) & (o.n2 > 0.3), "snow_block")
+    v.pinta(piel & ~arriba & (nieve > 62) & (col(cuesta) < 3.4), "snow_block")
     # El agua del río, con la orilla de grava.
     v.pinta(arriba & (v.Y <= AGUA + 1) & (col(rio) < 14), ("gravel", 3), ("sand", 1), ("coarse_dirt", 1), ("mossy_cobblestone", 1))
     cauce = ~roca & (v.Y <= AGUA) & (v.Y > 0) & (v.R < 122) & (col(h) <= AGUA + 1)
@@ -309,15 +348,9 @@ def cascada(o):
     v.pinta((np.abs(eje) < 7) & (v.X > -77) & (v.X < -60) & (v.Y == 0), "gravel")
 
 
-def abeto(o, x, y, z, alto, rng, seco=False):
+def abeto(o, x, y, z, alto, rng):
     for h in range(alto - 1):
         o.pon(x, y + h, z, "spruce_log")
-    if seco:
-        for h in range(3, alto - 1, 2):
-            a = rng.uniform(0, 7)
-            for k in range(1, 2 + (alto - h) // 4):
-                o.pon(x + k * math.cos(a), y + h + k * 0.4, z + k * math.sin(a), "spruce_wood")
-        return
     base = max(2, alto // 5)
     for h in range(base, alto + 1):
         k = alto - h  # desde la punta
@@ -332,15 +365,15 @@ def abeto(o, x, y, z, alto, rng, seco=False):
 
 def bosque(o):
     rng = np.random.default_rng(21)
-    libres = [(46, -4, 13), (-46, 12, 14), (27, 47, 15), (0, 62, 9), (0, 80, 13), (-70, -46, 17)]
+    libres = [(0, 94, 22), (0, 72, 10), (6, 110, 6), (6, 120, 6), (-70, -46, 17)]
     puestos = []
     for _ in range(16000):
         x, z = rng.uniform(-118, 118, 2)
         i, k = int(x + M), int(z + M)
         h, r = o.h[i, k], math.hypot(x, z)
-        if not 38 < r < 118 or h > 74 or h < AGUA + 3 or o.cuesta[i, k] > 2.1 or o.rio[i, k] < 6 or abs(z + 14) < 6 and x < -30 or abs(x) < 5 and z > 30:
+        if not 57 < r < 118 or h > 74 or h < AGUA + 3 or o.cuesta[i, k] > 2.1 or o.rio[i, k] < 6 or abs(z + 19) < 7 and x < -30 or abs(x) < 5 and z > 30:
             continue
-        if any(math.hypot(x - a, z - b) < q for a, b, q in libres) or r < 52 and rng.random() < 0.8:
+        if any(math.hypot(x - a, z - b) < q for a, b, q in libres):
             continue
         if any(abs(x - a) + abs(z - b) < 5 for a, b in puestos) or rng.random() > 0.35 + o.n1[i, 10, k]:
             continue
@@ -350,572 +383,632 @@ def bosque(o):
         if y < AGUA + 2:
             continue
         puestos.append((x, z))
-        abeto(o, x, y, z, int(rng.integers(8, 19) * (0.75 if h > 55 else 1)), rng, rng.random() < 0.12)
+        abeto(o, x, y, z, int(rng.integers(8, 19) * (0.75 if h > 55 else 1)), rng)
         if len(puestos) >= 420:
             break
     print("abetos:", len(puestos))
 
 
 # --- Los edificios ----------------------------------------------------------------------------------------------
+def octogono(v):
+    """La distancia al centro medida como un octógono, con lados al norte, al este, al sur y al oeste."""
+    x, z = np.abs(v.X), np.abs(v.Z)
+    return np.maximum(np.maximum(x, z), (x + z) * 0.7071)
+
+
+def a_lo_largo(v):
+    """Por dónde va uno dentro de su lado del octógono, desde el centro del lado; y si ese lado es de los inclinados."""
+    x, z = np.abs(v.X), np.abs(v.Z)
+    inclinado = (x + z) * 0.7071 > np.maximum(x, z)
+    return np.where(inclinado, (x - z) * 0.7071, np.minimum(x, z)), inclinado
+
+
 def suelo(o):
-    """Losas grandes a rompejunta, gastadas y comidas por la hierba. Sin dibujos."""
-    v = o.en(-28, 28, -28, 28, S - 4, S + 1)
-    p = v.lleno((v.R < PATIO + 1.6) & (v.Y == S))
-    v.pinta((v.R < PATIO + 1.6) & (v.Y == S - 1), "stone")
-    fila = np.floor(v.Z / 3)
-    tono = (np.floor((v.X + fila * 2.3) / 4) * 13 + fila * 7) % 5
-    tono = np.broadcast_to(tono, p.shape)
-    for k, (a, b) in enumerate((("stone_bricks", "cracked_stone_bricks"), ("stone", "stone_bricks"), ("tuff_bricks", "polished_tuff"), ("polished_andesite", "stone_bricks"), ("stone_bricks", "andesite"))):
-        v.pinta(p & (tono == k), (a, 5), (b, 2))
-    v.pinta(p & (v.n1 > 0.62), ("cobblestone", 2), ("cracked_stone_bricks", 2), ("tuff", 1), ("andesite", 1))
-    v.pinta(p & (v.n1 > 0.72), ("gravel", 2), ("coarse_dirt", 3), ("packed_mud", 1))
-    v.pinta(p & (v.n1 < 0.36), ("mossy_stone_bricks", 4), ("mossy_cobblestone", 2), ("stone_bricks", 1))
-    v.pinta(p & (v.n1 < 0.24), ("moss_block", 3), ("mossy_cobblestone", 2), ("grass_block", 1))
-    v.pinta(p & (np.abs(v.X) < 3.6 + (v.n2 - 0.5) * 3) & (v.Z < -7 + (v.n2 - 0.5) * 6), ("deepslate_tiles", 2), ("polished_deepslate", 2), ("cracked_deepslate_tiles", 1), ("stone_bricks", 1))
-    # Brasas en las grietas de los impactos.
-    rng = np.random.default_rng(12)
-    for g, r in ((28, 18), (112, 19), (158, 16), (207, 18), (333, 17), (65, 14)):
-        x, z = sitio(g, r)
-        d = np.hypot(v.X - x, v.Z - z)
-        v.pinta(p & (d < 2.6 + (v.n2 - 0.5) * 3), ("blackstone", 3), ("basalt", 1), ("gravel", 1), ("cobbled_deepslate", 2))
-        for _ in range(4):
-            a = rng.uniform(0, 7)
-            for k in range(1, 5):
-                a += rng.uniform(-0.5, 0.5)
-                o.pon(x + k * math.cos(a), S, z + k * math.sin(a), "magma_block" if k < 3 else "blackstone")
-    # A los lados del portón, dos fosos de lava; encima se anda, sobre bloques que no se ven.
-    for g in (236, 304):
-        fuera, lado = v.hacia(g)
-        foso = (np.abs(lado) < 6.5) & (v.R > 20.5) & (v.R < 25)
-        orilla = (np.abs(lado) < 7.6) & (v.R > 19.4) & (v.R < 26) & ~foso & (fuera > 0)
-        foso = foso & (fuera > 0)
-        v.oscura(orilla & (v.Y == S))
-        v.pinta(foso & (v.Y == S - 3), "blackstone")
-        v.pinta(foso & (v.Y == S - 2), "lava")
-        v.pinta(foso & (v.Y == S - 1), "air")
-        v.pinta(foso & (v.Y == S), "barrier")
-        v.pinta(orilla & ((v.Y == S - 1) | (v.Y == S - 2)), ("blackstone", 2), ("magma_block", 1))
+    """Caminos de losa que unen las cuatro puertas y, entre ellos, empedrado y hierba."""
+    v = o.en(-30, 29, -30, 29, S - 1, S + 1)
+    d, y = octogono(v), v.Y
+    x, z = np.abs(v.X), np.abs(v.Z)
+    p = v.lleno((d < 28) & (y == S))
+    v.pinta((d < 28) & (y == S - 1), "stone")
+    v.pinta(p, ("cobblestone", 5), ("andesite", 2), ("gravel", 1), ("tuff", 1))
+    v.pinta(p & (v.n1 > 0.42), ("cobblestone", 2), ("mossy_cobblestone", 4), ("moss_block", 1))
+    v.pinta(p & (v.n1 > 0.6), "grass_block")
+    borde = 0.6 * (v.n2 - 0.5)
+    v.piedra(p & ((x < 4 + borde) | (z < 4 + borde) | (d > 22.4 + borde) | (np.hypot(v.X, v.Z) < 9 + borde)))
 
 
 def muralla(o):
-    v = o.en(-36, 36, -36, 36, S - 8, ADARVE + 16)
-    r, y = v.R, v.Y
-    base = FUERA + np.maximum(0, S + 4 - y) * 0.28  # por fuera, el muro se ensancha abajo
-    lienzo = v.lleno((r >= MURO) & (r < base) & (y >= S - 7) & (y < ADARVE))
-    v.pinta(lienzo & (np.abs((v.A - 62 + 180) % 360 - 180) < 22), ("cobblestone", 3), ("stone", 2), ("andesite", 1))
-    v.piedra(lienzo & ((r < MURO + 1.6) | (r > FUERA - 1.4) | (y == ADARVE - 1) | (y == S - 1)))
-    for h, w in ((S - 1, 0.7), (S + 7, 0.4)):
-        v.labrada((r >= FUERA) & (r < base + w) & (y == h) & (h > S))
-    # Por dentro, una arquería apuntada, adosada al muro, que sostiene el paso de ronda.
-    q = (v.A % 15) - 7.5
-    lado = np.radians(q) * 25.5
-    k = np.abs(np.radians((v.A + 7.5) % 15 - 7.5) * 25)
-    banda = v.lleno((r >= 24.6) & (r < MURO) & (y > S) & (y < ADARVE))
-    arco = ojiva(lado, y, 2.35, S + 5)
-    v.piedra(banda & ~arco)
-    v.labrada(banda & ~arco & ojiva(lado, y, 3.1, S + 5) & (r < 25.6) & (y >= S + 5))
-    pilar = v.lleno((k < 0.9) & (r >= 23.7) & (r < 25) & (y > S) & (y < S + 6))
-    v.piedra(pilar)
-    v.labrada((k < 1.4) & (r >= 23.5) & (r < 25) & ((y == S + 1) | (y == S + 6)))
-    # Al fondo de cada arco, un zócalo y un hueco más oscuro; en uno de cada dos, un farol.
-    fondo = lienzo & arco & (r < MURO + 1.2)
-    v.oscura(fondo & (y > S))
-    v.pinta(lienzo & ojiva(lado, y, 1.3, S + 5) & (y > S + 2) & (r < MURO + 0.9), "air")
-    v.oscura(lienzo & ojiva(lado, y, 1.3, S + 5) & (y > S + 2) & (r >= MURO + 0.9) & (r < MURO + 2.2))
-    # La cornisa, los canes y los dos petos.
-    v.labrada((r >= 24.1) & (r < 25) & (y == ADARVE - 1))
-    v.piedra((r >= 24.1) & (r < 25) & (y == ADARVE - 2) & (np.floor(v.A / 2.5) % 2 == 0), False)
-    paso = v.lleno((r >= 24.4) & (r < FUERA) & (y == ADARVE))
-    v.pinta(paso, ("stone_bricks", 3), ("cobblestone", 2), ("andesite", 2), ("mossy_cobblestone", 1))
-    v.pinta(paso & (np.abs(r - 29.5) < 1.3), ("polished_andesite", 1), ("stone", 2), ("stone_bricks", 2))
-    diente = np.floor(v.A / 3.6) % 2 == 0
-    dentro, fuera = (r >= 24.4) & (r < 25.5), (r >= FUERA - 0.6) & (r < FUERA + 1.1)
-    v.piedra(dentro & (y == ADARVE + 1), False)
-    v.piedra(dentro & (y == ADARVE + 2) & (np.floor(v.A / 3.6) % 3 == 0), False)
-    v.piedra((r >= FUERA) & (r < FUERA + 1.1) & ((y == ADARVE - 1) | (y == ADARVE) | (y == ADARVE - 2) & (np.floor(v.A / 2) % 2 == 0)), False)
-    v.piedra(fuera & (y == ADARVE + 1), False)
-    v.piedra(fuera & (y >= ADARVE + 2) & (y < ADARVE + 4) & diente, False)
-    v.pinta(fuera & (y == ADARVE + 4) & diente, "stone_brick_slab[type=bottom]")
-    v.pinta(v.aire() & fuera & (y > ADARVE + 1) & (y < ADARVE + 7), "barrier")
+    """Ocho lados iguales. En los inclinados, tres arcos apuntados sostienen el paso de ronda."""
+    v = o.en(-40, 39, -40, 39, S - 10, ADARVE + 7)
+    d, y = octogono(v), v.Y
+    lado, inclinado = a_lo_largo(v)
+    norte = (v.Z < -24) & (np.abs(v.X) < 11)
+    base = FUERA + np.clip(np.floor((S + 5 - y) / 2) * 0.5, 0, 4)
+    lienzo = v.lleno((d >= MURO) & (d < base) & (y < ADARVE) & ~norte)
+    v.piedra(lienzo & ((d < MURO + 3) | (d > FUERA - 1.5) | (y == ADARVE - 1)))
+    v.labrada((d >= FUERA) & (d < FUERA + 0.8) & (y == S + 7) & ~norte)
+    # La arquería.
+    t = np.abs((lado + 3.4) % 6.8 - 3.4)
+    arco = ojiva(t, y, 2.35, S + 4.5) & inclinado & (np.abs(lado) < 10)
+    delante = v.lleno((d >= 24.6) & (d < MURO) & (y > S) & (y < ADARVE) & ~norte)
+    v.piedra(delante & ~arco)
+    v.labrada(delante & ~arco & ojiva(t, y, 3.3, S + 4.5) & inclinado & (np.abs(lado) < 10.4) & (y >= S + 4))
+    v.oscura(delante & ~arco & (y < S + 3))
+    v.pinta(lienzo & arco & (d < 27.6) & (y > S), "air")
+    v.oscura(lienzo & arco & (d >= 27.6) & (d < 29) & (y > S))
+    v.piedra(v.lleno((d >= 24.6) & (d < 27.6) & (y == S) & ~norte))
+    v.labrada((d >= 24) & (d < 24.7) & (y == ADARVE - 1) & ~norte & ~inclinado)
+    # El paso de ronda, con su peto por dentro y sus almenas por fuera.
+    v.piedra((d >= 24.6) & (d < FUERA) & (y == ADARVE) & ~norte)
+    v.pinta((d >= 27) & (d < 31.6) & (y == ADARVE) & ~norte, ("stone_bricks", 2), ("andesite", 1))
+    v.piedra((d >= 24.6) & (d < 25.9) & (y == ADARVE + 1) & ~norte)
+    v.pinta((d >= 24.6) & (d < 25.9) & (y == ADARVE + 2) & ~norte, "stone_brick_slab[type=bottom]")
+    v.piedra((d >= 24.6) & (d < 25.9) & (y == ADARVE + 2) & ~norte & (np.floor(lado + 0.5) % 4 < 2))
+    vuelo = (d >= FUERA - 0.6) & (d < FUERA + 1) & ~norte
+    v.labrada(vuelo & (d >= FUERA) & (y == ADARVE - 1))
+    v.piedra(vuelo & ((y == ADARVE) | (y == ADARVE + 1)))
+    v.piedra(vuelo & (y >= ADARVE + 2) & (y < ADARVE + 4) & (np.floor(lado + 0.5) % 4 < 2))
+    v.pinta(v.aire() & vuelo & (y > ADARVE + 1) & (y < ADARVE + 7), "barrier")
+    # Un farol colgado en cada arco.
+    for mx in (-1, 1):
+        for mz in (-1, 1):
+            for q in (-6.8, 0, 6.8):
+                a, b = (26.4 + q) * 0.7071, (26.4 - q) * 0.7071
+                x, z = math.floor(mx * a), math.floor(mz * b)
+                for h in range(S + 9, S + 5, -1):
+                    if o.ver(x, h, z) == "air":
+                        o.pon(x, h, z, "lantern[hanging=true]" if h == S + 6 else "iron_chain[axis=y]")
 
 
-def boquete(o):
-    """El derrumbe del sureste: falta un trozo de muro, por él se ve el valle, y lo que cayó hace rampa."""
-    v = o.en(0, 28, 10, 42, S - 6, ADARVE + 9)
-    fuera, lado = v.hacia(62)
-    r, y = v.R, v.Y
-    m = (np.abs(lado + (v.n1 - 0.5) * 4) < 3.4 + np.maximum(0, y - S - 2) * 0.42) & (r > 23) & (r < 36) & (y > S + 1 + (v.n2 - 0.5) * 3)
-    m = v.lleno(m)
-    v.pinta(m, "air")
-    v.pinta(m & (np.abs(r - 29.5) < 1.7) & (y == ADARVE), ("oak_planks", 3), ("spruce_planks", 2))
-    v.pinta(m & (np.abs(r - 29.5) < 2) & (y == ADARVE - 1) & (np.floor(lado) % 3 == 0), "stripped_oak_wood")
-    v.pinta(m & (np.abs(np.abs(r - 29.5) - 2) < 0.5) & (y == ADARVE + 1), "spruce_fence")
-    v.pinta(m & v.aire() & (r >= 32) & (y > ADARVE) & (y < ADARVE + 7), "barrier")
-    d = np.hypot((fuera - 27.5) / 6, lado / 7)
-    monton = (y > S - 5) & (y < S + 1 + 3.6 * np.clip(1 - d, 0, 1) + (v.n2 - 0.5) * 3) & (d < 1) & (y > S)
-    d2 = np.hypot((fuera - 36) / 6, lado / 6)
-    monton = monton | (d2 < 1) & (y >= S - 4) & (y < S + 2.4 * (1 - d2) + (v.n2 - 0.5) * 3)
-    v.pinta(monton, ("cobblestone", 3), ("stone_bricks", 3), ("cracked_stone_bricks", 2), ("mossy_cobblestone", 2), ("andesite", 1))
+def torre(o, x, z, h, alto, y0=S, pie=S - 12, bandera=False):
+    """Una torre redonda: zócalo, cordones, ventanas, un último piso volado sobre ménsulas y el chapitel. h: su radio."""
+    r = h + 0.6
+    fin = math.ceil(4.4 * r)
+    v = o.cerca(x, z, h + 4, pie, y0 + alto + fin + 9)
+    y, d = v.Y, np.hypot(v.X - x, v.Z - z)
+    vuelta = np.degrees(np.arctan2(v.Z - z, v.X - x)) % 360
+    y1 = y0 + alto
+    v.piedra((d < r) & (d > r - 2.6) & (y >= pie) & (y < y1))
+    v.pinta((d < r - 2.6) & (y >= pie) & (y < y1), "stone")
+    v.oscura((d < r + 0.9) & (y >= pie) & (y < y0 + 2) & (d > r - 1.2))
+    v.oscura((d < r + 0.4) & (y == y0 + 2) & (d > r - 1.2))
+    if alto > 18:
+        v.labrada((d < r + 0.45) & (d > r - 1) & (y == y0 + 12))
+    # El piso volado: ménsulas de una en una, cordón, muro con ventanas y otro cordón.
+    volado = (d < r + 1) & (d > r - 1.6)
+    v.labrada(volado & (y == y1 - 8) & (np.floor(vuelta / 15) % 2 == 0))
+    v.labrada(volado & (y == y1 - 7))
+    v.piedra(volado & (y > y1 - 7) & (y < y1 - 1))
+    v.labrada((d < r + 1.6) & (d > r - 1.6) & (y == y1 - 1))
+    for g in CARAS:
+        f, l = v.hacia(g, x, z)
+        ventana(v, r + 0.9 - f, l, y1 - 5, 3, g, flores=alto > 18)
+        if alto > 18:
+            ventana(v, r - 0.1 - f, l, y0 + 15 if alto < 30 else y0 + 17, 3, g)
+    v.chapitel(x, z, r + 2.4, y1, fin)
+    if bandera:
+        ondea(o, x, y1 + fin, z)
+    else:
+        o.pon(x, y1 + fin, z, "lightning_rod[facing=up]")
+
+
+def ondea(o, x, y, z):
+    """Una bandera al viento, con su mástil."""
+    for h in range(6):
+        o.pon(x, y + h, z, "dark_oak_fence")
+    for i, (dy, dz) in enumerate(((0, 0), (0, 0), (0, 1), (-1, 1), (-1, 1))):
+        for h in (3, 4, 5):
+            o.pon(x + 1 + i, y + h + dy, z + dz, "yellow_wool" if h == 3 else "red_wool")
+
+
+def chimenea(o, x, z, y0, y1):
+    """Con la lumbre hundida en la boca: solo se ve el humo."""
+    v = o.cerca(x, z, 2, y0, y1 + 2)
+    d = np.maximum(np.abs(v.X - x - 0.5), np.abs(v.Z - z - 0.5))
+    v.pinta((d < 1.1) & (v.Y < y1), ("cobblestone", 3), ("stone_bricks", 2), ("andesite", 1))
+    v.labrada((d < 1.1) & (v.Y == y1) & (d > 0.5))
+    o.pon(x, y1, z, "air")
+    o.pon(x, y1 - 1, z, "campfire[lit=true]")
+
+
+def buhardilla(v, fondo, lado, y0, g):
+    """Una ventana que asoma del tejado, con su tejadillo."""
+    y, l = v.Y, np.abs(lado)
+    dentro = (fondo > 0) & (fondo < 5)
+    v.piedra(dentro & (l < 2) & (y >= y0) & (y < y0 + 3))
+    v.pinta(dentro & (fondo < 1) & (l < 1) & (y > y0) & (y < y0 + 3), "yellow_stained_glass")
+    v.pinta(dentro & (fondo > 1) & (fondo < 2) & (l < 1) & (y > y0) & (y < y0 + 3), "shroomlight")
+    alero = (fondo > -1) & (fondo < 6)
+    for m, giro in ((-1, 90), (1, 270)):
+        cara = CARAS[(g + giro) % 360]
+        for k in range(3):
+            v.peldano(alero & (lado * m > 2 - k) & (lado * m < 3 - k) & (y == y0 + 2 + k), "deepslate_tile", cara)
+    v.teja(alero & (l < 1) & (y == y0 + 3) & (fondo > 0))
+    v.teja(alero & (l < 2) & (y == y0 + 3) & (fondo > 0) & (l > 1))
 
 
 def puerta(o, g):
-    """Una puerta de la tropa: torre con dos cubos, arco en gradas, reja y tejado. El paso de ronda la cruza por dentro."""
+    """Una puerta de la tropa: cuerpo macizo entre dos pilares, arco, reja, ventanas iguales y tejado. El paso de ronda la cruza por dentro."""
     x, z = sitio(g, 29)
-    v = o.cerca(x, z, 12, S - 6, ADARVE + 30)
+    v = o.cerca(x, z, 14, S - 6, ADARVE + 26)
     fuera, lado = v.hacia(g)
-    y = v.Y
+    y, l = v.Y, np.abs(lado)
     arco = lambda r, y0: np.hypot(lado, np.maximum(0, y - y0)) < r
-    cuerpo = v.lleno((np.abs(lado) < 6.4) & (fuera > 23.9) & (fuera < FUERA + 1.4) & (y >= S - 5) & (y < ADARVE + 9))
-    v.piedra(superficie(cuerpo))
-    v.pinta(cuerpo & (np.abs(lado) < 5.4) & (fuera > 24.9) & (fuera < FUERA + 0.4) & (y > S), "air")
-    v.piedra(cuerpo & (fuera < 27) & (y < ADARVE))
-    v.pinta(cuerpo & (y == ADARVE) & (fuera > 25), ("stone_bricks", 2), ("andesite", 1))
-    v.madera(cuerpo & (y == ADARVE + 5) & (np.abs(lado) < 5.4) & (fuera > 24.9) & (fuera < FUERA + 0.4))
-    # El arco de paso del adarve, de lado a lado, y la ventana que da al patio.
-    v.pinta(cuerpo & (np.hypot(fuera - 29.5, np.maximum(0, y - ADARVE - 2.4)) < 2.4) & (y > ADARVE) & (np.abs(lado) > 5), "air")
-    for m in (-2.5, 0, 2.5):
-        ventana(v, fuera - 23.9, lado - m, ADARVE + 1, 0.55, ADARVE + (5 if m == 0 else 4))
-        ventana(v, FUERA + 1.4 - fuera, lado - m, ADARVE + 1, 0.55, ADARVE + (5 if m == 0 else 4))
-    v.pinta((np.abs(lado) < 5) & (fuera > 26) & (fuera < 32) & (y > ADARVE) & (y < ADARVE + 5) & (v.W == o.id("shroomlight")), "air")
-    v.labrada((np.abs(lado) < 6.9) & (fuera > 23.2) & (fuera < FUERA + 2) & ~cuerpo & ((y == ADARVE + 8) | (y == ADARVE - 1)))
-    # El tejado, a cuatro aguas y muy empinado.
-    t = y - ADARVE - 9
-    copa = v.lleno((t >= 0) & (np.abs(fuera - 28.7) < 6 - t * 0.55) & (np.abs(lado) < 7.4 - t * 0.42))
-    v.teja(superficie(copa))
-    # Los dos cubos que flanquean el arco.
-    for m in (-1, 1):
-        cx, cz = sitio(g, 25.4, m * 6.4)
-        d = np.hypot(v.X - cx, v.Z - cz)
-        alto = ADARVE + 11
-        cubo = v.lleno((d < 2.7 + np.maximum(0, S + 3 - y) * 0.2) & (y > S - 2) & (y < alto) & (np.abs(lado) > 4.1))
-        v.piedra(cubo)
-        for h in (S + 5, ADARVE, alto - 1):
-            v.labrada((d < 3.3) & (y == h) & (np.abs(lado) > 4.1))
-        v.cono(cx, cz, 3.7, alto, 10)
-        for h in (S + 8, ADARVE + 5):
-            ventana(v, fuera - 22.8, lado - m * 6.4, h, 0.6, h + 2.6)
+    y1 = ADARVE + 8
+    cuerpo = v.lleno((l < 8) & (fuera > 25) & (fuera < 35) & (y >= S - 5) & (y < y1))
+    v.pinta(cuerpo, "air")
+    v.piedra(cuerpo & ((l > 7) | (fuera < 27) | (fuera > 33) | (y < ADARVE + 1)))
+    v.oscura(cuerpo & (y < S + 3) & ((l > 7) | (fuera < 26) | (fuera > 34)))
+    v.madera(cuerpo & (y == y1 - 1) & (l < 7) & (fuera > 26) & (fuera < 34))
+    # El arco de paso del adarve, de lado a lado, con la sala alumbrada.
+    v.labrada(cuerpo & (l > 7) & (np.abs(fuera - 29.5) < 3) & (y > ADARVE) & (y < ADARVE + 5))
+    v.pinta(cuerpo & (l > 7) & (np.abs(fuera - 29.5) < 2) & (y > ADARVE) & (y < ADARVE + 4), "air")
+    for m in (-5, 0, 5):
+        ventana(v, fuera - 25, lado - m, ADARVE + 3, 3, (g + 180) % 360, flores=True)
+        ventana(v, 35 - fuera, lado - m, ADARVE + 3, 3, g)
+    v.pinta((l < 7) & (fuera > 27) & (fuera < 33) & (y > ADARVE) & (y < y1 - 1), "air")
+    for m in (-4, 4):
+        px, pz = sitio(g, 29.5, m)
+        o.pon(px, y1 - 2, pz, "lantern[hanging=true]")
+    # Los pilares que enmarcan el arco, y la cornisa que los une.
+    pilar = v.lleno((l > 5) & (l < 8) & (fuera > 23) & (fuera <= 25) & (y > S) & (y < ADARVE))
+    v.piedra(pilar)
+    v.oscura(pilar & (y < S + 3))
+    v.labrada(pilar & ((y == S + 3) | (y == ADARVE - 1)))
+    v.labrada((l < 8) & (fuera > 24) & (fuera < 25) & (y == ADARVE))
+    v.labrada(cuerpo & ((fuera < 26) | (fuera > 34) | (l > 7)) & (y == ADARVE + 1) & ~((l > 7) & (np.abs(fuera - 29.5) < 2)))
+    a, b = sorted((sitio(g, 25)[0 if g % 180 == 0 else 1], sitio(g, 35)[0 if g % 180 == 0 else 1]))
+    caja = (round(a), round(b), -8, 8) if g % 180 == 0 else (-8, 8, round(a), round(b))
+    v.cornisa(caja, y1 - 1)
+    v.tejado((caja[0] - 1, caja[1] + 1, caja[2] - 1, caja[3] + 1), y1)
+    for m in (-3.5, 3.5):
+        buhardilla(v, fuera - 25, lado - m, y1 + 1, (g + 180) % 360)
+        buhardilla(v, 35 - fuera, lado - m, y1 + 1, g)
+    px, pz = sitio(g, 32.5, 5.5)
+    chimenea(o, math.floor(px), math.floor(pz), y1 + 1, y1 + 11)
     # El hueco, el arco de dovelas y la bóveda oscura; por detrás no se ve la salida.
-    v.pinta((fuera > MURO - 1) & (fuera < FUERA) & arco(3.9, S + 4.5) & (y > S) & (y < ADARVE - 1), "deepslate_bricks")
-    v.labrada((fuera > 23.8) & (fuera < 25) & arco(5, S + 4.5) & ~arco(4, S + 4.5) & (y > S) & (np.abs(lado) < 4.9))
-    v.oscura((fuera >= 25) & (fuera < 26) & arco(4.2, S + 4.5) & (y > S))
-    v.pinta((fuera > 23.2) & (fuera < 25) & arco(4, S + 4.5) & (y > S), "air")
-    v.pinta((fuera > 24.4) & (fuera < FUERA - 1.5) & arco(3, S + 4.5) & (y > S), "air")
-    v.pinta((fuera > 23.4) & (fuera < FUERA) & (np.abs(lado) < 4) & (y == S), ("polished_deepslate", 3), ("deepslate_tiles", 2))
+    v.oscura((fuera > 25) & (fuera < FUERA) & arco(4, S + 4.5) & (y > S) & (y < ADARVE - 1))
+    v.labrada((fuera > 24) & (fuera < 25) & arco(5, S + 4.5) & (y > S) & (l < 5))
+    v.pinta((fuera > 24) & (fuera < 25) & arco(4, S + 4.5) & (y > S), "air")
+    v.pinta((fuera > 25) & (fuera < FUERA - 1.5) & arco(3, S + 4.5) & (y > S), "air")
+    v.pinta((fuera > 24) & (fuera < FUERA) & (l < 4) & (y == S), "stone_bricks")
     v.pinta((fuera >= FUERA - 1.5) & (fuera < FUERA) & arco(3.4, S + 4.5) & (y > S), "black_concrete")
-    # Por fuera, el portón de madera cerrado.
-    v.labrada((fuera >= FUERA) & (fuera < FUERA + 1.6) & arco(4.4, S + 4.5) & (y > S))
-    v.pinta((fuera >= FUERA + 0.4) & (fuera < FUERA + 2) & arco(3.3, S + 4.5) & (y > S), "air")
-    v.pinta((fuera >= FUERA) & (fuera < FUERA + 1) & arco(3.3, S + 4.5) & (y > S), ("dark_oak_planks", 4), ("stripped_dark_oak_wood", 1))
-    for m in (-1, 1):
-        px, pz = sitio(g, 22.9, m * 4.4)
-        o.pon(px, S + 7, pz, "lantern[hanging=false]")
-        o.pon(px, S + 6, pz, "polished_blackstone_wall")
+    # Por fuera, el portón de madera cerrado, con el mismo arco.
+    v.labrada((fuera > 34) & (fuera < 35) & arco(4.1, S + 4.5) & (y >= S))
+    v.pinta((fuera > 34) & (fuera < 35) & arco(3.1, S + 4.5) & (y >= S), "air")
+    v.pinta((fuera > 33) & (fuera < 34) & arco(3.1, S + 4.5) & (y >= S), ("dark_oak_planks", 1))
+    v.pinta((fuera > 33) & (fuera < 34) & arco(3.1, S + 4.5) & ((y == S + 1) | (y == S + 5)), "stripped_dark_oak_wood")
+    for m in (-7, 5):
+        px, pz = sitio(g, 22.5, m + 0.5)
+        estandarte(o, px if g % 180 == 0 else min(sitio(g, 22.5, m + 0.5)[0], sitio(g, 22.5, m + 1.5)[0]), ADARVE - 1, pz if g % 180 else min(sitio(g, 22.5, m + 0.5)[1], sitio(g, 22.5, m + 1.5)[1]), CARAS[(g + 180) % 360])
     # La reja: siempre los mismos bloques, los de la partida.
     reja = v.lleno((fuera > MURO - 1.1) & (fuera < MURO - 0.05) & arco(3, S + 4.5) & (y > S))
     i, h, k = np.nonzero(reja)
     return [[int(v.X.flat[a] - 0.5), int(v.Y.flat[b]), int(v.Z.flat[c] - 0.5)] for a, b, c in zip(i, h, k)]
 
 
-def torre(o, x, z, r, alto, techo=17, rota=False, campanas=False, pie=S - 14):
-    """Una torre redonda: pie en talud, pilastras, cordones, saeteras, matacanes y chapitel."""
-    v = o.cerca(x, z, r + 6, pie, S + alto + techo + 12)
-    d, a, y = np.hypot(v.X - x, v.Z - z), np.degrees(np.arctan2(v.Z - z, v.X - x)) % 360, v.Y
-    y1 = S + alto
-    cima = y1 if not rota else y1 - 6 + 6 * np.sin(np.radians(a * 2 + 60)) + (v.n2 - 0.5) * 10
-    k = np.abs(np.radians((a + 22.5) % 45 - 22.5) * r)
-    radio = r + np.maximum(0, S + 5 - y) * 0.22 + np.where((k < 0.9) & (y < y1 - 5), 0.8, 0)
-    fuste = v.lleno((d < radio) & (y >= pie) & (y < cima))
-    v.piedra(superficie(fuste))
-    v.pinta(fuste & (d < r - 1.4) & (y > S), "air")
-    for h in (S + 5, S + 14, S + 23):
-        v.labrada((d > r - 0.5) & (d < r + 1.1) & (y == h) & (y < cima - 1))
-    # Saeteras con luz dentro, entre pilastra y pilastra.
-    for h in (S + 8, S + 17, S + 26):
-        for g in range(8):
-            if h + 6 > y1:
-                continue
-            f, l = v.hacia(g * 45 + 22.5, x, z)
-            ventana(v, r - 0.2 - f, l, h, 0.55, h + 2.6, (g + h) % 3 != 0)
-    if rota:
-        for g, h in ((20, 14), (95, 16), (170, 11), (260, 17)):  # vigas quemadas que asoman
-            b = math.radians(g)
-            v.viga((x - 3 * math.cos(b), S + h - 1, z - 3 * math.sin(b)), (x + 6 * math.cos(b), S + h + 2, z + 6 * math.sin(b)), 0.6, ("stripped_dark_oak_wood", 2), ("coal_block", 1))
-        return
-    # Los matacanes: dos hiladas de canes, y encima el cuerpo que vuela.
-    can = np.floor(a / 11.25) % 2 == 0
-    v.piedra((d > r - 0.5) & (d < r + 0.8) & (y == y1 - 3) & can, False)
-    v.piedra((d > r - 0.5) & (d < r + 1.5) & (y == y1 - 2) & can, False)
-    v.labrada((d > r - 1) & (d < r + 2.1) & (y == y1 - 1))
-    v.madera((d < r + 1) & (y == y1 - 1) & (d < r - 1))
-    v.piedra((d > r + 0.9) & (d < r + 2.1) & (y >= y1) & (y < y1 + 2), False)
-    v.piedra((d > r + 0.9) & (d < r + 2.1) & (y >= y1 + 2) & (y < y1 + 4) & (np.floor((a + 5) / 22.5) % 2 == 0), False)
-    # Más adentro, el último cuerpo, con ventanas; en el campanario, abierto.
-    r2 = r - 0.4
-    y2 = y1 + (9 if campanas else 7)
-    v.piedra((d > r2 - 1.2) & (d < r2) & (y >= y1) & (y < y2), False)
-    v.labrada((d > r2 - 1) & (d < r2 + 0.9) & (y == y2 - 1))
-    for g in range(4 if campanas else 6):
-        f, l = v.hacia(g * (90 if campanas else 60) + 30, x, z)
-        if campanas:
-            hueco = v.lleno(ojiva(l, y, 1.7, y1 + 4.4) & (y > y1 + 1) & (f > 1) & (y < y2 - 1))
-            v.pinta(hueco & (d > r2 - 1.5) & (d < r2 + 0.3), "air")
-        else:
-            ventana(v, r2 - 0.2 - f, l, y1 + 2, 0.8, y1 + 3.6)
-    if campanas:
-        v.madera((d < r2 - 1) & ((np.abs(v.X - x) < 0.8) | (np.abs(v.Z - z) < 0.8)) & (y == y1 + 7))
-        for h, w in ((6, 0.8), (5, 1.3), (4, 1.4), (3, 1.9)):
-            v.pinta((d < w) & (y == y1 + h), ("weathered_cut_copper", 2), ("oxidized_cut_copper", 1))
-        o.pon(x, y1 + 2, z, "polished_blackstone_wall")
-        for q in (0, 90, 180, 270):
-            px, pz = x + 3.2 * math.cos(math.radians(q + 45)), z + 3.2 * math.sin(math.radians(q + 45))
-            o.pon(px, y1, pz, "lantern[hanging=false]")
-    v.madera((d < r2 + 2) & (d > r2 - 0.6) & (y == y2))
-    v.cono(x, z, r2 + 2.4, y2 + 1, techo)
-    for g in (45, 165, 285):  # las buhardillas del chapitel
-        f, l = v.hacia(g, x, z)
-        b = v.lleno((np.abs(l) < 1.6) & (f > 0) & (f < r2 + 0.9) & (y > y2 + 1) & (y < y2 + 4.5 - np.maximum(0, np.abs(l) - 0.4) * 1.0))
-        v.madera(b & (d > 2))
-        v.pinta(b & (np.abs(l) < 0.6) & (f > r2 - 0.2) & (y < y2 + 4), "yellow_stained_glass")
-
-
-def tejado(v, m, a, medio, y0, pende, borde=1):
-    """Dos aguas: m, la planta; a, la distancia a la cumbrera; medio, media anchura."""
-    y = y0 + (medio + borde - np.abs(a)) * pende
-    v.teja(m & (np.abs(a) < medio + borde) & (v.Y < y) & (v.Y >= y - max(1.5, pende + 0.6)) & (v.Y >= y0))
-    v.pinta(m & (np.abs(a) < 0.8) & (v.Y >= y0 + (medio + borde) * pende - 0.5) & (v.Y < y0 + (medio + borde) * pende + 0.6), ("polished_deepslate", 3), ("oxidized_cut_copper", 1))
-
-
-def nave(o, x, z, largo, medio, alto, pende, eje, y0=S, pie=S - 4, luces=True, ruina=False, paso=5):
-    """Una nave con contrafuertes, ventanas apuntadas y tejado a dos aguas. eje: hacia dónde va su largo."""
-    q = max(largo, medio) + 4
-    v = o.cerca(x, z, q, pie, y0 + alto + int(medio * pende) + 10)
-    a, l = v.X - x, v.Z - z
-    if eje == "z":
-        a, l = l, a
-    y = v.Y
-    tope = y0 + alto if not ruina else y0 + alto * np.clip(0.55 + (v.n1 - 0.4) * 2.2, 0.25, 1)
-    caja = v.lleno((np.abs(a) < largo) & (np.abs(l) < medio) & (y >= pie) & (y < tope))
-    dentro = (np.abs(a) < largo - 1.2) & (np.abs(l) < medio - 1.2) & (y >= y0)
-    v.pinta(caja & dentro, "air")
-    v.piedra(caja & ~dentro & ((np.abs(a) > largo - 2.6) | (np.abs(l) > medio - 2.6) | (y == y0 - 1)))
-    hastial = v.lleno((np.abs(a) < largo) & (np.abs(a) > largo - 1.2) & (y >= y0 + alto) & (y < y0 + alto + (medio - np.abs(l)) * pende))
-    v.piedra(hastial if not ruina else hastial & (a < 0) & (v.n1 < 0.62), False)
-    n = max(1, int((2 * largo - 3) // paso))
-    for i in range(n + 1):
-        b = -largo + 1.5 + i * (2 * largo - 3) / n
-        for m in (-1, 1):
-            s = m * l - medio
-            v.piedra((np.abs(a - b) < 0.8) & (s >= -0.2) & (s < 2.1 - np.maximum(0, y - y0 - alto * 0.55) * 0.5) & (y >= pie) & (y < np.minimum(tope, y0 + alto - 1)))
-            if i < n:
-                c = b + (2 * largo - 3) / n / 2
-                h = (y0 + 2, y0 + alto - 4)
-                if ruina:
-                    v.labrada(caja & ojiva(a - c, y, 2.1, h[1]) & (s > -1.3) & (s < 0) & (y > h[0] - 1))
-                    v.pinta(ojiva(a - c, y, 1.2, h[1]) & (np.abs(s + 0.6) < 0.9) & (y >= h[0]), "air")
-                else:
-                    ventana(v, -0.2 - s, a - c, h[0], 0.9, h[1], luces)
-    for m in (-1, 1):  # el ventanal de cada hastial
-        s = largo - m * a
-        if ruina:
-            v.labrada((caja | hastial) & ojiva(l, y, 3.1, y0 + alto - 3) & (s > 0) & (s < 1.3) & (y > y0 + 2))
-            v.pinta(ojiva(l, y, 2.2, y0 + alto - 3) & (s > -0.3) & (s < 1.4) & (y > y0 + 3), "air")
-        else:
-            ventana(v, s, l, y0 + 4, 1.6, y0 + alto - 2, luces)
-    if not ruina:
-        v.labrada((np.abs(a) < largo + 0.5) & (np.abs(l) < medio + 0.9) & (np.abs(l) > medio - 0.6) & (y == y0 + alto - 1))
-        tejado(v, v.lleno(np.abs(a) < largo + 0.9), l, medio, y0 + alto, pende)
-
-
 def homenaje(o):
-    """La casa del rey: portada apuntada en gradas entre dos torres, y detrás, la torre del homenaje."""
-    v = o.en(-32, 31, -62, -14, S - 8, ALTO)
+    """La casa del rey ocupa el lado norte: la portada, el cuerpo de las tres ventanas y, detrás, la torre del homenaje."""
+    v = o.en(-24, 23, -64, -14, S - 12, ALTO)
     x, z, y = v.X, v.Z, v.Y
-    # La torre del homenaje, detrás y mucho más alta.
-    zc, hx, hz, y1 = -42, 10.5, 8.5, S + 45
-    planta = (np.abs(x) < hx) & (np.abs(z - zc) < hz)
-    fuste = v.lleno(planta & (y >= S - 6) & (y < y1))
-    v.piedra(superficie(fuste))
-    v.pinta(fuste & (np.abs(x) < hx - 2) & (np.abs(z - zc) < hz - 2) & (y > S + 14), "air")
-    for b in (-10, -3.4, 3.4, 10):  # pilastras
-        v.piedra((np.abs(x - b) < 1) & (z - zc > 0) & (np.abs(z - zc) < hz + 1.1) & (y >= S - 6) & (y < y1 - 5))
-        v.piedra((np.abs(x - b) < 1) & (z - zc < 0) & (np.abs(z - zc) < hz + 1.1) & (y >= S - 6) & (y < y1 - 5))
-    for b in (-7.5, 0, 7.5):
-        v.piedra((np.abs(z - zc - b) < 1) & (np.abs(x) < hx + 1.1) & (y >= S - 6) & (y < y1 - 5))
-    for h in (S + 22, S + 31):
-        v.labrada((np.abs(x) < hx + 1.3) & (np.abs(z - zc) < hz + 1.3) & ~planta & (y == h))
-    for h in (S + 25, S + 34):
-        for b in (-6.7, 0, 6.7):
-            ventana(v, zc + hz - z, x - b, h, 1.2, h + 3)
-            ventana(v, z - zc + hz, x - b, h, 1.2, h + 3)
-        for b in (-3.8, 3.8):
-            for m in (-1, 1):
-                ventana(v, hx - m * x, z - zc - b, h, 1.2, h + 3)
-    # Matacanes y almenas.
-    vuela = lambda q: (np.abs(x) < hx + q) & (np.abs(z - zc) < hz + q)
-    can = (np.floor(x) + np.floor(z)) % 2 == 0
-    v.piedra(vuela(1.1) & ~planta & (y == y1 - 5) & can, False)
-    v.piedra(vuela(2.1) & ~planta & (y == y1 - 4) & can, False)
-    v.labrada(vuela(2.6) & ~vuela(-1) & (y == y1 - 3))
-    v.madera(vuela(-1) & (y == y1 - 3))
-    corona = vuela(2.6) & ~vuela(1.4)
-    v.piedra(corona & (y >= y1 - 2) & (y < y1), False)
-    v.piedra(corona & (y >= y1) & (y < y1 + 2) & (np.floor((x + z + 60) / 2) % 2 == 0), False)
-    # El tejado, a cuatro aguas, con la cumbrera de cobre viejo.
-    v.piedra(vuela(-0.5) & ~vuela(-1.7) & (y >= y1 - 2) & (y < y1 + 3), False)
-    t = y - y1 - 3
-    copa = v.lleno((t >= 0) & (np.abs(x) < hx + 0.8 - t * 0.36) & (np.abs(z - zc) < hz + 0.8 - t * 0.46))
-    v.teja(superficie(copa))
-    v.madera(vuela(0.8) & ~vuela(-1) & (y == y1 + 2))
-    for b in range(-3, 4):
-        o.pon(b, y1 + 23, zc, "oxidized_cut_copper")
-        o.pon(b, y1 + 24, zc, "lightning_rod[facing=up]" if abs(b) == 3 else "polished_blackstone_wall")
-    for b in (-4, 4):  # buhardillas
-        for m in (-1, 1):
-            s = m * (z - zc)
-            c = v.lleno((np.abs(x - b) < 1.9) & (s > 2) & (s < hz - 0.6) & (y >= y1 + 3) & (y < y1 + 9 - np.abs(x - b) * 1.4))
-            v.piedra(c, False)
-            v.teja(c & (y >= y1 + 7.4 - np.abs(x - b) * 1.4))
-            v.pinta(c & (np.abs(x - b) < 0.7) & (s > hz - 1.7) & (y > y1 + 3) & (y < y1 + 6), "yellow_stained_glass")
-    # Cuatro garitas en las esquinas.
-    for mx in (-1, 1):
-        for mz in (-1, 1):
-            cx, cz = mx * (hx + 0.8), zc + mz * (hz + 0.8)
-            d = np.hypot(x - cx, z - cz)
-            v.piedra((d < np.clip((y - y1 + 13) * 0.45, 0, 2.7)) & (y < y1 + 5) & (y > y1 - 13), False)
-            v.labrada((d < 3.2) & ((y == y1 - 5) | (y == y1 + 4)))
-            for q in range(4):
-                o.pon(cx + 2.4 * math.cos(q * math.pi / 2), y1 + 1, cz + 2.4 * math.sin(q * math.pi / 2), "orange_stained_glass")
-            v.cono(cx, cz, 3.6, y1 + 5, 11)
-    # El cuerpo del portón, delante.
-    frente = v.lleno((np.abs(x) < 11) & (z < F + 1) & (z > -35) & (y >= S - 5) & (y < S + 31))
-    v.piedra(superficie(frente))
-    v.pinta(frente & (np.abs(x) < 10) & (z < F - 2) & (z > -34) & (y > S + 14) & (y < S + 30), "air")
-    v.labrada((np.abs(x) < 11) & (z >= F + 1) & (z < F + 2) & (y == S + 28))
-    for b, h, w in ((-5.3, 17, 1.5), (0, 21, 1.6), (5.3, 17, 1.5)):  # tres ventanas altas
-        ventana(v, F + 1 - z, x - b, S + h, w, S + h + 4)
-    peto = (np.abs(x) < 8) & (z >= F + 1) & (z < F + 2.4)
-    v.piedra(peto & (y == S + 27) & (np.floor(x) % 2 == 0), False)
-    v.piedra(peto & (y >= S + 28) & (y < S + 31) & ((y < S + 30) | (np.floor(x / 2) % 2 == 0)), False)
-    # La portada: cuatro arcos, cada uno más hondo, bajo un gablete.
-    gablete = v.lleno((np.abs(x) < 7.8) & (z >= F + 1) & (z < F + 4) & (y > S) & (y < S + 20 - np.abs(x) * 1.05))
-    v.piedra(gablete)
-    v.labrada(gablete & (y >= S + 18.4 - np.abs(x) * 1.05))
+    ax = np.abs(x)
+    # La torre del homenaje.
+    zc, h, y1 = -46, 10, S + 48
+    a, b = ax, np.abs(z - zc)
+    d = np.maximum(a, b)
+    v.piedra((d < h) & (d > h - 3) & (y >= S - 12) & (y < y1))
+    v.pinta((d < h - 3) & ((y == S + 30) | (y == y1 - 1)), "dark_oak_planks")
+    v.oscura((d < h + 1) & (d > h - 1) & (y >= S - 12) & (y < S + 3))
+    v.labrada((a > h - 1) & (b > h - 1) & (d < h) & (y >= S + 3) & (np.floor((y - S) / 2) % 2 == 0) & (y < y1))
+    for k in (S + 12, S + 32, S + 41):
+        v.labrada((d < h) & (d > h - 1) & (y == k))
+    for g in CARAS:
+        f, l = v.hacia(g, 0, zc)
+        for m in (-5, 0, 5):
+            ventana(v, h - f, l - m, S + 35, 4, g)
+            ventana(v, h - f, l - m, S + 43, 3, g)
+            if g != 90:
+                ventana(v, h - f, l - m, S + 17, 4, g)
+    v.cornisa((-h, h, zc - h, zc + h), y1 - 1)
+    cima = v.tejado((-h - 1, h + 1, zc - h - 1, zc + h + 1), y1, 3)
+    ondea(o, 0, cima + 1, zc)
+    for m in (-h, h):  # una garita redonda en cada esquina
+        for n in (-h, h):
+            garita(o, m, zc + n, S + 33, y1 + 1)
+    for m in (-1, 0):
+        for n in (-1, 0):
+            o.pon(m, cima, zc + n, "polished_deepslate")
+    # El cuerpo de delante, tan ancho como el lado de la muralla.
+    y1 = S + 28
+    frente = v.lleno((ax < 11) & (z > -37) & (z < F + 1) & (y >= S - 6) & (y < y1))
+    hondo = np.minimum(np.minimum(11 - ax, F + 1 - z), z + 37)
+    v.piedra(frente & (hondo < 3))
+    v.pinta(frente & (hondo > 3) & (y > S + 12), "air")
+    v.oscura(frente & (hondo < 1) & (y < S + 3))
+    v.labrada(frente & (ax > 10) & (z > F) & (y >= S + 3) & (np.floor((y - S) / 2) % 2 == 0))
+    v.labrada(frente & (hondo < 1) & (y == S + 18))
+    for m in (-6, 0, 6):
+        ventana(v, F + 1 - z, x - m, S + 20, 6, 90)
+    # Contrafuertes entre las ventanas, hasta la cornisa.
+    for m in (-10, -3, 3, 10):
+        pie = v.lleno((np.abs(x - m) < 1) & (z > F + 1) & (z < F + 2) & (y > (S + 18 if abs(m) < 7 else S)) & (y < y1 - 1))
+        v.piedra(pie)
+        v.oscura(pie & (y < S + 3))
+        v.labrada(pie & ((y == S + 18) | (y == y1 - 2) | (y == S + 9)))
+    for m in (-6, 0, 6):  # el arco que corona cada ventana
+        aro = v.lleno(ojiva(x - m, y, 2.6, S + 24) & ~ojiva(x - m, y, 1.6, S + 24) & (z > F + 1) & (z < F + 2) & (y > S + 23) & (y < y1))
+        v.labrada(aro)
+    v.oscura(frente & (hondo < 1) & (y == S + 13) & (ax > 7))
+    for m in (-1, 1):
+        estandarte(o, m * 8 - 1 + (m < 0), S + 17, F + 1, "south")
+    for m in (-10, -3, 3, 10):
+        gargola(o, m, S + 22, F + 2)
+    for m in (-15, 15):
+        gargola(o, m, S + 26, -29)
+    v.cornisa((-11, 11, -37, F + 1), y1 - 1)
+    v.tejado((-12, 12, -38, F + 2), y1)
+    for m in (-6, 0, 6):
+        buhardilla(v, F + 1 - z, x - m, y1 + 1, 90)
+        cristal = (np.abs(x - m) < 1) & (z > F - 1) & (z < F)
+        v.pinta(cristal & (y == S + 25), "red_stained_glass")
+        v.pinta(cristal & ((y == S + 22) | (y == S + 24)), "orange_stained_glass")
+    for m in (-9, 8):
+        chimenea(o, m, -33, y1 + 2, y1 + 13)
+    # La portada: cuatro arcos, cada uno más hondo, bajo su propio tejado a dos aguas.
+    porche = v.lleno((ax < 7) & (z > F + 1) & (z < F + 4) & (y > S) & (y < S + 10 + (7 - ax)))
+    v.piedra(porche)
+    v.oscura(porche & (y < S + 3) & (ax > 6))
+    v.labrada(porche & (ax > 6) & (y == S + 9))
     for k in range(4):
-        w, y0 = 3.05 + k * 0.95, S + 7 + k * 0.4
-        capa = (z >= F + k) & (z < F + k + 1)
-        aro = v.lleno(ojiva(x, y, w + 0.95, y0) & ~ojiva(x, y, w, y0) & capa & (y > S))
+        w = 3.05 + k * 0.98
+        capa = (z > F + k) & (z < F + k + 1)
+        aro = v.lleno(ojiva(x, y, w + 1, S + 5.5) & ~ojiva(x, y, w, S + 5.5) & capa & (y > S))
         v.labrada(aro) if k % 2 else v.oscura(aro)
-        v.pinta(ojiva(x, y, w, y0) & capa & (y > S), "air")
-    for m in (-1, 1):  # los pináculos de los lados
-        cx = m * 8.2
-        d = np.maximum(np.abs(x - cx), np.abs(z - F - 2.6))
-        v.piedra((d < 1.6) & (y > S) & (y < S + 15))
-        v.labrada((d < 2.1) & ((y == S + 1) | (y == S + 8) | (y == S + 15)))
-        v.labrada((y > S + 15) & (d < 1.5 - (y - S - 16) * 0.22))
+        v.pinta(ojiva(x, y, w, S + 5.5) & capa & (y > S), "air")
+    v.tejado((-8, 8, F + 1, F + 5), S + 10, 1, "z")
     # El túnel del rey: seis de ancho y nueve de alto, con la reja en la fachada.
-    v.pinta((np.abs(x) < 4.2) & (y >= S) & (y < S + 11) & (z > F - 18) & (z < F), "deepslate_bricks")
-    v.pinta((np.abs(x) < 3.1) & (y > S) & (y < S + 10) & (z > F - 17) & (z < F + 1), "air")
-    v.oscura((np.abs(x) < 4) & (y >= S + 10) & (z >= F) & (z < F + 1) & ojiva(x, y, 4, S + 7))
-    v.pinta((np.abs(x) < 4.1) & (y == S) & (z > F - 18) & (z < F + 4), ("polished_deepslate", 3), ("deepslate_tiles", 2))
-    v.pinta((np.abs(x) < 3.1) & (y > S) & (y < S + 10) & (z > F - 18) & (z < F - 17), "black_concrete")
+    v.oscura((ax < 4.2) & (y >= S) & (y < S + 11) & (z > F - 18) & (z < F + 1))
+    v.pinta((ax < 3.1) & (y > S) & (y < S + 10) & (z > F - 17) & (z < F + 1), "air")
+    v.pinta((ax < 4.1) & (y == S) & (z > F - 18) & (z < F + 4), "stone_bricks")
+    v.pinta((ax < 3.1) & (y > S) & (y < S + 10) & (z > F - 18) & (z < F - 17), "black_concrete")
     for q in range(F - 14, F - 2, 4):
         for m in (-4, 3):
             o.pon(m, S + 5, q, "shroomlight")
-    # Los contrafuertes de los lados, rematados en pináculo, con un brasero.
+    # Dos braseros a los lados de la entrada y las puertas del paso de ronda.
     for m in (-1, 1):
-        cx, cz = m * 19, -17
-        d = np.maximum(np.abs(x - cx), np.abs(z - cz))
-        v.piedra((d < 2.6 - np.floor((y - S) / 6) * 0.5) & (y > S) & (y < S + 17))
-        for h in (S + 1, S + 6, S + 12):
-            v.labrada((d < 3 - (h - S) // 6 * 0.5) & (y == h))
-        v.labrada((y >= S + 17) & (d < 1.6 - (y - S - 17) * 0.22))
+        brasero(o, m * 9, -19)
+        v.labrada((m * x > 11) & (m * x < 12) & (np.abs(z + 29.5) < 2) & (y > ADARVE) & (y < ADARVE + 5))
+        v.madera((m * x > 11) & (m * x < 12) & (np.abs(z + 29.5) < 1) & (y > ADARVE) & (y < ADARVE + 4))
+
+
+def garita(o, x, z, y0, y1):
+    """Una torrecilla redonda que vuela de una esquina."""
+    v = o.cerca(x, z, 6, y0 - 5, y1 + 16)
+    d, y = np.hypot(v.X - x, v.Z - z), v.Y
+    v.labrada((d < 0.9 + (y - y0 + 5) * 0.45) & (y >= y0 - 5) & (y < y0))
+    v.piedra((d < 3) & (y >= y0) & (y < y1))
+    v.labrada((d < 3.5) & ((y == y0) | (y == y1 - 1)))
+    for g in CARAS:
+        f, l = v.hacia(g, x, z)
+        v.pinta((f > 2) & (f < 3.4) & (np.abs(l) < 1) & (y > y1 - 6) & (y < y1 - 2), "yellow_stained_glass")
+        v.pinta((f > 1) & (f < 2) & (np.abs(l) < 1) & (y > y1 - 6) & (y < y1 - 2), "shroomlight")
+    v.chapitel(x, z, 4.4, y1, 14)
+    o.pon(x, y1 + 14, z, "lightning_rod[facing=up]")
+
+
+def estandarte(o, x, y, z, cara):
+    """Una colgadura con la corona y las espadas, pegada al muro y por encima de las cabezas. Ocupa dos bloques de ancho. cara: hacia dónde mira."""
+    x, z = math.floor(x), math.floor(z)
+    de_lado = cara in ("north", "south")
+    o.piezas.append(("estandarte", x + (1 if de_lado else 0.5), y - 5.1, z + (0.5 if de_lado else 1), GIRO[cara]))
+
+
+def gargola(o, x, y, z):
+    """Mira al sur, con la espalda en el muro que hay en esa z."""
+    o.piezas.append(("gargola", x, y, z + 2, 0))
+
+
+def brasero(o, x, z):
+    v = o.cerca(x, z, 3, S, S + 6)
+    d, y = np.maximum(np.abs(v.X - x), np.abs(v.Z - z)), v.Y
+    v.pinta((d < 1.6) & (y == S + 1), OBRA.format("piedra"))
+    v.pinta((d < 1.1) & ((y == S + 2) | (y == S + 3)), OBRA.format("hierro"))
+    v.pinta((d < 1.1) & (y == S + 4), "campfire[lit=true]")
+    o.piezas.append(("brasero", x, S + 1, z, 0))
+
+
+def patio(o):
+    """Lo justo para cubrirse, en las cuatro esquinas del empedrado: dos pozos y dos pilas de provisiones. El centro, libre."""
+    for x, z in ((14, 14), (-14, -13)):
+        v = o.cerca(x, z, 4, S - 1, S + 8)
+        a, b, y = np.abs(v.X - x), np.abs(v.Z - z), v.Y
+        d = np.maximum(a, b)
+        v.pinta((d < 2) & (y > S) & (y < S + 3), OBRA.format("piedra"))
+        v.pinta((d < 1) & (y >= S) & (y < S + 2), "water")
+        v.pinta((d < 1) & (y == S + 2), "air")
+        v.pinta((d < 3) & (y >= S + 6) & (y < S + 8) & (d < 3 - (y - S - 6)), OBRA.format("hierro"))
+        o.piezas.append(("pozo", x, S + 1, z, 0 if z < 0 else 180))
+    for x, z in ((14, -13), (-14, 14)):
+        for i, k, h, que in ((-2, -1, 2, "tablas"), (-1, -1, 1, "tablas"), (-2, 0, 1, "tablas"), (0, 0, 2, "oro"), (1, 0, 1, "oro"), (0, 1, 1, "oro"), (1, 1, 1, "crema"), (-1, 0, 1, "crema")):
+            for q in range(h):
+                # El frente de la pieza mira al norte: girada, los bloques giran con ella.
+                a, b = (x + i, z + k) if z > 0 else (x - 1 - i, z - k)
+                o.pon(a, S + 1 + q, b, OBRA.format(que))
+        o.piezas.append(("provisiones", x, S + 1, z + 0.5, 180 if z > 0 else 0))
+    talleres(o)
+    for x, z in ((9, 21), (-9, 21), (21, 9), (21, -9), (-21, 9), (-21, -9)):
+        brasero(o, x, z)
+
+
+def talleres(o):
+    """Cada arco de la muralla es un taller, con su toldo: la gente de la fortaleza ha salido corriendo, pero sus cosas siguen ahí."""
+    v = o.en(-26, 25, -26, 25, S, ADARVE)
+    d, y = octogono(v), v.Y
+    cosas = (("fragua", "hierro"), ("armero", "tablas"), ("fruteria", "tablas"), ("panaderia", "piedra"), ("escribania", "tablas"), ("telas", "crema"))
+    n = 0
+    for mx, mz in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+        for q in (-6.8, 0, 6.8):
+            cual, material = cosas[n % 6]
+            x, z = mx * (26.9 + q) * 0.7071, mz * (26.9 - q) * 0.7071
+            o.piezas.append((cual, x, S + 1, z, math.degrees(math.atan2(mx, -mz))))
+            hondo, ancho = ((v.X - x) * mx + (v.Z - z) * mz) * 0.7071, ((v.X - x) * mx - (v.Z - z) * mz) * 0.7071
+            v.pinta(v.lleno((np.abs(hondo) < 0.75) & (np.abs(ancho) < 2.2) & (y > S) & (y < S + 3) & v.aire()), OBRA.format(material))
+            a, b = (24.6 - 1.2 + q) * 0.7071, (24.6 - 1.2 - q) * 0.7071
+            o.piezas.append(("toldo_rojo" if mx * mz > 0 else "toldo_azul", mx * a, S + 7.2, mz * b, math.degrees(math.atan2(mx, -mz))))
+            n += 1
+
+
+def frutal(o, x, z, alto, rng, hojas="cherry_leaves[persistent=true]", tronco="cherry_log[axis=y]"):
+    """Un árbol de copa redonda, con las ramas dentro."""
+    y = S
+    while y > S - 6 and o.ver(x, y - 1, z) == "air":
+        y -= 1
+    for h in range(alto):
+        o.pon(x, y + h, z, tronco)
+    for cx, cy, cz, r in [(0, alto + 0.6, 0, 2.6)] + [(rng.uniform(-1.8, 1.8), alto - rng.uniform(0, 1.2), rng.uniform(-1.8, 1.8), rng.uniform(1.5, 2.3)) for _ in range(4)]:
+        for i in range(-5, 6):
+            for k in range(-5, 6):
+                for h in range(-4, 5):
+                    d = math.sqrt((i - cx) ** 2 + (k - cz) ** 2 + (h * 1.1) ** 2)
+                    if d < r and rng.random() < 0.95 and o.ver(x + i, y + round(cy) + h, z + k) == "air":
+                        o.pon(x + i, y + round(cy) + h, z + k, hojas)
+
+
+def huerto(o, x0, x1, z0, z1, siembra):
+    """Un bancal cercado, con el agua en medio."""
+    v = o.en(x0, x1, z0, z1, S - 4, S + 3)
+    x, z, y = np.floor(v.X), np.floor(v.Z), v.Y
+    borde = (x == x0) | (x == x1) | (z == z0) | (z == z1)
+    v.pinta(y < S - 1, "dirt")
+    v.pinta(y >= S, "air")
+    v.pinta((y == S - 1) & borde, "coarse_dirt")
+    v.pinta((y == S - 1) & ~borde, "farmland[moisture=7]")
+    v.pinta((y == S) & borde, "spruce_fence")
+    v.pinta((y == S) & ~borde, *[(b, 1) for b in siembra])
+    o.pon((x0 + x1) // 2, S - 1, (z0 + z1) // 2, "water")
+    o.pon((x0 + x1) // 2, S, (z0 + z1) // 2, "air")
+
+
+def hiedra(o):
+    """Enredaderas por manchas, siempre pegadas a un muro. En el patio empiezan altas, para que nadie trepe."""
+    v = o.en(-56, 56, -66, 56, S - 12, S + 34)
+    d, y = octogono(v), v.Y
+    muros = np.isin(v.W, [i for i, b in enumerate(o.paleta) if b in ("stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks", "tuff_bricks", "deepslate_bricks", "andesite", "polished_andesite", "cobblestone", "mossy_cobblestone")])
+    campo = (v.n1 * 0.55 + v.n2 * 0.45) + (v.azar - 0.5) * 0.1 - np.clip((y - S - 14) / 90, 0, 1)
+    sitio_ = v.aire() & (campo > 0.585) & np.where(d < 24.6, y >= S + 7, d > FUERA)
+    puestas = np.zeros(v.W.shape, bool)
+    for eje, paso, cara in ((0, 1, "east"), (0, -1, "west"), (2, 1, "south"), (2, -1, "north")):
+        vecino = np.roll(muros, -paso, eje)
+        aqui = sitio_ & vecino & ~puestas
+        v.pinta(aqui, f"vine[{cara}=true]")
+        puestas |= aqui
+
+
+def flora(o):
+    """Hierba, helechos y flores donde hay tierra, a corros."""
+    tierra = np.isin(o.W, [o.id("grass_block"), o.id("moss_block")])
+    libre = np.zeros(o.W.shape, bool)
+    libre[:, 1:] = tierra[:, :-1] & (o.W[:, 1:] == 0)
+    x, z = np.mgrid[-M:M, -M:M] + 0.5
+    corro, color = plano(11, 41)[:, None, :], plano(19, 42)[:, None, :]
+    lejos = np.hypot(x, z)[:, None, :]
+    azar = np.random.default_rng(43).random(o.W.shape)
+    cual = np.random.default_rng(44).random(o.W.shape)
+    denso = np.where(lejos < 58, 0.34, 0.2) + (corro - 0.5) * 0.5
+    pon = lambda m, b: o.W.__setitem__(m & libre & (azar < denso), o.id(b))
+    pon(cual < 2, "short_grass")
+    pon(cual < 0.16, "fern")
+    flor = corro > 0.52
+    for i, b in enumerate(("poppy", "oxeye_daisy", "cornflower", "dandelion", "allium")):
+        pon(flor & (color > 0.3 + i * 0.09) & (color <= 0.39 + i * 0.09) & (cual > 0.55), b)
+    pon((cual > 0.965) & (lejos > 34), "bush")
+    pon((cual > 0.94) & (cual <= 0.965) & (lejos > 34), "firefly_bush")
+
+
+def contramuralla(o):
+    """La segunda muralla, más baja, con su camino por dentro y su puerta al puente."""
+    v = o.en(-54, 53, -54, 53, S - 16, S + 9)
+    d, y = octogono(v), v.Y
+    lado, _ = a_lo_largo(v)
+    fuera, dentro, alto = 48, 45.4, S + 5
+    casa = (np.abs(v.X) < 10) & (v.Z < 0)
+    v.piedra((d >= dentro) & (d < fuera + np.clip((S - y) * 0.12, 0, 2)) & (y >= S - 14) & (y < alto) & ~casa)
+    v.pinta((d >= dentro) & (d < fuera - 1) & (y == alto - 1) & ~casa, ("stone_bricks", 2), ("andesite", 1))
+    v.labrada((d >= fuera) & (d < fuera + 0.8) & (y == alto - 1) & ~casa)
+    v.piedra((d >= fuera - 1) & (d < fuera) & (y == alto) & ~casa)
+    v.piedra((d >= fuera - 1) & (d < fuera) & (y > alto) & (y < alto + 2) & (np.floor(lado + 0.5) % 4 < 2) & ~casa)
+    # El camino que la recorre, y el que baja de cada puerta.
+    tierra = (y == S - 1) & (d > FUERA + 2)
+    v.pinta(tierra & (d > 38) & (d < 42) & ~casa, ("gravel", 5), ("cobblestone", 1))
+    v.pinta(tierra & (d < 42) & ((np.abs(v.X) < 3) & (v.Z > 0) | (np.abs(v.Z) < 3)), ("gravel", 5), ("cobblestone", 1))
+    v.pinta(tierra & (d < 50) & (np.abs(v.X) < 3) & (v.Z > 0), ("cobblestone", 1), ("stone_bricks", 2))
+    # Cobertizos contra el muro, en los lados este y oeste.
     for m in (-1, 1):
-        torre(o, m * 12.5, -27, 4.6, 36, 17)
-        nave(o, m * 20.5, -38, 6.5, 4.5, 19, 1.5, "x", paso=5, pie=S - 8)
-
-
-def garitas(o):
-    """Torrecillas que vuelan del muro por fuera: rompen la línea de las almenas."""
-    for g in (24, 66 + 14, 112, 160, 200):
-        if g == 80:
-            continue
-        x, z = sitio(g, FUERA + 1.2)
-        v = o.cerca(x, z, 5, S, ADARVE + 24)
-        d, y = np.hypot(v.X - x, v.Z - z), v.Y
-        v.piedra((d < np.clip((y - ADARVE + 6) * 0.5, 0, 2.6)) & (y < ADARVE + 7), False)
-        v.labrada((d < 3.1) & ((y == ADARVE) | (y == ADARVE + 6)))
-        v.pinta((d < 1.6) & (y > ADARVE + 1) & (y < ADARVE + 6), "shroomlight")
-        for q in range(4):
-            f, l = v.hacia(g + 90 * q, x, z)
-            v.pinta((np.abs(l) < 0.6) & (f > 1.5) & (y > ADARVE + 2) & (y < ADARVE + 5) & (d < 2.7), "orange_stained_glass")
-        v.cono(x, z, 3.5, ADARVE + 7, 9)
-
-
-def casa(o, x, z, y0, medio, largo, alto, eje, ruina):
-    """Una casa de la aldea: zócalo de piedra, entramado de madera y tejado empinado."""
-    v = o.cerca(x, z, largo + 4, y0 - 5, y0 + 22)
-    a, l = (v.X - x, v.Z - z) if eje == "x" else (v.Z - z, v.X - x)
-    y = v.Y
-    tope = y0 + alto if not ruina else y0 + 2 + (v.n1 - 0.3) * 12
-    caja = v.lleno((np.abs(a) < largo) & (np.abs(l) < medio) & (y >= y0 - 5) & (y < np.minimum(tope, y0 + alto)))
-    pared = caja & ((np.abs(a) > largo - 1.1) | (np.abs(l) > medio - 1.1))
-    v.piedra(caja & (y < y0))
-    v.pinta(caja & ~pared & (y >= y0), "air")
-    v.pinta(pared & (y >= y0), ("white_terracotta", 1), ("calcite", 2), ("mushroom_stem", 2))
-    v.piedra(pared & (y >= y0) & (y < y0 + 2))
-    poste = (np.floor(a + largo) % 3 == 0) & (np.abs(l) > medio - 1.1) | (np.abs(l) < 0.6) | (np.abs(a) > largo - 1.1) & (np.abs(l) > medio - 1.1) | (y == y0 + alto - 1) | (y == y0 + 2)
-    v.madera(pared & (y >= y0 + 2) & poste)
-    if ruina:
-        return
-    hueco = pared & (np.floor(a + largo) % 3 == 1) & (y == y0 + 3) & (np.abs(l) > medio - 1.1)
-    v.pinta(hueco, "yellow_stained_glass")
-    v.pinta(caja & ~pared & (y == y0 + 3) & (np.abs(l) > medio - 2.1), "shroomlight")
-    v.pinta((np.abs(a) < largo) & (np.abs(a) > largo - 1.1) & (y >= y0 + alto) & (y < y0 + alto + (medio - np.abs(l)) * 1.3), "spruce_planks")
-    tejado(v, v.lleno(np.abs(a) < largo + 0.9), l, medio, y0 + alto, 1.3)
-
-
-def aldea(o):
-    for x, z, medio, largo, alto, eje, ruina in ((20, 45, 3.5, 5, 5, "x", True), (31, 41, 3.5, 5.5, 5, "z", False), (22, 56, 3.5, 5, 6, "x", False), (36, 53, 3, 4.5, 5, "z", True), (31, 60, 3, 4, 5, "x", False)):
-        casa(o, x, z, S - 8, medio, largo, alto, eje, ruina)
-    v = o.cerca(27, 49, 4, S - 9, S)  # el pozo
-    d = np.hypot(v.X - 27, v.Z - 49)
-    v.piedra((d < 2.2) & (d > 1) & (v.Y >= S - 8) & (v.Y < S - 6))
-    for m in (-1.6, 1.6):
-        for h in range(3):
-            o.pon(27 + m, S - 6 + h, 49, "spruce_fence")
-    v.teja((np.abs(v.X - 27) < 2.6) & (np.abs(v.Z - 49) < 2) & (v.Y == S - 3))
+        x = m * v.X
+        for z0, z1 in ((-15, -5), (5, 15)):
+            w = (v.Z > z0) & (v.Z < z1)
+            for k in range(3):
+                v.peldano(w & (x > 42 + k) & (x < 43 + k) & (y == S + 3 + k), "deepslate_tile", "east" if m > 0 else "west")
+            for q in range(z0, z1, 3):
+                v.pinta((v.Z > q) & (v.Z < q + 1) & (x > 43) & (x < 44) & (y >= S) & (y < S + 4), "stripped_dark_oak_log")
+            v.pinta((v.Z > z0 + 1) & (v.Z < z1 - 1) & (x > 44) & (x < 45.4) & (y == S) & (np.floor(v.Z) % 4 < 2), "hay_block[axis=y]")
+    for x, z in ((47, 20), (47, -20), (-47, 20), (-47, -20), (20, 47), (-20, 47), (20, -47), (-20, -47)):
+        torre(o, x, z, 3, 14, pie=S - 16)
+    rng = np.random.default_rng(12)
+    for mx in (-1, 1):
+        for mz in (-1, 1):
+            for q in (-10, -3, 4, 11):
+                frutal(o, math.floor(mx * (43.4 + q) * 0.7071), math.floor(mz * (43.4 - q) * 0.7071), int(rng.integers(4, 7)), rng)
+    huerto(o, 8, 15, 41, 44, ("wheat[age=7]", "wheat[age=6]", "carrots[age=7]"))
+    huerto(o, -16, -9, 41, 44, ("beetroots[age=3]", "potatoes[age=7]", "carrots[age=7]"))
+    # La puerta del puente.
+    v = o.en(-10, 9, 40, 54, S - 14, S + 30)
+    x, z, y = np.abs(v.X), v.Z, v.Y
+    cuerpo = v.lleno((x < 7) & (z > 43) & (z < 51) & (y >= S - 14) & (y < S + 13))
+    v.piedra(cuerpo)
+    v.oscura(cuerpo & (y >= S) & (y < S + 3) & ((x > 6) | (z < 44) | (z > 50)))
+    v.labrada(cuerpo & (x > 6) & ((z < 44) | (z > 50)) & (y >= S + 3) & (np.floor((y - S) / 2) % 2 == 0))
+    v.labrada(cuerpo & np.asarray(np.hypot(v.X, np.maximum(0, y - S - 3.5)) < 4) & (y >= S))
+    v.pinta(cuerpo & (np.hypot(v.X, np.maximum(0, y - S - 3.5)) < 3) & (y >= S), "air")
+    v.oscura(cuerpo & (z > 44) & (z < 50) & (np.hypot(v.X, np.maximum(0, y - S - 3.5)) < 4) & (np.hypot(v.X, np.maximum(0, y - S - 3.5)) >= 3) & (y >= S))
+    v.piedra(cuerpo & (x < 3) & (y == S - 1))
+    ventana(v, z - 43, v.X, S + 9, 3, 270)
+    ventana(v, 51 - z, v.X, S + 9, 3, 90)
+    v.cornisa((-7, 7, 43, 51), S + 12)
+    v.tejado((-8, 8, 42, 52), S + 13)
 
 
 def puente(o):
-    """Del portón del sur al otro lado del valle: arcos altos, el del medio hundido, y una barbacana al final."""
-    v = o.en(-14, 13, 34, 104, 0, S + 34)
-    x, z, y = v.X, v.Z, v.Y
-    t = (z - 40) % 11 - 5.5
-    hueco = ojiva(t, y, 3.9, S - 14) & (y < S - 3)
-    tramo = (z > 35) & (z < 82)
-    cuerpo = v.lleno(tramo & (np.abs(x) < 3.4) & (y >= 1) & (y < S) & ~hueco)
-    roto = (np.abs(z - 62 + (v.n1 - 0.5) * 6) < 3.6 + (y - S) * 0.12) & (y > 9)
-    v.piedra(superficie(cuerpo) & ~roto)
-    v.pinta(cuerpo & ~superficie(cuerpo) & ~roto & (np.abs(z - 62) < 6), ("cobblestone", 2), ("stone", 1))
-    pila = v.lleno(tramo & (np.abs(np.abs(t) - 5.5) < 1.8) & (np.abs(x) < 4.8 - np.maximum(0, y - 12) * 0.12) & (y >= 1) & (y < S - 5))
-    v.piedra(pila & ~roto)
-    v.labrada(tramo & (np.abs(x) < 3.9) & (np.abs(x) > 3) & (y == S - 1) & ~roto)
-    v.pinta(tramo & (np.abs(x) < 3.2) & (y == S - 1) & ~roto, ("cobblestone", 3), ("stone_bricks", 2), ("gravel", 1), ("mossy_cobblestone", 1))
-    v.piedra(tramo & (np.abs(x) < 3.9) & (np.abs(x) > 3) & (y >= S) & ((y < S + 1) | (np.floor(z / 2) % 3 == 0) & (y < S + 2)) & ~roto, False)
-    v.madera(v.lleno((np.abs(z - 62) < 6) & (np.abs(x) < 1.6) & (y == S - 1)) & v.aire() & (v.azar < 0.85))
-    for k in (40, 51, 73):  # faroles
+    """Entero, de la puerta de la contramuralla a la aldea: cuatro arcos iguales."""
+    v = o.en(-8, 7, 48, 88, 0, S + 4)
+    x, z, y = np.abs(v.X), v.Z, v.Y
+    t = (z - 51) % 9 - 4.5
+    tramo = (z > 50) & (z < 87)
+    hueco = ojiva(t, y, 3, S - 12) & (y < S - 3)
+    cuerpo = v.lleno(tramo & (x < 4) & (y >= 1) & (y < S) & ~hueco)
+    v.piedra(superficie(cuerpo))
+    v.piedra(tramo & (np.abs(t) > 3) & (x < 5) & (y >= 1) & (y < S - 4))
+    v.oscura(tramo & (np.abs(t) > 3) & (x < 6) & (y >= 1) & (y < AGUA + 4))
+    v.labrada(cuerpo & (x > 3) & ojiva(t, y, 4, S - 12) & (y >= S - 12))
+    v.labrada(tramo & (x > 3) & (x < 5) & (y == S - 1))
+    v.pinta(tramo & (x < 3) & (y == S - 1), ("cobblestone", 1), ("stone_bricks", 2))
+    v.piedra(tramo & (x > 3) & (x < 4) & (y == S))
+    v.pinta(tramo & (x > 3) & (x < 4) & (y == S + 1) & (np.abs(t) < 4), "stone_brick_slab[type=bottom]")
+    v.labrada(tramo & (x > 3) & (x < 4) & (y == S + 1) & (np.abs(t) > 4))
+    for q in range(51, 88, 9):
         for m in (-4, 3):
-            o.pon(m, S + 1, k, "polished_blackstone_wall")
-            o.pon(m, S + 2, k, "lantern[hanging=false]")
-    # La barbacana.
-    for m in (-1, 1):
-        torre(o, m * 7.5, 87, 3.6, 13 if m > 0 else 16, 11, rota=m > 0, pie=S - 12)
-    muro = v.lleno((np.abs(x) < 7) & (np.abs(z - 87) < 1.9) & (y >= S - 6) & (y < S + 11))
-    v.piedra(muro)
-    v.labrada(muro & ojiva(x, y, 4.1, S + 4) & (y >= S))
-    v.pinta(muro & ojiva(x, y, 3.1, S + 4) & (y >= S), "air")
-    v.piedra((np.abs(x) < 7) & (np.abs(z - 87) < 2.6) & (y >= S + 11) & (y < S + 13) & ((y < S + 12) | (np.floor(x / 2) % 2 == 0)) & (np.abs(z - 87) > 1.4), False)
+            o.pon(m, S + 2, q, "lantern[hanging=false]")
 
 
 def acueducto(o):
-    """Traía el agua de la montaña del oeste: dos órdenes de arcos, rotos por el medio."""
-    v = o.en(-112, -36, -20, -8, 0, S + 14)
-    x, z, y = v.X, v.Z + 14, v.Y
-    t = (x + 200) % 12 - 6
-    alto = S + 9
-    cuerpo = (np.abs(z) < 2) & (y >= 1) & (y < alto)
-    arcos = ojiva(t, y, 4.2, S - 14) & (y < S - 6) | ojiva(t, y, 4.2, S + 1) & (y > S - 5) & (y < S + 8)
-    roto = (np.abs(x + 72 + (v.n1 - 0.5) * 8) < 5 + (y - 14) * 0.24) & (y > 12 + (v.n2 - 0.5) * 8)
-    m = v.lleno(cuerpo & ~arcos & ~roto)
+    """Trae el agua de la montaña del oeste a la torre de la contramuralla: dos órdenes de arcos, enteros."""
+    v = o.en(-112, -50, -24, -15, 0, S + 6)
+    x, z, y = v.X, np.abs(v.Z + 20), v.Y
+    t = (x + 50) % 10 - 5
+    alto = S + 3
+    arcos = ojiva(t, y, 3.2, S - 17) & (y < S - 10) | ojiva(t, y, 3.2, S - 4) & (y > S - 9) & (y < alto - 2)
+    m = v.lleno((z < 2) & (y >= 1) & (y < alto) & ~arcos)
+    roca = v.lleno(np.isin(v.W, [o.id(b) for b in ("stone", "andesite", "tuff", "deepslate", "cobbled_deepslate")]))
     v.piedra(superficie(m))
-    v.piedra((np.abs(np.abs(t) - 6) < 1.7) & (np.abs(z) < 3) & (y >= 1) & (y < S - 5) & ~roto)
-    v.labrada((np.abs(z) < 2.7) & ((y == S - 5) | (y == alto - 1)) & ~roto)
-    v.pinta((np.abs(z) < 1) & (y == alto - 1) & ~roto, ("moss_block", 2), ("mossy_cobblestone", 1))
+    v.piedra((np.abs(t) > 3.4) & (z < 3) & (y >= 1) & (y < S - 9))
+    v.labrada((z < 3) & ((y == S - 9) | (y == alto - 1)))
+    v.pinta((z < 1) & (y == alto - 1), "water")
+    v.piedra((z < 2) & (z > 1) & (y == alto))
 
 
-def verdor(o):
-    """Hiedra que baja por los muros."""
-    rng = np.random.default_rng(9)
-    hoja = lambda: "oak_leaves[persistent=true]" if rng.random() < 0.6 else "azalea_leaves[persistent=true]"
-    for r, y0, n in ((23.8, ADARVE - 1, 38), (FUERA + 1.6, ADARVE - 3, 60)):
-        for _ in range(n):
-            g, y = rng.uniform(0, 360), y0 - rng.integers(0, 3)
-            if min(abs((g - q + 180) % 360 - 180) for q in PUERTAS) < 19 or abs(g - 270) < 38 or 48 < g < 76:
-                continue
-            for h in range(int(rng.integers(3, 10))):
-                x, z = sitio(g + rng.uniform(-1.6, 1.6), r)
-                if o.ver(x, y - h, z) == "air":
-                    o.pon(x, y - h, z, hoja())
+def casa(o, x, z, medio, largo, eje, muros="calcite", teja="spruce"):
+    """Una casa de la aldea: bajo de piedra, piso de entramado y tejado empinado, igual en todas."""
+    v = o.cerca(x, z, largo + 3, S - 4, S + 22)
+    a, l = (v.X - x, v.Z - z) if eje == "x" else (v.Z - z, v.X - x)
+    y, A, L = v.Y, np.abs(a), np.abs(l)
+    caja = v.lleno((A < largo) & (L < medio) & (y >= S - 3) & (y < S + 6))
+    muro = caja & ((A > largo - 1) | (L > medio - 1))
+    v.pinta(caja, "air")
+    v.piedra(caja & (y < S))
+    v.piedra(muro & (y >= S) & (y < S + 3))
+    v.pinta(muro & (y >= S + 3), muros)
+    v.pinta(muro & (y >= S + 3) & ((y == S + 3) | (y == S + 5) | (A > largo - 1) & (L > medio - 1) | (np.floor(a) % 3 == 0) & (L > medio - 1)), "stripped_dark_oak_wood")
+    v.pinta(muro & (y == S + 4) & (np.floor(a) % 3 == 1) & (L > medio - 1), "yellow_stained_glass")
+    v.pinta(caja & ~muro & (y == S + 4) & (np.floor(a) % 3 == 1) & (L > medio - 2), "shroomlight")
+    hastial = v.lleno((A < largo) & (A > largo - 1) & (y >= S + 6) & (y < S + 6 + (medio - L) * 2))
+    v.pinta(hastial, "dark_oak_planks")
+    v.pinta(muro & (A < 1) & (y >= S) & (y < S + 2) & (L > medio - 1), "dark_oak_planks")
+    q = (x - largo - 1, x + largo + 1, z - medio - 1, z + medio + 1) if eje == "x" else (x - medio - 1, x + medio + 1, z - largo - 1, z + largo + 1)
+    v.tejado(q, S + 5, 2, eje, teja)
+    v.pinta((y == S + 2) & (L > medio) & (L < medio + 1) & (A < largo - 1) & (np.floor(a) % 3 == 1), ("potted_red_tulip", 1), ("potted_azalea_bush", 1), ("potted_dandelion", 1))
+    v.pinta((y == S + 1) & (L > medio) & (L < medio + 1) & (A < largo - 1) & (np.floor(a) % 3 == 1), "spruce_slab[type=top]")
+    chimenea(o, *((x + 1, z - 3) if eje == "x" else (x - 3, z + 1)), S + 6, S + 16)
 
 
-def trastos(o):
-    """Lo que ha quedado de otras batallas. Da cobertura en el borde y deja libre el centro."""
-    # Restos de un claustro: dos arcos en pie y columnas partidas.
-    v = o.en(-27, 27, -27, 27, S, S + 20)
-    y = v.Y
-    for g in (20, 200):
-        x, z = sitio(g, 20)
-        f, l = v.hacia(g, x, z)
-        m = v.lleno((np.abs(f) < 1.1) & (np.abs(l) < 4.6) & (y > S) & (y < S + 11 + (v.n2 - 0.5) * 5) & ~ojiva(l, y, 2.6, S + 5))
-        v.piedra(m)
-        v.labrada(m & ojiva(l, y, 3.5, S + 5) & (y > S + 4))
-        v.labrada((np.abs(f) < 1.7) & (np.abs(np.abs(l) - 3.6) < 1.6) & (y == S + 1))
-    for g, h in ((48, 4), (118, 7), (146, 3), (338, 8)):
-        x, z = sitio(g, 20.5)
-        d, c = np.maximum(np.abs(v.X - x), np.abs(v.Z - z)), np.hypot(v.X - x, v.Z - z)
-        v.labrada((d < 1.9) & (y == S + 1))
-        v.piedra((c < 1.5) & (y > S + 1) & (y < S + 1 + h + (v.n2 - 0.5) * 4))
-        if h > 7:
-            v.labrada((d < 1.9) & (y >= S + 1 + h) & (y < S + 3 + h))
-        else:  # el trozo que falta, tumbado al lado
-            a = math.radians(g + 78)
-            v.viga((x + 2.6 * math.cos(a), S + 1.6, z + 2.6 * math.sin(a)), (x + 6 * math.cos(a), S + 1.6, z + 6 * math.sin(a)), 1.4, ("stone_bricks", 3), ("cracked_stone_bricks", 2), ("mossy_stone_bricks", 1))
-    # Lienzos de tapia, derruidos: sirven de parapeto.
-    for g, n in ((36, 4), (165, 4.5), (78, 3), (195, 3.5)):
-        x, z = sitio(g, 16.5)
-        f, l = v.hacia(g, x, z)
-        m = v.lleno((np.abs(f) < 1) & (np.abs(l) < n) & (y > S) & (y < S + 1.4 + (v.n1 - 0.3) * 5 - np.abs(l) * 0.35))
-        v.piedra(m)
-        v.piedra((np.hypot(f - 1.6, l - n + 1) < 1.3) & (y == S + 1))
-    # Una catapulta a medio desmontar, al suroeste.
-    cx, cz = sitio(128, 21)
-    for m in (-2, 2):
-        for k in range(-4, 5):
-            o.pon(cx + k, S + 2, cz + m, "stripped_oak_wood")
-        for h in range(3, 8):
-            o.pon(cx + 0.5 + (h - 7) * 0.5, S + h, cz + m, "stripped_dark_oak_wood")
-            o.pon(cx + 0.5 - (h - 7) * 0.5, S + h, cz + m, "stripped_dark_oak_wood")
-        for r in (-3, 3):
-            for q in range(12):
-                b = q * math.pi / 6
-                o.pon(cx + r + 1.5 * math.cos(b), S + 2.4 + 1.5 * math.sin(b), cz + m * 1.5, "dark_oak_planks")
-            o.pon(cx + r, S + 2, cz + m * 1.5, "iron_block")
-    for k in range(-2, 3):
-        o.pon(cx + 0.5, S + 7, cz + k, "iron_block" if abs(k) == 2 else "dark_oak_planks")
-    for k in range(12):
-        o.pon(cx - 3 + k * 0.72, S + 3 + k * 0.68, cz, "stripped_oak_wood")
-    v.pinta((((v.X - cx - 6.6) / 1.7) ** 2 + ((y - S - 11.4) / 1.3) ** 2 + ((v.Z - cz) / 1.7) ** 2) < 1, "dark_oak_planks")
-    v.pinta((((v.X - cx - 6.6)) ** 2 + ((y - S - 12.4)) ** 2 + ((v.Z - cz)) ** 2) < 1.5, ("cobblestone", 1), ("magma_block", 1))
-    # Provisiones, armas y lumbre.
-    for g, r, cosas in (
-        (12, 22.4, ((0, 1, 0, "barrel[facing=up]"), (1, 1, 0, "barrel[facing=up]"), (0, 2, 0, "barrel[facing=up]"), (0, 1, 1, "hay_block[axis=y]"), (1, 1, 1, "spruce_slab[type=bottom]"))),
-        (105, 22.6, ((0, 1, 0, "hay_block[axis=x]"), (1, 1, 0, "hay_block[axis=x]"), (0, 2, 0, "hay_block[axis=z]"), (-1, 1, 0, "barrel[facing=up]"))),
-        (168, 22.4, ((0, 1, 0, "smithing_table"), (0, 1, 1, "anvil[facing=east]"), (0, 1, -1, "grindstone[face=floor,facing=east]"), (-1, 1, 1, "barrel[facing=up]"))),
-        (345, 22.4, ((0, 1, 0, "hay_block[axis=x]"), (0, 2, 0, "hay_block[axis=y]"), (0, 1, 1, "spruce_fence"), (0, 1, -1, "spruce_fence"))),
-        (195, 24, ((0, 1, 0, "bone_block[axis=x]"), (0, 1, 1, "skeleton_skull[rotation=6]"), (1, 1, 0, "bone_block[axis=z]"), (1, 2, 0, "skeleton_skull[rotation=11]"))),
-    ):
-        x, z = sitio(g, r)
-        for a, b, c, que in cosas:
-            o.pon(math.floor(x) + a, S + b, math.floor(z) + c, que)
-    for g in (30, 60, 120, 150, 210, 330):
-        x, z = sitio(g, 24.2)
-        for h, que in ((1, "polished_blackstone"), (2, "polished_blackstone_wall"), (3, "polished_blackstone"), (4, "campfire[lit=true]")):
-            o.pon(x, S + h, z, que)
-    # Faroles por la vía del rey.
-    for z in (-11, -15, -19):
-        for m in (-1, 1):
-            for h, que in ((1, "polished_deepslate"), (2, "polished_deepslate_wall"), (3, "polished_deepslate_wall"), (4, "lantern[hanging=false]")):
-                o.pon(m * 5 - 0.5, S + h, z, que)
+def aldea(o):
+    """A los dos lados del camino, donde acaba el puente."""
+    v = o.en(-6, 5, 85, 111, S - 3, S + 8)
+    x, y = np.abs(v.X), v.Y
+    libre = (v.Z > 87) & (x < 6)
+    v.pinta(libre & (y >= S), "air")
+    v.pinta(libre & (y < S - 1), "stone")
+    v.pinta(libre & (y == S - 1), "grass_block")
+    v.pinta(libre & (y == S - 1) & (x < 2.6 + (v.n2 - 0.5) * 1.2), ("gravel", 5), ("cobblestone", 1))
+    for x, z, eje in ((10, 90, "z"), (-10, 90, "z"), (10, 104, "z"), (-10, 104, "z")):
+        casa(o, x, z, 4, 5, eje, "calcite" if x * (z - 97) < 0 else "smooth_sandstone", "spruce" if x * (z - 97) < 0 else "dark_oak")
+    huerto(o, 16, 21, 86, 94, ("wheat[age=7]", "wheat[age=6]"))
+    huerto(o, -22, -17, 86, 94, ("pumpkin", "potatoes[age=7]", "carrots[age=7]", "potatoes[age=7]"))
+    for m in (-1, 1):  # dos puestos de mercado, entre las casas
+        v = o.en(-10, 9, 94, 100, S, S + 6)
+        x, z, y = v.X * m, v.Z, v.Y
+        dentro = (x > 5) & (x < 9) & (z > 95) & (z < 99)
+        v.pinta(dentro & (y < S + 3) & ((x < 6) | (x > 8)) & ((z < 96) | (z > 98)), "spruce_fence")
+        franja = np.floor(z) % 2 == 0
+        v.pinta(dentro & (y == S + 3) & franja, "white_wool")
+        v.pinta(dentro & (y == S + 3) & ~franja, "red_wool" if m > 0 else "blue_wool")
+        v.pinta(dentro & (y == S) & (x < 6) & (z > 96) & (z < 98), "barrel[facing=up]")
+        v.pinta(dentro & (y == S) & (x > 7), ("pumpkin", 1), ("melon", 1), ("hay_block[axis=y]", 1))
+        v.pinta(dentro & (y == S + 1) & (x < 6) & (z > 96) & (z < 98), ("potted_red_tulip", 1), ("lantern[hanging=false]", 1))
+    rng = np.random.default_rng(5)
+    for x, z in ((15, 98), (-15, 99), (8, 115), (-8, 116)):
+        frutal(o, x, z, 5, rng)
+    for m in (-1, 1):
+        for z in (87, 97, 107):
+            x = m * 4
+            for h in range(3):
+                o.pon(x, S + h, z, "dark_oak_fence")
+            o.pon(x, S + 3, z, "lantern[hanging=false]")
+
+
+def escaleras(e):
+    """Las esquinas de los tejados y las cornisas: las mismas reglas que aplica el juego al colocarlas."""
+    giro = ("north", "east", "south", "west")
+    paso = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
+    datos = {i: (b.split("facing=")[1].split(",")[0], "top" if "half=top" in b else "bottom") for i, b in enumerate(e.paleta) if "_stairs[" in b}
+    W = e.W.copy()
+    mira = lambda x, y, z: datos.get(int(W[x, y, z])) if 0 <= x < 2 * M and 0 <= z < 2 * M else None
+    for x, y, z in np.argwhere(np.isin(W, list(datos))):
+        cara, mitad = mira(x, y, z)
+        n = giro.index(cara)
+        izquierda, contra = giro[n - 1], giro[(n + 2) % 4]
+
+        def vecino(d):
+            return mira(x + paso[d][0], y, z + paso[d][1])
+
+        def libre(d):
+            return vecino(d) != (cara, mitad)
+
+        forma = "straight"
+        a, b = vecino(cara), vecino(contra)
+        if a and a[1] == mitad and giro.index(a[0]) % 2 != n % 2 and libre(giro[(giro.index(a[0]) + 2) % 4]):
+            forma = "outer_left" if a[0] == izquierda else "outer_right"
+        elif b and b[1] == mitad and giro.index(b[0]) % 2 != n % 2 and libre(b[0]):
+            forma = "inner_left" if b[0] == izquierda else "inner_right"
+        if forma != "straight":
+            e.W[x, y, z] = e.id(e.paleta[W[x, y, z]][:-1] + f",shape={forma}]")
+
+
+def sostener(e):
+    """La grava y la arena caen si debajo no hay nada: el terreno es hueco por dentro."""
+    caen = np.isin(e.W, [e.id(b) for b in ("gravel", "sand")])
+    vacio = np.zeros(e.W.shape, bool)
+    vacio[:, :-1] = caen[:, 1:] & (e.W[:, :-1] == e.id("air"))
+    e.W[vacio] = e.id("stone")
 
 
 def unir(e):
@@ -925,7 +1018,7 @@ def unir(e):
 
     def macizo(b):
         n = b.split("[")[0]
-        return not any(q in n for q in ("air", "barrier", "slab", "torch", "lantern", "chain", "skull", "campfire", "leaves", "dripstone", "lava", "anvil", "grindstone", "_wall", "fence", "bars")) or n == "barrier"
+        return not any(q in n for q in ("air", "barrier", "slab", "torch", "lantern", "chain", "skull", "campfire", "leaves", "dripstone", "lava", "anvil", "grindstone", "_wall", "fence", "bars", "stairs", "vine", "grass", "fern", "potted", "bush", "carpet", "cake", "candle")) or n == "barrier"
 
     clases = {i: clase(b) for i, b in enumerate(e.paleta) if clase(b)}
     for x, y, z in np.argwhere(np.isin(e.W, list(clases))):
@@ -946,28 +1039,28 @@ def fortaleza():
     o = Lienzo(77)
     terreno(o)
     cascada(o)
+    bosque(o)
     puente(o)
     acueducto(o)
-    nave(o, 47, -4, 12.5, 6.5, 14, 1.5, "z")
-    nave(o, -47, 13, 12.5, 6, 15, 1.4, "z", ruina=True)
     aldea(o)
-    bosque(o)
-    suelo(o)
+    contramuralla(o)
     muralla(o)
-    garitas(o)
-    boquete(o)
-    torre(o, 27.1, 24.4, 5.2, 29, 18, campanas=True)
-    torre(o, -27.1, 24.4, 5.2, 27, rota=True)
-    for m in (-1, 1):
-        torre(o, m * 27.6, -24.8, 5.2, 34, 19)
+    suelo(o)
+    for x, z in ((34, 14), (34, -14), (-34, 14), (-34, -14), (14, 34), (-14, 34)):
+        torre(o, x, z, 4, 24)
+    for x in (-15, 15):
+        torre(o, x, -34, 5, 34, bandera=True)
     homenaje(o)
     rejas = [None] + [puerta(o, g) for g in PUERTAS]
-    trastos(o)
-    verdor(o)
+    patio(o)
     rejas[0] = [[x, y, F] for x in range(-3, 3) for y in range(S + 1, S + 10)]
     for q in rejas:
         for x, y, z in q:
             o.pon(x, y, z, "iron_bars")
+    hiedra(o)
+    flora(o)
+    sostener(o)
+    escaleras(o)
     unir(o)
     o.rejas = rejas
     return o, S, 13

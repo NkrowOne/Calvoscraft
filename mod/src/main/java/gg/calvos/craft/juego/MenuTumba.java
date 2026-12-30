@@ -393,7 +393,7 @@ public final class MenuTumba extends Botonera {
 	/** Junto a ella se puede hacer sitio en el inventario sin cerrar. */
 	@Override
 	protected boolean libre(int hueco, ContainerInput tipo) {
-		return this.cerca && (hueco >= HUECOS && (tipo == ContainerInput.PICKUP || tipo == ContainerInput.SWAP || tipo == ContainerInput.THROW) || hueco == -999 && tipo == ContainerInput.PICKUP);
+		return this.cerca && hueco >= HUECOS && (tipo == ContainerInput.PICKUP || tipo == ContainerInput.SWAP || tipo == ContainerInput.THROW);
 	}
 
 	@Override
