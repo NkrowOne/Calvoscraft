@@ -368,7 +368,7 @@ public final class Juegos {
 			nota(j);
 		} else {
 			entrar(j, false, 0, 1);
-			titulo(j, "", "&fMiras desde la grada. &eLanza tomates", 5, 50, 15);
+			titulo(j, "", "&fVuela para ver mejor. &eLanza tomates", 5, 50, 15);
 		}
 	}
 
@@ -440,12 +440,41 @@ public final class Juegos {
 		p.j.resetFallDistance();
 	}
 
-	/** A la grada, con tomates. */
+	/** A mirar: volando sobre el escenario y con tomates. */
 	private static void mirar(Jugador p) {
 		p.j.getInventory().clearContent();
 		p.j.removeAllEffects();
 		tomates(p.j);
-		llevar(p, partida.grada());
+		asomar(p);
+	}
+
+	/** Se vuela porque desde un sitio fijo siempre hay algo delante: el peto de la muralla, el borde de la sartén o el propio suelo. */
+	private static void asomar(Jugador p) {
+		llevar(p, partida.mirador());
+		p.j.getAbilities().mayfly = true;
+		p.j.getAbilities().flying = true;
+		p.j.onUpdateAbilities();
+	}
+
+	/** Deja de volar, salvo que su modo de juego lo permita. */
+	private static void posar(ServerPlayer j) {
+		j.gameMode.getGameModeForPlayer().updatePlayerAbilities(j.getAbilities());
+		if (!j.getAbilities().mayfly) {
+			j.getAbilities().flying = false;
+		}
+		j.onUpdateAbilities();
+	}
+
+	/** Que quien mira no se meta entre los que juegan ni se vaya lejos. */
+	private static void sujetar(Jugador p) {
+		double falta = partida.minima(p.j) - p.j.getY();
+		if (falta > 4 || partida.lejos(p.j) > 40 || p.j.getY() > partida.suelo + 40) {
+			asomar(p);
+		} else if (falta > 0) {
+			Vec3 v = p.j.getDeltaMovement();
+			p.j.setDeltaMovement(v.x, 0.4, v.z);
+			p.j.connection.send(new ClientboundSetEntityMotionPacket(p.j));
+		}
 	}
 
 	private static void tomates(ServerPlayer j) {
@@ -463,6 +492,7 @@ public final class Juegos {
 		j.inventoryMenu.setCarried(ItemStack.EMPTY);
 		j.getInventory().clearContent();
 		antes.devolver(j);
+		posar(j);
 		j.inventoryMenu.sendAllDataToRemote();
 	}
 
@@ -548,7 +578,7 @@ public final class Juegos {
 		}
 	}
 
-	/** Uno que estaba en la grada vuelve a jugar. @return si sigue aquí */
+	/** Uno que estaba mirando vuelve a jugar. @return si sigue aquí */
 	static boolean volver(Jugador p, Vec3 donde, String debajo) {
 		if (DENTRO.get(Partida.id(p)) != p) {
 			return false;
@@ -558,6 +588,7 @@ public final class Juegos {
 		partida.equipar(p);
 		p.j.getInventory().setSelectedSlot(0);
 		p.j.connection.send(new ClientboundSetHeldSlotPacket(0));
+		posar(p.j);
 		llevar(p, donde);
 		titulo(p.j, "&a&l¡Vuelves!", debajo, 0, 30, 10);
 		sonar(p.j, SoundEvents.PLAYER_LEVELUP, 0.8F, 1.4F);
@@ -852,11 +883,11 @@ public final class Juegos {
 		}
 	}
 
-	/** Que nadie pase hambre ni se quede sin lo que necesita, y que quien se caiga de la grada vuelva a ella. */
+	/** Que nadie pase hambre ni se quede sin lo que necesita, y que quien mira se quede en su sitio. */
 	private static void cuidar() {
 		for (Jugador p : List.copyOf(DENTRO.values())) {
-			if (!p.vivo && p.j.getY() < partida.grada - 3) {
-				llevar(p, partida.grada());
+			if (!p.vivo) {
+				sujetar(p);
 			}
 			if (t % 20 == 0) {
 				saciar(p.j);
@@ -1130,7 +1161,11 @@ public final class Juegos {
 			if (p != null && p.vivo && fase == Fase.JUEGO && partida.sangra()) {
 				partida.cae(p);
 			} else if (p != null && partida != null) {
-				llevar(p, p.vivo ? partida.encima(partida.cx + 0.5, 0.5) : partida.grada());
+				if (p.vivo) {
+					llevar(p, partida.encima(partida.cx + 0.5, 0.5));
+				} else {
+					asomar(p);
+				}
 			}
 			return false;
 		});
