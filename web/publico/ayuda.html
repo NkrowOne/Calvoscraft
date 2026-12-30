@@ -197,6 +197,7 @@
       <ul class="ordenes texto">
         <li><b>Amigos</b><span>Elige quién puede construir contigo.</span></li>
         <li><b>Mis parcelas</b><span>Ve a otra de las tuyas o consigue la siguiente.</span></li>
+        <li><b>Cambiar la entrada</b><span>Elige el <a href="#entradas">arco de tus parcelas</a>.</span></li>
         <li><b>Dejar esta parcela</b><span>Se elimina todo su contenido y las monedas no se devuelven. Antes te pide confirmación.</span></li>
       </ul>
     </div>
@@ -328,6 +329,35 @@
   </details>
 </article>
 
+<article class="capitulo con-menu" id="perfil" data-grupo="La ciudad" data-busca="menú misiones pendientes encargo regalo logros progresos colección títulos gorros sombreros auras entradas pórtico estatuas premios cosméticos poner quitar tecla c">
+  <img class="foto-guia" src="/img/ayuda-premios.webp" alt="Un jugador con el laurel de oro, frente a la Gran Calva y la placa con su nombre" width="1120" height="630" loading="lazy">
+  <img class="menu-guia" src="/img/ayuda-menu-perfil.webp" alt="Menú Mi perfil, con las misiones, el encargo y el regalo de hoy, la colección y los progresos" width="550" height="678" loading="lazy">
+  <h2>Mi perfil y tu colección</h2>
+  <p class="entradilla">Un solo menú con lo que tienes pendiente hoy, tu progreso y todo lo que has ganado.</p>
+  <ol class="lista-pasos">
+    <li><b>Ábrelo.</b> Escribe <code>/perfil</code><span class="solo-java">, o pulsa la tecla <b>C</b> si juegas con el launcher</span>. También está en el menú de <code>/ayuda</code>.</li>
+    <li><b>Mira qué te falta hoy.</b> Verás tus misiones, el encargo y el regalo de Ivy. <span class="solo-java">Haz clic en</span><span class="solo-bedrock">Toca</span> uno para saber cómo completarlo.</li>
+    <li><b>Entra en Mi colección.</b> Ahí eliges qué llevas puesto y ves cómo conseguir lo demás.</li>
+  </ol>
+  <section class="parte vertical" id="coleccion">
+    <img src="/img/ayuda-menu-coleccion.webp" alt="Mi colección, con los apartados Títulos, Gorros, Auras, Entradas y Estatuas" width="550" height="678" loading="lazy">
+    <div>
+      <h3>Mi colección</h3>
+      <ul class="ordenes texto">
+        <li><b>Títulos</b><span>Se muestran junto a tu nombre en el chat. <a href="#titulos">Cuáles hay y cuánto cuestan</a>.</span></li>
+        <li><b>Gorros</b><span>De la <a href="#calvomatica">Calvomática</a>, de los vecinos y de las estatuas. Para ponértelo desde el menú, llévalo encima o guárdalo en tu baúl.</span></li>
+        <li><b>Auras</b><span>Efectos que te rodean. Se consiguen en la Calvomática.</span></li>
+        <li><b>Entradas</b><span>El arco de todas tus parcelas. <a href="#entradas">Estilos y precios</a>.</span></li>
+        <li><b>Estatuas</b><span>Los premios por aportar a las <a href="#gran-calva">obras de la ciudad</a>.</span></li>
+      </ul>
+    </div>
+  </section>
+  <details class="mas" id="progresos">
+    <summary><span><b>Progresos</b><small>Los de Minecraft, que aquí dan monedas</small></span></summary>
+    <p>Son 192, repartidos en cinco páginas: Supervivencia, El Nether, El End, Aventura y Granja. Cada uno da 20, 50 o 150 monedas la primera vez. El menú muestra antes los que te faltan y lo que paga cada uno.</p>
+  </details>
+</article>
+
 <article class="capitulo con-menu" id="monedas" data-grupo="La ciudad" data-busca="dinero ganar economía tienda comprar vender precio candela comisión">
   <img class="foto-guia" src="/img/ayuda-mercado.webp" alt="El puesto de Candela en el mercado de la plaza" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-mercado.webp" alt="Menú del mercado, en la pestaña Vender, con los productos que compra Candela" width="550" height="712" loading="lazy">
@@ -338,7 +368,7 @@
     <li><b>Encargo del día</b><span>Cada día</span><strong>150</strong></li>
     <li><b>Misiones</b><span>Hasta dos al día</span><strong>40 a 80</strong></li>
     <li><b>Vender a Candela</b><span>Cosechas, caza y mina</span><strong>Unas 300 al día</strong></li>
-    <li><b>Logros de Minecraft</b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
+    <li><b><a href="#progresos">Progresos</a></b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
   </ul>
   <p><code>/mercado</code> te lleva hasta el puesto de Candela. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> y elige una pestaña:</p>
   <details class="mas" id="comprar">
@@ -378,7 +408,7 @@
   <img class="foto-guia" src="/img/ayuda-gastar.webp" alt="La Gran Calva terminada: un moái de piedra con la calva y el bigote de oro, sobre un pedestal de mármol con su placa" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-monedas.webp" alt="Menú Tus monedas, con el baúl, la entrada, el título y la estatua" width="550" height="700" loading="lazy">
   <h2>En qué gastar tus monedas</h2>
-  <p class="entradilla">Escribe <code>/monedas</code> y elige una opción. Nada de lo que se vende ahí da ventaja en los combates.</p>
+  <p class="entradilla">Escribe <code>/monedas</code> y elige una opción. Nada de lo que se vende ahí da ventaja en los combates. Las entradas y los títulos se compran en <a href="#coleccion">Mi colección</a>, y ese menú también te lleva a ella.</p>
   <ul class="fichas">
     <li><b>Baúl ampliado</b><span>De 54 a 108 huecos</span><strong>2500</strong></li>
     <li><b>Entrada de tus parcelas</b><span>Seis estilos</span><strong>800 a 2500</strong></li>
@@ -387,21 +417,27 @@
   </ul>
   <details class="mas" id="entradas">
     <summary><span><b>Entradas de parcela</b><small>Un solo pago para todas tus parcelas</small></span></summary>
-    <ul class="ordenes texto">
-      <li><b>Jardín</b><span>800 monedas.</span></li>
-      <li><b>Cristal</b><span>1000 monedas.</span></li>
-      <li><b>Oriental</b><span>1200 monedas.</span></li>
-      <li><b>Piedra</b><span>1500 monedas.</span></li>
-      <li><b>Neón</b><span>2000 monedas.</span></li>
-      <li><b>Dorada</b><span>2500 monedas.</span></li>
-    </ul>
+    <div class="parte vertical">
+      <img src="/img/ayuda-menu-entradas.webp" alt="Menú Entradas, con los seis estilos y el botón para comprar la entrada Jardín" width="550" height="678" loading="lazy">
+      <div>
+        <p>Escribe <code>/perfil</code> y elige <b>Mi colección</b> y <b>Entradas</b>.</p>
+        <ul class="ordenes texto">
+          <li><b>Jardín</b><span>800 monedas.</span></li>
+          <li><b>Cristal</b><span>1000 monedas.</span></li>
+          <li><b>Oriental</b><span>1200 monedas.</span></li>
+          <li><b>Piedra</b><span>1500 monedas.</span></li>
+          <li><b>Neón</b><span>2000 monedas.</span></li>
+          <li><b>Dorada</b><span>2500 monedas.</span></li>
+        </ul>
+      </div>
+    </div>
     <p>Conservas las que compres y puedes cambiar de una a otra, o volver a la clásica, siempre que quieras.</p>
   </details>
   <details class="mas" id="titulos">
     <summary><span><b>Títulos para el chat</b><small>Seis, a 500 monedas cada uno</small></span></summary>
     <p>Se muestran junto a tu nombre cada vez que escribes:</p>
     <p class="titulos"><img src="/img/titulo-billar.webp" alt="Bola de billar" width="348" height="64" loading="lazy"><img src="/img/titulo-frente.webp" alt="Frente infinita" width="370" height="64" loading="lazy"><img src="/img/titulo-champu.webp" alt="Sin champú" width="299" height="64" loading="lazy"><img src="/img/titulo-bolsillo.webp" alt="Bolsillo roto" width="320" height="64" loading="lazy"><img src="/img/titulo-brillo.webp" alt="Brillo propio" width="327" height="64" loading="lazy"><img src="/img/titulo-leyenda.webp" alt="Leyenda calva" width="377" height="64" loading="lazy"></p>
-    <p>Puedes cambiarlo o quitártelo desde el mismo menú.<span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span></p>
+    <p>Escribe <code>/perfil</code> y elige <b>Mi colección</b> y <b>Títulos</b> para comprarlo, cambiarlo o quitártelo.<span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span></p>
     <p>Este otro no se vende: se consigue al aportar a la <a href="#gran-calva">Gran Calva</a>.</p>
     <p class="titulos"><img src="/img/titulo-pelon.webp" alt="Pelón" width="171" height="64" loading="lazy"></p>
   </details>
@@ -417,7 +453,7 @@
         <li><b>Los tres primeros</b><span>La estatua en miniatura, para colocarla en su parcela.</span></li>
       </ul>
     </div>
-    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima estatua empieza una semana después.</p>
+    <p>Los tuyos se recogen en <a href="#coleccion">Mi colección</a>, en <b>Estatuas</b>. También sirve <code>/monedas premios</code>. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima estatua empieza una semana después.</p>
   </details>
 </article>
 
@@ -428,7 +464,7 @@
   <ol class="lista-pasos">
     <li><b>Acércate y <span class="solo-java">haz clic en ella</span><span class="solo-bedrock">tócala</span>,</b> o escribe <code>/calvomatica</code>.</li>
     <li><b>Haz una tirada.</b> Cuesta 100 monedas, o nada si tienes una tirada gratis.</li>
-    <li><b>Estrena tu premio.</b> <span class="solo-java">Los gorros se ponen con clic derecho.</span><span class="solo-bedrock">Para ponerte un gorro, llévalo en la mano y úsalo.</span> Las auras se activan en <b>Mis auras</b>.</li>
+    <li><b>Estrena tu premio.</b> <span class="solo-java">Los gorros se ponen con clic derecho.</span><span class="solo-bedrock">Para ponerte un gorro, llévalo en la mano y úsalo.</span> Las auras se activan en <a href="#coleccion">Mi colección</a>.</li>
   </ol>
   <ul class="fichas">
     <li><b>Común</b><span>Materiales, comida y monedas</span><strong>55&nbsp;%</strong></li>
@@ -540,6 +576,7 @@
   <div class="solo-java">
     <dl class="teclas">
       <div><dt><kbd>X</kbd></dt><dd><b>Hablar,</b> mientras la mantienes pulsada</dd></div>
+      <div><dt><kbd>C</kbd></dt><dd><b>Mi perfil:</b> lo pendiente y tu colección</dd></div>
       <div><dt><kbd>M</kbd></dt><dd><b>Mapa</b> de lo que has explorado</dd></div>
       <div><dt><kbd>V</kbd></dt><dd><b>Menú de voz</b> y grupos</dd></div>
       <div><dt><kbd>H</kbd></dt><dd><b>Marcar</b> el lugar donde estás</dd></div>
@@ -751,6 +788,7 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ayuda">/ayuda</button><span>Abre el menú con lo más importante.</span></li>
       <li><button type="button" data-copiar="/ivy ">/ivy Mensaje</button><span>Pregunta a Ivy cualquier duda del servidor. Por ejemplo, <i>/ivy ¿Cómo añado a un amigo?</i></span></li>
+      <li><button type="button" data-copiar="/perfil">/perfil</button><span>Lo pendiente de hoy, tu progreso y tu colección.</span></li>
       <li><button type="button" data-copiar="/misiones">/misiones</button><span>Tu progreso con cada vecino, y cómo encontrarlo.</span></li>
       <li><button type="button" data-copiar="/discord">/discord</button><span>Enlace a nuestro Discord.</span></li>
     </ul>
@@ -794,10 +832,9 @@
       <li><button type="button" data-copiar="/monedas">/monedas</button><span>Cuántas monedas tienes y en qué gastarlas.</span></li>
       <li><button type="button" data-copiar="/pagar ">/pagar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
       <li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li>
-      <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la estatua.</span></li>
+      <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a las estatuas.</span></li>
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abre la Calvomática.</span></li>
-      <li><button type="button" data-copiar="/calvomatica auras">/calvomatica auras</button><span>Elige o quita tu aura.</span></li>
       <li><button type="button" data-copiar="/clasificacion">/clasificacion</button><span>Quién ha ganado más combates entre jugadores.</span></li>
     </ul>
   </section>
