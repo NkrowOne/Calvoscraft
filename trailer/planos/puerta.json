@@ -1,6 +1,6 @@
 {
- "dura": 4.5863,
- "antes": 0.6,
+ "dura": 3.5147,
+ "antes": 0.8,
  "sombreador": "U",
  "ordenes": [
   "gamerule advance_time false",
@@ -166,30 +166,44 @@
   {
    "t": 0,
    "p": [
-    255.5,
-    73.7,
-    1.4
+    249.3,
+    73.45,
+    1.2
    ],
    "mira": [
-    238,
-    75.7,
+    243.2,
+    74.85,
     0
    ],
-   "fov": 40
+   "fov": 50
   },
   {
-   "t": 4.5863,
+   "t": 1.7681,
    "p": [
-    251.8,
-    73.3,
-    0.6
+    250.0,
+    73.4,
+    0.3
    ],
    "mira": [
-    238,
-    75.7,
+    244.9,
+    74.85,
     0
    ],
-   "fov": 38
+   "fov": 48
+  },
+  {
+   "t": 3.5147,
+   "p": [
+    250.6,
+    73.45,
+    -0.5
+   ],
+   "mira": [
+    246.6,
+    74.95,
+    0
+   ],
+   "fov": 47
   }
  ],
  "velocidad": [
@@ -199,185 +213,89 @@
   ]
  ],
  "pulso": 0.1,
+ "golpes": [
+  [
+   0,
+   0.8
+  ]
+ ],
  "mallas": [
   {
-   "malla": "aviso",
+   "malla": "anda1",
+   "textura": "doncalvo",
    "p": [
-    248.0,
+    243.6,
     73,
-    -1.8
-   ],
-   "desde": 0
-  }
- ],
- "actores": [
-  {
-   "nombre": "DonCalvo",
-   "p": [
-    237.0,
-    74,
     0
    ],
-   "yaw": -90,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.4,
-     "ir": [
-      262,
-      73,
-      0.0
-     ]
-    }
-   ],
-   "equipo": {
-    "mano": "netherite_sword[enchantment_glint_override=true]",
-    "peto": "netherite_chestplate"
-   }
+   "giro": -90,
+   "desde": 0
   },
   {
-   "nombre": "Calvorota",
+   "malla": "anda2",
+   "textura": "calvorota",
    "p": [
-    235.3,
-    74,
-    1.7
+    242.1,
+    73,
+    1.45
    ],
-   "yaw": -90,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.4,
-     "ir": [
-      262,
-      73,
-      1.9549999999999998
-     ]
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "iron_chestplate"
-   }
+   "giro": -90,
+   "desde": 0
   },
   {
-   "nombre": "ReyCalvo",
+   "malla": "anda3",
+   "textura": "reycalvo",
    "p": [
-    235.3,
-    74,
-    -1.7
+    242.1,
+    73,
+    -1.45
    ],
-   "yaw": -90,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.4,
-     "ir": [
-      262,
-      73,
-      -1.9549999999999998
-     ]
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_axe[enchantment_glint_override=true]",
-    "peto": "golden_chestplate"
-   }
+   "giro": -90,
+   "desde": 0
   },
   {
-   "nombre": "BolaDeBillar",
+   "malla": "anda4",
+   "textura": "alopecia",
    "p": [
-    233.7,
-    74,
-    3.1
+    240.6,
+    73,
+    -2.9
    ],
-   "yaw": -90,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.4,
-     "ir": [
-      262,
-      73,
-      3.565
-     ]
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "diamond_chestplate"
-   }
+   "giro": -90,
+   "desde": 0
   },
   {
-   "nombre": "Alopecia",
+   "malla": "anda2",
+   "textura": "boladebillar",
    "p": [
-    233.7,
-    74,
-    -3.1
+    240.6,
+    73,
+    2.9
    ],
-   "yaw": -90,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.4,
-     "ir": [
-      262,
-      73,
-      -3.565
-     ]
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "iron_chestplate"
-   }
+   "giro": -90,
+   "desde": 0
   },
   {
-   "nombre": "SinPelo",
+   "malla": "anda_maza",
+   "textura": "calvinator",
    "p": [
-    232.8,
-    74,
-    0.9
+    239.2,
+    73,
+    -4.3
    ],
-   "yaw": -90,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.4,
-     "ir": [
-      262,
-      73,
-      1.035
-     ]
-    }
-   ],
-   "equipo": {
-    "mano": "iron_sword",
-    "peto": "iron_chestplate"
-   }
+   "giro": -90,
+   "desde": 0
   },
   {
-   "nombre": "Calvinator",
+   "malla": "anda3",
+   "textura": "sinpelo",
    "p": [
-    232.4,
-    74,
-    -1.2
+    239.2,
+    73,
+    4.3
    ],
-   "yaw": -90,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.4,
-     "ir": [
-      262,
-      73,
-      -1.38
-     ]
-    }
-   ],
-   "equipo": {
-    "mano": "mace",
-    "peto": "netherite_chestplate"
-   }
+   "giro": -90,
+   "desde": 0
   }
  ]
 }

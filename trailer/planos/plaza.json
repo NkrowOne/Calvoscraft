@@ -18,7 +18,6 @@
   "time set 11300",
   "setblock 14 77 -1 light[level=12] keep",
   "setblock 15 76 0 light[level=11] keep",
-  "execute positioned 17.5 75 -5.5 run tp @e[type=cat,distance=..9,tag=!rodaje] 17.5 60 -5.5",
   "summon cat 16.84 75 -4.47 {Tags:[\"rodaje\"],variant:\"minecraft:white\",NoAI:1b,NoGravity:1b,Silent:1b,Invulnerable:1b,Sitting:1b,Rotation:[30f,5f]}"
  ],
  "camara": [
@@ -97,8 +96,12 @@
    "cmd": "execute positioned 17.5 75 -5.5 as @e[type=minecraft:text_display,distance=..16] run data merge entity @s {view_range:0f}"
   },
   {
-   "t": 0.04,
-   "cmd": "particle minecraft:poof 17.25 75.05 -3.5 0.25 0.02 0.25 0.02 5"
+   "t": -1.4,
+   "cmd": "execute positioned 17.5 75 -5.5 run tp @e[type=cat,distance=..9,tag=!rodaje] 17.5 60 -5.5"
+  },
+  {
+   "t": -1.2,
+   "cmd": "execute positioned 17.5 75 -5.5 run tp @e[type=cat,distance=..9,tag=!rodaje] 17.5 60 -5.5"
   },
   {
    "t": 1.607,

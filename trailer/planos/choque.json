@@ -1,6 +1,6 @@
 {
- "dura": 1.3716,
- "antes": 4.2,
+ "dura": 0.8358,
+ "antes": 3.6,
  "sombreador": "U",
  "ordenes": [
   "gamerule advance_time false",
@@ -166,80 +166,84 @@
   {
    "t": 0,
    "p": [
-    268.0,
-    74.3,
-    3.4
+    265.5,
+    74.0,
+    0.5
+   ],
+   "r": [
+    0,
+    0,
+    6
    ],
    "mira": [
-    262.6,
-    74.3,
-    0.4
+    262.5,
+    74.42,
+    0
    ],
-   "fov": 70
+   "fov": 48
   },
   {
-   "t": 1.3716,
+   "t": 0.8358,
    "p": [
-    267.0,
-    74.0,
-    -2.2
+    264.9,
+    74.45,
+    -0.15
+   ],
+   "r": [
+    0,
+    0,
+    -4
    ],
    "mira": [
-    262.0,
-    74.4,
-    0.0
+    262.5,
+    74.5,
+    0
    ],
-   "fov": 68
+   "fov": 45
   }
  ],
- "pulso": 0.6,
+ "pulso": 0.5,
  "golpes": [
   [
-   0,
-   1.8
-  ],
-  [
-   0.5357915,
-   1.2
+   0.035,
+   2.4
   ]
+ ],
+ "mallas": [
+  {
+   "malla": "choque_don",
+   "p": [
+    262.5,
+    73,
+    0
+   ],
+   "desde": 0
+  },
+  {
+   "malla": "choque_pel",
+   "p": [
+    262.5,
+    73,
+    0
+   ],
+   "desde": 0
+  }
  ],
  "actores": [
   {
-   "nombre": "DonCalvo",
-   "p": [
-    264.2,
-    74,
-    2.4
-   ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.3,
-     "pelea": "PeluquinLoco",
-     "garra": 0.9
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "netherite_sword[enchantment_glint_override=true]",
-    "peto": "netherite_chestplate"
-   }
-  },
-  {
    "nombre": "Calvorota",
    "p": [
-    263.6,
+    254.5,
     74,
-    -2.0
+    6.8
    ],
    "yaw": 180,
    "pitch": 0,
    "hace": [
     {
-     "t": -3.9,
+     "t": -3.4,
      "pelea": "Coronilla",
-     "garra": 0.9
+     "garra": 0.8
     }
    ],
    "vida": 20,
@@ -251,17 +255,17 @@
   {
    "nombre": "BolaDeBillar",
    "p": [
-    262.4,
+    252.5,
     74,
-    5.8
+    -3.2
    ],
    "yaw": 180,
    "pitch": 0,
    "hace": [
     {
-     "t": -3.9,
+     "t": -3.4,
      "pelea": "Calvinator",
-     "garra": 0.9
+     "garra": 0.8
     }
    ],
    "vida": 20,
@@ -271,107 +275,19 @@
    }
   },
   {
-   "nombre": "SinPelo",
+   "nombre": "Coronilla",
    "p": [
-    260.4,
-    74,
-    0.8
-   ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.9,
-     "pelea": "Pulidor",
-     "garra": 0.9
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "iron_sword",
-    "peto": "iron_chestplate"
-   }
-  },
-  {
-   "nombre": "ReyCalvo",
-   "p": [
-    259.0,
+    254.5,
     74,
     4.2
    ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.9,
-     "pelea": "CeroPelos",
-     "garra": 0.9
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "diamond_axe[enchantment_glint_override=true]",
-    "peto": "golden_chestplate"
-   }
-  },
-  {
-   "nombre": "Alopecia",
-   "p": [
-    258.4,
-    74,
-    -1.6
-   ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.9,
-     "pelea": "Reluciente",
-     "garra": 0.9
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "iron_chestplate"
-   }
-  },
-  {
-   "nombre": "PeluquinLoco",
-   "p": [
-    264.2,
-    74,
-    -0.4
-   ],
    "yaw": 0,
    "pitch": 0,
    "hace": [
     {
-     "t": -0.3,
-     "pelea": "DonCalvo",
-     "garra": 0.9
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "netherite_sword[enchantment_glint_override=true]",
-    "peto": "leather_chestplate[dyed_color=11546150]"
-   }
-  },
-  {
-   "nombre": "Coronilla",
-   "p": [
-    263.6,
-    74,
-    -4.8
-   ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.9,
+     "t": -3.4,
      "pelea": "Calvorota",
-     "garra": 0.9
+     "garra": 0.8
     }
    ],
    "vida": 20,
@@ -383,17 +299,17 @@
   {
    "nombre": "Calvinator",
    "p": [
-    262.4,
+    252.5,
     74,
-    3.0
+    -5.8
    ],
    "yaw": 0,
    "pitch": 0,
    "hace": [
     {
-     "t": -3.9,
+     "t": -3.4,
      "pelea": "BolaDeBillar",
-     "garra": 0.9
+     "garra": 0.8
     }
    ],
    "vida": 20,
@@ -401,79 +317,9 @@
     "mano": "mace",
     "peto": "leather_chestplate[dyed_color=1908001]"
    }
-  },
-  {
-   "nombre": "Pulidor",
-   "p": [
-    260.4,
-    74,
-    -2.0
-   ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.9,
-     "pelea": "SinPelo",
-     "garra": 0.9
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "diamond_axe[enchantment_glint_override=true]",
-    "peto": "chainmail_chestplate"
-   }
-  },
-  {
-   "nombre": "CeroPelos",
-   "p": [
-    259.0,
-    74,
-    1.4
-   ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.9,
-     "pelea": "ReyCalvo",
-     "garra": 0.9
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "leather_chestplate[dyed_color=11546150]"
-   }
-  },
-  {
-   "nombre": "Reluciente",
-   "p": [
-    258.4,
-    74,
-    -4.4
-   ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.9,
-     "pelea": "Alopecia",
-     "garra": 0.9
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "diamond_spear",
-    "peto": "chainmail_chestplate"
-   }
   }
  ],
  "sucesos": [
-  {
-   "t": -3.8,
-   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
-  },
   {
    "t": -3.3,
    "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
@@ -513,6 +359,42 @@
   {
    "t": 1.2,
    "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 1.7,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 2.2,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 2.7,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 0.0,
+   "cmd": "particle crit 262.5 74.62 0 0.04 0.06 0.04 0.5 18 force"
+  },
+  {
+   "t": 0.0,
+   "cmd": "particle electric_spark 262.5 74.62 0 0.04 0.06 0.04 0.7 36 force"
+  },
+  {
+   "t": 0.2,
+   "cmd": "particle crit 262.5 74.62 0 0.04 0.06 0.04 0.5 5 force"
+  },
+  {
+   "t": 0.2,
+   "cmd": "particle electric_spark 262.5 74.62 0 0.04 0.06 0.04 0.7 10 force"
+  },
+  {
+   "t": 0.35,
+   "cmd": "particle crit 262.5 74.62 0 0.04 0.06 0.04 0.5 6 force"
+  },
+  {
+   "t": 0.35,
+   "cmd": "particle electric_spark 262.5 74.62 0 0.04 0.06 0.04 0.7 12 force"
   }
  ]
 }

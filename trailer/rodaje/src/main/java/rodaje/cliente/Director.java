@@ -162,6 +162,15 @@ public final class Director implements ClientModInitializer {
 		return toma != null && toma.o.has("sinPeluca") && toma.o.get("sinPeluca").getAsString().equals(nombre);
 	}
 
+	/** "ocultos": "NOMBRE NOMBRE": están en el mundo, pero no se ven. */
+	public static boolean oculto(String nombre) {
+		return toma != null && toma.o.has("ocultos") && (" " + toma.o.get("ocultos").getAsString() + " ").contains(" " + nombre + " ");
+	}
+
+	public static boolean sinCarteles() {
+		return toma != null && toma.o.has("sinCarteles");
+	}
+
 	public static boolean sinAviso() {
 		return toma != null && toma.o.has("sinAviso");
 	}

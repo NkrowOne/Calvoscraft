@@ -1,6 +1,6 @@
 {
- "dura": 1.9074,
- "antes": 1,
+ "dura": 1.3716,
+ "antes": 3.6,
  "sombreador": "U",
  "ordenes": [
   "gamerule advance_time false",
@@ -166,58 +166,72 @@
   {
    "t": 0,
    "p": [
-    272.0,
-    73.3,
-    1.6
+    266.6,
+    74.2,
+    -0.7
    ],
    "mira": [
-    262,
-    74.7,
-    1.4
+    262.5,
+    74.2,
+    -0.3
    ],
-   "fov": 36
+   "fov": 42
   },
   {
-   "t": 0.5358,
+   "t": 0.5,
    "p": [
-    271.4,
-    73.25,
+    265.6,
+    74.3,
     0.9
    ],
    "mira": [
-    262,
-    75.1,
-    0.5
+    262.5,
+    74.08,
+    0.75
    ],
-   "fov": 35
+   "fov": 42
+  },
+  {
+   "t": 0.78,
+   "p": [
+    264.5,
+    74.95,
+    1.35
+   ],
+   "mira": [
+    262.5,
+    74.05,
+    1.1
+   ],
+   "fov": 44
   },
   {
    "t": 1.0716,
    "p": [
-    270.2,
-    73.25,
-    -1.4
+    263.85,
+    75.3,
+    1.05
    ],
    "mira": [
-    262,
-    75.1,
-    0.1
+    262.5,
+    74.0,
+    1.3
    ],
-   "fov": 33
+   "fov": 46
   },
   {
-   "t": 1.9074,
+   "t": 1.3716,
    "p": [
-    269.6,
-    73.4,
-    -2.4
+    263.7,
+    75.4,
+    0.9
    ],
    "mira": [
-    262,
-    74.3,
-    -1.2
+    262.5,
+    74.0,
+    1.3
    ],
-   "fov": 36
+   "fov": 46
   }
  ],
  "velocidad": [
@@ -231,90 +245,180 @@
   ],
   [
    0.58,
-   0.05
+   0.08
   ],
   [
-   1.03,
-   0.05
+   1.05,
+   0.08
   ],
   [
    1.072,
    1
   ]
  ],
- "golpes": [
-  [
-   1.071583,
-   2.4
-  ]
+ "pulso": 0.12,
+ "mallas": [
+  {
+   "malla": "critico_don",
+   "p": [
+    262.5,
+    73,
+    0
+   ],
+   "desde": 0
+  },
+  {
+   "malla": "critico_pel",
+   "p": [
+    262.5,
+    73,
+    0
+   ],
+   "desde": 0
+  }
  ],
- "pulso": 0.1,
  "actores": [
   {
-   "nombre": "DonCalvo",
+   "nombre": "Calvorota",
    "p": [
-    262,
+    254.5,
     74,
-    4.6
+    6.8
    ],
    "yaw": 180,
    "pitch": 0,
    "hace": [
     {
-     "t": -0.12,
-     "ir": [
-      262,
-      73,
-      -3
-     ],
-     "corre": true
-    },
-    {
-     "t": -0.1,
-     "mira": "PeluquinLoco"
-    },
-    {
-     "t": 0.25,
-     "salta": true
-    },
-    {
-     "t": 0.45,
-     "gesto": true
-    },
-    {
-     "t": 0.6,
-     "golpe": "PeluquinLoco",
-     "critico": true
-    },
-    {
-     "t": 0.65,
-     "para": true
+     "t": -3.4,
+     "pelea": "Coronilla",
+     "garra": 0.8
     }
    ],
+   "vida": 20,
    "equipo": {
-    "mano": "netherite_sword[enchantment_glint_override=true]",
-    "peto": "netherite_chestplate"
+    "mano": "diamond_sword[enchantment_glint_override=true]",
+    "peto": "iron_chestplate"
    }
   },
   {
-   "nombre": "PeluquinLoco",
+   "nombre": "BolaDeBillar",
    "p": [
-    262,
+    252.5,
     74,
-    -1.0
+    -3.2
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -3.4,
+     "pelea": "Calvinator",
+     "garra": 0.8
+    }
+   ],
+   "vida": 20,
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]",
+    "peto": "diamond_chestplate"
+   }
+  },
+  {
+   "nombre": "Coronilla",
+   "p": [
+    254.5,
+    74,
+    4.2
    ],
    "yaw": 0,
    "pitch": 0,
    "hace": [
     {
-     "t": -0.9,
-     "mira": "DonCalvo"
+     "t": -3.4,
+     "pelea": "Calvorota",
+     "garra": 0.8
     }
    ],
+   "vida": 20,
    "equipo": {
-    "mano": "netherite_sword[enchantment_glint_override=true]",
+    "mano": "diamond_sword[enchantment_glint_override=true]",
     "peto": "leather_chestplate[dyed_color=11546150]"
    }
+  },
+  {
+   "nombre": "Calvinator",
+   "p": [
+    252.5,
+    74,
+    -5.8
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -3.4,
+     "pelea": "BolaDeBillar",
+     "garra": 0.8
+    }
+   ],
+   "vida": 20,
+   "equipo": {
+    "mano": "mace",
+    "peto": "leather_chestplate[dyed_color=1908001]"
+   }
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -3.3,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": -2.8,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": -2.3,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": -1.8,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": -1.3,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": -0.8,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": -0.3,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 0.2,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 0.7,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 1.2,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 1.7,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 2.2,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  },
+  {
+   "t": 2.7,
+   "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
   }
  ]
 }

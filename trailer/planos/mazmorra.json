@@ -21,30 +21,30 @@
   {
    "t": 0,
    "p": [
-    288.2,
-    5.4,
-    -559.6
+    289.0,
+    5.0,
+    -560.2
    ],
    "mira": [
-    295.5,
+    295.6,
     1.6,
-    -568
+    -567.8
    ],
-   "fov": 78
+   "fov": 75
   },
   {
    "t": 1.3716,
    "p": [
-    290.6,
-    3.4,
-    -561.6
+    291.4,
+    3.0,
+    -562.1
    ],
    "mira": [
-    295.5,
+    295.8,
     1.7,
-    -568
+    -567.8
    ],
-   "fov": 72
+   "fov": 69
   }
  ],
  "pulso": 0.5,
@@ -118,19 +118,35 @@
  "sucesos": [
   {
    "t": -2.55,
-   "cmd": "setblock 291 3 -563 light[level=13] keep"
+   "cmd": "setblock 291 3 -563 light[level=15] keep"
   },
   {
    "t": -2.55,
-   "cmd": "setblock 300 3 -563 light[level=13] keep"
+   "cmd": "setblock 300 3 -563 light[level=15] keep"
   },
   {
    "t": -2.55,
-   "cmd": "setblock 291 3 -571 light[level=13] keep"
+   "cmd": "setblock 291 3 -571 light[level=15] keep"
   },
   {
    "t": -2.55,
-   "cmd": "setblock 300 3 -571 light[level=13] keep"
+   "cmd": "setblock 300 3 -571 light[level=15] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 295 3 -564 light[level=15] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 295 3 -570 light[level=15] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 292 3 -567 light[level=15] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 299 3 -567 light[level=15] keep"
   },
   {
    "t": -2.55,

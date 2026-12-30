@@ -1,6 +1,6 @@
 {
- "dura": 1.3716,
- "antes": 1,
+ "dura": 0.8358,
+ "antes": 0.8,
  "sombreador": "U",
  "ordenes": [
   "gamerule advance_time false",
@@ -166,363 +166,283 @@
   {
    "t": 0,
    "p": [
-    271.0,
-    73.75,
-    -1.2
+    264.4,
+    73.5,
+    -3.3
    ],
    "mira": [
-    262,
-    74.7,
-    0
+    262.0,
+    74.5,
+    1.5
    ],
    "fov": 66
   },
   {
-   "t": 1.3716,
+   "t": 0.8358,
    "p": [
-    269.4,
-    73.5,
-    0.9
+    264.0,
+    73.55,
+    -2.8
    ],
    "mira": [
-    262,
+    262.15,
     74.7,
-    0
+    0.5
    ],
-   "fov": 66
+   "fov": 62
   }
  ],
- "pulso": 0.35,
+ "pulso": 0.5,
  "golpes": [
   [
    0,
-   0.8
+   1.4
   ]
  ],
- "actores": [
+ "mallas": [
   {
-   "nombre": "DonCalvo",
+   "malla": "corre_salto",
+   "textura": "doncalvo",
    "p": [
-    264.6,
-    74,
-    9.6
+    263.0,
+    73,
+    4.3
    ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      264.6,
-      73,
-      -12
-     ],
-     "corre": true
-    }
-   ],
-   "equipo": {
-    "mano": "netherite_sword[enchantment_glint_override=true]",
-    "peto": "netherite_chestplate"
-   }
+   "giro": 180,
+   "desde": 0
   },
   {
-   "nombre": "Calvorota",
+   "malla": "corre1",
+   "textura": "calvorota",
    "p": [
-    262.6,
-    74,
-    10.2
+    261.4,
+    73,
+    4.5
    ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      262.6,
-      73,
-      -12
-     ],
-     "corre": true
-    },
-    {
-     "t": 0.55,
-     "salta": true
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "iron_chestplate"
-   }
+   "giro": 180,
+   "desde": 0
   },
   {
-   "nombre": "BolaDeBillar",
+   "malla": "corre2",
+   "textura": "reycalvo",
    "p": [
-    264.0,
-    74,
-    11.5
+    264.3,
+    73,
+    5.4
    ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      264.0,
-      73,
-      -12
-     ],
-     "corre": true
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "diamond_chestplate"
-   }
+   "giro": 180,
+   "desde": 0.05
   },
   {
-   "nombre": "SinPelo",
+   "malla": "corre3",
+   "textura": "alopecia",
    "p": [
-    260.6,
-    74,
-    10.6
+    260.0,
+    73,
+    5.6
    ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      260.6,
-      73,
-      -12
-     ],
-     "corre": true
-    },
-    {
-     "t": 0.75,
-     "salta": true
-    }
-   ],
-   "equipo": {
-    "mano": "iron_sword",
-    "peto": "iron_chestplate"
-   }
+   "giro": 180,
+   "desde": 0
   },
   {
-   "nombre": "ReyCalvo",
+   "malla": "corre1",
+   "textura": "boladebillar",
    "p": [
-    262.0,
-    74,
-    12.2
+    258.6,
+    73,
+    5.0
    ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      262.0,
-      73,
-      -12
-     ],
-     "corre": true
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_axe[enchantment_glint_override=true]",
-    "peto": "golden_chestplate"
-   }
+   "giro": 180,
+   "desde": 0.17
   },
   {
-   "nombre": "Alopecia",
+   "malla": "corre2",
+   "textura": "sinpelo",
    "p": [
-    259.6,
-    74,
-    11.8
+    265.5,
+    73,
+    7.0
    ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      259.6,
-      73,
-      -12
-     ],
-     "corre": true
-    },
-    {
-     "t": 0.95,
-     "salta": true
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "iron_chestplate"
-   }
+   "giro": 180,
+   "desde": 0.2
   },
   {
-   "nombre": "PeluquinLoco",
+   "malla": "corre3",
+   "textura": "calvabrillante",
    "p": [
-    265.3,
-    74,
-    -9.6
+    262.2,
+    73,
+    6.9
    ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      265.3,
-      73,
-      12
-     ],
-     "corre": true
-    },
-    {
-     "t": 0.35,
-     "salta": true
-    }
-   ],
-   "equipo": {
-    "mano": "netherite_sword[enchantment_glint_override=true]",
-    "peto": "leather_chestplate[dyed_color=11546150]"
-   }
+   "giro": 180,
+   "desde": 0.12
   },
   {
-   "nombre": "Coronilla",
+   "malla": "corre_salto2",
+   "textura": "peluquinloco",
    "p": [
-    263.3,
-    74,
-    -10.2
+    260.8,
+    73,
+    -4.6
    ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      263.3,
-      73,
-      12
-     ],
-     "corre": true
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "leather_chestplate[dyed_color=11546150]"
-   }
+   "giro": 0,
+   "desde": 0
   },
   {
-   "nombre": "Calvinator",
+   "malla": "corre_maza",
+   "textura": "calvinator",
    "p": [
-    264.7,
-    74,
-    -11.5
+    265.6,
+    73,
+    -4.9
    ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      264.7,
-      73,
-      12
-     ],
-     "corre": true
-    },
-    {
-     "t": 0.55,
-     "salta": true
-    }
-   ],
-   "equipo": {
-    "mano": "mace",
-    "peto": "leather_chestplate[dyed_color=1908001]"
-   }
+   "giro": 0,
+   "desde": 0
   },
   {
-   "nombre": "Pulidor",
+   "malla": "corre1",
+   "textura": "coronilla",
    "p": [
-    261.3,
-    74,
-    -10.6
+    259.5,
+    73,
+    -4.2
    ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      261.3,
-      73,
-      12
-     ],
-     "corre": true
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_axe[enchantment_glint_override=true]",
-    "peto": "chainmail_chestplate"
-   }
+   "giro": 0,
+   "desde": 0.1
   },
   {
-   "nombre": "CeroPelos",
+   "malla": "corre2",
+   "textura": "pulidor",
    "p": [
-    262.7,
-    74,
-    -12.2
+    258.3,
+    73,
+    -5.5
    ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      262.7,
-      73,
-      12
-     ],
-     "corre": true
-    },
-    {
-     "t": 0.75,
-     "salta": true
-    }
-   ],
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "leather_chestplate[dyed_color=11546150]"
-   }
+   "giro": 0,
+   "desde": 0
   },
   {
-   "nombre": "Reluciente",
+   "malla": "corre3",
+   "textura": "ceropelos",
    "p": [
-    260.3,
-    74,
-    -11.8
+    266.5,
+    73,
+    -6.0
    ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -0.55,
-     "ir": [
-      260.3,
-      73,
-      12
-     ],
-     "corre": true
-    }
+   "giro": 0,
+   "desde": 0.15
+  },
+  {
+   "malla": "corre1",
+   "textura": "reluciente",
+   "p": [
+    256.9,
+    73,
+    -4.6
    ],
-   "equipo": {
-    "mano": "diamond_spear",
-    "peto": "chainmail_chestplate"
-   }
+   "giro": 0,
+   "desde": 0.25
+  },
+  {
+   "malla": "corre2",
+   "textura": "alopecio",
+   "p": [
+    262.1,
+    73,
+    -6.4
+   ],
+   "giro": 0,
+   "desde": 0.1
+  }
+ ],
+ "sucesos": [
+  {
+   "t": 0.0,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 4.00 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.0,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -4.00 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.05,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 3.68 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.05,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -3.68 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.1,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 3.36 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.1,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -3.36 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.15,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 3.04 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.15,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -3.04 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.2,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 2.72 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.2,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -2.72 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.25,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 2.40 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.25,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -2.40 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.3,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 2.08 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.3,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -2.08 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.35,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 1.76 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.35,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -1.76 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.4,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 1.44 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.4,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -1.44 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.45,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 1.12 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.45,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -1.12 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.5,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 0.80 1.8 0.05 0.5 0.12 14 force"
+  },
+  {
+   "t": 0.5,
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 262.5 73.1 -0.80 1.8 0.05 0.5 0.12 14 force"
   }
  ]
 }

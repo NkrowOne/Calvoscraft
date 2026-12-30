@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -229,6 +231,13 @@ final class Papel {
 		a.clearFire();
 		a.setPos(v);
 		a.setOnGround(false);
+		if (planea) { // Quien mira tiene que saber a qué velocidad va: si no, mueve las piernas como si corriera.
+			for (ServerPlayer j : ((ServerLevel) a.level()).players()) {
+				if (!(j instanceof Actor)) {
+					j.connection.send(new ClientboundSetEntityMotionPacket(a.getId(), d));
+				}
+			}
+		}
 	}
 
 	private void pasear(Actor a) {
