@@ -39,7 +39,7 @@ dependencies {
     compileOnly "eu.pb4:placeholder-api:3.2.0+26.3"
     // El mismo archivo que lleva el servidor (mods/mods.lock.json), y dentro de él, lo que usa su interfaz.
     geyser "maven.modrinth:geyser:${project.geyser_version}"
-    compileOnly files({ configurations.geyser.files + configurations.geyser.files.collectMany { zipTree(it).matching { include 'META-INF/jars/events-*.jar', 'META-INF/jars/base-api-*.jar' }.files } })
+    compileOnly files({ configurations.geyser.files + configurations.geyser.files.collectMany { zipTree(it).matching { include 'META-INF/jars/events-*.jar', 'META-INF/jars/base-api-*.jar', 'META-INF/jars/cumulus-*.jar' }.files } })
 }
 
 processResources {

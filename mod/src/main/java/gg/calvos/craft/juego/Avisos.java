@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.PaqueteRecursos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -19,6 +20,6 @@ public final class Avisos {
 
 	/** Quien no tiene los gráficos del servidor, como en Bedrock, lo ve con la letra de siempre. */
 	public static Component ajustar(ServerPlayer j, Component mensaje) {
-		return PaqueteRecursos.tiene(j) ? Component.empty().withStyle(s -> s.withFont(LETRA)).append(mensaje) : mensaje;
+		return Bedrock.es(j) ? Bedrock.tactil(mensaje) : PaqueteRecursos.tiene(j) ? Component.empty().withStyle(s -> s.withFont(LETRA)).append(mensaje) : mensaje;
 	}
 }

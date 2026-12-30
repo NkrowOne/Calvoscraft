@@ -39,14 +39,16 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 ## Qué se ve distinto
 
-- No se ven: la avioneta ni el velo de color de los portales.
+- La avioneta con la pancarta, los rótulos de los comercios y de los portales y la zona de juego de Ivy son los mismos dibujos que en Java, con cuerpo propio.
+- Los textos flotantes se verían a través de las paredes: el servidor solo manda los que cada jugador tiene a la vista (`TextosBedrock.java`).
 - Los muebles de mods salen como bloques normales parecidos: una silla es una escalera; un armario, un barril (`Muebles.java`). Al acercarse por primera vez, una línea en el chat cuenta que en Java se ven completos; como mucho una por semana.
 - La tumba es la misma lápida que en Java, con corona, velas, flores y el texto flotando encima. Cuando deja de estar protegida y la puede abrir cualquiera, sale agrietada y con las velas apagadas. La cabeza del jugador y los dos objetos que la acompañan solo se ven en Java.
 - Los carteles de la ciudad son los mismos que en Java: flechas, pilares y planos.
 - La noria es la misma que en Java: gira a la vez, enciende sus luces de noche y se puede subir a ella.
 - Las cabezas de criaturas se ven con su dibujo, también en el inventario. Las mazmorras están hechas con bloques normales: se ven igual que en Java.
-- Ivy y los vecinos salen como personajes normales, con ropa de sus colores y su nombre encima. La zona de juego de Ivy no se ve. Lo que dicen sale también sobre la barra de objetos.
-- El logo sale en letras, y las ventanas como formularios de Bedrock.
+- Ivy y los vecinos son los mismos que en Java, con sus gorros, gestos y nombre. Lo que dicen sale también sobre la barra de objetos.
+- El logo sale en letras. Los menús son listas de botones grandes, para tocarlas con el dedo (`Formularios.java`): quien crea un menú con `Botonera.mostrar` o una ventana con `Ventanas.abrir` ya tiene la versión de Bedrock.
+- Las estatuas, los arcos de las parcelas y las coronas tienen miles de piezas, demasiadas para un móvil: allí salen en una versión sencilla, con bloques.
 - El chat de voz y los gestos de los mods no funcionan en Bedrock.
 
 ## Gráficos propios para Bedrock
@@ -57,6 +59,8 @@ los móviles vuelven a preguntar si confían en el servidor.
 - Las cabezas de criaturas están en `config/Geyser-Fabric/custom_mappings/cabezas.json` y sus dibujos en `cache/player_skulls/`, en la misma carpeta. Los escribe `herramientas/generar_cabezas.py`. No borres los dibujos: sin ellos, Geyser los baja de uno en uno al arrancar y el servidor tarda minutos en abrir.
 - La noria se dibuja con `python3 herramientas/generar_noria.py`, que escribe la versión de Java y la de Bedrock. En Bedrock es una sola entidad propia, `calvoscraft:noria`. El mod la registra al arrancar con una extensión de Geyser que instala él mismo (`PrepararGeyser.java` y `ExtensionGeyser.java`), y cada 2 segundos le manda por qué punto de la vuelta va (`NoriaBedrock.java`). Las entidades propias son una función experimental de Geyser: al cambiar de versión, comprueba que la noria y los carteles siguen saliendo.
 - Los carteles se dibujan con `python3 herramientas/generar_senales.py`. También son una sola entidad, `calvoscraft:senal`: el servidor le dice a cada una qué cartel es, por su puesto en `senales.json`, y con ese número el móvil elige la forma y el dibujo (`Senales.java` y `ExtensionGeyser.java`).
+- Ivy, los vecinos, su zona, los rótulos, el regalo y la avioneta se dibujan con `python3 herramientas/generar_bedrock.py`. Ejecútalo después de cambiar un neón, un vecino, los muebles de `Ivy.java` o la avioneta de `Vida.java`. El servidor los coloca con `FigurasBedrock.java`.
+- Los dibujos de los botones salen de `herramientas/generar_iconos_bedrock.py`, que relaciona cada objeto de Java con su textura de Bedrock.
 
 ## Versiones
 

@@ -1,12 +1,18 @@
 package gg.calvos.craft.red;
 
+import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
+import gg.calvos.craft.juego.Formularios;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import org.geysermc.event.subscribe.Subscribe;
 import org.geysermc.geyser.api.connection.GeyserConnection;
 import org.geysermc.geyser.api.entity.custom.CustomEntityDefinition;
 import org.geysermc.geyser.api.entity.data.GeyserEntityDataTypes;
+import org.geysermc.geyser.api.entity.property.GeyserEntityProperty;
+import org.geysermc.geyser.api.entity.property.type.GeyserFloatEntityProperty;
 import org.geysermc.geyser.api.entity.property.type.GeyserIntEntityProperty;
 import org.geysermc.geyser.api.entity.type.GeyserEntity;
 import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
@@ -19,32 +25,73 @@ import org.geysermc.geyser.api.util.Identifier;
  * Enseña a Geyser las entidades propias que dibuja el paquete de servidor/bedrock. La carga Geyser, no Fabric: ver {@link PrepararGeyser}.
  */
 public final class ExtensionGeyser implements Extension {
-	private static final CustomEntityDefinition NORIA = CustomEntityDefinition.of(Identifier.of("calvoscraft:noria"));
-	private static final CustomEntityDefinition SENAL = CustomEntityDefinition.of(Identifier.of("calvoscraft:senal"));
+	private static final CustomEntityDefinition NORIA = definicion("noria");
+	private static final CustomEntityDefinition SENAL = definicion("senal");
+	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Map.of(
+		"persona", definicion("persona"), "zona_ivy", definicion("zona_ivy"), "rotulo", definicion("rotulo"), "pieza", definicion("pieza"), "avioneta", definicion("avioneta")
+	);
 
 	private GeyserIntEntityProperty fase;
 	private GeyserIntEntityProperty cual;
+	/** Por el nombre de la figura y el de la propiedad. */
+	private final Map<String, GeyserEntityProperty<?>> propiedades = new HashMap<>();
+
+	private static CustomEntityDefinition definicion(String nombre) {
+		return CustomEntityDefinition.of(Identifier.of("calvoscraft:" + nombre));
+	}
 
 	@Subscribe
 	public void entidades(GeyserDefineEntitiesEvent e) {
 		e.register(NORIA);
 		e.register(SENAL);
+		FIGURAS.values().forEach(e::register);
 	}
 
 	@Subscribe
 	public void propiedades(GeyserDefineEntityPropertiesEvent e) {
 		this.fase = e.registerIntegerProperty(NORIA.identifier(), Identifier.of("calvoscraft:fase"), 0, 255, 0);
 		this.cual = e.registerIntegerProperty(SENAL.identifier(), Identifier.of("calvoscraft:senal"), 0, Senales.cuantos(), 0);
+		this.entera(e, "persona", "cual", 63);
+		this.entera(e, "persona", "cara", 15);
+		this.entera(e, "persona", "gesto", 15);
+		this.entera(e, "persona", "senal", 3);
+		this.entera(e, "rotulo", "cual", 1023);
+		this.entera(e, "pieza", "cual", 63);
+		this.entera(e, "avioneta", "fase", 255);
+		this.giro(e, "rotulo");
+		this.giro(e, "zona_ivy");
 		NoriaBedrock.avisador = this::avisar;
+		FigurasBedrock.avisador = this::avisar;
+		Formularios.emisor = new FormulariosGeyser(this.geyserApi());
+	}
+
+	private void entera(GeyserDefineEntityPropertiesEvent e, String figura, String nombre, int hasta) {
+		this.propiedades.put(figura + "." + nombre, e.registerIntegerProperty(FIGURAS.get(figura).identifier(), Identifier.of("calvoscraft:" + nombre), 0, hasta, 0));
+	}
+
+	private void giro(GeyserDefineEntityPropertiesEvent e, String figura) {
+		this.propiedades.put(figura + ".giro", e.registerFloatProperty(FIGURAS.get(figura).identifier(), Identifier.of("calvoscraft:giro"), -360, 360, 0F));
 	}
 
 	@Subscribe
 	public void aparece(ServerSpawnEntityEvent e) {
+		FigurasBedrock.Figura f = FigurasBedrock.de(e.uuid());
+		if (f != null) {
+			e.definition(FIGURAS.get(f.tipo()));
+			Map<String, Float> valores = f.para(e.connection().javaUuid());
+			e.preSpawnConsumer(figura -> {
+				if (!f.tipo().equals("persona")) {
+					sinCuerpo(figura);
+				}
+				valores.forEach((nombre, valor) -> this.cambiar(figura, f.tipo(), nombre, valor));
+			});
+			return;
+		}
 		if (NoriaBedrock.ID.equals(e.uuid())) {
 			e.definition(NORIA);
 			e.preSpawnConsumer(noria -> {
-				noria.override(GeyserEntityDataTypes.WIDTH, 0F);
-				noria.override(GeyserEntityDataTypes.HEIGHT, 0F);
+				sinCuerpo(noria);
 				noria.updateProperty(this.fase, NoriaBedrock.fase());
 			});
 			return;
@@ -53,18 +100,43 @@ public final class ExtensionGeyser implements Extension {
 		if (puesto > 0) {
 			e.definition(SENAL);
 			e.preSpawnConsumer(senal -> {
-				senal.override(GeyserEntityDataTypes.WIDTH, 0F);
-				senal.override(GeyserEntityDataTypes.HEIGHT, 0F);
+				sinCuerpo(senal);
 				senal.updateProperty(this.cual, puesto);
 			});
 		}
 	}
 
-	private void avisar(UUID jugador, int nueva) {
+	/** No se toca ni estorba al apuntar a lo que hay detrás. */
+	private static void sinCuerpo(GeyserEntity e) {
+		e.override(GeyserEntityDataTypes.WIDTH, 0F);
+		e.override(GeyserEntityDataTypes.HEIGHT, 0F);
+	}
+
+	private void cambiar(GeyserEntity e, String figura, String nombre, float valor) {
+		switch (this.propiedades.get(figura + "." + nombre)) {
+			case GeyserIntEntityProperty p -> e.updateProperty(p, Math.round(valor));
+			case GeyserFloatEntityProperty p -> e.updateProperty(p, valor);
+			default -> throw new IllegalStateException(figura + "." + nombre);
+		}
+	}
+
+	private GeyserEntity buscar(UUID jugador, UUID entidad) {
 		GeyserConnection c = this.geyserApi().connectionByUuid(jugador);
-		GeyserEntity noria = c == null ? null : c.entities().byUuid(NoriaBedrock.ID);
+		return c == null ? null : c.entities().byUuid(entidad);
+	}
+
+	private void avisar(UUID jugador, int nueva) {
+		GeyserEntity noria = this.buscar(jugador, NoriaBedrock.ID);
 		if (noria != null) {
 			noria.updateProperty(this.fase, nueva);
+		}
+	}
+
+	private void avisar(UUID jugador, UUID figura, String propiedad, float valor) {
+		FigurasBedrock.Figura f = FigurasBedrock.de(figura);
+		GeyserEntity e = this.buscar(jugador, figura);
+		if (f != null && e != null) {
+			this.cambiar(e, f.tipo(), propiedad, valor);
 		}
 	}
 }
