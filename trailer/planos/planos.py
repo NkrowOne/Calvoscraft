@@ -273,22 +273,44 @@ DER = [("corre_salto2", "peluquinloco", -1.7, -4.6, 0), ("corre_maza", "calvinat
 plano("carga", D, 12250, [k(0, en(1.9, 0.5, -3.3), None, 66, en(-0.5, 1.5, 1.5)), k(D + COLA, en(1.5, 0.55, -2.8), None, 62, en(-0.35, 1.7, 0.5))], pulso=0.5, golpes=[[0, 1.4]], ordenes=PRADO, antes=0.8,
       mallas=[tropa(c, p, x, z, 180, d) for c, p, x, z, d in IZQ] + [tropa(c, p, x, z, 0, d) for c, p, x, z, d in DER],
       sucesos=[{"t": round(0.05 * i, 2), "cmd": f"particle block{{block_state:\"minecraft:grass_block\"}} {C[0]} 73.1 {s * (4.0 - 0.32 * i):.2f} 1.8 0.05 0.5 0.12 14 force"} for i in range(11) for s in (1, -1)])
-# ================================================================ Los Juegos del Calvo: todos contra el Creeper calvo, en su barbería
-# El escenario es el del juego (estructura juegos/barberia), puesto en el aire lejos de la ciudad para que no salga en ningún otro plano.
-J = (372.5, 135, 132.5)
-jf = lambda x, y, z: (J[0] + x, J[1] + y, J[2] + z)
+# ================================================================ Los Juegos del Calvo: todos contra el Rey Creeper, en su fortaleza
+# El escenario es el del juego (estructura juegos/fortaleza), puesto en el aire lejos de la ciudad para que no salga en ningún otro plano.
+# El rey (jefe/rey.py) hace lo que en el juego: embiste, manda por los aires a quien pilla y se queda mareado. Las criaturas son de verdad y corren hacia dos señuelos que están detrás de la cámara.
+JEFE = (372.0, 135, 25.0)
+jf = lambda x, y, z: (round(JEFE[0] + x, 3), round(JEFE[1] + y, 3), round(JEFE[2] + z, 3))
+FORTALEZA = [{"esquina": [327, 104, -23], "casa": "fortaleza", "t": 0, "dura": 0.1}]
+# Luz de relleno por encima de las cabezas y a la altura de las caras: la muralla tapa el sol bajo.
+RELLENO = ["fill 363 142 16 381 142 34 light[level=15] replace air", "fill 364 137 18 380 137 33 light[level=15] replace air"]
+CORRE = lambda t: 0.35 - 12.0 * (T - 0.05 - t)  # por dónde va el rey antes de frenar
+
+
+def criatura(tipo, x, z, v, mano=None, armadura=(), escala=None):
+    e = ([f'mainhand:{{id:"minecraft:{mano}",count:1}}'] if mano else []) + [f'{h}:{{id:"minecraft:{i}",count:1}}' for h, i in zip(("head", "chest"), armadura)]
+    a = [("movement_speed", v), ("follow_range", 64)] + ([("scale", escala)] if escala else [])
+    p = jf(x, 0, z)
+    return {"t": -2.2, "cmd": f'summon {tipo} {p[0]} {p[1]} {p[2]} {{Tags:["rodaje"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{{{",".join(e)}}},attributes:[{",".join(f"""{{id:"minecraft:{n}",base:{q}d}}""" for n, q in a)}]}}'}
+
+
+MALLA = ("chainmail_helmet", "chainmail_chestplate")
+TROPA_REAL = [criatura("zombie", -1.5, -8.6, 0.40, "iron_sword", MALLA), criatura("vindicator", 1.6, -9.4, 0.42, "golden_axe", (), 1.6), criatura("husk", -3.7, -8.0, 0.36), criatura("zombie", 3.9, -8.2, 0.38, "iron_sword", MALLA),
+              criatura("spider", 5.4, -6.0, 0.36), criatura("vindicator", -5.2, -7.6, 0.40, "iron_axe"), criatura("husk", 3.2, -12.4, 0.40), criatura("zombie", -1.2, -12.4, 0.42, "iron_sword", MALLA), criatura("vindicator", 1.2, -12.8, 0.43, "iron_axe")]
+
+
+def rey(g, donde, tajo):
+    """g: giro de DonCalvo y los suyos alrededor del rey. donde: el giro de cada uno. tajo: dónde cae la hoja."""
+    b = lambda q: f'block{{block_state:"minecraft:{q}"}}'
+    return dict(pulso=0.45, golpes=[[0, 1.0], [T, 4.8], [1.5 * T, 2.4]], antes=6, ordenes=RELLENO, casas=FORTALEZA,
+                actores=[actor("Coronilla", jf(-7, 0, 14), 180, 0, vida=20, mano=ESPADA), actor("Pulidor", jf(7.5, 0, 14), 180, 0, vida=20, mano=ESPADA)],
+                mallas=[{"malla": n, "p": JEFE, "giro": a, "desde": 0} for n, a in donde.items()],
+                sucesos=TROPA_REAL + [{"t": round(0.05 * i, 2), "cmd": f"particle {q} {JEFE[0]} {JEFE[1] + 0.1} {JEFE[2] + CORRE(0.05 * i) - 0.6:.2f} {a} force"} for i in range(10) for q, a in (("dust_plume", "0.8 0.05 0.5 0.05 9"), (b("stone_bricks"), "0.8 0.05 0.5 0.15 10"))]
+                + [{"t": T - 0.04, "cmd": f"particle {q} {JEFE[0]} {JEFE[1] + 0.1} {JEFE[2] + 0.6} {a} {v} {n} force"} for q, a, v, n in ((b("stone_bricks"), "2.2 0.1 2.2", 0.5, 110), (b("oxidized_cut_copper"), "2.6 0.1 2.6", 0.5, 60), ("poof", "1.8 0.1 1.4", 0.14, 9), ("dust_plume", "2.0 0.1 1.6", 0.2, 40))]
+                + [{"t": 1.5 * T - 0.04, "cmd": f"particle {q} {tajo[0]:.2f} {tajo[1]:.2f} {tajo[2]:.2f} 0.12 0.12 0.12 {v} {n} force"} for q, v, n in (("crit", 0.9, 26), ("wax_on", 4.0, 16), ("end_rod", 0.22, 10))])
+
+
+REY = lambda a: {"rey_cabeza": a, "rey_cuerpo": a, "rey_patas": a}
 D = 2 * T
-# Luz de relleno por encima de las cabezas: las gradas tapan el sol bajo.
-RELLENO = [f"fill {int(J[0]) - 9} {J[1] + 7} {int(J[2]) - 9} {int(J[0]) + 9} {J[1] + 7} {int(J[2]) + 9} light[level=15] replace air", f"fill {int(J[0]) + 3} {J[1] + 2} {int(J[2]) + 7} {int(J[0]) + 7} {J[1] + 2} {int(J[2]) + 9} light[level=15] replace air"]
-LAMPARA = "fill 364 137 125 380 137 140"  # solo al crepúsculo, para que se lean las caras
-for nombre, hora in (("jefe", 4500), ("jefe_noche", 12300)):
-    noche = nombre == "jefe_noche"
-    plano(nombre, D, hora, [k(0, jf(4.7, 0.5, 5.7), None, 65, jf(-0.5, 2.2, 1.9)), k(T, jf(4.4, 0.5, 5.2), None, 63, jf(-0.1, 2.9, 1.3)), k(1.5 * T, jf(4.25, 0.65, 4.95), None, 60, jf(0.05, 3.4, 1.3)), k(D + COLA, jf(4.0, 0.9, 4.7), None, 56, jf(0.1, 3.6, 1.2))],
-          pulso=0.4, golpes=[[0, 1.0], [T, 4.6], [1.5 * T, 2.2]], antes=5, ordenes=RELLENO + [f"{LAMPARA} light[level=15] replace air" if noche else f"{LAMPARA} air replace light"], casas=[{"esquina": [340, 130, 100], "casa": "barberia", "t": 0, "dura": 0.1}],
-          mallas=[malla(n, J) for n in ("jefe_don", "jefe_rey", "jefe_alo")] + [{"malla": n, "p": J, "giro": g, "desde": 0} for n, g in (("jefe_cabeza", -20), ("jefe_cuerpo", -20), ("jefe_patas", -20), ("jefe_cal", -95), ("jefe_bil", -140))]
-          + [{"malla": f"peluquin_{c}", "p": [round(v, 3) for v in jf(x, 0, z)], "giro": g, "desde": 0} for c, x, z, g in (("pelirrojo", 0.9, 2.2, -10), ("moreno", 3.0, -1.6, -75), ("rubio", -2.6, 0.8, 50))],
-          sucesos=[{"t": T - 0.04, "cmd": f"particle {q} {J[0]} {J[1] + 0.1} {J[2] + dz} {a} {v} {n} force"} for q, dz, a, v, n in (("block{block_state:\"minecraft:red_concrete\"}", 0.6, "2.2 0.1 2.2", 0.5, 110), ("block{block_state:\"minecraft:gold_block\"}", 0.6, "2.6 0.1 2.6", 0.5, 50), ("poof", 0.1, "1.5 0.1 1.2", 0.12, 16) if noche else ("poof", 0.6, "2.4 0.1 2.4", 0.16, 22))]
-          + [{"t": 1.5 * T - 0.04, "cmd": f"particle {q} {J[0] + 0.5} {J[1] + 4.7} {J[2] + 1.65} 0.12 0.12 0.12 {v} {n} force"} for q, v, n in (("crit", 0.9, 26), ("wax_on", 4.0, 16), ("end_rod", 0.22, 10))])
+plano("rey", D, 12300, [k(0, jf(1.6, 0.5, 7.4), None, 65, jf(0, 2.6, 0)), k(T, jf(1.5, 0.5, 6.9), None, 63, jf(0, 3.0, 0)), k(1.5 * T, jf(1.45, 0.65, 6.6), None, 60, jf(0.05, 3.4, 0)), k(D + COLA, jf(1.3, 0.9, 6.2), None, 56, jf(0.1, 3.6, 0))],
+      **rey(22, {"jefe_don": 22, "jefe_rey": 22, "jefe_alo": 22, "jefe_cal": -73, "jefe_bil": -118, **REY(2)}, jf(-0.15, 5.0, 1.5)))
 # La cámara va detrás de la flecha hasta la manzana.
 D = T
 F = (262.5, 73, 0.5)

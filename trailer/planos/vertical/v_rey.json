@@ -1,0 +1,354 @@
+{
+ "dura": 1.3716,
+ "antes": 6,
+ "sombreador": "U",
+ "ordenes": [
+  "fill 363 142 16 381 142 34 light[level=15] replace air",
+  "fill 364 137 18 380 137 33 light[level=15] replace air"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    371.6,
+    135.45,
+    34.0
+   ],
+   "mira": [
+    371.65,
+    139.2,
+    25.0
+   ],
+   "fov": 62
+  },
+  {
+   "t": 0.5358,
+   "p": [
+    371.6,
+    135.45,
+    33.4
+   ],
+   "mira": [
+    371.65,
+    139.2,
+    25.0
+   ],
+   "fov": 61
+  },
+  {
+   "t": 0.8037,
+   "p": [
+    371.6,
+    135.55,
+    33.0
+   ],
+   "mira": [
+    371.65,
+    139.3,
+    25.0
+   ],
+   "fov": 60
+  },
+  {
+   "t": 1.3716,
+   "p": [
+    371.6,
+    135.8,
+    32.5
+   ],
+   "mira": [
+    371.7,
+    139.3,
+    25.0
+   ],
+   "fov": 57
+  }
+ ],
+ "pulso": 0.45,
+ "golpes": [
+  [
+   0,
+   1.0
+  ],
+  [
+   0.5357915,
+   4.8
+  ],
+  [
+   0.80368725,
+   2.4
+  ]
+ ],
+ "casas": [
+  {
+   "esquina": [
+    327,
+    104,
+    -23
+   ],
+   "casa": "fortaleza",
+   "t": 0,
+   "dura": 0.1
+  }
+ ],
+ "actores": [
+  {
+   "nombre": "Coronilla",
+   "p": [
+    365.0,
+    135,
+    39.0
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [],
+   "vida": 20,
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]"
+   }
+  },
+  {
+   "nombre": "Pulidor",
+   "p": [
+    379.5,
+    135,
+    39.0
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [],
+   "vida": 20,
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]"
+   }
+  }
+ ],
+ "mallas": [
+  {
+   "malla": "jefe_don",
+   "p": [
+    372.0,
+    135,
+    25.0
+   ],
+   "giro": 30,
+   "desde": 0
+  },
+  {
+   "malla": "jefe_rey",
+   "p": [
+    372.0,
+    135,
+    25.0
+   ],
+   "giro": -2,
+   "desde": 0
+  },
+  {
+   "malla": "jefe_alo",
+   "p": [
+    372.0,
+    135,
+    25.0
+   ],
+   "giro": 36,
+   "desde": 0
+  },
+  {
+   "malla": "jefe_cal",
+   "p": [
+    372.0,
+    135,
+    25.0
+   ],
+   "giro": -35,
+   "desde": 0
+  },
+  {
+   "malla": "jefe_bil",
+   "p": [
+    372.0,
+    135,
+    25.0
+   ],
+   "giro": -104,
+   "desde": 0
+  },
+  {
+   "malla": "rey_cabeza",
+   "p": [
+    372.0,
+    135,
+    25.0
+   ],
+   "giro": 4,
+   "desde": 0
+  },
+  {
+   "malla": "rey_cuerpo",
+   "p": [
+    372.0,
+    135,
+    25.0
+   ],
+   "giro": 4,
+   "desde": 0
+  },
+  {
+   "malla": "rey_patas",
+   "p": [
+    372.0,
+    135,
+    25.0
+   ],
+   "giro": 4,
+   "desde": 0
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -2.2,
+   "cmd": "summon zombie 370.5 135 16.4 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1},head:{id:\"minecraft:chainmail_helmet\",count:1},chest:{id:\"minecraft:chainmail_chestplate\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.4d},{id:\"minecraft:follow_range\",base:64d}]}"
+  },
+  {
+   "t": -2.2,
+   "cmd": "summon vindicator 373.6 135 15.6 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{mainhand:{id:\"minecraft:golden_axe\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.42d},{id:\"minecraft:follow_range\",base:64d},{id:\"minecraft:scale\",base:1.6d}]}"
+  },
+  {
+   "t": -2.2,
+   "cmd": "summon husk 368.3 135 17.0 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{},attributes:[{id:\"minecraft:movement_speed\",base:0.36d},{id:\"minecraft:follow_range\",base:64d}]}"
+  },
+  {
+   "t": -2.2,
+   "cmd": "summon zombie 375.9 135 16.8 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1},head:{id:\"minecraft:chainmail_helmet\",count:1},chest:{id:\"minecraft:chainmail_chestplate\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.38d},{id:\"minecraft:follow_range\",base:64d}]}"
+  },
+  {
+   "t": -2.2,
+   "cmd": "summon spider 377.4 135 19.0 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{},attributes:[{id:\"minecraft:movement_speed\",base:0.36d},{id:\"minecraft:follow_range\",base:64d}]}"
+  },
+  {
+   "t": -2.2,
+   "cmd": "summon vindicator 366.8 135 17.4 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{mainhand:{id:\"minecraft:iron_axe\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.4d},{id:\"minecraft:follow_range\",base:64d}]}"
+  },
+  {
+   "t": -2.2,
+   "cmd": "summon husk 375.2 135 12.6 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{},attributes:[{id:\"minecraft:movement_speed\",base:0.4d},{id:\"minecraft:follow_range\",base:64d}]}"
+  },
+  {
+   "t": -2.2,
+   "cmd": "summon zombie 370.8 135 12.6 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1},head:{id:\"minecraft:chainmail_helmet\",count:1},chest:{id:\"minecraft:chainmail_chestplate\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.42d},{id:\"minecraft:follow_range\",base:64d}]}"
+  },
+  {
+   "t": -2.2,
+   "cmd": "summon vindicator 373.2 135 12.2 {Tags:[\"rodaje\"],PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f],equipment:{mainhand:{id:\"minecraft:iron_axe\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.43d},{id:\"minecraft:follow_range\",base:64d}]}"
+  },
+  {
+   "t": 0.0,
+   "cmd": "particle dust_plume 372.0 135.1 18.92 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.0,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 18.92 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.05,
+   "cmd": "particle dust_plume 372.0 135.1 19.52 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.05,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 19.52 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.1,
+   "cmd": "particle dust_plume 372.0 135.1 20.12 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.1,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 20.12 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.15,
+   "cmd": "particle dust_plume 372.0 135.1 20.72 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.15,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 20.72 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.2,
+   "cmd": "particle dust_plume 372.0 135.1 21.32 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.2,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 21.32 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.25,
+   "cmd": "particle dust_plume 372.0 135.1 21.92 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.25,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 21.92 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.3,
+   "cmd": "particle dust_plume 372.0 135.1 22.52 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.3,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 22.52 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.35,
+   "cmd": "particle dust_plume 372.0 135.1 23.12 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.35,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 23.12 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.4,
+   "cmd": "particle dust_plume 372.0 135.1 23.72 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.4,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 23.72 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.45,
+   "cmd": "particle dust_plume 372.0 135.1 24.32 0.8 0.05 0.5 0.05 9 force"
+  },
+  {
+   "t": 0.45,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 24.32 0.8 0.05 0.5 0.15 10 force"
+  },
+  {
+   "t": 0.4957915,
+   "cmd": "particle block{block_state:\"minecraft:stone_bricks\"} 372.0 135.1 25.6 2.2 0.1 2.2 0.5 110 force"
+  },
+  {
+   "t": 0.4957915,
+   "cmd": "particle block{block_state:\"minecraft:oxidized_cut_copper\"} 372.0 135.1 25.6 2.6 0.1 2.6 0.5 60 force"
+  },
+  {
+   "t": 0.4957915,
+   "cmd": "particle poof 372.0 135.1 25.6 1.8 0.1 1.4 0.14 9 force"
+  },
+  {
+   "t": 0.4957915,
+   "cmd": "particle dust_plume 372.0 135.1 25.6 2.0 0.1 1.6 0.2 40 force"
+  },
+  {
+   "t": 0.7636872499999999,
+   "cmd": "particle crit 371.65 140.00 26.50 0.12 0.12 0.12 0.9 26 force"
+  },
+  {
+   "t": 0.7636872499999999,
+   "cmd": "particle wax_on 371.65 140.00 26.50 0.12 0.12 0.12 4.0 16 force"
+  },
+  {
+   "t": 0.7636872499999999,
+   "cmd": "particle end_rod 371.65 140.00 26.50 0.12 0.12 0.12 0.22 10 force"
+  }
+ ]
+}
