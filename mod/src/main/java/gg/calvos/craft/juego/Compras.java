@@ -70,7 +70,7 @@ abstract class Compras extends Botonera {
 	}
 
 	protected final MutableComponent dibujar(Orden o) {
-		return COMUN.pieza(COMUN.datos.getAsJsonObject("botones").get(o.dibujo).getAsString()).append(COMUN.centrar("mision_boton", 8, 116.2, o.texto, o.dibujo.equals(APAGADO) ? SUAVE : TINTA));
+		return COMUN.pieza(COMUN.datos.getAsJsonObject("botones").get(o.dibujo).getAsString()).append(COMUN.centrar("mision_boton", 8, 116.2, o.texto, o.dibujo.equals(APAGADO) ? SUAVE : o.dibujo.equals("seguro") ? CLARO : TINTA));
 	}
 
 	protected final void abajo(Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
@@ -81,7 +81,7 @@ abstract class Compras extends Botonera {
 			this.getContainer().setItem(51, icono(Items.PAPER, "&e" + o.texto));
 			return;
 		}
-		this.boton(48, 6, 1, icono(o.dibujo.equals(APAGADO) ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
+		this.boton(48, 6, 1, icono(o.dibujo.equals(APAGADO) || o.dibujo.equals("seguro") ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
 	}
 
 	/** En Bedrock, lo de comprar o ponerse va arriba: al elegir algo, la lista vuelve al principio. */

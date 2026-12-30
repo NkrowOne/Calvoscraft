@@ -42,7 +42,10 @@ public final class Charla {
 		String id;
 		String nombre;
 		double alto;
+		/** Por dónde pasea; -1 si solo atiende un puesto. */
 		int ruta;
+		/** La clave de su puesto en ciudad.json, o null si pasea. */
+		String puesto;
 		int sentido;
 		String mano;
 		List<String> ropa;

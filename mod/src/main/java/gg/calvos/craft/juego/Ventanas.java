@@ -148,11 +148,12 @@ public final class Ventanas {
 			List.of(
 				boton("&d&lPregunta a Ivy", "&7/ivy · Resuelve cualquier duda", 150, propia(IVY)),
 				boton("&bAmigos", "&7/amigos · Elige quién construye contigo", 150, propia(AMIGO)),
-				boton("&aMis parcelas", "&7Visita tu parcela o consigue otra", 150, orden("/parcela lista")),
+				boton("&aMis parcelas", "&7Visita, consigue o vende parcelas", 150, orden("/parcela lista")),
 				boton("&aMi baúl", "&7/baul · Guarda tus objetos a salvo", 150, orden("/baul")),
 				boton("&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
 				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
+				boton("&cArmería", "&7/armeria · Armas, kits y comida", 150, orden("/armeria")),
 				boton("&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
 				boton("&eMis monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
 				boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 150, orden("/perfil")),
@@ -201,6 +202,26 @@ public final class Ventanas {
 				texto(error != null ? "&c" + error : "&fPrecio del lote completo. Comisión del mercado: " + Puestos.COMISION + " %.")
 			),
 			List.of(campo("precio", "Monedas")), List.of(boton("&a&lPoner a la venta", null, 220, plantilla("mercado precio $(precio)"))), boton("Cancelar", null, 100, null), 1
+		);
+	}
+
+	/** Por cuánto se pone en venta una parcela, o a qué precio se cambia. */
+	static void vender(ServerPlayer j, Plano.Parcela p, String error) {
+		String impide = Inmobiliaria.impideVender(j, p);
+		if (impide != null) {
+			j.sendSystemMessage(Texto.aviso("&c" + impide));
+			return;
+		}
+		int ahora = Parcelas.titulo(p.id()).venta, oficial = p.tamano().precio;
+		abrir(
+			j, "&l" + (ahora > 0 ? "Cambiar el precio" : "Vender la parcela " + p.id()), true, DialogAction.CLOSE,
+			List.of(
+				texto(error != null ? "&c" + error : "&fElige un precio entre &e" + Texto.numero(Inmobiliaria.minimo(j, p.tamano())) + " &fy &e" + Texto.numero(Inmobiliaria.maximo(p.tamano())) + " monedas&f. "
+					+ (ahora > 0 ? "Ahora pides &e" + Texto.numero(ahora) + "&f." : "La ciudad cobra &e" + Texto.numero(oficial) + " &fpor una " + p.tamano().nombre + ".")),
+				texto("&fRecibirás el " + (100 - Inmobiliaria.COMISION) + " % cuando alguien la compre. Hasta entonces sigue siendo tuya y puedes retirarla de la venta.\n&cAl venderse se eliminará todo su contenido&f, incluidos los cofres.")
+			),
+			List.of(campo("precio", "Monedas", 12)), List.of(boton(ahora > 0 ? "&a&lCambiar el precio" : "&a&lPoner en venta", null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))),
+			boton("Cancelar", null, 100, null), 1
 		);
 	}
 
@@ -307,6 +328,8 @@ public final class Ventanas {
 		if (!Parcelas.de(j.getUUID()).isEmpty()) {
 			botones.add(boton("&bAmigos", "&7Quién puede construir contigo", 230, propia(AMIGO)));
 		}
+		int hay = Inmobiliaria.enVenta(null).size();
+		botones.add(boton("&6Inmobiliaria" + (hay == 0 ? "" : " &7· " + hay + " en venta"), "&7Te lleva al puesto de Amparo, en la plaza", 230, orden("/inmobiliaria")));
 		abrir(j, "&lMis parcelas", true, DialogAction.CLOSE, List.of(texto(saldo(j) + "\n" + nota)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
 	}
 
@@ -341,13 +364,26 @@ public final class Ventanas {
 			}
 			que += "\n" + (pega != null ? pega : p.tamano().precio == 0 ? "&aEs gratuita." : saldo(j));
 		} else if (t.dueno.equals(j.getUUID())) {
+			if (t.porVaciar) {
+				que += "\n&fEs tuya. Se está vaciando: podrás construir enseguida.";
+			} else if (t.venta > 0) {
+				que += "\n&fEstá en venta por &e" + Texto.numero(t.venta) + " monedas&f.";
+			}
 			int amigos = Parcelas.amigos(j.getUUID()).size();
 			botones.add(boton("&b&lAmigos" + (amigos == 0 ? "" : " &7· " + amigos), "&7Elige quién puede construir contigo", 220, propia(AMIGO)));
 			botones.add(boton("&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
 			botones.add(boton("&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
+			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar) {
+				botones.add(t.venta > 0 ? boton("&6Gestionar la venta", "&7Cambia el precio o retírala de la venta", 220, orden("/inmobiliaria ver " + p.id()))
+					: boton("&6Poner en venta", "&7Véndela a otro jugador por monedas", 220, orden("/inmobiliaria vender " + p.id())));
+			}
 			botones.add(boton("&cDejar esta parcela", "&7Se elimina todo su contenido. Pide confirmación", 220, orden("/parcela dejar " + p.id())));
 		} else {
 			que += "\n&fEs de &6" + Parcelas.nombre(t.dueno) + (Parcelas.puede(p.id(), j.getUUID()) ? "&f. Para construir aquí, abre el baúl morado." : "&f.");
+			if (t.venta > 0) {
+				que += "\n&fEstá en venta por &e" + Texto.numero(t.venta) + " monedas&f.";
+				botones.add(boton("&a&lVer la oferta", "&7Consulta sus datos y cómprala", 220, orden("/inmobiliaria ver " + p.id())));
+			}
 		}
 		if (botones.isEmpty()) {
 			botones.add(boton("Cerrar", null, 120, null));
@@ -358,10 +394,16 @@ public final class Ventanas {
 	}
 
 	static void dejar(ServerPlayer j, Plano.Parcela p) {
+		boolean seVende = p.tamano() != Plano.Tamano.PEQUENA && Parcelas.titulo(p.id()).venta == 0 && !Parcelas.titulo(p.id()).porVaciar;
+		List<ActionButton> botones = new ArrayList<>(List.of(boton("&fNo, conservarla", null, 220, null)));
+		if (seVende) {
+			botones.add(boton("&6Mejor ponerla en venta", "&7Recibirás monedas cuando otro jugador la compre", 220, orden("/inmobiliaria vender " + p.id())));
+		}
+		botones.add(boton("&cSí, borrarla", null, 220, orden("/parcela dejar " + p.id() + " confirmar")));
 		abrir(
 			j, "&c&l¿Dejar la parcela " + p.id() + "?", true, DialogAction.CLOSE,
 			List.of(texto("&fSe eliminará &ctodo su contenido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven." + (Parcelas.sinReclamos(j.getUUID()) && p.tamano().precio == 0 ? "\n&eHoy ya no podrás reclamar otra parcela gratuita: tendrás que esperar a mañana." : ""))), List.of(),
-			List.of(boton("&fNo, conservarla", null, 220, null), boton("&cSí, borrarla", null, 220, orden("/parcela dejar " + p.id() + " confirmar"))), null, 1
+			botones, null, 1
 		);
 	}
 

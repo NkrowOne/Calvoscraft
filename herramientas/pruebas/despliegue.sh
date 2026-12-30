@@ -68,7 +68,7 @@ docker cp -q /tmp/$N/calvoscraft $N:/data/world/; rm -r /tmp/$N
 DESDE=$(date +%s); docker start $N >/dev/null; esperar 'CalvosCraft listo'
 
 echo "2. Construir en la parcela 1 y desplegar justo después"
-orden "forceload add $X $Z"; sleep 2
+orden "forceload add $X $Z"; sleep 12 # recién arrancado, el juego tarda en cargar las entidades del trozo
 orden "setblock $X $Y $Z minecraft:diamond_block"
 orden "setblock $((X + 1)) $Y $Z minecraft:chest"
 orden "item replace block $((X + 1)) $Y $Z container.0 with minecraft:netherite_ingot 5"

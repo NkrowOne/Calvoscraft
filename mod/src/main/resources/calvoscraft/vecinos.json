@@ -445,7 +445,7 @@
    "fin": ["Domingo, el pez de la fuente, está muy bien, gracias. Hoy no quiere salir: tiene un mal día.", "Le regalé una bota a Domingo, el pez de la fuente, para que tuviera compañía. No se hablan."]
   },
   {
-   "id": "candela", "nombre": "Candela Miga", "oficio": "panadera del mercado", "ruta": 6, "sentido": 1, "mano": "bread",
+   "id": "candela", "nombre": "Candela Miga", "oficio": "panadera del mercado", "puesto": "mercado", "ruta": 6, "sentido": 1, "mano": "bread",
    "ropa": ["#FAF8F0", "#967860", "#FAF8F2"], "alto": 2.62,
    "hola": "Soy Candela y llevo el mercado. Haz clic en mí para comprar o vender. Mirar es gratis; tocar el pan, no.",
    "frases": [
@@ -553,6 +553,75 @@
     "Nube está guapísimo con su gorro, el muy cabrito. Tú también te has ganado uno. Póntelo y come algo, que te veo en los huesos."
    ],
    "fin": ["Ahora le estoy tejiendo unos calcetines a Nube, el gato de Ivy. Cuatro, claro. Es el doble de trabajo.", "He empezado un gorro para la noria. Voy por la fila cuatro mil y me cago en la hora en que se me ocurrió."]
+  },
+  {
+   "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera y cocinera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
+   "ropa": ["#8C3236", "#3A3230", "#5C3A28"], "alto": 2.5,
+   "hola": "Soy Casilda. Forjo espadas y hago estofado, y uso el mismo martillo para las dos cosas. Haz clic en mí para ver qué tengo.",
+   "frases": [
+    "Una espada mía te dura años. Lo que dures tú con ella ya es cosa tuya.",
+    "Me preguntan si esta espada corta bien. Pregúntaselo al dedo que me falta, no te jode.",
+    "Aprendí a cocinar en el cuartel. Trescientos soldados y ni una queja. Tenían la boca llena.",
+    "No me metas prisa, que solo tengo dos manos. Y una ya está con el estofado.",
+    "Hay quien se compra la espada más grande de la tienda. Yo no pregunto qué intenta compensar.",
+    "Llévate pan, que con el estómago vacío no se pelea. Aquí nadie se va a morir de hambre. De una hostia, ya veremos.",
+    "¿Te han dejado sin nada? Llévate una espada y un bocadillo, y ve a recuperar lo tuyo con la cabeza alta.",
+    "El escudo se levanta antes del golpe. Parece una tontería, pero vendo muchos escudos de segunda mano.",
+    "Iker quiso levantar mi yunque para presumir. Ahora anda recto porque no puede hacer otra cosa.",
+    "Le hice un cuchillo a Candela para cortar el pan. Lo usa para señalar a los que no pagan.",
+    "Mi estofado lleva seis horas al fuego. Mis espadas, dos. Para que veas lo que me importa de verdad.",
+    "Una flecha perdida cuesta poco. Una flecha perdida en el culo de un compañero sale carísima.",
+    "Candela dice que mi delantal da asco. El suyo está impecable, claro: ella no trabaja con fuego, solo con cotilleos."
+   ],
+   "manana": ["Buenos días. La fragua ya está caliente y yo todavía no. Háblame bajito."],
+   "tienda": ["¿Qué te preparo?", "Recién salido de la fragua.", "Afila bien la vista.", "Mira bien antes de elegir.", "Hoy huele a estofado.", "Hierro bueno y pan tierno.", "Afilado esta misma mañana.", "¿Vas a salir de la ciudad?", "No salgas sin comer.", "Pruébate el casco sin miedo."],
+   "noche": ["De noche vendo el doble. A la gente le entra la prisa en cuanto oye el primer gruñido."],
+   "lluvia": ["Llueve y se me oxida el género. Como estornudes encima de esa coraza, te la llevas puesta."],
+   "finde": ["Los fines de semana hay más peleas y más hambre. Para mí, dos alegrías por el precio de una."],
+   "parcela": ["Pon un yunque en tu parcela y despídete de caerles bien a los vecinos. Pero qué gusto da, joder."],
+   "sinparcela": ["¿Aún no tienes parcela? Escribe /parcela, que la primera es gratis. ¿Dónde piensas colgar la espada, si no?"],
+   "racha": ["{racha} días seguidos viniendo. En mi cuartel, a eso lo llamábamos disciplina. O no tener otro sitio al que ir."],
+   "derrota": ["Vienes con la armadura hecha un colador. Siéntate, come algo y luego me cuentas quién ha sido el cabrón."],
+   "historia": [
+    "Fui la cocinera de un regimiento. Un día faltó el herrero, cogí el martillo y nadie volvió a probar mi puré. Salimos todos ganando.",
+    "Mi primera espada salió torcida. Se la vendí a don Anselmo y sigue diciendo que es lo único recto de toda la ciudad.",
+    "Dejé el ejército con dos medallas y una olla. Las medallas las fundí para arreglar la olla. No me arrepiento de nada."
+   ],
+   "fin": ["Ya conoces mi vida entera. Ahora compra algo, que la confianza no paga el carbón."]
+  },
+  {
+   "id": "amparo", "nombre": "Amparo Solares", "oficio": "agente inmobiliaria", "puesto": "inmobiliaria", "ruta": -1, "sentido": 1, "mano": "trial_key",
+   "ropa": ["#2E8270", "#2C3440", "#E6B84C"], "alto": 2.5,
+   "hola": "Soy Amparo. Vendo parcelas y guardo secretos, pero lo segundo se me da fatal. Haz clic en mí para ver qué hay en venta.",
+   "frases": [
+    "«Con mucho encanto» quiere decir pequeña. «Con posibilidades», que está hecha una mierda. Yo te lo digo claro.",
+    "El último que me vendió una parcela la dejó hecha un cristo. Tranquilo, que yo la limpio antes de darte las llaves.",
+    "Al comprar una parcela se miran tres cosas: la situación, el precio y si al lado vive Maruja.",
+    "Tengo una mediana para ti que es una joya. Bueno, tengo varias, pero esto se lo digo a todos.",
+    "A todos les gusta grande hasta que toca limpiarla.",
+    "Don Anselmo viene cada mañana a decirme que todo está carísimo. Lleva así veinte años y no ha comprado ni un ladrillo, el cabrón.",
+    "Antes de comprar una parcela, ve a verla. Yo una vez me fie de una foto, y así conocí a mi segundo marido.",
+    "¿Quieres vender tu parcela? Ponle un precio con cabeza. El cariño que le tienes no lo paga nadie, cielo.",
+    "Si nadie compra tu parcela, baja el precio. Si la compran en un minuto, te has quedado corto. Así de puta es la vida.",
+    "Me quedo una pequeña comisión de cada venta. Alguien tiene que pagar estos tacones.",
+    "Una vez enseñé una parcela inundada y la vendí igual. Dije que la piscina venía incluida.",
+    "Yo no presiono a nadie. Solo digo que hay otra persona interesada, y miro el reloj."
+   ],
+   "manana": ["Buenos días. He enseñado dos parcelas y me he tomado tres cafés. Hoy vendo hasta la fuente de la plaza."],
+   "tienda": ["¿Compras o vendes?", "Pasa, que te enseño lo que hay.", "Hoy hay buenas ofertas.", "Visítala antes de decidir.", "Tengo justo lo que buscas.", "Firma y te doy las llaves.", "¿Mediana o grande?", "Aquí se firma y se estrena.", "Ponle precio a la tuya.", "Mira el plano con calma."],
+   "noche": ["De noche no enseño parcelas. A oscuras todas parecen enormes, y luego vienen las reclamaciones."],
+   "lluvia": ["Con lluvia es cuando se ve si una parcela vale la pena. Y si mi peinado también."],
+   "finde": ["El fin de semana vienen todos a mirar y nadie a comprar. Esto parece un museo, joder."],
+   "parcela": ["Ya tienes parcela, muy bien. Cuando se te quede pequeña, vuelve. Todos volvéis."],
+   "sinparcela": ["¿No tienes parcela? La primera es gratis: escribe /parcela. Yo ahí no gano nada, para que veas qué buena soy."],
+   "racha": ["{racha} días seguidos por aquí. O te gusta la ciudad, o te gusto yo. Las dos cosas las entiendo."],
+   "derrota": ["Menuda cara traes. Lo que necesitas es una parcela con sótano y no salir en una semana."],
+   "historia": [
+    "Empecé vendiendo pisos sin ascensor. Subía tan deprisa que los clientes firmaban por no volver a bajar conmigo.",
+    "Una vez vendí la misma parcela tres veces en un mes. Todo legal: los compradores salían espantados por la gaita del vecino.",
+    "Tengo las llaves de media ciudad en un cajón. Las de mi casa, en cambio, las pierdo cada martes."
+   ],
+   "fin": ["Ya te he contado mi vida, y normalmente eso va aparte. Venga, dime: ¿mediana o grande?"]
   }
  ]
 }

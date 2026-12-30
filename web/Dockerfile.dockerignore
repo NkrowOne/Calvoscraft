@@ -4,6 +4,7 @@
 !modpack
 !mods/mods.lock.json
 !web
+!despliegue/espejo.gradle
 mod/.gradle
 mod/build
 modpack/dist

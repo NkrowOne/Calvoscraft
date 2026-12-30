@@ -23,7 +23,10 @@
     "XaeroMapaMixin",
     "XaeroPerfilMixin",
     "XaeroTeclaMixin",
-    "ClientLanguageMixin"
+    "ClientLanguageMixin",
+    "GuiGraphicsExtractorAccessor",
+    "MouseHandlerMixin",
+    "PlayerTabOverlayMixin"
   ],
   "server": [
     "ArbolEnteroMixin",
@@ -78,7 +81,9 @@
     "PistonBaseBlockMixin",
     "PistonStructureResolverMixin",
     "PlayerAdvancementsMixin",
+    "CommandNodeAccessor",
     "PlayerListAccessor",
+    "UserBanListMixin",
     "PlayerMixin",
     "PlayerListMixin",
     "PolymerBlockUtilsMixin",

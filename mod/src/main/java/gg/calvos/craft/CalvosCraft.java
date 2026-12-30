@@ -8,6 +8,7 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
+import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
@@ -19,10 +20,13 @@ import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Economia;
+import gg.calvos.craft.juego.Existencias;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Formularios;
+import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
+import gg.calvos.craft.juego.Lista;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Misiones;
@@ -46,6 +50,7 @@ import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import gg.calvos.craft.red.LauncherRechazo;
+import gg.calvos.craft.red.ListaPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -85,6 +90,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -120,11 +126,16 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		Identifier alFinal = Identifier.fromNamespaceAndPath(ID, "nombres"); // Después de los comandos de todos los mods.
 		CommandRegistrationCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, alFinal);
-		CommandRegistrationCallback.EVENT.register(alFinal, (d, acceso, entorno) -> Nombres.registrar(d));
+		CommandRegistrationCallback.EVENT.register(alFinal, (d, acceso, entorno) -> {
+			Nombres.registrar(d);
+			Administradores.reservar(d);
+		});
 		Calvomatica.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
+			Administradores.cargar(s);
+			Existencias.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
@@ -159,6 +170,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Voz.tick(s);
 			Bienvenida.tick(s);
 			Vistas.tick(s);
+			Lista.tick(s);
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
@@ -166,6 +178,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
 		ServerPlayerEvents.JOIN.register(Juegos::recuperar);
 		ServerPlayerEvents.JOIN.register(Obra::deshacer);
+		ServerPlayerEvents.JOIN.register(Administradores::entrar);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
@@ -185,6 +198,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bienvenida.salir(j);
 			Calvomatica.cerrar(j.getUUID());
 			Acceso.olvidar(j.getUUID());
+			Lista.olvidar(j.getUUID());
 			Voz.olvidar(j.getUUID());
 			Portales.olvidar(j.getUUID());
 			Parcelas.guardar();
@@ -201,6 +215,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Obras.preparar(s.overworld(), mundoNuevo);
 		Vida.preparar(s.overworld());
 		Misiones.comprobar();
+		Inmobiliaria.reanudar();
 		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}

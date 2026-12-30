@@ -237,6 +237,7 @@ CARAS_IVY = {"": ("abiertos", "sonrisa", "cerrados", "sonrisa"), "contenta": ("a
 def personas():
     voces = json.loads((DATOS / "vecinos.json").read_text())
     gente = [("ivy", voces["ivy"]["nombre"], 2.12, (92, 255, 200))] + [(v["id"], v["nombre"], v["alto"] - 0.36, (255, 255, 255)) for v in voces["vecinos"]]
+    de_puesto = [v["id"] for v in voces["vecinos"] if "puesto" in v]
     # Las skins: seis caras de Ivy con los ojos abiertos y cerrados, y una de cada vecino.
     dibujos, pieles = [], Image.open(RAIZ / "herramientas/ivy_skin.png").convert("RGBA")
     for nombre, (o1, b1, o2, b2) in CARAS_IVY.items():
@@ -280,7 +281,7 @@ def personas():
         m = 0.8 * 16 / 40 / 4 / K
         base = alto * 16 / K
         cartel = [{"name": "cartel", "pivot": [0, 0, 0]}]
-        if quien != "candela":  # el suyo va en el mostrador
+        if quien not in de_puesto:  # el suyo va en el mostrador
             cartel.append({"name": "nombre", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base, 0, w * m, h * m, 0, y, w, h, ("north", "south"))]})
             for i in range(3):
                 cartel.append({"name": f"senal_{i + 1}", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base + h * m + 0.8, 0, 8.4, 8.4, i * 64, 0, 64, 64, ("north", "south"))]})
@@ -370,7 +371,7 @@ def rotulos():
     """Cada uno mide lo mismo que en Java. El servidor los busca por su texto y su tamaño; si falta alguno, se ve como texto flotante."""
     textos = [(q["t"], q["e"], (255, 255, 255), None, False) for q in json.loads((DATOS / "ciudad.json").read_text())["neones"]]
     textos += [("TU PARCELA", 5, COLORES["b"], None, False), ("MUNDO SALVAJE", 5, COLORES["a"], None, False), (" LA CALVOMÁTICA ", 3, COLORES["6"], (16, 17, 20), True)]
-    voces = {v["id"]: v["nombre"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"]}
+    puestos = {v["id"]: v["nombre"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"] if "puesto" in v}
     claves, formas, dibujos, hechos, gira = {}, [], [], {}, []
     # El 0 no dibuja nada.
     vacio = geometria("rotulo.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])
@@ -398,8 +399,9 @@ def rotulos():
     for t, e, color, fondo, vueltas in textos:
         im, ancho, alto = letrero(t, color, fondo)
         uno(f"{t}|{e:g}", im, ancho * 0.4 * e, alto * 0.4 * e, vueltas)
-    im = etiqueta(voces["candela"], (255, 255, 255))
-    uno("nombre|candela", im, im.width / 10, im.height / 10, False)
+    for quien, nombre in puestos.items():
+        im = etiqueta(nombre, (255, 255, 255))
+        uno(f"nombre|{quien}", im, im.width / 10, im.height / 10, False)
     signos = senales()
     for i in range(3):
         uno(f"senal|{i + 1}", signos.crop((i * 64, 0, (i + 1) * 64, 64)), 11, 11, True)
@@ -613,7 +615,11 @@ def obras():
 def retratos():
     """Las caras de los botones de los menús. Las de los vecinos ya las dibuja generar_menu_misiones.py."""
     hoja = Image.open(RES / "textures/font/misiones_bustos.png")
-    vecinos = [v["id"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"]]
+    todos = [v["id"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"]]
+    con_historia = json.loads((DATOS / "misiones.json").read_text())["vecinos"]
+    vecinos = [v for v in todos if v in con_historia]
+    for v in set(todos) - set(vecinos):
+        guardar(BEDROCK / f"textures/calvoscraft/{v}.png", Image.open(RAIZ / f"herramientas/retrato_{v}.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
     n = hoja.height
     for i, v in enumerate(vecinos):
         guardar(BEDROCK / f"textures/calvoscraft/{v}.png", hoja.crop((i * n, 0, i * n + n, n)).resize((96, 96), Image.Resampling.LANCZOS))

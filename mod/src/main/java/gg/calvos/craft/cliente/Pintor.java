@@ -1,0 +1,245 @@
+package gg.calvos.craft.cliente;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.mixin.GuiGraphicsExtractorAccessor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
+
+/**
+ * Dibuja con formas redondeadas y letra nítida, en unidades propias: una pantalla mide unas 540 de alto (más, si es estrecha) sea cual sea la escala de interfaz elegida.
+ * Cada unidad equivale a un número de píxeles que tiene su propia letra (herramientas/generar_lista.py), para que nada se emborrone.
+ */
+final class Pintor {
+	private static final int TRAMOS = 7;
+	private static final float ALTO = 540;
+	private static final float ANCHO = 720;
+	final int ancho;
+	final int alto;
+	private final GuiGraphicsExtractor g;
+	private final Font letra = Minecraft.getInstance().font;
+	private final float escala;
+	private final float porUnidad;
+	private ScreenRectangle recorte;
+	/** Opacidad de todo lo que se dibuja a continuación, de 0 a 1. */
+	float alfa = 1;
+
+	Pintor(GuiGraphicsExtractor g) {
+		this.g = g;
+		var ventana = Minecraft.getInstance().getWindow();
+		this.escala = Math.clamp(Math.round(Math.min(ventana.getHeight() / ALTO, ventana.getWidth() / ANCHO) * 2) / 2F, 1, 4);
+		this.porUnidad = this.escala / ventana.getGuiScale();
+		this.ancho = Math.round(ventana.getWidth() / this.escala);
+		this.alto = Math.round(ventana.getHeight() / this.escala);
+		g.pose().pushMatrix();
+		g.pose().scale(this.porUnidad);
+	}
+
+	void fin() {
+		this.g.pose().popMatrix();
+	}
+
+	/** Lo que se dibuje a continuación solo se ve dentro de ese rectángulo. */
+	void recortar(float x, float y, float w, float h) {
+		int x0 = Math.round(x), y0 = Math.round(y), x1 = Math.round(x + w), y1 = Math.round(y + h);
+		this.g.enableScissor(x0, y0, x1, y1);
+		this.recorte = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformAxisAligned(this.g.pose());
+	}
+
+	void sinRecortar() {
+		this.g.disableScissor();
+		this.recorte = null;
+	}
+
+	private int color(int c) {
+		return ARGB.color(Math.round(ARGB.alpha(c) * this.alfa), c);
+	}
+
+	private float encajar(float v) {
+		return Math.round(v * this.escala) / this.escala;
+	}
+
+	void caja(float x, float y, float w, float h, float radio, int color) {
+		this.caja(x, y, w, h, radio, color, color, false);
+	}
+
+	/** Con degradado de un color a otro, hacia abajo o hacia la derecha. */
+	void caja(float x, float y, float w, float h, float radio, int desde, int hasta, boolean derecha) {
+		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, 0, 1 / this.escala, this.color(desde), this.color(hasta), derecha));
+	}
+
+	void borde(float x, float y, float w, float h, float radio, float grosor, int color) {
+		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, grosor, 1 / this.escala, this.color(color), this.color(color), false));
+	}
+
+	/** Tapa las cuatro esquinas de un cuadrado para que parezca redondeado. */
+	private void esquinas(float x, float y, float lado, float radio, int color) {
+		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + lado, y + lado, radio, -1, 1 / this.escala, this.color(color), this.color(color), false));
+	}
+
+	private void poner(Forma f) {
+		((GuiGraphicsExtractorAccessor) this.g).calvoscraft$estado().addGuiElement(f);
+	}
+
+	void cara(Identifier piel, boolean gorro, float x, float y, int lado, float radio, int fondo) {
+		x = this.encajar(x);
+		y = this.encajar(y);
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(x, y);
+		PlayerFaceExtractor.extractRenderState(this.g, piel, 0, 0, lado, gorro, false, this.color(0xFFFFFFFF));
+		this.g.pose().popMatrix();
+		this.esquinas(x, y, lado, radio, fondo);
+	}
+
+	void imagen(String cual, float x, float y, int w, int h, int color) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(y));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/lista/" + cual + ".png"), 0, 0, 0, 0, w, h, w, h, this.color(color));
+		this.g.pose().popMatrix();
+	}
+
+	/** El dibujo de un objeto de Minecraft, al tamaño más cercano que no deforme sus píxeles. */
+	void objeto(String cual, float x, float centro, int lado) {
+		float real = 16 * Math.max(1, Math.round(lado * this.escala / 16)) / this.escala;
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x + (lado - real) / 2), this.encajar(centro - real / 2));
+		this.g.pose().scale(real / 16);
+		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/item/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(0xFFFFFFFF));
+		this.g.pose().popMatrix();
+	}
+
+	private Component letra(String cual, String texto) {
+		return Component.literal(texto).withStyle(s -> s.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "lista/" + cual + "_" + Math.round(this.escala * 2)))));
+	}
+
+	int mide(String cual, String texto) {
+		return this.letra.width(this.letra(cual, texto));
+	}
+
+	/** Escribe con la línea base en y. Devuelve lo que ocupa. */
+	int texto(String cual, String texto, float x, float base, int color) {
+		Component c = this.letra(cual, texto);
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(base) - 7);
+		this.g.text(this.letra, c, 0, 0, this.color(color), false);
+		this.g.pose().popMatrix();
+		return this.letra.width(c);
+	}
+
+	/** Recorta con puntos suspensivos lo que no quepa. */
+	String recortar(String cual, String texto, float ancho) {
+		if (this.mide(cual, texto) <= ancho) {
+			return texto;
+		}
+		int n = texto.length();
+		while (n > 1 && this.mide(cual, texto.substring(0, n) + "…") > ancho) {
+			n--;
+		}
+		return texto.substring(0, n) + "…";
+	}
+
+	/** Un rectángulo redondeado de bordes suaves. Grosor 0: relleno; positivo: solo el borde; negativo: solo lo que queda fuera de las esquinas. */
+	private record Forma(Matrix3x2fc pose, ScreenRectangle scissorArea, float x0, float y0, float x1, float y1, float radio, float grosor, float suave, int desde, int hasta, boolean derecha) implements GuiElementRenderState {
+		@Override
+		public void buildVertices(VertexConsumer v) {
+			if (this.radio == 0) {
+				this.punto(v, this.x0, this.y0, 1);
+				this.punto(v, this.x0, this.y1, 1);
+				this.punto(v, this.x1, this.y1, 1);
+				this.punto(v, this.x1, this.y0, 1);
+				return;
+			}
+			float r = Math.min(this.radio, Math.min(this.x1 - this.x0, this.y1 - this.y0) / 2);
+			int n = 4 * (TRAMOS + 1);
+			float[] cx = new float[n], cy = new float[n], dx = new float[n], dy = new float[n];
+			// En el sentido que pide el juego: arriba a la izquierda, abajo a la izquierda, abajo a la derecha y arriba a la derecha.
+			for (int e = 0; e < 4; e++) {
+				for (int t = 0; t <= TRAMOS; t++) {
+					int i = e * (TRAMOS + 1) + t;
+					double a = -Math.PI / 2 - Math.PI / 2 * (e + t / (double) TRAMOS);
+					cx[i] = e < 2 ? this.x0 + r : this.x1 - r;
+					cy[i] = e == 0 || e == 3 ? this.y0 + r : this.y1 - r;
+					dx[i] = (float) Math.cos(a);
+					dy[i] = (float) Math.sin(a);
+				}
+			}
+			float m = this.suave / 2;
+			if (this.grosor < 0) {
+				for (int i = 0; i < n; i++) {
+					if (i % (TRAMOS + 1) == TRAMOS) {
+						continue;
+					}
+					int e = i / (TRAMOS + 1), j = i + 1;
+					float px = e < 2 ? this.x0 : this.x1, py = e == 0 || e == 3 ? this.y0 : this.y1;
+					this.punto(v, px, py, 1);
+					this.punto(v, cx[i] + dx[i] * (r + m), cy[i] + dy[i] * (r + m), 1);
+					this.punto(v, cx[j] + dx[j] * (r + m), cy[j] + dy[j] * (r + m), 1);
+					this.punto(v, px, py, 1);
+					this.punto(v, px, py, 1);
+					this.punto(v, cx[j] + dx[j] * (r + m), cy[j] + dy[j] * (r + m), 1);
+					this.punto(v, cx[i] + dx[i] * (r + m), cy[i] + dy[i] * (r + m), 1);
+					this.punto(v, px, py, 1);
+					this.tira(v, cx, cy, dx, dy, i, j, r - m, 0, r + m, 1);
+				}
+				return;
+			}
+			float ex = (this.x0 + this.x1) / 2, ey = (this.y0 + this.y1) / 2;
+			for (int i = 0; i < n; i++) {
+				int j = (i + 1) % n;
+				if (this.grosor == 0) {
+					this.punto(v, ex, ey, 1);
+					this.punto(v, cx[i] + dx[i] * (r - m), cy[i] + dy[i] * (r - m), 1);
+					this.punto(v, cx[j] + dx[j] * (r - m), cy[j] + dy[j] * (r - m), 1);
+					this.punto(v, ex, ey, 1);
+				} else {
+					this.tira(v, cx, cy, dx, dy, i, j, r - this.grosor - m, 0, r - this.grosor + m, 1);
+					this.tira(v, cx, cy, dx, dy, i, j, r - this.grosor + m, 1, r - m, 1);
+				}
+				this.tira(v, cx, cy, dx, dy, i, j, r - m, 1, r + m, 0);
+			}
+		}
+
+		private void tira(VertexConsumer v, float[] cx, float[] cy, float[] dx, float[] dy, int i, int j, float dentro, float a, float fuera, float b) {
+			this.punto(v, cx[i] + dx[i] * dentro, cy[i] + dy[i] * dentro, a);
+			this.punto(v, cx[i] + dx[i] * fuera, cy[i] + dy[i] * fuera, b);
+			this.punto(v, cx[j] + dx[j] * fuera, cy[j] + dy[j] * fuera, b);
+			this.punto(v, cx[j] + dx[j] * dentro, cy[j] + dy[j] * dentro, a);
+		}
+
+		private void punto(VertexConsumer v, float x, float y, float opaco) {
+			float t = Math.clamp(this.derecha ? (x - this.x0) / (this.x1 - this.x0) : (y - this.y0) / (this.y1 - this.y0), 0, 1);
+			int c = ARGB.srgbLerp(t, this.desde, this.hasta);
+			v.addVertexWith2DPose(this.pose, x, y).setColor(ARGB.color(Math.round(ARGB.alpha(c) * opaco), c));
+		}
+
+		@Override
+		public RenderPipeline pipeline() {
+			return RenderPipelines.GUI;
+		}
+
+		@Override
+		public TextureSetup textureSetup() {
+			return TextureSetup.noTexture();
+		}
+
+		@Override
+		public ScreenRectangle bounds() {
+			int x = (int) Math.floor(this.x0 - 1), y = (int) Math.floor(this.y0 - 1);
+			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.x1 + 1) - x, (int) Math.ceil(this.y1 + 1) - y).transformMaxBounds(this.pose);
+			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
+		}
+	}
+}

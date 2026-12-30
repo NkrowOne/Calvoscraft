@@ -114,6 +114,7 @@ public final class Vida {
 		Noria.preparar(Boceto.DATOS.getAsJsonArray("norias"));
 		PIEZAS.clear();
 		GIROS.clear();
+		Estantes.preparar();
 		Vecinos.preparar(nivel);
 		Ivy.preparar(nivel, Boceto.DATOS.getAsJsonObject("ivy"));
 		velo(nivel, -1, "minecraft:light_blue_stained_glass", "&b&lTU PARCELA");
@@ -311,6 +312,7 @@ public final class Vida {
 					pasajera(nivel, p.entidad);
 				}
 			}
+			Estantes.tick(nivel);
 		}
 		if (t % CICLO == 0) {
 			for (Pieza p : GIROS) {
