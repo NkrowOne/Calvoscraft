@@ -40,6 +40,7 @@ import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
+import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Rehechos;
@@ -136,6 +137,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Discord.registrar();
 		Copias.registrar();
 		Reinicio.registrar();
+		Peticiones.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		Identifier alFinal = Identifier.fromNamespaceAndPath(ID, "nombres"); // Después de los comandos de todos los mods.
