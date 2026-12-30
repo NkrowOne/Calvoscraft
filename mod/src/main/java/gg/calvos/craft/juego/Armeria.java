@@ -70,14 +70,14 @@ public final class Armeria {
 	static {
 		GENERO.put(Pestana.BASICO, List.of(
 			new Fila(Items.CAMPFIRE, "Comida y utensilios", List.of(
-				basico("pan", 12, Items.BREAD, 8), basico("manzanas", 10, Items.APPLE, 8), basico("antorchas", 10, Items.TORCH, 16), basico("pico", 10, Items.STONE_PICKAXE, 1)
+				basico("pan", 22, Items.BREAD, 4), basico("manzanas", 22, Items.APPLE, 4), basico("antorchas", 22, Items.TORCH, 8), basico("pico", 22, Items.STONE_PICKAXE, 1)
 			)),
 			new Fila(Items.STONE_SWORD, "Armas sencillas", List.of(
-				basico("espada", 12, Items.STONE_SWORD, 1), basico("hacha", 12, Items.STONE_AXE, 1), basico("arco", 22, Items.BOW, 1), basico("flechas", 15, Items.ARROW, 16), basico("escudo", 25, Items.SHIELD, 1)
+				basico("espada", 24, Items.STONE_SWORD, 1), basico("hacha", 24, Items.STONE_AXE, 1), basico("arco", 32, Items.BOW, 1), basico("flechas", 24, Items.ARROW, 8), basico("escudo", 36, Items.SHIELD, 1)
 			)),
 			new Fila(Items.LEATHER_CHESTPLATE, "Protección de cuero", List.of(
-				basico("casco", 15, Items.LEATHER_HELMET, 1), basico("peto", 20, Items.LEATHER_CHESTPLATE, 1), basico("grebas", 18, Items.LEATHER_LEGGINGS, 1), basico("botas", 14, Items.LEATHER_BOOTS, 1),
-				articulo("conjunto", 65, 0, null, "Kit básico", cosa(Items.LEATHER_CHESTPLATE), cosa(Items.LEATHER_HELMET), cosa(Items.LEATHER_LEGGINGS), cosa(Items.LEATHER_BOOTS), cosa(Items.STONE_SWORD), cosa(Items.BREAD, 8))
+				basico("casco", 24, Items.LEATHER_HELMET, 1), basico("peto", 34, Items.LEATHER_CHESTPLATE, 1), basico("grebas", 30, Items.LEATHER_LEGGINGS, 1), basico("botas", 22, Items.LEATHER_BOOTS, 1),
+				articulo("conjunto", 90, 0, null, "Kit básico", cosa(Items.LEATHER_CHESTPLATE), cosa(Items.LEATHER_HELMET), cosa(Items.LEATHER_LEGGINGS), cosa(Items.LEATHER_BOOTS), cosa(Items.STONE_SWORD), cosa(Items.BREAD, 4))
 			))
 		));
 		GENERO.put(Pestana.KITS, List.of(

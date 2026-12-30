@@ -34,7 +34,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
  */
 public final class Mercado {
 	/** Lo que Candela paga a cada jugador en un día: sin tope, una granja automática dejaría sin sentido el regalo y los encargos. */
-	static final int TOPE = 200;
+	static final int TOPE = 300;
 	/** Desde este precio hay que hacer clic dos veces. */
 	private static final int CARO = 300;
 	private static final String TENDERA = "candela";
