@@ -248,43 +248,45 @@ def aspecto():
 
 # --- Los dibujos que van entre las letras ---------------------------------------------------------------------
 
-# Bedrock lee las letras U+E500 a U+E5FF de font/glyph_E5.png, una por casilla. Minecraft no usa esa hoja.
-HOJA, CASILLA = 0xE500, 64
+# Bedrock lee las letras U+E500 a U+E5FF de font/glyph_E5.png, una por casilla, y las dibuja a su tamaño: un píxel de la hoja es uno del menú,
+# así que cada casilla mide lo que se vaya a ver. Minecraft no usa estas dos hojas.
+GRANDE, CHICA = (0xE500, 32), (0xE600, 16)
+#: Lo que mide una línea de texto: lo que lleva dentro no puede ser más alto.
+LINEA = 9
 
 
 def letras():
-    hoja, textos, sigue = Image.new("RGBA", (16 * CASILLA, 16 * CASILLA), (0, 0, 0, 0)), {}, [0]
+    hojas, sigue, textos = {h: Image.new("RGBA", (16 * h[1], 16 * h[1]), (0, 0, 0, 0)) for h in (GRANDE, CHICA)}, {GRANDE: 0, CHICA: 0}, {}
 
-    def poner(im, alto=CASILLA):
+    def poner(im, h, alto, filtro=Image.Resampling.LANCZOS):
         """Un dibujo en tantas casillas seguidas como haga falta. Devuelve sus letras."""
-        im = im.convert("RGBA")
-        im = im.resize((round(im.width * alto / im.height), alto), Image.Resampling.LANCZOS)
-        n = -(-im.width // CASILLA)
-        if sigue[0] % 16 + n > 16:
-            sigue[0] = (sigue[0] // 16 + 1) * 16
-        x, y = sigue[0] % 16 * CASILLA, sigue[0] // 16 * CASILLA
-        hoja.alpha_composite(im, (x + (n * CASILLA - im.width) // 2, y + (CASILLA - alto) // 2))
-        s = "".join(chr(HOJA + sigue[0] + i) for i in range(n))
-        sigue[0] += n
+        primera, casilla = h
+        im = im.convert("RGBA").resize((round(im.width * alto / im.height), alto), filtro)
+        n = -(-im.width // casilla)
+        if sigue[h] % 16 + n > 16:
+            sigue[h] = (sigue[h] // 16 + 1) * 16
+        hojas[h].alpha_composite(im, (sigue[h] % 16 * casilla, sigue[h] // 16 * casilla))
+        s = "".join(chr(primera + sigue[h] + i) for i in range(n))
+        sigue[h] += n
         return s
 
     logo = Image.open(LETRAS / "logo.png").convert("RGBA")
-    logo = logo.crop(logo.getbbox())
-    for clave in ("logo", "logo_menor", "titulo"):
-        textos.setdefault("calvoscraft." + clave, textos.get("calvoscraft.logo") or poner(logo))
+    # Es más alto que una línea: las que siguen, en blanco, le hacen sitio.
+    textos["calvoscraft.logo"] = textos["calvoscraft.logo_menor"] = poner(logo.crop(logo.getbbox()), GRANDE, 32) + "\n\n\n"
     propias = json.loads((RAIZ / "mod/src/main/resources/assets/calvoscraft/lang/en_us.json").read_text())
     iconos, caras = Image.open(LETRAS / "chat/iconos.png").convert("RGBA"), Image.open(LETRAS / "chat/caras.png").convert("RGBA")
-    for prefijo, tira in (("calvoscraft.icono.", iconos), ("calvoscraft.cara.", caras)):
+    for prefijo, tira, alto, filtro in (("calvoscraft.icono.", iconos, LINEA, Image.Resampling.LANCZOS), ("calvoscraft.cara.", caras, 8, Image.Resampling.NEAREST)):
         claves = [k for k in propias if k.startswith(prefijo)]
         ancho = tira.width // len(claves)
         for i, k in enumerate(claves):
-            textos[k] = poner(tira.crop((i * ancho, 0, (i + 1) * ancho, tira.height)), 56) + " "
+            textos[k] = poner(tira.crop((i * ancho, 0, (i + 1) * ancho, tira.height)), CHICA, alto, filtro) + " "
     for k in propias:
         if k.startswith("calvoscraft.titulo."):
-            textos[k] = poner(Image.open(LETRAS / f"chat/titulo_{k.rsplit('.', 1)[1]}.png"), 56) + " "
+            textos[k] = poner(Image.open(LETRAS / f"chat/titulo_{k.rsplit('.', 1)[1]}.png"), CHICA, LINEA) + " "
     textos["calvoscraft.chat.habla"] = "%1$s%3$s %2$s§7»§r %4$s"
     (BEDROCK / "font").mkdir(exist_ok=True)
-    hoja.save(BEDROCK / "font/glyph_E5.png", optimize=True)
+    for (primera, _), hoja in hojas.items():
+        hoja.save(BEDROCK / f"font/glyph_{primera >> 8:X}.png", optimize=True)
     (RAIZ / "mod/src/main/resources/calvoscraft/letras_bedrock.json").write_text(json.dumps(textos, ensure_ascii=True, indent=1) + "\n")
     print(f"Letras de Bedrock: {len(textos)}")
 

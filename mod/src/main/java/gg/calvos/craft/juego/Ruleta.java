@@ -3,8 +3,10 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.math.Transformation;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.Vida;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -21,6 +23,7 @@ import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Display;
@@ -34,6 +37,8 @@ import org.joml.Vector3f;
 /**
  * La tira de tarjetas: un anillo que gira alrededor de la cabeza y frena con el premio bajo el marco. Las tarjetas cambian de premio al
  * pasar por detrás, donde las tapa la propia cabeza. El premio llega ya decidido; las demás tarjetas salen con las mismas probabilidades.
+ *
+ * En Bedrock es otra entidad, que gira sola: ver «ruleta» en herramientas/generar_bedrock.py, que usa estas mismas cifras.
  *
  * Cada tarjeta es una sola entidad de texto puesta en el eje. El servidor manda un giro cada pocos ticks y el cliente anima lo demás.
  */
@@ -64,6 +69,7 @@ final class Ruleta {
 	private final Display.TextDisplay[] tarjetas = new Display.TextDisplay[TARJETAS];
 	private final int[] puesta = new int[TARJETAS];
 	private final List<Display> todo = new ArrayList<>();
+	private final FigurasBedrock.Ancla enBedrock;
 	private final Display.TextDisplay marco;
 	/** Bombillas por encima y por debajo de la tira, que corren al revés que las tarjetas. */
 	private final Display.TextDisplay[] luces = new Display.TextDisplay[LUCES];
@@ -93,6 +99,8 @@ final class Ruleta {
 		this.orden[GANA + MARGEN] = premio;
 		// Se para en cualquier punto de la tarjeta ganadora, a veces casi en el borde, y luego se centra.
 		this.hasta = GANA + (azar.nextDouble() - 0.5) * 0.86;
+		this.enBedrock = new FigurasBedrock.Ancla(nivel, "ruleta").con("premio", FigurasBedrock.tarjeta(premio.nombre())).con("semilla", azar.nextInt(256)).con("giro", (float) this.marca).con("para", (float) this.hasta)
+			.poner(eje.x, eje.y, eje.z);
 		for (int i = 0; i < TARJETAS; i++) {
 			this.puesta[i] = indice(i, 0);
 			this.tarjetas[i] = letrero(tarjeta(this.orden[this.puesta[i] + MARGEN]), forma(RADIO, 0.02F, 3), rumbo(i, 0));
@@ -156,7 +164,12 @@ final class Ruleta {
 	}
 
 	private Display.TextDisplay letrero(Component texto, Transformation forma, float rumbo) {
-		Display.TextDisplay d = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, this.nivel);
+		Display.TextDisplay d = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, this.nivel) {
+			@Override
+			public boolean broadcastToPlayer(ServerPlayer j) {
+				return !Bedrock.es(j) && super.broadcastToPlayer(j);
+			}
+		};
 		d.setText(texto);
 		d.setLineWidth(1000);
 		d.setBackgroundColor(0);
@@ -276,6 +289,7 @@ final class Ruleta {
 		this.desde = this.hasta - (this.hasta - p) % TARJETAS;
 		this.inicio = this.t;
 		this.dura = PRISA;
+		this.enBedrock.con("sale", (float) this.desde).con("fase", 1);
 	}
 
 	void centrar() {
@@ -283,10 +297,12 @@ final class Ruleta {
 			d.setPosRotInterpolationDuration(6);
 		}
 		this.girar(GANA);
+		this.enBedrock.con("fase", 2);
 	}
 
 	/** La ganadora se adelanta, las demás se apagan y salen los rayos de su color. */
 	void ensenar(Premios.Premio p) {
+		this.enBedrock.con("fase", 3);
 		Premios.Rareza r = p.rareza();
 		int gana = Math.floorMod(GANA, TARJETAS);
 		for (int i = 0; i < TARJETAS; i++) {
@@ -371,5 +387,6 @@ final class Ruleta {
 
 	void recoger() {
 		this.todo.forEach(Display::discard);
+		this.enBedrock.discard();
 	}
 }

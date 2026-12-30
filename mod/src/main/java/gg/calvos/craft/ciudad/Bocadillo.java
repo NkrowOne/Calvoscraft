@@ -25,12 +25,20 @@ final class Bocadillo {
 	/** Hasta dónde llega por arriba, sin taparle la cara, y lo que se separa del cuerpo. */
 	private static final double BARBILLA = 1.34, DELANTE = 0.6;
 
-	private record Vivo(String quien, ServerPlayer para, Globo globo, int hasta) {
+	/** @param globo ninguno en Bedrock, donde se lee en {@code aviso}, encima de la barra de objetos */
+	private record Vivo(String quien, ServerPlayer para, Globo globo, Component aviso, int hasta) {
+		void quitar() {
+			if (this.globo != null) {
+				this.globo.quitar();
+			}
+		}
 	}
 
 	private static final List<Vivo> VIVOS = new ArrayList<>();
 	/** Lo que tarda un personaje en volver a decirle algo al mismo jugador. */
 	private static final int ENTRE_FRASES = 5 * 20;
+	/** El aviso de encima de la barra dura tres segundos: se vuelve a mandar mientras haga falta. */
+	private static final int REPITE_AVISO = 30;
 	/** Con el botón pulsado, el juego repite el clic varias veces por segundo. */
 	private static final int REPITE = 10;
 	/** Cuándo le habló cada personaje, y cuándo hizo clic por última vez. */
@@ -64,27 +72,29 @@ final class Bocadillo {
 
 	/** @param x dónde tiene los pies quien habla */
 	static void decir(ServerLevel nivel, Charla.Repertorio quien, double x, double y, double z, String frase, ServerPlayer para) {
-		if (Adorno.esBedrock(para)) {
-			frase = Bedrock.tactil(frase);
-		}
 		callar(quien.id, para);
-		DICHO.computeIfAbsent(para.getUUID(), k -> new HashMap<>()).put(quien.id, nivel.getServer().getTickCount());
+		int ahora = nivel.getServer().getTickCount();
+		DICHO.computeIfAbsent(para.getUUID(), k -> new HashMap<>()).put(quien.id, ahora);
+		if (Adorno.esBedrock(para)) {
+			// Ahí el texto flotante se montaba con el que tuviera detrás. Encima de la barra solo cabe el último que habla.
+			VIVOS.removeIf(v -> v.para == para);
+			Component aviso = Component.empty().append(Component.literal(quien.nombre + "\n").withColor(quien.id.equals("ivy") ? 0xFF55FF : 0xFFFF55)).append(Component.literal(Bedrock.tactil(frase)));
+			para.sendOverlayMessage(aviso);
+			VIVOS.add(new Vivo(quien.id, para, null, aviso, ahora + duracion(frase)));
+			return;
+		}
 		double dx = para.getX() - x, dz = para.getZ() - z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
 		double cerca = Math.min(DELANTE, lejos / 2);
 		Globo g = Globo.frase(nivel, frase, (float) Math.clamp(lejos * TAMANO, MENOR, MAYOR), j -> j == para);
 		g.poner(nivel, x + dx / lejos * cerca, y + BARBILLA - g.alto, z + dz / lejos * cerca);
-		VIVOS.add(new Vivo(quien.id, para, g, nivel.getServer().getTickCount() + duracion(frase)));
-		// En Bedrock los textos flotantes no siempre salen bien: la frase va también encima de la barra de objetos.
-		if (Adorno.esBedrock(para)) {
-			para.sendOverlayMessage(Component.literal(quien.nombre + ": " + frase));
-		}
+		VIVOS.add(new Vivo(quien.id, para, g, null, ahora + duracion(frase)));
 	}
 
 	static void callar(String quien, ServerPlayer para) {
 		VIVOS.removeIf(v -> {
 			boolean sobra = v.quien.equals(quien) && v.para == para;
 			if (sobra) {
-				v.globo.quitar();
+				v.quitar();
 			}
 			return sobra;
 		});
@@ -94,9 +104,12 @@ final class Bocadillo {
 		VIVOS.removeIf(v -> {
 			boolean sobra = v.hasta <= ahora || v.para.isRemoved();
 			if (sobra) {
-				v.globo.quitar();
+				v.quitar();
 			}
-			return sobra || v.globo.quitado();
+			if (!sobra && v.aviso != null && (v.hasta - ahora) % REPITE_AVISO == 0) {
+				v.para.sendOverlayMessage(v.aviso);
+			}
+			return sobra || v.globo != null && v.globo.quitado();
 		});
 	}
 
