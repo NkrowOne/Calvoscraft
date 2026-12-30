@@ -97,6 +97,7 @@
     "MuebleDePieMixin",
     "MuebleQueGuardaMixin",
     "NaturalSpawnerMixin",
+    "SpawnStateMixin",
     "NetherPortalBlockMixin",
     "NoiseBasedChunkGeneratorMixin",
     "PistonBaseBlockMixin",
