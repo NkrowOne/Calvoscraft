@@ -41,7 +41,7 @@ public final class Chat {
 	);
 
 	/** Lo que se destaca con una banda de color detrás de la línea, por su icono. Son los avisos para todos y lo que va dirigido a quien lo lee: si se destacara todo, no destacaría nada. */
-	private static final Map<String, Integer> BANDAS = Map.of("evento", 0x2B5C9E, "obra", 0xB27415, "nuevo", 0x23824A, "reinicio", 0xC83F45, "mencion", 0x6443C4);
+	private static final Map<String, Integer> BANDAS = Map.of("evento", 0x2B5C9E, "obra", 0xB27415, "nuevo", 0x23824A, "reinicio", 0xD23B42, "mencion", 0x6443C4);
 
 	/** Los últimos en aparecer en el chat, del más antiguo al más reciente, y su color. */
 	private static final Map<String, Integer> RECIENTES = new LinkedHashMap<>(16, 0.75F, true);
@@ -153,7 +153,11 @@ public final class Chat {
 		if (c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("calvoscraft.icono.")) {
 			String cual = t.getKey().substring("calvoscraft.icono.".length());
 			if (BANDAS.containsKey(cual)) {
-				m = Component.empty().append(banda(cual)).append(m.withStyle(Style::withoutShadow));
+				MutableComponent fondo = Component.empty().append(banda(cual));
+				if (cual.equals("reinicio")) {
+					fondo.append(banda(cual)); // Dos veces: el rojo se ve hasta el final del texto.
+				}
+				m = fondo.append(m.withStyle(Style::withoutShadow));
 			}
 		} else if (c.getContents() instanceof TranslatableContents t && t.getArgs().length > 0) {
 			Object[] partes = Arrays.stream(t.getArgs()).map(a -> a instanceof Component x ? vestir(x) : a).toArray();
