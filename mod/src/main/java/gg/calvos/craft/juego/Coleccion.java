@@ -362,7 +362,7 @@ final class Coleccion {
 				}
 			});
 		return new Pieza(
-			f.clave, x.nombre, x.color, "&d", x.icono, suyo ? "Tu trofeo por vencer " + x.en("a") + "." : "Vence " + x.en("a") + " en la noche de caza, el miércoles a las 21:00.",
+			f.clave, x.apodo(), x.color, "&d", x.icono, suyo ? "Tu trofeo por vencer " + x.en("a") + "." : "Vence " + x.en("a") + " en la noche de caza, el miércoles a las 21:00.",
 			puesto ? "En tu parcela" : suyo ? "Guardado" : "Miércoles, 21:00", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
 		);
 	}

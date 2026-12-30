@@ -19,6 +19,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -47,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Caza {
 	private static final int MONEDAS = 100;
 	private static final LocalTime HORA = LocalTime.of(21, 0);
-	private static final int DURA = 45, AVISA = 10;
+	private static final int DURA = 45, AVISA = 10, BUSCA = 2;
 	/** Para probarla sin esperar al miércoles: minutos que faltan desde que arranca el servidor. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.caza", -1);
 	private static final LocalDateTime ARRANQUE = LocalDateTime.now(Economia.ZONA);
@@ -56,6 +57,8 @@ public final class Caza {
 	private static final int CERCA = Carga.CERCA + 45, LEJOS = Carga.LEJOS + 20;
 	/** Con alguien a menos de estos bloques, la criatura está en el mundo. */
 	private static final int DESPIERTA = 72;
+	/** Lo que las separa, como mínimo. */
+	private static final int SEPARADAS = 250;
 	/** Lo que tiene que haber despejado a su alrededor, y hasta dónde se cuentan los árboles. */
 	private static final int CLARO = 6, BOSQUE = 26;
 
@@ -79,8 +82,9 @@ public final class Caza {
 
 	private static final Map<Especie, Ficha> FICHAS = new EnumMap<>(Especie.class);
 	private static boolean avisada;
-	/** Cuándo empieza la que está buscando sitio, o null. */
+	/** Cuándo empieza la que ya se está preparando, o null, y si ya ha encontrado sitio para las criaturas. */
 	private static LocalDateTime preparando;
+	private static boolean lista;
 
 	private Caza() {
 	}
@@ -146,11 +150,12 @@ public final class Caza {
 			quedan().forEach(x -> despertar(s.overworld(), x));
 			return;
 		}
-		if (preparando != null) {
-			return;
-		}
 		LocalDateTime t = siguiente(), ya = ahora();
-		if (!ya.isBefore(t)) {
+		if (preparando != null) {
+			if (lista && !ya.isBefore(preparando)) {
+				empezar(s);
+			}
+		} else if (!ya.isBefore(t.minusMinutes(BUSCA))) {
 			preparar(s, t);
 		} else if (!avisada && !ya.isBefore(t.minusMinutes(AVISA))) {
 			avisada = true;
@@ -160,6 +165,7 @@ public final class Caza {
 
 	private static void preparar(MinecraftServer s, LocalDateTime t) {
 		preparando = t;
+		lista = false;
 		estado().guaridas.clear();
 		estado().vencidas.clear();
 		buscar(s.overworld(), 0, INTENTOS);
@@ -239,7 +245,7 @@ public final class Caza {
 	/** Un sitio para cada una, en un tercio distinto de los alrededores. Las zonas se generan en segundo plano. */
 	private static void buscar(ServerLevel nivel, int cual, int intentos) {
 		if (cual == Especie.values().length) {
-			empezar(nivel.getServer());
+			lista = true;
 			return;
 		}
 		Especie x = Especie.values()[cual];
@@ -248,10 +254,10 @@ public final class Caza {
 			buscar(nivel, cual + 1, INTENTOS);
 			return;
 		}
-		ChunkPos c = azar(nivel, cual);
+		ChunkPos c = azar(nivel, intentos < INTENTOS / 2 ? nivel.getRandom().nextInt(3) : cual); // En su tercio puede haber solo mar.
 		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, c, 2).whenCompleteAsync((r, error) -> {
 			BlockPos p = error == null ? claro(nivel, c, x, intentos < INTENTOS / 3) : null;
-			if (p == null) {
+			if (p == null || estado().guaridas.keySet().stream().anyMatch(k -> guarida(Especie.valueOf(k.toUpperCase(Locale.ROOT))).closerThan(p, SEPARADAS))) {
 				buscar(nivel, cual, intentos - 1);
 			} else {
 				estado().guaridas.put(x.clave, new Parcelas.Sitio(p.getX(), p.getY(), p.getZ()));
@@ -384,7 +390,7 @@ public final class Caza {
 
 	/** Para la ventana de los juegos. */
 	static String anuncio() {
-		return "&6Noche de caza: &f" + (enMarcha() ? "en marcha. Escribe &e/caza &fpara encontrar a las criaturas." : cuando() + ". Vence a tres criaturas gigantes y gana &e" + MONEDAS + " monedas &fy &dun trofeo &fpor cada una.");
+		return "&6Noche de caza: &f" + (enMarcha() ? "en marcha. Escribe &e/caza &fpara encontrar a las criaturas." : cuando() + ". Vence en grupo a tres criaturas gigantes y gana &dsus trofeos&f.");
 	}
 
 	/** {@code /caza} */

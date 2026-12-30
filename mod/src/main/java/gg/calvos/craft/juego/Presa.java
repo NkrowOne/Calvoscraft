@@ -257,6 +257,9 @@ final class Presa extends PathfinderMob implements Enemy {
 			this.figura.gesto(Gesto.MUERE);
 			this.barra.removeAllPlayers();
 			this.quitarCrias();
+			if (por.getEntity() instanceof ServerPlayer j && !j.isCreative()) {
+				this.ficha.danos.merge(j.getUUID(), AYUDA, Float::sum); // Lo que quita el último golpe se apunta después.
+			}
 			Caza.vencida(this, this.cazadores());
 		}
 	}
