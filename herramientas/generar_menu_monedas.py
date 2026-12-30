@@ -18,6 +18,8 @@ ENTRADAS = ("jardin", "cristal", "oriental", "piedra", "neon", "dorada")
 OBRAS = {
     "calva": (("Pelón", (255, 201, 60)), ("obra/casco",), ("obra/bigote",), ("obra/laurel",), ("obra/pedestal", "obra/laurel"), ("obra/peana", "monumento/calva5")),
     "kraken": (("Lobo de mar", (255, 138, 128)), ("obra/kraken_parche",), ("obra/kraken_tricornio",), ("obra/kraken_pulpo",), ("obra/kraken_pedestal", "obra/kraken_pulpo"), ("obra/kraken_peana", "monumento/kraken5")),
+    "dragon": (("Domadragones", (98, 224, 174)), ("obra/dragon_cuernos",), ("obra/dragon_casco",), ("obra/dragon_cria",), ("obra/dragon_pedestal", "obra/dragon_cria"), ("obra/dragon_peana", "monumento/dragon5")),
+    "golem": (("Guardián", (127, 214, 255)), ("obra/golem_flores",), ("obra/golem_casco",), ("obra/golem_nube",), ("obra/golem_pedestal", "obra/golem_nube"), ("obra/golem_peana", "monumento/golem5")),
 }
 FASES = 6
 LETRAS = [*COMUNES, "º", "[", "]"]
@@ -183,7 +185,7 @@ def calvo(f, prenda=None, cuerpo=False):
 
 
 #: Los premios que sobresalen mucho de la cabeza: se ven desde más lejos.
-ALTOS = ("obra/kraken_pulpo",)
+ALTOS = ("obra/kraken_pulpo", "obra/dragon_cuernos", "obra/dragon_casco", "obra/dragon_cria", "obra/golem_nube")
 
 
 def fase(n, obra):

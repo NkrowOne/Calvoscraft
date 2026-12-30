@@ -105,7 +105,7 @@ final class Coleccion {
 				);
 				case AURAS -> List.of(new Grupo("Calvomática", Premios.AURAS.stream().map(a -> aura(j, a)).toList()));
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
-				case ESTATUAS -> Monumento.anunciadas().stream().map(m -> new Grupo(m.titular(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())).toList();
+				case ESTATUAS -> Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())).toList();
 			};
 		}
 	}

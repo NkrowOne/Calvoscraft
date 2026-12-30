@@ -264,14 +264,14 @@ final class MenuColeccion extends Compras {
 				t.append(LAMINA.en(objeto("medianos").getAsJsonArray(p.clave()).get(f).getAsString(), x + 2, 32, tono));
 				continue;
 			}
-			boolean titulo = p.clave().startsWith("titulo/");
-			if (this.apartado != Apartado.TITULOS) {
+			boolean titulo = p.clave().startsWith("titulo/"), solo = titulo && (this.apartado == Apartado.TITULOS || LAMINA.ancho(p.nombre(), 6.2) > 32);
+			if (!solo) {
 				t.append(LAMINA.en(objeto("iconos").getAsJsonArray(titulo ? "titulo" : p.clave()).get(f).getAsString(), x + (this.chicas() ? 2 : 3), 14, tono));
 			}
 			if (!this.chicas()) {
 				int color = p.suya() ? p.color() : apagar(p.color()) + 0x202020;
 				String letra = "coleccion_ficha" + f;
-				if (this.apartado == Apartado.TITULOS) {
+				if (solo) {
 					t.append(LAMINA.centrar(letra, 6.2, x + 27, p.nombre(), color));
 				} else {
 					t.append(LAMINA.escribir(letra, 6.2, x + 19, recortar(p.nombre(), 6.2, 32), color));

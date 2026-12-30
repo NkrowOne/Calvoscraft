@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Dibuja las obras de la ciudad (ver Monumento.java), que se levantan por fases con las monedas de todos: la Gran Calva y el kraken.
-Las esculturas están en gran_calva.py y kraken.py: aquí van el pedestal, los andamios y las cinco fases, que comparten todas.
+"""Dibuja las obras de la ciudad (ver Monumento.java), que se levantan por fases con las monedas de todos: la Gran Calva, el kraken, el dragón y el gólem.
+Las esculturas están en gran_calva.py, kraken.py, dragon.py y golem.py: aquí van el pedestal, los andamios y las cinco fases, que comparten todas.
 El lugar de cada una está en obras.json, y también los bloques que la representan sin gráficos: por capas, de abajo arriba, con la letra de Material (Estatua.java).
 Se muestra al cuádruple de tamaño: 4 puntos son un bloque, así que ocupa 12 × 12 y mide 12 de alto. Mira hacia z negativa.
 
@@ -11,7 +11,9 @@ import sys
 
 import numpy as np
 
+from dragon import dragon
 from generar_entrada import color, mata
+from golem import golem
 from gran_calva import moai
 from kraken import kraken
 from modelador import RES, Modelo, azar, mezcla, por
@@ -156,6 +158,8 @@ ESCULTURA = {3: ("yeso", 27), 4: ("yeso", None), 5: (None, None)}
 OBRAS = {
     "calva": (moai, None),
     "kraken": (kraken, dict(piel="r", piel2="g", ventosa="c", ojo="o", pupila="o", madera="t", madera2="t", vela="y", agua="l", espuma="l", bandera="r")),
+    "dragon": (dragon, dict(escama="v", escama2="v", panza="c", membrana="r", piedra="p", piedra2="p", ojo="o", luz="o", fuego="o", negro="g", diente="y", boca="r", oro="o")),
+    "golem": (golem, dict(hierro="h", hierro2="h", musgo="b", hoja="b", petalo="r", tallo="b", ojo="l", negro="g", gata="y", rosa="y", oro="o", flor="o", lila="b")),
 }
 SITIOS = RES.parents[1] / "calvoscraft/obras.json"
 
