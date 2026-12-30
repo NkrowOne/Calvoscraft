@@ -66,6 +66,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		sesionLauncher = leerSesion();
 		KeyMappingHelper.registerKeyMapping(PERFIL);
 		Tarjetas.registrar();
+		if (sesionLauncher == null) {
+			AvisoVersion.registrar(); // El launcher actualiza el modpack antes de abrir el juego.
+		}
 		ClientTickEvents.END_CLIENT_TICK.register(ListaJugadores::tic);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PERFIL.consumeClick()) {
