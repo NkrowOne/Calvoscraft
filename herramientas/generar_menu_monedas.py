@@ -22,12 +22,9 @@ OBRAS = {
 FASES = 6
 LETRAS = [*COMUNES, "º", "[", "]"]
 LETRAS = list(dict.fromkeys(LETRAS))
-#: El disco que llevan detrás, según lo raros que son.
-COMUN, POCO_COMUN, RARO, EPICO = (62, 82, 122), (126, 98, 40), (30, 104, 138), (98, 70, 150)
-FONDOS = (COMUN, COMUN, POCO_COMUN, RARO, RARO, EPICO)
-#: Las cuatro líneas del principio, una por fila del cofre, y las columnas y filas de las seis casillas de cada catálogo.
+#: Las cuatro líneas del principio, una por fila del cofre, y las columnas de los tres botones de aportar.
 FILAS = [35.6 + 18 * n for n in range(4)]
-COLUMNAS, CASILLAS = (5, 61.5, 118), (34.5, 71.5)
+COLUMNAS = (5, 61.5, 118)
 BARRA_VACIA = (16, 24, 44)
 
 
@@ -89,29 +86,6 @@ def inicio():
     l.caja(5.7, 110.1, 164.6, 13.2, 6.6, CARTA2)
     moneda(l, 45, 116.7, 4)
     l.texto("Cómo conseguir monedas", 92, 119, 6.8, BLANCO, "ms")
-    return l.lista()
-
-
-def casilla(estado):
-    """Una de las seis de un catálogo: normal, elegida, comprada o puesta."""
-    l = Lienzo(0, 0, 54, 36)
-    borde, fondo = ((LINEA, CARTA), (ORO, (48, 58, 84)), (LINEA, CARTA), (VERDE, (32, 58, 66)))[estado]
-    l.caja(0, 0, 53, 35, 5, borde)
-    l.caja(0.9, 0.9, 51.2, 33.2, 4.2, fondo)
-    return l.lista()
-
-
-def sello(cual):
-    """En la esquina de cada casilla: lo que cuesta va escrito al lado de una moneda; lo ya comprado lleva una marca y lo que solo ganan los primeros, una estrella del color de su rareza."""
-    l = Lienzo(0, 0, 9, 9)
-    if cual == 0:
-        moneda(l, 4.5, 4.5, 3)
-    elif cual > 1:
-        l.disco(4.5, 4.5, 3.6, (52, 158, 204) if cual == 2 else (146, 100, 214))
-        l.forma([(4.5 + r * math.sin(a), 4.6 - r * math.cos(a)) for a, r in ((math.pi * k / 5, 1.2 if k % 2 else 2.7) for k in range(10))], BLANCO)
-    else:
-        l.disco(4.5, 4.5, 3.6, VERDE)
-        l.trazo([(2.9, 4.6), (4.1, 5.8), (6.3, 3.3)], 1, BLANCO)
     return l.lista()
 
 
@@ -204,69 +178,6 @@ def calvo(f, prenda=None, cuerpo=False):
 ALTOS = ("obra/kraken_pulpo",)
 
 
-def premio(cual, fondo=COMUN):
-    """40 × 24, con un disco detrás. Lo que se lleva puesto lo enseña un calvo. @param cual los modelos, o el título y su color"""
-    titulo = isinstance(cual[1], tuple) if len(cual) > 1 else False
-    grande = E * 3
-    l = Lienzo(0, 0, 40, 24)
-
-    def poner(f, unidades, x, y, k, disco=None):
-        """x es el centro e y, el suelo. Con disco, lo que sale por debajo de él se recorta: es su centro y su radio."""
-        im = f.revelar().resize((round(unidades * k * grande),) * 2, Image.Resampling.LANCZOS)
-        capa = Image.new("RGBA", l.im.size)
-        capa.paste(im, (round(x * grande - im.width / 2), round(y * grande) - im.height))
-        if disco:
-            m = Lienzo(0, 0, 40, 24)
-            m.caja(0, 0, 40, disco[1], 0, BLANCO)
-            m.disco(*disco, BLANCO)
-            capa.putalpha(ImageChops.multiply(capa.getchannel("A"), m.im.getchannel("A")))
-        l.im.alpha_composite(capa)
-
-    def nueva(unidades, cabeceo=-7):
-        return Foto(unidades * grande // 2, unidades, -99, math.radians(-24), math.radians(cabeceo))
-
-    if titulo:
-        # Lo que se ve en el chat: el título, en su etiqueta, detrás del nombre.
-        l.disco(6.6, 16.4, 6.4, fondo)
-        f = nueva(40)
-        calvo(f)
-        poner(f, 40, 6.6, 24, 0.56, (6.6, 16.4, 6.4))
-        l.caja(12.4, 6.6, 27.4, 15.4, 3.6, BLANCO)
-        l.forma([(13.2, 14.4), (15.6, 20.6), (10.6, 21)], BLANCO)
-        texto, color = cual
-        l.texto("Tú", 14.6, 13.2, 4.8, TINTA)
-        x = 14.6 + letra(4.8).getlength("Tú ") / grande
-        ancho = min(letra(4.2).getlength(texto) / grande, 38.6 - x - 2.6)
-        tam = 4.2 * ancho / (letra(4.2).getlength(texto) / grande)
-        l.caja(x, 8.4, ancho + 2.6, 6.2, 3, color)
-        l.texto(texto, x + 1.3, 11.5 + tam * 0.35, tam, TINTA)
-        l.caja(15, 15.6, 17.6, 1.7, 0.8, (176, 184, 204))
-        l.caja(15, 18.4, 11.4, 1.7, 0.8, (176, 184, 204))
-        return l.lista()
-    # Algo a la derecha: arriba a la izquierda de la casilla se escribe lo que hace falta para conseguirlo.
-    centro = 24
-    disco = (centro, 12.6, 11.2)
-    l.disco(*disco, fondo)
-    if cual[0].endswith("peana"):
-        # La miniatura, sobre la hierba de una parcela.
-        f, azar = nueva(80, -14), np.random.default_rng(4)
-        verdes = np.array([(104, 168, 72, 255), (92, 152, 62, 255), (118, 182, 82, 255)], float)[azar.integers(0, 3, (12, 12))]
-        f.cara("up", (-24, 0, -24), (24, 0, 24), verdes, (0, 0, 1, 1))
-        poner(f, 80, centro, 27, 0.62, disco)
-        l.im.alpha_composite(foto(cual[0], 26, 22.6, -24, -12, 60, *cual[1:]).resize((26 * grande, round(22.6 * grande)), Image.Resampling.LANCZOS), ((centro - 13) * grande, 0))
-        return l.lista()
-    if cual[0].endswith("pedestal"):
-        f = nueva(80)
-        f.modelo(cual[0], np.array((0, -30.6, 0)) - 8)
-        calvo(f, cual[1], True)
-        poner(f, 80, centro, *((29.6, 0.5) if cual[1] in ALTOS else (29.4, 0.56)), disco)
-        return l.lista()
-    f = nueva(40)
-    calvo(f, *cual)
-    poner(f, 40, centro, *((26.6, 0.7) if cual[0] in ALTOS else (26.4, 0.94)), disco)
-    return l.lista()
-
-
 def fase(n, obra):
     l = Lienzo(8, 37, 48, 49)
     otros = [f"monumento/{obra}{n}"] if n >= 3 else []
@@ -308,22 +219,6 @@ def main():
         return piezas(im, x, y, letras, prov, f"monedas_{nombre}")
 
     trozos = {"inicio": pieza(inicio(), 4, 34, "inicio"), "volver": pieza(volver(), 4, 107, "volver"), "baul": pieza(baul(), 4, 34, "baul"), "obra": pieza(obra(), 4, 34, "obra")}
-    trozos["casillas"], trozos["sellos"], trozos["entradas"], trozos["premios"] = [], [], {}, {n: [] for n in OBRAS}
-    fotos = [foto(f"entrada/{n}", 27, 24, -24, -12) for n in ENTRADAS]
-    premios = {n: [premio(*x) for x in zip(modelos, FONDOS)] for n, modelos in OBRAS.items()}
-    for f, y in enumerate(CASILLAS):
-        y = round(y)
-        marcos = Hoja(f"casilla{f}", [casilla(n) for n in range(4)], y, letras, prov, "monedas")
-        sellos = Hoja(f"sello{f}", [sello(n) for n in range(4)], y + 3, letras, prov, "monedas")
-        vistas = Hoja(f"entrada{f}", fotos[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas")
-        logros = {n: Hoja(f"premio{f}_{n}", l[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas") for n, l in premios.items()}
-        for c, x in enumerate(COLUMNAS):
-            x = round(x + 0.1)
-            trozos["casillas"].append([marcos.en(n, x) for n in range(4)])
-            trozos["sellos"].append([sellos.en(n, x + 42) for n in range(4)])
-            trozos["entradas"][ENTRADAS[f * 3 + c]] = vistas.en(c, x + 2)
-            for n, hoja in logros.items():
-                trozos["premios"][n].append(hoja.en(c, x + 6))
     # Las tres primeras son iguales en todas.
     h = Hoja("fase", [fase(n, None) for n in range(3)], 37, letras, prov, "monedas")
     trozos["fases"] = {clave: [h.en(n, 8) for n in range(3)] for clave in OBRAS}
@@ -343,8 +238,7 @@ def main():
     (fuentes / "monedas_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
-        *((f"fila{i}", 6.4, FILAS[i] + 10.2) for i in range(4)), *((f"nombre{i}", 6.4, round(y) + 31.4) for i, y in enumerate(CASILLAS)), *((f"precio{i}", 5.6, round(y) + 9.4) for i, y in enumerate(CASILLAS)),
-        *((f"titulo{i}", 6.4, round(y) + 21) for i, y in enumerate(CASILLAS)),
+        *((f"fila{i}", 6.4, FILAS[i] + 10.2) for i in range(4)),
         ("obra", 7.4, 44.6), ("obra0", 6, 52.4), ("obra1", 6, 68), ("obra2", 6.4, 81.4), ("aporte", 7, 99.9),
     ):
         (fuentes / f"moneda_{nombre}.json").write_text(json.dumps({"providers": [
