@@ -23,6 +23,8 @@ final class Titulos {
 			case "La Calvomática", "¿Cómo funciona?", "Premios" -> "calvomatica";
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Juegos del Calvo" -> "juegos";
+			case "Música", "Mis canciones", "Subir una canción" -> "musica";
+			case "Gestos" -> "gestos";
 			case "Clasificación" -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";

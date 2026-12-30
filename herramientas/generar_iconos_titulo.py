@@ -533,6 +533,38 @@ def baul():
     return m
 
 
+@icono
+def musica():
+    """El tocadiscos, con un disco puesto y dos notas en el aire."""
+    m = Mini(22, 30, 24)
+    lado = ["MMMMMMMMMMMM", "MmmmmmmmmmmM", "MmxxmmmmxxmM", "MmmxxmmxxmmM", "MmmmxxxxmmmM", "MmmmxxxxmmmM", "MmmxxmmxxmmM", "MmxxmmmmxxmM", "MmmmmmmmmmmM", "MMMMMMMMMMMM"]
+    m.caja(-6, 0, -6, 6, 10, 6, MADERA, lado, lado, ["MMMMMMMMMMMM", "MmmmmmmmmmmM"] + ["MmmmmmmmmmmM"] * 2 + ["MmnnnnnnnnmM"] * 2 + ["MmmmmmmmmmmM"] * 5 + ["MMMMMMMMMMMM"])
+    for w, y in ((3, 10.01), (4, 10.6), (4.6, 11.4)):
+        m.caja(-w, y, -1, w, 15, -0.2, NEGRO)
+    m.caja(-3, 15, -1, 3, 16.2, -0.2, NEGRO)
+    m.caja(-1.8, 10.4, -1.3, 1.8, 13.8, -1, ROJO, ["rrrr", "rwwr", "rwwr", "rrrr"], liso=True)
+    for x, y, color in ((-9.5, 14, CELESTE), (6.4, 15.4, ORO)):
+        m.caja(x, y, -2, x + 2.2, y + 1.8, -0.6, color, liso=True)
+        m.caja(x + 1.5, y + 1.8, -2, x + 2.2, y + 6, -0.6, color, liso=True)
+        m.caja(x + 2.2, y + 4.6, -2, x + 4, y + 6, -0.6, color, liso=True)
+    return m
+
+
+@icono
+def gestos():
+    """Alguien que saluda con el brazo en alto."""
+    m = Mini(24, 20, 10)
+    m.persona(0, 0, PIEL, (96, 62, 40), MORADO, "corto", 4)
+    m.caja(-3.6, 0, -2.2, 3.6, 4, 2.2, AZUL)
+    m.caja(-7, 4.4, -1.8, -4.4, 9, 1.8, MORADO)
+    m.caja(-7, 2.6, -1.8, -4.4, 4.4, 1.8, PIEL)
+    m.caja(4.6, 7.4, -1.8, 7.4, 13, 1.8, MORADO, gira=(0, 0, -16))
+    m.caja(6.2, 12.6, -1.8, 9, 17, 1.8, PIEL, gira=(0, 0, -16))
+    for x, y, g in ((10.4, 17, -30), (11, 13, 0), (6, 19, -65)):
+        m.caja(x, y, -0.5, x + 2.2, y + 0.9, 0.5, ORO, gira=(0, 0, -g), liso=True)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
