@@ -1,6 +1,6 @@
 {
  "dura": 1.3716,
- "antes": 2.5,
+ "antes": 3.4,
  "sombreador": "U",
  "ordenes": [
   "gamerule advance_time false",
@@ -21,51 +21,68 @@
   {
    "t": 0,
    "p": [
-    14,
-    66,
-    46
+    3.4,
+    64.7,
+    20.0
    ],
-   "fov": 74
+   "fov": 56
   },
   {
    "t": 1.3716,
    "p": [
-    6,
-    65,
-    40
+    1.9,
+    64.4,
+    18.6
    ],
-   "fov": 70
+   "fov": 51
   }
  ],
  "mundo": "minecraft:the_end",
  "radio": 10,
  "paciencia": 20000,
- "pulso": 0.4,
+ "pulso": 0.5,
+ "golpes": [
+  [
+   0,
+   1.4
+  ]
+ ],
  "apunta": "!ender_dragon",
- "alto": 2.5,
- "blando": 5,
+ "alto": 0.9,
+ "blando": 9,
+ "sucesos": [
+  {
+   "t": -3.35,
+   "cmd": "execute in minecraft:the_end run tp @e[type=ender_dragon,limit=1] 0.5 67 0.5 180 0"
+  },
+  {
+   "t": -3.3,
+   "cmd": "execute in minecraft:the_end run data merge entity @e[type=ender_dragon,limit=1] {DragonPhase:7}"
+  }
+ ],
  "actores": [
   {
    "nombre": "DonCalvo",
    "p": [
-    9,
-    66,
-    38
+    0.6,
+    64,
+    13.5
    ],
    "yaw": 180,
    "pitch": -20,
    "hace": [
     {
-     "t": -2,
+     "t": -3,
      "mira": [
-      0,
-      85,
-      0
+      0.5,
+      70,
+      0.5
      ]
     }
    ],
    "equipo": {
-    "mano": "bow[enchantment_glint_override=true]",
+    "mano": "netherite_sword[enchantment_glint_override=true]",
+    "otra": "shield",
     "peto": "netherite_chestplate"
    }
   }

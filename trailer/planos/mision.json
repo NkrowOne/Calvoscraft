@@ -26,6 +26,7 @@
   "misiones poner @yo candela 2"
  ],
  "hud": true,
+ "sinAviso": true,
  "escala": 4,
  "sucesos": [
   {

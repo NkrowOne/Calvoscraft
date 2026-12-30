@@ -107,6 +107,10 @@ final class Jugador {
 				tocadas.add(k);
 			}
 		}
+		if (o.has("vuela")) {
+			mc.player.getAbilities().flying = o.get("vuela").getAsBoolean();
+			mc.player.onUpdateAbilities();
+		}
 		if (o.has("hueco")) {
 			mc.player.getInventory().setSelectedSlot(o.get("hueco").getAsInt());
 		}

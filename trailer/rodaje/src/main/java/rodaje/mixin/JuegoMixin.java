@@ -14,6 +14,11 @@ abstract class JuegoMixin {
 		Director.antes((Minecraft) (Object) this);
 	}
 
+	@Inject(method = "renderFrame", at = @At("HEAD"))
+	private void rodaje$justoAntes(boolean avanza, CallbackInfo ci) {
+		Director.justoAntes((Minecraft) (Object) this);
+	}
+
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render()V", shift = At.Shift.AFTER))
 	private void rodaje$despues(boolean avanza, CallbackInfo ci) {
 		Director.despues((Minecraft) (Object) this);

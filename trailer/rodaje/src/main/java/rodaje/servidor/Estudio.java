@@ -208,6 +208,10 @@ public final class Estudio implements DedicatedServerModInitializer {
 		}
 	}
 
+	static boolean rueda(Plano p) {
+		return plano == p;
+	}
+
 	static boolean quedan() {
 		return plano != null && plano.o.has("cadaver");
 	}

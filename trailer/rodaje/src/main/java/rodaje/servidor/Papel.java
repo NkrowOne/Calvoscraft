@@ -56,6 +56,10 @@ final class Papel {
 		return new Vec3(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble());
 	}
 
+	boolean rodando() {
+		return Estudio.rueda(plano);
+	}
+
 	private Entity quien(String nombre) {
 		return plano.quien(nombre);
 	}

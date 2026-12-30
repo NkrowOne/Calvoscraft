@@ -150,11 +150,17 @@
   "setblock 281 73 -7 short_grass",
   "setblock 264 73 6 short_grass",
   "fill 233 73 -7 274 78 7 air",
-  "setblock 268 76 -4 light[level=11]",
-  "setblock 268 76 4 light[level=11]",
-  "setblock 262 77 -1 light[level=11]",
-  "setblock 256 77 3 light[level=10]",
-  "setblock 249 77 -2 light[level=11]"
+  "tp @e[type=sheep,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=horse,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=donkey,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=cow,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=pig,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=chicken,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=rabbit,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=fox,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=wolf,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "kill @e[type=item]",
+  "fill 238 75 -7 270 75 7 light[level=15] replace air"
  ],
  "camara": [
   {

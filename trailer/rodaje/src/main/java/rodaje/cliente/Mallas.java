@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -61,11 +62,29 @@ public final class Mallas {
 	private static final class Figura extends Interaction {
 		final Malla malla;
 		final double desde;
+		final JsonObject o;
+		final Identifier textura;
+		float giro;
 
-		Figura(Level nivel, Malla malla, double desde) {
+		Figura(Level nivel, Malla malla, double desde, JsonObject o) {
 			super(EntityTypes.INTERACTION, nivel);
 			this.malla = malla;
 			this.desde = desde;
+			this.o = o;
+			giro = o.has("giro") ? o.get("giro").getAsFloat() : 0;
+			textura = o.has("textura") ? textura(Minecraft.getInstance(), o.get("textura").getAsString()) : malla.textura; // La misma animación, con otra piel.
+		}
+	}
+
+	/** Las figuras que van montadas en una cosa ("en": número de la cosa, "p": lugar respecto a ella) la siguen y giran con ella. */
+	static void mover() {
+		for (Figura f : PUESTAS) {
+			if (f.o.has("en")) {
+				double[] d = Cosas.punto(f.o.get("en").getAsInt(), f.o.getAsJsonArray("p"));
+				f.setPos(d[0], d[1], d[2]);
+				f.giro = (float) d[3];
+				f.setOldPosAndRot();
+			}
 		}
 	}
 
@@ -79,7 +98,7 @@ public final class Mallas {
 				for (JsonElement e : o.getAsJsonArray("mallas")) {
 					JsonObject m = e.getAsJsonObject();
 					JsonArray p = m.getAsJsonArray("p");
-					Figura f = new Figura(mc.level, YA.computeIfAbsent(m.get("malla").getAsString(), n -> leer(mc, n)), m.has("desde") ? m.get("desde").getAsDouble() : 0);
+					Figura f = new Figura(mc.level, YA.computeIfAbsent(m.get("malla").getAsString(), n -> leer(mc, n)), m.has("desde") ? m.get("desde").getAsDouble() : 0, m);
 					f.setId(-771000 - i++);
 					f.setPos(p.get(0).getAsDouble(), p.get(1).getAsDouble(), p.get(2).getAsDouble());
 					f.setOldPosAndRot();
@@ -125,21 +144,32 @@ public final class Mallas {
 			}
 			m.v = new short[m.muestras * m.quads * 12];
 			ByteBuffer.wrap(d.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(m.v);
-			String t = o.get("textura").getAsString();
-			m.textura = Identifier.fromNamespaceAndPath("rodaje", "mallas/" + t);
-			try (InputStream i = Files.newInputStream(carpeta.resolve(t + ".png"))) {
-				mc.getTextureManager().register(m.textura, new DynamicTexture(() -> "rodaje " + t, NativeImage.read(i)));
-			}
+			m.textura = textura(mc, o.get("textura").getAsString());
 			return m;
 		} catch (IOException e) {
 			throw new IllegalStateException("malla " + nombre, e);
 		}
 	}
 
+	private static final Map<String, Identifier> DIBUJOS = new HashMap<>();
+
+	private static Identifier textura(Minecraft mc, String t) {
+		return DIBUJOS.computeIfAbsent(t, n -> {
+			Identifier id = Identifier.fromNamespaceAndPath("rodaje", "mallas/" + n);
+			try (InputStream i = Files.newInputStream(mc.gameDirectory.toPath().resolve("planos/mallas/" + n + ".png"))) {
+				mc.getTextureManager().register(id, new DynamicTexture(() -> "rodaje " + n, NativeImage.read(i)));
+			} catch (IOException e) {
+				throw new IllegalStateException("textura " + n, e);
+			}
+			return id;
+		});
+	}
+
 	static final class Estado extends EntityRenderState {
 		Malla malla;
+		Identifier textura;
 		int muestra;
-		float entre;
+		float entre, giro;
 	}
 
 	/** Sustituye al dibujante vacío de las entidades «interaction»: las del juego siguen sin verse. */
@@ -166,6 +196,8 @@ public final class Mallas {
 				double i = (Director.video() - f.desde - f.malla.t0) * f.malla.ritmo;
 				if (i >= 0 && i <= f.malla.muestras - 1) {
 					s.malla = f.malla;
+					s.giro = f.giro;
+					s.textura = f.textura;
 					s.muestra = Math.min((int) i, f.malla.muestras - 2);
 					s.entre = (float) (i - s.muestra);
 				}
@@ -178,7 +210,10 @@ public final class Mallas {
 				Malla m = s.malla;
 				int i = s.muestra, luz = s.lightCoords;
 				float u = s.entre;
-				c.submitCustomGeometry(p, RenderTypes.entityCutout(m.textura), (postura, salida) -> dibujar(m, i, u, luz, postura, salida));
+				p.pushPose();
+				p.rotateDegrees(Axis.YP, -s.giro);
+				c.submitCustomGeometry(p, RenderTypes.entityCutout(s.textura), (postura, salida) -> dibujar(m, i, u, luz, postura, salida));
+				p.popPose();
 			}
 		}
 

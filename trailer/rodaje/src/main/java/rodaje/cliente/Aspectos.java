@@ -18,7 +18,7 @@ public final class Aspectos {
 	}
 
 	public static synchronized PlayerSkin de(String nombre) {
-		return YA.computeIfAbsent(nombre, n -> {
+		return YA.computeIfAbsent(Director.sinPeluca(nombre) ? nombre + "_calvo" : nombre, n -> {
 			String f = n.toLowerCase(Locale.ROOT);
 			if (!Identifier.isValidPath(f) || Aspectos.class.getResource("/assets/rodaje/textures/skins/" + f + ".png") == null) {
 				return Optional.empty();

@@ -1,6 +1,6 @@
 {
  "dura": 2.979,
- "antes": 1,
+ "antes": 3.8,
  "sombreador": "U",
  "ordenes": [
   "gamerule advance_time false",
@@ -150,11 +150,17 @@
   "setblock 281 73 -7 short_grass",
   "setblock 264 73 6 short_grass",
   "fill 233 73 -7 274 78 7 air",
-  "setblock 268 76 -4 light[level=11]",
-  "setblock 268 76 4 light[level=11]",
-  "setblock 262 77 -1 light[level=11]",
-  "setblock 256 77 3 light[level=10]",
-  "setblock 249 77 -2 light[level=11]",
+  "tp @e[type=sheep,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=horse,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=donkey,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=cow,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=pig,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=chicken,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=rabbit,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=fox,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "tp @e[type=wolf,x=225,y=60,z=-60,dx=80,dy=40,dz=120] 255 -50 0",
+  "kill @e[type=item]",
+  "fill 238 75 -7 270 75 7 light[level=15] replace air",
   "kill @e[type=item]"
  ],
  "camara": [
@@ -165,6 +171,11 @@
     73.5,
     1.9
    ],
+   "mira": [
+    262,
+    74.6,
+    -1.5
+   ],
    "fov": 48
   },
   {
@@ -173,6 +184,11 @@
     265.4,
     73.45,
     1.6
+   ],
+   "mira": [
+    262,
+    74.5,
+    -1.5
    ],
    "fov": 48
   },
@@ -183,6 +199,11 @@
     73.5,
     0.4
    ],
+   "mira": [
+    262,
+    74.0,
+    -1.6
+   ],
    "fov": 44
   },
   {
@@ -192,27 +213,14 @@
     73.55,
     -0.2
    ],
-   "fov": 36
+   "mira": [
+    262,
+    73.8,
+    -1.6
+   ],
+   "fov": 38
   }
  ],
- "apunta": [
-  [
-   0,
-   "PeluquinLoco",
-   0.8
-  ],
-  [
-   0.8357915,
-   "PeluquinLoco,!item",
-   0.45
-  ],
-  [
-   0.9376351249999999,
-   "!item",
-   0.2
-  ]
- ],
- "blando": 4,
  "cadaver": true,
  "velocidad": [
   [
@@ -310,6 +318,10 @@
   {
    "t": 0.05,
    "cmd": "clear PeluquinLoco"
+  },
+  {
+   "t": 0.15,
+   "cmd": "execute if block 262 73 -2 universal_graves:grave run setblock 262 73 -2 universal_graves:grave[rotation=14]"
   }
  ]
 }

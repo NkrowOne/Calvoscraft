@@ -52,6 +52,8 @@ public final class Actor extends ServerPlayer {
 		super.tickDeath();
 	}
 
+	private boolean esperaba;
+
 	@Override
 	public boolean isClientAuthoritative() {
 		return false;
@@ -68,7 +70,19 @@ public final class Actor extends ServerPlayer {
 			empuje = null;
 		}
 		super.tick();
-		if (papel != null) {
+		boolean listo = papel == null || papel.rodando();
+		if (!listo) { // Hasta la claqueta, quieto y a salvo aunque esté en el aire: cargar el terreno lleva segundos.
+			setDeltaMovement(Vec3.ZERO);
+			setNoGravity(true);
+			setPermanentlyInvulnerable(true);
+			clearFire();
+			esperaba = true;
+		} else if (esperaba) {
+			setNoGravity(false);
+			setPermanentlyInvulnerable(false);
+			esperaba = false;
+		}
+		if (papel != null && listo) {
 			papel.mover(this);
 		}
 		doTick();

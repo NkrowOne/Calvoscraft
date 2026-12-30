@@ -15,7 +15,27 @@
   "gamerule keep_inventory false",
   "kill @e[tag=rodaje]",
   "bossbar remove rodaje:x",
-  "time set 1800"
+  "time set 1800",
+  "fill 33 74 -207 46 74 -194 grass_block",
+  "fill 33 75 -207 46 89 -194 air",
+  "fill 113 73 -207 126 73 -194 grass_block",
+  "fill 113 74 -207 126 88 -194 air",
+  "fill 33 73 -247 46 73 -234 grass_block",
+  "fill 33 74 -247 46 88 -234 air",
+  "fill 73 73 -247 86 73 -234 grass_block",
+  "fill 73 74 -247 86 88 -234 air",
+  "fill 113 74 -247 126 74 -234 grass_block",
+  "fill 113 75 -247 126 89 -234 air",
+  "fill 153 74 -247 166 74 -234 grass_block",
+  "fill 153 75 -247 166 89 -234 air",
+  "fill 73 74 -287 86 74 -274 grass_block",
+  "fill 73 75 -287 86 89 -274 air",
+  "fill 33 75 -327 46 75 -314 grass_block",
+  "fill 33 76 -327 46 90 -314 air",
+  "fill 73 74 -327 86 74 -314 grass_block",
+  "fill 73 75 -327 86 89 -314 air",
+  "fill 113 75 -327 126 75 -314 grass_block",
+  "fill 113 76 -327 126 90 -314 air"
  ],
  "camara": [
   {
@@ -45,6 +65,108 @@
     0
    ],
    "fov": 57
+  }
+ ],
+ "casas": [
+  {
+   "esquina": [
+    33,
+    74,
+    -207
+   ],
+   "casa": "moderna",
+   "t": -0.2,
+   "dura": 1.7
+  },
+  {
+   "esquina": [
+    113,
+    73,
+    -207
+   ],
+   "casa": "castillo_calvo",
+   "t": 0.1,
+   "dura": 2.2
+  },
+  {
+   "esquina": [
+    33,
+    73,
+    -247
+   ],
+   "casa": "azul",
+   "t": 0.4,
+   "dura": 1.8
+  },
+  {
+   "esquina": [
+    73,
+    73,
+    -247
+   ],
+   "casa": "tradicional",
+   "t": 0.7,
+   "dura": 1.8
+  },
+  {
+   "esquina": [
+    113,
+    74,
+    -247
+   ],
+   "casa": "moderna",
+   "t": 1.0,
+   "dura": 1.7
+  },
+  {
+   "esquina": [
+    153,
+    74,
+    -247
+   ],
+   "casa": "teja",
+   "t": 1.2,
+   "dura": 1.6
+  },
+  {
+   "esquina": [
+    73,
+    74,
+    -287
+   ],
+   "casa": "castillo_calvo",
+   "t": 1.3,
+   "dura": 1.7
+  },
+  {
+   "esquina": [
+    33,
+    75,
+    -327
+   ],
+   "casa": "teja",
+   "t": 1.5,
+   "dura": 1.5
+  },
+  {
+   "esquina": [
+    73,
+    74,
+    -327
+   ],
+   "casa": "azul",
+   "t": 1.6,
+   "dura": 1.5
+  },
+  {
+   "esquina": [
+    113,
+    75,
+    -327
+   ],
+   "casa": "tradicional",
+   "t": 1.8,
+   "dura": 1.3
   }
  ]
 }

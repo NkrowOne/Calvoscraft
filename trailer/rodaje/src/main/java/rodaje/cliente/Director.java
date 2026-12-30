@@ -157,6 +157,23 @@ public final class Director implements ClientModInitializer {
 		return null;
 	}
 
+	/** El plano puede pedir que un personaje salga sin su peluca: "sinPeluca": "NOMBRE". */
+	static boolean sinPeluca(String nombre) {
+		return toma != null && toma.o.has("sinPeluca") && toma.o.get("sinPeluca").getAsString().equals(nombre);
+	}
+
+	public static boolean sinAviso() {
+		return toma != null && toma.o.has("sinAviso");
+	}
+
+	/** Justo antes de dibujar, con los ticks ya hechos. */
+	public static void justoAntes(Minecraft mc) {
+		if (toma != null && fase != Fase.LIBRE) {
+			Cosas.mover(video);
+			Mallas.mover();
+		}
+	}
+
 	/** Al principio de cada vuelta del juego. */
 	public static void antes(Minecraft mc) {
 		if (mc.gui.overlay() != null) {
@@ -359,6 +376,7 @@ public final class Director implements ClientModInitializer {
 	private static void cargar(Minecraft mc) throws Exception {
 		double t = PARADAS.peek();
 		video = t;
+		Cosas.poner(mc, toma.o);
 		Mallas.poner(mc, toma.o);
 		if (vueltas++ == 0 && !toma.primera) {
 			vista = toma.camara.en(t, 1);
@@ -401,6 +419,7 @@ public final class Director implements ClientModInitializer {
 			fase = Fase.LIBRE;
 			ENLACE.pedir("corten", "");
 			Mallas.quitar(mc);
+			Cosas.quitar(mc);
 			return;
 		}
 		if (PARADAS.isEmpty()) {
@@ -448,10 +467,12 @@ public final class Director implements ClientModInitializer {
 			return;
 		}
 		video = toma.video(n);
+		Cosas.poner(mc, toma.o);
 		Mallas.poner(mc, toma.o);
 		mc.gui.toastManager().clear(); // Los avisos de logros taparían la imagen.
 		if (toma.o.has("sinAviso")) {
 			mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+			mc.gui.hud.getChat().clearMessages(true);
 		}
 		while (!FUEGOS.isEmpty() && FUEGOS.peek().get("t").getAsDouble() <= video + 1e-6) {
 			Fuegos.lanzar(mc, FUEGOS.poll());
@@ -558,5 +579,6 @@ public final class Director implements ClientModInitializer {
 		jugador = null;
 		fase = Fase.LIBRE;
 		Mallas.quitar(mc);
+		Cosas.quitar(mc);
 	}
 }
