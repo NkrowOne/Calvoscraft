@@ -30,7 +30,11 @@
     "ClientLanguageMixin",
     "GuiGraphicsExtractorAccessor",
     "MouseHandlerMixin",
-    "PlayerTabOverlayMixin"
+    "PlayerTabOverlayMixin",
+    "ChatComponentMixin",
+    "ChatScreenMixin",
+    "FontAccessor",
+    "SugerenciasMixin"
   ],
   "server": [
     "ArbolEnteroMixin",

@@ -193,7 +193,7 @@ public final class Juegos {
 			if (j == quien) {
 				continue;
 			}
-			var linea = Texto.aviso("&6&lJuegos del Calvo &7· &e" + cual.nombre + "&f. Empieza en 1 minuto. ");
+			var linea = Texto.destacado("evento", "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. ");
 			// En Bedrock los botones del chat no se pueden pulsar.
 			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
 				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
