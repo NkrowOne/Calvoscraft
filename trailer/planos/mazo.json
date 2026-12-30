@@ -254,15 +254,15 @@
  "sucesos": [
   {
    "t": 0.2,
-   "cmd": "particle dust_pillar{block_state:\"minecraft:dirt\"} 263.0 73.05 0 0.8 0.1 0.8 0.4 80 force"
+   "cmd": "particle dust_pillar{block_state:\"minecraft:dirt\"} 263.0 73.2 0 0.8 0.1 0.8 0.4 40 force"
   },
   {
    "t": 0.2,
-   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 263.0 73.05 0 1.2 0.1 1.2 0.5 130 force"
+   "cmd": "particle block{block_state:\"minecraft:grass_block\"} 263.0 73.2 0 1.2 0.1 1.2 0.5 60 force"
   },
   {
    "t": 0.2,
-   "cmd": "particle crit 263.0 73.05 0 0.4 0.1 0.4 0.9 24 force"
+   "cmd": "particle crit 263.0 73.2 0 0.4 0.1 0.4 0.9 24 force"
   },
   {
    "t": 0.2,
