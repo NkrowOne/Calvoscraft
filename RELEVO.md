@@ -159,6 +159,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Pantalla de carga del juego, de día y de noche según el reloj del ordenador | `mod/.../cliente/PantallaCarga.java` y `mod/.../mixin/LoadingOverlayMixin.java`; el dibujo, `herramientas/generar_carga.py`, que con `--launcher .../public/img/apertura` escribe también el del final de la apertura del launcher. La regla de la hora está repetida en el launcher (`src/lib/daytime.ts`): cambia las dos a la vez |
 | Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |
 | Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
+| Con quién ha coincidido el jugador a menos de 4 chunks, para «Amigos» de CalvosCraft Launcher | `mod/.../cliente/Recientes.java` lo escribe en `.calvoscraft-launcher/recent-players.json`, solo en su ordenador |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Entrada de las parcelas: arco, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
