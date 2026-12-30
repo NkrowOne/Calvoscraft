@@ -16,10 +16,10 @@ abstract class PlayerAdvancementsMixin {
 	@Shadow
 	private ServerPlayer player;
 
-	/** Lo que se hace en modo creativo no es un logro, y además daría monedas. */
+	/** Lo que se hace en modo creativo, o con lo creado en él, no es un logro, y además daría monedas. */
 	@Inject(method = "award", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$soloDeVerdad(AdvancementHolder logro, String paso, CallbackInfoReturnable<Boolean> cir) {
-		if (Obra.activa(this.player)) {
+		if (Obra.noCuenta(this.player)) {
 			cir.setReturnValue(false);
 		}
 	}

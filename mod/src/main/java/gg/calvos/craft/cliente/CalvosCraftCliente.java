@@ -66,6 +66,13 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 				ClientPlayNetworking.send(sesionLauncher);
 			}
 		});
+		Recientes recientes = new Recientes(CARPETA_LAUNCHER.resolve("recent-players.json"));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (oficial(mc.getCurrentServer())) {
+				recientes.mirar(mc);
+			}
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> recientes.guardar());
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
 			if (!(pantalla instanceof TitleScreen)) {
 				return;

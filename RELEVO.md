@@ -50,7 +50,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Reglas del juego
 
 **Parcelas**
-- Pequeña (14×14) gratis, mediana (32×32) 1500 monedas, grande (72×72) 15 000 (antes 6000; quien ya la tiene la conserva). Una de cada, en ese orden.
+- Pequeña (14×14) gratis, mediana (32×32) 3000 monedas (antes 1500), grande (72×72) 15 000 (antes 6000); quien ya las tiene las conserva. Una de cada, en ese orden.
 - La **entrada** es un arco de piedra con faroles sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - Los amigos construyen y abren cofres también cuando el dueño no está. Se añaden y se retiran en `/amigos`, en el menú del baúl morado o en `/ayuda`; la ventana ofrece con un botón a los jugadores conectados más cercanos.
@@ -60,7 +60,11 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Lo guardado va en el archivo de cada jugador, no en el bloque: si el servidor se corta, al volver a entrar se devuelve sin perder ni duplicar nada. `/baul` es otra cosa: el cofre personal.
 - Nada creado puede salir: ni objetos, ni animales, ni por dispensadores, ni con un apagón.
 - **Cofres de las parcelas**: se usan en modo creativo. En supervivencia son decorativos: al abrirlos, un aviso remite al baúl de la ciudad (`/baul`). Las baldas y el cofre del mod de muebles siguen la misma regla (`MuebleQueGuardaMixin`).
-- **Criaturas**: 3 en la parcela pequeña, 5 en la mediana y 7 en la grande (`Obra.criaturas`), sin contar vehículos ni soportes. No dejan nada en el suelo: ni botín, ni lana, ni huevos, ni experiencia.
+- **Criaturas**: 3 en la parcela pequeña, 5 en la mediana y 7 en la grande (`Obra.criaturas`), sin contar vehículos ni soportes. No dejan nada en el suelo: ni botín, ni lana, ni huevos, ni experiencia, y vencerlas no cuenta para misiones ni progresos.
+- **Vencer criaturas en la ciudad**: solo las que están dentro de tu parcela o de la de un amigo, también en supervivencia. En las calles y en las demás parcelas no se les hace daño (`Proteccion.puedeGolpear`).
+- **Soportes de armadura, estatuas, monturas y alforjas** creados en una parcela: solo se usan en modo creativo. Un animal o un vehículo traído de fuera sigue siendo de supervivencia: en su parcela, su dueño lo monta, lo recoge y conserva lo que suelte (`Obra.deFuera`). Fuera de la ciudad no hay límites.
+- **Tirar objetos al suelo**: permitido en supervivencia en toda la ciudad y se pueden volver a recoger. Vaciar así el inventario no activa el modo creativo.
+- **Vendedor ambulante**: comercia con cualquiera, también en la calle, y siempre se le ve: no bebe pociones ni se queda invisible (`WanderingTraderMixin`). En la ciudad no hay invasiones ni fantasmas.
 - **Baúl** (`/baul`, el menú de ayuda o el baúl morado): 54 huecos personales, o 108 en tres páginas para quien lo amplía por 2500 monedas, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia. En modo creativo no se abre: un aviso en el chat ofrece salir y abrirlo con un clic.
 - Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
@@ -155,6 +159,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Pantalla de carga del juego, de día y de noche según el reloj del ordenador | `mod/.../cliente/PantallaCarga.java` y `mod/.../mixin/LoadingOverlayMixin.java`; el dibujo, `herramientas/generar_carga.py`, que con `--launcher .../public/img/apertura` escribe también el del final de la apertura del launcher. La regla de la hora está repetida en el launcher (`src/lib/daytime.ts`): cambia las dos a la vez |
 | Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |
 | Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
+| Con quién ha coincidido el jugador a menos de 4 chunks, para «Amigos» de CalvosCraft Launcher | `mod/.../cliente/Recientes.java` lo escribe en `.calvoscraft-launcher/recent-players.json`, solo en su ordenador |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Entrada de las parcelas: arco, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
@@ -171,7 +176,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
 | Menú y guía de administración (`/admin`) y órdenes `/monedas ver, quitar, fijar` y `/parcela admin info, asignar, liberar` | `mod/.../juego/Administracion.java`. Sus botones no usan `RunCommand`: Minecraft pediría confirmación en cada clic por ser órdenes de administrador |
 | Permiso de administrador para construir y romper en cualquier lugar (`/construir`) | `mod/.../juego/Construir.java` |
-| Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` y `mod/.../mixin/` |
+| Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` (quién puede tocar o golpear), `Obra.java` (qué es creado y qué viene de fuera) y `mod/.../mixin/` |
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
 | Ajustes del servidor, Tablist y AutoHost | `despliegue/server.properties`, `servidor/config/solstice/config.conf` y `servidor/config/polymer/auto-host.json` |

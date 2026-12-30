@@ -32,17 +32,19 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TraceableEntity;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.animal.equine.TraderLlama;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -50,6 +52,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -59,6 +62,7 @@ import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -142,6 +146,14 @@ public final class Obra {
 	private static boolean montura;
 	/** La criatura creada que está actuando o recibiendo un golpe ahora mismo: lo que suelte no aparece. */
 	private static Entity actua;
+	/** La criatura a la que le toca moverse ahora mismo, creada o no. */
+	private static Entity turno;
+	/** Mientras se golpea algo traído de fuera: lo que suelte es de quien lo trajo. */
+	private static boolean propia;
+	/** Mientras el juego decide si aparecen el vendedor ambulante, los fantasmas o las patrullas. */
+	private static boolean visita;
+	/** El último tic en el que cada jugador ha golpeado a una criatura creada. */
+	private static final Map<UUID, Integer> GOLPES = new HashMap<>();
 	/** Mientras una criatura se convierte en otra, como el renacuajo en rana: sigue siendo la misma, y no cuenta dos veces. */
 	private static boolean cambia;
 
@@ -193,8 +205,13 @@ public final class Obra {
 		return !i.isEmpty() && (vetado(i, 0) || disfrazado(i));
 	}
 
+	/** Un huevo del que saldría otra cosa que la suya. */
+	private static boolean trucado(ItemStack i) {
+		return i.getItem() instanceof SpawnEggItem && SpawnEggItem.getType(i) != SpawnEggItem.getType(new ItemStack(i.getItem()));
+	}
+
 	private static boolean vetado(ItemStack i, int dentro) {
-		if (VETADOS.contains(i.getItem()) || dentro > ANIDADO) {
+		if (VETADOS.contains(i.getItem()) || trucado(i) || dentro > ANIDADO) {
 			return true;
 		}
 		var cofre = i.get(DataComponents.CONTAINER);
@@ -492,6 +509,7 @@ public final class Obra {
 		AVISADOS.remove(j.getUUID());
 		LEJOS.remove(j.getUUID());
 		EN_PAUSA.remove(j.getUUID());
+		GOLPES.remove(j.getUUID());
 	}
 
 	// --- Que nada salga -------------------------------------------------------------------------------
@@ -509,6 +527,15 @@ public final class Obra {
 		e.setAttached(HOGAR, DE_FUERA);
 	}
 
+	/** Quien vacía su inventario en el suelo de su parcela quiere recogerlo después: el modo creativo no empieza solo. */
+	public static void soltar(ServerPlayer j, ItemEntity e) {
+		soltar(e);
+		int zona = zona(j);
+		if (zona > 0 && Parcelas.puede(zona, j.getUUID())) {
+			EN_PAUSA.add(j.getUUID());
+		}
+	}
+
 	static void adoptar(Entity e, int zona) {
 		e.setAttached(HOGAR, zona);
 	}
@@ -516,6 +543,16 @@ public final class Obra {
 	public static boolean creada(Entity e) {
 		Integer hogar = e.getAttached(HOGAR);
 		return hogar != null && hogar > 0;
+	}
+
+	/** Un animal o un vehículo de supervivencia. */
+	public static boolean deFuera(Entity e) {
+		return (e instanceof Mob || e instanceof VehicleEntity) && !creada(e);
+	}
+
+	/** Si está en una parcela pero lo ha traído alguien. Lo que suelte se puede recoger en supervivencia. */
+	public static boolean suyoAqui(Entity e) {
+		return deFuera(e) && conDueno(zona(e));
 	}
 
 	/** Si está dentro de la parcela en la que se creó. */
@@ -537,6 +574,17 @@ public final class Obra {
 	public static boolean nace(ServerLevel nivel, Entity e) {
 		if (e instanceof Player || e instanceof Display || e instanceof LightningBolt || nivel.dimension() != Level.OVERWORLD || montura || creada(e)) {
 			return true;
+		}
+		if (visita && e instanceof Mob && Plano.enCiudad(e.getBlockX(), e.getBlockZ())) {
+			// Dentro de la muralla solo entra el vendedor ambulante con sus llamas, y no es de ninguna parcela.
+			return e instanceof WanderingTrader || e instanceof TraderLlama;
+		}
+		if (propia && (e instanceof ItemEntity || e instanceof ExperienceOrb)) {
+			e.setAttached(HOGAR, DE_FUERA);
+			return true;
+		}
+		if (actua != null && (e instanceof ItemEntity || e instanceof ExperienceOrb || Plano.zona(e.getBlockX(), e.getBlockZ()) != actua.getAttached(HOGAR))) {
+			return false; // Lo creado no suelta nada, ni llama a otros fuera de su parcela.
 		}
 		boolean suelto = e instanceof ItemEntity || e instanceof Projectile;
 		if (suelto && e.hasAttached(HOGAR)) {
@@ -563,9 +611,6 @@ public final class Obra {
 			return true;
 		}
 		if (e instanceof WitherBoss || e instanceof EnderDragon || e instanceof Warden || e instanceof ElderGuardian || e instanceof PrimedTnt || e instanceof MinecartTNT || e instanceof EndCrystal) {
-			return false;
-		}
-		if (actua != null && (e instanceof ItemEntity || e instanceof ExperienceOrb)) {
 			return false;
 		}
 		if (seQueda(e) && !cambia) {
@@ -600,15 +645,74 @@ public final class Obra {
 
 	/** Mientras actúa o la tocan. */
 	public static <T> T actuando(Entity e, Supplier<T> hace) {
-		if (actua != null || !(e instanceof Mob) || !creada(e)) {
-			return hace.get();
+		return e instanceof Mob && creada(e) ? con(e, false, hace) : hace.get();
+	}
+
+	/** Mientras recibe un golpe. */
+	public static <T> T golpeado(Entity e, DamageSource fuente, Supplier<T> hace) {
+		if (suyoAqui(e)) {
+			return con(null, true, hace);
 		}
-		actua = e;
+		if (e instanceof Mob && creada(e) && fuente.getEntity() instanceof ServerPlayer j) {
+			GOLPES.put(j.getUUID(), CalvosCraft.servidor().getTickCount());
+		}
+		return actuando(e, hace);
+	}
+
+	private static <T> T con(Entity quien, boolean suyo, Supplier<T> hace) {
+		Entity antes = actua;
+		boolean antesSuyo = propia;
+		actua = quien;
+		propia = suyo;
 		try {
 			return hace.get();
 		} finally {
-			actua = null;
+			actua = antes;
+			propia = antesSuyo;
 		}
+	}
+
+	/** Mientras se mueve. */
+	public static void mover(Entity e, Runnable hace) {
+		Entity antes = turno;
+		turno = e instanceof Mob ? e : null; // Quien va montado actúa por su cuenta.
+		try {
+			con(e instanceof Mob && creada(e) ? e : null, false, () -> {
+				hace.run();
+				return null;
+			});
+		} finally {
+			turno = antes;
+		}
+	}
+
+	/** Mientras el juego reparte sus apariciones especiales. */
+	public static void visitas(Runnable hace) {
+		visita = true;
+		try {
+			hace.run();
+		} finally {
+			visita = false;
+		}
+	}
+
+	/** Lo que un animal cambia a su paso, como la nieve que deja un gólem, solo vale dentro de la parcela en la que está. */
+	public static boolean pisa(Level nivel, BlockPos p) {
+		if (turno == null || nivel.dimension() != Level.OVERWORLD || !Plano.enCiudad(p.getX(), p.getZ())) {
+			return false;
+		}
+		int zona = Plano.zona(p.getX(), p.getZ());
+		return zona <= 0 || zona != zona(turno);
+	}
+
+	/** Vencer a una criatura creada no cuenta para encargos, misiones ni progresos. */
+	public static boolean noCuenta(ServerPlayer j) {
+		return activa(j) || actua != null || GOLPES.getOrDefault(j.getUUID(), -1) == CalvosCraft.servidor().getTickCount();
+	}
+
+	/** Si delante de una máquina hay un animal o un vehículo de fuera, no le pone ni le quita nada. */
+	public static boolean hayDeFuera(ServerLevel nivel, BlockPos p) {
+		return parcela(nivel, p) && !nivel.getEntitiesOfClass(Entity.class, new AABB(p), Obra::deFuera).isEmpty();
 	}
 
 	public static <T> T cambiando(Entity e, Supplier<T> hace) {
@@ -689,8 +793,12 @@ public final class Obra {
 		return conDueno(zona(e)) && !creada(e) && !activa(e);
 	}
 
-	/** Pociones lanzadas desde una parcela, o por quien está creando, sobre quien juega en supervivencia. */
+	/** Pociones lanzadas desde una parcela, o por quien está creando, sobre quien juega en supervivencia. Y las de cualquiera sobre los animales de otro. */
 	public static boolean efectoAjeno(Entity victima, Entity origen) {
+		if (victima instanceof Mob) {
+			Entity quien = origen instanceof TraceableEntity t ? t.getOwner() : origen;
+			return quien instanceof Player j && !Proteccion.puedeGolpear(j, victima);
+		}
 		if (origen == null || origen == victima || !(victima instanceof ServerPlayer j) || activa(j) || !Proteccion.ciudad(j)) {
 			return false;
 		}
