@@ -207,6 +207,40 @@ public final class Peticiones {
 		);
 	}
 
+	/** Segundos entre dos peticiones de teletransporte: de cualquiera, de la misma persona, y de la misma persona a la misma. */
+	private static final int ENTRE_TODOS = 2, PROPIA = 20, REPETIDA = 60;
+	/** Hasta qué tic hay que esperar. No se borra al salir: volver a entrar no salta la espera. */
+	private static final Map<String, Integer> ESPERAS = new HashMap<>();
+
+	/** Antes de enviar una petición de teletransporte. Los administradores no esperan. @return si puede enviarla; si no, ya se le ha dicho cuánto falta */
+	public static boolean puedePedirViaje(ServerPlayer j, ServerPlayer a) {
+		if (Ordenes.admin(j.createCommandSourceStack())) {
+			return true;
+		}
+		int ahora = ahora();
+		ESPERAS.values().removeIf(t -> t <= ahora);
+		String suya = j.getUUID().toString(), repetida = pareja(j, a);
+		int propia = ESPERAS.getOrDefault(suya, ahora), misma = ESPERAS.getOrDefault(repetida, ahora), hasta = Math.max(Math.max(propia, misma), ESPERAS.getOrDefault("", ahora));
+		if (hasta > ahora) {
+			String cual = misma > propia ? "Podrás enviar otra petición a " + a.getGameProfile().name() : "Podrás enviar otra petición";
+			j.sendSystemMessage(Texto.de("&f" + cual + " en &e" + (hasta - ahora + 19) / 20 + " s"), true);
+			return false;
+		}
+		ESPERAS.put("", ahora + ENTRE_TODOS * 20);
+		ESPERAS.put(suya, ahora + PROPIA * 20);
+		ESPERAS.put(repetida, ahora + REPETIDA * 20);
+		return true;
+	}
+
+	/** Quien la acepta no se siente molesto: solo queda la espera corta. */
+	public static void viajeAceptado(ServerPlayer j, ServerPlayer quien) {
+		ESPERAS.remove(pareja(quien, j));
+	}
+
+	private static String pareja(ServerPlayer de, ServerPlayer a) {
+		return de.getUUID() + " " + a.getUUID();
+	}
+
 	public static void viajeContestado(ServerPlayer j, ServerPlayer quien) {
 		quitar(j, viaje(quien.getUUID()));
 	}
