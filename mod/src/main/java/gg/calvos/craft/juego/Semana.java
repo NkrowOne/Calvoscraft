@@ -150,7 +150,7 @@ public final class Semana {
 	);
 	/** Para jugar con más gente: una cada semana, en este orden. No coinciden con los mismos planes hasta pasadas 77 semanas. */
 	private static final List<Tarea> EN_GRUPO = List.of(
-		aqui("Juega 3 partidas en grupo", 3, "", "Tres personas o más, en /juegos", Items.SLIME_BALL, "grupo", MenuJuegos::abrir),
+		aqui("Juega 3 partidas en grupo", 3, "", "Tres personas o más, en /juegos", Items.FIREWORK_ROCKET, "grupo", MenuJuegos::abrir),
 		aqui("Vence al Rey Creeper", 1, "", "Con dos personas más, en /juegos", Items.CREEPER_HEAD, "rey", MenuJuegos::abrir),
 		aqui("Gana en «Simón dice»", 1, "", "Contra otras personas, en /juegos", Items.BELL, "gana_dice", MenuJuegos::abrir),
 		aqui("Abre el globo de carga", 1, "", "Cuenta para todo tu grupo", Items.CHEST, "globo", Carga::guiar),
