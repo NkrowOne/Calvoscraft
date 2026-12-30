@@ -21,6 +21,11 @@ jobs:
       - name: Probar
         run: go vet ./... && GOOS=windows go vet ./... && go test ./...
         working-directory: instalador
+      - name: Comprobar que la firma guardada es de este programa
+        if: hashFiles('instalador/firma.pem') != ''
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends osslsigncode
+          sh instalador/construir.sh "$RUNNER_TEMP/CalvosCraft.exe"
       - name: Construir sin firma
         run: rm -f instalador/firma.pem && mkdir salida && sh instalador/construir.sh salida/CalvosCraft.exe | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
@@ -28,13 +33,6 @@ jobs:
           name: CalvosCraft-sin-firma
           path: salida/CalvosCraft.exe
           if-no-files-found: error
-
-      - name: Comprobar que la firma guardada es de este programa
-        if: hashFiles('instalador/firma.pem') != ''
-        run: |
-          git checkout instalador/firma.pem
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends osslsigncode
-          sh instalador/construir.sh "$RUNNER_TEMP/CalvosCraft.exe"
 
   # Con un certificado que solo existe durante la prueba, y con la misma orden que firma el programa de verdad
   firmar:

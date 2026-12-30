@@ -35,7 +35,7 @@ if ($Proponer) {
     }
     gh auth status --hostname github.com | Out-Null
     Comprobar 'Inicia sesión en GitHub con «gh auth login» y vuelve a intentarlo.'
-    $Ejecucion = gh run list --repo $Repo --workflow programa-windows.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty'
+    $Ejecucion = (gh run list --repo $Repo --workflow programa-windows.yml --branch main --status success --limit 1 --json databaseId | ConvertFrom-Json).databaseId
     Comprobar 'No se han podido consultar las compilaciones en GitHub.'
     if (-not $Ejecucion) { throw 'GitHub no tiene ninguna compilación del programa en main.' }
     Paso 'Descargando el programa...'
@@ -89,7 +89,7 @@ Comprobar 'No se ha podido consultar main en GitHub.'
 gh api "repos/$Repo/git/refs" -f "ref=refs/heads/$Rama" -f "sha=$Base" --silent
 Comprobar 'No se ha podido crear la rama en GitHub.'
 $Campos = @('-X', 'PUT', '-f', 'message=Firma del programa de Windows', '-f', "branch=$Rama", '-f', "content=$([Convert]::ToBase64String([IO.File]::ReadAllBytes($Firma)))")
-$Anterior = gh api "repos/$Repo/git/trees/${Base}:instalador" --jq '.tree[] | select(.path == \"firma.pem\") | .sha'
+$Anterior = ((gh api "repos/$Repo/git/trees/${Base}:instalador" | ConvertFrom-Json).tree | Where-Object path -eq 'firma.pem').sha
 Comprobar 'No se ha podido consultar la firma anterior.'
 if ($Anterior) { $Campos += '-f', "sha=$Anterior" }
 gh api "repos/$Repo/contents/instalador/firma.pem" $Campos --silent
