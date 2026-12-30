@@ -2,6 +2,7 @@ package gg.calvos.craft.mixin;
 
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.BlockAwareAttachment;
+import eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment;
 import eu.pb4.polymer.virtualentity.api.attachment.HolderAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
@@ -17,6 +18,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Las figuras que dibujan un bloque: a quién se le mandan y cómo se llaman. */
@@ -52,6 +54,13 @@ abstract class ElementHolderMixin {
 		if (this.getAttachment() instanceof BlockAwareAttachment b && Muebles.sinModelos(jugador.getPacketContext()) && Muebles.normal(b.getBlockState()) != null && !((Object) this instanceof Entradas.Letras) && !(b.getBlockState().getBlock() instanceof Senales)
 			&& !(Bedrock.es(jugador.player) && MuebleBedrock.poner((ElementHolder) (Object) this, b.getBlockState()))) {
 			r.setReturnValue(false);
+		}
+	}
+
+	@Inject(method = "notifyUpdate", at = @At("RETURN"))
+	private void calvoscraft$otroEstado(HolderAttachment.UpdateType tipo, CallbackInfo c) {
+		if (tipo == BlockBoundAttachment.BLOCK_STATE_UPDATE && this.getAttachment() instanceof BlockAwareAttachment b) {
+			MuebleBedrock.cambiar((ElementHolder) (Object) this, b.getBlockState());
 		}
 	}
 }

@@ -318,7 +318,7 @@ public final class IvyChat {
 		}
 		if (tiene(f, " coleccion", " titulo", " miniatur", " complement", " cosmetic") || tiene(f, " gorro", " aura", " entrada", " portic", " premi") && tiene(f, " pon", " quit", " cambi", " usar", " activ", " donde", " mis ")) {
 			return elegir(List.of(
-				"Escribe /perfil y entra en «Mi colección» para ver todo lo que has ganado y comprado. Con un clic te lo pones y con otro te lo quitas.",
+				"Escribe /perfil y entra en «Mi colección» para ver todo lo que has ganado y comprado. Haz clic en un artículo para equiparlo; haz clic en él de nuevo para retirarlo.",
 				"En /perfil, dentro de «Mi colección», están tus títulos, gorros, auras, entradas y premios de las estatuas. También indica cómo conseguir los que te faltan."
 			));
 		}

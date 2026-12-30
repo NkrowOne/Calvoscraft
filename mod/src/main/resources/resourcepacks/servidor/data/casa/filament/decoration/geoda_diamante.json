@@ -1,0 +1,1 @@
+{"id":"casa:geoda_diamante","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/geoda_diamante"}},"properties":{"blockBase":"minecraft:calcite","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"rotating":{"smooth":true}},"size":[0.7,0.7]}

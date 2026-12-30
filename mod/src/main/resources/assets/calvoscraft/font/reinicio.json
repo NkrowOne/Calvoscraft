@@ -1,0 +1,72 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/reinicio_panel_00.png",
+   "height": 20,
+   "ascent": 9,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/reinicio_panel_01.png",
+   "height": 20,
+   "ascent": 9,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/reinicio_panel_02.png",
+   "height": 20,
+   "ascent": 9,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/reinicio_panel_03.png",
+   "height": 20,
+   "ascent": 9,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/clock_00.png",
+   "ascent": 6,
+   "height": 14,
+   "chars": [
+    "\ue340"
+   ]
+  }
+ ]
+}

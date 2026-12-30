@@ -27,7 +27,7 @@ import net.minecraft.world.item.component.ItemLore;
  */
 final class MenuPerfil extends Botonera {
 	private static final Lamina LAMINA = MenuColeccion.LAMINA, COMUN = MenuMisiones.LAMINA;
-	private static final int TINTE = 0x7E5CC8, CIELO = 0x3F7FC0, CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608;
+	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608;
 	/** Las cuatro filas de casillas de una página de progresos. */
 	private static final int CASILLAS = 36;
 
@@ -308,13 +308,13 @@ final class MenuPerfil extends Botonera {
 		if (this.vista == Vista.ENCARGOS) {
 			String v = Semana.plan().vecino();
 			return this.lineas(
-				MenuMisiones.cabecera(this.jugador, MenuMisiones.tinte(v), 45, frase, 104).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
+				MenuMisiones.cabecera(this.jugador, 45, frase, 104).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
 					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Encargo de " + Misiones.historia(v).corto, CLARO)).append(atras(151))
 			);
 		}
 		int[] total = this.total();
 		boolean progresos = this.vista == Vista.PROGRESOS;
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, progresos ? CIELO : TINTE, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
 		if (frase.isEmpty()) {
 			t.append(COMUN.escribir("mision_frase0", 6.6, 10, this.resumen(), MenuMisiones.SALUDO));
 			for (int i = 0; i < 2; i++) {
@@ -329,20 +329,18 @@ final class MenuPerfil extends Botonera {
 
 	private Component lineas(MutableComponent t) {
 		boolean encargos = this.vista == Vista.ENCARGOS;
-		// Los encargos llevan su objeto delante, que ocupa algo más que un icono dibujado.
-		int x = encargos ? 29 : 24;
 		t.append(LAMINA.pieza(LAMINA.datos.get(encargos ? "encargos" : this.vista == Vista.PROGRESOS ? "progresos" : "perfil").getAsString()));
 		List<Renglon> filas = this.renglones();
 		for (int i = 0; i < filas.size(); i++) {
 			Renglon r = filas.get(i);
 			if (encargos) {
-				t.append(LAMINA.escribir("coleccion_renglon" + i, 6.8, x, r.nombre, CLARO));
+				t.append(LAMINA.escribir("coleccion_renglon" + i, 6.4, 28, r.nombre, CLARO));
 			}
-			t.append(LAMINA.escribir("coleccion_detalle" + i, 5.6, x, MenuColeccion.recortar(r.detalle, 5.6, 115 - x), r.color()))
+			t.append(LAMINA.escribir("coleccion_detalle" + i, 5.4, 28, MenuColeccion.recortar(r.detalle, 5.4, 90), r.color()))
 				.append(LAMINA.escribir("coleccion_cuenta" + i, 5.8, 160 - LAMINA.ancho(r.cuenta, 5.8), r.cuenta, r.van >= r.todos ? VERDE : ORO))
-				.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barras").get(i).getAsJsonArray().get(parte(r.van, r.todos)).getAsString(), 118, 42, CLARO));
+				.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barras").get(i).getAsJsonArray().get(parte(r.van, r.todos)).getAsString(), 124, 36, CLARO));
 			if (r.aviso) {
-				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("avisos").get(i).getAsString(), 15, 8, CLARO));
+				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("avisos").get(i).getAsString(), (int) Math.ceil(30 + LAMINA.ancho(r.nombre, 6.4)), 8, CLARO));
 			}
 		}
 		return t;
@@ -383,7 +381,7 @@ final class MenuPerfil extends Botonera {
 	@Override
 	protected void rellenar() {
 		if (this.vista != Vista.INICIO && this.pagina == null) {
-			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.INICIO, null));
+			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.INICIO, null), 151, 18.4, 18, 12);
 		}
 		if (this.pagina == null) {
 			List<Renglon> l = this.renglones();
@@ -391,14 +389,12 @@ final class MenuPerfil extends Botonera {
 				Renglon r = l.get(i);
 				ItemStack icono = icono(r.icono, (r.aviso ? "&a&l" : "&e") + r.nombre, (r.van >= r.todos ? "&a" : "&f") + r.cuenta + " &8· " + (r.aviso ? "&a" : "&f") + r.detalle, "&7" + r.ayuda);
 				this.boton(this.dibujado ? 9 + 9 * i : 20 + i, this.dibujado ? 9 : 1, 1, icono, r.accion);
-				if (this.dibujado && this.vista == Vista.ENCARGOS) {
-					this.getContainer().setItem(9 + 9 * i, icono);
-				}
+				this.iconoDeLinea(9 + 9 * i, icono);
 			}
 			return;
 		}
 		if (this.dibujado) {
-			this.boton(8, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.PROGRESOS, null));
+			this.boton(8, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.PROGRESOS, null), 151, 18.4, 18, 12);
 		}
 		List<AdvancementHolder> l = this.ordenados();
 		int caben = this.caben();

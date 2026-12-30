@@ -171,7 +171,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso0_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue210"
    ]
@@ -180,7 +180,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso1_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue211"
    ]
@@ -189,7 +189,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso2_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue212"
    ]
@@ -198,7 +198,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso3_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue213"
    ]
@@ -207,7 +207,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso4_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue214"
    ]
@@ -216,7 +216,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso5_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue215"
    ]
@@ -225,7 +225,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso6_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue216"
    ]
@@ -234,7 +234,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso7_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue217"
    ]
@@ -243,7 +243,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso8_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue218"
    ]
@@ -252,7 +252,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso9_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue219"
    ]
@@ -261,7 +261,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/menu_progreso10_00.png",
    "height": 8,
-   "ascent": -67,
+   "ascent": -84,
    "chars": [
     "\ue21a"
    ]

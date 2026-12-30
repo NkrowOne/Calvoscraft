@@ -2,10 +2,12 @@ package gg.calvos.craft.ciudad;
 
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
 import gg.calvos.craft.Bedrock;
+import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -21,8 +23,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -70,25 +74,60 @@ final class ListaMuebles {
 		});
 	}
 
-	/** Los objetos, y las mesas que juntan sus patas con las de al lado: interesan todas, y no solo las que hay puestas. */
+	/** Los objetos y todo lo que puede colocar un jugador: las mesas, que juntan sus patas con las de al lado, y con «suelto» delante, lo demás. */
 	private static void sinPoner(ServerLevel nivel, ServerPlayer j, TreeSet<String> lista) {
 		for (Item objeto : BuiltInRegistries.ITEM) {
 			Identifier id = BuiltInRegistries.ITEM.getKey(objeto);
-			if (id.getNamespace().equals("tsa") || id.getNamespace().equals("polydecorations")) {
+			if (List.of("tsa", "polydecorations", "casa").contains(id.getNamespace()) || Muebles.OTROS.contains(id.getNamespace())) {
 				ItemStack i = PolymerItemUtils.getPolymerItemStack(new ItemStack(objeto), j.connection.getPacketContext(), nivel.registryAccess());
-				lista.add(String.join("\t", "objeto", id.toString(), BuiltInRegistries.ITEM.getKey(i.getItem()).toString(), String.valueOf(i.get(DataComponents.ITEM_MODEL))));
+				lista.add(String.join("\t", "objeto", id.toString(), BuiltInRegistries.ITEM.getKey(i.getItem()).toString(), String.valueOf(i.get(DataComponents.ITEM_MODEL)), uso(objeto)));
 			}
 		}
 		for (Block b : BuiltInRegistries.BLOCK) {
 			Identifier id = BuiltInRegistries.BLOCK.getKey(b);
-			if (id.getNamespace().equals("polydecorations") && id.getPath().endsWith("_table") && !id.getPath().contains("carpentry")) {
+			boolean mesa = id.getNamespace().equals("polydecorations") && id.getPath().endsWith("_table") && !id.getPath().contains("carpentry");
+			if (id.getNamespace().equals("polydecorations") || Muebles.OTROS.contains(id.getNamespace()) || id.getNamespace().equals("tsa") && b.defaultBlockState().getProperties().stream().noneMatch(p -> p.getName().equals("rotation"))) {
 				for (BlockState e : b.getStateDefinition().getPossibleStates()) {
-					if (!e.getValueOrElse(BlockStateProperties.WATERLOGGED, false)) {
-						lista.add(linea(nivel, BlockPos.ZERO, e, BlockWithElementHolder.get(e).createElementHolder(nivel, BlockPos.ZERO, e).getElements()));
+					if (Muebles.OTROS.contains(id.getNamespace())) {
+						// De paso, comprueba que todos tienen uno para quien no acepta los gráficos.
+						lista.add(String.join("\t", "disfraz", BlockStateParser.serialize(e), String.valueOf(Muebles.normal(e))));
+					}
+					BlockWithElementHolder con = BlockWithElementHolder.get(e);
+					ElementHolder figura = con == null || e.getValueOrElse(BlockStateProperties.WATERLOGGED, false) ? null : con.createElementHolder(nivel, BlockPos.ZERO, e);
+					if (figura != null) {
+						lista.add((mesa ? "" : "suelto\t") + linea(nivel, BlockPos.ZERO, e, figura.getElements()));
 					}
 				}
 			}
 		}
+	}
+
+	/** Lo que hay que decirle a Bedrock para poder comerlo, beberlo, amontonarlo o gastarlo, como componentes de Java. */
+	private static String uso(Item objeto) {
+		JsonObject todo = new JsonObject();
+		FoodProperties comida = objeto.components().get(DataComponents.FOOD);
+		Consumable gasto = objeto.components().get(DataComponents.CONSUMABLE);
+		if (comida != null) {
+			JsonObject c = new JsonObject();
+			c.addProperty("nutrition", comida.nutrition());
+			c.addProperty("saturation", comida.saturation());
+			c.addProperty("can_always_eat", comida.canAlwaysEat());
+			todo.add("minecraft:food", c);
+		}
+		if (gasto != null) {
+			JsonObject c = new JsonObject();
+			c.addProperty("consume_seconds", gasto.consumeSeconds());
+			c.addProperty("animation", gasto.animation().getSerializedName());
+			todo.add("minecraft:consumable", c);
+		}
+		int cuantos = objeto.getDefaultMaxStackSize(), aguanta = objeto.components().getOrDefault(DataComponents.MAX_DAMAGE, 0);
+		if (cuantos != 64) {
+			todo.addProperty("minecraft:max_stack_size", cuantos);
+		}
+		if (aguanta > 0) {
+			todo.addProperty("minecraft:max_damage", aguanta);
+		}
+		return todo.toString();
 	}
 
 	private static void buscar(ServerLevel nivel, List<BlockPos> sitios) {

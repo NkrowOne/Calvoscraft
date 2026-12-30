@@ -22,7 +22,8 @@
       "structory": "servidor", "mns-moogs-nether-structures": "servidor", "roguelikedungeons": "servidor"
     },
     "decoración": {
-      "polydecorations": "servidor", "tsa-decorations": "servidor", "polydex": "servidor"
+      "polydecorations": "servidor", "tsa-decorations": "servidor", "polydex": "servidor",
+      "farmers-delight-refabricated": "servidor", "farmers-delight-polymer": "servidor", "brewery": "servidor", "polychess": "servidor"
     },
     "comodidad": {
       "solstice-essentials": "servidor", "universal-graves": "servidor", "fallingtree": "servidor"

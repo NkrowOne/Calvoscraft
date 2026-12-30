@@ -21,12 +21,12 @@ record FormulariosGeyser(GeyserApi geyser) implements Formularios.Emisor {
 		if (c == null) {
 			return false;
 		}
-		SimpleForm.Builder f = SimpleForm.builder().title(titulo).content(texto);
+		SimpleForm.Builder f = SimpleForm.builder().title(tal(titulo)).content(tal(texto));
 		for (String[] b : botones) {
 			if (b[1] == null) {
-				f.button(b[0]);
+				f.button(tal(b[0]));
 			} else {
-				f.button(b[0], FormImage.Type.PATH, b[1]);
+				f.button(tal(b[0]), FormImage.Type.PATH, b[1]);
 			}
 		}
 		f.closedOrInvalidResultHandler(() -> alContestar.accept(-1)).validResultHandler(r -> alContestar.accept(r.clickedButtonId()));
@@ -39,11 +39,11 @@ record FormulariosGeyser(GeyserApi geyser) implements Formularios.Emisor {
 		if (c == null) {
 			return false;
 		}
-		CustomForm.Builder f = CustomForm.builder().title(titulo);
+		CustomForm.Builder f = CustomForm.builder().title(tal(titulo));
 		if (!texto.isEmpty()) {
-			f.label(texto);
+			f.label(tal(texto));
 		}
-		nombres.forEach(f::input);
+		nombres.forEach(n -> f.input(tal(n)));
 		int primero = texto.isEmpty() ? 0 : 1;
 		f.closedOrInvalidResultHandler(() -> alContestar.accept(null)).validResultHandler(r -> {
 			List<String> escrito = new ArrayList<>();
@@ -54,6 +54,11 @@ record FormulariosGeyser(GeyserApi geyser) implements Formularios.Emisor {
 			alContestar.accept(escrito);
 		});
 		return c.sendForm(f);
+	}
+
+	/** Bedrock toma el signo «%» por el principio de un dato que hay que rellenar. */
+	private static String tal(String texto) {
+		return texto.replace("%", "%%");
 	}
 
 	@Override

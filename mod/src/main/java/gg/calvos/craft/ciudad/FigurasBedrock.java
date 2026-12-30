@@ -34,7 +34,7 @@ public final class FigurasBedrock {
 		void avisar(UUID jugador, UUID figura, String propiedad, float valor);
 	}
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, mueble, creeper o peluquin */
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, mueble, creeper o ruleta */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
 		public Map<String, Float> para(UUID jugador) {
 			Map<String, Float> todos = new ConcurrentHashMap<>(this.valores);
@@ -84,6 +84,11 @@ public final class FigurasBedrock {
 	/** @param modelo el de Java: entrada/arco, monumento/calva5… */
 	static int obra(String modelo) {
 		return puesto("obras", modelo);
+	}
+
+	/** La tarjeta de ese premio en la hoja de la Calvomática. */
+	public static int tarjeta(String premio) {
+		return puesto("tarjetas", premio);
 	}
 
 	/** El rótulo dibujado con ese texto, o 0 si no lo hay: entonces se ve como texto flotante. */
@@ -137,10 +142,10 @@ public final class FigurasBedrock {
 	// --- Las entidades -----------------------------------------------------------------------------------------
 
 	/** Algo que está quieto. Es un cristal del End, que es de lo poco que Geyser traduce sin añadirle nada suyo. */
-	static final class Ancla extends EndCrystal {
+	public static final class Ancla extends EndCrystal {
 		private final Predicate<ServerPlayer> ve;
 
-		Ancla(ServerLevel nivel, String tipo) {
+		public Ancla(ServerLevel nivel, String tipo) {
 			this(nivel, tipo, j -> true);
 		}
 
@@ -154,7 +159,7 @@ public final class FigurasBedrock {
 			nueva(this.getUUID(), tipo);
 		}
 
-		Ancla con(String propiedad, float valor) {
+		public Ancla con(String propiedad, float valor) {
 			valor((ServerLevel) this.level(), this.getUUID(), propiedad, valor);
 			return this;
 		}
@@ -163,7 +168,7 @@ public final class FigurasBedrock {
 			valor(j, this.getUUID(), propiedad, valor);
 		}
 
-		Ancla poner(double x, double y, double z) {
+		public Ancla poner(double x, double y, double z) {
 			this.setPos(x, y, z);
 			Vida.pasajera((ServerLevel) this.level(), this);
 			return this;

@@ -19,6 +19,8 @@ X0, Y0, ANCHO, ALTO = -4, -10, 184, 236  # el lienzo, respecto a la esquina del 
 TITULO = (8, 6 + 7)  # dónde empieza a escribir el juego: x, y de la línea base
 
 NOCHE, CARTA, CARTA2, LINEA = (17, 26, 48), (28, 41, 71), (36, 52, 88), (52, 72, 114)
+#: La cabecera de todos los menús.
+AZUL, AZUL2 = (43, 92, 158), (28, 63, 117)
 BLANCO, SUAVE = (244, 247, 255), (165, 180, 212)
 ORO, ORO2, TINTA = (255, 204, 77), (240, 164, 41), (62, 38, 8)
 VERDE, CORAL, CIELO, LILA = (88, 196, 122), (247, 117, 117), (94, 178, 245), (176, 132, 235)
@@ -118,34 +120,14 @@ def regalo(l, x, y, t, caja_, lazo, abierto=False):
     l.trazo([(x, y - 5 * s), (x + 3.6 * s, y - 8 * s), (x + 4.4 * s, y - 5.8 * s), (x, y - 5 * s)], 1.5 * s, lazo)
 
 
-def carta(l, x, y, w, h, color, nombre, detalle, icono):
+def carta(l, x, y, w, h, nombre, detalle):
+    """El icono es un objeto de verdad: cae en la casilla de abajo a la izquierda."""
     l.caja(x, y + 1.2, w, h, 5, (10, 16, 32))
     l.caja(x, y, w, h, 5, CARTA2)
     l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 4.3, CARTA)
-    l.caja(x + 4, y + 4, 15, 15, 4, color)
-    icono(l, x + 11.5, y + 11.5)
-    l.texto(nombre, x + 4, y + h - 4.6, 7.2, BLANCO)
+    l.texto(nombre, x + 5, y + 9.6, 7.2, BLANCO)
     if detalle:
-        l.texto(detalle, x + w - 4.5, y + 14, 6.2, SUAVE, "rs")
-
-
-def i_encargo(l, x, y):
-    l.caja(x - 4, y - 4.6, 8, 10, 1.4, BLANCO)
-    l.caja(x - 2, y - 5.8, 4, 2.4, 1, TINTA)
-    for k in (-1.4, 0.8, 3):
-        l.caja(x - 2.4, y + k, 4.8, 0.9, 0.4, (150, 120, 70))
-
-
-def i_casa(l, x, y):
-    l.forma([(x - 6, y + 0.4), (x, y - 5.4), (x + 6, y + 0.4)], BLANCO)
-    l.caja(x - 4, y - 0.4, 8, 5.6, 0.8, BLANCO)
-    l.caja(x - 1.3, y + 1.6, 2.6, 3.6, 0.6, VERDE)
-
-
-def i_cura(l, x, y):
-    l.disco(x - 2.4, y - 1.6, 3, BLANCO)
-    l.disco(x + 2.4, y - 1.6, 3, BLANCO)
-    l.forma([(x - 5.1, y - 0.2), (x + 5.1, y - 0.2), (x, y + 5.2)], BLANCO)
+        l.texto(detalle, x + w - 5, y + 24, 6.2, SUAVE, "rs")
 
 
 def boton(l, x, y, w, h, nombre, color):
@@ -161,8 +143,8 @@ def fondo():
     l.caja(-3, -3, 182, 228, 8, LINEA)
     l.caja(-2.2, -2.2, 180.4, 226.4, 7.4, NOCHE)
     # Cabecera
-    l.caja(-2.2, -2.2, 180.4, 34, 7.4, tono((96, 70, 160), (54, 48, 108), -2, 32))
-    l.caja(-2.2, 24, 180.4, 8, 0, tono((60, 51, 116), (50, 46, 102), 24, 32))
+    l.caja(-2.2, -2.2, 180.4, 34, 7.4, tono(AZUL, AZUL2, -2, 32))
+    l.caja(-2.2, 24, 180.4, 8, 0, tono((31, 69, 126), AZUL2, 24, 32))
     for x, y, r in ((150, 2, 26), (168, 26, 14), (96, -2, 12)):
         halo = Lienzo(X0, Y0, ANCHO, ALTO)
         halo.disco(x, y, r, (255, 255, 255, 14))
@@ -171,15 +153,15 @@ def fondo():
     # Asoma un poco por arriba, sin salirse de una ventana pequeña.
     l.pegar(busto(42), 0, -10)
     l.texto("Ivy", 45, 12, 13, BLANCO)
-    l.caja(118, 2, 54, 13, 6.5, (34, 30, 74))
+    l.caja(118, 2, 54, 13, 6.5, (20, 26, 44))
     moneda(l, 125.5, 8.5, 4.6)
     # Semana de regalos
     l.caja(5, 34.5, 166, 39.5, 6, CARTA)
     l.caja(26 + 9, 44.3, 108, 1.4, 0, LINEA)
     # Tarjetas
-    carta(l, 5, 77, 53, 31, ORO2, "Encargo", "", i_encargo)
-    carta(l, 61.5, 77, 53, 31, VERDE, "Parcelas", "", i_casa)
-    carta(l, 118, 77, 53, 31, CORAL, "Curación", "gratis", i_cura)
+    carta(l, 5, 77, 53, 31, "Encargo", "")
+    carta(l, 61.5, 77, 53, 31, "Parcelas", "")
+    carta(l, 118, 77, 53, 31, "Curación", "gratis")
     boton(l, 5, 111, 53, 13, "Salvaje", CIELO)
     boton(l, 61.5, 111, 53, 13, "Clasificación", ORO)
     boton(l, 118, 111, 53, 13, "Ayuda", LILA)
@@ -227,10 +209,10 @@ def premio(i, n):
 
 def progreso(n):
     """Barra del encargo, de 0 a 10."""
-    l = Lienzo(26, 80, 29, 8)
-    l.caja(26, 85, 28, 3, 1.5, (16, 24, 44))
+    l = Lienzo(26, 97, 29, 8)
+    l.caja(26, 101.4, 28, 3, 1.5, (16, 24, 44))
     if n:
-        l.caja(26, 85, 28 * n / 10, 3, 1.5, VERDE if n == 10 else ORO)
+        l.caja(26, 101.4, 28 * n / 10, 3, 1.5, VERDE if n == 10 else ORO)
     return l.lista()
 
 
@@ -306,7 +288,7 @@ def main():
     trozos = {"fondo": piezas(fondo(), X0, Y0, letras, prov, "menu_ivy")}
     trozos["recoger"] = piezas(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), 26, 54, letras, prov, "menu_recoger")
     trozos["vuelve"] = piezas(barra("Vuelve mañana", CARTA2, (20, 30, 54), SUAVE), 26, 54, letras, prov, "menu_vuelve")
-    trozos["progreso"] = [piezas(progreso(n), 26, 80, letras, prov, f"menu_progreso{n}") for n in range(11)]
+    trozos["progreso"] = [piezas(progreso(n), 26, 97, letras, prov, f"menu_progreso{n}") for n in range(11)]
     trozos["recibo"] = piezas(recibo(), 0, 33, letras, prov, "menu_recibo")
     trozos["premios"] = [[piezas(premio(i, n), 88 + (2 * i - n + 1) * 18 - 18, 48, letras, prov, f"menu_premio{n}{i}") for i in range(n)] for n in range(1, 5)]
     fuentes = RES / "font"
@@ -315,7 +297,7 @@ def main():
     # Las mismas letras a distintas alturas, para escribir en cualquier sitio del menú.
     medidas = {}
     for nombre, tam, y in (
-        ("monedas", 8, 11.3), ("frase", 8, 25.5), ("cuenta", 6.4, 83),
+        ("monedas", 8, 11.3), ("monedas_chicas", 6.2, 10.7), ("frase", 8, 25.5), ("cuenta", 6.4, 99.4),
         ("recibo_titulo", 8, 44.4), ("recibo_cuanto", 8.6, 79), ("recibo_que0", 5.6, 84.8), ("recibo_que1", 5.6, 89.8), ("recibo_pie", 6.4, 103.5),
     ):
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
@@ -340,7 +322,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         im = fondo()
         im.alpha_composite(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), ((26 - X0) * E, (54 - Y0) * E))
-        im.alpha_composite(progreso(6), ((26 - X0) * E, (80 - Y0) * E))
+        im.alpha_composite(progreso(6), ((26 - X0) * E, (97 - Y0) * E))
         for i, n in enumerate(("hecho", "hecho", "hoy", "luego", "luego", "luego", "gordo")):
             im.alpha_composite(Image.open(RES / f"textures/item/dia_{n}.png"), ((26 + i * 18 - X0) * E, (36 - Y0) * E))
         im.save(sys.argv[1])

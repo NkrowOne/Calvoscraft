@@ -1,0 +1,1 @@
+{"id":"casa:ducha","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/ducha"}},"properties":{"blockBase":"minecraft:iron_block","destroyTime":1,"requiresTool":false,"placement":{"wall":true,"floor":false,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"size":[0.7,0.7]}

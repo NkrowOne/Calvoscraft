@@ -1,0 +1,1 @@
+{"id":"casa:placa_blanco","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/placa_blanco"}},"properties":{"blockBase":"minecraft:white_concrete","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}

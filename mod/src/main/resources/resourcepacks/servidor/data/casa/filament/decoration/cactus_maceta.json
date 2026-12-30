@@ -1,0 +1,1 @@
+{"id":"casa:cactus_maceta","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/cactus_maceta"}},"properties":{"blockBase":"minecraft:flower_pot","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"rotating":{"smooth":true}},"size":[0.7,0.7]}
