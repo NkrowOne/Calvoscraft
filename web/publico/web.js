@@ -134,6 +134,7 @@ const paisaje = $('#paisaje'), fondo = $('.escena .fondo');
 let hora = 1, capa;
 async function amanecer(nueva) {
   hora = nueva;
+  publico.classList.remove('ve');
   $('b', paisaje).textContent = HORAS[hora][0];
   const img = crear('img', 'fondo otra'), media = matchMedia('(max-width: 1500px) and (max-resolution: 1.2dppx)').matches;
   img.alt = '';
@@ -142,11 +143,27 @@ async function amanecer(nueva) {
   if (hora !== nueva) return;
   const antes = capa;
   capa = img;
-  pantalla.before(img);
+  publico.before(img);
   void img.offsetWidth;
   img.classList.add('ve');
-  setTimeout(() => antes?.remove(), 800);
+  setTimeout(() => { antes?.remove(); if (hora === nueva) animarPlaza(); }, 800);
 }
+// El público se mueve: encima de la imagen fija se ponen los mismos vecinos, en tiras de cuadros. Sin ellas, la plaza se ve igual
+const publico = crear('div', 'publico'), estrecha = matchMedia('(max-width: 900px)');
+publico.setAttribute('aria-hidden', 'true');
+async function animarPlaza() {
+  const n = estrecha.matches ? 'movil' : HORAS[hora][1];
+  publico.className = 'publico';
+  if (quieto.matches || navigator.connection?.saveData) return;
+  const tiras = Array.from({ length: n === 'movil' ? 6 : 5 }, (_, i) => { const t = crear('img', `tira p${i}`); t.alt = ''; t.src = `/img/plaza-${n}-${i}.webp`; return t; });
+  if (!(await Promise.all(tiras.map((t) => t.decode())).then(() => true, () => false))) return;
+  if (n !== (estrecha.matches ? 'movil' : HORAS[hora][1]) || quieto.matches) return;
+  publico.replaceChildren(...tiras);
+  publico.className = `publico ve ${n === 'movil' ? 'movil' : ''}`;
+}
+pantalla.before(publico);
+for (const m of [estrecha, quieto]) m.addEventListener('change', animarPlaza);
+if (document.readyState === 'complete') animarPlaza(); else addEventListener('load', animarPlaza);
 paisaje.hidden = false;
 girar(paisaje, HORAS.length, (paso) => amanecer(paso(hora)));
 
@@ -271,10 +288,13 @@ for (const b of todos('#elenco button')) {
     $('.nombre span', caja).textContent = oficio;
     $('.respuestas', caja).classList.toggle('callada', !ivy);
     decir(texto);
-    retrato.src = ivy ? RETRATO.src : `/img/v-${id}.webp`;
+    const src = ivy ? RETRATO.src : `/img/v-${id}.webp`, foto = new Image();
+    foto.src = src;
+    await foto.decode().catch(() => {}); // Hasta que no está, sigue el anterior
+    if (b.getAttribute('aria-pressed') !== 'true') return;
+    retrato.src = src;
     retrato.alt = ivy ? RETRATO.alt : `${nombre}, ${oficio}`;
     retrato.classList.toggle('ivy', ivy);
-    await retrato.decode().catch(() => {});
     animar(retrato, 'sale');
   });
 }

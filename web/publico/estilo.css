@@ -65,12 +65,60 @@ button { font: inherit; color: inherit; cursor: pointer; }
 kbd { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 .55em .2em; background: #f3eef9; color: #1b1030; font: 800 .92em/1 var(--texto); box-shadow: inset 0 -.24em #b7abc9; }
 code { font: 600 .95em/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
 
+/* --- Personajes con movimiento: cada imagen es una tira de cuadros y solo se ve uno. Sin animación queda el primero --- */
+.tira { object-fit: cover; object-position: 0 0; }
+@keyframes ivy { /* 8 cuadros: reposo, parpadeo, dos de mirar, brazo a medias, dos de saludo y mirar al otro lado */
+  0%, 24%, 46%, 76%, 90% { object-position: 0 0; }
+  22%, 44%, 88% { object-position: 14.2857% 0; }
+  32%, 42% { object-position: 28.5714% 0; }
+  34% { object-position: 42.8571% 0; }
+  54%, 73% { object-position: 57.1429% 0; }
+  56%, 62%, 68% { object-position: 71.4286% 0; }
+  59%, 65%, 71% { object-position: 85.7143% 0; }
+  80% { object-position: 100% 0; }
+}
+@keyframes mira { /* 4 cuadros: de frente, a un lado, al otro y asiente */
+  0%, 41%, 72%, 90%, 95% { object-position: 0 0; }
+  27% { object-position: 33.3333% 0; }
+  59% { object-position: 66.6667% 0; }
+  87%, 92% { object-position: 100% 0; }
+}
+@keyframes balancea { to { object-position: 100% 0; } }
+@keyframes respira { 50% { scale: 1 1.008; } }
+
 /* --- Menú de inicio: todo se mide con --u, que depende del alto y del ancho, como la interfaz de un juego --- */
 .titulo { --u: min(1vw, 1.6svh); position: relative; height: min(100svh, 62.5vw); min-height: 35rem; overflow: hidden; background: #1a0d2e; }
 .escena { position: absolute; top: 0; right: 0; width: min(100%, 195svh); aspect-ratio: 1.6; }
 .escena .fondo img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .escena .otra { opacity: 0; transition: opacity .7s; }
 .escena .otra.ve { opacity: 1; }
+.publico { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
+.publico.ve { opacity: 1; }
+.publico img { position: absolute; max-width: none; animation: anima 10s step-end infinite; }
+@keyframes anima { /* 6 cuadros: como en la imagen fija, dos de animar a la pantalla, dos de hablar entre ellos y vuelta */
+  0%, 20%, 28%, 56%, 88% { object-position: 0 0; }
+  12%, 18%, 23%, 27% { object-position: 20% 0; }
+  15%, 25% { object-position: 40% 0; }
+  40%, 48% { object-position: 60% 0; }
+  43% { object-position: 80% 0; }
+  54%, 80% { object-position: 100% 0; }
+}
+.publico .p0 { left: 42.208%; top: 77.933%; width: 9.292%; aspect-ratio: 223 / 328; }
+.publico .p1 { left: 51.792%; top: 79.333%; width: 16.250%; aspect-ratio: 390 / 310; }
+.publico .p2 { left: 68.833%; top: 75.667%; width: 6.875%; aspect-ratio: 165 / 324; }
+.publico .p3 { left: 75.500%; top: 79.667%; width: 11.375%; aspect-ratio: 273 / 265; }
+.publico .p4 { left: 88.000%; top: 78.267%; width: 12.000%; aspect-ratio: 288 / 326; }
+.publico .p1 { animation-duration: 8s; animation-delay: -5s; }
+.publico .p2 { animation-duration: 12s; animation-delay: -3s; }
+.publico .p3 { animation-duration: 7s; animation-delay: -1s; }
+.publico .p4 { animation-duration: 13s; animation-delay: -8s; }
+.publico .p5 { animation-duration: 9s; animation-delay: -6s; }
+.publico.movil .p0 { left: 7.009%; top: 71.987%; width: 7.692%; aspect-ratio: 90 / 114; }
+.publico.movil .p1 { left: 16.239%; top: 74.295%; width: 11.538%; aspect-ratio: 135 / 190; }
+.publico.movil .p2 { left: 30.513%; top: 72.756%; width: 6.923%; aspect-ratio: 81 / 177; }
+.publico.movil .p3 { left: 45.299%; top: 69.679%; width: 15.641%; aspect-ratio: 183 / 152; }
+.publico.movil .p4 { left: 64.103%; top: 76.282%; width: 8.889%; aspect-ratio: 104 / 73; }
+.publico.movil .p5 { left: 78.034%; top: 72.308%; width: 20.000%; aspect-ratio: 234 / 275; }
 .pantalla { position: absolute; left: 40.8%; top: 15.35%; width: 52.5%; height: 52.5%; overflow: hidden; background: #070d1f; container-type: size; }
 .vista { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s; }
 .vista.ve { opacity: 1; visibility: visible; }
@@ -271,6 +319,7 @@ main > .carga { min-height: min(43rem, 100svh); padding-bottom: 2.6rem; overflow
 .lista { margin-top: 2rem; }
 .servidor { display: grid; grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 25rem); gap: .6rem clamp(1.2rem, 3vw, 2.6rem); align-items: start; padding: 1.7rem 0; border-top: 3px solid #2c1e4d; scroll-margin-top: var(--barra); }
 .servidor > img { width: 5rem; }
+.servidor > .cubo { aspect-ratio: 1; animation: balancea 2.2s steps(24, jump-none) infinite alternate; }
 .servidor h3 + p { margin-top: .5rem; }
 .servidor .menor { margin-top: .5rem; max-width: 40rem; }
 .servidor > p:not(.copia) { justify-self: end; align-self: center; }
@@ -367,10 +416,13 @@ main > .dialogo { min-height: min(50rem, 100svh); padding-bottom: 2.2rem; overfl
 .dialogo .ancho { z-index: 2; display: grid; grid-template-rows: auto minmax(14rem, 1fr) auto auto; }
 .dialogo h2 { grid-area: 1 / 1; max-width: 9em; text-shadow: 0 4px 20px #0009; }
 .retrato { grid-area: 1 / 1 / 3 / 2; justify-self: end; align-self: end; height: 44rem; max-width: none; width: auto; margin: -12rem 3rem -15.5rem 0; filter: drop-shadow(0 0 2rem #0008); }
-.retrato.ivy { height: 33rem; margin: -3rem 0 -4.6rem; }
+.retrato.ivy { aspect-ratio: 825 / 700; height: 33rem; margin: -3rem 0 -4.6rem; }
 .pendiente { opacity: 0; }
 .respuestas.callada { visibility: hidden; }
-.retrato.sale { animation: sale .28s steps(5); }
+.retrato { transform-origin: 50% 100%; animation: respira 3.6s ease-in-out infinite; }
+.retrato.ivy { animation: ivy 9s step-end infinite, respira 3.6s ease-in-out infinite; }
+.retrato.sale { animation: sale .28s steps(5), respira 3.6s ease-in-out infinite; }
+.retrato.ivy.sale { animation: sale .28s steps(5), ivy 9s step-end infinite, respira 3.6s ease-in-out infinite; }
 @keyframes sale { from { translate: 2.5rem 0; opacity: 0; } }
 .caja { --cara: #160d2cf5; --alta: #8d78c4; --baja: #06020f; position: relative; padding: 1.3rem 1.8rem 1.6rem; }
 .caja .nombre { display: flex; align-items: baseline; gap: .8rem; color: var(--suave); }
@@ -384,7 +436,11 @@ main > .dialogo { min-height: min(50rem, 100svh); padding-bottom: 2.2rem; overfl
 .elenco button { width: 100%; padding: 0; border: 0; background: #ffffff1f; box-shadow: inset 0 0 0 2px #ffffff30; }
 .elenco button:hover { background: #ffffff4d; }
 .elenco [aria-pressed="true"] { background: #ffc93c66; box-shadow: inset 0 0 0 4px var(--oro); }
-.elenco img { width: 100%; }
+.elenco img { width: 100%; aspect-ratio: 1; animation: mira 11s -2s step-end infinite; }
+.elenco li:nth-child(3n + 1) img { animation-duration: 13s; animation-delay: -7s; }
+.elenco li:nth-child(4n + 2) img { animation-duration: 9s; animation-delay: -4s; }
+.elenco li:nth-child(5n + 3) img { animation-duration: 15s; animation-delay: -11s; }
+.elenco button:hover img { animation: mira 2.4s -1.5s step-end infinite; }
 
 /* --- Calvomática --- */
 .premios { overflow: hidden; background: #2b1206; }
@@ -525,7 +581,7 @@ dialog .boton { display: flex; margin-inline: auto; }
   main > .dialogo { min-height: 0; }
   .dialogo .ancho { grid-template-rows: auto minmax(17rem, 1fr) auto auto; }
   .retrato { grid-area: 2 / 1; height: 30rem; margin: -2rem 0 -11rem; }
-  .retrato.ivy { height: 19rem; margin: 1rem 0 -2.4rem; }
+  .retrato.ivy { height: min(19rem, 72vw); margin: 1rem 0 -2.4rem; }
   .caja { padding: 1.1rem 1.2rem 1.3rem; }
   .caja .nombre { flex-wrap: wrap; gap: .1rem .8rem; }
   .frase { font-size: 1.15rem; min-height: 6em; }

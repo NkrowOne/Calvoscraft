@@ -300,7 +300,7 @@
       </article>
       <!--fin:bedrock-->
       <article class="servidor" id="modpack">
-        <img src="/img/launcher-icono.webp" alt="" width="160" height="160" loading="lazy">
+        <img class="tira cubo" src="/img/modpack.webp" alt="" width="128" height="128" loading="lazy">
         <div>
           <h3>Instalar o actualizar el modpack</h3>
           <p>El modpack reúne los mods del servidor. El launcher lo instala y lo actualiza por ti.</p>
@@ -473,7 +473,7 @@
   <img class="fondo" src="/img/dialogo.webp" alt="" width="1600" height="1000" loading="lazy">
   <div class="ancho">
     <h2>Pregunta a Ivy lo que necesites</h2>
-    <img class="retrato ivy" id="retrato" src="/img/ivy.webp" alt="Ivy, la anfitriona, con la melena verde suelta y sudadera lila. A su lado se sienta Nube, su gato blanco" width="797" height="763" loading="lazy">
+    <img class="retrato ivy tira" id="retrato" src="/img/ivy.webp" alt="Ivy, la anfitriona, con la melena verde suelta y sudadera lila. A su lado se sienta Nube, su gato blanco" width="825" height="700" loading="lazy">
     <div class="caja" id="caja">
       <p class="nombre"><b>Ivy</b><span>anfitriona de la ciudad</span></p>
       <p class="frase" aria-live="polite">¿Tienes una duda mientras juegas? Escribe /ivy y tu pregunta en el chat, y te respondo estés donde estés.</p>
@@ -484,21 +484,21 @@
       </ul>
     </div>
     <ul class="elenco" id="elenco">
-      <li><button type="button" data-quien="ivy" data-oficio="anfitriona de la ciudad" data-frase="¿Tienes una duda mientras juegas? Escribe /ivy y tu pregunta en el chat, y te respondo estés donde estés." aria-pressed="true"><img src="/img/cara-ivy.webp" alt="Ivy" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="paco" data-oficio="abrillantador de calvas" data-frase="Veinte años frotando cabezas y ni una sola denuncia."><img src="/img/cara-paco.webp" alt="Paco Brillos" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="maruja" data-oficio="peluquera en paro" data-frase="Monté una peluquería en una ciudad de calvos. Sin mirar antes, como lo hago yo todo."><img src="/img/cara-maruja.webp" alt="Maruja Tijeras" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="anselmo" data-oficio="supervisor de obras ajenas" data-frase="Vigilo las obras de la ciudad. No me lo ha pedido nadie, y así van todas."><img src="/img/cara-anselmo.webp" alt="Don Anselmo" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="chema" data-oficio="cartero sin direcciones" data-frase="Soy el cartero de una ciudad sin buzones. Paciencia no me falta. Direcciones, todas."><img src="/img/cara-chema.webp" alt="Chema el Cartero" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="lucia" data-oficio="astrónoma" data-frase="Estudio la Luna, que es la calva más grande que se conoce."><img src="/img/cara-lucia.webp" alt="Lucía Cráter" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="tono" data-oficio="camarero del Café Brillo" data-frase="Aquí se sirven cafés, copas y la vida de los demás con todo lujo de detalles."><img src="/img/cara-tono.webp" alt="Toño Espuma" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="remedios" data-oficio="jardinera municipal" data-frase="Me paso el día de rodillas entre las flores, y tan contenta."><img src="/img/cara-remedios.webp" alt="Remedios Brote" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="iker" data-oficio="entrenador del gimnasio" data-frase="Si has venido andando, ya llevas hecho el calentamiento."><img src="/img/cara-iker.webp" alt="Iker Repeticiones" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="berto" data-oficio="investigador por libre" data-frase="Habla en voz baja: esa farola lleva todo el día escuchando."><img src="/img/cara-berto.webp" alt="Berto Papel de Plata" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="nuria" data-oficio="mecánica de la noria" data-frase="Si oyes un crujido, es normal. Si oyes dos, corre."><img src="/img/cara-nuria.webp" alt="Nuria Tuercas" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="fermin" data-oficio="pescador de fuente" data-frase="Ya sé que no hay peces: hoy me lo han dicho nueve personas."><img src="/img/cara-fermin.webp" alt="Fermín Anzuelo" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="candela" data-oficio="panadera del mercado" data-frase="Mirar es gratis; tocar el pan, no."><img src="/img/cara-candela.webp" alt="Candela Miga" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="gus" data-oficio="músico callejero" data-frase="Escribo canciones sobre calvos y vivo en la más absoluta pobreza."><img src="/img/cara-gus.webp" alt="Gus Bemol" width="96" height="96" loading="lazy"></button></li>
-      <li><button type="button" data-quien="pura" data-oficio="tejedora de gorros" data-frase="¿Vas a salir así, con la cabeza al aire? Ay, criatura."><img src="/img/cara-pura.webp" alt="Abuela Pura" width="96" height="96" loading="lazy"></button></li>
+      <li><button type="button" data-quien="ivy" data-oficio="anfitriona de la ciudad" data-frase="¿Tienes una duda mientras juegas? Escribe /ivy y tu pregunta en el chat, y te respondo estés donde estés." aria-pressed="true"><img class="tira" src="/img/cara-ivy.webp" alt="Ivy" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="paco" data-oficio="abrillantador de calvas" data-frase="Veinte años frotando cabezas y ni una sola denuncia."><img class="tira" src="/img/cara-paco.webp" alt="Paco Brillos" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="maruja" data-oficio="peluquera en paro" data-frase="Monté una peluquería en una ciudad de calvos. Sin mirar antes, como lo hago yo todo."><img class="tira" src="/img/cara-maruja.webp" alt="Maruja Tijeras" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="anselmo" data-oficio="supervisor de obras ajenas" data-frase="Vigilo las obras de la ciudad. No me lo ha pedido nadie, y así van todas."><img class="tira" src="/img/cara-anselmo.webp" alt="Don Anselmo" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="chema" data-oficio="cartero sin direcciones" data-frase="Soy el cartero de una ciudad sin buzones. Paciencia no me falta. Direcciones, todas."><img class="tira" src="/img/cara-chema.webp" alt="Chema el Cartero" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="lucia" data-oficio="astrónoma" data-frase="Estudio la Luna, que es la calva más grande que se conoce."><img class="tira" src="/img/cara-lucia.webp" alt="Lucía Cráter" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="tono" data-oficio="camarero del Café Brillo" data-frase="Aquí se sirven cafés, copas y la vida de los demás con todo lujo de detalles."><img class="tira" src="/img/cara-tono.webp" alt="Toño Espuma" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="remedios" data-oficio="jardinera municipal" data-frase="Me paso el día de rodillas entre las flores, y tan contenta."><img class="tira" src="/img/cara-remedios.webp" alt="Remedios Brote" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="iker" data-oficio="entrenador del gimnasio" data-frase="Si has venido andando, ya llevas hecho el calentamiento."><img class="tira" src="/img/cara-iker.webp" alt="Iker Repeticiones" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="berto" data-oficio="investigador por libre" data-frase="Habla en voz baja: esa farola lleva todo el día escuchando."><img class="tira" src="/img/cara-berto.webp" alt="Berto Papel de Plata" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="nuria" data-oficio="mecánica de la noria" data-frase="Si oyes un crujido, es normal. Si oyes dos, corre."><img class="tira" src="/img/cara-nuria.webp" alt="Nuria Tuercas" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="fermin" data-oficio="pescador de fuente" data-frase="Ya sé que no hay peces: hoy me lo han dicho nueve personas."><img class="tira" src="/img/cara-fermin.webp" alt="Fermín Anzuelo" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="candela" data-oficio="panadera del mercado" data-frase="Mirar es gratis; tocar el pan, no."><img class="tira" src="/img/cara-candela.webp" alt="Candela Miga" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="gus" data-oficio="músico callejero" data-frase="Escribo canciones sobre calvos y vivo en la más absoluta pobreza."><img class="tira" src="/img/cara-gus.webp" alt="Gus Bemol" width="144" height="144" loading="lazy"></button></li>
+      <li><button type="button" data-quien="pura" data-oficio="tejedora de gorros" data-frase="¿Vas a salir así, con la cabeza al aire? Ay, criatura."><img class="tira" src="/img/cara-pura.webp" alt="Abuela Pura" width="144" height="144" loading="lazy"></button></li>
     </ul>
   </div>
 </section>
