@@ -50,8 +50,11 @@ public final class Nombres {
 		for (var b : BOTONES) {
 			if (orden.startsWith(b.getKey() + " ")) {
 				String resto = orden.substring(b.getKey().length());
-				// Solstice añade un 1 de más al número del correo que se borra.
-				return b.getValue() + (b.getKey().equals("/mail delete") && resto.length() > 2 && resto.endsWith("1") ? resto.substring(0, resto.length() - 1) : resto);
+				if (b.getKey().equals("/mail delete") && resto.matches(" \\d+1")) {
+					// Solstice cuenta desde cero y pega un 1 detrás, en vez de sumarlo: el correo 1 sale como «01».
+					resto = " " + (Integer.parseInt(resto.substring(1, resto.length() - 1)) + 1);
+				}
+				return b.getValue() + resto;
 			}
 		}
 		return orden;

@@ -90,6 +90,7 @@
     "ServerLevelMixin",
     "ServerLocationMixin",
     "SolsticeBotonesMixin",
+    "SolsticeGuardarMixin",
     "SolsticeIgnorarMixin",
     "SolsticeNombreMixin",
     "SolsticePerfilMixin",
