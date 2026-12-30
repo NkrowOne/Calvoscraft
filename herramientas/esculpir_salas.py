@@ -531,17 +531,34 @@ def fondo_sarten():
     return e
 
 
+#: Los charcos, en bloques desde el centro de la sartén: x, z, radio y lo estirado que está a lo ancho. Van por donde se pasa, entre la comida.
+CHARCOS = ((-6.5, 0.3, 1.7, 1.9), (1.6, -5, 2.7, 1.2), (0.4, 5.6, 2.6, 1.3), (-6.5, 11.6, 2.4, 1.4), (6.6, 12.8, 1.8, 1.5), (-11, -10, 2.0, 1.1), (11.6, -10, 2.3, 1.0))
+
+
+def charco(x, z):
+    """Hay aceite donde pasa de 0. En esos bloques generar_juegos.py pone hielo debajo, para que resbale. x, z en píxeles del fondo."""
+    n = np.full(np.shape(x), -9.0)
+    for k, (cx, cz, r, ancho) in enumerate(CHARCOS):
+        u, v = (x * 11 / 16 - cx) / ancho, z * 11 / 16 - cz
+        a = np.arctan2(v, u)
+        n = np.maximum(n, r * (1 + 0.13 * np.sin(3 * a + k * 2) + 0.09 * np.sin(5 * a + k)) - np.hypot(u, v))
+    return n
+
+
 def aceite(x, y, z, g):
     r = np.hypot(x, z)
     c = np.array((50, 50, 56)) * np.where(r % 1.5 < 0.5, 0.8, 1.06)[:, None]
-    n = np.sin(x * 0.28 + 2) + np.sin(z * 0.32 + x * 0.1) + 0.5 * np.sin(x * 0.7 + z * 0.6)
-    c = np.where((n > 0.95)[:, None], c * 0.45 + np.array((196, 140, 34)) * 0.62, c)
-    c[(n > 0.95) & (n < 1.1)] = (232, 188, 84)
+    n = charco(x, z)
+    # Transparente en la orilla y más denso hacia dentro; el canto brilla un poco, y arriba a la izquierda se refleja la lámpara.
+    f = np.clip(n / 1.6, 0, 1)[:, None]
+    c = np.where((n > 0)[:, None], c * (0.95 - 0.5 * f) + np.array((112, 68, 6)) * (0.5 + 0.5 * f), c)
+    c[(n > 0) & (n < 0.17)] = (158, 112, 36)
+    c[(n > 0.45) & (n < 0.66) & (np.sin(x * 0.3 + 0.6) + np.sin(z * 0.45 + 1) > 0.9)] = (255, 232, 170)
     m = np.random.default_rng(8)
     for k in range(26):
         a, q, w = m.random() * math.tau, 21 * math.sqrt(m.random()), 0.25 + 0.5 * m.random()
         d = np.hypot(x - q * math.cos(a), z - q * math.sin(a))
-        c[d < w] = (226, 180, 76)
+        c[d < w] = (140, 96, 30)
     return np.clip(c, 0, 255)
 
 
@@ -581,6 +598,23 @@ def quemador():
     e.pon(e.aro((0, 10, 0), 9, 0.8), "hierro")
     return e
 
+
+def llamarada(fase):
+    """La que sale de la sartén: lenguas que se retuercen alrededor de un corazón amarillo. Cuatro bloques y medio; con dos fases que se alternan, se mueve."""
+    e = Escultura(((-15, 0, -15), (15, 48, 15)), 1)
+    m = np.random.default_rng(30 + fase)
+    for capa, n, radio, alto, gordo in (("fuego_rojo", 8, 9.0, 27, 2.3), ("fuego_naranja", 6, 5.6, 40, 2.5), ("fuego_amarillo", 3, 1.6, 34, 3.4)):
+        for k in range(n):
+            a, h, t = (k + fase * 0.5 + 0.4 * m.random()) * math.tau / n, alto * (0.55 + 0.45 * m.random()), 1.1 + 0.8 * m.random()
+            puntos = [(radio * f * math.cos(a + t * v), h * v, radio * f * math.sin(a + t * v)) for v, f in ((0, 0.75), (0.2, 1.1), (0.45, 0.95), (0.75, 1.0), (1, 1.25))]
+            e.pon(e.tubo(puntos, [gordo, gordo * 1.1, gordo * 0.85, gordo * 0.45, 0.4]), capa)
+    for k in range(7):
+        a, r, y = m.random() * math.tau, 5 + 7 * m.random(), 22 + 22 * m.random()
+        e.pon(e.bola((r * math.cos(a), y, r * math.sin(a)), 0.9 + 0.6 * m.random()), "fuego_amarillo")
+    return e
+
+
+FUEGO = dict(fuego_rojo=dict(c=(226, 62, 18), luz=True), fuego_naranja=dict(c=(255, 138, 24), luz=True), fuego_amarillo=dict(c=(255, 226, 96), luz=True))
 
 CAZUELA = dict(teflon=liso((50, 50, 56), 0.05), sombra=dict(c=(96, 100, 110), metal=0.6), aceite=dict(c=(255, 255, 255), brillo=0.0, hueco=0, dibujo=aceite), baquelita=liso((40, 38, 42), 0.4, fino=12), llama_azul=dict(c=(74, 150, 255), luz=True), llama=dict(c=(150, 214, 255), luz=True))
 
@@ -1262,7 +1296,7 @@ SALAS = {
     "suelo_comedor": (partial(suelo, 4), dict(suelo=liso((150, 104, 66), 0, dibujo=tabla(2, 4))), SALA),
     "pared_taller": (partial(pared, pared_taller), TALLER, SALA), "pared_cuadros": (partial(pared, pared_cuadros), TALLER, SALA), "ventana_taller": (partial(pared, partial(pared_ventana, pared_taller)), TALLER, SALA),
     # La cocina.
-    "sarten_borde": (sarten_borde, CAZUELA, 3.6), "sarten_fondo": (fondo_sarten, CAZUELA, 11), "mango": (mango, CAZUELA, 9.6), "quemador": (quemador, CAZUELA, 11.5),
+    "sarten_borde": (sarten_borde, CAZUELA, 3.6), "sarten_fondo": (fondo_sarten, CAZUELA, 11), "mango": (mango, CAZUELA, 9.6), "quemador": (quemador, CAZUELA, 11.5), "llamarada_a": (partial(llamarada, 0), FUEGO, 1.5), "llamarada_b": (partial(llamarada, 1), FUEGO, 1.5),
     "huevo": (huevo, HUEVO, 3.8), "chorizo": (partial(chorizo, False), CHORIZO, 2.2), "chorizo_canto": (partial(chorizo, True), CHORIZO, 2.5), "patatas": (patatas, PATATAS, 3.4), "pimiento": (pimiento, PIMIENTO, 2.6),
     "pimiento_grande": (pimiento, PIMIENTO, 8), "aceitera": (aceitera, DESPENSA, 9), "tabla_cortar": (tabla_cortar, DESPENSA, 8),
     "encimera": (partial(suelo, 1), dict(suelo=dict(c=(255, 255, 255), brillo=0, dibujo=granito)), SALA),

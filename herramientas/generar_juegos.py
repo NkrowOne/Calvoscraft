@@ -316,7 +316,8 @@ def sarten():
     s = 30  # el suelo
     r = 16.5
     e.pinta((RAD < r) & (Y == s), ("black_concrete", 6), ("polished_blackstone", 1))
-    e.pinta((RAD < r - 1) & (Y == s) & (np.sin(XC * 0.35 + 2) + np.sin(ZC * 0.4 + XC * 0.12) > 1.05), ("yellow_terracotta", 2), ("brown_concrete", 1))
+    # Bajo los charcos hay hielo, que es lo único que resbala en Java y en Bedrock; encima va dibujado el fondo (esculpir_salas.py, fondo_sarten).
+    e.pinta((RAD < r) & (Y == s) & (esculpir_salas.charco(XC * 16 / 11, ZC * 16 / 11) > 0), "blue_ice")
     e.pinta((RAD < r) & (Y == s - 1), "gray_concrete")
     # El borde se abre hacia fuera.
     for h in range(-1, 5):
