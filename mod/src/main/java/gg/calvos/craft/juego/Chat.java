@@ -5,12 +5,16 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Vecinos;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
-import java.text.Normalizer;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.Locale;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import net.minecraft.network.chat.ClickEvent;
@@ -32,7 +36,9 @@ import net.minecraft.world.item.component.ResolvableProfile;
  * Los dibujos salen de herramientas/generar_chat.py. Quien no tiene los gráficos del servidor, como en Bedrock, ve el texto de reserva.
  */
 public final class Chat {
-	private static final FontDescription LETRA = letra("chat"), GRUESA = letra("chat_nombre");
+	private static final FontDescription LETRA = letra("chat"), GRUESA = letra("chat_nombre"), BOTON = letra("boton");
+	/** Las letras de los botones, por lo que hay que corregir detrás de cada una. */
+	private static final List<String> AVANCES = avances();
 	/** El color de nombre que pone Solstice a quien no tiene un cargo (customname, en config.conf). */
 	private static final TextColor COMUN = TextColor.fromRgb(0x6CEAFF);
 	/** Un color para cada jugador: así se sigue una conversación de un vistazo. */
@@ -123,7 +129,8 @@ public final class Chat {
 	}
 
 	/** Todo lo que llega al chat pasa por aquí: quien escribe un mensaje no tiene que hacer nada. */
-	public static Component ajustar(ServerPlayer j, Component mensaje) {
+	public static Component ajustar(ServerPlayer j, Component original) {
+		Component mensaje = Fallos.vestir(original);
 		if (Bedrock.es(j)) {
 			return Bedrock.chat(mensaje);
 		}
@@ -163,14 +170,32 @@ public final class Chat {
 		return t.getArgs()[cual] instanceof Component c ? c.getString() : String.valueOf(t.getArgs()[cual]);
 	}
 
-	/** Lo que se puede pulsar y va entre corchetes sale dibujado como un botón. Si el dibujo no existe, se queda como está: ver herramientas/generar_chat.py. */
+	/** Lo que se puede pulsar y va entre corchetes sale como un botón, con una letra que lleva detrás su trozo (ver botones, en herramientas/generar_chat.py). */
 	private static MutableComponent boton(Component c) {
 		String texto = c.getStyle().getClickEvent() == null ? "" : c.getString();
 		if (!texto.matches("\\[[^\\[\\]]+]")) {
 			return null;
 		}
-		String clave = Normalizer.normalize(texto.substring(1, texto.length() - 1), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "_");
-		return Component.translatableWithFallback("calvoscraft.boton." + clave, texto).withStyle(c.getStyle().withColor(0xFFFFFF).withBold(null).withoutShadow());
+		StringBuilder letras = new StringBuilder();
+		for (char l : texto.replace(' ', '\u00a0').toCharArray()) {
+			int grupo = 0;
+			while (grupo < AVANCES.size() && AVANCES.get(grupo).indexOf(l) < 0) {
+				grupo++;
+			}
+			if (grupo == AVANCES.size()) {
+				return null;
+			}
+			letras.append(l).append((char) (0xE0F0 + grupo));
+		}
+		return Component.literal(letras.toString()).withStyle(c.getStyle().withColor(0xFFFFFF).withBold(null).withUnderlined(null).withoutShadow().withFont(BOTON));
+	}
+
+	private static List<String> avances() {
+		try (InputStream e = Objects.requireNonNull(Chat.class.getResourceAsStream("/calvoscraft/boton.txt"))) {
+			return new String(e.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	private static MutableComponent vestir(Component c) {

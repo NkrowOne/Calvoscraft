@@ -119,7 +119,7 @@ public final class Calvomatica {
 
 	public static void tirar(ServerPlayer j) {
 		if (!Proteccion.ciudad(j)) {
-			j.sendSystemMessage(Texto.aviso("&cLa Calvomática está en la plaza: &e/ciudad"));
+			j.sendSystemMessage(Texto.aviso("&cLa Calvomática está en la plaza. ").append(Texto.boton("&e[Ir a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
 			return;
 		}
 		if (!alcanza(j)) {

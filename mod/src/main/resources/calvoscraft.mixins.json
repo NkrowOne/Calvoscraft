@@ -6,6 +6,7 @@
     "AbstractContainerScreenMixin",
     "MultiPlayerGameModeMixin",
     "EditBoxAccessor",
+    "KeyMappingAccessor",
     "DialogScreensMixin",
     "AbstractWaypointRenderProviderMixin",
     "DeathpointHandlerMixin",
