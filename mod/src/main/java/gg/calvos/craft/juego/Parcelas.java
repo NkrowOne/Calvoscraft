@@ -149,6 +149,8 @@ public final class Parcelas {
 		Monumento.Estado monumento = new Monumento.Estado();
 		Map<String, Monumento.Estado> obras = new TreeMap<>();
 		Marcador.Estado juegos = new Marcador.Estado();
+		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
+		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
 	}
 
 	private static Datos datos = new Datos();
@@ -218,6 +220,10 @@ public final class Parcelas {
 
 	static List<Puestos.Venta> ventas() {
 		return datos.ventas;
+	}
+
+	static Map<UUID, Cuentas.Java> unidas() {
+		return datos.unidas;
 	}
 
 	static List<Long> salidas() {

@@ -1,14 +1,17 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.juego.Nombres;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.OutgoingChatMessage;
@@ -17,6 +20,7 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Action;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -79,5 +83,11 @@ abstract class PlayerListMixin {
 	@Inject(method = "remove", at = @At("HEAD"))
 	private void calvoscraft$olvidar(ServerPlayer j, CallbackInfo ci) {
 		this.calvoscraft$enviados.remove(j.getUUID());
+	}
+
+	/** Envuelve también lo que añade EasyAuth, que decide aquí quién entra sin contraseña. */
+	@WrapMethod(method = "placeNewPlayer")
+	private void calvoscraft$deDonde(Connection conexion, ServerPlayer j, CommonListenerCookie datos, Operation<Void> original) {
+		Bedrock.alEntrar(j, conexion, () -> original.call(conexion, j, datos));
 	}
 }

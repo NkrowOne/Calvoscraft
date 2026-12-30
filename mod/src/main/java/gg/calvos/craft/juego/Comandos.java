@@ -163,6 +163,15 @@ public final class Comandos {
 				.then(literal("aceptar").executes(c -> aceptarAmpliacion(c.getSource())))
 		);
 		d.register(literal("creativo").executes(c -> desdeCasa(c, (j, x) -> Obra.alternar(j))));
+		d.register(
+			literal("vincular")
+				.executes(c -> con(c, (j, x) -> Cuentas.abrir(j)))
+				.then(literal("separar").executes(c -> con(c, (j, x) -> Cuentas.preguntarSeparar(j))).then(literal("confirmar").executes(c -> con(c, (j, x) -> Cuentas.separar(j)))))
+				.then(
+					argument("codigo", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Cuentas.codigo(j, StringArgumentType.getString(x, "codigo"), false)))
+						.then(literal("confirmar").executes(c -> con(c, (j, x) -> Cuentas.codigo(j, StringArgumentType.getString(x, "codigo"), true))))
+				)
+		);
 		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra en ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
 
