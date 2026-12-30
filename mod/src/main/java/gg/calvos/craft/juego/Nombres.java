@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -14,6 +15,9 @@ import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.CalvosCraft;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BiPredicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -46,11 +50,29 @@ public final class Nombres {
 		for (var b : BOTONES) {
 			if (orden.startsWith(b.getKey() + " ")) {
 				String resto = orden.substring(b.getKey().length());
-				// Solstice añade un 1 de más al número del correo que se borra.
-				return b.getValue() + (b.getKey().equals("/mail delete") && resto.length() > 2 && resto.endsWith("1") ? resto.substring(0, resto.length() - 1) : resto);
+				if (b.getKey().equals("/mail delete") && resto.matches(" \\d+1")) {
+					// Solstice cuenta desde cero y pega un 1 detrás, en vez de sumarlo: el correo 1 sale como «01».
+					resto = " " + (Integer.parseInt(resto.substring(1, resto.length() - 1)) + 1);
+				}
+				return b.getValue() + resto;
 			}
 		}
 		return orden;
+	}
+
+	/** Lo rellena Solstice al arrancar: si el primero ha ignorado al segundo. */
+	public static BiPredicate<ServerPlayer, ServerPlayer> ignorados = (quien, autor) -> false;
+
+	public static boolean ignora(ServerPlayer quien, ServerPlayer autor) {
+		return autor != null && ignorados.test(quien, autor);
+	}
+
+	public static Optional<GameProfile> perfil(String nombre) {
+		return perfil(Parcelas.buscar(nombre));
+	}
+
+	public static Optional<GameProfile> perfil(UUID id) {
+		return Parcelas.perfil(id);
 	}
 
 	public static void registrar(CommandDispatcher<CommandSourceStack> d) {
