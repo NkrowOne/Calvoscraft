@@ -23,6 +23,7 @@ final class Titulos {
 			case "progresos" -> 0x2E8A66;
 			case "busca" -> 0xA8383C;
 			case "monedas" -> 0xA87418;
+			case "base" -> 0x1C8688;
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas" -> 0x7A4BB4;
 			default -> MenuMisiones.AZUL;

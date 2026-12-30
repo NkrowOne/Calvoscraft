@@ -161,6 +161,14 @@ def hecho():
     return l.lista()
 
 
+def gratis():
+    l = Lienzo(0, 0, 18, 9)
+    l.caja(0.4, 0.4, 17.2, 8.2, 2, (60, 34, 8))
+    l.caja(0.9, 0.7, 16.2, 7.2, 1.7, (52, 146, 80))
+    l.texto("Gratis", 9, 5.9, 4.8, BLANCO, "ms")
+    return l.lista()
+
+
 def main():
     for viejo in (RES / "textures/font").glob("puesto_*.png"):
         viejo.unlink()
@@ -172,6 +180,7 @@ def main():
         "casillas": [suelta(marco(18, 4), y - 1, letras, prov, f"puesto_casilla{f}") for f, y in enumerate(ESTANTES)],
         "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
         "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],
+        "gratis": [suelta(gratis(), y + 17, letras, prov, f"puesto_gratis{f}") for f, y in enumerate(ESTANTES)],
     }
     h = Hoja("busto", [busto(q) for q in QUIENES.values()], -23, letras, prov, "puesto")
     trozos["bustos"] = {clave: h.en(i, 0) for i, clave in enumerate(QUIENES)}

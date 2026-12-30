@@ -318,6 +318,16 @@ public final class Armeria {
 					}
 				}
 			}
+			if (this.pestana == Pestana.BASICO) {
+				int[] precios = {Bases.precio(this.jugador.getUUID(), PiezaBase.Cual.ATRIL), Bases.PRECIO_TORRETA, Pirateo.PRECIO};
+				for (int n = 0; n < precios.length; n++) {
+					if (precios[n] == 0) {
+						Toldo.gratis(t, 2, 6 + n);
+					} else {
+						Toldo.precio(t, 2, 6 + n, precios[n], this.saldo() >= precios[n]);
+					}
+				}
+			}
 			return t;
 		}
 
@@ -362,9 +372,9 @@ public final class Armeria {
 			}
 			if (this.pestana == Pestana.BASICO) {
 				int atril = Bases.precio(this.jugador.getUUID(), PiezaBase.Cual.ATRIL);
-				this.paraLaBase(PRIMERO + 9 * 2 + 6, PiezaBase.objeto("atril", "Centinela"), atril, "Protege tu base del mundo salvaje", v -> Bases.comprar(this.jugador, PiezaBase.Cual.ATRIL, v));
-				this.paraLaBase(PRIMERO + 9 * 2 + 7, PiezaBase.objeto("torreta", "Torreta"), Bases.PRECIO_TORRETA, "Defiende tu base protegida", v -> Bases.comprar(this.jugador, PiezaBase.Cual.TORRETA, v));
-				this.paraLaBase(PRIMERO + 9 * 2 + 8, PiezaBase.objeto("pirata", "Aparato pirata"), Pirateo.PRECIO, "Abre la base de otro jugador durante 3 minutos", v -> Pirateo.comprar(this.jugador));
+				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 6, PiezaBase.objeto("atril", "Centinela"), atril, "Protege tu base del mundo salvaje", v -> Bases.comprar(this.jugador, PiezaBase.Cual.ATRIL, v));
+				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 7, PiezaBase.objeto("torreta", "Torreta"), Bases.PRECIO_TORRETA, "Defiende tu base protegida", v -> Bases.comprar(this.jugador, PiezaBase.Cual.TORRETA, v));
+				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 8, PiezaBase.objeto("pirata", "Aparato pirata"), Pirateo.PRECIO, "Abre la base de otro jugador durante 3 minutos", v -> Pirateo.comprar(this.jugador));
 			}
 		}
 

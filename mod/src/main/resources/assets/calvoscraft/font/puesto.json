@@ -754,11 +754,38 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/puesto_gratis0.png",
+   "height": 9,
+   "ascent": -40,
+   "chars": [
+    "\ue351"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_gratis1.png",
+   "height": 9,
+   "ascent": -76,
+   "chars": [
+    "\ue352"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_gratis2.png",
+   "height": 9,
+   "ascent": -112,
+   "chars": [
+    "\ue353"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/puesto_busto.png",
    "height": 40,
    "ascent": 36,
    "chars": [
-    "\ue351\ue352\ue353"
+    "\ue354\ue355\ue356"
    ]
   }
  ]

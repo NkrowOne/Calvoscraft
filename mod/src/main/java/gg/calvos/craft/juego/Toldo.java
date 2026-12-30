@@ -62,6 +62,11 @@ final class Toldo {
 		t.append(suelta("precios", fila, columna, 0xFFFFFF)).append(LAMINA.centrar("puesto_chico" + fila, 5.2, 19 + 18 * columna, "×", CLARO)).append(suelta("casillas", fila, columna, APAGADO));
 	}
 
+	/** En lugar del precio, si no cuesta nada. */
+	static void gratis(MutableComponent t, int fila, int columna) {
+		t.append(suelta("gratis", fila, columna, 0xFFFFFF));
+	}
+
 	/** Ya está entregado. */
 	static void hecho(MutableComponent t, int fila, int columna) {
 		t.append(suelta("hechos", fila, columna, 0xFFFFFF));
