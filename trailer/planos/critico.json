@@ -277,96 +277,6 @@
    "desde": 0
   }
  ],
- "actores": [
-  {
-   "nombre": "Calvorota",
-   "p": [
-    254.5,
-    74,
-    6.8
-   ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.4,
-     "pelea": "Coronilla",
-     "garra": 0.8
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "iron_chestplate"
-   }
-  },
-  {
-   "nombre": "BolaDeBillar",
-   "p": [
-    252.5,
-    74,
-    -3.2
-   ],
-   "yaw": 180,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.4,
-     "pelea": "Calvinator",
-     "garra": 0.8
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "diamond_chestplate"
-   }
-  },
-  {
-   "nombre": "Coronilla",
-   "p": [
-    254.5,
-    74,
-    4.2
-   ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.4,
-     "pelea": "Calvorota",
-     "garra": 0.8
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "diamond_sword[enchantment_glint_override=true]",
-    "peto": "leather_chestplate[dyed_color=11546150]"
-   }
-  },
-  {
-   "nombre": "Calvinator",
-   "p": [
-    252.5,
-    74,
-    -5.8
-   ],
-   "yaw": 0,
-   "pitch": 0,
-   "hace": [
-    {
-     "t": -3.4,
-     "pelea": "BolaDeBillar",
-     "garra": 0.8
-    }
-   ],
-   "vida": 20,
-   "equipo": {
-    "mano": "mace",
-    "peto": "leather_chestplate[dyed_color=1908001]"
-   }
-  }
- ],
  "sucesos": [
   {
    "t": -3.3,
@@ -419,6 +329,52 @@
   {
    "t": 2.7,
    "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"
+  }
+ ],
+ "actores": [
+  {
+   "nombre": "Calvorota",
+   "p": [
+    249.5,
+    74,
+    8.5
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -3.4,
+     "pelea": "Coronilla",
+     "garra": 0.8
+    }
+   ],
+   "vida": 20,
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]",
+    "peto": "iron_chestplate"
+   }
+  },
+  {
+   "nombre": "Coronilla",
+   "p": [
+    249.5,
+    74,
+    5.9
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -3.4,
+     "pelea": "Calvorota",
+     "garra": 0.8
+    }
+   ],
+   "vida": 20,
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]",
+    "peto": "leather_chestplate[dyed_color=11546150]"
+   }
   }
  ]
 }

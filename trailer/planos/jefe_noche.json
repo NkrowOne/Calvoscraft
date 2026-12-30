@@ -15,9 +15,10 @@
   "gamerule keep_inventory false",
   "kill @e[tag=rodaje]",
   "bossbar remove rodaje:x",
-  "time set 12750",
+  "time set 12300",
   "fill 363 142 123 381 142 141 light[level=15] replace air",
-  "fill 375 137 139 379 137 141 light[level=15] replace air"
+  "fill 375 137 139 379 137 141 light[level=15] replace air",
+  "fill 364 137 125 380 137 140 light[level=15] replace air"
  ],
  "camara": [
   {
@@ -224,7 +225,7 @@
   },
   {
    "t": 0.4957915,
-   "cmd": "particle poof 372.5 135.1 133.1 2.4 0.1 2.4 0.16 22 force"
+   "cmd": "particle poof 372.5 135.1 132.6 1.5 0.1 1.2 0.12 16 force"
   },
   {
    "t": 0.7636872499999999,

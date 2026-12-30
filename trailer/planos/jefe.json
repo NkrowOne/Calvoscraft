@@ -17,7 +17,8 @@
   "bossbar remove rodaje:x",
   "time set 4500",
   "fill 363 142 123 381 142 141 light[level=15] replace air",
-  "fill 375 137 139 379 137 141 light[level=15] replace air"
+  "fill 375 137 139 379 137 141 light[level=15] replace air",
+  "fill 364 137 125 380 137 140 air replace light"
  ],
  "camara": [
   {

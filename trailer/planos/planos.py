@@ -160,12 +160,12 @@ GHAST = lambda t: (58 + 9.9585 * (t - 1), 108 - 0.9 * (t - 1) + 0.25 * math.sin(
 junto = lambda t, d: tuple(a + b for a, b in zip(GHAST(t), d))
 def LADO(t):  # delante de su cara, un poco a su izquierda: el nombre queda libre a la derecha del cuadro
     s = t / 1.9074
-    d, g = 10.5 - 2.7 * s, math.radians(60 + 0.5 * s)
-    return d * math.sin(g), 2.6 + 0.9 * s, d * math.cos(g)
-MIRA = lambda t: ((3.4 - 0.8 * t / 1.9074) * math.sin(math.radians(140)), 3.5 + 0.8 * t / 1.9074, (3.4 - 0.8 * t / 1.9074) * math.cos(math.radians(140)))
+    d, g = 11.8 - 1.5 * s, math.radians(60 + 0.5 * s)
+    return d * math.sin(g), 2.6 + 0.6 * s, d * math.cos(g)
+MIRA = lambda t: ((4.1 - 0.3 * t / 1.9074) * math.sin(math.radians(140)), 3.0, (4.1 - 0.3 * t / 1.9074) * math.cos(math.radians(140)))
 alas = lambda t, a, b: [[-0.95, *a], [2.1, *b]]
 plano("ivy_ghast", D, 1300, [k(t, junto(t, LADO(t)), (0, 0, -2 + 3.5 * t / 1.9), 54 - 3 * t / 1.9, junto(t, MIRA(t))) for t in [0.24 * i for i in range(-1, 9)]], antes=1.6, sombreador="P", pulso=0.3, golpes=[[0, 0.8]],
-      cosas=[{"tipo": "happy_ghast", "ruta": [k(t, GHAST(t), (-50, 0)) for t in [0.24 * i for i in range(-7, 10)]], "lleva": {"body": "purple_harness"}, "montada": True}], mallas=[{"malla": "jinete", "en": 0, "p": [0, 4.0, 1.7]}],
+      cosas=[{"tipo": "happy_ghast", "ruta": [k(t, GHAST(t), (-50, 0)) for t in [0.24 * i for i in range(-7, 10)]], "lleva": {"body": "purple_harness"}, "montada": True}], mallas=[{"malla": "jinete", "en": 0, "p": [0, 3.9, 1.25]}],
       actores=[actor("DonCalvo", (32.885, 118.165, 19.804), -50, 0, [{"t": -0.95, "planea": True, "vuela": alas(0, (32.885, 118.165, 19.804), (70.632, 113.773, 56.18))}], peto="elytra", mano="firework_rocket"),
                actor("Calvorota", (39.0, 119.4, 9.6), -50, 0, [{"t": -0.95, "planea": True, "vuela": alas(0, (39.0, 119.4, 9.6), (69.4, 116.4, 35.1))}], peto="elytra", mano=ESPADA)],
       sucesos=[{"t": -1.5, "ivy": False}] + [{"t": t, "cmd": "execute positioned -22 135 -10 as @e[type=text_display,distance=..34] run data merge entity @s {view_range:0f}"} for t in (-0.9, -0.5, -0.1)])
@@ -280,12 +280,14 @@ jf = lambda x, y, z: (J[0] + x, J[1] + y, J[2] + z)
 D = 2 * T
 # Luz de relleno por encima de las cabezas: las gradas tapan el sol bajo.
 RELLENO = [f"fill {int(J[0]) - 9} {J[1] + 7} {int(J[2]) - 9} {int(J[0]) + 9} {J[1] + 7} {int(J[2]) + 9} light[level=15] replace air", f"fill {int(J[0]) + 3} {J[1] + 2} {int(J[2]) + 7} {int(J[0]) + 7} {J[1] + 2} {int(J[2]) + 9} light[level=15] replace air"]
-for nombre, hora in (("jefe", 4500), ("jefe_noche", 12750)):
+LAMPARA = "fill 364 137 125 380 137 140"  # solo al crepúsculo, para que se lean las caras
+for nombre, hora in (("jefe", 4500), ("jefe_noche", 12300)):
+    noche = nombre == "jefe_noche"
     plano(nombre, D, hora, [k(0, jf(4.7, 0.5, 5.7), None, 65, jf(-0.5, 2.2, 1.9)), k(T, jf(4.4, 0.5, 5.2), None, 63, jf(-0.1, 2.9, 1.3)), k(1.5 * T, jf(4.25, 0.65, 4.95), None, 60, jf(0.05, 3.4, 1.3)), k(D + COLA, jf(4.0, 0.9, 4.7), None, 56, jf(0.1, 3.6, 1.2))],
-          pulso=0.4, golpes=[[0, 1.0], [T, 4.6], [1.5 * T, 2.2]], antes=5, ordenes=RELLENO, casas=[{"esquina": [340, 130, 100], "casa": "barberia", "t": 0, "dura": 0.1}],
+          pulso=0.4, golpes=[[0, 1.0], [T, 4.6], [1.5 * T, 2.2]], antes=5, ordenes=RELLENO + [f"{LAMPARA} light[level=15] replace air" if noche else f"{LAMPARA} air replace light"], casas=[{"esquina": [340, 130, 100], "casa": "barberia", "t": 0, "dura": 0.1}],
           mallas=[malla(n, J) for n in ("jefe_don", "jefe_rey", "jefe_alo")] + [{"malla": n, "p": J, "giro": g, "desde": 0} for n, g in (("jefe_cabeza", -20), ("jefe_cuerpo", -20), ("jefe_patas", -20), ("jefe_cal", -95), ("jefe_bil", -140))]
           + [{"malla": f"peluquin_{c}", "p": [round(v, 3) for v in jf(x, 0, z)], "giro": g, "desde": 0} for c, x, z, g in (("pelirrojo", 0.9, 2.2, -10), ("moreno", 3.0, -1.6, -75), ("rubio", -2.6, 0.8, 50))],
-          sucesos=[{"t": T - 0.04, "cmd": f"particle {q} {J[0]} {J[1] + 0.1} {J[2] + 0.6} {a} {v} {n} force"} for q, a, v, n in (("block{block_state:\"minecraft:red_concrete\"}", "2.2 0.1 2.2", 0.5, 110), ("block{block_state:\"minecraft:gold_block\"}", "2.6 0.1 2.6", 0.5, 50), ("poof", "2.4 0.1 2.4", 0.16, 22))]
+          sucesos=[{"t": T - 0.04, "cmd": f"particle {q} {J[0]} {J[1] + 0.1} {J[2] + dz} {a} {v} {n} force"} for q, dz, a, v, n in (("block{block_state:\"minecraft:red_concrete\"}", 0.6, "2.2 0.1 2.2", 0.5, 110), ("block{block_state:\"minecraft:gold_block\"}", 0.6, "2.6 0.1 2.6", 0.5, 50), ("poof", 0.1, "1.5 0.1 1.2", 0.12, 16) if noche else ("poof", 0.6, "2.4 0.1 2.4", 0.16, 22))]
           + [{"t": 1.5 * T - 0.04, "cmd": f"particle {q} {J[0] + 0.5} {J[1] + 4.7} {J[2] + 1.65} 0.12 0.12 0.12 {v} {n} force"} for q, v, n in (("crit", 0.9, 26), ("wax_on", 4.0, 16), ("end_rod", 0.22, 10))])
 # La cámara va detrás de la flecha hasta la manzana.
 D = T
@@ -322,7 +324,9 @@ plano("primera", D, 12280, antes=4.2, hud=True, sinAviso=True, fov=82, golpes=[[
 D = 2 * T
 VEL = [[0, 1], [0.5, 1], [0.58, 0.08], [1.05, 0.08], [1.072, 1]]
 plano("critico", D, 12150, [k(0, en(4.1, 1.2, -0.7), None, 42, en(0, 1.2, -0.3)), k(0.5, en(3.2, 1.18, 0.3), None, 42, en(0, 1.12, 0.3)), k(0.8, en(2.55, 1.36, 0.8), None, 43, en(0, 1.06, 0.42)), k(D, en(2.15, 1.52, 1.05), None, 45, en(0, 1.04, 0.5)), k(D + COLA, en(2.1, 1.55, 1.1), None, 45, en(0, 1.08, 0.5))],
-      velocidad=VEL, ordenes=PRADO, antes=3.6, pulso=0.12, mallas=[malla("critico_don", C), malla("critico_pel", C)], actores=FONDO, sucesos=CURA)
+      velocidad=VEL, ordenes=PRADO, antes=3.6, pulso=0.12, mallas=[malla("critico_don", C), malla("critico_pel", C)], sucesos=CURA,
+      actores=[actor("Calvorota", en(-13, 1, 8.5), 180, 0, [{"t": -3.4, "pelea": "Coronilla", "garra": 0.8}], vida=20, mano=ESPADA, peto="iron_chestplate"),  # una sola pareja al fondo, lejos: la otra tapaba el arco
+               actor("Coronilla", en(-13, 1, 5.9), 0, 0, [{"t": -3.4, "pelea": "Calvorota", "garra": 0.8}], vida=20, mano=ESPADA, peto="leather_chestplate[dyed_color=11546150]")])
 D = T
 plano("critico2", D, 12150, [k(0, en(0.95, 0.75, -4.3), (0, 0, -3), 50, en(0, 1.2, 0)), k(D + COLA, en(0.75, 0.7, -4.7), (0, 0, 2), 54, en(0.05, 1.45, 0))], golpes=[[0.022, 3.0]], ordenes=PRADO, antes=3.6, pulso=0.3, mallas=[malla("critico_don", C, round(-2 * T, 5)), malla("critico_pel", C, round(-2 * T, 5))], actores=FONDO,
       sucesos=CURA + [{"t": 0.0, "cmd": f"particle {q} {C[0]} 74.3 -0.35 0.2 0.3 0.2 {v} {n} force"} for q, v, n in (("crit", 1.0, 50), ("enchanted_hit", 0.8, 30), ("firework", 0.25, 14))])
