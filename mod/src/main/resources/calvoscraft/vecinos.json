@@ -11,7 +11,7 @@
   "frases": [
    "Te presento a Nube, mi gato. Haz clic en él si quieres acariciarlo.",
    "Yo tenía el récord de la recreativa de la plaza, hasta que llegó Iker. No tiene más talento que yo: tiene menos sueño.",
-   "Desde la noria se ve toda la ciudad. Escribe /noria para acercarte y sube a una cabina.",
+   "Desde la noria se ve toda la ciudad. Escribe \"/noria\" para acercarte y sube a una cabina.",
    "Si buscas un gorro o un aura, prueba suerte en la Calvomática, junto a la fuente.",
    "Fuera de la muralla hay combates entre jugadores. Deja aquí lo valioso antes de salir.",
    "Los vecinos con un «!» sobre la cabeza necesitan ayuda. Échales una mano y te contarán su historia. Créete la mitad.",
@@ -21,7 +21,7 @@
    "Cuando termines tu casa, enséñala en Discord. Me encanta ver cómo crece la ciudad.",
    "Maruja, la peluquera, me mira el pelo como quien mira un jamón. Cualquier día me despierto con mechas.",
    "El día que me salga una cana, en esta ciudad de calvos será noticia. Y encima me tendrán envidia.",
-   "Con /casa guardar guardas tu casa y con /casa vuelves a ella. Es lo primero que enseño a todo el mundo.",
+   "Con \"/casa guardar\" guardas tu casa y con \"/casa\" vuelves a ella. Es lo primero que enseño a todo el mundo.",
    "Si llegas con poca vida, dímelo: en mi menú puedo curarte cada cinco minutos.",
    "Don Anselmo me pide cada semana que enderece la cúpula. Cada semana le digo que mañana. Nos llevamos estupendamente.",
    "Toño asegura que él también tuvo el récord de la recreativa. Toño asegura muchas cosas cuando cierra el bar."
@@ -30,8 +30,8 @@
   "noche": ["De noche se ilumina toda la plaza. Merece la pena verla desde la noria.", "Buenas noches, {n}. Si sales de la muralla, lleva antorchas y una cama."],
   "lluvia": ["Me gusta cómo suena la lluvia en la cúpula. Quédate un rato, aquí no te mojas.", "Cuando llueve, el pelo se me encrespa muchísimo. Soy la única de la ciudad que puede quejarse de eso."],
   "finde": ["¡Por fin es fin de semana! Es buen momento para construir sin mirar el reloj."],
-  "parcela": ["He visto tu parcela en el plano de la ciudad. Escribe /parcela y te llevo hasta allí."],
-  "sinparcela": ["Todavía no tienes parcela, {n}. La primera es gratis: escribe /parcela para reclamarla."],
+  "parcela": ["He visto tu parcela en el plano de la ciudad. Escribe \"/parcela\" y te llevo hasta allí."],
+  "sinparcela": ["Todavía no tienes parcela, {n}. La primera es gratis: escribe \"/parcela\" para reclamarla."],
   "racha": ["Llevas {racha} días seguidos viniendo a verme, {n}. Al final me lo voy a creer.", "Ya son {racha} días de racha. Cada siete hay un premio especial: no lo dejes ahora."],
   "derrota": ["Me han contado que te han dado una paliza fuera de la ciudad. Haz clic en mí y te curo sin hacer preguntas.", "Has perdido un combate, pero tus objetos siguen en tu tumba. Recupéralos con cuidado."],
   "historia": [
