@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -36,6 +37,7 @@ import net.minecraft.server.dialog.input.TextInput;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 
 /** Ventanas con botones del propio Minecraft: funcionan sin instalar nada. */
 public final class Ventanas {
@@ -239,12 +241,14 @@ public final class Ventanas {
 
 	/** A quien lleva un modpack viejo sin el launcher: tiene que instalar el nuevo a mano. */
 	static void versionNueva(ServerPlayer j) {
+		ItemStack launcher = new ItemStack(Items.PAPER);
+		launcher.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "launcher")); // Su logotipo.
 		abrir(
 			j, VERSION_NUEVA, true, DialogAction.CLOSE,
 			List.of(
 				texto("&fActualiza el modpack para ver bien los menús y las novedades."),
 				texto("&fDescárgalo, cierra Minecraft e instálalo como la primera vez."),
-				despues(texto("&7Con CalvosCraft Launcher se actualiza solo."))
+				new ItemBody(ItemStackTemplate.fromNonEmptyStack(launcher), Optional.of(new PlainMessage(Texto.de("&fUsa &eCalvosCraft Launcher&f y olvídate de actualizaciones"), 200)), false, false, 16, 16)
 			),
 			List.of(),
 			List.of(principal(boton("&a&lDescargar", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))), boton("Más tarde", null, 150, null)), null, 2
