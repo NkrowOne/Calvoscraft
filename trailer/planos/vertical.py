@@ -122,7 +122,7 @@ v("carga", [k(0, en(1.9, 0.5, -3.3), None, 72, en(0.0, 1.35, 1.5)), k(D + COLA, 
 v("flecha", m=1.25)
 v("choque", [k(0, en(3.9, 0.95, 0.5), (0, 0, 5), 68, en(0, 1.4, -0.05)), k(D + COLA, en(3.35, 1.35, -0.2), (0, 0, -3), 66, en(0, 1.45, -0.28))])
 v("mazo", m=1.15)
-v("primera", m=1.2, escala=2.8125)
+v("primera", m=1.2, escala=2.8125, dura=round(2 * T + COLA, 4))  # en el montaje ocupa dos tiempos
 D = 2 * T
 v("critico", [k(0, en(6.2, 1.25, -0.8), None, 63, en(0, 1.35, -0.25)), k(0.5, en(5.4, 1.2, 0.15), None, 62, en(0, 1.2, -0.1)), k(0.8, en(4.9, 1.35, 0.65), None, 60, en(0, 1.1, 0.0)), k(D, en(4.5, 1.5, 0.9), None, 59, en(0, 1.1, 0.0)), k(D + COLA, en(4.45, 1.52, 0.95), None, 59, en(0, 1.12, 0.0))])
 D = T
