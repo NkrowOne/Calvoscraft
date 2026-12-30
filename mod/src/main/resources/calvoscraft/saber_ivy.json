@@ -500,7 +500,7 @@
 
 {"id": "inventario_perdido", "tema": "recuperar tu inventario",
  "preguntas": ["he perdido mi inventario", "han desaparecido mis cosas", "dónde está mi inventario", "no tengo mis objetos", "me falta mi inventario", "se me ha borrado todo el inventario"],
- "respuesta": "Si estás en modo creativo, tu inventario está a salvo: escribe \"/creativo\" para salir y lo recuperas. Si has muerto fuera de la ciudad, está en tu tumba: vuelve a la ciudad y escribe \"/tumba\"."},
+ "respuesta": "Si estás en modo creativo, tu inventario está a salvo: escribe \"/creativo\" para salir y lo recuperas. Si has muerto fuera de la ciudad, está en tu tumba: sigue la brújula que recibes al reaparecer o escribe \"/tumba\" para ver dónde está."},
 
 {"id": "baul", "tema": "usar tu baúl personal",
  "preguntas": ["cómo guardo mis cosas", "dónde guardo mis objetos", "abrir mi baúl", "hay enderchest", "tengo un cofre personal", "dónde dejo mis items", "guardar el inventario", "para qué sirve el baúl"],
@@ -574,7 +574,7 @@
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
- "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Vuelve a la ciudad y escribe \"/tumba\" para llegar cerca. Ábrela, o agáchate y haz clic en ella para recogerlo todo."},
+ "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Sigue la brújula que recibes al reaparecer; con \"/tumba\" ves qué hay dentro y dónde está. Al llegar, ábrela, o agáchate y haz clic en ella para recogerlo todo."},
 
 {"id": "pvp", "tema": "los combates entre jugadores",
  "preguntas": ["hay pvp", "me pueden atacar", "dónde se puede pelear", "me pueden matar en la ciudad", "cómo ataco a un jugador", "se puede matar a otros jugadores", "quitar el pvp"],

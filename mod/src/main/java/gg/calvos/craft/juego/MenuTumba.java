@@ -7,15 +7,17 @@ import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,7 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Lo que hay en una tumba. De lejos, con la brújula, solo se mira; junto a ella se recoge.
+ * Lo que hay en una tumba. De lejos, con la brújula, se mira y su dueño puede dejarla abierta a otros o eliminarla; junto a ella se recoge.
  * Qué se guarda y quién puede abrirla lo sigue decidiendo Universal Graves.
  */
 public final class MenuTumba extends Botonera {
@@ -42,7 +44,7 @@ public final class MenuTumba extends Botonera {
 
 	/** Lo que no se puede deshacer se pregunta antes. */
 	private enum Pregunta {
-		ABRIR, SOLTAR
+		ABRIR, SOLTAR, ELIMINAR
 	}
 
 	private final Grave tumba;
@@ -67,8 +69,32 @@ public final class MenuTumba extends Botonera {
 		if (traer || modificar && !junto) {
 			return false;
 		}
-		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuTumba(id, inventario, j, tumba, junto && tumba.canTakeFrom(j)), Component.empty()), estado(j, tumba));
+		mostrar(j, new Apertura(j, tumba, junto && tumba.canTakeFrom(j)), estado(j, tumba));
 		return true;
+	}
+
+	/** Minecraft crea el menú antes de pedir su título: así sale con el dibujo desde el principio, sin que asome antes un cofre. */
+	private static final class Apertura implements MenuProvider {
+		private final ServerPlayer j;
+		private final Grave tumba;
+		private final boolean cerca;
+		private MenuTumba menu;
+
+		Apertura(ServerPlayer j, Grave tumba, boolean cerca) {
+			this.j = j;
+			this.tumba = tumba;
+			this.cerca = cerca;
+		}
+
+		@Override
+		public AbstractContainerMenu createMenu(int id, Inventory inventario, Player quien) {
+			return this.menu = new MenuTumba(id, inventario, this.j, this.tumba, this.cerca);
+		}
+
+		@Override
+		public Component getDisplayName() {
+			return this.menu == null ? Component.empty() : this.menu.titulo(estado(this.j, this.tumba));
+		}
 	}
 
 	private static GlobalPos sitio(Grave tumba) {
@@ -92,7 +118,7 @@ public final class MenuTumba extends Botonera {
 		if (!tumba.isTimeProtected()) {
 			return "Protegida";
 		}
-		long quedan = tumba.getTimeLeft(eu.pb4.graves.grave.GraveManager.INSTANCE.getProtectionTime(), eu.pb4.graves.config.ConfigManager.getConfig().protection.useRealTime);
+		long quedan = MuertesSeguidas.segundos(tumba);
 		return quedan < 60 ? "Queda menos de 1 min" : "Protegida " + quedan / 60 + " min más";
 	}
 
@@ -143,13 +169,13 @@ public final class MenuTumba extends Botonera {
 		return Math.max(1, (this.sueltos + POR_PAGINA - 1) / POR_PAGINA);
 	}
 
-	/** Dejarla abierta a todos solo lo decide su dueño. */
+	/** Dejarla abierta a todos, y eliminarla de lejos, solo lo decide su dueño. */
 	private boolean ofrece(Pregunta p) {
-		return this.cerca && (p == Pregunta.ABRIR ? this.tumba.isProtected() && this.tumba.isOwner(this.jugador) : !this.tumba.isProtected());
-	}
-
-	private boolean viaja() {
-		return !this.cerca && this.tumba.isOwner(this.jugador) && Viajes.puedeTumba(this.jugador, sitio(this.tumba));
+		return switch (p) {
+			case ABRIR -> this.tumba.isProtected() && this.tumba.isOwner(this.jugador);
+			case SOLTAR -> this.cerca && !this.tumba.isProtected();
+			case ELIMINAR -> !this.cerca && this.tumba.isOwner(this.jugador);
+		};
 	}
 
 	@Override
@@ -204,10 +230,17 @@ public final class MenuTumba extends Botonera {
 			this.boton(PIE + 5, 4, 1, i, x -> this.cambiar(otra), 98.6, 109, 72.4, 14.6);
 			return;
 		}
-		boolean viaja = this.viaja();
-		this.nota(PIE, viaja ? 6 : 9, icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y tócala para recoger tus cosas"));
-		if (viaja) {
-			this.boton(PIE + 6, 3, 1, icono(Items.ENDER_PEARL, "&fViajar cerca", "&7Un viaje por cada muerte", "&7Llegarás a unos pasos de la tumba"), x -> this.irse(Viajes::tumba), 115.4, 109, 55.6, 14.6);
+		boolean suya = this.ofrece(Pregunta.ELIMINAR);
+		this.nota(suya ? 0 : PIE, suya ? 2 : 9, icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y tócala para recoger tus cosas"));
+		if (!suya) {
+			return;
+		}
+		ItemStack eliminar = icono(Items.TNT, "&fEliminar la tumba", "&7Tus objetos quedan en el suelo, donde está");
+		if (this.ofrece(Pregunta.ABRIR)) {
+			this.boton(PIE, 5, 1, icono(Items.IRON_DOOR, "&fDejar que otros la abran", "&7Cualquiera podrá llevarse lo que hay dentro"), x -> this.cambiar(Pregunta.ABRIR), 5, 109, 91, 14.6);
+			this.boton(PIE + 5, 4, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 98.6, 109, 72.4, 14.6);
+		} else {
+			this.boton(PIE, 9, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 5, 109, 166, 14.6);
 		}
 	}
 
@@ -235,14 +268,15 @@ public final class MenuTumba extends Botonera {
 	}
 
 	private void preguntar() {
-		boolean abrir = this.pregunta == Pregunta.ABRIR;
+		boolean abrir = this.pregunta == Pregunta.ABRIR, eliminar = this.pregunta == Pregunta.ELIMINAR;
 		if (!this.dibujado) {
 			this.getContainer().setItem(22, abrir
 				? icono(Items.IRON_DOOR, "&f¿Dejar que otros la abran?", "&7Cualquier jugador podrá abrir tu tumba", "&7y llevarse lo que hay dentro.", "&cNo se puede deshacer.")
+				: eliminar ? icono(Items.TNT, "&f¿Eliminar la tumba?", "&7Tus objetos quedan en el suelo, donde está.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos.")
 				: icono(Items.HOPPER, "&f¿Soltarlo todo al suelo?", "&7La tumba se rompe y los objetos caen a su lado.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos."));
 		}
-		this.boton(PIE, 4, 1, icono(Items.BARRIER, abrir ? "&cSí, dejar que la abran" : "&cSí, soltarlo todo"), x -> this.confirmar(), 5, 109, 73.4, 14.6);
-		this.boton(PIE + 4, 5, 1, icono(Items.SHIELD, abrir ? "&fNo, mantenerla protegida" : "&fNo, dejarlo dentro"), x -> this.cambiar(null), 81.4, 109, 89.6, 14.6);
+		this.boton(PIE, 4, 1, icono(Items.BARRIER, abrir ? "&cSí, dejar que la abran" : eliminar ? "&cSí, eliminarla" : "&cSí, soltarlo todo"), x -> this.confirmar(), 5, 109, 73.4, 14.6);
+		this.boton(PIE + 4, 5, 1, icono(Items.SHIELD, abrir ? "&fNo, mantenerla protegida" : eliminar ? "&fNo, conservarla" : "&fNo, dejarlo dentro"), x -> this.cambiar(null), 81.4, 109, 89.6, 14.6);
 	}
 
 	@Override
@@ -267,7 +301,7 @@ public final class MenuTumba extends Botonera {
 	private void confirmar() {
 		Pregunta p = this.pregunta;
 		this.pregunta = null;
-		if (!this.puede()) {
+		if (this.tumba.isRemoved() || this.cerca && !this.puede()) {
 			this.cerrar();
 		} else if (!this.ofrece(p)) {
 			this.refrescar();
@@ -301,6 +335,14 @@ public final class MenuTumba extends Botonera {
 		}
 		int antes = this.llenos().size();
 		this.tumba.quickEquip(this.jugador);
+		if (!this.tumba.isRemoved() && !this.llenos().isEmpty()) {
+			// La brújula ocupa el sitio de algo que llevaba: deja su hueco y vuelve si queda alguno.
+			ItemStack brujula = MuertesSeguidas.quitarBrujula(this.jugador);
+			if (!brujula.isEmpty()) {
+				this.tumba.quickEquip(this.jugador);
+				this.jugador.getInventory().add(brujula);
+			}
+		}
 		this.trasRecoger(this.tumba.isRemoved() || this.llenos().size() < antes, true);
 	}
 
@@ -334,7 +376,7 @@ public final class MenuTumba extends Botonera {
 
 	/** Lo que hace que haya que volver a dibujarlo. */
 	private String firma() {
-		return estado(this.jugador, this.tumba) + this.viaja();
+		return estado(this.jugador, this.tumba);
 	}
 
 	@Override
@@ -363,7 +405,7 @@ public final class MenuTumba extends Botonera {
 			}
 		}
 		if (this.pregunta != null) {
-			return t.append(LAMINA.pieza(arte(this.pregunta == Pregunta.ABRIR ? "pregunta_abrir" : "pregunta_soltar")));
+			return t.append(LAMINA.pieza(arte("pregunta_" + this.pregunta.name().toLowerCase(Locale.ROOT))));
 		}
 		int experiencia = this.tumba.getXp();
 		if (this.paginas() > 1) {
@@ -374,9 +416,12 @@ public final class MenuTumba extends Botonera {
 		if (this.cerca) {
 			return t.append(LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "recoger_abrir" : this.ofrece(Pregunta.SOLTAR) ? "recoger_soltar" : "recoger")));
 		}
-		boolean viaja = this.viaja();
-		String guia = donde(this.jugador, this.tumba) + " · " + (viaja ? coordenadas(this.tumba) : "sigue la brújula hasta " + coordenadas(this.tumba));
-		return t.append(LAMINA.pieza(arte(viaja ? "viajar" : "lejos"))).append(LAMINA.centrar("tumba_pie", 6.8, viaja ? 58.7 : 88, guia, SUAVE));
+		String donde = donde(this.jugador, this.tumba) + " · ";
+		if (!this.ofrece(Pregunta.ELIMINAR)) {
+			return t.append(LAMINA.pieza(arte("lejos"))).append(LAMINA.centrar("tumba_pie", 6.8, 88, donde + "sigue la brújula hasta " + coordenadas(this.tumba), SUAVE));
+		}
+		String guia = donde + coordenadas(this.tumba);
+		return t.append(LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_abrir" : "lejos_eliminar"))).append(LAMINA.escribir("tumba_donde", 6.2, 169 - LAMINA.ancho(guia, 6.2), guia, SALUDO));
 	}
 
 	private static String arte(String clave) {
