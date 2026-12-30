@@ -91,7 +91,7 @@ public final class Cuentas {
 			Ventanas.abrir(
 				j, "&lUnir con Java", true, DialogAction.CLOSE,
 				List.of(Ventanas.texto("&fUsa en Bedrock la partida que tienes en Java.\n\n&f1. Entra desde Java y escribe &e/vincular&f.\n2. Escribe aquí el código que recibas.")), List.of(Ventanas.campo("codigo", "Código de 6 cifras", 16)),
-				List.of(Ventanas.boton("&a&lContinuar", null, 220, Ventanas.plantilla("vincular $(codigo)"))), Ventanas.boton("Cerrar", null, 100, null), 1
+				List.of(Ventanas.principal(Ventanas.boton("&a&lContinuar", null, 220, Ventanas.plantilla("vincular $(codigo)")))), Ventanas.boton("Cerrar", null, 100, null), 1
 			);
 		} else {
 			String c = nuevo(j);
@@ -156,7 +156,7 @@ public final class Cuentas {
 						+ " no se suma. &fQuedará guardado, pero no podrás usarlo mientras las cuentas estén unidas. Si quieres conservar algo, dáselo antes a " + c.nombre + "."
 				)), List.of(),
 				List.of(
-					Ventanas.boton("&a&lUnir las cuentas", null, 220, Ventanas.orden("/vincular " + escrito + " confirmar")), Ventanas.boton("Ahora no", null, 220, null)
+					Ventanas.principal(Ventanas.boton("&a&lUnir las cuentas", null, 220, Ventanas.orden("/vincular " + escrito + " confirmar"))), Ventanas.boton("Ahora no", null, 220, null)
 				), null, 1
 			);
 			return;
