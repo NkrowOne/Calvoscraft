@@ -127,7 +127,8 @@ public final class Carga {
 			SOBRAN.clear();
 		});
 		UseBlockCallback.EVENT.register((j, nivel, mano, golpe) -> {
-			if (!(j instanceof ServerPlayer sp) || !protege(nivel, golpe.getBlockPos()) || Proteccion.libre(j)) {
+			// Lo que no es del globo, como la tumba de quien cae a su lado, se usa como siempre.
+			if (!(j instanceof ServerPlayer sp) || !protege(nivel, golpe.getBlockPos()) || !dibujo.containsKey(golpe.getBlockPos().subtract(sitio)) || Proteccion.libre(j)) {
 				return InteractionResult.PASS;
 			}
 			boolean pasa = golpe.getBlockPos().equals(sitio.above()) && tocar(sp, mano);
