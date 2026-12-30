@@ -488,7 +488,7 @@ public final class Ventanas {
 		Plano.Tamano falta = Parcelas.siguiente(j.getUUID());
 		List<ActionButton> botones = new ArrayList<>(), otras = new ArrayList<>();
 		List<ActionButton> mias = Parcelas.de(j.getUUID()).stream()
-			.map(p -> boton("grass_block", "&aIr a la " + p.tamano().nombre, "&7Parcela " + p.id() + ", de " + p.lado() + "×" + p.lado(), 230, orden("/parcela visitar " + p.id()))).toList();
+			.map(p -> boton("grass_block", "&aParcela " + p.id() + " &7· " + p.tamano().nombre, "&7Ir a ella. Mide " + p.lado() + "×" + p.lado(), 230, orden("/parcela visitar " + p.id()))).toList();
 		List<DialogBody> cuerpo = new ArrayList<>();
 		if (falta != null) {
 			int tengo = Parcelas.cuenta(j.getUUID()).monedas;
@@ -512,7 +512,7 @@ public final class Ventanas {
 		if (mias.isEmpty()) {
 			botones.addAll(otras);
 		} else {
-			botones.addAll(grupo("Tus parcelas", mias));
+			botones.addAll(grupo("Ir a tus parcelas", mias));
 			botones.addAll(grupo("Más opciones", otras));
 		}
 		abrir(j, "&lMis parcelas", true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), 1);
@@ -527,8 +527,7 @@ public final class Ventanas {
 		}
 		List<ActionButton> botones = new ArrayList<>();
 		Plano.PARCELAS.stream().filter(p -> p.tamano() == t && Parcelas.libre(p)).sorted(Comparator.comparingDouble(p -> p.umbral().distSqr(Plano.SPAWN))).limit(12).forEach(p -> {
-			int pasos = (int) Math.sqrt(p.umbral().distSqr(Plano.SPAWN));
-			botones.add(boton("&fNº " + p.id() + " &7· a " + pasos + " m", "&7Visitar esta parcela", 110, orden("/parcela visitar " + p.id())));
+			botones.add(boton("&fNº " + p.id() + " &7· a " + Vecindad.plaza(p) + " m", "&7" + Inmobiliaria.Zona.de(p).nombre + ". " + Vecindad.de(p, j.getUUID()).frase(), 110, orden("/parcela visitar " + p.id())));
 		});
 		abrir(
 			j, "&lElegir parcela " + t.nombre, true, DialogAction.CLOSE,
@@ -595,7 +594,13 @@ public final class Ventanas {
 		if (Concurso.laureadas().contains(p.id())) {
 			que += "\n&6Obra de la semana&f. Tema: " + Concurso.temaUltimo() + ".";
 		}
-		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(datos.toArray(Cifra[]::new))));
+		Vecindad v = Vecindad.de(p, j.getUUID());
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(datos.toArray(Cifra[]::new)), cifras(
+			new Cifra("Barrio", Inmobiliaria.Zona.de(p).nombre.substring("Barrio ".length())), new Cifra("Zona", v.zona()), new Cifra("A la plaza", Vecindad.plaza(p) + " m")
+		)));
+		if (t == null || t.venta > 0 && !t.dueno.equals(j.getUUID())) {
+			cuerpo.add(texto(v.detalle()));
+		}
 		if (ahorro != null) {
 			cuerpo.add(ahorro);
 		}

@@ -82,6 +82,9 @@ final class VentanaDibujada {
 		}
 	}
 
+	/** Lo que mide el botón de salir cuando va en la fila de los demás, y la fila más ancha que cabe. */
+	private static final int SALIDA = 80, MAYOR = 384;
+
 	/** null si lleva algo que no sabemos dibujar. */
 	private static Dialog dibujar(Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas) {
 		JsonArray bases = LAMINA.datos.getAsJsonArray("bases");
@@ -112,7 +115,11 @@ final class VentanaDibujada {
 		}
 		columnas = Math.min(columnas, Math.max(1, todos.size() + (salida == null ? 0 : 1)));
 		int suyo = todos.stream().mapToInt(b -> b.button().width()).max().orElse(150);
-		if (salida != null) {
+		if (salida != null && columnas > 1 && temas.isEmpty() && discretos == 0 && todos.size() == columnas && columnas * (suyo + 2) + SALIDA <= MAYOR) {
+			// Cabe todo en una fila: sola en la de abajo quedaría a un lado.
+			todos.add(ancho(salida, SALIDA));
+			columnas++;
+		} else if (salida != null) {
 			// La última de su fila, y del ancho de las demás si van varias.
 			while (columnas > 1 && todos.size() % columnas != columnas - 1) {
 				todos.add(invisible());

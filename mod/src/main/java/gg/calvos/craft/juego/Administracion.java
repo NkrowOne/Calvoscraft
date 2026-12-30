@@ -801,9 +801,9 @@ final class Administracion {
 		botones.add(construye ? boton("shield", "Dejar de construir", "&7Vuelve a proteger la ciudad", ANCHO, orden("/construir"))
 			: boton("bricks", "Construir libremente", "&7En cualquier lugar, también en la ciudad", ANCHO, orden("/construir")));
 		botones.addAll(Ventanas.grupo("Cambiar de modo", modos));
-		botones.addAll(Ventanas.grupo("Los demás", List.of(
-			boton("glass", "Dejan de verte", "&7Te haces invisible", ANCHO, orden("/vanish on")),
-			deJugador(j.getGameProfile().name(), "Vuelven a verte", "&7Te haces visible", ANCHO, orden("/vanish off"))
+		botones.addAll(Ventanas.grupo("Visibilidad", List.of(
+			boton("glass", "Hacerme invisible", "&7Los demás dejan de verte", ANCHO, orden("/vanish on")),
+			boton("player_head", "Hacerme visible", "&7Los demás vuelven a verte", ANCHO, orden("/vanish off"))
 		)));
 		ventana(
 			j, "Mi modo", cuerpo(null, cifras(
