@@ -5,9 +5,14 @@
 
 El escudo va apoyado en el atril y mira al norte. La versión de Bedrock sale de este mismo modelo, con generar_bedrock.py.
 """
+import json
 import math
 
-from modelador import Modelo, azar, liso, mezcla, por
+import numpy as np
+from PIL import Image
+
+from modelador import RES, Modelo, azar, liso, mezcla, por
+from retrato_ivy import Foto
 
 PIZARRA, PIZARRA2 = (74, 76, 86), (54, 56, 66)
 COBRE, COBRE2 = (214, 122, 84), (158, 80, 54)
@@ -179,6 +184,42 @@ def ballesta():
     return m
 
 
+def pirata():
+    """El aparato para piratear una base: una caja con antena y los cuatro colores de la prueba. Solo se usa para su icono."""
+    m = Modelo("pirata", (0, 0, 0), detalle=2)
+    m.caja(-5, 0, -1.6, 5, 14, 1.6, liso(PIZARRA2, 0.06))
+    m.caja(-5.5, 0, -1.9, 5.5, 1.4, 1.9, metal(COBRE, COBRE2))
+    m.caja(-5.5, 12.6, -1.9, 5.5, 14, 1.9, metal(COBRE, COBRE2))
+    m.caja(-3.8, 7.4, -2, 3.8, 11.6, -1.5, (18, 40, 34))
+    for x, alto in ((-3, 1.2), (-1.4, 2.6), (0.2, 1.8), (1.8, 3)):
+        m.caja(x, 8, -2.2, x + 1, 8 + alto, -1.9, (96, 230, 150), luz=8)
+    for x, y, c in ((-3.8, 4.7, (232, 74, 68)), (0.4, 4.7, (108, 194, 84)), (-3.8, 2, (72, 122, 232)), (0.4, 2, (250, 204, 84))):
+        m.caja(x, y, -2.5, x + 3.4, y + 2.2, -1.5, c)
+    m.caja(2.6, 14, -0.5, 3.6, 19, 0.5, metal(HIERRO, HIERRO2))
+    m.caja(2.1, 19, -1, 4.1, 21, 1, (232, 74, 68), luz=10)
+    return m
+
+
+def icono(nombre, *piezas):
+    """El dibujo para la armería: los modelos ya escritos, fotografiados. El suelo de cada uno está en su centro."""
+    f = Foto(256, 38, -99, math.radians(32), -math.radians(20))
+    for pieza, alto in piezas:
+        f.modelo(f"base/{pieza}", np.array([0, alto, 0.0]))
+    im = f.revelar()
+    im = im.crop(im.getbbox())
+    lienzo = Image.new("RGBA", (max(im.size),) * 2)
+    lienzo.paste(im, ((lienzo.width - im.width) // 2, (lienzo.height - im.height) // 2))
+    lienzo.resize((64, 64), Image.Resampling.LANCZOS).save(RES / f"textures/item/base/{nombre}.png")
+    (RES / f"models/item/base/{nombre}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"calvoscraft:item/base/{nombre}"}}))
+    (RES / f"items/base/{nombre}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"calvoscraft:item/base/{nombre}"}}))
+
+
 if __name__ == "__main__":
     for pieza in (atril(), torreta(), ballesta()):
         print(pieza.nombre, *pieza.escribir("base"))
+    icono("icono_atril", ("atril", 0))
+    icono("icono_torreta", ("torreta", 0), ("ballesta", 14))
+    pirata().escribir("base")
+    icono("icono_pirata", ("pirata", 0))
+    for sobra in ("textures/item/base/pirata.png", "models/item/base/pirata.json", "items/base/pirata.json"):
+        (RES / sobra).unlink()

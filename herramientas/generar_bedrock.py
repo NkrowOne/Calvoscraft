@@ -765,7 +765,7 @@ OTRAS = ("kraken", "dragon", "golem")
 
 def obras():
     modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
-    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
+    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/torreta", 1), ("base/ballesta", 1), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
@@ -800,6 +800,9 @@ def obras():
             menor, mayor = ([g(c["origin"][i] + (c["size"][i] if g is max else 0) for c in todos) for i in range(3)] for g in (min, max))
             guardar(BEDROCK / f"textures/calvoscraft/{n}.png", miniatura(forma, imagen, [(p + q) / 2 for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor)), 96))
             iconos[f"calvoscraft:{clave}"] = f"calvoscraft/{n}"
+    for n in ("atril", "torreta", "pirata"):
+        guardar(BEDROCK / f"textures/calvoscraft/base_{n}.png", Image.open(RES / f"textures/item/base/icono_{n}.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
+        iconos[f"calvoscraft:base/icono_{n}"] = f"calvoscraft/base_{n}"
     guardar(DATOS / "iconos_obras.json", iconos)
     guardar(BEDROCK / "models/entity/obra.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
     # Son cientos de miles de láminas: sin los «.0» el móvil lee una quinta parte menos.

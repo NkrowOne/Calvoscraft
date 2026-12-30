@@ -43,7 +43,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.ArmorStandItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BoatItem;
@@ -99,6 +100,21 @@ public final class Proteccion {
 		return ciudad(e.level(), e.getBlockX(), e.getBlockZ());
 	}
 
+	/** La ciudad y las bases protegidas. */
+	public static boolean guardada(Level nivel, int x, int z) {
+		return ciudad(nivel, x, z) || Bases.hay(nivel, x, z);
+	}
+
+	public static boolean guardada(Entity e) {
+		return guardada(e.level(), e.getBlockX(), e.getBlockZ());
+	}
+
+	/** Los endermen alcanzan bloques a dos pasos. */
+	public static boolean juntoABase(Entity e) {
+		int x = e.getBlockX(), z = e.getBlockZ();
+		return Bases.hay(e.level(), x - 3, z - 3) || Bases.hay(e.level(), x + 3, z - 3) || Bases.hay(e.level(), x - 3, z + 3) || Bases.hay(e.level(), x + 3, z + 3);
+	}
+
 	/** Al tocar con el dedo, o con una espada en la mano, Bedrock dice que se golpea: con lo que atiende, vale lo mismo que usarlo. */
 	private static boolean golpea(Player j) {
 		return j instanceof ServerPlayer sp && Bedrock.es(sp) && !sp.isShiftKeyDown() && !Formularios.ocupado(sp);
@@ -119,7 +135,8 @@ public final class Proteccion {
 			return libre(j);
 		}
 		if (!ciudad(nivel, x, z) || libre(j)) {
-			return true;
+			Bases.Base b = Bases.en(nivel, x, z);
+			return b == null || Bases.permite(b, j) || libre(j);
 		}
 		int zona = Plano.zona(x, z);
 		return Obra.activa(j) && Obra.suya(j, zona);
@@ -134,9 +151,9 @@ public final class Proteccion {
 		return Plano.MURALLA + FRANJA - Plano.radio(p.getX(), p.getZ());
 	}
 
-	/** La ciudad, la franja que la rodea, los escenarios de los juegos y el globo de carga. */
+	/** La ciudad, la franja que la rodea, las bases protegidas, los escenarios de los juegos y el globo de carga. */
 	public static boolean aPruebaDeBombas(Level nivel, BlockPos p) {
-		return nivel.dimension() == Juegos.MUNDO || nivel.dimension() == Level.OVERWORLD && faltan(p) > 0 || Carga.protege(nivel, p);
+		return nivel.dimension() == Juegos.MUNDO || nivel.dimension() == Level.OVERWORLD && faltan(p) > 0 || Bases.hay(nivel, p.getX(), p.getZ()) || Carga.protege(nivel, p);
 	}
 
 	/** Al ir a colocar algo. @return si está en la franja, y ya se lo ha dicho */
@@ -179,7 +196,11 @@ public final class Proteccion {
 
 	/** Lo que se puede quitar en la franja: tumbas y fuego. */
 	private static boolean deTodos(BlockState b) {
-		return b.is(BlockTags.FIRE) || BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("universal_graves");
+		return b.is(BlockTags.FIRE) || tumba(b);
+	}
+
+	private static boolean tumba(BlockState b) {
+		return BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("universal_graves");
 	}
 
 	/** Herramientas que cambian un bloque sin romperlo: descortezan, labran, hacen caminos o prenden fuego. */
@@ -218,11 +239,22 @@ public final class Proteccion {
 	 */
 	public static boolean puedeGolpear(Player j, Entity e) {
 		if (!ciudad(e) || libre(j)) {
-			return true;
+			Bases.Base b = Bases.en(e);
+			return b == null || Bases.permite(b, j) || libre(j) || salvaje(e) || suyo(j, e);
 		}
 		int zona = Plano.zona(e.getBlockX(), e.getBlockZ());
 		boolean suya = zona > 0 && Parcelas.puede(zona, j.getUUID());
 		return e instanceof Mob ? suya : Obra.deFuera(e) ? suya && !Obra.activa(j) : puede(j, e.level(), e.blockPosition());
+	}
+
+	/** Un monstruo que no es de nadie. */
+	private static boolean salvaje(Entity e) {
+		return e instanceof Enemy && !e.hasCustomName();
+	}
+
+	/** Su mascota o su montura. */
+	private static boolean suyo(Player j, Entity e) {
+		return e instanceof OwnableEntity o && o.getOwner() == j;
 	}
 
 	/** Las lanzas empujan y desmontan aunque no hagan daño. */
@@ -242,19 +274,29 @@ public final class Proteccion {
 	/** Criaturas y proyectiles: los de un jugador pueden lo que él; los demás, solo dentro de su misma parcela y sin ser monstruos. */
 	public static boolean puedeRomper(Entity quien, Level nivel, BlockPos p) {
 		if (!ciudad(nivel, p.getX(), p.getZ())) {
-			return !Carga.protege(nivel, p) || quien instanceof Player j && libre(j);
+			if (Carga.protege(nivel, p) && !(quien instanceof Player j && libre(j))) {
+				return false;
+			}
+			if (!Bases.hay(nivel, p.getX(), p.getZ())) {
+				return true;
+			}
 		}
 		Entity autor = quien instanceof Projectile proyectil && proyectil.getOwner() != null ? proyectil.getOwner() : quien;
 		if (autor instanceof Player j) {
 			return puede(j, nivel, p);
 		}
-		int zona = Plano.zona(p.getX(), p.getZ());
-		return zona > 0 && zona == Plano.zona(autor.getBlockX(), autor.getBlockZ()) && !(autor instanceof Enemy) && !(autor instanceof Projectile);
+		int zona = Bases.zona(nivel, p.getX(), p.getZ());
+		return (zona > 0 || zona < -1) && zona == Bases.zona(nivel, autor.getBlockX(), autor.getBlockZ()) && !(autor instanceof Enemy) && !(autor instanceof Projectile);
 	}
 
 	/** Solo al ir a colocar algo. */
 	private static void avisar(Player j, BlockPos p) {
 		if (!(j instanceof ServerPlayer sp)) {
+			return;
+		}
+		Bases.Base b = Bases.en(j.level(), p.getX(), p.getZ());
+		if (b != null) {
+			Torretas.aviso(sp, b);
 			return;
 		}
 		int zona = Plano.zona(p.getX(), p.getZ());
@@ -287,10 +329,21 @@ public final class Proteccion {
 
 	public static void registrar() {
 		PlayerBlockBreakEvents.BEFORE.register((nivel, j, pos, estado, be) -> {
-			boolean ok = puede(j, nivel, pos) && !(Obra.activa(j) && Obra.cimientos(nivel, pos));
+			if (PiezaBase.es(estado)) {
+				return false; // Se retira desde su menú.
+			}
+			boolean ok = (puede(j, nivel, pos) || tumba(estado) && Bases.hay(nivel, pos.getX(), pos.getZ())) && !(Obra.activa(j) && Obra.cimientos(nivel, pos));
 			return ok && (deTodos(estado) || !enFranja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
+			if (j instanceof ServerPlayer sp && (PiezaBase.es(nivel.getBlockState(pos)) || PiezaBase.eligiendo(sp))) {
+				if (golpea(sp)) {
+					PiezaBase.usar(sp, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), cara, pos, false));
+				} else {
+					PiezaBase.cancelar(sp);
+				}
+				return InteractionResult.FAIL;
+			}
 			if (j instanceof ServerPlayer sp && Miniaturas.cancelar(sp)) {
 				return InteractionResult.FAIL;
 			}
@@ -301,6 +354,9 @@ public final class Proteccion {
 				UseBlockCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), cara, pos, false));
 				return InteractionResult.FAIL;
 			}
+			if (tumba(nivel.getBlockState(pos)) && Bases.hay(nivel, pos.getX(), pos.getZ())) {
+				return InteractionResult.PASS;
+			}
 			return puede(j, nivel, pos) && (deTodos(nivel.getBlockState(pos)) || !enFranja(j, pos)) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		UseBlockCallback.EVENT.register((j, nivel, mano, golpe) -> {
@@ -310,7 +366,7 @@ public final class Proteccion {
 			if (sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
 			}
-			if (j instanceof ServerPlayer sp && Miniaturas.usar(sp, mano, golpe)) {
+			if (j instanceof ServerPlayer sp && (PiezaBase.usar(sp, mano, golpe) || Miniaturas.usar(sp, mano, golpe))) {
 				reenviar(j);
 				return InteractionResult.SUCCESS;
 			}
@@ -348,6 +404,13 @@ public final class Proteccion {
 				reenviar(j);
 				return InteractionResult.FAIL;
 			}
+			boolean base = Bases.hay(nivel, pos.getX(), pos.getZ());
+			if (base && tumba(tocado)) {
+				return InteractionResult.PASS; // Cada uno recoge la suya, muera donde muera.
+			}
+			if (base && Pirateo.usar((ServerPlayer) j, mano, golpe) instanceof InteractionResult hecho) {
+				return hecho;
+			}
 			boolean dentro = puede(j, nivel, pos);
 			if (!dentro && guarda(nivel.getBlockState(pos)) && Parcelas.puede(Plano.zona(pos.getX(), pos.getZ()), j.getUUID())) {
 				((ServerPlayer) j).sendSystemMessage(Texto.de("&fEste cofre es decorativo. Usa el baúl de la ciudad: &e/baul"), true);
@@ -360,7 +423,7 @@ public final class Proteccion {
 			}
 			ItemStack enMano = j.getItemInHand(mano);
 			boolean soloAbrir = enMano.isEmpty() || !j.isShiftKeyDown();
-			if (soloAbrir && deVisita(nivel.getBlockState(pos))) {
+			if (soloAbrir && !(base && !dentro) && deVisita(nivel.getBlockState(pos))) {
 				if (enMano.isEmpty()) {
 					return InteractionResult.PASS;
 				}
@@ -376,7 +439,7 @@ public final class Proteccion {
 				// Comer mirando al suelo de la ciudad.
 				return mano == InteractionHand.MAIN_HAND ? comer(j, nivel, mano) : InteractionResult.FAIL;
 			}
-			if (coloca(enMano)) {
+			if (coloca(enMano) || base && !dentro) {
 				avisar(j, dentro ? vecino : pos);
 			}
 			reenviar(j);
@@ -461,6 +524,9 @@ public final class Proteccion {
 				if (zona > 0 && Parcelas.puede(zona, j.getUUID())) {
 					return InteractionResult.PASS;
 				}
+			}
+			if (Bases.hay(nivel, e.getBlockX(), e.getBlockZ()) && (suyo(j, e) || e instanceof AbstractBoat && !(e instanceof ContainerEntity))) {
+				return InteractionResult.PASS; // Quien pasa por una base sale con su caballo o en su barca.
 			}
 			return puede(j, nivel, e.blockPosition()) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
@@ -554,6 +620,10 @@ public final class Proteccion {
 			return !victimaDentro;
 		}
 		if (!victimaDentro) {
+			if (Bases.hay(victima.level(), victima.getBlockX(), victima.getBlockZ()) && !salvaje(victima)) {
+				Entity causa = autor instanceof OwnableEntity mascota && mascota.getOwner() instanceof Player amo ? amo : autor;
+				return !fuente.is(DamageTypeTags.IS_EXPLOSION) && !(causa instanceof Player j && !puedeGolpear(j, victima));
+			}
 			return true;
 		}
 		// Lo que hace un lobo o un gato es cosa de su dueño.

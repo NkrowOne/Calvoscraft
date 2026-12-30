@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.ciudad.Plano;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -15,7 +14,7 @@ public final class Crecer {
 	}
 
 	public static void desde(Level nivel, BlockPos p) {
-		zona = !nivel.isClientSide() && nivel.dimension() == Level.OVERWORLD ? Plano.zona(p.getX(), p.getZ()) : LIBRE;
+		zona = !nivel.isClientSide() && nivel.dimension() == Level.OVERWORLD ? Bases.zona(nivel, p.getX(), p.getZ()) : LIBRE;
 	}
 
 	public static void fin() {
@@ -34,6 +33,6 @@ public final class Crecer {
 
 	/** Si este bloque lo pone algo que ha crecido en otra zona. */
 	public static boolean seSale(Level nivel, BlockPos p) {
-		return zona != LIBRE && nivel.dimension() == Level.OVERWORLD && Plano.zona(p.getX(), p.getZ()) != zona;
+		return zona != LIBRE && nivel.dimension() == Level.OVERWORLD && Bases.zona(nivel, p.getX(), p.getZ()) != zona;
 	}
 }

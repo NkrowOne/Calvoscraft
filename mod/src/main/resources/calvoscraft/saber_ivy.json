@@ -515,11 +515,23 @@
 
 {"id": "cofres", "tema": "los cofres de tu parcela",
  "preguntas": ["no puedo abrir un cofre", "los cofres de mi parcela no se abren", "me pueden robar los cofres", "pueden robarme en mi parcela", "está protegida mi parcela", "me pueden destrozar la casa", "protección contra griefers"],
- "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Lo que consigas en supervivencia guárdalo en \"/baul\". En el mundo salvaje no hay protección."},
+ "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Lo que consigas en supervivencia guárdalo en \"/baul\". En el mundo salvaje, protege tu base con \"/base\"."},
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
- "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y construye a más de 64 bloques de la muralla. Guarda el lugar con \"/casa guardar\". Allí no hay protección: escóndela bien."},
+ "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con \"/base\": el primer atril con escudo es gratis."},
+
+{"id": "proteger_base", "tema": "proteger tu base",
+ "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
+ "respuesta": "Escribe \"/base\" en el sitio de tu base y coloca un atril con escudo. Protege 48 × 48 bloques: solo tú y tus amigos podréis construir y abrir cofres. El primero es gratis y los siguientes, hasta tres, cuestan 1000 monedas."},
+
+{"id": "torretas", "tema": "las torretas",
+ "preguntas": ["cómo pongo una torreta", "para qué sirven las torretas", "la torreta no dispara", "cargar flechas en la torreta", "cuánto cuesta una torreta", "defender mi base con torretas", "la torreta dispara a mis amigos", "cuántas torretas puedo poner"],
+ "respuesta": "Disparan a los monstruos y a los intrusos de tu base protegida, nunca a tus amigos. Colócalas con \"/base\" por 400 monedas cada una, hasta cuatro, y cárgalas haciendo clic en ellas con flechas en la mano."},
+
+{"id": "piratear", "tema": "piratear la base de otro jugador",
+ "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "me han pirateado la base", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
+ "respuesta": "Compra un aparato pirata en la armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si repites a tiempo tres series de colores, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
 
 {"id": "amigos", "tema": "añadir a un amigo a tus parcelas",
  "preguntas": ["cómo añado a un amigo", "construir con un amigo", "dar permiso a alguien en mi parcela", "que mi amigo construya en mi parcela", "cómo invito a alguien a mi parcela", "compartir la parcela", "jugar con amigos", "añadir a alguien"],

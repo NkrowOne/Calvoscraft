@@ -26,6 +26,7 @@ final class Titulos {
 			case MenuConcurso.TITULO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
 			case "Gestos" -> "gestos";
+			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "¿Retirar el atril?", "Piratear" -> "base";
 			case "Clasificación" -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
@@ -46,6 +47,7 @@ final class Titulos {
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
 				: t.startsWith("¿Eliminar «") ? "musica"
+				: t.startsWith("Base de ") ? "base"
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"
 				: t.startsWith("Contraseña de ") || t.startsWith("¿Cambiar la contraseña") ? "candado"
 				: t.startsWith("Sanciones a ") || t.startsWith("¿Bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"

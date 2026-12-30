@@ -10,6 +10,7 @@ import gg.calvos.craft.ciudad.Tumbas;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
+import gg.calvos.craft.juego.Bases;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
@@ -41,6 +42,7 @@ import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
+import gg.calvos.craft.juego.PiezaBase;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Proteccion;
@@ -120,6 +122,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Entradas.registrar();
 		Estatua.registrar();
 		Miniaturas.registrar();
+		Bases.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
 		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
@@ -155,6 +158,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Cuentas.cargar();
 			Administradores.cargar(s);
 			Existencias.cargar(s);
+			Bases.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
@@ -166,6 +170,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Reinicio.recoger();
 			Noria.desmontarTodos(s.overworld());
 			Calvomatica.cerrar(null);
+			Bases.guardar();
 			Vaciado.terminar(s.overworld());
 			Discord.ivy("🔧 El servidor se apaga");
 		});
@@ -189,6 +194,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Concurso.tick(s);
 			Caza.tick(s);
 			Miniaturas.tick(s);
+			Bases.tick(s);
 			Monumento.tick(s);
 			Recompensas.tick(s);
 			Portales.tick(s);
@@ -210,6 +216,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Juegos::recuperar);
 		ServerPlayerEvents.JOIN.register(Obra::deshacer);
 		ServerPlayerEvents.JOIN.register(Administradores::entrar);
+		ServerPlayerEvents.JOIN.register(Bases::visto);
 		ServerPlayerEvents.JOIN.register(TituloVisible::entrar);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
@@ -219,6 +226,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Mercado.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
+			PiezaBase.salir(j.getUUID());
+			Bases.visto(j);
 			Recompensas.retratar(j);
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
