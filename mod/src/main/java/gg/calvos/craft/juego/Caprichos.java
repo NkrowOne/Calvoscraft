@@ -79,7 +79,7 @@ public final class Caprichos {
 	}
 
 	/** El modelo de la entrada de sus parcelas (herramientas/generar_entrada.py). */
-	static String modelo(UUID dueno) {
+	public static String modelo(UUID dueno) {
 		Capricho x = dueno == null ? null : Clase.ENTRADA.puesto(dueno);
 		return "entrada/" + (x == null ? "arco" : x.clave);
 	}

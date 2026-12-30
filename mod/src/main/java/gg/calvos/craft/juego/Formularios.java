@@ -21,6 +21,7 @@ import java.util.function.IntConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.ClickEvent;
@@ -96,6 +97,8 @@ public final class Formularios {
 			POR_ORDEN.put(o[0], o[1]);
 		}
 		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
+		leer("/calvoscraft/iconos_gorros.json", IMAGENES);
+		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
 		IMAGENES.put("player_head", "ui/icon_steve");
 		for (String mod : List.of("tsadecorations", "polydecorations")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
@@ -254,7 +257,15 @@ public final class Formularios {
 	}
 
 	static String imagen(ItemStack i) {
-		return IMAGENES.get(BuiltInRegistries.ITEM.getKey(i.getItem()).getPath());
+		Identifier id = BuiltInRegistries.ITEM.getKey(i.getItem()), modelo = i.get(DataComponents.ITEM_MODEL);
+		if (modelo != null && modelo.getNamespace().equals(CalvosCraft.ID)) {
+			// Los gorros: los dibuja herramientas/generar_bedrock.py.
+			String propia = IMAGENES.get(modelo.toString());
+			if (propia != null) {
+				return propia;
+			}
+		}
+		return IMAGENES.get(id.getNamespace().equals("minecraft") ? id.getPath() : id.toString());
 	}
 
 	static Boton boton(ServerPlayer j, ItemStack i, String imagen, Runnable accion) {

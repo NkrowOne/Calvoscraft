@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Pasa a Bedrock los muebles de la ciudad, que en Java son modelos flotantes de los mods TSA Decorations y PolyDecorations (los dos con licencia LGPL-3.0).
+
+    python3 herramientas/generar_muebles_bedrock.py muebles.tsv resource_pack.zip minecraft-client.jar
+
+- muebles.tsv: lo escribe un servidor de pruebas arrancado con la variable de entorno CALVOS_MUEBLES=muebles.tsv, cuando entra alguien de Bedrock (ListaMuebles.java).
+- resource_pack.zip: el paquete que monta Polymer, en polymer/ del servidor.
+- minecraft-client.jar: de él solo se leen modelos. Sus texturas no se copian: en Bedrock se usan las del propio juego.
+
+Los muebles llegan de tres maneras:
+- Los que hay en la ciudad y las mesas de PolyDecorations, como bloques: las formas en models/blocks/mueble, las equivalencias en custom_mappings/muebles.json y, en el mod, muebles_bedrock.json, con el bloque que recibe Bedrock por cada uno.
+- Los demás de TSA Decorations, que pueden poner los jugadores, como la entidad «mueble» (MuebleBedrock.java) y muebles_modelos.json. Al resto de PolyDecorations le toca un bloque normal parecido (Muebles.java).
+- En la mano y en los menús, todos con su icono: custom_mappings/objetos_muebles.json.
+
+Solo hace falta cuando la ciudad estrena un mueble, uno ya puesto mira hacia otro lado o cambia la versión de esos mods.
+"""
+import io
+import json
+import math
+import re
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import ver_bedrock
+from generar_bedrock import P, brillo, entidad
+
+RAIZ = Path(__file__).resolve().parent.parent
+BEDROCK = RAIZ / "servidor/bedrock"
+#: Un bloque de Bedrock no puede medir más de 30 píxeles de lado ni de alto.
+TOPE = 30
+#: Las del juego, con el nombre que tienen en Bedrock.
+VAINILLA = {"crimson_stem": "crimson_log_side", "warped_stem": "warped_stem_side", "farmland_moist": "calvoscraft_tierra", "dirt": "calvoscraft_dirt"}
+ALUMBRAN = {"brazier": 14, "copper_campfire": 14}
+r = lambda v: round(float(v), 3) + 0.0
+
+
+def disfraces(choca):
+    """Estados que no se ven en una partida: bloques musicales afinados que tienen encima una cabeza y, para lo que no estorba al pasar, hilos de trampa desarmados y disparados a la vez."""
+    if choca:
+        for i in ("zombie", "skeleton", "creeper", "dragon", "wither_skeleton", "piglin", "custom_head"):
+            for q in ("true", "false"):
+                for n in range(1, 25):
+                    yield "note_block", f"instrument={i},note={n},powered={q}"
+    else:
+        for n in range(16):
+            yield "tripwire", "attached=true,disarmed=true," + ",".join(f"{q}={str(bool(n >> k & 1)).lower()}" for k, q in enumerate(("east", "north"))) + ",powered=true," + ",".join(f"{q}={str(bool(n >> k & 1)).lower()}" for k, q in ((2, "south"), (3, "west")))
+
+
+class Paquete:
+    def __init__(self, *archivos):
+        self.zips = [zipfile.ZipFile(a) for a in archivos]
+        self.dentro = [set(z.namelist()) for z in self.zips]
+
+    def leer(self, clase, nombre, fin="json"):
+        espacio, ruta = nombre.split(":") if ":" in nombre else ("minecraft", nombre)
+        for z, d in zip(self.zips, self.dentro):
+            if (f := f"assets/{espacio}/{clase}/{ruta}.{fin}") in d:
+                return z.read(f)
+        return None
+
+    def modelo(self, nombre):
+        d = json.loads(self.leer("models", nombre) or "{}")
+        if "parent" in d:
+            p = self.modelo(d["parent"])
+            d = {**p, **d, "textures": {**p.get("textures", {}), **d.get("textures", {})}, "display": {**p.get("display", {}), **d.get("display", {})}}
+        return d
+
+
+def giro(eje, grados):
+    a, i = math.radians(grados), "xyz".index(eje)
+    m, (p, q) = np.eye(4), [(1, 2), (2, 0), (0, 1)][i]
+    m[p, p] = m[q, q] = math.cos(a)
+    m[p, q], m[q, p] = -math.sin(a), math.sin(a)
+    return m
+
+
+def mover(v):
+    m = np.eye(4)
+    m[:3, 3] = v
+    return m
+
+
+def de_cuaternio(x, y, z, w):
+    m = np.eye(4)
+    m[:3, :3] = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+    return m
+
+
+def colocacion(pieza, modelo):
+    """Dónde pone Java el modelo: cuánto gira en y, cuánto se inclina después en z, cuánto se agranda y adónde va su centro, en bloques."""
+    _, _, sitio, va, izquierda, escala, derecha, yaw, pitch, contexto, *_ = pieza
+    n = lambda t: [float(v) for v in re.findall(r"-?\d+\.\d+(?:E[+-]?\d+)?", t)]
+    m = mover(n(sitio)) @ giro("y", -float(yaw)) @ giro("x", float(pitch)) @ mover(n(va)) @ de_cuaternio(*n(izquierda)) @ np.diag([*n(escala), 1]) @ de_cuaternio(*n(derecha)) @ giro("y", 180)
+    d = modelo.get("display", {}).get(contexto.lower())
+    if d:
+        rx, ry, rz = d.get("rotation", (0, 0, 0))
+        m = m @ mover([v / 16 for v in d.get("translation", (0, 0, 0))]) @ giro("x", rx) @ giro("y", ry) @ giro("z", rz) @ np.diag([*d.get("scale", (1, 1, 1)), 1])
+    talla = np.linalg.norm(m[:3, 0])
+    q = m[:3, :3] / talla
+    vuelta = math.degrees(math.atan2(q[0, 2], q[2, 2]))
+    resto = np.linalg.inv(giro("y", vuelta)[:3, :3]) @ q
+    cae = math.degrees(math.atan2(resto[1, 0], resto[0, 0]))
+    if not np.allclose(giro("y", vuelta)[:3, :3] @ giro("z", cae)[:3, :3], q, atol=1e-3):
+        raise ValueError("inclinado hacia otro lado")
+    return r(vuelta % 360), r(cae), talla, m[:3, 3]
+
+
+def cubos(modelo, talla):
+    """Con el centro del bloque en (0, 0, 0). Cada cara dice de qué textura es; la x va al revés que en Java, y las caras de arriba y abajo, giradas media vuelta."""
+    lista, usadas = [], {}
+    for e in modelo["elements"]:
+        a, b = np.array(e["from"], float) - 8, np.array(e["to"], float) - 8
+        if (a > b).any():
+            continue  # Una caja del revés, para ver el interior: en Bedrock ya se ven las caras por los dos lados.
+        g = e.get("rotation")
+        if g and g.get("rescale"):
+            i = "xyz".index(g["axis"])
+            k = np.full(3, 1 / math.cos(math.radians(g["angle"])))
+            k[i] = 1
+            o = np.array(g["origin"], float) - 8
+            a, b = o + (a - o) * k, o + (b - o) * k
+        a, b = a * talla, b * talla
+        c = {"origin": [r(-b[0]), r(a[1]), r(a[2])], "size": [r(v) for v in b - a]}
+        if g:
+            angulos = {g["axis"]: g["angle"]} if "axis" in g else g
+            if any(angulos.get(q) for q in "xyz"):
+                o = (np.array(g["origin"], float) - 8) * talla
+                c["pivot"] = [r(-o[0]), r(o[1]), r(o[2])]
+                c["rotation"] = [r(-angulos.get("x", 0)), r(-angulos.get("y", 0)), r(angulos.get("z", 0))]
+        caras = {}
+        for cara, f in e["faces"].items():
+            t = f["texture"]
+            while t.startswith("#"):
+                clave, t = t[1:], modelo["textures"][t[1:]]
+            t = t if isinstance(t, str) else t["sprite"]
+            usadas[clave] = t.removeprefix("minecraft:")
+            u0, v0, u1, v1 = f["uv"]
+            vueltas = f.get("rotation", 0)
+            if cara in ("up", "down"):
+                u0, v0, u1, v1 = u1, v1, u0, v0
+            caras[cara] = {"uv": [r(u0), r(v0)], "uv_size": [r(u1 - u0), r(v1 - v0)], "material_instance": f"t{clave}", **({"uv_rotation": vueltas} if vueltas else {})}
+        lista.append({**c, "uv": caras})
+    return lista, usadas
+
+
+def esquinas(cubo):
+    o, s = np.array(cubo["origin"]), np.array(cubo["size"])
+    p = np.array([o + s * [i & 1, i >> 1 & 1, i >> 2 & 1] for i in range(8)])
+    if "rotation" in cubo:
+        x, y, z = cubo["rotation"]
+        m = (giro("z", z) @ giro("y", y) @ giro("x", x))[:3, :3]
+        p = (p - cubo["pivot"]) @ m.T + cubo["pivot"]
+    return p
+
+
+def ajustar(piezas):
+    """Baja el suelo a 0 y encoge lo justo, sin mover su centro, lo que pasa de 30 píxeles de lado o de alto."""
+    puntos = np.concatenate([esquinas(c) for q in piezas for c in q])
+    menor, mayor = puntos.min(0), puntos.max(0)
+    fijo = (menor + mayor) / 2
+    fijo[1] = -8
+    k = np.minimum(1, TOPE / np.maximum(TOPE, [mayor[0] - menor[0], mayor[1] + 8, mayor[2] - menor[2]]))
+    va = lambda v: [r(q) for q in (np.array(v) - fijo) * k + fijo + [0, 8, 0]]
+    for q in piezas:
+        for c in q:
+            c["origin"], c["size"] = va(c["origin"]), [r(v) for v in np.array(c["size"]) * k]
+            if "pivot" in c:
+                c["pivot"] = va(c["pivot"])
+    return va
+
+
+def principal(tabla, paquete, vainilla):
+    pak = Paquete(paquete, vainilla)
+    for d in ("textures/blocks/mueble", "models/blocks/mueble"):
+        shutil.rmtree(BEDROCK / d, ignore_errors=True)
+    (BEDROCK / "textures/blocks/mueble").mkdir(parents=True)
+    (BEDROCK / "models/blocks/mueble").mkdir(parents=True)
+    quedan = {True: disfraces(True), False: disfraces(False)}
+    formas, terreno, animadas, bloques, java = {}, {"calvoscraft_tierra": {"textures": "textures/blocks/farmland_wet"}, "calvoscraft_dirt": {"textures": "textures/blocks/dirt"}}, [], {}, {}
+
+    def textura(t):
+        propia = pak.leer("textures", t, "png") if pak.zips[0] else None
+        nombre = t.split("/")[-1]
+        if not t.startswith(("polydecorations:", "item/")):
+            return VAINILLA.get(nombre, nombre + "_side" if nombre.endswith("_log") else nombre)
+        clave = f"calvoscraft_mueble_{nombre}"
+        if clave not in terreno:
+            im = Image.open(io.BytesIO(propia)).convert("RGBA")
+            im.save(BEDROCK / f"textures/blocks/mueble/{nombre}.png", optimize=True)
+            terreno[clave] = {"textures": f"textures/blocks/mueble/{nombre}"}
+            meta = pak.leer("textures", t, "png.mcmeta")
+            if meta:
+                a = json.loads(meta)["animation"]
+                animadas.append({"flipbook_texture": f"textures/blocks/mueble/{nombre}", "atlas_tile": clave, "ticks_per_frame": a.get("frametime", 1), "blend_frames": bool(a.get("interpolate"))})
+        return clave
+
+    def imagen(t):
+        try:
+            im = Image.open(io.BytesIO(pak.leer("textures", t, "png"))).convert("RGBA")
+        except (TypeError, OSError):  # PolyDecorations dibuja algunas al vuelo.
+            return Image.new("RGBA", (16, 16))
+        return im.crop((0, 0, im.width, im.width)) if pak.leer("textures", t, "png.mcmeta") else im
+
+    lineas = Path(tabla).read_text().splitlines()
+    for linea in lineas:
+        if linea.startswith("objeto\t"):
+            continue
+        estado, caja, *piezas = linea.split("\t")
+        nombre = estado.split("[")[0].split(":")[1]
+        huesos, materiales = [], {}
+        for n, p in enumerate(piezas):
+            p = p.split("|")
+            if p[0] == "null":
+                continue  # Lo que un jugador ponga encima.
+            modelo = pak.modelo(json.loads(pak.leer("items", p[0]))["model"]["model"])
+            vuelta, cae, talla, centro = colocacion(p, modelo)
+            q, usadas = cubos(modelo, talla)
+            # El centro se mueve en el mundo; el hueso gira después alrededor del centro del bloque.
+            centro = np.linalg.inv(giro("y", vuelta)[:3, :3]) @ centro * 16
+            centro[np.abs(centro) < 0.3] = 0
+            for c in q:
+                for clave in ("origin", "pivot"):
+                    if clave in c:
+                        c[clave] = [r(c[clave][0] - centro[0]), r(c[clave][1] + centro[1]), r(c[clave][2] + centro[2])]
+                for cara in c["uv"].values():
+                    cara["material_instance"] = f"p{n}{cara['material_instance']}"
+            huesos.append((vuelta, cae, [-centro[0], centro[1], centro[2]], q))
+            materiales |= {f"p{n}t{k}": textura(t) for k, t in usadas.items()}
+        va = ajustar([q for *_, q in huesos])
+        partes = [{"name": "todo", "pivot": [0, 0, 0]}]
+        for n, (vuelta, cae, eje, q) in enumerate(huesos):
+            partes.append({"name": f"giro{n}", "parent": "todo", "pivot": [0, 0, 0], "rotation": [0, r(-vuelta), 0], **({} if cae else {"cubes": q})})
+            if cae:
+                partes.append({"name": f"cae{n}", "parent": f"giro{n}", "pivot": va(eje), "rotation": [0, 0, cae], "cubes": q})
+        forma = formas.setdefault(json.dumps(partes), f"geometry.calvoscraft.mueble_{len(formas)}")
+        choca = caja != "-"
+        bloque, disfraz = next(quedan[choca])
+        # El juego no dibuja un bloque sin el material «*».
+        material = {"*": next(iter(materiales.values())), **materiales}
+        alto = 16 if not choca else r(float(caja) * 16)
+        puntos = np.concatenate([esquinas(c) for *_, q in huesos for c in q])
+        tacto = max(1, min(16, r(puntos[:, 1].max())))
+        b = bloques.setdefault(f"minecraft:{bloque}", {"name": f"mueble_{bloque}", "included_in_creative_inventory": False, "only_override_states": True, "state_overrides": {}})
+        b["state_overrides"][disfraz] = {
+            "display_name": nombre, "geometry": forma,
+            "material_instances": {c: {"texture": t, "render_method": "alpha_test", "face_dimming": True, "ambient_occlusion": False} for c, t in material.items()},
+            "selection_box": {"origin": [-8, 0, -8], "size": [16, tacto, 16]},
+            **({"collision_box": {"origin": [-8, 0, -8], "size": [16, alto, 16]}} if choca else {}),
+            "light_emission": ALUMBRAN.get(nombre, 0) if "lit=false" not in estado else 0, "light_dampening": 0, "interactable": True,
+        }
+        java[estado] = f"minecraft:{bloque}[{disfraz}]"
+    escribir = lambda f, d: f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n")
+    escribir(BEDROCK / "models/blocks/mueble/muebles.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [
+        {"description": {"identifier": n, "texture_width": 16, "texture_height": 16, "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1, 0]}, "bones": json.loads(f)} for f, n in formas.items()]})
+    atlas = BEDROCK / "textures/terrain_texture.json"
+    dato = json.loads(atlas.read_text())
+    dato["texture_data"] = {k: v for k, v in dato["texture_data"].items() if not k.startswith("calvoscraft_mueble_")} | terreno
+    atlas.write_text(json.dumps(dato, indent=1) + "\n")
+    escribir(BEDROCK / "textures/flipbook_textures.json", animadas)
+    escribir(RAIZ / "servidor/config/Geyser-Fabric/custom_mappings/muebles.json", {"format_version": 1, "blocks": bloques})
+    (RAIZ / "mod/src/main/resources/calvoscraft/muebles_bedrock.json").write_text(json.dumps(java, indent=1) + "\n")
+    print(f"{len(java)} bloques, {len(formas)} formas, {len(terreno)} texturas")
+    objetos = [q.split("\t")[1:] for q in lineas if q.startswith("objeto\t")]
+    figuras(pak, [o for o, *_ in objetos if o.startswith("tsa:")], escribir, imagen)
+    iconos(pak, objetos, escribir, imagen)
+
+
+#: Cómo coloca TSA Decorations todos sus muebles cuando su giro es 0.
+FILAMENT = ["", "", "(0.0, 0.0, 0.0)", "(0.0 -0.5 0.0)", "(-0.70710678 0.0 0.0 0.70710678)", "(0.5 0.5 0.5)", "(0.0 0.0 0.0 1.0)", "-180.0", "0.0", "FIXED"]
+
+
+def simple(pak, objeto):
+    """El modelo de un objeto que siempre se dibuja igual, o None."""
+    d = json.loads(pak.leer("items", objeto) or "{}").get("model", {})
+    m = pak.modelo(d["model"]) if isinstance(d.get("model"), str) else {}
+    return m if m.get("elements") else None
+
+
+def figuras(pak, objetos, escribir, imagen):
+    shutil.rmtree(BEDROCK / "textures/entity/mueble", ignore_errors=True)
+    (BEDROCK / "textures/entity/mueble").mkdir(parents=True)
+    lista, formas, dibujos = [], {}, {}
+    for o in objetos:
+        m = simple(pak, o)
+        if not m or "fixed" not in m.get("display", {}):
+            continue
+        q, usadas = cubos(m, 1)
+        if len(usadas) != 1:
+            continue
+        try:
+            vuelta, cae, _, centro = colocacion(FILAMENT, m)
+        except ValueError as e:
+            print("Sin figura:", o, e)
+            continue
+        assert not cae, o
+        centro = np.linalg.inv(giro("y", vuelta)[:3, :3]) @ centro * 16
+        t = next(iter(usadas.values()))
+        if t not in dibujos:
+            dibujos[t] = t.split("/")[-1]
+            im = Image.open(io.BytesIO(pak.leer("textures", t, "png"))).convert("RGBA")
+            im.save(BEDROCK / f"textures/entity/mueble/{dibujos[t]}.png", optimize=True)
+        for c in q:
+            for v in ("origin", "pivot"):
+                if v in c:
+                    c[v] = [r(c[v][0] - centro[0]), r(c[v][1] + centro[1] + 8), r(c[v][2] + centro[2])]
+            for cara in c["uv"].values():
+                del cara["material_instance"]
+                if cara.get("uv_rotation") == 0:
+                    del cara["uv_rotation"]
+        forma = formas.setdefault(json.dumps([{"name": "todo", "pivot": [0, 0, 0]}, {"name": "mueble", "parent": "todo", "pivot": [0, 0, 0], "rotation": [0, r(-vuelta), 0], "cubes": q}]), f"m{len(formas)}")
+        lista.append((o.split(":")[1], forma, dibujos[t]))
+    escribir(BEDROCK / "models/entity/mueble.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [
+        {"description": {"identifier": f"geometry.calvoscraft.mueble.{n}", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 5, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1, 0]}, "bones": json.loads(f)} for f, n in formas.items()]})
+    entidad("mueble", list(formas.values()), list(dibujos.values()), {"todo": {
+        "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}},
+        "geometry": f"Array.formas[{P('cual')}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{P('cual')}]"]}},
+        animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
+    escribir(RAIZ / "mod/src/main/resources/calvoscraft/muebles_modelos.json", {"modelos": [n for n, *_ in lista]})
+    print(len(lista), "muebles como figura,", len(formas), "formas,", len(dibujos), "texturas")
+
+
+def iconos(pak, objetos, escribir, imagen):
+    carpeta = BEDROCK / "textures/items/mueble"
+    shutil.rmtree(carpeta, ignore_errors=True)
+    carpeta.mkdir(parents=True)
+    atlas, definiciones = json.loads((BEDROCK / "textures/item_texture.json").read_text()), {}
+    atlas["texture_data"] = {k: v for k, v in atlas["texture_data"].items() if not k.startswith("calvoscraft_mueble_")}
+    menus, nombres, sin_nombre = {}, {}, 0
+    for mod in ("tsadecorations", "polydecorations"):
+        nombres |= json.loads((RAIZ / f"mod/src/main/resources/resourcepacks/servidor/data/{mod}/lang/es_es.json").read_text())
+    for id, base, modelo in objetos:
+        m = simple(pak, modelo) if modelo != "null" else None
+        if not m:
+            continue
+        q, usadas = cubos(m, 1)
+        caras = []
+        for clave, t in usadas.items():
+            im = imagen(t)
+            k = im.width / 16, im.height / 16
+            suyos = [{**c, "uv": {n: {"uv": [f["uv"][0] * k[0], f["uv"][1] * k[1]], "uv_size": [f["uv_size"][0] * k[0], f["uv_size"][1] * k[1]]} for n, f in c["uv"].items() if f["material_instance"] == f"t{clave}"}} for c in q]
+            caras += ver_bedrock.quads({"bones": [{"name": "todo", "pivot": [0, 0, 0], "cubes": [c for c in suyos if c["uv"]]}]}, im)
+        gira = m.get("display", {}).get("gui", {}).get("rotation", (30, 225, 0))
+        p = np.concatenate([esquinas(c) for c in q])
+        medio, grande = (p.min(0) + p.max(0)) / 2, np.linalg.norm(p.max(0) - p.min(0))
+        icono = ver_bedrock.pinta(caras, (128, 128), medio.tolist(), 126 / grande, gira[1] - 180, gira[0], None)
+        if not icono.getbbox():
+            continue
+        icono = icono.crop(icono.getbbox())
+        lienzo = Image.new("RGBA", (max(icono.size),) * 2)
+        lienzo.paste(icono, ((lienzo.width - icono.width) // 2, (lienzo.height - icono.height) // 2))
+        nombre = id.replace(":", "_")
+        lienzo.resize((48, 48), Image.Resampling.LANCZOS).quantize(48, method=Image.Quantize.FASTOCTREE).save(carpeta / f"{nombre}.png", optimize=True)
+        atlas["texture_data"][f"calvoscraft_mueble_{nombre}"] = {"textures": f"textures/items/mueble/{nombre}"}
+        menus[id] = f"items/mueble/{nombre}"
+        dicho = next((nombres[c] for c in (f"{q}.{id.replace(':', '.')}" for q in ("item", "block")) if c in nombres), None)
+        sin_nombre += dicho is None
+        definiciones.setdefault(base, []).append({"type": "definition", "model": modelo, "bedrock_identifier": f"calvoscraft:mueble_{nombre}", **({"display_name": dicho} if dicho else {}), "bedrock_options": {"icon": f"calvoscraft_mueble_{nombre}", "allow_offhand": True}})
+    escribir(BEDROCK / "textures/item_texture.json", atlas)
+    escribir(RAIZ / "servidor/config/Geyser-Fabric/custom_mappings/objetos_muebles.json", {"format_version": 2, "items": definiciones})
+    escribir(RAIZ / "mod/src/main/resources/calvoscraft/iconos_muebles.json", menus)
+    print(len(menus), "iconos,", sin_nombre, "sin nombre en español")
+
+
+if __name__ == "__main__":
+    principal(*sys.argv[1:])

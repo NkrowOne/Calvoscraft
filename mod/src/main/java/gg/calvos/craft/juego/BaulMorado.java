@@ -7,6 +7,7 @@ import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.ParcelasBedrock;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.Map;
 import java.util.function.Function;
@@ -59,7 +60,7 @@ public final class BaulMorado extends Block implements PolymerBlock, BlockWithEl
 		nivel.playSound(null, p.baul(), SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F, 1.1F);
 		BlockBoundAttachment aqui = BlockBoundAttachment.get(nivel, p.baul());
 		if (aqui != null && aqui.holder() instanceof Dibujo d) {
-			d.abrir();
+			d.abrir(p);
 		}
 	}
 
@@ -82,6 +83,7 @@ public final class BaulMorado extends Block implements PolymerBlock, BlockWithEl
 	private static final class Dibujo extends ElementHolder {
 		private final ItemDisplayElement tapa;
 		private int queda;
+		private Plano.Parcela parcela;
 
 		Dibujo() {
 			this.pieza("cuerpo", new Vec3(0, -0.5, 0)).setShadowRadius(0.55F);
@@ -104,7 +106,9 @@ public final class BaulMorado extends Block implements PolymerBlock, BlockWithEl
 			this.tapa.startInterpolation();
 		}
 
-		void abrir() {
+		void abrir(Plano.Parcela p) {
+			this.parcela = p;
+			ParcelasBedrock.abrir(p, true);
 			this.queda = ABIERTO;
 			this.girar(-75);
 		}
@@ -113,6 +117,7 @@ public final class BaulMorado extends Block implements PolymerBlock, BlockWithEl
 		protected void onTick() {
 			if (this.queda > 0 && --this.queda == 0) {
 				this.girar(0);
+				ParcelasBedrock.abrir(this.parcela, false);
 			}
 		}
 	}

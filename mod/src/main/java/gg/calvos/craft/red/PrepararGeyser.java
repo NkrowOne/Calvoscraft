@@ -1,9 +1,12 @@
 package gg.calvos.craft.red;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import net.fabricmc.loader.api.FabricLoader;
@@ -29,6 +32,7 @@ public final class PrepararGeyser implements PreLaunchEntrypoint {
 		if (!FabricLoader.getInstance().isModLoaded("geyser-fabric")) {
 			return;
 		}
+		nombres();
 		Path jar = FabricLoader.getInstance().getConfigDir().resolve("Geyser-Fabric/extensions/calvoscraft.jar");
 		try {
 			Files.createDirectories(jar.getParent());
@@ -39,6 +43,22 @@ public final class PrepararGeyser implements PreLaunchEntrypoint {
 			}
 		} catch (IOException e) {
 			LoggerFactory.getLogger("CalvosCraft").error("Los jugadores de Bedrock no verán la noria: no se ha podido preparar Geyser", e);
+		}
+	}
+
+	/** Los textos de los mods, que Geyser no conoce: sin esto, en Bedrock una mesa se llama «item.tsa.oak_table». Los busca en el idioma en_us cuando faltan en el del jugador. */
+	private static void nombres() {
+		JsonObject todos = new JsonObject();
+		Path datos = FabricLoader.getInstance().getModContainer("calvoscraft").flatMap(m -> m.findPath("resourcepacks/servidor/data")).orElseThrow();
+		try (Stream<Path> l = Files.walk(datos)) {
+			for (Path p : l.filter(q -> q.endsWith("lang/es_es.json")).sorted().toList()) {
+				JsonParser.parseString(Files.readString(p)).getAsJsonObject().entrySet().forEach(e -> todos.add(e.getKey(), e.getValue()));
+			}
+			Path salida = FabricLoader.getInstance().getConfigDir().resolve("Geyser-Fabric/locales/overrides/en_us.json");
+			Files.createDirectories(salida.getParent());
+			Files.writeString(salida, todos.toString());
+		} catch (IOException e) {
+			LoggerFactory.getLogger("CalvosCraft").error("Los jugadores de Bedrock verán sin traducir los objetos de los mods", e);
 		}
 	}
 }

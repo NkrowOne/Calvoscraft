@@ -15,6 +15,162 @@
   },
   "calvoscraft_miniatura_kraken": {
    "textures": "textures/blocks/miniatura/kraken"
+  },
+  "calvoscraft_tierra": {
+   "textures": "textures/blocks/farmland_wet"
+  },
+  "calvoscraft_dirt": {
+   "textures": "textures/blocks/dirt"
+  },
+  "calvoscraft_mueble_basket": {
+   "textures": "textures/blocks/mueble/basket"
+  },
+  "calvoscraft_mueble_brazier_side": {
+   "textures": "textures/blocks/mueble/brazier_side"
+  },
+  "calvoscraft_mueble_brazier_base": {
+   "textures": "textures/blocks/mueble/brazier_base"
+  },
+  "calvoscraft_mueble_cardboard_box": {
+   "textures": "textures/blocks/mueble/cardboard_box"
+  },
+  "calvoscraft_mueble_cardboard_box_side": {
+   "textures": "textures/blocks/mueble/cardboard_box_side"
+  },
+  "calvoscraft_mueble_cardboard_box_top": {
+   "textures": "textures/blocks/mueble/cardboard_box_top"
+  },
+  "calvoscraft_mueble_copper_campfire_log_lit": {
+   "textures": "textures/blocks/mueble/copper_campfire_log_lit"
+  },
+  "calvoscraft_mueble_copper_campfire_fire": {
+   "textures": "textures/blocks/mueble/copper_campfire_fire"
+  },
+  "calvoscraft_mueble_display_case_glass": {
+   "textures": "textures/blocks/mueble/display_case_glass"
+  },
+  "calvoscraft_mueble_globe_earth": {
+   "textures": "textures/blocks/mueble/globe_earth"
+  },
+  "calvoscraft_mueble_large_flower_pot": {
+   "textures": "textures/blocks/mueble/large_flower_pot"
+  },
+  "calvoscraft_mueble_long_flower_pot": {
+   "textures": "textures/blocks/mueble/long_flower_pot"
+  },
+  "calvoscraft_mueble_bin_side": {
+   "textures": "textures/blocks/mueble/bin_side"
+  },
+  "calvoscraft_mueble_bin_rims": {
+   "textures": "textures/blocks/mueble/bin_rims"
+  },
+  "calvoscraft_mueble_bin_lid": {
+   "textures": "textures/blocks/mueble/bin_lid"
+  },
+  "calvoscraft_mueble_bin_lid_bottom": {
+   "textures": "textures/blocks/mueble/bin_lid_bottom"
+  },
+  "calvoscraft_mueble_bamboo_bench": {
+   "textures": "textures/blocks/mueble/bamboo_bench"
+  },
+  "calvoscraft_mueble_bamboo_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/bamboo_chair_with_cushion"
+  },
+  "calvoscraft_mueble_birch_bench": {
+   "textures": "textures/blocks/mueble/birch_bench"
+  },
+  "calvoscraft_mueble_birch_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/birch_chair_with_cushion"
+  },
+  "calvoscraft_mueble_birch_sidetable": {
+   "textures": "textures/blocks/mueble/birch_sidetable"
+  },
+  "calvoscraft_mueble_cherry_bench": {
+   "textures": "textures/blocks/mueble/cherry_bench"
+  },
+  "calvoscraft_mueble_cherry_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/cherry_chair_with_cushion"
+  },
+  "calvoscraft_mueble_crimson_bench": {
+   "textures": "textures/blocks/mueble/crimson_bench"
+  },
+  "calvoscraft_mueble_crimson_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/crimson_chair_with_cushion"
+  },
+  "calvoscraft_mueble_darkoak_bench": {
+   "textures": "textures/blocks/mueble/darkoak_bench"
+  },
+  "calvoscraft_mueble_darkoak_cabinet": {
+   "textures": "textures/blocks/mueble/darkoak_cabinet"
+  },
+  "calvoscraft_mueble_darkoak_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/darkoak_chair_with_cushion"
+  },
+  "calvoscraft_mueble_document_stack": {
+   "textures": "textures/blocks/mueble/document_stack"
+  },
+  "calvoscraft_mueble_oak_bench": {
+   "textures": "textures/blocks/mueble/oak_bench"
+  },
+  "calvoscraft_mueble_oak_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/oak_chair_with_cushion"
+  },
+  "calvoscraft_mueble_oak_end_table_cabinet": {
+   "textures": "textures/blocks/mueble/oak_end_table_cabinet"
+  },
+  "calvoscraft_mueble_oak_shelf": {
+   "textures": "textures/blocks/mueble/oak_shelf"
+  },
+  "calvoscraft_mueble_paleoak_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/paleoak_chair_with_cushion"
+  },
+  "calvoscraft_mueble_paleoak_park_bench": {
+   "textures": "textures/blocks/mueble/paleoak_park_bench"
+  },
+  "calvoscraft_mueble_paleoak_shelf": {
+   "textures": "textures/blocks/mueble/paleoak_shelf"
+  },
+  "calvoscraft_mueble_gold_ingot": {
+   "textures": "textures/blocks/mueble/gold_ingot"
+  },
+  "calvoscraft_mueble_iron_ingot": {
+   "textures": "textures/blocks/mueble/iron_ingot"
+  },
+  "calvoscraft_mueble_small_gold_coin_piles": {
+   "textures": "textures/blocks/mueble/small_gold_coin_piles"
+  },
+  "calvoscraft_mueble_slim_oak_shelf": {
+   "textures": "textures/blocks/mueble/slim_oak_shelf"
+  },
+  "calvoscraft_mueble_slim_spruce_shelf": {
+   "textures": "textures/blocks/mueble/slim_spruce_shelf"
+  },
+  "calvoscraft_mueble_small_bamboo_dresser": {
+   "textures": "textures/blocks/mueble/small_bamboo_dresser"
+  },
+  "calvoscraft_mueble_small_birch_dresser": {
+   "textures": "textures/blocks/mueble/small_birch_dresser"
+  },
+  "calvoscraft_mueble_small_oak_dresser": {
+   "textures": "textures/blocks/mueble/small_oak_dresser"
+  },
+  "calvoscraft_mueble_spruce_bench": {
+   "textures": "textures/blocks/mueble/spruce_bench"
+  },
+  "calvoscraft_mueble_spruce_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/spruce_chair_with_cushion"
+  },
+  "calvoscraft_mueble_spruce_end_table_cabinet": {
+   "textures": "textures/blocks/mueble/spruce_end_table_cabinet"
+  },
+  "calvoscraft_mueble_striped_towel": {
+   "textures": "textures/blocks/mueble/striped_towel"
+  },
+  "calvoscraft_mueble_warped_bench": {
+   "textures": "textures/blocks/mueble/warped_bench"
+  },
+  "calvoscraft_mueble_warped_chair_with_cushion": {
+   "textures": "textures/blocks/mueble/warped_chair_with_cushion"
   }
  }
 }
