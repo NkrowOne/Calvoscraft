@@ -93,6 +93,13 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Las mazmorras (Roguelike Dungeons) solo aparecen en terreno que se genere después de instalarlas, a más de 636 bloques del centro de la ciudad por el este, el sur o el oeste, y a más de 756 por el norte, donde está el barrio nuevo.
 - Desconectarse en combate es morir.
 
+**Los Juegos del Calvo (`/juegos`)**
+- Partidas cortas en grupo, en un mundo aparte (`calvoscraft:juegos`): la ciudad no se toca. Tres juegos: **La calva resbaladiza** (se empuja a los demás con un bacalao, y la calva estornuda y se llena de champú), **El menú del día** (el suelo son platos que desaparecen al pisarlos; también se juega sin compañía, por el récord) y **La patata caliente** (quien la tiene al explotar queda fuera).
+- Cada media hora se anuncia una partida si hay dos jugadores o más; si nadie se apunta, el siguiente aviso tarda el doble, hasta dos horas. Cualquiera puede convocar la suya. Empieza al minuto, o en 8 segundos si ya se han apuntado todos.
+- Al entrar se guardan inventario, armadura, experiencia, efectos y posición, y se devuelven al salir, al desconectarse o si el servidor se corta. Dentro no hay daño ni se pierde nada. Los eliminados y los que llegan tarde miran desde la grada y tiran tomates.
+- Premios: 40, 25 y 15 monedas (la mitad si son dos jugadores), con un máximo de 120 al día. Cada partida da 3, 2 y 1 puntos. El título se ve también en «Mi colección». El lunes, quien más tenga recibe 300 monedas y el título **Máquina** hasta el lunes siguiente, siempre que hayan puntuado tres jugadores.
+- Los administradores los activan y desactivan en `/admin` → Servidor, o con `/juegos activar` y `/juegos desactivar`. `/juegos terminar` corta la partida en curso.
+
 **Monedas**
 - Se ganan con el regalo de Ivy, el encargo del día, las misiones de los vecinos, los logros de Minecraft (20, 50 o 150) y las ventas a Candela. Las calvas de otros jugadores no dan monedas.
 - Candela compra hasta 300 monedas al día por jugador. Así una granja automática no rompe los precios.
@@ -172,6 +179,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
 | El menú de una misión, su recibo y la libreta | `herramientas/generar_menu_misiones.py` los dibuja y `mod/.../juego/MenuMisiones.java` les da vida |
 | La línea de seguimiento y los primeros pasos | `mod/.../juego/Seguimiento.java` |
+| Los Juegos del Calvo: turnos, entradas y salidas; las reglas de cada juego; puntos, premios y topes; la ventana; los escenarios | `mod/.../juego/Juegos.java`; `Partida.java`; `Marcador.java`; `MenuJuegos.java`; `herramientas/generar_juegos.py`, que escribe las estructuras y `juegos.json` |
 | «Mi perfil» y «Mi colección» | `MenuPerfil.java` y `MenuColeccion.java` (qué hay y en qué estado está: `Coleccion.java`; el botón de comprar: `Compras.java`); el dibujo, `herramientas/generar_menu_coleccion.py`. La tecla, `cliente/CalvosCraftCliente.java` |
 | Usos de las monedas | `MenuMonedas.java` (dibujo: `herramientas/generar_menu_monedas.py`), `Caprichos.java` (entradas y títulos, con sus precios) y `Baul.java`. La estatua: `Monumento.java` (fases y metas), `ciudad/Estatua.java` (lo que se ve), `herramientas/gran_calva.py` (la escultura), `generar_monumento.py` (las fases) y `obras.json` (el sitio y los bloques que ve quien no tiene los gráficos). Para esculpir algo con volumen: `herramientas/escultor.py`. El título sale en el chat con la variable propia de `servidor/config/solstice/config.conf` |
 | Lo que dicen Ivy y los vecinos | `vecinos.json` (al hacerles clic y al completar cada capítulo) y `misiones.json` (lo que piden y responden), en `mod/src/main/resources/calvoscraft`. Muy malhablados: Maruja, Anselmo, Iker y Nuria. Pícaros y con tacos: Paco, Toño y Fermín. Pura parece un encanto hasta que suelta uno. Doble sentido casi sin tacos: Remedios y Candela. Finos e irónicos: Ivy, Chema, Lucía, Berto y Gus. Se meten entre ellos, nunca con el jugador ni con colectivos |

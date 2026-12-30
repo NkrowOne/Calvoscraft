@@ -99,6 +99,7 @@
     "ServerVoiceEventsMixin",
     "SignBlockEntityMixin",
     "SmallFireballMixin",
+    "SnowballMixin",
     "ThrownEggMixin",
     "StructureManagerMixin",
     "TicketStorageMixin",

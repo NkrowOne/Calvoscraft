@@ -601,6 +601,10 @@ final class Administracion {
 		botones.add(boton("&fGuardar el mundo", "&7No es una copia de seguridad", ANCHO, orden("/save-all flush")));
 		botones.add(boton("&bHacerme invisible", "&7Los demás dejan de verte", ANCHO, orden("/vanish on")));
 		botones.add(boton("&bHacerme visible", null, ANCHO, orden("/vanish off")));
+		botones.add(
+			Marcador.apagado() ? boton("&aActivar los Juegos del Calvo", "&7Vuelven las partidas cada media hora", ANCHO, orden("/juegos activar"))
+				: boton("&6Desactivar los Juegos del Calvo", "&7Termina la partida en curso y no convoca más", ANCHO, orden("/juegos desactivar"))
+		);
 		// Los dos modos en los que no está; el creativo de parcela no cuenta, porque acaba al salir de ella.
 		if (!j.isCreative() || Obra.activa(j)) {
 			botones.add(boton("&dModo creativo", "&7En todo el servidor, hasta que lo cambies", ANCHO, orden("/gamemode creative")));

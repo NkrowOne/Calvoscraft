@@ -1,0 +1,182 @@
+package gg.calvos.craft.juego;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Los puntos de los Juegos del Calvo: la clasificación de cada semana, quién la ganó y lo que se ha cobrado hoy. */
+final class Marcador {
+	/** Lo más que se gana jugando en un día. */
+	static final int TOPE = 120;
+	/** Lo que recibe quien gana la semana, y cuántos tienen que haber jugado para que haya premio. */
+	static final int PREMIO = 300;
+	private static final int MINIMO = 3;
+	private static final int CADA = 10 * 20;
+	/** El título de quien ganó la semana pasada. Lo tiene hasta el lunes siguiente. */
+	static final Caprichos.Capricho MAQUINA = new Caprichos.Capricho("maquina", "Máquina", 0, 0xFF8AC4);
+
+	static final class Marca {
+		UUID quien;
+		int valor;
+	}
+
+	/** Se guarda con lo demás, en datos.json. */
+	static final class Estado {
+		long semana;
+		Map<UUID, Integer> puntos = new HashMap<>();
+		Map<UUID, Integer> victorias = new HashMap<>();
+		UUID campeon;
+		/** El título que llevaba antes de ganar, para devolvérselo. */
+		String antes;
+		boolean avisado;
+		Map<String, Marca> marcas = new TreeMap<>();
+		long dia;
+		Map<UUID, Integer> cobrado = new HashMap<>();
+		boolean apagado;
+	}
+
+	private Marcador() {
+	}
+
+	private static Estado estado() {
+		return Parcelas.juegos();
+	}
+
+	static boolean apagado() {
+		return estado().apagado;
+	}
+
+	static void apagar(boolean apagado) {
+		estado().apagado = apagado;
+		Parcelas.guardar();
+	}
+
+	/** Lo que de verdad se lleva, sin pasar del tope del día. Hay que guardar después. */
+	private static int cobrar(UUID id, int monedas) {
+		Estado e = estado();
+		if (e.dia != Economia.hoy()) {
+			e.dia = Economia.hoy();
+			e.cobrado.clear();
+		}
+		int n = Math.max(0, Math.min(monedas, TOPE - e.cobrado.getOrDefault(id, 0)));
+		e.cobrado.merge(id, n, Integer::sum);
+		return n;
+	}
+
+	/** Lo que gana cada uno en una partida. @return las monedas que ha cobrado cada uno */
+	static Map<UUID, Integer> repartir(Map<UUID, Integer> puntos, Map<UUID, Integer> monedas, List<UUID> ganan) {
+		cambiarDeSemana();
+		Estado e = estado();
+		puntos.forEach((id, n) -> e.puntos.merge(id, n, Integer::sum));
+		ganan.forEach(id -> e.victorias.merge(id, 1, Integer::sum));
+		Map<UUID, Integer> cobran = new HashMap<>();
+		monedas.forEach((id, n) -> cobran.put(id, cobrar(id, n)));
+		Parcelas.repartir(cobran, "Juegos del Calvo");
+		return cobran;
+	}
+
+	/** @return si es la mejor marca de todos */
+	static boolean marcar(String juego, UUID quien, int valor) {
+		Marca m = estado().marcas.get(juego);
+		if (m != null && m.valor >= valor) {
+			return false;
+		}
+		m = new Marca();
+		m.quien = quien;
+		m.valor = valor;
+		estado().marcas.put(juego, m);
+		Parcelas.guardar();
+		return true;
+	}
+
+	static Marca marca(String juego) {
+		return estado().marcas.get(juego);
+	}
+
+	/** De más a menos puntos; si empatan, quien ha ganado más veces. */
+	static List<Map.Entry<UUID, Integer>> clasificacion() {
+		cambiarDeSemana();
+		return orden(estado());
+	}
+
+	private static List<Map.Entry<UUID, Integer>> orden(Estado e) {
+		List<Map.Entry<UUID, Integer>> l = new ArrayList<>(e.puntos.entrySet());
+		l.sort((a, b) -> !a.getValue().equals(b.getValue()) ? b.getValue() - a.getValue() : e.victorias.getOrDefault(b.getKey(), 0) - e.victorias.getOrDefault(a.getKey(), 0));
+		return l;
+	}
+
+	static UUID campeon() {
+		return estado().campeon;
+	}
+
+	static int victorias(UUID id) {
+		return estado().victorias.getOrDefault(id, 0);
+	}
+
+	private static void cambiarDeSemana() {
+		Estado e = estado();
+		long ahora = Economia.semana();
+		if (e.semana == ahora) {
+			return;
+		}
+		var orden = orden(e);
+		if (e.campeon != null) {
+			String antes = e.antes;
+			Parcelas.cambiar(e.campeon, c -> {
+				c.titulos.remove(MAQUINA.clave());
+				if (MAQUINA.clave().equals(c.titulo)) {
+					c.titulo = antes;
+				}
+			});
+		}
+		e.campeon = orden.size() < MINIMO ? null : orden.getFirst().getKey();
+		e.antes = null;
+		e.avisado = false;
+		e.puntos.clear();
+		e.semana = ahora;
+		if (e.campeon != null) {
+			e.antes = Parcelas.cuenta(e.campeon).titulo;
+			Parcelas.cambiar(e.campeon, c -> {
+				c.titulos.add(MAQUINA.clave());
+				c.titulo = MAQUINA.clave();
+			});
+			Parcelas.repartir(Map.of(e.campeon, PREMIO), "Juegos del Calvo");
+			Discord.ivy("🏆 **" + Parcelas.nombre(e.campeon) + "** ha ganado la semana en los Juegos del Calvo");
+		} else {
+			Parcelas.guardar();
+		}
+	}
+
+	/** Se vuelve a poner el título, si lo tiene. */
+	static boolean titulo(UUID id) {
+		if (!id.equals(campeon())) {
+			return false;
+		}
+		Caprichos.Clase.TITULO.poner(id, MAQUINA);
+		return true;
+	}
+
+	static void tick(MinecraftServer servidor) {
+		if (servidor.getTickCount() % CADA != 0) {
+			return;
+		}
+		cambiarDeSemana();
+		Estado e = estado();
+		ServerPlayer j = e.campeon == null || e.avisado ? null : servidor.getPlayerList().getPlayer(e.campeon);
+		if (j != null && Sesion.iniciada(j) && !Bienvenida.ocupada(j)) {
+			e.avisado = true;
+			Parcelas.guardar();
+			for (ServerPlayer otro : servidor.getPlayerList().getPlayers()) {
+				if (otro != j && Sesion.iniciada(otro)) {
+					otro.sendSystemMessage(Texto.aviso("&e" + Parcelas.nombre(e.campeon) + " &fganó la semana pasada en los &6Juegos del Calvo&f."));
+				}
+			}
+			j.sendSystemMessage(Texto.aviso("&aHas ganado la semana en los Juegos del Calvo: &e" + PREMIO + " monedas &fy el título &dMáquina &fhasta el lunes."));
+		}
+	}
+}

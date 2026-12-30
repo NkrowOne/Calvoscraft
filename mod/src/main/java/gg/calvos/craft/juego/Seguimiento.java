@@ -248,6 +248,10 @@ public final class Seguimiento {
 			if (!Sesion.iniciada(j) || j.level().dimension() == CalvosCraft.LIMBO || Bienvenida.ocupada(j)) {
 				continue;
 			}
+			if (Juegos.juega(j)) {
+				ocultar(linea(j));
+				continue;
+			}
 			if (t % 20 == 0) {
 				guiar(j);
 			}
@@ -271,6 +275,13 @@ public final class Seguimiento {
 		}
 	}
 
+	private static void ocultar(Linea l) {
+		if (l.barra != null) {
+			l.barra.removeAllPlayers();
+			l.barra = null;
+		}
+	}
+
 	private static void ver(ServerPlayer j, int t) {
 		Linea l = linea(j);
 		int modo = Parcelas.cuenta(j.getUUID()).avanceVisto;
@@ -281,10 +292,7 @@ public final class Seguimiento {
 		}
 		boolean ir = m != null && m.sitio != null && Proteccion.ciudad(j);
 		if (m == null || modo == NUNCA && l.busca == null || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
-			if (l.barra != null) {
-				l.barra.removeAllPlayers();
-				l.barra = null;
-			}
+			ocultar(l);
 			return;
 		}
 		MutableComponent texto = Component.empty().append(Texto.de(m.texto));
