@@ -421,7 +421,7 @@ final class MenuMisiones {
 				return "Has completado todas las historias de la ciudad. ¡Enhorabuena!";
 			}
 			if (Misiones.activa(j.getUUID()) == null && Misiones.quedanHoy(j.getUUID()) == 0) {
-				return "Hoy has completado " + Misiones.TOPE + ". Mañana podrás continuar.";
+				return "Ya has completado los " + Misiones.TOPE + " de hoy.";
 			}
 			int quedan = Misiones.quedanHoy(j.getUUID());
 			return (n == 0 ? "Cada vecino tiene una historia. " : "Historias completadas: " + n + " de " + todas + ". ") + (quedan == 1 ? "Hoy te queda un capítulo." : "Hoy te quedan " + quedan + " capítulos.");
