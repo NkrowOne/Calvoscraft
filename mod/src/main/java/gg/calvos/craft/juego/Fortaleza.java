@@ -63,6 +63,8 @@ public final class Fortaleza extends Partida {
 	private static final int DURA = 14 * 60 * 20, OLEADAS = 5;
 	/** Lo que se espera a que acaben con una oleada antes de mandar la siguiente. */
 	private static final int AGUANTA = 75 * 20;
+	/** Lo que se deja a cada uno para salir al patio. */
+	private static final int TARDA = 6 * 20;
 	private static final int PAUSA = 5 * 20;
 	/** Criaturas a la vez, como mucho. */
 	private static final int A_LA_VEZ = 34;
@@ -440,6 +442,10 @@ public final class Fortaleza extends Partida {
 		for (Mob m : this.tropa) {
 			if (m.getY() < this.suelo - 2 || Math.hypot(m.getX() - this.cx, m.getZ()) > 33) {
 				m.teleportTo(this.cx + 0.5, this.suelo + 1, -8);
+			} else if (m.tickCount > TARDA && Math.hypot(m.getX() - this.cx, m.getZ()) > 25) {
+				// Un esqueleto que dispara desde el pasillo no sale nunca, y ahí no se le alcanza.
+				boolean lado = Math.abs(m.getX() - this.cx) > Math.abs(m.getZ());
+				m.teleportTo(lado ? this.cx + 0.5 + Math.signum(m.getX() - this.cx) * 22 : m.getX(), this.suelo + 1, lado ? m.getZ() : 0.5 + Math.signum(m.getZ()) * 22);
 			}
 			LivingEntity va = m.getTarget();
 			if (va == null || this.t % 60 == 0 || l.stream().noneMatch(p -> p.j == va)) {
