@@ -110,16 +110,16 @@
   <p class="entradilla">Un terreno propio dentro de la ciudad. Solo construís tú y quien tú autorices.</p>
   <ol class="lista-pasos">
     <li><b>Reclama la primera, gratis.</b> Escribe <code>/parcela</code> y recibirás una pequeña al momento.</li>
-    <li><b>Si prefieres elegirla,</b> escribe <code>/parcela libres</code>, visita la que más te guste y abre su baúl morado.<!--si:cuarto--> El número de cada una está en el <a href="#carteles">pilar</a> de su entrada.<!--fin:cuarto--></li>
+    <li><b>Si prefieres elegirla,</b> escribe <code>/parcela libres</code>, visita la que más te guste y abre su baúl morado. El número de cada una está en el <a href="#carteles">pilar</a> de su entrada.</li>
     <li><b>Amplía cuando quieras.</b> Puedes tener una de cada tamaño, en este orden:</li>
   </ol>
   <ul class="fichas tres">
     <li><b>Pequeña</b><span>14 × 14 bloques</span><strong>Gratis</strong></li>
     <li><b>Mediana</b><span>32 × 32 bloques</span><strong>1500 monedas</strong></li>
-    <li><b>Grande</b><span>72 × 72 bloques</span><strong><!--si:cuarto-->15&nbsp;000<!--fin:cuarto--><!--si:sin-cuarto-->6000<!--fin:sin-cuarto--> monedas</strong></li>
+    <li><b>Grande</b><span>72 × 72 bloques</span><strong>15&nbsp;000 monedas</strong></li>
   </ul>
   <ul class="ordenes texto">
-    <li><b>Tú y tus amigos</b><span>Podéis construir en <a href="#creativo">modo creativo</a>, también cuando el otro no está. Añádelos con <code>/parcela amigo</code>.</span></li>
+    <li><b>Tú y tus amigos</b><span>Podéis construir en <a href="#creativo">modo creativo</a>, también cuando el otro no está. Añádelos en el baúl morado o con <code>/amigos</code>.</span></li>
     <li><b>Las visitas</b><span>Solo pueden usar puertas, botones y bancos de trabajo. No construyen ni abren tus cofres.</span></li>
   </ul>
   <p class="aviso"><b>Antes de dejar una parcela:</b> se elimina todo su contenido y las monedas no se devuelven.</p>
@@ -130,9 +130,9 @@
   <h2>Construir en modo creativo</h2>
   <p class="entradilla">En tu parcela tienes todos los bloques y puedes volar. La llave es el baúl morado de la entrada.</p>
   <ol class="lista-pasos">
-    <li><b>Abre el baúl morado.</b> Guarda tu inventario completo y activa el modo creativo. También sirve <code>/creativo</code>.</li>
+    <li><b>Abre el baúl morado</b> y elige <b>Activar modo creativo</b>. Guarda tu inventario completo. También sirve <code>/creativo</code>.</li>
     <li><b>Construye.</b> Salta dos veces seguidas para volar. También tienes <a href="#muebles">más de cien muebles y adornos</a>.</li>
-    <li><b>Ábrelo de nuevo al terminar,</b> o sal de la parcela. Recuperas tu inventario, tu vida y tu experiencia tal como estaban.</li>
+    <li><b>Al terminar, desactívalo</b> en el mismo menú, o sal de la parcela. Recuperas tu inventario, tu vida y tu experiencia tal como estaban.</li>
   </ol>
   <ul class="ordenes texto">
     <li id="cofres"><b>Cofres</b><span>Se abren en modo creativo. En supervivencia son decorativos.</span></li>
@@ -140,15 +140,26 @@
     <li><b>Si te alejas</b><span>Dispones de 4 segundos para volver. Después pasas a supervivencia y recuperas tus cosas.</span></li>
     <li><b>Si te desconectas</b><span>No pierdes nada: al volver a entrar, tienes tu inventario completo.</span></li>
   </ul>
-  <p class="aviso"><b>Lo creado se queda en la parcela.</b> Para los objetos que consigas fuera tienes <code>/baul</code>: es tu cofre personal, con 54 huecos que puedes <a href="#gastar">ampliar a 108</a>, y se abre desde cualquier punto de la ciudad. Con <code>/baul guardar</code> dejas en él todo lo que llevas encima.</p>
+  <p class="aviso"><b>Lo creado se queda en la parcela.</b> Fuera solo te llevas lo que consigas en supervivencia.</p>
+  <section class="parte" id="baul">
+    <img src="/img/ayuda-menu-baul.webp" alt="Menú del baúl morado, con cuatro botones: Activar modo creativo, Amigos, Abrir mi baúl y Pregunta a Ivy" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>Tu baúl personal</h3>
+      <ul class="ordenes texto">
+        <li><b>Ábrelo donde quieras</b><span>Escribe <code>/baul</code> en cualquier punto de la ciudad, o elige «Abrir mi baúl» en el baúl morado.</span></li>
+        <li><b>Guarda lo que consigas</b><span>Tiene 54 huecos, que puedes <a href="#gastar">ampliar a 108</a>. Con <code>/baul guardar</code> dejas en él todo lo que llevas encima.</span></li>
+        <li><b>Solo en supervivencia</b><span>Si estás en modo creativo, el chat te ofrece salir y abrirlo.</span></li>
+      </ul>
+    </div>
+  </section>
 </article>
 
-<article class="capitulo" id="amigos" data-grupo="Empezar" data-busca="jugar juntos teletransporte tp tpa mensaje privado susurrar correo bloquear molestar grupo voz">
+<article class="capitulo" id="amigos" data-grupo="Empezar" data-busca="añadir amigo permiso jugar juntos teletransporte tp tpa mensaje privado susurrar correo bloquear molestar grupo voz">
   <img class="foto-guia" src="/img/ayuda-amigos.webp" alt="Tres jugadores en la terraza de una parcela, con mesas, sillas y plantas" width="1120" height="630" loading="lazy">
   <h2>Jugar con amigos</h2>
   <p class="entradilla">Construid en la misma parcela, reuníos en cualquier lugar y hablad sin salir del juego.</p>
   <ol class="lista-pasos">
-    <li><b>Comparte tu parcela.</b> Escribe <code>/parcela amigo</code> y elige a quién añadir. Podrá construir aunque no estés conectado.</li>
+    <li><b>Comparte tu parcela.</b> Escribe <code>/amigos</code> y <a href="#anadir-amigos">añade a quien quieras</a>.</li>
     <li><b>Reuníos.</b> <code>/tpa Nombre</code> pide permiso para ir con alguien. <code>/tpahere Nombre</code> le propone venir contigo. Se acepta con <code>/tpaccept</code>.</li>
     <li><b>Hablad en privado.</b> <code>/msg Nombre Mensaje</code> solo lo lee esa persona. <span class="solo-java">También puedes abrir el chat y hacer clic en su nombre.</span> Para contestar, basta con <code>/r</code> y tu respuesta.</li>
   </ol>
@@ -157,6 +168,17 @@
     <li class="solo-java"><b>Por voz</b><span>Acércate y mantén pulsada la tecla <b>X</b>, o crea un grupo para hablar a cualquier distancia. <a href="#voz">Cómo funciona la voz</a>.</span></li>
     <li><b>Si alguien te molesta</b><span><code>/ignore Nombre</code> oculta sus mensajes. Escríbelo otra vez para volver a verlos.</span></li>
   </ul>
+  <section class="parte" id="anadir-amigos">
+    <img src="/img/ayuda-menu-amigos.webp" alt="Ventana Amigos, con una casilla para el nombre y los botones Añadir y Añadir a Peluca88" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>Añadir a un amigo</h3>
+      <ol class="lista-pasos">
+        <li><b>Abre la ventana.</b> Escribe <code>/amigos</code>, o abre el baúl morado de tu parcela y elige <b>Amigos</b>.</li>
+        <li><b>Elige a tu amigo.</b> Si está conectado, pulsa <b>Añadir a</b> y su nombre. Si no, escribe su nombre y pulsa <b>Añadir</b>.</li>
+        <li><b>Ya puede construir</b> y abrir cofres en todas tus parcelas, aunque no estés en línea. Para retirarle el permiso, pulsa su nombre.</li>
+      </ol>
+    </div>
+  </section>
 </article>
 
 <article class="capitulo con-menu" id="ivy" data-grupo="La ciudad" data-busca="regalo diario encargo curar vida gata nube npc premio cada día preguntar duda pregunta ayuda responder">
@@ -171,7 +193,7 @@
   </ol>
   <section class="tema" id="preguntar">
     <h3>Pregúntale tus dudas</h3>
-    <p>Escribe <code>/ivy</code> y tu pregunta, o menciona su nombre en el chat. Responde en unos segundos, estés donde estés. La pregunta y la respuesta las ven todos. Por ejemplo:</p>
+    <p>Escribe <code>/ivy</code> y tu pregunta. Si escribes solo <code>/ivy</code>, se abre su ventana, que también está en <code>/ayuda</code> y en el baúl morado. Responde en unos segundos, estés donde estés. La pregunta y la respuesta las ven todos. Por ejemplo:</p>
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ivy ¿Cómo añado a un amigo?">/ivy ¿Cómo añado a un amigo?</button><span>Para construir juntos en tu parcela.</span></li>
       <li><button type="button" data-copiar="/ivy ¿Cómo consigo monedas?">/ivy ¿Cómo consigo monedas?</button><span>Todas las formas de ganarlas.</span></li>
@@ -289,15 +311,15 @@
   <details class="mas" id="titulos">
     <summary><span><b>Títulos para el chat</b><small>Seis, a 500 monedas cada uno</small></span></summary>
     <p>Se muestran junto a tu nombre cada vez que escribes:</p>
-    <!--si:cuarto--><p class="titulos"><img src="/img/titulo-billar.webp" alt="Bola de billar" width="348" height="64" loading="lazy"><img src="/img/titulo-frente.webp" alt="Frente infinita" width="370" height="64" loading="lazy"><img src="/img/titulo-champu.webp" alt="Sin champú" width="299" height="64" loading="lazy"><img src="/img/titulo-bolsillo.webp" alt="Bolsillo roto" width="320" height="64" loading="lazy"><img src="/img/titulo-brillo.webp" alt="Brillo propio" width="327" height="64" loading="lazy"><img src="/img/titulo-leyenda.webp" alt="Leyenda calva" width="377" height="64" loading="lazy"></p><!--fin:cuarto--><!--si:sin-cuarto--><p><b>Bola de billar, Frente infinita, Sin champú, Bolsillo roto, Brillo propio y Leyenda calva.</b></p><!--fin:sin-cuarto-->
-    <p>Puedes cambiarlo o quitártelo desde el mismo menú.<!--si:cuarto--><span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span><!--fin:cuarto--></p>
-    <!--si:cuarto--><p>Este otro no se vende: se consigue al aportar a la <a href="#gran-calva">Gran Calva</a>.</p>
-    <p class="titulos"><img src="/img/titulo-pelon.webp" alt="Pelón" width="171" height="64" loading="lazy"></p><!--fin:cuarto-->
+    <p class="titulos"><img src="/img/titulo-billar.webp" alt="Bola de billar" width="348" height="64" loading="lazy"><img src="/img/titulo-frente.webp" alt="Frente infinita" width="370" height="64" loading="lazy"><img src="/img/titulo-champu.webp" alt="Sin champú" width="299" height="64" loading="lazy"><img src="/img/titulo-bolsillo.webp" alt="Bolsillo roto" width="320" height="64" loading="lazy"><img src="/img/titulo-brillo.webp" alt="Brillo propio" width="327" height="64" loading="lazy"><img src="/img/titulo-leyenda.webp" alt="Leyenda calva" width="377" height="64" loading="lazy"></p>
+    <p>Puedes cambiarlo o quitártelo desde el mismo menú.<span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span></p>
+    <p>Este otro no se vende: se consigue al aportar a la <a href="#gran-calva">Gran Calva</a>.</p>
+    <p class="titulos"><img src="/img/titulo-pelon.webp" alt="Pelón" width="171" height="64" loading="lazy"></p>
   </details>
   <details class="mas" id="gran-calva">
-    <summary><span><b>La Gran Calva</b><small>La estatua que levanta toda la ciudad<!--si:cuarto-->, y sus premios<!--fin:cuarto--></small></span></summary>
-    <p><!--si:cuarto-->Escribe <code>/monedas estatua</code> para ver cómo va y aportar. <!--fin:cuarto-->Se construye en cinco fases. Cada una se completa con las monedas que aportan los jugadores, y puedes ver cómo crece en el barrio norte, junto a la plaza del Gran Cerezo. Las monedas aportadas no se devuelven<!--si:cuarto-->, pero dan premios:<!--fin:cuarto--><!--si:sin-cuarto-->. Los nombres de quienes más aportan aparecen en su placa.<!--fin:sin-cuarto--></p>
-    <!--si:cuarto--><div class="parte">
+    <summary><span><b>La Gran Calva</b><small>La estatua que levanta toda la ciudad, y sus premios</small></span></summary>
+    <p>Escribe <code>/monedas estatua</code> para ver cómo va y aportar. Se construye en cinco fases. Cada una se completa con las monedas que aportan los jugadores, y puedes ver cómo crece en el barrio norte, junto a la plaza del Gran Cerezo. Las monedas aportadas no se devuelven, pero dan premios:</p>
+    <div class="parte">
       <img src="/img/ayuda-premios.webp" alt="La Gran Calva terminada, con los nombres en su placa y la figura de un jugador con el laurel de oro" width="1120" height="630" loading="lazy">
       <ul class="ordenes texto">
         <li><b>500 monedas</b><span>El título «Pelón» y un casco de obra.</span></li>
@@ -306,7 +328,7 @@
         <li><b>Los tres primeros</b><span>La estatua en miniatura, para colocarla en su parcela.</span></li>
       </ul>
     </div>
-    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima estatua empieza una semana después.</p><!--fin:cuarto-->
+    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima estatua empieza una semana después.</p>
   </details>
 </article>
 
@@ -328,7 +350,7 @@
   <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un aura, recibes monedas a cambio.</p>
 </article>
 
-<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="<!--si:cuarto-->cartel señal flecha plano barrio <!--fin:cuarto-->teletransporte tp volver casa portal noria plaza spawn home">
+<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="cartel señal flecha plano barrio teletransporte tp volver casa portal noria plaza spawn home">
   <img class="foto-guia" src="/img/ayuda-viajar.webp" alt="La plaza, con los portales Tu parcela y Mundo salvaje a los lados de la fuente" width="1120" height="630" loading="lazy">
   <h2>Moverse por el servidor</h2>
   <p class="entradilla">En la plaza hay dos portales: el azul lleva a tu parcela y el verde, al mundo salvaje. También puedes viajar con comandos.</p>
@@ -341,7 +363,7 @@
     <li><code>/tpa Nombre</code><span>Pide permiso para ir hasta otro jugador. La petición caduca en un minuto.</span></li>
   </ul>
   <p class="aviso"><b>Fuera de la ciudad,</b> los viajes tardan cinco segundos. No te muevas, o se cancelarán. En combate no se puede viajar.</p>
-  <!--si:cuarto--><details class="mas" id="carteles">
+  <details class="mas" id="carteles">
     <summary><span><b>Los carteles de la ciudad</b><small>Para llegar a pie a cualquier parcela</small></span></summary>
     <div class="parte">
       <img src="/img/ayuda-carteles.webp" alt="Un indicador en un cruce, con flechas hacia la plaza y hacia varias parcelas por su número" width="1120" height="630" loading="lazy">
@@ -357,7 +379,7 @@
         <li><b>Colores</b><span>El Barrio Norte es morado; el Este, verde; el Sur, naranja, y el Oeste, azul.</span></li>
       </ul>
     </div>
-  </details><!--fin:cuarto-->
+  </details>
 </article>
 
 <article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
@@ -719,11 +741,11 @@
       <li><button type="button" data-copiar="/parcela ver ">/parcela ver 12</button><span>Visita la número 12 antes de decidirte.</span></li>
       <li><button type="button" data-copiar="/parcela quedarme ">/parcela quedarme 12</button><span>Reclama o compra la número 12.</span></li>
       <li><button type="button" data-copiar="/parcela info">/parcela info</button><span>De quién es la parcela en la que estás.</span></li>
-      <li><button type="button" data-copiar="/parcela amigo">/parcela amigo</button><span>Elige quién puede construir contigo.</span></li>
+      <li><button type="button" data-copiar="/amigos">/amigos</button><span>Elige quién puede construir en tus parcelas.</span></li>
       <li><button type="button" data-copiar="/parcela visitar ">/parcela visitar Nombre</button><span>Visita la parcela de otra persona.</span></li>
       <li><button type="button" data-copiar="/creativo">/creativo</button><span>Entra o sal del modo creativo.</span></li>
       <li><button type="button" data-copiar="/polymer creative">/polymer creative</button><span>Muebles y adornos, en modo creativo.</span></li>
-      <li><button type="button" data-copiar="/baul">/baul</button><span>Abre tu cofre personal desde cualquier punto de la ciudad.</span></li>
+      <li><button type="button" data-copiar="/baul">/baul</button><span>Abre tu baúl personal desde cualquier punto de la ciudad.</span></li>
       <li><button type="button" data-copiar="/baul guardar">/baul guardar</button><span>Guarda en él todo lo que llevas encima.</span></li>
     </ul>
   </section>
@@ -747,8 +769,8 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/monedas">/monedas</button><span>Cuántas monedas tienes y en qué gastarlas.</span></li>
       <li><button type="button" data-copiar="/monedas enviar ">/monedas enviar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
-      <!--si:cuarto--><li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li><!--fin:cuarto-->
-      <!--si:cuarto--><li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la estatua.</span></li><!--fin:cuarto-->
+      <li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li>
+      <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la estatua.</span></li>
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abre la Calvomática.</span></li>
       <li><button type="button" data-copiar="/calvomatica auras">/calvomatica auras</button><span>Elige o quita tu aura.</span></li>
@@ -765,10 +787,7 @@
       <li><button type="button" data-copiar="/msg ">/msg Nombre Mensaje</button><span>Mensaje privado. Se responde con <i>/r</i>.</span></li>
       <li><button type="button" data-copiar="/mail send ">/mail send Nombre Mensaje</button><span>Mensaje para quien no está conectado. Los tuyos se leen con <i>/mail</i>.</span></li>
       <li><button type="button" data-copiar="/ignore ">/ignore Nombre</button><span>Oculta sus mensajes. Repítelo para volver a verlos.</span></li>
-      <li><button type="button" data-copiar="/list">/list</button><span>Quién está jugando ahora.</span></li>
-      <li><button type="button" data-copiar="/seen ">/seen Nombre</button><span>Cuándo entró por última vez.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/voicechat invite ">/voicechat invite Nombre</button><span>Invita a alguien a tu grupo de voz.</span></li>
-      <li><button type="button" data-copiar="/random roll 1..100">/random roll 1..100</button><span>Saca un número al azar, a la vista de todos. Ideal para sorteos.</span></li>
     </ul>
   </section>
 
@@ -778,7 +797,6 @@
       <li><button type="button" data-copiar="/polydex">/polydex</button><span>Recetario con todos los objetos.</span></li>
       <li><button type="button" data-copiar="/polydex search ">/polydex search silla</button><span>Busca una receta por su nombre.</span></li>
       <li><button type="button" data-copiar="/sit">/sit</button><span>Siéntate donde estés.</span></li>
-      <li><button type="button" data-copiar="/fallingtree toggle">/fallingtree toggle</button><span>Activa o desactiva la tala de árboles enteros, solo para ti.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/skin set mojang ">/skin set mojang Nombre</button><span>Usa la skin de una cuenta oficial.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/skin clear">/skin clear</button><span>Recupera tu skin original.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/audioplayer filebin">/audioplayer filebin</button><span>Graba tu música en un disco.</span></li>
@@ -789,9 +807,6 @@
     <h3>Tu cuenta y tu partida</h3>
     <ul class="ordenes copiables">
       <li class="solo-java"><button type="button" data-copiar="/account changePassword ">/account changePassword Antigua Nueva</button><span>Cambia la contraseña con la que entras.</span></li>
-      <li><button type="button" data-copiar="/activetime">/activetime</button><span>Cuánto has jugado. Con <i>/activetime leaderboard</i>, la clasificación.</span></li>
-      <li><button type="button" data-copiar="/afk">/afk</button><span>Avisa de que te ausentas un momento.</span></li>
-      <li><button type="button" data-copiar="/ping">/ping</button><span>Mide tu conexión: por debajo de 80&nbsp;ms, va bien.</span></li>
     </ul>
   </section>
 </article>
@@ -847,7 +862,7 @@
     </details>
     <details>
       <summary>¿Cómo juego con un amigo?</summary>
-      <p>Añádelo a tu parcela con <code>/parcela amigo</code> y usa <code>/tpa Nombre</code> para reuniros. Lo explicamos en <a href="#amigos">Jugar con amigos</a>.</p>
+      <p>Añádelo a tu parcela con <code>/amigos</code> y usa <code>/tpa Nombre</code> para reuniros. Lo explicamos en <a href="#amigos">Jugar con amigos</a>.</p>
     </details>
     <details class="solo-java">
       <summary>Nadie me oye por el chat de voz</summary>

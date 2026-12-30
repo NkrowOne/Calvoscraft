@@ -125,15 +125,11 @@ const MAC_DESDE = '1.3.0';
 const numero = (version) => version.split('.').reduce((total, n) => total * 1000 + Number(n), 0);
 const hayMac = (version) => !version || numero(version) >= numero(MAC_DESDE);
 
-// El cuarto grupo de cambios del juego (carteles, premios de la Gran Calva, etiquetas del chat y parcela grande a 15 000).
-// La guía solo lo explica cuando está en el servidor: poner '1' en la misma actualización que lo publique.
-const CUARTO_GRUPO = (process.env.CUARTO_GRUPO ?? '1') === '1';
-
 function componer(todas, base = plantilla) {
   // Las que ya salen en la página no se repiten en la galería.
   const fotos = todas.filter((f) => !plantilla.includes('/fotos/' + f));
   const windows = github.launcher('windows'), mac = hayMac(github.version());
-  const partes = { cuarto: CUARTO_GRUPO, 'sin-cuarto': !CUARTO_GRUPO, mac, 'sin-mac': !mac, huella: Boolean(windows.sha256), bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
+  const partes = { mac, 'sin-mac': !mac, huella: Boolean(windows.sha256), bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
   const valores = {
     DIRECCION: escapar(DIRECCION),
     DISCORD: escapar(DISCORD),
