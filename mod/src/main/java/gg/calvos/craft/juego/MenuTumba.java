@@ -1,8 +1,11 @@
 package gg.calvos.craft.juego;
 
 import eu.pb4.graves.grave.Grave;
+import eu.pb4.graves.grave.PositionedItemStack;
+import eu.pb4.graves.other.VanillaInventoryMask;
 import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
@@ -26,8 +29,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class MenuTumba extends Botonera {
 	private static final Lamina LAMINA = new Lamina("menu_tumba.json", "tumba");
-	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC3CFEA, SALUDO = 0xD5E3FA;
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC3CFEA, SALUDO = 0xD5E3FA, AVISO = 0xFFC46B, VERDE = 0xA6F08A;
+	/** Dónde empieza el nombre, a la derecha de la lápida. */
+	private static final int LETRERO = 40;
 	private static final int PRIMERO = 9, POR_PAGINA = 36, PIE = 45;
+	/** Fila de arriba: la experiencia y lo que llevaba puesto. */
+	private static final int EXPERIENCIA = 2, PUESTO = 4;
+	/** Casco, peto, grebas, botas y la otra mano, por su número en el inventario. */
+	private static final List<Integer> CUERPO = List.of(39, 38, 37, 36, 40);
 	/** Desde aquí se toca una tumba. */
 	private static final double ALCANCE = 6;
 
@@ -41,7 +50,9 @@ public final class MenuTumba extends Botonera {
 	private int pagina;
 	private Pregunta pregunta;
 	private String puesta = "";
-	private int cuantos;
+	/** Qué huecos del cuerpo están vacíos, un bit por cada uno. */
+	private int vacios;
+	private int cuantos, sueltos;
 
 	private MenuTumba(int id, Inventory inventario, ServerPlayer j, Grave tumba, boolean cerca) {
 		super(id, inventario, j);
@@ -76,13 +87,13 @@ public final class MenuTumba extends Botonera {
 
 	private static String estado(ServerPlayer j, Grave tumba) {
 		if (!tumba.isProtected()) {
-			return "Cualquiera puede abrirla";
+			return "Sin protección";
 		}
 		if (!tumba.isTimeProtected()) {
 			return "Protegida";
 		}
 		long quedan = tumba.getTimeLeft(eu.pb4.graves.grave.GraveManager.INSTANCE.getProtectionTime(), eu.pb4.graves.config.ConfigManager.getConfig().protection.useRealTime);
-		return quedan < 60 ? "Protegida menos de 1 min más" : "Protegida " + quedan / 60 + " min más";
+		return quedan < 60 ? "Queda menos de 1 min" : "Protegida " + quedan / 60 + " min más";
 	}
 
 	/** A qué distancia está, o en qué mundo. */
@@ -115,8 +126,21 @@ public final class MenuTumba extends Botonera {
 		return l;
 	}
 
+	/** Lo que llevaba puesto: su número dentro de la tumba, o -1, en el orden de CUERPO. */
+	private int[] puesto(List<Integer> llenos) {
+		int[] l = {-1, -1, -1, -1, -1};
+		for (int n : llenos) {
+			PositionedItemStack i = this.tumba.getItems().get(n);
+			int donde = i.inventoryMask() == VanillaInventoryMask.INSTANCE ? CUERPO.indexOf(i.slot()) : -1;
+			if (donde >= 0 && l[donde] < 0) {
+				l[donde] = n;
+			}
+		}
+		return l;
+	}
+
 	private int paginas() {
-		return Math.max(1, (this.cuantos + POR_PAGINA - 1) / POR_PAGINA);
+		return Math.max(1, (this.sueltos + POR_PAGINA - 1) / POR_PAGINA);
 	}
 
 	/** Dejarla abierta a todos solo lo decide su dueño. */
@@ -132,29 +156,41 @@ public final class MenuTumba extends Botonera {
 	protected void rellenar() {
 		List<Integer> llenos = this.llenos();
 		this.cuantos = llenos.size();
+		int[] puesto = this.puesto(llenos);
+		List<Integer> sueltos = llenos.stream().filter(n -> Arrays.stream(puesto).noneMatch(m -> m == n)).toList();
+		this.sueltos = sueltos.size();
 		this.pagina = Math.min(this.pagina, this.paginas() - 1);
+		Container dentro = this.tumba.asInventory();
+		this.vacios = 0;
+		for (int i = 0; i < puesto.length; i++) {
+			if (puesto[i] < 0) {
+				this.vacios |= 1 << i;
+			}
+		}
 		if (this.pregunta != null) {
+			if (!this.tactil) {
+				this.vestir(puesto, dentro, false);
+			}
 			this.preguntar();
 			return;
 		}
-		Container dentro = this.tumba.asInventory();
+		int experiencia = this.tumba.getXp();
+		if (experiencia > 0 && (this.tactil || this.paginas() == 1)) {
+			this.getContainer().setItem(EXPERIENCIA, icono(Items.EXPERIENCE_BOTTLE, "&fExperiencia: &a" + experiencia, this.cerca ? "&7La recuperas al recogerlo todo" : "&7La tumba también la guarda"));
+		}
 		if (this.tactil && !this.cerca) {
 			// Aquí nada se toca: en una lista es más claro un párrafo que un botón por objeto.
-			ItemStack lista = icono(Items.CHEST, llenos.isEmpty() ? "&eNo hay ningún objeto" : "&eDentro hay");
-			lista.set(DataComponents.LORE, new ItemLore(llenos.stream().map(dentro::getItem).<Component>map(i -> Texto.de("&f").append(i.getHoverName()).append(i.getCount() > 1 ? " ×" + i.getCount() : "")).toList()));
-			this.getContainer().setItem(PRIMERO, lista);
+			this.lista(PUESTO, "Llevabas puesto", Arrays.stream(puesto).filter(n -> n >= 0).mapToObj(dentro::getItem).toList());
+			this.lista(PRIMERO, "Dentro hay", sueltos.stream().map(dentro::getItem).toList());
 		} else {
-			for (int i = 0; i < POR_PAGINA && this.pagina * POR_PAGINA + i < llenos.size(); i++) {
-				int n = llenos.get(this.pagina * POR_PAGINA + i);
-				this.getContainer().setItem(PRIMERO + i, dentro.getItem(n).copy());
-				if (this.cerca) {
-					this.acciones.put(PRIMERO + i, x -> this.recoger(n));
-				}
+			this.vestir(puesto, dentro, this.cerca);
+			for (int i = 0; i < POR_PAGINA && this.pagina * POR_PAGINA + i < sueltos.size(); i++) {
+				this.poner(PRIMERO + i, sueltos.get(this.pagina * POR_PAGINA + i), dentro, this.cerca);
 			}
-		}
-		if (this.paginas() > 1 && !(this.tactil && !this.cerca)) {
-			this.boton(7, 1, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(-1), 134, 18.4, 17, 11);
-			this.boton(8, 1, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(1), 153, 18.4, 17, 11);
+			if (this.paginas() > 1) {
+				this.boton(EXPERIENCIA, 1, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(-1), 44, 20.4, 15.4, 11);
+				this.boton(EXPERIENCIA + 1, 1, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(1), 61, 20.4, 15.4, 11);
+			}
 		}
 		if (this.cerca) {
 			Pregunta otra = this.ofrece(Pregunta.ABRIR) ? Pregunta.ABRIR : this.ofrece(Pregunta.SOLTAR) ? Pregunta.SOLTAR : null;
@@ -172,6 +208,29 @@ public final class MenuTumba extends Botonera {
 		this.nota(PIE, viaja ? 6 : 9, icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y tócala para recoger tus cosas"));
 		if (viaja) {
 			this.boton(PIE + 6, 3, 1, icono(Items.ENDER_PEARL, "&fViajar cerca", "&7Un viaje por cada muerte", "&7Llegarás a unos pasos de la tumba"), x -> this.irse(Viajes::tumba), 115.4, 109, 55.6, 14.6);
+		}
+	}
+
+	private void poner(int hueco, int n, Container dentro, boolean seCoge) {
+		this.getContainer().setItem(hueco, dentro.getItem(n).copy());
+		if (seCoge) {
+			this.acciones.put(hueco, x -> this.recoger(n));
+		}
+	}
+
+	private void vestir(int[] puesto, Container dentro, boolean seCoge) {
+		for (int i = 0; i < puesto.length; i++) {
+			if (puesto[i] >= 0) {
+				this.poner(PUESTO + i, puesto[i], dentro, seCoge);
+			}
+		}
+	}
+
+	private void lista(int hueco, String titulo, List<ItemStack> cosas) {
+		if (!cosas.isEmpty()) {
+			ItemStack i = icono(Items.CHEST, "&e" + titulo);
+			i.set(DataComponents.LORE, new ItemLore(cosas.stream().<Component>map(c -> Texto.de("&f").append(c.getHoverName()).append(c.getCount() > 1 ? " ×" + c.getCount() : "")).toList()));
+			this.getContainer().setItem(hueco, i);
 		}
 	}
 
@@ -284,17 +343,33 @@ public final class MenuTumba extends Botonera {
 		if (!this.dibujado) {
 			return this.tactil ? Texto.de(this.nombre()) : Texto.de("&0" + this.nombre() + (this.pregunta == null ? " &8· " + estado(this.jugador, this.tumba) : ""));
 		}
-		String nombre = this.nombre();
-		boolean largo = LAMINA.ancho(nombre, 12) > 134;
-		MutableComponent t = Component.empty().append(LAMINA.pieza(arte("fondo"))).append(Titulos.figura("tumba"))
-			.append(LAMINA.escribir(largo ? "tumba_nombre_largo" : "tumba_nombre", largo ? 8.6 : 12, Titulos.TEXTO, nombre, CLARO))
-			.append(LAMINA.escribir("tumba_frase", 7.2, Titulos.TEXTO, frase, SALUDO));
+		String estado = estado(this.jugador, this.tumba), nombre = this.nombre();
+		MutableComponent t = Component.empty().append(LAMINA.pieza(arte("fondo")));
+		if (frase.equals(estado)) {
+			double sitio = 168 - LAMINA.ancho(estado, 7);
+			if (LETRERO + LAMINA.ancho(nombre, 11) > sitio - 4) {
+				// Con un nombre largo sobra decir que es una tumba: ya se ve.
+				nombre = this.tumba.getProfile().name();
+			}
+			boolean cabe = LETRERO + LAMINA.ancho(nombre, 11) <= sitio - 4;
+			t.append(LAMINA.escribir(cabe ? "tumba_nombre" : "tumba_frase", cabe ? 11 : 7, LETRERO, nombre, CLARO)).append(LAMINA.escribir("tumba_frase", 7, sitio, estado, this.tumba.isProtected() ? SALUDO : AVISO));
+		} else {
+			t.append(LAMINA.escribir("tumba_frase", 7, LETRERO, frase, CLARO));
+		}
+		t.append(LAMINA.pieza(arte("huecos")));
+		for (int i = 0; i < CUERPO.size(); i++) {
+			if ((this.vacios >> i & 1) == 1) {
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("vacios").get(i).getAsString()));
+			}
+		}
 		if (this.pregunta != null) {
 			return t.append(LAMINA.pieza(arte(this.pregunta == Pregunta.ABRIR ? "pregunta_abrir" : "pregunta_soltar")));
 		}
-		t.append(LAMINA.pieza(arte("huecos")));
+		int experiencia = this.tumba.getXp();
 		if (this.paginas() > 1) {
 			t.append(LAMINA.pieza(arte("flechas")));
+		} else if (experiencia > 0) {
+			t.append(LAMINA.escribir("tumba_experiencia", 7.4, 61, experiencia > 9999 ? experiencia / 1000 + "k" : String.valueOf(experiencia), VERDE));
 		}
 		if (this.cerca) {
 			return t.append(LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "recoger_abrir" : this.ofrece(Pregunta.SOLTAR) ? "recoger_soltar" : "recoger")));

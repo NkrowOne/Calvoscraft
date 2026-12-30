@@ -1,6 +1,7 @@
 package gg.calvos.craft.mixin;
 
 import gg.calvos.craft.cliente.BotonesDibujados;
+import gg.calvos.craft.cliente.NocheTumba;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
@@ -26,6 +27,7 @@ abstract class AbstractContainerScreenMixin {
 	@Inject(method = "extractSlotHighlightFront", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$delante(GuiGraphicsExtractor g, CallbackInfo ci) {
 		AbstractContainerScreen<?> yo = (AbstractContainerScreen<?>) (Object) this;
+		NocheTumba.pintar(yo, g);
 		BotonesDibujados.pintar(yo, this.hoveredSlot, g);
 		if (BotonesDibujados.sinRecuadro(yo, this.hoveredSlot)) {
 			ci.cancel();
