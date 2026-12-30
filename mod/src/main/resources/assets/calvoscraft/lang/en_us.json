@@ -37,5 +37,7 @@
   "calvoscraft.titulo.lobo": "\ue067 ",
   "calvoscraft.cara": "%s  ",
   "calvoscraft.chat.habla": "%1$s%3$s %2$s %4$s",
-  "calvoscraft.chat.privado": "%1$s%2$s \u2192 %3$s  %4$s"
+  "calvoscraft.chat.privado": "%1$s%2$s \u2192 %3$s  %4$s",
+  "key.category.calvoscraft.calvoscraft": "CalvosCraft",
+  "key.calvoscraft.perfil": "Abrir mi perfil"
 }

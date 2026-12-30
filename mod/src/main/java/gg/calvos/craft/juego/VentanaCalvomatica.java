@@ -18,7 +18,7 @@ import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.PlainMessage;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Las ventanas de la Calvomática: la principal, la ayuda del «?», los premios y las auras. */
+/** Las ventanas de la Calvomática: la principal, la ayuda del «?» y los premios. */
 final class VentanaCalvomatica {
 	private static final int ANCHO = 300;
 
@@ -66,7 +66,7 @@ final class VentanaCalvomatica {
 		mostrar(
 			j, "&6&lLa Calvomática", List.of(cuerpo(saldo), cuerpo(Texto.de(barra + "\n&6Ultrarraro &fgarantizado en &6" + (Calvomatica.SEGURO - c.sinOro)))),
 			List.of(
-				boton("&bPremios", "&7Lista completa de premios", 80, "/calvomatica premios"), boton("&dMis auras", "&7Partículas que te acompañan", 80, "/calvomatica auras"),
+				boton("&bPremios", "&7Lista completa de premios", 80, "/calvomatica premios"), boton("&dMi colección", "&7Tus gorros, auras y demás premios", 80, "/perfil coleccion"),
 				boton("&e&l? &fAyuda", "&7Cómo funciona", 80, "/calvomatica ayuda"), boton(tirar, puede ? null : "&7Ivy entrega monedas cada día", 244, puede ? "/calvomatica tirar" : "/ciudad")
 			),
 			boton("Cerrar", null, 100, null), 3
@@ -103,18 +103,5 @@ final class VentanaCalvomatica {
 			)));
 		}
 		mostrar(j, "&6&lPremios", cuerpo, List.of(boton("&e&l? &fCómo funciona", null, 120, "/calvomatica ayuda")), volver(), 1);
-	}
-
-	static void auras(ServerPlayer j) {
-		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		List<ActionButton> botones = new ArrayList<>();
-		for (Premios.Aura a : Premios.AURAS) {
-			boolean tiene = c.auras.contains(a.clave());
-			botones.add(boton(
-				(tiene ? a.rareza().color : "&7") + a.nombre() + (a.clave().equals(c.aura) ? " &a✔" : ""), tiene ? null : "&7Premio de la Calvomática", 220, tiene ? "/calvomatica aura " + a.clave() : null
-			));
-		}
-		botones.add(boton("&7Ninguna", null, 220, "/calvomatica aura ninguna"));
-		mostrar(j, "&d&lMis auras", List.of(), botones, volver(), 1);
 	}
 }

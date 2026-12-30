@@ -103,7 +103,7 @@ public final class Comandos {
 			literal("monedas")
 				.executes(c -> con(c, (j, x) -> MenuMonedas.abrir(j)))
 				.then(literal("estatua").executes(c -> con(c, (j, x) -> MenuMonedas.obra(j, Monumento.ultima()))))
-				.then(literal("premios").executes(c -> con(c, (j, x) -> MenuMonedas.premios(j))))
+				.then(literal("premios").executes(c -> con(c, (j, x) -> MenuColeccion.obra(j, Monumento.actual(), null, false))))
 				.then(
 					literal("semana").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.executes(c -> semana(c, 0)).then(argument("hace", IntegerArgumentType.integer(0, 11)).executes(c -> semana(c, IntegerArgumentType.getInteger(c, "hace"))))
@@ -117,6 +117,14 @@ public final class Comandos {
 				.then(Administracion.ajuste("quitar"))
 				.then(Administracion.ajuste("fijar"))
 		);
+		var perfil = literal("perfil").executes(c -> con(c, (j, x) -> MenuPerfil.abrir(j)))
+			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
+			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
+			.then(literal("coleccion").executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j))));
+		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
+			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))));
+		}
+		d.register(perfil);
 		d.register(
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))

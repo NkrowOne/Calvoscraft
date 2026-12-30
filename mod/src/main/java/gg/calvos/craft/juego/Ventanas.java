@@ -144,7 +144,8 @@ public final class Ventanas {
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
 				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
 				boton("&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
-				boton("&eTus monedas", "&7/monedas · Baúl, entradas, títulos y obra", 150, orden("/monedas")),
+				boton("&eTus monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
+				boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 150, orden("/perfil")),
 				boton("&6Mis vecinos", "&7/misiones · Historias y misión en marcha", 150, orden("/misiones")),
 				boton("&eGuardar casa", "&7/sethome · Guarda este lugar", 150, orden("/sethome casa")),
 				boton("&eVolver a casa", "&7/home · Vuelve al lugar guardado", 150, orden("/home casa")),
@@ -322,6 +323,7 @@ public final class Ventanas {
 			botones.add(boton("&bAmigos", "&7Elige quién puede construir contigo", 220, propia(AMIGO)));
 		}
 		botones.add(boton("&eAbrir mi baúl", crea ? "&7Sales del modo creativo y recuperas tu inventario" : "&7/baul · Tus objetos de supervivencia, a salvo", 220, propia(BAUL)));
+		botones.add(boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 220, orden("/perfil")));
 		botones.add(boton("&dPregunta a Ivy", "&7/ivy · Resuelve cualquier duda", 220, propia(IVY)));
 		abrir(
 			j, "&lBaúl morado", true, DialogAction.CLOSE,

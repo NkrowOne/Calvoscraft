@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -174,6 +175,17 @@ public final class Baul extends SimpleContainer {
 		j.openMenu(b.usables == NORMAL ? new SimpleMenuProvider((id, inventario, quien) -> ChestMenu.sixRows(id, inventario, b), titulo)
 			: new SimpleMenuProvider((id, inventario, quien) -> new Paginas(id, inventario, j, b), Paginas.titulo(0, faltan)));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
+	}
+
+	static boolean hay(ServerPlayer j, Predicate<ItemStack> cual) {
+		Baul b = de(j);
+		return IntStream.range(0, b.usables).anyMatch(i -> cual.test(b.getItem(i)));
+	}
+
+	/** Saca uno. @return vacío si no hay */
+	static ItemStack sacar(ServerPlayer j, Predicate<ItemStack> cual) {
+		Baul b = de(j);
+		return IntStream.range(0, b.usables).filter(i -> cual.test(b.getItem(i))).mapToObj(i -> b.removeItem(i, 1)).findFirst().orElse(ItemStack.EMPTY);
 	}
 
 	/** Todo lo que lleva encima, de una vez. */

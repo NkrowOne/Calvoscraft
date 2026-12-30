@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -170,6 +171,12 @@ public final class Obra {
 
 	public static boolean activa(Entity j) {
 		return j.hasAttached(ESTADO);
+	}
+
+	/** Su inventario de supervivencia, por huecos: el que lleva encima o, mientras construye, el que tiene guardado. */
+	static Map<Integer, ItemStack> lleva(ServerPlayer j) {
+		List<ItemStackWithSlot> l = activa(j) ? j.getAttached(ESTADO).objetos : Estado.de(j).objetos;
+		return l.stream().collect(Collectors.toMap(ItemStackWithSlot::slot, ItemStackWithSlot::stack, (a, b) -> a));
 	}
 
 	/** Para lo que mezclaría lo creado con lo de supervivencia. @return si no puede, y ya se lo ha dicho */

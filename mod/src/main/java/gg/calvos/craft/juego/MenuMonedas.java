@@ -1,10 +1,8 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.PaqueteRecursos;
-import gg.calvos.craft.juego.Caprichos.Capricho;
 import gg.calvos.craft.juego.Caprichos.Clase;
 import gg.calvos.craft.juego.Recompensas.Premio;
-import gg.calvos.craft.juego.Recompensas.Rareza;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -13,11 +11,8 @@ import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,16 +21,14 @@ import net.minecraft.world.item.Items;
  * «Tus monedas»: el saldo y en qué se puede gastar. El dibujo sale de herramientas/generar_menu_monedas.py; el fondo, la cabecera y los botones son los de las misiones.
  * Nada de lo que se vende aquí da ventaja en los combates.
  */
-final class MenuMonedas extends Botonera {
+final class MenuMonedas extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_monedas.json", "monedas_menu"), COMUN = MenuMisiones.LAMINA;
-	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608, TINTE = 0xB8862A;
+	private static final int TINTE = 0xB8862A;
 	private static final int BAUL = 2500;
-	/** A partir de aquí, un segundo clic para confirmarlo. */
-	private static final int CARO = 200;
 	private static final int[] APORTES = {50, 200, 1000};
 
 	private enum Pantalla {
-		INICIO("Tus monedas"), BAUL("Baúl ampliado"), ENTRADA("Entrada"), TITULO("Título"), OBRA("Estatua"), PREMIOS("Tus premios");
+		INICIO("Tus monedas"), BAUL("Baúl ampliado"), ENTRADA("Entrada"), TITULO("Título"), OBRA("Estatua");
 
 		final String nombre;
 
@@ -44,74 +37,43 @@ final class MenuMonedas extends Botonera {
 		}
 	}
 
-	/** Lo que hace el botón de abajo a la derecha. @param dibujo su color: aceptar, entregar o dejar */
-	private record Orden(String dibujo, String texto, Item icono, Runnable accion) {
-	}
-
 	private final UUID id;
 	private Pantalla pantalla;
-	/** Lo que tiene marcado en un catálogo, y cuánto quiere aportar a la obra. */
-	private Capricho elegido;
+	/** La que se ve, y cuánto quiere aportar. */
 	private Monumento obra;
-	private Premio premio;
 	private int aporte = APORTES[0];
-	/** Ya ha hecho un clic en comprar. */
-	private boolean seguro;
 
-	private MenuMonedas(int id, Inventory inventario, ServerPlayer j, Pantalla pantalla, Monumento obra, Premio premio) {
+	private MenuMonedas(int id, Inventory inventario, ServerPlayer j, Pantalla pantalla, Monumento obra) {
 		super(id, inventario, j);
 		this.obra = obra;
-		this.premio = premio;
 		this.id = j.getUUID();
 		this.pantalla = pantalla;
-		this.elegido = this.deEntrada();
 		this.colocar();
 	}
 
 	static void abrir(ServerPlayer j) {
-		abrir(j, Pantalla.INICIO, Monumento.ultima(), Premio.TITULO);
+		abrir(j, Pantalla.INICIO, Monumento.ultima());
 	}
 
 	static void obra(ServerPlayer j, Monumento m) {
-		abrir(j, Pantalla.OBRA, m, Premio.TITULO);
+		abrir(j, Pantalla.OBRA, m);
 	}
 
-	static void premios(ServerPlayer j) {
-		abrir(j, Pantalla.PREMIOS, Monumento.actual(), Premio.TITULO);
-	}
-
-	static void miniatura(ServerPlayer j, Monumento m) {
-		abrir(j, Pantalla.PREMIOS, m, Premio.MINIATURA);
-	}
-
-	private static void abrir(ServerPlayer j, Pantalla p, Monumento obra, Premio premio) {
+	private static void abrir(ServerPlayer j, Pantalla p, Monumento obra) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
-		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, p, obra, premio);
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, obra, premio), m.titulo(m.saludo())));
+		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, p, obra);
+		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, obra), m.titulo(m.saludo())));
 	}
 
 	// --- Qué toca en cada pantalla ------------------------------------------------------------------------
 
-	private Clase clase() {
-		return this.pantalla == Pantalla.ENTRADA ? Clase.ENTRADA : this.pantalla == Pantalla.TITULO ? Clase.TITULO : null;
-	}
-
-	private Capricho deEntrada() {
-		return this.clase() == null ? null : this.clase().puesto(this.id);
-	}
-
-	private int saldo() {
-		return Parcelas.cuenta(this.id).monedas;
-	}
-
-	private String saludo() {
+	@Override
+	protected String saludo() {
 		return switch (this.pantalla) {
 			case INICIO -> "Elige en qué quieres gastarlas.";
 			case BAUL -> Parcelas.cuenta(this.id).baul ? "Ya lo tienes ampliado. Ábrelo con /baul." : "El doble de espacio para tus objetos.";
-			case ENTRADA -> "Cambia la entrada de todas tus parcelas.";
-			case TITULO -> "Se muestra junto a tu nombre en el chat.";
 			case OBRA -> this.obra.terminada() ? "La ciudad ha completado la obra." : this.obra.empezada() ? "Una estatua que levantamos entre todos." : "La próxima estatua de la ciudad.";
-			case PREMIOS -> this.premio.que(this.obra);
+			default -> "";
 		};
 	}
 
@@ -126,41 +88,19 @@ final class MenuMonedas extends Botonera {
 		return this.pantalla == Pantalla.OBRA ? this.obra.titular() : this.pantalla.nombre;
 	}
 
+	/** Las entradas y los títulos están en «Mi colección», con todo lo demás que se luce. */
 	private void ir(Pantalla p) {
+		if (p == Pantalla.ENTRADA || p == Pantalla.TITULO) {
+			MenuColeccion.deMonedas(this.jugador, p == Pantalla.ENTRADA ? Coleccion.Apartado.ENTRADAS : Coleccion.Apartado.TITULOS);
+			return;
+		}
 		this.pantalla = p;
-		this.elegido = this.deEntrada();
 		this.seguro = false;
 		this.contestar(this.saludo());
 	}
 
-	private void sonar(boolean bien) {
-		this.jugador.level().playSound(null, this.jugador.blockPosition(), bien ? SoundEvents.PLAYER_LEVELUP : SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, bien ? 1.3F : 1);
-	}
-
-	/** Comprueba el saldo y pide el segundo clic si es caro. */
-	private Orden compra(String texto, int precio, String pregunta, Runnable hacer) {
-		int falta = precio - this.saldo();
-		if (falta > 0) {
-			return new Orden("dejar", "Te faltan " + falta, Items.BARRIER, () -> {
-				this.sonar(false);
-				this.contestar("Te faltan " + falta + " monedas.");
-			});
-		}
-		if (precio < CARO || this.seguro) {
-			return new Orden(this.seguro ? "entregar" : "aceptar", this.seguro ? "Confirmar" : texto, Items.EMERALD, () -> {
-				this.seguro = false;
-				hacer.run();
-			});
-		}
-		return new Orden("aceptar", texto, Items.GOLD_INGOT, () -> {
-			this.seguro = true;
-			this.contestar(pregunta);
-		});
-	}
-
 	private Orden orden() {
 		return switch (this.pantalla) {
-			case INICIO -> null;
 			case BAUL -> Parcelas.cuenta(this.id).baul
 				? new Orden("aceptar", "Abrir el baúl", Items.CHEST, () -> this.irse(j -> {
 					if (Viajes.enCasa(j)) {
@@ -174,14 +114,13 @@ final class MenuMonedas extends Botonera {
 					}
 					this.contestar("Tu baúl ya tiene 108 huecos.");
 				});
-			case ENTRADA, TITULO -> this.deCatalogo();
 			case OBRA -> {
 				Monumento m = this.obra;
 				if (m.terminada()) {
-					yield new Orden("aceptar", "Ver mis premios", Items.GOLD_BLOCK, () -> this.ir(Pantalla.PREMIOS));
+					yield new Orden("aceptar", "Ver mis premios", Items.GOLD_BLOCK, this::premios);
 				}
 				if (!m.empezada()) {
-					yield new Orden("aceptar", "Ver los premios", Items.CHEST, () -> this.ir(Pantalla.PREMIOS));
+					yield new Orden("aceptar", "Ver los premios", Items.CHEST, this::premios);
 				}
 				int n = Math.min(this.aporte, m.meta() - m.lleva());
 				yield this.compra("Aportar " + n, n, "¿Aportar " + n + " monedas? No se devuelven.", () -> {
@@ -190,72 +129,12 @@ final class MenuMonedas extends Botonera {
 					this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, m, puestas) : this.saludo());
 				});
 			}
-			case PREMIOS -> this.dePremio();
+			default -> null;
 		};
 	}
 
-	private Orden dejar(String texto) {
-		return new Orden("dejar", texto, Items.BARRIER, () -> this.contestar(this.saludo()));
-	}
-
-	private Orden dePremio() {
-		Premio p = this.premio;
-		Monumento m = this.obra;
-		if (!Recompensas.tiene(this.id, m, p)) {
-			int puesto = Recompensas.puesto(this.id, m);
-			return this.dejar(!m.empezada() ? "Desde el " + m.fecha() : p.precio > 0 && m.terminada() ? "La obra ha terminado" : p.precio > 0 ? "Aporta " + (p.precio - Parcelas.aportado(this.id, m)) + " más"
-				: puesto == 0 ? "No has aportado" : "Tu puesto: " + puesto + ".º");
-		}
-		return switch (p) {
-			case TITULO -> {
-				boolean puesto = m.titulo.equals(Clase.TITULO.puesto(this.id));
-				yield new Orden(puesto ? "dejar" : "aceptar", puesto ? "Quitar el título" : "Usar este título", puesto ? Items.BARRIER : Items.EMERALD, () -> {
-					Clase.TITULO.poner(this.id, puesto ? null : m.titulo);
-					this.contestar(puesto ? "Tu nombre se muestra sin título." : "Tu título es ahora «" + m.titulo.nombre() + "».");
-				});
-			}
-			case MINIATURA -> Parcelas.de(this.id).isEmpty() ? this.dejar("Necesitas una parcela")
-				: new Orden("aceptar", Miniaturas.puesta(this.id, m) == null ? "Colocar en mi parcela" : "Mover o guardar", Items.EMERALD, () -> this.irse(j -> {
-					if (Viajes.enCasa(j)) {
-						Miniaturas.colocar(j, m);
-					}
-				}));
-			case FIGURA -> this.dejar("Tu puesto: " + Recompensas.puesto(this.id, m) + ".º");
-			default -> Recompensas.lleva(this.jugador, m, p) ? this.dejar("Ya lo llevas encima") : Obra.activa(this.jugador) ? this.dejar("Sal del modo creativo")
-				: new Orden("aceptar", "Recoger", Items.EMERALD, () -> {
-					Baul.entregar(this.jugador, Recompensas.objeto(this.jugador, m, p));
-					this.sonar(true);
-					this.contestar("Lo tienes en tu inventario. Si lo pierdes, puedes recogerlo aquí otra vez.");
-				});
-		};
-	}
-
-	private Orden deCatalogo() {
-		Clase c = this.clase();
-		boolean entrada = c == Clase.ENTRADA;
-		Capricho x = this.elegido;
-		if (x == null) {
-			return new Orden("dejar", entrada ? "Elige un estilo" : "Elige un título", Items.PAPER, () -> this.contestar(this.saludo()));
-		}
-		if (x.equals(c.puesto(this.id))) {
-			return new Orden("dejar", entrada ? "Usar la clásica" : "Quitar el título", Items.BARRIER, () -> {
-				c.poner(this.id, null);
-				this.elegido = null;
-				this.contestar(entrada ? "Has vuelto a la entrada clásica." : "Tu nombre se muestra sin título.");
-			});
-		}
-		String puesto = entrada ? "Tus parcelas ya tienen la entrada " + x.nombre() + "." : "Tu título es ahora «" + x.nombre() + "».";
-		if (c.tiene(this.id, x)) {
-			return new Orden("aceptar", entrada ? "Usar esta entrada" : "Usar este título", Items.EMERALD, () -> {
-				c.poner(this.id, x);
-				this.contestar(puesto);
-			});
-		}
-		return this.compra("Comprar por " + x.precio(), x.precio(), "¿Comprar «" + x.nombre() + "» por " + x.precio() + " monedas?", () -> {
-			boolean bien = c.comprar(this.id, x);
-			this.sonar(bien);
-			this.contestar(bien ? entrada && Parcelas.de(this.id).isEmpty() ? "Comprada. La verás en tu primera parcela." : puesto : this.saludo());
-		});
+	private void premios() {
+		MenuColeccion.obra(this.jugador, this.obra, null, true);
 	}
 
 	/** Lo que se lee a la derecha de cada línea del principio. */
@@ -291,6 +170,10 @@ final class MenuMonedas extends Botonera {
 		return LAMINA.datos.getAsJsonArray(clave).get(cual).getAsJsonArray().get(estado).getAsString();
 	}
 
+	static MutableComponent volver() {
+		return LAMINA.pieza(arte("volver"));
+	}
+
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
@@ -306,39 +189,12 @@ final class MenuMonedas extends Botonera {
 			}
 			return t;
 		}
-		switch (this.pantalla) {
-			case BAUL -> t.append(LAMINA.pieza(arte("baul")));
-			case OBRA -> this.dibujarObra(t);
-			case PREMIOS -> this.dibujarPremios(t);
-			default -> this.dibujarCatalogo(t);
+		if (this.pantalla == Pantalla.BAUL) {
+			t.append(LAMINA.pieza(arte("baul")));
+		} else {
+			this.dibujarObra(t);
 		}
-		Orden o = this.orden();
-		return t.append(LAMINA.pieza(arte("volver")))
-			.append(COMUN.pieza(COMUN.datos.getAsJsonObject("botones").get(o.dibujo).getAsString()))
-			.append(COMUN.centrar("mision_boton", 8, 116.2, o.texto, o.dibujo.equals("dejar") ? SUAVE : TINTA));
-	}
-
-	private void dibujarCatalogo(MutableComponent t) {
-		Clase c = this.clase();
-		for (int i = 0; i < c.lista.size(); i++) {
-			Capricho x = c.lista.get(i);
-			int f = i / 3, izquierda = (int) Math.round(5.1 + 56.5 * (i % 3));
-			boolean suyo = c.tiene(this.id, x);
-			t.append(LAMINA.pieza(arte("casillas", i, x.equals(this.elegido) ? 1 : x.equals(c.puesto(this.id)) ? 3 : 0)))
-				.append(LAMINA.pieza(arte("sellos", i, suyo ? 1 : 0)));
-			if (c == Clase.ENTRADA) {
-				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("entradas").get(x.clave()).getAsString()))
-					.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 4, x.nombre(), CLARO));
-				if (!suyo) {
-					String precio = String.valueOf(x.precio());
-					t.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 49 - LAMINA.ancho(precio, 6.4), precio, ORO));
-				}
-			} else {
-				t.append(LAMINA.centrar("moneda_titulo" + f, 6.4, izquierda + 26.5, x.nombre(), x.color()));
-				String pie = suyo ? x.equals(c.puesto(this.id)) ? "Lo llevas" : "Tuyo" : x.precio() + " monedas";
-				t.append(LAMINA.centrar("moneda_nombre" + f, 6.4, izquierda + 26.5, pie, suyo ? VERDE : ORO));
-			}
-		}
+		return t.append(volver()).append(this.dibujar(this.orden()));
 	}
 
 	private void dibujarObra(MutableComponent t) {
@@ -375,26 +231,6 @@ final class MenuMonedas extends Botonera {
 		return l.stream().filter(p -> Recompensas.tiene(this.id, this.obra, p)).count() + " de " + l.size();
 	}
 
-	private void dibujarPremios(MutableComponent t) {
-		for (Premio p : Premio.values()) {
-			int i = p.ordinal(), f = i / 3, izquierda = (int) Math.round(5.1 + 56.5 * (i % 3));
-			boolean suyo = Recompensas.tiene(this.id, this.obra, p);
-			t.append(LAMINA.pieza(arte("casillas", i, p == this.premio ? 1 : 0))).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("premios").getAsJsonArray(this.obra.clave).get(i).getAsString()))
-				.append(LAMINA.pieza(arte("sellos", i, suyo ? 1 : p.precio > 0 ? 0 : p.rareza == Rareza.RARO ? 2 : 3)));
-			t.append(LAMINA.escribir("moneda_nombre" + f, 6.4, izquierda + 4, p.nombre(this.obra), p.rareza.color));
-			if (p.puestos > 0 || !suyo) {
-				// Lo que hace falta: las monedas o el puesto.
-				String pide = p.puestos > 0 ? "1.º-" + p.puestos + ".º" : String.valueOf(p.precio);
-				t.append(LAMINA.escribir("moneda_precio" + f, 5.6, izquierda + 4, pide, ORO));
-			}
-		}
-	}
-
-	@Override
-	protected void decir(String frase) {
-		this.jugador.sendSystemMessage(Texto.aviso("&f" + frase));
-	}
-
 	// --- Los botones --------------------------------------------------------------------------------------
 
 	@Override
@@ -413,20 +249,6 @@ final class MenuMonedas extends Botonera {
 			case BAUL -> {
 				if (!this.dibujado) {
 					this.getContainer().setItem(22, icono(Items.CHEST, "&e108 huecos en tres páginas", "&7El baúl normal tiene 54"));
-				}
-			}
-			case ENTRADA, TITULO -> {
-				Clase c = this.clase();
-				Item[] iconos = {Items.FLOWERING_AZALEA, Items.GLASS, Items.RED_NETHER_BRICKS, Items.STONE_BRICKS, Items.SEA_LANTERN, Items.GOLD_BLOCK};
-				for (int i = 0; i < c.lista.size(); i++) {
-					Capricho x = c.lista.get(i);
-					String nota = x.equals(c.puesto(this.id)) ? "&aEn uso" : c.tiene(this.id, x) ? "&aComprado" : "&e" + x.precio() + " monedas";
-					ItemStack icono = icono(c == Clase.ENTRADA ? iconos[i] : Items.NAME_TAG, (x.equals(this.elegido) ? "&e&l" : "&f") + x.nombre(), nota);
-					this.boton(9 + i % 3 * 3 + i / 3 * 18, 3, 2, icono, q -> {
-						this.elegido = x;
-						this.seguro = false;
-						this.contestar(this.saludo());
-					});
 				}
 			}
 			case OBRA -> {
@@ -459,22 +281,12 @@ final class MenuMonedas extends Botonera {
 						this.contestar(this.saludo());
 					});
 				}
-				this.boton(30, 6, 1, icono(Items.CHEST, "&eTus premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.ir(Pantalla.PREMIOS));
+				this.boton(30, 6, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios());
 			}
-			case PREMIOS -> {
-				for (Premio p : Premio.values()) {
-					int i = p.ordinal();
-					String nota = Recompensas.tiene(this.id, this.obra, p) ? "&aConseguido" : p.precio > 0 ? "&eAl aportar " + p.precio + " monedas" : "&eDel 1.º al " + p.puestos + ".º al terminar la obra";
-					this.boton(9 + i % 3 * 3 + i / 3 * 18, 3, 2, icono(p.icono(this.obra), p.rareza.letra + (p == this.premio ? "&l" : "") + p.nombre(this.obra), nota), q -> {
-						this.premio = p;
-						this.contestar(this.saludo());
-					});
-				}
+			default -> {
 			}
 		}
-		this.boton(45, 3, 1, icono(Items.ARROW, "&fVolver"), x -> this.ir(this.pantalla == Pantalla.PREMIOS ? Pantalla.OBRA : Pantalla.INICIO));
-		Orden o = this.orden();
-		this.boton(48, 6, 1, icono(o.dibujo.equals("dejar") ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
+		this.abajo(x -> this.ir(Pantalla.INICIO), this::orden);
 	}
 
 	/** Una línea entera del principio; sin dibujo, los cuatro iconos van repartidos. */

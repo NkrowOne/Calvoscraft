@@ -59,6 +59,7 @@ public final class Premios {
 	);
 
 	private static final List<Premio> TODOS = lista();
+	private static final List<Premio> GORROS = TODOS.stream().filter(p -> p.icono.get().has(DataComponents.EQUIPPABLE)).toList();
 
 	private Premios() {
 	}
@@ -140,6 +141,11 @@ public final class Premios {
 
 	static List<Premio> de(Rareza r) {
 		return TODOS.stream().filter(p -> p.rareza == r).toList();
+	}
+
+	/** Los que se llevan en la cabeza, del más común al más raro. */
+	static List<Premio> gorros() {
+		return GORROS;
 	}
 
 	static Aura aura(String clave) {

@@ -46,7 +46,7 @@ public final class IvyChat {
 		un clic. Las monedas se ganan con el regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona. \
 		Los comandos de los jugadores son solo estos, escritos así; no menciones ninguno más: /ayuda (menú con todo), /ivy (preguntarte), /discord, /parcela, /amigos, /creativo, /baul, /baul guardar, /ciudad (volver a la plaza), /salvaje, \
-		/tumba (acercarse a los objetos tras morir), /noria, /sethome y /home (guardar un lugar y volver), /homes, /delhome, /monedas, /monedas enviar Nombre cantidad, /mercado, /misiones, /calvomatica, /calvas, /tpa Nombre (ir con alguien), \
+		/tumba (acercarse a los objetos tras morir), /noria, /sethome y /home (guardar un lugar y volver), /homes, /delhome, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /monedas enviar Nombre cantidad, /mercado, /misiones, /calvomatica, /calvas, /tpa Nombre (ir con alguien), \
 		/tpahere Nombre (proponerle que venga), /tpaccept, /tpdeny, /msg Nombre mensaje, /r, /mail send Nombre mensaje (si no está conectado), /ignore Nombre, /skin set mojang Nombre, /skin clear, /sit, /polydex (recetas), \
 		/polymer creative (muebles, en modo creativo), /audioplayer filebin (música en discos), /voicechat invite Nombre y /account changePassword antigua nueva. Si no sabes algo, dilo y remite a /ayuda o a discord.gg/Calvos.""";
 
@@ -305,6 +305,15 @@ public final class IvyChat {
 			return elegir(List.of(
 				"Escribe /noria para ir a la noria y haz clic derecho en el andén para subir. Para bajar, pulsa Shift.",
 				"La noria tiene ocho cabinas y se ve toda la ciudad. Escribe /noria para acercarte."
+			));
+		}
+		if (tiene(f, " perfil", " progreso", " pendiente", " me falta", " me queda")) {
+			return "Escribe /perfil: verás tus misiones, el encargo y el regalo de hoy, tu progreso y lo que te falta por conseguir.";
+		}
+		if (tiene(f, " coleccion", " titulo", " miniatur", " complement", " cosmetic") || tiene(f, " gorro", " aura", " entrada", " portic", " premi") && tiene(f, " pon", " quit", " cambi", " usar", " activ", " donde", " mis ")) {
+			return elegir(List.of(
+				"Escribe /perfil y entra en «Mi colección» para ver todo lo que has ganado y comprado. Con un clic te lo pones y con otro te lo quitas.",
+				"En /perfil, dentro de «Mi colección», están tus títulos, gorros, auras, entradas y premios de las estatuas. También indica cómo conseguir los que te faltan."
 			));
 		}
 		if (tiene(f, " calvomatic", " gacha", " tirad", " gorro", " coron", " aura", " particul", " capsul", " premi")) {

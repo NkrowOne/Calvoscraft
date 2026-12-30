@@ -341,7 +341,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		UUID dueno = de(m, base(golpe.getBlockPos(), b));
 		if (mano == InteractionHand.MAIN_HAND && dueno != null) {
 			if (dueno.equals(j.getUUID())) {
-				MenuMonedas.miniatura(j, m);
+				MenuColeccion.obra(j, m, m.clave + "/miniatura", false);
 			} else {
 				j.sendSystemMessage(Texto.de("&6" + Parcelas.nombre(dueno) + " &faportó &e" + Parcelas.aportado(dueno, m) + " monedas &f" + m.a()), true);
 			}

@@ -31,7 +31,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "discord",
 			"parcela", "amigos", "creativo", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "sethome", "home", "homes", "delhome",
-			"monedas", "mercado", "misiones", "calvomatica", "calvas",
+			"perfil", "monedas", "mercado", "misiones", "calvomatica", "calvas",
 			"tpa", "tpahere", "tpaccept", "tpdeny", "msg", "r", "mail", "ignore",
 			"skin", "sit", "polydex", "audioplayer"
 		}) {
