@@ -186,6 +186,7 @@
 	"online": "en linea, online, conectados, conectado, lista de jugadores, tab",
 	"soltar": "soltar, suelto, tirar un objeto, tirar objetos, tirar items, drop, dropear",
 	"mano": "mano secundaria, segunda mano, otra mano, mano izquierda, offhand, off hand, escudo",
+	"antorcha": "antorch*, farol, faroles, farolillo*, linterna*, luz dinamica, luces dinamicas, dynamic light*, luz en la mano",
 	"salir": "salir, salgo, desconect*",
 	"calvo": "por que tienes pelo, calv*, pelo*, melena, peina*, champu, peluquer*, alopeci*, injerto*, turquia",
 	"gracias": "gracias, grasias, thx, ty, crack, genia, maquina, guapa, grande ivy, eres la mejor, te quiero",
@@ -411,7 +412,12 @@
 {"id": "mano", "tema": "usar la mano secundaria",
  "preguntas": ["cómo pongo un escudo en la otra mano", "usar la segunda mano", "cambiar de mano", "tecla de la mano secundaria"],
  "respuesta": "Selecciona el objeto y pulsa F: pasará a la otra mano. También sirve para el escudo, que se levanta con clic derecho.",
- "bedrock": "Abre el inventario y lleva el escudo al hueco de la mano secundaria, junto a tu personaje. Se levanta al agacharte."},
+ "bedrock": "Selecciona el objeto y escribe \"/mano\": pasará a la otra mano. Escríbelo de nuevo para recuperarlo. El escudo se levanta al agacharte."},
+
+{"id": "luz_mano", "tema": "alumbrarte con una antorcha o un farol",
+ "preguntas": ["cómo llevo una antorcha encendida", "la antorcha ilumina en la mano", "luz dinámica", "alumbrar con el farol al caminar", "hay dynamic lights", "llevar una linterna", "cómo ilumino mientras camino", "poner la antorcha en la otra mano", "antorcha en la segunda mano"],
+ "respuesta": "Sujeta una antorcha o un farol y alumbrará tu camino. Para tener libre la mano principal, selecciónalo y pulsa F: pasará a la otra mano y seguirá iluminando.",
+ "bedrock": "Sujeta una antorcha o un farol y alumbrará tu camino. Para tener libre la mano principal, selecciónalo y escribe \"/mano\": pasará a la otra mano y seguirá iluminando."},
 
 {"id": "jade", "tema": "quitar el recuadro con el nombre del bloque",
  "preguntas": ["cómo quito el cartel de arriba", "quitar el nombre del bloque", "desactivar jade", "configurar jade", "qué es el recuadro de arriba", "quitar la información del bloque"],
