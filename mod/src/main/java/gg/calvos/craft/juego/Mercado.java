@@ -34,7 +34,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
  */
 public final class Mercado {
 	/** Lo que Candela paga a cada jugador en un día: sin tope, una granja automática dejaría sin sentido el regalo y los encargos. */
-	static final int TOPE = 300;
+	static final int TOPE = 1000;
 	/** Desde este precio hay que hacer clic dos veces. */
 	private static final int CARO = 300;
 	private static final String TENDERA = "candela";
@@ -67,24 +67,37 @@ public final class Mercado {
 		"roble", "cerezo", "abeto", "roble pálido", "bambú", "roble oscuro", "mangle", "abedul", "madera distorsionada", "acacia", "madera carmesí", "jungla"
 	);
 
-	/** Lo que puede pedir: cada día salen de aquí siete cosas. Las de combate solo las suelta la criatura que mata un jugador, así que no las da una granja automática. */
+	/**
+	 * Lo que puede pedir. Cada día salen de aquí entre 14 y 16 cosas, y de cada una se queda un lote por jugador: para acercarse a {@link #TOPE} hay que hacerlas casi todas.
+	 * Lo que da una granja automática paga poco; las de combate solo las suelta la criatura que mata un jugador.
+	 * Nada puede costar menos en otra tienda del juego, y ningún objeto puede estar en dos listas.
+	 */
 	private static final List<Pedido> CULTIVOS = List.of(
-		new Pedido(Items.WHEAT, 64, 10), new Pedido(Items.PUMPKIN, 64, 10), new Pedido(Items.CARROT, 64, 10), new Pedido(Items.SUGAR_CANE, 64, 10), new Pedido(Items.BEETROOT, 64, 10),
-		new Pedido(Items.MELON, 64, 10), new Pedido(Items.POTATO, 64, 10), new Pedido(Items.NETHER_WART, 64, 10), new Pedido(Items.COCOA_BEANS, 64, 10), new Pedido(Items.SWEET_BERRIES, 64, 10)
+		new Pedido(Items.WHEAT, 64, 15), new Pedido(Items.PUMPKIN, 64, 15), new Pedido(Items.CARROT, 64, 15), new Pedido(Items.SUGAR_CANE, 64, 15), new Pedido(Items.BEETROOT, 64, 15),
+		new Pedido(Items.MELON, 64, 15), new Pedido(Items.POTATO, 64, 15), new Pedido(Items.NETHER_WART, 64, 15), new Pedido(Items.COCOA_BEANS, 64, 15), new Pedido(Items.SWEET_BERRIES, 64, 15),
+		new Pedido(Items.GLOW_BERRIES, 64, 15)
+	);
+	/** Lo que tiene cualquiera el primer día: no sale siempre. */
+	private static final List<Pedido> SENCILLOS = List.of(
+		new Pedido(Items.HAY_BLOCK, 8, 20), new Pedido(Items.LEATHER, 8, 25), new Pedido(Items.COAL, 32, 25), new Pedido(Items.WOOL.pick(DyeColor.WHITE), 16, 20), new Pedido(Items.CLAY_BALL, 64, 25),
+		new Pedido(Items.BONE, 16, 20), new Pedido(Items.OAK_LOG, 64, 25), new Pedido(Items.INK_SAC, 8, 25), new Pedido(Items.FLINT, 16, 20), new Pedido(Items.HONEY_BOTTLE, 4, 25), new Pedido(Items.FEATHER, 16, 20)
 	);
 	private static final List<Pedido> COCINA = List.of(
-		new Pedido(Items.CAKE, 2, 25), new Pedido(Items.PUMPKIN_PIE, 16, 20), new Pedido(Items.BEETROOT_SOUP, 4, 20), new Pedido(Items.COOKIE, 64, 20)
+		new Pedido(Items.CAKE, 2, 40), new Pedido(Items.PUMPKIN_PIE, 16, 35), new Pedido(Items.BEETROOT_SOUP, 4, 35), new Pedido(Items.COOKIE, 64, 35), new Pedido(Items.BREAD, 32, 25),
+		new Pedido(Items.RABBIT_STEW, 2, 45), new Pedido(Items.BAKED_POTATO, 48, 30)
 	);
 	private static final List<Pedido> COMBATE = List.of(
-		new Pedido(Items.PHANTOM_MEMBRANE, 4, 45), new Pedido(Items.BLAZE_ROD, 6, 45), new Pedido(Items.RABBIT_FOOT, 1, 40),
-		new Pedido(Items.BREEZE_ROD, 4, 50), new Pedido(Items.GHAST_TEAR, 2, 55), new Pedido(Items.WITHER_SKELETON_SKULL, 1, 110)
+		new Pedido(Items.PHANTOM_MEMBRANE, 4, 75), new Pedido(Items.BLAZE_ROD, 6, 75), new Pedido(Items.RABBIT_FOOT, 1, 65), new Pedido(Items.BREEZE_ROD, 4, 85),
+		new Pedido(Items.GHAST_TEAR, 2, 95), new Pedido(Items.WITHER_SKELETON_SKULL, 1, 180), new Pedido(Items.SPIDER_EYE, 12, 45), new Pedido(Items.NETHER_STAR, 1, 250)
 	);
 	private static final List<Pedido> PESCA_Y_MINA = List.of(
-		new Pedido(Items.PUFFERFISH, 2, 25), new Pedido(Items.DIAMOND, 2, 45), new Pedido(Items.SALMON, 16, 25), new Pedido(Items.ANCIENT_DEBRIS, 1, 60), new Pedido(Items.TROPICAL_FISH, 4, 45)
+		new Pedido(Items.PUFFERFISH, 2, 40), new Pedido(Items.DIAMOND, 2, 75), new Pedido(Items.SALMON, 16, 45), new Pedido(Items.ANCIENT_DEBRIS, 1, 105), new Pedido(Items.TROPICAL_FISH, 4, 75),
+		new Pedido(Items.OBSIDIAN, 12, 45), new Pedido(Items.GLOW_INK_SAC, 6, 55)
 	);
 	private static final List<Pedido> EXPLORACION = List.of(
-		new Pedido(Items.TRIAL_KEY, 2, 50), new Pedido(Items.SPONGE, 4, 90), new Pedido(Items.NAUTILUS_SHELL, 2, 60), new Pedido(Items.ECHO_SHARD, 2, 90),
-		new Pedido(Items.HEART_OF_THE_SEA, 1, 75), new Pedido(Items.SHULKER_SHELL, 2, 80), new Pedido(Items.DRAGON_BREATH, 3, 70)
+		new Pedido(Items.TRIAL_KEY, 2, 85), new Pedido(Items.SPONGE, 4, 155), new Pedido(Items.NAUTILUS_SHELL, 2, 100), new Pedido(Items.CHORUS_FRUIT, 32, 85), new Pedido(Items.ECHO_SHARD, 2, 155),
+		new Pedido(Items.COBWEB, 8, 60), new Pedido(Items.HEART_OF_THE_SEA, 1, 130), new Pedido(Items.SHULKER_SHELL, 2, 135), new Pedido(Items.OMINOUS_TRIAL_KEY, 1, 110), new Pedido(Items.DRAGON_BREATH, 3, 120),
+		new Pedido(Items.ENCHANTED_GOLDEN_APPLE, 1, 250)
 	);
 
 	/** Los muebles de «Casa» que hay en los 16 colores, y cómo se llama cada uno en su identificador. */
@@ -202,13 +215,13 @@ public final class Mercado {
 	/** Los de cada fila del menú: huerto y cocina, combate y mina, y exploración. */
 	private static List<List<Pedido>> pedidosDeHoy() {
 		return List.of(
-			Stream.concat(toca(CULTIVOS, 1), toca(COCINA, 1)).toList(),
-			Stream.concat(toca(COMBATE, 2), toca(PESCA_Y_MINA, 1)).toList(),
-			toca(EXPLORACION, 2).toList()
+			Stream.of(toca(SENCILLOS, 2).limit(Math.floorMod(Economia.hoy(), 3)), toca(CULTIVOS, 2), toca(COCINA, 2)).flatMap(x -> x).toList(),
+			Stream.concat(toca(COMBATE, 3), toca(PESCA_Y_MINA, 3)).toList(),
+			toca(EXPLORACION, 4).toList()
 		);
 	}
 
-	/** Se recorre la lista en orden: lo de hoy no se repite mañana. */
+	/** Se recorre la lista en orden, así que lo de hoy no se repite mañana. Si el tamaño y la cantidad no tienen divisores comunes, también cambia lo que sale junto. */
 	private static Stream<Pedido> toca(List<Pedido> l, int cuantos) {
 		return IntStream.range(0, cuantos).mapToObj(n -> l.get((int) Math.floorMod(Economia.hoy() * cuantos + n, l.size())));
 	}
@@ -276,6 +289,9 @@ public final class Mercado {
 		}
 		if (entregado(id, p)) {
 			return "Ese pedido ya está entregado.";
+		}
+		if (llevas + p.paga > TOPE) {
+			return "Hoy solo me quedan " + (TOPE - llevas) + " monedas.";
 		}
 		int tiene = cuantos(j, p.item);
 		if (tiene < p.lote) {

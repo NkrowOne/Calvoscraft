@@ -44,13 +44,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Las misiones de los vecinos: cada historia son cinco capítulos y cada capítulo, una misión. Lo que piden está en calvoscraft/misiones.json
- * y lo que cuentan al terminar, en vecinos.json. Se lleva una a la vez y se completan como mucho tres al día.
+ * y lo que cuentan al terminar, en vecinos.json. Se lleva una a la vez y se completan como mucho cuatro al día.
  * Aquí se decide qué cuenta y cuándo; cómo se ve está en {@link MenuMisiones} y {@link Seguimiento}.
  */
 public final class Misiones {
 	/** Los capítulos que se pueden completar cada día, y cómo se dice. */
-	static final int AL_DIA = 3;
-	static final String TOPE = "tres capítulos";
+	static final int AL_DIA = 4;
+	static final String TOPE = "cuatro capítulos";
 	private static final int CADA = 10;
 	/** Más que esto entre dos miradas no se corre: es un viaje. */
 	private static final double ATAJO = 14;
