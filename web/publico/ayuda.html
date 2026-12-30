@@ -91,11 +91,12 @@
   <!--fin:bedrock-->
   <p class="accion solo-java"><a class="boton oro" href="/#inicio">Descargar el launcher</a><a href="/#habitual">Entrar con mi Minecraft habitual</a></p>
   <section class="parte">
-    <img src="/img/ayuda-bienvenida.webp" alt="Ventana de bienvenida con los botones Reclamar mi parcela, Visitar la ciudad y Explorar el mundo, y la descarga del launcher" width="1120" height="630" loading="lazy">
+    <img src="/img/ayuda-bienvenida.webp" alt="Ventana de bienvenida, con los botones Conocer a Ivy y Explorar el mundo" width="760" height="480" loading="lazy">
     <div>
       <h3>Ya en la ciudad</h3>
       <ol class="lista-pasos">
-        <li><b>Elige por dónde empezar.</b> Una ventana te propone reclamar tu parcela, visitar la ciudad o explorar el mundo.</li>
+        <li><b>Conoce a Ivy.</b> Pulsa <b>Conocer a Ivy</b> y sigue la flecha. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> y te dará tu primer regalo.</li>
+        <li><b>Reclama tu parcela.</b> Ivy te explica lo imprescindible y, al final, te la entrega. Es gratuita.</li>
         <li><b>Sigue la línea superior.</b> Te guía por cinco visitas: Ivy, tu parcela, su baúl morado, el mercado y el mundo salvaje. Al completarlas, recibes una tirada gratis en la <a href="#calvomatica">Calvomática</a>.</li>
         <li><b>Escribe <code>/ayuda</code> en el chat.</b> Abre un menú con todo lo importante. </li>
         <li><b>Si tienes una duda, pregunta a Ivy.</b> Escribe <code>/ivy</code> y tu pregunta. Te responde en el chat.</li>
@@ -243,7 +244,7 @@
   <ul class="ordenes texto">
     <li id="cofres"><b>Cofres</b><span>Se abren en modo creativo. En supervivencia son decorativos.</span></li>
     <li id="criaturas"><b>Criaturas</b><span>Puedes crear 3 en la parcela pequeña, 5 en la mediana y 7 en la grande. Dentro de tu parcela puedes vencerlas, también en supervivencia, pero no dejan objetos.</span></li>
-    <li><b>Si te alejas</b><span>Dispones de 4 segundos para volver. Después pasas a supervivencia y recuperas tus cosas.</span></li>
+    <li><b>Si te alejas</b><span>Dispones de 4 segundos para volver. A más de 10 bloques de tu parcela, o a más de 80 de altura, pasas a supervivencia en el acto. En ambos casos recuperas tus cosas.</span></li>
     <li><b>Si te desconectas</b><span>No pierdes nada: al volver a entrar, tienes tu inventario completo.</span></li>
   </ul>
   <p class="aviso"><b>Lo creado se queda en la parcela.</b> Fuera solo te llevas lo que consigas en supervivencia.</p>
@@ -302,7 +303,7 @@
   <img class="foto-guia" src="/img/ayuda-ivy.webp" alt="Ivy, con el pelo verde y sudadera lila, junto a su gato blanco, Nube" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-ivy.webp" alt="Menú de Ivy, con el regalo del día, el encargo, las parcelas y la curación" width="736" height="916" loading="lazy">
   <h2>Ivy, tu anfitriona</h2>
-  <p class="entradilla">Está en la cúpula de cristal de la plaza. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para abrir su menú.</p>
+  <p class="entradilla">Está en la glorieta de cúpula azul de la plaza. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para abrir su menú.</p>
   <ol class="lista-pasos">
     <li><b>Recoge el regalo de cada día.</b> El primero trae 100 monedas y, con cada día consecutivo, el regalo mejora. El séptimo trae 310 monedas, 3 diamantes y una tirada gratis.</li>
     <li><b>Completa el encargo del día.</b> Puede ser pescar, talar o derrotar criaturas. Al terminarlo, vuelve con Ivy y recibe 150 monedas.</li>
@@ -344,7 +345,7 @@
     <li><b>Sigue la guía de la parte superior.</b> Muestra tu objetivo, la dirección y los metros que faltan.</li>
     <li><b>Vuelve con el vecino.</b> Cada capítulo da entre 40 y 80 monedas. Al completar la historia, recibes un regalo exclusivo para tu personaje.</li>
   </ol>
-  <p class="aviso"><b>Hasta tres capítulos al día.</b> Escribe <code>/misiones</code> para ver tu progreso y encontrar a cualquier vecino.</p>
+  <p class="aviso"><b>Hasta cuatro capítulos al día.</b> Escribe <code>/misiones</code> para ver tu progreso y encontrar a cualquier vecino.</p>
   <details class="mas" id="consejos-misiones">
     <summary><span><b>Consejos para las misiones</b><small>Tiempo límite, viajes y modo creativo</small></span></summary>
     <ul class="ordenes texto">
@@ -407,8 +408,9 @@
     <li><b>Regalo de Ivy</b><span>Cada día</span><strong>50 a 110</strong></li>
     <li><b>Encargo del día</b><span>Cada día</span><strong>150</strong></li>
     <li><b><a href="#misiones-semana">Misiones de la semana</a></b><span>Cinco cada lunes</span><strong>Hasta 850</strong></li>
-    <li><b>Misiones</b><span>Hasta tres al día</span><strong>40 a 80</strong></li>
-    <li><b>Vender a Candela</b><span>Siete pedidos cada día</span><strong>10 a 110</strong></li>
+    <li><b>Misiones</b><span>Hasta cuatro al día</span><strong>40 a 80</strong></li>
+    <li><b><a href="#descubrir">Descubre la ciudad</a></b><span>Por cada lugar</span><strong>25</strong></li>
+    <li><b>Vender a Candela</b><span>Pedidos nuevos cada día</span><strong>15 a 250</strong></li>
     <li><b><a href="#progresos">Progresos</a></b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
     <li><b><a href="#juegos">Juegos del Calvo</a></b><span>Hasta 120 al día</span><strong>Hasta 40</strong></li>
     <li><b><a href="#noche-de-caza">Noche de caza</a></b><span>Los miércoles, por criatura</span><strong>100</strong></li>
@@ -431,11 +433,11 @@
     <p>Los artículos de 300 monedas o más piden un segundo <span class="solo-java">clic</span><span class="solo-bedrock">toque</span> para confirmar.</p>
   </details>
   <details class="mas" id="vender">
-    <summary><span><b>Vender</b><small>Siete pedidos distintos cada día</small></span></summary>
+    <summary><span><b>Vender</b><small>Pedidos nuevos cada día</small></span></summary>
     <ul class="ordenes texto">
-      <li><b>Huerto y cocina</b><span>Una pila de 64 de un cultivo, 10 monedas. Dos tartas, 25.</span></li>
-      <li><b>Combate, pesca y mina</b><span>6 varas de blaze, 45 monedas. 2 diamantes, 45. Un cráneo de esqueleto del Wither, 110.</span></li>
-      <li><b>Exploración</b><span>2 llaves de los desafíos, 50 monedas. 4 esponjas, 90. Un corazón del mar, 75.</span></li>
+      <li><b>Huerto y cocina</b><span>Una pila de 64 de un cultivo, 15 monedas. Dos tartas, 40.</span></li>
+      <li><b>Combate, pesca y mina</b><span>6 varas de blaze, 75 monedas. 2 diamantes, 75. Un cráneo de esqueleto del Wither, 180.</span></li>
+      <li><b>Exploración</b><span>2 llaves de los desafíos, 85 monedas. 4 esponjas, 155. Un corazón del mar, 130.</span></li>
     </ul>
     <p>Puedes entregar cada pedido una vez al día. No se aceptan objetos encantados ni con nombre.</p>
   </details>
@@ -521,9 +523,9 @@
 </article>
 
 <article class="capitulo" id="calvomatica" data-grupo="La ciudad" data-busca="tirada gacha premios gorros auras probabilidad máquina">
-  <img class="foto-guia arriba" src="/img/ayuda-calvomatica.webp" alt="La Calvomática, una cabeza calva gigante con gafas de sol, entre el mercado y la puerta de las parcelas" width="1400" height="788" loading="lazy">
+  <img class="foto-guia arriba" src="/img/ayuda-calvomatica.webp" alt="La Calvomática, una máquina de bolas gigante, azul y dorada, con una corona, entre el mercado y el portal Tu parcela" width="1280" height="720" loading="lazy">
   <h2>La Calvomática</h2>
-  <p class="entradilla">La cabeza gigante de la plaza entrega gorros, auras y otros premios. Ninguno da ventaja en combate.</p>
+  <p class="entradilla">La máquina de bolas gigante de la plaza entrega gorros, auras y otros premios. Ninguno da ventaja en combate.</p>
   <ol class="lista-pasos">
     <li><b>Acércate y <span class="solo-java">haz clic en ella</span><span class="solo-bedrock">tócala</span>,</b> o escribe <code>/calvomatica</code>.</li>
     <li><b>Haz una tirada.</b> Cuesta 100 monedas, o nada si tienes una tirada gratis.</li>
@@ -638,7 +640,7 @@
   <p class="aviso"><b>Para salir antes de que termine,</b> escribe <code>/juegos salir</code>. Recuperas tu inventario completo, pero no recibes premio.</p>
 </article>
 
-<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="cartel señal flecha plano barrio teletransporte tp volver casa portal noria plaza spawn home sethome tpa ir guardar lugar">
+<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="poste de viaje viajar descubrir descubre lugares artes lago palacio cartel señal flecha plano barrio teletransporte tp volver casa portal noria plaza spawn home sethome tpa ir guardar lugar">
   <img class="foto-guia" src="/img/ayuda-viajar.webp" alt="La plaza, con los portales Tu parcela y Mundo salvaje a los lados de la fuente" width="1120" height="630" loading="lazy">
   <h2>Moverse por el servidor</h2>
   <p class="entradilla">En la plaza hay dos portales: el azul lleva a tu parcela y el verde, al mundo salvaje. También puedes viajar con comandos.</p>
@@ -651,6 +653,21 @@
     <li><code>/ir</code><span><a href="#reunirse">Ve con otro jugador</a>. Debe aceptar tu petición de teletransporte en menos de un minuto.</span></li>
   </ul>
   <p class="aviso"><b>Fuera de la ciudad,</b> los viajes tardan cinco segundos. No te muevas, o se cancelarán. En combate no se puede viajar.</p>
+  <section class="parte" id="postes">
+    <img src="/img/ayuda-poste.webp" alt="Un poste con un cubo morado que flota encima y el letrero «Gran Cerezo, toca para viajar»" width="1000" height="562" loading="lazy">
+    <div>
+      <h3>Los postes de viaje</h3>
+      <p>Hay nueve en la ciudad: uno en la plaza y ocho en los barrios. <span class="solo-java">Haz clic en uno</span><span class="solo-bedrock">Toca uno</span>, elige un destino y llegarás al momento.</p>
+    </div>
+  </section>
+  <section class="parte" id="descubrir">
+    <img src="/img/ayuda-artes.webp" alt="Una avenida con estanques y árboles que termina en un palacio de cúpula azul" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>Descubre la ciudad</h3>
+      <p>Escribe <code>/descubrir</code>, elige un lugar y sigue la flecha. Ganas 25 monedas en cada uno y, al completarlos, una tirada gratis en la <a href="#calvomatica">Calvomática</a>.</p>
+      <p>No te pierdas el <b>Barrio de las Artes</b>, al sur, con su lago, su palacio y sus jardines.</p>
+    </div>
+  </section>
   <details class="mas" id="carteles">
     <summary><span><b>Los carteles de la ciudad</b><small>Para llegar a pie a cualquier parcela</small></span></summary>
     <div class="parte">
@@ -670,15 +687,51 @@
   </details>
 </article>
 
-<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="noche de caza miércoles araña jabalí tortuga tejedora cerril peñasco gigante globo carga cofre saqueadores vindicador recompensa se busca sebusca supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
+<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="centinela torreta proteger protección base protegida atril escudo asalto piratear robar flechas noche de caza miércoles araña jabalí tortuga tejedora cerril peñasco gigante globo carga cofre saqueadores vindicador recompensa se busca sebusca supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
   <img class="foto-guia" src="/img/ayuda-salvaje.webp" alt="Un bosque de cerezos en el mundo salvaje, con una ruina al fondo" width="1120" height="630" loading="lazy">
   <h2>El mundo salvaje</h2>
-  <p class="entradilla">Supervivencia de verdad, con cuevas, mazmorras y pueblos. Aquí no hay protección y otros jugadores pueden atacarte.</p>
+  <p class="entradilla">Supervivencia de verdad, con cuevas, mazmorras y pueblos. Aquí otros jugadores pueden atacarte y solo está a salvo la <a href="#bases">base que protejas</a>.</p>
   <ol class="lista-pasos">
     <li><b>Prepárate en la ciudad.</b> Compra tu equipo en <a href="#armeria">la Armería</a> y deja en <code>/baul</code> lo que no quieras perder.</li>
     <li><b>Cruza el portal verde</b> o escribe <code>/salvaje</code>. Aparecerás en un lugar al azar, lejos de la ciudad.</li>
     <li><b>Construye tu base</b> a más de 64 bloques de la muralla y guarda el lugar con <code>/casa guardar</code>.</li>
+    <li><b>Protégela</b> con un <a href="#bases">Centinela</a>. El primero es gratis.</li>
   </ol>
+  <section class="parte" id="bases">
+    <img src="/img/ayuda-base.webp" alt="Una casa de madera con muralla, un Centinela en el jardín y dos torretas en las esquinas" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>Protege tu base</h3>
+      <ol class="lista-pasos">
+        <li><b>Consigue un Centinela</b> en <a href="#armeria">la Armería</a>. El primero es gratis; los demás cuestan 1000 monedas.</li>
+        <li><b>Colócalo.</b> Ve a tu base, escribe <code>/base</code> y elige <b>Proteger este sitio</b>.</li>
+        <li><b>Construye con tranquilidad.</b> Dentro de la línea azul, solo tú y <a href="#anadir-amigos">tus amigos</a> podéis construir, romper y abrir cofres.</li>
+      </ol>
+    </div>
+  </section>
+  <details class="mas" id="torretas">
+    <summary><span><b>Las torretas</b><small>Defienden tu base de monstruos e intrusos</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-torreta.webp" alt="Una torreta con una ballesta, sobre un pilar de la muralla" width="800" height="450" loading="lazy">
+      <ol class="lista-pasos">
+        <li><b>Coloca una.</b> Dentro de tu base, escribe <code>/base</code>. Cuesta 400 monedas y puedes tener cuatro en cada base.</li>
+        <li><b>Cárgala.</b> <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> con flechas en la mano.</li>
+        <li><b>Elige a quién dispara.</b> <span class="solo-java">Haz clic derecho en ella</span><span class="solo-bedrock">Tócala</span> con la mano vacía para cambiar entre monstruos, intrusos, ambos o ninguno.</li>
+      </ol>
+    </div>
+  </details>
+  <details class="mas" id="asaltos">
+    <summary><span><b>Asaltar una base</b><small>Con un aparato pirata y buena memoria</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-piratear.webp" alt="El aparato pirata: a la izquierda, la serie que hay que memorizar; a la derecha, los cuatro botones para repetirla" width="1180" height="720" loading="lazy">
+      <ol class="lista-pasos">
+        <li><b>Compra el aparato</b> en la Armería, por 300 monedas.</li>
+        <li><b>Entra en la base</b> mientras su dueño está conectado y escribe <code>/base</code>.</li>
+        <li><b>Repite tres series de colores</b> en un minuto.</li>
+        <li><b>Date prisa.</b> Tienes 3 minutos para llevarte hasta cinco pilas de objetos.</li>
+      </ol>
+    </div>
+    <p>Si asaltan la tuya, recibirás un aviso. Al terminar, vuelve a estar protegida.</p>
+  </details>
   <section class="parte" id="noche-de-caza">
     <img src="/img/ayuda-caza.webp" alt="Una araña gigante, negra y dorada, frente a un jugador con armadura de diamante" width="1080" height="608" loading="lazy">
     <div>
@@ -1122,6 +1175,8 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ciudad">/ciudad</button><span>Vuelve a la plaza. También sirve <i>/spawn</i>.</span></li>
       <li><button type="button" data-copiar="/salvaje">/salvaje</button><span>Te lleva a un lugar al azar del mundo salvaje.</span></li>
+      <li><button type="button" data-copiar="/descubrir">/descubrir</button><span>Los lugares de la ciudad que conviene conocer, con premio.</span></li>
+      <li><button type="button" data-copiar="/base">/base</button><span>Protege tu base del mundo salvaje y coloca torretas.</span></li>
       <li><button type="button" data-copiar="/globo">/globo</button><span>El camino hasta el globo de carga, si hay uno.</span></li>
       <li><button type="button" data-copiar="/caza">/caza</button><span>El camino hasta la criatura más cercana, durante la noche de caza.</span></li>
       <li><button type="button" data-copiar="/casa guardar">/casa guardar</button><span>Guarda el lugar donde estás. Puedes ponerle nombre: <i>/casa guardar taller</i>.</span></li>

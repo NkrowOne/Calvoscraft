@@ -56,17 +56,17 @@ DEJAN_PASAR = ("glass", "leaves", "slab", "stairs", "fence", "bars", "grass", "f
 
 def leer_ciudad():
     d = (RAIZ / "mod/src/main/resources/calvoscraft/ciudad.bin").read_bytes()
-    # norte: hasta dónde llega la ciudad por ese lado, que es más que por los otros tres.
-    _, radio, norte, y0, alto, n = struct.unpack(">IIIiII", d[:24])
-    p, paleta = 24, []
+    # norte y sur: hasta dónde llega la ciudad por esos lados, que es más que por los otros dos.
+    _, radio, norte, sur, y0, alto, n = struct.unpack(">IIIIiII", d[:28])
+    p, paleta = 28, []
     for _ in range(n):
         (largo,) = struct.unpack(">H", d[p : p + 2])
         paleta.append(d[p + 2 : p + 2 + largo].decode().removeprefix("minecraft:"))
         p += 2 + largo
-    ancho, fondo = 2 * radio // 16, (norte + radio) // 16
+    ancho, fondo = 2 * radio // 16, (norte + sur) // 16
     indice = [struct.unpack(">II", d[p + 8 * i : p + 8 * i + 8]) for i in range(ancho * fondo)]
     p += 8 * ancho * fondo
-    W = np.zeros((2 * radio, alto, norte + radio), np.int32)
+    W = np.zeros((2 * radio, alto, norte + sur), np.int32)
     for i, (o, largo) in enumerate(indice):
         cx, cz = divmod(i, fondo)
         trozo = np.frombuffer(zlib.decompress(d[p + o : p + o + largo]), "<u2").reshape(alto, 16, 16)

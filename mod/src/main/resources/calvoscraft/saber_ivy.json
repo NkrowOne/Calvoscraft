@@ -161,6 +161,7 @@
 	"creeper": "creeper*, criper*, kriper*",
 	"rey": "rey creeper, asalto, asaltos, jefe final, boss",
 	"danar": "daño, daños, dañar, daña, hago daño, hacer daño, hace daño",
+	"descubrir": "descubr*, turismo, turista*, tour, visita guiada, recorrido, recorrer, conocer la ciudad, ver la ciudad, lugares de la ciudad, sitios de la ciudad, lugares por descubrir, que hay en la ciudad",
 	"caza": "noche de caza, noches de caza, caza*, cacer*, criatura gigante, criaturas gigantes, bicho gigante, bichos gigantes, monstruo gigante, monstruos gigantes, tejedora, cerril, peñasco, arana gigante, jabali*, tortuga gigante, los miercoles, evento del miercoles",
 	"torneo": "torneo*, podio, evento*, los viernes",
 	"concurso": "concurso*, obra de la semana, votar, votacion*, voto",
@@ -526,11 +527,23 @@
 
 {"id": "cofres", "tema": "los cofres de tu parcela",
  "preguntas": ["no puedo abrir un cofre", "los cofres de mi parcela no se abren", "me pueden robar los cofres", "pueden robarme en mi parcela", "está protegida mi parcela", "me pueden destrozar la casa", "protección contra griefers"],
- "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Lo que consigas en supervivencia guárdalo en \"/baul\". En el mundo salvaje no hay protección."},
+ "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Lo que consigas en supervivencia guárdalo en \"/baul\". En el mundo salvaje, protege tu base con \"/base\"."},
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
- "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y construye a más de 64 bloques de la muralla. Guarda el lugar con \"/casa guardar\". Allí no hay protección: escóndela bien."},
+ "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con \"/base\": el primer Centinela es gratis."},
+
+{"id": "proteger_base", "tema": "proteger tu base",
+ "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "qué es el centinela", "cómo consigo un centinela", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
+ "respuesta": "Escribe \"/base\" en el sitio de tu base y coloca un Centinela, el escudo que la protege. Cubre 48 × 48 bloques: solo tú y tus amigos podréis construir y abrir cofres. El primero es gratis y los siguientes, hasta tres, cuestan 1000 monedas."},
+
+{"id": "torretas", "tema": "las torretas",
+ "preguntas": ["cómo pongo una torreta", "para qué sirven las torretas", "la torreta no dispara", "cargar flechas en la torreta", "cuánto cuesta una torreta", "defender mi base con torretas", "la torreta dispara a mis amigos", "cuántas torretas puedo poner", "cambiar a quién dispara la torreta", "que la torreta no dispare a jugadores", "apagar la torreta", "mover una torreta"],
+ "respuesta": "Defienden tu base y nunca disparan a tus amigos. Colócalas con \"/base\" por 400 monedas, hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las guardas."},
+
+{"id": "piratear", "tema": "piratear la base de otro jugador",
+ "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "me han pirateado la base", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
+ "respuesta": "Compra un aparato pirata en la armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si repites a tiempo tres series de colores, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
 
 {"id": "amigos", "tema": "añadir a un amigo a tus parcelas",
  "preguntas": ["cómo añado a un amigo", "construir con un amigo", "dar permiso a alguien en mi parcela", "que mi amigo construya en mi parcela", "cómo invito a alguien a mi parcela", "compartir la parcela", "jugar con amigos", "añadir a alguien"],
@@ -582,6 +595,16 @@
  "preguntas": ["cómo vuelvo a la ciudad", "volver al spawn", "cómo voy a la plaza", "ir al spawn", "estoy perdido y quiero volver", "volver al lobby", "cómo regreso a la ciudad"],
  "respuesta": "Escribe \"/ciudad\" para volver a la plaza. Si estás fuera de la muralla, espera cinco segundos sin moverte."},
 
+{"id": "postes", "tema": "viajar por la ciudad con los postes",
+ "preguntas": ["cómo viajo por la ciudad", "qué son los postes de viaje", "para qué sirven los postes", "cómo me muevo rápido por la ciudad", "hay teletransporte dentro de la ciudad", "cómo voy de un barrio a otro", "qué es el poste con el bloque de cielo", "dónde hay un poste de viaje", "la ciudad es muy grande", "cómo uso el poste de estrellas", "ir más rápido por la ciudad"],
+ "respuesta": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Haz clic derecho en él y elige a dónde quieres ir. Hay nueve repartidos por la ciudad.",
+ "bedrock": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Tócalo y elige a dónde quieres ir. Hay nueve repartidos por la ciudad."},
+{"id": "salidas", "tema": "salir de la ciudad andando",
+ "preguntas": ["cómo salgo de la ciudad andando", "dónde está la salida de la ciudad", "por dónde se sale de la ciudad", "dónde están las puertas de la muralla", "cuántas puertas tiene la ciudad", "no encuentro la salida", "estoy encerrado en la ciudad", "cómo cruzo la muralla", "por dónde se sale de la muralla", "por dónde se sale", "salir por la puerta", "cómo salgo a pie"],
+ "respuesta": "Sigue los carteles de «Salida» de las calles: te llevan a la puerta más cercana de las veinte que tiene la muralla. Si quieres explorar lejos, escribe \"/salvaje\"."},
+{"id": "barrios", "tema": "los barrios y qué hay en ellos",
+ "preguntas": ["qué barrios hay", "qué es el barrio de las artes", "dónde está el barrio de las artes", "qué barrios tiene la ciudad", "qué hay en el barrio del sur", "dónde está el lago", "dónde está el palacio", "cómo llego al barrio norte", "qué sitios bonitos hay", "dónde está el parque infantil", "dónde está la pista de baloncesto"],
+ "respuesta": "Alrededor de la plaza están los barrios Norte, Sur, Este y Oeste. Más al sur está el Barrio de las Artes, con un lago, un palacio y jardines. Ve en un momento desde cualquier poste de viaje."},
 {"id": "salvaje", "tema": "salir al mundo salvaje",
  "preguntas": ["cómo salgo de la ciudad", "ir al mundo salvaje", "dónde está el survival", "cómo exploro", "rtp", "salir a explorar", "jugar en supervivencia"],
  "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que deja en \"/baul\" lo que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
@@ -664,7 +687,7 @@
 
 {"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
  "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
- "respuesta": "Puedes completar tres misiones de los vecinos cada día. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
+ "respuesta": "Puedes completar cuatro misiones de los vecinos cada día. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
 
 {"id": "misiones_no", "tema": "por qué no avanza una misión",
  "preguntas": ["no avanza la misión", "no puedo terminar una misión", "la misión no funciona", "no me cuenta la misión"],
@@ -748,6 +771,10 @@
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
  "respuesta": "El torneo es los viernes a las 21:00, hora de España: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar. Quien gana tiene su figura en la plaza hasta el siguiente."},
+
+{"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
+ "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
+ "respuesta": ["Escribe \"/descubrir\", elige un lugar o pulsa Empezar y sigue la flecha de la parte superior de la pantalla. Cada lugar da 25 monedas la primera vez y, al encontrarlos todos, recibes una tirada gratis.", "Con \"/descubrir\" conoces la ciudad: la Calvomática, el mercado, la noria, las estatuas y más. Una flecha te guía, y cada lugar nuevo te da 25 monedas."]},
 
 {"id": "caza", "tema": "la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué es la noche de caza", "cuándo es la noche de caza", "a qué hora es la caza", "caza", "cómo participo en la noche de caza", "qué pasa los miércoles", "eventos de caza", "cómo encuentro a las criaturas gigantes", "dónde están las criaturas gigantes", "hay noche de caza hoy", "dónde está la tejedora", "cómo se usa la caza"],
@@ -853,7 +880,7 @@
 
 {"id": "ayuda", "tema": "cómo empezar",
  "preguntas": ["cómo empiezo", "soy nuevo", "qué puedo hacer aquí", "ayuda", "necesito ayuda", "por dónde empiezo", "qué hay para hacer", "no sé qué hacer", "qué me recomiendas hacer"],
- "respuesta": ["Te propongo tres pasos, {nombre}: recoge tu regalo en la plaza, reclama tu parcela gratis con \"/parcela\" y sube a la noria con \"/noria\".", "Escribe \"/ayuda\" y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
+ "respuesta": ["Te propongo tres pasos, {nombre}: ven a verme a la plaza y recoge tu regalo, reclama tu parcela gratis con \"/parcela\" y sube a la noria con \"/noria\".", "Escribe \"/ayuda\" y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
 
 {"id": "ivy_puede", "tema": "qué puedes preguntarme",
  "preguntas": ["qué te puedo preguntar", "qué cosas te puedo preguntar", "cómo te pregunto algo", "cómo pregunto a ivy"],

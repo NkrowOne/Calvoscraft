@@ -19,7 +19,7 @@ for z in range(N0, N1 + 1):
     # Suelo: la franja blanca de la avenida, con un borde liso a cada lado.
     for x in range(-5, 5):
         a = abs(x + 0.5)
-        L.pon(x, P, z, "polished_deepslate" if a > 4 or arco_n and a > 1 else "smooth_quartz" if a < 1 else "smooth_stone" if a < 2 else pz.mezcla(rng, ACERA))
+        L.pon(x, P, z, "polished_deepslate" if a > 4 or arco_n and a > 1 else "smooth_quartz" if a < 1 else "smooth_stone" if a < 2 else damero(x, z))
     for lado in (-1, 1):
         muro, paso = (5, 4) if lado > 0 else (-6, -5)
         for y in range(P, P + 9):

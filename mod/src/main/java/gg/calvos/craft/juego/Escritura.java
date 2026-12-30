@@ -178,9 +178,13 @@ public final class Escritura {
 		} else {
 			muestra = muestra(raiz, conocida ? parte : "", conocida ? resto : parte);
 		}
+		// Una palabra «no existe»; un valor que no sirve, como «mil» en vez de 1000, «no es válido».
+		boolean valor = conocida || raiz.equals("pagar") && !resto.isEmpty();
 		MutableComponent aviso = Texto.aviso(
-			cerca != null ? "&cNo se entiende «" + limpio(parte) + "». ¿Querías escribir "
-				: sobra ? "&cNo se entiende «" + limpio(conocida || raiz.equals("pagar") && !resto.isEmpty() ? resto : parte + (resto.isEmpty() ? "" : " " + resto)) + "». Prueba con " : "&cFalta una parte del comando. Prueba con "
+			cerca != null ? "&cNo existe «" + limpio(parte) + "». ¿Querías escribir "
+				: !sobra ? "&cFalta una parte del comando. Prueba con "
+				: valor ? "&c«" + limpio(resto) + "» no es válido. Prueba con "
+				: "&cNo existe «" + limpio(parte + (resto.isEmpty() ? "" : " " + resto)) + "». Prueba con "
 		);
 		// Lo que hay que completar se escribe en el chat; lo que abre una ventana se abre.
 		boolean entera = muestra.indexOf(' ') < 0 || muestra.equals("/parcela libres") || muestra.equals("/parcela lista");

@@ -88,8 +88,14 @@ public final class Zonas {
 	}
 
 	private static void suelo(ServerPlayer j) {
-		int zona = j.level().dimension() == Level.OVERWORLD ? Plano.zona(j.getBlockX(), j.getBlockZ()) : -1;
+		int zona = j.level().dimension() == Level.OVERWORLD ? Bases.zona(j.level(), j.getBlockX(), j.getBlockZ()) : -1;
 		Integer antes = PISANDO.put(j.getUUID(), zona);
+		if (zona < -1 && antes != null && antes != zona) {
+			Bases.Base b = Bases.en(j);
+			if (b != null && !Bases.permite(b, j)) {
+				Torretas.aviso(j, b);
+			}
+		}
 		if (zona <= 0 || antes == null || antes == zona) {
 			return;
 		}

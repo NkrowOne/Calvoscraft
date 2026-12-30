@@ -212,7 +212,8 @@ def zona_flores(cx, cz):
             if q < 3:
                 continue
             if abs(q % 6 - 5.4) < 0.7:
-                pintar(x, z, rng.choice(["dirt_path", "gravel"]))
+                rng.choice(["dirt_path", "gravel"])
+                pintar(x, z, "gravel")
             elif q < 15 and rng.random() < 0.75:
                 f = rng.choice(tonos[g])
                 alta(x, z, "peony") if f == "peony" else planta(x, z, f)
@@ -232,7 +233,8 @@ for x0, z0, lado in GRUPOS:
             for u in (15, 16):
                 for x, z in ((x0 + t, z0 + u), (x0 + u, z0 + t)):
                     if s(x, z) >= nivel[x0, z0, lado] - 1:
-                        pintar(x, z, pz.mezcla(rng, ACERA))
+                        tirada()
+                        pintar(x, z, "polished_andesite" if t % 4 == 3 else "smooth_stone")
                         ocupado[idx(x, z)] = True
 
 def cercar(recintos):
@@ -266,10 +268,10 @@ cercar(RECINTOS)
 for k in range(-5, 5):
     c = 40 * k + 20
     for t in range(-200, 201, 20):
-        for x, z, br in ((c + 3, t + 8, "west"), (t + 8, c + 3, "north")):
+        for x, z in ((c + 3, t + 8), (t + 8, c + 3)):
             a, b = idx(x, z)
             if not (abs(x) < 101 and abs(z) < 141) and seco(x, z) and not ocupado[a, b] and L.libre(x, s(x, z) + 1, z):
-                md.farola(L, x, s(x, z) + 1, z, brazo=br)
+                md.farola(L, x, s(x, z) + 1, z)
                 ocupado[a, b] = True
 for lado in (-1, 1):
     for t in range(46, 206, 9):
@@ -279,7 +281,7 @@ for lado in (-1, 1):
             a, b = idx(x, z)
             if seco(x, z) and not ocupado[a, b] and not camino[a, b] and L.libre(x, s(x, z) + 1, z) and abs(t - 66) > 5:
                 if t % 2 == 0:
-                    md.farola(L, x, s(x, z) + 1, z, brazo="north" if q > 0 else "south")
+                    md.farola(L, x, s(x, z) + 1, z)
                 elif t > 98:
                     pz.arbol(L, x, s(x, z) + 1, z, "cerezo" if lado > 0 else "roble", 6, 2.8, rng)
                 ocupado[a, b] = True
@@ -287,17 +289,17 @@ for lado in (-1, 1):
         z = lado * t
         for x in (-8, 7):
             if t % 2 == 0:
-                md.farola(L, x, s(x, z) + 1, z, brazo="east" if x < 0 else "west")
+                md.farola(L, x, s(x, z) + 1, z)
             else:
                 pz.arbol(L, x + (3 if x > 0 else -3), s(x, z) + 1, z, "abedul" if lado > 0 else "florido", 7, 3, rng)
 # Farolas y árboles de las aceras del centro.
 for sx in (-1, 1):
     for z in (-56, -38, -28, -13, 13, 28, 38, 56):
-        for q, br in ((62, "east"), (70, "west")):
+        for q in (62, 70):
             x = sx * q if sx > 0 else -q - 1
             a, b = idx(x, z)
             if seco(x, z) and not despejo[idx(x, z)] and L.libre(x, s(x, z) + 1, z):
-                md.farola(L, x, s(x, z) + 1, z, brazo=br if sx > 0 else {"east": "west", "west": "east"}[br])
+                md.farola(L, x, s(x, z) + 1, z)
 
 # Lomas: arboledas sueltas, sin tapar los carteles desde la plaza.
 azar_desde(400719)

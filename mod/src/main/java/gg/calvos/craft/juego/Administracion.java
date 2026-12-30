@@ -133,7 +133,7 @@ final class Administracion {
 		new String[] {"Mi modo", """
 			&eModo creativo &fvale en todo el servidor y se mantiene hasta que lo cambies. Al volver a supervivencia conservas lo que lleves encima, también lo creado.
 			&eEspectador &fte permite volar y atravesar paredes.
-			&eInvisible &fte oculta de los demás jugadores.""", "ender_eye"},
+			&eInvisible &fte oculta de los demás jugadores hasta que lo desactives o salgas del servidor.""", "ender_eye"},
 		new String[] {"Administradores", """
 			&fHay dos rangos:
 			&eAdministrador&f: usa todo el panel, salvo este apartado.
@@ -802,7 +802,7 @@ final class Administracion {
 			: boton("bricks", "Construir libremente", "&7En cualquier lugar, también en la ciudad", ANCHO, orden("/construir")));
 		botones.addAll(Ventanas.grupo("Cambiar de modo", modos));
 		botones.addAll(Ventanas.grupo("Visibilidad", List.of(
-			boton("glass", "Hacerme invisible", "&7Los demás dejan de verte", ANCHO, orden("/vanish on")),
+			boton("glass", "Hacerme invisible", "&7Los demás no te ven hasta que salgas", ANCHO, orden("/vanish on")),
 			boton("player_head", "Hacerme visible", "&7Los demás vuelven a verte", ANCHO, orden("/vanish off"))
 		)));
 		ventana(

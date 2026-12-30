@@ -44,7 +44,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza",
+			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano"
 		}) {
@@ -65,6 +65,7 @@ public final class Ordenes {
 		costumbre("casa borrar", "borrarcasa", "eliminarcasa", "quitarcasa", "delwarp");
 		costumbre("parcela", "parcelas", "terreno", "plot", "claim", "reclamar");
 		costumbre("parcela visitar", "visitar");
+		costumbre("base", "bases", "proteger", "proteccion", "protector", "torreta", "torretas", "atril", "centinela");
 		costumbre("amigos", "amigo", "friend", "friends", "trust");
 		costumbre("creativo", "creative", "gmc", "construccion");
 		costumbre("baul", "cofre", "almacen", "ec", "enderchest");
@@ -88,6 +89,7 @@ public final class Ordenes {
 		costumbre("globo", "carga", "globodecarga", "airdrop", "suministros");
 		costumbre("concurso", "concursos", "obras", "votar", "obra", "contest");
 		costumbre("caza", "cazar", "nochedecaza", "criaturas", "monstruos", "hunt");
+		costumbre("descubrir", "descubre", "lugares", "lugar", "ruta", "turismo", "estatuas", "monumentos");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");

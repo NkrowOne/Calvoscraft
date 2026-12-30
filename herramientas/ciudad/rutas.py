@@ -26,22 +26,27 @@ def _ovalo(k):
     return [(k * 7.5 * math.cos(math.radians(g)), 75, 7.7 + k * 5.2 * math.sin(math.radians(g))) for g in range(0, 360, 20)]
 
 
-# Por dónde pasea cada vecino, a grandes rasgos: `trazar` ajusta cada bucle al terreno. vecinos.json los nombra por su número, así que los nuevos van al final.
+def _corro(cx, y, cz, radio, cada=15):
+    return [(cx + radio * math.cos(math.radians(g)), y, cz + radio * math.sin(math.radians(g))) for g in range(0, 360, cada)]
+
+
+# Por dónde pasea cada vecino, a grandes rasgos: `trazar` ajusta cada bucle al terreno. Están repartidos por toda la ciudad, cada uno en un sitio que le pega.
+# vecinos.json los nombra por su número, así que los nuevos van al final. Hay misiones con tiempo: Anselmo no puede quedar lejos de Toño, ni Pura y Chema de la plaza.
 GUIAS = [
-    _anillo(42.6),  # 0: ronda de la plaza, por fuera
-    _anillo(39.8),  # 1: ronda de la plaza, por dentro
-    [(3.5, 75, 24), (3.5, 75, 60), (-3.5, 75, 60), (-3.5, 75, 24)],  # 2: puente y paseo del sur
-    [(3.5, 75, -24), (3.5, 75, -54), (-3.5, 75, -54), (-3.5, 75, -24)],  # 3: puente y paseo del norte
-    [(63, 78, -53), (63, 75, -12), (69, 75, -12), (69, 78, -53)],  # 4 a 7: las cuatro calles del centro
-    [(63, 75, 13), (63, 78, 53), (69, 78, 53), (69, 75, 13)],
-    [(-63, 78, -53), (-63, 75, -12), (-69, 75, -12), (-69, 78, -53)],
-    [(-63, 75, 13), (-63, 78, 53), (-69, 78, 53), (-69, 75, 13)],
-    [(46, 75, 8.5), (59, 75, 8.5), (59, 75, 10.5), (46, 75, 10.5)],  # 8: muelle del canal este
-    [(-73, 75, -10.5), (-101, 75, -10.5), (-101, 75, -8.5), (-73, 75, -8.5)],  # 9: muelle del canal oeste
-    _ovalo(1),  # 10: delante de la fuente
-    _anillo(41.2),  # 11 a 13: para quien va en sentido contrario por la 0, la 1 y la 10, y así no se atraviesan
-    _anillo(38.9),
-    _ovalo(0.8),
+    _anillo(42.6),  # 0, Paco: ronda de la plaza
+    [(29.5, 75, 48.5), (35.5, 75, 48.5), (35.5, 75, 55.5), (29.5, 75, 55.5)],  # 1, Anselmo: delante de la obra del kraken, sin entrar en su sitio
+    [(147, 75, 1.5), (162, 75, 1.5), (162, 75, 3.5), (147, 75, 3.5)],  # 2, Lucía: la orilla del lago del este
+    _corro(-0.5, 75, -281, 13.5),  # 3, Remedios: alrededor del Gran Cerezo
+    [(63, 75, -53), (63, 75, -12), (69, 75, -12), (69, 75, -53)],  # 4, Iker: la calle del gimnasio
+    [(186, 75, -21.5), (212, 75, -21.5), (212, 75, -19.5), (186, 75, -19.5)],  # 5, Berto: a la entrada del laberinto
+    [(-63, 75, -53), (-63, 75, -12), (-69, 75, -12), (-69, 75, -53)],  # 6: la calle de la peluquería
+    [(-136, 75, 18.5), (-103, 75, 18.5), (-103, 75, 20.5), (-136, 75, 20.5)],  # 7, Pura: calle del Barrio Oeste
+    [(46, 75, -9.5), (59, 75, -9.5), (59, 75, -11.5), (46, 75, -11.5)],  # 8, Toño: delante del Café Brillo
+    [(-94.5, 75, 47.5), (-79.5, 75, 47.5), (-79.5, 75, 49.5), (-94.5, 75, 49.5)],  # 9, Nuria: al pie de la noria
+    _ovalo(1),  # 10, Fermín: delante de la fuente
+    [(-63, 75, -51), (-63, 75, -13), (-69, 75, -13), (-69, 75, -51)],  # 11, Maruja: la calle de la peluquería
+    [(-20, 75, 140), (-20, 75, 178), (-4, 75, 178), (-4, 75, 140)],  # 12, Chema: entre las parcelas del Barrio Sur
+    [(-167, 75, -243.5), (-155, 75, -243.5), (-157, 75, -240.5), (-165, 75, -240.5)],  # 13, Gus: delante del escenario del auditorio
 ]
 
 

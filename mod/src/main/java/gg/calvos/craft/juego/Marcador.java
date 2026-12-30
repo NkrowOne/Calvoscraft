@@ -49,6 +49,8 @@ final class Marcador {
 		UUID torneo;
 		String torneoAspecto;
 		String torneoFirma;
+		/** Cuándo aterrizó el último globo de carga. */
+		long globo;
 	}
 
 	private Marcador() {

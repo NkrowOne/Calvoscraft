@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -49,6 +50,10 @@ public final class Ventanas {
 	static final Identifier BAUL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul");
 	static final Identifier CLAVE = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "clave");
 	static final Identifier IVY = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "ivy");
+	/** Abre la ventana que ofrece el launcher o el modpack. */
+	static final Identifier MODPACK = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "modpack");
+	static final Identifier BIENVENIDA = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bienvenida");
+	static final String SIN_MODPACK = "Aprovecha todo CalvosCraft";
 	static final String VERSION_NUEVA = "Nueva versión del modpack";
 	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
 	private static final int CERCANOS = 6;
@@ -230,6 +235,11 @@ public final class Ventanas {
 			j.openDialog(Holder.direct(dibujada));
 			return;
 		}
+		if (botones.isEmpty() && salida != null) {
+			// El juego expulsa a quien recibe una ventana sin botones.
+			botones = List.of(salida);
+			salida = null;
+		}
 		Dialog d = new MultiActionDialog(
 			new CommonDialogData(titulo, Optional.empty(), cerrable, false, despues, cuerpo, campos), botones, Optional.ofNullable(salida), columnas
 		);
@@ -257,35 +267,69 @@ public final class Ventanas {
 
 	static void bienvenida(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(List.of(
-			principal(boton("grass_block", "&a&lReclamar mi parcela", "&7La primera es gratuita", 210, orden("/parcela"))),
-			boton("bell", "&b&lVisitar la ciudad", "&7La plaza, Ivy y la noria", 210, null),
+			// Solo se cierra: la línea de arriba ya señala el camino (Seguimiento.guia).
+			principal(boton("chest", "&d&lConocer a Ivy", "&7Sigue la flecha hasta ella: está en esta plaza", 210, null)),
 			boton("spyglass", "&6&lExplorar el mundo", "&7Un lugar aleatorio · Hay combates entre jugadores", 210, orden("/salvaje"))
 		));
 		if (Modpack.de(j) == Modpack.Estado.NO) {
 			botones.add(boton("", null, 2, null)); // Las ventanas no admiten huecos entre botones. Este mide lo que los dos bordes transparentes de su textura: no se ve.
 			botones.add(new ActionButton(
-				new CommonButtonData(Marca.poner(Component.empty(), "imagen=corona").append(Texto.destello(1)).append("  ").append(Texto.de("&e&lDescargar CalvosCraft Launcher")).append(Texto.corona()).append("  ").append(Texto.destello(2)), Optional.of(Texto.de(LAUNCHER)), 250),
-				Optional.of(enlace(CalvosEnlaces.MODPACK))
+				new CommonButtonData(Marca.poner(Component.empty(), "imagen=corona").append(Texto.destello(1)).append("  ").append(Texto.de("&e&lDescargar launcher o modpack")).append(Texto.corona()).append("  ").append(Texto.destello(2)), Optional.of(Texto.de(LAUNCHER)), 250),
+				Optional.of(new CustomAll(MODPACK, Optional.of(deBienvenida())))
 			));
 			botones.add(boton("", null, 2, null)); // Y otro debajo: la ventana recorta lo que sobresale del último botón, y el resplandor sobresale.
 		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
-			cuerpo("&fEmpieza por tu parcela: es &agratuita&f."), List.of(),
+			cuerpo("&fIvy te espera en la plaza con un regalo.\n&fDespués, te dará tu parcela &agratuita&f."), List.of(),
 			botones, null, 1
+		);
+	}
+
+	private static CompoundTag deBienvenida() {
+		CompoundTag t = new CompoundTag();
+		t.putBoolean("bienvenida", true);
+		return t;
+	}
+
+	/** El logotipo de CalvosCraft Launcher. */
+	private static ItemStack launcher() {
+		ItemStack i = new ItemStack(Items.PAPER);
+		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "launcher"));
+		return i;
+	}
+
+	private static DialogBody ficha(ItemStack dibujo, String t) {
+		return new ItemBody(ItemStackTemplate.fromNonEmptyStack(dibujo), Optional.of(new PlainMessage(Texto.de(t), 230)), false, false, 16, 16);
+	}
+
+	/** A quien juega sin nuestros mods: qué se pierde y las dos formas de tenerlo. Si viene de la bienvenida, vuelve a ella. */
+	static void sinModpack(ServerPlayer j, boolean bienvenida) {
+		Parcelas.cambiar(j.getUUID(), c -> c.sinModpack = true);
+		abrir(
+			j, SIN_MODPACK, true, DialogAction.CLOSE,
+			List.of(
+				texto("&fInstala nuestros mods y tendrás\n&bchat de voz&f, &bmapa&f, &bgestos &fy &bmejor rendimiento&f."),
+				ficha(launcher(), "&eCalvosCraft Launcher &a(recomendado)\n&fInstala, actualiza e inicia sesión por ti."),
+				ficha(new ItemStack(Items.CHEST), "&eModpack\n&fPara otros lanzadores. Se actualiza a mano.")
+			),
+			List.of(),
+			List.of(
+				principal(boton("&a&lDescargar el launcher", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.LAUNCHER))),
+				boton("&fInstalar el modpack", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))
+			),
+			bienvenida ? boton("Volver", null, 100, propia(BIENVENIDA)) : boton("Ahora no", null, 100, null), 2
 		);
 	}
 
 	/** A quien lleva un modpack viejo sin el launcher: tiene que instalar el nuevo a mano. */
 	static void versionNueva(ServerPlayer j) {
-		ItemStack launcher = new ItemStack(Items.PAPER);
-		launcher.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "launcher")); // Su logotipo.
 		abrir(
 			j, VERSION_NUEVA, true, DialogAction.CLOSE,
 			List.of(
 				texto("&fActualiza el modpack para ver bien los menús y las novedades."),
 				texto("&fDescárgalo, cierra Minecraft e instálalo como la primera vez."),
-				new ItemBody(ItemStackTemplate.fromNonEmptyStack(launcher), Optional.of(new PlainMessage(Texto.de("&fUsa &eCalvosCraft Launcher&f y olvídate de actualizaciones"), 200)), false, false, 16, 16)
+				ficha(launcher(), "&fUsa &eCalvosCraft Launcher&f y olvídate de actualizaciones")
 			),
 			List.of(),
 			List.of(principal(boton("&a&lDescargar", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))), boton("Más tarde", null, 150, null)), null, 2
@@ -301,7 +345,7 @@ public final class Ventanas {
 		));
 		switch (Acceso.conLauncher(j) ? Modpack.Estado.AL_DIA : Modpack.de(j)) { // El launcher lo actualiza solo.
 			case VIEJO -> botones.add(con(boton("&aActualizar", "&7Modpack nuevo", CORTO, enlace(CalvosEnlaces.OTROS_LANZADORES)), "imagen=corona"));
-			case NO -> botones.add(con(boton("&aLauncher", LAUNCHER, CORTO, enlace(CalvosEnlaces.MODPACK)), "imagen=corona"));
+			case NO -> botones.add(con(boton("&aLauncher", LAUNCHER, CORTO, propia(MODPACK)), "imagen=corona"));
 			default -> {
 			}
 		}
@@ -314,6 +358,7 @@ public final class Ventanas {
 		botones.addAll(grupo("Jugar", List.of(
 			boton("tnt", "Juegos del Calvo", "&7/juegos · Partidas cortas en grupo", CORTO, orden("/juegos")),
 			boton("filled_map", "Mis vecinos", "&7/misiones · Sus historias", CORTO, orden("/misiones")),
+			boton("compass", "Descubre la ciudad", "&7/descubrir · Lugares con premio", CORTO, orden("/descubrir")),
 			boton("spyglass", "Mundo salvaje", "&7/salvaje · Explorar, con PvP", CORTO, orden("/salvaje")),
 			boton("bell", "Ir a la plaza", "&7/ciudad", CORTO, orden("/ciudad"))
 		)));
@@ -350,6 +395,7 @@ public final class Ventanas {
 					via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 					via("Misiones semanales", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por las cinco. Están en /perfil"),
 					via("Misiones", "40 a 80", "Por capítulo, con los vecinos"),
+					via("Lugares de la ciudad", String.valueOf(Descubre.PAGA), "Por cada uno que encuentres. Están en /descubrir"),
 					via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 					via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
 				))
@@ -397,7 +443,7 @@ public final class Ventanas {
 	}
 
 	static void amigo(ServerPlayer j) {
-		if (Parcelas.de(j.getUUID()).isEmpty()) {
+		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
 			abrir(
 				j, "&lAmigos", true, DialogAction.CLOSE, List.of(texto("&fPara construir con tus amigos, primero necesitas una parcela. La primera es &agratuita&f.")), List.of(),
 				List.of(principal(boton("&a&lReclamar mi parcela", null, 220, orden("/parcela")))), boton("Cerrar", null, 100, null), 1
@@ -408,13 +454,13 @@ public final class Ventanas {
 		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre)")));
 		List<String> tiene = Parcelas.amigos(j.getUUID());
 		conectados(j).stream().filter(p -> !tiene.contains(p)).limit(CERCANOS)
-			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir en tus parcelas", 220, orden("/amigos añadir " + p))));
+			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir contigo", 220, orden("/amigos añadir " + p))));
 		for (String a : tiene) {
 			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a)));
 		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto("&fPueden construir y abrir cofres en todas tus parcelas, aunque no estés en línea." + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
+			List.of(texto("&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
 			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}
@@ -479,7 +525,7 @@ public final class Ventanas {
 		return c.fichas > 0 ? cifras(monedas, new Cifra("Tiradas gratis", String.valueOf(c.fichas))) : cifras(monedas);
 	}
 
-	private static String medida(Plano.Tamano t) {
+	static String medida(Plano.Tamano t) {
 		return Plano.PARCELAS.stream().filter(p -> p.tamano() == t).findFirst().map(p -> p.lado() + "×" + p.lado()).orElse("");
 	}
 
@@ -596,7 +642,7 @@ public final class Ventanas {
 		}
 		Vecindad v = Vecindad.de(p, j.getUUID());
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(datos.toArray(Cifra[]::new)), cifras(
-			new Cifra("Barrio", Inmobiliaria.Zona.de(p).nombre.substring("Barrio ".length())), new Cifra("Zona", v.zona()), new Cifra("A la plaza", Vecindad.plaza(p) + " m")
+			new Cifra("Barrio", Inmobiliaria.Zona.de(p).nombre.replace("Barrio ", "").replace("de las", "Las")), new Cifra("Zona", v.zona()), new Cifra("A la plaza", Vecindad.plaza(p) + " m")
 		)));
 		if (t == null || t.venta > 0 && !t.dueno.equals(j.getUUID())) {
 			cuerpo.add(texto(v.detalle()));

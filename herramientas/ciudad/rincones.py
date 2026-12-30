@@ -28,7 +28,7 @@ def bola(cx, cy, cz, r, hojas):
 # --- Avenida: acequias con luz, árboles, parterres y bancos a los dos lados ---------------------------------------------------
 for n_t, (z0, z1) in enumerate(TRAMOS):
     azar_desde(700100 + n_t)
-    y = nivel_tramo[z0]
+    y = P
     tipo = "cerezo" if z0 < 0 else "otono"
     llano(-16, z0, -6, z1, y)
     llano(5, z0, 15, z1, y)
@@ -36,23 +36,22 @@ for n_t, (z0, z1) in enumerate(TRAMOS):
         col = lambda d: d if sg > 0 else -1 - d  # d = distancia al eje, desde 5
         for v in range(32):
             z, medio = z0 + v, 13 <= v <= 18
-            # Acequia de un bloque entre dos bordillos, cortada en el centro para poder cruzar.
+            # Una acequia ancha entre dos bordillos, pegada al paseo y cortada en el centro para poder cruzar.
             if 2 <= v <= 29 and not medio:
                 punta = v in (2, 12, 19, 29)
-                for d in (6, 7, 8):
-                    if d == 7 and not punta:
-                        L.pon(col(d), y - 1, z, "sea_lantern" if v % 4 == 0 else "light_blue_concrete")
+                for d in (5, 6, 7, 8):
+                    if d in (6, 7) and not punta:
+                        L.pon(col(d), y - 1, z, "sea_lantern" if v % 4 == 0 and d == 6 else "light_blue_concrete")
                         pinta(col(d), z, y, "water")
                     else:
                         pinta(col(d), z, y, "smooth_quartz")
             elif medio:
-                for d in range(5, 17 if sg < 0 else 16):
+                for d in range(5, 16):
                     if d <= 15:
                         pinta(col(d), z, y, LOSA["borde"] if v in (13, 18) else LOSA["claro" if (d // 2 + v // 2) % 2 else "medio"])
             if v in (0, 31):
                 continue
             if not medio:
-                pinta(col(9), z, y, "smooth_stone")
                 for d in (10, 11, 12):
                     if d == 11 and v in (5, 10, 21, 26):
                         continue
@@ -73,10 +72,7 @@ for n_t, (z0, z1) in enumerate(TRAMOS):
                     L.pon(x, yy, z, "stone_bricks" if yy < y else "polished_andesite")
 
 # --- Pasajes entre las parcelas pequeñas: un arco de flores en cada boca y una pérgola en el centro ---------------------------------
-azar_desde(700200)
-for i, j in espejo(PEQUENAS):
-    x0, z0 = i * CELDA - 16, j * CELDA - 16
-    tipo = rng.choice(["florido", "cerezo"])
+def pasaje(x0, z0, tipo):
 
     def arco(ns, t):
         sitio = lambda u: (x0 + u, z0 + t) if ns else (x0 + t, z0 + u)
@@ -113,8 +109,15 @@ for i, j in espejo(PEQUENAS):
                 L.pon(x, y + 5, z, hojas_de(tipo))
     L.pon(x0 + 15, y + 4, z0 + 15, "lantern[hanging=true]")
 
+
+azar_desde(700200)
+for i, j in espejo(PEQUENAS):
+    pasaje(i * CELDA - 16, j * CELDA - 16, rng.choice(["florido", "cerezo"]))
+
 # --- Paseo del lago: un camino continuo que bordea el río y los dos lagos hasta las puertas -------------------------------------------
 azar_desde(700300)
+from scipy import ndimage
+
 d_rio2 = distancia(agua, 9)
 franja = (np.abs(XC) > 104) & (np.abs(XC) < 214) & (Z >= -17) & (Z <= 16) & ~en_puentes & ~es_parcela
 for a, b in zip(*np.nonzero(franja & ~agua)):
@@ -126,27 +129,26 @@ for a, b in zip(*np.nonzero(franja & ~agua)):
     if d >= 2:
         tierra(x, z, y)
     ocupado[a, b] = False
-borde_l = franja & ~agua & (d_rio2 >= 3) & (d_rio2 <= 5) & ~calle
-B = np.where(borde_l, SUELO.astype(float), 0)
-pasa = borde_l.copy()
-for a, b in zip(*np.nonzero(en_puentes & (np.abs(XC) > 104))):
-    x, z = int(a) - R, int(b) - RZ
-    if abs(z - float(zrio[a, b])) > 6:
-        y = next(q for q in range(80, 70, -1) if L.ver(x, q, z) in ("smooth_stone", "stone_bricks", "gray_concrete") or "_slab" in L.ver(x, q, z))
-        B[a, b], pasa[a, b] = y - 0.5 * ("_slab" in L.ver(x, y, z)), True
-junto_l = camina & franja  # las calles que cruzan o terminan aquí mandan sobre la altura del paseo
-B[junto_l], pasa[junto_l] = A[junto_l], True
-B0 = B.copy()
-for _ in range(40):
-    suma, n_v = B * pasa, pasa.astype(float)
-    for d, eje in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
-        suma, n_v = suma + np.roll(B * pasa, d, eje), n_v + np.roll(pasa, d, eje)
-    B = np.where(borde_l, suma / np.maximum(n_v, 1), B0)
-B = np.round(B * 2) / 2
+# Tres losas de ancho, a dos bloques del agua. La distancia es la real, en línea recta: así el dibujo también sigue las curvas.
+d_paseo = ndimage.distance_transform_edt(~agua)
+borde_l = franja & ~agua & (d_paseo > 2.4) & (d_paseo <= 5.4) & ~calle
 for a, b in zip(*np.nonzero(borde_l)):
-    x, z, d = int(a) - R, int(b) - RZ, int(d_rio2[a, b])
-    m = "cuarzo" if x % 12 in (0, 1) and d == 4 else "claro" if d == 4 else "borde" if d == 3 else "medio"
-    losa(x, z, B[a, b], m)
+    losa(int(a) - R, int(b) - RZ, P, "claro" if 3.4 < d_paseo[a, b] <= 4.4 else "borde")
+# Los dos puentes de en medio llegan hasta la calle, y de cada puerta de la muralla sale un paso hasta la orilla.
+enlace = np.zeros_like(calle)
+for a, b in zip(*np.nonzero(franja & ~agua & ~borde_l & ~calle)):
+    x, z = int(a) - R, int(b) - RZ
+    if -2 <= abs(x + 0.5) - 120 < 2 and d_paseo[a, b] > 5 or -3 <= z <= 2 and abs(x + 0.5) > 190 and d_paseo[a, b] > 5:
+        enlace[a, b] = True
+enlace |= (np.abs(XC) > 213) & (np.abs(XC) < 217) & (Z >= -3) & (Z <= 2) & ~camina
+for a, b in zip(*np.nonzero(enlace)):
+    x, z = int(a) - R, int(b) - RZ
+    limpiar(x, z, 14, True)
+    if abs(x) > 180:
+        m = "borde" if z in (-3, 2) else "cuarzo" if z in (-1, 0) else "claro"
+    else:
+        m = "borde" if abs(abs(x + 0.5) - 120) > 1 else "medio" if z % 4 == 0 else "claro"
+    losa(x, z, P, m)
 for a, b in zip(*np.nonzero(franja & ~agua & ~borde_l & ~calle)):
     x, z, d = int(a) - R, int(b) - RZ, int(d_rio2[a, b])
     if ocupado[a, b] or es_parcela[a, b]:
@@ -169,7 +171,7 @@ for lado in (-1, 1):
     tipo, puestos = ("cerezo", []) if lado > 0 else ("abedul", [])
     for a, b in zip(*np.nonzero(franja & ~agua & (d_rio2 >= 7) & ~calle & (X * lado > 0))):
         x, z = int(a) - R, int(b) - RZ
-        if abs(z) <= 14 and all((x - p) ** 2 + (z - q) ** 2 > 150 for p, q in puestos) and not any(en_puentes[idx(x + i, z)] for i in range(-4, 5)):
+        if abs(z) <= 14 and all((x - p) ** 2 + (z - q) ** 2 > 150 for p, q in puestos) and not any(en_puentes[idx(x + i, z)] for i in range(-4, 5)) and not any(enlace[idx(x + i, z + k)] or borde_l[idx(x + i, z + k)] for i in (-2, 0, 2) for k in (-2, 0, 2)):
             puestos.append((x, z))
             for i in (-1, 0, 1):
                 for k in (-1, 0, 1):
@@ -428,10 +430,12 @@ for i in range(-1, 17):
         x, z = sx0 + i, sz0 + k
         if z < pz0:
             continue
-        if i in (-1, 16) or k in (-1, 16):
+        if k == 16:  # la fila de delante es el paseo: el cerco se queda antes, sin pisarlo
+            continue
+        if i in (-1, 16) or k in (-1, 15):
             pinta(x, z, PN, "smooth_quartz")
-            if k != 16 or not 5 <= i <= 10:
-                if (i in (-1, 16) and k % 4 == 0) or (k in (-1, 16) and i % 4 == 0):
+            if k != 15 or not 5 <= i <= 10:
+                if (i in (-1, 16) and k % 4 == 0) or (k in (-1, 15) and i % 4 == 0):
                     L.pon(x, PN + 1, z, "stone_brick_wall")
                     L.pon(x, PN + 2, z, "lantern[hanging=false]") if (i + k) % 8 == 0 else None
                 else:

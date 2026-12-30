@@ -237,6 +237,15 @@
     },
     {
       "type": "bitmap",
+      "file": "minecraft:item/compass_16.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue094"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "calvoscraft:font/chat/banda.png",
       "ascent": 8,
       "height": 9,

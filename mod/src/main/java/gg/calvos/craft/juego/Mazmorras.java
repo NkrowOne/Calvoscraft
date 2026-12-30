@@ -14,8 +14,6 @@ import net.minecraft.world.level.ChunkPos;
 public final class Mazmorras {
 	/** Lo que puede extenderse una mazmorra desde su torre, con holgura. */
 	private static final int ALCANCE = 250;
-	/** Lo que ocupa el barrio norte: el NORTE de {@link Plano}. */
-	private static final int NORTE = 120;
 	/** Lo que se dedica a construirlas en cada tick, en nanosegundos. La última sala empezada se termina aunque se pase. */
 	public static final long POR_TICK = 5_000_000;
 	/** Tras construir algo se descansa este múltiplo de lo que ha tardado: una sala grande ocupa ella sola más de un tick. */
@@ -84,13 +82,9 @@ public final class Mazmorras {
 		return Map.entry(ingles, new String[] {espanol, fin});
 	}
 
-	/** Ni debajo de la ciudad ni asomando en sus alrededores. El sitio del barrio norte se respeta también antes de construirlo. */
+	/** Ni debajo de la ciudad ni asomando en sus alrededores. El sitio de los barrios nuevos se respeta también antes de construirlos. */
 	public static boolean cabe(ChunkPos c) {
-		int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
-		if (z < 0 && !Plano.ampliada()) {
-			z = Math.min(z + NORTE, -1);
-		}
-		return Plano.radio(x, z) > Plano.MEZCLA + ALCANCE;
+		return Plano.radioAcabada(c.getMiddleBlockX(), c.getMiddleBlockZ()) > Plano.MEZCLA + ALCANCE;
 	}
 
 	/** Construye en orden hasta agotar el tiempo. Devuelve si queda algo para el tick siguiente. */

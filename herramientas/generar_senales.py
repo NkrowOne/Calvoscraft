@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja los carteles de la ciudad, para Java y para Bedrock: indicadores de los cruces, pilar con el número de cada parcela y planos.
+"""Dibuja los carteles de la ciudad, para Java y para Bedrock: indicadores de los cruces, pilar con el número de cada parcela, planos y placas.
 
   python3 generar_senales.py
 
@@ -191,7 +191,7 @@ def fila(d, x0, x1, y, alto, partes, tinta, lado="izquierda"):
         x += w + hueco
 
 
-# --- Los tres carteles ------------------------------------------------------------------------------------------
+# --- Los carteles ------------------------------------------------------------------------------------------
 
 
 def hito(nombre, numero, barrio):
@@ -255,9 +255,9 @@ _plano = []
 def tablero(nombre, aqui):
     """aqui: dónde está el cartel, en bloques de la ciudad."""
     s = Senal(nombre)
-    W, H, Y = 48, 63.75, 9
+    W, H, Y, PUNTOS = 54, 67.5, 9, 1152 / 54
     if not _plano:
-        _plano.append(plano(1024, 1360, CLARO))
+        _plano.append(plano(1152, 1440, CLARO))
         _plano.append(imagen(_plano[0][0]))
     sitio, nogal = _plano[0][1], liso(NOGAL)
     s.caja(-W / 2, Y, -1, W / 2, Y + H, 1, nogal, luz=LEGIBLE, south=_plano[1])
@@ -269,7 +269,7 @@ def tablero(nombre, aqui):
     corona(s, Y + H + 1.6, 1.7)
     # Un alfiler rojo sobre el plano, con su rótulo.
     u, v = sitio(*aqui)
-    x, y = -W / 2 + u * W / 1024, Y + H - v * W / 1024
+    x, y = -W / 2 + u / PUNTOS, Y + H - v / PUNTOS
     rojo = (222, 52, 60)
 
     def rotulo(im, d, w, h, k):
@@ -278,6 +278,29 @@ def tablero(nombre, aqui):
     s.caja(x - 4.6, y + 1.7, 1.5, x + 4.6, y + 4.3, 2.1, liso(rojo), luz=LEGIBLE, south=pintada(rotulo, 20))
     for k in range(4):
         s.caja(x - 0.9 + k * 0.24, y + 1.7 - (k + 1) * 0.42, 1.5, x + 0.9 - k * 0.24, y + 1.7 - k * 0.42, 2.1, liso(rojo, 0.02, 1), luz=LEGIBLE)
+    return s
+
+
+def placa(nombre, titulo, datos):
+    """La placa de una escultura, como en un museo: un murete de mármol con el tablero oscuro. datos: (qué, cómo) de cada columna de abajo."""
+    s = Senal(nombre)
+    W, H, Y = 46, 18.6, 5
+    marmol, oro = liso((236, 232, 224), 0.04, 1.06), liso(ORO, 0.04, 1.3)
+
+    def cara(im, d, w, h, u):
+        d.rectangle([0, 0, w, h], fill=NEGRO)
+        d.rectangle([0.9 * u, 0.9 * u, w - 0.9 * u, h - 0.9 * u], outline=ORO, width=round(0.24 * u))
+        d.text((w / 2, 5.5 * u), titulo, fill=(255, 255, 255), font=ajustar(titulo, 5 * u, w - 6 * u), anchor="mm")
+        d.rectangle([w / 2 - 6 * u, 9.35 * u, w / 2 + 6 * u, 9.65 * u], fill=ORO)
+        chica = min((ajustar(como, 2.2 * u, w / len(datos) - 2.4 * u) for _, como in datos), key=lambda f: f.size)
+        for i, (que, como) in enumerate(datos):
+            x = w * (i + 0.5) / len(datos)
+            d.text((x, 12 * u), que, fill=ORO, font=letra(1.9 * u), anchor="mm")
+            d.text((x, 14.7 * u), como, fill=CREMA, font=chica, anchor="mm")
+    s.caja(-W / 2 - 3, 0, -4.4, W / 2 + 3, 1.6, 4.4, marmol)
+    s.caja(-W / 2 - 1.4, 1.6, -2.8, W / 2 + 1.4, Y + H + 1.4, 1.2, marmol)
+    s.caja(-W / 2 - 2, Y + H + 1.4, -3.4, W / 2 + 2, Y + H + 2.4, 1.9, oro)
+    s.caja(-W / 2, Y, 1.2, W / 2, Y + H, 2, liso(NEGRO), luz=LEGIBLE, south=pintada(cara, 12))
     return s
 
 
@@ -345,6 +368,9 @@ if __name__ == "__main__":
         elif "numero" in q:
             s = hito(n, q["numero"], q["barrio"])
             s.java(1, (0, 12, 0), girado=GIRO)
+        elif "titulo" in q:
+            s = placa(n, q["titulo"], q["datos"])
+            s.java(2, (0, 40, 0), tumbado=GIRO)
         else:
             s = tablero(n, (q["cx"], q["cz"]))
             s.java(2, (0, 40, 0), tumbado=GIRO, dibujo="plano")

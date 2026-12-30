@@ -131,7 +131,7 @@ public final class Bienvenida {
 			j.sendSystemMessage(Texto.aviso("&c&lFalta el volumen /data. &fEl mundo se borrará en el próximo despliegue. Créalo en Skyway: Ajustes → Volúmenes."));
 		}
 		if (!Obras.estorbos().isEmpty() && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-			j.sendSystemMessage(Texto.aviso("&fEl barrio norte está en espera: hay construcciones de jugadores en su sitio. Consúltalas con &e/ampliacion&f."));
+			j.sendSystemMessage(Texto.aviso("&fLa ampliación de la ciudad está en espera: hay construcciones de jugadores en su sitio. Consúltalas con &e/ampliacion&f."));
 		}
 		if (llegada.nuevo) {
 			Ventanas.bienvenida(j);
@@ -144,6 +144,7 @@ public final class Bienvenida {
 		}
 		if (!llegada.tarde) {
 			avisarVersion(j);
+			ofrecerModpack(j);
 		}
 		if (Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
@@ -153,6 +154,7 @@ public final class Bienvenida {
 			Parcelas.cuenta(j.getUUID()).avisos.forEach(a -> j.sendSystemMessage(Texto.aviso(a)));
 			Parcelas.cambiar(j.getUUID(), c -> c.avisos.clear());
 		}
+		Descubre.avisar(j);
 		Calvomatica.devolver(j);
 		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
 			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
@@ -169,6 +171,14 @@ public final class Bienvenida {
 		if (Modpack.de(j) == Modpack.Estado.VIEJO && !Acceso.conLauncher(j) && !Modpack.VERSION.equals(Parcelas.cuenta(j.getUUID()).modpack) && j.containerMenu == j.inventoryMenu) {
 			anotarModpack(j);
 			Ventanas.versionNueva(j);
+		}
+	}
+
+	/** A quien juega en Java sin nuestros mods, una ventana una sola vez. Quien acaba de llegar tiene el botón en la bienvenida, y la ventana espera a su siguiente entrada. */
+	private static void ofrecerModpack(ServerPlayer j) {
+		if (Modpack.de(j) == Modpack.Estado.NO && !Parcelas.cuenta(j.getUUID()).sinModpack && j.containerMenu == j.inventoryMenu) {
+			anotarModpack(j); // La línea del chat, dentro de una semana.
+			Ventanas.sinModpack(j, false);
 		}
 	}
 
@@ -190,8 +200,8 @@ public final class Bienvenida {
 		anotarModpack(j);
 		boolean viejo = estado == Modpack.Estado.VIEJO;
 		// Con una línea en blanco arriba y otra abajo, para que no se pierda entre lo demás.
-		j.sendSystemMessage(Component.literal("\n").append(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&b&lCalvosCraft Launcher&f: Voz, mapa, gestos e inicio de sesión automático. ")
-			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Descargar]", viejo ? CalvosEnlaces.OTROS_LANZADORES : CalvosEnlaces.MODPACK))).append("\n"));
+		j.sendSystemMessage(Component.literal("\n").append(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&fDescarga &bCalvosCraft Launcher&f o instala el modpack y tendrás voz, mapa y gestos. ")
+			.append(viejo ? Texto.enlace("&a&l[Actualizar]", CalvosEnlaces.OTROS_LANZADORES) : Texto.propio("&a&l[Ver opciones]", Ventanas.MODPACK, "&7Launcher o modpack"))).append("\n"));
 		return true;
 	}
 
@@ -222,6 +232,7 @@ public final class Bienvenida {
 	}
 
 	private static void recibir(ServerPlayer j) {
+		Visible.identificado(j);
 		if (REANIMADOS.remove(j.getUUID())) {
 			alSpawn(j);
 			MuertesSeguidas.renacer(j);

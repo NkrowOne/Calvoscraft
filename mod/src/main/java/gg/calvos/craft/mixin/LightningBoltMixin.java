@@ -8,12 +8,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Los rayos no prenden nada en la ciudad. */
+/** Los rayos no prenden nada en la ciudad ni en las bases protegidas. */
 @Mixin(LightningBolt.class)
 abstract class LightningBoltMixin {
 	@Inject(method = "spawnFire", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinFuego(int intentos, CallbackInfo ci) {
-		if (Proteccion.ciudad((Entity) (Object) this)) {
+		if (Proteccion.guardada((Entity) (Object) this)) {
 			ci.cancel();
 		}
 	}

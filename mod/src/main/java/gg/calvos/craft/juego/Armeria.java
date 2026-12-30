@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
@@ -239,6 +240,8 @@ public final class Armeria {
 		/** Lo caro que ya lleva un clic, y a qué precio. */
 		private Articulo armado;
 		private int acordado;
+		/** Lo mismo, con lo que es para la base: su casilla. */
+		private int pieza;
 
 		Puesto(int id, Inventory inventario, ServerPlayer j) {
 			super(id, inventario, j);
@@ -257,6 +260,7 @@ public final class Armeria {
 		private void pasar(Pestana p) {
 			this.pestana = p;
 			this.armado = null;
+			this.pieza = 0;
 			this.contestar(switch (p) {
 				case BASICO -> "¿Qué necesitas?";
 				case KITS -> "Listo para llevar.";
@@ -266,6 +270,7 @@ public final class Armeria {
 		}
 
 		private void pedir(Articulo a, int visto) {
+			this.pieza = 0;
 			boolean puede = pega(this.jugador, a) == null && this.saldo() >= visto;
 			if (visto >= CARO && puede && (a != this.armado || visto != this.acordado)) {
 				this.armado = a;
@@ -355,6 +360,29 @@ public final class Armeria {
 					this.escaparate(hueco + 1 + c, i, this.notas(a, precio), x -> this.pedir(a, precio));
 				}
 			}
+			if (this.pestana == Pestana.BASICO) {
+				int atril = Bases.precio(this.jugador.getUUID(), PiezaBase.Cual.ATRIL);
+				this.paraLaBase(PRIMERO + 9 * 2 + 6, PiezaBase.objeto("atril", "Centinela"), atril, "Protege tu base del mundo salvaje", v -> Bases.comprar(this.jugador, PiezaBase.Cual.ATRIL, v));
+				this.paraLaBase(PRIMERO + 9 * 2 + 7, PiezaBase.objeto("torreta", "Torreta"), Bases.PRECIO_TORRETA, "Defiende tu base protegida", v -> Bases.comprar(this.jugador, PiezaBase.Cual.TORRETA, v));
+				this.paraLaBase(PRIMERO + 9 * 2 + 8, PiezaBase.objeto("pirata", "Aparato pirata"), Pirateo.PRECIO, "Abre la base de otro jugador durante 3 minutos", v -> Pirateo.comprar(this.jugador));
+			}
+		}
+
+		/** No es un objeto: queda en su cuenta hasta que lo coloca (ver Bases). */
+		private void paraLaBase(int hueco, ItemStack cual, int precio, String nota, IntFunction<String> comprar) {
+			String cuesta = precio == 0 ? "&aEl primero es gratis" : (this.saldo() >= precio ? "&e" : "&c") + Texto.numero(precio) + " monedas";
+			this.escaparate(hueco, cual, List.of(linea(cuesta), linea("&7" + nota)), x -> {
+				if (precio >= CARO && this.saldo() >= precio && (this.pieza != hueco || this.acordado != precio)) {
+					this.armado = null;
+					this.pieza = hueco;
+					this.acordado = precio;
+					this.contestar("Confirma con otro clic: " + precio + ".");
+					return;
+				}
+				this.pieza = 0;
+				this.contestar(comprar.apply(precio));
+				Mercado.asentar(this.jugador);
+			});
 		}
 
 		/** Cada kit ocupa una fila entera, y toda ella es el botón. */

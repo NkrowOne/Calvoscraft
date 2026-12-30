@@ -121,6 +121,11 @@ public enum Monumento implements StringRepresentable {
 		return (this.femenino ? "a la " : "al ") + this.nombre;
 	}
 
+	/** «en el Barrio Norte». */
+	String donde() {
+		return this.donde;
+	}
+
 	// --- En qué punto está ---------------------------------------------------------------------------------
 
 	private Estado estado() {

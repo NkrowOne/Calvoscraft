@@ -45,13 +45,12 @@ PARQUES_N = {"ajedrez": (3, -7, 1), "japones": (-3, -7, 1), "invernadero": (5, -
 cerca_n = lambda c: (c[0] ** 2 + c[1] ** 2, -c[0])
 NUEVAS = [(1, i * CELDA - 16, j * CELDA - 16, 32) for i, j in sorted(MEDIANAS_N, key=cerca_n)] + [(2, i * CELDA - 16, j * CELDA - 16, 72) for i, j in GRANDES_N]
 NUEVAS = [(t, x0, z0, lado, (x0, z0, lado)) for t, x0, z0, lado in NUEVAS]
+# La altura de cada una, en el orden de NUEVAS: es la del mundo ya creado y no puede cambiar, porque hay casas encima.
+NIVEL_NUEVAS = {g: y for (*_, g), y in zip(NUEVAS, (73, 74, 73, 73, 74, 73, 74, 74, 74, 75, 75, 74, 74, 75, 74, 75, 73))}
 PLAZA_N = (-57, -298, 56, -263)  # x0, z0, x1, z1
 
 # --- Relieve -----------------------------------------------------------------------------------------------
-Hn = np.maximum(73.2 + 7 * (onda - 0.42), 72.7)
-Hn = 72 + (Hn - 72) * suave(-ZC, 221, 238)
-Hn = Hn + (72 - Hn) * suave(RAD, 206, 219)
-H = np.where(nuevo, Hn, H)
+H = np.where(nuevo, P + (72 - P) * suave(RAD, 219, 222), H)
 
 
 def allanar(x0, z0, x1, z1, n=None, falda=5.0):
@@ -66,12 +65,12 @@ def allanar(x0, z0, x1, z1, n=None, falda=5.0):
 
 
 for _, x0, z0, lado, g in NUEVAS:
-    nivel[g] = max(72, min(77, altura_media(*g)))
+    nivel[g] = NIVEL_NUEVAS[g]
     allanar(x0, z0, x0 + lado - 1, z0 + lado - 1, nivel[g])
 NIVEL_PARQUE = {}
 for n_p, (i, j, largo) in PARQUES_N.items():
-    NIVEL_PARQUE[n_p] = allanar(i * CELDA - 16, j * CELDA - 16, i * CELDA + 15 + CELDA * (largo - 1), j * CELDA + 15)
-PN = allanar(*PLAZA_N)
+    NIVEL_PARQUE[n_p] = P
+PN = allanar(*PLAZA_N, P)  # a la altura de las calles, como todo lo demás
 RECINTOS += NUEVAS
 
 SUELO = np.where(nuevo, np.round(H).astype(int), SUELO)

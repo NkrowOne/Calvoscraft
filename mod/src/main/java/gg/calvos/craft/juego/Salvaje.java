@@ -90,7 +90,7 @@ public final class Salvaje {
 			j, INTENTOS,
 			() -> siguiente(CalvosCraft.servidor().overworld()),
 			chunk -> suelo(chunk, Plano.MEZCLA, false),
-			sitio -> j.sendSystemMessage(Texto.aviso("&fMundo salvaje: hay PvP y no hay protección. Vuelve con &e/ciudad")),
+			sitio -> j.sendSystemMessage(Texto.aviso("&fMundo salvaje: hay PvP. Protege tu base con &e/base &fy vuelve con &e/ciudad")),
 			() -> {
 				SIGUIENTE.remove(j.getUUID());
 				j.sendSystemMessage(Texto.aviso("&cNo se ha encontrado un lugar seguro. Inténtalo de nuevo."));
@@ -134,7 +134,7 @@ public final class Salvaje {
 	/** Donde se puede poner los pies en ese trozo de mundo, o null. @param agua si vale también quedarse a flote */
 	static BlockPos suelo(ChunkPos c, int minimo, boolean agua) {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
-		if (Plano.radio(c.getMiddleBlockX(), c.getMiddleBlockZ()) < minimo) {
+		if (Plano.radio(c.getMiddleBlockX(), c.getMiddleBlockZ()) < minimo || Bases.cerca(c)) {
 			return null;
 		}
 		for (int i = 0; i < 16; i++) {

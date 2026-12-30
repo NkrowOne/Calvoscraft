@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Juegos;
+import gg.calvos.craft.juego.Torretas;
 import gg.calvos.craft.juego.Obra;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,10 +29,10 @@ abstract class LivingEntityMixin {
 		return Obra.golpeado(yo, fuente, () -> original.call(nivel, fuente, cuanto));
 	}
 
-	/** Las criaturas de los juegos no sueltan nada. */
+	/** Las criaturas de los juegos y las que vence una torreta no sueltan nada. */
 	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinBotin(ServerLevel nivel, DamageSource fuente, CallbackInfo ci) {
-		if (nivel.dimension() == Juegos.MUNDO) {
+		if (nivel.dimension() == Juegos.MUNDO || Torretas.sinBotin((LivingEntity) (Object) this, fuente)) {
 			ci.cancel();
 		}
 	}

@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Ordenes;
+import gg.calvos.craft.juego.Pirateo;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -37,6 +38,14 @@ abstract class ServerGamePacketListenerImplMixin {
 	private int calvoscraft$tickVehiculo;
 	@Unique
 	private double calvoscraft$limiteVehiculo = 100;
+
+	/** En la prueba de colores de las bases, cada botón es una orden: pulsar deprisa no es hacer spam. */
+	@Inject(method = "detectCommandRateSpam", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$pruebaDeColores(CallbackInfo ci) {
+		if (Pirateo.probando(this.player)) {
+			ci.cancel();
+		}
+	}
 
 	@Inject(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;hasInfiniteMaterials()Z"), cancellable = true)
 	private void calvoscraft$vetados(ServerboundSetCreativeModeSlotPacket paquete, CallbackInfo ci) {
