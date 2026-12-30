@@ -1,0 +1,242 @@
+{
+ "dura": 1.3716,
+ "antes": 5,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 4500",
+  "fill 363 142 123 381 142 141 light[level=15] replace air",
+  "fill 375 137 139 379 137 141 light[level=15] replace air"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    377.2,
+    135.5,
+    138.2
+   ],
+   "mira": [
+    372.0,
+    137.2,
+    134.4
+   ],
+   "fov": 65
+  },
+  {
+   "t": 0.5358,
+   "p": [
+    376.9,
+    135.5,
+    137.7
+   ],
+   "mira": [
+    372.4,
+    137.9,
+    133.8
+   ],
+   "fov": 63
+  },
+  {
+   "t": 0.8037,
+   "p": [
+    376.75,
+    135.65,
+    137.45
+   ],
+   "mira": [
+    372.55,
+    138.4,
+    133.8
+   ],
+   "fov": 60
+  },
+  {
+   "t": 1.3716,
+   "p": [
+    376.5,
+    135.9,
+    137.2
+   ],
+   "mira": [
+    372.6,
+    138.6,
+    133.7
+   ],
+   "fov": 56
+  }
+ ],
+ "pulso": 0.4,
+ "golpes": [
+  [
+   0,
+   1.0
+  ],
+  [
+   0.5357915,
+   4.6
+  ],
+  [
+   0.80368725,
+   2.2
+  ]
+ ],
+ "casas": [
+  {
+   "esquina": [
+    340,
+    130,
+    100
+   ],
+   "casa": "barberia",
+   "t": 0,
+   "dura": 0.1
+  }
+ ],
+ "mallas": [
+  {
+   "malla": "jefe_don",
+   "p": [
+    372.5,
+    135,
+    132.5
+   ],
+   "desde": 0
+  },
+  {
+   "malla": "jefe_rey",
+   "p": [
+    372.5,
+    135,
+    132.5
+   ],
+   "desde": 0
+  },
+  {
+   "malla": "jefe_alo",
+   "p": [
+    372.5,
+    135,
+    132.5
+   ],
+   "desde": 0
+  },
+  {
+   "malla": "jefe_cabeza",
+   "p": [
+    372.5,
+    135,
+    132.5
+   ],
+   "giro": -20,
+   "desde": 0
+  },
+  {
+   "malla": "jefe_cuerpo",
+   "p": [
+    372.5,
+    135,
+    132.5
+   ],
+   "giro": -20,
+   "desde": 0
+  },
+  {
+   "malla": "jefe_patas",
+   "p": [
+    372.5,
+    135,
+    132.5
+   ],
+   "giro": -20,
+   "desde": 0
+  },
+  {
+   "malla": "jefe_cal",
+   "p": [
+    372.5,
+    135,
+    132.5
+   ],
+   "giro": -95,
+   "desde": 0
+  },
+  {
+   "malla": "jefe_bil",
+   "p": [
+    372.5,
+    135,
+    132.5
+   ],
+   "giro": -140,
+   "desde": 0
+  },
+  {
+   "malla": "peluquin_pelirrojo",
+   "p": [
+    373.4,
+    135,
+    134.7
+   ],
+   "giro": -10,
+   "desde": 0
+  },
+  {
+   "malla": "peluquin_moreno",
+   "p": [
+    375.5,
+    135,
+    130.9
+   ],
+   "giro": -75,
+   "desde": 0
+  },
+  {
+   "malla": "peluquin_rubio",
+   "p": [
+    369.9,
+    135,
+    133.3
+   ],
+   "giro": 50,
+   "desde": 0
+  }
+ ],
+ "sucesos": [
+  {
+   "t": 0.4957915,
+   "cmd": "particle block{block_state:\"minecraft:red_concrete\"} 372.5 135.1 133.1 2.2 0.1 2.2 0.5 110 force"
+  },
+  {
+   "t": 0.4957915,
+   "cmd": "particle block{block_state:\"minecraft:gold_block\"} 372.5 135.1 133.1 2.6 0.1 2.6 0.5 50 force"
+  },
+  {
+   "t": 0.4957915,
+   "cmd": "particle poof 372.5 135.1 133.1 2.4 0.1 2.4 0.16 22 force"
+  },
+  {
+   "t": 0.7636872499999999,
+   "cmd": "particle crit 373.0 139.7 134.15 0.12 0.12 0.12 0.9 26 force"
+  },
+  {
+   "t": 0.7636872499999999,
+   "cmd": "particle wax_on 373.0 139.7 134.15 0.12 0.12 0.12 4.0 16 force"
+  },
+  {
+   "t": 0.7636872499999999,
+   "cmd": "particle end_rod 373.0 139.7 134.15 0.12 0.12 0.12 0.22 10 force"
+  }
+ ]
+}

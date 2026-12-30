@@ -273,6 +273,20 @@ DER = [("corre_salto2", "peluquinloco", -1.7, -4.6, 0), ("corre_maza", "calvinat
 plano("carga", D, 12250, [k(0, en(1.9, 0.5, -3.3), None, 66, en(-0.5, 1.5, 1.5)), k(D + COLA, en(1.5, 0.55, -2.8), None, 62, en(-0.35, 1.7, 0.5))], pulso=0.5, golpes=[[0, 1.4]], ordenes=PRADO, antes=0.8,
       mallas=[tropa(c, p, x, z, 180, d) for c, p, x, z, d in IZQ] + [tropa(c, p, x, z, 0, d) for c, p, x, z, d in DER],
       sucesos=[{"t": round(0.05 * i, 2), "cmd": f"particle block{{block_state:\"minecraft:grass_block\"}} {C[0]} 73.1 {s * (4.0 - 0.32 * i):.2f} 1.8 0.05 0.5 0.12 14 force"} for i in range(11) for s in (1, -1)])
+# ================================================================ Los Juegos del Calvo: todos contra el Creeper calvo, en su barbería
+# El escenario es el del juego (estructura juegos/barberia), puesto en el aire lejos de la ciudad para que no salga en ningún otro plano.
+J = (372.5, 135, 132.5)
+jf = lambda x, y, z: (J[0] + x, J[1] + y, J[2] + z)
+D = 2 * T
+# Luz de relleno por encima de las cabezas: las gradas tapan el sol bajo.
+RELLENO = [f"fill {int(J[0]) - 9} {J[1] + 7} {int(J[2]) - 9} {int(J[0]) + 9} {J[1] + 7} {int(J[2]) + 9} light[level=15] replace air", f"fill {int(J[0]) + 3} {J[1] + 2} {int(J[2]) + 7} {int(J[0]) + 7} {J[1] + 2} {int(J[2]) + 9} light[level=15] replace air"]
+for nombre, hora in (("jefe", 4500), ("jefe_noche", 12750)):
+    plano(nombre, D, hora, [k(0, jf(4.7, 0.5, 5.7), None, 65, jf(-0.5, 2.2, 1.9)), k(T, jf(4.4, 0.5, 5.2), None, 63, jf(-0.1, 2.9, 1.3)), k(1.5 * T, jf(4.25, 0.65, 4.95), None, 60, jf(0.05, 3.4, 1.3)), k(D + COLA, jf(4.0, 0.9, 4.7), None, 56, jf(0.1, 3.6, 1.2))],
+          pulso=0.4, golpes=[[0, 1.0], [T, 4.6], [1.5 * T, 2.2]], antes=5, ordenes=RELLENO, casas=[{"esquina": [340, 130, 100], "casa": "barberia", "t": 0, "dura": 0.1}],
+          mallas=[malla(n, J) for n in ("jefe_don", "jefe_rey", "jefe_alo")] + [{"malla": n, "p": J, "giro": g, "desde": 0} for n, g in (("jefe_cabeza", -20), ("jefe_cuerpo", -20), ("jefe_patas", -20), ("jefe_cal", -95), ("jefe_bil", -140))]
+          + [{"malla": f"peluquin_{c}", "p": [round(v, 3) for v in jf(x, 0, z)], "giro": g, "desde": 0} for c, x, z, g in (("pelirrojo", 0.9, 2.2, -10), ("moreno", 3.0, -1.6, -75), ("rubio", -2.6, 0.8, 50))],
+          sucesos=[{"t": T - 0.04, "cmd": f"particle {q} {J[0]} {J[1] + 0.1} {J[2] + 0.6} {a} {v} {n} force"} for q, a, v, n in (("block{block_state:\"minecraft:red_concrete\"}", "2.2 0.1 2.2", 0.5, 110), ("block{block_state:\"minecraft:gold_block\"}", "2.6 0.1 2.6", 0.5, 50), ("poof", "2.4 0.1 2.4", 0.16, 22))]
+          + [{"t": 1.5 * T - 0.04, "cmd": f"particle {q} {J[0] + 0.5} {J[1] + 4.7} {J[2] + 1.65} 0.12 0.12 0.12 {v} {n} force"} for q, v, n in (("crit", 0.9, 26), ("wax_on", 4.0, 16), ("end_rod", 0.22, 10))])
 # La cámara va detrás de la flecha hasta la manzana.
 D = T
 F = (262.5, 73, 0.5)
