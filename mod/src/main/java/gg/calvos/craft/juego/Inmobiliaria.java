@@ -144,8 +144,8 @@ public final class Inmobiliaria {
 		if (Traspasos.impideVenta(Parcelas.titulo(p.id()).dueno, j.getUUID(), precio, valor) == null) {
 			return null;
 		}
-		return precio < valor ? "Por ahora no se puede vender tan barata. Quien la vende debe subir el precio."
-			: "Puedes pagar hasta " + Texto.numero(valor + Traspasos.margen(j.getUUID())) + " por ella." + Traspasos.explicacion();
+		return precio < valor ? "Ahora mismo no se puede comprar a ese precio."
+			: "Por ahora puedes pagar " + Texto.numero(valor + Traspasos.margen(j.getUUID())) + " monedas como máximo.";
 	}
 
 	/** Todo se comprueba aquí otra vez: desde que se abrió la ventana puede haber cambiado. @param visto el precio que ha aceptado. @return por qué no se ha podido, o null si ya es suya */

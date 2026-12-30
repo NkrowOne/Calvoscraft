@@ -595,7 +595,7 @@
    "hola": "Soy Amparo. Vendo parcelas y guardo secretos, pero lo segundo se me da fatal. Haz clic en mí para ver qué hay en venta.",
    "frases": [
     "«Con mucho encanto» quiere decir pequeña. «Con posibilidades», que está hecha una mierda. Yo te lo digo claro.",
-    "Las parcelas se entregan vacías. Lo que dejó el anterior dueño se borra, y a veces es lo mejor que le puede pasar al barrio.",
+    "El último que me vendió una parcela la dejó hecha un cristo. Tranquilo, que yo la limpio antes de darte las llaves.",
     "Al comprar una parcela se miran tres cosas: la situación, el precio y si al lado vive Maruja.",
     "Tengo una mediana para ti que es una joya. Bueno, tengo varias, pero esto se lo digo a todos.",
     "A todos les gusta grande hasta que toca limpiarla.",
@@ -608,7 +608,7 @@
     "Yo no presiono a nadie. Solo digo que hay otra persona interesada, y miro el reloj."
    ],
    "manana": ["Buenos días. He enseñado dos parcelas y me he tomado tres cafés. Hoy vendo hasta la fuente de la plaza."],
-   "tienda": ["¿Compras o vendes?", "Pasa, que te enseño lo que hay.", "Hoy hay buenas ofertas.", "Visítala antes de decidir.", "Tengo justo lo que buscas.", "Todas se entregan vacías.", "¿Mediana o grande?", "Aquí se firma y se estrena.", "Ponle precio a la tuya.", "Mira el plano con calma."],
+   "tienda": ["¿Compras o vendes?", "Pasa, que te enseño lo que hay.", "Hoy hay buenas ofertas.", "Visítala antes de decidir.", "Tengo justo lo que buscas.", "Firma y te doy las llaves.", "¿Mediana o grande?", "Aquí se firma y se estrena.", "Ponle precio a la tuya.", "Mira el plano con calma."],
    "noche": ["De noche no enseño parcelas. A oscuras todas parecen enormes, y luego vienen las reclamaciones."],
    "lluvia": ["Con lluvia es cuando se ve si una parcela vale la pena. Y si mi peinado también."],
    "finde": ["El fin de semana vienen todos a mirar y nadie a comprar. Esto parece un museo, joder."],
