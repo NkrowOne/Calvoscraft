@@ -142,6 +142,9 @@ abstract class Partida {
 	/** Cuántas rebanadas del entorno hay puestas en cada escenario que lo tiene. */
 	private static final Map<Tipo, Integer> RODEADOS = new EnumMap<>(Tipo.class);
 
+	/** A cuántos bloques del centro se pone quien mira. */
+	private static final int MIRADOR = 16;
+
 	final Tipo tipo;
 	final ServerLevel nivel;
 	final JsonObject datos;
@@ -219,11 +222,19 @@ abstract class Partida {
 		return this.encima(this.cx + 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r);
 	}
 
-	/** Un sitio de la grada, en cualquier punto de la vuelta menos los que tape el escenario por el norte. */
-	Vec3 grada() {
+	/** Desde donde se ve todo el escenario: en el aire, asomado a él. Al norte no, si lo tapa el escenario. */
+	Vec3 mirador() {
 		int tapa = this.datos.has("sin_grada") ? this.datos.get("sin_grada").getAsInt() : 0;
-		double a = Math.toRadians(-90 + tapa + this.azar.nextDouble() * (360 - 2 * tapa)), r = this.datos.get("radio_grada").getAsDouble();
-		return new Vec3(this.cx + 0.5 + Math.cos(a) * r, this.grada + 1, 0.5 + Math.sin(a) * r);
+		double a = Math.toRadians(-90 + tapa + this.azar.nextDouble() * (360 - 2 * tapa));
+		return new Vec3(this.cx + 0.5 + Math.cos(a) * MIRADOR, this.suelo + 13, 0.5 + Math.sin(a) * MIRADOR);
+	}
+
+	/** Lo más bajo que puede volar ahí quien mira: sobre el escenario, por encima de los que juegan. */
+	double minima(ServerPlayer j) {
+		if (this.lejos(j) > 24) {
+			return this.grada - 3;
+		}
+		return this.vivos().stream().mapToDouble(p -> p.j.getY()).max().orElse(this.suelo + 1) + 5;
 	}
 
 	Vec3 encima(double x, double z) {

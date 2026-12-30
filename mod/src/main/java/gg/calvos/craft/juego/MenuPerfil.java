@@ -30,6 +30,8 @@ final class MenuPerfil extends Botonera {
 	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608;
 	/** Las cuatro filas de casillas de una página de progresos. */
 	private static final int CASILLAS = 36;
+	/** En el principio: las líneas enteras y lo que hay entre las dos mitades de la última, como en el dibujo. */
+	private static final int ENTEROS = 4, MITAD = 90;
 	private static final String PREMIO = "Completa cuatro y llévate " + Semana.EXTRA + " monedas más y una tirada gratis";
 
 	/** Las páginas de Minecraft, con el mismo orden que PROGRESOS en el dibujo. */
@@ -50,7 +52,7 @@ final class MenuPerfil extends Botonera {
 	}
 
 	/**
-	 * Una de las cinco líneas.
+	 * Una de las líneas.
 	 * @param aviso si hay algo que recoger; @param ayuda lo que se lee al pasar el ratón
 	 */
 	private record Renglon(String nombre, Item icono, String detalle, String cuenta, int van, int todos, boolean aviso, String ayuda, Consumer<ServerPlayer> accion) {
@@ -106,7 +108,7 @@ final class MenuPerfil extends Botonera {
 			return new int[] {this.hechos(l), l.size()};
 		}
 		List<Renglon> l = this.principio();
-		return new int[] {l.get(0).van + l.get(3).van + l.get(4).van, l.get(0).todos + l.get(3).todos + l.get(4).todos};
+		return new int[] {l.get(0).van + l.get(4).van + l.get(5).van, l.get(0).todos + l.get(4).todos + l.get(5).todos};
 	}
 
 	private String resumen() {
@@ -149,7 +151,30 @@ final class MenuPerfil extends Botonera {
 	private List<Renglon> principio() {
 		ServerPlayer j = this.jugador;
 		UUID id = j.getUUID();
-		return List.of(this.misiones(id), this.semanales(id), this.hoy(id), this.coleccion(), this.deProgresos());
+		return List.of(this.misiones(id), this.semanales(id), this.hoy(id), this.concurso(id), this.coleccion(), this.deProgresos());
+	}
+
+	/** El concurso de construcción: qué paso le toca. Los dos son presentar la obra y votar. */
+	private Renglon concurso(UUID id) {
+		boolean participa = Concurso.presentada(id) != null, votado = Concurso.voto(id) != null, falta = false;
+		String detalle, cuenta;
+		int van = (participa ? 1 : 0) + (votado ? 1 : 0);
+		switch (Concurso.fase()) {
+			case CONSTRUIR -> {
+				detalle = participa ? "Ya participas: " + Concurso.tema() : Parcelas.de(id).isEmpty() ? "Consigue una parcela y participa" : "Tema: " + Concurso.tema();
+				cuenta = participa ? "Presentada" : "Participa";
+			}
+			case VOTAR -> {
+				falta = !votado && Concurso.puedeVotar(this.jugador);
+				detalle = votado ? "Has votado a " + Parcelas.nombre(Concurso.voto(id)) : falta ? "Vota tu obra favorita" : "Visita las obras";
+				cuenta = "Hasta las " + Concurso.hasta();
+			}
+			default -> {
+				detalle = "El lunes, un tema nuevo";
+				cuenta = "Terminado";
+			}
+		}
+		return new Renglon("Concurso de construcción", Items.BRICKS, detalle, cuenta, van, 2, falta, "Construye el tema de la semana en tu parcela y vota las obras de los demás", q -> this.irse(MenuConcurso::abrir));
 	}
 
 	private Renglon misiones(UUID id) {
@@ -321,6 +346,10 @@ final class MenuPerfil extends Botonera {
 		List<Renglon> filas = this.renglones();
 		for (int i = 0; i < filas.size(); i++) {
 			Renglon r = filas.get(i);
+			if (this.vista == Vista.INICIO && i >= ENTEROS) { // Los dos últimos comparten línea.
+				t.append(LAMINA.escribir("coleccion_detalle" + ENTEROS, 5.4, 28 + (i - ENTEROS) * MITAD, r.cuenta, r.van >= r.todos ? VERDE : ORO));
+				continue;
+			}
 			if (semana) {
 				t.append(LAMINA.escribir("coleccion_renglon" + i, 6.4, 28, r.nombre, CLARO));
 			}
@@ -376,6 +405,13 @@ final class MenuPerfil extends Botonera {
 			for (int i = 0; i < l.size(); i++) {
 				Renglon r = l.get(i);
 				ItemStack icono = icono(r.icono, (r.aviso ? "&a&l" : "&e") + r.nombre, (r.van >= r.todos ? "&a" : "&f") + r.cuenta + " &8· " + (r.aviso ? "&a" : "&f") + r.detalle, "&7" + r.ayuda);
+				if (this.dibujado && this.vista == Vista.INICIO && i >= ENTEROS) {
+					boolean segunda = i > ENTEROS;
+					int hueco = 9 + 9 * ENTEROS + (segunda ? 5 : 0);
+					this.boton(hueco, segunda ? 4 : 5, 1, icono, r.accion, segunda ? 95 : 5, 107.2, segunda ? 76 : 88, 16.6);
+					this.iconoDeLinea(hueco, icono);
+					continue;
+				}
 				this.boton(this.dibujado ? 9 + 9 * i : 20 + i, this.dibujado ? 9 : 1, 1, icono, r.accion);
 				this.iconoDeLinea(9 + 9 * i, icono);
 			}
