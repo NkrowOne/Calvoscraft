@@ -422,6 +422,8 @@ arrimar_puentes()
 # --- Lo que se planta en los bordillos --------------------------------------------------------------------------------
 def es_borde(x, z):
     a, b = idx(x, z)
+    if abs(x + 0.5) < 104 and abs(z + 0.5) < 12:
+        return False  # los paseos del río llegan hasta la calle sin nada en medio
     return bool(vale[a, b]) and not camina[a, b]
 
 
