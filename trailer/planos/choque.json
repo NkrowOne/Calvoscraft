@@ -374,27 +374,27 @@
   },
   {
    "t": 0.0,
-   "cmd": "particle crit 262.5 74.62 0 0.04 0.06 0.04 0.5 18 force"
+   "cmd": "particle crit 262.5 74.66 -0.28 0.04 0.06 0.04 0.5 18 force"
   },
   {
    "t": 0.0,
-   "cmd": "particle electric_spark 262.5 74.62 0 0.04 0.06 0.04 0.7 36 force"
+   "cmd": "particle electric_spark 262.5 74.66 -0.28 0.04 0.06 0.04 0.7 36 force"
   },
   {
    "t": 0.2,
-   "cmd": "particle crit 262.5 74.62 0 0.04 0.06 0.04 0.5 5 force"
+   "cmd": "particle crit 262.5 74.66 -0.5 0.04 0.06 0.04 0.5 5 force"
   },
   {
    "t": 0.2,
-   "cmd": "particle electric_spark 262.5 74.62 0 0.04 0.06 0.04 0.7 10 force"
+   "cmd": "particle electric_spark 262.5 74.66 -0.5 0.04 0.06 0.04 0.7 10 force"
   },
   {
    "t": 0.35,
-   "cmd": "particle crit 262.5 74.62 0 0.04 0.06 0.04 0.5 6 force"
+   "cmd": "particle crit 262.5 74.66 -0.62 0.04 0.06 0.04 0.5 6 force"
   },
   {
    "t": 0.35,
-   "cmd": "particle electric_spark 262.5 74.62 0 0.04 0.06 0.04 0.7 12 force"
+   "cmd": "particle electric_spark 262.5 74.66 -0.62 0.04 0.06 0.04 0.7 12 force"
   }
  ]
 }

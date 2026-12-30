@@ -282,9 +282,9 @@ FONDO = [actor(n, en(dx, 1, z + 1.3), 180, 0, [{"t": -3.4, "pelea": r, "garra": 
     + [actor(n, en(dx, 1, z - 1.3), 0, 0, [{"t": -3.4, "pelea": r, "garra": 0.8}], vida=20, mano=m, peto=q) for n, r, dx, z, m, q in [("Coronilla", "Calvorota", -8, 5.5, ESPADA, "leather_chestplate[dyed_color=11546150]"), ("Calvinator", "BolaDeBillar", -10, -4.5, "mace", "leather_chestplate[dyed_color=1908001]")]]
 CURA = [{"t": round(-3.3 + 0.5 * i, 2), "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"} for i in range(13)]
 D = T
-CHISPA = lambda t, n: [{"t": t, "cmd": f"particle {q} {C[0]} 74.62 {C[2]} 0.04 0.06 0.04 {v} {c} force"} for q, v, c in (("crit", 0.5, n), ("electric_spark", 0.7, 2 * n))]
+CHISPA = lambda t, n, z: [{"t": t, "cmd": f"particle {q} {C[0]} 74.66 {C[2] + z} 0.04 0.06 0.04 {v} {c} force"} for q, v, c in (("crit", 0.5, n), ("electric_spark", 0.7, 2 * n))]
 plano("choque", D, 12270, [k(0, en(3.0, 1.0, 0.5), (0, 0, 6), 48, en(0, 1.42, 0)), k(D + COLA, en(2.4, 1.45, -0.15), (0, 0, -4), 45, en(0, 1.5, 0))], antes=3.6, pulso=0.5, golpes=[[0.035, 2.4]], ordenes=PRADO, mallas=[malla("choque_don", C), malla("choque_pel", C)], actores=FONDO,
-      sucesos=CURA + CHISPA(0.0, 18) + CHISPA(0.2, 5) + CHISPA(0.35, 6))
+      sucesos=CURA + CHISPA(0.0, 18, -0.28) + CHISPA(0.2, 5, -0.5) + CHISPA(0.35, 6, -0.62))
 # El mazazo.
 D = T
 SUELO = (263.0, 73.05, 0)
