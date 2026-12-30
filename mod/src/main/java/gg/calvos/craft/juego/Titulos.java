@@ -1,0 +1,54 @@
+package gg.calvos.craft.juego;
+
+import net.minecraft.network.chat.MutableComponent;
+
+/** La figura que acompaña al nombre de cada menú. Las dibuja herramientas/generar_iconos_titulo.py. */
+final class Titulos {
+	private static final Lamina LAMINA = new Lamina("titulos.json", "titulos");
+	/** Dónde empiezan el nombre y la frase en los cofres que llevan figura. */
+	static final int TEXTO = 37;
+
+	private Titulos() {
+	}
+
+	/** Para la cabecera de un cofre dibujado. */
+	static MutableComponent figura(String cual) {
+		return LAMINA.pieza(LAMINA.datos.get(cual).getAsString());
+	}
+
+	/** La de una ventana según su título, o null si no tiene: por ejemplo, la ficha de un jugador. */
+	static String de(String titulo) {
+		String t = titulo.strip();
+		return switch (t) {
+			case "La Calvomática", "¿Cómo funciona?", "Premios" -> "calvomatica";
+			case "¿Qué quieres hacer?" -> "ayuda";
+			case "Juegos del Calvo" -> "juegos";
+			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
+			case "Gestos" -> "gestos";
+			case "Clasificación" -> "clasificacion";
+			case "Amigos", "Jugadores" -> "amigos";
+			case "Ir con alguien" -> "viaje";
+			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
+			case "Poner a la venta", "Cambiar el precio" -> "venta";
+			case "Cómo conseguir monedas", "Monedas" -> "monedas";
+			case "Pregunta a Ivy" -> "ivy";
+			case "Skin" -> "skin";
+			case "Cambiar la contraseña" -> "candado";
+			case "¡Te damos la bienvenida!" -> "bienvenida";
+			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Separar las cuentas?" -> "cuentas";
+			case "Administración", "Administradores", "Mi modo" -> "escudo";
+			case "Servidor", "Estado del servidor", "Hora y tiempo", "¿Cerrar el servidor?" -> "servidor";
+			case "Destrozos", "Jugadores bloqueados" -> "mazo";
+			case "Registro de administración" -> "registro";
+			case "Guía de administración" -> "libro";
+			default -> t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+				: t.startsWith("Vender la parcela ") ? "venta"
+				: t.startsWith("¿Unir con ") ? "cuentas"
+				: t.startsWith("¿Eliminar «") ? "musica"
+				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"
+				: t.startsWith("Contraseña de ") || t.startsWith("¿Cambiar la contraseña") ? "candado"
+				: t.startsWith("Sanciones a ") || t.startsWith("¿Bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"
+				: t.startsWith("¿Nombrar a ") || t.startsWith("¿Retirar a ") ? "escudo" : null;
+		};
+	}
+}

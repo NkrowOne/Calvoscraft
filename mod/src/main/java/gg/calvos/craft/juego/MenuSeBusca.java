@@ -128,7 +128,7 @@ final class MenuSeBusca extends Compras {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lSe busca &8· &0" + this.saldo() + " monedas");
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, "Se busca", CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, "busca", "Se busca", frase);
 		if (this.hojas() > 1) {
 			t.append(LAMINA.pieza(LAMINA.datos.get("siguiente").getAsString()));
 		}

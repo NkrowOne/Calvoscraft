@@ -119,24 +119,29 @@ public final class Proteccion {
 		return Obra.activa(j) && Obra.suya(j, zona);
 	}
 
-	/** Alrededor de la muralla no se construye ni se rompe, para que las bases queden repartidas por el mundo. */
+	/** Alrededor de la muralla no se construye ni se rompe, para que las bases queden repartidas por el mundo. En el globo de carga, tampoco. */
 	private static boolean enFranja(Player j, BlockPos p) {
-		return j instanceof ServerPlayer && faltan(p) > 0 && j.level().dimension() == Level.OVERWORLD && !Plano.enCiudad(p.getX(), p.getZ()) && !libre(j);
+		return j instanceof ServerPlayer && (faltan(p) > 0 && j.level().dimension() == Level.OVERWORLD && !Plano.enCiudad(p.getX(), p.getZ()) || Carga.protege(j.level(), p)) && !libre(j);
 	}
 
 	private static int faltan(BlockPos p) {
 		return Plano.MURALLA + FRANJA - Plano.radio(p.getX(), p.getZ());
 	}
 
-	/** La ciudad, la franja que la rodea y los escenarios de los juegos. */
+	/** La ciudad, la franja que la rodea, los escenarios de los juegos y el globo de carga. */
 	public static boolean aPruebaDeBombas(Level nivel, BlockPos p) {
-		return nivel.dimension() == Juegos.MUNDO || nivel.dimension() == Level.OVERWORLD && faltan(p) > 0;
+		return nivel.dimension() == Juegos.MUNDO || nivel.dimension() == Level.OVERWORLD && faltan(p) > 0 || Carga.protege(nivel, p);
 	}
 
 	/** Al ir a colocar algo. @return si está en la franja, y ya se lo ha dicho */
 	public static boolean franja(Player j, BlockPos p) {
 		if (!enFranja(j, p)) {
 			return false;
+		}
+		if (Carga.protege(j.level(), p)) {
+			decir((ServerPlayer) j, "globo", "&fNo puedes construir ni romper junto al globo de carga");
+			reenviar(j);
+			return true;
 		}
 		int faltan = faltan(p);
 		decir((ServerPlayer) j, "franja", "&fZona protegida. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " &fpara construir o romper");
@@ -231,7 +236,7 @@ public final class Proteccion {
 	/** Criaturas y proyectiles: los de un jugador pueden lo que él; los demás, solo dentro de su misma parcela y sin ser monstruos. */
 	public static boolean puedeRomper(Entity quien, Level nivel, BlockPos p) {
 		if (!ciudad(nivel, p.getX(), p.getZ())) {
-			return true;
+			return !Carga.protege(nivel, p) || quien instanceof Player j && libre(j);
 		}
 		Entity autor = quien instanceof Projectile proyectil && proyectil.getOwner() != null ? proyectil.getOwner() : quien;
 		if (autor instanceof Player j) {

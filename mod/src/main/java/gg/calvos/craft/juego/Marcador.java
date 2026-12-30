@@ -75,6 +75,13 @@ final class Marcador {
 		return n;
 	}
 
+	/** El premio en monedas del globo de carga, dentro del mismo tope del día. @return lo que cobra */
+	static int carga(UUID id, int monedas) {
+		int n = cobrar(id, monedas);
+		Parcelas.repartir(Map.of(id, n), "Globo de carga");
+		return n;
+	}
+
 	/** Lo que gana cada uno en una partida. @return las monedas que ha cobrado cada uno */
 	static Map<UUID, Integer> repartir(Map<UUID, Integer> puntos, Map<UUID, Integer> monedas, List<UUID> ganan) {
 		cambiarDeSemana();

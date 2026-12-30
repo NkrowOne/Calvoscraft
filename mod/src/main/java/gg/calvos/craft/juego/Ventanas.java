@@ -179,6 +179,10 @@ public final class Ventanas {
 		if (salida != null && salida.button().label().getString().equals("Volver")) {
 			salida = con(salida, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
 		}
+		String figura = Titulos.de(titulo.getString());
+		if (figura != null) {
+			titulo = Marca.poner(titulo.copy(), "figura=" + figura);
+		}
 		if (Formularios.usa(j)) {
 			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
 			return;
@@ -249,6 +253,8 @@ public final class Ventanas {
 				boton("red_bed", "&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),
 				boton("oak_door", "&eVolver a casa", "&7/casa · Vuelve al lugar guardado", 150, orden("/casa")),
 				boton("spyglass", "&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
+				boton("armor_stand", "&dGestos", "&7/gestos · Saluda o baila", 150, orden("/gestos")),
+				boton("music_disc_cat", "&dMúsica", "&7/musica · Graba tus discos", 150, orden("/musica")),
 				boton("name_tag", "&bUnir Java y Bedrock", "&7/vincular · La misma partida", 150, orden("/vincular")),
 				con(boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"),
 				switch (Modpack.de(j)) {

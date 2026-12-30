@@ -28,12 +28,12 @@ public final class Ordenes {
 	private static final Set<String> OCULTOS = Set.of(
 		"help", "menu", "p", "spawn", "back", "tell", "w", "login", "register",
 		// Los nombres de antes: los nuevos están en Nombres.
-		"home", "homes", "sethome", "delhome", "tpa", "tpahere", "tpaccept", "tpdeny", "msg", "r", "mail", "ignore", "sit", "polydex", "calvas"
+		"home", "homes", "sethome", "delhome", "tpa", "tpahere", "tpaccept", "tpdeny", "msg", "r", "mail", "ignore", "sit", "polydex", "calvas", "audioplayer"
 	);
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.of(
 		"parcela", Set.of("ir", "ver", "quedarme", "amigo"), "monedas", Set.of("enviar"), "skin", Set.of("set", "clear", "reset", "refresh"),
-		"polymer", Set.of("creative"), "account", Set.of("changePassword")
+		"musica", Set.of("grabar", "subida"), "polymer", Set.of("creative"), "account", Set.of("changePassword")
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
@@ -43,13 +43,14 @@ public final class Ordenes {
 			"ayuda", "ivy", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos",
+			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
-			"contrasena", "vincular", "sentarse", "recetas", "audioplayer"
+			"contraseña", "vincular", "sentarse", "recetas", "gestos"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
 		VISIBLES.put("parcela", Set.of("lista", "libres", "visitar", "reclamar", "info", "dejar"));
+		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
 		VISIBLES.put("voicechat", Set.of("invite", "join", "leave"));
@@ -82,17 +83,20 @@ public final class Ordenes {
 		costumbre("clasificacion", "ranking", "top");
 		costumbre("sebusca", "recompensa", "recompensas", "buscados", "cartel", "carteles", "bounty", "bounties", "wanted");
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");
+		costumbre("globo", "carga", "globodecarga", "airdrop", "suministros");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");
 		costumbre("responder", "reply");
 		costumbre("correo", "carta", "buzon");
 		costumbre("ignorar", "bloquear", "block");
-		costumbre("contrasena", "clave", "password", "changepassword");
+		costumbre("contraseña", "clave", "password", "changepassword");
 		costumbre("vincular", "unir", "unircuentas", "enlazar", "cuentas", "link", "linkaccount");
 		costumbre("vincular separar", "desvincular", "unlink", "unlinkaccount");
 		costumbre("sentarse", "sentar", "silla");
 		costumbre("recetas", "receta", "recipes", "crafteo", "crafteos");
+		costumbre("gestos", "gesto", "emote", "emotes", "bailar", "baile", "bailes", "animaciones");
+		costumbre("musica", "cancion", "canciones", "disco", "discos", "music");
 		costumbre("muebles", "mueble", "decoracion");
 		costumbre("ivy", "pregunta", "preguntar", "duda");
 		costumbre("ayuda", "comandos", "commands");
@@ -194,7 +198,7 @@ public final class Ordenes {
 		};
 	}
 
-	/** «/Baúl» vale como «/baul», y «/tp» como «/ir»: si lo escrito no es un comando que el jugador pueda usar, se busca lo que quería decir. */
+	/** «/Baúl» vale como «/baul», «/contrasena» como «/contraseña» y «/tp» como «/ir»: si lo escrito no es un comando que el jugador pueda usar, se busca lo que quería decir. */
 	public static String corregir(CommandDispatcher<?> comandos, CommandSourceStack quien, String texto) {
 		String raiz = texto.split(" ", 2)[0];
 		boolean existe = comandos.getRoot().getChild(raiz) != null;
