@@ -345,6 +345,11 @@ public final class Estatua {
 		return letra == '.' ? null : fase < Monumento.FASES ? Material.YESO : Material.de(letra);
 	}
 
+	/** Si es uno de los bloques que hacen macizo un modelo. */
+	static boolean maciza(BlockState b) {
+		return b.is(bloque);
+	}
+
 	/** El bloque normal que ve en su lugar quien no tiene los gráficos. */
 	static String normal(BlockState b) {
 		return b.getValue(Macizo.MATERIAL).normal;
@@ -352,7 +357,8 @@ public final class Estatua {
 
 	private enum Material implements StringRepresentable {
 		PIEDRA("stone_bricks"), MARMOL("quartz_block"), YESO("white_concrete"), ORO("gold_block"), LUZ("light_blue_concrete"),
-		ROJO("red_concrete"), GRANATE("red_nether_bricks"), CREMA("white_terracotta"), TABLAS("spruce_planks"), VERDE("dark_prismarine"), HIERRO("andesite"), BROTE("moss_block");
+		ROJO("red_concrete"), GRANATE("red_nether_bricks"), CREMA("white_terracotta"), TABLAS("spruce_planks"), VERDE("dark_prismarine"), HIERRO("andesite"), BROTE("moss_block"),
+		NEGRO("black_concrete"), NARANJA("orange_concrete"), AMARILLO("yellow_concrete");
 
 		final String normal;
 
