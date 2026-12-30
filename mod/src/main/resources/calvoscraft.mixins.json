@@ -51,6 +51,7 @@
     "FarmlandBlockMixin",
     "FireBlockMixin",
     "FishingHookMixin",
+    "FloodgateEsperaMixin",
     "FlowingFluidMixin",
     "GameModeCommandMixin",
     "GraveModelHandlerMixin",
