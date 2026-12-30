@@ -13,7 +13,8 @@
      "Si un vecino no puede ofrecerte su misión, haz clic en él para saber el motivo."
     ]},
     {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
-     "Escenarios nuevos en «La calva resbaladiza», «La patata caliente», «Simón dice», «Brocha gorda» y «El menú del día»."
+     "Escenarios nuevos en «La calva resbaladiza», «La patata caliente», «Simón dice», «Brocha gorda» y «El menú del día».",
+     "«La patata caliente» tiene ahora charcos de aceite que resbalan y llamaradas: si ves humo a tus pies, apártate."
     ]},
     {"icono": "gold_ingot", "titulo": "Premios", "cambios": [
      "Cada misión de la semana da 150 monedas, en lugar de 100.",
