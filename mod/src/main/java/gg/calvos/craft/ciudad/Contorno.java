@@ -57,6 +57,8 @@ final class Contorno {
 	);
 	/** Medio ancho de los caminos que salían por las cuatro puertas de siempre. */
 	private static final int CAMINO = 7;
+	/** Hasta aquí llega lo que tenían esos caminos; más arriba solo hay roca suelta. */
+	private static final int ALTO_CAMINO = 20;
 	/** Con más bloques fuera de sitio ya no son los restos de una ruina. */
 	private static final int RESTOS = 40;
 	/** Con menos bloques de agua al aire es un manantial. */
@@ -665,7 +667,8 @@ final class Contorno {
 		Vistos vistos = new Vistos();
 		Pila firmes = new Pila();
 		this.recorrer((x, y, z, b) -> {
-			if (firme(b) && (y == BAJO || y == BAJO + ALTO - 1 || this.borde(x, z) || b == AJENA || this.camino[this.columna(x, z)]) && this.queda(x, y, z) == b && vistos.ver(x, y, z)) {
+			boolean camino = this.camino[this.columna(x, z)];
+			if (firme(b) && (y == BAJO || y == BAJO + ALTO - 1 || this.borde(x, z) || b == AJENA && !camino || camino && y < Plano.SUELO + ALTO_CAMINO) && this.queda(x, y, z) == b && vistos.ver(x, y, z)) {
 				firmes.meter(x, y, z);
 			}
 		});
@@ -677,10 +680,15 @@ final class Contorno {
 			Pila p = new Pila();
 			p.meter(x, y, z);
 			this.extender(p, vistos, v -> firme((byte) v), false, BAJO);
+			int puestos = 0;
 			for (int i = 0; i < p.n; i += 3) {
 				if (this.ajeno[this.columna(p.v[i], p.v[i + 2])]) {
 					return;
 				}
+				puestos += this.en(p.v[i], p.v[i + 1], p.v[i + 2]) == AJENA ? 1 : 0;
+			}
+			if (puestos * 60 > p.n) {
+				return; // Más que roca suelta, es algo que ha puesto alguien.
 			}
 			this.quitar(p);
 			this.trozos++;

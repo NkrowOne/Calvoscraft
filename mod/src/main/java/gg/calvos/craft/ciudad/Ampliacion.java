@@ -78,6 +78,8 @@ final class Ampliacion {
 	private static final int PUERTA = 12;
 	/** Aire que tiene que haber bajo un techo de roca para tomarlo por un saliente y no por una grieta. */
 	private static final int HUECO = 5;
+	/** Con tanta roca encima, un hueco sin luz es una cueva: el suelo es el de arriba. */
+	private static final int GROSOR = 8;
 	private static final String[] CARPETAS = {"region", "entities", "poi"};
 	private static final BlockState AIRE = Blocks.AIR.defaultBlockState();
 	private static final BlockState TIERRA = Blocks.DIRT.defaultBlockState();
@@ -225,7 +227,7 @@ final class Ampliacion {
 		}
 	}
 
-	/** Si lo de arriba es el techo de un saliente abierto, el suelo de verdad es el de debajo. */
+	/** Si lo de arriba es el techo de un saliente, el suelo de verdad es el de debajo. Una cueva a oscuras bajo un monte no cuenta. */
 	private static int bajoSaliente(ServerLevel nivel, BlockPos.MutableBlockPos pos, int techo) {
 		int hueco = 0;
 		boolean abierto = false;
@@ -233,7 +235,7 @@ final class Ampliacion {
 			if (!nivel.getBlockState(pos.setY(y)).isSolid()) {
 				hueco++;
 				abierto |= nivel.getBrightness(LightLayer.SKY, pos) > 0;
-			} else if (hueco >= HUECO && abierto || hueco >= 2 * HUECO) {
+			} else if (hueco >= HUECO && abierto || hueco >= 2 * HUECO && techo - y - hueco < GROSOR) {
 				return y;
 			} else {
 				hueco = 0;
