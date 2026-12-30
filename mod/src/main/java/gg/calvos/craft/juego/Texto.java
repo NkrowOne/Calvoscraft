@@ -70,6 +70,11 @@ public final class Texto {
 		return Component.empty().append(Chat.icono(texto.startsWith("&a") ? "hecho" : "aviso", "§6§lCC §7» ")).append(de(texto));
 	}
 
+	/** Un aviso para todos que se destaca con una banda de color. @param cual su icono: evento, obra, nuevo o reinicio (ver {@link Chat}) */
+	static MutableComponent destacado(String cual, String texto) {
+		return Component.empty().append(Chat.icono(cual, "§6§lCC §7» ")).append(de(texto));
+	}
+
 	/** Una corona posada en el centro de un botón y un resplandor a su alrededor. Va detrás de su texto y está medida para «Descargar CalvosCraft Launcher» en negrita: ver generar_recursos.py. */
 	static MutableComponent corona() {
 		return Component.translatableWithFallback("calvoscraft.corona", "").withStyle(Style::withoutShadow);
