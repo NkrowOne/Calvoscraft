@@ -223,11 +223,29 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon.png",
+   "height": 49,
+   "ascent": -24,
+   "chars": [
+    "\ue61c\ue61d\ue61e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem.png",
+   "height": 49,
+   "ascent": -24,
+   "chars": [
+    "\ue61f\ue620\ue621"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/monedas_flecha.png",
    "height": 10,
    "ascent": -43,
    "chars": [
-    "\ue61c\ue61d"
+    "\ue622\ue623"
    ]
   },
   {
@@ -236,7 +254,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue61e\ue61f\ue620\ue621\ue622\ue623\ue624\ue625\ue626\ue627\ue628\ue629\ue62a\ue62b\ue62c\ue62d\ue62e\ue62f\ue630\ue631\ue632"
+    "\ue624\ue625\ue626\ue627\ue628\ue629\ue62a\ue62b\ue62c\ue62d\ue62e\ue62f\ue630\ue631\ue632\ue633\ue634\ue635\ue636\ue637\ue638"
    ]
   },
   {
@@ -245,7 +263,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue633\ue634\ue635\ue636\ue637\ue638\ue639\ue63a\ue63b\ue63c\ue63d\ue63e\ue63f\ue640\ue641\ue642\ue643\ue644\ue645\ue646\ue647"
+    "\ue639\ue63a\ue63b\ue63c\ue63d\ue63e\ue63f\ue640\ue641\ue642\ue643\ue644\ue645\ue646\ue647\ue648\ue649\ue64a\ue64b\ue64c\ue64d"
    ]
   },
   {
@@ -254,7 +272,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue648\ue649\ue64a\ue64b\ue64c\ue64d\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c"
+    "\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c\ue65d\ue65e\ue65f\ue660\ue661\ue662"
    ]
   },
   {
@@ -263,7 +281,7 @@
    "height": 16,
    "ascent": -77,
    "chars": [
-    "\ue65d\ue65e"
+    "\ue663\ue664"
    ]
   }
  ]

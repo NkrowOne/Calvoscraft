@@ -42,12 +42,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JigsawBlock;
+import net.minecraft.world.level.block.StructureBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -132,10 +134,21 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			return Blocks.BARRIER.defaultBlockState();
 		}
 		Direction mira = b.getValue(MIRA);
-		return Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, switch (b.getValue(OBRA)) {
-			case CALVA -> FrontAndTop.fromFrontAndTop(mira, Direction.UP);
-			case KRAKEN -> FrontAndTop.fromFrontAndTop(Direction.UP, mira);
-		});
+		return switch (b.getValue(OBRA)) {
+			case CALVA -> ensamblaje(mira, Direction.UP);
+			case KRAKEN -> ensamblaje(Direction.UP, mira);
+			case DRAGON -> ensamblaje(Direction.DOWN, mira);
+			case GOLEM -> Blocks.STRUCTURE_BLOCK.defaultBlockState().setValue(StructureBlock.MODE, switch (mira) {
+				case EAST -> StructureMode.LOAD;
+				case SOUTH -> StructureMode.CORNER;
+				case WEST -> StructureMode.DATA;
+				default -> StructureMode.SAVE;
+			});
+		};
+	}
+
+	private static BlockState ensamblaje(Direction frente, Direction arriba) {
+		return Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.fromFrontAndTop(frente, arriba));
 	}
 
 	private static ItemStack modelo(Monumento m) {

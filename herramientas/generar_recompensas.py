@@ -13,7 +13,9 @@ import sys
 import numpy as np
 
 from colocar_gorros import colocar
-from escultor import Cuerda, Escultura, giro
+import dragon as D
+import golem as G
+from escultor import Cuerda, Escultura, curva, giro, marco
 from generar_tumba import PAQUETE, escribir
 from gran_calva import ORO, moai
 from kraken import kraken
@@ -35,7 +37,10 @@ CUERO, CUERO2 = dict(c=(44, 36, 40), brillo=0.3, fino=14), dict(c=(84, 58, 44), 
 FIELTRO = dict(c=(40, 44, 66), brillo=0.12, fino=8)
 PLUMA, PLUMA2 = dict(c=(206, 48, 56), brillo=0.2), dict(c=(150, 28, 44), brillo=0.15)
 NEGRO, MARFIL = dict(c=(34, 24, 30), brillo=0.7, fino=10), dict(c=(244, 236, 220), brillo=0.15)
-#: Los del kraken sobresalen más de la cabeza.
+CUERNO = dict(c=(236, 206, 146), brillo=0.35, dibujo=lambda x, y, z, g: np.where((y + 0.4 * z) % 1.9 < 0.45, 0.78, 1.0))
+AMBAR = dict(c=(255, 178, 44), luz=True)
+MARGARITA, ACIANO, BOTON = dict(c=(246, 244, 238), brillo=0.05), dict(c=(96, 132, 236), brillo=0.05), dict(c=(250, 200, 70), brillo=0.05)
+#: Los de las demás obras sobresalen más de la cabeza.
 CABEZA_GRANDE = ((-15, -12, -15), (15, 20, 15))
 
 
@@ -218,6 +223,196 @@ def pulpo():
     return e, dict(oro=ORO, oro2=ORO2, negro=NEGRO, marfil=MARFIL)
 
 
+def escamas(x, y, z, g):
+    """Hileras de escamas, a matajunta y con el borde de abajo oscuro."""
+    fila = np.floor(y / 1.7)
+    a = np.arctan2(x, -z) * 5 + 0.5 * (fila % 2)
+    borde = np.abs(a % 1 - 0.5) * 2
+    return np.where((y / 1.7) % 1 < 0.2 + 0.35 * borde**2, 0.7, 1.02)
+
+
+ESCAMAS = D.ESCAMA | dict(dibujo=escamas)
+
+
+def cuernos():
+    """Los del dragón, en una diadema de escamas."""
+    e = Escultura(CABEZA_GRANDE)
+    pon, y = e.pon, e.p[..., 1]
+    lados = e.bloque((0, 0, 0), (7.4, 14, 7.4), 1.6)
+    pon(np.maximum(lados, np.abs(y - 3.7) - 1.25).astype(np.float32), "escama")
+    for alto in (2.3, 5.1):
+        pon(np.maximum(lados - 0.35, np.abs(y - alto) - 0.42).astype(np.float32), "oro")
+    for q in (-1, 1):
+        pon(e.bola((q * 5.9, 6.2, -2.4), (2.7, 2.2, 2.7), giro(z=q * -30)), "escama2", 0.8)
+        pon(e.tubo(curva([(q * 5.6, 5.6, -2.6), (q * 8.2, 9.4, -2.0), (q * 9.6, 13.2, 0.8), (q * 8.8, 16.2, 4.6), (q * 7.4, 18.6, 7.4)], 18), np.interp(np.linspace(0, 1, 18), (0, 0.35, 1), (1.95, 1.65, 0.25))), "cuerno")
+        pon(e.hueso((q * 7.2, 3.6, 3.2), (q * 10.8, 5.0, 6.8), 1.05, 0.2), "cuerno")
+    # la gema de la frente
+    pon(e.bola((0, 4.1, -7.6), (1.9, 2.4, 1.1)), "oro")
+    pon(e.bola((0, 4.1, -8.3), (1.2, 1.7, 0.9)), "ambar")
+    hueco_cabeza(e)
+    return e, dict(escama=ESCAMAS, escama2=D.ESCAMA2, oro=ORO, cuerno=CUERNO, ambar=AMBAR)
+
+
+def casco_dragon():
+    """La cabeza del dragón: el hocico hace de visera y los colmillos quedan sobre la frente."""
+    e = Escultura(CABEZA_GRANDE)
+    pon = e.pon
+    y, z = e.p[..., 1], e.p[..., 2]
+    pon(np.maximum(e.bola((0, 2.4, 0.6), (9.3, 9.0, 9.6)), 2.6 - y).astype(np.float32), "escama")
+    # la nuca y las carrilleras
+    lados = e.bloque((0, 0, 0.4), (7.9, 14, 8.0), 2.2)
+    pon(np.maximum(lados, np.maximum(np.abs(y + 0.9) - 4.4, -1.6 - z)).astype(np.float32), "escama")
+    pon(np.maximum(lados, np.abs(y - 5.0) - 2.2).astype(np.float32), "escama", 0.6)
+    pon(np.maximum(lados - 0.35, np.maximum(np.abs(y + 5.0) - 0.55, -1.9 - z)).astype(np.float32), "oro")
+    # hocico, con la nariz y los colmillos
+    g = giro(x=7)
+    pon(e.bloque((0, 6.0, -9.6), (3.7, 2.0, 4.9), 1.7, g), "escama", 1.8)
+    pon(e.bola((0, 6.4, -13.0), (3.2, 1.9, 1.8), g), "escama", 0.8)
+    for q in (-1, 1):
+        pon(e.bola((q * 1.5, 7.8, -13.4), (0.95, 0.8, 0.9)), "escama2")
+        pon(e.bola((q * 1.6, 7.7, -14.3), (0.5, 0.5, 0.5)), "negro")
+        for n, zz in enumerate((-13.4, -11.4, -9.6)):
+            pon(e.hueso((q * (2.5 + 0.35 * n), 4.6, zz), (q * (2.6 + 0.35 * n), (1.9, 3.1, 2.7)[n], zz + 0.1), 0.75, 0.16), "marfil")
+        # ojos y cejas
+        pon(e.bola((q * 5.0, 7.6, -6.6), (1.7, 1.5, 1.9), giro(y=q * 28)), "ambar")
+        pon(e.bola((q * 5.6, 7.6, -8.0), (0.5, 1.35, 0.6), giro(y=q * 28)), "negro")
+        pon(e.hueso((q * 2.8, 8.4, -9.6), (q * 7.0, 10.2, -4.4), 1.15, 1.3), "escama2", 0.4)
+        # cuernos y aletas
+        pon(e.tubo(curva([(q * 4.6, 10.0, -1.6), (q * 6.6, 13.4, 1.4), (q * 7.4, 15.2, 5.6), (q * 8.2, 17.6, 9.4), (q * 8.4, 19.2, 11.0)], 18), np.interp(np.linspace(0, 1, 18), (0, 0.3, 1), (1.95, 1.6, 0.25))), "cuerno")
+        o, puntas = (q * 7.6, 1.6, 2.4), ((q * 13.6, 7.4, 6.6), (q * 14.4, 1.8, 8.8), (q * 11.4, -3.6, 8.4))
+        for a, b in zip(puntas, puntas[1:]):
+            D.hoja(e, o, a, b, 0.15, "membrana", 0.55)
+        for p in puntas:
+            pon(e.hueso(o, p, 0.95, 0.35), "escama2")
+    # la cresta
+    for yy, zz, alto in ((9.6, -5.4, 1.7), (11.0, -2.2, 2.4), (11.5, 1.4, 2.7), (10.6, 5.2, 2.4), (8.2, 8.4, 2.0)):
+        pon(e.hueso((0, yy, zz), (0, yy + alto * 0.9, zz + alto * 0.9), 1.1, 0.2), "oro")
+    hueco_cabeza(e)
+    return e, dict(escama=ESCAMAS, escama2=D.ESCAMA2, oro=ORO, negro=NEGRO, marfil=MARFIL, ambar=AMBAR, cuerno=CUERNO, membrana=D.MEMBRANA)
+
+
+def cria():
+    """Tumbada en la cabeza, con las alas abiertas y la cola colgando por un lado."""
+    e = Escultura(CABEZA_GRANDE)
+    pon = e.pon
+    c = Cuerda([(9.4, -3.4, -5.4), (8.8, -1.6, -2.4), (8.4, 2.4, 1.2), (7.2, 6.8, 4.4), (3.4, 8.6, 5.6), (0.4, 9.2, 3.4), (0, 9.8, 0.2), (0, 12.4, -2.2), (0, 14.4, -3.4)],
+               [0.4, 0.75, 1.05, 1.5, 2.3, 3.1, 2.9, 2.0, 1.8], 90, (0, -1, 0))
+    d, cual = c.distancia(e)
+    pon(d, "escama")
+    v = e.p - c.p[cual].astype(np.float32)
+    abajo = np.einsum("...k,...k->...", v, c.b[cual].astype(np.float32)) / np.maximum(c.r[cual], 0.5)
+    e.tinta(np.where((d < 0.8) & (abajo > 0.35) & (c.largo[cual] / 1.3 % 1 < 0.45), -1.0, 1.0), "escama2")
+    s = 5
+    while s < c.largo[-1] - 1:
+        p, r, t, b, _ = c.en(s)
+        pon(e.hueso(p - b * r * 0.8, p - b * (r + 0.55 + 0.35 * r) - t * 0.7, 0.35 + 0.2 * r, 0.15), "escama2")
+        s += 2.6
+    pon(np.maximum(e.bloque((9.6, -4.4, -6.2), (0.6, 1.5, 1.5), 0.1, giro(x=45)), 6.9 - np.abs(e.p[..., 0])).astype(np.float32), "escama2")
+    for q in (-1, 1):
+        o, codo, puntas = np.array((q * 2.0, 11.2, 1.8)), np.array((q * 5.4, 16.2, 3.8)), ((q * 13.8, 18.2, 3.0), (q * 13.4, 12.8, 5.2), (q * 8.2, 9.4, 6.4))
+        for a, b in zip(puntas, puntas[1:]):
+            D.hoja(e, codo, a, b, 0.17, "membrana", 0.55)
+        D.hoja(e, codo, puntas[2], o, 0.08, "membrana", 0.55)
+        pon(e.tubo([o, codo], [1.3, 0.85]), "escama", 0.5)
+        pon(e.hueso(codo, codo + (q * 0.6, 2.6, -0.8), 0.6, 0.15), "escama2")
+        for p in puntas:
+            pon(e.hueso(codo, p, 0.75, 0.35), "escama")
+        # las patas, agarradas al borde de la frente y a los lados
+        for pata in ([(q * 2.2, 9.0, -0.6), (q * 4.0, 8.4, -4.0), (q * 3.8, 7.4, -7.0), (q * 3.8, 5.4, -7.5)], [(q * 2.4, 9.0, 3.2), (q * 5.4, 8.6, 1.8), (q * 7.2, 7.0, 0.4), (q * 7.5, 5.2, -0.2)]):
+            pon(e.tubo(pata, [1.7, 1.25, 1.0, 0.7]), "escama", 0.5)
+            fuera = np.array((0, 0, -1.0)) if pata[-1][2] < -5 else np.array((q * 1.0, 0, 0))
+            lado = np.array((1.0, 0, 0)) if pata[-1][2] < -5 else np.array((0, 0, 1.0))
+            for k in (-1, 0, 1):
+                a = np.array(pata[-1]) + lado * 0.75 * k + fuera * 0.3
+                pon(e.hueso(a, a + np.array((0, -1.6, 0)) + lado * 0.2 * k, 0.5, 0.15), "escama2")
+    D.cabeza(e, (0, 15.2, -5.2), giro(x=-6), 0.72)
+    hueco_cabeza(e)
+    e.quita(19.9 - e.p[..., 1])
+    return e, dict(escama=ORO, escama2=ORO2, oro=ORO2, membrana=ORO2 | dict(brillo=0.4, metal=0.6), ojo=dict(c=(214, 52, 58), luz=True), negro=NEGRO, diente=MARFIL, boca=dict(c=(150, 40, 44)), fuego=AMBAR)
+
+
+def alrededor(a, lejos):
+    """Hacia dónde queda a, en grados desde la frente, y el punto que está a lejos del centro rodeando una cabeza cuadrada."""
+    f = np.array((np.sin(np.radians(a)), 0, -np.cos(np.radians(a))))
+    return f, f * lejos / ((np.abs(f) ** 6).sum() ** (1 / 6))
+
+
+def flores():
+    """Una corona de amapolas, margaritas y acianos."""
+    e = Escultura(CABEZA_GRANDE)
+    arriba, vuelta = np.array((0, 1.0, 0)), range(0, 361, 12)
+    alto = lambda a: 3.9 + 0.9 * np.cos(np.radians(a))
+    for k in (0, np.pi):
+        e.pon(e.tubo([alrededor(a, 7.5 + 0.35 * np.cos(np.radians(a * 6) + k))[1] + arriba * (alto(a) + 0.5 * np.sin(np.radians(a * 6) + k)) for a in vuelta], [0.6] * len(vuelta)), "rama")
+    azar = np.random.default_rng(8)
+    for a in range(0, 360, 15):
+        f, p = alrededor(a, 7.9)
+        l = np.cross(arriba, f)
+        largo = arriba * azar.uniform(-0.9, 0.9) + l * azar.choice((-1, 1)) + f * 0.55
+        e.pon(e.bola(p + arriba * alto(a) + largo * 1.3, (0.9, 0.4, 2.0), marco(f, largo)), ("hoja", "hoja2")[a // 15 % 2])
+    for a, tipo, k in ((0, 0, 0.92), (33, 1, 0.66), (-34, 2, 0.62), (62, 0, 0.74), (-64, 0, 0.78), (92, 2, 0.6), (-94, 1, 0.64), (122, 1, 0.66), (-124, 2, 0.6), (152, 0, 0.74), (180, 1, 0.62), (-153, 0, 0.72)):
+        f, p = alrededor(a, 8.3)
+        g = marco(f * 0.85 + arriba * 0.5, arriba)
+        petalo, centro = (("petalo", "negro"), ("margarita", "boton"), ("aciano", "margarita"))[tipo]
+        G.amapola(e, p + arriba * (alto(a) + 0.4), g, k * 1.1, petalo, centro)
+    hueco_cabeza(e)
+    return e, dict(rama=dict(c=(104, 82, 48)), hoja=G.HOJA, hoja2=dict(c=(92, 150, 62)), petalo=G.PETALO, negro=G.NEGRO, margarita=MARGARITA, aciano=ACIANO, boton=BOTON)
+
+
+def casco_golem():
+    """La cabeza del gólem, con la nariz larga por delante de la cara, y con musgo y hiedra."""
+    e = Escultura(CABEZA_GRANDE)
+    pon = e.pon
+    x, y, z = (e.p[..., k] for k in range(3))
+    pon(np.maximum(e.bloque((0, 3.6, 0), (8.5, 7.0, 8.5), 2.0), 2.4 - y).astype(np.float32), "hierro")
+    pon(np.maximum(e.bloque((0, 0, 0), (8.0, 14, 8.0), 1.6), np.maximum(np.abs(y + 0.6) - 4.6, -1.8 - z)).astype(np.float32), "hierro")
+    pon(np.maximum(e.bloque((0, 0, 0), (8.4, 14, 8.4), 1.6), np.maximum(np.abs(y + 4.6) - 0.8, -2.2 - z)).astype(np.float32), "hierro2")
+    # la ceja y la nariz
+    pon(e.bloque((0, 3.6, -8.2), (7.9, 1.35, 1.5), 0.7), "hierro2")
+    pon(e.hueso((0, 3.4, -9.2), (0, -2.4, -9.6), 1.15, 1.75), "hierro", 0.3)
+    # el cristal de la frente y los remaches
+    pon(e.disco((0, 7.4, -8.4), 2.3, 0.8, 0.3, giro(x=90)), "oro")
+    pon(e.disco((0, 7.4, -9.0), 1.45, 0.7, 0.3, giro(x=90)), "ojo")
+    for q in (-1, 1):
+        pon(e.disco((q * 8.4, 1.0, 0.6), 2.5, 0.9, 0.3, giro(z=90)), "oro")
+        pon(e.disco((q * 9.1, 1.0, 0.6), 1.2, 0.7, 0.3, giro(z=90)), "hierro2")
+        pon(e.bola((q * 6.0, 3.6, -9.6), 0.75), "oro")
+    for a, b in (((-6.6, 10.4, -6.4), (-4.4, 7.4, -8.8)), ((-4.4, 7.4, -8.8), (-5.2, 5.4, -8.8))):
+        e.quita(e.hueso(a, b, 0.42))
+    hueco_cabeza(e)
+    # musgo por arriba e hiedra por un lado, con flores
+    azar = np.random.default_rng(4)
+    ruido = e._borroso(azar.random(e.n).astype(np.float32), 2)
+    e.tinta(np.where((e.d < 1.2) & (y > 9.4 - 14 * (ruido - 0.5) - 0.12 * x) & ~np.isin(e.m, [e.materiales.index(v) for v in ("oro", "ojo")]), -1.0, 1.0), "musgo")
+    for _ in range(26):
+        pon(e.bola((azar.uniform(-7, 7), 10.6 + azar.uniform(-0.4, 0.3), azar.uniform(-6.5, 7)), (azar.uniform(0.9, 1.9), azar.uniform(0.5, 1.0), azar.uniform(0.9, 1.9))), "musgo")
+    for z0, largo in ((-3.4, 7), (-0.8, 10), (3.6, 12), (6.0, 7)):
+        for k in range(largo):
+            p = (8.6 + 0.3 * np.cos(k * 2), 10.0 - 0.95 * k, z0 + 0.8 * np.sin(k * 1.2))
+            pon(e.bola(p, (0.75, 0.8, 1.0)), ("hoja", "hoja2")[k % 2])
+    for p, tipo in (((5.8, 11.4, -4.6), 0), ((9.4, 6.4, 3.0), 1), ((9.4, 8.6, -2.6), 2)):
+        petalo, centro = (("petalo", "negro"), ("margarita", "boton"), ("aciano", "margarita"))[tipo]
+        G.amapola(e, np.array(p), marco((0.2, 1, -0.5) if not tipo else (1, 0.3, 0), (0, 0.3, -1)), 0.75 if not tipo else 0.5, petalo, centro)
+    return e, dict(hierro=G.HIERRO, hierro2=G.HIERRO2, oro=ORO, ojo=G.OJO, musgo=G.MUSGO, hoja=G.HOJA, hoja2=dict(c=(92, 150, 62)), petalo=G.PETALO, negro=G.NEGRO, margarita=MARGARITA, aciano=ACIANO, boton=BOTON)
+
+
+def nube():
+    """La gata, sentada en la cabeza, con su collar y las patas en el borde de la frente."""
+    e = Escultura(CABEZA_GRANDE)
+    c, k = np.array((0, 6.5, -1.4)), 2.1
+    G.gata(e, c, giro(), k, "oro", "negro", "oro2")
+    for q in (-1, 1):
+        e.pon(e.bola((q * 1.5, 7.0, -5.6), (1.35, 0.95, 1.9)), "oro", 0.3)
+        e.pon(e.bola((q * 3.3, 7.8, 1.4), (1.8, 2.0, 2.8)), "oro", 0.6)
+        # las orejas por dentro y los mofletes
+        e.pon(e.hueso(c + np.array((q * 1.05, 5.0, -1.1)) * k, c + np.array((q * 1.25, 5.6, -0.9)) * k, 0.6, 0.2), "oro2")
+        e.pon(e.bola(c + np.array((q * 0.3, 3.05, -2.0)) * k, (0.8, 0.6, 0.8)), "marfil")
+    e.pon(e.aro(c + np.array((0, 2.45, -0.35)) * k, 3.0, 0.8, giro(x=14)), "cinta")
+    e.pon(e.bola(c + np.array((0, 2.0, -1.95)) * k, 1.25), "oro2")
+    hueco_cabeza(e)
+    return e, dict(oro=ORO, oro2=ORO2, negro=NEGRO, cinta=CINTA, marfil=MARFIL)
+
+
 def con_bigote(e, y, z, k):
     """El adorno de las placas de la Gran Calva."""
     bigote(e, y, z, k, "oro", 1.8)
@@ -226,6 +421,27 @@ def con_bigote(e, y, z, k):
 def con_pulpito(e, y, z, k):
     """El de las placas del kraken."""
     pulpito(e, (0, y + 0.6 * k, z + 0.5), giro(), 2.1 * k, "oro", "chapa")
+
+
+def con_dragon(e, y, z, k):
+    """El de las placas del dragón: su cabeza de frente, entre las alas."""
+    def punto(x, yy, zz=0.0):
+        return np.array((x * k, y + (yy - 0.7) * k, z + zz))
+
+    for q in (-1, 1):
+        for x, yy in ((10.6, 4.2), (10.2, 0.6), (7.2, -2.2)):
+            e.pon(e.hueso(punto(q * 3.0, 1.4, 0.4), punto(q * x, yy, 0.4), 1.0 * k, 0.55), "oro")
+            e.pon(e.hueso(punto(q * 3.0, 1.0, 0.7), punto(q * (x - 1.8), yy * 0.6, 0.7), 1.7 * k, 0.6), "oro")
+        e.pon(e.tubo([punto(q * 1.2, 1.8, -0.2), punto(q * 2.4, 3.6, -0.2), punto(q * 2.2, 5.2, -0.2)], [1.1 * k, 0.9 * k, 0.4]), "oro")
+    e.pon(e.bola(punto(0, 0.8), (2.6 * k, 2.2 * k, 0.9)), "oro")
+    e.pon(e.bola(punto(0, -1.6, -0.2), (1.9 * k, 1.9 * k, 1.0)), "oro", 0.4)
+    for q in (-1, 1):
+        e.pon(e.bola(punto(q * 1.3, 0.8, -0.8), (0.9 * k, 0.6 * k, 0.4), giro(z=q * 25)), "chapa")
+
+
+def con_amapola(e, y, z, k):
+    """El de las placas del gólem."""
+    G.amapola(e, np.array((0, y, z + 0.4)), giro(x=-90), 1.55 * k, "oro", "chapa")
 
 
 def peana(adorno):
@@ -292,14 +508,14 @@ def bedrock(clave, nombre, estado, escultura):
             u0, v0, u1, v1 = u1, v1, u0, v0
         cubos.append({"origin": [r(-x1), r(y0), r(z0)], "size": [r(x1 - x0), r(y1 - y0), r(z1 - z0)], "uv": {cara: {"uv": [u0, v0], "uv_size": [u1 - u0, v1 - v0]}}})
     geometrias, estados = [], {}
-    # El modelo mira al norte. Los estados son de un bloque que nadie puede conseguir ni sale en el mundo.
+    # El modelo mira al norte. Los estados son de bloques que nadie puede conseguir ni salen en el mundo: el de ensamblaje y, cuando no quedan suyos, el de estructuras.
     for mira, vuelta in (("north", 0), ("east", 90), ("south", 180), ("west", -90)):
         geometrias.append({
             "description": {"identifier": f"geometry.calvoscraft.miniatura_{clave}_{mira}", "texture_width": lado, "texture_height": lado,
                             "visible_bounds_width": 2, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1, 0]},
             "bones": [{"name": "miniatura", "pivot": [0, 0, 0], "rotation": [0, vuelta, 0], "cubes": cubos}],
         })
-        estados["orientation=" + estado.format(mira)] = {
+        estados["orientation=" + estado.format(mira) if estado else "mode=" + MODOS[mira]] = {
             "display_name": nombre, "geometry": f"geometry.calvoscraft.miniatura_{clave}_{mira}",
             "material_instances": {"*": {"texture": f"calvoscraft_miniatura_{clave}", "render_method": "alpha_test", "face_dimming": False, "ambient_occlusion": False}},
             "light_emission": 0, "light_dampening": 0, "interactable": True,
@@ -320,11 +536,17 @@ def bedrock(clave, nombre, estado, escultura):
 PIEZAS = {
     "casco": casco, "bigote": bigotazo, "laurel": laurel, "peana": lambda: peana(con_bigote), "pedestal": lambda: pedestal(con_bigote),
     "kraken_parche": parche, "kraken_tricornio": tricornio, "kraken_pulpo": pulpo, "kraken_peana": lambda: peana(con_pulpito), "kraken_pedestal": lambda: pedestal(con_pulpito),
+    "dragon_cuernos": cuernos, "dragon_casco": casco_dragon, "dragon_cria": cria, "dragon_peana": lambda: peana(con_dragon), "dragon_pedestal": lambda: pedestal(con_dragon),
+    "golem_flores": flores, "golem_casco": casco_golem, "golem_nube": nube, "golem_peana": lambda: peana(con_amapola), "golem_pedestal": lambda: pedestal(con_amapola),
 }
+#: Para las obras sin orientación libre en el bloque de ensamblaje: el modo del bloque de estructuras, según hacia dónde mira.
+MODOS = {"north": "save", "east": "load", "south": "corner", "west": "data"}
 #: Miniatura de cada obra: nombre, el modelo, su peana, la escultura, cuánto se simplifica en Bedrock y el estado del bloque que la representa allí (Miniaturas.disfraz).
 MINIATURAS = {
     "calva": ("Miniatura de la Gran Calva", "miniatura", "peana", moai, 2, "{}_up"),
     "kraken": ("Miniatura del kraken", "kraken_miniatura", "kraken_peana", kraken, 3, "up_{}"),
+    "dragon": ("Miniatura del dragón", "dragon_miniatura", "dragon_peana", D.dragon, 3, "down_{}"),
+    "golem": ("Miniatura del gólem", "golem_miniatura", "golem_peana", G.golem, 3, None),
 }
 
 
@@ -340,17 +562,18 @@ def main():
             colocar(RES / f"models/item/obra/{nombre}.json", 0.65)
         if fotos:
             e.foto(25, 10, 24).save(f"{fotos}/{nombre}.png")
-    estados = {}
+    estados = {"jigsaw": {}, "structure_block": {}}
     for clave, (nombre, modelo, base, f, veces, estado) in MINIATURAS.items():
         partes = [{"type": "minecraft:model", "model": f"calvoscraft:item/{n}"} for n in (f"obra/{base}", f"monumento/{clave}5")]
         (RES / f"items/obra/{modelo}.json").write_text(json.dumps({"model": {"type": "minecraft:composite", "models": partes}}, separators=(",", ":")) + "\n")
         (RES / f"items/obra/{base}.json").unlink()
         e, paleta = f()
         junta = gruesa([hechas[base], e.tallar(paleta)], veces)
-        estados |= bedrock(clave, nombre, estado, junta)
+        estados["jigsaw" if estado else "structure_block"] |= bedrock(clave, nombre, estado, junta)
         if fotos:
             junta.foto(25, 10, 12).save(f"{fotos}/bedrock_{clave}.png")
-    escribir(EQUIVALENCIAS, {"format_version": 1, "blocks": {"minecraft:jigsaw": {"name": "miniatura", "included_in_creative_inventory": False, "only_override_states": True, "state_overrides": estados}}})
+    escribir(EQUIVALENCIAS, {"format_version": 1, "blocks": {
+        f"minecraft:{b}": {"name": n, "included_in_creative_inventory": False, "only_override_states": True, "state_overrides": estados[b]} for b, n in (("jigsaw", "miniatura"), ("structure_block", "miniatura2"))}})
 
 
 if __name__ == "__main__":

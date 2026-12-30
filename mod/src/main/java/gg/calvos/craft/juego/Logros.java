@@ -66,6 +66,8 @@ public final class Logros {
 			return;
 		}
 		int monedas = monedas(ficha.type());
+		// Las monedas se guardan al momento y los progresos, cada varios minutos: sin esto, tras un corte se pagaría dos veces.
+		j.getAdvancements().save();
 		Parcelas.anotar("Progresos", monedas);
 		Parcelas.cambiar(j.getUUID(), c -> c.monedas += monedas);
 		// Varios progresos seguidos se pisarían en la misma línea: se suman.

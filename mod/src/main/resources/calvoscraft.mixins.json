@@ -26,6 +26,7 @@
     "ClientLanguageMixin"
   ],
   "server": [
+    "ArbolEnteroMixin",
     "AbstractProviderMixin",
     "AudioPlayerPermissionManagerMixin",
     "BeaconBlockEntityMixin",
@@ -74,6 +75,7 @@
     "NaturalSpawnerMixin",
     "NetherPortalBlockMixin",
     "NoiseBasedChunkGeneratorMixin",
+    "PistonBaseBlockMixin",
     "PistonStructureResolverMixin",
     "PlayerAdvancementsMixin",
     "PlayerListAccessor",

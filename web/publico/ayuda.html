@@ -198,7 +198,7 @@
         <li><b>Amigos</b><span>Elige quién puede construir contigo.</span></li>
         <li><b>Mis parcelas</b><span>Ve a otra de las tuyas o consigue la siguiente.</span></li>
         <li><b>Cambiar la entrada</b><span>Elige el <a href="#entradas">arco de tus parcelas</a>.</span></li>
-        <li><b>Dejar esta parcela</b><span>Se elimina todo su contenido y las monedas no se devuelven. Antes te pide confirmación.</span></li>
+        <li><b>Dejar esta parcela</b><span>Se elimina todo su contenido y las monedas no se devuelven. Antes te pide confirmación. Puedes reclamar hasta tres parcelas gratuitas al día.</span></li>
       </ul>
     </div>
   </section>
@@ -263,8 +263,8 @@
     <div>
       <h3>Reunirse con alguien</h3>
       <ol class="lista-pasos">
-        <li><b>Escribe <code>/ir</code>.</b> Aparecen los jugadores que están en línea. Elige <b>Ir con</b> para viajar hasta su posición, o <b>Traer a</b> para proponerle que venga.</li>
-        <li><b>La otra persona decide.</b> Acepta con el botón del chat o con <code>/aceptar</code>. Para negarse, <code>/rechazar</code>.</li>
+        <li><b>Escribe <code>/ir</code>.</b> Aparecen los jugadores que están en línea. Elige <b>Ir con</b> para viajar hasta su posición, o <b>Traer a</b> para que venga contigo.</li>
+        <li><b>La otra persona debe aceptar tu petición de teletransporte.</b> Puede usar el botón del chat o escribir <code>/aceptar</code>. Para negarse, <code>/rechazar</code>.</li>
         <li><b>Si ya sabes su nombre,</b> escribe <code>/ir Nombre</code> o <code>/traer Nombre</code>.</li>
       </ol>
     </div>
@@ -397,11 +397,11 @@
       <li><b>Espera a que alguien lo compre.</b> Permanece a la venta 14 días y puedes tener cinco artículos a la vez.</li>
       <li><b>Recibe tus monedas.</b> El mercado retiene un 10&nbsp;%. Si no se vende, <span class="solo-java">haz clic en</span><span class="solo-bedrock">toca</span> tu artículo para recuperarlo.</li>
     </ol>
-    <p>Para vender necesitas tres horas de juego.</p>
+    <p>Para comprar y vender necesitas tres horas de juego activo: el tiempo que pasas ausente no cuenta. Cada hora activa te permite pagar 500 monedas más a otros jugadores.</p>
   </details>
   <details class="mas" id="enviar">
     <summary><span><b>Enviar monedas</b><small>Directamente a otra persona</small></span></summary>
-    <p>Escribe <code>/pagar Nombre 100</code>. Puedes enviar hasta 500 al día, a partir de las tres horas de juego.</p>
+    <p>Escribe <code>/pagar Nombre 100</code>. Puedes enviar hasta 500 al día, a partir de las tres horas de juego activo. Cada hora activa te permite pagar 500 monedas más a otros jugadores, entre envíos, compras y recompensas.</p>
   </details>
 </article>
 
@@ -550,7 +550,7 @@
     <li><code>/casa guardar</code><span>Guarda el lugar donde estás, en tu parcela o fuera de la ciudad.</span></li>
     <li><code>/casa</code><span>Vuelve al lugar guardado. Puedes tener tres: ponles nombre con <code>/casa guardar taller</code> y vuelve con <code>/casa taller</code>.</span></li>
     <li><code>/noria</code><span>Ve a la noria. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para subir y agáchate para bajar.</span></li>
-    <li><code>/ir</code><span><a href="#reunirse">Ve con otro jugador</a>, si te da permiso. La petición caduca en un minuto.</span></li>
+    <li><code>/ir</code><span><a href="#reunirse">Ve con otro jugador</a>. Debe aceptar tu petición de teletransporte en menos de un minuto.</span></li>
   </ul>
   <p class="aviso"><b>Fuera de la ciudad,</b> los viajes tardan cinco segundos. No te muevas, o se cancelarán. En combate no se puede viajar.</p>
   <details class="mas" id="carteles">
@@ -895,7 +895,7 @@
     <h3>Monedas y premios</h3>
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/monedas">/monedas</button><span>Cuántas monedas tienes y en qué gastarlas.</span></li>
-      <li><button type="button" data-copiar="/pagar ">/pagar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
+      <li><button type="button" data-copiar="/pagar ">/pagar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego activo.</span></li>
       <li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li>
       <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a las estatuas.</span></li>
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>
@@ -909,8 +909,8 @@
     <h3>Otros jugadores</h3>
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ir">/ir</button><span>Muestra quién está en línea, para ir con esa persona. También sirve <i>/ir Nombre</i>.</span></li>
-      <li><button type="button" data-copiar="/traer ">/traer Nombre</button><span>Le propone venir contigo.</span></li>
-      <li><button type="button" data-copiar="/aceptar">/aceptar</button><span>Acepta la petición. Con <i>/rechazar</i>, la rechazas.</span></li>
+      <li><button type="button" data-copiar="/traer ">/traer Nombre</button><span>Trae a otro jugador. Debe aceptar tu petición de teletransporte.</span></li>
+      <li><button type="button" data-copiar="/aceptar">/aceptar</button><span>Acepta una petición de teletransporte. Con <i>/rechazar</i>, la rechazas.</span></li>
       <li><button type="button" data-copiar="/mensaje ">/mensaje Nombre Texto</button><span>Mensaje privado.</span></li>
       <li><button type="button" data-copiar="/responder ">/responder Texto</button><span>Contesta a quien te ha escrito por última vez.</span></li>
       <li><button type="button" data-copiar="/correo enviar ">/correo enviar Nombre Texto</button><span>Mensaje para quien no está conectado.</span></li>
@@ -948,6 +948,10 @@
     <details class="solo-java">
       <summary>Windows o Mac muestran un aviso al abrir el launcher</summary>
       <p>El instalador no lleva firma digital, por lo que el sistema no puede comprobar quién lo ha creado. Descárgalo solo desde esta web y <a href="/#instalar">sigue estos pasos</a>. No hace falta desactivar el antivirus ni SmartScreen.</p>
+    </details>
+    <details class="solo-java">
+      <summary>¿Es seguro el launcher?</summary>
+      <p>No tienes de qué preocuparte: es de código abierto, con licencia MIT, y está en <a href="https://github.com/NkrowOne/CalvosCraft-Launcher">GitHub</a>. Cualquiera puede ver qué hace y cómo se crea cada versión.</p>
     </details>
     <details class="solo-java">
       <summary>¿Necesito tener Minecraft comprado?</summary>
