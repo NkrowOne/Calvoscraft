@@ -14,7 +14,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 JUEGO = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
 SALIDA = RAIZ / "mod/src/main/resources/assets/calvoscraft/items/chico"
 #: De aquí se toman todos los objetos que se nombran: sobran algunos, pero no falta ninguno.
-MENUS = "MenuPerfil", "MenuColeccion", "MenuMonedas", "Semana"
+MENUS = "MenuPerfil", "MenuColeccion", "MenuMonedas", "MenuIvy", "Semana"
 MEDIDA = 0.75
 
 
