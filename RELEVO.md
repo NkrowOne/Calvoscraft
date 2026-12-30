@@ -62,6 +62,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - La **entrada** es un arco de piedra con faroles sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - **Inmobiliaria** (`/inmobiliaria`, Amparo en la plaza o la placa de la entrada): los jugadores se venden entre ellos las medianas y las grandes.
+  - Cada parcela lleva la etiqueta de su barrio y se pueden filtrar por zona. El barrio es el del pilar de su entrada (`senales.json`, `Senales.barrio`) y los colores, los de `plano_ciudad.py`.
   - Precio entre la mitad y el triple del oficial. Al precio de la ciudad no hay límite de pagos; si es otro, la diferencia cuenta para quien la entrega (`Traspasos.impideVenta`), y quien no tiene margen no puede ponerla tan barata. Quien vende recibe el 90 %; el resto desaparece del juego («Comisión de las parcelas» en `/monedas semana`).
   - Las dos partes necesitan 3 horas de juego activo, y quien compra, que le toque ese tamaño.
   - Se entrega siempre vacía: las personas y las mascotas salen a la puerta, se borra todo y, hasta que termina, nadie construye en ella (`Titulo.porVaciar`; si el servidor se corta, sigue al arrancar). Los amigos de quien vende pierden el permiso.
@@ -188,6 +189,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Textos en español de la cocina, las bebidas y el ajedrez | `mod/src/main/resources/resourcepacks/servidor/data/{farmersdelight,farmers-delight-patch,brewery,polychess}/lang/es_es.json`; `PaqueteRecursos.java` los pone encima de los de cada mod |
 | Qué bloque normal ve en cada mueble quien entra desde Bedrock o sin gráficos | `mod/.../ciudad/Muebles.java`; el aviso del chat está en `juego/Vistas.java` |
 | La tumba: lápida, cabeza y texto flotante | `herramientas/generar_tumba.py` (dibujo, colocación y texto, para Java y Bedrock) y `mod/.../ciudad/Tumbas.java` (Bedrock); el paquete de gráficos de Bedrock es `servidor/bedrock/` |
+| El menú de la tumba | `mod/.../juego/MenuTumba.java` y `herramientas/generar_menu_tumba.py`; `GraveMixin` lo abre en lugar del de Universal Graves, que solo queda para las órdenes `/graves` de administración. De lejos (con la brújula) solo se consulta; a menos de 6 bloques se recoge. Qué se guarda y quién puede abrirla lo decide el mod |
 | Cabezas de criaturas: cuáles, probabilidad y nombre | `herramientas/generar_cabezas.py` (tablas `cabezas/` y dibujos para Bedrock, a partir de Jodek's Mob Heads, licencia MIT) y `mod/.../juego/Cabezas.java` |
 | Mazmorras: tamaño y frecuencia; distancia a la ciudad y textos | `servidor/config/roguelike-dungeons.json`; `mod/.../juego/Mazmorras.java` |
 | Desde qué distancia se ve la marca «Última muerte» de los mapas de Xaero (2.000 bloques) | `mod/.../cliente/UltimaMuerte.java`. Los ajustes de Xaero no la limitan |

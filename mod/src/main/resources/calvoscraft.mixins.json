@@ -71,6 +71,7 @@
     "FloodgateEsperaMixin",
     "FlowingFluidMixin",
     "GameModeCommandMixin",
+    "GraveMixin",
     "GraveModelHandlerMixin",
     "ItemDisplayElementMixin",
     "ItemEntityAccessor",
