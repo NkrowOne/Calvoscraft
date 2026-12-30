@@ -46,7 +46,7 @@ final class MenuJuegos {
 		} else if (Marcador.apagado()) {
 			ahora = "&fLos juegos están desactivados por ahora.";
 		} else if (p == null) {
-			ahora = "&fPartidas cortas en grupo, cada media hora o cuando tú quieras. Tu inventario queda guardado.\n" + Torneo.anuncio() + "\n" + Asalto.anuncio(j) + "\n" + Caza.anuncio();
+			ahora = "&fPartidas cortas en grupo, cada hora o cuando tú quieras. Tu inventario queda guardado.\n" + Torneo.anuncio() + "\n" + Asalto.anuncio(j) + "\n" + Caza.anuncio();
 			for (Tipo k : Tipo.values()) {
 				String falta = Juegos.falta(j, k);
 				if (falta != null) {
@@ -57,7 +57,8 @@ final class MenuJuegos {
 			}
 		} else if (Juegos.enEspera()) {
 			ahora = "&6" + p.tipo.nombre + " &fempieza enseguida.\n&7" + p.tipo.reglas;
-			botones.add(Juegos.apuntado(j) ? boton("&cNo participar", null, ANCHO, orden("/juegos salir")) : Ventanas.principal(boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))));
+			botones.add(Juegos.apuntado(j) ? boton("&cNo participar", null, ANCHO, orden("/juegos salir")) : Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
+				: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
 		} else {
 			ahora = "&fSe está jugando &6" + p.tipo.nombre + "&f.\n&7" + p.tipo.reglas;
 			botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Desde la grada, con tomates", ANCHO, orden("/juegos participar"))));
