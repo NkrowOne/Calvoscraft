@@ -281,7 +281,7 @@ public final class Ventanas {
 				tabla("Cómo:150,Cuánto:120,Dónde", List.of(
 					via("Regalo de Ivy", "100 a 250", "Cada día, en la plaza. El séptimo seguido, 550"),
 					via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
-					via("Encargos de la semana", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por los tres. Están en /perfil"),
+					via("Misiones semanales", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por las cinco. Están en /perfil"),
 					via("Misiones", "40 a 80", "Por capítulo, con los vecinos de la ciudad"),
 					via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 					via("Mercado", "Variable", "Vende a Candela o a otros jugadores")

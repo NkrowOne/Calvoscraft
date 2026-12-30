@@ -97,6 +97,7 @@ final class Asalto {
 	}
 
 	static void premiar(ServerPlayer j) {
+		Semana.sumar(j, "asalto", 1);
 		if (!Marcador.asaltar(j.getUUID())) {
 			return;
 		}

@@ -153,7 +153,7 @@ public final class Comandos {
 		);
 		var perfil = literal("perfil").executes(c -> con(c, (j, x) -> MenuPerfil.abrir(j)))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
-			.then(literal("encargos").executes(c -> con(c, (j, x) -> MenuPerfil.encargos(j))))
+			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
 			.then(literal("coleccion").executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j))));
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {

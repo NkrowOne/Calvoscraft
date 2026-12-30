@@ -88,6 +88,8 @@ public final class Juegos {
 	private static final int LONCHA = 8;
 	/** Lo que tarda en poder repetirse un golpe. */
 	private static final int GOLPE = 9;
+	/** Las personas con las que una partida cuenta como jugada en grupo en las misiones semanales. */
+	private static final int GRUPO = 3;
 	private static final int PAGA_JEFE = 30, PAGA_POR_CADA = 5, PAGA_JEFE_TOPE = 80, PAGA_JEFE_SOLO = 20, PAGA_OLEADA = 5;
 	private static final int PAGA_EQUIPO = 40, PAGA_EMPATE = 25, PAGA_JUGAR = 15;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
@@ -743,7 +745,15 @@ public final class Juegos {
 			return;
 		}
 		partida.rematar();
-		partida.todos.stream().filter(p -> p.juega && DENTRO.containsKey(Partida.id(p))).forEach(p -> Semana.sumar(p.j, "juegos", 1));
+		boolean enGrupo = partida.jugaban() >= GRUPO;
+		for (Jugador p : partida.todos) {
+			if (p.juega && DENTRO.containsKey(Partida.id(p))) {
+				Semana.sumar(p.j, "juegos", 1);
+				if (enGrupo) {
+					Semana.sumar(p.j, "grupo", 1);
+				}
+			}
+		}
 		if (partida.equipos()) {
 			repartirEquipos();
 			pasar(Fase.FINAL);
@@ -775,6 +785,9 @@ public final class Juegos {
 				continue;
 			}
 			boolean gana = ganan.contains(p), segundo = !gana && p.puesto == 2 && n > 2;
+			if (gana) {
+				Semana.sumar(p.j, "gana_" + partida.tipo.name().toLowerCase(), 1);
+			}
 			puntos.put(Partida.id(p), gana ? PUNTOS_GANAR : segundo ? PUNTOS_SEGUNDO : PUNTOS_JUGAR);
 			int paga = gana ? ganan.size() > 1 ? 25 : 40 : segundo ? 25 : 15;
 			monedas.put(Partida.id(p), n == 2 ? paga / 2 : paga);
@@ -812,6 +825,9 @@ public final class Juegos {
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
 		for (Jugador p : l) {
 			boolean gana = ganan.contains(p);
+			if (gana && !empate && partida.jugaban() > 1) {
+				Semana.sumar(p.j, "gana_" + partida.tipo.name().toLowerCase(), 1);
+			}
 			puntos.put(Partida.id(p), empate ? PUNTOS_SEGUNDO : gana ? PUNTOS_GANAR : PUNTOS_JUGAR);
 			monedas.put(Partida.id(p), (empate ? PAGA_EMPATE : gana ? PAGA_EQUIPO : PAGA_JUGAR) / parte);
 		}
@@ -851,6 +867,9 @@ public final class Juegos {
 				String mejor = ((Fortaleza) partida).mejor();
 				if (!mejor.isEmpty()) {
 					p.j.sendSystemMessage(Texto.aviso(mejor + "&f."));
+				}
+				if (gana && n >= GRUPO) {
+					Semana.sumar(p.j, "rey", 1);
 				}
 				if (gana && asalto) {
 					Asalto.premiar(p.j);
