@@ -82,8 +82,11 @@ public final class Carga {
 	/** Lo que tarda en irse una vez abierto el cofre. */
 	private static final int RECOGIDA = 2 * MINUTO;
 	private static final int OTRO_INTENTO = 5 * MINUTO;
-	private static final int INTENTOS = 40;
+	private static final int INTENTOS = 60;
 	private static final int MONEDAS = 50;
+	private static final int GUARDIAS = 4;
+	/** Los puntos que se miran alrededor de la cesta. */
+	private static final int RONDA = 16;
 	/** Distancia al centro de la ciudad, medida como {@link Plano#radio}. */
 	private static final int CERCA = Plano.MEZCLA + 10, LEJOS = CERCA + 230;
 	/** Donde alguien ha pasado más rato que este puede haber una casa. */
@@ -261,7 +264,7 @@ public final class Carga {
 		for (int i = 0; i < 64; i++) {
 			int x = c.getMinBlockX() + (i % 8) * 2, z = c.getMinBlockZ() + (i / 8) * 2;
 			BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-			if (p.getY() >= nivel.getSeaLevel() && llano(nivel, p) && dibujo.keySet().stream().allMatch(d -> libre(nivel, p.offset(d)))) {
+			if (p.getY() >= nivel.getSeaLevel() && llano(nivel, p) && alrededor(nivel, p).size() >= RONDA * 3 / 4 && dibujo.keySet().stream().allMatch(d -> libre(nivel, p.offset(d)))) {
 				return p;
 			}
 		}
@@ -319,6 +322,7 @@ public final class Carga {
 			ocupado = false;
 			return true;
 		}
+		List<BlockPos> puestos = alrededor(nivel, p); // Antes de colocarlo: después, lo más alto es la tela.
 		habia.keySet().forEach(b -> nivel.setBlock(b, Blocks.AIR.defaultBlockState(), PONER));
 		dibujo.forEach((d, b) -> nivel.setBlock(p.offset(d), b, PONER));
 		if (nivel.getBlockEntity(p.above()) instanceof ChestBlockEntity cofre) {
@@ -329,19 +333,30 @@ public final class Carga {
 		antes = habia;
 		abierto = ocupado = false;
 		falta = ESTANCIA;
-		guardia(nivel, EntityTypes.PILLAGER, 5, 0);
-		guardia(nivel, EntityTypes.PILLAGER, -5, 0);
-		guardia(nivel, EntityTypes.PILLAGER, 0, -5);
-		guardia(nivel, EntityTypes.VINDICATOR, 0, 5);
+		for (int i = 0; i < GUARDIAS; i++) {
+			guardia(nivel, i == 0 ? EntityTypes.VINDICATOR : EntityTypes.PILLAGER, puestos.get(i * puestos.size() / GUARDIAS));
+		}
 		CalvosCraft.LOG.info("Globo de carga en {} {} {}", p.getX(), p.getY(), p.getZ());
 		nivel.getServer().getPlayerList().getPlayers().stream().filter(j -> Sesion.iniciada(j) && !Juegos.juega(j)).forEach(Carga::avisar);
 		return true;
 	}
 
-	private static void guardia(ServerLevel nivel, EntityType<? extends Raider> cual, int dx, int dz) {
+	/** Dónde se puede estar de pie alrededor de la cesta, casi a su altura y en orden: desde ahí se llega andando. */
+	private static List<BlockPos> alrededor(ServerLevel nivel, BlockPos p) {
+		List<BlockPos> sitios = new ArrayList<>();
+		for (int i = 0; i < RONDA; i++) {
+			double a = Math.PI * 2 * i / RONDA;
+			BlockPos b = nivel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, p.offset((int) Math.round(Math.sin(a) * 5.5), 0, (int) Math.round(Math.cos(a) * 5.5)));
+			if (Math.abs(b.getY() - p.getY()) <= 3 && nivel.getFluidState(b.below()).isEmpty()) {
+				sitios.add(b);
+			}
+		}
+		return sitios;
+	}
+
+	private static void guardia(ServerLevel nivel, EntityType<? extends Raider> cual, BlockPos p) {
 		Raider g = cual.create(nivel, EntitySpawnReason.EVENT);
-		BlockPos p = nivel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sitio.offset(dx, 0, dz));
-		g.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, (float) Math.toDegrees(Math.atan2(-dx, dz)), 0);
+		g.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, (float) Math.toDegrees(Math.atan2(sitio.getX() - p.getX(), p.getZ() - sitio.getZ())), 0);
 		g.finalizeSpawn(nivel, nivel.getCurrentDifficultyAt(p), EntitySpawnReason.EVENT, null);
 		g.setCanJoinRaid(false);
 		g.setPersistenceRequired();
