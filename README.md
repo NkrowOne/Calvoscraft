@@ -35,7 +35,7 @@ Servidor de Minecraft Java 26.3 (Fabric) para hasta 30 jugadores: ciudad propia,
 
 7. Despliega. Está listo cuando sale `CalvosCraft listo` en el registro.
 
-Pon en `ADMINS` solo cuentas compradas: un nick sin comprar es de quien lo registre primero. Quitar un nick de la lista no le quita el permiso; para eso, `/deop Nick`.
+Pon en `ADMINS` solo cuentas compradas: un nick sin comprar es de quien lo registre primero. Son administradores principales fijos: desde el juego nadie puede retirarlos ni bloquearlos. A los demás se les nombra y se les retira en `/admin` → Administradores. Quitar un nick de la lista no le quita el permiso; para eso, después de reiniciar, retíralo en ese mismo apartado.
 
 La web es otro servicio del mismo repositorio, con `web/Dockerfile` ([instrucciones](web/LEEME.md)). Más sobre Bedrock en [servidor/BEDROCK.md](servidor/BEDROCK.md).
 

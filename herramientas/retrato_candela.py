@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Retrato de Candela para el menú del mercado: su ropa y su gorro del juego (generar_vecinos.py), en busto y con fondo transparente."""
+"""Retratos de Candela, Casilda y Amparo para el menú de su puesto: su ropa y su gorro del juego (generar_vecinos.py), en busto y con fondo transparente."""
 import math
 
 import numpy as np
@@ -36,4 +36,5 @@ def retrato(quien, lado):
 
 
 if __name__ == "__main__":
-    retrato("candela", 512).save(RAIZ / "herramientas/retrato_candela.png", optimize=True)
+    for quien in ("candela", "casilda", "amparo"):
+        retrato(quien, 512).save(RAIZ / f"herramientas/retrato_{quien}.png", optimize=True)

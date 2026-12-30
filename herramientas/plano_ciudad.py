@@ -116,6 +116,11 @@ def icono(d, que, x, y, t, c, hueco):
     elif que == "bolsa":
         d.rounded_rectangle(caja(-0.72, -0.3, 0.72, 0.85), t * 0.14, fill=c)
         d.arc(caja(-0.4, -0.9, 0.4, 0.2), 180, 360, fill=c, width=w)
+    elif que == "espada":
+        d.polygon([q(0.95, -0.95), q(0.5, -0.86), q(-0.34, -0.02), q(0.02, 0.34), q(0.86, -0.5)], fill=c)
+        d.line([q(-0.72, -0.14), q(0.14, 0.72)], fill=c, width=round(w * 1.3))
+        d.line([q(-0.3, 0.3), q(-0.82, 0.82)], fill=c, width=round(w * 1.3))
+        d.ellipse(caja(-0.98, 0.66, -0.66, 0.98), fill=c)
     elif que == "torre":
         for a, b in ((-0.85, 0.05), (-0.2, -0.85), (0.4, -0.3)):
             d.rectangle(caja(a, b, a + 0.48, 0.85), fill=c)

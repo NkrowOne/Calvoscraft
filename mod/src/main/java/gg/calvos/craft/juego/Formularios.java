@@ -93,7 +93,7 @@ public final class Formularios {
 	static {
 		String[][] ordenes = {
 			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side"}, {"parcela ver", "blocks/grass_side"}, {"parcela dejar", "ui/icon_trash"},
-			{"parcela", "ui/calvos/icono_parcelas"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"},
+			{"parcela", "ui/calvos/icono_parcelas"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
 			{"monedas", "items/gold_ingot"}, {"misiones", "ui/calvos/icono_misiones"}, {"perfil coleccion", "ui/calvos/icono_coleccion"}, {"perfil progresos", "ui/calvos/icono_progresos"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}

@@ -79,7 +79,7 @@ public final class Vaciado {
 			// Otra vez al final: al empezar podía haber cosas sin cargar.
 			nivel.getEntitiesOfClass(Entity.class, zona, Obra::creada).forEach(Entity::discard);
 			COLA.remove();
-			Entradas.escribir(nivel, p, null);
+			Inmobiliaria.vaciada(nivel, p);
 		}
 	}
 }

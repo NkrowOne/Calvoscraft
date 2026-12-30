@@ -36,6 +36,22 @@ public final class Sesion {
 		}
 	}
 
+	/** Si la cuenta con este nombre entra con contraseña, aunque no esté conectada. Las oficiales y las de Bedrock no tienen. */
+	static boolean conClave(String nombre) {
+		if (IDENTIFICADO == null) {
+			return false;
+		}
+		try {
+			Object base = Class.forName("xyz.nikitacartes.easyauth.EasyAuth").getField("DB").get(null);
+			Object ficha = Class.forName("xyz.nikitacartes.easyauth.storage.database.DbApi").getMethod("getUserData", String.class).invoke(base, nombre);
+			String clave = ficha == null ? null : (String) ficha.getClass().getField("password").get(ficha);
+			return clave != null && !clave.isEmpty();
+		} catch (ReflectiveOperationException e) {
+			CalvosCraft.LOG.error("No se pudo consultar EasyAuth", e);
+			return false;
+		}
+	}
+
 	/** Si esta cuenta ya tiene contraseña. */
 	public static boolean registrada(ServerPlayer j) {
 		try {
