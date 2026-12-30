@@ -3,9 +3,12 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import gg.calvos.craft.ciudad.TextosBedrock;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Cruce;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PortalProcessor;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -26,6 +29,12 @@ abstract class EntityMixin {
 		if (Obra.sueltaNada((Entity) (Object) this)) {
 			cir.setReturnValue(null);
 		}
+	}
+
+	/** En Bedrock los textos flotantes se ven a través de las paredes: los que están tapados no se mandan. */
+	@ModifyReturnValue(method = "broadcastToPlayer", at = @At("RETURN"))
+	private boolean calvoscraft$sinTextosTapados(boolean ve, ServerPlayer j) {
+		return ve && !((Object) this instanceof Display.TextDisplay t && TextosBedrock.tapado(t, j));
 	}
 
 	@ModifyReturnValue(method = "canUsePortal", at = @At("RETURN"))

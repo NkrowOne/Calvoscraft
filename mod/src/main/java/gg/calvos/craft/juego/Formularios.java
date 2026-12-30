@@ -1,0 +1,389 @@
+package gg.calvos.craft.juego;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.CalvosEnlaces;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.PlainTextContents;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
+import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.Input;
+import net.minecraft.server.dialog.action.Action;
+import net.minecraft.server.dialog.action.StaticAction;
+import net.minecraft.server.dialog.body.DialogBody;
+import net.minecraft.server.dialog.body.ItemBody;
+import net.minecraft.server.dialog.body.PlainMessage;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
+
+/**
+ * Los menús de quien juega en Bedrock: listas de botones grandes, hechas para tocar con el dedo. Los de Java son cofres
+ * y ventanas pensados para el ratón, y en un móvil quedan diminutos.
+ */
+public final class Formularios {
+	/** Quien los manda de verdad: lo pone la extensión de Geyser. Sin ella no hay nadie en Bedrock. */
+	public interface Emisor {
+		/** Contesta con el número del botón, o -1 si se cierra. @return si se ha podido mandar */
+		boolean lista(UUID quien, String titulo, String texto, List<String[]> botones, IntConsumer alContestar);
+
+		/** Contesta con lo escrito en cada casilla, o null si se cierra. */
+		boolean casillas(UUID quien, String titulo, String texto, List<String> nombres, String enviar, Consumer<List<String>> alContestar);
+
+		/** Un nombre del propio Minecraft en el idioma del jugador, o null. */
+		String traducir(UUID quien, String clave);
+	}
+
+	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
+	record Boton(String texto, String imagen, Runnable accion) {
+	}
+
+	public static volatile Emisor emisor;
+
+	/** Lo que cabe en cada línea de un botón, y cuántas caben debajo del nombre. */
+	private static final int LARGO = 34, LINEAS = 1;
+	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
+	/** Los botones de Bedrock son gris claro: los colores claros del chat no se leen encima. */
+	private static final Map<Character, String> OSCUROS = Map.ofEntries(
+		Map.entry('0', ""), Map.entry('f', ""), Map.entry('7', "§8"), Map.entry('8', "§8"), Map.entry('a', "§2"), Map.entry('2', "§2"), Map.entry('b', "§1"), Map.entry('3', "§1"),
+		Map.entry('9', "§1"), Map.entry('1', "§1"), Map.entry('c', "§4"), Map.entry('4', "§4"), Map.entry('d', "§5"), Map.entry('5', "§5"), Map.entry('e', "§1"), Map.entry('6', "§5")
+	);
+	/** Los dieciséis del chat, en el orden de sus letras. */
+	private static final int[] COLORES = {
+		0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA, 0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF
+	};
+	/** El dibujo del botón según la orden que manda. */
+	private static final Map<String, String> POR_ORDEN = new LinkedHashMap<>();
+	private static final Map<String, String> IMAGENES = new HashMap<>();
+	private static final Map<String, String> NOMBRES = new HashMap<>();
+	/** El menú que tiene abierto cada uno: una respuesta a otro anterior ya no vale. */
+	private static final Map<UUID, Object> ABIERTOS = new HashMap<>();
+
+	static {
+		String[][] ordenes = {
+			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side"}, {"parcela ver", "blocks/grass_side"}, {"parcela dejar", "ui/icon_trash"},
+			{"parcela", "blocks/grass_side"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"},
+			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
+			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
+		};
+		for (String[] o : ordenes) {
+			POR_ORDEN.put(o[0], o[1]);
+		}
+		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
+		IMAGENES.put("player_head", "ui/icon_steve");
+		for (String mod : List.of("tsadecorations", "polydecorations")) {
+			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
+		}
+	}
+
+	private Formularios() {
+	}
+
+	private static void leer(String archivo, Map<String, String> donde) {
+		try (InputStream e = Formularios.class.getResourceAsStream(archivo)) {
+			if (e != null) {
+				JsonObject o = JsonParser.parseReader(new InputStreamReader(e, StandardCharsets.UTF_8)).getAsJsonObject();
+				o.entrySet().forEach(x -> donde.put(x.getKey(), x.getValue().getAsString()));
+			}
+		} catch (IOException e) {
+			CalvosCraft.LOG.warn("No se puede leer {}", archivo, e);
+		}
+	}
+
+	/** Si a este jugador se le habla con formularios. */
+	static boolean usa(ServerPlayer j) {
+		return emisor != null && Bedrock.es(j);
+	}
+
+	/** Si tiene un menú delante, sea del tipo que sea. */
+	public static boolean ocupado(ServerPlayer j) {
+		return j.containerMenu != j.inventoryMenu || ABIERTOS.containsKey(j.getUUID());
+	}
+
+	public static void salir(UUID id) {
+		ABIERTOS.remove(id);
+	}
+
+	// ---- Los textos ----
+
+	/** Lo que no se ve en Bedrock: los dibujos que van dentro de una letra propia. */
+	private static String limpio(String t) {
+		StringBuilder s = new StringBuilder();
+		t.codePoints().filter(c -> !(c >= 0xE000 && c <= 0xF8FF) && c < 0xF0000).forEach(s::appendCodePoint);
+		return s.toString();
+	}
+
+	private static String nombre(UUID quien, String clave, String sino) {
+		String s = NOMBRES.get(clave);
+		if (s == null && emisor != null) {
+			s = emisor.traducir(quien, clave);
+		}
+		return s != null ? s : Language.getInstance().getOrDefault(clave, sino != null ? sino : clave);
+	}
+
+	private static String letra(TextColor color) {
+		int c = color.getValue(), mejor = Integer.MAX_VALUE;
+		char l = 'f';
+		for (int i = 0; i < COLORES.length; i++) {
+			int v = COLORES[i], r = (c >> 16 & 255) - (v >> 16 & 255), g = (c >> 8 & 255) - (v >> 8 & 255), b = (c & 255) - (v & 255), d = r * r + g * g + b * b;
+			if (d < mejor) {
+				mejor = d;
+				l = Character.forDigit(i, 16);
+			}
+		}
+		return String.valueOf(l);
+	}
+
+	private static void escribir(UUID quien, Component c, Style de, boolean boton, StringBuilder s) {
+		Style e = c.getStyle().applyTo(de);
+		StringBuilder codigo = new StringBuilder("§r");
+		if (e.getColor() != null) {
+			String l = letra(e.getColor());
+			codigo.append(boton ? OSCUROS.get(l.charAt(0)) : l.equals("f") ? "" : "§" + l);
+		}
+		if (e.isBold()) {
+			codigo.append("§l");
+		}
+		switch (c.getContents()) {
+			case PlainTextContents t -> {
+				String limpio = limpio(t.text());
+				if (!limpio.isEmpty()) {
+					s.append(codigo).append(limpio);
+				}
+			}
+			case TranslatableContents t -> s.append(codigo).append(rellenar(quien, nombre(quien, t.getKey(), t.getFallback()), t.getArgs()));
+			default -> {
+			}
+		}
+		c.getSiblings().forEach(h -> escribir(quien, h, e, boton, s));
+	}
+
+	private static String rellenar(UUID quien, String texto, Object[] datos) {
+		int[] sigue = {0};
+		return HUECO.matcher(texto).replaceAll(m -> {
+			if (m.group().equals("%%")) {
+				return "%";
+			}
+			int i = m.group(1) != null ? Integer.parseInt(m.group(1)) - 1 : sigue[0]++;
+			Object o = i < datos.length ? datos[i] : "";
+			return Matcher.quoteReplacement(o instanceof Component c ? sinColor(texto(quien, c, false)) : String.valueOf(o));
+		});
+	}
+
+	private static String texto(UUID quien, Component c, boolean boton) {
+		StringBuilder s = new StringBuilder();
+		escribir(quien, Bedrock.tactil(c), Style.EMPTY, boton, s);
+		return s.toString().strip();
+	}
+
+	static String texto(ServerPlayer j, Component c) {
+		return texto(j.getUUID(), c, false);
+	}
+
+	private static String sinColor(String t) {
+		return t.replaceAll("§.", "");
+	}
+
+	private static String titulo(ServerPlayer j, Component c) {
+		// La barra del título ya destaca por sí sola.
+		return sinColor(texto(j, c));
+	}
+
+	/** El nombre arriba y lo que quepa de la explicación debajo. */
+	private static String rotulo(ServerPlayer j, Component nombre, int cuantos, List<Component> notas) {
+		UUID id = j.getUUID();
+		StringBuilder s = new StringBuilder(texto(id, nombre, true));
+		if (cuantos > 1) {
+			s.append(" §r×").append(cuantos);
+		}
+		int linea = 0, largo = 0;
+		for (Component n : notas) {
+			String t = texto(id, n, true);
+			int mide = sinColor(t).length();
+			if (mide == 0) {
+				continue;
+			}
+			if (linea > 0 && largo + 3 + mide <= LARGO) {
+				s.append("§r§8 · ").append(t);
+				largo += 3 + mide;
+			} else if (linea < LINEAS) {
+				s.append("\n").append(t);
+				largo = mide;
+				linea++;
+			} else {
+				break;
+			}
+		}
+		return s.toString();
+	}
+
+	// ---- De los menús de cofre ----
+
+	private static Component nombre(ItemStack i) {
+		return i.has(DataComponents.CUSTOM_NAME) ? i.getHoverName() : i.getOrDefault(DataComponents.ITEM_NAME, i.getItem().getName(i));
+	}
+
+	private static List<Component> notas(ItemStack i) {
+		return i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+	}
+
+	static String imagen(ItemStack i) {
+		return IMAGENES.get(BuiltInRegistries.ITEM.getKey(i.getItem()).getPath());
+	}
+
+	static Boton boton(ServerPlayer j, ItemStack i, String imagen, Runnable accion) {
+		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i)), imagen != null ? imagen : imagen(i), accion);
+	}
+
+	/** Lo que en Java es un objeto que solo se mira. */
+	static String parrafo(ServerPlayer j, ItemStack i) {
+		StringBuilder s = new StringBuilder(texto(j, nombre(i)));
+		if (i.getCount() > 1) {
+			s.append(" ×").append(i.getCount());
+		}
+		notas(i).forEach(n -> s.append("\n").append(texto(j, n)));
+		return s.toString();
+	}
+
+	// ---- Mandarlos ----
+
+	/** @param vale si al contestar sigue teniendo sentido: puede haberse ido lejos con el menú abierto */
+	static void lista(ServerPlayer j, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		Object este = new Object();
+		UUID id = j.getUUID();
+		ABIERTOS.put(id, este);
+		List<String[]> l = botones.stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
+		if (!emisor.lista(id, titulo(j, titulo), texto, l, n -> contestado(id, este, q -> {
+			if (n >= 0 && n < botones.size() && vale.getAsBoolean()) {
+				botones.get(n).accion.run();
+			} else if (n < 0) {
+				alCerrar.run();
+			}
+		}))) {
+			ABIERTOS.remove(id, este);
+		}
+	}
+
+	/** La respuesta llega por el hilo de Geyser: se atiende en el del juego. */
+	private static void contestado(UUID id, Object cual, Consumer<ServerPlayer> accion) {
+		var servidor = CalvosCraft.servidor();
+		servidor.execute(() -> {
+			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
+			if (ABIERTOS.remove(id, cual) && j != null) {
+				accion.accept(j);
+			}
+		});
+	}
+
+	// ---- De las ventanas ----
+
+	/** La misma ventana de {@link Ventanas#abrir}, con sus mismos botones y órdenes. */
+	static void ventana(ServerPlayer j, Component titulo, boolean cerrable, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida) {
+		StringBuilder s = new StringBuilder();
+		for (DialogBody c : cuerpo) {
+			String parte = switch (c) {
+				case PlainMessage m -> texto(j, m.contents());
+				case ItemBody i -> i.description().map(d -> texto(j, d.contents())).orElse("");
+				default -> "";
+			};
+			if (!sinColor(parte).isBlank()) {
+				s.append(s.isEmpty() ? "" : "\n\n").append(parte);
+			}
+		}
+		Runnable otraVez = cerrable ? () -> {
+		} : () -> ventana(j, titulo, false, cuerpo, campos, botones, salida);
+		List<ActionButton> todos = new ArrayList<>(botones);
+		// «Cerrar» sobra: Bedrock ya pone su aspa. «Volver» sí lleva a algún sitio.
+		if (salida != null && salida.action().isPresent()) {
+			todos.add(salida);
+		}
+		todos.removeIf(b -> sinColor(texto(j, b.button().label())).isBlank() || direccion(b).equals(CalvosEnlaces.MODPACK));
+		List<ActionButton> escriben = campos.isEmpty() ? List.of() : todos.stream().filter(Formularios::escribe).toList();
+		if (todos.size() == 1 && escriben.size() == 1) {
+			rellenar(j, titulo, s.toString(), campos, escriben.getFirst(), otraVez);
+			return;
+		}
+		List<Boton> l = new ArrayList<>();
+		for (ActionButton b : todos) {
+			l.add(new Boton(
+				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of())), dibujo(b),
+				escriben.contains(b) ? () -> rellenar(j, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
+			));
+		}
+		lista(j, titulo, s + "\n", l, () -> true, otraVez);
+	}
+
+	private static void rellenar(ServerPlayer j, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
+		Object este = new Object();
+		UUID id = j.getUUID();
+		ABIERTOS.put(id, este);
+		List<String> nombres = campos.stream().map(c -> texto(j, c.control() instanceof net.minecraft.server.dialog.input.TextInput t ? t.label() : Component.literal(c.key()))).toList();
+		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), escrito -> contestado(id, este, q -> {
+			if (escrito == null) {
+				alCerrar.run();
+				return;
+			}
+			Map<String, Action.ValueGetter> valores = new HashMap<>();
+			for (int i = 0; i < campos.size(); i++) {
+				valores.put(campos.get(i).key(), Action.ValueGetter.of(escrito.get(i)));
+			}
+			hacer(q, b, valores);
+		}))) {
+			ABIERTOS.remove(id, este);
+		}
+	}
+
+	private static boolean escribe(ActionButton b) {
+		return b.action().isPresent() && !(b.action().get() instanceof StaticAction);
+	}
+
+	private static String direccion(ActionButton b) {
+		return b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.OpenUrl u ? u.uri().toString() : "";
+	}
+
+	private static String dibujo(ActionButton b) {
+		if (!b.button().label().getString().equals("Volver") && b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.RunCommand c) {
+			String orden = c.command().startsWith("/") ? c.command().substring(1) : c.command();
+			return POR_ORDEN.entrySet().stream().filter(o -> orden.equals(o.getKey()) || orden.startsWith(o.getKey() + " ")).map(Map.Entry::getValue).findFirst().orElse(null);
+		}
+		return null;
+	}
+
+	/** Lo mismo que haría Minecraft al pulsarlo. */
+	private static void hacer(ServerPlayer j, ActionButton b, Map<String, Action.ValueGetter> valores) {
+		switch (b.action().flatMap(a -> a.createAction(valores)).orElse(null)) {
+			case ClickEvent.RunCommand c -> j.connection.handleChatCommand(new ServerboundChatCommandPacket(c.command().startsWith("/") ? c.command().substring(1) : c.command()));
+			case ClickEvent.Custom c -> Acceso.pulsar(j, c.id(), c.payload().orElse(null));
+			// Desde un formulario no se puede abrir el navegador.
+			case ClickEvent.OpenUrl u -> lista(j, b.button().label(), "§fEscribe esta dirección en tu navegador:\n\n§l" + u.uri().toString().replaceFirst("^https?://", "") + "\n", List.of(new Boton("Cerrar", null, () -> {
+			})), () -> true, () -> {
+			});
+			case null, default -> {
+			}
+		}
+	}
+}

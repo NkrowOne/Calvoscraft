@@ -88,6 +88,10 @@ public final class Ventanas {
 	static void abrir(
 		ServerPlayer j, String titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
 	) {
+		if (Formularios.usa(j)) {
+			Formularios.ventana(j, Texto.de(titulo), cerrable, cuerpo, campos, botones, salida);
+			return;
+		}
 		Dialog d = new MultiActionDialog(
 			new CommonDialogData(Texto.de(titulo), Optional.empty(), cerrable, false, despues, cuerpo, campos), botones, Optional.ofNullable(salida), columnas
 		);

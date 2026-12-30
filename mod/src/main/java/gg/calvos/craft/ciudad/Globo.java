@@ -1,6 +1,7 @@
 package gg.calvos.craft.ciudad;
 
 import com.mojang.math.Transformation;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,7 @@ public final class Globo {
 	/** Lo que ocupa de alto, en bloques. */
 	final double alto;
 
-	private Globo(ServerLevel nivel, List<String> lineas, Component texto, float tamano, float sube, boolean nombre, Predicate<ServerPlayer> ve, boolean sencillo) {
+	private Globo(ServerLevel nivel, List<String> lineas, Component texto, Component deBedrock, float tamano, float sube, boolean nombre, Predicate<ServerPlayer> ve, boolean sencillo) {
 		this.alto = (lineas.size() * 10 + 2 * MARGEN) * 0.025 * tamano;
 		int ancho = lineas.stream().mapToInt(Globo::medir).max().orElse(0) + 2 * A_LOS_LADOS;
 		int cual = Math.clamp((ancho - MINIMO + PASO - 1) / PASO, 0, ANCHOS - 1);
@@ -57,7 +58,8 @@ public final class Globo {
 		detras.setTextOpacity((byte) (nombre ? SUAVE : OPACO));
 		this.letrero(nivel, texto, 0, bien, tamano, sube, 0);
 		if (sencillo) {
-			this.letrero(nivel, texto, OPACO << 24 | COLOR, j -> ve.test(j) && !Adorno.conGraficos(j), tamano, sube, 0);
+			this.letrero(nivel, texto, OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.sencillo(j), tamano, sube, 0);
+			this.letrero(nivel, deBedrock, OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.esBedrock(j), tamano, sube, 0);
 		}
 	}
 
@@ -68,17 +70,21 @@ public final class Globo {
 		return l;
 	}
 
+	private static Component blanco(List<String> lineas) {
+		return Component.literal(String.join("\n", lineas)).withColor(0xFFFFFF);
+	}
+
 	/** Lo que alguien dice, repartido en líneas. */
 	static Globo frase(ServerLevel nivel, String frase, float tamano, Predicate<ServerPlayer> ve) {
 		boolean sencillo = nivel.players().stream().anyMatch(j -> ve.test(j) && !Adorno.conGraficos(j));
 		List<String> lineas = partir(frase);
-		Globo g = new Globo(nivel, lineas, Component.literal(String.join("\n", lineas)).withColor(0xFFFFFF), tamano, 0, false, ve, sencillo);
+		Globo g = new Globo(nivel, lineas, blanco(lineas), blanco(lineas), tamano, 0, false, ve, sencillo);
 		return g.hasta(FRASE_SE_VE).despejado();
 	}
 
 	/** @param sencillo si también lo ve quien no tiene los gráficos del servidor */
 	static Globo nombre(ServerLevel nivel, String nombre, int color, float sube, boolean sencillo) {
-		return new Globo(nivel, List.of(nombre), Component.literal(nombre).withColor(color), 1, sube, true, j -> true, sencillo).hasta(NOMBRE_SE_VE);
+		return new Globo(nivel, List.of(nombre), Component.literal(nombre).withColor(color), Component.literal(nombre).withColor(color), 1, sube, true, j -> true, sencillo).hasta(NOMBRE_SE_VE);
 	}
 
 	/** Un aviso que ve todo el mundo, con los colores de {@link Texto} y las líneas ya partidas. */
@@ -87,12 +93,12 @@ public final class Globo {
 	}
 
 	static Globo aviso(ServerLevel nivel, String texto, float tamano, Predicate<ServerPlayer> ve) {
-		return new Globo(nivel, List.of(texto.split("\n")), Texto.de(texto), tamano, 0, false, ve, true);
+		return new Globo(nivel, List.of(texto.split("\n")), Texto.de(texto), Texto.de(Bedrock.tactil(texto)), tamano, 0, false, ve, true);
 	}
 
 	/** Un signo encima del nombre de alguien, que ven solo algunos. @param sube lo que se separa de quien lo lleva */
 	static Globo senal(ServerLevel nivel, String signo, float tamano, Predicate<ServerPlayer> ve, float sube) {
-		return new Globo(nivel, List.of(signo), Texto.de(signo), tamano, sube, true, ve, true).hasta(SENAL_SE_VE);
+		return new Globo(nivel, List.of(signo), Texto.de(signo), Texto.de(signo), tamano, sube, true, ve, true).hasta(SENAL_SE_VE);
 	}
 
 	/** Más lejos de esos bloques no se dibuja. El juego lo mide en tramos de 64, con la distancia de entidades al 100 %. */

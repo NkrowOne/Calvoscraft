@@ -3,6 +3,7 @@ package gg.calvos.craft.ciudad;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Misiones;
 import java.util.ArrayList;
@@ -51,9 +52,13 @@ public final class Vecinos {
 		double y;
 		double z;
 		float giro;
-		/** Con sus gráficos, y vestido con ropa normal para quien no los tiene. */
+		/** Con sus gráficos, vestido con ropa normal para quien no los tiene, y el de Bedrock. */
 		Adorno.Muneco muneco;
 		Adorno.Muneco sencillo;
+		FigurasBedrock.Persona deBedrock;
+		/** En Bedrock, el nombre y la señal de quien atiende un puesto van en el mostrador. */
+		FigurasBedrock.Ancla nombreBedrock;
+		FigurasBedrock.Ancla senalBedrock;
 		Globo rotulo;
 		int quieto;
 		/** Lo que lleva encima para cada jugador: que tiene algo que pedir, que espera la entrega o que hay que hablar con él. */
@@ -85,10 +90,27 @@ public final class Vecinos {
 			this.giro = (float) Math.toDegrees(Math.atan2(a[0] - b[0], b[2] - a[2])) + (this.voz.sentido < 0 ? 180 : 0);
 		}
 
-		/** En un punto fijo del puesto, a esa distancia por delante de quien atiende. */
-		void delante(Globo g, ServerLevel nivel, double lejos, double alto) {
+		/** Un punto fijo del puesto, a esa distancia por delante de quien atiende. */
+		Vec3 delante(double lejos, double alto) {
 			double a = Math.toRadians(this.puesto[3]);
-			g.poner(nivel, this.puesto[0] - Math.sin(a) * lejos, this.puesto[1] + alto, this.puesto[2] + Math.cos(a) * lejos);
+			return new Vec3(this.puesto[0] - Math.sin(a) * lejos, this.puesto[1] + alto, this.puesto[2] + Math.cos(a) * lejos);
+		}
+
+		void delante(Globo g, ServerLevel nivel, double lejos, double alto) {
+			Vec3 p = this.delante(lejos, alto);
+			g.poner(nivel, p.x, p.y, p.z);
+		}
+
+		void sinBedrock() {
+			if (this.deBedrock != null) {
+				this.deBedrock.discard();
+				this.deBedrock = null;
+			}
+			if (this.nombreBedrock != null) {
+				this.nombreBedrock.discard();
+				this.senalBedrock.discard();
+				this.nombreBedrock = this.senalBedrock = null;
+			}
 		}
 
 		void sinSenal(int i) {
@@ -109,6 +131,10 @@ public final class Vecinos {
 					m.mirar(this.giro);
 				}
 			}
+			if (this.deBedrock != null) {
+				this.deBedrock.setPos(this.x, this.y, this.z);
+				this.deBedrock.mirar(this.giro, this.giro, 0);
+			}
 			for (int i = 1; i < this.senales.length; i += 2) {
 				if (this.senales[i] != null && this.puesto == null) {
 					this.senales[i].mover(this.x, this.y, this.z);
@@ -127,6 +153,7 @@ public final class Vecinos {
 			if (this.sencillo != null) {
 				this.sencillo.discard();
 			}
+			this.sinBedrock();
 			this.muneco = this.sencillo = null;
 		}
 	}
@@ -228,11 +255,24 @@ public final class Vecinos {
 	}
 
 	private static void crearSencillo(ServerLevel nivel, Vecino v) {
-		v.sencillo = new Adorno.Muneco(nivel, v.voz.nombre, Vida.VECINO, "{texture:\"minecraft:entity/player/wide/kai\",model:\"wide\"}", j -> !Adorno.conGraficos(j))
+		v.sencillo = new Adorno.Muneco(nivel, v.voz.nombre, Vida.VECINO, "{texture:\"minecraft:entity/player/wide/kai\",model:\"wide\"}", Adorno::sencillo)
 			.vestir(v.voz.ropa.stream().mapToInt(Adorno::color).toArray());
 		v.sencillo.setItemSlot(EquipmentSlot.MAINHAND, enMano(v));
 		v.aplicar();
 		Vida.pasajera(nivel, v.sencillo);
+	}
+
+	private static void crearDeBedrock(ServerLevel nivel, Vecino v) {
+		v.deBedrock = new FigurasBedrock.Persona(nivel, v.voz.id, Vida.VECINO);
+		v.deBedrock.setItemSlot(EquipmentSlot.MAINHAND, enMano(v));
+		v.aplicar();
+		Vida.pasajera(nivel, v.deBedrock);
+		if (v.puesto != null) {
+			Vec3 p = v.delante(MOSTRADOR, 0.42);
+			v.nombreBedrock = new FigurasBedrock.Ancla(nivel, "rotulo").con("cual", FigurasBedrock.rotulo("nombre|" + v.voz.id)).con("giro", (float) v.puesto[3]).poner(p.x, p.y, p.z);
+			p = v.delante(1.5, 4.25);
+			v.senalBedrock = new FigurasBedrock.Ancla(nivel, "rotulo").con("cual", 0).poner(p.x, p.y, p.z);
+		}
 	}
 
 	// --- Cada dos tics -------------------------------------------------------------------------------
@@ -256,10 +296,12 @@ public final class Vecinos {
 	private static void aparecer(ServerLevel nivel, Vecino v) {
 		boolean alguien = false;
 		boolean sinGraficos = false;
+		boolean bedrock = false;
 		for (ServerPlayer j : nivel.players()) {
 			if (j.distanceToSqr(v.x, v.y, v.z) < VISTA * VISTA) {
 				alguien = true;
-				sinGraficos |= !Adorno.conGraficos(j);
+				sinGraficos |= Adorno.sencillo(j);
+				bedrock |= Adorno.esBedrock(j);
 			}
 		}
 		if (!alguien || v.muneco != null && v.muneco.isRemoved()) {
@@ -277,16 +319,34 @@ public final class Vecinos {
 		if (v.sencillo != null) {
 			v.sencillo.nombrar();
 		}
+		if (v.muneco != null && bedrock && (v.deBedrock == null || v.deBedrock.isRemoved())) {
+			v.sinBedrock();
+			crearDeBedrock(nivel, v);
+		} else if (!bedrock) {
+			v.sinBedrock();
+		}
 		senalar(nivel, v);
 	}
 
 	/** Cada señal la ven solo los jugadores a los que les toca, encima del muñeco que ve cada uno. */
 	private static void senalar(ServerLevel nivel, Vecino v) {
+		if (v.deBedrock != null) {
+			for (ServerPlayer j : nivel.players()) {
+				if (Adorno.esBedrock(j) && j.distanceToSqr(v.x, v.y, v.z) < VISTA * VISTA) {
+					int cual = Misiones.senal(j, v.voz.id);
+					if (v.senalBedrock == null) {
+						v.deBedrock.para(j, "senal", cual);
+					} else {
+						v.senalBedrock.para(j, "cual", cual == 0 ? 0 : FigurasBedrock.rotulo("senal|" + cual));
+					}
+				}
+			}
+		}
 		for (int i = 0; i < v.senales.length; i++) {
 			int cual = i / 2 + 1;
 			boolean graficos = i % 2 == 0;
 			Adorno.Muneco lleva = graficos ? v.muneco : v.sencillo;
-			Predicate<ServerPlayer> ve = j -> Adorno.conGraficos(j) == graficos && Misiones.senal(j, v.voz.id) == cual;
+			Predicate<ServerPlayer> ve = j -> (graficos ? Adorno.conGraficos(j) : Adorno.sencillo(j)) && Misiones.senal(j, v.voz.id) == cual;
 			boolean hace = lleva != null && nivel.players().stream().anyMatch(j -> j.distanceToSqr(v.x, v.y, v.z) < SE_SENALA * SE_SENALA && ve.test(j));
 			if (!hace || v.senales[i] != null && v.senales[i].quitado()) {
 				v.sinSenal(i);
@@ -352,7 +412,7 @@ public final class Vecinos {
 			if (j == null || j.level() != nivel || e.getValue().hasta < t || j.distanceToSqr(v.x, v.y, v.z) > ATIENDE * ATIENDE) {
 				return true;
 			}
-			if (j.containerMenu != j.inventoryMenu) {
+			if (Formularios.ocupado(j)) {
 				return false;
 			}
 			decir(nivel, v, Charla.responder(j, v.voz), j, t);
@@ -388,7 +448,7 @@ public final class Vecinos {
 		ServerLevel nivel = j.level();
 		int t = nivel.getServer().getTickCount();
 		for (Vecino v : VECINOS) {
-			if (e == v.muneco || e == v.sencillo) {
+			if (e == v.muneco || e == v.sencillo || e == v.deBedrock) {
 				if (Bocadillo.pulsado(j)) {
 					return;
 				}

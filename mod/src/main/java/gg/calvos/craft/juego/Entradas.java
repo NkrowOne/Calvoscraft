@@ -8,12 +8,16 @@ import eu.pb4.polymer.virtualentity.api.elements.InteractionElement;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.TextDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.TextosBedrock;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -128,6 +132,11 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 		return placa;
 	}
 
+	@Override
+	public boolean tickElementHolder(ServerLevel nivel, BlockPos pos, BlockState estado) {
+		return estado.getValue(PIEZA) == Pieza.LETRAS;
+	}
+
 	/** Las medidas de aquí en adelante son las de herramientas/generar_entrada.py. */
 	private abstract static class Placa extends ElementHolder {
 		abstract void escribir(Plano.Parcela p, String dueno);
@@ -164,8 +173,13 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 	public static final class Letras extends Placa {
 		private final TextDisplayElement nombre = this.linea(0.5, -0.72, 0.08);
 		private Plano.Parcela parcela;
+		private boolean primera = true;
+
+		/** A quiénes de Bedrock les tapa el nombre una pared, que allí no lo escondería. */
+		private Set<UUID> tapados = Set.of();
 
 		private Letras() {
+			this.nombre.setVisibilityPredicate(j -> !Bedrock.es(j));
 			for (int i = -1; i <= 1; i++) {
 				InteractionElement zona = new InteractionElement(new VirtualElement.InteractionHandler() {
 					@Override
@@ -179,6 +193,24 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 				zona.setResponse(true);
 				zona.setOffset(new Vec3(0.5 + i * 1.08, -1.1, 0));
 				this.addElement(zona);
+			}
+		}
+
+		@Override
+		protected void onTick() {
+			if (this.getAttachment().getWorld().getServer().getTickCount() % 8 != 0) {
+				return;
+			}
+			Set<UUID> ahora = new HashSet<>();
+			for (var red : this.getWatchingPlayers()) {
+				if (Bedrock.es(red.player) && !TextosBedrock.aLaVista(red.player, this.nombre.getCurrentPos())) {
+					ahora.add(red.player.getUUID());
+				}
+			}
+			if (this.primera || !ahora.equals(this.tapados)) {
+				this.primera = false;
+				this.tapados = ahora;
+				this.nombre.setVisibilityPredicate(j -> !ahora.contains(j.getUUID()));
 			}
 		}
 

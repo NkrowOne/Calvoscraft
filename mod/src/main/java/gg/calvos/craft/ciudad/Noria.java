@@ -178,7 +178,7 @@ public final class Noria {
 		rueda.flecha.setPosRotInterpolationDuration(CICLO / 2);
 		poner(nivel, rueda, rueda.flecha, x, y + 1.4, z);
 		for (float[] zona : new float[][] {{0, 5.2F, 4.2F}, {-4.2F, 3.2F, 3.2F}, {4.2F, 3.2F, 3.2F}}) {
-			poner(nivel, rueda, new Adorno.Zona(nivel, zona[1], zona[2], ETIQUETA), x, y, z + zona[0]);
+			poner(nivel, rueda, new Adorno.Zona(nivel, zona[1], zona[2], ETIQUETA, j -> true), x, y, z + zona[0]);
 		}
 	}
 
