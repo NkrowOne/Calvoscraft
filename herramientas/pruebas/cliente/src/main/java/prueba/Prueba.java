@@ -42,6 +42,7 @@ public class Prueba implements ClientModInitializer {
       case "cierra" -> { if (mc.player != null && mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer(); else mc.gui.setScreen(null); }
       case "anda" -> { mc.options.keyUp.setDown(true); }
       case "salta" -> { mc.options.keyJump.setDown(true); }
+      case "tecla" -> net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(a)); // Por su nombre: key.keyboard.f6
       case "para" -> { mc.options.keyUp.setDown(false); mc.options.keyJump.setDown(false); }
       case "donde" -> log("pos "+mc.player.position()+" "+mc.level.dimension().identifier()+" vida "+mc.player.getHealth()+" pantalla "+mc.gui.screen());
       case "bloque" -> { var q=a.split(" "); log("bloque "+a+" "+mc.level.getBlockState(new net.minecraft.core.BlockPos(Integer.parseInt(q[0]),Integer.parseInt(q[1]),Integer.parseInt(q[2]))));}

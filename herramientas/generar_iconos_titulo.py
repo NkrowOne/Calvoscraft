@@ -631,6 +631,125 @@ def actualizar():
     return m
 
 
+# --- Uno por cada juego, con la clave de Partida.Tipo: solo se usan en las tarjetas (cliente/Tarjetas.java) ---
+
+
+@icono
+def juego_calva():
+    """La cabeza del fraile, con su cerco de pelo y una pompa de champú."""
+    m = Mini(20, 26, 22)
+    cara = ["kkkkkkkkkk", "kkkkkkkkkk", "kbbkkkkbbk", "kwnkkkkwnk", "kknkKKknkk", "kskkKKkksk", "kkkkkkkkkk", "kkkRRRRkkk", "kkkkkkkkkk"]
+    m.caja(-6, 0, -5.4, 6, 11.4, 5.4, PIEL, cara)
+    m.caja(-5, 11.4, -4.4, 5, 13, 4.4, PIEL)
+    m.caja(-3.4, 13, -2.8, 3.4, 14, 2.8, (250, 212, 178))
+    m.caja(-3.2, 12.6, -4.7, -0.6, 13.3, -2.6, (255, 246, 232), liso=True)
+    for q in (-1, 1):
+        a, b = sorted((5.8 * q, 7.4 * q))
+        m.caja(a, 4.4, -2.6, b, 9.6, 5.6, MADERA2)
+    m.caja(-7, 4.4, 5, 7, 9.8, 6.6, MADERA2)
+    for x, y, r in ((6.4, 15.4, 2.2), (-6.4, 14, 1.4), (2.4, 17.6, 1)):
+        m.caja(x - r, y - r * 0.7, -r, x + r, y + r * 0.7, r, (190, 232, 255), liso=True)
+        m.caja(x - r * 0.7, y - r, -r * 0.8, x + r * 0.7, y + r, r * 0.8, (216, 242, 255), liso=True)
+    return m
+
+
+@icono
+def juego_menu():
+    """Una campana de plata que se levanta de la bandeja y deja ver el limón y una gamba."""
+    m = Mini(24, 28, 22)
+    m.caja(-10, 0, -8, 10, 1.4, 8, HIERRO)
+    m.caja(-8.6, 1.4, -6.6, 8.6, 2, 6.6, BLANCO)
+    m.caja(-6.6, 2, -5, -2.6, 5, -1, (255, 222, 70))
+    m.caja(-5.6, 2.8, -5.4, -3.6, 4.2, -5, (255, 246, 180), liso=True)
+    for i, (x, y) in enumerate(((0.4, 2), (2.6, 2.6), (4.6, 3.8), (5.4, 5.8))):
+        m.caja(x, y, -5.4, x + 2.6 - i * 0.2, y + 2.4, -2.6, (255, 128, 92) if i % 2 else (255, 164, 124))
+    g = dict(gira=(0, 0, -16), centro=(0, 10, 2))
+    m.caja(-9, 8.4, -5.6, 9, 9.8, 7.6, PIEDRA, **g)
+    m.caja(-8, 9.8, -4.8, 8, 13.4, 6.8, HIERRO, **g)
+    m.caja(-6.6, 13.4, -3.4, 6.6, 16, 5.4, (222, 229, 238), **g)
+    m.caja(-4, 16, -1.4, 4, 17.6, 3.4, BLANCO, **g)
+    m.caja(-1.3, 17.6, -0.2, 1.3, 20, 2.4, ORO, **g)
+    return m
+
+
+@icono
+def juego_patata():
+    """La patata con la mecha encendida."""
+    m = Mini(20, 28, 18)
+    p, o = (222, 164, 82), (182, 122, 54)
+    g = dict(gira=(0, 0, 10), centro=(0, 6, 0))
+    m.caja(-6.4, 1.4, -4.4, 6.4, 10.6, 4.4, p, **g)
+    m.caja(-7.8, 3, -3.2, 7.8, 9, 3.2, p, **g)
+    m.caja(-5, 0.2, -3.2, 5, 12, 3.2, p, **g)
+    m.caja(-5.2, 2.8, -5.4, 5.2, 9.4, 5.4, p, **g)
+    for x, y in ((-3.6, 7.4), (2.6, 8), (0.2, 4), (-2.4, 3.6), (3.6, 4.6)):
+        m.caja(x, y, -5.7, x + 1.2, y + 0.8, -5.3, o, liso=True, **g)
+    m.caja(-1.8, 11.4, -0.7, -0.4, 14.6, 0.7, NEGRO)
+    m.caja(-1.2, 14, -0.7, 1.6, 15.2, 0.7, NEGRO)
+    m.caja(0.6, 14, -2.2, 5, 18.4, 2.2, (244, 84, 30), gira=(0, 0, 45), liso=True)
+    m.caja(1.3, 14.6, -2.7, 4.3, 17.6, 1.8, (255, 160, 40), gira=(0, 0, 45), liso=True)
+    m.caja(2, 15.2, -3.1, 3.8, 17, 1, (255, 240, 150), gira=(0, 0, 45), liso=True)
+    for x, y in ((6, 19.4), (-0.6, 19), (6.6, 14)):
+        m.caja(x, y, -0.5, x + 1, y + 1, 0.5, ORO, liso=True)
+    return m
+
+
+@icono
+def juego_creeper():
+    """El Rey Creeper, con la corona."""
+    m = Mini(20, 28, 18)
+    cara = ["vVvvvvVv", "vvvvvvvv", "vnnvvnnv", "vnnvvnnv", "vvvnnvvv", "vVnnnnvv", "vvnnnnvv", "vvnvvnvV"]
+    lado = ["vVvvvVvv", "vvvVvvvv", "Vvvvvvvv", "vvvvVvvv", "vvVvvvvv", "vvvvvvVv", "vVvvvvvv", "vvvvVvvv"]
+    m.caja(-6, 0, -6, 6, 12, 6, VERDE, cara, lado, lado)
+    m.caja(-6.6, 11.2, -6.6, 6.6, 13.8, 6.6, ORO)
+    for x in (-6.6, -1.3, 4):
+        for z in (-6.6, 4.4):
+            m.caja(x, 13.8, z, x + 2.6, 17.4 if x == -1.3 else 16, z + 2.2, ORO)
+    for z in (-6.6, -1.1, 4.4):
+        for x in (-6.6, 4.4):
+            m.caja(x, 13.8, z, x + 2.2, 16, z + 2.2, ORO2)
+    m.caja(-1, 11.9, -7.1, 1, 13.4, -6.6, ROJO, liso=True)
+    for x in (-4.6, 3.4):
+        m.caja(x, 12, -7, x + 1.2, 13.2, -6.6, CELESTE, liso=True)
+    return m
+
+
+@icono
+def juego_dice():
+    """El micrófono del presentador, sobre los cuatro colores del plató."""
+    m = Mini(23, 30, 24)
+    for x, z, c in ((-8, -8, ROJO), (0.3, -8, AZUL), (-8, 0.3, (255, 214, 60)), (0.3, 0.3, VERDE)):
+        m.caja(x, 0, z, x + 7.7, 2, z + 7.7, c, liso=True)
+    m.caja(-3, 2, -3, 3, 3.2, 3, NEGRO)
+    m.caja(-0.9, 3.2, -0.9, 0.9, 9, 0.9, HIERRO)
+    m.caja(-2, 8.4, -2, 2, 13, 2, MORADO)
+    m.caja(-3, 12.6, -3, 3, 13.8, 3, ORO)
+    r = ["hPhPhP", "PhPhPh"] * 3
+    m.caja(-3, 13.8, -3, 3, 19.4, 3, PIEDRA, r, r, r)
+    m.caja(-3.7, 14.8, -2.2, 3.7, 18.4, 2.2, PIEDRA)
+    m.caja(-2.2, 14.8, -3.7, 2.2, 18.4, 3.7, PIEDRA)
+    return m
+
+
+@icono
+def juego_brocha():
+    """El bote de pintura que rebosa y la brocha."""
+    m = Mini(23, 28, 22)
+    n = (255, 146, 40)
+    m.caja(-8, 0, -5, 3, 10, 6, HIERRO, ["hhhhhhhhhhh"] * 3 + ["wwwwwwwwwww"] * 4 + ["hhhhhhhhhhh"] * 3)
+    m.caja(-8.6, 9.6, -5.6, 3.6, 11, 6.6, PIEDRA)
+    m.caja(-7.4, 11, -4.4, 2.4, 11.5, 5.4, n, liso=True)
+    for x, y in ((-6.4, 4), (-3.8, 6.6), (-1.4, 2.6)):
+        m.caja(x, y, -6, x + 2, 11, -5, n, liso=True)
+    g = dict(gira=(0, 0, 24), centro=(7, 8, -4))
+    m.caja(4.4, 0, -5.4, 9.6, 3, -2.6, n, liso=True, **g)
+    m.caja(4.4, 3, -5.4, 9.6, 6, -2.6, CREMA, **g)
+    m.caja(4, 6, -5.8, 10, 8.4, -2.2, ORO, **g)
+    m.caja(5, 8.4, -5, 9, 10, -3, ROJO, **g)
+    m.caja(6, 10, -4.8, 8, 18, -3.2, ROJO, **g)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -638,15 +757,17 @@ def main():
     for viejo in destino.glob("*.png"):
         viejo.unlink()
     letras = {}
-    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(len(fotos) / 8)))
+    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith("juego_") for k in fotos) / 8)))
     for i, (k, m) in enumerate(fotos.items()):
         m.revelar(VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(destino / f"{k}.png", optimize=True)
+        if k.startswith("juego_"):
+            continue
         d = m.revelar(COFRE * E)
         d.putpixel((d.width - 1, 0), (0, 0, 0, 1))  # así miden todas lo mismo
         hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
         letras[k] = chr(0xE200 + i)
     hoja.save(RES / "textures/font/titulos.png", optimize=True)
-    todas = "".join(letras.values()).ljust(math.ceil(len(fotos) / 8) * 8, "\0")
+    todas = "".join(letras.values()).ljust(math.ceil(sum(not k.startswith("juego_") for k in fotos) / 8) * 8, "\0")
     (RES / "font/titulos.json").write_text(json.dumps({"providers": [
         {"type": "space", "advances": ESPACIOS},
         {"type": "bitmap", "file": "calvoscraft:font/titulos.png", "height": COFRE, "ascent": TITULO[1] - SITIO[1], "chars": [todas[k:k + 8] for k in range(0, len(todas), 8)]},
