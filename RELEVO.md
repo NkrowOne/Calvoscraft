@@ -156,7 +156,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - `/monedas semana [hace]` (administradores): monedas creadas y gastadas por motivos, hasta 12 semanas. Sirve para ver si sobran monedas.
 
 **Misiones**
-- Una a la vez y dos capítulos al día. Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
+- Una a la vez y tres capítulos al día. Si un vecino no puede ofrecer su misión, al hacer clic se dice por qué (`Misiones.explicar`). Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
 - Dejar una misión no tiene coste. El capítulo se repite desde el principio.
 - Las tareas con tiempo empiezan al hablar con el vecino. Se repiten sin límite, y los viajes rápidos no cuentan.
 - Los primeros pasos no se enseñan a quien ya jugaba antes.
