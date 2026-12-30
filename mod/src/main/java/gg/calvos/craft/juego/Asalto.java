@@ -28,7 +28,7 @@ final class Asalto {
 	private static final int RETRASO = 20;
 	/** Para probarlo sin esperar al sábado: minutos que faltan para el primero desde que arranca el servidor. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.asalto", -1);
-	private static final DateTimeFormatter RELOJ = DateTimeFormatter.ofPattern("H:mm");
+	static final DateTimeFormatter RELOJ = DateTimeFormatter.ofPattern("H:mm");
 
 	private static LocalDateTime toca;
 	/** Quién sabe ya lo del siguiente: también se avisa a quien se conecta en los últimos minutos. */

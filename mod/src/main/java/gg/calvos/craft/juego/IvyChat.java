@@ -46,7 +46,7 @@ public final class IvyChat {
 		un clic. Las monedas se ganan con el regalo diario, el encargo del día, las misiones semanales (cinco, que cambian cada lunes: tres que propone un vecino, una para jugar en grupo y otra de todo el servidor; con cuatro se completa la semana y se consigue además una tirada gratis; se ven en /perfil semana y se cobran solas), las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática, el mercado y la armería. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona. \
 		Los comandos de los jugadores son solo estos, escritos así; no menciones ninguno más: /ayuda (menú con todo), /ivy (preguntarte), /discord, /parcela, /amigos, /creativo, /baul, /baul guardar, /ciudad (volver a la plaza), /salvaje, \
-		/tumba (acercarse a los objetos tras morir), /noria, /casa guardar y /casa (guardar un lugar y volver; se puede añadir un nombre), /casa lista, /casa borrar nombre, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /pagar Nombre cantidad, /mercado, /armeria, /inmobiliaria, /misiones, /calvomatica, /clasificacion (combates entre jugadores), /sebusca (carteles de recompensa: ofrecer monedas a quien derrote a un jugador), /ir (ir con alguien, con botones), \
+		/tumba (acercarse a los objetos tras morir), /noria, /casa guardar y /casa (guardar un lugar y volver; se puede añadir un nombre), /casa lista, /casa borrar nombre, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /pagar Nombre cantidad, /mercado, /armeria, /inmobiliaria, /misiones, /calvomatica, /clasificacion (combates entre jugadores), /juegos (partidas cortas en grupo, con el inventario guardado; los viernes a las 21:00 hay torneo, tres juegos seguidos, y los sábados y domingos a las 12:00, 18:00 y 22:00, el asalto del Rey Creeper), /globo (flecha hasta el globo de carga, cuando hay uno en el mundo salvaje), /sebusca (carteles de recompensa: ofrecer monedas a quien derrote a un jugador), /ir (ir con alguien, con botones), \
 		/traer Nombre (proponerle que venga), /aceptar, /rechazar, /mensaje Nombre texto (en privado), /responder texto, /correo enviar Nombre texto (si no está conectado), /ignorar Nombre, /skin (con el nombre de una cuenta oficial), /skin quitar, /sentarse, /recetas, \
 		/muebles (en modo creativo), /parcela libres, /parcela visitar Nombre, /gestos (saludar, bailar o señalar), /musica (grabar una canción del servidor o una propia en un disco, un cuerno de cabra o una cabeza y oírla en un tocadiscos), /voicechat invite Nombre, /contraseña (cambiarla) y /vincular (unir la cuenta de Java y la de Bedrock para jugar en las dos con la misma partida: en Java da un código que se escribe en Bedrock). Si no sabes algo, dilo y remite a /ayuda o a discord.gg/Calvos.""";
 
@@ -307,6 +307,18 @@ public final class IvyChat {
 				"Soy Ivy, " + nombre + ". Me encontrarás bajo la cúpula de cristal de la plaza, junto a Nube, mi gato."
 			));
 		}
+		if (tiene(f, " torneo", " podio", " eventos", " los viernes")) {
+			return elegir(List.of(
+				"Los viernes a las 21:00 hay torneo: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar cuando se anuncie. El podio gana una tirada gratis.",
+				"El torneo es los viernes a las 21:00. Quien lo gane tendrá su figura en el podio de la plaza hasta el siguiente. Más información: /juegos."
+			));
+		}
+		if (tiene(f, " asalto", " rey creeper", " minijueg", " los juegos", " partida")) {
+			return elegir(List.of(
+				"Escribe /juegos: hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas.",
+				"En /juegos puedes convocar una partida cuando quieras. Los sábados y los domingos hay además un asalto del Rey Creeper, a las 12:00, a las 18:00 y a las 22:00."
+			));
+		}
 		if (tiene(f, " nori", " cabina", " mirador", " vistas", " avionet", " atraccion")) {
 			return elegir(List.of(
 				"Escribe /noria para ir a la noria y haz clic derecho en el andén para subir. Para bajar, pulsa Shift.",
@@ -326,7 +338,7 @@ public final class IvyChat {
 			return elegir(List.of(
 				"En la Calvomática cada tirada cuesta 100 monedas o una tirada gratis. Hay gorros y auras, y cada 40 tiradas el premio ultrarraro está garantizado.",
 				"Escribe /calvomatica para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo.",
-				"Las tiradas gratis se consiguen con mi regalo diario, al mantener la racha."
+				"Las tiradas gratis se consiguen con mi regalo diario, al mantener la racha, y al completar las misiones de la semana."
 			));
 		}
 		if (tiene(f, " se busca", " sebusca", " cazarrecompens") || tiene(f, " recompens") && tiene(f, " jugador", " alguien", " ofrec", " cabeza", " por ")) {

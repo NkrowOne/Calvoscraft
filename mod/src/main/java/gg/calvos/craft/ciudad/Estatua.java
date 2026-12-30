@@ -314,11 +314,15 @@ public final class Estatua {
 	private void asentar(ServerLevel nivel) {
 		int cuantas = Recompensas.primeros(this.obra).size() - 1;
 		for (int i = 0; i < cuantas; i++) {
-			BlockPos p = BlockPos.containing(this.x + PEANAS[i][0], this.y, this.z + PEANAS[i][1] * this.frente);
-			BlockState hay = nivel.getBlockState(p);
-			if (hay.canBeReplaced() || planta(hay)) {
-				nivel.setBlock(p, bloque.defaultBlockState().setValue(Macizo.MATERIAL, Material.MARMOL), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-			}
+			asentar(nivel, BlockPos.containing(this.x + PEANAS[i][0], this.y, this.z + PEANAS[i][1] * this.frente));
+		}
+	}
+
+	/** El bloque que no se ve y hace que una peana se pueda pisar. */
+	static void asentar(ServerLevel nivel, BlockPos p) {
+		BlockState hay = nivel.getBlockState(p);
+		if (hay.canBeReplaced() || planta(hay)) {
+			nivel.setBlock(p, bloque.defaultBlockState().setValue(Macizo.MATERIAL, Material.MARMOL), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}
 	}
 
