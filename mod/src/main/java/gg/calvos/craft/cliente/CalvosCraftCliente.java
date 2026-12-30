@@ -110,7 +110,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	}
 
 	/** La contraseña solo se envía a CalvosCraft: cualquier otro servidor podría decir que entiende el mismo canal. */
-	private static boolean oficial(ServerData datos) {
+	static boolean oficial(ServerData datos) {
 		return datos != null && ServerAddress.parseString(datos.ip).getHost().equalsIgnoreCase(ServerAddress.parseString(DIRECCION).getHost());
 	}
 
