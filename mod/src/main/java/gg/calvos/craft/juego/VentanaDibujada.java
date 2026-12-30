@@ -1,0 +1,530 @@
+package gg.calvos.craft.juego;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
+import gg.calvos.craft.Modpack;
+import gg.calvos.craft.PaqueteRecursos;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.PlainTextContents;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.chat.contents.objects.PlayerSprite;
+import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.CommonButtonData;
+import net.minecraft.server.dialog.CommonDialogData;
+import net.minecraft.server.dialog.Dialog;
+import net.minecraft.server.dialog.DialogAction;
+import net.minecraft.server.dialog.Input;
+import net.minecraft.server.dialog.MultiActionDialog;
+import net.minecraft.server.dialog.body.DialogBody;
+import net.minecraft.server.dialog.body.ItemBody;
+import net.minecraft.server.dialog.body.PlainMessage;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.component.ResolvableProfile;
+
+/**
+ * El mismo panel de las ventanas para quien entra sin el modpack: va dibujado con letras propias en el texto, como en los cofres ({@link Lamina}).
+ * Cada dibujo sale del centro de su línea y vuelve a él, así que todas quedan alineadas midan lo que midan.
+ * El dibujo sale de herramientas/generar_ventana_sin_mods.py.
+ */
+final class VentanaDibujada {
+	private static final Lamina LAMINA = new Lamina("ventana.json", "ventana");
+	private static final double TITULO = 12, FINA = 8, GRUESA = 8.5, CIFRA = 10, BOTON = 9;
+	private static final int CENTRO = 8, MARGEN = 14, RENGLON = 9, LOSA = 64, ALTO_LOSA = 16;
+	/** Las mismas que en el generador. */
+	private static final int CABECERA = 27, HUECO = 23, CASILLA = 43, FILA = 22, PIE = 9, BASE = 24;
+	/** La primera línea del texto y lo que miden los botones que solo hacen sitio. */
+	private static final int PRIMERA = 4, INVISIBLE = 2;
+	/** Lo que Minecraft deja a los lados del texto, y algo de holgura para sus redondeos: si se pasa por poco, parte la línea. */
+	private static final int BORDES = 8 + 4;
+	/** Lo que mide «Descargar CalvosCraft Launcher» en la letra gruesa de Minecraft. */
+	private static final int LETRERO = 200;
+	private static final int BLANCO = 0xF4F7FF, SUAVE = 0xA5B4D4, APAGADO = 0x7283AB, ORO = 0xFFCC4D, VERDE = 0x58C47A, CORAL = 0xF77575, CIELO = 0x8FBBE6, PANEL = 0x131D38, HUNDIDA = 0x0B1226;
+
+	/** Un trozo de texto seguido, con su letra, su color y lo que hace al pulsarlo. */
+	private record Tramo(String texto, boolean gruesa, int color, Style estilo) {
+	}
+
+	/** Letras que la nuestra no tiene, por otras que sí. */
+	private static final Map<String, String> PARECIDAS = Map.of("→", "›", "←", "‹", "★", "•", "■", "•", "▶", "›", "✔", "•", "✖", "×", "\u00A0", " ");
+
+	private VentanaDibujada() {
+	}
+
+	static boolean usa(ServerPlayer j) {
+		return Modpack.de(j) == Modpack.Estado.NO && PaqueteRecursos.tiene(j);
+	}
+
+	/** La ventana dibujada, o null si no se puede: entonces sale la de siempre. */
+	static Dialog de(Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas) {
+		try {
+			return dibujar(titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas);
+		} catch (RuntimeException e) {
+			// Es solo un adorno: que falle no puede detener el servidor.
+			CalvosCraft.LOG.error("No se ha podido dibujar la ventana «{}»", titulo.getString(), e);
+			return null;
+		}
+	}
+
+	/** null si lleva algo que no sabemos dibujar. */
+	private static Dialog dibujar(Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas) {
+		JsonArray bases = LAMINA.datos.getAsJsonArray("bases");
+		List<ActionButton> todos = new ArrayList<>(botones);
+		if (columnas > 1) {
+			todos.removeIf(VentanaDibujada::vacio); // Con una sola columna separan unos botones de otros.
+		}
+		while (!todos.isEmpty() && vacio(todos.getLast())) {
+			todos.removeLast();
+		}
+		columnas = Math.min(columnas, Math.max(1, todos.size()));
+		int suyo = todos.stream().mapToInt(b -> b.button().width()).max().orElse(150);
+		if (salida != null) {
+			// La última de su fila, y del ancho de las demás si van varias.
+			while (columnas > 1 && todos.size() % columnas != columnas - 1) {
+				todos.add(invisible());
+			}
+			todos.add(columnas == 1 ? salida : ancho(salida, suyo));
+		}
+		while (todos.size() % columnas != 0) {
+			todos.add(invisible());
+		}
+		int filas = todos.size() / columnas;
+		int fila = (columnas - 1) * 2;
+		for (int c = 0; c < columnas; c++) {
+			int mayor = 0;
+			for (int i = c; i < todos.size(); i += columnas) {
+				mayor = Math.max(mayor, todos.get(i).button().width());
+			}
+			fila += mayor;
+		}
+		boolean tablas = cuerpo.stream().anyMatch(b -> b instanceof PlainMessage m && Marca.leer(m.contents()).containsKey("tabla"));
+		int hueco = tablas ? Math.max(fila + 20, 304) : fila + 20; // Con una tabla, el más ancho.
+		int ancho = LAMINA.datos.getAsJsonObject("cabecera").keySet().stream().mapToInt(Integer::parseInt).filter(a -> a >= hueco).min().orElse(0);
+		if (ancho == 0 || filas > LAMINA.datos.get("filas").getAsInt() || campos.size() >= bases.size()) {
+			return null;
+		}
+		List<MutableComponent> lineas = new ArrayList<>();
+		int cabe = ancho - 2 * MARGEN, x = CENTRO - cabe / 2;
+		for (DialogBody b : cuerpo) {
+			Component c = switch (b) {
+				case PlainMessage m -> m.contents();
+				case ItemBody i -> i.description().map(PlainMessage::contents).orElse(null);
+				default -> null;
+			};
+			if (c == null) {
+				continue;
+			}
+			if (!lineas.isEmpty()) {
+				lineas.add(Component.empty());
+			}
+			if (!escribir(lineas, c, x, cabe)) {
+				return null;
+			}
+		}
+		Map<String, String> marcas = Marca.leer(titulo);
+		if (marcas.containsKey("pagina")) {
+			String[] p = marcas.get("pagina").split("/");
+			String t = "Página " + p[0] + " de " + p[1] + (marcas.containsKey("cuantos") ? " · " + marcas.get("cuantos") : "");
+			if (!lineas.isEmpty()) {
+				lineas.add(Component.empty());
+			}
+			lineas.add(LAMINA.escribir("ventana_fina", FINA, x, t, APAGADO));
+		}
+		String nombre = conocido(titulo.getString().strip(), TITULO);
+		if (nombre == null) {
+			return null;
+		}
+		int total = Math.max(3, lineas.isEmpty() ? 0 : PRIMERA + lineas.size()), izquierda = CENTRO - ancho / 2;
+		int fin = RENGLON * (total - 1) + HUECO + CASILLA * campos.size() + FILA * filas - 2 + PIE;
+		String losas = LAMINA.datos.get("losas").getAsString();
+		if (CABECERA + ALTO_LOSA * losas.length() < fin - ALTO_LOSA) {
+			return null;
+		}
+		MutableComponent texto = Component.empty();
+		// Minecraft mide la altura con el ancho de la línea más larga: una tiene que medir de verdad lo que el panel o partiría las demás.
+		int medio = ancho / 2 + 2;
+		for (int n = 0; n < total; n++) {
+			if (n == total - 1) {
+				texto.append(espacio(medio));
+			}
+			if (n == 0) {
+				// Primero todo el fondo: si fuera línea a línea, cada una taparía el pie de las letras de la anterior.
+				for (int k = 0; CABECERA + ALTO_LOSA * k < fin - BASE; k++) {
+					texto.append(aLoAncho(losas.substring(k, k + 1), izquierda, ancho, PANEL));
+				}
+				texto.append(enSitio(LAMINA.datos.getAsJsonObject("cabecera").get(Integer.toString(ancho)).getAsString(), izquierda));
+				String figura = marcas.get("figura");
+				int tx = izquierda + MARGEN;
+				if (figura != null && Titulos.figura(figura) != null) {
+					texto.append(Component.literal(Lamina.mover(izquierda + 7 - CENTRO)).withStyle(s -> s.withFont(Lamina.letra("ventana")))).append(Titulos.figura(figura).withStyle(Style::withoutShadow))
+						.append(Component.literal(Lamina.mover(CENTRO - izquierda - 7)).withStyle(s -> s.withFont(Lamina.letra("ventana"))));
+					tx = izquierda + 37;
+				}
+				texto.append(LAMINA.escribir("ventana_titulo", TITULO, tx, recortar(nombre, TITULO, izquierda + ancho - 10 - tx), 0xFFFFFF));
+			}
+			if (n == total - 1) {
+				String b = bases.get(campos.size()).getAsJsonArray().get(filas - 1).getAsString();
+				for (int k = izquierda + LOSA; k < izquierda + ancho - LOSA; k += LOSA) {
+					texto.append(LAMINA.en(b.substring(1, 2), Math.min(k, izquierda + ancho - LOSA * 2), LOSA, 0xFFFFFF));
+				}
+				texto.append(LAMINA.en(b.substring(0, 1), izquierda, LOSA, 0xFFFFFF)).append(LAMINA.en(b.substring(2), izquierda + ancho - LOSA, LOSA, 0xFFFFFF));
+			}
+			if (n >= PRIMERA && n - PRIMERA < lineas.size()) {
+				texto.append(lineas.get(n - PRIMERA));
+			}
+			texto.append(n < total - 1 ? Component.literal("\n") : espacio(medio));
+		}
+		// Una fila más, invisible: la ventana recorta lo que queda por debajo del último botón, y ahí acaba el panel.
+		todos.replaceAll(VentanaDibujada::rotular);
+		todos.add(invisible());
+		return new MultiActionDialog(
+			new CommonDialogData(
+				Component.empty(), Optional.of(titulo), cerrable, false, despues, List.of(new PlainMessage(texto.withStyle(Style::withoutShadow), 2 * medio + BORDES)),
+				campos.stream().map(VentanaDibujada::casilla).toList()
+			),
+			todos, Optional.empty(), columnas
+		);
+	}
+
+	/** Un dibujo de varios trozos que ya vuelve solo a donde empezó. */
+	private static MutableComponent enSitio(String dibujo, int x) {
+		return LAMINA.pieza(Lamina.mover(x - CENTRO) + dibujo + Lamina.mover(CENTRO - x));
+	}
+
+	private static MutableComponent aLoAncho(String losa, int x, int ancho, int color) {
+		StringBuilder s = new StringBuilder(Lamina.mover(x - CENTRO));
+		int van = 0;
+		while (van < ancho) {
+			int sitio = Math.min(van, ancho - LOSA);
+			s.append(Lamina.mover(sitio - van)).append(losa).append(Lamina.mover(-1));
+			van = sitio + LOSA;
+		}
+		return LAMINA.pieza(s + Lamina.mover(CENTRO - x - ancho), color);
+	}
+
+	/** Una barra de ese largo, con trozos de 1, 2, 4... píxeles. */
+	private static MutableComponent tira(int x, int largo, int color) {
+		String tiras = LAMINA.datos.get("tiras").getAsString();
+		StringBuilder s = new StringBuilder(Lamina.mover(x - CENTRO));
+		int van = 0;
+		for (int i = tiras.length() - 1; i >= 0; i--) {
+			while (largo - van >= 1 << i) {
+				s.append(tiras.charAt(i)).append(Lamina.mover(-1));
+				van += 1 << i;
+			}
+		}
+		return LAMINA.pieza(s + Lamina.mover(CENTRO - x - van), color);
+	}
+
+	// ---- El texto ----
+
+	/** @return si se ha podido escribir todo */
+	private static boolean escribir(List<MutableComponent> lineas, Component c, int x, int cabe) {
+		Map<String, String> marcas = Marca.leer(c);
+		if (marcas.containsKey("tabla")) {
+			return tabla(lineas, c, marcas.get("tabla"), x, cabe);
+		}
+		if (marcas.containsKey("cifras")) {
+			for (Component f : c.getSiblings()) {
+				String[] que = f.getString().strip().split(": ", 2);
+				if (que.length < 2) {
+					continue;
+				}
+				String nombre = conocido(que[0], FINA), cuanto = conocido(que[1], GRUESA);
+				if (nombre == null || cuanto == null) {
+					return false;
+				}
+				lineas.add(LAMINA.escribir("ventana_fina", FINA, x, nombre, SUAVE).append(LAMINA.escribir("ventana_gruesa", GRUESA, x + cabe - LAMINA.ancho(cuanto, GRUESA), cuanto, ORO)));
+			}
+			return true;
+		}
+		if (marcas.containsKey("barra")) {
+			String[] n = marcas.get("barra").split("/");
+			int van = Math.clamp(Math.round((float) cabe * Integer.parseInt(n[0]) / Integer.parseInt(n[1])), 0, cabe);
+			lineas.add(tira(x, cabe, HUNDIDA).append(tira(x, van, ORO)));
+			List<Component> resto = c.getSiblings();
+			return resto.size() < 2 || parrafo(lineas, resto.getLast(), x, cabe);
+		}
+		return parrafo(lineas, c, x, cabe);
+	}
+
+	private static boolean tabla(List<MutableComponent> lineas, Component c, String columnas, int x, int cabe) {
+		String[] cs = columnas.split(",");
+		int[] sitio = new int[cs.length + 1];
+		int fijo = 0;
+		for (int i = 0; i < cs.length - 1; i++) {
+			fijo += Integer.parseInt(cs[i].split(":")[1]);
+		}
+		// Las medidas son las de la ventana del modpack, con la letra de 14 en lugar de la de 8. La última columna conserva al menos un tercio.
+		double escala = Math.min(8 / 14.0, cabe * 2 / 3.0 / Math.max(1, fijo));
+		MutableComponent titulos = Component.empty();
+		for (int i = 0; i < cs.length; i++) {
+			String[] q = cs[i].split(":");
+			sitio[i + 1] = i == cs.length - 1 ? cabe : sitio[i] + (int) (Integer.parseInt(q[1]) * escala);
+			String t = conocido(q[0], FINA);
+			if (t == null) {
+				return false;
+			}
+			titulos.append(LAMINA.escribir("ventana_fina", FINA, x + sitio[i], recortar(t, FINA, sitio[i + 1] - sitio[i] - 4), APAGADO));
+		}
+		lineas.add(titulos);
+		for (Component fila : c.getSiblings()) {
+			List<Component> celdas = fila.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("celda")).toList();
+			if (celdas.isEmpty()) {
+				continue;
+			}
+			MutableComponent l = Component.empty();
+			for (int i = 0; i < Math.min(celdas.size(), cs.length); i++) {
+				List<Tramo> tramos = tramos(celdas.get(i));
+				if (tramos == null) {
+					return false;
+				}
+				double van = 0, hay = sitio[i + 1] - sitio[i] - 4;
+				for (Tramo t : tramos) {
+					double alto = t.gruesa ? GRUESA : FINA;
+					String s = conocido(t.texto.replace('\n', ' '), alto);
+					if (s == null) {
+						return false;
+					}
+					s = recortar(s, alto, hay - van);
+					l.append(poner(s, t, x + sitio[i] + van));
+					van += LAMINA.ancho(s, alto);
+				}
+			}
+			lineas.add(l);
+		}
+		return true;
+	}
+
+	/** Lo reparte en líneas por palabras, sin perder los colores. */
+	private static boolean parrafo(List<MutableComponent> lineas, Component c, int x, int cabe) {
+		List<Tramo> tramos = tramos(c);
+		if (tramos == null) {
+			return false;
+		}
+		MutableComponent linea = Component.empty();
+		double van = 0;
+		boolean algo = false;
+		for (Tramo t : tramos) {
+			int logo = LAMINA.datos.getAsJsonObject("logos").has(t.texto) ? LAMINA.datos.getAsJsonObject("logos").get(t.texto).getAsInt() : 0;
+			if (logo > 0) {
+				Component dibujo = t.texto.endsWith("menor") ? Texto.logoMenor() : Texto.logo();
+				linea.append(espacio(-logo / 2)).append(dibujo).append(espacio(logo / 2 - logo));
+				algo = true;
+				if (!t.texto.endsWith("menor")) {
+					// El grande baja hasta dos líneas más.
+					lineas.add(linea);
+					lineas.add(Component.empty());
+					linea = Component.empty();
+				}
+				continue;
+			}
+			double alto = t.gruesa ? GRUESA : FINA;
+			String[] renglones = t.texto.split("\n", -1);
+			for (int r = 0; r < renglones.length; r++) {
+				if (r > 0) {
+					lineas.add(linea);
+					linea = Component.empty();
+					van = 0;
+					algo = false;
+				}
+				String s = conocido(renglones[r], alto);
+				if (s == null) {
+					return false;
+				}
+				StringBuilder junto = new StringBuilder();
+				double desde = van;
+				for (String palabra : s.split("(?<= )")) {
+					double w = LAMINA.ancho(palabra.stripTrailing(), alto);
+					// Un signo suelto se queda pegado a la palabra anterior, aunque sea de otro color.
+					boolean signo = junto.isEmpty() && !palabra.isEmpty() && palabra.length() < 3 && ".,;:!?)»".indexOf(palabra.charAt(0)) >= 0;
+					if (van + w > cabe && van > 0 && !signo) {
+						linea.append(poner(junto.toString(), t, x + desde));
+						junto.setLength(0);
+						lineas.add(linea);
+						linea = Component.empty();
+						van = desde = 0;
+						if (palabra.isBlank()) {
+							continue;
+						}
+					}
+					junto.append(palabra);
+					van += LAMINA.ancho(palabra, alto);
+					algo |= !palabra.isBlank();
+				}
+				if (!junto.isEmpty()) {
+					linea.append(poner(junto.toString(), t, x + desde));
+				}
+			}
+		}
+		if (algo || !linea.getSiblings().isEmpty()) {
+			lineas.add(linea);
+		}
+		return true;
+	}
+
+	private static MutableComponent espacio(int n) {
+		return Component.literal(Lamina.mover(n)).withStyle(s -> s.withFont(Lamina.letra("ventana")));
+	}
+
+	/** Con la precisión de un sexto de píxel: si se redondeara, unos tramos se comerían el espacio que los separa de los siguientes. */
+	private static MutableComponent poner(String s, Tramo t, double x) {
+		int antes = (int) Math.round((x - CENTRO) * 6), ida = Math.floorDiv(antes, 6), total = Math.floorMod(antes, 6) + (int) Math.round(LAMINA.ancho(s, t.gruesa ? GRUESA : FINA) * 6);
+		int entero = Math.ceilDiv(total, 6);
+		String texto = Lamina.mover(ida) + sextos(Math.floorMod(antes, 6)) + s + sextos(entero * 6 - total) + Lamina.mover(-ida - entero);
+		return Component.literal(texto).withStyle(e -> e.withFont(Lamina.letra(t.gruesa ? "ventana_gruesa" : "ventana_fina")).withColor(t.color).withClickEvent(t.estilo.getClickEvent()).withHoverEvent(t.estilo.getHoverEvent()));
+	}
+
+	private static String sextos(int n) {
+		return n == 0 ? "" : Character.toString(0xE120 + n);
+	}
+
+	/** null si lleva dentro un dibujo que no conocemos. */
+	private static List<Tramo> tramos(Component c) {
+		List<Tramo> l = new ArrayList<>();
+		return recoger(c, Style.EMPTY, l) ? l : null;
+	}
+
+	private static boolean recoger(Component c, Style de, List<Tramo> l) {
+		Style s = c.getStyle().applyTo(de);
+		if (c.getContents() instanceof TranslatableContents t && LAMINA.datos.getAsJsonObject("logos").has(t.getKey())) {
+			l.add(new Tramo(t.getKey(), false, 0xFFFFFF, s));
+		} else {
+			String suyo = c.plainCopy().getString();
+			if (!suyo.isEmpty()) {
+				int color = color(s.getColor());
+				l.add(new Tramo(suyo, s.isBold() || color != BLANCO && color != SUAVE && color != APAGADO, color, s));
+			}
+		}
+		for (Component h : c.getSiblings()) {
+			if (!recoger(h, s, l)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Los colores del chat, en los de nuestros menús. */
+	private static int color(TextColor c) {
+		ChatFormatting f = c == null ? null : Arrays.stream(ChatFormatting.values()).filter(q -> c.equals(TextColor.fromLegacyFormat(q))).findFirst().orElse(null);
+		return switch (f) {
+			case GRAY -> SUAVE;
+			case DARK_GRAY -> APAGADO;
+			case YELLOW, GOLD -> ORO;
+			case GREEN, DARK_GREEN -> VERDE;
+			case RED, DARK_RED -> CORAL;
+			case AQUA, DARK_AQUA, BLUE -> CIELO;
+			case null -> c == null ? BLANCO : c.getValue();
+			default -> BLANCO;
+		};
+	}
+
+	/** El texto con letras que sabemos medir, o null si lleva alguna que no. */
+	private static String conocido(String t, double alto) {
+		JsonObject letras = LAMINA.datos.getAsJsonObject("medidas").getAsJsonObject(Double.toString(alto));
+		StringBuilder s = new StringBuilder();
+		for (String c : t.codePoints().mapToObj(Character::toString).toList()) {
+			String q = letras.has(c) ? c : PARECIDAS.getOrDefault(c, "");
+			if (!letras.has(q)) {
+				return null;
+			}
+			s.append(q);
+		}
+		return s.toString();
+	}
+
+	private static String recortar(String t, double alto, double cabe) {
+		if (LAMINA.ancho(t, alto) <= cabe) {
+			return t;
+		}
+		while (!t.isEmpty() && LAMINA.ancho(t + "…", alto) > cabe) {
+			t = t.substring(0, t.length() - 1);
+		}
+		return t.stripTrailing() + "…";
+	}
+
+	// ---- Botones y casillas ----
+
+	private static boolean vacio(ActionButton b) {
+		return b.button().width() <= INVISIBLE;
+	}
+
+	private static ActionButton invisible() {
+		return Ventanas.boton("", null, INVISIBLE, null);
+	}
+
+	private static ActionButton ancho(ActionButton b, int ancho) {
+		return new ActionButton(new CommonButtonData(b.button().label(), b.button().tooltip(), ancho), b.action());
+	}
+
+	/** Con nuestra letra y, si es de un jugador, con su cara. */
+	private static ActionButton rotular(ActionButton b) {
+		MutableComponent rotulo = rotulo(b.button().label());
+		return rotulo == null || vacio(b) ? b : new ActionButton(new CommonButtonData(rotulo, b.button().tooltip(), b.button().width()), b.action());
+	}
+
+	private static MutableComponent rotulo(Component c) {
+		if (Marca.leer(c).containsKey("imagen")) {
+			return launcher(c);
+		}
+		boolean principal = Marca.leer(c).containsKey("principal");
+		MutableComponent r = Component.empty();
+		String cara = Marca.leer(c).get("cara");
+		if (cara != null) {
+			r.append(Component.object(new PlayerSprite(ResolvableProfile.createUnresolved(cara), true), Component.empty())).append("  ");
+		}
+		List<Tramo> tramos = tramos(c);
+		for (Tramo t : tramos == null ? List.<Tramo>of() : tramos) {
+			String s = conocido(t.texto, BOTON);
+			if (s == null) {
+				return null;
+			}
+			int color = principal ? ORO : t.color == CORAL || t.color == SUAVE || t.color == APAGADO ? t.color : BLANCO;
+			r.append(Component.literal(s).withStyle(e -> e.withFont(Lamina.letra("ventana_boton")).withColor(color)));
+		}
+		return r.withStyle(Style::withoutShadow);
+	}
+
+	/** El del launcher lleva una corona y un resplandor colocados según lo que mide su letrero en la letra de Minecraft: el nuestro ocupa lo mismo. */
+	private static MutableComponent launcher(Component c) {
+		MutableComponent r = Component.empty();
+		for (Component h : c.getSiblings()) {
+			String t = h.getString();
+			double w = LAMINA.ancho(t, CIFRA);
+			if (t.isBlank() || !h.getContents().equals(PlainTextContents.EMPTY) || w > LETRERO) {
+				r.append(h);
+				continue;
+			}
+			int antes = (int) (LETRERO - w) / 2, resto = (int) Math.round((Math.ceil(w) - w) * 6);
+			r.append(espacio(antes)).append(Component.literal(t + sextos(resto)).withStyle(e -> e.withFont(Lamina.letra("ventana_cifra")).withColor(ORO)))
+				.append(espacio(LETRERO - antes - (int) Math.ceil(w)));
+		}
+		return r.withStyle(Style::withoutShadow);
+	}
+
+	private static Input casilla(Input i) {
+		if (!(i.control() instanceof net.minecraft.server.dialog.input.TextInput t)) {
+			return i;
+		}
+		MutableComponent rotulo = Component.empty();
+		List<Tramo> tramos = tramos(t.label());
+		for (Tramo q : tramos == null ? List.<Tramo>of() : tramos) {
+			String s = conocido(q.texto, FINA);
+			if (s == null) {
+				return i;
+			}
+			rotulo.append(Component.literal(s).withStyle(e -> e.withFont(Lamina.letra("ventana_fina")).withColor(q.color == BLANCO ? SUAVE : q.color)));
+		}
+		return new Input(i.key(), new net.minecraft.server.dialog.input.TextInput(t.width(), rotulo.withStyle(Style::withoutShadow), t.labelVisible(), t.initial(), t.maxLength(), t.multiline()));
+	}
+}

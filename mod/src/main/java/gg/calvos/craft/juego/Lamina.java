@@ -23,7 +23,7 @@ final class Lamina {
 		this.fuente = fuente;
 	}
 
-	private static FontDescription letra(String nombre) {
+	static FontDescription letra(String nombre) {
 		return new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, nombre));
 	}
 

@@ -193,6 +193,11 @@ public final class Ventanas {
 			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
 			return;
 		}
+		Dialog dibujada = VentanaDibujada.usa(j) ? VentanaDibujada.de(titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas) : null;
+		if (dibujada != null) {
+			j.openDialog(Holder.direct(dibujada));
+			return;
+		}
 		Dialog d = new MultiActionDialog(
 			new CommonDialogData(titulo, Optional.empty(), cerrable, false, despues, cuerpo, campos), botones, Optional.ofNullable(salida), columnas
 		);
