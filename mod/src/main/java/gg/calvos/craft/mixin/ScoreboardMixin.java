@@ -8,18 +8,13 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import org.spongepowered.asm.mixin.Mixin;
 
-/**
- * Los equipos solo se borran en el hilo del servidor.
- *
- * <p>Fabric avisa de la desconexión también desde el hilo de red, y ahí Solstice borra el equipo del jugador.
- * Si salían varios a la vez, los mapas del marcador se estropeaban y el servidor acababa cerrándose.
- */
+/** Los equipos se borran siempre en el hilo del servidor. Si se está apagando, Solstice los limpia al arrancar. */
 @Mixin(Scoreboard.class)
 abstract class ScoreboardMixin {
 	@WrapMethod(method = "removePlayerTeam")
 	private void calvoscraft$enSuHilo(PlayerTeam equipo, Operation<Void> original) {
 		MinecraftServer s = (Object) this instanceof ServerScoreboard m ? ((ServerScoreboardAccessor) m).calvoscraft$servidor() : null;
-		if (s == null || s.isSameThread() || !s.isRunning()) {
+		if (s == null || s.isSameThread()) {
 			original.call(equipo);
 		} else {
 			s.execute(() -> original.call(equipo));
