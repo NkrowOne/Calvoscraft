@@ -34,7 +34,7 @@ public final class FigurasBedrock {
 		void avisar(UUID jugador, UUID figura, String propiedad, float valor);
 	}
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta u obra */
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, mueble, creeper o peluquin */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
 		public Map<String, Float> para(UUID jugador) {
 			Map<String, Float> todos = new ConcurrentHashMap<>(this.valores);
@@ -209,15 +209,20 @@ public final class FigurasBedrock {
 		private int faltan;
 
 		Persona(ServerLevel nivel, String quien, String etiqueta) {
+			this(nivel, "persona");
+			this.addTag(etiqueta);
+			this.con("cual", persona(quien));
+		}
+
+		/** Otra figura del paquete a la que se puede tocar. */
+		Persona(ServerLevel nivel, String tipo) {
 			super(EntityTypes.WANDERING_TRADER, nivel);
 			this.setNoAi(true);
 			this.setSilent(true);
 			this.setPermanentlyInvulnerable(true);
 			this.setNoGravity(true);
 			this.setPersistenceRequired();
-			this.addTag(etiqueta);
-			nueva(this.getUUID(), "persona");
-			this.con("cual", persona(quien));
+			nueva(this.getUUID(), tipo);
 		}
 
 		Persona con(String propiedad, float valor) {
