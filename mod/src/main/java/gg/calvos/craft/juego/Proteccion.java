@@ -240,7 +240,7 @@ public final class Proteccion {
 	public static boolean puedeGolpear(Player j, Entity e) {
 		if (!ciudad(e) || libre(j)) {
 			Bases.Base b = Bases.en(e);
-			return b == null || Bases.permite(b, j) || libre(j) || salvaje(e) || suyo(j, e);
+			return b == null || Bases.permite(b, j) || libre(j) || salvaje(e) || suyo(j, e) || Bases.comun(e.level(), e.blockPosition());
 		}
 		int zona = Plano.zona(e.getBlockX(), e.getBlockZ());
 		boolean suya = zona > 0 && Parcelas.puede(zona, j.getUUID());
@@ -268,7 +268,7 @@ public final class Proteccion {
 	}
 
 	private static boolean puede(Player j, Level nivel, BlockPos p) {
-		return puede(j, nivel, p.getX(), p.getZ());
+		return puede(j, nivel, p.getX(), p.getZ()) || !ciudad(nivel, p.getX(), p.getZ()) && Bases.comun(nivel, p);
 	}
 
 	/** Criaturas y proyectiles: los de un jugador pueden lo que él; los demás, solo dentro de su misma parcela y sin ser monstruos. */
@@ -404,7 +404,7 @@ public final class Proteccion {
 				reenviar(j);
 				return InteractionResult.FAIL;
 			}
-			boolean base = Bases.hay(nivel, pos.getX(), pos.getZ());
+			boolean base = Bases.hay(nivel, pos.getX(), pos.getZ()) && !Bases.comun(nivel, pos);
 			if (base && tumba(tocado)) {
 				return InteractionResult.PASS; // Cada uno recoge la suya, muera donde muera.
 			}

@@ -28,10 +28,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
@@ -55,14 +61,41 @@ public final class Bases {
 	private static final int REPASO = 20 * 60 * 20, GUARDADO = 30 * 20;
 	/** Las construcciones del juego que se pueden quedar dentro de una base: no son un sitio al que vaya todo el mundo. */
 	private static final Set<String> SIN_INTERES = Set.of("mineshaft", "ruined_portal", "shipwreck", "buried_treasure", "ocean_ruin", "nether_fossil");
+	/** Bloques de tierra que tiene encima una construcción para que cuente como enterrada. */
+	private static final int ENTERRADA = 4;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	/** Cuántos bloques ha colocado cada jugador en ese trozo de mundo: nadie puede quedarse con lo que ha construido otro. */
 	private static final AttachmentType<Map<UUID, Integer>> COLOCADOS = AttachmentRegistry.createPersistent(
 		Identifier.fromNamespaceAndPath(CalvosCraft.ID, "colocados"), Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT)
 	);
 
+	/** A quién dispara una torreta. Los nombres están guardados en bases.json: no cambiarlos. */
+	enum Modo {
+		TODOS("a monstruos e intrusos", "&a"), MONSTRUOS("solo a monstruos", "&e"), INTRUSOS("solo a intrusos", "&c"), NADIE("apagada", "&7");
+
+		private final String texto, tinta;
+
+		Modo(String texto, String tinta) {
+			this.texto = texto;
+			this.tinta = tinta;
+		}
+
+		boolean monstruos() {
+			return this == TODOS || this == MONSTRUOS;
+		}
+
+		boolean intrusos() {
+			return this == TODOS || this == INTRUSOS;
+		}
+
+		String dice() {
+			return (this == NADIE ? "" : "Dispara ") + this.tinta + (this.texto);
+		}
+	}
+
 	static final class Torreta {
 		int x, y, z;
+		Modo modo = Modo.TODOS;
 		Direction mira = Direction.NORTH;
 
 		BlockPos sitio() {
@@ -73,7 +106,6 @@ public final class Bases {
 	static final class Base {
 		int x, y, z;
 		Direction mira = Direction.NORTH;
-		boolean monstruos = true, intrusos = true;
 		List<Torreta> torretas = new ArrayList<>();
 		/** La última vez que le robaron, y cuándo lo intentó cada uno (ver Pirateo). */
 		long asaltada;
@@ -147,6 +179,7 @@ public final class Bases {
 	public static void cargar(MinecraftServer s) {
 		archivo = s.getWorldPath(LevelResource.ROOT).resolve(CalvosCraft.ID).resolve("bases.json");
 		datos = new Datos();
+		ALA_VISTA.clear();
 		if (Files.exists(archivo)) {
 			try (Reader r = Files.newBufferedReader(archivo)) {
 				Datos leidos = GSON.fromJson(r, Datos.class);
@@ -279,6 +312,9 @@ public final class Bases {
 		Map<UUID, Integer> ahora = new HashMap<>(chunk.getAttachedOrElse(COLOCADOS, Map.of()));
 		ahora.merge(j.getUUID(), 1, Integer::sum);
 		chunk.setAttached(COLOCADOS, ahora);
+		if (nivel.getBlockEntity(p) instanceof Container && comun(nivel, p)) {
+			j.sendSystemMessage(Texto.aviso("&fEsta mazmorra está abierta a todos: lo que guardes aquí &cno está protegido"));
+		}
 	}
 
 	// --- Dónde se puede -----------------------------------------------------------------------------------
@@ -304,19 +340,18 @@ public final class Bases {
 			}
 		}
 		ServerLevel nivel = j.level();
-		var registro = nivel.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		if (ALA_VISTA.size() > 512) {
+			ALA_VISTA.clear();
+		}
+		if (ALA_VISTA.computeIfAbsent(ChunkPos.pack(cx, cz), k -> alaVista(nivel, cx, cz))) {
+			return "&fAquí hay una construcción del mundo abierta a todos. Busca otro sitio";
+		}
 		Map<UUID, Integer> colocados = new HashMap<>();
 		for (int x = -LADO; x <= LADO; x++) {
 			for (int z = -LADO; z <= LADO; z++) {
 				var chunk = nivel.getChunk(cx + x, cz + z);
 				if (Carga.protege(nivel, new BlockPos((cx + x) * 16 + 8, p.getY(), (cz + z) * 16 + 8))) {
 					return "&fAquí ha aterrizado el globo de carga. Busca otro sitio";
-				}
-				for (var e : chunk.getAllReferences().entrySet()) {
-					Identifier cual = registro.getKey(e.getKey());
-					if (!e.getValue().isEmpty() && cual != null && SIN_INTERES.stream().noneMatch(s -> cual.getPath().startsWith(s))) {
-						return "&fAquí hay una construcción del mundo abierta a todos. Busca otro sitio";
-					}
 				}
 				chunk.getAttachedOrElse(COLOCADOS, Map.<UUID, Integer>of()).forEach((id, n) -> colocados.merge(id, n, Integer::sum));
 			}
@@ -328,6 +363,43 @@ public final class Bases {
 			}
 		}
 		return null;
+	}
+
+	/** Sitios en los que ya se ha mirado si hay una construcción del juego a la vista. */
+	private static final Map<Long, Boolean> ALA_VISTA = new HashMap<>();
+
+	private static boolean interesa(Level nivel, Structure e) {
+		Identifier cual = nivel.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(e);
+		return cual != null && SIN_INTERES.stream().noneMatch(s -> cual.getPath().startsWith(s));
+	}
+
+	/** Si en ese sitio asoma una construcción del juego. Las que quedan enterradas no impiden proteger lo de encima: siguen abiertas a todos (ver comun). */
+	private static boolean alaVista(ServerLevel nivel, int cx, int cz) {
+		BoundingBox zona = new BoundingBox((cx - LADO) * 16, nivel.getMinY(), (cz - LADO) * 16, (cx + LADO) * 16 + 15, nivel.getMaxY(), (cz + LADO) * 16 + 15);
+		for (int x = cx - LADO; x <= cx + LADO; x++) {
+			for (int z = cz - LADO; z <= cz + LADO; z++) {
+				for (StructureStart e : nivel.structureManager().startsForStructure(x, z, s -> interesa(nivel, s))) {
+					for (StructurePiece trozo : e.getPieces()) {
+						BoundingBox c = trozo.getBoundingBox();
+						if (c.intersects(zona)) {
+							int mx = Math.clamp((c.minX() + c.maxX()) / 2, zona.minX(), zona.maxX()), mz = Math.clamp((c.minZ() + c.maxZ()) / 2, zona.minZ(), zona.maxZ());
+							if (c.maxY() > nivel.getHeight(Heightmap.Types.OCEAN_FLOOR, mx, mz) - ENTERRADA) {
+								return true;
+							}
+						}
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Dentro de una mazmorra o de otra construcción enterrada bajo una base: es de todos. */
+	static boolean comun(Level nivel, BlockPos p) {
+		if (!(nivel instanceof ServerLevel s) || !hay(nivel, p.getX(), p.getZ()) || p.getY() > s.getHeight(Heightmap.Types.OCEAN_FLOOR, p.getX(), p.getZ()) - ENTERRADA) {
+			return false;
+		}
+		return s.structureManager().startsForStructure(p.getX() >> 4, p.getZ() >> 4, e -> interesa(nivel, e)).stream().flatMap(e -> e.getPieces().stream()).anyMatch(t -> t.getBoundingBox().isInside(p));
 	}
 
 	/** Lo que impide colocar una torreta en ese sitio, o null. */
@@ -451,13 +523,8 @@ public final class Bases {
 		PiezaBase.borrar(nivel, t.sitio());
 	}
 
-	static void cambiarMonstruos(Base b) {
-		b.monstruos = !b.monstruos;
-		guardar();
-	}
-
-	static void cambiarIntrusos(Base b) {
-		b.intrusos = !b.intrusos;
+	static void cambiarModo(Torreta t) {
+		t.modo = Modo.values()[(t.modo.ordinal() + 1) % Modo.values().length];
 		guardar();
 	}
 

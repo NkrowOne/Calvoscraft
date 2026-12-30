@@ -57,20 +57,20 @@ final class MenuBase {
 					}
 				}))))
 				.then(literal("flechas").executes(c -> Comandos.con(c, (j, x) -> todasLasFlechas(j))))
-				.then(literal("monstruos").then(numero().executes(c -> Comandos.con(c, (j, x) -> {
+				.then(literal("torretas").then(numero().executes(c -> Comandos.con(c, (j, x) -> {
 					Bases.Base b = cual(j, x);
 					if (b != null) {
-						Bases.cambiarMonstruos(b);
-						base(j, b);
+						torretas(j, b);
 					}
 				}))))
-				.then(literal("intrusos").then(numero().executes(c -> Comandos.con(c, (j, x) -> {
+				.then(literal("modo").then(numero().then(torreta().executes(c -> Comandos.con(c, (j, x) -> {
 					Bases.Base b = cual(j, x);
-					if (b != null) {
-						Bases.cambiarIntrusos(b);
-						base(j, b);
+					Bases.Torreta t = cual(b, x);
+					if (t != null) {
+						Bases.cambiarModo(t);
+						torreta(j, b, t);
 					}
-				}))))
+				})))))
 				.then(literal("guardar").then(numero().then(torreta().executes(c -> Comandos.con(c, (j, x) -> {
 					Bases.Base b = cual(j, x);
 					Bases.Torreta t = cual(b, x);
@@ -179,9 +179,7 @@ final class MenuBase {
 			botones.add(principal(boton("dispenser", "&a&lColocar una torreta", coste(d.torretasGuardadas(), Bases.PRECIO_TORRETA), ANCHO, orden("/base torreta"))));
 		}
 		if (!b.torretas.isEmpty()) {
-			botones.add(boton("arrow", "&fCargar flechas", "&7Guarda las flechas que llevas para tus torretas", ANCHO, orden("/base flechas")));
-			botones.add(boton("zombie_head", "&fDisparar a monstruos: " + (b.monstruos ? "&así" : "&cno"), "&7Haz clic para cambiarlo", ANCHO, orden("/base monstruos " + n)));
-			botones.add(boton("player_head", "&fDisparar a intrusos: " + (b.intrusos ? "&así" : "&cno"), "&7Los intrusos son los jugadores que no están en tu lista de amigos", ANCHO, orden("/base intrusos " + n)));
+			botones.add(boton("crossbow", "&fMis torretas", "&7Elige a quién disparan, cárgalas o cámbialas de sitio", ANCHO, orden("/base torretas " + n)));
 		}
 		if (aqui) {
 			botones.add(boton("light_blue_dye", "&bVer hasta dónde llega", "&7Muestra el borde durante unos segundos", ANCHO, orden("/base borde " + n)));
@@ -190,7 +188,7 @@ final class MenuBase {
 		botones.add(boton("barrier", "&cRetirar el atril", "&7El sitio deja de estar protegido", ANCHO, orden("/base retirar " + n)));
 		String nota = d.flechas == 0 && !b.torretas.isEmpty() ? "&cTus torretas no tienen flechas."
 			: b.torretas.isEmpty() ? "&fUna torreta dispara a los monstruos y a los intrusos que entran en tu base. Nunca a ti ni a tus amigos."
-			: "&7Las flechas sirven para todas tus torretas.";
+			: "&fHaz clic en una torreta para cambiar a quién dispara.";
 		abrir(
 			j, "&lBase " + n, true, DialogAction.CLOSE,
 			List.of(cifras(new Cifra("Torretas", b.torretas.size() + " de " + Bases.TORRETAS), new Cifra("Flechas", Texto.numero(d.flechas)), new Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas))), texto(nota)),
@@ -198,18 +196,33 @@ final class MenuBase {
 		);
 	}
 
+	private static void torretas(ServerPlayer j, Bases.Base b) {
+		int n = numero(b);
+		List<ActionButton> botones = new ArrayList<>();
+		botones.add(principal(boton("arrow", "&a&lCargar flechas", "&7Guarda las flechas que llevas para tus torretas", ANCHO, orden("/base flechas"))));
+		for (int i = 0; i < b.torretas.size(); i++) {
+			Bases.Torreta t = b.torretas.get(i);
+			botones.add(boton("crossbow", "&fTorreta " + (i + 1) + " &7· &e" + t.x + ", " + t.z, "&f" + t.modo.dice(), ANCHO, orden("/base torreta " + n + " " + (i + 1))));
+		}
+		abrir(
+			j, "&lMis torretas", true, DialogAction.CLOSE,
+			List.of(cifras(new Cifra("Torretas", b.torretas.size() + " de " + Bases.TORRETAS), new Cifra("Flechas", Texto.numero(Bases.de(b.dueno).flechas))), texto("&fHaz clic en una torreta para cambiar a quién dispara.\n&7Los intrusos son los jugadores que no están en tu lista de amigos.")),
+			List.of(), botones, boton("Volver", null, 100, orden("/base ver " + n)), 1
+		);
+	}
+
 	static void torreta(ServerPlayer j, Bases.Base b, Bases.Torreta t) {
 		String cual = numero(b) + " " + (b.torretas.indexOf(t) + 1);
 		abrir(
-			j, "&lTorreta", true, DialogAction.CLOSE,
-			List.of(cifras(new Cifra("Flechas", Texto.numero(Bases.de(b.dueno).flechas))), texto("&fTambién puedes cargarla haciendo clic en ella con flechas en la mano.")),
+			j, "&lTorreta " + (b.torretas.indexOf(t) + 1), true, DialogAction.CLOSE,
+			List.of(cifras(new Cifra("Flechas", Texto.numero(Bases.de(b.dueno).flechas))), texto("&fTambién puedes hacer clic en la torreta para cambiar a quién dispara, y cargarla haciendo clic con flechas en la mano.")),
 			List.of(),
 			List.of(
-				principal(boton("arrow", "&a&lCargar flechas", "&7Guarda las flechas que llevas para tus torretas", ANCHO, orden("/base flechas"))),
+				principal(boton("target", "&f" + t.modo.dice(), "&7Haz clic para cambiar a quién dispara", ANCHO, orden("/base modo " + cual))),
 				boton("compass", "&fMover", "&7Elige otro sitio dentro de tu base", ANCHO, orden("/base mover " + cual)),
 				boton("chest", "&fGuardar", "&7Podrás volver a colocarla gratis", ANCHO, orden("/base guardar " + cual))
 			),
-			boton("Volver", null, 100, orden("/base ver " + numero(b))), 1
+			boton("Volver", null, 100, orden("/base torretas " + numero(b))), 1
 		);
 	}
 

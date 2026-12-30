@@ -63,7 +63,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static final EnumProperty<Cual> CUAL = EnumProperty.create("pieza", Cual.class);
 	private static final EnumProperty<Direction> MIRA = BlockStateProperties.HORIZONTAL_FACING;
 	private static final BooleanProperty ARRIBA = BooleanProperty.create("arriba");
-	private static final int CADA = 2, RECORDAR = 30, PLAZO = 120 * 20, CONSULTA = 20 * 20, BORDE_CADA = 10, REPETIR = 10;
+	private static final int CADA = 2, RECORDAR = 30, PLAZO = 120 * 20, CONSULTA = 20 * 20, BORDE_CADA = 10, REPETIR = 6;
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Dónde gira la ballesta, desde el suelo de la torreta. */
 	static final double EJE = 14 / 16.0;
@@ -467,9 +467,12 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (!es(b)) {
 			return false;
 		}
-		if (mano == InteractionHand.MAIN_HAND && ahora - ULTIMO.getOrDefault(j.getUUID(), -REPETIR) >= REPETIR) {
-			ULTIMO.put(j.getUUID(), ahora);
-			tocar(j, base(golpe.getBlockPos(), b));
+		if (mano == InteractionHand.MAIN_HAND) {
+			// Con el botón mantenido, el juego repite el clic cada cuatro tics: cuenta como uno solo.
+			Integer antes = ULTIMO.put(j.getUUID(), ahora);
+			if (antes == null || ahora - antes >= REPETIR) {
+				tocar(j, base(golpe.getBlockPos(), b));
+			}
 		}
 		return true;
 	}
@@ -484,7 +487,14 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			MenuBase.cargar(j, b, enMano);
 		} else if (b.dueno.equals(j.getUUID())) {
 			if (Bases.pieza(p) instanceof Bases.Torreta t) {
-				MenuBase.torreta(j, b, t);
+				if (j.isShiftKeyDown()) {
+					MenuBase.torreta(j, b, t);
+				} else {
+					Bases.cambiarModo(t);
+					boolean apagada = t.modo == Bases.Modo.NADIE;
+					j.level().playSound(null, p, apagada ? SoundEvents.CROSSBOW_LOADING_START.value() : SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.BLOCKS, 1, 1.2F);
+					j.sendSystemMessage(Texto.de("&fTorreta: " + t.modo.dice().replaceFirst("^Dispara", "dispara") + " &7· &fAgáchate y haz clic para moverla o guardarla"), true);
+				}
 			} else {
 				MenuBase.base(j, b);
 			}
@@ -519,7 +529,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			j.sendSystemMessage(Texto.aviso("&aBase protegida. &fSolo tú y tus amigos podéis construir, romper y abrir cofres hasta la línea azul. Haz clic en el atril para añadir torretas"));
 		} else {
 			boolean sinFlechas = Bases.de(j.getUUID()).flechas == 0;
-			j.sendSystemMessage(Texto.aviso("&aTorreta colocada. " + (sinFlechas ? "&fHaz clic en ella con flechas en la mano para cargarla" : "&fUsará tus flechas guardadas")));
+			j.sendSystemMessage(Texto.aviso("&aTorreta colocada. " + (sinFlechas ? "&fHaz clic en ella con flechas en la mano para cargarla" : "&fUsará tus flechas guardadas") + ". Haz clic para cambiar a quién dispara"));
 		}
 	}
 

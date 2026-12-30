@@ -20,6 +20,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -76,16 +77,16 @@ public final class Torretas {
 	private static void vigilar(ServerLevel nivel, Bases.Base b, int t) {
 		Map<UUID, Intruso> vistos = INTRUSOS.computeIfAbsent(b, k -> new HashMap<>());
 		vistos.values().removeIf(i -> t - i.ultima > OLVIDO);
-		if (Bases.de(b.dueno).flechas <= 0 || !b.monstruos && !b.intrusos) {
+		if (Bases.de(b.dueno).flechas <= 0) {
 			return;
 		}
 		for (Bases.Torreta torreta : b.torretas) {
 			BlockPos p = torreta.sitio();
-			if (!nivel.isPositionEntityTicking(p)) {
+			if (torreta.modo == Bases.Modo.NADIE || !nivel.isPositionEntityTicking(p)) {
 				continue;
 			}
 			Vec3 eje = Vec3.atBottomCenterOf(p).add(0, PiezaBase.EJE + 0.15, 0);
-			List<LivingEntity> cerca = nivel.getEntitiesOfClass(LivingEntity.class, new AABB(eje, eje).inflate(ALCANCE), e -> e.distanceToSqr(eje) <= ALCANCE * ALCANCE && esBlanco(b, e));
+			List<LivingEntity> cerca = nivel.getEntitiesOfClass(LivingEntity.class, new AABB(eje, eje).inflate(ALCANCE), e -> e.distanceToSqr(eje) <= ALCANCE * ALCANCE && esBlanco(b, torreta, e));
 			cerca.sort(Comparator.comparingDouble(e -> e.distanceToSqr(eje)));
 			for (LivingEntity e : cerca) {
 				Vec3 punto = punto(nivel, eje, e);
@@ -99,21 +100,21 @@ public final class Torretas {
 				mirar(p, eje, punto);
 				if (t - DISPAROS.getOrDefault(p, -RECARGA) >= RECARGA && Bases.gastarFlecha(b)) {
 					DISPAROS.put(p, t);
-					disparar(nivel, b, eje, punto, e);
+					disparar(nivel, b, torreta, eje, punto, e);
 				}
 				break;
 			}
 		}
 	}
 
-	static boolean esBlanco(Bases.Base b, Entity e) {
+	private static boolean esBlanco(Bases.Base b, Bases.Torreta t, Entity e) {
 		if (!e.isAlive() || !b.dentro(e.getBlockX(), e.getBlockZ())) {
 			return false;
 		}
 		if (e instanceof ServerPlayer j) {
-			return b.intrusos && !Pirateo.abierta(b) && !j.isCreative() && !j.isSpectator() && Sesion.iniciada(j) && !Proteccion.libre(j) && !Bases.permite(b, j);
+			return t.modo.intrusos() && !Pirateo.abierta(b) && !j.isCreative() && !j.isSpectator() && Sesion.iniciada(j) && !Proteccion.libre(j) && !Bases.permite(b, j);
 		}
-		return b.monstruos && e instanceof Enemy && !e.hasCustomName() && !(e instanceof WitherBoss) && !(e instanceof Presa) && !(e instanceof NeutralMob n && !n.isAngry());
+		return t.modo.monstruos() && e instanceof Enemy && !e.hasCustomName() && !(e instanceof WitherBoss) && !(e instanceof Presa) && !(e instanceof NeutralMob n && !n.isAngry());
 	}
 
 	/** @return si ya ha tenido tiempo de marcharse */
@@ -160,9 +161,9 @@ public final class Torretas {
 		PiezaBase.apuntar(p, (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG));
 	}
 
-	private static void disparar(ServerLevel nivel, Bases.Base b, Vec3 eje, Vec3 a, LivingEntity blanco) {
+	private static void disparar(ServerLevel nivel, Bases.Base b, Bases.Torreta t, Vec3 eje, Vec3 a, LivingEntity blanco) {
 		Vec3 d = a.subtract(eje), sale = boca(eje, d);
-		Flecha f = new Flecha(nivel, b);
+		Flecha f = new Flecha(nivel, b, t);
 		f.setPos(sale);
 		double tarda = d.length() / VELOCIDAD;
 		f.shoot(d.x, d.y + 0.025 * tarda * tarda, d.z, VELOCIDAD, 0.5F);
@@ -179,10 +180,12 @@ public final class Torretas {
 	static final class Flecha extends Arrow {
 		private static final int DURA = 60;
 		private final Bases.Base base;
+		private final Bases.Torreta torreta;
 
-		private Flecha(ServerLevel nivel, Bases.Base base) {
+		private Flecha(ServerLevel nivel, Bases.Base base, Bases.Torreta torreta) {
 			super(EntityTypes.ARROW, nivel);
 			this.base = base;
+			this.torreta = torreta;
 			this.pickup = Pickup.DISALLOWED;
 			this.setBaseDamage(DANO / VELOCIDAD);
 			this.setCustomName(Component.literal("una torreta de " + Parcelas.nombre(base.dueno)));
@@ -202,7 +205,7 @@ public final class Torretas {
 
 		@Override
 		protected boolean canHitEntity(Entity e) {
-			return esBlanco(this.base, e) && super.canHitEntity(e);
+			return esBlanco(this.base, this.torreta, e) && super.canHitEntity(e);
 		}
 
 		/** Si antes le había pegado un jugador, la victoria no cuenta para él: sin esto, bastaría un golpe para cobrar por lo que hace la torreta. */
@@ -210,7 +213,7 @@ public final class Torretas {
 		protected void onHitEntity(EntityHitResult golpe) {
 			if (golpe.getEntity() instanceof Mob m && m.getHealth() <= DANO + 1) {
 				m.setLastHurtByMob(null);
-				m.setLastHurtByPlayer((UUID) null, 0);
+				m.setLastHurtByPlayer((Player) null, 0);
 			}
 			super.onHitEntity(golpe);
 		}
