@@ -56,8 +56,8 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - La **entrada** es un arco de piedra con faroles sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - **Inmobiliaria** (`/inmobiliaria`, Amparo en la plaza o la placa de la entrada): los jugadores se venden entre ellos las medianas y las grandes.
-  - Precio entre la mitad y el triple del oficial. Quien vende recibe el 90 %; el resto desaparece del juego («Comisión de las parcelas» en `/monedas semana`).
-  - Las dos partes necesitan 3 horas de juego activo, y quien compra, que le toque ese tamaño y margen para pagar a otros (`Traspasos`).
+  - Precio entre la mitad y el triple del oficial. Al precio de la ciudad no hay límite de pagos; si es otro, la diferencia cuenta para quien la entrega (`Traspasos.impideVenta`), y quien no tiene margen no puede ponerla tan barata. Quien vende recibe el 90 %; el resto desaparece del juego («Comisión de las parcelas» en `/monedas semana`).
+  - Las dos partes necesitan 3 horas de juego activo, y quien compra, que le toque ese tamaño.
   - Se entrega siempre vacía: las personas y las mascotas salen a la puerta, se borra todo y, hasta que termina, nadie construye en ella (`Titulo.porVaciar`; si el servidor se corta, sigue al arrancar). Los amigos de quien vende pierden el permiso.
   - Al poner algo en venta se avisa en el chat, una vez al día por jugador. Si quien vende no está, lo lee al volver (`Cuenta.avisos`).
 - Los amigos construyen y abren cofres también cuando el dueño no está. Se añaden y se retiran en `/amigos`, en la placa de la entrada o en `/ayuda`; la ventana ofrece con un botón a los jugadores conectados más cercanos.
@@ -116,7 +116,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
 - Enviar monedas pide 3 horas de juego activo y no pasa de 500 al día; cada jugador recibe como mucho 1000 al día.
 - **Juego activo** (`Economia.tick`): los minutos en los que el jugador ha hecho algo en los dos últimos. Conectado sin hacer nada no suma. A quien ya jugaba le vale todo su tiempo anterior.
-- **Pagos entre jugadores** (`Traspasos.java`): cada hora de juego activo permite entregar 500 monedas a otros, y lo que se recibe de ellos se descuenta. Cuentan los envíos, las compras en el mercado de jugadores, las parcelas y «Se busca». Todo pago nuevo entre jugadores debe pasar por `impide`, `sale` y `entra`.
+- **Pagos entre jugadores** (`Traspasos.java`): cada hora de juego activo permite entregar 500 monedas a otros, y lo que se recibe de ellos se descuenta. Cuentan los envíos, las compras en el mercado de jugadores, las parcelas y «Se busca». Todo pago nuevo entre jugadores debe pasar por `impide`, `sale` y `entra`. Lo que tiene un precio en la ciudad, como una parcela, usa `impideVenta` y `vendido`: solo cuenta la diferencia con ese precio.
 - **Encargos** (`Rehechos.java`): no cuentan los bloques puestos por jugadores, los brotes arrancados o replantados en el mismo sitio ni las plantas sin crecer. Se guarda en cada chunk, así que se conserva tras un reinicio.
 - **Si el servidor se corta**: los progresos se guardan al pagarlos y una tirada de la Calvomática sin entregar se devuelve al volver a entrar.
 - `/monedas` abre **Mis monedas**: baúl ampliado (2500) y la estatua que se esté levantando (`/monedas estatua`). Las seis entradas de parcela (de 800 a 2500, valen para todas las del jugador) y los seis títulos para el chat (500) se compran desde ahí en «Mi perfil». Desde 200 monedas pide un segundo clic. Nada da ventaja en los combates.

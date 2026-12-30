@@ -215,7 +215,7 @@ public final class Ventanas {
 		abrir(
 			j, "&l" + (ahora > 0 ? "Cambiar el precio" : "Vender la parcela " + p.id()), true, DialogAction.CLOSE,
 			List.of(
-				texto(error != null ? "&c" + error : "&fElige un precio entre &e" + Texto.numero(Inmobiliaria.minimo(p.tamano())) + " &fy &e" + Texto.numero(Inmobiliaria.maximo(p.tamano())) + " monedas&f. "
+				texto(error != null ? "&c" + error : "&fElige un precio entre &e" + Texto.numero(Inmobiliaria.minimo(j, p.tamano())) + " &fy &e" + Texto.numero(Inmobiliaria.maximo(p.tamano())) + " monedas&f. "
 					+ (ahora > 0 ? "Ahora pides &e" + Texto.numero(ahora) + "&f." : "La ciudad cobra &e" + Texto.numero(oficial) + " &fpor una " + p.tamano().nombre + ".")),
 				texto("&fRecibirás el " + (100 - Inmobiliaria.COMISION) + " % cuando alguien la compre. Hasta entonces sigue siendo tuya y puedes retirarla de la venta.\n&cAl venderse se eliminará todo su contenido&f, incluidos los cofres.")
 			),

@@ -336,9 +336,9 @@ public final class Parcelas {
 		Cuenta compra = datos.cuentas.computeIfAbsent(comprador, k -> new Cuenta());
 		compra.monedas -= precio;
 		vende.monedas += cobra;
-		// Lo mismo que Traspasos.sale y Traspasos.entra, guardado a la vez que lo demás.
-		compra.entregadas += precio;
-		vende.entregadas -= cobra;
+		// Lo mismo que Traspasos.vendido, guardado a la vez que lo demás.
+		compra.entregadas += precio - p.tamano().precio;
+		vende.entregadas -= precio - p.tamano().precio;
 		if (aviso != null) {
 			vende.avisos.add(aviso);
 		}

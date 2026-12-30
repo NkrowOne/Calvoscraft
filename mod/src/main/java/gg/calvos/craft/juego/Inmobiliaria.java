@@ -27,9 +27,9 @@ public final class Inmobiliaria {
 	private Inmobiliaria() {
 	}
 
-	/** La mitad de lo que cobra la ciudad. */
-	static int minimo(Plano.Tamano t) {
-		return t.precio / 2;
+	/** La mitad de lo que cobra la ciudad, o más si a quien vende no le queda margen para dejarla tan barata (ver Traspasos). */
+	static int minimo(ServerPlayer j, Plano.Tamano t) {
+		return Math.max(t.precio / 2, t.precio - Traspasos.margen(j.getUUID()));
 	}
 
 	static int maximo(Plano.Tamano t) {
@@ -77,7 +77,7 @@ public final class Inmobiliaria {
 	/** Pone en venta la parcela o cambia su precio. */
 	static void poner(ServerPlayer j, Plano.Parcela p, String escrito) {
 		String cifras = escrito.toLowerCase().replaceAll("monedas?|[.\\s\\u00A0]", "");
-		int min = minimo(p.tamano()), max = maximo(p.tamano());
+		int min = minimo(j, p.tamano()), max = maximo(p.tamano());
 		int precio = cifras.matches("\\d{1,6}") ? Integer.parseInt(cifras) : 0;
 		if (impideVender(j, p) != null || precio < min || precio > max) {
 			Ventanas.vender(j, p, "El precio debe ser un número entre " + Texto.numero(min) + " y " + Texto.numero(max) + ".");
@@ -138,10 +138,14 @@ public final class Inmobiliaria {
 		return turno == null ? null : turno.replaceAll("&.", "");
 	}
 
-	/** Por qué no puede entregar todavía tantas monedas a otro jugador, o null (ver Traspasos). */
+	/** Por qué ese precio se aleja demasiado del de la ciudad para alguno de los dos, o null (ver Traspasos). */
 	static String limite(ServerPlayer j, Plano.Parcela p) {
-		String impide = Traspasos.impide(j.getUUID(), precio(p));
-		return impide == null ? null : impide + Traspasos.explicacion();
+		int precio = precio(p), valor = p.tamano().precio;
+		if (Traspasos.impideVenta(Parcelas.titulo(p.id()).dueno, j.getUUID(), precio, valor) == null) {
+			return null;
+		}
+		return precio < valor ? "Por ahora no se puede vender tan barata. Quien la vende debe subir el precio."
+			: "Puedes pagar hasta " + Texto.numero(valor + Traspasos.margen(j.getUUID())) + " por ella." + Traspasos.explicacion();
 	}
 
 	/** Todo se comprueba aquí otra vez: desde que se abrió la ventana puede haber cambiado. @param visto el precio que ha aceptado. @return por qué no se ha podido, o null si ya es suya */
