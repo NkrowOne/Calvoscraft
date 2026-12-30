@@ -93,6 +93,8 @@ public final class Carga {
 	private static final long HABITADO = 20 * MINUTO;
 	/** Lo que ocupa: la cesta, por abajo, y la tela, por arriba. */
 	private static final int CESTA = 3, TELA = 8, BOCA = 9, ALTO = 25;
+	/** Lo que sube a la vista antes de perderse entre las nubes, y cada cuántos tics lo hace. */
+	private static final int SUBIDA = 30, PASO = 2;
 	private static final int PONER = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 	private static final ResourceKey<LootTable> BOTIN = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "globo_carga"));
 	private static final String[] RUMBOS = {"norte", "nordeste", "este", "sudeste", "sur", "sudoeste", "oeste", "noroeste"};
@@ -109,6 +111,8 @@ public final class Carga {
 	private static Map<BlockPos, BlockState> antes = Map.of();
 	private static int falta;
 	private static boolean ocupado, abierto;
+	/** Cuánto ha subido, o -1 si está posado. */
+	private static int sube = -1;
 	private static final List<Entity> SOBRAN = new ArrayList<>();
 
 	private Carga() {
@@ -131,7 +135,7 @@ public final class Carga {
 			if (!(j instanceof ServerPlayer sp) || !protege(nivel, golpe.getBlockPos()) || !dibujo.containsKey(golpe.getBlockPos().subtract(sitio)) || Proteccion.libre(j)) {
 				return InteractionResult.PASS;
 			}
-			boolean pasa = golpe.getBlockPos().equals(sitio.above()) && tocar(sp, mano);
+			boolean pasa = !ocupado && golpe.getBlockPos().equals(sitio.above()) && tocar(sp, mano);
 			if (!pasa) {
 				sp.containerMenu.sendAllDataToRemote();
 			}
@@ -144,6 +148,7 @@ public final class Carga {
 		archivo = s.getWorldPath(LevelResource.ROOT).resolve("calvoscraft/globo.json");
 		sitio = null;
 		ocupado = abierto = false;
+		sube = -1;
 		falta = PRIMERO;
 		dibujo = new LinkedHashMap<>();
 		for (Map.Entry<String, JsonElement> e : Boceto.json("globo_carga.json").entrySet()) {
@@ -163,7 +168,8 @@ public final class Carga {
 				String[] n = p.split(" ");
 				habia.put(new BlockPos(Integer.parseInt(n[0]), Integer.parseInt(n[1]), Integer.parseInt(n[2])), estado(b));
 			});
-			retirar(s.overworld(), new BlockPos(h.x, h.y, h.z), habia, false);
+			antes = habia;
+			retirar(s.overworld(), new BlockPos(h.x, h.y, h.z), false, true);
 		} catch (IOException | RuntimeException e) {
 			CalvosCraft.LOG.warn("No se puede leer dónde quedó el globo de carga", e);
 		}
@@ -183,7 +189,7 @@ public final class Carga {
 			return false;
 		}
 		int lado = Math.max(Math.abs(p.getX() - sitio.getX()), Math.abs(p.getZ() - sitio.getZ())), y = p.getY() - sitio.getY();
-		return y >= -2 && y <= ALTO + 1 && lado <= (y < BOCA ? CESTA + 2 : TELA + 1);
+		return y >= -2 && y <= ALTO + 1 + Math.max(0, sube) && lado <= (y < BOCA ? CESTA + 2 : TELA + 1);
 	}
 
 	/** Dónde está el cofre, o null si no hay globo. */
@@ -194,6 +200,12 @@ public final class Carga {
 	// --- Cuándo -------------------------------------------------------------------------------------------
 
 	public static void tick(MinecraftServer s) {
+		if (sube >= 0) {
+			if (s.getTickCount() % PASO == 0) {
+				subir(s.overworld());
+			}
+			return;
+		}
 		if (s.getTickCount() % SEGUNDO != 0 || ocupado) {
 			return;
 		}
@@ -206,7 +218,7 @@ public final class Carga {
 		}
 		if ((falta -= SEGUNDO) <= 0) {
 			falta = CADA;
-			retirar(s.overworld(), sitio, antes, abierto);
+			retirar(s.overworld(), sitio, abierto, false);
 		} else if (!abierto && falta % (30 * SEGUNDO) == 0) {
 			bengala(s.overworld());
 		}
@@ -376,14 +388,14 @@ public final class Carga {
 		return RUMBOS[Math.floorMod(Math.round((float) Math.toDegrees(Math.atan2(sitio.getX(), -sitio.getZ())) / 45), 8)];
 	}
 
-	/** Deja el terreno como estaba. @param suelta si lo que quede en el cofre cae al suelo */
-	private static void retirar(ServerLevel nivel, BlockPos p, Map<BlockPos, BlockState> habia, boolean suelta) {
+	/** Se va. @param suelta si lo que quede en el cofre cae al suelo; @param viejo si es el de una sesión anterior, que pudo cortarse mientras subía */
+	private static void retirar(ServerLevel nivel, BlockPos p, boolean suelta, boolean viejo) {
 		ocupado = true;
 		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, ChunkPos.containing(p), 1).whenCompleteAsync((r, error) -> {
-			ocupado = false;
-			sitio = null;
 			if (error != null) {
 				CalvosCraft.LOG.warn("No se ha podido retirar el globo de carga; se hará al arrancar", error);
+				sitio = null;
+				ocupado = false;
 				return;
 			}
 			if (nivel.getBlockEntity(p.above()) instanceof ChestBlockEntity cofre) {
@@ -393,26 +405,66 @@ public final class Carga {
 				cofre.setLootTable(null);
 				cofre.clearContent();
 			}
-			dibujo.forEach((d, b) -> {
-				BlockPos donde = p.offset(d);
-				if (nivel.getBlockState(donde).is(b.getBlock())) {
-					nivel.setBlock(donde, Blocks.AIR.defaultBlockState(), PONER);
-				}
-			});
-			habia.forEach((donde, b) -> {
-				if (nivel.getBlockState(donde).isAir()) {
-					nivel.setBlock(donde, b, PONER);
-				}
-			});
 			nivel.getEntitiesOfClass(Raider.class, new AABB(p).inflate(64), g -> g.entityTags().contains(ETIQUETA)).forEach(Entity::discard);
-			nivel.sendParticles(ParticleTypes.CLOUD, p.getX() + 0.5, p.getY() + 14, p.getZ() + 0.5, 250, 3.5, 7, 3.5, 0.05);
-			nivel.playSound(null, p.above(14), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.AMBIENT, 3, 0.6F);
-			try {
-				Files.deleteIfExists(archivo);
-			} catch (IOException e) {
-				CalvosCraft.LOG.warn("No se ha podido borrar {}", archivo, e);
+			if (!viejo && nivel.hasNearbyAlivePlayer(p.getX(), p.getY(), p.getZ(), 128)) {
+				nivel.playSound(null, p.above(6), SoundEvents.FIRECHARGE_USE, SoundSource.AMBIENT, 3, 0.5F);
+				sube = 0;
+				return;
 			}
+			for (int y = 0; y <= (viejo ? SUBIDA : 0); y++) {
+				quitar(nivel, p.above(y));
+			}
+			terminar(nivel, p);
 		}, nivel.getServer());
+	}
+
+	/** Un bloque más arriba: solo se toca lo que cambia. Si encuentra algo por encima, se acaba ahí. */
+	private static void subir(ServerLevel nivel) {
+		BlockPos ahora = sitio.above(sube), arriba = ahora.above();
+		boolean cabe = sube < SUBIDA && dibujo.keySet().stream().allMatch(d -> dibujo.containsKey(d.above()) || nivel.getBlockState(arriba.offset(d)).isAir());
+		if (!cabe) {
+			quitar(nivel, ahora);
+			nivel.sendParticles(ParticleTypes.CLOUD, ahora.getX() + 0.5, ahora.getY() + 16, ahora.getZ() + 0.5, 250, 3.5, 6, 3.5, 0.05);
+			terminar(nivel, sitio);
+			return;
+		}
+		dibujo.forEach((d, b) -> {
+			BlockPos p = arriba.offset(d);
+			if (nivel.getBlockState(p) != b) {
+				nivel.setBlock(p, b, PONER);
+			}
+			if (!dibujo.containsKey(d.below())) {
+				nivel.setBlock(ahora.offset(d), Blocks.AIR.defaultBlockState(), PONER);
+			}
+		});
+		sube++;
+	}
+
+	private static void quitar(ServerLevel nivel, BlockPos p) {
+		dibujo.forEach((d, b) -> {
+			BlockPos donde = p.offset(d);
+			if (nivel.getBlockState(donde).is(b.getBlock())) {
+				nivel.setBlock(donde, Blocks.AIR.defaultBlockState(), PONER);
+			}
+		});
+	}
+
+	/** Repone lo que había y olvida el sitio. */
+	private static void terminar(ServerLevel nivel, BlockPos p) {
+		antes.forEach((donde, b) -> {
+			if (nivel.getBlockState(donde).isAir()) {
+				nivel.setBlock(donde, b, PONER);
+			}
+		});
+		sitio = null;
+		sube = -1;
+		ocupado = false;
+		CalvosCraft.LOG.info("El globo de carga de {} {} {} se ha ido", p.getX(), p.getY(), p.getZ());
+		try {
+			Files.deleteIfExists(archivo);
+		} catch (IOException e) {
+			CalvosCraft.LOG.warn("No se ha podido borrar {}", archivo, e);
+		}
 	}
 
 	// --- Lo que hacen los jugadores -------------------------------------------------------------------------
