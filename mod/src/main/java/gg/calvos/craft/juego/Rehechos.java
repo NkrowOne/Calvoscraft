@@ -35,7 +35,7 @@ public final class Rehechos {
 		});
 	}
 
-	private static void roto(ServerLevel nivel, ServerPlayer j, BlockPos pos, BlockState estado) {
+	public static void roto(ServerLevel nivel, ServerPlayer j, BlockPos pos, BlockState estado) {
 		boolean puesto = quitar(nivel, PUESTOS, pos), plantado = quitar(nivel, PLANTADOS, pos);
 		// En creativo, o sin la herramienta adecuada, la estadística no sube y no hay nada que descontar.
 		if (j.hasInfiniteMaterials() || !j.hasCorrectToolForDrops(estado)) {
