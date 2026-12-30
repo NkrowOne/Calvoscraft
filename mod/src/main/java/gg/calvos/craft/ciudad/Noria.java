@@ -170,7 +170,11 @@ public final class Noria {
 
 	private static void anden(ServerLevel nivel, Rueda rueda) {
 		double x = rueda.x, y = rueda.suelo, z = rueda.z;
-		for (Adorno.Letrero ayuda : Globo.aviso(nivel, "&fHaz &e&lclic derecho &faquí para subir", 1.1F).piezas()) {
+		Globo aviso = Globo.aviso(nivel, "&fHaz &e&lclic derecho &faquí para subir", 1.1F);
+		if (aviso.dibujado() != null) {
+			poner(nivel, rueda, aviso.dibujado(), x, y + 2.3, z);
+		}
+		for (Adorno.Letrero ayuda : aviso.piezas()) {
 			ayuda.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
 			ayuda.setViewRange(0.35F);
 			poner(nivel, rueda, ayuda, x, y + 2.3, z);

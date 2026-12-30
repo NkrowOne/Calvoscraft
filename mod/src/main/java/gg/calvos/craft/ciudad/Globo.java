@@ -43,6 +43,9 @@ public final class Globo {
 	private static final int FRASE_SE_VE = 26;
 
 	private final List<Adorno.Letrero> letreros = new ArrayList<>();
+	/** El de Bedrock, si está dibujado en su paquete: allí un letrero normal sale con el fondo negro, con otra letra y a través de las paredes. */
+	private FigurasBedrock.Ancla dibujado;
+	private float sube;
 	/** Lo que ocupa de alto, en bloques. */
 	final double alto;
 
@@ -59,7 +62,13 @@ public final class Globo {
 		this.letrero(nivel, texto, 0, bien, tamano, sube, 0);
 		if (sencillo) {
 			this.letrero(nivel, texto, OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.sencillo(j), tamano, sube, 0);
-			this.letrero(nivel, deBedrock, OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.esBedrock(j), tamano, sube, 0);
+			int dibujo = FigurasBedrock.globo(deBedrock.getString(), tamano);
+			if (dibujo > 0) {
+				this.dibujado = new FigurasBedrock.Ancla(nivel, "rotulo", ve).con("cual", dibujo);
+				this.sube = sube;
+			} else {
+				this.letrero(nivel, deBedrock, OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.esBedrock(j), tamano, sube, 0);
+			}
 		}
 	}
 
@@ -117,18 +126,29 @@ public final class Globo {
 		return this.letreros;
 	}
 
+	/** El de Bedrock, o null si es uno más de los letreros. */
+	FigurasBedrock.Ancla dibujado() {
+		return this.dibujado;
+	}
+
 	/** Quieto y mirando hacia ese rumbo, en vez de girarse hacia quien mira. */
 	public Globo fijo(float rumbo) {
 		this.letreros.forEach(l -> {
 			l.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 			l.setYRot(rumbo);
 		});
+		if (this.dibujado != null) {
+			this.dibujado.con("giro", rumbo);
+		}
 		return this;
 	}
 
 	public Globo poner(ServerLevel nivel, double x, double y, double z) {
 		this.mover(x, y, z);
 		this.letreros.forEach(l -> Vida.pasajera(nivel, l));
+		if (this.dibujado != null) {
+			Vida.pasajera(nivel, this.dibujado);
+		}
 		return this;
 	}
 
@@ -141,6 +161,14 @@ public final class Globo {
 
 	void mover(double x, double y, double z) {
 		this.letreros.forEach(l -> l.setPos(x, y, z));
+		this.moverDibujado(x, y, z);
+	}
+
+	/** El de Bedrock no puede ir montado: si lo lleva alguien que anda, hay que moverlo con él. */
+	void moverDibujado(double x, double y, double z) {
+		if (this.dibujado != null && (this.dibujado.getX() != x || this.dibujado.getY() != y + this.sube || this.dibujado.getZ() != z)) {
+			this.dibujado.mover(x, y + this.sube, z);
+		}
 	}
 
 	void suavizar(int tics) {
@@ -153,6 +181,9 @@ public final class Globo {
 
 	public void quitar() {
 		this.letreros.forEach(Entity::discard);
+		if (this.dibujado != null) {
+			this.dibujado.discard();
+		}
 	}
 
 	public boolean quitado() {

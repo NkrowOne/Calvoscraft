@@ -73,8 +73,12 @@ public final class Formularios {
 	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
 	record Boton(String texto, String imagen, Runnable accion) {
 		Boton {
-			if (imagen == null && sinColor(texto).equals("Volver")) {
-				imagen = IMAGENES.get("arrow");
+			if (imagen == null) {
+				imagen = switch (sinColor(texto)) {
+					case "Volver" -> IMAGENES.get("arrow");
+					case "Cerrar" -> "ui/cancel";
+					default -> null;
+				};
 			}
 		}
 	}

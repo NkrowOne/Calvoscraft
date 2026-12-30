@@ -183,7 +183,8 @@ public final class Calvomatica {
 				otro.teleportTo(nivel, MIRADOR.x + 0.4, MIRADOR.y, MIRADOR.z + 4.5, Set.of(), giro + 14, -14, true);
 			}
 		}
-		j.sendSystemMessage(Texto.de("&7Agáchate para omitir la animación"), true);
+		// En Bedrock, el aviso sobre la barra de objetos taparía el nombre de la tarjeta.
+		j.sendSystemMessage(Texto.de("&7Agáchate para omitir la animación"), !Bedrock.es(j));
 		sonar(nivel, SoundEvents.LEVER_CLICK, 1, 0.8F);
 		sonar(nivel, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 1.5F);
 	}

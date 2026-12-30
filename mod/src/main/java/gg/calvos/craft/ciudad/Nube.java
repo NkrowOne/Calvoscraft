@@ -91,6 +91,7 @@ final class Nube {
 				girar(quiere);
 			}
 		}
+		rotulo.moverDibujado(gato.getX(), gato.getY() + gato.getBbHeight(), gato.getZ());
 		boolean duerme = !camina && t - visto > SUENO;
 		gato.setLying(duerme);
 		gato.setInSittingPose(!camina && !duerme && saltaHasta <= t);

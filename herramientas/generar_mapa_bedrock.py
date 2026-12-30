@@ -104,7 +104,7 @@ def interfaz():
             {"punto": {"type": "image", "texture": "textures/ui/calvos/mapa_punto", "size": [7, 7], "layer": 7}}],
             "bindings": [ciudad]},
         "calvos_coordenadas": {"type": "image", "texture": "textures/ui/calvos/mapa_texto", "size": ["100%c + 14px", 14], "bindings": [fuera], "controls": [
-            {"texto": {"type": "label", "text": "#player_position_text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [texto]}}]},
+            {"texto": {"type": "label", "text": "#text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [vista("calvos_texto", "#player_position_text", "#text")]}}]},
         # El mapa va en la esquina, por encima de donde empieza el chat. En la ciudad, el sitio de las coordenadas queda vacío y baja el chat hasta debajo del mapa.
         "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_mapa@hud.calvos_mapa": {}}]}]},
         "player_position": {"type": "stack_panel", "orientation": "vertical", "size": ["100%c", "100%c"], "controls": [
