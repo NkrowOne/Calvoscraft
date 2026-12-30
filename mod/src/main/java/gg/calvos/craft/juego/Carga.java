@@ -34,7 +34,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -245,12 +244,12 @@ public final class Carga {
 			return;
 		}
 		ChunkPos chunk = azar(nivel);
-		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, chunk, 1).whenCompleteAsync((r, error) -> {
-			BlockPos p = error == null ? hueco(nivel, chunk) : null;
+		Trozos.cargar(nivel, chunk, 1, vale -> {
+			BlockPos p = vale ? hueco(nivel, chunk) : null;
 			if (p == null || !colocar(nivel, p)) {
 				buscar(nivel, quedan - 1);
 			}
-		}, nivel.getServer());
+		});
 	}
 
 	private static ChunkPos azar(ServerLevel nivel) {
@@ -391,9 +390,9 @@ public final class Carga {
 	/** Se va. @param suelta si lo que quede en el cofre cae al suelo; @param viejo si es el de una sesión anterior, que pudo cortarse mientras subía */
 	private static void retirar(ServerLevel nivel, BlockPos p, boolean suelta, boolean viejo) {
 		ocupado = true;
-		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, ChunkPos.containing(p), 1).whenCompleteAsync((r, error) -> {
-			if (error != null) {
-				CalvosCraft.LOG.warn("No se ha podido retirar el globo de carga; se hará al arrancar", error);
+		Trozos.cargar(nivel, ChunkPos.containing(p), 1, vale -> {
+			if (!vale) {
+				CalvosCraft.LOG.warn("No se ha podido retirar el globo de carga; se hará al arrancar");
 				sitio = null;
 				ocupado = false;
 				return;
@@ -415,7 +414,7 @@ public final class Carga {
 				quitar(nivel, p.above(y));
 			}
 			terminar(nivel, p);
-		}, nivel.getServer());
+		});
 	}
 
 	/** Un bloque más arriba: solo se toca lo que cambia. Si encuentra algo por encima, se acaba ahí. */

@@ -32,7 +32,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -266,10 +265,10 @@ public final class Caza {
 			return;
 		}
 		ChunkPos c = azar(nivel, intentos < INTENTOS / 2 ? nivel.getRandom().nextInt(3) : cual); // En su tercio puede haber solo mar.
-		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, c, 2).whenCompleteAsync((r, error) -> {
-			Claro este = error == null ? claro(nivel, c, x) : null;
+		Trozos.cargar(nivel, c, 2, vale -> {
+			Claro este = vale ? claro(nivel, c, x) : null;
 			buscar(nivel, cual, intentos - 1, este == null || mejor != null && mejor.nota >= este.nota ? mejor : este);
-		}, nivel.getServer());
+		});
 	}
 
 	private static ChunkPos azar(ServerLevel nivel, int tercio) {

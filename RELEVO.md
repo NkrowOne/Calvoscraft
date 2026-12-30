@@ -275,6 +275,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Trampas ya conocidas
 
 - Las tumbas dejan una marca vacía que impedía apagar el servidor: lo arregla `TicketStorageMixin`. No lo quites al ordenar.
+- Para cargar zonas del mundo en segundo plano, usa siempre `Trozos.cargar`, nunca `addTicketAndLoadWithRadius(…).whenCompleteAsync(…, servidor)`: esa respuesta puede llegar en mitad del apagado y dejarlo colgado sin guardar. Se comprueba con `-Dcalvoscraft.caza=2`: detén el servidor un segundo después de arrancar y debe cerrarse solo.
 - EasyAuth descarta sin avisar todo paquete propio que llegue antes de entrar, salvo los de `allowed-custom-packets` (`servidor/config/EasyAuth/extended.conf`). Compara el nombre completo: un prefijo como «voicechat:» no sirve.
 - El chat de voz va por su propio puerto (UDP), donde EasyAuth no llega. `juego/Voz.java` no entrega la clave hasta iniciar sesión, y la retira con `/logout`. Sin eso, los que esperan en la azotea se oirían entre sí.
 - La obra del mapa no debe leer una zona sin cargar: el servidor entero espera al disco. `Obras.pedir` la pide antes, con sus vecinas, porque el mod Lithium mira las tolvas de al lado al cambiar un bloque del borde.
