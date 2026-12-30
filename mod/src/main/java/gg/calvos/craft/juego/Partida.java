@@ -195,6 +195,7 @@ abstract class Partida {
 		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de(que))));
 		i.remove(DataComponents.CONSUMABLE);
 		i.remove(DataComponents.FOOD);
+		i.remove(DataComponents.ATTRIBUTE_MODIFIERS); // Todas golpean al mismo ritmo.
 		return i;
 	}
 
@@ -501,7 +502,8 @@ abstract class Partida {
 
 		@Override
 		ItemStack arma() {
-			return objeto(Items.STICK, "&fEspátula", "&7Aparta a quien se acerque. Si te pasan la patata, golpea para soltarla");
+			// No un palo: con el modpack, es la herramienta de Litematica y muestra sus textos.
+			return objeto(Items.WOODEN_SHOVEL, "&fEspátula", "&7Aparta a quien se acerque. Si te pasan la patata, golpea para soltarla");
 		}
 
 		private void dar(Jugador p, Jugador de) {
