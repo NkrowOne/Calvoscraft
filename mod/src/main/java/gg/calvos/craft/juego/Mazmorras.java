@@ -5,9 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 
 /**
  * Las mazmorras de Roguelike Dungeons: lejos de la ciudad y con sus tesoros en español.
@@ -20,6 +18,9 @@ public final class Mazmorras {
 	private static final int NORTE = 120;
 	/** Lo que se dedica a construirlas en cada tick, en nanosegundos. La última sala empezada se termina aunque se pase. */
 	public static final long POR_TICK = 5_000_000;
+	/** Tras construir algo se descansa este múltiplo de lo que ha tardado: una sala grande ocupa ella sola más de un tick. */
+	private static final int DESCANSO = 5;
+	private static long hasta = System.nanoTime();
 
 	/** Piezas de armadura: nombre y terminación de sus adjetivos. */
 	private static final Map<String, String[]> PIEZAS = Map.ofEntries(
@@ -92,25 +93,16 @@ public final class Mazmorras {
 		return Plano.radio(x, z) > Plano.MEZCLA + ALCANCE;
 	}
 
-	/** Si esa zona y sus vecinas, hasta esa distancia, ya se pueden leer sin esperar. */
-	public static boolean lista(Level nivel, int x, int z, int lejos) {
-		if (nivel instanceof ServerLevel servidor) {
-			for (int i = -lejos; i <= lejos; i++) {
-				for (int k = -lejos; k <= lejos; k++) {
-					if (servidor.getChunkSource().getChunkNow(x + i, z + k) == null) {
-						return false;
-					}
-				}
-			}
-		}
-		return true;
-	}
-
 	/** Construye en orden hasta agotar el tiempo. Devuelve si queda algo para el tick siguiente. */
 	public static boolean repartir(Stream<Object> obras, Consumer<Object> construir, long fin) {
 		Iterator<Object> i = obras.iterator();
-		while (System.nanoTime() - fin < 0 && i.hasNext()) {
-			construir.accept(i.next());
+		long inicio = System.nanoTime();
+		if (inicio - hasta >= 0 && i.hasNext()) {
+			do {
+				construir.accept(i.next());
+			} while (System.nanoTime() - fin < 0 && i.hasNext());
+			long ahora = System.nanoTime();
+			hasta = ahora + (ahora - inicio) * DESCANSO;
 		}
 		return i.hasNext();
 	}

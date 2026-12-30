@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Avisos;
 import gg.calvos.craft.juego.Chat;
 import gg.calvos.craft.juego.Obra;
+import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
@@ -41,6 +42,8 @@ abstract class ServerPlayerMixin {
 
 	@Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At("RETURN"))
 	private void calvoscraft$alLlegar(TeleportTransition viaje, CallbackInfoReturnable<ServerPlayer> cir) {
+		// El juego sigue creyendo que pisa el bloque de antes, y lo busca en el mundo nuevo: sin generar, todos esperaban por él.
+		((ServerPlayer) (Object) this).mainSupportingBlockPos = Optional.empty();
 		Obra.revisar((ServerPlayer) (Object) this);
 	}
 

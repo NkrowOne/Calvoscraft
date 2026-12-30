@@ -1,7 +1,10 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.juego.Crecer;
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Cruce;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -26,5 +29,11 @@ abstract class LevelMixin {
 		if (quien != null && !Proteccion.puedeRomper(quien, (Level) (Object) this, pos)) {
 			cir.setReturnValue(false);
 		}
+	}
+
+	/** Al avisar a los comparadores de al lado, una zona pedida pero aún sin generar cuenta como no cargada: si no, se esperaba por ella. */
+	@WrapOperation(method = "updateNeighbourForOutputSignal", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;hasChunkAt(Lnet/minecraft/core/BlockPos;)Z"))
+	private boolean calvoscraft$sinEsperar(Level nivel, BlockPos pos, Operation<Boolean> pedida) {
+		return Cruce.lista(nivel, pos.getX() >> 4, pos.getZ() >> 4, 0) && pedida.call(nivel, pos);
 	}
 }
