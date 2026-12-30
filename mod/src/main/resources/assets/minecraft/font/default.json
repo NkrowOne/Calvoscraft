@@ -255,6 +255,15 @@
     },
     {
       "type": "bitmap",
+      "file": "calvoscraft:font/chat/letrero.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue083"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "calvoscraft:font/chat/botones.png",
       "ascent": 8,
       "height": 10,
