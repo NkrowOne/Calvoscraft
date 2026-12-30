@@ -85,6 +85,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Nombres en español** (`Nombres.java`): `/casa`, `/ir`, `/traer`, `/aceptar`, `/rechazar`, `/mensaje`, `/responder`, `/correo`, `/ignorar`, `/pagar`, `/skin`, `/contrasena`, `/recetas`, `/muebles`, `/sentarse` y `/clasificacion`. Los anteriores (`/home`, `/tpa`, `/msg`, `/calvas`…) funcionan sin salir en la lista. Los botones de Solstice pasan por `Nombres.boton`, para que ejecuten los nuevos. Los nombres van sin tildes ni eñes, por Bedrock.
 - `Ordenes.COSTUMBRES` entiende lo que se escribe por intuición: `/tp`, `/plaza`, `/tienda`, `/dinero`… A los administradores solo les afecta si el comando no existe. Si hay una errata, el aviso propone el más parecido.
 - `Ordenes.OCULTOS` son los que funcionan sin aparecer en la lista: alias (`/p`, `/w`, `/tell`, `/spawn`, `/menu`, `/help`) y los de EasyAuth.
+- **Unir las cuentas de Java y de Bedrock** (`Cuentas.java`, `/vincular`): código de seis cifras que da Java y se escribe en Bedrock. En las dos se juega con la partida de Java; la de Bedrock se queda guardada, sin mezclarse. `/vincular separar` lo deshace. Para saber si alguien juega desde Bedrock hay que usar `Bedrock.es(...)`, nunca mirar el identificador ni el punto del nombre (detalles en `servidor/BEDROCK.md`).
 - No hay que registrar variantes con tilde: `Ordenes.corregir` ignora tildes y mayúsculas (`/Baúl` es `/baul`), también en Bedrock.
 
 **Viajes**

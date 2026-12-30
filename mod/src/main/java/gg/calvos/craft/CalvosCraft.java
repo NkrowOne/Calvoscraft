@@ -17,6 +17,7 @@ import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Construir;
+import gg.calvos.craft.juego.Cuentas;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Economia;
@@ -47,6 +48,7 @@ import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
+import gg.calvos.craft.red.CuentasFloodgate;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
@@ -136,11 +138,15 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
+			Cuentas.cargar();
 			Administradores.cargar(s);
 			Existencias.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
+		if (FabricLoader.getInstance().isModLoaded("floodgate")) {
+			ServerLifecycleEvents.SERVER_STARTED.register(s -> CuentasFloodgate.preparar());
+		}
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
 			Reinicio.recoger();
 			Noria.desmontarTodos(s.overworld());
