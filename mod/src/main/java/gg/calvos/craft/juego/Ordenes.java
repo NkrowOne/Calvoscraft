@@ -172,12 +172,21 @@ public final class Ordenes {
 		return Normalizer.normalize(s.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
 	}
 
+	/** «/sethome» y «/home» a secas usan el mismo lugar que «/casa» y los botones del menú. */
+	private static String conCasa(String orden) {
+		return switch (orden.strip()) {
+			case "sethome" -> "sethome casa";
+			case "home" -> "casa";
+			default -> orden;
+		};
+	}
+
 	/** «/Baúl» vale como «/baul», y «/tp» como «/ir»: si lo escrito no es un comando que el jugador pueda usar, se busca lo que quería decir. */
 	public static String corregir(CommandDispatcher<?> comandos, CommandSourceStack quien, String texto) {
 		String raiz = texto.split(" ", 2)[0];
 		boolean existe = comandos.getRoot().getChild(raiz) != null;
 		if (existe && (admin(quien) || VISIBLES.containsKey(raiz) || OCULTOS.contains(raiz) || PARTES_OCULTAS.containsKey(raiz))) {
-			return texto;
+			return conCasa(texto);
 		}
 		String llana = llana(raiz), resto = texto.substring(raiz.length());
 		for (String v : VISIBLES.keySet()) {
@@ -186,7 +195,7 @@ public final class Ordenes {
 			}
 		}
 		if (!existe && comandos.getRoot().getChild(llana) != null) {
-			return llana + resto;
+			return conCasa(llana + resto);
 		}
 		String costumbre = COSTUMBRES.get(llana);
 		return costumbre == null ? texto : costumbre + resto;
