@@ -91,6 +91,8 @@ public final class Juegos {
 	private static final int PRIMERA = 20 * 60 * 20;
 	/** Lo que pasa sin avisos de otra partida quien ha recibido uno, y quien ha contestado que no. El asalto y el torneo avisan siempre. */
 	private static final int CALMA = 20 * 60 * 20, CALMA_NO = 60 * 60 * 20;
+	/** Lo que se separan el aviso de una partida automática y el del globo de carga. */
+	private static final int HUECO = 5 * 60 * 20;
 	/** Lo que se espera a quien viene de fuera de la ciudad. */
 	private static final int CAMINO = 8 * 20;
 	/** Entre una partida y la siguiente que pide un jugador. */
@@ -198,6 +200,16 @@ public final class Juegos {
 
 	static boolean enEspera() {
 		return fase == Fase.ESPERA;
+	}
+
+	/** Si hay una partida o se va a anunciar otra enseguida: el globo de carga espera para no juntar los avisos. */
+	static boolean ocupados() {
+		return fase != Fase.NADA || !Marcador.apagado() && (Asalto.cerca() || Torneo.cerca() || proxima < HUECO && conectados().size() >= 2);
+	}
+
+	/** Acaba de aterrizar un globo de carga: la siguiente partida automática deja un rato para ir a por él. */
+	static void aplazar() {
+		proxima = Math.max(proxima, 2 * HUECO);
 	}
 
 	static boolean apuntado(ServerPlayer j) {
