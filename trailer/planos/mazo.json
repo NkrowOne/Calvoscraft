@@ -266,31 +266,23 @@
   },
   {
    "t": 0.2,
-   "cmd": "summon falling_block 262.91 73.3 1.10 {Tags:[\"rodaje\"],BlockState:\"minecraft:dirt\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.02,0.32,0.26]}"
+   "cmd": "summon falling_block 262.25 73.2 1.64 {Tags:[\"rodaje\"],BlockState:\"minecraft:dirt\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.10,0.34,0.22]}"
   },
   {
    "t": 0.2,
-   "cmd": "summon falling_block 262.40 73.3 0.92 {Tags:[\"rodaje\"],BlockState:\"minecraft:grass_block\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.14,0.38,0.22]}"
+   "cmd": "summon falling_block 261.49 73.2 0.97 {Tags:[\"rodaje\"],BlockState:\"minecraft:grass_block\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.20,0.41,0.13]}"
   },
   {
    "t": 0.2,
-   "cmd": "summon falling_block 262.03 73.3 0.52 {Tags:[\"rodaje\"],BlockState:\"minecraft:dirt\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.23,0.44,0.12]}"
+   "cmd": "summon falling_block 261.20 73.2 0.00 {Tags:[\"rodaje\"],BlockState:\"minecraft:dirt\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.24,0.48,0.00]}"
   },
   {
    "t": 0.2,
-   "cmd": "summon falling_block 261.90 73.3 -0.01 {Tags:[\"rodaje\"],BlockState:\"minecraft:grass_block\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.26,0.32,-0.00]}"
+   "cmd": "summon falling_block 261.48 73.2 -0.97 {Tags:[\"rodaje\"],BlockState:\"minecraft:grass_block\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.20,0.34,-0.13]}"
   },
   {
    "t": 0.2,
-   "cmd": "summon falling_block 262.04 73.3 -0.54 {Tags:[\"rodaje\"],BlockState:\"minecraft:dirt\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.23,0.38,-0.13]}"
-  },
-  {
-   "t": 0.2,
-   "cmd": "summon falling_block 262.41 73.3 -0.93 {Tags:[\"rodaje\"],BlockState:\"minecraft:grass_block\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.14,0.44,-0.22]}"
-  },
-  {
-   "t": 0.2,
-   "cmd": "summon falling_block 262.93 73.3 -1.10 {Tags:[\"rodaje\"],BlockState:\"minecraft:dirt\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.02,0.32,-0.26]}"
+   "cmd": "summon falling_block 262.25 73.2 -1.63 {Tags:[\"rodaje\"],BlockState:\"minecraft:dirt\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[-0.10,0.41,-0.22]}"
   }
  ]
 }
