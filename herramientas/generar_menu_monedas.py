@@ -25,7 +25,7 @@ FASES = 6
 LETRAS = [*COMUNES, "º", "[", "]"]
 LETRAS = list(dict.fromkeys(LETRAS))
 #: Las cuatro líneas del principio, una por fila del cofre, y las columnas de los tres botones de aportar.
-FILAS = [35.6 + 18 * n for n in range(4)]
+FILAS = [35.2 + 18 * n for n in range(4)]
 COLUMNAS = (5, 61.5, 118)
 BARRA_VACIA = (16, 24, 44)
 
@@ -54,11 +54,11 @@ def i_titulo(l, x, y):
 def inicio():
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, ("Baúl", "Mi colección", "Estatua", "Se busca")):
-        l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
-        l.caja(5, y, 166, 15.8, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 164.4, 14.2, 4.3, CARTA)
-        l.texto(nombre, 28, y + 10.4, 7.4, BLANCO)
-        l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
+        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
+        l.caja(5, y, 166, 16.6, 5, CARTA2)
+        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
+        l.texto(nombre, 28, y + 10.9, 7.4, BLANCO)
+        l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
     l.caja(5, 109.4, 166, 14.6, 7.3, LINEA)
     l.caja(5.7, 110.1, 164.6, 13.2, 6.6, CARTA2)
     moneda(l, 45, 116.7, 4)
@@ -215,7 +215,7 @@ def main():
     (fuentes / "monedas_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
-        *((f"fila{i}", 6.4, FILAS[i] + 10.2) for i in range(4)),
+        *((f"fila{i}", 6.4, FILAS[i] + 10.7) for i in range(4)),
         ("obra", 7.4, 44.6), ("obra0", 6, 52.4), ("obra1", 6, 68), ("obra2", 6.4, 81.4), ("aporte", 7, 99.9),
     ):
         (fuentes / f"moneda_{nombre}.json").write_text(json.dumps({"providers": [

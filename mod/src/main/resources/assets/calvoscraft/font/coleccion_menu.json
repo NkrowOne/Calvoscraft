@@ -499,7 +499,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/coleccion_aviso.png",
    "height": 8,
-   "ascent": -21,
+   "ascent": -23,
    "chars": [
     "\ue9b3"
    ]
@@ -508,7 +508,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/coleccion_aviso.png",
    "height": 8,
-   "ascent": -39,
+   "ascent": -41,
    "chars": [
     "\ue9b4"
    ]
@@ -517,7 +517,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/coleccion_aviso.png",
    "height": 8,
-   "ascent": -57,
+   "ascent": -59,
    "chars": [
     "\ue9b5"
    ]
@@ -526,7 +526,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/coleccion_aviso.png",
    "height": 8,
-   "ascent": -75,
+   "ascent": -77,
    "chars": [
     "\ue9b6"
    ]
@@ -535,7 +535,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/coleccion_aviso.png",
    "height": 8,
-   "ascent": -93,
+   "ascent": -95,
    "chars": [
     "\ue9b7"
    ]

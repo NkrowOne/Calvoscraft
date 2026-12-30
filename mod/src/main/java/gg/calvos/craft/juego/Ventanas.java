@@ -232,23 +232,24 @@ public final class Ventanas {
 	static void ayuda(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(
 			List.of(
+				// De tres en tres, que es como caben en la ventana del modpack: cada fila es un tema.
 				boton("writable_book", "&d&lPregunta a Ivy", "&7/ivy · Resuelve cualquier duda", 150, propia(IVY)),
-				boton("player_head", "&bAmigos", "&7/amigos · Elige quién construye contigo", 150, propia(AMIGO)),
+				boton("book", "&dMi perfil", "&7/perfil · Tu progreso y premios", 150, orden("/perfil")),
+				boton("filled_map", "&6Mis vecinos", "&7/misiones · Sus historias", 150, orden("/misiones")),
+				boton("player_head", "&bAmigos", "&7/amigos · Construye con ellos", 150, propia(AMIGO)),
+				boton("ender_pearl", "&bIr con alguien", "&7/ir · Reúnete con otro jugador", 150, orden("/ir")),
+				boton("tnt", "&6Juegos del Calvo", "&7/juegos · Partidas cortas en grupo", 150, orden("/juegos")),
 				boton("grass_block", "&aMis parcelas", "&7Visita, consigue o vende parcelas", 150, orden("/parcela lista")),
 				boton("purple_shulker_box", "&aMi baúl", "&7/baul · Guarda tus objetos a salvo", 150, orden("/baul")),
-				boton("bell", "&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
-				boton("spyglass", "&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
+				boton("gold_ingot", "&eMis monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
 				boton("emerald", "&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
 				boton("iron_sword", "&6Armería", "&7/armeria · Armas, kits y comida", 150, orden("/armeria")),
 				boton("calvoscraft:premio_tirada", "&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
-				boton("gold_ingot", "&eMis monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
-				boton("book", "&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 150, orden("/perfil")),
-				boton("filled_map", "&6Mis vecinos", "&7/misiones · Historias y misión en marcha", 150, orden("/misiones")),
-				boton("tnt", "&6Juegos del Calvo", "&7/juegos · Partidas cortas en grupo", 150, orden("/juegos")),
+				boton("bell", "&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
 				boton("red_bed", "&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),
 				boton("oak_door", "&eVolver a casa", "&7/casa · Vuelve al lugar guardado", 150, orden("/casa")),
-				boton("ender_pearl", "&bIr con alguien", "&7/ir · Reúnete con otro jugador", 150, orden("/ir")),
-				boton("ender_eye", "&bUnir Java y Bedrock", "&7/vincular · Usa la misma partida en los dos", 150, orden("/vincular")),
+				boton("spyglass", "&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
+				boton("ender_eye", "&bUnir Java y Bedrock", "&7/vincular · La misma partida", 150, orden("/vincular")),
 				con(boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"),
 				switch (Modpack.de(j)) {
 					case VIEJO -> con(boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.MODPACK)), "imagen=corona");
@@ -258,7 +259,7 @@ public final class Ventanas {
 			)
 		);
 		if (Administracion.puede(j)) {
-			botones.add(boton("command_block", "&6Administración", "&7/admin · Solo la ven los administradores", 150, Administracion.orden("/admin")));
+			botones.add(boton("command_block", "&6Administración", "&7/admin · Solo administradores", 150, Administracion.orden("/admin")));
 		}
 		abrir(
 			j, "&l¿Qué quieres hacer?", true, DialogAction.CLOSE,

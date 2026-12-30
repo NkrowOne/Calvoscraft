@@ -92,7 +92,7 @@ def main():
     }
     fuentes = RES / "font"
     (fuentes / "mercado.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    for nombre, tam, y in (("mercado_monedas", 8, 17.4), ("mercado_frase", 7.4, 27), ("mercado_pie", 6.6, 119.6)):
+    for nombre, tam, y in (("mercado_monedas", 8, 17.4), ("mercado_monedas_chicas", 6.2, 16.8), ("mercado_frase", 7.4, 27), ("mercado_pie", 6.6, 119.6)):
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS},
             {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": 6, "shift": [0, round(y - TITULO[1], 2)]},

@@ -282,7 +282,7 @@ public final class Armeria {
 			var t = Component.empty()
 				.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(this.pestana.ordinal()).getAsString()))
-				.append(LAMINA.centrar("armeria_monedas", 8, 156, monedas, 0xFFFFFF))
+				.append(LAMINA.saldo("armeria_monedas", 156, this.saldo()))
 				.append(LAMINA.escribir("armeria_frase", 7.4, 45, frase, MenuMisiones.SALUDO));
 			List<Fila> filas = GENERO.get(this.pestana);
 			for (int n = 0; n < filas.size(); n++) {

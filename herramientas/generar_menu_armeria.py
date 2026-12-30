@@ -116,7 +116,7 @@ def main():
     }
     fuentes = RES / "font"
     (fuentes / "armeria.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    textos = [("armeria_monedas", 8, 17.4), ("armeria_frase", 7.4, 27)] + [(f"armeria_precio{f}", 8, 67.6 + 18 * f) for f in range(3)]
+    textos = [("armeria_monedas", 8, 17.4), ("armeria_monedas_chicas", 6.2, 16.8), ("armeria_frase", 7.4, 27)] + [(f"armeria_precio{f}", 8, 67.6 + 18 * f) for f in range(3)]
     for nombre, tam, y in textos:
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS},

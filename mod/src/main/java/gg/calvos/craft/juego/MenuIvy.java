@@ -64,7 +64,7 @@ public final class MenuIvy {
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get(Economia.pendiente(id) ? "recoger" : "vuelve").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("progreso").get(llevo * 10 / e.cuanto()).getAsString()))
-			.append(LAMINA.escribir("monedas", 8, 134 + (36 - LAMINA.ancho(monedas, 8)) / 2, monedas, 0xFFFFFF))
+			.append(LAMINA.saldo("monedas", 152, Parcelas.cuenta(id).monedas))
 			.append(LAMINA.escribir("frase", 8, 45, frase, 0xDDD3FF))
 			.append(LAMINA.escribir("cuenta", 6.4, 40 - LAMINA.ancho(cuenta, 6.4) / 2, cuenta, llevo >= e.cuanto() ? 0x7FE09A : 0xA5B4D4));
 	}
@@ -94,7 +94,7 @@ public final class MenuIvy {
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get("recibo").getAsString()));
 		LAMINA.datos.getAsJsonArray("premios").get(piezas.size() - 1).getAsJsonArray().forEach(x -> t.append(LAMINA.pieza(x.getAsString())));
-		t.append(LAMINA.centrar("monedas", 8, 152, String.valueOf(saldo), 0xFFFFFF))
+		t.append(LAMINA.saldo("monedas", 152, saldo))
 			.append(LAMINA.escribir("frase", 8, 45, r.frase(), 0xDDD3FF))
 			.append(LAMINA.centrar("recibo_titulo", 8, 88, r.titulo(), r.extra() ? 0xFFD66E : 0xFFFFFF))
 			.append(LAMINA.escribir("recibo_pie", 6.4, 18, r.pie(), 0xFFFFFF))

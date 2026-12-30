@@ -269,7 +269,7 @@ public final class Mercado {
 		var t = Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal()).getAsString()))
-			.append(LAMINA.centrar("mercado_monedas", 8, 156, monedas, 0xFFFFFF))
+			.append(LAMINA.saldo("mercado_monedas", 156, Parcelas.cuenta(id).monedas))
 			.append(LAMINA.escribir("mercado_frase", 7.4, 45, frase, 0xD8F3DF))
 			.append(LAMINA.centrar("mercado_pie", 6.6, 88, pie(j, p, pagina, paginas), 0xC3CFEA));
 		if (p == Pestana.JUGADORES && paginas > 1) {
@@ -360,6 +360,9 @@ public final class Mercado {
 				boolean nueva = suya == Misiones.Estado.DISPONIBLE;
 				ItemStack libro = icono(nueva ? Items.WRITABLE_BOOK : Items.WRITTEN_BOOK, nueva ? "&6&lCandela necesita ayuda" : "&6&lTu misión con Candela", "&7Haz clic para " + (nueva ? "saber qué pide" : "ver cómo va"));
 				libro.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, nueva);
+				if (this.dibujado) {
+					con(libro, nueva ? "chico/writable_book" : "chico/written_book");
+				}
 				this.getContainer().setItem(53, marcar(libro, 53));
 				this.acciones.put(53, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)));
 			}
