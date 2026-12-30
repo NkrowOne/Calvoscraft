@@ -1,6 +1,7 @@
 package gg.calvos.craft.ciudad;
 
 import com.google.gson.JsonElement;
+import de.tomalbrc.filament.api.FilamentLoader;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import gg.calvos.craft.CalvosCraft;
@@ -11,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,6 +39,10 @@ public final class Muebles {
 	/** Los de la ciudad que Bedrock ve con su forma: el bloque que se les manda, que Geyser cambia por el suyo (custom_mappings/muebles.json, de herramientas/generar_muebles_bedrock.py). */
 	private static final Map<BlockState, BlockState> CON_FORMA = new IdentityHashMap<>();
 
+	private static final Map<String, String> COLORES = Map.ofEntries(Map.entry("blanco", "white"), Map.entry("gris_claro", "light_gray"), Map.entry("gris", "gray"), Map.entry("negro", "black"), Map.entry("marron", "brown"),
+		Map.entry("rojo", "red"), Map.entry("naranja", "orange"), Map.entry("amarillo", "yellow"), Map.entry("verde_lima", "lime"), Map.entry("verde", "green"), Map.entry("cian", "cyan"), Map.entry("azul_claro", "light_blue"),
+		Map.entry("azul", "blue"), Map.entry("morado", "purple"), Map.entry("magenta", "magenta"), Map.entry("rosa", "pink"));
+
 	private Muebles() {
 	}
 
@@ -51,6 +57,16 @@ public final class Muebles {
 			MuebleBedrock.cargar();
 		});
 		ListaMuebles.registrar();
+		if (FabricLoader.getInstance().isModLoaded("filament")) {
+			DeCasa.registrar();
+		}
+	}
+
+	/** Los nuestros, de herramientas/generar_casa.py: los monta el mismo mod que los de TSA Decorations. */
+	private static final class DeCasa {
+		static void registrar() {
+			FilamentLoader.loadDecorations(CalvosCraft.ID);
+		}
 	}
 
 	/** Si a este jugador hay que darle bloques normales. */
@@ -76,7 +92,7 @@ public final class Muebles {
 				case "obra", "baul_morado", "relleno" -> Blocks.BARRIER.defaultBlockState();
 				default -> normal(mueble);
 			};
-			case "tsa", "polydecorations" -> {
+			case "tsa", "polydecorations", "casa" -> {
 				BlockState conForma = CON_FORMA.get(cerrado(mueble));
 				// De un farol de pared, la figura es solo el soporte.
 				yield conForma != null ? conForma : conFigura(mueble) && !id.getPath().endsWith("lantern") ? MuebleBedrock.hueco(mueble) : normal(mueble);
@@ -109,9 +125,10 @@ public final class Muebles {
 	public static BlockState normal(BlockState mueble) {
 		Identifier id = BuiltInRegistries.BLOCK.getKey(mueble.getBlock());
 		return switch (id.getNamespace()) {
-			case "tsa", "polydecorations", CalvosCraft.ID -> {
+			case "tsa", "polydecorations", "casa", CalvosCraft.ID -> {
 				synchronized (HECHAS) {
-					yield HECHAS.computeIfAbsent(mueble, m -> Boceto.bloque("minecraft:" + (m.getBlock() instanceof Relleno ? parecido(m.getValue(Relleno.PIEZA).getSerializedName(), m.getValue(Relleno.MADERA).getSerializedName(), frente(m), m) : parecido(id.getPath(), m))));
+					yield HECHAS.computeIfAbsent(mueble, m -> Boceto.bloque("minecraft:" + (m.getBlock() instanceof Relleno ? parecido(m.getValue(Relleno.PIEZA).getSerializedName(), m.getValue(Relleno.MADERA).getSerializedName(), frente(m), m)
+						: id.getNamespace().equals("casa") ? deCasa(id.getPath(), frente(m).getSerializedName()) : parecido(id.getPath(), m))));
 				}
 			}
 			default -> null;
@@ -199,6 +216,30 @@ public final class Muebles {
 			case "wind_chime" -> "lantern[hanging=true]";
 			case "rope" -> "iron_chain";
 			default -> "spruce_planks";
+		};
+	}
+
+	private static String deCasa(String n, String f) {
+		int corte = n.indexOf('_');
+		String color = corte < 0 ? null : COLORES.get(n.substring(corte + 1));
+		return switch (corte < 0 ? n : n.substring(0, corte)) {
+			case "sofa", "sillon" -> color + "_wool";
+			case "silla" -> "spruce_stairs[facing=" + Direction.byName(f).getOpposite().getSerializedName() + "]";
+			case "taburete" -> "spruce_slab";
+			case "lampara", "farol", "aplique" -> "lantern";
+			case "cortina" -> color + "_stained_glass";
+			case "encimera", "television", "microondas" -> n.startsWith("television") ? "black_concrete" : "smooth_quartz";
+			case "cajonera", "armario", "nevera", "cajon" -> "barrel[facing=" + f + "]";
+			case "horno", "placa" -> "furnace[facing=" + f + "]";
+			case "fregadero", "inodoro", "banera", "freidora", "campana" -> "cauldron";
+			case "fuente" -> "water_cauldron[level=3]";
+			case "tarro" -> "honey_block";
+			case "espejo" -> "glass";
+			case "ducha" -> "iron_chain";
+			case "bonsai", "arbol", "poto", "yuca", "jardinera" -> "flowering_azalea";
+			case "cactus" -> "potted_cactus";
+			case "geoda" -> n.endsWith("amatista") ? "amethyst_block" : n.endsWith("diamante") ? "diamond_block" : n.endsWith("esmeralda") ? "emerald_block" : "redstone_block";
+			default -> "stone_pressure_plate";
 		};
 	}
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pasa a Bedrock los muebles de la ciudad, que en Java son modelos flotantes de los mods TSA Decorations y PolyDecorations (los dos con licencia LGPL-3.0).
+"""Pasa a Bedrock los muebles de la ciudad, que en Java son modelos flotantes de los mods TSA Decorations y PolyDecorations (los dos con licencia LGPL-3.0) y los nuestros de «Casa» (generar_casa.py).
 
     python3 herramientas/generar_muebles_bedrock.py muebles.tsv resource_pack.zip minecraft-client.jar terrain_texture.json
 
@@ -34,6 +34,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 BEDROCK = RAIZ / "servidor/bedrock"
 #: Un bloque de Bedrock no puede medir más de 30 píxeles de lado ni de alto.
 TOPE = 30
+#: Las texturas que no son del juego, o que allí no están en el mismo sitio.
+PROPIAS = ("polydecorations:", "casa:", "item/")
 #: Las del juego, con el nombre que tienen en Bedrock.
 VAINILLA = {"crimson_stem": "crimson_log_side", "warped_stem": "warped_stem_side", "farmland_moist": "calvoscraft_tierra", "dirt": "calvoscraft_dirt"}
 ALUMBRAN = {"brazier": 14, "copper_campfire": 14}
@@ -59,6 +61,9 @@ class Paquete:
 
     def leer(self, clase, nombre, fin="json"):
         espacio, ruta = nombre.split(":") if ":" in nombre else ("minecraft", nombre)
+        if espacio == "casa" and clase != "items":  # Los nuestros, tal como están ahora y no como estaban al arrancar aquel servidor.
+            f = RAIZ / f"mod/src/main/resources/assets/casa/{clase}/{ruta}.{fin}"
+            return f.read_bytes() if f.exists() else None
         for z, d in zip(self.zips, self.dentro):
             if (f := f"assets/{espacio}/{clase}/{ruta}.{fin}") in d:
                 return z.read(f)
@@ -201,7 +206,7 @@ def principal(tabla, paquete, vainilla, terreno_bedrock):
     def textura(t):
         propia = pak.leer("textures", t, "png") if pak.zips[0] else None
         nombre = t.split("/")[-1]
-        if not t.startswith(("polydecorations:", "item/")):
+        if not t.startswith(PROPIAS):
             return VAINILLA.get(nombre, nombre + "_side" if nombre.endswith("_log") else nombre)
         clave = f"calvoscraft_mueble_{nombre}"
         if clave not in terreno:
@@ -307,6 +312,8 @@ CAPAS = 7
 def simple(pak, objeto):
     """El modelo de un objeto que siempre se dibuja igual, o None."""
     d = json.loads(pak.leer("items", objeto) or "{}").get("model", {})
+    while d.get("type", "").endswith("select"):
+        d = d.get("fallback") or d["cases"][0]["model"]
     m = pak.modelo(d["model"]) if isinstance(d.get("model"), str) else {}
     return m if m.get("elements") else None
 
@@ -345,12 +352,12 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
         im = Image.open(io.BytesIO(pak.leer("textures", t, "png")))
         fotogramas = im.height // im.width if pak.leer("textures", t, "png.mcmeta") else 1
         if t not in dibujos:
-            nombre = t.split("/")[-1]
-            if t.startswith(("polydecorations:", "item/")):
+            nombre = ("casa_" if t.startswith("casa:") else "") + t.split("/")[-1]
+            if t.startswith(PROPIAS):
                 im.convert("RGBA").save(BEDROCK / f"textures/entity/mueble/{nombre}.png", optimize=True)
                 dibujos[t] = nombre, None
             else:
-                suya = {"farmland_moist": "calvoscraft_tierra", "soul_campfire_log": "campfire_log"}.get(nombre, nombre.replace("crimson_stem", "crimson_log") if nombre.startswith("crimson") else nombre)
+                suya = {"farmland_moist": "calvoscraft_tierra", "soul_campfire_log": "campfire_log", "bricks": "brick", "bamboo_stalk": "bamboo_stem", "bamboo_small_leaves": "bamboo_small_leaf", "anvil": "anvil_base", "white_wool": "wool_colored_white", "grass_block_top": "grass_top"}.get(nombre, nombre.replace("crimson_stem", "crimson_log") if nombre.startswith("crimson") else nombre)
                 fijas = {"calvoscraft_tierra": "textures/blocks/farmland_wet", "dirt": "textures/blocks/dirt"}
                 q = fijas.get(suya) or next((suyas[k]["textures"] for k in (suya, f"{suya}_side") if k in suyas), None)
                 if not q:
@@ -391,15 +398,28 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
             lista.append(fila)
         return lista.index(fila)
 
+    def poner(clave, m, pared):
+        cual = figura([(PARED if pared else FILAMENT, m)])
+        if cual is not None:
+            java[clave] = [cual, 0]
+        else:
+            print("Sin figura:", clave)
+
+    # Los nuestros (generar_casa.py) pueden cambiar de modelo según la luz o el mueble de al lado.
+    for f in sorted((RAIZ / "mod/src/main/resources/resourcepacks/servidor/data/casa/filament/decoration").glob("*.json")):
+        d = json.loads(f.read_text())
+        # La orientación no cambia el dibujo: la pone MuebleBedrock.
+        modelos = {re.sub(r"^(rotation|facing)=\w+,", "", k): m for k, m in d.get("blockResource", d["itemResource"])["models"].items()}
+        junta = "connectable" in d["behaviour"]
+        for estado, m in modelos.items():
+            formas_suyas = [f"[shape={q}]" for q in ([f"{estado}_left", f"{estado}_right"] if estado in ("inner", "outer") else [estado])] if junta and estado != "default" else [""] if estado == "default" else [f"[{estado}]"]
+            for q in formas_suyas:
+                poner(d["id"] + q, pak.modelo(m), d["properties"]["placement"]["wall"])
     for o in objetos:
         m = simple(pak, o)
         if not m or "fixed" not in m.get("display", {}):
             continue
-        cual = figura([(PARED if o.endswith("wall_shelf") else FILAMENT, m)])
-        if cual is not None:
-            java[o] = [cual, 0]
-        else:
-            print("Sin figura:", o)
+        poner(o, m, o.endswith("wall_shelf"))
     sin = set()
     for estado, _, *piezas in sueltos:
         piezas = [p.split("|") for p in piezas if not p.startswith("null")]
@@ -431,7 +451,7 @@ def iconos(pak, objetos, escribir, imagen):
     atlas, definiciones = json.loads((BEDROCK / "textures/item_texture.json").read_text()), {}
     atlas["texture_data"] = {k: v for k, v in atlas["texture_data"].items() if not k.startswith("calvoscraft_mueble_")}
     menus, nombres, sin_nombre = {}, {}, 0
-    for mod in ("tsadecorations", "polydecorations"):
+    for mod in ("tsadecorations", "polydecorations", "casa"):
         nombres |= json.loads((RAIZ / f"mod/src/main/resources/resourcepacks/servidor/data/{mod}/lang/es_es.json").read_text())
     for id, base, modelo in objetos:
         m = simple(pak, modelo) if modelo != "null" else None

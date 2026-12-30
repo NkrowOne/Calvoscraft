@@ -1,0 +1,1 @@
+{"id":"casa:placa_gris_claro","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/placa_gris_claro"}},"properties":{"blockBase":"minecraft:light_gray_concrete","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}

@@ -1,0 +1,1 @@
+{"id":"casa:cortina_verde_lima","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/cortina_verde_lima"}},"properties":{"blockBase":"minecraft:lime_wool","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"blocks":[{"origin":[0,0,0],"size":[1,2,1]}]}

@@ -92,8 +92,41 @@ FILAS = {
 }
 
 
-def pestana(n):
+def i_nevera(l, x, y):
+    l.caja(x - 3.8, y - 6, 7.6, 12, 1.6, BLANCO)
+    l.caja(x - 3.8, y - 1.6, 7.6, 0.9, 0, CIELO)
+    l.caja(x - 2.6, y - 4.6, 1, 2.2, 0.4, CIELO)
+    l.caja(x - 2.6, y + 0.4, 1, 3, 0.4, CIELO)
+
+
+def i_banera(l, x, y):
+    l.caja(x - 6.2, y - 0.6, 12.4, 1.8, 0.8, BLANCO)
+    l.caja(x - 5, y, 10, 4.6, 2.2, BLANCO)
+    l.caja(x - 3.8, y + 4, 1.4, 1.6, 0.4, BLANCO)
+    l.caja(x + 2.4, y + 4, 1.4, 1.6, 0.4, BLANCO)
+    l.trazo([(x + 3.8, y - 0.6), (x + 3.8, y - 5), (x + 1, y - 5), (x + 1, y - 3.4)], 1.2, BLANCO)
+
+
+def i_maceta(l, x, y):
+    l.forma([(x - 3.8, y + 1), (x + 3.8, y + 1), (x + 2.6, y + 6), (x - 2.6, y + 6)], BLANCO)
+    l.trazo([(x, y + 1), (x, y - 3)], 1.1, BLANCO)
+    l.forma([(x, y - 0.4), (x - 5, y - 2.4), (x - 3.4, y - 4.8)], BLANCO)
+    l.forma([(x, y - 0.4), (x + 5, y - 2.4), (x + 3.4, y - 4.8)], BLANCO)
+    l.disco(x, y - 4.4, 1.9, BLANCO)
+
+
+def i_reloj(l, x, y):
+    l.disco(x, y, 5.8, BLANCO)
+    l.trazo([(x, y - 3.6), (x, y), (x + 2.6, y + 1.4)], 1.1, LILA)
+
+
+#: Las dos páginas de muebles de «Comprar». Donde no hay icono va el bote de pintura, que es un objeto.
+CASA = (((ORO, None), (CORAL, None), (CIELO, i_nevera)), ((CIELO, i_banera), (VERDE, i_maceta), (LILA, i_reloj)))
+
+
+def pestana(n, filas=None):
     """Todo lo que cambia: las tres pestañas y los huecos. Ocupa las filas 1 a 5 del cofre."""
+    filas = filas or FILAS.get(n)
     l = Lienzo(4, 34, 168, 93)
     for k, nombre in enumerate(NOMBRES):
         x = 5 + 56.5 * k
@@ -108,10 +141,13 @@ def pestana(n):
         y = 54 + 18 * f
         for c in range(9):
             x = 8 + 18 * c
-            if c == 0 and n in FILAS:
-                color, icono = FILAS[n][f]
+            if c == 0 and filas:
+                color, icono = filas[f]
                 l.caja(x - 0.4, y - 0.4, 16.8, 16.8, 4.4, color)
-                icono(l, x + 8, y + 8)
+                if icono:
+                    icono(l, x + 8, y + 8)
+                else:
+                    l.caja(x + 1, y + 1, 14, 14, 3.4, FONDO_HUECO)
             else:
                 l.caja(x - 0.6, y - 0.6, 17.2, 17.2, 3.4, HUECO)
                 l.caja(x, y, 16, 16, 3, FONDO_HUECO)
@@ -137,6 +173,7 @@ def main():
     trozos = {
         "fondo": piezas(fondo(), X0, Y0, letras, prov, "mercado_fondo"),
         "pestanas": [piezas(pestana(n), 4, 34, letras, prov, f"mercado_{NOMBRES[n].lower()}") for n in range(3)],
+        "casa": [piezas(pestana(0, CASA[n]), 4, 34, letras, prov, f"mercado_casa{n + 1}") for n in range(2)],
         "flechas": piezas(flechas(), 4, 108, letras, prov, "mercado_flechas"),
     }
     fuentes = RES / "font"
@@ -155,11 +192,11 @@ if __name__ == "__main__":
     # Para verlo sin abrir el juego: python3 generar_menu_mercado.py ver.png
     import sys
     if len(sys.argv) > 1:
-        todo = Image.new("RGBA", (ANCHO * E * 3, ALTO * E), (70, 90, 110, 255))
-        for n in range(3):
+        todo = Image.new("RGBA", (ANCHO * E * 5, ALTO * E), (70, 90, 110, 255))
+        for n in range(5):
             im = fondo()
-            im.alpha_composite(pestana(n), ((4 - X0) * E, (34 - Y0) * E))
-            if n == 2:
+            im.alpha_composite(pestana(n) if n < 3 else pestana(0, CASA[n - 3]), ((4 - X0) * E, (34 - Y0) * E))
+            if n != 1:
                 im.alpha_composite(flechas(), ((4 - X0) * E, (108 - Y0) * E))
             todo.alpha_composite(im, (n * ANCHO * E, 0))
         todo.save(sys.argv[1])

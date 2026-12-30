@@ -1,0 +1,1 @@
+{"id":"casa:campana_extractora","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/campana_extractora"}},"properties":{"blockBase":"minecraft:iron_block","destroyTime":1,"requiresTool":false,"placement":{"wall":true,"floor":false,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}

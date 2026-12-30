@@ -75,7 +75,7 @@ final class ListaMuebles {
 	private static void sinPoner(ServerLevel nivel, ServerPlayer j, TreeSet<String> lista) {
 		for (Item objeto : BuiltInRegistries.ITEM) {
 			Identifier id = BuiltInRegistries.ITEM.getKey(objeto);
-			if (id.getNamespace().equals("tsa") || id.getNamespace().equals("polydecorations")) {
+			if (List.of("tsa", "polydecorations", "casa").contains(id.getNamespace())) {
 				ItemStack i = PolymerItemUtils.getPolymerItemStack(new ItemStack(objeto), j.connection.getPacketContext(), nivel.registryAccess());
 				lista.add(String.join("\t", "objeto", id.toString(), BuiltInRegistries.ITEM.getKey(i.getItem()).toString(), String.valueOf(i.get(DataComponents.ITEM_MODEL))));
 			}

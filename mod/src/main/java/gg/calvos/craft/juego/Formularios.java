@@ -99,7 +99,7 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
 		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		IMAGENES.put("player_head", "ui/icon_steve");
-		for (String mod : List.of("tsadecorations", "polydecorations")) {
+		for (String mod : List.of("tsadecorations", "polydecorations", "casa")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
 	}

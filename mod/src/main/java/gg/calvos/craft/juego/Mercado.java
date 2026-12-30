@@ -88,6 +88,31 @@ public final class Mercado {
 		"carbón", "cobre", "hierro", "oro", "redstone", "lapislázuli", "esmeraldas", "diamantes"
 	};
 
+	/** Los muebles de «Casa» que hay en los 16 colores, y cómo se llama cada uno en su identificador. */
+	private static final List<DyeColor> TINTES = List.of(
+		DyeColor.WHITE, DyeColor.LIGHT_GRAY, DyeColor.GRAY, DyeColor.BLACK, DyeColor.BROWN, DyeColor.RED, DyeColor.ORANGE, DyeColor.YELLOW,
+		DyeColor.LIME, DyeColor.GREEN, DyeColor.CYAN, DyeColor.LIGHT_BLUE, DyeColor.BLUE, DyeColor.PURPLE, DyeColor.MAGENTA, DyeColor.PINK
+	);
+	private static final List<String> COLORES = List.of(
+		"blanco", "gris claro", "gris", "negro", "marrón", "rojo", "naranja", "amarillo", "verde lima", "verde", "cian", "azul claro", "azul", "morado", "magenta", "rosa"
+	);
+	private static final List<String> CASA_COLORES = COLORES.stream().map(c -> c.replace(' ', '_').replace("ó", "o")).toList();
+	/** Lo que hay en cada página de «Comprar»: la de siempre, salón y cocina, y baño, jardín y decoración. */
+	private static final int PAGINAS = 3;
+	/** Con «*», del color elegido. */
+	private static final String[][] CASA = {
+		{
+			"sofa_* 90", "sillon_* 80", "silla_* 60", "taburete_* 40", "lampara_* 60", "aplique_* 50", "cortina_* 50", "television 250",
+			"encimera_* 60", "cajonera_* 90", "fregadero_* 90", "placa_* 90", "armario_* 90", "horno 150", "campana_extractora 90", "microondas 100",
+			"nevera_blanco 180", "nevera_negro 180", "nevera_acero 180", "freidora 90", "tarro_miel 40", "tarro_mermelada 40", "chimenea 250", "acuario 300"
+		},
+		{
+			"inodoro_blanco 90", "inodoro_negro 90", "banera 180", "ducha 90", "jabon 30", "papel_higienico 30", "espejo_roble 70", "espejo_roble_oscuro 70",
+			"bonsai 90", "arbol_topiario 90", "poto 50", "cactus_maceta 50", "yuca 50", "jardinera 60", "cajon_bambu 60", "farol_jardin 60",
+			"consola 150", "portatil 150", "reloj_pie 180", "fuente_zen 150", "geoda_amatista 120", "geoda_diamante 150", "geoda_esmeralda 150", "geoda_redstone 120"
+		}
+	};
+
 	private static List<Articulo> deHoy;
 	private static long diaDeHoy;
 
@@ -116,6 +141,16 @@ public final class Mercado {
 
 	private static int madera() {
 		return (int) Math.floorMod(Economia.hoy(), MADERAS.size());
+	}
+
+	/** Tres filas de ocho, como la primera página. */
+	private static List<Articulo> casa(int pagina, int color) {
+		List<Articulo> l = new ArrayList<>();
+		for (String dato : CASA[pagina - 1]) {
+			String[] d = dato.split(" ");
+			mueble(l, "casa:" + d[0].replace("*", CASA_COLORES.get(color)), Integer.parseInt(d[1]));
+		}
+		return l;
 	}
 
 	/** Tres filas de ocho: los muebles del día, obra y jardín, y caprichos. */
@@ -314,22 +349,30 @@ public final class Mercado {
 		if (!PaqueteRecursos.tiene(j)) {
 			return Texto.de("&2&lMercado &8· &0" + monedas + " monedas");
 		}
-		int paginas = Puestos.paginas(id);
+		int paginas = paginas(id, p);
 		var t = Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
-			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal()).getAsString()))
+			.append(LAMINA.pieza((p == Pestana.COMPRAR && pagina > 0 ? LAMINA.datos.getAsJsonArray("casa").get(pagina - 1) : LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal())).getAsString()))
 			.append(LAMINA.centrar("mercado_monedas", 8, 156, monedas, 0xFFFFFF))
 			.append(LAMINA.escribir("mercado_frase", 7.4, 45, frase, 0xD8F3DF))
 			.append(LAMINA.centrar("mercado_pie", 6.6, 88, pie(j, p, pagina, paginas), 0xC3CFEA));
-		if (p == Pestana.JUGADORES && paginas > 1) {
+		if (paginas > 1) {
 			t.append(LAMINA.pieza(LAMINA.datos.get("flechas").getAsString()));
 		}
 		return t;
 	}
 
+	private static int paginas(UUID id, Pestana p) {
+		return switch (p) {
+			case COMPRAR -> PAGINAS;
+			case VENDER -> 1;
+			case JUGADORES -> Puestos.paginas(id);
+		};
+	}
+
 	private static String pie(ServerPlayer j, Pestana p, int pagina, int paginas) {
 		return switch (p) {
-			case COMPRAR -> "Muebles del día: " + NOMBRES_MADERA.get(madera());
+			case COMPRAR -> "Página " + (pagina + 1) + " de " + paginas;
 			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Límite diario alcanzado" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
 			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) && Formularios.usa(j) ? "Pon a la venta lo que quieras" : Economia.veterano(j) ? "Haz clic en un objeto para venderlo" : "Disponible tras " + Economia.HORAS + " horas de juego";
 		};
@@ -340,6 +383,9 @@ public final class Mercado {
 		private static final int PRIMERO = 18;
 		private Pestana pestana;
 		private int pagina;
+		/** El color de los muebles, y si se está eligiendo. */
+		private int color = (int) Math.floorMod(Economia.hoy() * 5, TINTES.size());
+		private boolean eligiendo;
 		/** Lo caro que ya lleva un clic. */
 		private Object armado;
 
@@ -363,8 +409,9 @@ public final class Mercado {
 			this.pestana = p;
 			this.pagina = pagina;
 			this.armado = null;
+			this.eligiendo = false;
 			this.contestar(switch (p) {
-				case COMPRAR -> "¿En qué puedo ayudarte?";
+				case COMPRAR -> pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : pagina == 2 ? "Baño, jardín y decoración." : "¿En qué puedo ayudarte?";
 				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Has alcanzado el límite de hoy." : "Precio doble hoy: " + NOMBRES_PEDIDO[PEDIDOS.indexOf(estrella())] + ".";
 				case JUGADORES -> Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta.";
 			});
@@ -409,11 +456,18 @@ public final class Mercado {
 				boolean nueva = suya == Misiones.Estado.DISPONIBLE;
 				ItemStack libro = icono(nueva ? Items.WRITABLE_BOOK : Items.WRITTEN_BOOK, nueva ? "&6&lCandela necesita ayuda" : "&6&lTu misión con Candela", "&7Haz clic para " + (nueva ? "saber qué pide" : "ver cómo va"));
 				libro.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, nueva);
-				this.getContainer().setItem(53, libro);
-				this.acciones.put(53, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)));
+				// En «Comprar», las dos últimas casillas son la flecha.
+				int hueco = this.pestana == Pestana.COMPRAR ? 51 : 53;
+				this.getContainer().setItem(hueco, libro);
+				this.acciones.put(hueco, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)));
 			}
 			if (!this.dibujado) {
-				this.getContainer().setItem(49, icono(Items.PAPER, "&f" + pie(this.jugador, this.pestana, this.pagina, Puestos.paginas(this.jugador.getUUID()))));
+				this.getContainer().setItem(49, icono(Items.PAPER, "&f" + pie(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
+			}
+			int paginas = paginas(this.jugador.getUUID(), this.pestana);
+			if (paginas > 1) {
+				this.boton(45, 2, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(this.pestana, Math.floorMod(this.pagina - 1, paginas)));
+				this.boton(52, 2, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(this.pestana, Math.floorMod(this.pagina + 1, paginas)));
 			}
 		}
 
@@ -435,23 +489,63 @@ public final class Mercado {
 			this.getContainer().setItem(PRIMERO + 9 * f, this.dibujado ? con(i, "nada") : i);
 		}
 
+		/** Las 16 pinturas, en vez de los muebles. */
+		private void paleta() {
+			for (int n = 0; n < TINTES.size(); n++) {
+				int c = n;
+				ItemStack i = icono(Items.DYE.pick(TINTES.get(n)), (n == this.color ? "&a&l" : "&f") + Character.toUpperCase(COLORES.get(n).charAt(0)) + COLORES.get(n).substring(1), "&7Ver los muebles en este color");
+				this.getContainer().setItem(PRIMERO + n / 8 * 9 + 1 + n % 8, i);
+				this.acciones.put(PRIMERO + n / 8 * 9 + 1 + n % 8, x -> {
+					this.color = c;
+					this.pasar(Pestana.COMPRAR, 1);
+				});
+			}
+		}
+
+		/** El bote de pintura del principio de la fila: se ve el color puesto y se cambia con un clic. */
+		private void bote(int f) {
+			int hueco = PRIMERO + 9 * f;
+			this.getContainer().setItem(hueco, icono(Items.DYE.pick(TINTES.get(this.color)), "&fColor: &e" + COLORES.get(this.color), this.tactil ? "&7Elegir otro color" : "&7Haz clic para elegir otro color"));
+			this.acciones.put(hueco, x -> {
+				this.eligiendo = !this.eligiendo;
+				this.contestar(this.eligiendo ? "Elige un color." : "Salón y cocina en " + COLORES.get(this.color) + ".");
+			});
+		}
+
 		private void escaparate() {
-			this.fila(0, Items.OAK_STAIRS, "&fMuebles de " + NOMBRES_MADERA.get(madera()));
-			this.fila(1, Items.BRICKS, "&fConstrucción y jardín");
-			this.fila(2, Items.FIREWORK_STAR, "&fArtículos especiales");
-			List<Articulo> l = articulos();
+			if (this.pagina == 1) {
+				this.bote(0);
+				if (!this.tactil) {
+					this.bote(1);
+				}
+				if (this.eligiendo) {
+					this.paleta();
+					return;
+				}
+				this.fila(2, Items.BARREL, "&fNeveras y piezas especiales");
+			} else if (this.pagina == 2) {
+				this.fila(0, Items.WATER_BUCKET, "&fBaño");
+				this.fila(1, Items.OAK_SAPLING, "&fPlantas y jardín");
+				this.fila(2, Items.CLOCK, "&fDecoración");
+			} else {
+				this.fila(0, Items.OAK_STAIRS, "&fMuebles de " + NOMBRES_MADERA.get(madera()));
+				this.fila(1, Items.BRICKS, "&fConstrucción y jardín");
+				this.fila(2, Items.FIREWORK_STAR, "&fArtículos especiales");
+			}
+			List<Articulo> l = this.pagina == 0 ? articulos() : casa(this.pagina, this.color);
 			int tengo = Parcelas.cuenta(this.jugador.getUUID()).monedas;
 			for (int n = 0; n < l.size(); n++) {
 				Articulo a = l.get(n);
 				if (a == null) {
 					continue;
 				}
+				String cual = this.pagina + " " + n + " " + this.color;
 				List<String> notas = new ArrayList<>();
 				if (a.nota != null) {
 					notas.add("&7" + a.nota);
 				}
 				notas.add((tengo >= a.precio ? "&e" : "&c") + a.precio + " monedas");
-				this.poner(PRIMERO + n / 8 * 9 + 1 + n % 8, a.muestra.apply(this.jugador), notas, x -> this.cobrar(a, a.precio, j -> comprar(j, a)));
+				this.poner(PRIMERO + n / 8 * 9 + 1 + n % 8, a.muestra.apply(this.jugador), notas, x -> this.cobrar(cual, a.precio, j -> comprar(j, a)));
 			}
 		}
 
@@ -488,10 +582,6 @@ public final class Mercado {
 					? List.of("&e" + v.precio + " monedas", Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
 					: List.of("&e" + v.precio + " monedas", "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
 				this.poner(hueco++, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
-			}
-			if (paginas > 1) {
-				this.boton(45, 2, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina - 1, paginas)));
-				this.boton(52, 2, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina + 1, paginas)));
 			}
 		}
 

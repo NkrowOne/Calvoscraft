@@ -1,0 +1,1 @@
+{"id":"casa:tarro_miel","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/tarro_miel"}},"properties":{"blockBase":"minecraft:glass","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"rotating":{"smooth":true}},"size":[0.7,0.7]}

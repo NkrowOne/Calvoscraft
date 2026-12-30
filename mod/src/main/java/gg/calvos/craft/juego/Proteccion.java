@@ -246,7 +246,12 @@ public final class Proteccion {
 	/** Cofres, barriles y cajas: guardan lo que se usa en modo creativo, y en supervivencia solo decoran. */
 	private static boolean guarda(BlockState b) {
 		return b.getBlock() instanceof ChestBlock || b.getBlock() instanceof BarrelBlock || b.getBlock() instanceof ShulkerBoxBlock
-			|| BuiltInRegistries.BLOCK.getKey(b.getBlock()).equals(COFRE_DE_MUEBLES);
+			|| conCajones(BuiltInRegistries.BLOCK.getKey(b.getBlock()));
+	}
+
+	private static boolean conCajones(Identifier mueble) {
+		return mueble.equals(COFRE_DE_MUEBLES)
+			|| mueble.getNamespace().equals("casa") && (mueble.getPath().startsWith("nevera_") || mueble.getPath().startsWith("cajonera_") || mueble.getPath().startsWith("armario_"));
 	}
 
 	/** Cosas que cualquiera puede usar de visita: puertas, botones y puestos de trabajo que no guardan nada. */

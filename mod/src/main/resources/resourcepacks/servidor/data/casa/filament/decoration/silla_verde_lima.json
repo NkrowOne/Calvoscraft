@@ -1,0 +1,1 @@
+{"id":"casa:silla_verde_lima","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/silla_verde_lima"}},"properties":{"blockBase":"minecraft:lime_wool","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"rotating":{"smooth":true},"seat":[{"offset":[0,0.5,0]}]},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}

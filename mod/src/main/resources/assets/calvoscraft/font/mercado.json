@@ -295,11 +295,119 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa1_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa1_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa1_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa1_10.png",
+   "height": 29,
+   "ascent": -85,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa1_11.png",
+   "height": 29,
+   "ascent": -85,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa1_12.png",
+   "height": 29,
+   "ascent": -85,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa2_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa2_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa2_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa2_10.png",
+   "height": 29,
+   "ascent": -85,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa2_11.png",
+   "height": 29,
+   "ascent": -85,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mercado_casa2_12.png",
+   "height": 29,
+   "ascent": -85,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/mercado_flechas_00.png",
    "height": 18,
    "ascent": -95,
    "chars": [
-    "\ue31e"
+    "\ue32a"
    ]
   },
   {
@@ -308,7 +416,7 @@
    "height": 18,
    "ascent": -95,
    "chars": [
-    "\ue31f"
+    "\ue32b"
    ]
   },
   {
@@ -317,7 +425,7 @@
    "height": 18,
    "ascent": -95,
    "chars": [
-    "\ue320"
+    "\ue32c"
    ]
   }
  ]
