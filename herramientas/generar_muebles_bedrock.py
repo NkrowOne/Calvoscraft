@@ -361,7 +361,18 @@ def en_su_sitio(pieza, modelo, base):
         x, z = math.atan2(-q[1, 2], q[1, 1]), 0
     x, y, z = (math.degrees(v) for v in (x, y, z))
     assert np.allclose((giro("z", z) @ giro("y", y) @ giro("x", x))[:3, :3], q, atol=1e-3), pieza
-    return [r(-x), r(-y), r(z)], talla, m[:3, 3] * 16
+    # Media vuelta es la misma hacia los dos lados, y lo que se desvía una milésima son restos del cálculo.
+    return [180.0 if abs(v) > 179.99 else r(round(v, 2)) for v in (-x, -y, z)], talla, m[:3, 3] * 16
+
+
+def de_frente(piezas):
+    """Hacia dónde hay que girar todo el mueble para que sus piezas queden derechas. Así, el que mira a otro lado es la misma figura con otro giro.
+    Y hace falta: Bedrock no siempre gira media vuelta las piezas de una figura con varias capas."""
+    def torcidas(base):
+        puestas = [en_su_sitio(p, m, base) for p, m in piezas]
+        giros = [v for g, _, _ in puestas for v in g]
+        return sum(v != 0 for v in giros), sum(abs(v) for v in giros), [(g, [r(v) for v in c]) for g, _, c in puestas], base
+    return min(torcidas(45.0 * k) for k in range(8))[-1]
 
 
 def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
@@ -393,8 +404,8 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
         return dibujos[t][0], fotogramas
 
     def figura(piezas):
-        """El puesto en la lista de lo que dibujan esas piezas: (pieza, modelo)."""
-        capas, base = {}, float(piezas[0][0][7])
+        """Lo que dibujan esas piezas, (pieza, modelo): su puesto en la lista y cuántos octavos de vuelta hay que darle."""
+        capas, base = {}, de_frente(piezas)
         for n, (pieza, m) in enumerate(piezas):
             giros, talla, centro = en_su_sitio(pieza, m, base)
             q, usadas = cubos(m, talla)
@@ -423,12 +434,12 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
             fila.append((formas.setdefault(json.dumps([k[1], huesos]) if k else "[]", f"m{len(formas)}"), k[0] if k else "nada"))
         if fila not in lista:
             lista.append(fila)
-        return lista.index(fila)
+        return [lista.index(fila), round(base / 45)]
 
     def poner(clave, m, pared):
         cual = figura([(PARED if pared else FILAMENT, m)])
         if cual is not None:
-            java[clave] = [cual, 0]
+            java[clave] = cual
         else:
             print("Sin figura:", clave)
 
@@ -457,7 +468,7 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
         if cual is None:
             sin.add(estado.split("[")[0])
         else:
-            java[estado] = [cual, round(float(piezas[0][7]) % 360 / 45)]
+            java[estado] = cual
     print("Sin figura:", ", ".join(sorted(sin)) or "ninguno")
     escribir(BEDROCK / "models/entity/mueble.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [
         {"description": {"identifier": f"geometry.calvoscraft.mueble.{n}", "texture_width": 16, "texture_height": 16 * (json.loads(f)[0] if n != "nada" else 1), "visible_bounds_width": 5, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1, 0]},

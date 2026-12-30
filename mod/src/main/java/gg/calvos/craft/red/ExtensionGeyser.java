@@ -75,7 +75,7 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "obra", "cual", 63);
 		this.entera(e, "obra", "abierto", 1);
 		this.giro(e, "obra");
-		this.entera(e, "mueble", "cual", 1023);
+		this.entera(e, "mueble", "cual", 4095); // Por encima del tope, Geyser deja el tope: todos saldrían con la misma figura.
 		this.giro(e, "mueble");
 		this.giro(e, "rotulo");
 		this.giro(e, "zona_ivy");
