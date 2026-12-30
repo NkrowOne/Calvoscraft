@@ -75,6 +75,7 @@ public final class Acceso {
 				entrar(j, clave, clave);
 			} else if (j.level().dimension() != CalvosCraft.LIMBO) {
 				Bienvenida.alLimbo(j); // A quien entra por primera vez lo dejan en la plaza; también espera arriba.
+				ABIERTAS.remove(id, 0); // Cambiar de mundo cierra la ventana: arriba se abre otra vez.
 			} else if (!ABIERTAS.containsKey(id)) {
 				if (j.tickCount > 20) {
 					abrir(j, null);
