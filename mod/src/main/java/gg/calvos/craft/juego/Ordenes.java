@@ -45,7 +45,7 @@ public final class Ordenes {
 			"ciudad", "salvaje", "tumba", "noria", "casa",
 			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
-			"contrasena", "sentarse", "recetas", "audioplayer"
+			"contrasena", "vincular", "sentarse", "recetas", "audioplayer"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
@@ -89,6 +89,8 @@ public final class Ordenes {
 		costumbre("correo", "carta", "buzon");
 		costumbre("ignorar", "bloquear", "block");
 		costumbre("contrasena", "clave", "password", "changepassword");
+		costumbre("vincular", "unir", "unircuentas", "enlazar", "cuentas", "link", "linkaccount");
+		costumbre("vincular separar", "desvincular", "unlink", "unlinkaccount");
 		costumbre("sentarse", "sentar", "silla");
 		costumbre("recetas", "receta", "recipes", "crafteo", "crafteos");
 		costumbre("muebles", "mueble", "decoracion");
