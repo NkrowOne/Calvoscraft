@@ -23,7 +23,9 @@
     "XaeroMapaMixin",
     "XaeroPerfilMixin",
     "XaeroTeclaMixin",
-    "ClientLanguageMixin"
+    "ClientLanguageMixin",
+    "GuiGraphicsExtractorAccessor",
+    "PlayerTabOverlayMixin"
   ],
   "server": [
     "AbstractProviderMixin",
