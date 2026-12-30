@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja el menú de la armería: un fondo común, una pieza por pestaña y los marcos que se tiñen según el precio. Mismo sistema que generar_menu_mercado.py."""
+"""Dibuja el menú de la armería: un fondo común, una pieza por pestaña y los marcos de lo que no se puede comprar. Mismo sistema que generar_menu_mercado.py."""
 import json
 import sys
 
@@ -15,8 +15,6 @@ NOMBRES = ("Básico", "Kits", "Armas", "Provisiones")
 # De qué a qué columna del cofre va cada pestaña: la última es más ancha porque su nombre también lo es.
 PESTANAS = ((5, 37.5), (44.5, 33.5), (80.5, 33.5), (116.5, 54.5))
 KITS = ("Guerrero", "Arquero", "Campeón")
-# Los mismos que Armeria.java: rebajado, más caro y agotado.
-LEYENDA = (("Rebajado", (63, 154, 95)), ("Más caro", (201, 130, 46)), ("No disponible", (168, 67, 75)))
 
 
 def busto(alto):
@@ -113,7 +111,7 @@ FILAS = (
 
 
 def pestana(n):
-    """Las cuatro pestañas, los huecos y el pie. Ocupa las filas 1 a 5 del cofre."""
+    """Las cuatro pestañas y los huecos. Ocupa las filas 1 a 5 del cofre."""
     l = Lienzo(4, 34, 168, 93)
     for k, nombre in enumerate(NOMBRES):
         x, w = PESTANAS[k]
@@ -137,13 +135,6 @@ def pestana(n):
             l.caja(116, y - 0.6, 55, 17.2, 4.4, HUECO)
             l.caja(116.6, y, 53.8, 16, 4, CARTA)
             l.texto(KITS[f], 143.5, y + 6.2, 5.6, SUAVE, "ms")
-    l.caja(5, 110.6, 166, 13.4, 6, CARTA)
-    if n == 0:
-        l.texto("Siempre disponible. Varía 4 monedas como máximo.", 88, 119.5, 6, SUAVE, "ms")
-    else:
-        for (nombre, color), x in zip(LEYENDA, (20, 70, 120)):
-            l.caja(x - 7, 114.6, 5.4, 5.4, 1.6, color)
-            l.texto(nombre, x, 119.5, 6.2, SUAVE)
     return l.lista()
 
 
