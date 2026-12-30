@@ -1,6 +1,16 @@
 {
  "actualizaciones": [
   {
+   "id": "descubre-la-ciudad",
+   "apartados": [
+    {"icono": "compass", "titulo": "Descubre la ciudad", "cambios": [
+     "Escribe &e/descubrir &fy sigue la flecha hasta las tiendas, la noria, las estatuas y los demás lugares de la ciudad.",
+     "Cada lugar que encuentres te da 25 monedas. Al completarlos, recibes una tirada gratis.",
+     "Cuando haya un lugar nuevo, el chat te avisará al entrar y te llevará hasta él."
+    ]}
+   ]
+  },
+  {
    "id": "noche-de-caza",
    "apartados": [
     {"icono": "iron_sword", "titulo": "Noche de caza", "cambios": [
