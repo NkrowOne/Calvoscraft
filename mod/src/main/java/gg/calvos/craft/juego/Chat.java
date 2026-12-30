@@ -60,6 +60,10 @@ public final class Chat {
 	private static final Component LAUNCHER = Component.translatableWithFallback("calvoscraft.chat.launcher", "").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow()
 		.withClickEvent(new ClickEvent.OpenUrl(URI.create(CalvosEnlaces.MODPACK))).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fJuega con CalvosCraft Launcher\n&7Haz clic para descargarlo"))));
 
+	/** El escudo de los administradores. Sin los gráficos del servidor, y en Bedrock, se lee «Admin». */
+	private static final Component ADMIN = Component.translatableWithFallback("calvoscraft.chat.admin", "§cAdmin§r ").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow()
+		.withHoverEvent(new HoverEvent.ShowText(Texto.de("&fAdministra CalvosCraft"))));
+
 	private Chat() {
 	}
 
@@ -122,10 +126,15 @@ public final class Chat {
 		return Acceso.conLauncher(j) ? Component.translatableWithFallback("calvoscraft.chat.letrero", "").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow()) : Component.empty();
 	}
 
-	/** Con el icono del launcher delante, junto a la cara, si juega con él. */
+	/** El escudo de quien administra, delante de su nombre; de los demás, nada. */
+	static Component escudo(ServerPlayer j) {
+		return Ordenes.admin(j) ? ADMIN : Component.empty();
+	}
+
+	/** Con el icono del launcher delante, junto a la cara, si juega con él, y el escudo si administra. */
 	static Component nombre(ServerPlayer j) {
 		Component nombre = j.getDisplayName().copy().withStyle(s -> s.withClickEvent(new ClickEvent.SuggestCommand("/mensaje " + j.getGameProfile().name() + " ")).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
-		return Acceso.conLauncher(j) ? Component.empty().append(LAUNCHER).append(nombre) : nombre;
+		return Component.empty().append(Acceso.conLauncher(j) ? LAUNCHER : Component.empty()).append(escudo(j)).append(nombre);
 	}
 
 	/** Todo lo que llega al chat pasa por aquí: quien escribe un mensaje no tiene que hacer nada. */
