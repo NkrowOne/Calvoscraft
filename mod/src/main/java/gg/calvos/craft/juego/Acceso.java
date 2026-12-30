@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -56,6 +57,8 @@ public final class Acceso {
 	private static final Set<UUID> SIN_CUENTA = new HashSet<>();
 	/** Skin elegida en el launcher: se pone cuando el jugador ya ha entrado. */
 	private static final Map<UUID, LauncherAuthPayload> SKINS_PENDIENTES = new HashMap<>();
+	/** Quienes han abierto el juego con CalvosCraft Launcher: todas sus versiones se presentan al entrar, también con cuenta oficial. */
+	private static final Set<UUID> CON_LAUNCHER = ConcurrentHashMap.newKeySet();
 	/** Tick de la última skin de cada jugador. Se conserva aunque salga: si no, bastaría con volver a entrar para pedir otra. */
 	private static final Map<UUID, Integer> ULTIMA_SKIN = new HashMap<>();
 
@@ -135,12 +138,17 @@ public final class Acceso {
 
 	/** Llega de CalvosCraft Launcher, sin cifrar si la cuenta no es oficial, como cualquier contraseña escrita en la ventana. */
 	public static void recibirLauncher(ServerPlayer j, LauncherAuthPayload payload) {
+		CON_LAUNCHER.add(j.getUUID());
 		if (!payload.skinSource().isEmpty() && !"default".equals(payload.skinSource())) {
 			SKINS_PENDIENTES.put(j.getUUID(), payload);
 		}
 		if (!Sesion.iniciada(j) && !payload.password().isEmpty()) {
 			CLAVES_PENDIENTES.put(j.getUUID(), payload.password());
 		}
+	}
+
+	static boolean conLauncher(ServerPlayer j) {
+		return CON_LAUNCHER.contains(j.getUUID());
 	}
 
 	private static void aplicarSkin(ServerPlayer j, LauncherAuthPayload skin) {
@@ -224,6 +232,7 @@ public final class Acceso {
 		CLAVES_PENDIENTES.remove(id);
 		DEL_LAUNCHER.remove(id);
 		SKINS_PENDIENTES.remove(id);
+		CON_LAUNCHER.remove(id);
 		ACCIONES.remove(id);
 		SIN_CUENTA.remove(id);
 	}

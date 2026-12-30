@@ -245,13 +245,23 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/launcher.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue082"
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "\ue0f0": 3,
         "\ue0f1": 4,
-        "\ue0f2": -4,
-        "\ue0f3": -1,
-        "\ue0f4": -247
+        "\ue0f2": 2,
+        "\ue0f3": -4,
+        "\ue0f4": -1,
+        "\ue0f5": -247
       }
     }
   ]
