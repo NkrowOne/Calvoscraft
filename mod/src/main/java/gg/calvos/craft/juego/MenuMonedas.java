@@ -189,7 +189,7 @@ final class MenuMonedas extends Compras {
 			t.append(LAMINA.pieza(arte("inicio")));
 			for (int i = 0; i < 4; i++) {
 				String estado = this.estado(Pantalla.values()[i + 1]);
-				t.append(LAMINA.escribir("moneda_fila" + i, 6.4, 158 - LAMINA.ancho(estado, 6.4), estado, SUAVE));
+				t.append(LAMINA.escribir("moneda_fila" + i, 6.4, 158 - LAMINA.ancho(estado, 6.4), estado, i == 0 && !Parcelas.cuenta(this.id).baul ? ORO : SUAVE));
 			}
 			return t;
 		}

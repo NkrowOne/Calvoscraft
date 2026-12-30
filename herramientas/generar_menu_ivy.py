@@ -22,6 +22,8 @@ NOCHE, CARTA, CARTA2, LINEA = (17, 26, 48), (28, 41, 71), (36, 52, 88), (52, 72,
 #: La cabecera de todos los menús.
 AZUL, AZUL2 = (43, 92, 158), (28, 63, 117)
 BLANCO, SUAVE = (244, 247, 255), (165, 180, 212)
+#: La moneda y los marcos dorados: su brillo, su sombra y el fondo oscuro de dentro.
+CLARO, BRONCE, HONDO = (255, 236, 160), (150, 88, 20), (9, 15, 32)
 ORO, ORO2, TINTA = (255, 204, 77), (240, 164, 41), (62, 38, 8)
 VERDE, CORAL, CIELO, LILA = (88, 196, 122), (247, 117, 117), (94, 178, 245), (176, 132, 235)
 
@@ -99,11 +101,27 @@ def busto(alto):
     return Image.open(RAIZ / "herramientas/retrato_ivy.png").convert("RGBA").resize((n, n), Image.Resampling.LANCZOS)
 
 
-def moneda(l, x, y, r):
-    l.disco(x, y, r, ORO2)
-    l.disco(x, y - r * 0.08, r * 0.86, ORO)
-    l.disco(x, y, r * 0.5, ORO2)
-    l.disco(x - r * 0.12, y - r * 0.14, r * 0.38, (255, 226, 140))
+def corona(l, x, y, r, color):
+    """La corona de la casa, en relieve sobre la moneda."""
+    l.forma([(x - r, y - r * 0.5), (x - r * 0.5, y + r * 0.05), (x, y - r * 0.85), (x + r * 0.5, y + r * 0.05), (x + r, y - r * 0.5), (x + r * 0.78, y + r * 0.62), (x - r * 0.78, y + r * 0.62)], color)
+
+
+def moneda(l, x, y, r, canto=0.16):
+    """Una moneda de oro con su canto, su cerco y la corona."""
+    l.disco(x, y + r * canto, r, BRONCE)
+    l.disco(x, y, r, tono(CLARO, ORO2, y - r, y + r))
+    l.disco(x, y, r * 0.8, tono((214, 136, 30), (244, 178, 60), y - r, y + r))
+    l.disco(x, y + r * 0.04, r * 0.74, tono(ORO, (246, 176, 48), y - r, y + r))
+    corona(l, x, y + r * 0.1, r * 0.46, (176, 104, 18))
+    corona(l, x, y + r * 0.02, r * 0.46, CLARO)
+    l.trazo([(x - r * 0.62, y - r * 0.3), (x - r * 0.36, y - r * 0.6)], r * 0.12, (255, 252, 226))
+
+
+def panel(l, x, y, w, h, r=6):
+    """Una tarjeta con borde y algo de luz: la de los menús de compras."""
+    l.caja(x, y + 1, w, h, r, (7, 12, 26))
+    l.caja(x, y, w, h, r, tono((92, 132, 200), (44, 74, 132), y, y + h))
+    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, r - 0.7, tono((54, 88, 148), (24, 39, 74), y, y + h))
 
 
 def regalo(l, x, y, t, caja_, lazo, abierto=False):
@@ -140,11 +158,12 @@ def boton(l, x, y, w, h, nombre, color):
 def fondo():
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
-    l.caja(-3, -3, 182, 228, 8, LINEA)
-    l.caja(-2.2, -2.2, 180.4, 226.4, 7.4, NOCHE)
+    l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
+    l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
+    l.caja(-1.8, 20, 179.6, 108, 0, tono(AZUL2, NOCHE, 20, 110))
     # Cabecera
-    l.caja(-2.2, -2.2, 180.4, 34, 7.4, tono(AZUL, AZUL2, -2, 32))
-    l.caja(-2.2, 24, 180.4, 8, 0, tono((31, 69, 126), AZUL2, 24, 32))
+    l.caja(-1.8, -1.8, 179.6, 33.6, 7, tono(AZUL, AZUL2, -2, 32))
+    l.caja(-1.8, 24, 179.6, 7.8, 0, tono((31, 69, 126), AZUL2, 24, 32))
     for x, y, r in ((150, 2, 26), (168, 26, 14), (96, -2, 12)):
         halo = Lienzo(X0, Y0, ANCHO, ALTO)
         halo.disco(x, y, r, (255, 255, 255, 14))
@@ -153,8 +172,9 @@ def fondo():
     # Asoma un poco por arriba, sin salirse de una ventana pequeña.
     l.pegar(busto(42), 0, -10)
     l.texto("Ivy", 45, 12, 13, BLANCO)
-    l.caja(118, 2, 54, 13, 6.5, (20, 26, 44))
-    moneda(l, 125.5, 8.5, 4.6)
+    l.caja(119, 2.2, 53, 12.6, 6.3, tono(CLARO, ORO2, 2, 15))
+    l.caja(119.9, 3.1, 51.2, 10.8, 5.4, HONDO)
+    moneda(l, 125.4, 8.3, 6)
     # Semana de regalos
     l.caja(5, 34.5, 166, 39.5, 6, CARTA)
     l.caja(26 + 9, 44.3, 108, 1.4, 0, LINEA)
@@ -166,7 +186,7 @@ def fondo():
     boton(l, 61.5, 111, 53, 13, "Clasificación", ORO)
     boton(l, 118, 111, 53, 13, "Ayuda", LILA)
     # Inventario del jugador
-    l.caja(5, 128.5, 166, 91, 6, (13, 20, 38))
+    l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))
     l.texto("Tu inventario", 9, 135.6, 5.8, (120, 137, 175))
     for f in range(4):
         for c in range(9):

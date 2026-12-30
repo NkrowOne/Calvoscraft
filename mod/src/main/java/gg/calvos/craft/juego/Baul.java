@@ -7,6 +7,7 @@ import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -19,6 +20,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,6 +59,8 @@ public final class Baul extends SimpleContainer {
 	private static final AttachmentType<Baul> TIPO = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul"), b -> b.initializer(Baul::new).persistent(Datos.CODEC.xmap(Baul::leer, Baul::escribir)).copyOnDeath()
 	);
+
+	private static final Lamina LAMINA = new Lamina("menu_baul.json", "baul");
 
 	/** A quién se le ha dejado algo aquí mientras construía. */
 	private static final Set<UUID> PREMIADOS = new HashSet<>();
@@ -164,6 +168,16 @@ public final class Baul extends SimpleContainer {
 		return true;
 	}
 
+	private static boolean dibujado(ServerPlayer j) {
+		return PaqueteRecursos.tiene(j) && !Formularios.usa(j);
+	}
+
+	/** El cofre con el diseño de los demás menús. Al llevar un dibujo propio en el título, tampoco sale al lado la lista de recetas. */
+	private static MutableComponent dibujo(String cual, int faltan) {
+		String frase = faltan == 0 ? "Ábrelo desde cualquier punto de la ciudad" : faltan == 1 ? "Queda 1 objeto por entrar: haz sitio" : "Quedan " + faltan + " objetos por entrar: haz sitio";
+		return LAMINA.pieza(LAMINA.datos.get(cual).getAsString()).append(LAMINA.escribir("baul_frase", 6.4, 36, frase, faltan == 0 ? MenuMisiones.SALUDO : MenuMisiones.ORO));
+	}
+
 	static void abrir(ServerPlayer j) {
 		if (creando(j)) {
 			return;
@@ -171,9 +185,8 @@ public final class Baul extends SimpleContainer {
 		Baul b = de(j);
 		b.rellenar();
 		int faltan = b.pendientes.size();
-		Component titulo = Texto.de(faltan == 0 ? "&0Mi baúl" : "&0Mi baúl &8· Quedan " + faltan + " por entrar");
-		j.openMenu(b.usables == NORMAL ? new SimpleMenuProvider((id, inventario, quien) -> ChestMenu.sixRows(id, inventario, b), titulo)
-			: new SimpleMenuProvider((id, inventario, quien) -> new Paginas(id, inventario, j, b), Paginas.titulo(0, faltan)));
+		j.openMenu(b.usables == NORMAL ? new SimpleMenuProvider((id, inventario, quien) -> ChestMenu.sixRows(id, inventario, b), dibujado(j) ? dibujo("normal", faltan) : Texto.de(faltan == 0 ? "&0Mi baúl" : "&0Mi baúl &8· Quedan " + faltan + " por entrar"))
+			: new SimpleMenuProvider((id, inventario, quien) -> new Paginas(id, inventario, j, b), Paginas.titulo(j, 0, faltan)));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
 	}
 
@@ -274,7 +287,10 @@ public final class Baul extends SimpleContainer {
 	private static final class Paginas extends ChestMenu {
 		private static final int CUANTAS = HUECOS / PAGINA, PRIMERO = PAGINA + 3, GUARDAR = PAGINA + 8;
 		private final ServerPlayer jugador;
+		/** Con dibujo, cada página ocupa dos casillas y «Guardar todo», las tres últimas. */
+		private static final double[] X = {5, 43.5, 80}, ANCHO = {37, 35, 35};
 		private final Hoja hoja;
+		private final boolean dibujado;
 
 		Paginas(int id, Inventory inventario, ServerPlayer j, Baul b) {
 			this(id, inventario, j, new Hoja(b));
@@ -284,14 +300,27 @@ public final class Baul extends SimpleContainer {
 			super(MenuType.GENERIC_9x5, id, inventario, hoja, 5);
 			this.jugador = j;
 			this.hoja = hoja;
+			this.dibujado = dibujado(j);
 			this.botones();
 		}
 
-		static Component titulo(int pagina, int faltan) {
+		static Component titulo(ServerPlayer j, int pagina, int faltan) {
+			if (dibujado(j)) {
+				return dibujo("ampliado", faltan).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("paginas").get(pagina).getAsString()));
+			}
 			return Texto.de("&0Mi baúl &8· Página " + (pagina + 1) + " de " + CUANTAS + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
 		}
 
 		private void botones() {
+			if (this.dibujado) {
+				for (int c = 0; c < 9; c++) {
+					int p = c / 2;
+					this.hoja.setItem(PAGINA + c, c < 2 * CUANTAS
+						? Botonera.marcar(Botonera.con(Botonera.icono(Items.PAPER, "&fPágina " + (p + 1), "&7Objetos: &f" + this.ocupados(p) + " de " + PAGINA), "nada"), PAGINA + 2 * p, X[p], 91.4, ANCHO[p], 13.4)
+						: Botonera.marcar(Botonera.con(Botonera.icono(Items.HOPPER, "&aGuardar todo", "&7Pasa al baúl todo lo que llevas encima"), "nada"), PAGINA + 6, 117, 91.4, 54, 13.4));
+				}
+				return;
+			}
 			ItemStack hueco = new ItemStack(Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY));
 			hueco.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
 			for (int i = PAGINA; i < PAGINA + 9; i++) {
@@ -322,14 +351,15 @@ public final class Baul extends SimpleContainer {
 				this.botones();
 				return;
 			}
-			int p = hueco - PRIMERO;
+			int p = this.dibujado ? (hueco - PAGINA) / 2 : hueco - PRIMERO;
+			boolean guardar = this.dibujado ? hueco >= PAGINA + 2 * CUANTAS : hueco == GUARDAR;
 			if (tipo == ContainerInput.PICKUP && this.getCarried().isEmpty()) {
-				if (p >= 0 && p < CUANTAS && p != this.hoja.pagina) {
+				if (!guardar && p >= 0 && p < CUANTAS && p != this.hoja.pagina) {
 					this.hoja.pagina = p;
 					this.botones();
-					this.jugador.connection.send(new ClientboundOpenScreenPacket(this.containerId, this.getType(), titulo(p, this.hoja.baul.pendientes.size())));
-				} else if (hueco == GUARDAR) {
-					guardar(this.jugador);
+					this.jugador.connection.send(new ClientboundOpenScreenPacket(this.containerId, this.getType(), titulo(this.jugador, p, this.hoja.baul.pendientes.size())));
+				} else if (guardar) {
+					Baul.guardar(this.jugador);
 					return;
 				}
 			}

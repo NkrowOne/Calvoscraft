@@ -16,6 +16,11 @@ public final class MenusPropios {
 		return pantalla instanceof AbstractContainerScreen<?> && pantalla.getTitle().visit((estilo, texto) -> propia(estilo) ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
 	}
 
+	/** Uno que guarda objetos de verdad: sus huecos vacíos también se eligen. */
+	static boolean almacen(Screen pantalla) {
+		return pantalla.getTitle().visit((estilo, texto) -> propia(estilo) && ((FontDescription.Resource) estilo.getFont()).id().getPath().equals("baul") ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
+	}
+
 	private static boolean propia(Style estilo) {
 		return estilo.getFont() instanceof FontDescription.Resource r && r.id().getNamespace().equals(CalvosCraft.ID);
 	}

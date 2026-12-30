@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFont
 
 from generar_menu_ivy import (
-    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CORAL, E, ESPACIOS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono,
+    ALTO, ANCHO, AZUL2, BLANCO, CARTA, CARTA2, CLARO, CORAL, E, ESPACIOS, HONDO, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono,
 )
 from retrato_candela import retrato
 
@@ -33,9 +33,10 @@ LETRAS = [*map(chr, range(32, 127)), *"áéíóúüñÁÉÍÓÚÜÑ¡¿·×«»�
 def base():
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
-    l.caja(-3, -3, 182, 228, 8, LINEA)
-    l.caja(-2.2, -2.2, 180.4, 226.4, 7.4, NOCHE)
-    l.caja(5, 128.5, 166, 91, 6, (13, 20, 38))
+    l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
+    l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
+    l.caja(-1.8, 20, 179.6, 108, 0, tono(AZUL2, NOCHE, 20, 110))
+    l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))
     l.texto("Tu inventario", 9, 135.6, 5.8, (120, 137, 175))
     for f in range(4):
         for c in range(9):
@@ -46,8 +47,8 @@ def base():
 def cabecera():
     """En gris: el color lo pone el juego."""
     l = Lienzo(X0, Y0, ANCHO, 44)
-    l.caja(-2.2, -2.2, 180.4, 34, 7.4, tono((235, 235, 235), (150, 150, 150), -2, 32))
-    l.caja(-2.2, 24, 180.4, 8, 0, tono((170, 170, 170), (150, 150, 150), 24, 32))
+    l.caja(-1.8, -1.8, 179.6, 33.6, 7, tono((235, 235, 235), (150, 150, 150), -2, 32))
+    l.caja(-1.8, 24, 179.6, 7.8, 0, tono((170, 170, 170), (150, 150, 150), 24, 32))
     for x, y, r in ((150, 2, 26), (168, 26, 14), (96, -2, 12)):
         halo = Lienzo(X0, Y0, ANCHO, 44)
         halo.disco(x, y, r, (255, 255, 255, 34))
@@ -58,8 +59,9 @@ def cabecera():
 
 def monedero():
     l = Lienzo(130, 2, 42, 13)
-    l.caja(130, 2, 42, 13, 6.5, (20, 26, 44, 235))
-    moneda(l, 137.5, 8.5, 4.6)
+    l.caja(131, 2.2, 41, 12.6, 6.3, tono(CLARO, ORO2, 2, 15))
+    l.caja(131.9, 3.1, 39.2, 10.8, 5.4, HONDO)
+    moneda(l, 137.2, 8.3, 6)
     return l.lista()
 
 

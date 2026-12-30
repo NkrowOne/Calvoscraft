@@ -10,31 +10,14 @@ import sys
 from PIL import Image, ImageChops, ImageFont
 
 from generar_menu_ivy import (
-    ALTO, ANCHO, AZUL, AZUL2, BLANCO, CARTA2, E, ESPACIOS, LETRAS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, X0, Y0, Lienzo, mover, piezas, tono, vale,
+    ALTO, ANCHO, AZUL, AZUL2, BLANCO, BRONCE, CARTA2, CLARO, E, ESPACIOS, HONDO, LETRAS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, X0, Y0, Lienzo, moneda, mover, piezas, tono, vale,
 )
 
-CLARO, BRONCE, HONDO = (255, 236, 160), (150, 88, 20), (9, 15, 32)
 #: Los colores de cada rareza (Premios.Rareza) y su probabilidad.
 RAREZAS = (((230, 230, 230), "55 %"), ((79, 195, 255), "29 %"), ((228, 107, 255), "13 %"), ((255, 201, 60), "3 %"))
 #: Donde caen las casillas del escaparate.
 CASILLAS = [98 + 18 * i for i in range(4)]
 CENTRO = 133
-
-
-def corona(l, x, y, r, color):
-    """La corona de la casa, en relieve sobre la moneda."""
-    l.forma([(x - r, y - r * 0.5), (x - r * 0.5, y + r * 0.05), (x, y - r * 0.85), (x + r * 0.5, y + r * 0.05), (x + r, y - r * 0.5), (x + r * 0.78, y + r * 0.62), (x - r * 0.78, y + r * 0.62)], color)
-
-
-def moneda(l, x, y, r, canto=0.16):
-    """Una moneda de oro con su canto, su cerco y la corona."""
-    l.disco(x, y + r * canto, r, BRONCE)
-    l.disco(x, y, r, tono(CLARO, ORO2, y - r, y + r))
-    l.disco(x, y, r * 0.8, tono((214, 136, 30), (244, 178, 60), y - r, y + r))
-    l.disco(x, y + r * 0.04, r * 0.74, tono(ORO, (246, 176, 48), y - r, y + r))
-    corona(l, x, y + r * 0.1, r * 0.46, (176, 104, 18))
-    corona(l, x, y + r * 0.02, r * 0.46, CLARO)
-    l.trazo([(x - r * 0.62, y - r * 0.3), (x - r * 0.36, y - r * 0.6)], r * 0.12, (255, 252, 226))
 
 
 def tumbada(l, x, y, r):

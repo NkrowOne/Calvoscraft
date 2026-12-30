@@ -35,7 +35,7 @@ public final class BotonesDibujados {
 
 	/** Si ese hueco no debe llevar el recuadro de Minecraft. */
 	public static boolean sinRecuadro(AbstractContainerScreen<?> pantalla, Slot hueco) {
-		return hueco != null && MenusPropios.es(pantalla) && (!hueco.hasItem() || cual(hueco) != null || dibujo(hueco.getItem()));
+		return hueco != null && MenusPropios.es(pantalla) && (!hueco.hasItem() && !MenusPropios.almacen(pantalla) || cual(hueco) != null || dibujo(hueco.getItem()));
 	}
 
 	/** Un objeto que solo forma parte del dibujo del menú: nada, un rótulo o un día del regalo de Ivy. */
