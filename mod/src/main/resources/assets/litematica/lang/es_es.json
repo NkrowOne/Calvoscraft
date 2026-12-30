@@ -1,0 +1,8 @@
+{
+  "litematica.config.generic.comment.debugLogging": "Muestra mensajes de depuración en la consola del juego\npara investigar problemas o cierres inesperados.",
+  "litematica.config.generic.comment.materialListBlockEntityData": "Lee y guarda también los datos de las entidades de bloque.\n§6NOTA: si se activa con schematics muy grandes y con muchos\n§6inventarios, la lista de materiales funcionará con lentitud.",
+  "litematica.config.generic.name.materialListBlockEntityData": "Datos de entidades de bloque en la lista de materiales",
+  "litematica.info.schematic_export.task_submitted": "Exportando el schematic «%s» en segundo plano...",
+  "litematica.info.schematic_import.task_submitted": "Importando el schematic «%s» en segundo plano...",
+  "litematica.info.schematic_load.task_submitted": "Cargando el schematic «%s» en segundo plano..."
+}

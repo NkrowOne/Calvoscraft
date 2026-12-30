@@ -14,11 +14,14 @@ from generar_menu_misiones import DATOS, FINO, LETRAS as COMUNES, Hoja
 from retrato_ivy import Foto
 
 ENTRADAS = ("jardin", "cristal", "oriental", "piedra", "neon", "dorada")
+#: Las obras de la ciudad (ver Monumento.java). De cada una, el título que se consigue y su color, y los modelos de sus otros premios, en el orden de Recompensas.java: del más común al más raro.
+OBRAS = {
+    "calva": (("Pelón", (255, 201, 60)), ("obra/casco",), ("obra/bigote",), ("obra/laurel",), ("obra/pedestal", "obra/laurel"), ("obra/peana", "monumento/calva5")),
+    "kraken": (("Lobo de mar", (255, 138, 128)), ("obra/kraken_parche",), ("obra/kraken_tricornio",), ("obra/kraken_pulpo",), ("obra/kraken_pedestal", "obra/kraken_pulpo"), ("obra/kraken_peana", "monumento/kraken5")),
+}
 FASES = 6
 LETRAS = [*COMUNES, "º", "[", "]"]
 LETRAS = list(dict.fromkeys(LETRAS))
-#: Los premios por aportar, en el orden de Recompensas.java, del más común al más raro; el título va escrito.
-PREMIOS = (None, ("obra/casco",), ("obra/bigote",), ("obra/laurel",), ("obra/pedestal",), ("obra/peana", "monumento/calva5"))
 #: El disco que llevan detrás, según lo raros que son.
 COMUN, POCO_COMUN, RARO, EPICO = (62, 82, 122), (126, 98, 40), (30, 104, 138), (98, 70, 150)
 FONDOS = (COMUN, COMUN, POCO_COMUN, RARO, RARO, EPICO)
@@ -74,7 +77,7 @@ def i_obra(l, x, y):
 
 def inicio():
     l = Lienzo(4, 34, 168, 92)
-    for y, nombre, color, icono in zip(FILAS, ("Baúl", "Entrada", "Título", "Gran Calva"), (ORO2, VERDE, LILA, CIELO), (i_baul, i_entrada, i_titulo, i_obra)):
+    for y, nombre, color, icono in zip(FILAS, ("Baúl", "Entrada", "Título", "Estatua"), (ORO2, VERDE, LILA, CIELO), (i_baul, i_entrada, i_titulo, i_obra)):
         l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
         l.caja(5, y, 166, 15.8, 5, CARTA2)
         l.caja(5.8, y + 0.8, 164.4, 14.2, 4.3, CARTA)
@@ -197,8 +200,13 @@ def calvo(f, prenda=None, cuerpo=False):
         f.modelo(prenda, np.array((0, 1.7 if prenda == "obra/laurel" else 0, 0)) - 8)
 
 
+#: Los premios que sobresalen mucho de la cabeza: se ven desde más lejos.
+ALTOS = ("obra/kraken_pulpo",)
+
+
 def premio(cual, fondo=COMUN):
-    """40 × 24, con un disco detrás. Lo que se lleva puesto lo enseña un calvo."""
+    """40 × 24, con un disco detrás. Lo que se lleva puesto lo enseña un calvo. @param cual los modelos, o el título y su color"""
+    titulo = isinstance(cual[1], tuple) if len(cual) > 1 else False
     grande = E * 3
     l = Lienzo(0, 0, 40, 24)
 
@@ -217,16 +225,21 @@ def premio(cual, fondo=COMUN):
     def nueva(unidades, cabeceo=-7):
         return Foto(unidades * grande // 2, unidades, -99, math.radians(-24), math.radians(cabeceo))
 
-    if cual is None:
-        # Lo que se ve en el chat: el título delante del nombre.
+    if titulo:
+        # Lo que se ve en el chat: el título, en su etiqueta, detrás del nombre.
         l.disco(6.6, 16.4, 6.4, fondo)
         f = nueva(40)
         calvo(f)
         poner(f, 40, 6.6, 24, 0.56, (6.6, 16.4, 6.4))
         l.caja(12.4, 6.6, 27.4, 15.4, 3.6, BLANCO)
         l.forma([(13.2, 14.4), (15.6, 20.6), (10.6, 21)], BLANCO)
-        l.texto("[Pelón]", 14.8, 13.2, 5, (190, 112, 0))
-        l.texto("Tú", 14.8 + letra(5).getlength("[Pelón] ") / grande, 13.2, 5, TINTA)
+        texto, color = cual
+        l.texto("Tú", 14.6, 13.2, 4.8, TINTA)
+        x = 14.6 + letra(4.8).getlength("Tú ") / grande
+        ancho = min(letra(4.2).getlength(texto) / grande, 38.6 - x - 2.6)
+        tam = 4.2 * ancho / (letra(4.2).getlength(texto) / grande)
+        l.caja(x, 8.4, ancho + 2.6, 6.2, 3, color)
+        l.texto(texto, x + 1.3, 11.5 + tam * 0.35, tam, TINTA)
         l.caja(15, 15.6, 17.6, 1.7, 0.8, (176, 184, 204))
         l.caja(15, 18.4, 11.4, 1.7, 0.8, (176, 184, 204))
         return l.lista()
@@ -234,7 +247,7 @@ def premio(cual, fondo=COMUN):
     centro = 24
     disco = (centro, 12.6, 11.2)
     l.disco(*disco, fondo)
-    if len(cual) > 1:
+    if cual[0].endswith("peana"):
         # La miniatura, sobre la hierba de una parcela.
         f, azar = nueva(80, -14), np.random.default_rng(4)
         verdes = np.array([(104, 168, 72, 255), (92, 152, 62, 255), (118, 182, 82, 255)], float)[azar.integers(0, 3, (12, 12))]
@@ -242,22 +255,30 @@ def premio(cual, fondo=COMUN):
         poner(f, 80, centro, 27, 0.62, disco)
         l.im.alpha_composite(foto(cual[0], 26, 22.6, -24, -12, 60, *cual[1:]).resize((26 * grande, round(22.6 * grande)), Image.Resampling.LANCZOS), ((centro - 13) * grande, 0))
         return l.lista()
-    if cual == ("obra/pedestal",):
+    if cual[0].endswith("pedestal"):
         f = nueva(80)
-        f.modelo("obra/pedestal", np.array((0, -30.6, 0)) - 8)
-        calvo(f, "obra/laurel", True)
-        poner(f, 80, centro, 29.4, 0.56, disco)
+        f.modelo(cual[0], np.array((0, -30.6, 0)) - 8)
+        calvo(f, cual[1], True)
+        poner(f, 80, centro, *((29.6, 0.5) if cual[1] in ALTOS else (29.4, 0.56)), disco)
         return l.lista()
     f = nueva(40)
     calvo(f, *cual)
-    poner(f, 40, centro, 26.4, 0.94, disco)
+    poner(f, 40, centro, *((26.6, 0.7) if cual[0] in ALTOS else (26.4, 0.94)), disco)
     return l.lista()
 
 
-def fase(n):
+def fase(n, obra):
     l = Lienzo(8, 37, 48, 49)
-    otros = [f"monumento/calva{n}"] if n >= 3 else []
+    otros = [f"monumento/{obra}{n}"] if n >= 3 else []
     l.im.alpha_composite(foto(f"monumento/fase{n}", 46, 45, -28, -20, 80, *otros).resize((46 * E * 3, 45 * E * 3), Image.Resampling.LANCZOS), (1 * E * 3, 3 * E * 3))
+    return l.lista()
+
+
+def flecha(q):
+    """A los lados de la foto, para ver las otras obras."""
+    l = Lienzo(0, 0, 10, 10)
+    l.disco(5, 5, 4.6, (16, 24, 44))
+    l.trazo([(5 - 1.1 * q, 2.7), (5 + 1.2 * q, 5), (5 - 1.1 * q, 7.3)], 1.2, BLANCO)
     return l.lista()
 
 
@@ -287,23 +308,30 @@ def main():
         return piezas(im, x, y, letras, prov, f"monedas_{nombre}")
 
     trozos = {"inicio": pieza(inicio(), 4, 34, "inicio"), "volver": pieza(volver(), 4, 107, "volver"), "baul": pieza(baul(), 4, 34, "baul"), "obra": pieza(obra(), 4, 34, "obra")}
-    trozos["casillas"], trozos["sellos"], trozos["entradas"], trozos["premios"] = [], [], {}, []
+    trozos["casillas"], trozos["sellos"], trozos["entradas"], trozos["premios"] = [], [], {}, {n: [] for n in OBRAS}
     fotos = [foto(f"entrada/{n}", 27, 24, -24, -12) for n in ENTRADAS]
-    premios = [premio(*n) for n in zip(PREMIOS, FONDOS)]
+    premios = {n: [premio(*x) for x in zip(modelos, FONDOS)] for n, modelos in OBRAS.items()}
     for f, y in enumerate(CASILLAS):
         y = round(y)
         marcos = Hoja(f"casilla{f}", [casilla(n) for n in range(4)], y, letras, prov, "monedas")
         sellos = Hoja(f"sello{f}", [sello(n) for n in range(4)], y + 3, letras, prov, "monedas")
         vistas = Hoja(f"entrada{f}", fotos[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas")
-        logros = Hoja(f"premio{f}", premios[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas")
+        logros = {n: Hoja(f"premio{f}_{n}", l[f * 3:f * 3 + 3], y + 2, letras, prov, "monedas") for n, l in premios.items()}
         for c, x in enumerate(COLUMNAS):
             x = round(x + 0.1)
             trozos["casillas"].append([marcos.en(n, x) for n in range(4)])
             trozos["sellos"].append([sellos.en(n, x + 42) for n in range(4)])
             trozos["entradas"][ENTRADAS[f * 3 + c]] = vistas.en(c, x + 2)
-            trozos["premios"].append(logros.en(c, x + 6))
-    h = Hoja("fase", [fase(n) for n in range(FASES)], 37, letras, prov, "monedas")
-    trozos["fases"] = [h.en(n, 8) for n in range(FASES)]
+            for n, hoja in logros.items():
+                trozos["premios"][n].append(hoja.en(c, x + 6))
+    # Las tres primeras son iguales en todas.
+    h = Hoja("fase", [fase(n, None) for n in range(3)], 37, letras, prov, "monedas")
+    trozos["fases"] = {clave: [h.en(n, 8) for n in range(3)] for clave in OBRAS}
+    for clave in OBRAS:
+        h = Hoja(f"fase_{clave}", [fase(n, clave) for n in range(3, FASES)], 37, letras, prov, "monedas")
+        trozos["fases"][clave] += [h.en(n, 8) for n in range(FASES - 3)]
+    h = Hoja("flecha", [flecha(-1), flecha(1)], 56, letras, prov, "monedas")
+    trozos["flechas"] = [h.en(0, 10), h.en(1, 44)]
     # En tres partes: el juego no dibuja letras de más de 256 píxeles.
     barras, trozos["progreso"] = [progreso(n) for n in range(21)], [""] * 21
     for i in range(3):

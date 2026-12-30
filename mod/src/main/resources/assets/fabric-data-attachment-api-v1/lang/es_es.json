@@ -1,0 +1,14 @@
+{
+  "fabric-data-attachment-api-v1.unknown-target.attachment-identifier": "Identificador del dato adjunto: %s",
+  "fabric-data-attachment-api-v1.unknown-target.block-entity-position": "Posición del bloque con entidad: %s",
+  "fabric-data-attachment-api-v1.unknown-target.chunk-position": "Posición del chunk: %s",
+  "fabric-data-attachment-api-v1.unknown-target.entity-network-id": "Identificador de red de la entidad: %s",
+  "fabric-data-attachment-api-v1.unknown-target.level": "Mundo: %s",
+  "fabric-data-attachment-api-v1.unknown-target.target-type": "Tipo de destino: %s",
+  "fabric-data-attachment-api-v1.unknown-target.target-type.block-entity": "Bloque con entidad",
+  "fabric-data-attachment-api-v1.unknown-target.target-type.chunk": "Chunk",
+  "fabric-data-attachment-api-v1.unknown-target.target-type.entity": "Entidad",
+  "fabric-data-attachment-api-v1.unknown-target.target-type.global": "Global",
+  "fabric-data-attachment-api-v1.unknown-target.target-type.level": "Mundo",
+  "fabric-data-attachment-api-v1.unknown-target.title": "Se ha recibido un cambio de datos para un destino desconocido."
+}

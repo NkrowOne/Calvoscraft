@@ -28,6 +28,79 @@ def giro(x=0, y=0, z=0):
     return ry @ rx @ rz
 
 
+def marco(arriba, frente):
+    """Giro cuyas columnas son lado, arriba y frente."""
+    a = np.array(arriba, float)
+    a /= np.linalg.norm(a)
+    f = np.array(frente, float)
+    f = f - a * (f @ a)
+    f /= np.linalg.norm(f)
+    return np.stack((np.cross(a, f), a, f), -1)
+
+
+def curva(puntos, n):
+    """Catmull-Rom: n puntos de una curva suave que pasa por todos los dados."""
+    p = np.array(puntos, float)
+    q = np.vstack((2 * p[0] - p[1], p, 2 * p[-1] - p[-2]))
+    m = len(p) - 1
+    t = np.linspace(0, m, n)
+    i = np.minimum(t.astype(int), m - 1)
+    u = (t - i)[:, None]
+    a, b, c, d = q[i], q[i + 1], q[i + 2], q[i + 3]
+    return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u**3)
+
+
+class Cuerda:
+    """Un cuerpo largo, como un tentáculo o una cola: por dónde pasa, su grosor y hacia dónde queda la panza."""
+
+    def __init__(self, puntos, radios, n=90, panza=(0, -1, 0)):
+        self.p = curva(puntos, n)
+        self.r = np.maximum(curva(np.array(radios, float)[:, None], n)[:, 0], 0.25)
+        t = np.gradient(self.p, axis=0)
+        self.t = t / np.linalg.norm(t, axis=1, keepdims=True)
+        b, panzas = np.array(panza, float), []
+        for k in range(n):
+            b = b - self.t[k] * (b @ self.t[k])
+            b /= np.linalg.norm(b)
+            panzas.append(b)
+        self.b = np.array(panzas)
+        self.l = np.cross(self.t, self.b)
+        self.largo = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(self.p, axis=0), axis=1))))
+
+    def en(self, largo):
+        """Lo que hay a esa distancia del principio: punto, grosor, dirección, panza y lado."""
+        def f(v):
+            return np.array([np.interp(largo, self.largo, v[:, k]) for k in range(3)])
+
+        return f(self.p), float(np.interp(largo, self.largo, self.r)), f(self.t), f(self.b), f(self.l)
+
+    def distancia(self, e, margen=4, aplasta=1.0):
+        """Distancia a la superficie y tramo más cercano, solo cerca de ella. aplasta: grosor de la panza al lomo respecto al de los lados."""
+        d, cual = np.full(e.n, 99, np.float32), np.zeros(e.n, np.int32)
+        n = len(self.p)
+        for i in range(0, n - 1, 5):
+            j = min(n - 1, i + 5)
+            q, r = self.p[i : j + 1], self.r[i : j + 1].max() + margen
+            a = np.clip(np.floor((q.min(0) - r - e.a) / e.dado).astype(int), 0, e.n)
+            b = np.clip(np.ceil((q.max(0) + r - e.a) / e.dado).astype(int), 0, e.n)
+            if (b <= a).any():
+                continue
+            w = tuple(slice(a[k], b[k]) for k in range(3))
+            p = e.p[w]
+            for k in range(i, j):
+                de, hasta, panza = (v.astype(np.float32) for v in (self.p[k], self.p[k + 1], self.b[k]))
+                ab, v = hasta - de, p - de
+                t = np.clip((v @ ab) / max(float(ab @ ab), 1e-6), 0, 1)
+                h = v - t[..., None] * ab
+                if aplasta != 1:
+                    h = h + ((h @ panza) * (1 / aplasta - 1))[..., None] * panza
+                m = np.linalg.norm(h, axis=-1) - (self.r[k] + (self.r[k + 1] - self.r[k]) * t)
+                g = m < d[w]
+                d[w] = np.where(g, m, d[w])
+                cual[w] = np.where(g, k, cual[w])
+        return d, cual
+
+
 class Escultura:
     def __init__(self, caja=((-24, 0, -24), (24, 48, 24)), dado=0.5):
         self.a, self.b, self.dado = np.array(caja[0], float), np.array(caja[1], float), dado

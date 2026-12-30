@@ -40,7 +40,7 @@ function crearGitHub({ versiones, api, anuncio, alCambiar, espera = 10_000 }) {
     const nuevo = { version: etiqueta.slice(1) };
     for (const [sistema, nombre] of Object.entries(SISTEMAS)) {
       const a = assets.find((x) => nombre.test(x.name) && x.browser_download_url.startsWith(`${versiones}/download/`));
-      if (a) nuevo[sistema] = { url: a.browser_download_url, megas: Math.round(a.size / 1e6) };
+      if (a) nuevo[sistema] = { url: a.browser_download_url, megas: Math.round(a.size / 1e6), sha256: /^sha256:([0-9a-f]{64})$/.exec(a.digest)?.[1] };
     }
     launcher = nuevo;
   }

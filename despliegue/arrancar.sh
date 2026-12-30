@@ -256,6 +256,8 @@ OPCIONES=(
 	-XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
 	# Permisos que piden las librerías del juego; sin ellos, Java llena el registro de avisos.
 	--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow
+	# La web la enseña en /api/estado, para comprobar que un despliegue ha llegado al juego.
+	"-Dcalvoscraft.version=$(cut -c1-8 $S/version)"
 )
 # Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
 [[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")
@@ -275,7 +277,7 @@ while (( ! parar )); do
 	rm -f /run/calvoscraft/listo
 	touch $REF/en-marcha
 	inicio=$SECONDS codigo=0
-	decir "Arrancando con ${HEAP} MB para Java"
+	decir "Arrancando la versión $(cut -c1-8 $S/version) con ${HEAP} MB para Java"
 	java "${OPCIONES[@]}" ${OPCIONES_JAVA:-} \
 		-Dfabric.gameJarPath=$S/server.jar -DbundlerRepoDir=$S -Dfabric.modsFolder=$S/mods \
 		-jar $S/fabric-server-launch.jar nogui <&3 &

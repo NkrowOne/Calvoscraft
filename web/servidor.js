@@ -5,6 +5,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const { candidatas, crearEstado } = require('./estado');
+const autores = require('./creditos');
 const { anunciar, crearGitHub } = require('./github');
 
 const PUBLICO = path.join(__dirname, 'publico');
@@ -54,7 +55,7 @@ for (const carpeta of ['', 'img', 'letras']) {
     archivos.set(url, { ruta, tipo });
   }
 }
-const conHuella = (texto) => texto.replace(/(["'(])(\/(?:img|letras|[\w-]+\.(?:css|js))[\w./-]*)(?=["')])/g, (todo, antes, url) => (huellas[url] ? `${antes}${url}?v=${huellas[url]}` : todo));
+const conHuella = (texto) => texto.replace(/(["'(]|, )(\/(?:img|letras|[\w-]+\.(?:css|js))[\w./-]*)(?=["') ])/g, (todo, antes, url) => (huellas[url] ? `${antes}${url}?v=${huellas[url]}` : todo));
 
 /** Texto comprimido una sola vez. */
 function comprimir(tipo, texto) {
@@ -104,6 +105,10 @@ const manifiesto = () => JSON.stringify({
 // --- Página ------------------------------------------------------------------------------------------------
 const plantilla = fs.readFileSync(path.join(PUBLICO, 'index.html'), 'utf8');
 const plantillaAyuda = fs.readFileSync(path.join(PUBLICO, 'ayuda.html'), 'utf8');
+const plantillaCreditos = fs.readFileSync(path.join(PUBLICO, 'creditos.html'), 'utf8')
+  .replace('{{MODS_MODPACK}}', () => autores.lista(autores.MODPACK))
+  .replace('{{MODS_SERVIDOR}}', () => autores.lista(autores.SERVIDOR))
+  .replace('{{MODS_OTROS}}', () => autores.lista(autores.OTROS));
 const bedrock = process.env.BEDROCK_DIRECCION;
 
 function galeria(fotos) {
@@ -115,10 +120,20 @@ function galeria(fotos) {
   }).join('\n');
 }
 
+// Hasta la 1.1.1, macOS no dejaba abrir el launcher de ninguna manera: para Mac se ofrece desde la siguiente.
+const MAC_DESDE = '1.3.0';
+const numero = (version) => version.split('.').reduce((total, n) => total * 1000 + Number(n), 0);
+const hayMac = (version) => !version || numero(version) >= numero(MAC_DESDE);
+
+// El cuarto grupo de cambios del juego (carteles, premios de la Gran Calva, etiquetas del chat y parcela grande a 15 000).
+// La guía solo lo explica cuando está en el servidor: poner '1' en la misma actualización que lo publique.
+const CUARTO_GRUPO = (process.env.CUARTO_GRUPO ?? '1') === '1';
+
 function componer(todas, base = plantilla) {
   // Las que ya salen en la página no se repiten en la galería.
   const fotos = todas.filter((f) => !plantilla.includes('/fotos/' + f));
-  const partes = { bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
+  const windows = github.launcher('windows'), mac = hayMac(github.version());
+  const partes = { cuarto: CUARTO_GRUPO, 'sin-cuarto': !CUARTO_GRUPO, mac, 'sin-mac': !mac, huella: Boolean(windows.sha256), bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
   const valores = {
     DIRECCION: escapar(DIRECCION),
     DISCORD: escapar(DISCORD),
@@ -134,6 +149,8 @@ function componer(todas, base = plantilla) {
     INSTALADOR_MEGAS: escapar(paquete?.instalador_megas || ''),
     INSTALADOR_SHA256: escapar(paquete?.instalador_sha256 || ''),
     PRISM: escapar(`prismlauncher://import?url=${encodeURIComponent(completa(paquete?.paquete))}`),
+    LAUNCHER_ARCHIVO: escapar(windows.megas ? decodeURIComponent(path.posix.basename(windows.url)) : 'CalvosCraft.Launcher_x64-setup.exe'),
+    LAUNCHER_SHA256: windows.sha256 || '',
     LAUNCHER_VERSION: escapar(github.version() ? `Versión ${github.version()}` : 'Última versión'),
     ...Object.fromEntries(['windows', 'mac', 'linux'].flatMap((sistema) => {
       const { url, megas } = github.launcher(sistema);
@@ -141,9 +158,10 @@ function componer(todas, base = plantilla) {
       return [[clave, escapar(url)], [`${clave}_MEGAS`, megas ? `${megas} MB. ` : '']];
     })),
     WEB: escapar(WEB),
-    N_FOTOS: Math.min(fotos.length, 5),
     FOTOS: galeria(fotos),
   };
+  // Un nombre tan largo solo se parte por sus separaciones, nunca por mitad de una palabra
+  valores.LAUNCHER_ARCHIVO_PARTIDO = valores.LAUNCHER_ARCHIVO.replace(/[_-]|\.(?=[A-Z])/g, '$&<wbr>');
   const elegir = (texto) => texto.replace(/<!--si:([\w-]+)-->([\s\S]*?)<!--fin:\1-->/g, (_, parte, dentro) => (partes[parte] ? elegir(dentro) : ''));
   let html = elegir(base);
   html = html.replace(/\{\{(\w+)\}\}/g, (_, clave) => valores[clave]);
@@ -165,6 +183,7 @@ function portada() {
 }
 portada();
 let ayuda = componer([], plantillaAyuda);
+const creditos = componer([], plantillaCreditos);
 
 // Al publicarse una versión en GitHub cambian los enlaces.
 function rehacer() {
@@ -197,7 +216,7 @@ function enviarArchivo(req, res, a, cache) {
   });
 }
 
-const PERDIDO = conHuella('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Aquí no hay nada</title><link rel="stylesheet" href="/estilo.css"></head><body class="perdido"><h1>Aquí no hay nada</h1><a class="boton oro grande" href="/">Volver a CalvosCraft</a></body></html>');
+const PERDIDO = conHuella('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Te has perdido</title><meta name="theme-color" content="#120a24"><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/estilo.css"></head><body class="perdido"><h1>¡Te has perdido!</h1><p>Esta página no existe.</p><a class="boton" href="/">Volver a la ciudad</a><a class="boton" href="/ayuda">Abrir la guía</a></body></html>');
 function noEsta(req, res) {
   enviar(req, res, 404, { 'Content-Type': TIPOS['.html'] }, PERDIDO);
 }
@@ -212,6 +231,7 @@ const servidor = http.createServer(async (req, res) => {
   }
   if (url === '/') return enviarTexto(req, res, portada(), 'no-cache');
   if (url === '/ayuda') return enviarTexto(req, res, ayuda, 'no-cache');
+  if (url === '/creditos') return enviarTexto(req, res, creditos, 'no-cache');
   if (url === '/salud') return enviar(req, res, 200, { 'Content-Type': TIPOS['.txt'] }, 'bien');
   if (url === '/api/estado') {
     return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-store' }, JSON.stringify(await estado()));

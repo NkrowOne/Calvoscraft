@@ -1,6 +1,6 @@
 package gg.calvos.craft;
 
-import gg.calvos.craft.ciudad.GranCalva;
+import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
@@ -23,6 +23,7 @@ import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Misiones;
+import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
@@ -93,7 +94,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Muebles.registrar();
 		BaulMorado.registrar();
 		Entradas.registrar();
-		GranCalva.registrar();
+		Estatua.registrar();
 		Miniaturas.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
@@ -137,6 +138,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Zonas.tick(s);
 			Obra.tick(s);
 			Miniaturas.tick(s);
+			Monumento.tick(s);
 			Recompensas.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);
@@ -160,6 +162,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Viajes.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
 			Construir.apagar(j);
+			Proteccion.olvidar(j.getUUID());
 			Noria.salir(j);
 			Misiones.salir(j);
 			Bienvenida.salir(j);
