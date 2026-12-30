@@ -148,9 +148,12 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Los administradores los activan y desactivan en `/admin` → Servidor, o con `/juegos activar` y `/juegos desactivar`. `/juegos terminar` corta la partida en curso.
 
 **Descubre la ciudad (`/descubrir`)**
-- Una misión con los lugares que conviene conocer (`Descubre.java`): Calvomática, mercado, armería, inmobiliaria, podio, noria, obra de la semana y todas las estatuas anunciadas. La flecha de `Seguimiento` lleva hasta cada uno. Al llegar se cobran 25 monedas y, al completarlos, una tirada gratis.
+- Una misión con los lugares que conviene conocer (`Descubre.java`): Calvomática, mercado, armería, inmobiliaria, podio, noria, poste de viaje, Gran Cerezo, Auditorio, Invernadero, Barrio de las Artes, el diseño descartado de la Calvomática, obra de la semana y todas las estatuas anunciadas. La flecha de `Seguimiento` lleva hasta cada uno. Al llegar se cobran 25 monedas y, al completarlos, una tirada gratis.
 - **Con cada novedad que tenga un sitio en la ciudad, añade una línea en `FIJOS`**: a quien ya la conocía entera se le avisa al entrar, con un botón que lo lleva. Las estatuas se añaden solas. La posición sale siempre de `ciudad.json` u `obras.json`, así que sigue al mapa si algo se mueve.
 - Cada jugador guarda los que ha encontrado (`lugares`) y los que ya se le han anunciado (`lugaresAvisados`) en `datos.json`. No cambies la clave de un lugar: volvería a pagar.
+
+**Enemigos**
+- En el mundo exterior caben un 15 % menos que en Minecraft (`Enemigos.java`, pedido por el dueño: «solo un poco»). No cambian el Nether, el End, los generadores de las mazmorras, los eventos, los juegos ni los animales. Para comparar, `-Dcalvoscraft.enemigos=100` deja los de Minecraft.
 
 **Globo de carga (`/globo`)**
 - Según los jugadores conectados, aterriza un globo cada dos horas (uno o dos), cada hora y media (de tres a siete) o cada hora (ocho o más) en el mundo salvaje, a entre 170 y 400 bloques de la muralla, y se avisa en el chat. `/globo` pone en la línea de arriba la flecha y la distancia. Lo guardan tres saqueadores y un vindicador: el cofre no se abre hasta vencerlos. Quien lo abre primero cobra 50 monedas, dentro del máximo diario de los juegos. En ese momento la flecha se quita a todos, estén donde estén, y el chat dice quién se la ha llevado (`Carga.queda`). Despega 2 minutos después de abrirse, o a los 25 si nadie lo abre, y entonces también se avisa.

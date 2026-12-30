@@ -37,6 +37,9 @@
      {"texto": "El aviso de una partida es ahora más pequeño. Pulsa &eF6 &fpara ampliarlo y otra vez &eF6 &fpara participar.", "solo": "java"},
      "Los globos de carga llegan con más calma y no coinciden con los juegos."
     ]},
+    {"icono": "zombie_head", "titulo": "Mundo exterior", "cambios": [
+     "Aparecen algo menos de enemigos."
+    ]},
     {"icono": "grass_block", "titulo": "Modo creativo", "cambios": [
      "Termina en cuanto te alejas más de 10 bloques de tu parcela o subes más de 80. Bajas sin hacerte daño y recuperas tus cosas."
     ]}
