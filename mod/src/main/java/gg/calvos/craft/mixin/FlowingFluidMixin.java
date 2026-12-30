@@ -1,6 +1,6 @@
 package gg.calvos.craft.mixin;
 
-import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.juego.Bases;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,12 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FlowingFluid.class)
 abstract class FlowingFluidMixin {
-	/** El agua o la lava de una parcela no sale a la calle ni a la del vecino. */
+	/** El agua o la lava de una parcela no sale a la calle ni a la del vecino, y en una base ni entra ni sale. */
 	@Inject(method = "spreadTo", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinDerrames(LevelAccessor nivel, BlockPos pos, BlockState estado, Direction dir, FluidState destino, CallbackInfo ci) {
 		if (dir.getAxis().isHorizontal() && nivel instanceof ServerLevel s && s.dimension() == Level.OVERWORLD) {
 			BlockPos origen = pos.relative(dir.getOpposite());
-			if (Plano.zona(pos.getX(), pos.getZ()) != Plano.zona(origen.getX(), origen.getZ())) {
+			if (Bases.zona(s, pos.getX(), pos.getZ()) != Bases.zona(s, origen.getX(), origen.getZ())) {
 				ci.cancel();
 			}
 		}

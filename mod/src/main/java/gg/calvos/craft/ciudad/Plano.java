@@ -1,5 +1,6 @@
 package gg.calvos.craft.ciudad;
 
+import gg.calvos.craft.juego.Bases;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -170,7 +171,7 @@ public final class Plano {
 
 	/** Si lo que pasa en un bloque puede afectar al otro. Fuera del mundo normal no hay zonas. */
 	public static boolean mismaZona(Level nivel, BlockPos a, BlockPos b) {
-		return nivel.dimension() != Level.OVERWORLD || zona(a.getX(), a.getZ()) == zona(b.getX(), b.getZ());
+		return nivel.dimension() != Level.OVERWORLD || Bases.zona(nivel, a.getX(), a.getZ()) == Bases.zona(nivel, b.getX(), b.getZ());
 	}
 
 	/** El sitio más cercano que ya es campo abierto, bien pasada la muralla. */

@@ -284,6 +284,9 @@ public final class Caza {
 
 	/** El mejor claro de esa zona: seco, sin construcciones y con terreno llano para pelear; para el jabalí, con árboles contra los que chocar. */
 	private static Claro claro(ServerLevel nivel, ChunkPos c, Especie especie) {
+		if (Bases.cerca(c)) {
+			return null;
+		}
 		for (int x = -2; x <= 2; x++) {
 			for (int z = -2; z <= 2; z++) {
 				var chunk = nivel.getChunk(c.x() + x, c.z() + z);

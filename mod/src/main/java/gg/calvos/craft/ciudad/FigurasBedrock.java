@@ -83,7 +83,7 @@ public final class FigurasBedrock {
 	}
 
 	/** @param modelo el de Java: entrada/arco, monumento/calva5… */
-	static int obra(String modelo) {
+	public static int obra(String modelo) {
 		return puesto("obras", modelo);
 	}
 
@@ -156,7 +156,7 @@ public final class FigurasBedrock {
 		}
 
 		/** @param ve qué jugadores de Bedrock */
-		Ancla(ServerLevel nivel, String tipo, Predicate<ServerPlayer> ve) {
+		public Ancla(ServerLevel nivel, String tipo, Predicate<ServerPlayer> ve) {
 			super(EntityTypes.END_CRYSTAL, nivel);
 			this.ve = ve;
 			this.setShowBottom(false);
@@ -181,7 +181,7 @@ public final class FigurasBedrock {
 		}
 
 		/** De los cristales, el juego no manda la posición si no se le pide. */
-		void mover(double x, double y, double z) {
+		public void mover(double x, double y, double z) {
 			this.setPos(x, y, z);
 			this.needsSync = true;
 		}

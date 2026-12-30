@@ -193,6 +193,11 @@ public final class Ventanas {
 			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
 			return;
 		}
+		if (botones.isEmpty() && salida != null) {
+			// El juego expulsa a quien recibe una ventana sin botones.
+			botones = List.of(salida);
+			salida = null;
+		}
 		Dialog d = new MultiActionDialog(
 			new CommonDialogData(titulo, Optional.empty(), cerrable, false, despues, cuerpo, campos), botones, Optional.ofNullable(salida), columnas
 		);
@@ -360,7 +365,7 @@ public final class Ventanas {
 	}
 
 	static void amigo(ServerPlayer j) {
-		if (Parcelas.de(j.getUUID()).isEmpty()) {
+		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
 			abrir(
 				j, "&lAmigos", true, DialogAction.CLOSE, List.of(texto("&fPara construir con tus amigos, primero necesitas una parcela. La primera es &agratuita&f.")), List.of(),
 				List.of(principal(boton("&a&lReclamar mi parcela", null, 220, orden("/parcela")))), boton("Cerrar", null, 100, null), 1
@@ -371,13 +376,13 @@ public final class Ventanas {
 		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre)")));
 		List<String> tiene = Parcelas.amigos(j.getUUID());
 		conectados(j).stream().filter(p -> !tiene.contains(p)).limit(CERCANOS)
-			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir en tus parcelas", 220, orden("/amigos añadir " + p))));
+			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir contigo", 220, orden("/amigos añadir " + p))));
 		for (String a : tiene) {
 			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a)));
 		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto("&fPueden construir y abrir cofres en todas tus parcelas, aunque no estés en línea." + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
+			List.of(texto("&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
 			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}

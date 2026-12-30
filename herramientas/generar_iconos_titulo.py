@@ -350,6 +350,22 @@ def escudo():
 
 
 @icono
+def base():
+    """Las bases protegidas: el atril con su escudo."""
+    m = Mini(20, 28, 14)
+    m.caja(-5, 0, -4, 5, 2, 4, PIEDRA2)
+    m.caja(-1.6, 2, -1.6, 1.6, 7, 1.6, MADERA2)
+    m.caja(-6, 6.4, -2, 6, 7.6, 2.6, MADERA)
+    for w, y0, y1 in ((5, 12, 17), (4.3, 9.8, 12), (3, 8.4, 9.8), (1.4, 7.4, 8.4)):
+        m.caja(-w, y0, -0.8, w, y1, 0.8, ORO)
+        m.caja(-w + 1.1, y0 + (0.4 if w < 2 else 0), -1.4, w - 1.1, y1 - (1.1 if y1 == 17 else 0), -0.8, AZUL)
+    m.caja(-2, 11, -2, 2, 12.4, -1.4, ORO)
+    for x in (-2, -0.6, 0.8):
+        m.caja(x, 12.4, -2, x + 1.2, 14.6 if x == -0.6 else 13.8, -1.4, ORO)
+    return m
+
+
+@icono
 def servidor():
     m = Mini(20, 30, 18)
     for i in range(3):

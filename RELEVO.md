@@ -17,7 +17,7 @@ Cómo quiero que trabajes:
 - Sin menciones a IA en ningún sitio (juego, web, instalador, commits). Lenguaje formal y cuidado, tuteando: frases completas y sin expresiones coloquiales («se paga», «te sobra», «a por ello»). Los vecinos e Ivy son la excepción, por decisión del dueño: humor gamberro de barrio, con tacos, pullas entre vecinos, chistes de bar y dobles sentidos, cada uno con su personalidad y no todos malhablados (quién es quién, en «Dónde se toca»). El chiste se entiende a la primera y la frase nombra aquello de lo que habla, porque se lee suelta en un bocadillo. Los objetivos, botones, avisos y errores siguen siendo neutros y precisos.
 - Cuida muchísimo la interfaz de usuario (tamaños, centrado, contraste, también en ventana pequeña sin pantalla completa).
 - Ciudad moderna y con vegetación, colorida sin pasarse, poco ladrillo. El rótulo «Calvos.gg» no se cambia: amarillo y blanco, borde negro y la Tierra a la izquierda.
-- Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y no hay protección, y no se construye ni se rompe a menos de 4 chunks de la muralla.
+- Las parcelas van vacías y en ellas se construye en modo creativo. Fuera de la ciudad hay PvP y solo se protege la base que tenga un atril (`/base`); no se construye ni se rompe a menos de 4 chunks de la muralla.
 - Mándame capturas reales del juego de lo que cambies (incluyendo pruebas en ventana pequeña 854×480 y pantalla normal) y propón ideas.
 - No borres datos del servidor, no subas secretos y pregúntame antes de tocar los repositorios Skyway o IA-Calva-Ivy.
 
@@ -84,6 +84,14 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Baúl** (`/baul` o el menú de ayuda): 54 huecos personales, o 108 en tres páginas para quien lo amplía por 2500 monedas, accesible desde cualquier punto de la ciudad. Es donde se guardan las cosas de supervivencia. En modo creativo no se abre: un aviso en el chat ofrece salir y abrirlo con un clic.
 - Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
+
+**Bases protegidas** (`/base`; decisiones del dueño: atril con escudo, el primero gratis en la Armería y los demás a 1000 monedas; torretas a 400; asalto con botín limitado; cada torreta cambia a quién dispara con clic derecho)
+- El atril protege su chunk y los ocho que lo rodean, de arriba abajo. Hasta 3 por jugador y 4 torretas en cada base. No son objetos: se guardan en la cuenta, y al retirarlos se recolocan gratis.
+- Construyen y abren cofres el dueño y sus amigos (los mismos de `/amigos`). Quien pasa de visita puede comer, combatir, usar sus mascotas y su barca y recoger su tumba. Dentro no explota nada, tampoco lo del dueño.
+- Lejos de la ciudad, de otras bases, de las construcciones del mundo que asoman y de donde haya construido otro. Las enterradas siguen abiertas a todos.
+- Las torretas gastan las flechas que carga el dueño, avisan 3 segundos antes de disparar a un jugador y lo que vencen no da botín ni experiencia. Agacharse y hacer clic en una abre su menú.
+- El asalto exige un aparato (300 monedas), que el dueño esté conectado y que haya pasado una semana desde su primer atril; una vez al día por base. Tres series de colores en un minuto y 3 minutos para llevarse 5 pilas.
+- Tras 30 días sin entrar, la base deja de estar protegida; el atril y las torretas quedan guardados.
 
 **Comandos**
 - Un jugador solo ve y solo puede usar los comandos que le sirven, tanto los nuestros como los de Minecraft y los de los mods (de 94 a 33). Los demás contestan que ese comando no existe o no está disponible y remiten a `/ayuda` y a Ivy. Los administradores conservan todos.
@@ -236,6 +244,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Compraventa de parcelas entre jugadores | `mod/.../juego/Inmobiliaria.java` (reglas y venta), `MenuInmobiliaria.java` (dibujo en `herramientas/generar_menu_inmobiliaria.py`: repetirlo si cambian las parcelas o las calles) y `Vaciado.java` |
 | Entrada de las parcelas: arco, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
+| Bases protegidas del mundo salvaje: dónde se puede, cuentas y precios; quién ha construido antes; atril, torretas, vista previa y clics; disparos; asalto; menús | `mod/.../juego/Bases.java` (se guardan en `world/calvoscraft/bases.json`); `Construido.java`; `PiezaBase.java`; `Torretas.java`; `Pirateo.java`; `MenuBase.java`. El permiso lo da `Proteccion.java`. Dibujo, `herramientas/generar_atril.py` |
 | Qué comandos ve y puede usar un jugador | `mod/.../juego/Ordenes.java`, con `CommandsMixin` y `ServerGamePacketListenerImplMixin` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |

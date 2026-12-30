@@ -120,6 +120,7 @@ public final class Comandos {
 					.then(argument("segundos", IntegerArgumentType.integer(0, 600)).executes(c -> reiniciar(c.getSource(), IntegerArgumentType.getInteger(c, "segundos"), true))))
 		);
 		d.register(literal("tumba").executes(c -> con(c, (j, x) -> MuertesSeguidas.ver(j))));
+		MenuBase.registrar(d);
 		d.register(
 			literal("novedades").executes(c -> con(c, (j, x) -> Novedades.abrir(j, 1)))
 				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))
@@ -503,8 +504,8 @@ public final class Comandos {
 	}
 
 	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
-		if (Parcelas.de(j.getUUID()).isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&cPrimero necesitas una parcela. ").append(Texto.boton("&e[Conseguir una]", "/parcela", "&7La primera es gratis")));
+		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
+			j.sendSystemMessage(Texto.aviso("&cPrimero consigue una parcela o protege una base. ").append(Texto.boton("&e[Conseguir una parcela]", "/parcela", "&7La primera es gratis")).append(" ").append(Texto.boton("&e[Proteger una base]", "/base", "&7El primer atril es gratis")));
 			return;
 		}
 		UUID id = pedido(j, c);
@@ -513,13 +514,13 @@ public final class Comandos {
 		}
 		String nombre = Parcelas.nombre(id);
 		if (id.equals(j.getUUID())) {
-			j.sendSystemMessage(Texto.aviso("&eEn tus parcelas ya tienes permiso para construir."));
+			j.sendSystemMessage(Texto.aviso("&eTú ya tienes permiso para construir."));
 		} else if (poner) {
 			Parcelas.ponerAmigo(j.getUUID(), id);
 			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo."));
 			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (otro != null) {
-				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te ha dado permiso para construir en sus parcelas."));
+				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te ha dado permiso para construir en sus parcelas y en sus bases."));
 			}
 		} else {
 			boolean estaba = Parcelas.quitarAmigo(j.getUUID(), id);

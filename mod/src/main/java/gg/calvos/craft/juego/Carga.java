@@ -278,6 +278,9 @@ public final class Carga {
 
 	/** Un llano seco y despejado donde nadie ha construido, o null. */
 	private static BlockPos hueco(ServerLevel nivel, ChunkPos c) {
+		if (Bases.cerca(c)) {
+			return null;
+		}
 		for (int x = -1; x <= 1; x++) {
 			for (int z = -1; z <= 1; z++) {
 				var chunk = nivel.getChunk(c.x() + x, c.z() + z);
