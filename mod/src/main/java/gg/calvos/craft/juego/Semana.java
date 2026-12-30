@@ -365,7 +365,7 @@ public final class Semana {
 
 	/** Se consigue la del servidor: cobra también quien ha aportado y no está. */
 	private static void lograda(MinecraftServer servidor) {
-		servidor.getPlayerList().broadcastSystemMessage(Texto.destacado("evento", "&f&lMisión del servidor completada. &f" + que(SERVIDOR) + ": conseguido entre todos."), false);
+		servidor.getPlayerList().broadcastSystemMessage(Texto.destacado("evento", "&f&lMisión del servidor completada: &f" + que(SERVIDOR) + "."), false);
 		for (UUID id : Parcelas.cuentas()) {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
 			if (aporte(id) > 0 && !hecha(id, SERVIDOR) && (j == null || !Juegos.juega(j))) {
@@ -391,7 +391,7 @@ public final class Semana {
 				}
 			}
 		});
-		String premio = "&e+" + paga + " monedas" + (semana ? " &fy &duna tirada gratis &fen la Calvomática. " : "&f. "), hecho = "&aMisión semanal completada: &f" + que(i) + ". ";
+		String premio = "&e+" + paga + " monedas" + (semana ? " &fy &duna tirada gratis &fen la Calvomática. " : "&f. "), hecho = i == SERVIDOR ? "&aHas participado en la misión del servidor. " : "&aMisión semanal completada: &f" + que(i) + ". ";
 		int semanas = Parcelas.cuenta(id).semanas;
 		if (semana) {
 			hecho += "&a&lSemana completada. ";
