@@ -6,6 +6,8 @@ Se dibuja a 4×, el tamaño exacto con el que se ve en una pantalla de 1080 lín
 Las letras propias van en la fuente del juego; juego/Chat.java las pide por su nombre (calvoscraft.icono.*, calvoscraft.cara.*, calvoscraft.titulo.*).
 """
 import json
+import re
+import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -17,7 +19,7 @@ LETRA = RES / "calvoscraft/font/fredoka.ttf"
 ALTO, P = 9, 32
 # Las primeras letras propias libres: las anteriores son del logo (generar_recursos.py).
 ICONOS, CARAS, TITULOS = 0xE020, 0xE040, 0xE060
-BANDA, SENALES, HUECOS = 0xE080, 0xE090, 0xE0F0
+BANDA, SENALES, HUECOS, BOTONES = 0xE080, 0xE090, 0xE0F0, 0xE100
 # Donde empieza el texto de cada línea, tras la cara o el icono: así todo queda en columna.
 COLUMNA = 12
 # Lo que mide la banda de los avisos destacados y dónde empieza a deshacerse, en píxeles del juego; y lo más transparente que se dibuja.
@@ -128,6 +130,46 @@ def etiqueta(texto, color):
     return im
 
 
+def rotulos():
+    """Lo que dicen los botones del chat: los textos entre corchetes del código, los comandos que se sugieren al escribir mal uno y los botones de Solstice."""
+    codigo = {f.name: f.read_text() for f in sorted((RAIZ / "mod/src/main/java").rglob("*.java"))}
+    todos = {x for t in codigo.values() for x in re.findall(r'"(?:&.)+\[([^\W\d][^\]"&\[]+)\]"', t)}
+    todos |= {"/" + x for tanda in re.findall(r'new String\[\] \{([^}]+)\}\) \{\s+VISIBLES|VISIBLES\.put\(("[^"]+")', codigo["Ordenes.java"]) for x in re.findall(r'"([^"]+)"', "".join(tanda))}
+    solstice = json.loads((RAIZ / "servidor/config/solstice/locale.json").read_text())
+    textos = [v for k, v in solstice["shared"].items() if k in ("accept", "refuse")] + [v for m in solstice["modules"].values() for k, v in m.items() if k.endswith(("Label", "Button"))]
+    todos |= {x for x in (re.sub("<[^>]+>", "", v) for v in textos if "${" not in v) if x[0].isalpha()}
+    return sorted(todos)
+
+
+def clave_de(rotulo):
+    """La misma cuenta que Chat.boton."""
+    return re.sub("[^a-z0-9]", "_", re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", rotulo)).lower())
+
+
+def boton(texto):
+    """Como los botones de los menús (generar_recursos.py), con los mismos colores, en los 9 píxeles de alto de una línea."""
+    k, alto = 4, 9
+    letra = ImageFont.truetype(str(LETRA), 7 * k * 4)
+    ancho = -(-letra.getlength(texto) // (k * 4)) + 8
+    grande = (round(ancho * k * 4), alto * k * 4)
+
+    def forma(margen):
+        g = Image.new("L", grande)
+        m = round(margen * k * 4)
+        ImageDraw.Draw(g).rounded_rectangle((m, m, g.width - 1 - m, g.height - 1 - m), round((2.75 - margen) * k * 4), 255)
+        return g.resize((round(ancho * k), alto * k), Image.Resampling.LANCZOS)
+
+    im = tenir(forma(0), (63, 150, 232))
+    relleno = Image.new("RGBA", im.size)
+    for y in range(im.height):
+        relleno.paste(tuple(round(a + (b - a) * y / (im.height - 1)) for a, b in zip((38, 88, 156), (20, 52, 104))) + (255,), (0, y, im.width, y + 1))
+    im.paste(relleno, (0, 0), forma(.5))
+    g = Image.new("L", grande)
+    ImageDraw.Draw(g).text((g.width / 2, 6.95 * k * 4), texto, 255, letra, anchor="ms")
+    im.alpha_composite(tenir(g.resize(im.size, Image.Resampling.LANCZOS), (255, 255, 255)))
+    return im
+
+
 def launcher():
     """El icono de CalvosCraft Launcher, simplificado para 8 píxeles: la corona del logotipo sobre azul noche, con el borde dorado."""
     g, d = lienzo(ALTO)
@@ -211,6 +253,17 @@ def main():
     hoja("banda_fin", [("banda", resto)], BANDA + 1, 9, 8, "chat")
     hoja("launcher", [("launcher", launcher())], BANDA + 2, 8, 7, "chat")
     textos["calvoscraft.chat.launcher"] = chr(BANDA + 2) + hueco(2)
+    # El juego no admite letras de más de 256 píxeles de ancho: los botones largos van en varias, pegadas.
+    botones, trozo = [(r, boton(r)) for r in rotulos()], 192
+    columnas = max(-(-im.width // trozo) for _, im in botones)
+    todos, filas = Image.new("RGBA", (trozo * columnas, 40 * len(botones))), []
+    for i, (rotulo, im) in enumerate(botones):
+        todos.paste(im, (0, 40 * i + 2)) # Medio píxel más abajo, para que quede centrado con el texto.
+        letras = [chr(BOTONES + i * columnas + c) for c in range(-(-im.width // trozo))]
+        filas.append("".join(letras).ljust(columnas, "\0"))
+        textos[f"calvoscraft.boton.{clave_de(rotulo)}"] = hueco(-1).join(letras)
+    todos.quantize(128, Image.Quantize.FASTOCTREE).save(fuente / "botones.png", optimize=True)
+    proveedores.append({"type": "bitmap", "file": "calvoscraft:font/chat/botones.png", "ascent": 8, "height": 10, "chars": filas})
     # La banda empieza en el borde del chat, cuatro píxeles antes que el texto, y se vuelve al principio para escribir encima. Cada dibujo avanza uno de más.
     textos["calvoscraft.chat.banda"] = hueco(-4) + chr(BANDA) + hueco(-1) + chr(BANDA + 1) + hueco(3 - ANCHO_BANDA)
     textos |= {
@@ -230,7 +283,7 @@ def main():
     todo["providers"] = [x for x in todo["providers"] if "font/chat/" not in x.get("file", "") and not x.get("file", "").startswith("minecraft:item/") and chr(HUECOS) not in x.get("advances", {})] + proveedores
     ruta.write_text(json.dumps(todo, indent=2) + "\n")
     ruta = RES / "calvoscraft/lang/en_us.json"
-    todo = {k: v for k, v in json.loads(ruta.read_text()).items() if k.split(".")[1] not in ("icono", "cara", "chat") and not k.startswith("calvoscraft.titulo.")}
+    todo = {k: v for k, v in json.loads(ruta.read_text()).items() if k.split(".")[1] not in ("icono", "cara", "chat", "boton") and not k.startswith("calvoscraft.titulo.")}
     todo |= textos
     ruta.write_text(json.dumps(todo, indent=2) + "\n")
     # La letra del chat: la de los menús para los nombres y, para los mensajes, la misma más fina (Fredoka 450, sacada de la variable de Google Fonts).
