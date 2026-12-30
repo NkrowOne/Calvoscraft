@@ -251,10 +251,12 @@ final class Coleccion {
 			return null;
 		}
 		j.setItemSlot(EquipmentSlot.HEAD, gorro);
-		if (!antes.isEmpty()) {
+		// Al guardarlo, lo de antes se queda vacío.
+		boolean cambia = !antes.isEmpty();
+		if (cambia) {
 			lleva.placeItemBackInInventory(antes, Prediction.SERVER_ONLY);
 		}
-		return antes.isEmpty() ? "Ya lo llevas puesto." : "Ya lo llevas puesto. Lo que llevabas en la cabeza está en tu inventario.";
+		return cambia ? "Ya lo llevas puesto. Lo que llevabas en la cabeza está en tu inventario." : "Ya lo llevas puesto.";
 	}
 
 	private static String pie(Sitio s) {

@@ -383,10 +383,13 @@ final class MenuMisiones {
 			}
 			Misiones.Historia h = Misiones.historia(v);
 			if (Misiones.terminada(id, v)) {
-				return new Avance("Historia completada. Su regalo: " + h.premio, "", 1);
+				return new Avance("Historia completada. Te regaló: " + h.premio, "", 1);
 			}
 			int n = Misiones.hechos(id, v);
-			return new Avance("Capítulo " + (n + 1) + " de " + h.capitulos.size() + " con " + h.corto + ". " + (Misiones.activa(id) != null ? "Termina antes el que tienes" : Misiones.quedanHoy(id) == 0 ? "Disponible mañana" : "Clic para buscarlo"), "+" + Misiones.paga(id, v), 0);
+String capitulo = "capítulo " + (n + 1) + " de " + h.capitulos.size();
+			return new Avance(
+				Misiones.activa(id) != null ? "Termina antes el que tienes en marcha" : Misiones.quedanHoy(id) == 0 ? "Disponible mañana, " + capitulo : "Ve a hablar con " + h.corto + ", " + capitulo, "+" + Misiones.paga(id, v), 0
+			);
 		}
 
 		private static String nombre(ServerPlayer j, String v) {
@@ -418,14 +421,14 @@ final class MenuMisiones {
 			for (String v : Misiones.vecinos()) {
 				int n = Misiones.hechos(id, v);
 				boolean suya = v.equals(activa);
-				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("marcos").getAsJsonArray(v).get(suya ? 3 : Misiones.terminada(id, v) ? 2 : n > 0 ? 1 : 0).getAsString()))
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("marcos").getAsJsonArray(v).get(v.equals(elegido) ? 3 : Misiones.terminada(id, v) ? 2 : n > 0 ? 1 : 0).getAsString()))
 					.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("caras").getAsJsonArray(v).get(n > 0 || suya ? 1 : 0).getAsString()))
 					.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("puntos").getAsJsonArray(v).get(Math.min(5, n)).getAsString()));
 			}
 			Avance a = pendiente(j, elegido);
 			return t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("activa").get(elegido).getAsString()))
 				.append(LAMINA.escribir("mision_activa", 7.2, 31, nombre(j, elegido), CLARO))
-				.append(LAMINA.escribir("mision_objetivo", 6, 31, a.que, SUAVE))
+				.append(LAMINA.escribir("mision_objetivo", 6, 31, MenuColeccion.recortar(a.que, 6, 135), SUAVE))
 				.append(LAMINA.escribir("mision_activa", 7.2, 166 - LAMINA.ancho(a.cuenta, 7.2), a.cuenta, a.lleno >= 1 ? VERDE : ORO));
 		}
 
@@ -442,7 +445,7 @@ final class MenuMisiones {
 		protected void rellenar() {
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
-			this.boton(this.dibujado ? 7 : 0, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir));
+			this.boton(this.dibujado ? 7 : 53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir));
 			this.boton(8, 1, 1, icono(Items.ENDER_EYE, "&fMostrar el objetivo en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
 				Parcelas.cambiar(id, c -> c.avanceVisto = (c.avanceVisto + 1) % MODOS.length);
 				this.contestar("");

@@ -59,7 +59,7 @@ public final class Premios {
 	);
 
 	private static final List<Premio> TODOS = lista();
-	private static final List<Premio> GORROS = TODOS.stream().filter(p -> p.icono.get().has(DataComponents.EQUIPPABLE)).toList();
+	private static final List<Premio> GORROS = TODOS.stream().filter(p -> p.icono.get().get(DataComponents.ITEM_MODEL).getPath().startsWith("gorro_")).toList();
 
 	private Premios() {
 	}

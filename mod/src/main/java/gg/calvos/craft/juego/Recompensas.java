@@ -147,7 +147,7 @@ public final class Recompensas {
 		if (!nuevos.isEmpty()) {
 			String todos = String.join(" y ", nuevos);
 			j.sendSystemMessage(Texto.aviso("&fHas conseguido &e" + todos + "&f. ").append(Texto.boton("&a[Ver mis premios]", "/perfil estatuas", "&7Los que consigues al aportar " + m.a())));
-			return "¡Has conseguido " + todos + "! Abre «Mis premios».";
+			return "¡Has conseguido " + todos + "! Abre «Tus premios».";
 		}
 		Premio p = m.terminada() ? null : siguiente(ahora);
 		return "Has aportado " + puestas + " monedas. " + (p == null ? "¡Gracias!" : "Te faltan " + (p.precio - ahora) + " para " + p.corto(m) + ".");

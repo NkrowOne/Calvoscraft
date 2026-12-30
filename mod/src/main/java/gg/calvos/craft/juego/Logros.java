@@ -2,10 +2,12 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.StreamSupport;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementType;
@@ -44,19 +46,14 @@ public final class Logros {
 
 	/** Los que pagan de una de las páginas de progresos de Minecraft: «story», «nether», «end», «adventure» o «husbandry». */
 	static List<AdvancementHolder> de(String pagina) {
-		List<AdvancementHolder> l = new ArrayList<>();
 		AdvancementNode raiz = CalvosCraft.servidor().getAdvancements().tree().get(Identifier.withDefaultNamespace(pagina + "/root"));
-		if (raiz != null) {
-			juntar(raiz, l);
+		List<AdvancementHolder> l = new ArrayList<>();
+		// Por niveles: primero, los que se consiguen antes.
+		for (List<AdvancementNode> nivel = raiz == null ? List.of() : List.of(raiz); !nivel.isEmpty();) {
+			nivel.stream().filter(n -> n.advancement().display().filter(f -> f.announceToChat()).isPresent()).forEach(n -> l.add(n.holder()));
+			nivel = nivel.stream().flatMap(n -> StreamSupport.stream(n.children().spliterator(), false)).sorted(Comparator.comparing(n -> n.holder().id())).toList();
 		}
 		return l;
-	}
-
-	private static void juntar(AdvancementNode n, List<AdvancementHolder> l) {
-		if (n.advancement().display().filter(f -> f.announceToChat()).isPresent()) {
-			l.add(n.holder());
-		}
-		n.children().forEach(h -> juntar(h, l));
 	}
 
 	static boolean tiene(ServerPlayer j, AdvancementHolder logro) {

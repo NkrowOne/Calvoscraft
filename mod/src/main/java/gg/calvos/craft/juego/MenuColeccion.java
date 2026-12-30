@@ -24,7 +24,7 @@ import net.minecraft.world.item.Items;
 final class MenuColeccion extends Compras {
 	static final Lamina LAMINA = new Lamina("menu_coleccion.json", "coleccion_menu");
 	private static final Lamina COMUN = MenuMisiones.LAMINA;
-	private static final int TINTE = 0x7E5CC8, TARJETA = 0x1C2947, OSCURO = 0x596480;
+	private static final int TINTE = 0x7E5CC8, TARJETA = 0x1C2947, OSCURO = 0x8A96B8;
 	/** El borde izquierdo de las piezas, el sitio de la foto grande y el centro de su ficha. */
 	private static final int IZQUIERDA = 5, FOTO = 118, ANCHO_FOTO = 53;
 	private static final double CENTRO = 144;
@@ -250,7 +250,7 @@ final class MenuColeccion extends Compras {
 			for (int i = 0; i < n; i++) {
 				int g = this.primera() + i;
 				t.append(LAMINA.en(objeto("pestanas").getAsJsonArray(String.valueOf(n)).get(g == this.grupo ? 1 : 0).getAsString(), IZQUIERDA + i * ancho, ancho, CLARO))
-					.append(LAMINA.centrar("coleccion_pestana", 5.8, IZQUIERDA + (i + 0.5) * ancho, recortar(this.grupos.get(g).nombre(), 5.8, ancho - 5), g == this.grupo ? CLARO : SUAVE));
+					.append(LAMINA.centrar("coleccion_pestana", 5.8, IZQUIERDA + (i + 0.5) * ancho, recortar(this.grupos.get(g).nombre(), 5.8, ancho - 2), g == this.grupo ? CLARO : SUAVE));
 			}
 		}
 		this.dibujarFicha(t);
@@ -311,7 +311,7 @@ final class MenuColeccion extends Compras {
 	protected void rellenar() {
 		this.leer();
 		if (this.apartado == null) {
-			this.boton(this.dibujado ? 8 : 0, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir));
+			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir));
 			for (Apartado a : Apartado.values()) {
 				List<Pieza> l = this.piezas(a);
 				var icono = icono(a.icono, "&e" + a.nombre, a == Apartado.ESTATUAS ? "&fPremios por aportar" : "&fAhora: &e" + this.ahora(a, l), "&7Tienes " + cuenta(l));

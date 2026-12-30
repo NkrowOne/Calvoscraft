@@ -293,7 +293,7 @@ final class MenuPerfil extends Botonera {
 	@Override
 	protected void rellenar() {
 		if (this.progresos && this.pagina == null) {
-			this.boton(this.dibujado ? 8 : 0, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(false, null));
+			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(false, null));
 		}
 		if (this.pagina == null) {
 			List<Renglon> l = this.renglones();

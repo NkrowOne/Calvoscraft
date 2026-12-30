@@ -281,7 +281,7 @@ final class MenuMonedas extends Compras {
 						this.contestar(this.saludo());
 					});
 				}
-				this.boton(30, 6, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios());
+				this.boton(30, 6, 1, icono(Items.CHEST, "&eTus premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios());
 			}
 			default -> {
 			}
