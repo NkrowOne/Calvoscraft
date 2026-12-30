@@ -160,6 +160,11 @@ public final class Misiones {
 	}
 
 	/** Si su historia se conoce haciendo misiones. */
+	/** El nombre de pila de un vecino, tenga misiones o no, o de Ivy. */
+	static String corto(String vecino) {
+		return tiene(vecino) ? HISTORIAS.get(vecino).corto : vecino.equals("ivy") ? "Ivy" : Vecinos.nombre(vecino).split(" ")[0];
+	}
+
 	public static boolean tiene(String vecino) {
 		return HISTORIAS.containsKey(vecino);
 	}

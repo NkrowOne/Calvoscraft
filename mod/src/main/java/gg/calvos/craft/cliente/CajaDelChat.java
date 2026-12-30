@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -30,8 +31,13 @@ public final class CajaDelChat {
 	/** Desde cuántos caracteres libres se avisa de los que quedan. */
 	private static final int AVISA = 50, MAXIMO = 256;
 	private static Font letra;
+	public static final Component FUERA_DE_LA_LISTA = Component.literal("No está en la lista. Envíalo y te ayudaremos a escribirlo.");
 
 	private CajaDelChat() {
+	}
+
+	public static boolean enCalvosCraft() {
+		return CalvosCraftCliente.oficial(Minecraft.getInstance().getCurrentServer());
 	}
 
 	/** La letra del chat, también para lo que se escribe: así el cursor cae donde debe. */

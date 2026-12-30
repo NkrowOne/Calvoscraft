@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Dibuja el menú de la tumba: el fondo con sus huecos, los pies y la pregunta antes de lo que no se puede deshacer. Mismo sistema que generar_menu_ivy.py."""
+import json
+import random
+import sys
+
+from PIL import Image, ImageChops
+
+from generar_iconos_titulo import CREMA, PIEDRA, PIEDRA2, ROJO, VERDE, Mini
+from generar_menu_ivy import AZUL, AZUL2, ALTO, ANCHO, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, RAIZ, RES, SS, SUAVE, TITULO, X0, Y0, Lienzo, mover, piezas, tono
+
+HUECO, FONDO_HUECO = (40, 56, 94), (22, 32, 56)
+MUSGO = (92, 148, 96)
+#: Lado de la lápida de la escena.
+LAPIDA = 34
+#: Los dibujos de Minecraft para un hueco de armadura vacío: por dónde acaba cada uno.
+VACIOS, FIN = ("helmet", "chestplate", "leggings", "boots", "shield"), (13, 15, 13, 15, 15)
+#: Lo que se lee antes de confirmar.
+PREGUNTAS = {
+    "abrir": ("¿Dejar que otros la abran?", ("Cualquier jugador podrá abrir tu tumba", "y llevarse lo que hay dentro.", "No se puede deshacer."), "No, mantenerla protegida", "Sí, dejar que la abran"),
+    "soltar": ("¿Soltarlo todo al suelo?", ("La tumba se rompe y los objetos caen", "a su lado. Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, dejarlo dentro", "Sí, soltarlo todo"),
+}
+
+
+def lapida():
+    """La tumba de la escena: piedra gastada, musgo, velas encendidas y unas flores."""
+    m = Mini(24, 24, 12)
+    m.caja(-8.4, 0, -4, 8.4, 2.4, 3.6, PIEDRA2)
+    m.caja(-6.6, 2.4, -1.8, 6.6, 14, 1.8, PIEDRA)
+    m.caja(-5.2, 14, -1.8, 5.2, 16.6, 1.8, PIEDRA)
+    m.caja(-3.2, 16.6, -1.8, 3.2, 18.4, 1.8, PIEDRA)
+    m.caja(-0.9, 7.4, -2.3, 0.9, 15.4, -1.8, PIEDRA2)
+    m.caja(-3.2, 11, -2.3, 3.2, 12.8, -1.8, PIEDRA2)
+    m.caja(-6.9, 2.4, -2.1, -4.4, 4.6, 0, MUSGO)
+    m.caja(4.8, 13, -2.1, 6.9, 14.5, 1, MUSGO)
+    for x, z, h in ((-7.2, -5.4, 4.2), (-4.4, -6.4, 2.6), (6.2, -5.8, 3.4)):
+        m.caja(x - 1, 0, z - 1, x + 1, h, z + 1, CREMA)
+        m.caja(x - 0.45, h, z - 0.45, x + 0.45, h + 1.9, z + 0.45, (255, 190, 70), liso=True)
+    for x, c in ((1, ROJO), (3.4, (236, 120, 190))):
+        m.caja(x - 0.3, 0, -6.4, x + 0.3, 2, -5.8, VERDE)
+        m.caja(x - 1, 2, -7.1, x + 1, 3.8, -5.1, c)
+    return m.revelar(round(LAPIDA * E * SS))
+
+
+def halo(l, x, y, r, color, fuerza):
+    """Luz que se apaga hacia fuera."""
+    for i in range(12):
+        l.disco(x, y, r * (1 - i / 12), color + (fuerza,))
+
+
+def fondo():
+    l = Lienzo(X0, Y0, ANCHO, ALTO)
+    l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
+    l.caja(-3, -3, 182, 228, 8, LINEA)
+    marco = Lienzo(X0, Y0, ANCHO, ALTO)
+    marco.caja(-2.2, -2.2, 180.4, 226.4, 7.4, NOCHE)
+    # Arriba, la noche: luna, estrellas y lomas
+    d = Lienzo(X0, Y0, ANCHO, ALTO)
+    d.caja(-2.2, -2.2, 180.4, 38, 0, tono((22, 48, 104), (58, 116, 184), -2, 35))
+    azar = random.Random(11)
+    for _ in range(46):
+        x, y, r = azar.uniform(38, 177), azar.uniform(-1, 27), azar.choice((0.28, 0.35, 0.5))
+        d.disco(x, y, r, (225, 236, 255, azar.randint(90, 220)))
+    halo(d, 19, 11, 24, (190, 214, 255), 9)
+    d.disco(19, 11, 12.6, (226, 235, 250))
+    for x, y, r in ((12.5, 5.5, 2), (28, 9, 1.5), (25.5, 3.4, 1.1)):
+        d.disco(x, y, r, (203, 216, 240))
+    for x, y, w, h, c in ((62, 27, 90, 30, (36, 80, 142)), (128, 29, 110, 30, (32, 72, 130)), (20, 31, 90, 22, (30, 70, 122))):
+        d._capa(lambda q: q.ellipse((*d._p(x - w / 2, y), *d._p(x + w / 2, y + h)), fill=255), c)
+    # Debajo, la tierra, con piedras y raíces
+    d.caja(-2.2, 34, 180.4, 193, 0, tono((38, 47, 78), NOCHE, 34, 122))
+    for _ in range(70):
+        x, y = azar.choice((azar.uniform(-1, 6), azar.uniform(170, 177), azar.uniform(0, 176))), azar.uniform(38, 107)
+        d.disco(x, y, azar.uniform(0.5, 1.5), azar.choice(((56, 68, 106), (30, 40, 68), (66, 78, 116))))
+    d.caja(-2.2, 32.6, 180.4, 3.4, 0, tono((86, 168, 110), (38, 98, 82), 32.4, 36))
+    x = -2.0
+    while x < 178:
+        h = azar.uniform(1.2, 3.6)
+        d.forma([(x, 33.2), (x + azar.uniform(-0.6, 1.4), 33 - h), (x + 1.1, 33.2)], azar.choice(((86, 168, 110), (66, 146, 98), (110, 186, 120))))
+        d.forma([(x, 35.6), (x + 0.6, 35.6 + azar.uniform(0.8, 2.6)), (x + 1.2, 35.6)], (38, 98, 82))
+        x += 1.05
+    halo(d, 13, 30, 17, (255, 176, 80), 8)
+    halo(d, 29, 30, 13, (255, 176, 80), 8)
+    d.pegar(lapida(), 20.5 - LAPIDA / 2, 35.6 - LAPIDA * 0.955)
+    d.im.putalpha(ImageChops.multiply(d.im.getchannel("A"), marco.im.getchannel("A")))
+    l.im.alpha_composite(marco.im)
+    l.im.alpha_composite(d.im)
+    l.caja(5, 128.5, 166, 91, 6, (13, 20, 38))
+    l.texto("Tu inventario", 9, 135.6, 5.8, (120, 137, 175))
+    for f in range(4):
+        for c in range(9):
+            l.caja(8 + c * 18 - 0.6, 139 + f * 18 + (4 if f == 3 else 0) - 0.6, 17.2, 17.2, 3, (26, 37, 64))
+    return l.lista()
+
+
+def huecos():
+    l = Lienzo(4, 16, 168, 92)
+    # Lo que llevaba puesto, y debajo lo demás
+    for c in range(4, 9):
+        l.caja(8 + 18 * c - 0.6, 17.4, 17.2, 17.2, 3.4, (84, 124, 186))
+        l.caja(8 + 18 * c, 18, 16, 16, 3, (21, 43, 88))
+    for f in range(4):
+        for c in range(9):
+            l.caja(8 + 18 * c - 0.6, 36 + 18 * f - 0.6, 17.2, 17.2, 3.4, HUECO)
+            l.caja(8 + 18 * c, 36 + 18 * f, 16, 16, 3, FONDO_HUECO)
+    return l.lista()
+
+
+def boton(l, x, y, w, h, texto, tam, principal=False):
+    if principal:
+        l.caja(x, y, w, h, 5, (126, 176, 232))
+        l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 4.4, tono((66, 128, 206), (44, 94, 164), y, y + h))
+    else:
+        l.caja(x, y, w, h, 5, LINEA)
+        l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 4.4, CARTA2)
+    l.texto(texto, x + w / 2, y + h / 2 + tam * 0.35, tam, BLANCO if principal else SUAVE, "ms")
+
+
+def pie(*botones, texto=None):
+    """@param texto dónde va lo que se escribe a mano: x y ancho"""
+    l = Lienzo(4, 108, 168, 18)
+    if texto:
+        l.caja(texto[0], 109, texto[1], 14.6, 5, CARTA)
+    for b in botones:
+        boton(l, b[0], 109, b[1], 14.6, *b[2:])
+    return l.lista()
+
+
+def pregunta(titulo, lineas, no, si):
+    l = Lienzo(4, 34, 168, 92)
+    l.caja(5, 36, 166, 69, 6, CARTA)
+    l.texto(titulo, 88, 53, 9.6, BLANCO, "ms")
+    for i, t in enumerate(lineas):
+        l.texto(t, 88, 68 + 10.6 * i, 7.2, SUAVE, "ms")
+    # El «No» cae bajo el ratón de quien acaba de pulsar: un doble clic no confirma nada.
+    boton(l, 5, 109, 73.4, 14.6, si, 6.2)
+    boton(l, 81.4, 109, 89.6, 14.6, no, 6.8, True)
+    return l.lista()
+
+
+def flechas():
+    l = Lienzo(42, 18, 36, 16)
+    for x, s in ((44, -1), (61, 1)):
+        l.caja(x, 20.4, 15.4, 11, 5, (20, 38, 74))
+        m = x + 7.7
+        l.trazo([(m - 1.8 * s, 22.7), (m + 1.6 * s, 25.9), (m - 1.8 * s, 29.1)], 1.5, BLANCO)
+    return l.lista()
+
+
+PIES = {
+    "recoger": lambda: pie((5, 166, "Recogerlo todo", 7.8, True)),
+    "recoger_abrir": lambda: pie((5, 91, "Recogerlo todo", 7.8, True), (98.6, 72.4, "Dejar que otros la abran", 5.7)),
+    "recoger_soltar": lambda: pie((5, 91, "Recogerlo todo", 7.8, True), (98.6, 72.4, "Soltarlo todo al suelo", 5.7)),
+    "lejos": lambda: pie(texto=(5, 166)),
+    "viajar": lambda: pie((115.4, 55.6, "Viajar cerca", 7.2, True), texto=(5, 107.4)),
+}
+
+
+def main():
+    for viejo in (RES / "textures/font").glob("tumba_*.png"):
+        viejo.unlink()
+    letras = iter(range(0xE300, 0xE3FF))
+    prov = [{"type": "space", "advances": ESPACIOS}]
+    trozos = {
+        "fondo": piezas(fondo(), X0, Y0, letras, prov, "tumba_fondo"),
+        "huecos": piezas(huecos(), 4, 16, letras, prov, "tumba_huecos"),
+        "flechas": piezas(flechas(), 42, 18, letras, prov, "tumba_flechas"),
+    }
+    trozos |= {k: piezas(f(), 4, 108, letras, prov, f"tumba_{k}") for k, f in PIES.items()}
+    trozos |= {f"pregunta_{k}": piezas(pregunta(*v), 4, 34, letras, prov, f"tumba_pregunta_{k}") for k, v in PREGUNTAS.items()}
+    trozos["vacios"] = []
+    for n, cual in enumerate(VACIOS):
+        c = chr(next(letras))
+        prov.append({"type": "bitmap", "file": f"minecraft:gui/sprites/container/slot/{cual}.png", "height": 16, "ascent": TITULO[1] - 18, "chars": [c]})
+        x = 80 + 18 * n - TITULO[0]
+        trozos["vacios"].append(mover(x) + c + mover(-x - FIN[n] - 1))
+    fuentes = RES / "font"
+    (fuentes / "tumba.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
+    for nombre, tam, y in (("tumba_nombre", 11, 11.6), ("tumba_frase", 7, 11.2), ("tumba_experiencia", 7.4, 28.6), ("tumba_pie", 6.8, 118.7)):
+        (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
+            {"type": "space", "advances": ESPACIOS},
+            {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": 6, "shift": [0, round(y - TITULO[1], 2)]},
+        ]}, indent=1) + "\n")
+    anchos = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/menu_ivy.json").read_text())["anchos"]
+    (RAIZ / "mod/src/main/resources/calvoscraft/menu_tumba.json").write_text(json.dumps(trozos | {"anchos": anchos}) + "\n")
+
+
+if __name__ == "__main__":
+    main()
+    # Para verlo sin abrir el juego: python3 generar_menu_tumba.py ver.png
+    if len(sys.argv) > 1:
+        casos = [(huecos(), PIES["recoger_abrir"]()), (huecos(), PIES["viajar"]()), (pregunta(*PREGUNTAS["abrir"]), None), (pregunta(*PREGUNTAS["soltar"]), None)]
+        todo = Image.new("RGBA", (ANCHO * E * len(casos), ALTO * E), (70, 90, 110, 255))
+        for n, (medio, p) in enumerate(casos):
+            im = fondo()
+            im.alpha_composite(medio, ((4 - X0) * E, ((34 if n > 1 else 16) - Y0) * E))
+            if p:
+                im.alpha_composite(p, ((4 - X0) * E, (108 - Y0) * E))
+            if n == 1:
+                im.alpha_composite(flechas(), ((42 - X0) * E, (18 - Y0) * E))
+            todo.alpha_composite(im, (n * ANCHO * E, 0))
+        todo.save(sys.argv[1])

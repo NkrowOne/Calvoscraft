@@ -43,8 +43,10 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	public static final String DIRECCION = System.getProperty("calvoscraft.servidor", "minecraft.calvos.gg");
 	/** En una ventana más baja que esto, la frase amarilla del menú taparía el botón. */
 	private static final int SIN_FRASE = 290;
+	/** El apartado de Opciones > Controles. */
+	static final KeyMapping.Category TECLAS = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("calvoscraft", "calvoscraft"));
 	/** Abre «Mi perfil». Se cambia en Opciones > Controles. */
-	private static final KeyMapping PERFIL = new KeyMapping("key.calvoscraft.perfil", InputConstants.KEY_C, KeyMapping.Category.register(Identifier.fromNamespaceAndPath("calvoscraft", "calvoscraft")));
+	private static final KeyMapping PERFIL = new KeyMapping("key.calvoscraft.perfil", InputConstants.KEY_C, TECLAS);
 	private static LauncherAuthPayload sesionLauncher;
 	/** Si el jugador ha iniciado sesión o se ha registrado en el launcher. Vacío con un launcher anterior. */
 	private static String accionLauncher = "";
@@ -63,6 +65,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(ListaPayload.TYPE, (lista, contexto) -> ListaJugadores.recibir(lista));
 		sesionLauncher = leerSesion();
 		KeyMappingHelper.registerKeyMapping(PERFIL);
+		Tarjetas.registrar();
 		ClientTickEvents.END_CLIENT_TICK.register(ListaJugadores::tic);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PERFIL.consumeClick()) {
@@ -89,6 +92,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> {
 			recientes.guardar();
 			ListaJugadores.recibir(null);
+			Tarjetas.vaciar();
 		});
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
 			if (!(pantalla instanceof TitleScreen)) {
@@ -110,7 +114,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	}
 
 	/** La contraseña solo se envía a CalvosCraft: cualquier otro servidor podría decir que entiende el mismo canal. */
-	private static boolean oficial(ServerData datos) {
+	static boolean oficial(ServerData datos) {
 		return datos != null && ServerAddress.parseString(datos.ip).getHost().equalsIgnoreCase(ServerAddress.parseString(DIRECCION).getHost());
 	}
 

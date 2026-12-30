@@ -38,6 +38,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.MultiActionDialog;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
@@ -73,6 +74,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private float barraX, barraY, barraH, recorrido, agarre = -1;
 	private String nota;
 	private float unidad = 1;
+	/** Dónde está el panel, para saber qué queda fuera. */
+	private float panelX, panelY, panelW, panelH;
 
 	public static boolean es(MultiActionDialog d) {
 		return !Marca.leer(d.common().title()).isEmpty();
@@ -158,7 +161,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doble) {
 		for (Boton b : this.todos()) {
-			if (e.button() == 0 && b.isMouseOver(e.x(), e.y())) {
+			if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && b.isMouseOver(e.x(), e.y())) {
 				this.pulsado = b;
 				b.playDownSound(this.minecraft.getSoundManager());
 				return true;
@@ -166,7 +169,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 		this.setFocused(null);
 		for (Casilla c : this.casillas) {
-			if (e.button() == 0 && c.caja.isMouseOver(e.x(), e.y())) {
+			if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && c.caja.isMouseOver(e.x(), e.y())) {
 				this.setFocused(c.caja);
 				if (c.secreta && e.x() > c.caja.getRight() - 34 * this.unidad) {
 					c.oculta = !c.oculta;
@@ -184,6 +187,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		if (this.tope > .5F && Math.abs(x - this.barraX - 2) < 7 && y >= this.barraY && y <= this.barraY + this.barraH) {
 			float largo = this.barraH - this.recorrido, sitio = this.barraY + this.recorrido * this.baja / this.tope;
 			this.agarre = y >= sitio && y <= sitio + largo ? y - this.recorrido * this.baja / this.tope : this.barraY + largo / 2;
+			return true;
+		}
+		if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && this.panelW > 0 && (x < this.panelX || x > this.panelX + this.panelW || y < this.panelY || y > this.panelY + this.panelH)) {
+			this.pulsarFuera();
 			return true;
 		}
 		return super.mouseClicked(e, doble);
@@ -208,6 +215,18 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	public boolean mouseScrolled(double x, double y, double dx, double dy) {
 		this.quiere = Math.clamp(this.quiere - (float) dy * 36, 0, this.tope);
 		return true;
+	}
+
+	/** Cierra la ventana, salvo las de acceso y las que tengan algo a medio escribir. Con «Volver», la cierra del todo en vez de ir a la anterior. */
+	private void pulsarFuera() {
+		if (!this.shouldCloseOnEsc() || this.casillas.stream().anyMatch(c -> !c.caja.getValue().isEmpty())) {
+			return;
+		}
+		if (this.salida != null && this.salida.marcas.containsKey("volver")) {
+			this.runAction(Optional.empty(), DialogAction.CLOSE);
+		} else {
+			this.onClose();
+		}
 	}
 
 	private List<Boton> todos() {
@@ -255,7 +274,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 		this.panel(p);
 		if (this.nota != null) {
-			this.nota(p, raton / this.unidad, ratonY / this.unidad);
+			this.nota(p, ratonY / this.unidad);
 		}
 		p.fin();
 	}
@@ -286,6 +305,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		List<Pieza> cuerpo = this.cuerpo(p, ancho - 2 * m);
 		float alto = alto(cuerpo, 10), pie = this.paginas() ? 44 : 0, total = Math.min(p.alto - 32, cab + m + alto + m + pie);
 		float x = Math.round((p.ancho - ancho) / 2F), y = Math.round((p.alto - total) / 2F);
+		this.panelX = x;
+		this.panelY = y;
+		this.panelW = ancho;
+		this.panelH = total;
 		p.caja(0, 0, p.ancho, p.alto, 0, NOCHE);
 		p.caja(x - 1, y + 3, ancho + 2, total + 2, 15, 0x55000000);
 		p.caja(x, y, ancho, total, 14, PANEL, PANEL2, false);
@@ -313,14 +336,18 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** La ayuda entera de un botón, si no cabe en él. */
-	private void nota(Pintor p, float x, float y) {
-		Parrafo t = new Parrafo(p, Component.literal(this.nota), 300);
-		float w = t.ancho() + 20, h = t.alto() + 12;
-		x = Math.min(x + 12, p.ancho - w - 6);
-		y = Math.max(6, y - h - 6);
-		p.caja(x, y, w, h, 7, 0xFF0A1022);
-		p.borde(x, y, w, h, 7, 1, LINEA);
-		t.pintar(p, x + 10, y + 6, w);
+	private void nota(Pintor p, float y) {
+		float der = this.panelX + this.panelW;
+		if (Etiqueta.cabe(p, this.panelX, der)) {
+			Etiqueta.junto(p, List.of(Component.literal(this.nota)), this.panelX, der, y);
+			return;
+		}
+		// Sin sitio a los lados, en la cabecera: nunca encima de los demás botones.
+		Parrafo t = new Parrafo(p, Component.literal(this.nota), this.panelW - 60);
+		float w = t.ancho() + 24, h = t.alto() + 12, x = this.panelX + (this.panelW - w) / 2;
+		y = Math.max(6, this.panelY + 46 - h);
+		Etiqueta.caja(p, x, y, w, h);
+		t.pintar(p, x + 12, y + 5, w);
 	}
 
 	private boolean paginas() {
@@ -600,7 +627,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** Texto con sus colores, repartido en líneas. */
-	private static final class Parrafo implements Pieza {
+	static final class Parrafo implements Pieza {
 		private static final int SALTO = 17;
 		private final List<Palabra> palabras = new ArrayList<>();
 		private final int lineas;

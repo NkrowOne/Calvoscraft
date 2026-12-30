@@ -5,6 +5,7 @@ import static gg.calvos.craft.juego.Ventanas.jugador;
 import static gg.calvos.craft.juego.Ventanas.tabla;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.juego.Partida.Tipo;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,8 +46,13 @@ final class MenuJuegos {
 		} else if (Marcador.apagado()) {
 			ahora = "&fLos juegos están desactivados por ahora.";
 		} else if (p == null) {
-			ahora = "&fPartidas cortas en grupo, cada media hora o cuando tú quieras. Tu inventario queda guardado.\n" + Asalto.anuncio(j);
+			ahora = "&fPartidas cortas en grupo, cada media hora o cuando tú quieras. Tu inventario queda guardado.\n" + Torneo.anuncio() + "\n" + Asalto.anuncio(j);
 			for (Tipo k : Tipo.values()) {
+				String falta = Juegos.falta(j, k);
+				if (falta != null) {
+					botones.add(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), "&7" + k.nombre + (Bedrock.es(j) ? "" : " &e" + falta), "&fDisponible en &e" + falta, MEDIO, orden("/juegos convocar " + k.clave())));
+					continue;
+				}
 				botones.add(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), "&a" + k.nombre, "&f" + k.reglas + (k.conMarca() ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), MEDIO, orden("/juegos convocar " + k.clave())));
 			}
 		} else if (Juegos.enEspera()) {
