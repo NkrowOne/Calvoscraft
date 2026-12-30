@@ -127,7 +127,7 @@ const hayMac = (version) => !version || numero(version) >= numero(MAC_DESDE);
 
 // El cuarto grupo de cambios del juego (carteles, premios de la Gran Calva, etiquetas del chat y parcela grande a 15 000).
 // La guía solo lo explica cuando está en el servidor: poner '1' en la misma actualización que lo publique.
-const CUARTO_GRUPO = (process.env.CUARTO_GRUPO ?? '0') === '1';
+const CUARTO_GRUPO = (process.env.CUARTO_GRUPO ?? '1') === '1';
 
 function componer(todas, base = plantilla) {
   // Las que ya salen en la página no se repiten en la galería.
