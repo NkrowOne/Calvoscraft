@@ -626,6 +626,11 @@ def ruleta():
     gorros = json.loads((DATOS / "iconos_gorros.json").read_text())
     claves = {nombre: clave for _, nombre, clave in generar_tarjetas.premios()}
     for n, nombre in enumerate(dibujos):
+        if nombre == "Tirada gratis":
+            # No es un objeto de Bedrock: lleva el mismo vale que el regalo de Ivy.
+            guardar(carpeta / "vale.png", Image.open(RES / "textures/item/premio_tirada.png").convert("RGBA"))
+            texturas[f"p{n}"] = "textures/entity/ruleta/vale"
+            continue
         objeto = "white_wool" if objetos.get(nombre) == "wool" else objetos.get(nombre, "nether_star")
         texturas[f"p{n}"] = "textures/" + (gorros[f"calvoscraft:gorro_{claves[nombre]}"] if claves[nombre] else iconos[objeto])
     # El color va en el dibujo: el material de las entidades no hace caso de «color». Primero, el de cada rareza; en las bombillas, además, los dos de siempre y el blanco.

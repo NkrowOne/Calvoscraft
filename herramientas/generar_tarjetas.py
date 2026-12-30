@@ -84,6 +84,19 @@ def bote():
     return contorno(im)
 
 
+def vale():
+    """Una tirada gratis: un vale con sus dos muescas y una estrella."""
+    im, d = lienzo()
+    d.rectangle((1, 4, 14, 12), fill=(132, 92, 196))
+    d.rectangle((1, 4, 14, 11), fill=(178, 140, 240))
+    d.rectangle((1, 4, 14, 4), fill=(214, 188, 255))
+    for x in (1, 14):
+        d.rectangle((x, 7, x, 9), fill=(0, 0, 0, 0))
+    d.polygon(((8, 5), (9, 7), (11, 7), (10, 9), (10, 11), (8, 10), (7, 10), (5, 11), (5, 9), (4, 7), (6, 7), (7, 5)), fill=(255, 208, 74))
+    d.line((7, 6, 7, 8), fill=(255, 244, 190))
+    return contorno(im)
+
+
 def maleta():
     im, d = lienzo()
     d.rectangle((6, 2, 9, 3), fill=(70, 46, 96))
@@ -209,7 +222,7 @@ DIBUJOS = {
     "Bocadillo de calamares": "item/cooked_cod", "Champú caducado": "item/experience_bottle", "Ovillo de pelusas": pelusa, "Farolillos de feria": "item/lantern",
     "Cohetes de feria": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: 60 monedas": calderilla,
     "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta para mascotas": "item/name_tag", "Silla de montar heredada": "item/saddle",
-    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: 1000 monedas": bote,
+    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: 1000 monedas": bote, "Tirada gratis": vale,
     "Aura musical": nota, "Aura de cerezo": petalo, "Aura de amor calvo": corazon, "Aura en llamas": llama, "Brillo de calva recién encerada": calva,
 }
 

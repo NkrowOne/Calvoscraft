@@ -201,9 +201,16 @@ abstract class Botonera extends ChestMenu {
 	}
 
 	private static ItemStack callar(int hueco, ItemStack i) {
-		if (hueco == RATON) {
-			i.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
-		}
+		return hueco == RATON ? sinRecuadro(i) : i;
+	}
+
+	/** Con dibujo, no sale nada al pasar por encima: para lo que ya se lee en él. */
+	protected final ItemStack callado(ItemStack i) {
+		return this.dibujado && !this.tactil ? sinRecuadro(i) : i;
+	}
+
+	private static ItemStack sinRecuadro(ItemStack i) {
+		i.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
 		return i;
 	}
 

@@ -6,10 +6,10 @@ import sys
 from PIL import Image, ImageChops
 
 from generar_menu_ivy import (
-    ALTO, ANCHO, AZUL, AZUL2, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, RAIZ, RES, SS, SUAVE, TINTA, TITULO, X0, Y0, Lienzo, moneda, piezas, tono,
+    ALTO, ANCHO, AZUL, AZUL2, BLANCO, E, ESPACIOS, NOCHE, ORO2, RAIZ, RES, SS, TINTA, TITULO, X0, Y0, Lienzo, piezas, tono,
 )
+from generar_menu_calvomatica import CLARO, escritura, moneda, monton
 
-HUECO, FONDO_HUECO = (40, 56, 94), (22, 32, 56)
 NOMBRES = ("Básico", "Kits", "Armas", "Provisiones")
 # De qué a qué columna del cofre va cada pestaña: la última es más ancha porque su nombre también lo es.
 PESTANAS = ((5, 37.5), (44.5, 33.5), (80.5, 33.5), (116.5, 54.5))
@@ -24,53 +24,77 @@ def busto(alto):
 def fondo():
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
-    l.caja(-3, -3, 182, 228, 8, LINEA)
-    l.caja(-2.2, -2.2, 180.4, 226.4, 7.4, NOCHE)
-    l.caja(-2.2, -2.2, 180.4, 34, 7.4, tono(AZUL, AZUL2, -2, 32))
-    l.caja(-2.2, 24, 180.4, 8, 0, tono((31, 69, 126), AZUL2, 24, 32))
-    toldo = Lienzo(X0, Y0, ANCHO, ALTO)
-    for k in range(10):
-        x = -2.2 + k * 18.04
-        color = BLANCO if k % 2 else (74, 128, 200)
-        toldo.caja(x, -2.2, 18.1, 4.2, 0, color)
-        toldo.disco(x + 9.02, 1.8, 9.02 * 0.5, color)
-        toldo.caja(x, -2.2, 18.1, 4.2, 0, color)
-    toldo.im.putalpha(ImageChops.multiply(toldo.im.getchannel("A"), l.im.getchannel("A")).point(lambda a: round(a * 0.92)))
-    l.im.alpha_composite(toldo.im)
-    l.pegar(busto(42), 0, -10)
-    l.texto("Armería", 45, 17, 11, BLANCO)
-    l.caja(132, 8.6, 40, 12, 6, (20, 26, 44))
-    moneda(l, 138.4, 14.6, 4.2)
-    l.caja(5, 128.5, 166, 91, 6, (13, 20, 38))
-    l.texto("Tu inventario", 9, 135.6, 5.8, (120, 137, 175))
+    l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
+    l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
+    l.caja(-1.8, -1.8, 179.6, 40, 7, tono(AZUL, AZUL2, -2, 34))
+    l.caja(-1.8, 20, 179.6, 116, 0, tono(AZUL2, NOCHE, 20, 110))
+    # El toldo sale por encima del panel, como el de un puesto
+    for sombra in (True, False):
+        for k in range(10):
+            x, dy = -4 + k * 18.4, 1.3 if sombra else 0
+            color = (10, 24, 56, 150) if sombra else tono((255, 255, 255), (206, 218, 240), -9, 2) if k % 2 else tono((104, 160, 232), (44, 92, 164), -9, 2)
+            if sombra:
+                l.disco(x + 9.2, -1.6 + dy, 4.7, color)
+                continue
+            l.forma([(x + (1.2 if k == 0 else 0), -9.4), (x + 18.4 - (1.2 if k == 9 else 0), -9.4), (x + 18.5, -2.4), (x, -2.4)], color)
+            l.caja(x + 4.5, -3, 9.4, 1.6, 0, color)
+            l.disco(x + 9.2, -1.6, 4.7, color)
+    l.caja(-4, -10, 184, 1.8, 0.9, tono(CLARO, ORO2, -10, -8))
+    l.pegar(busto(30), 2, -10)
+    # El monedero, con la moneda grande y su montón
+    l.caja(118, 2.2, 55, 13, 6.5, tono(CLARO, ORO2, 2, 15))
+    l.caja(118.9, 3.1, 53.2, 11.2, 5.6, (9, 15, 32))
+    monton(l, [(166.8, 14.2, 2)])
+    moneda(l, 124.6, 8.4, 7)
+    l.texto("Armería", 36, 10.2, 9.4, (10, 24, 56))
+    l.texto("Armería", 36, 9.7, 9.4, BLANCO)
+    # Inventario del jugador
+    l.caja(-1.8, 136.4, 179.6, 0.8, 0, (190, 116, 24))
     for f in range(4):
         for c in range(9):
             l.caja(8 + c * 18 - 0.6, 139 + f * 18 + (4 if f == 3 else 0) - 0.6, 17.2, 17.2, 3, (26, 37, 64))
     return l.lista()
 
 
+def balda(l, y, hasta=171):
+    """Un estante iluminado: el género cae en las casillas de y y los precios van en el canto."""
+    l.caja(5, y - 2.4, 166, 29, 4, (7, 12, 26))
+    l.caja(5.8, y - 1.6, 164.4, 27.4, 3.4, tono((54, 88, 148), (18, 30, 60), y - 2, y + 17))
+    for c in range(1, 9):  # Un foco sobre cada cosa
+        x = 16 + 18 * c
+        luz = Lienzo(l.x, l.y, l.w, l.h)
+        luz.forma([(x - 2.4, y - 1.6), (x + 2.4, y - 1.6), (x + 8, y + 16.4), (x - 8, y + 16.4)], (190, 220, 255, 26))
+        luz.caja(x - 2, y - 1.6, 4, 0.9, 0.4, (255, 240, 190, 210))
+        l.im.alpha_composite(luz.im)
+    # La primera casilla es el rótulo de la fila, no algo a la venta: va aparte
+    l.caja(5.8, y - 1.6, 19.4, 20, 3.4, (12, 20, 42))
+    l.caja(24.6, y - 1.6, 1, 18.4, 0, (190, 116, 24))
+    l.caja(5, y + 16.4, 166, 10.4, 2.4, tono((222, 150, 44), (146, 84, 20), y + 16, y + 27))
+    l.caja(5, y + 16.4, 166, 1, 0.5, CLARO)
+
+
 def pestana(n):
-    """Las cuatro pestañas y los huecos. Ocupa las filas 1 a 5 del cofre."""
-    l = Lienzo(4, 34, 168, 93)
+    """Las cuatro pestañas y los tres estantes. Ocupa las filas 0 a 5 del cofre."""
+    l = Lienzo(4, 16, 168, 120)
     for k, nombre in enumerate(NOMBRES):
         x, w = PESTANAS[k]
         if k == n:
-            l.caja(x, 36, w, 15.4, 5, ORO)
-            l.texto(nombre, x + w / 2, 46.5, 7.2, TINTA, "ms")
+            l.caja(x, 18.6, w, 13.4, 5, (150, 88, 20))
+            l.caja(x, 17.6, w, 13.4, 5, tono(CLARO, ORO2, 14, 32))
+            l.texto(nombre, x + w / 2, 27, 7.2, TINTA, "ms")
         else:
-            l.caja(x, 36, w, 15.4, 5, LINEA)
-            l.caja(x + 0.7, 36.7, w - 1.4, 14, 4.4, CARTA2)
-            l.texto(nombre, x + w / 2, 46.5, 7.2, SUAVE, "ms")
+            l.caja(x, 17.6, w, 13.4, 5, (92, 132, 200))
+            l.caja(x + 0.7, 18.3, w - 1.4, 12, 4.4, tono((44, 74, 132), (30, 52, 98), 18, 31))
+            l.texto(nombre, x + w / 2, 27, 7.2, (205, 219, 244), "ms")
     for f in range(3):
-        y = 54 + 18 * f
-        for c in range(1, 6 if n == 1 else 9):  # La primera casilla es el rótulo de la fila: un objeto, sin hueco.
-            x = 8 + 18 * c
-            l.caja(x - 0.6, y - 0.6, 17.2, 17.2, 3.4, HUECO)
-            l.caja(x, y, 16, 16, 3, FONDO_HUECO)
+        y = 36 + 36 * f
+        balda(l, y)
         if n == 1:
-            l.caja(116, y - 0.6, 55, 17.2, 4.4, HUECO)
-            l.caja(116.6, y, 53.8, 16, 4, CARTA)
-            l.texto(KITS[f], 143.5, y + 6.2, 5.6, SUAVE, "ms")
+            l.texto(KITS[f], 10, y + 23.8, 6.6, TINTA)
+            # La etiqueta grande del kit
+            l.caja(118, y - 0.2, 51, 24.6, 5, (96, 54, 10))
+            l.caja(118, y - 1, 51, 24, 5, tono(CLARO, (190, 116, 24), y - 1, y + 23))
+            l.caja(119, y, 49, 22, 4.2, (9, 15, 32))
     return l.lista()
 
 
@@ -96,9 +120,19 @@ def suelta(im, y, letras, prov, nombre):
     return c
 
 
+def precio():
+    """La etiqueta de un precio, con su moneda: el número lo escribe el servidor encima."""
+    l = Lienzo(0, 0, 18, 9)
+    l.caja(0.4, 0.4, 17.2, 8.2, 2, (60, 34, 8))
+    l.caja(0.9, 0.7, 16.2, 7.2, 1.7, (9, 15, 32))
+    moneda(l, 3.9, 4.2, 2.6)
+    return l.lista()
+
+
 def una_moneda(f):
-    l = Lienzo(119, 60 + 18 * f, 9, 9)
-    moneda(l, 123.4, 64.6 + 18 * f, 3)
+    y = 47 + 36 * f
+    l = Lienzo(120, y - 8, 16, 16)
+    moneda(l, 127.6, y - 0.4, 6)
     return l.lista()
 
 
@@ -109,21 +143,16 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {
         "fondo": piezas(fondo(), X0, Y0, letras, prov, "armeria_fondo"),
-        "pestanas": [piezas(pestana(n), 4, 34, letras, prov, f"armeria_pestana{n}") for n in range(4)],
-        "casillas": [suelta(marco(18, 4), 53 + 18 * f, letras, prov, f"armeria_casilla{f}") for f in range(3)],
-        "etiquetas": [suelta(marco(56, 5), 53 + 18 * f, letras, prov, f"armeria_etiqueta{f}") for f in range(3)],
-        "monedas": [piezas(una_moneda(f), 119, 60 + 18 * f, letras, prov, f"armeria_moneda{f}") for f in range(3)],
+        "pestanas": [piezas(pestana(n), 4, 16, letras, prov, f"armeria_pestana{n}") for n in range(4)],
+        "casillas": [suelta(marco(18, 4), 35 + 36 * f, letras, prov, f"armeria_casilla{f}") for f in range(3)],
+        "precios": [suelta(precio(), 53 + 36 * f, letras, prov, f"armeria_precio{f}") for f in range(3)],
+        "monedas": [piezas(una_moneda(f), 120, 39 + 36 * f, letras, prov, f"armeria_moneda{f}") for f in range(3)],
     }
     fuentes = RES / "font"
     (fuentes / "armeria.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    textos = [("armeria_monedas", 8, 17.4), ("armeria_monedas_chicas", 6.2, 16.8), ("armeria_frase", 7.4, 27)] + [(f"armeria_precio{f}", 8, 67.6 + 18 * f) for f in range(3)]
-    for nombre, tam, y in textos:
-        (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
-            {"type": "space", "advances": ESPACIOS},
-            {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": 6, "shift": [0, round(y - TITULO[1], 2)]},
-        ]}, indent=1) + "\n")
-    anchos = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/menu_ivy.json").read_text())["anchos"]
-    (RAIZ / "mod/src/main/resources/calvoscraft/menu_armeria.json").write_text(json.dumps(trozos | {"anchos": anchos}) + "\n")
+    textos = [("armeria_monedas", 9, 11.9), ("armeria_monedas_chicas", 7, 11.2), ("armeria_frase", 6.6, 15.9)] + [(f"armeria_precio{f}", 9, 49.8 + 36 * f) for f in range(3)] + [(f"armeria_aviso{f}", 7, 49.2 + 36 * f) for f in range(3)] + [(f"armeria_mini{f}", 4.4, 58.8 + 36 * f) for f in range(3)] + [(f"armeria_chico{f}", 5.2, 59 + 36 * f) for f in range(3)]
+    medidas = {nombre: medida for nombre, medida in (escritura(*t) for t in textos)}
+    (RAIZ / "mod/src/main/resources/calvoscraft/menu_armeria.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 
 
 if __name__ == "__main__":
@@ -133,6 +162,6 @@ if __name__ == "__main__":
         todo = Image.new("RGBA", (ANCHO * E * 4, ALTO * E), (70, 90, 110, 255))
         for n in range(4):
             im = fondo()
-            im.alpha_composite(pestana(n), ((4 - X0) * E, (34 - Y0) * E))
+            im.alpha_composite(pestana(n), ((4 - X0) * E, (16 - Y0) * E))
             todo.alpha_composite(im, (n * ANCHO * E, 0))
         todo.save(sys.argv[1])
