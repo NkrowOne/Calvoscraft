@@ -225,3 +225,13 @@ for sx in (-1, 1):
                         continue
                     L.pon(xx, y, zz, "grass_block")
                     L.pon(xx, y + 1, zz, rng.choice(color_m))
+
+# --- El murete de la plaza ----------------------------------------------------------------------------------------------------------
+# En las curvas va en diagonal y sus piezas solo se tocaban por la esquina: parecían piedras sueltas. Con una más por dentro, el murete es seguido.
+murete = {(x, z) for x in range(-32, 32) for z in range(-32, 32) if 29.5 < math.hypot(x + 0.5, z + 0.5) <= 30.5 and L.ver(x, P + 1, z) == "stone_brick_wall"}
+for x, z in sorted(murete):
+    for dx, dz in ((1, 1), (1, -1)):
+        if (x + dx, z + dz) in murete and not {(x + dx, z), (x, z + dz)} & murete:
+            nx, nz = min((x + dx, z), (x, z + dz), key=lambda q: math.hypot(q[0] + 0.5, q[1] + 0.5))
+            if L.ver(nx, P + 1, nz) == "air" and L.ver(nx, P, nz) not in ("air", "water", "sea_lantern"):
+                L.pon(nx, P + 1, nz, "stone_brick_wall")
