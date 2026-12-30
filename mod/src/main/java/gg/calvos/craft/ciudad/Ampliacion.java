@@ -37,9 +37,13 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -70,6 +74,9 @@ final class Ampliacion {
 	);
 	private static final int DEMASIADOS = 60;
 	private static final int MAZMORRA = 8;
+	private static final int RUINA = 4;
+	/** Medio ancho del camino que salía por la puerta de la muralla vieja: es de la ciudad, no de un jugador. */
+	private static final int PUERTA = 12;
 	/** Aire que tiene que haber bajo un techo de roca para tomarlo por un saliente y no por una grieta. */
 	private static final int HUECO = 5;
 	private static final String[] CARPETAS = {"region", "entities", "poi"};
@@ -145,7 +152,7 @@ final class Ampliacion {
 	}
 
 	private static boolean dePersona(BlockState b) {
-		return !b.isAir() && (TAMBIEN.contains(b.getBlock()) || DE_JUGADORES.stream().anyMatch(b::is) || !BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("minecraft"));
+		return !b.isAir() && (TAMBIEN.contains(b.getBlock()) || DE_JUGADORES.stream().anyMatch(b::is) || !(b.getBlock() instanceof VegetationBlock) && !BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("minecraft"));
 	}
 
 	private static boolean natural(Block b) {
@@ -155,11 +162,13 @@ final class Ampliacion {
 	private void buscar(ServerLevel nivel, ChunkAccess chunk, Boceto.Dibujo antes, List<Hallazgo> hallazgos) {
 		List<BlockPos> jaulas = new ArrayList<>();
 		chunk.findBlocks(b -> b.is(Blocks.SPAWNER), (p, b) -> jaulas.add(p.immutable()));
+		List<BoundingBox> ruinas = ruinas(nivel, chunk);
 		Map<Block, Integer> cuenta = new HashMap<>();
 		BlockPos[] primero = {null};
 		chunk.findBlocks(Ampliacion::dePersona, (p, b) -> {
 			if (!this.lado.esNueva(p.getX(), p.getZ()) || antes != null && antes.cubre(p.getX(), p.getZ()) && b.equals(antes.en(p.getX(), p.getY(), p.getZ()))
-				|| jaulas.stream().anyMatch(j -> j.closerThan(p, MAZMORRA)) || chunk.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null || deEstructura(nivel, p)) {
+				|| jaulas.stream().anyMatch(j -> j.closerThan(p, MAZMORRA)) || chunk.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null
+				|| ruinas.stream().anyMatch(e -> e.isInside(p)) || antes != null && antes.cubre(p.getX(), p.getZ()) && Math.abs(p.getX()) < PUERTA) {
 				return;
 			}
 			cuenta.merge(b.getBlock(), 1, Integer::sum);
@@ -174,9 +183,19 @@ final class Ampliacion {
 		}
 	}
 
-	/** Lo de las minas abandonadas, los pecios o las ruinas también lo pone el juego. */
-	private static boolean deEstructura(ServerLevel nivel, BlockPos p) {
-		return nivel.structureManager().getStructureWithPieceAt(p, e -> true).isValid();
+	/**
+	 * Dónde hay minas abandonadas, pecios o ruinas, que también son cosa del juego; algunas columnas se salen un poco de su caja.
+	 * Se leen una a una porque StructureManager no cuenta las que nacen en zonas a medio generar.
+	 */
+	private static List<BoundingBox> ruinas(ServerLevel nivel, ChunkAccess chunk) {
+		List<BoundingBox> l = new ArrayList<>();
+		chunk.getAllReferences().forEach((estructura, origenes) -> origenes.forEach((long o) -> {
+			StructureStart e = nivel.getChunk(ChunkPos.getX(o), ChunkPos.getZ(o), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(estructura);
+			if (e != null) {
+				e.getPieces().forEach(p -> l.add(p.getBoundingBox().inflatedBy(RUINA)));
+			}
+		}));
+		return l;
 	}
 
 	private int indice(int x, int z) {

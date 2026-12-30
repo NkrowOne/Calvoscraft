@@ -83,7 +83,7 @@ final class Retoques {
 		int abajo = Math.max(Boceto.yMin(), antes.base());
 		for (int x = zona.getMinBlockX(); x <= zona.getMaxBlockX(); x++) {
 			for (int z = zona.getMinBlockZ(); z <= zona.getMaxBlockZ(); z++) {
-				if (Plano.zona(x, z) > 0 || !Plano.enCiudad(x, z) || !antes.cubre(x, z) || respeta(x, z)) {
+				if (Plano.zona(x, z) > 0 || !Plano.enCiudad(x, z) || !antes.cubre(x, z) || respeta(x, z) || Obras.rehace(x, z)) {
 					continue;
 				}
 				int n = 0;

@@ -249,6 +249,11 @@ public final class Obras {
 		return Plano.existe(p) && BARRIOS.keySet().stream().noneMatch(l -> l.tiene(p));
 	}
 
+	/** Si esa columna es de un barrio que se está construyendo: lo que hubiera allí se ha mirado ya al empezar. */
+	static boolean rehace(int x, int z) {
+		return BARRIOS.values().stream().anyMatch(b -> b.rehace(x, z));
+	}
+
 	/** Pide el terreno que falta, unos pocos chunks a la vez, sin parar el juego mientras se genera. */
 	private static void generar(ServerLevel nivel) {
 		SIN_VER.removeIf(c -> cargado(nivel, c, 0));
