@@ -162,9 +162,13 @@ abstract class Botonera extends ChestMenu {
 
 	/** Un objeto a la venta, con esas líneas debajo de las suyas. */
 	protected final void muestra(int hueco, ItemStack que, List<String> notas, Consumer<ServerPlayer> accion) {
+		this.escaparate(hueco, que, notas.stream().map(Botonera::linea).toList(), accion);
+	}
+
+	protected final void escaparate(int hueco, ItemStack que, List<Component> notas, Consumer<ServerPlayer> accion) {
 		ItemStack i = que.copy();
 		List<Component> l = new ArrayList<>(i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-		notas.forEach(n -> l.add(linea(n)));
+		l.addAll(notas);
 		i.set(DataComponents.LORE, new ItemLore(l));
 		this.getContainer().setItem(hueco, i);
 		this.acciones.put(hueco, accion);

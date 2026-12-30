@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -342,7 +344,10 @@ public final class Armeria {
 					Articulo a = fila.articulos.get(c);
 					int precio = Existencias.precio(a.ficha);
 					ItemStack i = a.kit() ? icono(a.cosas.getFirst().get().getItem(), "&f" + a.nombre) : a.cosas.getFirst().get();
-					this.muestra(hueco + 1 + c, i, this.notas(a, precio), x -> this.pedir(a, precio));
+					if (a.kit()) {
+						i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); // Para distinguirlo del peto suelto.
+					}
+					this.escaparate(hueco + 1 + c, i, this.notas(a, precio), x -> this.pedir(a, precio));
 				}
 			}
 			if (!this.dibujado) {
@@ -354,50 +359,50 @@ public final class Armeria {
 		private void kit(int hueco, Fila fila) {
 			Articulo a = fila.articulos.getFirst();
 			int precio = Existencias.precio(a.ficha);
-			String[] notas = this.notas(a, precio).toArray(String[]::new);
-			ItemStack rotulo = icono(fila.icono, "&f&l" + a.nombre, notas);
+			List<Component> notas = this.notas(a, precio);
+			ItemStack rotulo = icono(fila.icono, "&f&l" + a.nombre);
 			if (!this.dibujado) {
-				this.getContainer().setItem(hueco + (this.tactil ? 0 : 1), rotulo);
-				this.acciones.put(hueco + (this.tactil ? 0 : 1), x -> this.pedir(a, precio));
+				this.escaparate(hueco + (this.tactil ? 0 : 1), rotulo, notas, x -> this.pedir(a, precio));
 				if (this.tactil) {
 					return;
 				}
 			} else {
-				this.boton(hueco, 9, 1, rotulo, x -> this.pedir(a, precio));
+				for (int c = 0; c < 9; c++) {
+					this.escaparate(hueco + c, con(rotulo, "nada"), notas, x -> this.pedir(a, precio));
+				}
 			}
 			for (int c = 0; c < 5; c++) {
 				ItemStack cosa = a.cosas.get(c).get();
-				ItemStack i = icono(cosa.getItem(), "&f&l" + a.nombre, notas);
+				ItemStack i = icono(cosa.getItem(), "&f&l" + a.nombre);
 				i.setCount(cosa.getCount());
-				int n = hueco + (this.dibujado ? 1 : 3) + c;
-				this.getContainer().setItem(n, i);
-				this.acciones.put(n, x -> this.pedir(a, precio));
+				this.escaparate(hueco + (this.dibujado ? 1 : 3) + c, i, notas, x -> this.pedir(a, precio));
 			}
 		}
 
-		private List<String> notas(Articulo a, int precio) {
+		private List<Component> notas(Articulo a, int precio) {
 			Existencias.Ficha f = a.ficha;
-			List<String> l = new ArrayList<>();
+			List<Component> l = new ArrayList<>();
 			int quedan = f.basica() ? 1 : Existencias.quedan(f);
 			String cuesta = (this.saldo() >= precio ? "&e" : "&c") + Texto.numero(precio) + " monedas";
 			if (quedan < 1) {
-				l.add("&cAgotado &7· vuelve en " + horas(Existencias.espera(f)));
+				l.add(linea("&cAgotado &7· vuelve en " + horas(Existencias.espera(f))));
 			} else {
 				int t = Existencias.tendencia(f, precio);
-				l.add(cuesta + (t < 0 ? " &a▼ rebajado" : t > 0 ? " &6▲ más caro" : ""));
+				l.add(linea(cuesta + (t < 0 ? " &a▼ rebajado" : t > 0 ? " &6▲ más caro" : "")));
 			}
 			if (a.kit() && !this.tactil) {
 				for (Supplier<ItemStack> s : a.cosas) {
 					ItemStack i = s.get();
-					l.add("&7· " + Formularios.texto(this.jugador, i.getHoverName()) + (i.getCount() > 1 ? " ×" + i.getCount() : ""));
+					// El nombre lo traduce cada cliente a su idioma.
+					l.add(linea("&7· ").copy().append(i.getHoverName().copy().withStyle(ChatFormatting.GRAY)).append(linea(i.getCount() > 1 ? "&7 ×" + i.getCount() : "")));
 				}
 			}
 			if (f.basica()) {
-				l.add("&7Siempre disponible");
+				l.add(linea("&7Siempre disponible"));
 			} else if (quedan > 0) {
 				int suyas = Existencias.leQuedan(this.jugador.getUUID(), f);
-				l.add("&7Quedan " + quedan);
-				l.add(suyas > 0 ? "&7Hoy puedes comprar " + suyas : "&cHas alcanzado tu límite de hoy");
+				l.add(linea((quedan == 1 ? "&7Queda " : "&7Quedan ") + quedan));
+				l.add(linea(suyas > 0 ? "&7Hoy puedes comprar " + suyas : "&cHas alcanzado tu límite de hoy"));
 			}
 			return l;
 		}
