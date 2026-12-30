@@ -23,6 +23,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 import esculpir_juegos
+import esculpir_salas
 import generar_tarjetas
 import ver_bedrock
 from generar_ivy import cara as cara_ivy
@@ -801,6 +802,9 @@ def obras():
             iconos[f"calvoscraft:{clave}"] = f"calvoscraft/{n}"
     guardar(DATOS / "iconos_obras.json", iconos)
     guardar(BEDROCK / "models/entity/obra.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    # Son cientos de miles de láminas: sin los «.0» el móvil lee una quinta parte menos.
+    f = BEDROCK / "models/entity/obra.geo.json"
+    f.write_text(re.sub(r"(\d)\.0(?=[,\]])", r"\1", f.read_text()))
     cual = P("cual")
     entidad("obra", list(dict.fromkeys(f for _, f, _ in lista)), list(dict.fromkeys(d for *_, d in lista)), {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}},
