@@ -223,6 +223,7 @@ public final class Bienvenida {
 	}
 
 	private static void recibir(ServerPlayer j) {
+		Visible.identificado(j);
 		if (REANIMADOS.remove(j.getUUID())) {
 			alSpawn(j);
 			MuertesSeguidas.renacer(j);

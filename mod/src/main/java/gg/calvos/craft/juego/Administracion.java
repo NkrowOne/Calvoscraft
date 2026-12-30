@@ -132,7 +132,7 @@ final class Administracion {
 		new String[] {"Mi modo", """
 			&eModo creativo &fvale en todo el servidor y se mantiene hasta que lo cambies. Al volver a supervivencia conservas lo que lleves encima, también lo creado.
 			&eEspectador &fte permite volar y atravesar paredes.
-			&eInvisible &fte oculta de los demás jugadores.""", "ender_eye"},
+			&eInvisible &fte oculta de los demás jugadores hasta que lo desactives o salgas del servidor.""", "ender_eye"},
 		new String[] {"Administradores", """
 			&fHay dos rangos:
 			&eAdministrador&f: usa todo el panel, salvo este apartado.
@@ -785,7 +785,7 @@ final class Administracion {
 		if (creativo || j.isSpectator()) {
 			botones.add(boton("iron_sword", "Modo supervivencia", "&7El modo normal", ANCHO, orden("/gamemode survival")));
 		}
-		botones.add(boton("glass", "Hacerme invisible", "&7Los demás dejan de verte", ANCHO, orden("/vanish on")));
+		botones.add(boton("glass", "Hacerme invisible", "&7Los demás no te ven hasta que salgas", ANCHO, orden("/vanish on")));
 		botones.add(deJugador(j.getGameProfile().name(), "Hacerme visible", "&7Los demás vuelven a verte", ANCHO, orden("/vanish off")));
 		ventana(
 			j, "Mi modo", cuerpo(null, cifras(
