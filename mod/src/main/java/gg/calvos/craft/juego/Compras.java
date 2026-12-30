@@ -11,7 +11,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
-/** Lo que comparten «Tus monedas» y «Mi colección»: el botón grande de abajo, con su precio y su segundo clic, y el de volver. */
+/** Lo que comparten «Mis monedas» y «Mi colección»: el botón grande de abajo, con su precio y su segundo clic, y el de volver. */
 abstract class Compras extends Botonera {
 	protected static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E;
 	private static final int TINTA = 0x3E2608;

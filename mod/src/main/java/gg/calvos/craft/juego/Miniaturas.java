@@ -295,7 +295,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 				e.getValue().quitar();
 				it.remove();
 				if (j != null) {
-					j.sendSystemMessage(Texto.de("&fLa miniatura está guardada en &eTus premios"), true);
+					j.sendSystemMessage(Texto.de("&fLa miniatura está guardada en &eMis premios"), true);
 				}
 				continue;
 			}
@@ -376,7 +376,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			return false;
 		}
 		soltar(j.getUUID());
-		j.sendSystemMessage(Texto.de("&fLa miniatura está guardada en &eTus premios"), true);
+		j.sendSystemMessage(Texto.de("&fLa miniatura está guardada en &eMis premios"), true);
 		return true;
 	}
 
@@ -393,7 +393,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			return true;
 		}
 		guardar(dueno, m);
-		j.sendSystemMessage(Texto.de(dueno.equals(j.getUUID()) ? "&fLa miniatura está guardada en &eTus premios" : "&fLa miniatura ha vuelto a los premios de &6" + Parcelas.nombre(dueno)), true);
+		j.sendSystemMessage(Texto.de(dueno.equals(j.getUUID()) ? "&fLa miniatura está guardada en &eMis premios" : "&fLa miniatura ha vuelto a los premios de &6" + Parcelas.nombre(dueno)), true);
 		return true;
 	}
 }

@@ -154,7 +154,7 @@ public final class Ventanas {
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
 				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
 				boton("&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
-				boton("&eTus monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
+				boton("&eMis monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
 				boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 150, orden("/perfil")),
 				boton("&6Mis vecinos", "&7/misiones · Historias y misión en marcha", 150, orden("/misiones")),
 				boton("&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),

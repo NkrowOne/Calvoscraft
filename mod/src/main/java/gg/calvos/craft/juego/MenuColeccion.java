@@ -61,7 +61,7 @@ final class MenuColeccion extends Compras {
 		abrir(j, a, 0, null, false);
 	}
 
-	/** Desde «Tus monedas»: al volver, se vuelve allí. */
+	/** Desde «Mis monedas»: al volver, se vuelve allí. */
 	static void deMonedas(ServerPlayer j, Apartado a) {
 		abrir(j, a, 0, null, true);
 	}
