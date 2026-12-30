@@ -1,0 +1,209 @@
+package gg.calvos.craft.juego;
+
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.PeticionPayload;
+import gg.calvos.craft.red.RespuestaPayload;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Todo lo que alguien puede aceptar o rechazar: unirse a los juegos, un teletransporte, un grupo de voz.
+ * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, un formulario que espera a que el jugador se detenga.
+ * Sin el modpack, {@link #mostrar} devuelve false y quien llama manda sus botones al chat.
+ */
+public final class Peticiones {
+	/** Lo que se tiene en cuenta como quieto antes de abrir un formulario en Bedrock, en tics. */
+	private static final int QUIETO = 20;
+	private static final int VOZ = 60 * 20;
+	private static final String GRUPO = "voz:";
+
+	/** @param acepta la orden que se ejecuta como el jugador; vacía, ninguna */
+	private record Peticion(PeticionPayload que, String acepta, String rechaza, int hasta) {
+		int quedan() {
+			return this.hasta - ahora();
+		}
+	}
+
+	private static final Map<UUID, Map<String, Peticion>> PENDIENTES = new HashMap<>();
+	/** De quien juega en Bedrock: las que ya ha visto en un formulario, y dónde estaba al mirarlo por última vez. */
+	private static final Map<UUID, Map<String, Peticion>> VISTAS = new HashMap<>();
+	private static final Map<UUID, Vec3> SITIOS = new HashMap<>();
+
+	private Peticiones() {
+	}
+
+	public static void registrar() {
+		PayloadTypeRegistry.clientboundPlay().register(PeticionPayload.TYPE, PeticionPayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(RespuestaPayload.TYPE, RespuestaPayload.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(RespuestaPayload.TYPE, (r, ctx) -> ctx.server().execute(() -> contestar(ctx.player(), r.id(), r.acepta())));
+		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> {
+			UUID id = conexion.getPlayer().getUUID();
+			PENDIENTES.remove(id);
+			VISTAS.remove(id);
+			SITIOS.remove(id);
+			servidor.getPlayerList().getPlayers().forEach(j -> quitar(j, viaje(id)));
+		});
+		ServerTickEvents.END_SERVER_TICK.register(Peticiones::tic);
+	}
+
+	private static int ahora() {
+		return CalvosCraft.servidor().getTickCount();
+	}
+
+	private static String viaje(UUID quien) {
+		return "viaje:" + quien;
+	}
+
+	/** @return si ya no hace falta decirlo en el chat */
+	static boolean mostrar(ServerPlayer j, PeticionPayload que, String acepta, String rechaza) {
+		boolean tarjeta = ServerPlayNetworking.canSend(j, PeticionPayload.TYPE);
+		if (!tarjeta && !Bedrock.es(j)) {
+			return false;
+		}
+		Map<String, Peticion> suyas = PENDIENTES.computeIfAbsent(j.getUUID(), k -> new LinkedHashMap<>());
+		suyas.remove(que.id()); // La que se repite pasa al final, con todo su tiempo.
+		suyas.put(que.id(), new Peticion(que, acepta, rechaza, ahora() + que.quedan()));
+		if (tarjeta) {
+			ServerPlayNetworking.send(j, que);
+		}
+		return tarjeta;
+	}
+
+	/** Ya no se puede contestar, o se ha contestado de otra manera. */
+	static void quitar(ServerPlayer j, String id) {
+		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
+		if (suyas != null && suyas.remove(id) != null) {
+			mandar(j, PeticionPayload.retirar(id));
+		}
+	}
+
+	/** Le queda menos tiempo que al empezar. */
+	static void acortar(String id, int tics) {
+		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
+			Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
+			if (suyas != null) {
+				suyas.computeIfPresent(id, (k, p) -> {
+					mandar(j, p.que.con(tics));
+					return new Peticion(p.que, p.acepta, p.rechaza, ahora() + tics);
+				});
+			}
+		}
+	}
+
+	private static void mandar(ServerPlayer j, PeticionPayload que) {
+		if (ServerPlayNetworking.canSend(j, PeticionPayload.TYPE)) {
+			ServerPlayNetworking.send(j, que);
+		}
+	}
+
+	private static void contestar(ServerPlayer j, String id, boolean acepta) {
+		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
+		Peticion p = suyas == null ? null : suyas.get(id);
+		if (p == null || p.quedan() <= 0) {
+			j.sendSystemMessage(Texto.de("&fYa no se puede contestar"), true);
+			return;
+		}
+		boolean pelea = Combate.enCombate(j);
+		if (acepta && !id.startsWith(GRUPO) && (pelea || Juegos.juega(j))) { // No se pierde: la tarjeta vuelve con el tiempo que le quede.
+			j.sendSystemMessage(Texto.de(pelea ? "&cEstás en combate: acepta cuando termine" : "&cEstás en una partida: acepta cuando termine"), true);
+			mandar(j, p.que.con(p.quedan()));
+			return;
+		}
+		suyas.remove(id);
+		String orden = acepta ? p.acepta : p.rechaza;
+		if (!orden.isEmpty()) {
+			CalvosCraft.servidor().getCommands().performPrefixedCommand(j.createCommandSourceStack(), orden);
+		}
+	}
+
+	private static void tic(MinecraftServer servidor) {
+		if (servidor.getTickCount() % QUIETO != 0 || PENDIENTES.isEmpty()) {
+			return;
+		}
+		PENDIENTES.values().forEach(suyas -> suyas.values().removeIf(p -> p.quedan() <= 0));
+		PENDIENTES.values().removeIf(Map::isEmpty);
+		for (UUID id : List.copyOf(PENDIENTES.keySet())) {
+			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
+			if (j != null && Bedrock.es(j)) {
+				formulario(j);
+			}
+		}
+	}
+
+	/** Un formulario ocupa toda la pantalla: solo se abre a quien está quieto, en el suelo, sin combatir y sin otro menú abierto. */
+	private static void formulario(ServerPlayer j) {
+		Vec3 antes = SITIOS.put(j.getUUID(), j.position());
+		if (!j.position().equals(antes) || !j.onGround() || j.isUsingItem() || Combate.enCombate(j) || j.tickCount - j.getLastHurtByMobTimestamp() < 100 && j.getLastHurtByMob() != null || Formularios.ocupado(j)) {
+			return;
+		}
+		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID()), vistas = VISTAS.computeIfAbsent(j.getUUID(), k -> new HashMap<>());
+		vistas.values().retainAll(suyas.values());
+		for (Peticion p : suyas.values()) {
+			if (vistas.put(p.que.id(), p) == p) {
+				continue;
+			}
+			String id = p.que.id();
+			Formularios.lista(j, Texto.de(p.que.apartado()), "§f§l" + p.que.titulo() + "§r\n§f" + p.que.detalle(), List.of(
+				new Formularios.Boton(p.que.aceptar(), "ui/confirm", () -> contestar(j, id, true)),
+				new Formularios.Boton(p.que.rechazar(), "ui/cancel", () -> contestar(j, id, false))
+			), () -> true, () -> {});
+			return;
+		}
+	}
+
+	// --- Las de otros mods ----------------------------------------------------------------------------
+
+	/** La petición de teletransporte de Solstice. */
+	public static boolean viaje(ServerPlayer j, ServerPlayer quien, boolean aqui, int segundos) {
+		String nombre = quien.getGameProfile().name();
+		return mostrar(
+			j, new PeticionPayload(viaje(quien.getUUID()), "", quien.getUUID(), "Teletransporte", nombre, aqui ? "Quiere que vayas a su posición." : "Quiere venir a tu posición.", "Aceptar", "Rechazar", segundos * 20, segundos * 20),
+			Nombres.boton("/tpaccept " + nombre), Nombres.boton("/tpdeny " + nombre)
+		);
+	}
+
+	public static void viajeContestado(ServerPlayer j, ServerPlayer quien) {
+		quitar(j, viaje(quien.getUUID()));
+	}
+
+	/** La invitación a un grupo de Simple Voice Chat llega como un mensaje con un botón, que lleva la orden para entrar. */
+	public static boolean voz(ServerPlayer j, Component mensaje) {
+		if (!(mensaje.getContents() instanceof TranslatableContents t) || !t.getKey().equals("message.voicechat.invite") || t.getArgs().length < 3) {
+			return false;
+		}
+		String[] orden = {null};
+		if (t.getArgs()[2] instanceof Component boton) {
+			boton.visit((estilo, texto) -> {
+				if (estilo.getClickEvent() instanceof ClickEvent.RunCommand c) {
+					orden[0] = c.command();
+				}
+				return java.util.Optional.empty();
+			}, net.minecraft.network.chat.Style.EMPTY);
+		}
+		if (orden[0] == null) {
+			return false;
+		}
+		String quien = texto(t.getArgs()[0]), grupo = texto(t.getArgs()[1]);
+		return mostrar(
+			j, new PeticionPayload(GRUPO + quien, "musica", null, "Grupo de voz", grupo, quien + " te invita a su grupo de voz.", "Entrar", "Ahora no", VOZ, VOZ), orden[0], ""
+		);
+	}
+
+	private static String texto(Object que) {
+		return que instanceof Component c ? c.getString() : String.valueOf(que);
+	}
+}

@@ -7,6 +7,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.juego.Partida.Jugador;
 import gg.calvos.craft.juego.Partida.Tipo;
@@ -76,6 +77,8 @@ public final class Juegos {
 	/** Lo que se espera a los que se apuntan, y lo que queda en cuanto están todos. */
 	private static final int ESPERA = 60 * 20;
 	private static final int CORTA = 8 * 20;
+	/** La tarjeta de la convocatoria. */
+	private static final String INVITACION = "juegos";
 	private static final int CUENTA = 5 * 20;
 	private static final int FINAL = 7 * 20;
 	/** Entre dos convocatorias automáticas; si nadie se apunta, se van separando. */
@@ -202,11 +205,14 @@ public final class Juegos {
 			if (j == quien) {
 				continue;
 			}
+			sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F);
+			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juegos", null, asalto ? "Asalto del fin de semana" : "Juegos del Calvo", cual.nombre, cual.reglas, "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "")) {
+				continue;
+			}
 			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. ");
 			// En Bedrock los botones del chat no se pueden pulsar.
 			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
 				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
-			sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F);
 		}
 	}
 
@@ -255,6 +261,7 @@ public final class Juegos {
 		} else if (!puede(j)) {
 			return;
 		} else if (fase == Fase.ESPERA) {
+			Peticiones.quitar(j, INVITACION);
 			if (APUNTADOS.add(j.getUUID())) {
 				for (UUID id : APUNTADOS) {
 					ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
@@ -626,6 +633,7 @@ public final class Juegos {
 		int faltan = espera - t;
 		if (APUNTADOS.size() >= (partida.tipo.sola() ? 1 : 2) && faltan > CORTA && conectados().stream().allMatch(j -> APUNTADOS.contains(j.getUUID()))) {
 			espera = t + CORTA;
+			Peticiones.acortar(INVITACION, CORTA);
 			faltan = CORTA;
 		}
 		for (UUID id : APUNTADOS) {
@@ -657,6 +665,9 @@ public final class Juegos {
 	}
 
 	private static void pasar(Fase a) {
+		if (fase == Fase.ESPERA) {
+			conectados().forEach(j -> Peticiones.quitar(j, INVITACION));
+		}
 		fase = a;
 		t = 0;
 	}

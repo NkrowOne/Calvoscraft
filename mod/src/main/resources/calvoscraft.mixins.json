@@ -115,6 +115,7 @@
     "SolsticeIgnorarMixin",
     "SolsticeNombreMixin",
     "SolsticePerfilMixin",
+    "SolsticeViajesMixin",
     "ServerPlayerMixin",
     "ServerRecipeBookMixin",
     "ServerVoiceEventsMixin",
