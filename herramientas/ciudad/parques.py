@@ -12,7 +12,8 @@ def solar_parque(nombre):
             b = min(x - x0, x1 - x, z - z0, z1 - z)
             if b != -1 or calle[idx(x, z)] or RONDA[idx(x, z)]:
                 continue
-            boca = min(abs(x + 0.5 - (x0 + x1 + 1) / 2), abs(z + 0.5 - (z0 + z1 + 1) / 2)) < 2.1
+            lado_b = (-1 if x < x0 else 1 if x > x1 else 0, -1 if z < z0 else 1 if z > z1 else 0)
+            boca = min(abs(x + 0.5 - (x0 + x1 + 1) / 2), abs(z + 0.5 - (z0 + z1 + 1) / 2)) < 2.1 and lado_b not in SIN_BOCA.get(nombre, ())
             tierra(x, z, y)
             for yy in range(y - 2, y + 1):
                 L.pon(x, yy, z, "stone_bricks" if yy < y else "polished_andesite" if not boca else "smooth_stone")
@@ -159,6 +160,12 @@ for z in list(range(z0, z0 + 7)) + list(range(z1 - 6, z1 + 1)):
     for i in (-1, 0):
         L.pon(cx + i, y, z, "smooth_stone" if (z + i) % 2 else "polished_andesite")
         L.pon(cx + i, y + 1, z, "air")
+# Un sendero une los dos toriis con el extremo del puente.
+for z in range(z0 + 5, z1 - 4):
+    for x in range(cx - 1, cx + 10):
+        if (z in (z0 + 5, z0 + 6, z1 - 6, z1 - 5) or x >= cx + 8) and not lago_j(x, z):
+            limpiar(x, z, 4)
+            L.pon(x, y, z, "smooth_stone" if (x + z) % 2 else "polished_andesite")
 for x, z, t_, h, r in ((x0 + 4, z0 + 5, "otono", 7, 3.0), (x0 + 5, z1 - 5, "cerezo", 7, 3.0), (cx - 7, z0 + 4, "cerezo", 6, 2.5), (cx + 5, z1 - 4, "otono", 6, 2.4), (x0 + 3, cz - 2, "florido", 6, 2.3)):
     for jj in range(1, 3):
         L.pon(x, y + jj, z, "air")
@@ -249,12 +256,21 @@ for x in range(x0, x1 + 1):
         elif q < 10.8:
             L.pon(x, y, z, "air")
             L.pon(x, y - 1, z, rng.choice(["sand", "moss_block", "moss_block", "gravel"]))
-        elif 11.6 <= q < 14:
+        elif 11.6 <= q < 14 and x < x0 + 38:
             L.pon(x, y, z, "polished_deepslate" if q < 12.2 else "smooth_stone" if (x + z) % 2 else "polished_andesite")
         elif q >= 14 and x < x0 + 42 and rng.random() < 0.4:
             L.pon(x, y + 1, z, rng.choice(["short_grass", "short_grass", "cornflower", "oxeye_daisy", "fern"]))
-for x, z, t_ in ((x0 + 3, z0 + 4, "roble"), (x0 + 3, z1 - 4, "florido"), (x0 + 37, z0 + 3, "abedul"), (x0 + 37, z1 - 3, "abedul")):
+for x, z, t_ in ((x0 + 3, z0 + 4, "roble"), (x0 + 3, z1 - 4, "florido"), (x0 + 43, z0 + 3, "abedul"), (x0 + 43, z1 - 3, "abedul")):
     pz.arbol(L, x, y + 1, z, t_, 7, 2.8, rng)
+# La senda del centro va de calle a calle, toca el paseo del lago y lleva a la platea del auditorio.
+for x in range(x0 + 34, x0 + 48):
+    for z in range(z0, z1 + 1):
+        a_lo_ancho = x - x0 - 34 if x < x0 + 38 else z - z0 - 8  # entra entre el escenario y las gradas
+        if x >= x0 + 38 and not 0 <= a_lo_ancho < 3 or x >= x0 + 38 and math.hypot(x + 0.5 - x0 - 56, z + 0.5 - z0 - 9) < 9:
+            continue
+        limpiar(x, z, 3)
+        m = "medio" if a_lo_ancho in (0, 3 if x < x0 + 38 else 2) or (z if x < x0 + 38 else x) % 4 == 0 else "claro"
+        pinta(x, z, y, LOSA[m])
 for i in range(-3, 4):  # islita con un sauce
     for k in range(-3, 4):
         if math.hypot(i, k) < 3.1:
@@ -303,53 +319,60 @@ for i in (-3, 0, 2):
 for i in (-5, 4):
     L.pon(ax_ + i, y + 2, az_ - 1, "note_block")
 
-for filas_ in BOCAS_NORTE:
-    abrir(filas_)
+for n_b, filas_ in enumerate(BOCAS_NORTE):
+    abrir(filas_, P if n_b < len(BOCAS_NORTE) - 2 else PN)
 
 # --- Sendas, bancos y farolas en los parques de siempre ------------------------------------------------------------------------
 azar_desde(700900)
 # Hasta dónde llega la senda desde el borde de la celda, según lo que haya en el centro de cada parque.
-HASTA = {0: 12, 1: 4, 2: 15, 3: 0, 4: 14, 5: 16, 6: 0, 7: 15, 8: 16}
+HASTA = {0: 12, 1: 4, 2: 15, 3: 0, 4: 6, 5: 16, 6: 0, 7: 15, 8: 16}
+es_madera_s = lambda x, y, z: L.ver(x, y, z).split("[")[0].endswith(("_log", "_wood"))
 for n_z, (i, j) in enumerate(ZONAS):
     cx, cz, t_ = i * CELDA, j * CELDA, n_z % 9
+    if t_ == 0:
+        # Alrededor del estanque, un paseo que une las cuatro sendas, como el del lago.
+        d_est = np.full(mojado.shape, 99.0)
+        (a0_, b0_), (a1_, b1_) = idx(cx - 16, cz - 16), idx(cx + 16, cz + 16)
+        d_est[a0_:a1_, b0_:b1_] = ndimage.distance_transform_edt(~mojado[a0_:a1_, b0_:b1_])
+        for a, b in zip(*np.nonzero((d_est > 2) & (d_est <= 5))):
+            x, z = int(a) - R, int(b) - RZ
+            limpiar(x, z, 5)
+            for jj in range(1, 5):
+                if es_madera_s(x, s(x, z) + jj, z):
+                    L.pon(x, s(x, z) + jj, z, "air")
+            losa(x, z, P, "claro" if 3 < d_est[a, b] <= 4 else "borde")
+            ocupado[a, b] = True
+        for i_, k_ in ((-12, -13), (11, -13), (-12, 12), (11, 12)):
+            if all(L.libre(cx + i_, s(cx + i_, cz + k_) + jj, cz + k_) or jj < 3 for jj in range(1, 9)) and d_est[idx(cx + i_, cz + k_)] > 5.5:
+                pz.arbol(L, cx + i_, s(cx + i_, cz + k_) + 1, cz + k_, ["abedul", "cerezo", "florido"][(i_ + k_) % 3], 7, 2.8, rng)
     for ux, uz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         if t_ in (2, 5, 7) and (ux, uz) != (0, 1) or t_ == 8:
             continue
         desde = HASTA[t_]
         if t_ == 0:  # hasta la orilla del estanque
             fila_o = lambda d: [(cx + w_, cz + (uz * d if uz > 0 else -d - 1)) if uz else (cx + (ux * d if ux > 0 else -d - 1), cz + w_) for w_ in (-2, -1, 0, 1)]
-            desde = next(d for d in range(18, 0, -1) if any(mojado[idx(*c)] for c in fila_o(d - 1)))
+            desde = next(d for d in range(18, 0, -1) if any(d_est[idx(*c)] <= 5 for c in fila_o(d - 1)))
         fila_s = {}
         for d in range(desde, 19):
-            onda_s = 0 if d > 13 or t_ == 0 else round(1.6 * math.sin(d / 3.4 + n_z))
-            fila_s[d] = [(cx + w_ + onda_s, cz + (uz * d if uz > 0 else -d - 1)) if uz else (cx + (ux * d if ux > 0 else -d - 1), cz + w_ + onda_s) for w_ in (-2, -1, 0, 1)]
-        # Cada fila, a una sola altura; de la calle hacia dentro cambia de medio en medio bloque, con dos baldosas por peldaño al menos.
-        alto_s, ultimo_s = {}, 99
-        for d in sorted(fila_s, reverse=True):
-            libres_s = [altura(*c) for c in fila_s[d] if dentro(*c) and not es_parcela[idx(*c)] and not mojado[idx(*c)]]
-            h_t = math.floor(2 * float(np.median(libres_s)) + 0.5) / 2 if libres_s else None
-            h_a = alto_s.get(d + 1)
-            if h_a is None or h_t is None:
-                alto_s[d] = h_t if h_a is None else h_a
-            elif abs(h_t - h_a) >= 0.5 and ultimo_s - d >= 2:
-                alto_s[d], ultimo_s = h_a + (0.5 if h_t > h_a else -0.5), d
-            else:
-                alto_s[d] = h_a
+            fila_s[d] = [(cx + w_, cz + (uz * d if uz > 0 else -d - 1)) if uz else (cx + (ux * d if ux > 0 else -d - 1), cz + w_) for w_ in (-2, -1, 0, 1)]
         for d in fila_s:
             for w_, (x, z) in zip((-2, -1, 0, 1), fila_s[d]):
                 a, b = idx(x, z)
                 y = s(x, z)
+                if es_madera_s(x, y + 1, z) or es_madera_s(x, y, z):  # un tronco en mitad del paso: el árbol entero lo retira arboledas.py
+                    for jj in range(0, 5):
+                        L.pon(x, y + jj, z, "air" if jj else "grass_block")
                 if calle[a, b] or es_parcela[a, b] or mojado[a, b] or L.ver(x, y, z) not in ("grass_block", "moss_block", "dirt_path", "gravel", "smooth_stone", "sand") or "log" in L.ver(x, y + 1, z) or "wood" in L.ver(x, y + 1, z):
                     continue
                 if "fence" not in L.ver(x, y + 1, z):
                     for jj in (1, 2, 3):
                         if "leaves" not in L.ver(x, y + jj, z) or jj < 3:
                             L.pon(x, y + jj, z, "air")
-                m = "borde" if t_ == 0 and d == desde else "medio" if w_ in (-2, 1) or d % 4 == 0 else "claro"
-                if "fence" in L.ver(x, y + 1, z) or abs(alto_s[d] - y) > 2:
+                m = "medio" if w_ in (-2, 1) or d % 4 == 0 else "claro"
+                if "fence" in L.ver(x, y + 1, z):
                     L.pon(x, y, z, LOSA.get(m, m))
                 else:
-                    losa(x, z, alto_s[d], m)
+                    losa(x, z, P, m)
                 ocupado[a, b] = True
         if t_ == 1 and (ux, uz) == (-1, 0):  # las cuatro sendas se juntan en una plazoleta, alrededor del banco
             for x in range(cx - 6, cx + 6):

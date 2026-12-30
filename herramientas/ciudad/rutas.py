@@ -37,14 +37,14 @@ GUIAS = [
     [(29.5, 75, 48.5), (35.5, 75, 48.5), (35.5, 75, 55.5), (29.5, 75, 55.5)],  # 1, Anselmo: delante de la obra del kraken, sin entrar en su sitio
     [(147, 75, 1.5), (162, 75, 1.5), (162, 75, 3.5), (147, 75, 3.5)],  # 2, Lucía: la orilla del lago del este
     _corro(-0.5, 76, -281, 13.5),  # 3, Remedios: alrededor del Gran Cerezo
-    [(63, 78, -53), (63, 75, -12), (69, 75, -12), (69, 78, -53)],  # 4, Iker: la calle del gimnasio
-    [(186, 74, -21.5), (212, 74, -21.5), (212, 74, -19.5), (186, 74, -19.5)],  # 5, Berto: a la entrada del laberinto
-    [(-63, 78, -53), (-63, 75, -12), (-69, 75, -12), (-69, 78, -53)],  # 6: la calle de la peluquería
+    [(63, 75, -53), (63, 75, -12), (69, 75, -12), (69, 75, -53)],  # 4, Iker: la calle del gimnasio
+    [(186, 75, -21.5), (212, 75, -21.5), (212, 75, -19.5), (186, 75, -19.5)],  # 5, Berto: a la entrada del laberinto
+    [(-63, 75, -53), (-63, 75, -12), (-69, 75, -12), (-69, 75, -53)],  # 6: la calle de la peluquería
     [(-136, 75, 18.5), (-103, 75, 18.5), (-103, 75, 20.5), (-136, 75, 20.5)],  # 7, Pura: calle del Barrio Oeste
     [(46, 75, -9.5), (59, 75, -9.5), (59, 75, -11.5), (46, 75, -11.5)],  # 8, Toño: delante del Café Brillo
-    [(-94.5, 79, 47.5), (-79.5, 79, 47.5), (-79.5, 79, 49.5), (-94.5, 79, 49.5)],  # 9, Nuria: al pie de la noria
+    [(-94.5, 75, 47.5), (-79.5, 75, 47.5), (-79.5, 75, 49.5), (-94.5, 75, 49.5)],  # 9, Nuria: al pie de la noria
     _ovalo(1),  # 10, Fermín: delante de la fuente
-    [(-63, 78, -51), (-63, 75, -13), (-69, 75, -13), (-69, 78, -51)],  # 11, Maruja: la calle de la peluquería
+    [(-63, 75, -51), (-63, 75, -13), (-69, 75, -13), (-69, 75, -51)],  # 11, Maruja: la calle de la peluquería
     [(-20, 75, 140), (-20, 75, 178), (-4, 75, 178), (-4, 75, 140)],  # 12, Chema: entre las parcelas del Barrio Sur
     [(-167, 75, -243.5), (-155, 75, -243.5), (-157, 75, -240.5), (-165, 75, -240.5)],  # 13, Gus: delante del escenario del auditorio
 ]

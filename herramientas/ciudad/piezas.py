@@ -251,7 +251,7 @@ MADERA = {"roble": "oak", "florido": "oak", "cerezo": "cherry", "otono": "poplar
 
 @es_arbol
 def arbol(L, x, y, z, tipo, h, r, rng, faroles=0):
-    """Árbol a mano: raíces, tronco grueso, ramas que se abren y varias copas."""
+    """Árbol a mano: tronco recto y varias copas unidas por ramas; las ramas que quedan a la vista las quita arboledas.py."""
     mad = MADERA[tipo]
     hojas = lambda: mezcla(rng, HOJAS[tipo]) + "[persistent=true]"
     grueso = h >= 10
@@ -262,9 +262,7 @@ def arbol(L, x, y, z, tipo, h, r, rng, faroles=0):
                 L.pon(x + dx, y + j, z + dz, f"{mad}_wood[axis=y]")
     for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         if rng.random() < 0.75:
-            k = 2 if grueso and (dx + dz) > 0 else 1
-            for j in range(-2, rng.randint(1, 2 + grueso)):
-                L.pon(x + dx * k, y + j, z + dz * k, f"{mad}_wood[axis=y]")
+            rng.randint(1, 2 + grueso)  # aquí había raíces sueltas; la tirada se conserva para que los demás árboles no cambien
     puntas = [(x, y + h, z)]
     n = 3 + int(r > 3) + int(r > 4) * 2
     giro = rng.random() * math.tau

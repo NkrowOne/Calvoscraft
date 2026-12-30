@@ -59,6 +59,7 @@ class Lienzo:
         self.ids, self.paleta = {"air": 0}, ["air"]
         self.rz = R  # hasta dónde llega hacia el norte
         self.arboles, self.apunta = [], None  # cada árbol: su pie y los bloques que quiso poner (arboledas.py)
+        self.solos = set()  # postes que no se unen a lo que tengan al lado (farolas)
 
     @contextlib.contextmanager
     def arbol(self, x, y, z):
@@ -162,7 +163,7 @@ class Lienzo:
                     ok = f"facing={d}" not in vb and f"facing={OPUESTO[d]}" not in vb
                 if vf == "escalera" and f"facing={OPUESTO[d]}" in vb:
                     ok = True
-                con[d] = ok
+                con[d] = ok and (x, y, z) not in self.solos
             if f == "muro":
                 arriba = self.ver(x, y + 1, z)
                 alto = "tall" if ll[self.ids[arriba]] or arriba.split("[")[0].endswith("_wall") else "low"

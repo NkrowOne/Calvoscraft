@@ -1,14 +1,13 @@
 # Fragmento de ciudad.py: la salida del túnel del norte a la avenida y las tres plazas donde irán las próximas esculturas.
 azar_desde(820001)
 
-# --- Salida del norte: del túnel a la avenida, a todo lo ancho y de medio en medio bloque ---------------------------------------------
+# --- Salida del norte: del túnel a la avenida, llana y a todo lo ancho ------------------------------------------------------------------
 Z_CALLE = -139  # primera fila de la calle a la que sale
 for z in range(Z_CALLE + 1, -126):
-    h = 76 - 0.5 * ((z - Z_CALLE - 1) // 3)
     for x in range(-5, 5):
         if z == Z_CALLE + 1 and x in (-5, -4, 4):
             continue  # el seto y los dos árboles que enmarcan la salida
-        losa(x, z, h, "borde" if x in (-5, 4) else "cuarzo" if x in (-1, 0) else "claro" if (x // 2 + z // 2) % 2 else "medio")
+        losa(x, z, P, "borde" if x in (-5, 4) else "cuarzo" if x in (-1, 0) else "claro" if (x // 2 + z // 2) % 2 else "medio")
 
 # --- Plazas de las esculturas ---------------------------------------------------------------------------------------------------
 # Dos, a los lados del lago del sur, delante de «Calvos.gg»; la tercera, en un jardín del Barrio Sur. Las tres miran al norte.

@@ -214,8 +214,8 @@ def hito(nombre, numero, barrio):
     return s
 
 
-def flechas(nombre, hojas, aqui):
-    """aqui: lo que dice la placa de los cuatro lados, a la altura de los ojos. hojas: (rumbo, barrio, partes), de arriba abajo. Rumbo en grados: 0 al sur, 90 al este, 180 al norte. Cada hoja mide lo que necesita su texto."""
+def flechas(nombre, hojas):
+    """hojas: (rumbo, barrio, partes), de arriba abajo. Rumbo en grados: 0 al sur, 90 al este, 180 al norte. Cada hoja mide lo que necesita su texto."""
     s = Senal(nombre)
     H, G, PASO, LETRA_ = 7, 0.75, 7.7, 4.9
     negro, oro = liso(NEGRO, 0.05, 1.5), liso(ORO, 0.04, 1.3)
@@ -225,21 +225,6 @@ def flechas(nombre, hojas, aqui):
     s.caja(-1.1, 3.6, -1.1, 1.1, alto, 1.1, negro)
     s.caja(-1.8, alto, -1.8, 1.8, alto + 0.8, 1.8, oro)
     corona(s, alto + 0.8, 0.95)
-    m, fondo, textos = 7.2, BARRIOS[aqui["barrio"]], aqui["texto"]
-    lineas = [[q] for q in textos[0].split("\n")] if len(textos) == 1 else [textos] if len(textos) < 3 else [textos[:2], textos[2:]]
-
-    def placa(im, d, w, h, u):
-        d.rectangle([0, 0, w, h], fill=fondo)
-        d.rectangle([0, 0, w, 3.1 * u], fill=NEGRO)
-        d.text((w / 2, 1.6 * u), "Estás en", fill=CREMA, font=ajustar("Estás en", 2.5 * u, w - 1.4 * u), anchor="mm")
-        alto_l = (h - 3.1 * u) / len(lineas)
-        f = min((ajustar("  ".join(q), (6.4 if len(lineas) == 1 else 4.6) * u, w - 1.3 * u) for q in lineas), key=lambda f: f.size)
-        for n, q in enumerate(lineas):
-            d.text((w / 2, 3.1 * u + alto_l * (n + 0.5)), "  ".join(q), fill=(255, 255, 255), font=f, anchor="mm")
-    p = pintada(placa, 12)
-    s.caja(-m, 18.4, -m, m, 31, m, negro, luz=LEGIBLE, north=p, south=p, east=p, west=p, sin=("up", "down"))
-    for y in (17.6, 31):
-        s.caja(-m - 0.3, y, -m - 0.3, m + 0.3, y + 0.8, m + 0.3, oro)
     for i, (rumbo, barrio, partes) in enumerate(hojas):
         color, canto = BARRIOS[barrio], liso(BARRIOS[barrio], 0.03, 1.1)
         L = max(14, min(22, ancho(partes, LETRA_ * 100) / 100 + 2.6))
@@ -355,7 +340,7 @@ if __name__ == "__main__":
     for q in json.loads((RAIZ / "mod/src/main/resources/calvoscraft/senales.json").read_text())["senales"]:
         n = q["n"]
         if "hojas" in q:
-            s = flechas(n, q["hojas"], q["aqui"])
+            s = flechas(n, q["hojas"])
             s.java(2, (0, 32, 0), girado=GIRO)
         elif "numero" in q:
             s = hito(n, q["numero"], q["barrio"])

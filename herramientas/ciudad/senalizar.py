@@ -179,20 +179,24 @@ def main():
         mejor = lejos.argmin(0)
         giro = [round(math.degrees(math.atan2(b[0] - centro[0], b[1] - centro[1]))) % 360 for b in brazos]
         giro = [round(g / 90) * 90 % 360 if min(g % 90, 90 - g % 90) < 12 else g for g in giro]
-        salen, lugares = {}, []
+        salen, lugares, junto = {}, [], set() if plaza else set(al_lado(centro))
         for n in np.argsort(aqui):
             tipo, que, _ = destinos[n]
-            if lejos[mejor[n], n] > aqui[n] + 9:
+            toca = tipo == "p" and que in junto
+            if lejos[mejor[n], n] > aqui[n] + 9 and not toca:
                 continue  # Ya se está ahí.
             g = giro[mejor[n]]
-            if tipo == "p" and not plaza and aqui[n] < LEJOS:
-                salen.setdefault(g, []).append((tramos(que), barrio(parcelas[que[0]])))
+            if tipo == "p" and not plaza and (toca or aqui[n] < LEJOS):
+                salen.setdefault(g, []).append((tramos(que), barrio(parcelas[que[0]]), toca))
             elif tipo == "b" and plaza:
                 lugares.append((aqui[n], (g, que, [("Barrio " + que.capitalize(), None)])))
             elif tipo == "l" and (que == "plaza" or aqui[n] < (LEJOS_TIENDAS if que == "tiendas" else LEJOS_LUGAR)):
                 _, texto, icono, b = LUGARES[que]
                 lugares.append((-1 if que == "plaza" else -2 if que == "tiendas" else aqui[n] + (200 if plaza else 0), (g, b, ([("@" + icono, b)] if icono else []) + [(texto, None)])))
-        numeros = [(g, l[0][1], [list(p) for p in sorted(l[:3], key=lambda p: int(p[0].split("-")[0]))]) for g, l in salen.items()]
+        numeros = []
+        for g, l in salen.items():
+            l.sort(key=lambda p: not p[2])  # Antes que ninguna, las que tocan el cruce.
+            numeros.append((g, l[0][1], [[t, b] for t, b, _ in sorted(l[:3], key=lambda p: int(p[0].split("-")[0]))]))
         lugares.sort(key=lambda q: q[0])
         abajo = [q for d, q in lugares if d < 0]
         arriba = [q for d, q in lugares if d >= 0][:5 - len(abajo) - len(numeros)]
@@ -204,27 +208,15 @@ def main():
             orden.append(q)
         return orden + abajo
 
-    def aqui_(centro, plaza, tiendas):
-        """Lo que pone la placa del poste, a la altura de los ojos: las parcelas que tocan ese cruce o, si no hay ninguna, el nombre del sitio."""
+    def al_lado(centro):
+        """Los grupos de parcelas que tocan ese cruce: siempre salen en sus flechas, por lejos que quede la entrada."""
         cx, cz = centro
-        if plaza:
-            return {"texto": ["la plaza"], "barrio": "centro"}
-        if tiendas:
-            return {"texto": ["las tiendas"], "barrio": "centro"}
-        lado = []
         for g in grupos:
             ps = [parcelas[i] for i in g]
             dx = max(min(p["x"] for p in ps) - cx, cx - max(p["x"] + p["l"] for p in ps))
             dz = max(min(p["z"] for p in ps) - cz, cz - max(p["z"] + p["l"] for p in ps))
             if max(dx, dz) <= 6:
-                lado.append(g)
-        if lado:
-            barrios_ = [barrio(parcelas[g[0]]) for g in lado]
-            return {"texto": [tramos(g) for g in lado], "barrio": max(set(barrios_), key=lambda b: (barrios_.count(b), b))}
-        if math.dist(centro, LUGARES["cerezo"][0]) < 45:
-            return {"texto": ["el Gran\nCerezo"], "barrio": "norte"}
-        b = min(ENTRADA_BARRIO, key=lambda b: min(math.dist(centro, p) for p in ENTRADA_BARRIO[b]))
-        return {"texto": ["el Barrio\n" + b.capitalize()], "barrio": b}
+                yield g
 
     def poste(centro, brazos, plaza=False, fijo=None):
         cx, cz = centro
@@ -256,7 +248,7 @@ def main():
         if pega:
             avisos.append(f"el indicador de {centro}, en {(x, pie, z)}, tiene {pega} choques")
         ocupados.add((x, z))
-        carteles.append({"n": f"flechas_{len([q for q in carteles if q['n'].startswith('flechas')]) + 1}", "x": x, "y": pie, "z": z, "aqui": aqui_(centro, plaza, bool(fijo)), "hojas": h})
+        carteles.append({"n": f"flechas_{len([q for q in carteles if q['n'].startswith('flechas')]) + 1}", "x": x, "y": pie, "z": z, "hojas": h})
         hechos.append(centro)
 
     def entrada(x, z):
@@ -270,7 +262,7 @@ def main():
                 if not sitio.libre(x + i, z + j, y + 1, y + 5) or (x, z) in sitio.paseo:
                     avisos.append(f"el indicador de la entrada {(x, z)} choca en {(x + i, z + j)}")
         ocupados.add((x, z))
-        carteles.append({"n": f"flechas_{len([q for q in carteles if q['n'].startswith('flechas')]) + 1}", "x": x, "y": y, "z": z, "aqui": {"texto": ["la plaza"], "barrio": "centro"}, "hojas": h})
+        carteles.append({"n": f"flechas_{len([q for q in carteles if q['n'].startswith('flechas')]) + 1}", "x": x, "y": y, "z": z, "hojas": h})
 
     def pilar(p):
         ux, uy, uz = p["x"] + p["l"] // 2, p["y"] + 1, p["z"] + p["l"]

@@ -142,12 +142,12 @@ def puente(celda, us, va, vb, pie=None, arriba=0, flores=True):
 
 
 tablero = lambda va, vb: lambda u, v: "borde" if v in (va + 1, vb - 1) else "medio" if u % 4 == 0 else "claro"
-# De oeste a este, uno sin arco y otro con arco.
+# Todos bajos y llanos, para que se vea el río de punta a punta. Solo llevan arco los dos de los extremos, a 280 bloques uno del otro.
 bajo_arco = np.zeros_like(mojado)
-for n_p, xc in enumerate((-140, -120, -66, 66, 120, 140)):
+for xc in (-140, -120, -66, 66, 120, 140):
     ancho_p, z0 = (4, 0) if abs(xc) == 66 else (3, int(math.floor(float(zrio[idx(xc, 0)]))))
     zs = range(-8, 8) if ancho_p == 4 else range(z0 - 12, z0 + 13)
-    arco = puente(lambda u, v, xc=xc: (xc + v, u), zs, -ancho_p, ancho_p - 1, (lambda u, v: calle_tiendas(abs(v + 0.5), u)) if ancho_p == 4 else tablero(-3, 2), arriba=(7.5 if ancho_p == 4 else 6.5) if n_p % 2 else 0)
+    arco = puente(lambda u, v, xc=xc: (xc + v, u), zs, -ancho_p, ancho_p - 1, (lambda u, v: calle_tiendas(abs(v + 0.5), u)) if ancho_p == 4 else tablero(-3, 2), arriba=6.5 if abs(xc) == 140 else 0)
     if arco:
         (a, b), (c, d) = idx(xc - ancho_p - 1, arco[0]), idx(xc + ancho_p, arco[-1])
         bajo_arco[a:c + 1, b:d + 1] = True
