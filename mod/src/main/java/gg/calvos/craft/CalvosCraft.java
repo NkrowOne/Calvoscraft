@@ -254,7 +254,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Vida.preparar(s.overworld());
 		Misiones.comprobar();
 		Inmobiliaria.reanudar();
-		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
+		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false", "players_sleeping_percentage 50"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}
 		Discord.ivy("✅ CalvosCraft está en marcha: `minecraft.calvos.gg`");

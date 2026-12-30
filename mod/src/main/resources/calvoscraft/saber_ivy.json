@@ -808,8 +808,8 @@
  "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, junta la pieza con su material en un yunque."},
 
 {"id": "dormir", "tema": "dormir y pasar la noche",
- "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir"],
- "respuesta": "Haz clic en una cama cuando sea de noche. Allí reaparecerás si mueres fuera. Con un saco de dormir pasas la noche sin cambiar ese lugar."},
+ "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir", "cuántos tienen que dormir para que sea de día", "hace falta que duerman todos"],
+ "respuesta": "Haz clic en una cama cuando sea de noche: si duerme la mitad de los jugadores, se hace de día. Allí reaparecerás si mueres fuera. Con un saco de dormir pasas la noche sin cambiar ese lugar."},
 
 {"id": "domar", "tema": "domar y criar animales",
  "preguntas": ["cómo domo un lobo", "cómo domestico un caballo", "cómo crío vacas", "reproducir animales", "domar un gato salvaje", "criar ovejas"],
