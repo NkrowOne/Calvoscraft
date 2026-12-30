@@ -537,6 +537,10 @@ public final class Proteccion {
 		if (victima.level().dimension() == Juegos.MUNDO) {
 			return Juegos.permiteDano(victima, fuente);
 		}
+		// Quien se desconectó mientras caía conserva la caída: sin esto, moriría al volver, en la sala de espera, y su tumba quedaría allí.
+		if (victima.level().dimension() == CalvosCraft.LIMBO) {
+			return false;
+		}
 		Entity autor = fuente.getEntity();
 		boolean victimaDentro = ciudad(victima);
 		if (victima instanceof ServerPlayer) {
