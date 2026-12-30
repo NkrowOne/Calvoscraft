@@ -1,11 +1,17 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import gg.calvos.craft.juego.Nombres;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.OutgoingChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Action;
@@ -54,6 +60,19 @@ abstract class PlayerListMixin {
 			ci.cancel();
 		} else {
 			this.calvoscraft$enviados.put(e.profileId(), new Enviado(e.displayName(), e.listed(), ahora));
+		}
+	}
+
+	/** Quien ignora a alguien tampoco lee lo que escribe en el chat. */
+	@WrapOperation(
+		method = "broadcastChatMessage(Lnet/minecraft/network/chat/PlayerChatMessage;Ljava/util/function/Predicate;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/network/chat/ChatType$Bound;)V",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendChatMessage(Lnet/minecraft/network/chat/OutgoingChatMessage;ZLnet/minecraft/network/chat/ChatType$Bound;)V")
+	)
+	private void calvoscraft$sinIgnorados(
+		ServerPlayer quien, OutgoingChatMessage mensaje, boolean filtrado, ChatType.Bound tipo, Operation<Void> original, @Local(argsOnly = true) ServerPlayer autor
+	) {
+		if (!Nombres.ignora(quien, autor)) {
+			original.call(quien, mensaje, filtrado, tipo);
 		}
 	}
 

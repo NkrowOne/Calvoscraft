@@ -55,12 +55,13 @@ body:not(.guiada) .capitulo + .capitulo { margin-top: 2.5rem; }
 .capitulo > h2:focus { outline: 0; }
 .capitulo > h2[data-numero]::before { content: attr(data-numero); display: block; margin-bottom: .4rem; font-size: 1.35rem; color: var(--oro); }
 .capitulo > .foto-guia.arriba { object-position: 50% 0; }
+.capitulo > .foto-guia.izquierda { object-position: 0 50%; }
 .capitulo > .foto-guia ~ h2 { grid-row: 1; align-self: end; z-index: 1; margin: 0 calc(4px - clamp(1.1rem, 2.6vw, 2.3rem)); padding: 6rem calc(clamp(1.1rem, 2.6vw, 2.3rem) - 4px) .5rem; background: linear-gradient(#1b113600, #1b1136b3 52%, #1b1136); text-shadow: 0 3px 16px #0a0517, 0 0 3px #0a0517; }
 .entradilla { max-width: 46rem; margin-top: .7rem; font-size: 1.2rem; line-height: 1.45; }
 .entradilla + .solo-bedrock > p { margin-top: .9rem; }
 .con-menu > .menu-guia { grid-column: 2; grid-row: 3 / span 6; justify-self: end; width: min(100%, 20rem); margin-top: 1.6rem; }
-.con-menu > .menu-guia ~ :not(h2, .entradilla, .mas, .tema) { grid-column: 1; }
-.con-menu > .menu-guia ~ :is(.mas, .tema) { grid-column: 1 / -1; }
+.con-menu > .menu-guia ~ :not(h2, .entradilla, .mas, .tema, .parte) { grid-column: 1; }
+.con-menu > .menu-guia ~ :is(.mas, .tema, .parte) { grid-column: 1 / -1; }
 
 .lista-pasos { counter-reset: paso; display: grid; gap: 1rem; align-content: start; margin-top: 1.7rem; }
 .lista-pasos li { counter-increment: paso; position: relative; min-height: 2.4rem; padding-left: 3.4rem; max-width: 47rem; }
@@ -123,6 +124,7 @@ summary::-webkit-details-marker { display: none; }
 .parte { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); align-items: center; gap: 1.4rem 2rem; }
 .capitulo > .parte { margin-top: 2.4rem; }
 .parte > img { width: 100%; box-shadow: 0 0 0 3px #07030f, 0 0 0 7px #57448a; }
+.parte.vertical > img { width: min(100%, 20rem); justify-self: center; }
 .parte > .cotejo { box-shadow: 0 0 0 3px #07030f, 0 0 0 7px #57448a; }
 .mas > .parte { margin: 1.9rem 1.7rem 0; }
 .mas > .parte:last-child { margin-bottom: 1.9rem; }
@@ -186,9 +188,9 @@ dl.teclas b { font: 400 1.32rem/1.2 var(--titulos); }
   .dias li:last-child { grid-column: span 2; }
 }
 @container capitulos (max-width: 44rem) {
-  .con-menu > .menu-guia, .con-menu > .menu-guia ~ :not(h2, .entradilla, .mas, .tema) { grid-column: 1 / -1; grid-row: auto; }
+  .con-menu > .menu-guia, .con-menu > .menu-guia ~ :not(h2, .entradilla, .mas, .tema, .parte) { grid-column: 1 / -1; grid-row: auto; }
   .con-menu > .menu-guia { justify-self: center; order: 1; width: min(84%, 19rem); }
-  .con-menu > .mas, .con-menu > .menu-guia ~ :is(.mas, .tema) { order: 2; }
+  .con-menu > .mas, .con-menu > .menu-guia ~ :is(.mas, .tema, .parte) { order: 2; }
   .parte { grid-template-columns: minmax(0, 1fr); }
   .pasar .boton { flex: 0 1 auto; padding-inline: 1.2rem; }
   .pasar .boton::before { display: block; font-size: .8em; }
