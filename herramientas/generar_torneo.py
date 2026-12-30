@@ -3,6 +3,7 @@
 
   python3 generar_torneo.py [--foto CARPETA]
 """
+import json
 import sys
 
 import numpy as np
@@ -68,7 +69,14 @@ def main():
         e.tallar(paleta)
         print(nombre, *e.escribir(f"torneo/{nombre}", (0, eje, 0)))
         if nombre == "copa":
-            colocar(RES / "models/item/torneo/copa.json", 0.65)
+            archivo = RES / "models/item/torneo/copa.json"
+            colocar(archivo, 0.65)
+            modelo = json.loads(archivo.read_text())
+            for mano in ("right", "left"):  # la medalla, hacia quien mira la figura
+                d = modelo["display"][f"thirdperson_{mano}hand"]
+                d["rotation"][1] = 0
+                d["translation"] = [0, d["translation"][1], d["translation"][2]]
+            archivo.write_text(json.dumps(modelo, separators=(",", ":")) + "\n")
         if fotos:
             e.foto(25, 10, 14).save(f"{fotos}/{nombre}.png")
 

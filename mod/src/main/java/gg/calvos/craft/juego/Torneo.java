@@ -126,7 +126,7 @@ final class Torneo {
 	static String anuncio() {
 		LocalDate dia = toca().toLocalDate(), hoy = ahora().toLocalDate();
 		String cuando = dia.equals(hoy) ? "hoy" : dia.equals(hoy.plusDays(1)) ? "mañana" : "el viernes";
-		return "&6Torneo: &f" + cuando + " a las &e" + Asalto.RELOJ.format(toca) + "&f. Tres juegos seguidos. El podio gana &duna tirada gratis&f, y la figura de quien venza estará en la plaza toda la semana.";
+		return "&6Torneo: &f" + cuando + " a las &e" + Asalto.RELOJ.format(toca) + "&f. Tres juegos seguidos. Gana &duna tirada gratis &fy tu figura en la plaza.";
 	}
 
 	/** «Torneo, 1 de 3» */
@@ -255,7 +255,9 @@ final class Torneo {
 			}
 			if (j != null) {
 				j.sendSystemMessage(Texto.aviso(queda));
-				j.sendSystemMessage(Texto.aviso("&6Torneo&f: " + cabeza(l) + "&f."));
+				if (!SIGUEN.contains(id)) { // El resto acaba de leerlo, al terminar el último juego.
+					j.sendSystemMessage(Texto.aviso("&6Torneo&f: " + cabeza(l) + "&f."));
+				}
 				Juegos.titulo(j, i == 0 ? "&6&l¡Has ganado!" : "&f&l" + (i + 1) + ".º puesto", i == 0 ? "&fEl torneo es tuyo" : "&fGana &e" + nombre, 5, 70, 15);
 				Juegos.sonar(j, i == 0 ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 0.8F, 1);
 			}

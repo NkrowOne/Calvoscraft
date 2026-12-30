@@ -60,11 +60,11 @@ public final class Campeon {
 		Estatua.asentar(nivel, BlockPos.containing(X, Y, Z));
 		PIEZAS.add(Vida.poner(X, Y + 0.5, Z, () -> {
 			Adorno.Figura podio = new Adorno.Figura(nivel, "torneo/podio", Adorno::conGraficos);
-			podio.setTransformation(Adorno.forma(0, 0, 0, new Quaternionf().rotateY((float) Math.toRadians(180 - GIRO)), 1));
+			podio.setTransformation(Adorno.forma(0, 0, 0, new Quaternionf().rotateY((float) Math.toRadians(-GIRO)), 1));
 			podio.setBrightnessOverride(TARDE);
 			return podio;
 		}));
-		PIEZAS.add(Vida.poner(X, Y + 0.5, Z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("torneo/podio")).con("giro", GIRO - 180)));
+		PIEZAS.add(Vida.poner(X, Y + 0.5, Z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("torneo/podio")).con("giro", GIRO)));
 		for (boolean graficos : new boolean[] {true, false}) {
 			PIEZAS.add(Vida.poner(X, Y + ALTO, Z, () -> {
 				Adorno.Muneco m = new Adorno.Muneco(nivel, null, ETIQUETA, quien.aspecto(), j -> Adorno.sencillo(j) != graficos);
