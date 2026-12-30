@@ -282,7 +282,7 @@ public final class Ventanas {
 			List.of(
 				saldo(j),
 				tabla("Cómo:150,Cuánto:120,Dónde", List.of(
-					via("Regalo de Ivy", "100 a 250", "Cada día, en la plaza. El séptimo seguido, 550"),
+					via("Regalo de Ivy", "50 a 110", "Cada día, en la plaza. El séptimo seguido, 310"),
 					via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 					via("Misiones semanales", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por las cinco. Están en /perfil"),
 					via("Misiones", "40 a 80", "Por capítulo, con los vecinos de la ciudad"),

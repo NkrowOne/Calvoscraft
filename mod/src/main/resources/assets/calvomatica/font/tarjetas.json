@@ -285,6 +285,15 @@
    "chars": [
     "\ue11e"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_29.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue11f"
+   ]
   }
  ]
 }
