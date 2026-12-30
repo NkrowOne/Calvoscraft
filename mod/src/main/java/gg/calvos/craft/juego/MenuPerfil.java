@@ -314,11 +314,11 @@ final class MenuPerfil extends Botonera {
 		}
 		int[] total = this.total();
 		boolean progresos = this.vista == Vista.PROGRESOS;
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, progresos ? "progresos" : "perfil", this.nombre(), frase);
 		if (frase.isEmpty()) {
-			t.append(COMUN.escribir("mision_frase0", 6.6, 10, this.resumen(), MenuMisiones.SALUDO));
+			t.append(COMUN.escribir("mision_frase0", 6.6, Titulos.TEXTO, this.resumen(), MenuMisiones.SALUDO));
 			for (int i = 0; i < 2; i++) {
-				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barra").get(parte(total[0], total[1])).getAsJsonArray().get(i).getAsString(), 10 + 63 * i, 63, CLARO));
+				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barra").get(parte(total[0], total[1])).getAsJsonArray().get(i).getAsString(), Titulos.TEXTO + 55 * i, 55, CLARO));
 			}
 		}
 		if (progresos) {

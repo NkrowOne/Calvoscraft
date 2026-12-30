@@ -305,8 +305,8 @@ def main():
     trozos["pestanas"] = {str(n): Hoja(f"pestana{n}", [pestana(108 // n, q) for q in (False, True)], (PESTANAS,), letras, prov).letras[0] for n in (2, 3)}
     trozos["barras"] = Hoja("barra", [barra(36, 3, n) for n in range(21)], [round(y + 10.8) for y in FILAS], letras, prov, 11).letras
     # Una letra del juego mide como mucho 256 píxeles: la barra larga va en dos mitades.
-    enteras = [barra(126, 5, n) for n in range(21)]
-    mitades = Hoja("barra_total", [b.crop((x * E, 0, (x + 63) * E, b.height)) for x in (0, 63) for b in enteras], (25,), letras, prov, 7).letras[0]
+    enteras = [barra(110, 5, n) for n in range(21)]
+    mitades = Hoja("barra_total", [b.crop((x * E, 0, (x + 55) * E, b.height)) for x in (0, 55) for b in enteras], (25,), letras, prov, 7).letras[0]
     trozos["barra"] = [[mitades[n], mitades[21 + n]] for n in range(21)]
     trozos["avisos"] = [x[0] for x in Hoja("aviso", [aviso()], [round(y + 0.8) for y in FILAS], letras, prov).letras]
     trozos["atras"] = Hoja("atras", [atras()], (18,), letras, prov).letras[0][0]
