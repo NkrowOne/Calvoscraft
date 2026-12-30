@@ -23,7 +23,7 @@ for xc, medio_p in ((-66, 4), (66, 4), (-120, 3), (120, 3), (-140, 3), (140, 3))
                 z = z0 + orilla_p * k
                 x1, x2 = canto + fuera_p, canto - fuera_p
                 y, con_media = piso(x2, z)
-                if hechas == 3 or not any("stone_brick_wall" in L.ver(canto, y + j, z) for j in (0, 1, 2)):
+                if hechas == 3 or abs(xc) < 100 or not any("stone_brick_wall" in L.ver(canto, y + j, z) for j in (0, 1, 2)):
                     continue
                 if mojado[idx(x1, z)] or L.ver(x1, s(x1, z), z).split("[")[0] not in PASEABLE or not all(L.libre(x1, s(x1, z) + j, z) or "_slab" in L.ver(x1, s(x1, z) + j, z) for j in (1, 2)):
                     continue

@@ -401,6 +401,16 @@ public final class Copias {
 		}
 	}
 
+	/** Cuándo se hizo la última copia periódica, o null si no hay ninguna. */
+	public static LocalDateTime ultima() {
+		try {
+			List<Path> hay = lista();
+			return hay.isEmpty() ? null : LocalDateTime.parse(hay.getFirst().getFileName().toString(), NOMBRE);
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
 	/** De la más nueva a la más antigua. */
 	private static List<Path> lista() throws IOException {
 		if (!Files.isDirectory(HORAS)) {

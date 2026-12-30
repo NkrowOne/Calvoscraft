@@ -100,7 +100,7 @@ public final class Proteccion {
 
 	/** Los bloques de la ciudad que abren algo nuestro. */
 	private static boolean atiende(ServerPlayer j, BlockPos pos) {
-		return j.level().dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mercado.es(pos) || BaulMorado.en(pos) != null);
+		return j.level().dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null || BaulMorado.en(pos) != null);
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -306,9 +306,9 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (nivel.dimension() == Level.OVERWORLD && Mercado.es(pos) && !libre(j) && j instanceof ServerPlayer sp) {
+			if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {
 				if (mano == InteractionHand.MAIN_HAND) {
-					Mercado.abrir(sp);
+					Mostrador.abrir(sp, puesto);
 				}
 				return InteractionResult.SUCCESS;
 			}

@@ -15,7 +15,8 @@ from generar_menu_ivy import (
 from retrato_candela import retrato
 
 DATOS = RAIZ / "mod/src/main/resources/calvoscraft"
-VECINOS = [v["id"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"]]
+#: Solo quienes tienen una historia que completar.
+VECINOS = [v["id"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"] if v["id"] in json.loads((DATOS / "misiones.json").read_text())["vecinos"]]
 BARRA_VACIA = (16, 24, 44)
 #: Color de la cabecera de cada uno, a juego con su ropa y lo bastante oscuro para leer en blanco.
 TINTES = {

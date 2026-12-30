@@ -3,7 +3,9 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Nombres;
+import java.net.SocketAddress;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +19,10 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Action;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.IpBanList;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.players.UserBanList;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,6 +30,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Solstice manda a todos, veinte veces por segundo, el nombre que tiene cada jugador en la lista: con 30 personas son
@@ -61,6 +67,26 @@ abstract class PlayerListMixin {
 		} else {
 			this.calvoscraft$enviados.put(e.profileId(), new Enviado(e.displayName(), e.listed(), ahora));
 		}
+	}
+
+	/** Mientras el servidor está cerrado solo entran los administradores. */
+	@Inject(method = "canPlayerLogin", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$cerrado(SocketAddress direccion, NameAndId quien, CallbackInfoReturnable<Component> cir) {
+		Component motivo = Administradores.impideEntrar(quien);
+		if (motivo != null) {
+			cir.setReturnValue(motivo);
+		}
+	}
+
+	/** Un administrador principal siempre puede entrar, aunque alguien lo haya bloqueado. */
+	@WrapOperation(method = "canPlayerLogin", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/UserBanList;isBanned(Lnet/minecraft/server/players/NameAndId;)Z"))
+	private boolean calvoscraft$principal(UserBanList lista, NameAndId quien, Operation<Boolean> original) {
+		return original.call(lista, quien) && !Administradores.esPrincipal(quien);
+	}
+
+	@WrapOperation(method = "canPlayerLogin", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/IpBanList;isBanned(Ljava/net/SocketAddress;)Z"))
+	private boolean calvoscraft$principalPorIp(IpBanList lista, SocketAddress direccion, Operation<Boolean> original, @Local(argsOnly = true) NameAndId quien) {
+		return original.call(lista, direccion) && !Administradores.esPrincipal(quien);
 	}
 
 	/** Quien ignora a alguien tampoco lee lo que escribe en el chat. */

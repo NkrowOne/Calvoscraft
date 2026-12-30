@@ -31,14 +31,6 @@ final class Traspasos {
 		return precio >= valor ? impide(compra, precio - valor) : impide(vende, valor - precio);
 	}
 
-	/** Con la venta ya cobrada. */
-	static void vendido(UUID vende, UUID compra, int precio, int valor) {
-		if (precio != valor) {
-			sale(precio > valor ? compra : vende, Math.abs(precio - valor));
-			entra(precio > valor ? vende : compra, Math.abs(precio - valor));
-		}
-	}
-
 	/** Lo que sale de una cuenta hacia otra. Si se devuelve, se apunta con {@link #entra}. */
 	static void sale(UUID id, int n) {
 		Parcelas.cambiar(id, c -> c.entregadas += n);
