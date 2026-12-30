@@ -610,11 +610,15 @@ def gorros():
         iconos[f"calvoscraft_{n}"] = {"textures": f"textures/items/calvoscraft/{n}"}
         definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
                              "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "head"}}})
+    iconos.update({f"calvoscraft_base_{n}": {"textures": f"textures/calvoscraft/base_{n}"} for n in ("atril", "torreta")})
     hoja = BEDROCK / "textures/item_texture.json"
     # Los de los muebles los pone generar_muebles_bedrock.py.
     otros = {k: v for k, v in json.loads(hoja.read_text())["texture_data"].items() if k.startswith("calvoscraft_mueble_")} if hoja.exists() else {}
     guardar(hoja, {"resource_pack_name": "calvoscraft", "texture_name": "atlas.items", "texture_data": {**iconos, **otros}})
     guardar(DATOS / "iconos_gorros.json", {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones})
+    # El Centinela y la torreta sin colocar: van con ellos porque también son un papel. Su dibujo lo hace obras().
+    for n in ("atril", "torreta"):
+        definiciones.append({"type": "definition", "model": f"calvoscraft:base/objeto_{n}", "bedrock_identifier": f"calvoscraft:base_{n}", "bedrock_options": {"icon": f"calvoscraft_base_{n}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 16}})
     guardar(EQUIVALENCIAS, {"format_version": 2, "items": {"minecraft:paper": definiciones}})
     print(len(modelos), "gorros,", sum(len(q["bones"][3]["cubes"]) for q in formas), "cubos")
 

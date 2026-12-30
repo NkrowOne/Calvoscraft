@@ -200,7 +200,7 @@ public final class Baul extends SimpleContainer {
 		int fuera = 0;
 		for (int i = 0; i < lleva.getContainerSize(); i++) {
 			ItemStack resto = lleva.getItem(i);
-			if (!resto.isEmpty()) {
+			if (!resto.isEmpty() && !ObjetoBase.es(resto)) {
 				resto = b.addItem(resto);
 				lleva.setItem(i, resto);
 				fuera += resto.isEmpty() ? 0 : 1;

@@ -40,6 +40,7 @@
     "ErroresDelChatMixin"
   ],
   "server": [
+    "AbstractContainerMenuMixin",
     "ArbolEnteroMixin",
     "AbstractProviderMixin",
     "AudioPlayerAvisoMixin",

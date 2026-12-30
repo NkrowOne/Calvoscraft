@@ -94,6 +94,8 @@ final class Puestos {
 		ItemStack i = j.getInventory().getItem(hueco);
 		if (Recompensas.dueno(i) != null) {
 			Mercado.abrirPuestos(j, "Los premios no se venden.");
+		} else if (ObjetoBase.es(i)) {
+			Mercado.abrirPuestos(j, "Eso no se vende: es para tu base.");
 		} else if (!i.isEmpty()) {
 			PENDIENTES.put(j.getUUID(), new Pendiente(hueco, i.copy()));
 			Ventanas.precio(j, i, null);

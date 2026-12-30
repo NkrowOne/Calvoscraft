@@ -9,8 +9,8 @@
      "Ayuda a vencer a una y recibirás 100 monedas. La primera vez, también su trofeo para tu parcela."
     ]},
     {"icono": "shield", "titulo": "Protege tu base", "cambios": [
-     "Pide gratis en la Armería tu primer Centinela, el escudo que protege tu base, y colócalo con &e/base &ffuera de la ciudad. Solo tú y tus amigos podréis construir y abrir cofres alrededor.",
-     "Añade torretas por 400 monedas y cárgalas con flechas. Haz clic derecho en una para elegir a quién dispara.",
+     "Pide gratis en la Armería tu primer Centinela, el escudo que protege tu base. Lo recibes en el inventario: llévalo en la mano fuera de la ciudad y haz clic derecho en el suelo para colocarlo. Solo tú y tus amigos podréis construir y abrir cofres alrededor.",
+     "Añade torretas por 400 monedas, que se colocan igual, y cárgalas con flechas. Haz clic derecho en una para elegir a quién dispara.",
      "Con un aparato pirata, de 300 monedas, puedes asaltar la base de otro jugador: supera la prueba de colores y tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."
     ]},
     {"icono": "filled_map", "titulo": "Misiones de los vecinos", "cambios": [

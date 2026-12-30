@@ -86,12 +86,13 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
 
 **Bases protegidas** (`/base`; decisiones del dueño: atril con escudo, que en el juego se llama «Centinela», el primero gratis en la Armería y los demás a 1000 monedas; torretas a 400; asalto con botín limitado; cada torreta cambia a quién dispara con clic derecho)
-- El atril protege su chunk y los ocho que lo rodean, de arriba abajo. Hasta 3 por jugador y 4 torretas en cada base. No son objetos: se guardan en la cuenta, y al retirarlos se recolocan gratis.
+- El atril protege su chunk y los ocho que lo rodean, de arriba abajo. Hasta 3 por jugador y 4 torretas en cada base.
+- Lo que vale es la cuenta de `bases.json`. Los que están sin colocar se llevan en el inventario (`ObjetoBase.java`, decisión del dueño): se dan en la Armería, se colocan con clic derecho desde la mano y no se tiran, ni se guardan en cofres, ni caen al morir. El inventario se iguala a la cuenta cada medio segundo, así que no se duplican ni se pierden, y al retirar una pieza vuelve a él. En Bedrock tienen icono propio (`custom_mappings/gorros.json`).
 - Construyen y abren cofres el dueño y sus amigos (los mismos de `/amigos`). Quien pasa de visita puede comer, combatir, usar sus mascotas y su barca y recoger su tumba. Dentro no explota nada, tampoco lo del dueño.
 - Lejos de la ciudad, de otras bases, de las construcciones del mundo que asoman y de donde haya construido otro. Las enterradas siguen abiertas a todos.
 - Las torretas gastan las flechas que carga el dueño, avisan 3 segundos antes de disparar a un jugador y lo que vencen no da botín ni experiencia. Agacharse y hacer clic en una abre su menú.
 - El asalto exige un aparato (300 monedas), que el dueño esté conectado y que haya pasado una semana desde su primer atril; una vez al día por base. Tres series de colores en un minuto y 3 minutos para llevarse 5 pilas.
-- Tras 30 días sin entrar, la base deja de estar protegida; el atril y las torretas quedan guardados.
+- Tras 30 días sin entrar, la base deja de estar protegida; el atril y las torretas vuelven al inventario de su dueño.
 - La prueba y el botín son cofres dibujados (`herramientas/generar_menu_pirateo.py`, `Pirateo.Aparato` y `Pirateo.Saqueo`); en Bedrock o sin los gráficos, las ventanas de siempre. El escudo activo brilla (`luz` en `generar_atril.py`); pirateado usa `atril_roto`, y `PiezaBase.humo` saca además una columna sobre el tejado.
 
 **Comandos**
@@ -242,7 +243,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Modo creativo de las parcelas, baúl morado, baúl personal y conversión de las antiguas | `mod/.../juego/Obra.java`, `BaulMorado.java` (dibujo en `herramientas/generar_baul.py`), `Baul.java` y `Mudanza.java`, con los mixins que impiden que salga lo creado |
 | Compraventa de parcelas entre jugadores | `mod/.../juego/Inmobiliaria.java` (reglas y venta), `MenuInmobiliaria.java` (dibujo en `herramientas/generar_menu_inmobiliaria.py`: repetirlo si cambian las parcelas o las calles) y `Vaciado.java` |
 | Entrada de las parcelas: arco, placa y clics | `mod/.../juego/Entradas.java`, dibujo en `herramientas/generar_entrada.py` y sitio en `herramientas/ciudad/ciudad.py` |
-| Bases protegidas del mundo salvaje: dónde se puede, cuentas y precios; quién ha construido antes; atril, torretas, vista previa y clics; disparos; asalto; menús | `mod/.../juego/Bases.java` (se guardan en `world/calvoscraft/bases.json`); `Construido.java`; `PiezaBase.java`; `Torretas.java`; `Pirateo.java`; `MenuBase.java`. El permiso lo da `Proteccion.java`. Dibujo, `herramientas/generar_atril.py` |
+| Bases protegidas del mundo salvaje: dónde se puede, cuentas y precios; quién ha construido antes; atril, torretas, vista previa y clics; disparos; asalto; menús | `mod/.../juego/Bases.java` (se guardan en `world/calvoscraft/bases.json`); `Construido.java`; `PiezaBase.java`; `ObjetoBase.java`; `Torretas.java`; `Pirateo.java`; `MenuBase.java`. El permiso lo da `Proteccion.java`. Dibujo, `herramientas/generar_atril.py` |
 | Qué comandos ve y puede usar un jugador | `mod/.../juego/Ordenes.java`, con `CommandsMixin` y `ServerGamePacketListenerImplMixin` |
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
