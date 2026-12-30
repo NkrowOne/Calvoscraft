@@ -207,7 +207,7 @@ public final class MenuIvy {
 			this.boton(
 				30, 3, 2,
 				icono(
-					Items.GRASS_BLOCK, "&a&lTus parcelas",
+					Items.GRASS_BLOCK, "&a&lMis parcelas",
 					falta == null ? "&7Ya tienes las tres parcelas" : falta.precio == 0 ? "&7La primera es gratis" : "&7Siguiente: &f" + falta.nombre + "&7, &e" + falta.precio + " monedas"
 				),
 				x -> this.irse(Ventanas::parcelas)

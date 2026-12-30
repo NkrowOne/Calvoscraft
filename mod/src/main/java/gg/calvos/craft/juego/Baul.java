@@ -171,7 +171,7 @@ public final class Baul extends SimpleContainer {
 		Baul b = de(j);
 		b.rellenar();
 		int faltan = b.pendientes.size();
-		Component titulo = Texto.de(faltan == 0 ? "&0Tu baúl" : "&0Tu baúl &8· Quedan " + faltan + " por entrar");
+		Component titulo = Texto.de(faltan == 0 ? "&0Mi baúl" : "&0Mi baúl &8· Quedan " + faltan + " por entrar");
 		j.openMenu(b.usables == NORMAL ? new SimpleMenuProvider((id, inventario, quien) -> ChestMenu.sixRows(id, inventario, b), titulo)
 			: new SimpleMenuProvider((id, inventario, quien) -> new Paginas(id, inventario, j, b), Paginas.titulo(0, faltan)));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
@@ -288,7 +288,7 @@ public final class Baul extends SimpleContainer {
 		}
 
 		static Component titulo(int pagina, int faltan) {
-			return Texto.de("&0Tu baúl &8· Página " + (pagina + 1) + " de " + CUANTAS + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
+			return Texto.de("&0Mi baúl &8· Página " + (pagina + 1) + " de " + CUANTAS + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
 		}
 
 		private void botones() {
