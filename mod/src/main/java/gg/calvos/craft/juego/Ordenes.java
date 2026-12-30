@@ -43,7 +43,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"pagar", "mercado", "misiones", "calvomatica", "clasificacion",
+			"perfil", "pagar", "mercado", "misiones", "calvomatica", "clasificacion",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contrasena", "sentarse", "recetas", "audioplayer"
 		}) {
@@ -69,7 +69,13 @@ public final class Ordenes {
 		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
 		costumbre("pagar", "enviar", "pay");
 		costumbre("misiones", "mision", "encargos", "vecinos", "quest", "quests");
-		costumbre("calvomatica", "gorros");
+		costumbre("perfil", "miperfil", "profile");
+		costumbre("perfil coleccion", "coleccion", "premios", "cosmeticos");
+		costumbre("perfil progresos", "progreso", "progresos", "logros", "stats");
+		costumbre("perfil titulos", "titulo", "titulos");
+		costumbre("perfil gorros", "gorro", "gorros", "sombreros");
+		costumbre("perfil auras", "aura", "auras");
+		costumbre("perfil entradas", "entrada", "entradas");
 		costumbre("clasificacion", "ranking", "top");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");

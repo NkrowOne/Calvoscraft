@@ -154,7 +154,8 @@ public final class Ventanas {
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
 				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
 				boton("&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
-				boton("&eTus monedas", "&7/monedas · Baúl, entradas, títulos y obra", 150, orden("/monedas")),
+				boton("&eTus monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
+				boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 150, orden("/perfil")),
 				boton("&6Mis vecinos", "&7/misiones · Historias y misión en marcha", 150, orden("/misiones")),
 				boton("&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),
 				boton("&eVolver a casa", "&7/casa · Vuelve al lugar guardado", 150, orden("/casa")),
@@ -342,6 +343,7 @@ public final class Ventanas {
 			int amigos = Parcelas.amigos(j.getUUID()).size();
 			botones.add(boton("&b&lAmigos" + (amigos == 0 ? "" : " &7· " + amigos), "&7Elige quién puede construir contigo", 220, propia(AMIGO)));
 			botones.add(boton("&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
+			botones.add(boton("&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
 			botones.add(boton("&cDejar esta parcela", "&7Se elimina todo su contenido. Pide confirmación", 220, orden("/parcela dejar " + p.id())));
 		} else {
 			que += "\n&fEs de &6" + Parcelas.nombre(t.dueno) + (Parcelas.puede(p.id(), j.getUUID()) ? "&f. Para construir aquí, abre el baúl morado." : "&f.");

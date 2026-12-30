@@ -70,6 +70,8 @@ class Foto:
             if "rotation" in e:
                 r = e["rotation"]
                 centro = np.array(r["origin"])
+                if "axis" in r:
+                    r = {"x": 0, "y": 0, "z": 0} | {r["axis"]: r["angle"]}
                 matriz = giro("z", math.radians(r["z"])) @ giro("y", math.radians(r["y"])) @ giro("x", math.radians(r["x"]))
             for nombre, c in e["faces"].items():
                 im = laminas[c["texture"][1:]]

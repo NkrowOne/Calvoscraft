@@ -21,7 +21,7 @@ RES = RAIZ / "mod/src/main/resources"
 AQUI = RES / "assets/calvomatica"
 PREMIOS = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Premios.java").read_text()
 AN, AL = 128, 160  # Un glifo no puede pasar de 256 píxeles.
-FUENTE = sys.argv[1]
+FUENTE = sys.argv[1] if len(sys.argv) > 1 else None  # Sin ella solo se pueden usar los dibujos (ver generar_menu_coleccion.py).
 NOMBRES = {"PELUSILLA": "COMÚN", "MECHON": "RARO", "MELENA": "ÉPICO", "CALVA": "ULTRARRARO"}
 COLOR = {"PELUSILLA": (206, 218, 236), "MECHON": (79, 195, 255), "MELENA": (228, 107, 255), "CALVA": (255, 201, 60)}
 

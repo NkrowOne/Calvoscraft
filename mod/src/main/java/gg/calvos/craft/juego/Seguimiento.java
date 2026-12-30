@@ -147,7 +147,7 @@ public final class Seguimiento {
 		if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);
 			if (sitio != null && ahora() < l.buscaHasta && Proteccion.ciudad(j) && sitio.distanceToSqr(j.position()) > 16) {
-				return new Meta("busca" + l.busca, "&fBusca a &e" + Misiones.historia(l.busca).corto, sitio, 1, BossEvent.BossBarColor.WHITE, false);
+				return new Meta("busca" + l.busca, "&fBusca a &e" + (Misiones.tiene(l.busca) ? Misiones.historia(l.busca).corto : "Ivy"), sitio, 1, BossEvent.BossBarColor.WHITE, false);
 			}
 			l.busca = null;
 		}

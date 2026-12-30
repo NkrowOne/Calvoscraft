@@ -1,11 +1,18 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.StreamSupport;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementNode;
+import net.minecraft.advancements.AdvancementType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Monedas por los progresos del juego, una sola vez cada uno: explorar también paga la segunda parcela. */
@@ -29,16 +36,36 @@ public final class Logros {
 		callado = null;
 	}
 
+	static int monedas(AdvancementType tipo) {
+		return switch (tipo) {
+			case TASK -> 20;
+			case GOAL -> 50;
+			case CHALLENGE -> 150;
+		};
+	}
+
+	/** Los que pagan de una de las páginas de progresos de Minecraft: «story», «nether», «end», «adventure» o «husbandry». */
+	static List<AdvancementHolder> de(String pagina) {
+		AdvancementNode raiz = CalvosCraft.servidor().getAdvancements().tree().get(Identifier.withDefaultNamespace(pagina + "/root"));
+		List<AdvancementHolder> l = new ArrayList<>();
+		// Por niveles: primero, los que se consiguen antes.
+		for (List<AdvancementNode> nivel = raiz == null ? List.of() : List.of(raiz); !nivel.isEmpty();) {
+			nivel.stream().filter(n -> n.advancement().display().filter(f -> f.announceToChat()).isPresent()).forEach(n -> l.add(n.holder()));
+			nivel = nivel.stream().flatMap(n -> StreamSupport.stream(n.children().spliterator(), false)).sorted(Comparator.comparing(n -> n.holder().id())).toList();
+		}
+		return l;
+	}
+
+	static boolean tiene(ServerPlayer j, AdvancementHolder logro) {
+		return j.getAdvancements().getOrStartProgress(logro).isDone();
+	}
+
 	public static void hecho(ServerPlayer j, AdvancementHolder logro) {
 		var ficha = logro.value().display().orElse(null);
 		if (ficha == null || !ficha.announceToChat() || j.getUUID().equals(callado) || !Sesion.iniciada(j)) {
 			return;
 		}
-		int monedas = switch (ficha.type()) {
-			case TASK -> 20;
-			case GOAL -> 50;
-			case CHALLENGE -> 150;
-		};
+		int monedas = monedas(ficha.type());
 		Parcelas.anotar("Progresos", monedas);
 		Parcelas.cambiar(j.getUUID(), c -> c.monedas += monedas);
 		// Varios progresos seguidos se pisarían en la misma línea: se suman.
