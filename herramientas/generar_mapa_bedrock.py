@@ -23,6 +23,8 @@ N = 12
 X0, X1, Z0, Z1 = -226, 226, -346, 226
 #: Lo que se ve de él: el ancho y el alto de la ventana, en puntos del juego, que son también bloques.
 VE, BORDE = 72, 3
+#: Lo que baja el chat para no quedar bajo el mapa: el juego lo empieza a unos 52 puntos del borde.
+BAJA = 2 + VE + 2 * BORDE + 2 - 52
 MARINO = dict(fondo=PANEL2, parque=(34, 62, 84), calle=(150, 172, 214), agua=(63, 132, 206), casa=(86, 106, 150), letra=(240, 244, 255), suave=(165, 180, 212), numero=(255, 255, 255), monte=(44, 82, 92))
 
 
@@ -75,15 +77,18 @@ def interfaz():
             {"fila": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", alto], "controls": [
                 {"corre@hud.calvos_mapa_hueco_x": {}},
                 {"dibujo": {"type": "image", "texture": "textures/ui/calvos/mapa", "size": [ancho, alto]}}]}}]},
-        "calvos_mapa": {"type": "panel", "size": [VE + 2 * BORDE, VE + 2 * BORDE], "controls": [
+        "calvos_mapa": {"type": "panel", "size": [VE + 2 * BORDE, VE + 2 * BORDE], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [2, 2], "layer": 20, "controls": [
+            {"fondo": {"type": "image", "texture": "textures/ui/White", "color": [round(v / 255, 3) for v in PANEL2], "size": [VE, VE], "layer": 0}},
             {"ventana": {"type": "panel", "size": [VE, VE], "clips_children": True, "layer": 1, "controls": [{"plano@hud.calvos_mapa_plano": {}}]}},
             {"marco": {"type": "image", "texture": "textures/ui/calvos/mapa_marco", "size": ["100%", "100%"], "layer": 6}},
             {"punto": {"type": "image", "texture": "textures/ui/calvos/mapa_punto", "size": [7, 7], "layer": 7}}],
             "bindings": [ciudad, vista("#ciudad", "#visible")]},
         "calvos_coordenadas": {"type": "image", "texture": "textures/ui/calvos/mapa_texto", "size": ["100%c + 14px", 14], "bindings": [ciudad, vista("(not #ciudad)", "#visible")], "controls": [
             {"texto": {"type": "label", "text": "#text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [*partes, vista("('§f' + #xs + '  ' + #ys + '  ' + #zs)", "#text")]}}]},
-        "player_position": {"type": "stack_panel", "orientation": "vertical", "size": [VE + 2 * BORDE, "100%c"], "controls": [
-            {"mapa@hud.calvos_mapa": {}}, {"coordenadas@hud.calvos_coordenadas": {}}],
+        # El mapa va en la esquina, por encima de donde empieza el chat. En la ciudad, el sitio de las coordenadas queda vacío y baja el chat hasta debajo del mapa.
+        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_mapa@hud.calvos_mapa": {}}]}]},
+        "player_position": {"type": "stack_panel", "orientation": "vertical", "size": ["100%c", "100%c"], "controls": [
+            {"hueco": {"type": "panel", "size": [1, BAJA], "bindings": [ciudad, vista("#ciudad", "#visible")]}}, {"coordenadas@hud.calvos_coordenadas": {}}],
             "bindings": [global_("#player_position_visible", binding_name_override="#visible")]},
         "number_of_days_played": {"type": "panel", "size": [0, 0], "visible": False, "controls": [], "bindings": []},
     }
