@@ -9,7 +9,7 @@
 - terrain_texture.json: el de Bedrock (resource_pack/textures/ de github.com/Mojang/bedrock-samples), que dice cómo se llama allí cada textura.
 
 Los muebles llegan de tres maneras:
-- Los que hay en la ciudad y las mesas de PolyDecorations, como bloques: las formas en models/blocks/mueble, las equivalencias en custom_mappings/muebles.json y, en el mod, muebles_bedrock.json, con el bloque que recibe Bedrock por cada uno.
+- Los que hay en la ciudad y las mesas de PolyDecorations, como bloques: las formas en models/blocks/mueble, y, en el mod, muebles_geyser.json, que le explica a Geyser esos bloques (BloquesGeyser.java), y muebles_bedrock.json, con el estado de bloque que se le manda por cada uno.
 - Los demás, que pueden poner los jugadores, como la entidad «mueble» (MuebleBedrock.java) y muebles_modelos.json. A los postes de cartel les toca un bloque normal parecido (Muebles.java).
 - En la mano y en los menús, todos con su icono: custom_mappings/objetos_muebles.json.
 
@@ -32,11 +32,13 @@ from generar_bedrock import P, brillo, entidad
 
 RAIZ = Path(__file__).resolve().parent.parent
 BEDROCK = RAIZ / "servidor/bedrock"
-#: Un bloque de Bedrock no puede medir más de 30 píxeles de lado ni de alto.
-TOPE = 30
+#: Un bloque de Bedrock no puede medir más de 30 píxeles de lado ni de alto, ni salirse a más de 22 de su centro: si no, el juego no lo dibuja (lo dice su registro de contenido).
+TOPE, LEJOS = 30, 22
 #: Las del juego, con el nombre que tienen en Bedrock.
 VAINILLA = {"crimson_stem": "crimson_log_side", "warped_stem": "warped_stem_side", "farmland_moist": "calvoscraft_tierra", "dirt": "calvoscraft_dirt"}
 ALUMBRAN = {"brazier": 14, "copper_campfire": 14}
+#: Un bloque de Bedrock admite como mucho 16 valores en cada propiedad: los muebles se reparten en bloques de 16.
+VARIANTES = 16
 r = lambda v: round(float(v), 3) + 0.0
 
 
@@ -180,6 +182,16 @@ def ajustar(piezas):
     fijo = (menor + mayor) / 2
     fijo[1] = -8
     k = np.minimum(1, TOPE / np.maximum(TOPE, [mayor[0] - menor[0], mayor[1] + 8, mayor[2] - menor[2]]))
+    # Lo que aún asoma por un lado se encoge hacia el otro.
+    for i in (0, 2):
+        a, b = ((v[i] - fijo[i]) * k[i] + fijo[i] for v in (menor, mayor))
+        if max(-a, b) > LEJOS:
+            quieto, lejos = (b, a) if -a > b else (a, b)
+            q = (math.copysign(LEJOS, lejos) - quieto) / (lejos - quieto)
+            # Dos encogimientos seguidos son uno: v -> k·v + (1 - k)·fijo.
+            suma = (1 - k[i]) * fijo[i] * q + (1 - q) * quieto
+            k[i] *= q
+            fijo[i] = suma / (1 - k[i])
     va = lambda v: [r(q) for q in (np.array(v) - fijo) * k + fijo + [0, 8, 0]]
     for q in piezas:
         for c in q:
@@ -196,7 +208,7 @@ def principal(tabla, paquete, vainilla, terreno_bedrock):
     (BEDROCK / "textures/blocks/mueble").mkdir(parents=True)
     (BEDROCK / "models/blocks/mueble").mkdir(parents=True)
     quedan = {True: disfraces(True), False: disfraces(False)}
-    formas, terreno, animadas, bloques, java = {}, {"calvoscraft_tierra": {"textures": "textures/blocks/farmland_wet"}, "calvoscraft_dirt": {"textures": "textures/blocks/dirt"}}, [], {}, {}
+    formas, terreno, animadas, bloques, java = {}, {"calvoscraft_tierra": {"textures": "textures/blocks/farmland_wet"}, "calvoscraft_dirt": {"textures": "textures/blocks/dirt"}}, [], [], {}
 
     def textura(t):
         propia = pak.leer("textures", t, "png") if pak.zips[0] else None
@@ -260,26 +272,16 @@ def principal(tabla, paquete, vainilla, terreno_bedrock):
         alto = 16 if not choca else r(float(caja) * 16)
         puntos = np.concatenate([esquinas(c) for *_, q in huesos for c in q])
         tacto = max(1, min(16, r(puntos[:, 1].max())))
-        b = bloques.setdefault(f"minecraft:{bloque}", {"name": f"mueble_{bloque}", "included_in_creative_inventory": False, "only_override_states": True, "state_overrides": {}})
-        b["state_overrides"][disfraz] = {
-            "display_name": nombre, "geometry": forma,
-            "material_instances": {c: {"texture": t, "render_method": "alpha_test", "face_dimming": True, "ambient_occlusion": False} for c, t in material.items()},
-            "selection_box": {"origin": [-8, 0, -8], "size": [16, tacto, 16]},
-            **({"collision_box": {"origin": [-8, 0, -8], "size": [16, alto, 16]}} if choca else {}),
-            "light_emission": ALUMBRAN.get(nombre, 0) if "lit=false" not in estado else 0, "light_dampening": 0, "interactable": True,
-        }
+        bloques.append({"java": f"minecraft:{bloque}[{disfraz}]", "nombre": nombre, "forma": forma, "materiales": material, "tacto": [16, tacto], "choca": alto if choca else 0, "luz": ALUMBRAN.get(nombre, 0) if "lit=false" not in estado else 0})
         java[estado] = f"minecraft:{bloque}[{disfraz}]"
     # Debajo de una figura, un bloque invisible tan alto como el mueble: el primero no estorba al pasar, los siguientes suben de píxel en píxel y los dos últimos alumbran.
-    hueca, huecos = formas.setdefault(json.dumps([{"name": "todo", "pivot": [0, 0, 0]}]), f"geometry.calvoscraft.mueble_{len(formas)}"), []
+    # Con un cubo transparente: una forma sin cubos no la admite el juego.
+    Image.new("RGBA", (16, 16)).save(BEDROCK / "textures/blocks/mueble/nada.png")
+    terreno["calvoscraft_mueble_nada"] = {"textures": "textures/blocks/mueble/nada"}
+    hueca, huecos = formas.setdefault(json.dumps([{"name": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [-1, 0, -1], "size": [2, 1, 2], "uv": {"up": {"uv": [0, 0], "uv_size": [1, 1]}}}]}]), f"geometry.calvoscraft.mueble_{len(formas)}"), []
     for alto, luz in [*((n, 0) for n in range(17)), (7, 14), (16, 14)]:
         bloque, disfraz = next(quedan[alto > 0])
-        b = bloques.setdefault(f"minecraft:{bloque}", {"name": f"mueble_{bloque}", "included_in_creative_inventory": False, "only_override_states": True, "state_overrides": {}})
-        b["state_overrides"][disfraz] = {
-            "display_name": "hueco", "geometry": hueca, "material_instances": {"*": {"texture": "calvoscraft_tierra", "render_method": "alpha_test", "face_dimming": False, "ambient_occlusion": False}},
-            "selection_box": {"origin": [-8, 0, -8], "size": [16, alto, 16]} if alto else {"origin": [-5, 0, -5], "size": [10, 16, 10]},
-            **({"collision_box": {"origin": [-8, 0, -8], "size": [16, alto, 16]}} if alto else {}),
-            "light_emission": luz, "light_dampening": 0, "interactable": True,
-        }
+        bloques.append({"java": f"minecraft:{bloque}[{disfraz}]", "nombre": "hueco", "forma": hueca, "materiales": {"*": "calvoscraft_mueble_nada"}, "tacto": [16, alto] if alto else [10, 16], "choca": alto, "luz": luz})
         huecos.append(f"minecraft:{bloque}[{disfraz}]")
     escribir = lambda f, d: f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n")
     escribir(BEDROCK / "models/blocks/mueble/muebles.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [
@@ -289,7 +291,7 @@ def principal(tabla, paquete, vainilla, terreno_bedrock):
     dato["texture_data"] = {k: v for k, v in dato["texture_data"].items() if not k.startswith("calvoscraft_mueble_")} | terreno
     atlas.write_text(json.dumps(dato, indent=1) + "\n")
     escribir(BEDROCK / "textures/flipbook_textures.json", animadas)
-    escribir(RAIZ / "servidor/config/Geyser-Fabric/custom_mappings/muebles.json", {"format_version": 1, "blocks": bloques})
+    escribir(RAIZ / "mod/src/main/resources/calvoscraft/muebles_geyser.json", [bloques[i:i + VARIANTES] for i in range(0, len(bloques), VARIANTES)])
     (RAIZ / "mod/src/main/resources/calvoscraft/muebles_bedrock.json").write_text(json.dumps(java, indent=1) + "\n")
     print(f"{len(java)} bloques, {len(formas)} formas, {len(terreno)} texturas")
     objetos = [q.split("\t")[1:] for q in lineas if q.startswith("objeto\t")]

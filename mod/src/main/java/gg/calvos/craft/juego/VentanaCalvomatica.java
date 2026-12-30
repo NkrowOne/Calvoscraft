@@ -67,12 +67,14 @@ final class VentanaCalvomatica {
 		String barra = "&6&l" + "|".repeat(c.sinOro) + "&8&l" + "|".repeat(Calvomatica.SEGURO - c.sinOro);
 		String tirar = c.fichas > 0 ? "&d&lUsar tirada gratis" : c.monedas >= Calvomatica.PRECIO ? "&6&lHacer una tirada · &f" + Calvomatica.PRECIO + " monedas" : "&7Te faltan " + (Calvomatica.PRECIO - c.monedas) + " monedas · &dVer a Ivy";
 		boolean puede = c.fichas > 0 || c.monedas >= Calvomatica.PRECIO;
+		List<ActionButton> botones = new ArrayList<>(List.of(
+			boton("&bPremios", "&7Lista completa de premios", 80, "/calvomatica premios"), boton("&dMi colección", "&7Tus gorros, auras y demás premios", 80, "/perfil coleccion"),
+			boton("&e&l? &fAyuda", "&7Cómo funciona", 80, "/calvomatica ayuda")
+		));
+		// En un móvil la lista no cabe entera: lo principal, arriba.
+		botones.add(Formularios.usa(j) ? 0 : botones.size(), boton(tirar, puede ? null : "&7Ivy entrega monedas cada día", 244, puede ? "/calvomatica tirar" : "/ciudad"));
 		mostrar(
-			j, "&6&lLa Calvomática", List.of(cuerpo(saldo), cuerpo(Texto.de(barra + "\n&6Ultrarraro &fgarantizado en &6" + (Calvomatica.SEGURO - c.sinOro)))),
-			List.of(
-				boton("&bPremios", "&7Lista completa de premios", 80, "/calvomatica premios"), boton("&dMi colección", "&7Tus gorros, auras y demás premios", 80, "/perfil coleccion"),
-				boton("&e&l? &fAyuda", "&7Cómo funciona", 80, "/calvomatica ayuda"), boton(tirar, puede ? null : "&7Ivy entrega monedas cada día", 244, puede ? "/calvomatica tirar" : "/ciudad")
-			),
+			j, "&6&lLa Calvomática", List.of(cuerpo(saldo), cuerpo(Texto.de(barra + "\n&6Ultrarraro &fgarantizado en &6" + (Calvomatica.SEGURO - c.sinOro)))), botones,
 			boton("Cerrar", null, 100, null), 3
 		);
 	}

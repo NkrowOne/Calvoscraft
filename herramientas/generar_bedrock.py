@@ -545,7 +545,7 @@ def gorros():
                 "gorro": mano, "x": {"rotation": [-gx, 0, 0], "position": [-tx, ty, tz], "scale": d["scale"][0]}, "y": {"rotation": [0, -gy, 0]}, "z": {"rotation": [0, 0, gz]}}}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
         guardar(BEDROCK / f"attachables/{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
-            "identifier": f"calvoscraft:{n}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/gorro/{n}"},
+            "identifier": f"calvoscraft:{n}", "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, "textures": {"default": f"textures/entity/gorro/{n}", "enchanted": "textures/misc/enchanted_item_glint"},
             "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {a: f"animation.calvoscraft.{n}.{a}" for a in ("puesto", "mano", "primera")},
             "scripts": {"pre_animation": ["v.puesto = c.item_slot == 'head';"],
                         "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
@@ -583,13 +583,14 @@ def ruleta():
     tintes = [tuple(int(m[i:i + 2], 16) / 255 for i in (0, 2, 4)) for m in re.findall(r'"&\w", 0x(\w{6}), \d+, \d+\)', PREMIOS)]
     letra = RES.parent / "calvomatica/textures/font"
     carpeta = BEDROCK / "textures/entity/ruleta"
-    carpeta.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(carpeta, ignore_errors=True)
+    carpeta.mkdir(parents=True)
     texturas = {"nada": "textures/entity/ruleta/nada"}
     Image.new("RGBA", (16, 16)).save(carpeta / "nada.png")
     iconos = json.loads((DATOS / "iconos_bedrock.json").read_text())
     for n, (nombre, d) in enumerate(dibujos.items()):
-        texturas[f"c{n}"] = f"textures/entity/ruleta/c{n}"
-        guardar(carpeta / f"c{n}.png", Image.open(letra / f"tarjeta_{n + 1:02d}.png").convert("RGBA"))
+        texturas[f"c{n}"] = f"textures/entity/ruleta/carta_{n:02d}"
+        guardar(carpeta / f"carta_{n:02d}.png", Image.open(letra / f"tarjeta_{n + 1:02d}.png").convert("RGBA"))
         if "icono" in d:
             # Del propio juego: aquí no se copia.
             texturas[f"i{n}"] = "textures/" + iconos[d["icono"].split("/")[1]]
@@ -600,13 +601,18 @@ def ruleta():
     for n, nombre in enumerate(dibujos):
         objeto = "white_wool" if objetos.get(nombre) == "wool" else objetos.get(nombre, "nether_star")
         texturas[f"p{n}"] = "textures/" + (gorros[f"calvoscraft:gorro_{claves[nombre]}"] if claves[nombre] else iconos[objeto])
-    for n in ("marco", "destello", "bombillas"):
-        texturas[n] = f"textures/entity/ruleta/{n}"
-        guardar(carpeta / f"{n}.png", Image.open(letra / f"{n}.png").convert("RGBA"))
-    colores = Image.new("RGBA", (16, 16), (255, 255, 255, 255))
+    # El color va en el dibujo: el material de las entidades no hace caso de «color». Primero, el de cada rareza; en las bombillas, además, los dos de siempre y el blanco.
+    for n, propios in (("marco", tintes), ("destello", tintes), ("bombillas", [*tintes, (1, 0.847, 0.29), (0.56, 0.89, 1), (1, 1, 1)])):
+        rojo, verde, azul, alfa = Image.open(letra / f"{n}.png").convert("RGBA").split()
+        for i, k in enumerate(propios):
+            texturas[f"{n}{i}"] = f"textures/entity/ruleta/{n}_{i}"
+            guardar(carpeta / f"{n}_{i}.png", Image.merge("RGBA", [v.point(lambda p, q=q: round(p * q)) for v, q in zip((rojo, verde, azul), k)] + [alfa]))
+    colores = Image.new("RGBA", (16, 16))
+    for i in (2, 3):
+        colores.paste((*(round(v * 255) for v in tintes[i]), 115), (i * 4, 8, i * 4 + 4, 12))
     capsulas = [(36, 137, 199), (241, 175, 21), (142, 33, 33), (207, 213, 214), (45, 47, 143), (241, 175, 21)]
     for i, c in enumerate(capsulas):
-        colores.paste(c, (i * 2, 0, i * 2 + 2, 2))
+        colores.paste((*c, 255), (i * 2, 0, i * 2 + 2, 2))
     guardar(carpeta / "colores.png", colores)
     texturas["colores"] = "textures/entity/ruleta/colores"
     # Con los gráficos avanzados de Bedrock no vale ignore_lighting: el brillo se dice aquí.
@@ -635,7 +641,7 @@ def ruleta():
                 "uv": {c: {"uv": [i * 2 + 0.5, 0.5], "uv_size": [1, 1]} for c in ("north", "south", "east", "west", "up", "down")}}]} for i in range(6)],
         "focos": [{"name": "f", "pivot": [0, -60, 0]}] + [{
             "name": f"f{n}_{i}", "parent": "f", "pivot": [0, 0, 0], "rotation": [0, r((i + 0.5) * 360 / n), 0],
-            "cubes": [{"origin": [-3.2, -60, -105.6], "size": [6.4, 1100, 6.4], "uv": {c: {"uv": [12, 8], "uv_size": [1, 1]} for c in ("north", "south", "east", "west")}}]} for n in (4, 6) for i in range(n)],
+            "cubes": [{"origin": [-3.2, -60, -105.6], "size": [6.4, 1100, 6.4], "uv": {c: {"uv": [x, 9], "uv_size": [1, 1]} for c in ("north", "south", "east", "west")}}]} for n, x in ((4, 9), (6, 13)) for i in range(n)],
     }
     # El eje está dentro de la cabeza, a oscuras, y una entidad se ilumina con la luz del sitio donde está: se pone encima y se dibuja más abajo.
     for q in (q for h in formas.values() for q in h):
@@ -674,7 +680,6 @@ def ruleta():
         "t.k = math.mod(v.abajo + 160, 16); " + " ".join(f"t.k == {i} ? {{ v.bajo = {nivel(f'v.c{i}')}; }};" for i in range(TARJETAS)),
         f"v.nivel = {nivel('v.premio')};",
     ]
-    tinte = lambda n, k="1": {c: f"({n} == 0 ? {tintes[0][j]:.3f} : {n} == 1 ? {tintes[1][j]:.3f} : {n} == 2 ? {tintes[2][j]:.3f} : {tintes[3][j]:.3f}) * {k}" for j, c in enumerate("rgb")}
     gana = GANA % TARJETAS
     crece = "v.nace * (1 + 0.3 * v.g + (v.e > 0.5 ? 0.04 - 0.04 * math.cos((v.e - 0.5) * 360) : 0))"
     quieto = {"scale": "v.nace"}
@@ -694,26 +699,25 @@ def ruleta():
     huesos["f"] = {"rotation": [0, P("giro"), 0], "scale": [1, "math.min(1, v.e / 0.7)", 1]}
 
     luz = {"ignore_lighting": True}
-    gris = f"(v.fase == 3 ? 0.32 : 1)"
+    hoja = lambda n, cuantas: {"arrays": {"textures": {"Array.hoja": [f"Texture.{n}{i}" for i in range(cuantas)]}}}
     pinta = {}
     for i in range(TARJETAS):
         solo_esta = [{"*": False}, {f"c{i}": True}, {f"c{i}t": True}]
-        k = "1" if i == gana else gris
-        color = {"r": k, "g": k, "b": k, "a": "1"}
+        # Al enseñar el premio, las demás se apagan.
+        apaga = {} if i == gana else {"overlay_color": {"r": 0, "g": 0, "b": 0, "a": "v.fase == 3 ? 0.68 : 0"}}
         for capa, lista in (("carta", [f"Texture.c{n}" for n in puestos]), ("icono", [f"Texture.i{n}" if f"i{n}" in texturas else "Texture.nada" for n in puestos])):
-            pinta[f"{capa}{i}"] = {"arrays": {"textures": {"Array.hoja": lista}}, "geometry": f"Geometry.{capa}s", "materials": [{"*": "Material.default"}], "textures": [f"Array.hoja[v.c{i}]"], "part_visibility": solo_esta, "color": color, **luz}
+            pinta[f"{capa}{i}"] = {"arrays": {"textures": {"Array.hoja": lista}}, "geometry": f"Geometry.{capa}s", "materials": [{"*": "Material.default"}], "textures": [f"Array.hoja[v.c{i}]"], "part_visibility": solo_esta, **apaga, **luz}
     # Las bombillas van alternas; con el premio, parpadean de su color.
-    for par, (rr, gg, bb) in enumerate(((1, 0.847, 0.29), (0.56, 0.89, 1))):
-        enciende = f"(math.mod(math.floor(v.e * 4) + {par}, 2) == 0)"
-        t3 = tinte("v.nivel")
-        pinta[f"luces{par}"] = {"geometry": "Geometry.luces", "materials": [{"*": "Material.mezcla"}], "textures": ["Texture.bombillas"], "part_visibility": [{"*": False}] + [{f"l{i}{s}": True} for i in range(par, TARJETAS, 2) for s in ("", "t")],
-                                "color": {c: f"v.fase == 3 ? ({enciende} ? {t3[c]} : 1) : {q}" for c, q in zip("rgb", (rr, gg, bb))} | {"a": "1"}, **luz}
-    pinta["marco"] = {"geometry": "Geometry.marco", "materials": [{"*": "Material.default"}], "textures": ["Texture.marco"], "color": {**tinte("v.bajo"), "a": "1"}, **luz}
+    for par in (0, 1):
+        enciende = f"math.mod(math.floor(v.e * 4) + {par}, 2) == 0"
+        pinta[f"luces{par}"] = {**hoja("bombillas", 7), "geometry": "Geometry.luces", "materials": [{"*": "Material.mezcla"}], "textures": [f"Array.hoja[v.fase == 3 ? ({enciende} ? v.nivel : 6) : {4 + par}]"],
+                                "part_visibility": [{"*": False}] + [{f"l{i}{s}": True} for i in range(par, TARJETAS, 2) for s in ("", "t")], **luz}
+    pinta["marco"] = {**hoja("marco", 4), "geometry": "Geometry.marco", "materials": [{"*": "Material.default"}], "textures": ["Array.hoja[v.bajo]"], **luz}
     pinta["premio"] = {"arrays": {"textures": {"Array.hoja": [f"Texture.p{n}" for n in puestos]}}, "geometry": "Geometry.premio", "materials": [{"*": "Material.default"}], "textures": ["Array.hoja[v.premio]"], "part_visibility": [{"*": "v.fase == 3"}], **luz}
     pinta["capsulas"] = {"geometry": "Geometry.capsulas", "materials": [{"*": "Material.default"}], "textures": ["Texture.colores"], **luz}
-    pinta["rayos"] = {"geometry": "Geometry.rayos", "materials": [{"*": "Material.mezcla"}], "textures": ["Texture.destello"], "part_visibility": [{"*": "v.fase == 3"}], "color": {**tinte("v.nivel"), "a": "1"}, **luz}
+    pinta["rayos"] = {"geometry": "Geometry.rayos", "materials": [{"*": "Material.mezcla"}], "textures": ["Array.hoja[v.nivel]"], "part_visibility": [{"*": "v.fase == 3"}], **hoja("destello", 4), **luz}
     pinta["focos"] = {"geometry": "Geometry.focos", "materials": [{"*": "Material.mezcla"}], "textures": ["Texture.colores"],
-                      "part_visibility": [{"*": False}, {"f": True}] + [{f"f{n}_*": f"v.fase == 3 && v.nivel == {q}"} for n, q in ((4, 2), (6, 3))], "color": {**tinte("v.nivel"), "a": "0.45"}, **luz}
+                      "part_visibility": [{"*": False}, {"f": True}] + [{f"f{n}_*": f"v.fase == 3 && v.nivel == {q}"} for n, q in ((4, 2), (6, 3))], **luz}
     entidad("ruleta", list(formas), texturas, pinta, materiales={"default": "entity_alphatest", "mezcla": "entity_alphablend"},
             animaciones={"gira": {"loop": True, "bones": huesos}},
             scripts={"initialize": ["v.fase = 0; v.desde = 0; v.p = 0; v.e = 0; v.g = 0; v.nace = 0; v.golpe = 0; v.bajo = 0; v.nivel = 0; v.premio = 0; v.abajo = 0;" + " ".join(f"v.c{i} = 0;" for i in range(TARJETAS))], "pre_animation": antes, "animate": ["gira"]})

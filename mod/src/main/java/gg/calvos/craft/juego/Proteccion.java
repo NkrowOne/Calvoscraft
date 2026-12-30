@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
@@ -65,6 +66,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Dentro de la muralla solo se toca lo propio y nadie hace daño a nadie. */
@@ -93,6 +96,11 @@ public final class Proteccion {
 
 	public static boolean ciudad(Entity e) {
 		return ciudad(e.level(), e.getBlockX(), e.getBlockZ());
+	}
+
+	/** Los bloques de la ciudad que abren algo nuestro. */
+	private static boolean atiende(ServerPlayer j, BlockPos pos) {
+		return j.level().dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mercado.es(pos) || BaulMorado.en(pos) != null);
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -351,6 +359,11 @@ public final class Proteccion {
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
 			if (!nivel.isClientSide() && sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
+			}
+			// Con una espada, Bedrock no dice qué bloque se toca, solo que se usa: se mira a cuál apunta.
+			if (j instanceof ServerPlayer sp && mano == InteractionHand.MAIN_HAND && Bedrock.es(sp) && sp.getItemInHand(mano).is(ItemTags.SWORDS)
+				&& sp.pick(sp.blockInteractionRange(), 1, false) instanceof BlockHitResult golpe && golpe.getType() == HitResult.Type.BLOCK && atiende(sp, golpe.getBlockPos())) {
+				return UseBlockCallback.EVENT.invoker().interact(j, nivel, mano, golpe);
 			}
 			// Cubos, barcas y huevos se colocan sin pasar por UseBlock.
 			if (nivel.isClientSide() || puede(j, nivel, j.blockPosition()) && mirando(j, nivel)) {

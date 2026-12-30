@@ -20,6 +20,7 @@ import org.geysermc.geyser.api.entity.property.type.GeyserFloatEntityProperty;
 import org.geysermc.geyser.api.entity.property.type.GeyserIntEntityProperty;
 import org.geysermc.geyser.api.entity.type.GeyserEntity;
 import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
+import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntityPropertiesEvent;
 import org.geysermc.geyser.api.extension.Extension;
@@ -49,6 +50,11 @@ public final class ExtensionGeyser implements Extension {
 		e.register(NORIA);
 		e.register(SENAL);
 		FIGURAS.values().forEach(e::register);
+	}
+
+	@Subscribe
+	public void bloques(GeyserDefineCustomBlocksEvent e) {
+		BloquesGeyser.registrar(e);
 	}
 
 	@Subscribe
