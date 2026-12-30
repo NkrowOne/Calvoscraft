@@ -76,7 +76,7 @@ public final class Presentacion {
 			Ventanas.texto("&f¡Hola, &b" + j.getGameProfile().name() + "&f! Soy Ivy, la anfitriona de la plaza.\n&fTe cuento lo imprescindible y te doy tu parcela."),
 			Novedades.apartado("chest", r != null ? "Tu primer regalo" : "Un regalo cada día", List.of(
 				r != null ? MenuIvy.lista(r) + "&f." : "Ya tienes el de hoy.",
-				"Ven a verme cada día y recibirás otro."
+				"Si me visitas todos los días, la recompensa es mejor."
 			))
 		), List.of());
 	}
