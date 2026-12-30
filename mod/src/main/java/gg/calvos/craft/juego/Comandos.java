@@ -269,7 +269,11 @@ public final class Comandos {
 	static void enviar(ServerPlayer j, CommandContext<CommandSourceStack> c) {
 		UUID id = pedido(j, c);
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
-		if (id == null || id.equals(j.getUUID())) {
+		if (id == null) {
+			return;
+		}
+		if (id.equals(j.getUUID())) {
+			j.sendSystemMessage(Texto.aviso("&fNo puedes enviarte monedas a ti. Escribe el nombre de otro jugador."));
 			return;
 		}
 		if (!Economia.veterano(j)) {
@@ -278,7 +282,7 @@ public final class Comandos {
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
 		if (hoy + n > ENVIAR_AL_DIA) {
-			j.sendSystemMessage(Texto.aviso("&fPuedes enviar hasta &e" + ENVIAR_AL_DIA + " monedas &fal día. Hoy puedes enviar &e" + (ENVIAR_AL_DIA - hoy) + " más&f."));
+			j.sendSystemMessage(Texto.aviso("&fPuedes enviar hasta &e" + ENVIAR_AL_DIA + " monedas &fal día. " + (hoy >= ENVIAR_AL_DIA ? "Hoy ya has llegado al límite." : "Hoy puedes enviar &e" + (ENVIAR_AL_DIA - hoy) + " más&f.")));
 			return;
 		}
 		int suyas = RECIBIR_AL_DIA - Parcelas.recibidoHoy(id);
