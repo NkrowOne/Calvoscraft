@@ -315,6 +315,14 @@ final class MenuColeccion extends Compras {
 			for (Apartado a : Apartado.values()) {
 				List<Pieza> l = this.piezas(a);
 				var icono = icono(a.icono, "&e" + a.nombre, a == Apartado.ESTATUAS ? "&fPremios por aportar" : "&fAhora: &e" + this.ahora(a, l), "&7Tienes " + cuenta(l));
+				if (this.tactil) {
+					Formularios.dibujo(icono, switch (a) {
+						case GORROS -> "gorro_corona";
+						case ENTRADAS -> "neon";
+						case ESTATUAS -> "calva/miniatura";
+						default -> "";
+					});
+				}
 				this.boton(this.dibujado ? 9 + 9 * a.ordinal() : 20 + a.ordinal(), this.dibujado ? 9 : 1, 1, icono, x -> {
 					this.entrar(a);
 					this.leer();
@@ -328,6 +336,9 @@ final class MenuColeccion extends Compras {
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
 			var icono = icono(p.icono(), p.letra() + (p == this.pieza ? "&l" : "") + p.nombre(), (p.suya() ? "&a" : "&e") + p.pie());
+			if (this.tactil) {
+				Formularios.dibujo(icono, p.clave());
+			}
 			this.boton(9 + i % columnas * celdas + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p));
 		}
 		if (this.grupos.size() > 1) {

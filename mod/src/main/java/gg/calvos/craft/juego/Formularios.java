@@ -99,6 +99,7 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
 		leer("/calvoscraft/iconos_gorros.json", IMAGENES);
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
+		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		IMAGENES.put("player_head", "ui/icon_steve");
 		for (String mod : List.of("tsadecorations", "polydecorations")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
@@ -254,6 +255,15 @@ public final class Formularios {
 
 	private static List<Component> notas(ItemStack i) {
 		return i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+	}
+
+	/** Le pone al icono de un botón el dibujo de esa pieza, si lo tiene. Solo para los menús táctiles. */
+	static ItemStack dibujo(ItemStack i, String clave) {
+		Identifier modelo = Identifier.fromNamespaceAndPath(CalvosCraft.ID, clave);
+		if (IMAGENES.containsKey(modelo.toString())) {
+			i.set(DataComponents.ITEM_MODEL, modelo);
+		}
+		return i;
 	}
 
 	static String imagen(ItemStack i) {

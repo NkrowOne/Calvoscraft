@@ -241,7 +241,8 @@ final class MenuMonedas extends Compras {
 				String[] que = {"Dobla el espacio de tu baúl", "Cambia la entrada de tus parcelas", "Un título junto a tu nombre en el chat", "Aporta monedas a la obra de la ciudad"};
 				for (int i = 0; i < 4; i++) {
 					Pantalla p = Pantalla.values()[i + 1];
-					this.linea(i, icono(iconos[i], "&e" + p.nombre, "&7" + que[i], "&fAhora: &e" + this.estado(p)), x -> this.ir(p));
+					var icono = icono(iconos[i], "&e" + p.nombre, "&7" + que[i], "&fAhora: &e" + this.estado(p));
+					this.linea(i, this.tactil ? Formularios.dibujo(icono, new String[] {"", "neon", "", "calva/miniatura"}[i]) : icono, x -> this.ir(p));
 				}
 				this.boton(45, 9, 1, icono(Items.BOOK, "&aCómo conseguir monedas"), x -> this.irse(Ventanas::ganar));
 				return;

@@ -492,6 +492,15 @@ def avioneta():
 EQUIVALENCIAS = RAIZ / "servidor/config/Geyser-Fabric/custom_mappings/gorros.json"
 
 
+def miniatura(forma, dibujo, medio, grande, lado):
+    """El icono de un modelo, centrado y sin fondo."""
+    icono = ver_bedrock.pinta(ver_bedrock.quads(forma, dibujo), (256, 256), medio, 200 / grande, 25, 22, None)
+    icono = icono.crop(icono.getbbox())
+    lienzo = Image.new("RGBA", (max(icono.size),) * 2)
+    lienzo.paste(icono, ((lienzo.width - icono.width) // 2, (lienzo.height - icono.height) // 2))
+    return lienzo.resize((lado, lado), Image.Resampling.LANCZOS)
+
+
 def gorros():
     """Los premios que se llevan en la cabeza: en Java son un papel con otro modelo, y Geyser lo cambia por un objeto propio según ese modelo."""
     modelos = sorted(q.stem for q in (RES / "models/item").glob("gorro_*.json"))
@@ -534,12 +543,7 @@ def gorros():
             "scripts": {"pre_animation": ["v.puesto = c.item_slot == 'head';"],
                         "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
             "render_controllers": ["controller.render.item_default"]}}})
-        caras = ver_bedrock.quads(forma, dibujo)
-        icono = ver_bedrock.pinta(caras, (256, 256), medio, 200 / grande, 25, 22, None)
-        icono = icono.crop(icono.getbbox())
-        lienzo = Image.new("RGBA", (max(icono.size),) * 2)
-        lienzo.paste(icono, ((lienzo.width - icono.width) // 2, (lienzo.height - icono.height) // 2))
-        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", lienzo.resize((64, 64), Image.Resampling.LANCZOS))
+        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
         iconos[f"calvoscraft_{n}"] = {"textures": f"textures/items/calvoscraft/{n}"}
         definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
                              "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "head"}}})
@@ -560,7 +564,7 @@ def obras():
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
-    iguales, dibujos = {}, {}
+    iguales, dibujos, iconos = {}, {}, {}
     for m, escala in modelos:
         n, atlas = m.replace("/", "_"), Atlas()
         if m == "baul":
@@ -583,6 +587,14 @@ def obras():
         if d == n:
             guardar(BEDROCK / f"textures/entity/obra/{n}.png", imagen)
         lista.append((n, f, d))
+        # Para los botones de «Mi perfil»: la clave es la de cada pieza en Coleccion.java.
+        clave = m.split("/")[1] if m.startswith("entrada/") else {
+            "monumento/calva5": "calva/miniatura", "monumento/kraken5": "kraken/miniatura", "obra/pedestal": "calva/figura", "obra/kraken_pedestal": "kraken/figura"}.get(m)
+        if clave:
+            menor, mayor = ([g(c["origin"][i] + (c["size"][i] if g is max else 0) for c in todos) for i in range(3)] for g in (min, max))
+            guardar(BEDROCK / f"textures/calvoscraft/{n}.png", miniatura(forma, imagen, [(p + q) / 2 for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor)), 96))
+            iconos[f"calvoscraft:{clave}"] = f"calvoscraft/{n}"
+    guardar(DATOS / "iconos_obras.json", iconos)
     guardar(BEDROCK / "models/entity/obra.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
     cual = P("cual")
     entidad("obra", list(dict.fromkeys(f for _, f, _ in lista)), list(dict.fromkeys(d for *_, d in lista)), {"todo": {
