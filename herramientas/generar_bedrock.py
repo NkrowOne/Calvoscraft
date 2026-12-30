@@ -146,6 +146,22 @@ def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None
         guardar(BEDROCK / f"animations/{nombre}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{nombre}.{a}": q for a, q in animaciones.items()}})
 
 
+def fotogramas(entidad, clave, tira, alto, tics):
+    """
+    Los fotogramas de una tira, cada uno en su archivo, y lo que tiene que llevar el pintor para irlos pasando.
+    La otra manera, «uv_anim», no hace nada con los materiales de serie: el juego dibuja la tira entera, aplastada.
+    """
+    n = tira.height // alto
+    for viejo in (BEDROCK / f"textures/entity/{entidad}").glob(f"{clave}*.png"):
+        if re.fullmatch(rf"{clave}(_\d+)?", viejo.stem):
+            viejo.unlink()
+    for i in range(n):
+        guardar(BEDROCK / f"textures/entity/{entidad}/{clave}_{i}.png", tira.crop((0, i * alto, tira.width, (i + 1) * alto)))
+    lista = f"Array.{clave}"
+    return {f"{clave}_{i}": f"textures/entity/{entidad}/{clave}_{i}" for i in range(n)}, {
+        "arrays": {"textures": {lista: [f"Texture.{clave}_{i}" for i in range(n)]}}, "textures": [f"{lista}[math.mod(math.floor(q.life_time * {20 / tics:g}), {n})]"]}
+
+
 def solo(*capas):
     """Que ese pintor dibuje nada más que los huesos de esas capas."""
     return [{"*": False}] + [{c: True} for c in capas]
@@ -368,18 +384,18 @@ def zona():
         "fijo": {"geometry": "Geometry.muebles", "materials": [{"*": "Material.default"}], "textures": ["Texture.muebles"], "part_visibility": solo("*_fijo")},
         "luz": {"geometry": "Geometry.muebles", "materials": [{"*": "Material.default"}], "textures": ["Texture.muebles"], "part_visibility": solo("*_luz"), **brillo()},
     }
+    dibujos = {"muebles": "textures/entity/zona_ivy/muebles"}
     for clave, (im, alto, orden, tics) in animadas.items():
         assert orden == list(range(len(orden)))
-        n = im.height // alto
-        guardar(BEDROCK / f"textures/entity/zona_ivy/{clave}.png", im)
+        suyos, pasa = fotogramas("zona_ivy", clave, im, alto, tics)
+        dibujos |= suyos
         # La misma forma, con las medidas de un fotograma.
         formas.append(geometria(f"zona_ivy.{clave}", im.width, alto, [huesos[0]] + [q for q in huesos if q["name"].endswith("_" + clave)], ve))
-        pinta[clave] = {"geometry": f"Geometry.{clave}", "materials": [{"*": "Material.default"}], "textures": [f"Texture.{clave}"], **(brillo() if clave != "aire" else {}),
-                        "uv_anim": {"offset": [0, f"math.mod(math.floor(q.life_time * {20 / tics:g}), {n}) / {n}"], "scale": [1, f"1 / {n}"]}}
+        pinta[clave] = {"geometry": f"Geometry.{clave}", "materials": [{"*": "Material.default"}], **pasa, **(brillo() if clave != "aire" else {})}
     # Cada animada tiene su forma; de la común se quitan.
     formas[0]["bones"] = [q for q in huesos if q["name"].rsplit("_", 1)[-1] in ("todo", "fijo", "luz")]
     guardar(BEDROCK / "models/entity/zona_ivy.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
-    entidad("zona_ivy", ["muebles", *animadas], ["muebles", *animadas], pinta, animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
+    entidad("zona_ivy", ["muebles", *animadas], dibujos, pinta, animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
 
 
 # --- Los rótulos ------------------------------------------------------------------------------------------------

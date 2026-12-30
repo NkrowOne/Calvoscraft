@@ -10,8 +10,13 @@ import sys
 import zipfile
 from pathlib import Path
 
+from comprobar_bedrock import fallos
+
 origen, salida = Path(sys.argv[1]), Path(sys.argv[2])
 archivos = {f.relative_to(origen).as_posix(): f.read_bytes() for f in sorted(origen.rglob("*")) if f.is_file()}
+malos = fallos(archivos)
+if malos:
+    sys.exit("Hay dibujos que en Bedrock saldrían aplastados:\n" + "\n".join(malos))
 huella = hashlib.sha256()
 for nombre, datos in archivos.items():
     huella.update(nombre.encode() + b"\0" + hashlib.sha256(datos).digest())
