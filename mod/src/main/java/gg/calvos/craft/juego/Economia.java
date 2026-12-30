@@ -19,8 +19,10 @@ public final class Economia {
 	static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
 	private static final int SEMANA = 7;
 	private static final int MES = 30;
-	private static final int DE_SEMANA = 300;
-	private static final int DEL_MES = 1500;
+	private static final int DE_SEMANA = 200;
+	private static final int DEL_MES = 500;
+	/** Lo que se suma al primer regalo, para que quien empieza pueda pagarse el kit básico de la armería. */
+	private static final int ESTRENO = 50;
 	/** Sin hacer nada durante este tiempo, el que pasa conectado deja de contar. */
 	private static final long AUSENTE = 2 * 60 * 1000;
 	private static final int MINUTO = 1200;
@@ -86,14 +88,14 @@ public final class Economia {
 	}
 
 	/** El de un día de la racha que se cobra en esa fecha: tras terminar una obra, es doble. */
-	static Regalo regalo(int dia, long fecha) {
-		Regalo r = regalo(dia);
+	static Regalo regalo(UUID id, int dia, long fecha) {
+		Regalo r = regalo(dia, dia == 1 && Parcelas.cuenta(id).mejorRacha <= 1);
 		return !Monumento.fiesta(fecha) ? r : new Regalo(r.monedas * 2, r.fichas * 2, r.objetos.stream().map(i -> i.copyWithCount(i.getCount() * 2)).toList());
 	}
 
-	private static Regalo regalo(int dia) {
+	private static Regalo regalo(int dia, boolean estreno) {
 		int enSemana = (dia - 1) % SEMANA + 1;
-		int monedas = 100 + 25 * (Math.min(dia, SEMANA) - 1);
+		int monedas = 50 + 10 * (Math.min(dia, SEMANA) - 1) + (estreno ? ESTRENO : 0);
 		int fichas = 0;
 		List<ItemStack> l = new ArrayList<>();
 		switch (enSemana) {
@@ -134,7 +136,7 @@ public final class Economia {
 		int dia = diaDeRacha(id);
 		boolean doble = Monumento.fiesta(hoy());
 		int veces = doble ? 2 : 1;
-		Regalo r = regalo(dia, hoy());
+		Regalo r = regalo(id, dia, hoy());
 		Parcelas.cambiar(id, c -> {
 			c.dia = hoy();
 			c.racha = dia;
