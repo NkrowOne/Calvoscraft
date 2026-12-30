@@ -414,7 +414,7 @@ public final class Bases {
 			return "Ya tienes todos los que puedes.".replace("todos los", atril ? "todos los" : "todas las");
 		}
 		if (!atril && d.atriles == 0) {
-			return "Antes pide tu atril gratis.";
+			return "Antes pide tu Centinela gratis.";
 		}
 		int precio = precio(id, cual), faltan = precio - Parcelas.cuenta(id).monedas;
 		if (precio > visto) {
@@ -425,7 +425,7 @@ public final class Bases {
 		}
 		anotar(id, cual, precio);
 		guardar();
-		j.sendSystemMessage(Texto.aviso((atril ? "&aYa tienes tu atril con escudo. " : "&aYa tienes tu torreta. ") + "&fPara colocar" + cual.lo() + (atril ? ", ve al sitio de tu base y escribe &e/base" : ", entra en tu base y escribe &e/base")));
+		j.sendSystemMessage(Texto.aviso((atril ? "&aYa tienes tu Centinela. " : "&aYa tienes tu torreta. ") + "&fPara colocar" + cual.lo() + (atril ? ", ve al sitio de tu base y escribe &e/base" : ", entra en tu base y escribe &e/base")));
 		return precio == 0 ? "Este corre de mi cuenta." : "Compra realizada: -" + precio + ".";
 	}
 
@@ -454,7 +454,7 @@ public final class Bases {
 			return null;
 		}
 		if (atril && d.atriles >= SITIOS) {
-			return "&fYa tienes &e" + SITIOS + " bases protegidas&f. Retira el atril de una para mover la protección";
+			return "&fYa tienes &e" + SITIOS + " bases protegidas&f. Retira el Centinela de una para mover la protección";
 		}
 		int faltan = precio(id, cual) - Parcelas.cuenta(id).monedas;
 		return faltan > 0 ? "&fTe faltan &e" + Texto.numero(faltan) + (faltan == 1 ? " moneda" : " monedas") : null;
@@ -637,7 +637,7 @@ public final class Bases {
 			CalvosCraft.LOG.info("La base de {} en {} deja de estar protegida: 30 días sin entrar", Parcelas.nombre(b.dueno), b.sitio().toShortString());
 			String donde = b.x + ", " + b.z;
 			retirar(s.overworld(), b);
-			Parcelas.cambiar(b.dueno, c -> c.avisos.add("&fTu base de &e" + donde + " &fya no está protegida, porque has pasado 30 días sin entrar. El atril y las torretas están guardados en &e/base"));
+			Parcelas.cambiar(b.dueno, c -> c.avisos.add("&fTu base de &e" + donde + " &fya no está protegida, porque has pasado 30 días sin entrar. El Centinela y las torretas están guardados en &e/base"));
 		}
 	}
 }

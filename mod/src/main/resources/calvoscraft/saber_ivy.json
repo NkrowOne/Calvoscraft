@@ -531,11 +531,11 @@
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
- "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con \"/base\": el primer atril con escudo es gratis."},
+ "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con \"/base\": el primer Centinela es gratis."},
 
 {"id": "proteger_base", "tema": "proteger tu base",
- "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
- "respuesta": "Escribe \"/base\" en el sitio de tu base y coloca un atril con escudo. Protege 48 × 48 bloques: solo tú y tus amigos podréis construir y abrir cofres. El primero es gratis y los siguientes, hasta tres, cuestan 1000 monedas."},
+ "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "qué es el centinela", "cómo consigo un centinela", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
+ "respuesta": "Escribe \"/base\" en el sitio de tu base y coloca un Centinela, el escudo que la protege. Cubre 48 × 48 bloques: solo tú y tus amigos podréis construir y abrir cofres. El primero es gratis y los siguientes, hasta tres, cuestan 1000 monedas."},
 
 {"id": "torretas", "tema": "las torretas",
  "preguntas": ["cómo pongo una torreta", "para qué sirven las torretas", "la torreta no dispara", "cargar flechas en la torreta", "cuánto cuesta una torreta", "defender mi base con torretas", "la torreta dispara a mis amigos", "cuántas torretas puedo poner", "cambiar a quién dispara la torreta", "que la torreta no dispare a jugadores", "apagar la torreta", "mover una torreta"],

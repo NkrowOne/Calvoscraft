@@ -28,7 +28,7 @@ final class Titulos {
 			case MenuConcurso.TITULO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
 			case "Gestos" -> "gestos";
-			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "¿Retirar el atril?", "Piratear" -> "base";
+			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "Mis torretas", "¿Retirar el Centinela?", "Piratear" -> "base";
 			case "Clasificación" -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";

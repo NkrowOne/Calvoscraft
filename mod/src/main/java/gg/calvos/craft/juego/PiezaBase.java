@@ -52,6 +52,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -81,7 +82,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 
 		String el() {
-			return this == ATRIL ? "el atril" : "la torreta";
+			return this == ATRIL ? "el Centinela" : "la torreta";
 		}
 
 		String lo() {
@@ -121,6 +122,8 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static final Map<UUID, Integer> ULTIMO = new HashMap<>();
 	/** Las ballestas que hay a la vista, para girarlas. */
 	private static final Map<BlockPos, ItemDisplayElement> BALLESTAS = new HashMap<>();
+	/** Y los atriles, para apagar su escudo cuando los piratean. */
+	private static final Map<BlockPos, ItemDisplayElement> ATRILES = new HashMap<>();
 	/** Las figuras de los de Bedrock, que no ven los modelos de Java. */
 	private static final Map<BlockPos, FigurasBedrock.Ancla> EN_BEDROCK = new HashMap<>();
 
@@ -192,11 +195,13 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		boolean atril = estado.getValue(CUAL) == Cual.ATRIL;
 		ElementHolder h = new ElementHolder();
-		ItemDisplayElement e = new ItemDisplayElement(modelo(atril ? "atril" : "torreta", atril ? "Atril con escudo" : "Torreta"));
+		ItemDisplayElement e = new ItemDisplayElement(atril ? atril(pos) : modelo("torreta", "Torreta"));
 		e.setOffset(new Vec3(0, -0.5, 0));
 		e.setLeftRotation(Axis.YP.rotationDegrees(-estado.getValue(MIRA).toYRot()));
 		h.addElement(e);
-		if (!atril) {
+		if (atril) {
+			ATRILES.put(pos.immutable(), e);
+		} else {
 			ItemDisplayElement ballesta = new ItemDisplayElement(modelo("ballesta", "Torreta"));
 			ballesta.setOffset(new Vec3(0, EJE - 0.5, 0));
 			ballesta.setLeftRotation(giro(estado.getValue(MIRA).toYRot(), 0));
@@ -209,7 +214,63 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 
 	@Override
 	public boolean tickElementHolder(ServerLevel nivel, BlockPos pos, BlockState estado) {
-		return estado.getValue(CUAL) == Cual.TORRETA;
+		return true;
+	}
+
+	private static boolean pirateado(BlockPos p) {
+		return Bases.pieza(p) instanceof Bases.Base b && Pirateo.abierta(b);
+	}
+
+	private static ItemStack atril(BlockPos p) {
+		return modelo(pirateado(p) ? "atril_roto" : "atril", "Centinela");
+	}
+
+	/** Al empezar o terminar un asalto: enciende o apaga el escudo. */
+	static void repasar(ServerLevel nivel, Bases.Base b) {
+		BlockPos p = b.sitio();
+		ItemDisplayElement e = ATRILES.get(p);
+		if (e != null) {
+			e.setItem(atril(p));
+		}
+		FigurasBedrock.Ancla a = EN_BEDROCK.get(p);
+		if (a != null) {
+			a.con("cual", FigurasBedrock.obra("base/" + (pirateado(p) ? "atril_roto" : "atril")));
+		}
+		Vec3 v = escudo(b);
+		if (pirateado(p)) {
+			nivel.sendParticles(ParticleTypes.LARGE_SMOKE, v.x, v.y, v.z, 40, 0.3, 0.4, 0.3, 0.03);
+			nivel.sendParticles(ParticleTypes.ELECTRIC_SPARK, v.x, v.y, v.z, 30, 0.3, 0.4, 0.3, 0.5);
+			nivel.playSound(null, p, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1, 0.8F);
+			nivel.playSound(null, p, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.7F, 0.8F);
+		} else {
+			nivel.sendParticles(ParticleTypes.WAX_ON, v.x, v.y, v.z, 14, 0.4, 0.5, 0.4, 0);
+			nivel.playSound(null, p, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1.1F);
+		}
+	}
+
+	/** El centro del escudo. */
+	private static Vec3 escudo(Bases.Base b) {
+		return Vec3.atBottomCenterOf(b.sitio()).add(b.mira.getStepX() * 0.15, 1, b.mira.getStepZ() * 0.15);
+	}
+
+	/** Mientras lo piratean, chispas. */
+	static void chispas(ServerLevel nivel, Bases.Base b) {
+		Vec3 v = escudo(b);
+		nivel.sendParticles(ParticleTypes.ELECTRIC_SPARK, v.x, v.y, v.z, 6, 0.25, 0.35, 0.25, 0.3);
+		nivel.sendParticles(ParticleTypes.SMOKE, v.x, v.y, v.z, 2, 0.2, 0.3, 0.2, 0.01);
+	}
+
+	/** Pirateado, echa humo, y otra columna sale por encima del tejado para que se vea desde fuera de la casa. */
+	static void humo(ServerLevel nivel, Bases.Base b) {
+		Vec3 v = escudo(b);
+		nivel.sendParticles(ParticleTypes.LARGE_SMOKE, v.x, v.y, v.z, 4, 0.2, 0.25, 0.2, 0.01);
+		nivel.sendParticles(ParticleTypes.ELECTRIC_SPARK, v.x, v.y, v.z, 2, 0.25, 0.3, 0.25, 0.3);
+		BlockPos p = b.sitio();
+		double tejado = Math.max(p.getY() + 1.5, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()) + 0.2);
+		for (int i = 0; i < 5; i++) {
+			// Con cantidad 0, el desplazamiento es la velocidad: sube recto. A distintas alturas, para que la columna no salga a golpes.
+			nivel.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, v.x + nivel.getRandom().nextDouble() * 0.8 - 0.4, tejado + i * 0.2, v.z + nivel.getRandom().nextDouble() * 0.8 - 0.4, 0, 0, 0.09, 0, 1);
+		}
 	}
 
 	private static Quaternionf giro(float rumbo, float cabeceo) {
@@ -252,7 +313,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			poner(nivel, p, cual, mira);
 		}
 		Vec3 suelo = Vec3.atBottomCenterOf(p);
-		figura(nivel, p, suelo, cual.clave, mira);
+		figura(nivel, p, suelo, pirateado(p) ? "atril_roto" : cual.clave, mira);
 		if (cual == Cual.TORRETA) {
 			figura(nivel, p.above(), suelo.add(0, EJE, 0), "ballesta", mira);
 		}
@@ -267,6 +328,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** Si su zona no está cargada, desaparece cuando alguien se acerque. */
 	static void borrar(ServerLevel nivel, BlockPos pos) {
 		BALLESTAS.remove(pos);
+		ATRILES.remove(pos);
 		sinFigura(pos);
 		sinFigura(pos.above());
 		if (!nivel.isLoaded(pos)) {
@@ -360,6 +422,10 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (t % 20 == 0) {
 			for (Bases.Base b : Bases.todas()) {
 				reponer(nivel, b.sitio(), Cual.ATRIL, b.mira);
+				if (t % 40 == 0 && nivel.isPositionEntityTicking(b.sitio()) && !Pirateo.abierta(b)) {
+					Vec3 v = escudo(b); // Un destello: solo se ve de cerca, para no delatar dónde está.
+					nivel.sendParticles(ParticleTypes.WAX_OFF, v.x, v.y, v.z, 1, 0.3, 0.35, 0.3, 0);
+				}
 				b.torretas.forEach(x -> reponer(nivel, x.sitio(), Cual.TORRETA, x.mira));
 			}
 			EN_BEDROCK.values().removeIf(Entity::isRemoved);
@@ -501,7 +567,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		} else if (Bases.permite(b, j)) {
 			j.sendSystemMessage(Texto.de("&fBase de &6" + Parcelas.nombre(b.dueno) + " &7· &fHaz clic con flechas en la mano para cargar sus torretas"), true);
 		} else if (Proteccion.libre(j)) {
-			j.sendSystemMessage(Texto.aviso("&fBase de &6" + Parcelas.nombre(b.dueno) + "&f. ").append(Texto.boton("&c[Retirar la protección]", "/base anular", "&7Elimina el atril y las torretas de esta base. Su dueño los conserva guardados")));
+			j.sendSystemMessage(Texto.aviso("&fBase de &6" + Parcelas.nombre(b.dueno) + "&f. ").append(Texto.boton("&c[Retirar la protección]", "/base anular", "&7Elimina el Centinela y las torretas de esta base. Su dueño los conserva guardados")));
 		} else {
 			Pirateo.menu(j, b);
 		}
@@ -526,7 +592,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		nivel.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 14, 0.5, 0.7, 0.5, 0);
 		if (cual == Cual.ATRIL) {
 			verBorde(j, Bases.en(nivel, p.getX(), p.getZ()));
-			j.sendSystemMessage(Texto.aviso("&aBase protegida. &fSolo tú y tus amigos podéis construir, romper y abrir cofres hasta la línea azul. Haz clic en el atril para añadir torretas. ").append(Texto.boton("&a[Ver amigos]", "/amigos", "&7Tus amigos pueden construir aquí y abrir tus cofres")));
+			j.sendSystemMessage(Texto.aviso("&aBase protegida. &fSolo tú y tus amigos podéis construir, romper y abrir cofres hasta la línea azul. Haz clic en el Centinela para añadir torretas. ").append(Texto.boton("&a[Ver amigos]", "/amigos", "&7Tus amigos pueden construir aquí y abrir tus cofres")));
 		} else {
 			boolean sinFlechas = Bases.de(j.getUUID()).flechas == 0;
 			j.sendSystemMessage(Texto.aviso("&aTorreta colocada. " + (sinFlechas ? "&fHaz clic en ella con flechas en la mano para cargarla" : "&fUsará tus flechas guardadas") + ". Haz clic para cambiar a quién dispara"));

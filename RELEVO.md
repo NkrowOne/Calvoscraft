@@ -85,13 +85,14 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Las parcelas de antes del modo creativo se convierten solas la primera vez que entra su dueño: lo que había en los cofres pasa a su baúl y los bloques se quedan (`Mudanza.java`).
 - Quien se desconecta en parcela ajena vuelve ahí mismo; como no puede tocar nada, no pasa nada.
 
-**Bases protegidas** (`/base`; decisiones del dueño: atril con escudo, el primero gratis en la Armería y los demás a 1000 monedas; torretas a 400; asalto con botín limitado; cada torreta cambia a quién dispara con clic derecho)
+**Bases protegidas** (`/base`; decisiones del dueño: atril con escudo, que en el juego se llama «Centinela», el primero gratis en la Armería y los demás a 1000 monedas; torretas a 400; asalto con botín limitado; cada torreta cambia a quién dispara con clic derecho)
 - El atril protege su chunk y los ocho que lo rodean, de arriba abajo. Hasta 3 por jugador y 4 torretas en cada base. No son objetos: se guardan en la cuenta, y al retirarlos se recolocan gratis.
 - Construyen y abren cofres el dueño y sus amigos (los mismos de `/amigos`). Quien pasa de visita puede comer, combatir, usar sus mascotas y su barca y recoger su tumba. Dentro no explota nada, tampoco lo del dueño.
 - Lejos de la ciudad, de otras bases, de las construcciones del mundo que asoman y de donde haya construido otro. Las enterradas siguen abiertas a todos.
 - Las torretas gastan las flechas que carga el dueño, avisan 3 segundos antes de disparar a un jugador y lo que vencen no da botín ni experiencia. Agacharse y hacer clic en una abre su menú.
 - El asalto exige un aparato (300 monedas), que el dueño esté conectado y que haya pasado una semana desde su primer atril; una vez al día por base. Tres series de colores en un minuto y 3 minutos para llevarse 5 pilas.
 - Tras 30 días sin entrar, la base deja de estar protegida; el atril y las torretas quedan guardados.
+- La prueba y el botín son cofres dibujados (`herramientas/generar_menu_pirateo.py`, `Pirateo.Aparato` y `Pirateo.Saqueo`); en Bedrock o sin los gráficos, las ventanas de siempre. El escudo activo brilla (`luz` en `generar_atril.py`); pirateado usa `atril_roto`, y `PiezaBase.humo` saca además una columna sobre el tejado.
 
 **Comandos**
 - Un jugador solo ve y solo puede usar los comandos que le sirven, tanto los nuestros como los de Minecraft y los de los mods (de 94 a 33). Los demás contestan que ese comando no existe o no está disponible y remiten a `/ayuda` y a Ivy. Los administradores conservan todos.

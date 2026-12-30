@@ -9,6 +9,7 @@ import static gg.calvos.craft.juego.Ventanas.principal;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Ventanas.Cifra;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
@@ -33,9 +35,13 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
@@ -44,7 +50,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Piratear la protección de una base: una prueba de memoria con colores, dentro de ella y con su dueño conectado y avisado. Quien la supera puede abrir puertas y llevarse unas pocas pilas de los cofres durante unos minutos.
+ * Piratear el Centinela de una base: una prueba de memoria con colores, dentro de ella y con su dueño conectado y avisado. Quien la supera puede abrir puertas y llevarse unas pocas pilas de los cofres durante unos minutos.
  * El botín nunca sale por el cofre de verdad, sino por {@link Saqueo}, que lo cuenta.
  */
 public final class Pirateo {
@@ -106,7 +112,7 @@ public final class Pirateo {
 		if (!abierta(b) && PRUEBAS.values().stream().noneMatch(p -> p.base == b)) {
 			return false;
 		}
-		j.sendSystemMessage(Texto.aviso("&cEstán pirateando esta base. &fEspera a que termine el asalto"));
+		j.sendSystemMessage(Texto.aviso("&cEstán pirateando este Centinela. &fEspera a que termine el asalto"));
 		return true;
 	}
 
@@ -119,7 +125,7 @@ public final class Pirateo {
 	private static String pega(ServerPlayer j, Bases.Base b) {
 		long hoy = System.currentTimeMillis();
 		if (ASALTOS.containsKey(b) || PRUEBAS.values().stream().anyMatch(p -> p.base == b)) {
-			return "Otro jugador ya está pirateando esta base.";
+			return "Otro jugador ya está pirateando este Centinela.";
 		}
 		if (CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno) == null) {
 			return "Solo puedes piratear una base cuando su dueño está conectado.";
@@ -147,13 +153,13 @@ public final class Pirateo {
 		String pega = pega(j, b);
 		List<ActionButton> botones = new ArrayList<>();
 		if (pega == null && lleva > 0) {
-			botones.add(principal(boton("redstone_torch", "&c&lPiratear la protección", "&7Gastas un aparato y su dueño recibe un aviso", 220, orden("/base piratear"))));
+			botones.add(principal(boton("redstone_torch", "&c&lPiratear el Centinela", "&7Gastas un aparato y su dueño recibe un aviso", 220, orden("/base piratear"))));
 		}
 		abrir(
 			j, "&lBase de " + Parcelas.nombre(b.dueno), true, DialogAction.CLOSE,
 			List.of(cifras(new Cifra("Aparatos pirata", String.valueOf(lleva))), texto(
 				pega != null ? "&f" + pega
-					: lleva == 0 ? "&fPara piratear su protección necesitas un aparato pirata. Cuesta &e" + PRECIO + " monedas &fen la armería de la ciudad."
+					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e" + PRECIO + " monedas &fen la armería de la ciudad."
 					: "&fRepite tres series de colores en un minuto. Si aciertas, tendrás 3 minutos para llevarte hasta " + BOTIN + " pilas de sus cofres."
 			)),
 			List.of(), botones, boton("Cerrar", null, 100, null), 1
@@ -174,7 +180,7 @@ public final class Pirateo {
 		p.base = b;
 		p.hasta = ahora() + PRUEBA;
 		PRUEBAS.put(j.getUUID(), p);
-		avisar(b, "&c&l¡Están pirateando tu base! &e" + j.getGameProfile().name() + " &festá en &e" + j.getBlockX() + ", " + j.getBlockZ(), SoundEvents.BELL_BLOCK);
+		avisar(b, "&c&l¡Están pirateando tu Centinela! &e" + j.getGameProfile().name() + " &festá en &e" + j.getBlockX() + ", " + j.getBlockZ(), SoundEvents.BELL_BLOCK);
 		ronda(j, p);
 	}
 
@@ -182,7 +188,9 @@ public final class Pirateo {
 		p.serie.clear();
 		p.van = 0;
 		for (int i = 0; i < RONDAS[p.ronda]; i++) {
-			p.serie.add(Color.values()[j.getRandom().nextInt(Color.values().length)]);
+			// Nunca el mismo dos veces seguidas: una serie de tres iguales no es ninguna prueba.
+			int salto = i == 0 ? j.getRandom().nextInt(4) : p.serie.getLast().ordinal() + 1 + j.getRandom().nextInt(3);
+			p.serie.add(Color.values()[salto % 4]);
 		}
 		p.mira = ahora() + MIRAR * (p.serie.size() + 1);
 		ensenar(j, p);
@@ -192,7 +200,23 @@ public final class Pirateo {
 		return Math.max(0, (p.hasta - ahora() + 19) / 20) + " s";
 	}
 
+	/** Con los gráficos del servidor, el aparato dibujado. @return si lo ha abierto */
+	private static boolean dibujar(ServerPlayer j, Prueba p) {
+		if (Formularios.usa(j) || !PaqueteRecursos.tiene(j)) {
+			return false;
+		}
+		if (j.containerMenu instanceof Aparato a && a.prueba == p) {
+			a.contestar("");
+		} else {
+			Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Aparato(id, inventario, j, p), Aparato.dibujo(p)));
+		}
+		return true;
+	}
+
 	private static void ensenar(ServerPlayer j, Prueba p) {
+		if (dibujar(j, p)) {
+			return;
+		}
 		abrir(
 			j, "&lPiratear", true, DialogAction.NONE,
 			List.of(cifras(new Cifra("Ronda", (p.ronda + 1) + " de " + RONDAS.length), new Cifra("Tiempo", quedan(p))), texto("&fMemoriza esta serie:\n\n" + p.serie.stream().map(Color::pinta).collect(Collectors.joining("&7  →  ")))),
@@ -202,6 +226,9 @@ public final class Pirateo {
 
 	private static void repetir(ServerPlayer j, Prueba p) {
 		p.mira = 0;
+		if (dibujar(j, p)) {
+			return;
+		}
 		List<ActionButton> botones = new ArrayList<>();
 		for (Color c : Color.values()) {
 			botones.add(boton(c.icono, c.pinta(), null, 110, orden("/base color " + (c.ordinal() + 1))));
@@ -249,9 +276,10 @@ public final class Pirateo {
 			a.pirata = j.getUUID();
 			a.hasta = ahora() + ASALTO;
 			ASALTOS.put(p.base, a);
+			PiezaBase.repasar(j.level(), p.base);
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 1);
-			j.sendSystemMessage(Texto.aviso("&aProtección pirateada. &fTienes 3 minutos para abrir sus cofres y llevarte hasta &e" + BOTIN + " pilas"));
-			avisar(p.base, "&c&l¡Han abierto tu base! &e" + j.getGameProfile().name() + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas", SoundEvents.BELL_BLOCK);
+			j.sendSystemMessage(Texto.aviso("&aCentinela pirateado. &fTienes 3 minutos para abrir sus cofres y llevarte hasta &e" + BOTIN + " pilas"));
+			avisar(p.base, "&c&l¡Han pirateado tu Centinela! &e" + j.getGameProfile().name() + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas", SoundEvents.BELL_BLOCK);
 		}
 	}
 
@@ -266,7 +294,9 @@ public final class Pirateo {
 	}
 
 	private static void cerrar(ServerPlayer j) {
-		if (!Formularios.usa(j)) {
+		if (j.containerMenu instanceof Aparato) {
+			j.closeContainer();
+		} else if (!Formularios.usa(j)) {
 			j.connection.send(net.minecraft.network.protocol.common.ClientboundClearDialogPacket.INSTANCE);
 		}
 	}
@@ -301,11 +331,15 @@ public final class Pirateo {
 				fallar(j, "&cSe ha acabado el tiempo. &fHas perdido el aparato");
 			} else if (p.mira > 0 && t > p.mira && !Formularios.usa(j)) {
 				repetir(j, p);
+			} else if (t % 20 == 0 && j.containerMenu instanceof Aparato a) {
+				a.contestar(""); // El reloj
 			}
 		}
+		PRUEBAS.values().forEach(p -> PiezaBase.chispas(s.overworld(), p.base));
 		for (Iterator<Map.Entry<Bases.Base, Asalto>> it = ASALTOS.entrySet().iterator(); it.hasNext();) {
 			var e = it.next();
 			Asalto a = e.getValue();
+			PiezaBase.humo(s.overworld(), e.getKey());
 			ServerPlayer j = s.getPlayerList().getPlayer(a.pirata);
 			if (j != null && j.isAlive() && t <= a.hasta && a.quedan > 0) {
 				if (t % 40 == 0) {
@@ -314,6 +348,7 @@ public final class Pirateo {
 				continue;
 			}
 			it.remove();
+			PiezaBase.repasar(s.overworld(), e.getKey());
 			if (j != null) {
 				j.sendSystemMessage(Texto.aviso("&fEl asalto ha terminado. Sal de la base: las torretas vuelven a funcionar"));
 			}
@@ -353,15 +388,109 @@ public final class Pirateo {
 			return null;
 		}
 		if (mano == InteractionHand.MAIN_HAND) {
-			Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Saqueo(id, inventario, j, b, p.immutable()), Texto.de("&0&lBotín")), "Elige lo que quieres llevarte");
+			if (Formularios.usa(j)) {
+				Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Saqueo(id, inventario, j, b, p.immutable()), Component.empty()), Saqueo.ELIGE);
+			} else {
+				j.openMenu(new Registro(j, b, p.immutable()));
+			}
 		}
 		return InteractionResult.SUCCESS;
 	}
 
-	/** Lo que hay en un cofre, para elegir qué pilas llevarse. */
-	private static final class Saqueo extends Botonera {
+	private static final Lamina LAMINA = new Lamina("menu_pirateo.json", "pirateo");
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC4ECEA;
+
+	private static String arte(String clave) {
+		return LAMINA.datos.get(clave).getAsString();
+	}
+
+	private static MutableComponent cabecera(String fondo, String nombre, String frase) {
+		return Component.empty().append(LAMINA.pieza(arte(fondo))).append(LAMINA.escribir("pirateo_nombre", 11, 42, nombre, CLARO)).append(LAMINA.escribir("pirateo_frase", 7, 42, frase, SUAVE));
+	}
+
+	/** La prueba, con cuatro botones grandes. Los dibuja herramientas/generar_menu_pirateo.py. */
+	private static final class Aparato extends Botonera {
+		/** Cada cuánto va un color de la serie y cuánto mide, al enseñarla y al repetirla. */
+		private static final int GRANDE = 31, LADO_GRANDE = 28, CHICO = 19, LADO_CHICO = 15;
+		private final Prueba prueba;
+
+		Aparato(int id, Inventory inventario, ServerPlayer j, Prueba prueba) {
+			super(id, inventario, j);
+			this.prueba = prueba;
+			this.colocar();
+		}
+
+		static Component dibujo(Prueba p) {
+			boolean mira = p.mira > 0;
+			int n = p.serie.size();
+			MutableComponent t = cabecera("prueba", "Piratear", mira ? "Memoriza la serie" : "Repite la serie")
+				.append(LAMINA.centrar("pirateo_tiempo", 9, 155, quedan(p), CLARO)).append(LAMINA.pieza(arte(mira ? "muestra" : "mandos")));
+			if (mira) {
+				t.append(LAMINA.centrar("pirateo_ronda", 8, 88, "Ronda " + (p.ronda + 1) + " de " + RONDAS.length, SUAVE));
+			} else {
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("luces").get(p.ronda).getAsString()));
+			}
+			int paso = mira ? GRANDE : CHICO, lado = mira ? LADO_GRANDE : LADO_CHICO, x = 88 - (paso * (n - 1) + lado) / 2;
+			for (int i = 0; i < n; i++) {
+				String cual = mira || i < p.van ? LAMINA.datos.getAsJsonArray(mira ? "grandes" : "chicas").get(p.serie.get(i).ordinal()).getAsString() : arte("hueco");
+				t.append(LAMINA.en(cual, x + paso * i, lado, 0xFFFFFF));
+			}
+			return t;
+		}
+
+		@Override
+		protected Component titulo(String frase) {
+			return dibujo(this.prueba);
+		}
+
+		@Override
+		protected void decir(String frase) {
+		}
+
+		@Override
+		protected void rellenar() {
+			if (this.prueba.mira > 0) {
+				this.boton(45, 9, 1, this.callado(icono(Items.ENDER_EYE, "&fYa la tengo")), Pirateo::listo, 5, 108, 166, 14.6);
+				return;
+			}
+			for (Color c : Color.values()) {
+				int n = c.ordinal(), columna = n % 2, fila = n / 2;
+				this.boton(18 + 18 * fila + 5 * columna, 4, 2, this.callado(icono(Items.PAPER, c.pinta())), j -> pulsar(j, n + 1), 5 + 93 * columna, 55 + 36 * fila, 73, 33);
+			}
+		}
+	}
+
+	/** Minecraft crea el menú antes de pedir su título: así sale con el dibujo desde el principio. */
+	private static final class Registro implements MenuProvider {
+		private final ServerPlayer jugador;
 		private final Bases.Base base;
 		private final BlockPos sitio;
+		private Saqueo menu;
+
+		Registro(ServerPlayer jugador, Bases.Base base, BlockPos sitio) {
+			this.jugador = jugador;
+			this.base = base;
+			this.sitio = sitio;
+		}
+
+		@Override
+		public AbstractContainerMenu createMenu(int id, Inventory inventario, Player quien) {
+			return this.menu = new Saqueo(id, inventario, this.jugador, this.base, this.sitio);
+		}
+
+		@Override
+		public Component getDisplayName() {
+			return this.menu == null ? Component.empty() : this.menu.titulo(Saqueo.ELIGE);
+		}
+	}
+
+	/** Lo que hay en un cofre, para elegir qué pilas llevarse. */
+	private static final class Saqueo extends Botonera {
+		private static final int POR_PAGINA = 45;
+		static final String ELIGE = "Elige qué llevarte";
+		private final Bases.Base base;
+		private final BlockPos sitio;
+		private int pagina, paginas = 1;
 
 		Saqueo(int id, Inventory inventario, ServerPlayer j, Bases.Base base, BlockPos sitio) {
 			super(id, inventario, j);
@@ -373,7 +502,12 @@ public final class Pirateo {
 		@Override
 		protected Component titulo(String frase) {
 			Asalto a = suyo(this.base, this.jugador.getUUID());
-			return Texto.de("&0&lBotín &8· &0" + (a == null ? "terminado" : a.quedan == 1 ? "queda 1 pila" : "quedan " + a.quedan + " pilas"));
+			int quedan = a == null ? 0 : a.quedan;
+			if (!this.dibujado) {
+				return Texto.de("&0&lBotín &8· &0" + (quedan == 0 ? "terminado" : quedan == 1 ? "queda 1 pila" : "quedan " + quedan + " pilas"));
+			}
+			MutableComponent t = cabecera("botin", "Botín", frase).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("sacos").get(quedan).getAsString()));
+			return this.paginas > 1 ? t.append(LAMINA.pieza(arte("flechas"))) : t;
 		}
 
 		@Override
@@ -384,18 +518,31 @@ public final class Pirateo {
 		@Override
 		protected void rellenar() {
 			Container c = HopperBlockEntity.getContainerAt(this.jugador.level(), this.sitio);
-			int hueco = 0;
-			for (int i = 0; c != null && i < c.getContainerSize() && hueco < HUECOS; i++) {
-				ItemStack que = c.getItem(i);
-				if (!que.isEmpty()) {
-					int n = i;
-					ItemStack visto = que.copy();
-					this.muestra(hueco++, que, List.of(guarda(que) ? "&7No puedes llevártelo: guarda otros objetos" : "&eHaz clic para llevártelo"), j -> this.llevarse(n, visto));
+			List<Integer> llenos = new ArrayList<>();
+			for (int i = 0; c != null && i < c.getContainerSize(); i++) {
+				if (!c.getItem(i).isEmpty()) {
+					llenos.add(i);
 				}
 			}
-			if (hueco == 0) {
-				this.nota(22, 1, icono(net.minecraft.world.item.Items.COBWEB, "&fEstá vacío"));
+			this.paginas = Math.max(1, (llenos.size() + POR_PAGINA - 1) / POR_PAGINA);
+			this.pagina = Math.min(this.pagina, this.paginas - 1);
+			for (int k = 0; k < POR_PAGINA && this.pagina * POR_PAGINA + k < llenos.size(); k++) {
+				int n = llenos.get(this.pagina * POR_PAGINA + k);
+				ItemStack visto = c.getItem(n).copy();
+				this.muestra(9 + k, visto, List.of(guarda(visto) ? "&7No puedes llevártelo: guarda otros objetos" : "&eHaz clic para llevártelo"), j -> this.llevarse(n, visto));
 			}
+			if (this.paginas > 1) {
+				this.boton(7, 1, 1, icono(Items.ARROW, "&fAnterior"), j -> this.pasar(-1), 134, 17.4, 17.8, 11.2);
+				this.boton(8, 1, 1, icono(Items.ARROW, "&fSiguiente"), j -> this.pasar(1), 153.4, 17.4, 17.8, 11.2);
+			}
+			if (llenos.isEmpty()) {
+				this.getContainer().setItem(31, icono(Items.COBWEB, "&fEstá vacío"));
+			}
+		}
+
+		private void pasar(int paso) {
+			this.pagina = Math.floorMod(this.pagina + paso, this.paginas);
+			this.contestar(ELIGE);
 		}
 
 		/** Una caja llena valdría por muchas pilas. */
@@ -416,7 +563,7 @@ public final class Pirateo {
 				return;
 			}
 			if (guarda(hay)) {
-				this.contestar("No puedes llevarte cajas ni bolsas que guardan objetos");
+				this.contestar("No puedes: guarda objetos");
 				return;
 			}
 			if (this.jugador.getInventory().getNonEquipmentItems().stream().noneMatch(ItemStack::isEmpty)) {

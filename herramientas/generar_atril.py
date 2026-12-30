@@ -21,6 +21,7 @@ ORO, ORO2, ORO3 = (250, 204, 84), (196, 138, 40), (255, 236, 160)
 AZUL, AZUL2, AZUL3 = (43, 92, 158), (28, 63, 117), (74, 132, 206)  # el azul marino de los menús
 
 INCLINA = 14  # grados que se echa atrás el escudo
+CAIDO = 11  # y lo que se tuerce cuando lo han pirateado
 PIE = (0, 8.4, -2.6)  # donde apoya, y alrededor de donde se inclina
 BAJO, ALTO, MEDIO = 8.4, 23.6, 6.5  # del pico al borde de arriba, y la mitad del ancho
 
@@ -69,9 +70,19 @@ def campo(p):
     return por(c, 0.97 + 0.06 * azar(p.i, p.j, p.x > 0))
 
 
-def escudo(m):
-    def pieza(x0, y0, z0, x1, y1, z1, pinta, **k):
-        m.caja(x0, y0, z0, x1, y1, z1, pinta, (INCLINA, 0, 0), PIE, **k)
+def quemado(pinta):
+    """Sin color ni brillo, con hollín."""
+    def f(p):
+        c = pinta(p) if callable(pinta) else pinta
+        g = sum(c) / 3
+        return por(mezcla(c, (g, g, g), 0.7), 0.3 + 0.25 * azar(p.cara, p.i // 2, p.j // 2))
+    return f
+
+
+def escudo(m, roto=False):
+    """Activo, brilla un poco. Pirateado, se queda apagado y torcido."""
+    def pieza(x0, y0, z0, x1, y1, z1, pinta, luz=8):
+        m.caja(x0, y0, z0, x1, y1, z1, quemado(pinta) if roto else pinta, (INCLINA, 0, CAIDO if roto else 0), PIE, luz=0 if roto else luz)
 
     def silueta(encoge, z0, z1, pinta):
         """Filas de medio píxel; las que miden lo mismo van en una sola caja."""
@@ -92,15 +103,15 @@ def escudo(m):
     silueta(1.2, z - 1.6, z - 0.95, campo)
     # La corona de CalvosCraft, en relieve.
     f = z - 1.6
-    pieza(-3.5, 15, f - 0.6, 3.5, 16.5, f, metal(ORO, ORO2), luz=5)
+    pieza(-3.5, 15, f - 0.6, 3.5, 16.5, f, metal(ORO, ORO2), luz=13)
     for x, w, alto in ((-3.5, 1.5, 19), (-0.75, 1.5, 20), (2, 1.5, 19)):
-        pieza(x, 16.5, f - 0.6, x + w, alto, f, metal(ORO, ORO2), luz=5)
-    pieza(-2, 16.5, f - 0.45, 2, 17.5, f, metal(ORO, ORO2), luz=5)
-    pieza(-0.5, 15.25, f - 0.85, 0.5, 16.25, f - 0.6, (226, 74, 92), luz=5)
+        pieza(x, 16.5, f - 0.6, x + w, alto, f, metal(ORO, ORO2), luz=13)
+    pieza(-2, 16.5, f - 0.45, 2, 17.5, f, metal(ORO, ORO2), luz=13)
+    pieza(-0.5, 15.25, f - 0.85, 0.5, 16.25, f - 0.6, (226, 74, 92), luz=13)
 
 
-def atril():
-    m = Modelo("atril", (0, 0, 0), detalle=2)
+def atril(roto=False):
+    m = Modelo("atril_roto" if roto else "atril", (0, 0, 0), detalle=2)
     m.caja(-7, 0, -7, 7, 2, 7, losa)
     m.caja(-5.5, 2, -5.5, 5.5, 3.5, 5.5, liso(PIZARRA2, 0.06, 1.12))
     for x in (-7.25, 5.25):
@@ -116,7 +127,7 @@ def atril():
     m.caja(-5.6, 7, -5.6, 5.6, 8.5, -5.2, metal(COBRE, COBRE2), giro, PIE)
     for x in (-5.6, 4.1):
         m.caja(x, 8.4, -5.6, x + 1.5, 10.2, -4.4, metal(COBRE, COBRE2), giro, PIE)
-    escudo(m)
+    escudo(m, roto)
     return m
 
 
@@ -215,7 +226,7 @@ def icono(nombre, *piezas):
 
 
 if __name__ == "__main__":
-    for pieza in (atril(), torreta(), ballesta()):
+    for pieza in (atril(), atril(True), torreta(), ballesta()):
         print(pieza.nombre, *pieza.escribir("base"))
     icono("icono_atril", ("atril", 0))
     icono("icono_torreta", ("torreta", 0), ("ballesta", 14))

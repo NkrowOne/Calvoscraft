@@ -1,0 +1,549 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_00.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_01.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_02.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_10.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_11.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_12.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_20.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_21.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_22.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_30.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_31.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_prueba_32.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_00.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_01.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_02.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_10.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue30f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_11.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue310"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_12.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue311"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_20.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_21.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_22.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue314"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_30.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue315"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_31.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue316"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_botin_32.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_mandos_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_mandos_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_mandos_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue31a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_mandos_10.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_mandos_11.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_mandos_12.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_muestra_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_muestra_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_muestra_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_muestra_10.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_muestra_11.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_muestra_12.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_luces0_00.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_luces0_10.png",
+   "height": 7,
+   "ascent": -105,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_luces1_00.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_luces1_10.png",
+   "height": 7,
+   "ascent": -105,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_luces2_00.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_luces2_10.png",
+   "height": 7,
+   "ascent": -105,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_saco0_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_saco1_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_saco2_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_saco3_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_saco4_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue32e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_saco5_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue32f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_flechas_00.png",
+   "height": 14,
+   "ascent": -3,
+   "chars": [
+    "\ue330"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_grande_rojo.png",
+   "height": 28,
+   "ascent": -46,
+   "chars": [
+    "\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_grande_verde.png",
+   "height": 28,
+   "ascent": -46,
+   "chars": [
+    "\ue332"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_grande_azul.png",
+   "height": 28,
+   "ascent": -46,
+   "chars": [
+    "\ue333"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_grande_amarillo.png",
+   "height": 28,
+   "ascent": -46,
+   "chars": [
+    "\ue334"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_chica_rojo.png",
+   "height": 15,
+   "ascent": -23,
+   "chars": [
+    "\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_chica_verde.png",
+   "height": 15,
+   "ascent": -23,
+   "chars": [
+    "\ue336"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_chica_azul.png",
+   "height": 15,
+   "ascent": -23,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_chica_amarillo.png",
+   "height": 15,
+   "ascent": -23,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pirateo_hueco.png",
+   "height": 15,
+   "ascent": -23,
+   "chars": [
+    "\ue339"
+   ]
+  }
+ ]
+}
