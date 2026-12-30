@@ -147,7 +147,7 @@ final class Coleccion {
 		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por " + x.precio(), x.precio(), "¿Comprar «" + x.nombre() + "» por " + x.precio() + " monedas?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
 		return new Pieza(
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
-			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre en el chat.", puesto ? "En uso" : suyo ? "Comprado" : x.precio() + " monedas",
+			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : x.precio() + " monedas",
 			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
 		);
 	}
@@ -360,7 +360,7 @@ final class Coleccion {
 				nombre = m.titulo.nombre();
 				color = m.titulo.color();
 				if (suyo) {
-					que = "Título por aportar " + m.a() + ". Se muestra junto a tu nombre en el chat.";
+					que = "Título por aportar " + m.a() + ". Se muestra junto a tu nombre, en el chat y sobre tu cabeza.";
 					a = alternar(Clase.TITULO, m.titulo, puesto);
 				}
 				if (puesto) {

@@ -28,10 +28,12 @@ import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Lista;
+import gg.calvos.craft.juego.MenuMusica;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
+import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
@@ -44,6 +46,7 @@ import gg.calvos.craft.juego.Reinicio;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
 import gg.calvos.craft.juego.Vaciado;
+import gg.calvos.craft.juego.Titulos;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
@@ -80,6 +83,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("CalvosCraft");
 	public static final ResourceKey<Level> LIMBO = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(ID, "limbo"));
 	private static final double BORDE_MUNDO = 12000;
+	private static final boolean MUSICA = FabricLoader.getInstance().isModLoaded("audioplayer");
 	private static MinecraftServer servidor;
 	private static boolean mundoNuevo;
 
@@ -115,6 +119,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Rehechos.registrar();
 		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
 			Rotulos.registrar();
+		}
+		if (MUSICA) {
+			Musica.registrar();
 		}
 		Vida.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
@@ -179,6 +186,10 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bienvenida.tick(s);
 			Vistas.tick(s);
 			Lista.tick(s);
+			Titulos.tick(s);
+			if (MUSICA) {
+				Musica.tick(s);
+			}
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
@@ -187,6 +198,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Juegos::recuperar);
 		ServerPlayerEvents.JOIN.register(Obra::deshacer);
 		ServerPlayerEvents.JOIN.register(Administradores::entrar);
+		ServerPlayerEvents.JOIN.register(Titulos::entrar);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
@@ -207,6 +219,10 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Calvomatica.cerrar(j.getUUID());
 			Acceso.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
+			Titulos.salir(j);
+			if (MUSICA) {
+				MenuMusica.salir(j.getUUID());
+			}
 			Voz.olvidar(j.getUUID());
 			Portales.olvidar(j.getUUID());
 			Parcelas.guardar();

@@ -359,7 +359,7 @@
     <div>
       <h3>Mi colección</h3>
       <ul class="ordenes texto">
-        <li><b>Títulos</b><span>Se muestran junto a tu nombre en el chat. <a href="#titulos">Cuáles hay y cuánto cuestan</a>.</span></li>
+        <li><b>Títulos</b><span>Se muestran junto a tu nombre, en el chat y sobre tu cabeza. <a href="#titulos">Cuáles hay y cuánto cuestan</a>.</span></li>
         <li><b>Gorros</b><span>De la <a href="#calvomatica">Calvomática</a>, de los vecinos, de las estatuas y de los juegos. Para ponértelo desde el menú, llévalo encima o guárdalo en tu baúl.</span></li>
         <li><b>Auras</b><span>Efectos que te rodean. Se consiguen en la Calvomática.</span></li>
         <li><b>Entradas</b><span>El arco de todas tus parcelas. <a href="#entradas">Estilos y precios</a>.</span></li>
@@ -476,8 +476,8 @@
     <p>Conservas las que compres y puedes cambiar de una a otra, o volver a la clásica, siempre que quieras.</p>
   </details>
   <details class="mas" id="titulos">
-    <summary><span><b>Títulos para el chat</b><small>Seis, a 500 monedas cada uno</small></span></summary>
-    <p>Se muestran junto a tu nombre cada vez que escribes:</p>
+    <summary><span><b>Títulos</b><small>Seis, a 500 monedas cada uno</small></span></summary>
+    <p>Se muestran junto a tu nombre, en el chat y sobre tu cabeza:</p>
     <p class="titulos"><img src="/img/titulo-billar.webp" alt="Bola de billar" width="348" height="64" loading="lazy"><img src="/img/titulo-frente.webp" alt="Frente infinita" width="370" height="64" loading="lazy"><img src="/img/titulo-champu.webp" alt="Sin champú" width="299" height="64" loading="lazy"><img src="/img/titulo-bolsillo.webp" alt="Bolsillo roto" width="320" height="64" loading="lazy"><img src="/img/titulo-brillo.webp" alt="Brillo propio" width="327" height="64" loading="lazy"><img src="/img/titulo-leyenda.webp" alt="Leyenda calva" width="377" height="64" loading="lazy"></p>
     <p>Escribe <code>/perfil</code> y elige <b>Mi colección</b> y <b>Títulos</b> para comprarlo, cambiarlo o quitártelo.<span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span></p>
     <p>Este otro no se vende: se consigue al aportar a la <a href="#gran-calva">Gran Calva</a>.</p>
@@ -804,7 +804,7 @@
   </div>
 </article>
 
-<article class="capitulo" id="mods" data-grupo="Los mods" data-busca="fallingtree sit polydex terralith audioplayer skinrestorer disco música servidor">
+<article class="capitulo" id="mods" data-grupo="Los mods" data-busca="fallingtree sit polydex terralith audioplayer skinrestorer disco música canción tocadiscos emotes gestos bailar servidor">
   <img class="foto-guia" src="/img/ayuda-mundo.webp" alt="Paisaje del mundo salvaje, con montañas, un valle y un pueblo" width="1120" height="630" loading="lazy">
   <h2>Mods que ya funcionan</h2>
   <p class="entradilla">Están en el servidor. No tienes que instalar nada, entres como entres.</p>
@@ -856,14 +856,23 @@
       </ol>
     </div>
   </details>
-  <details class="mas solo-java" id="disco">
+  <details class="mas" id="gestos-comando">
+    <summary><span><b>Gestos</b><small>Saluda, baila o señala con un comando</small></span></summary>
+    <ol class="lista-pasos">
+      <li><b>Escribe <code>/gestos</code></b> y elige uno de los catorce.</li>
+      <li><b>Muévete</b> cuando quieras terminar, o vuelve a abrir el menú y elige otro.</li>
+    </ol>
+    <p>Los ve quien entra con el launcher o desde Bedrock.<span class="solo-java"> Con el launcher también tienes la <a href="#gestos">tecla B</a>.</span></p>
+  </details>
+  <details class="mas" id="disco">
     <summary><span><b>Discos con tu música</b><small>Graba una canción en un disco y ponla en tu parcela</small></span></summary>
     <ol class="lista-pasos">
-      <li><b>Sujeta un disco,</b> un cuerno de cabra o una cabeza y escribe <code>/audioplayer filebin</code>.</li>
-      <li><b>Sube tu archivo</b> en el enlace del chat: MP3 o WAV, de hasta 10&nbsp;MB y 5 minutos.</li>
-      <li><b>Vuelve al juego,</b> confirma en el chat y pulsa «Poner en un objeto». Ya puedes usarlo en un tocadiscos.</li>
+      <li><b>Sujeta un disco,</b> un cuerno de cabra o una cabeza y escribe <code>/musica</code>.</li>
+      <li><b>Elige una canción del servidor</b> o pulsa «Subir una canción». El juego te da una dirección para subir tu archivo desde el navegador: MP3 o WAV, de hasta 10&nbsp;MB y 5 minutos.</li>
+      <li><b>Vuelve al juego</b> y pulsa «Ya la he subido». La canción queda guardada en «Mis canciones»: elígela para grabarla.</li>
+      <li><b>Coloca el disco en un tocadiscos.</b></li>
     </ol>
-    <p>Lo oyen quienes entran con el launcher y están a menos de 40 bloques. Usa solo música que tengas permiso para compartir.</p>
+    <p>La oye quien está a menos de 40 bloques y entra con el launcher o desde Bedrock. En Bedrock, una canción nueva se oye a partir de la siguiente vez que entres. Usa solo música que tengas permiso para compartir.</p>
   </details>
   <details class="mas solo-java" id="skin-comando">
     <summary><span><b>Cambiar de skin sin el launcher</b><small>Con un comando</small></span></summary>
@@ -1040,7 +1049,8 @@
       <li><button type="button" data-copiar="/sentarse">/sentarse</button><span>Siéntate donde estés.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/skin">/skin</button><span>Usa la skin de una cuenta oficial. También sirve <i>/skin Nombre</i>.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/skin quitar">/skin quitar</button><span>Recupera tu skin original.</span></li>
-      <li class="solo-java"><button type="button" data-copiar="/audioplayer filebin">/audioplayer filebin</button><span>Graba tu música en un disco.</span></li>
+      <li><button type="button" data-copiar="/gestos">/gestos</button><span>Saluda, baila o señala.</span></li>
+      <li><button type="button" data-copiar="/musica">/musica</button><span>Graba una canción en un disco.</span></li>
     </ul>
   </section>
 
@@ -1088,7 +1098,7 @@
     </details>
     <details class="solo-bedrock">
       <summary>¿Qué cambia respecto a la versión de ordenador?</summary>
-      <p>Juegas en el mismo mundo y con las mismas personas. No tienes voz, mapa ni gestos, los menús son más sencillos y los muebles se ven como bloques normales parecidos.</p>
+      <p>Juegas en el mismo mundo y con las mismas personas. No tienes voz ni mapa, los gestos se eligen con <code>/gestos</code>, los menús son más sencillos y los muebles se ven como bloques normales parecidos.</p>
     </details>
     <details>
       <summary>¿Puedo usar la misma partida en Java y en Bedrock?</summary>

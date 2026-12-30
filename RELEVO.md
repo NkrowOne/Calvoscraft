@@ -152,7 +152,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Lo que crece (árboles, musgo, sculk) se queda en la parcela donde empezó. Lo limita `Crecer.java`.
 - Los rayos no prenden. En las calles y en las parcelas libres solo arde el fuego del dibujo y el que está sobre netherrack o un bloque de magma.
 - Un mueble o una cama tiene que caber entero en la parcela.
-- `/audioplayer`: los jugadores solo suben sonidos con `filebin`; las demás formas son de administradores.
+- Música: los jugadores la graban y la suben con `/musica`; `/audioplayer` queda para administradores, salvo `filebin`.
 
 ## Qué falta
 
@@ -219,6 +219,9 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Lo que dicen Ivy y los vecinos | `vecinos.json` (al hacerles clic y al completar cada capítulo) y `misiones.json` (lo que piden y responden), en `mod/src/main/resources/calvoscraft`. Muy malhablados: Maruja, Anselmo, Iker y Nuria. Pícaros y con tacos: Paco, Toño y Fermín. Pura parece un encanto hasta que suelta uno. Doble sentido casi sin tacos: Remedios y Candela. Finos e irónicos: Ivy, Chema, Lucía, Berto y Gus. Se meten entre ellos, nunca con el jugador ni con colectivos |
 | Cómo se ven los gorros de los vecinos en el inventario | `herramientas/colocar_gorros.py` |
 | Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |
+| Gestos (`/gestos`) | `mod/.../juego/Gestos.java`; en Bedrock los mueve la extensión de Emotecraft fijada en `despliegue/descargar.py`, que tiene que ser de la misma versión que el mod |
+| Música (`/musica`) | `MenuMusica.java` (las ventanas y la subida), `Musica.java` (las canciones, su conversión para Bedrock y quién las oye) y `red/MusicaGeyser.java` (la entrega al entrar). Para añadir una al catálogo: un MP3 o WAV en `servidor/config/calvoscraft/musica/`, llamado «5 Nombre.mp3»; el número solo la ordena |
+| El título sobre la cabeza | `Titulos.java` |
 | Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
 | Menú y guía de administración (`/admin`) y órdenes `/monedas ver, quitar, fijar` y `/parcela admin info, asignar, liberar` | `mod/.../juego/Administracion.java`. Sus botones no usan `RunCommand`: Minecraft pediría confirmación en cada clic por ser órdenes de administrador |
 | Rangos de administrador, registro de lo que hace cada uno y cierre por mantenimiento | `mod/.../juego/Administradores.java`. Dos rangos: administrador (nivel 3) y principal (nivel 4), que nombra a los demás. Los de `ADMINS` son principales fijos. Un comando nuevo que cambie permisos o cuentas se añade a `RESERVADOS`; uno que convenga registrar, a `APUNTADOS`. Se guarda en `world/calvoscraft/administracion.json` |
