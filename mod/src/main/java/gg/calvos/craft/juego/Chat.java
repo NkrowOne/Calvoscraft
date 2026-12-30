@@ -3,7 +3,9 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Vecinos;
+import java.net.URI;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -45,6 +47,10 @@ public final class Chat {
 
 	/** Los últimos en aparecer en el chat, del más antiguo al más reciente, y su color. */
 	private static final Map<String, Integer> RECIENTES = new LinkedHashMap<>(16, 0.75F, true);
+
+	/** Lo que acompaña al nombre de quien juega con el launcher. Sin los gráficos del servidor no se ve nada. */
+	private static final Component LAUNCHER = Component.translatableWithFallback("calvoscraft.chat.launcher", "").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow()
+		.withClickEvent(new ClickEvent.OpenUrl(URI.create(CalvosEnlaces.MODPACK))).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fJuega con CalvosCraft Launcher\n&7Haz clic para descargarlo"))));
 
 	private Chat() {
 	}
@@ -103,8 +109,10 @@ public final class Chat {
 		return Component.translatableWithFallback("calvoscraft.cara", "", dibujo(j));
 	}
 
+	/** Con el icono del launcher delante, junto a la cara, si juega con él. */
 	static Component nombre(ServerPlayer j) {
-		return j.getDisplayName().copy().withStyle(s -> s.withClickEvent(new ClickEvent.SuggestCommand("/mensaje " + j.getGameProfile().name() + " ")).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
+		Component nombre = j.getDisplayName().copy().withStyle(s -> s.withClickEvent(new ClickEvent.SuggestCommand("/mensaje " + j.getGameProfile().name() + " ")).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
+		return Acceso.conLauncher(j) ? Component.empty().append(LAUNCHER).append(nombre) : nombre;
 	}
 
 	/** Todo lo que llega al chat pasa por aquí: quien escribe un mensaje no tiene que hacer nada. */

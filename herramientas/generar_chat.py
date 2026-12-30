@@ -128,6 +128,21 @@ def etiqueta(texto, color):
     return im
 
 
+def launcher():
+    """El icono de CalvosCraft Launcher, simplificado para 8 píxeles: la corona del logotipo sobre azul noche, con el borde dorado."""
+    g, d = lienzo(ALTO)
+    caja = lambda m, r: [round(v * P) for v in (.25 + m, .25 + m, 8.75 - m, 8.75 - m)] + [round(r * P)]
+    *xy, r = caja(0, 2.4)
+    d.rounded_rectangle(xy, r, 255)
+    im = tenir(reducir(g), ORO)
+    g, d = lienzo(ALTO)
+    *xy, r = caja(.62, 1.8)
+    d.rounded_rectangle(xy, r, 255)
+    im.alpha_composite(tenir(reducir(g), NOCHE))
+    im.alpha_composite(tenir(simbolo("aviso"), ORO))
+    return im
+
+
 def banda():
     """
     El fondo de un aviso destacado, en blanco: el color se lo da el servidor. Empieza fuerte y se desvanece antes de llegar al final de la línea.
@@ -194,6 +209,8 @@ def main():
     firme, resto = banda()
     hoja("banda", [("banda", firme)], BANDA, 9, 8, "chat")
     hoja("banda_fin", [("banda", resto)], BANDA + 1, 9, 8, "chat")
+    hoja("launcher", [("launcher", launcher())], BANDA + 2, 8, 7, "chat")
+    textos["calvoscraft.chat.launcher"] = chr(BANDA + 2) + hueco(2)
     # La banda empieza en el borde del chat, cuatro píxeles antes que el texto, y se vuelve al principio para escribir encima. Cada dibujo avanza uno de más.
     textos["calvoscraft.chat.banda"] = hueco(-4) + chr(BANDA) + hueco(-1) + chr(BANDA + 1) + hueco(3 - ANCHO_BANDA)
     textos |= {
