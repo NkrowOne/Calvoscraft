@@ -158,6 +158,26 @@ test('página: completa, sin huecos por rellenar y con Bedrock oculto', async ()
   assert.equal((await fetch(url + '/favicon.ico')).headers.get('content-type'), 'image/x-icon');
 });
 
+test('vídeo del launcher: con huella y por trozos, como lo pide Safari', async () => {
+  const html = await (await fetch(url)).text();
+  const videos = [...html.matchAll(/data-video(?:-movil)?="([^"]+)"/g)].map((v) => v[1]);
+  assert.equal(videos.length, 2);
+  for (const v of videos) {
+    assert.ok(v.includes('?v='), v);
+    const pide = (Range) => fetch(url + v, { headers: { Range } });
+    const primero = await pide('bytes=0-1');
+    assert.equal(primero.status, 206);
+    assert.equal(primero.headers.get('content-type'), 'video/mp4');
+    const total = Number(primero.headers.get('content-range').split('/')[1]);
+    assert.equal(primero.headers.get('content-range'), `bytes 0-1/${total}`);
+    assert.equal((await primero.arrayBuffer()).byteLength, 2);
+    assert.equal((await (await pide('bytes=-5')).arrayBuffer()).byteLength, 5);
+    assert.equal((await (await pide(`bytes=${total - 3}-`)).arrayBuffer()).byteLength, 3);
+    assert.equal((await pide(`bytes=${total}-`)).status, 416);
+    assert.equal((await fetch(url + v)).status, 200);
+  }
+});
+
 test('guía: completa, con sus recursos y enlaces a capítulos que existen', async () => {
   const r = await fetch(url + '/ayuda');
   const html = await r.text();
