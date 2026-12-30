@@ -166,14 +166,14 @@ public final class MenuIvy {
 				} else if (p.icono.is(Items.NAME_TAG)) {
 					con(icono, "premio_tirada");
 				}
-				this.getContainer().setItem(22 + 2 * i - piezas.size() + 1, icono);
+				this.getContainer().setItem(22 + 2 * i - piezas.size() + 1, this.callado(icono));
 			}
 			if (!this.dibujado) {
 				this.getContainer().setItem(4, icono(Items.CHEST, (this.recibo.extra() ? "&6&l" : "&f&l") + this.recibo.titulo()));
 				this.getContainer().setItem(39, icono(Items.CLOCK, "&a" + this.recibo.pie()));
 				this.getContainer().setItem(41, icono(Items.GOLD_BLOCK, "&fTienes &e" + Texto.numero(Parcelas.cuenta(this.jugador.getUUID()).monedas) + " monedas"));
 			}
-			this.boton(46, 7, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.irse(MenuIvy::abrir), 26, 109, 126, 14);
+			this.boton(46, 7, 1, this.callado(icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar")), x -> this.irse(MenuIvy::abrir), 26, 109, 126, 14);
 		}
 
 		private void hacer(Function<ServerPlayer, String> accion) {
@@ -191,7 +191,7 @@ public final class MenuIvy {
 			this.semana();
 			boolean pendiente = Economia.pendiente(quien);
 			if (pendiente) {
-				this.boton(19, 7, 1, icono(Items.CHEST, "&6&lRecoger el regalo de hoy"), x -> this.regalo(), 26, 55, 126, 14);
+				this.boton(19, 7, 1, this.callado(icono(Items.CHEST, "&6&lRecoger el regalo de hoy")), x -> this.regalo(), 26, 55, 126, 14);
 			}
 			Encargos.Encargo e = Encargos.hoy();
 			boolean cobrado = Encargos.cobrado(quien);
