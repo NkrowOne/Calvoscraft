@@ -3,9 +3,11 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Nombres;
@@ -49,6 +51,10 @@ abstract class CommandsMixin {
 			ci.cancel();
 			return;
 		}
+		if (Escritura.explicar(j, quien, raiz, orden)) {
+			ci.cancel();
+			return;
+		}
 		raiz = Nombres.original(raiz, parte);
 		if (Juegos.impide(j, raiz)) {
 			ci.cancel();
@@ -67,6 +73,12 @@ abstract class CommandsMixin {
 	@WrapOperation(method = "fillUsableCommands", at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/tree/CommandNode;canUse(Ljava/lang/Object;)Z", remap = false))
 	private static <S> boolean calvoscraft$visibles(CommandNode<S> parte, Object quien, Operation<Boolean> original, CommandNode<S> padre) {
 		return original.call(parte, quien) && (!(quien instanceof CommandSourceStack q) || Ordenes.ve(padre, parte, q));
+	}
+
+	/** Los argumentos, en español: «<nombre>» y no «<name>». */
+	@WrapOperation(method = "fillUsableCommands", at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/tree/CommandNode;createBuilder()Lcom/mojang/brigadier/builder/ArgumentBuilder;", remap = false))
+	private static <S> ArgumentBuilder<S, ?> calvoscraft$enEspanol(CommandNode<S> parte, Operation<ArgumentBuilder<S, ?>> original, CommandNode<S> padre) {
+		return Escritura.enEspanol(padre, parte, original.call(parte));
 	}
 
 	/** Un comando visible puede ser el atajo de otro que no lo es: se manda con su contenido, sin que el otro salga en la lista. */

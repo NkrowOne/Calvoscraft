@@ -2,6 +2,7 @@
 
 `S` es una carpeta de trabajo fuera del repositorio con: `jdk/` (Java 25), `gr/gradle-9.9.4/`, `srv/` (servidor: `fabric.jar`, `mods/`, `config/` copiado de `servidor/config`, `eula.txt`) y `cli/` (copia de `cliente/`).
 
+- `ivy.sh` comprueba, sin abrir el juego, que Ivy entiende las preguntas de `ivy/preguntas.tsv`; con una pregunta entre comillas, enseña qué contesta en Java y en Bedrock. Los temas están en `mod/src/main/resources/calvoscraft/saber_ivy.json`. Necesita Java 25.
 - `servidor.sh` reinicia el servidor de pruebas y espera a que arranque (registro en `srv/out.log`).
 - `despliegue.sh IMAGEN_ANTERIOR IMAGEN_NUEVA` comprueba con Docker que una versión nueva conserva los datos y que se pueden restaurar tanto su copia de seguridad como una periódica. No necesita `S`. Pásala antes de fusionar cambios de `despliegue/`, `Dockerfile`, `Copias.java` o `Parcelas.java`.
 - `rcon.py "orden"` manda órdenes por RCON (contraseña de pruebas `x`).

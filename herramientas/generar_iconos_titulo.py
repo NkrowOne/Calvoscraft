@@ -587,6 +587,22 @@ def gestos():
     return m
 
 
+@icono
+def tumba():
+    """Una lápida con flores."""
+    m = Mini(21, 28, 16)
+    m.caja(-8, 0, -6, 8, 2, 5, VERDE)
+    m.caja(-6, 2, -1.6, 6, 12, 1.6, PIEDRA)
+    m.caja(-4.6, 12, -1.6, 4.6, 14.4, 1.6, PIEDRA)
+    m.caja(-2.8, 14.4, -1.6, 2.8, 16, 1.6, PIEDRA)
+    m.caja(-0.8, 6.4, -2.1, 0.8, 13, -1.6, PIEDRA2)
+    m.caja(-2.8, 9.6, -2.1, 2.8, 11.2, -1.6, PIEDRA2)
+    for x, c in ((-5.4, ROJO), (4.6, ORO)):
+        m.caja(x - 0.3, 2, -4, x + 0.3, 4.4, -3.4, VERDE)
+        m.caja(x - 1.2, 4.2, -4.9, x + 1.2, 6.2, -2.7, c)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"

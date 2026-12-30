@@ -89,6 +89,8 @@ public final class Parcelas {
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
 		public int vendido;
 		public long diaVenta;
+		/** Los pedidos de Candela que ha entregado ese día. */
+		public List<String> entregados = new ArrayList<>();
 		/** Segundos de vuelo comprados cuando el vuelo se vendía. Se devuelven en monedas al arrancar. */
 		public int vuelo;
 		/** Lo cobrado en el mercado mientras no estaba, para contárselo al volver. */
