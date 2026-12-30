@@ -58,17 +58,7 @@ public final class Formularios {
 
 		/** Un nombre del propio Minecraft en el idioma del jugador, o null. */
 		String traducir(UUID quien, String clave);
-
-		/** PROVISIONAL, para las pruebas. */
-		void cerrar(UUID quien);
 	}
-
-	// PROVISIONAL: para recorrer los menús sin ratón. Quitar antes de la entrega.
-	record Prueba(String titulo, String texto, List<String> botones, IntConsumer pulsar, Consumer<List<String>> escribir) {
-	}
-
-	static final Map<UUID, Prueba> PRUEBAS = new HashMap<>();
-	static final java.util.Set<UUID> MUDOS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
 	record Boton(String texto, String imagen, Runnable accion) {
@@ -86,6 +76,7 @@ public final class Formularios {
 	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
 	private static final Pattern ICONO = Pattern.compile("[:;]icono=([^;]+)");
+	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
 	private static final Map<Character, String> CLAROS = Map.of('0', "§f", '8', "§7", '1', "§9", '2', "§a", '3', "§b", '4', "§c", '5', "§d", '6', "§e");
@@ -104,10 +95,10 @@ public final class Formularios {
 	static {
 		String[][] ordenes = {
 			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side"}, {"parcela ver", "blocks/grass_side"}, {"parcela dejar", "ui/icon_trash"},
-			{"parcela", "ui/calvos/icono_parcelas"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"},
+			{"parcela", "blocks/grass_side"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
-			{"monedas", "items/gold_ingot"}, {"misiones", "ui/calvos/icono_misiones"}, {"perfil coleccion", "ui/calvos/icono_coleccion"}, {"perfil progresos", "ui/calvos/icono_progresos"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
+			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
@@ -117,6 +108,10 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
 		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		IMAGENES.put("player_head", "ui/icon_steve");
+		IMAGENES.put("oak_sign", "items/sign");
+		IMAGENES.put("dark_oak_sign", "items/sign_darkoak");
+		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
+		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
 		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
@@ -236,10 +231,23 @@ public final class Formularios {
 		return sinColor(texto(j, c));
 	}
 
+	/** Todos los nombres van en blanco, como en Java. Solo guardan su color lo que borra (rojo), lo que está listo (verde) y el nivel de una pieza. */
+	private static String enBlanco(String t) {
+		Matcher m = COLORES_DEL_PRINCIPIO.matcher(t);
+		m.lookingAt();
+		String antes = m.group();
+		int color = -1;
+		for (int i = 1; i < antes.length(); i += 2) {
+			color = "0123456789abcdef".indexOf(antes.charAt(i)) >= 0 ? antes.charAt(i) : antes.charAt(i) == 'r' ? -1 : color;
+		}
+		boolean guarda = color == 'c' || color == 'a' || color == '7' || color > 0 && color != 'e' && !antes.contains("§l");
+		return (guarda ? "§" + (char) color : "§f") + t.substring(antes.length()).replace("§l", "");
+	}
+
 	/** El nombre arriba y lo que quepa de la explicación debajo. */
 	private static String rotulo(ServerPlayer j, Component nombre, int cuantos, List<Component> notas) {
 		UUID id = j.getUUID();
-		StringBuilder s = new StringBuilder(texto(id, nombre, true));
+		StringBuilder s = new StringBuilder(enBlanco(texto(id, nombre, true)));
 		if (cuantos > 1) {
 			s.append(" §r×").append(cuantos);
 		}
@@ -264,7 +272,8 @@ public final class Formularios {
 				break;
 			}
 		}
-		return s.toString();
+		// El gris lo pone el menú, algo azulado: es el color de lo que no lleva otro.
+		return s.toString().replace("§7", "§r");
 	}
 
 	/** Las líneas que ocupa al partirse por palabras. */
@@ -357,12 +366,7 @@ public final class Formularios {
 				alCerrar.run();
 			}
 		});
-		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, botones.stream().map(b -> b.texto + " [" + b.imagen + "]").toList(), alContestar, null));
-		if (!emisor.lista(id, titulo(j, titulo), texto, l, n -> {
-			if (n >= 0 || !MUDOS.remove(id)) {
-				alContestar.accept(n);
-			}
-		})) {
+		if (!emisor.lista(id, titulo(j, titulo), texto, l, alContestar)) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -432,12 +436,7 @@ public final class Formularios {
 			}
 			hacer(q, b, valores);
 		});
-		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, nombres, null, alContestar));
-		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), t -> {
-			if (t != null || !MUDOS.remove(id)) {
-				alContestar.accept(t);
-			}
-		})) {
+		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), alContestar)) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -453,7 +452,7 @@ public final class Formularios {
 	/** El dibujo propio, si esa orden lo tiene; si no, el mismo objeto que lleva el botón en Java, y si no, el que mejor le va a la orden. */
 	private static String dibujo(ActionButton b) {
 		String propio = porOrden(b);
-		if (propio != null && (propio.startsWith("ui/calvos/") || propio.startsWith("calvoscraft/"))) {
+		if (propio != null && (propio.startsWith("calvoscraft/"))) {
 			return propio;
 		}
 		// La marca la pone Ventanas: «cc:icono=bell;…».

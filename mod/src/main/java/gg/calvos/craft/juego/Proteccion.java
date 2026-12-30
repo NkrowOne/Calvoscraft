@@ -72,13 +72,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Dentro de la muralla solo se toca lo propio y nadie hace daño a nadie. */
 public final class Proteccion {
-	// PROVISIONAL: para saber qué manda Bedrock al tocar con una espada. Quitar antes de la entrega.
-	private static void toque(String que, net.minecraft.world.entity.player.Player j, BlockPos pos) {
-		if (j instanceof ServerPlayer sp && Bedrock.es(sp)) {
-			gg.calvos.craft.CalvosCraft.LOG.info("[toques] {} {} en {} mira {} {}", que, j.getMainHandItem(), pos, j.getYRot(), j.getXRot());
-		}
-	}
-
 	/** Cuatro chunks. */
 	private static final int FRANJA = 64;
 	/** El único mueble con cajones. */
@@ -287,7 +280,6 @@ public final class Proteccion {
 			return ok && (deTodos(estado) || !enFranja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
-			toque("golpe", j, pos);
 			if (j instanceof ServerPlayer sp && Miniaturas.cancelar(sp)) {
 				return InteractionResult.FAIL;
 			}
@@ -297,7 +289,6 @@ public final class Proteccion {
 			return puede(j, nivel, pos) && (deTodos(nivel.getBlockState(pos)) || !enFranja(j, pos)) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		UseBlockCallback.EVENT.register((j, nivel, mano, golpe) -> {
-			toque("bloque " + mano, j, golpe.getBlockPos());
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
@@ -377,7 +368,6 @@ public final class Proteccion {
 			return InteractionResult.FAIL;
 		});
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
-			toque("objeto " + mano, j, j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult r && r.getType() == HitResult.Type.BLOCK ? r.getBlockPos() : null);
 			if (!nivel.isClientSide() && sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
 			}

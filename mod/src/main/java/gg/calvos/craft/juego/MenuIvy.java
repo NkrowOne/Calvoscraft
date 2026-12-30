@@ -6,7 +6,6 @@ import gg.calvos.craft.ciudad.Plano;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import net.minecraft.network.chat.Component;
@@ -178,12 +177,6 @@ public final class MenuIvy {
 
 		private void hacer(Function<ServerPlayer, String> accion) {
 			this.contestar(accion.apply(this.jugador));
-		}
-
-		@Override
-		protected String imagen(int hueco) {
-			String cual = this.recibo != null ? null : Map.of(19, "regalo", 27, "recado", 30, "parcelas", 33, "curacion").get(hueco);
-			return cual == null ? null : "ui/calvos/icono_" + cual;
 		}
 
 		@Override

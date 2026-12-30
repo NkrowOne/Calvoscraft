@@ -379,11 +379,6 @@ final class MenuPerfil extends Botonera {
 	}
 
 	@Override
-	protected String imagen(int hueco) {
-		return this.vista != Vista.INICIO || hueco < 20 || hueco > 24 ? null : "ui/calvos/icono_" + List.of("misiones", "encargo", "regalo", "coleccion", "progresos").get(hueco - 20);
-	}
-
-	@Override
 	protected void rellenar() {
 		if (this.vista != Vista.INICIO && this.pagina == null) {
 			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.INICIO, null), 151, 18.4, 18, 12);
