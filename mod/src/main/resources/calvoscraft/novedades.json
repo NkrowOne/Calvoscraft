@@ -15,6 +15,9 @@
      "Si aún no puedes pagarla, verás cuántas monedas te faltan y cómo conseguirlas.",
      "¿Quieres empezar de cero? Haz clic en la placa de tu parcela y elige &eRestaurar parcela&f. Se borra todo lo que hay en ella, pero sigue siendo tuya."
     ]},
+    {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
+     "El concurso tiene su propia fila en &e/perfil &fy un menú más claro, que te dice qué toca hacer en cada momento."
+    ]},
     {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
