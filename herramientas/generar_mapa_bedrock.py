@@ -26,7 +26,7 @@ ENTRE = {"x": ("X ", "  Y"), "z": ("Z ", "§r")}
 #: Lo que abarca el plano, en bloques: el de los carteles.
 X0, X1, Z0, Z1 = -226, 226, -346, 226
 #: Lo que se ve de él: el ancho y el alto de la ventana, en puntos del juego, que son también bloques.
-VE, BORDE = 72, 3
+VE, BORDE = 64, 3
 #: Lo que baja el chat para no quedar bajo el mapa: el juego lo empieza a unos 52 puntos del borde.
 BAJA = 2 + VE + 2 * BORDE + 2 - 52
 MARINO = dict(fondo=PANEL2, parque=(34, 62, 84), calle=(150, 172, 214), agua=(63, 132, 206), casa=(86, 106, 150), letra=(240, 244, 255), suave=(165, 180, 212), numero=(255, 255, 255), monte=(44, 82, 92))
@@ -74,7 +74,8 @@ def huecos(eje):
 
 def interfaz():
     global_ = lambda nombre, **m: {"binding_name": nombre, "binding_type": "global", "binding_condition": "always", **m}
-    vista = lambda de, a: {"binding_type": "view", "source_property_name": de, "target_property_name": a}
+    # Una pieza no puede mirar dentro de un dato que recibe ella misma: solo del que recibe otra, por su nombre. Las que los reciben son calvos_texto y calvos_ciudad.
+    vista = lambda quien, de, a="#visible": {"binding_type": "view", "source_control_name": quien, "source_property_name": de, "target_property_name": a}
     texto = global_("#player_position_text")
     # Quitar un trozo que no está deja el texto igual.
     falta = lambda q: f"((#player_position_text - '{q}') = #player_position_text)"
@@ -83,11 +84,11 @@ def interfaz():
         dicho = [f"(not {falta(q)})" for q in hay] + [falta(q) for q in no]
         while len(dicho) > 1:
             dicho = [f"({dicho[0]} and {dicho[1]})", *dicho[2:]]
-        return {"type": "panel", "size": [ancho, 1] if eje == "x" else [1, ancho], "bindings": [texto, vista(dicho[0], "#visible")]}
+        return {"type": "panel", "size": [ancho, 1] if eje == "x" else [1, ancho], "bindings": [vista("calvos_texto", dicho[0])]}
 
     todos = {eje: [{f"{eje}{i}": hueco(eje, *q)} for i, q in enumerate(huecos(eje))] for eje in "xz"}
     ancho, alto = X1 - X0, Z1 - Z0
-    ciudad = global_("#number_of_days_played_visible", binding_name_override="#ciudad")
+    ciudad, fuera = vista("calvos_ciudad", "#ciudad"), vista("calvos_ciudad", "(not #ciudad)")
     return {
         "namespace": "hud",
         # El plano lleva los huecos delante en cada eje: cuanto más miden, más a la derecha y más abajo queda. Todo ello empieza lo bastante a la izquierda y arriba.
@@ -101,13 +102,17 @@ def interfaz():
             {"ventana": {"type": "panel", "size": [VE, VE], "clips_children": True, "layer": 1, "controls": [{"plano@hud.calvos_mapa_plano": {}}]}},
             {"marco": {"type": "image", "texture": "textures/ui/calvos/mapa_marco", "size": ["100%", "100%"], "layer": 6}},
             {"punto": {"type": "image", "texture": "textures/ui/calvos/mapa_punto", "size": [7, 7], "layer": 7}}],
-            "bindings": [ciudad, vista("#ciudad", "#visible")]},
-        "calvos_coordenadas": {"type": "image", "texture": "textures/ui/calvos/mapa_texto", "size": ["100%c + 14px", 14], "bindings": [ciudad, vista("(not #ciudad)", "#visible")], "controls": [
+            "bindings": [ciudad]},
+        "calvos_coordenadas": {"type": "image", "texture": "textures/ui/calvos/mapa_texto", "size": ["100%c + 14px", 14], "bindings": [fuera], "controls": [
             {"texto": {"type": "label", "text": "#player_position_text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [texto]}}]},
         # El mapa va en la esquina, por encima de donde empieza el chat. En la ciudad, el sitio de las coordenadas queda vacío y baja el chat hasta debajo del mapa.
         "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_mapa@hud.calvos_mapa": {}}]}]},
         "player_position": {"type": "stack_panel", "orientation": "vertical", "size": ["100%c", "100%c"], "controls": [
-            {"hueco": {"type": "panel", "size": [1, BAJA], "bindings": [ciudad, vista("#ciudad", "#visible")]}}, {"coordenadas@hud.calvos_coordenadas": {}}],
+            # Los datos: tienen que estar aquí y contar como visibles para que el juego los rellene.
+            {"datos": {"type": "panel", "size": [0, 0], "controls": [
+                {"calvos_texto": {"type": "label", "text": "#player_position_text", "alpha": 0, "size": [1, 1], "bindings": [texto]}},
+                {"calvos_ciudad": {"type": "panel", "size": [0, 0], "bindings": [global_("#number_of_days_played_visible", binding_name_override="#ciudad")]}}]}},
+            {"hueco": {"type": "panel", "size": [1, BAJA], "bindings": [ciudad]}}, {"coordenadas@hud.calvos_coordenadas": {}}],
             "bindings": [global_("#player_position_visible", binding_name_override="#visible")]},
         "number_of_days_played": {"type": "panel", "size": [0, 0], "visible": False, "controls": [], "bindings": []},
     }
