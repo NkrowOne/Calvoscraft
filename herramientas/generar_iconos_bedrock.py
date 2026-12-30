@@ -20,7 +20,10 @@ A_MANO = {"writable_book": "book_writable", "written_book": "book_written", "exp
           "bow": "bow_standby", "melon_slice": "melon", "wheat_seeds": "seeds_wheat", "cooked_beef": "beef_cooked", "porkchop": "porkchop_raw", "chicken": "chicken_raw", "slime_ball": "slimeball", "glistering_melon_slice": "melon_speckled",
           "fire_charge": "fireball", "nether_brick": "netherbrick", "baked_potato": "potato_baked", "wooden_sword": "wood_sword", "cooked_cod": "fish_cooked", "dragon_breath": "dragons_breath", "ender_eye": "ender_eye",
           "melon": "melon_side", "pumpkin": "pumpkin_side", "red_bed": "bed_red", "enchanted_book": "book_enchanted", "book": "book_normal", "shulker_box": "shulker_top_undyed", "ender_chest": "ender_chest_front", "chest": "chest_front",
-          "lantern": "lantern", "lead": "lead", "totem_of_undying": "totem", "elytra": "elytra", "saddle": "saddle", "grass_block": "grass_side", "flowering_azalea": "flowering_azalea_side", "ink_sac": "dye_powder_black", "bone_meal": "dye_powder_white", "mutton": "mutton_raw", "minecart": "minecart_normal"}
+          "lantern": "lantern", "lead": "lead", "totem_of_undying": "totem", "elytra": "elytra", "saddle": "saddle", "flowering_azalea": "flowering_azalea_side", "ink_sac": "dye_powder_black", "bone_meal": "dye_powder_white", "mutton": "mutton_raw", "minecart": "minecart_normal",
+          "bell": "villagebell", "knowledge_book": "book_enchanted", "oak_sign": "sign", "dark_oak_sign": "sign_darkoak", "oak_door": "door_wood"}
+for c in "iron spruce birch jungle acacia dark_oak".split():
+    A_MANO[f"{c}_door"] = f"door_{c}"
 for c in "black white blue brown".split():
     A_MANO[f"{c}_dye"] = f"dye_powder_{c}_new"
 for c in "red green purple cyan gray pink lime yellow light_blue magenta orange light_gray".split():
@@ -75,5 +78,23 @@ for clave, dato in objetos.items():
         salida[java] = r.removeprefix("textures/")
     else:
         faltan.append(java)
+# Los que el juego tiñe según el bioma son grises o transparentes; estos otros ya vienen con su color.
+salida.update({java: f"blocks/{b}" for java, b in {
+    "grass_block": "grass_side_carried",
+    "oak_leaves": "leaves_oak_carried",
+    "spruce_leaves": "leaves_spruce_carried",
+    "birch_leaves": "leaves_birch_carried",
+    "jungle_leaves": "leaves_jungle_carried",
+    "acacia_leaves": "leaves_acacia_carried",
+    "dark_oak_leaves": "leaves_big_oak_carried",
+    "vine": "vine_carried",
+    "lily_pad": "carried_waterlily",
+    "short_grass": "tallgrass_carried",
+    "fern": "fern_carried",
+    "tall_grass": "double_plant_grass_carried",
+    "large_fern": "double_plant_fern_carried",
+}.items()})
+# Bedrock no tiene un dibujo plano del escudo: es nuestro, de generar_menus_bedrock.py.
+salida["shield"] = "ui/calvos/icono_escudo"
 SALIDA.write_text(json.dumps(dict(sorted(salida.items())), separators=(",", ":")) + "\n")
 print(len(salida), "objetos con imagen; sin ella:", " ".join(faltan))

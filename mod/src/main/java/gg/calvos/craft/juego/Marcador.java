@@ -45,6 +45,10 @@ final class Marcador {
 		/** El lunes de la semana del último asalto superado y quién se ha llevado ya su premio. */
 		long asalto;
 		Set<UUID> asaltados = new HashSet<>();
+		/** Quien ganó el último torneo, con el aspecto que tenía ese día. */
+		UUID torneo;
+		String torneoAspecto;
+		String torneoFirma;
 	}
 
 	private Marcador() {
@@ -153,6 +157,21 @@ final class Marcador {
 		List<Map.Entry<UUID, Integer>> l = new ArrayList<>(e.puntos.entrySet());
 		l.sort((a, b) -> !a.getValue().equals(b.getValue()) ? b.getValue() - a.getValue() : e.victorias.getOrDefault(b.getKey(), 0) - e.victorias.getOrDefault(a.getKey(), 0));
 		return l;
+	}
+
+	/** @param textura la de su aspecto y su firma, o null si no se conoce */
+	static void ganaTorneo(UUID id, String textura, String firma) {
+		Estado e = estado();
+		e.torneo = id;
+		e.torneoAspecto = textura;
+		e.torneoFirma = firma;
+		Parcelas.guardar();
+	}
+
+	/** La figura de quien ganó el último torneo, o null si todavía no lo ha ganado nadie. */
+	static Recompensas.Primero figura() {
+		Estado e = estado();
+		return e.torneo == null ? null : new Recompensas.Primero(Parcelas.nombre(e.torneo), Recompensas.aspecto(e.torneoAspecto, e.torneoFirma));
 	}
 
 	static UUID campeon() {

@@ -75,6 +75,7 @@ def fuentes():
         "calvoscraft.corona": "\ue00f\ue010\ue003\ue011\ue003\ue012\ue013\ue00c\ue00d\ue00e",
         # La tecla de «Mi perfil», en Opciones > Controles.
         "key.category.calvoscraft.calvoscraft": "CalvosCraft", "key.calvoscraft.perfil": "Abrir mi perfil",
+        "key.calvoscraft.aceptar": "Aceptar una petición", "key.calvoscraft.rechazar": "Rechazar una petición",
     }, indent=2) + "\n")
 
 

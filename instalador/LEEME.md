@@ -43,32 +43,20 @@ Con `-web http://127.0.0.1:8080` usa una web local. En Wine funciona la ventana 
 
 Sin firma, al abrirlo sale «Windows protegió su PC»: hay que pulsar «Más información» y «Ejecutar de todas formas». Donde esté activado el Control inteligente de aplicaciones de Windows 11 puede no abrirse; ahí queda Prism o Modrinth.
 
-La opción elegida es [SignPath Foundation](https://signpath.org/terms), gratis para proyectos de código libre. **Aún no está solicitada.** Ninguna firma quita el aviso el primer día: hacen falta semanas y cientos de descargas.
+Se firma con un certificado «Open Source Code Signing» de [Certum](https://shop.certum.eu/open-source-code-signing-on-simplysign.html), el mismo que CalvosCraft Launcher, que muestra el nombre real del responsable. Con una firma de confianza, el Control inteligente de aplicaciones [deja abrir un programa que no conoce](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview). El aviso «Windows protegió su PC» puede tardar semanas y cientos de descargas en desaparecer.
 
-### Qué pide SignPath
+Solo hay que firmarlo una vez, y otra si cambia el programa:
 
-| Condición | Cómo está |
-|---|---|
-| Licencia libre reconocida (OSI) para todo | **Falta** |
-| Construido desde el código, en máquinas de GitHub | Hecho: `.github/workflows/programa-windows.yml` |
-| Nombre y versión iguales en cada programa | Hecho: `winres.json` |
-| Se puede desinstalar y dice lo que hace | Hecho |
-| Publicado y con uso demostrable | **Falta**: el proyecto es nuevo, y pueden rechazarlo por eso |
-| Verificación en dos pasos en GitHub y SignPath | La activa el dueño de cada cuenta |
-| Una persona aprueba cada firma | En SignPath |
-| Página con su «Code signing policy» | Al aceptarlo: el texto está abajo |
+1. En Windows, conecta **SimplySign Desktop** con el código de la aplicación del móvil.
+2. Abre **PowerShell** y ejecuta:
 
-### Cuando lo acepten
+```powershell
+irm https://raw.githubusercontent.com/NkrowOne/Calvoscraft/main/instalador/Firmar-Programa.ps1 | iex
+```
 
-1. En GitHub, Settings, Secrets and variables, Actions: el secreto `SIGNPATH_API_TOKEN` y las variables `SIGNPATH_ORGANIZACION`, `SIGNPATH_PROYECTO` y `SIGNPATH_POLITICA`, con lo que dé SignPath.
-2. En SignPath, configuración del archivo: un `<zip-file>` con `<pe-file path="CalvosCraft.exe">` y dentro `<authenticode-sign />`.
-3. En GitHub, Actions, «Programa de Windows», Run workflow con «Pedir la firma» marcado. Hay una hora para aprobarla en SignPath.
-4. Descarga `CalvosCraft-firmado`, sube su `firma.pem` a `instalador/` y despliega. No es secreta y solo encaja con este programa exacto. La imagen construye el programa, le pone la firma y la comprueba; la web cambia sola el texto del aviso.
-5. Pon en la web y aquí la política, con ese título:
+3. Une la propuesta que crea en GitHub. La imagen construye el programa, le pone `firma.pem` y la comprueba; la web cambia sola el texto del aviso.
 
-> **Code signing policy**: Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). Committers, reviewers and approvers: los del repositorio. Privacy policy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
-
-Si el código del programa cambia, la construcción de la web se para y pide volver a firmar o borrar `firma.pem`.
+Necesita [GitHub CLI](https://cli.github.com) con la sesión iniciada (`gh auth login`). `firma.pem` no es secreta y solo encaja con este programa exacto. Si su código cambia, la construcción de la web se para y pide volver a firmar o borrar `firma.pem`. Cada cambio en esta carpeta prueba todo el proceso con un certificado temporal.
 
 ### Otras vías gratuitas
 
@@ -79,10 +67,6 @@ Si el código del programa cambia, la construcción de la web se para y pide vol
 | Tienda de Microsoft | Descartada: haría falta un permiso especial para escribir en la carpeta de Minecraft |
 
 Para winget: poner en `InstallerSha256` la huella del archivo publicado (sale en la web), comprobar con `winget validate instalador/winget` y enviar esos archivos a [winget-pkgs](https://learn.microsoft.com/windows/package-manager/package/repository). Cada cambio del programa pide versión y huella nuevas. Lo analizan varios antivirus y pueden rechazarlo.
-
-### Si dicen que no
-
-[Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) cuesta 49 € y enseña el nombre real de la persona. [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart), unos 10 $ al mes con una suscripción de pago, es solo para organizaciones en la UE; Microsoft [no ha aclarado](https://learn.microsoft.com/answers/questions/6034844/) si acepta a un autónomo español. Con cualquiera de las dos, el `firma.pem` se saca igual: `osslsigncode extract-signature -pem -in CalvosCraft.exe -out instalador/firma.pem`.
 
 ## Mac y Linux
 

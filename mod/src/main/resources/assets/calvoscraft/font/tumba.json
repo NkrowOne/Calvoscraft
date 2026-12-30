@@ -1,0 +1,486 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_00.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_01.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_02.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_10.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_11.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_12.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_20.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_21.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_22.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_30.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_31.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_fondo_32.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_huecos_00.png",
+   "height": 64,
+   "ascent": -3,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_huecos_01.png",
+   "height": 64,
+   "ascent": -3,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_huecos_02.png",
+   "height": 64,
+   "ascent": -3,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_huecos_10.png",
+   "height": 28,
+   "ascent": -67,
+   "chars": [
+    "\ue30f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_huecos_11.png",
+   "height": 28,
+   "ascent": -67,
+   "chars": [
+    "\ue310"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_huecos_12.png",
+   "height": 28,
+   "ascent": -67,
+   "chars": [
+    "\ue311"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_flechas_00.png",
+   "height": 16,
+   "ascent": -5,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_00.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_01.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue314"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_02.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue315"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_abrir_00.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue316"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_abrir_01.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_abrir_02.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_soltar_00.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_soltar_01.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue31a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_recoger_soltar_02.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_00.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_01.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_02.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_viajar_00.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_viajar_01.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_viajar_02.png",
+   "height": 18,
+   "ascent": -95,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_10.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_11.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_12.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_10.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_11.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_12.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/container/slot/helmet.png",
+   "height": 16,
+   "ascent": -5,
+   "chars": [
+    "\ue32e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/container/slot/chestplate.png",
+   "height": 16,
+   "ascent": -5,
+   "chars": [
+    "\ue32f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/container/slot/leggings.png",
+   "height": 16,
+   "ascent": -5,
+   "chars": [
+    "\ue330"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/container/slot/boots.png",
+   "height": 16,
+   "ascent": -5,
+   "chars": [
+    "\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:gui/sprites/container/slot/shield.png",
+   "height": 16,
+   "ascent": -5,
+   "chars": [
+    "\ue332"
+   ]
+  }
+ ]
+}

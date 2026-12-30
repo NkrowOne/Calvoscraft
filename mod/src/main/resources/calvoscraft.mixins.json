@@ -34,7 +34,8 @@
     "ChatComponentMixin",
     "ChatScreenMixin",
     "FontAccessor",
-    "SugerenciasMixin"
+    "SugerenciasMixin",
+    "ErroresDelChatMixin"
   ],
   "server": [
     "ArbolEnteroMixin",
@@ -49,6 +50,7 @@
     "BucketItemMixin",
     "ChunkGeneratorMixin",
     "CommandsMixin",
+    "CommandSourceStackMixin",
     "ConduitBlockEntityMixin",
     "ConnectionAccessor",
     "ConnectionMixin",
@@ -69,6 +71,7 @@
     "FloodgateEsperaMixin",
     "FlowingFluidMixin",
     "GameModeCommandMixin",
+    "GraveMixin",
     "GraveModelHandlerMixin",
     "HojasEsperaMixin",
     "ItemDisplayElementMixin",
@@ -116,7 +119,9 @@
     "SolsticeGuardarMixin",
     "SolsticeIgnorarMixin",
     "SolsticeNombreMixin",
+    "SolsticeCasaMixin",
     "SolsticePerfilMixin",
+    "SolsticeViajesMixin",
     "ServerPlayerMixin",
     "ServerRecipeBookMixin",
     "ServerVoiceEventsMixin",

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.ReyCreeper;
 import gg.calvos.craft.ciudad.ReyCreeper.Gesto;
+import gg.calvos.craft.ciudad.Utileria;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -598,6 +599,10 @@ public final class Fortaleza extends Partida {
 		for (BlockPos p : BlockPos.betweenClosed(Mth.floor(this.jefe.x() - 1.4), this.suelo + 1, Mth.floor(this.jefe.z() - 1.4), Mth.floor(this.jefe.x() + 1.4), this.suelo + 5, Mth.floor(this.jefe.z() + 1.4))) {
 			BlockState b = this.nivel.getBlockState(p);
 			if (!b.isAir() && Math.hypot(p.getX() - this.cx, p.getZ()) < 23) {
+				if (Utileria.romper(this.nivel, p)) {
+					rotos += 8;
+					continue;
+				}
 				this.nivel.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 				if (rotos++ < 8) {
 					this.polvo(new BlockParticleOption(ParticleTypes.BLOCK, b), Vec3.atCenterOf(p), 8, 0.4, 0.4, 0.1);
