@@ -192,14 +192,24 @@ abstract class Botonera extends ChestMenu {
 				boolean medio = f == 0 && c == ancho / 2;
 				if (this.dibujado || medio) {
 					int n = hueco + f * 9 + c;
-					ItemStack puesto = this.dibujado ? marcar(con(icono.copy(), "nada"), hueco, sitio) : icono;
-					if (this.dibujado && n == RATON) {
-						puesto.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
-					}
-					this.getContainer().setItem(n, puesto);
+					this.getContainer().setItem(n, this.dibujado ? marcar(callar(n, con(icono.copy(), "nada")), hueco, sitio) : icono);
 					this.acciones.put(n, accion);
 				}
 			}
+		}
+	}
+
+	private static ItemStack callar(int hueco, ItemStack i) {
+		if (hueco == RATON) {
+			i.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
+		}
+		return i;
+	}
+
+	/** Un dato que solo se lee: con dibujo, su descripción sale al pasar por todas esas casillas. */
+	protected final void nota(int hueco, int ancho, ItemStack icono) {
+		for (int n = hueco; n < hueco + (this.dibujado ? ancho : 1); n++) {
+			this.getContainer().setItem(n, this.dibujado ? callar(n, con(icono.copy(), "nada")) : icono);
 		}
 	}
 
@@ -262,6 +272,11 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	/** Si ese clic en el inventario propio es de los de Minecraft: mover sus cosas de sitio. */
+	protected boolean libre(int hueco, ContainerInput tipo) {
+		return false;
+	}
+
 	private void sonar() {
 		Vec3 p = this.jugador.position();
 		this.jugador.connection.send(new ClientboundSoundPacket(SoundEvents.UI_BUTTON_CLICK, SoundSource.MASTER, p.x, p.y, p.z, 0.3F, 1.1F, 0));
@@ -270,6 +285,10 @@ abstract class Botonera extends ChestMenu {
 	/** Nada se puede coger ni meter: todo clic es un botón o no es nada. */
 	@Override
 	public void clicked(int hueco, int raton, ContainerInput tipo, Player quien) {
+		if (this.libre(hueco, tipo)) {
+			super.clicked(hueco, raton, tipo, quien);
+			return;
+		}
 		Consumer<ServerPlayer> accion = hueco >= HUECOS ? this.propio(hueco) : this.acciones.get(hueco);
 		if (accion != null && tipo == ContainerInput.PICKUP) {
 			this.sonar();

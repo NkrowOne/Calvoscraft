@@ -144,6 +144,13 @@ public final class Viajes {
 		}
 	}
 
+	/** Si «/tumba» lleva ahora mismo a la que está ahí. */
+	static boolean puedeTumba(ServerPlayer j, GlobalPos tumba) {
+		Muerte m = reciente(j);
+		return m != null && tumba.dimension() == Level.OVERWORLD && m.sitio.dimension() == Level.OVERWORLD && m.sitio.pos().closerThan(tumba.pos(), 24)
+			&& (Proteccion.ciudad(j) || Proteccion.libre(j)) && !Combate.enCombate(j);
+	}
+
 	/** Un viaje por muerte, a unos pasos de la tumba. */
 	static void tumba(ServerPlayer j) {
 		Muerte m = reciente(j);
