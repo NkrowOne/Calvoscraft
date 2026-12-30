@@ -1,0 +1,176 @@
+# tema esperado (varios, separados con |; «-» si no debe contestar) y pregunta
+casa_cuantas	cuantos TP puedo crear
+casa_cuantas	en plan puntos tipo sethome cuantos puedo poner?
+casa_cuantas	ivy cuantos homes tengo
+casa_cuantas	cuantas home se pueden tener en el server
+casa_cuantas	limite de homes
+casa_cuantas	cuantos warps puedo hacer
+casa_guardar	como pongo un sethome
+casa_guardar	/sethome
+casa_guardar	como se hace un sethome aqui
+casa_guardar	quiero poner un punto de tp en mi mina
+casa_guardar	como guardo un sitio para volver luego
+casa_volver	como vuelvo a casa
+casa_volver|casa_guardar	/home
+casa_borrar	quiero borrar un home q ya no uso
+camara_tercera	como puedo alejar la camara
+camara_tercera	como puedo poper tercera persona...
+camara_tercera	como puedo poner tercera persona
+camara_tercera	ivy como pongo la 3ra persona
+camara_tercera	como hago para ver mi muñeco
+camara_tercera	como se cambia la camra
+camara_tercera	tercera persona
+camara_tercera	oye ivy una pregunta como hago para poner la camara desde atras
+camara_tercera	no se como ver a mi personaje por detras
+camara_tercera	quiero verme la skin desde fuera
+camara_primera	como vuelvo a primera persona
+camara_primera	como quito la tercera persona
+camara_boton|camara_tercera	como pongo tercera persona en el movil
+ajustes_mods	como puedo cambiar esta configuracion de algun plugin...
+ajustes_mods	como configuro los mods
+ajustes_mods	donde estan los ajustes de los mods
+ajustes_mods	como cambio las opciones de un pluggin
+mapa_ajustes	el minimapa me sale muy grande como lo cambio
+mapa_ajustes	como muevo el minimapa a la izquierda
+mapa_quitar	como quito el mini mapa
+mapa	como se abre el mapa
+marcas	como pongo un way point
+marcas_quitar	quiero borrar waypoints
+voz	como hablo por el micro
+voz	hay voice chat?
+voz_fallo	no me funciona el microfono
+voz_fallo	la gente no me oye
+voz_ajustes	como cambio de microfono
+voz_ajustes	puedo hablar sin pulsar la tecla?
+voz_silenciar	como me silencio el micro
+voz_volumen	como le bajo el volumen a un jugador
+gestos	como se baila
+gestos	como hago emotes
+shaders	como activo los sheders
+shaders	como kito los shaders
+lag	me va super lagueado
+lag	tengo pocos fps
+brillo	se ve todo muy oscuro
+coordenadas	como miro las cordenadas
+teclas	como cambio los controles
+teclas	como cambio la tecla de hablar
+teclas_mods	que teclas tiene el launcher
+interfaz	se me ven los menus muy pequeños
+captura	como saco una foto
+fov	como subo el fov
+zoom	como hago zoom
+sensibilidad	como bajo la sensi
+idioma	como lo pongo en español
+sonido	como quito la musica del juego
+chat_ajustes	como hago el chat mas pequeño
+pantalla_completa	como pongo pantalla completa
+parcela	como consigo una parsela
+parcela	como hago mi casa
+parcela	donde puedo hacerme una casa en la ciudad
+parcela_ir	como voy a mi plot
+parcela_cuantas	cuantas parcelas se pueden tener
+parcela_cuantas	cuanto vale la parcela mediana
+parcela_cuantas	quiero una parcela mas grande
+parcela_dejar	como abandono mi parcela
+parcela_vender	como vendo mi parcela
+parcela_visitar	como visito la parcela de otro
+construir_no	porque no puedo romper bloques
+construir_no	no me deja construir en mi parcela
+creativo	como me pongo en creativo
+creativo	como vuelo
+creativo	como cambio el gamemode
+baul	donde guardo mis cosas
+baul	hay ender chest?
+baul_grande	como hago el baul mas grande
+amigos	como meto a un amigo en mi parcela
+amigos	como añado amigos
+amigos	quiero que mi colega pueda construir conmigo
+amigos_quitar	como echo a un amigo de la parcela
+ir	como me teletransporto a un amigo
+ir	como hago tpa
+ir	tp a un amigo
+traer	como hago que venga mi amigo
+aceptar	como acepto el tpa
+mensaje	como mando un msg privado
+correo	como le escribo a alguien que no esta conectado
+ignorar	hay un pesado insultando como lo bloqueo
+denunciar	hay uno con hacks
+denunciar	quiero hablar con un admin
+online	quien esta conectado
+ciudad	como vuelvo al spawn
+ciudad	/spawn
+salvaje	como salgo de la ciudad
+salvaje	donde esta el survival
+tumba	me han matado y he perdido todo
+tumba	como recupero mis cosas al morir
+tumba|inventario_perdido	he perdido todos mis objetos
+pvp	aqui hay pvp?
+sebusca	como pongo un bounty
+noria	como me subo a la noria
+calvomatica	cuanto cuesta la calvomatica
+gorro_poner	como me quito el gorro
+gorro_poner	como me pongo el aura
+titulo	como compro un titulo
+monedas	como consigo dinero
+monedas	como gano mas monedas
+monedas_gastar	para que valen las monedas
+pagar	como le doy dinero a un amigo
+pagar	como paso monedas
+dinero_real	venden vip?
+mercado	donde esta la tienda
+mercado	donde vendo cosas
+mercado_jugadores	como vendo algo a otro jugador
+armeria	donde compro una espada
+armeria	donde compro comida
+misiones	donde veo las misiones
+semana	cuales son las misiones semanales
+encargo	cual es el encargo de hoy
+regalo	donde cojo el regalo diario
+curar	como me curo
+curar	tengo hambre
+muebles	como consigo un sofa
+sentarse	como me siento en una silla
+musica	como pongo mi musica en un disco
+skin	como me cambio la skin
+contrasena	quiero cambiar mi contraseña
+contrasena_olvidada	se me ha olvidado la contraseña
+vincular	como junto mi cuenta del movil con la del pc
+bedrock	puedo jugar desde el movil?
+bedrock	se puede jugar en la play
+entrar	cual es la ip
+entrar	que version es
+launcher	donde me bajo el launcher
+launcher_mods	puedo meter mis propios mods
+minijuegos	como juego un minijuego
+rey	a que hora sale el rey creeper
+torneo	cuando es el torneo
+concurso	como voto en el concurso
+globo	donde cae el globo
+mazmorras	donde hay una dungeon
+nether	como hago el portal del nether
+end	donde esta el dragon
+diamantes	a que capa estan los diamantes
+encantar	como encanto el pico
+dormir	como duermo
+recetas	como se craftea una mesa
+recetas	como veo las recetas
+planos	como pongo un schematic
+reinicio	a que hora se reinicia el server
+discord	pasame el discord
+comandos	que comandos hay
+ayuda	soy nuevo que hago
+ayuda	que se puede hacer en este servidor
+nube	como se llama el gato
+bot	eres un bot?
+ivy	quien eres
+alojado	donde esta alojado el servidor
+gracias	gracias ivy
+gracias	muchas gracias!!
+hola	que tal ivy
+adios	adios ivy
+hola	hola ivy
+-	que tiempo hace en madrid
+-	quien gano el mundial
+-	cuanto es 2 mas 2
+-	me gusta el futbol
+-	te cuento un chiste
