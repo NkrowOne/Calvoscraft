@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import de.tomalbrc.filament.api.FilamentLoader;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Miniaturas;
@@ -76,18 +77,12 @@ public final class Muebles {
 
 	/** Si a este jugador hay que darle bloques normales. */
 	public static boolean sinModelos(PacketContext quien) {
-		var perfil = quien.get(PacketContext.GAME_PROFILE);
-		return perfil != null && (perfil.id().getMostSignificantBits() == 0 || !PolymerResourcePackUtils.hasMainPack(quien));
-	}
-
-	private static boolean bedrock(PacketContext quien) {
-		var perfil = quien.get(PacketContext.GAME_PROFILE);
-		return perfil != null && perfil.id().getMostSignificantBits() == 0;
+		return quien.get(PacketContext.GAME_PROFILE) != null && (Bedrock.es(quien) || !PolymerResourcePackUtils.hasMainPack(quien));
 	}
 
 	/** Lo que ve en su lugar quien no tiene los modelos. En Bedrock, los que se dibujan con {@link FigurasBedrock} no se ven como bloques. */
 	public static BlockState normal(BlockState mueble, PacketContext quien) {
-		if (!bedrock(quien)) {
+		if (!Bedrock.es(quien)) {
 			return normal(mueble);
 		}
 		Identifier id = BuiltInRegistries.BLOCK.getKey(mueble.getBlock());

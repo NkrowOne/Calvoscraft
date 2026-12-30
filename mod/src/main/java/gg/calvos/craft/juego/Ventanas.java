@@ -151,7 +151,7 @@ public final class Ventanas {
 		return new PlainMessage(Marca.poner(t, "cifras"), 320);
 	}
 
-	private static Action orden(String comando) {
+	static Action orden(String comando) {
 		return new StaticAction(new ClickEvent.RunCommand(comando));
 	}
 
@@ -163,7 +163,7 @@ public final class Ventanas {
 		return new CustomAll(id, Optional.empty());
 	}
 
-	private static Action plantilla(String texto) {
+	static Action plantilla(String texto) {
 		return new CommandTemplate(ParsedTemplate.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive(texto)).getOrThrow());
 	}
 
@@ -248,6 +248,7 @@ public final class Ventanas {
 				boton("red_bed", "&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),
 				boton("oak_door", "&eVolver a casa", "&7/casa · Vuelve al lugar guardado", 150, orden("/casa")),
 				boton("ender_pearl", "&bIr con alguien", "&7/ir · Reúnete con otro jugador", 150, orden("/ir")),
+				boton("name_tag", "&bUnir Java y Bedrock", "&7/vincular · Usa la misma partida en los dos", 150, orden("/vincular")),
 				con(boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"),
 				switch (Modpack.de(j)) {
 					case VIEJO -> con(boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.MODPACK)), "imagen=corona");

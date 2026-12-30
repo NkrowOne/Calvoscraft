@@ -3,6 +3,13 @@
 Lo hacen dos mods: **Geyser** (traduce entre Bedrock y Java) y **Floodgate** (comprueba la cuenta de Xbox).
 No hace falta tener Minecraft de Java ni registrarse. Los nombres de Bedrock llevan un punto delante: `.Pepe`.
 
+## Unir la cuenta de Java y la de Bedrock
+
+Cada jugador lo decide con `/vincular` (`Cuentas.java`). El código se recibe en Java y se escribe en Bedrock. Desde entonces, en las dos se usa la partida de Java, con su nombre, su skin y su rango; la de Bedrock se queda guardada y vuelve al separar las cuentas con `/vincular separar`.
+
+- Las uniones están en `calvoscraft/datos.json`, dentro del mundo. `player-link`, de Floodgate, sigue apagado y no hace falta.
+- Una cuenta unida entra con el identificador de Java, que ya no empieza por ceros. Para saber si alguien juega desde Bedrock, usa siempre `Bedrock.es(...)`, que mira la conexión.
+
 ## Qué hay que abrir
 
 Desde la versión 26.60 (octubre de 2026), Bedrock **ya no entra solo por UDP**. Hace falta el puerto 19132 en:
@@ -48,7 +55,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 - La noria es la misma que en Java: gira a la vez, enciende sus luces de noche y se puede subir a ella.
 - Las cabezas de criaturas se ven con su dibujo, también en el inventario. Las mazmorras están hechas con bloques normales: se ven igual que en Java.
 - Ivy y los vecinos son los mismos que en Java, con sus gorros, gestos y nombre. Lo que dicen sale también sobre la barra de objetos.
-- Los menús tienen los colores y el marco de los de Java, y el logo de la bienvenida es el mismo dibujo. Son listas de botones grandes, para tocarlas con el dedo (`Formularios.java`): quien crea un menú con `Botonera.mostrar` o una ventana con `Ventanas.abrir` ya tiene la versión de Bedrock.
+- Los menús tienen el panel azul marino de los de Java, y el logo de la bienvenida es el mismo dibujo. Cada botón lleva el objeto que tiene en Java (el de `Ventanas.boton(objeto, …)` o el del hueco), sin recuadro, y su nombre va en blanco; en rojo, solo lo que borra o sanciona. Son listas de botones grandes, para tocarlas con el dedo (`Formularios.java`): quien crea un menú con `Botonera.mostrar` o una ventana con `Ventanas.abrir` ya tiene la versión de Bedrock.
 - Las estatuas de los premios, sus peanas, los arcos de las parcelas, los gorros y el baúl morado son los mismos que en Java. La tapa del baúl también se abre.
 - En el chat de Bedrock no se puede pulsar nada: cada botón entre corchetes se cambia por el comando que hay que escribir (`Bedrock.chat`). Quien escribe un mensaje no tiene que hacer nada.
 - El chat de voz y los gestos de los mods no funcionan en Bedrock.
@@ -83,6 +90,8 @@ los móviles vuelven a preguntar si confían en el servidor.
 - Los fallos del paquete solo se ven en el juego: Ajustes, Creador, «Activar el archivo de registro de contenido». En Windows se guarda en `%APPDATA%\Minecraft Bedrock\logs`.
 
 ## Versiones
+
+Si cambias la versión de Floodgate o de EasyAuth, comprueba que `/vincular` sigue funcionando: con las cuentas unidas, desde Bedrock se entra sin contraseña, y desde Java se sigue pidiendo.
 
 Geyser 2.12.2-b1352 es la última para Java 26.3 y admite Bedrock 26.40 a 26.71. Geyser ya solo saca versiones para
 Java 26.4.1: cuando Bedrock se actualice más allá, habrá que subir el servidor de versión para que sigan entrando.

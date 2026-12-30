@@ -231,8 +231,8 @@ public final class Formularios {
 		return sinColor(texto(j, c));
 	}
 
-	/** Todos los nombres van en blanco, como en Java. Solo guardan su color lo que borra (rojo), lo que está listo (verde) y el nivel de una pieza. */
-	private static String enBlanco(String t) {
+	/** Los nombres van en blanco, como en Java, menos lo que borra, en rojo. En los objetos guardan también su color lo que está listo, en verde, y el nivel de cada pieza. */
+	private static String enBlanco(String t, boolean objeto) {
 		Matcher m = COLORES_DEL_PRINCIPIO.matcher(t);
 		m.lookingAt();
 		String antes = m.group();
@@ -240,14 +240,14 @@ public final class Formularios {
 		for (int i = 1; i < antes.length(); i += 2) {
 			color = "0123456789abcdef".indexOf(antes.charAt(i)) >= 0 ? antes.charAt(i) : antes.charAt(i) == 'r' ? -1 : color;
 		}
-		boolean guarda = color == 'c' || color == 'a' || color == '7' || color > 0 && color != 'e' && !antes.contains("§l");
+		boolean guarda = color == 'c' || objeto && (color == 'a' || color == '7' || color > 0 && color != 'e' && !antes.contains("§l"));
 		return (guarda ? "§" + (char) color : "§f") + t.substring(antes.length()).replace("§l", "");
 	}
 
 	/** El nombre arriba y lo que quepa de la explicación debajo. */
-	private static String rotulo(ServerPlayer j, Component nombre, int cuantos, List<Component> notas) {
+	private static String rotulo(ServerPlayer j, Component nombre, int cuantos, List<Component> notas, boolean objeto) {
 		UUID id = j.getUUID();
-		StringBuilder s = new StringBuilder(enBlanco(texto(id, nombre, true)));
+		StringBuilder s = new StringBuilder(enBlanco(texto(id, nombre, true), objeto));
 		if (cuantos > 1) {
 			s.append(" §r×").append(cuantos);
 		}
@@ -337,7 +337,7 @@ public final class Formularios {
 	}
 
 	static Boton boton(ServerPlayer j, ItemStack i, String imagen, Runnable accion) {
-		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i)), imagen != null ? imagen : imagen(i), accion);
+		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i), true), imagen != null ? imagen : imagen(i), accion);
 	}
 
 	/** Lo que en Java es un objeto que solo se mira. Si su nombre no tiene color, va en amarillo para que se distinga de la explicación. */
@@ -413,7 +413,7 @@ public final class Formularios {
 		List<Boton> l = new ArrayList<>();
 		for (ActionButton b : todos) {
 			l.add(new Boton(
-				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of())), dibujo(b),
+				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
 				escriben.contains(b) ? () -> rellenar(j, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
 			));
 		}

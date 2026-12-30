@@ -20,7 +20,7 @@ repositories {
     maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 }
 
-configurations { geyser }
+configurations { geyser; floodgate }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -41,6 +41,8 @@ dependencies {
     // El mismo archivo que lleva el servidor (mods/mods.lock.json), y dentro de él, lo que usa su interfaz.
     geyser "maven.modrinth:geyser:${project.geyser_version}"
     compileOnly files({ configurations.geyser.files + configurations.geyser.files.collectMany { zipTree(it).matching { include 'META-INF/jars/events-*.jar', 'META-INF/jars/base-api-*.jar', 'META-INF/jars/cumulus-*.jar', 'META-INF/jars/api-*.jar', 'META-INF/jars/immutable-*.jar' }.files } })
+    floodgate "maven.modrinth:floodgate:${project.floodgate_version}"
+    compileOnly files({ configurations.floodgate.files + configurations.floodgate.files.collectMany { zipTree(it).matching { include 'META-INF/jars/common-*.jar' }.files } })
 }
 
 processResources {
