@@ -74,7 +74,7 @@ final class MenuBase {
 				.then(literal("guardar").then(numero().then(torreta().executes(c -> Comandos.con(c, (j, x) -> {
 					Bases.Base b = cual(j, x);
 					Bases.Torreta t = cual(b, x);
-					if (t != null) {
+					if (t != null && !Pirateo.ocupada(j, b)) {
 						Bases.retirar(j.level().getServer().overworld(), b, t);
 						j.sendSystemMessage(Texto.aviso("&aTorreta guardada. &fPuedes volver a colocarla gratis desde &e/base"));
 					}
@@ -82,7 +82,7 @@ final class MenuBase {
 				.then(literal("mover").then(numero().then(torreta().executes(c -> Comandos.con(c, (j, x) -> {
 					Bases.Base b = cual(j, x);
 					Bases.Torreta t = cual(b, x);
-					if (t != null) {
+					if (t != null && !Pirateo.ocupada(j, b)) {
 						Bases.retirar(j.level().getServer().overworld(), b, t);
 						PiezaBase.elegir(j, PiezaBase.Cual.TORRETA);
 					}
@@ -96,7 +96,7 @@ final class MenuBase {
 					}))
 					.then(literal("confirmar").executes(c -> Comandos.con(c, (j, x) -> {
 						Bases.Base b = cual(j, x);
-						if (b != null) {
+						if (b != null && !Pirateo.ocupada(j, b)) {
 							Bases.retirar(j.level().getServer().overworld(), b);
 							j.sendSystemMessage(Texto.aviso("&aAtril retirado. &fEste sitio ya no está protegido. Puedes volver a colocarlo gratis desde &e/base"));
 						}
@@ -161,7 +161,7 @@ final class MenuBase {
 			botones.add(boton("filled_map", "&fBase " + numero(b) + " &7· &e" + b.x + ", " + b.z, "&7Torretas, flechas y protección", ANCHO, orden("/base ver " + numero(b))));
 		}
 		String explica = d.bases.isEmpty()
-			? "&fColoca un atril con escudo en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres.\n&aEl primero es gratis. &7Los siguientes cuestan " + Texto.numero(Bases.PRECIO) + " monedas"
+			? "&fColoca un atril con escudo en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres." + (d.atriles == 0 ? "\n&aEl primero es gratis. &7Los siguientes cuestan " + Texto.numero(Bases.PRECIO) + " monedas" : "")
 			: "&fElige una base para ver sus torretas y sus flechas.";
 		abrir(
 			j, "&lMi base", true, DialogAction.CLOSE,
@@ -176,10 +176,10 @@ final class MenuBase {
 		boolean aqui = Bases.en(j) == b;
 		List<ActionButton> botones = new ArrayList<>();
 		if (aqui && b.torretas.size() < Bases.TORRETAS) {
-			botones.add(principal(boton("dispenser", "&a&lColocar una torreta", coste(d.torretasGuardadas(), Bases.PRECIO_TORRETA), ANCHO, orden("/base torreta"))));
+			botones.add(principal(boton("calvoscraft:base/icono_torreta", "&a&lColocar una torreta", coste(d.torretasGuardadas(), Bases.PRECIO_TORRETA), ANCHO, orden("/base torreta"))));
 		}
 		if (!b.torretas.isEmpty()) {
-			botones.add(boton("crossbow", "&fMis torretas", "&7Elige a quién disparan, cárgalas o cámbialas de sitio", ANCHO, orden("/base torretas " + n)));
+			botones.add(boton("calvoscraft:base/icono_torreta", "&fMis torretas", "&7Elige a quién disparan, cárgalas o cámbialas de sitio", ANCHO, orden("/base torretas " + n)));
 		}
 		if (aqui) {
 			botones.add(boton("light_blue_dye", "&bVer hasta dónde llega", "&7Muestra el borde durante unos segundos", ANCHO, orden("/base borde " + n)));
@@ -202,7 +202,7 @@ final class MenuBase {
 		botones.add(principal(boton("arrow", "&a&lCargar flechas", "&7Guarda las flechas que llevas para tus torretas", ANCHO, orden("/base flechas"))));
 		for (int i = 0; i < b.torretas.size(); i++) {
 			Bases.Torreta t = b.torretas.get(i);
-			botones.add(boton("crossbow", "&fTorreta " + (i + 1) + " &7· &e" + t.x + ", " + t.z, "&f" + t.modo.dice(), ANCHO, orden("/base torreta " + n + " " + (i + 1))));
+			botones.add(boton("calvoscraft:base/icono_torreta", "&fTorreta " + (i + 1) + " &7· &e" + t.x + ", " + t.z, "&f" + t.modo.dice(), ANCHO, orden("/base torreta " + n + " " + (i + 1))));
 		}
 		abrir(
 			j, "&lMis torretas", true, DialogAction.CLOSE,

@@ -2,7 +2,6 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.mojang.serialization.Codec;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Plano;
@@ -18,11 +17,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -63,12 +59,9 @@ public final class Bases {
 	private static final Set<String> SIN_INTERES = Set.of("mineshaft", "ruined_portal", "shipwreck", "buried_treasure", "ocean_ruin", "nether_fossil");
 	/** Bloques de tierra que tiene encima una construcción para que cuente como enterrada. */
 	private static final int ENTERRADA = 4;
+	/** Hasta dónde puede quedar un portal nuevo del sitio que le toca. */
+	private static final int PORTAL = 18;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	/** Cuántos bloques ha colocado cada jugador en ese trozo de mundo: nadie puede quedarse con lo que ha construido otro. */
-	private static final AttachmentType<Map<UUID, Integer>> COLOCADOS = AttachmentRegistry.createPersistent(
-		Identifier.fromNamespaceAndPath(CalvosCraft.ID, "colocados"), Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT)
-	);
-
 	/** A quién dispara una torreta. Los nombres están guardados en bases.json: no cambiarlos. */
 	enum Modo {
 		TODOS("a monstruos e intrusos", "&a"), MONSTRUOS("solo a monstruos", "&e"), INTRUSOS("solo a intrusos", "&c"), NADIE("apagada", "&7");
@@ -172,6 +165,8 @@ public final class Bases {
 	/** Solo para que quede registrado antes de abrir el mundo. */
 	public static void registrar() {
 		PiezaBase.registrar();
+		Construido.registrar();
+		Golems.registrar();
 	}
 
 	// --- Guardado -----------------------------------------------------------------------------------------
@@ -180,6 +175,7 @@ public final class Bases {
 		archivo = s.getWorldPath(LevelResource.ROOT).resolve(CalvosCraft.ID).resolve("bases.json");
 		datos = new Datos();
 		ALA_VISTA.clear();
+		Construido.olvidar();
 		if (Files.exists(archivo)) {
 			try (Reader r = Files.newBufferedReader(archivo)) {
 				Datos leidos = GSON.fromJson(r, Datos.class);
@@ -307,17 +303,15 @@ public final class Bases {
 		if (!(j instanceof ServerPlayer) || nivel.dimension() != Level.OVERWORLD || Plano.enCiudad(p.getX(), p.getZ())) {
 			return;
 		}
-		var chunk = nivel.getChunkAt(p);
-		// Siempre un mapa nuevo: el anterior puede estar guardándose.
-		Map<UUID, Integer> ahora = new HashMap<>(chunk.getAttachedOrElse(COLOCADOS, Map.of()));
-		ahora.merge(j.getUUID(), 1, Integer::sum);
-		chunk.setAttached(COLOCADOS, ahora);
+		Construido.apuntar(nivel, p, j.getUUID());
 		if (nivel.getBlockEntity(p) instanceof Container && comun(nivel, p)) {
 			j.sendSystemMessage(Texto.aviso("&fEsta mazmorra está abierta a todos: lo que guardes aquí &cno está protegido"));
 		}
 	}
 
 	// --- Dónde se puede -----------------------------------------------------------------------------------
+
+	static final String COMPROBANDO = "&fComprobando si el sitio está libre…";
 
 	/** Lo que impide proteger ese sitio, o null. */
 	static String pega(ServerPlayer j, BlockPos p) {
@@ -346,23 +340,15 @@ public final class Bases {
 		if (ALA_VISTA.computeIfAbsent(ChunkPos.pack(cx, cz), k -> alaVista(nivel, cx, cz))) {
 			return "&fAquí hay una construcción del mundo abierta a todos. Busca otro sitio";
 		}
-		Map<UUID, Integer> colocados = new HashMap<>();
 		for (int x = -LADO; x <= LADO; x++) {
 			for (int z = -LADO; z <= LADO; z++) {
-				var chunk = nivel.getChunk(cx + x, cz + z);
 				if (Carga.protege(nivel, new BlockPos((cx + x) * 16 + 8, p.getY(), (cz + z) * 16 + 8))) {
 					return "&fAquí ha aterrizado el globo de carga. Busca otro sitio";
 				}
-				chunk.getAttachedOrElse(COLOCADOS, Map.<UUID, Integer>of()).forEach((id, n) -> colocados.merge(id, n, Integer::sum));
 			}
 		}
-		int suyos = colocados.getOrDefault(j.getUUID(), 0);
-		for (var e : colocados.entrySet()) {
-			if (e.getValue() > suyos && !e.getKey().equals(j.getUUID()) && !Parcelas.esAmigo(e.getKey(), j.getUUID())) {
-				return "&fOtro jugador ha construido aquí. Busca otro sitio";
-			}
-		}
-		return null;
+		Boolean deOtro = Construido.deOtro(nivel, j, cx, cz, LADO);
+		return deOtro == null ? COMPROBANDO : deOtro ? "&fOtro jugador ha construido aquí. Busca otro sitio" : null;
 	}
 
 	/** Sitios en los que ya se ha mirado si hay una construcción del juego a la vista. */
@@ -505,7 +491,44 @@ public final class Bases {
 			en(j.level(), p.getX(), p.getZ()).torretas.add(t);
 		}
 		cambiado();
+		if (atril) {
+			Golems.adoptar(j.level(), en(j.level(), p.getX(), p.getZ()));
+		}
 		return true;
+	}
+
+	/** Si en ese sitio, o a su alrededor, hay una base en la que no puede entrar. */
+	private static boolean ajena(Level nivel, BlockPos p, Player j) {
+		for (int x = -PORTAL; x <= PORTAL; x += PORTAL) {
+			for (int z = -PORTAL; z <= PORTAL; z += PORTAL) {
+				Base b = en(nivel, p.getX() + x, p.getZ() + z);
+				if (b != null && !permite(b, j)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** El sitio más cercano en el que ese jugador puede abrir un portal sin aparecer en la base de otro. */
+	public static BlockPos fuera(Level nivel, BlockPos p, Player j) {
+		if (!ajena(nivel, p, j)) {
+			return p;
+		}
+		for (int lejos = 16; lejos <= 512; lejos += 16) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				BlockPos otro = p.relative(d, lejos);
+				if (!Plano.enCiudad(otro.getX(), otro.getZ()) && !ajena(nivel, otro, j)) {
+					return otro;
+				}
+			}
+		}
+		return p;
+	}
+
+	public static boolean ajeno(Level nivel, BlockPos p, Player j) {
+		Base b = en(nivel, p.getX(), p.getZ());
+		return b != null && !permite(b, j);
 	}
 
 	/** La protección termina, y el atril y las torretas quedan guardados. */

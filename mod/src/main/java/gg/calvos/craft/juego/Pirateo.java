@@ -93,8 +93,21 @@ public final class Pirateo {
 		return CalvosCraft.servidor().getTickCount();
 	}
 
+	public static boolean probando(ServerPlayer j) {
+		return PRUEBAS.containsKey(j.getUUID());
+	}
+
 	static boolean abierta(Bases.Base b) {
 		return ASALTOS.containsKey(b);
+	}
+
+	/** Mientras la están pirateando, su dueño no puede quitarla de en medio. */
+	static boolean ocupada(ServerPlayer j, Bases.Base b) {
+		if (!abierta(b) && PRUEBAS.values().stream().noneMatch(p -> p.base == b)) {
+			return false;
+		}
+		j.sendSystemMessage(Texto.aviso("&cEstán pirateando esta base. &fEspera a que termine el asalto"));
+		return true;
 	}
 
 	private static Asalto suyo(Bases.Base b, UUID quien) {
@@ -377,12 +390,17 @@ public final class Pirateo {
 				if (!que.isEmpty()) {
 					int n = i;
 					ItemStack visto = que.copy();
-					this.muestra(hueco++, que, List.of("&eHaz clic para llevártelo"), j -> this.llevarse(n, visto));
+					this.muestra(hueco++, que, List.of(guarda(que) ? "&7No puedes llevártelo: guarda otros objetos" : "&eHaz clic para llevártelo"), j -> this.llevarse(n, visto));
 				}
 			}
 			if (hueco == 0) {
 				this.nota(22, 1, icono(net.minecraft.world.item.Items.COBWEB, "&fEstá vacío"));
 			}
+		}
+
+		/** Una caja llena valdría por muchas pilas. */
+		private static boolean guarda(ItemStack i) {
+			return Block.byItem(i.getItem()) instanceof net.minecraft.world.level.block.ShulkerBoxBlock && i.has(DataComponents.CONTAINER) || i.has(DataComponents.BUNDLE_CONTENTS);
 		}
 
 		private void llevarse(int n, ItemStack visto) {
@@ -397,7 +415,7 @@ public final class Pirateo {
 				this.contestar("Ya no está");
 				return;
 			}
-			if (Block.byItem(hay.getItem()) instanceof net.minecraft.world.level.block.ShulkerBoxBlock && hay.has(DataComponents.CONTAINER) || hay.has(DataComponents.BUNDLE_CONTENTS)) {
+			if (guarda(hay)) {
 				this.contestar("No puedes llevarte cajas ni bolsas que guardan objetos");
 				return;
 			}

@@ -190,6 +190,11 @@ public final class Ventanas {
 			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
 			return;
 		}
+		if (botones.isEmpty() && salida != null) {
+			// El juego expulsa a quien recibe una ventana sin botones.
+			botones = List.of(salida);
+			salida = null;
+		}
 		Dialog d = new MultiActionDialog(
 			new CommonDialogData(titulo, Optional.empty(), cerrable, false, despues, cuerpo, campos), botones, Optional.ofNullable(salida), columnas
 		);

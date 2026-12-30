@@ -66,7 +66,10 @@ import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.TntBlock;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -221,11 +224,25 @@ public final class Proteccion {
 		// La cabecera de la cama ocupa el bloque siguiente.
 		BlockPos otro = bloque instanceof AbstractBedBlock ? p.relative(donde.getHorizontalDirection()) : p;
 		if (puede(j, donde.getLevel(), p) && puede(j, donde.getLevel(), otro)) {
+			if (mueve(bloque) && deVisitaEnMazmorra(j, p)) {
+				((ServerPlayer) j).sendSystemMessage(Texto.de("&cNo puedes colocar eso debajo de la base de otro jugador"), true);
+				reenviar(j);
+				return true;
+			}
 			return false;
 		}
 		avisar(j, puede(j, donde.getLevel(), p) ? otro : p);
 		reenviar(j);
 		return true;
+	}
+
+	/** Lo que mueve objetos o bloques, o da señal de redstone. */
+	private static boolean mueve(Block b) {
+		return b instanceof EntityBlock || b instanceof PistonBaseBlock || b instanceof TntBlock || b.defaultBlockState().isSignalSource();
+	}
+
+	private static boolean deVisitaEnMazmorra(Player j, BlockPos p) {
+		return !libre(j) && Bases.ajeno(j.level(), p, j);
 	}
 
 	/** Lo que tocan los muebles y las herramientas de otros mods sin pasar por los avisos de Fabric. */
@@ -414,6 +431,10 @@ public final class Proteccion {
 			boolean dentro = puede(j, nivel, pos);
 			if (!dentro && guarda(nivel.getBlockState(pos)) && Parcelas.puede(Plano.zona(pos.getX(), pos.getZ()), j.getUUID())) {
 				((ServerPlayer) j).sendSystemMessage(Texto.de("&fEste cofre es decorativo. Usa el baúl de la ciudad: &e/baul"), true);
+				reenviar(j);
+				return InteractionResult.FAIL;
+			}
+			if (dentro && j.getItemInHand(mano).getItem() instanceof MinecartItem && deVisitaEnMazmorra(j, pos)) {
 				reenviar(j);
 				return InteractionResult.FAIL;
 			}
@@ -622,7 +643,8 @@ public final class Proteccion {
 		if (!victimaDentro) {
 			if (Bases.hay(victima.level(), victima.getBlockX(), victima.getBlockZ()) && !salvaje(victima)) {
 				Entity causa = autor instanceof OwnableEntity mascota && mascota.getOwner() instanceof Player amo ? amo : autor;
-				return !fuente.is(DamageTypeTags.IS_EXPLOSION) && !(causa instanceof Player j && !puedeGolpear(j, victima));
+				// Las flechas de un dispensador no tienen autor, y pueden venir de fuera.
+				return !fuente.is(DamageTypeTags.IS_EXPLOSION) && !(autor == null && fuente.getDirectEntity() instanceof Projectile) && !(causa instanceof Player j && !puedeGolpear(j, victima));
 			}
 			return true;
 		}
