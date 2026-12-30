@@ -402,7 +402,7 @@ public final class Comandos {
 			return;
 		}
 		if (!Parcelas.pagar(j.getUUID(), n, null)) {
-			j.sendSystemMessage(Texto.aviso("&cNo tienes monedas suficientes."));
+			j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (n - Parcelas.cuenta(j.getUUID()).monedas) + " monedas&c."));
 			return;
 		}
 		Parcelas.apuntarEnvio(j.getUUID(), id, n);
@@ -471,7 +471,9 @@ public final class Comandos {
 		String nombre = StringArgumentType.getString(c, "jugador");
 		UUID id = Parcelas.buscar(nombre);
 		if (id == null) {
-			j.sendSystemMessage(Texto.aviso("&cNo se encuentra a &f" + nombre + "&c. Debe haber entrado al menos una vez."));
+			boolean parcela = nombre.matches("\\d+");
+			j.sendSystemMessage(parcela ? Texto.aviso("&cNo existe la parcela " + nombre + ". ").append(Texto.boton("&e[Ver mis parcelas]", "/parcela lista", "&7Abre la lista de tus parcelas"))
+				: Texto.aviso("&cNadie con el nombre &e" + nombre + "&c ha entrado en el servidor. Revisa cómo se escribe."));
 		}
 		return id;
 	}
@@ -491,7 +493,7 @@ public final class Comandos {
 
 	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
 		if (Parcelas.de(j.getUUID()).isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&cPrimero consigue una parcela con &e/parcela"));
+			j.sendSystemMessage(Texto.aviso("&cPrimero necesitas una parcela. ").append(Texto.boton("&e[Conseguir una]", "/parcela", "&7La primera es gratis")));
 			return;
 		}
 		UUID id = pedido(j, c);
@@ -516,7 +518,7 @@ public final class Comandos {
 
 	private static void dejar(ServerPlayer j, Plano.Parcela p, boolean seguro) {
 		if (!Parcelas.de(j.getUUID()).contains(p)) {
-			j.sendSystemMessage(Texto.aviso("&cEsa parcela no es tuya."));
+			j.sendSystemMessage(Texto.aviso("&cEsa parcela no es tuya. ").append(Texto.boton("&e[Ver mis parcelas]", "/parcela lista", "&7Abre la lista de tus parcelas")));
 			return;
 		}
 		if (!seguro) {

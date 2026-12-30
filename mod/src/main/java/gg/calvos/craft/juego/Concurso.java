@@ -409,7 +409,7 @@ public final class Concurso {
 	private static void cual(CommandContext<CommandSourceStack> c, java.util.function.Consumer<Plano.Parcela> hacer, ServerPlayer j) {
 		int n = IntegerArgumentType.getInteger(c, "numero");
 		if (Plano.PARCELAS.stream().noneMatch(p -> p.id() == n)) {
-			j.sendSystemMessage(Texto.aviso("&cNo existe la parcela " + n + "."));
+			j.sendSystemMessage(Texto.aviso("&cNo existe la parcela " + n + ". ").append(Texto.boton("&e[Ver el concurso]", "/concurso", "&7Las obras que participan")));
 		} else {
 			parcela(n, hacer);
 		}
@@ -431,7 +431,7 @@ public final class Concurso {
 	private static void descartar(ServerPlayer j, Plano.Parcela p) {
 		UUID autor = autor(p);
 		if (autor == null) {
-			j.sendSystemMessage(Texto.aviso("&cEsa parcela no participa en el concurso."));
+			j.sendSystemMessage(Texto.aviso("&cEsa parcela no participa en el concurso. ").append(Texto.boton("&e[Ver el concurso]", "/concurso", "&7Las obras que participan")));
 			return;
 		}
 		estado().obras.remove(autor);

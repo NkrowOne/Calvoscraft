@@ -6,8 +6,6 @@ Se dibuja a 4×, el tamaño exacto con el que se ve en una pantalla de 1080 lín
 Las letras propias van en la fuente del juego; juego/Chat.java las pide por su nombre (calvoscraft.icono.*, calvoscraft.cara.*, calvoscraft.titulo.*).
 """
 import json
-import re
-import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -19,7 +17,7 @@ LETRA = RES / "calvoscraft/font/fredoka.ttf"
 ALTO, P = 9, 32
 # Las primeras letras propias libres: las anteriores son del logo (generar_recursos.py).
 ICONOS, CARAS, TITULOS = 0xE020, 0xE040, 0xE060
-BANDA, SENALES, HUECOS, BOTONES = 0xE080, 0xE090, 0xE0F0, 0xE100
+BANDA, SENALES, HUECOS = 0xE080, 0xE090, 0xE0F0
 # Donde empieza el texto de cada línea, tras la cara o el icono: así todo queda en columna.
 COLUMNA = 12
 # Lo que mide la banda de los avisos destacados y dónde empieza a deshacerse, en píxeles del juego; y lo más transparente que se dibuja.
@@ -30,13 +28,13 @@ ORO, NOCHE = (255, 205, 74), (22, 28, 48)
 AZUL = (63, 116, 189)
 # nombre: (fondo, color del dibujo)
 AVISOS = {
-    "aviso": (ORO, NOCHE), "error": ((255, 107, 107), (255, 255, 255)), "hecho": ((82, 214, 138), NOCHE),
+    "aviso": (ORO, NOCHE), "hecho": ((82, 214, 138), NOCHE),
     "entra": ((44, 58, 88), (124, 235, 160)), "sale": ((44, 58, 88), (170, 180, 204)), "muerte": ((44, 58, 88), (236, 240, 250)),
     "privado": ((160, 122, 255), (255, 255, 255)), "discord": ((88, 101, 242), (255, 255, 255)),
 }
 # Los avisos destacados llevan el dibujo de un objeto de Minecraft, que ya está en el juego de cada jugador.
 # Con lo que avanza cada uno, en píxeles del juego.
-OBJETOS = {"evento": ("bell", 8), "obra": ("iron_pickaxe", 9), "reinicio": ("clock_00", 9)}
+OBJETOS = {"error": ("barrier", 9), "evento": ("bell", 8), "obra": ("iron_pickaxe", 9), "reinicio": ("clock_00", 9)}
 VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedios", "iker", "berto", "nuria", "fermin", "gus", "pura", "candela", "casilda", "amparo"]
 # Los de juego/Caprichos.java, con el mismo color.
 TITULO = {
@@ -71,9 +69,6 @@ def simbolo(nombre):
     if nombre == "aviso":
         d.polygon(pares([(2.1, 6.4), (1.9, 3), (3.4, 4.3), (4.5, 2.2), (5.6, 4.3), (7.1, 3), (6.9, 6.4)]), 255)
         d.rounded_rectangle(p(2.1, 5.9, 6.9, 6.9), round(.3 * P), 255)
-    elif nombre == "error":
-        trazo([(4.5, 2.5), (4.5, 4.8)], 1.3)
-        d.ellipse(p(3.8, 5.75, 5.2, 7.15), 255)
     elif nombre == "hecho":
         trazo([(2.6, 4.7), (4, 6.1), (6.5, 3.1)])
     elif nombre in ("entra", "sale"):
@@ -130,44 +125,55 @@ def etiqueta(texto, color):
     return im
 
 
-def rotulos():
-    """Lo que dicen los botones del chat: los textos entre corchetes del código, los comandos que se sugieren al escribir mal uno y los botones de Solstice."""
-    codigo = {f.name: f.read_text() for f in sorted((RAIZ / "mod/src/main/java").rglob("*.java"))}
-    todos = {x for t in codigo.values() for x in re.findall(r'"(?:&.)+\[([^\W\d][^\]"&\[]+)\]"', t)}
-    todos |= {"/" + x for tanda in re.findall(r'new String\[\] \{([^}]+)\}\) \{\s+VISIBLES|VISIBLES\.put\(("[^"]+")', codigo["Ordenes.java"]) for x in re.findall(r'"([^"]+)"', "".join(tanda))}
-    solstice = json.loads((RAIZ / "servidor/config/solstice/locale.json").read_text())
-    textos = [v for k, v in solstice["shared"].items() if k in ("accept", "refuse")] + [v for m in solstice["modules"].values() for k, v in m.items() if k.endswith(("Label", "Button"))]
-    todos |= {x for x in (re.sub("<[^>]+>", "", v) for v in textos if "${" not in v) if x[0].isalpha()}
-    return sorted(todos)
-
-
-def clave_de(rotulo):
-    """La misma cuenta que Chat.boton."""
-    return re.sub("[^a-z0-9]", "_", re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", rotulo)).lower())
-
-
-def boton(texto):
-    """Como los botones de los menús (generar_recursos.py), con los mismos colores, en los 9 píxeles de alto de una línea."""
-    k, alto = 4, 9
-    letra = ImageFont.truetype(str(LETRA), 7 * k * 4)
-    ancho = -(-letra.getlength(texto) // (k * 4)) + 8
-    grande = (round(ancho * k * 4), alto * k * 4)
+def botones(fuentes):
+    """
+    Los botones del chat: una letra propia en la que cada una lleva detrás su trozo de botón, y los corchetes son los extremos. Así sirve para cualquier texto.
+    Como los de los menús (generar_recursos.py), con los mismos colores, en los 9 píxeles de alto de una línea.
+    El juego redondea lo que avanza cada letra: juego/Chat.java pone detrás una que no se ve y lo corrige, según los grupos de boton.txt.
+    """
+    k, alto, s = 4, 9, 4
+    letra = ImageFont.truetype(str(LETRA), 7 * k * s)
+    lados = 32 * k
 
     def forma(margen):
-        g = Image.new("L", grande)
-        m = round(margen * k * 4)
-        ImageDraw.Draw(g).rounded_rectangle((m, m, g.width - 1 - m, g.height - 1 - m), round((2.75 - margen) * k * 4), 255)
-        return g.resize((round(ancho * k), alto * k), Image.Resampling.LANCZOS)
+        g = Image.new("L", (lados * s, alto * k * s))
+        m = round(margen * k * s)
+        ImageDraw.Draw(g).rounded_rectangle((m, m, g.width - 1 - m, g.height - 1 - m), round((2.75 - margen) * k * s), 255)
+        return g.resize((lados, alto * k), Image.Resampling.LANCZOS)
 
-    im = tenir(forma(0), (63, 150, 232))
-    relleno = Image.new("RGBA", im.size)
-    for y in range(im.height):
-        relleno.paste(tuple(round(a + (b - a) * y / (im.height - 1)) for a, b in zip((38, 88, 156), (20, 52, 104))) + (255,), (0, y, im.width, y + 1))
-    im.paste(relleno, (0, 0), forma(.5))
-    g = Image.new("L", grande)
-    ImageDraw.Draw(g).text((g.width / 2, 6.95 * k * 4), texto, 255, letra, anchor="ms")
-    im.alpha_composite(tenir(g.resize(im.size, Image.Resampling.LANCZOS), (255, 255, 255)))
-    return im
+    fondo = tenir(forma(0), (63, 150, 232))
+    relleno = Image.new("RGBA", fondo.size)
+    for y in range(fondo.height):
+        relleno.paste(tuple(round(a + (b - a) * y / (fondo.height - 1)) for a, b in zip((38, 88, 156), (20, 52, 104))) + (255,), (0, y, fondo.width, y + 1))
+    fondo.paste(relleno, (0, 0), forma(.5))
+    centro, extremo = fondo.crop((lados // 2, 0, lados // 2 + 1, alto * k)), 4 * k
+    piezas = {"[": fondo.crop((0, 0, extremo, alto * k)), "]": fondo.crop((lados - extremo, 0, lados, alto * k))}
+    for c in "\u00a0" + "".join(chr(n) for n in range(33, 127) if chr(n) not in "[]") + "áéíóúüñÁÉÍÓÚÜÑ¿¡«»…·ºª":
+        izquierda, _, derecha, _ = letra.getbbox(c, anchor="ls")
+        avance = letra.getlength(c)
+        # Lo que se sale de su sitio (la cola de la «j») se quedaría cortado.
+        antes, despues = max(0, -izquierda), max(0, derecha - avance)
+        ancho = max(2, round((antes + avance + despues) / s))
+        g = Image.new("L", (ancho * s, alto * k * s))
+        ImageDraw.Draw(g).text((antes + (g.width - antes - avance - despues) / 2, 6.95 * k * s), c, 255, letra, anchor="ls")
+        pieza = centro.resize((ancho, alto * k))
+        pieza.alpha_composite(tenir(g.resize(pieza.size, Image.Resampling.LANCZOS), (255, 255, 255)))
+        piezas[c] = pieza
+    porfila, w = 16, max(x.width for x in piezas.values())
+    letras = list(piezas)
+    filas = [letras[i:i + porfila] for i in range(0, len(letras), porfila)]
+    hoja = Image.new("RGBA", (w * porfila, 40 * len(filas)))
+    for y, fila in enumerate(filas):
+        for x, c in enumerate(fila):
+            hoja.paste(piezas[c], (w * x, 40 * y + 2))  # Medio píxel más abajo, para que quede centrado con el texto.
+    hoja.quantize(128, Image.Quantize.FASTOCTREE).save(RES / "calvoscraft/textures/font/chat/botones.png", optimize=True)
+    sobra = {r: (r / 4) - (1 if r >= 2 else 0) - 1 for r in range(4)}
+    grupos = ["".join(c for c in letras if piezas[c].width % 4 == r) for r in range(4)]
+    (RES.parent / "calvoscraft/boton.txt").write_text("\n".join(grupos) + "\n")
+    (fuentes / "boton.json").write_text(json.dumps({"providers": [
+        {"type": "bitmap", "file": "calvoscraft:font/chat/botones.png", "ascent": 8, "height": 10, "chars": ["".join(f).ljust(porfila, "\0") for f in filas]},
+        {"type": "space", "advances": {chr(HUECOS + r): v for r, v in sobra.items()}},
+    ]}, indent=1) + "\n")
 
 
 def launcher():
@@ -271,17 +277,6 @@ def main():
     lista = RES / "calvoscraft/textures/gui/lista/launcher.png"
     launcher().save(lista, optimize=True)
     lista.with_name("launcher.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
-    # El juego no admite letras de más de 256 píxeles de ancho: los botones largos van en varias, pegadas.
-    botones, trozo = [(r, boton(r)) for r in rotulos()], 192
-    columnas = max(-(-im.width // trozo) for _, im in botones)
-    todos, filas = Image.new("RGBA", (trozo * columnas, 40 * len(botones))), []
-    for i, (rotulo, im) in enumerate(botones):
-        todos.paste(im, (0, 40 * i + 2)) # Medio píxel más abajo, para que quede centrado con el texto.
-        letras = [chr(BOTONES + i * columnas + c) for c in range(-(-im.width // trozo))]
-        filas.append("".join(letras).ljust(columnas, "\0"))
-        textos[f"calvoscraft.boton.{clave_de(rotulo)}"] = hueco(-1).join(letras)
-    todos.quantize(128, Image.Quantize.FASTOCTREE).save(fuente / "botones.png", optimize=True)
-    proveedores.append({"type": "bitmap", "file": "calvoscraft:font/chat/botones.png", "ascent": 8, "height": 10, "chars": filas})
     # La banda empieza en el borde del chat, cuatro píxeles antes que el texto, y se vuelve al principio para escribir encima. Cada dibujo avanza uno de más.
     textos["calvoscraft.chat.banda"] = hueco(-4) + chr(BANDA) + hueco(-1) + chr(BANDA + 1) + hueco(3 - ANCHO_BANDA)
     textos |= {
@@ -308,6 +303,7 @@ def main():
     # Lo que no tienen (dibujos, otros alfabetos) sale con la del juego.
     fuentes = RES / "calvoscraft/font"
     (fuentes / "fredoka_fina.ttf").write_bytes((RAIZ / "herramientas/letras/fredoka_fina.ttf").read_bytes())
+    botones(fuentes)
     for nombre, archivo in {"chat": "fredoka_fina", "chat_nombre": "fredoka"}.items():
         letra = {"type": "ttf", "file": f"calvoscraft:{archivo}.ttf", "size": 8.5, "oversample": 6, "shift": [0, 0]}
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [letra, {"type": "reference", "id": "minecraft:default"}]}, indent=1) + "\n")

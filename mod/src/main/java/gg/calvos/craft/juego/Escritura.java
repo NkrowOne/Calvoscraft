@@ -179,8 +179,8 @@ public final class Escritura {
 			muestra = muestra(raiz, conocida ? parte : "", conocida ? resto : parte);
 		}
 		MutableComponent aviso = Texto.aviso(
-			cerca != null ? "&fNo se entiende «" + limpio(parte) + "». ¿Querías escribir "
-				: sobra ? "&fNo se entiende «" + limpio(conocida || raiz.equals("pagar") && !resto.isEmpty() ? resto : parte + (resto.isEmpty() ? "" : " " + resto)) + "». Prueba con " : "&fFalta una parte del comando. Prueba con "
+			cerca != null ? "&cNo se entiende «" + limpio(parte) + "». ¿Querías escribir "
+				: sobra ? "&cNo se entiende «" + limpio(conocida || raiz.equals("pagar") && !resto.isEmpty() ? resto : parte + (resto.isEmpty() ? "" : " " + resto)) + "». Prueba con " : "&cFalta una parte del comando. Prueba con "
 		);
 		// Lo que hay que completar se escribe en el chat; lo que abre una ventana se abre.
 		boolean entera = muestra.indexOf(' ') < 0 || muestra.equals("/parcela libres") || muestra.equals("/parcela lista");
@@ -209,7 +209,7 @@ public final class Escritura {
 	}
 
 	/** Lo escrito por el jugador, corto y sin códigos de color. */
-	private static String limpio(String s) {
+	static String limpio(String s) {
 		String l = s.replace("&", "").replace("§", "");
 		return l.length() > 30 ? l.substring(0, 30) + "…" : l;
 	}
@@ -219,7 +219,7 @@ public final class Escritura {
 		if (fallo != EntityArgument.NO_PLAYERS_FOUND || !(quien.getEntity() instanceof ServerPlayer j) || !Sesion.iniciada(j)) {
 			return false;
 		}
-		j.sendSystemMessage(Texto.aviso("&fNo hay nadie en línea con ese nombre. ").append(Texto.boton("&e[Ver quién está]", "/ir", "&7Haz clic para abrir la lista")));
+		j.sendSystemMessage(Texto.aviso("&cNo hay nadie en línea con ese nombre. ").append(Texto.boton("&e[Ver quién está]", "/ir", "&7Haz clic para abrir la lista")));
 		return true;
 	}
 
