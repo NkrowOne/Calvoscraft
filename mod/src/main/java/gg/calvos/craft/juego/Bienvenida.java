@@ -212,6 +212,7 @@ public final class Bienvenida {
 		}
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
+		Cuentas.alEntrar(j);
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
 		Economia.activo(j);
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
@@ -235,7 +236,7 @@ public final class Bienvenida {
 			Seguimiento.estrenar(j);
 			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (otro != j && Sesion.iniciada(otro)) {
-					otro.sendSystemMessage(Texto.aviso("&a&l¡Nuevo miembro! &fDamos la bienvenida a &b" + nombre));
+					otro.sendSystemMessage(Chat.recien(j).append(Texto.de("&fDamos la bienvenida a &l" + nombre)));
 				}
 			}
 		}

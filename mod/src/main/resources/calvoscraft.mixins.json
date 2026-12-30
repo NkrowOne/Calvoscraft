@@ -3,6 +3,10 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AbstractContainerScreenMixin",
+    "MultiPlayerGameModeMixin",
+    "EditBoxAccessor",
+    "DialogScreensMixin",
     "AbstractWaypointRenderProviderMixin",
     "WaypointWorldRendererMixin",
     "GuiWaypointContainersMixin",
@@ -26,7 +30,11 @@
     "ClientLanguageMixin",
     "GuiGraphicsExtractorAccessor",
     "MouseHandlerMixin",
-    "PlayerTabOverlayMixin"
+    "PlayerTabOverlayMixin",
+    "ChatComponentMixin",
+    "ChatScreenMixin",
+    "FontAccessor",
+    "SugerenciasMixin"
   ],
   "server": [
     "ArbolEnteroMixin",
@@ -41,6 +49,7 @@
     "ChunkGeneratorMixin",
     "CommandsMixin",
     "ConduitBlockEntityMixin",
+    "ConnectionAccessor",
     "ConnectionMixin",
     "ContainerEntityMixin",
     "DecorationItemMixin",
@@ -55,6 +64,7 @@
     "FarmlandBlockMixin",
     "FireBlockMixin",
     "FishingHookMixin",
+    "FloodgateApiHelperMixin",
     "FloodgateEsperaMixin",
     "FlowingFluidMixin",
     "GameModeCommandMixin",
@@ -98,6 +108,7 @@
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",
     "ServerLocationMixin",
+    "ServerLoginPacketListenerImplMixin",
     "SolsticeBotonesMixin",
     "SolsticeGuardarMixin",
     "SolsticeIgnorarMixin",

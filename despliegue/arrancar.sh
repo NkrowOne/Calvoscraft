@@ -6,7 +6,7 @@ S=/servidor D=/data ADMINS=${ADMINS:-}
 decir() { echo "[CalvosCraft] $*"; }
 
 # Al pegar un valor en el panel es fácil arrastrar un espacio, y con él la dirección o el enlace dejan de valer.
-for v in EULA IP_PUBLICA MEMORIA_JAVA_MB COPIAS_MINUTOS COPIAS_MAX_MB DISCORD_WEBHOOK_URL DISCORD_BOT_TOKEN DISCORD_CHANNEL_ID IVY_API_URL IVY_API_KEY; do
+for v in EULA IP_PUBLICA MEMORIA_JAVA_MB COPIAS_MINUTOS COPIAS_MAX_MB AVISO_REINICIO DISCORD_WEBHOOK_URL DISCORD_BOT_TOKEN DISCORD_CHANNEL_ID IVY_API_URL IVY_API_KEY; do
 	[[ -z ${!v:-} ]] || export "$v=${!v//[[:space:]]/}"
 done
 
@@ -217,30 +217,56 @@ vigilar() {
 	done
 }
 
-# Al pedir la parada se da la orden «stop», que guarda y cierra por orden el mundo y las bases de datos.
+# Cuánto se avisa a los jugadores antes de cerrar. El margen de parada tiene que dar para el aviso y para guardar (25 s):
+# si hace poco el alojamiento cortó una parada, el aviso se acorta a lo que cabe.
+segundos_de_aviso() {
+	local aviso=${AVISO_REINICIO:-30} margen
+	[[ $aviso =~ ^[0-9]{1,3}$ ]] || aviso=30
+	aviso=$((10#$aviso))
+	(( aviso <= 60 )) || aviso=60
+	if [[ -n $(find $REF/margen -mtime -7 2>/dev/null) ]]; then
+		margen=$(($(<$REF/margen) - 25))
+		(( margen > 0 )) || margen=0
+		(( aviso <= margen )) || aviso=$margen
+	fi
+	echo "$aviso"
+}
+
+# Al pedir la parada se da la orden «reiniciar parada», que avisa, guarda y cierra por orden el mundo y las bases de datos.
 # Si el juego aún no responde o tarda demasiado, la señal va directa a Java, que también guarda.
 cerrar() {
 	parar=1
 	[[ -n $java ]] || return 0
 	decir "Guardando el mundo y cerrando"
 	cierre=$SECONDS
+	# Si el alojamiento corta antes de tiempo, aquí queda escrito cuánto ha esperado.
+	{ for ((n = 1; ; n++)); do sleep 1; echo $n > $REF/parada; done; } 2>/dev/null &
+	contador=$!
 	# Sin preguntarle antes si contesta: con el juego cargado, la respuesta puede gastar parte del margen de parada.
 	if [[ -f /run/calvoscraft/listo ]]; then
-		orden stop
-		{ sleep 90; kill -TERM $java; } 2>/dev/null &
+		# Con gente dentro, primero se avisa. Sin nadie, el juego se cierra en el momento.
+		local aviso
+		aviso=$(segundos_de_aviso)
+		orden "reiniciar parada $aviso"
+		{ sleep $((aviso + 50)); kill -TERM $java; } 2>/dev/null &
 	else
 		kill -TERM $java 2>/dev/null || true
 	fi
 }
-parar=0 java= cierre=0
+parar=0 java= cierre=0 contador=
 trap cerrar TERM INT
 
 mkdir -p $REF
 # Esta marca solo sobrevive si el juego se cortó sin llegar a cerrarse.
 if [[ -f $REF/en-marcha ]]; then
 	decir "AVISO: la última vez el servidor se cortó sin terminar de guardar. Pueden faltar los últimos minutos."
+	if [[ -s $REF/parada ]]; then
+		mv $REF/parada $REF/margen
+		decir "AVISO: Skyway solo esperó $(<$REF/margen) s a que se guardara. Durante una semana se avisará menos tiempo a los jugadores."
+	fi
 	decir "AVISO: en Skyway, Ajustes del servicio > Gracia de parada (s) > 120."
 fi
+rm -f $REF/parada
 respaldar
 configurar
 [[ -p /run/calvoscraft/consola ]] || mkfifo -m 600 /run/calvoscraft/consola
@@ -288,13 +314,15 @@ while (( ! parar )); do
 	# 143: se cerró por la señal, que también guarda.
 	if (( codigo == 0 || codigo == 143 )); then rm -f $REF/en-marcha; fi
 	(( parar )) && break
-	# Se ha cerrado solo: por un fallo, o por el reinicio diario de Solstice.
+	# Se ha cerrado solo: por un fallo, o por un reinicio pedido desde el juego (Reinicio.java).
 	if (( codigo != 0 || SECONDS - inicio < 60 )); then
 		decir "El servidor se ha cerrado por un fallo (código $codigo)"
 		exit 1
 	fi
 	decir "Reinicio"
 done
+[[ -z $contador ]] || kill $contador 2>/dev/null || true
+rm -f $REF/parada
 if [[ -f $REF/en-marcha ]]; then
 	decir "AVISO: el juego se ha cerrado con un fallo (código $codigo) y puede no haberlo guardado todo."
 	exit 1

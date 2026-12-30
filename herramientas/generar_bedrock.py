@@ -119,7 +119,17 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
     return capas
 
 
+def separar(c):
+    """Bedrock dibuja las dos caras de una lámina estén de frente o de espaldas: en el mismo plano se mezclan a rayas. Se les deja una décima de píxel."""
+    if isinstance(c.get("uv"), dict):
+        for i, lados in enumerate((("east", "west"), ("up", "down"), ("north", "south"))):
+            if c["size"][i] == 0 and all(q in c["uv"] for q in lados):
+                c = {**c, "origin": [r(v - 0.05 * (k == i)) for k, v in enumerate(c["origin"])], "size": [0.1 if k == i else v for k, v in enumerate(c["size"])]}
+    return c
+
+
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
+    huesos = [{**h, "cubes": [separar(c) for c in h["cubes"]]} if "cubes" in h else h for h in huesos]
     return {"description": {"identifier": f"geometry.calvoscraft.{nombre}", "texture_width": ancho, "texture_height": alto,
                             "visible_bounds_width": ve[0], "visible_bounds_height": ve[1], "visible_bounds_offset": [0, ve[2], 0]}, "bones": huesos}
 
@@ -212,9 +222,9 @@ def senales():
     return im
 
 
-def plancha(x, y, z, ancho, alto, u, v, w, h, caras=("north",)):
-    """Una lámina de pie, centrada en x, con la base en y."""
-    return {"origin": [r(x - ancho / 2), r(y), r(z)], "size": [r(ancho), r(alto), 0], "uv": {c: {"uv": [u, v], "uv_size": [w, h]} for c in caras}}
+def plancha(x, y, z, ancho, alto, u, v, w, h):
+    """Una lámina de pie, centrada en x, con la base en y. Solo lleva la cara de delante: con dos en el mismo plano, el texto y su reverso se mezclan."""
+    return {"origin": [r(x - ancho / 2), r(y), r(z)], "size": [r(ancho), r(alto), 0], "uv": {"north": {"uv": [u, v], "uv_size": [w, h]}}}
 
 
 # --- Ivy y los vecinos -------------------------------------------------------------------------------------------
@@ -287,11 +297,11 @@ def personas():
         # El nombre y, encima, la señal. En Java, 40 píxeles de letra son un bloque; el dibujo lleva 4 por cada uno.
         m = 0.8 * 16 / 40 / 4 / K
         base = alto * 16 / K
-        cartel = [{"name": "cartel", "pivot": [0, 0, 0]}]
+        cartel = [{"name": "cartel", "pivot": [0, r(base), 0]}]
         if quien not in de_puesto:  # el suyo va en el mostrador
-            cartel.append({"name": "nombre", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base, 0, w * m, h * m, 0, y, w, h, ("north", "south"))]})
+            cartel.append({"name": "nombre", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base, 0, w * m, h * m, 0, y, w, h)]})
             for i in range(3):
-                cartel.append({"name": f"senal_{i + 1}", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base + h * m + 0.8, 0, 8.4, 8.4, i * 64, 0, 64, 64, ("north", "south"))]})
+                cartel.append({"name": f"senal_{i + 1}", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base + h * m + 0.8, 0, 8.4, 8.4, i * 64, 0, 64, 64)]})
         rotulos.append(geometria(f"persona.cartel_{quien}", *lado, cartel, (3, 5, 2)))
     guardar(BEDROCK / "models/entity/persona.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas + gorros + rotulos})
 
@@ -328,8 +338,8 @@ def personas():
                 "rightArm": {"rotation": [0, 0, f"150 + {onda} * 12"]}, "leftArm": {"rotation": [0, 0, f"-150 - {onda} * 12"]}}},
             "jugar": {"loop": True, "bones": {"rightArm": {"rotation": ["-62 + math.sin(q.life_time * 510) * 6", 0, 0]}, "leftArm": {"rotation": ["-55 - math.sin(q.life_time * 430) * 5", 0, 0]}}},
             "ritmo": {"loop": True, "bones": {"head": {"rotation": [0, 0, "math.sin(q.life_time * 300) * 7"]}}},
-            # El cartel mira siempre a quien lo lee.
-            "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, DE_FRENTE, 0]}}},
+            # El cartel mira siempre a quien lo lee. De cerca encoge: si no, a dos pasos ocupa media pantalla.
+            "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, DE_FRENTE, 0], "scale": "math.clamp(q.distance_from_camera / 5, 0.35, 1)"}}},
         },
         scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "cartel"]},
         enable_attachables=True,
@@ -395,9 +405,7 @@ def rotulos():
             hechos[puntos] = n
             dibujos.append(n)
             guardar(BEDROCK / f"textures/entity/rotulo/{n}.png", im)
-        # Con caras a los dos lados si se gira hacia quien mira.
-        caras = ("north", "south") if vueltas else ("north",)
-        formas.append(geometria(f"rotulo.{n}", *im.size, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [plancha(0, 0, 0, ancho, alto, 0, 0, *im.size, caras)]}], (max(2, r(ancho / 16 + 1)), max(2, r(alto / 16 + 1)), r(alto / 32))))
+        formas.append(geometria(f"rotulo.{n}", *im.size, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [plancha(0, 0, 0, ancho, alto, 0, 0, *im.size)]}], (max(2, r(ancho / 16 + 1)), max(2, r(alto / 16 + 1)), r(alto / 32))))
         lista.append((n, hechos[puntos]))
         claves[clave] = len(lista) - 1
         if vueltas:

@@ -174,7 +174,9 @@ public final class Calvomatica {
 			j.stopRiding();
 		}
 		float giro = (float) (Math.toDegrees(Math.atan2(EJE.z - MIRADOR.z, EJE.x - MIRADOR.x)) - 90);
-		j.teleportTo(nivel, MIRADOR.x, MIRADOR.y, MIRADOR.z, Set.of(), giro, -20, true);
+		// La pantalla de Bedrock enseña menos por arriba, donde sale el premio.
+		j.teleportTo(nivel, MIRADOR.x, MIRADOR.y, MIRADOR.z, Set.of(), giro, Bedrock.es(j) ? -24 : -20, true);
+		repasarCartel(nivel);
 		// Quien siga en el sitio (casi siempre, el que acaba de tirar) pasa atrás, a un lado: así no tapa y también lo ve.
 		for (ServerPlayer otro : nivel.players()) {
 			if (otro != j && !otro.isSpectator() && Sesion.iniciada(otro) && otro.distanceToSqr(MIRADOR) < 4) {
@@ -281,11 +283,13 @@ public final class Calvomatica {
 	}
 
 	private static void recoger() {
+		ServerLevel nivel = actual.jugador.level().getServer().overworld();
 		actual.ruleta.recoger();
 		if (actual.letrero != null) {
 			actual.letrero.quitar();
 		}
 		actual = null;
+		repasarCartel(nivel);
 	}
 
 	private static void sonar(ServerLevel nivel, SoundEvent s, float volumen, float tono) {
@@ -309,9 +313,19 @@ public final class Calvomatica {
 			return;
 		}
 		// Fijo en la frente, como una placa: así no tapa ni sigue a la cámara.
-		cartel = Globo.aviso(nivel, "&fApunta y haz &e&lclic derecho", 1.55F).fijo(-90).poner(nivel, X + 0.6, Y + 5.93, Z);
+		// En Bedrock los textos se dibujan por encima de todo: mientras gira, taparía el nombre del premio.
+		cartel = Globo.aviso(nivel, "&fApunta y haz &e&lclic derecho", 1.55F, j -> actual == null || !Bedrock.es(j)).fijo(-90).poner(nivel, X + 0.6, Y + 5.93, Z);
 		// No hay zona de clic aparte: valen los bloques de la cabeza (ver es), que se alcanzan desde más lejos que una entidad.
 		// Una delante de ellos dejaba un punto muerto entre 3 y 4,5 bloques en el que el clic no hacía nada.
+	}
+
+	/** Al empezar y al terminar una tirada, el cartel cambia para los de Bedrock que estén cerca. */
+	private static void repasarCartel(ServerLevel nivel) {
+		for (ServerPlayer j : nivel.players()) {
+			if (Bedrock.es(j) && EJE.distanceTo(j.position()) < 64) {
+				nivel.getChunkSource().move(j);
+			}
+		}
 	}
 
 	/** Al llegar a donde alcanza el clic, una línea discreta sobre la barra de objetos: una vez por visita. */

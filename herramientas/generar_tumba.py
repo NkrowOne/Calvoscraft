@@ -13,6 +13,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from generar_bedrock import separar
 from modelador import Modelo, azar, liso, mezcla, por
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -159,7 +160,7 @@ def geometria(m, vuelta):
             g = e["rotation"]
             c["pivot"] = [r(8 - g["origin"][0]), r(g["origin"][1]), r(g["origin"][2] - 8)]
             c["rotation"] = [r(-g["x"]), r(-g["y"]), r(g["z"])]
-        cubos.append(c)
+        cubos.append(separar(c))
     if m.nombre == "tumba_abierta":
         cubos.append(calavera(lado))
     # El modelo mira al norte y la vuelta 0 del juego es el sur; las vueltas van hacia la derecha, vistas desde arriba.

@@ -1,11 +1,15 @@
 package gg.calvos.craft.juego;
 
 import static gg.calvos.craft.juego.Administracion.con;
+import static gg.calvos.craft.juego.Administracion.cuerpo;
 import static gg.calvos.craft.juego.Administracion.confirmar;
 import static gg.calvos.craft.juego.Administracion.orden;
 import static gg.calvos.craft.juego.Administracion.ventana;
 import static gg.calvos.craft.juego.Ventanas.boton;
 import static gg.calvos.craft.juego.Ventanas.campo;
+import static gg.calvos.craft.juego.Ventanas.cifras;
+import static gg.calvos.craft.juego.Ventanas.deJugador;
+import static gg.calvos.craft.juego.Ventanas.texto;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -13,6 +17,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
+import gg.calvos.craft.juego.Ventanas.Cifra;
 import gg.calvos.craft.mixin.CommandNodeAccessor;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -31,10 +37,14 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.DialogAction;
+import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -59,7 +69,7 @@ public final class Administradores {
 		"op", "deop", "kick", "ban", "ban-ip", "tempban", "pardon", "pardon-ip", "unban", "mute", "unmute", "jail", "unjail", "whitelist",
 		"gamemode", "give", "clear", "kill", "tp", "teleport", "tphere", "tpoffline", "invsee", "enderchest", "heal", "god", "fly", "vanish",
 		"execute", "sudo", "doas", "fill", "clone", "setblock", "summon", "data", "gamerule", "difficulty", "time", "weather",
-		"ledger", "broadcast", "stop", "restart", "save-all", "construir", "ampliacion", "auth", "lp", "luckperms"
+		"ledger", "broadcast", "stop", "restart", "reiniciar", "save-all", "construir", "ampliacion", "auth", "lp", "luckperms"
 	);
 	/** De nuestros comandos, solo las partes de administrador. */
 	private static final Map<String, Set<String>> PARTES = Map.of(
@@ -244,7 +254,7 @@ public final class Administradores {
 			}
 			confirmar(
 				j, rango.equals("ninguno") ? "¿Retirar a " + n + "?" : "¿Nombrar a " + n + " administrador" + (rango.equals("principal") ? " principal?" : "?"), cuerpo,
-				"No, cancelar", rango.equals("ninguno") ? "Sí, retirarlo" : "Sí, nombrarlo", "/admin rango " + n + " " + rango + " confirmar",
+				"No, cancelar", rango.equals("ninguno") ? "&cSí, retirarlo" : "Sí, nombrarlo", "/admin rango " + n + " " + rango + " confirmar",
 				antes == PermissionLevel.ALL ? "/admin administradores" : "/admin administrador " + n
 			);
 			return;
@@ -340,21 +350,24 @@ public final class Administradores {
 	static void registro(ServerPlayer j, int pagina) {
 		List<Apunte> todos = datos.registro.reversed();
 		int paginas = Math.max(1, (todos.size() + POR_PAGINA - 1) / POR_PAGINA), esta = Math.min(pagina, paginas);
-		String cuerpo = todos.isEmpty() ? "&fTodavía no hay nada apuntado."
-			: todos.stream().skip((esta - 1L) * POR_PAGINA).limit(POR_PAGINA)
-				// El texto lo escribe una persona: un «&» suyo no debe cambiar los colores.
-				.map(a -> "&7" + hace(a.cuando) + " · &e" + a.quien + "&f: " + a.que.replace('&', '＆')).collect(Collectors.joining("\n"));
+		List<List<MutableComponent>> filas = todos.stream().skip((esta - 1L) * POR_PAGINA).limit(POR_PAGINA).map(a -> List.of(
+			Texto.de("&7" + hace(a.cuando)), Ventanas.jugador(a.quien), Component.literal(a.que).withStyle(a.que.startsWith("/") ? ChatFormatting.AQUA : ChatFormatting.WHITE)
+		)).toList();
 		List<ActionButton> botones = new ArrayList<>();
 		if (esta > 1) {
-			botones.add(boton("&7Más recientes", null, 150, orden("/admin registro " + (esta - 1))));
+			botones.add(Ventanas.con(boton("Más recientes", null, 150, orden("/admin registro " + (esta - 1))), "anterior"));
 		}
 		if (esta < paginas) {
-			botones.add(boton("&7Más antiguos", null, 150, orden("/admin registro " + (esta + 1))));
+			botones.add(Ventanas.con(boton("Más antiguos", null, 150, orden("/admin registro " + (esta + 1))), "siguiente"));
 		}
 		if (botones.isEmpty()) {
-			botones.add(boton("&fActualizar", null, 150, orden("/admin registro")));
+			botones.add(boton("Actualizar", null, 150, orden("/admin registro")));
 		}
-		ventana(j, "Registro de administración", cuerpo + (paginas > 1 ? "\n\n&7Página " + esta + " de " + paginas : ""), List.of(), botones, "/admin administradores", 2);
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(todos.isEmpty() ? texto("&fTodavía no hay nada apuntado.") : Ventanas.tabla("Cuándo:92,Quién:138,Qué ha hecho", filas)));
+		Ventanas.abrir(
+			j, Marca.poner(Texto.de("&lRegistro de administración"), "seccion=calvoscraft:gorro_corona" + (paginas > 1 ? ";pagina=" + esta + "/" + paginas + ";cuantos=" + todos.size() + " anotaciones" : "")),
+			true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.con(boton("Volver", null, 100, orden("/admin administradores")), "volver"), 2
+		);
 	}
 
 	// ---- Ventanas ----
@@ -363,17 +376,17 @@ public final class Administradores {
 		List<ServerOpListEntry> todos = CalvosCraft.servidor().getPlayerList().getOps().getEntries().stream()
 			.sorted(Comparator.comparing((ServerOpListEntry e) -> -e.permissions().level().id()).thenComparing(e -> e.getUser().name(), String.CASE_INSENSITIVE_ORDER)).toList();
 		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("&a&lNombrar administrador", "&7Pide confirmación", 150, orden("admin nombrar =$(nombre)")));
-		botones.add(boton("&f&lRegistro", "&7Qué ha hecho cada administrador", 150, orden("/admin registro")));
+		botones.add(Ventanas.principal(boton("name_tag", "Nombrar administrador", "&7A quien escribas arriba", 150, orden("admin nombrar =$(nombre)"))));
+		botones.add(boton("written_book", "Registro", "&7Qué ha hecho cada uno", 150, orden("/admin registro")));
 		for (ServerOpListEntry e : todos) {
 			NameAndId u = e.getUser();
 			boolean esta = CalvosCraft.servidor().getPlayerList().getPlayer(u.id()) != null, manda = e.permissions().level() == PermissionLevel.OWNERS;
 			// Quien recibió el permiso desde la consola puede no haber entrado nunca.
 			Parcelas.conocer(u.id(), u.name());
-			botones.add(boton((manda ? "&6★ " : "&e") + u.name(), "&7" + (manda ? "Administrador principal" : "Administrador") + (esta ? " · Conectado" : ""), 150, orden("/admin administrador " + u.name())));
+			botones.add(deJugador(u.name(), u.name() + (manda ? " &6★" : ""), "&7" + (manda ? "Principal" : "Administrador") + (esta ? " · Conectado" : ""), 150, orden("/admin administrador " + u.name())));
 		}
 		ventana(
-			j, "Administradores", con(aviso, "&fLos principales (&6★&f) nombran y retiran a los demás.\nEscribe un nombre para nombrar a alguien o elige a uno de la lista."),
+			j, "Administradores", con(aviso, "&fLos principales (&6★&f) nombran y retiran a los demás."),
 			List.of(campo("nombre", "Nombre del jugador")), botones, "/admin", 2
 		);
 	}
@@ -400,17 +413,22 @@ public final class Administradores {
 			return;
 		}
 		boolean manda = esPrincipal(id), yo = id.equals(j.getUUID());
-		String ultimo = datos.registro.reversed().stream().filter(a -> a.quien.equalsIgnoreCase(n)).findFirst().map(a -> hace(a.cuando)).orElse("ninguna apuntada");
+		String ultimo = datos.registro.reversed().stream().filter(a -> a.quien.equalsIgnoreCase(n)).findFirst().map(a -> hace(a.cuando)).orElse("ninguna");
 		List<ActionButton> botones = new ArrayList<>();
 		if (!yo && !fijo(id)) {
 			botones.add(
-				manda ? boton("&eDejar como administrador", "&7Ya no podrá nombrar a otros", 220, orden("/admin rango " + n + " administrador"))
-					: boton("&6Hacer principal", "&7Podrá nombrar y retirar a otros", 220, orden("/admin rango " + n + " principal"))
+				manda ? boton("iron_ingot", "Dejar como administrador", "&7Ya no podrá nombrar a otros", 220, orden("/admin rango " + n + " administrador"))
+					: boton("calvoscraft:gorro_corona", "Hacer principal", "&7Podrá nombrar y retirar a otros", 220, orden("/admin rango " + n + " principal"))
 			);
-			botones.add(boton("&cRetirar permisos", "&7Pide confirmación", 220, orden("/admin rango " + n + " ninguno")));
+			botones.add(boton("barrier", "&cRetirar permisos", "&7Vuelve a ser un jugador", 220, orden("/admin rango " + n + " ninguno")));
 		}
-		botones.add(boton("&fFicha del jugador", null, 220, orden("/admin jugador " + n)));
-		String nota = aviso != null && aviso.startsWith("&c") ? "" : yo ? "\n\n&7Tu rango solo puede cambiarlo otro administrador principal." : fijo(id) ? "\n\n&7Es fijo: figura en la variable ADMINS del servidor y no se puede retirar desde el juego." : "";
-		ventana(j, n, con(aviso, "&fRango: " + (manda ? "&6administrador principal" : "&eadministrador") + "\n&fÚltima acción: &7" + ultimo + nota), List.of(), botones, "/admin administradores", 1);
+		botones.add(deJugador(n, "Ficha del jugador", "&7Monedas, parcelas e inventario", 220, orden("/admin jugador " + n)));
+		List<DialogBody> cuerpo = cuerpo(aviso, cifras(new Cifra("Rango", manda ? "Principal" : "Administrador"), new Cifra("Última acción", ultimo.substring(0, 1).toUpperCase(Locale.ROOT) + ultimo.substring(1))));
+		if (yo && (aviso == null || !aviso.startsWith("&c"))) {
+			cuerpo.add(texto("&7Tu rango solo puede cambiarlo otro administrador principal."));
+		} else if (fijo(id) && (aviso == null || !aviso.startsWith("&c"))) {
+			cuerpo.add(texto("&7Es fijo: figura en la variable ADMINS del servidor y no se puede retirar desde el juego."));
+		}
+		ventana(j, n, cuerpo, List.of(), botones, "/admin administradores", 1);
 	}
 }

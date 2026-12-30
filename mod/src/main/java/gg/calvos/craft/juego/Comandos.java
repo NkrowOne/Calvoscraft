@@ -67,6 +67,11 @@ public final class Comandos {
 		return Plano.PARCELAS.get(IntegerArgumentType.getInteger(c, "numero") - 1);
 	}
 
+	private static int reiniciar(CommandSourceStack quien, int segundos, boolean obliga) {
+		Reinicio.pedir(quien.getServer(), segundos, obliga);
+		return 1;
+	}
+
 	public static void registrar(CommandDispatcher<CommandSourceStack> d) {
 		d.register(literal("ayuda").executes(c -> con(c, (j, x) -> Ventanas.ayuda(j))));
 		d.register(literal("menu").executes(c -> con(c, (j, x) -> MenuIvy.deLejos(j))));
@@ -84,6 +89,21 @@ public final class Comandos {
 							return 1;
 						}))))
 				)
+		);
+		d.register(
+			literal("reiniciar").requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+				.executes(c -> reiniciar(c.getSource(), 60, false))
+				.then(argument("segundos", IntegerArgumentType.integer(0, 600)).executes(c -> reiniciar(c.getSource(), IntegerArgumentType.getInteger(c, "segundos"), false)))
+				.then(literal("cancelar").executes(c -> {
+					boolean hecho = Reinicio.cancelar(c.getSource().getServer());
+					if (!hecho) {
+						c.getSource().sendSystemMessage(Texto.aviso("&cNo hay ningún reinicio que se pueda cancelar."));
+					}
+					return hecho ? 1 : 0;
+				}))
+				// Lo escribe despliegue/arrancar.sh cuando el alojamiento detiene el contenedor.
+				.then(literal("parada").requires(f -> f.getEntity() == null)
+					.then(argument("segundos", IntegerArgumentType.integer(0, 600)).executes(c -> reiniciar(c.getSource(), IntegerArgumentType.getInteger(c, "segundos"), true))))
 		);
 		d.register(literal("tumba").executes(c -> con(c, (j, x) -> Viajes.tumba(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
@@ -176,6 +196,15 @@ public final class Comandos {
 				.then(literal("aceptar").executes(c -> aceptarAmpliacion(c.getSource())))
 		);
 		d.register(literal("creativo").executes(c -> desdeCasa(c, (j, x) -> Obra.alternar(j))));
+		d.register(
+			literal("vincular")
+				.executes(c -> con(c, (j, x) -> Cuentas.abrir(j)))
+				.then(literal("separar").executes(c -> con(c, (j, x) -> Cuentas.preguntarSeparar(j))).then(literal("confirmar").executes(c -> con(c, (j, x) -> Cuentas.separar(j)))))
+				.then(
+					argument("codigo", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Cuentas.codigo(j, StringArgumentType.getString(x, "codigo"), false)))
+						.then(literal("confirmar").executes(c -> con(c, (j, x) -> Cuentas.codigo(j, StringArgumentType.getString(x, "codigo"), true))))
+				)
+		);
 		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra en ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
 

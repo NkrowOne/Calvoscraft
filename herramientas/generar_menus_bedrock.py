@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""El aspecto de los menús de Bedrock: el mismo azul noche de los de Java, en lugar del marco gris de serie.
+"""El aspecto de los menús de Bedrock: el mismo panel de los de Java (cliente/VentanaPropia.java), en lugar del marco gris de serie.
 
 Escribe servidor/bedrock/ui/server_form.json y sus dibujos. El juego junta ese archivo con el suyo pieza a pieza: aquí solo van las que cambian.
 Las medidas son puntos del juego; los dibujos van a 4×.
@@ -12,11 +12,13 @@ from PIL import Image, ImageDraw
 RAIZ = Path(__file__).resolve().parent.parent
 BEDROCK = RAIZ / "servidor/bedrock"
 LETRAS = RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/font"
+OBJETOS = LETRAS.parent / "item"
 P, FINO = 4, 4
-FONDO, BORDE, SOMBRA = (17, 26, 48), (54, 75, 118), (8, 13, 27)
-FILA, FILA_BORDE, HONDO = (28, 41, 71), (44, 62, 102), (12, 19, 37)
-MORADO, ORO, VERDE = (96, 70, 158), (255, 205, 74), (52, 168, 102)
-CLARO, BLANCO = [0.80, 0.85, 0.95], [1.0, 1.0, 1.0]
+# Los colores de VentanaPropia.
+PANEL, PANEL2, CARTA, CARTA2, HUNDIDA = (0x13, 0x1D, 0x38), (0x0F, 0x17, 0x2D), (0x1C, 0x29, 0x47), (0x26, 0x39, 0x63), (0x17, 0x22, 0x3D)
+AZUL, AZUL2, BARRA, BARRA2 = (0x2B, 0x5C, 0x9E), (0x1C, 0x3F, 0x75), (0x7F, 0xB0, 0xE6), (0x3F, 0x74, 0xBD)
+HONDO, APAGADO = (0x0B, 0x12, 0x25), (0x72, 0x83, 0xAB)
+CLARO, SUAVE, BLANCO = [0.80, 0.85, 0.95], [0.65, 0.71, 0.83], [0.96, 0.97, 1.0]
 
 
 def caja(d, xy, radio, relleno, borde=None, grueso=1.0):
@@ -28,11 +30,20 @@ def caja(d, xy, radio, relleno, borde=None, grueso=1.0):
         d.rounded_rectangle((x0 + g, y0 + g, x1 - 1 - g, y1 - 1 - g), max(0, radio - grueso) * k, relleno)
 
 
-def dibujo(nombre, ancho, alto, pinta, corte=None):
+def dibujo(nombre, ancho, alto, pinta, corte=None, tinte=None):
+    """tinte: (color, color, eje, desde, hasta). Lo pintado en blanco toma ese degradado, que va de un punto a otro del dibujo."""
     g = Image.new("RGBA", (ancho * P * FINO, alto * P * FINO), (0, 0, 0, 0))
     pinta(ImageDraw.Draw(g))
     # Se reduce con el color ya multiplicado por su opacidad: sin esto, los bordes salen con un cerco oscuro.
     im = g.convert("RGBa").resize((ancho * P, alto * P), Image.Resampling.BOX).convert("RGBA")
+    if tinte:
+        de, a, eje, desde, hasta = tinte
+        color = Image.new("RGB", im.size)
+        for i in range(im.size[eje]):
+            k = min(1, max(0, ((i + 0.5) / P - desde) / (hasta - desde)))
+            color.paste(tuple(round(x + (y - x) * k) for x, y in zip(de, a)), (i, 0, i + 1, im.height) if eje == 0 else (0, i, im.width, i + 1))
+        color.putalpha(im.getchannel("A"))
+        im = color
     ruta = BEDROCK / f"textures/ui/calvos/{nombre}.png"
     ruta.parent.mkdir(parents=True, exist_ok=True)
     im.save(ruta, optimize=True)
@@ -41,29 +52,20 @@ def dibujo(nombre, ancho, alto, pinta, corte=None):
 
 
 def dibujos():
-    def panel(d):
-        caja(d, (0, 0, 32, 32), 7, FONDO, SOMBRA, 1)
-        caja(d, (1, 1, 31, 31), 6, FONDO, BORDE, 0.75)
-    dibujo("panel", 32, 32, panel, 9)
+    blanco = (255, 255, 255)
+    dibujo("panel", 32, 48, lambda d: caja(d, (0, 0, 32, 48), 7, blanco), 9, (PANEL, PANEL2, 1, 9, 39))
+    # Redonda arriba y recta abajo.
+    dibujo("cabecera", 80, 24, lambda d: caja(d, (0, 0, 80, 40), 7, blanco), 7, (AZUL, AZUL2, 0, 7, 73))
 
-    def cabecera(d):
-        # Redonda arriba y recta abajo.
-        caja(d, (0, 0, 24, 40), 5, MORADO)
-    dibujo("cabecera", 24, 24, cabecera, 7)
-
-    def fila(relleno, borde, grueso=0.75, baja=0):
-        def pinta(d):
-            caja(d, (0, 1 + baja, 24, 24), 5, SOMBRA)
-            caja(d, (0, baja, 24, 23 + baja / 2), 5, relleno, borde, grueso)
-        return pinta
-    dibujo("fila", 24, 24, fila(FILA, FILA_BORDE), 7)
-    dibujo("fila_encima", 24, 24, fila((38, 54, 92), ORO, 1), 7)
-    dibujo("fila_pulsada", 24, 24, fila((22, 32, 58), ORO, 1, 1), 7)
-    dibujo("enviar", 24, 24, fila(VERDE, (92, 206, 140)), 7)
-    dibujo("enviar_encima", 24, 24, fila((64, 190, 118), (255, 255, 255), 1), 7)
-    dibujo("enviar_pulsado", 24, 24, fila((40, 140, 84), (255, 255, 255), 1, 1), 7)
-    dibujo("hueco", 24, 24, lambda d: caja(d, (0, 0, 24, 24), 4, HONDO), 6)
-    dibujo("barra", 4, 12, lambda d: caja(d, (0.5, 0, 3.5, 12), 1.5, (92, 116, 170)), [1, 3, 1, 3])
+    def fila(relleno, borde=None, baja=0):
+        return lambda d: caja(d, (baja, baja, 24 - baja, 24 - baja), 5, relleno, borde)
+    dibujo("fila", 24, 24, fila(CARTA), 7)
+    dibujo("fila_encima", 24, 24, fila(CARTA2, BARRA), 7)
+    dibujo("fila_pulsada", 24, 24, fila(HUNDIDA, BARRA, 1), 7)
+    dibujo("enviar", 24, 24, fila(AZUL), 7)
+    dibujo("enviar_encima", 24, 24, fila((0x3A, 0x72, 0xBE), BARRA), 7)
+    dibujo("enviar_pulsado", 24, 24, fila(AZUL2, BARRA, 1), 7)
+    dibujo("barra", 4, 24, lambda d: caja(d, (0.5, 0, 3.5, 24), 1.5, blanco), [1, 3, 1, 3], (BARRA, BARRA2, 1, 3, 21))
     dibujo("carril", 4, 12, lambda d: caja(d, (1, 0, 3, 12), 1, HONDO), [1, 3, 1, 3])
 
     def aspa(fondo):
@@ -71,57 +73,23 @@ def dibujos():
             caja(d, (0, 0, 14, 14), 4, fondo)
             k = P * FINO
             for a, b in (((4.6, 4.6), (9.4, 9.4)), ((9.4, 4.6), (4.6, 9.4))):
-                d.line([(a[0] * k, a[1] * k), (b[0] * k, b[1] * k)], (255, 255, 255), round(1.5 * k))
+                d.line([(a[0] * k, a[1] * k), (b[0] * k, b[1] * k)], blanco, round(1.3 * k))
                 for x, y in (a, b):
-                    d.ellipse([(x - .75) * k, (y - .75) * k, (x + .75) * k, (y + .75) * k], (255, 255, 255))
+                    d.ellipse([(x - .65) * k, (y - .65) * k, (x + .65) * k, (y + .65) * k], blanco)
         return pinta
-    dibujo("cerrar", 14, 14, aspa((70, 50, 122)))
-    dibujo("cerrar_encima", 14, 14, aspa((214, 78, 92)))
-    dibujo("cerrar_pulsado", 14, 14, aspa((160, 52, 66)))
+    dibujo("cerrar", 14, 14, aspa((0x1D, 0x37, 0x62)))
+    dibujo("cerrar_encima", 14, 14, aspa((0x3A, 0x72, 0xBE)))
+    dibujo("cerrar_pulsado", 14, 14, aspa(HUNDIDA))
 
     def flecha(d):
         k = P * FINO
-        d.line([(1.5 * k, 1.5 * k), (5 * k, 5 * k), (1.5 * k, 8.5 * k)], (128, 148, 192), round(1.4 * k), joint="curve")
+        d.line([(1.5 * k, 1.5 * k), (5 * k, 5 * k), (1.5 * k, 8.5 * k)], APAGADO, round(1.2 * k), joint="curve")
         for x, y in ((1.5, 1.5), (1.5, 8.5)):
-            d.ellipse([(x - .7) * k, (y - .7) * k, (x + .7) * k, (y + .7) * k], (128, 148, 192))
+            d.ellipse([(x - .6) * k, (y - .6) * k, (x + .6) * k, (y + .6) * k], APAGADO)
     dibujo("flecha", 7, 10, flecha)
-
-    # Los iconos de los menús de Java, recortados de sus láminas.
-    def lamina(nombre, filas, columnas):
-        trozos = [[Image.open(LETRAS / f"{nombre}_{f}{c}.png").convert("RGBA") for c in range(columnas)] for f in range(filas)]
-        im = Image.new("RGBA", (sum(t.width for t in trozos[0]), sum(f[0].height for f in trozos)))
-        y = 0
-        for f in trozos:
-            x = 0
-            for t in f:
-                im.paste(t, (x, y))
-                x += t.width
-            y += f[0].height
-        return im
-    perfil, ivy = lamina("coleccion_perfil", 2, 3), lamina("menu_ivy", 4, 3)
-    for im, nombre, x, y in (*((perfil, n, 38, 38 + 72 * i) for i, n in enumerate(("misiones", "encargo", "regalo", "coleccion", "progresos"))),
-                             (ivy, "recado", 82, 394), (ivy, "parcelas", 308, 394), (ivy, "curacion", 534, 394)):
-        recorte(im, x, y).save(BEDROCK / f"textures/ui/calvos/icono_{nombre}.png", optimize=True)
-
-
-def recorte(im, x, y):
-    """El icono cuadrado que hay alrededor de ese punto, con las esquinas transparentes."""
-    fondo = {FILA}
-    parecido = lambda c: any(sum(abs(a - b) for a, b in zip(c[:3], f)) < 14 for f in fondo) or c[3] < 200
-    lados = []
-    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-        # Por la orilla del icono, donde no hay dibujo.
-        n = 0
-        while not parecido(im.getpixel((x + dx * n, y + dy * n))):
-            n += 1
-        lados.append(n)
-    caja_ = (x - lados[0] + 1, y - lados[2] + 1, x + lados[1], y + lados[3])
-    t = im.crop(caja_).convert("RGB")
-    w, h = t.size
-    m = Image.new("L", (w * 4, h * 4))
-    ImageDraw.Draw(m).rounded_rectangle((2, 2, w * 4 - 3, h * 4 - 3), w * 0.22 * 4, 255)
-    t.putalpha(m.resize((w, h), Image.Resampling.LANCZOS))
-    return t.resize((96, 96), Image.Resampling.LANCZOS)
+    # Los dos objetos propios que llevan algunos botones.
+    for nombre in ("tirada", "monedas"):
+        Image.open(OBJETOS / f"premio_{nombre}.png").convert("RGBA").save(BEDROCK / f"textures/ui/calvos/icono_{nombre}.png", optimize=True)
 
 
 UI = "textures/ui/calvos/"
@@ -158,7 +126,7 @@ def fila():
                             }}],
                         }},
                         {"letra": {"type": "panel", "size": ["fill", "100%"], "controls": [{"texto": {
-                            "type": "label", "text": "#form_button_text", "color": CLARO, "size": ["100%", "default"], "max_size": ["100%", 31], "shadow": False, "layer": 2,
+                            "type": "label", "text": "#form_button_text", "color": SUAVE, "size": ["100%", "default"], "max_size": ["100%", 31], "shadow": False, "layer": 2,
                             "text_alignment": "left", "anchor_from": "left_middle", "anchor_to": "left_middle", "line_padding": 1, "bindings": [de_la_lista("#form_button_text")],
                         }}]}},
                     ],
@@ -180,11 +148,11 @@ def marco(dentro):
         "controls": [
             {"fondo": imagen("panel", layer=0)},
             {"cabecera": {
-                "type": "panel", "size": ["100% - 4px", 24], "offset": [0, 2], "anchor_from": "top_middle", "anchor_to": "top_middle", "layer": 1,
+                "type": "panel", "size": ["100%", 26], "anchor_from": "top_middle", "anchor_to": "top_middle", "layer": 1,
                 "controls": [
                     {"color": imagen("cabecera", layer=0)},
                     {"titulo": {
-                        "type": "label", "text": "#title_text", "color": BLANCO, "size": ["default", 10], "max_size": ["100% - 50px", 10], "shadow": True, "layer": 2, "offset": [10, 1],
+                        "type": "label", "text": "#title_text", "color": BLANCO, "size": ["default", 10], "max_size": ["100% - 50px", 10], "shadow": False, "layer": 2, "offset": [12, 0],
                         "anchor_from": "left_middle", "anchor_to": "left_middle", "bindings": [{"binding_name": "#title_text"}],
                     }},
                     {"cerrar@server_form.calvos_cerrar": {}},
@@ -210,7 +178,7 @@ def aspecto():
         "calvos_barra": imagen("barra", (4, "100%"), layer=4),
         "calvos_carril": imagen("carril", (4, "100%"), layer=3),
         "calvos_cerrar@common.close_button": {
-            "size": [22, 22], "offset": [-2, 0], "anchor_from": "right_middle", "anchor_to": "right_middle", "layer": 6,
+            "size": [22, 22], "offset": [-3, 0], "anchor_from": "right_middle", "anchor_to": "right_middle", "layer": 6,
             "controls": [{n: {"type": "panel", "size": ["100%", "100%"], "controls": [{"aspa": imagen(t, (14, 14), layer=1)}]}} for n, t in (("default", "cerrar"), ("hover", "cerrar_encima"), ("pressed", "cerrar_pulsado"))],
         },
         "long_form": marco("server_form.long_form_panel"),

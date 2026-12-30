@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.Arrays;
 import java.util.List;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.component.ItemLore;
 /** Los carteles de «Se busca» y cómo poner uno. El dibujo sale de herramientas/generar_menu_se_busca.py. */
 final class MenuSeBusca extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_se_busca.json", "busca_menu"), COMUN = MenuMisiones.LAMINA;
-	private static final int TINTE = 0x9C4A3A, TINTA = 0x4A2A14, SELLO = 0x9E2B25;
+	private static final int TINTA = 0x4A2A14, SELLO = 0x9E2B25;
 	private static final int[] IMPORTES = {50, 200, 500};
 	private static final int CARTELES = 3, CONECTADOS = 8;
 
@@ -127,7 +128,7 @@ final class MenuSeBusca extends Compras {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lSe busca &8· &0" + this.saldo() + " monedas");
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, TINTE, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, "Se busca", CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, "Se busca", CLARO));
 		if (this.hojas() > 1) {
 			t.append(LAMINA.pieza(LAMINA.datos.get("siguiente").getAsString()));
 		}
@@ -184,11 +185,12 @@ final class MenuSeBusca extends Compras {
 	private void cartel(int columna, UUID id, boolean boton) {
 		ItemStack i = this.buscado(id);
 		if (boton) {
-			this.boton(this.dibujado ? 9 + 3 * columna : 20 + 2 * columna, 3, this.dibujado ? 4 : 1, i, q -> this.ir(Pantalla.PAGAR, id));
-		}
-		if (this.dibujado) {
+			this.boton(this.dibujado ? 9 + 3 * columna : 20 + 2 * columna, 3, this.dibujado ? 4 : 1, i, q -> this.ir(Pantalla.PAGAR, id), 9.6 + 54 * columna, 36.8, 48.8, 68.4);
+			this.icono(19 + 3 * columna, con(i.copy(), "cabeza_grande"));
+		} else if (this.dibujado) {
+			i.set(DataComponents.ITEM_NAME, Marca.poner(Component.empty(), "rotulo"));
 			this.getContainer().setItem(19 + 3 * columna, con(i, "cabeza_grande"));
-		} else if (!boton) {
+		} else {
 			this.getContainer().setItem(13, i);
 		}
 	}
@@ -202,7 +204,7 @@ final class MenuSeBusca extends Compras {
 					if (i < l.size()) {
 						this.cartel(i, l.get(i), true);
 					} else if (this.dibujado) {
-						this.boton(9 + 3 * i, 3, 4, icono(Items.PAPER, "&eOfrecer recompensa", "&7Elige a quién y cuánto pagas"), q -> this.ir(Pantalla.ELEGIR, null));
+						this.boton(9 + 3 * i, 3, 4, icono(Items.PAPER, "&eOfrecer recompensa", "&7Elige a quién y cuánto pagas"), q -> this.ir(Pantalla.ELEGIR, null), 9.6 + 54 * i, 36.8, 48.8, 68.4);
 					}
 				}
 			}
@@ -212,10 +214,8 @@ final class MenuSeBusca extends Compras {
 					UUID id = l.get(i).getUUID();
 					ItemStack cara = this.buscado(id);
 					int n = this.dibujado ? 9 + 9 * (i / 2) + 5 * (i % 2) : 10 + i + i / 7 * 2;
-					this.boton(n, this.dibujado ? 4 : 1, 1, cara, q -> this.ir(Pantalla.PAGAR, id));
-					if (this.dibujado) {
-						this.getContainer().setItem(n, cara);
-					}
+					this.boton(n, this.dibujado ? 4 : 1, 1, cara, q -> this.ir(Pantalla.PAGAR, id), 5.6 + 90 * (i % 2), 35.6 + 18 * (i / 2), 75, 15.8);
+					this.icono(n, cara);
 				}
 			}
 			case PAGAR -> {
@@ -230,7 +230,8 @@ final class MenuSeBusca extends Compras {
 							this.importe = n;
 							this.seguro = false;
 							this.contestar(this.saludo());
-						}
+						},
+						62, 53.6 + 18 * i, 108, 15.4
 					);
 				}
 			}
@@ -239,7 +240,7 @@ final class MenuSeBusca extends Compras {
 			this.boton(this.dibujado ? 8 : 53, 1, 1, icono(Items.MAP, "&fVer más", "&7Página " + (this.hoja + 1) + " de " + this.hojas()), q -> {
 				this.hoja = (this.hoja + 1) % this.hojas();
 				this.contestar(this.saludo());
-			});
+			}, 151, 18.4, 18, 12);
 		}
 		this.abajo(q -> {
 			if (this.pantalla == Pantalla.CARTELES) {

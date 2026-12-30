@@ -1,6 +1,6 @@
 package gg.calvos.craft.red;
 
-import gg.calvos.craft.ciudad.CreeperCalvo;
+import gg.calvos.craft.ciudad.ReyCreeper;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
@@ -33,7 +33,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "mueble", "creeper", "peluquin", "ruleta")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "mueble", "creeper", "ruleta")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private GeyserIntEntityProperty fase;
@@ -70,12 +70,10 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "avioneta", "fase", 255);
 		this.entera(e, "creeper", "gesto", 7);
 		this.entera(e, "creeper", "hincha", 20);
-		this.entera(e, "creeper", "pelucas", 4);
-		this.entera(e, "peluquin", "cual", 3);
 		this.entera(e, "obra", "cual", 63);
 		this.entera(e, "obra", "abierto", 1);
 		this.giro(e, "obra");
-		this.entera(e, "mueble", "cual", 1023);
+		this.entera(e, "mueble", "cual", 4095); // Por encima del tope, Geyser deja el tope: todos saldrían con la misma figura.
 		this.giro(e, "mueble");
 		this.giro(e, "rotulo");
 		this.giro(e, "zona_ivy");
@@ -113,8 +111,7 @@ public final class ExtensionGeyser implements Extension {
 				switch (f.tipo()) {
 					case "persona" -> {
 					}
-					case "creeper" -> cuerpo(figura, CreeperCalvo.ANCHO, CreeperCalvo.ALTO);
-					case "peluquin" -> cuerpo(figura, 1.5F, 1.4F);
+					case "creeper" -> cuerpo(figura, ReyCreeper.ANCHO, ReyCreeper.ALTO);
 					default -> cuerpo(figura, 0, 0); // No se toca ni estorba al apuntar a lo que hay detrás.
 				}
 				valores.forEach((nombre, valor) -> this.cambiar(figura, f.tipo(), nombre, valor));

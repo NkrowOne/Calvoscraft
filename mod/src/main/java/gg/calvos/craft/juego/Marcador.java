@@ -2,8 +2,10 @@ package gg.calvos.craft.juego;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
@@ -38,6 +40,11 @@ final class Marcador {
 		long dia;
 		Map<UUID, Integer> cobrado = new HashMap<>();
 		boolean apagado;
+		/** Los que tienen la corona del Rey Creeper. */
+		Set<UUID> coronas = new HashSet<>();
+		/** El lunes de la semana del último asalto superado y quién se ha llevado ya su premio. */
+		long asalto;
+		Set<UUID> asaltados = new HashSet<>();
 	}
 
 	private Marcador() {
@@ -92,6 +99,37 @@ final class Marcador {
 		estado().marcas.put(juego, m);
 		Parcelas.guardar();
 		return true;
+	}
+
+	static boolean corona(UUID id) {
+		return estado().coronas.contains(id);
+	}
+
+	/** @return si no la tenía */
+	static boolean coronar(UUID id) {
+		boolean nueva = estado().coronas.add(id);
+		if (nueva) {
+			Parcelas.guardar();
+		}
+		return nueva;
+	}
+
+	static boolean asaltado(UUID id) {
+		return estado().asalto == Economia.semana() && estado().asaltados.contains(id);
+	}
+
+	/** @return si es su primera victoria de este fin de semana */
+	static boolean asaltar(UUID id) {
+		Estado e = estado();
+		if (e.asalto != Economia.semana()) {
+			e.asalto = Economia.semana();
+			e.asaltados.clear();
+		}
+		boolean nuevo = e.asaltados.add(id);
+		if (nuevo) {
+			Parcelas.guardar();
+		}
+		return nuevo;
 	}
 
 	static Marca marca(String juego) {
@@ -173,7 +211,7 @@ final class Marcador {
 			Parcelas.guardar();
 			for (ServerPlayer otro : servidor.getPlayerList().getPlayers()) {
 				if (otro != j && Sesion.iniciada(otro)) {
-					otro.sendSystemMessage(Texto.aviso("&e" + Parcelas.nombre(e.campeon) + " &fganó la semana pasada en los &6Juegos del Calvo&f."));
+					otro.sendSystemMessage(Texto.destacado("evento", "&f&l" + Parcelas.nombre(e.campeon) + " &fganó la semana pasada en los Juegos del Calvo."));
 				}
 			}
 			j.sendSystemMessage(Texto.aviso("&aHas ganado la semana en los Juegos del Calvo: &e" + PREMIO + " monedas &fy el título &dMáquina &fhasta el lunes."));
