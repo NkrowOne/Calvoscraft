@@ -92,7 +92,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - `/ciudad` y `/home` desde fuera: 5 segundos sin moverse. En combate, ninguno.
 - `/sethome` solo en tu parcela o fuera de la ciudad.
 - **Franja protegida**: 4 chunks (64 bloques) alrededor de la muralla, que por el norte llega ahora 120 bloques más lejos. No se puede construir ni romper, salvo tumbas y fuego (`Proteccion.FRANJA`). El límite queda en x −289 y 288, z 288 por el sur y z −409 por el norte (−289 mientras no se construya el barrio norte).
-- **`/gamemode creative`** (solo administradores, también en `/admin` → Servidor): vale en todo el servidor y se mantiene hasta que se cambie, aunque se cruce una parcela. Si se construía en una, antes se recupera el inventario. Mientras dura, el mercado no está disponible.
+- **`/gamemode creative`** (solo administradores, también en `/admin` → Mi modo): vale en todo el servidor y se mantiene hasta que se cambie, aunque se cruce una parcela. Si se construía en una, antes se recupera el inventario. Mientras dura, el mercado no está disponible.
 - **Avisos de protección** («Esta zona es común…», «Parcela de…», «Zona protegida…»): solo al ir a colocar algo (bloques, cubos llenos, cuadros, soportes, barcas, vagonetas o huevos), y el mismo no se repite hasta pasados 5 segundos. Con la mano vacía, con una herramienta o al romper se impide sin decir nada (`Proteccion.coloca` y `Proteccion.decir`).
 - **`/construir`** (solo administradores): activa y desactiva el permiso de construir y romper en cualquier lugar. Un texto en la parte superior lo recuerda y se apaga al salir del servidor (`Construir.java`). Es una barra de jefe azul, que el paquete de recursos hace transparente: no usar ese color para una barra que deba verse.
 - `/salvaje` lleva a sitios ya generados por adelantado (hasta 12 en reserva) para no dar tirones.
@@ -209,6 +209,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Arreglar a mano las misiones de alguien | `/misiones poner <jugador> <vecino> <capítulos hechos>` (administradores) |
 | Viajes, avisos de zona, logros | `mod/.../juego/Viajes.java`, `Zonas.java`, `Logros.java` |
 | Menú y guía de administración (`/admin`) y órdenes `/monedas ver, quitar, fijar` y `/parcela admin info, asignar, liberar` | `mod/.../juego/Administracion.java`. Sus botones no usan `RunCommand`: Minecraft pediría confirmación en cada clic por ser órdenes de administrador |
+| Rangos de administrador, registro de lo que hace cada uno y cierre por mantenimiento | `mod/.../juego/Administradores.java`. Dos rangos: administrador (nivel 3) y principal (nivel 4), que nombra a los demás. Los de `ADMINS` son principales fijos. Un comando nuevo que cambie permisos o cuentas se añade a `RESERVADOS`; uno que convenga registrar, a `APUNTADOS`. Se guarda en `world/calvoscraft/administracion.json` |
 | Permiso de administrador para construir y romper en cualquier lugar (`/construir`) | `mod/.../juego/Construir.java` |
 | Lo que nadie debe poder hacer | `mod/.../juego/Proteccion.java` (quién puede tocar o golpear), `Obra.java` (qué es creado y qué viene de fuera) y `mod/.../mixin/` |
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
