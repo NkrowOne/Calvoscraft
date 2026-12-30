@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -36,6 +37,7 @@ import net.minecraft.server.dialog.input.TextInput;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 
 /** Ventanas con botones del propio Minecraft: funcionan sin instalar nada. */
 public final class Ventanas {
@@ -45,6 +47,7 @@ public final class Ventanas {
 	static final Identifier BAUL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul");
 	static final Identifier CLAVE = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "clave");
 	static final Identifier IVY = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "ivy");
+	static final String VERSION_NUEVA = "Nueva versión del modpack";
 	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
 	private static final int CERCANOS = 6;
 	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
@@ -241,6 +244,22 @@ public final class Ventanas {
 		);
 	}
 
+	/** A quien lleva un modpack viejo sin el launcher: tiene que instalar el nuevo a mano. */
+	static void versionNueva(ServerPlayer j) {
+		ItemStack launcher = new ItemStack(Items.PAPER);
+		launcher.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "launcher")); // Su logotipo.
+		abrir(
+			j, VERSION_NUEVA, true, DialogAction.CLOSE,
+			List.of(
+				texto("&fActualiza el modpack para ver bien los menús y las novedades."),
+				texto("&fDescárgalo, cierra Minecraft e instálalo como la primera vez."),
+				new ItemBody(ItemStackTemplate.fromNonEmptyStack(launcher), Optional.of(new PlainMessage(Texto.de("&fUsa &eCalvosCraft Launcher&f y olvídate de actualizaciones"), 200)), false, false, 16, 16)
+			),
+			List.of(),
+			List.of(principal(boton("&a&lDescargar", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))), boton("Más tarde", null, 150, null)), null, 2
+		);
+	}
+
 	static void ayuda(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(
 			List.of(
@@ -265,13 +284,19 @@ public final class Ventanas {
 				boton("music_disc_cat", "&dMúsica", "&7/musica · Graba tus discos", 150, orden("/musica")),
 				boton("name_tag", "&bUnir Java y Bedrock", "&7/vincular · La misma partida", 150, orden("/vincular")),
 				con(boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"),
-				switch (Modpack.de(j)) {
-					case VIEJO -> con(boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.MODPACK)), "imagen=corona");
+				switch (Acceso.conLauncher(j) ? Modpack.Estado.AL_DIA : Modpack.de(j)) { // El launcher lo actualiza solo.
+					case VIEJO -> con(boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.OTROS_LANZADORES)), "imagen=corona");
 					case NO -> con(boton("&aCalvosCraft Launcher", LAUNCHER, 150, enlace(CalvosEnlaces.MODPACK)), "imagen=corona");
 					default -> con(boton("&fWeb", "&7calvos.gg", 150, enlace(CalvosEnlaces.WEB)), "imagen=corona");
 				}
 			)
 		);
+		ActionButton novedades = boton("goat_horn", "&bNovedades", "&7/novedades · Qué ha cambiado", 150, orden("/novedades"));
+		if (Modpack.de(j) == Modpack.Estado.AL_DIA) {
+			botones.set(botones.size() - 1, novedades); // En el sitio de la web: con uno más quedaría una fila suelta fuera de la vista.
+		} else {
+			botones.add(novedades);
+		}
 		if (Administracion.puede(j)) {
 			botones.add(boton("command_block", "&6Administración", "&7/admin · Solo administradores", 150, Administracion.orden("/admin")));
 		}

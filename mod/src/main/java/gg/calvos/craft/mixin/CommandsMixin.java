@@ -2,12 +2,14 @@ package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Escritura;
+import gg.calvos.craft.juego.Fallos;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Nombres;
@@ -19,6 +21,7 @@ import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,6 +30,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Commands.class)
 abstract class CommandsMixin {
+	@Shadow @Final private CommandDispatcher<CommandSourceStack> dispatcher;
+
 	@Shadow
 	private static <S> void fillUsableCommands(CommandNode<S> origen, CommandNode<S> destino, S quien, Map<CommandNode<S>, CommandNode<S>> hechos) {
 		throw new AssertionError();
@@ -51,7 +56,7 @@ abstract class CommandsMixin {
 			ci.cancel();
 			return;
 		}
-		if (Escritura.explicar(j, quien, raiz, orden)) {
+		if (Escritura.explicar(j, quien, raiz, orden) || Fallos.explicar(j, quien, orden, this.dispatcher)) {
 			ci.cancel();
 			return;
 		}
@@ -59,7 +64,7 @@ abstract class CommandsMixin {
 		if (Juegos.impide(j, raiz)) {
 			ci.cancel();
 		} else if (Combate.prohibido(j, raiz)) {
-			j.sendSystemMessage(Texto.aviso("&cEstás en combate: no puedes usar comandos."));
+			j.sendSystemMessage(Texto.aviso("&cEstás en combate. Podrás usar comandos cuando termine."));
 			ci.cancel();
 		} else if ((raiz.equals("enderchest") || raiz.equals("ec")) && Obra.activa(j)) {
 			Obra.impide(j);

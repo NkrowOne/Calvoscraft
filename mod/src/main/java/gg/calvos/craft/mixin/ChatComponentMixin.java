@@ -8,7 +8,10 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Final;
@@ -17,6 +20,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -31,6 +35,18 @@ abstract class ChatComponentMixin {
 	@Shadow private int chatScrollbarPos;
 
 	@Shadow protected abstract int getHeight();
+
+	@ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true)
+	private Component calvoscraft$propio(Component mensaje) {
+		return ChatPropio.propio(mensaje);
+	}
+
+	@Inject(method = "addMessage", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$sobra(Component mensaje, MessageSignature firma, GuiMessageSource origen, GuiMessageTag marca, CallbackInfo ci) {
+		if (ChatPropio.sobra(mensaje)) {
+			ci.cancel();
+		}
+	}
 
 	@Redirect(method = "addMessageToDisplayQueue", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/chat/GuiMessage;splitLines(Lnet/minecraft/client/gui/Font;I)Ljava/util/List;"))
 	private List<FormattedCharSequence> calvoscraft$filas(GuiMessage mensaje, Font letra, int ancho) {

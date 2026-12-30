@@ -186,7 +186,7 @@ public final class Seguimiento {
 		UUID id = j.getUUID();
 		if (GLOBO.equals(l.busca)) {
 			Vec3 sitio = Carga.donde();
-			if (sitio != null && (j.level().dimension() != Level.OVERWORLD || sitio.distanceToSqr(j.position()) > 100)) {
+			if (Carga.queda() && (j.level().dimension() != Level.OVERWORLD || sitio.distanceToSqr(j.position()) > 100)) {
 				return new Meta(GLOBO, "&fGlobo de carga", j.level().dimension() == Level.OVERWORLD ? sitio : null, 1, BossEvent.BossBarColor.YELLOW, false);
 			}
 			l.busca = null;

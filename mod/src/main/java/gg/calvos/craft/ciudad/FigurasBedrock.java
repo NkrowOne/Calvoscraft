@@ -103,6 +103,11 @@ public final class FigurasBedrock {
 		return rotulo(texto.replaceAll("&[0-9a-fl]", "") + "|" + new BigDecimal(Float.toString(tamano)).stripTrailingZeros().toPlainString());
 	}
 
+	/** Un {@link Globo} dibujado: los nombres y los avisos que siempre dicen lo mismo. */
+	static int globo(String texto, float tamano) {
+		return rotulo("globo|" + texto, tamano);
+	}
+
 	// --- Las propiedades ---------------------------------------------------------------------------------------
 
 	private static void avisar(ServerPlayer j, UUID figura, String propiedad, float valor) {

@@ -16,7 +16,7 @@ import net.minecraft.util.Util;
 
 /**
  * La lista de jugadores (tecla Tab): un panel como el de «Mi perfil», con una fila por jugador. Lo que no sabe el juego lo manda el servidor (juego/Lista.java).
- * Las medidas van en las unidades de {@link Pintor}. En una ventana estrecha se van, en este orden, el lugar, la conexión, el nombre del launcher (queda su icono) y el título ({@link Columnas}); en una baja, las filas se acercan y, si aun así no caben, se recorren con la rueda del ratón.
+ * Las medidas van en las unidades de {@link Pintor}. En una ventana estrecha se van, en este orden, el nombre del launcher (queda su icono), el lugar, la conexión y el título ({@link Columnas}); en una baja, las filas se acercan y, si aun así no caben, se recorren con la rueda del ratón.
  */
 public final class ListaJugadores {
 	private static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575;
@@ -32,9 +32,9 @@ public final class ListaJugadores {
 	/** Lo que tarda en aparecer, en milisegundos. */
 	private static final float ENTRADA = 220;
 	private static final Map<Lugar, Sitio> SITIOS = Map.of(
-		Lugar.ENTRANDO, new Sitio("Entrando", "ausente", APAGADO), Lugar.CIUDAD, new Sitio("En la ciudad", "ciudad", 0xFF5EB2F5), Lugar.PARCELA, new Sitio("En su parcela", "parcela", VERDE),
-		Lugar.VISITA, new Sitio("De visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Mundo salvaje", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("En el Nether", "nether", CORAL),
-		Lugar.END, new Sitio("En el End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("En una partida", "juegos", 0xFFC79BFF)
+		Lugar.ENTRANDO, new Sitio("Entrando", "ausente", APAGADO), Lugar.CIUDAD, new Sitio("Ciudad", "ciudad", 0xFF5EB2F5), Lugar.PARCELA, new Sitio("Parcela", "parcela", VERDE),
+		Lugar.VISITA, new Sitio("Visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Exterior", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("Nether", "nether", CORAL),
+		Lugar.END, new Sitio("End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("Juegos", "juegos", 0xFFC79BFF)
 	);
 	private static final Dato[] DATOS = {new Dato("minecraft.calvos.gg", "servidor", 28, 14), new Dato("discord.gg/Calvos", "discord", 24, 18), new Dato("Escribe /ayuda", "written_book", 24, 0)};
 	private static final Sitio AUSENTE = new Sitio("Ausente", "ausente", APAGADO);
@@ -58,7 +58,7 @@ public final class ListaJugadores {
 
 	/** Lo que se enseña en cada fila además de la cara y el nombre, de más a menos. Es igual en todas, para que queden alineadas; el título, lo último en irse, se quita solo donde no cabe. */
 	private enum Columnas {
-		TODO(true, true, true, true), SIN_LUGAR(false, true, true, true), SIN_CIFRA(false, true, false, true), SIN_CONEXION(false, false, false, true), SIN_LETRERO(false, false, false, false);
+		TODO(true, true, true, true), SIN_LETRERO(true, true, true, false), SIN_LUGAR(false, true, true, false), SIN_CIFRA(false, true, false, false), SIN_CONEXION(false, false, false, false);
 
 		final boolean lugar;
 		final boolean conexion;
@@ -75,12 +75,12 @@ public final class ListaJugadores {
 
 		/** Lo que ocupan a la derecha del nombre, con su margen. */
 		int derecha(Pintor p) {
-			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 10 : 0) + this.launcher(p);
+			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 18 : 0) + this.launcher(p);
 		}
 
 		/** Si nadie juega con él, no se le guarda sitio. */
 		int launcher(Pintor p) {
-			return !conLauncher() ? 0 : LAUNCHER_ICONO + (this.letrero ? 5 + p.mide("gruesa_8", LAUNCHER[1]) + 12 : 3);
+			return !conLauncher() ? 0 : LAUNCHER_ICONO + (this.letrero ? 5 + p.mide("gruesa_8", LAUNCHER[1]) + 22 : this.conexion ? 14 : 3);
 		}
 
 		int conexion(Pintor p) {
@@ -185,7 +185,7 @@ public final class ListaJugadores {
 				return c;
 			}
 		}
-		return Columnas.SIN_LETRERO;
+		return Columnas.SIN_CONEXION;
 	}
 
 	/** Hasta el final del título. */

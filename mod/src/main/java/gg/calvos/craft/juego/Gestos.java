@@ -81,7 +81,7 @@ public final class Gestos {
 
 	static void hacer(ServerPlayer j, Gesto g) {
 		if (g.animacion() == null) {
-			j.sendSystemMessage(Texto.aviso("&cEse gesto no está disponible ahora."));
+			j.sendSystemMessage(Texto.aviso("&cEse gesto no está disponible. ").append(Texto.boton("&e[Elegir otro]", "/gestos", "&7Abre los gestos")));
 		} else if (j.isPassenger() || j.isSleeping() || j.isSwimming() || j.isFallFlying()) {
 			j.sendSystemMessage(Texto.aviso("&fPara hacer un gesto tienes que estar de pie."));
 		} else {

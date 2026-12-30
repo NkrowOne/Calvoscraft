@@ -22,6 +22,7 @@ final class Titulos {
 		return switch (t) {
 			case "La Calvomática", "¿Cómo funciona?", "Premios" -> "calvomatica";
 			case "¿Qué quieres hacer?" -> "ayuda";
+			case "Novedades" -> "novedades";
 			case "Juegos del Calvo" -> "juegos";
 			case MenuConcurso.TITULO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
@@ -39,6 +40,7 @@ final class Titulos {
 			case "¡Te damos la bienvenida!" -> "bienvenida";
 			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
+			case Ventanas.VERSION_NUEVA -> "actualizar";
 			case "Servidor", "Estado del servidor", "Hora y tiempo", "¿Cerrar el servidor?" -> "servidor";
 			case "Destrozos", "Jugadores bloqueados" -> "mazo";
 			case "Registro de administración" -> "registro";

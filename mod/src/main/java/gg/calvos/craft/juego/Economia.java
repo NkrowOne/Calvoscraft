@@ -91,7 +91,7 @@ public final class Economia {
 
 	/** El de un día de la racha que se cobra en esa fecha: tras terminar una obra, es doble. */
 	static Regalo regalo(UUID id, int dia, long fecha) {
-		Regalo r = regalo(dia, dia == 1 && Parcelas.cuenta(id).mejorRacha <= 1);
+		Regalo r = regalo(dia, dia == 1 && (Parcelas.cuenta(id).dia == 0 || Parcelas.cuenta(id).primero == fecha));
 		return !Monumento.fiesta(fecha) ? r : new Regalo(r.monedas * 2, r.fichas * 2, r.objetos.stream().map(i -> i.copyWithCount(i.getCount() * 2)).toList());
 	}
 
@@ -142,6 +142,9 @@ public final class Economia {
 		boolean sorpresa = previsto.fichas == 0 && j.getRandom().nextInt(SORPRESA) == 0;
 		Regalo r = sorpresa ? new Regalo(previsto.monedas, veces, previsto.objetos) : previsto;
 		Parcelas.cambiar(id, c -> {
+			if (c.dia == 0) {
+				c.primero = hoy();
+			}
 			c.dia = hoy();
 			c.racha = dia;
 			c.mejorRacha = Math.max(c.mejorRacha, dia);

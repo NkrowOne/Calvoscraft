@@ -817,6 +817,8 @@
     <dl class="teclas">
       <div><dt><kbd>X</kbd></dt><dd><b>Hablar,</b> mientras la mantienes pulsada</dd></div>
       <div><dt><kbd>C</kbd></dt><dd><b>Mi perfil:</b> lo pendiente y tu colección</dd></div>
+      <div><dt><kbd>F1</kbd></dt><dd><b>Novedades</b> de cada actualización</dd></div>
+      <div><dt><kbd>F7</kbd></dt><dd><b>Ocultar</b> la interfaz (en Minecraft es F1)</dd></div>
       <div><dt><kbd>F6</kbd></dt><dd><b>Aceptar</b> una petición o una invitación</dd></div>
       <div><dt><kbd>F8</kbd></dt><dd><b>Rechazar</b> una petición o una invitación</dd></div>
       <div><dt><kbd>M</kbd></dt><dd><b>Mapa</b> de lo que has explorado</dd></div>
@@ -929,6 +931,17 @@
         <li><b>Lleva un hacha en la mano</b> y corta cualquier tronco. Caerá todo el árbol, hojas incluidas.</li>
         <li><b>Vigila tu hacha.</b> Se desgasta por cada tronco, igual que si los cortaras uno a uno.</li>
         <li><b>Agáchate</b> si solo quieres cortar un bloque.</li>
+      </ol>
+    </div>
+  </details>
+  <details class="mas" id="luz">
+    <summary><span><b>Luz en la mano</b><small>Una antorcha o un farol alumbran tu camino</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-luz.webp" alt="Un jugador camina de noche con un farol que ilumina el suelo a su alrededor" width="1120" height="630" loading="lazy">
+      <ol class="lista-pasos">
+        <li><b>Sujeta una antorcha o un farol.</b> Ilumina a tu alrededor mientras caminas, sin tener que colocarlo.</li>
+        <li><b>Pásalo a la otra mano:</b> selecciónalo y <span class="solo-java">pulsa <kbd>F</kbd></span><span class="solo-bedrock">escribe <code>/mano</code></span>. Así puedes picar o luchar sin quedarte a oscuras.</li>
+        <li><b>Bajo el agua,</b> lleva un farol: las antorchas no alumbran.</li>
       </ol>
     </div>
   </details>
@@ -1079,6 +1092,7 @@
       <li><button type="button" data-copiar="/ivy ">/ivy Mensaje</button><span>Pregunta a Ivy cualquier duda del servidor. Por ejemplo, <i>/ivy ¿Cómo añado a un amigo?</i></span></li>
       <li><button type="button" data-copiar="/perfil">/perfil</button><span>Lo pendiente de hoy, tu progreso y tu colección.</span></li>
       <li><button type="button" data-copiar="/misiones">/misiones</button><span>Tu progreso con cada vecino, y cómo encontrarlo.</span></li>
+      <li><button type="button" data-copiar="/novedades">/novedades</button><span>Qué ha cambiado en cada actualización.<span class="solo-java"> Con el launcher, también con la tecla <b>F1</b>.</span></span></li>
       <li><button type="button" data-copiar="/discord">/discord</button><span>Enlace a nuestro Discord.</span></li>
     </ul>
   </section>
@@ -1156,6 +1170,9 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/recetas">/recetas</button><span>Recetario con todos los objetos.</span></li>
       <li><button type="button" data-copiar="/recetas silla">/recetas silla</button><span>Busca una receta por su nombre.</span></li>
+      <!--si:bedrock-->
+      <li class="solo-bedrock"><button type="button" data-copiar="/mano">/mano</button><span>Pasa a la otra mano lo que sujetas.</span></li>
+      <!--fin:bedrock-->
       <li><button type="button" data-copiar="/sentarse">/sentarse</button><span>Siéntate donde estés.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/skin">/skin</button><span>Usa la skin de una cuenta oficial. También sirve <i>/skin Nombre</i>.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/skin quitar">/skin quitar</button><span>Recupera tu skin original.</span></li>

@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -14,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,17 +42,20 @@ public final class Salvaje {
 		preparando = true;
 		ServerLevel nivel = servidor.overworld();
 		ChunkPos chunk = azar(nivel);
-		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, chunk, 1).thenComposeAsync(r -> {
-			// Primero se mira si hay tierra firme; solo entonces merece la pena generar lo de alrededor.
-			return suelo(chunk, Plano.MEZCLA, false) == null ? CompletableFuture.completedFuture(false)
-				: nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, chunk, ALREDEDORES).thenApply(x -> true);
-		}, servidor).whenCompleteAsync((vale, error) -> {
-			preparando = false;
-			if (error == null && vale) {
-				Parcelas.salidas().add(chunk.pack());
-				Parcelas.guardar();
+		// Primero se mira si hay tierra firme; solo entonces merece la pena generar lo de alrededor.
+		Trozos.cargar(nivel, chunk, 1, vale -> {
+			if (!vale || suelo(chunk, Plano.MEZCLA, false) == null) {
+				preparando = false;
+				return;
 			}
-		}, servidor);
+			Trozos.cargar(nivel, chunk, ALREDEDORES, todo -> {
+				preparando = false;
+				if (todo) {
+					Parcelas.salidas().add(chunk.pack());
+					Parcelas.guardar();
+				}
+			});
+		});
 	}
 
 	private static ChunkPos azar(ServerLevel nivel) {
@@ -112,11 +113,11 @@ public final class Salvaje {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		ChunkPos chunk = candidato.get();
 		// Se genera en segundo plano: cargarlo aquí mismo congelaría a todo el servidor.
-		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, chunk, 1).whenCompleteAsync((r, error) -> {
+		Trozos.cargar(nivel, chunk, 1, vale -> {
 			if (j.hasDisconnected() || !j.isAlive()) {
 				return;
 			}
-			BlockPos sitio = error == null ? donde.apply(chunk) : null;
+			BlockPos sitio = vale ? donde.apply(chunk) : null;
 			if (sitio == null) {
 				llevar(j, intentos - 1, candidato, donde, alLlegar, sinSitio);
 				return;
@@ -127,7 +128,7 @@ public final class Salvaje {
 			}
 			j.teleportTo(nivel, sitio.getX() + 0.5, sitio.getY(), sitio.getZ() + 0.5, Set.of(), j.getYRot(), 0, true);
 			alLlegar.accept(sitio);
-		}, CalvosCraft.servidor());
+		});
 	}
 
 	/** Donde se puede poner los pies en ese trozo de mundo, o null. @param agua si vale también quedarse a flote */
