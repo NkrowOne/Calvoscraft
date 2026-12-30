@@ -12,6 +12,7 @@ const MODPACK = [
   ['iris', 'Iris Shaders', 'coderbot e IMS212', 'LGPL-3.0', 'https://spdx.org/licenses/LGPL-3.0-only.html'],
   ['jade', 'Jade', 'Snownee', 'CC-BY-NC-SA-4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'],
   ['jei', 'Just Enough Items', 'mezz', 'MIT', 'https://spdx.org/licenses/MIT.html'],
+  ['lambdynamiclights', 'LambDynamicLights', 'LambdAurora', 'Lambda License', 'https://github.com/LambdAurora/LambDynamicLights/blob/HEAD/LICENSE'],
   ['litematica', 'Litematica', 'masa y sakura-ryoko', 'LGPL-3.0', 'https://spdx.org/licenses/LGPL-3.0-only.html'],
   ['lithium', 'Lithium', 'JellySquid y 2No2Name', 'LGPL-3.0', 'https://spdx.org/licenses/LGPL-3.0-only.html'],
   ['malilib', 'MaLiLib', 'masa y sakura-ryoko', 'LGPL-3.0', 'https://spdx.org/licenses/LGPL-3.0-only.html'],

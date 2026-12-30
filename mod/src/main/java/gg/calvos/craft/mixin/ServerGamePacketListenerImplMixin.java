@@ -1,7 +1,9 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Ordenes;
@@ -11,8 +13,10 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -23,6 +27,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ServerGamePacketListenerImplMixin {
 	@Shadow
 	public ServerPlayer player;
+
+	/** Lo que corre una barca sobre hielo. */
+	@Unique
+	private static final double BLOQUES_POR_TICK = 2;
+	@Unique
+	private long calvoscraft$ultimoVehiculo = System.nanoTime();
+	@Unique
+	private int calvoscraft$tickVehiculo;
+	@Unique
+	private double calvoscraft$limiteVehiculo = 100;
 
 	@Inject(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;hasInfiniteMaterials()Z"), cancellable = true)
 	private void calvoscraft$vetados(ServerboundSetCreativeModeSlotPacket paquete, CallbackInfo ci) {
@@ -50,5 +64,38 @@ abstract class ServerGamePacketListenerImplMixin {
 		} else {
 			j.stopRiding();
 		}
+	}
+
+	/**
+	 * Al caer de un salto, Minecraft cree que el jugador pisa el aire: mira dónde estaba y no dónde cae. Lo apuntaba y le reenviaba el suelo.
+	 * Si hay suelo donde cae, no pasa nada; así, el reenvío queda libre para cuando de verdad ve un bloque que no existe.
+	 */
+	@WrapOperation(method = "handlePlayerPositionChange", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;forceSendPlayerSupportBlocks()V"))
+	private void calvoscraft$soloSinSuelo(
+		ServerGamePacketListenerImpl conexion, Operation<Void> original, @Local(argsOnly = true, ordinal = 0) double x, @Local(argsOnly = true, ordinal = 1) double y, @Local(argsOnly = true, ordinal = 2) double z
+	) {
+		double lado = this.player.getBbWidth() / 2;
+		AABB pies = new AABB(x - lado, y - 0.05, z - lado, x + lado, y - 0.001, z + lado);
+		if (this.player.level().noCollision(this.player, pies)) {
+			original.call(conexion);
+		}
+	}
+
+	/**
+	 * Tras un parón del servidor o de la conexión, los movimientos de una barca o una montura llegan juntos y Minecraft los tomaba por trampas:
+	 * la devolvía atrás. Lo que se le permite avanzar crece con el tiempo que llevaba sin llegar ninguno, hasta tres segundos.
+	 */
+	@ModifyExpressionValue(method = "handleMoveVehicle", at = @At(value = "CONSTANT", args = "doubleValue=100.0"))
+	private double calvoscraft$trasUnParon(double limite) {
+		long ahora = System.nanoTime();
+		int tick = this.player.level().getServer().getTickCount();
+		if (tick != this.calvoscraft$tickVehiculo) {
+			this.calvoscraft$tickVehiculo = tick;
+			double espera = Math.clamp((ahora - this.calvoscraft$ultimoVehiculo) / 50_000_000.0 - 1, 0, 60);
+			double lejos = Math.sqrt(limite) + BLOQUES_POR_TICK * espera;
+			this.calvoscraft$limiteVehiculo = lejos * lejos;
+		}
+		this.calvoscraft$ultimoVehiculo = ahora;
+		return this.calvoscraft$limiteVehiculo;
 	}
 }

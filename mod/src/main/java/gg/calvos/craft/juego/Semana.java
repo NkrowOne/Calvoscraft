@@ -32,7 +32,7 @@ public final class Semana {
 	private static final int SUYAS = 3, GRUPO = 3, SERVIDOR = 4;
 	static final int TAREAS = 5, BASTAN = 4;
 	/** Lo que paga cada una, y lo que se añade, con una tirada gratis, al completar la semana. */
-	static final int PAGA = 100, EXTRA = 100;
+	static final int PAGA = 150, EXTRA = 100;
 	/** En {@link Parcelas.Cuenta#semanaHechas}, después de los bits de cada una: la semana ya está completa y cobrada. */
 	private static final int COMPLETA = 1 << 7, TODAS = (1 << TAREAS) - 1;
 	/** Las semanas completas que dan el título; no hace falta que sean seguidas. */

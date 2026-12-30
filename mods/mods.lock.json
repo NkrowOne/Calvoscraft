@@ -363,6 +363,21 @@
    "servidor": "optional"
   },
   {
+   "slug": "lambdynamiclights",
+   "nombre": "LambDynamicLights - Dynamic Lights",
+   "categoria": "cliente",
+   "version": "4.13.1+26.3",
+   "tipo": "release",
+   "lado": "cliente",
+   "archivo": "lambdynamiclights-4.13.1+26.3.jar",
+   "url": "https://cdn.modrinth.com/data/yBW8D80W/versions/psn1Sf1S/lambdynamiclights-4.13.1%2B26.3.jar",
+   "tamano": 1345731,
+   "sha1": "55f32468fa1d515a637a65688bc02e03f35d329d",
+   "sha512": "c65af11f91ac026e2c88030ccee91bbd9c40f35c5b9945aad845bf7d2b7277340332898f65f11bcb9ec09a8e026ab08eb3da279eddbcc11e0144c66d3d2240e6",
+   "cliente": "required",
+   "servidor": "unsupported"
+  },
+  {
    "slug": "ledger",
    "nombre": "Ledger",
    "categoria": "administración",

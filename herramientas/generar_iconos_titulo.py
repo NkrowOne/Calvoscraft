@@ -588,6 +588,21 @@ def gestos():
 
 
 @icono
+def novedades():
+    """Un megáfono que anuncia algo."""
+    m = Mini(24, 34, 14)
+    g = dict(gira=(0, 0, 12), centro=(0, 10, 0))
+    for i, r in enumerate((2.6, 3.4, 4.3, 5.3, 6.4)):
+        m.caja(-4 + i * 2.4, 10 - r, -r, -1.6 + i * 2.4, 10 + r, r, ROJO if i % 2 else BLANCO, **g)
+    m.caja(8, 2.8, -7.2, 9.6, 17.2, 7.2, ORO, **g)
+    m.caja(-7.4, 7.2, -2.8, -4, 12.8, 2.8, ORO2, **g)
+    m.caja(-3, 1.6, -1.2, -0.4, 8, 1.2, MADERA2, **g)
+    for y, giro_ in ((18.6, 38), (11.6, 12), (4.6, -14)):
+        m.caja(11.6, y, -0.8, 15.6, y + 1.6, 0.8, ORO, gira=(0, 0, giro_), liso=True)
+    return m
+
+
+@icono
 def tumba():
     """Una lápida con flores."""
     m = Mini(21, 28, 16)
@@ -600,6 +615,19 @@ def tumba():
     for x, c in ((-5.4, ROJO), (4.6, ORO)):
         m.caja(x - 0.3, 2, -4, x + 0.3, 4.4, -3.4, VERDE)
         m.caja(x - 1.2, 4.2, -4.9, x + 1.2, 6.2, -2.7, c)
+    return m
+
+
+@icono
+def actualizar():
+    """Una caja abierta y una flecha que entra en ella."""
+    m = Mini(26, 26, 14)
+    m.caja(-6, 0, -6, 6, 7, 6, MADERA2)
+    m.caja(-6.4, 7, -6.4, 6.4, 8.4, 6.4, ORO)
+    m.caja(-1.2, 3, -6.5, 1.2, 8.6, -6, ORO)
+    m.caja(-1.8, 14, -1.8, 1.8, 21, 1.8, VERDE)
+    for i in range(3):
+        m.caja(-5 + 1.7 * i, 12.6 - 1.6 * i, -1.8, 5 - 1.7 * i, 14.2 - 1.6 * i, 1.8, VERDE)
     return m
 
 

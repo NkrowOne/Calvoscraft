@@ -18,8 +18,14 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 		private static final Lugar[] TODOS = values();
 	}
 
-	/** @param titulo el que lleva en el chat, o vacío */
-	public record Jugador(UUID id, Lugar lugar, boolean ausente, boolean admin, String titulo, int color) {
+	/** Lo ocupa el byte alto del color del título, que estaba libre: así una versión anterior del modpack o del servidor sigue leyendo la lista. */
+	private static final int CON_LAUNCHER = 1 << 24;
+
+	/**
+	 * @param launcher si ha abierto el juego con CalvosCraft Launcher
+	 * @param titulo el que lleva en el chat, o vacío
+	 */
+	public record Jugador(UUID id, Lugar lugar, boolean ausente, boolean admin, boolean launcher, String titulo, int color) {
 	}
 
 	public static final Type<ListaPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "lista"));
@@ -34,7 +40,7 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 			b.writeBoolean(j.ausente);
 			b.writeBoolean(j.admin);
 			b.writeUtf(j.titulo, 64);
-			b.writeInt(j.color);
+			b.writeInt(j.color & 0xFFFFFF | (j.launcher ? CON_LAUNCHER : 0));
 		}
 	}
 
@@ -44,7 +50,10 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 		for (int n = b.readVarInt(); n > 0; n--) {
 			UUID id = b.readUUID();
 			int lugar = b.readVarInt();
-			jugadores.add(new Jugador(id, lugar >= 0 && lugar < Lugar.TODOS.length ? Lugar.TODOS[lugar] : Lugar.NINGUNO, b.readBoolean(), b.readBoolean(), b.readUtf(64), b.readInt()));
+			boolean ausente = b.readBoolean(), admin = b.readBoolean();
+			String titulo = b.readUtf(64);
+			int color = b.readInt();
+			jugadores.add(new Jugador(id, lugar >= 0 && lugar < Lugar.TODOS.length ? Lugar.TODOS[lugar] : Lugar.NINGUNO, ausente, admin, (color & CON_LAUNCHER) != 0, titulo, color & 0xFFFFFF));
 		}
 		return new ListaPayload(plazas, jugadores);
 	}

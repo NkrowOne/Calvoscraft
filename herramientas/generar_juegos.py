@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Los escenarios de los Juegos del Calvo (mod/.../juego/Juegos.java), hechos solo con bloques normales: se ven igual en Java y en Bedrock.
+"""Los escenarios de los Juegos del Calvo (mod/.../juego/Juegos.java). Lo que se pisa y se cambia son bloques normales; lo demás, piezas esculpidas (esculpir_juegos.py y esculpir_salas.py) sobre bloques calvoscraft:obra, que las hacen macizas.
 
-- calva: una cabeza calva gigante con el bigote de oro. Se juega encima de ella.
-- menu: paella, tortilla y flan, uno debajo de otro. Se juega encima hasta que no queda comida.
-- sarten: una sartén al fuego con huevos, chorizo y patatas para esconderse detrás.
+- calva: la coronilla de un fraile que se baña en una cuba de vino. Se juega encima de ella.
+- menu: paella, tortilla y flan, uno debajo de otro, en un comedor. Se juega encima hasta que no queda comida.
+- sarten: una sartén al fuego, en su cocina, con huevos, chorizo y patatas para esconderse detrás.
 - fortaleza: el patio de armas del Rey Creeper (generar_fortaleza.py).
-- plato: el de televisión de «Simón dice», con el presentador asomado detrás. Su boca se abre (juegos.json, «boca»).
-- lienzo: el retrato a medio pintar de «Brocha gorda», encima de la mesa de un pintor. Se pinta lo blanco.
+- plato: el de televisión de «Simón dice», con el presentador detrás de su mesa. Al hablar, abre la boca (juegos.json, «otra»).
+- lienzo: el retrato a medio pintar de «Brocha gorda», en el suelo del taller de un pintor. Se pinta lo blanco.
 
 Cada uno se escribe como estructura (calvoscraft:juegos/NOMBRE) y juegos.json dice dónde queda el centro del suelo y lo que se puede quitar.
 Con --fotos CARPETA los dibuja sin abrir el juego (ver ciudad/visor.py; necesita CALVOS_ASSETS).
 """
+import functools
 import gzip
 import hashlib
 import json
@@ -22,6 +23,7 @@ from pathlib import Path
 import numpy as np
 
 import generar_fortaleza
+import esculpir_salas
 from esculpir_juegos import PIEZAS
 from generar_fortaleza import fortaleza
 
@@ -98,108 +100,107 @@ def superficie(lleno):
     return lleno & ~dentro
 
 
-# --- La grada: desde donde miran, y tiran tomates, los que ya han perdido ---------------------------------
-COLORES = ("light_blue", "yellow", "white", "red", "lime", "orange")
+# --- Los palcos y la sala ---------------------------------------------------------------------------------------
+def obra(material):
+    return f"calvoscraft:obra[material={material}]"
 
 
-def grada(e, y, r0=27):
-    r1 = r0 + 6
-    suelo = (RAD >= r0) & (RAD < r1) & (Y == y)
-    e.pinta(suelo, "smooth_quartz")
-    e.pinta(suelo & (RAD >= r0 + 1.2) & (RAD < r0 + 2.4), "light_blue_concrete")
-    e.pinta((RAD >= r0) & (RAD < r0 + 1) & (Y == y), "gold_block")
-    e.pinta((RAD >= r0 + 0.6) & (RAD < r1 - 0.6) & (Y == y - 1), "blue_concrete")
-    e.pinta((RAD >= r0 + 1.8) & (RAD < r1 - 1.8) & (Y == y - 2), "blue_concrete")
-    luces = (RAD >= r0 + 2.4) & (RAD < r1 - 2.4) & (Y == y - 3) & (np.floor(ANG / 7.5) % 2 == 0)
-    e.pinta(luces, "verdant_froglight[axis=y]" if y % 2 else "pearlescent_froglight[axis=y]")
-    # Un banco corrido a rayas y, detrás, una barandilla que no se puede saltar.
-    e.pinta((RAD >= r1 - 2.2) & (RAD < r1 - 1) & (Y == y + 1), "red_concrete")
-    raya = np.floor(ANG / 10) % 2 == 0
-    e.pinta((RAD >= r1 - 2.2) & (RAD < r1 - 1) & (Y == y + 1) & raya, "white_concrete")
-    e.pinta((RAD >= r1 - 1) & (RAD < r1) & (Y >= y + 1) & (Y <= y + 2), "blue_concrete")
-    e.pinta((RAD >= r1 - 1) & (RAD < r1) & (Y > y + 2) & (Y <= y + 5), "barrier")
-    postes = 12
-    for k in range(postes):
-        a = math.radians(360 / postes * k + 15)
-        px, pz = (r1 - 0.7) * math.cos(a), (r1 - 0.7) * math.sin(a)
-        for h in range(1, 9):
-            e.pon(px, y + h, pz, "gold_block" if h in (1, 8) else "white_concrete" if h % 2 else "red_concrete")
-        e.pon(px, y + 9, pz, "ochre_froglight[axis=y]")
-        # La guirnalda hasta el poste siguiente: cuelga en el medio y lleva banderines.
-        for j in range(1, 34):
-            f = j / 34
-            b = a + math.radians(360 / postes) * f
-            h = y + 8 - 2.6 * (1 - (2 * f - 1) ** 2)
-            x, z = (r1 - 0.7) * math.cos(b), (r1 - 0.7) * math.sin(b)
-            if j % 2 == 0:
-                e.pon(x, h, z, "ochre_froglight[axis=y]" if j % 8 == 0 else COLORES[(j // 2 + k) % len(COLORES)] + "_wool")
+def al_centro(grados):
+    """El giro de una pieza que está a esos grados y mira al centro."""
+    a = math.radians(grados)
+    return math.degrees(math.atan2(math.cos(a), -math.sin(a)))
+
+
+def corona(e, cual, r, y, de=0, n=12, salvo=lambda g: False):
+    """Las piezas iguales que rodean una pista."""
+    for k in range(n):
+        g = de + k * 360 / n
+        if not salvo(g % 360):
+            e.piezas.append((cual, r * math.cos(math.radians(g)) + 0.5, y, r * math.sin(math.radians(g)) + 0.5, al_centro(g)))
+
+
+def grada(e, y, suelo, abierta=0):
+    """Desde donde miran, y tiran tomates, los que ya han perdido. suelo: hasta dónde bajan las columnas. abierta: grados sin palcos a cada lado del norte."""
+    lejos = np.abs((ANG - 270 + 180) % 360 - 180)
+    anillo = (RAD >= 27) & (RAD < 33.6) & (lejos >= abierta)
+    e.pinta(anillo & (Y == y), obra("tablas"))
+    e.pinta(anillo & (Y == y + 1) & (RAD >= 30.75), obra("rojo"))
+    e.pinta(anillo & (Y > y) & (Y <= y + 2) & (RAD >= 32), obra("crema"))
+    e.pinta(anillo & (Y > y + 2) & (Y <= y + 5) & (RAD >= 32.4), "barrier")
+    if abierta:
+        e.pinta(anillo & (Y > y) & (Y <= y + 5) & (lejos < abierta + 2.5), "barrier")
+    base = y + 1.02 - 13.5 * 6 / 16
+    falta = lambda g: abs((g - 270 + 180) % 360 - 180) < abierta
+    corona(e, "palco", 30, base, salvo=falta)
+    alto = base + 3.3
+    while alto > suelo:
+        alto -= 48 * 2.2 / 16
+        corona(e, "pilar", 30, alto, 15, 6, salvo=falta)
+
+
+PANO = 31
+
+
+def sala(e, y, piso, bloque, *filas):
+    """El suelo, a la altura y, y cuatro paredes. filas: de abajo arriba, (bloque, los tres paños de cada pared)."""
+    dentro = (np.abs(XC) < 47) & (np.abs(ZC) < 47)
+    e.pinta(dentro & (Y == y), bloque)
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            e.piezas.append((piso, i * PANO + 0.5, y + 1.02 - 1.5 * PANO / 48, j * PANO + 0.5, 0))
+    for f, (muro, panos) in enumerate(filas):
+        y0 = y + 1 + f * PANO
+        borde = (np.maximum(np.abs(XC), np.abs(ZC)) == 47) & (Y >= y0) & (Y < y0 + PANO)
+        e.pinta(borde, muro)
+        for g in range(4):
+            t = math.radians(90 * g)
+            for i in (-1, 0, 1):
+                d = 46.5 - 2 * PANO / 48
+                # Cada pared mira hacia dentro: al sur, al oeste, al norte y al este.
+                x, z = d * math.sin(t) - i * PANO * math.cos(t), -d * math.cos(t) - i * PANO * math.sin(t)
+                e.piezas.append((panos[(i + 1 + g) % 3], x + 0.5, y0, z + 0.5, 90 * g))
+
+
+@functools.lru_cache(None)
+def volumen(cual):
+    """Los puntos de dentro de una pieza, en bloques desde el centro de su base, y lo que ocupa cada uno."""
+    f, _, escala = PIEZAS[cual]
+    e = f()
+    p = e.p[e.d < 0] * escala / 16
+    return p, (e.dado * escala / 16) ** 3
+
+
+def maciza(e, cual, x, y, z, giro, material, parte=0.4):
+    """Coloca una pieza, con bloques de obra allí donde ocupa buena parte del hueco."""
+    p, v = volumen(cual)
+    g = math.radians(giro)
+    q = np.stack((x - p[:, 0] * math.cos(g) + p[:, 2] * math.sin(g), y + p[:, 1], z - p[:, 0] * math.sin(g) - p[:, 2] * math.cos(g)), -1)
+    q = np.floor(q).astype(int) + (M, 0, M)
+    lleno = np.zeros(X.shape)
+    np.add.at(lleno, tuple(q.T), v)
+    e.pinta((lleno > parte) & (e.W == 0), obra(material))
+    e.piezas.append((cual, x, y, z, giro))
 
 
 # --- La calva ------------------------------------------------------------------------------------------------
-class reclinada:
-    """Mientras dura, las formas se miden como si la cabeza estuviera derecha; en realidad está echada hacia atrás, para que la cara se vea desde la grada."""
-
-    def __init__(self, grados, centro):
-        self.a, self.c = math.radians(grados), centro
-
-    def __enter__(self):
-        global Y, ZC
-        self.antes = Y, ZC
-        dy, dz, c, s = Y - self.c[0], ZC - self.c[1], math.cos(self.a), math.sin(self.a)
-        Y, ZC = self.c[0] + dy * c + dz * s, self.c[1] + dz * c - dy * s
-
-    def __exit__(self, *_):
-        global Y, ZC
-        Y, ZC = self.antes
-
-
 def calva():
     e = Escena(7)
-    craneo = bola((0, 30, 0), (19, 14, 19), 2.5) < 1
-    cuello = (np.hypot(XC, ZC - 3) < 9) & (Y >= 4) & (Y < 20)
-    traje = bola((0, 2, 3), (29, 10, 15), 2.4) < 1
-    eco = Y.copy()
-    with reclinada(50, (28, 0)):
-        cara = bola((0, 24, -1.5), (15.5, 17, 17), 2.2) < 1
-        orejas = np.zeros(X.shape, bool)
-        for s in (-1, 1):
-            orejas |= bola((s * 18.8, 26, 1), (3.2, 6.4, 4.6)) < 1
-        cabeza = craneo | cara | cuello
-        todo = cabeza | orejas | traje
-        fuera = superficie(todo)
-        e.pinta(fuera & traje, ("black_concrete", 6), ("gray_concrete", 1))
-        piel = fuera & (cabeza | orejas) & ~traje
-        e.pinta(piel, "white_terracotta")
-        e.pinta(piel & cuello & ~craneo & (eco < 17), ("white_terracotta", 2), ("polished_granite", 1))
-        for s in (-1, 1):
-            e.pinta(piel & (bola((s * 10.5, 19.5, -15), (4, 3.2, 7)) < 1), ("cherry_planks", 3), ("white_terracotta", 1))
-            e.pinta(piel & (bola((s * 21.8, 26, -1), (1.8, 4, 2.6)) < 1), "cherry_planks")
-            # Los ojos, abiertos de par en par, miran a los que tiene encima.
-            ojo = bola((s * 6.4, 27.5, -16), (4.4, 5, 3.6)) < 1
-            e.pinta(ojo, "white_concrete")
-            e.pinta(ojo & ((XC - s * 5.4) ** 2 + (Y - 29.4) ** 2 < 5), "black_concrete")
-            e.pinta(ojo & (np.abs(XC - s * 5.4 + 0.9) < 0.6) & (np.abs(Y - 30.4) < 0.6), "white_concrete")
-            ceja = tubo([(s * 2.4, 33.6, -17), (s * 7, 36.4, -15.6), (s * 12, 34.4, -13.6)], [0.9, 1.5, 0.8])
-            e.pinta(ceja, ("gold_block", 5), ("raw_gold_block", 1))
-        nariz = bola((0, 23, -19), (3.6, 4, 4)) < 1
-        e.pinta(nariz, "white_terracotta")
-        e.pinta(nariz & (ZC < -21) & (Y > 21.5), "cherry_planks")
-        e.pinta(bola((0, 13.6, -16.5), (4.6, 2.4, 3)) < 1, "red_nether_bricks")
-        e.pinta(bola((0, 14.8, -17.4), (3.4, 1, 2.2)) < 1, "smooth_quartz")
-        for s in (-1, 1):
-            big = tubo([(s * 0.8, 18.8, -19.6), (s * 5, 18.4, -19.8), (s * 10, 16.6, -18.4), (s * 15, 17.6, -16.4), (s * 18, 21.6, -15.4), (s * 16.4, 24, -16)], [1.7, 2.3, 1.9, 1.5, 1.1, 0.8])
-            e.pinta(big, ("gold_block", 7), ("raw_gold_block", 1))
-            e.pinta(big & (np.floor((XC * s + Y * 0.6) / 1.0) % 4 == 0) & (Y < 18), "raw_gold_block")
-    # El brillo de la coronilla, que además resbala.
-    e.pinta(craneo & superficie(craneo) & (Y > 34) & (((XC + 6) / 5) ** 2 + ((ZC - 5) / 2.6) ** 2 < 1), "smooth_quartz")
-    e.pinta(craneo & superficie(craneo) & (Y > 34) & (((XC + 0.5) / 1.5) ** 2 + ((ZC - 6.5) / 1.5) ** 2 < 1), "smooth_quartz")
-    camisa = traje & superficie(traje | cuello) & (ZC < 2) & (np.abs(XC) < 2.5 + (Y - 1) * 0.7)
-    e.pinta(camisa, "smooth_quartz")
-    for s in (-1, 1):  # la pajarita
-        e.pinta((np.abs(XC - s * 4) < 3.6) & (np.abs(Y - 9) < 0.9 + np.abs(XC) * 0.42) & (ZC < -8) & (ZC > -12), "red_concrete")
-    e.pinta((np.abs(XC) < 1.6) & (np.abs(Y - 9) < 1.8) & (ZC < -8) & (ZC > -13), "red_terracotta")
+    craneo = superficie(bola((0, 30, 0), (19, 14, 19), 2.5) < 1)
+    # La coronilla es de bloques, porque se hiela. El resto lo dibujan los cuatro cuartos de la cabeza.
+    e.pinta(craneo & (Y > 22), obra("tablas"))
+    piel = craneo & (RAD < 16) & (Y > 34)
+    e.pinta(piel, "white_terracotta")
+    e.piezas.append(("tirita", 4.5, 44.02 - 0.5 * 2.2 / 16, -2.5, 20))
+    for n, x, z in (("a", -1, -1), ("b", 1, -1), ("c", -1, 1), ("d", 1, 1)):
+        e.piezas.append((f"fraile_{n}", x * 11.25 + 0.5, 22, z * 11.25 + 0.5, 180))
+    corona(e, "cuba", 24.4, 9)
+    e.piezas.append(("vino", 0.5, 21.6, 0.5, 180))
+    e.pinta((RAD < 24) & (Y == 21), "red_terracotta")
+    for x, z, g in ((-37, -37, 0), (37, 37, 20), (38, -36, 200)):
+        e.piezas.append(("merienda", x + 0.5, 9, z + 0.5, al_centro(math.degrees(math.atan2(z, x))) + g))
     cima = 43
-    grada(e, cima + 3)
+    grada(e, cima + 3, 9)
+    sala(e, 8, "losas", "stone_bricks", ("smooth_sandstone", ("bodega_baja",) * 3), ("smooth_sandstone", ("bodega_alta",) * 3))
     return e, cima, 11
 
 
@@ -301,7 +302,11 @@ def menu():
     pan = tubo([(-16, y + 2, -19), (-8, y + 3, -21), (2, y + 2, -20)], [2.2, 3, 2])
     e.pinta(superficie(pan) & (Y > y), "calvoscraft:obra[material=naranja]")
     e.piezas.append(("hogaza", -6.5, y + 1, -19.5, -6))
-    grada(e, a - 5)
+    for x in (-1, 1):  # las patas de la mesa
+        for z in (-1, 1):
+            e.piezas += [("pilar", x * 21 + 0.5, h, z * 21 + 0.5, 0) for h in (y - 6.7, y - 13.3)]
+    grada(e, a - 5, 3)
+    sala(e, 2, "suelo_comedor", "spruce_planks", ("cyan_terracotta", ("pared_taller",) * 3), ("cyan_terracotta", ("pared_cuadros", "ventana_taller", "pared_cuadros")))
     return e, a, 12
 
 
@@ -311,99 +316,35 @@ def sarten():
     s = 30  # el suelo
     r = 16.5
     e.pinta((RAD < r) & (Y == s), ("black_concrete", 6), ("polished_blackstone", 1))
-    e.pinta((RAD < r - 1) & (Y == s) & (np.sin(XC * 0.35 + 2) + np.sin(ZC * 0.4 + XC * 0.12) > 1.05), ("yellow_terracotta", 2), ("brown_concrete", 1))
-    e.pinta((RAD < r + 0.5) & (Y == s - 1), "gray_concrete")
-    e.pinta((RAD < r - 1.5) & (Y == s - 2), "gray_concrete")
+    # Bajo los charcos hay hielo, que es lo único que resbala en Java y en Bedrock; encima va dibujado el fondo (esculpir_salas.py, fondo_sarten).
+    e.pinta((RAD < r) & (Y == s) & (esculpir_salas.charco(XC * 16 / 11, ZC * 16 / 11) > 0), "blue_ice")
+    e.pinta((RAD < r) & (Y == s - 1), "gray_concrete")
     # El borde se abre hacia fuera.
-    for h in range(1, 5):
-        e.pinta((RAD >= r - 0.6 + h * 0.55) & (RAD < r + 0.9 + h * 0.55) & (Y == s + h), "gray_concrete" if h < 4 else "light_gray_concrete")
+    for h in range(-1, 5):
+        k = 16.3 + 0.52 * max(0, h - 0.5)
+        e.pinta((RAD >= k - 0.4) & (RAD < k + 1.6) & (Y == s + h) & (e.W == 0), obra("hierro"))
+    corona(e, "sarten_borde", 17.6, s - 2)
+    e.piezas.append(("sarten_fondo", 0.5, s + 1.03 - 0.5 * 11 / 16, 0.5, 180))
     e.pinta((RAD >= r + 2.8) & (RAD < r + 4) & (Y > s + 4) & (Y < s + 9), "barrier")
-    # El mango, con su agujero para colgarla.
-    asa = tubo([(r + 1.5, s + 2, 0), (25, s + 4, 0), (34, s + 7, 0), (44, s + 10, 0)], [2.0, 1.9, 2.2, 2.6], 90)
-    e.pinta(superficie(asa), ("spruce_planks", 3), ("stripped_dark_oak_wood", 1))
-    e.pinta(asa & (XC < 23), "iron_block")
-    e.pinta((np.hypot(XC - 42.5, ZC) < 1.2) & (Y > s + 5) & (Y < s + 14), "air")
-    # Dos huevos fritos.
-    for x, z, g in ((-7, -5.5, 0.3), (7.5, 6.5, 2.1)):
-        a = np.arctan2(ZC - z, XC - x)
-        clara = np.hypot(XC - x, ZC - z) < 4.6 + 0.8 * np.sin(3 * a + g) + 0.5 * np.sin(5 * a)
-        e.pinta(clara & (Y == s + 1), "white_concrete")
-        orla = clara & ~(np.hypot(XC - x, ZC - z) < 3.7 + 0.8 * np.sin(3 * a + g) + 0.5 * np.sin(5 * a))
-        e.pinta(orla & (Y == s + 1), ("honeycomb_block", 1), ("white_concrete", 2))
-        yema = bola((x, s + 1.4, z), (2.5, 2.6, 2.5)) < 1
-        e.pinta(yema & (Y > s + 1), ("yellow_concrete", 1))
-        e.pon(x - 1, s + 3, z - 1, "white_wool")
-    # Rodajas de chorizo: unas tumbadas y otras de canto.
-    for x, z in ((7.5, -7), (-9, 5.5)):
-        d = np.hypot(XC - x, ZC - z)
-        e.pinta((d < 3) & (Y > s) & (Y <= s + 2), ("red_terracotta", 3), ("red_concrete", 3), ("pink_terracotta", 1))
-        e.pinta((d >= 2.3) & (d < 3) & (Y > s) & (Y <= s + 2), "red_nether_bricks")
-    d = np.hypot(XC + 0.5, Y - (s + 3))
-    e.pinta((d < 3.4) & (np.abs(ZC - 11) < 1) & (Y > s), ("red_terracotta", 3), ("red_concrete", 3), ("pink_terracotta", 1))
-    e.pinta((d >= 2.7) & (d < 3.4) & (np.abs(ZC - 11) < 1) & (Y > s), "red_nether_bricks")
-    # Patatas fritas, amontonadas.
-    for p0, p1 in (((-3, s + 1, -12), (5, s + 3, -10)), ((3, s + 1, -13), (0, s + 5, -9)), ((-4, s + 1, -9), (3, s + 1.4, -12.5)),
-                   ((11, s + 1, 0), (12.5, s + 4, 3)), ((12, s + 1, 3), (10, s + 1.6, -2))):
-        n = 24
-        for k in range(n):
-            q = [p0[i] + (p1[i] - p0[i]) * k / (n - 1) for i in range(3)]
-            for dx in (0, 1):
-                for dy in (0, 1):
-                    e.pon(q[0] + dx, q[1] + dy, q[2], "honeycomb_block" if k in (0, n - 1) else "yellow_wool" if (k + dx) % 5 else "smooth_sandstone")
-    # Pimientos de Padrón: unos pican y otros no.
-    for p in ([(-12.5, s + 2, -2), (-12, s + 2.4, 1), (-10.5, s + 2, 2.4)], [(2, s + 2, 3.4), (4.6, s + 2.2, 1), (4.4, s + 1.8, -1.6)]):
-        pim = tubo(p, [0.8, 1.7, 0.9])
-        e.pinta(pim & (Y > s), ("green_concrete", 2), ("lime_terracotta", 1))
-        e.pon(*p[-1], "stripped_jungle_wood")
-    # El fuego: quemador, llamas de cristal y la cocina debajo.
-    y = 14
-    e.pinta((np.abs(XC) < 23) & (np.abs(ZC) < 23) & (Y == y), "smooth_quartz")
-    e.pinta((np.abs(XC) < 23) & (np.abs(ZC) < 23) & (Y < y) & (Y >= y - 3) & ((np.abs(XC) >= 22) | (np.abs(ZC) >= 22)), "light_gray_concrete")
-    e.pinta((RAD < 12) & (Y > y) & (Y < y + 3), "gray_concrete")
-    e.pinta((RAD < 9) & (Y == y + 3), "polished_blackstone")
-    alto = 5.5 + 3.2 * np.abs(np.sin(np.radians(ANG * 9)))
-    fuego = (np.abs(RAD - 11.5) < 1.1) & (Y > y + 2) & (Y < y + 2 + alto)
-    e.pinta(fuego, "blue_stained_glass")
-    e.pinta(fuego & (Y > y + 5), "light_blue_stained_glass")
-    e.pinta(fuego & (Y > y + 2 + alto - 1.8), "orange_stained_glass")
-    e.pinta((np.abs(RAD - 11.5) < 1.1) & (Y == y + 2), "pearlescent_froglight[axis=y]")
-    for k in range(4):  # las patas de la rejilla
-        g = math.radians(45 + 90 * k)
-        cruz = np.abs(-XC * math.sin(g) + ZC * math.cos(g)) < 1.1
-        lado = XC * math.cos(g) + ZC * math.sin(g)
-        e.pinta(cruz & (lado > 14) & (lado < 19) & (Y > y) & (Y <= s - 3) & ((lado > 17) | (Y == s - 3)), "polished_blackstone")
-        e.pinta(cruz & (lado > 4) & (lado <= 17) & (Y == s - 3), "polished_blackstone")
-    for k in range(4):  # los mandos
-        g = np.hypot(XC - (-15 + 10 * k), Y - (y - 1.4))
-        e.pinta((g < 1.4) & (ZC == -24), "gold_block" if k == 1 else "black_concrete")
-    e.pinta((np.hypot(XC, ZC) < 0), "air")
-    grada(e, s + 6)
+    e.piezas.append(("mango", 31.8, s - 1.7, 0.5, 0))
+    # Dos huevos fritos, rodajas de chorizo, patatas y pimientos de Padrón: unos pican y otros no.
+    for cual, x, z, g, m in (("huevo", -7, -5.5, 200, "crema"), ("huevo", 7.5, 6.5, 50, "crema"), ("chorizo", 7.5, -7, 0, "rojo"), ("chorizo", -9, 5.5, 130, "rojo"), ("chorizo_canto", -0.5, 11, 8, "rojo"),
+                             ("patatas", 0.5, -11, 4, "amarillo"), ("patatas", 12, 0, 96, "amarillo"), ("pimiento", -12, 0.4, 84, "verde"), ("pimiento", 2.6, 0.4, 52, "verde")):
+        maciza(e, cual, x + 0.5, s + 1, z + 0.5, g, m)
+    # El fuego, y alrededor lo que hace falta para la cena.
+    y = 19
+    e.piezas.append(("quemador", 0.5, y + 1, 0.5, 0))
+    e.piezas.append(("aceitera", -36.5, y + 1, -36.5, al_centro(225)))
+    e.piezas.append(("tabla_cortar", 36, y + 1, 36, al_centro(45)))
+    e.piezas += [("pimiento_grande", 38.5, y + 1, -33.5, 70), ("pimiento_grande", -36.5, y + 1, 36.5, 130)]
+    grada(e, s + 6, y + 1)
+    sala(e, y, "encimera", "polished_andesite", ("white_concrete", ("pared_estante", "ventana_cocina", "pared_cocina")))
     return e, s, 12.5
 
 
 # --- El plató ---------------------------------------------------------------------------------------------------
-FUENTE = {  # cinco filas de cuatro
-    "E": ("####", "#...", "###.", "#...", "####"), "L": ("#...", "#...", "#...", "#...", "####"), "C": (".###", "#...", "#...", "#...", ".###"),
-    "A": (".##.", "#..#", "####", "#..#", "#..#"), "V": ("#..#", "#..#", "#..#", ".##.", ".##."), "O": (".##.", "#..#", "#..#", "#..#", ".##."),
-    "S": (".###", "#...", ".##.", "...#", "###."), "M": ("#...#", "##.##", "#.#.#", "#...#", "#...#"), "N": ("#..#", "##.#", "#.##", "#..#", "#..#"), "D": ("###.", "#..#", "#..#", "#..#", "###."), "I": ("#", "#", "#", "#", "#"), " ": ("..",) * 5,
-}
-#: Cada casilla de color, y en ese orden en juegos.json.
+#: Cada casilla de color, y en ese orden en juegos.json. Encima va dibujado el disco (esculpir_salas.py, simon).
 CASILLAS = ("red_concrete", "blue_concrete", "yellow_concrete", "lime_concrete")
-
-
-def letrero(e, texto, y, z, de, fondo):
-    """Letras de bombillas que se leen desde el sur."""
-    ancho = sum(len(FUENTE[c][0]) + 1 for c in texto) - 1
-    x = -ancho // 2
-    e.pinta((XC >= x - 3) & (XC < x + ancho + 3) & (Y >= y - 2) & (Y < y + 7) & (Z == z - 1), fondo)
-    borde = (XC >= x - 3) & (XC < x + ancho + 3) & (Y >= y - 2) & (Y < y + 7) & (Z == z - 1)
-    e.pinta(borde & ((XC < x - 2) | (XC >= x + ancho + 2) | (Y < y - 1) | (Y >= y + 6)), "gold_block")
-    for c in texto:
-        for f, fila in enumerate(FUENTE[c]):
-            for k, q in enumerate(fila):
-                if q == "#":
-                    e.pon(x + k, y + 4 - f, z, de)
-        x += len(FUENTE[c][0]) + 1
 
 
 def plato():
@@ -416,92 +357,27 @@ def plato():
         e.pinta(disco & (porcion == k), c)
     raya = np.minimum((ANG + 22.5) % 45, 45 - (ANG + 22.5) % 45) * RAD * math.pi / 180 < 0.8
     e.pinta(disco & (raya | (RAD < 5.2) | (RAD > r - 1.4)), "white_concrete")
-    e.pinta(disco & (RAD < 4.4), "black_concrete")
-    e.pinta(disco & (np.abs(RAD - 4.4) < 0.5), "gold_block")
-    for x, z in ((-1, -3), (0, -3), (-2, -2), (1, -2), (1, -1), (0, 0), (-1, 1), (-1, 3)):  # un signo de interrogación
-        e.pon(x, s, z, "gold_block")
-    # La tarima, con su escalón de bombillas.
-    e.pinta((RAD < r + 0.8) & (Y == s - 1), "purple_concrete")
-    e.pinta((RAD >= r - 0.4) & (RAD < r + 0.8) & (Y == s), "gold_block")
-    e.pinta((RAD >= r - 0.4) & (RAD < r + 0.8) & (Y == s - 1) & (np.floor(ANG / 6) % 2 == 0), "ochre_froglight[axis=y]")
-    e.pinta((RAD < r - 1) & (Y == s - 2), "magenta_concrete")
-    e.pinta((RAD < r - 4) & (Y == s - 3) & (np.floor(ANG / 9) % 2 == 0), "pearlescent_froglight[axis=y]")
-    e.pinta((RAD >= r + 0.8) & (RAD < r + 1.8) & (Y > s - 1) & (Y < s + 7), "barrier")
-    grada(e, s + 5)
-    # Detrás, el telón: cae en pliegues y se recoge a los lados.
-    a = (ANG - 270 + 180) % 360 - 180
-    for y in range(s - 6, s + 31):
-        capa = (Y == y) & (np.abs(a) < 47)
-        pliegue = 36.5 + 1.1 * np.sin(np.radians(a * 11)) - (np.abs(a) > 34) * 2.5 * math.exp(-(((y - s - 8) / 7) ** 2))
-        tela = capa & (np.abs(RAD - pliegue) < 0.9)
-        e.pinta(tela, ("red_wool", 3), ("red_concrete", 1))
-        e.pinta(tela & (np.sin(np.radians(a * 11)) > 0.55), "red_nether_bricks" if y % 5 else "red_wool")
-        if y < s - 3 or abs(y - s - 8) < 2:
-            e.pinta(tela & ((y < s - 3) | (np.abs(a) > 34)), "gold_block")
-    # Las ondas de arriba.
-    for k in range(-4, 5):
-        g = k * 10.5
-        onda = (np.abs(a - g) < 5.6) & (np.abs(RAD - 34.6) < 1) & (Y > s + 24 + 4 * ((a - g) / 5.6) ** 2) & (Y < s + 31)
-        e.pinta(onda, "red_wool")
-        e.pinta(onda & (Y < s + 25.6 + 4 * ((a - g) / 5.6) ** 2), "gold_block")
-    # El presentador: se asoma por encima de la grada.
-    cy, cz = s + 13, -28
-    limpia = bola((0, cy, cz), (15, 17, 13)) < 1
-    e.pinta(limpia & (Y > s + 1), "air")
-    traje = bola((0, s - 1, cz - 1), (19, 7.5, 8), 2.4) < 1
-    craneo = bola((0, cy + 2.4, cz), (9.6, 10.4, 9.2), 2.4) < 1
-    cara = bola((0, cy - 3, cz + 0.6), (8.6, 8, 8.6), 2.3) < 1
-    orejas = (bola((-10, cy - 0.5, cz), (2, 3.6, 2.6)) < 1) | (bola((10, cy - 0.5, cz), (2, 3.6, 2.6)) < 1)
-    todo = superficie(traje | craneo | cara | orejas)
-    e.pinta(todo & traje, ("purple_concrete", 5), ("magenta_concrete", 1))
-    piel = todo & (craneo | cara | orejas)
-    e.pinta(piel, "white_terracotta")
-    e.pinta(piel & (Y > cy + 9.6) & (((XC + 3) / 3.4) ** 2 + ((ZC - cz - 3) / 2.4) ** 2 < 1), "smooth_quartz")
-    for q in (-1, 1):
-        e.pinta(piel & (bola((q * 6.2, cy - 4, cz + 8), (2.4, 2, 3)) < 1), "cherry_planks")
-        ojo = bola((q * 3.7, cy + 1.6, cz + 8.3), (2.7, 3.1, 2.2)) < 1
-        e.pinta(ojo, "white_concrete")
-        e.pinta(ojo & ((XC - q * 3.1) ** 2 + (Y - cy - 0.8) ** 2 < 2.2), "black_concrete")
-        e.pinta(tubo([(q * 1.4, cy + 5.6, cz + 9), (q * 4.4, cy + 7, cz + 8.4), (q * 7.4, cy + 5.6, cz + 6.6)], [0.8, 1.2, 0.7]), ("gold_block", 5), ("raw_gold_block", 1))
-    e.pinta(bola((0, cy - 1.2, cz + 9.6), (2.1, 2.3, 2.3)) < 1, "white_terracotta")
-    # La boca cerrada; al hablar, el servidor la abre.
-    boca = []
-    frente = int(math.floor(cz + 9))
-    for x in range(-4, 4):
-        for y in range(cy - 9, cy - 5):
-            if abs(x + 0.5) + abs(y - cy + 7.4) * 1.1 > 5.2:
-                continue
-            for z in range(frente + 3, frente - 7, -1):
-                if e.ver(x, y, z) != "air":
-                    boca.append([x, y, z])
-                    break
-    for x, y, z in boca:
-        if y == cy - 8:
-            e.pon(x, y, z, "red_nether_bricks")
-    for q in (-1, 1):
-        big = tubo([(q * 0.5, cy - 3.6, cz + 10.2), (q * 3, cy - 4, cz + 10.4), (q * 6, cy - 5, cz + 9.4), (q * 9, cy - 4.2, cz + 7.6), (q * 10.6, cy - 1.6, cz + 7)], [1.1, 1.6, 1.4, 1, 0.7])
-        e.pinta(big, ("gold_block", 7), ("raw_gold_block", 1))
-    boca = [b for b in boca if e.ver(*b) in ("white_terracotta", "red_nether_bricks", "cherry_planks")]
-    # La pajarita.
-    e.pinta((np.abs(XC) < 7) & (np.abs(Y - s - 4) < 0.5 + np.abs(XC) * 0.42) & (np.abs(ZC - cz - 8.4) < 1.2), "red_concrete")
-    e.pinta((np.abs(XC) < 7) & (np.abs(Y - s - 4) < 0.5 + np.abs(XC) * 0.42) & (np.abs(ZC - cz - 9.4) < 0.6) & ((np.floor(XC) + Y) % 3 == 0), "white_concrete")
-    e.pinta((np.abs(XC) < 1.3) & (np.abs(Y - s - 4) < 1.4) & (np.abs(ZC - cz - 8.8) < 1.4), "gold_block")
-    # El micrófono, que sube desde un lado.
-    e.pinta(tubo([(11, s - 1, cz + 11), (9.5, s + 2, cz + 12), (7, s + 4.6, cz + 12.4)], [1, 1.1, 1.2]), ("black_concrete", 1))
-    mic = bola((5.6, s + 6.4, cz + 12.4), 2.5) < 1
-    e.pinta(mic, ("light_gray_concrete", 1), ("gray_concrete", 1))
-    e.pinta(mic & (np.abs(Y - s - 5.4 + (XC - 5.6) * 0.5) < 0.6), "gold_block")
-    # El tupé: Simón se pasa más tiempo en peluquería que en el plató.
-    pelo = (bola((0, cy + 8.5, cz - 2.6), (11, 7.4, 9.4), 2.2) < 1) & ((ZC < cz + 4) | (Y > cy + 8.5))
-    for q in (-1, 1):
-        pelo |= bola((q * 9.4, cy + 2.6, cz - 2), (1.9, 5.4, 4.6)) < 1
-    for k in range(6):
-        pelo |= tubo([(-9 + k * 1.2, cy + 9 + k * 0.7, cz + 5 - k), (-1 + k, cy + 12.5 + k * 0.8, cz + 8.4 - k), (8 + k * 0.4, cy + 11 + k * 0.6, cz + 7 - k), (11, cy + 7.6 + k * 0.5, cz + 3.6 - k)], [1.5, 2.3, 2, 0.9])
-    mecha = np.sin(XC * 0.5 + Y * 1.5 + ZC * 0.9)
-    e.pinta(superficie(pelo), ("brown_concrete", 5), ("brown_terracotta", 1))
-    e.pinta(superficie(pelo) & (mecha > 0.62), "stripped_dark_oak_wood")
-    letrero(e, "SIMON DICE", s + 31, -33, "ochre_froglight[axis=y]", "purple_concrete")
-    e.boca = boca
+    e.pinta(disco & (RAD < 4.6), "black_concrete")
+    e.piezas.append(("simon_disco", 0.5, s + 1.03 - 0.5 * 11.5 / 16, 0.5, 180))
+    e.pinta((RAD >= r) & (RAD < 18.9) & (Y <= s) & (Y > s - 5), obra("granate"))
+    corona(e, "simon_tarima", 18.1, s + 1.05 - 23.5 * 3.4 / 16)
+    e.pinta((RAD >= r + 0.8) & (RAD < r + 1.8) & (Y > s) & (Y < s + 7), "barrier")
+    # Simón, detrás de su mesa; la boca es otra pieza, que cambia cuando habla.
+    e.piezas.append(("simon_mesa", 0.5, s - 7, -24.5, 0))
+    for cual in ("simon", "simon_calla"):
+        e.piezas.append((cual, 0.5, s, -30.5, 0))
+    for g in (227, 270, 313):
+        e.piezas.append(("telon", 39 * math.cos(math.radians(g)) + 0.5, s - 4, 39 * math.sin(math.radians(g)) + 0.5, al_centro(g)))
+    e.piezas.append(("simon_letrero", 0.5, s + 26, -37.5, 0))
+    # Los focos, las cámaras y las paredes del estudio.
+    for z in (-20, 20):
+        e.piezas += [("celosia", x * PANO + 0.5, s + 42, z + 0.5, 0) for x in (-1, 0, 1)]
+        for x in (-25, -11, 11, 25):
+            e.piezas.append(("foco", x + 0.5, s + 35.2, z + 0.5, al_centro(math.degrees(math.atan2(z, x)))))
+    for x in (-37, 37):
+        e.piezas.append(("camara", x + 0.5, s - 4, 37.5, al_centro(math.degrees(math.atan2(37, x)))))
+    grada(e, s + 5, s - 4, 45)
+    sala(e, s - 5, "suelo_plato", "black_concrete", ("gray_concrete", ("pared_plato",) * 3), ("gray_concrete", ("pared_plato",) * 3))
     return e, s, 11
 
 
@@ -535,57 +411,25 @@ def lienzo():
     linea((np.abs(XC - 0.5) < 1.6) & (np.abs(ZC - 4.6) < 0.5))
     linea((np.abs(ZC - 8.6 + 0.09 * (XC - 1) ** 2) < 0.6) & (XC > -4) & (XC < 6))
     e.pinta(disco & (bola((4.6, s, -0.4), (1, 2, 0.7)) < 1) | disco & (bola((-3.6, s, -0.4), (1, 2, 0.7)) < 1), "white_concrete")
-    # Para esconderse: dos botes de pintura, una goma y un carboncillo.
-    for q, c in ((-1, "orange_concrete"), (1, "light_blue_concrete")):
-        d = np.hypot(XC - q * 9.5, ZC - q * 9.5)
-        e.pinta((d < 2.6) & (Y > s) & (Y <= s + 3), ("iron_block", 4), ("light_gray_concrete", 1))
-        e.pinta((d < 2.6) & (Y == s + 2), c)
-        e.pinta((d < 1.7) & (Y == s + 3), c)
-        for h, x in ((3, 0), (2, 0), (1, 1)):
-            e.pon(q * 9.5 - q * 2.6 + x, s + h, q * 9.5, c)
-    e.pinta((np.abs(XC - 9.5) < 3.1) & (np.abs(ZC + 9.5) < 1.6) & (Y > s) & (Y <= s + 2), "pink_concrete")
-    e.pinta((np.abs(XC - 8) < 1.6) & (np.abs(ZC + 9.5) < 1.6) & (Y > s) & (Y <= s + 2), "blue_concrete")
-    lapiz = tubo([(-13, s + 1.6, 6), (-6.5, s + 1.6, 12.5)], [1.5, 1.5])
-    e.pinta(lapiz & (Y > s), ("yellow_concrete", 1))
-    e.pinta(lapiz & (Y > s) & (XC < -11.4), "pink_concrete")
-    e.pinta(lapiz & (Y > s) & (np.abs(XC + 11) < 0.7), "gold_block")
-    e.pinta(lapiz & (Y > s) & (XC > -8), "smooth_sandstone")
-    e.pinta(lapiz & (Y > s) & (XC > -6.6), "black_concrete")
+    # Para esconderse: dos botes de pintura, una goma y un lápiz.
+    maciza(e, "bote_naranja", -9, s + 1, -9, 40, "naranja")
+    maciza(e, "bote_celeste", 10, s + 1, 10, 220, "luz")
+    maciza(e, "goma", 10, s + 1, -9, 12, "rojo")
+    maciza(e, "lapiz", -9.25, s + 1, 9.75, 45, "amarillo")
     # El marco dorado.
-    e.pinta((RAD >= r) & (RAD < r + 2.4) & (Y >= s - 1) & (Y <= s + 1), ("gold_block", 5), ("raw_gold_block", 1))
-    e.pinta((RAD >= r + 0.8) & (RAD < r + 1.8) & (Y == s + 2), "gold_block")
-    e.pinta((RAD >= r + 0.8) & (RAD < r + 1.8) & (Y == s + 2) & (np.floor(ANG / 5) % 3 == 0), "raw_gold_block")
-    e.pinta((RAD >= r) & (RAD < r + 1) & (Y > s + 1) & (Y < s + 8), "barrier")
+    e.pinta((RAD >= r) & (RAD < r + 2.4) & (Y >= s - 1) & (Y <= s + 1), obra("oro"))
+    e.pinta((RAD >= r + 0.9) & (RAD < r + 2) & (Y == s + 2), obra("oro"))
+    corona(e, "marco", 19.8, s - 1)
+    e.pinta((RAD >= r) & (RAD < r + 1) & (Y > s + 1) & (Y < s + 8) & (e.W == 0), "barrier")
     e.pinta((RAD < r) & (Y == s - 1), "stripped_oak_wood")
-    # La mesa.
-    e.pinta((RAD < 27.5) & (Y == s - 2), ("spruce_planks", 4), ("stripped_spruce_wood", 1))
-    e.pinta((RAD < 27.5) & (Y == s - 2) & (np.floor(ZC / 4) % 2 == 0) & (np.abs(ZC % 4) < 1), "dark_oak_planks")
-    e.pinta((RAD < 27.5) & (RAD > 25.5) & (Y == s - 3), "dark_oak_planks")
-    e.pinta((RAD < 20) & (Y == s - 3) & (np.floor(ANG / 9) % 2 == 0) & (RAD > 16), "pearlescent_froglight[axis=y]")
-    grada(e, s + 6)
-    # Manchas y tubos sobre la mesa.
-    for g, c in ((20, "magenta"), (75, "lime"), (118, "yellow"), (160, "light_blue"), (205, "orange"), (255, "red"), (300, "cyan"), (340, "purple")):
-        x, z = 24 * math.cos(math.radians(g)), 24 * math.sin(math.radians(g))
-        a = np.arctan2(ZC - z, XC - x)
-        e.pinta((np.hypot(XC - x, ZC - z) < 2.4 + 0.9 * np.sin(a * 5 + g)) & (Y == s - 2), c + "_concrete")
-        t = np.array((-math.sin(math.radians(g)), math.cos(math.radians(g))))
-        q = tubo([(x - t[0] * 3, s, z - t[1] * 3), (x + t[0] * 1.6, s, z + t[1] * 1.6)], [1.7, 1.2])
-        e.pinta(q & (Y > s - 2), "smooth_quartz")
-        e.pinta(q & (Y > s - 2) & (np.abs((XC - x) * t[0] + (ZC - z) * t[1]) < 1.2), c + "_concrete")
-        e.pinta((np.hypot(XC - x - t[0] * 3, ZC - z - t[1] * 3) < 1.1) & (Y > s - 2) & (Y < s + 1), "black_concrete")
-    # Cuatro brochas gigantes, clavadas alrededor.
-    for g, c in ((45, "magenta"), (135, "yellow"), (225, "lime"), (315, "red")):
-        a = math.radians(g)
-        x, z = 36.5 * math.cos(a), 36.5 * math.sin(a)
-        u = (XC - x) * -math.sin(a) + (ZC - z) * math.cos(a)
-        v = (XC - x) * math.cos(a) + (ZC - z) * math.sin(a)
-        mango = np.maximum(np.abs(u) / (1.5 + 0.7 * np.cos((Y - s) * 0.28)), np.abs(v) / 1.3) < 1
-        e.pinta(mango & (Y >= s - 6) & (Y < s + 14), ("stripped_dark_oak_wood", 1), ("dark_oak_planks", 3))
-        e.pinta((np.abs(u) < 4.6) & (np.abs(v) < 1.7) & (Y >= s + 14) & (Y < s + 18), "iron_block")
-        e.pinta((np.abs(u) < 4.6) & (np.abs(v) < 1.7) & ((Y == s + 15) | (Y == s + 17)), "light_gray_concrete")
-        pelo = (np.abs(u) < 4.8 + 0.04 * (Y - s - 18)) & (np.abs(v) < 1.7) & (Y >= s + 18) & (Y < s + 27 + 1.6 * np.sin(u * 1.9))
-        e.pinta(pelo, ("smooth_sandstone", 2), ("honeycomb_block", 1))
-        e.pinta(pelo & (Y > s + 21.5 + 1.2 * np.sin(u * 1.3 + g)), c + "_concrete")
+    # Lo que ha dejado el pintor por el suelo.
+    for k in range(6):
+        g = 20 + k * 60
+        e.piezas.append(("tubo_magenta" if k % 2 else "tubo_verde", 24.2 * math.cos(math.radians(g)) + 0.5, s - 1, 24.2 * math.sin(math.radians(g)) + 0.5, al_centro(g) + (180 if k % 3 else 14)))
+    for cual, x, z, g in (("caballete", 36, -36, 0), ("tarro", -38, -38, 0), ("paleta", -37, 37, 0), ("bote_grande", 38, 34, 30)):
+        e.piezas.append((cual, x + 0.5, s - 1, z + 0.5, al_centro(math.degrees(math.atan2(z, x))) + g))
+    grada(e, s + 6, s - 1)
+    sala(e, s - 2, "suelo_taller", "spruce_planks", ("cyan_terracotta", ("pared_cuadros", "ventana_taller", "pared_taller")))
     return e, s, 15
 
 
@@ -645,7 +489,14 @@ def partida_y_entorno(e):
 def pieza(cual, x, y, z, giro):
     """Una de esculpir_juegos.py con la base en ese punto, tal como la lee Utileria.java. giro: 0 mira al sur, 90 al oeste, 180 al norte."""
     escala = PIEZAS[cual][2]
-    return {"cual": cual, "x": round(x, 3), "y": round(y + 24 * escala / 16, 3), "z": round(z, 3), "giro": round(giro, 1), "escala": escala}
+    d = {"cual": cual, "x": round(x, 3), "y": round(y + 24 * escala / 16, 3), "z": round(z, 3), "giro": round(giro % 360, 1), "escala": escala}
+    if cual in OTRAS:
+        d["otra"] = OTRAS[cual]
+    return d
+
+
+#: Las que cambian durante la partida, y por cuál.
+OTRAS = {"simon_calla": "simon_habla"}
 
 
 GRADA = {"calva": 46, "menu": PISOS[0] - 5, "sarten": 36, "fortaleza": 41, "plato": 35, "lienzo": 36}
@@ -673,7 +524,6 @@ def main():
             datos[nombre]["sin_grada"] = 38
         if nombre == "plato":
             datos[nombre]["sin_grada"] = 90
-            datos[nombre]["boca"] = e.boca
         if "--fotos" in sys.argv:
             sys.path.insert(0, str(Path(__file__).parent / "ciudad"))
             from visor import Visor

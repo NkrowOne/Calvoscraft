@@ -49,7 +49,8 @@ public final class Bienvenida {
 	private static final int PRESENTACIONES = 10;
 	private static final Map<UUID, Llegada> LLEGADAS = new HashMap<>();
 
-	private record Llegada(int cuando, boolean nuevo) {
+	/** Tarde: ya lleva minutos jugando, y una ventana lo interrumpiría. */
+	private record Llegada(int cuando, boolean nuevo, boolean tarde) {
 	}
 
 	private Bienvenida() {
@@ -98,7 +99,7 @@ public final class Bienvenida {
 			} else if (RECIBIDOS.add(j.getUUID())) {
 				recibir(j);
 			} else if (LLEGADAS.containsKey(j.getUUID()) && LLEGADAS.get(j.getUUID()).cuando <= servidor.getTickCount()) {
-				segundoPaso(j, LLEGADAS.remove(j.getUUID()).nuevo);
+				segundoPaso(j, LLEGADAS.remove(j.getUUID()));
 			}
 		}
 	}
@@ -125,21 +126,24 @@ public final class Bienvenida {
 	}
 
 	/** Cuando el logo ya se ha ido: una sola cosa, y solo si hace falta. */
-	private static void segundoPaso(ServerPlayer j, boolean nuevo) {
+	private static void segundoPaso(ServerPlayer j, Llegada llegada) {
 		if (Boolean.getBoolean("calvoscraft.sinVolumen") && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
 			j.sendSystemMessage(Texto.aviso("&c&lFalta el volumen /data. &fEl mundo se borrará en el próximo despliegue. Créalo en Skyway: Ajustes → Volúmenes."));
 		}
 		if (!Obras.estorbos().isEmpty() && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
 			j.sendSystemMessage(Texto.aviso("&fEl barrio norte está en espera: hay construcciones de jugadores en su sitio. Consúltalas con &e/ampliacion&f."));
 		}
-		if (nuevo) {
+		if (llegada.nuevo) {
 			Ventanas.bienvenida(j);
-			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
+			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false, true));
 			return;
 		}
 		if (Combate.enCombate(j)) {
-			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
+			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false, true));
 			return;
+		}
+		if (!llegada.tarde) {
+			avisarVersion(j);
 		}
 		if (Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
@@ -160,22 +164,34 @@ public final class Bienvenida {
 		}
 	}
 
+	/** Al entrar con un modpack viejo, una ventana la primera vez con cada versión. Con el launcher no hace falta: se actualiza solo al pulsar «Jugar». */
+	private static void avisarVersion(ServerPlayer j) {
+		if (Modpack.de(j) == Modpack.Estado.VIEJO && !Acceso.conLauncher(j) && !Modpack.VERSION.equals(Parcelas.cuenta(j.getUUID()).modpack) && j.containerMenu == j.inventoryMenu) {
+			anotarModpack(j);
+			Ventanas.versionNueva(j);
+		}
+	}
+
+	private static void anotarModpack(ServerPlayer j) {
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.modpack = Modpack.VERSION;
+			c.diaModpack = Economia.hoy();
+		});
+	}
+
 	/** A quien le falta el modpack o lo lleva viejo: una línea con su botón, como mucho una vez por semana o por versión. */
 	static boolean recordarModpack(ServerPlayer j) {
 		Modpack.Estado estado = Modpack.de(j);
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (estado == Modpack.Estado.AL_DIA || estado == Modpack.Estado.NO_PUEDE
+		if (estado == Modpack.Estado.AL_DIA || estado == Modpack.Estado.NO_PUEDE || Acceso.conLauncher(j)
 			|| Modpack.VERSION.equals(c.modpack) && Economia.hoy() - c.diaModpack < SEMANA) {
 			return false;
 		}
-		Parcelas.cambiar(j.getUUID(), x -> {
-			x.modpack = Modpack.VERSION;
-			x.diaModpack = Economia.hoy();
-		});
+		anotarModpack(j);
 		boolean viejo = estado == Modpack.Estado.VIEJO;
 		// Con una línea en blanco arriba y otra abajo, para que no se pierda entre lo demás.
 		j.sendSystemMessage(Component.literal("\n").append(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&b&lCalvosCraft Launcher&f: Voz, mapa, gestos e inicio de sesión automático. ")
-			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Descargar]", CalvosEnlaces.MODPACK))).append("\n"));
+			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Descargar]", viejo ? CalvosEnlaces.OTROS_LANZADORES : CalvosEnlaces.MODPACK))).append("\n"));
 		return true;
 	}
 
@@ -208,7 +224,7 @@ public final class Bienvenida {
 	private static void recibir(ServerPlayer j) {
 		if (REANIMADOS.remove(j.getUUID())) {
 			alSpawn(j);
-			Viajes.renacer(j);
+			MuertesSeguidas.renacer(j);
 		}
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
@@ -240,7 +256,7 @@ public final class Bienvenida {
 				}
 			}
 		}
-		LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LOGO, nuevo));
+		LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LOGO, nuevo, false));
 		Discord.ivy((nuevo ? "🆕 **" + nombre + "** ha entrado por primera vez" : "🟢 **" + nombre + "** ha entrado"));
 	}
 }

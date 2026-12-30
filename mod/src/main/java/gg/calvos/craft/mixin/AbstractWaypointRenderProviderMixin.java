@@ -12,8 +12,7 @@ import xaero.hud.minimap.element.render.MinimapElementRenderLocation;
 import xaero.hud.minimap.waypoint.render.AbstractWaypointRenderContext;
 
 /**
- * La distancia máxima de los ajustes de Xaero no vale para la última muerte, y para las marcas del jugador no hay que tocarla.
- * Se quita aquí de lo que va a dibujarse en el mundo y en el minimapa: la marca se conserva, y en el mapa grande se sigue viendo.
+ * Las marcas de muerte de Xaero se cambian aquí, en lo que va a dibujarse en el mundo y en el minimapa, por la de la brújula (UltimaMuerte).
  */
 @Pseudo
 @Mixin(targets = "xaero.hud.minimap.waypoint.render.AbstractWaypointRenderProvider", remap = false)
@@ -22,7 +21,7 @@ abstract class AbstractWaypointRenderProviderMixin {
 		method = "begin(Lxaero/hud/minimap/element/render/MinimapElementRenderLocation;Lxaero/hud/minimap/waypoint/render/AbstractWaypointRenderContext;)V",
 		at = @At(value = "INVOKE", target = "Ljava/util/List;stream()Ljava/util/stream/Stream;"), require = 0
 	)
-	private Stream<Waypoint> calvoscraft$muertesDeCerca(List<Waypoint> marcas, MinimapElementRenderLocation sitio, AbstractWaypointRenderContext contexto) {
-		return marcas.stream().filter(marca -> !UltimaMuerte.lejos(marca, contexto.dimCoordinateScale, sitio == MinimapElementRenderLocation.IN_WORLD));
+	private Stream<Waypoint> calvoscraft$soloConBrujula(List<Waypoint> marcas, MinimapElementRenderLocation sitio, AbstractWaypointRenderContext contexto) {
+		return UltimaMuerte.visibles(marcas, contexto.dimCoordinateScale, sitio == MinimapElementRenderLocation.IN_WORLD);
 	}
 }

@@ -29,6 +29,10 @@ public record PeticionPayload(
 		return new PeticionPayload(this.id, this.figura, this.cara, this.apartado, this.titulo, this.detalle, this.aceptar, this.rechazar, quedan, this.total);
 	}
 
+	public PeticionPayload con(String detalle, String aceptar, int quedan) {
+		return new PeticionPayload(this.id, this.figura, this.cara, this.apartado, this.titulo, detalle, aceptar, this.rechazar, quedan, this.total);
+	}
+
 	private static void escribir(FriendlyByteBuf b, PeticionPayload p) {
 		b.writeUtf(p.id);
 		b.writeUtf(p.figura);

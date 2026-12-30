@@ -169,12 +169,16 @@ if (document.readyState === 'complete') animarPlaza(); else addEventListener('lo
 paisaje.hidden = false;
 girar(paisaje, HORAS.length, (paso) => amanecer(paso(hora)));
 
-/* --- El launcher: cada función enseña su pantalla. Pasan solas hasta que se elige una --- */
+/* --- El launcher: un vídeo recorre sus funciones y la lista lo acompaña. Sin vídeo, cada función enseña su foto --- */
 const funciones = $('#funciones'), marcoLauncher = $('#muestra-launcher'), usos = todos('li', funciones);
-const fotosUso = new Map([[usos[0], $('img', marcoLauncher)]]);
-let uso = 0, elegido = false;
-async function usar(i) {
+const fotosUso = new Map([[usos.at(-1), $('img', marcoLauncher)]]);
+let uso = -1, demo = null;
+function marcar(i) {
   uso = i;
+  usos.forEach((o, j) => { o.classList.toggle('actual', i === j); $('button', o).setAttribute('aria-pressed', i === j); });
+}
+async function verFoto(i) {
+  marcar(i);
   const li = usos[i];
   let foto = fotosUso.get(li);
   if (!foto) {
@@ -184,23 +188,63 @@ async function usar(i) {
     fotosUso.set(li, foto);
     marcoLauncher.append(foto);
   }
-  usos.forEach((o, j) => { o.classList.toggle('actual', i === j); $('button', o).setAttribute('aria-pressed', i === j); });
   await foto.decode().catch(() => {});
   if (uso === i) for (const f of fotosUso.values()) f.classList.toggle('ve', f === foto);
+}
+const desde = usos.map((li) => Number(li.dataset.desde));
+/** La función que se está viendo, con su línea por el punto en que va el vídeo. */
+function acompanar(salto) {
+  const t = demo.currentTime, i = desde.findLastIndex((d) => t >= d - 0.05);
+  if (i === uso && salto !== true) return;
+  usos[i].style.setProperty('--dura', `${(desde[i + 1] ?? demo.duration) - desde[i]}s`);
+  usos[i].style.setProperty('--va', `${desde[i] - t}s`);
+  marcar(-1); // Para que la línea vuelva a empezar
+  void funciones.offsetWidth;
+  marcar(i);
 }
 usos.forEach((li, i) => {
   const h = $('h3', li), boton = crear('button', '', ...h.childNodes);
   boton.type = 'button';
   h.append(boton);
-  boton.addEventListener('click', () => { elegido = true; funciones.classList.remove('pasa'); usar(i); });
+  boton.addEventListener('click', () => {
+    if (!demo) return verFoto(i);
+    demo.currentTime = desde[i];
+    demo.play();
+  });
 });
 funciones.classList.add('viva');
-usar(0);
-if (!quieto.matches && !navigator.connection?.saveData) alVer(marcoLauncher, () => {
-  if (elegido) return;
-  funciones.classList.add('pasa');
-  funciones.addEventListener('animationend', (ev) => { if (ev.animationName === 'llena' && !elegido) usar((uso + 1) % usos.length); });
-}, '0px 0px -25% 0px');
+marcar(0);
+if (quieto.matches || navigator.connection?.saveData) verFoto(0);
+else alVer(marcoLauncher, () => {
+  const video = crear('video'), pausa = crear('button', 'pausa');
+  Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', src: marcoLauncher.dataset[innerWidth <= 640 ? 'videoMovil' : 'video'] });
+  video.setAttribute('aria-hidden', 'true');
+  pausa.type = 'button';
+  const alPausar = () => {
+    funciones.classList.toggle('parada', video.paused);
+    pausa.classList.toggle('sigue', video.paused);
+    pausa.setAttribute('aria-label', video.paused ? 'Reanudar la demostración' : 'Detener la demostración');
+  };
+  let detenido = false;
+  pausa.addEventListener('click', () => { detenido = !video.paused; if (detenido) video.pause(); else video.play(); });
+  video.addEventListener('playing', () => {
+    if (!demo) {
+      demo = video;
+      video.classList.add('ve');
+      marcoLauncher.append(pausa);
+      funciones.classList.add('pasa');
+      video.addEventListener('timeupdate', acompanar);
+      video.addEventListener('seeked', () => acompanar(true));
+      acompanar(true);
+    }
+    detenido = false;
+    alPausar();
+  });
+  video.addEventListener('pause', alPausar);
+  // Fuera de la vista no se reproduce
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) video.pause(); else if (!detenido) video.play().catch(() => { if (!demo) verFoto(0); }); }).observe(marcoLauncher);
+  marcoLauncher.append(video);
+}, '0px 0px 25% 0px');
 
 /* --- Misión principal: cada objetivo abre su detalle --- */
 const objetivos = $('#objetivos'), pasos = todos(':scope > li', objetivos);

@@ -32,7 +32,11 @@ public final class Utileria {
 	/** Hasta dónde llega una pieza desde su centro, en bloques. */
 	private static final int MEDIO = 3;
 
-	private record Escenario(double x, int y, List<Vida.Pieza> piezas, Set<Vida.Pieza> rotas) {
+	private record Escenario(double x, int y, List<Vida.Pieza> piezas, Set<Vida.Pieza> colgadas, Set<Vida.Pieza> rotas, List<Doble> dobles) {
+	}
+
+	/** Una pieza que durante la partida cambia de modelo, como la boca de Simón. */
+	private record Doble(Vida.Pieza java, Vida.Pieza bedrock, String una, String otra) {
 	}
 
 	private static final List<Escenario> TODOS = new ArrayList<>();
@@ -46,6 +50,9 @@ public final class Utileria {
 			return;
 		}
 		List<Vida.Pieza> l = new ArrayList<>();
+		List<Doble> dobles = new ArrayList<>();
+		Set<Vida.Pieza> colgadas = new HashSet<>();
+		int suelo = y + datos.get("suelo").getAsInt();
 		for (JsonElement q : datos.getAsJsonArray("piezas")) {
 			JsonObject o = q.getAsJsonObject();
 			String modelo = "juego/" + o.get("cual").getAsString();
@@ -54,19 +61,28 @@ public final class Utileria {
 			int obra = FigurasBedrock.obra(modelo);
 			Supplier<Entity> java = () -> {
 				Adorno.Figura f = new Adorno.Figura(nivel, modelo, Adorno::conGraficos);
-				f.setTransformation(new Transformation(null, null, new Vector3f(escala), null));
+				f.setTransformation(new Transformation(new Vector3f(0, 1.5F * escala, 0), null, new Vector3f(escala), null));
 				f.setBrightnessOverride(DIA);
 				f.setYRot(giro);
 				f.setViewRange(2);
-				// Con su tamaño, el cliente no la dibuja cuando queda a la espalda.
+				// Con su tamaño, el cliente no la dibuja cuando queda a la espalda. Lo mide desde los pies: por eso va abajo del todo y el dibujo se sube.
 				f.setWidth(3 * escala * 1.42F);
 				f.setHeight(3 * escala);
 				return f;
 			};
-			l.add(new Vida.Pieza(px, py, pz, java));
-			l.add(new Vida.Pieza(px, py, pz, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", obra).con("giro", giro)));
+			var una = new Vida.Pieza(px, py - 1.5 * escala, pz, java);
+			var otra = new Vida.Pieza(px, py, pz, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", obra).con("giro", giro));
+			l.add(una);
+			l.add(otra);
+			if (py > suelo + 6) {
+				colgadas.add(una);
+				colgadas.add(otra);
+			}
+			if (o.has("otra")) {
+				dobles.add(new Doble(una, otra, modelo, "juego/" + o.get("otra").getAsString()));
+			}
 		}
-		TODOS.add(new Escenario(x, y + datos.get("suelo").getAsInt(), l, new HashSet<>()));
+		TODOS.add(new Escenario(x, suelo, l, colgadas, new HashSet<>(), dobles));
 	}
 
 	public static void olvidar() {
@@ -78,6 +94,21 @@ public final class Utileria {
 		TODOS.stream().filter(e -> e.x == x).forEach(e -> e.rotas.clear());
 	}
 
+	/** Pone el otro modelo a las piezas que tienen dos, o el de siempre. */
+	public static void cambiar(int x, boolean otro) {
+		for (Escenario e : TODOS) {
+			for (Doble d : e.x == x ? e.dobles : List.<Doble>of()) {
+				String modelo = otro ? d.otra : d.una;
+				if (d.java.viva() && d.java.entidad instanceof Adorno.Figura f) {
+					f.modelo(modelo);
+				}
+				if (d.bedrock.viva() && d.bedrock.entidad instanceof FigurasBedrock.Ancla a) {
+					a.con("cual", FigurasBedrock.obra(modelo));
+				}
+			}
+		}
+	}
+
 	/** Destroza entera la pieza a la que pertenece ese bloque: lo que se ve y lo macizo. @return si había alguna */
 	public static boolean romper(ServerLevel nivel, BlockPos donde) {
 		if (!Estatua.maciza(nivel.getBlockState(donde))) {
@@ -87,7 +118,7 @@ public final class Utileria {
 			boolean alguna = false;
 			for (Vida.Pieza p : e.piezas) {
 				// Lo que cuelga de las paredes está más alto y no se toca.
-				if (p.y > e.y + 6 || Math.max(Math.abs(p.x - donde.getX() - 0.5), Math.abs(p.z - donde.getZ() - 0.5)) > MEDIO || !e.rotas.add(p)) {
+				if (e.colgadas.contains(p) || Math.max(Math.abs(p.x - donde.getX() - 0.5), Math.abs(p.z - donde.getZ() - 0.5)) > MEDIO || !e.rotas.add(p)) {
 					continue;
 				}
 				alguna = true;

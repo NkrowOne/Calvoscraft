@@ -60,6 +60,15 @@ captura	como saco una foto
 fov	como subo el fov
 zoom	como hago zoom
 sensibilidad	como bajo la sensi
+luz_mano	como llevo la antorcha en la segunda mano
+luz_mano	hay luz dinamica?
+luz_mano	ivy el server tiene dynamic lights
+luz_mano	se puede alumbrar con un farol caminando
+luz_mano	hay alguna linterna
+luz_mano	como pongo la antorcha en la otra mano
+mano	como uso la segunda mano
+mano	como pongo el escudo en la otra mano
+brillo	se ve todo muy oscuro
 idioma	como lo pongo en español
 sonido	como quito la musica del juego
 chat_ajustes	como hago el chat mas pequeño
@@ -187,3 +196,34 @@ correo	como mando un correo
 parcela	quiero una casa
 casa_borrar	/delhome
 casa_borrar	como hago un delhome
+caza	cuando es la noche de caza
+caza	noche de caza
+caza	/caza
+caza	q es eso de la caza de los miercoles
+caza	donde estan los bichos gigantes
+caza	como encuentro al jabali
+caza	que hay los miercoles
+caza_vencer	como mato a la tortuga gigante
+caza_vencer	no le hago daño al peñasco
+caza_vencer	como venzo a la tejedora
+caza_vencer	como derroto al cerril
+caza_premio	que me dan en la noche de caza
+caza_premio	donde esta el trofeo de la tejedora
+caza_premio	como pongo mi trofeo de caza en la parcela
+misiones_hoy	cuantas misiones se pueden hacer al dia
+misiones_hoy	los vecinos no me dan mas misiones
+criaturas	cuantos animales puedo tener
+creepers	como mato un creeper
+torneo	cuando es el torneo
+rey	a que hora es el asalto
+clasificacion	quien ha ganado mas combates
+caza_vencer	no le hago daño a la tortuga de la caza
+dormir	cuantos tienen que dormir para que se haga de dia
+dormir	tienen que dormir todos
+dormir	como hago que sea de dia
+novedades	que novedades hay
+novedades	que ha cambiado en la ultima actualizacion
+novedades	que habeis cambiado
+novedades	para que sirve f1
+ocultar_interfaz	como quito el hud
+ocultar_interfaz	como oculto la interfaz
