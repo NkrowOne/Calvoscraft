@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Mostrador;
+import gg.calvos.craft.juego.Seguimiento;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -191,6 +192,11 @@ public final class Vecinos {
 	private static double[] puesto(String cual) {
 		JsonObject m = Boceto.DATOS.getAsJsonObject(cual);
 		return m == null ? null : new double[] {m.get("x").getAsDouble(), m.get("y").getAsDouble(), m.get("z").getAsDouble(), m.get("giro").getAsDouble()};
+	}
+
+	/** Quién atiende ese puesto, o null si nadie. */
+	public static String quienAtiende(String puesto) {
+		return VECINOS.stream().filter(v -> puesto.equals(v.voz.puesto)).map(v -> v.voz.id).findFirst().orElse(null);
 	}
 
 	/** Algo corto de quien atiende ese puesto, para la cabecera de su menú. */
@@ -457,6 +463,7 @@ public final class Vecinos {
 				}
 				v.mirarA(j.getX(), j.getZ());
 				v.aplicar();
+				Seguimiento.encontrado(j, v.voz.id);
 				String mision = Misiones.hablar(j, v.voz.id, Charla.conoce(j, v.voz), v.puesto != null);
 				if (mision != null) {
 					Bocadillo.callar(v.voz.id, j);

@@ -176,6 +176,28 @@ def juegos():
 
 
 @icono
+def concurso():
+    """Una casa a medio construir, con la grúa que le trae el tejado."""
+    m = Mini(26, 30, 24)
+    m.caja(-10, 0, -7, 10, 2, 7, (134, 92, 58))
+    m.caja(-10, 2, -7, 10, 3.4, 7, VERDE)
+    # la casa, con las paredes en escalera
+    m.caja(-3, 3.4, -4, 8, 8.4, 4.5, CREMA)
+    m.caja(-3, 8.4, -4, 1, 11, 4.5, CREMA)
+    m.caja(6, 8.4, -4, 8, 9.8, 4.5, CREMA)
+    m.caja(3.6, 3.4, -4.5, 6.2, 8, -3.9, MADERA2)
+    m.caja(-1.6, 5, -4.5, 1.2, 7.6, -3.9, (120, 200, 240), liso=True)
+    # la grúa
+    m.caja(-8.4, 3.4, -1, -6.4, 20.6, 1, ORO, ["oO", "Oo"] * 9, ["oO", "Oo"] * 9)
+    m.caja(-10.6, 20, -1, 7.4, 21.8, 1, ORO, ["oOoOoOoOoOoOoOoOoO", "OoOoOoOoOoOoOoOoOo"])
+    m.caja(-11, 18.4, -1.6, -8.6, 21.4, 1.6, HIERRO)
+    m.caja(-8.2, 21.8, -0.8, -6.6, 23.6, 0.8, ORO2)
+    m.caja(3.6, 16, -0.4, 4.2, 20, 0.4, NEGRO)
+    m.caja(0.6, 12.8, -2.6, 7.2, 16, 2.6, ROJO)
+    return m
+
+
+@icono
 def clasificacion():
     """El podio, con la copa en el primer puesto."""
     m = Mini(24, 24, 18)
@@ -573,6 +595,22 @@ def gestos():
     m.caja(6.2, 12.6, -1.8, 9, 17, 1.8, PIEL, gira=(0, 0, -16))
     for x, y, g in ((10.4, 17, -30), (11, 13, 0), (6, 19, -65)):
         m.caja(x, y, -0.5, x + 2.2, y + 0.9, 0.5, ORO, gira=(0, 0, -g), liso=True)
+    return m
+
+
+@icono
+def tumba():
+    """Una lápida con flores."""
+    m = Mini(21, 28, 16)
+    m.caja(-8, 0, -6, 8, 2, 5, VERDE)
+    m.caja(-6, 2, -1.6, 6, 12, 1.6, PIEDRA)
+    m.caja(-4.6, 12, -1.6, 4.6, 14.4, 1.6, PIEDRA)
+    m.caja(-2.8, 14.4, -1.6, 2.8, 16, 1.6, PIEDRA)
+    m.caja(-0.8, 6.4, -2.1, 0.8, 13, -1.6, PIEDRA2)
+    m.caja(-2.8, 9.6, -2.1, 2.8, 11.2, -1.6, PIEDRA2)
+    for x, c in ((-5.4, ROJO), (4.6, ORO)):
+        m.caja(x - 0.3, 2, -4, x + 0.3, 4.4, -3.4, VERDE)
+        m.caja(x - 1.2, 4.2, -4.9, x + 1.2, 6.2, -2.7, c)
     return m
 
 

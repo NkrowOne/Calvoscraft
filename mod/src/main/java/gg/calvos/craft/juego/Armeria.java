@@ -36,7 +36,7 @@ import net.minecraft.world.item.alchemy.Potions;
 public final class Armeria {
 	static final String CLAVE = "armeria";
 	/** Desde este precio hay que hacer clic dos veces. */
-	private static final int CARO = 200;
+	private static final int CARO = 300;
 	private static final Lamina LAMINA = new Lamina("menu_armeria.json", "armeria");
 	private static final int ROJO = 0xA8434B, ORO = 0xFFD66E, CLARO = 0xF4F7FF, GRIS = 0xF2A7A7;
 
@@ -68,54 +68,53 @@ public final class Armeria {
 	private static final List<Existencias.Ficha> FICHAS = new ArrayList<>();
 
 	static {
-		// El cuero tiene que costar más de lo que Candela paga por el que se recupera en la tabla de cortar: hasta 7,5 monedas por pieza.
 		GENERO.put(Pestana.BASICO, List.of(
 			new Fila(Items.CAMPFIRE, "Comida y utensilios", List.of(
-				basico("pan", 10, Items.BREAD, 8), basico("manzanas", 8, Items.APPLE, 8), basico("antorchas", 8, Items.TORCH, 16), basico("pico", 8, Items.STONE_PICKAXE, 1)
+				basico("pan", 22, Items.BREAD, 4), basico("manzanas", 22, Items.APPLE, 4), basico("antorchas", 22, Items.TORCH, 8), basico("pico", 22, Items.STONE_PICKAXE, 1)
 			)),
 			new Fila(Items.STONE_SWORD, "Armas sencillas", List.of(
-				basico("espada", 10, Items.STONE_SWORD, 1), basico("hacha", 10, Items.STONE_AXE, 1), basico("arco", 18, Items.BOW, 1), basico("flechas", 12, Items.ARROW, 16), basico("escudo", 20, Items.SHIELD, 1)
+				basico("espada", 24, Items.STONE_SWORD, 1), basico("hacha", 24, Items.STONE_AXE, 1), basico("arco", 32, Items.BOW, 1), basico("flechas", 24, Items.ARROW, 8), basico("escudo", 36, Items.SHIELD, 1)
 			)),
 			new Fila(Items.LEATHER_CHESTPLATE, "Protección de cuero", List.of(
-				basico("casco", 12, Items.LEATHER_HELMET, 1), basico("peto", 16, Items.LEATHER_CHESTPLATE, 1), basico("grebas", 14, Items.LEATHER_LEGGINGS, 1), basico("botas", 10, Items.LEATHER_BOOTS, 1),
-				articulo("conjunto", 50, 0, null, "Kit básico", cosa(Items.LEATHER_CHESTPLATE), cosa(Items.LEATHER_HELMET), cosa(Items.LEATHER_LEGGINGS), cosa(Items.LEATHER_BOOTS), cosa(Items.STONE_SWORD), cosa(Items.BREAD, 8))
+				basico("casco", 24, Items.LEATHER_HELMET, 1), basico("peto", 34, Items.LEATHER_CHESTPLATE, 1), basico("grebas", 30, Items.LEATHER_LEGGINGS, 1), basico("botas", 22, Items.LEATHER_BOOTS, 1),
+				articulo("conjunto", 90, 0, null, "Kit básico", cosa(Items.LEATHER_CHESTPLATE), cosa(Items.LEATHER_HELMET), cosa(Items.LEATHER_LEGGINGS), cosa(Items.LEATHER_BOOTS), cosa(Items.STONE_SWORD), cosa(Items.BREAD, 4))
 			))
 		));
 		GENERO.put(Pestana.KITS, List.of(
-			new Fila(Items.IRON_SWORD, "Kit de guerrero", List.of(articulo("kit_guerrero", 330, 8, "hierro", "Kit de guerrero",
+			new Fila(Items.IRON_SWORD, "Kit de guerrero", List.of(articulo("kit_guerrero", 500, 8, "hierro", "Kit de guerrero",
 				cosa(Items.IRON_CHESTPLATE), cosa(Items.IRON_SWORD), cosa(Items.SHIELD), cosa(Items.IRON_HELMET), cosa(Items.COOKED_BEEF, 8), cosa(Items.IRON_LEGGINGS), cosa(Items.IRON_BOOTS)))),
-			new Fila(Items.BOW, "Kit de arquero", List.of(articulo("kit_arquero", 300, 6, "hierro", "Kit de arquero",
+			new Fila(Items.BOW, "Kit de arquero", List.of(articulo("kit_arquero", 450, 6, "hierro", "Kit de arquero",
 				cosa(Items.CHAINMAIL_CHESTPLATE), cosa(Items.BOW), cosa(Items.ARROW, 64), cosa(Items.IRON_SWORD), cosa(Items.COOKED_CHICKEN, 8), cosa(Items.CHAINMAIL_HELMET), cosa(Items.CHAINMAIL_LEGGINGS), cosa(Items.CHAINMAIL_BOOTS)))),
-			new Fila(Items.DIAMOND_SWORD, "Kit de campeón", List.of(articulo("kit_campeon", 2200, 2, "diamante", "Kit de campeón",
+			new Fila(Items.DIAMOND_SWORD, "Kit de campeón", List.of(articulo("kit_campeon", 3300, 2, "diamante", "Kit de campeón",
 				cosa(Items.DIAMOND_CHESTPLATE), cosa(Items.DIAMOND_SWORD), cosa(Items.SHIELD), cosa(Items.GOLDEN_APPLE, 2), cosa(Items.COOKED_BEEF, 16), cosa(Items.DIAMOND_HELMET), cosa(Items.DIAMOND_LEGGINGS), cosa(Items.DIAMOND_BOOTS))))
 		));
 		GENERO.put(Pestana.ARMAS, List.of(
 			new Fila(Items.IRON_SWORD, "Armas", List.of(
-				uno("espada_hierro", 45, 10, "hierro", Items.IRON_SWORD, 1), uno("hacha_hierro", 45, 10, "hierro", Items.IRON_AXE, 1), uno("lanza_hierro", 45, 8, "hierro", Items.IRON_SPEAR, 1), uno("ballesta", 60, 8, "hierro", Items.CROSSBOW, 1),
-				uno("espada_diamante", 300, 3, "diamante", Items.DIAMOND_SWORD, 1), uno("hacha_diamante", 380, 3, "diamante", Items.DIAMOND_AXE, 1), uno("lanza_diamante", 260, 3, "diamante", Items.DIAMOND_SPEAR, 1), uno("tridente", 900, 1, null, Items.TRIDENT, 1)
+				uno("espada_hierro", 70, 10, "hierro", Items.IRON_SWORD, 1), uno("hacha_hierro", 70, 10, "hierro", Items.IRON_AXE, 1), uno("lanza_hierro", 70, 8, "hierro", Items.IRON_SPEAR, 1), uno("ballesta", 90, 8, "hierro", Items.CROSSBOW, 1),
+				uno("espada_diamante", 450, 3, "diamante", Items.DIAMOND_SWORD, 1), uno("hacha_diamante", 570, 3, "diamante", Items.DIAMOND_AXE, 1), uno("lanza_diamante", 390, 3, "diamante", Items.DIAMOND_SPEAR, 1), uno("tridente", 1350, 1, null, Items.TRIDENT, 1)
 			)),
 			new Fila(Items.IRON_CHESTPLATE, "Armaduras", List.of(
-				uno("casco_hierro", 60, 8, "hierro", Items.IRON_HELMET, 1), uno("peto_hierro", 95, 8, "hierro", Items.IRON_CHESTPLATE, 1), uno("grebas_hierro", 85, 8, "hierro", Items.IRON_LEGGINGS, 1), uno("botas_hierro", 50, 8, "hierro", Items.IRON_BOOTS, 1),
-				uno("casco_diamante", 420, 3, "diamante", Items.DIAMOND_HELMET, 1), uno("peto_diamante", 650, 2, "diamante", Items.DIAMOND_CHESTPLATE, 1), uno("grebas_diamante", 560, 2, "diamante", Items.DIAMOND_LEGGINGS, 1), uno("botas_diamante", 340, 3, "diamante", Items.DIAMOND_BOOTS, 1)
+				uno("casco_hierro", 90, 8, "hierro", Items.IRON_HELMET, 1), uno("peto_hierro", 145, 8, "hierro", Items.IRON_CHESTPLATE, 1), uno("grebas_hierro", 130, 8, "hierro", Items.IRON_LEGGINGS, 1), uno("botas_hierro", 75, 8, "hierro", Items.IRON_BOOTS, 1),
+				uno("casco_diamante", 630, 3, "diamante", Items.DIAMOND_HELMET, 1), uno("peto_diamante", 975, 2, "diamante", Items.DIAMOND_CHESTPLATE, 1), uno("grebas_diamante", 840, 2, "diamante", Items.DIAMOND_LEGGINGS, 1), uno("botas_diamante", 510, 3, "diamante", Items.DIAMOND_BOOTS, 1)
 			)),
 			new Fila(Items.SPECTRAL_ARROW, "Munición y recursos", List.of(
-				uno("flechas_64", 45, 12, null, Items.ARROW, 64), uno("flechas_luz", 40, 8, "oro", Items.SPECTRAL_ARROW, 16), uno("viento", 60, 6, null, Items.WIND_CHARGE, 8), uno("telaranas", 40, 6, null, Items.COBWEB, 4),
-				uno("mechero", 30, 6, "hierro", Items.FLINT_AND_STEEL, 1), uno("experiencia", 90, 6, null, Items.EXPERIENCE_BOTTLE, 8), uno("totem", 900, 1, "oro", Items.TOTEM_OF_UNDYING, 1)
+				uno("flechas_64", 70, 12, null, Items.ARROW, 64), uno("flechas_luz", 60, 8, "oro", Items.SPECTRAL_ARROW, 16), uno("viento", 90, 6, null, Items.WIND_CHARGE, 8), uno("telaranas", 60, 6, null, Items.COBWEB, 4),
+				uno("mechero", 45, 6, "hierro", Items.FLINT_AND_STEEL, 1), uno("experiencia", 135, 6, null, Items.EXPERIENCE_BOTTLE, 8), uno("totem", 1350, 1, "oro", Items.TOTEM_OF_UNDYING, 1)
 			))
 		));
 		GENERO.put(Pestana.COMIDA, List.of(
 			new Fila(Items.COOKED_BEEF, "Platos calientes", List.of(
-				uno("filete", 60, 12, "ternera", Items.COOKED_BEEF, 16), uno("chuletas", 60, 12, "ternera", Items.COOKED_PORKCHOP, 16), uno("cordero", 48, 12, null, Items.COOKED_MUTTON, 16), uno("pollo", 45, 12, null, Items.COOKED_CHICKEN, 16),
-				uno("salmon", 45, 12, "pescado", Items.COOKED_SALMON, 16), uno("conejo", 40, 12, null, Items.COOKED_RABBIT, 16)
+				uno("filete", 90, 12, "ternera", Items.COOKED_BEEF, 16), uno("chuletas", 90, 12, "ternera", Items.COOKED_PORKCHOP, 16), uno("cordero", 70, 12, null, Items.COOKED_MUTTON, 16), uno("pollo", 70, 12, null, Items.COOKED_CHICKEN, 16),
+				uno("salmon", 70, 12, "pescado", Items.COOKED_SALMON, 16), uno("conejo", 60, 12, null, Items.COOKED_RABBIT, 16)
 			)),
 			new Fila(Items.GOLDEN_APPLE, "Dulces y especialidades", conPlatos(List.of(
-				uno("galletas", 25, 12, "trigo", Items.COOKIE, 16), uno("tarta_calabaza", 45, 10, "trigo", Items.PUMPKIN_PIE, 8), uno("tarta", 40, 8, "trigo", Items.CAKE, 1), uno("zanahorias_oro", 90, 8, "oro", Items.GOLDEN_CARROT, 16),
-				uno("manzanas_oro", 120, 6, "oro", Items.GOLDEN_APPLE, 2)
-			), plato("hamburguesa", 50, 10, "ternera", "hamburger", 8), plato("pasta", 55, 10, "ternera", "pasta_with_meatballs", 8), plato("galletas_miel", 30, 12, "trigo", "honey_cookie", 16))),
+				uno("galletas", 40, 12, "trigo", Items.COOKIE, 16), uno("tarta_calabaza", 70, 10, "trigo", Items.PUMPKIN_PIE, 8), uno("tarta", 60, 8, "trigo", Items.CAKE, 1), uno("zanahorias_oro", 135, 8, "oro", Items.GOLDEN_CARROT, 16),
+				uno("manzanas_oro", 180, 6, "oro", Items.GOLDEN_APPLE, 2)
+			), plato("hamburguesa", 75, 10, "ternera", "hamburger", 8), plato("pasta", 85, 10, "ternera", "pasta_with_meatballs", 8), plato("galletas_miel", 45, 12, "trigo", "honey_cookie", 16))),
 			new Fila(Items.BREWING_STAND, "Pociones", List.of(
-				pocion("curacion", 60, 8, Items.POTION, Potions.STRONG_HEALING), pocion("curacion_lanzar", 75, 6, Items.SPLASH_POTION, Potions.STRONG_HEALING), pocion("regeneracion", 65, 6, Items.POTION, Potions.REGENERATION),
-				pocion("fuerza", 70, 6, Items.POTION, Potions.STRENGTH), pocion("velocidad", 45, 8, Items.POTION, Potions.SWIFTNESS), pocion("fuego", 50, 8, Items.POTION, Potions.LONG_FIRE_RESISTANCE),
-				pocion("nocturna", 40, 8, Items.POTION, Potions.LONG_NIGHT_VISION), pocion("agua", 40, 8, Items.POTION, Potions.LONG_WATER_BREATHING)
+				pocion("curacion", 90, 8, Items.POTION, Potions.STRONG_HEALING), pocion("curacion_lanzar", 115, 6, Items.SPLASH_POTION, Potions.STRONG_HEALING), pocion("regeneracion", 100, 6, Items.POTION, Potions.REGENERATION),
+				pocion("fuerza", 105, 6, Items.POTION, Potions.STRENGTH), pocion("velocidad", 70, 8, Items.POTION, Potions.SWIFTNESS), pocion("fuego", 75, 8, Items.POTION, Potions.LONG_FIRE_RESISTANCE),
+				pocion("nocturna", 60, 8, Items.POTION, Potions.LONG_NIGHT_VISION), pocion("agua", 60, 8, Items.POTION, Potions.LONG_WATER_BREATHING)
 			))
 		));
 	}
@@ -160,12 +159,12 @@ public final class Armeria {
 		return Stream.concat(l.stream(), Arrays.stream(platos).filter(Objects::nonNull)).toList();
 	}
 
-	/** Candela acaba de comprar ese lote: su metal o su género llega aquí. */
+	/** Candela acaba de comprar ese lote: su género llega aquí. */
 	static void llega(Item item) {
-		String material = item == Items.IRON_INGOT ? "hierro" : item == Items.DIAMOND ? "diamante" : item == Items.GOLD_INGOT ? "oro" : item == Items.BEEF ? "ternera" : item == Items.SALMON || item == Items.COD ? "pescado" : item == Items.WHEAT ? "trigo" : null;
+		String material = item == Items.DIAMOND ? "diamante" : item == Items.SALMON ? "pescado" : item == Items.WHEAT ? "trigo" : null;
 		if (material != null) {
-			// De un diamante no sale una espada: hacen falta tres lotes.
-			Existencias.llega(FICHAS, material, item == Items.DIAMOND ? 1 / 3.0 : 1);
+			// Con un lote de dos diamantes no sale una espada entera.
+			Existencias.llega(FICHAS, material, item == Items.DIAMOND ? 0.5 : 1);
 		}
 	}
 
@@ -292,7 +291,7 @@ public final class Armeria {
 		protected Component titulo(String frase) {
 			String monedas = String.valueOf(this.saldo());
 			if (!PaqueteRecursos.tiene(this.jugador)) {
-				return Texto.de("&0&lArmería &8· &0" + monedas + " monedas");
+				return Texto.de("&0&lArmería &8· &0" + Texto.numero(this.saldo()) + " monedas");
 			}
 			var t = Component.empty()
 				.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))

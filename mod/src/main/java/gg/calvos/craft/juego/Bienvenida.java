@@ -143,7 +143,7 @@ public final class Bienvenida {
 		}
 		if (Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
-			j.sendSystemMessage(Chat.vecino("ivy", Texto.de("&f¿Tienes dudas? Escribe &e/ivy &fy tu pregunta. ").append(Texto.propio("&d[Preguntar]", Ventanas.IVY, "&7Resuelvo cualquier duda sobre el servidor"))));
+			j.sendSystemMessage(Chat.vecino("ivy", Texto.de("&f¿Tienes dudas? Escribe &e\"/ivy\"&f y tu pregunta. ").append(Texto.propio("&d[Preguntar]", Ventanas.IVY, "&7Resuelvo cualquier duda sobre el servidor"))));
 		}
 		if (!Parcelas.cuenta(j.getUUID()).avisos.isEmpty()) {
 			Parcelas.cuenta(j.getUUID()).avisos.forEach(a -> j.sendSystemMessage(Texto.aviso(a)));

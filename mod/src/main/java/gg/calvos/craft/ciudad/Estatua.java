@@ -314,11 +314,15 @@ public final class Estatua {
 	private void asentar(ServerLevel nivel) {
 		int cuantas = Recompensas.primeros(this.obra).size() - 1;
 		for (int i = 0; i < cuantas; i++) {
-			BlockPos p = BlockPos.containing(this.x + PEANAS[i][0], this.y, this.z + PEANAS[i][1] * this.frente);
-			BlockState hay = nivel.getBlockState(p);
-			if (hay.canBeReplaced() || planta(hay)) {
-				nivel.setBlock(p, bloque.defaultBlockState().setValue(Macizo.MATERIAL, Material.MARMOL), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-			}
+			asentar(nivel, BlockPos.containing(this.x + PEANAS[i][0], this.y, this.z + PEANAS[i][1] * this.frente));
+		}
+	}
+
+	/** El bloque que no se ve y hace que una peana se pueda pisar. */
+	static void asentar(ServerLevel nivel, BlockPos p) {
+		BlockState hay = nivel.getBlockState(p);
+		if (hay.canBeReplaced() || planta(hay)) {
+			nivel.setBlock(p, bloque.defaultBlockState().setValue(Macizo.MATERIAL, Material.MARMOL), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}
 	}
 
@@ -341,6 +345,11 @@ public final class Estatua {
 		return letra == '.' ? null : fase < Monumento.FASES ? Material.YESO : Material.de(letra);
 	}
 
+	/** Si es uno de los bloques que hacen macizo un modelo. */
+	static boolean maciza(BlockState b) {
+		return b.is(bloque);
+	}
+
 	/** El bloque normal que ve en su lugar quien no tiene los gráficos. */
 	static String normal(BlockState b) {
 		return b.getValue(Macizo.MATERIAL).normal;
@@ -349,6 +358,7 @@ public final class Estatua {
 	private enum Material implements StringRepresentable {
 		PIEDRA("stone_bricks"), MARMOL("quartz_block"), YESO("white_concrete"), ORO("gold_block"), LUZ("light_blue_concrete"),
 		ROJO("red_concrete"), GRANATE("red_nether_bricks"), CREMA("white_terracotta"), TABLAS("spruce_planks"), VERDE("dark_prismarine"), HIERRO("andesite"), BROTE("moss_block"),
+		NEGRO("black_concrete"), NARANJA("orange_concrete"), AMARILLO("yellow_concrete"),
 		// Los de Esculpidas, que se ponen desde el dibujo de la ciudad.
 		AZUL("blue_concrete"), CRISTAL("light_blue_stained_glass");
 

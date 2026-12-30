@@ -171,7 +171,7 @@
   </details>
 </article>
 
-<article class="capitulo" id="parcela" data-grupo="Empezar" data-busca="casa terreno construir comprar vender inmobiliaria mercado inmobiliario reclamar visitas permisos proteger robar">
+<article class="capitulo" id="parcela" data-grupo="Empezar" data-busca="concurso construcción obra de la semana votar tema casa terreno construir comprar vender inmobiliaria mercado inmobiliario reclamar visitas permisos proteger robar">
   <img class="foto-guia" src="/img/ayuda-parcela.webp" alt="Una parcela pequeña con una casa blanca de cristal y madera, su arco de piedra en la entrada y el baúl morado" width="1120" height="630" loading="lazy">
   <h2>Tu parcela</h2>
   <p class="entradilla">Un terreno propio dentro de la ciudad. Solo construís tú y quien tú autorices.</p>
@@ -207,7 +207,7 @@
     <img src="/img/ayuda-menu-inmobiliaria.webp" alt="Ficha de una parcela en venta, con su sitio en el plano de la ciudad, el nombre de quien la vende y el precio" width="736" height="916" loading="lazy">
     <div>
       <h3>La inmobiliaria</h3>
-      <p>Compra una parcela mediana o grande a otro jugador, o vende la tuya. Habla con Amparo en la plaza o escribe <code>/inmobiliaria</code>.</p>
+      <p>Compra una parcela mediana o grande a otro jugador, o vende la tuya. Escribe <code>/inmobiliaria</code>, sigue la flecha y habla con Amparo, en la plaza. Cada parcela indica su barrio, y con el botón <b>Zona</b> ves solo las de uno.</p>
       <ol class="lista-pasos">
         <li><b>Para vender,</b> abre <b>Mis parcelas</b>, elige una y escribe el precio: de 1500 a 9000 monedas por una mediana y de 7500 a 45&nbsp;000 por una grande.</li>
         <li><b>Mientras nadie la compre, sigue siendo tuya.</b> Puedes cambiar el precio o retirarla de la venta.</li>
@@ -215,6 +215,18 @@
         <li><b>Quien la compra la recibe vacía.</b> Todo el contenido se elimina, incluidos los cofres. Antes de vender, guarda en tu baúl lo que quieras conservar.</li>
       </ol>
       <p>Podrás comprar y vender tras 3 horas de juego. Antes de comprar una grande, necesitas la mediana.</p>
+    </div>
+  </section>
+  <section class="parte" id="concurso">
+    <img src="/img/ayuda-concurso.webp" alt="La entrada de una parcela con el cartel dorado «Obra de la semana»" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>El concurso de construcción</h3>
+      <ol class="lista-pasos">
+        <li><b>Mira el tema.</b> Cada lunes hay uno nuevo. Escribe <code>/concurso</code> para verlo.</li>
+        <li><b>Construye y presenta tu parcela</b> con el mismo comando, antes del domingo a las 20:00.</li>
+        <li><b>Vota el domingo,</b> de 20:00 a 21:30, hora peninsular. <code>/concurso</code> te lleva a cada obra. Podrás votar tras 3 horas de juego.</li>
+      </ol>
+      <p>Los tres primeros ganan 500, 300 y 200 monedas. La entrada de la obra ganadora luce el cartel «Obra de la semana» hasta el concurso siguiente.</p>
     </div>
   </section>
 </article>
@@ -279,7 +291,7 @@
       <h3>Reunirse con alguien</h3>
       <ol class="lista-pasos">
         <li><b>Escribe <code>/ir</code>.</b> Aparecen los jugadores que están en línea. Elige <b>Ir con</b> para viajar hasta su posición, o <b>Traer a</b> para que venga contigo.</li>
-        <li><b>La otra persona debe aceptar tu petición de teletransporte.</b> Puede usar el botón del chat o escribir <code>/aceptar</code>. Para negarse, <code>/rechazar</code>.</li>
+        <li><b>La otra persona debe aceptar tu petición de teletransporte.</b> Puede usar el botón del chat o escribir <code>/aceptar</code>. Para negarse, <code>/rechazar</code>.<span class="solo-java"> Con el launcher también sirven las teclas <b>F6</b>, para aceptar, y <b>F8</b>, para rechazar.</span></li>
         <li><b>Si ya sabes su nombre,</b> escribe <code>/ir Nombre</code> o <code>/traer Nombre</code>.</li>
       </ol>
     </div>
@@ -367,15 +379,15 @@
       </ul>
     </div>
   </section>
-  <section class="parte" id="encargo-semana">
-    <img src="/img/ayuda-encargo-semana.webp" alt="El encargo de la semana, con tres tareas y lo que falta para terminar cada una" width="532" height="278" loading="lazy">
+  <section class="parte" id="misiones-semana">
+    <img src="/img/ayuda-misiones-semana.webp" alt="Las cinco misiones de la semana, con lo que falta para terminar cada una" width="528" height="388" loading="lazy">
     <div>
-      <h3>El encargo de la semana</h3>
-      <p>Cada lunes, un vecino te propone tres tareas. Escribe <code>/perfil encargos</code> para verlas y completarlas a tu ritmo hasta el domingo.</p>
+      <h3>Las misiones de la semana</h3>
+      <p>Cada lunes hay cinco nuevas: tres te las propone un vecino, otra se hace en grupo y la última la completa todo el servidor. Escribe <code>/perfil semana</code> para verlas. Los premios llegan solos.</p>
       <ul class="ordenes texto">
-        <li><b>Cada tarea</b><span>100 monedas.</span></li>
-        <li><b>Las tres</b><span>Otras 100 monedas.</span></li>
-        <li><b>Cuatro semanas completas</b><span>El título «Currante», para tu nombre en el chat.</span></li>
+        <li><b>Cada misión</b><span>100 monedas.</span></li>
+        <li><b>Cuatro misiones</b><span>Completas la semana: otras 100 monedas y una tirada gratis en la <a href="#calvomatica">Calvomática</a>.</span></li>
+        <li><b>Cuatro semanas completas</b><span>El título «Currante».</span></li>
       </ul>
     </div>
   </section>
@@ -393,30 +405,37 @@
   <ul class="fichas">
     <li><b>Regalo de Ivy</b><span>Cada día</span><strong>100 a 250</strong></li>
     <li><b>Encargo del día</b><span>Cada día</span><strong>150</strong></li>
-    <li><b><a href="#encargo-semana">Encargo de la semana</a></b><span>Tres tareas</span><strong>Hasta 400</strong></li>
+    <li><b><a href="#misiones-semana">Misiones de la semana</a></b><span>Cinco cada lunes</span><strong>Hasta 600</strong></li>
     <li><b>Misiones</b><span>Hasta dos al día</span><strong>40 a 80</strong></li>
-    <li><b>Vender a Candela</b><span>Cosechas, caza y mina</span><strong>Unas 300 al día</strong></li>
+    <li><b>Vender a Candela</b><span>Siete pedidos cada día</span><strong>10 a 110</strong></li>
     <li><b><a href="#progresos">Progresos</a></b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
     <li><b><a href="#juegos">Juegos del Calvo</a></b><span>Hasta 120 al día</span><strong>Hasta 40</strong></li>
   </ul>
-  <p><code>/mercado</code> te lleva hasta el puesto de Candela. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> y elige una pestaña:</p>
+  <section class="parte" id="flecha-tiendas">
+    <img src="/img/ayuda-flecha-tienda.webp" alt="La plaza, con el texto «Habla con Casilda», una flecha y la distancia en la parte superior de la pantalla" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>Sigue la flecha</h3>
+      <p>Escribe <code>/mercado</code> y, en la parte superior de la pantalla, una flecha te guiará hasta Candela. Cuando llegues, <span class="solo-java">haz clic en ella</span><span class="solo-bedrock">tócala</span> y elige una pestaña.</p>
+      <p>Para quitar la flecha, repite el comando. También puedes usar <code>/armeria</code> e <code>/inmobiliaria</code>.</p>
+    </div>
+  </section>
   <details class="mas" id="comprar">
     <summary><span><b>Comprar</b><small>Muebles, materiales y caprichos</small></span></summary>
     <ul class="ordenes texto">
-      <li><b>Muebles</b><span>Entre 60 y 90 monedas. La madera cambia cada día.</span></li>
-      <li><b>Obra y jardín</b><span>Hormigón, cuarzo, cristal, faroles, césped o azaleas, por lotes de 50 a 120 monedas.</span></li>
+      <li><b>Muebles</b><span>Entre 75 y 155 monedas. La madera cambia cada día.</span></li>
+      <li><b>Obra y jardín</b><span>Hormigón, cuarzo liso, cristal azul claro, faroles, césped o azaleas, por lotes de 65 a 205 monedas.</span></li>
       <li><b>Caprichos</b><span>Cohetes, silla de montar, cofre de ender, caja de shulker o una cabeza con tu aspecto.</span></li>
     </ul>
-    <p>Los artículos de 200 monedas o más piden un segundo <span class="solo-java">clic</span><span class="solo-bedrock">toque</span> para confirmar.</p>
+    <p>Los artículos de 300 monedas o más piden un segundo <span class="solo-java">clic</span><span class="solo-bedrock">toque</span> para confirmar.</p>
   </details>
   <details class="mas" id="vender">
-    <summary><span><b>Vender</b><small>Candela compra 24 productos, por lotes</small></span></summary>
+    <summary><span><b>Vender</b><small>Siete pedidos distintos cada día</small></span></summary>
     <ul class="ordenes texto">
-      <li><b>Huerto y granja</b><span>32 de trigo, zanahorias o patatas, 24 monedas. 16 huevos, 24 monedas.</span></li>
-      <li><b>Pesca y caza</b><span>8 salmones, 36 monedas. 16 de ternera, 30. 4 perlas de ender, 40.</span></li>
-      <li><b>Mina</b><span>16 lingotes de hierro, 50 monedas. 8 de oro, 40. Un diamante, 60.</span></li>
+      <li><b>Huerto y cocina</b><span>Una pila de 64 de un cultivo, 10 monedas. Dos tartas, 25.</span></li>
+      <li><b>Combate, pesca y mina</b><span>6 varas de blaze, 45 monedas. 2 diamantes, 45. Un cráneo de esqueleto del Wither, 110.</span></li>
+      <li><b>Exploración</b><span>2 llaves de los desafíos, 50 monedas. 4 esponjas, 90. Un corazón del mar, 75.</span></li>
     </ul>
-    <p>Cada día, uno de los productos vale el doble. Puedes ganar unas 300 monedas diarias, y no se aceptan objetos encantados ni con nombre.</p>
+    <p>Puedes entregar cada pedido una vez al día. No se aceptan objetos encantados ni con nombre.</p>
   </details>
   <details class="mas" id="puesto">
     <summary><span><b>Jugadores</b><small>Tu propio puesto, aunque no estés conectado</small></span></summary>
@@ -448,7 +467,7 @@
     <img src="/img/ayuda-armeria.webp" alt="El puesto de la Armería en la plaza, con Casilda detrás del mostrador" width="1120" height="630" loading="lazy">
     <div>
       <h3>La Armería</h3>
-      <p>Escribe <code>/armeria</code> para comprar con tus monedas. Te atiende Casilda, en la plaza.</p>
+      <p>Escribe <code>/armeria</code>, sigue la flecha y habla con Casilda, en la plaza. Se paga con tus monedas.</p>
       <ul class="ordenes texto">
         <li><b>Básico</b><span>Pan, manzanas y equipo sencillo, para empezar.</span></li>
         <li><b>Kits</b><span>Equipos completos de guerrero, arquero o campeón.</span></li>
@@ -517,7 +536,7 @@
   <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un aura, recibes monedas a cambio.</p>
 </article>
 
-<article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos rey creeper jefe oleadas fortaleza corona asalto fin de semana sábado domingo horario tomates récord campeón máquina título semana">
+<article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="torneo viernes minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos rey creeper jefe oleadas fortaleza corona asalto fin de semana sábado domingo horario tomates récord campeón máquina título semana">
   <img class="foto-guia" src="/img/ayuda-juegos.webp" alt="Una calva gigante con cejas y orejas doradas, dentro de un estadio, y varios jugadores encima" width="1400" height="788" loading="lazy">
   <h2>Los Juegos del Calvo</h2>
   <p class="entradilla">Seis partidas cortas en grupo, sin riesgo: tu inventario queda guardado y al terminar vuelves a donde estabas.</p>
@@ -586,6 +605,14 @@
       </ul>
     </div>
   </details>
+  <section class="parte" id="torneo">
+    <img src="/img/ayuda-torneo.webp" alt="En la plaza, la figura de quien ganó el último torneo, con corona y trofeo" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>El torneo de los viernes</h3>
+      <p>A las 21:00, hora peninsular, se juegan tres juegos seguidos y se suman los puntos. Hacen falta tres personas. Apúntate al primero con <b>Participar</b> o con <code>/juegos</code>.</p>
+      <p>Los tres primeros reciben una <b>tirada gratis</b> en la <a href="#calvomatica">Calvomática</a>. La figura de quien gana se queda en la plaza hasta el torneo siguiente.</p>
+    </div>
+  </section>
   <section class="tema" id="asalto-creeper">
     <h3>El asalto del fin de semana</h3>
     <p>Los sábados y los domingos se convoca al Rey Creeper para todo el servidor. Pulsa <b>Participar</b> en el aviso del chat o escribe <code>/juegos</code>, donde también verás cuándo es el siguiente.</p>
@@ -734,6 +761,8 @@
     <dl class="teclas">
       <div><dt><kbd>X</kbd></dt><dd><b>Hablar,</b> mientras la mantienes pulsada</dd></div>
       <div><dt><kbd>C</kbd></dt><dd><b>Mi perfil:</b> lo pendiente y tu colección</dd></div>
+      <div><dt><kbd>F6</kbd></dt><dd><b>Aceptar</b> una petición o una invitación</dd></div>
+      <div><dt><kbd>F8</kbd></dt><dd><b>Rechazar</b> una petición o una invitación</dd></div>
       <div><dt><kbd>M</kbd></dt><dd><b>Mapa</b> de lo que has explorado</dd></div>
       <div><dt><kbd>V</kbd></dt><dd><b>Menú de voz</b> y grupos</dd></div>
       <div><dt><kbd>H</kbd></dt><dd><b>Marcar</b> el lugar donde estás</dd></div>
@@ -913,7 +942,7 @@
     <img src="/img/ayuda-muebles-creativo.webp" alt="Inventario de decoración en modo creativo, con adornos, bancos y muebles" width="524" height="395" loading="lazy">
     <ol class="lista-pasos">
       <li><b>En tu parcela, gratis.</b> En modo creativo, escribe <code>/muebles</code>. Se abre un inventario con todos los muebles, ordenados por maderas, y los adornos.</li>
-      <li><b>En el mercado.</b> Escribe <code>/mercado</code> y elige <b>Comprar</b>. Los muebles de madera cambian cada día.</li>
+      <li><b>En el mercado.</b> Habla con Candela, en el <a href="#monedas">mercado</a>, y elige <b>Comprar</b>. Los muebles de madera cambian cada día.</li>
       <li><b>Con tus manos.</b> Fabrica una mesa de carpintería y crea los tuyos en el mundo salvaje.</li>
     </ol>
   </div>
@@ -1009,7 +1038,7 @@
       <li><button type="button" data-copiar="/parcela info">/parcela info</button><span>De quién es la parcela en la que estás.</span></li>
       <li><button type="button" data-copiar="/amigos">/amigos</button><span>Elige quién puede construir en tus parcelas.</span></li>
       <li><button type="button" data-copiar="/parcela visitar ">/parcela visitar Nombre</button><span>Visita la parcela de otra persona.</span></li>
-      <li><button type="button" data-copiar="/inmobiliaria">/inmobiliaria</button><span>Te lleva al puesto de Amparo, para comprar y vender parcelas.</span></li>
+      <li><button type="button" data-copiar="/inmobiliaria">/inmobiliaria</button><span>Una flecha te guía hasta Amparo, para comprar y vender parcelas.</span></li>
       <li><button type="button" data-copiar="/creativo">/creativo</button><span>Entra o sal del modo creativo.</span></li>
       <li><button type="button" data-copiar="/muebles">/muebles</button><span>Muebles y adornos, en modo creativo.</span></li>
       <li><button type="button" data-copiar="/baul">/baul</button><span>Abre tu baúl personal desde cualquier punto de la ciudad.</span></li>
@@ -1039,9 +1068,10 @@
       <li><button type="button" data-copiar="/pagar ">/pagar Nombre 100</button><span>Envía 100 monedas a otro jugador.</span></li>
       <li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li>
       <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a las estatuas.</span></li>
-      <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>
-      <li><button type="button" data-copiar="/armeria">/armeria</button><span>Te lleva al puesto de Casilda: armas, armaduras, comida y pociones.</span></li>
-      <li><button type="button" data-copiar="/perfil encargos">/perfil encargos</button><span>El encargo de hoy y el de la semana.</span></li>
+      <li><button type="button" data-copiar="/mercado">/mercado</button><span>Una flecha te guía hasta Candela, para comprar y vender.</span></li>
+      <li><button type="button" data-copiar="/armeria">/armeria</button><span>Una flecha te guía hasta Casilda: armas, armaduras, comida y pociones.</span></li>
+      <li><button type="button" data-copiar="/perfil semana">/perfil semana</button><span>Las misiones de la semana.</span></li>
+      <li><button type="button" data-copiar="/concurso">/concurso</button><span>El concurso de construcción: tema, obras y votación.</span></li>
       <li><button type="button" data-copiar="/sebusca">/sebusca</button><span>Las recompensas por vencer a otros jugadores.</span></li>
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abre la Calvomática.</span></li>
       <li><button type="button" data-copiar="/juegos">/juegos</button><span>Los Juegos del Calvo: participa o convoca una partida.</span></li>

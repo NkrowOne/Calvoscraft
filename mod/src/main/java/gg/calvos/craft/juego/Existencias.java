@@ -19,13 +19,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * Cuánto hay de cada cosa en la armería y a qué precio, según lo que se compra y lo que llega. Vive en world/calvoscraft/armeria.json.
+ * Cuánto hay de cada cosa en la armería y a qué precio, según lo que se compra y lo que llega. Vive en world/calvoscraft/armeria.json, con los precios del mercado.
  * Lo básico no se agota y su precio se mueve en un margen de 4 monedas. Lo demás baja si nadie lo compra y sube cuando escasea.
+ * Lo que vende el mercado tampoco se agota: su precio se mueve en {@link #VAIVEN}, según el día y las compras.
  */
 public final class Existencias {
 	/** Lo básico: 2 monedas por debajo o por encima de su precio normal, 4 en total. */
 	static final int MARGEN = 2;
 	static final double BARATO = 0.75, CARO = 1.8;
+	/** Lo que vende el mercado: hasta un 15 % por debajo o por encima de su precio normal. */
+	static final double VAIVEN = 0.15;
 	/** Lo que sube el precio con la estantería vacía. */
 	private static final double ESCASEZ = 0.35;
 	/** Hasta dónde llega lo que se recuerda de las compras: por debajo, nadie lo quiere; por encima, todos. */
@@ -146,8 +149,22 @@ public final class Existencias {
 
 	static int precio(int normal, double interes, double lleno, double hoy) {
 		double p = normal * Mth.clamp(1 + interes + ESCASEZ * (1 - lleno) + 0.06 * hoy, BARATO, CARO);
-		// Redondo a partir de 100: 1.945 se lee mejor que 1.947.
+		return redondo(p);
+	}
+
+	/** Redondo a partir de 100: 1.945 se lee mejor que 1.947. */
+	private static int redondo(double p) {
 		return (int) (p < 100 ? Math.round(p) : Math.round(p / 5) * 5);
+	}
+
+	/** El precio de hoy de algo del mercado. */
+	static int mercado(Ficha f) {
+		double hoy = azar(f, Economia.hoy() + 7919).nextDouble() * 2 - 1;
+		return mercado(f.precio, estado(f).interes, hoy);
+	}
+
+	static int mercado(int normal, double interes, double hoy) {
+		return redondo(normal * Mth.clamp(0.96 + 0.11 * hoy + 0.3 * (interes - DESINTERES), 1 - VAIVEN, 1 + VAIVEN));
 	}
 
 	private static Map<String, Integer> suyo(UUID id) {

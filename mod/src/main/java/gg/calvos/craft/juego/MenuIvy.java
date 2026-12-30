@@ -115,7 +115,7 @@ public final class MenuIvy {
 	private static void apuntar(ServerPlayer j, Economia.Recibo r) {
 		List<String> l = piezas(r.regalo()).stream().map(p -> "&e" + p.cuanto + " " + p.que).toList();
 		String todo = l.size() == 1 ? l.getFirst() : String.join("&f, ", l.subList(0, l.size() - 1)) + " &fy " + l.getLast();
-		ivy(j, r.motivo() + ": " + todo + "&f. " + r.donde() + "Ahora tienes &e" + Parcelas.cuenta(j.getUUID()).monedas + " monedas&f.");
+		ivy(j, r.motivo() + ": " + todo + "&f. " + r.donde() + "Ahora tienes &e" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas&f.");
 	}
 
 	private static final class Botones extends Botonera {
@@ -171,7 +171,7 @@ public final class MenuIvy {
 			if (!this.dibujado) {
 				this.getContainer().setItem(4, icono(Items.CHEST, (this.recibo.extra() ? "&6&l" : "&f&l") + this.recibo.titulo()));
 				this.getContainer().setItem(39, icono(Items.CLOCK, "&a" + this.recibo.pie()));
-				this.getContainer().setItem(41, icono(Items.GOLD_BLOCK, "&fTienes &e" + Parcelas.cuenta(this.jugador.getUUID()).monedas + " monedas"));
+				this.getContainer().setItem(41, icono(Items.GOLD_BLOCK, "&fTienes &e" + Texto.numero(Parcelas.cuenta(this.jugador.getUUID()).monedas) + " monedas"));
 			}
 			this.boton(46, 7, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.irse(MenuIvy::abrir), 26, 109, 126, 14);
 		}
@@ -198,7 +198,7 @@ public final class MenuIvy {
 			this.boton(
 				27, 3, 2,
 				icono(
-					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que() + (this.tactil ? cobrado ? " &a✔" : " &e(" + Encargos.llevo(j) + "/" + e.cuanto() + ")" : ""), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
+					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que(), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
 					cobrado ? "&aCompletado" : "&7Progreso: &f" + Encargos.llevo(j) + "&7 de &f" + e.cuanto() + e.unidad()
 				),
 				x -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j)), 5, 77, 53, 31
@@ -260,7 +260,7 @@ public final class MenuIvy {
 		private static String[] premios(Economia.Regalo r) {
 			List<String> l = new ArrayList<>();
 			l.add(Economia.resumen(r));
-			r.objetos().forEach(i -> l.add("&f" + i.getCount() + " × " + NOMBRES.getOrDefault(i.getItem(), "?")));
+			r.objetos().forEach(i -> l.add("&f" + i.getCount() + " " + NOMBRES.getOrDefault(i.getItem(), "?")));
 			return l.toArray(String[]::new);
 		}
 	}

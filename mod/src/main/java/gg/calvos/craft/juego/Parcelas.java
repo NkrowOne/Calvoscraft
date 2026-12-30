@@ -76,16 +76,21 @@ public final class Parcelas {
 		public int encargoBase;
 		public boolean encargoAvisado;
 		public boolean encargoCobrado;
-		/** El encargo de la semana: de qué lunes es, por dónde iba cada cuenta al empezar, un bit por tarea cobrada y las semanas completas (ver Semana). */
+		/** Las misiones semanales: de qué lunes son, por dónde iba cada cuenta al empezar, un bit por misión cobrada, lo aportado a la del servidor y las semanas completas (ver Semana). */
 		public long semana;
 		public int[] semanaBase = new int[Semana.TAREAS];
 		public int semanaHechas;
+		public int semanaAporte;
 		public int semanas;
+		/** El último concurso de construcción del que conoce el tema (ver Concurso). */
+		long concurso;
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
 		public Map<String, Integer> hechos = new TreeMap<>();
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
 		public int vendido;
 		public long diaVenta;
+		/** Los pedidos de Candela que ha entregado ese día. */
+		public List<String> entregados = new ArrayList<>();
 		/** Segundos de vuelo comprados cuando el vuelo se vendía. Se devuelven en monedas al arrancar. */
 		public int vuelo;
 		/** Lo cobrado en el mercado mientras no estaba, para contárselo al volver. */
@@ -155,6 +160,8 @@ public final class Parcelas {
 		Monumento.Estado monumento = new Monumento.Estado();
 		Map<String, Monumento.Estado> obras = new TreeMap<>();
 		Marcador.Estado juegos = new Marcador.Estado();
+		Semana.Comun comun = new Semana.Comun();
+		Concurso.Estado concurso = new Concurso.Estado();
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
 	}
@@ -451,6 +458,18 @@ public final class Parcelas {
 
 	static Marcador.Estado juegos() {
 		return datos.juegos;
+	}
+
+	static Concurso.Estado concurso() {
+		return datos.concurso;
+	}
+
+	static Semana.Comun comun() {
+		return datos.comun;
+	}
+
+	static List<UUID> cuentas() {
+		return List.copyOf(datos.cuentas.keySet());
 	}
 
 	/** Monedas para varios a la vez, guardando una sola vez. */
