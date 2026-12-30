@@ -118,6 +118,11 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Asalto del fin de semana**: los sábados y los domingos, a las 12:00, a las 18:00 y a las 22:00 (hora peninsular), se convoca al Rey Creeper para todos los conectados, con un aviso diez minutos antes. La primera victoria de cada fin de semana da 200 monedas y una tirada gratis en la Calvomática, aparte del máximo diario. Las horas y el premio están al principio de `Asalto.java`. Para probarlo sin esperar al sábado, arrancar el servidor con `-Dcalvoscraft.asalto=5` (minutos que faltan).
 - Los administradores los activan y desactivan en `/admin` → Servidor, o con `/juegos activar` y `/juegos desactivar`. `/juegos terminar` corta la partida en curso.
 
+**Globo de carga (`/globo`)**
+- Con alguien conectado, cada 45 minutos aterriza un globo en el mundo salvaje, a entre 170 y 400 bloques de la muralla, y se avisa en el chat. `/globo` pone en la línea de arriba la flecha y la distancia. Lo guardan tres saqueadores y un vindicador: el cofre no se abre hasta vencerlos. Quien lo abre primero cobra 50 monedas, dentro del máximo diario de los juegos. Despega 2 minutos después de abrirse, o a los 25 si nadie lo abre.
+- Solo aterriza en un llano seco, sin construcciones ni árboles altos y donde apenas ha estado nadie. No quita ningún bloque: solo hierba y flores, que quedan apuntadas en `world/calvoscraft/globo.json` y se reponen al irse o en el arranque siguiente. Mientras está, nadie puede romper ni colocar nada junto a él.
+- Para probarlo sin esperar, arrancar el servidor con `-Dcalvoscraft.globo=1` (minutos hasta el primero).
+
 **Monedas**
 - Se ganan con el regalo de Ivy, el encargo del día, el de la semana, las misiones de los vecinos, los logros de Minecraft (20, 50 o 150) y las ventas a Candela. Las calvas de otros jugadores no dan monedas.
 - **Encargo de la semana** (`Semana.java`): cada lunes un vecino distinto propone tres tareas (once semanas diferentes, que después se repiten). Cada una paga 100 monedas y completar las tres añade otras 100: 400 en total. Se cobran solas, con aviso en el chat, y se ven en `/perfil encargos`, junto al encargo del día. Con cuatro semanas completas se consigue el título «Currante». Para probar otras semanas, `-Dcalvoscraft.semana=N` adelanta N.
@@ -208,6 +213,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Parcelas, protección, precios, premios y rachas | `mod/.../juego/Parcelas.java`, `Proteccion.java`, `Comandos.java`, `Economia.java`, `Premios.java` y `Calvomatica.java` |
 | Regalo diario, encargo y su recibo | `mod/.../juego/Economia.java`, `Encargos.java`, `MenuIvy.java` y `herramientas/generar_menu_ivy.py` |
 | Encargo de la semana | `mod/.../juego/Semana.java`; se ve en `MenuPerfil.java` |
+| Globo de carga | `mod/.../juego/Carga.java`; el dibujo, `herramientas/generar_globo_carga.py`; el botín, `loot_table/globo_carga.json`, dentro del paquete de datos `servidor` |
 | «Se busca» | `mod/.../juego/SeBusca.java` y `MenuSeBusca.java`; el dibujo, `herramientas/generar_menu_se_busca.py` |
 | Misiones: textos, tareas y premios | `mod/src/main/resources/calvoscraft/misiones.json`; las reglas, en `mod/.../juego/Misiones.java`; los sitios que se pueden visitar o mirar, en `mod/.../ciudad/Lugares.java` |
 | El menú de una misión, su recibo y la libreta | `herramientas/generar_menu_misiones.py` los dibuja y `mod/.../juego/MenuMisiones.java` les da vida |

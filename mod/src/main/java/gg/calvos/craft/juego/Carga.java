@@ -37,6 +37,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -257,37 +258,39 @@ public final class Carga {
 				}
 			}
 		}
-		for (int i = 0; i < 16; i++) {
-			int x = c.getMinBlockX() + (i % 4) * 4 + 2, z = c.getMinBlockZ() + (i / 4) * 4 + 2;
-			BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-			if (p.getY() >= nivel.getSeaLevel() && llano(nivel, p) && despejado(nivel, p)) {
+		for (int i = 0; i < 64; i++) {
+			int x = c.getMinBlockX() + (i % 8) * 2, z = c.getMinBlockZ() + (i / 8) * 2;
+			BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+			if (p.getY() >= nivel.getSeaLevel() && llano(nivel, p) && dibujo.keySet().stream().allMatch(d -> libre(nivel, p.offset(d)))) {
 				return p;
 			}
 		}
 		return null;
 	}
 
+	/** Suelo firme bajo la cesta, con un escalón como mucho, y ninguna copa de árbol donde va la tela. */
 	private static boolean llano(ServerLevel nivel, BlockPos p) {
-		for (BlockPos b : BlockPos.betweenClosed(p.offset(-CESTA, -1, -CESTA), p.offset(CESTA, -1, CESTA))) {
-			BlockState suelo = nivel.getBlockState(b);
-			if (!suelo.getFluidState().isEmpty() || !suelo.isFaceSturdy(nivel, b, Direction.UP)) {
-				return false;
+		for (int x = -TELA; x <= TELA; x++) {
+			for (int z = -TELA; z <= TELA; z++) {
+				int lado = Math.max(Math.abs(x), Math.abs(z)), alto = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX() + x, p.getZ() + z) - p.getY();
+				if (alto > (lado < CESTA ? 0 : lado == CESTA ? 1 : BOCA)) {
+					return false;
+				}
+				if (lado < CESTA) {
+					BlockPos suelo = p.offset(x, alto - 1, z);
+					BlockState b = nivel.getBlockState(suelo);
+					if (alto < -1 || !b.getFluidState().isEmpty() || b.is(BlockTags.LEAVES) || !b.isFaceSturdy(nivel, suelo, Direction.UP)) {
+						return false;
+					}
+				}
 			}
 		}
 		return true;
 	}
 
-	private static boolean despejado(ServerLevel nivel, BlockPos p) {
-		for (int y = 0; y <= ALTO; y++) {
-			int lado = y < BOCA ? CESTA : TELA;
-			for (BlockPos b : BlockPos.betweenClosed(p.offset(-lado, y, -lado), p.offset(lado, y, lado))) {
-				BlockState hay = nivel.getBlockState(b);
-				if (!hay.isAir() && !(hay.canBeReplaced() && hay.getFluidState().isEmpty())) {
-					return false;
-				}
-			}
-		}
-		return true;
+	private static boolean libre(ServerLevel nivel, BlockPos b) {
+		BlockState hay = nivel.getBlockState(b);
+		return hay.isAir() || hay.canBeReplaced() && hay.getFluidState().isEmpty();
 	}
 
 	// --- Llega y se va ------------------------------------------------------------------------------------
