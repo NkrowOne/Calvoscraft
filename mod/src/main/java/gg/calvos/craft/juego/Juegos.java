@@ -8,6 +8,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Noria;
+import gg.calvos.craft.ciudad.Utileria;
 import gg.calvos.craft.juego.Partida.Jugador;
 import gg.calvos.craft.juego.Partida.Tipo;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -564,6 +566,7 @@ public final class Juegos {
 	// --- El reloj -------------------------------------------------------------------------------------
 
 	public static void tick(MinecraftServer servidor) {
+		Utileria.tick(servidor.getLevel(MUNDO));
 		Marcador.tick(servidor);
 		if (servidor.getTickCount() % 20 == 0) {
 			perdidos(servidor);
@@ -647,6 +650,9 @@ public final class Juegos {
 		var caja = new BoundingBox(x, esquina.getY(), esquina.getZ(), Math.min(fin, x + LONCHA) - 1, esquina.getY() + que.getSize().getY(), esquina.getZ() + que.getSize().getZ());
 		que.placeInWorld(partida.nivel, esquina, esquina, new StructurePlaceSettings().setKnownShape(true).setBoundingBox(caja), partida.nivel.getRandom(), Block.UPDATE_CLIENTS);
 		colocado = x + LONCHA >= fin;
+		if (colocado) {
+			Utileria.reponer(partida.cx);
+		}
 	}
 
 	private static void esperar(MinecraftServer servidor) {
@@ -954,6 +960,7 @@ public final class Juegos {
 
 	/** Antes que las de la ciudad: aquí un golpe solo empuja. */
 	public static void registrar() {
+		ServerLifecycleEvents.SERVER_STARTED.register(s -> Partida.utileria(s.getLevel(MUNDO)));
 		AttackEntityCallback.EVENT.register((j, nivel, mano, e, golpe) -> {
 			if (nivel.isClientSide() || nivel.dimension() != MUNDO || Proteccion.libre(j)) {
 				return InteractionResult.PASS;

@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Utileria;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -77,9 +78,9 @@ abstract class Partida {
 			this.crear = crear;
 		}
 
-		/** En qué hueco del mundo está. El 3 no se usa: allí queda el escenario anterior del jefe. */
+		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. El 1, el 3 y el 6 ya no se usan. */
 		int sitio() {
-			return this == CREEPER ? 6 : this.ordinal();
+			return this == CREEPER ? 7 : this == MENU ? 8 : this.ordinal();
 		}
 
 		/** Como se escribe en la orden. */
@@ -161,6 +162,14 @@ abstract class Partida {
 		this.suelo = ALTURA + this.datos.get("suelo").getAsInt();
 		this.grada = ALTURA + this.datos.get("grada").getAsInt();
 		this.azar = nivel.getRandom();
+	}
+
+	/** Lo esculpido de todos los escenarios, al arrancar el servidor. */
+	static void utileria(ServerLevel nivel) {
+		Utileria.olvidar();
+		for (Tipo q : Tipo.values()) {
+			Utileria.preparar(nivel, ESCENARIOS.getAsJsonObject(q.escenario), q.sitio() * ENTRE, ALTURA);
+		}
 	}
 
 	BlockPos esquina() {
