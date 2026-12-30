@@ -5,9 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 
 /**
  * Las mazmorras de Roguelike Dungeons: lejos de la ciudad y con sus tesoros en español.
@@ -90,20 +88,6 @@ public final class Mazmorras {
 			z = Math.min(z + NORTE, -1);
 		}
 		return Plano.radio(x, z) > Plano.MEZCLA + ALCANCE;
-	}
-
-	/** Si esa zona y sus vecinas, hasta esa distancia, ya se pueden leer sin esperar. */
-	public static boolean lista(Level nivel, int x, int z, int lejos) {
-		if (nivel instanceof ServerLevel servidor) {
-			for (int i = -lejos; i <= lejos; i++) {
-				for (int k = -lejos; k <= lejos; k++) {
-					if (servidor.getChunkSource().getChunkNow(x + i, z + k) == null) {
-						return false;
-					}
-				}
-			}
-		}
-		return true;
 	}
 
 	/** Construye en orden hasta agotar el tiempo. Devuelve si queda algo para el tick siguiente. */
