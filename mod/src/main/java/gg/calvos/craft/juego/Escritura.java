@@ -46,6 +46,7 @@ public final class Escritura {
 		parte("amigos", "añadir", "crear", "poner", "nuevo", "nueva", "agregar", "invitar", "meter", "guardar", "add");
 		parte("amigos", "quitar", "eliminar", "borrar", "echar", "expulsar", "sacar", "delete", "remove");
 		parte("amigos", "", "lista", "ver", "list");
+		parte("amigos", "mapa", "minimapa", "ocultar", "ocultarme", "esconder", "mostrar", "mostrarme");
 		parte("correo", "enviar", "mandar", "escribir", "crear", "poner", "nuevo", "nueva", "anadir", "send");
 		parte("correo", "leer", "ver", "abrir", "read");
 		parte("correo", "borrar", "eliminar", "quitar", "delete", "remove");

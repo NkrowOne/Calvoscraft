@@ -119,6 +119,8 @@ public final class Parcelas {
 		public int presentaciones;
 		/** Si ha ampliado el baúl (ver Baul). */
 		public boolean baul;
+		/** Ha pedido no salir en el mapa de sus amigos. */
+		public boolean ocultoEnMapa;
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;
@@ -395,6 +397,12 @@ public final class Parcelas {
 		estaba |= datos.cuentas.containsKey(dueno) && datos.cuentas.get(dueno).amigos.remove(amigo);
 		guardar();
 		return estaba;
+	}
+
+	static Set<UUID> idsDeAmigos(UUID dueno) {
+		Set<UUID> ids = new HashSet<>(cuenta(dueno).amigos);
+		de(dueno).forEach(p -> ids.addAll(titulo(p.id()).amigos));
+		return ids;
 	}
 
 	public static List<String> amigos(UUID dueno) {

@@ -28,6 +28,7 @@
     "XaeroDimensionMixin",
     "XaeroMapaMixin",
     "XaeroPerfilMixin",
+    "XaeroViajeMixin",
     "XaeroTeclaMixin",
     "ClientLanguageMixin",
     "GuiGraphicsExtractorAccessor",

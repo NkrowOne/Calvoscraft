@@ -216,6 +216,7 @@ public final class Comandos {
 				.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
 				.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))))
 				.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, false)))))
+				.then(literal("mapa").executes(c -> con(c, (j, x) -> enElMapa(j))))
 		);
 		d.register(
 			literal("ampliacion").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -517,15 +518,26 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso("&eTú ya tienes permiso para construir."));
 		} else if (poner) {
 			Parcelas.ponerAmigo(j.getUUID(), id);
-			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo."));
+			boolean mapa = Amigos.mutuos(j.getUUID(), id);
+			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo." + (mapa && Amigos.conMapa(j) ? " &fSi está en línea, lo verás en el minimapa." : "")));
 			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (otro != null) {
 				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te ha dado permiso para construir en sus parcelas y en sus bases."));
+				if (Amigos.conMapa(otro)) {
+					otro.sendSystemMessage(mapa ? Texto.aviso("&fAhora podéis veros en el minimapa.")
+						: Texto.aviso("&fAñádelo tú también y os veréis en el minimapa. ").append(Texto.boton("&e[Añadir]", "/amigos añadir " + j.getGameProfile().name(), "&7También podrá construir contigo")));
+				}
 			}
 		} else {
 			boolean estaba = Parcelas.quitarAmigo(j.getUUID(), id);
 			j.sendSystemMessage(Texto.aviso(estaba ? "&e" + nombre + " ya no puede construir contigo." : "&c" + nombre + " no estaba en tu lista."));
 		}
+	}
+
+	private static void enElMapa(ServerPlayer j) {
+		boolean oculto = !Amigos.oculto(j);
+		Amigos.ocultar(j, oculto);
+		j.sendSystemMessage(Texto.aviso(oculto ? "&eTus amigos ya no te ven en el mapa, ni tú a ellos. &fPara volver a aparecer, escribe &e/amigos mapa" : "&aTus amigos vuelven a verte en el mapa, y tú a ellos."));
 	}
 
 	private static void dejar(ServerPlayer j, Plano.Parcela p, boolean seguro) {
