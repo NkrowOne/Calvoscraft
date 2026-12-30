@@ -23,6 +23,6 @@ abstract class AbstractWaypointRenderProviderMixin {
 		at = @At(value = "INVOKE", target = "Ljava/util/List;stream()Ljava/util/stream/Stream;"), require = 0
 	)
 	private Stream<Waypoint> calvoscraft$muertesDeCerca(List<Waypoint> marcas, MinimapElementRenderLocation sitio, AbstractWaypointRenderContext contexto) {
-		return marcas.stream().filter(marca -> !UltimaMuerte.lejos(marca, contexto.dimCoordinateScale));
+		return marcas.stream().filter(marca -> !UltimaMuerte.lejos(marca, contexto.dimCoordinateScale, sitio == MinimapElementRenderLocation.IN_WORLD));
 	}
 }
