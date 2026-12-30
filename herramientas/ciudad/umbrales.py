@@ -1,7 +1,7 @@
 # Fragmento de ciudad.py: los únicos escalones de la ciudad.
 #
 # Las calles van llanas y las parcelas conservan su altura. En cada entrada, una grada blanca de lado a lado salva la diferencia, siempre
-# entre el seto y el bordillo: la calle no se toca. Lo mismo en la plaza del Gran Cerezo y en las puertas de la muralla.
+# entre el seto y el bordillo: la calle no se toca. Lo mismo en las puertas de la muralla.
 GRADA = "smooth_quartz"
 
 

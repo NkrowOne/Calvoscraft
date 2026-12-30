@@ -5,6 +5,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
+import gg.calvos.craft.ciudad.Monolitos;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -432,6 +433,13 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			Monolitos.Monolito monolito = Monolitos.de(e);
+			if (monolito != null) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					MenuMonolitos.abrir(sp, monolito);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Campeon.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
 					MenuJuegos.abrir(sp);
@@ -468,7 +476,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null)) {
+			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null || Monolitos.de(e) != null)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
 			}

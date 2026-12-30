@@ -36,12 +36,12 @@ for n_t, (z0, z1) in enumerate(TRAMOS):
         col = lambda d: d if sg > 0 else -1 - d  # d = distancia al eje, desde 5
         for v in range(32):
             z, medio = z0 + v, 13 <= v <= 18
-            # Acequia de un bloque entre dos bordillos, cortada en el centro para poder cruzar.
+            # Una acequia ancha entre dos bordillos, pegada al paseo y cortada en el centro para poder cruzar.
             if 2 <= v <= 29 and not medio:
                 punta = v in (2, 12, 19, 29)
-                for d in (6, 7, 8):
-                    if d == 7 and not punta:
-                        L.pon(col(d), y - 1, z, "sea_lantern" if v % 4 == 0 else "light_blue_concrete")
+                for d in (5, 6, 7, 8):
+                    if d in (6, 7) and not punta:
+                        L.pon(col(d), y - 1, z, "sea_lantern" if v % 4 == 0 and d == 6 else "light_blue_concrete")
                         pinta(col(d), z, y, "water")
                     else:
                         pinta(col(d), z, y, "smooth_quartz")
@@ -52,7 +52,6 @@ for n_t, (z0, z1) in enumerate(TRAMOS):
             if v in (0, 31):
                 continue
             if not medio:
-                pinta(col(9), z, y, "smooth_stone")
                 for d in (10, 11, 12):
                     if d == 11 and v in (5, 10, 21, 26):
                         continue
@@ -431,10 +430,12 @@ for i in range(-1, 17):
         x, z = sx0 + i, sz0 + k
         if z < pz0:
             continue
-        if i in (-1, 16) or k in (-1, 16):
+        if k == 16:  # la fila de delante es el paseo: el cerco se queda antes, sin pisarlo
+            continue
+        if i in (-1, 16) or k in (-1, 15):
             pinta(x, z, PN, "smooth_quartz")
-            if k != 16 or not 5 <= i <= 10:
-                if (i in (-1, 16) and k % 4 == 0) or (k in (-1, 16) and i % 4 == 0):
+            if k != 15 or not 5 <= i <= 10:
+                if (i in (-1, 16) and k % 4 == 0) or (k in (-1, 15) and i % 4 == 0):
                     L.pon(x, PN + 1, z, "stone_brick_wall")
                     L.pon(x, PN + 2, z, "lantern[hanging=false]") if (i + k) % 8 == 0 else None
                 else:

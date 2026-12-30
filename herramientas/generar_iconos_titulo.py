@@ -614,6 +614,15 @@ def tumba():
     return m
 
 
+@icono
+def monolitos():
+    """El de la plaza, con su cristal dorado."""
+    m = Mini(50, 24, 14)
+    for q in ("cuerpo", "centro"):
+        m.f.modelo(f"monolito/{q}", np.array((-8.0, (-8 if q == "cuerpo" else -7), -8)))
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"

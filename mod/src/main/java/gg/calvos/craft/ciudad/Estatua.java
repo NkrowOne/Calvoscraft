@@ -314,7 +314,11 @@ public final class Estatua {
 	private void asentar(ServerLevel nivel) {
 		int cuantas = Recompensas.primeros(this.obra).size() - 1;
 		for (int i = 0; i < cuantas; i++) {
-			asentar(nivel, BlockPos.containing(this.x + PEANAS[i][0], this.y, this.z + PEANAS[i][1] * this.frente));
+			BlockPos p = BlockPos.containing(this.x + PEANAS[i][0], this.y, this.z + PEANAS[i][1] * this.frente);
+			asentar(nivel, p);
+			if (nivel.getBlockState(p.above()).is(bloque)) { // La de antes, si la obra ha bajado un bloque.
+				nivel.setBlock(p.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			}
 		}
 	}
 

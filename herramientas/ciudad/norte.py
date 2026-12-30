@@ -70,7 +70,7 @@ for _, x0, z0, lado, g in NUEVAS:
 NIVEL_PARQUE = {}
 for n_p, (i, j, largo) in PARQUES_N.items():
     NIVEL_PARQUE[n_p] = P
-PN = allanar(*PLAZA_N, P + 1)  # un bloque más alta que las calles: ahí está la Gran Calva
+PN = allanar(*PLAZA_N, P)  # a la altura de las calles, como todo lo demás
 RECINTOS += NUEVAS
 
 SUELO = np.where(nuevo, np.round(H).astype(int), SUELO)

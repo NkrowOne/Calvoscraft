@@ -12,7 +12,7 @@ for z in range(Z_CALLE + 1, -126):
 # --- Plazas de las esculturas ---------------------------------------------------------------------------------------------------
 # Dos, a los lados del lago del sur, delante de «Calvos.gg»; la tercera, en un jardín del Barrio Sur. Las tres miran al norte.
 # En cada una cabe una obra de 12 x 12 y 18 de alto, con cuatro peanas. Hasta que se haga, son una plaza llana sin nada encima, con la corona de la ciudad en el suelo, del derecho para quien llega de la plaza.
-ESCULTURAS = [(36, 67, 74), (-36, 67, 74), (-80, 201, 73)]  # centro y altura del suelo
+ESCULTURAS = [(36, 67, 74), (-36, 67, 74), (-80, 201, P)]  # centro y altura del suelo
 JARDIN = ESCULTURAS[2]
 # El jardín ocupa el prado que había detrás de la parcela 60: fuera la valla, la paja y los animales.
 for x in range(JARDIN[0] - 15, JARDIN[0] + 15):

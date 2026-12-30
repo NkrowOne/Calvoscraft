@@ -127,6 +127,7 @@ public final class Vida {
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
 		texto(nivel, mx - 4, my + 17.2, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
 		Esculpidas.preparar(nivel, maquina, Boceto.DATOS.getAsJsonObject("ivy"), Boceto.DATOS.getAsJsonObject("descartada"));
+		Monolitos.preparar(nivel);
 		Estatua.prepararTodas(nivel);
 		Campeon.preparar(nivel);
 		Laureada.preparar(nivel);
@@ -333,6 +334,7 @@ public final class Vida {
 					p.entidad.needsSync = true;
 				}
 			}
+			Monolitos.girar(t);
 			if (deBedrock.viva()) {
 				((FigurasBedrock.Ancla) deBedrock.entidad).con("fase", fase(t / CICLO));
 			}

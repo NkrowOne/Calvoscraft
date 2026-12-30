@@ -36,7 +36,7 @@ GUIAS = [
     _anillo(42.6),  # 0, Paco: ronda de la plaza
     [(29.5, 75, 48.5), (35.5, 75, 48.5), (35.5, 75, 55.5), (29.5, 75, 55.5)],  # 1, Anselmo: delante de la obra del kraken, sin entrar en su sitio
     [(147, 75, 1.5), (162, 75, 1.5), (162, 75, 3.5), (147, 75, 3.5)],  # 2, Lucía: la orilla del lago del este
-    _corro(-0.5, 76, -281, 13.5),  # 3, Remedios: alrededor del Gran Cerezo
+    _corro(-0.5, 75, -281, 13.5),  # 3, Remedios: alrededor del Gran Cerezo
     [(63, 75, -53), (63, 75, -12), (69, 75, -12), (69, 75, -53)],  # 4, Iker: la calle del gimnasio
     [(186, 75, -21.5), (212, 75, -21.5), (212, 75, -19.5), (186, 75, -19.5)],  # 5, Berto: a la entrada del laberinto
     [(-63, 75, -53), (-63, 75, -12), (-69, 75, -12), (-69, 75, -53)],  # 6: la calle de la peluquería

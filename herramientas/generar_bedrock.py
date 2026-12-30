@@ -26,6 +26,7 @@ import esculpir_juegos
 import generar_tarjetas
 import ver_bedrock
 from generar_ivy import cara as cara_ivy
+from plano_ciudad import BARRIOS
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources/assets/calvoscraft"
@@ -765,6 +766,8 @@ def obras():
     modelos += [("calvomatica/base", 4), ("calvomatica/tapa", 4), ("calvomatica/cristal", 4), ("glorieta/arcos", 4), ("glorieta/cristal", 4), ("glorieta/suelo", 14 / 3)]
     # El monumento del parque de las Artes.
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
+    # Los monolitos (ver Monolitos.java).
+    modelos += [(f"monolito/{q}", 2) for q in ("cuerpo", *BARRIOS)]
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3)]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     lista, pesos = [("nada", "nada", "nada")], 0
@@ -803,12 +806,14 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     guardar(BEDROCK / "models/entity/obra.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
     cual = P("cual")
+    # Los cristales de los monolitos dan vueltas: una cada 21 segundos, como en Java.
+    vueltas = [i for i, (n, *_) in enumerate(lista) if n.startswith("monolito_") and n != "monolito_cuerpo"]
     vidrio = [n.endswith("_cristal") and not n.startswith("entrada") for n, *_ in lista]
     entidad("obra", list(dict.fromkeys(f for _, f, _ in lista)), list(dict.fromkeys(d for *_, d in lista)), {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}, "materials": {"Array.telas": [f"Material.{'vidrio' if v else 'default'}" for v in vidrio]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
         materiales={"default": "entity_alphatest", "vidrio": "entity_alphablend"},
-        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
+        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, f"{cual} >= {vueltas[0]} && {cual} <= {vueltas[-1]} ? q.life_time * 17 : {P('giro')}", 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
         scripts={"initialize": ["v.tapa = 0;"], "pre_animation": [f"v.tapa = math.lerp(v.tapa, {P('abierto')} ? -75 : 0, math.min(1, q.delta_time * 9));"], "animate": ["postura"]})
     print(len(lista) - 1, "obras,", pesos, "caras")
     return {"obras": ["nada", *(m for m, _ in modelos)]}

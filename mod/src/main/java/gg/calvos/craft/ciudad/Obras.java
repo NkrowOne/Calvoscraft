@@ -254,6 +254,11 @@ public final class Obras {
 		return BARRIOS.values().stream().anyMatch(b -> b.rehace(x, z));
 	}
 
+	/** Si queda algo por hacer: hasta entonces el servidor no se detiene, aunque no haya nadie. */
+	public static boolean enMarcha() {
+		return !SIN_VER.isEmpty() || !SIN_COMPARAR.isEmpty() || !PENDIENTES.isEmpty() || repaso && !BARRIOS.isEmpty();
+	}
+
 	/** Pide el terreno que falta, unos pocos chunks a la vez, sin parar el juego mientras se genera. */
 	private static void generar(ServerLevel nivel) {
 		SIN_VER.removeIf(c -> cargado(nivel, c, 0));
