@@ -124,6 +124,7 @@ v("choque", [k(0, en(3.9, 0.95, 0.5), (0, 0, 5), 68, en(0, 1.4, -0.05)), k(D + C
 v("mazo", m=1.15)
 # El Rey Creeper: la torre del fondo es otra cara de creeper, y sus ojos quedan a los lados de la cabeza del rey.
 P.PLANOS["_rey"] = {**P.PLANOS["rey"], **P.rey(30, {"jefe_don": 30, "jefe_rey": -2, "jefe_alo": 36, "jefe_cal": -35, "jefe_bil": -104, **P.REY(4)}, P.jf(-0.35, 5.0, 1.5))}
+P.PLANOS["_rey"]["ordenes"] = P.PLANOS["rey"]["ordenes"]  # las de preparar el rodaje (hora, tiempo y limpieza) van con todas
 v("_rey", [k(0, P.jf(-0.4, 0.45, 9.0), None, 62, P.jf(-0.35, 4.2, 0)), k(T, P.jf(-0.4, 0.45, 8.4), None, 61, P.jf(-0.35, 4.2, 0)), k(1.5 * T, P.jf(-0.4, 0.55, 8.0), None, 60, P.jf(-0.35, 4.3, 0)), k(2 * T + COLA, P.jf(-0.4, 0.8, 7.5), None, 57, P.jf(-0.3, 4.3, 0))])
 V["v_rey"] = V.pop("v__rey")
 v("primera", m=1.2, escala=2.8125, dura=round(2 * T + COLA, 4))  # en el montaje ocupa dos tiempos
