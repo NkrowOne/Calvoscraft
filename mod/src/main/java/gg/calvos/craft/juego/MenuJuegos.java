@@ -45,7 +45,7 @@ final class MenuJuegos {
 		} else if (Marcador.apagado()) {
 			ahora = "&fLos juegos están desactivados por ahora.";
 		} else if (p == null) {
-			ahora = "&fPartidas cortas en grupo, cada media hora o cuando tú quieras. Tu inventario queda guardado.";
+			ahora = "&fPartidas cortas en grupo, cada media hora o cuando tú quieras. Tu inventario queda guardado.\n" + Asalto.anuncio(j);
 			for (Tipo k : Tipo.values()) {
 				botones.add(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), "&a" + k.nombre, "&f" + k.reglas + (k.conMarca() ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), MEDIO, orden("/juegos convocar " + k.clave())));
 			}
