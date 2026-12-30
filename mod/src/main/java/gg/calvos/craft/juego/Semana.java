@@ -266,7 +266,7 @@ public final class Semana {
 		Misiones.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, todas ? 1 : 1.3F);
 		var ver = Texto.boton("&a[Ver]", "/perfil encargos", "&7Lo que queda de esta semana");
 		if (!todas) {
-			j.sendSystemMessage(Texto.aviso("&aEncargo de la semana: &f" + tarea(i).cual.que() + ", hecho. &e+" + paga + " monedas ").append(ver));
+			j.sendSystemMessage(Texto.aviso("&aTarea de la semana completada: &f" + tarea(i).cual.que() + ". &e+" + paga + " monedas ").append(ver));
 			return;
 		}
 		int van = Parcelas.cuenta(id).semanas;
