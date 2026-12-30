@@ -26,7 +26,7 @@ public record Modpack() implements CustomPacketPayload {
 	}
 
 	public static Estado de(ServerPlayer j) {
-		if (j.getUUID().getMostSignificantBits() == 0) {
+		if (Bedrock.es(j)) {
 			// Bedrock: ahí no hay mods que valgan.
 			return Estado.NO_PUEDE;
 		}
