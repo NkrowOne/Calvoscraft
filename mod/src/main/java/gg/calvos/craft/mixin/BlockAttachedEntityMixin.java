@@ -21,7 +21,7 @@ abstract class BlockAttachedEntityMixin {
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$protegido(ServerLevel nivel, DamageSource fuente, float dano, CallbackInfoReturnable<Boolean> cir) {
 		Entity yo = (Entity) (Object) this;
-		if (Proteccion.ciudad(yo) && !(fuente.getEntity() instanceof Player j && Proteccion.puede(j, nivel, yo.getBlockX(), yo.getBlockZ()))) {
+		if (Proteccion.ciudad(yo) && !(fuente.getEntity() instanceof Player j && Proteccion.puedeGolpear(j, yo))) {
 			cir.setReturnValue(false);
 		}
 	}

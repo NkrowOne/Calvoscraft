@@ -33,6 +33,7 @@ import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Input;
 import net.minecraft.server.dialog.action.Action;
+import net.minecraft.server.dialog.action.CustomAll;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
@@ -78,6 +79,7 @@ public final class Formularios {
 	};
 	/** El dibujo del botón según la orden que manda. */
 	private static final Map<String, String> POR_ORDEN = new LinkedHashMap<>();
+	private static final Map<String, String> POR_AVISO = Map.of("ivy", "calvoscraft/ivy", "amigo", "ui/icon_multiplayer", "baul", "blocks/chest_front");
 	private static final Map<String, String> IMAGENES = new HashMap<>();
 	private static final Map<String, String> NOMBRES = new HashMap<>();
 	/** El menú que tiene abierto cada uno: una respuesta a otro anterior ya no vale. */
@@ -366,6 +368,9 @@ public final class Formularios {
 	}
 
 	private static String dibujo(ActionButton b) {
+		if (b.action().orElse(null) instanceof CustomAll a) {
+			return POR_AVISO.get(a.id().getPath());
+		}
 		if (!b.button().label().getString().equals("Volver") && b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.RunCommand c) {
 			String orden = c.command().startsWith("/") ? c.command().substring(1) : c.command();
 			return POR_ORDEN.entrySet().stream().filter(o -> orden.equals(o.getKey()) || orden.startsWith(o.getKey() + " ")).map(Map.Entry::getValue).findFirst().orElse(null);

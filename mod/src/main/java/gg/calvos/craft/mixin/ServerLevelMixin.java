@@ -23,12 +23,18 @@ abstract class ServerLevelMixin {
 
 	@WrapMethod(method = "tickNonPassenger")
 	private void calvoscraft$actua(Entity e, Operation<Void> original) {
-		Obra.actuando(e, () -> original.call(e));
+		Obra.mover(e, () -> original.call(e));
 	}
 
 	@WrapMethod(method = "tickPassenger")
 	private void calvoscraft$actuaPasajero(Entity vehiculo, Entity e, Operation<Void> original) {
-		Obra.actuando(e, () -> original.call(vehiculo, e));
+		Obra.mover(e, () -> original.call(vehiculo, e));
+	}
+
+	/** Fantasmas, patrullas y gatos tampoco aparecen dentro de la muralla; el vendedor ambulante, sí. */
+	@WrapMethod(method = "tickCustomSpawners")
+	private void calvoscraft$visitas(boolean enemigos, Operation<Void> original) {
+		Obra.visitas(() -> original.call(enemigos));
 	}
 
 	@Inject(method = "tickNonPassenger", at = @At("RETURN"))

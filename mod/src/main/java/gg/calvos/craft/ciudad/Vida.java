@@ -315,6 +315,8 @@ public final class Vida {
 			for (Pieza p : GIROS) {
 				if (p.viva()) {
 					p.entidad.setYRot(rumbo(t / CICLO + 1));
+					// Que el giro llegue también a quien la ve desde lejos.
+					p.entidad.needsSync = true;
 				}
 			}
 			if (deBedrock.viva()) {
