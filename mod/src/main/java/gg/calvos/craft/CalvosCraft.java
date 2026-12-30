@@ -18,6 +18,7 @@ import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
+import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.IvyChat;
@@ -145,6 +146,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Salvaje.tick(s);
 			Encargos.tick(s);
 			SeBusca.tick(s);
+			Economia.tick(s);
 			Misiones.tick(s);
 			Zonas.tick(s);
 			Obra.tick(s);
@@ -185,6 +187,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Acceso.olvidar(j.getUUID());
 			Voz.olvidar(j.getUUID());
 			Portales.olvidar(j.getUUID());
+			Parcelas.guardar();
 		});
 	}
 

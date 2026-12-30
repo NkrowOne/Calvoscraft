@@ -54,7 +54,7 @@ final class MenuSeBusca extends Compras {
 	protected String saludo() {
 		return switch (this.pantalla) {
 			case CARTELES -> SeBusca.buscados().isEmpty() ? "Ahora mismo no se busca a nadie." : "Gana el combate y cobra la recompensa.";
-			case ELEGIR -> this.conectados().isEmpty() ? "No hay nadie más con " + Economia.HORAS + " horas de juego." : "Elige a quién se busca.";
+			case ELEGIR -> this.conectados().isEmpty() ? "No hay nadie más con " + Economia.HORAS + " horas de juego activo." : "Elige a quién se busca.";
 			case PAGAR -> "Si nadie la cobra en " + SeBusca.DIAS + " días, la recuperas.";
 		};
 	}

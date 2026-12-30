@@ -59,7 +59,7 @@ public final class SeBusca {
 			return "No puedes ofrecer una recompensa por ti.";
 		}
 		if (!Economia.veterano(j)) {
-			return "Podrás ofrecer recompensas tras " + Economia.HORAS + " horas de juego.";
+			return "Podrás ofrecer recompensas tras " + Economia.HORAS + " horas de juego activo.";
 		}
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (Parcelas.cuenta(id).cartel == null) {
@@ -67,13 +67,13 @@ public final class SeBusca {
 				return Parcelas.nombre(id) + " no está en el servidor ahora mismo.";
 			}
 			if (!Economia.veterano(otro)) {
-				return Parcelas.nombre(id) + " acaba de llegar: lleva menos de " + Economia.HORAS + " horas de juego.";
+				return Parcelas.nombre(id) + " acaba de llegar: lleva menos de " + Economia.HORAS + " horas de juego activo.";
 			}
 		}
 		int cabe = TOPE - pagado(id), hoy = Comandos.ENVIAR_AL_DIA - Parcelas.enviadoHoy(j.getUUID());
 		return n > cabe ? cabe < MINIMO ? "Ya no se puede ofrecer más por " + Parcelas.nombre(id) + "." : "Por " + Parcelas.nombre(id) + " solo se pueden añadir " + cabe + " monedas."
 			: n > hoy ? hoy <= 0 ? "Hoy ya has pagado todo lo que se puede en un día." : "Hoy solo puedes pagar " + hoy + " monedas más."
-			: n > Parcelas.cuenta(j.getUUID()).monedas ? "Te faltan " + (n - Parcelas.cuenta(j.getUUID()).monedas) + " monedas." : null;
+			: n > Parcelas.cuenta(j.getUUID()).monedas ? "Te faltan " + (n - Parcelas.cuenta(j.getUUID()).monedas) + " monedas." : Traspasos.impide(j.getUUID(), n);
 	}
 
 	/** @return si se ha puesto; antes hay que mirar {@link #impide} */
@@ -82,6 +82,7 @@ public final class SeBusca {
 			return false;
 		}
 		Parcelas.apuntarEnviado(j.getUUID(), n);
+		Traspasos.sale(j.getUUID(), n);
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		Parcelas.cambiar(id, c -> {
 			if (c.cartel == null) {
@@ -124,6 +125,7 @@ public final class SeBusca {
 			}
 		});
 		Parcelas.apuntarRecibido(j.getUUID(), cobra);
+		Traspasos.entra(j.getUUID(), cobra);
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.monedas += cobra;
 			Parcelas.anotar("Comisión de «Se busca»", -comision);
@@ -151,6 +153,7 @@ public final class SeBusca {
 			});
 			for (Oferta o : viejas) {
 				Parcelas.cambiar(o.de, c -> c.monedas += o.monedas);
+				Traspasos.entra(o.de, o.monedas);
 				ServerPlayer suyo = servidor.getPlayerList().getPlayer(o.de);
 				if (suyo != null) {
 					suyo.sendSystemMessage(Texto.aviso("&fNadie ha cobrado tu recompensa por " + Parcelas.nombre(id) + ". Recuperas &e" + o.monedas + " monedas"));

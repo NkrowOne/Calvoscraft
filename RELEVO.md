@@ -50,6 +50,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Reglas del juego
 
 **Parcelas**
+- Cada jugador puede reclamar hasta 3 parcelas gratuitas al día (`Parcelas.RECLAMOS_AL_DIA`). Al dejar la tercera, la confirmación avisa de que hay que esperar a mañana.
 - Pequeña (14×14) gratis, mediana (32×32) 3000 monedas (antes 1500), grande (72×72) 15 000 (antes 6000); quien ya las tiene las conserva. Una de cada, en ese orden.
 - La **entrada** es un arco de piedra con faroles sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
@@ -104,10 +105,14 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 **Monedas**
 - Se ganan con el regalo de Ivy, el encargo del día, las misiones de los vecinos, los logros de Minecraft (20, 50 o 150) y las ventas a Candela. Las calvas de otros jugadores no dan monedas.
 - Candela compra hasta 300 monedas al día por jugador. Así una granja automática no rompe los precios.
-- Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas jugadas.
+- Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas de juego activo.
 - Lo que cuesta 200 o más pide un segundo clic.
 - El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
-- Enviar monedas pide 3 horas jugadas y no pasa de 500 al día; cada jugador recibe como mucho 1000 al día. Así las cuentas de usar y tirar no sirven.
+- Enviar monedas pide 3 horas de juego activo y no pasa de 500 al día; cada jugador recibe como mucho 1000 al día.
+- **Juego activo** (`Economia.tick`): los minutos en los que el jugador ha hecho algo en los dos últimos. Conectado sin hacer nada no suma. A quien ya jugaba le vale todo su tiempo anterior.
+- **Pagos entre jugadores** (`Traspasos.java`): cada hora de juego activo permite entregar 500 monedas a otros, y lo que se recibe de ellos se descuenta. Cuentan los envíos, las compras en el mercado de jugadores y «Se busca». Todo pago nuevo entre jugadores debe pasar por `impide`, `sale` y `entra`.
+- **Encargos** (`Rehechos.java`): no cuentan los bloques puestos por jugadores, los brotes arrancados o replantados en el mismo sitio ni las plantas sin crecer. Se guarda en cada chunk, así que se conserva tras un reinicio.
+- **Si el servidor se corta**: los progresos se guardan al pagarlos y una tirada de la Calvomática sin entregar se devuelve al volver a entrar.
 - `/monedas` abre **Mis monedas**: baúl ampliado (2500) y la estatua que se esté levantando (`/monedas estatua`). Las seis entradas de parcela (de 800 a 2500, valen para todas las del jugador) y los seis títulos para el chat (500) se compran desde ahí en «Mi perfil». Desde 200 monedas pide un segundo clic. Nada da ventaja en los combates.
 - **Las obras de la ciudad** (`Monumento.java`, una detrás de otra): **la Gran Calva**, un moái con la calva y el bigote de oro, en el Barrio Norte, junto a la plaza del Gran Cerezo; y **el kraken**, con un barco pirata en un tentáculo, en el Barrio Este. Las dos las ha elegido el dueño, que quiere después el dragón (Barrio Oeste) y el gólem (Barrio Sur). Se levantan en cinco fases, que se pagan entre todos. Cada fase pide 1000 monedas por jugador activo esa semana (mínimo 3000), fijadas al empezarla. La placa muestra a los cinco que más han aportado.
 - **Premios por aportar** (`Recompensas.java`, `Miniaturas.java`; se ven en `/perfil estatuas`): los mismos seis en cada obra. Con 500 monedas aportadas, un título («Pelón»; «Lobo de mar») y algo para la cabeza (casco de obra; parche); con 1500, algo más vistoso (bigote de oro; tricornio). Al terminar la obra, los tres primeros reciben la estatua en miniatura para su parcela, y los cinco primeros, una corona (laurel; pulpo de oro) y su figura en la plaza (el primero, de pie sobre la estatua). Son personales: no se venden, nadie más puede llevarlos y, si se pierden, se recogen otra vez. Los dibujos salen de `herramientas/generar_recompensas.py`.
@@ -160,7 +165,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Nombre del servidor en las listas de los mapas de Xaero | `mod/.../mixin/GuiWaypointContainersMixin.java`: cambia el texto, no la carpeta con los mapas y las marcas |
 | Menús, textos, logos y dibujos de botones | `mod/.../juego/Ventanas.java`, `Bienvenida.java` y `herramientas/generar_recursos.py` |
 | El menú de Ivy | `herramientas/generar_menu_ivy.py` lo dibuja y `mod/.../juego/MenuIvy.java` le da vida |
-| El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
+| El mercado: qué se compra, qué se vende y precios | `mod/.../juego/Mercado.java`; las ventas entre jugadores, `Puestos.java`, y sus límites, `Traspasos.java`; el dibujo, `herramientas/generar_menu_mercado.py`. Ivy y Candela comparten `Botonera.java` y `Lamina.java` |
 | El barrio norte y las calles arboladas | `herramientas/ciudad/`: `norte.py` (terreno, parcelas y muralla), `paseos.py` (calles), `rincones.py` (avenida, plaza y paseo del lago), `parques.py`, `tunel.py` (el gran túnel del sur), `tunel_norte.py` y `nivelar.py` (muros, rampas y desniveles). `ciudad.py` los une y `comprobar.py` revisa el resultado |
 | Los carteles: qué dicen y dónde van; cómo son; el plano; lo que ve cada jugador | `herramientas/ciudad/senalizar.py` escribe `senales.json` y vuelve a dibujar la ciudad; `herramientas/generar_senales.py` hace los modelos de Java y de Bedrock; `herramientas/plano_ciudad.py`; `mod/.../ciudad/Senales.java` y `red/ExtensionGeyser.java`. Hay que ejecutar los dos primeros, en ese orden, siempre que cambie una calle, una parcela o un lugar |
 | Cómo crece un mundo ya creado | `mod/.../ciudad/Obras.java` (orden de la obra), `Ampliacion.java` (terreno, copia y construcciones de jugadores) y `Terreno.java` (cómo se funde la ciudad con el paisaje) |
