@@ -74,7 +74,6 @@ public final class Comandos {
 	}
 
 	public static void registrar(CommandDispatcher<CommandSourceStack> d) {
-		PruebasBedrock.registrar(d); // PROVISIONAL
 		d.register(literal("ayuda").executes(c -> con(c, (j, x) -> Ventanas.ayuda(j))));
 		d.register(literal("menu").executes(c -> con(c, (j, x) -> MenuIvy.deLejos(j))));
 		d.register(literal("ciudad").executes(c -> con(c, (j, x) -> Viajes.ciudad(j))));

@@ -98,13 +98,6 @@ public final class Proteccion {
 		return ciudad(e.level(), e.getBlockX(), e.getBlockZ());
 	}
 
-	// PROVISIONAL: para saber qué manda Bedrock al tocar con una espada. Quitar antes de la entrega.
-	private static void toque(String que, Player j, BlockPos pos) {
-		if (j instanceof ServerPlayer sp && Bedrock.es(sp)) {
-			gg.calvos.craft.CalvosCraft.LOG.info("[toques] {} {} en {} mira {} {}", que, j.getMainHandItem(), pos, j.getYRot(), j.getXRot());
-		}
-	}
-
 	/** Al tocar con el dedo, o con una espada en la mano, Bedrock dice que se golpea: con lo que atiende, vale lo mismo que usarlo. */
 	private static boolean golpea(Player j) {
 		return j instanceof ServerPlayer sp && Bedrock.es(sp) && !sp.isShiftKeyDown() && !Formularios.ocupado(sp);
@@ -303,7 +296,6 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			toque("golpe", j, pos);
 			if (golpea(j) && !libre(j) && nivel.dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null)) {
 				UseBlockCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), cara, pos, false));
 				return InteractionResult.FAIL;
@@ -314,7 +306,6 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			toque("bloque " + mano, j, golpe.getBlockPos());
 			if (sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
 			}
@@ -391,7 +382,6 @@ public final class Proteccion {
 			return InteractionResult.FAIL;
 		});
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
-			toque("objeto " + mano, j, j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult r && r.getType() == HitResult.Type.BLOCK ? r.getBlockPos() : null);
 			if (!nivel.isClientSide() && sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
 			}
@@ -471,7 +461,6 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			toque("golpe a " + e.getName().getString(), j, e.blockPosition());
 			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || Estatua.de(e) != null)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;

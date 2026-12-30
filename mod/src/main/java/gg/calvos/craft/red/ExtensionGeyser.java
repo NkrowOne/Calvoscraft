@@ -2,7 +2,6 @@ package gg.calvos.craft.red;
 
 import gg.calvos.craft.ciudad.ReyCreeper;
 import gg.calvos.craft.ciudad.FigurasBedrock;
-import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.TumbaBedrock;
@@ -29,7 +28,6 @@ import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntityPropertiesEvent;
 import org.geysermc.geyser.api.extension.Extension;
 import org.geysermc.geyser.api.util.Identifier;
-import org.geysermc.geyser.session.GeyserSession;
 
 /**
  * Enseña a Geyser las entidades propias que dibuja el paquete de servidor/bedrock. La carga Geyser, no Fabric: ver {@link PrepararGeyser}.
@@ -91,7 +89,6 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "ruleta");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
-		MapaBedrock.avisador = this::mapa;
 		TumbaBedrock.cabezas = new CabezasGeyser(this.geyserApi());
 		if (FabricLoader.getInstance().isModLoaded("audioplayer")) {
 			Musica.reparto = this.musica = new MusicaGeyser(this.geyserApi());
@@ -170,29 +167,6 @@ public final class ExtensionGeyser implements Extension {
 		GeyserConnection c = this.geyserApi().connectionByUuid(jugador);
 		return c == null ? null : c.entities().byUuid(entidad);
 	}
-
-	/** La regla de «días jugados» no se usa para nada más: el paquete de Bedrock enseña el plano mientras está encendida. */
-	private void mapa(UUID jugador, boolean ve) {
-		if (this.geyserApi().connectionByUuid(jugador) instanceof GeyserSession s) {
-			s.sendGameRule("showdaysplayed", ve);
-		}
-	}
-
-	// PROVISIONAL: pasar de un servidor de pruebas a otro, y volver a leer el paquete sin reiniciar.
-	@Subscribe
-	public void traslado(org.geysermc.geyser.api.event.java.ServerTransferEvent e) {
-		e.bedrockHost(e.host());
-		e.bedrockPort(e.port());
-	}
-
-	@Subscribe
-	public void paquete(org.geysermc.geyser.api.event.bedrock.SessionLoadResourcePacksEvent e) {
-		var p = this.geyserApi().packDirectory().resolve("calvoscraft.mcpack");
-		var nuevo = org.geysermc.geyser.api.pack.ResourcePack.create(org.geysermc.geyser.api.pack.PackCodec.path(p));
-		e.unregister(nuevo.uuid());
-		e.register(nuevo);
-	}
-	// FIN PROVISIONAL
 
 	private void avisar(UUID jugador, int nueva) {
 		GeyserEntity noria = this.buscar(jugador, NoriaBedrock.ID);
