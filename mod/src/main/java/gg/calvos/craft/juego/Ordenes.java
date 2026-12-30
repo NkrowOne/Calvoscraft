@@ -111,6 +111,11 @@ public final class Ordenes {
 	private Ordenes() {
 	}
 
+	/** Si es uno de los comandos de los jugadores, con tildes o sin ellas. */
+	static boolean visible(String nombre) {
+		return VISIBLES.keySet().stream().anyMatch(v -> llana(v).equals(llana(nombre)));
+	}
+
 	static boolean admin(CommandSourceStack quien) {
 		return quien.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
