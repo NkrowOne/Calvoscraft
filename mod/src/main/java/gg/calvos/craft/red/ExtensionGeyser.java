@@ -178,6 +178,22 @@ public final class ExtensionGeyser implements Extension {
 		}
 	}
 
+	// PROVISIONAL: pasar de un servidor de pruebas a otro, y volver a leer el paquete sin reiniciar.
+	@Subscribe
+	public void traslado(org.geysermc.geyser.api.event.java.ServerTransferEvent e) {
+		e.bedrockHost(e.host());
+		e.bedrockPort(e.port());
+	}
+
+	@Subscribe
+	public void paquete(org.geysermc.geyser.api.event.bedrock.SessionLoadResourcePacksEvent e) {
+		var p = this.geyserApi().packDirectory().resolve("calvoscraft.mcpack");
+		var nuevo = org.geysermc.geyser.api.pack.ResourcePack.create(org.geysermc.geyser.api.pack.PackCodec.path(p));
+		e.unregister(nuevo.uuid());
+		e.register(nuevo);
+	}
+	// FIN PROVISIONAL
+
 	private void avisar(UUID jugador, int nueva) {
 		GeyserEntity noria = this.buscar(jugador, NoriaBedrock.ID);
 		if (noria != null) {
