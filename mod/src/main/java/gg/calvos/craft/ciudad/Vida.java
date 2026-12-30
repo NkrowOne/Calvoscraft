@@ -128,6 +128,7 @@ public final class Vida {
 		texto(nivel, mx - 4, my + 15, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
 		Estatua.prepararTodas(nivel);
 		Campeon.preparar(nivel);
+		Laureada.preparar(nivel);
 		ParcelasBedrock.preparar(nivel);
 		avioneta(nivel);
 		animales(nivel);

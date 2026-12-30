@@ -53,7 +53,7 @@ public final class Comandos {
 	}
 
 	/** Lo que solo vale dentro de la ciudad: si no, sería un atajo gratis para escapar del mundo salvaje. */
-	private static int desdeCasa(CommandContext<CommandSourceStack> c, Accion a) throws CommandSyntaxException {
+	static int desdeCasa(CommandContext<CommandSourceStack> c, Accion a) throws CommandSyntaxException {
 		return con(c, (j, x) -> {
 			if (Viajes.enCasa(j)) {
 				a.hacer(j, x);
@@ -266,6 +266,7 @@ public final class Comandos {
 			musica(d);
 		}
 		Juegos.comandos(d);
+		Concurso.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}

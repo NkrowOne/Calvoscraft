@@ -82,6 +82,8 @@ public final class Parcelas {
 		public int semanaHechas;
 		public int semanaAporte;
 		public int semanas;
+		/** El último concurso de construcción del que conoce el tema (ver Concurso). */
+		long concurso;
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
 		public Map<String, Integer> hechos = new TreeMap<>();
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
@@ -157,6 +159,7 @@ public final class Parcelas {
 		Map<String, Monumento.Estado> obras = new TreeMap<>();
 		Marcador.Estado juegos = new Marcador.Estado();
 		Semana.Comun comun = new Semana.Comun();
+		Concurso.Estado concurso = new Concurso.Estado();
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
 	}
@@ -453,6 +456,10 @@ public final class Parcelas {
 
 	static Marcador.Estado juegos() {
 		return datos.juegos;
+	}
+
+	static Concurso.Estado concurso() {
+		return datos.concurso;
 	}
 
 	static Semana.Comun comun() {
