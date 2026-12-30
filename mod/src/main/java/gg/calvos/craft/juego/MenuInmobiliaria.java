@@ -134,7 +134,7 @@ public final class MenuInmobiliaria extends Compras {
 		}
 		if (this.mia(p)) {
 			return precio == 0 ? new Orden("aceptar", "Poner en venta", Items.OAK_SIGN, () -> this.irse(q -> Ventanas.vender(q, p, null)))
-				: new Orden("dejar", "Retirar de la venta", Items.BARRIER, () -> {
+				: new Orden("seguro", "Retirar de la venta", Items.BARRIER, () -> {
 					Inmobiliaria.retirar(this.jugador, p);
 					this.contestar("Ya no está en venta.");
 				});
