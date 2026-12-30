@@ -143,7 +143,7 @@ public final class Novedades {
 	}
 
 	/** Con el modpack, una ficha con su objeto; sin él, el título y una línea por cambio. */
-	private static DialogBody apartado(String icono, String titulo, List<String> cambios) {
+	static DialogBody apartado(String icono, String titulo, List<String> cambios) {
 		MutableComponent t = Component.empty().append(Marca.poner(Texto.de("&6&l" + titulo), "titulo"));
 		for (String c : cambios) {
 			t.append(Texto.de("\n&7• ")).append(Marca.poner(Texto.de("&f" + c), "cambio"));

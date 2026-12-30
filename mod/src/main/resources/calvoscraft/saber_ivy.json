@@ -870,7 +870,7 @@
 
 {"id": "ayuda", "tema": "cómo empezar",
  "preguntas": ["cómo empiezo", "soy nuevo", "qué puedo hacer aquí", "ayuda", "necesito ayuda", "por dónde empiezo", "qué hay para hacer", "no sé qué hacer", "qué me recomiendas hacer"],
- "respuesta": ["Te propongo tres pasos, {nombre}: recoge tu regalo en la plaza, reclama tu parcela gratis con \"/parcela\" y sube a la noria con \"/noria\".", "Escribe \"/ayuda\" y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
+ "respuesta": ["Te propongo tres pasos, {nombre}: ven a verme a la plaza y recoge tu regalo, reclama tu parcela gratis con \"/parcela\" y sube a la noria con \"/noria\".", "Escribe \"/ayuda\" y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
 
 {"id": "ivy_puede", "tema": "qué puedes preguntarme",
  "preguntas": ["qué te puedo preguntar", "qué cosas te puedo preguntar", "cómo te pregunto algo", "cómo pregunto a ivy"],

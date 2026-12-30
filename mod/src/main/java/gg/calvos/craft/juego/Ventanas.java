@@ -225,8 +225,8 @@ public final class Ventanas {
 
 	static void bienvenida(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(List.of(
-			principal(boton("grass_block", "&a&lReclamar mi parcela", "&7La primera es gratuita", 210, orden("/parcela"))),
-			boton("bell", "&b&lVisitar la ciudad", "&7La plaza, Ivy y la noria", 210, null),
+			// Solo se cierra: la línea de arriba ya señala el camino (Seguimiento.guia).
+			principal(boton("chest", "&d&lConocer a Ivy", "&7Sigue la flecha hasta ella: está en esta plaza", 210, null)),
 			boton("spyglass", "&6&lExplorar el mundo", "&7Un lugar aleatorio · Hay combates entre jugadores", 210, orden("/salvaje"))
 		));
 		if (Modpack.de(j) == Modpack.Estado.NO) {
@@ -239,7 +239,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
-			cuerpo("&fEmpieza por tu parcela: es &agratuita&f."), List.of(),
+			cuerpo("&fIvy te espera en la plaza con un regalo.\n&fDespués, te dará tu parcela &agratuita&f."), List.of(),
 			botones, null, 1
 		);
 	}
@@ -447,7 +447,7 @@ public final class Ventanas {
 		return c.fichas > 0 ? cifras(monedas, new Cifra("Tiradas gratis", String.valueOf(c.fichas))) : cifras(monedas);
 	}
 
-	private static String medida(Plano.Tamano t) {
+	static String medida(Plano.Tamano t) {
 		return Plano.PARCELAS.stream().filter(p -> p.tamano() == t).findFirst().map(p -> p.lado() + "×" + p.lado()).orElse("");
 	}
 

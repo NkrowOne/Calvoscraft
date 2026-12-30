@@ -7,6 +7,7 @@ import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.MenuIvy;
 import gg.calvos.craft.juego.Misiones;
+import gg.calvos.craft.juego.Presentacion;
 import gg.calvos.craft.juego.Seguimiento;
 import gg.calvos.craft.juego.Sesion;
 import java.util.ArrayList;
@@ -779,6 +780,9 @@ public final class Ivy {
 			}
 		}
 		Bocadillo.callar(voz.id, jugador);
+		if (Presentacion.empezar(jugador)) {
+			return;
+		}
 		Seguimiento.saludarIvy(jugador);
 		String mision = Misiones.hablar(jugador, voz.id, true, true);
 		if (mision != null) {
