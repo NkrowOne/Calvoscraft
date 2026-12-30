@@ -348,7 +348,7 @@ public final class Mercado {
 		} else if (paginas > 1) {
 			t.append(LAMINA.pieza(LAMINA.datos.get("paginas").getAsString())).append(LAMINA.centrar("mercado_pagina", 6, 150.3, (pagina + 1) + "/" + paginas, 0xFFFFFF));
 		}
-		Toldo.estantes(t, p != Pestana.JUGADORES);
+		Toldo.estantes(t, "mercado", p != Pestana.JUGADORES);
 		return t;
 	}
 

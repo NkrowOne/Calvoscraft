@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.red.RespuestaPayload;
+import gg.calvos.craft.red.TumbasPayload;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -36,7 +37,7 @@ public final class UltimaMuerte {
 	private static final int EN_EL_MUNDO = 250, EN_EL_MINIMAPA = 2000;
 	/** Hasta aquí se ve entera; a partir de aquí se va haciendo más pequeña y transparente. */
 	private static final int CERCA = 25;
-	private static final int AZUL = 0x1C3A6E;
+	private static final int AZUL = 0x1C3A6E, NEGRO = 0x0A0B10;
 	private static final float MENOR = 0.8F, TENUE = 0.45F;
 	/** Más allá de unos 100 metros sobra el nombre: bastan la calavera y la distancia, en pequeño. */
 	private static final float CON_NOMBRE = 0.66F;
@@ -46,7 +47,7 @@ public final class UltimaMuerte {
 	/** Las tumbas propias, sin brújula: hasta aquí se señalan, y así de tenues, de cerca y de lejos. */
 	private static final int A_LA_VISTA = 1000;
 	private static final float TUMBA_CERCA = 0.5F, TUMBA_LEJOS = 0.25F, TUMBA_TAMANO = 0.75F;
-	/** De la más reciente a la más antigua. */
+	/** De la más reciente a la más antigua, mientras estén protegidas. Una que ya puede abrir cualquiera va en negro. */
 	private static final WaypointColor[] COLORES = {WaypointColor.RED, WaypointColor.GOLD, WaypointColor.YELLOW, WaypointColor.DARK_AQUA, WaypointColor.GRAY};
 
 	private static final class Tumba extends Waypoint {
@@ -56,7 +57,7 @@ public final class UltimaMuerte {
 	}
 
 	private static Waypoint marca;
-	private static List<GlobalPos> sitios;
+	private static List<TumbasPayload.Tumba> sitios;
 	private static double escalaDeEstas;
 	private static ResourceKey<Level> dimension;
 	private static List<Tumba> tumbas = List.of();
@@ -91,16 +92,17 @@ public final class UltimaMuerte {
 			return List.of();
 		}
 		double escala = juego.level.dimensionType().coordinateScale() / escalaDelMapa;
-		List<GlobalPos> ahora = TumbasPropias.sitios;
+		List<TumbasPayload.Tumba> ahora = TumbasPropias.sitios;
 		if (sitios != ahora || escalaDeEstas != escala || dimension != juego.level.dimension()) {
 			sitios = ahora;
 			escalaDeEstas = escala;
 			dimension = juego.level.dimension();
 			List<Tumba> nuevas = new ArrayList<>();
 			for (int n = 0; n < ahora.size(); n++) {
-				BlockPos p = ahora.get(n).pos();
-				if (ahora.get(n).dimension() == dimension) {
-					nuevas.add(new Tumba((int) Math.floor(p.getX() * escala), p.getY(), (int) Math.floor(p.getZ() * escala), COLORES[Math.min(n, COLORES.length - 1)]));
+				GlobalPos aqui = ahora.get(n).sitio();
+				BlockPos p = aqui.pos();
+				if (aqui.dimension() == dimension) {
+					nuevas.add(new Tumba((int) Math.floor(p.getX() * escala), p.getY(), (int) Math.floor(p.getZ() * escala), ahora.get(n).abierta() ? WaypointColor.BLACK : COLORES[Math.min(n, COLORES.length - 1)]));
 				}
 			}
 			tumbas = nuevas;
@@ -108,9 +110,9 @@ public final class UltimaMuerte {
 		return tumbas;
 	}
 
-	/** El fondo de la calavera: azul marino en la de la brújula; en las demás, el color de su antigüedad. */
+	/** El fondo de la calavera: negro si ya puede abrirla cualquiera; si no, azul marino en la de la brújula y, en las demás, el color de su antigüedad. */
 	public static int fondo(Waypoint marca) {
-		return marca instanceof Tumba ? marca.getWaypointColor().getHex() : AZUL;
+		return marca.getWaypointColor() == WaypointColor.BLACK ? NEGRO : marca instanceof Tumba ? marca.getWaypointColor().getHex() : AZUL;
 	}
 
 	/** En un servidor con este mod, no en un mundo propio ni en otro servidor. */
@@ -156,8 +158,9 @@ public final class UltimaMuerte {
 		}
 		double escala = juego.level.dimensionType().coordinateScale() / escalaDelMapa;
 		int x = (int) Math.floor(sitio.pos().getX() * escala), y = sitio.pos().getY(), z = (int) Math.floor(sitio.pos().getZ() * escala);
-		if (marca == null || marca.getX() != x || marca.getY() != y || marca.getZ() != z) {
-			marca = new Waypoint(x, y, z, "gui.xaero_deathpoint", "D", WaypointColor.BLACK, WaypointPurpose.DEATH, true);
+		WaypointColor color = TumbasPropias.abierta(sitio) ? WaypointColor.BLACK : WaypointColor.DARK_BLUE;
+		if (marca == null || marca.getX() != x || marca.getY() != y || marca.getZ() != z || marca.getWaypointColor() != color) {
+			marca = new Waypoint(x, y, z, "gui.xaero_deathpoint", "D", color, WaypointPurpose.DEATH, true);
 		}
 		return marca;
 	}
@@ -166,6 +169,12 @@ public final class UltimaMuerte {
 	private static GlobalPos senala(ItemStack objeto) {
 		LodestoneTracker iman = objeto.get(DataComponents.LODESTONE_TRACKER);
 		return iman != null && objeto.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().toString().contains(BRUJULA) ? iman.target().orElse(null) : null;
+	}
+
+	/** Si su color es claro: la calavera, entonces, va oscura. */
+	public static boolean clara(Waypoint marca) {
+		int c = fondo(marca);
+		return marca instanceof Tumba && 0.3 * (c >> 16 & 0xFF) + 0.59 * (c >> 8 & 0xFF) + 0.11 * (c & 0xFF) > 140;
 	}
 
 	/** Cómo se dibuja una marca en el mundo. Las del jugador, enteras. */

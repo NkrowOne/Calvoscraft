@@ -10,13 +10,15 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFont
 
 from generar_menu_ivy import (
-    ALTO, ANCHO, AZUL2, BLANCO, CARTA, CARTA2, CLARO, CORAL, E, ESPACIOS, HONDO, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono,
+    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CLARO, CORAL, E, ESPACIOS, HONDO, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono,
 )
 from retrato_candela import retrato
 
 DATOS = RAIZ / "mod/src/main/resources/calvoscraft"
 #: Solo quienes tienen una historia que completar.
 VECINOS = [v["id"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"] if v["id"] in json.loads((DATOS / "misiones.json").read_text())["vecinos"]]
+#: Hasta dónde baja el color de la cabecera.
+BRILLO = 122
 BARRA_VACIA = (16, 24, 44)
 #: Color de la cabecera de cada uno, a juego con su ropa y lo bastante oscuro para leer en blanco.
 TINTES = {
@@ -35,7 +37,6 @@ def base():
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
     l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
     l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
-    l.caja(-1.8, 20, 179.6, 108, 0, tono(AZUL2, NOCHE, 20, 110))
     l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))
     l.texto("Tu inventario", 9, 135.6, 5.8, (120, 137, 175))
     for f in range(4):
@@ -46,14 +47,16 @@ def base():
 
 def cabecera():
     """En gris: el color lo pone el juego."""
-    l = Lienzo(X0, Y0, ANCHO, 44)
+    l = Lienzo(X0, Y0, ANCHO, BRILLO - Y0)
+    # Debajo, su reflejo: se apaga hasta quedar en el azul del panel
+    l.caja(-1.8, 20, 179.6, BRILLO - 20, 0, lambda y: (*[round(150 - 85 * min(1, max(0, y - 24) / (BRILLO - 24)))] * 3, round(255 * (1 - min(1, max(0, y - 24) / (BRILLO - 24))) ** 0.8)))
     l.caja(-1.8, -1.8, 179.6, 33.6, 7, tono((235, 235, 235), (150, 150, 150), -2, 32))
     l.caja(-1.8, 24, 179.6, 7.8, 0, tono((170, 170, 170), (150, 150, 150), 24, 32))
     for x, y, r in ((150, 2, 26), (168, 26, 14), (96, -2, 12)):
-        halo = Lienzo(X0, Y0, ANCHO, 44)
+        halo = Lienzo(X0, Y0, ANCHO, BRILLO - Y0)
         halo.disco(x, y, r, (255, 255, 255, 34))
         halo.im.putalpha(ImageChops.multiply(halo.im.getchannel("A"), l.im.getchannel("A")))
-        l.im.alpha_composite(halo.im)
+        l.im.alpha_composite(halo.im.crop((0, 0, halo.im.width, round((32 - Y0) * E * SS))))
     return l.lista()
 
 

@@ -5,18 +5,39 @@
 """
 import json
 
+import numpy as np
 from PIL import Image, ImageChops, ImageFilter
 
-from generar_menu_calvomatica import HONDO, escritura, moneda
-from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, piezas, tono
+from generar_menu_calvomatica import CLARO, HONDO, escritura, moneda, monton
+from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, E, ESPACIOS, LINEA, NOCHE, ORO2, RAIZ, RES, SS, TINTA, TITULO, X0, Y0, Lienzo, piezas, tono
 from generar_menu_misiones import Hoja
 
 #: Quién atiende cada puesto.
 QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo"}
+#: El color de cada puesto: tono, en grados, y cuánto. Lo que sale en azul en el dibujo toma ese; None lo deja en azul marino.
+COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1)}
 #: Lo más alto del dibujo. El panel sube más que los otros menús para que quepa el toldo con quien atiende.
 ARRIBA = -24
 #: Dónde caen los tres estantes.
 ESTANTES = (36, 72, 108)
+
+
+def tenir(im, tono_, fuerza=1.0):
+    """Cambia los azules del dibujo por otro color y deja lo demás (oro, blanco, madera) como está.
+
+    @param tono_ en grados; None lo deja en azul  @param fuerza cuánto color lleva, respecto al azul"""
+    if tono_ is None:
+        return im
+    a = np.asarray(im.convert("RGBA")).astype(float) / 255
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    alto, bajo = a[..., :3].max(-1), a[..., :3].min(-1)
+    azul = (b == alto) & (alto > bajo) & (g >= r - 0.01) & ((alto - bajo) / np.maximum(alto, 0.01) > 0.08)
+    sat = np.clip((alto - bajo) / np.maximum(alto, 0.01) * fuerza, 0, 1)
+    h = tono_ / 60
+    for c, desde in enumerate((5, 3, 1)):
+        k = (desde + h) % 6
+        a[..., c] = np.where(azul, alto - alto * sat * np.clip(np.minimum(k, 4 - k), 0, 1), a[..., c])
+    return Image.fromarray((a * 255).round().astype("uint8"), "RGBA")
 
 
 def busto(quien, alto=40):
@@ -48,9 +69,11 @@ def fondo():
             toldo.caja(x, -15.2, 18.1, 5.4 + baja, 0, color)
         toldo.im.putalpha(ImageChops.multiply(toldo.im.getchannel("A"), l.im.getchannel("A")))
         l.im.alpha_composite(toldo.im)
-    # El monedero
-    l.caja(131, -4, 41, 11.4, 5.7, HONDO)
-    moneda(l, 137.4, 1.7, 4.4)
+    # El monedero, con la moneda grande y su montón
+    l.caja(118, -4.2, 55, 12.4, 6.2, tono(CLARO, ORO2, -5, 8))
+    l.caja(118.9, -3.3, 53.2, 10.6, 5.3, HONDO)
+    monton(l, [(166.8, 7.2, 2)])
+    moneda(l, 124.4, 1.1, 5.9)
     # Inventario del jugador
     for f in range(4):
         for c in range(9):
@@ -59,28 +82,37 @@ def fondo():
 
 
 def balda(l, y, rotulo=True):
-    """Un estante: el género cae en las casillas de y y los precios van debajo."""
-    l.caja(5, y - 1.6, 166, 29.6, 4, CARTA)
+    """Un estante iluminado: el género cae en las casillas de y y los precios van en el canto."""
+    l.caja(5, y - 2.4, 166, 29, 4, (7, 12, 26))
+    l.caja(5.8, y - 1.6, 164.4, 27.4, 3.4, tono((54, 88, 148), (18, 30, 60), y - 2, y + 17))
+    for c in range(1 if rotulo else 0, 9):  # Un foco sobre cada cosa
+        x = 16 + 18 * c
+        luz = Lienzo(l.x, l.y, l.w, l.h)
+        luz.forma([(x - 2.4, y - 1.6), (x + 2.4, y - 1.6), (x + 8, y + 16.4), (x - 8, y + 16.4)], (190, 220, 255, 26))
+        luz.caja(x - 2, y - 1.6, 4, 0.9, 0.4, (255, 240, 190, 210))
+        l.im.alpha_composite(luz.im)
     # La primera casilla es el rótulo de la fila, no algo a la venta: va aparte
     if rotulo:
-        l.caja(5, y - 1.6, 20, 29.6, 4, (20, 30, 54))
-        l.caja(20, y - 1.6, 5, 29.6, 0, (20, 30, 54))
-    l.caja(5, y + 17, 166, 1.8, 0, tono((214, 146, 52), (158, 98, 30), y + 17, y + 19))
+        l.caja(5.8, y - 1.6, 19.4, 20, 3.4, (12, 20, 42))
+        l.caja(24.6, y - 1.6, 1, 18.4, 0, (190, 116, 24))
+    l.caja(5, y + 16.4, 166, 10.4, 2.4, tono((222, 150, 44), (146, 84, 20), y + 16, y + 27))
+    l.caja(5, y + 16.4, 166, 1, 0.5, CLARO)
 
 
 def pestanas(l, todas, elegida):
     """Las pestañas de un puesto. @param todas nombre, dónde empieza y cuánto mide cada una"""
     for k, (nombre, x, w) in enumerate(todas):
         if k == elegida:
-            l.caja(x, 20.2, w, 12.4, 5, ORO)
+            l.caja(x, 21.2, w, 12.4, 5, (150, 88, 20))
+            l.caja(x, 20.2, w, 12.4, 5, tono(CLARO, ORO2, 17, 34))
         else:
             boton(l, x, w)
-        l.texto(nombre, x + w / 2, 29, 7, TINTA if k == elegida else SUAVE, "ms")
+        l.texto(nombre, x + w / 2, 29, 7, TINTA if k == elegida else (205, 219, 244), "ms")
 
 
 def boton(l, x, w):
-    l.caja(x, 20.2, w, 12.4, 5, LINEA)
-    l.caja(x + 0.7, 20.9, w - 1.4, 11, 4.4, CARTA2)
+    l.caja(x, 20.2, w, 12.4, 5, (92, 132, 200))
+    l.caja(x + 0.7, 20.9, w - 1.4, 11, 4.4, tono((44, 74, 132), (30, 52, 98), 20, 33))
 
 
 def estante(y, rotulo):
@@ -112,8 +144,10 @@ def suelta(im, y, letras, prov, nombre):
 
 
 def precio():
-    """La moneda de un precio: el número lo escribe el servidor a su lado."""
+    """La etiqueta de un precio, con su moneda: el número lo escribe el servidor encima."""
     l = Lienzo(0, 0, 18, 9)
+    l.caja(0.4, 0.4, 17.2, 8.2, 2, (60, 34, 8))
+    l.caja(0.9, 0.7, 16.2, 7.2, 1.7, (9, 15, 32))
     moneda(l, 3.9, 4.2, 2.6)
     return l.lista()
 
@@ -121,7 +155,9 @@ def precio():
 def hecho():
     """En lugar del precio: ya está entregado."""
     l = Lienzo(0, 0, 18, 9)
-    l.trazo([(5.6, 4.4), (8, 6.8), (12.6, 2)], 1.7, VERDE)
+    l.caja(0.4, 0.4, 17.2, 8.2, 2, (60, 34, 8))
+    l.caja(0.9, 0.7, 16.2, 7.2, 1.7, (52, 146, 80))
+    l.trazo([(6.6, 4.4), (8.4, 6.2), (11.8, 2.6)], 1.3, BLANCO)
     return l.lista()
 
 
@@ -131,17 +167,17 @@ def main():
     letras = iter(range(0xE300, 0xE3FF))
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {
-        "fondo": piezas(fondo(), X0, ARRIBA, letras, prov, "puesto_fondo"),
-        "estantes": [[piezas(estante(y, r), 4, y - 3, letras, prov, f"puesto_estante{f}{r:d}") for r in (False, True)] for f, y in enumerate(ESTANTES)],
+        "fondo": {q: piezas(tenir(fondo(), *c), X0, ARRIBA, letras, prov, f"puesto_fondo_{q}") for q, c in COLORES.items()},
+        "estantes": {q: [[piezas(tenir(estante(y, r), *COLORES[q]), 4, y - 3, letras, prov, f"puesto_estante_{q}{f}{r:d}") for r in (False, True)] for f, y in enumerate(ESTANTES)] for q in ("mercado", "armeria")},
         "casillas": [suelta(marco(18, 4), y - 1, letras, prov, f"puesto_casilla{f}") for f, y in enumerate(ESTANTES)],
-        "precios": [suelta(precio(), y + 19, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
-        "hechos": [suelta(hecho(), y + 19, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],
+        "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
+        "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],
     }
     h = Hoja("busto", [busto(q) for q in QUIENES.values()], -23, letras, prov, "puesto")
     trozos["bustos"] = {clave: h.en(i, 0) for i, clave in enumerate(QUIENES)}
     (RES / "font/puesto.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    textos = [("puesto_nombre", 11, 4.6), ("puesto_monedas", 8, 4.6), ("puesto_monedas_chicas", 6.2, 3.9), ("puesto_frase", 7, 14.2), ("puesto_frase_larga", 6, 14), ("puesto_frase_menuda", 5, 13.8)]
-    textos += [(f"puesto_{nombre}{f}", tam, y + dy) for f, y in enumerate(ESTANTES) for nombre, tam, dy in (("chico", 5.4, 25.2), ("mini", 4.6, 24.9), ("minimo", 3.7, 24.6))]
+    textos = [("puesto_nombre", 11, 4.6), ("puesto_monedas", 9, 4.9), ("puesto_monedas_chicas", 7, 4.2), ("puesto_frase", 7, 14.2), ("puesto_frase_larga", 6, 14), ("puesto_frase_menuda", 5, 13.8)]
+    textos += [(f"puesto_{nombre}{f}", tam, y + dy) for f, y in enumerate(ESTANTES) for nombre, tam, dy in (("chico", 5.2, 23), ("mini", 4.4, 22.8), ("minimo", 3.6, 22.5))]
     medidas = dict(escritura(*t) for t in textos)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_puesto.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 

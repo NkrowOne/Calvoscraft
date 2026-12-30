@@ -22,7 +22,7 @@ public final class TumbasCerca {
 	private static final int JUNTAS = 24;
 	private static final int UN_DIA = 86400;
 
-	private static final Map<UUID, List<GlobalPos>> enviadas = new HashMap<>();
+	private static final Map<UUID, List<TumbasPayload.Tumba>> enviadas = new HashMap<>();
 
 	private TumbasCerca() {
 	}
@@ -36,7 +36,7 @@ public final class TumbasCerca {
 			if (!ServerPlayNetworking.canSend(j, TumbasPayload.TYPE)) {
 				continue;
 			}
-			List<GlobalPos> ahora = de(j);
+			List<TumbasPayload.Tumba> ahora = de(j);
 			if (!ahora.equals(enviadas.getOrDefault(j.getUUID(), List.of()))) {
 				enviadas.put(j.getUUID(), ahora);
 				ServerPlayNetworking.send(j, new TumbasPayload(ahora));
@@ -44,15 +44,15 @@ public final class TumbasCerca {
 		}
 	}
 
-	private static List<GlobalPos> de(ServerPlayer j) {
-		List<GlobalPos> sitios = new ArrayList<>();
+	private static List<TumbasPayload.Tumba> de(ServerPlayer j) {
+		List<TumbasPayload.Tumba> sitios = new ArrayList<>();
 		List.copyOf(GraveManager.INSTANCE.getByUuid(j.getUUID())).stream()
 			.filter(t -> !t.isRemoved() && MuertesSeguidas.hace(t, UN_DIA))
 			.sorted(Comparator.comparingLong(Grave::getId).reversed())
-			.map(t -> t.getLocation().asGlobalPos())
-			.forEach(sitio -> {
-				if (sitios.size() < MAXIMO && sitios.stream().noneMatch(otro -> otro.dimension() == sitio.dimension() && otro.pos().closerThan(sitio.pos(), JUNTAS))) {
-					sitios.add(sitio);
+			.forEach(t -> {
+				GlobalPos sitio = t.getLocation().asGlobalPos();
+				if (sitios.size() < MAXIMO && sitios.stream().map(TumbasPayload.Tumba::sitio).noneMatch(otro -> otro.dimension() == sitio.dimension() && otro.pos().closerThan(sitio.pos(), JUNTAS))) {
+					sitios.add(new TumbasPayload.Tumba(sitio, !t.isProtected()));
 				}
 			});
 		return sitios;

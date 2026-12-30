@@ -296,7 +296,7 @@ final class MenuPerfil extends Botonera {
 		if (this.vista == Vista.SEMANA) {
 			String v = Semana.plan().vecino();
 			return this.lineas(
-				MenuMisiones.cabecera(this.jugador, 45, frase, 104).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
+				MenuMisiones.cabecera(this.jugador, 45, frase, 104, MenuMisiones.color(v)).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
 					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Semana de " + Misiones.historia(v).corto, CLARO)).append(atras(151))
 			);
 		}

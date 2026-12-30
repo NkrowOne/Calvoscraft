@@ -36,6 +36,8 @@ abstract class WaypointWorldRendererMixin {
 	@Unique
 	private int calvoscraft$fondo;
 	@Unique
+	private boolean calvoscraft$clara;
+	@Unique
 	private boolean calvoscraft$muerte;
 	@Unique
 	private String calvoscraft$nombre;
@@ -45,6 +47,7 @@ abstract class WaypointWorldRendererMixin {
 	private void calvoscraft$marca(CallbackInfo ci, @Local(argsOnly = true) Waypoint marca) {
 		this.calvoscraft$muerte = marca.getPurpose() == WaypointPurpose.DEATH;
 		this.calvoscraft$fondo = UltimaMuerte.fondo(marca);
+		this.calvoscraft$clara = UltimaMuerte.clara(marca);
 		this.calvoscraft$aspecto = UltimaMuerte.aspecto(marca, ((MinimapElementRenderer<?, ? extends AbstractWaypointRenderContext>) (Object) this).getContext().dimCoordinateScale);
 		this.calvoscraft$nombre = marca.getLocalizedName();
 	}
@@ -69,7 +72,7 @@ abstract class WaypointWorldRendererMixin {
 	@Inject(method = "renderColorBackground", at = @At("HEAD"), cancellable = true, require = 0)
 	private void calvoscraft$icono(PoseStack sitio, int marco, float r, float g, float b, float a, VertexConsumer pincel, CallbackInfo ci) {
 		if (this.calvoscraft$muerte) {
-			FondoRedondo.calavera(sitio.last().pose(), pincel, this.calvoscraft$fondo, this.calvoscraft$aspecto.tamano(), this.calvoscraft$aspecto.opacidad());
+			FondoRedondo.calavera(sitio.last().pose(), pincel, this.calvoscraft$fondo, this.calvoscraft$clara, this.calvoscraft$aspecto.tamano(), this.calvoscraft$aspecto.opacidad());
 			ci.cancel();
 			return;
 		}

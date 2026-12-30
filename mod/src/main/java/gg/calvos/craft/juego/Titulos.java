@@ -16,6 +16,19 @@ final class Titulos {
 		return LAMINA.pieza(LAMINA.datos.get(cual).getAsString());
 	}
 
+	/** El de la cabecera del menú que lleva esa figura. Los que no salen aquí van en el azul de la casa. */
+	static int color(String cual) {
+		return switch (cual) {
+			case "vecinos" -> 0xB8602F;
+			case "progresos" -> 0x2E8A66;
+			case "busca" -> 0xA8383C;
+			case "monedas" -> 0xA87418;
+			case "estatuas" -> 0x5E7288;
+			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas" -> 0x7A4BB4;
+			default -> MenuMisiones.AZUL;
+		};
+	}
+
 	/** La de una ventana según su título, o null si no tiene: por ejemplo, la ficha de un jugador. */
 	static String de(String titulo) {
 		String t = titulo.strip();

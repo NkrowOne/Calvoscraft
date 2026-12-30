@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 /** Lo que comparten los puestos de la plaza: el toldo con quien atiende, el monedero, los estantes y las etiquetas de los precios. Lo dibuja herramientas/puesto.py. */
 final class Toldo {
 	private static final Lamina LAMINA = new Lamina("menu_puesto.json", "puesto");
-	private static final int CLARO = 0xF4F7FF, ROJO = 0xA8434B;
+	private static final int CLARO = 0xF4F7FF, APAGADO = 0x150A10;
 	/** Los precios: los normales y los que no puede pagar. */
 	static final int ORO = 0xFFD66E, GRIS = 0xF2A7A7;
 	/** Dónde empieza el primer estante y cuánto hay hasta el siguiente, en casillas: bajo cada uno van sus precios. */
@@ -26,19 +26,19 @@ final class Toldo {
 		String monedas = saldo > 9_999_999 ? saldo / 1_000_000 + " M" : Texto.numero(saldo);
 		boolean cabe = saldo < 100_000;
 		MutableComponent t = Component.empty()
-			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
+			.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("fondo").get(clave).getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(clave).getAsString()))
 			.append(LAMINA.escribir("puesto_nombre", 11, 42, nombre, CLARO))
-			.append(LAMINA.centrar(cabe ? "puesto_monedas" : "puesto_monedas_chicas", cabe ? 8 : 6.2, 156, monedas, ORO));
+			.append(LAMINA.centrar(cabe ? "puesto_monedas" : "puesto_monedas_chicas", cabe ? 9 : 7, 147, monedas, ORO));
 		return LAMINA.ancho(frase, 7) <= ANCHO ? t.append(LAMINA.escribir("puesto_frase", 7, 42, frase, MenuMisiones.SALUDO))
 			: LAMINA.ancho(frase, 6) <= ANCHO ? t.append(LAMINA.escribir("puesto_frase_larga", 6, 42, frase, MenuMisiones.SALUDO))
 			: t.append(LAMINA.escribir("puesto_frase_menuda", 5, 42, frase, MenuMisiones.SALUDO));
 	}
 
 	/** Los tres. @param rotulo si la primera casilla de cada uno dice lo que hay en él */
-	static void estantes(MutableComponent t, boolean rotulo) {
+	static void estantes(MutableComponent t, String clave, boolean rotulo) {
 		for (int f = 0; f < 3; f++) {
-			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("estantes").get(f).getAsJsonArray().get(rotulo ? 1 : 0).getAsString()));
+			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("estantes").getAsJsonArray(clave).get(f).getAsJsonArray().get(rotulo ? 1 : 0).getAsString()));
 		}
 	}
 
@@ -54,12 +54,12 @@ final class Toldo {
 	static void precio(MutableComponent t, int fila, int columna, int precio, int color) {
 		String letra = precio > 9_999 ? "minimo" : precio > 999 ? "mini" : "chico";
 		t.append(suelta("precios", fila, columna, 0xFFFFFF))
-			.append(LAMINA.centrar("puesto_" + letra + fila, precio > 9_999 ? 3.7 : precio > 999 ? 4.6 : 5.4, 19 + 18 * columna, String.valueOf(precio), color));
+			.append(LAMINA.centrar("puesto_" + letra + fila, precio > 9_999 ? 3.6 : precio > 999 ? 4.4 : 5.2, 19 + 18 * columna, String.valueOf(precio), color));
 	}
 
 	/** No se puede comprar ahora. */
 	static void agotado(MutableComponent t, int fila, int columna) {
-		t.append(LAMINA.centrar("puesto_chico" + fila, 5.4, 16 + 18 * columna, "×", GRIS)).append(suelta("casillas", fila, columna, ROJO));
+		t.append(suelta("precios", fila, columna, 0xFFFFFF)).append(LAMINA.centrar("puesto_chico" + fila, 5.2, 19 + 18 * columna, "×", CLARO)).append(suelta("casillas", fila, columna, APAGADO));
 	}
 
 	/** Ya está entregado. */

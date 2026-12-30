@@ -189,7 +189,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/armeria_moneda0_00.png",
    "height": 16,
-   "ascent": -23,
+   "ascent": -26,
    "chars": [
     "\ue312"
    ]
@@ -198,7 +198,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/armeria_moneda1_00.png",
    "height": 16,
-   "ascent": -59,
+   "ascent": -62,
    "chars": [
     "\ue313"
    ]
@@ -207,7 +207,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/armeria_moneda2_00.png",
    "height": 16,
-   "ascent": -95,
+   "ascent": -98,
    "chars": [
     "\ue314"
    ]

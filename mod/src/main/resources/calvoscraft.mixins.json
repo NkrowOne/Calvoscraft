@@ -10,6 +10,7 @@
     "DialogScreensMixin",
     "AbstractWaypointRenderProviderMixin",
     "DeathpointHandlerMixin",
+    "WaypointMapRendererMixin",
     "WaypointWorldRendererMixin",
     "GuiWaypointContainersMixin",
     "ScreenHelperMixin",

@@ -4,7 +4,7 @@ import json
 
 import puesto
 from generar_menu_calvomatica import HONDO, escritura, moneda
-from generar_menu_ivy import BLANCO, CARTA2, ESPACIOS, RAIZ, RES, TINTA, Lienzo, piezas, tono
+from generar_menu_ivy import BLANCO, ESPACIOS, RAIZ, RES, TINTA, Lienzo, piezas, tono
 
 PESTANAS = (("Comprar", 5, 38), ("Vender", 44.5, 33.5), ("Jugadores", 79.5, 48.5))
 
@@ -20,7 +20,7 @@ def paginas():
     l = Lienzo(129, 19, 43, 16)
     l.caja(129.5, 20.2, 41.5, 12.4, 6.2, HONDO)
     for x, s in ((130, -1), (156, 1)):
-        l.caja(x, 20.7, 14.5, 11.4, 5.7, CARTA2)
+        l.caja(x, 20.7, 14.5, 11.4, 5.7, tono((92, 132, 200), (44, 74, 132), 20, 33))
         m = x + 7.2
         l.trazo([(m - 1.4 * s, 23.6), (m + 1.4 * s, 26.4), (m - 1.4 * s, 29.2)], 1.5, BLANCO)
     return l.lista()
@@ -29,7 +29,8 @@ def paginas():
 def tope():
     """Lo que ha vendido hoy de lo que se puede vender."""
     l = Lienzo(129, 19, 43, 16)
-    l.caja(129.5, 20.2, 41.5, 12.4, 6.2, HONDO)
+    l.caja(129.5, 20.2, 41.5, 12.4, 6.2, (92, 132, 200))
+    l.caja(130.2, 20.9, 40.1, 11, 5.5, HONDO)
     moneda(l, 136, 26.2, 4)
     return l.lista()
 
@@ -50,9 +51,9 @@ def main():
     letras = iter(range(0xE300, 0xE3FF))
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {
-        "pestanas": [piezas(pestana(n), 4, 19, letras, prov, f"mercado_pestana{n}") for n in range(3)],
-        "paginas": piezas(paginas(), 129, 19, letras, prov, "mercado_paginas"),
-        "tope": piezas(tope(), 129, 19, letras, prov, "mercado_tope"),
+        "pestanas": [piezas(puesto.tenir(pestana(n), *puesto.COLORES["mercado"]), 4, 19, letras, prov, f"mercado_pestana{n}") for n in range(3)],
+        "paginas": piezas(puesto.tenir(paginas(), *puesto.COLORES["mercado"]), 129, 19, letras, prov, "mercado_paginas"),
+        "tope": piezas(puesto.tenir(tope(), *puesto.COLORES["mercado"]), 129, 19, letras, prov, "mercado_tope"),
         "mision": piezas(mision(), 5, 51, letras, prov, "mercado_mision"),
     }
     (RES / "font/mercado.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")

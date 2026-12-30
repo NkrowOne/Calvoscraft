@@ -292,7 +292,7 @@ public final class Armeria {
 				return Texto.de("&0&lArmería &8· &0" + Texto.numero(this.saldo()) + " monedas");
 			}
 			var t = Toldo.cabecera(this.jugador, CLAVE, "Armería", frase).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(this.pestana.ordinal()).getAsString()));
-			Toldo.estantes(t, true);
+			Toldo.estantes(t, CLAVE, true);
 			if (this.pestana == Pestana.KITS) {
 				t.append(LAMINA.pieza(LAMINA.datos.get("kits").getAsString()));
 			}

@@ -21,6 +21,8 @@ TITULO = (8, 6 + 7)  # dónde empieza a escribir el juego: x, y de la línea bas
 NOCHE, CARTA, CARTA2, LINEA = (17, 26, 48), (28, 41, 71), (36, 52, 88), (52, 72, 114)
 #: La cabecera de todos los menús.
 AZUL, AZUL2 = (43, 92, 158), (28, 63, 117)
+#: El de Ivy: un malva rosado, para que destaquen su pelo verde y su vestido.
+MALVA, MALVA2 = (164, 76, 136), (104, 48, 96)
 BLANCO, SUAVE = (244, 247, 255), (165, 180, 212)
 #: La moneda y los marcos dorados: su brillo, su sombra y el fondo oscuro de dentro.
 CLARO, BRONCE, HONDO = (255, 236, 160), (150, 88, 20), (9, 15, 32)
@@ -160,10 +162,10 @@ def fondo():
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
     l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
     l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
-    l.caja(-1.8, 20, 179.6, 108, 0, tono(AZUL2, NOCHE, 20, 110))
+    l.caja(-1.8, 20, 179.6, 108, 0, tono(MALVA2, NOCHE, 20, 110))
     # Cabecera
-    l.caja(-1.8, -1.8, 179.6, 33.6, 7, tono(AZUL, AZUL2, -2, 32))
-    l.caja(-1.8, 24, 179.6, 7.8, 0, tono((31, 69, 126), AZUL2, 24, 32))
+    l.caja(-1.8, -1.8, 179.6, 33.6, 7, tono(MALVA, MALVA2, -2, 32))
+    l.caja(-1.8, 24, 179.6, 7.8, 0, tono((114, 53, 102), MALVA2, 24, 32))
     for x, y, r in ((150, 2, 26), (168, 26, 14), (96, -2, 12)):
         halo = Lienzo(X0, Y0, ANCHO, ALTO)
         halo.disco(x, y, r, (255, 255, 255, 14))
