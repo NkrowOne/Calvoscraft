@@ -105,7 +105,7 @@ public final class Ordenes {
 	private Ordenes() {
 	}
 
-	private static boolean admin(CommandSourceStack quien) {
+	static boolean admin(CommandSourceStack quien) {
 		return quien.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
 
