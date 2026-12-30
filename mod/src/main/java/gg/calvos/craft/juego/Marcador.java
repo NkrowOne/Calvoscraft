@@ -42,6 +42,9 @@ final class Marcador {
 		boolean apagado;
 		/** Los que tienen la corona del Rey Creeper. */
 		Set<UUID> coronas = new HashSet<>();
+		/** El lunes de la semana del último asalto superado y quién se ha llevado ya su premio. */
+		long asalto;
+		Set<UUID> asaltados = new HashSet<>();
 	}
 
 	private Marcador() {
@@ -109,6 +112,24 @@ final class Marcador {
 			Parcelas.guardar();
 		}
 		return nueva;
+	}
+
+	static boolean asaltado(UUID id) {
+		return estado().asalto == Economia.semana() && estado().asaltados.contains(id);
+	}
+
+	/** @return si es su primera victoria de este fin de semana */
+	static boolean asaltar(UUID id) {
+		Estado e = estado();
+		if (e.asalto != Economia.semana()) {
+			e.asalto = Economia.semana();
+			e.asaltados.clear();
+		}
+		boolean nuevo = e.asaltados.add(id);
+		if (nuevo) {
+			Parcelas.guardar();
+		}
+		return nuevo;
 	}
 
 	static Marca marca(String juego) {

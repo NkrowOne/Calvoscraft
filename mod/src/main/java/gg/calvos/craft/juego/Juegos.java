@@ -110,6 +110,8 @@ public final class Juegos {
 	private static int t;
 	private static int espera;
 	private static Partida partida;
+	/** Si la partida es el asalto del fin de semana. */
+	private static boolean asalto;
 	private static boolean colocado;
 	/** Cuántas lonchas del escenario hay puestas. */
 	private static int lonchas;
@@ -200,7 +202,7 @@ public final class Juegos {
 			if (j == quien) {
 				continue;
 			}
-			var linea = Texto.destacado("evento", "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. ");
+			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. ");
 			// En Bedrock los botones del chat no se pueden pulsar.
 			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
 				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
@@ -531,6 +533,10 @@ public final class Juegos {
 		Marcador.tick(servidor);
 		if (servidor.getTickCount() % 20 == 0) {
 			perdidos(servidor);
+			if (Asalto.tick(conectados(), fase == Fase.NADA && ahora() - acabo >= DESCANSO)) {
+				asalto = true;
+				convocar(Tipo.CREEPER, null);
+			}
 		}
 		if (fase == Fase.NADA) {
 			llamar(servidor);
@@ -572,7 +578,7 @@ public final class Juegos {
 			return;
 		}
 		proxima = cada;
-		if (!Marcador.apagado() && conectados().size() >= 2) {
+		if (!Marcador.apagado() && !Asalto.cerca() && conectados().size() >= 2) {
 			convocar(Tipo.values()[Math.floorMod(turno + 1, Tipo.values().length)], null);
 		}
 	}
@@ -846,6 +852,9 @@ public final class Juegos {
 				if (!mejor.isEmpty()) {
 					p.j.sendSystemMessage(Texto.aviso(mejor + "&f."));
 				}
+				if (gana && asalto) {
+					Asalto.premiar(p.j);
+				}
 				if (gana && Corona.premiar(p.j)) {
 					p.j.sendSystemMessage(Texto.aviso("&fTe llevas la &e" + Corona.NOMBRE + "&f. Está en tu baúl y la puedes llevar puesta."));
 				}
@@ -887,6 +896,7 @@ public final class Juegos {
 			partida.recoger();
 		}
 		partida = null;
+		asalto = false;
 		DENTRO.clear();
 		LANZA.clear();
 		APUNTADOS.clear();
