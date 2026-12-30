@@ -107,6 +107,8 @@
     "UserBanListMixin",
     "PlayerMixin",
     "PlayerListMixin",
+    "EntradaVisibleMixin",
+    "SalidaVisibleMixin",
     "PolymerBlockUtilsMixin",
     "PolymerImplUtilsMixin",
     "ProjectileMixin",
