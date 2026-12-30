@@ -70,7 +70,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Los Juegos del Calvo: partidas cortas para todos los que estén en la ciudad, en un mundo aparte. Hay una convocatoria cada media hora y cualquiera puede pedir otra.
+ * Los Juegos del Calvo: partidas cortas para todos los que estén en la ciudad, en un mundo aparte. Hay una convocatoria cada hora y cualquiera puede pedir otra.
  * Nadie muere ni se juega nada: lo que se lleva encima se guarda al entrar y se devuelve al salir, pase lo que pase. Las reglas de cada juego están en {@link Partida}.
  */
 public final class Juegos {
@@ -86,9 +86,13 @@ public final class Juegos {
 	private static final int CUENTA = 5 * 20;
 	private static final int FINAL = 7 * 20;
 	/** Entre dos convocatorias automáticas; si nadie se apunta, se van separando. */
-	private static final int CADA = 30 * 60 * 20;
+	private static final int CADA = 60 * 60 * 20;
 	private static final int CADA_MAXIMO = 2 * 60 * 60 * 20;
-	private static final int PRIMERA = 10 * 60 * 20;
+	private static final int PRIMERA = 20 * 60 * 20;
+	/** Lo que pasa sin avisos de otra partida quien ha recibido uno, y quien ha contestado que no. El asalto y el torneo avisan siempre. */
+	private static final int CALMA = 20 * 60 * 20, CALMA_NO = 60 * 60 * 20;
+	/** Lo que se espera a quien viene de fuera de la ciudad. */
+	private static final int CAMINO = 8 * 20;
 	/** Entre una partida y la siguiente que pide un jugador. */
 	private static final int DESCANSO = 5 * 20;
 	/** Lo que espera quien ha convocado un juego para convocar otro, y para repetir el Rey Creeper, en milisegundos y desde que acaba. */
@@ -141,6 +145,8 @@ public final class Juegos {
 	/** Quien ha convocado la partida; nadie, si es automática. */
 	private static UUID convoca;
 	/** Cuándo puede cada uno volver a convocar, y cuándo al Rey Creeper. */
+	/** Hasta cuándo no se avisa a cada uno, y hasta cuándo se espera a los que están de camino. */
+	private static final Map<UUID, Integer> CALLADOS = new HashMap<>(), VIENEN = new HashMap<>();
 	private static final Map<UUID, Long> LIBRE = new HashMap<>(), LIBRE_REY = new HashMap<>();
 
 	private Juegos() {
@@ -246,11 +252,16 @@ public final class Juegos {
 			APUNTADOS.add(quien.getUUID());
 		}
 		for (ServerPlayer j : conectados()) {
-			if (j == quien) {
+			boolean cita = asalto || torneo;
+			if (j == quien || !cita && ahora() < CALLADOS.getOrDefault(j.getUUID(), 0)) {
 				continue;
 			}
-			sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F);
-			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juegos", null, asalto ? "Asalto del fin de semana" : torneo ? "Torneo de los viernes" : "Juegos del Calvo", cual.nombre, cual.reglas, "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "")) {
+			CALLADOS.put(j.getUUID(), ahora() + CALMA);
+			if (cita) {
+				sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F);
+			}
+			boolean fuera = !Viajes.estaEnCasa(j);
+			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, asalto ? "Asalto del fin de semana" : torneo ? "Torneo de los viernes" : "Juegos del Calvo", cual.nombre, fuera ? cual.breve + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas, fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
 				continue;
 			}
 			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " : torneo ? "&f&lTorneo &fen 1 minuto. Primer juego: " + cual.nombre + ". " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. ");
@@ -295,6 +306,21 @@ public final class Juegos {
 		return j.isAlive();
 	}
 
+	/** Ha contestado que no: que no se le insista. */
+	static void callar(ServerPlayer j) {
+		CALLADOS.put(j.getUUID(), ahora() + CALMA_NO);
+	}
+
+	/** Desde fuera de la ciudad: va y, al llegar, queda apuntado. La partida lo espera. */
+	static void viajar(ServerPlayer j) {
+		VIENEN.put(j.getUUID(), ahora() + CAMINO);
+		Viajes.salir(j, () -> {
+			Bienvenida.alSpawn(j);
+			VIENEN.remove(j.getUUID());
+			participar(j);
+		});
+	}
+
 	/** Si se está convocando una partida y aún no se ha apuntado. */
 	static boolean espera(ServerPlayer j) {
 		return fase == Fase.ESPERA && !APUNTADOS.contains(j.getUUID());
@@ -311,10 +337,13 @@ public final class Juegos {
 			encima(j, "&fYa estás en la partida");
 		} else if (fase == Fase.NADA || fase == Fase.FINAL) {
 			MenuJuegos.abrir(j);
+		} else if (fase == Fase.ESPERA && !APUNTADOS.contains(j.getUUID()) && !Viajes.estaEnCasa(j)) {
+			viajar(j);
 		} else if (!puede(j)) {
 			return;
 		} else if (fase == Fase.ESPERA) {
 			Peticiones.quitar(j, INVITACION);
+			CALLADOS.remove(j.getUUID());
 			if (APUNTADOS.add(j.getUUID())) {
 				for (UUID id : APUNTADOS) {
 					ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
@@ -709,7 +738,17 @@ public final class Juegos {
 				sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.6F, 1.2F);
 			}
 		}
-		if (faltan > 0 || !colocado) {
+		VIENEN.entrySet().removeIf(e -> {
+			ServerPlayer j = servidor.getPlayerList().getPlayer(e.getKey());
+			if (j != null && Viajes.sale(j) && ahora() <= e.getValue()) {
+				return false;
+			}
+			if (j != null) {
+				Peticiones.repetir(j, INVITACION);
+			}
+			return true;
+		});
+		if (faltan > 0 || !colocado || !VIENEN.isEmpty()) {
 			return;
 		}
 		List<ServerPlayer> van = APUNTADOS.stream().map(id -> servidor.getPlayerList().getPlayer(id)).filter(Juegos::puede).collect(Collectors.toCollection(ArrayList::new));
@@ -1024,6 +1063,7 @@ public final class Juegos {
 		DENTRO.clear();
 		LANZA.clear();
 		APUNTADOS.clear();
+		VIENEN.clear();
 		acabo = ahora();
 		proxima = cada;
 		pasar(Fase.NADA);

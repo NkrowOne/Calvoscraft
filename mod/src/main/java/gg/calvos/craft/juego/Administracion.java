@@ -761,7 +761,7 @@ final class Administracion {
 			botones.add(boton("music_disc_cat", "Canciones", "&7Las que suben los jugadores", ANCHO, orden("/admin musica")));
 		}
 		botones.add(
-			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada media hora", ANCHO, orden("/juegos activar"))
+			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada hora", ANCHO, orden("/juegos activar"))
 				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no convoca más", ANCHO, orden("/juegos desactivar"))
 		);
 		if (Administradores.principal(j)) {

@@ -13,12 +13,14 @@
      "Si un vecino no puede ofrecerte su misión, haz clic en él para saber el motivo."
     ]},
     {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
-     "Escenarios nuevos en «La calva resbaladiza», «La patata caliente», «Simón dice», «Brocha gorda» y «El menú del día»."
+     "Escenarios nuevos en «La calva resbaladiza», «La patata caliente», «Simón dice», «Brocha gorda» y «El menú del día».",
+     "«La patata caliente» tiene ahora charcos de aceite que resbalan y llamaradas: si ves humo a tus pies, apártate."
     ]},
     {"icono": "gold_ingot", "titulo": "Premios", "cambios": [
      "Cada misión de la semana da 150 monedas, en lugar de 100.",
      "El regalo diario de Ivy es ahora de 50 a 110 monedas, y algunos días incluye una tirada gratis por sorpresa.",
-     "En la Calvomática también puedes ganar tiradas gratis."
+     "En la Calvomática también puedes ganar tiradas gratis.",
+     "Cuando alguien abre el cofre del globo de carga, el chat te dice quién se ha llevado el premio."
     ]},
     {"icono": "recovery_compass", "titulo": "Tumba", "cambios": [
      "Si mueres otra vez mientras tu tumba sigue protegida, tus objetos se reúnen en ella. Si te derrota otro jugador, aparece una tumba aparte.",

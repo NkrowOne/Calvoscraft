@@ -51,6 +51,11 @@ public final class Viajes {
 		}
 	}
 
+	/** Si está quieto a la espera de salir. */
+	static boolean sale(ServerPlayer j) {
+		return ESPERAS.containsKey(j.getUUID());
+	}
+
 	/** Para lo que solo se puede hacer desde la ciudad; si no se está, lo dice. */
 	static boolean enCasa(ServerPlayer j) {
 		if (estaEnCasa(j)) {
