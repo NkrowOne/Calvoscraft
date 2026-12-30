@@ -250,7 +250,8 @@ public final class Concurso {
 
 	static void votar(ServerPlayer j, Plano.Parcela p) {
 		UUID yo = j.getUUID(), autor = autor(p);
-		String pega = fase() != Fase.VOTAR ? "&fLa votación está cerrada."
+		String pega = fase() == Fase.CONSTRUIR ? "&fLa votación empieza " + dia() + " a las &e" + desde() + "&f."
+			: fase() == Fase.CERRADO ? "&fLa votación ha terminado."
 			: autor == null ? "&cEsa parcela no participa en el concurso."
 			: Parcelas.puede(p.id(), yo) ? "&cNo puedes votar una obra en la que construyes."
 			: visitando(j) != p ? "&fVisita la obra antes de votarla."
