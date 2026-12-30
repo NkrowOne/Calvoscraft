@@ -37,7 +37,7 @@ final class Titulos {
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Novedades" -> "novedades";
 			case "Juegos del Calvo", MenuJuegos.EVENTOS -> "juegos";
-			case MenuConcurso.TITULO -> "concurso";
+			case MenuConcurso.TITULO, MenuConcurso.ULTIMO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
 			case "Gestos" -> "gestos";
 			case "Clasificación", MenuJuegos.CLASIFICACION -> "clasificacion";

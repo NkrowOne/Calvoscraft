@@ -54,7 +54,8 @@ def i_ojo(l, x, y):
     l.forma([(x, y - 3), (x + 1.3, y), (x, y + 3), (x - 1.3, y)], (18, 40, 44))
 
 
-PERFIL = "Misiones", "Misiones semanales", "Hoy con Ivy", "Mi colección", "Progresos"
+#: La última línea del principio la comparten dos: MITAD, en MenuPerfil.java, es lo que las separa.
+PERFIL = "Misiones", "Misiones semanales", "Hoy con Ivy", "Concurso de construcción", ("Mi colección", "Progresos")
 PROGRESOS = "Supervivencia", "El Nether", "El End", "Aventura", "Granja"
 
 
@@ -62,11 +63,13 @@ def renglones(cuales):
     """Cinco renglones con sitio para un objeto, un detalle, una cuenta y una barra. Sin nombre, lo escribe el juego."""
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, cuales):
-        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
-        l.caja(5, y, 166, 16.6, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
-        l.texto(nombre, 28, y + 7.3, 6.4, BLANCO)
-        l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
+        for x, ancho, n in ((5, 166, nombre),) if isinstance(nombre, str) else ((5, 88, nombre[0]), (95, 76, nombre[1])):
+            fin = x + ancho
+            l.caja(x, y + 0.8, ancho, 16.6, 5, (10, 16, 32))
+            l.caja(x, y, ancho, 16.6, 5, CARTA2)
+            l.caja(x + 0.8, y + 0.8, ancho - 1.6, 15, 4.3, CARTA)
+            l.texto(n, x + 23, y + 7.3, 6.4, BLANCO)
+            l.trazo([(fin - 7.4, y + 5.6), (fin - 4.8, y + 8.3), (fin - 7.4, y + 11)], 1.1, SUAVE)
     return l.lista()
 
 

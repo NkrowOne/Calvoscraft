@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Todo lo que alguien puede aceptar o rechazar: unirse a los juegos, un teletransporte, un grupo de voz.
  * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, un formulario que espera a que el jugador se detenga.
- * La de los juegos es para todos y no debe molestar: sale pequeña y se amplía con la tecla; en Bedrock, solo la línea del chat.
+ * Las de los juegos y del concurso son para todos y no deben molestar: salen pequeñas y se amplían con la tecla; en Bedrock, solo la línea del chat.
  * Sin el modpack, {@link #mostrar} devuelve false y quien llama manda sus botones al chat.
  */
 public final class Peticiones {
@@ -139,6 +139,8 @@ public final class Peticiones {
 		suyas.remove(id);
 		if (!acepta && id.equals(Juegos.INVITACION)) {
 			Juegos.callar(j);
+		} else if (!acepta && id.equals(Concurso.TARJETA)) {
+			Concurso.callar(j);
 		}
 		String orden = acepta ? p.acepta : p.rechaza;
 		if (!orden.isEmpty()) {
@@ -194,7 +196,7 @@ public final class Peticiones {
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID()), vistas = VISTAS.computeIfAbsent(j.getUUID(), k -> new HashMap<>());
 		vistas.values().retainAll(suyas.values());
 		for (Peticion p : suyas.values()) {
-			if (p.que.id().equals(Juegos.INVITACION) || vistas.put(p.que.id(), p) == p) { // La de un juego es para todos: basta con la línea del chat.
+			if (p.que.id().equals(Juegos.INVITACION) || p.que.id().equals(Concurso.TARJETA) || vistas.put(p.que.id(), p) == p) { // Las que son para todos no abren nada: basta con la línea del chat.
 				continue;
 			}
 			String id = p.que.id();
