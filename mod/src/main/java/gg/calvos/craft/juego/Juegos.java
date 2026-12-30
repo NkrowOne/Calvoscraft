@@ -597,7 +597,7 @@ public final class Juegos {
 		java.util.Collections.shuffle(van);
 		for (int i = 0; i < van.size(); i++) {
 			entrar(van.get(i), true, i, van.size());
-			titulo(van.get(i), "&6&l" + partida.tipo.nombre, "&f" + partida.tipo.reglas, 5, CUENTA - 65, 5);
+			titulo(van.get(i), "", "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5); // En grande no cabe en una ventana pequeña.
 			van.get(i).sendSystemMessage(Texto.aviso("&6" + partida.tipo.nombre + "&f: " + partida.tipo.reglas));
 		}
 		pasar(Fase.CUENTA);
@@ -612,7 +612,7 @@ public final class Juegos {
 				llevar(p, partida.salida(i, l.size())); // Todavía no cuenta.
 			}
 			if (faltan > 0 && faltan <= 60 && faltan % 20 == 0) {
-				titulo(p.j, "&e&l" + faltan / 20, "&f" + partida.tipo.reglas, 0, 22, 0);
+				titulo(p.j, "&e&l" + faltan / 20, "&f" + partida.tipo.breve, 0, 22, 0);
 				sonar(p.j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.7F, 1);
 			}
 		}
@@ -679,7 +679,7 @@ public final class Juegos {
 			if (DENTRO.containsKey(Partida.id(p))) {
 				var antes = Marcador.marca(partida.tipo.clave());
 				boolean mejor = Marcador.marcar(partida.tipo.clave(), Partida.id(p), s);
-				titulo(p.j, mejor ? "&6&l¡Récord!" : "&f&l" + s + " segundos", mejor ? "&fHas aguantado &e" + s + " segundos" : "&fEl récord es de &e" + Parcelas.nombre(antes.quien) + "&f: " + antes.valor + " s", 0, FINAL - 20, 10);
+				titulo(p.j, mejor ? "&6&l¡Récord!" : "&f&l" + s + " segundos", mejor ? "&fHas aguantado &e" + s + " segundos" : "&fRécord: &e" + Parcelas.nombre(antes.quien) + "&f: " + antes.valor + " s", 0, FINAL - 20, 10);
 				sonar(p.j, mejor ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 0.8F, 1);
 			}
 			pasar(Fase.FINAL);
@@ -703,8 +703,11 @@ public final class Juegos {
 			boolean gana = ganan.contains(p);
 			int cobra = cobran.getOrDefault(Partida.id(p), 0);
 			String paga = !p.juega ? "" : cobra > 0 ? "&e+" + cobra + " monedas" : "&7Ya has cobrado el máximo de hoy";
+			// Los nombres van debajo, en pequeño: en grande no caben en una ventana pequeña.
+			String quien = gana || ganan.isEmpty() ? "" : ganan.size() > 2 ? "&e" + ganan.size() + " jugadores" : quienes;
 			titulo(
-				p.j, gana ? ganan.size() > 1 ? "&6&l¡Empate!" : "&6&l¡Has ganado!" : ganan.isEmpty() ? "&f&lNo gana nadie" : "&f&lGana " + quienes.replace("&e", "").replace("&f", ""), paga, 0, FINAL - 20, 10
+				p.j, gana ? ganan.size() > 1 ? "&6&l¡Empate!" : "&6&l¡Has ganado!" : ganan.isEmpty() ? "&f&lNo gana nadie" : ganan.size() > 1 ? "&f&lGanan" : "&f&lGana",
+				quien.isEmpty() ? paga : quien + (cobra > 0 && ganan.size() == 1 ? " &7· " + paga : ""), 0, FINAL - 20, 10
 			);
 			sonar(p.j, gana ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 0.8F, 1);
 			for (int i = 0; p.juega && i < orden.size(); i++) {

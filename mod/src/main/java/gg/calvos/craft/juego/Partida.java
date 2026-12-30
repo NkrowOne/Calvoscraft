@@ -46,20 +46,23 @@ abstract class Partida {
 	private static final int ALTURA = 64;
 
 	enum Tipo {
-		CALVA("calva", "La calva resbaladiza", "Tira a los demás de la calva a bacalazos.", BossEvent.BossBarColor.YELLOW, Calva::new),
-		MENU("menu", "El menú del día", "El suelo que pisas se come. No te quedes quieto.", BossEvent.BossBarColor.GREEN, Menu::new),
-		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote.", BossEvent.BossBarColor.RED, Patata::new);
+		CALVA("calva", "La calva resbaladiza", "Tira a los demás de la calva a bacalazos.", "Tira a los demás a bacalazos", BossEvent.BossBarColor.YELLOW, Calva::new),
+		MENU("menu", "El menú del día", "El suelo que pisas se come. No te quedes quieto.", "No te quedes quieto", BossEvent.BossBarColor.GREEN, Menu::new),
+		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote.", "Golpea a alguien para pasarla", BossEvent.BossBarColor.RED, Patata::new);
 
 		final String escenario;
 		final String nombre;
 		final String reglas;
+		/** Lo mismo en 30 letras: es lo que cabe en grande, bajo la cuenta atrás, en una ventana pequeña. */
+		final String breve;
 		final BossEvent.BossBarColor color;
 		private final Function<ServerLevel, Partida> crear;
 
-		Tipo(String escenario, String nombre, String reglas, BossEvent.BossBarColor color, Function<ServerLevel, Partida> crear) {
+		Tipo(String escenario, String nombre, String reglas, String breve, BossEvent.BossBarColor color, Function<ServerLevel, Partida> crear) {
 			this.escenario = escenario;
 			this.nombre = nombre;
 			this.reglas = reglas;
+			this.breve = breve;
 			this.color = color;
 			this.crear = crear;
 		}
