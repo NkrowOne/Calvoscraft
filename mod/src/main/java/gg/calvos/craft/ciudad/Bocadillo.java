@@ -1,5 +1,6 @@
 package gg.calvos.craft.ciudad;
 
+import gg.calvos.craft.Bedrock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -63,6 +64,9 @@ final class Bocadillo {
 
 	/** @param x dónde tiene los pies quien habla */
 	static void decir(ServerLevel nivel, Charla.Repertorio quien, double x, double y, double z, String frase, ServerPlayer para) {
+		if (Adorno.esBedrock(para)) {
+			frase = Bedrock.tactil(frase);
+		}
 		callar(quien.id, para);
 		DICHO.computeIfAbsent(para.getUUID(), k -> new HashMap<>()).put(quien.id, nivel.getServer().getTickCount());
 		double dx = para.getX() - x, dz = para.getZ() - z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));

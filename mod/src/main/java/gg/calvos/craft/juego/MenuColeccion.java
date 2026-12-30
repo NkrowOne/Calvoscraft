@@ -74,7 +74,7 @@ final class MenuColeccion extends Compras {
 	private static void abrir(ServerPlayer j, Apartado a, int grupo, String elegida, boolean deMonedas) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
 		MenuColeccion m = new MenuColeccion(0, j.getInventory(), j, a, grupo, elegida, deMonedas);
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new MenuColeccion(id, inventario, j, a, grupo, elegida, deMonedas), m.titulo(m.saludo())));
+		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuColeccion(id, inventario, j, a, grupo, elegida, deMonedas), m.titulo(m.saludo())), m.saludo());
 	}
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
@@ -338,7 +338,7 @@ final class MenuColeccion extends Compras {
 			}
 		}
 		if (!this.dibujado) {
-			this.getContainer().setItem(16, icono(this.pieza.icono(), this.pieza.letra() + "&l" + this.pieza.nombre(), (this.pieza.suya() ? "&a" : "&e") + this.pieza.pie(), "&7" + this.pieza.que()));
+			this.getContainer().setItem(16, icono(this.pieza.icono(), this.pieza.letra() + "&l" + this.pieza.nombre(), (this.pieza.suya() ? "&a" : "&e") + this.pieza.pie(), this.tactil ? "" : "&7" + this.pieza.que()));
 		}
 		this.abajo(x -> this.volver(), this::orden);
 	}

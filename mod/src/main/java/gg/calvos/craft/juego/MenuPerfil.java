@@ -79,7 +79,7 @@ final class MenuPerfil extends Botonera {
 	private static void abrir(ServerPlayer j, boolean progresos) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
 		MenuPerfil m = new MenuPerfil(0, j.getInventory(), j, progresos);
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new MenuPerfil(id, inventario, j, progresos), m.titulo("")));
+		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuPerfil(id, inventario, j, progresos), m.titulo("")), m.resumen());
 	}
 
 	/** El botón de volver de la cabecera, en ese sitio. */
@@ -88,6 +88,26 @@ final class MenuPerfil extends Botonera {
 	}
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
+
+	/** Cuánto lleva de lo que se ve; en el principio, el total del jugador: capítulos, piezas y progresos. */
+	private int[] total() {
+		if (this.progresos) {
+			List<AdvancementHolder> l = this.pagina != null ? this.pagina.logros() : logros();
+			return new int[] {this.hechos(l), l.size()};
+		}
+		List<Renglon> l = this.principio();
+		return new int[] {l.get(0).van + l.get(3).van + l.get(4).van, l.get(0).todos + l.get(3).todos + l.get(4).todos};
+	}
+
+	private String resumen() {
+		int[] t = this.total();
+		return t[0] * 100 / t[1] + " % completado: " + de(t[0], t[1]);
+	}
+
+	/** Lo mismo, al día: la cabecera de Java ya dice cuánto lleva. */
+	private void refrescar() {
+		this.contestar(this.tactil ? this.resumen() : "");
+	}
 
 	private static String de(int van, int todos) {
 		return van + " de " + todos;
@@ -187,7 +207,7 @@ final class MenuPerfil extends Botonera {
 		this.progresos = progresos;
 		this.pagina = p;
 		this.hoja = 0;
-		this.contestar("");
+		this.refrescar();
 	}
 
 	private static DisplayInfo ficha(AdvancementHolder a) {
@@ -201,12 +221,20 @@ final class MenuPerfil extends Botonera {
 	/** Los de la página abierta: primero, los que faltan. */
 	private List<AdvancementHolder> ordenados() {
 		List<AdvancementHolder> l = new ArrayList<>(this.pagina.logros());
+		if (this.tactil) {
+			// Leídos uno detrás de otro, solo interesan los que faltan.
+			l.removeIf(a -> Logros.tiene(this.jugador, a));
+		}
 		l.sort((a, b) -> Boolean.compare(Logros.tiene(this.jugador, a), Logros.tiene(this.jugador, b)));
 		return l;
 	}
 
+	private int caben() {
+		return this.tactil ? 10 : CASILLAS;
+	}
+
 	private int hojas() {
-		return Math.max(1, Math.ceilDiv(this.pagina.logros().size(), CASILLAS));
+		return Math.max(1, Math.ceilDiv(this.ordenados().size(), this.caben()));
 	}
 
 	// --- El dibujo --------------------------------------------------------------------------------------------
@@ -224,19 +252,13 @@ final class MenuPerfil extends Botonera {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&l" + this.nombre());
 		}
-		List<AdvancementHolder> l = this.pagina != null ? this.pagina.logros() : logros();
-		int van = this.hechos(l), todos = l.size();
+		int[] total = this.total();
 		List<Renglon> filas = this.pagina != null ? List.of() : this.renglones();
-		if (!this.progresos) {
-			// El total del jugador: capítulos, piezas y progresos.
-			van = filas.get(0).van + filas.get(3).van + filas.get(4).van;
-			todos = filas.get(0).todos + filas.get(3).todos + filas.get(4).todos;
-		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, this.progresos ? CIELO : TINTE, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
 		if (frase.isEmpty()) {
-			t.append(COMUN.escribir("mision_frase0", 6.6, 10, van * 100 / todos + " % completado: " + de(van, todos), MenuMisiones.SALUDO));
+			t.append(COMUN.escribir("mision_frase0", 6.6, 10, this.resumen(), MenuMisiones.SALUDO));
 			for (int i = 0; i < 2; i++) {
-				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barra").get(parte(van, todos)).getAsJsonArray().get(i).getAsString(), 10 + 63 * i, 63, CLARO));
+				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barra").get(parte(total[0], total[1])).getAsJsonArray().get(i).getAsString(), 10 + 63 * i, 63, CLARO));
 			}
 		}
 		if (this.progresos) {
@@ -308,14 +330,15 @@ final class MenuPerfil extends Botonera {
 			this.boton(8, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(true, null));
 		}
 		List<AdvancementHolder> l = this.ordenados();
-		for (int i = 0; i < CASILLAS && this.hoja * CASILLAS + i < l.size(); i++) {
-			this.getContainer().setItem(9 + i, this.objeto(l.get(this.hoja * CASILLAS + i)));
+		int caben = this.caben();
+		for (int i = 0; i < caben && this.hoja * caben + i < l.size(); i++) {
+			this.getContainer().setItem(9 + i, this.objeto(l.get(this.hoja * caben + i)));
 		}
 		this.boton(45, 3, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(true, null));
 		if (this.hojas() > 1) {
 			this.boton(48, 6, 1, icono(Items.MAP, "&f&l" + this.abajo()), x -> {
 				this.hoja = (this.hoja + 1) % this.hojas();
-				this.contestar("");
+				this.refrescar();
 			});
 		}
 	}

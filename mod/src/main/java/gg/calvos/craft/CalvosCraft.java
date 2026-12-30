@@ -19,6 +19,7 @@ import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Encargos;
+import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
@@ -149,6 +150,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.LEAVE.register(j -> {
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
+			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			Recompensas.retratar(j);
 			Combate.desconectar(j);

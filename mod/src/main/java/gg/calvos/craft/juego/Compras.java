@@ -66,7 +66,7 @@ abstract class Compras extends Botonera {
 
 	/** Solo informa. */
 	protected final Orden nada(String texto) {
-		return new Orden(APAGADO, texto, Items.BARRIER, () -> this.contestar(this.saludo()));
+		return new Orden(APAGADO, texto, Items.PAPER, () -> this.contestar(this.saludo()));
 	}
 
 	protected final MutableComponent dibujar(Orden o) {
@@ -76,7 +76,18 @@ abstract class Compras extends Botonera {
 	protected final void abajo(Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
 		this.boton(45, 3, 1, icono(Items.ARROW, "&fVolver"), volver);
 		Orden o = orden.get();
+		if (this.tactil && o.icono == Items.PAPER) {
+			// En una lista, lo que no hace nada se lee arriba: no parece un botón.
+			this.getContainer().setItem(51, icono(Items.PAPER, "&e" + o.texto));
+			return;
+		}
 		this.boton(48, 6, 1, icono(o.dibujo.equals(APAGADO) ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
+	}
+
+	/** En Bedrock, lo de comprar o ponerse va arriba: al elegir algo, la lista vuelve al principio. */
+	@Override
+	protected int primero() {
+		return 51;
 	}
 
 	@Override

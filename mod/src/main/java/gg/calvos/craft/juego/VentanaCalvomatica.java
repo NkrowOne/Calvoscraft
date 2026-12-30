@@ -44,6 +44,10 @@ final class VentanaCalvomatica {
 	}
 
 	private static void mostrar(ServerPlayer j, String titulo, List<DialogBody> cuerpo, List<ActionButton> botones, ActionButton salida, int columnas) {
+		if (Formularios.usa(j)) {
+			Formularios.ventana(j, Texto.de(titulo), true, cuerpo, List.of(), botones, salida);
+			return;
+		}
 		j.openDialog(Holder.direct(new MultiActionDialog(
 			new CommonDialogData(Texto.de(titulo), Optional.empty(), true, false, DialogAction.CLOSE, cuerpo, List.of()), botones, Optional.of(salida), columnas
 		)));

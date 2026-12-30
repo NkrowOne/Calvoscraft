@@ -62,7 +62,7 @@ final class MenuMonedas extends Compras {
 	private static void abrir(ServerPlayer j, Pantalla p, Monumento obra) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
 		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, p, obra);
-		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, obra), m.titulo(m.saludo())));
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, obra), m.titulo(m.saludo())), m.saludo());
 	}
 
 	// --- Qué toca en cada pantalla ------------------------------------------------------------------------

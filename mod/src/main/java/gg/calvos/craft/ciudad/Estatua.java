@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Recompensas;
@@ -12,6 +13,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -23,6 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
@@ -74,7 +77,8 @@ public final class Estatua {
 	private final int desde;
 	private boolean puesta;
 	private Adorno.Figura figura;
-	private Display.TextDisplay placa, cartel;
+	/** El cartel, con las palabras de Java y con las de Bedrock. */
+	private Display.TextDisplay placa, cartel, tactil;
 
 	private Estatua(Monumento obra, JsonObject sitio) {
 		this.obra = obra;
@@ -134,8 +138,9 @@ public final class Estatua {
 			this.centrar();
 			return this.placa;
 		});
-		Vida.poner(this.x, this.y + 2.9, this.z + 6.4 * this.frente, () -> this.cartel = this.letras(nivel, this.avance(), 1.05F, true));
-		Vida.poner(this.x, this.y, this.z, () -> new Adorno.Zona(nivel, 7, 3.4F, ETIQUETA + this.obra.clave));
+		Vida.poner(this.x, this.y + 2.9, this.z + 6.4 * this.frente, () -> this.cartel = this.letras(nivel, this.avance(), 1.05F, true, j -> !Adorno.esBedrock(j)));
+		Vida.poner(this.x, this.y + 2.9, this.z + 6.4 * this.frente, () -> this.tactil = this.letras(nivel, Bedrock.tactil(this.avance()), 1.05F, true, Adorno::esBedrock));
+		Vida.poner(this.x, this.y, this.z, () -> new Adorno.Zona(nivel, 7, 3.4F, ETIQUETA + this.obra.clave, j -> true));
 		this.primeros(nivel);
 	}
 
@@ -187,7 +192,16 @@ public final class Estatua {
 	}
 
 	private Display.TextDisplay letras(ServerLevel nivel, Component texto, float tamano, boolean gira) {
-		Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel);
+		return this.letras(nivel, texto, tamano, gira, j -> true);
+	}
+
+	private Display.TextDisplay letras(ServerLevel nivel, Component texto, float tamano, boolean gira, Predicate<ServerPlayer> ve) {
+		Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel) {
+			@Override
+			public boolean broadcastToPlayer(ServerPlayer j) {
+				return ve.test(j) && super.broadcastToPlayer(j);
+			}
+		};
 		t.setText(texto);
 		t.setLineWidth(1000);
 		t.setBackgroundColor(gira ? this.fondo() : 0);
@@ -243,6 +257,10 @@ public final class Estatua {
 		if (viva(this.cartel)) {
 			this.cartel.setText(this.avance());
 			this.cartel.setBackgroundColor(this.fondo());
+		}
+		if (viva(this.tactil)) {
+			this.tactil.setText(Bedrock.tactil(this.avance()));
+			this.tactil.setBackgroundColor(this.fondo());
 		}
 		if (!estreno || !viva(this.figura)) {
 			return;

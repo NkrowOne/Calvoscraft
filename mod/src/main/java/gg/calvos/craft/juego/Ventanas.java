@@ -92,6 +92,10 @@ public final class Ventanas {
 	static void abrir(
 		ServerPlayer j, String titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
 	) {
+		if (Formularios.usa(j)) {
+			Formularios.ventana(j, Texto.de(titulo), cerrable, cuerpo, campos, botones, salida);
+			return;
+		}
 		Dialog d = new MultiActionDialog(
 			new CommonDialogData(Texto.de(titulo), Optional.empty(), cerrable, false, despues, cuerpo, campos), botones, Optional.ofNullable(salida), columnas
 		);
@@ -323,7 +327,6 @@ public final class Ventanas {
 			botones.add(boton("&bAmigos", "&7Elige quién puede construir contigo", 220, propia(AMIGO)));
 		}
 		botones.add(boton("&eAbrir mi baúl", crea ? "&7Sales del modo creativo y recuperas tu inventario" : "&7/baul · Tus objetos de supervivencia, a salvo", 220, propia(BAUL)));
-		botones.add(boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 220, orden("/perfil")));
 		botones.add(boton("&dPregunta a Ivy", "&7/ivy · Resuelve cualquier duda", 220, propia(IVY)));
 		abrir(
 			j, "&lBaúl morado", true, DialogAction.CLOSE,
