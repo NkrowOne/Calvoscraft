@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.mixin.EditBoxAccessor;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -292,6 +293,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	/** Lo que ocupa a lo ancho: lo justo para lo que lleva. */
 	private int ancho(Pintor p) {
+		if (this.agrupada()) {
+			return Math.min(p.ancho - 32, 760);
+		}
 		boolean tarjetas = this.columnas() > 1 && this.sueltos().stream().anyMatch(Boton::conDibujo);
 		boolean datos = this.datos.common().body().stream().anyMatch(b -> b instanceof PlainMessage m && (Marca.leer(m.contents()).containsKey("tabla") || Marca.leer(m.contents()).containsKey("cifras")));
 		return Math.min(p.ancho - 32, this.columnas() > 2 && tarjetas ? 800 : tarjetas || datos || this.sueltos().size() > 8 ? 640 : 480);
@@ -367,6 +371,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	private List<Boton> sueltos() {
 		return this.botones.stream().filter(b -> !b.marcas.containsKey("anterior") && !b.marcas.containsKey("siguiente") && !b.trozos.isEmpty()).toList();
+	}
+
+	/** Con muchas opciones, van repartidas por temas. */
+	private boolean agrupada() {
+		return this.botones.stream().anyMatch(b -> b.marcas.containsKey("grupo"));
 	}
 
 	/** Página anterior, en cuál estamos y siguiente. */
@@ -464,7 +473,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 		}
 		this.casillas.forEach(todo::add);
-		if (!this.sueltos().isEmpty()) {
+		if (this.agrupada()) {
+			todo.add(new Grupos(this.sueltos(), ancho));
+		} else if (!this.sueltos().isEmpty()) {
 			todo.add(new Rejilla(p, this.sueltos(), this.columnas(), ancho));
 		}
 		todo.addAll(despues);
@@ -958,6 +969,79 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
+	/** Muchas opciones: arriba, en grande, las principales; en medio, una columna por tema, y abajo, discretas, las que casi no se usan. */
+	private final class Grupos implements Pieza {
+		private static final int AIRE = 8, GRANDE = 50, TITULO = 34, LINEA = 38, BORDE = 6, PEQUENO = 32, MINIMO = 150;
+		private final List<Boton> grandes = new ArrayList<>(), pequenos = new ArrayList<>();
+		private final Map<String, List<Boton>> temas = new LinkedHashMap<>();
+		private final int columnas;
+
+		Grupos(List<Boton> todos, float ancho) {
+			for (Boton b : todos) {
+				b.lineas = null;
+				String tema = b.marcas.get("grupo");
+				(tema != null ? this.temas.computeIfAbsent(tema, t -> new ArrayList<>()) : this.temas.isEmpty() ? this.grandes : this.pequenos).add(b);
+			}
+			int caben = Math.max(1, (int) ((ancho + AIRE) / (MINIMO + AIRE)));
+			this.columnas = this.temas.size() <= caben ? this.temas.size() : Math.min(caben, 2);
+		}
+
+		private List<List<Map.Entry<String, List<Boton>>>> filas() {
+			List<Map.Entry<String, List<Boton>>> l = List.copyOf(this.temas.entrySet());
+			List<List<Map.Entry<String, List<Boton>>>> f = new ArrayList<>();
+			for (int i = 0; i < l.size(); i += this.columnas) {
+				f.add(l.subList(i, Math.min(l.size(), i + this.columnas)));
+			}
+			return f;
+		}
+
+		private static int alto(List<Map.Entry<String, List<Boton>>> fila) {
+			return TITULO + LINEA * fila.stream().mapToInt(e -> e.getValue().size()).max().orElse(0) + BORDE;
+		}
+
+		@Override
+		public float alto() {
+			return (this.grandes.isEmpty() ? 0 : GRANDE + AIRE) + this.filas().stream().mapToInt(f -> alto(f) + AIRE).sum() + (this.pequenos.isEmpty() ? 0 : PEQUENO + AIRE) - AIRE;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			if (!this.grandes.isEmpty()) {
+				float cada = (w - AIRE * (this.grandes.size() - 1)) / this.grandes.size(), bx = x;
+				for (Boton b : this.grandes) {
+					VentanaPropia.this.colocar(b, bx, y, cada, GRANDE);
+					b.pintar(p, bx, y, cada, GRANDE);
+					bx += cada + AIRE;
+				}
+				y += GRANDE + AIRE;
+			}
+			float cada = (w - AIRE * (this.columnas - 1)) / this.columnas;
+			for (List<Map.Entry<String, List<Boton>>> fila : this.filas()) {
+				float gx = x;
+				for (Map.Entry<String, List<Boton>> g : fila) {
+					p.caja(gx, y, cada, alto(fila), 9, HUNDIDA);
+					p.texto("gruesa_13", g.getKey(), gx + 14, y + 22, BARRA);
+					float by = y + TITULO;
+					for (Boton b : g.getValue()) {
+						VentanaPropia.this.colocar(b, gx + BORDE, by, cada - 2 * BORDE, LINEA);
+						b.fila(p, gx + BORDE, by, cada - 2 * BORDE, LINEA);
+						by += LINEA;
+					}
+					gx += cada + AIRE;
+				}
+				y += alto(fila) + AIRE;
+			}
+			if (!this.pequenos.isEmpty()) {
+				float corto = (w - AIRE * (this.pequenos.size() - 1)) / this.pequenos.size(), bx = x;
+				for (Boton b : this.pequenos) {
+					VentanaPropia.this.colocar(b, bx, y, corto, PEQUENO);
+					b.pequeno(p, bx, y, corto, PEQUENO);
+					bx += corto + AIRE;
+				}
+			}
+		}
+	}
+
 	private final class Boton extends AbstractButton {
 		private final Supplier<Optional<ClickEvent>> accion;
 		private final Map<String, String> marcas;
@@ -1047,6 +1131,40 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				p.icono("cerrar", x + w - 18, y + h / 2, 12, ARGB.srgbLerp(s, APAGADO, CORAL));
 			} else if (dibujo) {
 				p.icono("siguiente", x + w - 15 + 2 * s, y + h / 2, 10, ARGB.srgbLerp(s, APAGADO, BLANCO));
+			}
+		}
+
+		/** Dentro de un tema: solo el dibujo y el nombre. El fondo sale al pasar el ratón, y la explicación, en la etiqueta. */
+		void fila(Pintor p, float x, float y, float w, float h) {
+			float s = this.sobre, k = this.hundido;
+			if (s > .02F) {
+				int fondo = ARGB.srgbLerp(k, this.peligro ? PELIGRO : CARTA2, CARTA);
+				p.caja(x + k, y + 1 + k, w - 2 * k, h - 2 - 2 * k, 8, ARGB.color(Math.round(255 * s), fondo));
+				p.borde(x + k, y + 1 + k, w - 2 * k, h - 2 - 2 * k, 8, 1.5F, ARGB.color(Math.round(255 * s), this.peligro ? CORAL : BARRA));
+			}
+			this.dibujo(p, x + 21, y + h / 2, 26);
+			this.nombre(p, x + 42, y + h / 2 + 4.5F, w - 50, false);
+			this.cortado = this.ayuda != null;
+		}
+
+		/** Lo que casi no se usa: en letra fina y sin relleno. */
+		void pequeno(Pintor p, float x, float y, float w, float h) {
+			float s = this.sobre, k = this.hundido;
+			p.borde(x + k, y + k, w - 2 * k, h - 2 * k, 8, 1, ARGB.srgbLerp(s, LINEA, BARRA));
+			String t = p.recortar("fina_12", plano(this.getMessage()), w - 40);
+			float todo = p.mide("fina_12", t) + 24, tx = x + (w - todo) / 2;
+			this.dibujo(p, tx + 8, y + h / 2, 18);
+			p.texto("fina_12", t, tx + 24, y + h / 2 + 4, ARGB.srgbLerp(s, ACOMPANA, BLANCO));
+			this.cortado = this.ayuda != null;
+		}
+
+		private void dibujo(Pintor p, float cx, float cy, int lado) {
+			if (this.marcas.containsKey("imagen")) {
+				boolean corona = this.marcas.get("imagen").equals("corona");
+				int alto = corona ? lado : lado * 3 / 4;
+				p.imagen(this.marcas.get("imagen"), cx - lado / 2F, cy - alto / 2F, lado, alto, corona ? ORO : 0xFFFFFFFF);
+			} else if (this.icono() != null) {
+				p.objeto(this.objeto(), cx, cy, lado);
 			}
 		}
 

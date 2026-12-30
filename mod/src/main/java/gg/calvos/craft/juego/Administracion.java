@@ -5,6 +5,7 @@ import static gg.calvos.craft.juego.Ventanas.boton;
 import static gg.calvos.craft.juego.Ventanas.campo;
 import static gg.calvos.craft.juego.Ventanas.cifras;
 import static gg.calvos.craft.juego.Ventanas.deJugador;
+import static gg.calvos.craft.juego.Ventanas.grupo;
 import static gg.calvos.craft.juego.Ventanas.principal;
 import static gg.calvos.craft.juego.Ventanas.texto;
 import static net.minecraft.commands.Commands.argument;
@@ -579,27 +580,30 @@ final class Administracion {
 		String n = Parcelas.nombre(id);
 		boolean esta = conectado(id) != null, yo = id.equals(j.getUUID());
 		List<Plano.Parcela> suyas = Parcelas.de(id);
-		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("calvoscraft:premio_monedas", "Monedas", "&7Dar, quitar o fijar", ANCHO, orden("/admin monedas " + n)));
-		suyas.stream().limit(4).forEach(p -> botones.add(boton("grass_block", "Parcela " + p.id(), "&7" + mayuscula(p.tamano().nombre) + ", de " + p.lado() + "×" + p.lado(), ANCHO, orden("/admin parcela " + p.id()))));
+		List<ActionButton> lugar = new ArrayList<>(), objetos = new ArrayList<>(), cuenta = new ArrayList<>(), botones = new ArrayList<>();
+		cuenta.add(boton("calvoscraft:premio_monedas", "Monedas", "&7Dar, quitar o fijar", ANCHO, orden("/admin monedas " + n)));
 		if (esta) {
 			if (!yo) {
-				botones.add(boton("ender_pearl", "Ir a donde está", null, ANCHO, orden("/tp " + n)));
-				botones.add(boton("lead", "Traer aquí", "&7Aparece a tu lado", ANCHO, orden("/tphere " + n)));
-				botones.add(boton("bell", "Enviar a la plaza", "&7Por si se ha quedado atascado", ANCHO, orden("/admin plaza " + n)));
-				botones.add(boton("chest", "Ver inventario", "&7Puedes cambiarlo", ANCHO, orden("/invsee " + n)));
+				lugar.add(boton("ender_pearl", "Ir a su lado", "&7Donde está ahora", ANCHO, orden("/tp " + n)));
+				lugar.add(boton("lead", "Traer aquí", "&7Aparece a tu lado", ANCHO, orden("/tphere " + n)));
+				lugar.add(boton("bell", "Enviar a la plaza", "&7Por si se ha quedado atascado", ANCHO, orden("/admin plaza " + n)));
+				objetos.add(boton("chest", "Inventario", "&7Puedes cambiarlo", ANCHO, orden("/invsee " + n)));
 			}
-			botones.add(boton("ender_chest", "Cofre de ender", "&7Puedes cambiarlo", ANCHO, orden("/enderchest " + n)));
-			botones.add(boton("golden_apple", "Curar", "&7Recupera toda la vida", ANCHO, orden("/heal " + n)));
+			objetos.add(boton("ender_chest", "Cofre de ender", "&7Puedes cambiarlo", ANCHO, orden("/enderchest " + n)));
+			objetos.add(boton("golden_apple", "Curar", "&7Recupera toda la vida", ANCHO, orden("/heal " + n)));
 		} else {
-			botones.add(boton("recovery_compass", "Ir a su último lugar", "&7Donde se desconectó", ANCHO, orden("/tpoffline " + n)));
+			lugar.add(boton("recovery_compass", "Último lugar", "&7Ir a donde se desconectó", ANCHO, orden("/tpoffline " + n)));
 		}
 		if (puedeClave(j, id)) {
-			botones.add(boton("tripwire_hook", "Contraseña nueva", "&7Si la ha olvidado", ANCHO, orden("/admin clave " + n)));
+			cuenta.add(boton("tripwire_hook", "Contraseña nueva", "&7Si la ha olvidado", ANCHO, orden("/admin clave " + n)));
 		}
 		if (!yo && !Administradores.esPrincipal(id)) {
-			botones.add(boton("barrier", "&cSanciones", "&7Silenciar, expulsar o bloquear", ANCHO, orden("/admin sanciones " + n)));
+			cuenta.add(boton("barrier", "&cSanciones", "&7Silenciar, expulsar o bloquear", ANCHO, orden("/admin sanciones " + n)));
 		}
+		botones.addAll(grupo("Dónde está", lugar));
+		botones.addAll(grupo("Objetos y vida", objetos));
+		botones.addAll(grupo("Cuenta", cuenta));
+		botones.addAll(grupo("Parcelas", suyas.stream().limit(4).map(p -> boton("grass_block", "Parcela " + p.id(), "&7" + mayuscula(p.tamano().nombre) + ", de " + p.lado() + "×" + p.lado(), ANCHO, orden("/admin parcela " + p.id()))).toList()));
 		ventana(
 			j, n, cuerpo(aviso, cifras(
 				new Cifra("Estado", esta ? "Conectado" : "Sin conexión"), new Cifra("Monedas", Texto.numero(Parcelas.cuenta(id).monedas)), new Cifra("Parcelas", suyas.isEmpty() ? "Ninguna" : "" + suyas.size())

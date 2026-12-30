@@ -50,6 +50,8 @@ public final class Ventanas {
 	static final String VERSION_NUEVA = "Nueva versión del modpack";
 	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
 	private static final int CERCANOS = 6;
+	/** Cuatro caben en la ventana más estrecha de Minecraft. */
+	static final int CORTO = 94;
 	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
 
 	private Ventanas() {
@@ -92,6 +94,14 @@ public final class Ventanas {
 	/** Con la cara de un jugador delante. */
 	static ActionButton deJugador(String quien, String nombre, String ayuda, int ancho, Action accion) {
 		return con(boton(nombre, ayuda, ancho, accion), "cara=" + quien);
+	}
+
+	/**
+	 * Los botones de un mismo tema, en su columna y con su título. Para una ventana con más de diez: los que vayan antes del primer tema salen
+	 * en grande, arriba, y los que vayan después del último, discretos, abajo. Hasta cuatro temas.
+	 */
+	static List<ActionButton> grupo(String tema, List<ActionButton> botones) {
+		return botones.stream().map(b -> con(new ActionButton(new CommonButtonData(b.button().label(), b.button().tooltip(), CORTO), b.action()), "grupo=" + tema)).toList();
 	}
 
 	/** El que hace lo que promete la ventana: uno por ventana, relleno de azul. */
@@ -261,48 +271,50 @@ public final class Ventanas {
 	}
 
 	static void ayuda(ServerPlayer j) {
-		List<ActionButton> botones = new ArrayList<>(
-			List.of(
-				// De tres en tres, que es como caben en la ventana del modpack: cada fila es un tema.
-				boton("writable_book", "&d&lPregunta a Ivy", "&7/ivy · Resuelve cualquier duda", 150, propia(IVY)),
-				boton("book", "&dMi perfil", "&7/perfil · Tu progreso y premios", 150, orden("/perfil")),
-				boton("filled_map", "&6Mis vecinos", "&7/misiones · Sus historias", 150, orden("/misiones")),
-				boton("player_head", "&bAmigos", "&7/amigos · Construye con ellos", 150, propia(AMIGO)),
-				boton("ender_pearl", "&bIr con alguien", "&7/ir · Reúnete con otro jugador", 150, orden("/ir")),
-				boton("tnt", "&6Juegos del Calvo", "&7/juegos · Partidas cortas en grupo", 150, orden("/juegos")),
-				boton("grass_block", "&aMis parcelas", "&7Visita, consigue o vende parcelas", 150, orden("/parcela lista")),
-				boton("purple_shulker_box", "&aMi baúl", "&7/baul · Guarda tus objetos a salvo", 150, orden("/baul")),
-				boton("gold_ingot", "&eMis monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
-				boton("emerald", "&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
-				boton("iron_sword", "&6Armería", "&7/armeria · Armas, kits y comida", 150, orden("/armeria")),
-				boton("calvoscraft:premio_tirada", "&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
-				boton("bell", "&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
-				boton("red_bed", "&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),
-				boton("oak_door", "&eVolver a casa", "&7/casa · Vuelve al lugar guardado", 150, orden("/casa")),
-				boton("spyglass", "&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
-				boton("armor_stand", "&dGestos", "&7/gestos · Saluda o baila", 150, orden("/gestos")),
-				boton("music_disc_cat", "&dMúsica", "&7/musica · Graba tus discos", 150, orden("/musica")),
-				boton("name_tag", "&bUnir Java y Bedrock", "&7/vincular · La misma partida", 150, orden("/vincular")),
-				con(boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"),
-				switch (Acceso.conLauncher(j) ? Modpack.Estado.AL_DIA : Modpack.de(j)) { // El launcher lo actualiza solo.
-					case VIEJO -> con(boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.OTROS_LANZADORES)), "imagen=corona");
-					case NO -> con(boton("&aCalvosCraft Launcher", LAUNCHER, 150, enlace(CalvosEnlaces.MODPACK)), "imagen=corona");
-					default -> con(boton("&fWeb", "&7calvos.gg", 150, enlace(CalvosEnlaces.WEB)), "imagen=corona");
-				}
-			)
-		);
-		ActionButton novedades = boton("goat_horn", "&bNovedades", "&7/novedades · Qué ha cambiado", 150, orden("/novedades"));
-		if (Modpack.de(j) == Modpack.Estado.AL_DIA) {
-			botones.set(botones.size() - 1, novedades); // En el sitio de la web: con uno más quedaría una fila suelta fuera de la vista.
-		} else {
-			botones.add(novedades);
+		List<ActionButton> botones = new ArrayList<>(List.of(
+			// Primero, en grande, lo que más ayuda. Luego, por temas de cuatro en cuatro, y al final lo que casi no se usa.
+			principal(boton("writable_book", "Pregunta a Ivy", "&7Resuelve cualquier duda", CORTO, propia(IVY))),
+			boton("book", "Mi perfil", "&7Tu progreso y premios", CORTO, orden("/perfil")),
+			boton("goat_horn", "Novedades", "&7Qué ha cambiado", CORTO, orden("/novedades"))
+		));
+		switch (Acceso.conLauncher(j) ? Modpack.Estado.AL_DIA : Modpack.de(j)) { // El launcher lo actualiza solo.
+			case VIEJO -> botones.add(con(boton("&aActualizar", "&7Modpack nuevo", CORTO, enlace(CalvosEnlaces.OTROS_LANZADORES)), "imagen=corona"));
+			case NO -> botones.add(con(boton("&aLauncher", LAUNCHER, CORTO, enlace(CalvosEnlaces.MODPACK)), "imagen=corona"));
+			default -> {
+			}
 		}
+		botones.addAll(grupo("Tu casa", List.of(
+			boton("grass_block", "Mis parcelas", "&7Visita, consigue o vende parcelas", CORTO, orden("/parcela lista")),
+			boton("purple_shulker_box", "Mi baúl", "&7/baul · Guarda tus objetos a salvo", CORTO, orden("/baul")),
+			boton("oak_door", "Volver a casa", "&7/casa · Vuelve al lugar guardado", CORTO, orden("/casa")),
+			boton("red_bed", "Guardar casa", "&7/casa guardar · Guarda este lugar", CORTO, orden("/casa guardar"))
+		)));
+		botones.addAll(grupo("Jugar", List.of(
+			boton("tnt", "Juegos del Calvo", "&7/juegos · Partidas cortas en grupo", CORTO, orden("/juegos")),
+			boton("filled_map", "Mis vecinos", "&7/misiones · Sus historias", CORTO, orden("/misiones")),
+			boton("spyglass", "Mundo salvaje", "&7/salvaje · Explorar, con PvP", CORTO, orden("/salvaje")),
+			boton("bell", "Ir a la plaza", "&7/ciudad", CORTO, orden("/ciudad"))
+		)));
+		botones.addAll(grupo("Monedas", List.of(
+			boton("gold_ingot", "Mis monedas", "&7/monedas · Compras y estatuas", CORTO, orden("/monedas")),
+			boton("emerald", "Mercado", "&7/mercado · Comprar y vender", CORTO, orden("/mercado")),
+			boton("iron_sword", "Armería", "&7/armeria · Armas, kits y comida", CORTO, orden("/armeria")),
+			boton("calvoscraft:premio_tirada", "Calvomática", "&7Premios a cambio de monedas", CORTO, orden("/calvomatica"))
+		)));
+		botones.addAll(grupo("Con otros", List.of(
+			boton("player_head", "Amigos", "&7/amigos · Construye con ellos", CORTO, propia(AMIGO)),
+			boton("ender_pearl", "Ir con alguien", "&7/ir · Reúnete con otro jugador", CORTO, orden("/ir")),
+			boton("armor_stand", "Gestos", "&7/gestos · Saluda o baila", CORTO, orden("/gestos")),
+			boton("music_disc_cat", "Música", "&7/musica · Graba tus discos", CORTO, orden("/musica"))
+		)));
+		botones.add(boton("name_tag", "Java y Bedrock", "&7/vincular · La misma partida en los dos", CORTO, orden("/vincular")));
+		botones.add(con(boton("&fDiscord", "&7discord.gg/Calvos", CORTO, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"));
 		if (Administracion.puede(j)) {
-			botones.add(boton("command_block", "&6Administración", "&7/admin · Solo administradores", 150, Administracion.orden("/admin")));
+			botones.add(boton("command_block", "Administración", "&7/admin · Solo administradores", CORTO, Administracion.orden("/admin")));
 		}
 		abrir(
 			j, "&l¿Qué quieres hacer?", true, DialogAction.CLOSE,
-			List.of(saldo(j)), List.of(), botones, boton("Cerrar", null, 100, null), 2
+			List.of(saldo(j)), List.of(), botones, boton("Cerrar", null, CORTO, null), 2
 		);
 	}
 

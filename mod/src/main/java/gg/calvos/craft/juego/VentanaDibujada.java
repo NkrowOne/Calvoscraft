@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -45,6 +46,8 @@ final class VentanaDibujada {
 	private static final int CABECERA = 27, HUECO = 23, CASILLA = 43, FILA = 22, PIE = 9, BASE = 24;
 	/** La primera línea del texto y lo que miden los botones que solo hacen sitio. */
 	private static final int PRIMERA = 4, INVISIBLE = 2;
+	/** Con tantas filas ya no cabe una vacía. */
+	private static final int SIN_SEPARAR = 6;
 	/** Lo que Minecraft deja a los lados del texto, y algo de holgura para sus redondeos: si se pasa por poco, parte la línea. */
 	private static final int BORDES = 8 + 4;
 	/** Lo que mide «Descargar CalvosCraft Launcher» en la letra gruesa de Minecraft. */
@@ -86,6 +89,15 @@ final class VentanaDibujada {
 		while (!todos.isEmpty() && vacio(todos.getLast())) {
 			todos.removeLast();
 		}
+		List<String> temas = temas(todos);
+		int titulos = -1; // En qué fila van los nombres de los temas.
+		if (!temas.isEmpty()) {
+			columnas = temas.size();
+			titulos = agrupar(todos, temas);
+			if (titulos < 0 || titulos > 1 || !campos.isEmpty()) {
+				return null;
+			}
+		}
 		columnas = Math.min(columnas, Math.max(1, todos.size()));
 		int suyo = todos.stream().mapToInt(b -> b.button().width()).max().orElse(150);
 		if (salida != null) {
@@ -93,7 +105,7 @@ final class VentanaDibujada {
 			while (columnas > 1 && todos.size() % columnas != columnas - 1) {
 				todos.add(invisible());
 			}
-			todos.add(columnas == 1 ? salida : ancho(salida, suyo));
+			todos.add(columnas == 1 ? salida : ancho(temas.isEmpty() ? salida : Ventanas.con(salida, "discreto"), suyo));
 		}
 		while (todos.size() % columnas != 0) {
 			todos.add(invisible());
@@ -179,6 +191,13 @@ final class VentanaDibujada {
 				}
 				texto.append(LAMINA.en(b.substring(0, 1), izquierda, LOSA, 0xFFFFFF)).append(LAMINA.en(b.substring(2), izquierda + ancho - LOSA, LOSA, 0xFFFFFF));
 			}
+			if (n == total - 1 && titulos >= 0) {
+				int cada = (fila + 2) / columnas;
+				for (int c = 0; c < columnas; c++) {
+					int tx = CENTRO - fila / 2 + cada * c;
+					texto.append(LAMINA.escribir("ventana_tema" + titulos, GRUESA, tx + 3, temas.get(c), CIELO));
+				}
+			}
 			if (n >= PRIMERA && n - PRIMERA < lineas.size()) {
 				texto.append(lineas.get(n - PRIMERA));
 			}
@@ -194,6 +213,37 @@ final class VentanaDibujada {
 			),
 			todos, Optional.empty(), columnas
 		);
+	}
+
+	private static List<String> temas(List<ActionButton> botones) {
+		return botones.stream().map(b -> Marca.leer(b.button().label()).get("grupo")).filter(Objects::nonNull).distinct().toList();
+	}
+
+	/** Cada tema en su columna, con una fila vacía encima para su nombre. @return cuál es esa fila */
+	private static int agrupar(List<ActionButton> botones, List<String> temas) {
+		int n = temas.size();
+		List<List<ActionButton>> suyos = temas.stream().map(t -> botones.stream().filter(b -> t.equals(Marca.leer(b.button().label()).get("grupo"))).toList()).toList();
+		int primero = botones.indexOf(suyos.getFirst().getFirst());
+		List<ActionButton> l = new ArrayList<>(botones.subList(0, primero));
+		while (l.size() % n != 0) {
+			l.add(invisible());
+		}
+		int titulos = l.size() / n;
+		for (int c = 0; c < n; c++) {
+			l.add(invisible());
+		}
+		for (int f = 0; f < suyos.stream().mapToInt(List::size).max().orElse(0); f++) {
+			for (List<ActionButton> s : suyos) {
+				l.add(f < s.size() ? s.get(f) : invisible());
+			}
+		}
+		for (int c = 0; l.size() / n < SIN_SEPARAR && c < n; c++) {
+			l.add(invisible()); // Aire antes de lo último, si no hace falta desplazarse.
+		}
+		botones.stream().skip(primero).filter(b -> !Marca.leer(b.button().label()).containsKey("grupo")).map(b -> Ventanas.con(b, "discreto")).forEach(l::add);
+		botones.clear();
+		botones.addAll(l);
+		return titulos;
 	}
 
 	/** Un dibujo de varios trozos que ya vuelve solo a donde empezó. */
@@ -469,15 +519,12 @@ final class VentanaDibujada {
 
 	/** Con nuestra letra y, si es de un jugador, con su cara. */
 	private static ActionButton rotular(ActionButton b) {
-		MutableComponent rotulo = rotulo(b.button().label());
+		MutableComponent rotulo = Marca.leer(b.button().label()).containsKey("imagen") && b.button().width() > LETRERO ? launcher(b.button().label()) : rotulo(b.button().label());
 		return rotulo == null || vacio(b) ? b : new ActionButton(new CommonButtonData(rotulo, b.button().tooltip(), b.button().width()), b.action());
 	}
 
 	private static MutableComponent rotulo(Component c) {
-		if (Marca.leer(c).containsKey("imagen")) {
-			return launcher(c);
-		}
-		boolean principal = Marca.leer(c).containsKey("principal");
+		boolean principal = Marca.leer(c).containsKey("principal"), discreto = Marca.leer(c).containsKey("discreto");
 		MutableComponent r = Component.empty();
 		String cara = Marca.leer(c).get("cara");
 		if (cara != null) {
@@ -489,7 +536,7 @@ final class VentanaDibujada {
 			if (s == null) {
 				return null;
 			}
-			int color = principal ? ORO : t.color == CORAL || t.color == SUAVE || t.color == APAGADO ? t.color : BLANCO;
+			int color = principal ? ORO : t.color == CORAL || t.color == SUAVE || t.color == APAGADO ? t.color : discreto ? SUAVE : BLANCO;
 			r.append(Component.literal(s).withStyle(e -> e.withFont(Lamina.letra("ventana_boton")).withColor(color)));
 		}
 		return r.withStyle(Style::withoutShadow);

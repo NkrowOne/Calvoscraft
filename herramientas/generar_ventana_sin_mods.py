@@ -12,14 +12,16 @@ from generar_menu_ivy import AZUL, AZUL2, E, ESPACIOS, FINO, RAIZ, RES, SS, TITU
 
 PANEL = (19, 29, 56)
 #: Los anchos que puede tener. El servidor elige el menor en el que caben los botones.
-ANCHOS = (240, 272, 324)
+ANCHOS = (240, 272, 324, 404)
 ARRIBA, CABECERA, RADIO = 2, 25, 7
 #: Trozos lisos de 64 × 16, en blanco para poder teñirlos, y dónde empieza cada uno.
 LOSA, LOSAS = (64, 16), 48
 #: Lo que pone Minecraft debajo del texto: su margen y la separación; cada casilla con su nombre; cada fila de botones.
 HUECO, CASILLA, FILA, PIE, BASE = 23, 43, 22, 9, 24
 CASILLAS, FILAS = 4, 20
-LETRAS = (("titulo", "fredoka", 12, 11.2), ("fina", "fredoka_fina", 8, 0), ("gruesa", "fredoka", 8.5, 0), ("cifra", "fredoka", 10, .4), ("boton", "fredoka", 9, .2))
+LETRAS = (("titulo", "fredoka", 12, 11.2), ("fina", "fredoka_fina", 8, 0), ("gruesa", "fredoka", 8.5, 0), ("cifra", "fredoka", 10, .4), ("boton", "fredoka", 9, .2),
+          # Los nombres de los temas, entre dos filas de botones: sin nada encima o con una fila.
+          *((f"tema{f}", "fredoka", 8.5, HUECO + FILA * f + 8) for f in range(2)))
 HOJA = RES / "textures/font"
 
 
