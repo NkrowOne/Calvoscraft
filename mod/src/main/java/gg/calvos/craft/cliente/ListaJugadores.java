@@ -32,9 +32,9 @@ public final class ListaJugadores {
 	/** Lo que tarda en aparecer, en milisegundos. */
 	private static final float ENTRADA = 220;
 	private static final Map<Lugar, Sitio> SITIOS = Map.of(
-		Lugar.ENTRANDO, new Sitio("Entrando", "ausente", APAGADO), Lugar.CIUDAD, new Sitio("En la ciudad", "ciudad", 0xFF5EB2F5), Lugar.PARCELA, new Sitio("En su parcela", "parcela", VERDE),
-		Lugar.VISITA, new Sitio("De visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Mundo salvaje", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("En el Nether", "nether", CORAL),
-		Lugar.END, new Sitio("En el End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("En una partida", "juegos", 0xFFC79BFF)
+		Lugar.ENTRANDO, new Sitio("Entrando", "ausente", APAGADO), Lugar.CIUDAD, new Sitio("Ciudad", "ciudad", 0xFF5EB2F5), Lugar.PARCELA, new Sitio("Parcela", "parcela", VERDE),
+		Lugar.VISITA, new Sitio("Visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Exterior", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("Nether", "nether", CORAL),
+		Lugar.END, new Sitio("End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("Juegos", "juegos", 0xFFC79BFF)
 	);
 	private static final Dato[] DATOS = {new Dato("minecraft.calvos.gg", "servidor", 28, 14), new Dato("discord.gg/Calvos", "discord", 24, 18), new Dato("Escribe /ayuda", "written_book", 24, 0)};
 	private static final Sitio AUSENTE = new Sitio("Ausente", "ausente", APAGADO);
@@ -75,12 +75,12 @@ public final class ListaJugadores {
 
 		/** Lo que ocupan a la derecha del nombre, con su margen. */
 		int derecha(Pintor p) {
-			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 10 : 0) + this.launcher(p);
+			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 18 : 0) + this.launcher(p);
 		}
 
 		/** Si nadie juega con él, no se le guarda sitio. */
 		int launcher(Pintor p) {
-			return !conLauncher() ? 0 : LAUNCHER_ICONO + (this.letrero ? 5 + p.mide("gruesa_8", LAUNCHER[1]) + 12 : 3);
+			return !conLauncher() ? 0 : LAUNCHER_ICONO + (this.letrero ? 5 + p.mide("gruesa_8", LAUNCHER[1]) + (this.lugar ? 22 : this.conexion ? 16 : 6) : 3);
 		}
 
 		int conexion(Pintor p) {

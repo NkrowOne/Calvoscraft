@@ -14,6 +14,7 @@ import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.ParcelasBedrock;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.TextosBedrock;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -172,6 +173,12 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 			return "Parcela " + p.id() + " · " + p.lado() + "×" + p.lado() + precio;
 		}
 
+		/** Para Bedrock, donde la letra no se puede encoger y lo demás se saldría de la placa. */
+		static String corto(Plano.Parcela p, String dueno) {
+			Parcelas.Titulo t = Parcelas.titulo(p.id());
+			return "N.º " + p.id() + (t != null && t.venta > 0 ? " · En venta" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas");
+		}
+
 		static void nombre(TextDisplayElement t, String dueno) {
 			poner(t, dueno == null ? "Libre" : dueno, dueno == null ? VERDE : CREMA, 1.55F);
 		}
@@ -187,6 +194,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 
 		/** A quiénes de Bedrock les tapa el nombre una pared, que allí no lo escondería. */
 		private Set<UUID> tapados = Set.of();
+		private final Map<UUID, Integer> vistos = new HashMap<>();
 
 		private Letras() {
 			this.nombre.setVisibilityPredicate(j -> !Bedrock.es(j));
@@ -214,8 +222,9 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 			}
 			Set<UUID> ahora = new HashSet<>();
 			for (var red : this.getWatchingPlayers()) {
-				if (Bedrock.es(red.player) && !TextosBedrock.aLaVista(red.player, this.enBedrock.getCurrentPos())) {
-					ahora.add(red.player.getUUID());
+				UUID quien = red.player.getUUID();
+				if (Bedrock.es(red.player) && this.vistos.merge(quien, TextosBedrock.hasta(red.player, this.enBedrock.getCurrentPos(), this.vistos.getOrDefault(quien, 0)), (antes, nuevo) -> nuevo) == 0) {
+					ahora.add(quien);
 				}
 			}
 			if (this.primera || !ahora.equals(this.tapados)) {
@@ -229,7 +238,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 		void escribir(Plano.Parcela p, String dueno) {
 			this.parcela = p;
 			nombre(this.nombre, dueno);
-			this.enBedrock.setText(Component.literal(dueno == null ? "Libre" : dueno).withColor(dueno == null ? VERDE : CREMA).append(Component.literal("\n" + datos(p, dueno)).withColor(ARENA)));
+			this.enBedrock.setText(Component.literal(dueno == null ? "Libre" : dueno).withColor(dueno == null ? VERDE : CREMA).append(Component.literal("\n" + corto(p, dueno)).withColor(ARENA)));
 		}
 	}
 

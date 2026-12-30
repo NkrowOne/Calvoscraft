@@ -109,6 +109,16 @@ def dibujos():
             if c in colores:
                 escudo.putpixel((x, y), (*colores[c], 255))
     escudo.save(BEDROCK / "textures/ui/calvos/icono_escudo.png", optimize=True)
+    # El del farol del mar es una tira animada, que en un botón sale entera: este está quieto.
+    farol = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            borde, dentro = min(x, y, 15 - x, 15 - y), max(abs(x - 7.5), abs(y - 7.5))
+            c = (0x7F, 0xA8, 0xA2) if borde == 0 else (0xA9, 0xC9, 0xC0) if borde == 1 else (0xF4, 0xFB, 0xF6) if dentro < 3 else (0xD3, 0xE8, 0xDF)
+            if borde > 1 and x in (4, 11) and y in (4, 11) or borde > 1 and (x + 3 * y) % 11 == 0 and dentro >= 3:
+                c = (0xB4, 0xD6, 0xCC)
+            farol.putpixel((x, y), (*c, 255))
+    farol.save(BEDROCK / "textures/ui/calvos/icono_farol_mar.png", optimize=True)
 
 
 ESCUDO = (

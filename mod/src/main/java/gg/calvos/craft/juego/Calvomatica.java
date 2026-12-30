@@ -183,7 +183,8 @@ public final class Calvomatica {
 				otro.teleportTo(nivel, MIRADOR.x + 0.4, MIRADOR.y, MIRADOR.z + 4.5, Set.of(), giro + 14, -14, true);
 			}
 		}
-		j.sendSystemMessage(Texto.de("&7Agáchate para omitir la animación"), true);
+		// En Bedrock, el aviso sobre la barra de objetos taparía el nombre de la tarjeta.
+		j.sendSystemMessage(Texto.de("&7Agáchate para omitir la animación"), !Bedrock.es(j));
 		sonar(nivel, SoundEvents.LEVER_CLICK, 1, 0.8F);
 		sonar(nivel, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 1.5F);
 	}
@@ -471,7 +472,13 @@ public final class Calvomatica {
 			Premios.Aura a = clave == null ? null : Premios.aura(clave);
 			// En combate o a escondidas no se ve: delataría al jugador. Tirando tampoco: se le cruzaría por delante de las tarjetas.
 			if (a != null && (actual == null || actual.jugador != j) && !j.isInvisible() && !j.isSpectator() && !j.isShiftKeyDown() && !Combate.enCombate(j) && Sesion.iniciada(j)) {
-				((ServerLevel) j.level()).sendParticles(a.particula(), j.getX(), j.getY() + 2.1, j.getZ(), 1, 0.3, 0.12, 0.3, 0);
+				ServerLevel nivel = (ServerLevel) j.level();
+				Vec3 mira = Vec3.directionFromRotation(0, j.getYRot());
+				for (ServerPlayer otro : nivel.players()) {
+					// En Bedrock son mucho más grandes y a quien la lleva le tapan la vista: la suya le sale a la espalda.
+					double atras = otro == j && Bedrock.es(j) ? 0.9 : 0;
+					nivel.sendParticles(otro, a.particula(), false, false, j.getX() - mira.x * atras, j.getY() + 2.1, j.getZ() - mira.z * atras, 1, 0.3, 0.12, 0.3, 0);
+				}
 			}
 		}
 	}
