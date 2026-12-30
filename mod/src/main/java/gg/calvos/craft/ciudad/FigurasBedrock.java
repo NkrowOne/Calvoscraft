@@ -113,7 +113,7 @@ public final class FigurasBedrock {
 			return; // Se ha descargado su zona: quien la usa la vuelve a crear en un segundo.
 		}
 		Float antes = f.valores.put(propiedad, valor);
-		if (antes != null && antes != valor) {
+		if ((antes == null ? 0F : antes) != valor) {
 			for (ServerPlayer j : nivel.players()) {
 				if (Adorno.esBedrock(j)) {
 					avisar(j, id, propiedad, valor);

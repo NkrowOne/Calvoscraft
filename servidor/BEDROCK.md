@@ -41,14 +41,15 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 - La avioneta con la pancarta, los rótulos de los comercios y de los portales y la zona de juego de Ivy son los mismos dibujos que en Java, con cuerpo propio.
 - Los textos flotantes se verían a través de las paredes: el servidor solo manda los que cada jugador tiene a la vista (`TextosBedrock.java`).
-- Los muebles de mods salen como bloques normales parecidos: una silla es una escalera; un armario, un barril (`Muebles.java`). Al acercarse por primera vez, una línea en el chat cuenta que en Java se ven completos; como mucho una por semana.
+- Los muebles de mods se ven con su forma, tanto en la ciudad como los que coloca un jugador, y también como objetos, con su nombre en español. Las excepciones salen como un bloque normal parecido (`Muebles.java`): los 24 estantes de pared de TSA Decorations y, cuando los coloca un jugador, los muebles de PolyDecorations que no son mesas. Los sacos de dormir y los postes de cartel no tienen icono.
 - La tumba es la misma lápida que en Java, con corona, velas, flores y el texto flotando encima. Cuando deja de estar protegida y la puede abrir cualquiera, sale agrietada y con las velas apagadas. La cabeza del jugador y los dos objetos que la acompañan solo se ven en Java.
 - Los carteles de la ciudad son los mismos que en Java: flechas, pilares y planos.
 - La noria es la misma que en Java: gira a la vez, enciende sus luces de noche y se puede subir a ella.
 - Las cabezas de criaturas se ven con su dibujo, también en el inventario. Las mazmorras están hechas con bloques normales: se ven igual que en Java.
 - Ivy y los vecinos son los mismos que en Java, con sus gorros, gestos y nombre. Lo que dicen sale también sobre la barra de objetos.
 - El logo sale en letras. Los menús son listas de botones grandes, para tocarlas con el dedo (`Formularios.java`): quien crea un menú con `Botonera.mostrar` o una ventana con `Ventanas.abrir` ya tiene la versión de Bedrock.
-- Las estatuas, los arcos de las parcelas y las coronas tienen miles de piezas, demasiadas para un móvil: allí salen en una versión sencilla, con bloques.
+- Las estatuas de los premios, sus peanas, los arcos de las parcelas, los gorros y el baúl morado son los mismos que en Java. La tapa del baúl también se abre.
+- En el chat de Bedrock no se puede pulsar nada: cada botón entre corchetes se cambia por el comando que hay que escribir (`Bedrock.chat`). Quien escribe un mensaje no tiene que hacer nada.
 - El chat de voz y los gestos de los mods no funcionan en Bedrock.
 
 ## Gráficos propios para Bedrock
@@ -61,6 +62,11 @@ los móviles vuelven a preguntar si confían en el servidor.
 - Los carteles se dibujan con `python3 herramientas/generar_senales.py`. También son una sola entidad, `calvoscraft:senal`: el servidor le dice a cada una qué cartel es, por su puesto en `senales.json`, y con ese número el móvil elige la forma y el dibujo (`Senales.java` y `ExtensionGeyser.java`).
 - Ivy, los vecinos, su zona, los rótulos, el regalo y la avioneta se dibujan con `python3 herramientas/generar_bedrock.py`. Ejecútalo después de cambiar un neón, un vecino, los muebles de `Ivy.java` o la avioneta de `Vida.java`. El servidor los coloca con `FigurasBedrock.java`.
 - Los dibujos de los botones salen de `herramientas/generar_iconos_bedrock.py`, que relaciona cada objeto de Java con su textura de Bedrock.
+- Los gorros, las estatuas, los arcos y el baúl también salen de `generar_bedrock.py`, a partir de los modelos de Java. Los gorros son objetos propios (`custom_mappings/gorros.json`); lo demás, una sola entidad, `calvoscraft:obra`.
+- Los muebles se generan con `python3 herramientas/generar_muebles_bedrock.py muebles.tsv resource_pack.zip client.jar`, después de `generar_bedrock.py`. Repítelo al actualizar TSA Decorations o PolyDecorations. La lista `muebles.tsv` la escribe un servidor de pruebas arrancado con la variable `CALVOS_MUEBLES=ruta` cuando entra alguien desde Bedrock; `resource_pack.zip` es el de la carpeta `polymer/` de ese servidor, y `client.jar`, el juego de Java.
+- Los muebles de la ciudad son bloques propios (`custom_mappings/muebles.json`) sobre estados de bloque de notas y de cuerda que no existen en una partida normal. Los que coloca un jugador son la entidad `calvoscraft:mueble`, porque los bloques propios no llegan para todos.
+- Los objetos de los mods se llamaban `item.tsa.…` en Bedrock. Al arrancar, `PrepararGeyser.java` escribe sus nombres en español en `Geyser-Fabric/locales/overrides/`.
+- `herramientas/ver_bedrock.py` tiene las funciones para dibujar un modelo de Bedrock en una imagen y revisarlo sin abrir el juego.
 
 ## Versiones
 
