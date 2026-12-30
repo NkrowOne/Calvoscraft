@@ -47,7 +47,8 @@ public final class Reinicio {
 	private static int visto;
 	/** El panel azul marino de arriba. Sus medidas, en herramientas/generar_aviso_reinicio.py. */
 	private static final Lamina PANEL = new Lamina("aviso_reinicio.json", "reinicio");
-	private static final int ANCHO = 200, TEXTO = 31, DERECHA = 197;
+	private static final int ANCHO = 200, TEXTO = 31;
+	private static final String FRASE = "El servidor se va a reiniciar en";
 	/** La barra se ve por la ranura del panel, que no llega a sus extremos. */
 	private static final float RANURA = 14 / 182F, LARGO = 167 / 182F;
 	private static ServerBossEvent barra;
@@ -154,7 +155,7 @@ public final class Reinicio {
 		float queda = Math.min(1F, (float) quedan / total);
 		barra.setName(panel(quedan));
 		barra.setProgress(RANURA + LARGO * queda);
-		sencilla.setName(Texto.de("&fEl servidor se reinicia en &e" + tiempo(quedan)));
+		sencilla.setName(Texto.de("&fEl servidor se va a reiniciar en &e" + tiempo(quedan)));
 		sencilla.setProgress(queda);
 		boolean toca = dicho == Integer.MAX_VALUE;
 		for (int m : MENSAJES) {
@@ -175,7 +176,7 @@ public final class Reinicio {
 	}
 
 	private static void avisar(ServerPlayer j, int quedan) {
-		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se reinicia en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Todo queda guardado." : "")));
+		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se va a reiniciar en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Todo queda guardado." : "")));
 	}
 
 	/** Los gráficos pueden terminar de cargarse a mitad de la cuenta. */
@@ -190,8 +191,8 @@ public final class Reinicio {
 		return Component.empty().withStyle(Style::withoutShadow)
 			.append(PANEL.pieza(PANEL.datos.get("panel").getAsString()))
 			.append(PANEL.en(PANEL.datos.get("reloj").getAsString(), 14, 14, 0xFFFFFF))
-			.append(PANEL.escribir("reinicio_texto", 7.4, TEXTO, "El servidor se reinicia", 0xF4F7FF))
-			.append(PANEL.escribir("reinicio_tiempo", 8, DERECHA - PANEL.ancho(reloj, 8), reloj, quedan <= 10 ? 0xF77575 : 0xFFCC4D))
+			.append(PANEL.escribir("reinicio_texto", 7.4, TEXTO, FRASE, 0xF4F7FF))
+			.append(PANEL.escribir("reinicio_tiempo", 8, TEXTO + PANEL.ancho(FRASE, 7.4) + 4, reloj, quedan <= 10 ? 0xF77575 : 0xFFCC4D))
 			.append(PANEL.pieza(Lamina.mover(ANCHO)));
 	}
 
