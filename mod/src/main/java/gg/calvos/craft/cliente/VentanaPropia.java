@@ -298,6 +298,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			tx += volver ? 34 : 0;
 			cabe -= 34;
 		}
+		String figura = this.marcas.get("figura");
+		if (figura != null) {
+			p.figura(figura, tx - 8, y - 12, 60); // Asoma un poco por encima del panel.
+			tx += 60;
+			cabe -= 60;
+		}
 		p.texto("gruesa_15", p.recortar("gruesa_15", plano(this.title), cabe), tx, y + cab / 2F + 5, 0xFFFFFFFF);
 		this.desplazable(p, cuerpo, x + m, y + cab + m, ancho - 2 * m, total - cab - m - (pie > 0 ? pie : m), 10);
 		if (pie > 0) {

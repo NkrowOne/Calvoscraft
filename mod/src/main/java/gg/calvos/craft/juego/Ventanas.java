@@ -179,6 +179,10 @@ public final class Ventanas {
 		if (salida != null && salida.button().label().getString().equals("Volver")) {
 			salida = con(salida, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
 		}
+		String figura = Titulos.de(titulo.getString());
+		if (figura != null) {
+			titulo = Marca.poner(titulo.copy(), "figura=" + figura);
+		}
 		if (Formularios.usa(j)) {
 			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
 			return;
