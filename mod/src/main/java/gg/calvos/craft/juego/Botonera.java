@@ -173,7 +173,7 @@ abstract class Botonera extends ChestMenu {
 	private static double[] caja(int hueco, int ancho, int alto) {
 		int c = hueco % 9, f = hueco / 9;
 		boolean pie = f == 5;
-		if (ancho == 9 && alto == 1 && !pie) {
+		if (ancho == 9 && alto == 1) {
 			return new double[] {5, 17.2 + 18 * f, 166, 16.6};
 		}
 		double x = c == 0 ? 5 : c == 3 ? 61.5 : c == 6 && ancho == 3 ? 118 : 7.4 + 18 * c;
