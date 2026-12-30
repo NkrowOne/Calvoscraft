@@ -32,6 +32,10 @@ DEP = ("##..###.##.", "#.#.#...#.#", "#.#.##..##.", "#.#.#...#..", "##..###.#.."
 GRIETA = {(3, 0), (3, 1), (4, 2), (4, 3), (5, 4), (4, 5), (3, 6), (3, 7), (2, 8), (5, 5), (6, 6), (7, 6), (8, 7)}
 
 
+#: Dónde va cada vela y hasta qué altura llega. Las llamas que tiemblan y las chispas las pone Tumbas.java, con estas mismas medidas.
+VELAS = (4, -2.2, 4.6), (2.4, -0.4, 3.4), (2.1, -3.9, 2.9)
+
+
 class Tumba(Modelo):
     """Un modelo que, además de ir al paquete de Java, se queda aquí para pasarlo a Bedrock."""
 
@@ -117,8 +121,8 @@ def tumba(viva):
     m.caja(-3.5, 13, 4, 3.5, 14, 7, piedra)
     m.caja(-2, 14, 4, 2, 14.5, 7, piedra)
     m.caja(-4, 3.5, 3.9, 4, 11.5, 4, lapida(viva), caras=("north",))
-    # Dos velas, encendidas mientras la tumba solo se abre a su dueño.
-    for n, (x, z, alto) in enumerate(((4, -2.2, 4.6), (2.4, -0.4, 3.4))):
+    # Tres velas, encendidas mientras la tumba solo se abre a su dueño.
+    for n, (x, z, alto) in enumerate(VELAS):
         m.caja(x - 0.75, 1.9, z - 0.75, x + 0.75, alto, z + 0.75, liso(CERA if viva else por(CERA, 0.72), 0.05), detalle=3)
         m.caja(x - 0.15, alto, z - 0.15, x + 0.15, alto + 0.5, z + 0.15, (52, 44, 44))
         if viva:

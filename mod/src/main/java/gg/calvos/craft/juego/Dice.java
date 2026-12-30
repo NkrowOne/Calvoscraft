@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import gg.calvos.craft.ciudad.Utileria;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Simón dice: se obedece solo cuando lo dice él. Cada vez hay menos tiempo y más listos que se hacen pasar por Simón. */
@@ -90,7 +90,6 @@ final class Dice extends Partida {
 		boolean picado;
 	}
 
-	private final Map<BlockPos, BlockState> boca = new HashMap<>();
 	private final Map<Jugador, Suyo> van = new HashMap<>();
 	private final Set<Jugador> vuelan = new HashSet<>();
 	private final Set<Jugador> pican = new HashSet<>();
@@ -121,18 +120,8 @@ final class Dice extends Partida {
 		return objeto(Items.BREEZE_ROD, "&eMicrófono", "&7Empuja a los demás. Si Simón no te lo manda, tú verás");
 	}
 
-	@Override
-	void preparar() {
-		for (var e : this.datos.getAsJsonArray("boca")) {
-			var l = e.getAsJsonArray();
-			BlockPos p = new BlockPos(this.cx + l.get(0).getAsInt(), this.alto(l.get(1).getAsInt()), l.get(2).getAsInt());
-			this.boca.put(p, this.nivel.getBlockState(p));
-		}
-	}
-
 	private void hablar(boolean abre) {
-		int abajo = this.boca.keySet().stream().mapToInt(BlockPos::getY).min().orElse(0);
-		this.boca.forEach((p, b) -> this.nivel.setBlock(p, !abre ? b : (p.getY() <= abajo + 1 ? Blocks.CONCRETE.red() : Blocks.CONCRETE.black()).defaultBlockState(), Block.UPDATE_CLIENTS));
+		Utileria.cambiar(this.cx, abre);
 	}
 
 	@Override
@@ -152,10 +141,8 @@ final class Dice extends Partida {
 			return;
 		}
 		int va = this.t - this.desde;
-		if (va == 5 || va == 15) {
-			this.hablar(false);
-		} else if (va == 10) {
-			this.hablar(true);
+		if (va > 0 && va < 30 && va % 5 == 0) {
+			this.hablar(va % 10 == 0);
 		}
 		for (Jugador p : this.vivos()) {
 			Suyo s = this.van.get(p);

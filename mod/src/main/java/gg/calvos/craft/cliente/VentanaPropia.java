@@ -279,6 +279,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		p.fin();
 	}
 
+	/** El texto que acompaña al principal: algo menos claro, pero cómodo de leer. */
+	private static final int ACOMPANA = 0xFFC3D0EC;
+
 	private static String plano(Component c) {
 		return c.getString().strip();
 	}
@@ -327,7 +330,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			tx += 60;
 			cabe -= 60;
 		}
-		p.texto("gruesa_15", p.recortar("gruesa_15", plano(this.title), cabe), tx, y + cab / 2F + 5, 0xFFFFFFFF);
+		p.texto("gruesa_18", p.recortar("gruesa_18", plano(this.title), cabe), tx, y + cab / 2F + 6, 0xFFFFFFFF);
 		this.desplazable(p, cuerpo, x + m, y + cab + m, ancho - 2 * m, total - cab - m - (pie > 0 ? pie : m), 10);
 		if (pie > 0) {
 			p.caja(x + m, y + total - pie, ancho - 2 * m, 1, 0, LINEA);
@@ -446,7 +449,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				} else if (logo(m.contents())) {
 					l.add(new Logo());
 				} else {
-					Parrafo t = new Parrafo(p, m.contents(), ancho);
+					// Lo primero que se lee, más grande; si antes van los datos o no es lo primero, el texto acompaña.
+					Parrafo t = new Parrafo(p, m.contents(), ancho, todo.stream().allMatch(q2 -> q2 instanceof Logo || q2 instanceof Aviso) && l == todo ? Peso.GUIA : Peso.DETALLE);
 					l.add(t.tono() == CORAL || t.tono() == VERDE ? new Aviso(new Parrafo(p, m.contents(), ancho - 48), t.tono()) : t);
 				}
 			} else if (b instanceof ItemBody i) {
@@ -626,26 +630,48 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private record Palabra(String texto, String letra, int color, float x, int linea) {
 	}
 
+	/** Cuánto destaca un texto: el que abre la ventana, el que lo acompaña o el de dentro de otra pieza. */
+	private enum Peso {
+		GUIA, DETALLE, NORMAL
+	}
+
 	/** Texto con sus colores, repartido en líneas. */
 	static final class Parrafo implements Pieza {
-		private static final int SALTO = 17;
+		private static final int SALTO = 17, SALTO_GUIA = 21;
 		private final List<Palabra> palabras = new ArrayList<>();
 		private final int lineas;
+		/** Cuántas líneas ocupa lo que va en grande. */
+		private int grandes;
 		private float largo;
 
 		Parrafo(Pintor p, Component c, float ancho) {
+			this(p, c, ancho, Peso.NORMAL);
+		}
+
+		/** Lo que va de otro color es lo importante: también lleva la letra gruesa. En una guía, la primera frase va en grande y el resto acompaña. */
+		Parrafo(Pintor p, Component c, float ancho, Peso peso) {
 			float[] x = {0};
 			int[] n = {0};
+			List<Trozo> todo = trozos(c);
+			boolean mezcla = todo.stream().anyMatch(t -> t.color == BLANCO || t.color == SUAVE) && todo.stream().anyMatch(t -> destaca(t.color));
+			boolean guia = peso == Peso.GUIA && p.mide("fina_14", c.getString().split("\n", 2)[0]) < 1.9F * ancho;
+			boolean[] grande = {guia};
 			c.visit((estilo, texto) -> {
-				String letra = estilo.isBold() ? "gruesa_13" : "fina_12";
-				int color = color(estilo);
+				int tono = color(estilo);
+				boolean gruesa = estilo.isBold() || mezcla && destaca(tono);
 				boolean nueva = false;
 				for (String linea : texto.split("\n", -1)) {
 					if (nueva) {
 						x[0] = 0;
 						n[0]++;
+						if (grande[0]) {
+							grande[0] = false;
+							this.grandes = n[0];
+						}
 					}
 					nueva = true;
+					String letra = grande[0] ? gruesa ? "gruesa_15" : "fina_14" : gruesa ? "gruesa_13" : "fina_12";
+					int color = tono == BLANCO && !gruesa && !grande[0] && (guia || peso == Peso.DETALLE) ? ACOMPANA : tono;
 					for (String palabra : linea.split("(?<= )")) {
 						float w = p.mide(letra, palabra);
 						if (x[0] > 0 && x[0] + p.mide(letra, palabra.strip()) > ancho) {
@@ -662,6 +688,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				return Optional.empty();
 			}, Style.EMPTY);
 			this.lineas = n[0] + 1;
+			if (grande[0]) {
+				this.grandes = this.lineas;
+			}
+		}
+
+		private static boolean destaca(int color) {
+			return color != BLANCO && color != SUAVE;
 		}
 
 		/** Su color, si todo va en el mismo; si no, 0. */
@@ -675,13 +708,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public float alto() {
-			return this.lineas * SALTO;
+			return this.lineas * SALTO + this.grandes * (SALTO_GUIA - SALTO);
 		}
 
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
 			for (Palabra q : this.palabras) {
-				p.texto(q.letra, q.texto, x + q.x, y + 12 + q.linea * SALTO, q.color);
+				p.texto(q.letra, q.texto, x + q.x, y + (q.linea < this.grandes ? 14 : 12) + q.linea * SALTO + Math.min(q.linea, this.grandes) * (SALTO_GUIA - SALTO), q.color);
 			}
 		}
 	}
@@ -703,11 +736,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		};
 	}
 
-	/** Datos sueltos, cada uno en su ficha: arriba el valor y debajo qué es. */
+	/** Datos sueltos, cada uno en su ficha: arriba qué es y debajo, en grande, el valor. */
 	private record Cifras(List<Component> todas) implements Pieza {
 		@Override
 		public float alto() {
-			return 50;
+			return 56;
 		}
 
 		@Override
@@ -718,9 +751,17 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				Component c = this.todas.get(i);
 				List<Component> s = c.getSiblings();
 				float cx = x + i * (cada + 8);
-				p.caja(cx, y, cada, 50, 9, HUNDIDA);
-				p.texto("gruesa_15", plano(s.get(1)), cx + 14, y + 23, BLANCO);
-				p.texto("fina_10", plano(s.get(0)).replace(":", ""), cx + 14, y + 38, SUAVE);
+				String cuanto = plano(s.get(1));
+				p.caja(cx, y, cada, 56, 9, HUNDIDA);
+				float tx = cx + 14, cabe = cada - 24;
+				if (Marca.leer(c).containsKey("cara")) {
+					p.cara(piel(cuanto), true, cx + 12, y + 12, 32, 6, HUNDIDA);
+					tx += 40;
+					cabe -= 40;
+				}
+				String letra = p.mide("gruesa_18", cuanto) <= cabe ? "gruesa_18" : p.mide("gruesa_15", cuanto) <= cabe ? "gruesa_15" : "gruesa_13";
+				p.texto("fina_10", p.recortar("fina_10", plano(s.get(0)).replace(":", ""), cabe), tx, y + 19, SUAVE);
+				p.texto(letra, p.recortar(letra, cuanto, cabe), tx, y + 40, BLANCO);
 			}
 		}
 	}
@@ -822,6 +863,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		private final int columnas;
 		private final int alto;
 		private final boolean dibujos;
+		/** Si solo se puede cerrar, un botón pequeño a la derecha: lo importante es lo que se lee. */
+		private final boolean discreto;
 
 		Rejilla(Pintor p, List<Boton> todos, int columnas, float ancho) {
 			this.todos = todos;
@@ -834,7 +877,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				b.lineas = !enteras || b.ayuda == null ? null : b.partir(p, (ancho - AIRE * (columnas - 1)) / columnas - 72);
 				lineas = b.lineas == null ? lineas : Math.max(lineas, b.lineas.size());
 			}
-			this.alto = this.dibujos ? 38 + 12 * lineas : todos.stream().anyMatch(b -> b.ayuda != null) ? 46 : 36;
+			this.discreto = todos.size() == 1 && todos.getFirst().soloCierra;
+			this.alto = this.discreto ? 30 : this.dibujos ? 38 + 12 * lineas : todos.stream().anyMatch(b -> b.ayuda != null) ? 46 : 36;
 		}
 
 		@Override
@@ -845,6 +889,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
+			if (this.discreto) {
+				VentanaPropia.this.colocar(this.todos.getFirst(), x + w - 96, y, 96, this.alto);
+				this.todos.getFirst().pintar(p, x + w - 96, y, 96, this.alto);
+				return;
+			}
 			for (int f = 0; f * this.columnas < this.todos.size(); f++) {
 				List<Boton> fila = this.todos.subList(f * this.columnas, Math.min(this.todos.size(), (f + 1) * this.columnas));
 				int huecos = this.dibujos ? this.columnas : fila.size();
@@ -869,6 +918,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		private final int medida;
 		/** Borra o deshace algo: sale en rojo. Y «quitar»: el nombre acaba en un aspa. */
 		private final boolean peligro, quitar;
+		private final boolean soloCierra;
 		private boolean cortado;
 		boolean principal;
 		/** La explicación entera, si la ventana le hace sitio. */
@@ -887,6 +937,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.medida = Math.max(1, a.button().width());
 			this.peligro = !this.trozos.isEmpty() && this.trozos.getFirst().color == CORAL && !this.marcas.containsKey("normal");
 			this.principal = this.marcas.containsKey("principal");
+			this.soloCierra = a.action().isEmpty() && !this.conDibujo() && this.ayuda == null;
 		}
 
 		/** El objeto que lo representa: uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»). */

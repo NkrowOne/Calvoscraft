@@ -46,7 +46,7 @@ final class MenuJuegos {
 		} else if (Marcador.apagado()) {
 			ahora = "&fLos juegos están desactivados por ahora.";
 		} else if (p == null) {
-			ahora = "&fPartidas cortas en grupo, cada media hora o cuando tú quieras. Tu inventario queda guardado.\n" + Torneo.anuncio() + "\n" + Asalto.anuncio(j);
+			ahora = "&fPartidas cortas en grupo, cada media hora o cuando tú quieras. Tu inventario queda guardado.\n" + Torneo.anuncio() + "\n" + Asalto.anuncio(j) + "\n" + Caza.anuncio();
 			for (Tipo k : Tipo.values()) {
 				String falta = Juegos.falta(j, k);
 				if (falta != null) {
