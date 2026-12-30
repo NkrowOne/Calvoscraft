@@ -3,8 +3,9 @@
 
     python3 herramientas/generar_mapa_bedrock.py
 
-El juego escribe las coordenadas en un texto, el de la clave map.position. Aquí ese texto se cambia por otro fácil de partir (texts/*.lang), y hud_screen.json saca de él los números:
-un hueco que mide tantos puntos como bloques faltan hasta el borde empuja el plano, y el punto del centro no se mueve.
+El juego escribe las coordenadas en un texto, el de la clave map.position. hud_screen.json busca trozos en ese texto, y por eso su forma está fijada aquí (texts/*.lang).
+Cada trozo que encuentra enseña un hueco: los de decenas miden decenas de puntos y los de unidades, unidades. Entre todos empujan el plano, y el punto del centro no se mueve.
+No se hacen cuentas: el juego no convierte esos textos en números.
 Si se está en la ciudad lo dice el servidor (MapaBedrock.java) encendiendo la regla de los días jugados, que no se usa para nada más.
 El plano sale del dibujo de la ciudad, igual que el de los carteles (plano_ciudad.py): hay que repetirlo cuando cambien las calles o las parcelas.
 """
@@ -17,8 +18,11 @@ from generar_menus_bedrock import AZUL, BEDROCK, BLANCO, HONDO, PANEL, PANEL2, c
 
 #: Los idiomas de Bedrock. En todos hay que cambiar el texto de las coordenadas.
 IDIOMAS = "bg_BG cs_CZ da_DK de_DE el_GR en_GB en_US es_ES es_MX fi_FI fr_CA fr_FR hu_HU id_ID it_IT ja_JP ko_KR nb_NO nl_NL pl_PL pt_BR pt_PT ru_RU sk_SK sv_SE tr_TR uk_UA zh_CN zh_TW".split()
-#: Lo que separa los números. Con doce letras, los doce primeros caracteres son siempre un número entero y alguna letra.
-N = 12
+#: Cómo quedan las coordenadas: con lo que va delante y detrás de cada número se sabe cuál es.
+TEXTO = "X %1$s  Y %2$s  Z %3$s§r"
+#: Lo más lejos que se puede estar del centro del mapa, en bloques: algo más que la ciudad.
+FIJO = 390
+ENTRE = {"x": ("X ", "  Y"), "z": ("Z ", "§r")}
 #: Lo que abarca el plano, en bloques: el de los carteles.
 X0, X1, Z0, Z1 = -226, 226, -346, 226
 #: Lo que se ve de él: el ancho y el alto de la ventana, en puntos del juego, que son también bloques.
@@ -47,35 +51,50 @@ def dibujos():
     dibujo("mapa_texto", 24, 14, lambda d: caja(d, (0, 0, 24, 14), 5, (*PANEL, 235), (*AZUL, 255), 1), 6)
 
 
-def resta(texto, letra):
-    """Quita del texto todas las veces que puede salir esa letra."""
-    for _ in range(N):
-        texto = f"({texto} - '{letra}')"
-    return texto
+def huecos(eje):
+    """(ancho, lo que tiene que haber en el texto, lo que no puede haber) de los huecos de un eje. Los que se ven miden, entre todos, FIJO menos la coordenada."""
+    antes, detras = ENTRE[eje]
+    menos = antes + "-"
+    yield FIJO, [menos], []
+    for u in range(10):
+        yield u, [menos, f"{u}{detras}"], []
+        yield 10 - u, [f"{u}{detras}"], [menos]
+    for a, ancho in ((menos, lambda t: 10 * t), (antes, lambda t: FIJO - 10 - 10 * t)):
+        for t in range(FIJO // 10):
+            if t == 0:
+                casos = [([f"{a}{u}{detras}"], []) for u in range(10)]  # Una sola cifra.
+            elif 10 * t < FIJO // 10:
+                casos = [([f"{a}{t}{u}{detras}"], []) for u in range(10)]  # «-1» puede ser el principio de -13 o de -130: se miran las dos.
+            else:
+                casos = [([f"{a}{t}"], [f"{a}{t}{detras}"])]
+            for hay, no in casos:
+                if ancho(t) > 0:
+                    yield ancho(t), hay, no
 
 
 def interfaz():
     global_ = lambda nombre, **m: {"binding_name": nombre, "binding_type": "global", "binding_condition": "always", **m}
     vista = lambda de, a: {"binding_type": "view", "source_property_name": de, "target_property_name": a}
     texto = global_("#player_position_text")
-    # Los tres números, como texto: primero x, después z y al final y.
-    partes = [texto, vista(resta(f"('%.{N}s' * #player_position_text)", "a"), "#xs"),
-              vista(f"(#player_position_text - (#xs + '{'a' * N}'))", "#sigue"),
-              vista(resta(f"('%.{N}s' * #sigue)", "b"), "#zs"),
-              vista(f"(#sigue - (#zs + '{'b' * N}'))", "#ys")]
-    hueco = lambda eje, sale, lado: {"type": "panel", "size": [0, 1] if eje == "x" else [1, 0], "property_bag": {f"#size_binding_{eje}_absolute": 0.0},
-                                    "bindings": [*partes, vista(f"({lado} - (0 + #{sale}))", f"#size_binding_{eje}_absolute")]}
-    ancho, alto, dentro = X1 - X0, Z1 - Z0, VE
+    # Quitar un trozo que no está deja el texto igual.
+    falta = lambda q: f"((#player_position_text - '{q}') = #player_position_text)"
+
+    def hueco(eje, ancho, hay, no):
+        dicho = [f"(not {falta(q)})" for q in hay] + [falta(q) for q in no]
+        while len(dicho) > 1:
+            dicho = [f"({dicho[0]} and {dicho[1]})", *dicho[2:]]
+        return {"type": "panel", "size": [ancho, 1] if eje == "x" else [1, ancho], "bindings": [texto, vista(dicho[0], "#visible")]}
+
+    todos = {eje: [{f"{eje}{i}": hueco(eje, *q)} for i, q in enumerate(huecos(eje))] for eje in "xz"}
+    ancho, alto = X1 - X0, Z1 - Z0
     ciudad = global_("#number_of_days_played_visible", binding_name_override="#ciudad")
     return {
         "namespace": "hud",
-        "calvos_mapa_hueco_x": hueco("x", "xs", X1),
-        "calvos_mapa_hueco_y": hueco("y", "zs", Z1),
-        # El plano lleva un hueco delante en cada eje: cuanto más mide, más a la derecha y más abajo queda. Todo ello empieza lo bastante a la izquierda y arriba.
-        "calvos_mapa_plano": {"type": "stack_panel", "orientation": "vertical", "size": [ancho * 2, alto * 2], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [dentro // 2 - ancho, dentro // 2 - alto], "layer": 1, "controls": [
-            {"baja@hud.calvos_mapa_hueco_y": {}},
+        # El plano lleva los huecos delante en cada eje: cuanto más miden, más a la derecha y más abajo queda. Todo ello empieza lo bastante a la izquierda y arriba.
+        "calvos_mapa_plano": {"type": "stack_panel", "orientation": "vertical", "size": [ancho + 2 * FIJO, alto + 2 * FIJO], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [VE // 2 - FIJO + X0, VE // 2 - FIJO + Z0], "layer": 1, "controls": [
+            *todos["z"],
             {"fila": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", alto], "controls": [
-                {"corre@hud.calvos_mapa_hueco_x": {}},
+                *todos["x"],
                 {"dibujo": {"type": "image", "texture": "textures/ui/calvos/mapa", "size": [ancho, alto]}}]}}]},
         "calvos_mapa": {"type": "panel", "size": [VE + 2 * BORDE, VE + 2 * BORDE], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [2, 2], "layer": 20, "controls": [
             {"fondo": {"type": "image", "texture": "textures/ui/White", "color": [round(v / 255, 3) for v in PANEL2], "size": [VE, VE], "layer": 0}},
@@ -84,7 +103,7 @@ def interfaz():
             {"punto": {"type": "image", "texture": "textures/ui/calvos/mapa_punto", "size": [7, 7], "layer": 7}}],
             "bindings": [ciudad, vista("#ciudad", "#visible")]},
         "calvos_coordenadas": {"type": "image", "texture": "textures/ui/calvos/mapa_texto", "size": ["100%c + 14px", 14], "bindings": [ciudad, vista("(not #ciudad)", "#visible")], "controls": [
-            {"texto": {"type": "label", "text": "#text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [*partes, vista("('§f' + #xs + '  ' + #ys + '  ' + #zs)", "#text")]}}]},
+            {"texto": {"type": "label", "text": "#player_position_text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [texto]}}]},
         # El mapa va en la esquina, por encima de donde empieza el chat. En la ciudad, el sitio de las coordenadas queda vacío y baja el chat hasta debajo del mapa.
         "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_mapa@hud.calvos_mapa": {}}]}]},
         "player_position": {"type": "stack_panel", "orientation": "vertical", "size": ["100%c", "100%c"], "controls": [
@@ -101,5 +120,5 @@ if __name__ == "__main__":
     for i in IDIOMAS:
         f = BEDROCK / f"texts/{i}.lang"
         antes = [q for q in f.read_text().splitlines() if not q.startswith("map.position=")] if f.exists() else []
-        f.write_text("\n".join([*antes, f"map.position=%1$s{'a' * N}%3$s{'b' * N}%2$s"]) + "\n")
+        f.write_text("\n".join([*antes, f"map.position={TEXTO}"]) + "\n")
     (BEDROCK / "texts/languages.json").write_text(json.dumps(IDIOMAS) + "\n")
