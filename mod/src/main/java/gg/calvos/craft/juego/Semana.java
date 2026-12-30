@@ -87,7 +87,7 @@ public final class Semana {
 		new Plan("tono", "Nuria ya saluda a los topos, joder. Tú pisa la calle.", List.of(
 			aqui("Juega 5 partidas", 5, "", "En /juegos, a solas o en grupo", Items.SLIME_BALL, "juegos", MenuJuegos::abrir),
 			aqui("Sube a la noria", 180, " s", "Tres minutos en total", Items.LANTERN, "noria", Semana::aLaNoria),
-			aqui("Vende a Candela", 300, "", "Por valor de 300 monedas", Items.EMERALD, "ventas", Semana::aCandela)
+			aqui("Vende a Candela", 100, "", "Por valor de 100 monedas", Items.EMERALD, "ventas", Semana::aCandela)
 		)),
 		new Plan("fermin", "En alta mar no hay suegras. Coge los remos, hostia.", List.of(
 			tarea("Pesca 20 peces", 20, "", "En cualquier río, lago o mar", Items.FISHING_ROD, Encargos.propia(Stats.FISH_CAUGHT)),
