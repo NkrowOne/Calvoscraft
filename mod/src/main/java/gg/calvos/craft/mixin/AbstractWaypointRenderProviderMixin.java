@@ -13,7 +13,6 @@ import xaero.hud.minimap.waypoint.render.AbstractWaypointRenderContext;
 
 /**
  * Las marcas de muerte de Xaero se cambian aquí, en lo que va a dibujarse en el mundo y en el minimapa, por la de la brújula (UltimaMuerte).
- * Las guardadas se conservan: en el mapa grande se sigue viendo la última.
  */
 @Pseudo
 @Mixin(targets = "xaero.hud.minimap.waypoint.render.AbstractWaypointRenderProvider", remap = false)
