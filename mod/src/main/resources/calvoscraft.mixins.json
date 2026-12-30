@@ -89,6 +89,7 @@
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",
     "ServerLocationMixin",
+    "SolsticeBotonesMixin",
     "ServerPlayerMixin",
     "ServerRecipeBookMixin",
     "ServerVoiceEventsMixin",

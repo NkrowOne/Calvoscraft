@@ -33,7 +33,7 @@ abstract class ServerGamePacketListenerImplMixin {
 
 	@ModifyVariable(method = "parseCommand", at = @At("HEAD"), argsOnly = true)
 	private String calvoscraft$sinTildes(String orden) {
-		return Ordenes.corregir(this.player.level().getServer().getCommands().getDispatcher(), orden);
+		return Ordenes.corregir(this.player.level().getServer().getCommands().getDispatcher(), this.player.createCommandSourceStack(), orden);
 	}
 
 	/** Las alforjas de lo creado solo las abre quien está creando. */

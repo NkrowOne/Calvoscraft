@@ -45,6 +45,8 @@ public final class Bienvenida {
 	/** Lo que se espera para lo que no corre prisa. */
 	private static final int LUEGO = 5 * 60 * 20;
 	private static final int SEMANA = 7;
+	/** En cuántas entradas recuerda Ivy que se le puede preguntar. */
+	private static final int PRESENTACIONES = 10;
 	private static final Map<UUID, Llegada> LLEGADAS = new HashMap<>();
 
 	private record Llegada(int cuando, boolean nuevo) {
@@ -133,9 +135,17 @@ public final class Bienvenida {
 		if (nuevo) {
 			Ventanas.bienvenida(j);
 			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
-		} else if (Combate.enCombate(j)) {
+			return;
+		}
+		if (Combate.enCombate(j)) {
 			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false));
-		} else if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
+			return;
+		}
+		if (Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES) {
+			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
+			j.sendSystemMessage(Chat.vecino("ivy", Texto.de("&f¿Tienes dudas? Escribe &e/ivy &fy tu pregunta. ").append(Texto.propio("&d[Preguntar]", Ventanas.IVY, "&7Resuelvo cualquier duda sobre el servidor"))));
+		}
+		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
 			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
 			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
 		} else if (recordarModpack(j)) {
