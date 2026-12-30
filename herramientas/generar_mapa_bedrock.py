@@ -81,7 +81,10 @@ def interfaz():
     falta = lambda q: f"((#player_position_text - '{q}') = #player_position_text)"
 
     # Al cambiar de mundo, el juego espera a 32 767 bloques de altura y cae hasta que llega el terreno: mientras tanto, sin coordenadas.
-    cargado = f"(({falta('Y 327')} and {falta('Y 326')}) and {falta('Y 325')})"
+    # Se reconoce por el principio del número. De paso, no salen a esas mismas alturas, 321 a 327, donde ya no se puede construir.
+    cargado = falta("Y 327")
+    for altura in range(321, 327):
+        cargado = f"({cargado} and {falta(f'Y {altura}')})"
 
     def hueco(eje, ancho, hay, no):
         dicho = [f"(not {falta(q)})" for q in hay] + [falta(q) for q in no]

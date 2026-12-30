@@ -873,7 +873,6 @@ def chispa():
         for p in ((x, y), (7 - x, y), (x, 7 - y), (7 - x, 7 - y)):
             im.putpixel(p, (255, 255, 255, a))
     guardar(BEDROCK / "textures/particle/calvos_chispa.png", im)
-    tono = lambda c: f"variable.color.{c} ?? 1"
     guardar(BEDROCK / "particles/wax.json", {"format_version": "1.10.0", "particle_effect": {
         "description": {"identifier": "minecraft:wax_particle", "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/particle/calvos_chispa"}},
         "components": {
@@ -886,7 +885,7 @@ def chispa():
             "minecraft:particle_appearance_billboard": {
                 "size": ["0.09 * math.sin(180 * v.particle_age / v.particle_lifetime)"] * 2, "facing_camera_mode": "rotate_xyz",
                 "uv": {"texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8]}},
-            "minecraft:particle_appearance_tinting": {"color": [tono("r"), tono("g"), tono("b"), 1]}}}})
+            "minecraft:particle_appearance_tinting": {"color": ["variable.color.r", "variable.color.g", "variable.color.b", 1]}}}})
 
 
 FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "ruleta")
