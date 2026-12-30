@@ -39,6 +39,7 @@
   "server": [
     "ArbolEnteroMixin",
     "AbstractProviderMixin",
+    "AudioPlayerAvisoMixin",
     "AudioPlayerPermissionManagerMixin",
     "BeaconBlockEntityMixin",
     "BlockAttachedEntityMixin",

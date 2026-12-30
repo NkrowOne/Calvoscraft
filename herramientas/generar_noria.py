@@ -13,6 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from generar_bedrock import fotogramas
 from modelador import RES, azar, mezcla, por
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -371,7 +372,7 @@ def java(nombre, m, escala, centro=(0, 0, 0), variantes=True):
 # --- Bedrock --------------------------------------------------------------------------------------------------
 
 
-def bedrock(piezas):
+def bedrock(de_noche, piezas):
     """Todo en una sola entidad. En sus geometrías la z va al revés que en el mundo, y con ella los giros en y y en z."""
     r = lambda v: round(v, 3) + 0.0
     huesos = [{"name": "eje", "pivot": [0, 0, 0]}]
@@ -410,7 +411,7 @@ def bedrock(piezas):
     guardar(BEDROCK / "entity/noria.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": "calvoscraft:noria",
         "materials": {"chapa": "entity_alphatest", "vidrio": "entity_alphablend"},
-        "textures": {"chapa": textura("pintura"), "vidrio": textura("vidrio"), "dia": textura("luces_dia"), "noche": textura("luces_noche")},
+        "textures": {"chapa": textura("pintura"), "vidrio": textura("vidrio"), "dia": textura("luces_dia"), **de_noche},
         "geometry": {"default": "geometry.calvoscraft.noria"},
         "animations": {"giro": "animation.calvoscraft.noria.giro"},
         "scripts": {
@@ -434,9 +435,8 @@ def bedrock(piezas):
         "controller.render.calvoscraft.noria_chapa": {"geometry": "Geometry.default", "materials": [{"*": "Material.chapa"}], "textures": ["Texture.chapa"], "part_visibility": ver("chapa")},
         "controller.render.calvoscraft.noria_rotulo": {"geometry": "Geometry.default", "materials": [{"*": "Material.chapa"}], "textures": ["Texture.chapa"], "part_visibility": ver("rotulo"), "ignore_lighting": True},
         "controller.render.calvoscraft.noria_luz": {
-            "arrays": {"textures": {"Array.luces": ["Texture.dia", "Texture.noche"]}},
-            "geometry": "Geometry.default", "materials": [{"*": "Material.chapa"}], "textures": [f"Array.luces[{noche} ? 1 : 0]"], "part_visibility": ver("luz"), "ignore_lighting": True,
-            "uv_anim": {"offset": [0, f"math.mod(math.floor(q.life_time * 10), {FASES}) / {FASES}"], "scale": [1, f"1 / {FASES}"]}},
+            "arrays": {"textures": {"Array.luces": ["Texture.dia", *(f"Texture.{n}" for n in de_noche)]}},
+            "geometry": "Geometry.default", "materials": [{"*": "Material.chapa"}], "textures": [f"Array.luces[{noche} ? 1 + math.mod(math.floor(q.life_time * 10), {FASES}) : 0]"], "part_visibility": ver("luz"), "ignore_lighting": True},
         "controller.render.calvoscraft.noria_vidrio": {"geometry": "Geometry.default", "materials": [{"*": "Material.vidrio"}], "textures": ["Texture.vidrio"], "part_visibility": ver("vidrio")},
     }})
     print(f"Bedrock: {sum(len(h.get('cubes', ())) for h in huesos)} cajas en {len(huesos)} huesos")
@@ -454,10 +454,8 @@ if __name__ == "__main__":
     for nombre, im in imagenes.items():
         guardar(RES / f"textures/item/noria/{nombre}.png", im)
     guardar(RES / "textures/item/noria/luces_noche.png.mcmeta", {"animation": {"width": 4 * FASES, "height": 32, "frametime": 2}})
-    # Bedrock recorre las dos imágenes de luces igual, así que la de día también lleva todos los fotogramas.
-    larga = Image.new("RGBA", noche.size)
-    for f in range(FASES):
-        larga.paste(dia, (0, 32 * f))
-    for nombre, im in {**imagenes, "luces_dia": larga}.items():
+    del imagenes["luces_noche"]
+    for nombre, im in imagenes.items():
         guardar(BEDROCK / f"textures/entity/noria/{nombre}.png", im)
-    bedrock({"soporte": (fija, None, (0, 0)), "rueda": (gira, "eje", (0, 0)), **{f"cabina_{i + 1}": (g, "eje", polar(RADIO, i * 45)[:2]) for i, g in enumerate(gondolas)}})
+    de_noche, _ = fotogramas("noria", "luces_noche", noche, 32, 2)
+    bedrock(de_noche, {"soporte": (fija, None, (0, 0)), "rueda": (gira, "eje", (0, 0)), **{f"cabina_{i + 1}": (g, "eje", polar(RADIO, i * 45)[:2]) for i, g in enumerate(gondolas)}})
