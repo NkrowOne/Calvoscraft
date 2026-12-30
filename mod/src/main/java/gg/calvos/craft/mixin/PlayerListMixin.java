@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Nombres;
+import gg.calvos.craft.juego.Visible;
 import java.net.SocketAddress;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -114,6 +115,9 @@ abstract class PlayerListMixin {
 	/** Envuelve también lo que añade EasyAuth, que decide aquí quién entra sin contraseña. */
 	@WrapMethod(method = "placeNewPlayer")
 	private void calvoscraft$deDonde(Connection conexion, ServerPlayer j, CommonListenerCookie datos, Operation<Void> original) {
-		Bedrock.alEntrar(j, conexion, () -> original.call(conexion, j, datos));
+		Bedrock.alEntrar(j, conexion, () -> {
+			Visible.mostrar(j);
+			original.call(conexion, j, datos);
+		});
 	}
 }

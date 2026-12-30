@@ -23,23 +23,25 @@ final class Titulos {
 			case "La Calvomática", "¿Cómo funciona?", "Premios" -> "calvomatica";
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Novedades" -> "novedades";
+			case Descubre.TITULO -> "descubre";
 			case "Juegos del Calvo" -> "juegos";
 			case MenuConcurso.TITULO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
 			case "Gestos" -> "gestos";
+			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "Mis torretas", "¿Retirar el Centinela?", "Piratear" -> "base";
 			case "Clasificación" -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
 			case "Poner a la venta", "Cambiar el precio" -> "venta";
 			case "Cómo conseguir monedas", "Monedas" -> "monedas";
-			case "Pregunta a Ivy" -> "ivy";
+			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
 			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
-			case Ventanas.VERSION_NUEVA -> "actualizar";
+			case Ventanas.VERSION_NUEVA, Ventanas.SIN_MODPACK -> "actualizar";
 			case "Servidor", "Estado del servidor", "Hora y tiempo", "¿Cerrar el servidor?" -> "servidor";
 			case "Destrozos", "Jugadores bloqueados" -> "mazo";
 			case "Registro de administración" -> "registro";
@@ -48,6 +50,7 @@ final class Titulos {
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
 				: t.startsWith("¿Eliminar «") ? "musica"
+				: t.startsWith("Base de ") ? "base"
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"
 				: t.startsWith("Contraseña de ") || t.startsWith("¿Cambiar la contraseña") ? "candado"
 				: t.startsWith("Sanciones a ") || t.startsWith("¿Bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"

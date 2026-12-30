@@ -11,8 +11,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "mod/src/main/resources/calvoscraft"
 LETRA = RAIZ / "herramientas/letras/fredoka.ttf"
-BARRIOS = {"norte": (112, 58, 176), "sur": (242, 138, 52), "este": (66, 176, 104), "oeste": (62, 148, 232), "centro": (243, 182, 45)}
-NOMBRES = {"norte": "Norte", "sur": "Sur", "este": "Este", "oeste": "Oeste", "centro": "Centro"}
+BARRIOS = {"norte": (112, 58, 176), "sur": (242, 138, 52), "este": (66, 176, 104), "oeste": (62, 148, 232), "artes": (176, 46, 70), "centro": (243, 182, 45)}
+NOMBRES = {"norte": "Norte", "sur": "Sur", "este": "Este", "oeste": "Oeste", "artes": "de las Artes", "centro": "Centro"}
 FINO = 3  # se dibuja a este tamaño y se reduce, para que los bordes salgan suaves
 
 CLARO = dict(fondo=(247, 241, 226), parque=(205, 222, 184), calle=(255, 253, 247), agua=(130, 190, 232), casa=(208, 198, 180), letra=(48, 40, 34), suave=(128, 114, 98), numero=(255, 255, 255), monte=(184, 208, 160))
@@ -27,6 +27,8 @@ def barrio(p):
     cx, cz = p["x"] + p["l"] / 2, p["z"] + p["l"] / 2
     if cz < -128:
         return "norte"
+    if cz > 219:
+        return "artes"
     if cz > 128:
         return "sur"
     return "este" if cx > 0 else "oeste"
@@ -37,27 +39,35 @@ def datos():
 
 
 def suelo():
-    """Para cada columna, el nombre del bloque que se pisa, sin contar plantas, árboles ni adornos. Devuelve también dónde empieza."""
+    """Para cada columna, el nombre del bloque que se pisa, sin contar plantas, árboles ni adornos. Devuelve también hasta dónde llega a los lados, al norte y al sur."""
     d = (DATOS / "ciudad.bin").read_bytes()
-    _, r, norte, _, alto, n = struct.unpack(">IIIIII", d[:24])
-    p, paleta = 24, []
+    _, r, norte, sur, _, alto, n = struct.unpack(">IIIIIII", d[:28])
+    p, paleta = 28, []
     for _ in range(n):
         k = struct.unpack(">H", d[p:p + 2])[0]
         paleta.append(d[p + 2:p + 2 + k].decode().removeprefix("minecraft:").split("[")[0])
         p += 2 + k
-    nx, nz = 2 * r // 16, (r + norte) // 16
+    nx, nz = 2 * r // 16, (sur + norte) // 16
     indice = [struct.unpack(">II", d[p + 8 * i:p + 8 * i + 8]) for i in range(nx * nz)]
     p += 8 * nx * nz
-    fuera = ("air", "leaves", "log", "tulip", "grass", "fern", "bush", "allium", "daisy", "bluet", "cornflower", "orchid", "valley", "light", "bars", "lantern", "entrada", "fence", "wall", "chain", "petals", "azalea", "wood", "lily_pad", "vine", "pane", "wool", "stairs", "plank", "trapdoor", "stem", "hyphae", "senal", "barrier")
+    fuera = ("air", "leaves", "log", "tulip", "grass", "fern", "bush", "allium", "daisy", "bluet", "cornflower", "orchid", "valley", "light", "bars", "lantern", "entrada", "fence", "wall", "chain", "petals", "azalea", "wood", "lily_pad", "vine", "pane", "wool", "stairs", "plank", "trapdoor", "stem", "hyphae", "senal", "obra", "barrier")
     vale = np.array([b == "grass_block" or not any(f in b for f in fuera) for b in paleta])
-    casa = np.zeros((2 * r, r + norte), np.int32)
+    casa = np.zeros((2 * r, sur + norte), np.int32)
     for i, (o, m) in enumerate(indice):
         cx, cz = divmod(i, nz)
         t = np.frombuffer(zlib.decompress(d[p + o:p + o + m]), "<u2").reshape(alto, 16, 16).transpose(2, 0, 1)
         v = vale[t]
         y = alto - 1 - np.argmax(v[:, ::-1, :], axis=1)
         casa[cx * 16:cx * 16 + 16, cz * 16:cz * 16 + 16] = np.take_along_axis(t, y[:, None, :], 1)[:, 0, :]
-    return casa, paleta, r, norte
+    return casa, paleta, r, norte, sur
+
+
+def calles(m, paleta, r, norte, sur):
+    """Por dónde se anda. Lo alto de las dos colinas es de césped: lo que asoma allí son los rótulos, que van aparte."""
+    que = ("polished_andesite", "smooth_stone", "polished_deepslate", "smooth_quartz", "stone_brick", "andesite", "gravel", "dirt_path", "concrete", "froglight", "deepslate", "diorite", "quartz")
+    calle = np.isin(m, [i for i, b in enumerate(paleta) if any(q in b for q in que)])
+    xs, zs = np.meshgrid(np.arange(-r, r), np.arange(-norte, sur), indexing="ij")
+    return calle & ~((np.abs(xs) < 97) & ((zs > -120) & (zs < -64) | (zs > 86) & (zs < 128)))
 
 
 def mascara(m, k, limpiar=3):
@@ -141,6 +151,27 @@ def icono(d, que, x, y, t, c, hueco):
         d.rectangle(caja(-0.72, -0.2, 0.72, 0.04), fill=c)
         for a in (-0.62, 0.38):
             d.rectangle(caja(a, -0.6, a + 0.24, 0.88), fill=c)
+    elif que == "palacio":
+        d.pieslice(caja(-0.5, -0.72, 0.5, 0.36), 180, 360, fill=c)
+        d.rectangle(caja(-0.07, -0.98, 0.07, -0.6), fill=c)
+        d.rectangle(caja(-0.98, -0.1, 0.98, 0.14), fill=c)
+        for a in (-0.92, -0.46, 0.22, 0.68):
+            d.rectangle(caja(a, 0.14, a + 0.24, 0.7), fill=c)
+        d.rectangle(caja(-0.98, 0.66, 0.98, 0.88), fill=c)
+    elif que == "canasta":
+        d.ellipse(caja(-0.92, -0.92, 0.92, 0.92), fill=c)
+        g = max(1, round(w * 0.6))
+        d.line([q(0, -0.95), q(0, 0.95)], fill=hueco, width=g)
+        d.line([q(-0.95, 0), q(0.95, 0)], fill=hueco, width=g)
+        for a in (-1, 1):
+            d.ellipse(caja(a * 1.18 - 0.72, -0.72, a * 1.18 + 0.72, 0.72), outline=hueco, width=g)
+    elif que == "columpio":
+        for a in (-1, 1):
+            d.line([q(a * 0.5, -0.75), q(a * 0.95, 0.88)], fill=c, width=w)
+        d.line([q(-0.62, -0.75), q(0.62, -0.75)], fill=c, width=round(w * 1.2))
+        for a in (-0.26, 0.26):
+            d.line([q(a, -0.75), q(a, 0.36)], fill=c, width=max(1, w // 2))
+        d.rounded_rectangle(caja(-0.44, 0.3, 0.44, 0.52), t * 0.06, fill=c)
     elif que == "musica":
         d.ellipse(caja(-0.8, 0.25, -0.15, 0.85), fill=c)
         d.ellipse(caja(0.2, 0.05, 0.85, 0.65), fill=c)
@@ -153,26 +184,29 @@ def icono(d, que, x, y, t, c, hueco):
 SITIOS = [
     ("Plaza", "corona", 0.5, 0.5), ("Noria", "noria", -84.5, 48), ("Gran Cerezo", "flor", 0, -280), ("Jardín japonés", "torii", -120, -280),
     ("Ajedrez", "ajedrez", 120, -280), ("Auditorio", "musica", -160, -240), ("Invernadero", "hoja", 200, -240), ("Campo de fútbol", "balon", -80, -200),
+    ("Lago de las Artes", "ola", 0, 345), ("Palacio de las Artes", "palacio", 0, 400), ("Naranjos y lavanda", "arbol", 200, 320), ("", "arbol", -200, 320),
+    ("Parque infantil", "columpio", 120, 480), ("Baloncesto", "canasta", -120, 480),
 ]
+GRANDES = ("corona", "flor")  # los iconos de las dos plazas
+X0, X1, Z0, Z1 = -226, 226, -346, 506  # lo que sale en el plano, de muralla a muralla
 
 
-def plano(ancho, alto, tinta, titulo=True):
-    """La imagen del plano y cómo pasar de bloques de la ciudad a puntos de ella."""
+def plano(ancho, alto, tinta):
+    """La imagen del plano y cómo pasar de bloques de la ciudad a puntos de ella. La ciudad ocupa todo el alto, a la izquierda, y lo que hay que saber va en una columna a la derecha."""
     S = FINO
     im = Image.new("RGB", (ancho * S, alto * S), tinta["fondo"])
     d = ImageDraw.Draw(im)
-    cab, pie, lado = round(alto * 0.08), round(alto * 0.128), round(ancho * 0.028)
-    x0, x1, z0, z1 = -226, 226, -346, 226
-    k = min((ancho - 2 * lado) / (x1 - x0), (alto - cab - pie) / (z1 - z0))
-    ox, oy = (ancho - k * (x1 - x0)) / 2 - k * x0, cab - k * z0
+    lado = round(alto * 0.02)
+    k = (alto - 2 * lado) / (Z1 - Z0)
+    ox, oy = lado - k * X0, lado - k * Z0
     P = lambda x, z: ((ox + k * x) * S, (oy + k * z) * S)
     caja = lambda a, b, c, e: [*P(a, b), *P(c, e)]
-    m, paleta, r, norte = suelo()
+    m, paleta, r, norte, sur = suelo()
     en = lambda *t: np.isin(m, [i for i, b in enumerate(paleta) if any(q in b for q in t)])
     sitio = P(-r, -norte)
     # La ciudad, con las esquinas redondeadas.
     forma = Image.new("L", im.size)
-    ImageDraw.Draw(forma).rounded_rectangle(caja(x0, z0, x1, z1), 14 * k * S, fill=255)
+    ImageDraw.Draw(forma).rounded_rectangle(caja(X0, Z0, X1, Z1), 14 * k * S, fill=255)
 
     def pintar(mas, color):
         capa = Image.new("L", im.size)
@@ -182,14 +216,10 @@ def plano(ancho, alto, tinta, titulo=True):
     # Las dos colinas de los rótulos.
     for a, b, c, e in ((-96, -136, 96, -52), (-96, 82, 96, 138)):
         d.rounded_rectangle(caja(a, b, c, e), 16 * k * S, fill=tinta["monte"])
-    calle = en("polished_andesite", "smooth_stone", "polished_deepslate", "smooth_quartz", "stone_brick", "andesite", "gravel", "dirt_path", "gray_concrete", "white_concrete", "black_concrete", "froglight", "deepslate")
-    # Lo alto de las colinas es de césped: lo que asoma allí son los dos rótulos, que van aparte.
-    xs, zs = np.meshgrid(np.arange(-r, r), np.arange(-norte, r), indexing="ij")
-    calle &= ~((np.abs(xs) < 97) & ((zs > -120) & (zs < -64) | (zs > 86) & (zs < 128)))
-    pintar(mascara(calle, k * S), tinta["calle"])
+    pintar(mascara(calles(m, paleta, r, norte, sur), k * S), tinta["calle"])
     pintar(mascara(en("water"), k * S), tinta["agua"])
     datos_ = datos()
-    for e in datos_["edificios"]:
+    for e in [*datos_["edificios"], {"x0": -44, "z0": 386, "x1": 43, "z1": 413}]:
         d.rounded_rectangle(caja(e["x0"], e["z0"], e["x1"] + 1, e["z1"] + 1), 1.6 * k * S, fill=tinta["casa"])
     # Los dos túneles, bajo sus rótulos.
     for a, b, texto, cz in ((-124, -58, "CALVOSCRAFT", -92), (76, 136, "Calvos.gg", 110)):
@@ -200,34 +230,46 @@ def plano(ancho, alto, tinta, titulo=True):
         w = f.getlength(texto) / 2 + 5 * k * S
         d.rounded_rectangle([x - w, y - 11 * k * S, x + w, y + 11 * k * S], 5 * k * S, fill=tinta["monte"])
         d.text((x, y), texto, fill=tinta["letra"], font=f, anchor="mm")
-    # Parcelas.
+    # Parcelas. Los números de tres cifras de las pequeñas van algo más apretados.
     for p in datos_["parcelas"]:
         c = BARRIOS[barrio(p)]
         l = p["l"]
         d.rounded_rectangle(caja(p["x"] - 0.6, p["z"] - 0.6, p["x"] + l + 0.6, p["z"] + l + 0.6), (2.6 if l == 14 else 4) * k * S, fill=c)
-        t = {14: 10.6, 32: 16, 72: 27}[l] * k * S
+        t = {14: 10.6 if p["id"] < 100 else 8.6, 32: 17, 72: 28}[l] * k * S
         d.text(P(p["x"] + l / 2, p["z"] + l / 2), str(p["id"]), fill=tinta["numero"], font=letra(t), anchor="mm")
     for _, que, x, z in SITIOS:
         cx, cy = P(x, z)
-        t = (15 if que in ("corona", "flor") else 11.5) * k * S
+        t = (15 if que in GRANDES else 11.5) * k * S
         d.ellipse([cx - t, cy - t, cx + t, cy + t], fill=tinta["letra"])
         icono(d, que, cx, cy, t * 0.62, tinta["fondo"], tinta["letra"])
-    if titulo:
-        f = letra(cab * 0.44 * S)
-        tx = lado * 1.3 * S
-        icono(d, "corona", tx + cab * 0.24 * S, cab * 0.47 * S, cab * 0.25 * S, BARRIOS["centro"], tinta["fondo"])
-        d.text((tx + cab * 0.62 * S, cab * 0.47 * S), "CalvosCraft", fill=tinta["letra"], font=f, anchor="lm")
-        d.text((ancho * S - lado * 1.3 * S, cab * 0.49 * S), "Plano de la ciudad", fill=tinta["suave"], font=letra(cab * 0.27 * S), anchor="rm")
-        # Los barrios, por color, y los sitios, por icono.
-        f, x0_, ancho_ = letra(pie * 0.165 * S), 0.07 * ancho * S, 0.86 * ancho * S
-        for i, b in enumerate(("norte", "este", "sur", "oeste")):
-            x, y, q = x0_ + (i + 0.16) * ancho_ / 4, (alto - pie * 0.78) * S, pie * 0.085 * S
-            d.rounded_rectangle([x, y - q, x + 2 * q, y + q], q * 0.5, fill=BARRIOS[b])
-            d.text((x + 2.8 * q, y), "Barrio " + NOMBRES[b], fill=tinta["letra"], font=f, anchor="lm")
-        f = letra(pie * 0.15 * S)
-        for i, (nombre, que, _, _) in enumerate(SITIOS):
-            x, y, q = x0_ + (i % 4 + 0.16) * ancho_ / 4, (alto - pie * (0.47 - 0.26 * (i // 4))) * S, pie * 0.1 * S
-            d.ellipse([x - q * 0.15, y - q, x + q * 1.85, y + q], fill=tinta["letra"])
-            icono(d, que, x + q * 0.85, y, q * 0.62, tinta["fondo"], tinta["letra"])
-            d.text((x + 2.4 * q, y), nombre, fill=tinta["letra"], font=f, anchor="lm")
+    # La columna: el nombre, los barrios, por color, y los sitios, por icono.
+    x0 = (lado * 1.9 + k * (X1 - X0)) * S
+    w = ancho * S - x0 - lado * S
+    paso = alto * S * 0.043
+    y = lado * S + paso * 0.7
+
+    def encajada(t, texto, hueco):
+        f = letra(t)
+        while f.getlength(texto) > hueco:
+            t *= 0.97
+            f = letra(t)
+        return f
+    icono(d, "corona", x0 + paso * 0.42, y, paso * 0.44, BARRIOS["centro"], tinta["fondo"])
+    d.text((x0 + paso * 1.05, y), "CalvosCraft", fill=tinta["letra"], font=encajada(paso * 0.98, "CalvosCraft", w - paso * 1.05), anchor="lm")
+    y += paso * 0.95
+    d.text((x0, y), "Plano de la ciudad", fill=tinta["suave"], font=encajada(paso * 0.66, "Plano de la ciudad", w), anchor="lm")
+    y += paso * 1.5
+    todos = [("Barrio " + NOMBRES[b], b, None) for b in ("norte", "este", "oeste", "sur", "artes")] + [(n, None, que) for n, que, *_ in SITIOS if n]
+    f = min((encajada(paso * 0.6, n, w - paso * 1.08) for n, *_ in todos), key=lambda f: f.size)
+    for n, b, que in todos:
+        if que == SITIOS[0][1]:
+            y += paso * 0.5
+        q = paso * 0.38
+        if b:
+            d.rounded_rectangle([x0, y - q, x0 + 2 * q, y + q], q * 0.45, fill=BARRIOS[b])
+        else:
+            d.ellipse([x0, y - q, x0 + 2 * q, y + q], fill=tinta["letra"])
+            icono(d, que, x0 + q, y, q * 0.62, tinta["fondo"], tinta["letra"])
+        d.text((x0 + paso * 1.08, y), n, fill=tinta["letra"], font=f, anchor="lm")
+        y += paso * 1.06
     return im.resize((ancho, alto), Image.LANCZOS), lambda x, z: (ox + k * x, oy + k * z)

@@ -7,38 +7,6 @@ CON_LOSA = {"smooth_stone", "polished_andesite", "polished_deepslate", "smooth_q
 LOSA_DE = {"stone_bricks": "stone_brick", "mossy_stone_bricks": "mossy_stone_brick", "quartz_block": "quartz", "bricks": "brick", "deepslate_tiles": "deepslate_tile", "quartz_bricks": "smooth_quartz",
            "ochre_froglight": "smooth_quartz", "white_concrete": "smooth_quartz", "gray_concrete": "polished_deepslate", "light_gray_concrete": "polished_andesite", "spruce_planks": "spruce", "oak_planks": "oak", "dark_oak_planks": "dark_oak"}
 
-# --- Puentes del canal: el pretil deja paso a los dos paseos de la orilla -------------------------------------------------
-
-
-pasos_puente = 0
-for xc, medio_p in ((-66, 4), (66, 4), (-120, 3), (120, 3), (-140, 3), (140, 3)):
-    z0 = int(float(zrio[idx(xc, 0)]))
-    for x in range(xc - medio_p + 1, xc + medio_p - 1):
-        for z in range(z0 - 13, z0 + 14):
-            SUELO[idx(x, z)] = piso(x, z)[0]
-    for canto, fuera_p in ((xc - medio_p, -1), (xc + medio_p - 1, 1)):
-        for orilla_p in (-1, 1):
-            hechas = 0
-            for k in range(13, 6, -1):  # desde el arranque del puente hacia el agua, hasta tres filas
-                z = z0 + orilla_p * k
-                x1, x2 = canto + fuera_p, canto - fuera_p
-                y, con_media = piso(x2, z)
-                if hechas == 3 or abs(xc) < 100 or not any("stone_brick_wall" in L.ver(canto, y + j, z) for j in (0, 1, 2)):
-                    continue
-                if mojado[idx(x1, z)] or L.ver(x1, s(x1, z), z).split("[")[0] not in PASEABLE or not all(L.libre(x1, s(x1, z) + j, z) or "_slab" in L.ver(x1, s(x1, z) + j, z) for j in (1, 2)):
-                    continue
-                if y + 0.5 * con_media - altura(x1, z) > 2:
-                    continue
-                for yy in range(s(x1, z), y):
-                    L.pon(canto, yy, z, "stone_bricks")
-                L.pon(canto, y, z, L.ver(x2, y, z))
-                L.pon(canto, y + 1, z, L.ver(x2, y + 1, z) if con_media else "air")
-                for j in (2, 3):
-                    L.pon(canto, y + j, z, "air")
-                SUELO[idx(canto, z)] = y
-                hechas += 1
-                pasos_puente += 1
-
 # --- Chalés y canchas: el patio acaba en un muro de contención con seto, y no en la mitad de la calle antigua -----------------
 azar_desde(655001)
 for (x0, z0, x1, z1), n in zip(LATERALES, niveles_lat):
@@ -68,30 +36,6 @@ for (x0, z0, x1, z1), n in zip(LATERALES, niveles_lat):
         else:
             L.pon(xm, n + 1, z, pz.mezcla(rng, SETO) + HOJA)
 
-# Entrada del laberinto: del césped del parque al sendero, a medio bloque.
-for x in (199, 200):
-    L.pon(x, 73, -25, "polished_andesite")
-    L.pon(x, 74, -25, "polished_andesite_slab[type=bottom]")
-    L.pon(x, 75, -25, "air")
-    SUELO[idx(x, -25)] = 73
-
-# --- Bocas de parques y pasajes: las cuatro baldosas de cada fila, a la misma altura, y de fila en fila medio bloque como mucho --------
-en_boca = np.zeros_like(camina)
-for filas_ in BOCAS_PASAJE + BOCAS_PARQUE + BOCAS_NORTE:
-    if not all(camina[idx(*q[3])] for q in filas_) or not all(L.ver(x, s(x, z), z).split("[")[0] in PASEABLE for q in filas_ for x, z in q[1:3]):
-        continue
-    meta_h = math.floor(2 * float(np.median([altura(*q[0]) for q in filas_])) + 0.5) / 2
-    h = altura(*filas_[1][3])
-    for k in (2, 1, 0):
-        h += min(0.5, max(-0.5, meta_h - h))
-        for q in filas_:
-            if k == 0 and L.ver(q[k][0], s(*q[k]), q[k][1]).split("[")[0] not in PASEABLE:
-                continue
-            en_boca[idx(*q[k])] = True
-            if altura(*q[k]) != h:
-                m = L.ver(q[k][0], s(*q[k]), q[k][1]).split("[")[0]
-                losa(*q[k], h, m if m in CON_LOSA else "medio")
-
 nombres = [b.split("[")[0] for b in L.paleta]
 plano = lambda f: np.array([f(b, n) for b, n in zip(L.paleta, nombres)])
 de_paseo = plano(lambda b, n: n in PASEABLE)
@@ -110,7 +54,9 @@ entero = capa_en(SUELO)
 libre_ = (hay_media | pasa[sobre]) & pasa[capa_en(SUELO + 2)] & pasa[capa_en(SUELO + 3)]
 senda_ = (de_paseo[entero] | hay_media) & libre_ & ~es_parcela & (~mojado | tablas) & ((RAD < 220) | (np.abs(XC) < 7) & (RAD < 226 + NORTE * nuevo))
 # Lo que lleva escalones a propósito: el centro de la plaza, los pies de la noria y los escenarios.
-senda_ &= D > 44.6
+senda_ &= (D > 44.6) & ~umbral & ~junto_parcela  # ni las entradas, que tienen sus peldaños en umbrales.py, ni el zócalo de las parcelas
+borde_pn = (X >= PLAZA_N[0]) & (X <= PLAZA_N[2]) & (Z >= PLAZA_N[1]) & (Z <= PLAZA_N[3])
+senda_ &= ~(borde_pn & ~((X > PLAZA_N[0]) & (X < PLAZA_N[2]) & (Z > PLAZA_N[1]) & (Z < PLAZA_N[3])))  # la plaza del Gran Cerezo acaba en un bordillo
 (a, b), (c, d) = idx(NORIA[0] - 14, NORIA[1] - 11), idx(NORIA[0] + 15, NORIA[1] + 8)
 senda_[a:c, b:d] = False
 (a, b), (c, d) = idx(-26, ZN - 5), idx(26, 138)  # el gran túnel ya está nivelado
@@ -136,7 +82,7 @@ for _ in range(2):
                 en_ = np.roll(senda_, (i, k), (0, 1)) & (np.abs(v_) < 1.1)
                 por_encima += en_ & (v_ > 0.1)
                 por_debajo += en_ & (v_ < -0.1)
-    suelto = senda_ & ~camina & ~en_boca & ((por_encima >= 6) | (por_debajo >= 6))
+    suelto = senda_ & ~camina & ((por_encima >= 6) | (por_debajo >= 6))
     nueva = np.where(suelto, nueva + np.where(por_encima >= 6, 0.5, -0.5), nueva)
 sueltas = int((nueva != altura_).sum())
 for a, b in zip(*np.nonzero(nueva != altura_)):
@@ -264,4 +210,4 @@ corte = al_lado & dentro_[:, None, :]
 en_loma = (loma > 0.4)[:, None, :]
 W[:] = np.where(corte & (W == cesped), I("moss_block"), W)
 W[:] = np.where(corte & (W == barro), np.where(junto_camino[:, None, :] & ~en_loma, I("stone_bricks"), I("moss_block")), W)
-print("nivelado:", pasos_puente, "pasos en los puentes |", sueltas, "baldosas igualadas |", subidas, "rampas |", zocalos, "zócalos |", cerrados, "setos cerrados |", int((corte & np.isin(W, [cesped, barro])).sum()), "cortes sin cubrir")
+print("nivelado:", sueltas, "baldosas igualadas |", subidas, "rampas |", zocalos, "zócalos |", cerrados, "setos cerrados |", int((corte & np.isin(W, [cesped, barro])).sum()), "cortes sin cubrir")

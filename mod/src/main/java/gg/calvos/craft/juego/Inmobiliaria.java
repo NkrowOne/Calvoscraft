@@ -47,11 +47,12 @@ public final class Inmobiliaria {
 
 	/** Los barrios, con los nombres de los carteles y el color más parecido al suyo. */
 	enum Zona {
-		NORTE("&d", Items.CONCRETE.pick(DyeColor.PURPLE)), SUR("&6", Items.CONCRETE.pick(DyeColor.ORANGE)), ESTE("&a", Items.CONCRETE.pick(DyeColor.LIME)), OESTE("&b", Items.CONCRETE.pick(DyeColor.LIGHT_BLUE));
+		NORTE("&d", Items.CONCRETE.pick(DyeColor.PURPLE)), SUR("&6", Items.CONCRETE.pick(DyeColor.ORANGE)), ESTE("&a", Items.CONCRETE.pick(DyeColor.LIME)), OESTE("&b", Items.CONCRETE.pick(DyeColor.LIGHT_BLUE)),
+		ARTES("&c", Items.CONCRETE.pick(DyeColor.RED));
 
 		/** Su clave en los dibujos y en senales.json. */
 		final String clave = this.name().toLowerCase(Locale.ROOT);
-		final String nombre = "Barrio " + this.name().charAt(0) + this.clave.substring(1);
+		final String nombre = "Barrio " + (this.name().equals("ARTES") ? "de las " : "") + this.name().charAt(0) + this.clave.substring(1);
 		final String color;
 		final Item icono;
 

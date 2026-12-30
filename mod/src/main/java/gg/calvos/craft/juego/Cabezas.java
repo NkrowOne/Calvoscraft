@@ -22,7 +22,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
  * Las criaturas sueltan a veces su cabeza cuando las vence un jugador, para coleccionarlas y decorar.
- * Las crías de animales y lo creado en modo creativo en una parcela no sueltan nada.
+ * En los Juegos del Calvo no cae ninguna: lo que se lleva allí no sale de la partida. Las crías de animales y lo creado en modo creativo en una parcela no sueltan nada.
  * Qué cae, con qué probabilidad y con qué nombre está en las tablas «cabezas», que escribe herramientas/generar_cabezas.py.
  */
 public final class Cabezas {
@@ -31,7 +31,7 @@ public final class Cabezas {
 
 	public static void registrar() {
 		ServerLivingEntityEvents.AFTER_DEATH.register((victima, fuente) -> {
-			if (victima.level() instanceof ServerLevel nivel && victima.getKillCredit() instanceof ServerPlayer j) {
+			if (victima.level() instanceof ServerLevel nivel && nivel.dimension() != Juegos.MUNDO && victima.getKillCredit() instanceof ServerPlayer j) {
 				soltar(nivel, victima, fuente, j);
 			}
 		});

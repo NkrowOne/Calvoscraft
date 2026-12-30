@@ -40,6 +40,7 @@
     "ErroresDelChatMixin"
   ],
   "server": [
+    "DedicatedServerMixin",
     "ArbolEnteroMixin",
     "AbstractProviderMixin",
     "AudioPlayerAvisoMixin",
@@ -96,6 +97,7 @@
     "MuebleDePieMixin",
     "MuebleQueGuardaMixin",
     "NaturalSpawnerMixin",
+    "SpawnStateMixin",
     "NetherPortalBlockMixin",
     "NoiseBasedChunkGeneratorMixin",
     "PistonBaseBlockMixin",
@@ -107,6 +109,8 @@
     "UserBanListMixin",
     "PlayerMixin",
     "PlayerListMixin",
+    "EntradaVisibleMixin",
+    "SalidaVisibleMixin",
     "PolymerBlockUtilsMixin",
     "PolymerImplUtilsMixin",
     "ProjectileMixin",

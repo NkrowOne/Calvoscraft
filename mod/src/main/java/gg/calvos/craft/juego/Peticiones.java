@@ -23,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Todo lo que alguien puede aceptar o rechazar: unirse a los juegos, un teletransporte, un grupo de voz.
  * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, un formulario que espera a que el jugador se detenga.
+ * La de los juegos es para todos y no debe molestar: sale pequeña y se amplía con la tecla; en Bedrock, solo la línea del chat.
  * Sin el modpack, {@link #mostrar} devuelve false y quien llama manda sus botones al chat.
  */
 public final class Peticiones {
@@ -73,13 +74,18 @@ public final class Peticiones {
 
 	/** @return si ya no hace falta decirlo en el chat */
 	static boolean mostrar(ServerPlayer j, PeticionPayload que, String acepta, String rechaza) {
+		return mostrar(j, que, acepta, rechaza, false);
+	}
+
+	/** @param viaje si la tarjeta ya dice que hay que ir a la ciudad */
+	static boolean mostrar(ServerPlayer j, PeticionPayload que, String acepta, String rechaza, boolean viaje) {
 		boolean tarjeta = ServerPlayNetworking.canSend(j, PeticionPayload.TYPE);
 		if (!tarjeta && !Bedrock.es(j)) {
 			return false;
 		}
 		Map<String, Peticion> suyas = PENDIENTES.computeIfAbsent(j.getUUID(), k -> new LinkedHashMap<>());
 		suyas.remove(que.id()); // La que se repite pasa al final, con todo su tiempo.
-		suyas.put(que.id(), new Peticion(que, acepta, rechaza, ahora() + que.quedan(), false));
+		suyas.put(que.id(), new Peticion(que, acepta, rechaza, ahora() + que.quedan(), viaje));
 		if (tarjeta) {
 			ServerPlayNetworking.send(j, que);
 		}
@@ -131,6 +137,9 @@ public final class Peticiones {
 			return;
 		}
 		suyas.remove(id);
+		if (!acepta && id.equals(Juegos.INVITACION)) {
+			Juegos.callar(j);
+		}
 		String orden = acepta ? p.acepta : p.rechaza;
 		if (!orden.isEmpty()) {
 			CalvosCraft.servidor().getCommands().performPrefixedCommand(j.createCommandSourceStack(), orden);
@@ -141,7 +150,7 @@ public final class Peticiones {
 		}
 	}
 
-	/** Los juegos son en la ciudad. La tarjeta no se pierde: ofrece ir, y al llegar se cumple sola. */
+	/** Los juegos son en la ciudad. La tarjeta no se pierde: ofrece ir, y al llegar queda apuntado. */
 	private static void desdeFuera(ServerPlayer j, Map<String, Peticion> suyas, Peticion p) {
 		String id = p.que.id();
 		if (!p.viaje) {
@@ -150,15 +159,16 @@ public final class Peticiones {
 			mandar(j, que);
 			return;
 		}
-		suyas.put(id, new Peticion(p.que, p.acepta, p.rechaza, p.hasta, true)); // Otra distinta: en Bedrock, el formulario vuelve a salir si el viaje se cancela.
-		mandar(j, p.que.con(p.quedan()));
-		Viajes.salir(j, () -> {
-			Bienvenida.alSpawn(j);
-			Map<String, Peticion> ahora = PENDIENTES.get(j.getUUID());
-			if (ahora != null && ahora.containsKey(id)) {
-				contestar(j, id, true);
-			}
-		});
+		Juegos.viajar(j); // Al llegar y apuntarse, se retira; si el viaje se cancela, vuelve.
+	}
+
+	/** Se ha quedado sin ir: la tarjeta sale otra vez. */
+	static void repetir(ServerPlayer j, String id) {
+		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
+		Peticion p = suyas == null ? null : suyas.get(id);
+		if (p != null && p.quedan() > 0) {
+			mandar(j, p.que.con(p.quedan()));
+		}
 	}
 
 	private static void tic(MinecraftServer servidor) {
@@ -184,7 +194,7 @@ public final class Peticiones {
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID()), vistas = VISTAS.computeIfAbsent(j.getUUID(), k -> new HashMap<>());
 		vistas.values().retainAll(suyas.values());
 		for (Peticion p : suyas.values()) {
-			if (vistas.put(p.que.id(), p) == p) {
+			if (p.que.id().equals(Juegos.INVITACION) || vistas.put(p.que.id(), p) == p) { // La de un juego es para todos: basta con la línea del chat.
 				continue;
 			}
 			String id = p.que.id();
@@ -205,6 +215,40 @@ public final class Peticiones {
 			j, new PeticionPayload(viaje(quien.getUUID()), "", quien.getUUID(), "Teletransporte", nombre, aqui ? "Quiere que vayas a su posición." : "Quiere venir a tu posición.", "Aceptar", "Rechazar", segundos * 20, segundos * 20),
 			Nombres.boton("/tpaccept " + nombre), Nombres.boton("/tpdeny " + nombre)
 		);
+	}
+
+	/** Segundos entre dos peticiones de teletransporte: de cualquiera, de la misma persona, y de la misma persona a la misma. */
+	private static final int ENTRE_TODOS = 2, PROPIA = 20, REPETIDA = 60;
+	/** Hasta qué tic hay que esperar. No se borra al salir: volver a entrar no salta la espera. */
+	private static final Map<String, Integer> ESPERAS = new HashMap<>();
+
+	/** Antes de enviar una petición de teletransporte. Los administradores no esperan. @return si puede enviarla; si no, ya se le ha dicho cuánto falta */
+	public static boolean puedePedirViaje(ServerPlayer j, ServerPlayer a) {
+		if (Ordenes.admin(j.createCommandSourceStack())) {
+			return true;
+		}
+		int ahora = ahora();
+		ESPERAS.values().removeIf(t -> t <= ahora);
+		String suya = j.getUUID().toString(), repetida = pareja(j, a);
+		int propia = ESPERAS.getOrDefault(suya, ahora), misma = ESPERAS.getOrDefault(repetida, ahora), hasta = Math.max(Math.max(propia, misma), ESPERAS.getOrDefault("", ahora));
+		if (hasta > ahora) {
+			String cual = misma > propia ? "Podrás enviar otra petición a " + a.getGameProfile().name() : "Podrás enviar otra petición";
+			j.sendSystemMessage(Texto.de("&f" + cual + " en &e" + (hasta - ahora + 19) / 20 + " s"), true);
+			return false;
+		}
+		ESPERAS.put("", ahora + ENTRE_TODOS * 20);
+		ESPERAS.put(suya, ahora + PROPIA * 20);
+		ESPERAS.put(repetida, ahora + REPETIDA * 20);
+		return true;
+	}
+
+	/** Quien la acepta no se siente molesto: solo queda la espera corta. */
+	public static void viajeAceptado(ServerPlayer j, ServerPlayer quien) {
+		ESPERAS.remove(pareja(quien, j));
+	}
+
+	private static String pareja(ServerPlayer de, ServerPlayer a) {
+		return de.getUUID() + " " + a.getUUID();
 	}
 
 	public static void viajeContestado(ServerPlayer j, ServerPlayer quien) {

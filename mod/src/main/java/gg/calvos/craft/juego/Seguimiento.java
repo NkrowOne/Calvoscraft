@@ -47,6 +47,8 @@ public final class Seguimiento {
 	static final int ESTRENO = 1 << PASOS;
 	/** Lo que se busca con {@code /globo} y con {@code /caza}, que no son vecinos. */
 	static final String GLOBO = "globo", CAZA = "caza";
+	/** Delante de la clave de un lugar de {@link Descubre}. */
+	private static final String LUGAR = "lugar:";
 
 	/** @param sitio adónde hay que ir, o null; @param marca si conviene señalar el lugar con destellos */
 	private record Meta(String clave, String texto, Vec3 sitio, float lleno, BossEvent.BossBarColor color, boolean marca) {
@@ -84,7 +86,7 @@ public final class Seguimiento {
 	static void avisar(ServerPlayer j) {
 		Linea l = linea(j);
 		l.hasta = ahora() + RATO;
-		l.busca = l.puesto || fuera(l) ? l.busca : null;
+		l.busca = l.puesto || fuera(l) || deLugar(l) ? l.busca : null;
 	}
 
 	static void buscar(ServerPlayer j, String vecino) {
@@ -92,6 +94,28 @@ public final class Seguimiento {
 		l.busca = vecino;
 		l.buscaHasta = fuera(l) ? Integer.MAX_VALUE : ahora() + BUSCAR;
 		l.puesto = l.llegado = false;
+	}
+
+	private static boolean deLugar(Linea l) {
+		return l.busca != null && l.busca.startsWith(LUGAR);
+	}
+
+	/** Señala uno de los lugares de {@link Descubre}. */
+	static void lugar(ServerPlayer j, String clave) {
+		Linea l = linea(j);
+		olvidar(l);
+		l.busca = LUGAR + clave;
+		l.buscaHasta = ahora() + PUESTO;
+	}
+
+	/** El lugar que se le está señalando, o null. */
+	static String lugar(ServerPlayer j) {
+		Linea l = linea(j);
+		return deLugar(l) ? l.busca.substring(LUGAR.length()) : null;
+	}
+
+	static void dejar(ServerPlayer j) {
+		olvidar(linea(j));
 	}
 
 	/** Señala a quien atiende un puesto o, si ya se le estaba señalando, deja de hacerlo. @return si se le señala */
@@ -130,6 +154,16 @@ public final class Seguimiento {
 
 	// --- Primeros pasos ---------------------------------------------------------------------------------
 
+	/** Si aún está con los primeros pasos. */
+	static boolean estrena(ServerPlayer j) {
+		return (Parcelas.cuenta(j.getUUID()).guia & ESTRENO) != 0;
+	}
+
+	/** Si ya ha dado ese paso. */
+	static boolean dado(ServerPlayer j, int cual) {
+		return (Parcelas.cuenta(j.getUUID()).guia >> cual & 1) == 1;
+	}
+
 	static void estrenar(ServerPlayer j) {
 		Parcelas.cambiar(j.getUUID(), c -> c.guia = ESTRENO);
 	}
@@ -148,7 +182,7 @@ public final class Seguimiento {
 		});
 		Misiones.sonar(j, fin ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F);
 		if (fin) {
-			j.sendSystemMessage(Texto.aviso("&a&lPrimeros pasos completados. &fTienes &duna tirada gratis &fen la Calvomática"));
+			j.sendSystemMessage(Texto.aviso("&a&lPrimeros pasos completados. &fTienes &duna tirada gratis &fen la Calvomática. ").append(Texto.boton("&a[Descubrir la ciudad]", "/descubrir", "&7Encuentra sus lugares y consigue premios")));
 		}
 		avisar(j);
 	}
@@ -164,7 +198,7 @@ public final class Seguimiento {
 		}
 		int cual = Integer.numberOfTrailingZeros(~guia);
 		String texto = switch (cual) {
-			case IVY -> "Saluda a Ivy y recoge tu regalo";
+			case IVY -> "Habla con Ivy y recoge tu regalo";
 			case PARCELA -> "Elige tu parcela gratuita con /parcela";
 			case BAUL -> "Abre el baúl morado de tu parcela";
 			case MERCADO -> "Visita a Candela en el mercado";
@@ -177,7 +211,7 @@ public final class Seguimiento {
 			default -> null;
 		};
 		int hechos = Integer.bitCount(guia) - 1;
-		return new Meta("guia" + cual, "&bPaso " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, false);
+		return new Meta("guia" + cual, "&bPaso " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, cual == IVY);
 	}
 
 	// --- Qué toca ----------------------------------------------------------------------------------------
@@ -212,6 +246,15 @@ public final class Seguimiento {
 					l.buscaHasta = Math.min(l.buscaHasta, ahora() + RATO);
 				}
 				return new Meta("puesto" + l.busca, "&fHabla con &e" + Misiones.corto(l.busca), sitio, 1, BossEvent.BossBarColor.WHITE, true);
+			}
+		} else if (deLugar(l)) {
+			String clave = l.busca.substring(LUGAR.length());
+			Descubre.Rumbo r = ahora() < l.buscaHasta ? Descubre.rumbo(j, clave) : null;
+			// Si aún no lo conocía, al llegar decide Descubre qué se señala después.
+			if (r == null || Proteccion.ciudad(j) && r.llegado() && Descubre.conoce(j, clave)) {
+				olvidar(l);
+			} else if (Proteccion.ciudad(j)) {
+				return new Meta(l.busca, "&fEncuentra &e" + r.nombre(), r.sitio(), r.lleno(), BossEvent.BossBarColor.WHITE, true);
 			}
 		} else if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);
@@ -360,7 +403,7 @@ public final class Seguimiento {
 			l.hasta = t + RATO;
 		}
 		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || fuera(l));
-		boolean buscando = l.busca != null && (!l.puesto || Proteccion.ciudad(j));
+		boolean buscando = l.busca != null && (!l.puesto && !deLugar(l) || Proteccion.ciudad(j));
 		if (m == null || modo == NUNCA && !buscando || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
 			ocultar(l);
 			return;

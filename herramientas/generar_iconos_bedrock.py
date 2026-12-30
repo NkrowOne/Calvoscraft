@@ -14,7 +14,7 @@ from pathlib import Path
 SALIDA = Path(__file__).resolve().parent.parent / "mod/src/main/resources/calvoscraft/iconos_bedrock.json"
 IGUALES = {"golden": "gold", "wooden": "wood", "seeds": "seed"}
 # Los que se llaman de otra forma.
-A_MANO = {"writable_book": "book_writable", "written_book": "book_written", "experience_bottle": "experience_bottle", "golden_carrot": "carrot_golden", "firework_rocket": "fireworks",
+A_MANO = {"enchanted_golden_apple": "apple_golden", "glow_ink_sac": "dye_powder_glow", "writable_book": "book_writable", "written_book": "book_written", "experience_bottle": "experience_bottle", "golden_carrot": "carrot_golden", "firework_rocket": "fireworks",
           "sugar_cane": "reeds", "cod": "fish_raw", "salmon": "fish_salmon_raw", "beef": "beef_raw", "cocoa_beans": "dye_powder_brown", "lapis_lazuli": "dye_powder_blue", "fishing_rod": "fishing_rod_uncast",
           "redstone": "redstone_dust", "clock": "clock_item", "compass": "compass_item", "firework_star": "fireworks_charge", "potion": "potion_bottle_drinkable", "map": "map_empty", "filled_map": "map_filled",
           "bow": "bow_standby", "melon_slice": "melon", "wheat_seeds": "seeds_wheat", "cooked_beef": "beef_cooked", "porkchop": "porkchop_raw", "chicken": "chicken_raw", "slime_ball": "slimeball", "glistering_melon_slice": "melon_speckled",

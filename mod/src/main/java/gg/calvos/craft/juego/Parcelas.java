@@ -28,6 +28,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import java.util.stream.Stream;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -71,6 +72,8 @@ public final class Parcelas {
 		/** Último recordatorio del modpack: de qué versión y qué día. */
 		public String modpack;
 		public long diaModpack;
+		/** Si ya ha visto la ventana que ofrece el launcher o el modpack a quien juega sin mods. */
+		public boolean sinModpack;
 		/** Día en que se le contó a quien viene de Bedrock que en Java se ve completo (ver Vistas). */
 		public long diaVistas;
 		/** El encargo de Ivy: de qué día es, por dónde iba la cuenta al empezar y en qué punto está. */
@@ -109,6 +112,9 @@ public final class Parcelas {
 		/** Cuándo se ve el avance en pantalla, y los primeros pasos de quien llega nuevo (ver Seguimiento). */
 		public int avanceVisto;
 		public int guia;
+		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
+		public Set<String> lugares = new TreeSet<>();
+		public Set<String> lugaresAvisados = new TreeSet<>();
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
 		/** Si ha ampliado el baúl (ver Baul). */
@@ -144,6 +150,8 @@ public final class Parcelas {
 		/** Las veces que ha reclamado una parcela gratuita en {@link #diaReclamo}. */
 		int reclamos;
 		long diaReclamo;
+		/** Con quién comparte sus parcelas y sus bases (ver Bases). */
+		Set<UUID> amigos = new HashSet<>();
 	}
 
 	private static final class Datos {
@@ -345,6 +353,7 @@ public final class Parcelas {
 		t.dueno = dueno;
 		t.creativa = true;
 		de(dueno).forEach(otra -> t.amigos.addAll(titulo(otra.id()).amigos));
+		t.amigos.addAll(cuenta(dueno).amigos);
 		return t;
 	}
 
@@ -372,10 +381,10 @@ public final class Parcelas {
 		guardar();
 	}
 
-	/** Un amigo lo es en todas las parcelas del dueño. */
+	/** Un amigo lo es en todas las parcelas y en todas las bases del dueño. */
 	public static void ponerAmigo(UUID dueno, UUID amigo) {
 		de(dueno).forEach(p -> titulo(p.id()).amigos.add(amigo));
-		guardar();
+		cambiar(dueno, c -> c.amigos.add(amigo));
 	}
 
 	public static boolean quitarAmigo(UUID dueno, UUID amigo) {
@@ -383,12 +392,17 @@ public final class Parcelas {
 		for (Plano.Parcela p : de(dueno)) {
 			estaba |= titulo(p.id()).amigos.remove(amigo);
 		}
+		estaba |= datos.cuentas.containsKey(dueno) && datos.cuentas.get(dueno).amigos.remove(amigo);
 		guardar();
 		return estaba;
 	}
 
 	public static List<String> amigos(UUID dueno) {
-		return de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream()).distinct().map(Parcelas::nombre).sorted().toList();
+		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct().map(Parcelas::nombre).sorted().toList();
+	}
+
+	static boolean esAmigo(UUID dueno, UUID quien) {
+		return cuenta(dueno).amigos.contains(quien) || de(dueno).stream().anyMatch(p -> titulo(p.id()).amigos.contains(quien));
 	}
 
 	public static boolean puede(int id, UUID jugador) {

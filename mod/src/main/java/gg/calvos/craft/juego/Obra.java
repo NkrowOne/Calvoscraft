@@ -78,6 +78,8 @@ public final class Obra {
 	private static final int MARGEN = 5;
 	/** Lo que se puede estar más lejos todavía, con un aviso en pantalla. */
 	private static final int GRACIA = 4 * 20;
+	/** A más distancia de la parcela, o más alto sobre su suelo, el modo acaba en el acto y sin aviso. */
+	private static final int LIMITE = 10, TECHO = 80;
 	private static final int CADA = 4;
 	/** Para bajar sin daño si se sale volando fuera de la ciudad: lo más que dura, porque se acaba al llegar al suelo. */
 	private static final int CAIDA = 20 * 20;
@@ -163,6 +165,8 @@ public final class Obra {
 	private static final Map<UUID, Integer> LEJOS = new HashMap<>();
 	/** Quien ha salido del modo a propósito: no vuelve a empezar solo mientras siga en la parcela. */
 	private static final Set<UUID> EN_PAUSA = new HashSet<>();
+	/** Quien ha salido del modo por subir demasiado: no vuelve a empezar solo hasta que llegue abajo. */
+	private static final Set<UUID> CAYENDO = new HashSet<>();
 
 	private Obra() {
 	}
@@ -255,16 +259,16 @@ public final class Obra {
 
 	/** Una parcela suya a menos de {@link #MARGEN}, o null. */
 	private static Plano.Parcela cerca(ServerPlayer j) {
-		return cerca(j, zona -> suya(j, zona));
+		return cerca(j, MARGEN, zona -> suya(j, zona));
 	}
 
 	/** Cualquier parcela mide más que el margen, así que basta con mirar las esquinas y los lados. */
-	private static Plano.Parcela cerca(ServerPlayer j, IntPredicate vale) {
+	private static Plano.Parcela cerca(ServerPlayer j, int margen, IntPredicate vale) {
 		if (j.level().dimension() != Level.OVERWORLD) {
 			return null;
 		}
-		for (int x = -MARGEN; x <= MARGEN; x += MARGEN) {
-			for (int z = -MARGEN; z <= MARGEN; z += MARGEN) {
+		for (int x = -margen; x <= margen; x += margen) {
+			for (int z = -margen; z <= margen; z += margen) {
 				int zona = Plano.zona(j.getBlockX() + x, j.getBlockZ() + z);
 				if (zona > 0 && vale.test(zona)) {
 					return Plano.PARCELAS.get(zona - 1);
@@ -307,6 +311,12 @@ public final class Obra {
 			salir(j);
 			return;
 		}
+		Plano.Parcela p = cerca(j, LIMITE, zona -> suya(j, zona));
+		if (p == null || j.getBlockY() - p.y() > TECHO) {
+			CAYENDO.add(j.getUUID());
+			salir(j);
+			return;
+		}
 		if (cerca(j) != null) {
 			if (LEJOS.remove(j.getUUID()) != null) {
 				j.sendSystemMessage(Texto.de("&a&lModo creativo"), true);
@@ -329,9 +339,13 @@ public final class Obra {
 		int zona = Plano.zona(j.getBlockX(), j.getBlockZ());
 		if (zona <= 0 || !Parcelas.puede(zona, j.getUUID())) {
 			EN_PAUSA.remove(j.getUUID());
+			CAYENDO.remove(j.getUUID());
 			return;
 		}
-		if (EN_PAUSA.contains(j.getUUID())) {
+		if (j.onGround() || j.isInWater() || j.isInLava() || j.isPassenger()) {
+			CAYENDO.remove(j.getUUID());
+		}
+		if (EN_PAUSA.contains(j.getUUID()) || CAYENDO.contains(j.getUUID())) {
 			return;
 		}
 		Parcelas.Titulo t = Parcelas.titulo(zona);
@@ -371,7 +385,7 @@ public final class Obra {
 
 	/** El comando /creativo. */
 	static void alternar(ServerPlayer j) {
-		Plano.Parcela p = activa(j) ? cerca(j) : cerca(j, zona -> Parcelas.puede(zona, j.getUUID()));
+		Plano.Parcela p = activa(j) ? cerca(j) : cerca(j, MARGEN, zona -> Parcelas.puede(zona, j.getUUID()));
 		if (p != null || activa(j)) {
 			alternar(j, p);
 		} else {
@@ -510,6 +524,7 @@ public final class Obra {
 		AVISADOS.remove(j.getUUID());
 		LEJOS.remove(j.getUUID());
 		EN_PAUSA.remove(j.getUUID());
+		CAYENDO.remove(j.getUUID());
 		GOLPES.remove(j.getUUID());
 	}
 

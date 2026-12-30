@@ -926,7 +926,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				lineas = b.lineas == null ? lineas : Math.max(lineas, b.lineas.size());
 			}
 			this.discreto = todos.size() == 1 && todos.getFirst().soloCierra;
-			this.alto = this.discreto ? 30 : this.dibujos ? 38 + 12 * lineas : todos.stream().anyMatch(b -> b.ayuda != null) ? 46 : 36;
+			this.alto = this.discreto ? 30 : this.dibujos ? (this.columnas == 3 && todos.size() > 21 ? 31 : 38) + 12 * lineas : /* Con ocho filas, más bajas: así caben sin desplazarlas. */ todos.stream().anyMatch(b -> b.ayuda != null) ? 46 : 36;
 		}
 
 		@Override

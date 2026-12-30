@@ -15,6 +15,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
@@ -30,13 +31,15 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * La tira de tarjetas: un anillo que gira alrededor de la cabeza y frena con el premio bajo el marco. Las tarjetas cambian de premio al
- * pasar por detrás, donde las tapa la propia cabeza. El premio llega ya decidido; las demás tarjetas salen con las mismas probabilidades.
+ * La tira de tarjetas: un anillo que gira alrededor de la máquina y frena con el premio bajo el marco. Las tarjetas cambian de premio al
+ * pasar por detrás, donde las tapa la propia máquina. El premio llega ya decidido; las demás tarjetas salen con las mismas probabilidades.
  *
  * En Bedrock es otra entidad, que gira sola: ver «ruleta» en herramientas/generar_bedrock.py, que usa estas mismas cifras.
  *
@@ -55,7 +58,7 @@ final class Ruleta {
 	/** Tarjetas que pasan antes del premio. */
 	private static final int GANA = 36;
 	private static final int LUCES = 16;
-	private static final String[] CAPSULAS = {"light_blue", "yellow", "red", "white", "blue", "yellow"};
+	private static final String[] CAPSULAS = {"celeste", "amarillo", "rojo", "verde", "azul", "morado"};
 	private static final int MARGEN = TARJETAS / 2 + 1;
 	/** Bloques por punto de letra: la tarjeta queda de 2,4 × 3. */
 	private static final float PUNTO = 0.025F;
@@ -75,8 +78,8 @@ final class Ruleta {
 	private final Display.TextDisplay marco;
 	/** Bombillas por encima y por debajo de la tira, que corren al revés que las tarjetas. */
 	private final Display.TextDisplay[] luces = new Display.TextDisplay[LUCES];
-	/** Cápsulas que se revuelven dentro de la calva de cristal. */
-	private final List<Display.BlockDisplay> capsulas = new ArrayList<>();
+	/** Cápsulas que se revuelven dentro de la bola de cristal, encima del montón. */
+	private final List<Display.ItemDisplay> capsulas = new ArrayList<>();
 	private final List<Display> focos = new ArrayList<>();
 	private Display.ItemDisplay premio3d;
 	private int golpe;
@@ -112,14 +115,14 @@ final class Ruleta {
 			this.luces[i] = letrero(letra("\uE102").withColor(i % 2 == 0 ? 0xFFD84A : 0x8FE3FF), forma(RADIO - 0.12F, 0.02F, 2), this.rumboLuz(i, 0));
 		}
 		for (int i = 0; i < CAPSULAS.length; i++) {
-			Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel);
-			d.setBlockState(Boceto.bloque("minecraft:" + CAPSULAS[i] + "_concrete"));
+			Display.ItemDisplay d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, nivel);
+			ItemStack capsula = new ItemStack(Items.PAPER);
+			capsula.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "calvomatica/capsula_" + CAPSULAS[i]));
+			d.setItemStack(capsula);
 			d.setBrightnessOverride(LUZ);
 			d.setPosRotInterpolationDuration(TRAMO);
-			Quaternionf q = new Quaternionf().rotateXYZ(i, i * 0.7F, i * 1.3F);
-			float lado = 0.9F;
-			d.setTransformation(new Transformation(q.transform(new Vector3f(-lado / 2)).add(0, (i % 3) * 0.5F, 1.3F + (i % 2) * 1.3F), q, new Vector3f(lado), null));
-			d.setPos(eje.add(0, 9.6, 0));
+			d.setTransformation(new Transformation(new Vector3f(0, (i % 3) * 0.35F, 1.1F + (i % 2) * 1.2F), new Quaternionf().rotateXYZ(i, i * 0.7F, i * 1.3F), new Vector3f(3), null));
+			d.setPos(eje.add(0, 8.9, 0));
 			d.setYRot(i * 360F / CAPSULAS.length);
 			Vida.pasajera(nivel, d);
 			this.capsulas.add(d);
@@ -333,7 +336,7 @@ final class Ruleta {
 		}
 	}
 
-	/** Columnas de luz alrededor de la cabeza: se ven desde media ciudad. */
+	/** Columnas de luz alrededor de la máquina: se ven desde media ciudad. */
 	private void focos(Premios.Rareza r) {
 		int cuantos = r == Premios.Rareza.CALVA ? 6 : 4;
 		for (int i = 0; i < cuantos; i++) {

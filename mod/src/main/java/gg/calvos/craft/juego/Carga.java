@@ -75,9 +75,10 @@ import net.minecraft.world.phys.Vec3;
 public final class Carga {
 	static final String ETIQUETA = "cc_carga";
 	private static final int SEGUNDO = 20, MINUTO = 60 * SEGUNDO;
-	/** Para probarlo sin esperar: minutos hasta el primero desde que hay alguien conectado. */
-	private static final int PRIMERO = Integer.getInteger("calvoscraft.globo", 12) * MINUTO;
-	private static final int CADA = 45 * MINUTO;
+	/** Para probarlo sin esperar: los minutos de {@link #MARGEN}. Con esto puesto, los de {@link #cada} pasan a ser segundos. */
+	private static final Integer PRUEBA = Integer.getInteger("calvoscraft.globo");
+	/** Lo que tiene que llevar alguien conectado para que salga uno, también después de un reinicio. */
+	private static final int MARGEN = (PRUEBA == null ? 12 : PRUEBA) * MINUTO;
 	private static final int ESTANCIA = 25 * MINUTO;
 	/** Lo que tarda en irse una vez abierto el cofre. */
 	private static final int RECOGIDA = 2 * MINUTO;
@@ -109,6 +110,7 @@ public final class Carga {
 	/** El centro del suelo de la cesta, o null si no hay ninguno. */
 	private static BlockPos sitio;
 	private static Map<BlockPos, BlockState> antes = Map.of();
+	/** Lo que le queda posado; si no hay ninguno, lo que queda de {@link #MARGEN}. */
 	private static int falta;
 	private static boolean ocupado, abierto;
 	/** Cuánto ha subido, o -1 si está posado. */
@@ -149,7 +151,7 @@ public final class Carga {
 		sitio = null;
 		ocupado = abierto = false;
 		sube = -1;
-		falta = PRIMERO;
+		falta = MARGEN;
 		dibujo = new LinkedHashMap<>();
 		for (Map.Entry<String, JsonElement> e : Boceto.json("globo_carga.json").entrySet()) {
 			BlockState b = estado(e.getKey());
@@ -219,14 +221,17 @@ public final class Carga {
 			return;
 		}
 		if (sitio == null) {
-			if (s.getPlayerCount() > 0 && (falta -= SEGUNDO) <= 0) {
+			long hay = s.getPlayerList().getPlayers().stream().filter(Sesion::iniciada).count();
+			if (hay == 0) {
+				falta = Math.max(falta, MARGEN);
+			} else if ((falta -= SEGUNDO) <= 0 && toca(hay) && !Juegos.ocupados() && !Caza.enMarcha()) {
 				ocupado = true;
 				buscar(s.overworld(), INTENTOS);
 			}
 			return;
 		}
 		if ((falta -= SEGUNDO) <= 0) {
-			falta = CADA;
+			falta = MARGEN;
 			if (!abierto) {
 				decir(s, null, "&fEl &lglobo de carga &fse ha ido sin que nadie abriera el cofre.");
 			}
@@ -234,6 +239,22 @@ public final class Carga {
 		} else if (!abierto && falta % (30 * SEGUNDO) == 0) {
 			bengala(s.overworld());
 		}
+	}
+
+	/** Los minutos de un aterrizaje al siguiente: cuantos menos hay para ir a por él, más tarda. */
+	private static int cada(long hay) {
+		return hay >= 8 ? 60 : hay >= 3 ? 90 : 120;
+	}
+
+	/** Cuenta desde el último aterrizaje, que se guarda: ni reiniciar ni volver a entrar lo adelantan. */
+	private static boolean toca(long hay) {
+		Marcador.Estado e = Parcelas.juegos();
+		long ya = System.currentTimeMillis();
+		if (e.globo == 0 || e.globo > ya) {
+			e.globo = ya;
+			Parcelas.guardar();
+		}
+		return ya - e.globo >= cada(hay) * (PRUEBA == null ? 60_000L : 1000L);
 	}
 
 	/** Se ve desde lejos y no hace daño. */
@@ -278,6 +299,9 @@ public final class Carga {
 
 	/** Un llano seco y despejado donde nadie ha construido, o null. */
 	private static BlockPos hueco(ServerLevel nivel, ChunkPos c) {
+		if (Bases.cerca(c)) {
+			return null;
+		}
 		for (int x = -1; x <= 1; x++) {
 			for (int z = -1; z <= 1; z++) {
 				var chunk = nivel.getChunk(c.x() + x, c.z() + z);
@@ -343,7 +367,7 @@ public final class Carga {
 			Archivos.escribir(archivo, GSON.toJson(new Huella(p.getX(), p.getY(), p.getZ(), texto)));
 		} catch (IOException e) {
 			CalvosCraft.LOG.warn("No se puede apuntar dónde aterriza el globo de carga: no sale", e);
-			falta = CADA;
+			falta = 60 * MINUTO;
 			ocupado = false;
 			return true;
 		}
@@ -358,6 +382,9 @@ public final class Carga {
 		antes = habia;
 		abierto = ocupado = false;
 		falta = ESTANCIA;
+		Parcelas.juegos().globo = System.currentTimeMillis();
+		Parcelas.guardar();
+		Juegos.aplazar();
 		for (int i = 0; i < GUARDIAS; i++) {
 			guardia(nivel, i == 0 ? EntityTypes.VINDICATOR : EntityTypes.PILLAGER, puestos.get(i * puestos.size() / GUARDIAS));
 		}

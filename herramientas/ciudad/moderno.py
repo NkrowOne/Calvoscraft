@@ -467,18 +467,13 @@ def rascacielos(L, x0, z0, y, rng):
 
 
 # --- Calle ---------------------------------------------------------------------------------------------------
-def farola(L, x, y, z, brazo=None):
-    """Farola de hierro negro, con brazo o de bola."""
+def farola(L, x, y, z):
+    """Farola de hierro negro con el farol en lo alto. Todas son iguales: las de brazo, entre los árboles, parecían ramas."""
     L.pon(x, y, z, "polished_blackstone_wall")
     for j in range(1, 4):
         L.pon(x, y + j, z, "dark_oak_fence")
-    dx, dz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}.get(brazo, (0, 0))
-    if brazo:
-        L.pon(x, y + 4, z, "dark_oak_fence")
-        L.pon(x + dx, y + 4, z + dz, "dark_oak_fence")
-        L.pon(x + dx, y + 3, z + dz, "lantern[hanging=true]")
-    else:
-        L.pon(x, y + 4, z, "lantern[hanging=false]")
+    L.solos.update((x, y + j, z) for j in range(4))
+    L.pon(x, y + 4, z, "lantern[hanging=false]")
 
 
 def sombrilla(L, x, y, z, color, mesa=True):

@@ -33,18 +33,21 @@ AIRE, SOLIDO, AGUA, TREPA = 0, 1, 2, 3
 
 
 def leer(archivo):
-    """Bloques [x][y][z], paleta, hasta dónde llega (al sur, este y oeste, y al norte) y altura base."""
+    """Bloques [x][y][z], paleta, hasta dónde llega (al este y al oeste, y al norte) y altura base. Al sur llega hasta donde acaban los bloques."""
     d = Path(archivo).read_bytes()
-    _, r, rz, y0, alto, n = struct.unpack(">IIIIII", d[:24])
-    p, paleta = 24, []
+    firma, r, rz = struct.unpack(">III", d[:12])
+    p = 12 if firma == 0xCA1706 else 16  # antes del barrio del sur llegaba igual de lejos por el sur que por los lados
+    rs = r if firma == 0xCA1706 else struct.unpack(">I", d[12:16])[0]
+    y0, alto, n = struct.unpack(">III", d[p:p + 12])
+    p, paleta = p + 12, []
     for _ in range(n):
         k = struct.unpack(">H", d[p:p + 2])[0]
         paleta.append(d[p + 2:p + 2 + k].decode().removeprefix("minecraft:"))
         p += 2 + k
-    nx, nz = r // 8, (r + rz) // 16
+    nx, nz = r // 8, (rs + rz) // 16
     indice = [struct.unpack(">II", d[p + 8 * i:p + 8 * i + 8]) for i in range(nx * nz)]
     p += 8 * nx * nz
-    W = np.zeros((2 * r, alto, r + rz), np.uint16)
+    W = np.zeros((2 * r, alto, rs + rz), np.uint16)
     for i, (o, m) in enumerate(indice):
         cx, cz = divmod(i, nz)
         t = np.frombuffer(zlib.decompress(d[p + o:p + o + m]), "<u2").reshape(alto, 16, 16)
@@ -54,7 +57,7 @@ def leer(archivo):
 
 # --- Cómo choca cada bloque -----------------------------------------------------------------------------
 SIN_CHOQUE = ("air", "light", "short_grass", "tall_grass", "fern", "large_fern", "bush", "firefly_bush", "torch", "wall_torch", "leaf_litter", "pink_petals", "wildflowers", "wheat", "carrots",
-              "potatoes", "beetroots", "cornflower", "azure_bluet", "oxeye_daisy", "allium", "lily_of_the_valley", "blue_orchid", "peony", "dandelion", "poppy", "lilac", "sugar_cane",
+              "potatoes", "beetroots", "cornflower", "azure_bluet", "oxeye_daisy", "allium", "lily_of_the_valley", "blue_orchid", "peony", "dandelion", "poppy", "lilac", "sunflower", "sugar_cane",
               "white_tulip", "pink_tulip", "orange_tulip", "red_tulip", "cave_vines", "cave_vines_plant", "vine", "structure_void", "hanging_roots", "glow_lichen", "red_mushroom", "brown_mushroom",
               "redstone_wire", "tripwire", "spore_blossom", "pale_hanging_moss", "rail", "cobweb", "tsa:striped_towel")
 SIN_CHOQUE_FINAL = ("_button", "_pressure_plate", "_sign", "_banner", "_rail", "_coral_fan")

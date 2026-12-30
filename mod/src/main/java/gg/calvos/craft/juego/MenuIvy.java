@@ -111,11 +111,15 @@ public final class MenuIvy {
 		return t;
 	}
 
-	/** Queda escrito en el chat, por si se cierra el menú sin leerlo. */
-	private static void apuntar(ServerPlayer j, Economia.Recibo r) {
+	/** Lo recibido, en una frase: «50 monedas y 16 panes». */
+	static String lista(Economia.Recibo r) {
 		List<String> l = piezas(r.regalo()).stream().map(p -> "&e" + p.cuanto + " " + p.que).toList();
-		String todo = l.size() == 1 ? l.getFirst() : String.join("&f, ", l.subList(0, l.size() - 1)) + " &fy " + l.getLast();
-		ivy(j, r.motivo() + ": " + todo + "&f. " + r.donde() + "Ahora tienes &e" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas&f.");
+		return l.size() == 1 ? l.getFirst() : String.join("&f, ", l.subList(0, l.size() - 1)) + " &fy " + l.getLast();
+	}
+
+	/** Queda escrito en el chat, por si se cierra el menú sin leerlo. */
+	static void apuntar(ServerPlayer j, Economia.Recibo r) {
+		ivy(j, r.motivo() + ": " + lista(r) + "&f. " + r.donde() + "Ahora tienes &e" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas&f.");
 	}
 
 	private static final class Botones extends Botonera {

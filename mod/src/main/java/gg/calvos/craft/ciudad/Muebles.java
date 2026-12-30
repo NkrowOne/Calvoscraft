@@ -8,6 +8,7 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Miniaturas;
+import gg.calvos.craft.juego.PiezaBase;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -89,7 +90,7 @@ public final class Muebles {
 		return switch (id.getNamespace()) {
 			case CalvosCraft.ID -> switch (id.getPath()) {
 				case "entrada" -> Blocks.AIR.defaultBlockState();
-				case "obra", "baul_morado", "relleno" -> Blocks.BARRIER.defaultBlockState();
+				case "obra", "baul_morado", "relleno", "base" -> Blocks.BARRIER.defaultBlockState();
 				default -> normal(mueble);
 			};
 			case "tsa", "polydecorations", "casa" -> {
@@ -247,6 +248,7 @@ public final class Muebles {
 			case "entrada" -> Entradas.normal(m);
 			case "obra" -> Estatua.normal(m);
 			case "miniatura" -> Miniaturas.normal(m);
+			case "base" -> PiezaBase.normal(m);
 			case "senal" -> "barrier";
 			case "baul_morado" -> "amethyst_block";
 			case "globe", "dark_oak_globe" -> "conduit[waterlogged=false]";

@@ -1,4 +1,6 @@
-"""Lienzo de bloques: un volumen de 512x136x512 centrado en la plaza, que puede crecer hacia el norte, con giros y conexiones automáticas."""
+"""Lienzo de bloques: un volumen de 512x136x512 centrado en la plaza, que puede crecer hacia el norte y hacia el sur, con giros y conexiones automáticas."""
+import contextlib
+
 import numpy as np
 
 R, Y0, ALTO = 256, 52, 136
@@ -56,11 +58,27 @@ class Lienzo:
         self.W = np.zeros((2 * R, ALTO, 2 * R), np.uint16)
         self.ids, self.paleta = {"air": 0}, ["air"]
         self.rz = R  # hasta dónde llega hacia el norte
+        self.rs = R  # y hacia el sur
+        self.arboles, self.apunta = [], None  # cada árbol: su pie y los bloques que quiso poner (arboledas.py)
+        self.solos = set()  # postes que no se unen a lo que tengan al lado (farolas)
+
+    @contextlib.contextmanager
+    def arbol(self, x, y, z):
+        """Lo que se dibuje dentro es un árbol con el pie en (x, y, z)."""
+        antes, self.apunta = self.apunta, {}
+        yield
+        self.arboles.append(((int(x), int(y), int(z)), self.apunta))
+        self.apunta = antes
 
     def ampliar_norte(self, n):
         """Añade n bloques vacíos por el norte (z negativa) sin mover lo ya dibujado."""
         self.W = np.concatenate([np.zeros((2 * R, ALTO, n), np.uint16), self.W], 2)
         self.rz += n
+
+    def ampliar_sur(self, n):
+        """Lo mismo por el sur."""
+        self.W = np.concatenate([self.W, np.zeros((2 * R, ALTO, n), np.uint16)], 2)
+        self.rs += n
 
     def id(self, b):
         if b not in self.ids:
@@ -69,13 +87,15 @@ class Lienzo:
         return self.ids[b]
 
     def dentro(self, x, y, z):
-        return -R <= x < R and Y0 <= y < Y0 + ALTO and -self.rz <= z < R
+        return -R <= x < R and Y0 <= y < Y0 + ALTO and -self.rz <= z < self.rs
 
     def pon(self, x, y, z, b):
         x, y, z = int(x), int(y), int(z)
         if self.dentro(x, y, z):
             if "leaves" in b and "[" not in b:
                 b += "[persistent=true]"
+            if self.apunta is not None:
+                self.apunta[x, y, z] = b
             self.W[x + R, y - Y0, z + self.rz] = self.id(b)
 
     def ver(self, x, y, z):
@@ -88,6 +108,8 @@ class Lienzo:
     def si_libre(self, x, y, z, b):
         if self.libre(x, y, z):
             self.pon(x, y, z, b)
+        elif self.apunta is not None:
+            self.apunta.setdefault((int(x), int(y), int(z)), b)
 
     def cima(self, x, z):
         """Altura del bloque más alto de la columna."""
@@ -147,7 +169,7 @@ class Lienzo:
                     ok = f"facing={d}" not in vb and f"facing={OPUESTO[d]}" not in vb
                 if vf == "escalera" and f"facing={OPUESTO[d]}" in vb:
                     ok = True
-                con[d] = ok
+                con[d] = ok and (x, y, z) not in self.solos
             if f == "muro":
                 arriba = self.ver(x, y + 1, z)
                 alto = "tall" if ll[self.ids[arriba]] or arriba.split("[")[0].endswith("_wall") else "low"

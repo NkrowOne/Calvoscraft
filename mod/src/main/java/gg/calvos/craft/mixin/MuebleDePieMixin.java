@@ -18,7 +18,7 @@ abstract class MuebleDePieMixin {
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$protegida(ServerLevel nivel, DamageSource fuente, float dano, CallbackInfoReturnable<Boolean> cir) {
 		Entity yo = (Entity) (Object) this;
-		if (Proteccion.ciudad(yo) && !(fuente.getEntity() instanceof Player j && Proteccion.puedeGolpear(j, yo))) {
+		if (Proteccion.guardada(yo) && !(fuente.getEntity() instanceof Player j && Proteccion.puedeGolpear(j, yo))) {
 			cir.setReturnValue(false);
 		}
 	}

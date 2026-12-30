@@ -132,7 +132,7 @@ final class Administracion {
 		new String[] {"Mi modo", """
 			&eModo creativo &fvale en todo el servidor y se mantiene hasta que lo cambies. Al volver a supervivencia conservas lo que lleves encima, también lo creado.
 			&eEspectador &fte permite volar y atravesar paredes.
-			&eInvisible &fte oculta de los demás jugadores.""", "ender_eye"},
+			&eInvisible &fte oculta de los demás jugadores hasta que lo desactives o salgas del servidor.""", "ender_eye"},
 		new String[] {"Administradores", """
 			&fHay dos rangos:
 			&eAdministrador&f: usa todo el panel, salvo este apartado.
@@ -757,7 +757,7 @@ final class Administracion {
 			botones.add(boton("music_disc_cat", "Canciones", "&7Las que suben los jugadores", ANCHO, orden("/admin musica")));
 		}
 		botones.add(
-			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada media hora", ANCHO, orden("/juegos activar"))
+			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada hora", ANCHO, orden("/juegos activar"))
 				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no convoca más", ANCHO, orden("/juegos desactivar"))
 		);
 		if (Administradores.principal(j)) {
@@ -785,7 +785,7 @@ final class Administracion {
 		if (creativo || j.isSpectator()) {
 			botones.add(boton("iron_sword", "Modo supervivencia", "&7El modo normal", ANCHO, orden("/gamemode survival")));
 		}
-		botones.add(boton("glass", "Hacerme invisible", "&7Los demás dejan de verte", ANCHO, orden("/vanish on")));
+		botones.add(boton("glass", "Hacerme invisible", "&7Los demás no te ven hasta que salgas", ANCHO, orden("/vanish on")));
 		botones.add(deJugador(j.getGameProfile().name(), "Hacerme visible", "&7Los demás vuelven a verte", ANCHO, orden("/vanish off")));
 		ventana(
 			j, "Mi modo", cuerpo(null, cifras(

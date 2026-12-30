@@ -7,6 +7,7 @@ import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.MenuIvy;
 import gg.calvos.craft.juego.Misiones;
+import gg.calvos.craft.juego.Presentacion;
 import gg.calvos.craft.juego.Seguimiento;
 import gg.calvos.craft.juego.Sesion;
 import java.util.ArrayList;
@@ -55,7 +56,7 @@ public final class Ivy {
 	/** Mira por un hueco entre las columnas de la cúpula, hacia la fuente. */
 	private static final float GIRO = 67.5F;
 	/** Altura del regalo que se ve por encima de la cúpula desde toda la plaza. */
-	private static final float CUPULA = 11;
+	private static final float CUPULA = 13;
 	private static final int ZANCADA = 10;
 	private static final double PASO = 0.075 * ZANCADA;
 
@@ -200,7 +201,7 @@ public final class Ivy {
 		torso.setShadowRadius(0.45F);
 		pose(0);
 		// Su zona: alfombra, puesto de juego al fondo, recreativa a su izquierda y puf con nevera a su derecha.
-		mueble("suelo", 0, -0.7, 0, 1.95F, 0.01F);
+		mueble("suelo", 0, -0.7, 0, 1.95F, 0.04F);
 		mueble("escritorio", 0, -3.15, 0, 1, eje("escritorio", 1));
 		mueble("silla", -1.05, -1.9, 28, 1, eje("silla", 1));
 		mueble("recreativa", 2.95, -0.95, 58, 1.05F, eje("recreativa", 1) * 1.05F);
@@ -779,6 +780,9 @@ public final class Ivy {
 			}
 		}
 		Bocadillo.callar(voz.id, jugador);
+		if (Presentacion.empezar(jugador)) {
+			return;
+		}
 		Seguimiento.saludarIvy(jugador);
 		String mision = Misiones.hablar(jugador, voz.id, true, true);
 		if (mision != null) {

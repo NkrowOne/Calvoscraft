@@ -1,7 +1,7 @@
 package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.juego.Bases;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,19 +39,19 @@ abstract class PistonStructureResolverMixin {
 		if (!puede || this.level.dimension() != Level.OVERWORLD) {
 			return puede;
 		}
-		int zona = Plano.zona(this.pistonPos.getX(), this.pistonPos.getZ());
+		int zona = Bases.zona(this.level, this.pistonPos.getX(), this.pistonPos.getZ());
 		BlockPos brazo = this.pistonPos.relative(this.pushDirection);
-		if (this.extending && Plano.zona(brazo.getX(), brazo.getZ()) != zona) {
+		if (this.extending && Bases.zona(this.level, brazo.getX(), brazo.getZ()) != zona) {
 			return false;
 		}
 		for (BlockPos p : this.toPush) {
 			BlockPos d = p.relative(this.pushDirection);
-			if (Plano.zona(p.getX(), p.getZ()) != zona || Plano.zona(d.getX(), d.getZ()) != zona) {
+			if (Bases.zona(this.level, p.getX(), p.getZ()) != zona || Bases.zona(this.level, d.getX(), d.getZ()) != zona) {
 				return false;
 			}
 		}
 		for (BlockPos p : this.toDestroy) {
-			if (Plano.zona(p.getX(), p.getZ()) != zona) {
+			if (Bases.zona(this.level, p.getX(), p.getZ()) != zona) {
 				return false;
 			}
 		}

@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -106,6 +107,11 @@ public final class Estatua {
 
 	public static Estatua de(Monumento m) {
 		return TODAS.get(m);
+	}
+
+	/** Donde se lee su placa. */
+	public Vec3 delante() {
+		return new Vec3(this.x, this.y, this.z + 5 * this.frente);
 	}
 
 	/** De qué obra es la zona o la figura que se ha tocado, o null si no es de ninguna. */
@@ -314,7 +320,11 @@ public final class Estatua {
 	private void asentar(ServerLevel nivel) {
 		int cuantas = Recompensas.primeros(this.obra).size() - 1;
 		for (int i = 0; i < cuantas; i++) {
-			asentar(nivel, BlockPos.containing(this.x + PEANAS[i][0], this.y, this.z + PEANAS[i][1] * this.frente));
+			BlockPos p = BlockPos.containing(this.x + PEANAS[i][0], this.y, this.z + PEANAS[i][1] * this.frente);
+			asentar(nivel, p);
+			if (nivel.getBlockState(p.above()).is(bloque)) { // La de antes, si la obra ha bajado un bloque.
+				nivel.setBlock(p.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			}
 		}
 	}
 
@@ -358,7 +368,9 @@ public final class Estatua {
 	private enum Material implements StringRepresentable {
 		PIEDRA("stone_bricks"), MARMOL("quartz_block"), YESO("white_concrete"), ORO("gold_block"), LUZ("light_blue_concrete"),
 		ROJO("red_concrete"), GRANATE("red_nether_bricks"), CREMA("white_terracotta"), TABLAS("spruce_planks"), VERDE("dark_prismarine"), HIERRO("andesite"), BROTE("moss_block"),
-		NEGRO("black_concrete"), NARANJA("orange_concrete"), AMARILLO("yellow_concrete");
+		NEGRO("black_concrete"), NARANJA("orange_concrete"), AMARILLO("yellow_concrete"),
+		// Los de Esculpidas, que se ponen desde el dibujo de la ciudad.
+		AZUL("blue_concrete"), CRISTAL("light_blue_stained_glass");
 
 		final String normal;
 
@@ -366,7 +378,7 @@ public final class Estatua {
 			this.normal = normal;
 		}
 
-		/** La letra con la que está en obras.json: la primera de su nombre. */
+		/** La letra con la que está en obras.json: la primera de su nombre. Si dos empiezan igual, vale el de antes. */
 		static Material de(char letra) {
 			for (Material m : values()) {
 				if (Character.toLowerCase(m.name().charAt(0)) == letra) {

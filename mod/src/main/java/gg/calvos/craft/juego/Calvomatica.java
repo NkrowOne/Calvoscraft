@@ -36,7 +36,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * La Calvomática: una cabeza calva gigante. Se paga con monedas del juego, que solo se ganan jugando. El premio se sortea al pagar;
+ * La Calvomática: una máquina de bolas gigante, que se ve en {@link gg.calvos.craft.ciudad.Vida} y se toca en los bloques invisibles de debajo. Se paga con monedas del juego, que solo se ganan jugando. El premio se sortea al pagar;
  * la tira de tarjetas ({@link Ruleta}) es espectáculo, y si el jugador se va a mitad se le da igual.
  */
 public final class Calvomatica {
@@ -51,17 +51,17 @@ public final class Calvomatica {
 	/** Quien se aleja más de esto pierde el turno. */
 	private static final double LEJOS = 45;
 
-	/** Boca de la máquina. La máquina mira al este. */
+	/** Boca de la máquina, que mira al este. */
 	private static final double X = coordenada("x");
 	private static final double Y = coordenada("y");
 	private static final double Z = coordenada("z");
-	/** Eje de la cabeza, a la altura de las tarjetas, y sitio desde el que mira quien tira. */
+	/** Eje de la máquina, a la altura de las tarjetas, y sitio desde el que mira quien tira. */
 	private static final Vec3 EJE = new Vec3(X - 4, Y + 1.5, Z);
 	private static final Vec3 MIRADOR = new Vec3(X + 8.5, Y - 2.3, Z + 5.5);
 
 	private static Tirada actual;
 	private static final List<ServerPlayer> COLA = new ArrayList<>();
-	/** Invitación a jugar que lleva la cabeza mientras nadie tira. */
+	/** Invitación a jugar que lleva la máquina mientras nadie tira. */
 	private static Globo cartel;
 	private static final Set<UUID> AVISADOS = new HashSet<>();
 
@@ -108,7 +108,7 @@ public final class Calvomatica {
 		VentanaCalvomatica.abrir(j);
 	}
 
-	/** Si el bloque es parte de la cabeza. La boca queda en X, la lengua sale por delante y el resto va hacia atrás. */
+	/** Si el bloque es parte de la máquina. La boca queda en X, la bandeja sale por delante y el resto va hacia atrás. */
 	static boolean es(BlockPos p) {
 		return p.getX() <= X + 3 && p.getX() >= X - 10 && Math.abs(p.getZ() + 0.5 - Z) <= 5 && p.getY() >= Y - 2.3 && p.getY() < Y + 14;
 	}
@@ -170,7 +170,7 @@ public final class Calvomatica {
 		});
 		ServerLevel nivel = (ServerLevel) j.level();
 		actual = new Tirada(j, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
-		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la cabeza entera.
+		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la máquina entera.
 		if (j.isPassenger()) {
 			j.stopRiding();
 		}
@@ -318,17 +318,17 @@ public final class Calvomatica {
 		if (cartel != null || !nivel.isPositionEntityTicking(BlockPos.containing(EJE))) {
 			return;
 		}
-		// Fijo en la frente, como una placa: así no tapa ni sigue a la cámara.
-		// En Bedrock los textos se dibujan por encima de todo: mientras gira, taparía el nombre del premio.
-		cartel = Globo.aviso(nivel, "&fApunta y haz &e&lclic derecho", 1.55F, j -> actual == null || !Bedrock.es(j)).fijo(-90).poner(nivel, X + 0.6, Y + 5.93, Z);
-		// No hay zona de clic aparte: valen los bloques de la cabeza (ver es), que se alcanzan desde más lejos que una entidad.
+		// Fijo en la bandeja, como una placa: así no tapa ni sigue a la cámara.
+		// Mientras gira la tira no se ve: quedaría debajo del marco y, en Bedrock, por encima del nombre del premio.
+		cartel = Globo.aviso(nivel, "&fApunta y haz &e&lclic derecho", 1.1F, j -> actual == null).fijo(-90).poner(nivel, X + 1.72, Y - 0.72, Z);
+		// No hay zona de clic aparte: valen los bloques de la máquina (ver es), que se alcanzan desde más lejos que una entidad.
 		// Una delante de ellos dejaba un punto muerto entre 3 y 4,5 bloques en el que el clic no hacía nada.
 	}
 
-	/** Al empezar y al terminar una tirada, el cartel cambia para los de Bedrock que estén cerca. */
+	/** Al empezar y al terminar una tirada, el cartel desaparece y vuelve para quienes estén cerca. */
 	private static void repasarCartel(ServerLevel nivel) {
 		for (ServerPlayer j : nivel.players()) {
-			if (Bedrock.es(j) && EJE.distanceTo(j.position()) < 64) {
+			if (EJE.distanceTo(j.position()) < 64) {
 				nivel.getChunkSource().move(j);
 			}
 		}
@@ -341,12 +341,12 @@ public final class Calvomatica {
 				AVISADOS.remove(j.getUUID());
 			} else if (!AVISADOS.contains(j.getUUID()) && Sesion.iniciada(j) && apunta(j)) {
 				AVISADOS.add(j.getUUID());
-				j.sendSystemMessage(Texto.de(Bedrock.es(j) ? "&eToca la cabeza &fpara participar" : "&fApunta a la cabeza y haz &eclic derecho &fpara participar"), true);
+				j.sendSystemMessage(Texto.de(Bedrock.es(j) ? "&eToca la máquina &fpara participar" : "&fApunta a la máquina y haz &eclic derecho &fpara participar"), true);
 			}
 		}
 	}
 
-	/** Si un clic suyo daría ahora mismo en la cabeza. */
+	/** Si un clic suyo daría ahora mismo en la máquina. */
 	private static boolean apunta(ServerPlayer j) {
 		return j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult r && r.getType() == HitResult.Type.BLOCK && es(r.getBlockPos());
 	}
