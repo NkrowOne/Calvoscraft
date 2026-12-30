@@ -34,6 +34,7 @@ import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Rehechos;
 import gg.calvos.craft.juego.Rotulos;
+import gg.calvos.craft.juego.Reinicio;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.Viajes;
@@ -114,6 +115,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Baul.registrar();
 		Discord.registrar();
 		Copias.registrar();
+		Reinicio.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		Identifier alFinal = Identifier.fromNamespaceAndPath(ID, "nombres"); // Después de los comandos de todos los mods.
@@ -127,7 +129,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
-			Juegos.terminar();
+			Reinicio.recoger();
 			Noria.desmontarTodos(s.overworld());
 			Calvomatica.cerrar(null);
 			Vaciado.terminar(s.overworld());

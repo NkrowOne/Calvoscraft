@@ -65,7 +65,7 @@ public final class Combate {
 	/** Desconectarse en plena pelea es perderla. Al apagar el servidor no cuenta. */
 	public static void desconectar(ServerPlayer j) {
 		Pelea p = PELEAS.get(j.getUUID());
-		if (p != null && enCombate(j) && j.isAlive() && CalvosCraft.servidor().isRunning() && !Proteccion.ciudad(j)) {
+		if (p != null && enCombate(j) && j.isAlive() && CalvosCraft.servidor().isRunning() && !Reinicio.despidiendo() && !Proteccion.ciudad(j)) {
 			j.setHealth(0);
 			j.die(j.damageSources().playerAttack(p.rival));
 		}
