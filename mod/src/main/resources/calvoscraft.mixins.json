@@ -34,7 +34,8 @@
     "ChatComponentMixin",
     "ChatScreenMixin",
     "FontAccessor",
-    "SugerenciasMixin"
+    "SugerenciasMixin",
+    "ErroresDelChatMixin"
   ],
   "server": [
     "ArbolEnteroMixin",
@@ -49,6 +50,7 @@
     "BucketItemMixin",
     "ChunkGeneratorMixin",
     "CommandsMixin",
+    "CommandSourceStackMixin",
     "ConduitBlockEntityMixin",
     "ConnectionAccessor",
     "ConnectionMixin",
@@ -114,6 +116,7 @@
     "SolsticeGuardarMixin",
     "SolsticeIgnorarMixin",
     "SolsticeNombreMixin",
+    "SolsticeCasaMixin",
     "SolsticePerfilMixin",
     "SolsticeViajesMixin",
     "ServerPlayerMixin",

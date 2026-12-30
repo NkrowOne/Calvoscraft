@@ -2,6 +2,7 @@ package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Ordenes;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
@@ -33,7 +34,9 @@ abstract class ServerGamePacketListenerImplMixin {
 
 	@ModifyVariable(method = "parseCommand", at = @At("HEAD"), argsOnly = true)
 	private String calvoscraft$sinTildes(String orden) {
-		return Ordenes.corregir(this.player.level().getServer().getCommands().getDispatcher(), this.player.createCommandSourceStack(), orden);
+		var comandos = this.player.level().getServer().getCommands().getDispatcher();
+		var quien = this.player.createCommandSourceStack();
+		return Escritura.corregir(comandos, quien, Ordenes.corregir(comandos, quien, orden));
 	}
 
 	/** Las alforjas de lo creado solo las abre quien está creando. */
