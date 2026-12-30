@@ -762,6 +762,8 @@ def obras():
     modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
     # Las de la plaza (ver Esculpidas.java).
     modelos += [("calvomatica/base", 4), ("calvomatica/tapa", 4), ("calvomatica/cristal", 4), ("glorieta/arcos", 4), ("glorieta/cristal", 4), ("glorieta/suelo", 14 / 3)]
+    # El monumento del parque de las Artes.
+    modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1)]
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]

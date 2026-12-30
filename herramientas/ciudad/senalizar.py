@@ -20,18 +20,19 @@ from scipy.sparse.csgraph import dijkstra
 import comprobar as C
 
 sys.path.append(str(C.AQUI.parent))
-from plano_ciudad import barrio  # noqa: E402
+from plano_ciudad import NOMBRES, barrio  # noqa: E402
 
 SALIDA = C.RECURSOS / "senales.json"
 CESPED = ("grass_block", "moss_block", "dirt", "podzol", "sand", "coarse_dirt", "rooted_dirt", "farmland")
 RUMBO = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "O": (-1, 0)}
-LEJOS, LEJOS_LUGAR, LEJOS_TIENDAS = 112, 115, 80  # hasta cuántos pasos se anuncian una parcela, un lugar y las tiendas
+LEJOS, LEJOS_LUGAR, LEJOS_TIENDAS, CERCA_LUGAR = 112, 115, 80, 75  # hasta cuántos pasos se anuncian una parcela, un lugar y las tiendas, y hasta cuántos un lugar es de los de al lado
 
 # Cruces con indicador, en la mitad este; en la oeste se repiten. Después se añaden todos los demás que no tengan uno a menos de treinta pasos,
 # para que ningún cruce deje sin decir dónde se está ni se salte los números de al lado.
-LINEAS_X, LINEAS_Z, SEPARADOS = range(-180, 181, 40), range(-300, 181, 40), 30
+LINEAS_X, LINEAS_Z, SEPARADOS = range(-180, 181, 40), range(-300, 461, 40), 30
 CRUCES = [(0, -300), (100, -300), (60, -260), (140, -260), (0, -220), (100, -220), (60, -180), (140, -180), (0, -140), (100, -140), (140, -100), (100, -60), (180, -60), (140, -20),
-          (100, 20), (180, 20), (140, 60), (100, 100), (0, 140), (100, 140), (60, 180), (140, 180)]
+          (100, 20), (180, 20), (140, 60), (100, 100), (0, 140), (100, 140), (60, 180), (140, 180),
+          (100, 220), (60, 260), (140, 260), (100, 300), (180, 340), (100, 380), (100, 420), (60, 460), (140, 460), (0, 496)]
 # Donde los paseos del río cruzan las dos calles del centro no hay césped: van en la fila de los árboles, apartados del puente para que se vean los dos.
 PASEOS = [((66 if a > 0 else -67, 10 if b > 0 else -11), [((x if a > 0 else -x - 1), (z if b > 0 else -z - 1)) for z in (7, 6) for x in (72, 71, 59, 60, 74, 75, 58)]) for b in (1, -1) for a in (1, -1)]
 # Alrededor de la plaza las calles no van en cuadrícula: centro del cruce y hacia dónde sale cada una.
@@ -49,11 +50,15 @@ LUGARES = {
     "japones": ((-120, -262), "Jardín japonés", "torii", "norte"), "ajedrez": ((120, -262), "Ajedrez", "ajedrez", "norte"), "auditorio": ((-160, -222), "Auditorio", "musica", "norte"),
     "invernadero": ((200, -222), "Invernadero", "hoja", "norte"), "futbol": ((-80, -182), "Fútbol", "balon", "norte"), "laberinto": ((200, -22), "Laberinto", None, "este"), "huerto": ((-200, 58), "Huerto", None, "oeste"),
     "lago_o": ((-178, 14), "Lago", "ola", "oeste"), "lago_e": ((178, 14), "Lago", "ola", "este"),
-    "salida_n": ((0, -334), "Salida", "salida", "norte"), "salida_s": ((0, 214), "Salida", "salida", "sur"), "salida_e": ((214, 0), "Salida", "salida", "este"), "salida_o": ((-214, 0), "Salida", "salida", "oeste"),
+    "salida_n": ((0, -334), "Salida", "salida", "norte"), "salida_s": ((0, 494), "Salida", "salida", "artes"), "salida_e": ((214, 0), "Salida", "salida", "este"), "salida_o": ((-214, 0), "Salida", "salida", "oeste"),
+    "artes": ((0, 331), "Lago", "ola", "artes"), "palacio": ((0, 384), "Palacio", "palacio", "artes"), "naranjos": ((200, 338), "Naranjos", "arbol", "artes"), "lavanda": ((-200, 338), "Lavanda", "flor", "artes"),
+    "juegos": ((120, 462), "Parque infantil", "columpio", "artes"), "cancha": ((-120, 462), "Baloncesto", "canasta", "artes"),
 }
-ENTRADA_BARRIO = {"norte": [(0, -142)], "sur": [(0, 140)], "este": [(100, -20), (100, 20)], "oeste": [(-100, -20), (-100, 20)]}
+ENTRADA_BARRIO = {"norte": [(0, -142)], "sur": [(0, 140)], "artes": [(0, 222)], "este": [(100, -20), (100, 20)], "oeste": [(-100, -20), (-100, 20)]}
 # Planos: centro de la base, hacia dónde miran (0 al sur, 90 al oeste, 180 al norte, 270 al este) y qué bloques ocupan de lado a lado.
-PLANOS = [((8.5, 18), 90), ((-7.5, -145.5), 0), ((7.5, -257.5), 180), ((-15.5, 142.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90)]
+PLANOS = [((8.5, 18), 90), ((-7.5, -145.5), 0), ((7.5, -257.5), 180), ((-15.5, 142.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90), ((-12.5, 235), 270), ((12.5, 476), 90)]
+# Placas de las esculturas: centro de la base, hacia dónde miran, título y datos.
+PLACAS = [((0, 336.5), 180, "Diseño descartado de la Calvomática", [("ESTILO", "Arte pop"), ("MATERIALES", "Mármol, oro y cristal"), ("FECHA", "Diciembre de 2026")])]
 
 
 class Calles:
@@ -138,8 +143,12 @@ def grupo(p, parcelas):
     """Las pequeñas van de cuatro en cuatro y se anuncian juntas."""
     if p["l"] != 14:
         return (p["id"],)
-    i = (p["id"] - 1) // 4 * 4
-    return tuple(range(i + 1, i + 5))
+    # Las de cada ampliación van seguidas, detrás de las que ya había.
+    primera = p["id"]
+    while primera - 1 in parcelas and parcelas[primera - 1]["l"] == 14:
+        primera -= 1
+    i = primera + (p["id"] - primera) // 4 * 4
+    return tuple(range(i, i + 4))
 
 
 def tramos(numeros):
@@ -188,8 +197,8 @@ def main():
             g = giro[mejor[n]]
             if tipo == "p" and not plaza and (toca or aqui[n] < LEJOS):
                 salen.setdefault(g, []).append((tramos(que), barrio(parcelas[que[0]]), toca))
-            elif tipo == "b" and plaza:
-                lugares.append((aqui[n], (g, que, [("Barrio " + que.capitalize(), None)])))
+            elif tipo == "b" and (plaza or que == "artes" and 130 < centro[1] < 219 and abs(centro[0]) < 30):
+                lugares.append((aqui[n], (g, que, [("Barrio " + NOMBRES[que], None)])))
             elif tipo == "l" and (que == "plaza" or aqui[n] < (LEJOS_TIENDAS if que == "tiendas" else LEJOS_LUGAR)):
                 _, texto, icono, b = LUGARES[que]
                 lugares.append((-1 if que == "plaza" else -2 if que == "tiendas" else aqui[n] + (200 if plaza else 0), (g, b, ([("@" + icono, b)] if icono else []) + [(texto, None)])))
@@ -199,6 +208,11 @@ def main():
             numeros.append((g, l[0][1], [[t, b] for t, b, _ in sorted(l[:3], key=lambda p: int(p[0].split("-")[0]))]))
         lugares.sort(key=lambda q: q[0])
         abajo = [q for d, q in lugares if d < 0]
+        cerca = [d for d, _ in lugares if d >= 0][:1]
+        if centro[1] > 219 and cerca and cerca[0] < CERCA_LUGAR and len(abajo) + len(numeros) > 4:
+            # En el barrio nuevo, junto a un parque o al lago siempre se anuncia: se quita la dirección con las parcelas más lejanas de las que no tocan el cruce.
+            sobra = next((g for g in reversed(salen) if not salen[g][0][2]), None)
+            numeros = [q for q in numeros if q[0] != sobra]
         arriba = [q for d, q in lugares if d >= 0][:5 - len(abajo) - len(numeros)]
         # Se reparten para que dos seguidas no apunten al mismo lado.
         orden, quedan = [], arriba + numeros
@@ -292,6 +306,12 @@ def main():
                     avisos.append(f"delante del plano de {(cx, cz)} hay algo que lo tapa, en {delante}")
         ocupados.update(celdas)
         carteles.append({"n": f"plano_{len(carteles) + 1}", "x": celdas[1][0], "y": y, "z": celdas[1][1], "celdas": celdas, "cx": cx if giro % 90 else sum(c[0] for c in celdas) / len(celdas) + 0.5, "cz": cz if giro % 90 else sum(c[1] for c in celdas) / len(celdas) + 0.5, "giro": giro})
+    for i, ((cx, cz), giro, titulo, datos) in enumerate(PLACAS):
+        # Ocupa cuatro bloques de lado a lado.
+        z, x = math.floor(cz), math.floor(cx)
+        celdas = [(x + t, z) for t in (-2, -1, 0, 1)]
+        ocupados.update(celdas)
+        carteles.append({"n": f"placa_{i + 1}", "x": celdas[1][0], "y": k.c.meta["spawn"]["y"], "z": z, "celdas": celdas, "cx": cx, "cz": cz, "giro": giro, "titulo": titulo, "datos": datos})
     for p in parcelas.values():
         pilar(p)
     salidas = lambda x, z: [(x + ux * 11, z + uz * 11) for ux, uz in RUMBO.values() if all(k.en(x + ux * t, z + uz * t) for t in (4, 7, 11))]

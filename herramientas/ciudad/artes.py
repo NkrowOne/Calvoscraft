@@ -257,6 +257,34 @@ for x in range(-17, 17):
             pavimentar(x, z, m)
         else:
             macizo_flores(x, z, ["white_tulip", "cornflower", "allium", "oxeye_daisy"])
+# El monumento: el diseño de la Calvomática que no salió elegido (herramientas/descartada.py). Mira al norte, a la avenida; aquí va lo que choca y la luz.
+choca = lambda x, y, z, material: L.pon(x, y, z, f"calvoscraft:obra[material={material}]")
+for y in range(17):
+    centro_y = y + 0.5
+    if y == 0:
+        ancho_, fondo_ = 5.7, 5.7
+    elif y < 11:
+        ancho_, fondo_ = (4.3, 4.1) if y < 10 else (4.6, 4.6)
+    else:
+        q = max(0, 1 - ((centro_y - 11.25) / 5.25) ** 2) ** 0.5
+        ancho_, fondo_ = 4.25 * q, 4.2 * q
+    for x in range(-6, 6):
+        for z in range(339, 351):
+            i, k = x + 0.5, z + 0.5 - 345
+            e = 2 if y in (0, 10) or y > 10 else 2.7
+            if ancho_ < 0.6 or abs(i / ancho_) ** e + abs(k / fondo_) ** e > 1:
+                continue
+            if y > 10 and abs(i / max(0.1, ancho_ - 1)) ** 2 + abs(k / max(0.1, fondo_ - 1)) ** 2 < 1:
+                if y == 11:
+                    choca(x, P + 1 + y, z, ("rojo", "oro", "azul", "marmol", "verde")[(x * 3 + z * 5) % 5])
+                elif y < 15:
+                    L.pon(x, P + 1 + y, z, "light[level=15]")
+                continue
+            m = "marmol" if y == 0 else "oro" if y == 10 else "cristal" if y > 10 else "tablas" if y < 4 and k < 1 else "azul" if y in (6, 7) and k < -3 else "crema"
+            choca(x, P + 1 + y, z, m)
+for x in (-1, 0):
+    choca(x, P + 2, 340, "rojo")  # la lengua
+meta["descartada"] = {"x": 0, "y": P + 1, "z": 345, "giro": 180}
 for u in (5, 6, 7):
     for z, mira in ((331, "north"), (358, "south")):
         par(u, P + 1, z, f"spruce_stairs[facing={mira},half=bottom,shape=straight]")

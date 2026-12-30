@@ -27,7 +27,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Boceto {
 	/** La primera forma del archivo, un cuadrado; la guardan los mundos de antes de que la ciudad creciera hacia el norte. */
 	private static final int CUADRADO = 0xCA1705;
-	private static final int FIRMA = 0xCA1706;
+	/** La segunda, la de los mundos de antes de que creciera hacia el sur. */
+	private static final int SIN_SUR = 0xCA1706;
+	private static final int FIRMA = 0xCA1707;
 	/** Datos que acompañan a los bloques: parcelas, portales, rótulos, paseos… */
 	public static final JsonObject DATOS = json("ciudad.json");
 
@@ -36,8 +38,9 @@ public final class Boceto {
 	/** Un ciudad.bin abierto: el de esta versión, o el que se guardó con el mundo. */
 	static final class Dibujo {
 		private final int radio;
-		/** Hasta dónde llega hacia el norte, que puede ser más que hacia los otros lados. */
+		/** Hasta dónde llega hacia el norte y hacia el sur, que puede ser más que hacia los lados. */
 		private final int norte;
+		private final int sur;
 		private final int base;
 		private final int alto;
 		private final BlockState[] paleta;
@@ -52,11 +55,12 @@ public final class Boceto {
 		Dibujo(byte[] archivo, boolean estricto) {
 			try (DataInputStream d = new DataInputStream(new ByteArrayInputStream(archivo))) {
 				int firma = d.readInt();
-				if (firma != FIRMA && firma != CUADRADO) {
+				if (firma != FIRMA && firma != SIN_SUR && firma != CUADRADO) {
 					throw new IOException("ciudad.bin no es un boceto");
 				}
 				this.radio = d.readInt();
-				this.norte = firma == FIRMA ? d.readInt() : this.radio;
+				this.norte = firma == CUADRADO ? this.radio : d.readInt();
+				this.sur = firma == FIRMA ? d.readInt() : this.radio;
 				this.base = d.readInt();
 				this.alto = d.readInt();
 				this.paleta = new BlockState[d.readInt()];
@@ -83,15 +87,16 @@ public final class Boceto {
 		}
 
 		boolean cubre(int x, int z) {
-			return x >= -this.radio && x < this.radio && z >= -this.norte && z < this.radio;
+			return x >= -this.radio && x < this.radio && z >= -this.norte && z < this.sur;
 		}
 
 		int radio() {
 			return this.radio;
 		}
 
-		int norte() {
-			return this.norte;
+		/** Hasta dónde llega por ese lado. */
+		int llega(Plano.Lado lado) {
+			return lado == Plano.Lado.NORTE ? this.norte : this.sur;
 		}
 
 		/** La altura más baja del dibujo. */
@@ -101,7 +106,7 @@ public final class Boceto {
 
 		/** Chunks de norte a sur. */
 		private int largo() {
-			return this.norte + this.radio >> 4;
+			return this.norte + this.sur >> 4;
 		}
 
 		private Chunk chunk(int cx, int cz) {
@@ -190,15 +195,15 @@ public final class Boceto {
 	}
 
 	public static boolean cubre(int x, int z) {
-		return dibujo().cubre(x, z) && (Plano.ampliada() || z >= -dibujo().radio);
+		return dibujo().cubre(x, z) && (Plano.Lado.NORTE.hecho() || z >= -dibujo().radio) && (Plano.Lado.SUR.hecho() || z < dibujo().radio);
 	}
 
 	static int radio() {
 		return dibujo().radio;
 	}
 
-	static int norte() {
-		return dibujo().norte;
+	static int llega(Plano.Lado lado) {
+		return dibujo().llega(lado);
 	}
 
 	public static BlockState en(int x, int y, int z) {

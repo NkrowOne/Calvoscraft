@@ -6,7 +6,7 @@ import net.minecraft.util.Brightness;
 import org.joml.Quaternionf;
 
 /**
- * Las esculturas fijas de la plaza: la Calvomática (herramientas/calvomatica.py) y la glorieta de Ivy (herramientas/glorieta.py).
+ * Las esculturas fijas de la ciudad: la Calvomática (herramientas/calvomatica.py) y la glorieta de Ivy (herramientas/glorieta.py).
  * Aquí solo está lo que se ve. Lo que choca y se toca son bloques invisibles del dibujo de la ciudad (función obra de herramientas/ciudad/ciudad.py), los mismos de {@link Estatua}.
  */
 final class Esculpidas {
@@ -21,19 +21,22 @@ final class Esculpidas {
 	private Esculpidas() {
 	}
 
-	static void preparar(ServerLevel nivel, JsonObject maquina, JsonObject ivy) {
+	/** @param descartada el monumento del parque de las Artes (herramientas/descartada.py): el diseño de la máquina que no salió elegido */
+	static void preparar(ServerLevel nivel, JsonObject maquina, JsonObject ivy, JsonObject descartada) {
 		// La boca de la máquina está 4 bloques por delante de su eje y 2,3 por encima del suelo; mira al este.
-		double x = de(maquina, "x") - 4, suelo = de(maquina, "y") - 2.3, z = de(maquina, "z");
-		pieza(nivel, "calvomatica/base", x, suelo + 6, z, -90, ESCALA, LUZ);
-		pieza(nivel, "calvomatica/tapa", x, suelo + 14, z, -90, ESCALA, LUZ);
-		pieza(nivel, "calvomatica/cristal", x, suelo + 11.25, z, -90, ESCALA, LUZ);
-		x = de(ivy, "x");
-		suelo = de(ivy, "y");
-		z = de(ivy, "z");
+		maquina(nivel, "calvomatica", de(maquina, "x") - 4, de(maquina, "y") - 2.3, de(maquina, "z"), -90);
+		maquina(nivel, "descartada", de(descartada, "x"), de(descartada, "y"), de(descartada, "z"), (float) de(descartada, "giro"));
+		double x = de(ivy, "x"), suelo = de(ivy, "y"), z = de(ivy, "z");
 		pieza(nivel, "glorieta/arcos", x, suelo + 6, z, 0, ESCALA, LUZ);
 		pieza(nivel, "glorieta/cristal", x, suelo + 6, z, 0, ESCALA, LUZ);
 		// Sin luz propia: así de noche no destaca del resto del suelo.
 		pieza(nivel, "glorieta/suelo", x, suelo + SOBRE_LOSA, z, 0, MOSAICO, null);
+	}
+
+	private static void maquina(ServerLevel nivel, String modelo, double x, double suelo, double z, float giro) {
+		pieza(nivel, modelo + "/base", x, suelo + 6, z, giro, ESCALA, LUZ);
+		pieza(nivel, modelo + "/tapa", x, suelo + 14, z, giro, ESCALA, LUZ);
+		pieza(nivel, modelo + "/cristal", x, suelo + 11.25, z, giro, ESCALA, LUZ);
 	}
 
 	private static double de(JsonObject o, String clave) {

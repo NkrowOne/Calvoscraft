@@ -130,7 +130,7 @@ public final class Bienvenida {
 			j.sendSystemMessage(Texto.aviso("&c&lFalta el volumen /data. &fEl mundo se borrará en el próximo despliegue. Créalo en Skyway: Ajustes → Volúmenes."));
 		}
 		if (!Obras.estorbos().isEmpty() && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-			j.sendSystemMessage(Texto.aviso("&fEl barrio norte está en espera: hay construcciones de jugadores en su sitio. Consúltalas con &e/ampliacion&f."));
+			j.sendSystemMessage(Texto.aviso("&fLa ampliación de la ciudad está en espera: hay construcciones de jugadores en su sitio. Consúltalas con &e/ampliacion&f."));
 		}
 		if (nuevo) {
 			Ventanas.bienvenida(j);
