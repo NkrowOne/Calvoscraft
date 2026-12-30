@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.Vida;
@@ -219,6 +220,8 @@ public final class Calvomatica {
 		}
 		t.dado = true;
 		UUID id = t.jugador.getUUID();
+		// Quien ha reaparecido a media tirada ya no es el mismo personaje.
+		ServerPlayer ahora = CalvosCraft.servidor().getPlayerList().getPlayer(id), j = ahora == null ? t.jugador : ahora;
 		Parcelas.cambiar(id, c -> c.tirada = null);
 		Premios.Premio p = t.premio;
 		String resto = "";
@@ -239,13 +242,13 @@ public final class Calvomatica {
 		} else if (p.fichas() > 0) {
 			Parcelas.cambiar(id, c -> c.fichas += p.fichas());
 		} else {
-			Baul.entregar(t.jugador, p.icono().get());
-			Mercado.asentar(t.jugador);
+			Baul.entregar(j, p.icono().get());
+			Mercado.asentar(j);
 		}
-		t.jugador.sendSystemMessage(
+		j.sendSystemMessage(
 			Texto.aviso("&fHas obtenido " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton(p.fichas() > 0 ? "&b[Usarla]" : "&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))
 		);
-		anunciar(t.jugador, p);
+		anunciar(j, p);
 	}
 
 	/** Los épicos y los ultrarraros se cuentan a todo el servidor. */
