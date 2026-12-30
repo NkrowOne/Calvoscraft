@@ -2,8 +2,10 @@ package gg.calvos.craft.juego;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
@@ -38,6 +40,8 @@ final class Marcador {
 		long dia;
 		Map<UUID, Integer> cobrado = new HashMap<>();
 		boolean apagado;
+		/** Los que tienen la corona del Rey Creeper. */
+		Set<UUID> coronas = new HashSet<>();
 	}
 
 	private Marcador() {
@@ -92,6 +96,19 @@ final class Marcador {
 		estado().marcas.put(juego, m);
 		Parcelas.guardar();
 		return true;
+	}
+
+	static boolean corona(UUID id) {
+		return estado().coronas.contains(id);
+	}
+
+	/** @return si no la tenía */
+	static boolean coronar(UUID id) {
+		boolean nueva = estado().coronas.add(id);
+		if (nueva) {
+			Parcelas.guardar();
+		}
+		return nueva;
 	}
 
 	static Marca marca(String juego) {

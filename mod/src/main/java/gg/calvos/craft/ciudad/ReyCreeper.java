@@ -1,19 +1,20 @@
 package gg.calvos.craft.ciudad;
 
 import com.mojang.math.Transformation;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 
 /**
- * El cuerpo del jefe de «La barbería» y el de sus peluquines: seis modelos esculpidos en Java y una sola entidad del paquete en Bedrock, con el sitio invisible donde se les golpea.
- * Los dibuja herramientas/generar_creeper.py. Lo que hacen lo decide {@link gg.calvos.craft.juego.Barberia}.
+ * El cuerpo del jefe de la fortaleza: seis modelos esculpidos en Java y una sola entidad del paquete en Bedrock, con el sitio invisible donde se le golpea.
+ * Los dibuja herramientas/generar_creeper.py. Lo que hacen lo decide {@link gg.calvos.craft.juego.Fortaleza}.
  */
-public final class CreeperCalvo {
+public final class ReyCreeper {
 	public enum Gesto {
 		NADA, HINCHA, MAREO, EMBISTE, MUERE
 	}
@@ -31,14 +32,15 @@ public final class CreeperCalvo {
 	private final Adorno.Figura[] patas = new Adorno.Figura[4];
 	private final Adorno.Zona zona;
 	private final FigurasBedrock.Persona deBedrock;
-	private final List<Adorno.Figura> puestos = new ArrayList<>();
 	private double x, z;
 	private float giro, hincha, paso;
 	private boolean anda;
 	private Gesto gesto = Gesto.NADA;
 	private int t;
+	/** Cuándo empezó el gesto. */
+	private int desde;
 
-	public CreeperCalvo(ServerLevel nivel, double x, double suelo, double z) {
+	public ReyCreeper(ServerLevel nivel, double x, double suelo, double z) {
 		this.nivel = nivel;
 		this.suelo = suelo;
 		this.x = x;
@@ -49,7 +51,7 @@ public final class CreeperCalvo {
 			this.patas[i] = this.pieza("pata");
 		}
 		this.zona = new Adorno.Zona(nivel, ANCHO, ALTO, "cc_creeper", JAVA);
-		this.deBedrock = new FigurasBedrock.Persona(nivel, "creeper").con("gesto", 0).con("hincha", 0).con("pelucas", 0);
+		this.deBedrock = new FigurasBedrock.Persona(nivel, "creeper").con("gesto", 0).con("hincha", 0);
 		this.colocar();
 		this.postura(0);
 		nivel.addFreshEntity(this.zona);
@@ -76,6 +78,16 @@ public final class CreeperCalvo {
 		return this.z;
 	}
 
+	/** De quién son sus golpes, para el juego. */
+	public LivingEntity autor() {
+		return this.deBedrock;
+	}
+
+	/** Lo que ocupa. */
+	public AABB caja() {
+		return this.zona.getBoundingBox();
+	}
+
 	public boolean es(Entity e) {
 		return e == this.zona || e == this.deBedrock;
 	}
@@ -96,26 +108,9 @@ public final class CreeperCalvo {
 	public void gesto(Gesto g) {
 		if (g != this.gesto) {
 			this.gesto = g;
+			this.desde = this.t;
 			this.deBedrock.con("gesto", g.ordinal());
 		}
-	}
-
-	/** Un peluquín que ha llegado hasta su cabeza y se le queda puesto, unos encima de otros. */
-	public void ponerse(String peluquin) {
-		if (this.puestos.size() < 4) {
-			Adorno.Figura f = this.pieza("peluquin_" + peluquin);
-			this.puestos.add(f);
-			this.deBedrock.con("pelucas", this.puestos.size());
-			f.setPos(this.x, this.suelo, this.z);
-			this.postura(0);
-			this.nivel.addFreshEntity(f);
-		}
-	}
-
-	public void despeinar() {
-		this.puestos.forEach(Entity::discard);
-		this.puestos.clear();
-		this.deBedrock.con("pelucas", 0);
 	}
 
 	private void colocar() {
@@ -129,10 +124,7 @@ public final class CreeperCalvo {
 	}
 
 	private List<Entity> todas() {
-		List<Entity> l = new ArrayList<>(List.of(this.cabeza, this.cuerpo, this.zona, this.deBedrock));
-		l.addAll(List.of(this.patas));
-		l.addAll(this.puestos);
-		return l;
+		return List.of(this.cabeza, this.cuerpo, this.zona, this.deBedrock, this.patas[0], this.patas[1], this.patas[2], this.patas[3]);
 	}
 
 	public void tick() {
@@ -149,7 +141,7 @@ public final class CreeperCalvo {
 		this.paso = this.anda ? Math.min(1, this.paso + 0.25F) : Math.max(0, this.paso - 0.25F);
 		// Al hincharse tiembla; al marearse, se tambalea.
 		float ancho = 1 + 0.32F * this.hincha + (this.hincha > 0.3F ? 0.03F * s : 0), alto = 1 + 0.12F * this.hincha;
-		float ladea = this.gesto == Gesto.MAREO ? 0.16F * (float) Math.sin(this.t * 0.3) : this.gesto == Gesto.MUERE ? Math.min(1.45F, this.t * 0.09F) : 0;
+		float ladea = this.gesto == Gesto.MAREO ? 0.16F * (float) Math.sin(this.t * 0.3) : this.gesto == Gesto.MUERE ? Math.min(1.45F, (this.t - this.desde) * 0.09F) : 0;
 		float inclina = this.gesto == Gesto.EMBISTE ? 0.38F : this.paso * 0.05F;
 		Matrix4f todo = new Matrix4f().scale(ancho, alto, ancho).rotateZ(ladea).rotateX(inclina);
 		this.cuerpo.mover(new Transformation(new Matrix4f(todo).translate(0, CUERPO * DADO, 0).scale(ESCALA)), tics);
@@ -160,65 +152,9 @@ public final class CreeperCalvo {
 			float lado = i % 2 == 0 ? 6.4F : -6.4F, frente = i < 2 ? 8 : -8, mueve = this.paso * 0.6F * (float) Math.sin(this.t * 0.55 + (i == 0 || i == 3 ? 0 : Math.PI));
 			this.patas[i].mover(new Transformation(new Matrix4f().scale(ancho, 1, ancho).translate(lado * DADO, CADERA * DADO, frente * DADO).rotateX(mueve).translate(0, (PATA - CADERA) * DADO, 0).scale(ESCALA)), tics);
 		}
-		for (int i = 0; i < this.puestos.size(); i++) {
-			// El peluquín apoya en la calva; cada uno, un poco torcido sobre el anterior.
-			this.puestos.get(i).mover(new Transformation(new Matrix4f(cuello).translate(0, (38.5F + 8 * i) * DADO, 0).rotateY(i * 0.8F).rotateZ(i % 2 == 0 ? 0.1F : -0.12F).scale(ESCALA * 1.12F)), tics);
-		}
 	}
 
 	public void quitar() {
 		this.todas().forEach(Entity::discard);
-	}
-
-	/** Un peluquín suelto, que corre a saltitos. */
-	public static final class Peluquin {
-		public static final List<String> COLORES = List.of("moreno", "rubio", "pelirrojo");
-		public final String color;
-		private final Adorno.Figura figura;
-		private final Adorno.Zona zona;
-		private final FigurasBedrock.Persona deBedrock;
-		private final double suelo;
-		public double x, z;
-		private int t;
-
-		public Peluquin(ServerLevel nivel, String color, double x, double suelo, double z) {
-			this.color = color;
-			this.x = x;
-			this.z = z;
-			this.suelo = suelo;
-			this.figura = new Adorno.Figura(nivel, "creeper/peluquin_" + color, JAVA);
-			this.figura.setPosRotInterpolationDuration(3);
-			this.zona = new Adorno.Zona(nivel, 1.5F, 1.4F, "cc_creeper", JAVA);
-			this.deBedrock = new FigurasBedrock.Persona(nivel, "peluquin").con("cual", COLORES.indexOf(color));
-			this.llevar(x, z, 0);
-			for (Entity e : List.of(this.figura, this.zona, this.deBedrock)) {
-				nivel.addFreshEntity(e);
-			}
-		}
-
-		public boolean es(Entity e) {
-			return e == this.zona || e == this.deBedrock;
-		}
-
-		public void llevar(double x, double z, float giro) {
-			this.x = x;
-			this.z = z;
-			this.t++;
-			for (Entity e : List.of(this.figura, this.zona, this.deBedrock)) {
-				e.setPos(x, this.suelo, z);
-			}
-			this.figura.setYRot(giro);
-			this.deBedrock.mirar(giro, giro, 0);
-			if (this.t % 2 == 1) {
-				float bota = Math.abs((float) Math.sin(this.t * 0.32));
-				this.figura.mover(new Transformation(new Matrix4f().translate(0, 0.42F + 0.4F * bota, 0).rotateX(0.25F * (float) Math.cos(this.t * 0.32)).scale(0.62F, 0.62F * (0.88F + 0.2F * bota), 0.62F)), 3);
-			}
-		}
-
-		public void quitar() {
-			this.figura.discard();
-			this.zona.discard();
-			this.deBedrock.discard();
-		}
 	}
 }

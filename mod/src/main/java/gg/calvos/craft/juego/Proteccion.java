@@ -510,7 +510,7 @@ public final class Proteccion {
 			return true;
 		}
 		if (victima.level().dimension() == Juegos.MUNDO) {
-			return false;
+			return Juegos.permiteDano(victima, fuente);
 		}
 		Entity autor = fuente.getEntity();
 		boolean victimaDentro = ciudad(victima);

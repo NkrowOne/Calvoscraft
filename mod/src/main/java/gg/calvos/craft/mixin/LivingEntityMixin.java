@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Obra;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,13 +16,24 @@ import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 	@WrapMethod(method = "hurtServer")
 	private boolean calvoscraft$golpe(ServerLevel nivel, DamageSource fuente, float dano, Operation<Boolean> original) {
-		return Obra.golpeado((LivingEntity) (Object) this, fuente, () -> original.call(nivel, fuente, dano));
+		LivingEntity yo = (LivingEntity) (Object) this;
+		float cuanto = nivel.dimension() == Juegos.MUNDO ? Juegos.dano(yo, fuente, dano) : dano;
+		return Obra.golpeado(yo, fuente, () -> original.call(nivel, fuente, cuanto));
+	}
+
+	/** Las criaturas de los juegos no sueltan nada. */
+	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$sinBotin(ServerLevel nivel, DamageSource fuente, CallbackInfo ci) {
+		if (nivel.dimension() == Juegos.MUNDO) {
+			ci.cancel();
+		}
 	}
 
 	/** Desde una parcela no se regalan pociones de modo creativo a quien va a salir a combatir. */
