@@ -77,6 +77,7 @@ public final class Estatua {
 	private final int desde;
 	private boolean puesta;
 	private Adorno.Figura figura;
+	private FigurasBedrock.Ancla enBedrock;
 	/** El cartel, con las palabras de Java y con las de Bedrock. */
 	private Display.TextDisplay placa, cartel, tactil;
 
@@ -133,6 +134,7 @@ public final class Estatua {
 			this.figura.setViewRange(3);
 			return this.figura;
 		});
+		Vida.poner(this.x, this.y + CENTRO, this.z, () -> this.enBedrock = new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra(this.modelo())).con("giro", this.frente < 0 ? 180 : 0));
 		Vida.poner(this.x, this.y + PLACA, this.z + 2.52 * this.frente, () -> {
 			this.placa = this.letras(nivel, this.nombres(), 1, false);
 			this.centrar();
@@ -161,6 +163,7 @@ public final class Estatua {
 				peana.setBrightnessOverride(TARDE);
 				return peana;
 			});
+			Vida.poner(px, this.y + 0.5, pz, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra(Recompensas.modelo(this.obra, "pedestal"))));
 			this.figura(nivel, quien, i + 1, px, this.y + 1.02, pz, TAMANO);
 		}
 	}
@@ -170,7 +173,7 @@ public final class Estatua {
 		corona.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, Recompensas.corona(this.obra)));
 		for (boolean graficos : new boolean[] {true, false}) {
 			Vida.poner(x, y, z, () -> {
-				Adorno.Muneco m = new Adorno.Muneco(nivel, null, ETIQUETA + this.obra.clave, quien.aspecto(), j -> Adorno.conGraficos(j) == graficos);
+				Adorno.Muneco m = new Adorno.Muneco(nivel, null, ETIQUETA + this.obra.clave, quien.aspecto(), j -> Adorno.sencillo(j) != graficos);
 				m.getAttribute(Attributes.SCALE).setBaseValue(tamano);
 				m.setItemSlot(EquipmentSlot.HEAD, graficos ? corona : new ItemStack(Items.GOLDEN_HELMET));
 				m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(this.obra.enMano));
@@ -261,6 +264,9 @@ public final class Estatua {
 		if (viva(this.tactil)) {
 			this.tactil.setText(Bedrock.tactil(this.avance()));
 			this.tactil.setBackgroundColor(this.fondo());
+		}
+		if (viva(this.enBedrock)) {
+			this.enBedrock.con("cual", FigurasBedrock.obra(this.modelo()));
 		}
 		if (!estreno || !viva(this.figura)) {
 			return;

@@ -29,7 +29,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
 	private static final Map<String, CustomEntityDefinition> FIGURAS = Map.of(
-		"persona", definicion("persona"), "zona_ivy", definicion("zona_ivy"), "rotulo", definicion("rotulo"), "pieza", definicion("pieza"), "avioneta", definicion("avioneta")
+		"persona", definicion("persona"), "zona_ivy", definicion("zona_ivy"), "rotulo", definicion("rotulo"), "pieza", definicion("pieza"), "avioneta", definicion("avioneta"), "obra", definicion("obra"), "mueble", definicion("mueble")
 	);
 
 	private GeyserIntEntityProperty fase;
@@ -59,6 +59,11 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "rotulo", "cual", 1023);
 		this.entera(e, "pieza", "cual", 63);
 		this.entera(e, "avioneta", "fase", 255);
+		this.entera(e, "obra", "cual", 63);
+		this.entera(e, "obra", "abierto", 1);
+		this.giro(e, "obra");
+		this.entera(e, "mueble", "cual", 1023);
+		this.giro(e, "mueble");
 		this.giro(e, "rotulo");
 		this.giro(e, "zona_ivy");
 		NoriaBedrock.avisador = this::avisar;

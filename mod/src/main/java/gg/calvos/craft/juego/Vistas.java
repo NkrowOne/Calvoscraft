@@ -18,7 +18,6 @@ public final class Vistas {
 	private static final int CADA = 20;
 	/** Un minuto en el mundo antes de decir nada. */
 	private static final int CALMA = 1200;
-	private static final int SEMANA = 7;
 	private static final int CERCA = 3;
 
 	private record Sitio(double x0, double z0, double x1, double z1) {
@@ -59,12 +58,10 @@ public final class Vistas {
 	}
 
 	private static void avisar(ServerPlayer j) {
+		// En Bedrock la ciudad se ve con su forma: no hay nada que avisar.
 		if (Modpack.de(j) != Modpack.Estado.NO_PUEDE) {
 			// En Java los gráficos son obligatorios y los muebles se ven bien; si no lleva el modpack, vale el recordatorio de siempre, con su mismo límite.
 			Bienvenida.recordarModpack(j);
-		} else if (Economia.hoy() - Parcelas.cuenta(j.getUUID()).diaVistas >= SEMANA) {
-			Parcelas.cambiar(j.getUUID(), c -> c.diaVistas = Economia.hoy());
-			j.sendSystemMessage(Texto.aviso("&fEsta es una versión sencilla de la ciudad. En &bMinecraft Java &fse muestran los muebles completos: &bminecraft.calvos.gg"));
 		}
 	}
 }

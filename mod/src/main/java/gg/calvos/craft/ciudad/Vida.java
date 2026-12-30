@@ -126,6 +126,7 @@ public final class Vida {
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
 		texto(nivel, mx - 4, my + 15, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
 		Estatua.prepararTodas(nivel);
+		ParcelasBedrock.preparar(nivel);
 		avioneta(nivel);
 		animales(nivel);
 	}

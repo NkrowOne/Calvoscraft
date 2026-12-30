@@ -97,7 +97,7 @@ public final class Chat {
 	/** Todo lo que llega al chat pasa por aquí: quien escribe un mensaje no tiene que hacer nada. */
 	public static Component ajustar(ServerPlayer j, Component mensaje) {
 		if (Bedrock.es(j)) {
-			return Bedrock.tactil(mensaje);
+			return Bedrock.chat(mensaje);
 		}
 		// La señal de Xaero's Minimap (Bienvenida.java) no es un mensaje: no se toca.
 		if (!PaqueteRecursos.tiene(j) || mensaje.getString().startsWith("§f§a§i§r")) {

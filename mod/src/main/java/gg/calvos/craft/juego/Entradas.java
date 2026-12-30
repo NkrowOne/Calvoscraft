@@ -11,6 +11,7 @@ import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Globo;
+import gg.calvos.craft.ciudad.ParcelasBedrock;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.TextosBedrock;
 import java.util.HashSet;
@@ -91,6 +92,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 
 	/** @param dueno nombre del dueño, o null si está libre */
 	static void escribir(ServerLevel nivel, Plano.Parcela p, String dueno) {
+		ParcelasBedrock.vestir(p);
 		BlockPos letras = letras(p);
 		for (BlockPos pos : List.of(letras, letras.east())) {
 			BlockBoundAttachment aqui = BlockBoundAttachment.get(nivel, pos);
@@ -164,6 +166,11 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 			t.setScale(new Vector3f(Math.min(tamano, ANCHO / (Globo.medir(texto) * 0.025F))));
 		}
 
+		static String datos(Plano.Parcela p, String dueno) {
+			String precio = dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas";
+			return "Parcela " + p.id() + " · " + p.lado() + "×" + p.lado() + precio;
+		}
+
 		static void nombre(TextDisplayElement t, String dueno) {
 			poner(t, dueno == null ? "Libre" : dueno, dueno == null ? VERDE : CREMA, 1.55F);
 		}
@@ -172,6 +179,8 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 	/** El nombre y la zona que recoge los clics: es lo único que también ve quien no tiene los gráficos. */
 	public static final class Letras extends Placa {
 		private final TextDisplayElement nombre = this.linea(0.5, -0.72, 0.08);
+		/** En Bedrock el texto siempre mira al jugador y tiene un solo tamaño: el nombre y los datos van juntos. */
+		private final TextDisplayElement enBedrock = this.linea(0.5, -0.86, 0.08);
 		private Plano.Parcela parcela;
 		private boolean primera = true;
 
@@ -180,6 +189,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 
 		private Letras() {
 			this.nombre.setVisibilityPredicate(j -> !Bedrock.es(j));
+			this.enBedrock.setVisibilityPredicate(j -> false);
 			for (int i = -1; i <= 1; i++) {
 				InteractionElement zona = new InteractionElement(new VirtualElement.InteractionHandler() {
 					@Override
@@ -203,14 +213,14 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 			}
 			Set<UUID> ahora = new HashSet<>();
 			for (var red : this.getWatchingPlayers()) {
-				if (Bedrock.es(red.player) && !TextosBedrock.aLaVista(red.player, this.nombre.getCurrentPos())) {
+				if (Bedrock.es(red.player) && !TextosBedrock.aLaVista(red.player, this.enBedrock.getCurrentPos())) {
 					ahora.add(red.player.getUUID());
 				}
 			}
 			if (this.primera || !ahora.equals(this.tapados)) {
 				this.primera = false;
 				this.tapados = ahora;
-				this.nombre.setVisibilityPredicate(j -> !ahora.contains(j.getUUID()));
+				this.enBedrock.setVisibilityPredicate(j -> Bedrock.es(j) && !ahora.contains(j.getUUID()));
 			}
 		}
 
@@ -218,6 +228,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 		void escribir(Plano.Parcela p, String dueno) {
 			this.parcela = p;
 			nombre(this.nombre, dueno);
+			this.enBedrock.setText(Component.literal(dueno == null ? "Libre" : dueno).withColor(dueno == null ? VERDE : CREMA).append(Component.literal("\n" + datos(p, dueno)).withColor(ARENA)));
 		}
 	}
 
@@ -237,8 +248,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 		@Override
 		void escribir(Plano.Parcela p, String dueno) {
 			this.vestir(Caprichos.modelo(dueno == null ? null : de(p)));
-			String precio = dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas";
-			poner(this.datos, "Parcela " + p.id() + " · " + p.lado() + "×" + p.lado() + precio, ARENA, 0.8F);
+			poner(this.datos, datos(p, dueno), ARENA, 0.8F);
 			nombre(this.detras, dueno);
 		}
 

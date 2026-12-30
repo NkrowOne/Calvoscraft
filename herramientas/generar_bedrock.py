@@ -7,6 +7,7 @@
 - zona_ivy: los muebles de Ivy.
 - rotulo: cada texto fijo de la ciudad, ya dibujado. En Bedrock los textos flotantes se ven a través de las paredes (Geyser, n.º 6876); una entidad sólida, no.
 - pieza: el regalo de Ivy y los velos de los portales.
+- obra: las entradas de las parcelas, las estatuas, las peanas y los baúles.
 - avioneta: la del cartel, que da vueltas sobre la plaza.
 
 Sale todo de los modelos de Java y de calvoscraft/*.json, así que hay que ejecutarlo después de generar_ivy.py, de generar_vecinos.py
@@ -15,10 +16,12 @@ y de cambiar un rótulo de la ciudad. Los números que usa el servidor van a cal
 import json
 import re
 import shutil
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+import ver_bedrock
 from generar_ivy import cara as cara_ivy
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -67,6 +70,11 @@ def textura(ruta):
     return RES / f"textures/{ruta.split(':')[1]}.png"
 
 
+@lru_cache
+def abrir(f):
+    return Image.open(f).convert("RGBA")
+
+
 def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
     """Los cubos de un modelo de Java, por capas: «fijo», «luz» (brilla) o el nombre de una textura animada. lugar: dónde cae el centro del modelo, en píxeles de Bedrock."""
     modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
@@ -86,7 +94,7 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
             clave = c["texture"][1:]
             f = textura(modelo["textures"][clave])
             meta = Path(f"{f}.mcmeta")
-            im = Image.open(f).convert("RGBA")
+            im = abrir(f)
             if meta.exists() and animadas is not None:
                 capa, y0 = clave, 0
                 dato = json.loads(meta.read_text())["animation"]
@@ -479,6 +487,125 @@ def avioneta():
             "animate": ["giro"]})
 
 
+# --- Los gorros ---------------------------------------------------------------------------------------------------
+
+EQUIVALENCIAS = RAIZ / "servidor/config/Geyser-Fabric/custom_mappings/gorros.json"
+
+
+def miniatura(forma, dibujo, medio, grande, lado):
+    """El icono de un modelo, centrado y sin fondo."""
+    icono = ver_bedrock.pinta(ver_bedrock.quads(forma, dibujo), (256, 256), medio, 200 / grande, 25, 22, None)
+    icono = icono.crop(icono.getbbox())
+    lienzo = Image.new("RGBA", (max(icono.size),) * 2)
+    lienzo.paste(icono, ((lienzo.width - icono.width) // 2, (lienzo.height - icono.height) // 2))
+    return lienzo.resize((lado, lado), Image.Resampling.LANCZOS)
+
+
+def gorros():
+    """Los premios que se llevan en la cabeza: en Java son un papel con otro modelo, y Geyser lo cambia por un objeto propio según ese modelo."""
+    modelos = sorted(q.stem for q in (RES / "models/item").glob("gorro_*.json"))
+    modelos += [f"vecinos/{q.stem}" for q in sorted((RES / "models/item/vecinos").glob("*.json"))]
+    # De los de las obras, los que se ponen: tienen cómo verse en la mano.
+    modelos += [f"obra/{q.stem}" for q in sorted((RES / "models/item/obra").glob("*.json")) if "display" in json.loads(q.read_text())]
+    iconos, formas = {}, []
+    for carpeta in ("attachables", "textures/items/calvoscraft", "textures/entity/gorro", "models/entity/gorro", "animations/gorro"):
+        shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
+    definiciones = []
+    for m in modelos:
+        n = m.replace("/", "_") if m.startswith("gorro_") else "gorro_" + m.split("/")[1]
+        atlas = Atlas()
+        capas = cubos(m, atlas, 1, (0, 8, 0))
+        todos = [c for q in capas.values() for c in q]
+        menor = [min(c["origin"][i] for c in todos) for i in range(3)]
+        mayor = [max(c["origin"][i] + c["size"][i] for c in todos) for i in range(3)]
+        medio, grande = [r((p + q) / 2) for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor))
+        dibujo = atlas.imagen()
+        guardar(BEDROCK / f"textures/entity/gorro/{n}.png", dibujo)
+        # Un hueso para cada giro, para que se apliquen en el orden de Java.
+        forma = geometria(f"gorro.{n}", *dibujo.size, [
+            {"name": "gorro", "binding": "c.item_slot == 'head' ? 'head' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
+            {"name": "x", "parent": "gorro", "pivot": [0, 8, 0]}, {"name": "y", "parent": "x", "pivot": [0, 8, 0]},
+            {"name": "z", "parent": "y", "pivot": [0, 8, 0], "cubes": todos}])
+        formas.append(forma)
+        guardar(BEDROCK / f"models/entity/gorro/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [forma]})
+        posturas = {f"animation.calvoscraft.{n}.puesto": {"loop": True, "bones": {"gorro": {"position": [0, 19.9, 0]}, "x": {"scale": 0.625}}}}
+        ver = json.loads((RES / f"models/item/{m}.json").read_text())["display"]
+        for nombre, java, mano in (("mano", "thirdperson_righthand", {"rotation": [90, 0, 0], "position": [0, 13, -3]}),
+                                   ("primera", "firstperson_righthand", {"rotation": [90, 60, -40], "position": [4, 10, 4], "scale": 1.5})):
+            d = ver[java]
+            (gx, gy, gz), (tx, ty, tz) = d.get("rotation", (0, 0, 0)), d.get("translation", (0, 0, 0))
+            posturas[f"animation.calvoscraft.{n}.{nombre}"] = {"loop": True, "bones": {
+                "gorro": mano, "x": {"rotation": [-gx, 0, 0], "position": [-tx, ty, tz], "scale": d["scale"][0]}, "y": {"rotation": [0, -gy, 0]}, "z": {"rotation": [0, 0, gz]}}}
+        guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
+        guardar(BEDROCK / f"attachables/{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+            "identifier": f"calvoscraft:{n}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/gorro/{n}"},
+            "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {a: f"animation.calvoscraft.{n}.{a}" for a in ("puesto", "mano", "primera")},
+            "scripts": {"pre_animation": ["v.puesto = c.item_slot == 'head';"],
+                        "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
+            "render_controllers": ["controller.render.item_default"]}}})
+        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
+        iconos[f"calvoscraft_{n}"] = {"textures": f"textures/items/calvoscraft/{n}"}
+        definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
+                             "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "head"}}})
+    hoja = BEDROCK / "textures/item_texture.json"
+    # Los de los muebles los pone generar_muebles_bedrock.py.
+    otros = {k: v for k, v in json.loads(hoja.read_text())["texture_data"].items() if k.startswith("calvoscraft_mueble_")} if hoja.exists() else {}
+    guardar(hoja, {"resource_pack_name": "calvoscraft", "texture_name": "atlas.items", "texture_data": {**iconos, **otros}})
+    guardar(DATOS / "iconos_gorros.json", {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones})
+    guardar(EQUIVALENCIAS, {"format_version": 2, "items": {"minecraft:paper": definiciones}})
+    print(len(modelos), "gorros,", sum(len(q["bones"][3]["cubes"]) for q in formas), "cubos")
+
+
+# --- Las obras: entradas de las parcelas, estatuas, peanas y baúles -------------------------------------------------
+
+def obras():
+    modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
+    modelos += [("obra/pedestal", 1), ("obra/kraken_pedestal", 1), ("baul", 1)]
+    lista, pesos = [("nada", "nada", "nada")], 0
+    formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
+    guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
+    iguales, dibujos, iconos = {}, {}, {}
+    for m, escala in modelos:
+        n, atlas = m.replace("/", "_"), Atlas()
+        if m == "baul":
+            # Como en BaulMorado: la tapa gira por detrás.
+            cuerpo, tapa = (sum(cubos(f"baul/{q}", atlas, 1, lugar).values(), []) for q, lugar in (("cuerpo", (0, 0, 0)), ("tapa", (0, 9, 7))))
+            huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
+        else:
+            huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": sum(cubos(m, atlas, escala).values(), [])}]
+        todos = [c for h in huesos for c in h["cubes"]]
+        pesos += sum(len(c["uv"]) for c in todos)
+        lejos = max(max(abs(c["origin"][i]), abs(c["origin"][i] + c["size"][i])) for c in todos for i in (0, 2))
+        abajo, arriba = min(c["origin"][1] for c in todos), max(c["origin"][1] + c["size"][1] for c in todos)
+        forma = geometria(f"obra.{n}", atlas.ancho, atlas.alto, huesos, (r(lejos / 8 + 1), r((arriba - abajo) / 16 + 1), r((arriba + abajo) / 32)))
+        # Dos fases pueden cambiar solo en el dibujo.
+        f = iguales.setdefault(json.dumps([huesos, atlas.ancho, atlas.alto]), n)
+        if f == n:
+            formas.append(forma)
+        imagen = atlas.imagen()
+        d = dibujos.setdefault(imagen.tobytes(), n)
+        if d == n:
+            guardar(BEDROCK / f"textures/entity/obra/{n}.png", imagen)
+        lista.append((n, f, d))
+        # Para los botones de «Mi perfil»: la clave es la de cada pieza en Coleccion.java.
+        clave = m.split("/")[1] if m.startswith("entrada/") else {
+            "monumento/calva5": "calva/miniatura", "monumento/kraken5": "kraken/miniatura", "obra/pedestal": "calva/figura", "obra/kraken_pedestal": "kraken/figura"}.get(m)
+        if clave:
+            menor, mayor = ([g(c["origin"][i] + (c["size"][i] if g is max else 0) for c in todos) for i in range(3)] for g in (min, max))
+            guardar(BEDROCK / f"textures/calvoscraft/{n}.png", miniatura(forma, imagen, [(p + q) / 2 for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor)), 96))
+            iconos[f"calvoscraft:{clave}"] = f"calvoscraft/{n}"
+    guardar(DATOS / "iconos_obras.json", iconos)
+    guardar(BEDROCK / "models/entity/obra.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    cual = P("cual")
+    entidad("obra", list(dict.fromkeys(f for _, f, _ in lista)), list(dict.fromkeys(d for *_, d in lista)), {"todo": {
+        "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}},
+        "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
+        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
+        scripts={"initialize": ["v.tapa = 0;"], "pre_animation": [f"v.tapa = math.lerp(v.tapa, {P('abierto')} ? -75 : 0, math.min(1, q.delta_time * 9));"], "animate": ["postura"]})
+    print(len(lista) - 1, "obras,", pesos, "caras")
+    return {"obras": ["nada", *(m for m, _ in modelos)]}
+
+
 def retratos():
     """Las caras de los botones de los menús. Las de los vecinos ya las dibuja generar_menu_misiones.py."""
     hoja = Image.open(RES / "textures/font/misiones_bustos.png")
@@ -489,13 +616,16 @@ def retratos():
     guardar(BEDROCK / "textures/calvoscraft/ivy.png", Image.open(RAIZ / "herramientas/retrato_ivy.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
 
 
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra")
+
 if __name__ == "__main__":
     retratos()
-    for n in ("persona", "zona_ivy", "rotulo", "pieza", "avioneta"):
+    gorros()
+    for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
-    datos = {**personas(), **rotulos(), **piezas()}
+    datos = {**personas(), **rotulos(), **piezas(), **obras()}
     zona()
     avioneta()
     guardar(DATOS / "bedrock.json", datos)
-    for n in ("persona", "zona_ivy", "rotulo", "pieza", "avioneta"):
+    for n in FIGURAS:
         print(n, sum(f.stat().st_size for f in (BEDROCK / f"textures/entity/{n}").iterdir()) // 1024, "KB de dibujos,", (BEDROCK / f"models/entity/{n}.geo.json").stat().st_size // 1024, "KB de formas")
