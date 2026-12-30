@@ -1,19 +1,13 @@
-# Construye el programa de Windows a la vista de todos y, cuando SignPath esté configurado, lo firma.
+# Construye el programa de Windows a la vista de todos. Se firma aparte, con instalador/Firmar-Programa.ps1.
 name: Programa de Windows
 
 on:
   push:
     paths: ["instalador/**", ".github/workflows/programa-windows.yml"]
   workflow_dispatch:
-    inputs:
-      firmar:
-        description: Pedir la firma a SignPath
-        type: boolean
-        default: false
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   construir:
@@ -27,36 +21,65 @@ jobs:
       - name: Probar
         run: go vet ./... && GOOS=windows go vet ./... && go test ./...
         working-directory: instalador
+      - name: Comprobar que la firma guardada es de este programa
+        if: hashFiles('instalador/firma.pem') != ''
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends osslsigncode
+          sh instalador/construir.sh "$RUNNER_TEMP/CalvosCraft.exe"
       - name: Construir sin firma
         run: rm -f instalador/firma.pem && mkdir salida && sh instalador/construir.sh salida/CalvosCraft.exe | tee -a "$GITHUB_STEP_SUMMARY"
-      - id: subida
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
           name: CalvosCraft-sin-firma
           path: salida/CalvosCraft.exe
           if-no-files-found: error
 
-      # Necesita el secreto SIGNPATH_API_TOKEN y las variables SIGNPATH_ORGANIZACION, SIGNPATH_PROYECTO y SIGNPATH_POLITICA.
-      - name: Firmar
-        if: inputs.firmar
-        uses: signpath/github-action-submit-signing-request@v3
+  # Con un certificado que solo existe durante la prueba, y con la misma orden que firma el programa de verdad
+  firmar:
+    needs: construir
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
         with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZACION }}
-          project-slug: ${{ vars.SIGNPATH_PROYECTO }}
-          signing-policy-slug: ${{ vars.SIGNPATH_POLITICA }}
-          github-artifact-id: ${{ steps.subida.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: firmado
-      - name: Sacar la firma
-        if: inputs.firmar
+          name: CalvosCraft-sin-firma
+          path: prueba
+      - name: Firmar con un certificado de prueba
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Prueba de firma' -CertStoreLocation Cert:\CurrentUser\My
+          Export-Certificate -Cert $cert -FilePath prueba.cer | Out-Null
+          Import-Certificate prueba.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $orden = [IO.File]::ReadAllText("$PWD/instalador/Firmar-Programa.ps1") # Sin BOM, como la recibe «irm»
+          & ([scriptblock]::Create($orden)) -Carpeta prueba -Huella $cert.Thumbprint
+          $base64 = [Convert]::ToBase64String($cert.RawData, 'InsertLineBreaks')
+          [IO.File]::WriteAllText("$PWD/prueba/raiz.pem", "-----BEGIN CERTIFICATE-----`n$base64`n-----END CERTIFICATE-----`n")
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prueba-de-firma
+          path: prueba
+          retention-days: 1
+
+  # Lo mismo que hace la imagen de la web: construir el programa y ponerle la firma
+  unir:
+    needs: firmar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: instalador/go.sum
+      - uses: actions/download-artifact@v7
+        with:
+          name: prueba-de-firma
+          path: prueba
+      - name: Poner la firma al programa y compararlo
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends osslsigncode
-          osslsigncode extract-signature -pem -in firmado/CalvosCraft.exe -out firmado/firma.pem
-      - if: inputs.firmar
-        uses: actions/upload-artifact@v7
-        with:
-          name: CalvosCraft-firmado
-          path: firmado/
-          if-no-files-found: error
+          cp prueba/firma.pem instalador/firma.pem
+          cat /etc/ssl/certs/ca-certificates.crt prueba/raiz.pem > raices.pem
+          CERTIFICADOS=$PWD/raices.pem sh instalador/construir.sh "$PWD/unido.exe"
+          osslsigncode verify -in unido.exe -CAfile raices.pem -TSA-CAfile raices.pem
+          sha256sum unido.exe prueba/CalvosCraft.exe

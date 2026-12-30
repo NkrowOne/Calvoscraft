@@ -483,6 +483,7 @@ public final class Carga {
 			abierto = true;
 			falta = RECOGIDA;
 			int cobra = Marcador.carga(j.getUUID(), MONEDAS);
+			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> Semana.sumar(x, "globo", 1));
 			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fTe llevas también &e" + cobra + " monedas&f. " : "&f") + "El globo despega en 2 minutos."));
 			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
 			CalvosCraft.LOG.info("{} abre el globo de carga y se lleva {} monedas", j.getGameProfile().name(), cobra);

@@ -78,8 +78,8 @@ los móviles vuelven a preguntar si confían en el servidor.
 - Lo que se come o se bebe lleva en `custom_mappings/objetos_muebles.json` cuánto alimenta y cuánto se tarda (`components`): sin eso, desde Bedrock no se puede tomar.
 - Los muebles de la ciudad son bloques propios (`muebles_geyser.json`, que registra `BloquesGeyser.java`) sobre estados de bloque de notas y de cuerda que no existen en una partida normal. También lo son la tierra fértil, el compost y las cajas de cosecha, para que un huerto no pese; quedan unos 20 estados libres. Los que coloca un jugador son la entidad `calvoscraft:mueble`, porque los bloques propios no llegan para todos.
 - Los objetos de los mods se llamaban `item.tsa.…` en Bedrock. Al arrancar, `PrepararGeyser.java` escribe sus nombres en español en `Geyser-Fabric/locales/overrides/`.
+- El aspecto de los menús, el logo y los iconos del chat salen de `python3 herramientas/generar_menus_bedrock.py`, que se ejecuta después de los demás. Escribe `ui/server_form.json` y las hojas de letras `font/glyph_E5.png` y `glyph_E6.png`; `letras_bedrock.json` le dice al servidor qué letra es cada dibujo. Los iconos del chat están dibujados a nueve puntos en ese mismo archivo (`ICONOS`): si se añade uno en Java, hay que dibujar aquí el suyo.
 - El Rey Creeper de `/juegos` es la entidad `calvoscraft:creeper`. La dibuja `python3 herramientas/generar_creeper.py`, que escribe la versión de Java y la de Bedrock; el servidor la mueve con `ReyCreeper.java`. Las criaturas de las oleadas son las normales de Minecraft.
-- El aspecto de los menús, el logo y los iconos del chat salen de `python3 herramientas/generar_menus_bedrock.py`, que se ejecuta después de los demás. Escribe `ui/server_form.json` y las hojas de letras `font/glyph_E5.png` y `glyph_E6.png`; `letras_bedrock.json` le dice al servidor qué letra es cada dibujo.
 - El anillo de la Calvomática es la entidad `calvoscraft:ruleta`, con una forma por tarjeta, por icono y por juego de luces. Las cifras del giro están repetidas en `Ruleta.java` y en `generar_bedrock.py`: cámbialas en los dos sitios.
 - `herramientas/ver_bedrock.py` tiene las funciones para dibujar un modelo de Bedrock en una imagen y revisarlo sin abrir el juego.
 
@@ -87,6 +87,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 - Los dibujos animados de una entidad van con un archivo o una forma por fotograma (`fotogramas`, en `generar_bedrock.py`). `uv_anim` no hace nada con los materiales de serie: el juego dibuja la tira entera, aplastada en rayas. `despliegue/comprobar_bedrock.py` lo busca al empaquetar, y la imagen no se construye si queda alguno.
 - Un bloque propio admite como mucho 16 valores por propiedad: por eso los muebles van en grupos de 16 (`mueble_0`, `mueble_1`...).
+- Una propiedad de criatura que pasa de su máximo se queda en el máximo, sin avisar. El número de mueble (`mueble` en `ExtensionGeyser.java`) admite hasta 4095.
 - La forma de un bloque no puede llegar a 22 píxeles hacia los lados ni a 30 hacia arriba, y tampoco puede estar vacía. Si se pasa, el juego no dibuja el bloque y no avisa en el servidor. El generador se queda en 21,9 y 29,9.
 - Bedrock dibuja las dos caras de una lámina, se mire por donde se mire. Dos caras en el mismo plano salen a rayas: `separar`, en `generar_bedrock.py`, las aparta una décima de píxel. Un texto que gira hacia quien lo lee lleva solo la cara de delante.
 - El color que se le pone a una entidad desde el paquete no se aplica con los materiales `entity_alphatest` y `entity_alphablend`: los colores van ya en el dibujo.

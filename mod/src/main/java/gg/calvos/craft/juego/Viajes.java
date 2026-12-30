@@ -63,8 +63,12 @@ public final class Viajes {
 		if (Proteccion.ciudad(j) || Proteccion.libre(j)) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&fDisponible solo desde la ciudad. ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
+		soloEnCasa(j);
 		return false;
+	}
+
+	static void soloEnCasa(ServerPlayer j) {
+		j.sendSystemMessage(Texto.aviso("&fDisponible solo desde la ciudad. ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
 	}
 
 	public static void tick(MinecraftServer servidor) {

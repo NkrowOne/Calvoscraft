@@ -17,6 +17,7 @@ import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Carga;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Cuentas;
 import gg.calvos.craft.juego.Discord;
@@ -183,6 +184,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Obra.tick(s);
 			Juegos.tick(s);
 			Carga.tick(s);
+			Concurso.tick(s);
 			Miniaturas.tick(s);
 			Monumento.tick(s);
 			Recompensas.tick(s);
