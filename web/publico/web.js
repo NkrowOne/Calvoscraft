@@ -68,7 +68,7 @@ $('#en-movil').hidden = !movil;
 const pantalla = $('#pantalla');
 const principal = $('.vista', pantalla);
 const FOTOS = { skins: '/img/pantalla-skins.webp', preparando: '/img/pantalla-preparando.webp', noche: '/img/pantalla-noche.webp', ciudad: '/fotos/06-la-ciudad-desde-el-aire.webp', guia: '/img/pantalla-guia.webp' };
-const PASE = ['jugar', 'skins', 'preparando', 'noche'];
+const PASE = ['jugar', 'preparando', 'ciudad', 'skins', 'noche']; // Se pulsa «Jugar», se instala y se entra en la ciudad
 const dato = (texto) => crear('span', 'dato', texto);
 const servidor = (nombre, detalle) => {
   const icono = new Image(64, 64), titulo = crear('strong', '', 'CalvosCraft');
@@ -100,7 +100,9 @@ async function ver(cual) {
     else pantalla.append(vistas[cual] = v);
     void v.offsetWidth;
   }
-  if (elegida === cual) for (const o of Object.values(vistas)) o.classList.toggle('ve', o === v);
+  if (elegida !== cual) return;
+  for (const o of Object.values(vistas)) o.classList.toggle('ve', o === v);
+  pantalla.classList.toggle('pulsa', cual === 'jugar' && !quieto.matches && !movil);
 }
 const opciones = todos('.opciones a');
 const senalada = () => opciones.find((a) => a.matches(':hover, :focus-visible'))?.dataset.vista;
@@ -166,6 +168,39 @@ for (const m of [estrecha, quieto]) m.addEventListener('change', animarPlaza);
 if (document.readyState === 'complete') animarPlaza(); else addEventListener('load', animarPlaza);
 paisaje.hidden = false;
 girar(paisaje, HORAS.length, (paso) => amanecer(paso(hora)));
+
+/* --- El launcher: cada función enseña su pantalla. Pasan solas hasta que se elige una --- */
+const funciones = $('#funciones'), marcoLauncher = $('#muestra-launcher'), usos = todos('li', funciones);
+const fotosUso = new Map([[usos[0], $('img', marcoLauncher)]]);
+let uso = 0, elegido = false;
+async function usar(i) {
+  uso = i;
+  const li = usos[i];
+  let foto = fotosUso.get(li);
+  if (!foto) {
+    foto = crear('img');
+    foto.alt = '';
+    foto.src = li.dataset.foto;
+    fotosUso.set(li, foto);
+    marcoLauncher.append(foto);
+  }
+  usos.forEach((o, j) => { o.classList.toggle('actual', i === j); $('button', o).setAttribute('aria-pressed', i === j); });
+  await foto.decode().catch(() => {});
+  if (uso === i) for (const f of fotosUso.values()) f.classList.toggle('ve', f === foto);
+}
+usos.forEach((li, i) => {
+  const h = $('h3', li), boton = crear('button', '', ...h.childNodes);
+  boton.type = 'button';
+  h.append(boton);
+  boton.addEventListener('click', () => { elegido = true; funciones.classList.remove('pasa'); usar(i); });
+});
+funciones.classList.add('viva');
+usar(0);
+if (!quieto.matches && !navigator.connection?.saveData) alVer(marcoLauncher, () => {
+  if (elegido) return;
+  funciones.classList.add('pasa');
+  funciones.addEventListener('animationend', (ev) => { if (ev.animationName === 'llena' && !elegido) usar((uso + 1) % usos.length); });
+}, '0px 0px -25% 0px');
 
 /* --- Misión principal: cada objetivo abre su detalle --- */
 const objetivos = $('#objetivos'), pasos = todos(':scope > li', objetivos);
