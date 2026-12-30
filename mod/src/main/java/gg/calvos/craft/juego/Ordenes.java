@@ -82,13 +82,19 @@ public final class Ordenes {
 		return true;
 	}
 
+	/** «/sethome» y «/home» a secas usan el mismo lugar que los botones del menú y la guía de la web: el que se llama «casa». */
+	private static String conCasa(String orden) {
+		String sola = orden.strip();
+		return sola.equals("sethome") || sola.equals("home") ? sola + " casa" : orden;
+	}
+
 	/** «/Baúl» vale como «/baul»: si no hay ninguno escrito así, se busca sin mayúsculas ni tildes. */
 	public static String corregir(CommandDispatcher<?> comandos, String texto) {
 		String raiz = texto.split(" ", 2)[0];
 		if (comandos.getRoot().getChild(raiz) != null) {
-			return texto;
+			return conCasa(texto);
 		}
 		String llana = Normalizer.normalize(raiz.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
-		return comandos.getRoot().getChild(llana) == null ? texto : llana + texto.substring(raiz.length());
+		return comandos.getRoot().getChild(llana) == null ? texto : conCasa(llana + texto.substring(raiz.length()));
 	}
 }
