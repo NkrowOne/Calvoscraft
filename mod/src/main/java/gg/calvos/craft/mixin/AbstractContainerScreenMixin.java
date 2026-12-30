@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import gg.calvos.craft.cliente.BotonesDibujados;
 import gg.calvos.craft.cliente.Etiqueta;
 import gg.calvos.craft.cliente.MenusPropios;
+import gg.calvos.craft.cliente.LucesMaquina;
 import gg.calvos.craft.cliente.NocheTumba;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -63,6 +64,7 @@ abstract class AbstractContainerScreenMixin {
 	private void calvoscraft$delante(GuiGraphicsExtractor g, CallbackInfo ci) {
 		AbstractContainerScreen<?> yo = (AbstractContainerScreen<?>) (Object) this;
 		NocheTumba.pintar(yo, g);
+		LucesMaquina.pintar(yo, g);
 		BotonesDibujados.pintar(yo, this.hoveredSlot, g);
 		if (BotonesDibujados.sinRecuadro(yo, this.hoveredSlot)) {
 			ci.cancel();

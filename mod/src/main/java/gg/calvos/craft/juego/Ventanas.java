@@ -553,6 +553,6 @@ public final class Ventanas {
 	}
 
 	static void calvomatica(ServerPlayer j) {
-		VentanaCalvomatica.abrir(j);
+		MenuCalvomatica.abrir(j);
 	}
 }

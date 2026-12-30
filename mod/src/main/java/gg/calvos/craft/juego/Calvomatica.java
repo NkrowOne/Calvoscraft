@@ -104,7 +104,7 @@ public final class Calvomatica {
 	}
 
 	public static void abrir(ServerPlayer j) {
-		VentanaCalvomatica.abrir(j);
+		MenuCalvomatica.abrir(j);
 	}
 
 	/** Si el bloque es parte de la cabeza. La boca queda en X, la lengua sale por delante y el resto va hacia atrás. */

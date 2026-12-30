@@ -36,24 +36,6 @@ final class VentanaCalvomatica {
 		return boton("Volver", null, 120, "/calvomatica");
 	}
 
-	static void abrir(ServerPlayer j) {
-		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		String tirar = c.fichas > 0 ? "&d&lUsar tirada gratis" : c.monedas >= Calvomatica.PRECIO ? "&6&lHacer una tirada · &f" + Calvomatica.PRECIO + " monedas" : "&fTe faltan " + (Calvomatica.PRECIO - c.monedas) + " monedas";
-		boolean puede = c.fichas > 0 || c.monedas >= Calvomatica.PRECIO;
-		ActionButton tirada = dibujado("calvoscraft:premio_tirada", boton(tirar, puede ? null : "&7Ivy entrega monedas cada día. Ve a verla", 244, puede ? "/calvomatica tirar" : "/ciudad"));
-		int quedan = Calvomatica.SEGURO - c.sinOro;
-		mostrar(
-			j, "&6&lLa Calvomática",
-			List.of(Ventanas.cifras(new Ventanas.Cifra("Monedas", Texto.numero(c.monedas)), new Ventanas.Cifra("Tiradas gratis", String.valueOf(c.fichas))), Ventanas.barra(c.sinOro, Calvomatica.SEGURO, "&6Ultrarraro &fgarantizado en &6" + quedan + (quedan == 1 ? " tirada" : " tiradas"))),
-			List.of(
-				puede ? Ventanas.principal(tirada) : tirada,
-				dibujado("chest", boton("&bPremios", "&7Todos los que pueden tocar", 244, "/calvomatica premios")), dibujado("book", boton("&dMi colección", "&7Tus gorros, auras y demás premios", 244, "/perfil coleccion")),
-				dibujado("knowledge_book", boton("&eCómo funciona", "&7Probabilidades y premios repetidos", 244, "/calvomatica ayuda"))
-			),
-			boton("Cerrar", null, 100, null), 1
-		);
-	}
-
 	private static ActionButton dibujado(String icono, ActionButton b) {
 		return Ventanas.con(b, "icono=" + icono);
 	}

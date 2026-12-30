@@ -181,7 +181,7 @@ final class Coleccion {
 	private static Accion calvomatica() {
 		return Accion.ir("Ir a la Calvomática", j -> {
 			if (Viajes.enCasa(j)) {
-				VentanaCalvomatica.abrir(j);
+				MenuCalvomatica.abrir(j);
 			}
 		});
 	}
