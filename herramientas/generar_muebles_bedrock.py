@@ -327,6 +327,8 @@ FILAMENT = ["", "", "(0.0, 0.0, 0.0)", "(0.0 -0.5 0.0)", "(-0.70710678 0.0 0.0 0
 PARED = [*FILAMENT[:3], "(0.0 0.0 -0.5)", "(0.0 0.0 0.0 1.0)", *FILAMENT[5:]]
 #: Cuántas texturas distintas puede llevar una figura, además del fuego.
 CAPAS = 7
+#: En cuántos pasos se recorren los dibujos animados.
+PASOS = 8
 
 
 def simple(pak, objeto, plano=False):
@@ -381,12 +383,12 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
     (BEDROCK / "textures/entity/mueble").mkdir(parents=True)
     texto = re.sub(r"^\s*//.*$", "", terreno, flags=re.M)
     suyas = json.JSONDecoder().raw_decode(texto[texto.index("{"):])[0]["texture_data"]
-    lista, formas, dibujos, java = [], {"[]": "nada"}, {}, {}
+    lista, formas, dibujos, java, tarda, ritmos = [], {"[]": "nada"}, {}, {}, {}, {}
 
     def dibujo(t):
         """El nombre del dibujo y sus fotogramas."""
-        im = Image.open(io.BytesIO(pak.leer("textures", t, "png")))
-        fotogramas = im.height // im.width if pak.leer("textures", t, "png.mcmeta") else 1
+        im, meta = Image.open(io.BytesIO(pak.leer("textures", t, "png"))), json.loads(pak.leer("textures", t, "png.mcmeta") or "{}").get("animation")
+        fotogramas = im.height // im.width if meta is not None else 1
         if t not in dibujos:
             # Con el mod delante, para que no choquen dos del mismo nombre.
             nombre = {"casa": "casa_", "farmersdelight": "cocina_", "polychess": "ajedrez_"}.get(t.split(":")[0], "") + t.split("/")[-1]
@@ -401,6 +403,8 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
                     raise KeyError(f"Bedrock no tiene {t}")
                 q = q[0] if isinstance(q, list) else q
                 dibujos[t] = "v_" + nombre, q["path"] if isinstance(q, dict) else q
+        if meta is not None:
+            tarda[dibujos[t][0]] = meta.get("frametime", 1)
         return dibujos[t][0], fotogramas
 
     def figura(piezas):
@@ -432,6 +436,9 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
         for k in puestas:
             huesos = [{"name": "todo", "pivot": [0, 0, 0]}, *capas[k]] if k else []
             fila.append((formas.setdefault(json.dumps([k[1], huesos]) if k else "[]", f"m{len(formas)}"), k[0] if k else "nada"))
+        # Lo que tarda en repetirse el dibujo que más cambia: los rápidos, los lentos y los quietos van en tres tandas.
+        vuelta = min((k[1] * tarda[k[0]] for k in capas if k[1] > 1), default=0)
+        ritmos[len(lista)] = 0 if 0 < vuelta <= 24 else 1 if vuelta else 2
         if fila not in lista:
             lista.append(fila)
         return [lista.index(fila), round(base / 45)]
@@ -470,15 +477,36 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
         else:
             java[estado] = cual
     print("Sin figura:", ", ".join(sorted(sin)) or "ninguno")
+    # Las animadas van delante, con una forma por paso: cada una mira a un fotograma de la tira. «uv_anim» no hace nada con los materiales de serie.
+    orden = sorted(range(len(lista)), key=lambda i: ritmos[i])
+    puesto = {i: n for n, i in enumerate(orden)}
+    lista, java = [lista[i] for i in orden], {k: [puesto[i], giro] for k, (i, giro) in java.items()}
+    rapidas, animadas = (sum(q <= v for q in ritmos.values()) for v in (0, 1))
+    forma = {n: json.loads(f) for f, n in formas.items() if n != "nada"}
+
+    def paso(nombre, i):
+        """La forma con la que se ve el fotograma que toca en ese paso."""
+        n, huesos = forma.get(nombre, (1, None))
+        f = i * n // PASOS
+        if not f:
+            return nombre
+        huesos = json.loads(json.dumps(huesos))
+        for c in (c for h in huesos for c in h.get("cubes", ())):
+            for cara in c["uv"].values():
+                cara["uv"][1] = r(cara["uv"][1] + 16 * f)
+        forma[f"{nombre}_{f}"] = [n, huesos]
+        return f"{nombre}_{f}"
+
+    capas = [[paso(f[n][0], i) for f in lista[:animadas] for i in range(PASOS)] + [f[n][0] for f in lista[animadas:]] for n in range(CAPAS + 1)]
     escribir(BEDROCK / "models/entity/mueble.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [
-        {"description": {"identifier": f"geometry.calvoscraft.mueble.{n}", "texture_width": 16, "texture_height": 16 * (json.loads(f)[0] if n != "nada" else 1), "visible_bounds_width": 5, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1, 0]},
-         "bones": json.loads(f)[1] if n != "nada" else [{"name": "todo", "pivot": [0, 0, 0]}]} for f, n in formas.items()]})
+        {"description": {"identifier": f"geometry.calvoscraft.mueble.{n}", "texture_width": 16, "texture_height": 16 * f[0], "visible_bounds_width": 5, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1, 0]},
+         "bones": f[1]} for n, f in {"nada": [1, [{"name": "todo", "pivot": [0, 0, 0]}]], **forma}.items()]})
     Image.new("RGBA", (16, 16)).save(BEDROCK / "textures/entity/mueble/nada.png")
     capa = lambda n: {
-        "arrays": {"geometries": {"Array.formas": [f"Geometry.{f[n][0]}" for f in lista]}, "textures": {"Array.dibujos": [f"Texture.{f[n][1]}" for f in lista]}},
-        "geometry": f"Array.formas[{P('cual')}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{P('cual')}]"],
-        **({"uv_anim": {"offset": [0.0, "math.mod(math.floor(q.life_time * 10), 8) / 8"], "scale": [1.0, 1.0]}, **brillo()} if n == CAPAS else {})}
-    entidad("mueble", list(formas.values()), {"nada": "textures/entity/mueble/nada", **{n: q or f"textures/entity/mueble/{n}" for n, q in dibujos.values()}}, {f"capa{n}": capa(n) for n in range(CAPAS + 1)},
+        "arrays": {"geometries": {"Array.formas": [f"Geometry.{q}" for q in capas[n]]}, "textures": {"Array.dibujos": [f"Texture.{f[n][1]}" for f in lista]}},
+        "geometry": f"Array.formas[{P('cual')} < {animadas} ? {P('cual')} * {PASOS} + math.mod(math.floor(q.life_time * ({P('cual')} < {rapidas} ? 10 : 2.5)), {PASOS}) : {P('cual')} + {animadas * (PASOS - 1)}]",
+        "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{P('cual')}]"], **(brillo() if n == CAPAS else {})}
+    entidad("mueble", ["nada", *forma], {"nada": "textures/entity/mueble/nada", **{n: q or f"textures/entity/mueble/{n}" for n, q in dibujos.values()}}, {f"capa{n}": capa(n) for n in range(CAPAS + 1)},
         animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
     escribir(RAIZ / "mod/src/main/resources/calvoscraft/muebles_modelos.json", {"huecos": huecos, "modelos": java})
     print(len(lista), "figuras para", len(java), "muebles,", len(formas), "formas,", len(dibujos), "texturas")

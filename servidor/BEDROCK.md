@@ -85,6 +85,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 ## Límites que ya nos han dado problemas
 
+- Los dibujos animados de una entidad van con un archivo o una forma por fotograma (`fotogramas`, en `generar_bedrock.py`). `uv_anim` no hace nada con los materiales de serie: el juego dibuja la tira entera, aplastada en rayas. `despliegue/comprobar_bedrock.py` lo busca al empaquetar, y la imagen no se construye si queda alguno.
 - Un bloque propio admite como mucho 16 valores por propiedad: por eso los muebles van en grupos de 16 (`mueble_0`, `mueble_1`...).
 - La forma de un bloque no puede llegar a 22 píxeles hacia los lados ni a 30 hacia arriba, y tampoco puede estar vacía. Si se pasa, el juego no dibuja el bloque y no avisa en el servidor. El generador se queda en 21,9 y 29,9.
 - Bedrock dibuja las dos caras de una lámina, se mire por donde se mire. Dos caras en el mismo plano salen a rayas: `separar`, en `generar_bedrock.py`, las aparta una décima de píxel. Un texto que gira hacia quien lo lee lleva solo la cara de delante.

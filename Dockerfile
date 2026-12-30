@@ -26,7 +26,7 @@ FROM python:3.13-alpine AS descargas
 COPY despliegue/descargar.py mods/mods.lock.json /tmp/
 RUN python /tmp/descargar.py /tmp/mods.lock.json /descargas
 # Gráficos para quien entra desde Bedrock: los reparte Geyser
-COPY despliegue/empaquetar_bedrock.py /tmp/
+COPY despliegue/empaquetar_bedrock.py despliegue/comprobar_bedrock.py /tmp/
 COPY servidor/bedrock /tmp/bedrock
 RUN python /tmp/empaquetar_bedrock.py /tmp/bedrock /descargas/packs/calvoscraft.mcpack
 
