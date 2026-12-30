@@ -47,11 +47,11 @@ public final class FondoRedondo {
 			.pintar(x - A_LOS_LADOS, y - MARGEN, x + ancho + A_LOS_LADOS, y + alto + MARGEN, 8);
 	}
 
-	/** El icono de la última muerte: la calavera de Xaero viene con un cuadro negro opaco, así que se dibuja aquí, sobre azul marino. */
-	public static void calavera(Matrix4f base, VertexConsumer pincel, float tamano, float opacidad) {
+	/** El icono de la última muerte: la calavera de Xaero viene con un cuadro negro opaco, así que se dibuja aquí, sobre su color. */
+	public static void calavera(Matrix4f base, VertexConsumer pincel, int fondo, float tamano, float opacidad) {
 		Matrix4f sitio = new Matrix4f(base).scale(tamano, tamano, 1);
 		float m = MARGEN_ICONO + 1;
-		new FondoRedondo(sitio, pincel, 0x1C / 255F, 0x3A / 255F, 0x6E / 255F, SUAVE * opacidad).pintar(-5 - m, -9 - m, 4 + m, m, 4);
+		new FondoRedondo(sitio, pincel, (fondo >> 16 & 0xFF) / 255F, (fondo >> 8 & 0xFF) / 255F, (fondo & 0xFF) / 255F, SUAVE * opacidad).pintar(-5 - m, -9 - m, 4 + m, m, 4);
 		FondoRedondo hueso = new FondoRedondo(sitio, pincel, 0.96F, 0.97F, 1, opacidad);
 		for (int y = 0; y < CALAVERA.length; y++) {
 			for (int x = 0; x < CALAVERA[y].length(); x++) {

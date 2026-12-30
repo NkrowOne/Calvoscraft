@@ -15,7 +15,7 @@ final class Toldo {
 	/** La fila de las pestañas en el dibujo. */
 	static final double PESTANAS = 20.2, ALTO = 12.4;
 	/** Hasta dónde llega la frase de la cabecera. */
-	private static final int ANCHO = 136;
+	private static final int ANCHO = 128;
 
 	private Toldo() {
 	}
@@ -28,11 +28,11 @@ final class Toldo {
 		MutableComponent t = Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(clave).getAsString()))
-			.append(LAMINA.escribir("puesto_nombre", 9.4, 36, nombre, CLARO))
-			.append(LAMINA.centrar(cabe ? "puesto_monedas" : "puesto_monedas_chicas", cabe ? 9 : 7, 147, monedas, ORO));
-		return LAMINA.ancho(frase, 6.6) <= ANCHO ? t.append(LAMINA.escribir("puesto_frase", 6.6, 36, frase, MenuMisiones.SALUDO))
-			: LAMINA.ancho(frase, 5.8) <= ANCHO ? t.append(LAMINA.escribir("puesto_frase_larga", 5.8, 36, frase, MenuMisiones.SALUDO))
-			: t.append(LAMINA.escribir("puesto_frase_menuda", 5, 36, frase, MenuMisiones.SALUDO));
+			.append(LAMINA.escribir("puesto_nombre", 11, 42, nombre, CLARO))
+			.append(LAMINA.centrar(cabe ? "puesto_monedas" : "puesto_monedas_chicas", cabe ? 8 : 6.2, 156, monedas, ORO));
+		return LAMINA.ancho(frase, 7) <= ANCHO ? t.append(LAMINA.escribir("puesto_frase", 7, 42, frase, MenuMisiones.SALUDO))
+			: LAMINA.ancho(frase, 6) <= ANCHO ? t.append(LAMINA.escribir("puesto_frase_larga", 6, 42, frase, MenuMisiones.SALUDO))
+			: t.append(LAMINA.escribir("puesto_frase_menuda", 5, 42, frase, MenuMisiones.SALUDO));
 	}
 
 	/** Los tres. @param rotulo si la primera casilla de cada uno dice lo que hay en él */
@@ -54,12 +54,12 @@ final class Toldo {
 	static void precio(MutableComponent t, int fila, int columna, int precio, int color) {
 		String letra = precio > 9_999 ? "minimo" : precio > 999 ? "mini" : "chico";
 		t.append(suelta("precios", fila, columna, 0xFFFFFF))
-			.append(LAMINA.centrar("puesto_" + letra + fila, precio > 9_999 ? 3.6 : precio > 999 ? 4.4 : 5.2, 19 + 18 * columna, String.valueOf(precio), color));
+			.append(LAMINA.centrar("puesto_" + letra + fila, precio > 9_999 ? 3.7 : precio > 999 ? 4.6 : 5.4, 19 + 18 * columna, String.valueOf(precio), color));
 	}
 
 	/** No se puede comprar ahora. */
 	static void agotado(MutableComponent t, int fila, int columna) {
-		t.append(suelta("precios", fila, columna, 0xFFFFFF)).append(LAMINA.centrar("puesto_chico" + fila, 5.2, 19 + 18 * columna, "×", CLARO)).append(suelta("casillas", fila, columna, ROJO));
+		t.append(LAMINA.centrar("puesto_chico" + fila, 5.4, 16 + 18 * columna, "×", GRIS)).append(suelta("casillas", fila, columna, ROJO));
 	}
 
 	/** Ya está entregado. */

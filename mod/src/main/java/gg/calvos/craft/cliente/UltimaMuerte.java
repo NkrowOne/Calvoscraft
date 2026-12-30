@@ -3,17 +3,21 @@ package gg.calvos.craft.cliente;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.red.RespuestaPayload;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.LodestoneTracker;
+import net.minecraft.world.level.Level;
 import xaero.common.minimap.waypoints.Waypoint;
 import xaero.hud.minimap.BuiltInHudModules;
 import xaero.hud.minimap.module.MinimapSession;
@@ -24,20 +28,38 @@ import xaero.hud.minimap.world.MinimapWorld;
 
 /**
  * «Última muerte» sobre el mundo y en el minimapa. Las marcas de Xaero se acumulan muerte tras muerte: en el servidor se borran, también las que ya hubiera guardadas.
- * En su lugar sale una sola, donde señala la brújula de la tumba, y solo con ella en la mano.
+ * En su lugar sale una sola, donde señala la brújula de la tumba, y solo con ella en la mano. Aparte, las tumbas que le quedan por recoger se señalan
+ * muy tenues al pasar cerca, con un color según su antigüedad: cuáles son lo decide el servidor (juego/TumbasCerca).
  */
 public final class UltimaMuerte {
 	/** Sobre el mundo, solo de cerca: de lejos ya guían la brújula y el menú de la tumba. En el minimapa, bastante más; en el mapa grande, siempre. */
 	private static final int EN_EL_MUNDO = 250, EN_EL_MINIMAPA = 2000;
 	/** Hasta aquí se ve entera; a partir de aquí se va haciendo más pequeña y transparente. */
 	private static final int CERCA = 25;
+	private static final int AZUL = 0x1C3A6E;
 	private static final float MENOR = 0.8F, TENUE = 0.45F;
 	/** Más allá de unos 100 metros sobra el nombre: bastan la calavera y la distancia, en pequeño. */
 	private static final float CON_NOMBRE = 0.66F;
 
 	/** Cómo se llama en el servidor; aquí llega como una brújula de Minecraft, con su nombre entre los datos. */
 	private static final String BRUJULA = "universal_graves:grave_compass";
+	/** Las tumbas propias, sin brújula: hasta aquí se señalan, y así de tenues, de cerca y de lejos. */
+	private static final int A_LA_VISTA = 1000;
+	private static final float TUMBA_CERCA = 0.4F, TUMBA_LEJOS = 0.18F, TUMBA_TAMANO = 0.75F;
+	/** De la más reciente a la más antigua. */
+	private static final WaypointColor[] COLORES = {WaypointColor.RED, WaypointColor.GOLD, WaypointColor.YELLOW, WaypointColor.DARK_AQUA, WaypointColor.GRAY};
+
+	private static final class Tumba extends Waypoint {
+		Tumba(int x, int y, int z, WaypointColor color) {
+			super(x, y, z, "gui.xaero_deathpoint", "D", color, WaypointPurpose.DEATH, true);
+		}
+	}
+
 	private static Waypoint marca;
+	private static List<GlobalPos> sitios;
+	private static double escalaDeEstas;
+	private static ResourceKey<Level> dimension;
+	private static List<Tumba> tumbas = List.of();
 	/** El mundo de Xaero que ya se ha limpiado. */
 	private static MinimapWorld limpio;
 
@@ -52,7 +74,43 @@ public final class UltimaMuerte {
 		limpiar(marcas);
 		Stream<Waypoint> suyas = marcas.stream().filter(m -> !m.getPurpose().isDeath());
 		Waypoint tumba = tumba(escalaDelMapa);
-		return tumba == null || distancia(tumba, escalaDelMapa) > (enElMundo ? EN_EL_MUNDO : EN_EL_MINIMAPA) ? suyas : Stream.concat(suyas, Stream.of(tumba));
+		boolean senalada = tumba != null && distancia(tumba, escalaDelMapa) <= (enElMundo ? EN_EL_MUNDO : EN_EL_MINIMAPA);
+		Stream<Waypoint> cerca = cercanas(escalaDelMapa).stream().filter(t -> distancia(t, escalaDelMapa) <= A_LA_VISTA && !(senalada && junto(t, tumba))).map(t -> t);
+		return Stream.concat(suyas, senalada ? Stream.concat(cerca, Stream.of(tumba)) : cerca);
+	}
+
+	/** La de la brújula ya sale entera: no hace falta otra encima. */
+	private static boolean junto(Waypoint a, Waypoint b) {
+		return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ()) < 24;
+	}
+
+	/** Las de esta dimensión. Conservan el color de su puesto, estén o no las demás a la vista. */
+	private static List<Tumba> cercanas(double escalaDelMapa) {
+		Minecraft juego = Minecraft.getInstance();
+		if (juego.level == null) {
+			return List.of();
+		}
+		double escala = juego.level.dimensionType().coordinateScale() / escalaDelMapa;
+		List<GlobalPos> ahora = TumbasPropias.sitios;
+		if (sitios != ahora || escalaDeEstas != escala || dimension != juego.level.dimension()) {
+			sitios = ahora;
+			escalaDeEstas = escala;
+			dimension = juego.level.dimension();
+			List<Tumba> nuevas = new ArrayList<>();
+			for (int n = 0; n < ahora.size(); n++) {
+				BlockPos p = ahora.get(n).pos();
+				if (ahora.get(n).dimension() == dimension) {
+					nuevas.add(new Tumba((int) Math.floor(p.getX() * escala), p.getY(), (int) Math.floor(p.getZ() * escala), COLORES[Math.min(n, COLORES.length - 1)]));
+				}
+			}
+			tumbas = nuevas;
+		}
+		return tumbas;
+	}
+
+	/** El fondo de la calavera: azul marino en la de la brújula; en las demás, el color de su antigüedad. */
+	public static int fondo(Waypoint marca) {
+		return marca instanceof Tumba ? marca.getWaypointColor().getHex() : AZUL;
 	}
 
 	/** En un servidor con este mod, no en un mundo propio ni en otro servidor. */
@@ -110,21 +168,20 @@ public final class UltimaMuerte {
 		return iman != null && objeto.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().toString().contains(BRUJULA) ? iman.target().orElse(null) : null;
 	}
 
-	/** De 1, al lado, a 0, a punto de desaparecer. Las marcas del jugador, siempre 1. */
-	public static float cercania(Waypoint marca, double escalaDelMapa) {
-		return marca.getPurpose().isDeath() ? (float) Math.clamp(1 - (distancia(marca, escalaDelMapa) - CERCA) / (EN_EL_MUNDO - CERCA), 0, 1) : 1;
+	/** Cómo se dibuja una marca en el mundo. Las del jugador, enteras. */
+	public record Aspecto(float tamano, float opacidad, boolean breve) {
+		public static final Aspecto ENTERA = new Aspecto(1, 1, false);
 	}
 
-	public static float tamano(float cercania) {
-		return MENOR + (1 - MENOR) * cercania;
-	}
-
-	public static boolean breve(float cercania) {
-		return cercania < CON_NOMBRE;
-	}
-
-	public static float opacidad(float cercania) {
-		return TENUE + (1 - TENUE) * cercania;
+	public static Aspecto aspecto(Waypoint marca, double escalaDelMapa) {
+		if (!marca.getPurpose().isDeath()) {
+			return Aspecto.ENTERA;
+		}
+		boolean propia = marca instanceof Tumba;
+		// De 1, al lado, a 0, a punto de desaparecer.
+		float cercania = (float) Math.clamp(1 - (distancia(marca, escalaDelMapa) - CERCA) / ((propia ? A_LA_VISTA : EN_EL_MUNDO) - CERCA), 0, 1);
+		return propia ? new Aspecto(TUMBA_TAMANO, TUMBA_LEJOS + (TUMBA_CERCA - TUMBA_LEJOS) * cercania, true)
+			: new Aspecto(MENOR + (1 - MENOR) * cercania, TENUE + (1 - TENUE) * cercania, cercania < CON_NOMBRE);
 	}
 
 	private static double distancia(Waypoint marca, double escalaDelMapa) {

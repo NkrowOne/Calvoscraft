@@ -40,7 +40,7 @@ public final class MuertesSeguidas {
 	}
 
 	/** Hace menos de esos segundos. Con la hora del reloj: al reiniciar el servidor, el mod vuelve a contar desde cero la protección de las antiguas. */
-	private static boolean hace(Grave tumba, int segundos) {
+	static boolean hace(Grave tumba, int segundos) {
 		return System.currentTimeMillis() / 1000 - tumba.getCreationTime() < segundos;
 	}
 

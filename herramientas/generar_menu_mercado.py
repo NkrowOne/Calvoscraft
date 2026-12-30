@@ -4,7 +4,7 @@ import json
 
 import puesto
 from generar_menu_calvomatica import HONDO, escritura, moneda
-from generar_menu_ivy import BLANCO, ESPACIOS, RAIZ, RES, TINTA, Lienzo, piezas, tono
+from generar_menu_ivy import BLANCO, CARTA2, ESPACIOS, RAIZ, RES, TINTA, Lienzo, piezas, tono
 
 PESTANAS = (("Comprar", 5, 38), ("Vender", 44.5, 33.5), ("Jugadores", 79.5, 48.5))
 
@@ -20,7 +20,7 @@ def paginas():
     l = Lienzo(129, 19, 43, 16)
     l.caja(129.5, 20.2, 41.5, 12.4, 6.2, HONDO)
     for x, s in ((130, -1), (156, 1)):
-        l.caja(x, 20.7, 14.5, 11.4, 5.7, tono((92, 132, 200), (44, 74, 132), 20, 33))
+        l.caja(x, 20.7, 14.5, 11.4, 5.7, CARTA2)
         m = x + 7.2
         l.trazo([(m - 1.4 * s, 23.6), (m + 1.4 * s, 26.4), (m - 1.4 * s, 29.2)], 1.5, BLANCO)
     return l.lista()
@@ -29,8 +29,7 @@ def paginas():
 def tope():
     """Lo que ha vendido hoy de lo que se puede vender."""
     l = Lienzo(129, 19, 43, 16)
-    l.caja(129.5, 20.2, 41.5, 12.4, 6.2, (92, 132, 200))
-    l.caja(130.2, 20.9, 40.1, 11, 5.5, HONDO)
+    l.caja(129.5, 20.2, 41.5, 12.4, 6.2, HONDO)
     moneda(l, 136, 26.2, 4)
     return l.lista()
 

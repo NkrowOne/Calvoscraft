@@ -27,7 +27,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_00.png",
    "height": 64,
-   "ascent": 23,
+   "ascent": 37,
    "chars": [
     "\ue300"
    ]
@@ -36,7 +36,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_01.png",
    "height": 64,
-   "ascent": 23,
+   "ascent": 37,
    "chars": [
     "\ue301"
    ]
@@ -45,7 +45,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_02.png",
    "height": 64,
-   "ascent": 23,
+   "ascent": 37,
    "chars": [
     "\ue302"
    ]
@@ -54,7 +54,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_10.png",
    "height": 64,
-   "ascent": -41,
+   "ascent": -27,
    "chars": [
     "\ue303"
    ]
@@ -63,7 +63,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_11.png",
    "height": 64,
-   "ascent": -41,
+   "ascent": -27,
    "chars": [
     "\ue304"
    ]
@@ -72,7 +72,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_12.png",
    "height": 64,
-   "ascent": -41,
+   "ascent": -27,
    "chars": [
     "\ue305"
    ]
@@ -81,7 +81,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_20.png",
    "height": 64,
-   "ascent": -105,
+   "ascent": -91,
    "chars": [
     "\ue306"
    ]
@@ -90,7 +90,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_21.png",
    "height": 64,
-   "ascent": -105,
+   "ascent": -91,
    "chars": [
     "\ue307"
    ]
@@ -99,7 +99,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_22.png",
    "height": 64,
-   "ascent": -105,
+   "ascent": -91,
    "chars": [
     "\ue308"
    ]
@@ -107,8 +107,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_30.png",
-   "height": 44,
-   "ascent": -169,
+   "height": 58,
+   "ascent": -155,
    "chars": [
     "\ue309"
    ]
@@ -116,8 +116,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_31.png",
-   "height": 44,
-   "ascent": -169,
+   "height": 58,
+   "ascent": -155,
    "chars": [
     "\ue30a"
    ]
@@ -125,8 +125,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_fondo_32.png",
-   "height": 44,
-   "ascent": -169,
+   "height": 58,
+   "ascent": -155,
    "chars": [
     "\ue30b"
    ]
@@ -134,7 +134,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante00_00.png",
-   "height": 31,
+   "height": 32,
    "ascent": -20,
    "chars": [
     "\ue30c"
@@ -143,7 +143,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante00_01.png",
-   "height": 31,
+   "height": 32,
    "ascent": -20,
    "chars": [
     "\ue30d"
@@ -152,7 +152,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante00_02.png",
-   "height": 31,
+   "height": 32,
    "ascent": -20,
    "chars": [
     "\ue30e"
@@ -161,7 +161,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante01_00.png",
-   "height": 31,
+   "height": 32,
    "ascent": -20,
    "chars": [
     "\ue30f"
@@ -170,7 +170,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante01_01.png",
-   "height": 31,
+   "height": 32,
    "ascent": -20,
    "chars": [
     "\ue310"
@@ -179,7 +179,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante01_02.png",
-   "height": 31,
+   "height": 32,
    "ascent": -20,
    "chars": [
     "\ue311"
@@ -188,7 +188,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante10_00.png",
-   "height": 31,
+   "height": 32,
    "ascent": -56,
    "chars": [
     "\ue312"
@@ -197,7 +197,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante10_01.png",
-   "height": 31,
+   "height": 32,
    "ascent": -56,
    "chars": [
     "\ue313"
@@ -206,7 +206,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante10_02.png",
-   "height": 31,
+   "height": 32,
    "ascent": -56,
    "chars": [
     "\ue314"
@@ -215,7 +215,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante11_00.png",
-   "height": 31,
+   "height": 32,
    "ascent": -56,
    "chars": [
     "\ue315"
@@ -224,7 +224,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante11_01.png",
-   "height": 31,
+   "height": 32,
    "ascent": -56,
    "chars": [
     "\ue316"
@@ -233,7 +233,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante11_02.png",
-   "height": 31,
+   "height": 32,
    "ascent": -56,
    "chars": [
     "\ue317"
@@ -242,7 +242,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante20_00.png",
-   "height": 31,
+   "height": 32,
    "ascent": -92,
    "chars": [
     "\ue318"
@@ -251,7 +251,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante20_01.png",
-   "height": 31,
+   "height": 32,
    "ascent": -92,
    "chars": [
     "\ue319"
@@ -260,7 +260,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante20_02.png",
-   "height": 31,
+   "height": 32,
    "ascent": -92,
    "chars": [
     "\ue31a"
@@ -269,7 +269,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante21_00.png",
-   "height": 31,
+   "height": 32,
    "ascent": -92,
    "chars": [
     "\ue31b"
@@ -278,7 +278,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante21_01.png",
-   "height": 31,
+   "height": 32,
    "ascent": -92,
    "chars": [
     "\ue31c"
@@ -287,7 +287,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_estante21_02.png",
-   "height": 31,
+   "height": 32,
    "ascent": -92,
    "chars": [
     "\ue31d"
@@ -324,7 +324,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_precio0.png",
    "height": 9,
-   "ascent": -40,
+   "ascent": -42,
    "chars": [
     "\ue321"
    ]
@@ -333,7 +333,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_precio1.png",
    "height": 9,
-   "ascent": -76,
+   "ascent": -78,
    "chars": [
     "\ue322"
    ]
@@ -342,7 +342,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_precio2.png",
    "height": 9,
-   "ascent": -112,
+   "ascent": -114,
    "chars": [
     "\ue323"
    ]
@@ -351,7 +351,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_hecho0.png",
    "height": 9,
-   "ascent": -40,
+   "ascent": -42,
    "chars": [
     "\ue324"
    ]
@@ -360,7 +360,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_hecho1.png",
    "height": 9,
-   "ascent": -76,
+   "ascent": -78,
    "chars": [
     "\ue325"
    ]
@@ -369,7 +369,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_hecho2.png",
    "height": 9,
-   "ascent": -112,
+   "ascent": -114,
    "chars": [
     "\ue326"
    ]
@@ -377,8 +377,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/puesto_busto.png",
-   "height": 30,
-   "ascent": 23,
+   "height": 40,
+   "ascent": 36,
    "chars": [
     "\ue327\ue328\ue329"
    ]

@@ -31,11 +31,11 @@
   {
    "type": "ttf",
    "file": "calvoscraft:fredoka.ttf",
-   "size": 7,
+   "size": 7.6,
    "oversample": 6,
    "shift": [
     0,
-    87.4
+    87.7
    ]
   }
  ]
