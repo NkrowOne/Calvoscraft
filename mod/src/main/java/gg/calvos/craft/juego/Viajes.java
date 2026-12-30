@@ -105,7 +105,8 @@ public final class Viajes {
 			case "spawn" -> ciudad(j);
 			case "back" -> tumba(j);
 			case "sethome" -> {
-				if (Proteccion.puede(j, j.level(), j.getBlockX(), j.getBlockZ())) {
+				Plano.Parcela p = j.level().dimension() == Level.OVERWORLD ? Plano.parcelaEn(j.getBlockX(), j.getBlockZ()) : null;
+				if (p != null ? Parcelas.puede(p.id(), j.getUUID()) : Proteccion.puede(j, j.level(), j.getBlockX(), j.getBlockZ())) {
 					return false;
 				}
 				j.sendSystemMessage(Texto.aviso("&cNo puedes guardar tu casa aquí. &fHazlo en tu parcela o fuera de la ciudad."));

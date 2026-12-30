@@ -6,6 +6,7 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Obra;
+import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Ordenes;
 import gg.calvos.craft.juego.Sesion;
 import gg.calvos.craft.juego.Texto;
@@ -37,9 +38,13 @@ abstract class CommandsMixin {
 		var partes = orden.getContext().getNodes();
 		String raiz = partes.isEmpty() ? Commands.trimOptionalPrefix(texto).split(" ", 2)[0] : partes.getFirst().getNode().getName();
 		raiz = raiz.substring(raiz.indexOf(':') + 1);
-		if (Ordenes.atender(j, quien, raiz, partes.size() > 1 ? partes.get(1).getNode().getName() : "")) {
+		String parte = partes.size() > 1 ? partes.get(1).getNode().getName() : "";
+		if (Ordenes.atender(j, quien, raiz, parte)) {
 			ci.cancel();
-		} else if (Combate.prohibido(j, raiz)) {
+			return;
+		}
+		raiz = Nombres.original(raiz, parte);
+		if (Combate.prohibido(j, raiz)) {
 			j.sendSystemMessage(Texto.aviso("&cEstás en combate: no puedes usar comandos."));
 			ci.cancel();
 		} else if ((raiz.equals("enderchest") || raiz.equals("ec")) && Obra.activa(j)) {

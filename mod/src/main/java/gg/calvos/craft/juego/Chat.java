@@ -67,8 +67,12 @@ public final class Chat {
 
 	/** Lo que dice Ivy o un vecino. */
 	public static MutableComponent vecino(String quien, String frase) {
+		return vecino(quien, Texto.de("&f" + frase));
+	}
+
+	static MutableComponent vecino(String quien, Component frase) {
 		boolean ivy = quien.equals("ivy");
-		return habla(Component.translatableWithFallback("calvoscraft.cara." + quien, ""), Component.empty(), Component.literal(ivy ? "Ivy" : Vecinos.nombre(quien)).withColor(ivy ? 0xE79BFF : 0xFFD76A), Texto.de("&f" + frase));
+		return habla(Component.translatableWithFallback("calvoscraft.cara." + quien, ""), Component.empty(), Component.literal(ivy ? "Ivy" : Vecinos.nombre(quien)).withColor(ivy ? 0xE79BFF : 0xFFD76A), frase);
 	}
 
 	public static MutableComponent jugador(ServerPlayer j, Component texto) {

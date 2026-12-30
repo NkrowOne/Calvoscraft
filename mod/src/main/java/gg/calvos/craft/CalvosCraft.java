@@ -24,6 +24,7 @@ import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
+import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
@@ -40,6 +41,7 @@ import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -104,6 +106,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Copias.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
+		Identifier alFinal = Identifier.fromNamespaceAndPath(ID, "nombres"); // Después de los comandos de todos los mods.
+		CommandRegistrationCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, alFinal);
+		CommandRegistrationCallback.EVENT.register(alFinal, (d, acceso, entorno) -> Nombres.registrar(d));
 		Calvomatica.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;

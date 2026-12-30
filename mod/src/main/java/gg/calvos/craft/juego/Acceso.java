@@ -198,11 +198,31 @@ public final class Acceso {
 			} else {
 				IvyChat.preguntar(j, pregunta);
 			}
+		} else if (boton.equals(Ventanas.CLAVE) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {
+			cambiar(j, t.getStringOr("actual", ""), t.getStringOr("nueva", ""), t.getStringOr("otra", ""));
 		} else if (boton.equals(Administracion.BOTON) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {
 			Administracion.pulsar(j, t);
 		} else if (boton.equals(Ventanas.ENTRAR) && !Sesion.iniciada(j) && datos instanceof CompoundTag t) {
 			entrar(j, t.getStringOr("clave", ""), t.getStringOr("otra", ""));
 		}
+	}
+
+	private static void cambiar(ServerPlayer j, String actual, String nueva, String otra) {
+		if (actual.isEmpty()) {
+			Ventanas.contrasena(j, "Escribe tu contraseña actual.");
+		} else if (nueva.length() < CLAVE_MINIMA) {
+			Ventanas.contrasena(j, "Usa al menos " + CLAVE_MINIMA + " caracteres en la nueva.");
+		} else if (nueva.length() > CLAVE_MAXIMA) {
+			Ventanas.contrasena(j, "La contraseña es demasiado larga.");
+		} else if (!nueva.equals(otra)) {
+			Ventanas.contrasena(j, NO_COINCIDEN);
+		} else {
+			Nombres.hacer(j, "account changePassword " + entrecomillada(actual) + " " + entrecomillada(nueva));
+		}
+	}
+
+	private static String entrecomillada(String clave) {
+		return '"' + clave.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
 	}
 
 	private static void entrar(ServerPlayer j, String clave, String otra) {
@@ -220,7 +240,7 @@ public final class Acceso {
 			abrir(j, NO_COINCIDEN);
 		} else {
 			ABIERTAS.put(j.getUUID(), j.level().getServer().getTickCount());
-			String c = '"' + clave.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
+			String c = entrecomillada(clave);
 			j.level().getServer().getCommands().performPrefixedCommand(j.createCommandSourceStack(), registrada ? "login " + c : "register " + c + " " + c);
 		}
 	}

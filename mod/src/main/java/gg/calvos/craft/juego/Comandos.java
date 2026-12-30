@@ -133,7 +133,12 @@ public final class Comandos {
 				.executes(c -> desdeCasa(c, (j, x) -> Baul.abrir(j)))
 				.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
 		);
-		d.register(literal("amigos").executes(c -> con(c, (j, x) -> Ventanas.amigo(j))));
+		d.register(
+			literal("amigos")
+				.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
+				.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))))
+				.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, false)))))
+		);
 		d.register(
 			literal("ampliacion").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.executes(c -> ampliacion(c.getSource()))
@@ -151,8 +156,9 @@ public final class Comandos {
 				.then(literal("ir").then(numero().executes(c -> desdeCasa(c, Comandos::irA))))
 				.then(literal("ver").then(numero().executes(c -> desdeCasa(c, Comandos::ver))))
 				.then(literal("quedarme").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))
+				.then(literal("reclamar").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))
 				.then(literal("info").executes(c -> con(c, (j, x) -> info(j))))
-				.then(literal("visitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> desdeCasa(c, Comandos::visitar))))
+				.then(literal("visitar").then(numero().executes(c -> desdeCasa(c, Comandos::ver))).then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> desdeCasa(c, Comandos::visitar))))
 				.then(
 					literal("amigo")
 						.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
@@ -220,7 +226,7 @@ public final class Comandos {
 			return;
 		}
 		ir(j, p);
-		j.sendSystemMessage(Texto.de(Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : "&fEsta parcela ya tiene dueño"), true);
+		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : "&fEsta parcela ya tiene dueño"), true);
 	}
 
 	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */
@@ -251,7 +257,7 @@ public final class Comandos {
 		Discord.ivy("🏠 **" + nombre + "** ha reclamado una parcela " + p.tamano().nombre);
 	}
 
-	private static void enviar(ServerPlayer j, CommandContext<CommandSourceStack> c) {
+	static void enviar(ServerPlayer j, CommandContext<CommandSourceStack> c) {
 		UUID id = pedido(j, c);
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
 		if (id == null || id.equals(j.getUUID())) {

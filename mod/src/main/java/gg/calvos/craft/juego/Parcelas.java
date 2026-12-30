@@ -89,6 +89,8 @@ public final class Parcelas {
 		/** Cuándo se ve el avance en pantalla, y los primeros pasos de quien llega nuevo (ver Seguimiento). */
 		public int avanceVisto;
 		public int guia;
+		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
+		public int presentaciones;
 		/** Si ha ampliado el baúl (ver Baul). */
 		public boolean baul;
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
