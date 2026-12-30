@@ -265,14 +265,14 @@
 
 <article class="capitulo con-menu" id="gastar" data-grupo="La ciudad" data-busca="comprar tienda gran calva estatua moái monumento título chat entrada arco baúl ampliar 108 donar aportar">
   <img class="foto-guia" src="/img/ayuda-gastar.webp" alt="La Gran Calva terminada: un moái de piedra con la calva y el bigote de oro, sobre un pedestal de mármol con su placa" width="1120" height="630" loading="lazy">
-  <img class="menu-guia" src="/img/ayuda-menu-monedas.webp" alt="Menú Tus monedas, con el baúl, la entrada, el título y la Gran Calva" width="550" height="700" loading="lazy">
+  <img class="menu-guia" src="/img/ayuda-menu-monedas.webp" alt="Menú Tus monedas, con el baúl, la entrada, el título y la estatua" width="550" height="700" loading="lazy">
   <h2>En qué gastar tus monedas</h2>
   <p class="entradilla">Escribe <code>/monedas</code> y elige una opción. Nada de lo que se vende ahí da ventaja en los combates.</p>
   <ul class="fichas">
     <li><b>Baúl ampliado</b><span>De 54 a 108 huecos</span><strong>2500</strong></li>
     <li><b>Entrada de tus parcelas</b><span>Seis estilos</span><strong>800 a 2500</strong></li>
     <li><b>Título</b><span>Junto a tu nombre en el chat</span><strong>500</strong></li>
-    <li><b>La Gran Calva</b><span>Una estatua entre todos</span><strong>Desde 50</strong></li>
+    <li><b>Estatua</b><span>La levantáis entre todos</span><strong>Desde 50</strong></li>
   </ul>
   <details class="mas" id="entradas">
     <summary><span><b>Entradas de parcela</b><small>Un solo pago para todas tus parcelas</small></span></summary>
@@ -296,7 +296,7 @@
   </details>
   <details class="mas" id="gran-calva">
     <summary><span><b>La Gran Calva</b><small>La estatua que levanta toda la ciudad<!--si:cuarto-->, y sus premios<!--fin:cuarto--></small></span></summary>
-    <p>Se construye en cinco fases. Cada una se completa con las monedas que aportan los jugadores, y puedes ver cómo crece en el barrio norte, junto a la plaza del Gran Cerezo. Las monedas aportadas no se devuelven<!--si:cuarto-->, pero dan premios:<!--fin:cuarto--><!--si:sin-cuarto-->. Los nombres de quienes más aportan aparecen en su placa.<!--fin:sin-cuarto--></p>
+    <p><!--si:cuarto-->Escribe <code>/monedas estatua</code> para ver cómo va y aportar. <!--fin:cuarto-->Se construye en cinco fases. Cada una se completa con las monedas que aportan los jugadores, y puedes ver cómo crece en el barrio norte, junto a la plaza del Gran Cerezo. Las monedas aportadas no se devuelven<!--si:cuarto-->, pero dan premios:<!--fin:cuarto--><!--si:sin-cuarto-->. Los nombres de quienes más aportan aparecen en su placa.<!--fin:sin-cuarto--></p>
     <!--si:cuarto--><div class="parte">
       <img src="/img/ayuda-premios.webp" alt="La Gran Calva terminada, con los nombres en su placa y la figura de un jugador con el laurel de oro" width="1120" height="630" loading="lazy">
       <ul class="ordenes texto">
@@ -306,7 +306,7 @@
         <li><b>Los tres primeros</b><span>La estatua en miniatura, para colocarla en su parcela.</span></li>
       </ul>
     </div>
-    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima obra empieza una semana después.</p><!--fin:cuarto-->
+    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima estatua empieza una semana después.</p><!--fin:cuarto-->
   </details>
 </article>
 
@@ -747,7 +747,8 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/monedas">/monedas</button><span>Cuántas monedas tienes y en qué gastarlas.</span></li>
       <li><button type="button" data-copiar="/monedas enviar ">/monedas enviar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
-      <!--si:cuarto--><li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la Gran Calva.</span></li><!--fin:cuarto-->
+      <!--si:cuarto--><li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li><!--fin:cuarto-->
+      <!--si:cuarto--><li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la estatua.</span></li><!--fin:cuarto-->
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abre la Calvomática.</span></li>
       <li><button type="button" data-copiar="/calvomatica auras">/calvomatica auras</button><span>Elige o quita tu aura.</span></li>
