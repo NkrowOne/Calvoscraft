@@ -726,9 +726,13 @@ def ruleta():
 
 # --- Las obras: entradas de las parcelas, estatuas, peanas y baúles -------------------------------------------------
 
+#: Las que siguen a la Gran Calva: sus modelos llevan delante el nombre de la obra.
+OTRAS = ("kraken", "dragon", "golem")
+
+
 def obras():
     modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
-    modelos += [("obra/pedestal", 1), ("obra/kraken_pedestal", 1), ("baul", 1)]
+    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1)]
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
@@ -757,7 +761,7 @@ def obras():
         lista.append((n, f, d))
         # Para los botones de «Mi perfil»: la clave es la de cada pieza en Coleccion.java.
         clave = m.split("/")[1] if m.startswith("entrada/") else {
-            "monumento/calva5": "calva/miniatura", "monumento/kraken5": "kraken/miniatura", "obra/pedestal": "calva/figura", "obra/kraken_pedestal": "kraken/figura"}.get(m)
+            "monumento/calva5": "calva/miniatura", "obra/pedestal": "calva/figura", **{f"monumento/{o}5": f"{o}/miniatura" for o in OTRAS}, **{f"obra/{o}_pedestal": f"{o}/figura" for o in OTRAS}}.get(m)
         if clave:
             menor, mayor = ([g(c["origin"][i] + (c["size"][i] if g is max else 0) for c in todos) for i in range(3)] for g in (min, max))
             guardar(BEDROCK / f"textures/calvoscraft/{n}.png", miniatura(forma, imagen, [(p + q) / 2 for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor)), 96))

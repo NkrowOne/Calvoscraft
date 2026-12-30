@@ -22,8 +22,11 @@
   "calvoscraft_dirt": {
    "textures": "textures/blocks/dirt"
   },
-  "calvoscraft_craneo": {
-   "textures": "textures/entity/skeleton/skeleton"
+  "calvoscraft_miniatura_dragon": {
+   "textures": "textures/blocks/miniatura/dragon"
+  },
+  "calvoscraft_miniatura_golem": {
+   "textures": "textures/blocks/miniatura/golem"
   },
   "calvoscraft_mueble_basket": {
    "textures": "textures/blocks/mueble/basket"
@@ -177,6 +180,9 @@
   },
   "calvoscraft_mueble_nada": {
    "textures": "textures/blocks/mueble/nada"
+  },
+  "calvoscraft_craneo": {
+   "textures": "textures/entity/skeleton/skeleton"
   }
  }
 }

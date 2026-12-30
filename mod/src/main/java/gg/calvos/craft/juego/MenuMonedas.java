@@ -1,7 +1,6 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.PaqueteRecursos;
-import gg.calvos.craft.juego.Caprichos.Clase;
 import gg.calvos.craft.juego.Recompensas.Premio;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,7 +27,7 @@ final class MenuMonedas extends Compras {
 	private static final int[] APORTES = {50, 200, 1000};
 
 	private enum Pantalla {
-		INICIO("Mis monedas"), BAUL("Baúl ampliado"), ENTRADA("Entrada"), TITULO("Título"), OBRA("Estatua");
+		INICIO("Mis monedas"), BAUL("Baúl ampliado"), COLECCION("Mi colección"), OBRA("Estatua"), BUSCA("Se busca");
 
 		final String nombre;
 
@@ -88,10 +87,13 @@ final class MenuMonedas extends Compras {
 		return this.pantalla == Pantalla.OBRA ? this.obra.titular() : this.pantalla.nombre;
 	}
 
-	/** Las entradas y los títulos están en «Mi colección», con todo lo demás que se luce. */
 	private void ir(Pantalla p) {
-		if (p == Pantalla.ENTRADA || p == Pantalla.TITULO) {
-			MenuColeccion.deMonedas(this.jugador, p == Pantalla.ENTRADA ? Coleccion.Apartado.ENTRADAS : Coleccion.Apartado.TITULOS);
+		if (p == Pantalla.COLECCION) {
+			this.irse(MenuColeccion::abrir);
+			return;
+		}
+		if (p == Pantalla.BUSCA) {
+			this.irse(MenuSeBusca::abrir);
 			return;
 		}
 		this.pantalla = p;
@@ -142,8 +144,11 @@ final class MenuMonedas extends Compras {
 		Parcelas.Cuenta c = Parcelas.cuenta(this.id);
 		return switch (p) {
 			case BAUL -> c.baul ? "Ampliado" : BAUL + " monedas";
-			case ENTRADA -> Clase.ENTRADA.puesto(this.id) == null ? "Clásica" : Clase.ENTRADA.puesto(this.id).nombre();
-			case TITULO -> Clase.TITULO.puesto(this.id) == null ? "Sin título" : Clase.TITULO.puesto(this.id).nombre();
+			case COLECCION -> "Títulos y entradas";
+			case BUSCA -> {
+				int n = SeBusca.buscados().size();
+				yield n == 0 ? "Sin recompensas" : n == 1 ? "Una recompensa" : n + " recompensas";
+			}
 			default -> {
 				Monumento m = Monumento.ultima();
 				yield m.titular() + punto(m);
@@ -237,12 +242,12 @@ final class MenuMonedas extends Compras {
 	protected void rellenar() {
 		switch (this.pantalla) {
 			case INICIO -> {
-				Item[] iconos = {Items.CHEST, Items.OAK_FENCE_GATE, Items.NAME_TAG, Items.GOLD_BLOCK};
-				String[] que = {"Dobla el espacio de tu baúl", "Cambia la entrada de tus parcelas", "Un título junto a tu nombre en el chat", "Aporta monedas a la obra de la ciudad"};
+				Item[] iconos = {Items.CHEST, Items.NAME_TAG, Items.GOLD_BLOCK, Items.WRITABLE_BOOK};
+				String[] que = {"Dobla el espacio de tu baúl", "Un título junto a tu nombre y otra entrada para tus parcelas", "Aporta monedas a la obra de la ciudad", "Ofrece o cobra una recompensa por ganar a alguien"};
 				for (int i = 0; i < 4; i++) {
 					Pantalla p = Pantalla.values()[i + 1];
-					var icono = icono(iconos[i], "&e" + p.nombre, "&7" + que[i], (p == Pantalla.BAUL && !Parcelas.cuenta(this.id).baul ? "&fPrecio: &e" : "&fAhora: &e") + this.estado(p));
-					this.linea(i, this.tactil ? Formularios.dibujo(icono, new String[] {"", "neon", "", "calva/miniatura"}[i]) : icono, x -> this.ir(p));
+					var icono = icono(iconos[i], "&e" + p.nombre, "&7" + que[i], (p == Pantalla.BAUL && !Parcelas.cuenta(this.id).baul ? "&fPrecio: &e" : p == Pantalla.COLECCION ? "&e" : "&fAhora: &e") + this.estado(p));
+					this.linea(i, this.tactil ? Formularios.dibujo(icono, new String[] {"", "neon", "calva/miniatura", ""}[i]) : icono, x -> this.ir(p));
 				}
 				this.boton(45, 9, 1, icono(Items.BOOK, "&aCómo conseguir monedas"), x -> this.irse(Ventanas::ganar));
 				return;

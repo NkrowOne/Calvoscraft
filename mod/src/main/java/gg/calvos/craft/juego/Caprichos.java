@@ -41,7 +41,7 @@ public final class Caprichos {
 		/** El que lleva puesto, o null. */
 		Capricho puesto(UUID id) {
 			String clave = this.clave(Parcelas.cuenta(id));
-			return Stream.concat(this.lista.stream(), this == TITULO ? Stream.concat(Monumento.titulos(), Stream.of(Marcador.MAQUINA)) : Stream.empty()).filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
+			return Stream.concat(this.lista.stream(), this == TITULO ? Stream.concat(Monumento.titulos(), Stream.of(Marcador.MAQUINA, Semana.CURRANTE)) : Stream.empty()).filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
 		}
 
 		boolean tiene(UUID id, Capricho x) {

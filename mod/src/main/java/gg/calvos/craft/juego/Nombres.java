@@ -81,7 +81,7 @@ public final class Nombres {
 		atajo(d, literal("aceptar"), "tpaccept");
 		atajo(d, literal("rechazar"), "tpdeny");
 		atajo(d, literal("mensaje").executes(c -> ejemplo(c, "/mensaje", "el nombre y tu mensaje", "/mensaje Ana ¿Construimos?")), "msg");
-		atajo(d, literal("responder").executes(c -> ejemplo(c, "/responder", "tu mensaje. Lo recibe quien te ha escrito por última vez", "/responder Voy")), "r");
+		atajo(d, literal("responder").executes(c -> ejemplo(c, "/responder", "tu mensaje. Se enviará a la última persona que te haya escrito", "/responder Voy")), "r");
 		atajo(d, literal("ignorar").executes(c -> ejemplo(c, "/ignorar", "un nombre para ocultar sus mensajes. Repítelo para volver a verlos", "/ignorar Ana")), "ignore");
 		atajo(d, literal("sentarse"), "sit");
 
@@ -116,7 +116,7 @@ public final class Nombres {
 			if (j.hasInfiniteMaterials()) {
 				hacer(j, "polymer creative");
 			} else {
-				j.sendSystemMessage(Texto.aviso("&fLos muebles se eligen en el modo creativo de tu parcela. En supervivencia, cómpralos en &e/mercado&f."));
+				j.sendSystemMessage(Texto.aviso("&fElige tus muebles en el modo creativo de tu parcela. En supervivencia, cómpralos en &e/mercado&f."));
 			}
 		})));
 		d.register(

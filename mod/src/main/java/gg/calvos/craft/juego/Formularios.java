@@ -62,6 +62,11 @@ public final class Formularios {
 
 	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
 	record Boton(String texto, String imagen, Runnable accion) {
+		Boton {
+			if (imagen == null && sinColor(texto).equals("Volver")) {
+				imagen = IMAGENES.get("arrow");
+			}
+		}
 	}
 
 	public static volatile Emisor emisor;
@@ -315,9 +320,10 @@ public final class Formularios {
 		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i)), imagen != null ? imagen : imagen(i), accion);
 	}
 
-	/** Lo que en Java es un objeto que solo se mira. */
+	/** Lo que en Java es un objeto que solo se mira. Si su nombre no tiene color, va en amarillo para que se distinga de la explicación. */
 	static String parrafo(ServerPlayer j, ItemStack i) {
-		StringBuilder s = new StringBuilder(texto(j, nombre(i)));
+		String titulo = texto(j, nombre(i));
+		StringBuilder s = new StringBuilder(notas(i).isEmpty() || !titulo.replace("§r", "").equals(sinColor(titulo)) ? titulo : "§e" + sinColor(titulo));
 		if (i.getCount() > 1) {
 			s.append(" ×").append(i.getCount());
 		}

@@ -92,7 +92,7 @@ public final class Globo {
 		return aviso(nivel, texto, tamano, j -> true);
 	}
 
-	static Globo aviso(ServerLevel nivel, String texto, float tamano, Predicate<ServerPlayer> ve) {
+	public static Globo aviso(ServerLevel nivel, String texto, float tamano, Predicate<ServerPlayer> ve) {
 		return new Globo(nivel, List.of(texto.split("\n")), Texto.de(texto), Texto.de(Bedrock.tactil(texto)), tamano, 0, false, ve, true);
 	}
 

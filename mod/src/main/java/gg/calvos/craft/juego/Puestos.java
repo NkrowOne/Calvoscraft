@@ -87,7 +87,7 @@ final class Puestos {
 			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
 		long mias = Parcelas.ventas().stream().filter(v -> v.dueno.equals(j.getUUID())).count();
-		return mias >= A_LA_VEZ ? "Límite: " + A_LA_VEZ + " artículos a la vez." : null;
+		return mias >= A_LA_VEZ ? "Ya tienes " + A_LA_VEZ + " artículos a la venta." : null;
 	}
 
 	static void pedirPrecio(ServerPlayer j, int hueco) {
@@ -161,6 +161,10 @@ final class Puestos {
 		if (falta > 0) {
 			return "Te faltan " + falta + " monedas.";
 		}
+		String impide = Traspasos.impide(j.getUUID(), v.precio);
+		if (impide != null) {
+			return impide;
+		}
 		if (Mercado.lleno(j)) {
 			return "Tu inventario está lleno.";
 		}
@@ -171,6 +175,8 @@ final class Puestos {
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(v.dueno);
 		Parcelas.anotar("Comisión entre jugadores", cobra - v.precio);
 		Parcelas.pagar(j.getUUID(), v.precio, null);
+		Traspasos.sale(j.getUUID(), v.precio);
+		Traspasos.entra(v.dueno, cobra);
 		Parcelas.cambiar(v.dueno, c -> {
 			c.monedas += cobra;
 			c.ventas += otro == null ? cobra : 0;

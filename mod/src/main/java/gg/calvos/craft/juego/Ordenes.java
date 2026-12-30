@@ -43,7 +43,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "misiones", "calvomatica", "clasificacion", "juegos",
+			"perfil", "pagar", "mercado", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contrasena", "sentarse", "recetas", "audioplayer"
 		}) {
@@ -68,15 +68,17 @@ public final class Ordenes {
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
 		costumbre("pagar", "enviar", "pay");
-		costumbre("misiones", "mision", "encargos", "vecinos", "quest", "quests");
+		costumbre("misiones", "mision", "vecinos", "quest", "quests");
 		costumbre("perfil", "miperfil", "profile");
 		costumbre("perfil coleccion", "coleccion", "premios", "cosmeticos");
 		costumbre("perfil progresos", "progreso", "progresos", "logros", "stats");
+		costumbre("perfil encargos", "encargo", "encargos", "semanal", "weekly");
 		costumbre("perfil titulos", "titulo", "titulos");
 		costumbre("perfil gorros", "gorro", "gorros", "sombreros");
 		costumbre("perfil auras", "aura", "auras");
 		costumbre("perfil entradas", "entrada", "entradas");
 		costumbre("clasificacion", "ranking", "top");
+		costumbre("sebusca", "recompensa", "recompensas", "buscados", "cartel", "carteles", "bounty", "bounties", "wanted");
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");
