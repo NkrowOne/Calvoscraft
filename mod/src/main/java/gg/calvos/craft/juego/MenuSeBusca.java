@@ -54,8 +54,8 @@ final class MenuSeBusca extends Compras {
 	protected String saludo() {
 		return switch (this.pantalla) {
 			case CARTELES -> SeBusca.buscados().isEmpty() ? "Ahora mismo no se busca a nadie." : "Gana el combate y cobra la recompensa.";
-			case ELEGIR -> this.conectados().isEmpty() ? "No hay nadie más con " + Economia.HORAS + " horas de juego activo." : "Elige a quién se busca.";
-			case PAGAR -> "Si nadie la cobra en " + SeBusca.DIAS + " días, la recuperas.";
+			case ELEGIR -> this.conectados().isEmpty() ? "Ahora mismo no hay nadie disponible." : "Elige a quién se busca.";
+			case PAGAR -> "Elige cuánto ofreces.";
 		};
 	}
 
@@ -89,7 +89,7 @@ final class MenuSeBusca extends Compras {
 			return new Orden("aceptar", "Ofrecer recompensa", Items.EMERALD, () -> this.ir(Pantalla.ELEGIR, null));
 		}
 		if (this.pantalla == Pantalla.ELEGIR) {
-			return this.nada(this.conectados().isEmpty() ? "Nadie disponible" : "Haz clic en alguien");
+			return this.nada(this.conectados().isEmpty() ? "Vuelve más tarde" : "Haz clic en alguien");
 		}
 		int n = this.importe;
 		String nombre = Parcelas.nombre(this.quien), impide = SeBusca.impide(this.jugador, this.quien, n);
@@ -177,7 +177,7 @@ final class MenuSeBusca extends Compras {
 
 	private ItemStack buscado(UUID id) {
 		int paga = SeBusca.cobra(SeBusca.pagado(id));
-		return this.cabeza(id, "&e" + Parcelas.nombre(id), paga == 0 ? "&7Nadie paga todavía por su derrota" : "&fRecompensa: &e" + paga + " monedas", "&7Solo cuentan los combates de fuera de la muralla");
+		return this.cabeza(id, "&e" + Parcelas.nombre(id), paga == 0 ? "&7Nadie paga todavía por su derrota" : "&fRecompensa: &e" + paga + " monedas", "&7Gánale un combate fuera de la ciudad");
 	}
 
 	/** Un cartel entero es un botón, y dentro va la cabeza, en grande. */
@@ -225,7 +225,7 @@ final class MenuSeBusca extends Compras {
 					boolean este = n == this.importe;
 					this.boton(
 						this.dibujado ? 21 + 9 * i : 29 + 2 * i, this.dibujado ? 6 : 1, 1,
-						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + "Pagar " + n + " monedas", "&7Quien gane cobra &e" + SeBusca.cobra(n), "&7El resto se queda en la ciudad"),
+						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + "Pagar " + n + " monedas", "&7Quien gane cobra &e" + SeBusca.cobra(n)),
 						q -> {
 							this.importe = n;
 							this.seguro = false;

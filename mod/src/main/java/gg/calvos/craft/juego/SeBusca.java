@@ -59,7 +59,7 @@ public final class SeBusca {
 			return "No puedes ofrecer una recompensa por ti.";
 		}
 		if (!Economia.veterano(j)) {
-			return "Podrás ofrecer recompensas tras " + Economia.HORAS + " horas de juego activo.";
+			return "Podrás ofrecer recompensas tras " + Economia.HORAS + " horas de juego.";
 		}
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (Parcelas.cuenta(id).cartel == null) {
@@ -67,12 +67,12 @@ public final class SeBusca {
 				return Parcelas.nombre(id) + " no está en el servidor ahora mismo.";
 			}
 			if (!Economia.veterano(otro)) {
-				return Parcelas.nombre(id) + " acaba de llegar: lleva menos de " + Economia.HORAS + " horas de juego activo.";
+				return Parcelas.nombre(id) + " acaba de llegar al servidor. Elige a otra persona.";
 			}
 		}
 		int cabe = TOPE - pagado(id), hoy = Comandos.ENVIAR_AL_DIA - Parcelas.enviadoHoy(j.getUUID());
-		return n > cabe ? cabe < MINIMO ? "Ya no se puede ofrecer más por " + Parcelas.nombre(id) + "." : "Por " + Parcelas.nombre(id) + " solo se pueden añadir " + cabe + " monedas."
-			: n > hoy ? hoy <= 0 ? "Hoy ya has pagado todo lo que se puede en un día." : "Hoy solo puedes pagar " + hoy + " monedas más."
+		return n > cabe ? cabe < MINIMO ? "La recompensa por " + Parcelas.nombre(id) + " ya no puede subir más." : "Puedes añadir hasta " + cabe + " monedas."
+			: n > hoy ? hoy <= 0 ? "Hoy ya no puedes ofrecer más." : "Hoy puedes ofrecer hasta " + hoy + " monedas más."
 			: n > Parcelas.cuenta(j.getUUID()).monedas ? "Te faltan " + (n - Parcelas.cuenta(j.getUUID()).monedas) + " monedas." : Traspasos.impide(j.getUUID(), n);
 	}
 
@@ -114,7 +114,7 @@ public final class SeBusca {
 			}
 		}
 		if (pagadas == 0) {
-			j.sendSystemMessage(Texto.aviso(cabe < cobra(MINIMO) ? "&fHoy ya has cobrado todo lo que se puede en un día: su recompensa sigue en pie." : "&fLa recompensa que has pagado tú solo la puede cobrar otra persona."));
+			j.sendSystemMessage(Texto.aviso(cabe < cobra(MINIMO) ? "&fHoy ya no puedes cobrar más recompensas." : "&fNo puedes cobrar una recompensa que has ofrecido tú."));
 			return;
 		}
 		int cobra = cobra(pagadas), comision = pagadas - cobra;

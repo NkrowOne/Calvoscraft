@@ -173,7 +173,7 @@ final class MenuPerfil extends Botonera {
 		if (cobrado && semana == Semana.TAREAS - 1) {
 			detalle = "Te queda uno de esta semana";
 		}
-		return new Renglon("Encargos", Items.TARGET, detalle, de(van, todos), van, todos, hoy.aviso, "El de hoy y los tres de la semana, con lo que pagan", q -> this.ver(Vista.ENCARGOS, null));
+		return new Renglon("Encargos", Items.TARGET, detalle, de(van, todos), van, todos, hoy.aviso, "El de hoy y los de esta semana", q -> this.ver(Vista.ENCARGOS, null));
 	}
 
 	private List<Renglon> deEncargos() {
@@ -200,8 +200,8 @@ final class MenuPerfil extends Botonera {
 		boolean hecha = Semana.hecha(id, i);
 		return new Renglon(
 			e.que(), t.icono(), hecha ? "Cobrada: " + Semana.PAGA + " monedas" : t.pista(), de(van, e.cuanto()) + e.unidad(), van, e.cuanto(), false,
-			hecha ? "El lunes habrá otra" : "Paga " + Semana.PAGA + " monedas en cuanto se termina",
-			!hecha && t.ir() != null ? q -> this.irse(t.ir()) : q -> this.contestar(hecha ? "Esta tarea ya está cobrada. El lunes habrá otra." : t.pista() + ". Paga " + Semana.PAGA + " monedas al terminar.")
+			hecha ? "El lunes habrá otra" : "Paga " + Semana.PAGA + " monedas",
+			!hecha && t.ir() != null ? q -> this.irse(t.ir()) : q -> this.contestar(hecha ? "Esta tarea ya está cobrada. El lunes habrá otra." : t.pista() + ". Paga " + Semana.PAGA + " monedas.")
 		);
 	}
 

@@ -84,10 +84,10 @@ final class Puestos {
 	/** Por qué no puede poner nada más a la venta, o null. */
 	static String pega(ServerPlayer j) {
 		if (!Economia.veterano(j)) {
-			return "Disponible tras " + Economia.HORAS + " horas de juego activo.";
+			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
 		long mias = Parcelas.ventas().stream().filter(v -> v.dueno.equals(j.getUUID())).count();
-		return mias >= A_LA_VEZ ? "Límite: " + A_LA_VEZ + " artículos a la vez." : null;
+		return mias >= A_LA_VEZ ? "Ya tienes " + A_LA_VEZ + " artículos a la venta." : null;
 	}
 
 	static void pedirPrecio(ServerPlayer j, int hueco) {
@@ -155,7 +155,7 @@ final class Puestos {
 	static String comprar(ServerPlayer j, Venta v) {
 		// Igual que al enviar monedas: si no, bastaría con cuentas nuevas que «compren» tierra a precio de oro.
 		if (!Economia.veterano(j)) {
-			return "Disponible tras " + Economia.HORAS + " horas de juego activo.";
+			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
 		int falta = v.precio - Parcelas.cuenta(j.getUUID()).monedas;
 		if (falta > 0) {

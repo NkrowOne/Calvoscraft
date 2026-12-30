@@ -157,7 +157,7 @@ final class Coleccion {
 		Capricho x = Semana.CURRANTE;
 		boolean suyo = Clase.TITULO.tiene(id, x), puesto = suyo && x.equals(Clase.TITULO.puesto(id));
 		return new Pieza(
-			"titulo/" + x.clave(), x.nombre(), x.color(), "&a", Items.NAME_TAG, "Para quien completa cuatro encargos de la semana, seguidos o no.",
+			"titulo/" + x.clave(), x.nombre(), x.color(), "&a", Items.NAME_TAG, "Completa cuatro encargos de la semana.",
 			puesto ? "En uso" : suyo ? "Conseguido" : Parcelas.cuenta(id).semanas + " de " + Semana.PARA_TITULO + " semanas", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA,
 			suyo ? alternar(Clase.TITULO, x, puesto) : Accion.ir("Ver el encargo", MenuPerfil::encargos)
 		);

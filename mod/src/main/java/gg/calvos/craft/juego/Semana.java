@@ -95,9 +95,9 @@ public final class Semana {
 			tarea("Derrota a 10 ahogados", 10, "", "Salen de noche en ríos y mares", Items.TRIDENT, Encargos.matados(EntityTypes.DROWNED))
 		)),
 		new Plan("nuria", "Casco, pico y para abajo. Y si oyes sisear algo, corre, hostia.", List.of(
-			new Tarea(Encargo.picar("Extrae 96 de carbón", 96, b -> b == Blocks.COAL_ORE || b == Blocks.DEEPSLATE_COAL_ORE), "Cuentan las menas", Items.COAL),
-			new Tarea(Encargo.picar("Extrae 64 de hierro", 64, Encargos.de(BlockTags.IRON_ORES)), "Cuentan las menas", Items.RAW_IRON),
-			new Tarea(Encargo.picar("Extrae 8 de diamante", 8, b -> b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE), "Cuentan las menas", Items.DIAMOND)
+			new Tarea(Encargo.picar("Extrae 96 de carbón", 96, b -> b == Blocks.COAL_ORE || b == Blocks.DEEPSLATE_COAL_ORE), "En cuevas y montañas", Items.COAL),
+			new Tarea(Encargo.picar("Extrae 64 de hierro", 64, Encargos.de(BlockTags.IRON_ORES)), "Con pico de piedra o mejor", Items.RAW_IRON),
+			new Tarea(Encargo.picar("Extrae 8 de diamante", 8, b -> b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE), "En lo más hondo del mundo", Items.DIAMOND)
 		)),
 		new Plan("candela", "La masa pide manos calientes y ninguna prisa. Como yo.", List.of(
 			new Tarea(Encargo.cosechar("Cosecha trigo", 160, Blocks.WHEAT), "160 plantas ya crecidas", Items.WHEAT),
@@ -110,7 +110,7 @@ public final class Semana {
 			aqui("Completa 2 misiones", 2, "", "De los vecinos, en /misiones", Items.WRITABLE_BOOK, "misiones", MenuMisiones::libreta)
 		)),
 		new Plan("iker", "Mañana te dolerá hasta el DNI. Eso es entrenar, hostias.", List.of(
-			tarea("Recorre 12 km a pie", 12000, " m", "Andar y correr cuentan igual", Items.LEATHER_BOOTS, j -> Encargos.metros(j, Stats.WALK_ONE_CM) + Encargos.metros(j, Stats.SPRINT_ONE_CM)),
+			tarea("Recorre 12 km a pie", 12000, " m", "Andando o corriendo", Items.LEATHER_BOOTS, j -> Encargos.metros(j, Stats.WALK_ONE_CM) + Encargos.metros(j, Stats.SPRINT_ONE_CM)),
 			tarea("Da 600 saltos", 600, "", "En cualquier lugar", Items.RABBIT_FOOT, Encargos.propia(Stats.JUMP)),
 			tarea("Nada 500 metros", 500, " m", "En la superficie o buceando", Items.HEART_OF_THE_SEA, j -> Encargos.metros(j, Stats.SWIM_ONE_CM) + Encargos.metros(j, Stats.WALK_ON_WATER_ONE_CM) + Encargos.metros(j, Stats.WALK_UNDER_WATER_ONE_CM))
 		)),
@@ -120,7 +120,7 @@ public final class Semana {
 			tarea("Derrota a 5 enderman", 5, "", "Se enfadan si los miras", Items.ENDER_PEARL, Encargos.matados(EntityTypes.ENDERMAN))
 		)),
 		new Plan("anselmo", "Tú tala y planta, cojones. Yo hago lo difícil, que es mirar.", List.of(
-			new Tarea(Encargo.picar("Tala 160 troncos", 160, Encargos.de(BlockTags.LOGS)), "No valen los que pones tú", Items.IRON_AXE),
+			new Tarea(Encargo.picar("Tala 160 troncos", 160, Encargos.de(BlockTags.LOGS)), "En cualquier bosque", Items.IRON_AXE),
 			new Tarea(Encargo.plantar("Planta 40 árboles", 40), "De cualquier tipo", Items.OAK_SAPLING),
 			tarea("Fabrica 8 cofres", 8, "", "Ocho tablas por cofre", Items.CHEST, fabricado(Items.CHEST))
 		)),
@@ -132,7 +132,7 @@ public final class Semana {
 		new Plan("berto", "Los creepers no hablan. Alguien les paga, y vamos a saber quién.", List.of(
 			tarea("Derrota a 15 creepers", 15, "", "Antes de que exploten", Items.GUNPOWDER, Encargos.matados(EntityTypes.CREEPER)),
 			tarea("Derrota a 3 brujas", 3, "", "Salen de noche y en pantanos", Items.POTION, Encargos.matados(EntityTypes.WITCH)),
-			new Tarea(Encargo.picar("Extrae 48 de redstone", 48, b -> b == Blocks.REDSTONE_ORE || b == Blocks.DEEPSLATE_REDSTONE_ORE), "Cuentan las menas", Items.REDSTONE)
+			new Tarea(Encargo.picar("Extrae 48 de redstone", 48, b -> b == Blocks.REDSTONE_ORE || b == Blocks.DEEPSLATE_REDSTONE_ORE), "Con pico de hierro, muy abajo", Items.REDSTONE)
 		)),
 		new Plan("pura", "Necesito hilo, corazón. Las arañas lo sueltan a hostias.", List.of(
 			tarea("Derrota a 25 arañas", 25, "", "También las de las minas", Items.SPIDER_EYE, j -> Encargos.matados(EntityTypes.SPIDER).applyAsInt(j) + Encargos.matados(EntityTypes.CAVE_SPIDER).applyAsInt(j)),
