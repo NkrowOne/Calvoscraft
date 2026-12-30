@@ -134,7 +134,7 @@ D = 5 * T
 v("calva", [k(0, en(4.6, 1.5, 1.1), None, 62, en(0, 1.55, -0.45)), k(0.5358, en(4.4, 1.35, 0.6), None, 62, en(0, 1.65, -0.5)), k(1.15, en(4.6, 0.95, 0.2), None, 66, en(0, 1.9, -0.35)), k(D + COLA, en(4.3, 1.1, -0.9), None, 62, en(0, 1.35, -0.35))])
 # ================================================================ Acto 7: también más al sur
 D = 3 * T
-CX, CZ = 0.6, 62.6  # centro del corro, en el paseo del sur: Ivy delante; los demás, detrás, en dos filas
+CX, CZ = 0.6, 64.0  # centro del corro, en el paseo del sur: Ivy delante; los demás, detrás, en dos filas
 d = v("grupo", [k(0, (0.2, 107, -26), (180, 2), 100), k(0.3, (0.25, 101, 6), (180, 2), 94), k(0.75, (0.3, 86, 53), (180, 1.5), 82), ve(1.1, (0.5, 78.6, 71.2), (0.25, 102, -55.5), (0.5, 0.385), 74), ve(D + COLA, (0.5, 78.1, 72.3), (0.25, 102, -55.5), (0.5, 0.37), 71)],
       mallas=[malla("fiesta", (CX, 75, CZ + 2.4))])
 d["sucesos"] = d["sucesos"] + CALLA
