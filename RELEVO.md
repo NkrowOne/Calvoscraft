@@ -158,7 +158,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
   - **La de grupo** se apunta en `Juegos.java` (partidas de tres o más, victorias contra otras personas y Rey Creeper con dos personas más), `Asalto.java` y `Carga.java` (cuenta para quien esté a menos de 48 bloques del globo cuando se abre).
   - **La del servidor** suma lo que hace cada jugador. La cantidad es por jugador activo (quienes han recogido el regalo en los últimos siete días, tres como mínimo) y se fija el lunes. La cobra quien haya aportado algo, también si no está conectado: lo lee al volver.
 - **Se busca** (`/sebusca`, `SeBusca.java`): cualquiera ofrece monedas a quien derrote a un jugador fuera de la ciudad. De 50 a 1000 por persona, con los mismos límites que `/pagar` y tres horas de juego activo para quien paga y para quien es buscado. Quien gana el combate cobra el 90 %; el 10 % desaparece. Nadie cobra lo que ha puesto él mismo, y lo que no se cobra en siete días se devuelve.
-- Candela paga hasta 300 monedas al día por jugador (`TOPE`) y un lote de cada pedido. Sus pedidos deben costar trabajo: nada que dé una granja automática, salvo el cultivo, que paga 10 monedas por pila.
+- Candela paga hasta 1000 monedas al día por jugador (`TOPE`) y se queda un solo lote de cada pedido. Cada día pide entre 14 y 16 cosas, que suman unas 1140 monedas de media: hay que hacerlas casi todas para llegar al máximo. Los pedidos sencillos no salen todos los días. Lo que da una granja automática paga poco (unas 80 monedas al día como mucho entre cultivos y sencillos). Al añadir un pedido: que no esté en otra lista, que no cueste menos en la armería ni en el propio mercado y que no se fabrique con algo que se venda más barato.
 - Entre jugadores: 5 cosas a la vez cada uno, 14 días a la vista y luego solo las ve su dueño para recogerlas. El 10 % del precio desaparece. Vender y comprar pide 3 horas de juego activo.
 - Lo que cuesta 200 o más pide un segundo clic.
 - El vuelo de pago ya no existe: es parte del modo creativo. A quien le quedaba tiempo se le devuelven 300 monedas por hora.
@@ -184,7 +184,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - `/monedas semana [hace]` (administradores): monedas creadas y gastadas por motivos, hasta 12 semanas. Sirve para ver si sobran monedas.
 
 **Misiones**
-- Una a la vez y tres capítulos al día. Si un vecino no puede ofrecer su misión, al hacer clic se dice por qué (`Misiones.explicar`). Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
+- Una a la vez y cuatro capítulos al día. Si un vecino no puede ofrecer su misión, al hacer clic se dice por qué (`Misiones.explicar`). Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
 - Dejar una misión no tiene coste. El capítulo se repite desde el principio.
 - Las tareas con tiempo empiezan al hablar con el vecino. Se repiten sin límite, y los viajes rápidos no cuentan.
 - Los primeros pasos no se enseñan a quien ya jugaba antes.
