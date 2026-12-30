@@ -113,7 +113,7 @@ public final class MenuInmobiliaria extends Compras {
 				: "Véndela a otro jugador por monedas.";
 		}
 		if (this.eligiendo) {
-			return "Elige una zona de la ciudad.";
+			return "Elige el barrio de la parcela.";
 		}
 		return this.pestana == Pestana.MIAS ? "Elige una parcela para venderla." : "Compra parcelas a otros jugadores.";
 	}
@@ -144,6 +144,9 @@ public final class MenuInmobiliaria extends Compras {
 
 	private Orden orden() {
 		Plano.Parcela p = this.elegida;
+		if (this.eligiendo) {
+			return new Orden("aceptar", "Ver todos los barrios", Items.COMPASS, () -> this.elegirZona(null));
+		}
 		if (p == null) {
 			return new Orden("aceptar", "Ver parcelas libres", Items.GRASS_BLOCK, () -> this.irse(Ventanas::libres));
 		}
@@ -224,16 +227,20 @@ public final class MenuInmobiliaria extends Compras {
 	}
 
 	private void lista(MutableComponent t) {
+		if (this.eligiendo) {
+			t.append(LAMINA.pieza(arte("zonas")));
+			if (this.zona != null) {
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("marcos").get(this.zona.clave).getAsString()));
+			}
+			for (Zona z : Zona.values()) {
+				String n = this.cuantas(z);
+				t.append(LAMINA.escribir("inmo_cuantas" + z.ordinal(), 6.6, 159 - LAMINA.ancho(n, 6.6), n, this.enVenta(z).isEmpty() ? SUAVE : CLARO));
+			}
+			return;
+		}
 		t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(this.pestana.ordinal()).getAsString()));
 		if (this.pestana != Pestana.MIAS) {
 			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("filtros").get(clave(this.zona)).getAsString()));
-		}
-		if (this.eligiendo) {
-			t.append(LAMINA.pieza(arte("zonas"))).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("marcos").get(clave(this.zona)).getAsString()));
-			for (Sitio s : Sitio.values()) {
-				t.append(LAMINA.centrar("inmo_cuantas" + s.fila, 5.4, s.x() + 26.5, this.enVenta(s.zona).size() + " en venta", CLARO));
-			}
-			return;
 		}
 		List<Plano.Parcela> l = this.visibles();
 		if (l.isEmpty()) {
@@ -316,39 +323,26 @@ public final class MenuInmobiliaria extends Compras {
 		return z == null ? "todas" : z.clave;
 	}
 
-	/** Dónde está el botón de cada zona: como en el plano, con el norte arriba. */
-	private enum Sitio {
-		TODAS(null, 1, 1), NORTE(Zona.NORTE, 0, 1), SUR(Zona.SUR, 2, 1), ESTE(Zona.ESTE, 1, 2), OESTE(Zona.OESTE, 1, 0);
+	private String cuantas(Zona z) {
+		int n = this.enVenta(z).size();
+		return n == 0 ? "Ninguna" : n + " en venta";
+	}
 
-		private final Zona zona;
-		private final int fila, columna;
-
-		Sitio(Zona zona, int fila, int columna) {
-			this.zona = zona;
-			this.fila = fila;
-			this.columna = columna;
-		}
-
-		private double x() {
-			return 5 + 56.5 * this.columna;
-		}
+	private void elegirZona(Zona z) {
+		this.zona = z;
+		this.hoja = 0;
+		this.ir(this.pestana, null);
 	}
 
 	private void zonas() {
-		for (Sitio s : Sitio.values()) {
-			Zona z = s.zona;
-			this.boton(
-				18 + 9 * s.fila + 3 * s.columna, 3, 1, icono(z == null ? Items.COMPASS : z.icono, z == null ? "&fTodas las zonas" : z.color + z.nombre, "&7" + this.enVenta(z).size() + " en venta"), q -> {
-					this.zona = z;
-					this.hoja = 0;
-					this.ir(this.pestana, null);
-				}, s.x(), 54.6 + 18 * s.fila, 53, 16
-			);
+		for (Zona z : Zona.values()) {
+			int n = z.ordinal();
+			this.boton((this.dibujado ? 9 : 0) + 9 * n + 3, 6, 1, icono(z.icono, z.color + z.nombre, "&7" + this.cuantas(z)), q -> this.elegirZona(z), 62, 34.5 + 18 * n, 109, 16);
 		}
 	}
 
 	private void listar() {
-		if (this.eligiendo && this.tactil) {
+		if (this.eligiendo) {
 			this.zonas();
 			return;
 		}
@@ -360,13 +354,9 @@ public final class MenuInmobiliaria extends Compras {
 		}
 		if (this.pestana != Pestana.MIAS) {
 			this.boton((this.dibujado ? 9 : 0) + 7, 2, 1, icono(this.zona == null ? Items.COMPASS : this.zona.icono, "&fZona: " + (this.zona == null ? "todas" : this.zona.color + this.zona.nombre)), q -> {
-				this.eligiendo = !this.eligiendo;
+				this.eligiendo = true;
 				this.contestar(this.saludo());
 			}, 134.4, 36, 36.6, 15.4);
-		}
-		if (this.eligiendo) {
-			this.zonas();
-			return;
 		}
 		List<Plano.Parcela> l = this.visibles();
 		if (l.isEmpty() && !this.dibujado) {
