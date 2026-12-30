@@ -13,6 +13,7 @@ import net.minecraft.server.dialog.CommonButtonData;
 import net.minecraft.server.dialog.CommonDialogData;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.MultiActionDialog;
+import net.minecraft.server.dialog.NoticeDialog;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.PlainMessage;
@@ -48,9 +49,8 @@ final class VentanaCalvomatica {
 			Formularios.ventana(j, Texto.de(titulo), true, cuerpo, List.of(), botones, salida);
 			return;
 		}
-		j.openDialog(Holder.direct(new MultiActionDialog(
-			new CommonDialogData(Texto.de(titulo), Optional.empty(), true, false, DialogAction.CLOSE, cuerpo, List.of()), botones, Optional.ofNullable(salida), columnas
-		)));
+		CommonDialogData datos = new CommonDialogData(Texto.de(titulo), Optional.empty(), true, false, DialogAction.CLOSE, cuerpo, List.of());
+		j.openDialog(Holder.direct(botones.isEmpty() ? new NoticeDialog(datos, salida) : new MultiActionDialog(datos, botones, Optional.of(salida), columnas)));
 	}
 
 	private static ActionButton volver() {
@@ -108,7 +108,7 @@ final class VentanaCalvomatica {
 				r.color + "&l" + r.nivel + " &7(" + r.nombre + ") &f" + r.peso + " % &7· " + cada + " % cada uno\n" + l.stream().map(p -> r.color + p.nombre()).collect(Collectors.joining("&8, "))
 			)));
 		}
-		mostrar(j, "&6&lPremios", cuerpo, List.of(boton("&e&l? &fCómo funciona", null, 120, "/calvomatica ayuda"), volver()), null, 2); // En una fila: en dos, la de abajo no cabe.
+		mostrar(j, "&6&lPremios", cuerpo, List.of(), volver(), 1); // Solo «Volver», que no se desplaza con la lista.
 	}
 
 	static void auras(ServerPlayer j) {
