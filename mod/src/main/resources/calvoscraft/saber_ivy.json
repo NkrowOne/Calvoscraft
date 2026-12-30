@@ -196,23 +196,23 @@
 
 {"id": "casa_cuantas", "tema": "cuántos lugares puedes guardar",
  "preguntas": ["cuántos tp puedo crear", "cuántos puntos tipo sethome puedo tener", "cuántos home puedo poner", "límite de casas guardadas", "cuántos puntos puedo guardar", "número máximo de sethome", "cuántos lugares puedo guardar", "cuántas casas puedo tener"],
- "respuesta": "Puedes guardar tres lugares. Ve a cada uno y escribe /casa guardar con un nombre, por ejemplo /casa guardar mina. Con /casa lista los ves todos, y con /casa borrar mina dejas sitio para otro."},
+ "respuesta": "Puedes guardar tres lugares. Ve a cada uno y escribe \"/casa guardar\" con un nombre, por ejemplo \"/casa guardar mina\". Con \"/casa lista\" los ves todos, y con \"/casa borrar mina\" dejas sitio para otro."},
 
 {"id": "casa_guardar", "tema": "guardar un lugar para volver a él",
  "preguntas": ["sethome", "crear un home", "guardar mi home", "cómo hago un sethome", "cómo guardo mi casa", "cómo creo un punto de tp", "cómo pongo un home", "guardar un lugar para volver", "cómo creo un warp", "hacer un tp a mi base", "cómo guardo mi base", "guardar un sitio para volver después", "poner un tp en mi casa", "hay sethome", "guardar la posición de mi base", "cómo pongo mi casa", "crearcasa", "casa crear", "crear casa", "casa nueva", "añadir una casa"],
- "respuesta": "Ve al lugar y escribe /casa guardar. Para volver, escribe /casa. Puedes tener tres si les pones nombre: /casa guardar mina y, después, /casa mina. Se guardan en tu parcela o fuera de la ciudad."},
+ "respuesta": "Ve al lugar y escribe \"/casa guardar\". Para volver, escribe \"/casa\". Puedes tener tres si les pones nombre: \"/casa guardar mina\" y, después, \"/casa mina\". Se guardan en tu parcela o fuera de la ciudad."},
 
 {"id": "casa_volver", "tema": "volver a un lugar guardado",
  "preguntas": ["cómo vuelvo a mi casa", "cómo voy a mi home", "ir a mi home", "no me funciona el home", "volver a mi base", "cómo voy a mi casa", "tp a mi casa", "volver al punto guardado", "ir a mi base con un comando"],
- "respuesta": "Escribe /casa y volverás al lugar que guardaste. Si le pusiste nombre, añádelo: /casa mina. ¿No recuerdas cuáles tienes? Escribe /casa lista."},
+ "respuesta": "Escribe \"/casa\" y volverás al lugar que guardaste. Si le pusiste nombre, añádelo: \"/casa mina\". ¿No recuerdas cuáles tienes? Escribe \"/casa lista\"."},
 
 {"id": "casa_borrar", "tema": "borrar un lugar guardado",
  "preguntas": ["borrar mi home", "cómo borro un home", "eliminar un sethome", "quitar una casa guardada", "borrar un punto de tp", "cambiar de sitio un home", "quitar un punto guardado", "borrarcasa", "delhome", "eliminar casa"],
- "respuesta": "Escribe /casa borrar y su nombre, por ejemplo /casa borrar mina. Si no lo recuerdas, míralo en /casa lista. Después puedes guardar otro lugar con /casa guardar."},
+ "respuesta": "Escribe \"/casa borrar\" y su nombre, por ejemplo \"/casa borrar mina\". Si no lo recuerdas, míralo en \"/casa lista\". Después puedes guardar otro lugar con \"/casa guardar\"."},
 
 {"id": "viajes", "tema": "los comandos para viajar",
  "preguntas": ["qué tp hay", "qué comandos de tp hay", "cómo me teletransporto", "cómo hago tp", "comandos para viajar", "cómo viajo rápido", "se puede hacer tp"],
- "respuesta": "Tienes /ciudad para ir a la plaza, /parcela para ir a la tuya, /salvaje para explorar, /casa para volver a un lugar guardado e /ir para reunirte con alguien."},
+ "respuesta": "Tienes \"/ciudad\" para ir a la plaza, \"/parcela\" para ir a la tuya, \"/salvaje\" para explorar, \"/casa\" para volver a un lugar guardado e \"/ir\" para reunirte con alguien."},
 
 {"id": "viaje_cancelado", "tema": "por qué se cancela un viaje",
  "preguntas": ["por qué se cancela el viaje", "no me deja hacer tp", "no funciona el tp", "se cancela el tp", "cuánto tarda el tp", "tp en combate"],
@@ -255,7 +255,7 @@
 {"id": "teclas_mods", "tema": "las teclas del modpack",
  "preguntas": ["qué teclas hay", "teclas del launcher", "teclas de los mods", "lista de teclas", "para qué sirve cada tecla", "qué atajos hay", "teclas del modpack"],
  "respuesta": "Con CalvosCraft Launcher: X para hablar, V para la voz, N para silenciarte, M para el mapa, H para marcar un lugar, B para los gestos, C para tu perfil, K para los shaders y R sobre un objeto para ver su receta.",
- "bedrock": "Esas teclas son de los mods de Java. En Bedrock tienes casi todo con comandos: /perfil, /gestos, /recetas y /musica. Escribe /ayuda para verlo en un menú."},
+ "bedrock": "Esas teclas son de los mods de Java. En Bedrock tienes casi todo con comandos: \"/perfil\", \"/gestos\", \"/recetas\" y \"/musica\". Escribe \"/ayuda\" para verlo en un menú."},
 
 {"id": "ajustes_mods", "tema": "cambiar los ajustes de un mod",
  "preguntas": ["cómo cambio la configuración de un plugin", "cómo configuro un mod", "ajustes de los mods", "dónde se configuran los mods", "cambiar las opciones de un mod", "cómo puedo cambiar esta configuración de algún plugin", "editar la configuración de los mods", "dónde está la configuración de los mods", "menú de mods"],
@@ -279,13 +279,13 @@
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
  "preguntas": ["cómo pongo un waypoint", "marcar un lugar en el mapa", "crear una marca en el mapa", "cómo marco un sitio", "poner un marcador", "poner un punto en el mapa"],
- "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar y ponle nombre: verás en pantalla dónde está y a qué distancia. Si además quieres viajar hasta él, usa /casa guardar.",
- "bedrock": "En Bedrock no hay marcas en el mapa, pero puedes guardar el lugar con /casa guardar y volver con /casa."},
+ "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar y ponle nombre: verás en pantalla dónde está y a qué distancia. Si además quieres viajar hasta él, usa \"/casa guardar\".",
+ "bedrock": "En Bedrock no hay marcas en el mapa, pero puedes guardar el lugar con \"/casa guardar\" y volver con \"/casa\"."},
 
 {"id": "marcas_quitar", "tema": "quitar una marca del mapa",
  "preguntas": ["cómo borro un waypoint", "quitar las marcas del mapa", "ocultar los waypoints", "editar un waypoint", "eliminar un marcador", "ver mis waypoints"],
  "respuesta": "Pulsa U para ver todos los lugares que has marcado. Ahí puedes editarlos, ocultarlos o eliminarlos.",
- "bedrock": "Las marcas son del mapa de Java. En Bedrock, los lugares guardados se ven con /casa lista y se borran con /casa borrar y su nombre."},
+ "bedrock": "Las marcas son del mapa de Java. En Bedrock, los lugares guardados se ven con \"/casa lista\" y se borran con \"/casa borrar\" y su nombre."},
 
 {"id": "coordenadas", "tema": "ver las coordenadas",
  "preguntas": ["cómo veo las coordenadas", "dónde salen las coordenadas", "ver mis coords", "en qué coordenadas estoy", "ver la posición", "f3"],
@@ -317,7 +317,7 @@
 
 {"id": "voz_grupo", "tema": "crear un grupo de voz",
  "preguntas": ["cómo hago un grupo de voz", "crear grupo de voz", "hablar con amigos por voz lejos", "invitar a alguien al grupo de voz", "llamada de grupo"],
- "respuesta": "Pulsa V y crea un grupo; puedes ponerle contraseña. Para invitar a alguien, escribe /voicechat invite y su nombre. En el grupo os oís a cualquier distancia."},
+ "respuesta": "Pulsa V y crea un grupo; puedes ponerle contraseña. Para invitar a alguien, escribe \"/voicechat invite\" y su nombre. En el grupo os oís a cualquier distancia."},
 
 {"id": "shaders", "tema": "activar o quitar los shaders",
  "preguntas": ["cómo pongo shaders", "quitar los shaders", "cambiar de shader", "activar shaders", "instalar shaders", "tecla de los shaders", "configurar los shaders", "poner sombras"],
@@ -401,12 +401,12 @@
 
 {"id": "granja", "tema": "hacer un huerto o una granja",
  "preguntas": ["cómo hago una granja", "cómo planto trigo", "cómo planto semillas", "hacer una granja de trigo"],
- "respuesta": "Ara la tierra con una azada cerca del agua, planta semillas y espera a que crezcan. El polvo de hueso las acelera. Lo que coseches en supervivencia puedes vendérselo a Candela en /mercado."},
+ "respuesta": "Ara la tierra con una azada cerca del agua, planta semillas y espera a que crezcan. El polvo de hueso las acelera. Lo que coseches en supervivencia puedes vendérselo a Candela en \"/mercado\"."},
 
 {"id": "soltar", "tema": "soltar un objeto",
  "preguntas": ["cómo suelto un objeto", "tirar un objeto al suelo", "cómo tiro items", "dar un objeto a otro jugador", "tecla para soltar"],
- "respuesta": "Pon el objeto en la mano y pulsa Q para soltar uno, o Control + Q para soltarlos todos. Si estás en modo creativo, sal antes con /creativo.",
- "bedrock": "En el móvil, mantén pulsado el objeto en la barra de abajo. Con teclado, pulsa Q. Si estás en modo creativo, sal antes con /creativo."},
+ "respuesta": "Pon el objeto en la mano y pulsa Q para soltar uno, o Control + Q para soltarlos todos. Si estás en modo creativo, sal antes con \"/creativo\".",
+ "bedrock": "En el móvil, mantén pulsado el objeto en la barra de abajo. Con teclado, pulsa Q. Si estás en modo creativo, sal antes con \"/creativo\"."},
 
 {"id": "mano", "tema": "usar la mano secundaria",
  "preguntas": ["cómo pongo un escudo en la otra mano", "usar la segunda mano", "cambiar de mano", "tecla de la mano secundaria"],
@@ -428,13 +428,13 @@
 
 {"id": "gestos", "tema": "hacer gestos y bailar",
  "preguntas": ["cómo bailo", "cómo hago un gesto", "tecla de los emotes", "hacer emotes", "cómo saludo", "cambiar los gestos", "configurar los gestos", "añadir un baile"],
- "respuesta": "Escribe /gestos y elige uno. Con CalvosCraft Launcher también puedes pulsar B; haz clic en una casilla con «+» para añadir otro gesto o clic derecho para cambiarlo. Muévete para terminar.",
- "bedrock": "Escribe /gestos y elige uno: saludar, bailar, señalar y muchos más. Muévete para terminar."},
+ "respuesta": "Escribe \"/gestos\" y elige uno. Con CalvosCraft Launcher también puedes pulsar B; haz clic en una casilla con «+» para añadir otro gesto o clic derecho para cambiarlo. Muévete para terminar.",
+ "bedrock": "Escribe \"/gestos\" y elige uno: saludar, bailar, señalar y muchos más. Muévete para terminar."},
 
 {"id": "recetas", "tema": "ver cómo se fabrica algo",
  "preguntas": ["cómo se fabrica", "ver las recetas", "cómo crafteo esto", "dónde veo los crafteos", "receta de un objeto", "cómo se hace un pico"],
- "respuesta": ["Escribe /recetas y el nombre del objeto, por ejemplo /recetas silla. Verás qué materiales necesita y cómo se colocan.", "Con /recetas ves todos los objetos y cómo se fabrican. Con CalvosCraft Launcher, pulsa R sobre cualquiera del inventario."],
- "bedrock": "Escribe /recetas y el nombre del objeto, por ejemplo /recetas silla. Verás qué materiales necesita y cómo se colocan."},
+ "respuesta": ["Escribe \"/recetas\" y el nombre del objeto, por ejemplo \"/recetas silla\". Verás qué materiales necesita y cómo se colocan.", "Con \"/recetas\" ves todos los objetos y cómo se fabrican. Con CalvosCraft Launcher, pulsa R sobre cualquiera del inventario."],
+ "bedrock": "Escribe \"/recetas\" y el nombre del objeto, por ejemplo \"/recetas silla\". Verás qué materiales necesita y cómo se colocan."},
 
 {"id": "voz_iconos", "tema": "ocultar los iconos de la voz",
  "preguntas": ["quitar los iconos del chat de voz", "ocultar los iconos de la voz"],
@@ -451,24 +451,24 @@
 
 {"id": "bloques", "tema": "poner y romper bloques",
  "preguntas": ["cómo pongo un bloque", "cómo pongo bloques", "cómo rompo un bloque", "cómo pico un bloque"],
- "respuesta": "Coloca bloques con clic derecho y rómpelos manteniendo pulsado el clic izquierdo. En tu parcela, activa antes el modo creativo con /creativo.",
- "bedrock": "En el móvil, toca para colocar un bloque y mantén pulsada la pantalla para romperlo. En tu parcela, activa antes el modo creativo con /creativo."},
+ "respuesta": "Coloca bloques con clic derecho y rómpelos manteniendo pulsado el clic izquierdo. En tu parcela, activa antes el modo creativo con \"/creativo\".",
+ "bedrock": "En el móvil, toca para colocar un bloque y mantén pulsada la pantalla para romperlo. En tu parcela, activa antes el modo creativo con \"/creativo\"."},
 
 {"id": "recursos", "tema": "conseguir madera, piedra y otros recursos",
  "preguntas": ["cómo consigo madera", "dónde consigo piedra", "conseguir recursos", "conseguir materiales", "dónde hay madera"],
- "respuesta": "Sal con /salvaje: allí hay madera, piedra y minerales. Con un hacha cae el árbol entero. Si prefieres comprar materiales, Candela los vende en /mercado."},
+ "respuesta": "Sal con \"/salvaje\": allí hay madera, piedra y minerales. Con un hacha cae el árbol entero. Si prefieres comprar materiales, Candela los vende en \"/mercado\"."},
 
 {"id": "parcela", "tema": "conseguir tu parcela",
  "preguntas": ["cómo consigo una parcela", "cómo reclamo una parcela", "quiero un terreno", "cómo tengo mi parcela", "dónde puedo construir mi casa", "cómo hago mi casa",  "cómo hago mi casa en la ciudad", "claim", "elegir una parcela", "parcelas libres"],
- "respuesta": ["Escribe /parcela y recibirás la primera, que es gratis. Si prefieres elegirla, escribe /parcela libres.", "Tu primera parcela es gratis: escribe /parcela para recibirla. Dentro construyes en modo creativo."]},
+ "respuesta": ["Escribe \"/parcela\" y recibirás la primera, que es gratis. Si prefieres elegirla, escribe \"/parcela libres\".", "Tu primera parcela es gratis: escribe \"/parcela\" para recibirla. Dentro construyes en modo creativo."]},
 
 {"id": "parcela_ir", "tema": "ir a tu parcela",
  "preguntas": ["cómo voy a mi parcela", "dónde está mi parcela", "volver a mi parcela", "ir a mi parcela", "tp a mi parcela", "no encuentro mi parcela"],
- "respuesta": "Escribe /parcela y viajarás a la tuya. Si tienes varias, elige una en el menú. También te lleva el portal azul de la plaza."},
+ "respuesta": "Escribe \"/parcela\" y viajarás a la tuya. Si tienes varias, elige una en el menú. También te lleva el portal azul de la plaza."},
 
 {"id": "parcela_cuantas", "tema": "cuántas parcelas puedes tener",
  "preguntas": ["cuántas parcelas puedo tener", "cuánto cuesta una parcela", "cómo consigo una parcela más grande", "cómo amplío mi parcela", "quiero otra parcela", "comprar la parcela mediana", "comprar la parcela grande", "tener una segunda parcela", "tamaño de las parcelas", "precio de las parcelas"],
- "respuesta": "Puedes tener tres, una de cada tamaño: la pequeña es gratis, la mediana cuesta {mediana} monedas y la grande, {grande}. Se consiguen en ese orden, en /parcela lista."},
+ "respuesta": "Puedes tener tres, una de cada tamaño: la pequeña es gratis, la mediana cuesta {mediana} monedas y la grande, {grande}. Se consiguen en ese orden, en \"/parcela lista\"."},
 
 {"id": "parcela_dejar", "tema": "dejar una parcela",
  "preguntas": ["cómo dejo mi parcela", "abandonar la parcela", "borrar mi parcela", "cambiar de parcela", "eliminar mi parcela", "quiero cambiar mi parcela de sitio"],
@@ -480,76 +480,76 @@
 
 {"id": "parcela_visitar", "tema": "visitar la parcela de otra persona", 
  "preguntas": ["cómo visito la parcela de un amigo", "ver la parcela de otro jugador", "ir a la parcela de otro jugador", "visitar parcelas"],
- "respuesta": "Escribe /parcela visitar y el nombre del jugador, o el número de la parcela. Por ejemplo: /parcela visitar 12."},
+ "respuesta": "Escribe \"/parcela visitar\" y el nombre del jugador, o el número de la parcela. Por ejemplo: \"/parcela visitar 12\"."},
 
 {"id": "parcela_vender", "tema": "comprar o vender una parcela",
  "preguntas": ["cómo vendo mi parcela", "comprar una parcela a otro jugador", "poner en venta mi terreno", "vender mi casa", "qué hace la inmobiliaria", "dónde está amparo", "traspasar mi parcela"],
- "respuesta": ["Escribe /inmobiliaria, sigue la flecha y habla con Amparo. En «Mis parcelas» pones en venta una mediana o una grande. Guarda antes tus cosas: se entrega vacía.", "En la inmobiliaria de Amparo compras y vendes parcelas medianas y grandes a otros jugadores. Escribe /inmobiliaria y sigue la flecha."]},
+ "respuesta": ["Escribe \"/inmobiliaria\", sigue la flecha y habla con Amparo. En «Mis parcelas» pones en venta una mediana o una grande. Guarda antes tus cosas: se entrega vacía.", "En la inmobiliaria de Amparo compras y vendes parcelas medianas y grandes a otros jugadores. Escribe \"/inmobiliaria\" y sigue la flecha."]},
 
 {"id": "entrada", "tema": "cambiar el arco de tu parcela",
  "preguntas": ["cambiar la entrada de mi parcela", "cambiar el arco de la parcela", "comprar una entrada", "poner otra entrada"],
- "respuesta": "Escribe /perfil, entra en «Mi colección» y abre Entradas. Ahí las compras y eliges cuál luce tu parcela."},
+ "respuesta": "Escribe \"/perfil\", entra en «Mi colección» y abre Entradas. Ahí las compras y eliges cuál luce tu parcela."},
 
 {"id": "construir_no", "tema": "por qué no puedes construir",
  "preguntas": ["no puedo construir", "no me deja poner bloques", "no puedo romper bloques", "por qué no puedo picar", "no me deja construir", "no puedo colocar bloques en mi parcela"],
- "respuesta": "En tu parcela, abre antes el baúl morado de la entrada o escribe /creativo. Fuera de la ciudad, aléjate más de 64 bloques de la muralla. En las calles no se puede construir."},
+ "respuesta": "En tu parcela, abre antes el baúl morado de la entrada o escribe \"/creativo\". Fuera de la ciudad, aléjate más de 64 bloques de la muralla. En las calles no se puede construir."},
 
 {"id": "creativo", "tema": "usar el modo creativo",
  "preguntas": ["cómo me pongo en creativo", "activar el modo creativo", "cómo cambio de modo de juego", "gamemode creative", "cómo vuelo", "quitar el creativo", "salir del creativo", "cómo puedo volar", "para qué sirve el baúl morado", "poner fly", "volver a supervivencia"],
- "respuesta": ["En tu parcela, abre el baúl morado o escribe /creativo. Tu inventario queda guardado y lo recuperas al salir. Para volar, salta dos veces seguidas.", "Escribe /creativo dentro de tu parcela para entrar o salir del modo creativo. Lo que crees ahí se queda en la parcela."]},
+ "respuesta": ["En tu parcela, abre el baúl morado o escribe \"/creativo\". Tu inventario queda guardado y lo recuperas al salir. Para volar, salta dos veces seguidas.", "Escribe \"/creativo\" dentro de tu parcela para entrar o salir del modo creativo. Lo que crees ahí se queda en la parcela."]},
 
 {"id": "inventario_perdido", "tema": "recuperar tu inventario",
  "preguntas": ["he perdido mi inventario", "han desaparecido mis cosas", "dónde está mi inventario", "no tengo mis objetos", "me falta mi inventario", "se me ha borrado todo el inventario"],
- "respuesta": "Si estás en modo creativo, tu inventario está a salvo: escribe /creativo para salir y lo recuperas. Si has muerto fuera de la ciudad, está en tu tumba: vuelve a la ciudad y escribe /tumba."},
+ "respuesta": "Si estás en modo creativo, tu inventario está a salvo: escribe \"/creativo\" para salir y lo recuperas. Si has muerto fuera de la ciudad, está en tu tumba: vuelve a la ciudad y escribe \"/tumba\"."},
 
 {"id": "baul", "tema": "usar tu baúl personal",
  "preguntas": ["cómo guardo mis cosas", "dónde guardo mis objetos", "abrir mi baúl", "hay enderchest", "tengo un cofre personal", "dónde dejo mis items", "guardar el inventario", "para qué sirve el baúl"],
- "respuesta": ["Escribe /baul en cualquier punto de la ciudad: es tu baúl personal, y nadie más puede abrirlo. Con /baul guardar dejas dentro todo lo que llevas.", "Guarda tus objetos de supervivencia en /baul. Si estás en modo creativo, sal antes con /creativo."]},
+ "respuesta": ["Escribe \"/baul\" en cualquier punto de la ciudad: es tu baúl personal, y nadie más puede abrirlo. Con \"/baul guardar\" dejas dentro todo lo que llevas.", "Guarda tus objetos de supervivencia en \"/baul\". Si estás en modo creativo, sal antes con \"/creativo\"."]},
 
 {"id": "baul_grande", "tema": "ampliar tu baúl",
  "preguntas": ["cómo amplío el baúl", "baúl más grande", "más espacio en el baúl", "se me ha llenado el baúl", "cuántos huecos tiene el baúl"],
- "respuesta": "El baúl tiene 54 huecos y se puede ampliar a 108. Escribe /monedas y elige el baúl ampliado."},
+ "respuesta": "El baúl tiene 54 huecos y se puede ampliar a 108. Escribe \"/monedas\" y elige el baúl ampliado."},
 
 {"id": "cofres", "tema": "los cofres de tu parcela",
  "preguntas": ["no puedo abrir un cofre", "los cofres de mi parcela no se abren", "me pueden robar los cofres", "pueden robarme en mi parcela", "está protegida mi parcela", "me pueden destrozar la casa", "protección contra griefers"],
- "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Lo que consigas en supervivencia guárdalo en /baul. En el mundo salvaje no hay protección."},
+ "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Lo que consigas en supervivencia guárdalo en \"/baul\". En el mundo salvaje no hay protección."},
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
- "respuesta": "Escribe /salvaje para salir de la ciudad y construye a más de 64 bloques de la muralla. Guarda el lugar con /casa guardar. Allí no hay protección: escóndela bien."},
+ "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y construye a más de 64 bloques de la muralla. Guarda el lugar con \"/casa guardar\". Allí no hay protección: escóndela bien."},
 
 {"id": "amigos", "tema": "añadir a un amigo a tus parcelas",
  "preguntas": ["cómo añado a un amigo", "construir con un amigo", "dar permiso a alguien en mi parcela", "que mi amigo construya en mi parcela", "cómo invito a alguien a mi parcela", "compartir la parcela", "jugar con amigos", "añadir a alguien"],
- "respuesta": "Escribe /amigos y elige a quién añadir. Podrá construir en todas tus parcelas, aunque no estés conectado. También puedes hacerlo en la placa de la entrada."},
+ "respuesta": "Escribe \"/amigos\" y elige a quién añadir. Podrá construir en todas tus parcelas, aunque no estés conectado. También puedes hacerlo en la placa de la entrada."},
 
 {"id": "amigos_quitar", "tema": "retirar a un amigo de tus parcelas",
  "preguntas": ["cómo quito a un amigo", "echar a un amigo de mi parcela", "echar a un jugador de mi parcela", "quitar permisos a un jugador", "eliminar a un amigo", "que no pueda construir en mi parcela"],
- "respuesta": "Escribe /amigos y haz clic en su nombre. Dejará de poder construir en tus parcelas."},
+ "respuesta": "Escribe \"/amigos\" y haz clic en su nombre. Dejará de poder construir en tus parcelas."},
 
 {"id": "ir", "tema": "ir con otro jugador",
  "preguntas": ["cómo voy con un amigo", "voy donde un amigo", "tp a un amigo", "ir con otro jugador", "cómo hago tpa", "teletransportarme a un amigo", "teletransportarme a un jugador", "reunirme con alguien", "ir donde está mi amigo", "tp a otro jugador"],
- "respuesta": "Escribe /ir y elige con quién reunirte, o directamente /ir y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
+ "respuesta": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
 
 {"id": "traer", "tema": "traer a otro jugador",
  "preguntas": ["cómo traigo a un amigo", "que venga mi amigo", "tpahere", "traer a alguien conmigo", "tp a mí de otro jugador"],
- "respuesta": "Escribe /traer y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
+ "respuesta": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
 
 {"id": "aceptar", "tema": "aceptar una petición de teletransporte",
  "preguntas": ["cómo acepto un tp", "aceptar una petición", "tpaccept", "rechazar un tp", "cómo rechazo una solicitud", "me han enviado un tpa"],
- "respuesta": "Escribe /aceptar o /rechazar. Con CalvosCraft Launcher también puedes pulsar F6 para aceptar y F8 para rechazar.",
- "bedrock": "Escribe /aceptar o /rechazar, o toca el botón cuando aparezca la ventana de la petición."},
+ "respuesta": "Escribe \"/aceptar\" o \"/rechazar\". Con CalvosCraft Launcher también puedes pulsar F6 para aceptar y F8 para rechazar.",
+ "bedrock": "Escribe \"/aceptar\" o \"/rechazar\", o toca el botón cuando aparezca la ventana de la petición."},
 
 {"id": "mensaje", "tema": "enviar un mensaje privado",
  "preguntas": ["cómo envío un mensaje privado", "hablar en privado con alguien", "cómo susurro", "msg a un jugador", "responder a un mensaje", "contestar a un privado"],
- "respuesta": "Escribe /mensaje, el nombre del jugador y tu texto: solo lo leerá esa persona. Para contestar, escribe /responder y tu respuesta."},
+ "respuesta": "Escribe \"/mensaje\", el nombre del jugador y tu texto: solo lo leerá esa persona. Para contestar, escribe \"/responder\" y tu respuesta."},
 
 {"id": "correo", "tema": "escribir a quien no está conectado",
  "preguntas": ["enviar un mensaje a alguien que no está conectado", "escribir a alguien que no está conectado",  "cómo mando un correo", "leer mi correo", "dejar un mensaje a un jugador"],
- "respuesta": "Escribe /correo enviar, su nombre y tu texto: lo leerá cuando entre. Los tuyos los lees con /correo."},
+ "respuesta": "Escribe \"/correo enviar\", su nombre y tu texto: lo leerá cuando entre. Los tuyos los lees con \"/correo\"."},
 
 {"id": "ignorar", "tema": "dejar de ver los mensajes de alguien",
  "preguntas": ["alguien me molesta", "ignorar a un jugador", "bloquear a alguien", "ocultar los mensajes de un jugador", "silenciar a alguien en el chat", "me están insultando"],
- "respuesta": "Escribe /ignorar y su nombre para dejar de ver sus mensajes; repítelo para volver a verlos. Si se pasa de la raya, avisa al equipo en discord.gg/Calvos."},
+ "respuesta": "Escribe \"/ignorar\" y su nombre para dejar de ver sus mensajes; repítelo para volver a verlos. Si se pasa de la raya, avisa al equipo en discord.gg/Calvos."},
 
 {"id": "denunciar", "tema": "avisar a un administrador",
  "preguntas": ["cómo reporto a un jugador", "denunciar a alguien", "hay un hacker", "alguien usa trampas", "hablar con un administrador", "quiero hablar con un admin", "he encontrado un fallo", "reportar un bug", "necesito soporte"],
@@ -557,8 +557,8 @@
 
 {"id": "online", "tema": "ver quién está conectado",
  "preguntas": ["quién está conectado", "ver los jugadores en línea", "cuánta gente hay conectada", "lista de jugadores", "cuántos jugadores hay conectados"],
- "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado. Con /ir puedes además reunirte con cualquiera.",
- "bedrock": "Abre el menú de pausa para ver quién está conectado. Con /ir puedes además reunirte con cualquiera."},
+ "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera.",
+ "bedrock": "Abre el menú de pausa para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera."},
 
 {"id": "lleno", "tema": "cuántos jugadores caben",
  "preguntas": ["cuántas plazas tiene el servidor", "el servidor está lleno", "cuántos jugadores caben", "límite de plazas", "cuántos jugadores admite"],
@@ -566,35 +566,35 @@
 
 {"id": "ciudad", "tema": "volver a la plaza",
  "preguntas": ["cómo vuelvo a la ciudad", "volver al spawn", "cómo voy a la plaza", "ir al spawn", "estoy perdido y quiero volver", "volver al lobby", "cómo regreso a la ciudad"],
- "respuesta": "Escribe /ciudad para volver a la plaza. Si estás fuera de la muralla, espera cinco segundos sin moverte."},
+ "respuesta": "Escribe \"/ciudad\" para volver a la plaza. Si estás fuera de la muralla, espera cinco segundos sin moverte."},
 
 {"id": "salvaje", "tema": "salir al mundo salvaje",
  "preguntas": ["cómo salgo de la ciudad", "ir al mundo salvaje", "dónde está el survival", "cómo exploro", "rtp", "salir a explorar", "jugar en supervivencia"],
- "respuesta": ["Escribe /salvaje o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que deja en /baul lo que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe /salvaje para ir. Lleva comida y armas, y guarda el lugar con /casa guardar."]},
+ "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que deja en \"/baul\" lo que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
- "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Vuelve a la ciudad y escribe /tumba para llegar cerca. Ábrela, o agáchate y haz clic en ella para recogerlo todo."},
+ "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Vuelve a la ciudad y escribe \"/tumba\" para llegar cerca. Ábrela, o agáchate y haz clic en ella para recogerlo todo."},
 
 {"id": "pvp", "tema": "los combates entre jugadores",
  "preguntas": ["hay pvp", "me pueden atacar", "dónde se puede pelear", "me pueden matar en la ciudad", "cómo ataco a un jugador", "se puede matar a otros jugadores", "quitar el pvp"],
- "respuesta": "En la ciudad nadie puede atacarte. Fuera de la muralla sí hay combates entre jugadores: quien gana se lleva la calva del rival y sube en /clasificacion."},
+ "respuesta": "En la ciudad nadie puede atacarte. Fuera de la muralla sí hay combates entre jugadores: quien gana se lleva la calva del rival y sube en \"/clasificacion\"."},
 
 {"id": "clasificacion", "tema": "la clasificación de combates",
  "preguntas": ["ver el ranking", "quién va primero en la clasificación", "top de jugadores", "para qué sirven las calvas", "clasificación de combates"],
- "respuesta": "Escribe /clasificacion para ver quién ha ganado más combates. Cada victoria te deja como trofeo la calva del rival."},
+ "respuesta": "Escribe \"/clasificacion\" para ver quién ha ganado más combates. Cada victoria te deja como trofeo la calva del rival."},
 
 {"id": "sebusca", "tema": "ofrecer una recompensa por un jugador",
  "preguntas": ["cómo pongo una recompensa por un jugador", "se busca", "ver a quién buscan", "bounty a un jugador", "poner precio a la cabeza de alguien"],
- "respuesta": "Escribe /sebusca para ofrecer monedas a quien derrote a un jugador. También verás a quién se busca y cuánto se paga."},
+ "respuesta": "Escribe \"/sebusca\" para ofrecer monedas a quien derrote a un jugador. También verás a quién se busca y cuánto se paga."},
 
 {"id": "noria", "tema": "subir a la noria",
  "preguntas": ["cómo subo a la noria", "dónde está la noria", "cómo bajo de la noria", "salir de la noria", "montar en la noria"],
- "respuesta": "Escribe /noria para ir hasta ella y haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
+ "respuesta": "Escribe \"/noria\" para ir hasta ella y haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "dónde está la ruleta", "cómo se tira en la calvomática", "conseguir la corona"],
- "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. Escribe /calvomatica.", "Escribe /calvomatica para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+ "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
@@ -602,31 +602,31 @@
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
- "respuesta": "Escribe /perfil y entra en «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo."},
+ "respuesta": "Escribe \"/perfil\" y entra en «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo."},
 
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
- "respuesta": "Escribe /perfil, entra en «Mi colección» y abre Títulos. Ahí los compras y ves cómo se consiguen los demás. Se muestran junto a tu nombre."},
+ "respuesta": "Escribe \"/perfil\", entra en «Mi colección» y abre Títulos. Ahí los compras y ves cómo se consiguen los demás. Se muestran junto a tu nombre."},
 
 {"id": "perfil", "tema": "ver tu progreso",
  "preguntas": ["cómo veo mi progreso", "qué misiones me faltan", "abrir mi perfil", "ver mis estadísticas", "qué tengo pendiente", "los logros"],
- "respuesta": "Escribe /perfil: verás tus misiones, el regalo y el encargo de hoy, tu progreso y lo que te falta por conseguir."},
+ "respuesta": "Escribe \"/perfil\": verás tus misiones, el regalo y el encargo de hoy, tu progreso y lo que te falta por conseguir."},
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
- "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de /juegos y vender a Candela."]},
+ "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de \"/juegos\" y vender a Candela."]},
 
 {"id": "monedas_ver", "tema": "ver cuántas monedas tienes",
  "preguntas": ["cuántas monedas tengo", "ver mi dinero", "ver mi saldo", "dónde veo mis monedas"],
- "respuesta": "Escribe /monedas: verás cuántas tienes y en qué puedes gastarlas."},
+ "respuesta": "Escribe \"/monedas\": verás cuántas tienes y en qué puedes gastarlas."},
 
 {"id": "monedas_gastar", "tema": "en qué gastar las monedas",
  "preguntas": ["en qué gasto las monedas", "para qué sirven las monedas", "qué puedo comprar con monedas", "qué hago con el dinero"],
- "respuesta": "Escribe /monedas para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el mercado, la armería y la Calvomática."},
+ "respuesta": "Escribe \"/monedas\" para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el mercado, la armería y la Calvomática."},
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
  "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero"],
- "respuesta": "Escribe /pagar, su nombre y la cantidad, por ejemplo /pagar Ana 100. Podrás hacerlo cuando lleves {horas} horas de juego."},
+ "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Podrás hacerlo cuando lleves {horas} horas de juego."},
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],
@@ -634,23 +634,23 @@
 
 {"id": "mercado", "tema": "comprar y vender en el mercado",
  "preguntas": ["dónde está la tienda", "dónde compro cosas", "cómo compro en el mercado", "abrir el mercado", "dónde está candela", "cómo vendo mis cosas", "dónde vendo mis recursos", "qué compra candela", "shop", "comprar bloques"],
- "respuesta": ["Escribe /mercado y sigue la flecha hasta Candela. Allí compras muebles y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe /mercado, sigue la flecha y haz clic en ella para comprar o vender."]},
+ "respuesta": ["Escribe \"/mercado\" y sigue la flecha hasta Candela. Allí compras muebles y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe \"/mercado\", sigue la flecha y haz clic en ella para comprar o vender."]},
 
 {"id": "mercado_jugadores", "tema": "vender a otros jugadores",
  "preguntas": ["vender algo a otro jugador", "comprar a otros jugadores", "poner un objeto a la venta", "intercambiar con un jugador", "subastar un objeto", "vender un objeto"],
- "respuesta": "Habla con Candela (/mercado) y abre la pestaña Jugadores: haz clic en un objeto de tu inventario y escribe el precio. Recibirás tus monedas aunque no estés conectado."},
+ "respuesta": "Habla con Candela (\"/mercado\") y abre la pestaña Jugadores: haz clic en un objeto de tu inventario y escribe el precio. Recibirás tus monedas aunque no estés conectado."},
 
 {"id": "armeria", "tema": "comprar armas, armaduras y comida",
  "preguntas": ["dónde compro armas", "comprar una armadura", "dónde consigo comida", "comprar un kit", "dónde está la armería", "comprar pociones", "quién vende espadas", "hay kits", "dónde está casilda"],
- "respuesta": ["Escribe /armeria y sigue la flecha hasta Casilda: vende armas, armaduras, kits, comida y pociones por monedas.", "Todo eso lo vende Casilda en la plaza: escribe /armeria. Si te has quedado sin nada, empieza por la pestaña Básico."]},
+ "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits, comida y pociones por monedas.", "Todo eso lo vende Casilda en la plaza: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
 
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
- "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. Con /misiones ves cómo vas y dónde está cada uno.", "Escribe /misiones y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
+ "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. Con \"/misiones\" ves cómo vas y dónde está cada uno.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
 
 {"id": "misiones_no", "tema": "por qué no avanza una misión",
  "preguntas": ["no avanza la misión", "no puedo terminar una misión", "la misión no funciona", "no me cuenta la misión"],
- "respuesta": "Las misiones no avanzan en modo creativo: escribe /creativo para salir. Si ya has cumplido el objetivo, vuelve a hablar con el vecino. Con /misiones ves qué te falta."},
+ "respuesta": "Las misiones no avanzan en modo creativo: escribe \"/creativo\" para salir. Si ya has cumplido el objetivo, vuelve a hablar con el vecino. Con \"/misiones\" ves qué te falta."},
 
 {"id": "encargo", "tema": "el encargo del día",
  "preguntas": ["qué es el encargo del día", "cómo cobro el encargo", "cuál es el encargo de hoy", "cuánto dinero dan por el encargo", "misión diaria", "dónde veo mi encargo"],
@@ -658,7 +658,7 @@
 
 {"id": "semana", "tema": "las misiones de la semana",
  "preguntas": ["misiones semanales", "qué hay que hacer esta semana", "tareas de la semana", "encargo de la semana", "cuándo cambian las misiones semanales"],
- "respuesta": "Cada lunes hay misiones nuevas para toda la semana. Escribe /perfil para verlas; la recompensa llega sola en cuanto terminas cada una."},
+ "respuesta": "Cada lunes hay misiones nuevas para toda la semana. Escribe \"/perfil\" para verlas; la recompensa llega sola en cuanto terminas cada una."},
 
 {"id": "regalo", "tema": "el regalo diario",
  "preguntas": ["cómo recojo mi regalo", "dónde está el regalo diario", "recompensa diaria", "qué pasa con la racha", "cuál es el regalo de hoy", "qué dan cada día"],
@@ -670,27 +670,27 @@
 
 {"id": "muebles", "tema": "conseguir muebles",
  "preguntas": ["cómo consigo muebles", "dónde compro una silla", "poner muebles en mi casa", "decorar mi casa", "cómo pongo un sofá", "hay muebles", "comprar decoración"],
- "respuesta": "En el modo creativo de tu parcela, escribe /muebles y elige los que quieras, gratis. En supervivencia, Candela los vende en el mercado: escribe /mercado."},
+ "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. En supervivencia, Candela los vende en el mercado: escribe \"/mercado\"."},
 
 {"id": "sentarse", "tema": "sentarte",
  "preguntas": ["cómo me siento", "sentarme en una silla", "cómo uso el comando para sentarse", "cómo me levanto de la silla"],
- "respuesta": "Haz clic derecho en una silla, un banco o una escalera con la mano vacía, o escribe /sentarse para sentarte donde estés. Para levantarte, agáchate."},
+ "respuesta": "Haz clic derecho en una silla, un banco o una escalera con la mano vacía, o escribe \"/sentarse\" para sentarte donde estés. Para levantarte, agáchate."},
 
 {"id": "musica", "tema": "poner tu música",
  "preguntas": ["cómo pongo música", "subir una canción", "poner mi propia música", "grabar un disco", "cómo pongo un mp3", "música en mi parcela"],
- "respuesta": "Sujeta un disco y escribe /musica: elige una canción del servidor o sube la tuya. Después, coloca el disco en un tocadiscos."},
+ "respuesta": "Sujeta un disco y escribe \"/musica\": elige una canción del servidor o sube la tuya. Después, coloca el disco en un tocadiscos."},
 
 {"id": "skin", "tema": "cambiar tu skin",
  "preguntas": ["cómo cambio mi skin", "poner una skin", "no se ve mi skin", "quitar la skin", "cambiar el aspecto de mi personaje", "usar la skin de otro"],
- "respuesta": "Escribe /skin y el nombre de una cuenta oficial para usar su aspecto; con /skin quitar recuperas el tuyo. En el launcher puedes además subir tus propias skins."},
+ "respuesta": "Escribe \"/skin\" y el nombre de una cuenta oficial para usar su aspecto; con \"/skin quitar\" recuperas el tuyo. En el launcher puedes además subir tus propias skins."},
 
 {"id": "nombre", "tema": "cambiar tu nombre",
  "preguntas": ["cómo cambio mi nombre", "cambiar de nick", "por qué tengo un punto delante del nombre", "ponerme un apodo"],
- "respuesta": "En el servidor llevas el nombre de tu cuenta; en Bedrock, con un punto delante. Lo que sí puedes añadir es un título: está en /perfil, dentro de «Mi colección»."},
+ "respuesta": "En el servidor llevas el nombre de tu cuenta; en Bedrock, con un punto delante. Lo que sí puedes añadir es un título: está en \"/perfil\", dentro de «Mi colección»."},
 
 {"id": "contrasena", "tema": "cambiar tu contraseña",
  "preguntas": ["cómo cambio mi contraseña", "cambiar la clave", "quiero otra contraseña"],
- "respuesta": "Escribe /contraseña y rellena la ventana. No se la digas a nadie, y no la escribas nunca en el chat."},
+ "respuesta": "Escribe \"/contraseña\" y rellena la ventana. No se la digas a nadie, y no la escribas nunca en el chat."},
 
 {"id": "contrasena_olvidada", "tema": "recuperar una contraseña olvidada",
  "preguntas": ["he olvidado mi contraseña", "no recuerdo la clave", "recuperar mi contraseña", "no me acuerdo de la contraseña"],
@@ -698,7 +698,7 @@
 
 {"id": "vincular", "tema": "unir tu cuenta de Java y la de Bedrock",
  "preguntas": ["cómo uno mi cuenta de java y bedrock", "jugar con la misma partida en el móvil", "vincular cuentas", "tener lo mismo en el móvil y en el pc", "pasar mi progreso de bedrock a java", "enlazar mi cuenta del móvil"],
- "respuesta": "Entra desde Java y escribe /vincular: recibirás un código. Después, entra desde Bedrock y escribe /vincular y ese código. Jugarás en los dos con la partida de Java."},
+ "respuesta": "Entra desde Java y escribe \"/vincular\": recibirás un código. Después, entra desde Bedrock y escribe \"/vincular\" y ese código. Jugarás en los dos con la partida de Java."},
 
 {"id": "bedrock", "tema": "jugar desde el móvil",
  "preguntas": ["se puede jugar en el móvil", "cómo entro desde bedrock", "jugar desde la tablet", "puedo entrar desde la consola", "jugar en la play", "funciona en xbox", "entrar con el móvil"],
@@ -721,11 +721,11 @@
 
 {"id": "minijuegos", "tema": "Los Juegos del Calvo",
  "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "convocar un juego", "cómo salgo de los juegos"],
- "respuesta": ["Escribe /juegos: hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, /juegos salir.", "En /juegos puedes convocar una partida. Cuando se anuncie en el chat, pulsa Participar. Hay desde patatas calientes hasta un Rey Creeper con muy mal genio."]},
+ "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "En \"/juegos\" puedes convocar una partida. Cuando se anuncie en el chat, pulsa Participar. Hay desde patatas calientes hasta un Rey Creeper con muy mal genio."]},
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper"],
- "respuesta": "Los sábados y los domingos, a las 12:00, a las 18:00 y a las 22:00, hora de España. Pulsa Participar en el aviso o escribe /juegos. Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+ "respuesta": "Los sábados y los domingos, a las 12:00, a las 18:00 y a las 22:00, hora de España. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
@@ -733,19 +733,19 @@
 
 {"id": "concurso", "tema": "el concurso de construcción",
  "preguntas": ["cómo participo en el concurso", "cuál es el tema del concurso", "cómo voto en el concurso", "cuándo se vota", "qué es la obra de la semana", "presentar mi parcela al concurso"],
- "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con /concurso. El domingo, de 20:00 a 21:30, se visitan las obras y se vota.", "Escribe /concurso para ver el tema de esta semana y presentar tu parcela. La obra más votada lleva una semana el cartel de Obra de la semana."]},
+ "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se visitan las obras y se vota.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. La obra más votada lleva una semana el cartel de Obra de la semana."]},
 
 {"id": "globo", "tema": "el globo de carga",
  "preguntas": ["qué es el globo de carga", "dónde está el globo", "cuándo sale el globo", "cómo abro el cofre del globo", "hay airdrops"],
- "respuesta": "De vez en cuando aterriza un globo con un cofre en el mundo salvaje. Escribe /globo para ver hacia dónde está. Ve con armas y armadura: lo vigilan cuatro guardias."},
+ "respuesta": "De vez en cuando aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para ver hacia dónde está. Ve con armas y armadura: lo vigilan cuatro guardias."},
 
 {"id": "mazmorras", "tema": "las mazmorras",
  "preguntas": ["dónde hay mazmorras", "cómo encuentro una mazmorra", "hay dungeons", "qué hay en las torres"],
- "respuesta": "Están en el mundo salvaje, lejos de la ciudad: busca una torre y baja por su escalera. Cuanto más bajes, mejores tesoros y peores enemigos. Escribe /salvaje para empezar."},
+ "respuesta": "Están en el mundo salvaje, lejos de la ciudad: busca una torre y baja por su escalera. Cuanto más bajes, mejores tesoros y peores enemigos. Escribe \"/salvaje\" para empezar."},
 
 {"id": "estatua", "tema": "la estatua de la ciudad",
  "preguntas": ["cómo aporto a la estatua", "qué es la gran calva", "para qué sirve la obra", "premios de la estatua", "cómo va la estatua"],
- "respuesta": "Las estatuas de la ciudad se levantan con las monedas de todos. Escribe /monedas estatua para ver cómo va la obra, aportar y saber qué premios recibes."},
+ "respuesta": "Las estatuas de la ciudad se levantan con las monedas de todos. Escribe \"/monedas estatua\" para ver cómo va la obra, aportar y saber qué premios recibes."},
 
 {"id": "cabezas", "tema": "conseguir cabezas de criaturas",
  "preguntas": ["cómo consigo cabezas", "cabezas de criaturas", "para qué sirven las cabezas de mobs"],
@@ -761,7 +761,7 @@
 
 {"id": "cocina", "tema": "cocinar y cultivar",
  "preguntas": ["cómo cocino", "dónde encuentro tomates", "cómo hago la olla", "dónde crece el arroz", "cómo consigo cebollas", "hacer una sartén"],
- "respuesta": "El tomate, la cebolla, la col y el arroz crecen en zonas del mundo salvaje sin explorar. Fabrica la olla y la sartén, colócalas sobre el fuego y busca los platos en /recetas."},
+ "respuesta": "El tomate, la cebolla, la col y el arroz crecen en zonas del mundo salvaje sin explorar. Fabrica la olla y la sartén, colócalas sobre el fuego y busca los platos en \"/recetas\"."},
 
 {"id": "bebidas", "tema": "preparar bebidas",
  "preguntas": ["cómo hago cerveza", "preparar bebidas", "cómo se hace el vino", "para qué sirve el barril", "libro de bebidas"],
@@ -777,7 +777,7 @@
 
 {"id": "diamantes", "tema": "encontrar diamantes y otros minerales",
  "preguntas": ["dónde encuentro diamantes", "a qué capa hay diamantes", "dónde hay mineral de hierro", "cómo encuentro minerales", "a qué altura están los diamantes", "cómo consigo diamantes"],
- "respuesta": "Sal con /salvaje y excava: los diamantes abundan más cerca del fondo, hacia la altura -59, y el hierro, hacia la 16 y en las montañas. Lleva un pico de hierro, antorchas y comida."},
+ "respuesta": "Sal con \"/salvaje\" y excava: los diamantes abundan más cerca del fondo, hacia la altura -59, y el hierro, hacia la 16 y en las montañas. Lleva un pico de hierro, antorchas y comida."},
 
 {"id": "netherita", "tema": "conseguir netherita",
  "preguntas": ["cómo consigo netherita", "dónde hay netherita", "a qué capa hay netherita", "mejorar mi armadura a netherita"],
@@ -818,15 +818,15 @@
 
 {"id": "comandos", "tema": "la lista de comandos",
  "preguntas": ["qué comandos hay", "lista de comandos", "ver los comandos", "comandos del servidor", "cuáles son los comandos"],
- "respuesta": "Escribe /ayuda y tendrás lo principal con botones. Los más útiles son /parcela, /creativo, /baul, /casa, /ir, /ciudad, /salvaje, /mercado y /juegos."},
+ "respuesta": "Escribe \"/ayuda\" y tendrás lo principal con botones. Los más útiles son \"/parcela\", \"/creativo\", \"/baul\", \"/casa\", \"/ir\", \"/ciudad\", \"/salvaje\", \"/mercado\" y \"/juegos\"."},
 
 {"id": "ayuda", "tema": "cómo empezar",
  "preguntas": ["cómo empiezo", "soy nuevo", "qué puedo hacer aquí", "ayuda", "necesito ayuda", "por dónde empiezo", "qué hay para hacer", "no sé qué hacer", "qué me recomiendas hacer"],
- "respuesta": ["Te propongo tres pasos, {nombre}: recoge tu regalo en la plaza, reclama tu parcela gratis con /parcela y sube a la noria con /noria.", "Escribe /ayuda y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
+ "respuesta": ["Te propongo tres pasos, {nombre}: recoge tu regalo en la plaza, reclama tu parcela gratis con \"/parcela\" y sube a la noria con \"/noria\".", "Escribe \"/ayuda\" y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
 
 {"id": "ivy_puede", "tema": "qué puedes preguntarme",
  "preguntas": ["qué te puedo preguntar", "qué cosas te puedo preguntar", "cómo te pregunto algo", "cómo pregunto a ivy"],
- "respuesta": "Escribe /ivy y tu pregunta. Sé de comandos, parcelas, monedas, viajes, controles y ajustes del juego y de los mods. Cuanto más concreta sea la pregunta, mejor te respondo."},
+ "respuesta": "Escribe \"/ivy\" y tu pregunta. Sé de comandos, parcelas, monedas, viajes, controles y ajustes del juego y de los mods. Cuanto más concreta sea la pregunta, mejor te respondo."},
 
 {"id": "alojado", "tema": "dónde está alojado el servidor",
  "preguntas": ["dónde está alojado el servidor", "qué hosting usáis", "qué es nubimio"],
@@ -862,6 +862,6 @@
 
 {"id": "hola", "tema": "saludar", "cortesia": true,
  "preguntas": ["qué tal"],
- "respuesta": ["¡Hola, {nombre}! ¿Has recogido ya tu regalo de hoy? Te espero en la plaza.", "¡Buenas, {nombre}! Si no sabes por dónde empezar, escribe /ayuda.", "¡Hola, {nombre}! Hoy es buen día para subir a la noria o avanzar en tu parcela."]}
+ "respuesta": ["¡Hola, {nombre}! ¿Has recogido ya tu regalo de hoy? Te espero en la plaza.", "¡Buenas, {nombre}! Si no sabes por dónde empezar, escribe \"/ayuda\".", "¡Hola, {nombre}! Hoy es buen día para subir a la noria o avanzar en tu parcela."]}
 ]
 }
