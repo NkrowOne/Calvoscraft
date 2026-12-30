@@ -59,8 +59,8 @@ public final class Caza {
 	private static final int DESPIERTA = 72;
 	/** Lo que las separa, como mínimo. */
 	private static final int SEPARADAS = 250;
-	/** Lo que tiene que haber despejado a su alrededor, y hasta dónde se cuentan los árboles. */
-	private static final int CLARO = 6, BOSQUE = 22;
+	/** Lo que tiene que haber despejado a su alrededor, dónde se pelea y hasta dónde se cuentan los árboles. */
+	private static final int CLARO = 4, CAMPO = 16, BOSQUE = 22;
 
 	/** Se guarda con lo demás, en datos.json. */
 	static final class Estado {
@@ -168,7 +168,7 @@ public final class Caza {
 		lista = false;
 		estado().guaridas.clear();
 		estado().vencidas.clear();
-		buscar(s.overworld(), 0, INTENTOS);
+		buscar(s.overworld(), 0, INTENTOS, null);
 	}
 
 	private static Ficha ficha(Especie x) {
@@ -242,27 +242,33 @@ public final class Caza {
 
 	// --- Dónde ----------------------------------------------------------------------------------------------------
 
-	/** Un sitio para cada una, en un tercio distinto de los alrededores. Las zonas se generan en segundo plano. */
-	private static void buscar(ServerLevel nivel, int cual, int intentos) {
+	/** Un sitio para una criatura y cuánto le conviene, de 0 a 1. */
+	private record Claro(BlockPos sitio, double nota) {
+	}
+
+	/** Un sitio para cada una, en un tercio distinto de los alrededores. Las zonas se generan en segundo plano. @param mejor el mejor de los vistos, o null */
+	private static void buscar(ServerLevel nivel, int cual, int intentos, Claro mejor) {
 		if (cual == Especie.values().length) {
 			lista = true;
 			return;
 		}
 		Especie x = Especie.values()[cual];
-		if (intentos == 0) {
-			CalvosCraft.LOG.info("Noche de caza: no hay sitio para {}", x.nombre);
-			buscar(nivel, cual + 1, INTENTOS);
+		// Cuantas más zonas se han mirado, con menos se conforma.
+		if (mejor != null && mejor.nota >= 0.7 + 0.25 * intentos / INTENTOS || intentos == 0) {
+			if (mejor == null) {
+				CalvosCraft.LOG.info("Noche de caza: no hay sitio para {}", x.nombre);
+			} else {
+				BlockPos p = mejor.sitio;
+				CalvosCraft.LOG.info("Noche de caza: {} en {}, tras {} zonas; nota {}", x.nombre, p.toShortString(), INTENTOS - intentos, Math.round(mejor.nota * 100));
+				estado().guaridas.put(x.clave, new Parcelas.Sitio(p.getX(), p.getY(), p.getZ()));
+			}
+			buscar(nivel, cual + 1, INTENTOS, null);
 			return;
 		}
 		ChunkPos c = azar(nivel, intentos < INTENTOS / 2 ? nivel.getRandom().nextInt(3) : cual); // En su tercio puede haber solo mar.
 		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, c, 2).whenCompleteAsync((r, error) -> {
-			BlockPos p = error == null ? claro(nivel, c, x, 2 - intentos * 3 / (INTENTOS + 1)) : null;
-			if (p == null || estado().guaridas.keySet().stream().anyMatch(k -> guarida(Especie.valueOf(k.toUpperCase(Locale.ROOT))).closerThan(p, SEPARADAS))) {
-				buscar(nivel, cual, intentos - 1);
-			} else {
-				estado().guaridas.put(x.clave, new Parcelas.Sitio(p.getX(), p.getY(), p.getZ()));
-				buscar(nivel, cual + 1, INTENTOS);
-			}
+			Claro este = error == null ? claro(nivel, c, x) : null;
+			buscar(nivel, cual, intentos - 1, este == null || mejor != null && mejor.nota >= este.nota ? mejor : este);
 		}, nivel.getServer());
 	}
 
@@ -277,8 +283,8 @@ public final class Caza {
 		}
 	}
 
-	/** Un claro seco donde nadie ha construido; para el jabalí, con árboles cerca contra los que chocar. @param manga cuánto se conforma, de 0 a 2 */
-	private static BlockPos claro(ServerLevel nivel, ChunkPos c, Especie especie, int manga) {
+	/** El mejor claro de esa zona: seco, sin construcciones y con terreno llano para pelear; para el jabalí, con árboles contra los que chocar. */
+	private static Claro claro(ServerLevel nivel, ChunkPos c, Especie especie) {
 		for (int x = -2; x <= 2; x++) {
 			for (int z = -2; z <= 2; z++) {
 				var chunk = nivel.getChunk(c.x() + x, c.z() + z);
@@ -288,35 +294,41 @@ public final class Caza {
 			}
 		}
 		Vec3 globo = Carga.donde();
+		Claro mejor = null;
 		for (int i = 0; i < 64; i++) { // Sin salirse, contando los árboles, de los cinco por cinco trozos cargados.
 			int x = c.getMinBlockX() + (i % 8) * 4 - 6, z = c.getMinBlockZ() + (i / 8) * 4 - 6;
 			BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-			if (p.getY() < nivel.getSeaLevel() || globo != null && globo.distanceToSqr(Vec3.atCenterOf(p)) < 90 * 90 || !llano(nivel, p, CLARO - manga, 2 + manga / 2)) {
+			if (p.getY() < nivel.getSeaLevel() || globo != null && globo.distanceToSqr(Vec3.atCenterOf(p)) < 90 * 90 || !llano(nivel, p)
+				|| estado().guaridas.keySet().stream().anyMatch(k -> guarida(Especie.valueOf(k.toUpperCase(Locale.ROOT))).closerThan(p, SEPARADAS))) {
 				continue;
 			}
-			int arboles = 0, agua = 0, n = 0;
+			int arboles = 0, n = 0, bien = 0, campo = 0;
 			for (int a = -BOSQUE; a <= BOSQUE; a += 2) {
 				for (int b = -BOSQUE; b <= BOSQUE; b += 2) {
 					int alto = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x + a, z + b), suelo = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + a, z + b);
 					arboles += alto > suelo ? 1 : 0;
-					agua += nivel.getFluidState(new BlockPos(x + a, suelo - 1, z + b)).isEmpty() ? 0 : 1;
 					n++;
+					if (a * a + b * b <= CAMPO * CAMPO) {
+						campo++;
+						bien += Math.abs(suelo - p.getY()) <= 4 && nivel.getFluidState(new BlockPos(x + a, suelo - 1, z + b)).isEmpty() ? 1 : 0;
+					}
 				}
 			}
-			double bosque = arboles / (double) n;
-			if (agua < n * (0.15 + manga * 0.12) && (manga == 2 || (especie == Especie.JABALI ? bosque > 0.04 && bosque < 0.35 : bosque < 0.2 + manga * 0.15))) {
-				return p;
+			double bosque = arboles / (double) n, justo = especie == Especie.JABALI ? 0.35 : 0.2;
+			double nota = bien / (double) campo - Math.max(0, bosque - justo) - (especie == Especie.JABALI && bosque < 0.04 ? 0.2 : 0);
+			if (nota > (mejor == null ? 0.35 : mejor.nota)) {
+				mejor = new Claro(p, nota);
 			}
 		}
-		return null;
+		return mejor;
 	}
 
-	private static boolean llano(ServerLevel nivel, BlockPos p, int radio, int desnivel) {
-		for (int x = -radio; x <= radio; x += 2) {
-			for (int z = -radio; z <= radio; z += 2) {
+	private static boolean llano(ServerLevel nivel, BlockPos p) {
+		for (int x = -CLARO; x <= CLARO; x += 2) {
+			for (int z = -CLARO; z <= CLARO; z += 2) {
 				BlockPos b = nivel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, p.offset(x, 0, z));
 				BlockState suelo = nivel.getBlockState(b.below());
-				if (Math.abs(b.getY() - p.getY()) > desnivel || !suelo.getFluidState().isEmpty() || !suelo.isFaceSturdy(nivel, b.below(), Direction.UP)) {
+				if (Math.abs(b.getY() - p.getY()) > 2 || !suelo.getFluidState().isEmpty() || !suelo.isFaceSturdy(nivel, b.below(), Direction.UP)) {
 					return false;
 				}
 			}
