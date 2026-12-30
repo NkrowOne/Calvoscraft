@@ -6,12 +6,15 @@ import com.google.gson.JsonObject;
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.elements.SimpleEntityElement;
 import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -19,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
@@ -44,9 +48,14 @@ public final class MuebleBedrock extends SimpleEntityElement {
 			HUECOS[i] = Boceto.bloque(todo.getAsJsonArray("huecos").get(i).getAsString());
 		}
 		for (Map.Entry<String, JsonElement> e : todo.getAsJsonObject("modelos").entrySet()) {
-			BlockState mueble = Boceto.bloque(e.getKey());
+			// Entre corchetes, solo lo que distingue a ese dibujo: vale para todos los estados que lo cumplan.
+			String[] clave = e.getKey().split("[\\[,\\]]");
 			JsonArray a = e.getValue().getAsJsonArray();
-			for (BlockState b : e.getKey().contains("[") ? List.of(mueble) : mueble.getBlock().getStateDefinition().getPossibleStates()) {
+			for (BlockState b : Boceto.bloque(clave[0]).getBlock().getStateDefinition().getPossibleStates()) {
+				String estado = "," + BlockStateParser.serialize(b).replace('[', ',').replace(']', ',') + ",";
+				if (!Arrays.stream(clave).skip(1).allMatch(c -> estado.contains("," + c + ","))) {
+					continue;
+				}
 				MODELOS.put(b, new int[] {a.get(0).getAsInt(), a.get(1).getAsInt() + octavos(b) & 7});
 			}
 		}
@@ -100,6 +109,11 @@ public final class MuebleBedrock extends SimpleEntityElement {
 	}
 
 	private static int octavos(BlockState mueble) {
+		if (BuiltInRegistries.BLOCK.getKey(mueble.getBlock()).getNamespace().equals("casa") && mueble.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+			// Las esquinas de la derecha usan el dibujo de las de la izquierda con un cuarto de vuelta más.
+			boolean derecha = mueble.toString().contains("shape=inner_right") || mueble.toString().contains("shape=outer_right");
+			return mueble.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite().get2DDataValue() * 2 + (derecha ? 2 : 0) & 7;
+		}
 		for (Property<?> p : mueble.getProperties()) {
 			if (p instanceof IntegerProperty n && p.getName().equals("rotation")) {
 				return mueble.getValue(n) & 7;

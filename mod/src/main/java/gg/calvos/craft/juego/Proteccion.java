@@ -72,6 +72,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** Dentro de la muralla solo se toca lo propio y nadie hace daño a nadie. */
 public final class Proteccion {
+	// PROVISIONAL: para saber qué manda Bedrock al tocar con una espada. Quitar antes de la entrega.
+	private static void toque(String que, net.minecraft.world.entity.player.Player j, BlockPos pos) {
+		if (j instanceof ServerPlayer sp && Bedrock.es(sp)) {
+			gg.calvos.craft.CalvosCraft.LOG.info("[toques] {} {} en {} mira {} {}", que, j.getMainHandItem(), pos, j.getYRot(), j.getXRot());
+		}
+	}
+
 	/** Cuatro chunks. */
 	private static final int FRANJA = 64;
 	/** El único mueble con cajones. */
@@ -100,7 +107,7 @@ public final class Proteccion {
 
 	/** Los bloques de la ciudad que abren algo nuestro. */
 	private static boolean atiende(ServerPlayer j, BlockPos pos) {
-		return j.level().dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mercado.es(pos) || BaulMorado.en(pos) != null);
+		return j.level().dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null || BaulMorado.en(pos) != null);
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -259,7 +266,13 @@ public final class Proteccion {
 	/** Cofres, barriles y cajas: guardan lo que se usa en modo creativo, y en supervivencia solo decoran. */
 	private static boolean guarda(BlockState b) {
 		return b.getBlock() instanceof ChestBlock || b.getBlock() instanceof BarrelBlock || b.getBlock() instanceof ShulkerBoxBlock
-			|| BuiltInRegistries.BLOCK.getKey(b.getBlock()).equals(COFRE_DE_MUEBLES);
+			|| conCajones(BuiltInRegistries.BLOCK.getKey(b.getBlock()));
+	}
+
+	private static boolean conCajones(Identifier mueble) {
+		return mueble.equals(COFRE_DE_MUEBLES)
+			|| mueble.getNamespace().equals("casa") && (mueble.getPath().startsWith("nevera_") || mueble.getPath().startsWith("cajonera_") || mueble.getPath().startsWith("armario_"))
+			|| mueble.getNamespace().equals("farmersdelight") && (mueble.getPath().endsWith("_cabinet") || mueble.getPath().endsWith("_basket"));
 	}
 
 	/** Cosas que cualquiera puede usar de visita: puertas, botones y puestos de trabajo que no guardan nada. */
@@ -274,6 +287,7 @@ public final class Proteccion {
 			return ok && (deTodos(estado) || !enFranja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
+			toque("golpe", j, pos);
 			if (j instanceof ServerPlayer sp && Miniaturas.cancelar(sp)) {
 				return InteractionResult.FAIL;
 			}
@@ -283,6 +297,7 @@ public final class Proteccion {
 			return puede(j, nivel, pos) && (deTodos(nivel.getBlockState(pos)) || !enFranja(j, pos)) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		UseBlockCallback.EVENT.register((j, nivel, mano, golpe) -> {
+			toque("bloque " + mano, j, golpe.getBlockPos());
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
@@ -362,6 +377,7 @@ public final class Proteccion {
 			return InteractionResult.FAIL;
 		});
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
+			toque("objeto " + mano, j, j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult r && r.getType() == HitResult.Type.BLOCK ? r.getBlockPos() : null);
 			if (!nivel.isClientSide() && sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
 			}

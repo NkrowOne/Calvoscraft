@@ -1,0 +1,1 @@
+{"id":"casa:arbol_topiario","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/arbol_topiario"}},"properties":{"blockBase":"minecraft:flower_pot","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"rotating":{"smooth":true}},"blocks":[{"origin":[0,0,0],"size":[1,2,1]}]}

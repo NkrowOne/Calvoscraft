@@ -1,0 +1,1 @@
+{"id":"casa:consola","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/consola"}},"properties":{"blockBase":"minecraft:iron_block","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"size":[0.7,0.7]}

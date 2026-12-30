@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pasa a Bedrock los muebles de la ciudad, que en Java son modelos flotantes de los mods TSA Decorations y PolyDecorations (los dos con licencia LGPL-3.0).
+"""Pasa a Bedrock los muebles de la ciudad, que en Java son modelos flotantes de los mods TSA Decorations y PolyDecorations (los dos con licencia LGPL-3.0) y los nuestros de «Casa» (generar_casa.py).
 
     python3 herramientas/generar_muebles_bedrock.py muebles.tsv resource_pack.zip minecraft-client.jar terrain_texture.json
 
@@ -28,14 +28,18 @@ import numpy as np
 from PIL import Image
 
 import ver_bedrock
-from generar_bedrock import P, brillo, entidad
+from generar_bedrock import P, brillo, entidad, separar
 
 RAIZ = Path(__file__).resolve().parent.parent
 BEDROCK = RAIZ / "servidor/bedrock"
 #: Un bloque de Bedrock debe quedarse por debajo de 30 píxeles de lado y de alto, y a menos de 22 de su centro: si no, el juego no lo dibuja (lo dice su registro de contenido).
 TOPE, LEJOS = 29.9, 21.9
+#: Las texturas que no son del juego, o que allí no están en el mismo sitio.
+PROPIAS = ("polydecorations:", "casa:", "farmersdelight:", "polychess:", "item/")
 #: Las del juego, con el nombre que tienen en Bedrock.
 VAINILLA = {"crimson_stem": "crimson_log_side", "warped_stem": "warped_stem_side", "farmland_moist": "calvoscraft_tierra", "dirt": "calvoscraft_dirt"}
+#: De la cocina, los que llenan su bloque: también son bloques en Bedrock, que pesan menos que una figura.
+ENTEROS = re.compile(r"suelto\tfarmersdelight:(\w+_crate|rice_bag|rich_soil|rich_soil_farmland|organic_compost)[\[\t]")
 ALUMBRAN = {"brazier": 14, "copper_campfire": 14}
 #: Un bloque de Bedrock admite como mucho 16 valores en cada propiedad: los muebles se reparten en bloques de 16.
 VARIANTES = 16
@@ -61,6 +65,9 @@ class Paquete:
 
     def leer(self, clase, nombre, fin="json"):
         espacio, ruta = nombre.split(":") if ":" in nombre else ("minecraft", nombre)
+        if espacio == "casa" and clase != "items":  # Los nuestros, tal como están ahora y no como estaban al arrancar aquel servidor.
+            f = RAIZ / f"mod/src/main/resources/assets/casa/{clase}/{ruta}.{fin}"
+            return f.read_bytes() if f.exists() else None
         for z, d in zip(self.zips, self.dentro):
             if (f := f"assets/{espacio}/{clase}/{ruta}.{fin}") in d:
                 return z.read(f)
@@ -127,6 +134,12 @@ def colocacion(pieza, modelo):
     return r(vuelta % 360), r(cae), talla, m[:3, 3]
 
 
+def de_serie(cara, a, b):
+    """La parte de la textura que le toca a una cara que no lo dice."""
+    return {"up": [a[0], a[2], b[0], b[2]], "down": [a[0], 16 - b[2], b[0], 16 - a[2]], "north": [16 - b[0], 16 - b[1], 16 - a[0], 16 - a[1]],
+            "south": [a[0], 16 - b[1], b[0], 16 - a[1]], "west": [a[2], 16 - b[1], b[2], 16 - a[1]], "east": [16 - b[2], 16 - b[1], 16 - a[2], 16 - a[1]]}[cara]
+
+
 def cubos(modelo, talla):
     """Con el centro del bloque en (0, 0, 0). Cada cara dice de qué textura es; la x va al revés que en Java, y las caras de arriba y abajo, giradas media vuelta."""
     lista, usadas = [], {}
@@ -156,7 +169,7 @@ def cubos(modelo, talla):
                 clave, t = t[1:], modelo["textures"][t[1:]]
                 t = t if isinstance(t, str) else t["sprite"]
             usadas[clave] = t.removeprefix("minecraft:")
-            u0, v0, u1, v1 = f["uv"]
+            u0, v0, u1, v1 = f.get("uv") or de_serie(cara, e["from"], e["to"])
             vueltas = f.get("rotation", 0)
             if cara in ("up", "down"):
                 u0, v0, u1, v1 = u1, v1, u0, v0
@@ -200,7 +213,9 @@ def ajustar(piezas):
                 c["pivot"] = va(c["pivot"])
     # Un papel o una toalla a ras del suelo parpadea con él: en Bedrock hace falta más aire que en Java.
     for n, c in enumerate(c for q in piezas for c in q if c["size"][1] == 0 and c["origin"][1] < 0.3):
-        c["origin"][1] = r(0.3 + n * 0.1)
+        c["origin"][1] = r(0.3 + n * 0.2)
+    for q in piezas:
+        q[:] = [separar(c) for c in q]
     return va
 
 
@@ -216,7 +231,7 @@ def principal(tabla, paquete, vainilla, terreno_bedrock):
     def textura(t):
         propia = pak.leer("textures", t, "png") if pak.zips[0] else None
         nombre = t.split("/")[-1]
-        if not t.startswith(("polydecorations:", "item/")):
+        if not t.startswith(PROPIAS):
             return VAINILLA.get(nombre, nombre + "_side" if nombre.endswith("_log") else nombre)
         clave = f"calvoscraft_mueble_{nombre}"
         if clave not in terreno:
@@ -236,9 +251,10 @@ def principal(tabla, paquete, vainilla, terreno_bedrock):
             return Image.new("RGBA", (16, 16))
         return im.crop((0, 0, im.width, im.width)) if pak.leer("textures", t, "png.mcmeta") else im
 
-    lineas = Path(tabla).read_text().splitlines()
+    lineas = [q.removeprefix("suelto\t") if ENTEROS.match(q) else q for q in Path(tabla).read_text().splitlines()]
+    iguales = {}
     for linea in lineas:
-        if linea.startswith(("objeto\t", "suelto\t")):
+        if linea.startswith(("objeto\t", "suelto\t", "disfraz\t")):
             continue
         estado, caja, *piezas = linea.split("\t")
         nombre = estado.split("[")[0].split(":")[1]
@@ -269,6 +285,10 @@ def principal(tabla, paquete, vainilla, terreno_bedrock):
                 partes.append({"name": f"cae{n}", "parent": f"giro{n}", "pivot": va(eje), "rotation": [0, 0, cae], "cubes": q})
         forma = formas.setdefault(json.dumps(partes), f"geometry.calvoscraft.mueble_{len(formas)}")
         choca = caja != "-"
+        # Los que solo se distinguen en algo que no se ve comparten bloque.
+        if (igual := json.dumps([nombre, forma, materiales, caja])) in iguales:
+            java[estado] = iguales[igual]
+            continue
         bloque, disfraz = next(quedan[choca])
         # El juego no dibuja un bloque sin el material «*».
         material = {"*": next(iter(materiales.values())), **materiales}
@@ -276,7 +296,7 @@ def principal(tabla, paquete, vainilla, terreno_bedrock):
         puntos = np.concatenate([esquinas(c) for *_, q in huesos for c in q])
         tacto = max(1, min(16, r(puntos[:, 1].max())))
         bloques.append({"java": f"minecraft:{bloque}[{disfraz}]", "nombre": nombre, "forma": forma, "materiales": material, "tacto": [16, tacto], "choca": alto if choca else 0, "luz": ALUMBRAN.get(nombre, 0) if "lit=false" not in estado else 0})
-        java[estado] = f"minecraft:{bloque}[{disfraz}]"
+        java[estado] = iguales[igual] = f"minecraft:{bloque}[{disfraz}]"
     # Debajo de una figura, un bloque invisible tan alto como el mueble: el primero no estorba al pasar, los siguientes suben de píxel en píxel y los dos últimos alumbran.
     # Con un cubo transparente: una forma sin cubos no la admite el juego.
     Image.new("RGBA", (16, 16)).save(BEDROCK / "textures/blocks/mueble/nada.png")
@@ -309,11 +329,18 @@ PARED = [*FILAMENT[:3], "(0.0 0.0 -0.5)", "(0.0 0.0 0.0 1.0)", *FILAMENT[5:]]
 CAPAS = 7
 
 
-def simple(pak, objeto):
-    """El modelo de un objeto que siempre se dibuja igual, o None."""
+def simple(pak, objeto, plano=False):
+    """El modelo de un objeto que siempre se dibuja igual, o None. Con plano, el de uno que es solo un dibujo."""
     d = json.loads(pak.leer("items", objeto) or "{}").get("model", {})
+    while d.get("type", "").endswith(("select", "condition")):
+        d = d.get("on_false") or d.get("fallback") or d["cases"][0]["model"]
+    if d.get("type", "").endswith("composite") and not plano:
+        # La cama: la cabecera y, un bloque más allá, los pies.
+        trozos = [pak.modelo(q["model"]) for q in d["models"]]
+        mover_z = lambda e, z: {**e, **{k: [e[k][0], e[k][1], e[k][2] + z] for k in ("from", "to")}, **({"rotation": {**e["rotation"], "origin": [*e["rotation"]["origin"][:2], e["rotation"]["origin"][2] + z]}} if "rotation" in e else {})}
+        return {**trozos[0], "textures": trozos[1]["textures"] | trozos[0]["textures"], "elements": [mover_z(e, -16 * n) for n, t in enumerate(trozos) for e in t["elements"]]}
     m = pak.modelo(d["model"]) if isinstance(d.get("model"), str) else {}
-    return m if m.get("elements") else None
+    return m if (m.get("textures", {}).get("layer0") if plano else m.get("elements")) else None
 
 
 def en_su_sitio(pieza, modelo, base):
@@ -350,12 +377,13 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
         im = Image.open(io.BytesIO(pak.leer("textures", t, "png")))
         fotogramas = im.height // im.width if pak.leer("textures", t, "png.mcmeta") else 1
         if t not in dibujos:
-            nombre = t.split("/")[-1]
-            if t.startswith(("polydecorations:", "item/")):
+            # Con el mod delante, para que no choquen dos del mismo nombre.
+            nombre = {"casa": "casa_", "farmersdelight": "cocina_", "polychess": "ajedrez_"}.get(t.split(":")[0], "") + t.split("/")[-1]
+            if t.startswith(PROPIAS):
                 im.convert("RGBA").save(BEDROCK / f"textures/entity/mueble/{nombre}.png", optimize=True)
                 dibujos[t] = nombre, None
             else:
-                suya = {"farmland_moist": "calvoscraft_tierra", "soul_campfire_log": "campfire_log"}.get(nombre, nombre.replace("crimson_stem", "crimson_log") if nombre.startswith("crimson") else nombre)
+                suya = {"farmland_moist": "calvoscraft_tierra", "soul_campfire_log": "campfire_log", "bricks": "brick", "bamboo_stalk": "bamboo_stem", "bamboo_small_leaves": "bamboo_small_leaf", "anvil": "anvil_base", "white_wool": "wool_colored_white", "grass_block_top": "grass_top"}.get(nombre, nombre.replace("crimson_stem", "crimson_log") if nombre.startswith("crimson") else nombre)
                 fijas = {"calvoscraft_tierra": "textures/blocks/farmland_wet", "dirt": "textures/blocks/dirt"}
                 q = fijas.get(suya) or next((suyas[k]["textures"] for k in (suya, f"{suya}_side") if k in suyas), None)
                 if not q:
@@ -371,6 +399,7 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
             giros, talla, centro = en_su_sitio(pieza, m, base)
             q, usadas = cubos(m, talla)
             eje = [r(-centro[0]), r(centro[1] + 8), r(centro[2])]
+            q = [separar(c) for c in q]
             for clave, t in usadas.items():
                 nombre, fotogramas = dibujo(t)
                 suyos = []
@@ -396,17 +425,32 @@ def figuras(pak, objetos, sueltos, terreno, huecos, escribir):
             lista.append(fila)
         return lista.index(fila)
 
+    def poner(clave, m, pared):
+        cual = figura([(PARED if pared else FILAMENT, m)])
+        if cual is not None:
+            java[clave] = [cual, 0]
+        else:
+            print("Sin figura:", clave)
+
+    # Los nuestros (generar_casa.py) pueden cambiar de modelo según la luz o el mueble de al lado.
+    for f in sorted((RAIZ / "mod/src/main/resources/resourcepacks/servidor/data/casa/filament/decoration").glob("*.json")):
+        d = json.loads(f.read_text())
+        # La orientación no cambia el dibujo: la pone MuebleBedrock.
+        modelos = {re.sub(r"^(rotation|facing)=\w+,", "", k): m for k, m in d.get("blockResource", d["itemResource"])["models"].items()}
+        junta = "connectable" in d["behaviour"]
+        for estado, m in modelos.items():
+            formas_suyas = [f"[shape={q}]" for q in ([f"{estado}_left", f"{estado}_right"] if estado in ("inner", "outer") else [estado])] if junta and estado != "default" else [""] if estado == "default" else [f"[{estado}]"]
+            for q in formas_suyas:
+                poner(d["id"] + q, pak.modelo(m), d["properties"]["placement"]["wall"])
     for o in objetos:
         m = simple(pak, o)
         if not m or "fixed" not in m.get("display", {}):
             continue
-        cual = figura([(PARED if o.endswith("wall_shelf") else FILAMENT, m)])
-        if cual is not None:
-            java[o] = [cual, 0]
-        else:
-            print("Sin figura:", o)
+        poner(o, m, o.endswith("wall_shelf"))
     sin = set()
     for estado, _, *piezas in sueltos:
+        if estado.startswith("brewery:") or estado.startswith("farmersdelight:") and "_sign[" in estado:
+            continue  # Ya son bloques del propio juego.
         piezas = [p.split("|") for p in piezas if not p.startswith("null")]
         modelos = [pak.modelo(json.loads(pak.leer("items", p[0]))["model"]["model"]) for p in piezas]
         cual = figura(list(zip(piezas, modelos))) if piezas else None
@@ -436,11 +480,36 @@ def iconos(pak, objetos, escribir, imagen):
     atlas, definiciones = json.loads((BEDROCK / "textures/item_texture.json").read_text()), {}
     atlas["texture_data"] = {k: v for k, v in atlas["texture_data"].items() if not k.startswith("calvoscraft_mueble_")}
     menus, nombres, sin_nombre = {}, {}, 0
-    for mod in ("tsadecorations", "polydecorations"):
+    for mod in ("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery"):
         nombres |= json.loads((RAIZ / f"mod/src/main/resources/resourcepacks/servidor/data/{mod}/lang/es_es.json").read_text())
-    for id, base, modelo in objetos:
+
+    def apuntar(id, base, modelo, uso, **mas):
+        nonlocal sin_nombre
+        nombre = id.replace(":", "_")
+        atlas["texture_data"][f"calvoscraft_mueble_{nombre}"] = {"textures": f"textures/items/mueble/{nombre}"}
+        menus[id] = f"items/mueble/{nombre}"
+        dicho = mas.pop("dicho", None) or next((nombres[c] for c in (f"{q}.{id.replace(':', '.')}" for q in ("item", "block")) if c in nombres), None)
+        sin_nombre += dicho is None
+        definiciones.setdefault(base, []).append({"type": "definition", "model": modelo, "bedrock_identifier": f"calvoscraft:mueble_{nombre}", **({"display_name": dicho} if dicho else {}), **mas,
+            "bedrock_options": {"icon": f"calvoscraft_mueble_{nombre}", "allow_offhand": True, **({"display_handheld": True} if id.endswith(("_knife", ":skillet")) else {})}, **({"components": uso} if uso else {})})
+
+    for id, base, modelo, uso in objetos:
+        if id.startswith("brewery:"):
+            continue
+        uso = json.loads(uso) if id.startswith("farmersdelight:") else {}
+        if modelo != "null" and (plano := simple(pak, modelo, True)):
+            # Los que en Java son un dibujo, tal cual.
+            im = imagen(plano["textures"]["layer0"])
+            for capa in ("layer1", "layer2"):
+                if capa in plano["textures"]:
+                    im.alpha_composite(imagen(plano["textures"][capa]))
+            im.save(carpeta / f"{id.replace(':', '_')}.png", optimize=True)
+            apuntar(id, base, modelo, uso)
+            continue
         m = simple(pak, modelo) if modelo != "null" else None
         if not m:
+            if id.startswith("farmersdelight:"):
+                print("Sin icono:", id)
             continue
         q, usadas = cubos(m, 1)
         caras = []
@@ -460,11 +529,15 @@ def iconos(pak, objetos, escribir, imagen):
         lienzo.paste(icono, ((lienzo.width - icono.width) // 2, (lienzo.height - icono.height) // 2))
         nombre = id.replace(":", "_")
         lienzo.resize((48, 48), Image.Resampling.LANCZOS).quantize(48, method=Image.Quantize.FASTOCTREE).save(carpeta / f"{nombre}.png", optimize=True)
-        atlas["texture_data"][f"calvoscraft_mueble_{nombre}"] = {"textures": f"textures/items/mueble/{nombre}"}
-        menus[id] = f"items/mueble/{nombre}"
-        dicho = next((nombres[c] for c in (f"{q}.{id.replace(':', '.')}" for q in ("item", "block")) if c in nombres), None)
-        sin_nombre += dicho is None
-        definiciones.setdefault(base, []).append({"type": "definition", "model": modelo, "bedrock_identifier": f"calvoscraft:mueble_{nombre}", **({"display_name": dicho} if dicho else {}), "bedrock_options": {"icon": f"calvoscraft_mueble_{nombre}", "allow_offhand": True}})
+        apuntar(id, base, modelo, uso)
+    # Brewery las manda todas con el modelo de una poción; en sus datos va cuál es.
+    beber = {"minecraft:consumable": {"consume_seconds": 1.6, "animation": "drink"}}
+    for f in sorted((RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/item/bebida").glob("*.png")):
+        shutil.copyfile(f, carpeta / f"brewery_{f.stem}.png")
+        # Las que aún hay que envejecer o destilar se ven como mezcla, que es la de sin condiciones.
+        clave, datos = {"mezcla": ("item.brewery.ingredient_mixture", {}), "estropeada": ("item.brewery.failed_drink_bottle", {2: "failed_drink"})}.get(f.stem, (f"drinktype.brewery.{f.stem}", {0: f"brewery:{f.stem}", 2: "finished_drink"}))
+        apuntar(f"brewery:{f.stem}", "minecraft:trial_key", "minecraft:potion", beber, dicho=nombres[clave],
+            **({"predicate": [{"type": "match", "property": "custom_model_data", "index": n, "value": v} for n, v in datos.items()]} if datos else {}))
     escribir(BEDROCK / "textures/item_texture.json", atlas)
     escribir(RAIZ / "servidor/config/Geyser-Fabric/custom_mappings/objetos_muebles.json", {"format_version": 2, "items": definiciones})
     escribir(RAIZ / "mod/src/main/resources/calvoscraft/iconos_muebles.json", menus)

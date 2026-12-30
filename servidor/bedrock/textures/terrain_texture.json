@@ -22,11 +22,8 @@
   "calvoscraft_dirt": {
    "textures": "textures/blocks/dirt"
   },
-  "calvoscraft_miniatura_dragon": {
-   "textures": "textures/blocks/miniatura/dragon"
-  },
-  "calvoscraft_miniatura_golem": {
-   "textures": "textures/blocks/miniatura/golem"
+  "calvoscraft_craneo": {
+   "textures": "textures/entity/skeleton/skeleton"
   },
   "calvoscraft_mueble_basket": {
    "textures": "textures/blocks/mueble/basket"
@@ -75,6 +72,81 @@
   },
   "calvoscraft_mueble_bin_lid_bottom": {
    "textures": "textures/blocks/mueble/bin_lid_bottom"
+  },
+  "calvoscraft_mueble_crate_bottom": {
+   "textures": "textures/blocks/mueble/crate_bottom"
+  },
+  "calvoscraft_mueble_beetroot_crate_top": {
+   "textures": "textures/blocks/mueble/beetroot_crate_top"
+  },
+  "calvoscraft_mueble_beetroot_crate_side": {
+   "textures": "textures/blocks/mueble/beetroot_crate_side"
+  },
+  "calvoscraft_mueble_cabbage_crate_top": {
+   "textures": "textures/blocks/mueble/cabbage_crate_top"
+  },
+  "calvoscraft_mueble_cabbage_crate_side": {
+   "textures": "textures/blocks/mueble/cabbage_crate_side"
+  },
+  "calvoscraft_mueble_carrot_crate_top": {
+   "textures": "textures/blocks/mueble/carrot_crate_top"
+  },
+  "calvoscraft_mueble_carrot_crate_side": {
+   "textures": "textures/blocks/mueble/carrot_crate_side"
+  },
+  "calvoscraft_mueble_onion_crate_top": {
+   "textures": "textures/blocks/mueble/onion_crate_top"
+  },
+  "calvoscraft_mueble_onion_crate_side": {
+   "textures": "textures/blocks/mueble/onion_crate_side"
+  },
+  "calvoscraft_mueble_organic_compost_stage0": {
+   "textures": "textures/blocks/mueble/organic_compost_stage0"
+  },
+  "calvoscraft_mueble_organic_compost_stage1": {
+   "textures": "textures/blocks/mueble/organic_compost_stage1"
+  },
+  "calvoscraft_mueble_organic_compost_stage2": {
+   "textures": "textures/blocks/mueble/organic_compost_stage2"
+  },
+  "calvoscraft_mueble_organic_compost_stage3": {
+   "textures": "textures/blocks/mueble/organic_compost_stage3"
+  },
+  "calvoscraft_mueble_potato_crate_top": {
+   "textures": "textures/blocks/mueble/potato_crate_top"
+  },
+  "calvoscraft_mueble_potato_crate_side": {
+   "textures": "textures/blocks/mueble/potato_crate_side"
+  },
+  "calvoscraft_mueble_rice_bag_bottom": {
+   "textures": "textures/blocks/mueble/rice_bag_bottom"
+  },
+  "calvoscraft_mueble_rice_bag_top": {
+   "textures": "textures/blocks/mueble/rice_bag_top"
+  },
+  "calvoscraft_mueble_rice_bag_side_tied": {
+   "textures": "textures/blocks/mueble/rice_bag_side_tied"
+  },
+  "calvoscraft_mueble_rice_bag_side": {
+   "textures": "textures/blocks/mueble/rice_bag_side"
+  },
+  "calvoscraft_mueble_rich_soil": {
+   "textures": "textures/blocks/mueble/rich_soil"
+  },
+  "calvoscraft_mueble_rich_soil_farmland": {
+   "textures": "textures/blocks/mueble/rich_soil_farmland"
+  },
+  "calvoscraft_mueble_rich_soil_farmland_moist": {
+   "textures": "textures/blocks/mueble/rich_soil_farmland_moist"
+  },
+  "calvoscraft_mueble_rich_soil_farmland_moist_side": {
+   "textures": "textures/blocks/mueble/rich_soil_farmland_moist_side"
+  },
+  "calvoscraft_mueble_tomato_crate_top": {
+   "textures": "textures/blocks/mueble/tomato_crate_top"
+  },
+  "calvoscraft_mueble_tomato_crate_side": {
+   "textures": "textures/blocks/mueble/tomato_crate_side"
   },
   "calvoscraft_mueble_bamboo_bench": {
    "textures": "textures/blocks/mueble/bamboo_bench"
@@ -180,9 +252,6 @@
   },
   "calvoscraft_mueble_nada": {
    "textures": "textures/blocks/mueble/nada"
-  },
-  "calvoscraft_craneo": {
-   "textures": "textures/entity/skeleton/skeleton"
   }
  }
 }
