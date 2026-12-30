@@ -31,8 +31,11 @@ public final class Peticiones {
 	private static final int VOZ = 60 * 20;
 	private static final String GRUPO = "voz:";
 
-	/** @param acepta la orden que se ejecuta como el jugador; vacía, ninguna */
-	private record Peticion(PeticionPayload que, String acepta, String rechaza, int hasta) {
+	/**
+	 * @param acepta la orden que se ejecuta como el jugador; vacía, ninguna
+	 * @param viaje si ya se le ha dicho que antes hay que ir a la ciudad: aceptar otra vez lo lleva
+	 */
+	private record Peticion(PeticionPayload que, String acepta, String rechaza, int hasta, boolean viaje) {
 		int quedan() {
 			return this.hasta - ahora();
 		}
@@ -76,7 +79,7 @@ public final class Peticiones {
 		}
 		Map<String, Peticion> suyas = PENDIENTES.computeIfAbsent(j.getUUID(), k -> new LinkedHashMap<>());
 		suyas.remove(que.id()); // La que se repite pasa al final, con todo su tiempo.
-		suyas.put(que.id(), new Peticion(que, acepta, rechaza, ahora() + que.quedan()));
+		suyas.put(que.id(), new Peticion(que, acepta, rechaza, ahora() + que.quedan(), false));
 		if (tarjeta) {
 			ServerPlayNetworking.send(j, que);
 		}
@@ -98,7 +101,7 @@ public final class Peticiones {
 			if (suyas != null) {
 				suyas.computeIfPresent(id, (k, p) -> {
 					mandar(j, p.que.con(tics));
-					return new Peticion(p.que, p.acepta, p.rechaza, ahora() + tics);
+					return new Peticion(p.que, p.acepta, p.rechaza, ahora() + tics, p.viaje);
 				});
 			}
 		}
@@ -123,11 +126,39 @@ public final class Peticiones {
 			mandar(j, p.que.con(p.quedan()));
 			return;
 		}
+		if (acepta && id.equals(Juegos.INVITACION) && !Viajes.estaEnCasa(j)) {
+			desdeFuera(j, suyas, p);
+			return;
+		}
 		suyas.remove(id);
 		String orden = acepta ? p.acepta : p.rechaza;
 		if (!orden.isEmpty()) {
 			CalvosCraft.servidor().getCommands().performPrefixedCommand(j.createCommandSourceStack(), orden);
 		}
+		if (acepta && id.equals(Juegos.INVITACION) && Juegos.espera(j)) { // No ha podido apuntarse, y ya sabe por qué: la tarjeta vuelve.
+			suyas.put(id, p);
+			mandar(j, p.que.con(p.quedan()));
+		}
+	}
+
+	/** Los juegos son en la ciudad. La tarjeta no se pierde: ofrece ir, y al llegar se cumple sola. */
+	private static void desdeFuera(ServerPlayer j, Map<String, Peticion> suyas, Peticion p) {
+		String id = p.que.id();
+		if (!p.viaje) {
+			PeticionPayload que = p.que.con("Se juega en la ciudad. Acepta de nuevo para ir y apuntarte.", "Ir a la ciudad", p.quedan());
+			suyas.put(id, new Peticion(que, p.acepta, p.rechaza, p.hasta, true));
+			mandar(j, que);
+			return;
+		}
+		suyas.put(id, new Peticion(p.que, p.acepta, p.rechaza, p.hasta, true)); // Otra distinta: en Bedrock, el formulario vuelve a salir si el viaje se cancela.
+		mandar(j, p.que.con(p.quedan()));
+		Viajes.salir(j, () -> {
+			Bienvenida.alSpawn(j);
+			Map<String, Peticion> ahora = PENDIENTES.get(j.getUUID());
+			if (ahora != null && ahora.containsKey(id)) {
+				contestar(j, id, true);
+			}
+		});
 	}
 
 	private static void tic(MinecraftServer servidor) {

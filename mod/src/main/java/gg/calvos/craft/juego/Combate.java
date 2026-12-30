@@ -20,7 +20,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 public final class Combate {
 	private static final int TICKS = 15 * 20;
 	private static final Set<String> HUIDAS = Set.of(
-		"spawn", "ciudad", "parcela", "p", "salvaje", "home", "tpa", "tpahere", "tpaccept", "back", "tumba", "warp", "calvomatica", "noria"
+		"spawn", "ciudad", "parcela", "p", "salvaje", "home", "tpa", "tpahere", "tpaccept", "warp", "calvomatica", "noria"
 	);
 	private record Pelea(int hasta, ServerPlayer rival) {
 	}
@@ -42,14 +42,14 @@ public final class Combate {
 				return;
 			}
 			PELEAS.remove(v.getUUID());
-			Viajes.morir(v);
+			Viajes.olvidar(v.getUUID());
 			if (fuente.getEntity() instanceof ServerPlayer a && a != v) {
 				trofeo(a, v);
 			}
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> {
 			if (!vivo) {
-				Viajes.renacer(ahora);
+				MuertesSeguidas.renacer(ahora);
 			}
 		});
 	}

@@ -208,7 +208,7 @@ public final class Bienvenida {
 	private static void recibir(ServerPlayer j) {
 		if (REANIMADOS.remove(j.getUUID())) {
 			alSpawn(j);
-			Viajes.renacer(j);
+			MuertesSeguidas.renacer(j);
 		}
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
