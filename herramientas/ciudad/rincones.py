@@ -73,10 +73,7 @@ for n_t, (z0, z1) in enumerate(TRAMOS):
                     L.pon(x, yy, z, "stone_bricks" if yy < y else "polished_andesite")
 
 # --- Pasajes entre las parcelas pequeñas: un arco de flores en cada boca y una pérgola en el centro ---------------------------------
-azar_desde(700200)
-for i, j in espejo(PEQUENAS):
-    x0, z0 = i * CELDA - 16, j * CELDA - 16
-    tipo = rng.choice(["florido", "cerezo"])
+def pasaje(x0, z0, tipo):
 
     def arco(ns, t):
         sitio = lambda u: (x0 + u, z0 + t) if ns else (x0 + t, z0 + u)
@@ -112,6 +109,11 @@ for i, j in espejo(PEQUENAS):
             else:
                 L.pon(x, y + 5, z, hojas_de(tipo))
     L.pon(x0 + 15, y + 4, z0 + 15, "lantern[hanging=true]")
+
+
+azar_desde(700200)
+for i, j in espejo(PEQUENAS):
+    pasaje(i * CELDA - 16, j * CELDA - 16, rng.choice(["florido", "cerezo"]))
 
 # --- Paseo del lago: un camino continuo que bordea el río y los dos lagos hasta las puertas -------------------------------------------
 azar_desde(700300)

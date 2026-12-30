@@ -1064,7 +1064,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------
@@ -1114,7 +1114,7 @@ def exportar():
             indice.append((len(datos), len(z)))
             datos += z
     with open(RECURSOS / "ciudad.bin", "wb") as f:
-        f.write(struct.pack(">IIIIII", 0xCA1706, R, RZ, Y0, ALTO, len(L.paleta)))  # hasta dónde llega al sur, este y oeste, y hasta dónde al norte
+        f.write(struct.pack(">IIIIIII", 0xCA1707, R, RZ, L.rs, Y0, ALTO, len(L.paleta)))  # hasta dónde llega al este y al oeste, al norte y al sur
         for b in L.paleta:
             e = (b if ":" in b.split("[")[0] else "minecraft:" + b).encode()
             f.write(struct.pack(">H", len(e)) + e)

@@ -1,4 +1,4 @@
-"""Lienzo de bloques: un volumen de 512x136x512 centrado en la plaza, que puede crecer hacia el norte, con giros y conexiones automáticas."""
+"""Lienzo de bloques: un volumen de 512x136x512 centrado en la plaza, que puede crecer hacia el norte y hacia el sur, con giros y conexiones automáticas."""
 import contextlib
 
 import numpy as np
@@ -58,6 +58,7 @@ class Lienzo:
         self.W = np.zeros((2 * R, ALTO, 2 * R), np.uint16)
         self.ids, self.paleta = {"air": 0}, ["air"]
         self.rz = R  # hasta dónde llega hacia el norte
+        self.rs = R  # y hacia el sur
         self.arboles, self.apunta = [], None  # cada árbol: su pie y los bloques que quiso poner (arboledas.py)
         self.solos = set()  # postes que no se unen a lo que tengan al lado (farolas)
 
@@ -74,6 +75,11 @@ class Lienzo:
         self.W = np.concatenate([np.zeros((2 * R, ALTO, n), np.uint16), self.W], 2)
         self.rz += n
 
+    def ampliar_sur(self, n):
+        """Lo mismo por el sur."""
+        self.W = np.concatenate([self.W, np.zeros((2 * R, ALTO, n), np.uint16)], 2)
+        self.rs += n
+
     def id(self, b):
         if b not in self.ids:
             self.ids[b] = len(self.paleta)
@@ -81,7 +87,7 @@ class Lienzo:
         return self.ids[b]
 
     def dentro(self, x, y, z):
-        return -R <= x < R and Y0 <= y < Y0 + ALTO and -self.rz <= z < R
+        return -R <= x < R and Y0 <= y < Y0 + ALTO and -self.rz <= z < self.rs
 
     def pon(self, x, y, z, b):
         x, y, z = int(x), int(y), int(z)

@@ -332,131 +332,154 @@ def pergola(celda, desde, hasta, y, tipo):
 
 
 ALAMEDAS = {-180: "farolillos", -140: "abedul", -100: "roble", -60: "pergola", -20: "florido", 20: "florido", 60: "pergola", 100: "roble", 140: "cerezo", 180: "farolillos"}
+
+
+def calle_ns(n_l, c, k, tipo):
+    """Lo que se planta a los dos lados de un tramo de calle de norte a sur: el de la fila de celdas k."""
+    azar_desde(620000 + 100 * n_l + k + 50)
+    celda = lambda d, v: (c + d, 40 * k + v)
+    filas_ = [v for v in range(-16, 16) if -RZ < 40 * k + v < L.rs and calle[idx(c - 2, 40 * k + v)] and calle[idx(c + 1, 40 * k + v)]]
+    if len(filas_) < 20:
+        return
+    for v in [min(filas_) - 1] + filas_ + [max(filas_) + 1]:  # una más por cada punta, para que las esquinas no se queden hundidas
+        for d, junto_ in ((-3, -2), (2, 1)):
+            x, z = celda(d, v)
+            if es_borde(x, z):
+                tierra(x, z, s(*celda(junto_, v)))
+                contener(*celda(d + (-1 if d < 0 else 1), v), s(x, z))
+    hueco = {}
+    for d, u in ((-3, 1), (2, -1)):
+        for v in filas_:
+            hueco[d, v] = libre_borde(*celda(d, v))
+    if tipo == "pergola":
+        cabe = lambda v0, v1: all(hueco.get((d, v)) for d in (-3, 2) for v in range(v0, v1 + 1))
+        for v0, v1 in [(-12, 12)] if cabe(-12, 12) else [q for q in ((-12, -4), (4, 12)) if cabe(*q)]:  # si hay un paso en el centro, dos más cortas
+            pergola(celda, v0, v1, max(s(*celda(0, v)) for v in range(v0, v1 + 1)), "florido" if c > 0 else "cerezo")
+            hueco.update({(d, v): False for d in (-3, 2) for v in range(v0, v1 + 1, 4)})
+    elif tipo == "farolillos":
+        for v in (-12, -4, 4, 12):
+            if hueco.get((-3, v)) and hueco.get((2, v)):
+                y = s(*celda(0, v))
+                for d in (-3, 2):
+                    x, z = celda(d, v)
+                    L.pon(x, y + 1, z, "polished_blackstone_wall")
+                    for j in range(2, 7):
+                        L.pon(x, y + j, z, "dark_oak_fence")
+                    hueco[d, v] = False
+                for d in range(-2, 2):
+                    x, z = celda(d, v)
+                    L.pon(x, y + 6, z, "iron_chain[axis=x]")
+                    if d in (-1, 0):
+                        L.pon(x, y + 5, z, "lantern[hanging=true]")
+    else:
+        for v in (-12, -4, 4, 12):
+            for d, u in ((-3, 1), (2, -1)):
+                if hueco.get((d, v)):
+                    hueco[d, v] = not arbol_paseo(*celda(d, v), u, 0, tipo)
+        for v in (-8, 8):
+            if (0, v) and calle[idx(*celda(0, v))]:
+                colgar(*celda(-1 if v < 0 else 0, v), s(*celda(0, v)))
+    for d, vs, mira in ((-3, (-9, -8, -7), "east"), (2, (7, 8, 9), "west")):
+        if tipo != "pergola" and all(hueco.get((d, v)) for v in vs) and banco_paseo([celda(d, v) for v in vs], mira):
+            hueco.update({(d, v): False for v in vs})
+    for (d, v), ok in hueco.items():
+        if ok:
+            parterre(*celda(d, v), v + 16 + d)
+
+
 for n_l, c in enumerate(LINEAS_X):
     for k in range(-8, 6):
-        azar_desde(620000 + 100 * n_l + k + 50)
-        celda = lambda d, v: (c + d, 40 * k + v)
-        filas_ = [v for v in range(-16, 16) if -RZ < 40 * k + v < R and calle[idx(c - 2, 40 * k + v)] and calle[idx(c + 1, 40 * k + v)]]
-        if len(filas_) < 20:
-            continue
-        for v in [min(filas_) - 1] + filas_ + [max(filas_) + 1]:  # una más por cada punta, para que las esquinas no se queden hundidas
-            for d, junto_ in ((-3, -2), (2, 1)):
-                x, z = celda(d, v)
-                if es_borde(x, z):
-                    tierra(x, z, s(*celda(junto_, v)))
-                    contener(*celda(d + (-1 if d < 0 else 1), v), s(x, z))
-        tipo = ALAMEDAS[c]
-        hueco = {}
-        for d, u in ((-3, 1), (2, -1)):
-            for v in filas_:
-                hueco[d, v] = libre_borde(*celda(d, v))
-        if tipo == "pergola":
-            cabe = lambda v0, v1: all(hueco.get((d, v)) for d in (-3, 2) for v in range(v0, v1 + 1))
-            for v0, v1 in [(-12, 12)] if cabe(-12, 12) else [q for q in ((-12, -4), (4, 12)) if cabe(*q)]:  # si hay un paso en el centro, dos más cortas
-                pergola(celda, v0, v1, max(s(*celda(0, v)) for v in range(v0, v1 + 1)), "florido" if c > 0 else "cerezo")
-                hueco.update({(d, v): False for d in (-3, 2) for v in range(v0, v1 + 1, 4)})
-        elif tipo == "farolillos":
-            for v in (-12, -4, 4, 12):
-                if hueco.get((-3, v)) and hueco.get((2, v)):
-                    y = s(*celda(0, v))
-                    for d in (-3, 2):
-                        x, z = celda(d, v)
-                        L.pon(x, y + 1, z, "polished_blackstone_wall")
-                        for j in range(2, 7):
-                            L.pon(x, y + j, z, "dark_oak_fence")
-                        hueco[d, v] = False
-                    for d in range(-2, 2):
-                        x, z = celda(d, v)
-                        L.pon(x, y + 6, z, "iron_chain[axis=x]")
-                        if d in (-1, 0):
-                            L.pon(x, y + 5, z, "lantern[hanging=true]")
-        else:
-            for v in (-12, -4, 4, 12):
-                for d, u in ((-3, 1), (2, -1)):
-                    if hueco.get((d, v)):
-                        hueco[d, v] = not arbol_paseo(*celda(d, v), u, 0, tipo)
-            for v in (-8, 8):
-                if (0, v) and calle[idx(*celda(0, v))]:
-                    colgar(*celda(-1 if v < 0 else 0, v), s(*celda(0, v)))
-        for d, vs, mira in ((-3, (-9, -8, -7), "east"), (2, (7, 8, 9), "west")):
-            if tipo != "pergola" and all(hueco.get((d, v)) for v in vs) and banco_paseo([celda(d, v) for v in vs], mira):
-                hueco.update({(d, v): False for v in vs})
-        for (d, v), ok in hueco.items():
-            if ok:
-                parterre(*celda(d, v), v + 16 + d)
+        calle_ns(n_l, c, k, ALAMEDAS[c])
 
 # Calles con entradas: los árboles, los bancos y las farolas van en la acera de enfrente.
 ARBOLES_Z = ["florido", "cerezo", "abedul", "roble"]
+
+
+def calle_eo(n_l, c, k):
+    """Lo mismo en un tramo de este a oeste: el de la columna de celdas k."""
+    azar_desde(640000 + 100 * n_l + k + 50)
+    celda = lambda d, v: (40 * k + v, c + d)
+    filas_ = [v for v in range(-16, 16) if calle[idx(40 * k + v, c - 2)] and calle[idx(40 * k + v, c + 1)] and not cruce[idx(40 * k + v, c)]]
+    if len(filas_) < 16:
+        return
+    for v in [min(filas_) - 1] + filas_ + [max(filas_) + 1]:  # una más por cada punta, para que las esquinas no se queden hundidas
+        for d, junto_ in ((-3, -2), (2, 1)):
+            x, z = celda(d, v)
+            if es_borde(x, z):
+                tierra(x, z, s(*celda(junto_, v)))
+                contener(*celda(d + (-1 if d < 0 else 1), v), s(x, z))
+    hueco = {(d, v): libre_borde(*celda(d, v)) for d in (-3, 2) for v in filas_}
+    for v in (-12, -4, 4, 12):
+        if hueco.get((2, v)):
+            hueco[2, v] = not arbol_paseo(*celda(2, v), 0, -1, ARBOLES_Z[(n_l + k) % 4], 5, 2.6, 2.3)
+    for v in (-15, 14):
+        if hueco.get((-3, v)):
+            x, z = celda(-3, v)
+            md.farola(L, x, s(x, z) + 1, z)
+            hueco[-3, v] = False
+    for vs in ((-9, -8, -7), (-1, 0, 1), (7, 8, 9)):
+        if all(hueco.get((2, v)) for v in vs) and banco_paseo([celda(2, v) for v in vs], "north"):
+            hueco.update({(2, v): False for v in vs})
+            break
+    for (d, v), ok in hueco.items():
+        if ok:
+            parterre(*celda(d, v), v + 16 + d)
+
+
 for n_l, c in enumerate(LINEAS_Z):
     for k in range(-5, 6):
-        azar_desde(640000 + 100 * n_l + k + 50)
-        celda = lambda d, v: (40 * k + v, c + d)
-        filas_ = [v for v in range(-16, 16) if calle[idx(40 * k + v, c - 2)] and calle[idx(40 * k + v, c + 1)] and not cruce[idx(40 * k + v, c)]]
-        if len(filas_) < 16:
-            continue
-        for v in [min(filas_) - 1] + filas_ + [max(filas_) + 1]:  # una más por cada punta, para que las esquinas no se queden hundidas
-            for d, junto_ in ((-3, -2), (2, 1)):
-                x, z = celda(d, v)
-                if es_borde(x, z):
-                    tierra(x, z, s(*celda(junto_, v)))
-                    contener(*celda(d + (-1 if d < 0 else 1), v), s(x, z))
-        hueco = {(d, v): libre_borde(*celda(d, v)) for d in (-3, 2) for v in filas_}
-        for v in (-12, -4, 4, 12):
-            if hueco.get((2, v)):
-                hueco[2, v] = not arbol_paseo(*celda(2, v), 0, -1, ARBOLES_Z[(n_l + k) % 4], 5, 2.6, 2.3)
-        for v in (-15, 14):
-            if hueco.get((-3, v)):
-                x, z = celda(-3, v)
-                md.farola(L, x, s(x, z) + 1, z)
-                hueco[-3, v] = False
-        for vs in ((-9, -8, -7), (-1, 0, 1), (7, 8, 9)):
-            if all(hueco.get((2, v)) for v in vs) and banco_paseo([celda(2, v) for v in vs], "north"):
-                hueco.update({(2, v): False for v in vs})
-                break
-        for (d, v), ok in hueco.items():
-            if ok:
-                parterre(*celda(d, v), v + 16 + d)
-# Esquinas de los cruces: farola en dos y arbusto en flor en las otras dos.
-for cx in LINEAS_X:
-    for cz in LINEAS_Z:
-        if not cruce[idx(cx, cz)]:
-            continue
-        for dx, dz, que in ((-3, -3, "farola"), (2, 2, "farola"), (-3, 2, "flor"), (2, -3, "flor")):
-            x, z = cx + dx, cz + dz
-            if libre_borde(x, z):
-                y = s(cx, cz)
-                tierra(x, z, y)
-                if que == "farola":
-                    md.farola(L, x, y + 1, z)
-                else:
-                    L.pon(x, y + 1, z, "flowering_azalea")
-                ocupado[idx(x, z)] = True
+        calle_eo(n_l, c, k)
 
-# Junto a la muralla: un árbol cada diez bloques, entre pilares, con bancos y farolas alternos.
+
+def esquinas(lineas_z):
+    """Esquinas de los cruces: farola en dos y arbusto en flor en las otras dos."""
+    for cx in LINEAS_X:
+        for cz in lineas_z:
+            if not cruce[idx(cx, cz)]:
+                continue
+            for dx, dz, que in ((-3, -3, "farola"), (2, 2, "farola"), (-3, 2, "flor"), (2, -3, "flor")):
+                x, z = cx + dx, cz + dz
+                if libre_borde(x, z):
+                    y = s(cx, cz)
+                    tierra(x, z, y)
+                    if que == "farola":
+                        md.farola(L, x, y + 1, z)
+                    else:
+                        L.pon(x, y + 1, z, "flowering_azalea")
+                    ocupado[idx(x, z)] = True
+
+
+esquinas(LINEAS_Z)
+
+def junto_a_la_muralla(donde):
+    """Un árbol cada diez bloques, entre pilares, con bancos y farolas alternos."""
+    for a, b in zip(*np.nonzero((RAD == 220) & vale & donde)):
+        x, z = int(a) - R, int(b) - RZ
+        este_oeste = x in (-221, 220)
+        if not libre_borde(x, z):
+            continue
+        if este_oeste and z in (-221 - NORTE, L.rs - R + 220 - 8 * (L.rs > R)):  # las esquinas, con un arbusto para que no quede un hueco
+            L.pon(x, s(x, z) + 1, z, "flowering_azalea")
+            continue
+        t, lejos = (z, abs(z)) if este_oeste else (x, abs(x))
+        if lejos < 13:
+            continue
+        ux, uz = ((1 if x < 0 else -1), 0) if este_oeste else (0, (1 if z < 0 else -1))
+        if s(x + ux, z + uz) != s(x, z):
+            tierra(x, z, s(x + ux, z + uz))
+        q = t % 20
+        if q in (5, 15):
+            arbol_paseo(x, z, ux, uz, ["roble", "cerezo", "abedul", "florido"][(t // 20) % 4], 4, 2.8, 2.2)
+        elif q == 0:
+            md.farola(L, x, s(x, z) + 1, z)
+        elif q in (9, 10, 11):
+            L.pon(x, s(x, z) + 1, z, f"spruce_stairs[facing={md.LADOS[-ux, -uz]},half=bottom,shape=straight]")
+        elif L.libre(x, s(x, z) + 1, z):
+            parterre(x, z, t)
+
+
 azar_desde(660001)
-for a, b in zip(*np.nonzero((RAD == 220) & vale)):
-    x, z = int(a) - R, int(b) - RZ
-    este_oeste = x in (-221, 220)
-    if not libre_borde(x, z):
-        continue
-    if este_oeste and z in (-221 - NORTE, 220):  # las esquinas, con un arbusto para que no quede un hueco
-        L.pon(x, s(x, z) + 1, z, "flowering_azalea")
-        continue
-    t, lejos = (z, abs(z)) if este_oeste else (x, abs(x))
-    if lejos < 13:
-        continue
-    ux, uz = ((1 if x < 0 else -1), 0) if este_oeste else (0, (1 if z < 0 else -1))
-    if s(x + ux, z + uz) != s(x, z):
-        tierra(x, z, s(x + ux, z + uz))
-    q = t % 20
-    if q in (5, 15):
-        arbol_paseo(x, z, ux, uz, ["roble", "cerezo", "abedul", "florido"][(t // 20) % 4], 4, 2.8, 2.2)
-    elif q == 0:
-        md.farola(L, x, s(x, z) + 1, z)
-    elif q in (9, 10, 11):
-        L.pon(x, s(x, z) + 1, z, f"spruce_stairs[facing={md.LADOS[-ux, -uz]},half=bottom,shape=straight]")
-    elif L.libre(x, s(x, z) + 1, z):
-        parterre(x, z, t)
+junto_a_la_muralla(True)
 
 
 def abrir(filas_, n):
