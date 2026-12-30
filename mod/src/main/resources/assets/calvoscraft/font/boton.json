@@ -1,0 +1,29 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/chat/botones.png",
+   "ascent": 8,
+   "height": 10,
+   "chars": [
+    "[]\u00a0!\"#$%&'()*+,-",
+    "./0123456789:;<=",
+    ">?@ABCDEFGHIJKLM",
+    "NOPQRSTUVWXYZ\\^_",
+    "`abcdefghijklmno",
+    "pqrstuvwxyz{|}~\u00e1",
+    "\u00e9\u00ed\u00f3\u00fa\u00fc\u00f1\u00c1\u00c9\u00cd\u00d3\u00da\u00dc\u00d1\u00bf\u00a1\u00ab",
+    "\u00bb\u2026\u00b7\u00ba\u00aa\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "space",
+   "advances": {
+    "\ue0f0": -1.0,
+    "\ue0f1": -0.75,
+    "\ue0f2": -1.5,
+    "\ue0f3": -1.25
+   }
+  }
+ ]
+}

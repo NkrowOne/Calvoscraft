@@ -79,7 +79,7 @@
       "ascent": 7,
       "height": 8,
       "chars": [
-        "\ue020\ue021\ue022\ue023\ue024\ue025\ue026\ue027"
+        "\ue020\ue021\ue022\ue023\ue024\ue025\ue026"
       ]
     },
     {
@@ -201,7 +201,7 @@
     },
     {
       "type": "bitmap",
-      "file": "minecraft:item/bell.png",
+      "file": "minecraft:item/barrier.png",
       "ascent": 7,
       "height": 8,
       "chars": [
@@ -210,7 +210,7 @@
     },
     {
       "type": "bitmap",
-      "file": "minecraft:item/iron_pickaxe.png",
+      "file": "minecraft:item/bell.png",
       "ascent": 7,
       "height": 8,
       "chars": [
@@ -219,11 +219,20 @@
     },
     {
       "type": "bitmap",
-      "file": "minecraft:item/clock_00.png",
+      "file": "minecraft:item/iron_pickaxe.png",
       "ascent": 7,
       "height": 8,
       "chars": [
         "\ue092"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/clock_00.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue093"
       ]
     },
     {
@@ -263,107 +272,13 @@
       ]
     },
     {
-      "type": "bitmap",
-      "file": "calvoscraft:font/chat/botones.png",
-      "ascent": 8,
-      "height": 10,
-      "chars": [
-        "\ue100\u0000",
-        "\ue102\u0000",
-        "\ue104\u0000",
-        "\ue106\u0000",
-        "\ue108\u0000",
-        "\ue10a\ue10b",
-        "\ue10c\u0000",
-        "\ue10e\u0000",
-        "\ue110\u0000",
-        "\ue112\ue113",
-        "\ue114\u0000",
-        "\ue116\u0000",
-        "\ue118\u0000",
-        "\ue11a\u0000",
-        "\ue11c\u0000",
-        "\ue11e\u0000",
-        "\ue120\u0000",
-        "\ue122\u0000",
-        "\ue124\ue125",
-        "\ue126\u0000",
-        "\ue128\u0000",
-        "\ue12a\u0000",
-        "\ue12c\u0000",
-        "\ue12e\u0000",
-        "\ue130\u0000",
-        "\ue132\u0000",
-        "\ue134\u0000",
-        "\ue136\u0000",
-        "\ue138\u0000",
-        "\ue13a\u0000",
-        "\ue13c\u0000",
-        "\ue13e\u0000",
-        "\ue140\u0000",
-        "\ue142\u0000",
-        "\ue144\u0000",
-        "\ue146\u0000",
-        "\ue148\u0000",
-        "\ue14a\u0000",
-        "\ue14c\u0000",
-        "\ue14e\u0000",
-        "\ue150\u0000",
-        "\ue152\u0000",
-        "\ue154\u0000",
-        "\ue156\u0000",
-        "\ue158\ue159",
-        "\ue15a\u0000",
-        "\ue15c\u0000",
-        "\ue15e\u0000",
-        "\ue160\u0000",
-        "\ue162\u0000",
-        "\ue164\u0000",
-        "\ue166\ue167",
-        "\ue168\u0000",
-        "\ue16a\u0000",
-        "\ue16c\u0000",
-        "\ue16e\ue16f",
-        "\ue170\ue171",
-        "\ue172\ue173",
-        "\ue174\u0000",
-        "\ue176\ue177",
-        "\ue178\ue179",
-        "\ue17a\u0000",
-        "\ue17c\u0000",
-        "\ue17e\u0000",
-        "\ue180\u0000",
-        "\ue182\u0000",
-        "\ue184\u0000",
-        "\ue186\ue187",
-        "\ue188\ue189",
-        "\ue18a\ue18b",
-        "\ue18c\u0000",
-        "\ue18e\u0000",
-        "\ue190\ue191",
-        "\ue192\ue193",
-        "\ue194\u0000",
-        "\ue196\ue197",
-        "\ue198\ue199",
-        "\ue19a\ue19b",
-        "\ue19c\ue19d",
-        "\ue19e\u0000",
-        "\ue1a0\ue1a1",
-        "\ue1a2\ue1a3",
-        "\ue1a4\ue1a5",
-        "\ue1a6\ue1a7",
-        "\ue1a8\ue1a9",
-        "\ue1aa\ue1ab"
-      ]
-    },
-    {
       "type": "space",
       "advances": {
         "\ue0f0": 3,
         "\ue0f1": 4,
         "\ue0f2": 2,
-        "\ue0f3": -1,
-        "\ue0f4": -4,
+        "\ue0f3": -4,
+        "\ue0f4": -1,
         "\ue0f5": -247
       }
     }
