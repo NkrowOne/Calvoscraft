@@ -297,7 +297,7 @@ def main():
     # Las mismas letras a distintas alturas, para escribir en cualquier sitio del menú.
     medidas = {}
     for nombre, tam, y in (
-        ("monedas", 8, 11.3), ("frase", 8, 25.5), ("cuenta", 6.4, 99.4),
+        ("monedas", 8, 11.3), ("monedas_chicas", 6.2, 10.7), ("frase", 8, 25.5), ("cuenta", 6.4, 99.4),
         ("recibo_titulo", 8, 44.4), ("recibo_cuanto", 8.6, 79), ("recibo_que0", 5.6, 84.8), ("recibo_que1", 5.6, 89.8), ("recibo_pie", 6.4, 103.5),
     ):
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [

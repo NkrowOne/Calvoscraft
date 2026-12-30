@@ -64,7 +64,7 @@ public final class MenuIvy {
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get(Economia.pendiente(id) ? "recoger" : "vuelve").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("progreso").get(llevo * 10 / e.cuanto()).getAsString()))
-			.append(LAMINA.escribir("monedas", 8, 134 + (36 - LAMINA.ancho(monedas, 8)) / 2, monedas, 0xFFFFFF))
+			.append(LAMINA.saldo("monedas", 152, Parcelas.cuenta(id).monedas))
 			.append(LAMINA.escribir("frase", 8, 45, frase, 0xDDD3FF))
 			.append(LAMINA.escribir("cuenta", 6.4, 40 - LAMINA.ancho(cuenta, 6.4) / 2, cuenta, llevo >= e.cuanto() ? 0x7FE09A : 0xA5B4D4));
 	}
@@ -94,7 +94,7 @@ public final class MenuIvy {
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get("recibo").getAsString()));
 		LAMINA.datos.getAsJsonArray("premios").get(piezas.size() - 1).getAsJsonArray().forEach(x -> t.append(LAMINA.pieza(x.getAsString())));
-		t.append(LAMINA.centrar("monedas", 8, 152, String.valueOf(saldo), 0xFFFFFF))
+		t.append(LAMINA.saldo("monedas", 152, saldo))
 			.append(LAMINA.escribir("frase", 8, 45, r.frase(), 0xDDD3FF))
 			.append(LAMINA.centrar("recibo_titulo", 8, 88, r.titulo(), r.extra() ? 0xFFD66E : 0xFFFFFF))
 			.append(LAMINA.escribir("recibo_pie", 6.4, 18, r.pie(), 0xFFFFFF))
@@ -214,7 +214,7 @@ public final class MenuIvy {
 			);
 			this.boton(33, 3, 2, icono(Items.GOLDEN_APPLE, "&c&lCúrame", "&7Recupera vida y hambre", "&7Cada 5 minutos"), x -> this.hacer(MenuIvy::curar), 118, 77, 53, 31);
 			for (int i = 0; i < 3; i++) {
-				this.icono(36 + 3 * i, new ItemStack(i == 0 ? Items.WRITABLE_BOOK : i == 1 ? Items.GRASS_BLOCK : Items.GOLDEN_APPLE));
+				this.iconoDeLinea(36 + 3 * i, new ItemStack(i == 0 ? Items.WRITABLE_BOOK : i == 1 ? Items.GRASS_BLOCK : Items.GOLDEN_APPLE));
 			}
 			this.boton(45, 3, 1, icono(Items.ENDER_PEARL, "&b&lMundo salvaje", "&7Un lugar aleatorio para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar), 5, 111, 53, 13);
 			this.boton(48, 3, 1, icono(Items.IRON_SWORD, "&6&lClasificación", "&7Clasificación de combates entre jugadores"), x -> this.irse(Ventanas::calvas), 61.5, 111, 53, 13);

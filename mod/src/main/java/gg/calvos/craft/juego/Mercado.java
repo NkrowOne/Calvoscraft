@@ -304,7 +304,7 @@ public final class Mercado {
 		var t = Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal()).getAsString()))
-			.append(LAMINA.centrar("mercado_monedas", 8, 156, monedas, 0xFFFFFF))
+			.append(LAMINA.saldo("mercado_monedas", 156, Parcelas.cuenta(id).monedas))
 			.append(LAMINA.escribir("mercado_frase", 7.4, 45, frase, 0xD8F3DF))
 			.append(LAMINA.centrar("mercado_pie", 6.6, 88, pie(j, p, pagina, paginas), 0xC3CFEA));
 		if (paginas > 1) {
@@ -409,6 +409,9 @@ public final class Mercado {
 				libro.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, nueva);
 				// En «Comprar», las dos últimas casillas son la flecha.
 				int hueco = this.pestana == Pestana.COMPRAR ? 51 : 53;
+				if (this.dibujado) {
+					con(libro, nueva ? "chico/writable_book" : "chico/written_book");
+				}
 				this.getContainer().setItem(hueco, marcar(libro, hueco));
 				this.acciones.put(hueco, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)));
 			}

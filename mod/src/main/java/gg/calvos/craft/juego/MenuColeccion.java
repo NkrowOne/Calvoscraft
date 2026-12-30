@@ -28,6 +28,8 @@ final class MenuColeccion extends Compras {
 	/** El borde izquierdo de las piezas, el sitio de la foto grande y el centro de su ficha. */
 	private static final int IZQUIERDA = 5, FOTO = 118, ANCHO_FOTO = 53;
 	private static final double CENTRO = 144;
+	/** Lo que puede medir un texto en la ficha de la derecha sin tocar sus bordes. */
+	private static final int HUECO = 46;
 	private static final int PESTANAS = 3;
 
 	private final Apartado desde;
@@ -254,8 +256,10 @@ final class MenuColeccion extends Compras {
 			int n = this.cuantas(), ancho = 108 / n;
 			for (int i = 0; i < n; i++) {
 				int g = this.primera() + i;
+				String nombre = this.grupos.get(g).nombre();
+				boolean cabe = LAMINA.ancho(nombre, 5.8) <= ancho - 7;
 				t.append(LAMINA.en(objeto("pestanas").getAsJsonArray(String.valueOf(n)).get(g == this.grupo ? 1 : 0).getAsString(), IZQUIERDA + i * ancho, ancho, CLARO))
-					.append(LAMINA.centrar("coleccion_pestana", 5.8, IZQUIERDA + (i + 0.5) * ancho, recortar(this.grupos.get(g).nombre(), 5.8, ancho - 2), g == this.grupo ? CLARO : SUAVE));
+					.append(LAMINA.centrar(cabe ? "coleccion_pestana" : "coleccion_pestana_chica", cabe ? 5.8 : 5, IZQUIERDA + (i + 0.5) * ancho, recortar(nombre, cabe ? 5.8 : 5, ancho - 6), g == this.grupo ? CLARO : SUAVE));
 			}
 		}
 		this.dibujarFicha(t);
@@ -303,11 +307,26 @@ final class MenuColeccion extends Compras {
 			t.append(LAMINA.en(LAMINA.datos.get("disco").getAsString(), FOTO, ANCHO_FOTO, apagar(p.color())))
 				.append(LAMINA.en(objeto("vistas").get(p.clave()).getAsString(), FOTO + 1, ANCHO_FOTO - 3, CLARO));
 		}
-		List<String> l = LAMINA.ancho(p.nombre(), 6.8) <= 49 ? List.of(p.nombre()) : LAMINA.partir(p.nombre(), 6.4, 50);
+		if (LAMINA.ancho(p.nombre(), 6.8) > HUECO && LAMINA.ancho(p.nombre(), 6.2) <= HUECO) {
+			t.append(LAMINA.centrar("coleccion_nombre_chico", 6.2, CENTRO, p.nombre(), p.color()));
+			this.pie(t);
+			return;
+		}
+		List<String> l = LAMINA.ancho(p.nombre(), 6.8) <= HUECO ? List.of(p.nombre()) : LAMINA.partir(p.nombre(), 6.4, HUECO + 2);
 		for (int i = 0; i < Math.min(2, l.size()); i++) {
 			t.append(LAMINA.centrar("coleccion_nombre" + (l.size() > 1 ? i : ""), l.size() > 1 ? 6.4 : 6.8, CENTRO, l.get(i), p.color()));
 		}
-		t.append(LAMINA.centrar("coleccion_pie", 5.8, CENTRO, p.pie(), p.suya() ? VERDE : ORO));
+		this.pie(t);
+	}
+
+	/** En qué punto está. Si no cabe, más pequeño y, si tampoco, sin la unidad: es la misma moneda de siempre. */
+	private void pie(MutableComponent t) {
+		String pie = this.pieza.pie();
+		boolean cabe = LAMINA.ancho(pie, 5.8) <= HUECO;
+		if (!cabe && LAMINA.ancho(pie, 5) > HUECO) {
+			pie = pie.replace(" monedas", "");
+		}
+		t.append(LAMINA.centrar(cabe ? "coleccion_pie" : "coleccion_pie_chico", cabe ? 5.8 : 5, CENTRO, recortar(pie, cabe ? 5.8 : 5, HUECO + 1), this.pieza.suya() ? VERDE : ORO));
 	}
 
 	// --- Los botones --------------------------------------------------------------------------------------------
@@ -333,7 +352,7 @@ final class MenuColeccion extends Compras {
 					this.leer();
 					this.contestar(this.saludo());
 				});
-				this.icono(9 + 9 * a.ordinal(), icono);
+				this.iconoDeLinea(9 + 9 * a.ordinal(), icono);
 			}
 			return;
 		}

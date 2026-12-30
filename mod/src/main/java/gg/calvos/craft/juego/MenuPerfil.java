@@ -334,13 +334,13 @@ final class MenuPerfil extends Botonera {
 		for (int i = 0; i < filas.size(); i++) {
 			Renglon r = filas.get(i);
 			if (encargos) {
-				t.append(LAMINA.escribir("coleccion_renglon" + i, 6.8, 28, r.nombre, CLARO));
+				t.append(LAMINA.escribir("coleccion_renglon" + i, 6.4, 28, r.nombre, CLARO));
 			}
-			t.append(LAMINA.escribir("coleccion_detalle" + i, 5.6, 28, MenuColeccion.recortar(r.detalle, 5.6, 87), r.color()))
+			t.append(LAMINA.escribir("coleccion_detalle" + i, 5.4, 28, MenuColeccion.recortar(r.detalle, 5.4, 90), r.color()))
 				.append(LAMINA.escribir("coleccion_cuenta" + i, 5.8, 160 - LAMINA.ancho(r.cuenta, 5.8), r.cuenta, r.van >= r.todos ? VERDE : ORO))
-				.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barras").get(i).getAsJsonArray().get(parte(r.van, r.todos)).getAsString(), 118, 42, CLARO));
+				.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barras").get(i).getAsJsonArray().get(parte(r.van, r.todos)).getAsString(), 124, 36, CLARO));
 			if (r.aviso) {
-				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("avisos").get(i).getAsString(), (int) Math.ceil(30 + LAMINA.ancho(r.nombre, 6.2) * 6.8 / 6.2), 8, CLARO));
+				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("avisos").get(i).getAsString(), (int) Math.ceil(30 + LAMINA.ancho(r.nombre, 6.4)), 8, CLARO));
 			}
 		}
 		return t;
@@ -389,7 +389,7 @@ final class MenuPerfil extends Botonera {
 				Renglon r = l.get(i);
 				ItemStack icono = icono(r.icono, (r.aviso ? "&a&l" : "&e") + r.nombre, (r.van >= r.todos ? "&a" : "&f") + r.cuenta + " &8· " + (r.aviso ? "&a" : "&f") + r.detalle, "&7" + r.ayuda);
 				this.boton(this.dibujado ? 9 + 9 * i : 20 + i, this.dibujado ? 9 : 1, 1, icono, r.accion);
-				this.icono(9 + 9 * i, icono);
+				this.iconoDeLinea(9 + 9 * i, icono);
 			}
 			return;
 		}
