@@ -85,6 +85,7 @@ public final class Juegos {
 	private static final int CHUNKS = 3;
 	/** Lo que tarda en poder repetirse un golpe. */
 	private static final int GOLPE = 9;
+	private static final int PAGA_JEFE = 40, PAGA_INTENTO = 10;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
 	/** Lo que se puede hacer sin salir de la partida. */
 	private static final Set<String> PERMITIDOS = Set.of(
@@ -431,9 +432,25 @@ public final class Juegos {
 		}
 	}
 
+	/** Uno que estaba en la grada vuelve a jugar. @return si sigue aquí */
+	static boolean volver(Jugador p, Vec3 donde) {
+		if (DENTRO.get(Partida.id(p)) != p) {
+			return false;
+		}
+		p.vivo = true;
+		p.j.getInventory().clearContent();
+		partida.equipar(p);
+		p.j.getInventory().setSelectedSlot(0);
+		p.j.connection.send(new ClientboundSetHeldSlotPacket(0));
+		llevar(p, donde);
+		titulo(p.j, "&a&l¡Vuelves!", "&fTienes una vida", 0, 30, 10);
+		sonar(p.j, SoundEvents.PLAYER_LEVELUP, 0.8F, 1.4F);
+		return true;
+	}
+
 	private static void golpear(ServerPlayer a, ServerPlayer v) {
 		Jugador uno = DENTRO.get(a.getUUID()), otro = DENTRO.get(v.getUUID());
-		if (fase != Fase.JUEGO || uno == null || otro == null || !uno.vivo || !otro.vivo || partida.t - uno.golpea < GOLPE || partida.t - otro.golpeado < GOLPE) {
+		if (fase != Fase.JUEGO || partida.juntos() || uno == null || otro == null || !uno.vivo || !otro.vivo || partida.t - uno.golpea < GOLPE || partida.t - otro.golpeado < GOLPE) {
 			return;
 		}
 		uno.golpea = partida.t;
@@ -465,6 +482,10 @@ public final class Juegos {
 			return false;
 		}
 		Jugador p = DENTRO.get(victima.getUUID());
+		if (p == null && fase == Fase.JUEGO && ((Snowball) bola).getOwner() instanceof ServerPlayer j) {
+			partida.polvo(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CONCRETE.red().defaultBlockState()), bola.position(), 14, 0.25, 0.25, 0.05);
+			partida.tomate(j, victima);
+		}
 		if (p != null) {
 			partida.polvo(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CONCRETE.red().defaultBlockState()), victima.position().add(0, 1.4, 0), 14, 0.25, 0.25, 0.05);
 			victima.level().playSound(null, victima.blockPosition(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 1, 1.2F);
@@ -497,6 +518,7 @@ public final class Juegos {
 				if (t == 1 || t % 25 == 0) {
 					celebrar();
 				}
+				partida.despues();
 				if (t >= FINAL) {
 					cerrar();
 				}
@@ -564,7 +586,7 @@ public final class Juegos {
 		}
 		APUNTADOS.removeIf(id -> servidor.getPlayerList().getPlayer(id) == null);
 		int faltan = espera - t;
-		if (APUNTADOS.size() >= (partida.tipo == Tipo.MENU ? 1 : 2) && faltan > CORTA && conectados().stream().allMatch(j -> APUNTADOS.contains(j.getUUID()))) {
+		if (APUNTADOS.size() >= (partida.tipo.sola() ? 1 : 2) && faltan > CORTA && conectados().stream().allMatch(j -> APUNTADOS.contains(j.getUUID()))) {
 			espera = t + CORTA;
 			faltan = CORTA;
 		}
@@ -580,8 +602,8 @@ public final class Juegos {
 		}
 		List<ServerPlayer> van = APUNTADOS.stream().map(id -> servidor.getPlayerList().getPlayer(id)).filter(Juegos::puede).collect(Collectors.toCollection(ArrayList::new));
 		APUNTADOS.clear();
-		if (van.isEmpty() || van.size() == 1 && partida.tipo != Tipo.MENU) {
-			van.forEach(j -> j.sendSystemMessage(Texto.aviso("&fNo se ha apuntado nadie más a «" + partida.tipo.nombre + "». Solo «" + Tipo.MENU.nombre + "» se puede jugar sin compañía: &e/juegos")));
+		if (van.isEmpty() || van.size() == 1 && !partida.tipo.sola()) {
+			van.forEach(j -> j.sendSystemMessage(Texto.aviso("&fNo se ha apuntado nadie más a «" + partida.tipo.nombre + "». Sin compañía se puede jugar a «" + Tipo.MENU.nombre + "» y a «" + Tipo.CREEPER.nombre + "»: &e/juegos")));
 			cada = Math.min(cada * 2, CADA_MAXIMO);
 			acabar();
 			return;
@@ -603,6 +625,7 @@ public final class Juegos {
 			titulo(van.get(i), "", "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5); // En grande no cabe en una ventana pequeña.
 			van.get(i).sendSystemMessage(Texto.aviso("&6" + partida.tipo.nombre + "&f: " + partida.tipo.reglas));
 		}
+		partida.preparar();
 		pasar(Fase.CUENTA);
 	}
 
@@ -641,9 +664,8 @@ public final class Juegos {
 			return;
 		}
 		if (t % 5 == 0) {
-			long vivos = partida.vivos().size();
 			barra.setProgress(Mth.clamp(partida.queda(), 0, 1));
-			barra.setName(Texto.de("&f" + partida.tipo.nombre + (partida.jugaban() == 1 ? " &7· &e" + partida.t / 20 + " s" : " &7· &fQuedan &e" + vivos)));
+			barra.setName(Texto.de(partida.barra()));
 			for (Jugador p : partida.todos) {
 				String linea = DENTRO.containsKey(Partida.id(p)) ? partida.linea(p) : "";
 				if (!linea.isEmpty()) {
@@ -672,6 +694,12 @@ public final class Juegos {
 	private static void acabarPartida() {
 		if (DENTRO.isEmpty()) {
 			acabar();
+			return;
+		}
+		partida.rematar();
+		if (partida.juntos()) {
+			repartirJuntos();
+			pasar(Fase.FINAL);
 			return;
 		}
 		List<Jugador> ganan = partida.vivos().stream().toList();
@@ -723,7 +751,33 @@ public final class Juegos {
 		pasar(Fase.FINAL);
 	}
 
+	/** Contra el Creeper calvo cobran todos lo mismo, también los eliminados; sin compañía, la mitad. */
+	private static void repartirJuntos() {
+		boolean gana = partida.gana();
+		int paga = (gana ? PAGA_JEFE : PAGA_INTENTO) / (partida.jugaban() == 1 ? 2 : 1);
+		List<UUID> l = partida.todos.stream().filter(p -> p.juega && DENTRO.containsKey(Partida.id(p))).map(Partida::id).toList();
+		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
+		// Los puntos de la semana son para quien juega con otros: si no, bastaría con repetir sin compañía.
+		l.forEach(id -> monedas.put(id, paga));
+		if (partida.jugaban() > 1) {
+			l.forEach(id -> puntos.put(id, gana ? PUNTOS_SEGUNDO : PUNTOS_JUGAR));
+		}
+		Map<UUID, Integer> cobran = Marcador.repartir(puntos, monedas, List.of());
+		for (Jugador p : DENTRO.values()) {
+			int cobra = cobran.getOrDefault(Partida.id(p), 0);
+			String que = !p.juega ? "" : cobra > 0 ? "&e+" + cobra + " monedas" : "&7Ya has cobrado el máximo de hoy";
+			titulo(p.j, gana ? "&6&l¡Victoria!" : "&c&lOs ha rapado", que, 0, FINAL - 20, 10);
+			sonar(p.j, gana ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_BURP, 0.8F, gana ? 1 : 0.6F);
+			if (p.juega) {
+				p.j.sendSystemMessage(Texto.aviso((gana ? "&fEl Creeper calvo ha caído. " : "&fEl Creeper calvo sigue en pie. ") + que + "&f."));
+			}
+		}
+	}
+
 	private static void celebrar() {
+		if (partida.juntos() && !partida.gana()) {
+			return;
+		}
 		for (Jugador p : partida.vivos()) {
 			partida.polvo(ParticleTypes.TOTEM_OF_UNDYING, p.j.position().add(0, 1, 0), 30, 0.5, 0.8, 0.35);
 			partida.polvo(ParticleTypes.FIREWORK, p.j.position().add(0, 2.4, 0), 20, 0.3, 0.3, 0.12);
@@ -749,6 +803,9 @@ public final class Juegos {
 		if (barra != null) {
 			barra.removeAllPlayers();
 			barra = null;
+		}
+		if (partida != null) {
+			partida.recoger();
 		}
 		partida = null;
 		DENTRO.clear();
@@ -779,6 +836,8 @@ public final class Juegos {
 			}
 			if (j instanceof ServerPlayer a && e instanceof ServerPlayer v) {
 				golpear(a, v);
+			} else if (j instanceof ServerPlayer a && fase == Fase.JUEGO && DENTRO.get(a.getUUID()) instanceof Jugador p && p.vivo) {
+				partida.tocar(p, e);
 			}
 			return InteractionResult.FAIL;
 		});

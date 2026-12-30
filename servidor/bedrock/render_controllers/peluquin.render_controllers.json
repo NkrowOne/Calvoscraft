@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","render_controllers":{"controller.render.calvoscraft.peluquin_todo":{"arrays":{"textures":{"Array.dibujos":["Texture.moreno","Texture.rubio","Texture.pelirrojo"]}},"geometry":"Geometry.entero","materials":[{"*":"Material.default"}],"textures":["Array.dibujos[q.property('calvoscraft:cual')]"]}}}

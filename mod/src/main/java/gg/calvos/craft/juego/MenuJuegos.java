@@ -39,7 +39,7 @@ final class MenuJuegos {
 		} else if (p == null) {
 			ahora = "&fPartidas cortas contra los demás, cada media hora\n&fo cuando tú quieras. Tu inventario queda guardado.";
 			for (Tipo k : Tipo.values()) {
-				botones.add(boton("&a" + k.nombre, "&f" + k.reglas + (k == Tipo.MENU ? "\n&7También sin compañía, a por el récord" : "\n&7Desde dos jugadores"), ANCHO, orden("/juegos convocar " + k.clave())));
+				botones.add(boton("&a" + k.nombre, "&f" + k.reglas + (k == Tipo.MENU ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), ANCHO, orden("/juegos convocar " + k.clave())));
 			}
 		} else if (Juegos.enEspera()) {
 			ahora = "&6" + p.tipo.nombre + " &fempieza enseguida.\n&7" + p.tipo.reglas;

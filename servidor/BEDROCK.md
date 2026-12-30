@@ -66,6 +66,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 - Los muebles se generan con `python3 herramientas/generar_muebles_bedrock.py muebles.tsv resource_pack.zip client.jar`, después de `generar_bedrock.py`. Repítelo al actualizar TSA Decorations o PolyDecorations. La lista `muebles.tsv` la escribe un servidor de pruebas arrancado con la variable `CALVOS_MUEBLES=ruta` cuando entra alguien desde Bedrock; `resource_pack.zip` es el de la carpeta `polymer/` de ese servidor, y `client.jar`, el juego de Java.
 - Los muebles de la ciudad son bloques propios (`custom_mappings/muebles.json`) sobre estados de bloque de notas y de cuerda que no existen en una partida normal. Los que coloca un jugador son la entidad `calvoscraft:mueble`, porque los bloques propios no llegan para todos.
 - Los objetos de los mods se llamaban `item.tsa.…` en Bedrock. Al arrancar, `PrepararGeyser.java` escribe sus nombres en español en `Geyser-Fabric/locales/overrides/`.
+- El Creeper calvo de `/juegos` y sus peluquines son las entidades `calvoscraft:creeper` y `calvoscraft:peluquin`. Los dibuja `python3 herramientas/generar_creeper.py`, que escribe la versión de Java y la de Bedrock; el servidor los mueve con `CreeperCalvo.java`.
 - `herramientas/ver_bedrock.py` tiene las funciones para dibujar un modelo de Bedrock en una imagen y revisarlo sin abrir el juego.
 
 ## Versiones

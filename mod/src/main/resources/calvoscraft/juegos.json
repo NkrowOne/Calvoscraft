@@ -40,5 +40,17 @@
   "salida": 12.5,
   "grada": 36,
   "radio_grada": 29.5
+ },
+ "barberia": {
+  "esquina": [
+   -32,
+   26,
+   -32
+  ],
+  "version": "0797639779a0",
+  "suelo": 30,
+  "salida": 13,
+  "grada": 39,
+  "radio_grada": 29.5
  }
 }

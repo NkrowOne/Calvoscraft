@@ -26,6 +26,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +49,8 @@ abstract class Partida {
 	enum Tipo {
 		CALVA("calva", "La calva resbaladiza", "Tira a los demás de la calva a bacalazos.", "Tira a los demás a bacalazos", BossEvent.BossBarColor.YELLOW, Calva::new),
 		MENU("menu", "El menú del día", "El suelo que pisas se come. No te quedes quieto.", "No te quedes quieto", BossEvent.BossBarColor.GREEN, Menu::new),
-		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote.", "Golpea a alguien para pasarla", BossEvent.BossBarColor.RED, Patata::new);
+		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote.", "Golpea a alguien para pasarla", BossEvent.BossBarColor.RED, Patata::new),
+		CREEPER("barberia", "El Creeper calvo", "Vencedlo entre todos. Tenéis tres vidas cada uno.", "Tenéis tres vidas cada uno", BossEvent.BossBarColor.GREEN, Barberia::new);
 
 		final String escenario;
 		final String nombre;
@@ -70,6 +72,11 @@ abstract class Partida {
 		/** Como se escribe en la orden. */
 		String clave() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
+		}
+
+		/** Si se puede jugar sin nadie más. */
+		boolean sola() {
+			return this == MENU || this == CREEPER;
 		}
 
 		Partida nueva(ServerLevel nivel) {
@@ -210,6 +217,43 @@ abstract class Partida {
 
 	/** Cuando uno golpea a otro y los dos siguen en juego. */
 	abstract void golpe(Jugador a, Jugador v);
+
+	/** Cuando uno golpea a algo que no es un jugador. */
+	void tocar(Jugador a, Entity e) {
+	}
+
+	/** Cuando alguien da con un tomate a algo que no es un jugador. */
+	void tomate(ServerPlayer j, Entity e) {
+	}
+
+	/** Si es de todos contra el juego: ganan o pierden a la vez. */
+	boolean juntos() {
+		return false;
+	}
+
+	/** Solo en las de todos juntos. */
+	boolean gana() {
+		return false;
+	}
+
+	/** Con el escenario puesto y los jugadores dentro, antes de la cuenta atrás. */
+	void preparar() {
+	}
+
+	/** Al terminar, antes de los premios; durante la celebración, cada tic; y al cerrar, pase lo que pase. */
+	void rematar() {
+	}
+
+	void despues() {
+	}
+
+	void recoger() {
+	}
+
+	/** Lo que se lee en la barra de arriba. */
+	String barra() {
+		return "&f" + this.tipo.nombre + (this.jugaban() == 1 ? " &7· &e" + this.t / 20 + " s" : " &7· &fQuedan &e" + this.vivos().size());
+	}
 
 	/** Si ya no está encima del escenario. */
 	abstract boolean caido(ServerPlayer j);
