@@ -255,6 +255,10 @@ public final class Acceso {
 			} else {
 				IvyChat.preguntar(j, pregunta);
 			}
+		} else if (boton.equals(Ventanas.MODPACK) && Sesion.iniciada(j)) {
+			Ventanas.sinModpack(j, datos instanceof CompoundTag t && t.getBooleanOr("bienvenida", false));
+		} else if (boton.equals(Ventanas.BIENVENIDA) && Sesion.iniciada(j) && Seguimiento.estrena(j)) {
+			Ventanas.bienvenida(j);
 		} else if (boton.equals(Ventanas.CLAVE) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {
 			cambiar(j, t.getStringOr("actual", ""), t.getStringOr("nueva", ""), t.getStringOr("otra", ""));
 		} else if (boton.equals(Presentacion.BOTON) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {

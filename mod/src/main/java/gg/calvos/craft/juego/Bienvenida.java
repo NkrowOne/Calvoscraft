@@ -144,6 +144,7 @@ public final class Bienvenida {
 		}
 		if (!llegada.tarde) {
 			avisarVersion(j);
+			ofrecerModpack(j);
 		}
 		if (Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
@@ -173,6 +174,14 @@ public final class Bienvenida {
 		}
 	}
 
+	/** A quien juega en Java sin nuestros mods, una ventana una sola vez. Quien acaba de llegar tiene el botón en la bienvenida, y la ventana espera a su siguiente entrada. */
+	private static void ofrecerModpack(ServerPlayer j) {
+		if (Modpack.de(j) == Modpack.Estado.NO && !Parcelas.cuenta(j.getUUID()).sinModpack && j.containerMenu == j.inventoryMenu) {
+			anotarModpack(j); // La línea del chat, dentro de una semana.
+			Ventanas.sinModpack(j, false);
+		}
+	}
+
 	private static void anotarModpack(ServerPlayer j) {
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.modpack = Modpack.VERSION;
@@ -191,8 +200,8 @@ public final class Bienvenida {
 		anotarModpack(j);
 		boolean viejo = estado == Modpack.Estado.VIEJO;
 		// Con una línea en blanco arriba y otra abajo, para que no se pierda entre lo demás.
-		j.sendSystemMessage(Component.literal("\n").append(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&b&lCalvosCraft Launcher&f: Voz, mapa, gestos e inicio de sesión automático. ")
-			.append(Texto.enlace(viejo ? "&a&l[Actualizar]" : "&a&l[Descargar]", viejo ? CalvosEnlaces.OTROS_LANZADORES : CalvosEnlaces.MODPACK))).append("\n"));
+		j.sendSystemMessage(Component.literal("\n").append(Texto.aviso(viejo ? "&fHay una nueva versión del modpack. " : "&fDescarga &bCalvosCraft Launcher&f o instala el modpack y tendrás voz, mapa y gestos. ")
+			.append(viejo ? Texto.enlace("&a&l[Actualizar]", CalvosEnlaces.OTROS_LANZADORES) : Texto.propio("&a&l[Ver opciones]", Ventanas.MODPACK, "&7Launcher o modpack"))).append("\n"));
 		return true;
 	}
 

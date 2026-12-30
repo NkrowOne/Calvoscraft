@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -47,6 +48,10 @@ public final class Ventanas {
 	static final Identifier BAUL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul");
 	static final Identifier CLAVE = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "clave");
 	static final Identifier IVY = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "ivy");
+	/** Abre la ventana que ofrece el launcher o el modpack. */
+	static final Identifier MODPACK = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "modpack");
+	static final Identifier BIENVENIDA = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bienvenida");
+	static final String SIN_MODPACK = "Aprovecha todo CalvosCraft";
 	static final String VERSION_NUEVA = "Nueva versión del modpack";
 	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
 	private static final int CERCANOS = 6;
@@ -232,8 +237,8 @@ public final class Ventanas {
 		if (Modpack.de(j) == Modpack.Estado.NO) {
 			botones.add(boton("", null, 2, null)); // Las ventanas no admiten huecos entre botones. Este mide lo que los dos bordes transparentes de su textura: no se ve.
 			botones.add(new ActionButton(
-				new CommonButtonData(Marca.poner(Component.empty(), "imagen=corona").append(Texto.destello(1)).append("  ").append(Texto.de("&e&lDescargar CalvosCraft Launcher")).append(Texto.corona()).append("  ").append(Texto.destello(2)), Optional.of(Texto.de(LAUNCHER)), 250),
-				Optional.of(enlace(CalvosEnlaces.MODPACK))
+				new CommonButtonData(Marca.poner(Component.empty(), "imagen=corona").append(Texto.destello(1)).append("  ").append(Texto.de("&e&lDescargar launcher o modpack")).append(Texto.corona()).append("  ").append(Texto.destello(2)), Optional.of(Texto.de(LAUNCHER)), 250),
+				Optional.of(new CustomAll(MODPACK, Optional.of(deBienvenida())))
 			));
 			botones.add(boton("", null, 2, null)); // Y otro debajo: la ventana recorta lo que sobresale del último botón, y el resplandor sobresale.
 		}
@@ -244,16 +249,50 @@ public final class Ventanas {
 		);
 	}
 
+	private static CompoundTag deBienvenida() {
+		CompoundTag t = new CompoundTag();
+		t.putBoolean("bienvenida", true);
+		return t;
+	}
+
+	/** El logotipo de CalvosCraft Launcher. */
+	private static ItemStack launcher() {
+		ItemStack i = new ItemStack(Items.PAPER);
+		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "launcher"));
+		return i;
+	}
+
+	private static DialogBody ficha(ItemStack dibujo, String t) {
+		return new ItemBody(ItemStackTemplate.fromNonEmptyStack(dibujo), Optional.of(new PlainMessage(Texto.de(t), 230)), false, false, 16, 16);
+	}
+
+	/** A quien juega sin nuestros mods: qué se pierde y las dos formas de tenerlo. Si viene de la bienvenida, vuelve a ella. */
+	static void sinModpack(ServerPlayer j, boolean bienvenida) {
+		Parcelas.cambiar(j.getUUID(), c -> c.sinModpack = true);
+		abrir(
+			j, SIN_MODPACK, true, DialogAction.CLOSE,
+			List.of(
+				texto("&fInstala nuestros mods y tendrás\n&bchat de voz&f, &bmapa&f, &bgestos &fy &bmejor rendimiento&f."),
+				ficha(launcher(), "&eCalvosCraft Launcher &a(recomendado)\n&fInstala, actualiza e inicia sesión por ti."),
+				ficha(new ItemStack(Items.CHEST), "&eModpack\n&fPara otros lanzadores. Se actualiza a mano.")
+			),
+			List.of(),
+			List.of(
+				principal(boton("&a&lDescargar el launcher", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.LAUNCHER))),
+				boton("&fInstalar el modpack", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))
+			),
+			bienvenida ? boton("Volver", null, 100, propia(BIENVENIDA)) : boton("Ahora no", null, 100, null), 2
+		);
+	}
+
 	/** A quien lleva un modpack viejo sin el launcher: tiene que instalar el nuevo a mano. */
 	static void versionNueva(ServerPlayer j) {
-		ItemStack launcher = new ItemStack(Items.PAPER);
-		launcher.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "launcher")); // Su logotipo.
 		abrir(
 			j, VERSION_NUEVA, true, DialogAction.CLOSE,
 			List.of(
 				texto("&fActualiza el modpack para ver bien los menús y las novedades."),
 				texto("&fDescárgalo, cierra Minecraft e instálalo como la primera vez."),
-				new ItemBody(ItemStackTemplate.fromNonEmptyStack(launcher), Optional.of(new PlainMessage(Texto.de("&fUsa &eCalvosCraft Launcher&f y olvídate de actualizaciones"), 200)), false, false, 16, 16)
+				ficha(launcher(), "&fUsa &eCalvosCraft Launcher&f y olvídate de actualizaciones")
 			),
 			List.of(),
 			List.of(principal(boton("&a&lDescargar", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))), boton("Más tarde", null, 150, null)), null, 2
@@ -287,7 +326,7 @@ public final class Ventanas {
 				con(boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"),
 				switch (Acceso.conLauncher(j) ? Modpack.Estado.AL_DIA : Modpack.de(j)) { // El launcher lo actualiza solo.
 					case VIEJO -> con(boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.OTROS_LANZADORES)), "imagen=corona");
-					case NO -> con(boton("&aCalvosCraft Launcher", LAUNCHER, 150, enlace(CalvosEnlaces.MODPACK)), "imagen=corona");
+					case NO -> con(boton("&aCalvosCraft Launcher", LAUNCHER, 150, propia(MODPACK)), "imagen=corona");
 					default -> con(boton("&fWeb", "&7calvos.gg", 150, enlace(CalvosEnlaces.WEB)), "imagen=corona");
 				}
 			)
