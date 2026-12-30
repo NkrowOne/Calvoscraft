@@ -55,6 +55,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Bedrock** con Geyser y Floodgate. Menús sencillos y muebles, platos y bebidas de los mods con su forma; probado con un jugador simulado, no con un móvil.
 
 ## Reglas del juego
+- **Dormir**: basta con que duerma la mitad de los jugadores que están en el mundo de la ciudad para que se haga de día (`CalvosCraft.preparar`, se aplica en cada arranque).
 
 **Parcelas**
 - Cada jugador puede reclamar hasta 3 parcelas gratuitas al día (`Parcelas.RECLAMOS_AL_DIA`). Al dejar la tercera, la confirmación avisa de que hay que esperar a mañana.
