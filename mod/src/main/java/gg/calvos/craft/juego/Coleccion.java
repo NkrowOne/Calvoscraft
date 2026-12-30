@@ -96,7 +96,7 @@ final class Coleccion {
 				case TITULOS -> List.of(
 					new Grupo("Tienda", Clase.TITULO.lista.stream().map(x -> comprable(j, Clase.TITULO, x)).toList()),
 					new Grupo("Estatuas", Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO)).toList()),
-					new Grupo("Juegos", List.of(campeon(j)))
+					new Grupo("Retos", List.of(currante(j), campeon(j)))
 				);
 				case GORROS -> List.of(
 					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
@@ -106,7 +106,7 @@ final class Coleccion {
 				);
 				case AURAS -> List.of(new Grupo("Calvomática", Premios.AURAS.stream().map(a -> aura(j, a)).toList()));
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
-				case ESTATUAS -> Monumento.anunciadas().stream().map(m -> new Grupo(m.titular(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())).toList();
+				case ESTATUAS -> Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())).toList();
 			};
 		}
 	}
@@ -149,6 +149,18 @@ final class Coleccion {
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
 			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre en el chat.", puesto ? "En uso" : suyo ? "Comprado" : x.precio() + " monedas",
 			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
+		);
+	}
+
+	/** El de quien completa cuatro encargos de la semana. */
+	private static Pieza currante(ServerPlayer j) {
+		UUID id = j.getUUID();
+		Capricho x = Semana.CURRANTE;
+		boolean suyo = Clase.TITULO.tiene(id, x), puesto = suyo && x.equals(Clase.TITULO.puesto(id));
+		return new Pieza(
+			"titulo/" + x.clave(), x.nombre(), x.color(), "&a", Items.NAME_TAG, "Completa cuatro encargos de la semana.",
+			puesto ? "En uso" : suyo ? "Conseguido" : Parcelas.cuenta(id).semanas + " de " + Semana.PARA_TITULO + " semanas", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA,
+			suyo ? alternar(Clase.TITULO, x, puesto) : Accion.ir("Ver el encargo", MenuPerfil::encargos)
 		);
 	}
 

@@ -91,5 +91,6 @@ public final class Combate {
 		victima.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(victima.level(), victima.getX(), victima.getY() + 0.5, victima.getZ(), calva));
 		int total = Parcelas.sumarCalva(asesino.getUUID());
 		asesino.sendSystemMessage(Texto.aviso("&eHas derrotado a &f" + nombre + "&e. Trofeos: &6" + total));
+		SeBusca.cobrar(asesino, victima);
 	}
 }

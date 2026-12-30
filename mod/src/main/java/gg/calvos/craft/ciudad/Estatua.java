@@ -70,8 +70,8 @@ public final class Estatua {
 	private final int x, y, z;
 	/** 1 si la estatua mira al sur y -1 si mira al norte, que es como está dibujada. */
 	private final int frente;
-	/** Donde se pone de pie quien más ha aportado: a qué altura y lo que se retrasa. */
-	private final double alto, atras;
+	/** Donde se pone de pie quien más ha aportado: a qué altura, lo que se retrasa y lo que se aparta hacia la izquierda de quien mira la estatua. */
+	private final double alto, atras, lado;
 	/** La escultura en bloques, de abajo arriba desde la altura que se indica: una letra por bloque, por filas de z. */
 	private final JsonArray bloques;
 	private final int desde;
@@ -87,8 +87,10 @@ public final class Estatua {
 		this.y = sitio.get("y").getAsInt();
 		this.z = sitio.get("z").getAsInt();
 		this.frente = sitio.get("sur").getAsBoolean() ? 1 : -1;
-		this.alto = sitio.getAsJsonObject("primero").get("alto").getAsDouble();
-		this.atras = sitio.getAsJsonObject("primero").get("atras").getAsDouble();
+		JsonObject primero = sitio.getAsJsonObject("primero");
+		this.alto = primero.get("alto").getAsDouble();
+		this.atras = primero.get("atras").getAsDouble();
+		this.lado = primero.has("lado") ? primero.get("lado").getAsDouble() : 0;
 		this.bloques = sitio.getAsJsonArray("bloques");
 		this.desde = sitio.get("desde").getAsInt();
 	}
@@ -154,7 +156,7 @@ public final class Estatua {
 		for (int i = 0; i < l.size(); i++) {
 			Recompensas.Primero quien = l.get(i);
 			if (i == 0) {
-				this.figura(nivel, quien, 1, this.x, this.y + this.alto, this.z - this.atras * this.frente, TAMANO_PRIMERO);
+				this.figura(nivel, quien, 1, this.x - this.lado * this.frente, this.y + this.alto, this.z - this.atras * this.frente, TAMANO_PRIMERO);
 				continue;
 			}
 			double px = this.x + PEANAS[i - 1][0], pz = this.z + PEANAS[i - 1][1] * this.frente;
@@ -346,7 +348,7 @@ public final class Estatua {
 
 	private enum Material implements StringRepresentable {
 		PIEDRA("stone_bricks"), MARMOL("quartz_block"), YESO("white_concrete"), ORO("gold_block"), LUZ("light_blue_concrete"),
-		ROJO("red_concrete"), GRANATE("red_nether_bricks"), CREMA("white_terracotta"), TABLAS("spruce_planks");
+		ROJO("red_concrete"), GRANATE("red_nether_bricks"), CREMA("white_terracotta"), TABLAS("spruce_planks"), VERDE("dark_prismarine"), HIERRO("andesite"), BROTE("moss_block");
 
 		final String normal;
 

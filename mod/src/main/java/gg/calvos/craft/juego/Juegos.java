@@ -738,6 +738,7 @@ public final class Juegos {
 			return;
 		}
 		partida.rematar();
+		partida.todos.stream().filter(p -> p.juega && DENTRO.containsKey(Partida.id(p))).forEach(p -> Semana.sumar(p.j, "juegos", 1));
 		if (partida.equipos()) {
 			repartirEquipos();
 			pasar(Fase.FINAL);

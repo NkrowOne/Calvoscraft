@@ -119,7 +119,7 @@ def i_espiga(l, x, y):
 
 
 #: Los renglones de «Mi perfil» y los de los progresos del juego. El orden es el de MenuPerfil.java.
-PERFIL = (("Misiones", (226, 160, 52), i_mision), ("Encargo de hoy", CORAL, i_encargo), ("Regalo de hoy", LILA, i_regalo), ("Mi colección", (72, 168, 120), i_coleccion), ("Progresos", CIELO, i_progreso))
+PERFIL = (("Misiones", (226, 160, 52), i_mision), ("Encargos", CORAL, i_encargo), ("Regalo de hoy", LILA, i_regalo), ("Mi colección", (72, 168, 120), i_coleccion), ("Progresos", CIELO, i_progreso))
 PROGRESOS = (("Supervivencia", (150, 124, 92), i_pico), ("El Nether", (206, 78, 62), i_llama), ("El End", (70, 150, 130), i_ojo), ("Aventura", (74, 124, 196), i_brujula), ("Granja", (206, 158, 58), i_espiga))
 
 
@@ -133,6 +133,19 @@ def renglones(cuales):
         l.caja(7.4, y + 1.4, 13, 13, 3.6, color)
         icono(l, 13.9, y + 7.9)
         l.texto(nombre, 24, y + 7.4, 6.8, BLANCO)
+        l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
+    return l.lista()
+
+
+def encargos():
+    """Los mismos cinco, sin nombre: lo escribe el juego. Delante va el objeto de cada uno, que ocupa toda la altura."""
+    l = Lienzo(4, 34, 168, 92)
+    for y, color in zip(FILAS, (CORAL, *[(58, 78, 118)] * 3, (196, 150, 54))):
+        l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
+        l.caja(5, y, 166, 15.8, 5, color)
+        l.caja(26, y, 145, 15.8, 5, CARTA2)
+        l.caja(5.8, y + 0.8, 24, 14.2, 4.3, tuple(round(c * 0.42 + f * 0.58) for c, f in zip(color, CARTA)))
+        l.caja(26.6, y + 0.8, 143.6, 14.2, 4.3, CARTA)
         l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
     return l.lista()
 
@@ -354,7 +367,7 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE800, 0xF000))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    trozos = {n: piezas(im, x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("perfil", renglones(PERFIL), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("panel", panel(), 116, 34))}
+    trozos = {n: piezas(im, x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("perfil", renglones(PERFIL), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("encargos", encargos(), 4, 34), ("panel", panel(), 116, 34))}
     que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS] + [("gorro", "obra/corona_creeper", "obra/corona_creeper")]
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
@@ -384,7 +397,7 @@ def main():
     (fuentes / "coleccion_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
-        *((f"fila{i}", 6.2, y + 10.2) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.6, y + 13.4) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.6) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), ("pestana", 5.8, PESTANAS + 11.6),
+        *((f"fila{i}", 6.2, y + 10.2) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.6, y + 13.4) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.6) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), ("pestana", 5.8, PESTANAS + 11.6),
         ("nombre", 6.8, 87.6), ("nombre0", 6.4, 84.6), ("nombre1", 6.4, 91.6), ("pie", 5.8, 100.2), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
     ):
         (fuentes / f"coleccion_{nombre}.json").write_text(json.dumps({"providers": [
