@@ -1,4 +1,5 @@
 # Fragmento de ciudad.py: lo que se ve a pie de calle en el centro. Todo va pegado a bordillos y paredes para no estorbar.
+azar_desde(1167440)
 HOJA = "[persistent=true]"
 MACETAS = ["potted_azalea_bush", "potted_flowering_azalea_bush", "potted_fern", "potted_cornflower", "potted_oxeye_daisy", "potted_blue_orchid", "potted_allium"]
 SETO = [("azalea_leaves", 4), ("flowering_azalea_leaves", 3), ("oak_leaves", 3)]
@@ -118,29 +119,31 @@ for sx in (-1, 1):
                 if x % 3 == 0 and 48 < x < 60 or x % 3 == 0 and 73 < x < 85:
                     maceta(xx, z0 if x % 2 else z1)
 
-# --- Paseo del río: árboles, bancos y terrazas junto a las fachadas; el lado del agua queda libre ---------------
+# --- Paseo del río: árboles, mesas y bancos en las tres filas del lado del agua; las cuatro de las fachadas quedan libres --------
 colores_t = ["blue", "red", "green", "orange"]
 for sx in (-1, 1):
     for sz in (-1, 1):
-        for x in list(range(46, 61)) + list(range(72, 101)):
-            xx = x if sx > 0 else -x - 1
-            zr = float(zrio[idx(xx, 0)])
-            z = int(round(zr + sz * 10 - 0.5))
-            if x in (47, 53, 59, 73, 79, 85, 91, 97):
-                arbol_acera(xx, z, TIPOS[(x // 6 + (sz > 0)) % 4], 5, 2.4)
-            elif x in (50, 56, 76, 82):
-                mesa_cafe(xx, z - (0 if sz > 0 else 0), colores_t[(x // 6 + sx + sz) % 4])
-            elif x in (87, 93):
-                banco_a(xx, z, "north" if sz > 0 else "south")
-            # Franja entre el paseo y los edificios.
-            for q in (11, 12):
-                zq = int(round(zr + sz * q - 0.5))
-                if L.ver(xx, s(xx, zq), zq) in ("grass_block", "moss_block") and not ocupado[idx(xx, zq)] and L.libre(xx, s(xx, zq) + 1, zq):
-                    if q == 12:
-                        L.pon(xx, s(xx, zq) + 1, zq, pz.mezcla(rng, SETO) + HOJA)
+        z = 6 if sz > 0 else -7
+        en_x = lambda x, largo=1: x if sx > 0 else -x - largo
+        for x, zx in ((45, z), (54, z), (60, z), (73, z), (83, z), (90, z), (96, z), (88, 13 if sz > 0 else -14)):
+            if arbol_acera(en_x(x), zx, TIPOS[(x // 6 + (sz > 0)) % 4], 5, 2 if x == 73 else 2.4) and zx == z:
+                for i in (-1, 1):
+                    seto(en_x(x) + i, z)
+        for x in (47, 57, 76, 86):
+            mesa_cafe(en_x(x), z, colores_t[(x // 6 + sx + sz) % 4])
+        banco_a(en_x(97, 3), z, "south" if sz > 0 else "north")
+        banco_a(en_x(92, 3), 12 if sz > 0 else -13, "north" if sz > 0 else "south")
+        # Flores y seto entre el paseo y los jardines.
+        for x in range(46, 101):
+            for q in (12, 13):
+                xq, zq = en_x(x), q if sz > 0 else -q - 1
+                if L.ver(xq, s(xq, zq), zq) in ("grass_block", "moss_block") and not ocupado[idx(xq, zq)] and L.libre(xq, s(xq, zq) + 1, zq):
+                    if q == 13:
+                        L.pon(xq, s(xq, zq) + 1, zq, pz.mezcla(rng, SETO) + HOJA)
                     else:
-                        L.pon(xx, s(xx, zq) + 1, zq, rng.choice(["cornflower", "oxeye_daisy", "allium", "azure_bluet", "short_grass", "white_tulip"]))
+                        L.pon(xq, s(xq, zq) + 1, zq, rng.choice(["cornflower", "oxeye_daisy", "allium", "azure_bluet", "short_grass", "white_tulip"]))
 
+azar_desde(1183111)
 # --- Paseo que rodea la plaza: árboles por fuera (bajos donde taparían los carteles) y bancos ------------------
 for g in range(0, 360, 9):
     ca, sa = math.cos(math.radians(g)), math.sin(math.radians(g))
@@ -165,7 +168,7 @@ for g in range(0, 360, 15):
     for d_m in (23.3, 15.2):
         x, z = math.floor(d_m * math.cos(math.radians(g + 7.5))), math.floor(d_m * math.sin(math.radians(g + 7.5)))
         celdas = [(x + i, z + k) for i in range(-3, 4) for k in range(-3, 4) if math.hypot(i, k) < 3.2]
-        if abs(x) < 8 or tapa_portal(x, z) or tapa_mercado(x, z) or any(not L.libre(a, P + j, b) or D[idx(a, b)] > 27 for a, b in celdas for j in (1, 2, 3)):
+        if abs(x) < 8 or tapa_portal(x, z) or tapa_mercado(x, z) or 6 < abs(z) < 19 or any(not L.libre(a, P + j, b) or D[idx(a, b)] > 27 for a, b in celdas for j in (1, 2, 3)):
             continue
         for a, b in celdas:
             q = math.hypot(a - x, b - z)

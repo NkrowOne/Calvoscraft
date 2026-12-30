@@ -25,17 +25,25 @@ from plano_ciudad import barrio  # noqa: E402
 SALIDA = C.RECURSOS / "senales.json"
 CESPED = ("grass_block", "moss_block", "dirt", "podzol", "sand", "coarse_dirt", "rooted_dirt", "farmland")
 RUMBO = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "O": (-1, 0)}
-LEJOS, LEJOS_LUGAR = 84, 115  # hasta cuántos pasos se anuncia una parcela y un lugar
+LEJOS, LEJOS_LUGAR, LEJOS_TIENDAS = 84, 115, 80  # hasta cuántos pasos se anuncian una parcela, un lugar y las tiendas
 
 # Cruces con indicador, en la mitad este; en la oeste se repiten. Uno sí y uno no: así toda calle tiene uno en un extremo.
 CRUCES = [(0, -300), (100, -300), (60, -260), (140, -260), (0, -220), (100, -220), (60, -180), (140, -180), (0, -140), (100, -140), (140, -100), (100, -60), (180, -60), (140, -20),
           (100, 20), (180, 20), (140, 60), (100, 100), (0, 140), (100, 140), (60, 180), (140, 180)]
+# Donde los paseos del río cruzan las dos calles del centro no hay césped: van junto al pretil del puente, en la fila de los árboles.
+PASEOS = [((66 if a > 0 else -67, 10 if b > 0 else -11), (70 if a > 0 else -71, 7 if b > 0 else -8)) for b in (1, -1) for a in (1, -1)]
 # Alrededor de la plaza las calles no van en cuadrícula: centro del cruce y hacia dónde sale cada una.
 PLAZA = [((0, -41), [(0, -54), (14, -40), (0, -33), (-15, -40)]), ((0, 41), [(0, 54), (14, 40), (0, 33), (-15, 40)])] + [
-    ((40 * a, 8), [(54 * a, 8), (41 * a, -4), (38 * a, 16)]) for a in (1, -1)]
+    ((40 * a, 8 * b), [(54 * a, 10 * b), (41 * a, -4 * b), (37 * a, 20 * b), (30 * a, 12 * b)]) for b in (1, -1) for a in (1, -1)]
+# Dentro de la plaza, uno al acabar cada puente, sobre las losas. Aquí la flecha apunta derecha a cada puesto.
+ENTRADAS_PLAZA = [(5, 27), (-6, -28), (23, 15), (-24, 15), (23, -16), (-24, -16)]
+PUESTOS = [("armeria", "Armería", "espada"), ("inmobiliaria", "Inmobiliaria", "casa"), ("mercado", "Mercado", "bolsa")]
+PORTALES = (0.5, -20.5)
+# A la plaza se llega por el puente más cercano, y con ella, a las tiendas.
+BOCAS = [(0, 27), (0, -27), (26, 11), (26, -12), (-27, 11), (-27, -12)]
 # Lo que sirve para orientarse: dónde se llega, qué se lee en la flecha, qué icono lleva y de qué color es.
 LUGARES = {
-    "plaza": ((0, 30), "Plaza", "corona", "centro"), "noria": ((-84, 58), "Noria", "noria", "oeste"), "cerezo": ((0, -262), "Gran Cerezo", "flor", "norte"),
+    "plaza": (BOCAS, "Plaza", "corona", "centro"), "tiendas": (BOCAS, "Tiendas", "bolsa", "centro"), "noria": ((-84, 58), "Noria", "noria", "oeste"), "cerezo": ((0, -262), "Gran Cerezo", "flor", "norte"),
     "japones": ((-120, -262), "Jardín japonés", "torii", "norte"), "ajedrez": ((120, -262), "Ajedrez", "ajedrez", "norte"), "auditorio": ((-160, -222), "Auditorio", "musica", "norte"),
     "invernadero": ((200, -222), "Invernadero", "hoja", "norte"), "futbol": ((-80, -182), "Fútbol", "balon", "norte"), "laberinto": ((200, -22), "Laberinto", None, "este"), "huerto": ((-200, 58), "Huerto", None, "oeste"),
     "lago_o": ((-178, 14), "Lago", "ola", "oeste"), "lago_e": ((178, 14), "Lago", "ola", "este"),
@@ -43,7 +51,7 @@ LUGARES = {
 }
 ENTRADA_BARRIO = {"norte": [(0, -142)], "sur": [(0, 140)], "este": [(100, -20), (100, 20)], "oeste": [(-100, -20), (-100, 20)]}
 # Planos: centro de la base, hacia dónde miran (0 al sur, 90 al oeste, 180 al norte, 270 al este) y qué bloques ocupan de lado a lado.
-PLANOS = [((9.5, 8.5), 45), ((-7.5, -145.5), 0), ((7.5, -257.5), 180), ((-15.5, 142.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90)]
+PLANOS = [((8.5, 18), 90), ((-7.5, -145.5), 0), ((7.5, -257.5), 180), ((-15.5, 142.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90)]
 
 
 class Calles:
@@ -147,7 +155,7 @@ def main():
     parcelas = {p["id"]: p for p in k.c.meta["parcelas"]}
     grupos = sorted({grupo(p, parcelas) for p in parcelas.values()})
     destinos = [("p", g, [k.cerca(parcelas[i]["x"] + parcelas[i]["l"] // 2 - 1, parcelas[i]["z"] + parcelas[i]["l"] + 1, 4, parcelas[i]["y"] + 1) for i in g]) for g in grupos]
-    destinos += [("l", n, [k.cerca(*sitio, 14)]) for n, (sitio, *_) in LUGARES.items()]
+    destinos += [("l", n, [k.cerca(*s, 14) for s in (sitio if isinstance(sitio, list) else [sitio])]) for n, (sitio, *_) in LUGARES.items()]
     destinos += [("b", b, [k.cerca(*s, 6) for s in sitios]) for b, sitios in ENTRADA_BARRIO.items()]
     # A un grupo de cuatro se va contando las cuatro; a un barrio, por su entrada más cercana.
     todos = [i for _, _, l in destinos for i in l]
@@ -155,7 +163,7 @@ def main():
     faltan, i = [], 0
     for t, _, l in destinos:
         m = uno[i:i + len(l)]
-        faltan.append(m.min(0) if t == "b" else m.mean(0))
+        faltan.append(m.mean(0) if t == "p" else m.min(0))
         i += len(l)
     faltan = np.stack(faltan)
 
@@ -179,9 +187,9 @@ def main():
                 salen.setdefault(g, []).append((tramos(que), barrio(parcelas[que[0]])))
             elif tipo == "b" and plaza:
                 lugares.append((aqui[n], (g, que, [("Barrio " + que.capitalize(), None)])))
-            elif tipo == "l" and (que == "plaza" and not (plaza and aqui[n] < 16) or aqui[n] < LEJOS_LUGAR):
+            elif tipo == "l" and (que == "plaza" or aqui[n] < (LEJOS_TIENDAS if que == "tiendas" else LEJOS_LUGAR)):
                 _, texto, icono, b = LUGARES[que]
-                lugares.append((-1 if que == "plaza" else aqui[n] + (200 if plaza else 0), (g, b, ([("@" + icono, b)] if icono else []) + [(texto, None)])))
+                lugares.append((-1 if que == "plaza" else -2 if que == "tiendas" else aqui[n] + (200 if plaza else 0), (g, b, ([("@" + icono, b)] if icono else []) + [(texto, None)])))
         numeros = [(g, l[0][1], [list(p) for p in l[:3]]) for g, l in salen.items()]
         lugares.sort(key=lambda q: q[0])
         abajo = [q for d, q in lugares if d < 0]
@@ -194,16 +202,16 @@ def main():
             orden.append(q)
         return orden + abajo
 
-    def poste(centro, brazos, plaza=False):
+    def poste(centro, brazos, plaza=False, fijo=None):
         cx, cz = centro
         y = int(k.y[k.en(cx, cz)[0]])
         h = hojas(centro, brazos, plaza)
         alto = 3 + math.ceil(len(h) / 2)
         mejor = None
         anillo = [(i, j) for i in range(-9, 9) for j in range(-9, 9)]
-        for i, j in anillo:
-            x, z = cx + i, cz + j
-            pie = sitio.suelo(x, z, y)
+        for x, z in [fijo] if fijo else [(cx + i, cz + j) for i, j in anillo]:
+            i, j = x - cx, z - cz
+            pie = y if fijo else sitio.suelo(x, z, y)
             if pie is None or not sitio.libre(x, z, pie + 1, pie + alto + 1):
                 continue
             if any(abs(x + 0.5 - q["x"] - q["l"] / 2) < 4.5 and 0 <= z - q["z"] - q["l"] < 4 for q in parcelas.values()):
@@ -225,6 +233,19 @@ def main():
             avisos.append(f"el indicador de {centro}, en {(x, pie, z)}, tiene {pega} choques")
         ocupados.add((x, z))
         carteles.append({"n": f"flechas_{len([q for q in carteles if q['n'].startswith('flechas')]) + 1}", "x": x, "y": pie, "z": z, "hojas": h})
+
+    def entrada(x, z):
+        """El indicador que se encuentra al entrar en la plaza: los tres puestos y, si quedan lejos, los portales."""
+        y = k.c.meta["spawn"]["y"]
+        rumbo = lambda a, b: round(math.degrees(math.atan2(a - x - 0.5, b - z - 0.5))) % 360
+        h = [(rumbo(k.c.meta[q]["x"], k.c.meta[q]["z"]), "centro", [["@" + icono, "centro"], [texto, None]]) for q, texto, icono in PUESTOS]
+        h += [(rumbo(*PORTALES), "centro", [["@tunel", "centro"], ["Portales", None]])] if z > 0 else []
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                if not sitio.libre(x + i, z + j, y + 1, y + 5) or (x, z) in sitio.paseo:
+                    avisos.append(f"el indicador de la entrada {(x, z)} choca en {(x + i, z + j)}")
+        ocupados.add((x, z))
+        carteles.append({"n": f"flechas_{len([q for q in carteles if q['n'].startswith('flechas')]) + 1}", "x": x, "y": y, "z": z, "hojas": h})
 
     def pilar(p):
         ux, uy, uz = p["x"] + p["l"] // 2, p["y"] + 1, p["z"] + p["l"]
@@ -261,8 +282,12 @@ def main():
             centro = (s * x, z)
             brazos = [(s * x + ux * 11, z + uz * 11) for ux, uz in RUMBO.values() if all(k.en(s * x + ux * t, z + uz * t) for t in (4, 7, 11))]
             poste(centro, brazos)
+    for (cx, cz), sitio_fijo in PASEOS:
+        poste((cx, cz), [(cx + ux * 11, cz + uz * 11) for ux, uz in RUMBO.values() if all(k.en(cx + ux * t, cz + uz * t) for t in (4, 7, 11))], fijo=sitio_fijo)
     for centro, brazos in PLAZA:
         poste(centro, [b for b in brazos if k.en(*b)], True)
+    for x, z in ENTRADAS_PLAZA:
+        entrada(x, z)
     dibujar(carteles)
     for a in avisos:
         print("AVISO:", a)
