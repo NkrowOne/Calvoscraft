@@ -20,8 +20,8 @@ import net.minecraft.util.Util;
  */
 public final class ListaJugadores {
 	private static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575;
-	private static final int BARRA = 0xFF56AEFA, BARRA2 = 0xFF2F7BE0, NOCHE = 0xFF131D38, NOCHE2 = 0xFF0F172D, PIE_FONDO = 0xFF0A1022, CARTA = 0xFF1C2947, PROPIA = 0xFF24477F;
-	private static final int CABECERA = 58, PIE = 46, MARGEN = 14, AIRE = 10, HUECO = 3, FILA = 30, FILA_MINIMA = 22;
+	private static final int BARRA = 0xFF6FA3D8, BARRA2 = 0xFF4C7FBA, NOCHE = 0xFF131D38, NOCHE2 = 0xFF0F172D, PIE_FONDO = 0xFF0A1022, CARTA = 0xFF1C2947, PROPIA = 0xFF24477F;
+	private static final int CABECERA = 58, PIE = 42, MARGEN = 14, AIRE = 10, HUECO = 3, FILA = 30, FILA_MINIMA = 22;
 	/** Hasta cuántos jugadores caben en una sola columna. */
 	private static final int UNA_COLUMNA = 12;
 	/** Con menos ancho no cabría un nombre largo. */
@@ -34,7 +34,7 @@ public final class ListaJugadores {
 		Lugar.VISITA, new Sitio("De visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Mundo salvaje", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("En el Nether", "nether", CORAL),
 		Lugar.END, new Sitio("En el End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("En una partida", "juegos", 0xFFC79BFF)
 	);
-	private static final Sitio[] DATOS = {new Sitio("Servidor|minecraft.calvos.gg", "web", 0xFF5EB2F5), new Sitio("Comunidad|discord.gg/Calvos", "discord", 0xFF8C9BFF), new Sitio("¿Necesitas ayuda?|/ayuda", "ayuda", ORO)};
+	private static final Dato[] DATOS = {new Dato("minecraft.calvos.gg", "servidor", 28, 14), new Dato("discord.gg/Calvos", "discord", 24, 18), new Dato("Escribe /ayuda", "written_book", 24, 0)};
 	private static final Sitio AUSENTE = new Sitio("Ausente", "ausente", APAGADO);
 
 	private static Map<UUID, ListaPayload.Jugador> fichas;
@@ -48,6 +48,10 @@ public final class ListaJugadores {
 	private static long ultimo;
 
 	private record Sitio(String nombre, String icono, int color) {
+	}
+
+	/** Un dato del pie y las medidas de su dibujo. Sin alto, es un objeto de Minecraft. */
+	private record Dato(String texto, String icono, int ancho, int alto) {
 	}
 
 	/** Lo que se enseña en cada fila además de la cara y el nombre, de más a menos. Es igual en todas, para que queden alineadas; el título, lo último en irse, se quita solo donde no cabe. */
@@ -200,7 +204,7 @@ public final class ListaJugadores {
 		p.caja(x0 + 2, y + vista - 14, ancho - 14, 18, 0, NOCHE2 & 0xFFFFFF, velo2 << 24 | NOCHE2 & 0xFFFFFF, false);
 		float largo = Math.max(28, (float) vista * vista / todas), x = x0 + ancho - MARGEN / 2F - 2;
 		p.caja(x, y, 4, vista, 2, 0x26A5B4D4);
-		p.caja(x, y + (vista - largo) * bajada / tope, 4, largo, 2, 0xFF7CC4FF, BARRA2, false);
+		p.caja(x, y + (vista - largo) * bajada / tope, 4, largo, 2, 0xFF8FBBE6, BARRA2, false);
 	}
 
 	/** El logotipo y cuántos hay; la línea de abajo enseña cuántas plazas están ocupadas. */
@@ -210,9 +214,9 @@ public final class ListaJugadores {
 		p.imagen("logo", x0 + 18, y0 + 11, 157, 34, 0xFFFFFFFF);
 		float x = x0 + ancho - 18;
 		String max = "/" + plazas, cuantos = Integer.toString(n), que = n == 1 ? "jugador" : "jugadores";
-		p.texto("gruesa_10", que, x - p.mide("gruesa_10", que), y0 + 45, 0xFFDCEBFF);
+		p.texto("gruesa_10", que, x - p.mide("gruesa_10", que), y0 + 45, 0xFFE6F0FB);
 		x -= p.mide("gruesa_13", max);
-		p.texto("gruesa_13", max, x, y0 + 32, 0xFFBFDCFF);
+		p.texto("gruesa_13", max, x, y0 + 32, 0xFFD3E4F6);
 		p.texto("gruesa_26", cuantos, x - p.mide("gruesa_26", cuantos) - 2, y0 + 32, 0xFFFFFFFF);
 		p.caja(x0, y0 + CABECERA - 3, ancho, 3, 0, 0x4D0B1C40);
 		p.caja(x0, y0 + CABECERA - 3, ancho * Math.min(1F, (float) n / Math.max(1, plazas)), 3, 0, 0xFFFFE08A, ORO, true);
@@ -221,28 +225,24 @@ public final class ListaJugadores {
 	/** Datos útiles, repartidos a lo ancho; si no caben los tres, los primeros. */
 	private static void pie(Pintor p, float x0, float y0, int ancho) {
 		int cuantos = DATOS.length;
-		while (cuantos > 1 && Arrays.stream(DATOS, 0, cuantos).mapToInt(d -> anchoDato(p, d)).max().orElse(0) + 16 > (ancho - 2 * MARGEN) / cuantos) {
+		while (cuantos > 1 && Arrays.stream(DATOS, 0, cuantos).mapToInt(d -> anchoDato(p, d)).sum() + 24 * (cuantos - 1) > ancho - 2 * MARGEN) {
 			cuantos--;
 		}
-		float parte = (ancho - 2F * MARGEN) / cuantos;
-		p.caja(x0, y0, ancho, 1, 0, 0x1FA5B4D4);
+		float hueco = (ancho - Arrays.stream(DATOS, 0, cuantos).mapToInt(d -> anchoDato(p, d)).sum()) / (cuantos + 1F), x = x0 + hueco, centro = y0 + PIE / 2F;
 		for (int i = 0; i < cuantos; i++) {
-			Sitio d = DATOS[i];
-			String[] texto = d.nombre.split("\\|");
-			float x = x0 + MARGEN + parte * i + (parte - anchoDato(p, d)) / 2;
-			if (i > 0) {
-				p.caja(x0 + MARGEN + parte * i, y0 + 12, 1, PIE - 24, 0, 0x26A5B4D4);
+			Dato d = DATOS[i];
+			if (d.alto == 0) {
+				p.objeto(d.icono, x, centro, d.ancho);
+			} else {
+				p.imagen(d.icono, x, centro - d.alto / 2F, d.ancho, d.alto, 0xFFFFFFFF);
 			}
-			p.caja(x, y0 + 10, 26, 26, 8, 0x33000000 | d.color & 0xFFFFFF);
-			p.imagen(d.icono, x + 6, y0 + 16, 14, 14, d.color);
-			p.texto("fina_10", texto[0], x + 34, y0 + 20, APAGADO);
-			p.texto("gruesa_13", texto[1], x + 34, y0 + 34, BLANCO);
+			p.texto("gruesa_13", d.texto, x + d.ancho + 9, centro + 4.5F, BLANCO);
+			x += anchoDato(p, d) + hueco;
 		}
 	}
 
-	private static int anchoDato(Pintor p, Sitio d) {
-		String[] texto = d.nombre.split("\\|");
-		return 34 + Math.max(p.mide("fina_10", texto[0]), p.mide("gruesa_13", texto[1]));
+	private static int anchoDato(Pintor p, Dato d) {
+		return d.ancho + 9 + p.mide("gruesa_13", d.texto);
 	}
 
 	private static void fila(Pintor p, PlayerInfo j, float x, float y, int w, int h, Columnas columnas, boolean propia) {
