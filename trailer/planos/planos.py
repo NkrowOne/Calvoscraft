@@ -244,8 +244,9 @@ D = 6 * T
 HEROES = [("anda1", "doncalvo", 0, 0), ("anda2", "calvorota", -1.5, 1.45), ("anda3", "reycalvo", -1.5, -1.45), ("anda4", "alopecia", -3.0, -2.9), ("anda2", "boladebillar", -3.0, 2.9), ("anda_maza", "calvinator", -4.4, -4.3), ("anda3", "sinpelo", -4.4, 4.3)]
 plano("puerta", D, 12250, [k(0, (249.3, 73.45, 1.2), None, 50, (243.2, 74.85, 0)), k(D * 0.55, (250.0, 73.4, 0.3), None, 48, (244.9, 74.85, 0)), k(D + COLA, (250.6, 73.45, -0.5), None, 47, (246.6, 74.95, 0))], velocidad=[[0, 0.5]], antes=0.8, pulso=0.1, golpes=[[0, 0.8]], ordenes=LIMPIO,
       mallas=[tropa(c, p, 243.6 - C[0] + x, z, -90) for c, p, x, z in HEROES])
-D = 2 * T
-# El héroe no mira atrás.
+# El héroe no mira atrás: lo persiguen dos y, a los 0,8 tiempos, todo salta por los aires.
+S = 0.8 * T
+D = 2 * T + S
 VEL = [[0, 0.5]]
 J = reloj(VEL)
 BOOM = (249.6, 74, -0.6)
@@ -253,11 +254,11 @@ random.seed(8)
 CASCOTES = []
 for i in range(26):
     a, f = random.uniform(0, 2 * math.pi), random.uniform(0.15, 0.55)
-    CASCOTES.append({"t": J(0.10), "cmd": f"summon falling_block {BOOM[0] + math.cos(a) * 1.2:.2f} {BOOM[1] + random.uniform(0.2, 1.4):.2f} {BOOM[2] + math.sin(a) * 1.2:.2f} {{Tags:[\"rodaje\"],BlockState:\"minecraft:{random.choice(['grass_block', 'dirt', 'coarse_dirt', 'magma_block', 'stone'])}\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[{math.cos(a) * f:.2f},{random.uniform(0.45, 1.05):.2f},{math.sin(a) * f:.2f}]}}"})
-soltar = lambda t, que, dx, dy, dz, v, n, p=BOOM: {"t": J(t), "cmd": f"particle {que} {p[0]:.2f} {p[1]:.2f} {p[2]:.2f} {dx} {dy} {dz} {v} {n} force"}
-plano("explosion", D, 12300, [k(0, en(-0.2, 0.85, 0.75), None, 46, (258.0, 74.35, 0.15)), k(D + COLA, en(0.5, 0.75, 0.35), None, 42, (259.2, 74.5, 0))], velocidad=VEL, antes=0.8, pulso=0.15, golpes=[[0.08, 2.8], [0.2, 1.2]], ordenes=LIMPIO,
-      mallas=[malla("explosion_don", (258.1, 73, 0)), malla("explosion_v1", (258.1, 73, 0)), malla("explosion_v2", (258.1, 73, 0))],
-      sucesos=[{"t": J(0.07), "cmd": f"fill 247 75 -3 252 78 2 light[level=15] replace air"}, soltar(0.07, "flash{color:[1.0,0.82,0.5,1.0]}", 0, 0, 0, 0, 1), soltar(0.07, "flame", 0.6, 0.6, 0.6, 0.46, 460), soltar(0.09, "lava", 1.5, 0.8, 1.5, 0, 70), soltar(0.22, "flame", 1.2, 1.6, 1.4, 0.24, 260), soltar(0.45, "flame", 1.6, 2.0, 1.8, 0.10, 120), soltar(0.14, "large_smoke", 1.4, 1.3, 1.6, 0.16, 120), soltar(0.40, "large_smoke", 1.8, 2.2, 2.0, 0.08, 120)]
+    CASCOTES.append({"t": J(S + 0.10), "cmd": f"summon falling_block {BOOM[0] + math.cos(a) * 1.2:.2f} {BOOM[1] + random.uniform(0.2, 1.4):.2f} {BOOM[2] + math.sin(a) * 1.2:.2f} {{Tags:[\"rodaje\"],BlockState:\"minecraft:{random.choice(['grass_block', 'dirt', 'coarse_dirt', 'magma_block', 'stone'])}\",Time:1,DropItem:0b,CancelDrop:1b,Motion:[{math.cos(a) * f:.2f},{random.uniform(0.45, 1.05):.2f},{math.sin(a) * f:.2f}]}}"})
+soltar = lambda t, que, dx, dy, dz, v, n, p=BOOM: {"t": J(S + t), "cmd": f"particle {que} {p[0]:.2f} {p[1]:.2f} {p[2]:.2f} {dx} {dy} {dz} {v} {n} force"}
+plano("explosion", D, 12300, [k(0, en(-0.2, 0.85, 0.75), None, 46, (258.0, 74.35, 0.15)), k(D + COLA, en(0.5, 0.75, 0.35), None, 42, (259.2, 74.5, 0))], velocidad=VEL, antes=0.8, pulso=0.15, golpes=[[S + 0.08, 2.8], [S + 0.2, 1.2]], ordenes=LIMPIO,
+      mallas=[malla("explosion_don", (258.1, 73, 0), S), malla("explosion_v1", (258.1, 73, 0), S), malla("explosion_v2", (258.1, 73, 0), S)],
+      sucesos=[{"t": J(S + 0.07), "cmd": f"fill 247 75 -3 252 78 2 light[level=15] replace air"}, soltar(0.07, "flame", 0.6, 0.6, 0.6, 0.46, 460), soltar(0.09, "lava", 1.5, 0.8, 1.5, 0, 70), soltar(0.22, "flame", 1.2, 1.6, 1.4, 0.24, 260), soltar(0.45, "flame", 1.6, 2.0, 1.8, 0.10, 120), soltar(0.14, "large_smoke", 1.4, 1.3, 1.6, 0.16, 120), soltar(0.40, "large_smoke", 1.8, 2.2, 2.0, 0.08, 120)]
               + [soltar(t, f"dust{{color:[{c}],scale:4}}", r, r * 0.9, r * 1.1, 0, n, (BOOM[0], BOOM[1] + h, BOOM[2])) for t, c, r, h, n in ((0.07, "1.0,0.93,0.62", 0.35, 0.2, 60), (0.10, "1.0,0.78,0.30", 0.65, 0.5, 110), (0.14, "1.0,0.58,0.14", 0.95, 0.8, 150), (0.20, "0.98,0.40,0.08", 1.25, 1.2, 170), (0.28, "0.80,0.24,0.06", 1.5, 1.7, 160), (0.40, "0.35,0.14,0.09", 1.7, 2.3, 140), (0.55, "0.15,0.10,0.10", 1.9, 2.9, 130), (0.75, "0.10,0.08,0.09", 2.1, 3.4, 110))] + CASCOTES)
 
 # ================================================================ Acto 6: el combate
