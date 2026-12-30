@@ -1,0 +1,20 @@
+{
+  "mezz_config.config.name": "Nombre: %s",
+  "mezz_config.config.description": "Descripción: %s",
+  "mezz_config.config.valueValues": "Valores válidos: %s",
+  "mezz_config.config.defaultValue": "Valor por defecto: %s",
+  "mezz_config.config.requiresWorldRestart": "Hay que volver a entrar en el mundo para aplicar el cambio.",
+  "mezz_config.config.requiresGameRestart": "Hay que reiniciar el juego para aplicar el cambio.",
+  "mezz_config.config.fileWatcher": "Vigilancia de archivos",
+  "mezz_config.config.fileWatcher.description": "Controla la vigilancia de los archivos de ajustes y cuándo se vuelven a cargar.",
+  "mezz_config.config.fileWatcher.enabled": "Vigilancia automática de archivos",
+  "mezz_config.config.fileWatcher.enabled.description": "Vigila los archivos de ajustes y los vuelve a cargar si cambian fuera del juego.",
+  "mezz_config.config.fileWatcher.changeSettlingDelayMilliseconds": "Espera tras un cambio",
+  "mezz_config.config.fileWatcher.changeSettlingDelayMilliseconds.description": "Milisegundos que se esperan desde el último cambio antes de volver a cargar los archivos.",
+  "mezz_config.config.fileWatcher.missingDirectoryRetryIntervalMilliseconds": "Espera si falta la carpeta",
+  "mezz_config.config.fileWatcher.missingDirectoryRetryIntervalMilliseconds.description": "Milisegundos entre intentos de vigilar las carpetas de ajustes que aún no existen.",
+  "mezz_config.config.logging": "Registro",
+  "mezz_config.config.logging.description": "Controla el registro de diagnóstico de MezzConfig.",
+  "mezz_config.config.logging.logUntranslatedKeys": "Registrar textos sin traducir",
+  "mezz_config.config.logging.logUntranslatedKeys.description": "Anota en el registro los nombres de categorías y valores que faltan en el idioma elegido. Está activado de serie en los entornos de desarrollo."
+}

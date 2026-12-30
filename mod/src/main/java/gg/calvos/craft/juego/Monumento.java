@@ -1,24 +1,53 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.ciudad.GranCalva;
+import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.juego.Caprichos.Capricho;
+import gg.calvos.craft.juego.Recompensas.Pieza;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
-import net.minecraft.network.chat.Component;
+import java.util.stream.Stream;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
-/** La obra de la ciudad: un monumento que se levanta por fases con las monedas que quiera aportar cada uno. Lo que recibe quien aporta está en {@link Recompensas}. */
-public final class Monumento {
+/**
+ * Las obras de la ciudad, en el orden en que se hacen: estatuas que se levantan por fases con las monedas que quiera aportar cada uno. Cada una empieza una semana después de terminar la anterior.
+ * Lo que recibe quien aporta está en {@link Recompensas}, y lo que se ve en la calle, en {@link Estatua}.
+ */
+public enum Monumento implements StringRepresentable {
+	CALVA("calva", "Gran Calva", true, "en el Barrio Norte", Items.GOLDEN_SHOVEL, "gold_block", new Capricho("pelon", "Pelón", 0, 0xFFC93C),
+		new Pieza("Casco", "Casco de la obra", "casco", "el casco", "El casco de la obra. Es decorativo: no protege.", Items.LEATHER_HELMET),
+		new Pieza("Bigote", "Bigote de la Gran Calva", "bigote", "el bigote", "El bigote de oro de la estatua. Es decorativo: no protege.", Items.GOLD_INGOT),
+		new Pieza("Laurel", "Laurel de la Gran Calva", "laurel", "", "Corona de oro para los cinco que más aporten a la obra.", Items.GOLDEN_HELMET)),
+	KRAKEN("kraken", "kraken", false, "en el Barrio Este", Items.TRIDENT, "red_concrete", new Capricho("lobo", "Lobo de mar", 0, 0xFF8A80),
+		new Pieza("Parche", "Parche del kraken", "parche", "el parche", "Un parche de pirata, con su pendiente. Es decorativo: no protege.", Items.INK_SAC),
+		new Pieza("Tricornio", "Tricornio del kraken", "tricornio", "el tricornio", "El sombrero de un capitán pirata. Es decorativo: no protege.", Items.LEATHER_HELMET),
+		new Pieza("Pulpo", "Pulpo de oro del kraken", "pulpo", "", "Un pulpo de oro para los cinco que más aporten a la obra.", Items.GOLDEN_HELMET));
+
 	public static final int FASES = 5;
 	/** Lo que se pide por cada jugador que ha venido esta semana, y cuántos se cuentan como mínimo. */
 	private static final int POR_JUGADOR = 1000, MINIMO = 3;
-	/** Al terminar la obra, los días que el regalo de Ivy es doble. Empiezan al día siguiente, para que cuenten enteros también para quien ya ha recogido el de hoy. */
+	/** Al terminar una obra, los días que el regalo de Ivy es doble. Empiezan al día siguiente, para que cuenten enteros también para quien ya ha recogido el de hoy. */
 	private static final int FIESTA = 3;
+	/** Los días que pasan desde que se termina una obra hasta que empieza la siguiente. */
+	private static final int ESPERA = 7;
+	private static final int CADA = 20 * 20;
+	private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("d 'de' MMMM", Locale.of("es", "ES"));
 
 	/** Se guarda con las cuentas. La meta se fija al empezar cada fase, para que no cambie a mitad. */
 	static final class Estado {
+		/** La primera obra está siempre empezada. */
+		boolean empezada;
 		int fase;
 		int lleva;
 		int meta;
@@ -26,77 +55,214 @@ public final class Monumento {
 		long fin;
 	}
 
-	private Monumento() {
+	/** Con lo que se guarda, y el nombre de sus modelos. */
+	public final String clave;
+	private final String nombre;
+	private final boolean femenino;
+	/** En qué barrio está, para decir dónde encontrarla. */
+	private final String donde;
+	/** Lo que llevan en la mano las figuras de los cinco primeros. */
+	public final Item enMano;
+	/** La parte de arriba de su miniatura para quien no ve los modelos. */
+	final String bloque;
+	/** El que se consigue al aportar: no se vende. */
+	final Capricho titulo;
+	/** Lo que se lleva en la cabeza, del más común al más raro. */
+	final List<Pieza> piezas;
+
+	Monumento(String clave, String nombre, boolean femenino, String donde, Item enMano, String bloque, Capricho titulo, Pieza... piezas) {
+		this.clave = clave;
+		this.nombre = nombre;
+		this.femenino = femenino;
+		this.donde = donde;
+		this.enMano = enMano;
+		this.bloque = bloque;
+		this.titulo = titulo;
+		this.piezas = List.of(piezas);
+	}
+
+	@Override
+	public String getSerializedName() {
+		return this.clave;
+	}
+
+	// --- Cómo se nombra -----------------------------------------------------------------------------------
+
+	/** «la Gran Calva», «el kraken». */
+	public String el() {
+		return (this.femenino ? "la " : "el ") + this.nombre;
+	}
+
+	/** Para empezar una frase o de título: «La Gran Calva», «El kraken». */
+	public String titular() {
+		return (this.femenino ? "La " : "El ") + this.nombre;
+	}
+
+	/** «de la Gran Calva», «del kraken». */
+	public String de() {
+		return (this.femenino ? "de la " : "del ") + this.nombre;
+	}
+
+	/** «a la Gran Calva», «al kraken». */
+	public String a() {
+		return (this.femenino ? "a la " : "al ") + this.nombre;
+	}
+
+	// --- En qué punto está ---------------------------------------------------------------------------------
+
+	private Estado estado() {
+		return Parcelas.obra(this);
+	}
+
+	private Monumento anterior() {
+		return this.ordinal() == 0 ? null : values()[this.ordinal() - 1];
+	}
+
+	public boolean empezada() {
+		return this.ordinal() == 0 || this.estado().empezada;
 	}
 
 	/** Las que están terminadas, de 0 a {@link #FASES}. */
-	public static int fase() {
-		return Math.min(FASES, Parcelas.monumento().fase);
+	public int fase() {
+		return Math.min(FASES, this.estado().fase);
 	}
 
-	public static boolean terminada() {
-		return fase() == FASES;
+	public boolean terminada() {
+		return this.fase() == FASES;
 	}
 
-	/** Si ese día el regalo de Ivy es doble. */
-	static boolean fiesta(long dia) {
-		long fin = Parcelas.monumento().fin;
-		return fin > 0 && dia > fin && dia <= fin + FIESTA;
+	public int lleva() {
+		return this.estado().lleva;
 	}
 
-	public static int lleva() {
-		return Parcelas.monumento().lleva;
-	}
-
-	public static int meta() {
-		Estado e = Parcelas.monumento();
+	public int meta() {
+		Estado e = this.estado();
 		if (e.meta == 0) {
 			e.meta = POR_JUGADOR * Math.max(MINIMO, Parcelas.activos());
 		}
 		return e.meta;
 	}
 
+	/** Si ya se sabe que se va a hacer: las que están empezadas y la siguiente a la última terminada. Las demás no se anuncian. */
+	public boolean anunciada() {
+		return this.empezada() || this.anterior().terminada();
+	}
+
+	/** El día en que empieza. Solo para las anunciadas. */
+	private long inicio() {
+		return this.anterior().estado().fin + ESPERA;
+	}
+
+	/** «5 de enero». */
+	public String fecha() {
+		return LocalDate.ofEpochDay(Math.max(this.inicio(), Economia.hoy())).format(FECHA);
+	}
+
+	/** La última que se ha empezado. */
+	static Monumento actual() {
+		return Arrays.stream(values()).filter(Monumento::empezada).reduce((a, b) -> b).orElseThrow();
+	}
+
+	/** La que está anunciada y aún no ha empezado, o null. */
+	static Monumento pendiente() {
+		return Arrays.stream(values()).filter(m -> m.anunciada() && !m.empezada()).findFirst().orElse(null);
+	}
+
+	/** De la que se habla ahora: la anunciada o, si no hay ninguna, la última que se ha empezado. */
+	static Monumento ultima() {
+		return anunciadas().getLast();
+	}
+
+	/** Las que se pueden visitar en el menú. */
+	static List<Monumento> anunciadas() {
+		return Arrays.stream(values()).filter(Monumento::anunciada).toList();
+	}
+
+	static Stream<Capricho> titulos() {
+		return Arrays.stream(values()).map(m -> m.titulo);
+	}
+
+	/** Si ese día el regalo de Ivy es doble. */
+	static boolean fiesta(long dia) {
+		return Arrays.stream(values()).mapToLong(m -> m.estado().fin).anyMatch(fin -> fin > 0 && dia > fin && dia <= fin + FIESTA);
+	}
+
 	/** Los nombres de quienes más han aportado, de más a menos. */
-	public static List<String> mecenas(int cuantos) {
-		return Parcelas.mecenas(cuantos).stream().map(e -> Parcelas.nombre(e.getKey())).toList();
+	public List<String> mecenas(int cuantos) {
+		return Parcelas.mecenas(this, cuantos).stream().map(e -> Parcelas.nombre(e.getKey())).toList();
+	}
+
+	// --- Lo que cambia ------------------------------------------------------------------------------------
+
+	/** Empieza la obra siguiente cuando le toca. */
+	public static void tick(MinecraftServer servidor) {
+		if (servidor.getTickCount() % CADA != 0) {
+			return;
+		}
+		Monumento m = pendiente();
+		if (m == null || Economia.hoy() < m.inicio()) {
+			return;
+		}
+		m.estado().empezada = true;
+		Parcelas.guardar();
+		Estatua.de(m).actualizar(servidor.overworld(), false);
+		anunciar("Empieza la obra " + m.de() + ".", "Está " + m.donde + " y la levantamos entre todos. Quien aporte monedas recibirá premios.", true);
 	}
 
 	/** Nunca se cobra más de lo que falta para completar la fase. @return lo que ha aportado, o 0 si no se puede */
-	static int aportar(ServerPlayer j, int cuantas) {
+	int aportar(ServerPlayer j, int cuantas) {
 		UUID id = j.getUUID();
-		int n = Math.min(cuantas, meta() - lleva());
-		if (terminada() || n <= 0 || !Parcelas.pagar(id, n, "Obra de la ciudad")) {
+		if (!this.empezada() || this.terminada()) {
 			return 0;
 		}
-		Estado e = Parcelas.monumento();
+		int n = Math.min(cuantas, this.meta() - this.lleva());
+		if (n <= 0 || !Parcelas.pagar(id, n, "Obra de la ciudad")) {
+			return 0;
+		}
+		Estado e = this.estado();
 		e.lleva += n;
 		boolean estreno = e.lleva >= e.meta;
 		if (estreno) {
 			e.fase++;
 			e.lleva = e.meta = 0;
-			if (terminada()) {
+			if (this.terminada()) {
 				e.fin = Economia.hoy();
 			}
 		}
-		Parcelas.cambiar(id, c -> c.aportado += n);
+		Parcelas.aportar(id, this, n);
 		Recompensas.retratar(j);
-		GranCalva.actualizar(CalvosCraft.servidor().overworld(), estreno);
+		Estatua.de(this).actualizar(CalvosCraft.servidor().overworld(), estreno);
 		if (estreno) {
-			anunciar();
+			this.celebrar();
 		}
 		return n;
 	}
 
-	private static void anunciar() {
-		String que = terminada() ? "La Gran Calva está terminada." : "Fase " + fase() + " de la Gran Calva completada.";
-		String gracias = terminada() ? "Los cinco que más han aportado ya tienen su figura en la plaza. Los tres primeros reciben además la miniatura. Desde mañana, el regalo diario de Ivy será doble durante tres días." : "Gracias a quienes han aportado monedas.";
-		Component aviso = Texto.aviso("&6&l" + que + " &f" + gracias);
+	private void celebrar() {
+		if (!this.terminada()) {
+			anunciar("Fase " + this.fase() + " " + this.de() + " completada.", "Gracias a quienes han aportado monedas.", false);
+			return;
+		}
+		Monumento m = pendiente();
+		if (m != null) {
+			Estatua.de(m).preparar(CalvosCraft.servidor().overworld());
+		}
+		anunciar(this.titular() + " está " + (this.femenino ? "terminada" : "terminado") + ".",
+			"Los cinco que más han aportado ya tienen su figura en la plaza. Los tres primeros reciben además la miniatura. Desde mañana, el regalo diario de Ivy será doble durante tres días."
+				+ (m == null ? "" : " La obra siguiente, " + m.el() + ", empieza el " + m.fecha() + "."), false);
+	}
+
+	private static void anunciar(String que, String mas, boolean boton) {
+		MutableComponent aviso = Texto.aviso("&6&l" + que + " &f" + mas + (boton ? " " : ""));
+		if (boton) {
+			aviso.append(Texto.boton("&a[Ver la obra]", "/monedas estatua", "&7Lo que falta y los premios por aportar"));
+		}
 		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(j)) {
 				j.sendSystemMessage(aviso);
 				j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.9F);
 			}
 		}
-		Discord.ivy("🏗️ **" + que + "** " + gracias);
+		Discord.ivy("🏗️ **" + que + "** " + mas);
 	}
 }

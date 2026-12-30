@@ -1,15 +1,20 @@
 package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.juego.Obra;
+import gg.calvos.craft.juego.Cruce;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.PortalProcessor;
 import net.minecraft.world.entity.item.ItemEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Lo creado en una parcela tampoco sale de ella por un portal. */
+/** Lo creado en una parcela tampoco sale de ella por un portal. Y cruzarlo no detiene el servidor. */
 @Mixin(Entity.class)
 abstract class EntityMixin {
 	/** Ni deja nada en el suelo. */
@@ -26,5 +31,16 @@ abstract class EntityMixin {
 	@ModifyReturnValue(method = "canUsePortal", at = @At("RETURN"))
 	private boolean calvoscraft$sinPortales(boolean puede) {
 		return puede && !Obra.creada((Entity) (Object) this);
+	}
+
+	@WrapOperation(
+		method = "handlePortal",
+		at = @At(
+			value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/PortalProcessor;processPortalTeleportation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;Z)Z"
+		)
+	)
+	private boolean calvoscraft$alOtroLado(PortalProcessor paso, ServerLevel nivel, Entity quien, boolean puede, Operation<Boolean> original) {
+		return Cruce.cruzar(paso, nivel, quien, puede, original.call(paso, nivel, quien, puede));
 	}
 }
