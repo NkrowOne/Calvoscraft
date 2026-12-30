@@ -35,6 +35,10 @@ P = lambda n: f"q.property('calvoscraft:{n}')"
 r = lambda v: round(v, 3) + 0.0
 
 
+# Un cartel que se vuelve hacia quien lo mira: sin la media vuelta se leería del revés.
+DE_FRENTE = "q.camera_rotation(1) - q.body_y_rotation + 180"
+
+
 def guardar(f, dato):
     f.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(dato, Image.Image):
@@ -321,7 +325,7 @@ def personas():
             "jugar": {"loop": True, "bones": {"rightArm": {"rotation": ["-62 + math.sin(q.life_time * 510) * 6", 0, 0]}, "leftArm": {"rotation": ["-55 - math.sin(q.life_time * 430) * 5", 0, 0]}}},
             "ritmo": {"loop": True, "bones": {"head": {"rotation": [0, 0, "math.sin(q.life_time * 300) * 7"]}}},
             # El cartel mira siempre a quien lo lee.
-            "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, "q.camera_rotation(1) - q.body_y_rotation", 0]}}},
+            "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, DE_FRENTE, 0]}}},
         },
         scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "cartel"]},
         enable_attachables=True,
@@ -411,7 +415,7 @@ def rotulos():
     entidad("rotulo", [f for f, _ in lista], ["nada", *dibujos], {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for _, d in lista]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.95)}},
-        animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}, "mirar": {"loop": True, "bones": {"todo": {"rotation": [0, "q.camera_rotation(1) - q.body_y_rotation", 0]}}}},
+        animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}, "mirar": {"loop": True, "bones": {"todo": {"rotation": [0, DE_FRENTE, 0]}}}},
         scripts={"animate": [{"giro": f"!({vueltas})"}, {"mirar": vueltas}]})
     print(f"Rótulos: {len(lista) - 1}")
     return {"rotulos": claves}

@@ -181,6 +181,12 @@ public final class MenuIvy {
 		}
 
 		@Override
+		protected String imagen(int hueco) {
+			String cual = this.recibo != null ? null : Map.of(19, "regalo", 27, "recado", 30, "parcelas", 33, "curacion").get(hueco);
+			return cual == null ? null : "ui/calvos/icono_" + cual;
+		}
+
+		@Override
 		protected void rellenar() {
 			ServerPlayer j = this.jugador;
 			UUID quien = j.getUUID();

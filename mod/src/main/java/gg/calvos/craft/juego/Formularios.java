@@ -67,13 +67,10 @@ public final class Formularios {
 	public static volatile Emisor emisor;
 
 	/** Lo que cabe en cada línea de un botón, y cuántas caben debajo del nombre. */
-	private static final int LARGO = 34, LINEAS = 1;
+	private static final int LARGO = 44, LINEAS = 1;
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
-	/** Los botones de Bedrock son gris claro: los colores claros del chat no se leen encima. */
-	private static final Map<Character, String> OSCUROS = Map.ofEntries(
-		Map.entry('0', ""), Map.entry('f', ""), Map.entry('7', "§8"), Map.entry('8', "§8"), Map.entry('a', "§2"), Map.entry('2', "§2"), Map.entry('b', "§1"), Map.entry('3', "§1"),
-		Map.entry('9', "§1"), Map.entry('1', "§1"), Map.entry('c', "§4"), Map.entry('4', "§4"), Map.entry('d', "§5"), Map.entry('5', "§5"), Map.entry('e', "§1"), Map.entry('6', "§5")
-	);
+	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
+	private static final Map<Character, String> CLAROS = Map.of('0', "§f", '8', "§7", '1', "§9", '2', "§a", '3', "§b", '4', "§c", '5', "§d", '6', "§e");
 	/** Los dieciséis del chat, en el orden de sus letras. */
 	private static final int[] COLORES = {
 		0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA, 0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF
@@ -89,10 +86,10 @@ public final class Formularios {
 	static {
 		String[][] ordenes = {
 			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side"}, {"parcela ver", "blocks/grass_side"}, {"parcela dejar", "ui/icon_trash"},
-			{"parcela", "blocks/grass_side"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"},
+			{"parcela", "ui/calvos/icono_parcelas"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
-			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
+			{"monedas", "items/gold_ingot"}, {"misiones", "ui/calvos/icono_misiones"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
@@ -170,9 +167,10 @@ public final class Formularios {
 		StringBuilder codigo = new StringBuilder("§r");
 		if (e.getColor() != null) {
 			String l = letra(e.getColor());
-			codigo.append(boton ? OSCUROS.get(l.charAt(0)) : l.equals("f") ? "" : "§" + l);
+			codigo.append(CLAROS.getOrDefault(l.charAt(0), "§" + l));
 		}
-		if (e.isBold()) {
+		// En un botón, el nombre ya destaca por el color: en negrita, la letra de Bedrock se emborrona.
+		if (e.isBold() && !boton) {
 			codigo.append("§l");
 		}
 		switch (c.getContents()) {
@@ -235,7 +233,7 @@ public final class Formularios {
 				continue;
 			}
 			if (linea > 0 && largo + 3 + mide <= LARGO) {
-				s.append("§r§8 · ").append(t);
+				s.append("§r§7 · ").append(t);
 				largo += 3 + mide;
 			} else if (linea < LINEAS) {
 				s.append("\n").append(t);
