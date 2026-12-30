@@ -48,7 +48,7 @@ def suelo():
     nx, nz = 2 * r // 16, (r + norte) // 16
     indice = [struct.unpack(">II", d[p + 8 * i:p + 8 * i + 8]) for i in range(nx * nz)]
     p += 8 * nx * nz
-    fuera = ("air", "leaves", "log", "tulip", "grass", "fern", "bush", "allium", "daisy", "bluet", "cornflower", "orchid", "valley", "light", "bars", "lantern", "entrada", "fence", "wall", "chain", "petals", "azalea", "wood", "lily_pad", "vine", "pane", "wool", "stairs", "plank", "trapdoor", "stem", "hyphae", "senal", "barrier")
+    fuera = ("air", "leaves", "log", "tulip", "grass", "fern", "bush", "allium", "daisy", "bluet", "cornflower", "orchid", "valley", "light", "bars", "lantern", "entrada", "fence", "wall", "chain", "petals", "azalea", "wood", "lily_pad", "vine", "pane", "wool", "stairs", "plank", "trapdoor", "stem", "hyphae", "senal", "obra", "barrier")
     vale = np.array([b == "grass_block" or not any(f in b for f in fuera) for b in paleta])
     casa = np.zeros((2 * r, r + norte), np.int32)
     for i, (o, m) in enumerate(indice):

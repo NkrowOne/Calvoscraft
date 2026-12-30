@@ -652,102 +652,82 @@ md.furgoneta(L, -20, P + 1, 21, "blue", -1)
 md.furgoneta(L, 13, P + 1, 22, "red", -1)
 
 
-def quiosco(cx, cz):
-    """Mirador de Ivy: cúpula de cristal azul con nervios blancos."""
-    for x in range(-6, 7):
-        for z in range(-6, 7):
+def obra(x, y, z, material):
+    """Bloque que no se ve, debajo de una escultura: con él no se atraviesa y se puede tocar. Quien no tiene los gráficos ve ahí ese material (ver Estatua.java)."""
+    L.pon(x, y, z, f"calvoscraft:obra[material={material}]")
+
+
+def glorieta(cx, cz):
+    """La glorieta de Ivy. Lo que se ve es una escultura (herramientas/glorieta.py); aquí van lo que choca, la luz, el suelo y el jardín."""
+    for x in range(-7, 8):
+        for z in range(-7, 8):
             q = math.hypot(x, z)
-            if q <= 5.3:
-                L.pon(cx + x, P, cz + z, "polished_deepslate" if q > 4.3 else "polished_diorite")
-            for y in range(0, 6):
-                qq = math.hypot(q, y * 1.05)
-                if 4.4 < qq <= 5.4 and q <= 5.4:
-                    ang = (math.degrees(math.atan2(z, x)) + 360) % 45
-                    nervio = min(ang, 45 - ang) < 9
-                    if y:
-                        L.pon(cx + x, P + 4 + y, cz + z, "white_concrete" if nervio or q < 1.2 else "light_blue_stained_glass")
-                    else:
-                        L.pon(cx + x, P + 4, cz + z, "white_concrete" if nervio else "smooth_quartz_slab[type=top]")
-    for g in range(0, 360, 45):
-        x, z = round(4.9 * math.cos(math.radians(g))), round(4.9 * math.sin(math.radians(g)))
-        for y in range(1, 4):
-            L.pon(cx + x, P + y, cz + z, "white_concrete")
-    L.pon(cx, P + 9, cz, "gold_block")
-    L.pon(cx, P + 10, cz, "end_rod[facing=up]")
-    L.pon(cx, P + 8, cz, "sea_lantern")
+            if q <= 7:
+                # Debajo del mosaico.
+                L.pon(cx + x, P, cz + z, "smooth_quartz" if q > 6.4 else "blue_concrete" if q > 5.4 else "polished_diorite")
+    columnas = [(5, 0), (-5, 0), (0, 5), (0, -5), (4, 4), (4, -4), (-4, 4), (-4, -4)]
+    for x, z in columnas:
+        for y in range(1, 6):
+            obra(cx + x, P + y, cz + z, "oro" if y == 5 else "marmol")
+    # Dinteles, friso, cúpula y remate: a cada altura, un anillo.
+    for y, r, medio, material in ((6, 5.3, 0.55, "marmol"), (7, 5.4, 0.6, "azul"), (8, 5.1, 0.6, "cristal"), (9, 4.6, 0.6, "cristal"), (10, 3.2, 0.95, "cristal"), (11, 0.8, 1.3, "marmol"), (12, 0, 0.6, "azul")):
+        for x in range(-6, 7):
+            for z in range(-6, 7):
+                if abs(math.hypot(x, z) - r) <= medio:
+                    obra(cx + x, P + y, cz + z, material)
+    for x, z in ((0, 0), (3, 0), (-3, 0), (0, 3), (0, -3)):
+        L.pon(cx + x, P + 7, cz + z, "light[level=14]")
+    # Alrededor, un solo tipo de losa hasta los caminos, y detrás, dos rincones de jardín a ras de suelo. No tapan las líneas blancas, que son por donde se anda.
+    losas = ("smooth_stone", "polished_andesite", "stone_bricks", "andesite", "stone", "cracked_stone_bricks", "mossy_stone_bricks")
+    for x in range(-8, 10):
+        for z in range(-6, 7):
+            if math.hypot(x, z) > 6.6 and L.ver(cx + x, P, cz + z) in losas and L.libre(cx + x, P + 1, cz + z):
+                L.pon(cx + x, P, cz + z, "polished_andesite")
+    flores = {(6, -5): "allium", (7, -5): "flowering_azalea", (7, -4): "flowering_azalea", (7, -3): "azure_bluet", (8, -3): "flowering_azalea", (8, -2): "allium",
+              (8, 2): "allium", (7, 3): "azure_bluet", (8, 3): "flowering_azalea", (9, 3): "allium"}
+    for (x, z), flor in flores.items():
+        L.pon(cx + x, P, cz + z, "moss_block")
+        L.pon(cx + x, P + 1, cz + z, flor)
 
 
-quiosco(17, -6)
+glorieta(17, -6)
 meta["ivy"] = {"x": 17.5, "y": P + 1, "z": -5.5, "giro": 45}
 
 
 def calvomatica(cx, cz):
-    """Máquina de bolas con forma de cabeza calva: gafas, barba, la lengua por rampa y la calva de cristal. Mira al este."""
+    """La máquina de premios, que mira al este. Lo que se ve es una escultura (herramientas/calvomatica.py); aquí van lo que choca y se toca, la luz y las losas del suelo."""
     dentro = lambda x, z, r: (abs(x) / r) ** 3 + (abs(z) / r) ** 3 <= 1
-    capsulas = ["blue_concrete", "yellow_concrete", "red_concrete", "white_concrete", "light_blue_concrete"]
     for x in range(-7, 8):
         for z in range(-7, 8):
             if dentro(x, z, 7.2):
                 L.pon(cx + x, P, cz + z, "polished_deepslate" if not dentro(x, z, 6.2) else "polished_diorite")
-            if dentro(x, z, 5.6):
-                L.pon(cx + x, P + 1, cz + z, "polished_deepslate")
-            if dentro(x, z, 4.7):
-                for y in range(2, 10):
-                    L.pon(cx + x, P + y, cz + z, "white_terracotta")
-                L.pon(cx + x, P + 10, cz + z, "gold_block" if not dentro(x, z, 3.7) else "sea_lantern")
-    # La calva: un huevo de cristal que continúa la cabeza, con las cápsulas amontonadas dentro.
-    calva = lambda x, y, z: (abs(x) / 4.75) ** 2.6 + (abs(z) / 4.75) ** 2.6 + (abs(y) / 6.2) ** 2.6 <= 1
-    for x in range(-5, 6):
-        for z in range(-5, 6):
-            for y in range(1, 7):
-                if not calva(x, y, z):
+    # Radio de la escultura a cada altura, desde el suelo.
+    radios = [(5.5, "marmol"), (4.4, "azul"), (4.1, "azul"), (3.8, "azul"), (3.6, "azul"), (3.7, "azul"), (4.3, "oro"), (3.8, "azul"),
+              (3.5, "cristal"), (3.9, "cristal"), (4.1, "cristal"), (4.1, "cristal"), (3.8, "cristal"), (3.3, "cristal"), (2.3, "oro"), (1.7, "azul"), (1.7, "oro")]
+    capsulas = ("rojo", "oro", "luz", "marmol", "azul")
+    for y, (r, material) in enumerate(radios):
+        for x in range(-6, 7):
+            for z in range(-6, 7):
+                q = math.hypot(x, z)
+                # Por delante salen la boca, la bandeja y la chapa de la manivela.
+                frente = 1 <= y <= 5 and abs(z) <= 1 and 0 < x <= (5 if y == 1 else 4)
+                if q > r and not frente:
                     continue
-                if not all(calva(x + i, y + j, z + k) for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1))):
-                    L.pon(cx + x, P + 10 + y, cz + z, "white_stained_glass")
-                elif y <= 3.4 - math.hypot(x, z) * 0.45 + rng.random():
-                    L.pon(cx + x, P + 10 + y, cz + z, rng.choice(capsulas))
-    barba, cristal = "brown_concrete", "black_concrete"
-    for z in range(-5, 6):
-        for y in range(2, 9):
-            x = next(x for x in range(6, -1, -1) if x == 0 or dentro(x, z, 4.7))
-            a = abs(z)
-            b = None
-            if y == 8 and 1 <= a <= 3:
-                b = barba  # cejas
-            elif y == 7 and a <= 4 or y == 6 and 1 <= a <= 3:
-                b = cristal
-            elif y == 4 and 1 <= a <= 3 or y in (2, 3) and a <= 4:
-                b = barba
-            if b and x:
-                L.pon(cx + x, P + y, cz + z, b)
-    for sg in (-1, 1):  # patillas de las gafas, orejas y barba por los lados
-        for x in range(-1, 5):
-            z = next(z for z in range(6, 0, -1) if dentro(x, z, 4.7))
-            L.pon(cx + x, P + 7, cz + sg * z, cristal)
-            for y in (2, 3) if x > 1 else (3,) if x > 0 else ():
-                L.pon(cx + x, P + y, cz + sg * z, barba)
-        for x in (-1, 0):
-            for y in (5, 6):
-                L.pon(cx + x, P + y, cz + sg * 5, "white_terracotta")
-        L.pon(cx, P + 4, cz + sg * 5, "gold_block" if sg > 0 else "white_terracotta")
-    for z in (-2, 2):
-        L.pon(cx + 4, P + 7, cz + z - 1, "light_blue_concrete")  # brillo de las gafas
-    L.pon(cx + 5, P + 5, cz, "white_terracotta")
-    L.pon(cx + 5, P + 6, cz, "white_terracotta")
-    for z in (-1, 0, 1):  # boca abierta y lengua
-        for y in (2, 3):
-            L.pon(cx + 4, P + y, cz + z, "air")
-            L.pon(cx + 3, P + y, cz + z, "black_concrete")
-        L.pon(cx + 4, P + 2, cz + z, "cherry_planks")
-        L.pon(cx + 5, P + 2, cz + z, "cherry_slab[type=bottom]")
-        L.pon(cx + 6, P + 1, cz + z, "cherry_planks" if z == 0 else "cherry_slab[type=top]")
-    L.pon(cx + 7, P + 1, cz, "cherry_slab[type=bottom]")
+                if material == "cristal" and q <= r - 1.1:
+                    if y <= 11:
+                        obra(cx + x, P + 1 + y, cz + z, capsulas[(x * 3 + z * 5 + y * 2) % 5])
+                    else:
+                        L.pon(cx + x, P + 1 + y, cz + z, "light[level=15]")
+                else:
+                    obra(cx + x, P + 1 + y, cz + z, "oro" if frente and q > r else material)
     a, b = idx(cx, cz)
     ocupado[a - 8:a + 9, b - 8:b + 9] = True
     meta["calvomatica"] = {"x": cx + 4.5, "y": P + 3.3, "z": cz + 0.5}
 
 
 calvomatica(-19, -5)
+# La máquina anterior, de bloques, gastaba 553 números del azar en sus cápsulas. Se gastan aquí para que las plantas que se dibujan después no cambien.
+rng.getrandbits(32 * 553)
 
 
 def mercado(x0, z0):

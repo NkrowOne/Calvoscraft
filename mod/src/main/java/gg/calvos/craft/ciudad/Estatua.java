@@ -348,7 +348,9 @@ public final class Estatua {
 
 	private enum Material implements StringRepresentable {
 		PIEDRA("stone_bricks"), MARMOL("quartz_block"), YESO("white_concrete"), ORO("gold_block"), LUZ("light_blue_concrete"),
-		ROJO("red_concrete"), GRANATE("red_nether_bricks"), CREMA("white_terracotta"), TABLAS("spruce_planks"), VERDE("dark_prismarine"), HIERRO("andesite"), BROTE("moss_block");
+		ROJO("red_concrete"), GRANATE("red_nether_bricks"), CREMA("white_terracotta"), TABLAS("spruce_planks"), VERDE("dark_prismarine"), HIERRO("andesite"), BROTE("moss_block"),
+		// Los de Esculpidas, que se ponen desde el dibujo de la ciudad.
+		AZUL("blue_concrete"), CRISTAL("light_blue_stained_glass");
 
 		final String normal;
 
@@ -356,7 +358,7 @@ public final class Estatua {
 			this.normal = normal;
 		}
 
-		/** La letra con la que está en obras.json: la primera de su nombre. */
+		/** La letra con la que está en obras.json: la primera de su nombre. Si dos empiezan igual, vale el de antes. */
 		static Material de(char letra) {
 			for (Material m : values()) {
 				if (Character.toLowerCase(m.name().charAt(0)) == letra) {

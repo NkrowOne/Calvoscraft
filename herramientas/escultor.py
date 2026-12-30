@@ -50,6 +50,11 @@ def curva(puntos, n):
     return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u**3)
 
 
+def alrededor(radios, alturas, n):
+    """Puntos en círculo alrededor del eje, para aligerar."""
+    return [(r * np.sin(a), h, -r * np.cos(a)) for r in radios for h in alturas for a in np.arange(n) * 2 * np.pi / n]
+
+
 class Cuerda:
     """Un cuerpo largo, como un tentáculo o una cola: por dónde pasa, su grosor y hacia dónde queda la panza."""
 
@@ -102,6 +107,9 @@ class Cuerda:
 
 
 class Escultura:
+    #: Al aligerar, cuántos dados que no se ven puede llevar de más un rectángulo.
+    DE_SOBRA = 300
+
     def __init__(self, caja=((-24, 0, -24), (24, 48, 24)), dado=0.5):
         self.a, self.b, self.dado = np.array(caja[0], float), np.array(caja[1], float), dado
         self.n = tuple(int(round(v)) for v in (self.b - self.a) / dado)
@@ -243,8 +251,51 @@ class Escultura:
 
     # --- Escribir -----------------------------------------------------------------------------------------
 
-    def laminas(self):
-        """Cada plano de caras a la vista, partido en rectángulos: (cara, eje, plano, u0, v0, u1, v1, brilla)."""
+    def aligerar(self, miradas, opaco=None):
+        """Aparta las caras que no se ven desde ninguno de esos puntos, para que el modelo pese menos. opaco: otra escultura que también tapa."""
+        lleno = self.lleno if opaco is None else self.lleno | opaco.lleno
+        self.oculta, n = {}, np.array(self.n)
+        for cara, eje, s in CARAS:
+            v = np.argwhere(self.lleno & ~self._detras(self.lleno, eje, s))
+            de = v + 0.5
+            de[:, eje] += s * 0.55
+            sin_ver = np.ones(len(v), bool)
+            for ojo in (np.array(miradas, float) - self.a) / self.dado:
+                k = np.flatnonzero(sin_ver & ((ojo[eje] - de[:, eje]) * s > 0))
+                if not len(k):
+                    continue
+                va = ojo - de[k]
+                lejos = np.linalg.norm(va, axis=1)
+                va /= lejos[:, None]
+                libre, p = np.ones(len(k), bool), de[k].copy()
+                for paso in range(1, int(n.max() * 1.8)):
+                    p += va
+                    c = np.floor(p).astype(int)
+                    dentro = ((c >= 0) & (c < n)).all(1) & (paso < lejos)
+                    if not (dentro & libre).any():
+                        break
+                    q = np.flatnonzero(dentro & libre)
+                    libre[q] = ~lleno[c[q, 0], c[q, 1], c[q, 2]]
+                sin_ver[k[libre]] = False
+            m = np.zeros(self.n, bool)
+            m[tuple(v[sin_ver].T)] = True
+            self.oculta[cara] = m
+        return self
+
+    @staticmethod
+    def _detras(o, eje, s):
+        """Lo mismo, un dado más allá en esa dirección."""
+        o, f = np.moveaxis(o, eje, 0), np.zeros_like(np.moveaxis(o, eje, 0))
+        if s > 0:
+            f[:-1] = o[1:]
+        else:
+            f[1:] = o[:-1]
+        return np.moveaxis(f, 0, eje)
+
+    def laminas(self, tramo=None):
+        """Cada plano de caras a la vista, partido en rectángulos: (cara, eje, plano, u0, v0, u1, v1, brilla). tramo: solo lo que hay entre esas dos alturas."""
+        alto = self.p[..., 1]
+        dentro = np.ones_like(self.lleno) if tramo is None else (alto > tramo[0]) & (alto < tramo[1])
         for cara, eje, s in CARAS:
             lleno = np.moveaxis(self.lleno, eje, 0)
             fuera = np.zeros_like(lleno)
@@ -252,7 +303,10 @@ class Escultura:
                 fuera[:-1] = lleno[1:]
             else:
                 fuera[1:] = lleno[:-1]
-            vista = lleno & ~fuera
+            vista = lleno & ~fuera & np.moveaxis(dentro, eje, 0)
+            if hasattr(self, "oculta"):
+                yield from self._amplias(cara, eje, s, vista, lleno & np.moveaxis(dentro, eje, 0))
+                continue
             brilla = np.moveaxis(self.brilla, eje, 0)
             for k in range(vista.shape[0]):
                 for b in (False, True):
@@ -268,9 +322,48 @@ class Escultura:
                         v[i : i + h, j : j + w] = False
                         yield cara, eje, k + (s > 0), k, i, j, i + h, j + w, b
 
+    def _amplias(self, cara, eje, s, vista, lleno):
+        """Como en laminas, pero cada rectángulo puede pasar también por debajo de lo que está tapado: así salen menos y más grandes."""
+        oculta, brilla = np.moveaxis(self.oculta[cara], eje, 0), np.moveaxis(self.brilla, eje, 0)
+        for k in range(vista.shape[0]):
+            for b in (False, True):
+                falta = vista[k] & ~oculta[k] & (brilla[k] == b)
+                # Lo tapado por la propia escultura y lo que nadie ve.
+                vale = falta | lleno[k] & (~vista[k] | oculta[k])
+                while falta.any():
+                    i, j = np.unravel_index(np.argmax(falta), falta.shape)
+                    mejor = None
+                    for por in (vale, falta):
+                        for alto_antes in (False, True):
+                            i1, j1 = i + 1, j + 1
+                            for _ in range(2):
+                                if alto_antes:
+                                    while i1 < por.shape[0] and por[i1, j:j1].all():
+                                        i1 += 1
+                                else:
+                                    while j1 < por.shape[1] and por[i:i1, j1].all():
+                                        j1 += 1
+                                alto_antes = not alto_antes
+                            # Sin lo que sobra por los bordes.
+                            q = falta[i:i1, j:j1]
+                            i1, j1 = i + np.flatnonzero(q.any(1))[-1] + 1, j + np.flatnonzero(q.any(0))[-1] + 1
+                            j0 = j + np.flatnonzero(q.any(0))[0]
+                            n = falta[i:i1, j0:j1].sum()
+                            # Uno casi vacío ahorra poco y ocupa mucho dibujo.
+                            if (i1 - i) * (j1 - j0) - n <= self.DE_SOBRA and (mejor is None or n > mejor[0]):
+                                mejor = n, j0, i1, j1
+                    _, j, i1, j1 = mejor
+                    falta[i:i1, j:j1] = False
+                    yield cara, eje, k + (s > 0), k, i, j, i1, j1, b
+
     def _dibujo(self, cara, eje, k, i, j, i1, j1):
         """Los colores de un rectángulo, tal como los pide esa cara en el juego."""
         c = np.moveaxis(self.color, eje, 0)[k, i:i1, j:j1]
+        if hasattr(self, "oculta"):
+            # Lo que no se ve, de un solo color: el archivo pesa mucho menos.
+            nadie = np.moveaxis(self.oculta[cara] | self._detras(self.lleno, eje, 1 if cara in ("east", "up", "south") else -1), eje, 0)[k, i:i1, j:j1]
+            if nadie.any():
+                c = np.where(nadie[..., None], c[~nadie].mean(0), c)
         return {
             "east": lambda: c[::-1, ::-1],
             "west": lambda: c[::-1],
@@ -280,8 +373,8 @@ class Escultura:
             "north": lambda: c.transpose(1, 0, 2)[::-1, ::-1],
         }[cara]()
 
-    def elementos(self, eje_modelo):
-        trozos = [(q, self._dibujo(q[0], q[1], *q[3:8])) for q in self.laminas()]
+    def elementos(self, eje_modelo, tramo=None):
+        trozos = [(q, self._dibujo(q[0], q[1], *q[3:8])) for q in self.laminas(tramo)]
         trozos.sort(key=lambda t: (-t[1].shape[0], -t[1].shape[1]))
         lado, sitios = 64, None
         while sitios is None:
@@ -323,8 +416,8 @@ class Escultura:
             l.append(e)
         return l, Image.fromarray(im)
 
-    def escribir(self, ruta, eje=(0, 24, 0)):
-        l, im = self.elementos(eje)
+    def escribir(self, ruta, eje=(0, 24, 0), tramo=None):
+        l, im = self.elementos(eje, tramo)
         f = RES / f"textures/item/{ruta}.png"
         f.parent.mkdir(parents=True, exist_ok=True)
         im.save(f, optimize=True)

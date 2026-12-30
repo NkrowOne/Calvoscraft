@@ -373,7 +373,7 @@ def zona():
     assert len(muebles) == 5, muebles
     atlas, animadas, huesos = Atlas(), {}, [{"name": "todo", "pivot": [0, 0, 0]}]
     for nombre, lado, frente, giro, escala, alto in muebles:
-        sube = 0.16 if nombre == "suelo" else ejes[nombre][1] * escala
+        sube = float(alto.rstrip("F")) * 16 if nombre == "suelo" else ejes[nombre][1] * escala
         lugar = (lado * 16, sube, -frente * 16)
         for capa, q in cubos(f"ivy/{nombre}", atlas, escala, lugar, animadas).items():
             huesos.append({"name": f"{nombre}_{capa}", "parent": "todo", "pivot": [r(lugar[0]), 0, r(lugar[2])], **({"rotation": [0, r(giro), 0]} if giro else {}), "cubes": q})
@@ -636,11 +636,16 @@ def ruleta():
     colores = Image.new("RGBA", (16, 16))
     for i in (2, 3):
         colores.paste((*(round(v * 255) for v in tintes[i]), 115), (i * 4, 8, i * 4 + 4, 12))
-    capsulas = [(36, 137, 199), (241, 175, 21), (142, 33, 33), (207, 213, 214), (45, 47, 143), (241, 175, 21)]
-    for i, c in enumerate(capsulas):
-        colores.paste((*c, 255), (i * 2, 0, i * 2 + 2, 2))
     guardar(carpeta / "colores.png", colores)
     texturas["colores"] = "textures/entity/ruleta/colores"
+    # Las cápsulas, en los mismos sitios que en Ruleta.java.
+    atlas, capsulas = Atlas(), [{"name": "k", "pivot": [0, 0, 0]}]
+    for i, color in enumerate(re.findall(r'"(\w+)"', re.search(r"CAPSULAS = \{(.+?)\}", (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Ruleta.java").read_text())[1])):
+        lugar = (0, 142.4 + i % 3 * 5.6, -17.6 - i % 2 * 19.2)
+        capsulas += [{"name": f"k{i}", "parent": "k", "pivot": [0, 0, 0]},
+                     {"name": f"k{i}g", "parent": f"k{i}", "pivot": [r(v) for v in lugar], "rotation": [i * 57, i * 40, i * 74], "cubes": sum(cubos(f"calvomatica/capsula_{color}", atlas, 3, lugar).values(), [])}]
+    guardar(carpeta / "capsulas.png", atlas.imagen())
+    texturas["capsulas"] = "textures/entity/ruleta/capsulas"
     # Con los gráficos avanzados de Bedrock no vale ignore_lighting: el brillo se dice aquí.
     for f in carpeta.glob("*.png"):
         guardar(f.with_name(f.stem + ".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {"color": f.stem, "metalness_emissive_roughness": [0, 110, 255]}})
@@ -662,10 +667,7 @@ def ruleta():
         "marco": anillo("m", [0], lamina(20 * unidad, 27 * unidad, -RADIO - 1.9), -RADIO),
         "premio": anillo("g", [0], lamina(27.2, 27.2, -RADIO - 19.2, 73.6), -RADIO - 19.2),
         "rayos": anillo("r", [0], lamina(32 * unidad, 32 * unidad, -RADIO - 6.4), -RADIO),
-        "capsulas": [{"name": "k", "pivot": [0, 0, 0]}] + [{
-            "name": f"k{i}", "parent": "k", "pivot": [0, 0, 0], "cubes": [{
-                "origin": [-7.2, r(146.4 + i % 3 * 8), r(-28 - i % 2 * 20.8)], "size": [14.4, 14.4, 14.4], "pivot": [0, r(153.6 + i % 3 * 8), r(-20.8 - i % 2 * 20.8)], "rotation": [i * 57, i * 40, i * 74],
-                "uv": {c: {"uv": [i * 2 + 0.5, 0.5], "uv_size": [1, 1]} for c in ("north", "south", "east", "west", "up", "down")}}]} for i in range(6)],
+        "capsulas": capsulas,
         **{f"focos{n}": [{"name": "f", "pivot": [0, -60, 0]}] + [{
             "name": f"f{i}", "parent": "f", "pivot": [0, 0, 0], "rotation": [0, r((i + 0.5) * 360 / n), 0],
             "cubes": [{"origin": [-3.2, -60, -105.6], "size": [6.4, 1100, 6.4], "uv": {c: {"uv": [x, 9], "uv_size": [1, 1]} for c in ("north", "south", "east", "west")}}]} for i in range(n)] for n, x in ((4, 9), (6, 13))},
@@ -677,7 +679,7 @@ def ruleta():
             for clave in ("origin", "pivot"):
                 if clave in cubo:
                     cubo[clave] = [cubo[clave][0], r(cubo[clave][1] - ALZADA * 16), cubo[clave][2]]
-    guardar(BEDROCK / "models/entity/ruleta.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"ruleta.{n}", 16, 16, h, (18, 120, 20)) for n, h in formas.items()]})
+    guardar(BEDROCK / "models/entity/ruleta.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"ruleta.{n}", *((atlas.ancho, atlas.alto) if n == "capsulas" else (16, 16)), h, (18, 120, 20)) for n, h in formas.items()]})
 
     # El sorteo de las que solo pasan: con las mismas probabilidades que el de verdad. n es el número de tarjeta; sale su puesto en la hoja.
     cartas = []
@@ -739,7 +741,7 @@ def ruleta():
         pinta[f"luces{par}"] = {**hoja("bombillas", 7), "geometry": f"Geometry.luces{par}", "materials": [{"*": "Material.mezcla"}], "textures": [f"Array.hoja[v.fase == 3 ? ({enciende} ? v.nivel : 6) : {4 + par}]"], **luz}
     pinta["marco"] = {**hoja("marco", 4), "geometry": "Geometry.marco", "materials": [{"*": "Material.default"}], "textures": ["Array.hoja[v.bajo]"], **luz}
     pinta["premio"] = {"arrays": {"textures": {"Array.hoja": [f"Texture.p{n}" for n in puestos]}}, "geometry": "Geometry.premio", "materials": [{"*": "Material.default"}], "textures": ["Array.hoja[v.premio]"], "part_visibility": [{"*": "v.fase == 3"}], **luz}
-    pinta["capsulas"] = {"geometry": "Geometry.capsulas", "materials": [{"*": "Material.default"}], "textures": ["Texture.colores"], **luz}
+    pinta["capsulas"] = {"geometry": "Geometry.capsulas", "materials": [{"*": "Material.default"}], "textures": ["Texture.capsulas"], **luz}
     pinta["rayos"] = {"geometry": "Geometry.rayos", "materials": [{"*": "Material.mezcla"}], "textures": ["Array.hoja[v.nivel]"], "part_visibility": [{"*": "v.fase == 3"}], **hoja("destello", 4), **luz}
     for n, q in ((4, 2), (6, 3)):
         pinta[f"focos{n}"] = {"geometry": f"Geometry.focos{n}", "materials": [{"*": "Material.mezcla"}], "textures": ["Texture.colores"], "part_visibility": [{"*": f"v.fase == 3 && v.nivel == {q}"}], **luz}
@@ -758,6 +760,8 @@ OTRAS = ("kraken", "dragon", "golem")
 
 def obras():
     modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
+    # Las de la plaza (ver Esculpidas.java).
+    modelos += [("calvomatica/base", 4), ("calvomatica/tapa", 4), ("calvomatica/cristal", 4), ("glorieta/arcos", 4), ("glorieta/cristal", 4), ("glorieta/suelo", 14 / 3)]
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1)]
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
@@ -795,9 +799,11 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     guardar(BEDROCK / "models/entity/obra.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
     cual = P("cual")
+    vidrio = [n.endswith("_cristal") and not n.startswith("entrada") for n, *_ in lista]
     entidad("obra", list(dict.fromkeys(f for _, f, _ in lista)), list(dict.fromkeys(d for *_, d in lista)), {"todo": {
-        "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}},
-        "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
+        "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}, "materials": {"Array.telas": [f"Material.{'vidrio' if v else 'default'}" for v in vidrio]}},
+        "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
+        materiales={"default": "entity_alphatest", "vidrio": "entity_alphablend"},
         animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
         scripts={"initialize": ["v.tapa = 0;"], "pre_animation": [f"v.tapa = math.lerp(v.tapa, {P('abierto')} ? -75 : 0, math.min(1, q.delta_time * 9));"], "animate": ["postura"]})
     print(len(lista) - 1, "obras,", pesos, "caras")
