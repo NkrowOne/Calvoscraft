@@ -1,9 +1,14 @@
 package gg.calvos.craft.ciudad;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -12,6 +17,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -19,7 +25,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.IntPredicate;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -38,6 +48,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * trozos de roca flotando y claros de piedra; y las ampliaciones, laderas de tierra y salientes cortados a cuchillo.
  *
  * Se hace una sola vez, con la ciudad ya al día: primero se lee todo, después se decide en otro hilo y al final se cambia poco a poco.
+ * Lo decidido se guarda antes de empezar: si el servidor se reinicia a mitad, se sigue con eso en vez de volver a decidir sobre un campo a medias.
  * Donde alguien haya construido no se toca nada. En un mundo nuevo solo se planta más allá del dibujo.
  */
 final class Contorno {
@@ -144,9 +155,107 @@ final class Contorno {
 		decidiendo = null;
 		repasos = 0;
 		cambiados = 0;
-		if (!Files.exists(marca(nivel))) {
-			obra = new Contorno(mundoNuevo);
-			SIN_LEER.addAll(obra.zonas());
+		if (Files.exists(marca(nivel))) {
+			return;
+		}
+		if (Files.exists(plan(nivel))) {
+			try {
+				obra = recuperar(plan(nivel));
+				decidiendo = CompletableFuture.completedFuture(null);
+				CalvosCraft.LOG.info("El campo de alrededor de la ciudad se había quedado a medias: se sigue donde estaba");
+				return;
+			} catch (IOException | RuntimeException e) {
+				CalvosCraft.LOG.warn("No se puede seguir con el campo de alrededor donde estaba; se empieza de nuevo", e);
+			}
+		}
+		obra = new Contorno(mundoNuevo);
+		SIN_LEER.addAll(obra.zonas());
+	}
+
+	/** Lo decidido, mientras no esté todo puesto. */
+	private static Path plan(ServerLevel nivel) {
+		return Obras.carpeta(nivel.getServer()).resolve("contorno-plan.bin");
+	}
+
+	private void apuntar(Path archivo) {
+		ByteArrayOutputStream memoria = new ByteArrayOutputStream();
+		try (DataOutputStream d = new DataOutputStream(new GZIPOutputStream(memoria, 1 << 16))) {
+			d.writeInt(Arrays.hashCode(Boceto.archivo()));
+			d.writeBoolean(this.mundoNuevo);
+			d.writeInt(this.lagos);
+			d.writeInt(this.trozos);
+			d.writeInt(this.hay.length);
+			Set<ChunkPos> hacen = new HashSet<>(this.mojadas);
+			hacen.addAll(this.conCambios());
+			d.writeInt(hacen.size());
+			for (ChunkPos c : hacen) {
+				int i = this.zona(c.getMinBlockX(), c.getMinBlockZ());
+				d.writeInt(c.x());
+				d.writeInt(c.z());
+				d.writeBoolean(this.mojadas.contains(c));
+				d.writeBoolean(this.hay[i] != null);
+				if (this.hay[i] != null) {
+					d.write(this.hay[i]);
+				}
+				d.writeBoolean(this.habra[i] != null);
+				if (this.habra[i] != null) {
+					d.write(this.habra[i]);
+				}
+				d.writeInt(this.obras[i] == null ? 0 : this.obras[i].size());
+				if (this.obras[i] != null) {
+					for (Int2ObjectMap.Entry<BlockState> e : this.obras[i].int2ObjectEntrySet()) {
+						d.writeInt(e.getIntKey());
+						d.writeUTF(BlockStateParser.serialize(e.getValue()));
+					}
+				}
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		try {
+			Archivos.escribir(archivo, memoria.toByteArray());
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static Contorno recuperar(Path archivo) throws IOException {
+		try (DataInputStream d = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(archivo), 1 << 16)))) {
+			if (d.readInt() != Arrays.hashCode(Boceto.archivo())) {
+				throw new IOException("se decidió con otro dibujo de la ciudad");
+			}
+			Contorno c = new Contorno(d.readBoolean());
+			c.lagos = d.readInt();
+			c.trozos = d.readInt();
+			if (d.readInt() != c.hay.length) {
+				throw new IOException("se decidió con otras medidas");
+			}
+			Map<String, BlockState> bloques = new HashMap<>();
+			for (int n = d.readInt(); n > 0; n--) {
+				ChunkPos zona = new ChunkPos(d.readInt(), d.readInt());
+				int i = c.zona(zona.getMinBlockX(), zona.getMinBlockZ());
+				if (d.readBoolean()) {
+					c.mojadas.add(zona);
+				}
+				c.hay[i] = d.readBoolean() ? d.readNBytes(256 * ALTO) : null;
+				c.habra[i] = d.readBoolean() ? d.readNBytes(256 * ALTO) : null;
+				for (int k = d.readInt(); k > 0; k--) {
+					if (c.obras[i] == null) {
+						c.obras[i] = new Int2ObjectOpenHashMap<>();
+					}
+					int sitio = d.readInt();
+					String bloque = d.readUTF();
+					BlockState b = bloques.get(bloque);
+					if (b == null) {
+						b = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, bloque, false).blockState();
+						bloques.put(bloque, b);
+					}
+					c.obras[i].put(sitio, b);
+				}
+			}
+			return c;
+		} catch (CommandSyntaxException e) {
+			throw new IOException(e);
 		}
 	}
 
@@ -154,6 +263,7 @@ final class Contorno {
 		obra = null;
 		try {
 			Archivos.escribir(marca(nivel), "1".getBytes());
+			Files.deleteIfExists(plan(nivel));
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -179,7 +289,12 @@ final class Contorno {
 			if (!obra.respetado.isEmpty()) {
 				CalvosCraft.LOG.info("Alrededor de la ciudad no se toca nada junto a: {}", String.join(", ", obra.respetado));
 			}
-			decidiendo = CompletableFuture.runAsync(obra::decidir);
+			Path plan = plan(nivel);
+			Contorno esta = obra;
+			decidiendo = CompletableFuture.runAsync(() -> {
+				esta.decidir();
+				esta.apuntar(plan);
+			});
 			return;
 		}
 		if (!decidiendo.isDone()) {
