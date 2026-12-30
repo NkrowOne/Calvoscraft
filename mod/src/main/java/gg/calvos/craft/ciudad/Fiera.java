@@ -115,7 +115,8 @@ public final class Fiera {
 			f.setBrightnessOverride(null); // Es de fuera: de noche se ve como lo demás.
 			this.piezas.add(f);
 		}
-		this.deBedrock = new FigurasBedrock.Doble(nivel, cual.tipo(), de).con("gesto", 0);
+		this.deBedrock = new FigurasBedrock.Doble(nivel, cual.tipo(), de);
+		this.deBedrock.con("gesto", 0);
 		this.colocar(de);
 		this.posar(0);
 		this.todas().forEach(e -> Vida.pasajera(nivel, e));

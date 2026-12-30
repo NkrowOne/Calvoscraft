@@ -529,7 +529,7 @@ final class Presa extends PathfinderMob implements Enemy {
 		} else if (this.especie == Especie.JABALI && lleva % 5 == 0) {
 			Vec3 f = this.frente();
 			nivel.sendParticles(this.suelo(nivel), this.getX() + f.x * 1.2, this.getY() + 0.2, this.getZ() + f.z * 1.2, 14, 0.5, 0.1, 0.5, 0.15);
-			this.suena(SoundEvents.HOE_TILL, 1.2F, 0.6F);
+			this.suena(SoundEvents.HOE_TILL.value(), 1.2F, 0.6F);
 		}
 		if (queda > 0) {
 			return;
@@ -734,7 +734,7 @@ final class Presa extends PathfinderMob implements Enemy {
 			this.ficha.heridos.add(j.getUUID());
 			if (empuja.lengthSqr() > 0) {
 				j.setDeltaMovement(empuja.x, sube, empuja.z);
-				j.hurtMarked = true;
+				j.syncVelocity = true;
 			}
 		}
 	}

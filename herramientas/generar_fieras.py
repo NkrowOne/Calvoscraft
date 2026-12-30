@@ -419,7 +419,7 @@ def cubos(cual, nombre, atlas, escala, lugar):
         u0, v0, u1, v1 = c["uv"]
         if cara in ("up", "down"):
             u0, v0, u1, v1 = u1, v1, u0, v0
-        salen.append({"origin": [r(lugar[0] - b[0]), r(lugar[1] + a[1]), r(lugar[2] + a[2])], "size": [r(b[i] - a[i]) for i in range(3)],
+        salen.append({"origin": [r(-lugar[0] - b[0]), r(lugar[1] + a[1]), r(lugar[2] + a[2])], "size": [r(b[i] - a[i]) for i in range(3)],
                       "uv": {cara: {"uv": [r(u0 * k), r(v0 * k + y0)], "uv_size": [r((u1 - u0) * k), r((v1 - v0) * k)]}}})
     return salen
 
