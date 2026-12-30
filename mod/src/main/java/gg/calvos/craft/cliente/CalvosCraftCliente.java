@@ -66,6 +66,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		sesionLauncher = leerSesion();
 		KeyMappingHelper.registerKeyMapping(PERFIL);
 		Tarjetas.registrar();
+		TeclaNovedades.registrar();
 		ClientTickEvents.END_CLIENT_TICK.register(ListaJugadores::tic);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PERFIL.consumeClick()) {

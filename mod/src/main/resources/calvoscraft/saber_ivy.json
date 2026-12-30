@@ -180,6 +180,7 @@
 	"minar": "minar, mina, minas, mineral*, minerales, hierro, oro, capa, picar minerales",
 	"encantar": "encant*, enchant*, libros encantados, mesa de encantamientos",
 	"reparar": "repar*, yunque, arreglar",
+	"novedades": "novedad*, changelog, news, que hay de nuevo, que ha cambiado, que han cambiado, que habeis cambiado, que cambios hay, ultimos cambios, cambios de la actualizacion, resumen de cambios, ultima actualizacion, f1",
 	"dormir": "dormir, duermo, cama, camas, noche, amanec*",
 	"domar": "domar, domestic*, domo, caballo*, lobo, perro",
 	"criar": "criar, crio, reproduc*, criadero",
@@ -255,9 +256,13 @@
  "respuesta": "Pulsa Esc y entra en Opciones, Controles, Teclas. Haz clic en la acción y pulsa la tecla nueva. Ahí están también las de los mods, como la voz, el mapa y los gestos.",
  "bedrock": "Abre Ajustes y busca Teclado y ratón, o Táctil si juegas en el móvil. En Táctil puedes colocar los botones a tu gusto con «Personalizar controles»."},
 
+{"id": "novedades", "tema": "ver las novedades de cada actualización",
+	"preguntas": ["qué novedades hay", "qué ha cambiado", "qué hay de nuevo en el servidor", "ver los cambios de la última actualización", "resumen de cambios", "dónde veo las novedades", "changelog"],
+	"respuesta": "Escribe \"/novedades\" y verás los cambios de la última actualización y de las anteriores. Con CalvosCraft Launcher, pulsa F1.",
+	"bedrock": "Escribe \"/novedades\" y verás los cambios de la última actualización y de las anteriores."},
 {"id": "teclas_mods", "tema": "las teclas del modpack",
  "preguntas": ["qué teclas hay", "teclas del launcher", "teclas de los mods", "lista de teclas", "para qué sirve cada tecla", "qué atajos hay", "teclas del modpack"],
- "respuesta": "Con CalvosCraft Launcher: X para hablar, V para la voz, N para silenciarte, M para el mapa, H para marcar un lugar, B para los gestos, C para tu perfil, K para los shaders y R sobre un objeto para ver su receta.",
+ "respuesta": "Con CalvosCraft Launcher: X para hablar, V para la voz, N para silenciarte, M para el mapa, H para marcar un lugar, B para los gestos, C para tu perfil, F1 para las novedades, K para los shaders y R sobre un objeto para ver su receta.",
  "bedrock": "Esas teclas son de los mods de Java. En Bedrock tienes casi todo con comandos: \"/perfil\", \"/gestos\", \"/recetas\" y \"/musica\". Escribe \"/ayuda\" para verlo en un menú."},
 
 {"id": "ajustes_mods", "tema": "cambiar los ajustes de un mod",
@@ -364,12 +369,12 @@
 
 {"id": "ocultar_interfaz", "tema": "ocultar la interfaz",
  "preguntas": ["cómo quito la interfaz", "ocultar el hud", "quitar la barra y la mano para una foto", "quitar todo de la pantalla", "ocultar los menús de la pantalla"],
- "respuesta": "Pulsa F1 para ocultar la interfaz, y otra vez para recuperarla. Es lo mejor para hacer fotos.",
+ "respuesta": "Con CalvosCraft Launcher, pulsa F7 para ocultar la interfaz, y otra vez para recuperarla. Sin él, la tecla es F1. Es lo mejor para hacer fotos.",
  "bedrock": "Abre Ajustes, entra en Vídeo y activa «Ocultar información de pantalla». Recuerda desactivarlo después."},
 
 {"id": "captura", "tema": "hacer una captura de pantalla",
  "preguntas": ["cómo hago una captura", "hacer una foto", "dónde se guardan las capturas", "cómo hago un screenshot", "sacar una foto de mi casa"],
- "respuesta": "Pulsa F2. El chat te muestra el nombre de la imagen: haz clic en él para abrirla. Si antes pulsas F1, saldrá sin la interfaz.",
+ "respuesta": "Pulsa F2. El chat te muestra el nombre de la imagen: haz clic en él para abrirla. Si antes pulsas F7, o F1 sin CalvosCraft Launcher, saldrá sin la interfaz.",
  "bedrock": "Usa la captura de pantalla de tu móvil o de tu ordenador: la imagen se guardará en tus fotos."},
 
 {"id": "sensibilidad", "tema": "cambiar la sensibilidad",

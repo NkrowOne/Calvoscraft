@@ -134,6 +134,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	/** Intro en una casilla hace lo del botón principal. */
 	@Override
 	public boolean keyPressed(KeyEvent e) {
+		if ("novedades".equals(this.marcas.get("figura")) && TeclaNovedades.es(e)) {
+			this.onClose();
+			return true;
+		}
 		if (this.getFocused() instanceof EditBox && (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER)) {
 			Boton b = this.sueltos().stream().filter(q -> q.principal).findFirst().orElse(null);
 			if (b != null) {
@@ -444,6 +448,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho));
 				} else if (q.containsKey("cifras")) {
 					l.add(new Cifras(hijos(m.contents(), "cifra")));
+				} else if (q.containsKey("apartado")) {
+					l.add(new Apartado(p, m.contents(), q.get("apartado"), ancho));
 				} else if (q.containsKey("barra")) {
 					l.add(new Progreso(p, m.contents(), q.get("barra").split("/"), ancho));
 				} else if (logo(m.contents())) {
@@ -521,6 +527,48 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			p.objeto(this.que, x + 27, y + 25, 32);
 			if (this.texto != null) {
 				this.texto.pintar(p, x + 54, y + 25 - this.texto.alto() / 2, w);
+			}
+		}
+	}
+
+	/** Uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»). */
+	private static ItemStack objeto(String cual) {
+		Identifier id = Identifier.parse(cual);
+		ItemStack i = new ItemStack(BuiltInRegistries.ITEM.getOptional(id).orElse(Items.PAPER));
+		if (!id.getNamespace().equals("minecraft")) {
+			i.set(DataComponents.ITEM_MODEL, id);
+		}
+		return i;
+	}
+
+	/** Un tema con su objeto, su título y una línea por cada cosa que contar. */
+	private static final class Apartado implements Pieza {
+		private static final int LADO = 58, CABEZA = 34, AIRE = 5;
+		private final ItemStack icono;
+		private final String titulo;
+		private final List<Parrafo> cambios;
+
+		Apartado(Pintor p, Component c, String icono, float ancho) {
+			this.icono = objeto(icono);
+			this.titulo = plano(hijos(c, "titulo").getFirst());
+			this.cambios = hijos(c, "cambio").stream().map(q -> new Parrafo(p, q, ancho - LADO - 28)).toList();
+		}
+
+		@Override
+		public float alto() {
+			return CABEZA + VentanaPropia.alto(List.copyOf(this.cambios), AIRE) + 11;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			p.caja(x, y, w, this.alto(), 9, HUNDIDA);
+			p.objeto(this.icono, x + LADO / 2F, y + 29, 32);
+			p.texto("gruesa_15", this.titulo, x + LADO, y + 24, BLANCO);
+			float cy = y + CABEZA;
+			for (Parrafo q : this.cambios) {
+				p.caja(x + LADO + 1, cy + 6, 4, 4, 2, BARRA);
+				q.pintar(p, x + LADO + 13, cy, w);
+				cy += q.alto() + AIRE;
 			}
 		}
 	}
@@ -940,14 +988,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.soloCierra = a.action().isEmpty() && !this.conDibujo() && this.ayuda == null;
 		}
 
-		/** El objeto que lo representa: uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»). */
 		ItemStack objeto() {
 			if (this.objeto == null) {
-				Identifier id = Identifier.parse(this.icono());
-				this.objeto = new ItemStack(BuiltInRegistries.ITEM.getOptional(id).orElse(Items.PAPER));
-				if (!id.getNamespace().equals("minecraft")) {
-					this.objeto.set(DataComponents.ITEM_MODEL, id);
-				}
+				this.objeto = VentanaPropia.objeto(this.icono());
 			}
 			return this.objeto;
 		}

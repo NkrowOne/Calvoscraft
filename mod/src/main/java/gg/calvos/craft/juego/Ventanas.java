@@ -267,6 +267,12 @@ public final class Ventanas {
 				}
 			)
 		);
+		ActionButton novedades = boton("goat_horn", "&bNovedades", "&7/novedades · Qué ha cambiado", 150, orden("/novedades"));
+		if (Modpack.de(j) == Modpack.Estado.AL_DIA) {
+			botones.set(botones.size() - 1, novedades); // En el sitio de la web: con uno más quedaría una fila suelta fuera de la vista.
+		} else {
+			botones.add(novedades);
+		}
 		if (Administracion.puede(j)) {
 			botones.add(boton("command_block", "&6Administración", "&7/admin · Solo administradores", 150, Administracion.orden("/admin")));
 		}

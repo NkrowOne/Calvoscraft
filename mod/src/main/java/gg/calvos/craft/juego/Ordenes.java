@@ -40,7 +40,7 @@ public final class Ordenes {
 
 	static {
 		for (String nombre : new String[] {
-			"ayuda", "ivy", "discord",
+			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
 			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza",
@@ -102,6 +102,7 @@ public final class Ordenes {
 		costumbre("musica", "cancion", "canciones", "disco", "discos", "music");
 		costumbre("muebles", "mueble", "decoracion");
 		costumbre("ivy", "pregunta", "preguntar", "duda");
+		costumbre("novedades", "novedad", "cambios", "actualizacion", "actualizaciones", "version", "changelog", "news");
 		costumbre("ayuda", "comandos", "commands");
 	}
 
