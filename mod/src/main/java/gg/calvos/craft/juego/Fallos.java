@@ -126,7 +126,7 @@ public final class Fallos {
 		return true;
 	}
 
-	/** Por qué no se entiende una palabra de un comando, o null si no es de los casos habituales. */
+	/** Por qué no vale una palabra de un comando, o null si no es de los casos habituales. */
 	private static String motivo(Message mensaje, String palabra) {
 		if (!(mensaje instanceof Component c && c.getContents() instanceof TranslatableContents t)) {
 			return null;
@@ -139,7 +139,7 @@ public final class Fallos {
 			return "En lugar de " + palabra + " va un número.";
 		}
 		return switch (clave) {
-			case "command.unknown.command", "command.unknown.argument", "command.expected.separator" -> "No se entiende " + palabra + ".";
+			case "command.unknown.command", "command.unknown.argument", "command.expected.separator" -> "No existe " + palabra + ".";
 			case "argument.item.id.invalid" -> "El objeto " + palabra + " no existe.";
 			case "argument.block.id.invalid" -> "El bloque " + palabra + " no existe.";
 			case "argument.gamemode.invalid" -> "El modo de juego " + palabra + " no existe.";
