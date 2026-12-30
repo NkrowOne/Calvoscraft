@@ -242,7 +242,7 @@ public final class MenuInmobiliaria extends Compras {
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			return Texto.de("&0&lInmobiliaria &8· &0" + this.saldo() + " monedas");
+			return Texto.de("&0&lInmobiliaria &8· &0" + Texto.numero(this.saldo()) + " monedas");
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "venta", "Inmobiliaria", frase);
 		if (this.elegida != null) {

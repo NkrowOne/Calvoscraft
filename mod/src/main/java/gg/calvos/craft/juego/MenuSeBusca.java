@@ -90,7 +90,7 @@ final class MenuSeBusca extends Compras {
 			return new Orden("aceptar", "Ofrecer recompensa", Items.EMERALD, () -> this.ir(Pantalla.ELEGIR, null));
 		}
 		if (this.pantalla == Pantalla.ELEGIR) {
-			return this.nada(this.conectados().isEmpty() ? "Vuelve más tarde" : "Haz clic en alguien");
+			return this.nada(this.tactil ? "" : this.conectados().isEmpty() ? "Vuelve más tarde" : "Haz clic en alguien");
 		}
 		int n = this.importe;
 		String nombre = Parcelas.nombre(this.quien), impide = SeBusca.impide(this.jugador, this.quien, n);
@@ -126,7 +126,7 @@ final class MenuSeBusca extends Compras {
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			return Texto.de("&0&lSe busca &8· &0" + this.saldo() + " monedas");
+			return Texto.de("&0&lSe busca &8· &0" + Texto.numero(this.saldo()) + " monedas");
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "busca", "Se busca", frase);
 		if (this.hojas() > 1) {

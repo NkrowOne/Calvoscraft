@@ -298,7 +298,7 @@ public final class Mercado {
 		UUID id = j.getUUID();
 		String monedas = String.valueOf(Parcelas.cuenta(id).monedas);
 		if (!PaqueteRecursos.tiene(j)) {
-			return Texto.de("&2&lMercado &8· &0" + monedas + " monedas");
+			return Texto.de("&2&lMercado &8· &0" + Texto.numero(Parcelas.cuenta(id).monedas) + " monedas");
 		}
 		int paginas = paginas(id, p);
 		var t = Component.empty()
