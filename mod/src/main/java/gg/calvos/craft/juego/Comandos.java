@@ -261,6 +261,9 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso(pega));
 			return;
 		}
+		if (p.tamano().precio == 0) {
+			Parcelas.apuntarReclamo(j.getUUID());
+		}
 		dar(j, p);
 		ir(j, p);
 	}
@@ -287,7 +290,7 @@ public final class Comandos {
 			return;
 		}
 		if (!Economia.veterano(j)) {
-			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego."));
+			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego activo."));
 			return;
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
@@ -300,11 +303,18 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso("&fCada jugador puede recibir hasta &e" + RECIBIR_AL_DIA + " monedas &fal día. " + Parcelas.nombre(id) + (suyas <= 0 ? " ya ha llegado al límite de hoy." : " aún puede recibir &e" + suyas + "&f.")));
 			return;
 		}
+		String impide = Traspasos.impide(j.getUUID(), n);
+		if (impide != null) {
+			j.sendSystemMessage(Texto.aviso("&f" + impide + Traspasos.explicacion()));
+			return;
+		}
 		if (!Parcelas.pagar(j.getUUID(), n, null)) {
 			j.sendSystemMessage(Texto.aviso("&cNo tienes monedas suficientes."));
 			return;
 		}
 		Parcelas.apuntarEnvio(j.getUUID(), id, n);
+		Traspasos.sale(j.getUUID(), n);
+		Traspasos.entra(id, n);
 		ingresar(id, n, j.getGameProfile().name());
 		j.sendSystemMessage(Texto.aviso("&fHas enviado &e" + n + " monedas &fa " + Parcelas.nombre(id)));
 	}

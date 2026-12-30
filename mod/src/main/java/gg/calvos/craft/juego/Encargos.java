@@ -26,7 +26,7 @@ public final class Encargos {
 	static final int PAGA = 150;
 	private static final int CADA = 40;
 
-	/** @param cuenta total de toda la vida del jugador; lo del día es lo que ha subido desde que empezó */
+	/** @param cuenta total de toda la vida del jugador; lo del día es lo que ha subido desde que empezó; @param pica los bloques que consiste en picar, cosechar o plantar */
 	record Encargo(String que, int cuanto, String unidad, ToIntFunction<ServerPlayer> cuenta, Predicate<Block> pica) {
 		Encargo(String que, int cuanto, String unidad, ToIntFunction<ServerPlayer> cuenta) {
 			this(que, cuanto, unidad, cuenta, b -> false);
@@ -42,6 +42,17 @@ public final class Encargos {
 				return l.stream().mapToInt(b -> picado(j, b)).sum();
 			}, cuales);
 		}
+
+		/** Uno de cosechar: solo valen las plantas que han terminado de crecer (ver Rehechos). */
+		static Encargo cosechar(String que, int cuanto, Block... cuales) {
+			List<Block> l = List.of(cuales);
+			return new Encargo(que, cuanto, "", j -> l.stream().mapToInt(b -> picado(j, b)).sum(), l::contains);
+		}
+
+		/** Uno de plantar árboles: arrancar el brote y volver a plantarlo no suma (ver Rehechos). */
+		static Encargo plantar(String que, int cuanto) {
+			return new Encargo(que, cuanto, "", Encargos::plantados, Encargos::brote);
+		}
 	}
 
 	private static final List<Encargo> LISTA = List.of(
@@ -54,14 +65,14 @@ public final class Encargos {
 		new Encargo("Cría 6 animales", 6, "", propia(Stats.ANIMALS_BRED)),
 		Encargo.picar("Extrae 32 menas de carbón", 32, b -> b == Blocks.COAL_ORE || b == Blocks.DEEPSLATE_COAL_ORE),
 		new Encargo("Navega 1 km en barca", 1000, " m", j -> metros(j, Stats.BOAT_ONE_CM)),
-		new Encargo("Cosecha 40 plantas de trigo", 40, "", j -> picado(j, Blocks.WHEAT)),
+		Encargo.cosechar("Cosecha 40 plantas de trigo", 40, Blocks.WHEAT),
 		new Encargo("Derrota a 8 esqueletos", 8, "", matados(EntityTypes.SKELETON)),
 		new Encargo("Hornea 24 panes", 24, "", j -> j.getStats().getValue(Stats.ITEM_CRAFTED, Items.BREAD)),
 		Encargo.picar("Extrae 3 menas de diamante", 3, b -> b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE),
 		new Encargo("Comercia 5 veces con aldeanos", 5, "", propia(Stats.TRADED_WITH_VILLAGER)),
 		Encargo.picar("Extrae 16 menas de oro", 16, de(BlockTags.GOLD_ORES)),
 		new Encargo("Derrota a 8 arañas", 8, "", matados(EntityTypes.SPIDER)),
-		new Encargo("Planta 16 árboles", 16, "", Encargos::plantados)
+		Encargo.plantar("Planta 16 árboles", 16)
 	);
 	private static final List<Item> BROTES = List.of(
 		Items.OAK_SAPLING, Items.SPRUCE_SAPLING, Items.BIRCH_SAPLING, Items.JUNGLE_SAPLING, Items.ACACIA_SAPLING, Items.DARK_OAK_SAPLING, Items.CHERRY_SAPLING, Items.PALE_OAK_SAPLING, Items.MANGROVE_PROPAGULE
@@ -95,9 +106,25 @@ public final class Encargos {
 		return Semana.pica(b) || LISTA.stream().anyMatch(e -> e.pica.test(b));
 	}
 
-	/** Ha picado un bloque que había puesto un jugador: la estadística sube, pero el encargo no. */
+	static boolean brote(Block b) {
+		return BROTES.contains(b.asItem());
+	}
+
+	/** Arranca un brote plantado por un jugador: deja de contar, si es que había contado. */
+	static void arrancado(ServerPlayer j, Block b) {
+		Semana.arrancado(j, b);
+		Misiones.arrancado(j);
+		if (hoy().pica.test(b) && llevo(j) > 0) {
+			Parcelas.cambiar(j.getUUID(), c -> c.encargoBase++);
+		}
+	}
+
+	/** Ha picado un bloque que había puesto un jugador, una planta sin crecer o ha vuelto a plantar en el mismo sitio: la estadística sube, pero el encargo no. */
 	static void rehecho(ServerPlayer j, Block b) {
 		Semana.rehecho(j, b);
+		if (brote(b)) {
+			Misiones.replantado(j);
+		}
 		if (hoy().pica.test(b)) {
 			empezar(j);
 			Parcelas.cambiar(j.getUUID(), c -> c.encargoBase++);

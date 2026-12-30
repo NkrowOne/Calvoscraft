@@ -145,6 +145,7 @@ public final class Bienvenida {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
 			j.sendSystemMessage(Chat.vecino("ivy", Texto.de("&f¿Tienes dudas? Escribe &e/ivy &fy tu pregunta. ").append(Texto.propio("&d[Preguntar]", Ventanas.IVY, "&7Resuelvo cualquier duda sobre el servidor"))));
 		}
+		Calvomatica.devolver(j);
 		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
 			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
 			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
@@ -208,6 +209,7 @@ public final class Bienvenida {
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
+		Economia.activo(j);
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));
@@ -224,6 +226,7 @@ public final class Bienvenida {
 			}) {
 				j.getInventory().add(i);
 			}
+			Mercado.asentar(j);
 			estrenar(j);
 			Seguimiento.estrenar(j);
 			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
