@@ -36,6 +36,11 @@ final class Lamina {
 		return Component.literal(texto).withStyle(s -> s.withFont(letra(this.fuente)).withColor(color));
 	}
 
+	/** Un dibujo suelto de ese ancho, en ese sitio, y vuelve al principio del título. */
+	MutableComponent en(String dibujo, int x, int ancho, int color) {
+		return this.pieza(mover(x - BORDE_TITULO) + dibujo + mover(BORDE_TITULO - x - ancho - 1), color);
+	}
+
 	/** Reparte una frase en líneas de ese ancho como mucho. */
 	List<String> partir(String frase, double alto, double ancho) {
 		List<String> lineas = new ArrayList<>();

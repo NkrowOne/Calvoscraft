@@ -147,7 +147,7 @@ public final class Recompensas {
 		List<String> nuevos = Arrays.stream(Premio.values()).filter(p -> p.precio > ahora - puestas && p.precio <= ahora).map(p -> p.corto(m)).toList();
 		if (!nuevos.isEmpty()) {
 			String todos = String.join(" y ", nuevos);
-			j.sendSystemMessage(Texto.aviso("&fHas conseguido &e" + todos + "&f. ").append(Texto.boton("&a[Ver mis premios]", "/monedas premios", "&7Los que consigues al aportar " + m.a())));
+			j.sendSystemMessage(Texto.aviso("&fHas conseguido &e" + todos + "&f. ").append(Texto.boton("&a[Ver mis premios]", "/perfil estatuas", "&7Los que consigues al aportar " + m.a())));
 			return "¡Has conseguido " + todos + "! Abre «Tus premios».";
 		}
 		Premio p = m.terminada() ? null : siguiente(ahora);

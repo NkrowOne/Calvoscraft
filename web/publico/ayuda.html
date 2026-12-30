@@ -91,7 +91,7 @@
   <!--fin:bedrock-->
   <p class="accion solo-java"><a class="boton oro" href="/#inicio">Descargar el launcher</a><a href="/#habitual">Entrar con mi Minecraft habitual</a></p>
   <section class="parte">
-    <img src="/img/ayuda-bienvenida.webp" alt="Ventana de bienvenida con tres botones: Reclamar mi parcela, Visitar la ciudad y Explorar el mundo" width="1120" height="630" loading="lazy">
+    <img src="/img/ayuda-bienvenida.webp" alt="Ventana de bienvenida con los botones Reclamar mi parcela, Visitar la ciudad y Explorar el mundo, y la descarga del launcher" width="1120" height="630" loading="lazy">
     <div>
       <h3>Ya en la ciudad</h3>
       <ol class="lista-pasos">
@@ -177,7 +177,7 @@
   <p class="entradilla">Un terreno propio dentro de la ciudad. Solo construís tú y quien tú autorices.</p>
   <ol class="lista-pasos">
     <li><b>Reclama la primera, gratis.</b> Escribe <code>/parcela</code> y recibirás una pequeña al momento.</li>
-    <li><b>Si prefieres elegirla,</b> escribe <code>/parcela libres</code>, visita la que más te guste y abre su baúl morado. El número de cada una está en el <a href="#carteles">pilar</a> de su entrada.</li>
+    <li><b>Si prefieres elegirla,</b> escribe <code>/parcela libres</code>, visita la que más te guste y <span class="solo-java">haz clic en</span><span class="solo-bedrock">toca</span> la placa de su entrada para reclamarla. El número de cada una está en el <a href="#carteles">pilar</a> de su entrada.</li>
     <li><b>Amplía cuando quieras.</b> Puedes tener una de cada tamaño, en este orden:</li>
   </ol>
   <ul class="fichas tres">
@@ -186,10 +186,22 @@
     <li><b>Grande</b><span>72 × 72 bloques</span><strong>15&nbsp;000 monedas</strong></li>
   </ul>
   <ul class="ordenes texto">
-    <li><b>Tú y tus amigos</b><span>Podéis construir en <a href="#creativo">modo creativo</a>, también cuando el otro no está. Añádelos en el baúl morado o con <code>/amigos</code>.</span></li>
+    <li><b>Tú y tus amigos</b><span>Podéis construir en <a href="#creativo">modo creativo</a>, también cuando el otro no está. <a href="#anadir-amigos">Añádelos</a> en la placa de la entrada o con <code>/amigos</code>.</span></li>
     <li><b>Las visitas</b><span>Solo pueden usar puertas, botones y bancos de trabajo. No construyen ni abren tus cofres.</span></li>
   </ul>
-  <p class="aviso"><b>Antes de dejar una parcela:</b> se elimina todo su contenido y las monedas no se devuelven.</p>
+  <section class="parte" id="placa">
+    <img src="/img/ayuda-menu-parcela.webp" alt="Ventana de la placa, con los botones Amigos, Mis parcelas, Cambiar la entrada y Dejar esta parcela" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>La placa de la entrada</h3>
+      <p><span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para gestionar tu parcela:</p>
+      <ul class="ordenes texto">
+        <li><b>Amigos</b><span>Elige quién puede construir contigo.</span></li>
+        <li><b>Mis parcelas</b><span>Ve a otra de las tuyas o consigue la siguiente.</span></li>
+        <li><b>Cambiar la entrada</b><span>Elige el <a href="#entradas">arco de tus parcelas</a>.</span></li>
+        <li><b>Dejar esta parcela</b><span>Se elimina todo su contenido y las monedas no se devuelven. Antes te pide confirmación.</span></li>
+      </ul>
+    </div>
+  </section>
 </article>
 
 <article class="capitulo" id="creativo" data-grupo="Empezar" data-busca="volar bloques infinitos baúl morado inventario cofre personal guardar animales monstruos mascotas">
@@ -197,9 +209,9 @@
   <h2>Construir en modo creativo</h2>
   <p class="entradilla">En tu parcela tienes todos los bloques y puedes volar. La llave es el baúl morado de la entrada.</p>
   <ol class="lista-pasos">
-    <li><b>Abre el baúl morado</b> y elige <b>Activar modo creativo</b>. Guarda tu inventario completo. También sirve <code>/creativo</code>.</li>
+    <li><b><span class="solo-java">Haz clic en el baúl morado.</span><span class="solo-bedrock">Toca el baúl morado.</span></b> El modo creativo se activa al momento y tu inventario queda guardado. También sirve <code>/creativo</code>.</li>
     <li><b>Construye.</b> Salta dos veces seguidas para volar. También tienes <a href="#muebles">más de cien muebles y adornos</a>.</li>
-    <li><b>Al terminar, desactívalo</b> en el mismo menú, o sal de la parcela. Recuperas tu inventario, tu vida y tu experiencia tal como estaban.</li>
+    <li><b>Al terminar, úsalo otra vez,</b> o sal de la parcela. Recuperas tu inventario, tu vida y tu experiencia tal como estaban.</li>
   </ol>
   <ul class="ordenes texto">
     <li id="cofres"><b>Cofres</b><span>Se abren en modo creativo. En supervivencia son decorativos.</span></li>
@@ -209,11 +221,11 @@
   </ul>
   <p class="aviso"><b>Lo creado se queda en la parcela.</b> Fuera solo te llevas lo que consigas en supervivencia.</p>
   <section class="parte" id="baul">
-    <img src="/img/ayuda-menu-baul.webp" alt="Menú del baúl morado, con cuatro botones: Activar modo creativo, Amigos, Abrir mi baúl y Pregunta a Ivy" width="1120" height="630" loading="lazy">
+    <img src="/img/ayuda-menu-ayuda.webp" alt="Menú de /ayuda, con los botones Pregunta a Ivy, Amigos, Mis parcelas, Mi baúl, Mi perfil y otros once" width="1120" height="630" loading="lazy">
     <div>
       <h3>Tu baúl personal</h3>
       <ul class="ordenes texto">
-        <li><b>Ábrelo donde quieras</b><span>Escribe <code>/baul</code> en cualquier punto de la ciudad, o elige «Abrir mi baúl» en el baúl morado.</span></li>
+        <li><b>Ábrelo donde quieras</b><span>Escribe <code>/baul</code> en cualquier punto de la ciudad, o elige «Mi baúl» en el menú de <code>/ayuda</code>.</span></li>
         <li><b>Guarda lo que consigas</b><span>Tiene 54 huecos, que puedes <a href="#gastar">ampliar a 108</a>. Con <code>/baul guardar</code> dejas en él todo lo que llevas encima.</span></li>
         <li><b>Solo en supervivencia</b><span>Si estás en modo creativo, el chat te ofrece salir y abrirlo.</span></li>
       </ul>
@@ -221,28 +233,39 @@
   </section>
 </article>
 
-<article class="capitulo" id="amigos" data-grupo="Empezar" data-busca="añadir amigo permiso jugar juntos teletransporte tp tpa mensaje privado susurrar correo bloquear molestar grupo voz">
+<article class="capitulo" id="amigos" data-grupo="Empezar" data-busca="añadir amigo permiso jugar juntos teletransporte tp tpa tpahere tpaccept ir traer aceptar mensaje msg privado susurrar responder correo mail ignorar bloquear molestar grupo voz">
   <img class="foto-guia" src="/img/ayuda-amigos.webp" alt="Tres jugadores en la terraza de una parcela, con mesas, sillas y plantas" width="1120" height="630" loading="lazy">
   <h2>Jugar con amigos</h2>
   <p class="entradilla">Construid en la misma parcela, reuníos en cualquier lugar y hablad sin salir del juego.</p>
   <ol class="lista-pasos">
     <li><b>Comparte tu parcela.</b> Escribe <code>/amigos</code> y <a href="#anadir-amigos">añade a quien quieras</a>.</li>
-    <li><b>Reuníos.</b> <code>/tpa Nombre</code> pide permiso para ir con alguien. <code>/tpahere Nombre</code> le propone venir contigo. Se acepta con <code>/tpaccept</code>.</li>
-    <li><b>Hablad en privado.</b> <code>/msg Nombre Mensaje</code> solo lo lee esa persona. <span class="solo-java">También puedes abrir el chat y hacer clic en su nombre.</span> Para contestar, basta con <code>/r</code> y tu respuesta.</li>
+    <li><b>Reuníos.</b> Escribe <code>/ir</code> y <a href="#reunirse">elige con quién</a>.</li>
+    <li><b>Hablad en privado.</b> <code>/mensaje Nombre Texto</code> solo lo lee esa persona. <span class="solo-java">También puedes abrir el chat y hacer clic en su nombre.</span> Para contestar, basta con <code>/responder</code> y tu respuesta.</li>
   </ol>
   <ul class="ordenes texto">
-    <li><b>Si no está conectado</b><span>Déjale un mensaje con <code>/mail send Nombre Mensaje</code>. Lo recibirá al entrar.</span></li>
+    <li><b>Si no está conectado</b><span>Escríbele un correo con <code>/correo enviar Nombre Texto</code>. Lo recibirá al entrar y podrá leerlo con <code>/correo</code>.</span></li>
     <li class="solo-java"><b>Por voz</b><span>Acércate y mantén pulsada la tecla <b>X</b>, o crea un grupo para hablar a cualquier distancia. <a href="#voz">Cómo funciona la voz</a>.</span></li>
-    <li><b>Si alguien te molesta</b><span><code>/ignore Nombre</code> oculta sus mensajes. Escríbelo otra vez para volver a verlos.</span></li>
+    <li><b>Si alguien te molesta</b><span><code>/ignorar Nombre</code> oculta sus mensajes. Escríbelo otra vez para volver a verlos.</span></li>
   </ul>
   <section class="parte" id="anadir-amigos">
     <img src="/img/ayuda-menu-amigos.webp" alt="Ventana Amigos, con una casilla para el nombre y los botones Añadir y Añadir a Peluca88" width="1120" height="630" loading="lazy">
     <div>
       <h3>Añadir a un amigo</h3>
       <ol class="lista-pasos">
-        <li><b>Abre la ventana.</b> Escribe <code>/amigos</code>, o abre el baúl morado de tu parcela y elige <b>Amigos</b>.</li>
+        <li><b>Abre la ventana.</b> Escribe <code>/amigos</code>, o <span class="solo-java">haz clic en</span><span class="solo-bedrock">toca</span> la placa de la entrada de tu parcela y elige <b>Amigos</b>.</li>
         <li><b>Elige a tu amigo.</b> Si está conectado, pulsa <b>Añadir a</b> y su nombre. Si no, escribe su nombre y pulsa <b>Añadir</b>.</li>
         <li><b>Ya puede construir</b> y abrir cofres en todas tus parcelas, aunque no estés en línea. Para retirarle el permiso, pulsa su nombre.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="parte" id="reunirse">
+    <img src="/img/ayuda-menu-ir.webp" alt="Ventana Ir con alguien, con los botones Ir con Peluca88 y Traer a Peluca88" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>Reunirse con alguien</h3>
+      <ol class="lista-pasos">
+        <li><b>Escribe <code>/ir</code>.</b> Aparecen los jugadores que están en línea. Elige <b>Ir con</b> para viajar hasta su posición, o <b>Traer a</b> para proponerle que venga.</li>
+        <li><b>La otra persona decide.</b> Acepta con el botón del chat o con <code>/aceptar</code>. Para negarse, <code>/rechazar</code>.</li>
+        <li><b>Si ya sabes su nombre,</b> escribe <code>/ir Nombre</code> o <code>/traer Nombre</code>.</li>
       </ol>
     </div>
   </section>
@@ -260,7 +283,7 @@
   </ol>
   <section class="tema" id="preguntar">
     <h3>Pregúntale tus dudas</h3>
-    <p>Escribe <code>/ivy</code> y tu pregunta. Si escribes solo <code>/ivy</code>, se abre su ventana, que también está en <code>/ayuda</code> y en el baúl morado. Responde en unos segundos, estés donde estés. La pregunta y la respuesta las ven todos. Por ejemplo:</p>
+    <p>Escribe <code>/ivy</code> y tu pregunta. Si escribes solo <code>/ivy</code>, se abre su ventana, que también está en el menú de <code>/ayuda</code>. Responde en unos segundos, estés donde estés. La pregunta y la respuesta las ven todos. Por ejemplo:</p>
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ivy ¿Cómo añado a un amigo?">/ivy ¿Cómo añado a un amigo?</button><span>Para construir juntos en tu parcela.</span></li>
       <li><button type="button" data-copiar="/ivy ¿Cómo consigo monedas?">/ivy ¿Cómo consigo monedas?</button><span>Todas las formas de ganarlas.</span></li>
@@ -306,6 +329,35 @@
   </details>
 </article>
 
+<article class="capitulo con-menu" id="perfil" data-grupo="La ciudad" data-busca="menú misiones pendientes encargo regalo logros progresos colección títulos gorros sombreros auras entradas pórtico estatuas premios cosméticos poner quitar tecla c">
+  <img class="foto-guia" src="/img/ayuda-perfil.webp" alt="Un jugador con el casco de obra, junto a la entrada Jardín de su parcela" width="1400" height="788" loading="lazy">
+  <img class="menu-guia" src="/img/ayuda-menu-perfil.webp" alt="Menú Mi perfil, con las misiones, el encargo y el regalo de hoy, la colección y los progresos" width="550" height="678" loading="lazy">
+  <h2>Mi perfil y tu colección</h2>
+  <p class="entradilla">Un solo menú con lo que tienes pendiente hoy, tu progreso y todo lo que has ganado.</p>
+  <ol class="lista-pasos">
+    <li><b>Ábrelo.</b> Escribe <code>/perfil</code><span class="solo-java">, o pulsa la tecla <b>C</b> si juegas con el launcher</span>. También está en el menú de <code>/ayuda</code>.</li>
+    <li><b>Mira qué te falta hoy.</b> Verás tus misiones, el encargo y el regalo de Ivy. <span class="solo-java">Haz clic en</span><span class="solo-bedrock">Toca</span> uno para saber cómo completarlo.</li>
+    <li><b>Entra en Mi colección.</b> Ahí eliges qué llevas puesto y ves cómo conseguir lo demás.</li>
+  </ol>
+  <section class="parte vertical" id="coleccion">
+    <img src="/img/ayuda-menu-coleccion.webp" alt="Mi colección, con los apartados Títulos, Gorros, Auras, Entradas y Estatuas" width="550" height="678" loading="lazy">
+    <div>
+      <h3>Mi colección</h3>
+      <ul class="ordenes texto">
+        <li><b>Títulos</b><span>Se muestran junto a tu nombre en el chat. <a href="#titulos">Cuáles hay y cuánto cuestan</a>.</span></li>
+        <li><b>Gorros</b><span>De la <a href="#calvomatica">Calvomática</a>, de los vecinos y de las estatuas. Para ponértelo desde el menú, llévalo encima o guárdalo en tu baúl.</span></li>
+        <li><b>Auras</b><span>Efectos que te rodean. Se consiguen en la Calvomática.</span></li>
+        <li><b>Entradas</b><span>El arco de todas tus parcelas. <a href="#entradas">Estilos y precios</a>.</span></li>
+        <li><b>Estatuas</b><span>Los premios por aportar a las <a href="#gran-calva">obras de la ciudad</a>.</span></li>
+      </ul>
+    </div>
+  </section>
+  <details class="mas" id="progresos">
+    <summary><span><b>Progresos</b><small>Los de Minecraft, que aquí dan monedas</small></span></summary>
+    <p>Son 192, repartidos en cinco páginas: Supervivencia, El Nether, El End, Aventura y Granja. Cada uno da 20, 50 o 150 monedas la primera vez. El menú muestra antes los que te faltan y lo que paga cada uno.</p>
+  </details>
+</article>
+
 <article class="capitulo con-menu" id="monedas" data-grupo="La ciudad" data-busca="dinero ganar economía tienda comprar vender precio candela comisión">
   <img class="foto-guia" src="/img/ayuda-mercado.webp" alt="El puesto de Candela en el mercado de la plaza" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-mercado.webp" alt="Menú del mercado, en la pestaña Vender, con los productos que compra Candela" width="550" height="712" loading="lazy">
@@ -316,7 +368,7 @@
     <li><b>Encargo del día</b><span>Cada día</span><strong>150</strong></li>
     <li><b>Misiones</b><span>Hasta dos al día</span><strong>40 a 80</strong></li>
     <li><b>Vender a Candela</b><span>Cosechas, caza y mina</span><strong>Unas 300 al día</strong></li>
-    <li><b>Logros de Minecraft</b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
+    <li><b><a href="#progresos">Progresos</a></b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
   </ul>
   <p><code>/mercado</code> te lleva hasta el puesto de Candela. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> y elige una pestaña:</p>
   <details class="mas" id="comprar">
@@ -348,7 +400,7 @@
   </details>
   <details class="mas" id="enviar">
     <summary><span><b>Enviar monedas</b><small>Directamente a otra persona</small></span></summary>
-    <p>Escribe <code>/monedas enviar Nombre 100</code>. Puedes enviar hasta 500 al día, a partir de las tres horas de juego.</p>
+    <p>Escribe <code>/pagar Nombre 100</code>. Puedes enviar hasta 500 al día, a partir de las tres horas de juego.</p>
   </details>
 </article>
 
@@ -356,7 +408,7 @@
   <img class="foto-guia" src="/img/ayuda-gastar.webp" alt="La Gran Calva terminada: un moái de piedra con la calva y el bigote de oro, sobre un pedestal de mármol con su placa" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-monedas.webp" alt="Menú Tus monedas, con el baúl, la entrada, el título y la estatua" width="550" height="700" loading="lazy">
   <h2>En qué gastar tus monedas</h2>
-  <p class="entradilla">Escribe <code>/monedas</code> y elige una opción. Nada de lo que se vende ahí da ventaja en los combates.</p>
+  <p class="entradilla">Escribe <code>/monedas</code> y elige una opción. Nada de lo que se vende ahí da ventaja en los combates. Las entradas y los títulos se compran en <a href="#coleccion">Mi colección</a>, y ese menú también te lleva a ella.</p>
   <ul class="fichas">
     <li><b>Baúl ampliado</b><span>De 54 a 108 huecos</span><strong>2500</strong></li>
     <li><b>Entrada de tus parcelas</b><span>Seis estilos</span><strong>800 a 2500</strong></li>
@@ -365,21 +417,27 @@
   </ul>
   <details class="mas" id="entradas">
     <summary><span><b>Entradas de parcela</b><small>Un solo pago para todas tus parcelas</small></span></summary>
-    <ul class="ordenes texto">
-      <li><b>Jardín</b><span>800 monedas.</span></li>
-      <li><b>Cristal</b><span>1000 monedas.</span></li>
-      <li><b>Oriental</b><span>1200 monedas.</span></li>
-      <li><b>Piedra</b><span>1500 monedas.</span></li>
-      <li><b>Neón</b><span>2000 monedas.</span></li>
-      <li><b>Dorada</b><span>2500 monedas.</span></li>
-    </ul>
+    <div class="parte vertical">
+      <img src="/img/ayuda-menu-entradas.webp" alt="Menú Entradas, con los seis estilos y el botón para comprar la entrada Jardín" width="550" height="678" loading="lazy">
+      <div>
+        <p>Escribe <code>/perfil</code> y elige <b>Mi colección</b> y <b>Entradas</b>.</p>
+        <ul class="ordenes texto">
+          <li><b>Jardín</b><span>800 monedas.</span></li>
+          <li><b>Cristal</b><span>1000 monedas.</span></li>
+          <li><b>Oriental</b><span>1200 monedas.</span></li>
+          <li><b>Piedra</b><span>1500 monedas.</span></li>
+          <li><b>Neón</b><span>2000 monedas.</span></li>
+          <li><b>Dorada</b><span>2500 monedas.</span></li>
+        </ul>
+      </div>
+    </div>
     <p>Conservas las que compres y puedes cambiar de una a otra, o volver a la clásica, siempre que quieras.</p>
   </details>
   <details class="mas" id="titulos">
     <summary><span><b>Títulos para el chat</b><small>Seis, a 500 monedas cada uno</small></span></summary>
     <p>Se muestran junto a tu nombre cada vez que escribes:</p>
     <p class="titulos"><img src="/img/titulo-billar.webp" alt="Bola de billar" width="348" height="64" loading="lazy"><img src="/img/titulo-frente.webp" alt="Frente infinita" width="370" height="64" loading="lazy"><img src="/img/titulo-champu.webp" alt="Sin champú" width="299" height="64" loading="lazy"><img src="/img/titulo-bolsillo.webp" alt="Bolsillo roto" width="320" height="64" loading="lazy"><img src="/img/titulo-brillo.webp" alt="Brillo propio" width="327" height="64" loading="lazy"><img src="/img/titulo-leyenda.webp" alt="Leyenda calva" width="377" height="64" loading="lazy"></p>
-    <p>Puedes cambiarlo o quitártelo desde el mismo menú.<span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span></p>
+    <p>Escribe <code>/perfil</code> y elige <b>Mi colección</b> y <b>Títulos</b> para comprarlo, cambiarlo o quitártelo.<span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span></p>
     <p>Este otro no se vende: se consigue al aportar a la <a href="#gran-calva">Gran Calva</a>.</p>
     <p class="titulos"><img src="/img/titulo-pelon.webp" alt="Pelón" width="171" height="64" loading="lazy"></p>
   </details>
@@ -395,7 +453,7 @@
         <li><b>Los tres primeros</b><span>La estatua en miniatura, para colocarla en su parcela.</span></li>
       </ul>
     </div>
-    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima estatua empieza una semana después.</p>
+    <p>Los tuyos se recogen en <a href="#coleccion">Mi colección</a>, en <b>Estatuas</b>. También sirve <code>/monedas premios</code>. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima estatua empieza una semana después.</p>
   </details>
 </article>
 
@@ -406,7 +464,7 @@
   <ol class="lista-pasos">
     <li><b>Acércate y <span class="solo-java">haz clic en ella</span><span class="solo-bedrock">tócala</span>,</b> o escribe <code>/calvomatica</code>.</li>
     <li><b>Haz una tirada.</b> Cuesta 100 monedas, o nada si tienes una tirada gratis.</li>
-    <li><b>Estrena tu premio.</b> <span class="solo-java">Los gorros se ponen con clic derecho.</span><span class="solo-bedrock">Para ponerte un gorro, llévalo en la mano y úsalo.</span> Las auras se activan en <b>Mis auras</b>.</li>
+    <li><b>Estrena tu premio.</b> <span class="solo-java">Los gorros se ponen con clic derecho.</span><span class="solo-bedrock">Para ponerte un gorro, llévalo en la mano y úsalo.</span> Las auras se activan en <a href="#coleccion">Mi colección</a>.</li>
   </ol>
   <ul class="fichas">
     <li><b>Común</b><span>Materiales, comida y monedas</span><strong>55&nbsp;%</strong></li>
@@ -417,17 +475,17 @@
   <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un aura, recibes monedas a cambio.</p>
 </article>
 
-<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="cartel señal flecha plano barrio teletransporte tp volver casa portal noria plaza spawn home">
+<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="cartel señal flecha plano barrio teletransporte tp volver casa portal noria plaza spawn home sethome tpa ir guardar lugar">
   <img class="foto-guia" src="/img/ayuda-viajar.webp" alt="La plaza, con los portales Tu parcela y Mundo salvaje a los lados de la fuente" width="1120" height="630" loading="lazy">
   <h2>Moverse por el servidor</h2>
   <p class="entradilla">En la plaza hay dos portales: el azul lleva a tu parcela y el verde, al mundo salvaje. También puedes viajar con comandos.</p>
   <ul class="ordenes">
     <li><code>/ciudad</code><span>Vuelve a la plaza desde cualquier lugar.</span></li>
     <li><code>/parcela</code><span>Ve a tu parcela. Con <code>/parcela visitar Nombre</code>, ve a la de otra persona.</span></li>
-    <li><code>/sethome casa</code><span>Guarda el lugar donde estás, en tu parcela o fuera de la ciudad. Puedes tener tres.</span></li>
-    <li><code>/home casa</code><span>Vuelve al lugar guardado. <code>/homes</code> muestra la lista y <code>/delhome casa</code> lo borra.</span></li>
+    <li><code>/casa guardar</code><span>Guarda el lugar donde estás, en tu parcela o fuera de la ciudad.</span></li>
+    <li><code>/casa</code><span>Vuelve al lugar guardado. Puedes tener tres: ponles nombre con <code>/casa guardar taller</code> y vuelve con <code>/casa taller</code>.</span></li>
     <li><code>/noria</code><span>Ve a la noria. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para subir y agáchate para bajar.</span></li>
-    <li><code>/tpa Nombre</code><span>Pide permiso para ir hasta otro jugador. La petición caduca en un minuto.</span></li>
+    <li><code>/ir</code><span><a href="#reunirse">Ve con otro jugador</a>, si te da permiso. La petición caduca en un minuto.</span></li>
   </ul>
   <p class="aviso"><b>Fuera de la ciudad,</b> los viajes tardan cinco segundos. No te muevas, o se cancelarán. En combate no se puede viajar.</p>
   <details class="mas" id="carteles">
@@ -456,7 +514,7 @@
   <ol class="lista-pasos">
     <li><b>Prepárate en la ciudad.</b> Deja en <code>/baul</code> lo que no quieras perder.</li>
     <li><b>Cruza el portal verde</b> o escribe <code>/salvaje</code>. Aparecerás en un lugar al azar, lejos de la ciudad.</li>
-    <li><b>Construye tu base</b> a más de 64 bloques de la muralla y guarda el lugar con <code>/sethome casa</code>.</li>
+    <li><b>Construye tu base</b> a más de 64 bloques de la muralla y guarda el lugar con <code>/casa guardar</code>.</li>
   </ol>
   <details class="mas" id="mazmorras">
     <summary><span><b>Mazmorras</b><small>Una torre a la vista y varias plantas debajo</small></span></summary>
@@ -486,7 +544,7 @@
       <li><b>Durante 15 segundos</b><span>Desde el último golpe, no puedes viajar.</span></li>
       <li><b>Si te desconectas</b><span>Cuenta como una derrota y tus objetos se quedan allí.</span></li>
       <li><b>Quien pierde</b><span>Deja su calva como trofeo para quien gana.</span></li>
-      <li><b>La clasificación</b><span>Escribe <code>/calvas</code> para ver quién ha ganado más combates.</span></li>
+      <li><b>La clasificación</b><span>Escribe <code>/clasificacion</code> para ver quién ha ganado más combates.</span></li>
     </ul>
   </details>
   <p class="aviso"><b>En la ciudad no hay combates.</b> Dentro de la muralla nadie puede atacarte.</p>
@@ -518,6 +576,7 @@
   <div class="solo-java">
     <dl class="teclas">
       <div><dt><kbd>X</kbd></dt><dd><b>Hablar,</b> mientras la mantienes pulsada</dd></div>
+      <div><dt><kbd>C</kbd></dt><dd><b>Mi perfil:</b> lo pendiente y tu colección</dd></div>
       <div><dt><kbd>M</kbd></dt><dd><b>Mapa</b> de lo que has explorado</dd></div>
       <div><dt><kbd>V</kbd></dt><dd><b>Menú de voz</b> y grupos</dd></div>
       <div><dt><kbd>H</kbd></dt><dd><b>Marcar</b> el lugar donde estás</dd></div>
@@ -637,7 +696,7 @@
       <img src="/img/ayuda-sentarse.webp" alt="Un jugador sentado en un banco" width="1120" height="630" loading="lazy">
       <ol class="lista-pasos">
         <li><b><span class="solo-java">Haz clic derecho en el asiento</span><span class="solo-bedrock">Toca el asiento</span></b> con la mano vacía.</li>
-        <li><b>Escribe <code>/sit</code></b> para sentarte en el suelo, donde estés.</li>
+        <li><b>Escribe <code>/sentarse</code></b> para sentarte en el suelo, donde estés.</li>
         <li><b>Agáchate</b> para levantarte.</li>
       </ol>
     </div>
@@ -656,9 +715,9 @@
     <div class="parte">
       <img src="/img/ayuda-polydex.webp" alt="Ventana del recetario, con la lista de objetos por páginas" width="1120" height="630" loading="lazy">
       <ol class="lista-pasos">
-        <li><b>Escribe <code>/polydex</code>.</b> Aparecen todos los objetos, incluidos los muebles y la decoración.</li>
+        <li><b>Escribe <code>/recetas</code>.</b> Aparecen todos los objetos, incluidos los muebles y la decoración.</li>
         <li><b><span class="solo-java">Haz clic en uno</span><span class="solo-bedrock">Toca uno</span></b> para ver cómo se fabrica.</li>
-        <li><b>Si buscas algo concreto,</b> escribe <code>/polydex search</code> y su nombre.</li>
+        <li><b>Si buscas algo concreto,</b> añade su nombre: <code>/recetas silla</code>.</li>
       </ol>
     </div>
   </details>
@@ -674,8 +733,8 @@
   <details class="mas solo-java" id="skin-comando">
     <summary><span><b>Cambiar de skin sin el launcher</b><small>Con un comando</small></span></summary>
     <ul class="ordenes largas">
-      <li><code>/skin set mojang Nombre</code><span>Usa la skin de una cuenta oficial.</span></li>
-      <li><code>/skin clear</code><span>Vuelve a tu aspecto original.</span></li>
+      <li><code>/skin</code><span>Abre una ventana para escribir el nombre de una cuenta oficial de Minecraft y usar su skin. También sirve <code>/skin Nombre</code>.</span></li>
+      <li><code>/skin quitar</code><span>Recupera tu aspecto original.</span></li>
     </ul>
   </details>
 </article>
@@ -687,7 +746,7 @@
   <div class="parte">
     <img src="/img/ayuda-muebles-creativo.webp" alt="Inventario de decoración en modo creativo, con adornos, bancos y muebles" width="524" height="395" loading="lazy">
     <ol class="lista-pasos">
-      <li><b>En tu parcela, gratis.</b> En modo creativo, escribe <code>/polymer creative</code>. Se abre un inventario con todos los muebles, ordenados por maderas, y los adornos.</li>
+      <li><b>En tu parcela, gratis.</b> En modo creativo, escribe <code>/muebles</code>. Se abre un inventario con todos los muebles, ordenados por maderas, y los adornos.</li>
       <li><b>En el mercado.</b> Candela vende ocho muebles cada día, en una madera diferente.</li>
       <li><b>Con tus manos.</b> Fabrica una mesa de carpintería y crea los tuyos en el mundo salvaje.</li>
     </ol>
@@ -700,7 +759,7 @@
     <ol class="lista-pasos">
       <li><b>Fabrica la mesa de carpintería</b> con siete troncos y una mesa de trabajo.</li>
       <li><b>Prepara las piezas en ella:</b> un lingote y una pepita de hierro dan dos clavos; dos tablones, una tabla cortada.</li>
-      <li><b>Combina las piezas.</b> La forma en que las colocas decide el mueble. Las recetas están en <code>/polydex</code>.</li>
+      <li><b>Combina las piezas.</b> La forma en que las colocas decide el mueble. Las recetas están en <code>/recetas</code>.</li>
     </ol>
     <p>Sillas, bancos y mesas de pícnic sirven para sentarse. Las estanterías enseñan los objetos que dejes en ellas. Los armarios y las cómodas son decorativos: no guardan nada.</p>
   </details>
@@ -717,10 +776,10 @@
   </details>
 </article>
 
-<article class="capitulo" id="comandos" data-grupo="A mano" data-busca="órdenes chat lista todos">
-  <img class="foto-guia" src="/img/ayuda-chat.webp" alt="El chat del juego con /parcela escrito y la lista de opciones que propone" width="1600" height="900" loading="lazy">
+<article class="capitulo" id="comandos" data-grupo="A mano" data-busca="órdenes chat lista todos sethome home tpa msg mail polydex sit">
+  <img class="foto-guia izquierda" src="/img/ayuda-chat.webp" alt="El chat del juego, con un mensaje de Ivy: «¿Tienes dudas? Escribe /ivy y tu pregunta»" width="1000" height="500" loading="lazy">
   <h2>Todos los comandos</h2>
-  <p class="entradilla">Se escriben en el chat, que se abre con <span class="solo-java">la tecla <b>T</b></span><span class="solo-bedrock">el icono del bocadillo, en la parte superior de la pantalla</span>. Pulsa uno para copiarlo y cambia <b>Nombre</b> por el del jugador. Con <code>/ayuda</code> tienes los principales en un menú.</p>
+  <p class="entradilla">Se escriben en el chat, que se abre con <span class="solo-java">la tecla <b>T</b></span><span class="solo-bedrock">el icono del bocadillo, en la parte superior de la pantalla</span>. Pulsa uno para copiarlo y cambia <b>Nombre</b> por el del jugador. Con <code>/ayuda</code> tienes los principales en un menú. Las tildes no son necesarias.</p>
   <input type="search" class="filtro" id="filtro" placeholder="Filtrar: parcela, casa, monedas…" aria-label="Filtrar los comandos" autocomplete="off" hidden>
   <p class="nada" role="status" hidden>Ningún comando coincide. Prueba con otra palabra.</p>
 
@@ -729,6 +788,7 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ayuda">/ayuda</button><span>Abre el menú con lo más importante.</span></li>
       <li><button type="button" data-copiar="/ivy ">/ivy Mensaje</button><span>Pregunta a Ivy cualquier duda del servidor. Por ejemplo, <i>/ivy ¿Cómo añado a un amigo?</i></span></li>
+      <li><button type="button" data-copiar="/perfil">/perfil</button><span>Lo pendiente de hoy, tu progreso y tu colección.</span></li>
       <li><button type="button" data-copiar="/misiones">/misiones</button><span>Tu progreso con cada vecino, y cómo encontrarlo.</span></li>
       <li><button type="button" data-copiar="/discord">/discord</button><span>Enlace a nuestro Discord.</span></li>
     </ul>
@@ -740,13 +800,13 @@
       <li><button type="button" data-copiar="/parcela">/parcela</button><span>Te lleva a tu parcela o reclama la primera. También sirve <i>/p</i>.</span></li>
       <li><button type="button" data-copiar="/parcela libres">/parcela libres</button><span>Muestra las parcelas que puedes reclamar.</span></li>
       <li><button type="button" data-copiar="/parcela lista">/parcela lista</button><span>Muestra tus parcelas y aquellas en las que te han añadido.</span></li>
-      <li><button type="button" data-copiar="/parcela ver ">/parcela ver 12</button><span>Visita la número 12 antes de decidirte.</span></li>
-      <li><button type="button" data-copiar="/parcela quedarme ">/parcela quedarme 12</button><span>Reclama o compra la número 12.</span></li>
+      <li><button type="button" data-copiar="/parcela visitar 12">/parcela visitar 12</button><span>Visita la número 12 antes de decidirte.</span></li>
+      <li><button type="button" data-copiar="/parcela reclamar ">/parcela reclamar 12</button><span>Reclama o compra la número 12.</span></li>
       <li><button type="button" data-copiar="/parcela info">/parcela info</button><span>De quién es la parcela en la que estás.</span></li>
       <li><button type="button" data-copiar="/amigos">/amigos</button><span>Elige quién puede construir en tus parcelas.</span></li>
       <li><button type="button" data-copiar="/parcela visitar ">/parcela visitar Nombre</button><span>Visita la parcela de otra persona.</span></li>
       <li><button type="button" data-copiar="/creativo">/creativo</button><span>Entra o sal del modo creativo.</span></li>
-      <li><button type="button" data-copiar="/polymer creative">/polymer creative</button><span>Muebles y adornos, en modo creativo.</span></li>
+      <li><button type="button" data-copiar="/muebles">/muebles</button><span>Muebles y adornos, en modo creativo.</span></li>
       <li><button type="button" data-copiar="/baul">/baul</button><span>Abre tu baúl personal desde cualquier punto de la ciudad.</span></li>
       <li><button type="button" data-copiar="/baul guardar">/baul guardar</button><span>Guarda en él todo lo que llevas encima.</span></li>
     </ul>
@@ -757,10 +817,10 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ciudad">/ciudad</button><span>Vuelve a la plaza. También sirve <i>/spawn</i>.</span></li>
       <li><button type="button" data-copiar="/salvaje">/salvaje</button><span>Te lleva a un lugar al azar del mundo salvaje.</span></li>
-      <li><button type="button" data-copiar="/sethome casa">/sethome casa</button><span>Guarda el lugar donde estás con el nombre «casa».</span></li>
-      <li><button type="button" data-copiar="/home casa">/home casa</button><span>Vuelve a ese lugar.</span></li>
-      <li><button type="button" data-copiar="/homes">/homes</button><span>Lista de tus lugares guardados.</span></li>
-      <li><button type="button" data-copiar="/delhome casa">/delhome casa</button><span>Borra uno, para guardar otro.</span></li>
+      <li><button type="button" data-copiar="/casa guardar">/casa guardar</button><span>Guarda el lugar donde estás. Puedes ponerle nombre: <i>/casa guardar taller</i>.</span></li>
+      <li><button type="button" data-copiar="/casa">/casa</button><span>Vuelve al lugar guardado. Si tiene nombre, <i>/casa taller</i>.</span></li>
+      <li><button type="button" data-copiar="/casa lista">/casa lista</button><span>Tus lugares guardados. Puedes tener tres.</span></li>
+      <li><button type="button" data-copiar="/casa borrar ">/casa borrar Nombre</button><span>Borra uno, para guardar otro.</span></li>
       <li><button type="button" data-copiar="/tumba">/tumba</button><span>Tras morir, te deja cerca de tus objetos.</span></li>
       <li><button type="button" data-copiar="/noria">/noria</button><span>Te lleva a la noria. Con <i>/noria subir</i>, te subes.</span></li>
     </ul>
@@ -770,25 +830,26 @@
     <h3>Monedas y premios</h3>
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/monedas">/monedas</button><span>Cuántas monedas tienes y en qué gastarlas.</span></li>
-      <li><button type="button" data-copiar="/monedas enviar ">/monedas enviar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
+      <li><button type="button" data-copiar="/pagar ">/pagar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
       <li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li>
-      <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la estatua.</span></li>
+      <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a las estatuas.</span></li>
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abre la Calvomática.</span></li>
-      <li><button type="button" data-copiar="/calvomatica auras">/calvomatica auras</button><span>Elige o quita tu aura.</span></li>
-      <li><button type="button" data-copiar="/calvas">/calvas</button><span>Clasificación de combates entre jugadores.</span></li>
+      <li><button type="button" data-copiar="/clasificacion">/clasificacion</button><span>Quién ha ganado más combates entre jugadores.</span></li>
     </ul>
   </section>
 
   <section class="tema">
     <h3>Otros jugadores</h3>
     <ul class="ordenes copiables">
-      <li><button type="button" data-copiar="/tpa ">/tpa Nombre</button><span>Pide permiso para ir con alguien.</span></li>
-      <li><button type="button" data-copiar="/tpahere ">/tpahere Nombre</button><span>Le propone venir contigo.</span></li>
-      <li><button type="button" data-copiar="/tpaccept">/tpaccept</button><span>Acepta la petición. Con <i>/tpdeny</i>, la rechazas.</span></li>
-      <li><button type="button" data-copiar="/msg ">/msg Nombre Mensaje</button><span>Mensaje privado. Se responde con <i>/r</i>.</span></li>
-      <li><button type="button" data-copiar="/mail send ">/mail send Nombre Mensaje</button><span>Mensaje para quien no está conectado. Los tuyos se leen con <i>/mail</i>.</span></li>
-      <li><button type="button" data-copiar="/ignore ">/ignore Nombre</button><span>Oculta sus mensajes. Repítelo para volver a verlos.</span></li>
+      <li><button type="button" data-copiar="/ir">/ir</button><span>Muestra quién está en línea, para ir con esa persona. También sirve <i>/ir Nombre</i>.</span></li>
+      <li><button type="button" data-copiar="/traer ">/traer Nombre</button><span>Le propone venir contigo.</span></li>
+      <li><button type="button" data-copiar="/aceptar">/aceptar</button><span>Acepta la petición. Con <i>/rechazar</i>, la rechazas.</span></li>
+      <li><button type="button" data-copiar="/mensaje ">/mensaje Nombre Texto</button><span>Mensaje privado.</span></li>
+      <li><button type="button" data-copiar="/responder ">/responder Texto</button><span>Contesta a quien te ha escrito por última vez.</span></li>
+      <li><button type="button" data-copiar="/correo enviar ">/correo enviar Nombre Texto</button><span>Mensaje para quien no está conectado.</span></li>
+      <li><button type="button" data-copiar="/correo">/correo</button><span>Lee los que has recibido.</span></li>
+      <li><button type="button" data-copiar="/ignorar ">/ignorar Nombre</button><span>Oculta sus mensajes. Repítelo para volver a verlos.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/voicechat invite ">/voicechat invite Nombre</button><span>Invita a alguien a tu grupo de voz.</span></li>
     </ul>
   </section>
@@ -796,11 +857,11 @@
   <section class="tema">
     <h3>Mods</h3>
     <ul class="ordenes copiables">
-      <li><button type="button" data-copiar="/polydex">/polydex</button><span>Recetario con todos los objetos.</span></li>
-      <li><button type="button" data-copiar="/polydex search ">/polydex search silla</button><span>Busca una receta por su nombre.</span></li>
-      <li><button type="button" data-copiar="/sit">/sit</button><span>Siéntate donde estés.</span></li>
-      <li class="solo-java"><button type="button" data-copiar="/skin set mojang ">/skin set mojang Nombre</button><span>Usa la skin de una cuenta oficial.</span></li>
-      <li class="solo-java"><button type="button" data-copiar="/skin clear">/skin clear</button><span>Recupera tu skin original.</span></li>
+      <li><button type="button" data-copiar="/recetas">/recetas</button><span>Recetario con todos los objetos.</span></li>
+      <li><button type="button" data-copiar="/recetas silla">/recetas silla</button><span>Busca una receta por su nombre.</span></li>
+      <li><button type="button" data-copiar="/sentarse">/sentarse</button><span>Siéntate donde estés.</span></li>
+      <li class="solo-java"><button type="button" data-copiar="/skin">/skin</button><span>Usa la skin de una cuenta oficial. También sirve <i>/skin Nombre</i>.</span></li>
+      <li class="solo-java"><button type="button" data-copiar="/skin quitar">/skin quitar</button><span>Recupera tu skin original.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/audioplayer filebin">/audioplayer filebin</button><span>Graba tu música en un disco.</span></li>
     </ul>
   </section>
@@ -808,7 +869,7 @@
   <section class="tema solo-java">
     <h3>Tu cuenta</h3>
     <ul class="ordenes copiables">
-      <li><button type="button" data-copiar="/account changePassword ">/account changePassword Antigua Nueva</button><span>Cambia la contraseña con la que entras.</span></li>
+      <li><button type="button" data-copiar="/contrasena">/contrasena</button><span>Cambia la contraseña con la que entras. También sirve <i>/contraseña</i>.</span></li>
     </ul>
   </section>
 </article>
@@ -846,7 +907,7 @@
     <!--fin:bedrock-->
     <details class="solo-java">
       <summary>He olvidado mi contraseña</summary>
-      <p>Escríbenos en <a href="{{DISCORD}}">Discord</a> con tu nombre de jugador y un administrador te ayudará. Si la recuerdas y quieres otra, usa <code>/account changePassword</code>.</p>
+      <p>Escríbenos en <a href="{{DISCORD}}">Discord</a> con tu nombre de jugador y un administrador te ayudará. Si la recuerdas y quieres otra, escribe <code>/contrasena</code> en el juego.</p>
     </details>
     <details>
       <summary>El servidor está lleno</summary>
@@ -856,15 +917,15 @@
     <h3>Durante la partida</h3>
     <details>
       <summary>No puedo colocar ni romper bloques</summary>
-      <p>Las calles de la ciudad no se pueden modificar. En tu parcela, abre antes el <a href="#creativo">baúl morado</a>. Fuera, aléjate más de 64 bloques de la muralla para construir o romper.</p>
+      <p>Las calles de la ciudad no se pueden modificar. En tu parcela, activa antes el <a href="#creativo">modo creativo</a> en el baúl morado. Fuera, aléjate más de 64 bloques de la muralla para construir o romper.</p>
     </details>
     <details>
       <summary>¿Dónde está mi inventario?</summary>
-      <p>Si estás en modo creativo, en el baúl morado. Ábrelo de nuevo, o escribe <code>/creativo</code>, y lo recuperas completo.</p>
+      <p>Si estás en modo creativo, en el baúl morado. Úsalo de nuevo, o escribe <code>/creativo</code>, y lo recuperas completo.</p>
     </details>
     <details>
       <summary>¿Cómo juego con un amigo?</summary>
-      <p>Añádelo a tu parcela con <code>/amigos</code> y usa <code>/tpa Nombre</code> para reuniros. Lo explicamos en <a href="#amigos">Jugar con amigos</a>.</p>
+      <p>Añádelo a tu parcela con <code>/amigos</code> y escribe <code>/ir</code> para reuniros. Lo explicamos en <a href="#amigos">Jugar con amigos</a>.</p>
     </details>
     <details class="solo-java">
       <summary>Nadie me oye por el chat de voz</summary>

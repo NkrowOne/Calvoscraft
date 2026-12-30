@@ -196,101 +196,11 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_casilla0.png",
-   "height": 36,
-   "ascent": -21,
-   "chars": [
-    "\ue613\ue614\ue615\ue616"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_sello0.png",
-   "height": 9,
-   "ascent": -24,
-   "chars": [
-    "\ue617\ue618\ue619\ue61a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_entrada0.png",
-   "height": 24,
-   "ascent": -23,
-   "chars": [
-    "\ue61b\ue61c\ue61d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_premio0_calva.png",
-   "height": 24,
-   "ascent": -23,
-   "chars": [
-    "\ue61e\ue61f\ue620"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_premio0_kraken.png",
-   "height": 24,
-   "ascent": -23,
-   "chars": [
-    "\ue621\ue622\ue623"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_casilla1.png",
-   "height": 36,
-   "ascent": -59,
-   "chars": [
-    "\ue624\ue625\ue626\ue627"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_sello1.png",
-   "height": 9,
-   "ascent": -62,
-   "chars": [
-    "\ue628\ue629\ue62a\ue62b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_entrada1.png",
-   "height": 24,
-   "ascent": -61,
-   "chars": [
-    "\ue62c\ue62d\ue62e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_premio1_calva.png",
-   "height": 24,
-   "ascent": -61,
-   "chars": [
-    "\ue62f\ue630\ue631"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_premio1_kraken.png",
-   "height": 24,
-   "ascent": -61,
-   "chars": [
-    "\ue632\ue633\ue634"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "calvoscraft:font/monedas_fase.png",
    "height": 49,
    "ascent": -24,
    "chars": [
-    "\ue635\ue636\ue637"
+    "\ue613\ue614\ue615"
    ]
   },
   {
@@ -299,7 +209,7 @@
    "height": 49,
    "ascent": -24,
    "chars": [
-    "\ue638\ue639\ue63a"
+    "\ue616\ue617\ue618"
    ]
   },
   {
@@ -308,7 +218,7 @@
    "height": 49,
    "ascent": -24,
    "chars": [
-    "\ue63b\ue63c\ue63d"
+    "\ue619\ue61a\ue61b"
    ]
   },
   {
@@ -317,7 +227,7 @@
    "height": 10,
    "ascent": -43,
    "chars": [
-    "\ue63e\ue63f"
+    "\ue61c\ue61d"
    ]
   },
   {
@@ -326,7 +236,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue640\ue641\ue642\ue643\ue644\ue645\ue646\ue647\ue648\ue649\ue64a\ue64b\ue64c\ue64d\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654"
+    "\ue61e\ue61f\ue620\ue621\ue622\ue623\ue624\ue625\ue626\ue627\ue628\ue629\ue62a\ue62b\ue62c\ue62d\ue62e\ue62f\ue630\ue631\ue632"
    ]
   },
   {
@@ -335,7 +245,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c\ue65d\ue65e\ue65f\ue660\ue661\ue662\ue663\ue664\ue665\ue666\ue667\ue668\ue669"
+    "\ue633\ue634\ue635\ue636\ue637\ue638\ue639\ue63a\ue63b\ue63c\ue63d\ue63e\ue63f\ue640\ue641\ue642\ue643\ue644\ue645\ue646\ue647"
    ]
   },
   {
@@ -344,7 +254,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue66a\ue66b\ue66c\ue66d\ue66e\ue66f\ue670\ue671\ue672\ue673\ue674\ue675\ue676\ue677\ue678\ue679\ue67a\ue67b\ue67c\ue67d\ue67e"
+    "\ue648\ue649\ue64a\ue64b\ue64c\ue64d\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c"
    ]
   },
   {
@@ -353,7 +263,7 @@
    "height": 16,
    "ascent": -77,
    "chars": [
-    "\ue67f\ue680"
+    "\ue65d\ue65e"
    ]
   }
  ]
