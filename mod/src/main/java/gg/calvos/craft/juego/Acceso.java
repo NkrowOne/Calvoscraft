@@ -3,8 +3,10 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
+import gg.calvos.craft.red.LauncherRechazo;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -31,6 +33,9 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class Acceso {
 	private static final int CLAVE_MINIMA = 4;
 	private static final int CLAVE_MAXIMA = 64;
+	/** En la ventana van aparte de la casilla: no cabrían en ella. */
+	static final String OCUPADO = "&eEste nombre ya tiene una cuenta. &fSi es tuya, introduce su contraseña. Si no, sal y elige otro nombre en el launcher.";
+	private static final String NO_EXISTE = "&eNo existe ninguna cuenta con este nombre. &fSi está mal escrito, sal y corrígelo en el launcher. Si aún no tienes cuenta, créala aquí.";
 	static final String NO_COINCIDEN = "Las contraseñas no coinciden.";
 	/** Ticks de margen para que EasyAuth calcule el resumen de la contraseña. */
 	private static final int ESPERA = 30;
@@ -45,6 +50,10 @@ public final class Acceso {
 	private static final Map<UUID, String> CLAVES_PENDIENTES = new HashMap<>();
 	/** Quien ha entrado con la contraseña del launcher, mientras se comprueba. */
 	private static final Set<UUID> DEL_LAUNCHER = new HashSet<>();
+	/** «login» o «register», según lo que haya elegido en el launcher. Un launcher anterior no lo dice. */
+	private static final Map<UUID, String> ACCIONES = new HashMap<>();
+	/** Quien ha iniciado sesión en el launcher con un nombre sin cuenta: la ventana se lo explica. */
+	private static final Set<UUID> SIN_CUENTA = new HashSet<>();
 	/** Skin elegida en el launcher: se pone cuando el jugador ya ha entrado. */
 	private static final Map<UUID, LauncherAuthPayload> SKINS_PENDIENTES = new HashMap<>();
 	/** Tick de la última skin de cada jugador. Se conserva aunque salga: si no, bastaría con volver a entrar para pedir otra. */
@@ -63,6 +72,10 @@ public final class Acceso {
 			if (Sesion.iniciada(j)) {
 				CLAVES_PENDIENTES.remove(id);
 				DEL_LAUNCHER.remove(id);
+				ACCIONES.remove(id);
+				if (SIN_CUENTA.remove(id)) {
+					claveIncorrecta(j); // La ha creado en la ventana: el launcher no conoce la contraseña.
+				}
 				if (ABIERTAS.remove(id) != null) {
 					j.connection.send(ClientboundClearDialogPacket.INSTANCE);
 				}
@@ -71,8 +84,14 @@ public final class Acceso {
 				}
 			} else if (CLAVES_PENDIENTES.containsKey(id) && j.tickCount >= 5) {
 				String clave = CLAVES_PENDIENTES.remove(id);
-				DEL_LAUNCHER.add(id);
-				entrar(j, clave, clave);
+				if (LauncherAccion.ENTRAR.equals(ACCIONES.get(id)) && !Sesion.registrada(j)) {
+					SIN_CUENTA.add(id); // Un nombre mal escrito no debe convertirse en una cuenta nueva.
+					rechazar(j, LauncherRechazo.SIN_CUENTA);
+					ABIERTAS.remove(id); // Si el equipo es lento, la ventana ya está abierta sin la explicación: se abre de nuevo.
+				} else {
+					DEL_LAUNCHER.add(id);
+					entrar(j, clave, clave);
+				}
 			} else if (j.level().dimension() != CalvosCraft.LIMBO) {
 				Bienvenida.alLimbo(j); // A quien entra por primera vez lo dejan en la plaza; también espera arriba.
 				ABIERTAS.remove(id, 0); // Cambiar de mundo cierra la ventana: arriba se abre otra vez.
@@ -82,11 +101,35 @@ public final class Acceso {
 				}
 			} else if (ABIERTAS.get(id) > 0 && ahora - ABIERTAS.get(id) > ESPERA) {
 				boolean registrada = Sesion.registrada(j);
-				if (DEL_LAUNCHER.remove(id) && registrada && ServerPlayNetworking.canSend(j, LauncherClaveIncorrecta.TYPE)) {
-					ServerPlayNetworking.send(j, new LauncherClaveIncorrecta());
+				boolean ocupado = false;
+				if (DEL_LAUNCHER.remove(id) && registrada) {
+					ocupado = LauncherAccion.REGISTRAR.equals(ACCIONES.get(id));
+					if (ocupado) {
+						rechazar(j, LauncherRechazo.OCUPADO);
+					} else {
+						claveIncorrecta(j);
+					}
 				}
-				abrir(j, registrada ? "Contraseña incorrecta. Inténtalo de nuevo." : "No se ha podido crear la cuenta.");
+				abrir(j, ocupado ? OCUPADO : registrada ? "Contraseña incorrecta. Inténtalo de nuevo." : "No se ha podido crear la cuenta.");
 			}
+		}
+	}
+
+	private static void claveIncorrecta(ServerPlayer j) {
+		if (ServerPlayNetworking.canSend(j, LauncherClaveIncorrecta.TYPE)) {
+			ServerPlayNetworking.send(j, new LauncherClaveIncorrecta());
+		}
+	}
+
+	private static void rechazar(ServerPlayer j, String motivo) {
+		if (ServerPlayNetworking.canSend(j, LauncherRechazo.TYPE)) {
+			ServerPlayNetworking.send(j, new LauncherRechazo(motivo));
+		}
+	}
+
+	public static void recibirAccion(ServerPlayer j, String accion) {
+		if (!Sesion.iniciada(j)) {
+			ACCIONES.put(j.getUUID(), accion);
 		}
 	}
 
@@ -171,7 +214,9 @@ public final class Acceso {
 
 	private static void abrir(ServerPlayer j, String error) {
 		ABIERTAS.put(j.getUUID(), 0);
-		Ventanas.entrar(j, Sesion.registrada(j), error);
+		boolean registrada = Sesion.registrada(j);
+		String aviso = OCUPADO.equals(error) ? OCUPADO : !registrada && SIN_CUENTA.contains(j.getUUID()) ? NO_EXISTE : null;
+		Ventanas.entrar(j, registrada, aviso, OCUPADO.equals(error) ? null : error);
 	}
 
 	public static void olvidar(UUID id) {
@@ -179,6 +224,8 @@ public final class Acceso {
 		CLAVES_PENDIENTES.remove(id);
 		DEL_LAUNCHER.remove(id);
 		SKINS_PENDIENTES.remove(id);
+		ACCIONES.remove(id);
+		SIN_CUENTA.remove(id);
 	}
 
 	/** Botones de las ventanas propias. */
