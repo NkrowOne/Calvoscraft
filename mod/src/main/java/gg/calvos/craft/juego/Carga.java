@@ -94,7 +94,7 @@ public final class Carga {
 	/** Lo que ocupa: la cesta, por abajo, y la tela, por arriba. */
 	private static final int CESTA = 3, TELA = 8, BOCA = 9, ALTO = 25;
 	/** Lo que sube a la vista antes de perderse entre las nubes, y cada cuántos tics lo hace. */
-	private static final int SUBIDA = 30, PASO = 2;
+	private static final int SUBIDA = 30, PASO = 4;
 	private static final int PONER = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 	private static final ResourceKey<LootTable> BOTIN = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "globo_carga"));
 	private static final String[] RUMBOS = {"norte", "nordeste", "este", "sudeste", "sur", "sudoeste", "oeste", "noroeste"};
