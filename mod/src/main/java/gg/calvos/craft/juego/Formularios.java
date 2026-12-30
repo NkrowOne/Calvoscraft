@@ -85,6 +85,7 @@ public final class Formularios {
 	private static final int LARGO = 42, LINEAS = 2;
 	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
+	private static final Pattern ICONO = Pattern.compile("[:;]icono=([^;]+)");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
 	private static final Map<Character, String> CLAROS = Map.of('0', "§f", '8', "§7", '1', "§9", '2', "§a", '3', "§b", '4', "§c", '5', "§d", '6', "§e");
@@ -449,7 +450,20 @@ public final class Formularios {
 		return b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.OpenUrl u ? u.uri().toString() : "";
 	}
 
+	/** El dibujo propio, si esa orden lo tiene; si no, el mismo objeto que lleva el botón en Java, y si no, el que mejor le va a la orden. */
 	private static String dibujo(ActionButton b) {
+		String propio = porOrden(b);
+		if (propio != null && (propio.startsWith("ui/calvos/") || propio.startsWith("calvoscraft/"))) {
+			return propio;
+		}
+		// La marca la pone Ventanas: «cc:icono=bell;…».
+		String marca = b.button().label().getStyle().getInsertion();
+		Matcher m = ICONO.matcher(marca != null ? marca : "");
+		String deJava = m.find() ? IMAGENES.get(m.group(1)) : null;
+		return deJava != null ? deJava : propio;
+	}
+
+	private static String porOrden(ActionButton b) {
 		if (b.action().orElse(null) instanceof CustomAll a) {
 			return POR_AVISO.get(a.id().getPath());
 		}

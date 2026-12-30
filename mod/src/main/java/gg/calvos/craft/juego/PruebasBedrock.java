@@ -113,7 +113,7 @@ final class PruebasBedrock {
 		Vec3 ojo = j.getEyePosition(), hacia = ojo.add(j.getViewVector(1).scale(5));
 		HitResult b = j.pick(5, 1, false);
 		double lejos = b.getType() == HitResult.Type.MISS ? 25 : b.getLocation().distanceToSqr(ojo);
-		EntityHitResult e = ProjectileUtil.getEntityHitResult(j, ojo, hacia, j.getBoundingBox().inflate(6), Entity::isPickable, lejos);
+		EntityHitResult e = ProjectileUtil.getEntityHitResult(j, ojo, hacia, j.getBoundingBox().inflate(6), x -> x.isPickable() && x.getType() != net.minecraft.world.entity.EntityTypes.END_CRYSTAL, lejos);
 		if (e != null) {
 			var r = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(j, j.level(), InteractionHand.MAIN_HAND, e.getEntity(), e);
 			return decir(f, "criatura " + e.getEntity().getName().getString() + " " + r);
