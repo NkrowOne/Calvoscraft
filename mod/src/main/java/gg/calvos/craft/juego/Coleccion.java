@@ -101,8 +101,8 @@ final class Coleccion {
 				case GORROS -> List.of(
 					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
 					new Grupo("Estatuas", Monumento.anunciadas().stream().flatMap(m -> Arrays.stream(Premio.values()).filter(p -> p.pieza(m) != null).map(p -> premio(j, m, p))).toList()),
-					new Grupo("Vecinos", Misiones.vecinos().stream().map(v -> regalo(j, v)).toList()),
-					new Grupo("Juegos", List.of(corona(j)))
+					// Tres como mucho: el menú de Java no enseña más pestañas a la vez.
+					new Grupo("Premios", java.util.stream.Stream.concat(Misiones.vecinos().stream().map(v -> regalo(j, v)), java.util.stream.Stream.of(corona(j))).toList())
 				);
 				case AURAS -> List.of(new Grupo("Calvomática", Premios.AURAS.stream().map(a -> aura(j, a)).toList()));
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
