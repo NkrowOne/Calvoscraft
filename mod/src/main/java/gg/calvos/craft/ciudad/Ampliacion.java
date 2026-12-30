@@ -151,11 +151,11 @@ final class Ampliacion {
 		return a;
 	}
 
-	private static boolean dePersona(BlockState b) {
+	static boolean dePersona(BlockState b) {
 		return !b.isAir() && (TAMBIEN.contains(b.getBlock()) || DE_JUGADORES.stream().anyMatch(b::is) || !(b.getBlock() instanceof VegetationBlock) && !BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("minecraft"));
 	}
 
-	private static boolean natural(Block b) {
+	static boolean natural(Block b) {
 		return A_VECES_NATURAL.contains(b) || b.defaultBlockState().is(BlockTags.CONCRETE) || b.defaultBlockState().is(BlockTags.WOOL);
 	}
 
@@ -187,7 +187,7 @@ final class Ampliacion {
 	 * Dónde hay minas abandonadas, pecios o ruinas, que también son cosa del juego; algunas columnas se salen un poco de su caja.
 	 * Se leen una a una porque StructureManager no cuenta las que nacen en zonas a medio generar.
 	 */
-	private static List<BoundingBox> ruinas(ServerLevel nivel, ChunkAccess chunk) {
+	static List<BoundingBox> ruinas(ServerLevel nivel, ChunkAccess chunk) {
 		List<BoundingBox> l = new ArrayList<>();
 		chunk.getAllReferences().forEach((estructura, origenes) -> origenes.forEach((long o) -> {
 			StructureStart e = nivel.getChunk(ChunkPos.getX(o), ChunkPos.getZ(o), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(estructura);
@@ -292,7 +292,7 @@ final class Ampliacion {
 		float apply(float a, float b);
 	}
 
-	private static boolean esTerreno(BlockState b) {
+	static boolean esTerreno(BlockState b) {
 		return b.isSolid() && !b.is(BlockTags.LEAVES) && !b.is(BlockTags.LOGS) && !b.is(BlockTags.SNOW) && !b.is(BlockTags.BAMBOO_BLOCKS)
 			&& !b.is(Blocks.BAMBOO) && !b.is(Blocks.CACTUS) && !b.is(Blocks.MUSHROOM_STEM) && !b.is(Blocks.RED_MUSHROOM_BLOCK) && !b.is(Blocks.BROWN_MUSHROOM_BLOCK)
 			&& !b.is(Blocks.PUMPKIN) && !b.is(Blocks.MELON) && !b.is(Blocks.BEE_NEST);
@@ -413,7 +413,7 @@ final class Ampliacion {
 		return (float) Mth.smoothstep(Mth.clamp(Math.max(porX, porZ), 0.0F, 1.0F));
 	}
 
-	private static int sueloDelDibujo(int x, int z) {
+	static int sueloDelDibujo(int x, int z) {
 		int y = Boceto.yMin();
 		while (y + 1 < Boceto.yFin() && esTerreno(Boceto.en(x, y + 1, z))) {
 			y++;

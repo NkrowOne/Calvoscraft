@@ -62,7 +62,7 @@ public final class Obras {
 	private Obras() {
 	}
 
-	private static Path carpeta(MinecraftServer s) {
+	static Path carpeta(MinecraftServer s) {
 		return s.getWorldPath(LevelResource.ROOT).resolve("calvoscraft");
 	}
 
@@ -139,6 +139,7 @@ public final class Obras {
 	}
 
 	public static void preparar(ServerLevel nivel, boolean mundoNuevo) {
+		Contorno.preparar(nivel, mundoNuevo);
 		if (mundoNuevo) {
 			guardar(nivel);
 			return;
@@ -256,7 +257,7 @@ public final class Obras {
 
 	/** Si queda algo por hacer: hasta entonces el servidor no se detiene, aunque no haya nadie. */
 	public static boolean enMarcha() {
-		return !SIN_VER.isEmpty() || !SIN_COMPARAR.isEmpty() || !PENDIENTES.isEmpty() || repaso && !BARRIOS.isEmpty();
+		return !SIN_VER.isEmpty() || !SIN_COMPARAR.isEmpty() || !PENDIENTES.isEmpty() || repaso && !BARRIOS.isEmpty() || estorbos.isEmpty() && Contorno.enMarcha();
 	}
 
 	/** Pide el terreno que falta, unos pocos chunks a la vez, sin parar el juego mientras se genera. */
@@ -266,7 +267,7 @@ public final class Obras {
 	}
 
 	/** Si esa zona y sus vecinas, hasta esa distancia, ya se pueden leer sin esperar. */
-	private static boolean cargado(ServerLevel nivel, ChunkPos c, int lejos) {
+	static boolean cargado(ServerLevel nivel, ChunkPos c, int lejos) {
 		for (int x = -lejos; x <= lejos; x++) {
 			for (int z = -lejos; z <= lejos; z++) {
 				if (nivel.getChunkSource().getChunkNow(c.x() + x, c.z() + z) == null) {
@@ -278,17 +279,20 @@ public final class Obras {
 	}
 
 	/** Mantiene cargadas, o a punto, las primeras zonas de la lista. */
-	private static void pedir(ServerLevel nivel, Deque<ChunkPos> zonas, int lejos) {
+	static void pedir(ServerLevel nivel, Deque<ChunkPos> zonas, int lejos) {
 		if (nivel.getServer().getTickCount() % CADA_PEDIDO == 0) {
 			zonas.stream().limit(A_LA_VEZ).forEach(c -> nivel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, c, lejos));
 		}
 	}
 
 	public static void tick(ServerLevel nivel) {
+		long fin = System.nanoTime() + (nivel.getServer().getPlayerCount() == 0 ? SIN_GENTE : CON_GENTE);
 		if (SIN_VER.isEmpty() && PENDIENTES.isEmpty() && BARRIOS.isEmpty()) {
+			if (estorbos.isEmpty()) {
+				Contorno.tick(nivel, fin);
+			}
 			return;
 		}
-		long fin = System.nanoTime() + (nivel.getServer().getPlayerCount() == 0 ? SIN_GENTE : CON_GENTE);
 		if (!SIN_VER.isEmpty()) {
 			generar(nivel);
 			if (SIN_VER.isEmpty()) {
