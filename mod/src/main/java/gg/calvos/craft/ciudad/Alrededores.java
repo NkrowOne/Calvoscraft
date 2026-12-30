@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * El campo que se ve al salir de la ciudad: el camino que une las puertas, las arboledas, las lagunas, las praderas y las rocas.
@@ -108,6 +109,12 @@ final class Alrededores {
 		return !b.isAir() && !b.is(Blocks.GRASS_BLOCK) && !b.is(Blocks.DIRT) && !b.is(Blocks.PODZOL) && !ORILLAS.contains(b.getBlock()) && !ROCAS.contains(b.getBlock()) && b.getFluidState().isEmpty();
 	}
 
+	/** Donde sigue la nieve que hubiera: ni en el camino, ni en las lagunas, ni bajo las rocas. */
+	private boolean nieve(int x, int z) {
+		BlockState b = Boceto.en(x, Plano.SUELO, z);
+		return this.campo.nevado[this.campo.columna(x, z)] && (b.is(Blocks.GRASS_BLOCK) || b.is(Blocks.DIRT) || b.is(Blocks.PODZOL));
+	}
+
 	/** Quita lo que crecía donde ahora va el dibujo: los árboles que tenían ahí el pie, con toda su copa, y las plantas. */
 	void limpiar() {
 		Contorno c = this.campo;
@@ -149,7 +156,7 @@ final class Alrededores {
 		}
 		c.recorrer((x, y, z, b) -> {
 			if (b == Contorno.HOJAS && c.libre(x, z) && (Boceto.cubre(x, z) || Boceto.cubre(x - COPA, z) || Boceto.cubre(x + COPA, z) || Boceto.cubre(x, z - COPA) || Boceto.cubre(x, z + COPA)) && vivas.ver(x, y, z)
-				|| b == Contorno.PLANTA && this.dibujada(x, z)) {
+				|| b == Contorno.PLANTA && this.dibujada(x, z) && !this.nieve(x, z)) {
 				c.poner(x, y, z, Contorno.NADA);
 			}
 		});
@@ -282,6 +289,11 @@ final class Alrededores {
 				c.poner(x, y, z, cima);
 			}
 			byte pisa = c.queda(x, y, z);
+			boolean nieve = this.nieve(x, z);
+			if (nieve && pisa == Contorno.HIERBA && c.queda(x, y + 1, z) == Contorno.AIRE) {
+				c.poner(x, y, z, Blocks.GRASS_BLOCK.defaultBlockState().setValue(BlockStateProperties.SNOWY, true));
+				c.poner(x, y + 1, z, Blocks.SNOW.defaultBlockState());
+			}
 			boolean fertil = pisa == Contorno.HIERBA || cima.is(Blocks.PODZOL) || cima.is(Blocks.MOSS_BLOCK) || cima.is(Blocks.SAND);
 			for (int k = 1; k <= ENSERES; k++) {
 				BlockState b = Boceto.en(x, cota + k, z);
@@ -289,16 +301,21 @@ final class Alrededores {
 					continue;
 				}
 				boolean planta = b.getBlock() instanceof VegetationBlock || b.is(Blocks.SUGAR_CANE);
-				if (planta && (!fertil || this.seco[i])) {
+				if (planta && (!fertil || nieve || this.seco[i])) {
 					break;
 				}
 				c.poner(x, y + k, z, b);
 			}
 		});
 		int[] pies = numeros(this.datos.getAsJsonArray("arboles"));
+		List<Muestra> abetos = this.muestras.stream().filter(m -> m.clase.equals("abeto")).toList();
 		for (int n = 0; n < pies.length; n += 4) {
 			if (this.dibujada(pies[n], pies[n + 1])) {
-				this.plantar(pies[n], this.suelo[c.columna(pies[n], pies[n + 1])], pies[n + 1], this.muestras.get(pies[n + 2]), pies[n + 3]);
+				Muestra m = this.muestras.get(pies[n + 2]);
+				if (c.nevado[c.columna(pies[n], pies[n + 1])] && !m.clase.equals("abeto")) {
+					m = abetos.get(n / 4 % abetos.size());
+				}
+				this.plantar(pies[n], this.suelo[c.columna(pies[n], pies[n + 1])], pies[n + 1], m, pies[n + 3]);
 			}
 		}
 	}
@@ -356,7 +373,7 @@ final class Alrededores {
 				if (Contorno.azar(cx, 0, cz, 34) > cuantos || !this.crece(x, y, z) || this.cerca(tronco, x, z, 4)) {
 					continue;
 				}
-				String[] clases = y > ALTURA_DE_ABETOS + 8 * Contorno.azar(cx, 0, cz, 35) ? BOSQUES[2] : BOSQUES[(int) (Contorno.azar(Math.floorDiv(x, 46), 0, Math.floorDiv(z, 46), 36) * BOSQUES.length)];
+				String[] clases = c.nevado[c.columna(x, z)] || y > ALTURA_DE_ABETOS + 8 * Contorno.azar(cx, 0, cz, 35) ? BOSQUES[2] : BOSQUES[(int) (Contorno.azar(Math.floorDiv(x, 46), 0, Math.floorDiv(z, 46), 36) * BOSQUES.length)];
 				String clase = clases[(int) (Contorno.azar(cx, 0, cz, 37) * clases.length)];
 				List<Muestra> l = this.muestras.stream().filter(m -> m.clase.equals(clase) && (bosque > 0.48F ? m.alto < 11 || clase.equals("abeto") : true)).toList();
 				this.plantar(x, y, z, l.get((int) (Contorno.azar(cx, 0, cz, 38) * l.size())), (int) (Contorno.azar(cx, 0, cz, 39) * 4));

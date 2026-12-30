@@ -97,6 +97,8 @@ final class Contorno {
 	private final Int2ObjectMap<BlockState>[] obras;
 	private final boolean mundoNuevo;
 	final boolean[] ajeno;
+	/** Las columnas nevadas. */
+	final boolean[] nevado;
 	/** Los caminos que salían por las cuatro puertas de siempre y, después, todo lo que ya tiene su propio suelo. */
 	final boolean[] camino;
 	/** Donde había un lago colgado, con sus orillas. */
@@ -120,6 +122,7 @@ final class Contorno {
 		this.habra = new byte[this.hay.length][];
 		this.obras = new Int2ObjectMap[this.hay.length];
 		this.ajeno = new boolean[this.ancho * this.largo];
+		this.nevado = new boolean[this.ancho * this.largo];
 		this.camino = new boolean[this.ajeno.length];
 		this.hoyo = new boolean[this.ajeno.length];
 	}
@@ -337,6 +340,7 @@ final class Contorno {
 					byte v = this.clase(estado);
 					b[k * ALTO + yy - BAJO] = v;
 					int x = c.getMinBlockX() + (k >> 4), z = c.getMinBlockZ() + (k & 15);
+					this.nevado[this.columna(x, z)] |= estado.is(BlockTags.SNOW);
 					if (v == AJENA && !Plano.enCiudad(x, z) && !this.camino[this.columna(x, z)]) {
 						ruinas = ruinas == null ? Ampliacion.ruinas(nivel, chunk) : ruinas;
 						BlockPos p = new BlockPos(x, yy, z);
