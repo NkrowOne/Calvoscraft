@@ -335,7 +335,8 @@ public final class Comandos {
 			return;
 		}
 		ir(j, p);
-		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : Inmobiliaria.precio(p) > 0 ? "&fEsta parcela está en venta. Haz clic en la placa de su entrada" : "&fEsta parcela ya tiene dueño"), true);
+		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : Inmobiliaria.precio(p) > 0 ? "&fEsta parcela está en venta. Haz clic en la placa de su entrada"
+			: (Concurso.laureadas().contains(p.id()) ? "&6Obra de la semana&f, de &e" : "&fEstás en la parcela de &e") + Parcelas.nombre(Parcelas.titulo(p.id()).dueno)), true);
 	}
 
 	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */
