@@ -60,7 +60,7 @@ public final class Caza {
 	/** Lo que las separa, como mínimo. */
 	private static final int SEPARADAS = 250;
 	/** Lo que tiene que haber despejado a su alrededor, y hasta dónde se cuentan los árboles. */
-	private static final int CLARO = 6, BOSQUE = 26;
+	private static final int CLARO = 6, BOSQUE = 22;
 
 	/** Se guarda con lo demás, en datos.json. */
 	static final class Estado {
@@ -256,7 +256,7 @@ public final class Caza {
 		}
 		ChunkPos c = azar(nivel, intentos < INTENTOS / 2 ? nivel.getRandom().nextInt(3) : cual); // En su tercio puede haber solo mar.
 		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, c, 2).whenCompleteAsync((r, error) -> {
-			BlockPos p = error == null ? claro(nivel, c, x, intentos < INTENTOS / 3) : null;
+			BlockPos p = error == null ? claro(nivel, c, x, 2 - intentos * 3 / (INTENTOS + 1)) : null;
 			if (p == null || estado().guaridas.keySet().stream().anyMatch(k -> guarida(Especie.valueOf(k.toUpperCase(Locale.ROOT))).closerThan(p, SEPARADAS))) {
 				buscar(nivel, cual, intentos - 1);
 			} else {
@@ -277,8 +277,8 @@ public final class Caza {
 		}
 	}
 
-	/** Un claro seco donde nadie ha construido; para el jabalí, con árboles cerca contra los que chocar. @param vale si ya se conforma con cualquier bosque */
-	private static BlockPos claro(ServerLevel nivel, ChunkPos c, Especie especie, boolean vale) {
+	/** Un claro seco donde nadie ha construido; para el jabalí, con árboles cerca contra los que chocar. @param manga cuánto se conforma, de 0 a 2 */
+	private static BlockPos claro(ServerLevel nivel, ChunkPos c, Especie especie, int manga) {
 		for (int x = -2; x <= 2; x++) {
 			for (int z = -2; z <= 2; z++) {
 				var chunk = nivel.getChunk(c.x() + x, c.z() + z);
@@ -288,10 +288,10 @@ public final class Caza {
 			}
 		}
 		Vec3 globo = Carga.donde();
-		for (int i = 0; i < 16; i++) {
-			int x = c.getMinBlockX() + (i % 4) * 4 + 2, z = c.getMinBlockZ() + (i / 4) * 4 + 2;
+		for (int i = 0; i < 64; i++) { // Sin salirse, contando los árboles, de los cinco por cinco trozos cargados.
+			int x = c.getMinBlockX() + (i % 8) * 4 - 6, z = c.getMinBlockZ() + (i / 8) * 4 - 6;
 			BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-			if (p.getY() < nivel.getSeaLevel() || globo != null && globo.distanceToSqr(Vec3.atCenterOf(p)) < 90 * 90 || !llano(nivel, p)) {
+			if (p.getY() < nivel.getSeaLevel() || globo != null && globo.distanceToSqr(Vec3.atCenterOf(p)) < 90 * 90 || !llano(nivel, p, CLARO - manga, 2 + manga / 2)) {
 				continue;
 			}
 			int arboles = 0, agua = 0, n = 0;
@@ -304,19 +304,19 @@ public final class Caza {
 				}
 			}
 			double bosque = arboles / (double) n;
-			if (agua < n * 0.15 && (vale || (especie == Especie.JABALI ? bosque > 0.04 && bosque < 0.35 : bosque < 0.2))) {
+			if (agua < n * (0.15 + manga * 0.12) && (manga == 2 || (especie == Especie.JABALI ? bosque > 0.04 && bosque < 0.35 : bosque < 0.2 + manga * 0.15))) {
 				return p;
 			}
 		}
 		return null;
 	}
 
-	private static boolean llano(ServerLevel nivel, BlockPos p) {
-		for (int x = -CLARO; x <= CLARO; x += 2) {
-			for (int z = -CLARO; z <= CLARO; z += 2) {
+	private static boolean llano(ServerLevel nivel, BlockPos p, int radio, int desnivel) {
+		for (int x = -radio; x <= radio; x += 2) {
+			for (int z = -radio; z <= radio; z += 2) {
 				BlockPos b = nivel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, p.offset(x, 0, z));
 				BlockState suelo = nivel.getBlockState(b.below());
-				if (Math.abs(b.getY() - p.getY()) > 2 || !suelo.getFluidState().isEmpty() || !suelo.isFaceSturdy(nivel, b.below(), Direction.UP)) {
+				if (Math.abs(b.getY() - p.getY()) > desnivel || !suelo.getFluidState().isEmpty() || !suelo.isFaceSturdy(nivel, b.below(), Direction.UP)) {
 					return false;
 				}
 			}
