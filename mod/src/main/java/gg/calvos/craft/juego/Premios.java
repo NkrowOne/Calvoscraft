@@ -46,8 +46,8 @@ public final class Premios {
 	public record Aura(String clave, String nombre, Rareza rareza, ParticleOptions particula) {
 	}
 
-	/** Un objeto, un aura o monedas; {@code icono} es lo que se enseña al abrir la cápsula. */
-	public record Premio(Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas) {
+	/** Un objeto, un aura, monedas o tiradas gratis; {@code icono} es lo que se enseña al abrir la cápsula. */
+	public record Premio(Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas, int fichas) {
 	}
 
 	public static final List<Aura> AURAS = List.of(
@@ -65,7 +65,7 @@ public final class Premios {
 	}
 
 	private static Premio objeto(Rareza r, String nombre, Item item, int cuantos, String... lineas) {
-		return new Premio(r, nombre, () -> vestir(new ItemStack(item, cuantos), r, nombre, lineas), null, 0);
+		return new Premio(r, nombre, () -> vestir(new ItemStack(item, cuantos), r, nombre, lineas), null, 0, 0);
 	}
 
 	private static ItemStack vestir(ItemStack i, Rareza r, String nombre, String... lineas) {
@@ -87,7 +87,7 @@ public final class Premios {
 			i.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setSwappable(true).build());
 			i.set(DataComponents.MAX_STACK_SIZE, 1);
 			return i;
-		}, null, 0);
+		}, null, 0, 0);
 	}
 
 	private static List<Premio> lista() {
@@ -98,7 +98,7 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Farolillos de feria", Items.LANTERN, 16, "Iluminan toda una parcela."),
 			objeto(Rareza.PELUSILLA, "Cohetes de feria", Items.FIREWORK_ROCKET, 16, "Para las grandes ocasiones."),
 			objeto(Rareza.PELUSILLA, "Cristal de escaparate", Items.GLASS, 48, "Ideal para una casa de diseño."),
-			new Premio(Rareza.PELUSILLA, "Calderilla: 60 monedas", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Calderilla"), null, 60),
+			new Premio(Rareza.PELUSILLA, "Calderilla: 60 monedas", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Calderilla"), null, 60, 0),
 			gorro(Rareza.MECHON, "ducha", "Gorro de ducha", "Por si vuelve a crecer."),
 			gorro(Rareza.MECHON, "pato", "Patito de cabecera", "Recuerdo de la infancia."),
 			gorro(Rareza.MECHON, "peine", "Peine clavado", "Un intento con más valor que éxito."),
@@ -114,10 +114,11 @@ public final class Premios {
 			gorro(Rareza.CALVA, "corona", "Corona del Rey Calvo", "Pesa más que una melena."),
 			gorro(Rareza.CALVA, "halo", "Halo de San Calvo", "Patrón de las cabezas pulidas."),
 			objeto(Rareza.CALVA, "Lingote de calva pura", Items.NETHERITE_INGOT, 1, "Pulido a mano."),
-			new Premio(Rareza.CALVA, "El bote: 1000 monedas", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000)
+			new Premio(Rareza.CALVA, "El bote: 1000 monedas", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000, 0),
+			new Premio(Rareza.PELUSILLA, "Tirada gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tirada gratis"), "premio_tirada"), null, 0, 1)
 		));
 		for (Aura a : AURAS) {
-			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0));
+			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0, 0));
 		}
 		return List.copyOf(l);
 	}

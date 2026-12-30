@@ -598,7 +598,7 @@
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
- "respuesta": "Recoge mi regalo cada día en la plaza: varios días seguidos traen tiradas gratis. También las dan algunos eventos."},
+ "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También puede tocarte en la propia Calvomática, y las dan algunos eventos."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
