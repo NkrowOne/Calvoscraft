@@ -10,6 +10,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Noria;
@@ -118,7 +119,11 @@ public final class Comandos {
 				.then(literal("parada").requires(f -> f.getEntity() == null)
 					.then(argument("segundos", IntegerArgumentType.integer(0, 600)).executes(c -> reiniciar(c.getSource(), IntegerArgumentType.getInteger(c, "segundos"), true))))
 		);
-		d.register(literal("tumba").executes(c -> con(c, (j, x) -> Viajes.tumba(j))));
+		d.register(literal("tumba").executes(c -> con(c, (j, x) -> MuertesSeguidas.ver(j))));
+		d.register(
+			literal("novedades").executes(c -> con(c, (j, x) -> Novedades.abrir(j, 1)))
+				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))
+		);
 		d.register(literal("globo").executes(c -> con(c, (j, x) -> Carga.guiar(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
 		d.register(
@@ -155,7 +160,8 @@ public final class Comandos {
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
-			.then(literal("coleccion").executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j))));
+			.then(literal("coleccion").executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j))))
+			.then(literal("trofeos").executes(c -> con(c, (j, x) -> MenuColeccion.trofeos(j, null))));
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
 			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))));
 		}
@@ -169,6 +175,8 @@ public final class Comandos {
 					}
 				})))
 		);
+		// Con teclado está la F: solo le hace falta, y solo le sale, a quien juega en Bedrock.
+		d.register(literal("mano").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Luz.cambiarDeMano(j))));
 		d.register(
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))
@@ -267,6 +275,7 @@ public final class Comandos {
 		}
 		Juegos.comandos(d);
 		Concurso.comandos(d);
+		Caza.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}
@@ -335,7 +344,8 @@ public final class Comandos {
 			return;
 		}
 		ir(j, p);
-		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : Inmobiliaria.precio(p) > 0 ? "&fEsta parcela está en venta. Haz clic en la placa de su entrada" : "&fEsta parcela ya tiene dueño"), true);
+		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : Inmobiliaria.precio(p) > 0 ? "&fEsta parcela está en venta. Haz clic en la placa de su entrada"
+			: (Concurso.laureadas().contains(p.id()) ? "&6Obra de la semana&f, de &e" : "&fEstás en la parcela de &e") + Parcelas.nombre(Parcelas.titulo(p.id()).dueno)), true);
 	}
 
 	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */
@@ -399,7 +409,7 @@ public final class Comandos {
 			return;
 		}
 		if (!Parcelas.pagar(j.getUUID(), n, null)) {
-			j.sendSystemMessage(Texto.aviso("&cNo tienes monedas suficientes."));
+			j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (n - Parcelas.cuenta(j.getUUID()).monedas) + " monedas&c."));
 			return;
 		}
 		Parcelas.apuntarEnvio(j.getUUID(), id, n);
@@ -468,7 +478,9 @@ public final class Comandos {
 		String nombre = StringArgumentType.getString(c, "jugador");
 		UUID id = Parcelas.buscar(nombre);
 		if (id == null) {
-			j.sendSystemMessage(Texto.aviso("&cNo se encuentra a &f" + nombre + "&c. Debe haber entrado al menos una vez."));
+			boolean parcela = nombre.matches("\\d+");
+			j.sendSystemMessage(parcela ? Texto.aviso("&cNo existe la parcela " + nombre + ". ").append(Texto.boton("&e[Ver mis parcelas]", "/parcela lista", "&7Abre la lista de tus parcelas"))
+				: Texto.aviso("&cNadie con el nombre &e" + nombre + "&c ha entrado en el servidor. Revisa cómo se escribe."));
 		}
 		return id;
 	}
@@ -488,7 +500,7 @@ public final class Comandos {
 
 	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
 		if (Parcelas.de(j.getUUID()).isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&cPrimero consigue una parcela con &e/parcela"));
+			j.sendSystemMessage(Texto.aviso("&cPrimero necesitas una parcela. ").append(Texto.boton("&e[Conseguir una]", "/parcela", "&7La primera es gratis")));
 			return;
 		}
 		UUID id = pedido(j, c);
@@ -513,7 +525,7 @@ public final class Comandos {
 
 	private static void dejar(ServerPlayer j, Plano.Parcela p, boolean seguro) {
 		if (!Parcelas.de(j.getUUID()).contains(p)) {
-			j.sendSystemMessage(Texto.aviso("&cEsa parcela no es tuya."));
+			j.sendSystemMessage(Texto.aviso("&cEsa parcela no es tuya. ").append(Texto.boton("&e[Ver mis parcelas]", "/parcela lista", "&7Abre la lista de tus parcelas")));
 			return;
 		}
 		if (!seguro) {

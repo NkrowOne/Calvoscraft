@@ -166,14 +166,14 @@ public final class MenuIvy {
 				} else if (p.icono.is(Items.NAME_TAG)) {
 					con(icono, "premio_tirada");
 				}
-				this.getContainer().setItem(22 + 2 * i - piezas.size() + 1, icono);
+				this.getContainer().setItem(22 + 2 * i - piezas.size() + 1, this.callado(icono));
 			}
 			if (!this.dibujado) {
 				this.getContainer().setItem(4, icono(Items.CHEST, (this.recibo.extra() ? "&6&l" : "&f&l") + this.recibo.titulo()));
 				this.getContainer().setItem(39, icono(Items.CLOCK, "&a" + this.recibo.pie()));
 				this.getContainer().setItem(41, icono(Items.GOLD_BLOCK, "&fTienes &e" + Texto.numero(Parcelas.cuenta(this.jugador.getUUID()).monedas) + " monedas"));
 			}
-			this.boton(46, 7, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.irse(MenuIvy::abrir), 26, 109, 126, 14);
+			this.boton(46, 7, 1, this.callado(icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar")), x -> this.irse(MenuIvy::abrir), 26, 109, 126, 14);
 		}
 
 		private void hacer(Function<ServerPlayer, String> accion) {
@@ -191,7 +191,7 @@ public final class MenuIvy {
 			this.semana();
 			boolean pendiente = Economia.pendiente(quien);
 			if (pendiente) {
-				this.boton(19, 7, 1, icono(Items.CHEST, "&6&lRecoger el regalo de hoy"), x -> this.regalo(), 26, 55, 126, 14);
+				this.boton(19, 7, 1, this.callado(icono(Items.CHEST, "&6&lRecoger el regalo de hoy")), x -> this.regalo(), 26, 55, 126, 14);
 			}
 			Encargos.Encargo e = Encargos.hoy();
 			boolean cobrado = Encargos.cobrado(quien);
@@ -236,7 +236,7 @@ public final class MenuIvy {
 				int luego = hay ? dia : dia + 1;
 				this.getContainer().setItem(10, icono(
 					Items.CHEST, "&eRegalo diario: día " + dia, s.toString().strip(),
-					"&7" + (hay ? "Hoy: " : "Mañana: ") + String.join("&7, ", premios(Economia.regalo(luego, Economia.hoy() + luego - dia)))
+					"&7" + (hay ? "Hoy: " : "Mañana: ") + String.join("&7, ", premios(Economia.regalo(this.jugador.getUUID(), luego, Economia.hoy() + luego - dia)))
 				));
 				return;
 			}
@@ -247,7 +247,7 @@ public final class MenuIvy {
 				long fecha = Economia.hoy() + d - dia;
 				ItemStack caja = icono(
 					hecho ? Items.STAINED_GLASS_PANE.pick(DyeColor.LIME) : hoy ? Items.CHEST : i == 6 ? Items.DIAMOND : Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY),
-					(hecho ? "&a✔ Día " : hoy ? "&6&lHoy, día " : "&fDía ") + d + (Monumento.fiesta(fecha) ? " · regalo doble" : ""), premios(Economia.regalo(d, fecha))
+					(hecho ? "&a✔ Día " : hoy ? "&6&lHoy, día " : "&fDía ") + d + (Monumento.fiesta(fecha) ? " · regalo doble" : ""), premios(Economia.regalo(this.jugador.getUUID(), d, fecha))
 				);
 				this.getContainer().setItem(10 + i, this.dibujado ? con(caja, hecho ? "dia_hecho" : hoy ? "dia_hoy" : i == 6 ? "dia_gordo" : "dia_luego") : caja);
 				if (hoy) {

@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -570,9 +571,9 @@ public final class Obra {
 		}
 	}
 
-	/** Al aparecer algo en una parcela. @return si se le deja */
+	/** Al aparecer algo en una parcela. Las piezas de la ciudad que ven los de Bedrock son, por dentro, cristales del End. @return si se le deja */
 	public static boolean nace(ServerLevel nivel, Entity e) {
-		if (e instanceof Player || e instanceof Display || e instanceof LightningBolt || nivel.dimension() != Level.OVERWORLD || montura || creada(e)) {
+		if (e instanceof Player || e instanceof Display || e instanceof FigurasBedrock.Ancla || e instanceof LightningBolt || nivel.dimension() != Level.OVERWORLD || montura || creada(e)) {
 			return true;
 		}
 		if (visita && e instanceof Mob && Plano.enCiudad(e.getBlockX(), e.getBlockZ())) {

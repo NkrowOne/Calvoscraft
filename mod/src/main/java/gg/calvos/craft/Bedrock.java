@@ -128,7 +128,8 @@ public final class Bedrock {
 			Component comando = Component.literal(orden).withStyle(ChatFormatting.YELLOW);
 			return que.equals(orden) ? comando : Component.empty().append(Component.literal(que + ": ").withStyle(ChatFormatting.WHITE)).append(comando);
 		}
-		MutableComponent m = dentro(c, x -> escrito(x, entero)).setStyle(c.getStyle());
+		// La negrita de Bedrock es la misma letra dibujada dos veces: a este tamaño sale borrosa.
+		MutableComponent m = dentro(c, x -> escrito(x, entero)).setStyle(c.getStyle().withBold(null));
 		c.getSiblings().forEach(h -> m.append(escrito(h, entero)));
 		return m;
 	}

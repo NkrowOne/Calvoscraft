@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import java.text.Normalizer;
 import java.util.HashMap;
@@ -40,12 +41,12 @@ public final class Ordenes {
 
 	static {
 		for (String nombre : new String[] {
-			"ayuda", "ivy", "discord",
+			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso",
+			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
-			"contraseña", "vincular", "sentarse", "recetas", "gestos"
+			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
@@ -86,6 +87,7 @@ public final class Ordenes {
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");
 		costumbre("globo", "carga", "globodecarga", "airdrop", "suministros");
 		costumbre("concurso", "concursos", "obras", "votar", "obra", "contest");
+		costumbre("caza", "cazar", "nochedecaza", "criaturas", "monstruos", "hunt");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");
@@ -97,10 +99,12 @@ public final class Ordenes {
 		costumbre("vincular separar", "desvincular", "unlink", "unlinkaccount");
 		costumbre("sentarse", "sentar", "silla");
 		costumbre("recetas", "receta", "recipes", "crafteo", "crafteos");
+		costumbre("mano", "offhand", "otramano", "segundamano", "manosecundaria", "cambiarmano");
 		costumbre("gestos", "gesto", "emote", "emotes", "bailar", "baile", "bailes", "animaciones");
 		costumbre("musica", "cancion", "canciones", "disco", "discos", "music");
 		costumbre("muebles", "mueble", "decoracion");
 		costumbre("ivy", "pregunta", "preguntar", "duda");
+		costumbre("novedades", "novedad", "cambios", "actualizacion", "actualizaciones", "version", "changelog", "news");
 		costumbre("ayuda", "comandos", "commands");
 	}
 
@@ -160,10 +164,10 @@ public final class Ordenes {
 			return false;
 		}
 		String parecido = parecido(raiz, VISIBLES.keySet());
-		MutableComponent aviso = parecido == null
-			? Texto.aviso("&cEse comando no existe o no está disponible. Consulta &e/ayuda &fo ")
-			: Texto.aviso("&cEse comando no existe o no está disponible. ¿Buscabas ").append(Texto.sugerir("&e[/" + parecido + "]", "/" + parecido, "&7Haz clic para escribirlo")).append(Texto.de("&f? Si no, "));
-		j.sendSystemMessage(aviso.append(Texto.propio("&d[pregunta a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta")));
+		MutableComponent aviso = Texto.aviso("&cEl comando «/" + Escritura.limpio(raiz) + "» no está disponible. ");
+		j.sendSystemMessage(parecido == null
+			? aviso.append(Texto.boton("&e[Ver los comandos]", "/ayuda", "&7Abre la ayuda")).append(Bedrock.es(j) ? " · " : " ").append(Texto.propio("&d[Preguntar a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta"))
+			: aviso.append(Texto.de("&f¿Querías escribir ")).append(Texto.sugerir("&e[/" + parecido + "]", "/" + parecido, "&7Haz clic para escribirlo")).append(Texto.de("&f?")));
 		return true;
 	}
 
@@ -186,12 +190,17 @@ public final class Ordenes {
 		for (int i = 0; i <= b.length(); i++) {
 			antes[i] = i;
 		}
+		int[] anterior = antes;
 		for (int i = 1; i <= a.length(); i++) {
 			int[] ahora = new int[b.length() + 1];
 			ahora[0] = i;
 			for (int k = 1; k <= b.length(); k++) {
 				ahora[k] = Math.min(Math.min(ahora[k - 1], antes[k]) + 1, antes[k - 1] + (a.charAt(i - 1) == b.charAt(k - 1) ? 0 : 1));
+				if (i > 1 && k > 1 && a.charAt(i - 1) == b.charAt(k - 2) && a.charAt(i - 2) == b.charAt(k - 1)) {
+					ahora[k] = Math.min(ahora[k], anterior[k - 2] + 1); // Dos letras cambiadas de sitio son un solo fallo.
+				}
 			}
+			anterior = antes;
 			antes = ahora;
 		}
 		return antes[b.length()];

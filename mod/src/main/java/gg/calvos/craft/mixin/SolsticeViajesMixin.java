@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Peticiones;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,6 +50,8 @@ abstract class SolsticeViajesMixin {
 	)
 	private ServerPlayer calvoscraft$contestada(ServerPlayer quien, @Local(argsOnly = true) ServerPlayer j) {
 		Peticiones.viajeContestado(j, quien);
-		return quien;
+		// Si quien la envió ha reaparecido o ha vuelto a entrar, viaja con su personaje de ahora.
+		ServerPlayer ahora = CalvosCraft.servidor().getPlayerList().getPlayer(quien.getUUID());
+		return ahora == null ? quien : ahora;
 	}
 }

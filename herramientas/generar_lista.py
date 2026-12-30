@@ -12,7 +12,7 @@ from generar_menu_coleccion import i_coleccion, i_llama, i_ojo
 from generar_menu_ivy import BLANCO, RAIZ, RES, Lienzo
 
 #: Letra y tamaños que usa la lista, y a cuántos píxeles de pantalla equivale cada unidad. Una letra dibujada a su tamaño exacto no se emborrona.
-TAMANOS = {"fina": (10,), "gruesa": (10, 13, 26)}
+TAMANOS = {"fina": (10,), "gruesa": (8, 10, 13, 26)}
 ESCALAS = (1, 1.5, 2, 2.5, 3, 3.5, 4)
 
 

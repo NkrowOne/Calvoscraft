@@ -75,6 +75,8 @@ Las tiras llevan la clase `tira` y se mueven en `estilo.css` con `object-positio
 
 Son montajes con la ciudad, los vecinos y el launcher reales. Si cambia el aspecto del launcher, hay que repetir `pantalla-`, `paso-`, `compartir` y las de la guía en las que aparece: `ayuda-launcher`, `ayuda-launcher-dentro`, `ayuda-skins`, `ayuda-extras`, `ayuda-paisajes` y `ayuda-ajustes`.
 
+`launcher.mp4` y `launcher-movil.mp4` son la demostración del launcher de la portada: un solo vídeo que recorre las funciones de la lista. En `index.html`, `data-desde` dice en qué segundo empieza cada una. Quien reduce el movimiento o ahorra datos ve las fotos de `data-foto`.
+
 Estas otras se dibujan sin abrir Minecraft. Si cambian la ciudad o los gorros, vuelve a lanzar su programa:
 
 - `portada/crear_portada.py`: el mapa de la ciudad (`plano`), la Calvomática, las parcelas, la puerta y el globo. La luz y la niebla se ajustan en `LUCES`, en `portada/cine.py`. Con `--prueba` salen pequeñas y en menos de un minuto.

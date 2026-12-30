@@ -45,8 +45,8 @@ public final class Seguimiento {
 	static final int IVY = 0, PARCELA = 1, BAUL = 2, MERCADO = 3, SALVAJE = 4;
 	private static final int PASOS = 5;
 	static final int ESTRENO = 1 << PASOS;
-	/** Lo que se busca con {@code /globo}, que no es un vecino. */
-	static final String GLOBO = "globo";
+	/** Lo que se busca con {@code /globo} y con {@code /caza}, que no son vecinos. */
+	static final String GLOBO = "globo", CAZA = "caza";
 
 	/** @param sitio adónde hay que ir, o null; @param marca si conviene señalar el lugar con destellos */
 	private record Meta(String clave, String texto, Vec3 sitio, float lleno, BossEvent.BossBarColor color, boolean marca) {
@@ -75,17 +75,22 @@ public final class Seguimiento {
 		return CalvosCraft.servidor().getTickCount();
 	}
 
+	/** Lo que busca está fuera de la ciudad. */
+	private static boolean fuera(Linea l) {
+		return GLOBO.equals(l.busca) || CAZA.equals(l.busca);
+	}
+
 	/** Algo ha cambiado: se enseña un rato, y deja de señalar a quien se buscara. */
 	static void avisar(ServerPlayer j) {
 		Linea l = linea(j);
 		l.hasta = ahora() + RATO;
-		l.busca = l.puesto || GLOBO.equals(l.busca) ? l.busca : null;
+		l.busca = l.puesto || fuera(l) ? l.busca : null;
 	}
 
 	static void buscar(ServerPlayer j, String vecino) {
 		Linea l = linea(j);
 		l.busca = vecino;
-		l.buscaHasta = GLOBO.equals(vecino) ? Integer.MAX_VALUE : ahora() + BUSCAR;
+		l.buscaHasta = fuera(l) ? Integer.MAX_VALUE : ahora() + BUSCAR;
 		l.puesto = l.llegado = false;
 	}
 
@@ -181,10 +186,21 @@ public final class Seguimiento {
 		UUID id = j.getUUID();
 		if (GLOBO.equals(l.busca)) {
 			Vec3 sitio = Carga.donde();
-			if (sitio != null && (j.level().dimension() != Level.OVERWORLD || sitio.distanceToSqr(j.position()) > 100)) {
+			if (Carga.queda() && (j.level().dimension() != Level.OVERWORLD || sitio.distanceToSqr(j.position()) > 100)) {
 				return new Meta(GLOBO, "&fGlobo de carga", j.level().dimension() == Level.OVERWORLD ? sitio : null, 1, BossEvent.BossBarColor.YELLOW, false);
 			}
 			l.busca = null;
+		}
+		if (CAZA.equals(l.busca)) {
+			Caza.Rastro r = Caza.rastro(j);
+			boolean aqui = j.level().dimension() == Level.OVERWORLD;
+			// De cerca ya se ve la barra de la criatura.
+			if (r != null && (!aqui || r.sitio().distanceToSqr(j.position()) > 40 * 40)) {
+				return new Meta(CAZA, "&f" + r.especie().nombre, aqui ? r.sitio() : null, 1, BossEvent.BossBarColor.RED, false);
+			}
+			if (r == null) {
+				l.busca = null;
+			}
 		}
 		if (l.puesto) {
 			Vec3 sitio = Lugares.quien(l.busca);
@@ -343,7 +359,7 @@ public final class Seguimiento {
 			l.clave = m.clave;
 			l.hasta = t + RATO;
 		}
-		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || GLOBO.equals(l.busca));
+		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || fuera(l));
 		boolean buscando = l.busca != null && (!l.puesto || Proteccion.ciudad(j));
 		if (m == null || modo == NUNCA && !buscando || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
 			ocultar(l);

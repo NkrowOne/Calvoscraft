@@ -154,7 +154,7 @@ public final class MenuMusica {
 	static void eliminar(ServerPlayer j, String cual, boolean seguro) {
 		AudioFileMetadata m = Musica.de(j.getUUID()).stream().filter(x -> x.getAudioId().toString().equals(cual)).findFirst().orElse(null);
 		if (m == null) {
-			j.sendSystemMessage(Texto.aviso("&cEsa canción ya no está disponible."));
+			j.sendSystemMessage(Texto.aviso("&cEsa canción ya no está disponible. ").append(Texto.boton("&e[Elegir otra]", "/musica", "&7Abre la música")));
 			return;
 		}
 		String que = Musica.nombre(m);
@@ -182,7 +182,7 @@ public final class MenuMusica {
 		}
 		AudioFileMetadata m = AudioPlayerApi.instance().getAudioFileMetadata(id).orElse(null);
 		if (m == null || !Musica.esDelServidor(id) && !Musica.esDe(m, j.getUUID()) && !Administracion.puede(j)) {
-			j.sendSystemMessage(Texto.aviso("&cEsa canción ya no está disponible."));
+			j.sendSystemMessage(Texto.aviso("&cEsa canción ya no está disponible. ").append(Texto.boton("&e[Elegir otra]", "/musica", "&7Abre la música")));
 			return;
 		}
 		ItemStack i = enMano(j);

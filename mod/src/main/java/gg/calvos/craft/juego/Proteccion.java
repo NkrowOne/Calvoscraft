@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -78,6 +79,7 @@ public final class Proteccion {
 	private static final int FRANJA = 64;
 	/** El único mueble con cajones. */
 	private static final Identifier COFRE_DE_MUEBLES = Identifier.parse("tsa:darkoak_chest");
+	private static final Identifier ANTES = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "antes");
 	/** Lienzos y estatuas del mod de decoración. */
 	private static final Set<String> DE_PIE = Set.of("eu.pb4.polydecorations.item.CanvasItem", "eu.pb4.polydecorations.item.StatueItem");
 	/** Lo que tarda en poder repetirse el mismo aviso. */
@@ -290,6 +292,12 @@ public final class Proteccion {
 			|| b.is(Blocks.CRAFTING_TABLE) || b.is(Blocks.ENDER_CHEST) || b.is(Blocks.BELL);
 	}
 
+	/** Tartas, calderos y lo que añaden los mods de cocina y bebidas. */
+	private static boolean deCocina(BlockState b) {
+		String de = BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace();
+		return de.equals("farmersdelight") || de.equals("brewery") || b.is(Blocks.CAKE) || b.is(BlockTags.CANDLE_CAKES) || b.is(BlockTags.CAULDRONS);
+	}
+
 	public static void registrar() {
 		PlayerBlockBreakEvents.BEFORE.register((nivel, j, pos, estado, be) -> {
 			boolean ok = puede(j, nivel, pos) && !(Obra.activa(j) && Obra.cimientos(nivel, pos));
@@ -308,91 +316,10 @@ public final class Proteccion {
 			}
 			return puede(j, nivel, pos) && (deTodos(nivel.getBlockState(pos)) || !enFranja(j, pos)) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
-		UseBlockCallback.EVENT.register((j, nivel, mano, golpe) -> {
-			if (nivel.isClientSide()) {
-				return InteractionResult.PASS;
-			}
-			if (sinVetados(j, mano)) {
-				return InteractionResult.FAIL;
-			}
-			if (j instanceof ServerPlayer sp && Miniaturas.usar(sp, mano, golpe)) {
-				reenviar(j);
-				return InteractionResult.SUCCESS;
-			}
-			BlockPos pos = golpe.getBlockPos();
-			if (nivel.dimension() == Level.OVERWORLD && Calvomatica.es(pos) && !j.isShiftKeyDown() && j instanceof ServerPlayer sp && !puede(j, nivel, pos)) {
-				if (mano == InteractionHand.MAIN_HAND) {
-					Calvomatica.abrir(sp);
-				}
-				return InteractionResult.SUCCESS;
-			}
-			if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {
-				if (mano == InteractionHand.MAIN_HAND) {
-					Mostrador.abrir(sp, puesto);
-				}
-				return InteractionResult.SUCCESS;
-			}
-			if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Postes.en(pos) instanceof Postes.Poste poste) {
-				if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
-					MenuPostes.abrir(sp, poste);
-				}
-				return InteractionResult.SUCCESS;
-			}
-			Plano.Parcela delBaul = nivel.dimension() == Level.OVERWORLD ? BaulMorado.en(pos) : null;
-			if (delBaul != null && j instanceof ServerPlayer sp && !libre(j)) {
-				if (mano == InteractionHand.MAIN_HAND) {
-					Obra.alternar(sp, delBaul);
-				}
-				return InteractionResult.SUCCESS;
-			}
-			if (Obra.activa(j) && nivel.getBlockState(pos).is(Blocks.ENDER_CHEST)) {
-				// Es el mismo en todas partes: por ahí saldría lo creado.
-				Obra.impide((ServerPlayer) j);
-				return InteractionResult.FAIL;
-			}
-			BlockPos vecino = pos.relative(golpe.getDirection());
-			if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino)) {
-				return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
-			}
-			BlockState tocado = nivel.getBlockState(pos);
-			if (transforma(j.getItemInHand(mano)) && !tocado.hasBlockEntity() && !deVisita(tocado) && enFranja(j, pos)) {
-				reenviar(j);
-				return InteractionResult.FAIL;
-			}
-			boolean dentro = puede(j, nivel, pos);
-			if (!dentro && guarda(nivel.getBlockState(pos)) && Parcelas.puede(Plano.zona(pos.getX(), pos.getZ()), j.getUUID())) {
-				((ServerPlayer) j).sendSystemMessage(Texto.de("&fEste cofre es decorativo. Usa el baúl de la ciudad: &e/baul"), true);
-				reenviar(j);
-				return InteractionResult.FAIL;
-			}
-			// Poner un bloque en el borde de tu parcela no debe colocarlo en la acera.
-			if (dentro && puede(j, nivel, vecino)) {
-				return InteractionResult.PASS;
-			}
-			ItemStack enMano = j.getItemInHand(mano);
-			boolean soloAbrir = enMano.isEmpty() || !j.isShiftKeyDown();
-			if (soloAbrir && deVisita(nivel.getBlockState(pos))) {
-				if (enMano.isEmpty()) {
-					return InteractionResult.PASS;
-				}
-				// De visita se usa el bloque, no lo que se lleva en la mano.
-				if (nivel.getBlockState(pos).useWithoutItem(nivel, j, golpe).consumesAction()) {
-					return InteractionResult.SUCCESS;
-				}
-			}
-			if (dentro && enMano.isEmpty()) {
-				return InteractionResult.PASS;
-			}
-			if (enMano.has(DataComponents.CONSUMABLE)) {
-				// Comer mirando al suelo de la ciudad.
-				return mano == InteractionHand.MAIN_HAND ? comer(j, nivel, mano) : InteractionResult.FAIL;
-			}
-			if (coloca(enMano)) {
-				avisar(j, dentro ? vecino : pos);
-			}
-			reenviar(j);
-			return InteractionResult.FAIL;
-		});
+		UseBlockCallback.EVENT.register(Proteccion::usar);
+		// Los mods de cocina y bebidas atienden sus bloques en este mismo aviso, y antes: para ellos, la comprobación se adelanta.
+		UseBlockCallback.EVENT.addPhaseOrdering(ANTES, Event.DEFAULT_PHASE);
+		UseBlockCallback.EVENT.register(ANTES, (j, nivel, mano, golpe) -> !nivel.isClientSide() && !puede(j, nivel, golpe.getBlockPos()) && deCocina(nivel.getBlockState(golpe.getBlockPos())) ? usar(j, nivel, mano, golpe) : InteractionResult.PASS);
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
 			if (!nivel.isClientSide() && sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
@@ -502,6 +429,92 @@ public final class Proteccion {
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((victima, fuente, dano) -> permiteDano(victima, fuente));
+	}
+
+	private static InteractionResult usar(Player j, Level nivel, InteractionHand mano, BlockHitResult golpe) {
+		if (nivel.isClientSide()) {
+			return InteractionResult.PASS;
+		}
+		if (sinVetados(j, mano)) {
+			return InteractionResult.FAIL;
+		}
+		if (j instanceof ServerPlayer sp && Miniaturas.usar(sp, mano, golpe)) {
+			reenviar(j);
+			return InteractionResult.SUCCESS;
+		}
+		BlockPos pos = golpe.getBlockPos();
+		if (nivel.dimension() == Level.OVERWORLD && Calvomatica.es(pos) && !j.isShiftKeyDown() && j instanceof ServerPlayer sp && !puede(j, nivel, pos)) {
+			if (mano == InteractionHand.MAIN_HAND) {
+				Calvomatica.abrir(sp);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {
+			if (mano == InteractionHand.MAIN_HAND) {
+				Mostrador.abrir(sp, puesto);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Postes.en(pos) instanceof Postes.Poste poste) {
+			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+				MenuPostes.abrir(sp, poste);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		Plano.Parcela delBaul = nivel.dimension() == Level.OVERWORLD ? BaulMorado.en(pos) : null;
+		if (delBaul != null && j instanceof ServerPlayer sp && !libre(j)) {
+			if (mano == InteractionHand.MAIN_HAND) {
+				Obra.alternar(sp, delBaul);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (Obra.activa(j) && nivel.getBlockState(pos).is(Blocks.ENDER_CHEST)) {
+			// Es el mismo en todas partes: por ahí saldría lo creado.
+			Obra.impide((ServerPlayer) j);
+			return InteractionResult.FAIL;
+		}
+		BlockPos vecino = pos.relative(golpe.getDirection());
+		if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino)) {
+			return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
+		}
+		BlockState tocado = nivel.getBlockState(pos);
+		if (transforma(j.getItemInHand(mano)) && !tocado.hasBlockEntity() && !deVisita(tocado) && enFranja(j, pos)) {
+			reenviar(j);
+			return InteractionResult.FAIL;
+		}
+		boolean dentro = puede(j, nivel, pos);
+		if (!dentro && guarda(nivel.getBlockState(pos)) && Parcelas.puede(Plano.zona(pos.getX(), pos.getZ()), j.getUUID())) {
+			((ServerPlayer) j).sendSystemMessage(Texto.de("&fEste cofre es decorativo. Usa el baúl de la ciudad: &e/baul"), true);
+			reenviar(j);
+			return InteractionResult.FAIL;
+		}
+		// Poner un bloque en el borde de tu parcela no debe colocarlo en la acera.
+		if (dentro && puede(j, nivel, vecino)) {
+			return InteractionResult.PASS;
+		}
+		ItemStack enMano = j.getItemInHand(mano);
+		boolean soloAbrir = enMano.isEmpty() || !j.isShiftKeyDown();
+		if (soloAbrir && deVisita(nivel.getBlockState(pos))) {
+			if (enMano.isEmpty()) {
+				return InteractionResult.PASS;
+			}
+			// De visita se usa el bloque, no lo que se lleva en la mano.
+			if (nivel.getBlockState(pos).useWithoutItem(nivel, j, golpe).consumesAction()) {
+				return InteractionResult.SUCCESS;
+			}
+		}
+		if (dentro && enMano.isEmpty()) {
+			return InteractionResult.PASS;
+		}
+		if (enMano.has(DataComponents.CONSUMABLE)) {
+			// Comer mirando al suelo de la ciudad.
+			return mano == InteractionHand.MAIN_HAND ? comer(j, nivel, mano) : InteractionResult.FAIL;
+		}
+		if (coloca(enMano)) {
+			avisar(j, dentro ? vecino : pos);
+		}
+		reenviar(j);
+		return InteractionResult.FAIL;
 	}
 
 	/** Lo que se cuelga o se pone de pie sin ser un bloque, muebles incluidos. */

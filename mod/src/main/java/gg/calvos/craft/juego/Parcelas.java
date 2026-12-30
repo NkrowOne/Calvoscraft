@@ -59,6 +59,8 @@ public final class Parcelas {
 		public long dia;
 		public int racha;
 		public int mejorRacha;
+		/** El día de su primer regalo. */
+		public long primero;
 		/** Tiradas desde el último premio dorado. */
 		public int sinOro;
 		public Set<String> auras = new TreeSet<>();
@@ -119,7 +121,9 @@ public final class Parcelas {
 		/** Monedas aportadas a la Gran Calva y a las obras que han venido después (ver Monumento). */
 		int aportado;
 		Map<String, Integer> aportes = new TreeMap<>();
-		/** Dónde ha puesto la miniatura de cada obra; las que no están aquí las tiene guardadas (ver Miniaturas). */
+		/** Los de las criaturas que ha ayudado a vencer (ver Caza). */
+		public Set<String> trofeos = new TreeSet<>();
+		/** Dónde ha puesto la miniatura de cada obra y cada trofeo; los que no están aquí los tiene guardados (ver Miniaturas). */
 		public Map<String, Sitio> miniaturas = new TreeMap<>();
 		/** Su aspecto, para su figura junto a la estatua (ver Recompensas). */
 		public String aspecto;
@@ -162,6 +166,7 @@ public final class Parcelas {
 		Marcador.Estado juegos = new Marcador.Estado();
 		Semana.Comun comun = new Semana.Comun();
 		Concurso.Estado concurso = new Concurso.Estado();
+		Caza.Estado caza = new Caza.Estado();
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
 	}
@@ -460,6 +465,10 @@ public final class Parcelas {
 		return datos.juegos;
 	}
 
+	static Caza.Estado caza() {
+		return datos.caza;
+	}
+
 	static Concurso.Estado concurso() {
 		return datos.concurso;
 	}
@@ -572,8 +581,8 @@ public final class Parcelas {
 	}
 
 	/** Quién ha puesto en ese sitio su miniatura de esa obra, o null. */
-	static UUID conMiniatura(Monumento m, Sitio donde) {
-		return datos.cuentas.entrySet().stream().filter(e -> donde.equals(e.getValue().miniaturas.get(m.clave))).map(Map.Entry::getKey).findFirst().orElse(null);
+	static UUID conMiniatura(String clave, Sitio donde) {
+		return datos.cuentas.entrySet().stream().filter(e -> donde.equals(e.getValue().miniaturas.get(clave))).map(Map.Entry::getKey).findFirst().orElse(null);
 	}
 
 	static boolean salaDeEspera(String version) {

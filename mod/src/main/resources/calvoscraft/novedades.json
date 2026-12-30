@@ -1,0 +1,111 @@
+{
+ "actualizaciones": [
+  {
+   "id": "barrio-de-las-artes",
+   "apartados": [
+    {"icono": "brush", "titulo": "Barrio de las Artes", "cambios": [
+     "La ciudad crece por el sur, con un barrio nuevo de 78 parcelas: 56 pequeñas, 16 medianas y 6 grandes.",
+     "Tiene un lago, un palacio, jardines, una pista de baloncesto y un parque infantil."
+    ]},
+    {"icono": "end_portal_frame", "titulo": "Postes de viaje", "cambios": [
+     "Hay nueve postes con un bloque de cielo repartidos por la ciudad. Tócalos y elige a dónde quieres ir."
+    ]},
+    {"icono": "oak_door", "titulo": "Salidas y alrededores", "cambios": [
+     "La muralla tiene ahora 20 puertas, en lugar de 4, y los carteles indican la más cercana.",
+     "Fuera hay un camino que rodea la ciudad, con arboledas, lagunas y praderas."
+    ]},
+    {"icono": "lantern", "titulo": "Calles, puentes y plaza", "cambios": [
+     "Las calles y los puentes son más cómodos, sin escalones sueltos ni obstáculos.",
+     "Los carteles de cada cruce indican todas las parcelas cercanas.",
+     "Ivy te espera en una glorieta nueva y la Calvomática tiene otro aspecto."
+    ]}
+   ]
+  },
+  {
+   "id": "noche-de-caza",
+   "apartados": [
+    {"icono": "iron_sword", "titulo": "Noche de caza", "cambios": [
+     "Cada miércoles a las 21:00, hora peninsular, tres criaturas gigantes aparecen fuera de la ciudad durante 45 minutos.",
+     "Escribe &e/caza &fy sigue la flecha hasta la más cercana.",
+     "Ayuda a vencer a una y recibirás 100 monedas. La primera vez, también su trofeo para tu parcela."
+    ]},
+    {"icono": "filled_map", "titulo": "Misiones de los vecinos", "cambios": [
+     "Puedes completar tres capítulos al día, en lugar de dos.",
+     "Si un vecino no puede ofrecerte su misión, haz clic en él para saber el motivo."
+    ]},
+    {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
+     "Escenarios nuevos en «La calva resbaladiza», «La patata caliente», «Simón dice», «Brocha gorda» y «El menú del día»."
+    ]},
+    {"icono": "gold_ingot", "titulo": "Premios", "cambios": [
+     "Cada misión de la semana da 150 monedas, en lugar de 100.",
+     "El regalo diario de Ivy es ahora de 50 a 110 monedas, y algunos días incluye una tirada gratis por sorpresa.",
+     "En la Calvomática también puedes ganar tiradas gratis.",
+     "Cuando alguien abre el cofre del globo de carga, el chat te dice quién se ha llevado el premio."
+    ]},
+    {"icono": "recovery_compass", "titulo": "Tumba", "cambios": [
+     "Si mueres otra vez mientras tu tumba sigue protegida, tus objetos se reúnen en ella. Si te derrota otro jugador, aparece una tumba aparte.",
+     "Ya no hay viaje hasta la tumba: sigue la brújula para llegar.",
+     {"texto": "Las marcas de muertes anteriores se han borrado del mapa.", "solo": "java"}
+    ]},
+    {"icono": "lantern", "titulo": "Luz en la mano", "cambios": [
+     "Lleva una antorcha o un farol en cualquiera de las dos manos y te iluminará al caminar.",
+     {"texto": "Escribe &e/mano &fpara pasar a la otra mano lo que sujetas.", "solo": "bedrock"}
+    ]},
+    {"icono": "red_bed", "titulo": "Dormir y tiempo", "cambios": [
+     "Se hace de día en cuanto duerme la mitad de los jugadores.",
+     "Llueve con menos frecuencia."
+    ]},
+    {"icono": "goat_horn", "titulo": "Menús y avisos", "solo": "java", "cambios": [
+     "Escribe &e/novedades &fpara consultar los cambios de cada actualización.",
+     "Con CalvosCraft Launcher, la tecla &eF1 &fabre esta ventana y la &eF7 &foculta la interfaz.",
+     "Si estás fuera de la ciudad y aceptas una invitación a un juego, la tarjeta te ofrece viajar hasta allí.",
+     "Si te equivocas al escribir un comando, el chat te dice qué ha fallado y lo corriges con un botón.",
+     "En la lista de jugadores, un icono distingue a quien entra con CalvosCraft Launcher.",
+     "Si juegas sin CalvosCraft Launcher, el menú principal te avisa cuando hay una versión nueva del modpack."
+    ]},
+    {"icono": "filled_map", "titulo": "Mejoras en Bedrock", "solo": "bedrock", "cambios": [
+     "Dentro de la ciudad, un mapa pequeño muestra dónde estás.",
+     "Los carteles se leen mejor y ya no parpadean.",
+     "Las auras ya no te tapan la vista.",
+     "Escribe &e/novedades &fpara consultar los cambios de cada actualización."
+    ]}
+   ]
+  },
+  {
+   "id": "2026-12-30",
+   "fecha": "2026-12-30",
+   "apartados": [
+    {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
+     "Partidas cortas en grupo con &e/juegos&f. Tu inventario se guarda al entrar y lo recuperas al salir.",
+     "Torneo los viernes a las 21:00, con la figura de quien gana en la plaza.",
+     "Asalto del Rey Creeper los sábados y los domingos a las 12:00, las 18:00 y las 22:00."
+    ]},
+    {"icono": "painting", "titulo": "Concurso de construcción", "cambios": [
+     "Cada lunes sale un tema. Construye en tu parcela y preséntala con &e/concurso&f.",
+     "El domingo se vota de 20:00 a 21:30, y la parcela ganadora luce el cartel «Obra de la semana»."
+    ]},
+    {"icono": "writable_book", "titulo": "Misiones semanales", "cambios": [
+     "Cinco misiones nuevas cada lunes, una de ellas entre todo el servidor. Consúltalas con &e/perfil semana&f."
+    ]},
+    {"icono": "emerald", "titulo": "Tiendas de la plaza", "cambios": [
+     "Armería, con armas, armaduras, kits y comida.",
+     "Inmobiliaria, para comprar y vender parcelas entre jugadores.",
+     "Muebles de salón, cocina, baño y jardín en el mercado, y siete pedidos distintos cada día.",
+     "Escribe &e/mercado&f, &e/armeria &fo &e/inmobiliaria &fy una flecha te guía hasta el puesto."
+    ]},
+    {"icono": "spyglass", "titulo": "Mundo salvaje", "cambios": [
+     "De vez en cuando aterriza un globo de carga. Escribe &e/globo&f, vence a sus guardias y abre el cofre.",
+     "Con &e/sebusca &fpuedes ofrecer monedas a quien derrote a otro jugador."
+    ]},
+    {"icono": "music_disc_cat", "titulo": "Gestos y música", "cambios": [
+     "Saluda o baila con &e/gestos&f, y graba canciones en discos con &e/musica&f."
+    ]},
+    {"icono": "name_tag", "titulo": "Menús", "cambios": [
+     "Todos los menús comparten un diseño nuevo.",
+     {"texto": "Con CalvosCraft Launcher, acepta una petición con &eF6 &fo recházala con &eF8&f.", "solo": "java"},
+     "Si escribes mal un comando, un botón te lleva al correcto."
+    ]}
+   ]
+  }
+ ]
+}

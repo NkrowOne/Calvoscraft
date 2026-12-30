@@ -1,7 +1,9 @@
 package gg.calvos.craft.red;
 
 import gg.calvos.craft.ciudad.ReyCreeper;
+import gg.calvos.craft.ciudad.Fiera;
 import gg.calvos.craft.ciudad.FigurasBedrock;
+import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.TumbaBedrock;
@@ -28,6 +30,7 @@ import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntityPropertiesEvent;
 import org.geysermc.geyser.api.extension.Extension;
 import org.geysermc.geyser.api.util.Identifier;
+import org.geysermc.geyser.session.GeyserSession;
 
 /**
  * Enseña a Geyser las entidades propias que dibuja el paquete de servidor/bedrock. La carga Geyser, no Fabric: ver {@link PrepararGeyser}.
@@ -36,7 +39,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "mueble", "creeper", "ruleta")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "mueble", "creeper", "ruleta", "fiera_arana", "fiera_jabali", "fiera_tortuga")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -74,6 +77,9 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "avioneta", "fase", 255);
 		this.entera(e, "creeper", "gesto", 7);
 		this.entera(e, "creeper", "hincha", 20);
+		for (Fiera.Especie f : Fiera.Especie.values()) {
+			this.entera(e, f.tipo(), "gesto", 7);
+		}
 		this.entera(e, "obra", "cual", 63);
 		this.entera(e, "obra", "abierto", 1);
 		this.giro(e, "obra");
@@ -90,6 +96,7 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "ruleta");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
+		MapaBedrock.avisador = this::mapa;
 		TumbaBedrock.cabezas = new CabezasGeyser(this.geyserApi());
 		if (FabricLoader.getInstance().isModLoaded("audioplayer")) {
 			Musica.reparto = this.musica = new MusicaGeyser(this.geyserApi());
@@ -127,6 +134,10 @@ public final class ExtensionGeyser implements Extension {
 					case "persona" -> {
 					}
 					case "creeper" -> cuerpo(figura, ReyCreeper.ANCHO, ReyCreeper.ALTO);
+					case "fiera_arana", "fiera_jabali", "fiera_tortuga" -> {
+						Fiera.Especie q = Fiera.Especie.de(f.tipo());
+						cuerpo(figura, q.ancho(), q.alto());
+					}
 					default -> cuerpo(figura, 0, 0); // No se toca ni estorba al apuntar a lo que hay detrás.
 				}
 				valores.forEach((nombre, valor) -> this.cambiar(figura, f.tipo(), nombre, valor));
@@ -167,6 +178,13 @@ public final class ExtensionGeyser implements Extension {
 	private GeyserEntity buscar(UUID jugador, UUID entidad) {
 		GeyserConnection c = this.geyserApi().connectionByUuid(jugador);
 		return c == null ? null : c.entities().byUuid(entidad);
+	}
+
+	/** La regla de «días jugados» no se usa para nada más: el paquete de Bedrock enseña el plano mientras está encendida. */
+	private void mapa(UUID jugador, boolean ve) {
+		if (this.geyserApi().connectionByUuid(jugador) instanceof GeyserSession s) {
+			s.sendGameRule("showdaysplayed", ve);
+		}
 	}
 
 	private void avisar(UUID jugador, int nueva) {

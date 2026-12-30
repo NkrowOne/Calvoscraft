@@ -56,6 +56,7 @@
   "modmenu.descriptionTranslation.cloth-config": "Biblioteca para las pantallas de ajustes de los mods.",
   "modmenu.descriptionTranslation.configureddefaults": "Coloca los ajustes de serie del modpack cuando aún no existen.",
   "modmenu.descriptionTranslation.translationfallbacks": "Permite que las traducciones tengan varios idiomas de reserva.",
+  "modmenu.descriptionTranslation.lambdynlights": "Una antorcha o un farol en la mano ilumina a tu alrededor mientras te mueves.",
   "modmenu.descriptionTranslation.entityculling": "No dibuja las criaturas ni los bloques especiales que no se ven, para mejorar el rendimiento.",
   "modmenu.descriptionTranslation.transition": "Biblioteca para adaptar los mods a distintas versiones de Minecraft.",
   "modmenu.descriptionTranslation.fabric-api": "Biblioteca principal de Fabric, que necesitan casi todos los mods.",

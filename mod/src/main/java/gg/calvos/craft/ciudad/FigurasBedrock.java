@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
@@ -105,6 +106,11 @@ public final class FigurasBedrock {
 	/** @param texto con los colores de {@link gg.calvos.craft.juego.Texto}, que aquí no cuentan */
 	static int rotulo(String texto, float tamano) {
 		return rotulo(texto.replaceAll("&[0-9a-fl]", "") + "|" + new BigDecimal(Float.toString(tamano)).stripTrailingZeros().toPlainString());
+	}
+
+	/** Un {@link Globo} dibujado: los nombres y los avisos que siempre dicen lo mismo. */
+	static int globo(String texto, float tamano) {
+		return rotulo("globo|" + texto, tamano);
 	}
 
 	// --- Las propiedades ---------------------------------------------------------------------------------------
@@ -213,7 +219,7 @@ public final class FigurasBedrock {
 	}
 
 	/** Ivy o un vecino. Es un vendedor ambulante que no hace nada: mide lo mismo que un jugador y en el móvil sale el botón para hablarle. */
-	static final class Persona extends WanderingTrader {
+	static class Persona extends WanderingTrader {
 		private double aX;
 		private double aZ;
 		private int faltan;
@@ -305,6 +311,26 @@ public final class FigurasBedrock {
 		@Override
 		public boolean shouldBeSaved() {
 			return false;
+		}
+	}
+
+	/** La figura de una criatura del juego: la sigue, y los golpes que recibe son para ella. */
+	static final class Doble extends Persona {
+		private final LivingEntity de;
+
+		Doble(ServerLevel nivel, String tipo, LivingEntity de) {
+			super(nivel, tipo);
+			this.de = de;
+		}
+
+		@Override
+		public boolean hurtServer(ServerLevel nivel, DamageSource por, float cuanto) {
+			return this.de.hurtServer(nivel, por, cuanto);
+		}
+
+		@Override
+		public InteractionResult mobInteract(Player j, InteractionHand mano) {
+			return InteractionResult.PASS;
 		}
 	}
 }

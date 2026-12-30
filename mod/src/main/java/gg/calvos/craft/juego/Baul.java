@@ -221,11 +221,14 @@ public final class Baul extends SimpleContainer {
 		b.rellenar();
 	}
 
-	/** Un premio: a la mano o, si está construyendo, al baúl, porque lo que lleva encima en creativo se borra al salir. */
+	/** Un premio: a la mano o, si está construyendo o aún no ha reaparecido, al baúl, porque lo que lleva encima se borra. */
 	static void entregar(ServerPlayer j, ItemStack premio) {
 		if (Obra.activa(j) || Juegos.juega(j)) {
 			recibir(j, List.of(premio));
 			PREMIADOS.add(j.getUUID());
+		} else if (!j.isAlive()) {
+			recibir(j, List.of(premio));
+			j.sendSystemMessage(Texto.aviso("&fTu premio está en tu baúl. ").append(Texto.boton("&e[Abrirlo]", "/baul", "&7Se abre desde cualquier punto de la ciudad")));
 		} else {
 			j.getInventory().placeItemBackInInventory(premio, Prediction.SERVER_ONLY);
 		}

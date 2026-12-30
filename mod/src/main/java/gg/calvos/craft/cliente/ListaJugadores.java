@@ -16,7 +16,7 @@ import net.minecraft.util.Util;
 
 /**
  * La lista de jugadores (tecla Tab): un panel como el de «Mi perfil», con una fila por jugador. Lo que no sabe el juego lo manda el servidor (juego/Lista.java).
- * Las medidas van en las unidades de {@link Pintor}. En una ventana estrecha se van, en este orden, el lugar, la conexión y el título ({@link Columnas}); en una baja, las filas se acercan y, si aun así no caben, se recorren con la rueda del ratón.
+ * Las medidas van en las unidades de {@link Pintor}. En una ventana estrecha se van, en este orden, el nombre del launcher (queda su icono), el lugar, la conexión y el título ({@link Columnas}); en una baja, las filas se acercan y, si aun así no caben, se recorren con la rueda del ratón.
  */
 public final class ListaJugadores {
 	private static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575;
@@ -26,13 +26,15 @@ public final class ListaJugadores {
 	private static final int UNA_COLUMNA = 12;
 	/** Con menos ancho no cabría un nombre largo. */
 	private static final int ESTRECHA = 160;
-	private static final int LUGAR_ICONO = 16;
+	private static final int LUGAR_ICONO = 16, LAUNCHER_ICONO = 15;
+	/** En dos líneas, para que quepa en cualquier fila. */
+	private static final String[] LAUNCHER = {"Launcher", "CalvosCraft"};
 	/** Lo que tarda en aparecer, en milisegundos. */
 	private static final float ENTRADA = 220;
 	private static final Map<Lugar, Sitio> SITIOS = Map.of(
-		Lugar.ENTRANDO, new Sitio("Entrando", "ausente", APAGADO), Lugar.CIUDAD, new Sitio("En la ciudad", "ciudad", 0xFF5EB2F5), Lugar.PARCELA, new Sitio("En su parcela", "parcela", VERDE),
-		Lugar.VISITA, new Sitio("De visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Mundo salvaje", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("En el Nether", "nether", CORAL),
-		Lugar.END, new Sitio("En el End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("En una partida", "juegos", 0xFFC79BFF)
+		Lugar.ENTRANDO, new Sitio("Entrando", "ausente", APAGADO), Lugar.CIUDAD, new Sitio("Ciudad", "ciudad", 0xFF5EB2F5), Lugar.PARCELA, new Sitio("Parcela", "parcela", VERDE),
+		Lugar.VISITA, new Sitio("Visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Exterior", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("Nether", "nether", CORAL),
+		Lugar.END, new Sitio("End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("Juegos", "juegos", 0xFFC79BFF)
 	);
 	private static final Dato[] DATOS = {new Dato("minecraft.calvos.gg", "servidor", 28, 14), new Dato("discord.gg/Calvos", "discord", 24, 18), new Dato("Escribe /ayuda", "written_book", 24, 0)};
 	private static final Sitio AUSENTE = new Sitio("Ausente", "ausente", APAGADO);
@@ -56,25 +58,33 @@ public final class ListaJugadores {
 
 	/** Lo que se enseña en cada fila además de la cara y el nombre, de más a menos. Es igual en todas, para que queden alineadas; el título, lo último en irse, se quita solo donde no cabe. */
 	private enum Columnas {
-		TODO(true, true, true), SIN_LUGAR(false, true, true), SIN_CIFRA(false, true, false), SIN_CONEXION(false, false, false);
+		TODO(true, true, true, true), SIN_LETRERO(true, true, true, false), SIN_LUGAR(false, true, true, false), SIN_CIFRA(false, true, false, false), SIN_CONEXION(false, false, false, false);
 
 		final boolean lugar;
 		final boolean conexion;
 		final boolean cifra;
+		/** El nombre del launcher; sin él, queda su icono. */
+		final boolean letrero;
 
-		Columnas(boolean lugar, boolean conexion, boolean cifra) {
+		Columnas(boolean lugar, boolean conexion, boolean cifra, boolean letrero) {
 			this.lugar = lugar;
 			this.conexion = conexion;
 			this.cifra = cifra;
+			this.letrero = letrero;
 		}
 
 		/** Lo que ocupan a la derecha del nombre, con su margen. */
 		int derecha(Pintor p) {
-			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 14 : 0);
+			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 18 : 0) + this.launcher(p);
+		}
+
+		/** Si nadie juega con él, no se le guarda sitio. */
+		int launcher(Pintor p) {
+			return !conLauncher() ? 0 : LAUNCHER_ICONO + (this.letrero ? 5 + p.mide("gruesa_8", LAUNCHER[1]) + 22 : this.conexion ? 14 : 3);
 		}
 
 		int conexion(Pintor p) {
-			return this.cifra ? 16 + p.mide("fina_10", "999 ms") + 14 : this.conexion ? 11 + 12 : 0;
+			return this.cifra ? 16 + p.mide("fina_10", "999 ms") + 10 : this.conexion ? 11 + 12 : 0;
 		}
 	}
 
@@ -165,22 +175,27 @@ public final class ListaJugadores {
 	}
 
 	private static int anchoFila(Pintor p, int cols) {
-		return Math.min(cols == 2 ? 390 : 560, (p.ancho - 24 - 2 * MARGEN - (cols - 1) * AIRE) / cols);
+		return Math.min(cols == 2 ? conLauncher() ? 456 : 390 : 560, (p.ancho - 12 - 2 * MARGEN - (cols - 1) * AIRE) / cols);
 	}
 
 	/** Lo máximo que cabe en una fila de ese ancho sin cortar ningún nombre ni título. */
 	private static Columnas columnas(Pintor p, List<PlayerInfo> jugadores, int w) {
-		int nombre = 0;
-		for (PlayerInfo j : jugadores) {
-			ListaPayload.Jugador f = ficha(j);
-			nombre = Math.max(nombre, 6 + FILA - 10 + 8 + (f.admin() ? 13 : 0) + p.mide("gruesa_13", j.getProfile().name()) + 9 + (f.titulo().isEmpty() ? 0 : anchoTitulo(p, f) + 9));
-		}
 		for (Columnas c : Columnas.values()) {
-			if (nombre + c.derecha(p) <= w) {
+			if (jugadores.stream().allMatch(j -> anchoNombre(p, j) <= w - c.derecha(p) + (ficha(j).launcher() ? 0 : c.launcher(p)))) {
 				return c;
 			}
 		}
 		return Columnas.SIN_CONEXION;
+	}
+
+	/** Hasta el final del título. */
+	private static int anchoNombre(Pintor p, PlayerInfo j) {
+		ListaPayload.Jugador f = ficha(j);
+		return 6 + FILA - 10 + 8 + (f.admin() ? 13 : 0) + p.mide("gruesa_13", j.getProfile().name()) + 9 + (f.titulo().isEmpty() ? 0 : anchoTitulo(p, f) + 6);
+	}
+
+	private static boolean conLauncher() {
+		return fichas.values().stream().anyMatch(ListaPayload.Jugador::launcher);
 	}
 
 	private static int anchoLugar(Pintor p) {
@@ -194,7 +209,7 @@ public final class ListaJugadores {
 	/** Quien acaba de llegar puede salir antes de que el servidor cuente algo de él. */
 	private static ListaPayload.Jugador ficha(PlayerInfo j) {
 		UUID id = j.getProfile().id();
-		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, "", 0));
+		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, false, "", 0));
 	}
 
 	/** La barra de desplazamiento, y un velo donde la lista continúa. */
@@ -262,8 +277,18 @@ public final class ListaJugadores {
 		float fin = x + w - columnas.derecha(p);
 		Sitio sitio = f.ausente() && f.lugar() != Lugar.ENTRANDO ? AUSENTE : SITIOS.get(f.lugar());
 		if (sitio != null && columnas.lugar) {
-			p.imagen(sitio.icono, fin, centro - 5.5F, 11, 11, sitio.color);
-			p.texto("fina_10", sitio.nombre, fin + LUGAR_ICONO, centro + 4, sitio == AUSENTE ? APAGADO : SUAVE);
+			float lx = fin + columnas.launcher(p);
+			p.imagen(sitio.icono, lx, centro - 5.5F, 11, 11, sitio.color);
+			p.texto("fina_10", sitio.nombre, lx + LUGAR_ICONO, centro + 4, sitio == AUSENTE ? APAGADO : SUAVE);
+		}
+		if (!f.launcher()) {
+			fin += columnas.launcher(p); // El sitio que no usa sirve para su nombre y su título.
+		} else {
+			p.imagen("launcher", fin, centro - LAUNCHER_ICONO / 2F, LAUNCHER_ICONO, LAUNCHER_ICONO, 0xFFFFFFFF);
+			if (columnas.letrero) {
+				p.texto("gruesa_8", LAUNCHER[0], fin + LAUNCHER_ICONO + 5, centro - 1.5F, SUAVE);
+				p.texto("gruesa_8", LAUNCHER[1], fin + LAUNCHER_ICONO + 5, centro + 7, ORO);
+			}
 		}
 		if (f.admin()) {
 			p.imagen("corona", tx, centro - 5, 10, 10, ORO);
@@ -272,7 +297,7 @@ public final class ListaJugadores {
 		String nombre = p.recortar("gruesa_13", j.getProfile().name(), fin - tx);
 		tx += p.texto("gruesa_13", nombre, tx, centro + 4.5F, sitio == AUSENTE ? SUAVE : BLANCO) + 9;
 		int tw = anchoTitulo(p, f);
-		if (!f.titulo().isEmpty() && tx + tw <= fin + 2) {
+		if (!f.titulo().isEmpty() && tx + tw <= fin - (f.launcher() ? 5 : 0)) {
 			p.caja(tx, centro - 7.5F, tw, 15, 7.5F, 0x2E000000 | f.color() & 0xFFFFFF);
 			p.texto("gruesa_10", f.titulo(), tx + 7, centro + 3.5F, 0xFF000000 | f.color());
 		}

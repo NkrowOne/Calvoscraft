@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -36,6 +37,7 @@ import net.minecraft.server.dialog.input.TextInput;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 
 /** Ventanas con botones del propio Minecraft: funcionan sin instalar nada. */
 public final class Ventanas {
@@ -45,6 +47,7 @@ public final class Ventanas {
 	static final Identifier BAUL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul");
 	static final Identifier CLAVE = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "clave");
 	static final Identifier IVY = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "ivy");
+	static final String VERSION_NUEVA = "Nueva versión del modpack";
 	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
 	private static final int CERCANOS = 6;
 	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
@@ -137,7 +140,10 @@ public final class Ventanas {
 	}
 
 	/** Un dato suelto: qué es y cuánto. */
-	record Cifra(String que, String cuanto) {
+	record Cifra(String que, String cuanto, boolean cara) {
+		Cifra(String que, String cuanto) {
+			this(que, cuanto, false);
+		}
 	}
 
 	static DialogBody cifras(Cifra... todas) {
@@ -146,7 +152,7 @@ public final class Ventanas {
 			if (!t.getSiblings().isEmpty()) {
 				t.append("\n");
 			}
-			t.append(Marca.poner(Component.empty().append(Texto.de("&f" + c.que + ": ")).append(Texto.de("&e" + c.cuanto)), "cifra"));
+			t.append(Marca.poner(Component.empty().append(Texto.de("&f" + c.que + ": ")).append(Texto.de("&e" + c.cuanto)), c.cara ? "cifra;cara" : "cifra"));
 		}
 		return new PlainMessage(Marca.poner(t, "cifras"), 320);
 	}
@@ -233,6 +239,22 @@ public final class Ventanas {
 		);
 	}
 
+	/** A quien lleva un modpack viejo sin el launcher: tiene que instalar el nuevo a mano. */
+	static void versionNueva(ServerPlayer j) {
+		ItemStack launcher = new ItemStack(Items.PAPER);
+		launcher.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "launcher")); // Su logotipo.
+		abrir(
+			j, VERSION_NUEVA, true, DialogAction.CLOSE,
+			List.of(
+				texto("&fActualiza el modpack para ver bien los menús y las novedades."),
+				texto("&fDescárgalo, cierra Minecraft e instálalo como la primera vez."),
+				new ItemBody(ItemStackTemplate.fromNonEmptyStack(launcher), Optional.of(new PlainMessage(Texto.de("&fUsa &eCalvosCraft Launcher&f y olvídate de actualizaciones"), 200)), false, false, 16, 16)
+			),
+			List.of(),
+			List.of(principal(boton("&a&lDescargar", "&7Se abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))), boton("Más tarde", null, 150, null)), null, 2
+		);
+	}
+
 	static void ayuda(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(
 			List.of(
@@ -257,13 +279,19 @@ public final class Ventanas {
 				boton("music_disc_cat", "&dMúsica", "&7/musica · Graba tus discos", 150, orden("/musica")),
 				boton("name_tag", "&bUnir Java y Bedrock", "&7/vincular · La misma partida", 150, orden("/vincular")),
 				con(boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"),
-				switch (Modpack.de(j)) {
-					case VIEJO -> con(boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.MODPACK)), "imagen=corona");
+				switch (Acceso.conLauncher(j) ? Modpack.Estado.AL_DIA : Modpack.de(j)) { // El launcher lo actualiza solo.
+					case VIEJO -> con(boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.OTROS_LANZADORES)), "imagen=corona");
 					case NO -> con(boton("&aCalvosCraft Launcher", LAUNCHER, 150, enlace(CalvosEnlaces.MODPACK)), "imagen=corona");
 					default -> con(boton("&fWeb", "&7calvos.gg", 150, enlace(CalvosEnlaces.WEB)), "imagen=corona");
 				}
 			)
 		);
+		ActionButton novedades = boton("goat_horn", "&bNovedades", "&7/novedades · Qué ha cambiado", 150, orden("/novedades"));
+		if (Modpack.de(j) == Modpack.Estado.AL_DIA) {
+			botones.set(botones.size() - 1, novedades); // En el sitio de la web: con uno más quedaría una fila suelta fuera de la vista.
+		} else {
+			botones.add(novedades);
+		}
 		if (Administracion.puede(j)) {
 			botones.add(boton("command_block", "&6Administración", "&7/admin · Solo administradores", 150, Administracion.orden("/admin")));
 		}
@@ -279,7 +307,7 @@ public final class Ventanas {
 			List.of(
 				saldo(j),
 				tabla("Cómo:150,Cuánto:120,Dónde", List.of(
-					via("Regalo de Ivy", "100 a 250", "Cada día, en la plaza. El séptimo seguido, 550"),
+					via("Regalo de Ivy", "50 a 110", "Cada día, en la plaza. El séptimo seguido, 310"),
 					via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 					via("Misiones semanales", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por las cinco. Están en /perfil"),
 					via("Misiones", "40 a 80", "Por capítulo, con los vecinos de la ciudad"),
@@ -465,17 +493,20 @@ public final class Ventanas {
 	/** Lo que se gestiona en la entrada de una parcela, al hacer clic en su placa. También sale en su baúl si no puede construir en ella. */
 	static void parcela(ServerPlayer j, Plano.Parcela p) {
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
-		String que = "&fParcela &e" + p.tamano().nombre + "&f de " + p.lado() + "×" + p.lado() + ", con sótano.";
+		String que = "";
+		List<Cifra> datos = new ArrayList<>(List.of(new Cifra("Tamaño", p.lado() + "×" + p.lado()), new Cifra("Tipo", Administracion.mayuscula(p.tamano().nombre))));
 		List<ActionButton> botones = new ArrayList<>();
 		if (t == null) {
 			String pega = Parcelas.pega(j.getUUID(), p);
 			if (pega == null) {
 				botones.add(principal(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e" + Texto.numero(p.tamano().precio) + " monedas"), null, 220, orden("/parcela reclamar " + p.id()))));
 			}
-			que += "\n" + (pega != null ? pega : p.tamano().precio == 0 ? "&aEs gratuita." : "&f" + tienes(j));
+			datos.add(new Cifra("Precio", p.tamano().precio == 0 ? "Gratis" : Texto.numero(p.tamano().precio)));
+			que += pega != null ? "\n" + pega : p.tamano().precio == 0 ? "" : "\n" + tienes(j);
 		} else if (t.dueno.equals(j.getUUID())) {
+			datos.addFirst(new Cifra("Dueño", Parcelas.nombre(t.dueno), true));
 			if (t.porVaciar) {
-				que += "\n&fEs tuya. Se está vaciando: podrás construir enseguida.";
+				que += "\n&fSe está vaciando: podrás construir enseguida.";
 			} else if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e" + Texto.numero(t.venta) + " monedas&f.";
 			}
@@ -493,7 +524,10 @@ public final class Ventanas {
 			if (voto != null) {
 				botones.add(voto);
 			}
-			que += "\n&fEs de &6" + Parcelas.nombre(t.dueno) + (Parcelas.puede(p.id(), j.getUUID()) ? "&f. Para construir aquí, abre el baúl morado." : "&f.");
+			datos.addFirst(new Cifra("Dueño", Parcelas.nombre(t.dueno), true));
+			if (Parcelas.puede(p.id(), j.getUUID())) {
+				que += "\n&fPuedes construir aquí. Abre el &ebaúl morado&f.";
+			}
 			if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e" + Texto.numero(t.venta) + " monedas&f.";
 				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", "&7Consulta sus datos y cómprala", 220, orden("/inmobiliaria ver " + p.id())));
@@ -502,11 +536,18 @@ public final class Ventanas {
 		if (Concurso.laureadas().contains(p.id())) {
 			que += "\n&6Obra de la semana&f. Tema: " + Concurso.temaUltimo() + ".";
 		}
+		if (t == null || !t.dueno.equals(j.getUUID())) {
+			que += "\n&fTiene sótano.";
+		}
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(datos.toArray(Cifra[]::new))));
+		if (!que.isBlank()) {
+			cuerpo.add(texto(que.strip()));
+		}
 		if (botones.isEmpty()) {
 			botones.add(boton("Cerrar", null, 120, null));
-			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, List.of(texto(que)), List.of(), botones, null, 1);
+			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, cuerpo, List.of(), botones, null, 1);
 		} else {
-			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, List.of(texto(que)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
+			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), 1);
 		}
 	}
 

@@ -607,7 +607,7 @@ final class Administracion {
 		);
 	}
 
-	private static String mayuscula(String t) {
+	static String mayuscula(String t) {
 		return t.substring(0, 1).toUpperCase(Locale.ROOT) + t.substring(1);
 	}
 

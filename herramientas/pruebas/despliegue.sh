@@ -59,6 +59,8 @@ todo() {
 # La parcela 1, tal y como está en el dibujo de la ciudad.
 read -r X Y Z < <(jq -r '.parcelas[] | select(.id == 1) | "\(.x + 3) \(.y + 1) \(.z + 3)"' "$(dirname "$0")/../../mod/src/main/resources/calvoscraft/ciudad.json")
 
+python3 "$(dirname "$0")/../comprobar_novedades.py" || fallos=$((fallos + 1))
+
 echo "1. Mundo nuevo con la versión anterior"
 arrancar "$ANTES"; detener
 # Sin nadie conectado no se puede reclamar: se escribe lo mismo que deja escrito el juego al hacerlo.

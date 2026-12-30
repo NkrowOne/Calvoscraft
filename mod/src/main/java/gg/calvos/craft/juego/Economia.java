@@ -19,8 +19,12 @@ public final class Economia {
 	static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
 	private static final int SEMANA = 7;
 	private static final int MES = 30;
-	private static final int DE_SEMANA = 300;
-	private static final int DEL_MES = 1500;
+	private static final int DE_SEMANA = 200;
+	private static final int DEL_MES = 500;
+	/** Lo que se suma al primer regalo, para que quien empieza pueda pagarse el kit básico de la armería. */
+	private static final int ESTRENO = 50;
+	/** Los días que no la traen de serie, uno de cada tantos regalos lleva una tirada gratis por sorpresa. */
+	private static final int SORPRESA = 4;
 	/** Sin hacer nada durante este tiempo, el que pasa conectado deja de contar. */
 	private static final long AUSENTE = 2 * 60 * 1000;
 	private static final int MINUTO = 1200;
@@ -86,14 +90,14 @@ public final class Economia {
 	}
 
 	/** El de un día de la racha que se cobra en esa fecha: tras terminar una obra, es doble. */
-	static Regalo regalo(int dia, long fecha) {
-		Regalo r = regalo(dia);
+	static Regalo regalo(UUID id, int dia, long fecha) {
+		Regalo r = regalo(dia, dia == 1 && (Parcelas.cuenta(id).dia == 0 || Parcelas.cuenta(id).primero == fecha));
 		return !Monumento.fiesta(fecha) ? r : new Regalo(r.monedas * 2, r.fichas * 2, r.objetos.stream().map(i -> i.copyWithCount(i.getCount() * 2)).toList());
 	}
 
-	private static Regalo regalo(int dia) {
+	private static Regalo regalo(int dia, boolean estreno) {
 		int enSemana = (dia - 1) % SEMANA + 1;
-		int monedas = 100 + 25 * (Math.min(dia, SEMANA) - 1);
+		int monedas = 50 + 10 * (Math.min(dia, SEMANA) - 1) + (estreno ? ESTRENO : 0);
 		int fichas = 0;
 		List<ItemStack> l = new ArrayList<>();
 		switch (enSemana) {
@@ -134,8 +138,13 @@ public final class Economia {
 		int dia = diaDeRacha(id);
 		boolean doble = Monumento.fiesta(hoy());
 		int veces = doble ? 2 : 1;
-		Regalo r = regalo(dia, hoy());
+		Regalo previsto = regalo(id, dia, hoy());
+		boolean sorpresa = previsto.fichas == 0 && j.getRandom().nextInt(SORPRESA) == 0;
+		Regalo r = sorpresa ? new Regalo(previsto.monedas, veces, previsto.objetos) : previsto;
 		Parcelas.cambiar(id, c -> {
+			if (c.dia == 0) {
+				c.primero = hoy();
+			}
 			c.dia = hoy();
 			c.racha = dia;
 			c.mejorRacha = Math.max(c.mejorRacha, dia);
@@ -151,7 +160,7 @@ public final class Economia {
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		Mercado.asentar(j);
-		String titulo = dia % MES == 0 ? "Un mes seguido · " + DEL_MES * veces + " monedas extra" : dia % SEMANA == 0 ? "Semana completa · " + DE_SEMANA * veces + " monedas extra" : doble ? "Regalo doble" : "Has recibido";
+		String titulo = dia % MES == 0 ? "Un mes seguido · " + DEL_MES * veces + " monedas extra" : dia % SEMANA == 0 ? "Semana completa · " + DE_SEMANA * veces + " monedas extra" : doble ? "Regalo doble" : sorpresa ? "¡Sorpresa! Una tirada gratis" : "Has recibido";
 		return new Recibo("Regalo de hoy", doble ? "Hoy, tu regalo es doble." : "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : suelo ? "Lo que no cabía está en el suelo, a tus pies. " : "");
 	}
 }

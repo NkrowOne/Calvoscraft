@@ -21,7 +21,7 @@ A_MANO = {"writable_book": "book_writable", "written_book": "book_written", "exp
           "fire_charge": "fireball", "nether_brick": "netherbrick", "baked_potato": "potato_baked", "wooden_sword": "wood_sword", "cooked_cod": "fish_cooked", "dragon_breath": "dragons_breath", "ender_eye": "ender_eye",
           "melon": "melon_side", "pumpkin": "pumpkin_side", "red_bed": "bed_red", "enchanted_book": "book_enchanted", "book": "book_normal", "shulker_box": "shulker_top_undyed", "ender_chest": "ender_chest_front", "chest": "chest_front",
           "lantern": "lantern", "lead": "lead", "totem_of_undying": "totem", "elytra": "elytra", "saddle": "saddle", "flowering_azalea": "flowering_azalea_side", "ink_sac": "dye_powder_black", "bone_meal": "dye_powder_white", "mutton": "mutton_raw", "minecart": "minecart_normal",
-          "bell": "villagebell", "knowledge_book": "book_enchanted", "oak_sign": "sign", "dark_oak_sign": "sign_darkoak", "oak_door": "door_wood"}
+          "bell": "villagebell", "knowledge_book": "book_enchanted", "oak_sign": "sign", "dark_oak_sign": "sign_darkoak", "oak_door": "door_wood", "crossbow": "crossbow_standby", "splash_potion": "potion_bottle_splash", "tropical_fish": "fish_clownfish_raw"}
 for c in "iron spruce birch jungle acacia dark_oak".split():
     A_MANO[f"{c}_door"] = f"door_{c}"
 for c in "black white blue brown".split():
@@ -96,5 +96,9 @@ salida.update({java: f"blocks/{b}" for java, b in {
 }.items()})
 # Bedrock no tiene un dibujo plano del escudo: es nuestro, de generar_menus_bedrock.py.
 salida["shield"] = "ui/calvos/icono_escudo"
+# El de estos bloques es una tira de fotogramas, que en un botón sale entera y aplastada.
+salida.update({"lantern": "items/lantern", "soul_lantern": "items/soul_lantern", "seagrass": "blocks/seagrass_carried", **{f"{c}{o}copper_lantern": f"items/{o}copper_lantern" for c in ("", "waxed_") for o in ("", "exposed_", "weathered_", "oxidized_")},
+               "sea_lantern": "ui/calvos/icono_farol_mar", **{f"prismarine{q}": "blocks/prismarine_bricks" for q in ("", "_slab", "_stairs", "_wall")},
+               **{f"crimson_{q}": "blocks/huge_fungus/crimson_log_top" for q in ("stem", "hyphae")}, **{f"warped_{q}": "blocks/huge_fungus/warped_stem_top" for q in ("stem", "hyphae")}})
 SALIDA.write_text(json.dumps(dict(sorted(salida.items())), separators=(",", ":")) + "\n")
 print(len(salida), "objetos con imagen; sin ella:", " ".join(faltan))
