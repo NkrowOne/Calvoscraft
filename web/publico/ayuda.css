@@ -137,7 +137,6 @@ dl.teclas b { font: 400 1.32rem/1.2 var(--titulos); }
 /* Comandos, como se ven en el chat */
 .filtro { max-width: 28rem; margin-top: 1.7rem; }
 .tema { margin-top: 2.2rem; }
-.tema:focus { outline: 0; }
 .tema h3 { color: var(--oro); font-size: 1.9rem; }
 .tema .ordenes { margin-top: .8rem; }
 .tema i { font-style: normal; color: #ffe39a; }
