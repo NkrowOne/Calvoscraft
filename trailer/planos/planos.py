@@ -244,8 +244,8 @@ D = 6 * T
 HEROES = [("anda1", "doncalvo", 0, 0), ("anda2", "calvorota", -1.5, 1.45), ("anda3", "reycalvo", -1.5, -1.45), ("anda4", "alopecia", -3.0, -2.9), ("anda2", "boladebillar", -3.0, 2.9), ("anda_maza", "calvinator", -4.4, -4.3), ("anda3", "sinpelo", -4.4, 4.3)]
 plano("puerta", D, 12250, [k(0, (249.3, 73.45, 1.2), None, 50, (243.2, 74.85, 0)), k(D * 0.55, (250.0, 73.4, 0.3), None, 48, (244.9, 74.85, 0)), k(D + COLA, (250.6, 73.45, -0.5), None, 47, (246.6, 74.95, 0))], velocidad=[[0, 0.5]], antes=0.8, pulso=0.1, golpes=[[0, 0.8]], ordenes=LIMPIO,
       mallas=[tropa(c, p, 243.6 - C[0] + x, z, -90) for c, p, x, z in HEROES])
-# El héroe no mira atrás: lo persiguen dos y, a los 0,8 tiempos, todo salta por los aires.
-S = 0.8 * T
+# El héroe no mira atrás: lo persiguen dos y, al tiempo siguiente, todo salta por los aires.
+S = T
 D = 2 * T + S
 VEL = [[0, 0.5]]
 J = reloj(VEL)
