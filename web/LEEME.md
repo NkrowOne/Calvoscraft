@@ -49,6 +49,7 @@ Está en `publico/ayuda.html`, con `ayuda.css` y `ayuda.js`. Cada capítulo es u
 - **Capítulo nuevo:** copia un artículo, cambia su `id` y colócalo junto a los de su `data-grupo`. En `data-busca` van las palabras con las que alguien lo buscaría y que no están en el texto.
 - **Apartado desplegable:** es un `<details class="mas">`. Con un `id` se puede enlazar, por ejemplo `/ayuda#voz`.
 - **Ediciones:** lo que solo vale para una lleva la clase `solo-java` o `solo-bedrock`, también dentro de una frase: «Haz clic en ella» y «Tócala».
+- **Lo que aún no está en el juego:** entre `<!--si:cuarto-->` y `<!--fin:cuarto-->`; lo que sustituye, entre las marcas `sin-cuarto`. Se muestra al poner `CUARTO_GRUPO` a `'1'` en `servidor.js`.
 - **Fotos:** van en `publico/img/`, con el prefijo `ayuda-` y en formato webp. Las de los apartados miden 1120 × 630. La que abre el capítulo es de 16:9; en el ordenador se ve su franja central y el título ocupa la parte baja. Si lo importante está arriba, añade la clase `arriba`.
 
 Explica solo lo que ya está en el juego. Si cambian los precios, los comandos o las teclas, actualízala.

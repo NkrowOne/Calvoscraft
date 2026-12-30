@@ -157,6 +157,13 @@ test('guía: completa, con sus recursos y enlaces a capítulos que existen', asy
   for (const [, id] of html.matchAll(/href="\/#([^"]+)"/g)) assert.ok(portada.includes(` id="${id}"`), id);
 });
 
+test('guía: lo del cuarto grupo del juego sale entero o no sale', async () => {
+  const html = await (await fetch(url + '/ayuda')).text();
+  const cuarto = html.includes('id="carteles"');
+  for (const parte of ['#carteles', '/monedas premios', 'ayuda-premios', 'titulo-pelon', '15&nbsp;000 monedas']) assert.equal(html.includes(parte), cuarto, parte);
+  assert.equal(html.includes('6000 monedas'), !cuarto);
+});
+
 test('créditos: están todos los mods, con su autor y su página, y se llega desde la portada y la guía', async () => {
   const r = await fetch(url + '/creditos');
   const html = await r.text();

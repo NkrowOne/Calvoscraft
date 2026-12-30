@@ -110,13 +110,13 @@
   <p class="entradilla">Un terreno propio dentro de la ciudad. Solo construís tú y quien tú autorices.</p>
   <ol class="lista-pasos">
     <li><b>Reclama la primera, gratis.</b> Escribe <code>/parcela</code> y recibirás una pequeña al momento.</li>
-    <li><b>Si prefieres elegirla,</b> escribe <code>/parcela libres</code>, visita la que más te guste y abre su baúl morado. El número de cada una está en el <a href="#carteles">pilar</a> de su entrada.</li>
+    <li><b>Si prefieres elegirla,</b> escribe <code>/parcela libres</code>, visita la que más te guste y abre su baúl morado.<!--si:cuarto--> El número de cada una está en el <a href="#carteles">pilar</a> de su entrada.<!--fin:cuarto--></li>
     <li><b>Amplía cuando quieras.</b> Puedes tener una de cada tamaño, en este orden:</li>
   </ol>
   <ul class="fichas tres">
     <li><b>Pequeña</b><span>14 × 14 bloques</span><strong>Gratis</strong></li>
     <li><b>Mediana</b><span>32 × 32 bloques</span><strong>1500 monedas</strong></li>
-    <li><b>Grande</b><span>72 × 72 bloques</span><strong>15&nbsp;000 monedas</strong></li>
+    <li><b>Grande</b><span>72 × 72 bloques</span><strong><!--si:cuarto-->15&nbsp;000<!--fin:cuarto--><!--si:sin-cuarto-->6000<!--fin:sin-cuarto--> monedas</strong></li>
   </ul>
   <ul class="ordenes texto">
     <li><b>Tú y tus amigos</b><span>Podéis construir en <a href="#creativo">modo creativo</a>, también cuando el otro no está. Añádelos con <code>/parcela amigo</code>.</span></li>
@@ -289,15 +289,15 @@
   <details class="mas" id="titulos">
     <summary><span><b>Títulos para el chat</b><small>Seis, a 500 monedas cada uno</small></span></summary>
     <p>Se muestran junto a tu nombre cada vez que escribes:</p>
-    <p class="titulos"><img src="/img/titulo-billar.webp" alt="Bola de billar" width="348" height="64" loading="lazy"><img src="/img/titulo-frente.webp" alt="Frente infinita" width="370" height="64" loading="lazy"><img src="/img/titulo-champu.webp" alt="Sin champú" width="299" height="64" loading="lazy"><img src="/img/titulo-bolsillo.webp" alt="Bolsillo roto" width="320" height="64" loading="lazy"><img src="/img/titulo-brillo.webp" alt="Brillo propio" width="327" height="64" loading="lazy"><img src="/img/titulo-leyenda.webp" alt="Leyenda calva" width="377" height="64" loading="lazy"></p>
-    <p>Puedes cambiarlo o quitártelo desde el mismo menú.<span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span></p>
-    <p>Este otro no se vende: se consigue al aportar a la <a href="#gran-calva">Gran Calva</a>.</p>
-    <p class="titulos"><img src="/img/titulo-pelon.webp" alt="Pelón" width="171" height="64" loading="lazy"></p>
+    <!--si:cuarto--><p class="titulos"><img src="/img/titulo-billar.webp" alt="Bola de billar" width="348" height="64" loading="lazy"><img src="/img/titulo-frente.webp" alt="Frente infinita" width="370" height="64" loading="lazy"><img src="/img/titulo-champu.webp" alt="Sin champú" width="299" height="64" loading="lazy"><img src="/img/titulo-bolsillo.webp" alt="Bolsillo roto" width="320" height="64" loading="lazy"><img src="/img/titulo-brillo.webp" alt="Brillo propio" width="327" height="64" loading="lazy"><img src="/img/titulo-leyenda.webp" alt="Leyenda calva" width="377" height="64" loading="lazy"></p><!--fin:cuarto--><!--si:sin-cuarto--><p><b>Bola de billar, Frente infinita, Sin champú, Bolsillo roto, Brillo propio y Leyenda calva.</b></p><!--fin:sin-cuarto-->
+    <p>Puedes cambiarlo o quitártelo desde el mismo menú.<!--si:cuarto--><span class="solo-bedrock"> En Bedrock se ven como texto, entre corchetes.</span><!--fin:cuarto--></p>
+    <!--si:cuarto--><p>Este otro no se vende: se consigue al aportar a la <a href="#gran-calva">Gran Calva</a>.</p>
+    <p class="titulos"><img src="/img/titulo-pelon.webp" alt="Pelón" width="171" height="64" loading="lazy"></p><!--fin:cuarto-->
   </details>
   <details class="mas" id="gran-calva">
-    <summary><span><b>La Gran Calva</b><small>La estatua que levanta toda la ciudad, y sus premios</small></span></summary>
-    <p>Se construye en cinco fases. Cada una se completa con las monedas que aportan los jugadores, y puedes ver cómo crece en el barrio norte, junto a la plaza del Gran Cerezo. Las monedas aportadas no se devuelven, pero dan premios:</p>
-    <div class="parte">
+    <summary><span><b>La Gran Calva</b><small>La estatua que levanta toda la ciudad<!--si:cuarto-->, y sus premios<!--fin:cuarto--></small></span></summary>
+    <p>Se construye en cinco fases. Cada una se completa con las monedas que aportan los jugadores, y puedes ver cómo crece en el barrio norte, junto a la plaza del Gran Cerezo. Las monedas aportadas no se devuelven<!--si:cuarto-->, pero dan premios:<!--fin:cuarto--><!--si:sin-cuarto-->. Los nombres de quienes más aportan aparecen en su placa.<!--fin:sin-cuarto--></p>
+    <!--si:cuarto--><div class="parte">
       <img src="/img/ayuda-premios.webp" alt="La Gran Calva terminada, con los nombres en su placa y la figura de un jugador con el laurel de oro" width="1120" height="630" loading="lazy">
       <ul class="ordenes texto">
         <li><b>500 monedas</b><span>El título «Pelón» y un casco de obra.</span></li>
@@ -306,7 +306,7 @@
         <li><b>Los tres primeros</b><span>La estatua en miniatura, para colocarla en su parcela.</span></li>
       </ul>
     </div>
-    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima obra empieza una semana después.</p>
+    <p>Escribe <code>/monedas premios</code> para ver los tuyos y recogerlos. Los de los primeros se entregan al terminar la obra. Durante los tres días siguientes, el regalo diario de Ivy es doble. La próxima obra empieza una semana después.</p><!--fin:cuarto-->
   </details>
 </article>
 
@@ -328,7 +328,7 @@
   <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un aura, recibes monedas a cambio.</p>
 </article>
 
-<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="cartel señal flecha plano barrio teletransporte tp volver casa portal noria plaza spawn home">
+<article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="<!--si:cuarto-->cartel señal flecha plano barrio <!--fin:cuarto-->teletransporte tp volver casa portal noria plaza spawn home">
   <img class="foto-guia" src="/img/ayuda-viajar.webp" alt="La plaza, con los portales Tu parcela y Mundo salvaje a los lados de la fuente" width="1120" height="630" loading="lazy">
   <h2>Moverse por el servidor</h2>
   <p class="entradilla">En la plaza hay dos portales: el azul lleva a tu parcela y el verde, al mundo salvaje. También puedes viajar con comandos.</p>
@@ -341,7 +341,7 @@
     <li><code>/tpa Nombre</code><span>Pide permiso para ir hasta otro jugador. La petición caduca en un minuto.</span></li>
   </ul>
   <p class="aviso"><b>Fuera de la ciudad,</b> los viajes tardan cinco segundos. No te muevas, o se cancelarán. En combate no se puede viajar.</p>
-  <details class="mas" id="carteles">
+  <!--si:cuarto--><details class="mas" id="carteles">
     <summary><span><b>Los carteles de la ciudad</b><small>Para llegar a pie a cualquier parcela</small></span></summary>
     <div class="parte">
       <img src="/img/ayuda-carteles.webp" alt="Un indicador en un cruce, con flechas hacia la plaza y hacia varias parcelas por su número" width="1120" height="630" loading="lazy">
@@ -357,7 +357,7 @@
         <li><b>Colores</b><span>El Barrio Norte es morado; el Este, verde; el Sur, naranja, y el Oeste, azul.</span></li>
       </ul>
     </div>
-  </details>
+  </details><!--fin:cuarto-->
 </article>
 
 <article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
@@ -747,7 +747,7 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/monedas">/monedas</button><span>Cuántas monedas tienes y en qué gastarlas.</span></li>
       <li><button type="button" data-copiar="/monedas enviar ">/monedas enviar Nombre 100</button><span>Envía 100 monedas. Hasta 500 al día, tras 3 horas de juego.</span></li>
-      <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la Gran Calva.</span></li>
+      <!--si:cuarto--><li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a la Gran Calva.</span></li><!--fin:cuarto-->
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Te lleva al puesto de Candela.</span></li>
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abre la Calvomática.</span></li>
       <li><button type="button" data-copiar="/calvomatica auras">/calvomatica auras</button><span>Elige o quita tu aura.</span></li>
