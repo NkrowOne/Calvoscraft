@@ -17,11 +17,101 @@
    6,
    -32
   ],
-  "version": "87971841b86f",
+  "version": "2bef0b1107ff",
   "suelo": 52,
   "salida": 12,
   "grada": 47,
   "radio_grada": 29.5,
+  "piezas": [
+   {
+    "cual": "gamba",
+    "x": 16.853,
+    "y": 59.6,
+    "z": 7.273,
+    "giro": 112.5,
+    "escala": 4
+   },
+   {
+    "cual": "mejillon",
+    "x": 7.273,
+    "y": 58.7,
+    "z": 16.853,
+    "giro": 157.5,
+    "escala": 3.4
+   },
+   {
+    "cual": "limon",
+    "x": -6.273,
+    "y": 59.6,
+    "z": 16.853,
+    "giro": -157.5,
+    "escala": 4
+   },
+   {
+    "cual": "mejillon",
+    "x": -15.853,
+    "y": 58.7,
+    "z": 7.273,
+    "giro": -112.5,
+    "escala": 3.4
+   },
+   {
+    "cual": "gamba",
+    "x": -15.853,
+    "y": 59.6,
+    "z": -6.273,
+    "giro": -67.5,
+    "escala": 4
+   },
+   {
+    "cual": "mejillon",
+    "x": -6.273,
+    "y": 58.7,
+    "z": -15.853,
+    "giro": -22.5,
+    "escala": 3.4
+   },
+   {
+    "cual": "limon",
+    "x": 7.273,
+    "y": 59.6,
+    "z": -15.853,
+    "giro": 22.5,
+    "escala": 4
+   },
+   {
+    "cual": "mejillon",
+    "x": 16.853,
+    "y": 58.7,
+    "z": -6.273,
+    "giro": 67.5,
+    "escala": 3.4
+   },
+   {
+    "cual": "tenedor",
+    "x": -19.5,
+    "y": 31.65,
+    "z": 0.5,
+    "giro": -90,
+    "escala": 12.7
+   },
+   {
+    "cual": "cuchillo",
+    "x": 20.5,
+    "y": 31.65,
+    "z": 0.5,
+    "giro": 90,
+    "escala": 12.7
+   },
+   {
+    "cual": "hogaza",
+    "x": -6.5,
+    "y": 23.5,
+    "z": -19.5,
+    "giro": -6,
+    "escala": 7
+   }
+  ],
   "pisos": [
    52,
    42,
@@ -221,14 +311,416 @@
  "fortaleza": {
   "esquina": [
    -48,
-   0,
+   9,
    -48
   ],
-  "version": "1a02f564e4e1",
+  "version": "736eaddc2309",
   "suelo": 30,
   "salida": 13,
   "grada": 41,
   "radio_grada": 29.5,
+  "piezas": [
+   {
+    "cual": "estandarte",
+    "x": -7,
+    "y": 44.9,
+    "z": -22.5,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "estandarte",
+    "x": 8,
+    "y": 44.9,
+    "z": -22.5,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "gargola",
+    "x": -10,
+    "y": 54.25,
+    "z": -20,
+    "giro": 0,
+    "escala": 1.5
+   },
+   {
+    "cual": "gargola",
+    "x": -3,
+    "y": 54.25,
+    "z": -20,
+    "giro": 0,
+    "escala": 1.5
+   },
+   {
+    "cual": "gargola",
+    "x": 3,
+    "y": 54.25,
+    "z": -20,
+    "giro": 0,
+    "escala": 1.5
+   },
+   {
+    "cual": "gargola",
+    "x": 10,
+    "y": 54.25,
+    "z": -20,
+    "giro": 0,
+    "escala": 1.5
+   },
+   {
+    "cual": "gargola",
+    "x": -15,
+    "y": 58.25,
+    "z": -27,
+    "giro": 0,
+    "escala": 1.5
+   },
+   {
+    "cual": "gargola",
+    "x": 15,
+    "y": 58.25,
+    "z": -27,
+    "giro": 0,
+    "escala": 1.5
+   },
+   {
+    "cual": "brasero",
+    "x": -9,
+    "y": 34.0,
+    "z": -19,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "brasero",
+    "x": 9,
+    "y": 34.0,
+    "z": -19,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "estandarte",
+    "x": 22.5,
+    "y": 37.9,
+    "z": -6,
+    "giro": 90,
+    "escala": 2
+   },
+   {
+    "cual": "estandarte",
+    "x": 22.5,
+    "y": 37.9,
+    "z": 6,
+    "giro": 90,
+    "escala": 2
+   },
+   {
+    "cual": "estandarte",
+    "x": 6,
+    "y": 37.9,
+    "z": 22.5,
+    "giro": 180,
+    "escala": 2
+   },
+   {
+    "cual": "estandarte",
+    "x": -6,
+    "y": 37.9,
+    "z": 22.5,
+    "giro": 180,
+    "escala": 2
+   },
+   {
+    "cual": "estandarte",
+    "x": -22.5,
+    "y": 37.9,
+    "z": 6,
+    "giro": 270,
+    "escala": 2
+   },
+   {
+    "cual": "estandarte",
+    "x": -22.5,
+    "y": 37.9,
+    "z": -6,
+    "giro": 270,
+    "escala": 2
+   },
+   {
+    "cual": "pozo",
+    "x": 14,
+    "y": 34.75,
+    "z": 14,
+    "giro": 180,
+    "escala": 2.5
+   },
+   {
+    "cual": "pozo",
+    "x": -14,
+    "y": 34.75,
+    "z": -13,
+    "giro": 0,
+    "escala": 2.5
+   },
+   {
+    "cual": "provisiones",
+    "x": 14,
+    "y": 33.25,
+    "z": -12.5,
+    "giro": 0,
+    "escala": 1.5
+   },
+   {
+    "cual": "provisiones",
+    "x": -14,
+    "y": 33.25,
+    "z": 14.5,
+    "giro": 180,
+    "escala": 1.5
+   },
+   {
+    "cual": "fragua",
+    "x": 14.213,
+    "y": 33.25,
+    "z": 23.829,
+    "giro": 135.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_rojo",
+    "x": 11.738,
+    "y": 40.2,
+    "z": 21.354,
+    "giro": 135.0,
+    "escala": 2
+   },
+   {
+    "cual": "armero",
+    "x": 19.021,
+    "y": 33.25,
+    "z": 19.021,
+    "giro": 135.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_rojo",
+    "x": 16.546,
+    "y": 40.2,
+    "z": 16.546,
+    "giro": 135.0,
+    "escala": 2
+   },
+   {
+    "cual": "fruteria",
+    "x": 23.829,
+    "y": 33.25,
+    "z": 14.213,
+    "giro": 135.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_rojo",
+    "x": 21.354,
+    "y": 40.2,
+    "z": 11.738,
+    "giro": 135.0,
+    "escala": 2
+   },
+   {
+    "cual": "panaderia",
+    "x": -14.213,
+    "y": 33.25,
+    "z": 23.829,
+    "giro": -135.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_azul",
+    "x": -11.738,
+    "y": 40.2,
+    "z": 21.354,
+    "giro": -135.0,
+    "escala": 2
+   },
+   {
+    "cual": "escribania",
+    "x": -19.021,
+    "y": 33.25,
+    "z": 19.021,
+    "giro": -135.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_azul",
+    "x": -16.546,
+    "y": 40.2,
+    "z": 16.546,
+    "giro": -135.0,
+    "escala": 2
+   },
+   {
+    "cual": "telas",
+    "x": -23.829,
+    "y": 33.25,
+    "z": 14.213,
+    "giro": -135.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_azul",
+    "x": -21.354,
+    "y": 40.2,
+    "z": 11.738,
+    "giro": -135.0,
+    "escala": 2
+   },
+   {
+    "cual": "fragua",
+    "x": -14.213,
+    "y": 33.25,
+    "z": -23.829,
+    "giro": -45.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_rojo",
+    "x": -11.738,
+    "y": 40.2,
+    "z": -21.354,
+    "giro": -45.0,
+    "escala": 2
+   },
+   {
+    "cual": "armero",
+    "x": -19.021,
+    "y": 33.25,
+    "z": -19.021,
+    "giro": -45.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_rojo",
+    "x": -16.546,
+    "y": 40.2,
+    "z": -16.546,
+    "giro": -45.0,
+    "escala": 2
+   },
+   {
+    "cual": "fruteria",
+    "x": -23.829,
+    "y": 33.25,
+    "z": -14.213,
+    "giro": -45.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_rojo",
+    "x": -21.354,
+    "y": 40.2,
+    "z": -11.738,
+    "giro": -45.0,
+    "escala": 2
+   },
+   {
+    "cual": "panaderia",
+    "x": 14.213,
+    "y": 33.25,
+    "z": -23.829,
+    "giro": 45.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_azul",
+    "x": 11.738,
+    "y": 40.2,
+    "z": -21.354,
+    "giro": 45.0,
+    "escala": 2
+   },
+   {
+    "cual": "escribania",
+    "x": 19.021,
+    "y": 33.25,
+    "z": -19.021,
+    "giro": 45.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_azul",
+    "x": 16.546,
+    "y": 40.2,
+    "z": -16.546,
+    "giro": 45.0,
+    "escala": 2
+   },
+   {
+    "cual": "telas",
+    "x": 23.829,
+    "y": 33.25,
+    "z": -14.213,
+    "giro": 45.0,
+    "escala": 1.5
+   },
+   {
+    "cual": "toldo_azul",
+    "x": 21.354,
+    "y": 40.2,
+    "z": -11.738,
+    "giro": 45.0,
+    "escala": 2
+   },
+   {
+    "cual": "brasero",
+    "x": 9,
+    "y": 34.0,
+    "z": 21,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "brasero",
+    "x": -9,
+    "y": 34.0,
+    "z": 21,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "brasero",
+    "x": 21,
+    "y": 34.0,
+    "z": 9,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "brasero",
+    "x": 21,
+    "y": 34.0,
+    "z": -9,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "brasero",
+    "x": -21,
+    "y": 34.0,
+    "z": 9,
+    "giro": 0,
+    "escala": 2
+   },
+   {
+    "cual": "brasero",
+    "x": -21,
+    "y": 34.0,
+    "z": -9,
+    "giro": 0,
+    "escala": 2
+   }
+  ],
   "rejas": [
    [
     [
