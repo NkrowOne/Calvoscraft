@@ -75,7 +75,7 @@ public final class Formularios {
 	private static final int LARGO = 42, LINEAS = 2;
 	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
-	private static final Pattern ICONO = Pattern.compile("[:;]icono=([^;]+)");
+	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
@@ -94,8 +94,8 @@ public final class Formularios {
 
 	static {
 		String[][] ordenes = {
-			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side"}, {"parcela ver", "blocks/grass_side"}, {"parcela dejar", "ui/icon_trash"},
-			{"parcela", "blocks/grass_side"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"},
+			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side_carried"}, {"parcela ver", "blocks/grass_side_carried"}, {"parcela dejar", "ui/icon_trash"},
+			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos convocar dice", "items/breeze_rod"}, {"juegos convocar brocha", "items/snowball"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
 			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
@@ -111,8 +111,6 @@ public final class Formularios {
 			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
 		}
 		IMAGENES.put("player_head", "ui/icon_steve");
-		IMAGENES.put("oak_sign", "items/sign");
-		IMAGENES.put("dark_oak_sign", "items/sign_darkoak");
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
 		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
@@ -458,10 +456,10 @@ public final class Formularios {
 		if (propio != null && (propio.startsWith("calvoscraft/"))) {
 			return propio;
 		}
-		// La marca la pone Ventanas: «cc:icono=bell;…».
+		// La marca la pone Ventanas: «cc:icono=bell;…», «cc:cara=Nombre» o «cc:imagen=discord».
 		String marca = b.button().label().getStyle().getInsertion();
 		Matcher m = ICONO.matcher(marca != null ? marca : "");
-		String deJava = m.find() ? IMAGENES.get(m.group(1)) : null;
+		String deJava = !m.find() ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
 		return deJava != null ? deJava : propio;
 	}
 

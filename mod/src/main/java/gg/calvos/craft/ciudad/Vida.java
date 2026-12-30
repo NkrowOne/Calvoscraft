@@ -128,6 +128,8 @@ public final class Vida {
 		texto(nivel, mx - 4, my + 17.2, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
 		Esculpidas.preparar(nivel, maquina, Boceto.DATOS.getAsJsonObject("ivy"));
 		Estatua.prepararTodas(nivel);
+		Campeon.preparar(nivel);
+		Laureada.preparar(nivel);
 		ParcelasBedrock.preparar(nivel);
 		avioneta(nivel);
 		animales(nivel);
@@ -144,6 +146,14 @@ public final class Vida {
 		Pieza p = new Pieza(x, y, z, crear);
 		PIEZAS.add(p);
 		return p;
+	}
+
+	/** Lo quita y no vuelve a aparecer. */
+	static void quitar(Pieza p) {
+		PIEZAS.remove(p);
+		if (p.viva()) {
+			p.entidad.discard();
+		}
 	}
 
 	static Entity deNbt(ServerLevel nivel, String nbt) {

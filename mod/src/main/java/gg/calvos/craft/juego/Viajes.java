@@ -63,8 +63,12 @@ public final class Viajes {
 		if (Proteccion.ciudad(j) || Proteccion.libre(j)) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&fDisponible solo desde la ciudad. ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
+		soloEnCasa(j);
 		return false;
+	}
+
+	static void soloEnCasa(ServerPlayer j) {
+		j.sendSystemMessage(Texto.aviso("&fDisponible solo desde la ciudad. ").append(Texto.boton("&e[Volver a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
 	}
 
 	public static void tick(MinecraftServer servidor) {
@@ -142,6 +146,13 @@ public final class Viajes {
 				Texto.aviso("&fTu tumba guarda tus objetos &e8 minutos&f. ").append(Texto.boton("&e[Viajar hasta ella]", "/tumba", "&7Un viaje por cada muerte. Llegarás a unos pasos de la tumba"))
 			);
 		}
+	}
+
+	/** Si «/tumba» lleva ahora mismo a la que está ahí. */
+	static boolean puedeTumba(ServerPlayer j, GlobalPos tumba) {
+		Muerte m = reciente(j);
+		return m != null && tumba.dimension() == Level.OVERWORLD && m.sitio.dimension() == Level.OVERWORLD && m.sitio.pos().closerThan(tumba.pos(), 24)
+			&& (Proteccion.ciudad(j) || Proteccion.libre(j)) && !Combate.enCombate(j);
 	}
 
 	/** Un viaje por muerte, a unos pasos de la tumba. */

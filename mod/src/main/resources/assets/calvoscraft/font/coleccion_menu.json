@@ -187,7 +187,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_encargos_00.png",
+   "file": "calvoscraft:font/coleccion_semana_00.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -196,7 +196,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_encargos_01.png",
+   "file": "calvoscraft:font/coleccion_semana_01.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -205,7 +205,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_encargos_02.png",
+   "file": "calvoscraft:font/coleccion_semana_02.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -214,7 +214,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_encargos_10.png",
+   "file": "calvoscraft:font/coleccion_semana_10.png",
    "height": 28,
    "ascent": -85,
    "chars": [
@@ -223,7 +223,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_encargos_11.png",
+   "file": "calvoscraft:font/coleccion_semana_11.png",
    "height": 28,
    "ascent": -85,
    "chars": [
@@ -232,7 +232,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_encargos_12.png",
+   "file": "calvoscraft:font/coleccion_semana_12.png",
    "height": 28,
    "ascent": -85,
    "chars": [

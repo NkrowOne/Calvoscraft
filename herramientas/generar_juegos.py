@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 import generar_fortaleza
+from esculpir_juegos import PIEZAS
 from generar_fortaleza import fortaleza
 
 RAIZ = Path(__file__).resolve().parents[1] / "mod/src/main/resources"
@@ -41,6 +42,7 @@ class Escena:
         self.paleta, self.ids = ["air"], {"air": 0}
         self.rng = np.random.default_rng(semilla)
         self.azar = self.rng.random(X.shape)
+        self.piezas = []
 
     def id(self, b):
         if b not in self.ids:
@@ -210,54 +212,50 @@ def menu():
     e = Escena(11)
     a, b, c = PISOS
     disco = RAD < PLATO
-    # Primero: paella, en su paellera con dos asas.
+    # Primero: paella. El suelo, solo arroz con ocho tiras de pimiento; lo demás, con volumen y apoyado en el borde de la paellera, donde se reconoce.
     p = disco & (Y == a)
-    e.pinta(p, ("yellow_wool", 5), ("yellow_concrete", 3), ("honeycomb_block", 2), ("yellow_terracotta", 1))
-    for _ in range(26):
-        x, z = e.rng.uniform(-12, 12, 2)
-        if math.hypot(x, z) < 12.5:
-            e.pon(x, a, z, "lime_concrete")
-    for k in range(9):  # tiras de pimiento
-        g, r = math.radians(k * 40 + 12), 5.6 + (k % 2) * 3
-        for t in range(-2, 3):
-            e.pon(r * math.cos(g) - t * math.sin(g), a, r * math.sin(g) + t * math.cos(g), "red_concrete")
-    for k in range(6):  # mejillones abiertos
-        g = math.radians(k * 60 + 42)
-        x, z = 9.6 * math.cos(g), 9.6 * math.sin(g)
-        m = p & ((((XC - x) * math.cos(g) + (ZC - z) * math.sin(g)) / 2.6) ** 2 + ((-(XC - x) * math.sin(g) + (ZC - z) * math.cos(g)) / 1.7) ** 2 < 1)
-        e.pinta(m, "black_concrete")
-        e.pon(x, a, z, "orange_concrete")
-        e.pon(x + math.cos(g), a, z + math.sin(g), "orange_concrete")
-    for k in range(3):  # gambas
-        g0 = math.radians(k * 120 + 72)
-        cx, cz = 5.2 * math.cos(g0), 5.2 * math.sin(g0)
-        for t in range(11):
-            g = g0 + 0.6 + t * 0.42
-            e.pon(cx + 2.7 * math.cos(g), a, cz + 2.7 * math.sin(g), "red_terracotta" if t in (0, 10) else "white_wool" if t % 3 == 0 else "orange_wool")
-    for k in range(4):  # limón
-        g = math.radians(k * 90 + 20)
-        m = p & (np.hypot(XC - 13.4 * math.cos(g), ZC - 13.4 * math.sin(g)) < 2.1)
-        e.pinta(m, "white_wool")
-        e.pinta(m & (np.hypot(XC - 13.4 * math.cos(g), ZC - 13.4 * math.sin(g)) < 1.3), "yellow_glazed_terracotta")
-        e.pinta(m & (np.hypot(XC - 13.4 * math.cos(g), ZC - 13.4 * math.sin(g)) < 1.3), "yellow_concrete")
-    e.pinta(p & (RAD > PLATO - 1.2), "polished_deepslate")
+    e.pinta(p, "yellow_wool")
+    e.pinta(p & (RAD > PLATO - 2.2 + 0.7 * np.sin(np.radians(ANG * 5)) + 0.4 * np.sin(np.radians(ANG * 11))), "orange_terracotta")  # el socarrat
+    for k in range(8):
+        g = math.radians(k * 45)
+        largo, ancho = XC * math.cos(g) + ZC * math.sin(g), -XC * math.sin(g) + ZC * math.cos(g)
+        e.pinta(p & (largo > 5) & (largo < 11.5) & (np.abs(ancho) < (0.6 if k % 2 == 0 else 0.8)), "red_concrete")
+    e.pinta((RAD >= PLATO) & (RAD < PLATO + 1.5) & (Y >= a - 1) & (Y < a + 2), "polished_deepslate")
+    e.pinta((RAD >= PLATO + 0.8) & (RAD < PLATO + 2.2) & (Y == a + 2), "deepslate_tiles")
+    for k in range(8):
+        g = math.radians(k * 45 + 22.5)
+        u, w, h = XC * math.cos(g) + ZC * math.sin(g) - PLATO - 1.4, -XC * math.sin(g) + ZC * math.cos(g), Y - a - 1.0
+        fuera = (h >= 0) & (RAD >= PLATO)
+        cual = "mejillon" if k % 2 else "limon" if k % 4 else "gamba"
+        e.piezas.append((cual, (PLATO + 2.2) * math.cos(g) + 0.5, a + 1.6, (PLATO + 2.2) * math.sin(g) + 0.5, math.degrees(math.atan2(math.cos(g), -math.sin(g)))))
+        if k % 2:  # las dos valvas
+            for m in (-1, 1):
+                q = math.radians(27 * m)
+                ancho, largo = w * math.cos(q) - h * math.sin(q), w * math.sin(q) + h * math.cos(q)
+                e.pinta(fuera & (np.hypot(ancho / 2.3, (largo - 4.8) / 4.2) < 1) & (np.abs(u - 0.6) < 1.1), "calvoscraft:obra[material=negro]")
+        elif k % 4:
+            e.pinta(fuera & (np.abs(u - 0.6) < 1.1) & (np.hypot(w, h) < 5.6), "calvoscraft:obra[material=amarillo]")
+        else:
+            for t in np.linspace(0, 4.1, 40):
+                e.pinta(fuera & ((u - 0.6) ** 2 + (w + 3.3 * math.cos(t)) ** 2 + (h - 5.4 - 3.3 * math.sin(t)) ** 2 < 1.5 ** 2), "calvoscraft:obra[material=naranja]")
+            e.pinta(fuera & (np.abs(u - 0.6) < 1.1) & (np.abs(w + 3.4) < 1.6) & (h > 1) & (h < 5.5), "calvoscraft:obra[material=rojo]")
+    e.pinta((RAD >= PLATO) & (RAD < PLATO + 5) & (Y > a) & (Y < a + 11) & (e.W == 0), "barrier")
     # Segundo: tortilla de patatas, con un corte de porción.
     t = disco & (Y == b)
-    ruido = np.sin(XC * 0.9 + 1.3 * np.sin(ZC * 0.5)) + np.sin(ZC * 0.8 + 1.7 * np.sin(XC * 0.6)) + e.azar[:, :1, :]
-    e.pinta(t, ("honeycomb_block", 3), ("yellow_wool", 2), ("yellow_concrete", 2))
-    e.pinta(t & (ruido > 1.25), ("orange_terracotta", 2), ("honeycomb_block", 1))
-    e.pinta(t & (ruido > 1.9), "terracotta")
-    e.pinta(t & (ruido < -0.9), ("smooth_sandstone", 1), ("yellow_wool", 1))
-    e.pinta(t & (RAD > PLATO - 1.6), ("orange_terracotta", 1), ("terracotta", 1))
+    ruido = np.sin(XC * 0.42 + 1.3 * np.sin(ZC * 0.3)) + np.sin(ZC * 0.38 + 1.7 * np.sin(XC * 0.27))
+    e.pinta(t, "yellow_wool")
+    e.pinta(t & (ruido > 0.9), "honeycomb_block")  # por donde está más tostada
+    e.pinta(t & (ruido > 1.5), "orange_terracotta")
+    e.pinta(t & (RAD > PLATO - 1.6), "orange_terracotta")
     for g in (20, 68):
         g = math.radians(g)
         l = np.abs(-XC * math.sin(g) + ZC * math.cos(g)) < 0.6
         e.pinta(t & l & (XC * math.cos(g) + ZC * math.sin(g) > 0), "smooth_sandstone")
     # Postre: flan con caramelo, nata y una guinda.
     f = disco & (Y == c)
-    e.pinta(f, ("yellow_wool", 1), ("smooth_sandstone", 1))
+    e.pinta(f, "yellow_wool")
     onda = 10.5 + 1.8 * np.sin(np.radians(ANG * 7)) + 0.8 * np.sin(np.radians(ANG * 11 + 40))
-    e.pinta(f & (RAD < onda), ("brown_terracotta", 3), ("packed_mud", 1))
+    e.pinta(f & (RAD < onda), "brown_terracotta")
     e.pinta(f & (RAD < onda) & (np.abs(RAD - 7.2) < 0.7) & (ANG > 190) & (ANG < 285), "orange_terracotta")
     e.pinta(f & (RAD < 3.6 + 0.7 * np.sin(np.radians(ANG * 6))), "white_wool")
     e.pinta(f & (RAD < 1.6), "red_concrete")
@@ -283,14 +281,13 @@ def menu():
     ten |= (np.abs(ZC) < 4.6) & (np.abs(XC + 20) < 1.1) & (Y >= y + 22) & (Y < y + 26)
     for k in (-4, -1.4, 1.4, 4):
         ten |= (np.abs(ZC - k) < 0.8) & (np.abs(XC + 20) < 1.1) & (Y >= y + 25) & (Y < y + 38)
-    e.pinta(ten, ("iron_block", 1))
-    e.pinta(ten & (Y < y + 12), ("polished_diorite", 1), ("iron_block", 2))
+    e.pinta(ten, "calvoscraft:obra[material=hierro]")
+    e.piezas.append(("tenedor", -19.5, y + 0.6, 0.5, -90))
     cuch = (np.abs(XC - 20) < 1.1) & (np.abs(ZC) < 1.6) & (Y > y) & (Y < y + 15)
-    e.pinta(cuch, ("dark_oak_planks", 1))
-    e.pinta(cuch & (np.isin(Y, (y + 3, y + 8, y + 13))), "gold_block")
+    e.pinta(cuch, "calvoscraft:obra[material=tablas]")
     hoja = (np.abs(XC - 20) < 0.8) & (Y >= y + 15) & (Y < y + 38) & (ZC > -2.6) & (ZC < 2.8 - np.maximum(0, Y - y - 30) * 0.7)
-    e.pinta(hoja, "iron_block")
-    e.pinta(hoja & (ZC < -1.6), "smooth_quartz")
+    e.pinta(hoja, "calvoscraft:obra[material=hierro]")
+    e.piezas.append(("cuchillo", 20.5, y + 0.6, 0.5, 90))
     # Un vaso de vino.
     vx, vz = 15, -19
     v = np.hypot(XC - vx, ZC - vz)
@@ -302,8 +299,8 @@ def menu():
     e.pinta((copa <= 0.8) & (Y == y + 13), "red_concrete")
     # Una barra de pan.
     pan = tubo([(-16, y + 2, -19), (-8, y + 3, -21), (2, y + 2, -20)], [2.2, 3, 2])
-    e.pinta(superficie(pan) & (Y > y), ("honeycomb_block", 1), ("orange_terracotta", 2))
-    e.pinta(pan & (np.floor((XC - ZC) / 1.0) % 5 == 0) & (Y > y + 4), "smooth_sandstone")
+    e.pinta(superficie(pan) & (Y > y), "calvoscraft:obra[material=naranja]")
+    e.piezas.append(("hogaza", -6.5, y + 1, -19.5, -6))
     grada(e, a - 5)
     return e, a, 12
 
@@ -610,7 +607,7 @@ def nbt(e, archivo, donde=None):
     o += lista("palette", 10, len(usados))
     for v in usados:
         nombre, _, props = e.paleta[v].partition("[")
-        o += b"\x08" + s("id") + s("minecraft:" + nombre)
+        o += b"\x08" + s("id") + s(nombre if ":" in nombre else "minecraft:" + nombre)
         if props:
             o += b"\x0a" + s("properties")
             for p in props[:-1].split(","):
@@ -645,6 +642,12 @@ def partida_y_entorno(e):
     return esquina, version, entorno
 
 
+def pieza(cual, x, y, z, giro):
+    """Una de esculpir_juegos.py con la base en ese punto, tal como la lee Utileria.java. giro: 0 mira al sur, 90 al oeste, 180 al norte."""
+    escala = PIEZAS[cual][2]
+    return {"cual": cual, "x": round(x, 3), "y": round(y + 24 * escala / 16, 3), "z": round(z, 3), "giro": round(giro, 1), "escala": escala}
+
+
 GRADA = {"calva": 46, "menu": PISOS[0] - 5, "sarten": 36, "fortaleza": 41, "plato": 35, "lienzo": 36}
 
 
@@ -659,6 +662,8 @@ def main():
         else:
             esquina, version = nbt(e, SALIDA / f"{nombre}.nbt")
         datos[nombre] = {"esquina": esquina, "version": version, "suelo": suelo, "salida": radio, "grada": GRADA[nombre], "radio_grada": 29.5}
+        if e.piezas:
+            datos[nombre]["piezas"] = [pieza(*p) for p in e.piezas]
         if nombre == "menu":
             datos[nombre]["pisos"] = list(PISOS)
             datos[nombre]["plato"] = PLATO

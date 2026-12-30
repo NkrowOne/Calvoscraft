@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 
 /**
  * En los menús que son un cofre tapado con un dibujo, el recuadro blanco del hueco no pinta nada: se ilumina el botón entero y se hunde al pulsarlo.
@@ -50,6 +51,16 @@ public final class BotonesDibujados {
 	/** Si es un botón dibujado. */
 	public static boolean es(Slot s) {
 		return cual(s) != null;
+	}
+
+	/** Un botón sin descripción cuyo nombre ya se lee en el dibujo. Los de una sola casilla llevan un símbolo, así que su nombre sí hace falta. */
+	static boolean evidente(Slot s) {
+		String b = cual(s);
+		if (b == null || !s.getItem().getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().isEmpty()) {
+			return false;
+		}
+		String[] q = b.split("/");
+		return q.length == 5 && Integer.parseInt(q[3]) > 240;
 	}
 
 	/** El botón al que pertenece ese hueco, o null. Lo escribe el servidor en Botonera.marcar. */

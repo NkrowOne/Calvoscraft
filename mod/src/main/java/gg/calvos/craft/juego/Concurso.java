@@ -1,0 +1,443 @@
+package gg.calvos.craft.juego;
+
+import static net.minecraft.commands.Commands.literal;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Laureada;
+import gg.calvos.craft.ciudad.Plano;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.Level;
+
+/**
+ * El concurso de construcción. El lunes sale un tema, durante la semana se construye y se presenta la parcela, y el domingo se visitan las obras y se vota.
+ * La que gana lleva el cartel de «Obra de la semana» sobre su entrada hasta el concurso siguiente (ver Laureada).
+ */
+public final class Concurso {
+	/** Por puesto. Los que empatan cobran lo mismo. */
+	static final int[] PREMIOS = {500, 300, 200};
+	/** Para quien recibe algún voto y no llega al podio. */
+	private static final int VOTADA = 50;
+	private static final int MINIMO = 2;
+	private static final LocalTime HORA = LocalTime.of(20, 0);
+	private static final int DURA = 90;
+	/** Para probarlo sin esperar al domingo: minutos que faltan para votar desde que arranca el servidor. La votación dura entonces cinco. */
+	private static final int PRUEBA = Integer.getInteger("calvoscraft.concurso", -1);
+	private static final LocalDateTime ARRANQUE = LocalDateTime.now(Economia.ZONA);
+	/** Hasta dónde se cuenta como estar visitando una obra, desde su entrada. */
+	private static final int CERCA = 14;
+	private static final int CADA = 10 * 20;
+	/** Uno por semana, en este orden. */
+	private static final List<String> TEMAS = List.of(
+		"Un faro", "Una cafetería", "Un barco", "Una casa en un árbol", "Un jardín con estanque", "Un castillo", "Una estación de tren", "Una cabaña en la nieve",
+		"Un molino", "Una biblioteca", "Un puente", "Un invernadero", "Un restaurante", "Una nave espacial", "Un parque de atracciones", "Una casa moderna"
+	);
+
+	enum Fase {
+		CONSTRUIR, VOTAR, CERRADO
+	}
+
+	/** Cómo quedó una obra. */
+	static final class Puesto {
+		UUID quien;
+		int parcela;
+		int votos;
+		int puesto;
+	}
+
+	/** Se guarda con lo demás, en datos.json. */
+	static final class Estado {
+		/** El lunes de la semana del concurso. */
+		long semana;
+		/** La parcela que presenta cada uno, por orden de llegada. */
+		Map<UUID, Integer> obras = new LinkedHashMap<>();
+		/** A quién ha votado cada uno. */
+		Map<UUID, UUID> votos = new HashMap<>();
+		boolean abierto;
+		boolean cerrado;
+		/** El resultado del último concurso y su tema. */
+		List<Puesto> ultimo = new ArrayList<>();
+		String temaUltimo;
+	}
+
+	/** Quién sabe ya que se puede votar. */
+	private static final Set<UUID> AVISADOS = new HashSet<>();
+
+	private Concurso() {
+	}
+
+	private static Estado estado() {
+		return Parcelas.concurso();
+	}
+
+	private static LocalDateTime ahora() {
+		return LocalDateTime.now(Economia.ZONA);
+	}
+
+	private static LocalDateTime abre() {
+		return PRUEBA < 0 ? LocalDate.ofEpochDay(estado().semana).plusDays(6).atTime(HORA) : ARRANQUE.plusMinutes(PRUEBA);
+	}
+
+	private static LocalDateTime cierra() {
+		return abre().plusMinutes(PRUEBA < 0 ? DURA : 5);
+	}
+
+	/** La hora a la que se empieza a votar y a la que se termina. */
+	static String desde() {
+		return Asalto.RELOJ.format(abre());
+	}
+
+	static String hasta() {
+		return Asalto.RELOJ.format(cierra());
+	}
+
+	static Fase fase() {
+		Estado e = estado();
+		return e.cerrado ? Fase.CERRADO : e.abierto ? Fase.VOTAR : Fase.CONSTRUIR;
+	}
+
+	/** «Un faro», entre comillas. */
+	static String tema() {
+		return "«" + TEMAS.get((int) Math.floorMod(estado().semana / 7, TEMAS.size())) + "»";
+	}
+
+	/** Las obras presentadas que siguen siendo de quien las presentó. */
+	static Map<UUID, Plano.Parcela> obras() {
+		Map<UUID, Plano.Parcela> l = new LinkedHashMap<>();
+		estado().obras.forEach((id, n) -> {
+			if (esDe(n, id)) {
+				parcela(n, p -> l.put(id, p));
+			}
+		});
+		return l;
+	}
+
+	private static boolean esDe(int parcela, UUID id) {
+		Parcelas.Titulo t = Parcelas.titulo(parcela);
+		return t != null && t.dueno.equals(id);
+	}
+
+	private static void parcela(int n, java.util.function.Consumer<Plano.Parcela> hacer) {
+		Plano.PARCELAS.stream().filter(p -> p.id() == n).findFirst().ifPresent(hacer);
+	}
+
+	/** De quién es la obra que ocupa esa parcela, o null si no se ha presentado. */
+	static UUID autor(Plano.Parcela p) {
+		return obras().entrySet().stream().filter(e -> e.getValue() == p).map(Map.Entry::getKey).findFirst().orElse(null);
+	}
+
+	static Plano.Parcela presentada(UUID id) {
+		return obras().get(id);
+	}
+
+	static UUID voto(UUID id) {
+		return estado().votos.get(id);
+	}
+
+	static List<Puesto> ultimo() {
+		return estado().ultimo;
+	}
+
+	/** Con qué tema se ganó el último. */
+	static String temaUltimo() {
+		return estado().temaUltimo;
+	}
+
+	/** Las que llevan ahora el cartel. */
+	public static List<Integer> laureadas() {
+		return estado().ultimo.stream().filter(x -> x.puesto == 1 && esDe(x.parcela, x.quien)).map(x -> x.parcela).toList();
+	}
+
+	/** La obra junto a la que está, o null. */
+	static Plano.Parcela visitando(ServerPlayer j) {
+		if (j.level().dimension() != Level.OVERWORLD) {
+			return null;
+		}
+		for (Plano.Parcela p : obras().values()) {
+			if (Plano.parcelaEn(j.getBlockX(), j.getBlockZ()) == p || j.blockPosition().closerThan(p.entrada(), CERCA)) {
+				return p;
+			}
+		}
+		return null;
+	}
+
+	/** Las obras en un orden distinto para cada uno, para que ninguna salga siempre la primera. */
+	static List<Map.Entry<UUID, Plano.Parcela>> recorrido(UUID quien) {
+		List<Map.Entry<UUID, Plano.Parcela>> l = new ArrayList<>(obras().entrySet());
+		l.sort(java.util.Comparator.comparingInt(e -> (e.getKey().hashCode() ^ quien.hashCode() ^ (int) estado().semana) * 0x9E3779B9));
+		return l;
+	}
+
+	/** La que se visita después de esa, sin pasar por la propia. */
+	private static Plano.Parcela siguiente(UUID quien, Plano.Parcela p) {
+		List<Plano.Parcela> l = recorrido(quien).stream().filter(e -> !e.getKey().equals(quien) || e.getValue() == p).map(Map.Entry::getValue).toList();
+		return l.size() < 2 ? null : l.get((l.indexOf(p) + 1) % l.size());
+	}
+
+	// --- Lo que hacen los jugadores ---------------------------------------------------------------------------
+
+	static void presentar(ServerPlayer j, Plano.Parcela p) {
+		if (fase() != Fase.CONSTRUIR) {
+			j.sendSystemMessage(Texto.aviso("&fYa no se pueden presentar obras. El lunes habrá un tema nuevo."));
+		} else if (!esDe(p.id(), j.getUUID()) || Parcelas.titulo(p.id()).porVaciar) {
+			j.sendSystemMessage(Texto.aviso("&cSolo puedes presentar una parcela tuya."));
+		} else {
+			estado().obras.put(j.getUUID(), p.id());
+			Parcelas.guardar();
+			j.sendSystemMessage(Texto.aviso("&aHas presentado tu parcela " + p.id() + ". &fPuedes seguir construyendo. La votación empieza " + dia() + " a las &e" + desde() + "&f."));
+			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
+		}
+	}
+
+	private static String dia() {
+		return abre().toLocalDate().equals(ahora().toLocalDate()) ? "hoy" : "el domingo";
+	}
+
+	static void retirar(ServerPlayer j) {
+		if (fase() == Fase.CONSTRUIR && estado().obras.remove(j.getUUID()) != null) {
+			Parcelas.guardar();
+			j.sendSystemMessage(Texto.aviso("&fHas retirado tu obra del concurso."));
+		} else {
+			MenuConcurso.abrir(j);
+		}
+	}
+
+	static void visitar(ServerPlayer j, Plano.Parcela p) {
+		UUID autor = autor(p);
+		if (autor == null) {
+			Comandos.visitar(j, p);
+			return;
+		}
+		Comandos.ir(j, p);
+		boolean suya = autor.equals(j.getUUID());
+		MutableComponent linea = Texto.aviso(suya ? "&fEsta es tu obra." : "&fObra de &e" + Parcelas.nombre(autor) + "&f. Tema: &6" + tema() + "&f.");
+		if (fase() == Fase.VOTAR) {
+			if (Bedrock.es(j)) {
+				linea.append(Texto.de(suya ? "" : " &fPara votarla: &e/concurso"));
+			} else {
+				Plano.Parcela otra = siguiente(j.getUUID(), p);
+				if (!suya) {
+					linea.append(" ").append(Texto.boton("&a[Votar esta obra]", "/concurso votar " + p.id(), "&fSolo puedes votar una. Puedes cambiar tu voto"));
+				}
+				if (otra != null) {
+					linea.append(" ").append(Texto.boton("&e[Ver otra]", "/concurso visitar " + otra.id(), "&fVe a la siguiente obra"));
+				}
+			}
+		}
+		j.sendSystemMessage(linea);
+	}
+
+	static void votar(ServerPlayer j, Plano.Parcela p) {
+		UUID yo = j.getUUID(), autor = autor(p);
+		String pega = fase() == Fase.CONSTRUIR ? "&fLa votación empieza " + dia() + " a las &e" + desde() + "&f."
+			: fase() == Fase.CERRADO ? "&fLa votación ha terminado."
+			: autor == null ? "&cEsa parcela no participa en el concurso."
+			: Parcelas.puede(p.id(), yo) ? "&cNo puedes votar una obra en la que construyes."
+			: visitando(j) != p ? "&fVisita la obra antes de votarla."
+			: !Economia.veterano(j) ? "&fPodrás votar cuando hayas jugado " + Economia.HORAS + " horas."
+			: null;
+		if (pega != null) {
+			j.sendSystemMessage(Texto.aviso(pega));
+			return;
+		}
+		estado().votos.put(yo, autor);
+		Parcelas.guardar();
+		j.sendSystemMessage(Texto.aviso("&aHas votado la obra de " + Parcelas.nombre(autor) + ". &fPuedes cambiar tu voto hasta las &e" + hasta() + "&f."));
+		Juegos.sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.2F);
+	}
+
+	// --- El paso de los días -----------------------------------------------------------------------------------
+
+	public static void tick(MinecraftServer servidor) {
+		int t = servidor.getTickCount();
+		if (t % 20 != 0) {
+			return;
+		}
+		Estado e = estado();
+		if (e.semana != Economia.semana()) {
+			if (e.abierto && !e.cerrado) {
+				cerrar(servidor); // El servidor estaba apagado a la hora de terminar.
+			}
+			e.semana = Economia.semana();
+			e.obras.clear();
+			e.votos.clear();
+			e.abierto = false;
+			e.cerrado = false;
+			Parcelas.guardar();
+		}
+		if (!e.cerrado && !e.abierto && !ahora().isBefore(abre())) {
+			abrir(servidor);
+		}
+		if (e.abierto && !e.cerrado && !ahora().isBefore(cierra())) {
+			cerrar(servidor);
+		}
+		if (t % CADA == 0) {
+			Laureada.revisar(servidor.overworld());
+			servidor.getPlayerList().getPlayers().stream().filter(j -> Sesion.iniciada(j) && !Bienvenida.ocupada(j) && !Juegos.juega(j)).forEach(Concurso::avisar);
+		}
+	}
+
+	/** El tema, una vez por semana a quien tiene parcela; la votación, a todos. */
+	private static void avisar(ServerPlayer j) {
+		UUID id = j.getUUID();
+		if (fase() == Fase.VOTAR) {
+			if (AVISADOS.add(id)) {
+				decir(j, "&f&lConcurso de construcción&f: vota tu obra favorita hasta las &e" + hasta() + "&f. ", "Para votar", "&a[Ver las obras]");
+				Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
+			}
+		} else if (fase() == Fase.CONSTRUIR && Parcelas.cuenta(id).concurso != estado().semana && !Parcelas.de(id).isEmpty()) {
+			Parcelas.cambiar(id, c -> c.concurso = estado().semana);
+			decir(j, "&f&lConcurso de construcción&f. Tema de esta semana: &6" + tema() + "&f. ", "Para participar", "&a[Participar]");
+		}
+	}
+
+	private static void decir(ServerPlayer j, String texto, String para, String boton) {
+		MutableComponent linea = Texto.destacado("evento", texto);
+		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de(para + ": &e/concurso")) : linea.append(Texto.boton(boton, "/concurso", "&fAbre el concurso de construcción")));
+	}
+
+	/** Se lo dice ahora o, si no está, cuando vuelva. */
+	private static void contar(MinecraftServer servidor, UUID id, String texto) {
+		ServerPlayer j = servidor.getPlayerList().getPlayer(id);
+		if (j != null) {
+			j.sendSystemMessage(Texto.aviso(texto));
+		} else {
+			Parcelas.cambiar(id, c -> c.avisos.add(texto));
+		}
+	}
+
+	private static void abrir(MinecraftServer servidor) {
+		Estado e = estado();
+		Map<UUID, Plano.Parcela> obras = obras();
+		if (obras.size() < MINIMO) {
+			e.cerrado = true;
+			obras.keySet().forEach(id -> contar(servidor, id, "&fEsta semana no hay votación en el concurso de construcción: hacen falta al menos &e" + MINIMO + " obras&f."));
+		} else {
+			e.abierto = true;
+			AVISADOS.clear();
+			Discord.ivy("🏗️ Concurso de construcción: ya se puede votar en el servidor, hasta las " + hasta() + ". Tema: " + tema());
+			CalvosCraft.LOG.info("Concurso de construcción: empieza la votación con {} obras", obras.size());
+		}
+		Parcelas.guardar();
+	}
+
+	private static void cerrar(MinecraftServer servidor) {
+		Estado e = estado();
+		e.cerrado = true;
+		Map<UUID, Plano.Parcela> obras = obras();
+		Map<UUID, Integer> votos = new HashMap<>();
+		e.votos.values().stream().filter(obras::containsKey).forEach(id -> votos.merge(id, 1, Integer::sum));
+		List<Puesto> l = new ArrayList<>();
+		obras.forEach((id, p) -> {
+			int n = votos.getOrDefault(id, 0);
+			if (n > 0) {
+				Puesto x = new Puesto();
+				x.quien = id;
+				x.parcela = p.id();
+				x.votos = n;
+				x.puesto = 1 + (int) votos.values().stream().filter(v -> v > n).count();
+				l.add(x);
+			}
+		});
+		l.sort(java.util.Comparator.comparingInt(x -> x.puesto));
+		e.ultimo = l;
+		e.temaUltimo = tema();
+		Map<UUID, Integer> cobran = new HashMap<>();
+		l.forEach(x -> cobran.put(x.quien, x.puesto <= PREMIOS.length ? PREMIOS[x.puesto - 1] : VOTADA));
+		Parcelas.repartir(cobran, "Concurso de construcción");
+		List<Puesto> ganan = l.stream().filter(x -> x.puesto == 1).toList();
+		if (!ganan.isEmpty()) {
+			String quienes = juntar(ganan.stream().map(x -> Parcelas.nombre(x.quien)).toList());
+			for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+				if (Sesion.iniciada(j)) {
+					MutableComponent linea = Texto.destacado("evento", "&f&l" + quienes + (ganan.size() > 1 ? " &fganan" : " &fgana") + " el concurso de construcción con el tema &6" + tema() + "&f. ");
+					j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para ver su obra: &e/concurso")) : linea.append(Texto.boton("&a[Visitar la obra]", "/concurso visitar " + ganan.getFirst().parcela, "&fVe a su entrada")));
+				}
+			}
+			Discord.ivy("🏆 **" + quienes + "** " + (ganan.size() > 1 ? "ganan" : "gana") + " el concurso de construcción. Tema: " + tema());
+		}
+		for (Puesto x : l) {
+			contar(servidor, x.quien, "&6" + x.puesto + ".º puesto &fen el concurso de construcción, con &e" + votos(x.votos) + "&f. &e+" + cobran.get(x.quien) + " monedas"
+				+ (x.puesto == 1 ? "&f. Tu parcela lleva el cartel de &6Obra de la semana&f." : "&f."));
+			ServerPlayer j = servidor.getPlayerList().getPlayer(x.quien);
+			if (j != null && x.puesto == 1 && !Juegos.juega(j)) {
+				Juegos.titulo(j, "&6&l¡Has ganado!", "&fTu parcela es la obra de la semana", 5, 70, 15);
+				Juegos.sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1);
+			}
+		}
+		obras.keySet().stream().filter(id -> !votos.containsKey(id)).forEach(id -> contar(servidor, id, "&fEl concurso de construcción ha terminado. El lunes habrá un tema nuevo."));
+		CalvosCraft.LOG.info("Concurso de construcción: {} obras y {} votos; ganan {}", obras.size(), e.votos.size(), ganan.stream().map(x -> x.parcela).toList());
+		Laureada.revisar(servidor.overworld());
+	}
+
+	static String votos(int n) {
+		return n + (n == 1 ? " voto" : " votos");
+	}
+
+	/** «Ana, Luis y Eva» */
+	private static String juntar(List<String> l) {
+		return l.size() < 2 ? String.join("", l) : String.join(", ", l.subList(0, l.size() - 1)) + " y " + l.getLast();
+	}
+
+	// --- Órdenes -------------------------------------------------------------------------------------------------
+
+	private static RequiredArgumentBuilder<CommandSourceStack, Integer> numero(BiConsumer<ServerPlayer, Plano.Parcela> hacer) {
+		return Commands.argument("numero", IntegerArgumentType.integer(1)).executes(c -> Comandos.con(c, (j, x) -> cual(x, p -> hacer.accept(j, p), j)));
+	}
+
+	private static void cual(CommandContext<CommandSourceStack> c, java.util.function.Consumer<Plano.Parcela> hacer, ServerPlayer j) {
+		int n = IntegerArgumentType.getInteger(c, "numero");
+		if (Plano.PARCELAS.stream().noneMatch(p -> p.id() == n)) {
+			j.sendSystemMessage(Texto.aviso("&cNo existe la parcela " + n + "."));
+		} else {
+			parcela(n, hacer);
+		}
+	}
+
+	static void comandos(CommandDispatcher<CommandSourceStack> d) {
+		d.register(
+			literal("concurso")
+				.executes(c -> Comandos.con(c, (j, x) -> MenuConcurso.abrir(j)))
+				.then(literal("presentar").then(numero(Concurso::presentar)))
+				.then(literal("retirar").executes(c -> Comandos.con(c, (j, x) -> retirar(j))))
+				.then(literal("visitar").then(Commands.argument("numero", IntegerArgumentType.integer(1)).executes(c -> Comandos.desdeCasa(c, (j, x) -> cual(x, p -> visitar(j, p), j)))))
+				.then(literal("votar").then(numero(Concurso::votar)))
+				.then(literal("descartar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(numero(Concurso::descartar)))
+		);
+	}
+
+	/** Un administrador saca del concurso una obra que no debe estar. */
+	private static void descartar(ServerPlayer j, Plano.Parcela p) {
+		UUID autor = autor(p);
+		if (autor == null) {
+			j.sendSystemMessage(Texto.aviso("&cEsa parcela no participa en el concurso."));
+			return;
+		}
+		estado().obras.remove(autor);
+		estado().votos.values().removeIf(autor::equals);
+		Parcelas.guardar();
+		contar(CalvosCraft.servidor(), autor, "&fUn administrador ha retirado tu obra del concurso de construcción.");
+		j.sendSystemMessage(Texto.aviso("&aLa obra de " + Parcelas.nombre(autor) + " ya no participa en el concurso."));
+	}
+}

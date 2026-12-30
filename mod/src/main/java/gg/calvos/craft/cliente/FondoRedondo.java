@@ -12,6 +12,17 @@ public final class FondoRedondo {
 	private static final int A_LOS_LADOS = 4;
 	private static final float SUAVE = 0xB8 / 255F;
 	private static final int TRAMOS = 8;
+	private static final String[] CALAVERA = {
+		"..#####..",
+		".#######.",
+		".#######.",
+		".#..#..#.",
+		".#..#..#.",
+		".###.###.",
+		"..#####..",
+		"..#.#.#..",
+		"........."
+	};
 	private static final float BORDE = 0.6F;
 
 	private final Matrix4f sitio;
@@ -31,14 +42,30 @@ public final class FondoRedondo {
 	}
 
 	/** El de un letrero, a partir del rectángulo que lo ocupa. */
-	public static void letrero(Matrix4f sitio, VertexConsumer pincel, float x, float y, int ancho, int alto) {
-		new FondoRedondo(sitio, pincel, 0x1E / 255F, 0x1A / 255F, 0x2C / 255F, SUAVE)
+	public static void letrero(Matrix4f sitio, VertexConsumer pincel, float x, float y, int ancho, int alto, float opacidad) {
+		new FondoRedondo(sitio, pincel, 0x1C / 255F, 0x3A / 255F, 0x6E / 255F, SUAVE * opacidad)
 			.pintar(x - A_LOS_LADOS, y - MARGEN, x + ancho + A_LOS_LADOS, y + alto + MARGEN, 8);
 	}
 
-	/** El del icono. El negro es el de la calavera, que ya trae su propio fondo opaco: han de ser iguales. */
+	/** El icono de la última muerte: la calavera de Xaero viene con un cuadro negro opaco, así que se dibuja aquí, sobre azul marino. */
+	public static void calavera(Matrix4f base, VertexConsumer pincel, float tamano, float opacidad) {
+		Matrix4f sitio = new Matrix4f(base).scale(tamano, tamano, 1);
+		float m = MARGEN_ICONO + 1;
+		new FondoRedondo(sitio, pincel, 0x1C / 255F, 0x3A / 255F, 0x6E / 255F, SUAVE * opacidad).pintar(-5 - m, -9 - m, 4 + m, m, 4);
+		FondoRedondo hueso = new FondoRedondo(sitio, pincel, 0.96F, 0.97F, 1, opacidad);
+		for (int y = 0; y < CALAVERA.length; y++) {
+			for (int x = 0; x < CALAVERA[y].length(); x++) {
+				if (CALAVERA[y].charAt(x) == '#') {
+					float a = x - 4.5F - 0.5F, b = y - 9;
+					hueso.cuadro(a, b, opacidad, a, b + 1, opacidad, a + 1, b + 1, opacidad, a + 1, b, opacidad);
+				}
+			}
+		}
+	}
+
+	/** El del icono. */
 	public static void icono(Matrix4f sitio, VertexConsumer pincel, int marco, float r, float g, float b, float a) {
-		new FondoRedondo(sitio, pincel, r, g, b, r + g + b == 0 ? 1 : a).pintar(-5 - marco - MARGEN_ICONO, -9 - MARGEN_ICONO, 4 + marco + MARGEN_ICONO, MARGEN_ICONO, 4);
+		new FondoRedondo(sitio, pincel, r, g, b, a).pintar(-5 - marco - MARGEN_ICONO, -9 - MARGEN_ICONO, 4 + marco + MARGEN_ICONO, MARGEN_ICONO, 4);
 	}
 
 	private void pintar(float x0, float y0, float x1, float y1, float radio) {
