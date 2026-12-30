@@ -5,6 +5,7 @@ import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Plano;
@@ -126,8 +127,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 
 	/** Para Bedrock, un bloque que nadie puede conseguir y que Geyser cambia por la miniatura (ver herramientas/generar_recompensas.py), o null si no es de Bedrock. */
 	public static BlockState disfraz(BlockState b, PacketContext quien) {
-		var perfil = quien.get(PacketContext.GAME_PROFILE);
-		if (perfil == null || perfil.id().getMostSignificantBits() != 0) {
+		if (!Bedrock.es(quien)) {
 			return null;
 		}
 		if (b.getValue(ARRIBA)) {

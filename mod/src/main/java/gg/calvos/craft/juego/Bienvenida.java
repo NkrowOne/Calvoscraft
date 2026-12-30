@@ -212,6 +212,7 @@ public final class Bienvenida {
 		}
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
+		Cuentas.alEntrar(j);
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
 		Economia.activo(j);
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));

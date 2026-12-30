@@ -1,23 +1,30 @@
 package gg.calvos.craft;
 
+import com.mojang.authlib.GameProfile;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Quién juega en Bedrock y cómo se le habla: en un móvil no hay ratón ni teclado. */
 public final class Bedrock {
 	/** De más concreto a más general. */
 	private static final Map<Pattern, String> TACTIL = new LinkedHashMap<>();
+	private static final PacketContext.Key<Boolean> UNIDA = PacketContext.key(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bedrock_unida"));
+	private static ServerPlayer entrando;
+	private static boolean entraUnida;
 
 	static {
 		String[][] cambios = {
@@ -34,9 +41,37 @@ public final class Bedrock {
 	private Bedrock() {
 	}
 
-	/** Entran por Floodgate, que les da identificadores que empiezan por ceros. */
+	/**
+	 * Entran por Floodgate, que les da identificadores que empiezan por ceros. Quien ha unido su cuenta a la de Java (ver Cuentas) entra
+	 * con el identificador de esta: entonces lo dice su conexión, que es lo único que no puede imitar alguien que use el mismo nombre.
+	 */
 	public static boolean es(ServerPlayer j) {
-		return j.getUUID().getMostSignificantBits() == 0;
+		return j.getUUID().getMostSignificantBits() == 0 || (j.connection == null ? j == entrando && entraUnida : unida(j.connection.getPacketContext()));
+	}
+
+	public static boolean es(PacketContext quien) {
+		GameProfile perfil = quien.get(PacketContext.GAME_PROFILE);
+		return perfil != null && perfil.id().getMostSignificantBits() == 0 || unida(quien);
+	}
+
+	private static boolean unida(PacketContext quien) {
+		return quien.get(UNIDA) == Boolean.TRUE;
+	}
+
+	/** Se llama una vez, antes de que nadie pueda preguntar por esta conexión. */
+	public static void marcarUnida(Connection conexion) {
+		conexion.getPacketContext().set(UNIDA, true);
+	}
+
+	/** Mientras un jugador entra en el mundo todavía no tiene su conexión, y EasyAuth ya pregunta de dónde viene. */
+	public static void alEntrar(ServerPlayer j, Connection conexion, Runnable entra) {
+		entrando = j;
+		entraUnida = unida(conexion.getPacketContext());
+		try {
+			entra.run();
+		} finally {
+			entrando = null;
+		}
 	}
 
 	/** «Haz clic en mí» pasa a ser «Tócame». */

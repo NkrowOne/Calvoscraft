@@ -1,7 +1,7 @@
 package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.mojang.authlib.GameProfile;
+import gg.calvos.craft.Bedrock;
 import java.util.Collection;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.server.MinecraftServer.ServerResourcePackInfo;
@@ -19,8 +19,7 @@ abstract class AbstractProviderMixin {
 	 */
 	@ModifyReturnValue(method = "getProperties", at = @At("RETURN"))
 	private Collection<ServerResourcePackInfo> calvoscraft$bedrock(Collection<ServerResourcePackInfo> paquetes, PacketContext contexto) {
-		GameProfile quien = contexto.get(PacketContext.GAME_PROFILE);
-		if (quien == null || quien.id().getMostSignificantBits() != 0) {
+		if (!Bedrock.es(contexto)) {
 			return paquetes;
 		}
 		return paquetes.stream().map(p -> new ServerResourcePackInfo(p.id(), p.url(), p.hash(), false, p.prompt())).toList();

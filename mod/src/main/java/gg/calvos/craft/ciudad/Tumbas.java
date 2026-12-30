@@ -1,5 +1,6 @@
 package gg.calvos.craft.ciudad;
 
+import gg.calvos.craft.Bedrock;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.Direction;
@@ -30,8 +31,7 @@ public final class Tumbas {
 
 	/** El bloque que Geyser convierte en lápida, o null si no es de Bedrock: en Java la lápida es una figura del propio mod de tumbas. */
 	public static BlockState disfraz(BlockState tumba, PacketContext quien) {
-		var perfil = quien.get(PacketContext.GAME_PROFILE);
-		if (perfil == null || perfil.id().getMostSignificantBits() != 0) {
+		if (!Bedrock.es(quien)) {
 			return null;
 		}
 		return numero(tumba.getValue(BlockStateProperties.ROTATION_16) + (protegida(tumba) ? 0 : VUELTAS));

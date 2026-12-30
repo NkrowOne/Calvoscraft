@@ -12,7 +12,7 @@ disconnect:
   invalid-key: "No se ha podido comprobar tu cuenta. Avisa a un administrador."
   invalid-arguments-length: "Geyser y Floodgate no se entienden (se esperaban {} datos y han llegado {}). Avisa a un administrador."
 
-# Unir una cuenta de Java con una de Bedrock: apagado, cada una es un jugador distinto.
+# Unir una cuenta de Java con una de Bedrock: lo hace el mod con /vincular (Cuentas.java). Déjalo apagado.
 player-link:
   enabled: false
   require-link: false

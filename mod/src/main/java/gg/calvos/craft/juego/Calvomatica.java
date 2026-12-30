@@ -5,6 +5,7 @@ import static net.minecraft.commands.Commands.literal;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.Vida;
@@ -116,9 +117,9 @@ public final class Calvomatica {
 		return o.get(eje).getAsDouble();
 	}
 
-	/** Los de Bedrock llevan un punto delante del nombre; no ven las tarjetas. */
+	/** En Bedrock no se ven las tarjetas. */
 	private static boolean bedrock(ServerPlayer j) {
-		return j.getGameProfile().name().startsWith(".");
+		return Bedrock.es(j);
 	}
 
 	public static void tirar(ServerPlayer j) {
