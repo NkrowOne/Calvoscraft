@@ -1,0 +1,431 @@
+package gg.calvos.craft.juego;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import gg.calvos.craft.Archivos;
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Plano;
+import it.unimi.dsi.fastutil.ints.IntList;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * El globo de carga: cada cierto tiempo aterriza uno en el mundo salvaje, cerca de la ciudad, con guardias y un cofre para quien los venza.
+ * Son bloques normales (los dibuja herramientas/generar_globo_carga.py) y solo ocupan sitio libre. Lo que había queda apuntado en
+ * world/calvoscraft/globo.json antes de colocarlo, para dejar el terreno como estaba aunque el servidor se corte.
+ */
+public final class Carga {
+	static final String ETIQUETA = "cc_carga";
+	private static final int SEGUNDO = 20, MINUTO = 60 * SEGUNDO;
+	/** Para probarlo sin esperar: minutos hasta el primero desde que hay alguien conectado. */
+	private static final int PRIMERO = Integer.getInteger("calvoscraft.globo", 12) * MINUTO;
+	private static final int CADA = 45 * MINUTO;
+	private static final int ESTANCIA = 25 * MINUTO;
+	/** Lo que tarda en irse una vez abierto el cofre. */
+	private static final int RECOGIDA = 2 * MINUTO;
+	private static final int OTRO_INTENTO = 5 * MINUTO;
+	private static final int INTENTOS = 40;
+	private static final int MONEDAS = 50;
+	/** Distancia al centro de la ciudad, medida como {@link Plano#radio}. */
+	private static final int CERCA = Plano.MEZCLA + 10, LEJOS = CERCA + 230;
+	/** Donde alguien ha pasado más rato que este puede haber una casa. */
+	private static final long HABITADO = 20 * MINUTO;
+	/** Lo que ocupa: la cesta, por abajo, y la tela, por arriba. */
+	private static final int CESTA = 3, TELA = 8, BOCA = 9, ALTO = 25;
+	private static final int PONER = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+	private static final ResourceKey<LootTable> BOTIN = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "globo_carga"));
+	private static final String[] RUMBOS = {"norte", "nordeste", "este", "sudeste", "sur", "sudoeste", "oeste", "noroeste"};
+	private static final Gson GSON = new Gson();
+
+	/** Lo que se guarda en el disco. @param antes lo que no era aire, por posición */
+	private record Huella(int x, int y, int z, Map<String, String> antes) {
+	}
+
+	private static Path archivo;
+	private static Map<BlockPos, BlockState> dibujo;
+	/** El centro del suelo de la cesta, o null si no hay ninguno. */
+	private static BlockPos sitio;
+	private static Map<BlockPos, BlockState> antes = Map.of();
+	private static int falta;
+	private static boolean ocupado, abierto;
+	private static final List<Entity> SOBRAN = new ArrayList<>();
+
+	private Carga() {
+	}
+
+	public static void registrar() {
+		// Los guardias que quedaron en una zona sin cargar cuando se fue el globo.
+		ServerEntityEvents.ENTITY_LOAD.register((e, nivel) -> {
+			if (e.entityTags().contains(ETIQUETA) && (sitio == null || e.blockPosition().distSqr(sitio) > 80 * 80)) {
+				SOBRAN.add(e);
+			}
+		});
+		// Quitar una mientras el juego recorre las del chunk detiene el servidor.
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			SOBRAN.forEach(Entity::discard);
+			SOBRAN.clear();
+		});
+		UseBlockCallback.EVENT.register((j, nivel, mano, golpe) -> {
+			if (!(j instanceof ServerPlayer sp) || !protege(nivel, golpe.getBlockPos()) || Proteccion.libre(j)) {
+				return InteractionResult.PASS;
+			}
+			boolean pasa = golpe.getBlockPos().equals(sitio.above()) && tocar(sp, mano);
+			if (!pasa) {
+				sp.containerMenu.sendAllDataToRemote();
+			}
+			return pasa ? InteractionResult.PASS : InteractionResult.FAIL;
+		});
+	}
+
+	/** Al arrancar: si quedó uno de la sesión anterior, se retira. */
+	public static void cargar(MinecraftServer s) {
+		archivo = s.getWorldPath(LevelResource.ROOT).resolve("calvoscraft/globo.json");
+		sitio = null;
+		ocupado = abierto = false;
+		falta = PRIMERO;
+		dibujo = new LinkedHashMap<>();
+		for (Map.Entry<String, JsonElement> e : Boceto.json("globo_carga.json").entrySet()) {
+			BlockState b = estado(e.getKey());
+			int[] p = GSON.fromJson(e.getValue(), int[].class);
+			for (int i = 0; i < p.length; i += 3) {
+				dibujo.put(new BlockPos(p[i], p[i + 1], p[i + 2]), b);
+			}
+		}
+		if (!Files.exists(archivo)) {
+			return;
+		}
+		try (Reader r = Files.newBufferedReader(archivo)) {
+			Huella h = GSON.fromJson(r, Huella.class);
+			Map<BlockPos, BlockState> habia = new HashMap<>();
+			h.antes.forEach((p, b) -> {
+				String[] n = p.split(" ");
+				habia.put(new BlockPos(Integer.parseInt(n[0]), Integer.parseInt(n[1]), Integer.parseInt(n[2])), estado(b));
+			});
+			retirar(s.overworld(), new BlockPos(h.x, h.y, h.z), habia, false);
+		} catch (IOException | RuntimeException e) {
+			CalvosCraft.LOG.warn("No se puede leer dónde quedó el globo de carga", e);
+		}
+	}
+
+	private static BlockState estado(String cual) {
+		try {
+			return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, cual, false).blockState();
+		} catch (CommandSyntaxException e) {
+			throw new IllegalArgumentException(cual, e);
+		}
+	}
+
+	/** Lo que ocupa el globo y un poco más: ahí no se rompe ni se coloca nada. */
+	public static boolean protege(Level nivel, BlockPos p) {
+		if (sitio == null || nivel.dimension() != Level.OVERWORLD) {
+			return false;
+		}
+		int lado = Math.max(Math.abs(p.getX() - sitio.getX()), Math.abs(p.getZ() - sitio.getZ())), y = p.getY() - sitio.getY();
+		return y >= -2 && y <= ALTO + 1 && lado <= (y < BOCA ? CESTA + 2 : TELA + 1);
+	}
+
+	/** Dónde está el cofre, o null si no hay globo. */
+	static Vec3 donde() {
+		return sitio == null ? null : Vec3.atCenterOf(sitio.above());
+	}
+
+	// --- Cuándo -------------------------------------------------------------------------------------------
+
+	public static void tick(MinecraftServer s) {
+		if (s.getTickCount() % SEGUNDO != 0 || ocupado) {
+			return;
+		}
+		if (sitio == null) {
+			if (s.getPlayerCount() > 0 && (falta -= SEGUNDO) <= 0) {
+				ocupado = true;
+				buscar(s.overworld(), INTENTOS);
+			}
+			return;
+		}
+		if ((falta -= SEGUNDO) <= 0) {
+			falta = CADA;
+			retirar(s.overworld(), sitio, antes, abierto);
+		} else if (!abierto && falta % (30 * SEGUNDO) == 0) {
+			bengala(s.overworld());
+		}
+	}
+
+	/** Se ve desde lejos y no hace daño. */
+	private static void bengala(ServerLevel nivel) {
+		if (!nivel.hasNearbyAlivePlayer(sitio.getX(), sitio.getY(), sitio.getZ(), 160)) {
+			return;
+		}
+		ItemStack cohete = new ItemStack(Items.FIREWORK_ROCKET);
+		cohete.set(DataComponents.FIREWORKS, new Fireworks(1, List.of(new FireworkExplosion(FireworkExplosion.Shape.LARGE_BALL, IntList.of(0xFFD23F, 0xFFFFFF), IntList.of(0x2B5C9E), true, false))));
+		nivel.addFreshEntity(new FireworkRocketEntity(nivel, sitio.getX() + 0.5, sitio.getY() + ALTO + 1, sitio.getZ() + 0.5, cohete));
+	}
+
+	// --- Dónde --------------------------------------------------------------------------------------------
+
+	/** Prueba sitios de uno en uno. Se generan en segundo plano: cargarlos aquí mismo congelaría el servidor. */
+	private static void buscar(ServerLevel nivel, int quedan) {
+		if (quedan == 0) {
+			CalvosCraft.LOG.info("El globo de carga no ha encontrado sitio");
+			falta = OTRO_INTENTO;
+			ocupado = false;
+			return;
+		}
+		ChunkPos chunk = azar(nivel);
+		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, chunk, 1).whenCompleteAsync((r, error) -> {
+			BlockPos p = error == null ? hueco(nivel, chunk) : null;
+			if (p == null || !colocar(nivel, p)) {
+				buscar(nivel, quedan - 1);
+			}
+		}, nivel.getServer());
+	}
+
+	private static ChunkPos azar(ServerLevel nivel) {
+		while (true) {
+			double angulo = nivel.getRandom().nextDouble() * Math.PI * 2, lejos = CERCA + nivel.getRandom().nextDouble() * 1.5 * (LEJOS - CERCA);
+			int x = (int) (Math.sin(angulo) * lejos), z = (int) (-Math.cos(angulo) * lejos);
+			int radio = Plano.radio(x, z);
+			if (radio >= CERCA && radio <= LEJOS && nivel.getWorldBorder().isWithinBounds(x, z)) {
+				return ChunkPos.containing(new BlockPos(x, 0, z));
+			}
+		}
+	}
+
+	/** Un llano seco y despejado donde nadie ha construido, o null. */
+	private static BlockPos hueco(ServerLevel nivel, ChunkPos c) {
+		for (int x = -1; x <= 1; x++) {
+			for (int z = -1; z <= 1; z++) {
+				var chunk = nivel.getChunk(c.x() + x, c.z() + z);
+				if (chunk.getInhabitedTime() > HABITADO || chunk.getBlockEntitiesPos().stream().anyMatch(p -> p.getY() > nivel.getSeaLevel() - 8)) {
+					return null;
+				}
+			}
+		}
+		for (int i = 0; i < 16; i++) {
+			int x = c.getMinBlockX() + (i % 4) * 4 + 2, z = c.getMinBlockZ() + (i / 4) * 4 + 2;
+			BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			if (p.getY() >= nivel.getSeaLevel() && llano(nivel, p) && despejado(nivel, p)) {
+				return p;
+			}
+		}
+		return null;
+	}
+
+	private static boolean llano(ServerLevel nivel, BlockPos p) {
+		for (BlockPos b : BlockPos.betweenClosed(p.offset(-CESTA, -1, -CESTA), p.offset(CESTA, -1, CESTA))) {
+			BlockState suelo = nivel.getBlockState(b);
+			if (!suelo.getFluidState().isEmpty() || !suelo.isFaceSturdy(nivel, b, Direction.UP)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean despejado(ServerLevel nivel, BlockPos p) {
+		for (int y = 0; y <= ALTO; y++) {
+			int lado = y < BOCA ? CESTA : TELA;
+			for (BlockPos b : BlockPos.betweenClosed(p.offset(-lado, y, -lado), p.offset(lado, y, lado))) {
+				BlockState hay = nivel.getBlockState(b);
+				if (!hay.isAir() && !(hay.canBeReplaced() && hay.getFluidState().isEmpty())) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	// --- Llega y se va ------------------------------------------------------------------------------------
+
+	private static boolean colocar(ServerLevel nivel, BlockPos p) {
+		Map<BlockPos, BlockState> habia = new HashMap<>();
+		for (BlockPos d : dibujo.keySet()) {
+			BlockPos b = p.offset(d);
+			BlockState hay = nivel.getBlockState(b);
+			if (hay.isAir()) {
+				continue;
+			}
+			habia.put(b, hay);
+			if (hay.getBlock() instanceof DoublePlantBlock) { // La otra mitad se quedaría flotando.
+				BlockPos otra = hay.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER ? b.above() : b.below();
+				habia.put(otra, nivel.getBlockState(otra));
+			}
+		}
+		Map<String, String> texto = new HashMap<>();
+		habia.forEach((b, e) -> texto.put(b.getX() + " " + b.getY() + " " + b.getZ(), BlockStateParser.serialize(e)));
+		try {
+			Archivos.escribir(archivo, GSON.toJson(new Huella(p.getX(), p.getY(), p.getZ(), texto)));
+		} catch (IOException e) {
+			CalvosCraft.LOG.warn("No se puede apuntar dónde aterriza el globo de carga: no sale", e);
+			falta = CADA;
+			ocupado = false;
+			return true;
+		}
+		habia.keySet().forEach(b -> nivel.setBlock(b, Blocks.AIR.defaultBlockState(), PONER));
+		dibujo.forEach((d, b) -> nivel.setBlock(p.offset(d), b, PONER));
+		if (nivel.getBlockEntity(p.above()) instanceof ChestBlockEntity cofre) {
+			cofre.setLootTable(BOTIN);
+			cofre.setLootTableSeed(nivel.getRandom().nextLong());
+		}
+		sitio = p.immutable();
+		antes = habia;
+		abierto = ocupado = false;
+		falta = ESTANCIA;
+		guardia(nivel, EntityTypes.PILLAGER, 5, 0);
+		guardia(nivel, EntityTypes.PILLAGER, -5, 0);
+		guardia(nivel, EntityTypes.PILLAGER, 0, -5);
+		guardia(nivel, EntityTypes.VINDICATOR, 0, 5);
+		CalvosCraft.LOG.info("Globo de carga en {} {} {}", p.getX(), p.getY(), p.getZ());
+		nivel.getServer().getPlayerList().getPlayers().stream().filter(j -> Sesion.iniciada(j) && !Juegos.juega(j)).forEach(Carga::avisar);
+		return true;
+	}
+
+	private static void guardia(ServerLevel nivel, EntityType<? extends Raider> cual, int dx, int dz) {
+		Raider g = cual.create(nivel, EntitySpawnReason.EVENT);
+		BlockPos p = nivel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sitio.offset(dx, 0, dz));
+		g.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, (float) Math.toDegrees(Math.atan2(-dx, dz)), 0);
+		g.finalizeSpawn(nivel, nivel.getCurrentDifficultyAt(p), EntitySpawnReason.EVENT, null);
+		g.setCanJoinRaid(false);
+		g.setPersistenceRequired();
+		g.setHomeTo(sitio, 14);
+		g.addTag(ETIQUETA);
+		nivel.addFreshEntity(g);
+	}
+
+	private static void avisar(ServerPlayer j) {
+		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. ");
+		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para llegar: &e/globo")) : linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
+		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
+	}
+
+	private static String rumbo() {
+		return RUMBOS[Math.floorMod(Math.round((float) Math.toDegrees(Math.atan2(sitio.getX(), -sitio.getZ())) / 45), 8)];
+	}
+
+	/** Deja el terreno como estaba. @param suelta si lo que quede en el cofre cae al suelo */
+	private static void retirar(ServerLevel nivel, BlockPos p, Map<BlockPos, BlockState> habia, boolean suelta) {
+		ocupado = true;
+		nivel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, ChunkPos.containing(p), 1).whenCompleteAsync((r, error) -> {
+			ocupado = false;
+			sitio = null;
+			if (error != null) {
+				CalvosCraft.LOG.warn("No se ha podido retirar el globo de carga; se hará al arrancar", error);
+				return;
+			}
+			if (nivel.getBlockEntity(p.above()) instanceof ChestBlockEntity cofre) {
+				if (suelta) {
+					Containers.dropContents(nivel, p.above(), cofre);
+				}
+				cofre.setLootTable(null);
+				cofre.clearContent();
+			}
+			dibujo.forEach((d, b) -> {
+				BlockPos donde = p.offset(d);
+				if (nivel.getBlockState(donde).is(b.getBlock())) {
+					nivel.setBlock(donde, Blocks.AIR.defaultBlockState(), PONER);
+				}
+			});
+			habia.forEach((donde, b) -> {
+				if (nivel.getBlockState(donde).isAir()) {
+					nivel.setBlock(donde, b, PONER);
+				}
+			});
+			nivel.getEntitiesOfClass(Raider.class, new AABB(p).inflate(64), g -> g.entityTags().contains(ETIQUETA)).forEach(Entity::discard);
+			nivel.sendParticles(ParticleTypes.CLOUD, p.getX() + 0.5, p.getY() + 14, p.getZ() + 0.5, 250, 3.5, 7, 3.5, 0.05);
+			nivel.playSound(null, p.above(14), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.AMBIENT, 3, 0.6F);
+			try {
+				Files.deleteIfExists(archivo);
+			} catch (IOException e) {
+				CalvosCraft.LOG.warn("No se ha podido borrar {}", archivo, e);
+			}
+		}, nivel.getServer());
+	}
+
+	// --- Lo que hacen los jugadores -------------------------------------------------------------------------
+
+	/** Alguien toca el cofre. @return si se le abre */
+	private static boolean tocar(ServerPlayer j, InteractionHand mano) {
+		List<Raider> guardias = j.level().getEntitiesOfClass(Raider.class, new AABB(sitio).inflate(48), g -> g.isAlive() && g.entityTags().contains(ETIQUETA));
+		if (!guardias.isEmpty()) {
+			if (mano == InteractionHand.MAIN_HAND) {
+				guardias.forEach(g -> g.addEffect(new MobEffectInstance(MobEffects.GLOWING, 10 * SEGUNDO, 0, false, false)));
+				j.sendSystemMessage(Texto.de("&fVence a los guardias para abrir el cofre. " + (guardias.size() == 1 ? "Queda &e1" : "Quedan &e" + guardias.size())), true);
+			}
+			return false;
+		}
+		if (!abierto) {
+			abierto = true;
+			falta = RECOGIDA;
+			int cobra = Marcador.carga(j.getUUID(), MONEDAS);
+			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fTe llevas también &e" + cobra + " monedas&f. " : "&f") + "El globo despega en 2 minutos."));
+			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
+			CalvosCraft.LOG.info("{} abre el globo de carga y se lleva {} monedas", j.getGameProfile().name(), cobra);
+		}
+		return true;
+	}
+
+	/** {@code /globo} */
+	static void guiar(ServerPlayer j) {
+		if (sitio == null) {
+			j.sendSystemMessage(Texto.aviso("&cAhora no hay ningún globo de carga. Te avisaremos en el chat cuando aterrice uno."));
+			return;
+		}
+		Seguimiento.buscar(j, Seguimiento.GLOBO);
+		j.sendSystemMessage(Texto.aviso("&fSigue la flecha de la parte superior de la pantalla. Vence a los guardias y abre el cofre."));
+	}
+}

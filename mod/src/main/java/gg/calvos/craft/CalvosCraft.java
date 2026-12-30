@@ -15,6 +15,7 @@ import gg.calvos.craft.juego.Bienvenida;
 import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Carga;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Cuentas;
@@ -118,6 +119,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		}
 		Vida.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
+		Carga.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
 		Cabezas.registrar();
@@ -144,6 +146,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
+		ServerLifecycleEvents.SERVER_STARTED.register(Carga::cargar);
 		if (FabricLoader.getInstance().isModLoaded("floodgate")) {
 			ServerLifecycleEvents.SERVER_STARTED.register(s -> CuentasFloodgate.preparar());
 		}
@@ -170,6 +173,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Zonas.tick(s);
 			Obra.tick(s);
 			Juegos.tick(s);
+			Carga.tick(s);
 			Miniaturas.tick(s);
 			Monumento.tick(s);
 			Recompensas.tick(s);

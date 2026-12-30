@@ -43,7 +43,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos",
+			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contrasena", "vincular", "sentarse", "recetas", "audioplayer"
 		}) {
@@ -82,6 +82,7 @@ public final class Ordenes {
 		costumbre("clasificacion", "ranking", "top");
 		costumbre("sebusca", "recompensa", "recompensas", "buscados", "cartel", "carteles", "bounty", "bounties", "wanted");
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");
+		costumbre("globo", "carga", "globodecarga", "airdrop", "suministros");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");
