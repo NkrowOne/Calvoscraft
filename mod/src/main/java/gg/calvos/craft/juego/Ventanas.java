@@ -272,6 +272,7 @@ public final class Ventanas {
 				boton("iron_sword", "&6Armería", "&7/armeria · Armas, kits y comida", 150, orden("/armeria")),
 				boton("calvoscraft:premio_tirada", "&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
 				boton("bell", "&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
+				boton("compass", "&bDescubre la ciudad", "&7/descubrir · Lugares con premio", 150, orden("/descubrir")),
 				boton("red_bed", "&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),
 				boton("oak_door", "&eVolver a casa", "&7/casa · Vuelve al lugar guardado", 150, orden("/casa")),
 				boton("spyglass", "&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
@@ -311,6 +312,7 @@ public final class Ventanas {
 					via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 					via("Misiones semanales", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por las cinco. Están en /perfil"),
 					via("Misiones", "40 a 80", "Por capítulo, con los vecinos de la ciudad"),
+					via("Lugares de la ciudad", String.valueOf(Descubre.PAGA), "Por cada uno que encuentres. Están en /descubrir"),
 					via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 					via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
 				))

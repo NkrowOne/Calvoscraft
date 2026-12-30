@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -35,6 +36,11 @@ public final class Campeon {
 	private static final List<Vida.Pieza> PIEZAS = new ArrayList<>();
 
 	private Campeon() {
+	}
+
+	/** Delante del podio. */
+	public static Vec3 donde() {
+		return new Vec3(X, Y, Z);
 	}
 
 	static void preparar(ServerLevel nivel) {

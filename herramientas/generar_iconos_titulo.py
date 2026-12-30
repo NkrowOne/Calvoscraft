@@ -603,6 +603,23 @@ def novedades():
 
 
 @icono
+def descubre():
+    """Un trozo de ciudad con la marca de destino clavada."""
+    m = Mini(23, 32, 24)
+    m.caja(-8, 0, -8, 8, 2, 8, VERDE)
+    m.caja(-8, 2, -2, 8, 2.4, 1.4, CREMA)
+    m.caja(-3.4, 2, -8, 0, 2.5, 8, CREMA)
+    m.caja(-7.4, 2, 2.6, -4, 7, 6.6, PIEDRA)
+    m.caja(-7.8, 7, 2.2, -3.6, 8.4, 7, CELESTE)
+    m.caja(-7, 2, -7, -4.6, 5, -4.4, VERDE2)
+    m.caja(3, 2, -0.8, 4.4, 8, 0.6, ROJO2)
+    for r, y0, y1 in ((1.7, 7, 9), (3, 9, 11), (4, 11, 17), (3, 17, 18.6)):
+        m.caja(3.7 - r, y0, -0.1 - r, 3.7 + r, y1, -0.1 + r, ROJO)
+    m.caja(2, 12.2, -4.5, 5.4, 15.8, -4.1, BLANCO, liso=True)
+    return m
+
+
+@icono
 def tumba():
     """Una lápida con flores."""
     m = Mini(21, 28, 16)

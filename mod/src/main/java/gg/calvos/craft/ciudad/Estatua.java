@@ -108,6 +108,11 @@ public final class Estatua {
 		return TODAS.get(m);
 	}
 
+	/** Donde se lee su placa. */
+	public Vec3 delante() {
+		return new Vec3(this.x, this.y, this.z + 5 * this.frente);
+	}
+
 	/** De qué obra es la zona o la figura que se ha tocado, o null si no es de ninguna. */
 	public static Monumento de(Entity e) {
 		return TODAS.keySet().stream().filter(m -> e.entityTags().contains(ETIQUETA + m.clave)).findFirst().orElse(null);

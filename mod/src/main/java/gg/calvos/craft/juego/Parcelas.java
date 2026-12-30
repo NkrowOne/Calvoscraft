@@ -107,6 +107,9 @@ public final class Parcelas {
 		/** Cuándo se ve el avance en pantalla, y los primeros pasos de quien llega nuevo (ver Seguimiento). */
 		public int avanceVisto;
 		public int guia;
+		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
+		public Set<String> lugares = new TreeSet<>();
+		public Set<String> lugaresAvisados = new TreeSet<>();
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
 		/** Si ha ampliado el baúl (ver Baul). */

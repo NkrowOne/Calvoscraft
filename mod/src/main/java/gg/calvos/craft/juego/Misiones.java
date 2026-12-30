@@ -593,6 +593,7 @@ public final class Misiones {
 				}
 			}
 		}
+		Descubre.tick(servidor);
 		Seguimiento.tick(servidor);
 	}
 

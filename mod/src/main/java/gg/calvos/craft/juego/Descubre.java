@@ -1,0 +1,237 @@
+package gg.calvos.craft.juego;
+
+import static gg.calvos.craft.juego.Ventanas.boton;
+import static gg.calvos.craft.juego.Ventanas.orden;
+
+import com.google.gson.JsonObject;
+import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Campeon;
+import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.Lugares;
+import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Vecinos;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.DialogAction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * «Descubre la ciudad»: una misión con los lugares que merece la pena conocer. La flecha de {@link Seguimiento} lleva hasta cada uno, y al encontrarlo se cobra.
+ * Para añadir uno con cada novedad basta una línea en {@link #FIJOS}: a quien ya los tenía todos se le avisa al entrar. Las estatuas se añaden solas cuando se anuncian.
+ */
+public final class Descubre {
+	static final String TITULO = "Descubre la ciudad";
+	/** Lo que paga cada lugar. Al encontrar el último se añade una tirada gratis. */
+	static final int PAGA = 25;
+	private static final int CADA = 10;
+	private static final double DESNIVEL = 14;
+
+	/**
+	 * @param clave con la que se guarda: no debe cambiar; @param nombre con su artículo, «la armería»; @param rotulo como título, de 13 letras como mucho
+	 * @param donde en qué parte de la ciudad; @param dice qué se puede hacer allí, en una frase; @param radio a cuántos bloques se da por encontrado
+	 * @param sitio dónde está para ese jugador, o null si aún no existe. Sale siempre de los datos de la ciudad: si algo se mueve, la flecha lo sigue
+	 */
+	private record Lugar(String clave, String nombre, String rotulo, String donde, String dice, String icono, double radio, Function<ServerPlayer, Vec3> sitio) {
+	}
+
+	private static final List<Lugar> FIJOS = List.of(
+		new Lugar("calvomatica", "la Calvomática", "Calvomática", "En la plaza", "Haz clic en ella y cambia tus monedas por premios.", "calvoscraft:premio_tirada", 7, j -> enPlano("calvomatica")),
+		new Lugar("mercado", "el mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
+		new Lugar("armeria", "la armería", "Armería", "En la plaza", "Aquí tienes armas, kits y comida.", "iron_sword", 5, j -> atiende("armeria")),
+		new Lugar("inmobiliaria", "la inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),
+		new Lugar("podio", "el podio del torneo", "Podio", "En la plaza", "Gana el torneo del viernes y tu figura ocupará su lugar.", "gold_ingot", 5, j -> Recompensas.delTorneo() == null ? null : Campeon.donde()),
+		new Lugar("noria", "la noria", "Noria", "En el Barrio Oeste", "Haz clic en una cabina para subir.", "lantern", 5, j -> Lugares.cerca(j, "NORIA")),
+		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
+	);
+
+	private Descubre() {
+	}
+
+	private static Vec3 enPlano(String clave) {
+		JsonObject o = Boceto.DATOS.getAsJsonObject(clave);
+		return o == null ? null : new Vec3(o.get("x").getAsDouble(), Plano.SPAWN.getY(), o.get("z").getAsDouble());
+	}
+
+	private static Vec3 atiende(String puesto) {
+		String quien = Vecinos.quienAtiende(puesto);
+		return quien == null ? null : Lugares.quien(quien);
+	}
+
+	private static Vec3 laureada() {
+		return Concurso.laureadas().stream().findFirst().map(n -> Plano.PARCELAS.get(n - 1).umbral().getCenter()).orElse(null);
+	}
+
+	private static Lugar estatua(Monumento m) {
+		String barrio = Character.toUpperCase(m.donde().charAt(0)) + m.donde().substring(1);
+		return new Lugar(m.clave, m.el(), m.titular().length() > 13 ? m.rotulo() : m.titular(), barrio, m.terminada() ? "La levantamos entre todos." : "Haz clic en su placa para aportar monedas y conseguir premios.", BuiltInRegistries.ITEM.getKey(m.enMano).getPath(), 11, j -> Estatua.de(m).delante());
+	}
+
+	/** Los que existen ahora mismo. */
+	private static List<Lugar> todos(ServerPlayer j) {
+		return Stream.concat(FIJOS.stream(), Monumento.anunciadas().stream().map(Descubre::estatua)).filter(l -> l.sitio.apply(j) != null).toList();
+	}
+
+	private static Lugar cual(ServerPlayer j, String clave) {
+		return todos(j).stream().filter(l -> l.clave.equals(clave)).findFirst().orElse(null);
+	}
+
+	static boolean conoce(ServerPlayer j, String clave) {
+		return Parcelas.cuenta(j.getUUID()).lugares.contains(clave);
+	}
+
+	private static List<Lugar> faltan(ServerPlayer j) {
+		return todos(j).stream().filter(l -> !conoce(j, l.clave)).toList();
+	}
+
+	private static double lejos(ServerPlayer j, Lugar l) {
+		Vec3 s = l.sitio.apply(j);
+		return Math.hypot(s.x - j.getX(), s.z - j.getZ());
+	}
+
+	private static boolean en(ServerPlayer j, Lugar l) {
+		return lejos(j, l) < l.radio && Math.abs(l.sitio.apply(j).y - j.getY()) < DESNIVEL;
+	}
+
+	// --- Para la línea de arriba ------------------------------------------------------------------------------
+
+	/** @param llegado si ya está allí */
+	record Rumbo(String nombre, Vec3 sitio, float lleno, boolean llegado) {
+	}
+
+	/** Lo que se enseña mientras se busca ese lugar, o null si ha dejado de existir. */
+	static Rumbo rumbo(ServerPlayer j, String clave) {
+		Lugar l = cual(j, clave);
+		if (l == null) {
+			return null;
+		}
+		List<Lugar> todos = todos(j);
+		return new Rumbo(l.nombre, l.sitio.apply(j), todos.stream().filter(x -> conoce(j, x.clave)).count() / (float) todos.size(), en(j, l));
+	}
+
+	/** Señala el más cercano de los que faltan. @return si queda alguno */
+	private static boolean seguir(ServerPlayer j) {
+		Lugar l = faltan(j).stream().min(Comparator.comparingDouble(x -> lejos(j, x))).orElse(null);
+		if (l != null) {
+			Seguimiento.lugar(j, l.clave);
+		}
+		return l != null;
+	}
+
+	// --- Encontrarlos ---------------------------------------------------------------------------------------
+
+	static void tick(MinecraftServer servidor) {
+		if (servidor.getTickCount() % CADA != 0) {
+			return;
+		}
+		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+			// Quien acaba de llegar tiene antes sus primeros pasos.
+			if (!Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j) || Seguimiento.estrena(j)) {
+				continue;
+			}
+			faltan(j).stream().filter(l -> en(j, l)).findFirst().ifPresent(l -> encontrar(j, l));
+		}
+	}
+
+	private static void encontrar(ServerPlayer j, Lugar l) {
+		boolean buscaba = l.clave.equals(Seguimiento.lugar(j));
+		int quedan = faltan(j).size() - 1, todos = todos(j).size();
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.lugares.add(l.clave);
+			c.monedas += PAGA;
+			Parcelas.anotar("Descubre la ciudad", PAGA);
+			c.fichas += quedan == 0 ? 1 : 0;
+		});
+		Misiones.sonar(j, quedan == 0 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, quedan == 0 ? 0.7F : 0.35F, quedan == 0 ? 1 : 1.35F);
+		j.connection.send(new ClientboundSetTitlesAnimationPacket(6, 44, 14));
+		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de("&fLugar descubierto &8· &e" + (todos - quedan) + " de " + todos)));
+		j.connection.send(new ClientboundSetTitleTextPacket(Texto.de("&e&l" + l.rotulo)));
+		MutableComponent t = Texto.aviso("&aHas descubierto " + l.nombre + ": &e+" + PAGA + " monedas&f. " + l.dice + " ");
+		if (quedan == 0) {
+			t.append(Texto.de("&a&lYa conoces toda la ciudad. &fTienes &duna tirada gratis &fen la Calvomática."));
+		} else if (!buscaba) {
+			t.append(Texto.boton("&a[Buscar otro lugar]", "/descubrir siguiente", quedan == 1 ? "&7Te queda uno" : "&7Te quedan " + quedan));
+		}
+		j.sendSystemMessage(t);
+		if (buscaba && !seguir(j)) {
+			Seguimiento.dejar(j);
+		}
+	}
+
+	/** Al entrar: si hay lugares que aún no sabía que existían. */
+	static void avisar(ServerPlayer j) {
+		if (Seguimiento.estrena(j)) {
+			return;
+		}
+		Set<String> sabe = Parcelas.cuenta(j.getUUID()).lugaresAvisados;
+		List<Lugar> nuevos = faltan(j).stream().filter(l -> !sabe.contains(l.clave)).toList();
+		if (nuevos.isEmpty()) {
+			return;
+		}
+		boolean primera = sabe.isEmpty();
+		Parcelas.cambiar(j.getUUID(), c -> nuevos.forEach(l -> c.lugaresAvisados.add(l.clave)));
+		j.sendSystemMessage((nuevos.size() == 1 && !primera
+			? Texto.destacado("nuevo", "&f&lLugar nuevo en la ciudad: &e" + nuevos.getFirst().nombre + "&f. ").append(Texto.boton("&a[Llévame]", "/descubrir " + nuevos.getFirst().clave, "&7Sigue la flecha"))
+			: Texto.destacado("nuevo", "&f&lDescubre la ciudad: &fhay &e" + nuevos.size() + " lugares" + (primera ? "" : " nuevos") + " &fpor encontrar, con premio. ").append(Texto.boton("&a[Empezar]", "/descubrir", "&7Elige por dónde empezar"))));
+	}
+
+	// --- La ventana -------------------------------------------------------------------------------------------
+
+	static void abrir(ServerPlayer j) {
+		List<Lugar> todos = new ArrayList<>(todos(j));
+		boolean cerca = Proteccion.ciudad(j);
+		// Primero los que faltan y, de cada grupo, los más cercanos.
+		todos.sort(Comparator.comparing((Lugar l) -> conoce(j, l.clave)).thenComparingDouble(l -> cerca ? lejos(j, l) : 0));
+		int van = (int) todos.stream().filter(l -> conoce(j, l.clave)).count();
+		List<ActionButton> botones = new ArrayList<>();
+		if (Seguimiento.lugar(j) != null) {
+			botones.add(boton("compass", "&eDejar de buscar", "&7La flecha desaparece", 150, orden("/descubrir parar")));
+		} else if (van < todos.size()) {
+			botones.add(boton("compass", "&a&l" + (van == 0 ? "Empezar" : "Continuar"), "&7La flecha te lleva al más cercano", 150, orden("/descubrir siguiente")));
+		}
+		for (Lugar l : todos) {
+			botones.add(boton(l.icono, (conoce(j, l.clave) ? "&a✔ " : "&f") + l.nombre.substring(0, 1).toUpperCase() + l.nombre.substring(1), "&7" + l.donde + (cerca ? " · " + Math.round(lejos(j, l)) + " m" : ""), 150, orden("/descubrir " + l.clave)));
+		}
+		Ventanas.abrir(
+			j, "&l" + TITULO, true, DialogAction.CLOSE,
+			List.of(
+				Ventanas.texto(van == todos.size() ? "&fYa conoces todos los lugares. Haz clic en uno y la flecha te llevará." : "&fEncuentra cada lugar y recibirás &e" + PAGA + " monedas&f. Al completarlos, &duna tirada gratis&f."),
+				Ventanas.barra(van, todos.size(), "&e" + van + " de " + todos.size() + " &flugares descubiertos")
+			),
+			List.of(), botones, boton("Cerrar", null, 100, null), 2
+		);
+	}
+
+	/** Lo que hacen sus botones. @param que «siguiente», «parar» o la clave de un lugar */
+	static void pedir(ServerPlayer j, String que) {
+		if (que.equals("parar")) {
+			Seguimiento.dejar(j);
+			return;
+		}
+		Lugar l = cual(j, que);
+		if (l == null && !que.equals("siguiente")) {
+			abrir(j);
+			return;
+		}
+		if (!Viajes.enCasa(j)) {
+			return;
+		}
+		if (l != null) {
+			Seguimiento.lugar(j, l.clave);
+		} else if (!seguir(j)) {
+			abrir(j);
+		}
+	}
+}

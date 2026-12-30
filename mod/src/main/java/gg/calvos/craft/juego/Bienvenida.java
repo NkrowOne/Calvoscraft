@@ -153,6 +153,7 @@ public final class Bienvenida {
 			Parcelas.cuenta(j.getUUID()).avisos.forEach(a -> j.sendSystemMessage(Texto.aviso(a)));
 			Parcelas.cambiar(j.getUUID(), c -> c.avisos.clear());
 		}
+		Descubre.avisar(j);
 		Calvomatica.devolver(j);
 		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
 			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));

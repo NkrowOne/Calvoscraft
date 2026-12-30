@@ -23,6 +23,7 @@ final class Titulos {
 			case "La Calvomática", "¿Cómo funciona?", "Premios" -> "calvomatica";
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Novedades" -> "novedades";
+			case Descubre.TITULO -> "descubre";
 			case "Juegos del Calvo" -> "juegos";
 			case MenuConcurso.TITULO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";

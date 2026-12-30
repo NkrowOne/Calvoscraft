@@ -124,6 +124,10 @@ public final class Comandos {
 			literal("novedades").executes(c -> con(c, (j, x) -> Novedades.abrir(j, 1)))
 				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))
 		);
+		d.register(
+			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.abrir(j)))
+				.then(argument("lugar", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Descubre.pedir(j, StringArgumentType.getString(x, "lugar")))))
+		);
 		d.register(literal("globo").executes(c -> con(c, (j, x) -> Carga.guiar(j))));
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
 		d.register(
