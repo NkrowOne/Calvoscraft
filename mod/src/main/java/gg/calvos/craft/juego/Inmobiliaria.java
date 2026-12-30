@@ -3,9 +3,11 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Senales;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 
 /** La compraventa de parcelas entre jugadores: solo las medianas y las grandes, y siempre se entregan vacías. */
@@ -40,10 +45,25 @@ public final class Inmobiliaria {
 		return precio - precio * COMISION / 100;
 	}
 
-	/** Norte, sur, este u oeste, como en los carteles y en el plano (ver herramientas/plano_ciudad.py). */
-	static String barrio(Plano.Parcela p) {
-		double x = p.minX() + p.lado() / 2.0, z = p.minZ() + p.lado() / 2.0;
-		return z < -128 ? "norte" : z > 128 ? "sur" : x > 0 ? "este" : "oeste";
+	/** Los barrios, con los nombres de los carteles y el color más parecido al suyo. */
+	enum Zona {
+		NORTE("&d", Items.CONCRETE.pick(DyeColor.PURPLE)), SUR("&6", Items.CONCRETE.pick(DyeColor.ORANGE)), ESTE("&a", Items.CONCRETE.pick(DyeColor.LIME)), OESTE("&b", Items.CONCRETE.pick(DyeColor.LIGHT_BLUE));
+
+		/** Su clave en los dibujos y en senales.json. */
+		final String clave = this.name().toLowerCase(Locale.ROOT);
+		final String nombre = "Barrio " + this.name().charAt(0) + this.clave.substring(1);
+		final String color;
+		final Item icono;
+
+		Zona(String color, Item icono) {
+			this.color = color;
+			this.icono = icono;
+		}
+
+		/** Lo que dice el cartel de esa parcela. */
+		static Zona de(Plano.Parcela p) {
+			return valueOf(Senales.barrio(p.id()).toUpperCase(Locale.ROOT));
+		}
 	}
 
 	/** De la más barata a la más cara. @param t el tamaño, o null para todas */
@@ -100,7 +120,7 @@ public final class Inmobiliaria {
 			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (otro != j && Sesion.iniciada(otro)) {
 					otro.sendSystemMessage(
-						Texto.aviso("&b" + j.getGameProfile().name() + " &fvende una parcela " + p.tamano().nombre + " en el barrio " + barrio(p) + " por &e" + Texto.numero(precio) + " monedas&f. ")
+						Texto.aviso("&b" + j.getGameProfile().name() + " &fvende una parcela " + p.tamano().nombre + " en el " + Zona.de(p).nombre + " por &e" + Texto.numero(precio) + " monedas&f. ")
 							.append(Texto.boton("&e[Ver la oferta]", "/inmobiliaria ver " + p.id(), "&7Consulta sus datos y cómprala"))
 					);
 				}
