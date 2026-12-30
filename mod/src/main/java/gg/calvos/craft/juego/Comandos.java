@@ -140,7 +140,7 @@ public final class Comandos {
 				.then(literal("aceptar").executes(c -> aceptarAmpliacion(c.getSource())))
 		);
 		d.register(literal("creativo").executes(c -> desdeCasa(c, (j, x) -> Obra.alternar(j))));
-		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra a ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
+		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra en ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
 
 		var parcela = d.register(

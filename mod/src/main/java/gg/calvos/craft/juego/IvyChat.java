@@ -344,7 +344,7 @@ public final class IvyChat {
 		if (tiene(f, " baul", " cofre", " guardar ", " guardo ") && !tiene(f, " creativ", " casa", " lugar", " sitio")) {
 			return elegir(List.of(
 				"Escribe /baul en cualquier punto de la ciudad: es tu cofre personal, y nadie más puede abrirlo. Si estás en modo creativo, sal antes con /creativo.",
-				"Guarda tus objetos de supervivencia en /baul. Con /baul guardar metes de una vez todo lo que llevas encima."
+				"Guarda tus objetos de supervivencia en /baul. Con /baul guardar se guarda a la vez todo lo que llevas encima."
 			));
 		}
 		if (tiene(f, " creativ", " volar", " vuelo", " baul", " inventari")) {
