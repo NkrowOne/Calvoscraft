@@ -6,6 +6,7 @@ import gg.calvos.craft.juego.Avisos;
 import gg.calvos.craft.juego.Chat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Obra;
+import gg.calvos.craft.juego.Peticiones;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,6 +48,14 @@ abstract class ServerPlayerMixin {
 		((ServerPlayer) (Object) this).mainSupportingBlockPos = Optional.empty();
 		Obra.revisar((ServerPlayer) (Object) this);
 		Juegos.revisar((ServerPlayer) (Object) this);
+	}
+
+	/** La invitación a un grupo de voz sale en una tarjeta. */
+	@Inject(method = "sendSystemMessage(Lnet/minecraft/network/chat/Component;)V", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$voz(Component mensaje, CallbackInfo ci) {
+		if (Peticiones.voz((ServerPlayer) (Object) this, mensaje)) {
+			ci.cancel();
+		}
 	}
 
 	/** Lo que sale encima de la barra de objetos, con la letra a su tamaño; lo demás va al chat, con su letra y sus colores. */
