@@ -108,7 +108,7 @@ public final class Reinicio {
 		}
 		enCuenta = false;
 		barra.removeAllPlayers();
-		s.getPlayerList().getPlayers().forEach(j -> j.sendSystemMessage(Texto.aviso("&aReinicio cancelado. &fPuedes seguir jugando.")));
+		s.getPlayerList().getPlayers().forEach(j -> j.sendSystemMessage(Texto.destacado("reinicio", "&aReinicio cancelado. &fPuedes seguir jugando.")));
 		return true;
 	}
 
@@ -158,7 +158,7 @@ public final class Reinicio {
 	}
 
 	private static void avisar(ServerPlayer j, int quedan) {
-		Avisos.importante(j, Texto.aviso("&fEl servidor se reinicia en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Todo queda guardado." : "")));
+		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se reinicia en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Todo queda guardado." : "")));
 		if (quedan > 10 && quedan <= 60) {
 			Juegos.titulo(j, "&6&lReinicio", "&fen " + tiempo(quedan), 5, 50, 10);
 		}
