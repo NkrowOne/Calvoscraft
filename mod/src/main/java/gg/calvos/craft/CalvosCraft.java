@@ -19,6 +19,7 @@ import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Economia;
+import gg.calvos.craft.juego.Existencias;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
@@ -126,6 +127,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
+			Existencias.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);

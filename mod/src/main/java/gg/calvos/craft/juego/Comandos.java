@@ -143,12 +143,13 @@ public final class Comandos {
 		);
 		d.register(
 			literal("mercado")
-				.executes(c -> desdeCasa(c, (j, x) -> Mercado.ir(j)))
+				.executes(c -> desdeCasa(c, (j, x) -> Mostrador.ir(j, "mercado")))
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
+		d.register(literal("armeria").executes(c -> desdeCasa(c, (j, x) -> Mostrador.ir(j, Armeria.CLAVE))));
 		d.register(
 			literal("inmobiliaria")
-				.executes(c -> desdeCasa(c, (j, x) -> MenuInmobiliaria.abrir(j)))
+				.executes(c -> desdeCasa(c, (j, x) -> Mostrador.ir(j, "inmobiliaria")))
 				.then(literal("ver").then(numero().executes(c -> desdeCasa(c, (j, x) -> MenuInmobiliaria.ver(j, cual(x))))))
 				.then(
 					literal("vender").then(

@@ -1,28 +1,22 @@
 package gg.calvos.craft.juego;
 
-import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
-import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.mixin.PlayerListAccessor;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -30,21 +24,17 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ResolvableProfile;
-import net.minecraft.world.level.Level;
 
 /**
  * El puesto de Candela en la plaza. Tres pestañas: lo que vende ella, lo que compra ella y lo que ponen a la venta los jugadores.
- * Nada de lo que vende da ventaja en las peleas, y nada se puede comprar y revenderle más caro. El dibujo sale de herramientas/generar_menu_mercado.py.
+ * Nada de lo que vende da ventaja en las peleas (eso está en {@link Armeria}), y nada se puede comprar y revenderle más caro. El dibujo sale de herramientas/generar_menu_mercado.py.
  */
 public final class Mercado {
 	/** Lo que Candela paga a cada jugador en un día: sin tope, una granja automática dejaría sin sentido el regalo y los encargos. */
 	static final int TOPE = 300;
 	/** Desde este precio hay que hacer clic dos veces. */
 	private static final int CARO = 200;
-	private static final double[] HUECOS = {0, 1, -1};
-	private static final double CERCA = 8;
 	private static final String TENDERA = "candela";
 	private static final Lamina LAMINA = new Lamina("menu_mercado.json", "mercado");
 
@@ -238,6 +228,7 @@ public final class Mercado {
 		});
 		Semana.sumar(j, "ventas", paga);
 		asentar(j);
+		Armeria.llega(p.item);
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F);
 		return "Venta realizada: +" + paga + " monedas.";
 	}
@@ -264,47 +255,6 @@ public final class Mercado {
 		}
 		Seguimiento.paso(j, Seguimiento.MERCADO);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j, p), titulo(j, p, 0, frase)), frase);
-	}
-
-	/** Al puesto; si ya se está delante, se abre. */
-	static void ir(ServerPlayer j) {
-		if (Combate.enCombate(j)) {
-			return;
-		}
-		JsonObject m = Boceto.DATOS.getAsJsonObject("mercado");
-		if (m == null) {
-			abrir(j);
-			return;
-		}
-		JsonObject l = m.getAsJsonObject("llegada");
-		double x = l.get("x").getAsDouble(), y = l.get("y").getAsDouble(), z = l.get("z").getAsDouble();
-		if (j.level().dimension() == Level.OVERWORLD && j.distanceToSqr(x, y, z) < CERCA * CERCA) {
-			abrir(j);
-			return;
-		}
-		ServerLevel nivel = CalvosCraft.servidor().overworld();
-		// Cada uno a un hueco libre del mostrador: dos en el mismo punto se ven por dentro.
-		double giro = Math.toRadians(l.get("giro").getAsDouble()), lx = Math.cos(giro), lz = Math.sin(giro), lado = 0;
-		for (double d : HUECOS) {
-			double ox = x + d * lx, oz = z + d * lz;
-			lado = d;
-			if (nivel.players().stream().noneMatch(o -> o != j && o.distanceToSqr(ox, y, oz) < 0.7)) {
-				break;
-			}
-		}
-		double sx = x + lado * lx, sz = z + lado * lz;
-		double tx = m.get("x").getAsDouble() - sx, tz = m.get("z").getAsDouble() - sz;
-		j.teleportTo(nivel, sx, y, sz, Set.of(), (float) Math.toDegrees(Math.atan2(-tx, tz)), 0, true);
-	}
-
-	/** Si ese bloque es del puesto: vale como si se hiciera clic en Candela. */
-	static boolean es(BlockPos p) {
-		JsonObject m = Boceto.DATOS.getAsJsonObject("mercado");
-		if (m == null) {
-			return false;
-		}
-		int dx = p.getX() - Mth.floor(m.get("x").getAsDouble()), dy = p.getY() - m.get("y").getAsInt(), dz = p.getZ() - Mth.floor(m.get("z").getAsDouble());
-		return dx >= -2 && dx <= 1 && dy >= 0 && dy <= 4 && Math.abs(dz) <= 3;
 	}
 
 	// ---- El menú ----
@@ -418,28 +368,10 @@ public final class Mercado {
 			}
 		}
 
-		private void poner(int hueco, ItemStack muestra, List<String> notas, Consumer<ServerPlayer> accion) {
-			ItemStack i = muestra.copy();
-			List<Component> l = new ArrayList<>(i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-			notas.forEach(n -> l.add(linea(n)));
-			i.set(DataComponents.LORE, new ItemLore(l));
-			this.getContainer().setItem(hueco, i);
-			this.acciones.put(hueco, accion);
-		}
-
-		/** El rótulo de cada fila: con el dibujo ya se ve, y pasando por encima se lee. */
-		private void fila(int f, Item icono, String nombre) {
-			if (this.tactil) {
-				return; // Bedrock no admite rótulos entre botones.
-			}
-			ItemStack i = icono(icono, nombre);
-			this.getContainer().setItem(PRIMERO + 9 * f, this.dibujado ? con(i, "nada") : i);
-		}
-
 		private void escaparate() {
-			this.fila(0, Items.OAK_STAIRS, "&fMuebles de " + NOMBRES_MADERA.get(madera()));
-			this.fila(1, Items.BRICKS, "&fConstrucción y jardín");
-			this.fila(2, Items.FIREWORK_STAR, "&fArtículos especiales");
+			this.rotuloFila(PRIMERO, Items.OAK_STAIRS, "&fMuebles de " + NOMBRES_MADERA.get(madera()));
+			this.rotuloFila(PRIMERO + 9, Items.BRICKS, "&fConstrucción y jardín");
+			this.rotuloFila(PRIMERO + 18, Items.FIREWORK_STAR, "&fArtículos especiales");
 			List<Articulo> l = articulos();
 			int tengo = Parcelas.cuenta(this.jugador.getUUID()).monedas;
 			for (int n = 0; n < l.size(); n++) {
@@ -452,14 +384,14 @@ public final class Mercado {
 					notas.add("&7" + a.nota);
 				}
 				notas.add((tengo >= a.precio ? "&e" : "&c") + a.precio + " monedas");
-				this.poner(PRIMERO + n / 8 * 9 + 1 + n % 8, a.muestra.apply(this.jugador), notas, x -> this.cobrar(a, a.precio, j -> comprar(j, a)));
+				this.muestra(PRIMERO + n / 8 * 9 + 1 + n % 8, a.muestra.apply(this.jugador), notas, x -> this.cobrar(a, a.precio, j -> comprar(j, a)));
 			}
 		}
 
 		private void pedidos() {
-			this.fila(0, Items.WHEAT, "&fCultivos");
-			this.fila(1, Items.FISHING_ROD, "&fGranja, pesca y aventura");
-			this.fila(2, Items.IRON_PICKAXE, "&fMinerales");
+			this.rotuloFila(PRIMERO, Items.WHEAT, "&fCultivos");
+			this.rotuloFila(PRIMERO + 9, Items.FISHING_ROD, "&fGranja, pesca y aventura");
+			this.rotuloFila(PRIMERO + 18, Items.IRON_PICKAXE, "&fMinerales");
 			for (int n = 0; n < PEDIDOS.size(); n++) {
 				Pedido p = PEDIDOS.get(n);
 				int tiene = cuantos(this.jugador, p.item);
@@ -471,7 +403,7 @@ public final class Mercado {
 					notas.add("&6&lPrecio doble hoy");
 				}
 				notas.add("&7Tienes " + tiene);
-				this.poner(PRIMERO + n / 8 * 9 + 1 + n % 8, i, notas, x -> this.contestar(vender(x, p)));
+				this.muestra(PRIMERO + n / 8 * 9 + 1 + n % 8, i, notas, x -> this.contestar(vender(x, p)));
 			}
 		}
 
@@ -488,7 +420,7 @@ public final class Mercado {
 				List<String> notas = mio && this.tactil ? List.of((Puestos.caducada(v) ? "&cPlazo terminado" : "&aTuyo, a " + v.precio) + " &7· Toca para retirarlo") : mio
 					? List.of("&e" + v.precio + " monedas", Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
 					: List.of("&e" + v.precio + " monedas", "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
-				this.poner(hueco++, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
+				this.muestra(hueco++, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
 			}
 			if (paginas > 1) {
 				this.boton(45, 2, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina - 1, paginas)));

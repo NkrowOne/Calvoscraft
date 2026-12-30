@@ -287,9 +287,9 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (nivel.dimension() == Level.OVERWORLD && Mercado.es(pos) && !libre(j) && j instanceof ServerPlayer sp) {
+			if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {
 				if (mano == InteractionHand.MAIN_HAND) {
-					Mercado.abrir(sp);
+					Mostrador.abrir(sp, puesto);
 				}
 				return InteractionResult.SUCCESS;
 			}

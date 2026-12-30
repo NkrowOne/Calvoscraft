@@ -153,6 +153,7 @@ public final class Ventanas {
 				boton("&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
 				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
+				boton("&cArmería", "&7/armeria · Armas, kits y comida", 150, orden("/armeria")),
 				boton("&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
 				boton("&eMis monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
 				boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 150, orden("/perfil")),
@@ -328,7 +329,7 @@ public final class Ventanas {
 			botones.add(boton("&bAmigos", "&7Quién puede construir contigo", 230, propia(AMIGO)));
 		}
 		int hay = Inmobiliaria.enVenta(null).size();
-		botones.add(boton("&6Inmobiliaria" + (hay == 0 ? "" : " &7· " + hay + " en venta"), "&7Compra parcelas a otros jugadores o vende las tuyas", 230, orden("/inmobiliaria")));
+		botones.add(boton("&6Inmobiliaria" + (hay == 0 ? "" : " &7· " + hay + " en venta"), "&7Te lleva al puesto de Amparo, en la plaza", 230, orden("/inmobiliaria")));
 		abrir(j, "&lMis parcelas", true, DialogAction.CLOSE, List.of(texto(saldo(j) + "\n" + nota)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
 	}
 
