@@ -39,6 +39,7 @@ final class Titulos {
 			case "¡Te damos la bienvenida!" -> "bienvenida";
 			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
+			case Ventanas.VERSION_NUEVA -> "actualizar";
 			case "Servidor", "Estado del servidor", "Hora y tiempo", "¿Cerrar el servidor?" -> "servidor";
 			case "Destrozos", "Jugadores bloqueados" -> "mazo";
 			case "Registro de administración" -> "registro";

@@ -25,6 +25,10 @@
      "Ya no hay viaje hasta la tumba: sigue la brújula para llegar.",
      {"texto": "Las marcas de muertes anteriores se han borrado del mapa.", "solo": "java"}
     ]},
+    {"icono": "lantern", "titulo": "Luz en la mano", "cambios": [
+     "Lleva una antorcha o un farol en cualquiera de las dos manos y te iluminará al caminar.",
+     {"texto": "Escribe &e/mano &fpara pasar a la otra mano lo que sujetas.", "solo": "bedrock"}
+    ]},
     {"icono": "red_bed", "titulo": "Dormir", "cambios": [
      "Se hace de día en cuanto duerme la mitad de los jugadores."
     ]},
@@ -32,7 +36,8 @@
      "Escribe &e/novedades &fpara consultar los cambios de cada actualización.",
      "Con CalvosCraft Launcher, la tecla &eF1 &fabre esta ventana y la &eF7 &foculta la interfaz.",
      "Si estás fuera de la ciudad y aceptas una invitación a un juego, la tarjeta te ofrece viajar hasta allí.",
-     "En la lista de jugadores, un icono distingue a quien entra con CalvosCraft Launcher."
+     "En la lista de jugadores, un icono distingue a quien entra con CalvosCraft Launcher.",
+     "Si juegas sin CalvosCraft Launcher, el menú principal te avisa cuando hay una versión nueva del modpack."
     ]},
     {"icono": "filled_map", "titulo": "Mejoras en Bedrock", "solo": "bedrock", "cambios": [
      "Dentro de la ciudad, un mapa pequeño muestra dónde estás.",

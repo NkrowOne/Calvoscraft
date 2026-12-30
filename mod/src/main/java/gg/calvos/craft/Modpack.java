@@ -34,8 +34,8 @@ public record Modpack() implements CustomPacketPayload {
 		if (canales.contains(CANAL.id())) {
 			return Estado.AL_DIA;
 		}
-		// Los primeros modpacks no decían su versión, pero ya traían la voz.
-		return canales.stream().anyMatch(c -> c.getNamespace().equals("voicechat") || c.getNamespace().equals("calvoscraft")) ? Estado.VIEJO : Estado.NO;
+		// La voz sola no basta: hay quien la lleva por su cuenta, sin nuestro modpack.
+		return canales.stream().anyMatch(c -> c.getNamespace().equals("calvoscraft")) ? Estado.VIEJO : Estado.NO;
 	}
 
 	private static String version() {

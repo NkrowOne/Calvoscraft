@@ -934,6 +934,17 @@
       </ol>
     </div>
   </details>
+  <details class="mas" id="luz">
+    <summary><span><b>Luz en la mano</b><small>Una antorcha o un farol alumbran tu camino</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-luz.webp" alt="Un jugador camina de noche con un farol que ilumina el suelo a su alrededor" width="1120" height="630" loading="lazy">
+      <ol class="lista-pasos">
+        <li><b>Sujeta una antorcha o un farol.</b> Ilumina a tu alrededor mientras caminas, sin tener que colocarlo.</li>
+        <li><b>Pásalo a la otra mano:</b> selecciónalo y <span class="solo-java">pulsa <kbd>F</kbd></span><span class="solo-bedrock">escribe <code>/mano</code></span>. Así puedes picar o luchar sin quedarte a oscuras.</li>
+        <li><b>Bajo el agua,</b> lleva un farol: las antorchas no alumbran.</li>
+      </ol>
+    </div>
+  </details>
   <details class="mas" id="sentarse">
     <summary><span><b>Sentarse</b><small>En sillas, bancos, escaleras, losas y alfombras</small></span></summary>
     <div class="parte">
@@ -1159,6 +1170,9 @@
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/recetas">/recetas</button><span>Recetario con todos los objetos.</span></li>
       <li><button type="button" data-copiar="/recetas silla">/recetas silla</button><span>Busca una receta por su nombre.</span></li>
+      <!--si:bedrock-->
+      <li class="solo-bedrock"><button type="button" data-copiar="/mano">/mano</button><span>Pasa a la otra mano lo que sujetas.</span></li>
+      <!--fin:bedrock-->
       <li><button type="button" data-copiar="/sentarse">/sentarse</button><span>Siéntate donde estés.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/skin">/skin</button><span>Usa la skin de una cuenta oficial. También sirve <i>/skin Nombre</i>.</span></li>
       <li class="solo-java"><button type="button" data-copiar="/skin quitar">/skin quitar</button><span>Recupera tu skin original.</span></li>
