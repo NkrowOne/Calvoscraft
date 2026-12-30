@@ -1,6 +1,7 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
@@ -127,6 +128,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Musica.registrar();
 		}
 		Vida.registrar();
+		MapaBedrock.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
 		Carga.registrar();
 		Proteccion.registrar();
