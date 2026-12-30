@@ -317,6 +317,35 @@ ACERA = [("smooth_stone", 6), ("polished_andesite", 3), ("stone_bricks", 3), ("a
 SENDA_B = [("dirt_path", 1)]
 
 
+def tirada():
+    """Antes cada baldosa salía a suertes. Ahora siguen un dibujo, pero la tirada se conserva: así no se mueve nada de lo que se dibuja después."""
+    pz.mezcla(rng, ACERA)
+
+
+def acera(x, z):
+    """Acera: losas claras de tres bloques con su junta."""
+    tirada()
+    return "polished_andesite" if x % 4 == 0 or z % 4 == 0 else "smooth_stone"
+
+
+def calle_tiendas(c, z):
+    """Las dos calles de tiendas, a pie: c, distancia al eje. Eje blanco entre losas claras, bordes oscuros y paso liso donde se cruza con otro camino."""
+    f = abs(z + 0.5)
+    if 9 < f < 11:
+        return "smooth_quartz"  # la franja blanca de la orilla sigue de lado a lado
+    if c < 1:
+        return "smooth_quartz"
+    if c > 2 and abs(f - 25.5) > 1.6 and abs(f - 40.5) > 1.6:
+        return "polished_deepslate"
+    return "polished_andesite" if z % 4 == 0 else "smooth_stone"
+
+
+def damero(x, z):
+    """Paseo principal: a cuadros de dos por dos."""
+    tirada()
+    return "smooth_stone" if (x // 2 + z // 2) % 2 else "polished_andesite"
+
+
 def media(x, y, z, h, b):
     if h - y > 0.2:
         L.pon(x, y + 1, z, b)
@@ -350,7 +379,7 @@ for a in range(2 * R):
         elif paseo[a, b]:
             m = "polished_deepslate" if d < 37.6 or d > 43.4 else "stone_bricks" if 38.6 > d or d > 42.4 else "bricks" if (x + z) % 2 else "granite"
             if 38.6 <= d <= 42.4:
-                m = pz.mezcla(rng, ACERA)
+                m = damero(x, z)
             for y in range(P - 2, P + 1):
                 L.pon(x, y, z, m if y == P else "stone")
             for y in range(P + 1, P + 6):
@@ -359,10 +388,8 @@ for a in range(2 * R):
         elif camino[a, b] and not mojado[a, b] and not (lomas[a, b] and av_ns[a, b]):
             h, y = H[a, b], int(SUELO[a, b])
             if calzada[a, b]:
-                cen = abs(abs(XC[a, b]) - 66)
-                cebra = abs(abs(z + 0.5) - 25.5) < 1.6 or abs(abs(z + 0.5) - 40.5) < 1.6 or 8 < abs(z + 0.5) < 12
-                m = "white_concrete" if cebra and x % 2 or (not cebra and cen < 0.6 and z % 6 < 3) else "gray_concrete"
-                media_b = "gray_concrete_slab[type=bottom]"
+                m = calle_tiendas(abs(abs(XC[a, b]) - 66), z)
+                media_b = f"{m}_slab[type=bottom]" if "froglight" not in m else "smooth_quartz_slab[type=bottom]"
             elif rejilla[a, b]:
                 centro = min(abs((XC[a, b] - 20) % 40 - 40 * round(((XC[a, b] - 20) % 40) / 40)), abs((ZC[a, b] - 20) % 40 - 40 * round(((ZC[a, b] - 20) % 40) / 40)))
                 m = "gray_concrete" if centro < 1.2 else pz.mezcla(rng, [("smooth_stone", 5), ("polished_andesite", 2)])
@@ -372,15 +399,18 @@ for a in range(2 * R):
             elif ribera[a, b]:
                 # Junto al agua, los árboles y las mesas; junto a las fachadas, una franja blanca entre dos claras que lleva a la plaza.
                 f_r = int(abs(z + 0.5))
-                m = "polished_deepslate" if d_agua[a, b] == 1 or f_r == 7 else "smooth_quartz" if f_r in (9, 10) else pz.mezcla(rng, ACERA)
+                m = "polished_deepslate" if d_agua[a, b] == 1 or f_r == 7 else "smooth_quartz" if f_r in (9, 10) else acera(x, z)
+                if f_r in (8, 11) and m == "polished_andesite":
+                    m = "smooth_stone"
                 if f_r in (8, 11) and x % 8 == 4:
                     m = "ochre_froglight"
                 media_b = "smooth_stone_slab[type=bottom]"
             elif muelle[a, b]:
-                m = "polished_deepslate" if d_agua[a, b] == 1 else pz.mezcla(rng, ACERA)
-                media_b = "smooth_stone_slab[type=bottom]"
+                m = "polished_deepslate" if d_agua[a, b] == 1 else acera(x, z)
+                media_b = f"{m}_slab[type=bottom]"
             else:
-                m, media_b = pz.mezcla(rng, ACERA), "smooth_stone_slab[type=bottom]"
+                m = acera(x, z)
+                media_b = f"{m}_slab[type=bottom]"
             L.pon(x, y, z, m)
             media(x, y, z, h, media_b)
             ocupado[a, b] = True
@@ -411,7 +441,13 @@ for z in range(-140, 143):
         cubierto = max(int(SUELO[idx(xx, z)]) for xx in (-9, 8)) > P + 9
         if ax < 5:
             sobre = mojado[a, b]
-            m = "polished_deepslate" if ax > 4 else pz.mezcla(rng, ACERA)
+            m = "polished_deepslate" if ax > 4 else damero(x, z)
+            if z % 8 == 0 and 1 < ax < 4:
+                m = "ochre_froglight[axis=y]" if 2 < ax < 3 else "polished_deepslate"
+            elif ax < 1:
+                m = "smooth_quartz"
+            elif 3 < ax < 4:
+                m = "stone_bricks"
             for y in range(y0 - 1, y0):
                 L.pon(x, y, z, "stone_bricks" if sobre else "stone")
             L.pon(x, y0, z, m)
@@ -1085,7 +1121,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "salidas.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "salidas.py", "puentes.py", "arboledas.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------

@@ -337,16 +337,11 @@ for cx in LINEAS_X:
             cruce[a:a + 4, b:b + 4] = True
 
 
-def tono(d, t, ns, fuera=False):
-    """Dibujo de la calle: d, a lo ancho (-2..1); t, a lo largo. Pasajes de norte a sur, con franjas; calles con entradas, a cuadros."""
-    fuera = fuera or d in (-2, 1)
-    if ns:
-        if t % 8 == 0:
-            return LUZ_SUELO if fuera and t % 16 == 0 else "borde"
-        return "medio" if fuera else "claro"
-    if fuera:
-        return "borde"
-    return "claro" if (t // 2 + (d >= 0)) % 2 else "medio"
+def tono(d, t, fuera=False):
+    """Dibujo de la calle, igual en las dos direcciones: d, a lo ancho (-2..1); t, a lo largo. Dos bandas oscuras y, en medio, losas claras con su junta."""
+    if fuera or d in (-2, 1):
+        return LUZ_SUELO if t % 16 == 0 else "borde"
+    return "medio" if t % 4 == 0 else "claro"
 
 
 for a, b in zip(*np.nonzero(calle)):
@@ -354,9 +349,9 @@ for a, b in zip(*np.nonzero(calle)):
     cx, cz = min(LINEAS_X, key=lambda c: abs(x + 0.5 - c)), min(LINEAS_Z, key=lambda c: abs(z + 0.5 - c))
     dx, dz = x - cx, z - cz
     if cruce[a, b]:
-        m = "cuarzo" if dx in (-1, 0) and dz in (-1, 0) else "borde"
+        m = "cuarzo" if dx in (-1, 0) and dz in (-1, 0) else "borde" if dx in (-2, 1) and dz in (-2, 1) else "claro"
     else:
-        m = "borde" if canto_paso[a, b] else tono(dx, z, True, not (camina[a - 1, b] and camina[a + 1, b])) if -2 <= dx <= 1 else tono(dz, x, False)
+        m = tono(dx, z, not (camina[a - 1, b] and camina[a + 1, b])) if -2 <= dx <= 1 else tono(dz, x)
     if h % 1 and m == LUZ_SUELO:
         m = "borde"
     losa(x, z, h, m)
@@ -380,9 +375,7 @@ for a, b in zip(*np.nonzero(junto_parcela & vale & ~calle)):
 for a, b in zip(*np.nonzero(RONDA & ~calle)):
     x, z, r = int(a) - R, int(b) - RZ, int(RAD[a, b])
     t = z if X[a, b] in (-220, -219, -218, 217, 218, 219) else x
-    m = "claro" if r == 218 else "medio"
-    if t % 10 == 0:
-        m = LUZ_SUELO if r == 218 and t % 20 == 0 and not A[a, b] % 1 else "borde"
+    m = "borde" if r != 218 else LUZ_SUELO if t % 20 == 0 and not A[a, b] % 1 else "medio" if t % 4 == 0 else "claro"
     losa(x, z, A[a, b], m)
 alto_ronda = np.where(RONDA, np.floor(A), 0).astype(int)
 for _ in range(2):  # el césped de los dos lados del paseo queda a su ras
@@ -457,16 +450,21 @@ def arbol_paseo(x, z, ux, uz, tipo, tronco=5, largo=3.5, ancho=2.6):
     if any(m in L.ver(x + i, y + j, z + k) for i in range(-2, 3) for k in range(-2, 3) for j in (2, 5, 8) for m in ("_log", "_wood")):
         return False  # ya hay un árbol al lado
     tierra(x, z, y)
-    for j in range(1, tronco + 3):
-        L.pon(x, y + j, z, f"{pz.MADERA[tipo]}_log[axis=y]")
-    cx, cz = x + ux, z + uz
-    for i in range(-4, 5):
-        for k in range(-4, 5):
-            a_lo_largo, a_lo_ancho = (k, i) if ux else (i, k)
-            for j in range(-2, 4):
-                q = (a_lo_largo / largo) ** 2 + (a_lo_ancho / ancho) ** 2 + (j / 2.4) ** 2
-                if q < 1 + rng.uniform(-0.28, 0.12) and dentro(cx + i, cz + k) and not es_parcela[idx(cx + i, cz + k)]:
-                    L.si_libre(cx + i, y + tronco + 2 + j, cz + k, hojas_de(tipo))
+    with L.arbol(x, y + 1, z):
+        for j in range(1, tronco + 3):
+            L.pon(x, y + j, z, f"{pz.MADERA[tipo]}_log[axis=y]")
+        cx, cz = x + ux, z + uz
+        for i in range(-4, 5):
+            for k in range(-4, 5):
+                a_lo_largo, a_lo_ancho = (k, i) if ux else (i, k)
+                for j in range(-2, 4):
+                    q = (a_lo_largo / largo) ** 2 + (a_lo_ancho / ancho) ** 2 + (j / 2.4) ** 2
+                    if q >= 1 + rng.uniform(-0.28, 0.12):
+                        continue
+                    if dentro(cx + i, cz + k) and not es_parcela[idx(cx + i, cz + k)]:
+                        L.si_libre(cx + i, y + tronco + 2 + j, cz + k, hojas_de(tipo))
+                    else:
+                        L.apunta[cx + i, y + tronco + 2 + j, cz + k] = "oak_leaves" + HOJA
     return True
 
 

@@ -94,6 +94,11 @@ public final class Boceto {
 			return this.norte;
 		}
 
+		/** La altura más baja del dibujo. */
+		int base() {
+			return this.base;
+		}
+
 		/** Chunks de norte a sur. */
 		private int largo() {
 			return this.norte + this.radio >> 4;

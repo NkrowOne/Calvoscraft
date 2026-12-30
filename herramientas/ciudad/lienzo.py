@@ -1,4 +1,6 @@
 """Lienzo de bloques: un volumen de 512x136x512 centrado en la plaza, que puede crecer hacia el norte, con giros y conexiones automáticas."""
+import contextlib
+
 import numpy as np
 
 R, Y0, ALTO = 256, 52, 136
@@ -56,6 +58,15 @@ class Lienzo:
         self.W = np.zeros((2 * R, ALTO, 2 * R), np.uint16)
         self.ids, self.paleta = {"air": 0}, ["air"]
         self.rz = R  # hasta dónde llega hacia el norte
+        self.arboles, self.apunta = [], None  # cada árbol: su pie y los bloques que quiso poner (arboledas.py)
+
+    @contextlib.contextmanager
+    def arbol(self, x, y, z):
+        """Lo que se dibuje dentro es un árbol con el pie en (x, y, z)."""
+        antes, self.apunta = self.apunta, {}
+        yield
+        self.arboles.append(((int(x), int(y), int(z)), self.apunta))
+        self.apunta = antes
 
     def ampliar_norte(self, n):
         """Añade n bloques vacíos por el norte (z negativa) sin mover lo ya dibujado."""
@@ -76,6 +87,8 @@ class Lienzo:
         if self.dentro(x, y, z):
             if "leaves" in b and "[" not in b:
                 b += "[persistent=true]"
+            if self.apunta is not None:
+                self.apunta[x, y, z] = b
             self.W[x + R, y - Y0, z + self.rz] = self.id(b)
 
     def ver(self, x, y, z):
@@ -88,6 +101,8 @@ class Lienzo:
     def si_libre(self, x, y, z, b):
         if self.libre(x, y, z):
             self.pon(x, y, z, b)
+        elif self.apunta is not None:
+            self.apunta.setdefault((int(x), int(y), int(z)), b)
 
     def cima(self, x, z):
         """Altura del bloque más alto de la columna."""

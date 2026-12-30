@@ -145,7 +145,7 @@ for _ in range(40):
 B = np.round(B * 2) / 2
 for a, b in zip(*np.nonzero(borde_l)):
     x, z, d = int(a) - R, int(b) - RZ, int(d_rio2[a, b])
-    m = "cuarzo" if x % 12 in (0, 1) and d == 4 else "claro" if d == 4 else "borde" if d == 3 else "medio"
+    m = "claro" if d == 4 else "borde"
     losa(x, z, B[a, b], m)
 for a, b in zip(*np.nonzero(franja & ~agua & ~borde_l & ~calle)):
     x, z, d = int(a) - R, int(b) - RZ, int(d_rio2[a, b])

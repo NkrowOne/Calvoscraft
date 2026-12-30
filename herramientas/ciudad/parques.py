@@ -315,9 +315,13 @@ for n_z, (i, j) in enumerate(ZONAS):
     for ux, uz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         if t_ in (2, 5, 7) and (ux, uz) != (0, 1) or t_ == 8:
             continue
+        desde = HASTA[t_]
+        if t_ == 0:  # hasta la orilla del estanque
+            fila_o = lambda d: [(cx + w_, cz + (uz * d if uz > 0 else -d - 1)) if uz else (cx + (ux * d if ux > 0 else -d - 1), cz + w_) for w_ in (-2, -1, 0, 1)]
+            desde = next(d for d in range(18, 0, -1) if any(mojado[idx(*c)] for c in fila_o(d - 1)))
         fila_s = {}
-        for d in range(HASTA[t_], 19):
-            onda_s = 0 if d > 13 else round(1.6 * math.sin(d / 3.4 + n_z))
+        for d in range(desde, 19):
+            onda_s = 0 if d > 13 or t_ == 0 else round(1.6 * math.sin(d / 3.4 + n_z))
             fila_s[d] = [(cx + w_ + onda_s, cz + (uz * d if uz > 0 else -d - 1)) if uz else (cx + (ux * d if ux > 0 else -d - 1), cz + w_ + onda_s) for w_ in (-2, -1, 0, 1)]
         # Cada fila, a una sola altura; de la calle hacia dentro cambia de medio en medio bloque, con dos baldosas por peldaño al menos.
         alto_s, ultimo_s = {}, 99
@@ -341,12 +345,21 @@ for n_z, (i, j) in enumerate(ZONAS):
                     for jj in (1, 2, 3):
                         if "leaves" not in L.ver(x, y + jj, z) or jj < 3:
                             L.pon(x, y + jj, z, "air")
-                m = "medio" if w_ in (-2, 1) else "claro" if (d // 2) % 2 else "ladrillo"
+                m = "borde" if t_ == 0 and d == desde else "medio" if w_ in (-2, 1) or d % 4 == 0 else "claro"
                 if "fence" in L.ver(x, y + 1, z) or abs(alto_s[d] - y) > 2:
                     L.pon(x, y, z, LOSA.get(m, m))
                 else:
                     losa(x, z, alto_s[d], m)
                 ocupado[a, b] = True
+        if t_ == 1 and (ux, uz) == (-1, 0):  # las cuatro sendas se juntan en una plazoleta, alrededor del banco
+            for x in range(cx - 6, cx + 6):
+                for z in range(cz - 6, cz + 6):
+                    q = math.hypot(x + 0.5 - cx, z + 0.5 - cz)
+                    if q < 5.4 and not any(w in L.ver(x, s(x, z) + 1, z) for w in ("log", "wood", "stairs", "slab")) and abs(s(x, z) - s(cx, cz)) <= 1:
+                        L.pon(x, s(x, z), z, LOSA["borde" if q > 4.4 else "claro" if (x // 2 + z // 2) % 2 else "medio"])
+                        if q < 4.4 and "leaves" not in L.ver(x, s(x, z) + 1, z):
+                            L.pon(x, s(x, z) + 1, z, "air")
+                        ocupado[idx(x, z)] = True
         # Arco de flores en la boca y una farola a cada lado.
         d = 16
         lado_ = lambda u: (cx + u, cz + (d - 1 if uz > 0 else -d)) if uz else (cx + (d - 1 if ux > 0 else -d), cz + u)

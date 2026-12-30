@@ -232,7 +232,8 @@ for x0, z0, lado in GRUPOS:
             for u in (15, 16):
                 for x, z in ((x0 + t, z0 + u), (x0 + u, z0 + t)):
                     if s(x, z) >= nivel[x0, z0, lado] - 1:
-                        pintar(x, z, pz.mezcla(rng, ACERA))
+                        tirada()
+                        pintar(x, z, "polished_andesite" if t % 4 == 3 else "smooth_stone")
                         ocupado[idx(x, z)] = True
 
 def cercar(recintos):

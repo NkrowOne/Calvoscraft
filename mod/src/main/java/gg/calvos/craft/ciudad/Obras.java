@@ -28,7 +28,7 @@ import net.minecraft.world.level.storage.LevelResource;
 /**
  * Lleva a un mundo ya creado los cambios del dibujo de la ciudad, sin entrar en ninguna parcela ni salir de la muralla.
  * Con el mundo se guarda una copia del último dibujo aplicado: solo se cambia lo que cambia entre los dos,
- * y se respeta lo que un administrador haya puesto a mano.
+ * y se respeta lo que un administrador haya construido a mano ({@link Retoques}).
  *
  * Si la ciudad ha crecido hacia el norte, el mundo sigue con la de antes hasta comprobar que allí no hay nada de los jugadores ({@link Ampliacion}).
  */
@@ -39,6 +39,8 @@ public final class Obras {
 	private static final int CADA_PEDIDO = 10;
 	static final int SIN_AVISOS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
+	/** Lo que falta por comparar con el dibujo anterior antes de cambiar nada. */
+	private static final Deque<ChunkPos> SIN_COMPARAR = new ArrayDeque<>();
 	private static final Deque<ChunkPos> PENDIENTES = new ArrayDeque<>();
 	/** Lo que falta por generar del terreno donde irá el barrio norte. */
 	private static final Deque<ChunkPos> SIN_VER = new ArrayDeque<>();
@@ -71,6 +73,11 @@ public final class Obras {
 		return carpeta(s).resolve("relieve.bin");
 	}
 
+	/** Dónde hay cosas construidas a mano. */
+	private static Path retoques(MinecraftServer s) {
+		return carpeta(s).resolve("retoques.json");
+	}
+
 	private static void guardar(ServerLevel nivel) {
 		Path copia = copia(nivel.getServer());
 		try {
@@ -95,6 +102,7 @@ public final class Obras {
 	/** Antes de que se genere nada: decide con qué ciudad trabaja este mundo, la que crece hacia el norte o la de antes. */
 	public static void abrir(MinecraftServer s, boolean mundoNuevo) {
 		PENDIENTES.clear();
+		SIN_COMPARAR.clear();
 		SIN_VER.clear();
 		antes = null;
 		barrio = null;
@@ -103,6 +111,7 @@ public final class Obras {
 		cambiados = 0;
 		fila = 0;
 		Boceto.usar(null);
+		Retoques.abrir(retoques(s));
 		boolean crecio = !mundoNuevo && Files.exists(relieve(s));
 		Plano.ampliada(true, crecio);
 		if (mundoNuevo) {
@@ -150,6 +159,9 @@ public final class Obras {
 		}
 		todos.sort(Comparator.comparingInt(c -> Plano.radio(c.getMiddleBlockX(), c.getMiddleBlockZ())));
 		PENDIENTES.addAll(todos);
+		if (antes != null) {
+			SIN_COMPARAR.addAll(todos);
+		}
 		CalvosCraft.LOG.info("La ciudad tiene un dibujo nuevo: se aplica poco a poco, sin tocar las parcelas");
 	}
 
@@ -203,7 +215,7 @@ public final class Obras {
 		if (!PENDIENTES.isEmpty()) {
 			return "La ciudad está en obras: faltan " + PENDIENTES.size() + " zonas.";
 		}
-		return Plano.ampliada() ? "La ciudad está al día." : "El barrio norte no se ha podido construir. Consulta el registro del servidor.";
+		return Plano.ampliada() ? Retoques.zonas() == 0 ? "La ciudad está al día." : "La ciudad está al día. Zonas construidas a mano que se han respetado: " + Retoques.zonas() + "." : "El barrio norte no se ha podido construir. Consulta el registro del servidor.";
 	}
 
 	/** Si la parcela ya está hecha y se puede reclamar. */
@@ -245,6 +257,16 @@ public final class Obras {
 			generar(nivel);
 			if (SIN_VER.isEmpty()) {
 				decidir(nivel, false);
+			}
+			return;
+		}
+		if (!SIN_COMPARAR.isEmpty()) {
+			pedir(nivel, SIN_COMPARAR, 0);
+			while (!SIN_COMPARAR.isEmpty() && System.nanoTime() < fin && cargado(nivel, SIN_COMPARAR.peek(), 0)) {
+				Retoques.mirar(nivel, SIN_COMPARAR.poll(), antes);
+			}
+			if (SIN_COMPARAR.isEmpty()) {
+				Retoques.cerrar(retoques(nivel.getServer()));
 			}
 			return;
 		}
@@ -299,8 +321,8 @@ public final class Obras {
 					continue;
 				}
 			}
-			// Ni parcelas ni nada de fuera de la muralla: ahí puede haber cosas de los jugadores.
-			if (Plano.zona(x, z) > 0 || !Plano.enCiudad(x, z)) {
+			// Ni parcelas ni nada de fuera de la muralla: ahí puede haber cosas de los jugadores. Tampoco lo construido a mano en las calles.
+			if (Plano.zona(x, z) > 0 || !Plano.enCiudad(x, z) || Retoques.respeta(x, z)) {
 				continue;
 			}
 			for (int y = Boceto.yMin(); y < Boceto.yFin(); y++) {
