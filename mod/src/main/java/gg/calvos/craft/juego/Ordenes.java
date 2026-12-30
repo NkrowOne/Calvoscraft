@@ -58,9 +58,10 @@ public final class Ordenes {
 		costumbre("ciudad", "plaza", "inicio", "lobby", "hub");
 		costumbre("salvaje", "explorar", "mundo", "rtp", "wild");
 		costumbre("tumba", "muerte", "tumbas");
-		costumbre("casa", "volver");
-		costumbre("casa lista", "casas");
-		costumbre("casa guardar", "guardarcasa", "setcasa");
+		costumbre("casa", "volver", "warp");
+		costumbre("casa lista", "casas", "warps");
+		costumbre("casa guardar", "guardarcasa", "setcasa", "crearcasa", "nuevacasa", "ponercasa", "setwarp");
+		costumbre("casa borrar", "borrarcasa", "eliminarcasa", "quitarcasa", "delwarp");
 		costumbre("parcela", "parcelas", "terreno", "plot", "claim", "reclamar");
 		costumbre("parcela visitar", "visitar");
 		costumbre("amigos", "amigo", "friend", "friends", "trust");
@@ -133,6 +134,11 @@ public final class Ordenes {
 		return sirven.isEmpty() || sirven.contains(parte.getName());
 	}
 
+	/** Si este jugador puede usar esa parte del comando. */
+	static boolean sirve(CommandSourceStack quien, String raiz, String parte) {
+		return admin(quien) || vale(raiz, parte);
+	}
+
 	private static boolean vale(String raiz, String parte) {
 		Set<String> sirven = VISIBLES.get(raiz);
 		return OCULTOS.contains(raiz) || sirven != null && (sirven.isEmpty() || parte.isEmpty() || sirven.contains(parte))
@@ -153,7 +159,7 @@ public final class Ordenes {
 		if (vale(raiz, parte)) {
 			return false;
 		}
-		String parecido = parecido(raiz);
+		String parecido = parecido(raiz, VISIBLES.keySet());
 		MutableComponent aviso = parecido == null
 			? Texto.aviso("&cEse comando no existe o no está disponible. Consulta &e/ayuda &fo ")
 			: Texto.aviso("&cEse comando no existe o no está disponible. ¿Buscabas ").append(Texto.sugerir("&e[/" + parecido + "]", "/" + parecido, "&7Haz clic para escribirlo")).append(Texto.de("&f? Si no, "));
@@ -161,11 +167,11 @@ public final class Ordenes {
 		return true;
 	}
 
-	/** El comando visible que más se parece, si hay una o dos letras de diferencia; o null. */
-	private static String parecido(String raiz) {
+	/** El que más se parece, si hay una o dos letras de diferencia; o null. */
+	static String parecido(String raiz, Iterable<String> entre) {
 		String llana = llana(raiz), mejor = null;
 		int menos = llana.length() < 5 ? 2 : 3;
-		for (String v : VISIBLES.keySet()) {
+		for (String v : entre) {
 			int n = distancia(llana, llana(v));
 			if (n < menos) {
 				menos = n;
@@ -191,7 +197,7 @@ public final class Ordenes {
 		return antes[b.length()];
 	}
 
-	private static String llana(String s) {
+	static String llana(String s) {
 		return Normalizer.normalize(s.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
 	}
 

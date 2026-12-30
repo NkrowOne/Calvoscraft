@@ -10,7 +10,8 @@
 	"para_que": "para que, que hago con, que se hace con, en que",
 	"cuanto": "varias, varios, mas de un, mas de una, cuanto, cuantos, cuanta, cuantas, qantos, cuants, numero, cantidad, maximo, maxima, limite, limites, tope, cuantisimos",
 	"mi_punto": "mi home, mi punto, mis homes, mis puntos",
-	"punto": "delhome, punto*, sethome*, set home, sethom*, home, homes, warp*, waypoint de tp, lugar guardado, lugares guardados, punto de tp, puntos de tp, puntos tp, punto tp, punto de teletransporte, puntos de teletransporte, puntos tipo sethome, setwarp, setcasa",
+	"borrapunto": "delhome*, borrarcasa*, borracasa*, removehome*",
+	"punto": "punto*, sethome*, set home, sethom*, home, homes, warp*, waypoint de tp, lugar guardado, lugares guardados, punto de tp, puntos de tp, puntos tp, punto tp, punto de teletransporte, puntos de teletransporte, puntos tipo sethome, setwarp, setcasa, crearcasa*",
 	"tp": "tp*, tepe*, tepear, teletr*, telet*, telep*, tele transport*, transportar*, viaj*, tpa, tpear*",
 	"casa": "casa, casas, casita, hogar, vivienda",
 	"guardar": "guard*, fijar, fijo, marcar, marco, establecer, registrar un, salvar, salvo",
@@ -198,7 +199,7 @@
  "respuesta": "Puedes guardar tres lugares. Ve a cada uno y escribe /casa guardar con un nombre, por ejemplo /casa guardar mina. Con /casa lista los ves todos, y con /casa borrar mina dejas sitio para otro."},
 
 {"id": "casa_guardar", "tema": "guardar un lugar para volver a él",
- "preguntas": ["sethome", "crear un home", "guardar mi home", "cómo hago un sethome", "cómo guardo mi casa", "cómo creo un punto de tp", "cómo pongo un home", "guardar un lugar para volver", "cómo creo un warp", "hacer un tp a mi base", "cómo guardo mi base", "guardar un sitio para volver después", "poner un tp en mi casa", "hay sethome", "guardar la posición de mi base", "cómo pongo mi casa"],
+ "preguntas": ["sethome", "crear un home", "guardar mi home", "cómo hago un sethome", "cómo guardo mi casa", "cómo creo un punto de tp", "cómo pongo un home", "guardar un lugar para volver", "cómo creo un warp", "hacer un tp a mi base", "cómo guardo mi base", "guardar un sitio para volver después", "poner un tp en mi casa", "hay sethome", "guardar la posición de mi base", "cómo pongo mi casa", "crearcasa", "casa crear", "crear casa", "casa nueva", "añadir una casa"],
  "respuesta": "Ve al lugar y escribe /casa guardar. Para volver, escribe /casa. Puedes tener tres si les pones nombre: /casa guardar mina y, después, /casa mina. Se guardan en tu parcela o fuera de la ciudad."},
 
 {"id": "casa_volver", "tema": "volver a un lugar guardado",
@@ -206,7 +207,7 @@
  "respuesta": "Escribe /casa y volverás al lugar que guardaste. Si le pusiste nombre, añádelo: /casa mina. ¿No recuerdas cuáles tienes? Escribe /casa lista."},
 
 {"id": "casa_borrar", "tema": "borrar un lugar guardado",
- "preguntas": ["borrar mi home", "cómo borro un home", "eliminar un sethome", "quitar una casa guardada", "borrar un punto de tp", "cambiar de sitio un home", "quitar un punto guardado"],
+ "preguntas": ["borrar mi home", "cómo borro un home", "eliminar un sethome", "quitar una casa guardada", "borrar un punto de tp", "cambiar de sitio un home", "quitar un punto guardado", "borrarcasa", "delhome", "eliminar casa"],
  "respuesta": "Escribe /casa borrar y su nombre, por ejemplo /casa borrar mina. Si no lo recuerdas, míralo en /casa lista. Después puedes guardar otro lugar con /casa guardar."},
 
 {"id": "viajes", "tema": "los comandos para viajar",
