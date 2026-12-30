@@ -234,13 +234,22 @@ public final class Recompensas {
 	public record Primero(String nombre, String aspecto) {
 	}
 
+	/** Quien ganó el último torneo, o null. */
+	public static Primero delTorneo() {
+		return Marcador.figura();
+	}
+
+	/** El de {@link Primero}. Si no se conoce el suyo, el de Steve. */
+	static String aspecto(String textura, String firma) {
+		return textura == null ? "{texture:\"minecraft:entity/player/wide/steve\",model:\"wide\"}"
+			: "{properties:[{name:\"textures\",value:\"" + textura + "\"" + (firma == null ? "" : ",signature:\"" + firma + "\"") + "}]}";
+	}
+
 	/** Los cinco que más han aportado, cuando la obra está terminada. */
 	public static List<Primero> primeros(Monumento m) {
 		return !m.terminada() ? List.of() : Parcelas.mecenas(m, Premio.FIGURA.puestos).stream().map(e -> {
 			Parcelas.Cuenta c = Parcelas.cuenta(e.getKey());
-			String aspecto = c.aspecto == null ? "{texture:\"minecraft:entity/player/wide/steve\",model:\"wide\"}"
-				: "{properties:[{name:\"textures\",value:\"" + c.aspecto + "\"" + (c.firma == null ? "" : ",signature:\"" + c.firma + "\"") + "}]}";
-			return new Primero(Parcelas.nombre(e.getKey()), aspecto);
+			return new Primero(Parcelas.nombre(e.getKey()), aspecto(c.aspecto, c.firma));
 		}).toList();
 	}
 }

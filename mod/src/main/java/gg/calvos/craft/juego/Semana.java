@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.juego.Encargos.Encargo;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,11 +23,18 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** El encargo de la semana: tres tareas que propone un vecino y cambian cada lunes. Cada una se cobra en cuanto se termina, esté donde esté el jugador. */
+/**
+ * Las misiones semanales: cinco, que cambian cada lunes. Tres las propone un vecino y se hacen a solas, una es para jugar en grupo y otra la completa todo el
+ * servidor. Con cuatro basta para completar la semana. Cada una se cobra en cuanto se termina, esté donde esté el jugador.
+ */
 public final class Semana {
-	static final int TAREAS = 3;
-	/** Lo que paga cada tarea, y lo que se añade al terminar las tres. */
+	/** Las del vecino van primero; después, la de grupo y la del servidor. */
+	private static final int SUYAS = 3, GRUPO = 3, SERVIDOR = 4;
+	static final int TAREAS = 5, BASTAN = 4;
+	/** Lo que paga cada una, y lo que se añade, con una tirada gratis, al completar la semana. */
 	static final int PAGA = 100, EXTRA = 100;
+	/** En {@link Parcelas.Cuenta#semanaHechas}, después de los bits de cada una: la semana ya está completa y cobrada. */
+	private static final int COMPLETA = 1 << 7, TODAS = (1 << TAREAS) - 1;
 	/** Las semanas completas que dan el título; no hace falta que sean seguidas. */
 	static final int PARA_TITULO = 4;
 	static final Caprichos.Capricho CURRANTE = new Caprichos.Capricho("currante", "Currante", 0, 0x9BE36B);
@@ -140,6 +148,33 @@ public final class Semana {
 			tarea("Fabrica 3 camas", 3, "", "Con lana y tablas", Items.BED.pick(DyeColor.WHITE), Semana::camas)
 		))
 	);
+	/** Para jugar con más gente: una cada semana, en este orden. No coinciden con los mismos planes hasta pasadas 77 semanas. */
+	private static final List<Tarea> EN_GRUPO = List.of(
+		aqui("Juega 3 partidas en grupo", 3, "", "Tres personas o más, en /juegos", Items.FIREWORK_ROCKET, "grupo", MenuJuegos::abrir),
+		aqui("Vence al Rey Creeper", 1, "", "Con dos personas más, en /juegos", Items.CREEPER_HEAD, "rey", MenuJuegos::abrir),
+		aqui("Gana en «Simón dice»", 1, "", "Contra otras personas, en /juegos", Items.BELL, "gana_dice", MenuJuegos::abrir),
+		aqui("Abre el globo de carga", 1, "", "Cuenta para todo tu grupo", Items.CHEST, "globo", Carga::guiar),
+		aqui("Gana en «La patata caliente»", 1, "", "Contra otras personas, en /juegos", Items.BAKED_POTATO, "gana_patata", MenuJuegos::abrir),
+		aqui("Supera el asalto", 1, "", "Sábado o domingo, en /juegos", Items.GOLDEN_SWORD, "asalto", MenuJuegos::abrir),
+		aqui("Gana en «Brocha gorda»", 1, "", "Contra otras personas, en /juegos", Items.BRUSH, "gana_brocha", MenuJuegos::abrir)
+	);
+	/** Las de todo el servidor: la cantidad es por cada jugador activo y se fija el lunes. */
+	private static final List<Tarea> DE_TODOS = List.of(
+		tarea("Derrotad a %s zombis", 100, "", "Entre todo el servidor", Items.ZOMBIE_HEAD, Encargos.matados(EntityTypes.ZOMBIE)),
+		new Tarea(Encargo.plantar("Plantad %s árboles", 50), "Entre todo el servidor", Items.CHERRY_SAPLING),
+		tarea("Pescad %s peces", 30, "", "Entre todo el servidor", Items.COD, Encargos.propia(Stats.FISH_CAUGHT)),
+		new Tarea(Encargo.picar("Extraed %s de hierro", 80, Encargos.de(BlockTags.IRON_ORES)), "Entre todo el servidor", Items.IRON_PICKAXE),
+		new Tarea(Encargo.cosechar("Cosechad %s de trigo", 200, Blocks.WHEAT), "Entre todo el servidor", Items.HAY_BLOCK)
+	);
+	/** Con menos jugadores activos se cuenta como si hubiera estos. */
+	private static final int MINIMO = 3, REDONDEO = 50;
+
+	/** Lo que lleva el servidor en su misión de la semana. */
+	static final class Comun {
+		long semana;
+		int meta, van;
+	}
+
 	/** El lunes en que empezó el primero de la lista. */
 	private static final long PRIMERA = java.time.LocalDate.of(2026, 12, 28).toEpochDay();
 	/** Para probar los demás sin esperar: -Dcalvoscraft.semana=3 adelanta tres semanas. */
@@ -150,20 +185,53 @@ public final class Semana {
 	private Semana() {
 	}
 
+	private static int turno(int cuantos) {
+		return (int) Math.floorMod((Economia.semana() - PRIMERA) / 7 + ADELANTO, cuantos);
+	}
+
 	static Plan plan() {
-		return PLANES.get((int) Math.floorMod((Economia.semana() - PRIMERA) / 7 + ADELANTO, PLANES.size()));
+		return PLANES.get(turno(PLANES.size()));
 	}
 
 	static Tarea tarea(int i) {
-		return plan().tareas.get(i);
+		return i < SUYAS ? plan().tareas.get(i) : i == GRUPO ? EN_GRUPO.get(turno(EN_GRUPO.size())) : DE_TODOS.get(turno(DE_TODOS.size()));
+	}
+
+	static boolean delServidor(int i) {
+		return i == SERVIDOR;
+	}
+
+	/** Lo que hay que hacer, con la cantidad de esta semana. */
+	static String que(int i) {
+		return i == SERVIDOR ? tarea(i).cual.que().formatted(Texto.numero(meta(i))) : tarea(i).cual.que();
+	}
+
+	static int meta(int i) {
+		return i == SERVIDOR ? comun().meta : tarea(i).cual.cuanto();
+	}
+
+	private static Comun comun() {
+		Comun c = Parcelas.comun();
+		if (c.semana != Economia.semana()) {
+			c.semana = Economia.semana();
+			c.van = 0;
+			c.meta = Math.ceilDiv(tarea(SERVIDOR).cual.cuanto() * Math.max(MINIMO, Parcelas.activos()), REDONDEO) * REDONDEO;
+		}
+		return c;
+	}
+
+	/** Lo que ha aportado a la del servidor. */
+	static int aporte(UUID id) {
+		Parcelas.Cuenta c = Parcelas.cuenta(id);
+		return c.semana == Economia.semana() ? c.semanaAporte : 0;
 	}
 
 	/** Si alguna consiste en picarlo, sea de la semana que sea: lo que se pone hoy se puede romper en la de su encargo. */
 	static boolean pica(Block b) {
-		return PLANES.stream().anyMatch(p -> p.tareas.stream().anyMatch(t -> t.cual.pica().test(b)));
+		return Stream.concat(PLANES.stream().flatMap(p -> p.tareas.stream()), DE_TODOS.stream()).anyMatch(t -> t.cual.pica().test(b));
 	}
 
-	/** Apunta algo que Minecraft no cuenta. @param que «juegos», «noria», «ventas» o «misiones» */
+	/** Apunta algo que Minecraft no cuenta. @param que «juegos», «noria», «ventas», «misiones» o lo que se hace en grupo */
 	static void sumar(ServerPlayer j, String que, int cuanto) {
 		empezar(j);
 		Parcelas.cambiar(j.getUUID(), c -> c.hechos.merge(que, cuanto, Integer::sum));
@@ -183,7 +251,7 @@ public final class Semana {
 	/** Arranca un brote plantado por un jugador: deja de contar, si es que había contado. */
 	static void arrancado(ServerPlayer j, Block b) {
 		for (int i = 0; i < TAREAS; i++) {
-			if (tarea(i).cual.pica().test(b) && !hecha(j.getUUID(), i) && llevo(j, i) > 0) {
+			if (tarea(i).cual.pica().test(b) && (i == SERVIDOR ? aporte(j.getUUID()) > 0 : !hecha(j.getUUID(), i) && llevo(j, i) > 0)) {
 				int cual = i;
 				Parcelas.cambiar(j.getUUID(), c -> c.semanaBase[cual]++);
 			}
@@ -191,18 +259,22 @@ public final class Semana {
 	}
 
 	private static void empezar(ServerPlayer j) {
-		if (Parcelas.cuenta(j.getUUID()).semana == Economia.semana()) {
+		Parcelas.Cuenta antes = Parcelas.cuenta(j.getUUID());
+		boolean misma = antes.semana == Economia.semana();
+		if (misma && antes.semanaBase.length == TAREAS) {
 			return;
 		}
-		int[] base = new int[TAREAS];
-		for (int i = 0; i < TAREAS; i++) {
+		// Quien empezó la semana cuando solo eran las tres del vecino las conserva como las llevaba.
+		int[] base = misma ? Arrays.copyOf(antes.semanaBase, TAREAS) : new int[TAREAS];
+		for (int i = misma ? antes.semanaBase.length : 0; i < TAREAS; i++) {
 			base[i] = tarea(i).cual.cuenta().applyAsInt(j);
 		}
 		VISTO.remove(j.getUUID());
 		Parcelas.cambiar(j.getUUID(), c -> {
+			c.semanaHechas = !misma ? 0 : Integer.bitCount(c.semanaHechas) == SUYAS ? c.semanaHechas | COMPLETA : c.semanaHechas;
 			c.semana = Economia.semana();
 			c.semanaBase = base;
-			c.semanaHechas = 0;
+			c.semanaAporte = 0;
 		});
 	}
 
@@ -213,12 +285,21 @@ public final class Semana {
 
 	static int hechas(UUID id) {
 		Parcelas.Cuenta c = Parcelas.cuenta(id);
-		return c.semana == Economia.semana() ? Integer.bitCount(c.semanaHechas) : 0;
+		return c.semana == Economia.semana() ? Integer.bitCount(c.semanaHechas & TODAS) : 0;
 	}
 
-	/** Lo que lleva de esa tarea, sin pasar del total. */
+	/** Si ya ha completado la semana. */
+	static boolean completa(UUID id) {
+		Parcelas.Cuenta c = Parcelas.cuenta(id);
+		return c.semana == Economia.semana() && (c.semanaHechas & COMPLETA) != 0;
+	}
+
+	/** Lo que lleva de esa misión, o lo que lleva el servidor si es de todos, sin pasar del total. */
 	static int llevo(ServerPlayer j, int i) {
 		empezar(j);
+		if (i == SERVIDOR) {
+			return Math.min(comun().van, comun().meta);
+		}
 		Encargo e = tarea(i).cual;
 		return hecha(j.getUUID(), i) ? e.cuanto() : Math.clamp(e.cuenta().applyAsInt(j) - Parcelas.cuenta(j.getUUID()).semanaBase[i], 0, e.cuanto());
 	}
@@ -240,12 +321,13 @@ public final class Semana {
 				sumar(j, "noria", CADA / 20);
 			}
 			mirar(j);
+			aportar(servidor, j);
 		}
 	}
 
 	private static void mirar(ServerPlayer j) {
-		int[] visto = VISTO.get(j.getUUID()), ahora = new int[TAREAS];
-		for (int i = 0; i < TAREAS; i++) {
+		int[] visto = VISTO.get(j.getUUID()), ahora = new int[SERVIDOR];
+		for (int i = 0; i < SERVIDOR; i++) {
 			Encargo e = tarea(i).cual;
 			int van = llevo(j, i);
 			ahora[i] = van == 0 ? 0 : 1 + van * 4 / e.cuanto();
@@ -253,37 +335,78 @@ public final class Semana {
 				continue;
 			}
 			if (van >= e.cuanto()) {
-				cobrar(j, i);
+				cobrar(j.getUUID(), j, i);
 			} else if (visto != null && ahora[i] > visto[i]) {
-				j.sendSystemMessage(Texto.de("&eEncargo de la semana &8· &f" + e.que() + " &e" + van + " de " + e.cuanto() + e.unidad()), true);
+				j.sendSystemMessage(Texto.de("&eMisión semanal &8· &f" + e.que() + " &e" + van + " de " + e.cuanto() + e.unidad()), true);
 			}
 		}
 		VISTO.put(j.getUUID(), ahora);
 	}
 
-	private static void cobrar(ServerPlayer j, int i) {
-		UUID id = j.getUUID();
-		boolean todas = hechas(id) == TAREAS - 1;
-		int paga = PAGA + (todas ? EXTRA : 0);
+	/** Suma a la del servidor lo que ha hecho desde la última vez. Se guarda con el siguiente cambio de cualquiera: no merece escribir el archivo por cada zombi. */
+	private static void aportar(MinecraftServer servidor, ServerPlayer j) {
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		int cuenta = tarea(SERVIDOR).cual.cuenta().applyAsInt(j), nuevo = cuenta - c.semanaBase[SERVIDOR];
+		Comun todos = comun();
+		if (nuevo > 0) {
+			boolean faltaba = todos.van < todos.meta;
+			c.semanaBase[SERVIDOR] = cuenta;
+			c.semanaAporte += nuevo;
+			todos.van += nuevo;
+			if (faltaba && todos.van >= todos.meta) {
+				lograda(servidor);
+			}
+		}
+		// Quien llega cuando ya está conseguida también la cobra si aporta algo.
+		if (c.semanaAporte > 0 && todos.van >= todos.meta && !hecha(j.getUUID(), SERVIDOR)) {
+			cobrar(j.getUUID(), j, SERVIDOR);
+		}
+	}
+
+	/** Se consigue la del servidor: cobra también quien ha aportado y no está. */
+	private static void lograda(MinecraftServer servidor) {
+		servidor.getPlayerList().broadcastSystemMessage(Texto.destacado("evento", "&f&lMisión del servidor completada: &f" + que(SERVIDOR) + "."), false);
+		for (UUID id : Parcelas.cuentas()) {
+			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
+			if (aporte(id) > 0 && !hecha(id, SERVIDOR) && (j == null || !Juegos.juega(j))) {
+				cobrar(id, j, SERVIDOR);
+			}
+		}
+	}
+
+	/** @param j el jugador, o null si no está conectado: lo leerá al volver */
+	private static void cobrar(UUID id, ServerPlayer j, int i) {
+		int van = hechas(id) + 1;
+		boolean semana = van >= BASTAN && !completa(id);
+		int paga = PAGA + (semana ? EXTRA : 0);
 		Parcelas.cambiar(id, c -> {
 			c.semanaHechas |= 1 << i;
 			c.monedas += paga;
-			Parcelas.anotar("Encargo de la semana", paga);
-			if (todas && ++c.semanas == PARA_TITULO) {
-				c.titulos.add(CURRANTE.clave());
+			Parcelas.anotar("Misiones semanales", paga);
+			if (semana) {
+				c.semanaHechas |= COMPLETA;
+				c.fichas++;
+				if (++c.semanas == PARA_TITULO) {
+					c.titulos.add(CURRANTE.clave());
+				}
 			}
 		});
-		Misiones.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, todas ? 1 : 1.3F);
-		var ver = Texto.boton("&a[Ver]", "/perfil encargos", "&7Lo que queda de esta semana");
-		if (!todas) {
-			j.sendSystemMessage(Texto.aviso("&aTarea de la semana completada: &f" + tarea(i).cual.que() + ". &e+" + paga + " monedas ").append(ver));
+		String premio = "&e+" + paga + " monedas" + (semana ? " &fy &duna tirada gratis &fen la Calvomática. " : "&f. "), hecho = i == SERVIDOR ? "&aHas participado en la misión del servidor. " : "&aMisión semanal completada: &f" + que(i) + ". ";
+		int semanas = Parcelas.cuenta(id).semanas;
+		if (semana) {
+			hecho += "&a&lSemana completada. ";
+			premio += semanas == PARA_TITULO ? "&fHas conseguido el título «Currante». " : semanas < PARA_TITULO ? "&fTítulo «Currante»: &e" + semanas + " de " + PARA_TITULO + " semanas&f. " : "";
+		} else if (van < BASTAN) {
+			premio += BASTAN - van == 1 ? "Te falta una para completar la semana. " : "Te faltan " + (BASTAN - van) + " para completar la semana. ";
+		}
+		if (j == null) {
+			String aviso = (hecho + premio).strip();
+			Parcelas.cambiar(id, c -> c.avisos.add(aviso));
 			return;
 		}
-		int van = Parcelas.cuenta(id).semanas;
-		j.sendSystemMessage(
-			van == PARA_TITULO
-				? Texto.aviso("&a&lSemana completada. &e+" + paga + " monedas &fy el título «Currante». ").append(Texto.boton("&a[Usarlo]", "/perfil titulos", "&7Tus títulos"))
-				: Texto.aviso("&a&lSemana completada. &e+" + paga + " monedas" + (van < PARA_TITULO ? "&f. Título «Currante»: &e" + van + " de " + PARA_TITULO + " semanas" : "&f. El lunes habrá otro encargo"))
-		);
+		Misiones.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, semana ? 1 : 1.3F);
+		j.sendSystemMessage(Texto.aviso(hecho + premio).append(
+			semana && semanas == PARA_TITULO ? Texto.boton("&a[Usar el título]", "/perfil titulos", "&7Tus títulos") : Texto.boton("&a[Ver]", "/perfil semana", "&7Tus misiones de esta semana")
+		));
 	}
 }

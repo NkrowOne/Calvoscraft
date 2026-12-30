@@ -281,7 +281,7 @@ public final class Ventanas {
 				tabla("Cómo:150,Cuánto:120,Dónde", List.of(
 					via("Regalo de Ivy", "100 a 250", "Cada día, en la plaza. El séptimo seguido, 550"),
 					via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
-					via("Encargos de la semana", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por los tres. Están en /perfil"),
+					via("Misiones semanales", String.valueOf(Semana.TAREAS * Semana.PAGA + Semana.EXTRA), "Por las cinco. Están en /perfil"),
 					via("Misiones", "40 a 80", "Por capítulo, con los vecinos de la ciudad"),
 					via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 					via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
@@ -437,6 +437,7 @@ public final class Ventanas {
 		if (!Parcelas.de(j.getUUID()).isEmpty()) {
 			botones.add(boton("player_head", "&bAmigos", "&7Quién puede construir contigo", 230, propia(AMIGO)));
 		}
+		botones.add(boton("nether_star", "&6Concurso de construcción", "&7Tema de esta semana: " + Concurso.tema(), 230, orden("/concurso")));
 		int hay = Inmobiliaria.enVenta(null).size();
 		botones.add(boton("oak_hanging_sign", "&6Inmobiliaria" + (hay == 0 ? "" : " &7· " + hay + " en venta"), "&7Te indica el camino hasta Amparo, en la plaza", 230, orden("/inmobiliaria")));
 		abrir(j, "&lMis parcelas", true, DialogAction.CLOSE, List.of(saldo(j), texto(nota)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
@@ -488,11 +489,18 @@ public final class Ventanas {
 			}
 			botones.add(boton("barrier", "&cDejar esta parcela", "&7Se elimina todo su contenido. Pide confirmación", 220, orden("/parcela dejar " + p.id())));
 		} else {
+			ActionButton voto = MenuConcurso.voto(j, p, 220);
+			if (voto != null) {
+				botones.add(voto);
+			}
 			que += "\n&fEs de &6" + Parcelas.nombre(t.dueno) + (Parcelas.puede(p.id(), j.getUUID()) ? "&f. Para construir aquí, abre el baúl morado." : "&f.");
 			if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e" + Texto.numero(t.venta) + " monedas&f.";
 				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", "&7Consulta sus datos y cómprala", 220, orden("/inmobiliaria ver " + p.id())));
 			}
+		}
+		if (Concurso.laureadas().contains(p.id())) {
+			que += "\n&6Obra de la semana&f. Tema: " + Concurso.temaUltimo() + ".";
 		}
 		if (botones.isEmpty()) {
 			botones.add(boton("Cerrar", null, 120, null));

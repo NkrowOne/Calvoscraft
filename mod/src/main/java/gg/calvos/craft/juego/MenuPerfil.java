@@ -22,7 +22,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
- * «Mi perfil»: el menú del que salen todos los demás del jugador. Dice qué hay pendiente hoy y cuánto ha avanzado, y lleva a las misiones, a los encargos, a
+ * «Mi perfil»: el menú del que salen todos los demás del jugador. Dice qué hay pendiente y cuánto ha avanzado, y lleva a las misiones de los vecinos, a las semanales, a
  * «Mi colección» y a los progresos de Minecraft, que aquí se ven con lo que falta y lo que pagan. El dibujo sale de herramientas/generar_menu_coleccion.py.
  */
 final class MenuPerfil extends Botonera {
@@ -30,6 +30,7 @@ final class MenuPerfil extends Botonera {
 	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608;
 	/** Las cuatro filas de casillas de una página de progresos. */
 	private static final int CASILLAS = 36;
+	private static final String PREMIO = "Completa cuatro y llévate " + Semana.EXTRA + " monedas más y una tirada gratis";
 
 	/** Las páginas de Minecraft, con el mismo orden que PROGRESOS en el dibujo. */
 	private enum Pagina {
@@ -59,7 +60,7 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private enum Vista {
-		INICIO, ENCARGOS, PROGRESOS
+		INICIO, SEMANA, PROGRESOS
 	}
 
 	/** Lo que se ve y, en los progresos, cuál de sus páginas está abierta. */
@@ -77,8 +78,8 @@ final class MenuPerfil extends Botonera {
 		abrir(j, Vista.INICIO);
 	}
 
-	static void encargos(ServerPlayer j) {
-		abrir(j, Vista.ENCARGOS);
+	static void semana(ServerPlayer j) {
+		abrir(j, Vista.SEMANA);
 	}
 
 	static void progresos(ServerPlayer j) {
@@ -88,7 +89,7 @@ final class MenuPerfil extends Botonera {
 	private static void abrir(ServerPlayer j, Vista vista) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
 		MenuPerfil m = new MenuPerfil(0, j.getInventory(), j, vista);
-		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuPerfil(id, inventario, j, vista), m.titulo(vista == Vista.ENCARGOS ? m.resumen() : "")), m.resumen());
+		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuPerfil(id, inventario, j, vista), m.titulo(vista == Vista.SEMANA ? m.resumen() : "")), m.resumen());
 	}
 
 	/** El botón de volver de la cabecera, en ese sitio. */
@@ -109,8 +110,10 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private String resumen() {
-		if (this.vista == Vista.ENCARGOS) {
-			return this.tactil ? "Encargo de la semana, de " + Vecinos.nombre(Semana.plan().vecino()) + ": «" + Semana.plan().frase() + "»" : Semana.plan().frase();
+		if (this.vista == Vista.SEMANA) {
+			int van = Semana.hechas(this.jugador.getUUID());
+			String lleva = van == 0 ? "" : Semana.completa(this.jugador.getUUID()) ? "Semana completa. El lunes habrá misiones nuevas." : PREMIO + ".";
+			return this.tactil ? Vecinos.nombre(Semana.plan().vecino()) + ": «" + Semana.plan().frase() + "» " + (lleva.isEmpty() ? PREMIO + "." : lleva) : lleva.isEmpty() ? Semana.plan().frase() : lleva;
 		}
 		int[] t = this.total();
 		return t[0] * 100 / t[1] + " % completado: " + de(t[0], t[1]);
@@ -118,7 +121,7 @@ final class MenuPerfil extends Botonera {
 
 	/** Lo mismo, al día: la cabecera de Java ya dice cuánto lleva. */
 	private void refrescar() {
-		this.contestar(this.tactil || this.vista == Vista.ENCARGOS ? this.resumen() : "");
+		this.contestar(this.tactil || this.vista == Vista.SEMANA ? this.resumen() : "");
 	}
 
 	private static String de(int van, int todos) {
@@ -146,7 +149,7 @@ final class MenuPerfil extends Botonera {
 	private List<Renglon> principio() {
 		ServerPlayer j = this.jugador;
 		UUID id = j.getUUID();
-		return List.of(this.misiones(id), this.encargos(id), this.regalo(id), this.coleccion(), this.deProgresos());
+		return List.of(this.misiones(id), this.semanales(id), this.hoy(id), this.coleccion(), this.deProgresos());
 	}
 
 	private Renglon misiones(UUID id) {
@@ -164,66 +167,51 @@ final class MenuPerfil extends Botonera {
 		return new Renglon("Misiones", Items.WRITABLE_BOOK, detalle, de(van, todos), van, todos, lista, "Las historias de los vecinos: lo pendiente, lo que pagan y cómo llegar", q -> this.irse(MenuMisiones::libreta));
 	}
 
-	/** Cuántos van de los cuatro: el de hoy y los tres de la semana. */
-	private Renglon encargos(UUID id) {
-		Renglon hoy = this.encargo(id);
-		boolean cobrado = Encargos.cobrado(id);
-		int semana = Semana.hechas(id), van = semana + (cobrado ? 1 : 0), todos = Semana.TAREAS + 1;
-		String detalle = hoy.aviso ? hoy.detalle : !cobrado ? "Hoy: " + hoy.detalle : semana < Semana.TAREAS ? "Te quedan " + (Semana.TAREAS - semana) + " de esta semana" : "Completados. Mañana habrá otro";
-		if (cobrado && semana == Semana.TAREAS - 1) {
-			detalle = "Te queda uno de esta semana";
-		}
-		return new Renglon("Encargos", Items.TARGET, detalle, de(van, todos), van, todos, hoy.aviso, "El de hoy y los de esta semana", q -> this.ver(Vista.ENCARGOS, null));
+	private Renglon semanales(UUID id) {
+		int van = Semana.hechas(id), bastan = Semana.BASTAN;
+		String detalle = van == Semana.TAREAS ? "Las cinco completadas" : Semana.completa(id) ? "Semana completa. Queda una" : van == bastan - 1 ? "Te falta una para completarla" : quedan();
+		return new Renglon("Misiones semanales", Items.TARGET, detalle, de(Math.min(van, bastan), bastan), van, bastan, false, PREMIO, q -> this.ver(Vista.SEMANA, null));
 	}
 
-	private List<Renglon> deEncargos() {
-		UUID id = this.jugador.getUUID();
-		List<Renglon> l = new ArrayList<>(List.of(this.encargo(id)));
-		for (int i = 0; i < Semana.TAREAS; i++) {
-			l.add(this.tarea(id, i));
-		}
-		int van = Semana.hechas(id), semanas = Parcelas.cuenta(id).semanas;
+	/** Lo que queda de semana. */
+	private static String quedan() {
 		long quedan = Economia.semana() + 7 - Economia.hoy();
-		String dias = quedan == 1 ? "Termina hoy" : "Quedan " + quedan + " días", titulo = "El título «Currante» se consigue con " + Semana.PARA_TITULO + " semanas completas. Llevas " + semanas + ".";
-		boolean toda = van == Semana.TAREAS;
-		l.add(new Renglon(
-			"Semana completa", Items.NAME_TAG, toda ? "Cobrada. El lunes habrá otra" : dias + " · +" + Semana.EXTRA + " monedas", de(van, Semana.TAREAS), van, Semana.TAREAS, false,
-			semanas < Semana.PARA_TITULO ? titulo : "Las tres tareas cambian cada lunes", q -> this.contestar(semanas < Semana.PARA_TITULO ? titulo : "Las tres tareas cambian cada lunes. Llevas " + semanas + " semanas completas.")
-		));
+		return quedan == 1 ? "Terminan hoy" : "Quedan " + quedan + " días";
+	}
+
+	private List<Renglon> deLaSemana() {
+		UUID id = this.jugador.getUUID();
+		List<Renglon> l = new ArrayList<>();
+		for (int i = 0; i < Semana.TAREAS; i++) {
+			l.add(this.semanal(id, i));
+		}
 		return l;
 	}
 
-	private Renglon tarea(UUID id, int i) {
+	private Renglon semanal(UUID id, int i) {
 		Semana.Tarea t = Semana.tarea(i);
-		Encargos.Encargo e = t.cual();
-		int van = Semana.llevo(this.jugador, i);
+		int van = Semana.llevo(this.jugador, i), meta = Semana.meta(i), aporte = Semana.delServidor(i) ? Semana.aporte(id) : 0;
 		boolean hecha = Semana.hecha(id, i);
+		String pista = aporte > 0 ? "Entre todos. Has aportado " + Texto.numero(aporte) : t.pista();
 		return new Renglon(
-			e.que(), t.icono(), hecha ? "Cobrada: " + Semana.PAGA + " monedas" : t.pista(), de(van, e.cuanto()) + e.unidad(), van, e.cuanto(), false,
-			hecha ? "El lunes habrá otra" : "Paga " + Semana.PAGA + " monedas",
-			!hecha && t.ir() != null ? q -> this.irse(t.ir()) : q -> this.contestar(hecha ? "Esta tarea ya está cobrada. El lunes habrá otra." : t.pista() + ". Paga " + Semana.PAGA + " monedas.")
+			Semana.que(i), t.icono(), hecha ? "Cobrada: " + Semana.PAGA + " monedas" : pista, hecha ? "Hecha" : Texto.numero(van) + " de " + Texto.numero(meta) + t.cual().unidad(), hecha ? meta : van, meta, false,
+			hecha ? "El lunes habrá misiones nuevas" : "Paga " + Semana.PAGA + " monedas",
+			!hecha && t.ir() != null ? q -> this.irse(t.ir()) : q -> this.contestar(hecha ? "Esta misión ya está cobrada. El lunes habrá otra." : Semana.delServidor(i) ? "Aportad entre todos. La cobra quien participe." : t.pista() + ". Paga " + Semana.PAGA + " monedas.")
 		);
 	}
 
-	private Renglon encargo(UUID id) {
+	/** Lo que se recoge cada día con Ivy: el regalo y el encargo. */
+	private Renglon hoy(UUID id) {
+		boolean regalo = Economia.pendiente(id), cobrado = Encargos.cobrado(id);
 		Encargos.Encargo e = Encargos.hoy();
-		boolean cobrado = Encargos.cobrado(id);
-		int van = cobrado ? e.cuanto() : Encargos.llevo(this.jugador);
-		boolean lista = !cobrado && van >= e.cuanto();
+		int lleva = cobrado ? e.cuanto() : Encargos.llevo(this.jugador), racha = Economia.diaDeRacha(id) - (regalo ? 1 : 0);
+		boolean listo = !cobrado && lleva >= e.cuanto();
+		String encargo = e.que() + ": " + lleva;
 		return new Renglon(
-			"Encargo de hoy", Items.TARGET, cobrado ? "Completado. Mañana habrá otro" : lista ? "Recoge " + Encargos.PAGA + " monedas con Ivy" : e.que(), de(van, e.cuanto()) + e.unidad(), van, e.cuanto(), lista,
-			cobrado ? "Mañana habrá otro" : "Paga " + Encargos.PAGA + " monedas, que se recogen con Ivy en la plaza",
-			lista ? q -> this.irse(MenuPerfil::aIvy) : q -> this.contestar(cobrado ? "El encargo de hoy está completado. Mañana habrá otro." : e.que() + " en el mundo salvaje y recoge " + Encargos.PAGA + " monedas con Ivy.")
-		);
-	}
-
-	private Renglon regalo(UUID id) {
-		boolean listo = Economia.pendiente(id);
-		int racha = Economia.diaDeRacha(id), dia = (racha - 1) % 7 + 1, van = listo ? dia - 1 : dia;
-		return new Renglon(
-			"Regalo de hoy", Items.CHEST, listo ? "Recógelo con Ivy, en la plaza" : "Recogido. Vuelve mañana", "Día " + dia + " de 7", van, 7, listo,
-			"El séptimo día seguido es el mejor. Llevas " + (listo ? racha - 1 : racha) + (((listo ? racha - 1 : racha) == 1) ? " día seguido" : " días seguidos"),
-			listo ? q -> this.irse(MenuPerfil::aIvy) : q -> this.contestar("El regalo de hoy ya está recogido. Vuelve mañana para no perder la racha.")
+			"Hoy con Ivy", Items.CHEST, regalo ? "Recoge tu regalo en la plaza" : listo ? "Recoge " + Encargos.PAGA + " monedas en la plaza" : cobrado ? "Completado. Vuelve mañana" : encargo,
+			de((regalo ? 0 : 1) + (cobrado ? 1 : 0), 2), (regalo ? 0 : 1) + (cobrado ? 1 : 0), 2, regalo || listo,
+			"Regalo: " + (racha == 1 ? "un día seguido" : racha + " días seguidos") + ". Encargo: " + (cobrado ? "completado" : e.que() + ", " + de(lleva, e.cuanto()) + e.unidad()),
+			regalo || listo ? q -> this.irse(MenuPerfil::aIvy) : q -> this.contestar(cobrado ? "Mañana habrá otro regalo y otro encargo." : e.que() + " en el mundo salvaje y recoge " + Encargos.PAGA + " monedas con Ivy.")
 		);
 	}
 
@@ -247,7 +235,7 @@ final class MenuPerfil extends Botonera {
 
 	private List<Renglon> renglones() {
 		if (this.vista != Vista.PROGRESOS) {
-			return this.vista == Vista.INICIO ? this.principio() : this.deEncargos();
+			return this.vista == Vista.INICIO ? this.principio() : this.deLaSemana();
 		}
 		List<Renglon> l = new ArrayList<>();
 		for (Pagina p : Pagina.values()) {
@@ -297,7 +285,7 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private String nombre() {
-		return this.pagina != null ? this.pagina.nombre : this.vista == Vista.PROGRESOS ? "Progresos" : this.vista == Vista.ENCARGOS ? "Encargos" : "Mi perfil";
+		return this.pagina != null ? this.pagina.nombre : this.vista == Vista.PROGRESOS ? "Progresos" : this.vista == Vista.SEMANA ? "Misiones semanales" : "Mi perfil";
 	}
 
 	@Override
@@ -305,11 +293,11 @@ final class MenuPerfil extends Botonera {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&l" + this.nombre());
 		}
-		if (this.vista == Vista.ENCARGOS) {
+		if (this.vista == Vista.SEMANA) {
 			String v = Semana.plan().vecino();
 			return this.lineas(
 				MenuMisiones.cabecera(this.jugador, 45, frase, 104).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
-					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Encargo de " + Misiones.historia(v).corto, CLARO)).append(atras(151))
+					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Semana de " + Misiones.historia(v).corto, CLARO)).append(atras(151))
 			);
 		}
 		int[] total = this.total();
@@ -328,12 +316,12 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private Component lineas(MutableComponent t) {
-		boolean encargos = this.vista == Vista.ENCARGOS;
-		t.append(LAMINA.pieza(LAMINA.datos.get(encargos ? "encargos" : this.vista == Vista.PROGRESOS ? "progresos" : "perfil").getAsString()));
+		boolean semana = this.vista == Vista.SEMANA;
+		t.append(LAMINA.pieza(LAMINA.datos.get(semana ? "semana" : this.vista == Vista.PROGRESOS ? "progresos" : "perfil").getAsString()));
 		List<Renglon> filas = this.renglones();
 		for (int i = 0; i < filas.size(); i++) {
 			Renglon r = filas.get(i);
-			if (encargos) {
+			if (semana) {
 				t.append(LAMINA.escribir("coleccion_renglon" + i, 6.4, 28, r.nombre, CLARO));
 			}
 			t.append(LAMINA.escribir("coleccion_detalle" + i, 5.4, 28, MenuColeccion.recortar(r.detalle, 5.4, 90), r.color()))

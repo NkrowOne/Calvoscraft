@@ -53,7 +53,7 @@ public final class Comandos {
 	}
 
 	/** Lo que solo vale dentro de la ciudad: si no, sería un atajo gratis para escapar del mundo salvaje. */
-	private static int desdeCasa(CommandContext<CommandSourceStack> c, Accion a) throws CommandSyntaxException {
+	static int desdeCasa(CommandContext<CommandSourceStack> c, Accion a) throws CommandSyntaxException {
 		return con(c, (j, x) -> {
 			if (Viajes.enCasa(j)) {
 				a.hacer(j, x);
@@ -153,7 +153,7 @@ public final class Comandos {
 		);
 		var perfil = literal("perfil").executes(c -> con(c, (j, x) -> MenuPerfil.abrir(j)))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
-			.then(literal("encargos").executes(c -> con(c, (j, x) -> MenuPerfil.encargos(j))))
+			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
 			.then(literal("coleccion").executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j))));
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
@@ -266,6 +266,7 @@ public final class Comandos {
 			musica(d);
 		}
 		Juegos.comandos(d);
+		Concurso.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}

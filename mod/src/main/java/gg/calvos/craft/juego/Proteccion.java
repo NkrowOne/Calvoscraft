@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.Noria;
@@ -431,6 +432,12 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			if (e.entityTags().contains(Campeon.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					MenuJuegos.abrir(sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Vida.VECINO)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Vecinos.hablar(sp, e);
@@ -461,7 +468,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || Estatua.de(e) != null)) {
+			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
 			}
@@ -524,6 +531,10 @@ public final class Proteccion {
 	}
 
 	private static boolean permiteDano(LivingEntity victima, DamageSource fuente) {
+		// En la sala de espera nadie muere, porque su tumba quedaría allí: ni quien se desconectó mientras caía ni quien lo hizo ya muerto, a quien EasyAuth mata otra vez al identificarse.
+		if (victima.level().dimension() == CalvosCraft.LIMBO) {
+			return false;
+		}
 		if (fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return true;
 		}

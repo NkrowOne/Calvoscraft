@@ -43,7 +43,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo",
+			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos"
 		}) {
@@ -75,7 +75,7 @@ public final class Ordenes {
 		costumbre("perfil", "miperfil", "profile");
 		costumbre("perfil coleccion", "coleccion", "premios", "cosmeticos");
 		costumbre("perfil progresos", "progreso", "progresos", "logros", "stats");
-		costumbre("perfil encargos", "encargo", "encargos", "semanal", "weekly");
+		costumbre("perfil semana", "encargo", "encargos", "semana", "semanal", "semanales", "weekly");
 		costumbre("perfil titulos", "titulo", "titulos");
 		costumbre("perfil gorros", "gorro", "gorros", "sombreros");
 		costumbre("perfil auras", "aura", "auras");
@@ -84,6 +84,7 @@ public final class Ordenes {
 		costumbre("sebusca", "recompensa", "recompensas", "buscados", "cartel", "carteles", "bounty", "bounties", "wanted");
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");
 		costumbre("globo", "carga", "globodecarga", "airdrop", "suministros");
+		costumbre("concurso", "concursos", "obras", "votar", "obra", "contest");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");
@@ -109,6 +110,11 @@ public final class Ordenes {
 	}
 
 	private Ordenes() {
+	}
+
+	/** Si es uno de los comandos de los jugadores, con tildes o sin ellas. */
+	static boolean visible(String nombre) {
+		return VISIBLES.keySet().stream().anyMatch(v -> llana(v).equals(llana(nombre)));
 	}
 
 	static boolean admin(CommandSourceStack quien) {
