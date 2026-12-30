@@ -95,7 +95,7 @@ public final class Comandos {
 		);
 		d.register(
 			literal("ivy")
-				.executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fMenciona a &dIvy &fen el chat o escribe &e/ivy <mensaje>"))))
+				.executes(c -> con(c, (j, x) -> Ventanas.ivy(j)))
 				.then(argument("mensaje", StringArgumentType.greedyString()).executes(c -> con(c, (j, x) -> IvyChat.preguntar(j, StringArgumentType.getString(x, "mensaje")))))
 		);
 		var cuantas = IntegerArgumentType.integer(1, 1_000_000);
@@ -127,13 +127,12 @@ public final class Comandos {
 				.executes(c -> desdeCasa(c, (j, x) -> Mercado.ir(j)))
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
-		for (String nombre : new String[] {"baul", "baúl"}) {
-			d.register(
-				literal(nombre)
-					.executes(c -> desdeCasa(c, (j, x) -> Baul.abrir(j)))
-					.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
-			);
-		}
+		d.register(
+			literal("baul") // Con tilde también vale: ver Ordenes.corregir.
+				.executes(c -> desdeCasa(c, (j, x) -> Baul.abrir(j)))
+				.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
+		);
+		d.register(literal("amigos").executes(c -> con(c, (j, x) -> Ventanas.amigo(j))));
 		d.register(
 			literal("ampliacion").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.executes(c -> ampliacion(c.getSource()))
@@ -246,7 +245,7 @@ public final class Comandos {
 		Parcelas.asignar(p, j.getUUID());
 		Entradas.escribir(ciudad(), p, nombre);
 		j.sendSystemMessage(
-			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fDentro construyes en &amodo creativo&f. Vuelve con &e/parcela")
+			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fDentro construyes en &amodo creativo&f. Vuelve con &e/parcela &fy añade a tus amigos con &e/amigos")
 		);
 		Discord.ivy("🏠 **" + nombre + "** ha reclamado una parcela " + p.tamano().nombre);
 	}

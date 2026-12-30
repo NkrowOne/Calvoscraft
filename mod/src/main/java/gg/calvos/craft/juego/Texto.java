@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import java.net.URI;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -81,6 +82,11 @@ public final class Texto {
 
 	public static MutableComponent boton(String texto, String comando, String ayuda) {
 		return de(texto).withStyle(s -> s.withClickEvent(new ClickEvent.RunCommand(comando)).withHoverEvent(new HoverEvent.ShowText(de(ayuda))));
+	}
+
+	/** Un botón del chat que atiende {@link Acceso#pulsar}. */
+	static MutableComponent propio(String texto, Identifier boton, String ayuda) {
+		return de(texto).withStyle(s -> s.withClickEvent(new ClickEvent.Custom(boton, Optional.empty())).withHoverEvent(new HoverEvent.ShowText(de(ayuda))));
 	}
 
 	public static MutableComponent sugerir(String texto, String comando, String ayuda) {

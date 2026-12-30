@@ -32,16 +32,23 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class IvyChat {
 	private static final Pattern MENCION = Pattern.compile("(?i)(?:^|[^\\p{L}\\p{N}_])ivy(?:$|[^\\p{L}\\p{N}_])");
+	/** Letras que lee de cada pregunta. */
+	static final int LARGO = 240;
 	private static final long ENFRIAMIENTO_MS = 2_500L;
 	private static final long RETARDO_MIN_MS = 450L;
 	private static final String PROMPT_SISTEMA = """
 		Eres Ivy, anfitriona de CalvosCraft (comunidad Calvos Inc., web calvos.gg, se entra por minecraft.calvos.gg, dueño ItsNkrow). Tienes una melena verde muy larga, cascos de música al cuello, \
 		sudadera morada y un gato blanco que se llama Nube y te sigue a todas partes. Escribes en español de España, con ortografía cuidada, tono correcto y humor amable, sin jerga ni palabras malsonantes, \
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
-		regalo diario y curas. Conoces el servidor: parcelas (/parcela, /parcela amigo añadir) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), el baúl personal (/baul), máquina de gorros y auras (/calvomatica), \
+		regalo diario y curas. Conoces el servidor: parcelas (/parcela) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), \
+		amigos que pueden construir en todas las parcelas de quien los añade, aunque no esté conectado (con /amigos o con el botón Amigos del baúl morado; allí mismo se retiran), el baúl personal (/baul: 54 huecos para los objetos de supervivencia, se abre desde cualquier punto de la ciudad y no en modo creativo; no es el baúl morado), máquina de gorros y auras (/calvomatica), \
 		noria (/noria), mundo salvaje con PvP (/salvaje, /calvas), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos), CalvosCraft Launcher (opcional, se descarga en minecraft.calvos.gg; añade chat de voz, mapa, gestos e inicio de sesión automático) y los vecinos de la ciudad, a los que se les habla con \
 		un clic. Las monedas se ganan con el regalo diario, el encargo del día, las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
-		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona.""";
+		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona. \
+		Los comandos de los jugadores son solo estos, escritos así; no menciones ninguno más: /ayuda (menú con todo), /ivy (preguntarte), /discord, /parcela, /amigos, /creativo, /baul, /baul guardar, /ciudad (volver a la plaza), /salvaje, \
+		/tumba (acercarse a los objetos tras morir), /noria, /sethome y /home (guardar un lugar y volver), /homes, /delhome, /monedas, /monedas enviar Nombre cantidad, /mercado, /misiones, /calvomatica, /calvas, /tpa Nombre (ir con alguien), \
+		/tpahere Nombre (proponerle que venga), /tpaccept, /tpdeny, /msg Nombre mensaje, /r, /mail send Nombre mensaje (si no está conectado), /ignore Nombre, /skin set mojang Nombre, /skin clear, /sit, /polydex (recetas), \
+		/polymer creative (muebles, en modo creativo), /audioplayer filebin (música en discos), /voicechat invite Nombre y /account changePassword antigua nueva. Si no sabes algo, dilo y remite a /ayuda o a discord.gg/Calvos.""";
 
 	private static final Map<UUID, Long> ULTIMA = new ConcurrentHashMap<>();
 	private static final AtomicInteger GIRO = new AtomicInteger();
@@ -114,7 +121,7 @@ public final class IvyChat {
 			return "";
 		}
 		String s = texto.replace("§", "").replace("\r\n", " ").replace('\n', ' ').replace('\r', ' ').trim();
-		return s.length() > 240 ? s.substring(0, 240) : s;
+		return s.length() > LARGO ? s.substring(0, LARGO) : s;
 	}
 
 	private static void encolar(String nombre, String texto) {
@@ -310,8 +317,35 @@ public final class IvyChat {
 		if (tiene(f, " moned", " diner") && tiene(f, " envi", " pasar", " dar ", " darle", " regalar")) {
 			return "Para enviar monedas a alguien, escribe /monedas enviar, su nombre y la cantidad.";
 		}
-		if (tiene(f, " amig", " compartir")) {
-			return "Para construir con alguien, escribe /parcela amigo añadir y su nombre. Podrá construir en todas tus parcelas.";
+		if (tiene(f, " contrasen", " password")) {
+			return "Para cambiar tu contraseña, escribe /account changePassword, la actual y la nueva. Si la has olvidado, pide ayuda en discord.gg/Calvos. No se la digas a nadie.";
+		}
+		if (tiene(f, " mensaje", " susurr", " hablar con ")) {
+			return "Para hablar en privado, escribe /msg, el nombre del jugador y tu mensaje. Para contestar, usa /r.";
+		}
+		if (tiene(f, " amig", " compartir", " con alguien", " a alguien", " otra persona", " otro jugador", " juntos", " permiso", " tpa ", " teletransport")) {
+			if (tiene(f, " quitar", " quito", " retir", " elimin", " borr", " echar", " echo ")) {
+				return "Escribe /amigos y haz clic en el nombre que quieras retirar. Dejará de poder construir en tus parcelas.";
+			}
+			if (tiene(f, " ir ", " voy ", " venir", " reun", " encontr", " tp ", " tpa ", " teletransport", " viaj")) {
+				return "Para ir con alguien, escribe /tpa y su nombre. Si prefieres que venga contigo, usa /tpahere. La otra persona tiene que aceptar.";
+			}
+			return "Escribe /amigos y elige a quién añadir; también está en el baúl morado de tu parcela. Podrá construir en todas tus parcelas, aunque no estés conectado.";
+		}
+		if (tiene(f, " muebl", " silla", " mesa ", " decora")) {
+			return "En el modo creativo de tu parcela, escribe /polymer creative para ver todos los muebles. También puedes comprarlos en /mercado.";
+		}
+		if (tiene(f, " perdido", " perdi ", " desapareci") && tiene(f, " inventari", " cosas", " objetos")) {
+			return "Si estás en modo creativo, tu inventario está a salvo en el baúl morado y lo recuperas al salir. Si has muerto fuera de la ciudad, escribe /tumba.";
+		}
+		if (tiene(f, " morad")) {
+			return "El baúl morado está en la entrada de tu parcela. Ábrelo para construir en modo creativo: guarda tu inventario y te lo devuelve al salir. También sirve para añadir amigos.";
+		}
+		if (tiene(f, " baul", " cofre", " guardar ", " guardo ") && !tiene(f, " creativ", " casa", " lugar", " sitio")) {
+			return elegir(List.of(
+				"Escribe /baul en cualquier punto de la ciudad: es tu cofre personal, y nadie más puede abrirlo. Si estás en modo creativo, sal antes con /creativo.",
+				"Guarda tus objetos de supervivencia en /baul. Con /baul guardar metes de una vez todo lo que llevas encima."
+			));
 		}
 		if (tiene(f, " creativ", " volar", " vuelo", " baul", " inventari")) {
 			return elegir(List.of(
@@ -384,7 +418,16 @@ public final class IvyChat {
 				"Los creepers no pueden romper nada dentro de la ciudad. Fuera, mantén la distancia y usa el arco."
 			));
 		}
-		if (tiene(f, " ayud", " comand", " empez", " nuev", " tutorial", " perdid", " que hago", " como juego")) {
+		if (tiene(f, " skin", " aspecto")) {
+			return "Escribe /skin set mojang y el nombre de una cuenta oficial para usar su skin. Con CalvosCraft Launcher puedes elegirla antes de entrar.";
+		}
+		if (tiene(f, " comand")) {
+			return "Escribe /ayuda y lo tendrás todo con botones. Los comandos más útiles son /parcela, /amigos, /baul, /ciudad, /mercado, /misiones y /salvaje.";
+		}
+		if (tiene(f, " plaza", " spawn", " volver")) {
+			return "Escribe /ciudad para volver a la plaza. Si estás fuera de la muralla, espera cinco segundos sin moverte.";
+		}
+		if (tiene(f, " ayud", " empez", " nuev", " tutorial", " perdid", " que hago", " como juego")) {
 			return elegir(List.of(
 				"Escribe /ayuda y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje.",
 				"Te propongo tres pasos, " + nombre + ": recoge tu regalo en la plaza, reclama tu parcela gratis con /parcela y sube a la noria con /noria."

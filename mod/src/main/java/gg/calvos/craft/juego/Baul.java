@@ -152,8 +152,19 @@ public final class Baul extends SimpleContainer {
 		}
 	}
 
+	/** Mientras se construye no se abre: por ahí saldría lo creado. @return si es el caso, y ya se le ha dicho qué hacer */
+	private static boolean creando(ServerPlayer j) {
+		if (!Obra.activa(j)) {
+			return false;
+		}
+		j.sendSystemMessage(
+			Texto.aviso("&fTu baúl se abre en modo supervivencia. Sal antes del modo creativo con &e/creativo&f. ").append(Texto.propio("&a[Salir y abrirlo]", Ventanas.BAUL, "&7Recuperas tu inventario y se abre tu baúl"))
+		);
+		return true;
+	}
+
 	static void abrir(ServerPlayer j) {
-		if (Obra.impide(j)) {
+		if (creando(j)) {
 			return;
 		}
 		Baul b = de(j);
@@ -167,7 +178,7 @@ public final class Baul extends SimpleContainer {
 
 	/** Todo lo que lleva encima, de una vez. */
 	static void guardar(ServerPlayer j) {
-		if (Obra.impide(j)) {
+		if (creando(j)) {
 			return;
 		}
 		j.closeContainer();

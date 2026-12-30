@@ -225,7 +225,7 @@ public final class Proteccion {
 			Plano.Parcela delBaul = nivel.dimension() == Level.OVERWORLD ? BaulMorado.en(pos) : null;
 			if (delBaul != null && j instanceof ServerPlayer sp && !libre(j)) {
 				if (mano == InteractionHand.MAIN_HAND) {
-					Obra.alternar(sp, delBaul);
+					Ventanas.baulMorado(sp, delBaul);
 				}
 				return InteractionResult.SUCCESS;
 			}
