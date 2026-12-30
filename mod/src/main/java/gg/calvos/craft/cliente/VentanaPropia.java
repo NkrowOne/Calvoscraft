@@ -1241,7 +1241,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				p.borde(x + k, y + 1 + k, w - 2 * k, h - 2 - 2 * k, 8, 1.5F, ARGB.color(Math.round(255 * s), this.peligro ? CORAL : BARRA));
 			}
 			this.dibujo(p, x + 21, y + h / 2, 26);
-			this.nombre(p, x + 42, y + h / 2 + 4.5F, w - 50, false);
+			this.nombre(p, x + 42, y + h / 2 + 4.5F, w - (this.quitar ? 72 : 50), false);
+			if (this.quitar) {
+				p.icono("cerrar", x + w - 16, y + h / 2, 12, ARGB.srgbLerp(s, APAGADO, CORAL));
+			}
 			this.cortado = this.ayuda != null;
 		}
 
@@ -1261,6 +1264,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				boolean corona = this.marcas.get("imagen").equals("corona");
 				int alto = corona ? lado : lado * 3 / 4;
 				p.imagen(this.marcas.get("imagen"), cx - lado / 2F, cy - alto / 2F, lado, alto, corona ? ORO : 0xFFFFFFFF);
+			} else if (this.marcas.containsKey("cara")) {
+				int cara = lado - 4;
+				p.cara(piel(this.marcas.get("cara")), true, cx - cara / 2F, cy - cara / 2F, cara, 5, ARGB.srgbLerp(this.sobre, HUNDIDA, this.peligro ? PELIGRO : CARTA2));
 			} else if (this.icono() != null) {
 				p.objeto(this.objeto(), cx, cy, lado);
 			}

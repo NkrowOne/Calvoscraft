@@ -213,20 +213,19 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 			this.nombre.setVisibilityPredicate(j -> !Bedrock.es(j));
 			this.enBedrock.setVisibilityPredicate(j -> false);
 			this.suyoEnBedrock.setVisibilityPredicate(j -> false);
-			for (int i = -1; i <= 1; i++) {
-				InteractionElement zona = new InteractionElement(new VirtualElement.InteractionHandler() {
-					@Override
-					public void interact(ServerPlayer j, InteractionHand mano, Vec3 donde, boolean agachado) {
-						if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(j)) {
-							Ventanas.parcela(j, Letras.this.parcela);
-						}
+			// Tan ancha como la placa y con fondo hacia la calle: el juego solo deja tocar algo a tres bloques, y así responde desde donde se lee.
+			InteractionElement zona = new InteractionElement(new VirtualElement.InteractionHandler() {
+				@Override
+				public void interact(ServerPlayer j, InteractionHand mano, Vec3 donde, boolean agachado) {
+					if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(j)) {
+						Ventanas.parcela(j, Letras.this.parcela);
 					}
-				});
-				zona.setSize(1.08F, ALTO);
-				zona.setResponse(true);
-				zona.setOffset(new Vec3(0.5 + i * 1.08, -1.1, 0));
-				this.addElement(zona);
-			}
+				}
+			});
+			zona.setSize(3.24F, ALTO);
+			zona.setResponse(true);
+			zona.setOffset(new Vec3(0.5, -1.1, 1.08));
+			this.addElement(zona);
 		}
 
 		@Override

@@ -1996,11 +1996,20 @@
   },
   {
    "type": "bitmap",
+   "file": "minecraft:block/redstone_torch.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue47b"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:gui/titulo/escudo.png",
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue47b"
+    "\ue47c"
    ]
   },
   {
@@ -2009,7 +2018,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue47c"
+    "\ue47d"
    ]
   },
   {
@@ -2018,7 +2027,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue47d"
+    "\ue47e"
    ]
   },
   {
@@ -2027,7 +2036,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue47e"
+    "\ue47f"
    ]
   },
   {
@@ -2036,7 +2045,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue47f"
+    "\ue480"
    ]
   },
   {
@@ -2045,7 +2054,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue480"
+    "\ue481"
    ]
   },
   {
@@ -2054,7 +2063,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue481"
+    "\ue482"
    ]
   },
   {
@@ -2063,7 +2072,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue482"
+    "\ue483"
    ]
   },
   {
@@ -2072,7 +2081,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue483"
+    "\ue484"
    ]
   },
   {
@@ -2081,7 +2090,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue484"
+    "\ue485"
    ]
   },
   {
@@ -2090,7 +2099,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue485"
+    "\ue486"
    ]
   },
   {
@@ -2099,7 +2108,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue486"
+    "\ue487"
    ]
   },
   {
@@ -2108,7 +2117,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue487"
+    "\ue488"
    ]
   },
   {
@@ -2117,7 +2126,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue488"
+    "\ue489"
    ]
   },
   {
@@ -2126,7 +2135,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue489"
+    "\ue48a"
    ]
   },
   {
@@ -2135,7 +2144,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue48a"
+    "\ue48b"
    ]
   },
   {
@@ -2144,7 +2153,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue48b"
+    "\ue48c"
    ]
   },
   {
@@ -2153,7 +2162,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue48c"
+    "\ue48d"
    ]
   },
   {
@@ -2162,7 +2171,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue48d"
+    "\ue48e"
    ]
   },
   {
@@ -2171,7 +2180,7 @@
    "height": 9,
    "ascent": 8,
    "chars": [
-    "\ue48e"
+    "\ue48f"
    ]
   }
  ]

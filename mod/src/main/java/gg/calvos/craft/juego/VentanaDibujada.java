@@ -62,7 +62,7 @@ final class VentanaDibujada {
 	}
 
 	/** Letras que la nuestra no tiene, por otras que sí. */
-	private static final Map<String, String> PARECIDAS = Map.of("→", "›", "←", "‹", "★", "•", "■", "•", "▶", "›", "✔", "•", "✖", "×", "\u00A0", " ");
+	private static final Map<String, String> PARECIDAS = Map.of("→", "›", "←", "‹", "★", "•", "■", "•", "▶", "›", "✔", "•", "✖", "×", "✕", "×", "\u00A0", " ");
 
 	private VentanaDibujada() {
 	}
@@ -84,6 +84,8 @@ final class VentanaDibujada {
 
 	/** Lo que mide el botón de salir cuando va en la fila de los demás, y la fila más ancha que cabe. */
 	private static final int SALIDA = 80, MAYOR = 384;
+	/** El panel más estrecho en el que tres cifras caben en columnas. */
+	private static final int CON_CIFRAS = 324;
 
 	/** null si lleva algo que no sabemos dibujar. */
 	private static Dialog dibujar(Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas) {
@@ -112,6 +114,12 @@ final class VentanaDibujada {
 			if (titulos < 0 || titulos > 1 || !campos.isEmpty()) {
 				return null;
 			}
+		}
+		// Con tres cifras, tan ancha como para que salgan en columnas: en lista ocupan más y se leen peor.
+		boolean cifras = cuerpo.stream().anyMatch(b -> b instanceof PlainMessage m && m.contents().getSiblings().stream().filter(q -> Marca.leer(q).containsKey("cifra")).count() == 3);
+		if (cifras && !temas.isEmpty()) {
+			int cada = (CON_CIFRAS - 20 - 2 * (columnas - 1)) / columnas;
+			todos.replaceAll(b -> b.button().width() < cada && Marca.leer(b.button().label()).containsKey("grupo") ? ancho(b, cada) : b);
 		}
 		columnas = Math.min(columnas, Math.max(1, todos.size() + (salida == null ? 0 : 1)));
 		int suyo = todos.stream().mapToInt(b -> b.button().width()).max().orElse(150);
@@ -146,7 +154,7 @@ final class VentanaDibujada {
 		}
 		boolean podio = cuerpo.stream().anyMatch(b -> b instanceof PlainMessage m && Marca.leer(m.contents()).containsKey("podio"));
 		boolean tablas = !podio && cuerpo.stream().anyMatch(b -> b instanceof PlainMessage m && Marca.leer(m.contents()).containsKey("tabla"));
-		int hueco = tablas ? Math.max(fila + 20, 304) : podio ? Math.max(fila + 20, PODIO + 2 * MARGEN) : fila + 20; // Con una tabla, el más ancho.
+		int hueco = tablas ? Math.max(fila + 20, 304) : podio ? Math.max(fila + 20, PODIO + 2 * MARGEN) : cifras ? Math.max(fila + 20, CON_CIFRAS) : fila + 20; // Con una tabla, el más ancho.
 		int ancho = LAMINA.datos.getAsJsonObject("cabecera").keySet().stream().mapToInt(Integer::parseInt).filter(a -> a >= hueco).min().orElse(0);
 		if (ancho == 0 || filas > LAMINA.datos.get("filas").getAsInt() || campos.size() >= bases.size()) {
 			return null;
@@ -314,7 +322,7 @@ final class VentanaDibujada {
 			return tabla(lineas, c, marcas.get("tabla"), x, cabe);
 		}
 		List<Component> cifras = c.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("cifra")).toList();
-		if (cabe >= 300 && cifras.size() == 3) {
+		if (cabe >= CON_CIFRAS - 2 * MARGEN && cifras.size() == 3) {
 			// Con sitio de sobra, en columnas: arriba qué es y debajo cuánto.
 			MutableComponent arriba = Component.empty(), abajo = Component.empty();
 			for (int i = 0; i < 3; i++) {

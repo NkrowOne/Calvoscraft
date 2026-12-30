@@ -57,7 +57,7 @@ DIBUJOS = {
     "command_block": "titulo/escudo", "shield": "titulo/escudo", "calvoscraft:gorro_corona": "titulo/gorros", "bricks": "minecraft:block/bricks", "glass": "minecraft:block/glass",
     "note_block": "minecraft:block/note_block", "jukebox": "minecraft:block/jukebox_side", "target": "minecraft:block/target_side", "oak_fence_gate": "titulo/venta",
     "clock": "minecraft:item/clock_00", "compass": "minecraft:item/compass_00", "recovery_compass": "minecraft:item/recovery_compass_00", "sunflower": "minecraft:block/sunflower_front",
-    "tripwire_hook": "titulo/candado", "red_bed": "minecraft:block/red_bed_head_up",
+    "tripwire_hook": "titulo/candado", "red_bed": "minecraft:block/red_bed_head_up", "redstone_torch": "minecraft:block/redstone_torch",
 }
 
 

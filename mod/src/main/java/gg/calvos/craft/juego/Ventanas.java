@@ -58,7 +58,7 @@ public final class Ventanas {
 	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
 	private static final int CERCANOS = 6;
 	/** Cuántos amigos se ven en la ventana de la parcela, y cuántos jugadores conectados se ofrecen allí. */
-	private static final int A_LA_VISTA = 4, OFRECIDOS = 2;
+	private static final int A_LA_VISTA = 3, OFRECIDOS = 2;
 	/** Cuatro caben en la ventana más estrecha de Minecraft. */
 	static final int CORTO = 94;
 	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
@@ -360,7 +360,7 @@ public final class Ventanas {
 		botones.addAll(grupo("Jugar", List.of(
 			boton("tnt", "Juegos del Calvo", "&7/juegos · Partidas cortas en grupo", CORTO, orden("/juegos")),
 			boton("filled_map", "Mis vecinos", "&7/misiones · Sus historias", CORTO, orden("/misiones")),
-			boton("compass", "Descubre la ciudad", "&7/descubrir · Lugares con premio", CORTO, orden("/descubrir")),
+			boton("compass", "Descubre lugares", "&7/descubrir · Lugares de la ciudad, con premio", CORTO, orden("/descubrir")),
 			boton("spyglass", "Mundo salvaje", "&7/salvaje · Explorar, con PvP", CORTO, orden("/salvaje")),
 			boton("bell", "Ir a la plaza", "&7/ciudad", CORTO, orden("/ciudad"))
 		)));
@@ -479,7 +479,7 @@ public final class Ventanas {
 			l.add(boton("player_head", "&fVer los " + tiene.size(), "&7Todos los que construyen contigo", CORTO, propia(AMIGO)));
 		}
 		conectados(j).stream().filter(n -> !tiene.contains(n)).limit(Math.min(OFRECIDOS, A_LA_VISTA - l.size()))
-			.forEach(n -> l.add(deJugador(n, "&aAñadir a &f" + n, "&7Podrá construir y abrir cofres en todas tus parcelas", CORTO, orden("/amigos añadir " + n + " " + p.id()))));
+			.forEach(n -> l.add(deJugador(n, "&aAñadir a &f" + n, "&7Podrá construir y abrir cofres en tus parcelas y bases", CORTO, orden("/amigos añadir " + n + " " + p.id()))));
 		l.add(boton("writable_book", "&aAñadir por nombre", "&7Aunque no esté en línea", CORTO, propia(AMIGO)));
 		return l;
 	}
