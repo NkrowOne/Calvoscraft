@@ -107,7 +107,11 @@ public final class Proteccion {
 
 	/** Los bloques de la ciudad que abren algo nuestro. */
 	private static boolean atiende(ServerPlayer j, BlockPos pos) {
-		return j.level().dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null || BaulMorado.en(pos) != null);
+		return j.level().dimension() == Level.OVERWORLD && (atiendeATodos(pos) || BaulMorado.en(pos) != null);
+	}
+
+	private static boolean atiendeATodos(BlockPos pos) {
+		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Monolitos.en(pos) != null;
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -298,7 +302,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (golpea(j) && !libre(j) && nivel.dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null)) {
+			if (golpea(j) && !libre(j) && nivel.dimension() == Level.OVERWORLD && atiendeATodos(pos)) {
 				UseBlockCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), cara, pos, false));
 				return InteractionResult.FAIL;
 			}
@@ -325,6 +329,12 @@ public final class Proteccion {
 			if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {
 				if (mano == InteractionHand.MAIN_HAND) {
 					Mostrador.abrir(sp, puesto);
+				}
+				return InteractionResult.SUCCESS;
+			}
+			if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Monolitos.en(pos) instanceof Monolitos.Monolito monolito) {
+				if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+					MenuMonolitos.abrir(sp, monolito);
 				}
 				return InteractionResult.SUCCESS;
 			}

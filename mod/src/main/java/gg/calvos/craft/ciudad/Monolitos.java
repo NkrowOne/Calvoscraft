@@ -8,6 +8,7 @@ import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,6 +55,11 @@ public final class Monolitos {
 		return TODOS.stream().filter(m -> e.entityTags().contains(ETIQUETA + m.id)).findFirst().orElse(null);
 	}
 
+	/** El que tiene ese bloque, o null: desde un poco más lejos se tocan ellos y no la zona. */
+	public static Monolito en(BlockPos p) {
+		return TODOS.stream().filter(m -> Math.abs(p.getX() + 0.5 - m.x) < 2 && Math.abs(p.getZ() + 0.5 - m.z) < 2 && p.getY() >= m.y && p.getY() < m.y + ALTO).findFirst().orElse(null);
+	}
+
 	private static int fase(int ciclo) {
 		return ciclo * 3 * DEPRISA % 256;
 	}
@@ -66,14 +72,19 @@ public final class Monolitos {
 		CRISTALES.clear();
 		for (Monolito m : TODOS) {
 			String cristal = "monolito/" + m.barrio;
-			Vida.poner(m.x, m.y + CUERPO, m.z, () -> figura(nivel, "monolito/cuerpo", PIEDRA));
+			// Vuelto hacia el camino, por donde se ve el cristal entre las dos hojas.
+			Vida.poner(m.x, m.y + CUERPO, m.z, () -> {
+				Adorno.Figura f = figura(nivel, "monolito/cuerpo", PIEDRA);
+				f.setYRot(m.giro);
+				return f;
+			});
 			CRISTALES.add(Vida.poner(m.x, m.y + CRISTAL, m.z, () -> {
 				Adorno.Figura f = figura(nivel, cristal, PLENA);
 				f.setPosRotInterpolationDuration(Noria.TRAMO);
 				f.setYRot(rumbo(nivel.getServer().getTickCount()));
 				return f;
 			}));
-			Vida.poner(m.x, m.y + CUERPO, m.z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("monolito/cuerpo")));
+			Vida.poner(m.x, m.y + CUERPO, m.z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("monolito/cuerpo")).con("giro", m.giro));
 			// En Bedrock gira solo: ver obras() en herramientas/generar_bedrock.py.
 			Vida.poner(m.x, m.y + CRISTAL, m.z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra(cristal)));
 			Vida.poner(m.x, m.y, m.z, () -> new Adorno.Zona(nivel, ANCHO, ALTO, ETIQUETA + m.id, j -> true));
