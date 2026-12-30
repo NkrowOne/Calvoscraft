@@ -531,15 +531,15 @@ public final class Proteccion {
 	}
 
 	private static boolean permiteDano(LivingEntity victima, DamageSource fuente) {
+		// En la sala de espera nadie muere, porque su tumba quedaría allí: ni quien se desconectó mientras caía ni quien lo hizo ya muerto, a quien EasyAuth mata otra vez al identificarse.
+		if (victima.level().dimension() == CalvosCraft.LIMBO) {
+			return false;
+		}
 		if (fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return true;
 		}
 		if (victima.level().dimension() == Juegos.MUNDO) {
 			return Juegos.permiteDano(victima, fuente);
-		}
-		// Quien se desconectó mientras caía conserva la caída: sin esto, moriría al volver, en la sala de espera, y su tumba quedaría allí.
-		if (victima.level().dimension() == CalvosCraft.LIMBO) {
-			return false;
 		}
 		Entity autor = fuente.getEntity();
 		boolean victimaDentro = ciudad(victima);
