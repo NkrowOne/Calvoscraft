@@ -10,6 +10,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Noria;
@@ -170,6 +171,8 @@ public final class Comandos {
 					}
 				})))
 		);
+		// Con teclado está la F: solo le hace falta, y solo le sale, a quien juega en Bedrock.
+		d.register(literal("mano").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Luz.cambiarDeMano(j))));
 		d.register(
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))

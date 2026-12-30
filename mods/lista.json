@@ -32,7 +32,7 @@
       "simple-voice-chat": "ambos", "audioplayer": "servidor", "emotecraft": "ambos", "sit": "servidor"
     },
     "cliente": {
-      "sodium": "cliente", "iris": "cliente", "entityculling": "cliente", "modmenu": "cliente",
+      "sodium": "cliente", "iris": "cliente", "entityculling": "cliente", "lambdynamiclights": "cliente", "modmenu": "cliente",
       "configured-defaults": "cliente",
       "xaeros-minimap": "cliente", "xaeros-world-map": "cliente",
       "jei": "cliente", "jade": "cliente", "appleskin": "cliente", "mouse-tweaks": "cliente",
