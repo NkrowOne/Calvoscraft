@@ -574,7 +574,7 @@ def gorros():
         shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
     definiciones = []
     for m in modelos:
-        n = m.replace("/", "_") if m.startswith("gorro_") else "gorro_" + m.split("/")[1]
+        n = m.replace("/", "_") if m.startswith("gorro_") else "gorro_" + (m.replace("/", "_") if m.startswith("torneo/") else m.split("/")[1])
         atlas = Atlas()
         capas = cubos(m, atlas, 1, (0, 8, 0))
         todos = [c for q in capas.values() for c in q]
