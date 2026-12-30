@@ -1,0 +1,361 @@
+{
+ "dura": 4.5863,
+ "antes": 0.6,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 12250",
+  "fill 247 73 -24 286 77 24 air",
+  "fill 247 72 -24 286 72 24 grass_block replace dirt",
+  "fill 247 72 -24 286 72 24 grass_block replace coarse_dirt",
+  "setblock 259 73 18 poppy",
+  "setblock 274 73 14 cornflower",
+  "setblock 255 73 24 short_grass",
+  "setblock 249 73 22 oxeye_daisy",
+  "setblock 274 73 -9 short_grass",
+  "setblock 259 73 20 cornflower",
+  "setblock 261 73 -15 oxeye_daisy",
+  "setblock 260 73 14 short_grass",
+  "setblock 271 73 -1 poppy",
+  "setblock 284 73 -23 cornflower",
+  "setblock 265 73 10 allium",
+  "setblock 279 73 -22 cornflower",
+  "setblock 276 73 14 short_grass",
+  "setblock 267 73 18 short_grass",
+  "setblock 274 73 20 poppy",
+  "setblock 250 73 -8 poppy",
+  "setblock 271 73 3 oxeye_daisy",
+  "setblock 250 73 -18 allium",
+  "setblock 255 73 10 cornflower",
+  "setblock 250 73 2 poppy",
+  "setblock 270 73 14 allium",
+  "setblock 281 73 -4 allium",
+  "setblock 273 73 -22 short_grass",
+  "setblock 276 73 13 allium",
+  "setblock 249 73 -2 allium",
+  "setblock 262 73 -19 oxeye_daisy",
+  "setblock 264 73 -2 short_grass",
+  "setblock 269 73 9 short_grass",
+  "setblock 285 73 0 cornflower",
+  "setblock 249 73 -15 cornflower",
+  "setblock 280 73 -17 short_grass",
+  "setblock 249 73 13 oxeye_daisy",
+  "setblock 249 73 20 cornflower",
+  "setblock 274 73 -21 dandelion",
+  "setblock 274 73 -14 allium",
+  "setblock 265 73 -14 allium",
+  "setblock 251 73 14 cornflower",
+  "setblock 248 73 19 short_grass",
+  "setblock 281 73 -23 dandelion",
+  "setblock 278 73 -4 short_grass",
+  "setblock 248 73 -18 allium",
+  "setblock 260 73 4 poppy",
+  "setblock 266 73 -10 oxeye_daisy",
+  "setblock 285 73 8 short_grass",
+  "setblock 272 73 15 short_grass",
+  "setblock 252 73 8 allium",
+  "setblock 256 73 20 cornflower",
+  "setblock 248 73 -15 short_grass",
+  "setblock 262 73 -4 allium",
+  "setblock 259 73 -7 short_grass",
+  "setblock 274 73 6 poppy",
+  "setblock 278 73 -9 cornflower",
+  "setblock 280 73 21 allium",
+  "setblock 253 73 -23 poppy",
+  "setblock 260 73 24 allium",
+  "setblock 256 73 11 oxeye_daisy",
+  "setblock 249 73 15 oxeye_daisy",
+  "setblock 257 73 9 cornflower",
+  "setblock 250 73 0 short_grass",
+  "setblock 281 73 -17 short_grass",
+  "setblock 260 73 -3 oxeye_daisy",
+  "setblock 261 73 -21 cornflower",
+  "setblock 266 73 -8 short_grass",
+  "setblock 259 73 19 short_grass",
+  "setblock 284 73 22 short_grass",
+  "setblock 267 73 -8 dandelion",
+  "setblock 265 73 13 short_grass",
+  "setblock 250 73 -8 short_grass",
+  "setblock 250 73 -21 dandelion",
+  "setblock 258 73 14 dandelion",
+  "setblock 261 73 -10 dandelion",
+  "setblock 279 73 21 short_grass",
+  "setblock 285 73 -23 short_grass",
+  "setblock 260 73 5 dandelion",
+  "setblock 253 73 -24 allium",
+  "setblock 247 73 -21 allium",
+  "setblock 255 73 0 allium",
+  "setblock 269 73 -17 short_grass",
+  "setblock 272 73 7 poppy",
+  "setblock 273 73 -8 dandelion",
+  "setblock 253 73 16 short_grass",
+  "setblock 251 73 -1 short_grass",
+  "setblock 261 73 -7 oxeye_daisy",
+  "setblock 253 73 -5 poppy",
+  "setblock 283 73 -2 oxeye_daisy",
+  "setblock 278 73 -21 short_grass",
+  "setblock 253 73 4 short_grass",
+  "setblock 266 73 -10 short_grass",
+  "setblock 275 73 6 poppy",
+  "setblock 257 73 -19 dandelion",
+  "setblock 251 73 14 poppy",
+  "setblock 283 73 23 poppy",
+  "setblock 249 73 -18 dandelion",
+  "setblock 262 73 12 short_grass",
+  "setblock 254 73 -13 short_grass",
+  "setblock 283 73 2 short_grass",
+  "setblock 274 73 8 poppy",
+  "setblock 264 73 -11 allium",
+  "setblock 255 73 11 short_grass",
+  "setblock 266 73 7 allium",
+  "setblock 275 73 9 cornflower",
+  "setblock 266 73 -15 short_grass",
+  "setblock 278 73 8 short_grass",
+  "setblock 283 73 -2 cornflower",
+  "setblock 268 73 23 short_grass",
+  "setblock 248 73 23 cornflower",
+  "setblock 270 73 -14 short_grass",
+  "setblock 270 73 -9 oxeye_daisy",
+  "setblock 279 73 -21 short_grass",
+  "setblock 273 73 11 allium",
+  "setblock 256 73 23 cornflower",
+  "setblock 261 73 9 short_grass",
+  "setblock 278 73 -14 oxeye_daisy",
+  "setblock 284 73 10 allium",
+  "setblock 271 73 1 dandelion",
+  "setblock 250 73 20 dandelion",
+  "setblock 273 73 13 dandelion",
+  "setblock 278 73 13 short_grass",
+  "setblock 284 73 -11 cornflower",
+  "setblock 275 73 -7 oxeye_daisy",
+  "setblock 262 73 -15 oxeye_daisy",
+  "setblock 270 73 12 cornflower",
+  "setblock 269 73 10 short_grass",
+  "setblock 253 73 -14 short_grass",
+  "setblock 269 73 -3 short_grass",
+  "setblock 278 73 -7 dandelion",
+  "setblock 274 73 -4 short_grass",
+  "setblock 278 73 -6 dandelion",
+  "setblock 281 73 -7 short_grass",
+  "setblock 264 73 6 short_grass",
+  "fill 233 73 -7 274 78 7 air"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    255.5,
+    73.7,
+    1.4
+   ],
+   "mira": [
+    238,
+    75.7,
+    0
+   ],
+   "fov": 40
+  },
+  {
+   "t": 4.5863,
+   "p": [
+    251.8,
+    73.3,
+    0.6
+   ],
+   "mira": [
+    238,
+    75.7,
+    0
+   ],
+   "fov": 38
+  }
+ ],
+ "velocidad": [
+  [
+   0,
+   0.5
+  ]
+ ],
+ "pulso": 0.1,
+ "actores": [
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    237.0,
+    74,
+    0
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.4,
+     "ir": [
+      262,
+      73,
+      0.0
+     ]
+    }
+   ],
+   "equipo": {
+    "mano": "netherite_sword[enchantment_glint_override=true]",
+    "peto": "netherite_chestplate"
+   }
+  },
+  {
+   "nombre": "Calvorota",
+   "p": [
+    235.3,
+    74,
+    1.7
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.4,
+     "ir": [
+      262,
+      73,
+      1.9549999999999998
+     ]
+    }
+   ],
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]",
+    "peto": "iron_chestplate"
+   }
+  },
+  {
+   "nombre": "ReyCalvo",
+   "p": [
+    235.3,
+    74,
+    -1.7
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.4,
+     "ir": [
+      262,
+      73,
+      -1.9549999999999998
+     ]
+    }
+   ],
+   "equipo": {
+    "mano": "diamond_axe[enchantment_glint_override=true]",
+    "peto": "golden_chestplate"
+   }
+  },
+  {
+   "nombre": "BolaDeBillar",
+   "p": [
+    233.7,
+    74,
+    3.1
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.4,
+     "ir": [
+      262,
+      73,
+      3.565
+     ]
+    }
+   ],
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]",
+    "peto": "diamond_chestplate"
+   }
+  },
+  {
+   "nombre": "Alopecia",
+   "p": [
+    233.7,
+    74,
+    -3.1
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.4,
+     "ir": [
+      262,
+      73,
+      -3.565
+     ]
+    }
+   ],
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]",
+    "peto": "iron_chestplate"
+   }
+  },
+  {
+   "nombre": "SinPelo",
+   "p": [
+    232.8,
+    74,
+    0.9
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.4,
+     "ir": [
+      262,
+      73,
+      1.035
+     ]
+    }
+   ],
+   "equipo": {
+    "mano": "trident",
+    "peto": "iron_chestplate"
+   }
+  },
+  {
+   "nombre": "Calvinator",
+   "p": [
+    232.4,
+    74,
+    -1.2
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.4,
+     "ir": [
+      262,
+      73,
+      -1.38
+     ]
+    }
+   ],
+   "equipo": {
+    "mano": "mace",
+    "peto": "netherite_chestplate"
+   }
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "dura": 4.5863,
+ "antes": 1,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 22950",
+  "gamerule advance_time true",
+  "time rate 9"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    -216,
+    79.5,
+    -1.5
+   ],
+   "r": [
+    -90,
+    -4,
+    0
+   ],
+   "fov": 62
+  },
+  {
+   "t": 2.1432,
+   "p": [
+    -203,
+    86,
+    -1.5
+   ],
+   "r": [
+    -90,
+    -1,
+    0
+   ],
+   "fov": 60
+  },
+  {
+   "t": 4.5863,
+   "p": [
+    -184,
+    98,
+    -1.5
+   ],
+   "r": [
+    -90,
+    3,
+    0
+   ],
+   "fov": 57
+  }
+ ],
+ "pulso": 0.08
+}

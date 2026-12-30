@@ -1,0 +1,264 @@
+{
+ "dura": 1.3716,
+ "antes": 1,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 6000"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    118,
+    59,
+    112
+   ],
+   "r": [
+    -165,
+    3,
+    0
+   ],
+   "fov": 84
+  },
+  {
+   "t": 1.3716,
+   "p": [
+    112,
+    57,
+    86
+   ],
+   "r": [
+    -172,
+    2,
+    0
+   ],
+   "fov": 78
+  }
+ ],
+ "mundo": "minecraft:the_nether",
+ "radio": 10,
+ "paciencia": 20000,
+ "pulso": 0.3,
+ "actores": [
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    115.5,
+    60.5,
+    104
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.95,
+     "planea": true,
+     "vuela": [
+      [
+       -0.95,
+       116.5,
+       64,
+       124
+      ],
+      [
+       1.6,
+       110,
+       55.5,
+       66
+      ]
+     ]
+    }
+   ],
+   "equipo": {
+    "peto": "elytra",
+    "mano": "firework_rocket"
+   }
+  },
+  {
+   "nombre": "Calvorota",
+   "p": [
+    121,
+    62,
+    101
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.95,
+     "planea": true,
+     "vuela": [
+      [
+       -0.95,
+       124,
+       67,
+       118
+      ],
+      [
+       1.6,
+       119,
+       58,
+       60
+      ]
+     ]
+    }
+   ],
+   "equipo": {
+    "peto": "elytra",
+    "mano": "diamond_sword[enchantment_glint_override=true]"
+   }
+  },
+  {
+   "nombre": "Alopecia",
+   "p": [
+    110,
+    64,
+    99
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.95,
+     "planea": true,
+     "vuela": [
+      [
+       -0.95,
+       108,
+       70,
+       116
+      ],
+      [
+       1.6,
+       103,
+       61,
+       58
+      ]
+     ]
+    }
+   ],
+   "equipo": {
+    "peto": "elytra",
+    "mano": "diamond_sword[enchantment_glint_override=true]"
+   }
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -0.9,
+   "cmd": "execute in minecraft:the_nether run summon ghast 100 66 52 {Tags:[\"rodaje\"],NoAI:1b,Rotation:[-20f,0f]}"
+  },
+  {
+   "t": -0.9,
+   "cmd": "execute in minecraft:the_nether run summon ghast 134 72 40 {Tags:[\"rodaje\"],NoAI:1b,Rotation:[20f,0f]}"
+  },
+  {
+   "t": -0.8,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": -0.7,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": -0.6,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": -0.5,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": -0.4,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": -0.3,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": -0.2,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": -0.1,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.0,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.1,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.2,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.3,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.4,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.5,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.6,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.7,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.8,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 0.9,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 1.0,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 1.1,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 1.2,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 1.3,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 1.4,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  },
+  {
+   "t": 1.5,
+   "cmd": "execute at DonCalvo run particle firework ~ ~0.6 ~ 0.1 0.1 0.1 0.03 6"
+  }
+ ]
+}

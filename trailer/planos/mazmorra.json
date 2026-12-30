@@ -1,0 +1,145 @@
+{
+ "dura": 1.3716,
+ "antes": 2.6,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 18000",
+  "setblock 291 3 -563 light[level=11] keep",
+  "setblock 300 3 -563 light[level=11] keep",
+  "setblock 291 3 -571 light[level=11] keep",
+  "setblock 300 3 -571 light[level=11] keep",
+  "setblock 295 5 -567 light[level=12] keep"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    288.2,
+    5.4,
+    -559.6
+   ],
+   "mira": [
+    295.5,
+    1.6,
+    -568
+   ],
+   "fov": 78
+  },
+  {
+   "t": 1.3716,
+   "p": [
+    290.6,
+    3.4,
+    -561.6
+   ],
+   "mira": [
+    295.5,
+    1.7,
+    -568
+   ],
+   "fov": 72
+  }
+ ],
+ "pulso": 0.5,
+ "golpes": [
+  [
+   0,
+   1.2
+  ],
+  [
+   0.5357915,
+   1.0
+  ]
+ ],
+ "paciencia": 9000,
+ "actores": [
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    295,
+    1.2,
+    -566
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -2.2,
+     "pelea": "#z1"
+    },
+    {
+     "t": -0.3,
+     "pelea": "#z2"
+    },
+    {
+     "t": 0.6,
+     "pelea": "#z3"
+    }
+   ],
+   "equipo": {
+    "mano": "netherite_sword[enchantment_glint_override=true]",
+    "otra": "torch",
+    "peto": "netherite_chestplate"
+   }
+  },
+  {
+   "nombre": "Calvorota",
+   "p": [
+    297.5,
+    1.2,
+    -564.5
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -2.2,
+     "pelea": "#z4"
+    },
+    {
+     "t": 0.2,
+     "pelea": "#z5"
+    }
+   ],
+   "equipo": {
+    "mano": "diamond_sword[enchantment_glint_override=true]",
+    "otra": "shield",
+    "peto": "iron_chestplate"
+   }
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -2.5,
+   "cmd": "summon zombie 295 1.2 -570 {Tags:[\"rodaje\",\"z1\"],PersistenceRequired:1b,Health:6f}"
+  },
+  {
+   "t": -2.5,
+   "cmd": "summon husk 297 1.2 -571 {Tags:[\"rodaje\",\"z2\"],PersistenceRequired:1b,Health:6f}"
+  },
+  {
+   "t": -2.5,
+   "cmd": "summon zombie 293 1.2 -571 {Tags:[\"rodaje\",\"z3\"],PersistenceRequired:1b,Health:20f}"
+  },
+  {
+   "t": -2.5,
+   "cmd": "summon skeleton 299 1.2 -569 {Tags:[\"rodaje\",\"z4\"],PersistenceRequired:1b,Health:8f}"
+  },
+  {
+   "t": -2.5,
+   "cmd": "summon zombie 300 1.2 -567 {Tags:[\"rodaje\",\"z5\"],PersistenceRequired:1b,Health:20f}"
+  }
+ ]
+}

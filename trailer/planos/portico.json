@@ -1,0 +1,148 @@
+{
+ "dura": 2.1753,
+ "antes": 1,
+ "sombreador": "P",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 1500",
+  "parcela admin asignar 37 DonCalvo"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    31,
+    77.4,
+    -135.6
+   ],
+   "r": [
+    180,
+    -3,
+    0
+   ],
+   "fov": 58
+  },
+  {
+   "t": 2.1753,
+   "p": [
+    31,
+    77.6,
+    -138.0
+   ],
+   "r": [
+    180,
+    -4,
+    0
+   ],
+   "fov": 56
+  }
+ ],
+ "golpes": [
+  [
+   0.0,
+   0.35
+  ],
+  [
+   0.26789575,
+   0.35
+  ],
+  [
+   0.5357915,
+   0.35
+  ],
+  [
+   0.80368725,
+   0.35
+  ],
+  [
+   1.071583,
+   0.35
+  ],
+  [
+   1.33947875,
+   0.35
+  ],
+  [
+   1.6073745,
+   0.35
+  ]
+ ],
+ "sucesos": [
+  {
+   "t": -0.9,
+   "de": "DonCalvo",
+   "entrada": "arco"
+  },
+  {
+   "t": -0.05,
+   "de": "DonCalvo",
+   "entrada": "arco"
+  },
+  {
+   "t": 0.218,
+   "de": "DonCalvo",
+   "entrada": "jardin"
+  },
+  {
+   "t": 0.486,
+   "de": "DonCalvo",
+   "entrada": "cristal"
+  },
+  {
+   "t": 0.754,
+   "de": "DonCalvo",
+   "entrada": "oriental"
+  },
+  {
+   "t": 1.022,
+   "de": "DonCalvo",
+   "entrada": "piedra"
+  },
+  {
+   "t": 1.289,
+   "de": "DonCalvo",
+   "entrada": "neon"
+  },
+  {
+   "t": 1.557,
+   "de": "DonCalvo",
+   "entrada": "dorada"
+  }
+ ],
+ "casas": [
+  {
+   "esquina": [
+    24,
+    75,
+    -158
+   ],
+   "casa": "castillo_calvo",
+   "t": 99,
+   "dura": 1
+  }
+ ],
+ "actores": [
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    31,
+    300,
+    -140
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": []
+  }
+ ]
+}

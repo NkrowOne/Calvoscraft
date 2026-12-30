@@ -1,0 +1,837 @@
+{
+ "dura": 1.9074,
+ "antes": 1,
+ "sombreador": "P",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 1300"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    0,
+    104,
+    -50
+   ],
+   "r": [
+    180,
+    -3,
+    0
+   ],
+   "fov": 98
+  },
+  {
+   "t": 0.3,
+   "p": [
+    0,
+    96,
+    -22
+   ],
+   "r": [
+    180,
+    -3,
+    0
+   ],
+   "fov": 92
+  },
+  {
+   "t": 0.75,
+   "p": [
+    0,
+    80,
+    17
+   ],
+   "r": [
+    180,
+    -3,
+    0
+   ],
+   "fov": 82
+  },
+  {
+   "t": 1.1,
+   "p": [
+    0,
+    76.9,
+    22.6
+   ],
+   "r": [
+    180,
+    -6,
+    0
+   ],
+   "fov": 74
+  },
+  {
+   "t": 1.9074,
+   "p": [
+    0,
+    76.5,
+    23.8
+   ],
+   "r": [
+    180,
+    -8,
+    0
+   ],
+   "fov": 70
+  }
+ ],
+ "pulso": 0.1,
+ "actores": [
+  {
+   "nombre": "Calvorota",
+   "p": [
+    -3.708,
+    75.2,
+    12.528
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.1,
+     "salta": true
+    },
+    {
+     "t": 0.436,
+     "salta": true
+    },
+    {
+     "t": 0.972,
+     "salta": true
+    },
+    {
+     "t": 1.507,
+     "salta": true
+    },
+    {
+     "t": -0.4,
+     "gesto": true
+    },
+    {
+     "t": -0.13,
+     "gesto": true
+    },
+    {
+     "t": 0.14,
+     "gesto": true
+    },
+    {
+     "t": 0.41,
+     "gesto": true
+    },
+    {
+     "t": 0.68,
+     "gesto": true
+    },
+    {
+     "t": 0.95,
+     "gesto": true
+    },
+    {
+     "t": 1.22,
+     "gesto": true
+    },
+    {
+     "t": 1.49,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "Alopecia",
+   "p": [
+    -2.163,
+    75.2,
+    10.9
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.07,
+     "salta": true
+    },
+    {
+     "t": 0.466,
+     "salta": true
+    },
+    {
+     "t": 1.002,
+     "salta": true
+    },
+    {
+     "t": 1.537,
+     "salta": true
+    },
+    {
+     "t": -0.35,
+     "gesto": true
+    },
+    {
+     "t": -0.08,
+     "gesto": true
+    },
+    {
+     "t": 0.19,
+     "gesto": true
+    },
+    {
+     "t": 0.46,
+     "gesto": true
+    },
+    {
+     "t": 0.73,
+     "gesto": true
+    },
+    {
+     "t": 1.0,
+     "gesto": true
+    },
+    {
+     "t": 1.27,
+     "gesto": true
+    },
+    {
+     "t": 1.54,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    0.0,
+    75.2,
+    10.3
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.04,
+     "salta": true
+    },
+    {
+     "t": 0.496,
+     "salta": true
+    },
+    {
+     "t": 1.032,
+     "salta": true
+    },
+    {
+     "t": 1.567,
+     "salta": true
+    },
+    {
+     "t": -0.3,
+     "gesto": true
+    },
+    {
+     "t": -0.03,
+     "gesto": true
+    },
+    {
+     "t": 0.24,
+     "gesto": true
+    },
+    {
+     "t": 0.51,
+     "gesto": true
+    },
+    {
+     "t": 0.78,
+     "gesto": true
+    },
+    {
+     "t": 1.05,
+     "gesto": true
+    },
+    {
+     "t": 1.32,
+     "gesto": true
+    },
+    {
+     "t": 1.59,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "ReyCalvo",
+   "p": [
+    2.163,
+    75.2,
+    10.9
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.1,
+     "salta": true
+    },
+    {
+     "t": 0.436,
+     "salta": true
+    },
+    {
+     "t": 0.972,
+     "salta": true
+    },
+    {
+     "t": 1.507,
+     "salta": true
+    },
+    {
+     "t": -0.25,
+     "gesto": true
+    },
+    {
+     "t": 0.02,
+     "gesto": true
+    },
+    {
+     "t": 0.29,
+     "gesto": true
+    },
+    {
+     "t": 0.56,
+     "gesto": true
+    },
+    {
+     "t": 0.83,
+     "gesto": true
+    },
+    {
+     "t": 1.1,
+     "gesto": true
+    },
+    {
+     "t": 1.37,
+     "gesto": true
+    },
+    {
+     "t": 1.64,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "BolaDeBillar",
+   "p": [
+    3.708,
+    75.2,
+    12.528
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.07,
+     "salta": true
+    },
+    {
+     "t": 0.466,
+     "salta": true
+    },
+    {
+     "t": 1.002,
+     "salta": true
+    },
+    {
+     "t": 1.537,
+     "salta": true
+    },
+    {
+     "t": -0.2,
+     "gesto": true
+    },
+    {
+     "t": 0.07,
+     "gesto": true
+    },
+    {
+     "t": 0.34,
+     "gesto": true
+    },
+    {
+     "t": 0.61,
+     "gesto": true
+    },
+    {
+     "t": 0.88,
+     "gesto": true
+    },
+    {
+     "t": 1.15,
+     "gesto": true
+    },
+    {
+     "t": 1.42,
+     "gesto": true
+    },
+    {
+     "t": 1.69,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "SinPelo",
+   "p": [
+    -5.847,
+    75.2,
+    11.897
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.04,
+     "salta": true
+    },
+    {
+     "t": 0.496,
+     "salta": true
+    },
+    {
+     "t": 1.032,
+     "salta": true
+    },
+    {
+     "t": 1.567,
+     "salta": true
+    },
+    {
+     "t": -0.4,
+     "gesto": true
+    },
+    {
+     "t": -0.13,
+     "gesto": true
+    },
+    {
+     "t": 0.14,
+     "gesto": true
+    },
+    {
+     "t": 0.41,
+     "gesto": true
+    },
+    {
+     "t": 0.68,
+     "gesto": true
+    },
+    {
+     "t": 0.95,
+     "gesto": true
+    },
+    {
+     "t": 1.22,
+     "gesto": true
+    },
+    {
+     "t": 1.49,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "Alopecio",
+   "p": [
+    -4.446,
+    75.2,
+    9.896
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.1,
+     "salta": true
+    },
+    {
+     "t": 0.436,
+     "salta": true
+    },
+    {
+     "t": 0.972,
+     "salta": true
+    },
+    {
+     "t": 1.507,
+     "salta": true
+    },
+    {
+     "t": -0.35,
+     "gesto": true
+    },
+    {
+     "t": -0.08,
+     "gesto": true
+    },
+    {
+     "t": 0.19,
+     "gesto": true
+    },
+    {
+     "t": 0.46,
+     "gesto": true
+    },
+    {
+     "t": 0.73,
+     "gesto": true
+    },
+    {
+     "t": 1.0,
+     "gesto": true
+    },
+    {
+     "t": 1.27,
+     "gesto": true
+    },
+    {
+     "t": 1.54,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "CalvaBrillante",
+   "p": [
+    -2.397,
+    75.2,
+    8.566
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.07,
+     "salta": true
+    },
+    {
+     "t": 0.466,
+     "salta": true
+    },
+    {
+     "t": 1.002,
+     "salta": true
+    },
+    {
+     "t": 1.537,
+     "salta": true
+    },
+    {
+     "t": -0.3,
+     "gesto": true
+    },
+    {
+     "t": -0.03,
+     "gesto": true
+    },
+    {
+     "t": 0.24,
+     "gesto": true
+    },
+    {
+     "t": 0.51,
+     "gesto": true
+    },
+    {
+     "t": 0.78,
+     "gesto": true
+    },
+    {
+     "t": 1.05,
+     "gesto": true
+    },
+    {
+     "t": 1.32,
+     "gesto": true
+    },
+    {
+     "t": 1.59,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "PeluquinLoco",
+   "p": [
+    0.0,
+    75.2,
+    8.1
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.04,
+     "salta": true
+    },
+    {
+     "t": 0.496,
+     "salta": true
+    },
+    {
+     "t": 1.032,
+     "salta": true
+    },
+    {
+     "t": 1.567,
+     "salta": true
+    },
+    {
+     "t": -0.25,
+     "gesto": true
+    },
+    {
+     "t": 0.02,
+     "gesto": true
+    },
+    {
+     "t": 0.29,
+     "gesto": true
+    },
+    {
+     "t": 0.56,
+     "gesto": true
+    },
+    {
+     "t": 0.83,
+     "gesto": true
+    },
+    {
+     "t": 1.1,
+     "gesto": true
+    },
+    {
+     "t": 1.37,
+     "gesto": true
+    },
+    {
+     "t": 1.64,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "Coronilla",
+   "p": [
+    2.397,
+    75.2,
+    8.566
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.1,
+     "salta": true
+    },
+    {
+     "t": 0.436,
+     "salta": true
+    },
+    {
+     "t": 0.972,
+     "salta": true
+    },
+    {
+     "t": 1.507,
+     "salta": true
+    },
+    {
+     "t": -0.2,
+     "gesto": true
+    },
+    {
+     "t": 0.07,
+     "gesto": true
+    },
+    {
+     "t": 0.34,
+     "gesto": true
+    },
+    {
+     "t": 0.61,
+     "gesto": true
+    },
+    {
+     "t": 0.88,
+     "gesto": true
+    },
+    {
+     "t": 1.15,
+     "gesto": true
+    },
+    {
+     "t": 1.42,
+     "gesto": true
+    },
+    {
+     "t": 1.69,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "Calvinator",
+   "p": [
+    4.446,
+    75.2,
+    9.896
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.07,
+     "salta": true
+    },
+    {
+     "t": 0.466,
+     "salta": true
+    },
+    {
+     "t": 1.002,
+     "salta": true
+    },
+    {
+     "t": 1.537,
+     "salta": true
+    },
+    {
+     "t": -0.4,
+     "gesto": true
+    },
+    {
+     "t": -0.13,
+     "gesto": true
+    },
+    {
+     "t": 0.14,
+     "gesto": true
+    },
+    {
+     "t": 0.41,
+     "gesto": true
+    },
+    {
+     "t": 0.68,
+     "gesto": true
+    },
+    {
+     "t": 0.95,
+     "gesto": true
+    },
+    {
+     "t": 1.22,
+     "gesto": true
+    },
+    {
+     "t": 1.49,
+     "gesto": true
+    }
+   ]
+  },
+  {
+   "nombre": "Reluciente",
+   "p": [
+    5.847,
+    75.2,
+    11.897
+   ],
+   "yaw": 0,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.04,
+     "salta": true
+    },
+    {
+     "t": 0.496,
+     "salta": true
+    },
+    {
+     "t": 1.032,
+     "salta": true
+    },
+    {
+     "t": 1.567,
+     "salta": true
+    },
+    {
+     "t": -0.35,
+     "gesto": true
+    },
+    {
+     "t": -0.08,
+     "gesto": true
+    },
+    {
+     "t": 0.19,
+     "gesto": true
+    },
+    {
+     "t": 0.46,
+     "gesto": true
+    },
+    {
+     "t": 0.73,
+     "gesto": true
+    },
+    {
+     "t": 1.0,
+     "gesto": true
+    },
+    {
+     "t": 1.27,
+     "gesto": true
+    },
+    {
+     "t": 1.54,
+     "gesto": true
+    }
+   ]
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -0.114,
+   "cmd": "summon firework_rocket -36 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16766720,16777215],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+  },
+  {
+   "t": -0.114,
+   "cmd": "summon firework_rocket 36 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;4886745,16777215],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+  },
+  {
+   "t": 0.422,
+   "cmd": "summon firework_rocket 0 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16766720,16738740],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+  },
+  {
+   "t": 0.689,
+   "cmd": "summon firework_rocket -58 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16777215,4886745],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+  },
+  {
+   "t": 0.689,
+   "cmd": "summon firework_rocket 58 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16766720],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "dura": 1.3716,
+ "antes": 1,
+ "sombreador": "P",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 1400",
+  "summon mannequin -6.47 75.0 14.54 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[-42.9f,0f],profile:{texture:\"calvoscraft:entity/vecino_paco\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/paco\"}},mainhand:{id:\"minecraft:sponge\",count:1}}}",
+  "summon mannequin -6.36 75.5 12.85 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[-36.3f,0f],profile:{texture:\"calvoscraft:entity/vecino_maruja\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/maruja\"}},mainhand:{id:\"minecraft:shears\",count:1}}}",
+  "summon mannequin -4.71 75.0 13.25 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[-29.7f,0f],profile:{texture:\"calvoscraft:entity/vecino_anselmo\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/anselmo\"}},mainhand:{id:\"minecraft:stick\",count:1}}}",
+  "summon mannequin -4.21 75.5 11.63 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[-23.1f,0f],profile:{texture:\"calvoscraft:entity/vecino_chema\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/chema\"}},mainhand:{id:\"minecraft:writable_book\",count:1}}}",
+  "summon mannequin -2.70 75.0 12.39 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[-16.5f,0f],profile:{texture:\"calvoscraft:entity/vecino_lucia\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/lucia\"}},mainhand:{id:\"minecraft:spyglass\",count:1}}}",
+  "summon mannequin -1.85 75.5 10.92 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[-9.9f,0f],profile:{texture:\"calvoscraft:entity/vecino_tono\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/tono\"}},mainhand:{id:\"minecraft:honey_bottle\",count:1}}}",
+  "summon mannequin -0.55 75.0 12.02 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[-3.3f,0f],profile:{texture:\"calvoscraft:entity/vecino_remedios\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/remedios\"}},mainhand:{id:\"minecraft:poppy\",count:1}}}",
+  "summon mannequin 0.62 75.5 10.78 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[3.3f,0f],profile:{texture:\"calvoscraft:entity/vecino_iker\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/iker\"}},mainhand:{id:\"minecraft:iron_ingot\",count:1}}}",
+  "summon mannequin 1.63 75.0 12.14 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[9.9f,0f],profile:{texture:\"calvoscraft:entity/vecino_berto\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/berto\"}},mainhand:{id:\"minecraft:recovery_compass\",count:1}}}",
+  "summon mannequin 3.05 75.5 11.21 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[16.5f,0f],profile:{texture:\"calvoscraft:entity/vecino_nuria\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/nuria\"}},mainhand:{id:\"minecraft:copper_ingot\",count:1}}}",
+  "summon mannequin 3.73 75.0 12.76 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[23.1f,0f],profile:{texture:\"calvoscraft:entity/vecino_fermin\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/fermin\"}},mainhand:{id:\"minecraft:fishing_rod\",count:1}}}",
+  "summon mannequin 5.32 75.5 12.18 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[29.7f,0f],profile:{texture:\"calvoscraft:entity/vecino_candela\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/candela\"}},mainhand:{id:\"minecraft:bread\",count:1}}}",
+  "summon mannequin 5.62 75.0 13.84 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[36.3f,0f],profile:{texture:\"calvoscraft:entity/vecino_gus\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/gus\"}},mainhand:{id:\"minecraft:goat_horn\",count:1}}}",
+  "summon mannequin 7.31 75.5 13.64 {immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:[\"rodaje\"],Rotation:[42.9f,0f],profile:{texture:\"calvoscraft:entity/vecino_pura\",model:\"wide\"},equipment:{head:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"calvoscraft:vecinos/pura\"}},mainhand:{id:\"minecraft:string\",count:1}}}"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    3.4,
+    76.0,
+    20.6
+   ],
+   "mira": [
+    -0.4,
+    76.9,
+    11
+   ],
+   "fov": 80
+  },
+  {
+   "t": 1.3716,
+   "p": [
+    -1.6,
+    76.3,
+    18.9
+   ],
+   "mira": [
+    0.1,
+    76.9,
+    11
+   ],
+   "fov": 74
+  }
+ ],
+ "pulso": 0.1
+}
