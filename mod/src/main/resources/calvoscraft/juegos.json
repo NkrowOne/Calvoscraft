@@ -1,0 +1,44 @@
+{
+ "calva": {
+  "esquina": [
+   -32,
+   0,
+   -32
+  ],
+  "version": "4557086ab099",
+  "suelo": 43,
+  "salida": 11,
+  "grada": 46,
+  "radio_grada": 29.5
+ },
+ "menu": {
+  "esquina": [
+   -32,
+   6,
+   -32
+  ],
+  "version": "87971841b86f",
+  "suelo": 52,
+  "salida": 12,
+  "grada": 47,
+  "radio_grada": 29.5,
+  "pisos": [
+   52,
+   42,
+   32
+  ],
+  "plato": 15.5
+ },
+ "sarten": {
+  "esquina": [
+   -32,
+   11,
+   -32
+  ],
+  "version": "989fd263eb34",
+  "suelo": 30,
+  "salida": 12.5,
+  "grada": 36,
+  "radio_grada": 29.5
+ }
+}

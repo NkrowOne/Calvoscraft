@@ -162,6 +162,15 @@
       "chars": [
         "\ue067"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_maquina.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue068"
+      ]
     }
   ]
 }

@@ -157,6 +157,7 @@ public final class Ventanas {
 				boton("&eMis monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
 				boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 150, orden("/perfil")),
 				boton("&6Mis vecinos", "&7/misiones · Historias y misión en marcha", 150, orden("/misiones")),
+				boton("&6&lJuegos del Calvo", "&7/juegos · Partidas cortas contra los demás", 150, orden("/juegos")),
 				boton("&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),
 				boton("&eVolver a casa", "&7/casa · Vuelve al lugar guardado", 150, orden("/casa")),
 				boton("&bIr con alguien", "&7/ir · Reúnete con otro jugador", 150, orden("/ir")),

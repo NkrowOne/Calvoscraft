@@ -193,6 +193,7 @@ public final class Comandos {
 						)
 				)
 		);
+		Juegos.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}

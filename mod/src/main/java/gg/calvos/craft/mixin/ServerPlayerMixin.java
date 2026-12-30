@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Avisos;
 import gg.calvos.craft.juego.Chat;
+import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Obra;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
@@ -28,14 +29,14 @@ abstract class ServerPlayerMixin {
 		method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true
 	)
 	private void calvoscraft$sinSoltar(ItemStack objeto, boolean aMano, Prediction prediccion, CallbackInfoReturnable<ItemEntity> cir) {
-		if (Obra.activa((ServerPlayer) (Object) this)) {
+		if (Obra.activa((ServerPlayer) (Object) this) || Juegos.juega((ServerPlayer) (Object) this)) {
 			cir.setReturnValue(null);
 		}
 	}
 
 	@Inject(method = "awardStat(Lnet/minecraft/stats/Stat;I)V", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinContar(Stat<?> cual, int cuanto, CallbackInfo ci) {
-		if (Obra.noCuenta((ServerPlayer) (Object) this) && !Obra.cuenta(cual)) {
+		if ((Obra.noCuenta((ServerPlayer) (Object) this) || Juegos.juega((ServerPlayer) (Object) this)) && !Obra.cuenta(cual)) {
 			ci.cancel();
 		}
 	}
@@ -45,6 +46,7 @@ abstract class ServerPlayerMixin {
 		// El juego sigue creyendo que pisa el bloque de antes, y lo busca en el mundo nuevo: sin generar, todos esperaban por él.
 		((ServerPlayer) (Object) this).mainSupportingBlockPos = Optional.empty();
 		Obra.revisar((ServerPlayer) (Object) this);
+		Juegos.revisar((ServerPlayer) (Object) this);
 	}
 
 	/** Lo que sale encima de la barra de objetos, con la letra a su tamaño; lo demás va al chat, con su letra y sus colores. */

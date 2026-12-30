@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Ordenes;
@@ -44,7 +45,9 @@ abstract class CommandsMixin {
 			return;
 		}
 		raiz = Nombres.original(raiz, parte);
-		if (Combate.prohibido(j, raiz)) {
+		if (Juegos.impide(j, raiz)) {
+			ci.cancel();
+		} else if (Combate.prohibido(j, raiz)) {
 			j.sendSystemMessage(Texto.aviso("&cEstás en combate: no puedes usar comandos."));
 			ci.cancel();
 		} else if ((raiz.equals("enderchest") || raiz.equals("ec")) && Obra.activa(j)) {

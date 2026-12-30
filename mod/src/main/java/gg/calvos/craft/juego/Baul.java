@@ -223,7 +223,7 @@ public final class Baul extends SimpleContainer {
 
 	/** Un premio: a la mano o, si está construyendo, al baúl, porque lo que lleva encima en creativo se borra al salir. */
 	static void entregar(ServerPlayer j, ItemStack premio) {
-		if (Obra.activa(j)) {
+		if (Obra.activa(j) || Juegos.juega(j)) {
 			recibir(j, List.of(premio));
 			PREMIADOS.add(j.getUUID());
 		} else {
