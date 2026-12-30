@@ -43,7 +43,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos",
+			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contrasena", "vincular", "sentarse", "recetas", "audioplayer"
 		}) {
@@ -66,6 +66,8 @@ public final class Ordenes {
 		costumbre("creativo", "creative", "gmc", "construccion");
 		costumbre("baul", "cofre", "almacen", "ec", "enderchest");
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
+		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
+		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "comida", "pociones");
 		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
 		costumbre("pagar", "enviar", "pay");
 		costumbre("misiones", "mision", "vecinos", "quest", "quests");
@@ -105,7 +107,7 @@ public final class Ordenes {
 	private Ordenes() {
 	}
 
-	private static boolean admin(CommandSourceStack quien) {
+	static boolean admin(CommandSourceStack quien) {
 		return quien.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
 

@@ -34,7 +34,7 @@ def extender(m, v=0):
 
 SUELO, H, loma = extender(SUELO, 72), extender(H, 72.0), extender(loma)
 mojado, ocupado, despejo, agua, rejilla, camino, en_puentes = (extender(m, False) for m in (mojado, ocupado, despejo, agua, rejilla, camino, en_puentes))
-zrio = 5.5 * np.sin(XC / 34) * suave(np.abs(XC), 52, 90)
+zrio = 5.5 * np.sin(XC / 34) * suave(np.abs(XC), 78, 112)
 onda = ruido(XC, ZC, 62, 5, 3)
 nuevo = Z <= VIEJO_N
 
