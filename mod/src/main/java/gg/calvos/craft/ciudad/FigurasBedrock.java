@@ -108,7 +108,11 @@ public final class FigurasBedrock {
 
 	/** Para todos. */
 	private static void valor(ServerLevel nivel, UUID id, String propiedad, float valor) {
-		Float antes = FIGURAS.get(id).valores.put(propiedad, valor);
+		Figura f = FIGURAS.get(id);
+		if (f == null) {
+			return; // Se ha descargado su zona: quien la usa la vuelve a crear en un segundo.
+		}
+		Float antes = f.valores.put(propiedad, valor);
 		if (antes != null && antes != valor) {
 			for (ServerPlayer j : nivel.players()) {
 				if (Adorno.esBedrock(j)) {
@@ -121,6 +125,9 @@ public final class FigurasBedrock {
 	/** Solo para ese jugador. */
 	private static void valor(ServerPlayer j, UUID id, String propiedad, float valor) {
 		Figura f = FIGURAS.get(id);
+		if (f == null) {
+			return;
+		}
 		Float antes = f.propios.computeIfAbsent(j.getUUID(), k -> new ConcurrentHashMap<>()).put(propiedad, valor);
 		if ((antes == null ? f.valores.getOrDefault(propiedad, 0F) : antes) != valor) {
 			avisar(j, id, propiedad, valor);

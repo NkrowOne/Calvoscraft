@@ -137,7 +137,7 @@ public final class Seguimiento {
 			default -> null;
 		};
 		int hechos = Integer.bitCount(guia) - 1;
-		return new Meta("guia" + cual, "&bPrimeros pasos " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, false);
+		return new Meta("guia" + cual, "&bPaso " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, false);
 	}
 
 	// --- Qué toca ----------------------------------------------------------------------------------------

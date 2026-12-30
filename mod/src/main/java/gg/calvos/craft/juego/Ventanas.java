@@ -41,6 +41,7 @@ public final class Ventanas {
 	static final Identifier SALIR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "salir");
 	static final Identifier AMIGO = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "amigo");
 	static final Identifier BAUL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul");
+	static final Identifier CLAVE = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "clave");
 	static final Identifier IVY = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "ivy");
 	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
 	private static final int CERCANOS = 6;
@@ -137,7 +138,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
-			cuerpo("&fTu parcela es &agratuita&f y en ella construyes en &amodo creativo&f. Fuera de la muralla &chay PvP&f.\n&f¿Dudas? Pregunta a &dIvy&f: &e/ivy &fy tu pregunta."), List.of(),
+			cuerpo("&fEmpieza por tu parcela: es &agratuita&f."), List.of(),
 			botones, null, 1
 		);
 	}
@@ -155,8 +156,9 @@ public final class Ventanas {
 				boton("&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
 				boton("&eTus monedas", "&7/monedas · Baúl, entradas, títulos y obra", 150, orden("/monedas")),
 				boton("&6Mis vecinos", "&7/misiones · Historias y misión en marcha", 150, orden("/misiones")),
-				boton("&eGuardar casa", "&7/sethome · Guarda este lugar", 150, orden("/sethome casa")),
-				boton("&eVolver a casa", "&7/home · Vuelve al lugar guardado", 150, orden("/home casa")),
+				boton("&eGuardar casa", "&7/casa guardar · Guarda este lugar", 150, orden("/casa guardar")),
+				boton("&eVolver a casa", "&7/casa · Vuelve al lugar guardado", 150, orden("/casa")),
+				boton("&bIr con alguien", "&7/ir · Reúnete con otro jugador", 150, orden("/ir")),
 				boton("&fDiscord", "&7discord.gg/Calvos", 150, enlace(CalvosEnlaces.DISCORD)),
 				switch (Modpack.de(j)) {
 					case VIEJO -> boton("&aActualizar modpack", "&7Hay una versión nueva", 150, enlace(CalvosEnlaces.MODPACK));
@@ -170,7 +172,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&l¿Qué quieres hacer?", true, DialogAction.CLOSE,
-			List.of(texto(saldo(j) + "\n&f¿Dudas? Pregunta a &dIvy&f: &e/ivy &fy tu pregunta.\n&7Regalo diario, encargos y curación: &dIvy&7, en la plaza.")), List.of(), botones, boton("Cerrar", null, 100, null), 2
+			List.of(texto(saldo(j))), List.of(), botones, boton("Cerrar", null, 100, null), 2
 		);
 	}
 
@@ -209,14 +211,12 @@ public final class Ventanas {
 			return;
 		}
 		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("&aAñadir", null, 220, plantilla("parcela amigo añadir $(nombre)")));
+		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre)")));
 		List<String> tiene = Parcelas.amigos(j.getUUID());
-		CalvosCraft.servidor().getPlayerList().getPlayers().stream()
-			.filter(p -> p != j && Sesion.iniciada(p) && p.broadcastToPlayer(j) && !tiene.contains(p.getGameProfile().name()))
-			.sorted(Comparator.comparingDouble(p -> p.level() == j.level() ? p.distanceToSqr(j) : Double.MAX_VALUE)).limit(CERCANOS).map(p -> p.getGameProfile().name())
-			.forEach(p -> botones.add(boton("&aAñadir a &f" + p, "&7Está en línea. Podrá construir en tus parcelas", 220, orden("/parcela amigo añadir " + p))));
+		conectados(j).stream().filter(p -> !tiene.contains(p)).limit(CERCANOS)
+			.forEach(p -> botones.add(boton("&aAñadir a &f" + p, "&7Está en línea. Podrá construir en tus parcelas", 220, orden("/amigos añadir " + p))));
 		for (String a : tiene) {
-			botones.add(boton("&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/parcela amigo quitar " + a)));
+			botones.add(boton("&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a)));
 		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
@@ -234,6 +234,47 @@ public final class Ventanas {
 		);
 	}
 
+	/** Los jugadores conectados, los más cercanos primero, sin los administradores ocultos. */
+	private static List<String> conectados(ServerPlayer j) {
+		return CalvosCraft.servidor().getPlayerList().getPlayers().stream()
+			.filter(p -> p != j && Sesion.iniciada(p) && p.broadcastToPlayer(j))
+			.sorted(Comparator.comparingDouble(p -> p.level() == j.level() ? p.distanceToSqr(j) : Double.MAX_VALUE)).map(p -> p.getGameProfile().name()).toList();
+	}
+
+	/** Para viajar con otro jugador sin recordar cómo se escribe. */
+	static void reunirse(ServerPlayer j) {
+		List<ActionButton> botones = new ArrayList<>();
+		for (String p : conectados(j).stream().limit(CERCANOS).toList()) {
+			botones.add(boton("&aIr con &f" + p, "&7/ir " + p, 150, orden("/ir " + p)));
+			botones.add(boton("&bTraer a &f" + p, "&7/traer " + p, 150, orden("/traer " + p)));
+		}
+		boolean solo = botones.isEmpty();
+		if (solo) {
+			botones.add(boton("Cerrar", null, 120, null));
+		}
+		abrir(
+			j, "&lIr con alguien", true, DialogAction.CLOSE,
+			List.of(texto(solo ? "&fNo hay nadie más en línea en este momento." : "&fLa otra persona recibe la petición y debe aceptarla.")), List.of(), botones,
+			solo ? null : boton("Cerrar", null, 100, null), solo ? 1 : 2
+		);
+	}
+
+	static void skin(ServerPlayer j) {
+		abrir(
+			j, "&lSkin", true, DialogAction.CLOSE, List.of(texto("&fEscribe el nombre de una cuenta oficial de Minecraft\n&fy usarás su skin.")), List.of(campo("nombre", "Nombre de la cuenta", 16)),
+			List.of(boton("&a&lUsar esta skin", "&7También con &e/skin &7y el nombre", 220, plantilla("skin $(nombre)")), boton("&eRecuperar la original", "&7/skin quitar", 220, orden("/skin quitar"))),
+			boton("Cerrar", null, 100, null), 1
+		);
+	}
+
+	static void contrasena(ServerPlayer j, String error) {
+		abrir(
+			j, "&lCambiar la contraseña", true, DialogAction.CLOSE, List.of(texto(error != null ? "&c" + error : "&fNo se la digas a nadie.")),
+			List.of(campo("actual", "Contraseña actual"), campo("nueva", "Contraseña nueva"), campo("otra", "Repite la contraseña nueva")),
+			List.of(boton("&a&lCambiar", null, 220, propia(CLAVE))), boton("Cancelar", null, 100, null), 1
+		);
+	}
+
 	private static String saldo(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		return "&fTienes &e&l" + Texto.numero(c.monedas) + " monedas" + (c.fichas > 0 ? " &fy &d&l" + c.fichas + (c.fichas == 1 ? " tirada gratis" : " tiradas gratis") : "");
@@ -248,7 +289,7 @@ public final class Ventanas {
 		Plano.Tamano falta = Parcelas.siguiente(j.getUUID());
 		List<ActionButton> botones = new ArrayList<>();
 		for (Plano.Parcela p : Parcelas.de(j.getUUID())) {
-			botones.add(boton("&aIr a la " + p.tamano().nombre + " &7· " + p.lado() + "×" + p.lado(), "&7Parcela " + p.id(), 230, orden("/parcela ir " + p.id())));
+			botones.add(boton("&aIr a la " + p.tamano().nombre + " &7· " + p.lado() + "×" + p.lado(), "&7Parcela " + p.id(), 230, orden("/parcela visitar " + p.id())));
 		}
 		String nota = "&fYa tienes las tres parcelas.";
 		if (falta != null) {
@@ -277,7 +318,7 @@ public final class Ventanas {
 		List<ActionButton> botones = new ArrayList<>();
 		Plano.PARCELAS.stream().filter(p -> p.tamano() == t && Parcelas.libre(p)).sorted(Comparator.comparingDouble(p -> p.umbral().distSqr(Plano.SPAWN))).limit(12).forEach(p -> {
 			int pasos = (int) Math.sqrt(p.umbral().distSqr(Plano.SPAWN));
-			botones.add(boton("&fNº " + p.id() + " &7· a " + pasos + " m", "&7Visitar esta parcela", 110, orden("/parcela ver " + p.id())));
+			botones.add(boton("&fNº " + p.id() + " &7· a " + pasos + " m", "&7Visitar esta parcela", 110, orden("/parcela visitar " + p.id())));
 		});
 		abrir(
 			j, "&lElegir parcela " + t.nombre, true, DialogAction.CLOSE,
@@ -286,7 +327,7 @@ public final class Ventanas {
 		);
 	}
 
-	/** Lo que sale al hacer clic en la placa de una parcela, o en su baúl si no puede construir en ella. */
+	/** Lo que se gestiona en la entrada de una parcela, al hacer clic en su placa. También sale en su baúl si no puede construir en ella. */
 	static void parcela(ServerPlayer j, Plano.Parcela p) {
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
 		String que = "&fParcela &e" + p.tamano().nombre + "&f de " + p.lado() + "×" + p.lado() + ", con sótano.";
@@ -294,20 +335,16 @@ public final class Ventanas {
 		if (t == null) {
 			String pega = Parcelas.pega(j.getUUID(), p);
 			if (pega == null) {
-				botones.add(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e" + Texto.numero(p.tamano().precio) + " monedas"), null, 220, orden("/parcela quedarme " + p.id())));
+				botones.add(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e" + Texto.numero(p.tamano().precio) + " monedas"), null, 220, orden("/parcela reclamar " + p.id())));
 			}
 			que += "\n" + (pega != null ? pega : p.tamano().precio == 0 ? "&aEs gratuita." : saldo(j));
 		} else if (t.dueno.equals(j.getUUID())) {
-			que += "\n&fDentro construyes en &amodo creativo&f.";
-			botones.add(creativo(j));
-			botones.add(boton("&bAmigos", "&7Quién puede construir contigo", 220, propia(AMIGO)));
-			botones.add(boton("&cDejar esta parcela", "&7Se elimina todo su contenido", 220, orden("/parcela dejar " + p.id())));
+			int amigos = Parcelas.amigos(j.getUUID()).size();
+			botones.add(boton("&b&lAmigos" + (amigos == 0 ? "" : " &7· " + amigos), "&7Elige quién puede construir contigo", 220, propia(AMIGO)));
+			botones.add(boton("&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
+			botones.add(boton("&cDejar esta parcela", "&7Se elimina todo su contenido. Pide confirmación", 220, orden("/parcela dejar " + p.id())));
 		} else {
-			boolean amigo = Parcelas.puede(p.id(), j.getUUID());
-			que += "\n&fEs de &6" + Parcelas.nombre(t.dueno) + (amigo ? "&f. Puedes construir aquí." : "&f.");
-			if (amigo) {
-				botones.add(creativo(j));
-			}
+			que += "\n&fEs de &6" + Parcelas.nombre(t.dueno) + (Parcelas.puede(p.id(), j.getUUID()) ? "&f. Para construir aquí, abre el baúl morado." : "&f.");
 		}
 		if (botones.isEmpty()) {
 			botones.add(boton("Cerrar", null, 120, null));
@@ -315,36 +352,6 @@ public final class Ventanas {
 		} else {
 			abrir(j, "&lParcela " + p.id(), true, DialogAction.CLOSE, List.of(texto(que)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
 		}
-	}
-
-	/** Al abrir el baúl morado de una parcela en la que se puede construir. En las demás, la ficha de la parcela. */
-	static void baulMorado(ServerPlayer j, Plano.Parcela p) {
-		Parcelas.Titulo t = Parcelas.titulo(p.id());
-		if (t == null || !Parcelas.puede(p.id(), j.getUUID())) {
-			parcela(j, p);
-			return;
-		}
-		BaulMorado.abrir(j.level(), p);
-		boolean crea = Obra.activa(j), suya = t.dueno.equals(j.getUUID());
-		List<ActionButton> botones = new ArrayList<>(List.of(creativo(j)));
-		if (suya) {
-			botones.add(boton("&bAmigos", "&7Elige quién puede construir contigo", 220, propia(AMIGO)));
-		}
-		botones.add(boton("&eAbrir mi baúl", crea ? "&7Sales del modo creativo y recuperas tu inventario" : "&7/baul · Tus objetos de supervivencia, a salvo", 220, propia(BAUL)));
-		botones.add(boton("&dPregunta a Ivy", "&7/ivy · Resuelve cualquier duda", 220, propia(IVY)));
-		abrir(
-			j, "&lBaúl morado", true, DialogAction.CLOSE,
-			List.of(texto(
-				(suya ? "" : "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f.\n")
-					+ (crea ? "&fTu inventario está guardado aquí.\n&fLo recuperas al salir del modo creativo." : "&fGuarda tu inventario mientras construyes\n&fy te lo devuelve al terminar.")
-			)),
-			List.of(), botones, boton("Cerrar", null, 100, null), 1
-		);
-	}
-
-	private static ActionButton creativo(ServerPlayer j) {
-		return Obra.activa(j) ? boton("&e&lSalir del modo creativo", "&7Recuperas tu inventario", 220, orden("/creativo"))
-			: boton("&a&lActivar modo creativo", "&7Tu inventario queda guardado en el baúl morado", 220, orden("/creativo"));
 	}
 
 	static void dejar(ServerPlayer j, Plano.Parcela p) {

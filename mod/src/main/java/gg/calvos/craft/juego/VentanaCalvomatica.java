@@ -13,6 +13,7 @@ import net.minecraft.server.dialog.CommonButtonData;
 import net.minecraft.server.dialog.CommonDialogData;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.MultiActionDialog;
+import net.minecraft.server.dialog.NoticeDialog;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.PlainMessage;
@@ -48,9 +49,8 @@ final class VentanaCalvomatica {
 			Formularios.ventana(j, Texto.de(titulo), true, cuerpo, List.of(), botones, salida);
 			return;
 		}
-		j.openDialog(Holder.direct(new MultiActionDialog(
-			new CommonDialogData(Texto.de(titulo), Optional.empty(), true, false, DialogAction.CLOSE, cuerpo, List.of()), botones, Optional.of(salida), columnas
-		)));
+		CommonDialogData datos = new CommonDialogData(Texto.de(titulo), Optional.empty(), true, false, DialogAction.CLOSE, cuerpo, List.of());
+		j.openDialog(Holder.direct(botones.isEmpty() ? new NoticeDialog(datos, salida) : new MultiActionDialog(datos, botones, Optional.of(salida), columnas)));
 	}
 
 	private static ActionButton volver() {
@@ -85,12 +85,14 @@ final class VentanaCalvomatica {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		Premios.Rareza[] r = Premios.Rareza.values();
 		String repetidas = Premios.AURAS.stream().map(Premios.Aura::rareza).distinct().sorted().map(q -> q.color + q.repetido).collect(Collectors.joining("&f, "));
+		int ultima = repetidas.lastIndexOf("&f, ");
+		repetidas = ultima < 0 ? repetidas : repetidas.substring(0, ultima) + "&f o " + repetidas.substring(ultima + 4);
 		mostrar(
 			j, "&6&l¿Cómo funciona?",
 			List.of(
 				lineas(con("item/gold_ingot", "&eMonedas: &fcada día con Ivy y en el mercado"), con("item/name_tag", "&eUna tirada: &f" + Calvomatica.PRECIO + " monedas o una tirada gratis")),
 				cuerpo(Texto.de(porcentaje(r[0]) + "    " + porcentaje(r[1]) + "\n" + porcentaje(r[2]) + "    " + porcentaje(r[3]))),
-				lineas(con("item/nether_star", "&6Ultrarraro &fgarantizado cada " + Calvomatica.SEGURO + " tiradas. Te quedan &6" + (Calvomatica.SEGURO - c.sinOro)), con("item/ender_pearl", "&eAura repetida: &fse cambia por " + repetidas + " &fmonedas")),
+				lineas(con("item/nether_star", "&6Ultrarraro &fgarantizado cada " + Calvomatica.SEGURO + " tiradas. Te quedan &6" + (Calvomatica.SEGURO - c.sinOro)), con("item/ender_pearl", "&eAura repetida: &fse cambia por " + repetidas + " &fmonedas, según su rareza")),
 				cuerpo(Texto.de("&7El premio se decide al pulsar. No se admite dinero real.\n&7Agáchate para omitir la animación."))
 			),
 			List.of(boton("&bPremios", "&7Lista completa de premios", 120, "/calvomatica premios")), volver(), 1
@@ -106,7 +108,7 @@ final class VentanaCalvomatica {
 				r.color + "&l" + r.nivel + " &7(" + r.nombre + ") &f" + r.peso + " % &7· " + cada + " % cada uno\n" + l.stream().map(p -> r.color + p.nombre()).collect(Collectors.joining("&8, "))
 			)));
 		}
-		mostrar(j, "&6&lPremios", cuerpo, List.of(boton("&e&l? &fCómo funciona", null, 120, "/calvomatica ayuda")), volver(), 1);
+		mostrar(j, "&6&lPremios", cuerpo, List.of(), volver(), 1); // Solo «Volver», que no se desplaza con la lista.
 	}
 
 	static void auras(ServerPlayer j) {

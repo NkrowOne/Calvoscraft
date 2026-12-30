@@ -141,6 +141,9 @@ public final class Salvaje {
 			int z = c.getMinBlockZ() + (i / 4) * 4 + 2;
 			BlockPos pies = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 			BlockState suelo = nivel.getBlockState(pies.below());
+			if (pies.getY() < nivel.getSeaLevel()) {
+				continue; // El fondo de un barranco o de una cueva abierta: allí se empieza a oscuras y sin salida.
+			}
 			if (suelo.getFluidState().isEmpty() && suelo.isFaceSturdy(nivel, pies.below(), net.minecraft.core.Direction.UP)
 				&& nivel.getBlockState(pies).getCollisionShape(nivel, pies).isEmpty() && nivel.getFluidState(pies).isEmpty()
 				&& nivel.getBlockState(pies.above()).getCollisionShape(nivel, pies.above()).isEmpty()) {
