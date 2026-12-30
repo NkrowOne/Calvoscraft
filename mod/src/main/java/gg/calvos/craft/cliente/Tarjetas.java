@@ -27,7 +27,7 @@ import net.minecraft.world.effect.MobEffectInstance;
  */
 final class Tarjetas {
 	private static final KeyMapping ACEPTAR = new KeyMapping("key.calvoscraft.aceptar", InputConstants.KEY_F6, CalvosCraftCliente.TECLAS);
-	private static final KeyMapping RECHAZAR = new KeyMapping("key.calvoscraft.rechazar", InputConstants.KEY_F7, CalvosCraftCliente.TECLAS);
+	private static final KeyMapping RECHAZAR = new KeyMapping("key.calvoscraft.rechazar", InputConstants.KEY_F8, CalvosCraftCliente.TECLAS);
 	private static final int ANCHO = 276, MARGEN = 10, CABECERA = 27, BOTON = 28, RESUMIDA = 36, HUECO = 6;
 	/** Las que se ven debajo de la primera. */
 	private static final int DEBAJO = 2;
