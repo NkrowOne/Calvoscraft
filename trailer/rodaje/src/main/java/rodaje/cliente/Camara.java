@@ -79,6 +79,7 @@ public final class Camara {
 	private final List<double[]> golpes = new ArrayList<>();
 	private final String sigue;
 	private final String apunta;
+	private final com.google.gson.JsonArray turnos; // [[t, "A,B", alto], …]: a qué se apunta desde cada momento.
 	private final double blando;
 	private final double alto;
 	private Vec3 centro, centroFoco;
@@ -118,7 +119,8 @@ public final class Camara {
 			}
 		}
 		sigue = o.has("sigue") ? o.get("sigue").getAsString() : null;
-		apunta = o.has("apunta") ? o.get("apunta").getAsString() : null;
+		turnos = o.has("apunta") && o.get("apunta").isJsonArray() ? o.getAsJsonArray("apunta") : null;
+		apunta = o.has("apunta") && turnos == null ? o.get("apunta").getAsString() : null;
 		blando = o.has("blando") ? o.get("blando").getAsDouble() : 6;
 		alto = o.has("alto") ? o.get("alto").getAsDouble() : 1.2;
 	}
@@ -168,6 +170,17 @@ public final class Camara {
 		if (apunta != null) {
 			centroFoco = acercar(centroFoco, medio(apunta, parcial), k);
 			m = centroFoco == null ? null : centroFoco.add(0, alto, 0);
+		}
+		if (turnos != null) {
+			JsonArray q = turnos.get(0).getAsJsonArray();
+			for (JsonElement e : turnos) {
+				if (e.getAsJsonArray().get(0).getAsDouble() <= t) {
+					q = e.getAsJsonArray();
+				}
+			}
+			Vec3 d = medio(q.get(1).getAsString(), parcial);
+			centroFoco = acercar(centroFoco, d == null ? null : d.add(0, q.get(2).getAsDouble(), 0), k);
+			m = centroFoco;
 		}
 		if (!foco.p.isEmpty()) {
 			double[] f = foco.en(t, false);

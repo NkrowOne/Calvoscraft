@@ -30,6 +30,7 @@ final class Jugador {
 	private double alto = 1.3, suave = 9;
 	private Double yaw, pitch;
 	private String pelea;
+	private Double frente; // Hacia dónde hay que quedarse mirando mientras se pelea.
 	private int lado, cambia, espera;
 	private final Random azar;
 	private double ultimo = Double.NaN;
@@ -136,6 +137,7 @@ final class Jugador {
 		if (o.has("pelea")) {
 			pelea = o.get("pelea").isJsonNull() || o.get("pelea").getAsString().isEmpty() ? null : o.get("pelea").getAsString();
 			apunta = pelea;
+			frente = o.has("frente") ? o.get("frente").getAsDouble() : null;
 			punto = null;
 			if (pelea == null) {
 				for (KeyMapping k : new KeyMapping[] {p.keyUp, p.keyDown, p.keyLeft, p.keyRight, p.keySprint, p.keyJump}) {
@@ -194,6 +196,10 @@ final class Jugador {
 		if (cambia-- <= 0) {
 			lado = azar.nextInt(3) - 1;
 			cambia = 8 + azar.nextInt(12);
+		}
+		if (frente != null) {
+			double falta = Mth.wrapDegrees(Math.toDegrees(Math.atan2(mc.player.getX() - e.getX(), e.getZ() - mc.player.getZ())) - frente);
+			lado = Math.abs(falta) > 14 ? (falta > 0 ? 1 : -1) : lado;
 		}
 		p.keyUp.setDown(d > 2.3);
 		p.keyDown.setDown(d < 1.6);

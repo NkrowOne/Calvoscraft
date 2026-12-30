@@ -148,6 +148,7 @@ public final class Estudio implements DedicatedServerModInitializer {
 				return enHilo(() -> {
 					List<String> r = new ArrayList<>();
 					for (JsonElement e : o.getAsJsonArray("v")) {
+						cargar(e.getAsString());
 						r.add(mandar(e.getAsString()));
 					}
 					return r;
@@ -204,6 +205,27 @@ public final class Estudio implements DedicatedServerModInitializer {
 				return true;
 			}
 			default -> throw new IllegalArgumentException("¿" + o + "?");
+		}
+	}
+
+	static boolean quedan() {
+		return plano != null && plano.o.has("cadaver");
+	}
+
+	private static final java.util.regex.Pattern SITIO = java.util.regex.Pattern.compile("^(?:setblock|fill|summon \\S+) (-?\\d+)(?:\\.\\d+)? -?\\d+(?:\\.\\d+)? (-?\\d+)(?:\\.\\d+)?(?: (-?\\d+) -?\\d+ (-?\\d+) )?");
+
+	/** «setblock» y «fill» fallan si nadie ha cargado antes ese terreno. */
+	private static void cargar(String orden) {
+		java.util.regex.Matcher m = SITIO.matcher(orden);
+		if (!m.find()) {
+			return;
+		}
+		int x = Integer.parseInt(m.group(1)) >> 4, z = Integer.parseInt(m.group(2)) >> 4;
+		int x2 = m.group(3) == null ? x : Integer.parseInt(m.group(3)) >> 4, z2 = m.group(4) == null ? z : Integer.parseInt(m.group(4)) >> 4;
+		for (int i = Math.min(x, x2); i <= Math.max(x, x2); i++) {
+			for (int k = Math.min(z, z2); k <= Math.max(z, z2); k++) {
+				servidor.overworld().getChunk(i, k);
+			}
 		}
 	}
 
@@ -396,6 +418,9 @@ public final class Estudio implements DedicatedServerModInitializer {
 		void antes() {
 			while (!sucesos.isEmpty() && sucesos.peek().get("t").getAsDouble() <= t() + 1e-6) {
 				JsonObject s = sucesos.poll();
+				if (Propio.hacer(servidor, s)) {
+					continue;
+				}
 				String r = mandar(s.get("cmd").getAsString());
 				if (s.has("ver")) {
 					LOG.info("{} -> {}", s.get("cmd").getAsString(), r);

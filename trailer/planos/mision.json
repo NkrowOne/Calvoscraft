@@ -26,7 +26,12 @@
   "misiones poner @yo candela 2"
  ],
  "hud": true,
+ "escala": 4,
  "sucesos": [
+  {
+   "t": -0.98,
+   "ivy": true
+  },
   {
    "t": 0.32,
    "mision": "candela"

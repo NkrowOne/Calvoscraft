@@ -15,12 +15,7 @@
   "gamerule keep_inventory false",
   "kill @e[tag=rodaje]",
   "bossbar remove rodaje:x",
-  "time set 18000",
-  "setblock 291 3 -563 light[level=11] keep",
-  "setblock 300 3 -563 light[level=11] keep",
-  "setblock 291 3 -571 light[level=11] keep",
-  "setblock 300 3 -571 light[level=11] keep",
-  "setblock 295 5 -567 light[level=12] keep"
+  "time set 18000"
  ],
  "camara": [
   {
@@ -121,6 +116,50 @@
   }
  ],
  "sucesos": [
+  {
+   "t": -2.55,
+   "cmd": "setblock 291 3 -563 light[level=13] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 300 3 -563 light[level=13] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 291 3 -571 light[level=13] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 300 3 -571 light[level=13] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 295 5 -567 light[level=15] keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 293 1 -563 torch keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 299 1 -564 torch keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 291 1 -570 torch keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 301 1 -571 torch keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 296 1 -573 soul_torch keep"
+  },
+  {
+   "t": -2.55,
+   "cmd": "setblock 289 1 -566 torch keep"
+  },
   {
    "t": -2.5,
    "cmd": "summon zombie 295 1.2 -570 {Tags:[\"rodaje\",\"z1\"],PersistenceRequired:1b,Health:6f}"

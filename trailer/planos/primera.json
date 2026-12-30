@@ -150,6 +150,11 @@
   "setblock 281 73 -7 short_grass",
   "setblock 264 73 6 short_grass",
   "fill 233 73 -7 274 78 7 air",
+  "setblock 268 76 -4 light[level=11]",
+  "setblock 268 76 4 light[level=11]",
+  "setblock 262 77 -1 light[level=11]",
+  "setblock 256 77 3 light[level=10]",
+  "setblock 249 77 -2 light[level=11]",
   "gamemode survival @yo",
   "clear @yo",
   "effect give @yo saturation 2 10 true",
@@ -169,6 +174,7 @@
   "tp @yo 266 73 1 90 4"
  ],
  "hud": true,
+ "sinAviso": true,
  "fov": 82,
  "golpes": [
   [
@@ -189,7 +195,8 @@
    },
    {
     "t": -3.6,
-    "pelea": "Calvinator"
+    "pelea": "Calvinator",
+    "frente": 90
    }
   ]
  },
@@ -207,7 +214,8 @@
     {
      "t": -3.4,
      "pelea": "@camara",
-     "garra": 0.35
+     "garra": 0.35,
+     "frente": -90
     }
    ],
    "equipo": {

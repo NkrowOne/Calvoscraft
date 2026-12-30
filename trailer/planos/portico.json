@@ -132,6 +132,17 @@
    "dura": 1
   }
  ],
+ "mallas": [
+  {
+   "malla": "magia",
+   "p": [
+    28.0,
+    76,
+    -140.7
+   ],
+   "desde": 0
+  }
+ ],
  "actores": [
   {
    "nombre": "DonCalvo",

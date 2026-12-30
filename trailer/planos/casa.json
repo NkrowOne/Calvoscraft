@@ -85,9 +85,9 @@
   {
    "nombre": "DonCalvo",
    "p": [
-    30.5,
+    29.6,
     76,
-    -142.3
+    -141.4
    ],
    "yaw": 180,
    "pitch": -20,
@@ -140,6 +140,17 @@
    "equipo": {
     "mano": "golden_shovel"
    }
+  }
+ ],
+ "mallas": [
+  {
+   "malla": "dirige",
+   "p": [
+    31.6,
+    76,
+    -141.0
+   ],
+   "desde": 0
   }
  ]
 }

@@ -54,6 +54,14 @@ def orbita(centro, radio, desde, hasta, dura, alto, mira, fov, n=12, curva=lambd
     return l
 
 
+def malla(nombre, p, desde=0):
+    """Una escena de Ivy (clips.py), con los pies en p."""
+    return {"malla": nombre, "p": p, "desde": desde}
+
+
+SIN_IVY, CON_IVY = [{"t": -0.98, "ivy": False}], [{"t": -0.98, "ivy": True}]  # Retira a la Ivy de la plaza cuando sale la de las escenas.
+
+
 def suave(u):
     return u * u * (3 - 2 * u)
 
@@ -80,25 +88,31 @@ def cohete(t, x, y, z, vida, colores, forma="large_ball"):
                                     f"{{flight_duration:1,explosions:[{{shape:\"{forma}\",colors:[I;{c}],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}}]}}}}}}}}"}
 
 
+def fuego(t, x, y, z, colores, forma="bola", v=2.0, g=9.5, n=340):
+    """Lo dibuja el cliente, a cualquier distancia. Radio: unas 11 v."""
+    return {"t": round(t, 3), "p": [x, y, z], "c": list(colores), "forma": forma, "v": v, "g": g, "n": n}
+
+
 ORO, BLANCO, AZUL, ROSA, ROJO = 16766720, 16777215, 4886745, 16738740, 16729156
 
 # ================================================================ Acto 1: el amanecer
 D = 8 * T
-plano("amanecer", D, 22950, [k(0, (-216, 79.5, -1.5), (-90, -4), 62), k(D * 0.5, (-203, 86, -1.5), (-90, -1), 60), k(D + COLA, (-184, 98, -1.5), (-90, 3), 57)],
+plano("amanecer", D, 22950, [k(0, (-207, 84.2, -1.5), (-90, -4), 62), k(D * 0.5, (-196, 90.5, -1.5), (-90, -1), 60), k(D + COLA, (-180, 100, -1.5), (-90, 3), 57)],
       ordenes=["gamerule advance_time true", "time rate 9"], pulso=0.08)
 
 D = 4 * T
 plano("calvas", D, 23700, [k(0, (-198.1, 105.95, -3.4), None, 44, (-150, 105.2, 2)), k(D + COLA, (-197.35, 105.78, -3.62), None, 38, (-150, 105.2, 0.5))],
-      ordenes=["setblock -196 103 -4 barrier", "setblock -196 103 -3 barrier"], pulso=0.12,
+      ordenes=["setblock -196 103 -4 barrier", "setblock -196 103 -3 barrier", "setblock -198 106 -5 light[level=15]", "setblock -198 107 -3 light[level=13]"], pulso=0.12,
       actores=[actor("DonCalvo", (-195.6, 104, -3.5), -90, 2, [{"t": -0.8, "mira": [-120, 104, 0]}])])
 
 CABEZAS = ["Calvorota", "BolaDeBillar", "ReyCalvo", "PeluquinLoco"]
-FX = [20.0 + 1.5 * i for i in range(4)]
-CAM = []
-for i, x in enumerate(FX):  # Un golpe de cámara por tiempo, con frenada.
-    CAM += [k(i * T, (x - 0.30, 114.72, -80.95), (180, 1), 40), k(i * T + 0.16, (x + (0.08 if i < 3 else 0.0), 114.72, -80.95), (180, 1), 40)] if i else [k(0, (x - 0.1, 114.72, -80.95), (180, 1), 40)]
-CAM.append(k(4 * T + COLA, (FX[3] + 0.05, 114.72, -81.12), (180, 1), 38))
-plano("fila", D, 23800, CAM, actores=[actor(n, (x, 113, -82.5), 0, 0, [{"t": -0.9, "mira": [x - 3, 114.4, -70]}, {"t": i * T - 0.12, "mira": [x, 114.7, -80.9]}]) for i, (n, x) in enumerate(zip(CABEZAS, FX))])
+FX = [20.0 + 1.5 * i for i in range(5)]
+CAM = [k(0, (FX[0] - 0.08, 114.72, -80.95), (180, 1), 40)]
+for i, x in enumerate(FX[1:4], 1):  # Medio tiempo por calva, a golpe de cámara.
+    CAM += [k(i * T / 2 - 0.01, (FX[i - 1] + 0.02, 114.72, -80.95), (180, 1), 40), k(i * T / 2 + 0.085, (x, 114.72, -80.95), (180, 1), 40)]
+CAM += [k(2 * T - 0.01, (FX[3] + 0.02, 114.72, -80.95), (180, 1), 40), k(2 * T + 0.10, (FX[4], 114.66, -80.75), (180, 1.5), 44), k(2 * T + 0.72, (FX[4], 114.64, -80.72), (180, 1.5), 43), k(4 * T, (FX[4], 114.62, -80.95), (180, 1), 46), k(4 * T + COLA, (FX[4], 114.62, -81.0), (180, 1), 46)]
+plano("fila", D, 23800, CAM, ordenes=[f"setblock {x} 116 -81 light[level=12]" for x in (20, 23, 26)], mallas=[malla("melena", (FX[4], 113, -82.5))],
+      actores=[actor(n, (x, 113, -82.5), 0, 0, [{"t": -0.9, "mira": [x - 3, 114.4, -70]}, {"t": i * T / 2 - 0.12, "mira": [x, 114.7, -80.9]}]) for i, (n, x) in enumerate(zip(CABEZAS, FX))])
 
 # ================================================================ Acto 2: el título
 D = 8 * T
@@ -111,12 +125,17 @@ plano("titulo", D, 1200, [
     sombreador="P", pulso=0.12, golpes=[[0.0, 1.6], [2 * T, 0.5]],
     actores=[actor("DonCalvo", (0.5, 121, -82.5), 0, 0, SALTOS(0, D, 2) + BRAZOS(0, D), mano="golden_sword[enchantment_glint_override=true]")]
     + [actor(n, (x, 113, -82.5), 0, 0, SALTOS(i + 1, D) + BRAZOS(i + 1, D)) for i, (n, x) in enumerate(zip(REPARTO, [-52.5, -43.5, -34.5, -25.5, -16.5, 15.5, 24.5, 33.5, 42.5, 51.5, -11.5, 10.5]))],
-    sucesos=[cohete(t * T - 0.65, x, 112, -96, 13, c, f) for t, x, c, f in [
-        (0, -34, (ORO, BLANCO), "large_ball"), (0, 34, (AZUL, BLANCO), "large_ball"), (2, -56, (AZUL, BLANCO), "burst"), (2, 56, (ORO, BLANCO), "burst"), (2, 0, (ORO,), "large_ball"),
-        (4, -42, (ORO, ROSA), "large_ball"), (4, 22, (BLANCO, ORO), "burst"), (4, 60, (AZUL,), "large_ball"), (6, -20, (BLANCO, AZUL), "large_ball"), (6, 42, (ORO, BLANCO), "large_ball"), (7, -60, (ORO,), "burst")]])
+    sucesos=CON_IVY, fuegos=[fuego(t * T, x, y, -100 - 12 * (i % 3), c, f, v) for i, (t, x, y, c, f, v) in enumerate([
+        (0.0, -46, 150, (ORO, BLANCO), "bola", 2.4), (0.0, 46, 153, (AZUL, BLANCO), "bola", 2.4), (0.5, 0, 166, (ORO,), "anillo", 2.6), (2, -70, 146, (AZUL, BLANCO), "estrella", 2.0), (2, 68, 148, (ORO, BLANCO), "estrella", 2.0), (2, 0, 162, (ORO, ROSA), "bola", 2.7),
+        (3, -30, 158, (ROSA, BLANCO), "anillo", 1.9), (3, 32, 156, (AZUL, BLANCO), "anillo", 1.9), (4, -54, 154, (ORO, ROSA), "bola", 2.5), (4, 18, 164, (BLANCO, ORO), "estrella", 2.2), (4, 72, 146, (AZUL,), "bola", 2.0),
+        (5, -12, 150, (ORO, BLANCO), "anillo", 2.0), (6, -28, 162, (BLANCO, AZUL), "bola", 2.6), (6, 50, 156, (ORO, BLANCO), "bola", 2.5), (7, -72, 148, (ORO,), "estrella", 2.0), (7, 8, 160, (ROSA, ORO), "bola", 2.6)])])
 
 # ================================================================ Acto 3: la ciudad, cortes de dos tiempos
 D = 2 * T
+plano("plaza", 4 * T, 11300, [k(0, (15.02, 75.66, -1.52), None, 60, (17.3, 76.05, -3.55)), k(0.5, (15.18, 75.6, -1.66), None, 57, (17.3, 76.05, -3.55)), k(4 * T + COLA, (15.5, 75.58, -1.86), None, 53, (17.25, 76.15, -3.6))], antes=1.6,
+      ordenes=["setblock 14 77 -1 light[level=12] keep", "setblock 15 76 0 light[level=11] keep"], golpes=[[0.03, 0.9], [3 * T, 0.6]], pulso=0.12, mallas=[malla("saludo", (17.25, 75, -3.5))],
+      sucesos=[{"t": -1.5, "ivy": False}, {"t": -1.4, "cmd": "execute positioned 17.5 75 -5.5 as @e[type=minecraft:text_display,distance=..16] run data merge entity @s {view_range:0f}"}, {"t": 0.04, "cmd": "particle minecraft:cloud 17.25 75.1 -3.5 0.3 0.05 0.3 0.04 14"}]
+      + [{"t": round(3 * T + 0.02 * i, 3), "cmd": f"particle dust{{color:[{c}],scale:1.1}} 17.25 77.0 -3.5 0.8 0.5 0.8 0 9"} for i, c in enumerate(["0.36,1.0,0.78", "0.98,0.8,0.33", "0.77,0.63,0.87", "1.0,0.51,0.84", "0.47,0.86,1.0"])])
 plano("tunel", D, 1500, [k(0, (0, 78.2, 52), (0, -4), 88), k(0.45, (0, 77.6, 74), (0, -5), 96), k(D + COLA, (0, 77.2, 108), (0, -6), 88)], pulso=0.1)
 plano("noria", D, 11200, orbita((-84.5, 98.5, 44.5), (44, 36), 238, 200, D + COLA, (4, -9), (-84.5, 99, 44.5), (62, 66), balanceo=-3))
 plano("cerezos", D, 1200, [k(0, (0, 77.2, -156), (180, -6), 92), k(D + COLA, (0, 79.5, -246), (180, -7), 84)], sombreador="P", pulso=0.1)
@@ -129,17 +148,17 @@ for i, (n, m) in enumerate(VECINOS):  # Foto de grupo: dos filas en arco, la de 
     x, z = math.sin(a) * 9.5 * (1 + 0.13 * fila), 21.5 - math.cos(a) * 9.5 * (1 + 0.13 * fila)
     FOTO.append(f'summon mannequin {x:.2f} {75 + 0.5 * fila} {z:.2f} {{immovable:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,hide_description:1b,Tags:["rodaje"],Rotation:[{math.degrees(a):.1f}f,0f],'
                 f'profile:{{texture:"calvoscraft:entity/vecino_{n}",model:"wide"}},equipment:{{head:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"calvoscraft:vecinos/{n}"}}}},mainhand:{{id:"minecraft:{m}",count:1}}}}}}')
-plano("vecinos", D, 1400, [k(0, (3.4, 76.0, 20.6), None, 80, (-0.4, 76.9, 11)), k(D + COLA, (-1.6, 76.3, 18.9), None, 74, (0.1, 76.9, 11))], sombreador="P", ordenes=FOTO, pulso=0.1)
-plano("mision", D, 1500, antes=1.4, hud=True, ordenes=["gamemode survival @yo", "clear @yo", "item replace entity @yo hotbar.0 with diamond_sword", "item replace entity @yo hotbar.1 with bread 16",
+plano("vecinos", D, 1400, [k(0, (3.4, 76.0, 20.6), None, 80, (-0.4, 76.9, 11)), k(D + COLA, (-1.3, 76.2, 18.4), None, 72, (0.1, 76.8, 11))], sombreador="P", ordenes=FOTO, pulso=0.1, mallas=[malla("posado", (0.1, 75, 15.4))], sucesos=SIN_IVY)
+plano("mision", D, 1500, antes=1.4, hud=True, escala=4, ordenes=["gamemode survival @yo", "clear @yo", "item replace entity @yo hotbar.0 with diamond_sword", "item replace entity @yo hotbar.1 with bread 16",
       "item replace entity @yo hotbar.2 with golden_apple 5", "effect give @yo saturation 2 10 true", "tp @yo -3.2 75 5.5 90 4", "misiones poner @yo candela 2"],
-      sucesos=[{"t": 0.32, "mision": "candela"}],
+      sucesos=CON_IVY + [{"t": 0.32, "mision": "candela"}],
       jugador={"semilla": 3, "hace": [{"t": -1.3, "cierra": True}, {"t": -1.2, "apunta": [-11.5, 76.6, 5.5], "suave": 14}, {"t": -0.7, "pulsa": "adelante correr"}, {"t": 0.22, "suelta": "adelante correr"}]})
 plano("jardin", D, 10800, [k(0, (-105.4, 81.2, -291.7), None, 68, (-128, 77.5, -288)), k(D + COLA, (-112.5, 79.3, -289.6), None, 64, (-129, 77.2, -288.5))])
 plano("calvomatica", D, 12700, antes=7.2, ordenes=["monedas dar DonCalvo 500"],
       camara=[k(0, (-4.6, 76.5, 3.2), None, 66, (-15.5, 80.2, -4.0)), k(D + COLA, (-6.6, 77.0, 1.2), None, 60, (-15.5, 80.4, -4.2))],
       actores=[actor("DonCalvo", (-6, 75, 1), 125, -10, SALTOS(1, D))],
-      sucesos=[{"t": -7.15, "de": "DonCalvo", "cuenta": {"sinOro": 39, "monedas": 500}}, {"t": -6.5, "cmd": "execute as DonCalvo at @s run calvomatica tirar"}])
-plano("gran_calva", D, 23600, orbita((-40, 76, -289), (17, 13), -52, 6, D + COLA, (2.4, 4.2), (-40, 84.6, -289), (58, 54)))
+      mallas=[malla("premio", (-10.1, 75, 0.7))], sucesos=SIN_IVY + [{"t": -7.15, "de": "DonCalvo", "cuenta": {"sinOro": 39, "monedas": 500}}, {"t": -6.5, "cmd": "execute as DonCalvo at @s run calvomatica tirar"}])
+plano("gran_calva", D, 23600, orbita((-40, 76, -289), (17, 13), -36, 16, D + COLA, (2.4, 4.2), (-40, 84.6, -289), (58, 54)))
 plano("ajedrez", D, 1600, [k(0, (106.5, 80.5, -305), None, 66, (125, 77.5, -289)), k(D + COLA, (108.5, 79.2, -296), None, 62, (125, 77.5, -289.5))], sombreador="P")
 
 # ================================================================ Acto 4: las parcelas
@@ -150,11 +169,11 @@ DUENO = ["parcela admin asignar 37 DonCalvo"]
 D = 3.5 * T
 plano("portico", D, 1500, [k(0, (31, 77.4, -135.6), (180, -3), 58), k(D + COLA, (31, 77.6, -138.0), (180, -4), 56)], sombreador="P", ordenes=DUENO, golpes=[[i * T / 2, 0.35] for i in range(7)],
       sucesos=[{"t": -0.9, "de": "DonCalvo", "entrada": "arco"}] + [{"t": round(i * T / 2 - 0.05, 3), "de": "DonCalvo", "entrada": e} for i, e in enumerate(["arco", "jardin", "cristal", "oriental", "piedra", "neon", "dorada"])],
-      casas=[{"esquina": [24, 75, -158], "casa": "castillo_calvo", "t": 99, "dura": 1}], actores=[actor("DonCalvo", (31, 300, -140))])
+      casas=[{"esquina": [24, 75, -158], "casa": "castillo_calvo", "t": 99, "dura": 1}], mallas=[malla("magia", (28.0, 76, -140.7))], actores=[actor("DonCalvo", (31, 300, -140))])
 D = 4.5 * T
 plano("casa", D, 1500, [k(0, (31, 77.8, -138.2), None, 60, (31, 79.5, -152)), k(0.45 * D, (22.5, 84, -133), None, 62, (31, 83, -151.5)), k(D + COLA, (13.5, 91, -134.5), None, 60, (31, 84.5, -151.5))],
       sombreador="P", ordenes=DUENO, sucesos=[{"t": -0.9, "de": "DonCalvo", "entrada": "dorada"}],
-      casas=[{"esquina": [24, 75, -158], "casa": "castillo_calvo", "t": 0.1, "dura": D - 0.35}], actores=[actor("DonCalvo", (30.5, 76, -142.3), 180, -20, [{"t": -0.5, "mira": [31, 84, -151]}] + [{"t": round(0.3 * j, 2), "gesto": True} for j in range(9)], mano="golden_shovel")])
+      casas=[{"esquina": [24, 75, -158], "casa": "castillo_calvo", "t": 0.1, "dura": D - 0.35}], actores=[actor("DonCalvo", (29.6, 76, -141.4), 180, -20, [{"t": -0.5, "mira": [31, 84, -151]}] + [{"t": round(0.3 * j, 2), "gesto": True} for j in range(9)], mano="golden_shovel")], mallas=[malla("dirige", (31.6, 76, -141.0))])
 D = 2 * T
 plano("construir", D, 1500, antes=1.6, hud=True, sombreador="P", ordenes=["op @yo", "gamemode creative @yo", "clear @yo", "item replace entity @yo hotbar.0 with gold_block 64", "item replace entity @yo hotbar.1 with quartz_block 64",
       "item replace entity @yo hotbar.2 with light_blue_stained_glass 64", "item replace entity @yo hotbar.3 with cherry_planks 64", "item replace entity @yo hotbar.4 with sea_lantern 64", "item replace entity @yo hotbar.5 with flowering_azalea_leaves 64",
@@ -171,10 +190,12 @@ random.seed(26)
 LIMPIO = ["fill 247 73 -24 286 77 24 air", "fill 247 72 -24 286 72 24 grass_block replace dirt", "fill 247 72 -24 286 72 24 grass_block replace coarse_dirt"]
 LIMPIO += [f"setblock {random.randint(247, 285)} 73 {random.randint(-24, 24)} {random.choice(['cornflower', 'allium', 'oxeye_daisy', 'poppy', 'dandelion', 'short_grass', 'short_grass', 'short_grass'])}" for _ in range(130)]
 LIMPIO += ["fill 233 73 -7 274 78 7 air"]
+# Luz de relleno: a contraluz, las caras saldrían negras.
+LIMPIO += [f"setblock {x} {y} {z} light[level={l}]" for x, y, z, l in [(268, 76, -4, 11), (268, 76, 4, 11), (262, 77, -1, 11), (256, 77, 3, 10), (249, 77, -2, 11)]]
 D = 8 * T
 HEROES = [("DonCalvo", 0, 0, ESPADA_N, "netherite_chestplate"), ("Calvorota", -1.7, 1.7, ESPADA, "iron_chestplate"), ("ReyCalvo", -1.7, -1.7, HACHA, "golden_chestplate"), ("BolaDeBillar", -3.3, 3.1, ESPADA, "diamond_chestplate"),
           ("Alopecia", -3.3, -3.1, ESPADA, "iron_chestplate"), ("SinPelo", -4.2, 0.9, "trident", "iron_chestplate"), ("Calvinator", -4.6, -1.2, "mace", "netherite_chestplate")]
-plano("puerta", D, 12250, [k(0, (255.5, 73.7, 1.4), None, 40, (238, 75.7, 0)), k(D + COLA, (251.8, 73.3, 0.6), None, 38, (238, 75.7, 0))], velocidad=[[0, 0.5]], antes=0.6, pulso=0.1, ordenes=LIMPIO,
+plano("puerta", D, 12250, [k(0, (255.5, 73.7, 1.4), None, 40, (238, 75.7, 0)), k(D + COLA, (251.8, 73.3, 0.6), None, 38, (238, 75.7, 0))], velocidad=[[0, 0.5]], antes=0.6, pulso=0.1, ordenes=LIMPIO, mallas=[malla("aviso", (248.0, 73, -1.8))],
       actores=[actor(n, (237.0 + dx, 74, dz), -90, 0, [{"t": -0.4, "ir": [262, 73, dz * 1.15]}], mano=m, peto=p) for n, dx, dz, m, p in HEROES])
 
 # ================================================================ Acto 6: el combate
@@ -196,9 +217,9 @@ plano("choque", D, 12270, [k(0, (268.0, 74.3, 3.4), None, 70, (262.6, 74.3, 0.4)
 MANOS = ["item replace entity @yo hotbar.0 with diamond_sword[enchantment_glint_override=true]", "item replace entity @yo hotbar.1 with bow[enchantment_glint_override=true]", "item replace entity @yo hotbar.2 with golden_apple 8", "item replace entity @yo hotbar.3 with ender_pearl 16",
          "item replace entity @yo hotbar.4 with splash_potion", "item replace entity @yo hotbar.5 with cooked_beef 32", "item replace entity @yo hotbar.6 with cobweb 12", "item replace entity @yo hotbar.7 with water_bucket", "item replace entity @yo hotbar.8 with totem_of_undying",
          "item replace entity @yo weapon.offhand with shield", "item replace entity @yo armor.chest with netherite_chestplate", "item replace entity @yo armor.legs with diamond_leggings", "item replace entity @yo armor.feet with diamond_boots"]
-plano("primera", D, 12280, antes=4.2, hud=True, fov=82, golpes=[[0, 1.0]], ordenes=PRADO + ["gamemode survival @yo", "clear @yo", "effect give @yo saturation 2 10 true"] + MANOS + ["tp @yo 266 73 1 90 4"],
-      jugador={"semilla": 11, "hace": [{"t": -4.1, "cierra": True}, {"t": -4.0, "hueco": 0}, {"t": -3.6, "pelea": "Calvinator"}]},
-      actores=[actor("Calvinator", (260.5, 74, 0), -90, 0, [{"t": -3.4, "pelea": "@camara", "garra": 0.35}], mano=ESPADA, peto="chainmail_chestplate"), actor("Pulidor", (257, 74, 5), -90, 0, [{"t": -3.8, "pelea": "BolaDeBillar", "garra": 0.8}], mano=HACHA, peto="chainmail_chestplate"),
+plano("primera", D, 12280, antes=4.2, hud=True, sinAviso=True, fov=82, golpes=[[0, 1.0]], ordenes=PRADO + ["gamemode survival @yo", "clear @yo", "effect give @yo saturation 2 10 true"] + MANOS + ["tp @yo 266 73 1 90 4"],
+      jugador={"semilla": 11, "hace": [{"t": -4.1, "cierra": True}, {"t": -4.0, "hueco": 0}, {"t": -3.6, "pelea": "Calvinator", "frente": 90}]},
+      actores=[actor("Calvinator", (260.5, 74, 0), -90, 0, [{"t": -3.4, "pelea": "@camara", "garra": 0.35, "frente": -90}], mano=ESPADA, peto="chainmail_chestplate"), actor("Pulidor", (257, 74, 5), -90, 0, [{"t": -3.8, "pelea": "BolaDeBillar", "garra": 0.8}], mano=HACHA, peto="chainmail_chestplate"),
                actor("BolaDeBillar", (257, 74, 7.6), 180, 0, [{"t": -3.8, "pelea": "Pulidor", "garra": 0.8}], mano=ESPADA, peto="diamond_chestplate")],
       sucesos=[{"t": round(-3.5 + 0.5 * i, 2), "cmd": "effect give @a[gamemode=survival] instant_health 1 3 true"} for i in range(10)])
 D = 3 * T
@@ -207,12 +228,14 @@ plano("critico", D, 12150, [k(0, (272.0, 73.3, 1.6), None, 36, (262, 74.7, 1.4))
       actores=[actor("DonCalvo", (262, 74, 4.6), 180, 0, [{"t": -0.12, "ir": [262, 73, -3], "corre": True}, {"t": -0.1, "mira": "PeluquinLoco"}, {"t": 0.25, "salta": True}, {"t": 0.45, "gesto": True}, {"t": 0.6, "golpe": "PeluquinLoco", "critico": True}, {"t": 0.65, "para": True}], mano=ESPADA_N, peto="netherite_chestplate"),
                actor("PeluquinLoco", (262, 74, -1.0), 0, 0, [{"t": -0.9, "mira": "DonCalvo"}], mano=ESPADA_N, peto="leather_chestplate[dyed_color=11546150]")])
 D = 2 * T
-CRIPTA = [f"setblock {x} {y} {z} light[level={l}] keep" for x, y, z, l in [(291, 3, -563, 11), (300, 3, -563, 11), (291, 3, -571, 11), (300, 3, -571, 11), (295, 5, -567, 12)]]
-plano("mazmorra", D, 18000, [k(0, (288.2, 5.4, -559.6), None, 78, (295.5, 1.6, -568)), k(D + COLA, (290.6, 3.4, -561.6), None, 72, (295.5, 1.7, -568))], antes=2.6, pulso=0.5, golpes=[[0, 1.2], [T, 1.0]], ordenes=CRIPTA, paciencia=9000,
+# La cripta se construye al llegar la cámara: la luz se pone después.
+CRIPTA = [{"t": -2.55, "cmd": f"setblock {x} {y} {z} {b} keep"} for x, y, z, b in [(291, 3, -563, "light[level=13]"), (300, 3, -563, "light[level=13]"), (291, 3, -571, "light[level=13]"), (300, 3, -571, "light[level=13]"), (295, 5, -567, "light[level=15]"),
+          (293, 1, -563, "torch"), (299, 1, -564, "torch"), (291, 1, -570, "torch"), (301, 1, -571, "torch"), (296, 1, -573, "soul_torch"), (289, 1, -566, "torch")]]
+plano("mazmorra", D, 18000, [k(0, (288.2, 5.4, -559.6), None, 78, (295.5, 1.6, -568)), k(D + COLA, (290.6, 3.4, -561.6), None, 72, (295.5, 1.7, -568))], antes=2.6, pulso=0.5, golpes=[[0, 1.2], [T, 1.0]], paciencia=9000,
       actores=[actor("DonCalvo", (295, 1.2, -566), 180, 0, [{"t": -2.2, "pelea": "#z1"}, {"t": -0.3, "pelea": "#z2"}, {"t": 0.6, "pelea": "#z3"}], mano=ESPADA_N, otra="torch", peto="netherite_chestplate"),
                actor("Calvorota", (297.5, 1.2, -564.5), 180, 0, [{"t": -2.2, "pelea": "#z4"}, {"t": 0.2, "pelea": "#z5"}], mano=ESPADA, otra="shield", peto="iron_chestplate")],
-      sucesos=[{"t": -2.5, "cmd": f"summon {m} {x} 1.2 {z} {{Tags:[\"rodaje\",\"{e}\"],PersistenceRequired:1b,Health:{v}f}}"} for m, x, z, e, v in [("zombie", 295, -570, "z1", 6), ("husk", 297, -571, "z2", 6), ("zombie", 293, -571, "z3", 20), ("skeleton", 299, -569, "z4", 8), ("zombie", 300, -567, "z5", 20)]])
-plano("nether", D, 6000, [k(0, (118, 59, 112), (-165, 3), 84), k(D + COLA, (112, 57, 86), (-172, 2), 78)], mundo="minecraft:the_nether", radio=10, paciencia=20000, pulso=0.3,
+      sucesos=CRIPTA + [{"t": -2.5, "cmd": f"summon {m} {x} 1.2 {z} {{Tags:[\"rodaje\",\"{e}\"],PersistenceRequired:1b,Health:{v}f}}"} for m, x, z, e, v in [("zombie", 295, -570, "z1", 6), ("husk", 297, -571, "z2", 6), ("zombie", 293, -571, "z3", 20), ("skeleton", 299, -569, "z4", 8), ("zombie", 300, -567, "z5", 20)]])
+plano("nether", D, 6000, [k(0, (116.5, 62, 108.5), None, 80), k(D + COLA, (112.5, 58, 79), None, 74)], apunta="DonCalvo", alto=0.4, blando=9, mundo="minecraft:the_nether", radio=10, paciencia=20000, pulso=0.3,
       actores=[actor("DonCalvo", (115.5, 60.5, 104), 180, 0, [{"t": -0.95, "planea": True, "vuela": [[-0.95, 116.5, 64, 124], [1.6, 110, 55.5, 66]]}], peto="elytra", mano="firework_rocket"),
                actor("Calvorota", (121, 62, 101), 180, 0, [{"t": -0.95, "planea": True, "vuela": [[-0.95, 124, 67, 118], [1.6, 119, 58, 60]]}], peto="elytra", mano=ESPADA),
                actor("Alopecia", (110, 64, 99), 180, 0, [{"t": -0.95, "planea": True, "vuela": [[-0.95, 108, 70, 116], [1.6, 103, 61, 58]]}], peto="elytra", mano=ESPADA)],
@@ -222,7 +245,7 @@ plano("end", D, 6000, [k(0, (14, 66, 46), None, 74), k(D + COLA, (6, 65, 40), No
       actores=[actor("DonCalvo", (9, 66, 38), 180, -20, [{"t": -2, "mira": [0, 85, 0]}], mano="bow[enchantment_glint_override=true]", peto="netherite_chestplate")])
 
 D = 5 * T
-plano("calva", D, 12250, [k(0, (266.6, 73.5, 1.9), None, 48), k(T, (265.4, 73.45, 1.6), None, 48), k(2.2 * T, (264.3, 73.5, 0.4), None, 44), k(D + COLA, (263.5, 73.55, -0.2), None, 36)], apunta="PeluquinLoco,!item", alto=0.75, blando=5,
+plano("calva", D, 12250, [k(0, (266.6, 73.5, 1.9), None, 48), k(T, (265.4, 73.45, 1.6), None, 48), k(2.2 * T, (264.3, 73.5, 0.4), None, 44), k(D + COLA, (263.5, 73.55, -0.2), None, 36)], apunta=[[0, "PeluquinLoco", 0.8], [T + 0.3, "PeluquinLoco,!item", 0.45], [1.75 * T, "!item", 0.2]], blando=4, cadaver=True,
       velocidad=[[0, 0.07], [0.49, 0.07], [0.536, 1], [1.3, 1], [1.9, 0.55]], golpes=[[T, 2.2]], ordenes=PRADO + ["kill @e[type=item]"], pulso=0.1,
       actores=[actor("DonCalvo", (261.6, 74, 0.6), 180, 0, [{"t": -0.9, "mira": "PeluquinLoco"}, {"t": -0.1, "gesto": True}, {"t": 0.05, "golpe": "PeluquinLoco", "critico": True}, {"t": 0.5, "mira": [262, 73.3, -1.6]}], mano=ESPADA_N, peto="netherite_chestplate"),
                actor("PeluquinLoco", (262, 74, -1.6), 0, 0, [{"t": -0.9, "mira": "DonCalvo"}, {"t": -0.05, "vida": 1}], mano=ESPADA_N, peto="leather_chestplate[dyed_color=11546150]")],
@@ -233,7 +256,8 @@ D = 3 * T
 CORRO = [(math.sin(math.radians(a)) * r, 14.5 - math.cos(math.radians(a)) * r) for r, l in ((4.2, (-62, -31, 0, 31, 62)), (6.4, (-66, -44, -22, 0, 22, 44, 66))) for a in l]
 plano("grupo", D, 1300, [k(0, (0, 104, -50), (180, -3), 98), k(0.3, (0, 96, -22), (180, -3), 92), k(0.75, (0, 80, 17), (180, -3), 82), k(1.1, (0, 76.9, 22.6), (180, -6), 74), k(D + COLA, (0, 76.5, 23.8), (180, -8), 70)], sombreador="P", pulso=0.1,
       actores=[actor(n, (x, 75.2, z), 0, 0, SALTOS(i, D) + BRAZOS(i, D)) for i, (n, (x, z)) in enumerate(zip(["Calvorota", "Alopecia", "DonCalvo", "ReyCalvo", "BolaDeBillar", "SinPelo", "Alopecio", "CalvaBrillante", "PeluquinLoco", "Coronilla", "Calvinator", "Reluciente"], CORRO))],
-      sucesos=[cohete(t * T - 0.65, x, 112, -96, 13, c) for t, x, c in [(1, -36, (ORO, BLANCO)), (1, 36, (AZUL, BLANCO)), (2, 0, (ORO, ROSA)), (2.5, -58, (BLANCO, AZUL)), (2.5, 58, (ORO,))]])
+      mallas=[malla("fiesta", (0, 75, 18.0))], sucesos=SIN_IVY, fuegos=[fuego(t * T, x, y, -100 - 12 * (i % 3), c, f, v) for i, (t, x, y, c, f, v) in enumerate([(0, -40, 150, (ORO, BLANCO), "bola", 2.4), (0, 42, 152, (AZUL, BLANCO), "bola", 2.4), (1, -64, 140, (AZUL, BLANCO), "bola", 2.6), (1, 66, 142, (ORO, BLANCO), "bola", 2.6),
+             (1.5, -26, 158, (ROSA, BLANCO), "anillo", 2.2), (1.5, 30, 160, (AZUL, BLANCO), "anillo", 2.2), (2, 0, 162, (ORO, ROSA), "bola", 2.9), (2.5, -58, 150, (BLANCO, AZUL), "estrella", 2.4), (2.5, 58, 150, (ORO, BLANCO), "estrella", 2.4)])])
 
 if __name__ == "__main__":
     SALIDA.mkdir(parents=True, exist_ok=True)

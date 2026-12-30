@@ -17,7 +17,9 @@
   "bossbar remove rodaje:x",
   "time set 23700",
   "setblock -196 103 -4 barrier",
-  "setblock -196 103 -3 barrier"
+  "setblock -196 103 -3 barrier",
+  "setblock -198 106 -5 light[level=15]",
+  "setblock -198 107 -3 light[level=13]"
  ],
  "camara": [
   {

@@ -1665,48 +1665,263 @@
  ],
  "sucesos": [
   {
-   "t": -0.65,
-   "cmd": "summon firework_rocket -34 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16766720,16777215],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": -0.98,
+   "ivy": true
+  }
+ ],
+ "fuegos": [
+  {
+   "t": 0.0,
+   "p": [
+    -46,
+    150,
+    -100
+   ],
+   "c": [
+    16766720,
+    16777215
+   ],
+   "forma": "bola",
+   "v": 2.4,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": -0.65,
-   "cmd": "summon firework_rocket 34 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;4886745,16777215],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 0.0,
+   "p": [
+    46,
+    153,
+    -112
+   ],
+   "c": [
+    4886745,
+    16777215
+   ],
+   "forma": "bola",
+   "v": 2.4,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 0.422,
-   "cmd": "summon firework_rocket -56 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"burst\",colors:[I;4886745,16777215],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 0.268,
+   "p": [
+    0,
+    166,
+    -124
+   ],
+   "c": [
+    16766720
+   ],
+   "forma": "anillo",
+   "v": 2.6,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 0.422,
-   "cmd": "summon firework_rocket 56 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"burst\",colors:[I;16766720,16777215],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 1.072,
+   "p": [
+    -70,
+    146,
+    -100
+   ],
+   "c": [
+    4886745,
+    16777215
+   ],
+   "forma": "estrella",
+   "v": 2.0,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 0.422,
-   "cmd": "summon firework_rocket 0 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16766720],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 1.072,
+   "p": [
+    68,
+    148,
+    -112
+   ],
+   "c": [
+    16766720,
+    16777215
+   ],
+   "forma": "estrella",
+   "v": 2.0,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 1.493,
-   "cmd": "summon firework_rocket -42 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16766720,16738740],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 1.072,
+   "p": [
+    0,
+    162,
+    -124
+   ],
+   "c": [
+    16766720,
+    16738740
+   ],
+   "forma": "bola",
+   "v": 2.7,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 1.493,
-   "cmd": "summon firework_rocket 22 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"burst\",colors:[I;16777215,16766720],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 1.607,
+   "p": [
+    -30,
+    158,
+    -100
+   ],
+   "c": [
+    16738740,
+    16777215
+   ],
+   "forma": "anillo",
+   "v": 1.9,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 1.493,
-   "cmd": "summon firework_rocket 60 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;4886745],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 1.607,
+   "p": [
+    32,
+    156,
+    -112
+   ],
+   "c": [
+    4886745,
+    16777215
+   ],
+   "forma": "anillo",
+   "v": 1.9,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 2.565,
-   "cmd": "summon firework_rocket -20 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16777215,4886745],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 2.143,
+   "p": [
+    -54,
+    154,
+    -124
+   ],
+   "c": [
+    16766720,
+    16738740
+   ],
+   "forma": "bola",
+   "v": 2.5,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 2.565,
-   "cmd": "summon firework_rocket 42 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"large_ball\",colors:[I;16766720,16777215],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 2.143,
+   "p": [
+    18,
+    164,
+    -100
+   ],
+   "c": [
+    16777215,
+    16766720
+   ],
+   "forma": "estrella",
+   "v": 2.2,
+   "g": 9.5,
+   "n": 340
   },
   {
-   "t": 3.101,
-   "cmd": "summon firework_rocket -60 112 -96 {LifeTime:13,Tags:[\"rodaje\"],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"burst\",colors:[I;16766720],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}"
+   "t": 2.143,
+   "p": [
+    72,
+    146,
+    -112
+   ],
+   "c": [
+    4886745
+   ],
+   "forma": "bola",
+   "v": 2.0,
+   "g": 9.5,
+   "n": 340
+  },
+  {
+   "t": 2.679,
+   "p": [
+    -12,
+    150,
+    -124
+   ],
+   "c": [
+    16766720,
+    16777215
+   ],
+   "forma": "anillo",
+   "v": 2.0,
+   "g": 9.5,
+   "n": 340
+  },
+  {
+   "t": 3.215,
+   "p": [
+    -28,
+    162,
+    -100
+   ],
+   "c": [
+    16777215,
+    4886745
+   ],
+   "forma": "bola",
+   "v": 2.6,
+   "g": 9.5,
+   "n": 340
+  },
+  {
+   "t": 3.215,
+   "p": [
+    50,
+    156,
+    -112
+   ],
+   "c": [
+    16766720,
+    16777215
+   ],
+   "forma": "bola",
+   "v": 2.5,
+   "g": 9.5,
+   "n": 340
+  },
+  {
+   "t": 3.751,
+   "p": [
+    -72,
+    148,
+    -124
+   ],
+   "c": [
+    16766720
+   ],
+   "forma": "estrella",
+   "v": 2.0,
+   "g": 9.5,
+   "n": 340
+  },
+  {
+   "t": 3.751,
+   "p": [
+    8,
+    160,
+    -100
+   ],
+   "c": [
+    16738740,
+    16766720
+   ],
+   "forma": "bola",
+   "v": 2.6,
+   "g": 9.5,
+   "n": 340
   }
  ]
 }

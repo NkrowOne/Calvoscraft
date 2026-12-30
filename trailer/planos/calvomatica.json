@@ -74,7 +74,22 @@
    ]
   }
  ],
+ "mallas": [
+  {
+   "malla": "premio",
+   "p": [
+    -10.1,
+    75,
+    0.7
+   ],
+   "desde": 0
+  }
+ ],
  "sucesos": [
+  {
+   "t": -0.98,
+   "ivy": false
+  },
   {
    "t": -7.15,
    "de": "DonCalvo",

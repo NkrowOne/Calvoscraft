@@ -19,6 +19,7 @@ import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -27,6 +28,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
@@ -70,12 +72,14 @@ public final class Director implements ClientModInitializer {
 	/** Paradas de la carga: segundos del plano por los que hay que pasar. */
 	private static final Deque<Double> PARADAS = new ArrayDeque<>();
 	private static int quietos, vueltas;
+	private static final Deque<com.google.gson.JsonObject> FUEGOS = new ArrayDeque<>();
 	private static long desdeCuando;
 	private static String foto;
 	private static final Map<String, Integer> QUIEN = new HashMap<>();
 
 	@Override
 	public void onInitializeClient() {
+		EntityRendererRegistry.register(EntityTypes.INTERACTION, Mallas.Dibujante::new);
 		ClientReceiveMessageEvents.GAME.register((m, o) -> decir((o ? "[barra] " : "[chat] ") + m.getString()));
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) {
@@ -326,6 +330,12 @@ public final class Director implements ClientModInitializer {
 		}
 		ENLACE.pedir("plano", o);
 		hud(mc, o.has("hud") && o.get("hud").getAsBoolean());
+		int altura = alto > 0 ? alto : mc.getWindow().getHeight();
+		int escala = Math.max(1, (int) Math.round(altura / 1080.0 * (o.has("escala") ? o.get("escala").getAsDouble() : 3))); // La interfaz se ve igual a cualquier resolución.
+		if (mc.options.guiScale().get() != escala) {
+			mc.options.guiScale().set(escala);
+			mc.framebufferSizeChanged();
+		}
 		mc.gui.hud.clearTitles();
 		if (mc.gui.screen() != null) {
 			mc.gui.setScreen(null);
@@ -348,6 +358,8 @@ public final class Director implements ClientModInitializer {
 	/** Pasa por todo el recorrido hasta que el terreno está dibujado entero. */
 	private static void cargar(Minecraft mc) throws Exception {
 		double t = PARADAS.peek();
+		video = t;
+		Mallas.poner(mc, toma.o);
 		if (vueltas++ == 0 && !toma.primera) {
 			vista = toma.camara.en(t, 1);
 			String mundo = toma.o.has("mundo") ? toma.o.get("mundo").getAsString() : "minecraft:overworld";
@@ -388,6 +400,7 @@ public final class Director implements ClientModInitializer {
 			toma = null;
 			fase = Fase.LIBRE;
 			ENLACE.pedir("corten", "");
+			Mallas.quitar(mc);
 			return;
 		}
 		if (PARADAS.isEmpty()) {
@@ -401,7 +414,7 @@ public final class Director implements ClientModInitializer {
 		grabador = new Grabador(d.resolve(toma.id + System.getProperty("rodaje.extension", ".mp4")), mc.gameRenderer.mainRenderTarget().width, mc.gameRenderer.mainRenderTarget().height, toma.fps, toma.muestras);
 		Sonidos.hoja = new PrintWriter(d.resolve(toma.id + ".sonidos.jsonl").toFile(), StandardCharsets.UTF_8);
 		hojaCamara = new PrintWriter(d.resolve(toma.id + ".camara.csv").toFile(), StandardCharsets.UTF_8);
-		hojaCamara.println("t,juego,x,y,z,yaw,pitch,fov");
+		hojaCamara.println("t,juego,x,y,z,yaw,pitch,fov,roll");
 		if (toma.o.has("jugador")) {
 			jugador = new Jugador(toma.o.getAsJsonObject("jugador"));
 		}
@@ -411,6 +424,13 @@ public final class Director implements ClientModInitializer {
 		Reloj.instalar();
 		Reloj.parar();
 		ENLACE.pedir("accion", "");
+		FUEGOS.clear();
+		if (toma.o.has("fuegos")) {
+			java.util.List<com.google.gson.JsonObject> l = new java.util.ArrayList<>();
+			toma.o.getAsJsonArray("fuegos").forEach(e -> l.add(e.getAsJsonObject()));
+			l.sort(java.util.Comparator.comparingDouble(e -> e.get("t").getAsDouble()));
+			FUEGOS.addAll(l);
+		}
 		n = hechos = tickCliente = 0;
 		video = -toma.antes;
 		juegoAntes = -toma.antes;
@@ -428,6 +448,14 @@ public final class Director implements ClientModInitializer {
 			return;
 		}
 		video = toma.video(n);
+		Mallas.poner(mc, toma.o);
+		mc.gui.toastManager().clear(); // Los avisos de logros taparían la imagen.
+		if (toma.o.has("sinAviso")) {
+			mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+		}
+		while (!FUEGOS.isEmpty() && FUEGOS.peek().get("t").getAsDouble() <= video + 1e-6) {
+			Fuegos.lanzar(mc, FUEGOS.poll());
+		}
 		double g = toma.juego(video), t = (g + toma.antes) * 20;
 		int debe = (int) Math.floor(t + 1e-6);
 		ticks = debe - hechos;
@@ -504,7 +532,7 @@ public final class Director implements ClientModInitializer {
 				grabador.capturar(mc.gameRenderer.mainRenderTarget());
 				if ((n - toma.previos) % toma.muestras == 0) {
 					var c = mc.gameRenderer.mainCamera();
-					hojaCamara.printf(Locale.ROOT, "%.5f,%.5f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f%n", video, juegoAntes, c.position().x, c.position().y, c.position().z, c.yRot(), c.xRot(), c.getFov());
+					hojaCamara.printf(Locale.ROOT, "%.5f,%.5f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.3f%n", video, juegoAntes, c.position().x, c.position().y, c.position().z, c.yRot(), c.xRot(), c.getFov(), vista == null ? 0 : vista.roll);
 				}
 			}
 			n++;
@@ -529,5 +557,6 @@ public final class Director implements ClientModInitializer {
 		toma = null;
 		jugador = null;
 		fase = Fase.LIBRE;
+		Mallas.quitar(mc);
 	}
 }

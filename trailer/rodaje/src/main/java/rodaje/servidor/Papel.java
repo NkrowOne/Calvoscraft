@@ -28,6 +28,7 @@ final class Papel {
 	private boolean corre;
 	private JsonElement mira;
 	private String pelea;
+	private Double frente;
 	private double garra = 1;
 	private double radio;
 	private Vec3 casa;
@@ -36,6 +37,7 @@ final class Papel {
 	private int lado, cambia, descanso;
 	private float adelante, costado;
 	private boolean salta;
+	private boolean planea;
 	private final Random azar;
 
 	Papel(Estudio.Plano plano, JsonObject o, int semilla) {
@@ -141,6 +143,7 @@ final class Papel {
 		}
 		if (o.has("pelea")) {
 			pelea = o.get("pelea").getAsString();
+			frente = o.has("frente") ? o.get("frente").getAsDouble() : null;
 			garra = o.has("garra") ? o.get("garra").getAsDouble() : 1;
 			destino = null;
 			vuelo = null;
@@ -184,6 +187,9 @@ final class Papel {
 			n.destroyBlock(new BlockPos(p.get(0).getAsInt(), p.get(1).getAsInt(), p.get(2).getAsInt()), false, a, 512);
 			a.gesto(InteractionHand.MAIN_HAND);
 		}
+		if (o.has("planea")) {
+			planea = o.get("planea").getAsBoolean();
+		}
 		if (o.has("vuela")) {
 			JsonArray v = o.getAsJsonArray("vuela");
 			vuelo = new double[v.size()][];
@@ -192,7 +198,7 @@ final class Papel {
 				vuelo[i] = new double[] {q.get(0).getAsDouble(), q.get(1).getAsDouble(), q.get(2).getAsDouble(), q.get(3).getAsDouble()};
 			}
 			a.getAbilities().mayfly = true;
-			a.getAbilities().flying = true;
+			a.getAbilities().flying = !planea;
 			a.setNoGravity(true);
 		}
 	}
@@ -205,13 +211,18 @@ final class Papel {
 		}
 		double[] p = vuelo[i], q = vuelo[Math.min(i + 1, vuelo.length - 1)];
 		double u = q[0] == p[0] ? 1 : Mth.clamp((t - p[0]) / (q[0] - p[0]), 0, 1);
-		u = u * u * (3 - 2 * u);
+		if (!planea) {
+			u = u * u * (3 - 2 * u);
+		} else if (!a.isFallFlying()) {
+			a.startFallFlying();
+		}
 		Vec3 v = new Vec3(p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u, p[3] + (q[3] - p[3]) * u);
 		Vec3 d = v.subtract(a.position());
 		if (mira == null && d.horizontalDistanceSqr() > 1e-4) {
-			girar(a, a.getEyePosition().add(d.x * 20, -0.2, d.z * 20), 18);
+			girar(a, a.getEyePosition().add(d.x * 20, planea ? d.y * 20 : -0.2, d.z * 20), planea ? 60 : 18);
 		}
 		a.setDeltaMovement(Vec3.ZERO);
+		a.clearFire();
 		a.setPos(v);
 		a.setOnGround(false);
 	}
@@ -261,6 +272,10 @@ final class Papel {
 		if (cambia-- <= 0) {
 			lado = azar.nextInt(3) - 1;
 			cambia = 7 + azar.nextInt(13);
+		}
+		if (frente != null) {
+			double falta = Mth.wrapDegrees(Math.toDegrees(Math.atan2(a.getX() - e.getX(), e.getZ() - a.getZ())) - frente);
+			lado = Math.abs(falta) > 14 ? (falta > 0 ? -1 : 1) : lado;
 		}
 		boolean lejos = d > 2.7;
 		adelante = lejos ? 1 : d < 1.5 ? -0.5f : 0.25f;

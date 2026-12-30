@@ -150,6 +150,11 @@
   "setblock 281 73 -7 short_grass",
   "setblock 264 73 6 short_grass",
   "fill 233 73 -7 274 78 7 air",
+  "setblock 268 76 -4 light[level=11]",
+  "setblock 268 76 4 light[level=11]",
+  "setblock 262 77 -1 light[level=11]",
+  "setblock 256 77 3 light[level=10]",
+  "setblock 249 77 -2 light[level=11]",
   "kill @e[type=item]"
  ],
  "camara": [
@@ -190,9 +195,25 @@
    "fov": 36
   }
  ],
- "apunta": "PeluquinLoco,!item",
- "alto": 0.75,
- "blando": 5,
+ "apunta": [
+  [
+   0,
+   "PeluquinLoco",
+   0.8
+  ],
+  [
+   0.8357915,
+   "PeluquinLoco,!item",
+   0.45
+  ],
+  [
+   0.9376351249999999,
+   "!item",
+   0.2
+  ]
+ ],
+ "blando": 4,
+ "cadaver": true,
  "velocidad": [
   [
    0,

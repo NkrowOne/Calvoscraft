@@ -43,6 +43,15 @@ public final class Actor extends ServerPlayer {
 		setYBodyRot(yaw);
 	}
 
+	/** Con «cadaver» en el plano, el caído se queda tendido: la nube de humo taparía la calva. */
+	@Override
+	protected void tickDeath() {
+		if (Estudio.quedan() && deathTime >= 18) {
+			return;
+		}
+		super.tickDeath();
+	}
+
 	@Override
 	public boolean isClientAuthoritative() {
 		return false;
