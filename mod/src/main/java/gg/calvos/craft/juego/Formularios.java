@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
@@ -352,7 +353,14 @@ public final class Formularios {
 	}
 
 	static Boton boton(ServerPlayer j, ItemStack i, String imagen, Runnable accion) {
-		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i), true), imagen != null ? imagen : imagen(i), accion);
+		if (imagen == null) {
+			imagen = imagen(i);
+		}
+		if (imagen == null && !i.isEmpty()) {
+			// Es de un mod y no tiene dibujo propio: el del objeto normal con el que se ve en la mano.
+			imagen = imagen(PolymerItemUtils.getPolymerItemStack(i, j.connection.getPacketContext(), j.registryAccess()));
+		}
+		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i), true), imagen, accion);
 	}
 
 	/** Lo que en Java es un objeto que solo se mira. Si su nombre no tiene color, va en amarillo para que se distinga de la explicación. */
