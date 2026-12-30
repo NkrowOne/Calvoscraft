@@ -4,6 +4,7 @@ import gg.calvos.craft.ciudad.CreeperCalvo;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
+import gg.calvos.craft.ciudad.TumbaBedrock;
 import gg.calvos.craft.juego.Formularios;
 import java.util.HashMap;
 import java.util.Map;
@@ -80,6 +81,7 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "ruleta");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
+		TumbaBedrock.cabezas = new CabezasGeyser(this.geyserApi());
 		Formularios.emisor = new FormulariosGeyser(this.geyserApi());
 	}
 
