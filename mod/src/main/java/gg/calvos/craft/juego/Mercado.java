@@ -250,7 +250,7 @@ public final class Mercado {
 
 	/** Clic en Candela. */
 	public static void abrir(ServerPlayer j) {
-		String frase = Vecinos.fraseTienda(j);
+		String frase = Vecinos.fraseTienda(j, "mercado");
 		abrir(j, Pestana.COMPRAR, frase.isEmpty() ? "¿En qué puedo ayudarte?" : frase);
 	}
 

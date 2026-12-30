@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -25,13 +26,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
-/** Los vecinos que pasean por la ciudad, y Candela, que atiende el mercado. Quiénes son y qué dicen está en calvoscraft/vecinos.json; su aspecto sale de herramientas/generar_vecinos.py. */
+/** Los vecinos que pasean por la ciudad, y los que atienden un puesto. Quiénes son y qué dicen está en calvoscraft/vecinos.json; su aspecto sale de herramientas/generar_vecinos.py. */
 public final class Vecinos {
 	private static final int VISTA = 72;
 	private static final double SE_PARA = 2.6;
 	/** Lo que avanzan cada dos tics, en puntos de la ruta, que están a medio bloque. */
 	private static final double PASO = 0.34;
-	private static final String TENDERA = "candela";
+	/** Lo que abre quien atiende cada puesto. La clave es la de su sitio en ciudad.json y la del «puesto» del vecino en vecinos.json. */
+	private static final Map<String, Consumer<ServerPlayer>> PUESTOS = Map.of("mercado", Mercado::abrir);
 	/** Desde dónde atiende a quien se acerca a su puesto. */
 	private static final double ATIENDE = 5;
 	/** Pasado este tiempo con el menú abierto, ya no dice nada al cerrarlo. */
@@ -179,21 +181,25 @@ public final class Vecinos {
 		JsonArray paseos = Boceto.DATOS.getAsJsonArray("paseos");
 		for (var e : datos.getAsJsonArray("vecinos")) {
 			Charla.Repertorio r = gson.fromJson(e, Charla.Repertorio.class);
-			double[][] ruta = andable(gson.fromJson(paseos.get(r.ruta), double[][].class));
-			VECINOS.add(new Vecino(r, ruta, nivel.getRandom().nextInt(ruta.length), r.id.equals(TENDERA) ? puesto() : null));
+			double[] puesto = r.puesto == null ? null : puesto(r.puesto);
+			if (puesto == null && r.ruta < 0) {
+				continue; // Solo atiende, y la ciudad aún no tiene su puesto.
+			}
+			double[][] ruta = andable(gson.fromJson(paseos.get(Math.max(0, r.ruta)), double[][].class));
+			VECINOS.add(new Vecino(r, ruta, nivel.getRandom().nextInt(ruta.length), puesto));
 		}
 	}
 
-	/** El sitio de Candela en el mercado; null si la ciudad aún no lo tiene. */
-	private static double[] puesto() {
-		JsonObject m = Boceto.DATOS.getAsJsonObject("mercado");
+	/** El sitio de quien atiende ese puesto; null si la ciudad aún no lo tiene. */
+	private static double[] puesto(String cual) {
+		JsonObject m = Boceto.DATOS.getAsJsonObject(cual);
 		return m == null ? null : new double[] {m.get("x").getAsDouble(), m.get("y").getAsDouble(), m.get("z").getAsDouble(), m.get("giro").getAsDouble()};
 	}
 
-	/** Algo corto de Candela, para la cabecera del menú del mercado. */
-	public static String fraseTienda(ServerPlayer j) {
+	/** Algo corto de quien atiende ese puesto, para la cabecera de su menú. */
+	public static String fraseTienda(ServerPlayer j, String puesto) {
 		for (Vecino v : VECINOS) {
-			if (v.voz.tienda != null) {
+			if (puesto.equals(v.voz.puesto)) {
 				return Charla.una(v.voz.tienda, j.getRandom());
 			}
 		}
@@ -462,7 +468,7 @@ public final class Vecinos {
 					}
 				} else if (v.puesto != null) {
 					Bocadillo.callar(v.voz.id, j);
-					Mercado.abrir(j);
+					PUESTOS.get(v.voz.puesto).accept(j);
 					if (!Bocadillo.espera(v.voz.id, j)) {
 						LUEGO.put(j.getUUID(), new Luego(v, t + TRAS_MENU));
 					}

@@ -181,6 +181,13 @@ def trajes():
     t.pinta("cuerpo", lambda c, x, y: (250, 240, 236) if c == "frente" and x in (3, 4) else ORO if c == "frente" and x == 5 and y % 3 == 1 else None)
     t.pinta("pierna_d pierna_i", lambda c, x, y: (134, 96, 146) if c not in ("arriba", "abajo") and y < 9 and not (x + y) % 4 else (120, 84, 130) if c not in ("arriba", "abajo") and y < 9 else None, True).guardar()
 
+    t = Traje("casilda", (244, 202, 174)).ropa((140, 50, 54), 7, (58, 50, 48), (44, 34, 30)).cara((70, 130, 96), (156, 70, 36), "sonrisa", (240, 120, 104))
+    t.pinta("brazo_d brazo_i", lambda c, x, y: CUERO if c not in ("arriba", "abajo") and y in (9, 10) else METAL if c == "frente" and y == 8 and x in (1, 2) else None, True)  # muñequeras
+    t.delantal((104, 72, 48), (74, 50, 34)).pinta("cuerpo", lambda c, x, y: ORO if c == "frente" and (x, y) in ((1, 2), (6, 2)) else METAL if c == "frente" and x in (3, 4) and y == 7 else None, True)
+    for x, y in ((1, 5), (6, 5), (5, 6)):  # pecas, y una mancha de hollín
+        t.punto(8 + x, 8 + y, mezcla(t.piel, (170, 90, 60), 0.4) if y == 5 else mezcla(t.piel, NEGRO, 0.35))
+    t.guardar()
+
 
 # --- Lo que llevan en la cabeza (la cabeza va de -6,4 a 6,4 en los tres ejes y mira a z negativa) -------
 
@@ -282,6 +289,16 @@ def cabezas():
     m.caja(-7.2, 2.8, -7.2, 7.2, 5.6, 7.2, tejido((250, 236, 226))).caja(-6.9, 5.4, -6.9, 6.9, 9, 6.9, la).caja(-5.4, 8.8, -5.4, 5.4, 11, 5.4, la).par(6.4, -3.2, -2.8, 7.6, 3.2, 2.8, la).par(6.7, -7.4, -0.5, 7.3, -3, 0.5, (250, 236, 226))
     po = lambda p: por((250, 240, 232), 0.82 + 0.25 * azar(p.i, p.j, p.cara))
     m.caja(-2.4, 10.6, -2.4, 2.4, 15, 2.4, po).caja(-2.9, 11.2, -1.7, 2.9, 14.4, 1.7, po).caja(-1.7, 11.2, -2.9, 1.7, 14.4, 2.9, po)
+
+    m = nuevo("casilda")  # melena pelirroja con dos trenzas y una olla por casco
+    pe = lambda p: por((196, 84, 38), 0.8 + 0.32 * azar(p.i, p.j // 3, p.cara))
+    ac = lambda p: por((126, 134, 148), 0.9 + 0.16 * azar(p.i // 2, p.j, p.cara))
+    m.caja(-6.9, -5.6, 1.6, 6.9, 5.4, 7.4, pe).par(6.2, -3.4, -4.8, 7.4, 5.4, 2.4, pe).caja(-6.8, 3.0, -7.3, -1.2, 5.6, -6.2, pe, (0, 0, 6)).caja(0.2, 3.2, -7.3, 6.8, 5.6, -6.2, pe, (0, 0, -8))
+    for k in range(4):
+        m.par(5.6 - 0.35 * (k % 2), -7.0 - 2.4 * k, -6.4, 8.0 - 0.35 * (k % 2), -4.6 - 2.4 * k, -4.0, pe, (0, 0, 10 if k % 2 else -10))
+    m.par(5.9, -14.8, -6.1, 7.7, -13.8, -4.3, ORO).par(6.0, -16.6, -6.0, 7.5, -14.7, -4.4, pe)
+    m.caja(-7.7, 4.8, -7.7, 7.7, 6.2, 7.7, liso((92, 98, 112))).caja(-7.2, 6.0, -7.2, 7.2, 11.6, 7.2, ac).caja(-6.2, 11.4, -6.2, 6.2, 12.6, 6.2, ac)
+    m.par(7.1, 8.2, -2.6, 9.4, 9.2, -1.6, liso((60, 62, 72))).par(7.1, 8.2, 1.6, 9.4, 9.2, 2.6, liso((60, 62, 72))).par(8.6, 8.2, -2.6, 9.6, 9.2, 2.6, liso((60, 62, 72)))
     return l
 
 
