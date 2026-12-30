@@ -1,0 +1,68 @@
+{
+ "dura": 1.3716,
+ "antes": 1.4,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 1500",
+  "gamemode survival @yo",
+  "clear @yo",
+  "item replace entity @yo hotbar.0 with diamond_sword",
+  "item replace entity @yo hotbar.1 with bread 16",
+  "item replace entity @yo hotbar.2 with golden_apple 5",
+  "effect give @yo saturation 2 10 true",
+  "tp @yo -3.2 75 5.5 90 4",
+  "misiones poner @yo candela 2"
+ ],
+ "hud": true,
+ "sinAviso": true,
+ "escala": 2.8125,
+ "sucesos": [
+  {
+   "t": -0.98,
+   "ivy": true
+  },
+  {
+   "t": 0.32,
+   "mision": "candela"
+  }
+ ],
+ "jugador": {
+  "semilla": 3,
+  "hace": [
+   {
+    "t": -1.3,
+    "cierra": true
+   },
+   {
+    "t": -1.2,
+    "apunta": [
+     -11.5,
+     76.6,
+     5.5
+    ],
+    "suave": 14
+   },
+   {
+    "t": -0.7,
+    "pulsa": "adelante correr"
+   },
+   {
+    "t": 0.22,
+    "suelta": "adelante correr"
+   }
+  ]
+ },
+ "fov": 84
+}

@@ -1,0 +1,127 @@
+{
+ "dura": 2.4432,
+ "antes": 1.6,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 11300",
+  "setblock 14 77 -1 light[level=12] keep",
+  "setblock 15 76 0 light[level=11] keep",
+  "summon cat 16.84 75 -4.47 {Tags:[\"rodaje\"],variant:\"minecraft:white\",NoAI:1b,NoGravity:1b,Silent:1b,Invulnerable:1b,Sitting:1b,Rotation:[30f,5f]}"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    14.85,
+    75.7,
+    -1.4
+   ],
+   "mira": [
+    17.25,
+    76.12,
+    -3.55
+   ],
+   "fov": 68
+  },
+  {
+   "t": 0.5,
+   "p": [
+    15.05,
+    75.64,
+    -1.55
+   ],
+   "mira": [
+    17.25,
+    76.12,
+    -3.55
+   ],
+   "fov": 65
+  },
+  {
+   "t": 2.4432,
+   "p": [
+    15.4,
+    75.6,
+    -1.8
+   ],
+   "mira": [
+    17.25,
+    76.15,
+    -3.6
+   ],
+   "fov": 62
+  }
+ ],
+ "golpes": [
+  [
+   0.03,
+   0.9
+  ],
+  [
+   1.6073745,
+   0.6
+  ]
+ ],
+ "pulso": 0.12,
+ "mallas": [
+  {
+   "malla": "saludo",
+   "p": [
+    17.25,
+    75,
+    -3.5
+   ],
+   "desde": 0
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -1.5,
+   "ivy": false
+  },
+  {
+   "t": -1.4,
+   "cmd": "execute positioned 17.5 75 -5.5 as @e[type=minecraft:text_display,distance=..16] run data merge entity @s {view_range:0f}"
+  },
+  {
+   "t": -1.4,
+   "cmd": "execute positioned 17.5 75 -5.5 run tp @e[type=cat,distance=..9,tag=!rodaje] 17.5 60 -5.5"
+  },
+  {
+   "t": -1.2,
+   "cmd": "execute positioned 17.5 75 -5.5 run tp @e[type=cat,distance=..9,tag=!rodaje] 17.5 60 -5.5"
+  },
+  {
+   "t": 1.607,
+   "cmd": "particle dust{color:[0.36,1.0,0.78],scale:1.1} 17.25 77.0 -3.5 0.8 0.5 0.8 0 9"
+  },
+  {
+   "t": 1.627,
+   "cmd": "particle dust{color:[0.98,0.8,0.33],scale:1.1} 17.25 77.0 -3.5 0.8 0.5 0.8 0 9"
+  },
+  {
+   "t": 1.647,
+   "cmd": "particle dust{color:[0.77,0.63,0.87],scale:1.1} 17.25 77.0 -3.5 0.8 0.5 0.8 0 9"
+  },
+  {
+   "t": 1.667,
+   "cmd": "particle dust{color:[1.0,0.51,0.84],scale:1.1} 17.25 77.0 -3.5 0.8 0.5 0.8 0 9"
+  },
+  {
+   "t": 1.687,
+   "cmd": "particle dust{color:[0.47,0.86,1.0],scale:1.1} 17.25 77.0 -3.5 0.8 0.5 0.8 0 9"
+  }
+ ]
+}

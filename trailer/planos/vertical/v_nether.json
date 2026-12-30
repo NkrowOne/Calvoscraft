@@ -1,0 +1,232 @@
+{
+ "dura": 1.3716,
+ "antes": 1,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 6000"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    115.678,
+    62.333,
+    109.592
+   ],
+   "mira": [
+    113.478,
+    61.033,
+    96.392
+   ],
+   "fov": 87.44
+  },
+  {
+   "t": 1.3716,
+   "p": [
+    108.782,
+    57.261,
+    77.795
+   ],
+   "mira": [
+    111.182,
+    56.661,
+    65.195
+   ],
+   "fov": 81.35
+  }
+ ],
+ "mundo": "minecraft:the_nether",
+ "radio": 10,
+ "paciencia": 20000,
+ "pulso": 0.5,
+ "actores": [
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    115.5,
+    60.5,
+    104
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.95,
+     "planea": true,
+     "vuela": [
+      [
+       -0.95,
+       116.5,
+       64,
+       124
+      ],
+      [
+       1.6,
+       110,
+       55.5,
+       66
+      ]
+     ]
+    }
+   ],
+   "equipo": {
+    "peto": "elytra",
+    "mano": "firework_rocket"
+   }
+  },
+  {
+   "nombre": "Calvorota",
+   "p": [
+    121,
+    62,
+    101
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.95,
+     "planea": true,
+     "vuela": [
+      [
+       -0.95,
+       121.5,
+       66,
+       119
+      ],
+      [
+       1.6,
+       114.5,
+       57,
+       60
+      ]
+     ]
+    }
+   ],
+   "equipo": {
+    "peto": "elytra",
+    "mano": "diamond_sword[enchantment_glint_override=true]"
+   }
+  },
+  {
+   "nombre": "Alopecia",
+   "p": [
+    110,
+    64,
+    99
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "hace": [
+    {
+     "t": -0.95,
+     "planea": true,
+     "vuela": [
+      [
+       -0.95,
+       111,
+       67,
+       117
+      ],
+      [
+       1.6,
+       105,
+       58.5,
+       58
+      ]
+     ]
+    }
+   ],
+   "equipo": {
+    "peto": "elytra",
+    "mano": "diamond_sword[enchantment_glint_override=true]"
+   }
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 116 66 125 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 116 65 121 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 116 65 118 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 115 64 114 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 115 64 110 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 114 63 107 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 114 63 103 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 114 62 99 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 113 62 96 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 113 61 92 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 112 60 88 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 112 60 85 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 111 59 81 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 111 59 78 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 111 58 74 light[level=14] keep"
+  },
+  {
+   "t": -0.94,
+   "cmd": "execute in minecraft:the_nether run setblock 110 58 70 light[level=14] keep"
+  },
+  {
+   "t": -0.9,
+   "cmd": "execute in minecraft:the_nether run summon ghast 101 63 58 {Tags:[\"rodaje\"],NoAI:1b,Rotation:[-20f,0f]}"
+  },
+  {
+   "t": -0.9,
+   "cmd": "execute in minecraft:the_nether run summon ghast 124 66 48 {Tags:[\"rodaje\"],NoAI:1b,Rotation:[20f,0f]}"
+  }
+ ]
+}

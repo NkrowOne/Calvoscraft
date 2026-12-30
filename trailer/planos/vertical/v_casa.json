@@ -1,0 +1,156 @@
+{
+ "dura": 2.7111,
+ "antes": 1,
+ "sombreador": "P",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 1500",
+  "parcela admin asignar 37 DonCalvo"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    31,
+    78.0,
+    -135.2
+   ],
+   "r": [
+    180.0,
+    -7.696,
+    0
+   ],
+   "fov": 80
+  },
+  {
+   "t": 1.2055,
+   "p": [
+    31,
+    81.0,
+    -130.4
+   ],
+   "r": [
+    180.0,
+    -1.064,
+    0
+   ],
+   "fov": 79
+  },
+  {
+   "t": 2.7111,
+   "p": [
+    31,
+    83.2,
+    -127.2
+   ],
+   "r": [
+    180.0,
+    2.796,
+    0
+   ],
+   "fov": 77
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -0.9,
+   "de": "DonCalvo",
+   "entrada": "dorada"
+  }
+ ],
+ "casas": [
+  {
+   "esquina": [
+    24,
+    75,
+    -158
+   ],
+   "casa": "castillo_calvo",
+   "t": 0.1,
+   "dura": 2.06106175
+  }
+ ],
+ "actores": [
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    29.6,
+    76,
+    -141.4
+   ],
+   "yaw": 180,
+   "pitch": -20,
+   "hace": [
+    {
+     "t": -0.5,
+     "mira": [
+      31,
+      84,
+      -151
+     ]
+    },
+    {
+     "t": 0.0,
+     "gesto": true
+    },
+    {
+     "t": 0.3,
+     "gesto": true
+    },
+    {
+     "t": 0.6,
+     "gesto": true
+    },
+    {
+     "t": 0.9,
+     "gesto": true
+    },
+    {
+     "t": 1.2,
+     "gesto": true
+    },
+    {
+     "t": 1.5,
+     "gesto": true
+    },
+    {
+     "t": 1.8,
+     "gesto": true
+    },
+    {
+     "t": 2.1,
+     "gesto": true
+    },
+    {
+     "t": 2.4,
+     "gesto": true
+    }
+   ],
+   "equipo": {
+    "mano": "golden_shovel"
+   }
+  }
+ ],
+ "mallas": [
+  {
+   "malla": "dirige",
+   "p": [
+    31.6,
+    76,
+    -141.0
+   ],
+   "desde": 0
+  }
+ ]
+}

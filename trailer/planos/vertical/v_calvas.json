@@ -1,0 +1,75 @@
+{
+ "dura": 2.4432,
+ "antes": 1,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 350",
+  "setblock 195 103 -4 barrier",
+  "setblock 195 103 -3 barrier"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    198.2,
+    106.0,
+    -3.85
+   ],
+   "r": [
+    85.5,
+    0.5,
+    0
+   ],
+   "fov": 52
+  },
+  {
+   "t": 2.4432,
+   "p": [
+    197.5,
+    105.85,
+    -3.75
+   ],
+   "r": [
+    86.5,
+    0,
+    0
+   ],
+   "fov": 46
+  }
+ ],
+ "pulso": 0.12,
+ "actores": [
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    195.6,
+    104,
+    -3.5
+   ],
+   "yaw": 90,
+   "pitch": 2,
+   "hace": [
+    {
+     "t": -0.8,
+     "mira": [
+      120,
+      104,
+      -6
+     ]
+    }
+   ]
+  }
+ ]
+}

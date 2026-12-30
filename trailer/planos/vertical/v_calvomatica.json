@@ -1,0 +1,116 @@
+{
+ "dura": 1.3716,
+ "antes": 7.2,
+ "sombreador": "U",
+ "ordenes": [
+  "gamerule advance_time false",
+  "time rate 1",
+  "gamerule advance_weather false",
+  "weather clear",
+  "gamerule player_movement_check false",
+  "gamerule spawn_mobs false",
+  "gamerule send_command_feedback false",
+  "gamerule show_death_messages false",
+  "gamerule show_advancement_messages false",
+  "gamerule keep_inventory false",
+  "kill @e[tag=rodaje]",
+  "bossbar remove rodaje:x",
+  "time set 12700",
+  "monedas dar DonCalvo 500"
+ ],
+ "camara": [
+  {
+   "t": 0,
+   "p": [
+    -4.4,
+    76.6,
+    3.3
+   ],
+   "mira": [
+    -15.5,
+    79.2,
+    -4.0
+   ],
+   "fov": 88.11,
+   "r": [
+    0,
+    -10,
+    0
+   ]
+  },
+  {
+   "t": 1.3716,
+   "p": [
+    -5.5,
+    76.8,
+    2.3
+   ],
+   "mira": [
+    -15.5,
+    79.4,
+    -4.2
+   ],
+   "fov": 83.68,
+   "r": [
+    0,
+    -10,
+    0
+   ]
+  }
+ ],
+ "actores": [
+  {
+   "nombre": "DonCalvo",
+   "p": [
+    -9.2,
+    75,
+    -1.9
+   ],
+   "yaw": 125,
+   "pitch": -10,
+   "hace": [
+    {
+     "t": -0.07,
+     "salta": true
+    },
+    {
+     "t": 0.466,
+     "salta": true
+    },
+    {
+     "t": 1.002,
+     "salta": true
+    }
+   ]
+  }
+ ],
+ "mallas": [
+  {
+   "malla": "premio",
+   "p": [
+    -10.1,
+    75,
+    0.7
+   ],
+   "desde": 0
+  }
+ ],
+ "sucesos": [
+  {
+   "t": -0.98,
+   "ivy": false
+  },
+  {
+   "t": -7.15,
+   "de": "DonCalvo",
+   "cuenta": {
+    "sinOro": 39,
+    "monedas": 500
+   }
+  },
+  {
+   "t": -6.5,
+   "cmd": "execute as DonCalvo at @s run calvomatica tirar"
+  }
+ ]
+}
