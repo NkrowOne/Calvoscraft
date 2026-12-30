@@ -71,6 +71,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		sesionLauncher = leerSesion();
 		KeyMappingHelper.registerKeyMapping(PERFIL);
 		Tarjetas.registrar();
+		TeclaNovedades.registrar();
 		if (sesionLauncher == null) {
 			AvisoVersion.registrar(); // El launcher actualiza el modpack antes de abrir el juego.
 		}

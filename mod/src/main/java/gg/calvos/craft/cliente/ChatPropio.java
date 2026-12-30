@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import com.google.common.collect.MapMaker;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Fallos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -76,6 +77,22 @@ public final class ChatPropio {
 	/** Las filas que caben con seguridad, para que al subir se llegue siempre al primer mensaje. */
 	public static int porPagina(int alto) {
 		return Math.max(1, alto / (FILA + 3));
+	}
+
+	/** El aviso de JEI de que el servidor no le envía recetas: no sirve al jugador, y quien instaló el modpack hace tiempo aún lo tiene activado. */
+	public static boolean sobra(Component c) {
+		return c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("jei.message.server.recipe.sync") && CajaDelChat.enCalvosCraft()
+			|| c.getSiblings().stream().anyMatch(ChatPropio::sobra);
+	}
+
+	/** Los errores que escriben los mods en este ordenador, con el aspecto de los demás. Lo que dice el chat de voz, sin su nombre delante. */
+	public static Component propio(Component c) {
+		if (!CajaDelChat.enCalvosCraft()) {
+			return c;
+		}
+		List<Component> partes = c.getSiblings();
+		boolean voz = partes.size() == 3 && partes.getLast().getContents() instanceof TranslatableContents t && t.getKey().startsWith("message.voicechat.");
+		return Fallos.vestir(voz ? Component.empty().withStyle(c.getStyle()).append(partes.getLast()) : c);
 	}
 
 	/** Parte un mensaje en filas, sin el dibujo de delante ni la banda, que se pintan aparte. */

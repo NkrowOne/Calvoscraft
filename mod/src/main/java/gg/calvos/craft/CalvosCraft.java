@@ -41,6 +41,7 @@ import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Nombres;
+import gg.calvos.craft.juego.Novedades;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Portales;
@@ -161,6 +162,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Cuentas.cargar();
 			Administradores.cargar(s);
 			Existencias.cargar(s);
+			Novedades.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
