@@ -390,7 +390,7 @@ abstract class Partida {
 
 		@Override
 		ItemStack arma() {
-			return objeto(Items.COD, "&bBacalao de guerra", "&7Golpea para empujar. Cuanto más dura la partida, más lejos manda");
+			return objeto(Items.COD, "&bBacalao de guerra", "&7Golpea a los demás para tirarlos");
 		}
 
 		@Override
