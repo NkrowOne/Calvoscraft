@@ -46,8 +46,6 @@ public final class Senales extends Block implements PolymerBlock, BlockWithEleme
 	/** Primera mitad del identificador de los que ven los de Bedrock; la otra es el puesto en la lista, desde 1. */
 	private static final long MARCA = 0x63616C766F730001L;
 	private static final Map<BlockPos, Cartel> SITIOS = new HashMap<>();
-	/** El barrio que dice el pilar de cada parcela, por su número. */
-	private static final Map<Integer, String> BARRIOS = new HashMap<>();
 
 	/**
 	 * @param lado del centro del bloque al del cartel
@@ -69,9 +67,6 @@ public final class Senales extends Block implements PolymerBlock, BlockWithEleme
 		for (int i = 0; i < lista.size(); i++) {
 			JsonObject o = lista.get(i).getAsJsonObject();
 			BlockPos pos = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
-			if (o.has("barrio")) {
-				BARRIOS.put(o.get("numero").getAsInt(), o.get("barrio").getAsString());
-			}
 			String modelo = "senal/" + o.get("n").getAsString();
 			SITIOS.put(pos, o.has("giro")
 				? new Cartel(i + 1, modelo, new Vec3(o.get("cx").getAsDouble() - pos.getX() - 0.5, -0.5, o.get("cz").getAsDouble() - pos.getZ() - 0.5), o.get("giro").getAsFloat(), 2.5F, 2, 0, 46, 1.2F)
@@ -79,11 +74,6 @@ public final class Senales extends Block implements PolymerBlock, BlockWithEleme
 					? new Cartel(i + 1, modelo, new Vec3(0, -0.5, 0), 0, 2, 2, 46, 0, 1.2F)
 					: new Cartel(i + 1, modelo, new Vec3(0, -0.5, 0), 0, 0.75F, 1, 46, 0, 0.7F));
 		}
-	}
-
-	/** El barrio de esa parcela: norte, sur, este u oeste. */
-	public static String barrio(int parcela) {
-		return BARRIOS.get(parcela);
 	}
 
 	/** Cuál es el que ve un jugador de Bedrock, o 0 si esa entidad no es un cartel. */

@@ -62,7 +62,6 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - La **entrada** es un arco de piedra con faroles sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - **Inmobiliaria** (`/inmobiliaria`, Amparo en la plaza o la placa de la entrada): los jugadores se venden entre ellos las medianas y las grandes.
-  - Cada parcela lleva la etiqueta de su barrio y se pueden filtrar por zona. El barrio es el del pilar de su entrada (`senales.json`, `Senales.barrio`) y los colores, los de `plano_ciudad.py`.
   - Precio entre la mitad y el triple del oficial. Al precio de la ciudad no hay límite de pagos; si es otro, la diferencia cuenta para quien la entrega (`Traspasos.impideVenta`), y quien no tiene margen no puede ponerla tan barata. Quien vende recibe el 90 %; el resto desaparece del juego («Comisión de las parcelas» en `/monedas semana`).
   - Las dos partes necesitan 3 horas de juego activo, y quien compra, que le toque ese tamaño.
   - Se entrega siempre vacía: las personas y las mascotas salen a la puerta, se borra todo y, hasta que termina, nadie construye en ella (`Titulo.porVaciar`; si el servidor se corta, sigue al arrancar). Los amigos de quien vende pierden el permiso.

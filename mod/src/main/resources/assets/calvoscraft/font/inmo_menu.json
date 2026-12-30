@@ -394,137 +394,11 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/inmo_zonas_00.png",
-   "height": 56,
-   "ascent": -40,
-   "chars": [
-    "\ue629"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_zonas_01.png",
-   "height": 56,
-   "ascent": -40,
-   "chars": [
-    "\ue62a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_zonas_02.png",
-   "height": 56,
-   "ascent": -40,
-   "chars": [
-    "\ue62b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_marco_norte_00.png",
-   "height": 19,
-   "ascent": -40,
-   "chars": [
-    "\ue62c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_marco_oeste_00.png",
-   "height": 19,
-   "ascent": -58,
-   "chars": [
-    "\ue62d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_marco_todas_00.png",
-   "height": 19,
-   "ascent": -58,
-   "chars": [
-    "\ue62e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_marco_este_00.png",
-   "height": 19,
-   "ascent": -58,
-   "chars": [
-    "\ue62f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_marco_sur_00.png",
-   "height": 19,
-   "ascent": -76,
-   "chars": [
-    "\ue630"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_filtro_norte_00.png",
-   "height": 19,
-   "ascent": -21,
-   "chars": [
-    "\ue631"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_filtro_oeste_00.png",
-   "height": 19,
-   "ascent": -21,
-   "chars": [
-    "\ue632"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_filtro_todas_00.png",
-   "height": 19,
-   "ascent": -21,
-   "chars": [
-    "\ue633"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_filtro_este_00.png",
-   "height": 19,
-   "ascent": -21,
-   "chars": [
-    "\ue634"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_filtro_sur_00.png",
-   "height": 19,
-   "ascent": -21,
-   "chars": [
-    "\ue635"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "calvoscraft:font/inmo_numero0.png",
    "height": 14,
    "ascent": -43,
    "chars": [
-    "\ue636\ue637\ue638\ue639"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_etiqueta0.png",
-   "height": 9,
-   "ascent": -42,
-   "chars": [
-    "\ue63a\ue63b\ue63c\ue63d"
+    "\ue629\ue62a\ue62b\ue62c"
    ]
   },
   {
@@ -533,16 +407,7 @@
    "height": 14,
    "ascent": -61,
    "chars": [
-    "\ue63e\ue63f\ue640\ue641"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_etiqueta1.png",
-   "height": 9,
-   "ascent": -60,
-   "chars": [
-    "\ue642\ue643\ue644\ue645"
+    "\ue62d\ue62e\ue62f\ue630"
    ]
   },
   {
@@ -551,25 +416,7 @@
    "height": 14,
    "ascent": -79,
    "chars": [
-    "\ue646\ue647\ue648\ue649"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_etiqueta2.png",
-   "height": 9,
-   "ascent": -78,
-   "chars": [
-    "\ue64a\ue64b\ue64c\ue64d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/inmo_etiqueta_ficha.png",
-   "height": 9,
-   "ascent": -25,
-   "chars": [
-    "\ue64e\ue64f\ue650\ue651"
+    "\ue631\ue632\ue633\ue634"
    ]
   },
   {
@@ -578,7 +425,7 @@
    "height": 14,
    "ascent": -18,
    "chars": [
-    "\ue652\ue653\ue654\ue655"
+    "\ue635\ue636\ue637\ue638"
    ]
   },
   {
@@ -587,7 +434,7 @@
    "height": 14,
    "ascent": -18,
    "chars": [
-    "\ue656\ue657"
+    "\ue639\ue63a"
    ]
   },
   {
@@ -596,7 +443,7 @@
    "height": 14,
    "ascent": -20,
    "chars": [
-    "\ue658\ue659"
+    "\ue63b\ue63c"
    ]
   },
   {
@@ -605,7 +452,7 @@
    "height": 14,
    "ascent": -23,
    "chars": [
-    "\ue65a\ue65b"
+    "\ue63d\ue63e"
    ]
   },
   {
@@ -614,7 +461,7 @@
    "height": 14,
    "ascent": -27,
    "chars": [
-    "\ue65c\ue65d\ue65e\ue65f"
+    "\ue63f\ue640\ue641\ue642"
    ]
   },
   {
@@ -623,7 +470,7 @@
    "height": 14,
    "ascent": -27,
    "chars": [
-    "\ue660\ue661\ue662"
+    "\ue643\ue644\ue645"
    ]
   },
   {
@@ -632,7 +479,7 @@
    "height": 14,
    "ascent": -32,
    "chars": [
-    "\ue663\ue664\ue665\ue666"
+    "\ue646\ue647\ue648\ue649"
    ]
   },
   {
@@ -641,7 +488,7 @@
    "height": 14,
    "ascent": -34,
    "chars": [
-    "\ue667\ue668"
+    "\ue64a\ue64b"
    ]
   },
   {
@@ -650,7 +497,7 @@
    "height": 14,
    "ascent": -36,
    "chars": [
-    "\ue669\ue66a"
+    "\ue64c\ue64d"
    ]
   },
   {
@@ -659,7 +506,7 @@
    "height": 14,
    "ascent": -40,
    "chars": [
-    "\ue66b\ue66c"
+    "\ue64e\ue64f"
    ]
   },
   {
@@ -668,7 +515,7 @@
    "height": 14,
    "ascent": -43,
    "chars": [
-    "\ue66d\ue66e"
+    "\ue650\ue651"
    ]
   },
   {
@@ -677,7 +524,7 @@
    "height": 14,
    "ascent": -49,
    "chars": [
-    "\ue66f\ue670"
+    "\ue652\ue653"
    ]
   },
   {
@@ -686,7 +533,7 @@
    "height": 14,
    "ascent": -58,
    "chars": [
-    "\ue671\ue672"
+    "\ue654\ue655"
    ]
   },
   {
@@ -695,7 +542,7 @@
    "height": 14,
    "ascent": -65,
    "chars": [
-    "\ue673\ue674"
+    "\ue656\ue657"
    ]
   },
   {
@@ -704,7 +551,7 @@
    "height": 14,
    "ascent": -67,
    "chars": [
-    "\ue675\ue676"
+    "\ue658\ue659"
    ]
   },
   {
@@ -713,7 +560,7 @@
    "height": 14,
    "ascent": -71,
    "chars": [
-    "\ue677\ue678"
+    "\ue65a\ue65b"
    ]
   },
   {
@@ -722,7 +569,7 @@
    "height": 14,
    "ascent": -74,
    "chars": [
-    "\ue679\ue67a"
+    "\ue65c\ue65d"
    ]
   },
   {
@@ -731,7 +578,7 @@
    "height": 14,
    "ascent": -76,
    "chars": [
-    "\ue67b\ue67c\ue67d\ue67e"
+    "\ue65e\ue65f\ue660\ue661"
    ]
   }
  ]
