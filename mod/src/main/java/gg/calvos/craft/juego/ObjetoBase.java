@@ -4,6 +4,7 @@ import eu.pb4.polymer.core.api.item.PolymerItem;
 import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,20 @@ public final class ObjetoBase extends Item implements PolymerItem {
 	private static final Map<PiezaBase.Cual, ObjetoBase> TODOS = new EnumMap<>(PiezaBase.Cual.class);
 	/** A quién se le ha dicho ya que no le caben. */
 	private static final Set<UUID> SIN_SITIO = new HashSet<>();
+
+	/** Quien ha muerto con el Centinela encima, hasta que reaparece, y la última frase que leyó cada uno. */
+	private static final Set<UUID> CAIDOS = new HashSet<>();
+	private static final Map<UUID, Integer> ULTIMA = new HashMap<>();
+	private static final List<String> FRASES = List.of(
+		"Tu Centinela sigue a tu lado para protegerte… hasta después de la muerte.",
+		"Ni la muerte os separa: tu Centinela sigue contigo.",
+		"Has caído, pero tu Centinela no te abandona.",
+		"Tu Centinela ha vuelto contigo del otro lado. No pregunta: solo protege.",
+		"Tus cosas esperan en la tumba. Tu Centinela, a tu lado.",
+		"Fiel hasta el final, y después también: tu Centinela sigue contigo.",
+		"Tu Centinela ha salido de esta mejor que tú. Sigue en tu inventario.",
+		"Mueras donde mueras, tu Centinela vuelve contigo."
+	);
 
 	private final PiezaBase.Cual cual;
 
@@ -109,6 +124,8 @@ public final class ObjetoBase extends Item implements PolymerItem {
 
 	static void salir(UUID id) {
 		SIN_SITIO.remove(id);
+		CAIDOS.remove(id);
+		ULTIMA.remove(id);
 	}
 
 	/** Deja en su inventario las que tiene sin colocar, ni una más ni una menos. */
@@ -237,11 +254,26 @@ public final class ObjetoBase extends Item implements PolymerItem {
 	}
 
 	/** Al morir no van a la tumba: vuelven al reaparecer. */
-	static void quitar(Inventory i) {
+	static void quitar(ServerPlayer j) {
+		Inventory i = j.getInventory();
 		for (int n = 0; n < i.getContainerSize(); n++) {
 			if (es(i.getItem(n))) {
+				if (i.getItem(n).is(TODOS.get(PiezaBase.Cual.ATRIL))) {
+					CAIDOS.add(j.getUUID());
+				}
 				i.setItem(n, ItemStack.EMPTY);
 			}
+		}
+	}
+
+	/** Recién reaparecido: ya los lleva otra vez. Si murió con el Centinela encima, se lo recuerda con una frase distinta a la de la última vez. */
+	public static void renacer(ServerPlayer j) {
+		repasar(j);
+		if (CAIDOS.remove(j.getUUID()) && j.getInventory().contains(i -> i.is(TODOS.get(PiezaBase.Cual.ATRIL)))) {
+			int antes = ULTIMA.getOrDefault(j.getUUID(), -1), cual = j.getRandom().nextInt(FRASES.size() - (antes < 0 ? 0 : 1));
+			cual += antes >= 0 && cual >= antes ? 1 : 0;
+			ULTIMA.put(j.getUUID(), cual);
+			j.sendSystemMessage(Texto.aviso("&b" + FRASES.get(cual)));
 		}
 	}
 

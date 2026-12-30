@@ -52,7 +52,7 @@ public final class MuertesSeguidas {
 	/** La brújula no se guarda en la tumba: se da otra al reaparecer. Tampoco el Centinela ni las torretas (ver ObjetoBase). */
 	public static void quitarBrujulas(ServerPlayer j) {
 		Inventory i = j.getInventory();
-		ObjetoBase.quitar(i);
+		ObjetoBase.quitar(j);
 		for (int n = 0; n < i.getContainerSize(); n++) {
 			if (i.getItem(n).is(GravesRegistry.GRAVE_COMPASS_ITEM)) {
 				i.setItem(n, ItemStack.EMPTY);
