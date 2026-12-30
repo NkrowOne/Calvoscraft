@@ -50,7 +50,7 @@ public final class Ordenes {
 			VISIBLES.put(nombre, Set.of());
 		}
 		VISIBLES.put("parcela", Set.of("lista", "libres", "visitar", "reclamar", "info", "dejar"));
-		VISIBLES.put("musica", Set.of("mias", "subir", "borrar"));
+		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
 		VISIBLES.put("voicechat", Set.of("invite", "join", "leave"));

@@ -24,11 +24,13 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -123,13 +125,49 @@ public final class MenuMusica {
 		if (p < paginas) {
 			botones.add(Ventanas.con(boton("&fSiguiente", null, MEDIO, orden("/musica mias " + (p + 1))), "siguiente"));
 		}
-		if (l.isEmpty()) {
+		if (!l.isEmpty()) {
+			botones.add(boton("barrier", "&cEliminar una canción", "&7Tienes " + l.size() + (Administracion.puede(j) ? "" : " de " + Canciones.PROPIAS), MEDIO, orden("/musica eliminar")));
+		} else {
 			botones.add(boton("note_block", "&aSubir una canción", "&7Un archivo MP3 o WAV", ANCHO, orden("/musica subir")));
 		}
 		Ventanas.abrir(
 			j, "&e&lMis canciones", true, DialogAction.CLOSE, List.of(texto(l.isEmpty() ? "&fTodavía no has subido ninguna canción." : indicacion(j) + "\n&7" + quienOye(j))), List.of(), botones,
-			boton("Volver", null, 100, orden("/musica")), l.size() > 1 ? 2 : 1
+			boton("Volver", null, 100, orden("/musica")), l.isEmpty() ? 1 : 2
 		);
+	}
+
+	// ---- Eliminar ----
+
+	static void eliminar(ServerPlayer j) {
+		List<AudioFileMetadata> l = Musica.de(j.getUUID());
+		if (l.isEmpty()) {
+			mias(j, 1);
+			return;
+		}
+		// Un administrador puede tener más: las siguientes salen al eliminar estas.
+		List<ActionButton> botones = l.stream().limit(20).map(m -> boton("barrier", "&c" + Musica.nombre(m), null, MEDIO, orden("/musica eliminar " + m.getAudioId()))).toList();
+		Ventanas.abrir(
+			j, "&e&lEliminar una canción", true, DialogAction.CLOSE, List.of(texto("&fElige la canción que quieres eliminar.")), List.of(), botones, boton("Volver", null, 100, orden("/musica mias")), 2
+		);
+	}
+
+	static void eliminar(ServerPlayer j, String cual, boolean seguro) {
+		AudioFileMetadata m = Musica.de(j.getUUID()).stream().filter(x -> x.getAudioId().toString().equals(cual)).findFirst().orElse(null);
+		if (m == null) {
+			j.sendSystemMessage(Texto.aviso("&cEsa canción ya no está disponible."));
+			return;
+		}
+		String que = Musica.nombre(m);
+		if (!seguro) {
+			Ventanas.abrir(
+				j, "&e&l¿Eliminar «" + que + "»?", true, DialogAction.CLOSE, List.of(texto("&fLos discos que la llevan se quedarán sin sonido. &cNo se puede deshacer.")), List.of(),
+				List.of(boton("Conservarla", null, MEDIO, orden("/musica mias")), boton("&cEliminar", null, MEDIO, orden("/musica eliminar " + cual + " confirmar"))), null, 2
+			);
+			return;
+		}
+		Canciones.quitar(m, j.getUUID());
+		j.sendSystemMessage(Texto.aviso("&aHas eliminado ").append(Component.literal("«" + que + "»").withStyle(ChatFormatting.YELLOW)));
+		mias(j, 1);
 	}
 
 	// ---- Grabar ----
@@ -143,7 +181,7 @@ public final class MenuMusica {
 			return;
 		}
 		AudioFileMetadata m = AudioPlayerApi.instance().getAudioFileMetadata(id).orElse(null);
-		if (m == null || !Musica.esDelServidor(id) && !Musica.esDe(m, j.getUUID())) {
+		if (m == null || !Musica.esDelServidor(id) && !Musica.esDe(m, j.getUUID()) && !Administracion.puede(j)) {
 			j.sendSystemMessage(Texto.aviso("&cEsa canción ya no está disponible."));
 			return;
 		}
@@ -180,7 +218,18 @@ public final class MenuMusica {
 
 	// ---- Subir ----
 
+	private static boolean puede(ServerPlayer j) {
+		String pega = Canciones.impide(j);
+		if (pega != null) {
+			j.sendSystemMessage(Texto.aviso("&c" + pega));
+		}
+		return pega == null;
+	}
+
 	static void subir(ServerPlayer j) {
+		if (!puede(j)) {
+			return;
+		}
 		String sitio = SITIOS.computeIfAbsent(j.getUUID(), x -> {
 			StringBuilder s = new StringBuilder("calvos-");
 			for (int i = 0; i < 7; i++) {
@@ -206,6 +255,9 @@ public final class MenuMusica {
 	}
 
 	static void subida(ServerPlayer j) {
+		if (!puede(j)) {
+			return;
+		}
 		UUID quien = j.getUUID();
 		String sitio = SITIOS.get(quien);
 		if (sitio == null) {
@@ -222,13 +274,17 @@ public final class MenuMusica {
 			ServerPlayer ahora = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
 			if (fallo == null) {
 				SITIOS.remove(quien);
-				Musica.convertir(CalvosCraft.servidor(), audio.getAudioId());
+				UUID id = audio.getAudioId();
+				if (!Musica.esDelServidor(id) && AudioPlayerApi.instance().getAudioFileMetadata(id).filter(m -> !Musica.esDe(m, quien)).isPresent()) {
+					Canciones.compartir(id, quien);
+				}
+				Musica.convertir(CalvosCraft.servidor(), id);
 			}
 			if (ahora == null) {
 				return;
 			}
 			if (fallo != null) {
-				ahora.sendSystemMessage(Texto.aviso(fallo instanceof Vacio
+				ahora.sendSystemMessage(Texto.aviso(fallo instanceof Retirada ? "&cLa administración ha retirado esa canción y no se puede volver a subir." : fallo instanceof Vacio
 					? "&cNo se ha encontrado ninguna canción en la página. &fComprueba que el archivo se ha subido y que es MP3 o WAV."
 					: "&cNo se ha podido añadir la canción. &fComprueba que es un archivo MP3 o WAV, de hasta 10 MB y 5 minutos."));
 				return;
@@ -245,6 +301,9 @@ public final class MenuMusica {
 	}
 
 	private static final class Vacio extends IOException {
+	}
+
+	private static final class Retirada extends IOException {
 	}
 
 	/** Como el de AudioPlayer, pero con una dirección corta: la suya lleva 36 letras y números, que en un móvil habría que escribir a mano. */
@@ -302,6 +361,9 @@ public final class MenuMusica {
 					byte[] datos = e.readNBytes(tope + 1);
 					if (r.statusCode() != 200 || datos.length > tope) {
 						throw new IOException("Filebin ha contestado " + r.statusCode() + " con " + datos.length + " bytes");
+					}
+					if (Canciones.retirada(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(datos)))) {
+						throw new Retirada();
 					}
 					return datos;
 				}

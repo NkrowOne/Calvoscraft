@@ -112,7 +112,7 @@ public final class Musica {
 	}
 
 	static boolean esDe(AudioFileMetadata m, UUID jugador) {
-		return m.getOwner() != null && m.getOwner().getUUID().equals(jugador);
+		return m.getOwner() != null && m.getOwner().getUUID().equals(jugador) || Canciones.compartida(m.getAudioId(), jugador);
 	}
 
 	static String nombre(AudioFileMetadata m) {
@@ -120,7 +120,7 @@ public final class Musica {
 		return n.isEmpty() ? "Canción sin nombre" : n.length() > 40 ? n.substring(0, 39).strip() + "…" : n;
 	}
 
-	private static Stream<AudioFileMetadata> porFecha() {
+	static Stream<AudioFileMetadata> porFecha() {
 		return AudioPlayerApi.instance().getAllMetadata().stream().sorted(Comparator.comparing((AudioFileMetadata m) -> m.getCreated() == null ? 0L : m.getCreated()).reversed());
 	}
 
@@ -331,7 +331,7 @@ public final class Musica {
 	private static void suena(PostPlayEvent e) {
 		MinecraftServer s = e.getLevel().getServer();
 		UUID cancion = e.getSoundId();
-		if (reparto == null || cancion == null) {
+		if (cancion == null) {
 			return;
 		}
 		s.execute(() -> {
@@ -380,8 +380,28 @@ public final class Musica {
 		SUENAN.stream().filter(o -> o != x && o.cancion.equals(x.cancion)).forEach(o -> o.oyen.remove(j.getUUID()));
 	}
 
+	static boolean suenaAhora(UUID cancion) {
+		return SUENAN.stream().anyMatch(x -> x.cancion.equals(cancion));
+	}
+
+	/** El mundo y las coordenadas, o null si no suena. */
+	static String dondeSuena(UUID cancion) {
+		return SUENAN.stream().filter(x -> x.cancion.equals(cancion)).findFirst()
+			.map(x -> x.mundo.identifier() + " " + (int) Math.floor(x.sitio.x) + " " + (int) Math.floor(x.sitio.y) + " " + (int) Math.floor(x.sitio.z)).orElse(null);
+	}
+
+	/** En el siguiente repaso de los que suenan se le quita también a Bedrock. */
+	static void detener(UUID cancion) {
+		SUENAN.stream().filter(x -> x.cancion.equals(cancion)).forEach(x -> x.canal.stopPlaying());
+	}
+
+	static void olvidar(UUID cancion) throws IOException {
+		Files.deleteIfExists(paquete(cancion));
+	}
+
 	public static void tick(MinecraftServer s) {
 		if (!cargado) {
+			Canciones.cargar(s);
 			cargado = true; // En el primer instante de juego: AudioPlayer abre su almacén al terminar de arrancar.
 			cargar(s);
 		}
