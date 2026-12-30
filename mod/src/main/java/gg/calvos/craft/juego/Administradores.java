@@ -1,11 +1,14 @@
 package gg.calvos.craft.juego;
 
 import static gg.calvos.craft.juego.Administracion.con;
+import static gg.calvos.craft.juego.Administracion.cuerpo;
 import static gg.calvos.craft.juego.Administracion.confirmar;
 import static gg.calvos.craft.juego.Administracion.orden;
 import static gg.calvos.craft.juego.Administracion.ventana;
 import static gg.calvos.craft.juego.Ventanas.boton;
 import static gg.calvos.craft.juego.Ventanas.campo;
+import static gg.calvos.craft.juego.Ventanas.cifras;
+import static gg.calvos.craft.juego.Ventanas.deJugador;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
 import com.google.gson.Gson;
@@ -15,6 +18,7 @@ import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
+import gg.calvos.craft.juego.Ventanas.Cifra;
 import gg.calvos.craft.mixin.CommandNodeAccessor;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -250,7 +254,7 @@ public final class Administradores {
 			}
 			confirmar(
 				j, rango.equals("ninguno") ? "¿Retirar a " + n + "?" : "¿Nombrar a " + n + " administrador" + (rango.equals("principal") ? " principal?" : "?"), cuerpo,
-				"No, cancelar", rango.equals("ninguno") ? "Sí, retirarlo" : "Sí, nombrarlo", "/admin rango " + n + " " + rango + " confirmar",
+				"No, cancelar", rango.equals("ninguno") ? "&cSí, retirarlo" : "Sí, nombrarlo", "/admin rango " + n + " " + rango + " confirmar",
 				antes == PermissionLevel.ALL ? "/admin administradores" : "/admin administrador " + n
 			);
 			return;
@@ -372,17 +376,17 @@ public final class Administradores {
 		List<ServerOpListEntry> todos = CalvosCraft.servidor().getPlayerList().getOps().getEntries().stream()
 			.sorted(Comparator.comparing((ServerOpListEntry e) -> -e.permissions().level().id()).thenComparing(e -> e.getUser().name(), String.CASE_INSENSITIVE_ORDER)).toList();
 		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("&a&lNombrar administrador", "&7Pide confirmación", 150, orden("admin nombrar =$(nombre)")));
-		botones.add(boton("&f&lRegistro", "&7Qué ha hecho cada administrador", 150, orden("/admin registro")));
+		botones.add(Ventanas.principal(boton("name_tag", "Nombrar administrador", "&7A quien escribas arriba", 150, orden("admin nombrar =$(nombre)"))));
+		botones.add(boton("written_book", "Registro", "&7Qué ha hecho cada uno", 150, orden("/admin registro")));
 		for (ServerOpListEntry e : todos) {
 			NameAndId u = e.getUser();
 			boolean esta = CalvosCraft.servidor().getPlayerList().getPlayer(u.id()) != null, manda = e.permissions().level() == PermissionLevel.OWNERS;
 			// Quien recibió el permiso desde la consola puede no haber entrado nunca.
 			Parcelas.conocer(u.id(), u.name());
-			botones.add(boton((manda ? "&6★ " : "&e") + u.name(), "&7" + (manda ? "Administrador principal" : "Administrador") + (esta ? " · Conectado" : ""), 150, orden("/admin administrador " + u.name())));
+			botones.add(deJugador(u.name(), u.name() + (manda ? " &6★" : ""), "&7" + (manda ? "Principal" : "Administrador") + (esta ? " · Conectado" : ""), 150, orden("/admin administrador " + u.name())));
 		}
 		ventana(
-			j, "Administradores", con(aviso, "&fLos principales (&6★&f) nombran y retiran a los demás.\nEscribe un nombre para nombrar a alguien o elige a uno de la lista."),
+			j, "Administradores", con(aviso, "&fLos principales (&6★&f) nombran y retiran a los demás."),
 			List.of(campo("nombre", "Nombre del jugador")), botones, "/admin", 2
 		);
 	}
@@ -409,17 +413,22 @@ public final class Administradores {
 			return;
 		}
 		boolean manda = esPrincipal(id), yo = id.equals(j.getUUID());
-		String ultimo = datos.registro.reversed().stream().filter(a -> a.quien.equalsIgnoreCase(n)).findFirst().map(a -> hace(a.cuando)).orElse("ninguna apuntada");
+		String ultimo = datos.registro.reversed().stream().filter(a -> a.quien.equalsIgnoreCase(n)).findFirst().map(a -> hace(a.cuando)).orElse("ninguna");
 		List<ActionButton> botones = new ArrayList<>();
 		if (!yo && !fijo(id)) {
 			botones.add(
-				manda ? boton("&eDejar como administrador", "&7Ya no podrá nombrar a otros", 220, orden("/admin rango " + n + " administrador"))
-					: boton("&6Hacer principal", "&7Podrá nombrar y retirar a otros", 220, orden("/admin rango " + n + " principal"))
+				manda ? boton("iron_ingot", "Dejar como administrador", "&7Ya no podrá nombrar a otros", 220, orden("/admin rango " + n + " administrador"))
+					: boton("calvoscraft:gorro_corona", "Hacer principal", "&7Podrá nombrar y retirar a otros", 220, orden("/admin rango " + n + " principal"))
 			);
-			botones.add(boton("&cRetirar permisos", "&7Pide confirmación", 220, orden("/admin rango " + n + " ninguno")));
+			botones.add(boton("barrier", "&cRetirar permisos", "&7Vuelve a ser un jugador", 220, orden("/admin rango " + n + " ninguno")));
 		}
-		botones.add(boton("&fFicha del jugador", null, 220, orden("/admin jugador " + n)));
-		String nota = aviso != null && aviso.startsWith("&c") ? "" : yo ? "\n\n&7Tu rango solo puede cambiarlo otro administrador principal." : fijo(id) ? "\n\n&7Es fijo: figura en la variable ADMINS del servidor y no se puede retirar desde el juego." : "";
-		ventana(j, n, con(aviso, "&fRango: " + (manda ? "&6administrador principal" : "&eadministrador") + "\n&fÚltima acción: &7" + ultimo + nota), List.of(), botones, "/admin administradores", 1);
+		botones.add(deJugador(n, "Ficha del jugador", "&7Monedas, parcelas e inventario", 220, orden("/admin jugador " + n)));
+		List<DialogBody> cuerpo = cuerpo(aviso, cifras(new Cifra("Rango", manda ? "Principal" : "Administrador"), new Cifra("Última acción", ultimo.substring(0, 1).toUpperCase(Locale.ROOT) + ultimo.substring(1))));
+		if (yo && (aviso == null || !aviso.startsWith("&c"))) {
+			cuerpo.add(texto("&7Tu rango solo puede cambiarlo otro administrador principal."));
+		} else if (fijo(id) && (aviso == null || !aviso.startsWith("&c"))) {
+			cuerpo.add(texto("&7Es fijo: figura en la variable ADMINS del servidor y no se puede retirar desde el juego."));
+		}
+		ventana(j, n, cuerpo, List.of(), botones, "/admin administradores", 1);
 	}
 }
