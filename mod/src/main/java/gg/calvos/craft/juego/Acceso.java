@@ -257,6 +257,8 @@ public final class Acceso {
 			}
 		} else if (boton.equals(Ventanas.CLAVE) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {
 			cambiar(j, t.getStringOr("actual", ""), t.getStringOr("nueva", ""), t.getStringOr("otra", ""));
+		} else if (boton.equals(Presentacion.BOTON) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {
+			Presentacion.pulsar(j, t);
 		} else if (boton.equals(Administracion.BOTON) && Sesion.iniciada(j) && datos instanceof CompoundTag t) {
 			Administracion.pulsar(j, t);
 		} else if (boton.equals(Ventanas.ENTRAR) && !Sesion.iniciada(j) && datos instanceof CompoundTag t) {

@@ -159,6 +159,11 @@ public final class Seguimiento {
 		return (Parcelas.cuenta(j.getUUID()).guia & ESTRENO) != 0;
 	}
 
+	/** Si ya ha dado ese paso. */
+	static boolean dado(ServerPlayer j, int cual) {
+		return (Parcelas.cuenta(j.getUUID()).guia >> cual & 1) == 1;
+	}
+
 	static void estrenar(ServerPlayer j) {
 		Parcelas.cambiar(j.getUUID(), c -> c.guia = ESTRENO);
 	}
@@ -193,7 +198,7 @@ public final class Seguimiento {
 		}
 		int cual = Integer.numberOfTrailingZeros(~guia);
 		String texto = switch (cual) {
-			case IVY -> "Saluda a Ivy y recoge tu regalo";
+			case IVY -> "Habla con Ivy y recoge tu regalo";
 			case PARCELA -> "Elige tu parcela gratuita con /parcela";
 			case BAUL -> "Abre el baúl morado de tu parcela";
 			case MERCADO -> "Visita a Candela en el mercado";
@@ -206,7 +211,7 @@ public final class Seguimiento {
 			default -> null;
 		};
 		int hechos = Integer.bitCount(guia) - 1;
-		return new Meta("guia" + cual, "&bPaso " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, false);
+		return new Meta("guia" + cual, "&bPaso " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, cual == IVY);
 	}
 
 	// --- Qué toca ----------------------------------------------------------------------------------------

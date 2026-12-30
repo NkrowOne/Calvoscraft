@@ -35,7 +35,7 @@ final class Titulos {
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
 			case "Poner a la venta", "Cambiar el precio" -> "venta";
 			case "Cómo conseguir monedas", "Monedas" -> "monedas";
-			case "Pregunta a Ivy" -> "ivy";
+			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
