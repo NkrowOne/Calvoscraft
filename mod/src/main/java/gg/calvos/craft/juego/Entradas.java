@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
@@ -179,6 +180,18 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 			return "N.º " + p.id() + (t != null && t.venta > 0 ? " · En venta" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas");
 		}
 
+		/** Lo que lee su dueño en lugar de los datos, que ya conoce. */
+		static String gestion(Plano.Parcela p) {
+			return "N.º " + p.id() + " · Clic derecho: amigos y opciones";
+		}
+
+		/** Cada jugador ve una de las dos líneas: el dueño, la suya. */
+		static void repartir(TextDisplayElement todos, TextDisplayElement suya, Plano.Parcela p, Predicate<ServerPlayer> quienes) {
+			UUID id = de(p);
+			todos.setVisibilityPredicate(j -> quienes.test(j) && !j.getUUID().equals(id));
+			suya.setVisibilityPredicate(j -> quienes.test(j) && j.getUUID().equals(id));
+		}
+
 		static void nombre(TextDisplayElement t, String dueno) {
 			poner(t, dueno == null ? "Libre" : dueno, dueno == null ? VERDE : CREMA, 1.55F);
 		}
@@ -188,7 +201,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 	public static final class Letras extends Placa {
 		private final TextDisplayElement nombre = this.linea(0.5, -0.72, 0.08);
 		/** En Bedrock el texto siempre mira al jugador y tiene un solo tamaño: el nombre y los datos van juntos. */
-		private final TextDisplayElement enBedrock = this.linea(0.5, -0.86, 0.08);
+		private final TextDisplayElement enBedrock = this.linea(0.5, -0.86, 0.08), suyoEnBedrock = this.linea(0.5, -0.86, 0.08);
 		private Plano.Parcela parcela;
 		private boolean primera = true;
 
@@ -199,6 +212,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 		private Letras() {
 			this.nombre.setVisibilityPredicate(j -> !Bedrock.es(j));
 			this.enBedrock.setVisibilityPredicate(j -> false);
+			this.suyoEnBedrock.setVisibilityPredicate(j -> false);
 			for (int i = -1; i <= 1; i++) {
 				InteractionElement zona = new InteractionElement(new VirtualElement.InteractionHandler() {
 					@Override
@@ -230,7 +244,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 			if (this.primera || !ahora.equals(this.tapados)) {
 				this.primera = false;
 				this.tapados = ahora;
-				this.enBedrock.setVisibilityPredicate(j -> Bedrock.es(j) && !ahora.contains(j.getUUID()));
+				repartir(this.enBedrock, this.suyoEnBedrock, this.parcela, j -> Bedrock.es(j) && !ahora.contains(j.getUUID()));
 			}
 		}
 
@@ -238,12 +252,18 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 		void escribir(Plano.Parcela p, String dueno) {
 			this.parcela = p;
 			nombre(this.nombre, dueno);
-			this.enBedrock.setText(Component.literal(dueno == null ? "Libre" : dueno).withColor(dueno == null ? VERDE : CREMA).append(Component.literal("\n" + corto(p, dueno)).withColor(ARENA)));
+			this.primera = true; // Puede haber cambiado de dueño.
+			this.enBedrock.setText(enBedrock(dueno, corto(p, dueno)));
+			this.suyoEnBedrock.setText(enBedrock(dueno, "Toca para gestionarla"));
+		}
+
+		private static Component enBedrock(String dueno, String debajo) {
+			return Component.literal(dueno == null ? "Libre" : dueno).withColor(dueno == null ? VERDE : CREMA).append(Component.literal("\n" + debajo).withColor(ARENA));
 		}
 	}
 
 	private static final class Pergola extends Placa {
-		private final TextDisplayElement datos = this.linea(-0.5, -0.99, 0.08), detras = this.linea(-0.5, -0.85, -0.08);
+		private final TextDisplayElement datos = this.linea(-0.5, -0.99, 0.08), suyo = this.linea(-0.5, -0.99, 0.08), detras = this.linea(-0.5, -0.85, -0.08);
 
 		private final ItemDisplayElement e = new ItemDisplayElement();
 		private String modelo;
@@ -259,6 +279,8 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 		void escribir(Plano.Parcela p, String dueno) {
 			this.vestir(Caprichos.modelo(dueno == null ? null : de(p)));
 			poner(this.datos, datos(p, dueno), ARENA, 0.8F);
+			poner(this.suyo, gestion(p), ARENA, 0.8F);
+			repartir(this.datos, this.suyo, p, j -> true);
 			nombre(this.detras, dueno);
 		}
 

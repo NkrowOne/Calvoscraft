@@ -57,6 +57,8 @@ public final class Ventanas {
 	static final String VERSION_NUEVA = "Nueva versión del modpack";
 	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
 	private static final int CERCANOS = 6;
+	/** Cuántos amigos se ven en la ventana de la parcela, y cuántos jugadores conectados se ofrecen allí. */
+	private static final int A_LA_VISTA = 4, OFRECIDOS = 2;
 	/** Cuatro caben en la ventana más estrecha de Minecraft. */
 	static final int CORTO = 94;
 	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
@@ -451,18 +453,35 @@ public final class Ventanas {
 			return;
 		}
 		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre)")));
+		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre) 0")));
 		List<String> tiene = Parcelas.amigos(j.getUUID());
 		conectados(j).stream().filter(p -> !tiene.contains(p)).limit(CERCANOS)
-			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir contigo", 220, orden("/amigos añadir " + p))));
+			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir contigo", 220, orden("/amigos añadir " + p + " 0"))));
 		for (String a : tiene) {
-			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a)));
+			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a + " 0")));
 		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
 			List.of(texto("&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
 			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
 		);
+	}
+
+	/** Para la ventana de una parcela suya: quién construye con él, y añadir o quitar a alguien sin salir de ella. */
+	private static List<ActionButton> companeros(ServerPlayer j, Plano.Parcela p) {
+		List<String> tiene = Parcelas.amigos(j.getUUID());
+		int caben = tiene.size() > A_LA_VISTA ? A_LA_VISTA - 1 : A_LA_VISTA;
+		List<ActionButton> l = new ArrayList<>();
+		for (String a : tiene.stream().limit(caben).toList()) {
+			l.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirarle el permiso para construir", CORTO, orden("/amigos quitar " + a + " " + p.id())));
+		}
+		if (tiene.size() > caben) {
+			l.add(boton("player_head", "&fVer los " + tiene.size(), "&7Todos los que construyen contigo", CORTO, propia(AMIGO)));
+		}
+		conectados(j).stream().filter(n -> !tiene.contains(n)).limit(Math.min(OFRECIDOS, A_LA_VISTA - l.size()))
+			.forEach(n -> l.add(deJugador(n, "&aAñadir a &f" + n, "&7Podrá construir y abrir cofres en todas tus parcelas", CORTO, orden("/amigos añadir " + n + " " + p.id()))));
+		l.add(boton("writable_book", "&aAñadir por nombre", "&7Aunque no esté en línea", CORTO, propia(AMIGO)));
+		return l;
 	}
 
 	/** Ivy responde en el chat: aquí solo se escribe la pregunta. */
@@ -614,8 +633,6 @@ public final class Ventanas {
 			} else if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e" + Texto.numero(t.venta) + " monedas&f.";
 			}
-			int amigos = Parcelas.amigos(j.getUUID()).size();
-			botones.add(boton("player_head", "&bAmigos" + (amigos == 0 ? "" : " &7· " + amigos), "&7Elige quién puede construir contigo", 220, propia(AMIGO)));
 			botones.add(boton("grass_block", "&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
 			botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
 			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar) {
@@ -623,6 +640,8 @@ public final class Ventanas {
 					: boton("oak_hanging_sign", "&6Poner en venta", "&7Véndela a otro jugador por monedas", 220, orden("/inmobiliaria vender " + p.id())));
 			}
 			botones.add(boton("barrier", "&cDejar esta parcela", "&7Se elimina todo su contenido. Pide confirmación", 220, orden("/parcela dejar " + p.id())));
+			botones = new ArrayList<>(grupo("Tu parcela", botones));
+			botones.addAll(0, grupo("Construyen contigo", companeros(j, p)));
 		} else {
 			ActionButton voto = MenuConcurso.voto(j, p, 220);
 			if (voto != null) {
