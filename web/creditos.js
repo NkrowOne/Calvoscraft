@@ -27,6 +27,10 @@ const MODPACK = [
   ['xaeros-world-map', 'Xaero\'s World Map', 'xaero96', 'Todos los derechos reservados', ''],
 ];
 const SERVIDOR = [
+  ['brewery', 'Patbox’s Brewery', 'Patbox', 'LGPL-3.0', 'https://spdx.org/licenses/LGPL-3.0-only.html'],
+  ['farmers-delight-polymer', 'Polymer Patch for Farmer’s Delight', 'Patbox', 'LGPL-3.0', 'https://spdx.org/licenses/LGPL-3.0-only.html'],
+  ['farmers-delight-refabricated', 'Farmer’s Delight Refabricated', 'vectorwing, Cassian, MehVahdJukaar y ProbablyEkho', 'MIT', 'https://spdx.org/licenses/MIT.html'],
+  ['polychess', 'PolyChess', 'Sun_Phoen1x', 'MIT', 'https://spdx.org/licenses/MIT.html'],
   ['audioplayer', 'AudioPlayer', 'Max Henkel', 'Todos los derechos reservados', ''],
   ['chunky', 'Chunky', 'pop4959', 'GPL-3.0', 'https://spdx.org/licenses/GPL-3.0-only.html'],
   ['cristel-lib', 'Cristel Lib', 'Cristelknight', 'CC-BY-NC-ND-4.0', 'https://creativecommons.org/licenses/by-nc-nd/4.0/'],

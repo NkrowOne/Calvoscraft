@@ -310,7 +310,7 @@ public final class Noria {
 			return;
 		}
 		if (VIAJES.containsKey(j.getUUID())) {
-			j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fPulsa &eShift &fpara bajar"), true);
+			j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &f" + (Adorno.esBedrock(j) ? "&eAgáchate" : "Pulsa &eShift") + " &fpara bajar"), true);
 			return;
 		}
 		if (Combate.enCombate(j)) {
@@ -360,7 +360,7 @@ public final class Noria {
 			return;
 		}
 		VIAJES.put(j.getUUID(), new Viaje(j, rueda, cabina, asiento, propio));
-		j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fPulsa &eShift &fpara bajar"), true);
+		j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &f" + (Adorno.esBedrock(j) ? "&eAgáchate" : "Pulsa &eShift") + " &fpara bajar"), true);
 		overworld.playSound(null, destino[0], destino[1], destino[2], SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.8F, 1.2F);
 	}
 

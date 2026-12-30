@@ -1,0 +1,976 @@
+package gg.calvos.craft.cliente;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import gg.calvos.craft.Marca;
+import gg.calvos.craft.mixin.EditBoxAccessor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
+import net.minecraft.client.gui.screens.dialog.DialogControlSet;
+import net.minecraft.client.gui.screens.dialog.DialogScreen;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.MultiActionDialog;
+import net.minecraft.server.dialog.body.DialogBody;
+import net.minecraft.server.dialog.body.ItemBody;
+import net.minecraft.server.dialog.body.PlainMessage;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * Las ventanas del servidor con el diseño de CalvosCraft. Son las del propio Minecraft (juego/Ventanas.java): aquí solo cambia cómo se dibujan,
+ * y lo que hace cada botón sigue siendo cosa del juego. Sin el modpack se ven las originales.
+ */
+public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
+	static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575, CIELO = 0xFF8FBBE6;
+	static final int PANEL = 0xFF131D38, PANEL2 = 0xFF0F172D, CARTA = 0xFF1C2947, CARTA2 = 0xFF263963, HUNDIDA = 0xFF17223D, AZUL = 0xFF2B5C9E, AZUL2 = 0xFF1C3F75, BARRA = 0xFF7FB0E6, BARRA2 = 0xFF3F74BD, LINEA = 0xFF2B3C66;
+	private static final int NOCHE = 0x8C0A1022, PELIGRO = 0xFF4A2536;
+	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
+	private static long ultima;
+
+	private final MultiActionDialog datos;
+	private final Map<String, String> marcas;
+	private List<Casilla> casillas;
+	private List<Boton> botones;
+	private Boton salida;
+	private final long abierta = Util.getMillis();
+	private long antes = abierta;
+	private float paso;
+	private float baja, quiere, tope;
+	private Boton pulsado;
+	private Casilla escribe;
+	/** La barra de desplazamiento: dónde está, cuánto recorre y por dónde se ha cogido. */
+	private float barraX, barraY, barraH, recorrido, agarre = -1;
+	private String nota;
+	private float unidad = 1;
+
+	public static boolean es(MultiActionDialog d) {
+		return !Marca.leer(d.common().title()).isEmpty();
+	}
+
+	public VentanaPropia(Screen anterior, MultiActionDialog datos, DialogConnectionAccess conexion) {
+		super(anterior, datos, conexion);
+		this.datos = datos;
+		this.marcas = Marca.leer(datos.common().title());
+	}
+
+	// ---- Lo que da el juego ----
+
+	@Override
+	protected void populateBodyElements(LinearLayout lista, DialogControlSet controles, MultiActionDialog d, DialogConnectionAccess conexion) {
+		this.casillas = new ArrayList<>();
+		lista.visitWidgets(w -> {
+			if (w instanceof EditBox c) {
+				this.casillas.add(new Casilla(c));
+			}
+		});
+		this.botones = new ArrayList<>();
+		for (ActionButton a : d.actions()) {
+			this.botones.add(new Boton(a, controles.bindAction(a.action())));
+		}
+		this.salida = d.exitAction().map(a -> new Boton(a, controles.bindAction(a.action()))).orElse(null);
+		if (!this.casillas.isEmpty() && !this.sueltos().isEmpty() && !this.sueltos().getFirst().peligro) {
+			this.sueltos().getFirst().principal = true;
+		}
+	}
+
+	@Override
+	protected void updateHeaderAndFooter(HeaderAndFooterLayout l, DialogControlSet controles, MultiActionDialog d, DialogConnectionAccess conexion) {
+	}
+
+	/** Los del juego no se añaden: solo los nuestros. */
+	@Override
+	protected <T extends GuiEventListener & Renderable & NarratableEntry> T addRenderableWidget(T w) {
+		return w;
+	}
+
+	@Override
+	protected void repositionElements() {
+		GuiEventListener foco = this.getFocused();
+		this.clearWidgets();
+		this.casillas.forEach(c -> this.addWidget(c.caja));
+		this.botones.forEach(this::addWidget);
+		if (this.salida != null) {
+			this.addWidget(this.salida);
+		}
+		this.setFocused(foco != null ? foco : this.casillas.isEmpty() ? null : this.casillas.getFirst().caja);
+	}
+
+	// ---- Ratón y teclado ----
+
+	/** Intro en una casilla hace lo del botón principal. */
+	@Override
+	public boolean keyPressed(KeyEvent e) {
+		if (this.getFocused() instanceof EditBox && (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER)) {
+			Boton b = this.sueltos().stream().filter(q -> q.principal).findFirst().orElse(null);
+			if (b != null) {
+				b.playDownSound(this.minecraft.getSoundManager());
+				b.onPress(e);
+				return true;
+			}
+		}
+		return super.keyPressed(e);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
+		if (this.escribe != null) {
+			this.escribe.apuntar(e.x(), true);
+			return true;
+		}
+		if (this.agarre >= 0) {
+			this.quiere = this.baja = Math.clamp(((float) e.y() / this.unidad - this.agarre) * this.tope / Math.max(1, this.recorrido), 0, this.tope);
+			return true;
+		}
+		return super.mouseDragged(e, dx, dy);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent e, boolean doble) {
+		for (Boton b : this.todos()) {
+			if (e.button() == 0 && b.isMouseOver(e.x(), e.y())) {
+				this.pulsado = b;
+				b.playDownSound(this.minecraft.getSoundManager());
+				return true;
+			}
+		}
+		this.setFocused(null);
+		for (Casilla c : this.casillas) {
+			if (e.button() == 0 && c.caja.isMouseOver(e.x(), e.y())) {
+				this.setFocused(c.caja);
+				if (c.secreta && e.x() > c.caja.getRight() - 34 * this.unidad) {
+					c.oculta = !c.oculta;
+				} else if (doble) {
+					c.caja.moveCursorToEnd(false);
+					c.caja.setHighlightPos(0);
+				} else {
+					c.apuntar(e.x(), e.hasShiftDown());
+					this.escribe = c;
+				}
+				return true;
+			}
+		}
+		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
+		if (this.tope > .5F && Math.abs(x - this.barraX - 2) < 7 && y >= this.barraY && y <= this.barraY + this.barraH) {
+			float largo = this.barraH - this.recorrido, sitio = this.barraY + this.recorrido * this.baja / this.tope;
+			this.agarre = y >= sitio && y <= sitio + largo ? y - this.recorrido * this.baja / this.tope : this.barraY + largo / 2;
+			return true;
+		}
+		return super.mouseClicked(e, doble);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent e) {
+		Boton b = this.pulsado;
+		this.pulsado = null;
+		this.escribe = null;
+		this.agarre = -1;
+		if (b != null) {
+			if (b.isMouseOver(e.x(), e.y())) {
+				b.onPress(e);
+			}
+			return true;
+		}
+		return super.mouseReleased(e);
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double dx, double dy) {
+		this.quiere = Math.clamp(this.quiere - (float) dy * 36, 0, this.tope);
+		return true;
+	}
+
+	private List<Boton> todos() {
+		List<Boton> l = new ArrayList<>(this.botones);
+		if (this.salida != null) {
+			l.add(this.salida);
+		}
+		return l;
+	}
+
+	// ---- Dibujo ----
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor g, int x, int y, float a) {
+		this.extractBlurredBackground(g);
+		this.minecraft.gui.hud.extractDeferredSubtitles();
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int raton, int ratonY, float a) {
+		long ahora = Util.getMillis();
+		this.paso = Math.min(1, (ahora - this.antes) / 90F);
+		this.antes = ahora;
+		this.baja += (this.quiere - this.baja) * Math.min(1, this.paso * 1.4F);
+		this.nota = null;
+		for (Boton b : this.todos()) {
+			boolean encima = this.agarre < 0 && b.isMouseOver(raton, ratonY);
+			if (encima && b.cortado) {
+				this.nota = b.ayuda;
+			}
+			b.sobre += ((encima || b.isFocused() ? 1 : 0) - b.sobre) * this.paso;
+			b.hundido += ((this.pulsado == b && encima ? 1 : 0) - b.hundido) * Math.min(1, this.paso * 2);
+			if (encima) {
+				g.requestCursor(CursorTypes.POINTING_HAND);
+			}
+		}
+		Pintor p = new Pintor(g);
+		this.unidad = p.unidad();
+		if (this.abierta - ultima > 600) {
+			float t = Math.min(1, (ahora - this.abierta) / 160F);
+			p.alfa = 1 - (1 - t) * (1 - t);
+		}
+		if (ahora - this.abierta > 600) {
+			ultima = ahora;
+		}
+		this.panel(p);
+		if (this.nota != null) {
+			this.nota(p, raton / this.unidad, ratonY / this.unidad);
+		}
+		p.fin();
+	}
+
+	private static String plano(Component c) {
+		return c.getString().strip();
+	}
+
+	/** Lo que ocupa a lo ancho: lo justo para lo que lleva. */
+	private int ancho(Pintor p) {
+		boolean tarjetas = this.columnas() > 1 && this.sueltos().stream().anyMatch(Boton::conDibujo);
+		boolean datos = this.datos.common().body().stream().anyMatch(b -> b instanceof PlainMessage m && (Marca.leer(m.contents()).containsKey("tabla") || Marca.leer(m.contents()).containsKey("cifras")));
+		return Math.min(p.ancho - 32, this.columnas() > 2 && tarjetas ? 800 : tarjetas || datos || this.sueltos().size() > 8 ? 640 : 480);
+	}
+
+	/** Con muchas tarjetas, tres por fila aunque la ventana original lleve dos. */
+	private int columnas() {
+		List<Boton> l = this.sueltos();
+		return this.datos.columns() == 2 && l.size() > 12 && l.getFirst().conDibujo() && this.sitio >= 832 ? 3 : this.datos.columns();
+	}
+
+	private int sitio = 960;
+
+	/** El panel de la lista de jugadores, con la cabecera azul. */
+	private void panel(Pintor p) {
+		this.sitio = p.ancho;
+		int ancho = this.ancho(p), cab = 52, m = 16;
+		List<Pieza> cuerpo = this.cuerpo(p, ancho - 2 * m);
+		float alto = alto(cuerpo, 10), pie = this.paginas() ? 44 : 0, total = Math.min(p.alto - 32, cab + m + alto + m + pie);
+		float x = Math.round((p.ancho - ancho) / 2F), y = Math.round((p.alto - total) / 2F);
+		p.caja(0, 0, p.ancho, p.alto, 0, NOCHE);
+		p.caja(x - 1, y + 3, ancho + 2, total + 2, 15, 0x55000000);
+		p.caja(x, y, ancho, total, 14, PANEL, PANEL2, false);
+		p.caja(x, y, ancho, cab, 14, AZUL, AZUL2, true);
+		p.caja(x, y + cab - 15, ancho, 15, 0, AZUL, AZUL2, true);
+		float tx = x + 20, cabe = ancho - 40;
+		if (this.salida != null) {
+			boolean volver = this.salida.marcas.containsKey("volver");
+			this.redondo(p, this.salida, volver ? "flecha" : "cerrar", volver ? x + 12 : x + ancho - 40, y + 12, 28);
+			tx += volver ? 34 : 0;
+			cabe -= 34;
+		}
+		p.texto("gruesa_15", p.recortar("gruesa_15", plano(this.title), cabe), tx, y + cab / 2F + 5, 0xFFFFFFFF);
+		this.desplazable(p, cuerpo, x + m, y + cab + m, ancho - 2 * m, total - cab - m - (pie > 0 ? pie : m), 10);
+		if (pie > 0) {
+			p.caja(x + m, y + total - pie, ancho - 2 * m, 1, 0, LINEA);
+			this.pie(p, x + m, y + total - pie / 2 + .5F, ancho - 2 * m);
+		}
+	}
+
+	/** La ayuda entera de un botón, si no cabe en él. */
+	private void nota(Pintor p, float x, float y) {
+		Parrafo t = new Parrafo(p, Component.literal(this.nota), 300);
+		float w = t.ancho() + 20, h = t.alto() + 12;
+		x = Math.min(x + 12, p.ancho - w - 6);
+		y = Math.max(6, y - h - 6);
+		p.caja(x, y, w, h, 7, 0xFF0A1022);
+		p.borde(x, y, w, h, 7, 1, LINEA);
+		t.pintar(p, x + 10, y + 6, w);
+	}
+
+	private boolean paginas() {
+		return this.marcas.containsKey("pagina");
+	}
+
+	private Boton pagina(String cual) {
+		return this.botones.stream().filter(b -> b.marcas.containsKey(cual)).findFirst().orElse(null);
+	}
+
+	private List<Boton> sueltos() {
+		return this.botones.stream().filter(b -> !b.marcas.containsKey("anterior") && !b.marcas.containsKey("siguiente") && !b.trozos.isEmpty()).toList();
+	}
+
+	/** Página anterior, en cuál estamos y siguiente. */
+	private void pie(Pintor p, float x, float centro, float w) {
+		String[] q = this.marcas.get("pagina").split("/");
+		p.texto("fina_12", this.marcas.getOrDefault("cuantos", ""), x, centro + 4, APAGADO);
+		String t = q[0] + " de " + q[1];
+		float medio = p.mide("gruesa_13", t), der = x + w;
+		for (String cual : new String[] {"siguiente", "anterior"}) {
+			Boton b = this.pagina(cual);
+			float bx = der - 28;
+			if (b != null) {
+				this.redondo(p, b, cual.equals("siguiente") ? "siguiente" : "volver", bx, centro - 14, 28);
+			} else {
+				p.caja(bx, centro - 14, 28, 28, 8, HUNDIDA);
+				p.icono(cual.equals("siguiente") ? "siguiente" : "volver", bx + 14, centro, 12, 0xFF3D4D78);
+			}
+			der = bx - 12;
+			if (cual.equals("siguiente")) {
+				p.texto("gruesa_13", t, der - medio, centro + 4.5F, BLANCO);
+				der -= medio + 12;
+			}
+		}
+	}
+
+	/** Un botón cuadrado que es solo un icono. */
+	private void redondo(Pintor p, Boton b, String icono, float x, float y, int lado) {
+		this.colocar(b, x, y, lado, lado);
+		float h = b.hundido;
+		p.caja(x + h, y + h, lado - 2 * h, lado - 2 * h, 8, ARGB.srgbLerp(b.sobre * (1 - h), !b.marcas.containsKey("siguiente") && !b.marcas.containsKey("anterior") ? 0x260A1838 : CARTA, !b.marcas.containsKey("siguiente") && !b.marcas.containsKey("anterior") ? 0x590A1838 : CARTA2));
+		p.icono(icono, x + lado / 2F, y + lado / 2F, 14, 0xFFFFFFFF);
+	}
+
+	private static float alto(List<Pieza> l, float aire) {
+		return (float) l.stream().mapToDouble(Pieza::alto).sum() + Math.max(0, l.size() - 1) * aire;
+	}
+
+	private void desplazable(Pintor p, List<Pieza> piezas, float x, float y, float w, float h, float aire) {
+		float todo = alto(piezas, aire);
+		this.tope = Math.max(0, todo - h);
+		this.quiere = Math.clamp(this.quiere, 0, this.tope);
+		this.baja = Math.clamp(this.baja, 0, this.tope);
+		boolean barra = this.tope > .5F;
+		this.techo = y;
+		this.suelo = y + h;
+		this.vista = new float[] {x - 4, y, w + 8, h};
+		if (barra) {
+			p.recortar(x - 4, y, w + 8, h);
+		}
+		float py = y - this.baja;
+		for (Pieza q : piezas) {
+			q.pintar(p, x, py, w);
+			py += q.alto() + aire;
+		}
+		this.techo = 0;
+		this.suelo = 99999;
+		if (barra) {
+			p.sinRecortar();
+			float largo = Math.max(28, h * h / todo);
+			this.barraX = x + w + 5;
+			this.barraY = y;
+			this.barraH = h;
+			this.recorrido = h - largo;
+			p.caja(x + w + 5, y, 4, h, 2, 0x40000000);
+			p.caja(x + w + 5, y + (h - largo) * this.baja / this.tope, 4, largo, 2, BARRA, BARRA2, false);
+		}
+	}
+
+	private float techo, suelo = 99999;
+	private float[] vista;
+
+	private List<Pieza> cuerpo(Pintor p, float ancho) {
+		List<Pieza> todo = new ArrayList<>(), despues = new ArrayList<>();
+		for (DialogBody b : this.datos.common().body()) {
+			if (b instanceof PlainMessage m) {
+				Map<String, String> q = Marca.leer(m.contents());
+				List<Pieza> l = q.containsKey("despues") ? despues : todo;
+				if (q.containsKey("tabla")) {
+					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho));
+				} else if (q.containsKey("cifras")) {
+					l.add(new Cifras(hijos(m.contents(), "cifra")));
+				} else if (q.containsKey("barra")) {
+					l.add(new Progreso(p, m.contents(), q.get("barra").split("/"), ancho));
+				} else if (logo(m.contents())) {
+					l.add(new Logo());
+				} else {
+					Parrafo t = new Parrafo(p, m.contents(), ancho);
+					l.add(t.tono() == CORAL || t.tono() == VERDE ? new Aviso(new Parrafo(p, m.contents(), ancho - 48), t.tono()) : t);
+				}
+			} else if (b instanceof ItemBody i) {
+				todo.add(new Objeto(i.item().create(), i.description().map(d -> new Parrafo(p, d.contents(), ancho - 62)).orElse(null)));
+			}
+		}
+		this.casillas.forEach(todo::add);
+		if (!this.sueltos().isEmpty()) {
+			todo.add(new Rejilla(p, this.sueltos(), this.columnas(), ancho));
+		}
+		todo.addAll(despues);
+		return todo;
+	}
+
+	private static boolean logo(Component c) {
+		return c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("calvoscraft.logo") || c.getSiblings().stream().anyMatch(VentanaPropia::logo);
+	}
+
+	private static List<Component> hijos(Component c, String marca) {
+		return c.getSiblings().stream().filter(s -> Marca.leer(s).containsKey(marca)).toList();
+	}
+
+	// ---- Piezas ----
+
+	private interface Pieza {
+		float alto();
+
+		void pintar(Pintor p, float x, float y, float w);
+	}
+
+	private record Logo() implements Pieza {
+		@Override
+		public float alto() {
+			return 46;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			p.imagen("logo", x + (w - 184) / 2, y + 2, 184, 40, 0xFFFFFFFF);
+		}
+	}
+
+	/** Un error o algo que ha salido bien: todo el texto en rojo o en verde. */
+	private record Aviso(Parrafo texto, int tono) implements Pieza {
+		@Override
+		public float alto() {
+			return this.texto.alto() + 18;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			p.caja(x, y, w, this.alto(), 9, ARGB.color(38, this.tono));
+			p.borde(x, y, w, this.alto(), 9, 1, ARGB.color(120, this.tono));
+			p.icono(this.tono == CORAL ? "error" : "hecho", x + 20, y + this.alto() / 2, 16, this.tono);
+			this.texto.pintar(p, x + 36, y + 9, w);
+		}
+	}
+
+	private record Objeto(ItemStack que, Parrafo texto) implements Pieza {
+		@Override
+		public float alto() {
+			return 50;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			p.caja(x, y, w, 50, 9, HUNDIDA);
+			p.objeto(this.que, x + 27, y + 25, 32);
+			if (this.texto != null) {
+				this.texto.pintar(p, x + 54, y + 25 - this.texto.alto() / 2, w);
+			}
+		}
+	}
+
+	/** Cuánto falta para algo: una barra y, debajo, qué es. */
+	private static final class Progreso implements Pieza {
+		private final Parrafo texto;
+		private final float parte;
+
+		Progreso(Pintor p, Component c, String[] cuanto, float ancho) {
+			this.texto = new Parrafo(p, c.getSiblings().getLast(), ancho);
+			this.parte = Math.clamp(Float.parseFloat(cuanto[0]) / Math.max(1, Float.parseFloat(cuanto[1])), 0, 1);
+		}
+
+		@Override
+		public float alto() {
+			return 14 + this.texto.alto();
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			p.caja(x, y, w, 8, 4, 0xFF0A1022);
+			if (this.parte > 0) {
+				p.caja(x, y, Math.max(8, w * this.parte), 8, 4, 0xFFF0A429, ORO, true);
+			}
+			this.texto.pintar(p, x, y + 13, w);
+		}
+	}
+
+	/** Donde se escribe. El texto, el cursor y la selección los lleva la casilla del juego; aquí se dibuja. */
+	private final class Casilla implements Pieza {
+		private static final int CAJA = 34, ARRIBA = 18;
+		private final EditBox caja;
+		private final boolean secreta, error;
+		private boolean oculta;
+		private float corrida, inicio;
+		private float sobre;
+		private int[] sitios = {0};
+
+		Casilla(EditBox caja) {
+			this.caja = caja;
+			this.secreta = Marca.leer(caja.getMessage()).containsKey("secreta");
+			this.oculta = this.secreta;
+			this.error = tono(caja.getMessage()) == CORAL;
+		}
+
+		/** Lleva el cursor a la letra más cercana. */
+		void apuntar(double raton, boolean seleccionar) {
+			float x = (float) raton / VentanaPropia.this.unidad - this.inicio;
+			int n = 0;
+			while (n < this.sitios.length - 1 && x > (this.sitios[n] + this.sitios[n + 1]) / 2F) {
+				n++;
+			}
+			this.caja.moveCursorTo(n, seleccionar);
+		}
+
+		@Override
+		public float alto() {
+			return ARRIBA + CAJA;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			boolean foco = this.caja.isFocused();
+			this.sobre += ((foco ? 1 : 0) - this.sobre) * VentanaPropia.this.paso;
+			p.texto("gruesa_10", plano(this.caja.getMessage()), x + 2, y + 10, this.error ? CORAL : SUAVE);
+			y += ARRIBA;
+			VentanaPropia.this.colocar(this.caja, x, y, w, CAJA);
+			p.caja(x, y, w, CAJA, 8, 0xFF0B1226);
+			p.borde(x, y, w, CAJA, 8, 1.5F, ARGB.srgbLerp(this.sobre, this.error ? CORAL : LINEA, this.error ? CORAL : BARRA));
+			String t = this.caja.getValue();
+			if (this.oculta) {
+				t = "•".repeat(t.length());
+			}
+			this.sitios = new int[t.length() + 1];
+			for (int i = 1; i <= t.length(); i++) {
+				this.sitios[i] = p.mide("fina_12", t.substring(0, i));
+			}
+			float cabe = w - 24 - (this.secreta ? 26 : 0), cursor = this.sitios[Math.min(this.caja.getCursorPosition(), t.length())];
+			this.corrida = Math.clamp(this.corrida, Math.max(0, cursor - cabe), cursor);
+			this.corrida = Math.max(0, Math.min(this.corrida, this.sitios[t.length()] - cabe + 2));
+			this.inicio = x + 12 - this.corrida;
+			float techo = VentanaPropia.this.techo, suelo = VentanaPropia.this.suelo;
+			float y0 = Math.max(y, techo), y1 = Math.min(y + CAJA, suelo);
+			if (y1 > y0) {
+				p.recortar(x + 10, y0, cabe + 4, y1 - y0);
+				int otro = Math.min(((EditBoxAccessor) this.caja).calvoscraft$marcado(), t.length());
+				if (foco && this.sitios[otro] != cursor) {
+					float a = Math.min(cursor, this.sitios[otro]), b = Math.max(cursor, this.sitios[otro]);
+					p.caja(this.inicio + a, y + 8, b - a, CAJA - 16, 2, 0xFF2F65AE);
+				}
+				p.texto("fina_12", t, this.inicio, y + CAJA / 2F + 4, BLANCO);
+				if (foco && Util.getMillis() / 500 % 2 == 0) {
+					p.caja(this.inicio + cursor, y + 9, 1, CAJA - 18, 0, BLANCO);
+				}
+				p.sinRecortar();
+				if (VentanaPropia.this.tope > .5F) {
+					p.recortar(VentanaPropia.this.vista[0], VentanaPropia.this.vista[1], VentanaPropia.this.vista[2], VentanaPropia.this.vista[3]);
+				}
+			}
+			if (this.secreta) {
+				p.icono(this.oculta ? "ver" : "ocultar", x + w - 18, y + CAJA / 2F, 16, SUAVE);
+			}
+		}
+	}
+
+	private record Palabra(String texto, String letra, int color, float x, int linea) {
+	}
+
+	/** Texto con sus colores, repartido en líneas. */
+	private static final class Parrafo implements Pieza {
+		private static final int SALTO = 17;
+		private final List<Palabra> palabras = new ArrayList<>();
+		private final int lineas;
+		private float largo;
+
+		Parrafo(Pintor p, Component c, float ancho) {
+			float[] x = {0};
+			int[] n = {0};
+			c.visit((estilo, texto) -> {
+				String letra = estilo.isBold() ? "gruesa_13" : "fina_12";
+				int color = color(estilo);
+				boolean nueva = false;
+				for (String linea : texto.split("\n", -1)) {
+					if (nueva) {
+						x[0] = 0;
+						n[0]++;
+					}
+					nueva = true;
+					for (String palabra : linea.split("(?<= )")) {
+						float w = p.mide(letra, palabra);
+						if (x[0] > 0 && x[0] + p.mide(letra, palabra.strip()) > ancho) {
+							x[0] = 0;
+							n[0]++;
+						}
+						if (!palabra.isEmpty()) {
+							this.palabras.add(new Palabra(palabra, letra, color, x[0], n[0]));
+						}
+						x[0] += w;
+						this.largo = Math.max(this.largo, x[0]);
+					}
+				}
+				return Optional.empty();
+			}, Style.EMPTY);
+			this.lineas = n[0] + 1;
+		}
+
+		/** Su color, si todo va en el mismo; si no, 0. */
+		int tono() {
+			return this.palabras.stream().mapToInt(Palabra::color).distinct().count() == 1 ? this.palabras.getFirst().color : 0;
+		}
+
+		float ancho() {
+			return this.largo;
+		}
+
+		@Override
+		public float alto() {
+			return this.lineas * SALTO;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			for (Palabra q : this.palabras) {
+				p.texto(q.letra, q.texto, x + q.x, y + 12 + q.linea * SALTO, q.color);
+			}
+		}
+	}
+
+	/** Los colores de siempre del chat, en los de nuestra paleta. */
+	private static int color(Style s) {
+		TextColor c = s.getColor();
+		if (c == null) {
+			return BLANCO;
+		}
+		return switch (c.serialize()) {
+			case "yellow", "gold" -> ORO;
+			case "green", "dark_green" -> VERDE;
+			case "red", "dark_red" -> CORAL;
+			case "aqua", "blue", "dark_aqua", "dark_blue", "light_purple", "dark_purple" -> CIELO;
+			case "gray", "dark_gray" -> SUAVE;
+			case "white" -> BLANCO;
+			default -> 0xFF000000 | c.getValue();
+		};
+	}
+
+	/** Datos sueltos, cada uno en su ficha: arriba el valor y debajo qué es. */
+	private record Cifras(List<Component> todas) implements Pieza {
+		@Override
+		public float alto() {
+			return 50;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			int n = this.todas.size();
+			float cada = (w - 8 * (n - 1)) / n;
+			for (int i = 0; i < n; i++) {
+				Component c = this.todas.get(i);
+				List<Component> s = c.getSiblings();
+				float cx = x + i * (cada + 8);
+				p.caja(cx, y, cada, 50, 9, HUNDIDA);
+				p.texto("gruesa_15", plano(s.get(1)), cx + 14, y + 23, BLANCO);
+				p.texto("fina_10", plano(s.get(0)).replace(":", ""), cx + 14, y + 38, SUAVE);
+			}
+		}
+	}
+
+	private final class Tabla implements Pieza {
+		private static final int FILA = 26, CABEZA = 24;
+		private final String[] columnas;
+		private final float[] sitios;
+		private final List<List<Component>> filas = new ArrayList<>();
+
+		/** Cada columna es «nombre:ancho»; sin ancho, ocupa el resto. */
+		Tabla(Pintor p, Component c, String[] que, float ancho) {
+			this.columnas = new String[que.length];
+			this.sitios = new float[que.length + 1];
+			this.sitios[0] = 12;
+			for (int i = 0; i < que.length; i++) {
+				String[] q = que[i].split(":");
+				this.columnas[i] = q[0];
+				this.sitios[i + 1] = q.length > 1 ? this.sitios[i] + Integer.parseInt(q[1]) : ancho - 12;
+			}
+			for (Component f : hijos(c, "fila")) {
+				this.filas.add(hijos(f, "celda"));
+			}
+		}
+
+		@Override
+		public float alto() {
+			return CABEZA + this.filas.size() * FILA;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			p.caja(x, y, w, this.alto(), 9, HUNDIDA);
+			for (int i = 0; i < this.columnas.length; i++) {
+				p.texto("gruesa_10", this.columnas[i], x + this.sitios[i], y + 16, APAGADO);
+			}
+			for (int f = 0; f < this.filas.size(); f++) {
+				float fy = y + CABEZA + f * FILA, c = fy + FILA / 2F;
+				if (f % 2 == 0) {
+					boolean ultima = f == this.filas.size() - 1;
+					p.caja(x + 4, fy, w - 8, FILA - (ultima ? 4 : 0), 6, CARTA);
+				}
+				for (int i = 0; i < this.columnas.length; i++) {
+					Component celda = this.filas.get(f).get(i);
+					Map<String, String> q = Marca.leer(celda);
+					float cx = x + this.sitios[i], cabe = this.sitios[i + 1] - this.sitios[i] - 8;
+					String t = plano(celda);
+					if (q.containsKey("cara")) {
+						p.cara(piel(t), true, cx, c - 8, 16, 4, f % 2 == 0 ? CARTA : HUNDIDA);
+						p.texto("gruesa_13", p.recortar("gruesa_13", t, cabe - 23), cx + 23, c + 4.5F, BLANCO);
+					} else {
+						int[] color = {BLANCO};
+						celda.visit((s, z) -> {
+							color[0] = color(s);
+							return Optional.empty();
+						}, Style.EMPTY);
+						p.texto("fina_12", p.recortar("fina_12", t, cabe), cx, c + 4, color[0]);
+					}
+				}
+			}
+		}
+	}
+
+	private static Identifier piel(String nombre) {
+		var c = Minecraft.getInstance().getConnection();
+		var i = c == null ? null : c.getPlayerInfo(nombre);
+		return (i != null ? i.getSkin() : DefaultPlayerSkin.get(UUIDUtil.createOfflinePlayerUUID(nombre))).body().texturePath();
+	}
+
+	/** El color con que empieza un texto. */
+	private static int tono(Component c) {
+		return trozos(c).stream().findFirst().map(Trozo::color).orElse(BLANCO);
+	}
+
+	private record Trozo(String texto, int color) {
+	}
+
+	private static List<Trozo> trozos(Component c) {
+		List<Trozo> l = new ArrayList<>();
+		c.visit((s, t) -> {
+			if (!t.isEmpty()) {
+				l.add(new Trozo(t, color(s)));
+			}
+			return Optional.empty();
+		}, Style.EMPTY);
+		return l;
+	}
+
+	/** Donde responde al ratón, en las medidas del juego y sin lo que tape el desplazamiento. */
+	private void colocar(AbstractWidget q, float x, float y, float w, float h) {
+		float u = this.unidad, arriba = Math.max(y, this.techo), abajo = Math.min(y + h, this.suelo);
+		q.setRectangle(Math.round(w * u), Math.max(0, Math.round((abajo - arriba) * u)), Math.round(x * u), Math.round(arriba * u));
+	}
+
+	/** Los botones, en columnas. Una fila sin dibujos se reparte según lo que mide cada uno en la ventana original. */
+	private final class Rejilla implements Pieza {
+		private static final int AIRE = 8;
+		private final List<Boton> todos;
+		private final int columnas;
+		private final int alto;
+		private final boolean dibujos;
+
+		Rejilla(Pintor p, List<Boton> todos, int columnas, float ancho) {
+			this.todos = todos;
+			this.columnas = columnas;
+			this.dibujos = todos.stream().anyMatch(Boton::conDibujo);
+			// Pocas tarjetas con explicaciones: enteras. Si son muchas, una línea y el resto al pasar el ratón.
+			boolean enteras = this.dibujos && todos.size() <= 9 && todos.stream().anyMatch(b -> b.ayuda != null && b.ayuda.contains("\n"));
+			int lineas = 1;
+			for (Boton b : todos) {
+				b.lineas = !enteras || b.ayuda == null ? null : b.partir(p, (ancho - AIRE * (columnas - 1)) / columnas - 72);
+				lineas = b.lineas == null ? lineas : Math.max(lineas, b.lineas.size());
+			}
+			this.alto = this.dibujos ? 38 + 12 * lineas : todos.stream().anyMatch(b -> b.ayuda != null) ? 46 : 36;
+		}
+
+		@Override
+		public float alto() {
+			int f = (this.todos.size() + this.columnas - 1) / this.columnas;
+			return Math.max(0, f * (this.alto + AIRE) - AIRE);
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			for (int f = 0; f * this.columnas < this.todos.size(); f++) {
+				List<Boton> fila = this.todos.subList(f * this.columnas, Math.min(this.todos.size(), (f + 1) * this.columnas));
+				int huecos = this.dibujos ? this.columnas : fila.size();
+				float libre = w - AIRE * (huecos - 1), suma = (float) fila.stream().mapToDouble(b -> b.medida).sum(), bx = x, by = y + f * (this.alto + AIRE);
+				for (Boton b : fila) {
+					float cada = this.dibujos ? libre / huecos : libre * b.medida / suma;
+					VentanaPropia.this.colocar(b, bx, by, cada, this.alto);
+					if (by + this.alto >= VentanaPropia.this.techo && by <= VentanaPropia.this.suelo) {
+						b.pintar(p, bx, by, cada, this.alto);
+					}
+					bx += cada + AIRE;
+				}
+			}
+		}
+	}
+
+	private final class Boton extends AbstractButton {
+		private final Supplier<Optional<ClickEvent>> accion;
+		private final Map<String, String> marcas;
+		private final String ayuda;
+		private final List<Trozo> trozos;
+		private final int medida;
+		/** Borra o deshace algo: sale en rojo. Y «quitar»: el nombre acaba en un aspa. */
+		private final boolean peligro, quitar;
+		private boolean cortado;
+		boolean principal;
+		/** La explicación entera, si la ventana le hace sitio. */
+		List<String> lineas;
+		private ItemStack objeto;
+		float sobre, hundido;
+
+		Boton(ActionButton a, Supplier<Optional<ClickEvent>> accion) {
+			super(0, 0, 0, 0, a.button().label());
+			this.accion = accion;
+			this.marcas = Marca.leer(a.button().label());
+			this.ayuda = a.button().tooltip().map(VentanaPropia::plano).orElse(null);
+			List<Trozo> l = trozos(a.button().label());
+			this.quitar = !l.isEmpty() && l.getLast().texto.strip().equals("✕");
+			this.trozos = this.quitar ? l.subList(0, l.size() - 1) : l;
+			this.medida = Math.max(1, a.button().width());
+			this.peligro = !this.trozos.isEmpty() && this.trozos.getFirst().color == CORAL && !this.marcas.containsKey("normal");
+			this.principal = this.marcas.containsKey("principal");
+		}
+
+		/** El objeto que lo representa: uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»). */
+		ItemStack objeto() {
+			if (this.objeto == null) {
+				Identifier id = Identifier.parse(this.icono());
+				this.objeto = new ItemStack(BuiltInRegistries.ITEM.getOptional(id).orElse(Items.PAPER));
+				if (!id.getNamespace().equals("minecraft")) {
+					this.objeto.set(DataComponents.ITEM_MODEL, id);
+				}
+			}
+			return this.objeto;
+		}
+
+		String icono() {
+			return this.marcas.get("icono");
+		}
+
+		boolean conDibujo() {
+			return this.icono() != null || this.marcas.containsKey("cara") || this.marcas.containsKey("imagen");
+		}
+
+		void pintar(Pintor p, float x, float y, float w, float h) {
+			float s = this.sobre, k = this.hundido;
+			x += k;
+			y += k;
+			w -= 2 * k;
+			h -= 2 * k;
+			if (this.principal) {
+				p.caja(x, y, w, h, 9, ARGB.srgbLerp(k, ARGB.srgbLerp(s, AZUL, 0xFF3A72BE), AZUL2), ARGB.srgbLerp(k, ARGB.srgbLerp(s, 0xFF244E89, 0xFF2F62A8), AZUL2), false);
+			} else {
+				p.caja(x, y, w, h, 9, ARGB.srgbLerp(k, ARGB.srgbLerp(s, CARTA, this.peligro ? PELIGRO : CARTA2), HUNDIDA));
+			}
+			if (s > .02F) {
+				p.borde(x, y, w, h, 9, 1.5F, ARGB.color(Math.round(255 * s), this.peligro ? CORAL : BARRA));
+			}
+			boolean dibujo = this.conDibujo();
+			float tx = x + (dibujo ? 54 : 12), cabe = w - (dibujo ? 80 : 24) - (this.quitar ? 20 : 0);
+			if (this.marcas.containsKey("cara")) {
+				p.cara(piel(this.marcas.get("cara")), true, x + 13, y + h / 2 - 14, 28, 6, ARGB.srgbLerp(k, ARGB.srgbLerp(s, CARTA, this.peligro ? PELIGRO : CARTA2), HUNDIDA));
+			} else if (this.marcas.containsKey("imagen")) {
+				boolean corona = this.marcas.get("imagen").equals("corona");
+				p.imagen(this.marcas.get("imagen"), x + (corona ? 14 : 13), y + h / 2 - (corona ? 13 : 10.5F), corona ? 26 : 28, corona ? 26 : 21, corona ? ORO : 0xFFFFFFFF);
+			} else if (dibujo) {
+				p.objeto(this.objeto(), x + 27, y + h / 2 - 1.5F * s, 32);
+			}
+			if (this.lineas != null) {
+				this.cortado = false;
+				float ly = y + (h - 26 - 12 * this.lineas.size()) / 2 + 17;
+				this.nombre(p, tx, ly, cabe, false);
+				for (String l : this.lineas) {
+					p.texto("fina_10", l, tx, ly += 13, this.principal ? 0xFFC9DBF5 : SUAVE);
+				}
+				p.icono("siguiente", x + w - 15 + 2 * s, y + h / 2, 10, ARGB.srgbLerp(s, APAGADO, BLANCO));
+				return;
+			}
+			this.cortado = this.ayuda != null && (this.ayuda.contains("\n") || p.mide("fina_10", this.ayuda) > cabe);
+			String linea = this.ayuda == null ? null : p.recortar("fina_10", this.ayuda.replace("\n", ". ").replace("..", "."), cabe);
+			this.nombre(p, tx, y + h / 2 + (linea == null ? 4.5F : -1.5F), cabe, !dibujo);
+			if (linea != null) {
+				p.texto("fina_10", linea, dibujo ? tx : tx + (cabe - p.mide("fina_10", linea)) / 2, y + h / 2 + 12.5F, this.principal ? 0xFFC9DBF5 : SUAVE);
+			}
+			if (this.quitar) {
+				p.icono("cerrar", x + w - 18, y + h / 2, 12, ARGB.srgbLerp(s, APAGADO, CORAL));
+			} else if (dibujo) {
+				p.icono("siguiente", x + w - 15 + 2 * s, y + h / 2, 10, ARGB.srgbLerp(s, APAGADO, BLANCO));
+			}
+		}
+
+		private List<String> partir(Pintor p, float cabe) {
+			List<String> l = new ArrayList<>();
+			for (String parrafo : this.ayuda.split("\n")) {
+				String linea = "";
+				for (String palabra : parrafo.split(" ")) {
+					String mas = linea.isEmpty() ? palabra : linea + " " + palabra;
+					if (!linea.isEmpty() && p.mide("fina_10", mas) > cabe) {
+						l.add(linea);
+						mas = palabra;
+					}
+					linea = mas;
+				}
+				l.add(linea);
+			}
+			return l;
+		}
+
+		/** Todos los nombres empiezan en blanco: del color original solo se conserva el de los detalles que siguen. */
+		private void nombre(Pintor p, float x, float base, float cabe, boolean centrado) {
+			float todo = 0;
+			for (Trozo t : this.trozos) {
+				todo += p.mide("gruesa_13", t.texto);
+			}
+			if (centrado) {
+				x += Math.max(0, (cabe - todo) / 2);
+			}
+			float queda = cabe;
+			for (int i = 0; i < this.trozos.size() && queda > 12; i++) {
+				String t = p.recortar("gruesa_13", this.trozos.get(i).texto, queda);
+				p.texto("gruesa_13", t, x, base, i > 0 ? this.trozos.get(i).color : this.peligro ? CORAL : BLANCO);
+				float w = p.mide("gruesa_13", t);
+				x += w;
+				queda -= w;
+			}
+		}
+
+		@Override
+		public void onPress(InputWithModifiers e) {
+			VentanaPropia.this.runAction(this.accion.get());
+		}
+
+		@Override
+		protected void extractContents(GuiGraphicsExtractor g, int x, int y, float a) {
+		}
+
+		@Override
+		protected void updateWidgetNarration(NarrationElementOutput n) {
+			this.defaultButtonNarrationText(n);
+		}
+	}
+}

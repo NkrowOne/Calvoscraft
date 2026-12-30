@@ -1,0 +1,1 @@
+{"id":"casa:fregadero_cian","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/fregadero_cian"}},"properties":{"blockBase":"minecraft:cyan_concrete","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}

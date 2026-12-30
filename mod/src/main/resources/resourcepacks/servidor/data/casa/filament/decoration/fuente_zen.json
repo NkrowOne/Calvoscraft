@@ -1,0 +1,1 @@
+{"id":"casa:fuente_zen","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/fuente_zen"}},"properties":{"blockBase":"minecraft:oak_planks","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}

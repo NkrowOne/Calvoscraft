@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 /** Las parcelas en venta y la ficha de cada una, con su sitio en el plano. El dibujo sale de herramientas/generar_menu_inmobiliaria.py. */
 public final class MenuInmobiliaria extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_inmobiliaria.json", "inmo_menu"), COMUN = MenuMisiones.LAMINA;
-	private static final int TINTE = 0x3E6FA8, FILAS = 3;
+	private static final int FILAS = 3;
 
 	private enum Pestana {
 		MEDIANAS("Medianas", Plano.Tamano.MEDIANA, Items.OAK_SIGN), GRANDES("Grandes", Plano.Tamano.GRANDE, Items.DARK_OAK_SIGN), MIAS("Mis parcelas", null, Items.GRASS_BLOCK);
@@ -244,7 +244,7 @@ public final class MenuInmobiliaria extends Compras {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lInmobiliaria &8· &0" + this.saldo() + " monedas");
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, TINTE, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, "Inmobiliaria", CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, "Inmobiliaria", CLARO));
 		if (this.elegida != null) {
 			this.ficha(t, this.elegida);
 		} else {
@@ -282,7 +282,7 @@ public final class MenuInmobiliaria extends Compras {
 			if (p == this.pestana && this.tactil) {
 				continue; // Allí la lista ya se lee: su propio botón sobra.
 			}
-			this.boton((this.dibujado ? 9 : 0) + 3 * p.ordinal(), 3, 1, icono(p.icono, (p == this.pestana ? "&e&l" : "&f") + p.nombre), q -> this.ir(p, null));
+			this.boton((this.dibujado ? 9 : 0) + 3 * p.ordinal(), 3, 1, icono(p.icono, (p == this.pestana ? "&e&l" : "&f") + p.nombre), q -> this.ir(p, null), 5 + 56.5 * p.ordinal(), 36, 53, 15.4);
 		}
 		List<Plano.Parcela> l = this.visibles();
 		if (l.isEmpty() && !this.dibujado) {
@@ -299,14 +299,15 @@ public final class MenuInmobiliaria extends Compras {
 					Items.GRASS_BLOCK, precio > 0 ? "&e" + Texto.numero(precio) + " monedas" : "&f" + datos,
 					"&7" + (precio > 0 ? datos + " · " : "") + "Barrio " + Inmobiliaria.barrio(p), "&7" + this.nota(p)
 				),
-				q -> this.elegir(p)
+				q -> this.elegir(p),
+				5, 54.6 + 18 * i, 166, 16
 			);
 		}
 		if (this.hojas() > 1) {
 			this.boton(this.dibujado ? 8 : 53, 1, 1, icono(Items.MAP, "&fVer más", "&7Página " + (this.hoja + 1) + " de " + this.hojas()), q -> {
 				this.hoja = (this.hoja + 1) % this.hojas();
 				this.contestar(this.saludo());
-			});
+			}, 151, 18.4, 18, 12);
 		}
 	}
 
@@ -319,9 +320,9 @@ public final class MenuInmobiliaria extends Compras {
 			));
 		}
 		boolean dos = this.mia(p) && precio > 0;
-		this.boton(39, dos ? 3 : 6, 1, icono(Items.ENDER_PEARL, "&fVisitar la parcela", "&7Ve a su entrada"), q -> this.irse(x -> Comandos.visitar(x, p)));
+		this.boton(39, dos ? 3 : 6, 1, icono(Items.ENDER_PEARL, "&fVisitar la parcela", "&7Ve a su entrada"), q -> this.irse(x -> Comandos.visitar(x, p)), 61.4, 88.8, dos ? 54 : 110, 15);
 		if (dos) {
-			this.boton(42, 3, 1, icono(Items.NAME_TAG, "&fCambiar el precio"), q -> this.irse(x -> Ventanas.vender(x, p, null)));
+			this.boton(42, 3, 1, icono(Items.NAME_TAG, "&fCambiar el precio"), q -> this.irse(x -> Ventanas.vender(x, p, null)), 117.4, 88.8, 54, 15);
 		}
 	}
 }

@@ -16,7 +16,7 @@ import net.minecraft.world.item.Items;
 
 /** El regalo diario de Ivy. Cada semana seguida cierra con premio gordo, y al mes con uno mayor. */
 public final class Economia {
-	private static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
+	static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
 	private static final int SEMANA = 7;
 	private static final int MES = 30;
 	private static final int DE_SEMANA = 300;

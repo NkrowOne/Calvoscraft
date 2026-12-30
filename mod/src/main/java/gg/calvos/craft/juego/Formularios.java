@@ -62,18 +62,24 @@ public final class Formularios {
 
 	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
 	record Boton(String texto, String imagen, Runnable accion) {
+		Boton {
+			if (imagen == null && sinColor(texto).equals("Volver")) {
+				imagen = IMAGENES.get("arrow");
+			}
+		}
 	}
 
 	public static volatile Emisor emisor;
 
 	/** Lo que cabe en cada línea de un botón, y cuántas caben debajo del nombre. */
-	private static final int LARGO = 34, LINEAS = 1;
+	private static final int LARGO = 42, LINEAS = 2;
+	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
+	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
+	private static final Pattern ICONO = Pattern.compile("[:;]icono=([^;]+)");
+	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
-	/** Los botones de Bedrock son gris claro: los colores claros del chat no se leen encima. */
-	private static final Map<Character, String> OSCUROS = Map.ofEntries(
-		Map.entry('0', ""), Map.entry('f', ""), Map.entry('7', "§8"), Map.entry('8', "§8"), Map.entry('a', "§2"), Map.entry('2', "§2"), Map.entry('b', "§1"), Map.entry('3', "§1"),
-		Map.entry('9', "§1"), Map.entry('1', "§1"), Map.entry('c', "§4"), Map.entry('4', "§4"), Map.entry('d', "§5"), Map.entry('5', "§5"), Map.entry('e', "§1"), Map.entry('6', "§5")
-	);
+	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
+	private static final Map<Character, String> CLAROS = Map.of('0', "§f", '8', "§7", '1', "§9", '2', "§a", '3', "§b", '4', "§c", '5', "§d", '6', "§e");
 	/** Los dieciséis del chat, en el orden de sus letras. */
 	private static final int[] COLORES = {
 		0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA, 0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF
@@ -91,8 +97,8 @@ public final class Formularios {
 			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side"}, {"parcela ver", "blocks/grass_side"}, {"parcela dejar", "ui/icon_trash"},
 			{"parcela", "blocks/grass_side"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
-			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
-			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
+			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos convocar dice", "items/breeze_rod"}, {"juegos convocar brocha", "items/snowball"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
+			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
@@ -102,7 +108,11 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
 		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		IMAGENES.put("player_head", "ui/icon_steve");
-		for (String mod : List.of("tsadecorations", "polydecorations")) {
+		IMAGENES.put("oak_sign", "items/sign");
+		IMAGENES.put("dark_oak_sign", "items/sign_darkoak");
+		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
+		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
+		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
 	}
@@ -170,9 +180,10 @@ public final class Formularios {
 		StringBuilder codigo = new StringBuilder("§r");
 		if (e.getColor() != null) {
 			String l = letra(e.getColor());
-			codigo.append(boton ? OSCUROS.get(l.charAt(0)) : l.equals("f") ? "" : "§" + l);
+			codigo.append(CLAROS.getOrDefault(l.charAt(0), "§" + l));
 		}
-		if (e.isBold()) {
+		// En un botón, el nombre ya destaca por el color: en negrita, la letra de Bedrock se emborrona.
+		if (e.isBold() && !boton) {
 			codigo.append("§l");
 		}
 		switch (c.getContents()) {
@@ -204,7 +215,7 @@ public final class Formularios {
 	private static String texto(UUID quien, Component c, boolean boton) {
 		StringBuilder s = new StringBuilder();
 		escribir(quien, Bedrock.tactil(c), Style.EMPTY, boton, s);
-		return s.toString().strip();
+		return SUELTO.matcher(s.toString().strip()).replaceAll("$1");
 	}
 
 	static String texto(ServerPlayer j, Component c) {
@@ -220,32 +231,78 @@ public final class Formularios {
 		return sinColor(texto(j, c));
 	}
 
+	/** Los nombres van en blanco, como en Java, menos lo que borra, en rojo. En los objetos guardan también su color lo que está listo, en verde, y el nivel de cada pieza. */
+	private static String enBlanco(String t, boolean objeto) {
+		Matcher m = COLORES_DEL_PRINCIPIO.matcher(t);
+		m.lookingAt();
+		String antes = m.group();
+		int color = -1;
+		for (int i = 1; i < antes.length(); i += 2) {
+			color = "0123456789abcdef".indexOf(antes.charAt(i)) >= 0 ? antes.charAt(i) : antes.charAt(i) == 'r' ? -1 : color;
+		}
+		boolean guarda = color == 'c' || objeto && (color == 'a' || color == '7' || color > 0 && color != 'e' && !antes.contains("§l"));
+		return (guarda ? "§" + (char) color : "§f") + t.substring(antes.length()).replace("§l", "");
+	}
+
 	/** El nombre arriba y lo que quepa de la explicación debajo. */
-	private static String rotulo(ServerPlayer j, Component nombre, int cuantos, List<Component> notas) {
+	private static String rotulo(ServerPlayer j, Component nombre, int cuantos, List<Component> notas, boolean objeto) {
 		UUID id = j.getUUID();
-		StringBuilder s = new StringBuilder(texto(id, nombre, true));
+		StringBuilder s = new StringBuilder(enBlanco(texto(id, nombre, true), objeto));
 		if (cuantos > 1) {
 			s.append(" §r×").append(cuantos);
 		}
 		int linea = 0, largo = 0;
-		for (Component n : notas) {
-			String t = texto(id, n, true);
+		for (String t : notas.stream().flatMap(n -> texto(id, n, true).lines()).toList()) {
 			int mide = sinColor(t).length();
 			if (mide == 0) {
 				continue;
 			}
 			if (linea > 0 && largo + 3 + mide <= LARGO) {
-				s.append("§r§8 · ").append(t);
+				s.append("§r§7 · ").append(t);
 				largo += 3 + mide;
-			} else if (linea < LINEAS) {
+			} else if (linea + lineas(t) <= LINEAS) {
 				s.append("\n").append(t);
-				largo = mide;
-				linea++;
+				linea += lineas(t);
+				largo = lineas(t) > 1 ? LARGO : mide;
+			} else if (linea == 0) {
+				// No cabe entera: se queda en la última palabra que quepa.
+				s.append("\n").append(recortar(t, LARGO * LINEAS - 4)).append("…");
+				break;
 			} else {
 				break;
 			}
 		}
-		return s.toString();
+		// El gris lo pone el menú, algo azulado: es el color de lo que no lleva otro.
+		return s.toString().replace("§7", "§r");
+	}
+
+	/** Las líneas que ocupa al partirse por palabras. */
+	private static int lineas(String t) {
+		int n = 1, lleva = 0;
+		for (String p : sinColor(t).split(" ")) {
+			if (lleva > 0 && lleva + 1 + p.length() > LARGO) {
+				n++;
+				lleva = 0;
+			}
+			lleva += (lleva > 0 ? 1 : 0) + p.length();
+		}
+		return n;
+	}
+
+	private static String recortar(String t, int cuanto) {
+		int i = 0, visto = 0, corte = 0;
+		while (i < t.length() && visto <= cuanto) {
+			if (t.charAt(i) == '§') {
+				i += 2;
+				continue;
+			}
+			if (t.charAt(i) == ' ') {
+				corte = i;
+			}
+			visto++;
+			i++;
+		}
+		return t.substring(0, corte > 0 ? corte : i);
 	}
 
 	// ---- De los menús de cofre ----
@@ -280,12 +337,13 @@ public final class Formularios {
 	}
 
 	static Boton boton(ServerPlayer j, ItemStack i, String imagen, Runnable accion) {
-		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i)), imagen != null ? imagen : imagen(i), accion);
+		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i), true), imagen != null ? imagen : imagen(i), accion);
 	}
 
-	/** Lo que en Java es un objeto que solo se mira. */
+	/** Lo que en Java es un objeto que solo se mira. Si su nombre no tiene color, va en amarillo para que se distinga de la explicación. */
 	static String parrafo(ServerPlayer j, ItemStack i) {
-		StringBuilder s = new StringBuilder(texto(j, nombre(i)));
+		String titulo = texto(j, nombre(i));
+		StringBuilder s = new StringBuilder(notas(i).isEmpty() || !titulo.replace("§r", "").equals(sinColor(titulo)) ? titulo : "§e" + sinColor(titulo));
 		if (i.getCount() > 1) {
 			s.append(" ×").append(i.getCount());
 		}
@@ -301,13 +359,14 @@ public final class Formularios {
 		UUID id = j.getUUID();
 		ABIERTOS.put(id, este);
 		List<String[]> l = botones.stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
-		if (!emisor.lista(id, titulo(j, titulo), texto, l, n -> contestado(id, este, q -> {
+		IntConsumer alContestar = n -> contestado(id, este, q -> {
 			if (n >= 0 && n < botones.size() && vale.getAsBoolean()) {
 				botones.get(n).accion.run();
 			} else if (n < 0) {
 				alCerrar.run();
 			}
-		}))) {
+		});
+		if (!emisor.lista(id, titulo(j, titulo), texto, l, alContestar)) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -354,7 +413,7 @@ public final class Formularios {
 		List<Boton> l = new ArrayList<>();
 		for (ActionButton b : todos) {
 			l.add(new Boton(
-				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of())), dibujo(b),
+				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
 				escriben.contains(b) ? () -> rellenar(j, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
 			));
 		}
@@ -366,7 +425,7 @@ public final class Formularios {
 		UUID id = j.getUUID();
 		ABIERTOS.put(id, este);
 		List<String> nombres = campos.stream().map(c -> texto(j, c.control() instanceof net.minecraft.server.dialog.input.TextInput t ? t.label() : Component.literal(c.key()))).toList();
-		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), escrito -> contestado(id, este, q -> {
+		Consumer<List<String>> alContestar = escrito -> contestado(id, este, q -> {
 			if (escrito == null) {
 				alCerrar.run();
 				return;
@@ -376,7 +435,8 @@ public final class Formularios {
 				valores.put(campos.get(i).key(), Action.ValueGetter.of(escrito.get(i)));
 			}
 			hacer(q, b, valores);
-		}))) {
+		});
+		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), alContestar)) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -389,7 +449,20 @@ public final class Formularios {
 		return b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.OpenUrl u ? u.uri().toString() : "";
 	}
 
+	/** El dibujo propio, si esa orden lo tiene; si no, el mismo objeto que lleva el botón en Java, y si no, el que mejor le va a la orden. */
 	private static String dibujo(ActionButton b) {
+		String propio = porOrden(b);
+		if (propio != null && (propio.startsWith("calvoscraft/"))) {
+			return propio;
+		}
+		// La marca la pone Ventanas: «cc:icono=bell;…».
+		String marca = b.button().label().getStyle().getInsertion();
+		Matcher m = ICONO.matcher(marca != null ? marca : "");
+		String deJava = m.find() ? IMAGENES.get(m.group(1)) : null;
+		return deJava != null ? deJava : propio;
+	}
+
+	private static String porOrden(ActionButton b) {
 		if (b.action().orElse(null) instanceof CustomAll a) {
 			return POR_AVISO.get(a.id().getPath());
 		}

@@ -6,6 +6,7 @@
 - persona: Ivy y los vecinos, con la misma skin y el mismo gorro que en Java, sus gestos, su nombre y la señal de las misiones.
 - zona_ivy: los muebles de Ivy.
 - rotulo: cada texto fijo de la ciudad, ya dibujado. En Bedrock los textos flotantes se ven a través de las paredes (Geyser, n.º 6876); una entidad sólida, no.
+- ruleta: la tira de tarjetas de la Calvomática, con su marco, sus luces y sus focos.
 - pieza: el regalo de Ivy y los velos de los portales.
 - obra: las entradas de las parcelas, las estatuas, las peanas y los baúles.
 - avioneta: la del cartel, que da vueltas sobre la plaza.
@@ -21,6 +22,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+import generar_tarjetas
 import ver_bedrock
 from generar_ivy import cara as cara_ivy
 
@@ -29,10 +31,15 @@ RES = RAIZ / "mod/src/main/resources/assets/calvoscraft"
 DATOS = RAIZ / "mod/src/main/resources/calvoscraft"
 BEDROCK = RAIZ / "servidor/bedrock"
 LETRA = RAIZ / "herramientas/letras/fredoka.ttf"
+PREMIOS = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Premios.java").read_text()
 K = 0.9375  # lo que encoge el juego a los jugadores
 NOCHE = "(q.time_of_day < 0.23 || q.time_of_day > 0.77)"
 P = lambda n: f"q.property('calvoscraft:{n}')"
 r = lambda v: round(v, 3) + 0.0
+
+
+# Un cartel que se vuelve hacia quien lo mira: sin la media vuelta se leería del revés.
+DE_FRENTE = "q.camera_rotation(1) - q.body_y_rotation + 180"
 
 
 def guardar(f, dato):
@@ -112,16 +119,26 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
     return capas
 
 
+def separar(c):
+    """Bedrock dibuja las dos caras de una lámina estén de frente o de espaldas: en el mismo plano se mezclan a rayas. Se les deja una décima de píxel."""
+    if isinstance(c.get("uv"), dict):
+        for i, lados in enumerate((("east", "west"), ("up", "down"), ("north", "south"))):
+            if c["size"][i] == 0 and all(q in c["uv"] for q in lados):
+                c = {**c, "origin": [r(v - 0.05 * (k == i)) for k, v in enumerate(c["origin"])], "size": [0.1 if k == i else v for k, v in enumerate(c["size"])]}
+    return c
+
+
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
+    huesos = [{**h, "cubes": [separar(c) for c in h["cubes"]]} if "cubes" in h else h for h in huesos]
     return {"description": {"identifier": f"geometry.calvoscraft.{nombre}", "texture_width": ancho, "texture_height": alto,
                             "visible_bounds_width": ve[0], "visible_bounds_height": ve[1], "visible_bounds_offset": [0, ve[2], 0]}, "bones": huesos}
 
 
 def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, **resto):
-    """formas y dibujos: listas, sin repetir, de lo que puede elegir el servidor."""
+    """formas y dibujos: listas, sin repetir, de lo que puede elegir el servidor. dibujos puede traer también dónde está cada uno."""
     guardar(BEDROCK / f"entity/{nombre}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"calvoscraft:{nombre}", "materials": materiales or {"default": "entity_alphatest"},
-        "textures": {d: f"textures/entity/{nombre}/{d}" for d in dibujos}, "geometry": {f: f"geometry.calvoscraft.{nombre}.{f}" for f in formas},
+        "textures": dibujos if isinstance(dibujos, dict) else {d: f"textures/entity/{nombre}/{d}" for d in dibujos}, "geometry": {f: f"geometry.calvoscraft.{nombre}.{f}" for f in formas},
         **({"animations": {a: f"animation.calvoscraft.{nombre}.{a}" for a in animaciones}} if animaciones else {}), **resto,
         "render_controllers": [f"controller.render.calvoscraft.{nombre}_{p}" for p in pintores]}}})
     guardar(BEDROCK / f"render_controllers/{nombre}.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {f"controller.render.calvoscraft.{nombre}_{p}": q for p, q in pintores.items()}})
@@ -205,9 +222,9 @@ def senales():
     return im
 
 
-def plancha(x, y, z, ancho, alto, u, v, w, h, caras=("north",)):
-    """Una lámina de pie, centrada en x, con la base en y."""
-    return {"origin": [r(x - ancho / 2), r(y), r(z)], "size": [r(ancho), r(alto), 0], "uv": {c: {"uv": [u, v], "uv_size": [w, h]} for c in caras}}
+def plancha(x, y, z, ancho, alto, u, v, w, h):
+    """Una lámina de pie, centrada en x, con la base en y. Solo lleva la cara de delante: con dos en el mismo plano, el texto y su reverso se mezclan."""
+    return {"origin": [r(x - ancho / 2), r(y), r(z)], "size": [r(ancho), r(alto), 0], "uv": {"north": {"uv": [u, v], "uv_size": [w, h]}}}
 
 
 # --- Ivy y los vecinos -------------------------------------------------------------------------------------------
@@ -280,11 +297,11 @@ def personas():
         # El nombre y, encima, la señal. En Java, 40 píxeles de letra son un bloque; el dibujo lleva 4 por cada uno.
         m = 0.8 * 16 / 40 / 4 / K
         base = alto * 16 / K
-        cartel = [{"name": "cartel", "pivot": [0, 0, 0]}]
+        cartel = [{"name": "cartel", "pivot": [0, r(base), 0]}]
         if quien not in de_puesto:  # el suyo va en el mostrador
-            cartel.append({"name": "nombre", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base, 0, w * m, h * m, 0, y, w, h, ("north", "south"))]})
+            cartel.append({"name": "nombre", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base, 0, w * m, h * m, 0, y, w, h)]})
             for i in range(3):
-                cartel.append({"name": f"senal_{i + 1}", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base + h * m + 0.8, 0, 8.4, 8.4, i * 64, 0, 64, 64, ("north", "south"))]})
+                cartel.append({"name": f"senal_{i + 1}", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base + h * m + 0.8, 0, 8.4, 8.4, i * 64, 0, 64, 64)]})
         rotulos.append(geometria(f"persona.cartel_{quien}", *lado, cartel, (3, 5, 2)))
     guardar(BEDROCK / "models/entity/persona.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas + gorros + rotulos})
 
@@ -321,8 +338,8 @@ def personas():
                 "rightArm": {"rotation": [0, 0, f"150 + {onda} * 12"]}, "leftArm": {"rotation": [0, 0, f"-150 - {onda} * 12"]}}},
             "jugar": {"loop": True, "bones": {"rightArm": {"rotation": ["-62 + math.sin(q.life_time * 510) * 6", 0, 0]}, "leftArm": {"rotation": ["-55 - math.sin(q.life_time * 430) * 5", 0, 0]}}},
             "ritmo": {"loop": True, "bones": {"head": {"rotation": [0, 0, "math.sin(q.life_time * 300) * 7"]}}},
-            # El cartel mira siempre a quien lo lee.
-            "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, "q.camera_rotation(1) - q.body_y_rotation", 0]}}},
+            # El cartel mira siempre a quien lo lee. De cerca encoge: si no, a dos pasos ocupa media pantalla.
+            "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, DE_FRENTE, 0], "scale": "math.clamp(q.distance_from_camera / 5, 0.35, 1)"}}},
         },
         scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "cartel"]},
         enable_attachables=True,
@@ -388,9 +405,7 @@ def rotulos():
             hechos[puntos] = n
             dibujos.append(n)
             guardar(BEDROCK / f"textures/entity/rotulo/{n}.png", im)
-        # Con caras a los dos lados si se gira hacia quien mira.
-        caras = ("north", "south") if vueltas else ("north",)
-        formas.append(geometria(f"rotulo.{n}", *im.size, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [plancha(0, 0, 0, ancho, alto, 0, 0, *im.size, caras)]}], (max(2, r(ancho / 16 + 1)), max(2, r(alto / 16 + 1)), r(alto / 32))))
+        formas.append(geometria(f"rotulo.{n}", *im.size, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [plancha(0, 0, 0, ancho, alto, 0, 0, *im.size)]}], (max(2, r(ancho / 16 + 1)), max(2, r(alto / 16 + 1)), r(alto / 32))))
         lista.append((n, hechos[puntos]))
         claves[clave] = len(lista) - 1
         if vueltas:
@@ -413,7 +428,7 @@ def rotulos():
     entidad("rotulo", [f for f, _ in lista], ["nada", *dibujos], {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for _, d in lista]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.95)}},
-        animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}, "mirar": {"loop": True, "bones": {"todo": {"rotation": [0, "q.camera_rotation(1) - q.body_y_rotation", 0]}}}},
+        animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}, "mirar": {"loop": True, "bones": {"todo": {"rotation": [0, DE_FRENTE, 0]}}}},
         scripts={"animate": [{"giro": f"!({vueltas})"}, {"mirar": vueltas}]})
     print(f"Rótulos: {len(lista) - 1}")
     return {"rotulos": claves}
@@ -540,7 +555,7 @@ def gorros():
                 "gorro": mano, "x": {"rotation": [-gx, 0, 0], "position": [-tx, ty, tz], "scale": d["scale"][0]}, "y": {"rotation": [0, -gy, 0]}, "z": {"rotation": [0, 0, gz]}}}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
         guardar(BEDROCK / f"attachables/{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
-            "identifier": f"calvoscraft:{n}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/gorro/{n}"},
+            "identifier": f"calvoscraft:{n}", "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, "textures": {"default": f"textures/entity/gorro/{n}", "enchanted": "textures/misc/enchanted_item_glint"},
             "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {a: f"animation.calvoscraft.{n}.{a}" for a in ("puesto", "mano", "primera")},
             "scripts": {"pre_animation": ["v.puesto = c.item_slot == 'head';"],
                         "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
@@ -556,6 +571,167 @@ def gorros():
     guardar(DATOS / "iconos_gorros.json", {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones})
     guardar(EQUIVALENCIAS, {"format_version": 2, "items": {"minecraft:paper": definiciones}})
     print(len(modelos), "gorros,", sum(len(q["bones"][3]["cubes"]) for q in formas), "cubos")
+
+
+# --- La Calvomática ------------------------------------------------------------------------------------------------
+
+#: Las mismas cifras que en Ruleta.java: tarjetas del anillo, las que pasan antes de la ganadora, radio (en píxeles), segundos de giro y de prisa, y bloques que está la entidad por encima.
+TARJETAS, GANA, RADIO, GIRO, PRISA, ALZADA = 16, 36, 105.6, 5.8, 0.7, 16
+#: Las que hay a cada lado de la primera y de la última, que nunca llegan a la vez al marco.
+MARGEN = TARJETAS // 2 + 1
+
+
+def ruleta():
+    """El anillo de tarjetas. El servidor solo dice qué ha salido y por dónde va la función; el giro lo hace el juego, así que no va a tirones aunque la conexión sea mala."""
+    dibujos = json.loads((DATOS / "tarjetas.json").read_text())
+    rareza = {nombre: "PELUSILLA MECHON MELENA CALVA".split().index(q) for q, nombre, _ in generar_tarjetas.premios()}
+    # La hoja se guarda por rarezas para que elegir una al azar sea una cuenta.
+    niveles = [[n for n, k in enumerate(dibujos) if rareza[k] == q] for q in range(4)]
+    puestos = [n for q in niveles for n in q]
+    pesos = [int(m) for m in re.findall(r'"&\w", 0x\w+, (\d+), \d+\)', PREMIOS)]
+    assert len(pesos) == 4 and sum(pesos) == 100
+    tintes = [tuple(int(m[i:i + 2], 16) / 255 for i in (0, 2, 4)) for m in re.findall(r'"&\w", 0x(\w{6}), \d+, \d+\)', PREMIOS)]
+    letra = RES.parent / "calvomatica/textures/font"
+    carpeta = BEDROCK / "textures/entity/ruleta"
+    shutil.rmtree(carpeta, ignore_errors=True)
+    carpeta.mkdir(parents=True)
+    texturas = {"nada": "textures/entity/ruleta/nada"}
+    Image.new("RGBA", (16, 16)).save(carpeta / "nada.png")
+    iconos = json.loads((DATOS / "iconos_bedrock.json").read_text())
+    for n, (nombre, d) in enumerate(dibujos.items()):
+        texturas[f"c{n}"] = f"textures/entity/ruleta/carta_{n:02d}"
+        guardar(carpeta / f"carta_{n:02d}.png", Image.open(letra / f"tarjeta_{n + 1:02d}.png").convert("RGBA"))
+        if "icono" in d:
+            # Del propio juego: aquí no se copia.
+            texturas[f"i{n}"] = "textures/" + iconos[d["icono"].split("/")[1]]
+    # El premio que sale encima, dando vueltas: el dibujo de su objeto, el de su gorro o el que lleva el aura.
+    objetos = {m[1]: m[2].lower() for m in re.finditer(r'(?:objeto|new Premio)\(Rareza\.\w+, "([^"]+)",.*?Items\.(\w+)', PREMIOS)}
+    gorros = json.loads((DATOS / "iconos_gorros.json").read_text())
+    claves = {nombre: clave for _, nombre, clave in generar_tarjetas.premios()}
+    for n, nombre in enumerate(dibujos):
+        objeto = "white_wool" if objetos.get(nombre) == "wool" else objetos.get(nombre, "nether_star")
+        texturas[f"p{n}"] = "textures/" + (gorros[f"calvoscraft:gorro_{claves[nombre]}"] if claves[nombre] else iconos[objeto])
+    # El color va en el dibujo: el material de las entidades no hace caso de «color». Primero, el de cada rareza; en las bombillas, además, los dos de siempre y el blanco.
+    for n, propios in (("marco", tintes), ("destello", tintes), ("bombillas", [*tintes, (1, 0.847, 0.29), (0.56, 0.89, 1), (1, 1, 1)])):
+        rojo, verde, azul, alfa = Image.open(letra / f"{n}.png").convert("RGBA").split()
+        for i, k in enumerate(propios):
+            texturas[f"{n}{i}"] = f"textures/entity/ruleta/{n}_{i}"
+            guardar(carpeta / f"{n}_{i}.png", Image.merge("RGBA", [v.point(lambda p, q=q: round(p * q)) for v, q in zip((rojo, verde, azul), k)] + [alfa]))
+    colores = Image.new("RGBA", (16, 16))
+    for i in (2, 3):
+        colores.paste((*(round(v * 255) for v in tintes[i]), 115), (i * 4, 8, i * 4 + 4, 12))
+    capsulas = [(36, 137, 199), (241, 175, 21), (142, 33, 33), (207, 213, 214), (45, 47, 143), (241, 175, 21)]
+    for i, c in enumerate(capsulas):
+        colores.paste((*c, 255), (i * 2, 0, i * 2 + 2, 2))
+    guardar(carpeta / "colores.png", colores)
+    texturas["colores"] = "textures/entity/ruleta/colores"
+    # Con los gráficos avanzados de Bedrock no vale ignore_lighting: el brillo se dice aquí.
+    for f in carpeta.glob("*.png"):
+        guardar(f.with_name(f.stem + ".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {"color": f.stem, "metalness_emissive_roughness": [0, 110, 255]}})
+
+    unidad = 2.4  # píxeles de Bedrock por punto de letra
+
+    def lamina(ancho, alto, z, sube=0.0):
+        """Mira hacia fuera del anillo, que en una entidad es el norte."""
+        return {"origin": [r(-ancho / 2), r(sube - alto / 2), r(z)], "size": [r(ancho), r(alto), 0], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}}
+
+    def anillo(letra, cuales, cubo, z):
+        return [q for i in cuales for q in ({"name": f"{letra}{i}", "pivot": [0, 0, 0]}, {"name": f"{letra}{i}t", "parent": f"{letra}{i}", "pivot": [0, 0, z], "cubes": [cubo]})]
+
+    formas = {
+        # Una forma por tarjeta: «part_visibility» no dibujaba ninguna.
+        **{f"carta{i}": anillo("c", [i], lamina(16 * unidad, 20 * unidad, -RADIO), -RADIO) for i in range(TARJETAS)},
+        **{f"icono{i}": anillo("c", [i], lamina(8 * unidad, 8 * unidad, -RADIO - 0.5, 18 / 8 * unidad), -RADIO) for i in range(TARJETAS)},
+        **{f"luces{par}": anillo("l", range(par, TARJETAS, 2), lamina(4.875 * unidad, 26 * unidad, -RADIO + 1.9), -RADIO) for par in (0, 1)},
+        "marco": anillo("m", [0], lamina(20 * unidad, 27 * unidad, -RADIO - 1.9), -RADIO),
+        "premio": anillo("g", [0], lamina(27.2, 27.2, -RADIO - 19.2, 73.6), -RADIO - 19.2),
+        "rayos": anillo("r", [0], lamina(32 * unidad, 32 * unidad, -RADIO - 6.4), -RADIO),
+        "capsulas": [{"name": "k", "pivot": [0, 0, 0]}] + [{
+            "name": f"k{i}", "parent": "k", "pivot": [0, 0, 0], "cubes": [{
+                "origin": [-7.2, r(146.4 + i % 3 * 8), r(-28 - i % 2 * 20.8)], "size": [14.4, 14.4, 14.4], "pivot": [0, r(153.6 + i % 3 * 8), r(-20.8 - i % 2 * 20.8)], "rotation": [i * 57, i * 40, i * 74],
+                "uv": {c: {"uv": [i * 2 + 0.5, 0.5], "uv_size": [1, 1]} for c in ("north", "south", "east", "west", "up", "down")}}]} for i in range(6)],
+        **{f"focos{n}": [{"name": "f", "pivot": [0, -60, 0]}] + [{
+            "name": f"f{i}", "parent": "f", "pivot": [0, 0, 0], "rotation": [0, r((i + 0.5) * 360 / n), 0],
+            "cubes": [{"origin": [-3.2, -60, -105.6], "size": [6.4, 1100, 6.4], "uv": {c: {"uv": [x, 9], "uv_size": [1, 1]} for c in ("north", "south", "east", "west")}}]} for i in range(n)] for n, x in ((4, 9), (6, 13))},
+    }
+    # El eje está dentro de la cabeza, a oscuras, y una entidad se ilumina con la luz del sitio donde está: se pone encima y se dibuja más abajo.
+    for q in (q for h in formas.values() for q in h):
+        q["pivot"] = [q["pivot"][0], q["pivot"][1] - ALZADA * 16, q["pivot"][2]]
+        for cubo in q.get("cubes", ()):
+            for clave in ("origin", "pivot"):
+                if clave in cubo:
+                    cubo[clave] = [cubo[clave][0], r(cubo[clave][1] - ALZADA * 16), cubo[clave][2]]
+    guardar(BEDROCK / "models/entity/ruleta.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"ruleta.{n}", 16, 16, h, (18, 120, 20)) for n, h in formas.items()]})
+
+    # El sorteo de las que solo pasan: con las mismas probabilidades que el de verdad. n es el número de tarjeta; sale su puesto en la hoja.
+    cartas = []
+    for i in range(TARJETAS):
+        cartas.append(f"t.n = math.clamp({i} + {TARJETAS} * math.round((v.p - {i}) / {TARJETAS}), {-MARGEN}, {GANA + MARGEN - 1});"
+                      f"t.a = math.abs(math.sin(t.n * 127.1 + {P('semilla')} * 47.3)) * 971.7; t.a = (t.a - math.floor(t.a)) * 100;"
+                      "t.b = math.abs(math.sin(t.n * 211.7 + v.p0 * 13.1)) * 677.3; t.b = t.b - math.floor(t.b);".replace("v.p0", P("semilla"))
+                      + "v.c%d = t.n == %d ? v.premio : (%s);" % (i, GANA, " : ".join(
+                          [f"t.a < {sum(pesos[:q + 1])} ? {sum(map(len, niveles[:q]))} + math.floor(t.b * {len(niveles[q])})" for q in range(3)] + [f"{sum(map(len, niveles[:3]))} + math.floor(t.b * {len(niveles[3])})"])))
+    saltos = [sum(map(len, niveles[:q])) for q in range(1, 4)]
+    nivel = lambda c: f"({c} < {saltos[0]} ? 0 : {c} < {saltos[1]} ? 1 : {c} < {saltos[2]} ? 2 : 3)"
+    antes = [
+        # Cada cambio de fase guarda el momento: 0, gira; 1, se le mete prisa; 2, se centra; 3, enseña el premio.
+        f"{P('fase')} != v.fase ? {{ v.fase = {P('fase')}; v.desde = q.life_time; }};",
+        f"v.premio = {P('premio')};",
+        f"t.u = v.fase == 1 ? math.clamp((q.life_time - v.desde) / {PRISA}, 0, 1) : math.clamp(q.life_time / {GIRO}, 0, 1);",
+        f"t.q = v.fase == 1 ? 1 - (1 - t.u) * (1 - t.u) : 1 - math.pow(1 - t.u, 3.1);",
+        f"t.d = v.fase == 1 ? {P('sale')} : 0;",
+        f"v.p = v.fase < 2 ? t.d + ({P('para')} - t.d) * t.q : math.lerp({P('para')}, {GANA}, v.fase == 2 ? math.min(1, (q.life_time - v.desde) / 0.3) : 1);",
+        "v.e = v.fase == 3 ? q.life_time - v.desde : 0;",
+        # Se adelanta en tres décimas y luego respira.
+        "v.g = v.fase == 3 ? math.min(1, v.e / 0.3) : 0;",
+        "v.nace = math.min(1, q.life_time / 0.4);",
+        "v.abajo = math.round(v.p); t.f = v.p + 0.5 - math.floor(v.p + 0.5);",
+        "v.golpe = v.fase < 2 && q.life_time > 0.5 ? math.max(0, 1 - t.f * 5) : 0;",
+        *cartas,
+        "t.k = math.mod(v.abajo + 160, 16); " + " ".join(f"t.k == {i} ? {{ v.bajo = {nivel(f'v.c{i}')}; }};" for i in range(TARJETAS)),
+        f"v.nivel = {nivel('v.premio')};",
+    ]
+    gana = GANA % TARJETAS
+    crece = "v.nace * (1 + 0.3 * v.g + (v.e > 0.5 ? 0.04 - 0.04 * math.cos((v.e - 0.5) * 360) : 0))"
+    quieto = {"scale": "v.nace"}
+    huesos = {}
+    for i in range(TARJETAS):
+        huesos[f"c{i}"] = {"rotation": [0, f"{P('giro')} - ({i} - v.p) * {360 / TARJETAS}", 0]}
+        huesos[f"c{i}t"] = {"scale": crece, "position": [0, 0, "-12.8 * v.g"]} if i == gana else quieto
+        huesos[f"l{i}"] = {"rotation": [0, f"{P('giro')} - {i * 360 / TARJETAS} - (v.p + v.e * 3) * {360 / TARJETAS / 3:.4f}", 0]}
+        huesos[f"l{i}t"] = quieto
+    for i in range(6):
+        huesos[f"k{i}"] = {"rotation": [0, f"{i * 60} + (v.p + v.e * 3) * {26 + i % 3 * 9}", 0]}
+    huesos["m0"] = huesos["r0"] = {"rotation": [0, P("giro"), 0]}
+    huesos["m0t"] = {"scale": "v.nace * (1 + 0.09 * v.golpe + 0.3 * v.g)", "position": [0, 0, "-12.8 * v.g"]}
+    huesos["g0"] = {"rotation": [0, P("giro"), 0]}
+    huesos["g0t"] = {"scale": "math.clamp((v.e - 0.1) / 0.5, 0, 1)", "rotation": [0, "math.sin(v.e * 110) * 40", 0], "position": [0, "math.sin(v.e * 90) * 1.5", 0]}
+    huesos["r0t"] = {"scale": "math.min(1, v.e / 0.4) * (1.1 + 0.25 * v.nivel)", "rotation": [0, 0, "v.e * 14"]}
+    huesos["f"] = {"rotation": [0, P("giro"), 0], "scale": [1, "math.min(1, v.e / 0.7)", 1]}
+
+    luz = {"ignore_lighting": True}
+    hoja = lambda n, cuantas: {"arrays": {"textures": {"Array.hoja": [f"Texture.{n}{i}" for i in range(cuantas)]}}}
+    pinta = {}
+    for i in range(TARJETAS):
+        # Al enseñar el premio, las demás se apagan.
+        apaga = {} if i == gana else {"overlay_color": {"r": 0, "g": 0, "b": 0, "a": "v.fase == 3 ? 0.68 : 0"}}
+        for capa, lista in (("carta", [f"Texture.c{n}" for n in puestos]), ("icono", [f"Texture.i{n}" if f"i{n}" in texturas else "Texture.nada" for n in puestos])):
+            pinta[f"{capa}{i}"] = {"arrays": {"textures": {"Array.hoja": lista}}, "geometry": f"Geometry.{capa}{i}", "materials": [{"*": "Material.default"}], "textures": [f"Array.hoja[v.c{i}]"], **apaga, **luz}
+    # Las bombillas van alternas; con el premio, parpadean de su color.
+    for par in (0, 1):
+        enciende = f"math.mod(math.floor(v.e * 4) + {par}, 2) == 0"
+        pinta[f"luces{par}"] = {**hoja("bombillas", 7), "geometry": f"Geometry.luces{par}", "materials": [{"*": "Material.mezcla"}], "textures": [f"Array.hoja[v.fase == 3 ? ({enciende} ? v.nivel : 6) : {4 + par}]"], **luz}
+    pinta["marco"] = {**hoja("marco", 4), "geometry": "Geometry.marco", "materials": [{"*": "Material.default"}], "textures": ["Array.hoja[v.bajo]"], **luz}
+    pinta["premio"] = {"arrays": {"textures": {"Array.hoja": [f"Texture.p{n}" for n in puestos]}}, "geometry": "Geometry.premio", "materials": [{"*": "Material.default"}], "textures": ["Array.hoja[v.premio]"], "part_visibility": [{"*": "v.fase == 3"}], **luz}
+    pinta["capsulas"] = {"geometry": "Geometry.capsulas", "materials": [{"*": "Material.default"}], "textures": ["Texture.colores"], **luz}
+    pinta["rayos"] = {"geometry": "Geometry.rayos", "materials": [{"*": "Material.mezcla"}], "textures": ["Array.hoja[v.nivel]"], "part_visibility": [{"*": "v.fase == 3"}], **hoja("destello", 4), **luz}
+    for n, q in ((4, 2), (6, 3)):
+        pinta[f"focos{n}"] = {"geometry": f"Geometry.focos{n}", "materials": [{"*": "Material.mezcla"}], "textures": ["Texture.colores"], "part_visibility": [{"*": f"v.fase == 3 && v.nivel == {q}"}], **luz}
+    entidad("ruleta", list(formas), texturas, pinta, materiales={"default": "entity_alphatest", "mezcla": "entity_alphablend"},
+            animaciones={"gira": {"loop": True, "bones": huesos}},
+            scripts={"initialize": ["v.fase = 0; v.desde = 0; v.p = 0; v.e = 0; v.g = 0; v.nace = 0; v.golpe = 0; v.bajo = 0; v.nivel = 0; v.premio = 0; v.abajo = 0;" + " ".join(f"v.c{i} = 0;" for i in range(TARJETAS))], "pre_animation": antes, "animate": ["gira"]})
+    # Lo que manda Ruleta.java es el puesto en la hoja.
+    return {"tarjetas": [list(dibujos)[n] for n in puestos]}
 
 
 # --- Las obras: entradas de las parcelas, estatuas, peanas y baúles -------------------------------------------------
@@ -626,14 +802,14 @@ def retratos():
     guardar(BEDROCK / "textures/calvoscraft/ivy.png", Image.open(RAIZ / "herramientas/retrato_ivy.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra")
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "ruleta")
 
 if __name__ == "__main__":
     retratos()
     gorros()
     for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
-    datos = {**personas(), **rotulos(), **piezas(), **obras()}
+    datos = {**personas(), **rotulos(), **piezas(), **obras(), **ruleta()}
     zona()
     avioneta()
     guardar(DATOS / "bedrock.json", datos)
