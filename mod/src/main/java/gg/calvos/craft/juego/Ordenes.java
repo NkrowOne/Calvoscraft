@@ -65,7 +65,7 @@ public final class Ordenes {
 		costumbre("casa borrar", "borrarcasa", "eliminarcasa", "quitarcasa", "delwarp");
 		costumbre("parcela", "parcelas", "terreno", "plot", "claim", "reclamar");
 		costumbre("parcela visitar", "visitar");
-		costumbre("base", "bases", "proteger", "proteccion", "protector", "torreta", "torretas", "atril");
+		costumbre("base", "bases", "proteger", "proteccion", "protector", "torreta", "torretas", "atril", "centinela");
 		costumbre("amigos", "amigo", "friend", "friends", "trust");
 		costumbre("creativo", "creative", "gmc", "construccion");
 		costumbre("baul", "cofre", "almacen", "ec", "enderchest");

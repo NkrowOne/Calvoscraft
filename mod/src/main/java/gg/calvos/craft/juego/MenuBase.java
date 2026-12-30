@@ -98,7 +98,7 @@ final class MenuBase {
 						Bases.Base b = cual(j, x);
 						if (b != null && !Pirateo.ocupada(j, b)) {
 							Bases.retirar(j.level().getServer().overworld(), b);
-							j.sendSystemMessage(Texto.aviso("&aAtril retirado. &fEste sitio ya no está protegido. Puedes volver a colocarlo gratis desde &e/base"));
+							j.sendSystemMessage(Texto.aviso("&aCentinela retirado. &fEste sitio ya no está protegido. Puedes volver a colocarlo gratis desde &e/base"));
 						}
 					})))))
 				.then(literal("piratear").executes(c -> Comandos.con(c, (j, x) -> Pirateo.empezar(j))))
@@ -161,7 +161,7 @@ final class MenuBase {
 			botones.add(boton("filled_map", "&fBase " + numero(b) + " &7· &e" + b.x + ", " + b.z, "&7Torretas, flechas y protección", ANCHO, orden("/base ver " + numero(b))));
 		}
 		String explica = d.bases.isEmpty()
-			? "&fColoca un atril con escudo en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres." + (d.atriles == 0 ? "\n&aEl primero es gratis. &7Los siguientes cuestan " + Texto.numero(Bases.PRECIO) + " monedas" : "")
+			? "&fColoca un Centinela en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres." + (d.atriles == 0 ? "\n&aEl primero es gratis. &7Los siguientes cuestan " + Texto.numero(Bases.PRECIO) + " monedas" : "")
 			: "&fElige una base para ver sus torretas y sus flechas.";
 		abrir(
 			j, "&lMi base", true, DialogAction.CLOSE,
@@ -185,7 +185,7 @@ final class MenuBase {
 			botones.add(boton("light_blue_dye", "&bVer hasta dónde llega", "&7Muestra el borde durante unos segundos", ANCHO, orden("/base borde " + n)));
 		}
 		botones.add(boton("writable_book", "&bAmigos", "&7Elige quién puede construir y abrir cofres contigo", ANCHO, orden("/amigos")));
-		botones.add(boton("barrier", "&cRetirar el atril", "&7El sitio deja de estar protegido", ANCHO, orden("/base retirar " + n)));
+		botones.add(boton("barrier", "&cRetirar el Centinela", "&7El sitio deja de estar protegido", ANCHO, orden("/base retirar " + n)));
 		String nota = d.flechas == 0 && !b.torretas.isEmpty() ? "&cTus torretas no tienen flechas."
 			: b.torretas.isEmpty() ? "&fUna torreta dispara a los monstruos y a los intrusos que entran en tu base. Nunca a ti ni a tus amigos."
 			: "&fHaz clic en una torreta para cambiar a quién dispara.";
@@ -229,9 +229,9 @@ final class MenuBase {
 	private static void seguro(ServerPlayer j, Bases.Base b) {
 		int n = numero(b);
 		abrir(
-			j, "&l¿Retirar el atril?", true, DialogAction.CLOSE,
-			List.of(texto("&fCualquier jugador podrá construir, romper y abrir los cofres de la base " + n + ".\n&7El atril y las torretas quedan guardados y podrás colocarlos gratis en otro sitio.")),
-			List.of(), List.of(boton("barrier", "&cRetirar el atril", null, ANCHO, orden("/base retirar " + n + " confirmar"))), boton("Volver", null, 100, orden("/base ver " + n)), 1
+			j, "&l¿Retirar el Centinela?", true, DialogAction.CLOSE,
+			List.of(texto("&fCualquier jugador podrá construir, romper y abrir los cofres de la base " + n + ".\n&7El Centinela y las torretas quedan guardados y podrás colocarlos gratis en otro sitio.")),
+			List.of(), List.of(boton("barrier", "&cRetirar el Centinela", null, ANCHO, orden("/base retirar " + n + " confirmar"))), boton("Volver", null, 100, orden("/base ver " + n)), 1
 		);
 	}
 
@@ -286,7 +286,7 @@ final class MenuBase {
 		}
 		String de = Parcelas.nombre(b.dueno), donde = b.x + ", " + b.z;
 		Bases.retirar(j.level(), b);
-		Parcelas.cambiar(b.dueno, c -> c.avisos.add("&fUn administrador ha retirado la protección de tu base de &e" + donde + "&f. El atril y las torretas están guardados en &e/base"));
+		Parcelas.cambiar(b.dueno, c -> c.avisos.add("&fUn administrador ha retirado la protección de tu base de &e" + donde + "&f. El Centinela y las torretas están guardados en &e/base"));
 		j.sendSystemMessage(Texto.aviso("&aProtección retirada. &fEra de &6" + de));
 	}
 }
