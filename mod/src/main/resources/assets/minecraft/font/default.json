@@ -180,6 +180,24 @@
       "chars": [
         "\ue069"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_domadragones.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue06a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_guardian.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue06b"
+      ]
     }
   ]
 }

@@ -46,7 +46,7 @@ public final class IvyChat {
 		un clic. Las monedas se ganan con el regalo diario, el encargo del día, el encargo de la semana (tres tareas que propone un vecino y cambian cada lunes; se ven en /perfil encargos y se cobran solas), las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática, el mercado y la armería. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona. \
 		Los comandos de los jugadores son solo estos, escritos así; no menciones ninguno más: /ayuda (menú con todo), /ivy (preguntarte), /discord, /parcela, /amigos, /creativo, /baul, /baul guardar, /ciudad (volver a la plaza), /salvaje, \
-		/tumba (acercarse a los objetos tras morir), /noria, /casa guardar y /casa (guardar un lugar y volver; se puede añadir un nombre), /casa lista, /casa borrar nombre, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /pagar Nombre cantidad, /mercado, /armeria, /inmobiliaria, /misiones, /calvomatica, /clasificacion (combates entre jugadores), /ir (ir con alguien, con botones), \
+		/tumba (acercarse a los objetos tras morir), /noria, /casa guardar y /casa (guardar un lugar y volver; se puede añadir un nombre), /casa lista, /casa borrar nombre, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /pagar Nombre cantidad, /mercado, /armeria, /inmobiliaria, /misiones, /calvomatica, /clasificacion (combates entre jugadores), /sebusca (carteles de recompensa: ofrecer monedas a quien derrote a un jugador), /ir (ir con alguien, con botones), \
 		/traer Nombre (proponerle que venga), /aceptar, /rechazar, /mensaje Nombre texto (en privado), /responder texto, /correo enviar Nombre texto (si no está conectado), /ignorar Nombre, /skin (con el nombre de una cuenta oficial), /skin quitar, /sentarse, /recetas, \
 		/muebles (en modo creativo), /parcela libres, /parcela visitar Nombre, /audioplayer filebin (música en discos), /voicechat invite Nombre y /contrasena (cambiarla). Si no sabes algo, dilo y remite a /ayuda o a discord.gg/Calvos.""";
 
@@ -329,6 +329,12 @@ public final class IvyChat {
 				"Las tiradas gratis se consiguen con mi regalo diario, al mantener la racha."
 			));
 		}
+		if (tiene(f, " se busca", " sebusca", " cazarrecompens") || tiene(f, " recompens") && tiene(f, " jugador", " alguien", " ofrec", " cabeza", " por ")) {
+			return "Escribe /sebusca para ofrecer monedas a quien derrote a un jugador. También verás a quién se busca y cuánto se paga.";
+		}
+		if (tiene(f, " estatua", " obra ", " obras ", " monumento")) {
+			return "Las estatuas de la ciudad se levantan con las monedas de todos. Escribe /perfil estatuas para ver cómo va la obra y qué premios recibes por aportar.";
+		}
 		if (tiene(f, " moned", " diner") && tiene(f, " envi", " pasar", " dar ", " darle", " regalar")) {
 			return "Para enviar monedas a alguien, escribe /pagar, su nombre y la cantidad.";
 		}
@@ -343,7 +349,7 @@ public final class IvyChat {
 				return "Escribe /amigos y haz clic en el nombre que quieras retirar. Dejará de poder construir en tus parcelas.";
 			}
 			if (tiene(f, " ir ", " voy ", " venir", " reun", " encontr", " tp ", " tpa ", " teletransport", " viaj")) {
-				return "Escribe /ir y elige con quién reunirte. Si prefieres que venga contigo, usa /traer. La otra persona tiene que aceptar.";
+				return "Escribe /ir y elige con quién reunirte. Si prefieres que venga contigo, usa /traer. La otra persona debe aceptar tu petición de teletransporte.";
 			}
 			return "Escribe /amigos y elige a quién añadir; también puedes hacer clic en el cartel de la entrada de tu parcela. Podrá construir en todas tus parcelas, aunque no estés conectado.";
 		}

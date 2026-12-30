@@ -18,12 +18,12 @@ final class Traspasos {
 	/** Por qué no puede entregar esa cantidad, o null si puede. Cabe en la línea de los menús. */
 	static String impide(UUID id, int n) {
 		int margen = margen(id);
-		return n <= margen ? null : margen == 0 ? "Límite entre jugadores alcanzado." : "Tu límite entre jugadores: " + Texto.numero(margen) + ".";
+		return n <= margen ? null : margen == 0 ? "Ahora no puedes entregar más." : "Puedes entregar hasta " + Texto.numero(margen) + " monedas.";
 	}
 
-	/** Lo que se añade donde hay sitio para explicarlo. */
+	/** Lo que se añade donde hay sitio: qué hacer, sin contar la regla. */
 	static String explicacion() {
-		return " Cada hora de juego activo añade " + POR_HORA + " monedas.";
+		return " Juega un rato más y vuelve a intentarlo.";
 	}
 
 	/** Al vender algo que tiene un precio en la ciudad, como una parcela: a ese precio se cambia una cosa por otra de igual valor y no hay límite. Solo cuenta lo que uno sale ganando a costa del otro. */

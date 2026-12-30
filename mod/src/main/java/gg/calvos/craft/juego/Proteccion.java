@@ -120,6 +120,11 @@ public final class Proteccion {
 		return Plano.MURALLA + FRANJA - Plano.radio(p.getX(), p.getZ());
 	}
 
+	/** La ciudad, la franja que la rodea y los escenarios de los juegos. */
+	public static boolean aPruebaDeBombas(Level nivel, BlockPos p) {
+		return nivel.dimension() == Juegos.MUNDO || nivel.dimension() == Level.OVERWORLD && faltan(p) > 0;
+	}
+
 	/** Al ir a colocar algo. @return si está en la franja, y ya se lo ha dicho */
 	public static boolean franja(Player j, BlockPos p) {
 		if (!enFranja(j, p)) {

@@ -278,8 +278,8 @@
     <div>
       <h3>Reunirse con alguien</h3>
       <ol class="lista-pasos">
-        <li><b>Escribe <code>/ir</code>.</b> Aparecen los jugadores que están en línea. Elige <b>Ir con</b> para viajar hasta su posición, o <b>Traer a</b> para proponerle que venga.</li>
-        <li><b>La otra persona decide.</b> Acepta con el botón del chat o con <code>/aceptar</code>. Para negarse, <code>/rechazar</code>.</li>
+        <li><b>Escribe <code>/ir</code>.</b> Aparecen los jugadores que están en línea. Elige <b>Ir con</b> para viajar hasta su posición, o <b>Traer a</b> para que venga contigo.</li>
+        <li><b>La otra persona debe aceptar tu petición de teletransporte.</b> Puede usar el botón del chat o escribir <code>/aceptar</code>. Para negarse, <code>/rechazar</code>.</li>
         <li><b>Si ya sabes su nombre,</b> escribe <code>/ir Nombre</code> o <code>/traer Nombre</code>.</li>
       </ol>
     </div>
@@ -565,7 +565,7 @@
     <li><code>/casa guardar</code><span>Guarda el lugar donde estás, en tu parcela o fuera de la ciudad.</span></li>
     <li><code>/casa</code><span>Vuelve al lugar guardado. Puedes tener tres: ponles nombre con <code>/casa guardar taller</code> y vuelve con <code>/casa taller</code>.</span></li>
     <li><code>/noria</code><span>Ve a la noria. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para subir y agáchate para bajar.</span></li>
-    <li><code>/ir</code><span><a href="#reunirse">Ve con otro jugador</a>, si te da permiso. La petición caduca en un minuto.</span></li>
+    <li><code>/ir</code><span><a href="#reunirse">Ve con otro jugador</a>. Debe aceptar tu petición de teletransporte en menos de un minuto.</span></li>
   </ul>
   <p class="aviso"><b>Fuera de la ciudad,</b> los viajes tardan cinco segundos. No te muevas, o se cancelarán. En combate no se puede viajar.</p>
   <details class="mas" id="carteles">
@@ -925,8 +925,8 @@
     <h3>Otros jugadores</h3>
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ir">/ir</button><span>Muestra quién está en línea, para ir con esa persona. También sirve <i>/ir Nombre</i>.</span></li>
-      <li><button type="button" data-copiar="/traer ">/traer Nombre</button><span>Le propone venir contigo.</span></li>
-      <li><button type="button" data-copiar="/aceptar">/aceptar</button><span>Acepta la petición. Con <i>/rechazar</i>, la rechazas.</span></li>
+      <li><button type="button" data-copiar="/traer ">/traer Nombre</button><span>Trae a otro jugador. Debe aceptar tu petición de teletransporte.</span></li>
+      <li><button type="button" data-copiar="/aceptar">/aceptar</button><span>Acepta una petición de teletransporte. Con <i>/rechazar</i>, la rechazas.</span></li>
       <li><button type="button" data-copiar="/mensaje ">/mensaje Nombre Texto</button><span>Mensaje privado.</span></li>
       <li><button type="button" data-copiar="/responder ">/responder Texto</button><span>Contesta a quien te ha escrito por última vez.</span></li>
       <li><button type="button" data-copiar="/correo enviar ">/correo enviar Nombre Texto</button><span>Mensaje para quien no está conectado.</span></li>
@@ -964,6 +964,10 @@
     <details class="solo-java">
       <summary>Windows o Mac muestran un aviso al abrir el launcher</summary>
       <p>El instalador no lleva firma digital, por lo que el sistema no puede comprobar quién lo ha creado. Descárgalo solo desde esta web y <a href="/#instalar">sigue estos pasos</a>. No hace falta desactivar el antivirus ni SmartScreen.</p>
+    </details>
+    <details class="solo-java">
+      <summary>¿Es seguro el launcher?</summary>
+      <p>No tienes de qué preocuparte: es de código abierto, con licencia MIT, y está en <a href="https://github.com/NkrowOne/CalvosCraft-Launcher">GitHub</a>. Cualquiera puede ver qué hace y cómo se crea cada versión.</p>
     </details>
     <details class="solo-java">
       <summary>¿Necesito tener Minecraft comprado?</summary>

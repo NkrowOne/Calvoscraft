@@ -306,17 +306,17 @@ public final class Comandos {
 			return;
 		}
 		if (!Economia.veterano(j)) {
-			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego activo."));
+			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego."));
 			return;
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
 		if (hoy + n > ENVIAR_AL_DIA) {
-			j.sendSystemMessage(Texto.aviso("&fPuedes enviar hasta &e" + ENVIAR_AL_DIA + " monedas &fal día. " + (hoy >= ENVIAR_AL_DIA ? "Hoy ya has llegado al límite." : "Hoy puedes enviar &e" + (ENVIAR_AL_DIA - hoy) + " más&f.")));
+			j.sendSystemMessage(Texto.aviso(hoy >= ENVIAR_AL_DIA ? "&fHoy ya no puedes enviar más monedas." : "&fHoy puedes enviar hasta &e" + (ENVIAR_AL_DIA - hoy) + " monedas más&f."));
 			return;
 		}
 		int suyas = RECIBIR_AL_DIA - Parcelas.recibidoHoy(id);
 		if (n > suyas) {
-			j.sendSystemMessage(Texto.aviso("&fCada jugador puede recibir hasta &e" + RECIBIR_AL_DIA + " monedas &fal día. " + Parcelas.nombre(id) + (suyas <= 0 ? " ya ha llegado al límite de hoy." : " aún puede recibir &e" + suyas + "&f.")));
+			j.sendSystemMessage(Texto.aviso("&f" + Parcelas.nombre(id) + (suyas <= 0 ? " ya no puede recibir más monedas hoy." : " puede recibir hasta &e" + suyas + " monedas &fhoy.")));
 			return;
 		}
 		String impide = Traspasos.impide(j.getUUID(), n);

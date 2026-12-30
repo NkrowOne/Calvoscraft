@@ -277,7 +277,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&lIr con alguien", true, DialogAction.CLOSE,
-			List.of(texto(solo ? "&fNo hay nadie más en línea en este momento." : "&fLa otra persona recibe la petición y debe aceptarla.")), List.of(), botones,
+			List.of(texto(solo ? "&fNo hay nadie más en línea en este momento." : "&fLa otra persona debe aceptar tu petición de teletransporte.")), List.of(), botones,
 			solo ? null : boton("Cerrar", null, 100, null), solo ? 1 : 2
 		);
 	}
