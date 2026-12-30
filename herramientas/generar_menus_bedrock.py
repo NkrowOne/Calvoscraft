@@ -273,6 +273,8 @@ ICONOS = {
     "obra": "...pppp.. ....ppppp ......mpp .....mMpp ....mM.pp ...mM..p. ..mM..... .mM...... mM.......",
     "reinicio": "..ggggg.. .gbbrbbg. gbbbrbbbg gbbbrbbbg gbbbrrrbG gbbbbbbbG .gbbbbbG. ..gGGGG..",
     "lugar": "..ppppp.. .pnnnrnp. pnnnrrnnp pnnrrrnnp pnnbbbnnP pnnbbnnnP .PnbnnnP. ..PPPPP..",
+    "novedades": "......rrr .....rrbr ....rrbrr ...brrrr. ..bbbrr.. .pbbb.... ..pb..... .m.p..... m........",
+    "consejo": ".mmmmmm.. .mbbbbbp. .mbpppbp. .mbbbbbp. .mbpppbp. .mbbbbbp. .mbbbbbp. .mmmmmm..",
     "nuevo": "....l.... ....l.... ...lgl... .llgggll. lggggggGG .GGgggGG. ...GgG... ....G.... ....G....",
 }
 

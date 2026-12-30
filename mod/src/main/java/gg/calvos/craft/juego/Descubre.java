@@ -190,21 +190,22 @@ public final class Descubre {
 		}
 	}
 
-	/** Al entrar: si hay lugares que aún no sabía que existían. */
-	static void avisar(ServerPlayer j) {
+	/** Al entrar: si hay lugares que aún no sabía que existían. @return si lo ha dicho */
+	static boolean avisar(ServerPlayer j) {
 		if (Seguimiento.estrena(j)) {
-			return;
+			return false;
 		}
 		Set<String> sabe = Parcelas.cuenta(j.getUUID()).lugaresAvisados;
 		List<Lugar> nuevos = faltan(j).stream().filter(l -> !sabe.contains(l.clave)).toList();
 		if (nuevos.isEmpty()) {
-			return;
+			return false;
 		}
 		boolean primera = sabe.isEmpty();
 		Parcelas.cambiar(j.getUUID(), c -> nuevos.forEach(l -> c.lugaresAvisados.add(l.clave)));
 		j.sendSystemMessage((nuevos.size() == 1 && !primera
 			? Texto.destacado("lugar", "&f&lLugar nuevo en la ciudad: &e" + nuevos.getFirst().nombre + "&f. ").append(Texto.boton("&a[Llévame]", "/descubrir " + nuevos.getFirst().clave, "&7Sigue la flecha"))
 			: Texto.destacado("lugar", "&f&lDescubre la ciudad: &fhay &e" + nuevos.size() + " lugares" + (primera ? "" : " nuevos") + " &fpor encontrar, con premio. ").append(Texto.boton("&a[Empezar]", "/descubrir", "&7Elige por dónde empezar"))));
+		return true;
 	}
 
 	// --- La ventana -------------------------------------------------------------------------------------------

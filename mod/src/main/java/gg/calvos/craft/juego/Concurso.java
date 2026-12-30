@@ -95,7 +95,7 @@ public final class Concurso {
 		return LocalDateTime.now(Economia.ZONA);
 	}
 
-	private static LocalDateTime abre() {
+	static LocalDateTime abre() {
 		return PRUEBA < 0 ? LocalDate.ofEpochDay(estado().semana).plusDays(6).atTime(HORA) : ARRANQUE.plusMinutes(PRUEBA);
 	}
 
@@ -110,6 +110,11 @@ public final class Concurso {
 
 	static String hasta() {
 		return Asalto.RELOJ.format(cierra());
+	}
+
+	/** Si hay obras suficientes para que esta semana se vote. */
+	static boolean seVotara() {
+		return fase() == Fase.CONSTRUIR && obras().size() >= MINIMO;
 	}
 
 	static Fase fase() {
@@ -306,7 +311,7 @@ public final class Concurso {
 				decir(j, "&f&lConcurso de construcción&f: vota tu obra favorita hasta las &e" + hasta() + "&f. ", "Para votar", "&a[Ver las obras]");
 				Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 			}
-		} else if (fase() == Fase.CONSTRUIR && Parcelas.cuenta(id).concurso != estado().semana && !Parcelas.de(id).isEmpty()) {
+		} else if (fase() == Fase.CONSTRUIR && !Bienvenida.reciente(j) && Parcelas.cuenta(id).concurso != estado().semana && !Parcelas.de(id).isEmpty()) {
 			Parcelas.cambiar(id, c -> c.concurso = estado().semana);
 			decir(j, "&f&lConcurso de construcción&f. Tema de esta semana: &6" + tema() + "&f. ", "Para participar", "&a[Participar]");
 		}

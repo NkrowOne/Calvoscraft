@@ -34,7 +34,7 @@ AVISOS = {
 }
 # Los avisos destacados llevan el dibujo de un objeto de Minecraft, que ya está en el juego de cada jugador.
 # Con lo que avanza cada uno, en píxeles del juego.
-OBJETOS = {"error": ("barrier", 9), "evento": ("bell", 8), "obra": ("iron_pickaxe", 9), "reinicio": ("clock_00", 9), "lugar": ("compass_16", 9)}
+OBJETOS = {"error": ("barrier", 9), "evento": ("bell", 8), "obra": ("iron_pickaxe", 9), "reinicio": ("clock_00", 9), "lugar": ("compass_16", 9), "novedades": ("firework_rocket", 8), "consejo": ("writable_book", 9)}
 VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedios", "iker", "berto", "nuria", "fermin", "gus", "pura", "candela", "casilda", "amparo"]
 # Los de juego/Caprichos.java, con el mismo color.
 TITULO = {

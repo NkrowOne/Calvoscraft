@@ -68,7 +68,7 @@ final class Torneo {
 		return t.isAfter(desde) ? t : t.plusWeeks(1);
 	}
 
-	private static LocalDateTime toca() {
+	static LocalDateTime toca() {
 		if (toca == null) {
 			toca = PRUEBA < 0 ? siguiente(ahora()) : ahora().plusMinutes(PRUEBA);
 		}
