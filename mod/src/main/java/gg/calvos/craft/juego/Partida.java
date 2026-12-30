@@ -3,12 +3,14 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Llamarada;
 import gg.calvos.craft.ciudad.Utileria;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -56,7 +58,7 @@ abstract class Partida {
 	enum Tipo {
 		CALVA("calva", "La calva resbaladiza", "Tira a los demás de la calva a bacalazos.", "Tira a los demás a bacalazos", BossEvent.BossBarColor.YELLOW, Calva::new),
 		MENU("menu", "El menú del día", "El suelo que pisas se come. No te quedes quieto.", "No te quedes quieto", BossEvent.BossBarColor.GREEN, Menu::new),
-		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote.", "Golpea a alguien para pasarla", BossEvent.BossBarColor.RED, Patata::new),
+		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote. El aceite resbala, y donde sale humo va a salir fuego.", "Golpea a alguien para pasarla", BossEvent.BossBarColor.RED, Patata::new),
 		CREEPER("fortaleza", "El Rey Creeper", "Resistid cinco oleadas de criaturas y derrotad al rey entre todos.", "Resistid las oleadas", BossEvent.BossBarColor.GREEN, Fortaleza::new),
 		DICE("plato", "Simón dice", "Obedece solo si lo dice Simón. Si lo dice otro, ni caso.", "Solo si lo dice Simón", BossEvent.BossBarColor.PURPLE, Dice::new),
 		BROCHA("lienzo", "Brocha gorda", "Dos equipos. Gana el que más lienzo pinte.", "Pinta más que el otro equipo", BossEvent.BossBarColor.WHITE, Brocha::new);
@@ -632,6 +634,9 @@ abstract class Partida {
 		/** Una por cada tantos jugadores. */
 		private static final int REPARTO = 6;
 		private static final int DURA = 6 * 60 * 20;
+		/** Lo que avisa el humo antes de la llama, y a cuántos bloques alcanza. */
+		private static final int HUMO = 22;
+		private static final double QUEMA = 1.7;
 		private static final String[] FRASES = {
 			"A %s le ha explotado en las manos.", "%s ya es puré.", "%s se ha comido la patata. Y estaba que ardía.", "%s ha quedado en su punto: crujiente por fuera.",
 			"%s: guarnición para dos personas.", "A %s le han dejado los huevos rotos."
@@ -641,9 +646,99 @@ abstract class Partida {
 		private int ronda;
 		private int empieza = DESCANSO;
 		private int explota;
+		private final List<Fuego> fuegos = new ArrayList<>();
+		private int prende = 6 * 20;
 
 		Patata(ServerLevel nivel) {
 			super(Tipo.PATATA, nivel);
+		}
+
+		/** Un punto por el que va a salir fuego. */
+		private static final class Fuego {
+			private final Vec3 donde;
+			private int faltan = HUMO;
+			private Llamarada llama;
+			/** A cada uno lo lanza una vez. */
+			private final Set<Jugador> lanzados = new HashSet<>();
+
+			Fuego(Vec3 donde) {
+				this.donde = donde;
+			}
+		}
+
+		/** La mitad busca a alguien, para que nadie se quede quieto; también encima de la comida. */
+		private void prender() {
+			List<Jugador> l = this.vivos();
+			int cuantos = 1 + l.size() / 6;
+			this.prende = this.t + Math.max(35, 80 - 8 * this.ronda) + this.azar.nextInt(20);
+			for (int i = 0; i < cuantos && !l.isEmpty(); i++) {
+				double x, z;
+				if (this.azar.nextBoolean()) {
+					Jugador p = l.get(this.azar.nextInt(l.size()));
+					x = p.j.getX();
+					z = p.j.getZ();
+				} else {
+					double a = this.azar.nextDouble() * Math.PI * 2, r = 14 * Math.sqrt(this.azar.nextDouble());
+					x = this.cx + 0.5 + Math.cos(a) * r;
+					z = 0.5 + Math.sin(a) * r;
+				}
+				Vec3 c = this.encima(x, z);
+				if (Math.hypot(x - this.cx - 0.5, z - 0.5) > 15 || this.fuegos.stream().anyMatch(f -> f.donde.distanceTo(c) < 4)) {
+					continue;
+				}
+				this.fuegos.add(new Fuego(c));
+				this.nivel.playSound(null, BlockPos.containing(c), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.9F, 1.5F);
+			}
+		}
+
+		private void arder() {
+			if (this.t >= this.prende) {
+				this.prender();
+			}
+			for (Iterator<Fuego> i = this.fuegos.iterator(); i.hasNext(); ) {
+				Fuego f = i.next();
+				if (f.faltan-- > 0) {
+					if (f.faltan % 2 == 0) {
+						for (int k = 0; k < 8; k++) {
+							double a = Math.PI * 2 * k / 8 + f.faltan * 0.1;
+							this.polvo(ParticleTypes.SMOKE, f.donde.add(Math.cos(a) * QUEMA, 0.1, Math.sin(a) * QUEMA), 1, 0.05, 0.02, 0.005);
+						}
+						this.polvo(ParticleTypes.LARGE_SMOKE, f.donde.add(0, 0.3, 0), 4, 0.35, 0.3, 0.02);
+					}
+					continue;
+				}
+				if (f.llama == null) {
+					f.llama = new Llamarada(this.nivel, f.donde.x, f.donde.y, f.donde.z, this.azar.nextInt(360));
+					this.polvo(ParticleTypes.LAVA, f.donde.add(0, 0.4, 0), 8, 0.4, 0.2, 0);
+					this.polvo(ParticleTypes.FLAME, f.donde.add(0, 1, 0), 20, 0.4, 0.8, 0.06);
+					this.nivel.playSound(null, BlockPos.containing(f.donde), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.2F, 0.8F);
+				}
+				if (f.llama.tick()) {
+					f.llama.quitar();
+					i.remove();
+					continue;
+				}
+				for (Jugador p : this.vivos()) {
+					double x = p.j.getX() - f.donde.x, z = p.j.getZ() - f.donde.z, y = p.j.getY() - f.donde.y;
+					if (Math.hypot(x, z) < QUEMA && y > -1.5 && y < 3 && f.lanzados.add(p)) {
+						double a = this.azar.nextDouble() * Math.PI * 2;
+						boolean centro = Math.hypot(x, z) < 0.2;
+						empujar(p, centro ? Math.cos(a) : x, centro ? Math.sin(a) : z, 0.55, 0.95);
+						Juegos.sonar(p.j, SoundEvents.PLAYER_HURT_ON_FIRE, 0.8F, 1);
+					}
+				}
+			}
+		}
+
+		@Override
+		void rematar() {
+			this.recoger();
+		}
+
+		@Override
+		void recoger() {
+			this.fuegos.stream().filter(f -> f.llama != null).forEach(f -> f.llama.quitar());
+			this.fuegos.clear();
 		}
 
 		/** En el suelo de la sartén y con sitio delante: nadie empieza con la cara en una patata frita. */
@@ -700,6 +795,7 @@ abstract class Partida {
 			if (this.t == 1) {
 				this.vivos().forEach(this::correr);
 			}
+			this.arder();
 			this.llevan.keySet().removeIf(p -> !p.vivo);
 			if (this.explota == 0) {
 				if (this.t >= this.empieza) {
