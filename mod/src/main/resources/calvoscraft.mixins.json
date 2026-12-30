@@ -23,7 +23,11 @@
     "XaeroMapaMixin",
     "XaeroPerfilMixin",
     "XaeroTeclaMixin",
-    "ClientLanguageMixin"
+    "ClientLanguageMixin",
+    "ChatComponentMixin",
+    "ChatScreenMixin",
+    "FontAccessor",
+    "SugerenciasMixin"
   ],
   "server": [
     "AbstractProviderMixin",

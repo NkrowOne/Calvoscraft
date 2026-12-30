@@ -173,7 +173,7 @@ final class Marcador {
 			Parcelas.guardar();
 			for (ServerPlayer otro : servidor.getPlayerList().getPlayers()) {
 				if (otro != j && Sesion.iniciada(otro)) {
-					otro.sendSystemMessage(Texto.aviso("&e" + Parcelas.nombre(e.campeon) + " &fganó la semana pasada en los &6Juegos del Calvo&f."));
+					otro.sendSystemMessage(Texto.destacado("evento", "&f&l" + Parcelas.nombre(e.campeon) + " &fganó la semana pasada en los Juegos del Calvo."));
 				}
 			}
 			j.sendSystemMessage(Texto.aviso("&aHas ganado la semana en los Juegos del Calvo: &e" + PREMIO + " monedas &fy el título &dMáquina &fhasta el lunes."));

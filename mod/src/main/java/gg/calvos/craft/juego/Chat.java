@@ -8,6 +8,8 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.HoverEvent;
@@ -37,6 +39,9 @@ public final class Chat {
 		TextColor.AQUA, TextColor.fromRgb(0x7FD8FF), TextColor.RED, TextColor.fromRgb(0xFF8F8F), TextColor.LIGHT_PURPLE, TextColor.fromRgb(0xF0A6FF),
 		TextColor.GRAY, TextColor.fromRgb(0xB4BED6), TextColor.DARK_GRAY, TextColor.fromRgb(0x8C97B4)
 	);
+
+	/** Lo que se destaca con una banda de color detrás de la línea, por su icono. Son los avisos para todos y lo que va dirigido a quien lo lee: si se destacara todo, no destacaría nada. */
+	private static final Map<String, Integer> BANDAS = Map.of("evento", 0x2B5C9E, "obra", 0xB27415, "nuevo", 0x23824A, "reinicio", 0xC83F45, "mencion", 0x6443C4);
 
 	/** Los últimos en aparecer en el chat, del más antiguo al más reciente, y su color. */
 	private static final Map<String, Integer> RECIENTES = new LinkedHashMap<>(16, 0.75F, true);
@@ -85,13 +90,21 @@ public final class Chat {
 		return Component.translatableWithFallback("calvoscraft.icono." + cual, reserva);
 	}
 
+	/** El de quien entra por primera vez: su cara. */
+	static MutableComponent recien(ServerPlayer j) {
+		return Component.translatableWithFallback("calvoscraft.icono.nuevo", "§6§lCC §7» ", dibujo(j));
+	}
+
+	private static Component dibujo(ServerPlayer j) {
+		return MutableComponent.create(new ObjectContents(new PlayerSprite(ResolvableProfile.createResolved(j.getGameProfile()), true), Optional.of(Component.empty())));
+	}
+
 	static Component cara(ServerPlayer j) {
-		return Component.translatableWithFallback("calvoscraft.cara", "",
-			MutableComponent.create(new ObjectContents(new PlayerSprite(ResolvableProfile.createResolved(j.getGameProfile()), true), Optional.of(Component.empty()))));
+		return Component.translatableWithFallback("calvoscraft.cara", "", dibujo(j));
 	}
 
 	static Component nombre(ServerPlayer j) {
-		return j.getDisplayName().copy().withStyle(s -> s.withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
+		return j.getDisplayName().copy().withStyle(s -> s.withClickEvent(new ClickEvent.SuggestCommand("/msg " + j.getGameProfile().name() + " ")).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
 	}
 
 	/** Todo lo que llega al chat pasa por aquí: quien escribe un mensaje no tiene que hacer nada. */
@@ -103,12 +116,46 @@ public final class Chat {
 		if (!PaqueteRecursos.tiene(j) || mensaje.getString().startsWith("§f§a§i§r")) {
 			return mensaje;
 		}
-		return Component.empty().withStyle(s -> s.withFont(LETRA)).append(vestir(mensaje));
+		MutableComponent linea = Component.empty().withStyle(s -> s.withFont(LETRA));
+		if (paraEl(j, mensaje)) {
+			linea.append(banda("mencion"));
+		}
+		return linea.append(vestir(mensaje));
+	}
+
+	private static Component banda(String cual) {
+		return Component.translatableWithFallback("calvoscraft.chat.banda", "").withStyle(s -> s.withColor(BANDAS.get(cual)).withoutShadow());
+	}
+
+	/** Un mensaje privado que recibe o uno en el que otro jugador escribe su nombre. */
+	private static boolean paraEl(ServerPlayer j, Component mensaje) {
+		if (mensaje.getContents() instanceof TranslatableContents t && t.getArgs().length == 4) {
+			String nombre = j.getGameProfile().name();
+			return switch (t.getKey()) {
+				case "calvoscraft.chat.privado" -> !texto(t, 1).contains("Tú");
+				case "calvoscraft.chat.habla" -> !dice(texto(t, 2), nombre) && dice(texto(t, 3), nombre);
+				default -> false;
+			};
+		}
+		return mensaje.getSiblings().stream().anyMatch(h -> paraEl(j, h));
+	}
+
+	private static boolean dice(String texto, String nombre) {
+		return Pattern.compile("(?i)(?<!\\w)" + Pattern.quote(nombre) + "(?!\\w)").matcher(texto).find();
+	}
+
+	private static String texto(TranslatableContents t, int cual) {
+		return t.getArgs()[cual] instanceof Component c ? c.getString() : String.valueOf(t.getArgs()[cual]);
 	}
 
 	private static MutableComponent vestir(Component c) {
 		MutableComponent m = c.plainCopy();
-		if (c.getContents() instanceof TranslatableContents t && t.getArgs().length > 0) {
+		if (c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("calvoscraft.icono.")) {
+			String cual = t.getKey().substring("calvoscraft.icono.".length());
+			if (BANDAS.containsKey(cual)) {
+				m = Component.empty().append(banda(cual)).append(m.withStyle(Style::withoutShadow));
+			}
+		} else if (c.getContents() instanceof TranslatableContents t && t.getArgs().length > 0) {
 			Object[] partes = Arrays.stream(t.getArgs()).map(a -> a instanceof Component x ? vestir(x) : a).toArray();
 			if (t.getKey().startsWith("calvoscraft.chat.")) {
 				// La segunda y la tercera son los nombres.
@@ -127,6 +174,9 @@ public final class Chat {
 			s = s.withColor(color(c.getString())).withFont(GRUESA);
 		} else if (s.getColor() != null) {
 			s = s.withColor(TONOS.getOrDefault(s.getColor(), s.getColor()));
+		}
+		if (c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("calvoscraft.titulo.")) {
+			s = s.withoutShadow();
 		}
 		m.setStyle(s);
 		for (Component h : c.getSiblings()) {

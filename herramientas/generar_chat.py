@@ -8,7 +8,7 @@ Las letras propias van en la fuente del juego; juego/Chat.java las pide por su n
 import json
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources/assets"
@@ -17,14 +17,24 @@ LETRA = RES / "calvoscraft/font/fredoka.ttf"
 ALTO, P = 9, 32
 # Las primeras letras propias libres: las anteriores son del logo (generar_recursos.py).
 ICONOS, CARAS, TITULOS = 0xE020, 0xE040, 0xE060
+BANDA, SENALES, HUECOS = 0xE080, 0xE090, 0xE0F0
+# Donde empieza el texto de cada línea, tras la cara o el icono: así todo queda en columna.
+COLUMNA = 12
+# Lo que mide la banda de los avisos destacados y dónde empieza a deshacerse, en píxeles del juego; y lo más transparente que se dibuja.
+ANCHO_BANDA, ANCHO_FIRME, MINIMO = 250, 190, .11
 
 ORO, NOCHE = (255, 205, 74), (22, 28, 48)
+# El de la lista de jugadores (cliente/ListaJugadores.java).
+AZUL = (63, 116, 189)
 # nombre: (fondo, color del dibujo)
 AVISOS = {
     "aviso": (ORO, NOCHE), "error": ((255, 107, 107), (255, 255, 255)), "hecho": ((82, 214, 138), NOCHE),
     "entra": ((44, 58, 88), (124, 235, 160)), "sale": ((44, 58, 88), (170, 180, 204)), "muerte": ((44, 58, 88), (236, 240, 250)),
     "privado": ((160, 122, 255), (255, 255, 255)), "discord": ((88, 101, 242), (255, 255, 255)),
 }
+# Los avisos destacados llevan el dibujo de un objeto de Minecraft, que ya está en el juego de cada jugador.
+# Con lo que avanza cada uno, en píxeles del juego.
+OBJETOS = {"evento": ("bell", 8), "obra": ("iron_pickaxe", 9), "reinicio": ("clock_00", 9)}
 VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedios", "iker", "berto", "nuria", "fermin", "gus", "pura", "candela"]
 # Los de juego/Caprichos.java, con el mismo color.
 TITULO = {
@@ -104,29 +114,71 @@ def cara(nombre):
 
 
 def etiqueta(texto, color):
-    """Una pastilla del color del título con la letra oscura, que se lee sobre cualquier paisaje."""
-    letra = ImageFont.truetype(str(LETRA), round(7 * P))
+    """Una pastilla oscura teñida del color del título, con la letra de ese color, como en la lista de jugadores: acompaña al nombre sin competir con él."""
+    tono = ((color >> 16) & 255, (color >> 8) & 255, color & 255)
+    letra = ImageFont.truetype(str(LETRA), round(6.7 * P))
     ancho = -(-letra.getlength(texto) // P) + 6
     g, d = lienzo(ancho)
-    d.rounded_rectangle((0, round(.2 * P), g.width - 1, g.height - 1 - round(.2 * P)), round(4.3 * P), 255)
-    im = tenir(reducir(g), ((color >> 16) & 255, (color >> 8) & 255, color & 255))
+    d.rounded_rectangle((0, round(.5 * P), g.width - 1, g.height - 1 - round(.1 * P)), round(4 * P), 235)
+    im = tenir(reducir(g), tuple(round(n + (t - n) * .27) for t, n in zip(tono, NOCHE)))
     g, d = lienzo(ancho)
-    d.text((g.width / 2, round(6.7 * P)), texto, 255, letra, anchor="ms")
-    im.alpha_composite(tenir(reducir(g), NOCHE))
+    d.text((g.width / 2, round(6.6 * P)), texto, 255, letra, anchor="ms")
+    im.alpha_composite(tenir(reducir(g), tono))
     return im
+
+
+def banda():
+    """
+    El fondo de un aviso destacado, en blanco: el color se lo da el servidor. Empieza fuerte y se desvanece antes de llegar al final de la línea.
+    El juego no dibuja en las letras lo que se transparenta más de un 90 %: la segunda mitad se deshace en puntos, a 4×, para que no acabe en un corte.
+    """
+    fuerza = lambda x: .88 * (1 - x / ANCHO_BANDA) ** 1.15
+    firme = Image.new("RGBA", (ANCHO_FIRME, 9))
+    for x in range(ANCHO_FIRME):
+        firme.paste((255, 255, 255, round(255 * fuerza(x))), (x, 0, x + 1, 9))
+    trama = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+    resto = Image.new("RGBA", ((ANCHO_BANDA - ANCHO_FIRME) * 4, 36))
+    for x in range(resto.width):
+        f = fuerza(ANCHO_FIRME + (x + .5) / 4)
+        for y in range(36):
+            if f / MINIMO > (trama[y % 4][x % 4] + .5) / 16 or x == resto.width - 1 and y == 0:
+                resto.putpixel((x, y), (255, 255, 255, round(255 * max(f, MINIMO))))
+    return firme, resto
+
+
+def interfaz():
+    """El chat del modpack (cliente/ChatPropio.java y CajaDelChat.java): los bordes del fondo, que se desvanecen, en blanco porque el color se lo da el juego, y la caja donde se escribe."""
+    carpeta = RES / "calvoscraft/textures/gui/sprites/chat"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    suave = lambda i, n: (lambda v: v * v * (3 - 2 * v))((n - i - .5) / n)
+    for nombre, w, h, fuerza in (("fondo", 128, 1, lambda x, y: suave(x, 128)), ("arriba", 1, 64, lambda x, y: 1 - suave(y, 64)), ("esquina", 128, 64, lambda x, y: suave(x, 128) * (1 - suave(y, 64)))):
+        im = Image.new("RGBA", (w, h))
+        im.putdata([(255, 255, 255, round(255 * fuerza(x, y))) for y in range(h) for x in range(w)])
+        im.save(carpeta / f"{nombre}.png", optimize=True)
+
+    lado, radio, borde, k = 16, 5, .5, 4
+    mascara = lambda quita: (lambda g: (ImageDraw.Draw(g).rounded_rectangle((quita * P, quita * P, lado * P - 1 - quita * P, lado * P - 1 - quita * P), (radio - quita) * P, 255), g.resize((lado * k, lado * k), Image.Resampling.LANCZOS))[1])(Image.new("L", (lado * P, lado * P)))
+    im = tenir(mascara(0), AZUL)
+    im.paste((19, 29, 56, 242), (0, 0), mascara(borde))
+    im.save(carpeta / "escribir.png", optimize=True)
+    (carpeta / "escribir.png.mcmeta").write_text(json.dumps({"gui": {"scaling": {"type": "nine_slice", "width": lado, "height": lado, "border": radio}}}) + "\n")
 
 
 def main():
     fuente = RES / "calvoscraft/textures/font/chat"
     fuente.mkdir(parents=True, exist_ok=True)
-    proveedores, textos = [], {}
+    proveedores, textos, huecos = [], {}, {}
+
+    def hueco(cuanto):
+        """Una letra que no se ve y solo avanza."""
+        return huecos.setdefault(cuanto, chr(HUECOS + len(huecos)))
 
     def hoja(archivo, dibujos, desde, alto, sube, clase):
         w, h = dibujos[0][1].size
         im = Image.new("RGBA", (w * len(dibujos), h))
         for i, (nombre, dibujo) in enumerate(dibujos):
             im.paste(dibujo, (i * w, 0))
-            textos[f"calvoscraft.{clase}.{nombre}"] = chr(desde + i) + ("  " if clase == "cara" else " ")
+            textos[f"calvoscraft.{clase}.{nombre}"] = chr(desde + i) + (" " if clase == "titulo" else hueco(COLUMNA - 9))
         im.save(fuente / f"{archivo}.png", optimize=True)
         proveedores.append({"type": "bitmap", "file": f"calvoscraft:font/chat/{archivo}.png", "ascent": sube, "height": alto, "chars": ["".join(chr(desde + i) for i in range(len(dibujos)))]})
 
@@ -135,19 +187,33 @@ def main():
     for i, (clave, (texto, color)) in enumerate(TITULO.items()):
         hoja(f"titulo_{clave}", [(clave, etiqueta(texto, color))], TITULOS + i, 8, 7, "titulo")
 
-    # Se añaden a la fuente y a los textos que escribe generar_recursos.py, sin tocar lo demás.
-    ruta = RES / "minecraft/font/default.json"
-    todo = json.loads(ruta.read_text())
-    todo["providers"] = [x for x in todo["providers"] if "font/chat/" not in x.get("file", "")] + proveedores
-    ruta.write_text(json.dumps(todo, indent=2) + "\n")
-    ruta = RES / "calvoscraft/lang/en_us.json"
-    todo = {k: v for k, v in json.loads(ruta.read_text()).items() if k.split(".")[1] not in ("icono", "cara", "chat") and not k.startswith("calvoscraft.titulo.")}
-    todo |= textos | {
+    for i, (n, (objeto, avance)) in enumerate(OBJETOS.items()):
+        proveedores.append({"type": "bitmap", "file": f"minecraft:item/{objeto}.png", "ascent": 7, "height": 8, "chars": [chr(SENALES + i)]})
+        textos[f"calvoscraft.icono.{n}"] = chr(SENALES + i) + hueco(COLUMNA - avance)
+    firme, resto = banda()
+    hoja("banda", [("banda", firme)], BANDA, 9, 8, "chat")
+    hoja("banda_fin", [("banda", resto)], BANDA + 1, 9, 8, "chat")
+    # La banda empieza en el borde del chat, cuatro píxeles antes que el texto, y se vuelve al principio para escribir encima. Cada dibujo avanza uno de más.
+    textos["calvoscraft.chat.banda"] = hueco(-4) + chr(BANDA) + hueco(-1) + chr(BANDA + 1) + hueco(3 - ANCHO_BANDA)
+    textos |= {
+        "calvoscraft.cara": "%s" + hueco(COLUMNA - 8),
+        # Quien llega por primera vez, con su propia cara.
+        "calvoscraft.icono.nuevo": "%s" + hueco(COLUMNA - 8),
         # Quien no tiene los gráficos ve el texto de reserva que manda el servidor (juego/Chat.java y config.conf de Solstice).
-        "calvoscraft.cara": "%s  ",
         "calvoscraft.chat.habla": "%1$s%3$s %2$s %4$s",
         "calvoscraft.chat.privado": "%1$s%2$s → %3$s  %4$s",
     }
+    proveedores.append({"type": "space", "advances": {letra: cuanto for cuanto, letra in huecos.items()}})
+    interfaz()
+
+    # Se añaden a la fuente y a los textos que escribe generar_recursos.py, sin tocar lo demás.
+    ruta = RES / "minecraft/font/default.json"
+    todo = json.loads(ruta.read_text())
+    todo["providers"] = [x for x in todo["providers"] if "font/chat/" not in x.get("file", "") and not x.get("file", "").startswith("minecraft:item/") and chr(HUECOS) not in x.get("advances", {})] + proveedores
+    ruta.write_text(json.dumps(todo, indent=2) + "\n")
+    ruta = RES / "calvoscraft/lang/en_us.json"
+    todo = {k: v for k, v in json.loads(ruta.read_text()).items() if k.split(".")[1] not in ("icono", "cara", "chat") and not k.startswith("calvoscraft.titulo.")}
+    todo |= textos
     ruta.write_text(json.dumps(todo, indent=2) + "\n")
     # La letra del chat: la de los menús para los nombres y, para los mensajes, la misma más fina (Fredoka 450, sacada de la variable de Google Fonts).
     # Lo que no tienen (dibujos, otros alfabetos) sale con la del juego.
