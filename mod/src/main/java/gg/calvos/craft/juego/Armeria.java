@@ -1,0 +1,405 @@
+package gg.calvos.craft.juego;
+
+import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Vecinos;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+
+/**
+ * El puesto de Casilda: equipo de combate, kits y comida por monedas. Los precios y las existencias los lleva {@link Existencias}; el dibujo sale de herramientas/generar_menu_armeria.py.
+ * Solo vende. Nada de lo que hay aquí se puede vender a Candela ni a los aldeanos, ni convertir en algo que compren: si se añade algo, hay que comprobarlo.
+ */
+public final class Armeria {
+	static final String CLAVE = "armeria";
+	/** Desde este precio hay que hacer clic dos veces. */
+	private static final int CARO = 200;
+	private static final Lamina LAMINA = new Lamina("menu_armeria.json", "armeria");
+	private static final int VERDE = 0x3F9A5F, NARANJA = 0xC9822E, ROJO = 0xA8434B, ORO = 0xFFD66E, CLARO = 0xF4F7FF, GRIS = 0xF2A7A7;
+
+	private enum Pestana {
+		BASICO("Básico", Items.STONE_SWORD, "Siempre disponible y a buen precio"), KITS("Kits", Items.IRON_CHESTPLATE, "Equipo completo en una sola compra"),
+		ARMAS("Armas", Items.DIAMOND_SWORD, "Armas, armaduras y munición"), COMIDA("Provisiones", Items.COOKED_BEEF, "Comida y pociones");
+
+		final String nombre, nota;
+		final Item icono;
+
+		Pestana(String nombre, Item icono, String nota) {
+			this.nombre = nombre;
+			this.icono = icono;
+			this.nota = nota;
+		}
+	}
+
+	/** @param nombre solo si no vale el del objeto; @param cosas lo que se entrega, y lo primero es lo que se enseña */
+	private record Articulo(Existencias.Ficha ficha, String nombre, List<Supplier<ItemStack>> cosas) {
+		boolean kit() {
+			return this.cosas.size() > 1;
+		}
+	}
+
+	private record Fila(Item icono, String nombre, List<Articulo> articulos) {
+	}
+
+	private static final Map<Pestana, List<Fila>> GENERO = new HashMap<>();
+	private static final List<Existencias.Ficha> FICHAS = new ArrayList<>();
+
+	static {
+		GENERO.put(Pestana.BASICO, List.of(
+			new Fila(Items.CAMPFIRE, "Comida y utensilios", List.of(
+				basico("pan", 10, Items.BREAD, 8), basico("manzanas", 8, Items.APPLE, 8), basico("antorchas", 8, Items.TORCH, 16), basico("pico", 8, Items.STONE_PICKAXE, 1)
+			)),
+			new Fila(Items.STONE_SWORD, "Armas sencillas", List.of(
+				basico("espada", 10, Items.STONE_SWORD, 1), basico("hacha", 10, Items.STONE_AXE, 1), basico("arco", 18, Items.BOW, 1), basico("flechas", 12, Items.ARROW, 16), basico("escudo", 20, Items.SHIELD, 1)
+			)),
+			new Fila(Items.LEATHER_CHESTPLATE, "Protección de cuero", List.of(
+				basico("casco", 10, Items.LEATHER_HELMET, 1), basico("peto", 16, Items.LEATHER_CHESTPLATE, 1), basico("grebas", 14, Items.LEATHER_LEGGINGS, 1), basico("botas", 8, Items.LEATHER_BOOTS, 1),
+				articulo("conjunto", 50, 0, null, "Kit básico", cosa(Items.LEATHER_CHESTPLATE), cosa(Items.LEATHER_HELMET), cosa(Items.LEATHER_LEGGINGS), cosa(Items.LEATHER_BOOTS), cosa(Items.STONE_SWORD), cosa(Items.BREAD, 8))
+			))
+		));
+		GENERO.put(Pestana.KITS, List.of(
+			new Fila(Items.IRON_SWORD, "Kit de guerrero", List.of(articulo("kit_guerrero", 330, 8, "hierro", "Kit de guerrero",
+				cosa(Items.IRON_CHESTPLATE), cosa(Items.IRON_SWORD), cosa(Items.SHIELD), cosa(Items.IRON_HELMET), cosa(Items.COOKED_BEEF, 8), cosa(Items.IRON_LEGGINGS), cosa(Items.IRON_BOOTS)))),
+			new Fila(Items.BOW, "Kit de arquero", List.of(articulo("kit_arquero", 300, 6, "hierro", "Kit de arquero",
+				cosa(Items.CHAINMAIL_CHESTPLATE), cosa(Items.BOW), cosa(Items.ARROW, 64), cosa(Items.IRON_SWORD), cosa(Items.COOKED_CHICKEN, 8), cosa(Items.CHAINMAIL_HELMET), cosa(Items.CHAINMAIL_LEGGINGS), cosa(Items.CHAINMAIL_BOOTS)))),
+			new Fila(Items.DIAMOND_SWORD, "Kit de campeón", List.of(articulo("kit_campeon", 2200, 2, "diamante", "Kit de campeón",
+				cosa(Items.DIAMOND_CHESTPLATE), cosa(Items.DIAMOND_SWORD), cosa(Items.SHIELD), cosa(Items.GOLDEN_APPLE, 2), cosa(Items.COOKED_BEEF, 16), cosa(Items.DIAMOND_HELMET), cosa(Items.DIAMOND_LEGGINGS), cosa(Items.DIAMOND_BOOTS))))
+		));
+		GENERO.put(Pestana.ARMAS, List.of(
+			new Fila(Items.IRON_SWORD, "Armas", List.of(
+				uno("espada_hierro", 45, 10, "hierro", Items.IRON_SWORD, 1), uno("hacha_hierro", 45, 10, "hierro", Items.IRON_AXE, 1), uno("lanza_hierro", 45, 8, "hierro", Items.IRON_SPEAR, 1), uno("ballesta", 60, 8, "hierro", Items.CROSSBOW, 1),
+				uno("espada_diamante", 300, 3, "diamante", Items.DIAMOND_SWORD, 1), uno("hacha_diamante", 380, 3, "diamante", Items.DIAMOND_AXE, 1), uno("lanza_diamante", 260, 3, "diamante", Items.DIAMOND_SPEAR, 1), uno("tridente", 900, 1, null, Items.TRIDENT, 1)
+			)),
+			new Fila(Items.IRON_CHESTPLATE, "Armaduras", List.of(
+				uno("casco_hierro", 60, 8, "hierro", Items.IRON_HELMET, 1), uno("peto_hierro", 95, 8, "hierro", Items.IRON_CHESTPLATE, 1), uno("grebas_hierro", 85, 8, "hierro", Items.IRON_LEGGINGS, 1), uno("botas_hierro", 50, 8, "hierro", Items.IRON_BOOTS, 1),
+				uno("casco_diamante", 420, 3, "diamante", Items.DIAMOND_HELMET, 1), uno("peto_diamante", 650, 2, "diamante", Items.DIAMOND_CHESTPLATE, 1), uno("grebas_diamante", 560, 2, "diamante", Items.DIAMOND_LEGGINGS, 1), uno("botas_diamante", 340, 3, "diamante", Items.DIAMOND_BOOTS, 1)
+			)),
+			new Fila(Items.SPECTRAL_ARROW, "Munición y recursos", List.of(
+				uno("flechas_64", 45, 12, null, Items.ARROW, 64), uno("flechas_luz", 40, 8, "oro", Items.SPECTRAL_ARROW, 16), uno("viento", 60, 6, null, Items.WIND_CHARGE, 8), uno("telaranas", 40, 6, null, Items.COBWEB, 4),
+				uno("mechero", 30, 6, "hierro", Items.FLINT_AND_STEEL, 1), uno("experiencia", 90, 6, null, Items.EXPERIENCE_BOTTLE, 8), uno("totem", 900, 1, "oro", Items.TOTEM_OF_UNDYING, 1)
+			))
+		));
+		GENERO.put(Pestana.COMIDA, List.of(
+			new Fila(Items.COOKED_BEEF, "Platos calientes", List.of(
+				uno("filete", 60, 12, "ternera", Items.COOKED_BEEF, 16), uno("chuletas", 60, 12, "ternera", Items.COOKED_PORKCHOP, 16), uno("cordero", 48, 12, null, Items.COOKED_MUTTON, 16), uno("pollo", 45, 12, null, Items.COOKED_CHICKEN, 16),
+				uno("salmon", 45, 12, "pescado", Items.COOKED_SALMON, 16), uno("conejo", 40, 12, null, Items.COOKED_RABBIT, 16)
+			)),
+			new Fila(Items.GOLDEN_APPLE, "Dulces y especialidades", List.of(
+				uno("galletas", 25, 12, "trigo", Items.COOKIE, 16), uno("tarta_calabaza", 45, 10, "trigo", Items.PUMPKIN_PIE, 8), uno("tarta", 40, 8, "trigo", Items.CAKE, 1), uno("zanahorias_oro", 90, 8, "oro", Items.GOLDEN_CARROT, 16),
+				uno("manzanas_oro", 120, 6, "oro", Items.GOLDEN_APPLE, 2)
+			)),
+			new Fila(Items.BREWING_STAND, "Pociones", List.of(
+				pocion("curacion", 60, 8, Items.POTION, Potions.STRONG_HEALING), pocion("curacion_lanzar", 75, 6, Items.SPLASH_POTION, Potions.STRONG_HEALING), pocion("regeneracion", 65, 6, Items.POTION, Potions.REGENERATION),
+				pocion("fuerza", 70, 6, Items.POTION, Potions.STRENGTH), pocion("velocidad", 45, 8, Items.POTION, Potions.SWIFTNESS), pocion("fuego", 50, 8, Items.POTION, Potions.LONG_FIRE_RESISTANCE),
+				pocion("nocturna", 40, 8, Items.POTION, Potions.LONG_NIGHT_VISION), pocion("agua", 40, 8, Items.POTION, Potions.LONG_WATER_BREATHING)
+			))
+		));
+	}
+
+	private Armeria() {
+	}
+
+	private static Supplier<ItemStack> cosa(Item item) {
+		return cosa(item, 1);
+	}
+
+	private static Supplier<ItemStack> cosa(Item item, int cuantos) {
+		return () -> new ItemStack(item, cuantos);
+	}
+
+	@SafeVarargs
+	private static Articulo articulo(String id, int precio, int tope, String material, String nombre, Supplier<ItemStack>... cosas) {
+		Existencias.Ficha f = new Existencias.Ficha(id, precio, tope, material);
+		FICHAS.add(f);
+		return new Articulo(f, nombre, List.of(cosas));
+	}
+
+	private static Articulo basico(String id, int precio, Item item, int cuantos) {
+		return articulo(id, precio, 0, null, null, cosa(item, cuantos));
+	}
+
+	private static Articulo uno(String id, int precio, int tope, String material, Item item, int cuantos) {
+		return articulo(id, precio, tope, material, null, cosa(item, cuantos));
+	}
+
+	private static Articulo pocion(String id, int precio, int tope, Item frasco, Holder<Potion> cual) {
+		return articulo(id, precio, tope, null, null, () -> PotionContents.createItemStack(frasco, cual));
+	}
+
+	/** Candela acaba de comprar ese lote: su metal o su género llega aquí. */
+	static void llega(Item item) {
+		String material = item == Items.IRON_INGOT ? "hierro" : item == Items.DIAMOND ? "diamante" : item == Items.GOLD_INGOT ? "oro" : item == Items.BEEF ? "ternera" : item == Items.SALMON || item == Items.COD ? "pescado" : item == Items.WHEAT ? "trigo" : null;
+		if (material != null) {
+			// De un diamante no sale una espada: hacen falta tres lotes.
+			Existencias.llega(FICHAS, material, item == Items.DIAMOND ? 1 / 3.0 : 1);
+		}
+	}
+
+	// ---- Comprar ----
+
+	private static int huecos(ServerPlayer j) {
+		return (int) j.getInventory().getNonEquipmentItems().stream().filter(ItemStack::isEmpty).count();
+	}
+
+	private static String horas(int n) {
+		return n == 1 ? "1 hora" : n + " horas";
+	}
+
+	/** @param visto el precio que tenía delante al hacer clic */
+	private static String comprar(ServerPlayer j, Articulo a, int visto) {
+		UUID id = j.getUUID();
+		Existencias.Ficha f = a.ficha;
+		String pega = pega(j, a);
+		if (pega != null) {
+			return pega;
+		}
+		int precio = Existencias.precio(f);
+		if (precio > visto) {
+			return "Ahora cuesta " + precio + ".";
+		}
+		int falta = precio - Parcelas.cuenta(id).monedas;
+		if (falta > 0) {
+			return "Te faltan " + falta + " monedas.";
+		}
+		int sitio = a.cosas.size();
+		if (huecos(j) < sitio) {
+			return sitio == 1 ? "Tu inventario está lleno." : "Necesitas " + sitio + " huecos libres.";
+		}
+		if (!Parcelas.pagar(id, precio, "Compras en la armería")) {
+			return "Te faltan monedas.";
+		}
+		a.cosas.forEach(c -> j.getInventory().add(c.get()));
+		Existencias.vendido(id, f);
+		Mercado.asentar(j);
+		j.level().playSound(null, j.blockPosition(), a.kit() || f.material() != null && f.material().equals("diamante") ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.7F, 1.1F);
+		return "Compra realizada: -" + precio + ".";
+	}
+
+	/** Por qué no se puede llevar uno ahora, sin mirar sus monedas; o null. */
+	private static String pega(ServerPlayer j, Articulo a) {
+		if (a.ficha.basica()) {
+			return null;
+		}
+		if (Existencias.quedan(a.ficha) < 1) {
+			return "Agotado. Vuelve en " + horas(Existencias.espera(a.ficha)) + ".";
+		}
+		return Existencias.leQuedan(j.getUUID(), a.ficha) < 1 ? "Hoy ya no puedes llevarte más." : null;
+	}
+
+	// ---- El menú ----
+
+	public static void abrir(ServerPlayer j) {
+		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
+			return;
+		}
+		String suya = Vecinos.fraseTienda(j, CLAVE), frase = suya.isEmpty() ? "¿Qué te preparo?" : suya;
+		Puesto m = new Puesto(0, j.getInventory(), j);
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j), m.titulo(frase)), frase);
+	}
+
+	private static final class Puesto extends Botonera {
+		/** Dónde empiezan las tres filas, y de qué a qué casilla va cada pestaña. */
+		private static final int PRIMERO = 18;
+		private static final int[] DESDE = {0, 2, 4, 6}, ANCHO = {2, 2, 2, 3};
+		private Pestana pestana = Pestana.BASICO;
+		/** Lo caro que ya lleva un clic, y a qué precio. */
+		private Articulo armado;
+		private int acordado;
+
+		Puesto(int id, Inventory inventario, ServerPlayer j) {
+			super(id, inventario, j);
+			this.colocar();
+		}
+
+		@Override
+		protected void decir(String frase) {
+			this.jugador.sendSystemMessage(Chat.vecino("casilda", frase));
+		}
+
+		private int saldo() {
+			return Parcelas.cuenta(this.jugador.getUUID()).monedas;
+		}
+
+		private void pasar(Pestana p) {
+			this.pestana = p;
+			this.armado = null;
+			this.contestar(switch (p) {
+				case BASICO -> "Lo básico nunca falta.";
+				case KITS -> "Listo para llevar.";
+				case ARMAS -> "Elige con calma.";
+				case COMIDA -> "No salgas sin comer.";
+			});
+		}
+
+		private void pedir(Articulo a, int visto) {
+			boolean puede = pega(this.jugador, a) == null && this.saldo() >= visto;
+			if (visto >= CARO && puede && (a != this.armado || visto != this.acordado)) {
+				this.armado = a;
+				this.acordado = visto;
+				this.contestar(this.tactil && a.kit() ? "Contiene: " + this.contenido(a) + ". Tócalo otra vez para comprarlo por " + visto + " monedas." : "Confirma con otro clic: " + visto + ".");
+				return;
+			}
+			this.armado = null;
+			this.contestar(comprar(this.jugador, a, visto));
+		}
+
+		private String contenido(Articulo a) {
+			return String.join(", ", a.cosas.stream().map(Supplier::get).map(i -> {
+				String nombre = Formularios.texto(this.jugador, i.getHoverName());
+				return nombre.toLowerCase() + (i.getCount() > 1 ? " ×" + i.getCount() : "");
+			}).toList());
+		}
+
+		// --- Dibujo
+
+		@Override
+		protected Component titulo(String frase) {
+			String monedas = String.valueOf(this.saldo());
+			if (!PaqueteRecursos.tiene(this.jugador)) {
+				return Texto.de("&4&lArmería &8· &0" + monedas + " monedas");
+			}
+			var t = Component.empty()
+				.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
+				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(this.pestana.ordinal()).getAsString()))
+				.append(LAMINA.centrar("armeria_monedas", 8, 156, monedas, 0xFFFFFF))
+				.append(LAMINA.escribir("armeria_frase", 7.4, 45, frase, 0xF6DCC8));
+			List<Fila> filas = GENERO.get(this.pestana);
+			for (int n = 0; n < filas.size(); n++) {
+				List<Articulo> l = filas.get(n).articulos;
+				if (this.pestana == Pestana.KITS) {
+					this.etiqueta(t, n, l.getFirst());
+					continue;
+				}
+				for (int c = 0; c < l.size(); c++) {
+					int color = this.color(l.get(c));
+					if (color != 0) {
+						t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("casillas").get(n).getAsString(), 25 + 18 * c, 18, color));
+					}
+				}
+			}
+			return t;
+		}
+
+		/** El de su casilla: agotado, caro o rebajado; 0 si no hay nada que decir. */
+		private int color(Articulo a) {
+			if (pega(this.jugador, a) != null) {
+				return ROJO;
+			}
+			int t = Existencias.tendencia(a.ficha, Existencias.precio(a.ficha));
+			return t < 0 ? VERDE : t > 0 ? NARANJA : 0;
+		}
+
+		/** El precio de un kit, a la derecha de su fila. */
+		private void etiqueta(net.minecraft.network.chat.MutableComponent t, int n, Articulo a) {
+			int precio = Existencias.precio(a.ficha), color = this.color(a);
+			if (color != 0) {
+				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("etiquetas").get(n).getAsString(), 115, 56, color));
+			}
+			boolean hay = color != ROJO;
+			String texto = Existencias.quedan(a.ficha) < 1 ? "Agotado" : hay ? Texto.numero(precio) : "Mañana más";
+			t.append(LAMINA.centrar("armeria_precio" + n, 8, hay ? 146 : 143.5, texto, !hay ? CLARO : this.saldo() < precio ? GRIS : ORO));
+			if (hay) {
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("monedas").get(n).getAsString()));
+			}
+		}
+
+		@Override
+		protected void rellenar() {
+			for (Pestana p : Pestana.values()) {
+				if (this.tactil && p == this.pestana) {
+					continue; // La pestaña en la que ya está no hace falta tocarla.
+				}
+				int k = p.ordinal();
+				this.boton(9 + DESDE[k], ANCHO[k], 1, icono(p.icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, "&7" + p.nota), x -> this.pasar(p));
+			}
+			List<Fila> filas = GENERO.get(this.pestana);
+			for (int f = 0; f < filas.size(); f++) {
+				Fila fila = filas.get(f);
+				int hueco = PRIMERO + 9 * f;
+				if (this.pestana == Pestana.KITS) {
+					this.kit(hueco, fila);
+					continue;
+				}
+				this.rotuloFila(hueco, fila.icono, "&f" + fila.nombre);
+				for (int c = 0; c < fila.articulos.size(); c++) {
+					Articulo a = fila.articulos.get(c);
+					int precio = Existencias.precio(a.ficha);
+					ItemStack i = a.kit() ? icono(a.cosas.getFirst().get().getItem(), "&f" + a.nombre) : a.cosas.getFirst().get();
+					this.muestra(hueco + 1 + c, i, this.notas(a, precio), x -> this.pedir(a, precio));
+				}
+			}
+			if (!this.dibujado) {
+				this.getContainer().setItem(49, icono(Items.PAPER, this.pestana == Pestana.BASICO ? "&fSiempre disponible. El precio varía 4 monedas como máximo." : "&fEl precio y las existencias cambian según lo que se compra."));
+			}
+		}
+
+		/** Cada kit ocupa una fila entera, y toda ella es el botón. */
+		private void kit(int hueco, Fila fila) {
+			Articulo a = fila.articulos.getFirst();
+			int precio = Existencias.precio(a.ficha);
+			String[] notas = this.notas(a, precio).toArray(String[]::new);
+			ItemStack rotulo = icono(fila.icono, "&f&l" + a.nombre, notas);
+			if (!this.dibujado) {
+				this.getContainer().setItem(hueco + (this.tactil ? 0 : 1), rotulo);
+				this.acciones.put(hueco + (this.tactil ? 0 : 1), x -> this.pedir(a, precio));
+				if (this.tactil) {
+					return;
+				}
+			} else {
+				this.boton(hueco, 9, 1, rotulo, x -> this.pedir(a, precio));
+			}
+			for (int c = 0; c < 5; c++) {
+				ItemStack cosa = a.cosas.get(c).get();
+				ItemStack i = icono(cosa.getItem(), "&f&l" + a.nombre, notas);
+				i.setCount(cosa.getCount());
+				int n = hueco + (this.dibujado ? 1 : 3) + c;
+				this.getContainer().setItem(n, i);
+				this.acciones.put(n, x -> this.pedir(a, precio));
+			}
+		}
+
+		private List<String> notas(Articulo a, int precio) {
+			Existencias.Ficha f = a.ficha;
+			List<String> l = new ArrayList<>();
+			int quedan = f.basica() ? 1 : Existencias.quedan(f);
+			String cuesta = (this.saldo() >= precio ? "&e" : "&c") + Texto.numero(precio) + " monedas";
+			if (quedan < 1) {
+				l.add("&cAgotado &7· vuelve en " + horas(Existencias.espera(f)));
+			} else {
+				int t = Existencias.tendencia(f, precio);
+				l.add(cuesta + (t < 0 ? " &a▼ rebajado" : t > 0 ? " &6▲ más caro" : ""));
+			}
+			if (a.kit() && !this.tactil) {
+				for (Supplier<ItemStack> s : a.cosas) {
+					ItemStack i = s.get();
+					l.add("&7· " + Formularios.texto(this.jugador, i.getHoverName()) + (i.getCount() > 1 ? " ×" + i.getCount() : ""));
+				}
+			}
+			if (f.basica()) {
+				l.add("&7Siempre disponible");
+			} else if (quedan > 0) {
+				int suyas = Existencias.leQuedan(this.jugador.getUUID(), f);
+				l.add("&7Quedan " + quedan);
+				l.add(suyas > 0 ? "&7Hoy puedes comprar " + suyas : "&cHas alcanzado tu límite de hoy");
+			}
+			return l;
+		}
+	}
+}

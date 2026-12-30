@@ -160,6 +160,24 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
+	/** Un objeto a la venta, con esas líneas debajo de las suyas. */
+	protected final void muestra(int hueco, ItemStack que, List<String> notas, Consumer<ServerPlayer> accion) {
+		ItemStack i = que.copy();
+		List<Component> l = new ArrayList<>(i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+		notas.forEach(n -> l.add(linea(n)));
+		i.set(DataComponents.LORE, new ItemLore(l));
+		this.getContainer().setItem(hueco, i);
+		this.acciones.put(hueco, accion);
+	}
+
+	/** El rótulo de una fila de cosas: con el dibujo ya se ve, y pasando por encima se lee. Bedrock no admite rótulos entre botones. */
+	protected final void rotuloFila(int hueco, Item icono, String nombre) {
+		if (!this.tactil) {
+			ItemStack i = icono(icono, nombre);
+			this.getContainer().setItem(hueco, this.dibujado ? con(i, "nada") : i);
+		}
+	}
+
 	/** Se queda abierto y contesta en la cabecera. */
 	protected final void contestar(String frase) {
 		this.colocar();

@@ -42,11 +42,11 @@ public final class IvyChat {
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
 		regalo diario y curas. Conoces el servidor: parcelas (/parcela) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), \
 		amigos que pueden construir en todas las parcelas de quien los añade, aunque no esté conectado (con /amigos o con un clic en el cartel de la entrada de la parcela; allí mismo se retiran), el baúl personal (/baul: 54 huecos para los objetos de supervivencia, se abre desde cualquier punto de la ciudad y no en modo creativo; no es el baúl morado), máquina de gorros y auras (/calvomatica), \
-		noria (/noria), mundo salvaje con PvP (/salvaje, /clasificacion), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), Discord (discord.gg/Calvos), CalvosCraft Launcher (opcional, se descarga en minecraft.calvos.gg; añade chat de voz, mapa, gestos e inicio de sesión automático) y los vecinos de la ciudad, a los que se les habla con \
-		un clic. Las monedas se ganan con el regalo diario, el encargo del día, el encargo de la semana (tres tareas que propone un vecino y cambian cada lunes; se ven en /perfil encargos y se cobran solas), las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática y el mercado. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
+		noria (/noria), mundo salvaje con PvP (/salvaje, /clasificacion), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), la armería de Casilda Mandoble en la plaza (/armeria: armas, armaduras, kits de combate, comida y pociones por monedas; lo básico nunca se agota y lo demás cambia de precio según lo que se compra y a veces se agota), Discord (discord.gg/Calvos), CalvosCraft Launcher (opcional, se descarga en minecraft.calvos.gg; añade chat de voz, mapa, gestos e inicio de sesión automático) y los vecinos de la ciudad, a los que se les habla con \
+		un clic. Las monedas se ganan con el regalo diario, el encargo del día, el encargo de la semana (tres tareas que propone un vecino y cambian cada lunes; se ven en /perfil encargos y se cobran solas), las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática, el mercado y la armería. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona. \
 		Los comandos de los jugadores son solo estos, escritos así; no menciones ninguno más: /ayuda (menú con todo), /ivy (preguntarte), /discord, /parcela, /amigos, /creativo, /baul, /baul guardar, /ciudad (volver a la plaza), /salvaje, \
-		/tumba (acercarse a los objetos tras morir), /noria, /casa guardar y /casa (guardar un lugar y volver; se puede añadir un nombre), /casa lista, /casa borrar nombre, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /pagar Nombre cantidad, /mercado, /misiones, /calvomatica, /clasificacion (combates entre jugadores), /ir (ir con alguien, con botones), \
+		/tumba (acercarse a los objetos tras morir), /noria, /casa guardar y /casa (guardar un lugar y volver; se puede añadir un nombre), /casa lista, /casa borrar nombre, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /pagar Nombre cantidad, /mercado, /armeria, /misiones, /calvomatica, /clasificacion (combates entre jugadores), /ir (ir con alguien, con botones), \
 		/traer Nombre (proponerle que venga), /aceptar, /rechazar, /mensaje Nombre texto (en privado), /responder texto, /correo enviar Nombre texto (si no está conectado), /ignorar Nombre, /skin (con el nombre de una cuenta oficial), /skin quitar, /sentarse, /recetas, \
 		/muebles (en modo creativo), /parcela libres, /parcela visitar Nombre, /audioplayer filebin (música en discos), /voicechat invite Nombre y /contrasena (cambiarla). Si no sabes algo, dilo y remite a /ayuda o a discord.gg/Calvos.""";
 
@@ -400,8 +400,14 @@ public final class IvyChat {
 				"Haz clic en mí para ver el encargo de hoy. La recompensa es de " + Encargos.PAGA + " monedas. También puedes vender tus recursos en /mercado."
 			));
 		}
+		if (tiene(f, " armer", " armadura", " kit", " espada", " arma ", " armas ", " casilda", " pocion", " comida", " pan ", " manzana")) {
+			return elegir(List.of(
+				"Escribe /armeria y Casilda te venderá armas, armaduras, kits, comida y pociones. Lo básico siempre está disponible y cuesta pocas monedas.",
+				"Todo eso lo vende Casilda en /armeria. Si te has quedado sin nada, empieza por la pestaña Básico: hay pan, manzanas y equipo sencillo."
+			));
+		}
 		if (tiene(f, " compra ", " comprar ", " compro ")) {
-			return "Para comprar, visita el mercado de Candela en la plaza. Escribe /mercado para ir.";
+			return "Para comprar muebles y materiales, escribe /mercado. Para armas, armaduras y comida, /armeria.";
 		}
 		if (tiene(f, " pasta ", " regal", " diari", " rach", " fich", " menu ")) {
 			return elegir(List.of(

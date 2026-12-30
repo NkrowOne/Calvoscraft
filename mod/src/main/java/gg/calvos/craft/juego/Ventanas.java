@@ -153,6 +153,7 @@ public final class Ventanas {
 				boton("&bIr a la plaza", "&7/ciudad", 150, orden("/ciudad")),
 				boton("&6Mundo salvaje", "&7/salvaje · Explorar, con PvP", 150, orden("/salvaje")),
 				boton("&eMercado", "&7/mercado · Comprar y vender", 150, orden("/mercado")),
+				boton("&cArmería", "&7/armeria · Armas, kits y comida", 150, orden("/armeria")),
 				boton("&eCalvomática", "&7Premios a cambio de monedas", 150, orden("/calvomatica")),
 				boton("&eMis monedas", "&7/monedas · Compras y estatuas", 150, orden("/monedas")),
 				boton("&dMi perfil", "&7/perfil · Lo pendiente, tu progreso y tus premios", 150, orden("/perfil")),

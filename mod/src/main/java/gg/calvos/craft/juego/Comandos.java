@@ -143,9 +143,10 @@ public final class Comandos {
 		);
 		d.register(
 			literal("mercado")
-				.executes(c -> desdeCasa(c, (j, x) -> Mercado.ir(j)))
+				.executes(c -> desdeCasa(c, (j, x) -> Mostrador.ir(j, "mercado")))
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
+		d.register(literal("armeria").executes(c -> desdeCasa(c, (j, x) -> Mostrador.ir(j, Armeria.CLAVE))));
 		d.register(
 			literal("baul") // Con tilde también vale: ver Ordenes.corregir.
 				.executes(c -> desdeCasa(c, (j, x) -> Baul.abrir(j)))
