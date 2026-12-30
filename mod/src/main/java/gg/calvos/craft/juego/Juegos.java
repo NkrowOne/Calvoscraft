@@ -84,6 +84,8 @@ public final class Juegos {
 	private static final int PRIMERA = 10 * 60 * 20;
 	/** Entre una partida y la siguiente que pide un jugador. */
 	private static final int DESCANSO = 5 * 20;
+	/** Lo que espera quien ha convocado un juego para convocar otro, y para repetir el Rey Creeper, en milisegundos y desde que acaba. */
+	private static final long OTRO = 5 * 60_000, OTRO_REY = 30 * 60_000;
 	/** Lo que se coloca del escenario en cada tic, en bloques de ancho. */
 	private static final int LONCHA = 8;
 	/** Lo que tarda en poder repetirse un golpe. */
@@ -127,6 +129,10 @@ public final class Juegos {
 	private static int cada = CADA;
 	private static int acabo = -DESCANSO;
 	private static int turno = -1;
+	/** Quien ha convocado la partida; nadie, si es automática. */
+	private static UUID convoca;
+	/** Cuándo puede cada uno volver a convocar, y cuándo al Rey Creeper. */
+	private static final Map<UUID, Long> LIBRE = new HashMap<>(), LIBRE_REY = new HashMap<>();
 
 	private Juegos() {
 	}
@@ -183,6 +189,31 @@ public final class Juegos {
 		return APUNTADOS.contains(j.getUUID());
 	}
 
+	/** Lo que le falta para poder convocar ese juego («3 min»), o nada si ya puede. */
+	static String falta(ServerPlayer j, Tipo cual) {
+		long hasta = LIBRE.getOrDefault(j.getUUID(), 0L);
+		if (cual == Tipo.CREEPER) {
+			hasta = Math.max(hasta, LIBRE_REY.getOrDefault(j.getUUID(), 0L));
+		}
+		long s = (hasta - System.currentTimeMillis() + 999) / 1000;
+		return s <= 0 ? null : s < 60 ? s + " s" : (s + 59) / 60 + " min";
+	}
+
+	/** Empieza la espera de quien ha convocado. La del rey, solo si se ha llegado a jugar. */
+	private static void descansar() {
+		if (convoca == null) {
+			return;
+		}
+		long ahora = System.currentTimeMillis();
+		LIBRE.values().removeIf(v -> v < ahora);
+		LIBRE_REY.values().removeIf(v -> v < ahora);
+		LIBRE.put(convoca, ahora + OTRO);
+		if (partida != null && partida.tipo == Tipo.CREEPER && fase != Fase.ESPERA) {
+			LIBRE_REY.put(convoca, ahora + OTRO_REY);
+		}
+		convoca = null;
+	}
+
 	private static void convocar(Tipo cual, ServerPlayer quien) {
 		ServerLevel nivel = CalvosCraft.servidor().getLevel(MUNDO);
 		if (nivel == null) {
@@ -190,6 +221,7 @@ public final class Juegos {
 			return;
 		}
 		partida = cual.nueva(nivel);
+		convoca = quien == null ? null : quien.getUUID();
 		turno = cual.ordinal();
 		fase = Fase.ESPERA;
 		t = 0;
@@ -220,6 +252,8 @@ public final class Juegos {
 			participar(j);
 		} else if (ahora() - acabo < DESCANSO) {
 			encima(j, "&fEl escenario se está limpiando. Disponible en &e" + (DESCANSO - ahora() + acabo + 19) / 20 + " s");
+		} else if (falta(j, cual) != null) {
+			encima(j, "&6" + cual.nombre + " &7· &fDisponible en &e" + falta(j, cual));
 		} else if (puede(j)) {
 			convocar(cual, j);
 			j.sendSystemMessage(Texto.aviso("&aHas convocado «" + cual.nombre + "». &fEmpieza en 1 minuto; antes si se apuntan todos."));
@@ -914,6 +948,7 @@ public final class Juegos {
 		if (partida != null) {
 			partida.recoger();
 		}
+		descansar();
 		partida = null;
 		asalto = false;
 		DENTRO.clear();
