@@ -1,9 +1,11 @@
 package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -16,6 +18,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -38,6 +41,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 
 /** Una partida de uno de los Juegos del Calvo: sus reglas. De llevar y traer a los jugadores se encarga {@link Juegos}. */
@@ -132,6 +136,8 @@ abstract class Partida {
 	}
 
 	private static final JsonObject ESCENARIOS = Boceto.json("juegos.json");
+	/** Cuántas rebanadas del entorno hay puestas en cada escenario que lo tiene. */
+	private static final Map<Tipo, Integer> RODEADOS = new EnumMap<>(Tipo.class);
 
 	final Tipo tipo;
 	final ServerLevel nivel;
@@ -161,6 +167,35 @@ abstract class Partida {
 		var e = this.datos.getAsJsonArray("esquina");
 		return new BlockPos(this.cx + e.get(0).getAsInt(), ALTURA + e.get(1).getAsInt(), e.get(2).getAsInt());
 	}
+
+	/** Chunks alrededor del centro que hay que tener cargados. */
+	int chunks() {
+		return this.datos.has("entorno") ? this.datos.getAsJsonArray("entorno").size() / 2 : 3;
+	}
+
+	/** Coloca una rebanada de lo que rodea al escenario, donde no llega nadie. Solo hace falta una vez desde que arranca el servidor. @return si ha colocado alguna */
+	boolean rodear() {
+		int n = RODEADOS.getOrDefault(this.tipo, 0);
+		if (!this.datos.has("entorno") || n >= this.datos.getAsJsonArray("entorno").size()) {
+			return false;
+		}
+		if (this.nivel.getServer().getTickCount() % 4 != 0) {
+			return true; // despacio: cada rebanada son unos doce mil bloques
+		}
+		var e = this.datos.getAsJsonArray("entorno").get(n).getAsJsonArray();
+		var esquina = new BlockPos(this.cx + e.get(0).getAsInt(), ALTURA + e.get(1).getAsInt(), e.get(2).getAsInt());
+		var plantillas = this.nivel.getServer().getStructureTemplateManager();
+		var cual = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "juegos/entorno/" + n);
+		plantillas.get(cual).orElseThrow().placeInWorld(this.nivel, esquina, esquina, new StructurePlaceSettings().setKnownShape(true), this.nivel.getRandom(), Block.UPDATE_CLIENTS);
+		plantillas.remove(cual);
+		int total = this.datos.getAsJsonArray("entorno").size(), ancho = 16;
+		this.rodeada(this.cx + (n - total / 2) * ancho, ancho);
+		RODEADOS.put(this.tipo, n + 1);
+		return true;
+	}
+
+	/** Ya está puesta esa rebanada del entorno. */
+	void rodeada(int x, int ancho) {}
 
 	/** La altura en el mundo de una del archivo. */
 	int alto(int y) {
@@ -311,10 +346,6 @@ abstract class Partida {
 	/** Solo en las de todos juntos. */
 	boolean gana() {
 		return false;
-	}
-
-	/** Con el escenario recién puesto, antes de que entre nadie. */
-	void colocada() {
 	}
 
 	/** Con el escenario puesto y los jugadores dentro, antes de la cuenta atrás. */

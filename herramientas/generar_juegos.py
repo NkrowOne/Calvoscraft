@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
+import generar_fortaleza
 from generar_fortaleza import fortaleza
 
 RAIZ = Path(__file__).resolve().parents[1] / "mod/src/main/resources"
@@ -592,8 +593,10 @@ def lienzo():
 
 
 # --- Salida --------------------------------------------------------------------------------------------------------
-def nbt(e, archivo):
-    pos = np.argwhere(e.W > 0)
+def nbt(e, archivo, donde=None):
+    """donde: el trozo del lienzo que se escribe; si no se dice, todo."""
+    pos = np.argwhere(e.W > 0 if donde is None else (e.W > 0) & donde)
+    M = e.W.shape[0] // 2
     ini = pos.min(0)
     tam = pos.max(0) - ini + 1
     usados = sorted(set(e.W[tuple(pos.T)].tolist()))
@@ -625,22 +628,43 @@ def nbt(e, archivo):
     return [int(v) for v in ini - (M, 0, M)], hashlib.sha256(bytes(o)).hexdigest()[:12]
 
 
+def partida_y_entorno(e):
+    """El patio, que se coloca antes de cada partida, y lo de alrededor en rebanadas, que se coloca una vez. Lo que tapa la roca no se escribe."""
+    m, n, ancho = generar_fortaleza.M, generar_fortaleza.NUCLEO, generar_fortaleza.REBANADA
+    x, _, z = np.ogrid[-m:m, : e.W.shape[1], -m:m]
+    dentro = np.maximum(np.abs(x + 0.5), np.abs(z + 0.5)) < n
+    dentro = np.broadcast_to(dentro, e.W.shape)
+    for viejo in (SALIDA / "entorno").glob("*.nbt"):
+        viejo.unlink()
+    esquina, version = nbt(e, SALIDA / "fortaleza.nbt", dentro)
+    entorno = []
+    for i in range(2 * m // ancho):
+        x0 = i * ancho - m
+        donde = ~dentro & (x >= x0) & (x < x0 + ancho)
+        entorno.append(nbt(e, SALIDA / f"entorno/{i}.nbt", donde)[0])
+    return esquina, version, entorno
+
+
 GRADA = {"calva": 46, "menu": PISOS[0] - 5, "sarten": 36, "fortaleza": 41, "plato": 35, "lienzo": 36}
 
 
 def main():
     datos = json.loads(META.read_text()) if META.exists() else {}
-    for nombre, f in (("calva", calva), ("menu", menu), ("sarten", sarten), ("fortaleza", lambda: fortaleza(sys.modules[__name__])), ("plato", plato), ("lienzo", lienzo)):
+    for nombre, f in (("calva", calva), ("menu", menu), ("sarten", sarten), ("fortaleza", fortaleza), ("plato", plato), ("lienzo", lienzo)):
         if "--solo" in sys.argv and nombre not in sys.argv:
             continue
         e, suelo, radio = f()
-        esquina, version = nbt(e, SALIDA / f"{nombre}.nbt")
+        if nombre == "fortaleza":
+            esquina, version, entorno = partida_y_entorno(e)
+        else:
+            esquina, version = nbt(e, SALIDA / f"{nombre}.nbt")
         datos[nombre] = {"esquina": esquina, "version": version, "suelo": suelo, "salida": radio, "grada": GRADA[nombre], "radio_grada": 29.5}
         if nombre == "menu":
             datos[nombre]["pisos"] = list(PISOS)
             datos[nombre]["plato"] = PLATO
         if nombre == "fortaleza":
             datos[nombre]["rejas"] = e.rejas
+            datos[nombre]["entorno"] = entorno
             datos[nombre]["sin_grada"] = 38
         if nombre == "plato":
             datos[nombre]["sin_grada"] = 90
@@ -649,7 +673,7 @@ def main():
             sys.path.insert(0, str(Path(__file__).parent / "ciudad"))
             from visor import Visor
 
-            v, d = Visor(e.W, e.paleta, np.array((-M, 0, -M), float)), sys.argv[sys.argv.index("--fotos") + 1]
+            v, d = Visor(e.W, e.paleta, np.array((-e.W.shape[0] // 2, 0, -e.W.shape[0] // 2), float)), sys.argv[sys.argv.index("--fotos") + 1]
             v.foto(f"{d}/{nombre}_frente.png", (14, suelo + 22, -46), 17, 40, 75, (1200, 750))
             v.foto(f"{d}/{nombre}_grada.png", (0.5, GRADA[nombre] + 2.7, -29.5), 0, 14, 80, (1200, 750))
             v.foto(f"{d}/{nombre}_cerca.png", (3, suelo + 17, -25), 7, 38, 80, (1200, 750))

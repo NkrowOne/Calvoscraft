@@ -84,8 +84,6 @@ public final class Juegos {
 	private static final int PRIMERA = 10 * 60 * 20;
 	/** Entre una partida y la siguiente que pide un jugador. */
 	private static final int DESCANSO = 5 * 20;
-	/** Chunks alrededor del centro que hay que tener cargados. */
-	private static final int CHUNKS = 3;
 	/** Lo que se coloca del escenario en cada tic, en bloques de ancho. */
 	private static final int LONCHA = 8;
 	/** Lo que tarda en poder repetirse un golpe. */
@@ -582,13 +580,14 @@ public final class Juegos {
 	/** Los chunks del escenario, mientras haga falta. */
 	private static void cargar() {
 		if (t % 100 == 1) {
-			partida.nivel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(partida.cx >> 4, 0), CHUNKS + 1);
+			partida.nivel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(partida.cx >> 4, 0), partida.chunks() + 1);
 		}
 	}
 
 	private static boolean cargado() {
-		for (int x = -CHUNKS; x <= CHUNKS; x++) {
-			for (int z = -CHUNKS; z <= CHUNKS; z++) {
+		int n = partida.chunks();
+		for (int x = -n; x <= n; x++) {
+			for (int z = -n; z <= n; z++) {
 				if (partida.nivel.getChunkSource().getChunkNow((partida.cx >> 4) + x, z) == null) {
 					return false;
 				}
@@ -599,15 +598,15 @@ public final class Juegos {
 
 	/** Se pone entero antes de cada partida, así que da igual cómo quedara la anterior. Una loncha cada tic: de golpe, el servidor daría un tirón. */
 	private static void colocar() {
+		if (partida.rodear()) {
+			return;
+		}
 		var que = CalvosCraft.servidor().getStructureTemplateManager().get(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "juegos/" + partida.tipo.escenario)).orElseThrow();
 		BlockPos esquina = partida.esquina();
 		int x = esquina.getX() + lonchas++ * LONCHA, fin = esquina.getX() + que.getSize().getX();
 		var caja = new BoundingBox(x, esquina.getY(), esquina.getZ(), Math.min(fin, x + LONCHA) - 1, esquina.getY() + que.getSize().getY(), esquina.getZ() + que.getSize().getZ());
 		que.placeInWorld(partida.nivel, esquina, esquina, new StructurePlaceSettings().setKnownShape(true).setBoundingBox(caja), partida.nivel.getRandom(), Block.UPDATE_CLIENTS);
 		colocado = x + LONCHA >= fin;
-		if (colocado) {
-			partida.colocada();
-		}
 	}
 
 	private static void esperar(MinecraftServer servidor) {

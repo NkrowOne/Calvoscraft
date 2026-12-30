@@ -247,16 +247,14 @@ public final class Fortaleza extends Partida {
 
 	/** Un atardecer encapotado solo aquí: el cielo y la niebla son los del bioma. */
 	@Override
-	void colocada() {
+	void rodeada(int x, int ancho) {
 		var bioma = this.nivel.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "fortaleza")));
-		if (this.nivel.getBiome(new BlockPos(this.cx, this.suelo, 0)).is(bioma)) {
+		if (this.nivel.getBiome(new BlockPos(x + ancho / 2, this.suelo, 0)).is(bioma)) {
 			return;
 		}
-		for (int x = -64; x < 64; x += 32) {
-			for (int z = -64; z < 64; z += 32) {
-				for (int y = 64; y < 160; y += 32) {
-					FillBiomeCommand.fill(this.nivel, new BlockPos(this.cx + x, y, z), new BlockPos(this.cx + x + 31, y + 31, z + 31), bioma).ifRight(e -> CalvosCraft.LOG.warn("Bioma de la fortaleza: {}", e.getMessage()));
-				}
+		for (int z = -128; z < 128; z += 32) {
+			for (int y = 64; y < 192; y += 32) {
+				FillBiomeCommand.fill(this.nivel, new BlockPos(x, y, z), new BlockPos(x + ancho - 1, y + 31, z + 31), bioma).ifRight(e -> CalvosCraft.LOG.warn("Bioma de la fortaleza: {}", e.getMessage()));
 			}
 		}
 	}
