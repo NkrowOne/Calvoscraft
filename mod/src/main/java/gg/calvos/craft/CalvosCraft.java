@@ -1,6 +1,7 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
@@ -18,6 +19,7 @@ import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Carga;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Caza;
 import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Cuentas;
@@ -31,6 +33,7 @@ import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Lista;
+import gg.calvos.craft.juego.Luz;
 import gg.calvos.craft.juego.MenuMusica;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
@@ -61,6 +64,7 @@ import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
+import gg.calvos.craft.red.LuzPropia;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -97,11 +101,13 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 
 	@Override
 	public void onInitializeServer() {
+		Registro.limpiar();
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -128,6 +134,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Musica.registrar();
 		}
 		Vida.registrar();
+		MapaBedrock.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
 		Carga.registrar();
 		Proteccion.registrar();
@@ -186,6 +193,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Juegos.tick(s);
 			Carga.tick(s);
 			Concurso.tick(s);
+			Caza.tick(s);
 			Miniaturas.tick(s);
 			Monumento.tick(s);
 			Recompensas.tick(s);
@@ -203,6 +211,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
+			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
 		ServerPlayerEvents.JOIN.register(Juegos::recuperar);
@@ -215,6 +224,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Juegos.desconectar(j);
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
+			Luz.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			Recompensas.retratar(j);
@@ -250,7 +260,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Vida.preparar(s.overworld());
 		Misiones.comprobar();
 		Inmobiliaria.reanudar();
-		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false"}) {
+		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false", "players_sleeping_percentage 50"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}
 		Discord.ivy("✅ CalvosCraft está en marcha: `minecraft.calvos.gg`");

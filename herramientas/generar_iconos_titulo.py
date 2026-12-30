@@ -603,6 +603,19 @@ def tumba():
     return m
 
 
+@icono
+def actualizar():
+    """Una caja abierta y una flecha que entra en ella."""
+    m = Mini(26, 26, 14)
+    m.caja(-6, 0, -6, 6, 7, 6, MADERA2)
+    m.caja(-6.4, 7, -6.4, 6.4, 8.4, 6.4, ORO)
+    m.caja(-1.2, 3, -6.5, 1.2, 8.6, -6, ORO)
+    m.caja(-1.8, 14, -1.8, 1.8, 21, 1.8, VERDE)
+    for i in range(3):
+        m.caja(-5 + 1.7 * i, 12.6 - 1.6 * i, -1.8, 5 - 1.7 * i, 14.2 - 1.6 * i, 1.8, VERDE)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"

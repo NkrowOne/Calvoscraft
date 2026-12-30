@@ -10,6 +10,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Noria;
@@ -155,7 +156,8 @@ public final class Comandos {
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
-			.then(literal("coleccion").executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j))));
+			.then(literal("coleccion").executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j))))
+			.then(literal("trofeos").executes(c -> con(c, (j, x) -> MenuColeccion.trofeos(j, null))));
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
 			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))));
 		}
@@ -169,6 +171,8 @@ public final class Comandos {
 					}
 				})))
 		);
+		// Con teclado está la F: solo le hace falta, y solo le sale, a quien juega en Bedrock.
+		d.register(literal("mano").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Luz.cambiarDeMano(j))));
 		d.register(
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))
@@ -267,6 +271,7 @@ public final class Comandos {
 		}
 		Juegos.comandos(d);
 		Concurso.comandos(d);
+		Caza.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}
@@ -335,7 +340,8 @@ public final class Comandos {
 			return;
 		}
 		ir(j, p);
-		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : Inmobiliaria.precio(p) > 0 ? "&fEsta parcela está en venta. Haz clic en la placa de su entrada" : "&fEsta parcela ya tiene dueño"), true);
+		j.sendSystemMessage(Texto.de(Parcelas.de(j.getUUID()).contains(p) ? "&aEstás en tu parcela, la número &e" + p.id() : Parcelas.libre(p) ? "&fParcela &e" + p.id() + "&f. Abre el baúl morado para reclamarla" : Inmobiliaria.precio(p) > 0 ? "&fEsta parcela está en venta. Haz clic en la placa de su entrada"
+			: (Concurso.laureadas().contains(p.id()) ? "&6Obra de la semana&f, de &e" : "&fEstás en la parcela de &e") + Parcelas.nombre(Parcelas.titulo(p.id()).dueno)), true);
 	}
 
 	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */

@@ -12,6 +12,7 @@ import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
+import gg.calvos.craft.red.LuzPropia;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -63,9 +64,16 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(LauncherRechazo.TYPE, (rechazo, contexto) -> anotarRechazo(rechazo.motivo(), contexto.client().getUser().getName()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(ListaPayload.TYPE, (lista, contexto) -> ListaJugadores.recibir(lista));
+		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
+			PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
+			ClientPlayNetworking.registerGlobalReceiver(LuzPropia.TYPE, (nada, contexto) -> {});
+		}
 		sesionLauncher = leerSesion();
 		KeyMappingHelper.registerKeyMapping(PERFIL);
 		Tarjetas.registrar();
+		if (sesionLauncher == null) {
+			AvisoVersion.registrar(); // El launcher actualiza el modpack antes de abrir el juego.
+		}
 		ClientTickEvents.END_CLIENT_TICK.register(ListaJugadores::tic);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PERFIL.consumeClick()) {

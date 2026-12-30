@@ -78,9 +78,9 @@ abstract class Partida {
 			this.crear = crear;
 		}
 
-		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. El 1, el 3 y el 6 ya no se usan. */
+		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 6 ya no se usan, y el 8 tampoco. */
 		int sitio() {
-			return this == CREEPER ? 7 : this == MENU ? 8 : this.ordinal();
+			return this == CREEPER ? 7 : 9 + this.ordinal();
 		}
 
 		/** Como se escribe en la orden. */
@@ -421,8 +421,7 @@ abstract class Partida {
 			super(Tipo.CALVA, nivel);
 		}
 
-		/** Detrás de las cejas no: desde allí no se ve a nadie. */
-		@Override
+				@Override
 		Vec3 salida(int i, int n) {
 			double a = Math.toRadians(-12 + 204.0 * (i + 0.5) / n), r = n > 12 && i % 2 == 0 ? 6 : 10;
 			return this.encima(this.cx + 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r);
@@ -475,7 +474,7 @@ abstract class Partida {
 
 		private void enjabonar(int x, int z) {
 			BlockPos p = new BlockPos(x, this.nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
-			if (p.getY() > this.suelo - 9 && Math.hypot(x - this.cx, z) < RADIO + 4 && !this.nivel.getBlockState(p).is(Blocks.GOLD_BLOCK) && !this.nivel.getBlockState(p).is(Blocks.RAW_GOLD_BLOCK)) {
+			if (p.getY() > this.suelo - 9 && Math.hypot(x - this.cx, z) < RADIO + 4 && this.nivel.getBlockState(p).is(Blocks.DYED_TERRACOTTA.white())) {
 				this.nivel.setBlock(p, Blocks.PACKED_ICE.defaultBlockState(), Block.UPDATE_CLIENTS);
 			}
 		}
@@ -502,7 +501,7 @@ abstract class Partida {
 
 		@Override
 		boolean caido(ServerPlayer j) {
-			return j.getY() < this.suelo - 9 || this.lejos(j) > 21;
+			return j.getY() < this.suelo - 9 || this.lejos(j) > 16.9; // La piel llega a 16: quien toca el pelo ya ha resbalado.
 		}
 
 		@Override

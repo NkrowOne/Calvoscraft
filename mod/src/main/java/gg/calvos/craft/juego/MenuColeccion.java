@@ -69,6 +69,11 @@ final class MenuColeccion extends Compras {
 		abrir(j, Apartado.ESTATUAS, Math.max(0, Monumento.anunciadas().indexOf(m)), elegida, deMonedas);
 	}
 
+	/** Los trofeos de la noche de caza, con uno elegido o null. */
+	static void trofeos(ServerPlayer j, String elegido) {
+		abrir(j, Apartado.ESTATUAS, Monumento.anunciadas().size(), elegido, false);
+	}
+
 	private static void abrir(ServerPlayer j, Apartado a, int grupo, String elegida, boolean deMonedas) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
 		MenuColeccion m = new MenuColeccion(0, j.getInventory(), j, a, grupo, elegida, deMonedas);
@@ -84,7 +89,7 @@ final class MenuColeccion extends Compras {
 		this.elegida = null;
 		List<Grupo> l = a.grupos(this.jugador);
 		if (a == Apartado.ESTATUAS) {
-			this.grupo = Math.max(0, l.size() - 1);
+			this.grupo = Math.max(0, Monumento.anunciadas().size() - 1);
 			for (int g = l.size() - 1; g >= 0; g--) {
 				if (l.get(g).piezas().stream().anyMatch(Pieza::suya)) {
 					this.grupo = g;
@@ -168,7 +173,7 @@ final class MenuColeccion extends Compras {
 	private void volver() {
 		if (this.deMonedas && this.apartado == this.desde) {
 			if (this.apartado == Apartado.ESTATUAS) {
-				MenuMonedas.obra(this.jugador, Monumento.anunciadas().get(this.grupo));
+				MenuMonedas.obra(this.jugador, Monumento.anunciadas().get(Math.min(this.grupo, Monumento.anunciadas().size() - 1)));
 			} else {
 				MenuMonedas.abrir(this.jugador);
 			}
@@ -341,7 +346,7 @@ final class MenuColeccion extends Compras {
 			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir), 151, 18.4, 18, 12);
 			for (Apartado a : Apartado.values()) {
 				List<Pieza> l = this.piezas(a);
-				var icono = icono(a.icono, "&e" + a.nombre, a == Apartado.ESTATUAS ? "&fPremios por aportar" : "&fAhora: &e" + this.ahora(a, l), "&7Tienes " + cuenta(l));
+				var icono = icono(a.icono, "&e" + a.nombre, a == Apartado.ESTATUAS ? "&fPremios por aportar y trofeos" : "&fAhora: &e" + this.ahora(a, l), "&7Tienes " + cuenta(l));
 				if (this.tactil) {
 					Formularios.dibujo(icono, switch (a) {
 						case GORROS -> "gorro_corona";

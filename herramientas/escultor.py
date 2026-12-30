@@ -110,6 +110,8 @@ class Escultura:
         self.d = np.full(self.n, 99, np.float32)
         self.m = np.zeros(self.n, np.int16)
         self.materiales = []
+        #: Si se dice, solo se dibuja lo de dentro: para trozos que siguen en la pieza vecina, sin que la luz note el corte.
+        self.recorte = None
 
     # --- Las formas: distancia a la superficie, negativa por dentro ---------------------------------------
 
@@ -192,6 +194,8 @@ class Escultura:
     def tallar(self, paleta, hasta=None, solo=None, dos_caras=False):
         """@param paleta material -> dict(c, brillo, metal, luz, veta, alfa, dibujo, hueco) @param dos_caras se ve igual por delante y por detrás @param hasta corta por esa altura @param solo un único material para todo"""
         lleno = self.d < 0
+        if self.recorte is not None:
+            lleno = lleno & self.recorte
         if hasta is not None:
             lleno = lleno & (self.p[..., 1] < hasta)
         g = np.stack(np.gradient(self._borroso(self._borroso(np.minimum(self.d, 4), 1), 1), self.dado), -1)

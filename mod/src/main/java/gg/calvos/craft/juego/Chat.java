@@ -111,6 +111,11 @@ public final class Chat {
 		return Component.translatableWithFallback("calvoscraft.cara", "", dibujo(j));
 	}
 
+	/** «Launcher CalvosCraft» con su icono, para la lista de jugadores de quien no tiene el modpack. */
+	static Component letrero(ServerPlayer j) {
+		return Acceso.conLauncher(j) ? Component.translatableWithFallback("calvoscraft.chat.letrero", "").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow()) : Component.empty();
+	}
+
 	/** Con el icono del launcher delante, junto a la cara, si juega con él. */
 	static Component nombre(ServerPlayer j) {
 		Component nombre = j.getDisplayName().copy().withStyle(s -> s.withClickEvent(new ClickEvent.SuggestCommand("/mensaje " + j.getGameProfile().name() + " ")).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
