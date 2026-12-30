@@ -151,8 +151,8 @@ public final class ChatPropio {
 		Minecraft juego = Minecraft.getInstance();
 		Font letra = juego.font;
 		float escala = juego.options.chatScale().get().floatValue(), opaco = juego.options.chatOpacity().get().floatValue() * 0.9F + 0.1F;
-		// Con el ajuste de serie, 0,5: 0,78 jugando y 0,9 con el chat abierto.
-		float fondo = Math.min(1, juego.options.textBackgroundOpacity().get().floatValue() * (abierto ? 1.8F : 1.56F));
+		// Con el ajuste de serie, 0,5: 0,62 jugando y 0,7 con el chat abierto.
+		float fondo = Math.min(1, juego.options.textBackgroundOpacity().get().floatValue() * (abierto ? 1.4F : 1.24F));
 		int suelo = Mth.floor((pantalla - 40) / escala);
 		List<Puesto> puestos = colocar(lineas, desde, suelo, alto, tic, abierto);
 		int maximo = Mth.ceil(ChatComponent.getWidth(juego.options.chatWidth().get()) / escala);
@@ -178,7 +178,7 @@ public final class ChatPropio {
 				if (p.ficha.banda != 0) {
 					// El color, más vivo donde empieza el mensaje: el resto del texto se lee mejor sobre el fondo oscuro.
 					int vivo = firme / 4;
-					franja(g, p.y + p.ficha.hueco / 2, p.y + p.alto - 1, vivo, firme + FUNDIDO - vivo, ARGB.color(p.visible * Math.min(1, fondo * 1.05F), p.ficha.banda));
+					franja(g, p.y + p.ficha.hueco / 2, p.y + p.alto - 1, vivo, firme + FUNDIDO - vivo, ARGB.color(p.visible * Math.min(1, fondo * 1.15F), p.ficha.banda));
 				}
 			}
 			if (abierto && lineas.size() > porPagina(alto)) {

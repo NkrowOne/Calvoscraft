@@ -104,7 +104,7 @@ public final class Chat {
 	}
 
 	static Component nombre(ServerPlayer j) {
-		return j.getDisplayName().copy().withStyle(s -> s.withClickEvent(new ClickEvent.SuggestCommand("/msg " + j.getGameProfile().name() + " ")).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
+		return j.getDisplayName().copy().withStyle(s -> s.withClickEvent(new ClickEvent.SuggestCommand("/mensaje " + j.getGameProfile().name() + " ")).withHoverEvent(new HoverEvent.ShowText(Texto.de("&fHaz clic para enviarle un mensaje privado"))));
 	}
 
 	/** Todo lo que llega al chat pasa por aquí: quien escribe un mensaje no tiene que hacer nada. */

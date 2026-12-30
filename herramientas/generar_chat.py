@@ -133,7 +133,7 @@ def banda():
     El fondo de un aviso destacado, en blanco: el color se lo da el servidor. Empieza fuerte y se desvanece antes de llegar al final de la línea.
     El juego no dibuja en las letras lo que se transparenta más de un 90 %: la segunda mitad se deshace en puntos, a 4×, para que no acabe en un corte.
     """
-    fuerza = lambda x: .88 * (1 - x / ANCHO_BANDA) ** 1.15
+    fuerza = lambda x: .8 * (1 - x / ANCHO_BANDA) ** 1.15
     firme = Image.new("RGBA", (ANCHO_FIRME, 9))
     for x in range(ANCHO_FIRME):
         firme.paste((255, 255, 255, round(255 * fuerza(x))), (x, 0, x + 1, 9))
