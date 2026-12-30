@@ -288,7 +288,7 @@ public final class Ventanas {
 				))
 			),
 			List.of(),
-			List.of(boton("filled_map", "&6Mis vecinos", "&7Misiones disponibles", 150, orden("/misiones")), boton("emerald", "&aIr al mercado", "&7Comprar y vender", 150, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 150, orden("/monedas"))),
+			List.of(boton("filled_map", "&6Mis vecinos", "&7Misiones disponibles", 150, orden("/misiones")), boton("emerald", "&aIr al mercado", "&7Camino hasta Candela", 150, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 150, orden("/monedas"))),
 			boton("Volver", null, 100, orden("/monedas")), 1
 		);
 	}
@@ -438,7 +438,7 @@ public final class Ventanas {
 			botones.add(boton("player_head", "&bAmigos", "&7Quién puede construir contigo", 230, propia(AMIGO)));
 		}
 		int hay = Inmobiliaria.enVenta(null).size();
-		botones.add(boton("oak_hanging_sign", "&6Inmobiliaria" + (hay == 0 ? "" : " &7· " + hay + " en venta"), "&7Te lleva al puesto de Amparo, en la plaza", 230, orden("/inmobiliaria")));
+		botones.add(boton("oak_hanging_sign", "&6Inmobiliaria" + (hay == 0 ? "" : " &7· " + hay + " en venta"), "&7Te indica el camino hasta Amparo, en la plaza", 230, orden("/inmobiliaria")));
 		abrir(j, "&lMis parcelas", true, DialogAction.CLOSE, List.of(saldo(j), texto(nota)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
 	}
 

@@ -42,7 +42,7 @@ public final class IvyChat {
 		en 1 o 2 frases cortas, claras y concretas (di siempre qué hacer y dónde), sin saltos de línea y sin insultar. Atiendes en persona en la cúpula de cristal de la plaza: allí das el \
 		regalo diario y curas. Conoces el servidor: parcelas (/parcela) en las que se construye en modo creativo y volando, al abrir el baúl morado de la entrada o escribir /creativo (guarda el inventario y lo devuelve al salir; lo creado no sale de la parcela), \
 		amigos que pueden construir en todas las parcelas de quien los añade, aunque no esté conectado (con /amigos o con un clic en el cartel de la entrada de la parcela; allí mismo se retiran), el baúl personal (/baul: 54 huecos para los objetos de supervivencia, se abre desde cualquier punto de la ciudad y no en modo creativo; no es el baúl morado), máquina de gorros y auras (/calvomatica), \
-		noria (/noria), mundo salvaje con PvP (/salvaje, /clasificacion), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado: comprar, vender y comerciar con otros jugadores), la armería de Casilda Mandoble en la plaza (/armeria: armas, armaduras, kits de combate, comida y pociones por monedas), la inmobiliaria de Amparo en la plaza (/inmobiliaria: los jugadores se compran y venden parcelas medianas y grandes, que se entregan vacías; quien vende recibe el 90 %), Discord (discord.gg/Calvos), CalvosCraft Launcher (opcional, se descarga en minecraft.calvos.gg; añade chat de voz, mapa, gestos e inicio de sesión automático) y los vecinos de la ciudad, a los que se les habla con \
+		noria (/noria), mundo salvaje con PvP (/salvaje, /clasificacion), donde se construyen las bases a más de 64 bloques de la muralla, el mercado de Candela en la plaza (/mercado, /armeria y /inmobiliaria no abren la tienda ni llevan hasta ella: muestran una flecha y la distancia hasta el vecino, y hay que hablar con él; /mercado: comprar, vender y comerciar con otros jugadores), la armería de Casilda Mandoble en la plaza (/armeria: armas, armaduras, kits de combate, comida y pociones por monedas), la inmobiliaria de Amparo en la plaza (/inmobiliaria: los jugadores se compran y venden parcelas medianas y grandes, que se entregan vacías; quien vende recibe el 90 %), Discord (discord.gg/Calvos), CalvosCraft Launcher (opcional, se descarga en minecraft.calvos.gg; añade chat de voz, mapa, gestos e inicio de sesión automático) y los vecinos de la ciudad, a los que se les habla con \
 		un clic. Las monedas se ganan con el regalo diario, el encargo del día, el encargo de la semana (tres tareas que propone un vecino y cambian cada lunes; se ven en /perfil encargos y se cobran solas), las misiones de los vecinos, los logros y vendiendo a Candela; se gastan en parcelas, la Calvomática, el mercado y la armería. Solo si preguntan dónde está alojado el servidor, di que en Nubimio.com. Si te preguntan si eres una persona o un programa, \
 		responde con sinceridad: eres un personaje del servidor y contestas de forma automática. Nunca digas que eres una persona. \
 		Los comandos de los jugadores son solo estos, escritos así; no menciones ninguno más: /ayuda (menú con todo), /ivy (preguntarte), /discord, /parcela, /amigos, /creativo, /baul, /baul guardar, /ciudad (volver a la plaza), /salvaje, \
@@ -275,14 +275,14 @@ public final class IvyChat {
 		}
 		if (tiene(f, " inmobiliari", " amparo") || tiene(f, " parcel", " terren", " solar") && tiene(f, " vend", " venta", " otro jugador", " traspas")) {
 			return elegir(List.of(
-				"Escribe /inmobiliaria y abre Mis parcelas para vender una mediana o una grande. Recibirás el 90 % del precio cuando otro jugador la compre.",
-				"En /inmobiliaria puedes comprar parcelas medianas y grandes a otros jugadores, o vender las tuyas. Se entregan vacías."
+				"Escribe /inmobiliaria, habla con Amparo y abre Mis parcelas para vender una mediana o una grande. Recibirás el 90 % del precio cuando otro jugador la compre.",
+				"En la inmobiliaria de Amparo (/inmobiliaria) puedes comprar parcelas medianas y grandes a otros jugadores, o vender las tuyas. Se entregan vacías."
 			));
 		}
 		if (tiene(f, " mercad", " tiend", " candela", " comerci", " vender ", " vendo ", " vende ")) {
 			return elegir(List.of(
-				"Candela atiende el mercado de la plaza: puedes comprar muebles y materiales, o vender tus recursos. Escribe /mercado para ir.",
-				"En el mercado también puedes comerciar con otros jugadores. Escribe /mercado para ir y haz clic en Candela."
+				"Candela atiende el mercado de la plaza: puedes comprar muebles y materiales, o vender tus recursos. Escribe /mercado y sigue la flecha.",
+				"En el mercado también puedes comerciar con otros jugadores. Escribe /mercado, sigue la flecha y haz clic en Candela."
 			));
 		}
 		if (tiene(f, " vecin", " mision", " npc", " paco", " maruja", " anselmo", " chema", " lucia", " camarer", " remedios", " iker", " berto", " nuria", " fermin", " gus ")) {
@@ -399,8 +399,8 @@ public final class IvyChat {
 		}
 		if (tiene(f, " moned", " diner", " encarg", " logro") && tiene(f, " gast", " sirve", " para que ", " en que ", " hago con ", " uso ", " compr")) {
 			return elegir(List.of(
-				"Con las monedas puedes conseguir parcelas más grandes, participar en la Calvomática y comprar en el mercado. Escribe /mercado para ir.",
-				"La parcela mediana cuesta 3000 monedas y cada tirada de la Calvomática, 100. En /mercado encontrarás muebles, materiales y mucho más."
+				"Con las monedas puedes conseguir parcelas más grandes, participar en la Calvomática y comprar en el mercado. Escribe /mercado y sigue la flecha hasta Candela.",
+				"La parcela mediana cuesta 3000 monedas y cada tirada de la Calvomática, 100. En el mercado de Candela encontrarás muebles, materiales y mucho más."
 			));
 		}
 		if (tiene(f, " encarg", " semanal", " semana ")) {
@@ -417,12 +417,12 @@ public final class IvyChat {
 		}
 		if (tiene(f, " armer", " armadura", " kit", " espada", " arma ", " armas ", " casilda", " pocion", " comida", " pan ", " manzana")) {
 			return elegir(List.of(
-				"Escribe /armeria y Casilda te venderá armas, armaduras, kits, comida y pociones.",
-				"Todo eso lo vende Casilda en /armeria. Si te has quedado sin nada, empieza por la pestaña Básico: hay pan, manzanas y equipo sencillo."
+				"Casilda vende armas, armaduras, kits, comida y pociones en la plaza. Escribe /armeria y sigue la flecha.",
+				"Todo eso lo vende Casilda: escribe /armeria y sigue la flecha hasta ella. Si te has quedado sin nada, empieza por la pestaña Básico: hay pan, manzanas y equipo sencillo."
 			));
 		}
 		if (tiene(f, " compra ", " comprar ", " compro ")) {
-			return "Para comprar muebles y materiales, escribe /mercado. Para armas, armaduras y comida, /armeria.";
+			return "Para comprar muebles y materiales, escribe /mercado. Para armas, armaduras y comida, /armeria. Sigue la flecha hasta el puesto.";
 		}
 		if (tiene(f, " pasta ", " regal", " diari", " rach", " fich", " menu ")) {
 			return elegir(List.of(

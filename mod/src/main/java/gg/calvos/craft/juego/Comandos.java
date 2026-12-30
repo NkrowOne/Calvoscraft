@@ -18,6 +18,7 @@ import gg.calvos.craft.ciudad.Plano;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -56,6 +57,17 @@ public final class Comandos {
 		return con(c, (j, x) -> {
 			if (Viajes.enCasa(j)) {
 				a.hacer(j, x);
+			}
+		});
+	}
+
+	/** También para los administradores, que usan lo demás desde cualquier sitio: fuera de la ciudad no hay camino que señalar. */
+	private static int enCiudad(CommandContext<CommandSourceStack> c, Consumer<ServerPlayer> a) throws CommandSyntaxException {
+		return con(c, (j, x) -> {
+			if (Proteccion.ciudad(j)) {
+				a.accept(j);
+			} else {
+				Viajes.soloEnCasa(j);
 			}
 		});
 	}
@@ -165,13 +177,13 @@ public final class Comandos {
 		);
 		d.register(
 			literal("mercado")
-				.executes(c -> desdeCasa(c, (j, x) -> Mostrador.ir(j, "mercado")))
+				.executes(c -> enCiudad(c, j -> Mostrador.guiar(j, "mercado")))
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
-		d.register(literal("armeria").executes(c -> desdeCasa(c, (j, x) -> Mostrador.ir(j, Armeria.CLAVE))));
+		d.register(literal("armeria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Armeria.CLAVE))));
 		d.register(
 			literal("inmobiliaria")
-				.executes(c -> desdeCasa(c, (j, x) -> Mostrador.ir(j, "inmobiliaria")))
+				.executes(c -> enCiudad(c, j -> Mostrador.guiar(j, "inmobiliaria")))
 				.then(literal("ver").then(numero().executes(c -> desdeCasa(c, (j, x) -> MenuInmobiliaria.ver(j, cual(x))))))
 				.then(
 					literal("vender").then(

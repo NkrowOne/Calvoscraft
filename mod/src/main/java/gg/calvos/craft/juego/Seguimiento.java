@@ -30,6 +30,9 @@ public final class Seguimiento {
 	/** Lo que se queda a la vista cuando cambia algo. */
 	private static final int RATO = 8 * 20;
 	private static final int BUSCAR = 3 * 60 * 20;
+	/** Un puesto de la plaza se señala más tiempo, y al llegar se queda un rato. */
+	private static final int PUESTO = 7 * 60 * 20;
+	private static final double LLEGA = 5;
 	private static final double BRILLA = 40;
 	private static final FontDescription RUMBO = new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "rumbo"));
 	/** Para quien juega sin los dibujos propios. */
@@ -55,6 +58,8 @@ public final class Seguimiento {
 		int hasta;
 		String busca;
 		int buscaHasta;
+		/** Si es quien atiende un puesto: solo se quita al hablar con él, al poco de llegar, al repetir el comando o cuando caduca. */
+		boolean puesto, llegado;
 	}
 
 	private static final Map<UUID, Linea> LINEAS = new HashMap<>();
@@ -74,13 +79,41 @@ public final class Seguimiento {
 	static void avisar(ServerPlayer j) {
 		Linea l = linea(j);
 		l.hasta = ahora() + RATO;
-		l.busca = GLOBO.equals(l.busca) ? GLOBO : null;
+		l.busca = l.puesto || GLOBO.equals(l.busca) ? l.busca : null;
 	}
 
 	static void buscar(ServerPlayer j, String vecino) {
 		Linea l = linea(j);
 		l.busca = vecino;
 		l.buscaHasta = GLOBO.equals(vecino) ? Integer.MAX_VALUE : ahora() + BUSCAR;
+		l.puesto = l.llegado = false;
+	}
+
+	/** Señala a quien atiende un puesto o, si ya se le estaba señalando, deja de hacerlo. @return si se le señala */
+	static boolean puesto(ServerPlayer j, String vecino) {
+		Linea l = linea(j);
+		if (l.puesto && vecino.equals(l.busca)) {
+			olvidar(l);
+			return false;
+		}
+		l.busca = vecino;
+		l.buscaHasta = ahora() + PUESTO;
+		l.puesto = true;
+		l.llegado = false;
+		return true;
+	}
+
+	private static void olvidar(Linea l) {
+		l.busca = null;
+		l.puesto = l.llegado = false;
+	}
+
+	/** Ha hablado con ese vecino: ya no hay que buscarlo. */
+	public static void encontrado(ServerPlayer j, String vecino) {
+		Linea l = linea(j);
+		if (l.busca != null && l.busca.equals(vecino)) {
+			olvidar(l);
+		}
 	}
 
 	static void salir(UUID id) {
@@ -153,10 +186,21 @@ public final class Seguimiento {
 			}
 			l.busca = null;
 		}
-		if (l.busca != null) {
+		if (l.puesto) {
+			Vec3 sitio = Lugares.quien(l.busca);
+			if (sitio == null || ahora() >= l.buscaHasta) {
+				olvidar(l);
+			} else if (Proteccion.ciudad(j)) {
+				if (!l.llegado && sitio.distanceToSqr(j.position()) < LLEGA * LLEGA) {
+					l.llegado = true;
+					l.buscaHasta = Math.min(l.buscaHasta, ahora() + RATO);
+				}
+				return new Meta("puesto" + l.busca, "&fHabla con &e" + Misiones.corto(l.busca), sitio, 1, BossEvent.BossBarColor.WHITE, true);
+			}
+		} else if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);
 			if (sitio != null && ahora() < l.buscaHasta && Proteccion.ciudad(j) && sitio.distanceToSqr(j.position()) > 16) {
-				return new Meta("busca" + l.busca, "&fBusca a &e" + (Misiones.tiene(l.busca) ? Misiones.historia(l.busca).corto : "Ivy"), sitio, 1, BossEvent.BossBarColor.WHITE, false);
+				return new Meta("busca" + l.busca, "&fBusca a &e" + Misiones.corto(l.busca), sitio, 1, BossEvent.BossBarColor.WHITE, false);
 			}
 			l.busca = null;
 		}
@@ -300,7 +344,8 @@ public final class Seguimiento {
 			l.hasta = t + RATO;
 		}
 		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || GLOBO.equals(l.busca));
-		if (m == null || modo == NUNCA && l.busca == null || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
+		boolean buscando = l.busca != null && (!l.puesto || Proteccion.ciudad(j));
+		if (m == null || modo == NUNCA && !buscando || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
 			ocultar(l);
 			return;
 		}

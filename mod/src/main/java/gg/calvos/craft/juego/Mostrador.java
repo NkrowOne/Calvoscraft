@@ -1,16 +1,13 @@
 package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
-import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Vecinos;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 
 /**
  * Los puestos de la ciudad con alguien que atiende. Cada uno tiene su sitio en ciudad.json, con esta misma clave, y su vecino lo nombra en vecinos.json («puesto»).
@@ -18,8 +15,6 @@ import net.minecraft.world.level.Level;
  */
 public final class Mostrador {
 	private static final Map<String, Consumer<ServerPlayer>> PUESTOS = new LinkedHashMap<>();
-	private static final double[] HUECOS = {0, 1, -1};
-	private static final double CERCA = 8;
 
 	static {
 		PUESTOS.put("mercado", Mercado::abrir);
@@ -32,6 +27,7 @@ public final class Mostrador {
 
 	/** Lo que pasa al hacer clic en quien lo atiende. */
 	public static void abrir(ServerPlayer j, String clave) {
+		Seguimiento.encontrado(j, Vecinos.quienAtiende(clave));
 		PUESTOS.get(clave).accept(j);
 	}
 
@@ -52,34 +48,18 @@ public final class Mostrador {
 		return null;
 	}
 
-	/** Lleva hasta el puesto; si ya se está delante, o la ciudad aún no lo tiene, abre su menú. */
-	static void ir(ServerPlayer j, String clave) {
-		if (Combate.enCombate(j)) {
-			return;
-		}
-		JsonObject m = Boceto.DATOS.getAsJsonObject(clave);
-		if (m == null) {
+	/** Señala el camino hasta quien atiende el puesto, para hablar con él; si ya se estaba señalando, deja de hacerlo. Si la ciudad aún no tiene el puesto, abre su menú. */
+	static void guiar(ServerPlayer j, String clave) {
+		String quien = Vecinos.quienAtiende(clave);
+		if (quien == null) {
 			abrir(j, clave);
 			return;
 		}
-		JsonObject l = m.getAsJsonObject("llegada");
-		double x = l.get("x").getAsDouble(), y = l.get("y").getAsDouble(), z = l.get("z").getAsDouble();
-		if (j.level().dimension() == Level.OVERWORLD && j.distanceToSqr(x, y, z) < CERCA * CERCA) {
-			abrir(j, clave);
-			return;
-		}
-		ServerLevel nivel = CalvosCraft.servidor().overworld();
-		// Cada uno a un hueco libre del mostrador: dos en el mismo punto se ven por dentro.
-		double giro = Math.toRadians(l.get("giro").getAsDouble()), lx = Math.cos(giro), lz = Math.sin(giro), lado = 0;
-		for (double d : HUECOS) {
-			double ox = x + d * lx, oz = z + d * lz;
-			lado = d;
-			if (nivel.players().stream().noneMatch(o -> o != j && o.distanceToSqr(ox, y, oz) < 0.7)) {
-				break;
-			}
-		}
-		double sx = x + lado * lx, sz = z + lado * lz;
-		double tx = m.get("x").getAsDouble() - sx, tz = m.get("z").getAsDouble() - sz;
-		j.teleportTo(nivel, sx, y, sz, Set.of(), (float) Math.toDegrees(Math.atan2(-tx, tz)), 0, true);
+		String nombre = Misiones.corto(quien);
+		j.sendSystemMessage(
+			Seguimiento.puesto(j, quien)
+				? Texto.aviso("&fSigue la flecha de la parte superior de la pantalla y habla con &e" + nombre + "&f.")
+				: Texto.aviso("&fYa no se muestra el camino hasta &e" + nombre + "&f.")
+		);
 	}
 }
