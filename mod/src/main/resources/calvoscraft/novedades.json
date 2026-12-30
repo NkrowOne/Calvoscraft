@@ -1,8 +1,15 @@
 {
  "actualizaciones": [
   {
-   "id": "descubre-la-ciudad",
+   "id": "barrio-de-las-artes",
    "apartados": [
+    {"icono": "brush", "titulo": "Barrio de las Artes", "cambios": [
+     "La ciudad crece por el sur, con un barrio nuevo de 78 parcelas: 56 pequeñas, 16 medianas y 6 grandes.",
+     "Tiene un lago, un palacio, jardines, una pista de baloncesto y un parque infantil."
+    ]},
+    {"icono": "end_portal_frame", "titulo": "Postes de viaje", "cambios": [
+     "Hay nueve postes con un bloque de cielo repartidos por la ciudad. Tócalos y elige a dónde quieres ir."
+    ]},
     {"icono": "shield", "titulo": "Protege tu base", "cambios": [
      "Pide gratis en la Armería tu primer Centinela, el escudo que protege tu base, y colócalo con &e/base &ffuera de la ciudad. Solo tú y tus amigos podréis construir y abrir cofres alrededor.",
      "Añade torretas por 400 monedas y cárgalas con flechas. Haz clic derecho en una para elegir a quién dispara.",
@@ -16,6 +23,15 @@
     {"icono": "emerald", "titulo": "Monedas y misiones", "cambios": [
      "Candela compra más cosas cada día y las paga mejor: puedes ganar hasta 1000 monedas. Algunos días también pide cosas fáciles, como balas de heno.",
      "Puedes completar cuatro capítulos de los vecinos al día."
+    ]},
+    {"icono": "oak_door", "titulo": "Salidas y alrededores", "cambios": [
+     "La muralla tiene ahora 20 puertas, en lugar de 4, y los carteles indican la más cercana.",
+     "Fuera hay un camino que rodea la ciudad, con arboledas, lagunas y praderas."
+    ]},
+    {"icono": "lantern", "titulo": "Calles, puentes y plaza", "cambios": [
+     "Las calles y los puentes son más cómodos, sin escalones sueltos ni obstáculos.",
+     "Los carteles de cada cruce indican todas las parcelas cercanas.",
+     "Ivy te espera en una glorieta nueva y la Calvomática tiene otro aspecto."
     ]},
     {"icono": "tnt", "titulo": "Juegos y globos de carga", "cambios": [
      {"texto": "El aviso de una partida es ahora más pequeño. Pulsa &eF6 &fpara ampliarlo y otra vez &eF6 &fpara participar.", "solo": "java"},

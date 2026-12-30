@@ -141,13 +141,16 @@ def altura_media(x, z, lado):
 
 
 for i, j in ZONAS:
-    nivel[i, j] = altura_media(i * CELDA - 16, j * CELDA - 16, 32)
+    nivel[i, j] = P
 for g in GRUPOS:
     nivel[g] = altura_media(*g)
+# Las parcelas conservan su altura. Todo lo demás, hasta la muralla, va llano y a la altura de la plaza: así ninguna calle necesita escalones.
 # Las faldas de las lomas acaban antes de las calles de los lados, que así van llanas. Las parcelas conservan la altura de siempre.
 loma_ancha = loma
 loma = dos_lomas(np.where(np.abs(XC) > 80, 80 + (np.abs(XC) - 80) * 1.55, np.abs(XC)))
-H = H + loma - loma_ancha + fina * 5 * (np.clip(loma / 12, 0, 1) - np.clip(loma_ancha / 12, 0, 1))
+H = P + loma + fina * 5 * np.clip(loma / 12, 0, 1)
+H = np.where((D > 45) & (d_agua < 9), np.minimum(H, 72.4 + d_agua * 0.55), H)
+H = H + (72 - H) * suave(RAD, 219, 222)
 lomas = loma > 1.5
 H0 = H.copy()
 
@@ -177,11 +180,13 @@ calzada = (np.abs(np.abs(XC) - 66) < 2.6) & (np.abs(ZC) < 58)
 acera = (np.abs(np.abs(XC) - 66) < 5.2) & (np.abs(ZC) < 58) & (np.abs(ZC) > 9) & ~calzada
 # Aceras delante y detrás de los edificios: todas las puertas dan a una.
 fachada_x = np.where(ZC < -41, 47, np.where(ZC > 41, 44, 46))
-frente = (np.abs(XC) < fachada_x) & (np.abs(XC) > fachada_x - 4) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 56) & (D > 45.5)
+frente = (np.abs(XC) < fachada_x) & (np.abs(XC) > fachada_x - 4) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 58) & (D > 45.5)
 frente |= (np.abs(np.abs(ZC) - 33) < 2) & (np.abs(XC) < 43) & (np.abs(XC) > 28) & (D > 44.5)  # senda del paseo a la segunda fila
-trasera = (np.abs(XC) > 85) & (np.abs(XC) < 88) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 56) & ~((XC < 0) & (ZC > 27))
+trasera = (np.abs(XC) > 85) & (np.abs(XC) < 88) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 58) & ~((XC < 0) & (ZC > 27))
 acera |= frente | trasera
 acera |= ((np.abs(np.abs(ZC) - 25.5) < 1.6) | (np.abs(np.abs(ZC) - 40.5) < 1.6)) & (np.abs(XC) > 42) & (np.abs(XC) < 88) & ~calzada & ~((XC < -72) & (ZC > 38))
+# Por detrás de la última fila de edificios, un paso que une los tres: así ninguna acera acaba en el césped.
+acera |= (np.abs(np.abs(ZC) - 56) < 2.1) & (np.abs(XC) > fachada_x - 4) & (np.abs(XC) < 88) & ~calzada & ~((XC < -72) & (ZC > 38))
 rejilla = np.zeros_like(canal)
 for k in range(-5, 5):
     c = 40 * k + 20
@@ -236,17 +241,9 @@ for x0, z0, x1, z1 in LATERALES:
     n = int(round(float(H[idx((x0 + x1) // 2, (z0 + z1) // 2)])))
     niveles_lat.append(n)
     explanar(x0, z0, x1, z1, n, 3)
-# Las calles del centro suben con una pendiente única, a la altura justa de cada portal: 74, 76 y 77.
 calle_c = (calzada | acera) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 58)
-PERFIL = np.interp(np.abs(ZC), [21.5, 29, 37, 43.5], [P, P + 2, P + 2, P + 3])
-senda = (np.abs(XC) < 42) & frente
-PERFIL = np.where(senda, np.interp(D, [46, 53], [P, P + 2]), PERFIL)
 seco_ = camino & ~agua
-for _ in range(8):
-    m = (H + np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1)) / 5
-    H = np.where(seco_ & (D > 46) & ~lomas, m, H)
-H = np.where(ribera & ~agua & (D > 45.5), P, H)
-H = np.where(calle_c, PERFIL, H)
+H = np.where(seco_ & (D > 45.5) & (RAD < 220) & ~lomas, P, H)
 # El césped de alrededor se acomoda a las aceras.
 solar = np.zeros_like(calle_c)
 for xa, za, _, w, d, *_ in SOLARES:
@@ -317,6 +314,35 @@ ACERA = [("smooth_stone", 6), ("polished_andesite", 3), ("stone_bricks", 3), ("a
 SENDA_B = [("dirt_path", 1)]
 
 
+def tirada():
+    """Antes cada baldosa salía a suertes. Ahora siguen un dibujo, pero la tirada se conserva: así no se mueve nada de lo que se dibuja después."""
+    pz.mezcla(rng, ACERA)
+
+
+def acera(x, z):
+    """Acera: losas claras de tres bloques con su junta."""
+    tirada()
+    return "polished_andesite" if x % 4 == 0 or z % 4 == 0 else "smooth_stone"
+
+
+def calle_tiendas(c, z):
+    """Las dos calles de tiendas, a pie: c, distancia al eje. Eje blanco entre losas claras, bordes oscuros y paso liso donde se cruza con otro camino."""
+    f = abs(z + 0.5)
+    if 9 < f < 11:
+        return "smooth_quartz"  # la franja blanca de la orilla sigue de lado a lado
+    if c < 1:
+        return "smooth_quartz"
+    if c > 2 and abs(f - 25.5) > 1.6 and abs(f - 40.5) > 1.6:
+        return "polished_deepslate"
+    return "polished_andesite" if z % 4 == 0 else "smooth_stone"
+
+
+def damero(x, z):
+    """Paseo principal: a cuadros de dos por dos."""
+    tirada()
+    return "smooth_stone" if (x // 2 + z // 2) % 2 else "polished_andesite"
+
+
 def media(x, y, z, h, b):
     if h - y > 0.2:
         L.pon(x, y + 1, z, b)
@@ -350,7 +376,7 @@ for a in range(2 * R):
         elif paseo[a, b]:
             m = "polished_deepslate" if d < 37.6 or d > 43.4 else "stone_bricks" if 38.6 > d or d > 42.4 else "bricks" if (x + z) % 2 else "granite"
             if 38.6 <= d <= 42.4:
-                m = pz.mezcla(rng, ACERA)
+                m = damero(x, z)
             for y in range(P - 2, P + 1):
                 L.pon(x, y, z, m if y == P else "stone")
             for y in range(P + 1, P + 6):
@@ -359,10 +385,8 @@ for a in range(2 * R):
         elif camino[a, b] and not mojado[a, b] and not (lomas[a, b] and av_ns[a, b]):
             h, y = H[a, b], int(SUELO[a, b])
             if calzada[a, b]:
-                cen = abs(abs(XC[a, b]) - 66)
-                cebra = abs(abs(z + 0.5) - 25.5) < 1.6 or abs(abs(z + 0.5) - 40.5) < 1.6 or 8 < abs(z + 0.5) < 12
-                m = "white_concrete" if cebra and x % 2 or (not cebra and cen < 0.6 and z % 6 < 3) else "gray_concrete"
-                media_b = "gray_concrete_slab[type=bottom]"
+                m = calle_tiendas(abs(abs(XC[a, b]) - 66), z)
+                media_b = f"{m}_slab[type=bottom]" if "froglight" not in m else "smooth_quartz_slab[type=bottom]"
             elif rejilla[a, b]:
                 centro = min(abs((XC[a, b] - 20) % 40 - 40 * round(((XC[a, b] - 20) % 40) / 40)), abs((ZC[a, b] - 20) % 40 - 40 * round(((ZC[a, b] - 20) % 40) / 40)))
                 m = "gray_concrete" if centro < 1.2 else pz.mezcla(rng, [("smooth_stone", 5), ("polished_andesite", 2)])
@@ -372,15 +396,18 @@ for a in range(2 * R):
             elif ribera[a, b]:
                 # Junto al agua, los árboles y las mesas; junto a las fachadas, una franja blanca entre dos claras que lleva a la plaza.
                 f_r = int(abs(z + 0.5))
-                m = "polished_deepslate" if d_agua[a, b] == 1 or f_r == 7 else "smooth_quartz" if f_r in (9, 10) else pz.mezcla(rng, ACERA)
+                m = "polished_deepslate" if d_agua[a, b] == 1 or f_r == 7 else "smooth_quartz" if f_r in (9, 10) else acera(x, z)
+                if f_r in (8, 11) and m == "polished_andesite":
+                    m = "smooth_stone"
                 if f_r in (8, 11) and x % 8 == 4:
                     m = "ochre_froglight"
                 media_b = "smooth_stone_slab[type=bottom]"
             elif muelle[a, b]:
-                m = "polished_deepslate" if d_agua[a, b] == 1 else pz.mezcla(rng, ACERA)
-                media_b = "smooth_stone_slab[type=bottom]"
+                m = "polished_deepslate" if d_agua[a, b] == 1 else acera(x, z)
+                media_b = f"{m}_slab[type=bottom]"
             else:
-                m, media_b = pz.mezcla(rng, ACERA), "smooth_stone_slab[type=bottom]"
+                m = acera(x, z)
+                media_b = f"{m}_slab[type=bottom]"
             L.pon(x, y, z, m)
             media(x, y, z, h, media_b)
             ocupado[a, b] = True
@@ -407,11 +434,17 @@ for z in range(-140, 143):
     for x in range(-6, 6):
         a, b = idx(x, z)
         ax = abs(x + 0.5)
-        y0 = int(round(P + (float(H0[a, b]) - P) * float(suave(abs(z), 124, 140)))) if abs(z) > 124 else P
+        y0 = P
         cubierto = max(int(SUELO[idx(xx, z)]) for xx in (-9, 8)) > P + 9
         if ax < 5:
             sobre = mojado[a, b]
-            m = "polished_deepslate" if ax > 4 else pz.mezcla(rng, ACERA)
+            m = "polished_deepslate" if ax > 4 else damero(x, z)
+            if z % 8 == 0 and 1 < ax < 4:
+                m = "ochre_froglight[axis=y]" if 2 < ax < 3 else "polished_deepslate"
+            elif ax < 1:
+                m = "smooth_quartz"
+            elif 3 < ax < 4:
+                m = "stone_bricks"
             for y in range(y0 - 1, y0):
                 L.pon(x, y, z, "stone_bricks" if sobre else "stone")
             L.pon(x, y0, z, m)
@@ -464,13 +497,10 @@ for n_p, g in enumerate(PUENTES):
             t, v = (x + 0.5) * ux + (z + 0.5) * uz, -(x + 0.5) * uz + (z + 0.5) * ux
             if not 29 < t < 38 or abs(v) > 3.5:
                 continue
-            medio = round((P + 1.6 * math.sin(math.pi * (t - 29) / 9)) * 2) / 2
-            y = int(math.floor(medio))
+            y = P
             if abs(v) <= 2.6:
                 L.pon(x, y, z, "polished_andesite" if (x + z) % 2 else "smooth_stone")
                 L.pon(x, y - 1, z, "stone_bricks")
-                if medio > y:
-                    L.pon(x, y + 1, z, "smooth_stone_slab[type=bottom]")
             else:
                 for yy in range(y - 1, y + 1):
                     L.pon(x, yy, z, "stone_bricks")
@@ -478,19 +508,16 @@ for n_p, g in enumerate(PUENTES):
                 if not 30.6 < t < 36.4 and (abs(t - 30) < 0.6 or abs(t - 37) < 0.6):
                     L.pon(x, y + 2, z, "stone_brick_wall")
                     L.pon(x, y + 3, z, "lantern[hanging=false]")
-# Los del este y el oeste van rectos, de la acera del río a la plaza, y son más bajos.
+# Los del este y el oeste van rectos, de la acera del río a la plaza.
 for x in range(-38, 38):
     for z in (*range(-16, -8), *range(8, 16)):
         u, v = abs(x + 0.5), abs(z + 0.5)
         if not 26 < u < 37 or D[idx(x, z)] < 28.8 and v in (8.5, 15.5):
             continue
-        medio = round((P + math.sin(math.pi * (u - 26) / 10)) * 2) / 2
-        y = int(math.floor(medio))
+        y = P
         if 9 < v < 15:
             L.pon(x, y, z, "polished_andesite" if (x + z) % 2 else "smooth_stone")
             L.pon(x, y - 1, z, "stone_bricks")
-            if medio > y:
-                L.pon(x, y + 1, z, "smooth_stone_slab[type=bottom]")
         elif D[idx(x, z)] < 37:
             for yy in range(y - 1, y + 1):
                 L.pon(x, yy, z, "stone_bricks")
@@ -517,12 +544,12 @@ for a in range(R - 40, R + 40):
             continue
         if 29.5 < d <= 30.5:
             L.si_libre(x, P + 1, z, "stone_brick_wall")
-        if 36.5 <= d < 37.5 and abs(z + 0.5) >= 5.5:
+        if 36.5 <= d < 37.5:
             L.si_libre(x, P + 1, z, pz.mezcla(rng, [("azalea_leaves", 4), ("flowering_azalea_leaves", 1)]))
 
 azar_desde(56898)
 # --- Salidas del agua -----------------------------------------------------------------------------------
-# El foso y el río del centro tienen muros: cada pocos metros hay una escala con luz y, a los lados de la plaza, escalinatas.
+# El foso y el río del centro tienen muros: cada pocos metros hay una escala con luz.
 def escala(x, z, dx, dz, borde):
     """Escala de mano en la celda de agua (x, z), pegada al muro que tiene hacia (dx, dz)."""
     mira = md.OPUESTO[md.LADOS[dx, dz]]
@@ -533,45 +560,12 @@ def escala(x, z, dx, dz, borde):
         L.pon(x + dx, y, z + dz, "air")
 
 
-def escalinata(x, z, dx, dz, ancho, borde, ini=None):
-    """Escalones anchos que suben desde el agua hasta la orilla, hacia (dx, dz). (x, z) = una celda de agua en la primera fila; `ini`, a cuántas empieza la piedra."""
-    filas = [(x + t * abs(dz), z + t * abs(dx)) for t in range(ancho)]
-    fijo = ini is not None
-    ini = ini if fijo else max(next(k for k in range(12) if seco(a + dx * k, b + dz * k)) for a, b in filas)
-    for a, b in filas:
-        for k in range(ini + borde - AGUA + 1):
-            px, pz_ = a + dx * k, b + dz * k
-            if k < ini and not seco(px, pz_):
-                continue
-            sube = max(0, k - ini)
-            for y in range(AGUA - 3, AGUA + sube):
-                L.pon(px, y, pz_, "stone_bricks")
-            L.pon(px, AGUA + sube, pz_, f"smooth_quartz_stairs[facing={md.LADOS[dx, dz]},half=bottom,shape=straight]" if sube else "smooth_quartz")
-            for y in range(AGUA + sube + 1, borde + 4):
-                L.pon(px, y, pz_, "air")
-            SUELO[idx(px, pz_)], ocupado[idx(px, pz_)] = AGUA + sube, True
-            mojado[idx(px, pz_)] = False
-    for t in (-1, ancho):
-        for k in range(ini, ini + borde - AGUA + 1):
-            px, pz_ = x + t * abs(dz) + dx * k, z + t * abs(dx) + dz * k
-            if fijo or seco(px, pz_):
-                for y in range(AGUA - 2, borde):
-                    L.pon(px, y, pz_, "stone_bricks")
-                L.pon(px, borde, pz_, "polished_deepslate")
-                L.pon(px, borde + 1, pz_, "stone_brick_wall")
-                ocupado[idx(px, pz_)] = True
-        L.pon(px, borde + 2, pz_, "lantern[hanging=false]")
-
-
-for lado in (-1, 1):
-    for hacia in (-1, 1):
-        escalinata(math.floor(0.5 + lado * 33.5), -2, lado * hacia, 0, 4, P)
 for g in range(6, 360, 12):
     ca, sa = math.cos(math.radians(g)), math.sin(math.radians(g))
     for hacia in (-1, 1):
         x, z = next((math.floor(q * ca), math.floor(q * sa)) for q in np.arange(33.5, 33.5 + 6 * hacia, 0.25 * hacia)
                     if mojado[idx(math.floor(q * ca), math.floor(q * sa))] and not mojado[idx(math.floor((q + hacia) * ca), math.floor((q + hacia) * sa))])
-        if en_puente(x + 0.5, z + 0.5, 5) or abs(z + 0.5) < 5:
+        if en_puente(x + 0.5, z + 0.5, 5):
             continue
         ejes = [(int(math.copysign(1, ca)) * hacia, 0), (0, int(math.copysign(1, sa)) * hacia)]
         for dx, dz in ejes if abs(ca) > abs(sa) else ejes[::-1]:
@@ -584,13 +578,11 @@ for lado in (-1, 1):
             x = t if lado > 0 else -t - 1
             z = next(z for z in range(0, 40 * orilla, orilla) if not mojado[idx(x, z + orilla)])
             escala(x, z, 0, orilla, P)
-        for t in (51, 80, 93):
-            escalinata(t - 1 if lado > 0 else -t - 2, 0 if orilla > 0 else -1, 0, orilla, 3, P, 4)  # acaban donde empieza el paso
 for i in range(24):
     g = math.radians((i + 0.5) * 15)
     x, z = math.floor(43 * math.cos(g)), math.floor(43 * math.sin(g))
     if abs(z) > 6 and abs(x) > 6 and not (abs(x) > 34 and 12 < abs(z) < 24):  # ahí están las puertas de los edificios
-        md.farola(L, x, P + 1, z, "west" if x > 0 else "east")
+        md.farola(L, x, P + 1, z)
 
 # --- Plaza -----------------------------------------------------------------------------------------------
 def fuente(cx, cz, r):
@@ -660,102 +652,82 @@ md.furgoneta(L, -20, P + 1, 21, "blue", -1)
 md.furgoneta(L, 13, P + 1, 22, "red", -1)
 
 
-def quiosco(cx, cz):
-    """Mirador de Ivy: cúpula de cristal azul con nervios blancos."""
-    for x in range(-6, 7):
-        for z in range(-6, 7):
+def obra(x, y, z, material):
+    """Bloque que no se ve, debajo de una escultura: con él no se atraviesa y se puede tocar. Quien no tiene los gráficos ve ahí ese material (ver Estatua.java)."""
+    L.pon(x, y, z, f"calvoscraft:obra[material={material}]")
+
+
+def glorieta(cx, cz):
+    """La glorieta de Ivy. Lo que se ve es una escultura (herramientas/glorieta.py); aquí van lo que choca, la luz, el suelo y el jardín."""
+    for x in range(-7, 8):
+        for z in range(-7, 8):
             q = math.hypot(x, z)
-            if q <= 5.3:
-                L.pon(cx + x, P, cz + z, "polished_deepslate" if q > 4.3 else "polished_diorite")
-            for y in range(0, 6):
-                qq = math.hypot(q, y * 1.05)
-                if 4.4 < qq <= 5.4 and q <= 5.4:
-                    ang = (math.degrees(math.atan2(z, x)) + 360) % 45
-                    nervio = min(ang, 45 - ang) < 9
-                    if y:
-                        L.pon(cx + x, P + 4 + y, cz + z, "white_concrete" if nervio or q < 1.2 else "light_blue_stained_glass")
-                    else:
-                        L.pon(cx + x, P + 4, cz + z, "white_concrete" if nervio else "smooth_quartz_slab[type=top]")
-    for g in range(0, 360, 45):
-        x, z = round(4.9 * math.cos(math.radians(g))), round(4.9 * math.sin(math.radians(g)))
-        for y in range(1, 4):
-            L.pon(cx + x, P + y, cz + z, "white_concrete")
-    L.pon(cx, P + 9, cz, "gold_block")
-    L.pon(cx, P + 10, cz, "end_rod[facing=up]")
-    L.pon(cx, P + 8, cz, "sea_lantern")
+            if q <= 7:
+                # Debajo del mosaico.
+                L.pon(cx + x, P, cz + z, "smooth_quartz" if q > 6.4 else "blue_concrete" if q > 5.4 else "polished_diorite")
+    columnas = [(5, 0), (-5, 0), (0, 5), (0, -5), (4, 4), (4, -4), (-4, 4), (-4, -4)]
+    for x, z in columnas:
+        for y in range(1, 6):
+            obra(cx + x, P + y, cz + z, "oro" if y == 5 else "marmol")
+    # Dinteles, friso, cúpula y remate: a cada altura, un anillo.
+    for y, r, medio, material in ((6, 5.3, 0.55, "marmol"), (7, 5.4, 0.6, "azul"), (8, 5.1, 0.6, "cristal"), (9, 4.6, 0.6, "cristal"), (10, 3.2, 0.95, "cristal"), (11, 0.8, 1.3, "marmol"), (12, 0, 0.6, "azul")):
+        for x in range(-6, 7):
+            for z in range(-6, 7):
+                if abs(math.hypot(x, z) - r) <= medio:
+                    obra(cx + x, P + y, cz + z, material)
+    for x, z in ((0, 0), (3, 0), (-3, 0), (0, 3), (0, -3)):
+        L.pon(cx + x, P + 7, cz + z, "light[level=14]")
+    # Alrededor, un solo tipo de losa hasta los caminos, y detrás, dos rincones de jardín a ras de suelo. No tapan las líneas blancas, que son por donde se anda.
+    losas = ("smooth_stone", "polished_andesite", "stone_bricks", "andesite", "stone", "cracked_stone_bricks", "mossy_stone_bricks")
+    for x in range(-8, 10):
+        for z in range(-6, 7):
+            if math.hypot(x, z) > 6.6 and L.ver(cx + x, P, cz + z) in losas and L.libre(cx + x, P + 1, cz + z):
+                L.pon(cx + x, P, cz + z, "polished_andesite")
+    flores = {(6, -5): "allium", (7, -5): "flowering_azalea", (7, -4): "flowering_azalea", (7, -3): "azure_bluet", (8, -3): "flowering_azalea", (8, -2): "allium",
+              (8, 2): "allium", (7, 3): "azure_bluet", (8, 3): "flowering_azalea", (9, 3): "allium"}
+    for (x, z), flor in flores.items():
+        L.pon(cx + x, P, cz + z, "moss_block")
+        L.pon(cx + x, P + 1, cz + z, flor)
 
 
-quiosco(17, -6)
+glorieta(17, -6)
 meta["ivy"] = {"x": 17.5, "y": P + 1, "z": -5.5, "giro": 45}
 
 
 def calvomatica(cx, cz):
-    """Máquina de bolas con forma de cabeza calva: gafas, barba, la lengua por rampa y la calva de cristal. Mira al este."""
+    """La máquina de premios, que mira al este. Lo que se ve es una escultura (herramientas/calvomatica.py); aquí van lo que choca y se toca, la luz y las losas del suelo."""
     dentro = lambda x, z, r: (abs(x) / r) ** 3 + (abs(z) / r) ** 3 <= 1
-    capsulas = ["blue_concrete", "yellow_concrete", "red_concrete", "white_concrete", "light_blue_concrete"]
     for x in range(-7, 8):
         for z in range(-7, 8):
             if dentro(x, z, 7.2):
                 L.pon(cx + x, P, cz + z, "polished_deepslate" if not dentro(x, z, 6.2) else "polished_diorite")
-            if dentro(x, z, 5.6):
-                L.pon(cx + x, P + 1, cz + z, "polished_deepslate")
-            if dentro(x, z, 4.7):
-                for y in range(2, 10):
-                    L.pon(cx + x, P + y, cz + z, "white_terracotta")
-                L.pon(cx + x, P + 10, cz + z, "gold_block" if not dentro(x, z, 3.7) else "sea_lantern")
-    # La calva: un huevo de cristal que continúa la cabeza, con las cápsulas amontonadas dentro.
-    calva = lambda x, y, z: (abs(x) / 4.75) ** 2.6 + (abs(z) / 4.75) ** 2.6 + (abs(y) / 6.2) ** 2.6 <= 1
-    for x in range(-5, 6):
-        for z in range(-5, 6):
-            for y in range(1, 7):
-                if not calva(x, y, z):
+    # Radio de la escultura a cada altura, desde el suelo.
+    radios = [(5.5, "marmol"), (4.4, "azul"), (4.1, "azul"), (3.8, "azul"), (3.6, "azul"), (3.7, "azul"), (4.3, "oro"), (3.8, "azul"),
+              (3.5, "cristal"), (3.9, "cristal"), (4.1, "cristal"), (4.1, "cristal"), (3.8, "cristal"), (3.3, "cristal"), (2.3, "oro"), (1.7, "azul"), (1.7, "oro")]
+    capsulas = ("rojo", "oro", "luz", "marmol", "azul")
+    for y, (r, material) in enumerate(radios):
+        for x in range(-6, 7):
+            for z in range(-6, 7):
+                q = math.hypot(x, z)
+                # Por delante salen la boca, la bandeja y la chapa de la manivela.
+                frente = 1 <= y <= 5 and abs(z) <= 1 and 0 < x <= (5 if y == 1 else 4)
+                if q > r and not frente:
                     continue
-                if not all(calva(x + i, y + j, z + k) for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1))):
-                    L.pon(cx + x, P + 10 + y, cz + z, "white_stained_glass")
-                elif y <= 3.4 - math.hypot(x, z) * 0.45 + rng.random():
-                    L.pon(cx + x, P + 10 + y, cz + z, rng.choice(capsulas))
-    barba, cristal = "brown_concrete", "black_concrete"
-    for z in range(-5, 6):
-        for y in range(2, 9):
-            x = next(x for x in range(6, -1, -1) if x == 0 or dentro(x, z, 4.7))
-            a = abs(z)
-            b = None
-            if y == 8 and 1 <= a <= 3:
-                b = barba  # cejas
-            elif y == 7 and a <= 4 or y == 6 and 1 <= a <= 3:
-                b = cristal
-            elif y == 4 and 1 <= a <= 3 or y in (2, 3) and a <= 4:
-                b = barba
-            if b and x:
-                L.pon(cx + x, P + y, cz + z, b)
-    for sg in (-1, 1):  # patillas de las gafas, orejas y barba por los lados
-        for x in range(-1, 5):
-            z = next(z for z in range(6, 0, -1) if dentro(x, z, 4.7))
-            L.pon(cx + x, P + 7, cz + sg * z, cristal)
-            for y in (2, 3) if x > 1 else (3,) if x > 0 else ():
-                L.pon(cx + x, P + y, cz + sg * z, barba)
-        for x in (-1, 0):
-            for y in (5, 6):
-                L.pon(cx + x, P + y, cz + sg * 5, "white_terracotta")
-        L.pon(cx, P + 4, cz + sg * 5, "gold_block" if sg > 0 else "white_terracotta")
-    for z in (-2, 2):
-        L.pon(cx + 4, P + 7, cz + z - 1, "light_blue_concrete")  # brillo de las gafas
-    L.pon(cx + 5, P + 5, cz, "white_terracotta")
-    L.pon(cx + 5, P + 6, cz, "white_terracotta")
-    for z in (-1, 0, 1):  # boca abierta y lengua
-        for y in (2, 3):
-            L.pon(cx + 4, P + y, cz + z, "air")
-            L.pon(cx + 3, P + y, cz + z, "black_concrete")
-        L.pon(cx + 4, P + 2, cz + z, "cherry_planks")
-        L.pon(cx + 5, P + 2, cz + z, "cherry_slab[type=bottom]")
-        L.pon(cx + 6, P + 1, cz + z, "cherry_planks" if z == 0 else "cherry_slab[type=top]")
-    L.pon(cx + 7, P + 1, cz, "cherry_slab[type=bottom]")
+                if material == "cristal" and q <= r - 1.1:
+                    if y <= 11:
+                        obra(cx + x, P + 1 + y, cz + z, capsulas[(x * 3 + z * 5 + y * 2) % 5])
+                    else:
+                        L.pon(cx + x, P + 1 + y, cz + z, "light[level=15]")
+                else:
+                    obra(cx + x, P + 1 + y, cz + z, "oro" if frente and q > r else material)
     a, b = idx(cx, cz)
     ocupado[a - 8:a + 9, b - 8:b + 9] = True
     meta["calvomatica"] = {"x": cx + 4.5, "y": P + 3.3, "z": cz + 0.5}
 
 
 calvomatica(-19, -5)
+# La máquina anterior, de bloques, gastaba 553 números del azar en sus cápsulas. Se gastan aquí para que las plantas que se dibujan después no cambien.
+rng.getrandbits(32 * 553)
 
 
 def mercado(x0, z0):
@@ -986,16 +958,30 @@ for e in meta["entradas"]:
         for t in range(-2, e["ancho"] + 2):
             despejo[idx(e["x"] + e["dx"] * k + (t if e["dz"] else 0), e["z"] + e["dz"] * k + (t if e["dx"] else 0))] = True
 
-# Coches aparcados al final de la calle, donde no tapan ninguna puerta.
-for x, z, c in ((63, -58, "light_blue"), (67, -58, "white"), (63, 53, "red"), (67, 53, "white"), (-65, -58, "white"), (-69, -58, "yellow"), (-65, 53, "light_blue"), (-69, 53, "white")):
-    y = max(s(x + i, z + k) for i in range(2) for k in range(5)) + 1
-    for i in range(2):
-        for k in range(5):
-            L.pon(x + i, y, z + k, "air")
-            if s(x + i, z + k) < y - 1:
-                L.pon(x + i, y - 1, z + k, "smooth_stone")
-    md.coche(L, x, y, z, c)
-    reservar(x, z, x + 1, z + 4)
+# Las dos calles de tiendas acaban en un rincón con sombra: seto, dos bancos y un árbol en el eje.
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        en_r = lambda i, k: (sx * 66 + i, 58 + k if sz > 0 else -59 - k)
+        for i in range(-5, 5):
+            for k in range(0, 5):
+                x, z = en_r(i, k)
+                y0 = s(x, z)
+                for y in range(min(y0, P) - 1, P):
+                    L.pon(x, y, z, "dirt")
+                for y in range(P + 1, max(y0, P) + 5):
+                    L.pon(x, y, z, "air")
+                orilla_r = k == 0 or i in (-5, 4)
+                L.pon(x, P, z, "polished_deepslate" if orilla_r and (k > 0 or i in (-5, 4)) else "smooth_stone" if k == 0 else "grass_block")
+                SUELO[idx(x, z)], ocupado[idx(x, z)] = P, True
+                if k == 4 or i in (-5, 4) and k:
+                    L.pon(x, P + 1, z, pz.mezcla(rng, [("azalea_leaves", 4), ("flowering_azalea_leaves", 3), ("oak_leaves", 3)]) + "[persistent=true]")
+                elif k:
+                    L.pon(x, P + 1, z, rng.choice(["oxeye_daisy", "cornflower", "allium", "short_grass", "white_tulip"]))
+        for i in (-4, -3, 2, 3):
+            x, z = en_r(i, 0)
+            L.pon(x, P + 1, z, f"spruce_stairs[facing={'south' if sz > 0 else 'north'},half=bottom,shape=straight]")
+        x, z = en_r(-1, 2)
+        pz.arbol(L, x, P + 1, z, "cerezo" if sx * sz > 0 else "florido", 7, 2.8, rng)
 
 for g in ((-46, 140, -30, 9, ["light_blue", "white"]), (122, 128, -52, 7, ["red", "white"])):
     pz.globo(L, *g, rng)
@@ -1010,6 +996,7 @@ en_puentes = np.zeros_like(mojado)
 
 
 def puente_rio(xc, media_a):
+    """Paso llano, a la altura de los paseos. El pretil solo va sobre el agua: en la orilla se cruza de un paseo a otro."""
     z0 = float(zrio[idx(xc, 0)])
     for x in range(math.floor(xc - media_a), math.ceil(xc + media_a)):
         for z in range(int(z0) - 12, int(z0) + 13):
@@ -1017,25 +1004,17 @@ def puente_rio(xc, media_a):
             if abs(t) > 1:
                 continue
             a, b = idx(x, z)
-            h = 73.4 + 2.6 * (1 - t * t) if abs(xc) > 100 else P + min(2, (8.5 - abs(z + 0.5)) / 2)  # los del centro empiezan pasado el paseo
             if abs(xc) < 100 and abs(z + 0.5) > 8:
                 continue
-            if h < SUELO[a, b]:
-                continue
-            medio = round(h * 2) / 2
-            y = int(medio)
+            y = P
             canto = abs(x + 0.5 - xc) > media_a - 1
-            asfalto = abs(x + 0.5 - xc) < 2.6 and media_a > 3
-            m = "stone_bricks" if canto else "gray_concrete" if asfalto else "smooth_stone"
-            L.pon(x, y, z, m)
+            L.pon(x, y, z, "stone_bricks" if canto else "smooth_stone")
             L.pon(x, y - 1, z, "stone_bricks")
             for yy in range(y + 1, y + 4):
                 L.pon(x, yy, z, "air")
-            if canto:
+            if canto and (agua[a, b] or d_agua[a, b] <= (1 if abs(xc) < 100 else 2)):
                 L.pon(x, y + 1, z, "stone_brick_wall")
-            elif medio > y:
-                L.pon(x, y + 1, z, f"{'gray_concrete' if asfalto else 'smooth_stone'}_slab[type=bottom]")
-            ocupado[a, b], mojado[a, b], en_puentes[a, b] = True, False, True
+            SUELO[a, b], ocupado[a, b], mojado[a, b], en_puentes[a, b] = P, True, False, True
 
 
 for x, media_c in ((-66, 4), (66, 4), (-120, 3), (120, 3), (-140, 3), (140, 3)):
@@ -1085,7 +1064,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "salidas.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "alrededores.py", "postes.py", "sueltos.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------
@@ -1135,7 +1114,7 @@ def exportar():
             indice.append((len(datos), len(z)))
             datos += z
     with open(RECURSOS / "ciudad.bin", "wb") as f:
-        f.write(struct.pack(">IIIIII", 0xCA1706, R, RZ, Y0, ALTO, len(L.paleta)))  # hasta dónde llega al sur, este y oeste, y hasta dónde al norte
+        f.write(struct.pack(">IIIIIII", 0xCA1707, R, RZ, L.rs, Y0, ALTO, len(L.paleta)))  # hasta dónde llega al este y al oeste, al norte y al sur
         for b in L.paleta:
             e = (b if ":" in b.split("[")[0] else "minecraft:" + b).encode()
             f.write(struct.pack(">H", len(e)) + e)

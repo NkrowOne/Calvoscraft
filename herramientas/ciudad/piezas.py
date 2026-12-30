@@ -1,4 +1,5 @@
 """Piezas de construcción reutilizables: casas entramadas, árboles, faroles, puestos, molino, globo..."""
+import functools
 import math
 
 from lienzo import DIRS, Marco
@@ -213,6 +214,15 @@ def interior(M, w, d, pisos, H, mad, rng, px):
 
 
 # --- Vegetación ------------------------------------------------------------------------------------
+def es_arbol(f):
+    """Apunta en el lienzo lo que dibuja f, para repasar todos los árboles al final."""
+    @functools.wraps(f)
+    def dibujar(L, x, y, z, *a, **k):
+        with L.arbol(x, y, z):
+            return f(L, x, y, z, *a, **k)
+    return dibujar
+
+
 def copa(L, x, y, z, rx, ry, rz, hojas, rng, hueco=0.12):
     for i in range(-int(rx) - 1, int(rx) + 2):
         for j in range(-int(ry) - 1, int(ry) + 2):
@@ -239,8 +249,9 @@ HOJAS = {
 MADERA = {"roble": "oak", "florido": "oak", "cerezo": "cherry", "otono": "poplar", "oscuro": "dark_oak", "abedul": "birch"}
 
 
+@es_arbol
 def arbol(L, x, y, z, tipo, h, r, rng, faroles=0):
-    """Árbol a mano: raíces, tronco grueso, ramas que se abren y varias copas."""
+    """Árbol a mano: tronco recto y varias copas unidas por ramas; las ramas que quedan a la vista las quita arboledas.py."""
     mad = MADERA[tipo]
     hojas = lambda: mezcla(rng, HOJAS[tipo]) + "[persistent=true]"
     grueso = h >= 10
@@ -251,9 +262,7 @@ def arbol(L, x, y, z, tipo, h, r, rng, faroles=0):
                 L.pon(x + dx, y + j, z + dz, f"{mad}_wood[axis=y]")
     for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         if rng.random() < 0.75:
-            k = 2 if grueso and (dx + dz) > 0 else 1
-            for j in range(-2, rng.randint(1, 2 + grueso)):
-                L.pon(x + dx * k, y + j, z + dz * k, f"{mad}_wood[axis=y]")
+            rng.randint(1, 2 + grueso)  # aquí había raíces sueltas; la tirada se conserva para que los demás árboles no cambien
     puntas = [(x, y + h, z)]
     n = 3 + int(r > 3) + int(r > 4) * 2
     giro = rng.random() * math.tau
@@ -284,6 +293,7 @@ def arbol(L, x, y, z, tipo, h, r, rng, faroles=0):
                     break
 
 
+@es_arbol
 def abeto(L, x, y, z, h, rng):
     for j in range(-2, h):
         L.pon(x, y + j, z, "spruce_log[axis=y]")
@@ -298,6 +308,7 @@ def abeto(L, x, y, z, h, rng):
     L.si_libre(x, y + h + 2, z, "spruce_leaves[persistent=true]")
 
 
+@es_arbol
 def chopo(L, x, y, z, h, rng, tipo="otono"):
     hojas = lambda: mezcla(rng, HOJAS[tipo]) + "[persistent=true]"
     for j in range(-1, h - 1):

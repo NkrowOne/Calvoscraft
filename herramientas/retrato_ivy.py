@@ -65,6 +65,9 @@ class Foto:
             modelo = json.loads((RES / f"models/{modelo['parent'].split(':')[1]}.json").read_text())
             texturas = modelo["textures"] | texturas
         laminas = {k: np.asarray(Image.open(RES / f"textures/{v.split(':')[1]}.png").convert("RGBA")).astype(float) for k, v in texturas.items()}
+        for k, v in texturas.items():
+            if (RES / f"textures/{v.split(':')[1]}.png.mcmeta").exists():
+                laminas[k] = laminas[k][:laminas[k].shape[1]]  # de las animadas, el primer fotograma
         for e in modelo["elements"]:
             matriz, centro = np.eye(3), np.zeros(3)
             if "rotation" in e:

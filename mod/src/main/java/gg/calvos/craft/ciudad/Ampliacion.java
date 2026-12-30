@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,13 +38,15 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Lleva el barrio norte a un mundo en el que ese terreno ya existía.
+ * Lleva un barrio nuevo a un mundo en el que ese terreno ya existía.
  * Antes de empezar busca construcciones de jugadores y guarda una copia. Dentro de la muralla pone el dibujo tal cual;
  * por fuera, el terreno sube o baja poco a poco hasta encontrarse con el que había.
  */
@@ -70,8 +73,13 @@ final class Ampliacion {
 	);
 	private static final int DEMASIADOS = 60;
 	private static final int MAZMORRA = 8;
+	private static final int RUINA = 4;
+	/** Medio ancho del camino que salía por la puerta de la muralla vieja: es de la ciudad, no de un jugador. */
+	private static final int PUERTA = 12;
 	/** Aire que tiene que haber bajo un techo de roca para tomarlo por un saliente y no por una grieta. */
 	private static final int HUECO = 5;
+	/** Con tanta roca encima, un hueco sin luz es una cueva: el suelo es el de arriba. */
+	private static final int GROSOR = 8;
 	private static final String[] CARPETAS = {"region", "entities", "poi"};
 	private static final BlockState AIRE = Blocks.AIR.defaultBlockState();
 	private static final BlockState TIERRA = Blocks.DIRT.defaultBlockState();
@@ -91,25 +99,41 @@ final class Ampliacion {
 	private final short[] alturas;
 	/** Las mismas alturas sin picos, salientes ni pozos: con ellas baja el terreno hasta la muralla. */
 	private float[] suaves;
-	private final int radio;
-	private final int norte;
-	/** Hasta dónde llegaba el dibujo con el que se hizo el mundo. */
-	private final int norteViejo;
+	/** Las columnas en las que había una casa de una aldea: se retira entera. */
+	private final byte[] casa;
+	private final Plano.Lado lado;
+	private final int radio = Plano.LLANO;
+	/** Hasta dónde llega el dibujo por ese lado, y hasta dónde llegaba el que tenía el mundo. */
+	private final int llano;
+	private final int viejo;
 	private final Deque<ChunkPos> seres = new ArrayDeque<>();
 
-	private Ampliacion(int norteViejo) {
-		this.radio = Plano.LLANO;
-		this.norte = Plano.LLANO_NORTE;
-		this.norteViejo = norteViejo;
-		this.alturas = new short[2 * this.radio * (this.norte - norteViejo)];
+	private Ampliacion(Plano.Lado lado, int viejo) {
+		this.lado = lado;
+		this.llano = lado.llano();
+		this.viejo = viejo;
+		this.alturas = new short[2 * this.radio * (this.llano - viejo)];
+		this.casa = new byte[this.alturas.length];
+	}
+
+	/** Si esa zona es del barrio, contando los límites de sus parcelas, o de lo que lo rodea. */
+	boolean toca(ChunkPos c) {
+		return Math.max(this.lado.lejos(c.getMinBlockZ()), this.lado.lejos(c.getMaxBlockZ())) >= Plano.BORDE;
+	}
+
+	/** Si esa columna se rehace entera. */
+	boolean rehace(int x, int z) {
+		Plano.Parcela p = Plano.parcelaEn(x, z);
+		return this.lado.esNueva(x, z) || p != null && this.lado.tiene(p);
 	}
 
 	// --- Antes de empezar -------------------------------------------------------------------------------
 
 	/** Los chunks de la zona nueva, de la muralla hacia fuera. */
-	static List<ChunkPos> zona() {
+	static List<ChunkPos> zona(Plano.Lado lado) {
 		List<ChunkPos> l = new ArrayList<>();
-		for (int cz = -Plano.MURALLA >> 4; cz >= -Plano.LLANO_NORTE >> 4; cz--) {
+		for (int lejos = Plano.MURALLA >> 4 << 4; lejos < lado.llano(); lejos += 16) {
+			int cz = lado.z(lejos) >> 4;
 			for (int cx = -Plano.LLANO >> 4; cx < Plano.LLANO >> 4; cx++) {
 				l.add(new ChunkPos(cx, cz));
 			}
@@ -118,35 +142,45 @@ final class Ampliacion {
 	}
 
 	/** Mide el terreno de la zona nueva, que ya tiene que estar generada, y apunta en {@code hallazgos} lo que hayan puesto los jugadores. */
-	static Ampliacion estudiar(ServerLevel nivel, Boceto.Dibujo antes, int norteViejo, List<Hallazgo> hallazgos) {
-		Ampliacion a = new Ampliacion(norteViejo);
-		for (ChunkPos c : zona()) {
+	static Ampliacion estudiar(ServerLevel nivel, Boceto.Dibujo antes, Plano.Lado lado, List<Hallazgo> hallazgos) {
+		Ampliacion a = new Ampliacion(lado, Obras.llega(antes, lado));
+		Set<BoundingBox> casas = new HashSet<>();
+		for (ChunkPos c : zona(lado)) {
 			ChunkAccess chunk = nivel.getChunk(c.x(), c.z());
 			a.medir(nivel, chunk);
-			buscar(chunk, antes, hallazgos);
+			a.buscar(nivel, chunk, antes, hallazgos);
+			Casas.apuntar(nivel, chunk, casas);
 		}
+		Casas.suelos(casas, casas, (x, z) -> a.medida(x, z) ? a.alturas[a.indice(x, z)] : 0, (caja, x, z, suelo) -> {
+			if (a.medida(x, z)) {
+				a.alturas[a.indice(x, z)] = (short) suelo;
+				a.casa[a.indice(x, z)] = 1;
+			}
+		});
 		a.quitarPicos();
 		a.quitarPicos();
 		a.alisar();
 		return a;
 	}
 
-	private static boolean dePersona(BlockState b) {
-		return !b.isAir() && (TAMBIEN.contains(b.getBlock()) || DE_JUGADORES.stream().anyMatch(b::is) || !BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("minecraft"));
+	static boolean dePersona(BlockState b) {
+		return !b.isAir() && (TAMBIEN.contains(b.getBlock()) || DE_JUGADORES.stream().anyMatch(b::is) || !(b.getBlock() instanceof VegetationBlock) && !BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace().equals("minecraft"));
 	}
 
-	private static boolean natural(Block b) {
+	static boolean natural(Block b) {
 		return A_VECES_NATURAL.contains(b) || b.defaultBlockState().is(BlockTags.CONCRETE) || b.defaultBlockState().is(BlockTags.WOOL);
 	}
 
-	private static void buscar(ChunkAccess chunk, Boceto.Dibujo antes, List<Hallazgo> hallazgos) {
+	private void buscar(ServerLevel nivel, ChunkAccess chunk, Boceto.Dibujo antes, List<Hallazgo> hallazgos) {
 		List<BlockPos> jaulas = new ArrayList<>();
 		chunk.findBlocks(b -> b.is(Blocks.SPAWNER), (p, b) -> jaulas.add(p.immutable()));
+		List<BoundingBox> ruinas = ruinas(nivel, chunk);
 		Map<Block, Integer> cuenta = new HashMap<>();
 		BlockPos[] primero = {null};
 		chunk.findBlocks(Ampliacion::dePersona, (p, b) -> {
-			if (!Plano.esNueva(p.getX(), p.getZ()) || antes != null && antes.cubre(p.getX(), p.getZ()) && b.equals(antes.en(p.getX(), p.getY(), p.getZ()))
-				|| jaulas.stream().anyMatch(j -> j.closerThan(p, MAZMORRA)) || chunk.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null) {
+			if (!this.lado.esNueva(p.getX(), p.getZ()) || antes != null && antes.cubre(p.getX(), p.getZ()) && b.equals(antes.en(p.getX(), p.getY(), p.getZ()))
+				|| jaulas.stream().anyMatch(j -> j.closerThan(p, MAZMORRA)) || chunk.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null
+				|| ruinas.stream().anyMatch(e -> e.isInside(p)) || antes != null && antes.cubre(p.getX(), p.getZ()) && Math.abs(p.getX()) < PUERTA) {
 				return;
 			}
 			cuenta.merge(b.getBlock(), 1, Integer::sum);
@@ -161,15 +195,29 @@ final class Ampliacion {
 		}
 	}
 
+	/** Dónde hay minas abandonadas, pecios o ruinas, que también son cosa del juego; algunas columnas se salen un poco de su caja. */
+	static List<BoundingBox> ruinas(ServerLevel nivel, ChunkAccess chunk) {
+		List<BoundingBox> l = new ArrayList<>();
+		Casas.estructuras(nivel, chunk, (estructura, e) -> e.getPieces().forEach(p -> l.add(p.getBoundingBox().inflatedBy(RUINA))));
+		return l;
+	}
+
+	private boolean medida(int x, int z) {
+		return x >= -this.radio && x < this.radio && this.lado.lejos(z) >= this.viejo && this.lado.lejos(z) < this.llano;
+	}
+
 	private int indice(int x, int z) {
-		return (x + this.radio) * (this.norte - this.norteViejo) + z + this.norte;
+		return (x + this.radio) * (this.llano - this.viejo) + this.llano - 1 - this.lado.lejos(z);
 	}
 
 	private void medir(ServerLevel nivel, ChunkAccess chunk) {
 		ChunkPos c = chunk.getPos();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int x = c.getMinBlockX(); x <= c.getMaxBlockX(); x++) {
-			for (int z = c.getMinBlockZ(); z <= c.getMaxBlockZ() && z < -this.norteViejo; z++) {
+			for (int z = c.getMinBlockZ(); z <= c.getMaxBlockZ(); z++) {
+				if (this.lado.lejos(z) < this.viejo) {
+					continue;
+				}
 				int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
 				while (y > chunk.getMinY() && !esTerreno(chunk.getBlockState(pos.set(x, y, z)))) {
 					y--;
@@ -179,7 +227,7 @@ final class Ampliacion {
 		}
 	}
 
-	/** Si lo de arriba es el techo de un saliente abierto, el suelo de verdad es el de debajo. */
+	/** Si lo de arriba es el techo de un saliente, el suelo de verdad es el de debajo. Una cueva a oscuras bajo un monte no cuenta. */
 	private static int bajoSaliente(ServerLevel nivel, BlockPos.MutableBlockPos pos, int techo) {
 		int hueco = 0;
 		boolean abierto = false;
@@ -187,7 +235,7 @@ final class Ampliacion {
 			if (!nivel.getBlockState(pos.setY(y)).isSolid()) {
 				hueco++;
 				abierto |= nivel.getBrightness(LightLayer.SKY, pos) > 0;
-			} else if (hueco >= HUECO && abierto || hueco >= 2 * HUECO) {
+			} else if (hueco >= HUECO && abierto || hueco >= 2 * HUECO && techo - y - hueco < GROSOR) {
 				return y;
 			} else {
 				hueco = 0;
@@ -199,7 +247,7 @@ final class Ampliacion {
 
 	/** Una columna muy distinta de las ocho que la rodean es un resto suelto: cuenta como ellas. */
 	private void quitarPicos() {
-		int fondo = this.norte - this.norteViejo;
+		int fondo = this.llano - this.viejo;
 		short[] v = this.alturas.clone();
 		short[] nueve = new short[9];
 		for (int i = 0; i < v.length; i++) {
@@ -230,7 +278,7 @@ final class Ampliacion {
 
 	/** Junta cada altura con las de alrededor, primero a lo largo y después a lo ancho. */
 	private float[] pasar(float[] v, int vecinos, FloatBinaryOperator juntar, boolean media) {
-		int fondo = this.norte - this.norteViejo;
+		int fondo = this.llano - this.viejo;
 		for (int paso : new int[] {1, fondo}) {
 			float[] w = new float[v.length];
 			for (int i = 0; i < v.length; i++) {
@@ -252,14 +300,14 @@ final class Ampliacion {
 		float apply(float a, float b);
 	}
 
-	private static boolean esTerreno(BlockState b) {
+	static boolean esTerreno(BlockState b) {
 		return b.isSolid() && !b.is(BlockTags.LEAVES) && !b.is(BlockTags.LOGS) && !b.is(BlockTags.SNOW) && !b.is(BlockTags.BAMBOO_BLOCKS)
 			&& !b.is(Blocks.BAMBOO) && !b.is(Blocks.CACTUS) && !b.is(Blocks.MUSHROOM_STEM) && !b.is(Blocks.RED_MUSHROOM_BLOCK) && !b.is(Blocks.BROWN_MUSHROOM_BLOCK)
 			&& !b.is(Blocks.PUMPKIN) && !b.is(Blocks.MELON) && !b.is(Blocks.BEE_NEST);
 	}
 
 	/** Copia los archivos del mundo que va a tocar la obra. Si ya hay una copia, se queda la primera. */
-	static void copiar(ServerLevel nivel, Path destino) {
+	static void copiar(ServerLevel nivel, Path destino, Plano.Lado lado) {
 		if (Files.exists(destino)) {
 			return;
 		}
@@ -270,7 +318,8 @@ final class Ampliacion {
 			for (String carpeta : CARPETAS) {
 				Files.createDirectories(medias.resolve(carpeta));
 				for (int x = -1; x <= 0; x++) {
-					for (int z = -1; z <= 0; z++) {
+					// La ciudad de siempre también cambia: van todas las regiones hasta el final del barrio.
+					for (int z = Math.min(-1, lado.z(lado.llano()) >> 9); z <= Math.max(0, lado.z(lado.llano()) >> 9); z++) {
 						String archivo = "r." + x + "." + z + ".mca";
 						if (Files.exists(origen.resolve(carpeta).resolve(archivo))) {
 							Files.copy(origen.resolve(carpeta).resolve(archivo), medias.resolve(carpeta).resolve(archivo), StandardCopyOption.REPLACE_EXISTING);
@@ -290,8 +339,9 @@ final class Ampliacion {
 	}
 
 	void guardar(Path archivo) {
-		ByteBuffer b = ByteBuffer.allocate(4 + this.alturas.length * 2).putInt(this.norteViejo);
+		ByteBuffer b = ByteBuffer.allocate(4 + this.alturas.length * 3).putInt(this.viejo);
 		b.asShortBuffer().put(this.alturas);
+		b.position(4 + this.alturas.length * 2).put(this.casa);
 		try {
 			Path nuevo = archivo.resolveSibling(archivo.getFileName() + ".nuevo");
 			Files.write(nuevo, b.array());
@@ -301,11 +351,14 @@ final class Ampliacion {
 		}
 	}
 
-	static Ampliacion leer(Path archivo) {
+	static Ampliacion leer(Path archivo, Plano.Lado lado) {
 		try {
 			ByteBuffer b = ByteBuffer.wrap(Files.readAllBytes(archivo));
-			Ampliacion a = new Ampliacion(b.getInt());
+			Ampliacion a = new Ampliacion(lado, b.getInt());
 			b.asShortBuffer().get(a.alturas);
+			if (b.position(4 + a.alturas.length * 2).hasRemaining()) { // Los barrios de antes no lo apuntaban.
+				b.get(a.casa);
+			}
 			a.alisar();
 			return a;
 		} catch (IOException e) {
@@ -332,13 +385,13 @@ final class Ampliacion {
 		if (Plano.enCiudad(x, z)) {
 			return rehacer(nivel, x, z);
 		}
-		return z < -this.norteViejo ? this.fundir(nivel, x, z, this.alturas[this.indice(x, z)]) : 0;
+		return this.lado.lejos(z) >= this.viejo ? this.fundir(nivel, x, z, this.alturas[this.indice(x, z)]) : 0;
 	}
 
 	/** El muro que marca bajo tierra el límite de las parcelas nuevas. */
-	static int muro(ServerLevel nivel, int x, int z) {
+	int muro(ServerLevel nivel, int x, int z) {
 		Plano.Parcela p = Ciudad.limite(x, z);
-		if (p == null || !Plano.esDelNorte(p)) {
+		if (p == null || !this.lado.tiene(p)) {
 			return 0;
 		}
 		int n = 0;
@@ -368,17 +421,8 @@ final class Ampliacion {
 	/** Cuánto manda el terreno que había: 0 junto a la muralla, 1 donde acaba el dibujo. */
 	private float natural(int x, int z) {
 		float porX = (float) ((x < 0 ? -x - 1 : x) - Plano.MURALLA) / (this.radio - 1 - Plano.MURALLA);
-		int murallaNorte = Plano.MURALLA + Plano.radioDeAntes(0, z) - Plano.radio(0, z);
-		float porZ = (float) (-z - 1 - murallaNorte) / (this.norte - 1 - murallaNorte);
+		float porZ = (float) (this.lado.lejos(z) - this.lado.muralla()) / (this.llano - 1 - this.lado.muralla());
 		return (float) Mth.smoothstep(Mth.clamp(Math.max(porX, porZ), 0.0F, 1.0F));
-	}
-
-	private static int sueloDelDibujo(int x, int z) {
-		int y = Boceto.yMin();
-		while (y + 1 < Boceto.yFin() && esTerreno(Boceto.en(x, y + 1, z))) {
-			y++;
-		}
-		return y;
 	}
 
 	/** Si por encima del suelo queda el techo de un saliente. */
@@ -394,10 +438,11 @@ final class Ampliacion {
 
 	private int fundir(ServerLevel nivel, int x, int z, int altura) {
 		float natural = this.natural(x, z);
-		int dibujo = sueloDelDibujo(x, z);
+		boolean casa = this.casa[this.indice(x, z)] != 0;
+		int dibujo = Plano.SUELO; // Lo que va fuera de la muralla lo pone después Alrededores, ya sobre este terreno.
 		// Solo al final manda la altura exacta de cada columna; antes, la del conjunto.
 		int suelo = Math.round(Mth.lerp(natural, dibujo, Mth.lerp(natural * natural * natural, this.suaves[this.indice(x, z)], altura)));
-		if (Math.abs(suelo - altura) <= 1 && natural > 0.85F && !techado(nivel, x, z, altura)) {
+		if (Math.abs(suelo - altura) <= 1 && natural > 0.85F && !casa && !techado(nivel, x, z, altura)) {
 			return 0; // Tan cerca del borde se queda como estaba, con sus árboles.
 		}
 		int n = 0;
@@ -406,20 +451,17 @@ final class Ampliacion {
 		BlockState cima = nivel.getBlockState(pos.set(x, altura, z));
 		boolean sumergido = suelo + 1 < mar && nivel.getFluidState(pos.set(x, suelo + 1, z)).is(FluidTags.WATER);
 		for (int y = Math.max(nivel.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, suelo + Boceto.yFin() - dibujo); y > suelo; y--) {
-			BlockState b = sumergido || natural > 0.7F ? AIRE : Boceto.en(x, y - suelo + dibujo, z);
-			if (b.isAir() && y < mar && nivel.getFluidState(pos.set(x, y, z)).is(FluidTags.WATER)) {
+			if (y < mar && nivel.getFluidState(pos.set(x, y, z)).is(FluidTags.WATER)) {
 				continue;
 			}
-			n += poner(nivel, pos.set(x, y, z), b);
+			n += poner(nivel, pos.set(x, y, z), AIRE);
 		}
-		BlockState encima = Boceto.en(x, dibujo, z);
-		boolean camino = !encima.is(Blocks.GRASS_BLOCK) && natural < 0.95F;
-		n += poner(nivel, pos.set(x, suelo, z), camino ? encima : sumergido ? TIERRA : natural < 0.6F || !esTerreno(cima) || cima == TIERRA || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
+		n += poner(nivel, pos.set(x, suelo, z), sumergido ? TIERRA : natural < 0.6F || casa || !esTerreno(cima) || cima == TIERRA || cima.is(BlockTags.BASE_STONE_OVERWORLD) ? CESPED : cima);
 		for (int y = suelo - 1; y >= Math.min(altura, suelo - 3); y--) {
 			n += poner(nivel, pos.set(x, y, z), y >= suelo - 3 ? TIERRA : PIEDRA);
 		}
 		// Bajo un saliente, el suelo nuevo no puede quedar colgado.
-		for (int y = Math.min(altura, suelo - 3) - 1; natural < 0.95F && y > mar - 30 && !nivel.getBlockState(pos.set(x, y, z)).isSolid(); y--) {
+		for (int y = Math.min(altura, suelo - 3) - 1; (natural < 0.95F || casa) && y > mar - 30 && !nivel.getBlockState(pos.set(x, y, z)).isSolid(); y--) {
 			n += poner(nivel, pos, PIEDRA);
 		}
 		return n;
@@ -430,7 +472,7 @@ final class Ampliacion {
 		Holder<Biome> ciudad = nivel.getBiome(new BlockPos(0, Plano.SUELO, 0));
 		chunk.fillBiomesFromNoise((x, y, z) -> {
 			int bx = (x << 2) + 2, bz = (z << 2) + 2;
-			return Plano.esNueva(bx, bz) && (Plano.enCiudad(bx, bz) || this.natural(bx, bz) < 0.5F) ? ciudad : chunk.getNoiseBiome(x, y, z);
+			return this.lado.esNueva(bx, bz) && (Plano.enCiudad(bx, bz) || this.natural(bx, bz) < 0.5F) ? ciudad : chunk.getNoiseBiome(x, y, z);
 		});
 		chunk.markUnsaved();
 		nivel.getChunkSource().chunkMap.resendBiomesForChunks(List.of(chunk));
@@ -453,7 +495,7 @@ final class Ampliacion {
 				continue;
 			}
 			AABB zona = new AABB(c.getMinBlockX(), nivel.getMinY(), c.getMinBlockZ(), c.getMaxBlockX() + 1, nivel.getMaxY() + 1, c.getMaxBlockZ() + 1);
-			for (Entity e : nivel.getEntitiesOfClass(Entity.class, zona, e -> !(e instanceof ServerPlayer) && Plano.esNueva(e.getBlockX(), e.getBlockZ()))) {
+			for (Entity e : nivel.getEntitiesOfClass(Entity.class, zona, e -> !(e instanceof ServerPlayer) && this.lado.esNueva(e.getBlockX(), e.getBlockZ()))) {
 				if (e instanceof Mob m && !m.hasCustomName() && !m.isLeashed() && !m.isPersistenceRequired() && !(m instanceof OwnableEntity o && o.getOwnerReference() != null)) {
 					if (Plano.enCiudad(e.getBlockX(), e.getBlockZ())) {
 						e.discard();

@@ -23,18 +23,86 @@ public final class Plano {
 	public static final int LLANO = 256;
 	/** Aquí el terreno natural ya manda del todo. */
 	public static final int MEZCLA = LLANO + 130;
-	/** Lo que crece la ciudad por el lado norte: es el NORTE de herramientas/ciudad/norte.py. */
-	private static final int NORTE = 120;
-	/** El dibujo sobresale por ahí un poco más, para acabar en un chunk entero. */
+	/** Por donde ha crecido, el dibujo sobresale un poco más, para acabar en un chunk entero. */
 	private static final int RESTO = 8;
 
-	/** Hasta dónde llega el dibujo por ese lado. */
-	static final int LLANO_NORTE = LLANO + NORTE + RESTO;
+	/** Los dos lados por los que ha crecido la ciudad. */
+	enum Lado {
+		/** El barrio norte: crece el NORTE de herramientas/ciudad/norte.py. */
+		NORTE("barrio norte", 120, "relieve.bin", "antes-del-barrio-norte"),
+		/** El barrio de las Artes: crece el SUR de herramientas/ciudad/sur.py. */
+		SUR("barrio de las Artes", 280, "relieve-sur.bin", "antes-del-barrio-de-las-artes");
 
-	/** Falso en un mundo de antes del barrio norte, hasta que {@link Obras} lo construye. Lo leen también los hilos que generan terreno. */
-	private static volatile boolean ampliada = true;
-	/** Si alrededor del barrio norte el terreno es el que había antes de construirlo, y no uno hecho a su medida. */
-	private static volatile boolean terrenoDeAntes;
+		final String nombre;
+		private final int crece;
+		/** Los archivos que deja su obra junto al mundo: las alturas del terreno que había y la copia de seguridad. */
+		final String relieve;
+		final String copia;
+
+		/** Falso en un mundo de antes de ese barrio, hasta que {@link Obras} lo construye. Lo leen también los hilos que generan terreno. */
+		private volatile boolean hecho = true;
+		/** Si alrededor del barrio el terreno es el que había antes de construirlo, y no uno hecho a su medida. */
+		private volatile boolean terrenoDeAntes;
+
+		Lado(String nombre, int crece, String relieve, String copia) {
+			this.nombre = nombre;
+			this.crece = crece;
+			this.relieve = relieve;
+			this.copia = copia;
+		}
+
+		void poner(boolean hecho, boolean terrenoDeAntes) {
+			this.terrenoDeAntes = terrenoDeAntes;
+			this.hecho = hecho;
+		}
+
+		boolean hecho() {
+			return this.hecho;
+		}
+
+		/** Hasta dónde llega el dibujo por este lado. */
+		int llano() {
+			return LLANO + this.crece + RESTO;
+		}
+
+		/** Hasta dónde llega la muralla por este lado cuando el barrio está hecho. */
+		int muralla() {
+			return MURALLA + this.crece;
+		}
+
+		private int ahora() {
+			return this.hecho ? this.crece : 0;
+		}
+
+		private int terreno() {
+			return this.hecho && !this.terrenoDeAntes ? this.crece + RESTO : 0;
+		}
+
+		/** Lo lejos que queda hacia este lado; las dos mitades de la ciudad miden igual. */
+		int lejos(int z) {
+			return this == NORTE ? -z - 1 : z;
+		}
+
+		/** La fila que queda a esa distancia. */
+		int z(int lejos) {
+			return this == NORTE ? -lejos - 1 : lejos;
+		}
+
+		/** Si la parcela es de este barrio. */
+		boolean tiene(Parcela p) {
+			return this.lejos(p.minZ) >= BORDE;
+		}
+
+		/** Terreno que no era de la ciudad antes de crecer por aquí, y que ahora lo es o la rodea. */
+		boolean esNueva(int x, int z) {
+			int lejos = this.lejos(z), ancho = this.ancho(x);
+			return lejos >= 0 && lejos < this.llano() && ancho < LLANO && Math.max(ancho, lejos) >= MURALLA && (Math.max(ancho, lejos - this.crece) < MURALLA || lejos >= LLANO);
+		}
+
+		private int ancho(int x) {
+			return x < 0 ? -x - 1 : x;
+		}
+	}
 
 	public static final BlockPos SPAWN = spawn();
 
@@ -85,7 +153,7 @@ public final class Plano {
 	}
 
 	/** Parcela de cada columna de la ciudad, o null. */
-	private static final int LARGO = 2 * BORDE + NORTE;
+	private static final int LARGO = 2 * BORDE + Lado.NORTE.crece + Lado.SUR.crece;
 	private static final Parcela[] POR_COLUMNA = new Parcela[2 * BORDE * LARGO];
 	public static final List<Parcela> PARCELAS = crear();
 
@@ -106,7 +174,7 @@ public final class Plano {
 			);
 			for (int x = p.minX; x <= p.maxX(); x++) {
 				for (int z = p.minZ; z <= p.maxZ(); z++) {
-					POR_COLUMNA[(x + BORDE) * LARGO + z + BORDE + NORTE] = p;
+					POR_COLUMNA[(x + BORDE) * LARGO + z + BORDE + Lado.NORTE.crece] = p;
 				}
 			}
 			lista.add(p);
@@ -114,42 +182,24 @@ public final class Plano {
 		return List.copyOf(lista);
 	}
 
-	public static boolean ampliada() {
-		return ampliada;
-	}
-
-	static void ampliada(boolean si, boolean conTerrenoDeAntes) {
-		terrenoDeAntes = conTerrenoDeAntes;
-		ampliada = si;
-	}
-
-	/** Si la parcela ya forma parte de la ciudad: las del barrio norte, solo cuando está construido. */
+	/** Si la parcela ya forma parte de la ciudad: las de los barrios nuevos, solo cuando están construidos. */
 	public static boolean existe(Parcela p) {
-		return ampliada || !esDelNorte(p);
+		return (Lado.NORTE.hecho || !Lado.NORTE.tiene(p)) && (Lado.SUR.hecho || !Lado.SUR.tiene(p));
 	}
 
-	static boolean esDelNorte(Parcela p) {
-		return p.minZ < -BORDE;
-	}
-
-	/** Distancia al centro medida en cuadrados. Hacia el norte se descuenta lo que ha crecido la ciudad, así que la muralla queda siempre a la misma. */
+	/** Distancia al centro medida en cuadrados. Al norte y al sur se descuenta lo que ha crecido la ciudad, así que la muralla queda siempre a la misma. */
 	public static int radio(int x, int z) {
-		return radio(x, z, ampliada ? NORTE : 0);
+		return radio(x, z, Lado.NORTE.ahora(), Lado.SUR.ahora());
 	}
 
-	/** Como {@link #radio(int, int)}, pero con la ciudad de antes de crecer. */
-	static int radioDeAntes(int x, int z) {
-		return radio(x, z, 0);
+	/** Como {@link #radio(int, int)}, pero contando ya con los barrios que falten por construir. */
+	public static int radioAcabada(int x, int z) {
+		return radio(x, z, Lado.NORTE.crece, Lado.SUR.crece);
 	}
 
-	/** Terreno que no era de la ciudad antes de crecer hacia el norte, y que ahora lo es o la rodea. */
-	static boolean esNueva(int x, int z) {
-		return z < 0 && z >= -LLANO_NORTE && x >= -LLANO && x < LLANO && radio(x, z, 0) >= MURALLA && (radio(x, z, NORTE) < MURALLA || z < -LLANO);
-	}
-
-	private static int radio(int x, int z, int norte) {
+	private static int radio(int x, int z, int norte, int sur) {
 		// La cuadrícula es [-n, n-1]; se simetriza para que ambos lados midan igual.
-		return Math.max(x < 0 ? -x - 1 : x, z < 0 ? -z - 1 - norte : z);
+		return Math.max(x < 0 ? -x - 1 : x, z < 0 ? -z - 1 - norte : z - sur);
 	}
 
 	public static boolean enCiudad(int x, int z) {
@@ -157,7 +207,7 @@ public final class Plano {
 	}
 
 	public static Parcela parcelaEn(int x, int z) {
-		return radio(x, z) >= BORDE ? null : POR_COLUMNA[(x + BORDE) * LARGO + z + BORDE + NORTE];
+		return radio(x, z) >= BORDE ? null : POR_COLUMNA[(x + BORDE) * LARGO + z + BORDE + Lado.NORTE.crece];
 	}
 
 	/** 0 = suelo público, >0 = parcela, -1 = fuera de la ciudad. Dos bloques con zona distinta no deben influirse. */
@@ -181,22 +231,22 @@ public final class Plano {
 		if (r >= lejos) {
 			return p;
 		}
-		int x = p.getX(), z = p.getZ(), norte = ampliada ? NORTE : 0;
-		if (Math.abs(x) >= (z < 0 ? -z - norte : z)) {
+		int x = p.getX(), z = p.getZ(), norte = Lado.NORTE.ahora(), sur = Lado.SUR.ahora();
+		if (Math.abs(x) >= (z < 0 ? -z - norte : z - sur)) {
 			return new BlockPos(x < 0 ? -lejos : lejos, p.getY(), z);
 		}
-		return new BlockPos(x, p.getY(), z < 0 ? -lejos - norte : lejos);
+		return new BlockPos(x, p.getY(), z < 0 ? -lejos - norte : lejos + sur);
 	}
 
 	/** Cuánto pesa la ciudad sobre el terreno natural: 1 dentro, 0 lejos, transición suave entre medias. */
 	public static float peso(int x, int z) {
-		int norte = ampliada && !terrenoDeAntes ? NORTE + RESTO : 0;
-		if (radio(x, z, norte) <= LLANO) {
+		int norte = Lado.NORTE.terreno(), sur = Lado.SUR.terreno();
+		if (radio(x, z, norte, sur) <= LLANO) {
 			return 1.0F;
 		}
 		// Fuera del dibujo, distancia redondeada para que la transición no dibuje esquinas.
 		double dx = Math.max(0, Math.abs(x) - LLANO);
-		double dz = Math.max(0, (z < 0 ? -z - norte : z) - LLANO);
+		double dz = Math.max(0, (z < 0 ? -z - norte : z - sur) - LLANO);
 		double d = Math.sqrt(dx * dx + dz * dz) / (MEZCLA - LLANO);
 		return d >= 1.0 ? 0.0F : (float) (1.0 - Mth.smoothstep((float) d));
 	}

@@ -545,7 +545,7 @@ public final class Comandos {
 		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está vaciando."));
 	}
 
-	/** Cómo va el barrio norte y, si está parado, qué hay en su sitio. */
+	/** Cómo va la ampliación de la ciudad y, si está parada, qué hay en su sitio. */
 	private static int ampliacion(CommandSourceStack fuente) {
 		fuente.sendSuccess(() -> Texto.aviso("&f" + Obras.estado()), false);
 		List<String> estorbos = Obras.estorbos();
@@ -561,7 +561,7 @@ public final class Comandos {
 			fuente.sendFailure(Texto.de("&cNo hay nada que aceptar. " + Obras.estado()));
 			return 0;
 		}
-		fuente.sendSuccess(() -> Texto.aviso("&aEmpieza la obra del barrio norte."), true);
+		fuente.sendSuccess(() -> Texto.aviso("&aEmpieza la obra de ampliación de la ciudad."), true);
 		return 1;
 	}
 

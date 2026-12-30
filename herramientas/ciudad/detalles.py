@@ -16,15 +16,16 @@ def arbol_acera(x, z, tipo="oak", tronco=4, radio=2.3):
         return False
     y = s(x, z)
     L.pon(x, y, z, "grass_block")
-    for j in range(1, tronco + 2):
-        L.pon(x, y + j, z, f"{tipo}_log[axis=y]")
-    for i in range(-3, 4):
-        for k in range(-3, 4):
-            for j in range(-1, 3):
-                q = math.sqrt(i * i + k * k + (j * 1.25) ** 2)
-                if q < radio + rng.uniform(-0.35, 0.3):
-                    h = f"{tipo}_leaves" if tipo != "oak" else pz.mezcla(rng, [("oak_leaves", 5), ("azalea_leaves", 2), ("flowering_azalea_leaves", 1)])
-                    L.si_libre(x + i, y + tronco + 1 + j, z + k, h + HOJA)
+    with L.arbol(x, y + 1, z):
+        for j in range(1, tronco + 2):
+            L.pon(x, y + j, z, f"{tipo}_log[axis=y]")
+        for i in range(-3, 4):
+            for k in range(-3, 4):
+                for j in range(-1, 3):
+                    q = math.sqrt(i * i + k * k + (j * 1.25) ** 2)
+                    if q < radio + rng.uniform(-0.35, 0.3):
+                        h = f"{tipo}_leaves" if tipo != "oak" else pz.mezcla(rng, [("oak_leaves", 5), ("azalea_leaves", 2), ("flowering_azalea_leaves", 1)])
+                        L.si_libre(x + i, y + tronco + 1 + j, z + k, h + HOJA)
     return True
 
 
@@ -126,7 +127,7 @@ for sx in (-1, 1):
         z = 6 if sz > 0 else -7
         en_x = lambda x, largo=1: x if sx > 0 else -x - largo
         for x, zx in ((45, z), (54, z), (60, z), (73, z), (83, z), (90, z), (96, z), (88, 13 if sz > 0 else -14)):
-            if arbol_acera(en_x(x), zx, TIPOS[(x // 6 + (sz > 0)) % 4], 5, 2 if x == 73 else 2.4) and zx == z:
+            if arbol_acera(en_x(x), zx, TIPOS[(x // 6 + (sz > 0)) % 4], 8 if x == 73 else 5, 2 if x == 73 else 2.4) and zx == z:  # el del puente, más alto: debajo van las flechas
                 for i in (-1, 1):
                     seto(en_x(x) + i, z)
         for x in (47, 57, 76, 86):

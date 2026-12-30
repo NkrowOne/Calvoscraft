@@ -1,0 +1,243 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_destinos_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue600"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_destinos_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue601"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_destinos_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue602"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_destinos_10.png",
+   "height": 8,
+   "ascent": -85,
+   "chars": [
+    "\ue603"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_destinos_11.png",
+   "height": 8,
+   "ascent": -85,
+   "chars": [
+    "\ue604"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_destinos_12.png",
+   "height": 8,
+   "ascent": -85,
+   "chars": [
+    "\ue605"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerrar_00.png",
+   "height": 19,
+   "ascent": -94,
+   "chars": [
+    "\ue606"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_plaza_00.png",
+   "height": 15,
+   "ascent": -42,
+   "chars": [
+    "\ue607"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_auditorio_00.png",
+   "height": 15,
+   "ascent": -24,
+   "chars": [
+    "\ue608"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_auditorio_00.png",
+   "height": 18,
+   "ascent": -21,
+   "chars": [
+    "\ue609"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_invernadero_00.png",
+   "height": 15,
+   "ascent": -25,
+   "chars": [
+    "\ue60a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_invernadero_00.png",
+   "height": 18,
+   "ascent": -21,
+   "chars": [
+    "\ue60b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_cerezo_00.png",
+   "height": 15,
+   "ascent": -20,
+   "chars": [
+    "\ue60c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_cerezo_00.png",
+   "height": 18,
+   "ascent": -39,
+   "chars": [
+    "\ue60d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_sur_00.png",
+   "height": 15,
+   "ascent": -57,
+   "chars": [
+    "\ue60e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_sur_00.png",
+   "height": 18,
+   "ascent": -39,
+   "chars": [
+    "\ue60f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_oeste_00.png",
+   "height": 15,
+   "ascent": -44,
+   "chars": [
+    "\ue610"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_oeste_00.png",
+   "height": 18,
+   "ascent": -57,
+   "chars": [
+    "\ue611"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_este_00.png",
+   "height": 15,
+   "ascent": -44,
+   "chars": [
+    "\ue612"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_este_00.png",
+   "height": 18,
+   "ascent": -57,
+   "chars": [
+    "\ue613"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_artes_o_00.png",
+   "height": 15,
+   "ascent": -70,
+   "chars": [
+    "\ue614"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_artes_o_00.png",
+   "height": 18,
+   "ascent": -75,
+   "chars": [
+    "\ue615"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_artes_e_00.png",
+   "height": 15,
+   "ascent": -70,
+   "chars": [
+    "\ue616"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_artes_e_00.png",
+   "height": 18,
+   "ascent": -75,
+   "chars": [
+    "\ue617"
+   ]
+  }
+ ]
+}

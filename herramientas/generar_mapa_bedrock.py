@@ -20,11 +20,11 @@ from generar_menus_bedrock import AZUL, BEDROCK, BLANCO, HONDO, PANEL, PANEL2, c
 IDIOMAS = "bg_BG cs_CZ da_DK de_DE el_GR en_GB en_US es_ES es_MX fi_FI fr_CA fr_FR hu_HU id_ID it_IT ja_JP ko_KR nb_NO nl_NL pl_PL pt_BR pt_PT ru_RU sk_SK sv_SE tr_TR uk_UA zh_CN zh_TW".split()
 #: Cómo quedan las coordenadas: con lo que va delante y detrás de cada número se sabe cuál es.
 TEXTO = "X %1$s  Y %2$s  Z %3$s§r"
-#: Lo más lejos que se puede estar del centro del mapa, en bloques: algo más que la ciudad.
-FIJO = 390
+#: Lo más lejos que se puede estar del centro del mapa en cada eje, en bloques: algo más que la ciudad.
+FIJO = {"x": 270, "z": 550}
 ENTRE = {"x": ("X ", "  Y"), "z": ("Z ", "§r")}
 #: Lo que abarca el plano, en bloques: el de los carteles.
-X0, X1, Z0, Z1 = -226, 226, -346, 226
+X0, X1, Z0, Z1 = plano_ciudad.X0, plano_ciudad.X1, plano_ciudad.Z0, plano_ciudad.Z1
 #: Lo que se ve de él: el ancho y el alto de la ventana, en puntos del juego, que son también bloques.
 VE, BORDE = 64, 3
 #: Lo que baja el chat para no quedar bajo el mapa: el juego lo empieza a unos 52 puntos del borde.
@@ -33,7 +33,7 @@ MARINO = dict(fondo=PANEL2, parque=(34, 62, 84), calle=(150, 172, 214), agua=(63
 
 
 def plano():
-    im, donde = plano_ciudad.plano(1000, 1300, MARINO, False)
+    im, donde = plano_ciudad.plano(1600, 1800, MARINO)
     (x0, z0), (x1, z1) = donde(X0, Z0), donde(X1, Z1)
     im = im.crop([round(v) for v in (x0, z0, x1, z1)]).resize(((X1 - X0) * 2, (Z1 - Z0) * 2), Image.LANCZOS)
     im.quantize(128, dither=Image.Dither.NONE).save(BEDROCK / "textures/ui/calvos/mapa.png", optimize=True)
@@ -52,18 +52,19 @@ def dibujos():
 
 
 def huecos(eje):
-    """(ancho, lo que tiene que haber en el texto, lo que no puede haber) de los huecos de un eje. Los que se ven miden, entre todos, FIJO menos la coordenada."""
+    """(ancho, lo que tiene que haber en el texto, lo que no puede haber) de los huecos de un eje. Los que se ven miden, entre todos, lo que diga FIJO menos la coordenada."""
+    fijo = FIJO[eje]
     antes, detras = ENTRE[eje]
     menos = antes + "-"
-    yield FIJO, [menos], []
+    yield fijo, [menos], []
     for u in range(10):
         yield u, [menos, f"{u}{detras}"], []
         yield 10 - u, [f"{u}{detras}"], [menos]
-    for a, ancho in ((menos, lambda t: 10 * t), (antes, lambda t: FIJO - 10 - 10 * t)):
-        for t in range(FIJO // 10):
+    for a, ancho in ((menos, lambda t: 10 * t), (antes, lambda t: fijo - 10 - 10 * t)):
+        for t in range(fijo // 10):
             if t == 0:
                 casos = [([f"{a}{u}{detras}"], []) for u in range(10)]  # Una sola cifra.
-            elif 10 * t < FIJO // 10:
+            elif 10 * t < fijo // 10:
                 casos = [([f"{a}{t}{u}{detras}"], []) for u in range(10)]  # «-1» puede ser el principio de -13 o de -130: se miran las dos.
             else:
                 casos = [([f"{a}{t}"], [f"{a}{t}{detras}"])]
@@ -98,7 +99,7 @@ def interfaz():
     return {
         "namespace": "hud",
         # El plano lleva los huecos delante en cada eje: cuanto más miden, más a la derecha y más abajo queda. Todo ello empieza lo bastante a la izquierda y arriba.
-        "calvos_mapa_plano": {"type": "stack_panel", "orientation": "vertical", "size": [ancho + 2 * FIJO, alto + 2 * FIJO], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [VE // 2 - FIJO + X0, VE // 2 - FIJO + Z0], "layer": 1, "controls": [
+        "calvos_mapa_plano": {"type": "stack_panel", "orientation": "vertical", "size": [ancho + 2 * FIJO["x"], alto + 2 * FIJO["z"]], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [VE // 2 - FIJO["x"] + X0, VE // 2 - FIJO["z"] + Z0], "layer": 1, "controls": [
             *todos["z"],
             {"fila": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", alto], "controls": [
                 *todos["x"],

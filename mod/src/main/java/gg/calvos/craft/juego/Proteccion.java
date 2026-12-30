@@ -5,6 +5,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
+import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -127,7 +128,11 @@ public final class Proteccion {
 
 	/** Los bloques de la ciudad que abren algo nuestro. */
 	private static boolean atiende(ServerPlayer j, BlockPos pos) {
-		return j.level().dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null || BaulMorado.en(pos) != null);
+		return j.level().dimension() == Level.OVERWORLD && (atiendeATodos(pos) || BaulMorado.en(pos) != null);
+	}
+
+	private static boolean atiendeATodos(BlockPos pos) {
+		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null;
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -375,7 +380,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (golpea(j) && !libre(j) && nivel.dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null)) {
+			if (golpea(j) && !libre(j) && nivel.dimension() == Level.OVERWORLD && atiendeATodos(pos)) {
 				UseBlockCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), cara, pos, false));
 				return InteractionResult.FAIL;
 			}
@@ -438,6 +443,13 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			Postes.Poste poste = Postes.de(e);
+			if (poste != null) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					MenuPostes.abrir(sp, poste);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Campeon.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
 					MenuJuegos.abrir(sp);
@@ -477,7 +489,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null)) {
+			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null || Postes.de(e) != null)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
 			}
@@ -516,6 +528,12 @@ public final class Proteccion {
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {
 			if (mano == InteractionHand.MAIN_HAND) {
 				Mostrador.abrir(sp, puesto);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Postes.en(pos) instanceof Postes.Poste poste) {
+			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+				MenuPostes.abrir(sp, poste);
 			}
 			return InteractionResult.SUCCESS;
 		}

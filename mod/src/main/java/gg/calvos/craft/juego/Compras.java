@@ -74,7 +74,12 @@ abstract class Compras extends Botonera {
 	}
 
 	protected final void abajo(Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
-		this.boton(45, 3, 1, icono(Items.ARROW, "&fVolver"), volver);
+		this.abajo("Volver", volver, orden);
+	}
+
+	/** @param salida lo que dice el botón de la izquierda */
+	protected final void abajo(String salida, Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
+		this.boton(45, 3, 1, icono(Items.ARROW, "&f" + salida), volver);
 		Orden o = orden.get();
 		if (this.tactil && o.icono == Items.PAPER) {
 			// En una lista, lo que no hace nada se lee arriba: no parece un botón.

@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import com.google.gson.JsonArray;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -233,8 +234,11 @@ public final class MenuInmobiliaria extends Compras {
 				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("marcos").get(this.zona.clave).getAsString()));
 			}
 			for (Zona z : Zona.values()) {
+				double[] c = lugar(z);
 				String n = this.cuantas(z);
-				t.append(LAMINA.escribir("inmo_cuantas" + z.ordinal(), 6.6, 159 - LAMINA.ancho(n, 6.6), n, this.enVenta(z).isEmpty() ? SUAVE : CLARO));
+				boolean media = c[2] < 60;
+				double alto = media ? 5.6 : 6.6;
+				t.append(LAMINA.escribir("inmo_cuantas" + (int) c[1], alto, c[0] + c[2] - (media ? 3 : 12) - LAMINA.ancho(n, alto), n, this.enVenta(z).isEmpty() ? SUAVE : CLARO));
 			}
 			return;
 		}
@@ -254,7 +258,7 @@ public final class MenuInmobiliaria extends Compras {
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("numeros").get(i).getAsJsonObject().get(Zona.de(p).clave).getAsString()))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("etiquetas").get(i).getAsJsonObject().get(Zona.de(p).clave).getAsString()))
 				.append(LAMINA.centrar("inmo_numero" + i, 7, 14.9, String.valueOf(p.id()), CLARO))
-				.append(LAMINA.escribir("inmo_fila" + i, 6.6, 74.5, medida(p), CLARO))
+				.append(LAMINA.escribir("inmo_fila" + i, 6.6, 79.5, medida(p), CLARO))
 				.append(LAMINA.escribir("inmo_nota" + i, 5.4, 27, recortar(this.nota(p), 5.4, 92), SUAVE));
 			if (precio > 0) {
 				t.append(LAMINA.escribir("inmo_precio" + i, 7, 132, Texto.numero(precio), ORO));
@@ -334,10 +338,17 @@ public final class MenuInmobiliaria extends Compras {
 		this.ir(this.pestana, null);
 	}
 
+	/** Dónde está dibujada al elegir: x, línea y ancho. */
+	private static double[] lugar(Zona z) {
+		JsonArray a = LAMINA.datos.getAsJsonObject("lugares").getAsJsonArray(z.clave);
+		return new double[] {a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble()};
+	}
+
 	private void zonas() {
 		for (Zona z : Zona.values()) {
-			int n = z.ordinal();
-			this.boton((this.dibujado ? 9 : 0) + 9 * n + 3, 6, 1, icono(z.icono, z.color + z.nombre, "&7" + this.cuantas(z)), q -> this.elegirZona(z), 62, 34.5 + 18 * n, 109, 16);
+			double[] c = lugar(z);
+			int n = (int) c[1];
+			this.boton((this.dibujado ? 9 : 0) + 9 * n + (c[0] > 100 ? 6 : 3), c[2] < 60 ? 3 : 6, 1, icono(z.icono, z.color + z.nombre, "&7" + this.cuantas(z)), q -> this.elegirZona(z), c[0], 34.5 + 18 * n, c[2], 16);
 		}
 	}
 

@@ -131,9 +131,9 @@ final class ListaMuebles {
 	}
 
 	private static void buscar(ServerLevel nivel, List<BlockPos> sitios) {
-		int radio = Boceto.radio(), norte = Boceto.norte();
+		int radio = Boceto.radio(), norte = Boceto.llega(Plano.Lado.NORTE), sur = Boceto.llega(Plano.Lado.SUR);
 		for (int cx = -radio >> 4; cx < radio >> 4; cx++) {
-			for (int cz = -norte >> 4; cz < radio >> 4; cz++) {
+			for (int cz = -norte >> 4; cz < sur >> 4; cz++) {
 				for (BlockPos p : BlockPos.betweenClosed(cx << 4, nivel.getMinY(), cz << 4, (cx << 4) + 15, nivel.getMaxY(), (cz << 4) + 15)) {
 					String de = BuiltInRegistries.BLOCK.getKey(Boceto.en(p.getX(), p.getY(), p.getZ()).getBlock()).getNamespace();
 					if (de.equals("tsa") || de.equals("polydecorations")) {

@@ -118,15 +118,26 @@ def icono(f):
 
 @icono
 def calvomatica():
-    """La máquina de la plaza en pequeño: la cabeza con gafas y barba y la bola de cristal llena de cápsulas."""
-    m = Mini(24, 28, 14)
-    m.caja(-7, 0, -7, 7, 1.6, 7, PIEDRA2)
-    m.caja(-5, 1.6, -5, 5, 10.6, 5, PIEL, ["kkkkkkkkkk", "kbbbkkbbbk", "nnnnnnnnnn", "knannnnank", "kkkkkkkkkk", "kbbbbbbbbk", "bbRRRRRRbb", "bbbssssbbb", "bbbssssbbb"], ["kkkkkkkkkk", "kkkkkkkkkk", "nnnnnnnnnn", "kkkkkkkkkk", "kkkkKKkkkk", "kkkkKKkkkk", "bbbkkkkkkk", "bbbbbkkkkk", "bbbbbkkkkk"])
-    m.caja(-1.6, 1.6, -8, 1.6, 2.4, -5, ROSA)
-    m.caja(-5.5, 10.6, -5.5, 5.5, 12, 5.5, ORO)
-    bola = ["wwggggggggg", "wwwgggggggg", "wgggggggggg", "gggggzggggg", "ggrgggggoog", "grrzzgoorrg", "voozzrrzzvv", "vrrooaazzrr", "zzroovvaaoo"]
-    m.caja(-4.6, 12, -4.6, 4.6, 19.4, 4.6, (206, 216, 226), bola, bola)
-    m.caja(-3.4, 19.4, -3.4, 3.4, 21, 3.4, (226, 234, 242))
+    """La máquina de la plaza en pequeño: el cuerpo azul con la manivela, la boca con una cápsula, la bola de cristal llena y la corona."""
+    m = Mini(26, 28, 12)
+    azul, azul2, vidrio = (52, 108, 184), (36, 78, 142), (206, 224, 238)
+    m.caja(-8, 0, -8, 8, 1.8, 8, BLANCO)
+    m.caja(-7, 1.8, -7, 7, 2.8, 7, ORO)
+    m.caja(-6, 2.8, -6, 6, 6, 6, azul)
+    m.caja(-5.2, 6, -5.2, 5.2, 11.6, 5.2, azul)
+    # Chapa con la manivela y, debajo, la boca.
+    m.caja(-3.8, 6.8, -6.2, 3.8, 11.4, -5.2, CREMA, ["cccccccc", "ccccccoo", "cccooooc", "cooooccc", "oocccccc"])
+    m.caja(-4.2, 2.8, -6.8, 4.2, 6.8, -5.8, ORO, ["oooooooo", "onnrrnno", "onrrrrno", "onwwwwno"])
+    m.caja(-4.2, 2.8, -8.6, 4.2, 3.8, -6.8, ORO)
+    m.caja(-7, 11.6, -7, 7, 13.4, 7, ORO, ["oyoyoyoyoyoy", "OOOOOOOOOOOO"], ["oyoyoyoyoyoy", "OOOOOOOOOOOO"])
+    bola = ["wwggggggggg", "wwwgggggggg", "wgggggggggg", "gggggaggggg", "ggrgggggoog", "grraagoorrg", "voozzrraavv", "vrrooaallrr", "allroovvaao"]
+    m.caja(-6.4, 13.4, -6.4, 6.4, 20.6, 6.4, vidrio, bola, bola)
+    m.caja(-4.8, 20.6, -4.8, 4.8, 21.8, 4.8, vidrio)
+    m.caja(-2.8, 21.8, -2.8, 2.8, 22.6, 2.8, azul2)
+    m.caja(-3.2, 22.6, -3.2, 3.2, 24, 3.2, ORO)
+    for x in (-3.2, -0.7, 1.8):
+        for z in (-3.2, 1.8):
+            m.caja(x, 24, z, x + 1.4, 25.8 if x != -0.7 else 26.4, z + 1.4, ORO)
     return m
 
 
@@ -648,6 +659,16 @@ def tumba():
     for x, c in ((-5.4, ROJO), (4.6, ORO)):
         m.caja(x - 0.3, 2, -4, x + 0.3, 4.4, -3.4, VERDE)
         m.caja(x - 1.2, 4.2, -4.9, x + 1.2, 6.2, -2.7, c)
+    return m
+
+
+@icono
+def poste():
+    """El de la plaza, con su bloque de cielo."""
+    m = Mini(28, 14, 14)
+    m.f.modelo("poste/plaza", np.array((-8.0, 4.0, -8)))
+    m.f.modelo("poste/cielo_centro", np.array((-8.0, 20.0, -8)))
+    m.f.modelo("poste/marco", np.array((-8.0, 20.0, -8)))
     return m
 
 

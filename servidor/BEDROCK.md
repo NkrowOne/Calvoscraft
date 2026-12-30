@@ -52,6 +52,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 - La cocina (Farmer's Delight), las bebidas (Brewery) y el ajedrez (PolyChess) también tienen su forma, su icono y su nombre, y los platos y las bebidas se pueden tomar. Lo que se coloca sobre la tabla de cortar o en la sartén solo se ve en Java. Una bebida que aún hay que envejecer o destilar se llama «Mezcla sin terminar», sin decir cuál es.
 - La tumba es la misma lápida que en Java, con corona, velas, flores y el texto flotando encima. Cuando deja de estar protegida y la puede abrir cualquiera, sale agrietada y con las velas apagadas. También se ven la cabeza del jugador y los objetos que la acompañan (`TumbaBedrock.java`).
 - Los carteles de la ciudad son los mismos que en Java: flechas, pilares y planos.
+- Los postes de viaje se ven con su cubo de cielo en movimiento y se tocan igual que en Java; el menú «Viajar» sale como una lista.
 - La noria es la misma que en Java: gira a la vez, enciende sus luces de noche y se puede subir a ella.
 - Las cabezas de criaturas se ven con su dibujo, también en el inventario. Las mazmorras están hechas con bloques normales: se ven igual que en Java.
 - Ivy y los vecinos son los mismos que en Java, con sus gorros, gestos y nombre. Lo que dicen sale también sobre la barra de objetos.
