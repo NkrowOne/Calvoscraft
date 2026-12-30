@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja «Mi baúl»: el normal, de seis filas, y el ampliado, de cuatro con sus páginas debajo. Aquí las casillas guardan objetos de verdad."""
+"""Dibuja «Mi baúl», de una a cuatro filas según lo ampliado que esté, con sus botones debajo. Aquí las casillas guardan objetos de verdad."""
 import json
 
 from puesto import tenir
@@ -9,9 +9,9 @@ from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, BRONCE, CLARO, E,
 
 #: El color del baúl, como el de la parcela (ver tenir en puesto.py).
 MORADO = (268, 0.85)
-#: Dónde empieza y cuánto mide cada botón del ampliado.
+#: Dónde empieza y cuánto mide cada botón, si va por páginas. El hueco de la que falta es para «Ampliar».
 PAGINAS = ((5, 37), (43.5, 35), (80, 35))
-GUARDAR = (117, 54)
+AMPLIAR, GUARDAR = (5, 110), (117, 54)
 
 
 def fondo(filas, casillas):
@@ -39,20 +39,41 @@ def fondo(filas, casillas):
     return l.lista()
 
 
-def botones(elegida):
-    l = Lienzo(4, 90, 168, 18)
-    for p, (x, w) in enumerate(PAGINAS):
-        if p == elegida:
-            l.caja(x, 92.4, w, 13.4, 5, BRONCE)
-            l.caja(x, 91.4, w, 13.4, 5, tono(CLARO, ORO2, 88, 106))
+def cerrada(f):
+    """Una fila de la que solo se puede sacar: no es suya."""
+    l = Lienzo(4, 16 + 18 * f, 168, 20)
+    for c in range(9):
+        l.caja(8 + c * 18 - 0.6, 18 + 18 * f - 0.6, 17.2, 17.2, 3, (74, 88, 122))
+        l.caja(8 + c * 18, 18 + 18 * f, 16, 16, 2.4, (40, 50, 78))
+    return tenir(l.lista(), *MORADO)
+
+
+def botones(filas, paginas, elegida=0):
+    y = 18 * filas
+    l = Lienzo(4, 18 + y, 168, 18)
+    y += 19.4
+
+    def dorado(x, w, t):
+        l.caja(x, y + 1, w, 13.4, 5, BRONCE)
+        l.caja(x, y, w, 13.4, 5, tono(CLARO, ORO2, y - 3, y + 15))
+        l.texto(t, x + w / 2, y + 9, 6.6, TINTA, "ms")
+
+    def otro(x, w, t):
+        l.caja(x, y, w, 13.4, 5, (92, 132, 200))
+        l.caja(x + 0.7, y + 0.7, w - 1.4, 12, 4.4, tono((44, 74, 132), (30, 52, 98), y, y + 14))
+        l.texto(t, x + w / 2, y + 9, 6.6, (205, 219, 244), "ms")
+
+    if paginas == 1:
+        dorado(*AMPLIAR, "Ampliar el baúl")
+    for p, (x, w) in enumerate(PAGINAS if paginas > 1 else ()):
+        if p >= paginas:
+            otro(x, w, "Ampliar")
         else:
-            l.caja(x, 91.4, w, 13.4, 5, (92, 132, 200))
-            l.caja(x + 0.7, 92.1, w - 1.4, 12, 4.4, tono((44, 74, 132), (30, 52, 98), 91, 105))
-        l.texto(f"Página {p + 1}", x + w / 2, 100.4, 6.6, TINTA if p == elegida else (205, 219, 244), "ms")
+            (dorado if p == elegida else otro)(x, w, f"Página {p + 1}")
     x, w = GUARDAR
-    l.caja(x, 92.4, w, 13.4, 5, (36, 104, 60))
-    l.caja(x, 91.4, w, 13.4, 5, tono((132, 222, 158), (74, 172, 104), 91, 105))
-    l.texto("Guardar todo", x + w / 2, 100.4, 6.6, (10, 44, 24), "ms")
+    l.caja(x, y + 1, w, 13.4, 5, (36, 104, 60))
+    l.caja(x, y, w, 13.4, 5, tono((132, 222, 158), (74, 172, 104), y, y + 14))
+    l.texto("Guardar todo", x + w / 2, y + 9, 6.6, (10, 44, 24), "ms")
     return tenir(l.lista(), *MORADO)
 
 
@@ -61,10 +82,16 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE300, 0xE3FF))
     prov = [{"type": "space", "advances": ESPACIOS}]
+
+    def pie(filas, *que):
+        return piezas(botones(filas, *que), 4, 18 + 18 * filas, letras, prov, "baul_pie" + "_".join(map(str, (filas, *que))))
+
     trozos = {
-        "normal": piezas(fondo(6, 6), X0, Y0, letras, prov, "baul_normal"),
-        "ampliado": piezas(fondo(5, 4), X0, Y0, letras, prov, "baul_ampliado"),
-        "paginas": [piezas(botones(p), 4, 90, letras, prov, f"baul_pagina{p}") for p in range(3)],
+        "fondos": [piezas(fondo(n + 1, n), X0, Y0, letras, prov, f"baul_fondo{n}") for n in range(1, 5)],
+        "cerradas": [piezas(cerrada(f), 4, 16 + 18 * f, letras, prov, f"baul_cerrada{f}") for f in range(4)],
+        "una": [pie(n, 1) for n in range(1, 4)],
+        "dos": [pie(3, 2, p) for p in range(2)],
+        "tres": [pie(4, 3, p) for p in range(3)],
     }
     (RES / "font/baul.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = dict([escritura("baul_frase", 6.4, 11.4)])

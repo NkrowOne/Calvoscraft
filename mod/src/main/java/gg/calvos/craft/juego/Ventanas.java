@@ -486,28 +486,36 @@ public final class Ventanas {
 	/** Las que tiene, y la siguiente que puede conseguir. */
 	static void parcelas(ServerPlayer j) {
 		Plano.Tamano falta = Parcelas.siguiente(j.getUUID());
-		List<ActionButton> botones = new ArrayList<>();
-		for (Plano.Parcela p : Parcelas.de(j.getUUID())) {
-			botones.add(boton("grass_block", "&aIr a la " + p.tamano().nombre + " &7· " + p.lado() + "×" + p.lado(), "&7Parcela " + p.id(), 230, orden("/parcela visitar " + p.id())));
-		}
-		String nota = "&fYa tienes las tres parcelas.";
+		List<ActionButton> botones = new ArrayList<>(), otras = new ArrayList<>();
+		List<ActionButton> mias = Parcelas.de(j.getUUID()).stream()
+			.map(p -> boton("grass_block", "&aIr a la " + p.tamano().nombre, "&7Parcela " + p.id() + ", de " + p.lado() + "×" + p.lado(), 230, orden("/parcela visitar " + p.id()))).toList();
+		List<DialogBody> cuerpo = new ArrayList<>();
 		if (falta != null) {
-			int resta = falta.precio - Parcelas.cuenta(j.getUUID()).monedas;
-			String precio = falta.precio == 0 ? "gratis" : Texto.numero(falta.precio) + " monedas";
-			nota = resta > 0
-				? "&fSiguiente: &e" + falta.nombre + " de " + medida(falta) + "&f, " + precio + ". Te faltan &e" + Texto.numero(resta) + "&f."
-				: "&fPuedes reclamar una &a" + falta.nombre + "&f de " + medida(falta) + ": " + precio + ".";
-			if (resta <= 0) {
-				botones.addFirst(principal(boton("oak_sign", "&e&lElegir mi parcela " + falta.nombre, "&7Quedan " + Parcelas.libres(falta) + " libres", 230, orden("/parcela libres"))));
+			int tengo = Parcelas.cuenta(j.getUUID()).monedas;
+			cuerpo.add(cifras(
+				new Cifra(mias.isEmpty() ? "Tu primera parcela" : "Tu siguiente parcela", Administracion.mayuscula(falta.nombre)), new Cifra("Tamaño", medida(falta)), new Cifra("Precio", falta.precio == 0 ? "Gratis" : Texto.numero(falta.precio))
+			));
+			if (tengo < falta.precio) {
+				cuerpo.add(barra(tengo, falta.precio, "&fTienes &e" + Texto.numero(tengo) + "&f. Te faltan &e" + Texto.numero(falta.precio - tengo) + " monedas&f."));
+			} else {
+				botones.add(principal(boton("oak_sign", "&e&lElegir mi parcela " + falta.nombre, "&7Quedan " + Parcelas.libres(falta) + " libres", 230, orden("/parcela libres"))));
 			}
+		} else {
+			cuerpo.add(texto("&fYa tienes las tres parcelas."));
 		}
-		if (!Parcelas.de(j.getUUID()).isEmpty()) {
-			botones.add(boton("player_head", "&bAmigos", "&7Quién puede construir contigo", 230, propia(AMIGO)));
+		if (!mias.isEmpty()) {
+			otras.add(boton("player_head", "&bAmigos", "&7Quién puede construir contigo", 230, propia(AMIGO)));
 		}
-		botones.add(boton("nether_star", "&6Concurso de construcción", "&7Tema de esta semana: " + Concurso.tema(), 230, orden("/concurso")));
+		otras.add(boton("nether_star", "&6Concurso", "&7Tema de esta semana: " + Concurso.tema(), 230, orden("/concurso")));
 		int hay = Inmobiliaria.enVenta(null).size();
-		botones.add(boton("oak_hanging_sign", "&6Inmobiliaria" + (hay == 0 ? "" : " &7· " + hay + " en venta"), "&7Te indica el camino hasta Amparo, en la plaza", 230, orden("/inmobiliaria")));
-		abrir(j, "&lMis parcelas", true, DialogAction.CLOSE, List.of(saldo(j), texto(nota)), List.of(), botones, boton("Cerrar", null, 100, null), 1);
+		otras.add(boton("oak_hanging_sign", "&6Inmobiliaria", "&7" + (hay == 0 ? "" : hay + " en venta. ") + "Te indica el camino hasta Amparo, en la plaza", 230, orden("/inmobiliaria")));
+		if (mias.isEmpty()) {
+			botones.addAll(otras);
+		} else {
+			botones.addAll(grupo("Tus parcelas", mias));
+			botones.addAll(grupo("Más opciones", otras));
+		}
+		abrir(j, "&lMis parcelas", true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), 1);
 	}
 
 	/** Unas cuantas del tamaño que toca, de la más céntrica a la más apartada, para ir a verlas antes de decidir. */

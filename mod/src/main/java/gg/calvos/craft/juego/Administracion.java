@@ -524,6 +524,11 @@ final class Administracion {
 		return l;
 	}
 
+	@SafeVarargs
+	private static List<ActionButton> varios(List<ActionButton>... l) {
+		return Arrays.stream(l).flatMap(List::stream).toList();
+	}
+
 	private static Cifra libres(Plano.Tamano t) {
 		return new Cifra(switch (t) {
 			case PEQUENA -> "Pequeñas libres";
@@ -740,14 +745,20 @@ final class Administracion {
 	private static void destrozos(ServerPlayer j, String aviso) {
 		ventana(
 			j, "Destrozos", con(aviso, "&fActúa a 20 bloques a tu alrededor. Ve antes al lugar del destrozo."), List.of(campo("nombre", "Nombre del jugador")),
-			List.of(
-				principal(boton("written_book", "Ver sus cambios", "&7Las últimas 24 horas, en el chat", ANCHO, orden("admin destrozos buscar =$(nombre)"))),
-				boton("spyglass", "Inspeccionar bloques", "&7Haz clic en uno: verás quién lo cambió", ANCHO, orden("/ledger inspect on")),
-				boton("clock", "Vista previa: 1 hora", "&7Cómo quedaría sin sus cambios", ANCHO, orden("admin destrozos hora =$(nombre)")),
-				boton("clock", "Vista previa: 24 horas", "&7Cómo quedaría sin sus cambios", ANCHO, orden("admin destrozos dia =$(nombre)")),
-				boton("lime_dye", "Aplicar la vista previa", "&7Deshace los cambios de verdad", ANCHO, orden("/ledger preview apply")),
-				boton("gray_dye", "Descartar la vista previa", "&7Lo deja todo como estaba", ANCHO, orden("/ledger preview cancel")),
-				boton("structure_void", "Dejar de inspeccionar", "&7Los clics vuelven a ser normales", ANCHO, orden("/ledger inspect off"))
+			varios(
+				List.of(principal(boton("written_book", "Ver sus cambios", "&7Las últimas 24 horas, en el chat", ANCHO, orden("admin destrozos buscar =$(nombre)")))),
+				Ventanas.grupo("Quién ha sido", List.of(
+					boton("spyglass", "Inspeccionar bloques", "&7Haz clic en uno: verás quién lo cambió", ANCHO, orden("/ledger inspect on")),
+					boton("structure_void", "Dejar de inspeccionar", "&7Los clics vuelven a ser normales", ANCHO, orden("/ledger inspect off"))
+				)),
+				Ventanas.grupo("Cómo quedaría", List.of(
+					boton("clock", "Sin su última hora", "&7Vista previa, sin sus cambios de la última hora", ANCHO, orden("admin destrozos hora =$(nombre)")),
+					boton("clock", "Sin su último día", "&7Vista previa, sin sus cambios de las últimas 24 horas", ANCHO, orden("admin destrozos dia =$(nombre)"))
+				)),
+				Ventanas.grupo("Después de verlo", List.of(
+					boton("lime_dye", "Aplicar", "&7Deshace los cambios de verdad", ANCHO, orden("/ledger preview apply")),
+					boton("gray_dye", "Descartar", "&7Lo deja todo como estaba", ANCHO, orden("/ledger preview cancel"))
+				))
 			), "/admin", 2
 		);
 	}
@@ -755,46 +766,49 @@ final class Administracion {
 	private static void servidor(ServerPlayer j, String aviso) {
 		List<ActionButton> botones = new ArrayList<>();
 		botones.add(principal(boton("bell", "Anunciar", "&7Lo ven todos los jugadores", ANCHO, orden("admin anunciar =$(mensaje)"))));
-		botones.add(boton("comparator", "Estado", "&7Rendimiento, memoria y copias", ANCHO, orden("/admin estado")));
-		botones.add(boton("clock", "Hora y tiempo", "&7Día, noche, lluvia o despejado", ANCHO, orden("/admin tiempo")));
+		List<ActionButton> mirar = new ArrayList<>(List.of(boton("comparator", "Estado", "&7Rendimiento, memoria y copias", ANCHO, orden("/admin estado"))));
 		if (MUSICA) {
-			botones.add(boton("music_disc_cat", "Canciones", "&7Las que suben los jugadores", ANCHO, orden("/admin musica")));
+			mirar.add(boton("music_disc_cat", "Canciones", "&7Las que suben los jugadores", ANCHO, orden("/admin musica")));
 		}
-		botones.add(
-			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada hora", ANCHO, orden("/juegos activar"))
-				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no convoca más", ANCHO, orden("/juegos desactivar"))
-		);
 		if (Administradores.principal(j)) {
-			botones.add(boton("chest", "Guardar el mundo", "&7No es una copia de seguridad", ANCHO, orden("/save-all flush")));
+			mirar.add(boton("chest", "Guardar el mundo", "&7No es una copia de seguridad", ANCHO, orden("/save-all flush")));
 		}
-		botones.add(
+		botones.addAll(Ventanas.grupo("Mantenimiento", mirar));
+		botones.addAll(Ventanas.grupo("Para todos", List.of(
+			boton("clock", "Hora y tiempo", "&7Día, noche, lluvia o despejado", ANCHO, orden("/admin tiempo")),
+			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada hora", ANCHO, orden("/juegos activar"))
+				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no convoca más", ANCHO, orden("/juegos desactivar")),
 			Administradores.cerrado() ? boton("oak_door", "Abrir el servidor", "&7Todos pueden volver a entrar", ANCHO, orden("/admin entrada abrir"))
 				: boton("iron_door", "&cCerrar el servidor", "&7Solo entran administradores", ANCHO, orden("/admin entrada cerrar"))
-		);
-		ventana(j, "Servidor", con(aviso, "&fEstas opciones afectan a todos los jugadores."), List.of(campo("mensaje", "Mensaje para todos", 200)), botones, "/admin", 2);
+		)));
+		ventana(j, "Servidor", aviso == null ? List.of() : cuerpo(aviso), List.of(campo("mensaje", "Mensaje para todos", 200)), botones, "/admin", 2);
 	}
 
 	private static void modo(ServerPlayer j) {
 		boolean obra = Obra.activa(j), creativo = j.isCreative() && !obra, construye = Construir.activo(j);
 		List<ActionButton> botones = new ArrayList<>();
-		botones.add(construye ? boton("shield", "Dejar de construir", "&7Vuelve a proteger la ciudad", ANCHO, orden("/construir"))
-			: boton("bricks", "Construir libremente", "&7En cualquier lugar, también en la ciudad", ANCHO, orden("/construir")));
+		List<ActionButton> modos = new ArrayList<>();
 		// Los dos modos en los que no está; el creativo de parcela no cuenta, porque acaba al salir de ella.
 		if (!creativo) {
-			botones.add(boton("grass_block", "Modo creativo", "&7En todo el servidor", ANCHO, orden("/gamemode creative")));
+			modos.add(boton("grass_block", "Creativo", "&7En todo el servidor", ANCHO, orden("/gamemode creative")));
 		}
 		if (!j.isSpectator()) {
-			botones.add(boton("ender_eye", "Modo espectador", "&7Vuela y atraviesa paredes", ANCHO, orden("/gamemode spectator")));
+			modos.add(boton("ender_eye", "Espectador", "&7Vuela y atraviesa paredes", ANCHO, orden("/gamemode spectator")));
 		}
 		if (creativo || j.isSpectator()) {
-			botones.add(boton("iron_sword", "Modo supervivencia", "&7El modo normal", ANCHO, orden("/gamemode survival")));
+			modos.add(boton("iron_sword", "Supervivencia", "&7El modo normal", ANCHO, orden("/gamemode survival")));
 		}
-		botones.add(boton("glass", "Hacerme invisible", "&7Los demás dejan de verte", ANCHO, orden("/vanish on")));
-		botones.add(deJugador(j.getGameProfile().name(), "Hacerme visible", "&7Los demás vuelven a verte", ANCHO, orden("/vanish off")));
+		botones.add(construye ? boton("shield", "Dejar de construir", "&7Vuelve a proteger la ciudad", ANCHO, orden("/construir"))
+			: boton("bricks", "Construir libremente", "&7En cualquier lugar, también en la ciudad", ANCHO, orden("/construir")));
+		botones.addAll(Ventanas.grupo("Cambiar de modo", modos));
+		botones.addAll(Ventanas.grupo("Los demás", List.of(
+			boton("glass", "Dejan de verte", "&7Te haces invisible", ANCHO, orden("/vanish on")),
+			deJugador(j.getGameProfile().name(), "Vuelven a verte", "&7Te haces visible", ANCHO, orden("/vanish off"))
+		)));
 		ventana(
 			j, "Mi modo", cuerpo(null, cifras(
 				new Cifra("Modo de juego", j.isSpectator() ? "Espectador" : creativo ? "Creativo" : obra ? "Creativo de parcela" : "Supervivencia"), new Cifra("Construir libremente", construye ? "Activado" : "Desactivado")
-			), texto("&fEstas opciones solo te afectan a ti y se aplican al momento.")), List.of(), botones, "/admin", 2
+			)), List.of(), botones, "/admin", 2
 		);
 	}
 

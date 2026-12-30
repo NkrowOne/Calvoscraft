@@ -88,7 +88,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_baul_00.png",
+   "file": "calvoscraft:font/monedas_obra_00.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -97,7 +97,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_baul_01.png",
+   "file": "calvoscraft:font/monedas_obra_01.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -106,7 +106,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_baul_02.png",
+   "file": "calvoscraft:font/monedas_obra_02.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -115,7 +115,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_baul_10.png",
+   "file": "calvoscraft:font/monedas_obra_10.png",
    "height": 8,
    "ascent": -85,
    "chars": [
@@ -124,7 +124,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_baul_11.png",
+   "file": "calvoscraft:font/monedas_obra_11.png",
    "height": 8,
    "ascent": -85,
    "chars": [
@@ -133,7 +133,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_baul_12.png",
+   "file": "calvoscraft:font/monedas_obra_12.png",
    "height": 8,
    "ascent": -85,
    "chars": [
@@ -142,65 +142,11 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_00.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue60d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_01.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue60e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_02.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue60f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_10.png",
-   "height": 8,
-   "ascent": -85,
-   "chars": [
-    "\ue610"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_11.png",
-   "height": 8,
-   "ascent": -85,
-   "chars": [
-    "\ue611"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_12.png",
-   "height": 8,
-   "ascent": -85,
-   "chars": [
-    "\ue612"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "calvoscraft:font/monedas_fase.png",
    "height": 49,
    "ascent": -24,
    "chars": [
-    "\ue613\ue614\ue615"
+    "\ue60d\ue60e\ue60f"
    ]
   },
   {
@@ -209,7 +155,7 @@
    "height": 49,
    "ascent": -24,
    "chars": [
-    "\ue616\ue617\ue618"
+    "\ue610\ue611\ue612"
    ]
   },
   {
@@ -218,7 +164,7 @@
    "height": 49,
    "ascent": -24,
    "chars": [
-    "\ue619\ue61a\ue61b"
+    "\ue613\ue614\ue615"
    ]
   },
   {
@@ -227,7 +173,7 @@
    "height": 49,
    "ascent": -24,
    "chars": [
-    "\ue61c\ue61d\ue61e"
+    "\ue616\ue617\ue618"
    ]
   },
   {
@@ -236,7 +182,7 @@
    "height": 49,
    "ascent": -24,
    "chars": [
-    "\ue61f\ue620\ue621"
+    "\ue619\ue61a\ue61b"
    ]
   },
   {
@@ -245,7 +191,7 @@
    "height": 10,
    "ascent": -43,
    "chars": [
-    "\ue622\ue623"
+    "\ue61c\ue61d"
    ]
   },
   {
@@ -254,7 +200,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue624\ue625\ue626\ue627\ue628\ue629\ue62a\ue62b\ue62c\ue62d\ue62e\ue62f\ue630\ue631\ue632\ue633\ue634\ue635\ue636\ue637\ue638"
+    "\ue61e\ue61f\ue620\ue621\ue622\ue623\ue624\ue625\ue626\ue627\ue628\ue629\ue62a\ue62b\ue62c\ue62d\ue62e\ue62f\ue630\ue631\ue632"
    ]
   },
   {
@@ -263,7 +209,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue639\ue63a\ue63b\ue63c\ue63d\ue63e\ue63f\ue640\ue641\ue642\ue643\ue644\ue645\ue646\ue647\ue648\ue649\ue64a\ue64b\ue64c\ue64d"
+    "\ue633\ue634\ue635\ue636\ue637\ue638\ue639\ue63a\ue63b\ue63c\ue63d\ue63e\ue63f\ue640\ue641\ue642\ue643\ue644\ue645\ue646\ue647"
    ]
   },
   {
@@ -272,7 +218,7 @@
    "height": 6,
    "ascent": -42,
    "chars": [
-    "\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c\ue65d\ue65e\ue65f\ue660\ue661\ue662"
+    "\ue648\ue649\ue64a\ue64b\ue64c\ue64d\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c"
    ]
   },
   {
@@ -281,7 +227,7 @@
    "height": 16,
    "ascent": -77,
    "chars": [
-    "\ue663\ue664"
+    "\ue65d\ue65e"
    ]
   }
  ]

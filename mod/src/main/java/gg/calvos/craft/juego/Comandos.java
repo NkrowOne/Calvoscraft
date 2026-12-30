@@ -206,6 +206,10 @@ public final class Comandos {
 			literal("baul") // Con tilde también vale: ver Ordenes.corregir.
 				.executes(c -> desdeCasa(c, (j, x) -> Baul.abrir(j)))
 				.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
+				.then(
+					literal("ampliar").executes(c -> con(c, (j, x) -> Baul.ampliacion(j)))
+						.then(argument("huecos", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Baul.ampliar(j, IntegerArgumentType.getInteger(x, "huecos")))))
+				)
 		);
 		d.register(
 			literal("amigos")

@@ -111,8 +111,9 @@ public final class Parcelas {
 		public int guia;
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
-		/** Si ha ampliado el baúl (ver Baul). */
+		/** Si tiene el baúl entero, y cuántas veces lo ha ampliado (ver Baul). */
 		public boolean baul;
+		public int baulPasos;
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;

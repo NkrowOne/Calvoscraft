@@ -22,11 +22,10 @@ import net.minecraft.world.item.Items;
  */
 final class MenuMonedas extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_monedas.json", "monedas_menu"), COMUN = MenuMisiones.LAMINA;
-	private static final int BAUL = 2500;
 	private static final int[] APORTES = {50, 200, 1000};
 
 	private enum Pantalla {
-		INICIO("Mis monedas"), BAUL("Baúl ampliado"), COLECCION("Mi colección"), OBRA("Estatua"), BUSCA("Se busca");
+		INICIO("Mis monedas"), BAUL("Baúl"), COLECCION("Mi colección"), OBRA("Estatua"), BUSCA("Se busca");
 
 		final String nombre;
 
@@ -69,7 +68,6 @@ final class MenuMonedas extends Compras {
 	protected String saludo() {
 		return switch (this.pantalla) {
 			case INICIO -> "Elige en qué quieres gastarlas.";
-			case BAUL -> Parcelas.cuenta(this.id).baul ? "Ya lo tienes ampliado. Ábrelo con /baul." : "El doble de espacio para tus objetos.";
 			case OBRA -> this.obra.terminada() ? "La ciudad ha completado la obra." : this.obra.empezada() ? "Una estatua que levantamos entre todos." : "La próxima estatua de la ciudad.";
 			default -> "";
 		};
@@ -91,6 +89,10 @@ final class MenuMonedas extends Compras {
 			this.irse(MenuColeccion::abrir);
 			return;
 		}
+		if (p == Pantalla.BAUL) {
+			this.irse(Baul::ampliacion);
+			return;
+		}
 		if (p == Pantalla.BUSCA) {
 			this.irse(MenuSeBusca::abrir);
 			return;
@@ -102,19 +104,6 @@ final class MenuMonedas extends Compras {
 
 	private Orden orden() {
 		return switch (this.pantalla) {
-			case BAUL -> Parcelas.cuenta(this.id).baul
-				? new Orden("aceptar", "Abrir el baúl", Items.CHEST, () -> this.irse(j -> {
-					if (Viajes.enCasa(j)) {
-						Baul.abrir(j);
-					}
-				}))
-				: this.compra("Ampliar por " + BAUL, BAUL, "¿Ampliar tu baúl por " + BAUL + " monedas?", () -> {
-					if (Parcelas.pagar(this.id, BAUL, "Ampliación del baúl")) {
-						Parcelas.cambiar(this.id, c -> c.baul = true);
-						this.sonar(true);
-					}
-					this.contestar("Tu baúl ya tiene 108 huecos.");
-				});
 			case OBRA -> {
 				Monumento m = this.obra;
 				if (m.terminada()) {
@@ -140,9 +129,8 @@ final class MenuMonedas extends Compras {
 
 	/** Lo que se lee a la derecha de cada línea del principio. */
 	private String estado(Pantalla p) {
-		Parcelas.Cuenta c = Parcelas.cuenta(this.id);
 		return switch (p) {
-			case BAUL -> c.baul ? "Ampliado" : BAUL + " monedas";
+			case BAUL -> Baul.estado(this.id);
 			case COLECCION -> "Títulos y entradas";
 			case BUSCA -> {
 				int n = SeBusca.buscados().size();
@@ -184,20 +172,16 @@ final class MenuMonedas extends Compras {
 			// El nombre de la obra no deja sitio para el saldo, que va en su icono.
 			return Texto.de("&0&l" + this.nombre() + (this.pantalla == Pantalla.OBRA ? "" : " &8· &0" + Texto.numero(this.saldo()) + " monedas"));
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, this.pantalla == Pantalla.BAUL ? "baul" : this.pantalla == Pantalla.OBRA ? "estatuas" : "monedas", this.nombre(), frase);
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, this.pantalla == Pantalla.OBRA ? "estatuas" : "monedas", this.nombre(), frase);
 		if (this.pantalla == Pantalla.INICIO) {
 			t.append(LAMINA.pieza(arte("inicio")));
 			for (int i = 0; i < 4; i++) {
 				String estado = this.estado(Pantalla.values()[i + 1]);
-				t.append(LAMINA.escribir("moneda_fila" + i, 6.4, 158 - LAMINA.ancho(estado, 6.4), estado, i == 0 && !Parcelas.cuenta(this.id).baul ? ORO : SUAVE));
+				t.append(LAMINA.escribir("moneda_fila" + i, 6.4, 158 - LAMINA.ancho(estado, 6.4), estado, i == 0 && !Baul.completo(this.id) ? ORO : SUAVE));
 			}
 			return t;
 		}
-		if (this.pantalla == Pantalla.BAUL) {
-			t.append(LAMINA.pieza(arte("baul")));
-		} else {
-			this.dibujarObra(t);
-		}
+		this.dibujarObra(t);
 		return t.append(volver()).append(this.dibujar(this.orden()));
 	}
 
@@ -242,19 +226,14 @@ final class MenuMonedas extends Compras {
 		switch (this.pantalla) {
 			case INICIO -> {
 				Item[] iconos = {Items.CHEST, Items.NAME_TAG, Items.GOLD_BLOCK, Items.WRITABLE_BOOK};
-				String[] que = {"Dobla el espacio de tu baúl", "Un título junto a tu nombre y otra entrada para tus parcelas", "Aporta monedas a la obra de la ciudad", "Ofrece o cobra una recompensa por ganar a alguien"};
+				String[] que = {"Amplíalo para guardar más objetos", "Un título junto a tu nombre y otra entrada para tus parcelas", "Aporta monedas a la obra de la ciudad", "Ofrece o cobra una recompensa por ganar a alguien"};
 				for (int i = 0; i < 4; i++) {
 					Pantalla p = Pantalla.values()[i + 1];
-					var icono = icono(iconos[i], "&e" + p.nombre, "&7" + que[i], (p == Pantalla.BAUL && !Parcelas.cuenta(this.id).baul ? "&fPrecio: &e" : p == Pantalla.COLECCION ? "&e" : "&fAhora: &e") + this.estado(p));
+					var icono = icono(iconos[i], "&e" + p.nombre, "&7" + que[i], (p == Pantalla.BAUL && !Baul.completo(this.id) ? "&fAmpliarlo: &e" : p == Pantalla.COLECCION ? "&e" : "&fAhora: &e") + this.estado(p));
 					this.linea(i, this.tactil ? Formularios.dibujo(icono, new String[] {"", "neon", "calva/miniatura", ""}[i]) : icono, x -> this.ir(p));
 				}
 				this.boton(45, 9, 1, icono(Items.BOOK, "&aCómo conseguir monedas"), x -> this.irse(Ventanas::ganar), 5, 109.4, 166, 14.6);
 				return;
-			}
-			case BAUL -> {
-				if (!this.dibujado) {
-					this.getContainer().setItem(22, icono(Items.CHEST, "&e108 huecos en tres páginas", "&7El baúl normal tiene 54"));
-				}
 			}
 			case OBRA -> {
 				Monumento m = this.obra;

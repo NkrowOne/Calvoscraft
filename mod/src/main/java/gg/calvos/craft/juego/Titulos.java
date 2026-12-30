@@ -43,6 +43,7 @@ final class Titulos {
 			case "Clasificación", MenuJuegos.CLASIFICACION -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
+			case Baul.AMPLIAR -> "baul";
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
 			case "Poner a la venta", "Cambiar el precio" -> "venta";
 			case "Cómo conseguir monedas", "Monedas" -> "monedas";

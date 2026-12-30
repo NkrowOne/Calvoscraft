@@ -73,29 +73,6 @@ def volver():
     return l.lista()
 
 
-def rejilla(l, x, y, filas, color, t=5.4):
-    for f in range(filas):
-        for c in range(9):
-            l.caja(x + c * t, y + f * t, t - 0.8, t - 0.8, 1, color)
-
-
-def baul():
-    """El de ahora y el ampliado, casilla por casilla."""
-    l = Lienzo(4, 34, 168, 72)
-    panel(l, 5, 34.5, 166, 69.5)
-    rejilla(l, 13, 53.2, 6, (70, 90, 134))
-    l.trazo([(68.4, 69), (76.6, 69)], 1.6, SUAVE)
-    l.trazo([(73.8, 66), (77, 69), (73.8, 72)], 1.6, SUAVE)
-    for k in range(3):
-        rejilla(l, 86 + k * 27.4, 58.4, 4, ORO if k else (70, 90, 134), 2.95)
-        l.texto(f"Página {k + 1}", 86 + k * 27.4 + 12.9, 75.6, 5, SUAVE, "ms")
-    l.texto("Ahora", 13, 47.4, 6.6, SUAVE)
-    l.texto("Ampliado", 86, 47.4, 6.6, BLANCO)
-    l.texto("54 huecos", 13, 94.8, 7, BLANCO)
-    l.texto("108 huecos", 86, 94.8, 7, ORO)
-    return l.lista()
-
-
 def obra():
     l = Lienzo(4, 34, 168, 72)
     panel(l, 5, 34.5, 166, 53.5)
@@ -193,7 +170,7 @@ def main():
     def pieza(im, x, y, nombre):
         return piezas(im, x, y, letras, prov, f"monedas_{nombre}")
 
-    trozos = {"inicio": pieza(inicio(), 4, 34, "inicio"), "volver": pieza(volver(), 4, 107, "volver"), "baul": pieza(baul(), 4, 34, "baul"), "obra": pieza(obra(), 4, 34, "obra")}
+    trozos = {"inicio": pieza(inicio(), 4, 34, "inicio"), "volver": pieza(volver(), 4, 107, "volver"), "obra": pieza(obra(), 4, 34, "obra")}
     # Las tres primeras son iguales en todas.
     h = Hoja("fase", [fase(n, None) for n in range(3)], 37, letras, prov, "monedas")
     trozos["fases"] = {clave: [h.en(n, 8) for n in range(3)] for clave in OBRAS}
