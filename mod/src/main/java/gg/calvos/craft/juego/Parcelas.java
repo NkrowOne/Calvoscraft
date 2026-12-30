@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mojang.authlib.GameProfile;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Obras;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -303,6 +305,11 @@ public final class Parcelas {
 
 	public static String nombre(UUID id) {
 		return datos.nombres.getOrDefault(id, "desconocido");
+	}
+
+	/** El de quien haya entrado alguna vez en el servidor. */
+	static Optional<GameProfile> perfil(UUID id) {
+		return Optional.ofNullable(id).map(datos.nombres::get).map(n -> new GameProfile(id, n));
 	}
 
 	/** Los de Bedrock llevan un punto delante, así que vale con o sin él. */

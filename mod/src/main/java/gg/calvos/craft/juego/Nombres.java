@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -14,6 +15,9 @@ import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.CalvosCraft;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BiPredicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -51,6 +55,21 @@ public final class Nombres {
 			}
 		}
 		return orden;
+	}
+
+	/** Lo rellena Solstice al arrancar: si el primero ha ignorado al segundo. */
+	public static BiPredicate<ServerPlayer, ServerPlayer> ignorados = (quien, autor) -> false;
+
+	public static boolean ignora(ServerPlayer quien, ServerPlayer autor) {
+		return autor != null && ignorados.test(quien, autor);
+	}
+
+	public static Optional<GameProfile> perfil(String nombre) {
+		return perfil(Parcelas.buscar(nombre));
+	}
+
+	public static Optional<GameProfile> perfil(UUID id) {
+		return Parcelas.perfil(id);
 	}
 
 	public static void registrar(CommandDispatcher<CommandSourceStack> d) {

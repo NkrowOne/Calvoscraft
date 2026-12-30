@@ -99,7 +99,7 @@ public final class IvyChat {
 		String nombre = autor.getGameProfile().name();
 		Component pregunta = Chat.jugador(autor, Component.literal(limpio));
 		for (ServerPlayer p : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(p)) {
+			if (Sesion.iniciada(p) && !Nombres.ignora(p, autor)) {
 				p.sendSystemMessage(pregunta);
 			}
 		}
