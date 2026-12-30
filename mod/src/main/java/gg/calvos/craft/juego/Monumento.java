@@ -32,7 +32,15 @@ public enum Monumento implements StringRepresentable {
 	KRAKEN("kraken", "kraken", false, "en el Barrio Este", Items.TRIDENT, "red_concrete", new Capricho("lobo", "Lobo de mar", 0, 0xFF8A80),
 		new Pieza("Parche", "Parche del kraken", "parche", "el parche", "Un parche de pirata, con su pendiente. Es decorativo: no protege.", Items.INK_SAC),
 		new Pieza("Tricornio", "Tricornio del kraken", "tricornio", "el tricornio", "El sombrero de un capitán pirata. Es decorativo: no protege.", Items.LEATHER_HELMET),
-		new Pieza("Pulpo", "Pulpo de oro del kraken", "pulpo", "", "Un pulpo de oro para los cinco que más aporten a la obra.", Items.GOLDEN_HELMET));
+		new Pieza("Pulpo", "Pulpo de oro del kraken", "pulpo", "", "Un pulpo de oro para los cinco que más aporten a la obra.", Items.GOLDEN_HELMET)),
+	DRAGON("dragon", "dragón", false, "en el Barrio Oeste", Items.DIAMOND_SWORD, "dark_prismarine", new Capricho("domadragones", "Domadragones", 0, 0x62E0AE),
+		new Pieza("Cuernos", "Cuernos del dragón", "cuernos", "los cuernos", "Una diadema de escamas con los cuernos del dragón. Es decorativa: no protege.", Items.GOAT_HORN),
+		new Pieza("Casco", "Casco del dragón", "casco", "el casco", "La cabeza del dragón, con los colmillos sobre la frente. Es decorativo: no protege.", Items.DRAGON_HEAD),
+		new Pieza("Cría", "Cría de oro del dragón", "cria", "", "Una cría de dragón de oro para los cinco que más aporten a la obra.", Items.GOLDEN_HELMET)),
+	GOLEM("golem", "gólem", false, "en el Barrio Sur", Items.POPPY, "mossy_cobblestone", new Capricho("guardian", "Guardián", 0, 0x7FD6FF),
+		new Pieza("Flores", "Corona de flores del gólem", "flores", "la corona de flores", "Una corona de amapolas, margaritas y acianos. Es decorativa: no protege.", Items.POPPY),
+		new Pieza("Casco", "Casco del gólem", "casco", "el casco", "La cabeza del gólem, con musgo y su larga nariz. Es decorativo: no protege.", Items.IRON_HELMET),
+		new Pieza("Nube", "Nube de oro del gólem", "nube", "", "La gata Nube, de oro, para los cinco que más aporten a la obra.", Items.GOLDEN_HELMET));
 
 	public static final int FASES = 5;
 	/** Lo que se pide por cada jugador que ha venido esta semana, y cuántos se cuentan como mínimo. */
@@ -96,6 +104,11 @@ public enum Monumento implements StringRepresentable {
 	/** Para empezar una frase o de título: «La Gran Calva», «El kraken». */
 	public String titular() {
 		return (this.femenino ? "La " : "El ") + this.nombre;
+	}
+
+	/** Para una pestaña: «Gran Calva», «Kraken». */
+	String rotulo() {
+		return Character.toUpperCase(this.nombre.charAt(0)) + this.nombre.substring(1);
 	}
 
 	/** «de la Gran Calva», «del kraken». */

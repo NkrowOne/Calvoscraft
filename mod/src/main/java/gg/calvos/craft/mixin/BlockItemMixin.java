@@ -28,8 +28,8 @@ abstract class BlockItemMixin {
 
 	@Inject(method = "place", at = @At("RETURN"))
 	private void calvoscraft$apuntar(BlockPlaceContext donde, CallbackInfoReturnable<InteractionResult> cir) {
-		if (cir.getReturnValue().consumesAction() && donde.getLevel() instanceof ServerLevel nivel && donde.getPlayer() != null) {
-			Rehechos.puesto(nivel, donde.getClickedPos());
+		if (cir.getReturnValue().consumesAction() && donde.getLevel() instanceof ServerLevel nivel) {
+			Rehechos.puesto(nivel, donde.getClickedPos(), donde.getPlayer());
 		}
 	}
 }

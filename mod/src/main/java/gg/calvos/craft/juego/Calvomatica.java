@@ -152,14 +152,25 @@ public final class Calvomatica {
 
 	/** Se cobra aquí, al llegar el turno, y no al ponerse a la cola. */
 	private static void empezar(ServerPlayer j) {
+		devolver(j);
 		UUID id = j.getUUID();
-		if (Parcelas.cuenta(id).fichas > 0) {
-			Parcelas.cambiar(id, c -> c.fichas--);
-		} else if (!Parcelas.pagar(id, PRECIO, "Calvomática")) {
+		if (Parcelas.cuenta(id).fichas <= 0 && Parcelas.cuenta(id).monedas < PRECIO) {
 			return;
 		}
 		Premios.Premio p = Premios.sacar(j.getRandom(), Parcelas.cuenta(id).sinOro + 1 >= SEGURO);
-		Parcelas.cambiar(id, c -> c.sinOro = p.rareza() == Premios.Rareza.CALVA ? 0 : c.sinOro + 1);
+		if (Parcelas.cuenta(id).fichas <= 0) {
+			Parcelas.anotar("Calvomática", -PRECIO);
+		}
+		// Todo en un solo cambio: si el servidor se corta a media animación, se sabe qué devolver (ver devolver).
+		Parcelas.cambiar(id, c -> {
+			if (c.fichas > 0) {
+				c.fichas--;
+			} else {
+				c.monedas -= PRECIO;
+			}
+			c.tirada = c.sinOro;
+			c.sinOro = p.rareza() == Premios.Rareza.CALVA ? 0 : c.sinOro + 1;
+		});
 		ServerLevel nivel = (ServerLevel) j.level();
 		actual = new Tirada(j, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
 		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la cabeza entera.
@@ -183,6 +194,19 @@ public final class Calvomatica {
 		sonar(nivel, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 1.5F);
 	}
 
+	/** Al entrar: si el servidor se cortó antes de entregarle su premio, recupera la tirada. */
+	static void devolver(ServerPlayer j) {
+		if (Parcelas.cuenta(j.getUUID()).tirada == null || actual != null && actual.jugador.getUUID().equals(j.getUUID())) {
+			return;
+		}
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.sinOro = c.tirada;
+			c.tirada = null;
+			c.fichas++;
+		});
+		j.sendSystemMessage(Texto.aviso("&fTu última tirada de la Calvomática se interrumpió. Aquí tienes otra gratis. ").append(Texto.boton("&a[Usarla]", "/calvomatica tirar", "&7Repite la tirada")));
+	}
+
 	private static boolean espera(ServerPlayer j) {
 		return !j.isRemoved() && !j.hasDisconnected() && j.isAlive() && Proteccion.ciudad(j) && EJE.distanceTo(j.position()) <= LEJOS;
 	}
@@ -200,6 +224,7 @@ public final class Calvomatica {
 		}
 		t.dado = true;
 		UUID id = t.jugador.getUUID();
+		Parcelas.cambiar(id, c -> c.tirada = null);
 		Premios.Premio p = t.premio;
 		String resto = "";
 		if (p.aura() != null) {
