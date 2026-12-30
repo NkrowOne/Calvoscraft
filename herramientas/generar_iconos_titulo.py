@@ -256,6 +256,21 @@ def parcela():
     return m
 
 
+def alerta():
+    """La señal de peligro, enorme, de las ventanas que lo borran todo. No es la figura de ningún título."""
+    m = Mini(24, 24, 12)
+    m.f = Foto(700, 36, -99, math.radians(24), -math.radians(12))  # Más grande que las figuras.
+    filas = 16
+    for i in range(filas):
+        a, y = 10.6 * (1 - i / filas) + 0.6, i * 1.12
+        m.caja(-a, y, -1.6, a, y + 1.12, 1.6, ROJO if i else ROJO2)
+        if i and a > 3:
+            m.caja(2.5 - a, y, -2.1, a - 2.5, y + 1.12, -1.6, (255, 206, 64))
+    m.caja(-1.15, 5.6, -2.9, 1.15, 12, -2.1, NEGRO)
+    m.caja(-1.15, 2.3, -2.9, 1.15, 4.5, -2.1, NEGRO)
+    return m
+
+
 @icono
 def venta():
     """La casa, con su cartel."""
@@ -804,6 +819,21 @@ def juego_brocha():
     return m
 
 
+def senal():
+    """La de las ventanas del modpack, con su resplandor aparte, y la que va como letra en las demás (generar_recursos.py y generar_menus_bedrock.py)."""
+    im = alerta().revelar(512)
+    im = im.crop(im.getbbox())
+    grande = Image.new("RGBA", (max(im.size),) * 2)
+    grande.alpha_composite(im, ((grande.width - im.width) // 2, (grande.height - im.height) // 2))
+    ventana = RES / "textures/gui/ventana"
+    grande.quantize(255, Image.Quantize.FASTOCTREE).save(ventana / "alerta.png", optimize=True)
+    y, x = np.mgrid[-1:1:256j, -1:1:256j]
+    halo = np.full((256, 256, 4), (232, 60, 60, 0), float)
+    halo[..., 3] = 150 * np.clip(1 - np.hypot(x, y * 1.25), 0, 1) ** 1.6
+    Image.fromarray(halo.round().astype("uint8")).save(ventana / "alerta_halo.png", optimize=True)
+    im.resize((round(im.width * 224 / im.height), 224), Image.Resampling.LANCZOS).quantize(255, Image.Quantize.FASTOCTREE).save(RES / "textures/font/alerta.png", optimize=True)
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -827,6 +857,7 @@ def main():
         {"type": "bitmap", "file": "calvoscraft:font/titulos.png", "height": COFRE, "ascent": TITULO[1] - SITIO[1], "chars": [todas[k:k + 8] for k in range(0, len(todas), 8)]},
     ]}, indent=1) + "\n")
     (DATOS / "titulos.json").write_text(json.dumps({k: mover(SITIO[0] - TITULO[0]) + c + mover(TITULO[0] - SITIO[0] - COFRE - 1) for k, c in letras.items()}) + "\n")
+    senal()
     if len(sys.argv) > 1:
         n = 7
         revista = Image.new("RGB", (n * 200, math.ceil(len(fotos) / n) * 200), (43, 92, 158))

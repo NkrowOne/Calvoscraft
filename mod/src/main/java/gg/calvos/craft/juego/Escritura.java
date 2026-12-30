@@ -52,6 +52,7 @@ public final class Escritura {
 		parte("correo", "", "lista", "list");
 		parte("parcela", "reclamar", "crear", "poner", "nueva", "nuevo", "comprar", "conseguir", "coger", "claim");
 		parte("parcela", "dejar", "eliminar", "quitar", "borrar", "abandonar", "delete", "remove");
+		parte("parcela", "restaurar", "vaciar", "limpiar", "reiniciar", "resetear", "reset", "clear");
 		parte("parcela", "visitar", "tp");
 		parte("parcela", "/amigos añadir", "anadir", "agregar", "invitar", "add", "trust");
 		parte("parcela", "/amigos", "amigos");
@@ -206,7 +207,7 @@ public final class Escritura {
 			case "mensaje" -> "/mensaje " + nombre + " ¡Hola!";
 			case "pagar" -> "/pagar " + nombre + " 100";
 			case "parcela reclamar" -> "/parcela libres";
-			case "parcela dejar", "parcela visitar" -> "/parcela lista";
+			case "parcela dejar", "parcela restaurar", "parcela visitar" -> "/parcela lista";
 			case "mercado precio" -> "/mercado precio 100";
 			default -> "/" + raiz;
 		};

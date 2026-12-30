@@ -62,6 +62,7 @@ final class Titulos {
 			case "Registro de administración" -> "registro";
 			case "Guía de administración" -> "libro";
 			default -> t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+				: t.startsWith("¿Restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
 				: t.startsWith("¿Eliminar «") ? "musica"

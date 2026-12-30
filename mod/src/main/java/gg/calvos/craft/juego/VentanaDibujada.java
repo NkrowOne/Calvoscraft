@@ -470,7 +470,7 @@ final class VentanaDibujada {
 		for (Tramo t : tramos) {
 			int logo = LAMINA.datos.getAsJsonObject("logos").has(t.texto) ? LAMINA.datos.getAsJsonObject("logos").get(t.texto).getAsInt() : 0;
 			if (logo > 0) {
-				Component dibujo = t.texto.endsWith("menor") ? Texto.logoMenor() : Texto.logo();
+				Component dibujo = t.texto.endsWith("alerta") ? Texto.alerta() : t.texto.endsWith("menor") ? Texto.logoMenor() : Texto.logo();
 				linea.append(espacio(-logo / 2)).append(dibujo).append(espacio(logo / 2 - logo));
 				algo = true;
 				if (!t.texto.endsWith("menor")) {

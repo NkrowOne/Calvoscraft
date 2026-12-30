@@ -51,6 +51,11 @@ public final class Texto {
 		return Component.translatableWithFallback("calvoscraft.logo_menor", "§6§lCALVOS§f§lCRAFT");
 	}
 
+	/** La señal de peligro, enorme, de las ventanas que lo borran todo. */
+	static MutableComponent alerta() {
+		return Component.translatableWithFallback("calvoscraft.alerta", "§c§l⚠ ATENCIÓN ⚠");
+	}
+
 	/** El logo para los títulos del juego, que salen cuatro veces más grandes. */
 	public static MutableComponent titulo() {
 		return Component.translatableWithFallback("calvoscraft.titulo", "§6§lCALVOS§f§lCRAFT");

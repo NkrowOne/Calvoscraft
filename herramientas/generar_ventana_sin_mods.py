@@ -133,6 +133,8 @@ def main():
     logo = Image.open(HOJA / "logo.png").convert("RGBA")
     mitades = [logo.crop((x, 0, x + logo.width // 2, logo.height)).getchannel("A").getbbox()[2] for x in (0, logo.width // 2)]
     datos["logos"] = {k: sum(int(.5 + m * alto / logo.height) + 1 for m in mitades) - 1 for k, alto in (("calvoscraft.logo", 48), ("calvoscraft.logo_menor", 32))}
+    alerta = Image.open(HOJA / "alerta.png").convert("RGBA")
+    datos["logos"]["calvoscraft.alerta"] = int(.5 + alerta.getchannel("A").getbbox()[2] * 64 / alerta.height)
     datos |= {"filas": FILAS, "medidas": medidas}
     (RAIZ / "mod/src/main/resources/calvoscraft/ventana.json").write_text(json.dumps(datos) + "\n")
 

@@ -260,6 +260,14 @@ public final class Comandos {
 						.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, false)))))
 				)
 				.then(
+					literal("restaurar")
+						.then(
+							numero().executes(c -> con(c, (j, x) -> MenuRestaurar.pedir(j, cual(x), 0)))
+								.then(literal("continuar").executes(c -> con(c, (j, x) -> MenuRestaurar.pedir(j, cual(x), 1))))
+								.then(literal("confirmar").executes(c -> con(c, (j, x) -> MenuRestaurar.pedir(j, cual(x), 2))))
+						)
+				)
+				.then(
 					literal("dejar")
 						.then(numero().executes(c -> con(c, (j, x) -> dejar(j, cual(x), false))).then(literal("confirmar").executes(c -> con(c, (j, x) -> dejar(j, cual(x), true)))))
 				)

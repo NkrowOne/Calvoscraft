@@ -427,6 +427,16 @@ public final class Concurso {
 		);
 	}
 
+	/** Si estaba presentada, deja de participar: ya no hay obra que votar. */
+	static void restaurada(Plano.Parcela p) {
+		UUID autor = autor(p);
+		if (autor != null) {
+			estado().obras.remove(autor);
+			estado().votos.values().removeIf(autor::equals);
+			Parcelas.guardar();
+		}
+	}
+
 	/** Un administrador saca del concurso una obra que no debe estar. */
 	private static void descartar(ServerPlayer j, Plano.Parcela p) {
 		UUID autor = autor(p);

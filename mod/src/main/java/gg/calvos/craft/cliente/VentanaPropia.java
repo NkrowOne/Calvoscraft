@@ -57,7 +57,7 @@ import net.minecraft.world.item.Items;
 public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575, CIELO = 0xFF8FBBE6;
 	static final int PANEL = 0xFF131D38, PANEL2 = 0xFF0F172D, CARTA = 0xFF1C2947, CARTA2 = 0xFF263963, HUNDIDA = 0xFF17223D, AZUL = 0xFF2B5C9E, AZUL2 = 0xFF1C3F75, BARRA = 0xFF7FB0E6, BARRA2 = 0xFF3F74BD, LINEA = 0xFF2B3C66;
-	private static final int NOCHE = 0x8C0A1022, PELIGRO = 0xFF4A2536;
+	private static final int NOCHE = 0x8C0A1022, PELIGRO = 0xFF4A2536, ROJO = 0xFFB23A3E, ROJO2 = 0xFF7E2430;
 	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
 	private static long ultima;
 
@@ -327,8 +327,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		p.caja(0, 0, p.ancho, p.alto, 0, NOCHE);
 		p.caja(x - 1, y + 3, ancho + 2, total + 2, 15, 0x55000000);
 		p.caja(x, y, ancho, total, 14, PANEL, PANEL2, false);
-		p.caja(x, y, ancho, cab, 14, AZUL, AZUL2, true);
-		p.caja(x, y + cab - 15, ancho, 15, 0, AZUL, AZUL2, true);
+		boolean peligro = this.marcas.containsKey("peligro");
+		p.caja(x, y, ancho, cab, 14, peligro ? ROJO : AZUL, peligro ? ROJO2 : AZUL2, true);
+		p.caja(x, y + cab - 15, ancho, 15, 0, peligro ? ROJO : AZUL, peligro ? ROJO2 : AZUL2, true);
 		float tx = x + 20, cabe = ancho - 40;
 		if (this.salida != null) {
 			boolean volver = this.salida.marcas.containsKey("volver");
@@ -471,11 +472,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					l.add(new Apartado(p, m.contents(), q.get("apartado"), ancho));
 				} else if (q.containsKey("barra")) {
 					l.add(new Progreso(p, m.contents(), q.get("barra").split("/"), ancho));
+				} else if (q.containsKey("alerta")) {
+					l.add(new Alerta());
 				} else if (logo(m.contents())) {
 					l.add(new Logo());
 				} else {
 					// Lo primero que se lee, más grande; si antes van los datos o no es lo primero, el texto acompaña.
-					Parrafo t = new Parrafo(p, m.contents(), ancho, todo.stream().allMatch(q2 -> q2 instanceof Logo || q2 instanceof Aviso) && l == todo ? Peso.GUIA : Peso.DETALLE);
+					Parrafo t = new Parrafo(p, m.contents(), ancho, todo.stream().allMatch(q2 -> q2 instanceof Logo || q2 instanceof Alerta || q2 instanceof Aviso) && l == todo ? Peso.GUIA : Peso.DETALLE);
 					l.add(t.tono() == CORAL || t.tono() == VERDE ? new Aviso(new Parrafo(p, m.contents(), ancho - 48), t.tono()) : t);
 				}
 			} else if (b instanceof ItemBody i) {
@@ -524,6 +527,23 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
 			p.imagen("logo", x + (w - 184) / 2, y + 2, 184, 40, 0xFFFFFFFF);
+		}
+	}
+
+	/** La señal de peligro, enorme, sobre un resplandor rojo que late despacio. */
+	private record Alerta() implements Pieza {
+		private static final int LADO = 180, HALO = 300;
+
+		@Override
+		public float alto() {
+			return LADO;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			float late = .5F + .5F * (float) Math.sin(Util.getMillis() / 420.0);
+			p.imagenDe("ventana/alerta_halo", x + (w - HALO) / 2, y + (LADO - HALO) / 2F, HALO, ARGB.color(Math.round(110 + 110 * late), 0xFFFFFF));
+			p.imagenDe("ventana/alerta", x + (w - LADO) / 2, y, LADO, 0xFFFFFFFF);
 		}
 	}
 

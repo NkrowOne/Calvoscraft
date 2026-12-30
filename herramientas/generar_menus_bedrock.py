@@ -306,6 +306,7 @@ def letras():
     logo = Image.open(LETRAS / "logo.png").convert("RGBA")
     # Es más alto que una línea: las que siguen, en blanco, le hacen sitio.
     textos["calvoscraft.logo"] = textos["calvoscraft.logo_menor"] = poner(logo.crop(logo.getbbox()), GRANDE, 32) + "\n\n"
+    textos["calvoscraft.alerta"] = poner(Image.open(LETRAS / "alerta.png"), GRANDE, 32) + "\n\n"
     propias = json.loads((RAIZ / "mod/src/main/resources/assets/calvoscraft/lang/en_us.json").read_text())
     for k in propias:
         if k.startswith("calvoscraft.icono."):

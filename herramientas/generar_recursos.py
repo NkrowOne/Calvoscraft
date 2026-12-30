@@ -61,6 +61,8 @@ def fuentes():
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 14, "height": 14, "chars": ["\ue007\ue008"]},
         # Más pequeño para las ventanas de la cuenta, que llevan casillas y botones y necesitan aire.
         {"type": "bitmap", "file": "calvoscraft:font/logo.png", "ascent": 29, "height": 32, "chars": ["\ue009\ue00a"]},
+        # La señal de peligro (generar_iconos_titulo.py).
+        {"type": "bitmap", "file": "calvoscraft:font/alerta.png", "ascent": 46, "height": 64, "chars": ["\ue014"]},
         {"type": "bitmap", "file": "calvoscraft:font/badge.png", "ascent": 8, "height": 9, "chars": ["\ue001"]},
         {"type": "bitmap", "file": "calvoscraft:font/discord.png", "ascent": 8, "height": 9, "chars": ["\ue00b"]},
     ]}
@@ -71,7 +73,7 @@ def fuentes():
     ruta = RES / "calvoscraft/lang/en_us.json"
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(json.dumps({
-        "calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.titulo": "\ue007\ue003\ue008", "calvoscraft.logo_menor": "\ue009\ue003\ue00a", "calvoscraft.insignia": "\ue001 ",
+        "calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.titulo": "\ue007\ue003\ue008", "calvoscraft.logo_menor": "\ue009\ue003\ue00a", "calvoscraft.alerta": "\ue014", "calvoscraft.insignia": "\ue001 ",
         "calvoscraft.corona": "\ue00f\ue010\ue003\ue011\ue003\ue012\ue013\ue00c\ue00d\ue00e",
         # La tecla de «Mi perfil», en Opciones > Controles.
         "key.category.calvoscraft.calvoscraft": "CalvosCraft", "key.calvoscraft.perfil": "Abrir mi perfil",

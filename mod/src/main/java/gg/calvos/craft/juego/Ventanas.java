@@ -639,6 +639,9 @@ public final class Ventanas {
 				botones.add(t.venta > 0 ? boton("oak_hanging_sign", "&6Gestionar la venta", "&7Cambia el precio o retírala de la venta", 220, orden("/inmobiliaria ver " + p.id()))
 					: boton("oak_hanging_sign", "&6Poner en venta", "&7Véndela a otro jugador por monedas", 220, orden("/inmobiliaria vender " + p.id())));
 			}
+			if (!t.porVaciar) {
+				botones.add(boton("iron_shovel", "&cRestaurar parcela", "&7Bórralo todo y empieza de cero sin perderla", 220, orden("/parcela restaurar " + p.id())));
+			}
 			botones.add(boton("barrier", "&cDejar esta parcela", "&7Se elimina todo su contenido. Pide confirmación", 220, orden("/parcela dejar " + p.id())));
 			botones = new ArrayList<>(grupo("Tu parcela", botones));
 			botones.addAll(0, grupo("Construyen contigo", companeros(j, p)));

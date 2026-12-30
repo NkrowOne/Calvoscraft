@@ -70,6 +70,7 @@
 	"parcela": "parcel*, parsel*, plot, plots, terreno*, solar, claim*, zona propia, monolito",
 	"reclamar": "reclam*, conseguir una parcela, claimear, claimeo",
 	"tamano_parcela": "mediana, parcela grande, parcela mediana, segunda parcela, tercera parcela, otra parcela, mas parcelas, ampliar la parcela, ampliar mi parcela, parcela mas grande",
+	"restaurar": "restaur*, vaci*, limpi*, borrar, borro, resete*, reset, reinici*, de cero, como al principio",
 	"dejar": "dejar, dejo, abandon*, devolver, renunciar, soltar mi, unclaim",
 	"visitar": "visit*, ver la parcela, ver parcelas",
 	"placa": "placa, cartel de la entrada, cartel de la parcela, cartel de entrada, letrero",
@@ -486,12 +487,16 @@
  "respuesta": "Puedes tener tres, una de cada tamaño: la pequeña es gratis, la mediana cuesta {mediana} monedas y la grande, {grande}. Se consiguen en ese orden, en \"/parcela lista\"."},
 
 {"id": "parcela_dejar", "tema": "dejar una parcela",
- "preguntas": ["cómo dejo mi parcela", "abandonar la parcela", "borrar mi parcela", "cambiar de parcela", "eliminar mi parcela", "quiero cambiar mi parcela de sitio"],
+ "preguntas": ["cómo dejo mi parcela", "abandonar la parcela", "cambiar de parcela", "eliminar mi parcela", "quiero cambiar mi parcela de sitio"],
  "respuesta": "Haz clic en la placa de la entrada y elige «Dejar esta parcela». Se elimina todo lo construido y no se devuelven las monedas, así que guarda antes lo que quieras conservar."},
+
+{"id": "parcela_restaurar", "tema": "restaurar tu parcela",
+ "preguntas": ["cómo restauro mi parcela", "borrar todo lo de mi parcela", "borrar mi parcela", "vaciar mi parcela", "limpiar mi parcela", "empezar de cero en mi parcela", "resetear la parcela", "reiniciar mi parcela", "dejar la parcela como al principio"],
+ "respuesta": "Haz clic en la placa de la entrada y elige «Restaurar parcela». Se borra todo lo que hay en ella y vuelve a estar como el primer día, pero sigue siendo tuya. Confírmalo dos veces: no se puede deshacer."},
 
 {"id": "parcela_placa", "tema": "gestionar tu parcela",
  "preguntas": ["cómo gestiono mi parcela", "ajustes de la parcela", "para qué sirve la placa de la entrada", "configurar mi parcela", "opciones de mi parcela", "gestionar el monolito"],
- "respuesta": "Haz clic en la placa de la entrada de tu parcela: ahí añades amigos, cambias el arco de la entrada, la pones en venta o la dejas."},
+ "respuesta": "Haz clic en la placa de la entrada de tu parcela: ahí añades amigos, cambias el arco de la entrada, la restauras, la pones en venta o la dejas."},
 
 {"id": "parcela_visitar", "tema": "visitar la parcela de otra persona", 
  "preguntas": ["cómo visito la parcela de un amigo", "ver la parcela de otro jugador", "ir a la parcela de otro jugador", "visitar parcelas"],

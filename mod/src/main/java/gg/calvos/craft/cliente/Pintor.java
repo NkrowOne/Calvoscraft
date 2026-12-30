@@ -114,6 +114,11 @@ final class Pintor {
 		this.textura("titulo/" + cual, x, y, lado, lado, 0xFFFFFFFF);
 	}
 
+	/** Un dibujo cuadrado de textures/gui. */
+	void imagenDe(String cual, float x, float y, int lado, int color) {
+		this.textura(cual, x, y, lado, lado, color);
+	}
+
 	private void textura(String cual, float x, float y, int w, int h, int color) {
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x), this.encajar(y));

@@ -81,6 +81,9 @@ parcela_cuantas	cuantas parcelas se pueden tener
 parcela_cuantas	cuanto vale la parcela mediana
 parcela_cuantas	quiero una parcela mas grande
 parcela_dejar	como abandono mi parcela
+parcela_restaurar	quiero borrar todo lo de mi parcela
+parcela_restaurar	como reseteo la parcela
+parcela_restaurar	vaciar mi parcela y empezar de cero
 parcela_vender	como vendo mi parcela
 parcela_visitar	como visito la parcela de otro
 construir_no	porque no puedo romper bloques

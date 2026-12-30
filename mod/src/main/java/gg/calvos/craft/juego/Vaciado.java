@@ -35,7 +35,9 @@ public final class Vaciado {
 	private Vaciado() {
 	}
 
+	/** Si ya estaba en ello, empieza otra vez: dos vaciados seguidos borrarían lo construido entre uno y otro. */
 	public static void encolar(Plano.Parcela p) {
+		COLA.removeIf(t -> t.parcela.id() == p.id());
 		COLA.add(new Tarea(p));
 	}
 
