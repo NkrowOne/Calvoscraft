@@ -20,25 +20,27 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 
 /**
- * Dibuja con formas redondeadas y letra nítida, en unidades propias: una pantalla mide unas 540 de alto sea cual sea la escala de interfaz elegida.
+ * Dibuja con formas redondeadas y letra nítida, en unidades propias: una pantalla mide unas 540 de alto (más, si es estrecha) sea cual sea la escala de interfaz elegida.
  * Cada unidad equivale a un número de píxeles que tiene su propia letra (herramientas/generar_lista.py), para que nada se emborrone.
  */
 final class Pintor {
 	private static final int TRAMOS = 7;
 	private static final float ALTO = 540;
+	private static final float ANCHO = 720;
 	final int ancho;
 	final int alto;
 	private final GuiGraphicsExtractor g;
 	private final Font letra = Minecraft.getInstance().font;
 	private final float escala;
 	private final float porUnidad;
+	private ScreenRectangle recorte;
 	/** Opacidad de todo lo que se dibuja a continuación, de 0 a 1. */
 	float alfa = 1;
 
 	Pintor(GuiGraphicsExtractor g) {
 		this.g = g;
 		var ventana = Minecraft.getInstance().getWindow();
-		this.escala = Math.clamp(Math.round(ventana.getHeight() / ALTO * 2) / 2F, 1, 4);
+		this.escala = Math.clamp(Math.round(Math.min(ventana.getHeight() / ALTO, ventana.getWidth() / ANCHO) * 2) / 2F, 1, 4);
 		this.porUnidad = this.escala / ventana.getGuiScale();
 		this.ancho = Math.round(ventana.getWidth() / this.escala);
 		this.alto = Math.round(ventana.getHeight() / this.escala);
@@ -48,6 +50,18 @@ final class Pintor {
 
 	void fin() {
 		this.g.pose().popMatrix();
+	}
+
+	/** Lo que se dibuje a continuación solo se ve dentro de ese rectángulo. */
+	void recortar(float x, float y, float w, float h) {
+		int x0 = Math.round(x), y0 = Math.round(y), x1 = Math.round(x + w), y1 = Math.round(y + h);
+		this.g.enableScissor(x0, y0, x1, y1);
+		this.recorte = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformAxisAligned(this.g.pose());
+	}
+
+	void sinRecortar() {
+		this.g.disableScissor();
+		this.recorte = null;
 	}
 
 	private int color(int c) {
@@ -64,16 +78,16 @@ final class Pintor {
 
 	/** Con degradado de un color a otro, hacia abajo o hacia la derecha. */
 	void caja(float x, float y, float w, float h, float radio, int desde, int hasta, boolean derecha) {
-		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, 0, 1 / this.escala, this.color(desde), this.color(hasta), derecha));
+		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, 0, 1 / this.escala, this.color(desde), this.color(hasta), derecha));
 	}
 
 	void borde(float x, float y, float w, float h, float radio, float grosor, int color) {
-		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, grosor, 1 / this.escala, this.color(color), this.color(color), false));
+		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, grosor, 1 / this.escala, this.color(color), this.color(color), false));
 	}
 
 	/** Tapa las cuatro esquinas de un cuadrado para que parezca redondeado. */
 	private void esquinas(float x, float y, float lado, float radio, int color) {
-		this.poner(new Forma(new Matrix3x2f(this.g.pose()), x, y, x + lado, y + lado, radio, -1, 1 / this.escala, this.color(color), this.color(color), false));
+		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + lado, y + lado, radio, -1, 1 / this.escala, this.color(color), this.color(color), false));
 	}
 
 	private void poner(Forma f) {
@@ -115,10 +129,6 @@ final class Pintor {
 		return this.letra.width(c);
 	}
 
-	void derecha(String cual, String texto, float x, float base, int color) {
-		this.texto(cual, texto, x - this.mide(cual, texto), base, color);
-	}
-
 	/** Recorta con puntos suspensivos lo que no quepa. */
 	String recortar(String cual, String texto, float ancho) {
 		if (this.mide(cual, texto) <= ancho) {
@@ -132,7 +142,7 @@ final class Pintor {
 	}
 
 	/** Un rectángulo redondeado de bordes suaves. Grosor 0: relleno; positivo: solo el borde; negativo: solo lo que queda fuera de las esquinas. */
-	private record Forma(Matrix3x2fc pose, float x0, float y0, float x1, float y1, float radio, float grosor, float suave, int desde, int hasta, boolean derecha) implements GuiElementRenderState {
+	private record Forma(Matrix3x2fc pose, ScreenRectangle scissorArea, float x0, float y0, float x1, float y1, float radio, float grosor, float suave, int desde, int hasta, boolean derecha) implements GuiElementRenderState {
 		@Override
 		public void buildVertices(VertexConsumer v) {
 			if (this.radio == 0) {
@@ -216,14 +226,10 @@ final class Pintor {
 		}
 
 		@Override
-		public ScreenRectangle scissorArea() {
-			return null;
-		}
-
-		@Override
 		public ScreenRectangle bounds() {
 			int x = (int) Math.floor(this.x0 - 1), y = (int) Math.floor(this.y0 - 1);
-			return new ScreenRectangle(x, y, (int) Math.ceil(this.x1 + 1) - x, (int) Math.ceil(this.y1 + 1) - y).transformMaxBounds(this.pose);
+			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.x1 + 1) - x, (int) Math.ceil(this.y1 + 1) - y).transformMaxBounds(this.pose);
+			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
 		}
 	}
 }

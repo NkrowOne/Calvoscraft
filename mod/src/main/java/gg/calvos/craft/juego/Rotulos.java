@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import eu.pb4.placeholders.api.PlaceholderContext;
 import eu.pb4.placeholders.api.PlaceholderResult;
 import eu.pb4.placeholders.api.Placeholders;
 import gg.calvos.craft.CalvosCraft;
@@ -17,6 +18,12 @@ public final class Rotulos {
 		registrar("cara", Chat::cara);
 		registrar("nombre", Chat::nombre);
 		Placeholders.registerServer(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "titulo"), (quien, nada) -> PlaceholderResult.value(quien.hasPlayer() ? Caprichos.titulo(quien.player().getUUID()) : Component.empty()));
+	}
+
+	/** Si Solstice da por ausente a este jugador. */
+	static boolean ausente(ServerPlayer j) {
+		PlaceholderResult r = Placeholders.parseCommonPlaceholder(Identifier.fromNamespaceAndPath("solstice", "afk"), null, PlaceholderContext.of(j));
+		return r.isValid() && !r.component().getString().isEmpty();
 	}
 
 	private static void registrar(String cual, Function<ServerPlayer, Component> valor) {

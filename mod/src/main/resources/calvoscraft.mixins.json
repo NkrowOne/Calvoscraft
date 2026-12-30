@@ -25,6 +25,7 @@
     "XaeroTeclaMixin",
     "ClientLanguageMixin",
     "GuiGraphicsExtractorAccessor",
+    "MouseHandlerMixin",
     "PlayerTabOverlayMixin"
   ],
   "server": [

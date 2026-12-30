@@ -4,6 +4,7 @@
 Los iconos son blancos: el juego los tiñe. Se dibujan al doble de lo que ocupan en una pantalla de 1080 líneas y el juego los suaviza.
 """
 import json
+import math
 
 from PIL import Image, ImageChops, ImageDraw
 
@@ -11,7 +12,7 @@ from generar_menu_coleccion import i_coleccion, i_llama, i_ojo
 from generar_menu_ivy import BLANCO, RAIZ, RES, Lienzo
 
 #: Letra y tamaños que usa la lista, y a cuántos píxeles de pantalla equivale cada unidad. Una letra dibujada a su tamaño exacto no se emborrona.
-TAMANOS = {"fina": (10, 12), "gruesa": (10, 13, 15, 26)}
+TAMANOS = {"fina": (10,), "gruesa": (10, 13, 26)}
 ESCALAS = (1, 1.5, 2, 2.5, 3, 3.5, 4)
 
 
@@ -50,7 +51,27 @@ def i_corona(l, x, y):
     l.caja(x - 5.4, y + 3.4, 10.8, 1.6, 0.5, BLANCO)
 
 
-ICONOS = {"ciudad": i_ciudad, "parcela": i_parcela, "salvaje": i_salvaje, "nether": i_llama, "end": i_ojo, "juegos": i_coleccion, "ausente": i_ausente, "corona": i_corona}
+def i_web(l, x, y):
+    grosor = 1.2
+    for rx in (5.4, 2.5):
+        l.trazo([(x + rx * math.cos(a * math.pi / 24), y + 5.4 * math.sin(a * math.pi / 24)) for a in range(49)], grosor, BLANCO)
+    l.trazo([(x - 5.2, y), (x + 5.2, y)], grosor, BLANCO)
+
+
+def i_discord(l, x, y):
+    logo = Image.open(RES / "textures/font/discord.png").convert("RGBA").getchannel("A")
+    logo = logo.crop(logo.getbbox())
+    ancho = l.im.width
+    alto = round(logo.height * ancho / logo.width)
+    l.im.paste(Image.new("RGBA", (ancho, alto), BLANCO + (255,)), (0, (l.im.height - alto) // 2), logo.resize((ancho, alto), Image.Resampling.LANCZOS))
+
+
+def i_ayuda(l, x, y):
+    l.trazo([(x - 2.7, y - 2.6), (x - 2, y - 4.4), (x, y - 5.2), (x + 2.1, y - 4.4), (x + 2.7, y - 2.5), (x + 1.9, y - 0.9), (x + 0.4, y + 0.2), (x, y + 1.6)], 1.9, BLANCO)
+    l.disco(x, y + 4.7, 1.25, BLANCO)
+
+
+ICONOS = {"ciudad": i_ciudad, "parcela": i_parcela, "salvaje": i_salvaje, "nether": i_llama, "end": i_ojo, "juegos": i_coleccion, "ausente": i_ausente, "corona": i_corona, "web": i_web, "discord": i_discord, "ayuda": i_ayuda}
 
 
 def main():

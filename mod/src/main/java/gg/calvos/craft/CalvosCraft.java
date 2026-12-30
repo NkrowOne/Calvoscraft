@@ -22,6 +22,7 @@ import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
+import gg.calvos.craft.juego.Lista;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Misiones;
@@ -44,6 +45,7 @@ import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import gg.calvos.craft.red.LauncherRechazo;
+import gg.calvos.craft.red.ListaPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -83,6 +85,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -155,6 +158,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Voz.tick(s);
 			Bienvenida.tick(s);
 			Vistas.tick(s);
+			Lista.tick(s);
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
@@ -181,6 +185,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bienvenida.salir(j);
 			Calvomatica.cerrar(j.getUUID());
 			Acceso.olvidar(j.getUUID());
+			Lista.olvidar(j.getUUID());
 			Voz.olvidar(j.getUUID());
 			Portales.olvidar(j.getUUID());
 		});

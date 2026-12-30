@@ -1,269 +1,294 @@
 package gg.calvos.craft.cliente;
 
-import gg.calvos.craft.CalvosCraft;
-import java.util.ArrayList;
+import gg.calvos.craft.red.ListaPayload;
+import gg.calvos.craft.red.ListaPayload.Lugar;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.util.Util;
 
-/** PROPUESTAS de la lista de jugadores: datos inventados, para elegir el diseño. */
+/**
+ * La lista de jugadores (tecla Tab): un panel como el de «Mi perfil», con una fila por jugador. Lo que no sabe el juego lo manda el servidor (juego/Lista.java).
+ * Las medidas van en las unidades de {@link Pintor}. En una ventana estrecha se van, en este orden, el lugar, la conexión y el título ({@link Columnas}); en una baja, las filas se acercan y, si aun así no caben, se recorren con la rueda del ratón.
+ */
 public final class ListaJugadores {
-	enum Lugar {
-		CIUDAD("En la ciudad", "ciudad", 0xFF5EB2F5), PARCELA("En su parcela", "parcela", 0xFF58C47A), SALVAJE("Mundo salvaje", "salvaje", 0xFFF0A429),
-		NETHER("En el Nether", "nether", 0xFFF77575), END("En el End", "end", 0xFF6FD6C0), JUEGOS("En una partida", "juegos", 0xFFC79BFF);
+	private static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575;
+	private static final int BARRA = 0xFF56AEFA, BARRA2 = 0xFF2F7BE0, NOCHE = 0xFF131D38, NOCHE2 = 0xFF0F172D, PIE_FONDO = 0xFF0A1022, CARTA = 0xFF1C2947, PROPIA = 0xFF24477F;
+	private static final int CABECERA = 58, PIE = 46, MARGEN = 14, AIRE = 10, HUECO = 3, FILA = 30, FILA_MINIMA = 22;
+	/** Hasta cuántos jugadores caben en una sola columna. */
+	private static final int UNA_COLUMNA = 12;
+	/** Con menos ancho no cabría un nombre largo. */
+	private static final int ESTRECHA = 160;
+	private static final int LUGAR_ICONO = 16;
+	/** Lo que tarda en aparecer, en milisegundos. */
+	private static final float ENTRADA = 220;
+	private static final Map<Lugar, Sitio> SITIOS = Map.of(
+		Lugar.ENTRANDO, new Sitio("Entrando", "ausente", APAGADO), Lugar.CIUDAD, new Sitio("En la ciudad", "ciudad", 0xFF5EB2F5), Lugar.PARCELA, new Sitio("En su parcela", "parcela", VERDE),
+		Lugar.VISITA, new Sitio("De visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Mundo salvaje", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("En el Nether", "nether", CORAL),
+		Lugar.END, new Sitio("En el End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("En una partida", "juegos", 0xFFC79BFF)
+	);
+	private static final Sitio[] DATOS = {new Sitio("Servidor|minecraft.calvos.gg", "web", 0xFF5EB2F5), new Sitio("Comunidad|discord.gg/Calvos", "discord", 0xFF8C9BFF), new Sitio("¿Necesitas ayuda?|/ayuda", "ayuda", ORO)};
+	private static final Sitio AUSENTE = new Sitio("Ausente", "ausente", APAGADO);
 
-		final String nombre, icono;
-		final int color;
+	private static Map<UUID, ListaPayload.Jugador> fichas;
+	private static int plazas;
+	/** Cuánto se ha bajado la lista, a dónde va y hasta dónde se puede bajar. */
+	private static float bajada;
+	private static float destino;
+	private static float tope;
+	private static boolean abierta;
+	private static long inicio;
+	private static long ultimo;
 
-		Lugar(String nombre, String icono, int color) {
-			this.nombre = nombre;
-			this.icono = icono;
-			this.color = color;
+	private record Sitio(String nombre, String icono, int color) {
+	}
+
+	/** Lo que se enseña en cada fila además de la cara y el nombre, de más a menos. Es igual en todas, para que queden alineadas; el título, lo último en irse, se quita solo donde no cabe. */
+	private enum Columnas {
+		TODO(true, true, true), SIN_LUGAR(false, true, true), SIN_CIFRA(false, true, false), SIN_CONEXION(false, false, false);
+
+		final boolean lugar;
+		final boolean conexion;
+		final boolean cifra;
+
+		Columnas(boolean lugar, boolean conexion, boolean cifra) {
+			this.lugar = lugar;
+			this.conexion = conexion;
+			this.cifra = cifra;
+		}
+
+		/** Lo que ocupan a la derecha del nombre, con su margen. */
+		int derecha(Pintor p) {
+			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 14 : 0);
+		}
+
+		int conexion(Pintor p) {
+			return this.cifra ? 16 + p.mide("fina_10", "999 ms") + 14 : this.conexion ? 11 + 12 : 0;
 		}
 	}
-
-	record Fila(String nombre, Identifier piel, String titulo, int tono, Lugar lugar, int ms, boolean ausente, boolean admin, boolean yo) {
-	}
-
-	private static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575;
-	private static final int NOCHE = 0xFF0D1428, CARTA = 0xFF1C2947, CARTA2 = 0xFF243458, LILA = 0xFF8B5CF0, MORADO = 0xFF5B34B8;
-	private static long inicio, ultimo;
 
 	private ListaJugadores() {
 	}
 
+	/** @param lista lo que manda el servidor, o null al salir de él */
+	static void recibir(ListaPayload lista) {
+		fichas = lista == null ? null : lista.jugadores().stream().collect(Collectors.toMap(ListaPayload.Jugador::id, Function.identity(), (a, b) -> b));
+		plazas = lista == null ? 0 : lista.plazas();
+	}
+
+	/** Al soltar la tecla, la próxima vez vuelve a aparecer desde el principio. */
+	static void tic(Minecraft mc) {
+		abierta &= mc.options.keyPlayerList.isDown();
+	}
+
+	/** @return falso si se debe ver la de Minecraft, como en otro servidor */
 	public static boolean dibujar(GuiGraphicsExtractor g) {
-		int cual = Integer.getInteger("lista", 0);
-		if (cual == 0) {
+		Minecraft mc = Minecraft.getInstance();
+		if (fichas == null || mc.player == null) {
 			return false;
 		}
 		long ahora = Util.getMillis();
-		if (ahora - ultimo > 200) {
-			inicio = ahora;
+		if (!abierta) {
+			abierta = true;
+			inicio = ultimo = ahora;
+			bajada = destino = 0;
 		}
+		bajada += (destino - bajada) * (1 - (float) Math.exp((ultimo - ahora) / 60F));
 		ultimo = ahora;
-		float t = Math.min(1, (ahora - inicio) / 220F);
-		float entra = 1 - (1 - t) * (1 - t) * (1 - t);
-		List<Fila> filas = demo(Integer.getInteger("cuantos", 14));
-		if (cual != 2) {
-			g.blurBeforeThisStratum();
+		float falta = 1 - Math.min(1, (ahora - inicio) / ENTRADA);
+		falta *= falta * falta;
+		List<PlayerInfo> jugadores = mc.player.connection.getListedOnlinePlayers().stream().sorted(Comparator.comparing(j -> j.getProfile().name(), String.CASE_INSENSITIVE_ORDER)).toList();
+		if (mc.gui.screen() == null) {
+			g.blurBeforeThisStratum(); // Una ventana abierta ya desenfoca, y el juego solo lo permite una vez.
 		}
 		Pintor p = new Pintor(g);
-		p.alfa = entra;
-		switch (cual) {
-			case 1 -> tarjetas(p, filas, entra);
-			case 2 -> lateral(p, filas, entra);
-			default -> marcador(p, filas, entra);
-		}
+		p.alfa = 1 - falta;
+		panel(p, jugadores, falta, mc.player.getUUID());
 		p.fin();
 		return true;
 	}
 
-	private static int senal(int ms) {
-		return ms < 80 ? VERDE : ms < 160 ? ORO : CORAL;
+	/** La rueda del ratón mueve la lista si no cabe entera. @return si ha servido para eso y no debe cambiar el objeto de la mano */
+	public static boolean rueda(double pasos) {
+		if (tope <= 0 || !abierta || Minecraft.getInstance().gui.screen() != null) {
+			return false;
+		}
+		destino = Math.clamp(destino - (float) pasos * (FILA_MINIMA + HUECO) * 2, 0, tope);
+		return true;
 	}
 
-	/** Tres barras y los milisegundos, alineado a la derecha. */
-	private static void conexion(Pintor p, Fila f, float x, float centro, int apagada) {
-		int llenas = f.ms < 80 ? 3 : f.ms < 160 ? 2 : 1;
+	private static void panel(Pintor p, List<PlayerInfo> jugadores, float falta, UUID yo) {
+		int n = jugadores.size(), cols = n > UNA_COLUMNA && anchoFila(p, 2) >= ESTRECHA ? 2 : 1, hueco = Math.max(FILA_MINIMA, p.alto - 20 - CABECERA - PIE - 2 * MARGEN);
+		Columnas columnas = columnas(p, jugadores, anchoFila(p, cols));
+		// En una ventana estrecha y alta, mejor una sola columna con todo que dos recortadas.
+		if (cols == 2 && columnas != Columnas.TODO && n * (FILA_MINIMA + HUECO) - HUECO <= hueco && columnas(p, jugadores, anchoFila(p, 1)).ordinal() < columnas.ordinal()) {
+			cols = 1;
+			columnas = columnas(p, jugadores, anchoFila(p, 1));
+		}
+		int filas = (n + cols - 1) / cols, w = anchoFila(p, cols), ancho = cols * w + (cols - 1) * AIRE + 2 * MARGEN;
+		int h = Math.clamp((hueco + HUECO) / Math.max(1, filas) - HUECO, FILA_MINIMA, FILA);
+		int todas = filas * (h + HUECO) - HUECO, vista = Math.min(todas, hueco), alto = CABECERA + 2 * MARGEN + vista + PIE;
+		float x0 = (p.ancho - ancho) / 2F, y0 = Math.max(10, (p.alto - alto) / 2F - 14) - falta * 16;
+		tope = todas - vista;
+		bajada = Math.clamp(bajada, 0, tope);
+		destino = Math.clamp(destino, 0, tope);
+		p.caja(0, 0, p.ancho, p.alto, 0, 0x660A1022);
+		p.caja(x0 - 1, y0 + 3, ancho + 2, alto + 1, 16, 0x55000000);
+		p.caja(x0, y0, ancho, alto, 15, PIE_FONDO);
+		p.caja(x0, y0 + CABECERA, ancho, alto - CABECERA - PIE, 0, NOCHE, NOCHE2, false);
+
+		float lista = y0 + CABECERA + MARGEN;
+		p.recortar(x0, lista - 4, ancho, vista + 8);
+		for (int i = 0; i < n; i++) {
+			float y = lista + i % filas * (h + HUECO) - bajada;
+			if (y + h > lista - 4 && y < lista + vista + 4) {
+				fila(p, jugadores.get(i), x0 + MARGEN + i / filas * (w + AIRE), y, w, h, columnas, jugadores.get(i).getProfile().id().equals(yo));
+			}
+		}
+		p.sinRecortar();
+		if (tope > 0) {
+			barra(p, x0, lista, ancho, vista, todas);
+		}
+		cabecera(p, x0, y0, ancho, n);
+		pie(p, x0, y0 + alto - PIE, ancho);
+	}
+
+	private static int anchoFila(Pintor p, int cols) {
+		return Math.min(cols == 2 ? 390 : 560, (p.ancho - 24 - 2 * MARGEN - (cols - 1) * AIRE) / cols);
+	}
+
+	/** Lo máximo que cabe en una fila de ese ancho sin cortar ningún nombre ni título. */
+	private static Columnas columnas(Pintor p, List<PlayerInfo> jugadores, int w) {
+		int nombre = 0;
+		for (PlayerInfo j : jugadores) {
+			ListaPayload.Jugador f = ficha(j);
+			nombre = Math.max(nombre, 6 + FILA - 10 + 8 + (f.admin() ? 13 : 0) + p.mide("gruesa_13", j.getProfile().name()) + 9 + (f.titulo().isEmpty() ? 0 : anchoTitulo(p, f) + 9));
+		}
+		for (Columnas c : Columnas.values()) {
+			if (nombre + c.derecha(p) <= w) {
+				return c;
+			}
+		}
+		return Columnas.SIN_CONEXION;
+	}
+
+	private static int anchoLugar(Pintor p) {
+		return SITIOS.values().stream().mapToInt(s -> p.mide("fina_10", s.nombre)).max().orElse(0);
+	}
+
+	private static int anchoTitulo(Pintor p, ListaPayload.Jugador f) {
+		return p.mide("gruesa_10", f.titulo()) + 14;
+	}
+
+	/** Quien acaba de llegar puede salir antes de que el servidor cuente algo de él. */
+	private static ListaPayload.Jugador ficha(PlayerInfo j) {
+		UUID id = j.getProfile().id();
+		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, "", 0));
+	}
+
+	/** La barra de desplazamiento, y un velo donde la lista continúa. */
+	private static void barra(Pintor p, float x0, float y, int ancho, int vista, int todas) {
+		int velo = Math.round(Math.min(1, bajada / 20) * 255), velo2 = Math.round(Math.min(1, (tope - bajada) / 20) * 255);
+		p.caja(x0 + 2, y - 4, ancho - 14, 18, 0, velo << 24 | NOCHE & 0xFFFFFF, NOCHE & 0xFFFFFF, false);
+		p.caja(x0 + 2, y + vista - 14, ancho - 14, 18, 0, NOCHE2 & 0xFFFFFF, velo2 << 24 | NOCHE2 & 0xFFFFFF, false);
+		float largo = Math.max(28, (float) vista * vista / todas), x = x0 + ancho - MARGEN / 2F - 2;
+		p.caja(x, y, 4, vista, 2, 0x26A5B4D4);
+		p.caja(x, y + (vista - largo) * bajada / tope, 4, largo, 2, 0xFF7CC4FF, BARRA2, false);
+	}
+
+	/** El logotipo y cuántos hay; la línea de abajo enseña cuántas plazas están ocupadas. */
+	private static void cabecera(Pintor p, float x0, float y0, int ancho, int n) {
+		p.caja(x0, y0, ancho, 40, 15, BARRA, BARRA2, true);
+		p.caja(x0, y0 + 18, ancho, CABECERA - 18, 0, BARRA, BARRA2, true);
+		p.imagen("logo", x0 + 18, y0 + 11, 157, 34, 0xFFFFFFFF);
+		float x = x0 + ancho - 18;
+		String max = "/" + plazas, cuantos = Integer.toString(n), que = n == 1 ? "jugador" : "jugadores";
+		p.texto("gruesa_10", que, x - p.mide("gruesa_10", que), y0 + 45, 0xFFDCEBFF);
+		x -= p.mide("gruesa_13", max);
+		p.texto("gruesa_13", max, x, y0 + 32, 0xFFBFDCFF);
+		p.texto("gruesa_26", cuantos, x - p.mide("gruesa_26", cuantos) - 2, y0 + 32, 0xFFFFFFFF);
+		p.caja(x0, y0 + CABECERA - 3, ancho, 3, 0, 0x4D0B1C40);
+		p.caja(x0, y0 + CABECERA - 3, ancho * Math.min(1F, (float) n / Math.max(1, plazas)), 3, 0, 0xFFFFE08A, ORO, true);
+	}
+
+	/** Datos útiles, repartidos a lo ancho; si no caben los tres, los primeros. */
+	private static void pie(Pintor p, float x0, float y0, int ancho) {
+		int cuantos = DATOS.length;
+		while (cuantos > 1 && Arrays.stream(DATOS, 0, cuantos).mapToInt(d -> anchoDato(p, d)).max().orElse(0) + 16 > (ancho - 2 * MARGEN) / cuantos) {
+			cuantos--;
+		}
+		float parte = (ancho - 2F * MARGEN) / cuantos;
+		p.caja(x0, y0, ancho, 1, 0, 0x1FA5B4D4);
+		for (int i = 0; i < cuantos; i++) {
+			Sitio d = DATOS[i];
+			String[] texto = d.nombre.split("\\|");
+			float x = x0 + MARGEN + parte * i + (parte - anchoDato(p, d)) / 2;
+			if (i > 0) {
+				p.caja(x0 + MARGEN + parte * i, y0 + 12, 1, PIE - 24, 0, 0x26A5B4D4);
+			}
+			p.caja(x, y0 + 10, 26, 26, 8, 0x33000000 | d.color & 0xFFFFFF);
+			p.imagen(d.icono, x + 6, y0 + 16, 14, 14, d.color);
+			p.texto("fina_10", texto[0], x + 34, y0 + 20, APAGADO);
+			p.texto("gruesa_13", texto[1], x + 34, y0 + 34, BLANCO);
+		}
+	}
+
+	private static int anchoDato(Pintor p, Sitio d) {
+		String[] texto = d.nombre.split("\\|");
+		return 34 + Math.max(p.mide("fina_10", texto[0]), p.mide("gruesa_13", texto[1]));
+	}
+
+	private static void fila(Pintor p, PlayerInfo j, float x, float y, int w, int h, Columnas columnas, boolean propia) {
+		ListaPayload.Jugador f = ficha(j);
+		int fondo = propia ? PROPIA : CARTA, cara = h > 24 ? h - 10 : h - 5;
+		p.caja(x, y, w, h, 7, fondo);
+		if (propia) {
+			p.borde(x, y, w, h, 7, 1, ORO);
+		}
+		float centro = y + h / 2F, tx = x + 6 + cara + 8;
+		p.cara(j.getSkin().body().texturePath(), j.showHat(), x + 6, y + (h - cara) / 2F, cara, 4, fondo);
+
+		// De derecha a izquierda: conexión, lugar y, en lo que queda, el nombre y su título.
+		if (columnas.conexion) {
+			conexion(p, j.getLatency(), x + w - 9, centro, columnas.cifra);
+		}
+		float fin = x + w - columnas.derecha(p);
+		Sitio sitio = f.ausente() && f.lugar() != Lugar.ENTRANDO ? AUSENTE : SITIOS.get(f.lugar());
+		if (sitio != null && columnas.lugar) {
+			p.imagen(sitio.icono, fin, centro - 5.5F, 11, 11, sitio.color);
+			p.texto("fina_10", sitio.nombre, fin + LUGAR_ICONO, centro + 4, sitio == AUSENTE ? APAGADO : SUAVE);
+		}
+		if (f.admin()) {
+			p.imagen("corona", tx, centro - 5, 10, 10, ORO);
+			tx += 13;
+		}
+		String nombre = p.recortar("gruesa_13", j.getProfile().name(), fin - tx);
+		tx += p.texto("gruesa_13", nombre, tx, centro + 4.5F, sitio == AUSENTE ? SUAVE : BLANCO) + 9;
+		int tw = anchoTitulo(p, f);
+		if (!f.titulo().isEmpty() && tx + tw <= fin + 2) {
+			p.caja(tx, centro - 7.5F, tw, 15, 7.5F, 0x2E000000 | f.color() & 0xFFFFFF);
+			p.texto("gruesa_10", f.titulo(), tx + 7, centro + 3.5F, 0xFF000000 | f.color());
+		}
+	}
+
+	/** Tres barras y, si cabe, los milisegundos. Hasta la primera medida, el juego dice 0. */
+	private static void conexion(Pintor p, int ms, float x, float centro, boolean conCifra) {
+		int llenas = ms <= 0 ? 0 : ms < 80 ? 3 : ms < 160 ? 2 : 1;
+		int color = llenas == 3 ? VERDE : llenas == 2 ? ORO : CORAL;
 		for (int i = 0; i < 3; i++) {
 			float h = 4 + 3 * i;
-			p.caja(x - 11 + 4 * i, centro + 5 - h, 3, h, 1, i < llenas ? senal(f.ms) : apagada);
+			p.caja(x - 11 + 4 * i, centro + 5 - h, 3, h, 1, i < llenas ? color : 0x33FFFFFF);
 		}
-		p.derecha("fina_10", f.ms + " ms", x - 16, centro + 4, SUAVE);
-	}
-
-	private static void nombre(Pintor p, String letra, Fila f, float x, float base, float cabe) {
-		if (f.admin) {
-			p.imagen("corona", x, base - 9, 10, 10, ORO);
-			x += 13;
-			cabe -= 13;
+		if (conCifra && ms > 0) {
+			String cifra = Math.min(ms, 999) + " ms";
+			p.texto("fina_10", cifra, x - 16 - p.mide("fina_10", cifra), centro + 4, SUAVE);
 		}
-		p.texto(letra, p.recortar(letra, f.nombre, cabe), x, base, f.ausente ? SUAVE : BLANCO);
-	}
-
-	private static void lugar(Pintor p, Fila f, float x, float base) {
-		p.imagen(f.ausente ? "ausente" : f.lugar.icono, x, base - 9, 11, 11, f.ausente ? APAGADO : f.lugar.color);
-		p.texto("fina_10", f.ausente ? "Ausente" : f.lugar.nombre, x + 14, base, f.ausente ? APAGADO : SUAVE);
-	}
-
-	/** Etiqueta del título, como las del chat, con el fondo tenue. */
-	private static void etiqueta(Pintor p, Fila f, float x, float centro) {
-		int w = p.mide("gruesa_10", f.titulo) + 14;
-		p.caja(x, centro - 7.5F, w, 15, 7.5F, 0x2E000000 | f.tono & 0xFFFFFF);
-		p.texto("gruesa_10", f.titulo, x + 7, centro + 3.5F, f.tono);
-	}
-
-	/** Propuesta 1: el mundo se desenfoca y cada jugador tiene su tarjeta. */
-	private static void tarjetas(Pintor p, List<Fila> filas, float entra) {
-		int n = filas.size(), cols = n <= 4 ? 2 : n <= 21 ? 3 : 4;
-		boolean justa = n > 21;
-		int w = justa ? 190 : 216, h = justa ? 40 : 46, aire = 8, cara = justa ? 26 : 30;
-		int porCol = (n + cols - 1) / cols, total = cols * w + (cols - 1) * aire;
-		p.caja(0, 0, p.ancho, p.alto, 0, 0xB80A1022, 0xD80A1022, false);
-		float x0 = (p.ancho - total) / 2F, y0 = Math.max(18, (p.alto - (60 + porCol * (h + aire))) / 2F - 10) + (1 - entra) * 14;
-		p.imagen("logo", x0, y0, 184, 40, 0xFFFFFFFF);
-		String max = "/ 30";
-		float x = x0 + total - p.mide("fina_12", max);
-		p.texto("fina_12", max, x, y0 + 28, SUAVE);
-		String cuantos = Integer.toString(n);
-		x -= p.mide("gruesa_26", cuantos) + 5;
-		p.texto("gruesa_26", cuantos, x, y0 + 28, BLANCO);
-		p.derecha("fina_12", "Jugadores conectados", x - 10, y0 + 28, SUAVE);
-		y0 += 56;
-		for (int i = 0; i < n; i++) {
-			Fila f = filas.get(i);
-			float cx = x0 + i % cols * (w + aire), cy = y0 + i / cols * (h + aire);
-			int fondo = f.yo ? 0xFF4A2F96 : CARTA;
-			if (f.yo) {
-				p.caja(cx, cy, w, h, 9, fondo, 0xFF6D45D6, true);
-			} else {
-				p.caja(cx, cy, w, h, 9, fondo, f.ausente ? CARTA : 0xFF22325A, true);
-			}
-			float m = (h - cara) / 2F;
-			p.cara(f.piel, true, cx + m, cy + m, cara, 6, fondo);
-			float tx = cx + m + cara + 9;
-			nombre(p, "gruesa_13", f, tx, cy + h / 2F - 1.5F, w - m - cara - 9 - 26);
-			if (f.titulo != null && !f.ausente) {
-				p.texto("gruesa_10", f.titulo, tx, cy + h / 2F + 12, f.tono);
-			} else {
-				p.texto("fina_10", f.ausente ? "Ausente" : f.lugar.nombre, tx, cy + h / 2F + 12, f.yo ? 0xFFD9CCFF : SUAVE);
-			}
-			p.imagen(f.ausente ? "ausente" : f.lugar.icono, cx + w - 23, cy + h / 2F - 15, 13, 13, f.ausente ? APAGADO : f.lugar.color);
-			for (int k = 0; k < 3; k++) {
-				float a = 3 + 2.5F * k;
-				p.caja(cx + w - 22 + 4 * k, cy + h / 2F + 12 - a, 3, a, 1, k < (f.ms < 80 ? 3 : f.ms < 160 ? 2 : 1) ? senal(f.ms) : 0x33FFFFFF);
-			}
-		}
-	}
-
-	/** Propuesta 2: un panel que entra por la derecha y agrupa a cada uno por el lugar donde está. */
-	private static void lateral(Pintor p, List<Fila> filas, float entra) {
-		int n = filas.size();
-		List<Object> todo = new ArrayList<>();
-		for (Lugar l : Lugar.values()) {
-			List<Fila> suyas = filas.stream().filter(f -> f.lugar == l).toList();
-			if (!suyas.isEmpty()) {
-				todo.add(l);
-				todo.addAll(suyas);
-			}
-		}
-		float cabe1 = p.alto - 96;
-		int rotulos = todo.size() - n, cols = n * 23 + rotulos * 30 > cabe1 ? 2 : 1, w = cols == 2 ? 236 : 276, aire = 16, ancho = cols * w + (cols - 1) * aire + 36;
-		float x0 = p.ancho - ancho * entra, alto = p.alto;
-		p.caja(x0 - 40, 0, 40, alto, 0, 0x00060A18, 0x66060A18, true);
-		p.caja(x0, 0, ancho + 4, alto, 0, 0xFA121B36, 0xFA0C1226, false);
-		p.caja(x0, 0, ancho + 4, 66, 0, 0xFF7C4FE0, 0xFF4B2C9E, true);
-		p.imagen("logo", x0 + 18, 16, 152, 33, 0xFFFFFFFF);
-		String cuantos = n + " de 30";
-		int cw = p.mide("gruesa_13", cuantos) + 28;
-		p.caja(x0 + ancho - 18 - cw, 21, cw, 24, 12, 0x66120A30);
-		p.caja(x0 + ancho - 18 - cw + 9, 30, 6, 6, 3, 0xFF7CEBA0);
-		p.texto("gruesa_13", cuantos, x0 + ancho - 18 - cw + 20, 37.5F, BLANCO);
-		float arriba = 80, y = arriba, x = x0 + 18, tope = (alto - arriba - 16);
-		float fila = Math.min(26, cols == 1 ? (tope - rotulos * 30) / n : (tope * 2 - 30 - rotulos * 30) / n);
-		float media = cols == 1 ? tope + 99 : (n * fila + rotulos * 30) / 2 + fila;
-		boolean segunda = false;
-		for (int i = 0; i < todo.size(); i++) {
-			boolean rotulo = todo.get(i) instanceof Lugar;
-			if (cols == 2 && !segunda && y - arriba + (rotulo ? 30 + fila : fila) > media) {
-				segunda = true;
-				x += w + aire;
-				y = arriba;
-			}
-			if (todo.get(i) instanceof Lugar l) {
-				long hay = filas.stream().filter(f -> f.lugar == l).count();
-				p.imagen(l.icono, x, y + 5, 12, 12, l.color);
-				int tw = p.texto("gruesa_10", l.nombre, x + 17, y + 14.5F, l.color);
-				p.texto("fina_10", Long.toString(hay), x + 17 + tw + 6, y + 14.5F, APAGADO);
-				y += 23;
-				continue;
-			}
-			Fila f = (Fila) todo.get(i);
-			int fondo = f.yo ? 0xFF33285F : ARGB.srgbLerp(y / alto, 0xFF121B36, 0xFF0C1226);
-			if (f.yo) {
-				p.caja(x - 5, y, w + 10, fila - 1, 7, 0xFF33285F);
-				p.caja(x - 5, y + fila / 2 - 7, 3, 13, 1.5F, ORO);
-			}
-			float arribaFila = y;
-			y += (fila - 25) / 2;
-			p.cara(f.piel, true, x + 2, y + 3, 18, 4, fondo);
-			float cabe = w - 62;
-			nombre(p, "gruesa_13", f, x + 28, y + 16.5F, cabe);
-			float tx = x + 28 + (f.admin ? 13 : 0) + p.mide("gruesa_13", f.nombre) + 8;
-			if (f.ausente) {
-				p.imagen("ausente", tx, y + 7, 10, 10, APAGADO);
-			} else if (f.titulo != null && tx + p.mide("gruesa_10", f.titulo) + 14 < x + w - 18) {
-				etiqueta(p, f, tx, y + 12);
-			}
-			for (int k = 0; k < 3; k++) {
-				float a = 4 + 3 * k;
-				p.caja(x + w - 13 + 4 * k, y + 17 - a, 3, a, 1, k < (f.ms < 80 ? 3 : f.ms < 160 ? 2 : 1) ? senal(f.ms) : 0x33FFFFFF);
-			}
-			y = arribaFila;
-			y += fila;
-			if (i + 1 < todo.size() && todo.get(i + 1) instanceof Lugar) {
-				y += 7;
-			}
-		}
-	}
-
-	/** Propuesta 3: el panel de «Mi perfil» convertido en marcador, con una fila por jugador. */
-	private static void marcador(Pintor p, List<Fila> filas, float entra) {
-		int n = filas.size(), cols = n > 12 ? 2 : 1, w = cols == 2 ? 390 : 560, aire = 10, h = n > 24 ? 25 : 30;
-		int porCol = (n + cols - 1) / cols, ancho = cols * w + (cols - 1) * aire + 28, cab = 58, alto = cab + 14 + porCol * (h + 3) + 32;
-		float x0 = (p.ancho - ancho) / 2F, y0 = Math.max(12, (p.alto - alto) / 2F - 14) - (1 - entra) * 16;
-		p.caja(0, 0, p.ancho, p.alto, 0, 0x660A1022);
-		p.caja(x0 - 1, y0 + 3, ancho + 2, alto + 2, 16, 0x55000000);
-		p.caja(x0, y0, ancho, alto, 15, 0xFF131D38, 0xFF0F172D, false);
-		p.caja(x0, y0, ancho, cab, 15, 0xFF7C4FE0, 0xFF5631B0, true);
-		p.caja(x0, y0 + cab - 16, ancho, 16, 0, 0xFF7C4FE0, 0xFF5631B0, true);
-		p.imagen("logo", x0 + 18, y0 + 12, 157, 34, 0xFFFFFFFF);
-		String cuantos = n + " de 30 jugadores";
-		int cw = p.mide("gruesa_13", cuantos) + 32;
-		p.caja(x0 + ancho - 16 - cw, y0 + 16, cw, 26, 13, 0x73120A30);
-		p.caja(x0 + ancho - 16 - cw + 11, y0 + 26, 6, 6, 3, 0xFF7CEBA0);
-		p.texto("gruesa_13", cuantos, x0 + ancho - 16 - cw + 22, y0 + 33.5F, BLANCO);
-		for (int i = 0; i < n; i++) {
-			Fila f = filas.get(i);
-			float x = x0 + 14 + i / porCol * (w + aire), y = y0 + cab + 12 + i % porCol * (h + 3);
-			int fondo = f.yo ? 0xFF3A2D6B : CARTA;
-			p.caja(x, y, w, h, 7, fondo);
-			if (f.yo) {
-				p.borde(x, y, w, h, 7, 1, ORO);
-			}
-			int cara = h - 10;
-			float c = y + h / 2F;
-			p.cara(f.piel, true, x + 6, y + 5, cara, 4, fondo);
-			float tx = x + 6 + cara + 8, fin = x + w - (cols == 2 ? 158 : 230);
-			nombre(p, "gruesa_13", f, tx, c + 4.5F, fin - tx);
-			tx += (f.admin ? 13 : 0) + p.mide("gruesa_13", f.nombre) + 9;
-			if (f.titulo != null && tx + p.mide("gruesa_10", f.titulo) + 14 <= fin + 8) {
-				etiqueta(p, f, tx, c);
-			}
-			lugar(p, f, fin + 12, c + 4);
-			conexion(p, f, x + w - 9, c, 0x33FFFFFF);
-		}
-		String pie = "/ayuda   ·   discord.gg/Calvos   ·   calvos.gg";
-		p.texto("fina_10", pie, x0 + (ancho - p.mide("fina_10", pie)) / 2F, y0 + alto - 12, APAGADO);
-	}
-
-	private static List<Fila> demo(int n) {
-		String[] nombres = {"NkrowOne", "Marta_92", "TitoRamon", "xLunaaa", "PabloGZ", "Nerea_MC", "DaniBuilds", "SrPixel", "Claudia07", "Txema", "IreneCraft", "ElMarques", "Ruben_G", "Lola_Gamer", "Gonzalo13", "AlbaRedstone", "Kike_TNT", "MiriamPlay", "Hugo_X", "Carmen_S", "Iker2010", "SaraCreeper", "JaviMina", "Noa_Craft", "Quique", "VeroMC", "Adri_Pro", "LuciaB", "OscarEnd", "PatriM"};
-		String[] caras = {"gus", "maruja", "anselmo", "lucia", "iker", "nuria", "chema", "tono", "candela", "paco", "pura", "berto", "fermin", "remedios"};
-		Object[][] titulos = {{"Leyenda calva", 0xFFE0A6FF}, {"Lobo de mar", 0xFFFF8A80}, null, {"Brillo propio", 0xFFFFF3B0}, {"Máquina", 0xFFFF8AC4}, null, {"Pelón", 0xFFFFC93C}, null, {"Sin champú", 0xFF8CF0C0}, null, null};
-		Random r = new Random(7);
-		List<Fila> filas = new ArrayList<>();
-		for (int i = 0; i < n; i++) {
-			Object[] t = titulos[i % titulos.length];
-			int k = r.nextInt(100);
-			Lugar l = i == 0 || k < 34 ? Lugar.CIUDAD : k < 56 ? Lugar.PARCELA : k < 80 ? Lugar.SALVAJE : k < 88 ? Lugar.NETHER : Lugar.JUEGOS;
-			filas.add(new Fila(nombres[i], Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/entity/vecino_" + caras[i % caras.length] + ".png"),
-				t == null ? null : (String) t[0], t == null ? 0 : (int) t[1], l, r.nextInt(10) == 0 ? 190 : 18 + r.nextInt(90), i % 9 == 5, i == 0, i == 3));
-		}
-		return filas;
 	}
 }
