@@ -50,7 +50,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 ## Reglas del juego
 
 **Parcelas**
-- Pequeña (14×14) gratis, mediana (32×32) 1500 monedas, grande (72×72) 15 000 (antes 6000; quien ya la tiene la conserva). Una de cada, en ese orden.
+- Pequeña (14×14) gratis, mediana (32×32) 3000 monedas (antes 1500), grande (72×72) 15 000 (antes 6000); quien ya las tiene las conserva. Una de cada, en ese orden.
 - La **entrada** es un arco de piedra con faroles sobre el camino, con una placa que dice de quién es. Al hacer clic en la placa, o en el baúl morado si no es tuya, se abre su menú, que solo invita a comprar a quien le toca ese tamaño y tiene las monedas.
 - Al dejar una se vacía y no se devuelve el dinero. Quien deja la pequeña teniendo otra puede coger otra pequeña gratis.
 - Los amigos construyen y abren cofres también cuando el dueño no está.
