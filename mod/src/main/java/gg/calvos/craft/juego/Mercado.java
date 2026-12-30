@@ -48,8 +48,8 @@ public final class Mercado {
 		}
 	}
 
-	/** Algo que vende Candela; {@code entregar} dice cómo se da. */
-	private record Articulo(int precio, String nota, Function<ServerPlayer, ItemStack> muestra, Consumer<ServerPlayer> entregar) {
+	/** Algo que vende Candela; {@code entregar} dice cómo se da. Su precio de cada día lo lleva {@link Existencias}. */
+	private record Articulo(Existencias.Ficha ficha, String nota, Function<ServerPlayer, ItemStack> muestra, Consumer<ServerPlayer> entregar) {
 	}
 
 	/** Algo que compra Candela, siempre de lote en lote. */
@@ -115,17 +115,22 @@ public final class Mercado {
 		j.getInventory().add(i);
 	}
 
-	private static void objeto(List<Articulo> l, Item item, int cuantos, int precio) {
-		l.add(new Articulo(precio, null, j -> new ItemStack(item, cuantos), j -> meter(j, new ItemStack(item, cuantos))));
+	/** @param clave con la que se recuerda su precio: la misma en todos los colores y maderas */
+	private static Existencias.Ficha ficha(String clave, int precio) {
+		return new Existencias.Ficha("mercado_" + clave, precio, 0, null);
+	}
+
+	private static void objeto(List<Articulo> l, String clave, Item item, int cuantos, int precio) {
+		l.add(new Articulo(ficha(clave, precio), null, j -> new ItemStack(item, cuantos), j -> meter(j, new ItemStack(item, cuantos))));
 	}
 
 	/** De otro mod: si algún día se quita, el hueco queda vacío y ya está. */
-	private static void mueble(List<Articulo> l, String id, int precio) {
+	private static void mueble(List<Articulo> l, String clave, String id, int precio) {
 		Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).orElse(null);
 		if (item == null) {
 			l.add(null);
 		} else {
-			objeto(l, item, 1, precio);
+			objeto(l, clave, item, 1, precio);
 		}
 	}
 
@@ -138,7 +143,7 @@ public final class Mercado {
 		List<Articulo> l = new ArrayList<>();
 		for (String dato : CASA[pagina - 1]) {
 			String[] d = dato.split(" ");
-			mueble(l, "casa:" + d[0].replace("*", CASA_COLORES.get(color)), Integer.parseInt(d[1]));
+			mueble(l, d[0].replace("_*", ""), "casa:" + d[0].replace("*", CASA_COLORES.get(color)), Integer.parseInt(d[1]));
 		}
 		return l;
 	}
@@ -148,30 +153,31 @@ public final class Mercado {
 		if (deHoy == null || diaDeHoy != Economia.hoy()) {
 			List<Articulo> l = new ArrayList<>();
 			String m = MADERAS.get(madera());
-			mueble(l, "tsa:" + m + "_chair_with_cushion", 60);
-			mueble(l, "tsa:" + m + "_table", 60);
-			mueble(l, "tsa:" + m + "_sidetable", 80);
-			mueble(l, "tsa:" + m + "_cabinet", 90);
-			mueble(l, "tsa:" + m + "_dresser", 90);
-			mueble(l, "tsa:" + m + "_shelf", 60);
-			mueble(l, "tsa:" + m + "_park_bench", 80);
-			mueble(l, "tsa:wooden_" + m + "_picnic_table", 90);
-			objeto(l, Items.CONCRETE.pick(DyeColor.WHITE), 64, 80);
-			objeto(l, Items.QUARTZ_BLOCK, 32, 120);
-			objeto(l, Items.GLASS, 64, 60);
-			objeto(l, Items.SEA_LANTERN, 16, 100);
-			objeto(l, Items.LANTERN, 16, 70);
-			objeto(l, Items.GRASS_BLOCK, 64, 60);
-			objeto(l, Items.MOSS_BLOCK, 64, 60);
-			objeto(l, Items.FLOWERING_AZALEA, 8, 50);
-			objeto(l, Items.ENDER_CHEST, 1, 350);
-			l.add(new Articulo(150, "Cabeza decorativa con tu aspecto", Mercado::cabeza, j -> meter(j, cabeza(j))));
-			mueble(l, "polydecorations:globe", 120);
-			mueble(l, "polydecorations:brazier", 90);
-			objeto(l, Items.FIREWORK_ROCKET, 16, 60);
-			objeto(l, Items.NAME_TAG, 1, 90);
-			objeto(l, Items.SADDLE, 1, 200);
-			objeto(l, Items.SHULKER_BOX, 1, 1200);
+			mueble(l, "silla_cojin", "tsa:" + m + "_chair_with_cushion", 60);
+			mueble(l, "mesa", "tsa:" + m + "_table", 60);
+			mueble(l, "mesita", "tsa:" + m + "_sidetable", 80);
+			mueble(l, "vitrina", "tsa:" + m + "_cabinet", 90);
+			mueble(l, "comoda", "tsa:" + m + "_dresser", 90);
+			mueble(l, "estanteria", "tsa:" + m + "_shelf", 60);
+			mueble(l, "banco", "tsa:" + m + "_park_bench", 80);
+			mueble(l, "mesa_campo", "tsa:wooden_" + m + "_picnic_table", 90);
+			// Ni cristal ni bloque de cuarzo corrientes: con ellos se hacen paneles, botellas y cuarzo, que los aldeanos pagan con esmeraldas que Candela compra.
+			objeto(l, "hormigon", Items.CONCRETE.pick(DyeColor.WHITE), 64, 80);
+			objeto(l, "cuarzo", Items.SMOOTH_QUARTZ, 32, 120);
+			objeto(l, "cristal", Items.STAINED_GLASS.pick(DyeColor.LIGHT_BLUE), 64, 60);
+			objeto(l, "linterna_marina", Items.SEA_LANTERN, 16, 100);
+			objeto(l, "farolillo", Items.LANTERN, 16, 70);
+			objeto(l, "hierba", Items.GRASS_BLOCK, 64, 60);
+			objeto(l, "musgo", Items.MOSS_BLOCK, 64, 60);
+			objeto(l, "azalea", Items.FLOWERING_AZALEA, 8, 50);
+			objeto(l, "cofre_ender", Items.ENDER_CHEST, 1, 350);
+			l.add(new Articulo(ficha("cabeza", 150), "Cabeza decorativa con tu aspecto", Mercado::cabeza, j -> meter(j, cabeza(j))));
+			mueble(l, "globo", "polydecorations:globe", 120);
+			mueble(l, "brasero", "polydecorations:brazier", 90);
+			objeto(l, "cohetes", Items.FIREWORK_ROCKET, 16, 60);
+			objeto(l, "etiqueta", Items.NAME_TAG, 1, 90);
+			objeto(l, "montura", Items.SADDLE, 1, 200);
+			objeto(l, "shulker", Items.SHULKER_BOX, 1, 1200);
 			deHoy = l;
 			diaDeHoy = Economia.hoy();
 		}
@@ -220,19 +226,27 @@ public final class Mercado {
 		return j.getInventory().getFreeSlot() < 0;
 	}
 
-	private static String comprar(ServerPlayer j, Articulo a) {
-		int falta = a.precio - Parcelas.cuenta(j.getUUID()).monedas;
+	/** @param visto el precio que tenía delante al hacer clic */
+	private static String comprar(ServerPlayer j, Articulo a, int visto) {
+		int precio = Existencias.mercado(a.ficha);
+		if (precio > visto) {
+			return "Ahora cuesta " + precio + " monedas.";
+		}
+		int falta = precio - Parcelas.cuenta(j.getUUID()).monedas;
 		if (falta > 0) {
 			return "Te faltan " + falta + " monedas.";
 		}
 		if (lleno(j)) {
 			return "Tu inventario está lleno.";
 		}
-		Parcelas.pagar(j.getUUID(), a.precio, "Compras en el mercado");
+		if (!Parcelas.pagar(j.getUUID(), precio, "Compras en el mercado")) {
+			return "Te faltan monedas.";
+		}
 		a.entregar.accept(j);
+		Existencias.vendido(j.getUUID(), a.ficha);
 		asentar(j);
 		sonar(j, SoundEvents.VILLAGER_YES, 1.2F);
-		return "Compra realizada: -" + a.precio + " monedas.";
+		return "Compra realizada: -" + precio + " monedas.";
 	}
 
 	private static String vender(ServerPlayer j, Pedido p) {
@@ -475,13 +489,14 @@ public final class Mercado {
 				if (a == null) {
 					continue;
 				}
-				String cual = this.pagina + " " + n + " " + this.color;
+				int precio = Existencias.mercado(a.ficha);
+				String cual = this.pagina + " " + n + " " + this.color + " " + precio;
 				List<String> notas = new ArrayList<>();
 				if (a.nota != null) {
 					notas.add("&7" + a.nota);
 				}
-				notas.add((tengo >= a.precio ? "&e" : "&c") + a.precio + " monedas");
-				this.muestra(PRIMERO + n / 8 * 9 + 1 + n % 8, a.muestra.apply(this.jugador), notas, x -> this.cobrar(cual, a.precio, j -> comprar(j, a)));
+				notas.add((tengo >= precio ? "&e" : "&c") + precio + " monedas");
+				this.muestra(PRIMERO + n / 8 * 9 + 1 + n % 8, a.muestra.apply(this.jugador), notas, x -> this.cobrar(cual, precio, j -> comprar(j, a, precio)));
 			}
 		}
 
