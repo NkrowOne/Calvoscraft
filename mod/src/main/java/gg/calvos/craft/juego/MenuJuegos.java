@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** La ventana de /juegos: qué se puede jugar ahora y cómo va la semana. */
 final class MenuJuegos {
-	private static final int ANCHO = 230;
+	private static final int ANCHO = 230, MEDIO = 150;
 	private static final int PUESTOS = 3;
 
 	private MenuJuegos() {
@@ -37,9 +37,9 @@ final class MenuJuegos {
 		} else if (Marcador.apagado()) {
 			ahora = "&fLos juegos están desactivados por ahora.";
 		} else if (p == null) {
-			ahora = "&fPartidas cortas contra los demás, cada media hora\n&fo cuando tú quieras. Tu inventario queda guardado.";
+			ahora = "&fPartidas cortas en grupo, cada media hora\n&fo cuando tú quieras. Tu inventario queda guardado.";
 			for (Tipo k : Tipo.values()) {
-				botones.add(boton("&a" + k.nombre, "&f" + k.reglas + (k == Tipo.MENU ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), ANCHO, orden("/juegos convocar " + k.clave())));
+				botones.add(boton("&a" + k.nombre, "&f" + k.reglas + (k == Tipo.MENU ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), MEDIO, orden("/juegos convocar " + k.clave())));
 			}
 		} else if (Juegos.enEspera()) {
 			ahora = "&6" + p.tipo.nombre + " &fempieza enseguida.\n&7" + p.tipo.reglas;
@@ -56,7 +56,7 @@ final class MenuJuegos {
 			Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, List.of(texto(ahora), texto(semana(j))), List.of(), botones, null, 1);
 			return;
 		}
-		Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, List.of(texto(ahora), texto(semana(j))), List.of(), botones, boton("Cerrar", null, 100, null), 1);
+		Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, List.of(texto(ahora), texto(semana(j))), List.of(), botones, boton("Cerrar", null, 100, null), botones.size() > 2 ? 2 : 1);
 	}
 
 	private static String semana(ServerPlayer j) {
