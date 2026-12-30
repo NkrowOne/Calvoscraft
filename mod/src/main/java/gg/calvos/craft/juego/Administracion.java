@@ -114,7 +114,7 @@ final class Administracion {
 		new String[] {"Deshacer destrozos", """
 			&f1. Ve al lugar del destrozo y abre &eDestrozos&f.
 			&f2. Pulsa &eInspeccionar bloques &fy haz clic en uno: verás quién lo cambió.
-			&f3. Escribe el nombre del jugador y pulsa &eVista previa&f. Solo tú ves el resultado.
+			&f3. Escribe el nombre del jugador y elige cómo quedaría: &eSin su última hora &fo &eSin su último día&f. Solo tú ves el resultado.
 			&f4. Si es correcto, pulsa &aAplicar&f. Si no, &cDescartar&f.
 
 			&7Actúa a 20 bloques a tu alrededor. El historial guarda 60 días.""", "tnt"},

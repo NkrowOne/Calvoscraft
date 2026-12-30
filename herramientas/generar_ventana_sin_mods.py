@@ -75,7 +75,7 @@ def podio():
 def iconos(suelto, jar):
     """Los objetos de los botones, por el nombre que les da el servidor en «boton("tnt", ...)», y la figura de cada juego."""
     java = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
-    usados = sorted({n for f in java.glob("*.java") for n in re.findall(r'\bboton\("([a-z_:]+)",', f.read_text())})
+    usados = sorted({n for f in java.glob("*.java") for n in re.findall(r'(?:\bboton\(|\(Tema\.[A-Z]+, )"([a-z_:]+)",', f.read_text())})
     hay, salen = set(zipfile.ZipFile(jar).namelist()), {}
     for n in usados:
         cual = DIBUJOS.get(n) or (f"calvoscraft:item/{n.split(':')[1]}" if ":" in n else f"minecraft:item/{n}")

@@ -1,6 +1,30 @@
 {
  "actualizaciones": [
   {
+   "id": "baul-por-pasos",
+   "apartados": [
+    {"icono": "purple_shulker_box", "titulo": "Tu baúl", "cambios": [
+     "El baúl empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500.",
+     "Conservas todo lo que tenías guardado: lo que no cabe en tus huecos sale en filas apagadas, de las que solo puedes sacar.",
+     "Si ya lo habías ampliado, mantienes tus 108 huecos."
+    ]},
+    {"icono": "grass_block", "titulo": "Parcelas", "cambios": [
+     "Al hacer clic en la placa de una parcela verás su barrio, si la zona es transitada, cuántos vecinos tiene y a qué distancia está la plaza.",
+     "Si aún no puedes pagarla, verás cuántas monedas te faltan y cómo conseguirlas."
+    ]},
+    {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
+     "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
+     "Los juegos salen con su dibujo, y la clasificación, con un podio.",
+     "Cada menú tiene su color: verde en el mercado, granate en la armería, azul en la inmobiliaria y morado en el baúl.",
+     "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."
+    ]},
+    {"icono": "recovery_compass", "titulo": "Tumbas", "solo": "java", "cambios": [
+     "Con CalvosCraft Launcher, verás tus tumbas de las últimas 24 horas si están a menos de un kilómetro.",
+     "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas."
+    ]}
+   ]
+  },
+  {
    "id": "noche-de-caza",
    "apartados": [
     {"icono": "iron_sword", "titulo": "Noche de caza", "cambios": [

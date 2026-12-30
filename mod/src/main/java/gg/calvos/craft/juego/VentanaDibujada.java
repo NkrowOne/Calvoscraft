@@ -124,7 +124,13 @@ final class VentanaDibujada {
 			while (columnas > 1 && todos.size() % columnas != columnas - 1) {
 				todos.add(invisible());
 			}
-			todos.add(columnas == 1 ? salida : ancho(temas.isEmpty() && discretos == 0 ? salida : Ventanas.discreto(salida), suyo));
+			ActionButton cierra = columnas == 1 ? salida : ancho(temas.isEmpty() && discretos == 0 ? salida : Ventanas.discreto(salida), suyo);
+			if (columnas == 3 && todos.size() > 3 && vacio(todos.get(todos.size() - 2)) && vacio(todos.getLast())) {
+				todos.set(todos.size() - 1, cierra); // Sola en su fila, en el centro.
+				todos.add(invisible());
+			} else {
+				todos.add(cierra);
+			}
 		}
 		while (todos.size() % columnas != 0) {
 			todos.add(invisible());
@@ -619,11 +625,12 @@ final class VentanaDibujada {
 
 	/** Con nuestra letra y, si es de un jugador, con su cara. */
 	private static ActionButton rotular(ActionButton b) {
-		MutableComponent rotulo = Marca.leer(b.button().label()).containsKey("imagen") && b.button().width() > LETRERO ? launcher(b.button().label()) : rotulo(b.button().label());
+		boolean letrero = Marca.leer(b.button().label()).containsKey("imagen") && b.button().width() > LETRERO;
+		MutableComponent rotulo = letrero ? launcher(b.button().label()) : rotulo(b.button().label());
 		String icono = List.of("figura", "imagen", "icono").stream().map(Marca.leer(b.button().label())::get).filter(Objects::nonNull).findFirst().orElse(null);
 		JsonObject iconos = LAMINA.datos.getAsJsonObject("iconos");
 		// Solo si cabe con el nombre: uno que no cabe, Minecraft lo pasea de lado a lado.
-		if (rotulo != null && icono != null && b.button().width() <= LETRERO && iconos.has(icono) && ANCHO_ICONO + LAMINA.ancho(b.button().label().getString(), BOTON) <= b.button().width() - 4) {
+		if (rotulo != null && icono != null && !letrero && iconos.has(icono) && ANCHO_ICONO + LAMINA.ancho(b.button().label().getString(), BOTON) <= b.button().width() - 4) {
 			rotulo = Component.empty().append(LAMINA.pieza(iconos.get(icono).getAsString(), icono.equals("corona") ? ORO : 0xFFFFFF)).append(espacio(3)).append(rotulo).withStyle(Style::withoutShadow);
 		}
 		return rotulo == null || vacio(b) ? b : new ActionButton(new CommonButtonData(rotulo, b.button().tooltip(), b.button().width()), b.action());

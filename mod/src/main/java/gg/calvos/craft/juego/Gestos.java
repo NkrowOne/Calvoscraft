@@ -32,10 +32,10 @@ public final class Gestos {
 		LLORAR(Tema.EMOCIONES, "ghast_tear", "Llorar", "Llora sin consuelo", "a2969c42-520f-4c5c-a024-a7d0a2b7b4d1"),
 		VOLTERETA(Tema.EMOCIONES, "rabbit_foot", "Voltereta", "Da una voltereta hacia atrás", "ebfb1e69-330a-4970-8bca-f5625c90681a"),
 		PERDEDOR(Tema.EMOCIONES, "target", "Perdedor", "Búrlate de quien ha perdido", "2130a91a-da37-499f-a62c-196f17bb3603"),
-		CARAMELL(Tema.BAILES, "sunflower", "Caramelldansen", "El baile de las manos en la cabeza", "d877a4b8-3046-4d41-8324-a58e230f4a60"),
-		PINGUINO(Tema.BAILES, "ink_sac", "Club Penguin", "El baile del pingüino", "ffdcfa49-0000-0000-0000-000000000000"),
+		CARAMELL(Tema.INTERNET, "sunflower", "Caramelldansen", "El baile de las manos en la cabeza", "d877a4b8-3046-4d41-8324-a58e230f4a60"),
+		PINGUINO(Tema.INTERNET, "ink_sac", "Club Penguin", "El baile del pingüino", "ffdcfa49-0000-0000-0000-000000000000"),
 		COSACO(Tema.BAILES, "leather_boots", "Baile cosaco", "Baila en cuclillas, dando patadas", "01a53a42-2fd2-418c-8e46-e4ee1ff9ee6a"),
-		POCION(Tema.BAILES, "potion", "Baile de la poción", "El baile de la poción de Roblox", "f9f6669d-f1b3-4170-8bc5-475a9a600439"),
+		POCION(Tema.INTERNET, "potion", "Baile de la poción", "El baile de la poción de Roblox", "f9f6669d-f1b3-4170-8bc5-475a9a600439"),
 		GROOVE(Tema.BAILES, "note_block", "Let's Groove", "Baila al ritmo de la música", "01a0d4e6-fe9d-7e96-ac6d-fd99a1c3605c"),
 		TWERK(Tema.BAILES, "honey_bottle", "Twerk", "Mueve las caderas", "87e8adf4-0000-0000-0000-000000000000");
 
@@ -61,7 +61,7 @@ public final class Gestos {
 	}
 
 	private enum Tema {
-		SENAS("Saludos y señas"), EMOCIONES("Emociones"), BAILES("Bailes");
+		SENAS("Saludos y señas"), EMOCIONES("Emociones"), BAILES("Bailes"), INTERNET("Bailes de internet");
 
 		private final String nombre;
 

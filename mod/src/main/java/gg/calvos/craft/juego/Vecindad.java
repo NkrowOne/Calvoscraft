@@ -47,9 +47,9 @@ record Vecindad(int cerca, int ocupadas, int vecinos, int activos) {
 		}
 	}
 
-	/** Mucha gente si la mitad de alrededor tiene un vecino que sigue jugando. */
+	/** Muy transitada, con tres vecinos o más que sigan jugando, al menos uno por cada dos parcelas de alrededor. */
 	String zona() {
-		return this.vecinos == 0 ? "Sin vecinos" : this.activos * 2 >= this.cerca ? "Muy transitada" : this.activos * 5 >= this.cerca ? "Habitada" : "Tranquila";
+		return this.vecinos == 0 ? "Sin vecinos" : this.activos >= 3 && this.activos * 2 >= this.cerca ? "Muy transitada" : this.activos * 5 >= this.cerca ? "Habitada" : "Tranquila";
 	}
 
 	String frase() {

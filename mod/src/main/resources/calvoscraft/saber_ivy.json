@@ -521,8 +521,8 @@
  "respuesta": ["Escribe \"/baul\" en cualquier punto de la ciudad: es tu baúl personal, y nadie más puede abrirlo. Con \"/baul guardar\" dejas dentro todo lo que llevas.", "Guarda tus objetos de supervivencia en \"/baul\". Si estás en modo creativo, sal antes con \"/creativo\"."]},
 
 {"id": "baul_grande", "tema": "ampliar tu baúl",
- "preguntas": ["cómo amplío el baúl", "baúl más grande", "más espacio en el baúl", "se me ha llenado el baúl", "cuántos huecos tiene el baúl"],
- "respuesta": "El baúl tiene 54 huecos y se puede ampliar a 108. Escribe \"/monedas\" y elige el baúl ampliado."},
+ "preguntas": ["cómo amplío el baúl", "cuánto cuesta ampliar el baúl", "baúl más grande", "más espacio en el baúl", "se me ha llenado el baúl", "cuántos huecos tiene el baúl"],
+ "respuesta": "Empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500. Escribe \"/baul ampliar\" o pulsa «Ampliar» dentro del baúl."},
 
 {"id": "cofres", "tema": "los cofres de tu parcela",
  "preguntas": ["no puedo abrir un cofre", "los cofres de mi parcela no se abren", "me pueden robar los cofres", "pueden robarme en mi parcela", "está protegida mi parcela", "me pueden destrozar la casa", "protección contra griefers"],

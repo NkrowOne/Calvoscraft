@@ -1528,7 +1528,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/barrier.png",
+   "file": "minecraft:item/arrow.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1537,7 +1537,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/bell.png",
+   "file": "minecraft:item/barrier.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1546,7 +1546,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/book.png",
+   "file": "minecraft:item/bell.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1555,7 +1555,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/bricks.png",
+   "file": "minecraft:item/book.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1564,11 +1564,20 @@
   },
   {
    "type": "bitmap",
+   "file": "minecraft:block/bricks.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue44b"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:gui/titulo/gorros.png",
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue44b"
+    "\ue44c"
    ]
   },
   {
@@ -1577,7 +1586,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue44c"
+    "\ue44d"
    ]
   },
   {
@@ -1586,7 +1595,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue44d"
+    "\ue44e"
    ]
   },
   {
@@ -1595,7 +1604,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue44e"
+    "\ue44f"
    ]
   },
   {
@@ -1604,7 +1613,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue44f"
+    "\ue450"
    ]
   },
   {
@@ -1613,7 +1622,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue450"
+    "\ue451"
    ]
   },
   {
@@ -1622,7 +1631,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue451"
+    "\ue452"
    ]
   },
   {
@@ -1631,7 +1640,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue452"
+    "\ue453"
    ]
   },
   {
@@ -1640,7 +1649,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue453"
+    "\ue454"
    ]
   },
   {
@@ -1649,7 +1658,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue454"
+    "\ue455"
    ]
   },
   {
@@ -1658,7 +1667,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue455"
+    "\ue456"
    ]
   },
   {
@@ -1667,7 +1676,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue456"
+    "\ue457"
    ]
   },
   {
@@ -1676,7 +1685,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue457"
+    "\ue458"
    ]
   },
   {
@@ -1685,7 +1694,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue458"
+    "\ue459"
    ]
   },
   {
@@ -1694,21 +1703,12 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue459"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "minecraft:block/glass.png",
-   "height": 11,
-   "ascent": 9,
-   "chars": [
     "\ue45a"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/goat_horn.png",
+   "file": "minecraft:item/ghast_tear.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1717,7 +1717,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/gold_ingot.png",
+   "file": "minecraft:block/glass.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1726,7 +1726,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/golden_apple.png",
+   "file": "minecraft:item/goat_horn.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1735,16 +1735,16 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/parcela.png",
-   "height": 15,
-   "ascent": 11,
+   "file": "minecraft:item/gold_ingot.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue45e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/gray_dye.png",
+   "file": "minecraft:item/golden_apple.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1753,16 +1753,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_door.png",
-   "height": 11,
-   "ascent": 9,
+   "file": "calvoscraft:gui/titulo/parcela.png",
+   "height": 15,
+   "ascent": 11,
    "chars": [
     "\ue460"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_ingot.png",
+   "file": "minecraft:item/gray_dye.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1771,7 +1771,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/iron_sword.png",
+   "file": "minecraft:item/honey_bottle.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1780,7 +1780,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/jukebox_side.png",
+   "file": "minecraft:item/ink_sac.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1789,7 +1789,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/lead.png",
+   "file": "minecraft:item/iron_door.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1798,7 +1798,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/lime_dye.png",
+   "file": "minecraft:item/iron_ingot.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1807,7 +1807,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/music_disc_cat.png",
+   "file": "minecraft:item/iron_sword.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1816,7 +1816,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/name_tag.png",
+   "file": "minecraft:block/jukebox_side.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1825,7 +1825,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/nether_star.png",
+   "file": "minecraft:item/lead.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1834,7 +1834,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/note_block.png",
+   "file": "minecraft:item/leather_boots.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1843,7 +1843,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/oak_door.png",
+   "file": "minecraft:item/lime_dye.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1852,16 +1852,16 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/venta.png",
-   "height": 15,
-   "ascent": 11,
+   "file": "minecraft:item/music_disc_cat.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue46b"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/oak_hanging_sign.png",
+   "file": "minecraft:item/name_tag.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1870,7 +1870,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/oak_sign.png",
+   "file": "minecraft:item/nether_star.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1879,34 +1879,34 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/amigos.png",
-   "height": 15,
-   "ascent": 11,
+   "file": "minecraft:block/note_block.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue46e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/baul.png",
-   "height": 15,
-   "ascent": 11,
+   "file": "minecraft:item/oak_door.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue46f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/recovery_compass_00.png",
-   "height": 11,
-   "ascent": 9,
+   "file": "calvoscraft:gui/titulo/venta.png",
+   "height": 15,
+   "ascent": 11,
    "chars": [
     "\ue470"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/red_bed_head_up.png",
+   "file": "minecraft:item/oak_hanging_sign.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1915,25 +1915,25 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/escudo.png",
-   "height": 15,
-   "ascent": 11,
+   "file": "minecraft:item/oak_sign.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue472"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/spyglass.png",
-   "height": 11,
-   "ascent": 9,
+   "file": "calvoscraft:gui/titulo/amigos.png",
+   "height": 15,
+   "ascent": 11,
    "chars": [
     "\ue473"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/structure_void.png",
+   "file": "minecraft:item/potion.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1942,16 +1942,16 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/sunflower_front.png",
-   "height": 11,
-   "ascent": 9,
+   "file": "calvoscraft:gui/titulo/baul.png",
+   "height": 15,
+   "ascent": 11,
    "chars": [
     "\ue475"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/target_side.png",
+   "file": "minecraft:item/rabbit_foot.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1960,16 +1960,16 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/juegos.png",
-   "height": 15,
-   "ascent": 11,
+   "file": "minecraft:item/recovery_compass_00.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue477"
    ]
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/trident.png",
+   "file": "minecraft:block/red_bed_head_up.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1978,7 +1978,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/candado.png",
+   "file": "calvoscraft:gui/titulo/escudo.png",
    "height": 15,
    "ascent": 11,
    "chars": [
@@ -1987,7 +1987,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/water_bucket.png",
+   "file": "minecraft:item/slime_ball.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -1996,7 +1996,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/writable_book.png",
+   "file": "minecraft:item/spyglass.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2005,7 +2005,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/written_book.png",
+   "file": "minecraft:item/structure_void.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2014,61 +2014,61 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/juego_brocha.png",
-   "height": 19,
-   "ascent": 13,
+   "file": "minecraft:block/sunflower_front.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue47d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/juego_calva.png",
-   "height": 19,
-   "ascent": 13,
+   "file": "minecraft:block/target_side.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue47e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/juego_creeper.png",
-   "height": 19,
-   "ascent": 13,
+   "file": "calvoscraft:gui/titulo/juegos.png",
+   "height": 15,
+   "ascent": 11,
    "chars": [
     "\ue47f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/juego_dice.png",
-   "height": 19,
-   "ascent": 13,
+   "file": "minecraft:item/trident.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue480"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/juego_menu.png",
-   "height": 19,
-   "ascent": 13,
+   "file": "calvoscraft:gui/titulo/candado.png",
+   "height": 15,
+   "ascent": 11,
    "chars": [
     "\ue481"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/titulo/juego_patata.png",
-   "height": 19,
-   "ascent": 13,
+   "file": "minecraft:item/water_bucket.png",
+   "height": 11,
+   "ascent": 9,
    "chars": [
     "\ue482"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/lista/corona.png",
+   "file": "minecraft:item/writable_book.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2077,11 +2077,83 @@
   },
   {
    "type": "bitmap",
+   "file": "minecraft:item/written_book.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue484"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_brocha.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue485"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_calva.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue486"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_creeper.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue487"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_dice.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue488"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_menu.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue489"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_patata.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue48a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/lista/corona.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue48b"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:gui/lista/discord.png",
    "height": 9,
    "ascent": 8,
    "chars": [
-    "\ue484"
+    "\ue48c"
    ]
   }
  ]
