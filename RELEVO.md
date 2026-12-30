@@ -167,7 +167,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Aviso del modpack | `mod/.../Modpack.java` y `Bienvenida.java`; la versión cambia sola con los mods de cliente |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
 | Ajustes del servidor, Tablist y AutoHost | `despliegue/server.properties`, `servidor/config/solstice/config.conf` y `servidor/config/polymer/auto-host.json` |
-| Fotos y portada de la web | `web/publico/fotos/` y `web/portada/crear_portada.py` |
+| Web, guía de juego (`/ayuda`) y sus imágenes | `web/publico/`; de dónde sale cada imagen y cómo se añade un capítulo, en `web/LEEME.md` |
 
 ## Cómo probar
 
