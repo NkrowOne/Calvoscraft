@@ -45,7 +45,7 @@ public final class Ordenes {
 			"ciudad", "salvaje", "tumba", "noria", "casa",
 			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
-			"contrasena", "vincular", "sentarse", "recetas", "gestos"
+			"contraseña", "vincular", "sentarse", "recetas", "gestos"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
@@ -90,7 +90,7 @@ public final class Ordenes {
 		costumbre("responder", "reply");
 		costumbre("correo", "carta", "buzon");
 		costumbre("ignorar", "bloquear", "block");
-		costumbre("contrasena", "clave", "password", "changepassword");
+		costumbre("contraseña", "clave", "password", "changepassword");
 		costumbre("vincular", "unir", "unircuentas", "enlazar", "cuentas", "link", "linkaccount");
 		costumbre("vincular separar", "desvincular", "unlink", "unlinkaccount");
 		costumbre("sentarse", "sentar", "silla");
@@ -198,7 +198,7 @@ public final class Ordenes {
 		};
 	}
 
-	/** «/Baúl» vale como «/baul», y «/tp» como «/ir»: si lo escrito no es un comando que el jugador pueda usar, se busca lo que quería decir. */
+	/** «/Baúl» vale como «/baul», «/contrasena» como «/contraseña» y «/tp» como «/ir»: si lo escrito no es un comando que el jugador pueda usar, se busca lo que quería decir. */
 	public static String corregir(CommandDispatcher<?> comandos, CommandSourceStack quien, String texto) {
 		String raiz = texto.split(" ", 2)[0];
 		boolean existe = comandos.getRoot().getChild(raiz) != null;

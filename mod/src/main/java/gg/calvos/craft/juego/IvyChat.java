@@ -48,7 +48,7 @@ public final class IvyChat {
 		Los comandos de los jugadores son solo estos, escritos así; no menciones ninguno más: /ayuda (menú con todo), /ivy (preguntarte), /discord, /parcela, /amigos, /creativo, /baul, /baul guardar, /ciudad (volver a la plaza), /salvaje, \
 		/tumba (acercarse a los objetos tras morir), /noria, /casa guardar y /casa (guardar un lugar y volver; se puede añadir un nombre), /casa lista, /casa borrar nombre, /perfil (en un solo menú, lo que tiene pendiente hoy, su progreso y «Mi colección», con todo lo ganado y comprado: títulos, gorros, auras, entradas de parcela y premios de las estatuas, que se ponen y se quitan con un clic; con el modpack, también con la tecla C), /monedas, /pagar Nombre cantidad, /mercado, /armeria, /inmobiliaria, /misiones, /calvomatica, /clasificacion (combates entre jugadores), /sebusca (carteles de recompensa: ofrecer monedas a quien derrote a un jugador), /ir (ir con alguien, con botones), \
 		/traer Nombre (proponerle que venga), /aceptar, /rechazar, /mensaje Nombre texto (en privado), /responder texto, /correo enviar Nombre texto (si no está conectado), /ignorar Nombre, /skin (con el nombre de una cuenta oficial), /skin quitar, /sentarse, /recetas, \
-		/muebles (en modo creativo), /parcela libres, /parcela visitar Nombre, /gestos (saludar, bailar o señalar), /musica (grabar una canción del servidor o una propia en un disco, un cuerno de cabra o una cabeza y oírla en un tocadiscos), /voicechat invite Nombre, /contrasena (cambiarla) y /vincular (unir la cuenta de Java y la de Bedrock para jugar en las dos con la misma partida: en Java da un código que se escribe en Bedrock). Si no sabes algo, dilo y remite a /ayuda o a discord.gg/Calvos.""";
+		/muebles (en modo creativo), /parcela libres, /parcela visitar Nombre, /gestos (saludar, bailar o señalar), /musica (grabar una canción del servidor o una propia en un disco, un cuerno de cabra o una cabeza y oírla en un tocadiscos), /voicechat invite Nombre, /contraseña (cambiarla) y /vincular (unir la cuenta de Java y la de Bedrock para jugar en las dos con la misma partida: en Java da un código que se escribe en Bedrock). Si no sabes algo, dilo y remite a /ayuda o a discord.gg/Calvos.""";
 
 	private static final Map<UUID, Long> ULTIMA = new ConcurrentHashMap<>();
 	private static final AtomicInteger GIRO = new AtomicInteger();
@@ -342,7 +342,7 @@ public final class IvyChat {
 			return "Entra desde Java y escribe /vincular: recibirás un código. Después, entra desde Bedrock y escribe /vincular y ese código. Jugarás en los dos con la partida de Java.";
 		}
 		if (tiene(f, " contrasen", " password")) {
-			return "Para cambiar tu contraseña, escribe /contrasena y rellena la ventana. Si la has olvidado, pide ayuda en discord.gg/Calvos. No se la digas a nadie.";
+			return "Para cambiar tu contraseña, escribe /contraseña y rellena la ventana. Si la has olvidado, pide ayuda en discord.gg/Calvos. No se la digas a nadie.";
 		}
 		if (tiene(f, " mensaje", " susurr", " hablar con ")) {
 			return "Para hablar en privado, escribe /mensaje, el nombre del jugador y tu texto. Para contestar, usa /responder. Si no está conectado, envíale un /correo.";

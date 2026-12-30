@@ -107,7 +107,7 @@ public final class Nombres {
 				.then(literal("quitar").executes(c -> hacer(c, "skin clear")))
 				.then(argument("nombre", StringArgumentType.word()).executes(c -> hacer(c, "skin set mojang " + StringArgumentType.getString(c, "nombre"))))
 		);
-		d.register(literal("contrasena").executes(c -> Comandos.con(c, (j, x) -> Ventanas.contrasena(j, null))));
+		d.register(literal("contraseña").executes(c -> Comandos.con(c, (j, x) -> Ventanas.contrasena(j, null))));
 		d.register(
 			literal("recetas").executes(c -> hacer(c, "polydex"))
 				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> hacer(c, "polydex search " + StringArgumentType.getString(c, "objeto"))))
