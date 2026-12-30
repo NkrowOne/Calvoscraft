@@ -4,7 +4,7 @@ Las medidas y las piezas comunes son las de calvomatica.py. Mira hacia z negativ
 
 import numpy as np
 
-from calvomatica import BLANCO, BOMBILLA, CAPSULAS, CRISTAL, HONDO, MARMOL, ORO, PIEZAS, REFLEJO, _nueva, bombillas, capsula, monton, peana, reflejos
+from calvomatica import BLANCO, BOMBILLA, CAPSULAS, CRISTAL, HONDO, MARMOL, ORO, PIEZAS, REFLEJO, _nueva, bombillas, monton, peana, reflejos
 from escultor import alrededor, giro
 
 CRISTAL_EJE = (0, 45, 0)
@@ -41,7 +41,6 @@ def calvo():
         e.quita(e.bloque((i * 2.0, 14.4, -16.5), (0.14, 1.0, 0.4)))
     pon(e.tubo([(0, 9.4, -11.0), (0, 9.6, -16.0), (0, 7.4, -20.0), (0, 4.6, -21.8), (0, 3.2, -22.6)], [3.0, 3.3, 3.3, 2.9, 1.7]), "lengua", 0.0)
     e.quita(e.tubo([(0, 13.2, -14.0), (0, 12.9, -17.4), (0, 10.0, -22.0), (0, 7.4, -24.0)], [0.5, 0.55, 0.5, 0.4]), 0.8)
-    capsula(e, (0.4, 14.2, -19.4), 2.6, "rojo", giro(10, 0, 20))
     # nariz
     pon(e.hueso((0, 27.0, -15.4), (0, 21.4, -18.4), 1.5, 2.7), "piel", 0.8)
     for q in (-1, 1):
