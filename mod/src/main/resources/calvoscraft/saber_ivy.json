@@ -161,6 +161,7 @@
 	"creeper": "creeper*, criper*, kriper*",
 	"rey": "rey creeper, asalto, asaltos, jefe final, boss",
 	"danar": "daño, daños, dañar, daña, hago daño, hacer daño, hace daño",
+	"descubrir": "descubr*, turismo, turista*, tour, visita guiada, recorrido, recorrer, conocer la ciudad, ver la ciudad, lugares de la ciudad, sitios de la ciudad, lugares por descubrir, que hay en la ciudad",
 	"caza": "noche de caza, noches de caza, caza*, cacer*, criatura gigante, criaturas gigantes, bicho gigante, bichos gigantes, monstruo gigante, monstruos gigantes, tejedora, cerril, peñasco, arana gigante, jabali*, tortuga gigante, los miercoles, evento del miercoles",
 	"torneo": "torneo*, podio, evento*, los viernes",
 	"concurso": "concurso*, obra de la semana, votar, votacion*, voto",
@@ -748,6 +749,10 @@
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
  "respuesta": "El torneo es los viernes a las 21:00, hora de España: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar. Quien gana tiene su figura en la plaza hasta el siguiente."},
+
+{"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
+ "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
+ "respuesta": ["Escribe \"/descubrir\", elige un lugar o pulsa Empezar y sigue la flecha de la parte superior de la pantalla. Cada lugar da 25 monedas la primera vez y, al encontrarlos todos, recibes una tirada gratis.", "Con \"/descubrir\" conoces la ciudad: la Calvomática, el mercado, la noria, las estatuas y más. Una flecha te guía, y cada lugar nuevo te da 25 monedas."]},
 
 {"id": "caza", "tema": "la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué es la noche de caza", "cuándo es la noche de caza", "a qué hora es la caza", "caza", "cómo participo en la noche de caza", "qué pasa los miércoles", "eventos de caza", "cómo encuentro a las criaturas gigantes", "dónde están las criaturas gigantes", "hay noche de caza hoy", "dónde está la tejedora", "cómo se usa la caza"],
