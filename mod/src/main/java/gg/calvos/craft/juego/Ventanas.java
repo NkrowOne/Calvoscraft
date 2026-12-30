@@ -183,7 +183,7 @@ public final class Ventanas {
 			j, "&lCómo conseguir monedas", true, DialogAction.CLOSE,
 			List.of(texto(
 				saldo(j) + "\n\n&dRegalo diario de Ivy&f: de 100 a 250 monedas, y 550 el séptimo día seguido"
-					+ "\n&dEncargo de Ivy&f: " + Encargos.PAGA + " monedas al día\n&6Misiones de los vecinos&f: de 40 a 80 monedas por capítulo"
+					+ "\n&dEncargo de Ivy&f: " + Encargos.PAGA + " monedas al día\n&dEncargo de la semana&f: " + (Semana.TAREAS * Semana.PAGA + Semana.EXTRA) + " monedas por sus tres tareas (/perfil)\n&6Misiones de los vecinos&f: de 40 a 80 monedas por capítulo"
 					+ "\n&aMercado&f: vende recursos a Candela o a otros jugadores\n&bProgresos&f: de 20 a 150 monedas por cada uno"
 			)),
 			List.of(),
@@ -256,7 +256,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&lIr con alguien", true, DialogAction.CLOSE,
-			List.of(texto(solo ? "&fNo hay nadie más en línea en este momento." : "&fLa otra persona recibe la petición y debe aceptarla.")), List.of(), botones,
+			List.of(texto(solo ? "&fNo hay nadie más en línea en este momento." : "&fLa otra persona debe aceptar tu petición de teletransporte.")), List.of(), botones,
 			solo ? null : boton("Cerrar", null, 100, null), solo ? 1 : 2
 		);
 	}
@@ -360,7 +360,7 @@ public final class Ventanas {
 	static void dejar(ServerPlayer j, Plano.Parcela p) {
 		abrir(
 			j, "&c&l¿Dejar la parcela " + p.id() + "?", true, DialogAction.CLOSE,
-			List.of(texto("&fSe eliminará &ctodo su contenido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven.")), List.of(),
+			List.of(texto("&fSe eliminará &ctodo su contenido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven." + (Parcelas.sinReclamos(j.getUUID()) && p.tamano().precio == 0 ? "\n&eHoy ya no podrás reclamar otra parcela gratuita: tendrás que esperar a mañana." : ""))), List.of(),
 			List.of(boton("&fNo, conservarla", null, 220, null), boton("&cSí, borrarla", null, 220, orden("/parcela dejar " + p.id() + " confirmar"))), null, 1
 		);
 	}
@@ -374,7 +374,7 @@ public final class Ventanas {
 		abrir(
 			j, "&6&lClasificación", true, DialogAction.CLOSE,
 			List.of(texto("&7Clasificación de combates entre jugadores"), texto(s.isEmpty() ? "&fTodavía no hay combates registrados." : s.toString().strip())), List.of(),
-			List.of(boton("Cerrar", null, 120, null)), null, 1
+			List.of(boton("&eSe busca", "&7Recompensas por ganar a otros jugadores", 120, orden("/sebusca")), boton("Cerrar", null, 120, null)), null, 1
 		);
 	}
 
