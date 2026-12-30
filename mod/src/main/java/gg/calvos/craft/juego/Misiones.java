@@ -249,6 +249,25 @@ public final class Misiones {
 		return Math.clamp(p.es("cuenta") && !p.stat.equals("descubierto") ? contador(j, p.stat) - c.base : c.avance, 0, p.n);
 	}
 
+	private static boolean planta(ServerPlayer j) {
+		Paso p = paso(j.getUUID());
+		return p != null && p.es("cuenta") && p.stat.equals("planta");
+	}
+
+	/** Vuelve a plantar donde ya había plantado un jugador: no suma. */
+	static void replantado(ServerPlayer j) {
+		if (planta(j)) {
+			Parcelas.cambiar(j.getUUID(), c -> c.base++);
+		}
+	}
+
+	/** Arranca un brote plantado por un jugador: deja de contar, si es que había contado. */
+	static void arrancado(ServerPlayer j) {
+		if (planta(j) && llevo(j) > 0) {
+			replantado(j);
+		}
+	}
+
 	private static int contador(ServerPlayer j, String cual) {
 		var s = j.getStats();
 		return switch (cual) {
@@ -474,6 +493,7 @@ public final class Misiones {
 			c.mision = null;
 			c.paso = c.base = c.avance = 0;
 		});
+		Semana.sumar(j, "misiones", 1);
 		MARCHAS.remove(id);
 		vuelta.forEach(i -> Baul.entregar(j, i));
 		if (fin) {
@@ -646,6 +666,7 @@ public final class Misiones {
 			Parcelas.cambiar(j.getUUID(), c -> { });
 		}
 		Seguimiento.salir(j.getUUID());
+		Semana.salir(j.getUUID());
 	}
 
 	/** Para arreglar a mano lo que haga falta: cuántos capítulos lleva con ese vecino. */

@@ -249,7 +249,7 @@ public final class Mercado {
 		UUID id = j.getUUID();
 		int llevas = vendidoHoy(id);
 		if (llevas >= TOPE) {
-			return "Has alcanzado el límite de hoy.";
+			return "Candela ya no compra más hoy.";
 		}
 		int tiene = cuantos(j, p.item);
 		if (tiene < p.lote) {
@@ -271,6 +271,7 @@ public final class Mercado {
 			c.vendido = llevas + paga;
 			c.diaVenta = Economia.hoy();
 		});
+		Semana.sumar(j, "ventas", paga);
 		asentar(j);
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F);
 		return "Venta realizada: +" + paga + " monedas.";
@@ -373,7 +374,7 @@ public final class Mercado {
 	private static String pie(ServerPlayer j, Pestana p, int pagina, int paginas) {
 		return switch (p) {
 			case COMPRAR -> "Página " + (pagina + 1) + " de " + paginas;
-			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Límite diario alcanzado" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
+			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Candela ya no compra más hoy" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
 			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) && Formularios.usa(j) ? "Pon a la venta lo que quieras" : Economia.veterano(j) ? "Haz clic en un objeto para venderlo" : "Disponible tras " + Economia.HORAS + " horas de juego";
 		};
 	}
@@ -412,7 +413,7 @@ public final class Mercado {
 			this.eligiendo = false;
 			this.contestar(switch (p) {
 				case COMPRAR -> pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : pagina == 2 ? "Baño, jardín y decoración." : "¿En qué puedo ayudarte?";
-				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Has alcanzado el límite de hoy." : "Precio doble hoy: " + NOMBRES_PEDIDO[PEDIDOS.indexOf(estrella())] + ".";
+				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Candela ya no compra más hoy." : "Precio doble hoy: " + NOMBRES_PEDIDO[PEDIDOS.indexOf(estrella())] + ".";
 				case JUGADORES -> Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta.";
 			});
 		}
