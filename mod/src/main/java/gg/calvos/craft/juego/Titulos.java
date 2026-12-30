@@ -23,7 +23,7 @@ final class Titulos {
 			case "La Calvomática", "¿Cómo funciona?", "Premios" -> "calvomatica";
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Juegos del Calvo" -> "juegos";
-			case "Música", "Mis canciones", "Subir una canción" -> "musica";
+			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
 			case "Gestos" -> "gestos";
 			case "Clasificación" -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
@@ -44,6 +44,7 @@ final class Titulos {
 			default -> t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
+				: t.startsWith("¿Eliminar «") ? "musica"
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"
 				: t.startsWith("Contraseña de ") || t.startsWith("¿Cambiar la contraseña") ? "candado"
 				: t.startsWith("Sanciones a ") || t.startsWith("¿Bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"
