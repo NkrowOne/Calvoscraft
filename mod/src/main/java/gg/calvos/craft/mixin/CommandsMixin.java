@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.tree.CommandNode;
+import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Obra;
@@ -41,6 +42,10 @@ abstract class CommandsMixin {
 		raiz = raiz.substring(raiz.indexOf(':') + 1);
 		String parte = partes.size() > 1 ? partes.get(1).getNode().getName() : "";
 		if (Ordenes.atender(j, quien, raiz, parte)) {
+			ci.cancel();
+			return;
+		}
+		if (Administradores.revisar(j, quien, raiz, parte, Commands.trimOptionalPrefix(texto))) {
 			ci.cancel();
 			return;
 		}

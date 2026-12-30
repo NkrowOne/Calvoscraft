@@ -167,7 +167,8 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 		}
 
 		static String datos(Plano.Parcela p, String dueno) {
-			String precio = dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas";
+			Parcelas.Titulo t = Parcelas.titulo(p.id());
+			String precio = t != null && t.venta > 0 ? " · En venta: " + Texto.numero(t.venta) + " monedas" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas";
 			return "Parcela " + p.id() + " · " + p.lado() + "×" + p.lado() + precio;
 		}
 

@@ -105,7 +105,7 @@ H = np.where((np.abs(XC) < 74) & (np.abs(ZC - CZ) < 6), CS, H)
 
 # --- Agua --------------------------------------------------------------------------------------------
 canal = (D > 30.5) & (D < 36.5)
-zrio = 5.5 * np.sin(XC / 34) * suave(np.abs(XC), 52, 90)
+zrio = 5.5 * np.sin(XC / 34) * suave(np.abs(XC), 78, 112)  # recto en el centro: a los dos lados cabe un paseo llano hasta la plaza
 lago_e = np.hypot((np.abs(XC) - 178) * 0.8, ZC - zrio) + (onda - 0.5) * 10
 d_rio = np.abs(ZC - zrio) - (4.4 + 1.8 * ruido(XC, ZC, 22, 31, 2) * suave(np.abs(XC), 90, 120))
 d_rio = np.where((np.abs(XC) < 33) | (np.abs(XC) > 186), 99, d_rio)
@@ -168,7 +168,7 @@ paseo = (D > 36.5) & (D < 44.5)
 muelle = (np.abs(np.abs(ZC - zrio) - 8.2) < 2.6) & (np.abs(XC) > 42) & (np.abs(XC) < 214)
 muelle &= ~((np.abs(XC) > 156) & (lago_e < 17))
 # En el centro el paseo llega hasta el borde del agua, todo a la misma altura.
-ribera = (np.abs(ZC - zrio) < 10.8) & (np.abs(XC) > 43) & (np.abs(XC) < 104)
+ribera = (np.abs(ZC) < 12) & (np.abs(XC) > 43) & (np.abs(XC) < 104)
 muelle &= d_agua > 2  # entre el paseo y el agua queda una playa por la que se sale del río
 muelle |= ribera
 av_ns = (np.abs(XC) < 4.5) & (np.abs(ZC) > 43)
@@ -238,14 +238,14 @@ for x0, z0, x1, z1 in LATERALES:
     explanar(x0, z0, x1, z1, n, 3)
 # Las calles del centro suben con una pendiente única, a la altura justa de cada portal: 74, 76 y 77.
 calle_c = (calzada | acera) & (np.abs(ZC) > 10.8) & (np.abs(ZC) < 58)
-PERFIL = np.interp(np.abs(ZC), [10.8, 13, 21.5, 29, 37, 43.5], [73, P, P, P + 2, P + 2, P + 3])
+PERFIL = np.interp(np.abs(ZC), [21.5, 29, 37, 43.5], [P, P + 2, P + 2, P + 3])
 senda = (np.abs(XC) < 42) & frente
 PERFIL = np.where(senda, np.interp(D, [46, 53], [P, P + 2]), PERFIL)
 seco_ = camino & ~agua
 for _ in range(8):
     m = (H + np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1)) / 5
     H = np.where(seco_ & (D > 46) & ~lomas, m, H)
-H = np.where(ribera & ~agua & (D > 45.5), 73, H)
+H = np.where(ribera & ~agua & (D > 45.5), P, H)
 H = np.where(calle_c, PERFIL, H)
 # El césped de alrededor se acomoda a las aceras.
 solar = np.zeros_like(calle_c)
@@ -329,6 +329,8 @@ for a in range(2 * R):
         if d < 30.5:
             ang = math.atan2(ZC[a, b], XC[a, b])
             radio = abs((ang / (math.pi / 4) + 0.5) % 1 - 0.5) * (math.pi / 4) * d  # distancia al radio más cercano (8)
+            vz = int(abs(ZC[a, b]))
+            de_puente = 11 <= vz <= 14 and abs(XC[a, b]) > vz  # de cada puente del este y del oeste sale una franja blanca hasta el radio que lleva al centro
             if d > 28.8 or 9.6 < d <= 10.8:
                 m = "polished_deepslate"
             elif 27.4 < d <= 28.8 or 10.8 < d <= 11.8:
@@ -337,9 +339,9 @@ for a in range(2 * R):
                 m = "polished_diorite" if (x + z) % 2 else "polished_andesite"
             elif 18.6 < d <= 19.6:
                 m = "light_blue_concrete"
-            elif radio < 0.9:
+            elif radio < 0.9 or de_puente and vz in (12, 13):
                 m = "smooth_quartz"
-            elif radio < 1.9:
+            elif radio < 1.9 or de_puente:
                 m = "polished_deepslate"
             else:
                 m = "stone_bricks" if x % 4 == 0 or z % 4 == 0 else "polished_andesite" if (x // 4 + z // 4) % 2 else "smooth_stone"
@@ -358,7 +360,7 @@ for a in range(2 * R):
             h, y = H[a, b], int(SUELO[a, b])
             if calzada[a, b]:
                 cen = abs(abs(XC[a, b]) - 66)
-                cebra = abs(abs(z + 0.5) - 25.5) < 1.6 or abs(abs(z + 0.5) - 40.5) < 1.6 or 10 < abs(z + 0.5) < 12.6
+                cebra = abs(abs(z + 0.5) - 25.5) < 1.6 or abs(abs(z + 0.5) - 40.5) < 1.6 or 8 < abs(z + 0.5) < 12
                 m = "white_concrete" if cebra and x % 2 or (not cebra and cen < 0.6 and z % 6 < 3) else "gray_concrete"
                 media_b = "gray_concrete_slab[type=bottom]"
             elif rejilla[a, b]:
@@ -366,6 +368,13 @@ for a in range(2 * R):
                 m = "gray_concrete" if centro < 1.2 else pz.mezcla(rng, [("smooth_stone", 5), ("polished_andesite", 2)])
                 if centro < 0.6 and (x + z) % 5 == 0:
                     m = "light_gray_concrete"
+                media_b = "smooth_stone_slab[type=bottom]"
+            elif ribera[a, b]:
+                # Junto al agua, los árboles y las mesas; junto a las fachadas, una franja blanca entre dos claras que lleva a la plaza.
+                f_r = int(abs(z + 0.5))
+                m = "polished_deepslate" if d_agua[a, b] == 1 or f_r == 7 else "smooth_quartz" if f_r in (9, 10) else pz.mezcla(rng, ACERA)
+                if f_r in (8, 11) and x % 8 == 4:
+                    m = "ochre_froglight"
                 media_b = "smooth_stone_slab[type=bottom]"
             elif muelle[a, b]:
                 m = "polished_deepslate" if d_agua[a, b] == 1 else pz.mezcla(rng, ACERA)
@@ -390,6 +399,7 @@ for a in range(2 * R):
             if D[a, b] > 45:
                 L.si_libre(a - R, SUELO[a, b] + 1, b - R, "stone_brick_wall" if (a - R) % 6 == 0 else "iron_bars")
 
+azar_desde(51586)
 # --- Avenida, puente del lago y túneles bajo las lomas ----------------------------------------------------------
 for z in range(-140, 143):
     if abs(z) < 44:
@@ -445,7 +455,7 @@ boca(-125, -1)
 
 
 # --- Puentes de la plaza ---------------------------------------------------------------------------------
-PUENTES = [-90, 90, 20, -20, 160, 200]
+PUENTES = [-90, 90]
 for n_p, g in enumerate(PUENTES):
     a0 = math.radians(g)
     ux, uz = math.cos(a0), math.sin(a0)
@@ -468,9 +478,31 @@ for n_p, g in enumerate(PUENTES):
                 if not 30.6 < t < 36.4 and (abs(t - 30) < 0.6 or abs(t - 37) < 0.6):
                     L.pon(x, y + 2, z, "stone_brick_wall")
                     L.pon(x, y + 3, z, "lantern[hanging=false]")
+# Los del este y el oeste van rectos, de la acera del río a la plaza, y son más bajos.
+for x in range(-38, 38):
+    for z in (*range(-16, -8), *range(8, 16)):
+        u, v = abs(x + 0.5), abs(z + 0.5)
+        if not 26 < u < 37 or D[idx(x, z)] < 28.8 and v in (8.5, 15.5):
+            continue
+        medio = round((P + math.sin(math.pi * (u - 26) / 10)) * 2) / 2
+        y = int(math.floor(medio))
+        if 9 < v < 15:
+            L.pon(x, y, z, "polished_andesite" if (x + z) % 2 else "smooth_stone")
+            L.pon(x, y - 1, z, "stone_bricks")
+            if medio > y:
+                L.pon(x, y + 1, z, "smooth_stone_slab[type=bottom]")
+        elif D[idx(x, z)] < 37:
+            for yy in range(y - 1, y + 1):
+                L.pon(x, yy, z, "stone_bricks")
+            L.pon(x, y + 1, z, "stone_brick_wall")
+            if math.hypot(u + 1, v) >= 37 or u == 26.5 or math.hypot(u - 1, v) < 28.8 and v < 9:
+                L.pon(x, y + 2, z, "stone_brick_wall")
+                L.pon(x, y + 3, z, "lantern[hanging=false]")
 
 
 def en_puente(x, z, margen=3.6):
+    if abs(abs(z) - 12) < margen + 0.4 and 26 < abs(x) < 38:
+        return True
     for g in PUENTES:
         ux, uz = math.cos(math.radians(g)), math.sin(math.radians(g))
         if x * ux + z * uz > 0 and abs(-x * uz + z * ux) < margen:
@@ -488,6 +520,7 @@ for a in range(R - 40, R + 40):
         if 36.5 <= d < 37.5 and abs(z + 0.5) >= 5.5:
             L.si_libre(x, P + 1, z, pz.mezcla(rng, [("azalea_leaves", 4), ("flowering_azalea_leaves", 1)]))
 
+azar_desde(56898)
 # --- Salidas del agua -----------------------------------------------------------------------------------
 # El foso y el río del centro tienen muros: cada pocos metros hay una escala con luz y, a los lados de la plaza, escalinatas.
 def escala(x, z, dx, dz, borde):
@@ -500,10 +533,11 @@ def escala(x, z, dx, dz, borde):
         L.pon(x + dx, y, z + dz, "air")
 
 
-def escalinata(x, z, dx, dz, ancho, borde):
-    """Escalones anchos que suben desde el agua hasta la orilla, hacia (dx, dz). (x, z) = una celda de agua en la primera fila."""
+def escalinata(x, z, dx, dz, ancho, borde, ini=None):
+    """Escalones anchos que suben desde el agua hasta la orilla, hacia (dx, dz). (x, z) = una celda de agua en la primera fila; `ini`, a cuántas empieza la piedra."""
     filas = [(x + t * abs(dz), z + t * abs(dx)) for t in range(ancho)]
-    ini = max(next(k for k in range(12) if seco(a + dx * k, b + dz * k)) for a, b in filas)
+    fijo = ini is not None
+    ini = ini if fijo else max(next(k for k in range(12) if seco(a + dx * k, b + dz * k)) for a, b in filas)
     for a, b in filas:
         for k in range(ini + borde - AGUA + 1):
             px, pz_ = a + dx * k, b + dz * k
@@ -516,10 +550,11 @@ def escalinata(x, z, dx, dz, ancho, borde):
             for y in range(AGUA + sube + 1, borde + 4):
                 L.pon(px, y, pz_, "air")
             SUELO[idx(px, pz_)], ocupado[idx(px, pz_)] = AGUA + sube, True
+            mojado[idx(px, pz_)] = False
     for t in (-1, ancho):
         for k in range(ini, ini + borde - AGUA + 1):
             px, pz_ = x + t * abs(dz) + dx * k, z + t * abs(dx) + dz * k
-            if seco(px, pz_):
+            if fijo or seco(px, pz_):
                 for y in range(AGUA - 2, borde):
                     L.pon(px, y, pz_, "stone_bricks")
                 L.pon(px, borde, pz_, "polished_deepslate")
@@ -546,12 +581,11 @@ for g in range(6, 360, 12):
 for lado in (-1, 1):
     for orilla in (-1, 1):
         for t in (46, 57, 74, 87, 99):
-            x = lado * t
-            z = next(z for z in range(int(round(float(zrio[idx(x, 0)]))), 40 * orilla, orilla) if not mojado[idx(x, z + orilla)])
-            escala(x, z, 0, orilla, 73)
+            x = t if lado > 0 else -t - 1
+            z = next(z for z in range(0, 40 * orilla, orilla) if not mojado[idx(x, z + orilla)])
+            escala(x, z, 0, orilla, P)
         for t in (51, 80, 93):
-            x = lado * t - 1
-            escalinata(x, int(round(float(zrio[idx(x, 0)]))), 0, orilla, 3, 73)
+            escalinata(t - 1 if lado > 0 else -t - 2, 0 if orilla > 0 else -1, 0, orilla, 3, P, 4)  # acaban donde empieza el paso
 for i in range(24):
     g = math.radians((i + 0.5) * 15)
     x, z = math.floor(43 * math.cos(g)), math.floor(43 * math.sin(g))
@@ -614,13 +648,13 @@ def jardinera(cx, cz, r, tipo, h, ra):
 
 jardinera(-21, 5, 4, "roble", 9, 4.6)
 jardinera(20, 6, 4, "roble", 9, 4.6)
-for x, z, g in ((12, 10, 3), (-13, 10, 1)):
+for x, z, g in ((6, 24, 3), (-7, 24, 1)):
     f = {1: "west", 3: "east"}[g]
     for t in range(3):
         L.pon(x, P + 1, z + t, f"spruce_stairs[facing={f},half=bottom,shape=straight]")
 for x, z in ((-6, -25), (5, -25), (-9, 22), (8, 22), (-25, -5), (25, -5)):
     md.farola(L, x, P + 1, z)
-for x, z, c in ((-12, 17, "blue"), (-16, 20, "blue"), (-19, 15, "blue"), (12, 18, "red"), (17, 15, "red")):
+for x, z, c in ((-12, 23, "blue"), (-16, 20, "blue"), (-21, 18, "blue"), (12, 18, "red"), (20, 18, "red")):
     md.sombrilla(L, x, P + 1, z, c)
 md.furgoneta(L, -20, P + 1, 21, "blue", -1)
 md.furgoneta(L, 13, P + 1, 22, "red", -1)
@@ -755,6 +789,7 @@ def mercado(x0, z0):
 
 
 mercado(-11, 3)
+exec((Path(__file__).parent / "puestos.py").read_text())
 
 
 def portal(cx, cz, tipo):
@@ -822,10 +857,12 @@ def tapa_portal(x, z):
 
 
 def tapa_mercado(x, z):
-    """Lo mismo con el puesto del mercado, y además deja libre el sitio de los clientes."""
-    m = meta["mercado"]
-    t = min(1, max(0, ((x - 0) * m["x"] + (z - 15) * (m["z"] - 15)) / (m["x"] ** 2 + (m["z"] - 15) ** 2)))
-    return math.hypot(x - t * m["x"], z - 15 - t * (m["z"] - 15)) < 5
+    """Lo mismo con los puestos, y además deja libre el sitio de los clientes."""
+    for m in (meta["mercado"], meta["armeria"], meta["inmobiliaria"]):
+        t = min(1, max(0, ((x - 0) * m["x"] + (z - 15) * (m["z"] - 15)) / (m["x"] ** 2 + (m["z"] - 15) ** 2)))
+        if math.hypot(x - t * m["x"], z - 15 - t * (m["z"] - 15)) < 5:
+            return True
+    return False
 
 
 # --- Carteles gigantes ------------------------------------------------------------------------------------
@@ -980,7 +1017,9 @@ def puente_rio(xc, media_a):
             if abs(t) > 1:
                 continue
             a, b = idx(x, z)
-            h = 73.4 + 2.6 * (1 - t * t)
+            h = 73.4 + 2.6 * (1 - t * t) if abs(xc) > 100 else P + min(2, (8.5 - abs(z + 0.5)) / 2)  # los del centro empiezan pasado el paseo
+            if abs(xc) < 100 and abs(z + 0.5) > 8:
+                continue
             if h < SUELO[a, b]:
                 continue
             medio = round(h * 2) / 2
@@ -1051,6 +1090,7 @@ for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", 
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------
 meta["spawn"] = {"x": 0, "y": P + 1, "z": 15}
+meta["neones"] += rotulos_puestos  # al final: los de Bedrock van numerados por orden
 meta["parcelas"] = [{"id": n + 1, "t": t, "x": x0, "z": z0, "y": nivel[g], "l": lado} for n, (t, x0, z0, lado, g) in enumerate(RECINTOS)]
 # La entrada de cada parcela: el baúl morado junto al camino y, por encima, la pérgola con la placa (Entradas.java). Delante no crece nada.
 for _, x0, z0, lado, g in RECINTOS:

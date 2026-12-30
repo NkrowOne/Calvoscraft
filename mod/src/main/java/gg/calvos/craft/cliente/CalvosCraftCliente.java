@@ -11,6 +11,7 @@ import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import gg.calvos.craft.red.LauncherRechazo;
+import gg.calvos.craft.red.ListaPayload;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -58,8 +59,11 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(LauncherRechazo.TYPE, (rechazo, contexto) -> anotarRechazo(rechazo.motivo(), contexto.client().getUser().getName()));
+		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(ListaPayload.TYPE, (lista, contexto) -> ListaJugadores.recibir(lista));
 		sesionLauncher = leerSesion();
 		KeyMappingHelper.registerKeyMapping(PERFIL);
+		ClientTickEvents.END_CLIENT_TICK.register(ListaJugadores::tic);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PERFIL.consumeClick()) {
 				// En otro servidor no existe: la tecla no hace nada.
@@ -82,7 +86,10 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 				recientes.mirar(mc);
 			}
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> recientes.guardar());
+		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> {
+			recientes.guardar();
+			ListaJugadores.recibir(null);
+		});
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
 			if (!(pantalla instanceof TitleScreen)) {
 				return;
