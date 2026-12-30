@@ -625,23 +625,24 @@ def ruleta():
         """Mira hacia fuera del anillo, que en una entidad es el norte."""
         return {"origin": [r(-ancho / 2), r(sube - alto / 2), r(z)], "size": [r(ancho), r(alto), 0], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}}
 
-    def anillo(letra, cuantas, cubo, z):
-        return [q for i in range(cuantas) for q in ({"name": f"{letra}{i}", "pivot": [0, 0, 0]}, {"name": f"{letra}{i}t", "parent": f"{letra}{i}", "pivot": [0, 0, z], "cubes": [cubo]})]
+    def anillo(letra, cuales, cubo, z):
+        return [q for i in cuales for q in ({"name": f"{letra}{i}", "pivot": [0, 0, 0]}, {"name": f"{letra}{i}t", "parent": f"{letra}{i}", "pivot": [0, 0, z], "cubes": [cubo]})]
 
     formas = {
-        "cartas": anillo("c", TARJETAS, lamina(16 * unidad, 20 * unidad, -RADIO), -RADIO),
-        "iconos": anillo("c", TARJETAS, lamina(8 * unidad, 8 * unidad, -RADIO - 0.5, 18 / 8 * unidad), -RADIO),
-        "luces": anillo("l", TARJETAS, lamina(4.875 * unidad, 26 * unidad, -RADIO + 1.9), -RADIO),
-        "marco": anillo("m", 1, lamina(20 * unidad, 27 * unidad, -RADIO - 1.9), -RADIO),
-        "premio": anillo("g", 1, lamina(27.2, 27.2, -RADIO - 19.2, 73.6), -RADIO - 19.2),
-        "rayos": anillo("r", 1, lamina(32 * unidad, 32 * unidad, -RADIO - 6.4), -RADIO),
+        # Una forma por tarjeta: «part_visibility» no dibujaba ninguna.
+        **{f"carta{i}": anillo("c", [i], lamina(16 * unidad, 20 * unidad, -RADIO), -RADIO) for i in range(TARJETAS)},
+        **{f"icono{i}": anillo("c", [i], lamina(8 * unidad, 8 * unidad, -RADIO - 0.5, 18 / 8 * unidad), -RADIO) for i in range(TARJETAS)},
+        **{f"luces{par}": anillo("l", range(par, TARJETAS, 2), lamina(4.875 * unidad, 26 * unidad, -RADIO + 1.9), -RADIO) for par in (0, 1)},
+        "marco": anillo("m", [0], lamina(20 * unidad, 27 * unidad, -RADIO - 1.9), -RADIO),
+        "premio": anillo("g", [0], lamina(27.2, 27.2, -RADIO - 19.2, 73.6), -RADIO - 19.2),
+        "rayos": anillo("r", [0], lamina(32 * unidad, 32 * unidad, -RADIO - 6.4), -RADIO),
         "capsulas": [{"name": "k", "pivot": [0, 0, 0]}] + [{
             "name": f"k{i}", "parent": "k", "pivot": [0, 0, 0], "cubes": [{
                 "origin": [-7.2, r(146.4 + i % 3 * 8), r(-28 - i % 2 * 20.8)], "size": [14.4, 14.4, 14.4], "pivot": [0, r(153.6 + i % 3 * 8), r(-20.8 - i % 2 * 20.8)], "rotation": [i * 57, i * 40, i * 74],
                 "uv": {c: {"uv": [i * 2 + 0.5, 0.5], "uv_size": [1, 1]} for c in ("north", "south", "east", "west", "up", "down")}}]} for i in range(6)],
-        "focos": [{"name": "f", "pivot": [0, -60, 0]}] + [{
-            "name": f"f{n}_{i}", "parent": "f", "pivot": [0, 0, 0], "rotation": [0, r((i + 0.5) * 360 / n), 0],
-            "cubes": [{"origin": [-3.2, -60, -105.6], "size": [6.4, 1100, 6.4], "uv": {c: {"uv": [x, 9], "uv_size": [1, 1]} for c in ("north", "south", "east", "west")}}]} for n, x in ((4, 9), (6, 13)) for i in range(n)],
+        **{f"focos{n}": [{"name": "f", "pivot": [0, -60, 0]}] + [{
+            "name": f"f{i}", "parent": "f", "pivot": [0, 0, 0], "rotation": [0, r((i + 0.5) * 360 / n), 0],
+            "cubes": [{"origin": [-3.2, -60, -105.6], "size": [6.4, 1100, 6.4], "uv": {c: {"uv": [x, 9], "uv_size": [1, 1]} for c in ("north", "south", "east", "west")}}]} for i in range(n)] for n, x in ((4, 9), (6, 13))},
     }
     # El eje está dentro de la cabeza, a oscuras, y una entidad se ilumina con la luz del sitio donde está: se pone encima y se dibuja más abajo.
     for q in (q for h in formas.values() for q in h):
@@ -702,22 +703,20 @@ def ruleta():
     hoja = lambda n, cuantas: {"arrays": {"textures": {"Array.hoja": [f"Texture.{n}{i}" for i in range(cuantas)]}}}
     pinta = {}
     for i in range(TARJETAS):
-        solo_esta = [{"*": False}, {f"c{i}": True}, {f"c{i}t": True}]
         # Al enseñar el premio, las demás se apagan.
         apaga = {} if i == gana else {"overlay_color": {"r": 0, "g": 0, "b": 0, "a": "v.fase == 3 ? 0.68 : 0"}}
         for capa, lista in (("carta", [f"Texture.c{n}" for n in puestos]), ("icono", [f"Texture.i{n}" if f"i{n}" in texturas else "Texture.nada" for n in puestos])):
-            pinta[f"{capa}{i}"] = {"arrays": {"textures": {"Array.hoja": lista}}, "geometry": f"Geometry.{capa}s", "materials": [{"*": "Material.default"}], "textures": [f"Array.hoja[v.c{i}]"], "part_visibility": solo_esta, **apaga, **luz}
+            pinta[f"{capa}{i}"] = {"arrays": {"textures": {"Array.hoja": lista}}, "geometry": f"Geometry.{capa}{i}", "materials": [{"*": "Material.default"}], "textures": [f"Array.hoja[v.c{i}]"], **apaga, **luz}
     # Las bombillas van alternas; con el premio, parpadean de su color.
     for par in (0, 1):
         enciende = f"math.mod(math.floor(v.e * 4) + {par}, 2) == 0"
-        pinta[f"luces{par}"] = {**hoja("bombillas", 7), "geometry": "Geometry.luces", "materials": [{"*": "Material.mezcla"}], "textures": [f"Array.hoja[v.fase == 3 ? ({enciende} ? v.nivel : 6) : {4 + par}]"],
-                                "part_visibility": [{"*": False}] + [{f"l{i}{s}": True} for i in range(par, TARJETAS, 2) for s in ("", "t")], **luz}
+        pinta[f"luces{par}"] = {**hoja("bombillas", 7), "geometry": f"Geometry.luces{par}", "materials": [{"*": "Material.mezcla"}], "textures": [f"Array.hoja[v.fase == 3 ? ({enciende} ? v.nivel : 6) : {4 + par}]"], **luz}
     pinta["marco"] = {**hoja("marco", 4), "geometry": "Geometry.marco", "materials": [{"*": "Material.default"}], "textures": ["Array.hoja[v.bajo]"], **luz}
     pinta["premio"] = {"arrays": {"textures": {"Array.hoja": [f"Texture.p{n}" for n in puestos]}}, "geometry": "Geometry.premio", "materials": [{"*": "Material.default"}], "textures": ["Array.hoja[v.premio]"], "part_visibility": [{"*": "v.fase == 3"}], **luz}
     pinta["capsulas"] = {"geometry": "Geometry.capsulas", "materials": [{"*": "Material.default"}], "textures": ["Texture.colores"], **luz}
     pinta["rayos"] = {"geometry": "Geometry.rayos", "materials": [{"*": "Material.mezcla"}], "textures": ["Array.hoja[v.nivel]"], "part_visibility": [{"*": "v.fase == 3"}], **hoja("destello", 4), **luz}
-    pinta["focos"] = {"geometry": "Geometry.focos", "materials": [{"*": "Material.mezcla"}], "textures": ["Texture.colores"],
-                      "part_visibility": [{"*": False}, {"f": True}] + [{f"f{n}_*": f"v.fase == 3 && v.nivel == {q}"} for n, q in ((4, 2), (6, 3))], **luz}
+    for n, q in ((4, 2), (6, 3)):
+        pinta[f"focos{n}"] = {"geometry": f"Geometry.focos{n}", "materials": [{"*": "Material.mezcla"}], "textures": ["Texture.colores"], "part_visibility": [{"*": f"v.fase == 3 && v.nivel == {q}"}], **luz}
     entidad("ruleta", list(formas), texturas, pinta, materiales={"default": "entity_alphatest", "mezcla": "entity_alphablend"},
             animaciones={"gira": {"loop": True, "bones": huesos}},
             scripts={"initialize": ["v.fase = 0; v.desde = 0; v.p = 0; v.e = 0; v.g = 0; v.nace = 0; v.golpe = 0; v.bajo = 0; v.nivel = 0; v.premio = 0; v.abajo = 0;" + " ".join(f"v.c{i} = 0;" for i in range(TARJETAS))], "pre_animation": antes, "animate": ["gira"]})

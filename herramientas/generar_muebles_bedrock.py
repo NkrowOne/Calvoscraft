@@ -32,8 +32,8 @@ from generar_bedrock import P, brillo, entidad
 
 RAIZ = Path(__file__).resolve().parent.parent
 BEDROCK = RAIZ / "servidor/bedrock"
-#: Un bloque de Bedrock no puede medir más de 30 píxeles de lado ni de alto, ni salirse a más de 22 de su centro: si no, el juego no lo dibuja (lo dice su registro de contenido).
-TOPE, LEJOS = 30, 22
+#: Un bloque de Bedrock debe quedarse por debajo de 30 píxeles de lado y de alto, y a menos de 22 de su centro: si no, el juego no lo dibuja (lo dice su registro de contenido).
+TOPE, LEJOS = 29.9, 21.9
 #: Las del juego, con el nombre que tienen en Bedrock.
 VAINILLA = {"crimson_stem": "crimson_log_side", "warped_stem": "warped_stem_side", "farmland_moist": "calvoscraft_tierra", "dirt": "calvoscraft_dirt"}
 ALUMBRAN = {"brazier": 14, "copper_campfire": 14}
@@ -198,6 +198,9 @@ def ajustar(piezas):
             c["origin"], c["size"] = va(c["origin"]), [r(v) for v in np.array(c["size"]) * k]
             if "pivot" in c:
                 c["pivot"] = va(c["pivot"])
+    # Un papel o una toalla a ras del suelo parpadea con él: en Bedrock hace falta más aire que en Java.
+    for n, c in enumerate(c for q in piezas for c in q if c["size"][1] == 0 and c["origin"][1] < 0.3):
+        c["origin"][1] = r(0.3 + n * 0.1)
     return va
 
 
