@@ -303,7 +303,7 @@ public final class Mercado {
 		int paginas = paginas(id, p);
 		var t = Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
-			.append(LAMINA.pieza((p == Pestana.COMPRAR && pagina > 0 ? LAMINA.datos.getAsJsonArray("casa").get(pagina - 1) : LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal())).getAsString()))
+			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal()).getAsString()))
 			.append(LAMINA.centrar("mercado_monedas", 8, 156, monedas, 0xFFFFFF))
 			.append(LAMINA.escribir("mercado_frase", 7.4, 45, frase, 0xD8F3DF))
 			.append(LAMINA.centrar("mercado_pie", 6.6, 88, pie(j, p, pagina, paginas), 0xC3CFEA));
@@ -395,7 +395,7 @@ public final class Mercado {
 				if (this.tactil && p == this.pestana) {
 					continue; // La pestaña en la que ya está no hace falta tocarla.
 				}
-				this.boton(9 + 3 * p.ordinal(), 3, 1, icono(icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, nota), x -> this.pasar(p, 0));
+				this.boton(9 + 3 * p.ordinal(), 3, 1, icono(icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, nota), x -> this.pasar(p, 0), 5 + 56.5 * p.ordinal(), 36, 53, 15.4);
 			}
 			switch (this.pestana) {
 				case COMPRAR -> this.escaparate();
@@ -409,7 +409,7 @@ public final class Mercado {
 				libro.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, nueva);
 				// En «Comprar», las dos últimas casillas son la flecha.
 				int hueco = this.pestana == Pestana.COMPRAR ? 51 : 53;
-				this.getContainer().setItem(hueco, libro);
+				this.getContainer().setItem(hueco, marcar(libro, hueco));
 				this.acciones.put(hueco, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)));
 			}
 			if (!this.dibujado) {
@@ -417,8 +417,8 @@ public final class Mercado {
 			}
 			int paginas = paginas(this.jugador.getUUID(), this.pestana);
 			if (paginas > 1) {
-				this.boton(45, 2, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(this.pestana, Math.floorMod(this.pagina - 1, paginas)));
-				this.boton(52, 2, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(this.pestana, Math.floorMod(this.pagina + 1, paginas)));
+				this.boton(45, 2, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(this.pestana, Math.floorMod(this.pagina - 1, paginas)), 8, 111.8, 34, 11);
+				this.boton(52, 2, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(this.pestana, Math.floorMod(this.pagina + 1, paginas)), 134, 111.8, 34, 11);
 			}
 		}
 

@@ -1,6 +1,8 @@
 package gg.calvos.craft.juego;
 
 import static gg.calvos.craft.juego.Ventanas.boton;
+import static gg.calvos.craft.juego.Ventanas.jugador;
+import static gg.calvos.craft.juego.Ventanas.tabla;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
 import gg.calvos.craft.juego.Partida.Tipo;
@@ -9,16 +11,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.action.Action;
 import net.minecraft.server.dialog.action.StaticAction;
+import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerPlayer;
 
 /** La ventana de /juegos: qué se puede jugar ahora y cómo va la semana. */
 final class MenuJuegos {
 	private static final int ANCHO = 230, MEDIO = 150;
 	private static final int PUESTOS = 3;
+	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
+	private static final Map<String, String> DIBUJOS = Map.of(
+		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "creeper", "creeper_head", "dice", "breeze_rod", "brocha", "orange_dye"
+	);
 
 	private MenuJuegos() {
 	}
@@ -37,54 +45,59 @@ final class MenuJuegos {
 		} else if (Marcador.apagado()) {
 			ahora = "&fLos juegos están desactivados por ahora.";
 		} else if (p == null) {
-			ahora = "&fPartidas cortas en grupo, cada media hora\n&fo cuando tú quieras. Tu inventario queda guardado.";
+			ahora = "&fPartidas cortas en grupo, cada media hora o cuando tú quieras. Tu inventario queda guardado.";
 			for (Tipo k : Tipo.values()) {
-				botones.add(boton("&a" + k.nombre, "&f" + k.reglas + (k == Tipo.MENU ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), MEDIO, orden("/juegos convocar " + k.clave())));
+				botones.add(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), "&a" + k.nombre, "&f" + k.reglas + (k.conMarca() ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), MEDIO, orden("/juegos convocar " + k.clave())));
 			}
 		} else if (Juegos.enEspera()) {
 			ahora = "&6" + p.tipo.nombre + " &fempieza enseguida.\n&7" + p.tipo.reglas;
-			botones.add(Juegos.apuntado(j) ? boton("&cNo participar", null, ANCHO, orden("/juegos salir")) : boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar")));
+			botones.add(Juegos.apuntado(j) ? boton("&cNo participar", null, ANCHO, orden("/juegos salir")) : Ventanas.principal(boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))));
 		} else {
 			ahora = "&fSe está jugando &6" + p.tipo.nombre + "&f.\n&7" + p.tipo.reglas;
-			botones.add(boton("&a&lVer la partida", "&7Desde la grada, con tomates", ANCHO, orden("/juegos participar")));
+			botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Desde la grada, con tomates", ANCHO, orden("/juegos participar"))));
 		}
 		if (j.getUUID().equals(Marcador.campeon()) && Caprichos.Clase.TITULO.puesto(j.getUUID()) != Marcador.MAQUINA) {
-			botones.add(boton("&dPonerme el título Máquina", "&7Lo tienes hasta el lunes por ganar la semana pasada", ANCHO, orden("/juegos titulo")));
+			botones.add(boton("name_tag", "&dPonerme el título Máquina", "&7Lo tienes hasta el lunes por ganar la semana pasada", ANCHO, orden("/juegos titulo")));
 		}
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto(ahora)));
+		cuerpo.addAll(semana(j));
 		if (botones.isEmpty()) {
 			botones.add(boton("Cerrar", null, 120, null));
-			Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, List.of(texto(ahora), texto(semana(j))), List.of(), botones, null, 1);
+			Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, cuerpo, List.of(), botones, null, 1);
 			return;
 		}
-		Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, List.of(texto(ahora), texto(semana(j))), List.of(), botones, boton("Cerrar", null, 100, null), botones.size() > 2 ? 2 : 1);
+		Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), botones.size() > 2 ? 2 : 1);
 	}
 
-	private static String semana(ServerPlayer j) {
+	/** Cómo va la clasificación y qué se gana. Con los juegos por elegir, va debajo de ellos. */
+	private static List<DialogBody> semana(ServerPlayer j) {
 		UUID yo = j.getUUID();
 		List<Map.Entry<UUID, Integer>> l = Marcador.clasificacion();
-		StringBuilder s = new StringBuilder("&e&lEsta semana");
-		if (l.isEmpty()) {
-			s.append("\n&fAún no ha puntuado nadie.");
-		}
-		boolean salgo = false;
-		for (int i = 0; i < Math.min(PUESTOS, l.size()); i++) {
-			boolean mio = l.get(i).getKey().equals(yo);
-			salgo |= mio;
-			s.append("\n").append(mio ? "&a" : "&f").append(i + 1).append(". ").append(Parcelas.nombre(l.get(i).getKey())).append(" &7· &e").append(l.get(i).getValue());
-		}
-		for (int i = PUESTOS; !salgo && i < l.size(); i++) {
-			if (l.get(i).getKey().equals(yo)) {
-				s.append("\n&a").append(i + 1).append(". ").append(Parcelas.nombre(yo)).append(" &7· &e").append(l.get(i).getValue());
+		List<DialogBody> cuerpo = new ArrayList<>();
+		List<List<MutableComponent>> filas = new ArrayList<>();
+		for (int i = 0; i < l.size(); i++) {
+			UUID id = l.get(i).getKey();
+			if (i < PUESTOS || id.equals(yo)) {
+				filas.add(List.of(Texto.de((i == 0 ? "&6" : id.equals(yo) ? "&a" : "&f") + (i + 1)), jugador(Parcelas.nombre(id)), Texto.de("&e" + l.get(i).getValue())));
 			}
 		}
-		s.append("\n&7Premio del lunes: ").append(Marcador.PREMIO).append(" monedas y el título Máquina");
+		cuerpo.add(texto("&e&lEsta semana\n&7El lunes, quien vaya primero gana " + Marcador.PREMIO + " monedas y el título Máquina." + (filas.isEmpty() ? " Aún no ha puntuado nadie." : "")));
+		if (!filas.isEmpty()) {
+			cuerpo.add(tabla("Puesto:80,Jugador:300,Puntos", filas));
+		}
+		List<List<MutableComponent>> marcas = new ArrayList<>();
 		if (Marcador.campeon() != null) {
-			s.append("\n&7Semana pasada: &d").append(Parcelas.nombre(Marcador.campeon()));
+			marcas.add(List.of(jugador(Parcelas.nombre(Marcador.campeon())), Texto.de("&fVictoria de la semana pasada")));
 		}
-		Marcador.Marca m = Marcador.marca(Tipo.MENU.clave());
-		if (m != null) {
-			s.append("\n&7Récord de «").append(Tipo.MENU.nombre).append("»: &f").append(Parcelas.nombre(m.quien)).append(", ").append(m.valor).append(" s");
+		for (Tipo k : Tipo.values()) {
+			Marcador.Marca m = k.conMarca() ? Marcador.marca(k.clave()) : null;
+			if (m != null) {
+				marcas.add(List.of(jugador(Parcelas.nombre(m.quien)), Texto.de("&f" + k.nombre + ": &e" + k.medida(m.valor))));
+			}
 		}
-		return s.toString();
+		if (!marcas.isEmpty()) {
+			cuerpo.add(tabla("Récords:240,Marca", marcas));
+		}
+		return cuerpo.stream().map(Ventanas::despues).toList();
 	}
 }

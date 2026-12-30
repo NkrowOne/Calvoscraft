@@ -14,9 +14,9 @@ import numpy as np
 from PIL import Image, ImageFont
 
 import generar_tarjetas as tarjetas
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, CIELO, CORAL, E, ESPACIOS, LILA, LINEA, NOCHE, ORO, RAIZ, RES, SUAVE, TITULO, VERDE, Lienzo, piezas
+from generar_menu_ivy import AZUL, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, RAIZ, RES, SUAVE, TITULO, VERDE, Lienzo, piezas
 from generar_menu_misiones import BARRA_VACIA, DATOS, FINO, VECINOS
-from generar_menu_monedas import ALTOS, ENTRADAS, LETRAS, OBRAS, calvo, foto, i_entrada, i_obra, i_titulo
+from generar_menu_monedas import ENTRADAS, LETRAS, OBRAS, calvo, foto, i_titulo
 from retrato_ivy import Foto
 
 LETRAS = [*LETRAS, "’"]
@@ -33,43 +33,6 @@ ESTADOS = ((40, 55, 90), (20, 30, 54)), (ORO, (30, 40, 64)), (LINEA, CARTA2), (O
 G = E * 3
 
 
-def i_gorro(l, x, y):
-    """Una chistera."""
-    l.caja(x - 3.6, y - 5, 7.2, 8.6, 1, BLANCO)
-    l.caja(x - 5.8, y + 2.4, 11.6, 2.2, 1.1, BLANCO)
-    l.caja(x - 3.6, y + 0.2, 7.2, 1.6, 0, (186, 84, 92))
-
-
-def i_aura(l, x, y):
-    """Un destello grande y dos pequeños."""
-    for cx, cy, r in ((x - 0.8, y + 0.6, 5.2), (x + 4.2, y - 4, 2.2), (x + 3.8, y + 4.2, 1.8)):
-        l.forma([(cx + q * math.sin(a), cy - q * math.cos(a)) for a, q in ((math.pi * k / 4, r * 0.3 if k % 2 else r) for k in range(8))], BLANCO)
-
-
-def i_mision(l, x, y):
-    """Una hoja con su lista."""
-    l.caja(x - 4.2, y - 5, 8.4, 10, 1.4, BLANCO)
-    for k in range(3):
-        l.trazo([(x - 1.2, y - 2.6 + 2.6 * k), (x + 2.4, y - 2.6 + 2.6 * k)], 1, (196, 138, 40))
-        l.disco(x - 2.8, y - 2.6 + 2.6 * k, 0.6, (196, 138, 40))
-
-
-def i_encargo(l, x, y):
-    """Una diana."""
-    for r, color in ((5.2, BLANCO), (3.7, (206, 84, 92)), (2.2, BLANCO), (0.9, (206, 84, 92))):
-        l.disco(x, y, r, color)
-
-
-def i_regalo(l, x, y):
-    """Un paquete con su lazo."""
-    lazo = (142, 108, 214)
-    l.caja(x - 4.4, y - 0.8, 8.8, 5.8, 0.9, BLANCO)
-    l.caja(x - 5.2, y - 2.8, 10.4, 2.8, 0.8, BLANCO)
-    l.caja(x - 0.8, y - 2.8, 1.6, 7.8, 0, lazo)
-    for d in (-1, 1):
-        l.trazo([(x, y - 2.9), (x + 2.6 * d, y - 5.2), (x + 3 * d, y - 3.4), (x, y - 2.9)], 0.9, BLANCO)
-
-
 def i_coleccion(l, x, y):
     """Una copa."""
     l.forma([(x - 3.4, y - 5), (x + 3.4, y - 5), (x + 2.8, y - 0.4), (x + 0.9, y + 1.4), (x - 0.9, y + 1.4), (x - 2.8, y - 0.4)], BLANCO)
@@ -77,18 +40,6 @@ def i_coleccion(l, x, y):
         l.trazo([(x + 3.2 * d, y - 4), (x + 5 * d, y - 3.8), (x + 4.4 * d, y - 1.2), (x + 2.6 * d, y - 0.8)], 0.9, BLANCO)
     l.caja(x - 0.7, y + 1, 1.4, 2.6, 0, BLANCO)
     l.caja(x - 2.8, y + 3.2, 5.6, 1.8, 0.7, BLANCO)
-
-
-def i_progreso(l, x, y):
-    """Una montaña con su bandera."""
-    l.forma([(x - 5.6, y + 4.6), (x - 0.4, y - 2.4), (x + 5.6, y + 4.6)], BLANCO)
-    l.trazo([(x - 0.4, y - 2), (x - 0.4, y - 5.4)], 0.9, BLANCO)
-    l.forma([(x - 0.4, y - 5.8), (x + 3.4, y - 4.5), (x - 0.4, y - 3.2)], (255, 226, 140))
-
-
-def i_pico(l, x, y):
-    l.trazo([(x - 3.8, y + 4.4), (x + 2, y - 1.8)], 1.6, BLANCO)
-    l.trazo([(x - 2.6, y - 4.2), (x + 1.6, y - 3.4), (x + 3.8, y - 0.8), (x + 4.4, y + 3)], 1.7, BLANCO)
 
 
 def i_llama(l, x, y):
@@ -103,49 +54,18 @@ def i_ojo(l, x, y):
     l.forma([(x, y - 3), (x + 1.3, y), (x, y + 3), (x - 1.3, y)], (18, 40, 44))
 
 
-def i_brujula(l, x, y):
-    l.disco(x, y, 5.2, BLANCO)
-    l.disco(x, y, 4, (52, 92, 150))
-    l.forma([(x + 2.4, y - 2.4), (x + 0.9, y + 0.9), (x - 0.9, y - 0.9)], (240, 110, 104))
-    l.forma([(x - 2.4, y + 2.4), (x + 0.9, y + 0.9), (x - 0.9, y - 0.9)], BLANCO)
-
-
-def i_espiga(l, x, y):
-    l.trazo([(x, y + 5), (x, y - 3)], 0.9, BLANCO)
-    l.forma([(x, y - 6), (x + 1.4, y - 4), (x, y - 2), (x - 1.4, y - 4)], BLANCO)
-    for k in range(3):
-        for d in (-1, 1):
-            l.forma([(x + 0.3 * d, y + 0.4 + 2 * k - 1), (x + 3.4 * d, y - 2.6 + 2 * k - 0.6), (x + 3 * d, y - 0.2 + 2 * k - 0.6)], BLANCO)
-
-
-#: Los renglones de «Mi perfil» y los de los progresos del juego. El orden es el de MenuPerfil.java.
-PERFIL = (("Misiones", (226, 160, 52), i_mision), ("Encargos", CORAL, i_encargo), ("Regalo de hoy", LILA, i_regalo), ("Mi colección", (72, 168, 120), i_coleccion), ("Progresos", CIELO, i_progreso))
-PROGRESOS = (("Supervivencia", (150, 124, 92), i_pico), ("El Nether", (206, 78, 62), i_llama), ("El End", (70, 150, 130), i_ojo), ("Aventura", (74, 124, 196), i_brujula), ("Granja", (206, 158, 58), i_espiga))
+PERFIL = "Misiones", "Encargos", "Regalo de hoy", "Mi colección", "Progresos"
+PROGRESOS = "Supervivencia", "El Nether", "El End", "Aventura", "Granja"
 
 
 def renglones(cuales):
-    """Cinco renglones con sitio para un detalle, una cuenta y una barra."""
+    """Cinco renglones con sitio para un objeto, un detalle, una cuenta y una barra. Sin nombre, lo escribe el juego."""
     l = Lienzo(4, 34, 168, 92)
-    for y, (nombre, color, icono) in zip(FILAS, cuales):
+    for y, nombre in zip(FILAS, cuales):
         l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
         l.caja(5, y, 166, 15.8, 5, CARTA2)
         l.caja(5.8, y + 0.8, 164.4, 14.2, 4.3, CARTA)
-        l.caja(7.4, y + 1.4, 13, 13, 3.6, color)
-        icono(l, 13.9, y + 7.9)
-        l.texto(nombre, 24, y + 7.4, 6.8, BLANCO)
-        l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
-    return l.lista()
-
-
-def encargos():
-    """Los mismos cinco, sin nombre: lo escribe el juego. Delante va el objeto de cada uno, que ocupa toda la altura."""
-    l = Lienzo(4, 34, 168, 92)
-    for y, color in zip(FILAS, (CORAL, *[(58, 78, 118)] * 3, (196, 150, 54))):
-        l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
-        l.caja(5, y, 166, 15.8, 5, color)
-        l.caja(26, y, 145, 15.8, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 24, 14.2, 4.3, tuple(round(c * 0.42 + f * 0.58) for c, f in zip(color, CARTA)))
-        l.caja(26.6, y + 0.8, 143.6, 14.2, 4.3, CARTA)
+        l.texto(nombre, 28, y + 7.4, 6.8, BLANCO)
         l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
     return l.lista()
 
@@ -188,13 +108,11 @@ def logro(hecho):
 
 def inicio():
     l = Lienzo(4, 34, 168, 92)
-    for y, nombre, color, icono in zip(FILAS, ("Títulos", "Gorros", "Auras", "Entradas", "Estatuas"), (LILA, CORAL, (236, 176, 62), VERDE, CIELO), (i_titulo, i_gorro, i_aura, i_entrada, i_obra)):
+    for y, nombre in zip(FILAS, ("Títulos", "Gorros", "Auras", "Entradas", "Estatuas")):
         l.caja(5, y + 1, 166, 15.8, 5, (10, 16, 32))
         l.caja(5, y, 166, 15.8, 5, CARTA2)
         l.caja(5.8, y + 0.8, 164.4, 14.2, 4.3, CARTA)
-        l.caja(7.4, y + 1.4, 13, 13, 3.6, color)
-        icono(l, 13.9, y + 7.9)
-        l.texto(nombre, 25, y + 10.4, 7.4, BLANCO)
+        l.texto(nombre, 28, y + 10.4, 7.4, BLANCO)
         l.trazo([(163.6, y + 5.2), (166.2, y + 7.9), (163.6, y + 10.6)], 1.1, SUAVE)
     return l.lista()
 
@@ -228,7 +146,7 @@ def marco(ancho, alto, estado):
 def pestana(ancho, elegida):
     l = Lienzo(0, 0, ancho, 18)
     if elegida:
-        l.caja(0.6, 3, ancho - 1.2, 13, 6, (124, 92, 196))
+        l.caja(0.6, 3, ancho - 1.2, 13, 6, AZUL)
     else:
         l.caja(0.6, 3, ancho - 1.2, 13, 6, LINEA)
         l.caja(1.3, 3.7, ancho - 2.6, 11.6, 5.3, NOCHE)
@@ -367,7 +285,7 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE800, 0xF000))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    trozos = {n: piezas(im, x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("perfil", renglones(PERFIL), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("encargos", encargos(), 4, 34), ("panel", panel(), 116, 34))}
+    trozos = {n: piezas(im, x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("perfil", renglones(PERFIL), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("encargos", renglones([""] * 5), 4, 34), ("panel", panel(), 116, 34))}
     que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS]
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]

@@ -14,6 +14,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import gg.calvos.craft.Copias;
 import gg.calvos.craft.ciudad.Plano;
 import java.lang.management.ManagementFactory;
@@ -46,6 +47,7 @@ import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.Input;
 import net.minecraft.server.dialog.action.Action;
 import net.minecraft.server.dialog.action.CustomAll;
+import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
@@ -460,7 +462,7 @@ final class Administracion {
 
 	static void ventana(ServerPlayer j, String titulo, String cuerpo, List<Input> campos, List<ActionButton> botones, String volver, int columnas) {
 		abrir(
-			j, "&l" + titulo, true, DialogAction.CLOSE, List.of(texto(cuerpo)), campos, botones,
+			j, "&l" + titulo, true, DialogAction.CLOSE, Arrays.stream(cuerpo.split(SEPARA)).map(Ventanas::texto).toList(), campos, botones,
 			volver == null ? boton("Cerrar", null, 100, null) : boton("Volver", null, 100, orden(volver)), columnas
 		);
 	}
@@ -472,8 +474,11 @@ final class Administracion {
 		);
 	}
 
+	/** Entre lo que acaba de pasar y lo de siempre: son dos textos aparte. */
+	private static final String SEPARA = "\f";
+
 	static String con(String aviso, String cuerpo) {
-		return aviso == null ? cuerpo : aviso + "\n" + cuerpo;
+		return aviso == null ? cuerpo : aviso + SEPARA + cuerpo;
 	}
 
 	private static String libres() {
@@ -483,20 +488,26 @@ final class Administracion {
 	private static void inicio(ServerPlayer j) {
 		int hay = CalvosCraft.servidor().getPlayerList().getPlayerCount();
 		List<ActionButton> botones = new ArrayList<>(List.of(
-			boton("&e&lJugadores", "&7Monedas, inventario, contraseñas y sanciones", ANCHO, orden("/admin jugadores")),
-			boton("&a&lParcelas", "&7Consultar, asignar y liberar", ANCHO, orden("/admin parcelas")),
-			boton("&6&lMonedas", "&7Cuántas se crean y se gastan, y regalos para todos", ANCHO, orden("/admin economia")),
-			boton("&c&lDestrozos", "&7Ver quién ha sido y deshacerlos", ANCHO, orden("/admin destrozos")),
-			boton("&b&lServidor", "&7Estado, anuncios, hora, tiempo y entrada", ANCHO, orden("/admin servidor")),
-			boton("&6&lMi modo", "&7Construir libremente, creativo e invisible", ANCHO, orden("/admin modo"))
+			boton("player_head", "&lJugadores", "&7Monedas, inventario y sanciones", ANCHO, orden("/admin jugadores")),
+			boton("grass_block", "&lParcelas", "&7Consultar, asignar y liberar", ANCHO, orden("/admin parcelas")),
+			boton("calvoscraft:premio_monedas", "&lMonedas", "&7Balance del servidor y regalos", ANCHO, orden("/admin economia")),
+			boton("tnt", "&lDestrozos", "&7Ver quién ha sido y deshacerlos", ANCHO, orden("/admin destrozos")),
+			boton("command_block", "&lServidor", "&7Estado, anuncios, hora y tiempo", ANCHO, orden("/admin servidor")),
+			boton("ender_eye", "&lMi modo", "&7Construir, creativo e invisible", ANCHO, orden("/admin modo"))
 		));
 		if (Administradores.principal(j)) {
-			botones.add(boton("&f&lAdministradores", "&7Nombrar, retirar y ver qué ha hecho cada uno", ANCHO, orden("/admin administradores")));
+			botones.add(boton("calvoscraft:gorro_corona", "&lAdministradores", "&7Nombrar, retirar y ver el registro", ANCHO, orden("/admin administradores")));
 		}
-		botones.add(boton("&d&lGuía", "&7Cómo se usa cada opción", ANCHO, orden("/admin guia")));
-		ventana(
-			j, "Administración", (Administradores.cerrado() ? "&cEl servidor está cerrado: solo entran administradores.\n" : "") + "&fConectados: &e" + hay + "\n&fParcelas libres: " + libres() + ".", List.of(), botones, null, 2
-		);
+		botones.add(boton("written_book", "&lGuía", "&7Cómo se usa cada opción", ANCHO, orden("/admin guia")));
+		List<DialogBody> cuerpo = new ArrayList<>();
+		if (Administradores.cerrado()) {
+			cuerpo.add(texto("&cEl servidor está cerrado: solo entran administradores."));
+		}
+		cuerpo.add(Ventanas.cifras(
+			new Ventanas.Cifra("Conectados", hay + " de 30"), new Ventanas.Cifra("Pequeñas libres", "" + Parcelas.libres(Plano.Tamano.values()[0])),
+			new Ventanas.Cifra("Medianas libres", "" + Parcelas.libres(Plano.Tamano.values()[1])), new Ventanas.Cifra("Grandes libres", "" + Parcelas.libres(Plano.Tamano.values()[2]))
+		));
+		abrir(j, Marca.poner(Texto.de("&lAdministración"), "inicio"), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), 2);
 	}
 
 	private static void jugadores(ServerPlayer j, String aviso) {
@@ -505,7 +516,7 @@ final class Administracion {
 		int columnas = nombres.size() > 5 ? 2 : 1, ancho = columnas == 2 ? ANCHO : 220;
 		List<ActionButton> botones = new ArrayList<>();
 		botones.add(boton("&e&lBuscar", "&7También vale para quien no está conectado", ancho, orden("admin buscar =$(nombre)")));
-		botones.add(boton("&c&lBloqueados", "&7Quién no puede entrar y por qué", ancho, orden("/admin bloqueados")));
+		botones.add(boton("&6&lBloqueados", "&7Quién no puede entrar y por qué", ancho, orden("/admin bloqueados")));
 		nombres.forEach(n -> botones.add(boton("&f" + n, "&7Abrir su ficha", ancho, orden("/admin jugador " + n))));
 		ventana(j, "Jugadores", con(aviso, "&fEscribe un nombre o elige a alguien conectado."), List.of(campo("nombre", "Nombre del jugador")), botones, "/admin", columnas);
 	}

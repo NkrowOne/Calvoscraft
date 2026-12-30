@@ -22,7 +22,6 @@ import net.minecraft.world.item.Items;
  */
 final class MenuMonedas extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_monedas.json", "monedas_menu"), COMUN = MenuMisiones.LAMINA;
-	private static final int TINTE = 0xB8862A;
 	private static final int BAUL = 2500;
 	private static final int[] APORTES = {50, 200, 1000};
 
@@ -185,7 +184,7 @@ final class MenuMonedas extends Compras {
 			// El nombre de la obra no deja sitio para el saldo, que va en su icono.
 			return Texto.de("&0&l" + this.nombre() + (this.pantalla == Pantalla.OBRA ? "" : " &8· &0" + this.saldo() + " monedas"));
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, TINTE, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, 10, frase).append(COMUN.escribir("mision_grande", 13, 10, this.nombre(), CLARO));
 		if (this.pantalla == Pantalla.INICIO) {
 			t.append(LAMINA.pieza(arte("inicio")));
 			for (int i = 0; i < 4; i++) {
@@ -249,7 +248,7 @@ final class MenuMonedas extends Compras {
 					var icono = icono(iconos[i], "&e" + p.nombre, "&7" + que[i], (p == Pantalla.BAUL && !Parcelas.cuenta(this.id).baul ? "&fPrecio: &e" : p == Pantalla.COLECCION ? "&e" : "&fAhora: &e") + this.estado(p));
 					this.linea(i, this.tactil ? Formularios.dibujo(icono, new String[] {"", "neon", "calva/miniatura", ""}[i]) : icono, x -> this.ir(p));
 				}
-				this.boton(45, 9, 1, icono(Items.BOOK, "&aCómo conseguir monedas"), x -> this.irse(Ventanas::ganar));
+				this.boton(45, 9, 1, icono(Items.BOOK, "&aCómo conseguir monedas"), x -> this.irse(Ventanas::ganar), 5, 109.4, 166, 14.6);
 				return;
 			}
 			case BAUL -> {
@@ -276,7 +275,7 @@ final class MenuMonedas extends Compras {
 						this.boton(this.dibujado ? 9 + 2 * i : 11 + 4 * i, 1, this.dibujado ? 3 : 1, icono(Items.ARROW, "&e" + otra.titular(), i == 0 ? "&7La obra anterior" : "&7La obra siguiente"), q -> {
 							this.obra = otra;
 							this.ir(Pantalla.OBRA);
-						});
+						}, 10 + 34 * i, 56, 10, 10);
 					}
 				}
 				for (int i = 0; i < APORTES.length && m.empezada() && !m.terminada(); i++) {
@@ -285,9 +284,9 @@ final class MenuMonedas extends Compras {
 						this.aporte = n;
 						this.seguro = false;
 						this.contestar(this.saludo());
-					});
+					}, 5 + 56.5 * i, 90.4, 53, 14);
 				}
-				this.boton(30, 6, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios());
+				this.boton(30, 6, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios(), 61.5, 72.6, 105, 13);
 			}
 			default -> {
 			}
@@ -299,6 +298,7 @@ final class MenuMonedas extends Compras {
 	private void linea(int i, ItemStack icono, Consumer<ServerPlayer> accion) {
 		if (this.dibujado) {
 			this.boton(9 + 9 * i, 9, 1, icono, accion);
+			this.icono(9 + 9 * i, icono);
 		} else {
 			this.boton(19 + 2 * i, 1, 1, icono, accion);
 		}
