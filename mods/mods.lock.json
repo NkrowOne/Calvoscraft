@@ -33,6 +33,21 @@
    "servidor": "required"
   },
   {
+   "slug": "brewery",
+   "nombre": "Patbox's Brewery",
+   "categoria": "decoración",
+   "version": "0.17.1+26.3",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "brewery-0.17.1+26.3.jar",
+   "url": "https://cdn.modrinth.com/data/nr7cSJlY/versions/TMhh71om/brewery-0.17.1%2B26.3.jar",
+   "tamano": 734069,
+   "sha1": "64701b28e1b28987993bfd0280ea4e540b8ecf68",
+   "sha512": "4ff7906dfae81935ed14fc8de5dda436bb473ced3ff8e4065046435d2ea7fce9e461344ea10b60f14537ce9270898d681ac8158db06f04d7f0ac591170909e76",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
    "slug": "chunky",
    "nombre": "Chunky",
    "categoria": "administración",
@@ -210,6 +225,36 @@
    "sha1": "11bcce6062aff1880db3caab87db9b778907dca5",
    "sha512": "d00bc1ed193cc809c75f14fcc8a55d5417782b6a41cf5bc1ad7198a9b9d3ecc9f5b6a8ff9fa6ccef833b1119248053d01ac8c2a3b5249bb7a95c0988262d15ee",
    "cliente": "optional",
+   "servidor": "required"
+  },
+  {
+   "slug": "farmers-delight-polymer",
+   "nombre": "Polymer Patch for Farmer's Delight",
+   "categoria": "decoración",
+   "version": "3.6.21.0+26.3",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "farmers-delight-polymer-patch-3.6.21.0+26.3.jar",
+   "url": "https://cdn.modrinth.com/data/TE3NCFiY/versions/ZqkEEPvU/farmers-delight-polymer-patch-3.6.21.0%2B26.3.jar",
+   "tamano": 495233,
+   "sha1": "0f2916993fc65681a0d13269d618089e36cb98a8",
+   "sha512": "b65bf9a9271eee5a231a3c221dc7297835a524edf44507f96ddb1808b4a547361d5a87edec226a054769d78394e5feec73281bbc2999a38d3280484bcd2eb522",
+   "cliente": "unsupported",
+   "servidor": "required"
+  },
+  {
+   "slug": "farmers-delight-refabricated",
+   "nombre": "Farmer's Delight Refabricated",
+   "categoria": "decoración",
+   "version": "26.3-3.6.32",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "FarmersDelight-26.3-3.6.32+refabricated.jar",
+   "url": "https://cdn.modrinth.com/data/7vxePowz/versions/DgSkU0Wt/FarmersDelight-26.3-3.6.32%2Brefabricated.jar",
+   "tamano": 3501744,
+   "sha1": "127734a7feb241e0cc4d4fb78244ddfdf65aa32f",
+   "sha512": "39c9233559dfed0a43d56b45a846fca0a7f491b1e33e4e58871f7eca8985790952d236138d5d059c01dc25b966de738a4eada0a814fb5824f9a1971e8b1c33be",
+   "cliente": "required",
    "servidor": "required"
   },
   {
@@ -556,6 +601,21 @@
    "sha512": "ef07a223087c2c2669a98544414700b3b6f13cc808520dda518ab26edc78bdc78874cbedfabd8382e3e51ea3e0dcad25183ad9b46a4fcf5d0d7a78d08a2cba62",
    "cliente": "required",
    "servidor": "optional"
+  },
+  {
+   "slug": "polychess",
+   "nombre": "PolyChess",
+   "categoria": "decoración",
+   "version": "0.1.3+26.3",
+   "tipo": "release",
+   "lado": "servidor",
+   "archivo": "polychess-0.1.3+26.3.jar",
+   "url": "https://cdn.modrinth.com/data/n4KHrvqn/versions/iWe7Q6yl/polychess-0.1.3%2B26.3.jar",
+   "tamano": 232865,
+   "sha1": "f360b19f4fa23aa465f219626023b01d2f80a540",
+   "sha512": "02243b801d63f9ca886d9b54ca8a3881dc4dc856eec5d1360cd07fe7f1222b91cb4cfeb8194ee5fa0b84807ba1c78b165fb046ac7b1344bde324945d1729ae03",
+   "cliente": "unsupported",
+   "servidor": "required"
   },
   {
    "slug": "polydecorations",

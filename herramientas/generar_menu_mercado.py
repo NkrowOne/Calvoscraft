@@ -5,12 +5,9 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
-from generar_menu_ivy import (
-    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CIELO, CORAL, E, ESPACIOS, LILA, LINEA, NOCHE, ORO, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, piezas, tono,
-)
+from generar_menu_ivy import AZUL, AZUL2, ALTO, ANCHO, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, RAIZ, RES, SS, SUAVE, TINTA, TITULO, X0, Y0, Lienzo, moneda, piezas, tono
 
 HUECO, FONDO_HUECO = (40, 56, 94), (22, 32, 56)
-HOJA, HOJA2 = (38, 128, 92), (24, 78, 74)
 NOMBRES = ("Comprar", "Vender", "Jugadores")
 
 
@@ -25,12 +22,12 @@ def fondo():
     l.caja(-3, -3, 182, 228, 8, LINEA)
     l.caja(-2.2, -2.2, 180.4, 226.4, 7.4, NOCHE)
     # Cabecera, con un toldo de rayas arriba
-    l.caja(-2.2, -2.2, 180.4, 34, 7.4, tono(HOJA, HOJA2, -2, 32))
-    l.caja(-2.2, 24, 180.4, 8, 0, tono((27, 87, 78), HOJA2, 24, 32))
+    l.caja(-2.2, -2.2, 180.4, 34, 7.4, tono(AZUL, AZUL2, -2, 32))
+    l.caja(-2.2, 24, 180.4, 8, 0, tono((31, 69, 126), AZUL2, 24, 32))
     toldo = Lienzo(X0, Y0, ANCHO, ALTO)
     for k in range(10):
         x = -2.2 + k * 18.04
-        color = BLANCO if k % 2 else VERDE
+        color = BLANCO if k % 2 else (74, 128, 200)
         toldo.caja(x, -2.2, 18.1, 4.2, 0, color)
         toldo.disco(x + 9.02, 1.8, 9.02 * 0.5, color)
         toldo.caja(x, -2.2, 18.1, 4.2, 0, color)
@@ -38,7 +35,7 @@ def fondo():
     l.im.alpha_composite(toldo.im)
     l.pegar(busto(42), 0, -10)
     l.texto("Mercado", 45, 17, 11, BLANCO)
-    l.caja(132, 8.6, 40, 12, 6, (16, 52, 52))
+    l.caja(132, 8.6, 40, 12, 6, (20, 26, 44))
     moneda(l, 138.4, 14.6, 4.2)
     # Inventario del jugador
     l.caja(5, 128.5, 166, 91, 6, (13, 20, 38))
@@ -47,49 +44,6 @@ def fondo():
         for c in range(9):
             l.caja(8 + c * 18 - 0.6, 139 + f * 18 + (4 if f == 3 else 0) - 0.6, 17.2, 17.2, 3, (26, 37, 64))
     return l.lista()
-
-
-def i_sofa(l, x, y):
-    l.caja(x - 5, y - 4.4, 10, 6, 2, BLANCO)
-    l.caja(x - 6.4, y - 1.2, 3, 5.6, 1.4, BLANCO)
-    l.caja(x + 3.4, y - 1.2, 3, 5.6, 1.4, BLANCO)
-    l.caja(x - 4, y + 0.6, 8, 3.8, 1, (222, 232, 250))
-
-
-def i_ladrillo(l, x, y):
-    for f, c in ((-4.6, (-5.4, 0.4)), (-1.2, (-3.4, 2.4)), (2.2, (-5.4, 0.4))):
-        for k in c:
-            l.caja(x + k, y + f, 5, 2.7, 0.7, BLANCO)
-
-
-def i_estrella(l, x, y):
-    import math
-    l.forma([(x + (6 if k % 2 == 0 else 2.6) * math.sin(k * math.pi / 5), y - (6 if k % 2 == 0 else 2.6) * math.cos(k * math.pi / 5)) for k in range(10)], BLANCO)
-
-
-def i_espiga(l, x, y):
-    l.trazo([(x, y + 6), (x, y - 4)], 1.1, BLANCO)
-    for k in (-3.6, -0.8, 2):
-        l.forma([(x, y + k + 1.6), (x - 3.6, y + k - 2), (x - 0.6, y + k - 2.2)], BLANCO)
-        l.forma([(x, y + k + 1.6), (x + 3.6, y + k - 2), (x + 0.6, y + k - 2.2)], BLANCO)
-    l.disco(x, y - 5, 1.3, BLANCO)
-
-
-def i_pez(l, x, y):
-    l.forma([(x - 5.4, y), (x - 2, y - 3.6), (x + 1.6, y - 2.6), (x + 3, y), (x + 1.6, y + 2.6), (x - 2, y + 3.6)], BLANCO)
-    l.forma([(x + 1.6, y), (x + 6, y - 3.6), (x + 6, y + 3.6)], BLANCO)
-    l.disco(x - 2.6, y - 0.8, 0.8, CIELO)
-
-
-def i_pico(l, x, y):
-    l.trazo([(x - 4.4, y + 4.8), (x + 2, y - 1.6)], 1.7, BLANCO)
-    l.trazo([(x - 3.4, y - 4.4), (x + 1.6, y - 4), (x + 4.6, y - 1), (x + 5, y + 4)], 1.9, BLANCO)
-
-
-FILAS = {
-    0: ((ORO, i_sofa), (CORAL, i_ladrillo), (LILA, i_estrella)),
-    1: ((VERDE, i_espiga), (CIELO, i_pez), (CORAL, i_pico)),
-}
 
 
 def pestana(n):
@@ -108,11 +62,8 @@ def pestana(n):
         y = 54 + 18 * f
         for c in range(9):
             x = 8 + 18 * c
-            if c == 0 and n in FILAS:
-                color, icono = FILAS[n][f]
-                l.caja(x - 0.4, y - 0.4, 16.8, 16.8, 4.4, color)
-                icono(l, x + 8, y + 8)
-            else:
+            # En las dos primeras, la primera casilla es el rótulo de la fila: un objeto, sin hueco.
+            if c or n == 2:
                 l.caja(x - 0.6, y - 0.6, 17.2, 17.2, 3.4, HUECO)
                 l.caja(x, y, 16, 16, 3, FONDO_HUECO)
     l.caja(5, 110.6, 166, 13.4, 6, CARTA)
@@ -159,7 +110,7 @@ if __name__ == "__main__":
         for n in range(3):
             im = fondo()
             im.alpha_composite(pestana(n), ((4 - X0) * E, (34 - Y0) * E))
-            if n == 2:
+            if n != 1:
                 im.alpha_composite(flechas(), ((4 - X0) * E, (108 - Y0) * E))
             todo.alpha_composite(im, (n * ANCHO * E, 0))
         todo.save(sys.argv[1])

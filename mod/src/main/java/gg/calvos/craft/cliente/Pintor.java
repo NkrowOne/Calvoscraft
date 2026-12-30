@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 
@@ -149,6 +150,29 @@ final class Pintor {
 			n--;
 		}
 		return texto.substring(0, n) + "…";
+	}
+
+	/** Cuántos puntos de la interfaz del juego mide una unidad. */
+	float unidad() {
+		return this.porUnidad;
+	}
+
+	/** Un objeto, como en el inventario, centrado en ese punto y sin deformar sus píxeles: mide lo más cercano a ese lado. */
+	void objeto(ItemStack que, float x, float y, int lado) {
+		float real = 16 / this.porUnidad, k = Math.max(1, Math.round(lado / real));
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x - real * k / 2), this.encajar(y - real * k / 2));
+		this.g.pose().scale(k / this.porUnidad);
+		this.g.fakeItem(que, 0, 0);
+		this.g.pose().popMatrix();
+	}
+
+	/** Un icono de las ventanas (herramientas/generar_ventanas.py), centrado en ese punto. */
+	void icono(String cual, float x, float y, int lado, int color) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x - lado / 2F), this.encajar(y - lado / 2F));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/ventana/" + cual + ".png"), 0, 0, 0, 0, lado, lado, lado, lado, this.color(color));
+		this.g.pose().popMatrix();
 	}
 
 	/** Un rectángulo redondeado de bordes suaves. Grosor 0: relleno; positivo: solo el borde; negativo: solo lo que queda fuera de las esquinas. */

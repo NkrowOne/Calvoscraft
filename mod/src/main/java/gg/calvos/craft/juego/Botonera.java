@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,6 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
@@ -142,14 +144,42 @@ abstract class Botonera extends ChestMenu {
 		return i;
 	}
 
-	/** Botón de varias casillas. Con dibujo, todas responden y no tapan nada; sin él, el icono va solo en la del medio. */
-	protected final void boton(int hueco, int ancho, int alto, ItemStack icono, Consumer<ServerPlayer> accion) {
+	/** Con dibujo, enseña el objeto del botón en esa casilla suya: es su icono. */
+	protected final void icono(int hueco, ItemStack icono) {
+		if (this.dibujado) {
+			ItemStack i = icono.copy();
+			i.set(DataComponents.ITEM_NAME, this.getContainer().getItem(hueco).get(DataComponents.ITEM_NAME));
+			this.getContainer().setItem(hueco, i);
+		}
+	}
+
+	/** Dice al modpack qué casillas son el mismo botón, para que lo ilumine entero. */
+	protected static ItemStack marcar(ItemStack i, int boton, double... caja) {
+		i.set(DataComponents.ITEM_NAME, Marca.poner(i.getOrDefault(DataComponents.ITEM_NAME, Component.empty()).copy(), "boton=" + boton + "/" + Arrays.stream(caja).mapToObj(n -> String.valueOf(Math.round(n * 10))).collect(Collectors.joining("/"))));
+		return i;
+	}
+
+	/** Lo que mide el dibujo de un botón de esas casillas en la mayoría de los menús: x, y, ancho y alto en píxeles del cofre. */
+	private static double[] caja(int hueco, int ancho, int alto) {
+		int c = hueco % 9, f = hueco / 9;
+		boolean pie = f == 5;
+		double x = c == 0 ? 5 : c == 3 ? 61.5 : c == 6 && ancho == 3 ? 118 : 7.4 + 18 * c;
+		double fin = c + ancho == 9 ? 171 : c == 0 && ancho == 3 ? 58 : c == 3 && ancho == 3 ? 114.5 : 6.6 + 18 * (c + ancho);
+		return new double[] {x, pie ? 108 : 17.6 + 18 * f, fin - x, pie ? 14.6 : 18 * alto - 2.2};
+	}
+
+	/**
+	 * Botón de varias casillas. Con dibujo, todas responden y no tapan nada; sin él, el icono va solo en la del medio.
+	 * @param caja lo que mide su dibujo (x, y, ancho, alto), si no es lo de costumbre: el modpack ilumina justo eso
+	 */
+	protected final void boton(int hueco, int ancho, int alto, ItemStack icono, Consumer<ServerPlayer> accion, double... caja) {
+		double[] sitio = caja.length == 4 ? caja : caja(hueco, ancho, alto);
 		for (int f = 0; f < alto; f++) {
 			for (int c = 0; c < ancho; c++) {
 				boolean medio = f == 0 && c == ancho / 2;
 				if (this.dibujado || medio) {
 					int n = hueco + f * 9 + c;
-					ItemStack puesto = this.dibujado ? con(icono.copy(), "nada") : icono;
+					ItemStack puesto = this.dibujado ? marcar(con(icono.copy(), "nada"), hueco, sitio) : icono;
 					if (this.dibujado && n == RATON) {
 						puesto.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
 					}
@@ -174,11 +204,12 @@ abstract class Botonera extends ChestMenu {
 		this.acciones.put(hueco, accion);
 	}
 
-	/** El rótulo de una fila de cosas: con el dibujo ya se ve, y pasando por encima se lee. Bedrock no admite rótulos entre botones. */
+	/** El rótulo de una fila de cosas: su objeto, y pasando por encima se lee el nombre. Bedrock no admite rótulos entre botones. */
 	protected final void rotuloFila(int hueco, Item icono, String nombre) {
 		if (!this.tactil) {
 			ItemStack i = icono(icono, nombre);
-			this.getContainer().setItem(hueco, this.dibujado ? con(i, "nada") : i);
+			i.set(DataComponents.ITEM_NAME, Marca.poner(Texto.de(nombre), "rotulo"));
+			this.getContainer().setItem(hueco, i);
 		}
 	}
 

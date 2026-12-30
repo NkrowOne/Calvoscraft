@@ -220,6 +220,8 @@ public final class Armeria {
 		/** Dónde empiezan las tres filas, y de qué a qué casilla va cada pestaña. */
 		private static final int PRIMERO = 18;
 		private static final int[] DESDE = {0, 2, 4, 6}, ANCHO = {2, 2, 2, 3};
+		/** Lo mismo en el dibujo: dónde empieza cada pestaña y cuánto mide. */
+		private static final double[] PESTANA_X = {5, 44.5, 80.5, 116.5}, PESTANA_ANCHO = {37.5, 33.5, 33.5, 54.5};
 		private Pestana pestana = Pestana.BASICO;
 		/** Lo caro que ya lleva un clic, y a qué precio. */
 		private Articulo armado;
@@ -275,13 +277,13 @@ public final class Armeria {
 		protected Component titulo(String frase) {
 			String monedas = String.valueOf(this.saldo());
 			if (!PaqueteRecursos.tiene(this.jugador)) {
-				return Texto.de("&4&lArmería &8· &0" + monedas + " monedas");
+				return Texto.de("&0&lArmería &8· &0" + monedas + " monedas");
 			}
 			var t = Component.empty()
 				.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(this.pestana.ordinal()).getAsString()))
 				.append(LAMINA.centrar("armeria_monedas", 8, 156, monedas, 0xFFFFFF))
-				.append(LAMINA.escribir("armeria_frase", 7.4, 45, frase, 0xF6DCC8));
+				.append(LAMINA.escribir("armeria_frase", 7.4, 45, frase, MenuMisiones.SALUDO));
 			List<Fila> filas = GENERO.get(this.pestana);
 			for (int n = 0; n < filas.size(); n++) {
 				List<Articulo> l = filas.get(n).articulos;
@@ -319,7 +321,7 @@ public final class Armeria {
 					continue; // La pestaña en la que ya está no hace falta tocarla.
 				}
 				int k = p.ordinal();
-				this.boton(9 + DESDE[k], ANCHO[k], 1, icono(p.icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, "&7" + p.nota), x -> this.pasar(p));
+				this.boton(9 + DESDE[k], ANCHO[k], 1, icono(p.icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, "&7" + p.nota), x -> this.pasar(p), PESTANA_X[k], 36, PESTANA_ANCHO[k], 15.4);
 			}
 			List<Fila> filas = GENERO.get(this.pestana);
 			for (int f = 0; f < filas.size(); f++) {
@@ -348,6 +350,7 @@ public final class Armeria {
 			int precio = Existencias.precio(a.ficha);
 			List<Component> notas = this.notas(a, precio);
 			ItemStack rotulo = icono(fila.icono, "&f&l" + a.nombre);
+			double[] sitio = {5, 53 + (hueco - PRIMERO) * 2, 166, 18};
 			if (!this.dibujado) {
 				this.escaparate(hueco + (this.tactil ? 0 : 1), rotulo, notas, x -> this.pedir(a, precio));
 				if (this.tactil) {
@@ -355,14 +358,15 @@ public final class Armeria {
 				}
 			} else {
 				for (int c = 0; c < 9; c++) {
-					this.escaparate(hueco + c, con(rotulo, "nada"), notas, x -> this.pedir(a, precio));
+					ItemStack i = c == 0 ? rotulo.copy() : con(rotulo.copy(), "nada");
+					this.escaparate(hueco + c, marcar(i, hueco, sitio), notas, x -> this.pedir(a, precio));
 				}
 			}
 			for (int c = 0; c < 5; c++) {
 				ItemStack cosa = a.cosas.get(c).get();
 				ItemStack i = icono(cosa.getItem(), "&f&l" + a.nombre);
 				i.setCount(cosa.getCount());
-				this.escaparate(hueco + (this.dibujado ? 1 : 3) + c, i, notas, x -> this.pedir(a, precio));
+				this.escaparate(hueco + (this.dibujado ? 1 : 3) + c, this.dibujado ? marcar(i, hueco, sitio) : i, notas, x -> this.pedir(a, precio));
 			}
 		}
 

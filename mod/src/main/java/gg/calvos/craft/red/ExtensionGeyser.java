@@ -4,10 +4,13 @@ import gg.calvos.craft.ciudad.CreeperCalvo;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
+import gg.calvos.craft.ciudad.TumbaBedrock;
 import gg.calvos.craft.juego.Formularios;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.geysermc.event.subscribe.Subscribe;
 import org.geysermc.geyser.api.connection.GeyserConnection;
 import org.geysermc.geyser.api.entity.custom.CustomEntityDefinition;
@@ -17,6 +20,7 @@ import org.geysermc.geyser.api.entity.property.type.GeyserFloatEntityProperty;
 import org.geysermc.geyser.api.entity.property.type.GeyserIntEntityProperty;
 import org.geysermc.geyser.api.entity.type.GeyserEntity;
 import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
+import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntityPropertiesEvent;
 import org.geysermc.geyser.api.extension.Extension;
@@ -29,10 +33,8 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Map.of(
-		"persona", definicion("persona"), "zona_ivy", definicion("zona_ivy"), "rotulo", definicion("rotulo"), "pieza", definicion("pieza"), "avioneta", definicion("avioneta"), "obra", definicion("obra"), "mueble", definicion("mueble"),
-		"creeper", definicion("creeper"), "peluquin", definicion("peluquin")
-	);
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "mueble", "creeper", "peluquin", "ruleta")
+		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private GeyserIntEntityProperty fase;
 	private GeyserIntEntityProperty cual;
@@ -48,6 +50,11 @@ public final class ExtensionGeyser implements Extension {
 		e.register(NORIA);
 		e.register(SENAL);
 		FIGURAS.values().forEach(e::register);
+	}
+
+	@Subscribe
+	public void bloques(GeyserDefineCustomBlocksEvent e) {
+		BloquesGeyser.registrar(e);
 	}
 
 	@Subscribe
@@ -72,8 +79,15 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "mueble");
 		this.giro(e, "rotulo");
 		this.giro(e, "zona_ivy");
+		this.entera(e, "ruleta", "premio", 63);
+		this.entera(e, "ruleta", "semilla", 255);
+		this.entera(e, "ruleta", "fase", 3);
+		this.decimal(e, "ruleta", "sale", 64);
+		this.decimal(e, "ruleta", "para", 64);
+		this.giro(e, "ruleta");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
+		TumbaBedrock.cabezas = new CabezasGeyser(this.geyserApi());
 		Formularios.emisor = new FormulariosGeyser(this.geyserApi());
 	}
 
@@ -82,7 +96,11 @@ public final class ExtensionGeyser implements Extension {
 	}
 
 	private void giro(GeyserDefineEntityPropertiesEvent e, String figura) {
-		this.propiedades.put(figura + ".giro", e.registerFloatProperty(FIGURAS.get(figura).identifier(), Identifier.of("calvoscraft:giro"), -360, 360, 0F));
+		this.decimal(e, figura, "giro", 360);
+	}
+
+	private void decimal(GeyserDefineEntityPropertiesEvent e, String figura, String nombre, float hasta) {
+		this.propiedades.put(figura + "." + nombre, e.registerFloatProperty(FIGURAS.get(figura).identifier(), Identifier.of("calvoscraft:" + nombre), -hasta, hasta, 0F));
 	}
 
 	@Subscribe

@@ -54,6 +54,9 @@ public final class PrepararGeyser implements PreLaunchEntrypoint {
 			for (Path p : l.filter(q -> q.endsWith("lang/es_es.json")).sorted().toList()) {
 				JsonParser.parseString(Files.readString(p)).getAsJsonObject().entrySet().forEach(e -> todos.add(e.getKey(), e.getValue()));
 			}
+			// El logo, los títulos y los iconos del chat: letras con dibujo del paquete de Bedrock (herramientas/generar_menus_bedrock.py).
+			Path letras = FabricLoader.getInstance().getModContainer("calvoscraft").flatMap(m -> m.findPath("calvoscraft/letras_bedrock.json")).orElseThrow();
+			JsonParser.parseString(Files.readString(letras)).getAsJsonObject().entrySet().forEach(e -> todos.add(e.getKey(), e.getValue()));
 			Path salida = FabricLoader.getInstance().getConfigDir().resolve("Geyser-Fabric/locales/overrides/en_us.json");
 			Files.createDirectories(salida.getParent());
 			Files.writeString(salida, todos.toString());

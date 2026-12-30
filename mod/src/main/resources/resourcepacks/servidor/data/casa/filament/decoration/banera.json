@@ -1,0 +1,1 @@
+{"id":"casa:banera","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/banera"}},"properties":{"blockBase":"minecraft:calcite","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{},"seat":[{"offset":[0,0.35,0]}]},"blocks":[{"origin":[0,0,0],"size":[2,1,1]}]}

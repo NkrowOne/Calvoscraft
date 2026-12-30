@@ -1,0 +1,1 @@
+{"id":"casa:fregadero_negro","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/fregadero_negro"}},"properties":{"blockBase":"minecraft:black_concrete","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}

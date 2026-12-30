@@ -1,0 +1,1 @@
+{"id":"casa:fregadero_naranja","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/fregadero_naranja"}},"properties":{"blockBase":"minecraft:orange_concrete","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{}},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}

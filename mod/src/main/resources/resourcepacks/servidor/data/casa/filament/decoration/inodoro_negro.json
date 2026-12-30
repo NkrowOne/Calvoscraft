@@ -1,0 +1,1 @@
+{"id":"casa:inodoro_negro","group":"casa:muebles","itemResource":{"models":{"default":"casa:block/inodoro_negro"}},"properties":{"blockBase":"minecraft:quartz_block","destroyTime":1,"requiresTool":false,"placement":{"wall":false,"floor":true,"ceiling":false}},"behaviour":{"horizontal_facing":{},"seat":[{"offset":[0,0.6,0]}]},"blocks":[{"origin":[0,0,0],"size":[1,1,1]}]}
