@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -196,6 +197,15 @@ public final class Carga {
 		return sitio == null ? null : Vec3.atCenterOf(sitio.above());
 	}
 
+	/** Si todavía se puede ir a por la carga: ni la han abierto ni se está yendo. */
+	static boolean queda() {
+		return sitio != null && !abierto && !ocupado && sube < 0;
+	}
+
+	private static void decir(MinecraftServer s, UUID menos, String texto) {
+		s.getPlayerList().getPlayers().stream().filter(j -> Sesion.iniciada(j) && !j.getUUID().equals(menos)).forEach(j -> j.sendSystemMessage(Texto.destacado("evento", texto)));
+	}
+
 	// --- Cuándo -------------------------------------------------------------------------------------------
 
 	public static void tick(MinecraftServer s) {
@@ -217,6 +227,9 @@ public final class Carga {
 		}
 		if ((falta -= SEGUNDO) <= 0) {
 			falta = CADA;
+			if (!abierto) {
+				decir(s, null, "&fEl &lglobo de carga &fse ha ido sin que nadie abriera el cofre.");
+			}
 			retirar(s.overworld(), sitio, abierto, false);
 		} else if (!abierto && falta % (30 * SEGUNDO) == 0) {
 			bengala(s.overworld());
@@ -378,7 +391,7 @@ public final class Carga {
 	}
 
 	private static void avisar(ServerPlayer j) {
-		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. ");
+		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para llevarte la carga. ");
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para llegar: &e/globo")) : linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 	}
@@ -485,6 +498,7 @@ public final class Carga {
 			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> Semana.sumar(x, "globo", 1));
 			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fTe llevas también &e" + cobra + " monedas&f. " : "&f") + "El globo despega en 2 minutos."));
 			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
+			decir(j.level().getServer(), j.getUUID(), "&e" + Parcelas.nombre(j.getUUID()) + " &fse ha llevado la carga del globo.");
 			CalvosCraft.LOG.info("{} abre el globo de carga y se lleva {} monedas", j.getGameProfile().name(), cobra);
 		}
 		return true;
@@ -494,6 +508,10 @@ public final class Carga {
 	static void guiar(ServerPlayer j) {
 		if (sitio == null) {
 			j.sendSystemMessage(Texto.aviso("&cAhora no hay ningún globo de carga. Te avisaremos en el chat cuando aterrice uno."));
+			return;
+		}
+		if (!queda()) {
+			j.sendSystemMessage(Texto.aviso(abierto ? "&cYa se han llevado la carga de este globo. &fTe avisaremos en el chat cuando aterrice otro." : "&cEl globo de carga ya se va. &fTe avisaremos en el chat cuando aterrice otro."));
 			return;
 		}
 		Seguimiento.buscar(j, Seguimiento.GLOBO);

@@ -130,7 +130,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Los administradores los activan y desactivan en `/admin` → Servidor, o con `/juegos activar` y `/juegos desactivar`. `/juegos terminar` corta la partida en curso.
 
 **Globo de carga (`/globo`)**
-- Con alguien conectado, cada 45 minutos aterriza un globo en el mundo salvaje, a entre 170 y 400 bloques de la muralla, y se avisa en el chat. `/globo` pone en la línea de arriba la flecha y la distancia. Lo guardan tres saqueadores y un vindicador: el cofre no se abre hasta vencerlos. Quien lo abre primero cobra 50 monedas, dentro del máximo diario de los juegos. Despega 2 minutos después de abrirse, o a los 25 si nadie lo abre.
+- Con alguien conectado, cada 45 minutos aterriza un globo en el mundo salvaje, a entre 170 y 400 bloques de la muralla, y se avisa en el chat. `/globo` pone en la línea de arriba la flecha y la distancia. Lo guardan tres saqueadores y un vindicador: el cofre no se abre hasta vencerlos. Quien lo abre primero cobra 50 monedas, dentro del máximo diario de los juegos. En ese momento la flecha se quita a todos, estén donde estén, y el chat dice quién se la ha llevado (`Carga.queda`). Despega 2 minutos después de abrirse, o a los 25 si nadie lo abre, y entonces también se avisa.
 - Solo aterriza en un llano seco, sin construcciones ni árboles altos y donde apenas ha estado nadie. No quita ningún bloque: solo hierba y flores, que quedan apuntadas en `world/calvoscraft/globo.json` y se reponen al irse o en el arranque siguiente. Mientras está, nadie puede romper ni colocar nada junto a él.
 - Para probarlo sin esperar, arrancar el servidor con `-Dcalvoscraft.globo=1` (minutos hasta el primero).
 
