@@ -634,7 +634,7 @@
 
 {"id": "mercado", "tema": "comprar y vender en el mercado",
  "preguntas": ["dónde está la tienda", "dónde compro cosas", "cómo compro en el mercado", "abrir el mercado", "dónde está candela", "cómo vendo mis cosas", "dónde vendo mis recursos", "qué compra candela", "shop", "comprar bloques"],
- "respuesta": ["Escribe /mercado y sigue la flecha hasta Candela. Allí compras muebles y materiales, y vendes tus cosechas, tu pesca y tus minerales.", "Candela atiende el mercado de la plaza. Escribe /mercado, sigue la flecha y haz clic en ella para comprar o vender."]},
+ "respuesta": ["Escribe /mercado y sigue la flecha hasta Candela. Allí compras muebles y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe /mercado, sigue la flecha y haz clic en ella para comprar o vender."]},
 
 {"id": "mercado_jugadores", "tema": "vender a otros jugadores",
  "preguntas": ["vender algo a otro jugador", "comprar a otros jugadores", "poner un objeto a la venta", "intercambiar con un jugador", "subastar un objeto", "vender un objeto"],

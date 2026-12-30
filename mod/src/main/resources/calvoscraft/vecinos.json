@@ -460,12 +460,12 @@
     "Vino don Anselmo a quejarse de que la barra estaba dura. ¡Como que la compró el martes, alma de cántaro!",
     "Un cliente me dijo que mi pan le recordaba a su juventud. Qué ilusión me hizo, hasta que añadió: «Por lo duro».",
     "Soñé que me quedaba sin magdalenas. Me desperté, horneé tres docenas y me las comí todas, por si acaso.",
-    "Las cosechas del mundo salvaje se venden muy bien. Tráeme lo que te sobre y te lo pago al momento.",
+    "Cada mañana apunto lo que me hace falta. Tráemelo del mundo salvaje y te lo pago al momento.",
     "También puedes vender tus cosas a otros jugadores y elegir el precio. La vergüenza la pones tú.",
-    "Cada día pago el doble por un producto. Haz clic en mí para ver cuál es el de hoy."
+    "Hoy busco cosas que no se encuentran en cualquier huerto. Haz clic en mí para ver la lista."
    ],
    "manana": ["Buenos días. El pan ya está calentito. A mí todavía me falta un café y un buen motivo."],
-   "tienda": ["Te doy la bienvenida al mercado.", "Hoy hay artículos nuevos.", "Consulta todo con calma.", "Todo está recién ordenado.", "También compro tus recursos.", "Precios justos para todos.", "¿Qué necesitas hoy?", "Tus recursos tienen valor aquí.", "El pan es siempre del día.", "Los muebles cambian cada día.", "Me alegra verte de nuevo.", "Gracias por visitar el mercado."],
+   "tienda": ["Te doy la bienvenida al mercado.", "Hoy hay artículos nuevos.", "Consulta todo con calma.", "Todo está recién ordenado.", "Mira lo que busco hoy.", "Precios justos para todos.", "¿Qué necesitas hoy?", "¿Me traes algo de la lista?", "El pan es siempre del día.", "Los muebles cambian cada día.", "Me alegra verte de nuevo.", "Gracias por visitar el mercado."],
    "noche": ["A estas horas la masa ya está acostada. Qué envidia me da, la muy vaga."],
    "lluvia": ["Con la humedad, las barras se ponen blandas enseguida. Es una desgracia que nos afecta a todos."],
    "finde": ["El fin de semana hago roscos. Duran menos que un propósito de Año Nuevo."],
