@@ -416,13 +416,14 @@ def bedrock(piezas):
         "scripts": {
             "should_update_bones_and_effects_offscreen": True,
             "initialize": ["v.giro = 0;", "v.aviso = -1;", "v.rato = 0;"],
-            # El servidor dice cada dos segundos por dónde va, en 256 partes de vuelta. Entre aviso y aviso sigue sola y corrige la diferencia sin tirones.
+            # El servidor dice cada dos segundos por dónde va, en 256 partes de vuelta. Al aparecer se pone en su sitio de golpe; después sigue sola entre aviso y aviso y corrige la diferencia sin tirones.
             "pre_animation": [
                 "t.fase = q.property('calvoscraft:fase') * 1.40625;",
+                "t.nueva = v.aviso < 0;",
                 "v.rato = t.fase == v.aviso ? math.min(v.rato + q.delta_time, 2.3) : 0;",
                 "v.aviso = t.fase;",
                 "t.falta = math.mod(t.fase + v.rato * 5.625 - v.giro + 540, 360) - 180;",
-                "v.giro = math.mod(v.giro + (math.abs(t.falta) > 15 ? t.falta : t.falta * math.min(1, q.delta_time * 8)) + 360, 360);",
+                "v.giro = math.mod(v.giro + (t.nueva || math.abs(t.falta) > 15 ? t.falta : t.falta * math.min(1, q.delta_time * 8)) + 360, 360);",
             ],
             "animate": ["giro"],
         },

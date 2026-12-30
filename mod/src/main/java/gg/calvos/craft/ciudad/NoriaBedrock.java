@@ -19,16 +19,21 @@ public final class NoriaBedrock {
 	/** Lo pone la extensión de Geyser al arrancar; sin Geyser se queda vacío. */
 	public static volatile ObjIntConsumer<UUID> avisador;
 	private static volatile int fase;
+	private static volatile long desde;
 
 	private NoriaBedrock() {
 	}
 
-	/** Por dónde va la rueda, en 256 partes de vuelta. */
+	/** Por dónde va la rueda en este instante, en 256 partes de vuelta: quien la recibe a mitad de un ciclo la ve ya en su sitio. */
 	public static int fase() {
-		return fase;
+		long ciclo = Vida.CICLO * 50_000_000L;
+		long parte = Math.clamp((System.nanoTime() - desde) * Noria.PASO / ciclo, 0, Noria.PASO - 1);
+		return (int) ((fase + parte) % 256);
 	}
 
-	static void avisar(ServerLevel nivel, int nueva) {
+	/** @param tics los que han pasado desde que iba por ahí */
+	static void avisar(ServerLevel nivel, int nueva, int tics) {
+		desde = System.nanoTime() - tics * 50_000_000L;
 		fase = nueva;
 		ObjIntConsumer<UUID> a = avisador;
 		if (a != null) {
