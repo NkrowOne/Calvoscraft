@@ -65,9 +65,13 @@ En `publico/img/`, el principio del nombre dice qué es cada una:
 | `pantalla-` | Lo que se ve en esa pantalla: el launcher y la guía, a 1512 × 945 |
 | `paso-` | El launcher en los pasos de la instalación |
 | `carga` | El fondo de «Instalación automática, actualizaciones automáticas», con forma de pantalla de carga: 1920 × 1200, y 1200 × 750 la que acaba en `-media` |
-| `v-` y `cara-` | Los vecinos, de cuerpo entero y de cerca |
+| `v-` | Los vecinos, de cuerpo entero |
+| `cara-`, `ivy`, `ivy-busto` y `modpack` | Tiras de cuadros iguales, uno al lado de otro: las cabezas del reparto (4), Ivy (8) y el cubo del modpack (24) |
+| `plaza-` | Tiras de 6 cuadros con los vecinos de la plaza, por hora y por grupo. Van encima de `cine-`, en el mismo sitio exacto: si se repite `cine-`, hay que repetirlas |
 | `ayuda-` | Las fotos de la guía |
 | `titulo-` | Los títulos del chat, dibujados con `etiqueta()` de `herramientas/generar_chat.py` al doble de tamaño (`P = 64`) |
+
+Las tiras llevan la clase `tira` y se mueven en `estilo.css` con `object-position`. Quien pide menos movimiento ve solo el primer cuadro, y las de `plaza-` ni se descargan.
 
 Son montajes con la ciudad, los vecinos y el launcher reales. Si cambia el aspecto del launcher, hay que repetir `pantalla-`, `paso-`, `compartir` y las de la guía en las que aparece: `ayuda-launcher`, `ayuda-launcher-dentro`, `ayuda-skins`, `ayuda-extras`, `ayuda-paisajes` y `ayuda-ajustes`.
 

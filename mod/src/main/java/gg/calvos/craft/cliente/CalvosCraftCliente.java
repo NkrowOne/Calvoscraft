@@ -7,8 +7,10 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.mixin.TitleScreenAccessor;
+import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
+import gg.calvos.craft.red.LauncherRechazo;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -43,6 +45,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	/** Abre «Mi perfil». Se cambia en Opciones > Controles. */
 	private static final KeyMapping PERFIL = new KeyMapping("key.calvoscraft.perfil", InputConstants.KEY_C, KeyMapping.Category.register(Identifier.fromNamespaceAndPath("calvoscraft", "calvoscraft")));
 	private static LauncherAuthPayload sesionLauncher;
+	/** Si el jugador ha iniciado sesión o se ha registrado en el launcher. Vacío con un launcher anterior. */
+	private static String accionLauncher = "";
 
 	@Override
 	public void onInitializeClient() {
@@ -50,7 +54,10 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Modpack.CANAL, (nada, contexto) -> {});
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
-		ClientPlayNetworking.registerGlobalReceiver(LauncherClaveIncorrecta.TYPE, (nada, contexto) -> olvidarClave(contexto.client().getUser().getName()));
+		ClientPlayNetworking.registerGlobalReceiver(LauncherClaveIncorrecta.TYPE, (nada, contexto) -> anotarRechazo("wrong_password", contexto.client().getUser().getName()));
+		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(LauncherRechazo.TYPE, (rechazo, contexto) -> anotarRechazo(rechazo.motivo(), contexto.client().getUser().getName()));
 		sesionLauncher = leerSesion();
 		KeyMappingHelper.registerKeyMapping(PERFIL);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -63,6 +70,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		});
 		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> {
 			if (sesionLauncher != null && oficial(conexion.getServerData()) && ClientPlayNetworking.canSend(LauncherAuthPayload.TYPE)) {
+				if (!accionLauncher.isEmpty() && ClientPlayNetworking.canSend(LauncherAccion.TYPE)) {
+					ClientPlayNetworking.send(new LauncherAccion(accionLauncher));
+				}
 				ClientPlayNetworking.send(sesionLauncher);
 			}
 		});
@@ -97,19 +107,19 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		return datos != null && ServerAddress.parseString(datos.ip).getHost().equalsIgnoreCase(ServerAddress.parseString(DIRECCION).getHost());
 	}
 
-	/** Repetirla en cada entrada gastaría los intentos del jugador. El launcher lee el aviso cuando se cierra el juego y pide otra. */
-	private static void olvidarClave(String nombre) {
+	/** Repetirla en cada entrada gastaría los intentos del jugador. El launcher lee el aviso cuando se cierra el juego y pide otra, o explica qué ocurre con la cuenta. */
+	private static void anotarRechazo(String motivo, String nombre) {
 		if (sesionLauncher == null) {
 			return;
 		}
 		sesionLauncher = sesionLauncher.sinClave();
 		JsonObject aviso = new JsonObject();
-		aviso.addProperty("wrong_password", nombre);
+		aviso.addProperty(motivo, nombre);
 		try {
 			Files.createDirectories(CARPETA_LAUNCHER);
 			Files.writeString(CARPETA_LAUNCHER.resolve("launch-result.json"), aviso.toString());
 		} catch (IOException e) {
-			CalvosCraft.LOG.warn("No se ha podido avisar al launcher de que la contraseña no es correcta", e);
+			CalvosCraft.LOG.warn("No se ha podido avisar al launcher de que la cuenta no se ha aceptado", e);
 		}
 	}
 
@@ -122,6 +132,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			String texto = Files.readString(archivo);
 			Files.delete(archivo); // Lleva la contraseña: no se queda en el disco durante la partida.
 			JsonObject o = JsonParser.parseString(texto).getAsJsonObject();
+			accionLauncher = campo(o, "account_action");
 			return new LauncherAuthPayload(campo(o, "password"), campo(o, "skin_source"), campo(o, "skin_url"), campo(o, "skin_nick"), campo(o, "skin_variant"));
 		} catch (Exception e) {
 			CalvosCraft.LOG.warn("No se ha podido leer la sesión del launcher: {}", e.getClass().getSimpleName()); // Sin el mensaje: podría llevar parte del archivo.
