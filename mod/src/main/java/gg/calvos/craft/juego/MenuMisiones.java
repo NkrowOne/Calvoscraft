@@ -405,9 +405,9 @@ final class MenuMisiones {
 				return new Avance("Historia completada. Te regaló: " + h.premio, "", 1);
 			}
 			int n = Misiones.hechos(id, v);
-String capitulo = "capítulo " + (n + 1) + " de " + h.capitulos.size();
+			String capitulo = "capítulo " + (n + 1) + " de " + h.capitulos.size();
 			return new Avance(
-				Misiones.activa(id) != null ? "Termina antes el que tienes en marcha" : Misiones.quedanHoy(id) == 0 ? "Disponible mañana, " + capitulo : "Ve a hablar con " + h.corto + ", " + capitulo, "+" + Misiones.paga(id, v), 0
+				Misiones.activa(id) != null ? "Termina antes la misión de " + Misiones.corto(Misiones.activa(id)) : Misiones.quedanHoy(id) == 0 ? "Disponible mañana, " + capitulo : "Ve a hablar con " + h.corto + ", " + capitulo, "+" + Misiones.paga(id, v), 0
 			);
 		}
 
@@ -421,7 +421,7 @@ String capitulo = "capítulo " + (n + 1) + " de " + h.capitulos.size();
 				return "Has completado todas las historias de la ciudad. ¡Enhorabuena!";
 			}
 			if (Misiones.activa(j.getUUID()) == null && Misiones.quedanHoy(j.getUUID()) == 0) {
-				return "Hoy has completado dos capítulos. Mañana podrás continuar.";
+				return "Hoy has completado " + Misiones.TOPE + ". Mañana podrás continuar.";
 			}
 			int quedan = Misiones.quedanHoy(j.getUUID());
 			return (n == 0 ? "Cada vecino tiene una historia. " : "Historias completadas: " + n + " de " + todas + ". ") + (quedan == 1 ? "Hoy te queda un capítulo." : "Hoy te quedan " + quedan + " capítulos.");
@@ -508,10 +508,11 @@ String capitulo = "capítulo " + (n + 1) + " de " + h.capitulos.size();
 			}
 			String v = this.elegido;
 			Avance a = pendiente(this.jugador, v);
-			boolean suya = v.equals(activa), fin = Misiones.terminada(id, v);
-			ItemStack pie = icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, v), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta + (a.cuenta.startsWith("+") ? " monedas" : "")), suya ? "&7Haz clic para ver la misión" : fin ? "" : "&7Haz clic para que te guiemos hasta " + Misiones.historia(v).corto);
-			this.boton(45, 9, 1, pie, fin ? x -> {
-			} : x -> this.irse(suya ? q -> abrir(q, v) : q -> {
+			boolean suya = v.equals(activa), fin = Misiones.terminada(id, v), nada = fin || activa == null && Misiones.quedanHoy(id) == 0;
+			ItemStack pie = icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, v), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta + (a.cuenta.startsWith("+") ? " monedas" : "")), suya ? "&7Haz clic para ver la misión" : nada ? "" : activa != null ? "&7Haz clic para ver la de " + Misiones.corto(activa) : "&7Haz clic para que te guiemos hasta " + Misiones.historia(v).corto);
+			// Solo se guía hasta quien tiene algo que pedir ahora.
+			this.boton(45, 9, 1, pie, nada ? x -> {
+			} : x -> this.irse(activa != null ? q -> abrir(q, activa) : q -> {
 				if (Viajes.enCasa(q)) {
 					Seguimiento.buscar(q, v);
 				}

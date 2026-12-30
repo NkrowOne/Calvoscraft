@@ -9,12 +9,15 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Vecinos;
+import gg.calvos.craft.red.ListaPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,7 +48,9 @@ import net.minecraft.world.phys.Vec3;
  * Aquí se decide qué cuenta y cuándo; cómo se ve está en {@link MenuMisiones} y {@link Seguimiento}.
  */
 public final class Misiones {
-	static final int AL_DIA = 2;
+	/** Los capítulos que se pueden completar cada día, y cómo se dice. */
+	static final int AL_DIA = 3;
+	static final String TOPE = "tres capítulos";
 	private static final int CADA = 10;
 	/** Más que esto entre dos miradas no se corre: es un viaje. */
 	private static final double ATAJO = 14;
@@ -324,6 +329,32 @@ public final class Misiones {
 		j.sendSystemMessage(Texto.de(texto), true);
 	}
 
+	/** Cómo se llega a la misión en marcha: con la tecla de «Mi perfil», la que tenga puesta, o con el comando si juega sin el mod. */
+	private static Component dondeVerla(ServerPlayer j) {
+		return ServerPlayNetworking.canSend(j, ListaPayload.TYPE)
+			? Texto.de("&f. Pulsa ").append(Component.keybind("key.calvoscraft.perfil").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" &fpara verla"))
+			: Texto.de("&f. Escribe &e/perfil &fpara verla");
+	}
+
+	/** Al hacer clic en un vecino que tiene una historia pendiente y no abre su menú, se dice qué falta. */
+	private static void explicar(ServerPlayer j, String quien, boolean conocido) {
+		UUID id = j.getUUID();
+		String v = activa(id);
+		if (!tiene(quien) || terminada(id, quien) || quien.equals(v)) {
+			return;
+		}
+		if (v != null) {
+			sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 1);
+			j.sendSystemMessage(Texto.de("&fTermina antes la misión de &e" + corto(v)).append(dondeVerla(j)), true);
+			Seguimiento.avisar(j);
+		} else if (quedanHoy(id) == 0) {
+			sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 1);
+			avisar(j, "&fHoy ya has completado " + TOPE + ". &e" + corto(quien) + " &fte espera mañana");
+		} else if (!conocido) {
+			avisar(j, "&fHaz clic otra vez para ver qué necesita &e" + corto(quien));
+		}
+	}
+
 	/** Prepara el paso que toca. */
 	private static void empezarPaso(ServerPlayer j) {
 		MARCHAS.put(j.getUUID(), new Marcha());
@@ -421,6 +452,9 @@ public final class Misiones {
 				MenuMisiones.abrir(j, quien);
 				return "";
 			}
+			if (!atiende) {
+				explicar(j, quien, conocido);
+			}
 			return null;
 		}
 		Paso p = paso(id);
@@ -438,6 +472,9 @@ public final class Misiones {
 				MenuMisiones.abrir(j, quien);
 				return "";
 			}
+		}
+		if (!atiende) {
+			explicar(j, quien, conocido);
 		}
 		return null;
 	}
