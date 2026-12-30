@@ -56,6 +56,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 ## Reglas del juego
 - **Dormir**: basta con que duerma la mitad de los jugadores que están en el mundo de la ciudad para que se haga de día (`CalvosCraft.preparar`, se aplica en cada arranque).
+- **Lluvia**: llueve un tercio menos que en Minecraft (del 16 al 10,5 % del tiempo), porque pasa más tiempo entre una lluvia y la siguiente (`ServerLevelMixin`). Cada lluvia dura lo mismo.
 
 **Parcelas**
 - Cada jugador puede reclamar hasta 3 parcelas gratuitas al día (`Parcelas.RECLAMOS_AL_DIA`). Al dejar la tercera, la confirmación avisa de que hay que esperar a mañana.
