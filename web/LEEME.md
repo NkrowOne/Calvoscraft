@@ -1,6 +1,6 @@
 # Web de CalvosCraft
 
-Portada y guía de juego (`/ayuda`), con servidor Node propio y sin dependencias. Va como servicio aparte del servidor de Minecraft.
+Portada, guía de juego (`/ayuda`) y autores de los mods (`/creditos`, con los datos de `creditos.js`), con servidor Node propio y sin dependencias. Va como servicio aparte del servidor de Minecraft.
 
 ## Ponerla en marcha
 

@@ -5,6 +5,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const { candidatas, crearEstado } = require('./estado');
+const autores = require('./creditos');
 const { anunciar, crearGitHub } = require('./github');
 
 const PUBLICO = path.join(__dirname, 'publico');
@@ -104,6 +105,10 @@ const manifiesto = () => JSON.stringify({
 // --- Página ------------------------------------------------------------------------------------------------
 const plantilla = fs.readFileSync(path.join(PUBLICO, 'index.html'), 'utf8');
 const plantillaAyuda = fs.readFileSync(path.join(PUBLICO, 'ayuda.html'), 'utf8');
+const plantillaCreditos = fs.readFileSync(path.join(PUBLICO, 'creditos.html'), 'utf8')
+  .replace('{{MODS_MODPACK}}', () => autores.lista(autores.MODPACK))
+  .replace('{{MODS_SERVIDOR}}', () => autores.lista(autores.SERVIDOR))
+  .replace('{{MODS_OTROS}}', () => autores.lista(autores.OTROS));
 const bedrock = process.env.BEDROCK_DIRECCION;
 
 function galeria(fotos) {
@@ -174,6 +179,7 @@ function portada() {
 }
 portada();
 let ayuda = componer([], plantillaAyuda);
+const creditos = componer([], plantillaCreditos);
 
 // Al publicarse una versión en GitHub cambian los enlaces.
 function rehacer() {
@@ -221,6 +227,7 @@ const servidor = http.createServer(async (req, res) => {
   }
   if (url === '/') return enviarTexto(req, res, portada(), 'no-cache');
   if (url === '/ayuda') return enviarTexto(req, res, ayuda, 'no-cache');
+  if (url === '/creditos') return enviarTexto(req, res, creditos, 'no-cache');
   if (url === '/salud') return enviar(req, res, 200, { 'Content-Type': TIPOS['.txt'] }, 'bien');
   if (url === '/api/estado') {
     return enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-store' }, JSON.stringify(await estado()));

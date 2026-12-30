@@ -157,6 +157,21 @@ test('guía: completa, con sus recursos y enlaces a capítulos que existen', asy
   for (const [, id] of html.matchAll(/href="\/#([^"]+)"/g)) assert.ok(portada.includes(` id="${id}"`), id);
 });
 
+test('créditos: están todos los mods, con su autor y su página, y se llega desde la portada y la guía', async () => {
+  const r = await fetch(url + '/creditos');
+  const html = await r.text();
+  assert.equal(r.status, 200);
+  assert.ok(!/\{\{|<!--si:|undefined/.test(html));
+  await recursos(html);
+  const { mods } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../mods/mods.lock.json'), 'utf8'));
+  const { MODPACK, SERVIDOR } = require('../creditos');
+  const deAqui = (lista) => lista.map((m) => m[0]).sort();
+  assert.deepEqual(deAqui(MODPACK), mods.filter((m) => m.lado !== 'servidor').map((m) => m.slug).sort());
+  assert.deepEqual(deAqui(SERVIDOR), mods.filter((m) => m.lado === 'servidor').map((m) => m.slug).sort());
+  for (const m of mods) assert.ok(html.includes(`href="https://modrinth.com/mod/${m.slug}"`), m.slug);
+  for (const pagina of ['/', '/ayuda']) assert.ok((await (await fetch(url + pagina)).text()).includes('href="/creditos"'), pagina);
+});
+
 test('descargas: el programa y el paquete se guardan, y el instalador puede leer su receta', async () => {
   for (const [archivo, dentro] of [['P-9.mrpack', 'zip'], ['I.exe', 'MZ'], ['C.zip', 'PK']]) {
     const r = await fetch(url + '/descargas/' + archivo);
