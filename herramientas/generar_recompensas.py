@@ -5,7 +5,7 @@ Lo que va en la cabeza se modela alrededor de ella: ocupa de -6,4 a 6,4 en los t
 
 Las miniaturas de Bedrock son las mismas, con dados el doble de grandes o más, dentro de un bloque: los modelos y las texturas van en servidor/bedrock/ y las equivalencias en custom_mappings/miniaturas.json (ver Miniaturas.java).
 
-  python3 generar_recompensas.py [--foto CARPETA]
+  python3 generar_recompensas.py [--foto CARPETA] [--solo PRINCIPIO]
 """
 import json
 import sys
@@ -14,6 +14,7 @@ import numpy as np
 
 from colocar_gorros import colocar
 from escultor import Cuerda, Escultura, giro
+from generar_creeper import armino
 from generar_tumba import PAQUETE, escribir
 from gran_calva import ORO, moai
 from kraken import kraken
@@ -218,6 +219,31 @@ def pulpo():
     return e, dict(oro=ORO, oro2=ORO2, negro=NEGRO, marfil=MARFIL)
 
 
+def corona():
+    """La del Rey Creeper, abollada de la batalla y ladeada: aro con pedrería, puntas y borde de armiño."""
+    e = Escultura(CABEZA_GRANDE)
+    g = giro(x=-5, z=6)
+    y0 = np.array((0, 6.6, 0.3))
+    for y, radio, grueso, que in ((-0.7, 8.1, 1.25, "armino"), (1.2, 7.9, 0.75, "oro"), (2.5, 7.8, 0.7, "oro"), (3.8, 7.9, 0.75, "oro")):
+        e.pon(e.aro(y0 + g @ np.array((0, y, 0)), radio, grueso, g), que, 0.2)
+    e.pon(e.bola(y0 + g @ np.array((0, 2.4, 0)), (7.3, 4.6, 7.3), g), "forro")
+    for k in range(8):
+        a = np.pi * k / 4
+        x, z = 7.9 * np.cos(a), 7.9 * np.sin(a)
+        alto = 9.6 if k == 6 else 8.2 if k % 2 == 0 else 6.8
+        if k == 1:  # la punta que se dobló
+            e.pon(e.tubo([y0 + g @ np.array(p) for p in ((x, 3.8, z), (x * 1.08, 6.4, z * 1.08), (x * 1.36, 7.2, z * 1.3))], [1.35, 0.95, 0.6]), "oro", 0.2)
+        else:
+            e.pon(e.hueso(y0 + g @ np.array((x, 3.6, z)), y0 + g @ np.array((x * 1.08, alto - 1, z * 1.08)), 1.5, 0.5), "oro", 0.2)
+            e.pon(e.bola(y0 + g @ np.array((x * 1.09, alto, z * 1.09)), (0.85, 0.85, 0.85)), "oro")
+        e.pon(e.bola(y0 + g @ np.array((x * 1.07, 2.4, z * 1.07)), (1.05, 1.05, 1.05)), "gema" if k % 2 == 0 else "rubi")
+    hueco_cabeza(e)
+    return e, dict(
+        oro=ORO, armino=dict(c=(242, 238, 228), brillo=0.05, dibujo=armino), forro=dict(c=(150, 28, 48), brillo=0.1),
+        gema=dict(c=(40, 214, 104), brillo=0.9, fino=30), rubi=dict(c=(222, 38, 60), brillo=0.9, fino=30),
+    )
+
+
 def con_bigote(e, y, z, k):
     """El adorno de las placas de la Gran Calva."""
     bigote(e, y, z, k, "oro", 1.8)
@@ -320,7 +346,9 @@ def bedrock(clave, nombre, estado, escultura):
 PIEZAS = {
     "casco": casco, "bigote": bigotazo, "laurel": laurel, "peana": lambda: peana(con_bigote), "pedestal": lambda: pedestal(con_bigote),
     "kraken_parche": parche, "kraken_tricornio": tricornio, "kraken_pulpo": pulpo, "kraken_peana": lambda: peana(con_pulpito), "kraken_pedestal": lambda: pedestal(con_pulpito),
+    "corona_creeper": corona,
 }
+#: La corona no es de ninguna obra: la da el Rey Creeper (juego/Coleccion.java).
 #: Miniatura de cada obra: nombre, el modelo, su peana, la escultura, cuánto se simplifica en Bedrock y el estado del bloque que la representa allí (Miniaturas.disfraz).
 MINIATURAS = {
     "calva": ("Miniatura de la Gran Calva", "miniatura", "peana", moai, 2, "{}_up"),
@@ -332,6 +360,8 @@ def main():
     fotos = sys.argv[sys.argv.index("--foto") + 1] if "--foto" in sys.argv else None
     hechas = {}
     for nombre, f in PIEZAS.items():
+        if "--solo" in sys.argv and not nombre.startswith(sys.argv[sys.argv.index("--solo") + 1]):
+            continue
         e, paleta = f()
         hechas[nombre] = e.tallar(paleta)
         eje = 24 if nombre.endswith("peana") else 8 if nombre.endswith("pedestal") else 0
@@ -340,6 +370,8 @@ def main():
             colocar(RES / f"models/item/obra/{nombre}.json", 0.65)
         if fotos:
             e.foto(25, 10, 24).save(f"{fotos}/{nombre}.png")
+    if "--solo" in sys.argv:
+        return
     estados = {}
     for clave, (nombre, modelo, base, f, veces, estado) in MINIATURAS.items():
         partes = [{"type": "minecraft:model", "model": f"calvoscraft:item/{n}"} for n in (f"obra/{base}", f"monumento/{clave}5")]

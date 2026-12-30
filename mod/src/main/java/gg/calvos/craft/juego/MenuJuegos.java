@@ -39,7 +39,7 @@ final class MenuJuegos {
 		} else if (p == null) {
 			ahora = "&fPartidas cortas en grupo, cada media hora\n&fo cuando tú quieras. Tu inventario queda guardado.";
 			for (Tipo k : Tipo.values()) {
-				botones.add(boton("&a" + k.nombre, "&f" + k.reglas + (k == Tipo.MENU ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), MEDIO, orden("/juegos convocar " + k.clave())));
+				botones.add(boton("&a" + k.nombre, "&f" + k.reglas + (k.conMarca() ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), MEDIO, orden("/juegos convocar " + k.clave())));
 			}
 		} else if (Juegos.enEspera()) {
 			ahora = "&6" + p.tipo.nombre + " &fempieza enseguida.\n&7" + p.tipo.reglas;
@@ -81,9 +81,11 @@ final class MenuJuegos {
 		if (Marcador.campeon() != null) {
 			s.append("\n&7Semana pasada: &d").append(Parcelas.nombre(Marcador.campeon()));
 		}
-		Marcador.Marca m = Marcador.marca(Tipo.MENU.clave());
-		if (m != null) {
-			s.append("\n&7Récord de «").append(Tipo.MENU.nombre).append("»: &f").append(Parcelas.nombre(m.quien)).append(", ").append(m.valor).append(" s");
+		for (Tipo k : Tipo.values()) {
+			Marcador.Marca m = k.conMarca() ? Marcador.marca(k.clave()) : null;
+			if (m != null) {
+				s.append("\n&7Récord de «").append(k.nombre).append("»: &f").append(Parcelas.nombre(m.quien)).append(", ").append(k.medida(m.valor));
+			}
 		}
 		return s.toString();
 	}

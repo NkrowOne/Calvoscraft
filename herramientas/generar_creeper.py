@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""El Creeper calvo, el jefe de «La barbería» (mod/.../juego/Barberia.java): cabeza, cuerpo, pata y los tres peluquines.
+"""El Rey Creeper, el jefe de la fortaleza de los juegos (mod/.../juego/Fortaleza.java): cabeza, cuerpo y pata.
 
 Se esculpe por piezas (escultor.py) para poder moverlas. Escribe los modelos de Java y, con menos dados, la entidad del paquete de Bedrock.
 Con --fotos CARPETA dibuja las piezas sin abrir el juego.
@@ -23,70 +23,81 @@ def manchas(x, y, z, g):
     return np.where(r < 0.22, 0.78, np.where(r < 0.5, 0.92, np.where(r > 0.88, 1.18, 1.0)))
 
 
-def rayas(x, y, z, g):
-    """La capa del barbero: las del poste, en espiral."""
-    k = np.floor((np.degrees(np.arctan2(z, x)) + y * 3.2) / 30) % 4
-    c = np.empty((len(x), 3), np.float32)
-    c[:] = (240, 240, 236)
-    c[k == 0], c[k == 2] = (206, 48, 52), (48, 84, 178)
+def terciopelo(x, y, z, g):
+    """La capa: pliegues oscuros y, abajo, una cenefa de rombos de oro."""
+    a = np.arctan2(z / 0.78, x)
+    c = np.array((96, 26, 74), np.float32) * (0.82 + 0.26 * (0.5 + 0.5 * np.sin(a * 9)))[:, None]
+    baja = y - 12.5 - 1.0 * np.sin(a * 9 + 1)
+    rombo = np.abs((np.degrees(a) / 7.5) % 2 - 1) * 2.4 + np.abs(baja - 5.4) < 2
+    c[(baja < 2.2) | (np.abs(baja - 8.6) < 0.6) | rombo] = (226, 172, 58)
     return c
 
 
-def mechas(claro, oscuro):
-    def f(x, y, z, g):
-        k = 0.5 + 0.5 * np.sin(x * 1.7 + 1.6 * np.sin(z * 0.35) + y * 0.4)
-        return np.array(oscuro, np.float32) + (np.array(claro, np.float32) - np.array(oscuro, np.float32)) * k[:, None]
-    return f
+def armino(x, y, z, g):
+    """Piel blanca con sus colas negras."""
+    q = np.stack([np.floor(v / 2.6 + 40) for v in (x, y, z)], -1)
+    r = np.abs(np.sin(q @ np.array((12.9898, 78.233, 37.719))) * 43758.5453) % 1
+    c = np.empty((len(x), 3), np.float32)
+    c[:] = (244, 240, 230)
+    c[r > 0.86] = (40, 34, 38)
+    return c
 
 
 PALETA = {
     "piel": {"c": VERDE, "dibujo": manchas, "brillo": 0.05},
-    "calva": {"c": CLARO, "brillo": 0.85, "fino": 26},
     "negro": {"c": (18, 22, 18), "brillo": 0.25, "fino": 40},
     "ojo": {"c": (255, 84, 60), "luz": True},
-    "pelo": {"c": (40, 62, 30), "dibujo": mechas((58, 84, 40), (26, 44, 22))},
     "oro": {"c": (244, 190, 62), "metal": 0.8, "brillo": 0.7, "dibujo": lambda x, y, z, g: 0.9 + 0.14 * np.sin(np.abs(x) * 1.5 - y * 1.3)},
-    "capa": {"c": (255, 255, 255), "dibujo": rayas},
-    "cuello": {"c": (246, 246, 242)},
+    "capa": {"c": (255, 255, 255), "dibujo": terciopelo, "brillo": 0.12},
+    "armino": {"c": (244, 240, 230), "dibujo": armino},
+    "gema": {"c": (40, 214, 104), "brillo": 0.9, "fino": 30},
+    "rubi": {"c": (222, 38, 60), "brillo": 0.9, "fino": 30},
+    "forro": {"c": (150, 28, 48), "brillo": 0.1},
+    "hueso": {"c": (240, 230, 204), "brillo": 0.35},
     "pezuna": {"c": VERDE2, "dibujo": manchas},
     "una": {"c": (226, 214, 176), "brillo": 0.4},
-    "tirita": {"c": (206, 140, 98)},
-    "gasa": {"c": (250, 236, 220)},
 }
-PELUQUINES = {"moreno": ((74, 46, 30), (38, 22, 16)), "rubio": ((250, 212, 104), (196, 142, 44)), "pelirrojo": ((232, 104, 40), (150, 52, 22))}
 
 
 def cabeza(dado):
     e = Escultura(dado=dado)
     e.pon(e.bloque((0, 21, 0), (13.2, 12.5, 13.2), 4.5), "piel")
-    e.pon(e.bola((0, 29, 0.5), (12.8, 13.5, 12.8)), "calva", 2.5)
-    # Una corona de pelo alrededor: lo poco que le queda.
-    for k in range(17):
-        a = math.radians(-32 + 244 * k / 16)
-        x, z = 13.4 * math.cos(a), 13.4 * math.sin(a)
-        x, z = np.clip(x * 1.22, -13.6, 13.6), np.clip(z * 1.22, -13.6, 13.6)
-        e.pon(e.bola((x, 25.5 + 1.2 * math.sin(k * 2.1), z), (3.4, 4.4 + 0.8 * math.sin(k * 1.3), 3.4)), "pelo", 0.8)
-    # Tres pelos, tiesos, que no piensa cortarse.
-    for x, z, dx, dz in ((-1.5, 0, -2.6, 0.5), (0.4, 1, 0.6, 2), (1.8, -0.5, 3.4, -0.6)):
-        e.pon(e.tubo([(x, 41, z), (x + dx * 0.4, 44.5, z + dz * 0.4), (x + dx, 47, z + dz)], (0.75, 0.6, 0.45)), "pelo")
+    # La corona: aro con pedrería, ocho puntas rematadas en bola y el forro de terciopelo.
+    e.pon(e.bola((0, 34.5, 0), (11.4, 8.4, 11.4)), "forro", 0.6)
+    e.pon(e.bloque((0, 33.6, 0), (13.9, 1.5, 13.9), 5), "armino")
+    aro = e.bloque((0, 36.6, 0), (13.4, 2.3, 13.4), 5)
+    e.pon(aro, "oro")
+    for y in (34.9, 38.4):
+        e.pon(e.bloque((0, y, 0), (13.9, 0.5, 13.9), 5), "oro")
+    for k in range(8):
+        a = math.pi * k / 4
+        q = 12.9 / max(abs(math.cos(a)), abs(math.sin(a))) * (1 if k % 2 == 0 else 0.86)
+        x, z = q * math.cos(a), q * math.sin(a)
+        alto = 47.5 if k == 6 else 45 if k % 2 == 0 else 42.8
+        e.pon(e.hueso((x, 38, z), (x * 1.05, alto - 2, z * 1.05), 2.5, 0.8), "oro", 0.4)
+        e.pon(e.bola((x * 1.05, alto - 0.6, z * 1.05), 1.35), "oro")
+        e.pon(e.bola((x * 1.03, 36.6, z * 1.03), (1.6, 1.6, 1.6)), "gema" if k % 2 == 0 else "rubi")
+    # Dos arcos que se cruzan arriba, con el orbe.
+    for x, z in ((1, 0), (0, 1)):
+        e.pon(e.tubo([(-11 * x, 39, -11 * z), (-7 * x, 45, -7 * z), (0, 46.6, 0), (7 * x, 45, 7 * z), (11 * x, 39, 11 * z)], (0.9, 0.9, 1, 0.9, 0.9)), "oro")
+    e.pon(e.bola((0, 48.6, 0), 2.1), "gema")
+    e.pon(e.bola((0, 46.8, 0), (1.7, 0.8, 1.7)), "oro")
     # La cara de creeper, hundida, y dentro de los ojos una chispa.
     for s in (-1, 1):
         e.quita(e.bloque((s * 6.1, 23.6, -13.6), (3.3, 3.3, 2.4), 0.8))
         e.tinta(e.bloque((s * 6.1, 23.6, -12.5), (3.6, 3.6, 2.6), 0.8), "negro")
         e.pon(e.bola((s * 5.6, 23.2, -11.2), (1.5, 1.5, 0.9)), "ojo")
-        # Las cejas, de mal humor.
-        e.pon(e.hueso((s * 2.3, 27.2, -13.6), (s * 10.4, 30.2, -12.8), 1.5, 1.15), "oro")
+        # Las cejas, de mal humor, y una cicatriz en un ojo.
+        e.pon(e.hueso((s * 2.3, 26.6, -13.4), (s * 10.6, 30.4, -12.6), 1.7, 1.3), "pezuna", 0.4)
     e.quita(e.bloque((0, 13.2, -13.6), (3.2, 4.6, 2.2), 0.7))
     e.tinta(e.bloque((0, 13.2, -12.6), (3.5, 4.9, 2.6), 0.7), "negro")
     for s in (-1, 1):
         e.quita(e.bloque((s * 4.7, 11.0, -13.6), (1.9, 3.4, 2.2), 0.7))
         e.tinta(e.bloque((s * 4.7, 11.0, -12.6), (2.2, 3.7, 2.6), 0.7), "negro")
-        # El bigote, con las puntas hacia arriba.
-        e.pon(e.tubo([(s * 0.6, 18.4, -14.2), (s * 4.5, 16.6, -15.4), (s * 9, 16.8, -15), (s * 12.4, 19.6, -14.2), (s * 12.6, 22.4, -13.8)], (1.7, 2.2, 1.7, 1.1, 0.5)), "oro", 0.6)
-    # Una tirita en la calva, de un mal afeitado.
-    for de, hasta in (((3.6, 39.8, -5.6), (8.6, 37.2, -6.0)), ((5.0, 40.2, -3.4), (7.0, 36.6, -8.4))):
-        e.tinta(e.hueso(de, hasta, 1.5), "tirita")
-    e.tinta(e.bola((6.1, 38.7, -6), 1.6), "gasa")
+        # Los colmillos de abajo, que le asoman.
+        e.pon(e.tubo([(s * 5.2, 7.6, -13), (s * 5.6, 10.4, -14.4), (s * 5.2, 13.2, -14.2)], (1.3, 1.0, 0.3)), "hueso")
+    e.tinta(e.hueso((8.6, 32, -13.4), (5.2, 16.6, -13.6), 0.7), "negro")
+    e.pon(e.tubo([(-13.2, 24, 2), (-15, 21.6, 1), (-14.6, 19.4, 0.4)], (1.0, 0.7, 0.8)), "oro")  # un pendiente
     return e
 
 
@@ -101,11 +112,13 @@ def cuerpo(dado):
     borde = 8.8 + 8.2 * t**0.8 + (0.3 + 1.1 * t) * np.sin(a * 9)
     d = np.maximum((np.abs(r - borde + 1.1) - 1.1) * 0.75, np.maximum(y - 44, 12.5 + 1.0 * np.sin(a * 9 + 1) - y))
     e.pon(d.astype(np.float32), "capa")
-    e.pon(e.bloque((0, 43.4, 0), (9.6, 1.7, 7.4), 1.6), "cuello")
-    # La pajarita.
-    for s in (-1, 1):
-        e.pon(e.bola((s * 3.2, 42.4, -9.4), (3.1, 2.3, 1.4)), "negro")
-    e.pon(e.bola((0, 42.4, -10), 1.4), "oro")
+    # El cuello de armiño, el collar y su medalla.
+    e.pon(e.bola((0, 42.8, 0.4), (12.6, 3.8, 10.6)), "armino", 0.5)
+    for k in range(9):
+        a = math.radians(205 + 130 * k / 8)
+        e.pon(e.bola((11.6 * math.cos(a), 41.4 - 3.4 * math.sin(math.pi * k / 8), 10.6 * math.sin(a)), 1.35), "oro")
+    e.pon(e.bola((0, 36.6, -11.6), (2.5, 2.8, 1.2)), "oro")
+    e.pon(e.bola((0, 36.6, -12.5), (1.4, 1.6, 0.9)), "rubi")
     return e
 
 
@@ -118,44 +131,16 @@ def pata(dado):
     return e
 
 
-def peluquin(dado):
-    """Media melena con raya al lado: vista de lejos parece un bicho, y se mueve como uno."""
-    e = Escultura(dado=dado)
-    e.pon(e.bola((0, 19, 1), (13.4, 12.5, 14)), "peluca")
-    e.quita(e.bloque((0, 11, 0), (24, 6, 24)))
-    e.quita(e.bola((0, 14, 0), (9.6, 9, 10)))
-    rng = np.random.default_rng(5)
-    for k in range(46):
-        a = 2 * math.pi * k / 46 + rng.uniform(-0.05, 0.05)
-        cae = 9 if math.sin(a) > -0.55 else 3.2
-        p = [(11.4 * math.cos(a) * f, 26.5 - h, 1 + 12 * math.sin(a) * f) for f, h in ((0.75, 0), (1.07, 5), (1.18 + rng.uniform(0, 0.12), 5 + cae + rng.uniform(-1, 1.6)))]
-        e.pon(e.tubo(p, (2.3, 2.1, 0.8)), "peluca", 0.5)
-    # El tupé, echado a un lado.
-    for k in range(9):
-        z = -11 + k * 0.9
-        e.pon(e.tubo([(-5 + k * 0.5, 28, z + 4), (2 + k * 0.5, 33.5 - k * 0.35, z), (10, 29 - k * 0.3, z + 1)], (1.8, 2.5, 0.9)), "peluca", 0.6)
-    # Dos ojos entre el pelo.
-    for s in (-1, 1):
-        e.pon(e.bola((s * 4, 20, -13.4), (2.3, 2.6, 1.5)), "blanco")
-        e.pon(e.bola((s * 3.6, 19.8, -14.5), (1.1, 1.3, 0.9)), "negro")
-    return e
-
-
-# Los peluquines salen a docenas: llevan dados más gordos.
 DADO = {"cabeza": 0.5, "cuerpo": 0.75, "pata": 0.75}
-PIEZAS = {"cabeza": cabeza, "cuerpo": cuerpo, "pata": pata, **{"peluquin_" + n: peluquin for n in PELUQUINES}}
+PIEZAS = {"cabeza": cabeza, "cuerpo": cuerpo, "pata": pata}
 
 
 def tallada(nombre, dado):
-    paleta = dict(PALETA, blanco={"c": (250, 250, 250), "brillo": 0.4})
-    if nombre.startswith("peluquin_"):
-        claro, oscuro = PELUQUINES[nombre.split("_")[1]]
-        paleta["peluca"] = {"c": claro, "dibujo": mechas(claro, oscuro), "brillo": 0.14}
-    return PIEZAS[nombre](dado).tallar(paleta)
+    return PIEZAS[nombre](dado).tallar(PALETA)
 
 
 # --- Bedrock ----------------------------------------------------------------------------------------------------------
-# Las medidas y los movimientos son los de mod/.../ciudad/CreeperCalvo.java: si cambian allí, aquí también.
+# Las medidas y los movimientos son los de mod/.../ciudad/ReyCreeper.java: si cambian allí, aquí también.
 ESCALA, PATA, CADERA, CUERPO, CUELLO, CABEZA = 0.95, 6, 18, 35.5, 55, 69.5
 GORDO = {"cabeza": 1, "cuerpo": 1.5, "pata": 1.5}  # con menos dados: es un móvil
 
@@ -186,10 +171,6 @@ def bedrock():
               {"name": "cabeza", "parent": "todo", "pivot": [0, u(CUELLO), 0], "cubes": cubos("cabeza", atlas, ESCALA, (0, CABEZA * ESCALA, 0))}]
     for i, (x, z) in enumerate(((6.4, -8), (-6.4, -8), (6.4, 8), (-6.4, 8))):
         huesos.append({"name": f"pata{i}", "parent": "todo", "pivot": [u(x), u(CADERA), u(z)], "cubes": cubos("pata", atlas, ESCALA, (x * ESCALA, PATA * ESCALA, z * ESCALA))})
-    for i in range(4):
-        y = CUELLO + 38.5 + 8 * i
-        huesos.append({"name": f"peluca{i}", "parent": "cabeza", "pivot": [0, u(y), 0], "rotation": [0, round(-45.8 * i), 6 if i % 2 else -6],
-                       "cubes": cubos("peluquin_" + list(PELUQUINES)[i % 3], atlas, ESCALA * 1.12, (0, y * ESCALA, 0), 2)})
     print("Bedrock:", sum(len(h.get("cubes", ())) for h in huesos), "láminas")
     guardar(BEDROCK / "textures/entity/creeper/entero.png", atlas.imagen())
     guardar(BEDROCK / "models/entity/creeper.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("creeper.entero", atlas.ancho, atlas.alto, huesos, (8, 9, 3.5))]})
@@ -197,30 +178,17 @@ def bedrock():
     mareo, muere, embiste, anda = f"({g} == 2)", f"({g} == 4)", f"({g} == 3)", "math.min(1, q.ground_speed)"
     ancho = f"1 + 0.32 * {h} + ({h} > 0.3) * 0.03 * math.sin({t} * 1030)"
     pasos = {f"pata{i}": {"rotation": [f"{34 * (1 if i in (0, 3) else -1)} * {anda} * math.sin({t} * 630)", 0, 0]} for i in range(4)}
-    entidad("creeper", ["entero"], ["entero"], {"todo": {"geometry": "Geometry.entero", "materials": [{"*": "Material.default"}], "textures": ["Texture.entero"],
-                                                        "part_visibility": [{"*": True}] + [{f"peluca{i}": f"{P('pelucas')} > {i}"} for i in range(4)]}},
+    entidad("creeper", ["entero"], ["entero"], {"todo": {"geometry": "Geometry.entero", "materials": [{"*": "Material.default"}], "textures": ["Texture.entero"]}},
             animaciones={"vida": {"loop": True, "bones": {
                 "todo": {"scale": [ancho, f"1 + 0.12 * {h}", ancho], "rotation": [f"{embiste} * 22", 0, f"{mareo} * 9 * math.sin({t} * 344) + {muere} * 83"]},
                 "cabeza": {"rotation": [f"{mareo} * 20 * math.cos({t} * 344) - {embiste} * 15 + 3 * math.sin({t} * 137)", f"{mareo} * 28 * math.sin({t} * 344) + 6 * math.sin({t} * 80)", 0]}, **pasos}}},
             scripts={"animate": ["vida"]})
-    formas, colores = [], list(PELUQUINES)
-    for n in colores:
-        atlas = Atlas()
-        c = cubos("peluquin_" + n, atlas, 0.62, (0, 0.42 * 16, 0))
-        guardar(BEDROCK / f"textures/entity/peluquin/{n}.png", atlas.imagen())
-        if not formas:
-            formas.append(geometria("peluquin.entero", atlas.ancho, atlas.alto, [{"name": "todo", "pivot": [0, 0, 0], "cubes": c}], (3, 3, 0.8)))
-    guardar(BEDROCK / "models/entity/peluquin.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
-    entidad("peluquin", ["entero"], colores, {"todo": {"arrays": {"textures": {"Array.dibujos": [f"Texture.{n}" for n in colores]}}, "geometry": "Geometry.entero",
-                                                      "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{P('cual')}]"]}},
-            animaciones={"botar": {"loop": True, "bones": {"todo": {"position": [0, f"6.4 * math.abs(math.sin({t} * 367))", 0], "rotation": [f"14 * math.cos({t} * 367)", 0, 0]}}}},
-            scripts={"animate": ["botar"]})
 
 
 def main():
     if "--fotos" in sys.argv:
         d = Path(sys.argv[sys.argv.index("--fotos") + 1])
-        for n in ("cabeza", "cuerpo", "pata", "peluquin_moreno"):
+        for n in ("cabeza", "cuerpo", "pata"):
             tallada(n, DADO.get(n, 1)).foto(25, 14).save(d / f"{n}.png")
         return
     for n in PIEZAS:

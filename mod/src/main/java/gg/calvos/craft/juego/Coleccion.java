@@ -101,7 +101,8 @@ final class Coleccion {
 				case GORROS -> List.of(
 					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
 					new Grupo("Estatuas", Monumento.anunciadas().stream().flatMap(m -> Arrays.stream(Premio.values()).filter(p -> p.pieza(m) != null).map(p -> premio(j, m, p))).toList()),
-					new Grupo("Vecinos", Misiones.vecinos().stream().map(v -> regalo(j, v)).toList())
+					new Grupo("Vecinos", Misiones.vecinos().stream().map(v -> regalo(j, v)).toList()),
+					new Grupo("Juegos", List.of(corona(j)))
 				);
 				case AURAS -> List.of(new Grupo("Calvomática", Premios.AURAS.stream().map(a -> aura(j, a)).toList()));
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
@@ -307,6 +308,18 @@ final class Coleccion {
 			!falta ? "Regalo de " + vecino + ". Es decorativo: no protege." : ganado ? "Regalo de " + vecino + ". No está ni en tu inventario ni en tu baúl." : "Regalo de " + vecino + " por completar su historia.",
 			!falta ? pie(s) : ganado ? "Guardado fuera" : Misiones.hechos(j.getUUID(), v) + " de " + Misiones.historia(v).capitulos.size() + " capítulos",
 			falta && ganado ? Estado.TIENE : estado(s), !falta ? ponerse(j, es, s, null) : ganado ? Accion.nada("Búscalo y tráelo") : Accion.ir("Ver sus misiones", MenuMisiones::libreta)
+		);
+	}
+
+	private static Pieza corona(ServerPlayer j) {
+		Predicate<ItemStack> es = es(Corona.NOMBRE);
+		Sitio s = donde(j, es);
+		boolean ganado = Marcador.corona(j.getUUID()), falta = s == Sitio.NINGUNO;
+		return new Pieza(
+			Corona.CLAVE, Corona.NOMBRE, DORADO, "&e", Items.GOLDEN_HELMET,
+			!falta ? "Se la quitaste al Rey Creeper. Es decorativa: no protege." : ganado ? "Se la quitaste al Rey Creeper. No está ni en tu inventario ni en tu baúl." : "Para quien derrota al Rey Creeper en los juegos.",
+			!falta ? pie(s) : ganado ? "Guardada fuera" : "Rey Creeper", falta && ganado ? Estado.TIENE : estado(s),
+			!falta ? ponerse(j, es, s, null) : ganado ? Accion.nada("Búscala y tráela") : Accion.ir("Ver los juegos", MenuJuegos::abrir)
 		);
 	}
 

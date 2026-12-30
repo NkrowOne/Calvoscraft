@@ -24,10 +24,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -50,7 +52,9 @@ abstract class Partida {
 		CALVA("calva", "La calva resbaladiza", "Tira a los demás de la calva a bacalazos.", "Tira a los demás a bacalazos", BossEvent.BossBarColor.YELLOW, Calva::new),
 		MENU("menu", "El menú del día", "El suelo que pisas se come. No te quedes quieto.", "No te quedes quieto", BossEvent.BossBarColor.GREEN, Menu::new),
 		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote.", "Golpea a alguien para pasarla", BossEvent.BossBarColor.RED, Patata::new),
-		CREEPER("barberia", "El Creeper calvo", "Vencedlo entre todos. Tenéis tres vidas cada uno.", "Tenéis tres vidas cada uno", BossEvent.BossBarColor.GREEN, Barberia::new);
+		CREEPER("fortaleza", "El Rey Creeper", "Resistid cinco oleadas de criaturas y derrotad al rey entre todos.", "Resistid las oleadas", BossEvent.BossBarColor.GREEN, Fortaleza::new),
+		DICE("plato", "Simón dice", "Obedece solo si lo dice Simón. Si lo dice otro, ni caso.", "Solo si lo dice Simón", BossEvent.BossBarColor.PURPLE, Dice::new),
+		BROCHA("lienzo", "Brocha gorda", "Dos equipos. Gana el que más lienzo pinte.", "Pinta más que el otro equipo", BossEvent.BossBarColor.WHITE, Brocha::new);
 
 		final String escenario;
 		final String nombre;
@@ -69,6 +73,11 @@ abstract class Partida {
 			this.crear = crear;
 		}
 
+		/** En qué hueco del mundo está. El 3 no se usa: allí queda el escenario anterior del jefe. */
+		int sitio() {
+			return this == CREEPER ? 6 : this.ordinal();
+		}
+
 		/** Como se escribe en la orden. */
 		String clave() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -76,7 +85,17 @@ abstract class Partida {
 
 		/** Si se puede jugar sin nadie más. */
 		boolean sola() {
-			return this == MENU || this == CREEPER;
+			return this == MENU || this == CREEPER || this == DICE;
+		}
+
+		/** Si guarda la mejor marca de quien juega sin compañía. */
+		boolean conMarca() {
+			return this == MENU || this == DICE;
+		}
+
+		/** Lo que mide esa marca. */
+		String medida(int n) {
+			return this == DICE ? n + (n == 1 ? " orden" : " órdenes") : n + " segundos";
 		}
 
 		Partida nueva(ServerLevel nivel) {
@@ -132,7 +151,7 @@ abstract class Partida {
 		this.tipo = tipo;
 		this.nivel = nivel;
 		this.datos = ESCENARIOS.getAsJsonObject(tipo.escenario);
-		this.cx = tipo.ordinal() * ENTRE;
+		this.cx = tipo.sitio() * ENTRE;
 		this.suelo = ALTURA + this.datos.get("suelo").getAsInt();
 		this.grada = ALTURA + this.datos.get("grada").getAsInt();
 		this.azar = nivel.getRandom();
@@ -143,15 +162,21 @@ abstract class Partida {
 		return new BlockPos(this.cx + e.get(0).getAsInt(), ALTURA + e.get(1).getAsInt(), e.get(2).getAsInt());
 	}
 
+	/** La altura en el mundo de una del archivo. */
+	int alto(int y) {
+		return ALTURA + y;
+	}
+
 	/** El sitio de salida de uno de los que juegan, mirando al centro. */
 	Vec3 salida(int i, int n) {
 		double a = Math.PI * 2 * i / n, r = this.datos.get("salida").getAsDouble();
 		return this.encima(this.cx + 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r);
 	}
 
-	/** Un sitio de la grada, en cualquier punto de la vuelta. */
+	/** Un sitio de la grada, en cualquier punto de la vuelta menos los que tape el escenario por el norte. */
 	Vec3 grada() {
-		double a = this.azar.nextDouble() * Math.PI * 2, r = this.datos.get("radio_grada").getAsDouble();
+		int tapa = this.datos.has("sin_grada") ? this.datos.get("sin_grada").getAsInt() : 0;
+		double a = Math.toRadians(-90 + tapa + this.azar.nextDouble() * (360 - 2 * tapa)), r = this.datos.get("radio_grada").getAsDouble();
 		return new Vec3(this.cx + 0.5 + Math.cos(a) * r, this.grada + 1, 0.5 + Math.sin(a) * r);
 	}
 
@@ -218,12 +243,64 @@ abstract class Partida {
 	/** Cuando uno golpea a otro y los dos siguen en juego. */
 	abstract void golpe(Jugador a, Jugador v);
 
-	/** Cuando uno golpea a algo que no es un jugador. */
-	void tocar(Jugador a, Entity e) {
+	/** Cuando uno golpea a algo que no es un jugador. @return si el golpe es de verdad y lo resuelve Minecraft */
+	boolean tocar(Jugador a, Entity e) {
+		return false;
 	}
 
 	/** Cuando alguien da con un tomate a algo que no es un jugador. */
 	void tomate(ServerPlayer j, Entity e) {
+	}
+
+	/** Si aquí se pierde salud y se puede caer; en los demás juegos siempre está llena. */
+	boolean sangra() {
+		return false;
+	}
+
+	/** Solo si se sangra: si ese daño cuenta. */
+	boolean permite(LivingEntity victima, DamageSource fuente) {
+		return false;
+	}
+
+	/** Solo si se sangra: cuánto hace ese daño. */
+	float dano(LivingEntity victima, DamageSource fuente, float cuanto) {
+		return cuanto;
+	}
+
+	/** Solo si se sangra: se ha quedado sin salud. Ya se le ha devuelto. */
+	void cae(Jugador p) {
+	}
+
+	/** Cuando un jugador que sigue en juego usa lo que lleva en la mano. @return si el juego se encarga */
+	boolean usar(Jugador p, ItemStack que) {
+		return false;
+	}
+
+	/** Cuando da en algo lo que ha lanzado un jugador que sigue en juego. @param v a quién, o null si ha dado en otra cosa; @param iba hacia dónde volaba */
+	void diana(Jugador a, Jugador v, Vec3 donde, Vec3 iba) {
+	}
+
+	/** Lo que se apunta como marca al jugar sin compañía. */
+	int marca() {
+		return this.t / 20;
+	}
+
+	/** Si se juega por equipos: ganan o pierden a la vez los de cada uno. */
+	boolean equipos() {
+		return false;
+	}
+
+	List<Jugador> ganan() {
+		return this.vivos();
+	}
+
+	/** Solo en las de equipos: quién gana, en 13 letras, y por cuánto. */
+	String resultado() {
+		return "";
+	}
+
+	String tanteo() {
+		return "";
 	}
 
 	/** Si es de todos contra el juego: ganan o pierden a la vez. */
@@ -234,6 +311,10 @@ abstract class Partida {
 	/** Solo en las de todos juntos. */
 	boolean gana() {
 		return false;
+	}
+
+	/** Con el escenario recién puesto, antes de que entre nadie. */
+	void colocada() {
 	}
 
 	/** Con el escenario puesto y los jugadores dentro, antes de la cuenta atrás. */

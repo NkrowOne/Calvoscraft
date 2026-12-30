@@ -1,6 +1,6 @@
 package gg.calvos.craft.red;
 
-import gg.calvos.craft.ciudad.CreeperCalvo;
+import gg.calvos.craft.ciudad.ReyCreeper;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
@@ -31,7 +31,7 @@ public final class ExtensionGeyser implements Extension {
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
 	private static final Map<String, CustomEntityDefinition> FIGURAS = Map.of(
 		"persona", definicion("persona"), "zona_ivy", definicion("zona_ivy"), "rotulo", definicion("rotulo"), "pieza", definicion("pieza"), "avioneta", definicion("avioneta"), "obra", definicion("obra"), "mueble", definicion("mueble"),
-		"creeper", definicion("creeper"), "peluquin", definicion("peluquin")
+		"creeper", definicion("creeper")
 	);
 
 	private GeyserIntEntityProperty fase;
@@ -63,8 +63,6 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "avioneta", "fase", 255);
 		this.entera(e, "creeper", "gesto", 7);
 		this.entera(e, "creeper", "hincha", 20);
-		this.entera(e, "creeper", "pelucas", 4);
-		this.entera(e, "peluquin", "cual", 3);
 		this.entera(e, "obra", "cual", 63);
 		this.entera(e, "obra", "abierto", 1);
 		this.giro(e, "obra");
@@ -95,8 +93,7 @@ public final class ExtensionGeyser implements Extension {
 				switch (f.tipo()) {
 					case "persona" -> {
 					}
-					case "creeper" -> cuerpo(figura, CreeperCalvo.ANCHO, CreeperCalvo.ALTO);
-					case "peluquin" -> cuerpo(figura, 1.5F, 1.4F);
+					case "creeper" -> cuerpo(figura, ReyCreeper.ANCHO, ReyCreeper.ALTO);
 					default -> cuerpo(figura, 0, 0); // No se toca ni estorba al apuntar a lo que hay detrás.
 				}
 				valores.forEach((nombre, valor) -> this.cambiar(figura, f.tipo(), nombre, valor));
