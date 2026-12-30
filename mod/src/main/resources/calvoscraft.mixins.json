@@ -61,6 +61,7 @@
     "MazmorraMixin",
     "MazmorraRepartoMixin",
     "MazmorraTesoroMixin",
+    "MinecraftServerMixin",
     "MobMixin",
     "MuebleQueGuardaMixin",
     "NaturalSpawnerMixin",

@@ -23,6 +23,17 @@ test('estado: servidor encendido, también si la respuesta llega a trozos', asyn
   }
 });
 
+test('estado: dice qué versión lleva el juego, y solo si tiene la forma esperada', async () => {
+  for (const [insertion, version] of [['0b43885b-9af3a1c2/1f2e3d4c', '0b43885b-9af3a1c2/1f2e3d4c'], ['<b>no</b>', undefined]]) {
+    const s = crear(4, 10, false, { text: 'CalvosCraft', insertion });
+    try {
+      assert.equal((await crearEstado([`127.0.0.1:${await escuchar(s)}`])()).version, version);
+    } finally {
+      s.close();
+    }
+  }
+});
+
 test('estado: si nadie contesta bien no se sabe, y no se dice apagado', async () => {
   const mudo = net.createServer(() => {});
   const basura = net.createServer((s) => { s.on('error', () => {}); s.end(Buffer.from([5, 0, 3, 123, 123, 123])); });
