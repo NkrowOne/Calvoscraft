@@ -98,6 +98,11 @@ public final class Proteccion {
 		return ciudad(e.level(), e.getBlockX(), e.getBlockZ());
 	}
 
+	/** Al tocar con el dedo, o con una espada en la mano, Bedrock dice que se golpea: con lo que atiende, vale lo mismo que usarlo. */
+	private static boolean golpea(Player j) {
+		return j instanceof ServerPlayer sp && Bedrock.es(sp) && !sp.isShiftKeyDown() && !Formularios.ocupado(sp);
+	}
+
 	/** Los bloques de la ciudad que abren algo nuestro. */
 	private static boolean atiende(ServerPlayer j, BlockPos pos) {
 		return j.level().dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null || BaulMorado.en(pos) != null);
@@ -286,6 +291,10 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (golpea(j) && !libre(j) && nivel.dimension() == Level.OVERWORLD && (Calvomatica.es(pos) || Mostrador.en(pos) != null)) {
+				UseBlockCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), cara, pos, false));
+				return InteractionResult.FAIL;
+			}
 			return puede(j, nivel, pos) && (deTodos(nivel.getBlockState(pos)) || !enFranja(j, pos)) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		UseBlockCallback.EVENT.register((j, nivel, mano, golpe) -> {
@@ -446,6 +455,10 @@ public final class Proteccion {
 		AttackEntityCallback.EVENT.register((j, nivel, mano, e, golpe) -> {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
+			}
+			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || Estatua.de(e) != null)) {
+				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
+				return InteractionResult.FAIL;
 			}
 			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {
 				return InteractionResult.FAIL;

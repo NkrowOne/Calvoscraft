@@ -449,7 +449,7 @@ public final class Ventanas {
 		});
 		abrir(
 			j, "&lElegir parcela " + t.nombre, true, DialogAction.CLOSE,
-			List.of(texto(botones.isEmpty() ? "&cNo quedan parcelas libres de este tamaño." : "&fVisítalas. Para reclamar una, abre el baúl morado de su entrada.")),
+			List.of(texto(botones.isEmpty() ? "&cNo quedan parcelas libres de este tamaño." : (Parcelas.libres(t) > botones.size() ? "&fEstas son las " + botones.size() + " más cercanas a la plaza. " : "") + "&fVisítalas. Para reclamar una, abre el baúl morado de su entrada.")),
 			List.of(), botones.isEmpty() ? List.of(boton("Volver", null, 110, orden("/parcela lista"))) : botones, boton("Volver", null, 100, orden("/parcela lista")), 3
 		);
 	}

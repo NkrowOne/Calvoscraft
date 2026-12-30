@@ -78,7 +78,9 @@ abstract class Compras extends Botonera {
 		Orden o = orden.get();
 		if (this.tactil && o.icono == Items.PAPER) {
 			// En una lista, lo que no hace nada se lee arriba: no parece un botón.
-			this.getContainer().setItem(51, icono(Items.PAPER, "&e" + o.texto));
+			if (!o.texto.isEmpty()) {
+				this.getContainer().setItem(51, icono(Items.PAPER, "&e" + o.texto));
+			}
 			return;
 		}
 		this.boton(48, 6, 1, icono(o.dibujo.equals(APAGADO) || o.dibujo.equals("seguro") ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
