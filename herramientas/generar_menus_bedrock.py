@@ -9,6 +9,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from generar_chat import TITULO
+
 RAIZ = Path(__file__).resolve().parent.parent
 BEDROCK = RAIZ / "servidor/bedrock"
 LETRAS = RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/font"
@@ -241,8 +243,38 @@ def aspecto():
 # Bedrock lee las letras U+E500 a U+E5FF de font/glyph_E5.png, una por casilla, y las dibuja a su tamaño: un píxel de la hoja es uno del menú,
 # así que cada casilla mide lo que se vaya a ver. El centro de la casilla queda a la altura del centro de las letras. Minecraft no usa estas dos hojas.
 GRANDE, CHICA = (0xE500, 32), (0xE600, 16)
-#: Lo que mide una línea de texto: lo que lleva dentro no puede ser más alto.
-LINEA = 9
+
+
+#: Los iconos de los avisos, a nueve puntos, el tamaño con el que se ven: los de Java, encogidos hasta ahí, no se reconocen.
+COLORES = {
+    "g": (255, 205, 74), "G": (214, 146, 30), "l": (255, 240, 170), "r": (240, 72, 72), "R": (178, 36, 44), "v": (96, 224, 128), "V": (42, 150, 82),
+    "a": (120, 196, 255), "p": (176, 188, 212), "P": (112, 124, 152), "b": (246, 249, 255), "n": (34, 42, 66), "m": (150, 104, 60), "M": (104, 68, 38), "d": (110, 124, 255),
+}
+ICONOS = {
+    "aviso": "....l.... g..lgl..g gg.ggg.gg lgggggggl ggggggggg grgglggrg GGGGGGGGG",
+    "error": "...... rr..rr.. rrRrrR.. .rrrR... .rrrR... rrRrrR.. rr..rr..",
+    "hecho": ".......vv ......vvV vv...vvV. vvV.vvV.. .vvvvV... ..vvV.... ...V.....",
+    "entra": "....vv... ....vvv.. vvvvvvvv. vvvvvvvvv VVVVvvvvV ....vvvV. ....VVV..",
+    "sale": "...pp.... ..ppp.... .pppppppp ppppppppp PppppPPPP .Pppp.... ..PPP....",
+    "muerte": ".bbbbbbb. bbbbbbbbb bnnbbbnnb bnnbbbnnb bbbbnbbbb .bbbbbbb. ..bnbnb.. ..bbbbb..",
+    "privado": "bbbbbbbbb bPbbbbbPb bbPbbbPbb bbbPbPbbb bbbbPbbbb bbbbbbbbb ppppppppp",
+    "discord": "..d...d.. .ddddddd. ddddddddd ddbdddbdd ddbdddbdd ddddddddd .dd...dd.",
+    "evento": "....l.... ...ggG... ..lgggG.. ..lgggG.. ..lgggG.. .lgggggG. GGGGGGGGG ....m....",
+    "obra": "...pppp.. ....ppppp ......mpp .....mMpp ....mM.pp ...mM..p. ..mM..... .mM...... mM.......",
+    "reinicio": "..ggggg.. .gbbrbbg. gbbbrbbbg gbbbrbbbg gbbbrrrbG gbbbbbbbG .gbbbbbG. ..gGGGG..",
+    "nuevo": "....l.... ....l.... ...lgl... .llgggll. lggggggGG .GGgggGG. ...GgG... ....G.... ....G....",
+}
+
+
+#: Los colores con los que el juego puede escribir.
+DEL_JUEGO = {"6": (255, 170, 0), "a": (85, 255, 85), "b": (85, 255, 255), "c": (255, 85, 85), "d": (255, 85, 255), "e": (255, 255, 85)}
+
+
+def pinta(texto):
+    filas = texto.split()
+    im = Image.new("RGBA", (max(map(len, filas)), len(filas)))
+    im.putdata([(*COLORES[c], 255) if c in COLORES else (0, 0, 0, 0) for f in filas for c in f.ljust(im.width, ".")])
+    return im
 
 
 def letras():
@@ -264,15 +296,20 @@ def letras():
     # Es más alto que una línea: las que siguen, en blanco, le hacen sitio.
     textos["calvoscraft.logo"] = textos["calvoscraft.logo_menor"] = poner(logo.crop(logo.getbbox()), GRANDE, 32) + "\n\n"
     propias = json.loads((RAIZ / "mod/src/main/resources/assets/calvoscraft/lang/en_us.json").read_text())
-    iconos, caras = Image.open(LETRAS / "chat/iconos.png").convert("RGBA"), Image.open(LETRAS / "chat/caras.png").convert("RGBA")
-    for prefijo, tira, alto, filtro in (("calvoscraft.icono.", iconos, LINEA, Image.Resampling.LANCZOS), ("calvoscraft.cara.", caras, 8, Image.Resampling.NEAREST)):
-        claves = [k for k in propias if k.startswith(prefijo)]
-        ancho = tira.width // len(claves)
-        for i, k in enumerate(claves):
-            textos[k] = poner(tira.crop((i * ancho, 0, (i + 1) * ancho, tira.height)), CHICA, alto, filtro) + " "
     for k in propias:
-        if k.startswith("calvoscraft.titulo."):
-            textos[k] = poner(Image.open(LETRAS / f"chat/titulo_{k.rsplit('.', 1)[1]}.png"), CHICA, LINEA) + " "
+        if k.startswith("calvoscraft.icono."):
+            im = pinta(ICONOS[k.rsplit(".", 1)[1]])
+            textos[k] = poner(im, CHICA, im.height) + " "
+    caras, claves = Image.open(LETRAS / "chat/caras.png").convert("RGBA"), [k for k in propias if k.startswith("calvoscraft.cara.")]
+    lado = caras.height
+    assert caras.width == lado * len(claves), "Las caras de caras.png no son las de los textos."
+    for i, k in enumerate(claves):
+        textos[k] = poner(caras.crop((i * lado, 0, (i + 1) * lado, lado)), CHICA, 8, Image.Resampling.NEAREST) + " "
+    # Los títulos, con la letra del juego: dibujados a nueve puntos no se leen.
+    for clave, (titulo, color) in TITULO.items():
+        rgb = [color >> n & 255 for n in (16, 8, 0)]
+        cercano = min("6abcde", key=lambda c: sum((a - b) ** 2 for a, b in zip(rgb, DEL_JUEGO[c])))
+        textos[f"calvoscraft.titulo.{clave}"] = f"§8[§{cercano}{titulo}§8]§r "
     textos["calvoscraft.chat.habla"] = "%1$s%3$s %2$s§7»§r %4$s"
     (BEDROCK / "font").mkdir(exist_ok=True)
     for (primera, _), hoja in hojas.items():
