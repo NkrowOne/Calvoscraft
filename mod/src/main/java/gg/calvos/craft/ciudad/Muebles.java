@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 public final class Muebles {
 	private static final Map<BlockState, BlockState> HECHAS = new IdentityHashMap<>();
 	private static final Map<BlockState, BlockState> HECHAS_OTROS = new ConcurrentHashMap<>();
-	/** Los de la ciudad que Bedrock ve con su forma: el bloque que se les manda, que Geyser cambia por el suyo (custom_mappings/muebles.json, de herramientas/generar_muebles_bedrock.py). */
+	/** Los de la ciudad que Bedrock ve con su forma: el bloque que se les manda, que Geyser cambia por el suyo (muebles_geyser.json, de herramientas/generar_muebles_bedrock.py, que registra BloquesGeyser). */
 	private static final Map<BlockState, BlockState> CON_FORMA = new IdentityHashMap<>();
 
 	/** Los otros mods que añaden bloques y dibujan su figura como los de los muebles: cocina, bebidas y ajedrez. */

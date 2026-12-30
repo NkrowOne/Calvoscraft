@@ -43,12 +43,12 @@ los móviles vuelven a preguntar si confían en el servidor.
 - Los textos flotantes se verían a través de las paredes: el servidor solo manda los que cada jugador tiene a la vista (`TextosBedrock.java`).
 - Los muebles de mods se ven con su forma, tanto en la ciudad como los que coloca un jugador, y también como objetos, con su nombre en español. Los postes de cartel salen como un bloque normal parecido (`Muebles.java`).
 - La cocina (Farmer's Delight), las bebidas (Brewery) y el ajedrez (PolyChess) también tienen su forma, su icono y su nombre, y los platos y las bebidas se pueden tomar. Lo que se coloca sobre la tabla de cortar o en la sartén solo se ve en Java. Una bebida que aún hay que envejecer o destilar se llama «Mezcla sin terminar», sin decir cuál es.
-- La tumba es la misma lápida que en Java, con corona, velas, flores y el texto flotando encima. Cuando deja de estar protegida y la puede abrir cualquiera, sale agrietada y con las velas apagadas. La cabeza del jugador y los dos objetos que la acompañan solo se ven en Java.
+- La tumba es la misma lápida que en Java, con corona, velas, flores y el texto flotando encima. Cuando deja de estar protegida y la puede abrir cualquiera, sale agrietada y con las velas apagadas. También se ven la cabeza del jugador y los objetos que la acompañan (`TumbaBedrock.java`).
 - Los carteles de la ciudad son los mismos que en Java: flechas, pilares y planos.
 - La noria es la misma que en Java: gira a la vez, enciende sus luces de noche y se puede subir a ella.
 - Las cabezas de criaturas se ven con su dibujo, también en el inventario. Las mazmorras están hechas con bloques normales: se ven igual que en Java.
 - Ivy y los vecinos son los mismos que en Java, con sus gorros, gestos y nombre. Lo que dicen sale también sobre la barra de objetos.
-- El logo sale en letras. Los menús son listas de botones grandes, para tocarlas con el dedo (`Formularios.java`): quien crea un menú con `Botonera.mostrar` o una ventana con `Ventanas.abrir` ya tiene la versión de Bedrock.
+- Los menús tienen los colores y el marco de los de Java, y el logo de la bienvenida es el mismo dibujo. Son listas de botones grandes, para tocarlas con el dedo (`Formularios.java`): quien crea un menú con `Botonera.mostrar` o una ventana con `Ventanas.abrir` ya tiene la versión de Bedrock.
 - Las estatuas de los premios, sus peanas, los arcos de las parcelas, los gorros y el baúl morado son los mismos que en Java. La tapa del baúl también se abre.
 - En el chat de Bedrock no se puede pulsar nada: cada botón entre corchetes se cambia por el comando que hay que escribir (`Bedrock.chat`). Quien escribe un mensaje no tiene que hacer nada.
 - El chat de voz y los gestos de los mods no funcionan en Bedrock.
@@ -69,7 +69,18 @@ los móviles vuelven a preguntar si confían en el servidor.
 - Los muebles de la ciudad son bloques propios (`muebles_geyser.json`, que registra `BloquesGeyser.java`) sobre estados de bloque de notas y de cuerda que no existen en una partida normal. También lo son la tierra fértil, el compost y las cajas de cosecha, para que un huerto no pese; quedan unos 20 estados libres. Los que coloca un jugador son la entidad `calvoscraft:mueble`, porque los bloques propios no llegan para todos.
 - Los objetos de los mods se llamaban `item.tsa.…` en Bedrock. Al arrancar, `PrepararGeyser.java` escribe sus nombres en español en `Geyser-Fabric/locales/overrides/`.
 - El Creeper calvo de `/juegos` y sus peluquines son las entidades `calvoscraft:creeper` y `calvoscraft:peluquin`. Los dibuja `python3 herramientas/generar_creeper.py`, que escribe la versión de Java y la de Bedrock; el servidor los mueve con `CreeperCalvo.java`.
+- El aspecto de los menús, el logo y los iconos del chat salen de `python3 herramientas/generar_menus_bedrock.py`, que se ejecuta después de los demás. Escribe `ui/server_form.json` y las hojas de letras `font/glyph_E5.png` y `glyph_E6.png`; `letras_bedrock.json` le dice al servidor qué letra es cada dibujo.
+- El anillo de la Calvomática es la entidad `calvoscraft:ruleta`, con una forma por tarjeta, por icono y por juego de luces. Las cifras del giro están repetidas en `Ruleta.java` y en `generar_bedrock.py`: cámbialas en los dos sitios.
 - `herramientas/ver_bedrock.py` tiene las funciones para dibujar un modelo de Bedrock en una imagen y revisarlo sin abrir el juego.
+
+## Límites que ya nos han dado problemas
+
+- Un bloque propio admite como mucho 16 valores por propiedad: por eso los muebles van en grupos de 16 (`mueble_0`, `mueble_1`...).
+- La forma de un bloque no puede llegar a 22 píxeles hacia los lados ni a 30 hacia arriba, y tampoco puede estar vacía. Si se pasa, el juego no dibuja el bloque y no avisa en el servidor. El generador se queda en 21,9 y 29,9.
+- Bedrock dibuja las dos caras de una lámina, se mire por donde se mire. Dos caras en el mismo plano salen a rayas: `separar`, en `generar_bedrock.py`, las aparta una décima de píxel. Un texto que gira hacia quien lo lee lleva solo la cara de delante.
+- El color que se le pone a una entidad desde el paquete no se aplica con los materiales `entity_alphatest` y `entity_alphablend`: los colores van ya en el dibujo.
+- Con los gráficos «Vibrant Visuals», lo que brilla necesita su `.texture_set.json`.
+- Los fallos del paquete solo se ven en el juego: Ajustes, Creador, «Activar el archivo de registro de contenido». En Windows se guarda en `%APPDATA%\Minecraft Bedrock\logs`.
 
 ## Versiones
 
