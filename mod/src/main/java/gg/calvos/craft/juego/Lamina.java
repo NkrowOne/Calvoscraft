@@ -58,7 +58,7 @@ final class Lamina {
 	}
 
 	/** Espacio en blanco de n píxeles, también hacia atrás. */
-	private static String mover(int n) {
+	static String mover(int n) {
 		StringBuilder s = new StringBuilder();
 		for (int i = 0; i < 9; i++) {
 			if ((Math.abs(n) >> i & 1) == 1) {

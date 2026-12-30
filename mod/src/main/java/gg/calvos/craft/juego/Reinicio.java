@@ -1,6 +1,8 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -11,6 +13,8 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,7 +45,14 @@ public final class Reinicio {
 	private static int total;
 	private static int dicho;
 	private static int visto;
+	/** El panel azul marino de arriba. Sus medidas, en herramientas/generar_aviso_reinicio.py. */
+	private static final Lamina PANEL = new Lamina("aviso_reinicio.json", "reinicio");
+	private static final int ANCHO = 200, TEXTO = 31, DERECHA = 197;
+	/** La barra se ve por la ranura del panel, que no llega a sus extremos. */
+	private static final float RANURA = 14 / 182F, LARGO = 167 / 182F;
 	private static ServerBossEvent barra;
+	/** Para quien no tiene los gráficos del servidor, como en Bedrock. */
+	private static ServerBossEvent sencilla;
 
 	private Reinicio() {
 	}
@@ -64,7 +75,7 @@ public final class Reinicio {
 		// Quien entra a mitad de la cuenta también tiene que saberlo.
 		ServerPlayerEvents.JOIN.register(j -> {
 			if (enCuenta && !despidiendo) {
-				barra.addPlayer(j);
+				poner(j);
 				avisar(j, quedan());
 			}
 		});
@@ -86,7 +97,8 @@ public final class Reinicio {
 			total = Math.max(1, segundos);
 			dicho = visto = Integer.MAX_VALUE;
 			if (!enCuenta) {
-				barra = new ServerBossEvent(UUID.randomUUID(), Texto.de("&fEl servidor se reinicia"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
+				barra = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+				sencilla = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
 			}
 			enCuenta = true;
 			if (gente) {
@@ -108,7 +120,8 @@ public final class Reinicio {
 		}
 		enCuenta = false;
 		barra.removeAllPlayers();
-		s.getPlayerList().getPlayers().forEach(j -> j.sendSystemMessage(Texto.destacado("reinicio", "&aReinicio cancelado. &fPuedes seguir jugando.")));
+		sencilla.removeAllPlayers();
+		s.getPlayerList().getPlayers().forEach(j -> j.sendSystemMessage(Texto.aviso("&aReinicio cancelado. &fPuedes seguir jugando.")));
 		return true;
 	}
 
@@ -138,14 +151,18 @@ public final class Reinicio {
 			return;
 		}
 		visto = quedan;
-		barra.setName(Texto.de("&fEl servidor se reinicia en &e" + tiempo(quedan)));
-		barra.setProgress(Math.min(1F, (float) quedan / total));
+		float queda = Math.min(1F, (float) quedan / total);
+		barra.setName(panel(quedan));
+		barra.setProgress(RANURA + LARGO * queda);
+		sencilla.setName(Texto.de("&fEl servidor se reinicia en &e" + tiempo(quedan)));
+		sencilla.setProgress(queda);
 		boolean toca = dicho == Integer.MAX_VALUE;
 		for (int m : MENSAJES) {
-			toca |= quedan <= m && dicho > m;
+			// Si la cuenta empieza en 62 s, no se repite a los 60.
+			toca |= quedan <= m && dicho > m + 7;
 		}
 		for (ServerPlayer j : todos) {
-			barra.addPlayer(j);
+			poner(j);
 			if (toca) {
 				avisar(j, quedan);
 			} else if (quedan <= 5) {
@@ -159,9 +176,23 @@ public final class Reinicio {
 
 	private static void avisar(ServerPlayer j, int quedan) {
 		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se reinicia en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Todo queda guardado." : "")));
-		if (quedan > 10 && quedan <= 60) {
-			Juegos.titulo(j, "&6&lReinicio", "&fen " + tiempo(quedan), 5, 50, 10);
-		}
+	}
+
+	/** Los gráficos pueden terminar de cargarse a mitad de la cuenta. */
+	private static void poner(ServerPlayer j) {
+		boolean dibujada = PaqueteRecursos.tiene(j) && !Bedrock.es(j);
+		(dibujada ? sencilla : barra).removePlayer(j);
+		(dibujada ? barra : sencilla).addPlayer(j);
+	}
+
+	private static Component panel(int quedan) {
+		String reloj = String.format("%d:%02d", quedan / 60, quedan % 60);
+		return Component.empty().withStyle(Style::withoutShadow)
+			.append(PANEL.pieza(PANEL.datos.get("panel").getAsString()))
+			.append(PANEL.en(PANEL.datos.get("reloj").getAsString(), 14, 14, 0xFFFFFF))
+			.append(PANEL.escribir("reinicio_texto", 7.4, TEXTO, "El servidor se reinicia", 0xF4F7FF))
+			.append(PANEL.escribir("reinicio_tiempo", 8, DERECHA - PANEL.ancho(reloj, 8), reloj, quedan <= 10 ? 0xF77575 : 0xFFCC4D))
+			.append(PANEL.pieza(Lamina.mover(ANCHO)));
 	}
 
 	static String tiempo(int segundos) {
