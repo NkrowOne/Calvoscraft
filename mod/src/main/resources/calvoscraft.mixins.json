@@ -70,6 +70,7 @@
     "FlowingFluidMixin",
     "GameModeCommandMixin",
     "GraveModelHandlerMixin",
+    "HojasEsperaMixin",
     "ItemDisplayElementMixin",
     "ItemEntityAccessor",
     "ItemEntityMixin",
@@ -95,6 +96,7 @@
     "PlayerAdvancementsMixin",
     "CommandNodeAccessor",
     "PlayerListAccessor",
+    "SolsticeCopiaMixin",
     "UserBanListMixin",
     "PlayerMixin",
     "PlayerListMixin",
@@ -126,7 +128,8 @@
     "TicketStorageMixin",
     "VehicleEntityMixin",
     "TransportItemsBetweenContainersMixin",
-    "WanderingTraderMixin"
+    "WanderingTraderMixin",
+    "WorldGenRegionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

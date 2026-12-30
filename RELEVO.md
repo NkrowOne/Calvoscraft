@@ -261,7 +261,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Bedrock necesita 19132 en TCP y en UDP, y la variable `IP_PUBLICA` dentro de Docker.
 - `/forceload` de muchos trozos de golpe bloquea el servidor más de un minuto y este se reinicia solo.
 - El aviso de «mensajes no verificados» está oculto desde nuestros gráficos; como son obligatorios, no lo ve nadie. No lo quites diciendo al juego que el chat va firmado: dejaría de mostrar los mensajes de quien no tiene cuenta oficial.
-- Nada que se ejecute en cada tick puede pedir un trozo sin cargar con `getChunk` o `getBlockState`: detiene a todo el servidor hasta generarlo. `StructureManagerMixin` y `PolymerImplUtilsMixin` evitan los dos casos de otros mods (parones medidos de 5,2 segundos). En código propio, `getChunkNow`.
+- Nada que se ejecute en cada tick puede pedir un trozo sin cargar con `getChunk` o `getBlockState`: detiene a todo el servidor hasta generarlo. `StructureManagerMixin`, `PolymerImplUtilsMixin` y `HojasEsperaMixin` evitan los tres casos de otros mods (parones medidos de hasta 5,9 segundos). En código propio, `getChunkNow`.
 - `PlayerListMixin` frena los avisos de nombre de Solstice, que crecen con el cuadrado de los jugadores.
 - Solstice busca a los jugadores entre las cuentas oficiales de Minecraft, así que no encuentra a casi nadie. `SolsticePerfilMixin` y `SolsticeNombreMixin` usan los nombres de `Parcelas`, `SolsticeIgnorarMixin` lleva `/ignorar` también al chat y `SolsticeGuardarMixin` guarda al apagar el correo, las casas y los ignorados.
 - Al actualizar un mod de cliente, compara su `en_us.json` con nuestro `es_es.json`: los textos nuevos saldrían en inglés, o en el español del mod, sin avisar.
