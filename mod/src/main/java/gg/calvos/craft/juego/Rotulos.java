@@ -17,6 +17,7 @@ public final class Rotulos {
 	public static void registrar() {
 		registrar("cara", Chat::cara);
 		registrar("nombre", Chat::nombre);
+		registrar("launcher", Chat::letrero);
 		Placeholders.registerServer(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "titulo"), (quien, nada) -> PlaceholderResult.value(quien.hasPlayer() ? Caprichos.titulo(quien.player().getUUID()) : Component.empty()));
 	}
 

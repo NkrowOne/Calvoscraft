@@ -185,6 +185,19 @@ def launcher():
     return im
 
 
+def letrero():
+    """El icono del launcher y su nombre en dos líneas, para la lista de jugadores de quien no tiene el modpack. Mide 9 píxeles del juego, como su fila."""
+    k, alto = 4, 9
+    letra = ImageFont.truetype(str(LETRA), round(4.6 * k * 4))
+    im = Image.new("RGBA", (round((10 + letra.getlength("CalvosCraft") / k / 4) * k) + 1, alto * k))
+    im.alpha_composite(launcher(), (0, 2))
+    for texto, base, color in (("Launcher", 4.1, (214, 224, 245)), ("CalvosCraft", 8.3, ORO)):
+        g = Image.new("L", (im.width * 4, im.height * 4))
+        ImageDraw.Draw(g).text((10 * k * 4, base * k * 4), texto, 255, letra, anchor="ls")
+        im.alpha_composite(tenir(g.resize(im.size, Image.Resampling.LANCZOS), color))
+    return im
+
+
 def banda():
     """
     El fondo de un aviso destacado, en blanco: el color se lo da el servidor. Empieza fuerte y se desvanece antes de llegar al final de la línea.
@@ -253,6 +266,11 @@ def main():
     hoja("banda_fin", [("banda", resto)], BANDA + 1, 9, 8, "chat")
     hoja("launcher", [("launcher", launcher())], BANDA + 2, 8, 7, "chat")
     textos["calvoscraft.chat.launcher"] = chr(BANDA + 2) + hueco(2)
+    hoja("letrero", [("letrero", letrero())], BANDA + 3, 9, 8, "chat")
+    # El mismo icono, para la lista de jugadores del modpack (cliente/ListaJugadores.java).
+    lista = RES / "calvoscraft/textures/gui/lista/launcher.png"
+    launcher().save(lista, optimize=True)
+    lista.with_name("launcher.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
     # El juego no admite letras de más de 256 píxeles de ancho: los botones largos van en varias, pegadas.
     botones, trozo = [(r, boton(r)) for r in rotulos()], 192
     columnas = max(-(-im.width // trozo) for _, im in botones)
