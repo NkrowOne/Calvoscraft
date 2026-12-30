@@ -57,7 +57,9 @@ En el juego, con `/`. Desde fuera, en la terminal del contenedor (la respuesta s
 docker exec calvoscraft orden "op TuNick"
 ```
 
-El servidor se reinicia solo cada día a las 06:00. `/stop` también lo reinicia; para pararlo de verdad, páralo desde Skyway o con `docker compose stop`.
+El servidor se reinicia solo cada día a las 06:00. Para reiniciarlo cuando quieras, usa `/reiniciar` (avisa durante un minuto), `/reiniciar 30` (los segundos que elijas) o `/reiniciar cancelar`. `/stop` lo reinicia sin avisar; para pararlo de verdad, páralo desde Skyway o con `docker compose stop`.
+
+Si hay alguien conectado, antes de cada reinicio recibe un mensaje en el chat, un sonido y una cuenta atrás: 5 minutos en el diario y 30 segundos al publicar una versión nueva o al parar el servicio (`AVISO_REINICIO`, de 0 a 60). Sin nadie conectado, no se espera.
 
 ### Generar el mapa por adelantado (opcional)
 
