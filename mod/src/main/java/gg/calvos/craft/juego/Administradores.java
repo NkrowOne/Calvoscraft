@@ -65,7 +65,7 @@ public final class Administradores {
 		"op", "deop", "kick", "ban", "ban-ip", "tempban", "pardon", "pardon-ip", "unban", "mute", "unmute", "jail", "unjail", "whitelist",
 		"gamemode", "give", "clear", "kill", "tp", "teleport", "tphere", "tpoffline", "invsee", "enderchest", "heal", "god", "fly", "vanish",
 		"execute", "sudo", "doas", "fill", "clone", "setblock", "summon", "data", "gamerule", "difficulty", "time", "weather",
-		"ledger", "broadcast", "stop", "restart", "save-all", "construir", "ampliacion", "auth", "lp", "luckperms"
+		"ledger", "broadcast", "stop", "restart", "reiniciar", "save-all", "construir", "ampliacion", "auth", "lp", "luckperms"
 	);
 	/** De nuestros comandos, solo las partes de administrador. */
 	private static final Map<String, Set<String>> PARTES = Map.of(

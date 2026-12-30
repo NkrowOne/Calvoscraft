@@ -235,7 +235,7 @@ public final class Bienvenida {
 			Seguimiento.estrenar(j);
 			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (otro != j && Sesion.iniciada(otro)) {
-					otro.sendSystemMessage(Texto.aviso("&a&l¡Nuevo miembro! &fDamos la bienvenida a &b" + nombre));
+					otro.sendSystemMessage(Chat.recien(j).append(Texto.de("&fDamos la bienvenida a &l" + nombre)));
 				}
 			}
 		}
