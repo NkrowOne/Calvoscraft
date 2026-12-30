@@ -51,7 +51,7 @@ public final class Caza {
 	/** Para probarla sin esperar al miércoles: minutos que faltan desde que arranca el servidor. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.caza", -1);
 	private static final LocalDateTime ARRANQUE = LocalDateTime.now(Economia.ZONA);
-	private static final int SEGUNDO = 20, INTENTOS = 90;
+	private static final int SEGUNDO = 20, INTENTOS = 150;
 	/** Distancia a la ciudad: ni persiguiendo a alguien llegan hasta las murallas. */
 	private static final int CERCA = Carga.CERCA + 45, LEJOS = Carga.LEJOS + 20;
 	/** Con alguien a menos de estos bloques, la criatura está en el mundo. */
