@@ -6,6 +6,11 @@
 .guia-cabeza > :first-child { flex: 1 1 20rem; }
 .guia h1 { font-size: clamp(2.5rem, 4.9vw, 4.2rem); }
 .guia-cabeza p { margin-top: .7rem; color: var(--suave); }
+.guia-cabeza .pide-ivy { display: flex; align-items: center; gap: 1rem; flex: 1 1 100%; max-width: none; margin: 0; padding: .8rem 1.1rem; background: #0b0618; box-shadow: inset 0 0 0 3px #4a3a75; color: inherit; }
+.pide-ivy img { flex: none; width: 3.2rem; height: 3.2rem; }
+.pide-ivy span { max-width: none; }
+.pide-ivy b { color: var(--oro); }
+.capitulo > .tema > p { max-width: 47rem; margin-top: .6rem; }
 .edicion { display: flex; }
 .edicion button { padding: .55rem 1.25rem .75rem; border: 0; background: #241742; box-shadow: inset 0 3px #3d2b68, inset 0 -5px #150b2b; font: 400 1.4rem/1.1 var(--titulos); text-align: left; }
 .edicion small { display: block; margin-top: .15rem; color: var(--suave); font: 500 .85rem/1.2 var(--texto); }
@@ -50,8 +55,8 @@ body:not(.guiada) .capitulo + .capitulo { margin-top: 2.5rem; }
 .entradilla { max-width: 46rem; margin-top: .7rem; font-size: 1.2rem; line-height: 1.45; }
 .entradilla + .solo-bedrock > p { margin-top: .9rem; }
 .con-menu > .menu-guia { grid-column: 2; grid-row: 3 / span 6; justify-self: end; width: min(100%, 20rem); margin-top: 1.6rem; }
-.con-menu > .menu-guia ~ :not(h2, .entradilla, .mas) { grid-column: 1; }
-.con-menu > .menu-guia ~ .mas { grid-column: 1 / -1; }
+.con-menu > .menu-guia ~ :not(h2, .entradilla, .mas, .tema) { grid-column: 1; }
+.con-menu > .menu-guia ~ :is(.mas, .tema) { grid-column: 1 / -1; }
 
 .lista-pasos { counter-reset: paso; display: grid; gap: 1rem; align-content: start; margin-top: 1.7rem; }
 .lista-pasos li { counter-increment: paso; position: relative; min-height: 2.4rem; padding-left: 3.4rem; max-width: 47rem; }
@@ -132,6 +137,7 @@ dl.teclas b { font: 400 1.32rem/1.2 var(--titulos); }
 /* Comandos, como se ven en el chat */
 .filtro { max-width: 28rem; margin-top: 1.7rem; }
 .tema { margin-top: 2.2rem; }
+.tema:focus { outline: 0; }
 .tema h3 { color: var(--oro); font-size: 1.9rem; }
 .tema .ordenes { margin-top: .8rem; }
 .tema i { font-style: normal; color: #ffe39a; }
@@ -177,9 +183,9 @@ dl.teclas b { font: 400 1.32rem/1.2 var(--titulos); }
   .dias li:last-child { grid-column: span 2; }
 }
 @container capitulos (max-width: 44rem) {
-  .con-menu > .menu-guia, .con-menu > .menu-guia ~ :not(h2, .entradilla, .mas) { grid-column: 1 / -1; grid-row: auto; }
+  .con-menu > .menu-guia, .con-menu > .menu-guia ~ :not(h2, .entradilla, .mas, .tema) { grid-column: 1 / -1; grid-row: auto; }
   .con-menu > .menu-guia { justify-self: center; order: 1; width: min(84%, 19rem); }
-  .con-menu > .mas, .con-menu > .menu-guia ~ .mas { order: 2; }
+  .con-menu > .mas, .con-menu > .menu-guia ~ :is(.mas, .tema) { order: 2; }
   .parte { grid-template-columns: minmax(0, 1fr); }
   .pasar .boton { flex: 0 1 auto; padding-inline: 1.2rem; }
   .pasar .boton::before { display: block; font-size: .8em; }

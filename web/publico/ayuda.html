@@ -46,6 +46,7 @@
     <button type="button" data-edicion="bedrock" aria-pressed="false">Bedrock<small>Móvil, tablet y Windows</small></button>
   </div>
   <!--fin:bedrock-->
+  <p class="pide-ivy"><img src="/img/cara-ivy.webp" alt="" width="96" height="96"><span><b>¿Una duda mientras juegas? Pregunta a Ivy.</b> Escribe <code>/ivy</code> y tu pregunta en el chat, estés donde estés. <a href="#preguntar">Qué puedes preguntarle</a></span></p>
 </header>
 
 <div class="guia-cuerpo">
@@ -57,7 +58,7 @@
   <div class="panel" id="panel">
     <input type="search" id="buscar" placeholder="Buscar en la guía" aria-label="Buscar en la guía" autocomplete="off" enterkeyhint="search">
     <ul class="resultados" hidden></ul>
-    <p class="nada" role="status" hidden>No hay resultados. Prueba con otra palabra o pregunta en <a href="{{DISCORD}}">Discord</a>.</p>
+    <p class="nada" role="status" hidden>No hay resultados. Prueba con otra palabra, pregunta a Ivy en el juego con <code>/ivy</code> o escríbenos en <a href="{{DISCORD}}">Discord</a>.</p>
     <nav id="indice" aria-label="Capítulos"></nav>
   </div>
 </aside>
@@ -95,7 +96,8 @@
       <ol class="lista-pasos">
         <li><b>Elige por dónde empezar.</b> Una ventana te propone reclamar tu parcela, visitar la ciudad o explorar el mundo.</li>
         <li><b>Sigue la línea superior.</b> Te guía por cinco visitas: Ivy, tu parcela, su baúl morado, el mercado y el mundo salvaje. Al completarlas, recibes una tirada gratis en la <a href="#calvomatica">Calvomática</a>.</li>
-        <li><b>Escribe <code>/ayuda</code> en el chat.</b> Abre un menú con todo lo importante. Si solo vas a recordar un comando, que sea este.</li>
+        <li><b>Escribe <code>/ayuda</code> en el chat.</b> Abre un menú con todo lo importante. </li>
+        <li><b>Si tienes una duda, pregunta a Ivy.</b> Escribe <code>/ivy</code> y tu pregunta. Te responde en el chat.</li>
       </ol>
     </div>
   </section>
@@ -157,7 +159,7 @@
   </ul>
 </article>
 
-<article class="capitulo con-menu" id="ivy" data-grupo="La ciudad" data-busca="regalo diario encargo curar vida gata nube npc premio cada día">
+<article class="capitulo con-menu" id="ivy" data-grupo="La ciudad" data-busca="regalo diario encargo curar vida gata nube npc premio cada día preguntar duda pregunta ayuda responder">
   <img class="foto-guia" src="/img/ayuda-ivy.webp" alt="Ivy, con el pelo verde y sudadera lila, junto a su gato blanco, Nube" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-ivy.webp" alt="Menú de Ivy, con el regalo del día, el encargo, las parcelas y la curación" width="550" height="700" loading="lazy">
   <h2>Ivy, tu anfitriona</h2>
@@ -167,7 +169,17 @@
     <li><b>Completa el encargo del día.</b> Puede ser pescar, talar o derrotar criaturas. Al terminarlo, vuelve con Ivy y recibe 150 monedas.</li>
     <li><b>Recupera la salud.</b> Ivy te cura y te quita el hambre, gratis, cada cinco minutos.</li>
   </ol>
-  <p class="aviso"><b>También responde en el chat.</b> Menciona su nombre o escribe <code>/ivy</code> y tu pregunta.</p>
+  <section class="tema" id="preguntar">
+    <h3>Pregúntale tus dudas</h3>
+    <p>Escribe <code>/ivy</code> y tu pregunta, o menciona su nombre en el chat. Responde en unos segundos, estés donde estés. La pregunta y la respuesta las ven todos. Por ejemplo:</p>
+    <ul class="ordenes copiables">
+      <li><button type="button" data-copiar="/ivy ¿Cómo añado a un amigo?">/ivy ¿Cómo añado a un amigo?</button><span>Para construir juntos en tu parcela.</span></li>
+      <li><button type="button" data-copiar="/ivy ¿Cómo consigo monedas?">/ivy ¿Cómo consigo monedas?</button><span>Todas las formas de ganarlas.</span></li>
+      <li><button type="button" data-copiar="/ivy ¿Dónde construyo mi base?">/ivy ¿Dónde construyo mi base?</button><span>A partir de qué distancia de la ciudad se puede.</span></li>
+      <li><button type="button" data-copiar="/ivy ¿Cómo subo a la noria?">/ivy ¿Cómo subo a la noria?</button><span>Cómo llegar, subir y bajar.</span></li>
+    </ul>
+    <p>Pregunta una sola cosa cada vez, con frases cortas. Si no tiene la respuesta, consúltanos en <a href="{{DISCORD}}">Discord</a>.</p>
+  </section>
   <details class="mas" id="regalos">
     <summary><span><b>Qué trae el regalo de cada día</b><small>Si un día no lo recoges, la cuenta vuelve a empezar</small></span></summary>
     <ol class="dias">
@@ -692,7 +704,7 @@
     <h3>Para empezar</h3>
     <ul class="ordenes copiables">
       <li><button type="button" data-copiar="/ayuda">/ayuda</button><span>Abre el menú con lo más importante.</span></li>
-      <li><button type="button" data-copiar="/ivy ">/ivy Mensaje</button><span>Pregunta a Ivy. Por ejemplo, <i>/ivy ¿dónde consigo hierro?</i></span></li>
+      <li><button type="button" data-copiar="/ivy ">/ivy Mensaje</button><span>Pregunta a Ivy cualquier duda del servidor. Por ejemplo, <i>/ivy ¿Cómo añado a un amigo?</i></span></li>
       <li><button type="button" data-copiar="/misiones">/misiones</button><span>Tu progreso con cada vecino, y cómo encontrarlo.</span></li>
       <li><button type="button" data-copiar="/discord">/discord</button><span>Enlace a nuestro Discord.</span></li>
     </ul>
@@ -785,7 +797,7 @@
 
 <article class="capitulo" id="dudas" data-grupo="A mano" data-busca="problemas ayuda error faq preguntas">
   <h2>Preguntas frecuentes</h2>
-  <p class="entradilla">Lo que más se consulta. Si tu duda no está aquí, escríbenos en <a href="{{DISCORD}}">Discord</a>.</p>
+  <p class="entradilla">Lo que más se consulta. Si tu duda no está aquí, pregunta a Ivy en el juego con <a href="#preguntar"><code>/ivy</code></a> o escríbenos en <a href="{{DISCORD}}">Discord</a>.</p>
   <div class="preguntas">
     <h3>Instalar y entrar</h3>
     <details class="solo-java">
