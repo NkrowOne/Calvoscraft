@@ -71,7 +71,7 @@ public final class Descubre {
 	}
 
 	private static Vec3 laureada() {
-		return Concurso.laureadas().stream().findFirst().map(n -> Plano.PARCELAS.get(n - 1).umbral().getCenter()).orElse(null);
+		return Concurso.laureadas().stream().findFirst().map(n -> Vec3.atCenterOf(Plano.PARCELAS.get(n - 1).umbral())).orElse(null);
 	}
 
 	private static Lugar estatua(Monumento m) {
