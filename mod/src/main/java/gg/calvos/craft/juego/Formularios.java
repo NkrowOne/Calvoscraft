@@ -58,7 +58,17 @@ public final class Formularios {
 
 		/** Un nombre del propio Minecraft en el idioma del jugador, o null. */
 		String traducir(UUID quien, String clave);
+
+		/** PROVISIONAL, para las pruebas. */
+		void cerrar(UUID quien);
 	}
+
+	// PROVISIONAL: para recorrer los menús sin ratón. Quitar antes de la entrega.
+	record Prueba(String titulo, String texto, List<String> botones, IntConsumer pulsar, Consumer<List<String>> escribir) {
+	}
+
+	static final Map<UUID, Prueba> PRUEBAS = new HashMap<>();
+	static final java.util.Set<UUID> MUDOS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
 	record Boton(String texto, String imagen, Runnable accion) {
@@ -339,13 +349,19 @@ public final class Formularios {
 		UUID id = j.getUUID();
 		ABIERTOS.put(id, este);
 		List<String[]> l = botones.stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
-		if (!emisor.lista(id, titulo(j, titulo), texto, l, n -> contestado(id, este, q -> {
+		IntConsumer alContestar = n -> contestado(id, este, q -> {
 			if (n >= 0 && n < botones.size() && vale.getAsBoolean()) {
 				botones.get(n).accion.run();
 			} else if (n < 0) {
 				alCerrar.run();
 			}
-		}))) {
+		});
+		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, botones.stream().map(b -> b.texto + " [" + b.imagen + "]").toList(), alContestar, null));
+		if (!emisor.lista(id, titulo(j, titulo), texto, l, n -> {
+			if (n >= 0 || !MUDOS.remove(id)) {
+				alContestar.accept(n);
+			}
+		})) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -404,7 +420,7 @@ public final class Formularios {
 		UUID id = j.getUUID();
 		ABIERTOS.put(id, este);
 		List<String> nombres = campos.stream().map(c -> texto(j, c.control() instanceof net.minecraft.server.dialog.input.TextInput t ? t.label() : Component.literal(c.key()))).toList();
-		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), escrito -> contestado(id, este, q -> {
+		Consumer<List<String>> alContestar = escrito -> contestado(id, este, q -> {
 			if (escrito == null) {
 				alCerrar.run();
 				return;
@@ -414,7 +430,13 @@ public final class Formularios {
 				valores.put(campos.get(i).key(), Action.ValueGetter.of(escrito.get(i)));
 			}
 			hacer(q, b, valores);
-		}))) {
+		});
+		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, nombres, null, alContestar));
+		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), t -> {
+			if (t != null || !MUDOS.remove(id)) {
+				alContestar.accept(t);
+			}
+		})) {
 			ABIERTOS.remove(id, este);
 		}
 	}
