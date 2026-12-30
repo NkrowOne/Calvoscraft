@@ -8,6 +8,7 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
+import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
@@ -118,11 +119,15 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		Identifier alFinal = Identifier.fromNamespaceAndPath(ID, "nombres"); // Después de los comandos de todos los mods.
 		CommandRegistrationCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, alFinal);
-		CommandRegistrationCallback.EVENT.register(alFinal, (d, acceso, entorno) -> Nombres.registrar(d));
+		CommandRegistrationCallback.EVENT.register(alFinal, (d, acceso, entorno) -> {
+			Nombres.registrar(d);
+			Administradores.reservar(d);
+		});
 		Calvomatica.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
+			Administradores.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
@@ -162,6 +167,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
 		ServerPlayerEvents.JOIN.register(Juegos::recuperar);
 		ServerPlayerEvents.JOIN.register(Obra::deshacer);
+		ServerPlayerEvents.JOIN.register(Administradores::entrar);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {

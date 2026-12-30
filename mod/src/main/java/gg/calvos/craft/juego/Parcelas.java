@@ -304,6 +304,11 @@ public final class Parcelas {
 		}
 	}
 
+	/** El nombre de alguien que quizá no haya entrado nunca; si ya se conoce, no cambia. */
+	static void conocer(UUID id, String nombre) {
+		datos.nombres.putIfAbsent(id, nombre);
+	}
+
 	public static String nombre(UUID id) {
 		return datos.nombres.getOrDefault(id, "desconocido");
 	}
