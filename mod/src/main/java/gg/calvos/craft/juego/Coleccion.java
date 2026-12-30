@@ -1,0 +1,371 @@
+package gg.calvos.craft.juego;
+
+import gg.calvos.craft.ciudad.Vecinos;
+import gg.calvos.craft.juego.Caprichos.Capricho;
+import gg.calvos.craft.juego.Caprichos.Clase;
+import gg.calvos.craft.juego.Recompensas.Premio;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+
+/**
+ * Todo lo que un jugador puede ganar o comprar para lucirse, venga de donde venga, y qué se puede hacer con cada cosa. Lo enseña {@link MenuColeccion}.
+ * No guarda nada: lo lee de donde ya estaba (la cuenta, el inventario, el baúl y las obras).
+ */
+final class Coleccion {
+	private static final int CASCO = EquipmentSlot.HEAD.getIndex(Inventory.INVENTORY_SIZE);
+	private static final int BLANCO = 0xFFFFFF, DORADO = 0xFFD66E;
+
+	enum Estado { FALTA, TIENE, EN_USO }
+
+	/**
+	 * Lo que hace el botón de una pieza.
+	 * @param precio lo que cuesta, o 0; @param hacer devuelve lo que se contesta; @param irse si cierra el menú para seguir en otro sitio. Sin ninguno de los dos, solo informa
+	 */
+	record Accion(String texto, int precio, String pregunta, Function<ServerPlayer, String> hacer, Consumer<ServerPlayer> irse) {
+		static Accion nada(String texto) {
+			return new Accion(texto, 0, null, null, null);
+		}
+
+		static Accion ir(String texto, Consumer<ServerPlayer> irse) {
+			return new Accion(texto, 0, null, null, irse);
+		}
+
+		static Accion hacer(String texto, Function<ServerPlayer, String> hacer) {
+			return new Accion(texto, 0, null, hacer, null);
+		}
+
+		/** Se puede hacer al momento y deshacer igual de rápido. */
+		boolean directa() {
+			return this.hacer != null && this.precio == 0;
+		}
+	}
+
+	/**
+	 * @param clave la de su foto (herramientas/generar_menu_coleccion.py); los títulos no tienen
+	 * @param letra su color para quien no ve el dibujo
+	 * @param que cómo se consigue o para qué sirve; @param pie en qué punto está, en dos o tres palabras
+	 */
+	record Pieza(String clave, String nombre, int color, String letra, Item icono, String que, String pie, Estado estado, Accion accion) {
+		boolean suya() {
+			return this.estado != Estado.FALTA;
+		}
+	}
+
+	/** Las que se ven a la vez. */
+	record Grupo(String nombre, List<Pieza> piezas) {
+	}
+
+	/** @param icono para quien no ve el dibujo */
+	enum Apartado {
+		TITULOS("Títulos", "Sin título", Items.NAME_TAG), GORROS("Gorros", "Ninguno", Items.GOLDEN_HELMET), AURAS("Auras", "Ninguna", Items.NETHER_STAR),
+		ENTRADAS("Entradas", "Clásica", Items.OAK_FENCE_GATE), ESTATUAS("Estatuas", "", Items.GOLD_BLOCK);
+
+		final String nombre;
+		/** Lo que se lee si no lleva nada. */
+		final String nada;
+		final Item icono;
+
+		Apartado(String nombre, String nada, Item icono) {
+			this.nombre = nombre;
+			this.nada = nada;
+			this.icono = icono;
+		}
+
+		List<Grupo> grupos(ServerPlayer j) {
+			return switch (this) {
+				case TITULOS -> List.of(
+					new Grupo("Tienda", Clase.TITULO.lista.stream().map(x -> comprable(j, Clase.TITULO, x)).toList()),
+					new Grupo("Estatuas", Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO)).toList())
+				);
+				case GORROS -> List.of(
+					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
+					new Grupo("Estatuas", Monumento.anunciadas().stream().flatMap(m -> Arrays.stream(Premio.values()).filter(p -> p.pieza(m) != null).map(p -> premio(j, m, p))).toList()),
+					new Grupo("Vecinos", Misiones.vecinos().stream().map(v -> regalo(j, v)).toList())
+				);
+				case AURAS -> List.of(new Grupo("Calvomática", Premios.AURAS.stream().map(a -> aura(j, a)).toList()));
+				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
+				case ESTATUAS -> Monumento.anunciadas().stream().map(m -> new Grupo(m.titular(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())).toList();
+			};
+		}
+	}
+
+	private Coleccion() {
+	}
+
+	/** Lo que tiene de cada apartado y el total sin repetir: lo de las estatuas está también en su sitio. */
+	static Map<String, Boolean> todas(ServerPlayer j) {
+		Map<String, Boolean> m = new HashMap<>();
+		for (Apartado a : Apartado.values()) {
+			a.grupos(j).forEach(g -> g.piezas.forEach(p -> m.put(p.clave, p.suya())));
+		}
+		return m;
+	}
+
+	// --- Títulos y entradas ---------------------------------------------------------------------------------
+
+	private static Accion alternar(Clase c, Capricho x, boolean puesto) {
+		boolean entrada = c == Clase.ENTRADA;
+		return puesto ? Accion.hacer(entrada ? "Usar la clásica" : "Quitar el título", j -> {
+			c.poner(j.getUUID(), null);
+			return entrada ? "Has vuelto a la entrada clásica." : "Tu nombre se muestra sin título.";
+		}) : Accion.hacer(entrada ? "Usar esta entrada" : "Usar este título", j -> {
+			c.poner(j.getUUID(), x);
+			return puesto(j, c, x);
+		});
+	}
+
+	private static String puesto(ServerPlayer j, Clase c, Capricho x) {
+		return c == Clase.TITULO ? "Tu título es ahora «" + x.nombre() + "»."
+			: Parcelas.de(j.getUUID()).isEmpty() ? "Elegida. La verás en tu primera parcela." : "Tus parcelas ya tienen la entrada " + x.nombre() + ".";
+	}
+
+	private static Pieza comprable(ServerPlayer j, Clase c, Capricho x) {
+		UUID id = j.getUUID();
+		boolean entrada = c == Clase.ENTRADA, puesto = x.equals(c.puesto(id)), suyo = c.tiene(id, x);
+		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por " + x.precio(), x.precio(), "¿Comprar «" + x.nombre() + "» por " + x.precio() + " monedas?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
+		return new Pieza(
+			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
+			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre en el chat.", puesto ? "En uso" : suyo ? "Comprado" : x.precio() + " monedas",
+			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
+		);
+	}
+
+	// --- Auras ----------------------------------------------------------------------------------------------
+
+	private static Accion calvomatica() {
+		return Accion.ir("Ir a la Calvomática", j -> {
+			if (Viajes.enCasa(j)) {
+				VentanaCalvomatica.abrir(j);
+			}
+		});
+	}
+
+	private static Pieza aura(ServerPlayer j, Premios.Aura a) {
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		boolean suya = c.auras.contains(a.clave()), puesta = suya && a.clave().equals(c.aura);
+		Accion x = !suya ? calvomatica() : puesta ? Accion.hacer("Quitar el aura", q -> {
+			Parcelas.cambiar(q.getUUID(), z -> z.aura = null);
+			return "Ya no llevas ningún aura.";
+		}) : Accion.hacer("Usar esta aura", q -> {
+			Parcelas.cambiar(q.getUUID(), z -> z.aura = a.clave());
+			return "Llevas puesta: " + a.nombre() + ".";
+		});
+		return new Pieza(
+			a.clave(), a.nombre(), a.rareza().tinte, a.rareza().color, Items.NETHER_STAR, suya ? "Partículas que te acompañan. No se ven en combate ni al agacharte." : "Se consigue en la Calvomática. Es un premio " + a.rareza().nivel.toLowerCase() + ".",
+			puesta ? "En uso" : suya ? "Conseguida" : a.rareza().nivel, puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
+		);
+	}
+
+	// --- Lo que se lleva en la cabeza -------------------------------------------------------------------------
+
+	private enum Sitio { CABEZA, ENCIMA, BAUL, NINGUNO }
+
+	/** Los gorros son objetos: se reconocen por su nombre de serie, que un yunque no cambia. */
+	private static Predicate<ItemStack> es(String nombre) {
+		return i -> {
+			Component n = i.get(DataComponents.ITEM_NAME);
+			return n != null && i.has(DataComponents.EQUIPPABLE) && n.getString().equals(nombre);
+		};
+	}
+
+	/** Mientras construye, su inventario es el que tiene guardado. */
+	private static Sitio donde(ServerPlayer j, Predicate<ItemStack> es) {
+		Map<Integer, ItemStack> lleva = Obra.lleva(j);
+		return es.test(lleva.getOrDefault(CASCO, ItemStack.EMPTY)) ? Sitio.CABEZA : lleva.values().stream().anyMatch(es) ? Sitio.ENCIMA : Baul.hay(j, es) ? Sitio.BAUL : Sitio.NINGUNO;
+	}
+
+	/** @param nuevo de dónde sale si no lo tiene, o null si no se puede sacar otro */
+	private static Accion ponerse(ServerPlayer j, Predicate<ItemStack> es, Sitio sitio, Supplier<ItemStack> nuevo) {
+		if (Obra.activa(j)) {
+			return Accion.nada("Sal del modo creativo");
+		}
+		if (sitio == Sitio.CABEZA) {
+			return Accion.hacer("Quitármelo", Coleccion::quitar);
+		}
+		if (sitio == Sitio.BAUL && !Proteccion.ciudad(j)) {
+			return Accion.nada("Está en tu baúl");
+		}
+		return Accion.hacer("Ponérmelo", q -> poner(q, es, nuevo));
+	}
+
+	private static boolean pegado(ItemStack i) {
+		return EnchantmentHelper.has(i, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
+	}
+
+	private static String quitar(ServerPlayer j) {
+		ItemStack i = j.getItemBySlot(EquipmentSlot.HEAD);
+		if (Obra.activa(j) || i.isEmpty() || pegado(i)) {
+			return null;
+		}
+		if (j.getInventory().getFreeSlot() < 0) {
+			return "Tu inventario está lleno. Deja un hueco libre para guardarlo.";
+		}
+		j.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+		j.getInventory().placeItemBackInInventory(i, Prediction.SERVER_ONLY);
+		return "Lo tienes en tu inventario.";
+	}
+
+	/** Lo saca del inventario o del baúl y se lo pone. Lo que llevaba en la cabeza pasa al inventario; si no cabe, no se mueve nada. */
+	private static String poner(ServerPlayer j, Predicate<ItemStack> es, Supplier<ItemStack> nuevo) {
+		if (Obra.activa(j)) {
+			return null;
+		}
+		ItemStack antes = j.getItemBySlot(EquipmentSlot.HEAD);
+		if (pegado(antes)) {
+			return "Lo que llevas en la cabeza tiene la maldición de ligamiento.";
+		}
+		Inventory lleva = j.getInventory();
+		int hueco = -1;
+		for (int i = 0; i < lleva.getContainerSize() && hueco < 0; i++) {
+			hueco = i != CASCO && es.test(lleva.getItem(i)) ? i : -1;
+		}
+		boolean libera = hueco >= 0 && hueco < Inventory.INVENTORY_SIZE && lleva.getItem(hueco).getCount() == 1;
+		if (!antes.isEmpty() && !libera && lleva.getFreeSlot() < 0) {
+			return "Tu inventario está lleno. Deja un hueco libre para lo que llevas en la cabeza.";
+		}
+		ItemStack gorro = hueco >= 0 ? lleva.getItem(hueco).split(1) : Proteccion.ciudad(j) ? Baul.sacar(j, es) : ItemStack.EMPTY;
+		if (gorro.isEmpty() && nuevo != null && !Baul.hay(j, es)) {
+			gorro = nuevo.get();
+		}
+		if (gorro.isEmpty()) {
+			return null;
+		}
+		j.setItemSlot(EquipmentSlot.HEAD, gorro);
+		// Al guardarlo, lo de antes se queda vacío.
+		boolean cambia = !antes.isEmpty();
+		if (cambia) {
+			lleva.placeItemBackInInventory(antes, Prediction.SERVER_ONLY);
+		}
+		return cambia ? "Ya lo llevas puesto. Lo que llevabas en la cabeza está en tu inventario." : "Ya lo llevas puesto.";
+	}
+
+	private static String pie(Sitio s) {
+		return switch (s) {
+			case CABEZA -> "Lo llevas puesto";
+			case ENCIMA -> "En tu inventario";
+			case BAUL -> "En tu baúl";
+			case NINGUNO -> "";
+		};
+	}
+
+	private static Estado estado(Sitio s) {
+		return s == Sitio.CABEZA ? Estado.EN_USO : s == Sitio.NINGUNO ? Estado.FALTA : Estado.TIENE;
+	}
+
+	private static Pieza gorro(ServerPlayer j, Premios.Premio p) {
+		ItemStack i = p.icono().get();
+		Predicate<ItemStack> es = es(p.nombre());
+		Sitio s = donde(j, es);
+		boolean falta = s == Sitio.NINGUNO;
+		return new Pieza(
+			i.get(DataComponents.ITEM_MODEL).getPath(), p.nombre(), p.rareza().tinte, p.rareza().color, Items.LEATHER_HELMET,
+			falta ? "Se consigue en la Calvomática. Si lo tienes en otro sitio, guárdalo en tu baúl." : "Premio de la Calvomática. Es decorativo: no protege.",
+			falta ? p.rareza().nivel : pie(s), estado(s), falta ? calvomatica() : ponerse(j, es, s, null)
+		);
+	}
+
+	private static Pieza regalo(ServerPlayer j, String v) {
+		String nombre = Misiones.historia(v).premio, vecino = Vecinos.nombre(v);
+		Predicate<ItemStack> es = es(nombre);
+		Sitio s = donde(j, es);
+		boolean ganado = Misiones.terminada(j.getUUID(), v), falta = s == Sitio.NINGUNO;
+		return new Pieza(
+			"vecinos/" + v, nombre, DORADO, "&e", Items.LEATHER_HELMET,
+			!falta ? "Regalo de " + vecino + ". Es decorativo: no protege." : ganado ? "Regalo de " + vecino + ". No está ni en tu inventario ni en tu baúl." : "Regalo de " + vecino + " por completar su historia.",
+			!falta ? pie(s) : ganado ? "Guardado fuera" : Misiones.hechos(j.getUUID(), v) + " de " + Misiones.historia(v).capitulos.size() + " capítulos",
+			falta && ganado ? Estado.TIENE : estado(s), !falta ? ponerse(j, es, s, null) : ganado ? Accion.nada("Búscalo y tráelo") : Accion.ir("Ver sus misiones", MenuMisiones::libreta)
+		);
+	}
+
+	// --- Los premios de las obras -------------------------------------------------------------------------------
+
+	private static Accion conseguir(ServerPlayer j, Monumento m, Premio p) {
+		int puesto = Recompensas.puesto(j.getUUID(), m);
+		return !m.empezada() ? Accion.nada("Desde el " + m.fecha()) : !m.terminada() ? Accion.ir("Aportar a la obra", q -> MenuMonedas.obra(q, m))
+			: Accion.nada(p.precio > 0 ? "La obra ha terminado" : puesto == 0 ? "No has aportado" : "Tu puesto: " + puesto + ".º");
+	}
+
+	private static Pieza premio(ServerPlayer j, Monumento m, Premio p) {
+		UUID id = j.getUUID();
+		boolean suyo = Recompensas.tiene(id, m, p);
+		String pide = p.precio > 0 ? Math.min(Parcelas.aportado(id, m), p.precio) + " de " + p.precio + " monedas" : "Del 1.º al " + p.puestos + ".º";
+		String como = p.precio > 0 ? "Se consigue al aportar " + p.precio + " monedas " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + ".";
+		String clave, que = como, pie = suyo ? "Conseguido" : pide;
+		Estado e = suyo ? Estado.TIENE : Estado.FALTA;
+		Accion a = suyo ? null : conseguir(j, m, p);
+		int color = p.rareza.color;
+		String nombre = p.nombre(m);
+		switch (p) {
+			case TITULO -> {
+				boolean puesto = suyo && m.titulo.equals(Clase.TITULO.puesto(id));
+				clave = "titulo/" + m.titulo.clave();
+				nombre = m.titulo.nombre();
+				color = m.titulo.color();
+				if (suyo) {
+					que = "Título por aportar " + m.a() + ". Se muestra junto a tu nombre en el chat.";
+					a = alternar(Clase.TITULO, m.titulo, puesto);
+				}
+				if (puesto) {
+					pie = "En uso";
+					e = Estado.EN_USO;
+				}
+			}
+			case FIGURA -> {
+				clave = m.clave + "/figura";
+				if (suyo) {
+					que = "Tu figura está en la plaza de la estatua.";
+					pie = "En la plaza";
+					a = Accion.nada("Tu puesto: " + Recompensas.puesto(id, m) + ".º");
+				}
+			}
+			case MINIATURA -> {
+				clave = m.clave + "/miniatura";
+				if (suyo) {
+					boolean puesta = Miniaturas.puesta(id, m) != null;
+					que = "La estatua en pequeño, para tu parcela.";
+					pie = puesta ? "En tu parcela" : "Guardada";
+					e = puesta ? Estado.EN_USO : Estado.TIENE;
+					a = Parcelas.de(id).isEmpty() ? Accion.nada("Necesitas una parcela") : Accion.ir(puesta ? "Mover o guardar" : "Colocar en mi parcela", q -> {
+						if (Viajes.enCasa(q)) {
+							Miniaturas.colocar(q, m);
+						}
+					});
+				}
+			}
+			default -> {
+				clave = Recompensas.modelo(m, p.pieza(m).modelo());
+				if (suyo) {
+					Predicate<ItemStack> es = es(p.pieza(m).completo()).and(i -> id.equals(Recompensas.dueno(i)));
+					Sitio s = donde(j, es);
+					que = "Premio por aportar " + m.a() + ". Es decorativo: no protege.";
+					if (s != Sitio.NINGUNO) {
+						pie = pie(s);
+					}
+					e = s == Sitio.CABEZA ? Estado.EN_USO : Estado.TIENE;
+					a = ponerse(j, es, s, () -> Recompensas.objeto(j, m, p));
+				}
+			}
+		}
+		return new Pieza(clave, nombre, color, p.rareza.letra, p.icono(m), que, pie, e, a);
+	}
+}

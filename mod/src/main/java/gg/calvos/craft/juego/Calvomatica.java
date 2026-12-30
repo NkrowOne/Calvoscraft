@@ -90,7 +90,7 @@ public final class Calvomatica {
 			literal("calvomatica")
 				.then(literal("ayuda").executes(c -> con(c, VentanaCalvomatica::ayuda)))
 				.then(literal("premios").executes(c -> con(c, VentanaCalvomatica::premios)))
-				.then(literal("auras").executes(c -> con(c, VentanaCalvomatica::auras)))
+				.then(literal("auras").executes(c -> con(c, j -> MenuColeccion.abrir(j, Coleccion.Apartado.AURAS))))
 		));
 	}
 

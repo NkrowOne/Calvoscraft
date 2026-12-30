@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
@@ -16,12 +17,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
@@ -30,6 +33,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 /** En el modpack: el menú principal entra directamente al servidor. Con CalvosCraft Launcher, además, sin escribir la contraseña y con la skin elegida. */
 public final class CalvosCraftCliente implements ClientModInitializer {
@@ -38,6 +42,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	public static final String DIRECCION = System.getProperty("calvoscraft.servidor", "minecraft.calvos.gg");
 	/** En una ventana más baja que esto, la frase amarilla del menú taparía el botón. */
 	private static final int SIN_FRASE = 290;
+	/** Abre «Mi perfil». Se cambia en Opciones > Controles. */
+	private static final KeyMapping PERFIL = new KeyMapping("key.calvoscraft.perfil", InputConstants.KEY_C, KeyMapping.Category.register(Identifier.fromNamespaceAndPath("calvoscraft", "calvoscraft")));
 	private static LauncherAuthPayload sesionLauncher;
 	/** Si el jugador ha iniciado sesión o se ha registrado en el launcher. Vacío con un launcher anterior. */
 	private static String accionLauncher = "";
@@ -53,6 +59,15 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(LauncherRechazo.TYPE, (rechazo, contexto) -> anotarRechazo(rechazo.motivo(), contexto.client().getUser().getName()));
 		sesionLauncher = leerSesion();
+		KeyMappingHelper.registerKeyMapping(PERFIL);
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (PERFIL.consumeClick()) {
+				// En otro servidor no existe: la tecla no hace nada.
+				if (mc.getConnection() != null && mc.getConnection().getCommands().getRoot().getChild("perfil") != null) {
+					mc.getConnection().sendCommand("perfil");
+				}
+			}
+		});
 		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> {
 			if (sesionLauncher != null && oficial(conexion.getServerData()) && ClientPlayNetworking.canSend(LauncherAuthPayload.TYPE)) {
 				if (!accionLauncher.isEmpty() && ClientPlayNetworking.canSend(LauncherAccion.TYPE)) {

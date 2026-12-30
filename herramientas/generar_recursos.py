@@ -73,6 +73,8 @@ def fuentes():
     ruta.write_text(json.dumps({
         "calvoscraft.logo": "\ue000\ue003\ue002", "calvoscraft.titulo": "\ue007\ue003\ue008", "calvoscraft.logo_menor": "\ue009\ue003\ue00a", "calvoscraft.insignia": "\ue001 ",
         "calvoscraft.corona": "\ue00f\ue010\ue003\ue011\ue003\ue012\ue013\ue00c\ue00d\ue00e",
+        # La tecla de «Mi perfil», en Opciones > Controles.
+        "key.category.calvoscraft.calvoscraft": "CalvosCraft", "key.calvoscraft.perfil": "Abrir mi perfil",
     }, indent=2) + "\n")
 
 

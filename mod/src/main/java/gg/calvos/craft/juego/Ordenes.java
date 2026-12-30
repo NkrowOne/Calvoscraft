@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 
@@ -24,22 +25,76 @@ public final class Ordenes {
 	 * Funcionan, pero no salen: abreviaturas, costumbres de otros servidores y la entrada con contraseña.
 	 * Aquí no puede ir nada que ejecute un botón: el juego pide confirmación para los comandos que no conoce.
 	 */
-	private static final Set<String> OCULTOS = Set.of("help", "menu", "p", "spawn", "back", "tell", "w", "login", "register");
+	private static final Set<String> OCULTOS = Set.of(
+		"help", "menu", "p", "spawn", "back", "tell", "w", "login", "register",
+		// Los nombres de antes: los nuevos están en Nombres.
+		"home", "homes", "sethome", "delhome", "tpa", "tpahere", "tpaccept", "tpdeny", "msg", "r", "mail", "ignore", "sit", "polydex", "calvas"
+	);
+	/** Partes que funcionan sin salir en la lista. */
+	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.of(
+		"parcela", Set.of("ir", "ver", "quedarme", "amigo"), "monedas", Set.of("enviar"), "skin", Set.of("set", "clear", "reset", "refresh"),
+		"polymer", Set.of("creative"), "account", Set.of("changePassword")
+	);
+	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
+	private static final Map<String, String> COSTUMBRES = new HashMap<>();
 
 	static {
 		for (String nombre : new String[] {
 			"ayuda", "ivy", "discord",
-			"parcela", "amigos", "creativo", "baul",
-			"ciudad", "salvaje", "tumba", "noria", "sethome", "home", "homes", "delhome",
-			"monedas", "mercado", "misiones", "calvomatica", "calvas",
-			"tpa", "tpahere", "tpaccept", "tpdeny", "msg", "r", "mail", "ignore",
-			"skin", "sit", "polydex", "audioplayer"
+			"amigos", "creativo", "muebles", "baul",
+			"ciudad", "salvaje", "tumba", "noria", "casa",
+			"perfil", "pagar", "mercado", "misiones", "calvomatica", "clasificacion",
+			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
+			"contrasena", "sentarse", "recetas", "audioplayer"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
-		VISIBLES.put("polymer", Set.of("creative")); // Los muebles del modo creativo.
+		VISIBLES.put("parcela", Set.of("lista", "libres", "visitar", "reclamar", "info", "dejar"));
+		VISIBLES.put("monedas", Set.of("estatua", "premios"));
+		VISIBLES.put("skin", Set.of("nombre", "quitar"));
 		VISIBLES.put("voicechat", Set.of("invite", "join", "leave"));
-		VISIBLES.put("account", Set.of("changePassword"));
+
+		costumbre("ciudad", "plaza", "inicio", "lobby", "hub");
+		costumbre("salvaje", "explorar", "mundo", "rtp", "wild");
+		costumbre("tumba", "muerte", "tumbas");
+		costumbre("casa", "volver");
+		costumbre("casa lista", "casas");
+		costumbre("casa guardar", "guardarcasa", "setcasa");
+		costumbre("parcela", "parcelas", "terreno", "plot", "claim", "reclamar");
+		costumbre("parcela visitar", "visitar");
+		costumbre("amigos", "amigo", "friend", "friends", "trust");
+		costumbre("creativo", "creative", "gmc", "construccion");
+		costumbre("baul", "cofre", "almacen", "ec", "enderchest");
+		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
+		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
+		costumbre("pagar", "enviar", "pay");
+		costumbre("misiones", "mision", "encargos", "vecinos", "quest", "quests");
+		costumbre("perfil", "miperfil", "profile");
+		costumbre("perfil coleccion", "coleccion", "premios", "cosmeticos");
+		costumbre("perfil progresos", "progreso", "progresos", "logros", "stats");
+		costumbre("perfil titulos", "titulo", "titulos");
+		costumbre("perfil gorros", "gorro", "gorros", "sombreros");
+		costumbre("perfil auras", "aura", "auras");
+		costumbre("perfil entradas", "entrada", "entradas");
+		costumbre("clasificacion", "ranking", "top");
+		costumbre("ir", "tp", "teleport", "viajar");
+		costumbre("traer", "invitar", "tph");
+		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");
+		costumbre("responder", "reply");
+		costumbre("correo", "carta", "buzon");
+		costumbre("ignorar", "bloquear", "block");
+		costumbre("contrasena", "clave", "password", "changepassword");
+		costumbre("sentarse", "sentar", "silla");
+		costumbre("recetas", "receta", "recipes", "crafteo", "crafteos");
+		costumbre("muebles", "mueble", "decoracion");
+		costumbre("ivy", "pregunta", "preguntar", "duda");
+		costumbre("ayuda", "comandos", "commands");
+	}
+
+	private static void costumbre(String es, String... escritos) {
+		for (String e : escritos) {
+			COSTUMBRES.put(e, es);
+		}
 	}
 
 	private Ordenes() {
@@ -61,6 +116,12 @@ public final class Ordenes {
 		return sirven.isEmpty() || sirven.contains(parte.getName());
 	}
 
+	private static boolean vale(String raiz, String parte) {
+		Set<String> sirven = VISIBLES.get(raiz);
+		return OCULTOS.contains(raiz) || sirven != null && (sirven.isEmpty() || parte.isEmpty() || sirven.contains(parte))
+			|| PARTES_OCULTAS.getOrDefault(raiz, Set.of()).contains(parte);
+	}
+
 	/** Antes de ejecutar lo que ha escrito un jugador. @return si ya está atendido */
 	public static boolean atender(ServerPlayer j, CommandSourceStack quien, String raiz, String parte) {
 		if (admin(quien)) {
@@ -72,23 +133,77 @@ public final class Ordenes {
 			}
 			return true;
 		}
-		Set<String> sirven = VISIBLES.get(raiz);
-		if (sirven == null ? OCULTOS.contains(raiz) : sirven.isEmpty() || parte.isEmpty() || sirven.contains(parte)) {
+		if (vale(raiz, parte)) {
 			return false;
 		}
-		j.sendSystemMessage(
-			Texto.aviso("&cEse comando no existe o no está disponible. Consulta &e/ayuda &fo ").append(Texto.propio("&d[pregunta a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta"))
-		);
+		String parecido = parecido(raiz);
+		MutableComponent aviso = parecido == null
+			? Texto.aviso("&cEse comando no existe o no está disponible. Consulta &e/ayuda &fo ")
+			: Texto.aviso("&cEse comando no existe o no está disponible. ¿Buscabas ").append(Texto.sugerir("&e[/" + parecido + "]", "/" + parecido, "&7Haz clic para escribirlo")).append(Texto.de("&f? Si no, "));
+		j.sendSystemMessage(aviso.append(Texto.propio("&d[pregunta a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta")));
 		return true;
 	}
 
-	/** «/Baúl» vale como «/baul»: si no hay ninguno escrito así, se busca sin mayúsculas ni tildes. */
-	public static String corregir(CommandDispatcher<?> comandos, String texto) {
-		String raiz = texto.split(" ", 2)[0];
-		if (comandos.getRoot().getChild(raiz) != null) {
-			return texto;
+	/** El comando visible que más se parece, si hay una o dos letras de diferencia; o null. */
+	private static String parecido(String raiz) {
+		String llana = llana(raiz), mejor = null;
+		int menos = llana.length() < 5 ? 2 : 3;
+		for (String v : VISIBLES.keySet()) {
+			int n = distancia(llana, llana(v));
+			if (n < menos) {
+				menos = n;
+				mejor = v;
+			}
 		}
-		String llana = Normalizer.normalize(raiz.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
-		return comandos.getRoot().getChild(llana) == null ? texto : llana + texto.substring(raiz.length());
+		return mejor;
+	}
+
+	private static int distancia(String a, String b) {
+		int[] antes = new int[b.length() + 1];
+		for (int i = 0; i <= b.length(); i++) {
+			antes[i] = i;
+		}
+		for (int i = 1; i <= a.length(); i++) {
+			int[] ahora = new int[b.length() + 1];
+			ahora[0] = i;
+			for (int k = 1; k <= b.length(); k++) {
+				ahora[k] = Math.min(Math.min(ahora[k - 1], antes[k]) + 1, antes[k - 1] + (a.charAt(i - 1) == b.charAt(k - 1) ? 0 : 1));
+			}
+			antes = ahora;
+		}
+		return antes[b.length()];
+	}
+
+	private static String llana(String s) {
+		return Normalizer.normalize(s.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+	}
+
+	/** «/sethome» y «/home» a secas usan el mismo lugar que «/casa» y los botones del menú. */
+	private static String conCasa(String orden) {
+		return switch (orden.strip()) {
+			case "sethome" -> "sethome casa";
+			case "home" -> "casa";
+			default -> orden;
+		};
+	}
+
+	/** «/Baúl» vale como «/baul», y «/tp» como «/ir»: si lo escrito no es un comando que el jugador pueda usar, se busca lo que quería decir. */
+	public static String corregir(CommandDispatcher<?> comandos, CommandSourceStack quien, String texto) {
+		String raiz = texto.split(" ", 2)[0];
+		boolean existe = comandos.getRoot().getChild(raiz) != null;
+		if (existe && (admin(quien) || VISIBLES.containsKey(raiz) || OCULTOS.contains(raiz) || PARTES_OCULTAS.containsKey(raiz))) {
+			return conCasa(texto);
+		}
+		String llana = llana(raiz), resto = texto.substring(raiz.length());
+		for (String v : VISIBLES.keySet()) {
+			if (llana(v).equals(llana)) {
+				return v + resto;
+			}
+		}
+		if (!existe && comandos.getRoot().getChild(llana) != null) {
+			return conCasa(llana + resto);
+		}
+		String costumbre = COSTUMBRES.get(llana);
+		return costumbre == null ? texto : costumbre + resto;
 	}
 }
