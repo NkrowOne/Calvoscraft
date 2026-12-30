@@ -131,6 +131,14 @@ def tumba(viva):
     return m
 
 
+def calavera(lado):
+    """La de la tumba sin protección, en el mismo sitio que en Java (ver colocacion) y con el dibujo del esqueleto del propio Bedrock."""
+    mide = 8 * 0.56
+    cara = lambda u, v: {"uv": [u * lado / 64, v * lado / 32], "uv_size": [8 * lado / 64, 8 * lado / 32], "material_instance": "craneo"}
+    return {"origin": [-mide / 2, 14.2, 5.4 - mide / 2], "size": [mide] * 3, "pivot": [0, 14.2, 5.4], "rotation": [-5, 9, -5],
+            "uv": {"north": cara(8, 8), "east": cara(0, 8), "south": cara(24, 8), "west": cara(16, 8), "up": cara(8, 0), "down": cara(16, 0)}}
+
+
 def geometria(m, vuelta):
     """De elementos de Java a cubos de Bedrock, donde la x va al revés. Todo cuelga de un hueso, que es el que gira."""
     r = lambda v: round(v, 3) + 0.0
@@ -152,6 +160,8 @@ def geometria(m, vuelta):
             c["pivot"] = [r(8 - g["origin"][0]), r(g["origin"][1]), r(g["origin"][2] - 8)]
             c["rotation"] = [r(-g["x"]), r(-g["y"]), r(g["z"])]
         cubos.append(c)
+    if m.nombre == "tumba_abierta":
+        cubos.append(calavera(lado))
     # El modelo mira al norte y la vuelta 0 del juego es el sur; las vueltas van hacia la derecha, vistas desde arriba.
     giro = (180 + vuelta * 22.5) % 360
     return {
@@ -296,6 +306,7 @@ def principal():
     terreno = PAQUETE / "textures/terrain_texture.json"
     dato = json.loads(terreno.read_text()) if terreno.exists() else {"resource_pack_name": "calvoscraft", "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4, "texture_data": {}}
     dato["texture_data"].update({f"calvoscraft_{m.nombre}": {"textures": f"textures/blocks/tumba/{m.nombre}"} for m in modelos})
+    dato["texture_data"]["calvoscraft_craneo"] = {"textures": "textures/entity/skeleton/skeleton"}
     terreno.write_text(json.dumps(dato, indent=1) + "\n")
     bloques = {}
     for n, (bloque, estado) in enumerate(disfraces()):
@@ -307,7 +318,8 @@ def principal():
         b["state_overrides"][estado] = {
             "display_name": "Tumba",
             "geometry": f"geometry.calvoscraft.{m.nombre}_{vuelta}",
-            "material_instances": {"*": material(face_dimming=True, ambient_occlusion=False), "llama": material(face_dimming=False, ambient_occlusion=False)},
+            "material_instances": {"*": material(face_dimming=True, ambient_occlusion=False), "llama": material(face_dimming=False, ambient_occlusion=False)}
+            | ({"craneo": {**material(face_dimming=True, ambient_occlusion=False), "texture": "calvoscraft_craneo"}} if n // 16 else {}),
             "light_emission": 0 if n // 16 else 9,
             "light_dampening": 0,
             "interactable": True,

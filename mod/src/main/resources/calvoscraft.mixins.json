@@ -57,6 +57,7 @@
     "GameModeCommandMixin",
     "GraveModelHandlerMixin",
     "ItemDisplayElementMixin",
+    "ItemEntityAccessor",
     "ItemEntityMixin",
     "LavaFluidMixin",
     "LienzoMixin",

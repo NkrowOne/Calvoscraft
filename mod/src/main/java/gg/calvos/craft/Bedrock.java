@@ -21,10 +21,11 @@ public final class Bedrock {
 
 	static {
 		String[][] cambios = {
+			{"apunta y haz &e&lclic derecho", "&e&ltoca &fla cabeza"},
 			{"haz clic (?:derecho )?en mí", "tócame"}, {"hacer clic (?:derecho )?en mí", "tocarme"}, {"haz clic (?:derecho )?en él", "tócalo"}, {"haz clic (?:derecho )?en ella", "tócala"},
 			{"haz clic (?:derecho )?en Candela", "toca a Candela"}, {"clic derecho para ponértelo", "mantén pulsada la pantalla para ponértelo"},
 			{"haz &e&lclic derecho &f", "&e&ltoca &f"}, {"clic izquierdo", "mantén pulsado"},
-			{"haz clic (?:derecho )?en ", "toca "}, {"haz clic(?: derecho)?", "toca"}, {"clic derecho en ", "toca "}, {"clic derecho", "toca"}, {"otro clic", "otro toque"}, {"pulsa Shift", "agáchate"}
+			{"hacer clic (?:derecho )?en ", "tocar "}, {"haz clic (?:derecho )?en ", "toca "}, {"haz clic(?: derecho)?", "toca"}, {"clic derecho en ", "toca "}, {"clic derecho", "toca"}, {"otro clic", "otro toque"}, {"pulsa Shift", "agáchate"}
 		};
 		for (String[] c : cambios) {
 			TACTIL.put(Pattern.compile(c[0], Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), c[1]);

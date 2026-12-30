@@ -5,6 +5,7 @@ import static net.minecraft.commands.Commands.literal;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.Vida;
@@ -116,11 +117,6 @@ public final class Calvomatica {
 		return o.get(eje).getAsDouble();
 	}
 
-	/** Los de Bedrock llevan un punto delante del nombre; no ven las tarjetas. */
-	private static boolean bedrock(ServerPlayer j) {
-		return j.getGameProfile().name().startsWith(".");
-	}
-
 	public static void tirar(ServerPlayer j) {
 		if (!Proteccion.ciudad(j)) {
 			j.sendSystemMessage(Texto.aviso("&cLa Calvomática está en la plaza: &e/ciudad"));
@@ -185,11 +181,7 @@ public final class Calvomatica {
 				otro.teleportTo(nivel, MIRADOR.x + 0.4, MIRADOR.y, MIRADOR.z + 4.5, Set.of(), giro + 14, -14, true);
 			}
 		}
-		if (bedrock(j)) {
-			j.sendSystemMessage(Texto.aviso("&fLa Calvomática está en marcha. Tu premio aparecerá en unos segundos."));
-		} else {
-			j.sendSystemMessage(Texto.de("&7Agáchate para omitir la animación"), true);
-		}
+		j.sendSystemMessage(Texto.de("&7Agáchate para omitir la animación"), true);
 		sonar(nivel, SoundEvents.LEVER_CLICK, 1, 0.8F);
 		sonar(nivel, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6F, 1.5F);
 	}
@@ -329,7 +321,7 @@ public final class Calvomatica {
 				AVISADOS.remove(j.getUUID());
 			} else if (!AVISADOS.contains(j.getUUID()) && Sesion.iniciada(j) && apunta(j)) {
 				AVISADOS.add(j.getUUID());
-				j.sendSystemMessage(Texto.de("&fApunta a la cabeza y haz &eclic derecho &fpara participar"), true);
+				j.sendSystemMessage(Texto.de(Bedrock.es(j) ? "&eToca la cabeza &fpara participar" : "&fApunta a la cabeza y haz &eclic derecho &fpara participar"), true);
 			}
 		}
 	}

@@ -67,7 +67,9 @@ public final class Formularios {
 	public static volatile Emisor emisor;
 
 	/** Lo que cabe en cada línea de un botón, y cuántas caben debajo del nombre. */
-	private static final int LARGO = 44, LINEAS = 1;
+	private static final int LARGO = 42, LINEAS = 2;
+	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
+	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
 	private static final Map<Character, String> CLAROS = Map.of('0', "§f", '8', "§7", '1', "§9", '2', "§a", '3', "§b", '4', "§c", '5', "§d", '6', "§e");
@@ -89,7 +91,7 @@ public final class Formularios {
 			{"parcela", "ui/calvos/icono_parcelas"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
-			{"monedas", "items/gold_ingot"}, {"misiones", "ui/calvos/icono_misiones"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
+			{"monedas", "items/gold_ingot"}, {"misiones", "ui/calvos/icono_misiones"}, {"perfil coleccion", "ui/calvos/icono_coleccion"}, {"perfil progresos", "ui/calvos/icono_progresos"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
@@ -202,7 +204,7 @@ public final class Formularios {
 	private static String texto(UUID quien, Component c, boolean boton) {
 		StringBuilder s = new StringBuilder();
 		escribir(quien, Bedrock.tactil(c), Style.EMPTY, boton, s);
-		return s.toString().strip();
+		return SUELTO.matcher(s.toString().strip()).replaceAll("$1");
 	}
 
 	static String texto(ServerPlayer j, Component c) {
@@ -226,8 +228,7 @@ public final class Formularios {
 			s.append(" §r×").append(cuantos);
 		}
 		int linea = 0, largo = 0;
-		for (Component n : notas) {
-			String t = texto(id, n, true);
+		for (String t : notas.stream().flatMap(n -> texto(id, n, true).lines()).toList()) {
 			int mide = sinColor(t).length();
 			if (mide == 0) {
 				continue;
@@ -235,15 +236,48 @@ public final class Formularios {
 			if (linea > 0 && largo + 3 + mide <= LARGO) {
 				s.append("§r§7 · ").append(t);
 				largo += 3 + mide;
-			} else if (linea < LINEAS) {
+			} else if (linea + lineas(t) <= LINEAS) {
 				s.append("\n").append(t);
-				largo = mide;
-				linea++;
+				linea += lineas(t);
+				largo = lineas(t) > 1 ? LARGO : mide;
+			} else if (linea == 0) {
+				// No cabe entera: se queda en la última palabra que quepa.
+				s.append("\n").append(recortar(t, LARGO * LINEAS - 4)).append("…");
+				break;
 			} else {
 				break;
 			}
 		}
 		return s.toString();
+	}
+
+	/** Las líneas que ocupa al partirse por palabras. */
+	private static int lineas(String t) {
+		int n = 1, lleva = 0;
+		for (String p : sinColor(t).split(" ")) {
+			if (lleva > 0 && lleva + 1 + p.length() > LARGO) {
+				n++;
+				lleva = 0;
+			}
+			lleva += (lleva > 0 ? 1 : 0) + p.length();
+		}
+		return n;
+	}
+
+	private static String recortar(String t, int cuanto) {
+		int i = 0, visto = 0, corte = 0;
+		while (i < t.length() && visto <= cuanto) {
+			if (t.charAt(i) == '§') {
+				i += 2;
+				continue;
+			}
+			if (t.charAt(i) == ' ') {
+				corte = i;
+			}
+			visto++;
+			i++;
+		}
+		return t.substring(0, corte > 0 ? corte : i);
 	}
 
 	// ---- De los menús de cofre ----
