@@ -45,7 +45,7 @@ public final class UltimaMuerte {
 	private static final String BRUJULA = "universal_graves:grave_compass";
 	/** Las tumbas propias, sin brújula: hasta aquí se señalan, y así de tenues, de cerca y de lejos. */
 	private static final int A_LA_VISTA = 1000;
-	private static final float TUMBA_CERCA = 0.4F, TUMBA_LEJOS = 0.18F, TUMBA_TAMANO = 0.75F;
+	private static final float TUMBA_CERCA = 0.5F, TUMBA_LEJOS = 0.25F, TUMBA_TAMANO = 0.75F;
 	/** De la más reciente a la más antigua. */
 	private static final WaypointColor[] COLORES = {WaypointColor.RED, WaypointColor.GOLD, WaypointColor.YELLOW, WaypointColor.DARK_AQUA, WaypointColor.GRAY};
 
