@@ -624,13 +624,22 @@ public final class MapaPropio {
 		}
 	}
 
-	private Runnable preguntarAnadir(Persona p) {
-		return this.preguntar("¿Añadir a " + p.nombre() + "?", "Podrá construir y abrir cofres en tus parcelas y en tus bases.", "Sí, añadir", VentanaPropia.ORO, () -> {
+	/** Le envía una solicitud o, si es esa persona quien espera respuesta, la acepta. Se puede cancelar: no hace falta preguntar. */
+	private Runnable anadir(Persona p) {
+		return () -> {
 			this.pedir(Que.ANADIR, p);
 			if (this.anade) {
 				this.anadir(false);
 			}
-		});
+		};
+	}
+
+	/** El permiso para construir no depende de ser amigos. */
+	private Opcion permiso(Persona p) {
+		boolean tiene = GentePropia.permisos.dados().contains(p.id());
+		return new Opcion(tiene ? "Retirarle el permiso para construir" : "Darle permiso para construir", VentanaPropia.BLANCO, tiene
+			? this.preguntar("¿Retirar el permiso a " + p.nombre() + "?", "No podrá construir ni abrir cofres en tus parcelas y en tus bases.", "Sí, retirarlo", VentanaPropia.CORAL, () -> this.pedir(Que.PERMITIR, p))
+			: this.preguntar("¿Dar permiso a " + p.nombre() + "?", "Podrá construir y abrir cofres en tus parcelas y en tus bases.", "Sí, dar permiso", VentanaPropia.ORO, () -> this.pedir(Que.PERMITIR, p)));
 	}
 
 	private void menuPersona(Persona p, float x, float y) {
@@ -640,7 +649,7 @@ public final class MapaPropio {
 		List<Opcion> botones = new ArrayList<>(), l = new ArrayList<>();
 		List<Accion> hace = new ArrayList<>();
 		if (nuevo) {
-			botones.add(new Opcion("Añadir a mis amigos", VentanaPropia.ORO, this.preguntarAnadir(p)));
+			botones.add(new Opcion("Aceptar la solicitud", VentanaPropia.ORO, this.anadir(p)));
 		} else if (p.enLinea()) {
 			botones.add(new Opcion("Ir a su lado", VentanaPropia.ORO, () -> this.pedirViaje("ir", n)));
 			botones.add(new Opcion("Que venga aquí", VentanaPropia.BLANCO, () -> this.pedirViaje("traer", n)));
@@ -662,8 +671,15 @@ public final class MapaPropio {
 		if (p.trato() == Trato.MUTUO) {
 			l.add(new Opcion(p.escondido() ? "Mostrarle dónde estoy" : "Ocultarle dónde estoy", VentanaPropia.BLANCO, () -> this.pedir(Que.ESCONDERME, p)));
 		}
-		l.add(nuevo ? new Opcion("Descartar", VentanaPropia.CORAL, () -> this.pedir(Que.DESCARTAR, p))
-			: new Opcion("Quitar de mis amigos", VentanaPropia.CORAL, this.preguntar("¿Quitar a " + n + "?", "Ya no construirá contigo ni os veréis en el mapa.", "Sí, quitar", VentanaPropia.CORAL, () -> this.pedir(Que.QUITAR, p))));
+		if (GentePropia.permisos != null && !nuevo) {
+			l.add(this.permiso(p));
+		}
+		l.add(switch (p.trato()) {
+			case TE_ANADIO -> new Opcion("Rechazar", VentanaPropia.CORAL, () -> this.pedir(Que.DESCARTAR, p));
+			case ESPERA -> new Opcion("Cancelar la solicitud", VentanaPropia.CORAL, () -> this.pedir(Que.QUITAR, p));
+			default -> new Opcion("Quitar de mis amigos", VentanaPropia.CORAL, this.preguntar("¿Quitar a " + n + "?", "Dejaréis de ser amigos y de veros en el mapa."
+				+ (GentePropia.permisos != null && GentePropia.permisos.dados().contains(p.id()) ? " Seguirá teniendo permiso para construir." : ""), "Sí, quitar", VentanaPropia.CORAL, () -> this.pedir(Que.QUITAR, p)));
+		});
 		this.abrirMenu(n, estado(p, a), l, x, y);
 		this.contacto = new Contacto(p, nuevo || botones.isEmpty() ? null : "Pedir un teletransporte", botones, hace);
 	}
@@ -687,8 +703,8 @@ public final class MapaPropio {
 	private static String estado(Persona p, Amigo a) {
 		String aqui = p.enLinea() ? "En línea" : "Sin conexión";
 		return switch (p.trato()) {
-			case TE_ANADIO -> "Te ha añadido";
-			case ESPERA -> "Falta que te añada";
+			case TE_ANADIO -> "Espera tu respuesta";
+			case ESPERA -> "Solicitud enviada";
 			case MUTUO -> p.escondido() ? aqui + " · No ve dónde estás" : a != null ? donde(a.mundo(), a.x(), a.z()) : aqui;
 			default -> aqui + (p.bedrock() ? " · Bedrock" : "");
 		};
@@ -698,12 +714,12 @@ public final class MapaPropio {
 		Amigo a = sitio(p);
 		boolean nuevo = p.trato() == Trato.TE_ANADIO;
 		return new Fila("a" + p.id(), p.nombre(), estado(p, a), llano(p.nombre()), (q, x, y) -> retrato(q, p, x, y),
-			a != null && a.mundo() == this.mundo() ? () -> this.centrar(a.x(), a.z()) : null, nuevo ? "Añadir" : "Opciones", nuevo, nuevo ? this.preguntarAnadir(p) : null, () -> this.menuPersona(p, 0, 0));
+			a != null && a.mundo() == this.mundo() ? () -> this.centrar(a.x(), a.z()) : null, nuevo ? "Aceptar" : "Opciones", nuevo, nuevo ? this.anadir(p) : null, () -> this.menuPersona(p, 0, 0));
 	}
 
 	/** Alguien que aún no está en su lista. */
 	private Fila deJugador(Persona p) {
-		return new Fila("j" + p.id(), p.nombre(), estado(p, null), "", (q, x, y) -> retrato(q, p, x, y), null, "Añadir", true, this.preguntarAnadir(p), null);
+		return new Fila("j" + p.id(), p.nombre(), estado(p, null), "", (q, x, y) -> retrato(q, p, x, y), null, "Añadir", true, this.anadir(p), null);
 	}
 
 	/** Su cara, apagada si no está en línea. */

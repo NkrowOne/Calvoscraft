@@ -477,7 +477,7 @@ public final class Comandos {
 		Parcelas.asignar(p, j.getUUID());
 		Entradas.escribir(ciudad(), p, nombre);
 		j.sendSystemMessage(
-			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fDentro construyes en &amodo creativo&f. Vuelve con &e/parcela &fy añade a tus amigos con &e/amigos")
+			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fDentro construyes en &amodo creativo&f. Vuelve con &e/parcela &fy elige quién construye contigo con &e/parcela permisos")
 		);
 		Discord.ivy("🏠 **" + nombre + "** ha reclamado una parcela " + p.tamano().nombre);
 	}

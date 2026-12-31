@@ -601,7 +601,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		nivel.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 14, 0.5, 0.7, 0.5, 0);
 		if (cual == Cual.ATRIL) {
 			verBorde(j, Bases.en(nivel, p.getX(), p.getZ()));
-			j.sendSystemMessage(Texto.aviso("&aBase protegida. &fSolo tú y tus amigos podéis construir, romper y abrir cofres hasta la línea azul. Haz clic en el Centinela para añadir torretas. ").append(Texto.boton("&a[Ver amigos]", "/amigos", "&7Tus amigos pueden construir aquí y abrir tus cofres")));
+			j.sendSystemMessage(Texto.aviso("&aBase protegida. &fSolo tú y quienes tengan tu permiso podéis construir, romper y abrir cofres hasta la línea azul. Haz clic en el Centinela para añadir torretas. ").append(Texto.boton("&a[Dar permiso]", Permisos.ABRIR, "&7Elige quién puede construir aquí y abrir tus cofres")));
 		} else {
 			boolean sinFlechas = Bases.de(j.getUUID()).flechas == 0;
 			j.sendSystemMessage(Texto.aviso("&aTorreta colocada. " + (sinFlechas ? "&fHaz clic en ella con flechas en la mano para cargarla" : "&fUsará tus flechas guardadas") + ". Haz clic para cambiar a quién dispara"));

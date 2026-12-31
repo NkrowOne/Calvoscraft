@@ -222,7 +222,7 @@ final class MenuAmigos {
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(
 			new Cifra("Jugador", n, true), new Cifra("Ahora", esta ? amigo ? Perfil.donde(j, id) : "En línea" : "Sin conexión"), new Cifra("Construye contigo", construye ? "Sí" : "No")
 		)));
-		String nota = aviso != null ? "&e" + aviso : recibida ? "&f" + n + " quiere ser parte de tus amigos." : enviada ? "&fLe has enviado una solicitud de amistad. Falta su respuesta." : null;
+		String nota = aviso != null ? "&e" + aviso : recibida ? "&fTe ha enviado una solicitud de amistad." : enviada ? "&fLe has enviado una solicitud de amistad. Falta su respuesta." : null;
 		if (nota != null) {
 			cuerpo.add(texto(nota));
 		}
