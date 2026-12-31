@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.red.AvisoPayload;
@@ -24,19 +23,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.sounds.SoundEvents;
 
 /**
  * Todo lo que alguien puede aceptar o rechazar: unirse a los juegos, un teletransporte, un grupo de voz.
- * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, un formulario que espera a que el jugador se detenga.
- * Las de los juegos y del concurso son para todos y no deben molestar: salen pequeñas y se amplían con la tecla; en Bedrock, solo la línea del chat.
+ * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, otra igual que se contesta agachándose y abriendo el inventario ({@link AvisosBedrock}).
+ * Las de los juegos y del concurso son para todos y no deben molestar: salen pequeñas y se amplían con la tecla.
  * Sin el modpack, {@link #mostrar} devuelve false y quien llama manda sus botones al chat.
  * Lo que solo informa, como un lugar descubierto, va con {@link #avisar}: una tarjeta dorada y sin teclas, que se apila con las demás y se retira sola.
  */
 public final class Peticiones {
-	/** Lo que se tiene en cuenta como quieto antes de abrir un formulario en Bedrock, en tics. */
-	private static final int QUIETO = 20;
+	/** Cada cuánto se retiran las caducadas, en tics. */
+	private static final int REPASO = 20;
 	private static final int VOZ = 60 * 20;
+	/** Las letras que caben en la cabecera de la tarjeta de Bedrock. */
+	private static final int CABECERA = 32;
 	private static final String GRUPO = "voz:";
 
 	/**
@@ -50,9 +51,6 @@ public final class Peticiones {
 	}
 
 	private static final Map<UUID, Map<String, Peticion>> PENDIENTES = new HashMap<>();
-	/** De quien juega en Bedrock: las que ya ha visto en un formulario, y dónde estaba al mirarlo por última vez. */
-	private static final Map<UUID, Map<String, Peticion>> VISTAS = new HashMap<>();
-	private static final Map<UUID, Vec3> SITIOS = new HashMap<>();
 
 	private Peticiones() {
 	}
@@ -69,11 +67,10 @@ public final class Peticiones {
 		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> {
 			UUID id = conexion.getPlayer().getUUID();
 			PENDIENTES.remove(id);
-			VISTAS.remove(id);
-			SITIOS.remove(id);
 			servidor.getPlayerList().getPlayers().forEach(j -> quitar(j, viaje(id)));
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Peticiones::tic);
+		AvisosBedrock.registrar();
 	}
 
 	private static int ahora() {
@@ -108,20 +105,27 @@ public final class Peticiones {
 		if (tarjeta && Modpack.de(j) != Modpack.Estado.AL_DIA) { // Un modpack anterior no tiene el dibujo de la moneda.
 			que = new PeticionPayload(que.id(), que.figura(), que.cara(), que.apartado(), que.titulo(), que.detalle().replaceAll("¤(\\d+)", "$1 monedas"), que.aceptar(), que.rechazar(), que.quedan(), que.total());
 		}
-		if (!tarjeta && !Bedrock.es(j)) {
+		if (!tarjeta && !AvisosBedrock.puede(j)) {
 			return false;
 		}
 		Map<String, Peticion> suyas = PENDIENTES.computeIfAbsent(j.getUUID(), k -> new LinkedHashMap<>());
 		suyas.remove(que.id()); // La que se repite pasa al final, con todo su tiempo.
 		suyas.put(que.id(), new Peticion(que, acepta, rechaza, ahora() + que.quedan(), viaje));
-		if (tarjeta) {
-			ServerPlayNetworking.send(j, que);
+		if (!que.id().equals(Juegos.APUNTADO)) { // Esa se pone al día cada segundo: se queda en su sitio y no tapa a las que llegan.
+			AvisosBedrock.quitar(j, que.id());
 		}
-		return tarjeta;
+		mandar(j, que);
+		if (!tarjeta && tipo == Notificaciones.Tipo.AMIGOS) {
+			Misiones.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F); // En un móvil la tarjeta es pequeña, y quien la envía está esperando.
+		}
+		return true;
 	}
 
-	/** Una tarjeta que informa de algo y se retira sola. @return si la ha visto; si no (juega sin el modpack o en Bedrock), quien llama lo dice de otra manera */
+	/** Una tarjeta que informa de algo y se retira sola. @return si la ha visto; si no (juega sin el modpack), quien llama lo dice de otra manera */
 	static boolean avisar(ServerPlayer j, AvisoPayload que) {
+		if (AvisosBedrock.puede(j)) {
+			return AvisosBedrock.avisar(j, que);
+		}
 		if (!ServerPlayNetworking.canSend(j, AvisoPayload.TYPE)) {
 			return false;
 		}
@@ -137,9 +141,9 @@ public final class Peticiones {
 		}
 	}
 
-	/** Si ve las tarjetas: lleva el modpack. */
+	/** Si ve las tarjetas: lleva el modpack o juega en Bedrock. */
 	static boolean conTarjetas(ServerPlayer j) {
-		return ServerPlayNetworking.canSend(j, PeticionPayload.TYPE);
+		return ServerPlayNetworking.canSend(j, PeticionPayload.TYPE) || AvisosBedrock.puede(j);
 	}
 
 	/** Cambia lo que dice la cabecera a quien la tenga pendiente; el tiempo sigue. */
@@ -175,6 +179,33 @@ public final class Peticiones {
 	private static void mandar(ServerPlayer j, PeticionPayload que) {
 		if (ServerPlayNetworking.canSend(j, PeticionPayload.TYPE)) {
 			ServerPlayNetworking.send(j, que);
+		} else if (que.quedan() <= 0) {
+			AvisosBedrock.quitar(j, que.id());
+		} else if (AvisosBedrock.puede(j)) {
+			String id = que.id(), figura = AvisosBedrock.figura(que.figura().isEmpty() ? "amigos" : que.figura());
+			// Con el nombre del evento más largo no cabe cuántos van: lo dice al abrirla.
+			String apartado = que.apartado().length() > CABECERA ? que.apartado().split(" · ")[0] : que.apartado();
+			AvisosBedrock.poner(j, id, new AvisosBedrock.Carta(
+				false, figura, apartado, que.titulo(), que.detalle(), "", id.equals(Juegos.APUNTADO) ? "Agáchate y abre el inventario para verlo." : AvisosBedrock.RESPONDER, que.quedan(), que.total(), q -> abrir(q, id)
+			));
+		}
+	}
+
+	/** En Bedrock, el formulario que la contesta. Cerrarlo no la pierde: la tarjeta sigue ahí hasta que caduca. */
+	private static void abrir(ServerPlayer j, String id) {
+		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
+		Peticion p = suyas == null ? null : suyas.get(id);
+		if (id.equals(Juegos.APUNTADO)) {
+			MenuJuegos.abrir(j); // Quiénes van, y salir de la lista.
+		} else if (p == null || p.quedan() <= 0) {
+			j.sendSystemMessage(Texto.de("&fEsta petición ha caducado"), true);
+		} else {
+			Formularios.lista(j, Texto.de(p.que.apartado()), Formularios.texto(j, Texto.de("&f&l" + p.que.titulo() + "&r\n&f" + p.que.detalle())), List.of(
+				new Formularios.Boton("§f" + p.que.aceptar(), "ui/confirm", () -> contestar(j, id, true)),
+				new Formularios.Boton("§f" + p.que.rechazar(), "ui/cancel", () -> contestar(j, id, false)),
+				AvisosBedrock.perfil(j)
+			), () -> true, () -> {
+			});
 		}
 	}
 
@@ -206,6 +237,7 @@ public final class Peticiones {
 			return;
 		}
 		suyas.remove(id); // La de quien ya está apuntado vuelve sola mientras siga en la lista.
+		AvisosBedrock.quitar(j, id);
 		if (!acepta && id.equals(Juegos.INVITACION)) {
 			Juegos.callar(j);
 		} else if (!acepta && id.equals(Concurso.TARJETA)) {
@@ -228,6 +260,9 @@ public final class Peticiones {
 			PeticionPayload que = p.que.con("Se juega en la ciudad. Acepta de nuevo para ir y apuntarte.", "Ir a la ciudad", p.quedan());
 			suyas.put(id, new Peticion(que, p.acepta, p.rechaza, p.hasta, true));
 			mandar(j, que);
+			if (AvisosBedrock.puede(j)) {
+				abrir(j, id);
+			}
 			return;
 		}
 		Juegos.viajar(j); // Al llegar y apuntarse, se retira; si el viaje se cancela, vuelve.
@@ -243,38 +278,11 @@ public final class Peticiones {
 	}
 
 	private static void tic(MinecraftServer servidor) {
-		if (servidor.getTickCount() % QUIETO != 0 || PENDIENTES.isEmpty()) {
+		if (servidor.getTickCount() % REPASO != 0 || PENDIENTES.isEmpty()) {
 			return;
 		}
 		PENDIENTES.values().forEach(suyas -> suyas.values().removeIf(p -> p.quedan() <= 0));
 		PENDIENTES.values().removeIf(Map::isEmpty);
-		for (UUID id : List.copyOf(PENDIENTES.keySet())) {
-			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
-			if (j != null && Bedrock.es(j)) {
-				formulario(j);
-			}
-		}
-	}
-
-	/** Un formulario ocupa toda la pantalla: solo se abre a quien está quieto, en el suelo, sin combatir y sin otro menú abierto. */
-	private static void formulario(ServerPlayer j) {
-		Vec3 antes = SITIOS.put(j.getUUID(), j.position());
-		if (!j.position().equals(antes) || !j.onGround() || j.isUsingItem() || Combate.enCombate(j) || j.tickCount - j.getLastHurtByMobTimestamp() < 100 && j.getLastHurtByMob() != null || Formularios.ocupado(j)) {
-			return;
-		}
-		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID()), vistas = VISTAS.computeIfAbsent(j.getUUID(), k -> new HashMap<>());
-		vistas.values().retainAll(suyas.values());
-		for (Peticion p : suyas.values()) {
-			if (p.que.id().equals(Juegos.INVITACION) || p.que.id().equals(Juegos.APUNTADO) || p.que.id().equals(Concurso.TARJETA) || vistas.put(p.que.id(), p) == p) { // Las que son para todos no abren nada: basta con la línea del chat.
-				continue;
-			}
-			String id = p.que.id();
-			Formularios.lista(j, Texto.de(p.que.apartado()), "§f§l" + p.que.titulo() + "§r\n§f" + p.que.detalle(), List.of(
-				new Formularios.Boton(p.que.aceptar(), "ui/confirm", () -> contestar(j, id, true)),
-				new Formularios.Boton(p.que.rechazar(), "ui/cancel", () -> contestar(j, id, false))
-			), () -> true, () -> {});
-			return;
-		}
 	}
 
 	// --- Las de otros mods ----------------------------------------------------------------------------
