@@ -205,6 +205,8 @@
 	"antorcha": "antorch*, farol, faroles, farolillo*, linterna*, luz dinamica, luces dinamicas, dynamic light*, luz en la mano",
 	"salir": "salir, salgo, desconect*",
 	"calvo": "por que tienes pelo, calv*, pelo*, melena, peina*, champu, peluquer*, alopeci*, injerto*, turquia",
+	"baile_maquina": "maquina de baile, maquinas de baile, maquina de bailar, maquinas de bailar, maquina del baile, juego de las flechas, dance dance*",
+	"fotomaton": "fotomaton*, foto maton, cabina de fotos, maquina de fotos",
 	"gracias": "gracias, grasias, thx, ty, crack, genia, maquina, guapa, grande ivy, eres la mejor, te quiero",
 	"adios": "adios, chao, chau, hasta luego, hasta manana, me voy, nos vemos, a dormir ya, buenas noches",
 	"hola": "hola ivy, que tal, como estas, saludos, wenas, holi, holaa, holaaa, buenos dias, buenas tardes"
@@ -950,7 +952,7 @@
  "bedrock": "Toca una barra de la Sala de Fiestas y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
 
 {"id": "maquina_baile", "tema": "las máquinas de baile",
- "preguntas": ["cómo se juega a la máquina de baile", "dónde están las máquinas de baile", "cómo juego a las flechas", "se puede bailar contra otro en la máquina de baile", "mejores marcas de la máquina de baile"],
+ "preguntas": ["cómo se juega a la máquina de baile", "dónde están las máquinas de baile", "cómo juego al juego de las flechas", "se puede bailar contra otro en la máquina de baile", "mejores marcas de la máquina de baile"],
  "respuesta": "Están en la segunda planta de la Sala de Fiestas. Haz clic en una y elige el nivel. Pulsa W, A, S o D cuando la flecha llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez.",
  "bedrock": "Están en la segunda planta de la Sala de Fiestas. Toca una y elige el nivel. Muévete en la dirección de cada flecha cuando llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez."},
 

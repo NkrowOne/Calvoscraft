@@ -511,6 +511,17 @@ def identificadores():
         fallo("Identificadores", f"dos mensajes de red usan el canal {c}.")
 
 
+def dibujo():
+    """Que la ciudad del juego se haya generado con lo que hay en herramientas/ciudad."""
+    ciudad = datos("ciudad")
+    if (RAIZ / "herramientas/ciudad/fiesta.py").exists() and "fiesta" not in ciudad:
+        aviso("Archivos", "ciudad.json no lleva la Sala de Fiestas nueva: ejecuta herramientas/ciudad/ciudad.py y después herramientas/generar_bedrock.py.")
+    en_bedrock = datos("bedrock")["obras"]
+    faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
+    if faltan:
+        fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
+
+
 def restos():
     """Marcas de una unión a medias y archivos JSON que no se pueden leer."""
     for r in subprocess.run(["git", "-C", str(RAIZ), "grep", "-lE", "^(<<<<<<<|>>>>>>>) "], capture_output=True, text=True).stdout.split():
@@ -614,7 +625,7 @@ def main():
     if "--ramas" in sys.argv:
         choques(sys.argv[sys.argv.index("--ramas") + 1:])
         return
-    for prueba in (textos, cifras, cuentas, comandos, menus, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
+    for prueba in (textos, cifras, cuentas, comandos, menus, dibujo, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
         prueba()
     if "--todo" in sys.argv:
         demas()
