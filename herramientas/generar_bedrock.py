@@ -15,6 +15,7 @@
 Sale todo de los modelos de Java y de calvoscraft/*.json, así que hay que ejecutarlo después de generar_ivy.py, de generar_vecinos.py
 y de cambiar un rótulo de la ciudad. Los números que usa el servidor van a calvoscraft/bedrock.json.
 """
+import itertools
 import json
 import math
 import re
@@ -175,10 +176,28 @@ def esculpida(cubos, cristal=False):
 OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) for a, b in (q, q[::-1])}
 
 
+#: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
+def talla(modelo):
+    return "_juego" if modelo.startswith("juego/") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
+
+
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
     huesos = [{**h, "cubes": [separar(c) for c in h["cubes"]]} if "cubes" in h else h for h in huesos]
     return {"description": {"identifier": f"geometry.calvoscraft.{nombre}", "texture_width": ancho, "texture_height": alto,
                             "visible_bounds_width": ve[0], "visible_bounds_height": ve[1], "visible_bounds_offset": [0, ve[2], 0]}, "bones": huesos}
+
+
+def mismo_hueco(formas):
+    """
+    Lo que mide una figura para saber si se ve. El juego no mira la forma que le toca a cada una, sino siempre la misma de su lista:
+    si no miden todas igual, la grande desaparece al mirar hacia abajo aunque se siga teniendo delante. Por eso las de una misma entidad llevan aquí la medida que las abarca a todas, en cualquier giro.
+    """
+    puntos = [[c["origin"][i] + c["size"][i] * t for i, t in enumerate(q)] for f in formas for h in f["bones"] for c in h.get("cubes", ()) for q in itertools.product((0, 1), repeat=3)]
+    ancho = max(math.hypot(x, z) for x, _, z in puntos) / 8 + 0.5
+    abajo, arriba = min(y for _, y, _ in puntos), max(y for _, y, _ in puntos)
+    for f in formas:
+        f["description"].update(visible_bounds_width=r(ancho), visible_bounds_height=r((arriba - abajo) / 16 + 0.5), visible_bounds_offset=[0, r((arriba + abajo) / 32), 0])
+    return formas
 
 
 def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, **resto):
@@ -207,6 +226,15 @@ def fotogramas(entidad, clave, tira, alto, tics):
     lista = f"Array.{clave}"
     return {f"{clave}_{i}": f"textures/entity/{entidad}/{clave}_{i}" for i in range(n)}, {
         "arrays": {"textures": {lista: [f"Texture.{clave}_{i}" for i in range(n)]}}, "textures": [f"{lista}[math.mod(math.floor(q.life_time * {20 / tics:g}), {n})]"]}
+
+
+#: En la Sala de la Suerte. Con más, el blanco deslumbra.
+SALA = 40
+
+
+def luce(f, cuanto=110):
+    """Para que ese dibujo tenga luz propia también con los gráficos avanzados."""
+    guardar(f.with_name(f.stem + ".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {"color": f.stem, "metalness_emissive_roughness": [0, cuanto, 255]}})
 
 
 def solo(*capas):
@@ -390,7 +418,10 @@ def personas():
             for i in range(3):
                 cartel.append({"name": f"senal_{i + 1}", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base + h * m + 0.8, 0, 8.4, 8.4, i * 64, 0, 64, 64)]})
         rotulos.append(geometria(f"persona.cartel_{quien}", *lado, cartel, (3, 5, 2)))
-    guardar(BEDROCK / "models/entity/persona.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas + gorros + rotulos})
+    todas = formas + gorros + rotulos
+    for q in todas:  # De los pies a la punta del gorro, con los brazos extendidos.
+        q["description"].update(visible_bounds_width=3, visible_bounds_height=5, visible_bounds_offset=[0, 2, 0])
+    guardar(BEDROCK / "models/entity/persona.geo.json", {"format_version": "1.12.0", "minecraft:geometry": todas})
 
     ids = [q[0] for q in gente]
     lista = lambda clase, prefijo: [f"{clase}.{prefijo}{q}" for q in ids]
@@ -512,7 +543,7 @@ def rotulos():
     for t, e, vueltas in globos():
         im, ancho, alto = globo(t)
         uno(f"globo|{re.sub('&.', '', t)}|{e:g}", im, ancho * 0.4 * e, alto * 0.4 * e, vueltas)
-    guardar(BEDROCK / "models/entity/rotulo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    guardar(BEDROCK / "models/entity/rotulo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     cual = P("cual")
     vueltas = " || ".join(f"{cual} == {q}" for q in gira)
     entidad("rotulo", [f for f, _ in lista], ["nada", *dibujos], {"todo": {
@@ -548,7 +579,7 @@ def piezas():
         # En Java va de -0,55 a -0,45 en z; en Bedrock la z se cuenta al revés.
         formas.append(geometria(f"pieza.{nombre}", 64, 64, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [r(-lado / 2), r(-lado / 2), 7.2], "size": [r(lado), r(lado), 1.6], "uv": cara}]}], (9, 9, 0)))
         nombres.append(nombre)
-    guardar(BEDROCK / "models/entity/pieza.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    guardar(BEDROCK / "models/entity/pieza.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     cual = P("cual")
     entidad("pieza", nombres, nombres, {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f in nombres]}, "textures": {"Array.dibujos": [f"Texture.{f}" for f in nombres]}, "materials": {"Array.telas": ["Material.default"] * 3 + ["Material.vidrio"] * 2}},
@@ -784,7 +815,7 @@ def ruleta():
     texturas["capsulas"] = "textures/entity/ruleta/capsulas"
     # Con los gráficos avanzados de Bedrock no vale ignore_lighting: el brillo se dice aquí.
     for f in carpeta.glob("*.png"):
-        guardar(f.with_name(f.stem + ".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {"color": f.stem, "metalness_emissive_roughness": [0, 110, 255]}})
+        luce(f)
 
     unidad = 2.4  # píxeles de Bedrock por punto de letra
 
@@ -958,20 +989,34 @@ def obras():
         guardar(BEDROCK / f"textures/calvoscraft/base_{n}.png", Image.open(RES / f"textures/item/base/icono_{n}.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
         iconos[f"calvoscraft:base/icono_{n}"] = f"calvoscraft/base_{n}"
     guardar(DATOS / "iconos_obras.json", iconos)
-    guardar(BEDROCK / "models/entity/obra.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
-    # Son cientos de miles de láminas: sin los «.0» el móvil lee una quinta parte menos.
-    f = BEDROCK / "models/entity/obra.geo.json"
-    f.write_text(re.sub(r"(\d)\.0(?=[,\]])", r"\1", f.read_text()))
-    cual = P("cual")
+    # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
+    for n in dibujos.values():
+        if n.startswith("suerte_"):
+            luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
+    cual, tallas = P("cual"), ["", *map(talla, (m for m, _ in modelos))]
+    for t in sorted(set(tallas)):
+        suyas = [q if a == t else lista[0] for q, a in zip(lista, tallas)]
+        usa = {f for _, f, _ in suyas}
+        grupo = json.loads(json.dumps([q for q in formas if q["description"]["identifier"].split(".")[-1] in usa]))
+        for q in grupo:
+            q["description"]["identifier"] = q["description"]["identifier"].replace(".obra.", f".obra{t}.")
+        f = BEDROCK / f"models/entity/obra{t}.geo.json"
+        guardar(f, {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(grupo)})
+        # Son cientos de miles de láminas: sin los «.0» el móvil lee una quinta parte menos.
+        f.write_text(re.sub(r"(\d)\.0(?=[,\]])", r"\1", f.read_text()))
+        una_talla(f"obra{t}", suyas, cual)
+    print(len(lista) - 1, "obras,", pesos, "caras")
+    return {"obras": ["nada", *(m for m, _ in modelos)], "obras_talla": tallas}
+
+
+def una_talla(nombre, lista, cual):
     vidrio = [n.endswith("_cristal") and not n.startswith("entrada") for n, *_ in lista]
-    entidad("obra", list(dict.fromkeys(f for _, f, _ in lista)), list(dict.fromkeys(d for *_, d in lista)), {"todo": {
+    entidad(nombre, list(dict.fromkeys(f for _, f, _ in lista)), {d: f"textures/entity/obra/{d}" for *_, d in lista}, {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}, "materials": {"Array.telas": [f"Material.{'vidrio' if v else 'default'}" for v in vidrio]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
         materiales={"default": "entity_alphatest", "vidrio": "entity_alphablend"},
         animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
         scripts={"initialize": ["v.tapa = 0;"], "pre_animation": [f"v.tapa = math.lerp(v.tapa, {P('abierto')} ? -75 : 0, math.min(1, q.delta_time * 9));"], "animate": ["postura"]})
-    print(len(lista) - 1, "obras,", pesos, "caras")
-    return {"obras": ["nada", *(m for m, _ in modelos)]}
 
 
 def postes():
@@ -1022,6 +1067,7 @@ def suerte():
             h["cubes"] = esculpida(h["cubes"]) if not h["name"].startswith("k") else h["cubes"]
         guardar(BEDROCK / f"models/entity/{nombre}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"{nombre}.todo", atlas.ancho, atlas.alto, huesos, ve)]})
         guardar(BEDROCK / f"textures/entity/{nombre}/todo.png", atlas.imagen())
+        luce(BEDROCK / f"textures/entity/{nombre}/todo.png", SALA)
         entidad(nombre, ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": ["Texture.todo"], **brillo(1, 1)}},
                 animaciones={"gira": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, **gira}}},
                 scripts={"initialize": ["v.listo = 0;"], "pre_animation": antes, "animate": ["gira"]})
@@ -1051,6 +1097,7 @@ def suerte():
             huesos.append({"name": "figura", "parent": "todo", "pivot": list(lugar), "cubes": esculpida(sum(cubos(f"suerte/remate_{tema}", atlas, escala, lugar).values(), []))})
         formas.append(geometria(f"tragaperras.{tema}", atlas.ancho, atlas.alto, huesos, (5, 5, 1)))
         guardar(BEDROCK / f"textures/entity/tragaperras/{tema}.png", atlas.imagen())
+        luce(BEDROCK / f"textures/entity/tragaperras/{tema}.png", SALA)
     guardar(BEDROCK / "models/entity/tragaperras.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
     dura = numeros("DURA")
     es = lambda *valores: "(" + "".join(f"{P('tema')} == {n} ? ({v}) : (" for n, v in valores) + "0" + ")" * len(valores) + ")"
@@ -1092,6 +1139,7 @@ def suerte():
         im = Image.new("RGBA", (94, 150))
         ImageDraw.Draw(im).text((47, 76), str(i), fill=(255, 224, 116, 255), font=fuente(138), anchor="mm", stroke_width=8, stroke_fill=(96, 44, 8, 255))
         guardar(BEDROCK / f"textures/entity/bote/c{i}.png", im.resize((64, 128), Image.Resampling.LANCZOS))
+        luce(BEDROCK / f"textures/entity/bote/c{i}.png", SALA)
         dibujos[f"c{i}"] = f"textures/entity/bote/c{i}"
     formas, pintores = [], {}
     n = P("monedas")
@@ -1103,7 +1151,7 @@ def suerte():
         pintores[f"c{i}"] = {"arrays": {"textures": {"Array.cifras": [f"Texture.c{k}" for k in range(10)]}, "geometries": {"Array.formas": [f"Geometry.f{i}{max(i, c)}" for c in range(5)]}},
                              "geometry": f"Array.formas[{cuantas}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.cifras[math.mod(math.floor({n} / {10 ** i}), 10)]"],
                              "part_visibility": [{"*": f"{cuantas} >= {i}"}], **brillo(1, 1)}
-    guardar(BEDROCK / "models/entity/bote.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    guardar(BEDROCK / "models/entity/bote.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     entidad("bote", [q["description"]["identifier"].split(".")[-1] for q in formas], dibujos, pintores, animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["postura"]})
 
 

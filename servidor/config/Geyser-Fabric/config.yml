@@ -27,6 +27,8 @@ gameplay:
   server-name: CalvosCraft
   # Cabezas con dibujo que se ven a la vez; pocas, para que vaya bien en móviles.
   max-visible-custom-skulls: 32
+  # Lo que rellena las filas que no existen en un cofre pequeño, como el baúl de 9 huecos. De serie es una señal roja de prohibido.
+  unusable-space-block: minecraft:gray_stained_glass_pane
 
 default-locale: es_es
 saved-user-logins: []
