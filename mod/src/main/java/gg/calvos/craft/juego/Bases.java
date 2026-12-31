@@ -441,6 +441,9 @@ public final class Bases {
 		guardar();
 		ObjetoBase.repasar(j);
 		j.sendSystemMessage(Texto.aviso((atril ? "&aYa tienes tu Centinela en el inventario. " : "&aYa tienes tu torreta en el inventario. ") + "&fVe " + (atril ? "al sitio de tu base" : "a tu base protegida") + ", sosten" + cual.lo() + " en la mano y " + (Bedrock.es(j) ? "toca el suelo" : "haz clic derecho en el suelo") + " para colocar" + cual.lo()));
+		if (atril) {
+			j.sendSystemMessage(Texto.aviso("&fTu base dejará de estar protegida si pasas " + ABANDONO / (24 * 60 * 60 * 1000) + " días sin entrar."));
+		}
 		if (precio > 0) {
 			return Compras.hecha(j, precio);
 		}
