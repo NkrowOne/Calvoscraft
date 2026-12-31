@@ -68,7 +68,7 @@ public final class Pirateo {
 	private static final int[] PASOS = {4, 3, 2};
 	private static final int CARRIL = 9;
 	/** Los reflejos: cuántas veces hay que acertar, y lo que hay para la primera y para la última. */
-	private static final int ACIERTOS = 8, AL_PRINCIPIO = 60, AL_FINAL = 36;
+	private static final int ACIERTOS = 8, AL_PRINCIPIO = 80, AL_FINAL = 40;
 	/** Sin el dibujo, cada botón abre otra ventana y se tarda más. */
 	private static final int SIN_DIBUJO = 10 * 20;
 	private static final long DIA = 24L * 60 * 60 * 1000, TREGUA = 7 * DIA;
