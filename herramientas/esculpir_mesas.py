@@ -202,6 +202,7 @@ def plato():
     m = Image.new("L", (n, n))
     ImageDraw.Draw(m).ellipse((0, 0, n - 1, n - 1), fill=255)
     w.putalpha(m)
+    w = w.resize((640, 640), Image.Resampling.LANCZOS)  # las imágenes de todas las esculturas comparten la memoria de la gráfica
     elementos.append(encima(1, -5.8, -5.8, 5.8, 5.8, "w", eje))
     guardar("suerte/plato", elementos, {"t": im, "w": w})
     # La bola va a su distancia del centro: al girar la pieza, da vueltas sin cortar por dentro.

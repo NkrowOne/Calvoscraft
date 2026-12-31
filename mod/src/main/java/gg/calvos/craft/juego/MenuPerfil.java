@@ -275,7 +275,7 @@ final class MenuPerfil extends Botonera {
 			String v = Semana.plan().vecino();
 			return this.lineas(
 				MenuMisiones.cabecera(this.jugador, 45, frase, 104, MenuMisiones.color(v)).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
-					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Semana de " + Misiones.historia(v).corto, CLARO))
+					.append(MenuMisiones.nombre(this.jugador, "Semana de " + Misiones.historia(v).corto))
 			);
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "progresos", this.nombre(), !frase.isEmpty() ? frase : this.pagina != null ? "Primero, los que te faltan." : "Elige una página.");
