@@ -27,7 +27,7 @@ SUELO = 125.5
 CABE = (80, 80)
 #: Desde cuánto por encima se mira, en grados.
 CABECEO = 14
-TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "armeria")}
+TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "arsenal")}
 VACIOS = {"pompa"}
 #: Los platos sin escultura: el dibujo del juego, con cuerpo y vaivén, para que siempre se vea de cara. La clave es la de Armeria.java.
 PLATOS = {
@@ -74,12 +74,6 @@ def transformacion(m):
     return [round(float(v), 4) for v in m.flatten()]
 
 
-#: La cabeza de creeper del propio Minecraft, a 1,45 veces su tamaño y saliendo de nuestro escudo. La pone el juego de cada uno: aquí no hay copia.
-CABEZA = mueve(8, 8.2, 4.8) @ gira("y", 180) @ crece(1.45) @ mueve(0, -4, 0) @ np.diag((1, -1, -1, 1.0))
-def cabeza(base, m):
-    return {"type": "minecraft:special", "base": base, "model": {"type": "minecraft:head", "kind": "creeper"}, "transformation": transformacion(m)}
-
-
 def vista(nombre, partes, desde, medida=None, vaiven=None):
     """@param partes el modelo, su sitio y si va teñido  @param desde los grados con los que empieza la vuelta"""
     p = np.concatenate([(m @ puntos(q).T).T for q, m, _ in partes])[:, :3]
@@ -110,8 +104,6 @@ def vista(nombre, partes, desde, medida=None, vaiven=None):
             # El juego gira desde el centro de la casilla.
             l.append({"type": "minecraft:model", "model": f"calvoscraft:item/{usados[n]}", "transformation": transformacion(t)}
                      | ({"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": [0.41, 0.46, 0.26]}]} if tinte else {}))
-        if nombre == "creeper":
-            l.append(cabeza(f"calvoscraft:item/{usados[0]}", r @ CABEZA))
         return l[0] if len(l) == 1 else {"type": "minecraft:composite", "models": l}
 
     entradas = [{"threshold": k, "model": postura(k)} for k in range(PASOS)]

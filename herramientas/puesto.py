@@ -13,9 +13,9 @@ from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, E, ESPACIOS, LINE
 from generar_menu_misiones import Hoja
 
 #: Quién atiende cada puesto.
-QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura", "bazar": "gus", "comida": "vito"}
+QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura", "bazar": "gus", "comida": "vito", "arsenal": "fausto"}
 #: El color de cada puesto: tono, en grados, y cuánto. Lo que sale en azul en el dibujo toma ese; None lo deja en azul marino.
-COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8), "bazar": (322, 0.85), "comida": (22, 0.95)}
+COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8), "bazar": (322, 0.85), "comida": (22, 0.95), "arsenal": (196, 0.95)}
 #: Lo más alto del dibujo. El panel sube más que los otros menús para que quepa el toldo con quien atiende.
 ARRIBA = -24
 #: Dónde caen los tres estantes.

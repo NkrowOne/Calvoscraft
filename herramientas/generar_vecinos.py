@@ -199,6 +199,15 @@ def trajes():
     t.pinta("cuerpo", lambda c, x, y: (34, 104, 90) if c == "frente" and y < 7 and abs(2 * x - 7) in (6 - y, 7 - y) else ORO if c == "frente" and (x, y) in ((3, 7), (3, 9)) else (230, 184, 76) if c == "frente" and (x, y) == (6, 3) else None, True)
     t.pinta("brazo_d brazo_i", lambda c, x, y: BLANCO if c not in ("arriba", "abajo") and y == 9 else None, True).guardar()
 
+    # Inventor de armas: mandil de cuero con quemaduras, guantes gruesos y hollín en la cara.
+    t = Traje("fausto", (238, 192, 160)).ropa((214, 158, 62), 8, (62, 66, 92), (44, 34, 30)).cara((70, 160, 150), (226, 226, 230), "sonrisa", (240, 130, 104)).delantal((92, 62, 46), (66, 44, 34)).barba((226, 226, 230), "perilla")
+    t.pinta("brazo_d brazo_i", lambda c, x, y: (58, 48, 52) if c == "abajo" or c != "arriba" and y >= 8 else (222, 120, 48) if c != "arriba" and y == 7 else None, True)
+    quemado = {(2, 5), (3, 5), (2, 6), (5, 8), (5, 9), (6, 9)}
+    t.pinta("cuerpo", lambda c, x, y: (34, 26, 26) if c == "frente" and (x, y) in quemado else (240, 140, 50) if c == "frente" and (x, y) in ((4, 6), (4, 9)) else METAL if c == "frente" and (x, y) in ((5, 3), (6, 3)) else (90, 226, 220) if c == "frente" and (x, y) == (6, 2) else None, True)
+    for x, y in ((0, 5), (1, 5), (1, 6), (6, 6), (7, 3)):
+        t.punto(8 + x, 8 + y, mezcla(t.piel, NEGRO, 0.45))
+    t.guardar()
+
 
 # --- Lo que llevan en la cabeza (la cabeza va de -6,4 a 6,4 en los tres ejes y mira a z negativa) -------
 
@@ -327,6 +336,19 @@ def cabezas():
     m.caja(-3.4, 8.8, -0.6, 3.4, 13.8, 5.6, mo).caja(-4.1, 9.8, 0.2, 4.1, 12.8, 4.8, mo).caja(-2.6, 9.6, -1.3, 2.6, 13, 6.3, mo).caja(-3.6, 8.7, -0.8, 3.6, 9.6, 5.8, (230, 184, 76))
     m.caja(-7, 11, 2, 5.6, 11.9, 2.9, (246, 190, 70), (0, 0, 18), (0, 11.4, 2.4)).caja(5.6, 11, 2, 6.8, 11.9, 2.9, (240, 120, 130), (0, 0, 18), (0, 11.4, 2.4)).caja(-8.4, 11.1, 2.1, -7, 11.8, 2.8, (240, 214, 176), (0, 0, 18), (0, 11.4, 2.4))
     m.par(6.8, -3.6, -1.6, 7.3, -3, 1, ORO).par(6.8, -5.8, -1.6, 7.3, -5.2, 1, ORO).par(6.8, -5.4, -2, 7.3, -3.4, -1.4, ORO).par(6.8, -5.4, 0.8, 7.3, -3.4, 1.4, ORO)
+
+    m = nuevo("fausto")  # pelo blanco de punta, chamuscado por un lado, y gafas de soldador en la frente
+    pb = lambda p: por((232, 232, 238), 0.8 + 0.3 * azar(p.i // 2, p.j, p.cara))
+    ch = lambda p: por((66, 56, 58), 0.7 + 0.5 * azar(p.i // 2, p.j, p.cara))
+    m.caja(-6.9, -2.2, 1.8, 6.9, 7.4, 7.4, pb).caja(-6.6, 6.2, -5.2, 6.6, 8.4, 6.8, pb).par(6.2, -1.2, -1.8, 7.5, 6.8, 2.4, pb)
+    for x, z, alto, gx, gz in ((-4.6, -3, 5.4, -14, 24), (0, -3.4, 6.8, -16, 0), (4.6, -3, 5.6, -14, -26), (-5, 1.6, 6.4, 0, 34), (-0.4, 1.4, 8, 0, 6), (-3.4, 5, 6, 26, 20), (1.6, 5.2, 6.6, 28, -8)):
+        m.caja(x - 1.7, 7, z - 1.7, x + 1.7, 7 + alto * 0.62, z + 1.7, pb, (gx, 0, gz), (x, 7, z)).caja(x - 0.9, 7 + alto * 0.55, z - 0.9, x + 0.9, 7 + alto, z + 0.9, pb, (gx, 0, gz), (x, 7, z))
+    m.caja(3.3, 7, 0, 6.7, 10.4, 3.4, ch, (0, 0, -34), (5, 7, 1.6)).caja(4.2, 10, 0.8, 5.8, 13, 2.4, ch, (0, 0, -34), (5, 7, 1.6)).caja(4.4, 12.8, 1, 5.6, 13.9, 2.2, (255, 140, 50), (0, 0, -34), (5, 7, 1.6), luz=12)
+    m.par(6.8, 1.4, 2, 9.6, 4.6, 5.4, pb, (0, 0, -24)).par(6.8, -1.8, 2.4, 8.8, 1, 5.2, pb, (0, 0, 10))
+    m.caja(-7.2, 3.8, -7.1, 7.2, 5.6, 7.1, liso((74, 48, 38)))
+    for s in (1, -1):
+        m.caja(s * 3.3 - 2.7, 2.5, -8.6, s * 3.3 + 2.7, 7.3, -6.9, liso((176, 116, 56))).caja(s * 3.3 - 1.9, 3.3, -9.2, s * 3.3 + 1.9, 6.5, -8.5, (96, 226, 220), luz=8).caja(s * 3.3 - 1.5, 5.3, -9.4, s * 3.3 - 0.5, 6.1, -9.1, (240, 255, 255), luz=12)
+    m.caja(-0.7, 4.2, -8.2, 0.7, 5.4, -7, METAL)
     return l
 
 

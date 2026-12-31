@@ -9,7 +9,7 @@ COMERCIOS = {
     "CAFÉ BRILLO": dict(id="cafe", fachada=("toldo", "brown", "white", "spruce_planks"), carteles=(
         ("pizarra", "Café Brillo", "Solo · Cortado\nCon leche · Con hielo"), ("pizarra", "Hoy invita Ivy", "(mentira)"))),
     "ARMERÍA": dict(id="armeria", fachada=("alero", "dark_oak", "deepslate_tiles"), carteles=(
-        ("tabla", "Se afila casi\nde todo", ""), ("tabla", "Armas, escudos\ny kits", ""))),
+        ("tabla", "Armas especiales\ny aspectos", ""), ("tabla", "Armas, escudos\ny kits", ""))),
     "CINE CALVO": dict(id="cine", fachada=("marquesina", "smooth_quartz", "red_concrete"), carteles=(
         ("cartelera", "Hoy", "El planeta\nde los calvos"), ("lamina", "Palomitas", "Pequeñas, grandes\ny para hibernar"))),
     "HOTEL IVY": dict(id="hotel", fachada=("marquesina", "smooth_quartz", "blue_terracotta"), carteles=(
