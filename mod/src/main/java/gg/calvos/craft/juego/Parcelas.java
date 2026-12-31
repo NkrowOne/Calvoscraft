@@ -679,6 +679,11 @@ public final class Parcelas {
 		return (int) datos.cuentas.values().stream().filter(c -> c.dia > Economia.hoy() - 7).count();
 	}
 
+	/** Las monedas de quienes han recogido el regalo diario desde ese día, de menos a más. */
+	static int[] saldos(long desde) {
+		return datos.cuentas.values().stream().filter(c -> c.dia >= desde).mapToInt(c -> c.monedas).sorted().toArray();
+	}
+
 	private static int aportado(Cuenta c, Monumento m) {
 		return m == Monumento.CALVA ? c.aportado : c.aportes.getOrDefault(m.clave, 0);
 	}

@@ -99,6 +99,13 @@
      ]
     },
     {
+     "icono": "firefly_bush",
+     "titulo": "Ambientes de parcela",
+     "cambios": [
+      "Ahora cuestan menos: desde &e¤800&f. Elige el de tu parcela con &e/parcela ambiente&f."
+     ]
+    },
+    {
      "icono": "name_tag",
      "titulo": "Nombres de los jugadores",
      "cambios": [
