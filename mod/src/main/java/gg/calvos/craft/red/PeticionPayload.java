@@ -29,6 +29,10 @@ public record PeticionPayload(
 		return new PeticionPayload(this.id, this.figura, this.cara, this.apartado, this.titulo, this.detalle, this.aceptar, this.rechazar, quedan, this.total);
 	}
 
+	public PeticionPayload titulada(String apartado) {
+		return new PeticionPayload(this.id, this.figura, this.cara, apartado, this.titulo, this.detalle, this.aceptar, this.rechazar, this.quedan, this.total);
+	}
+
 	public PeticionPayload con(String detalle, String aceptar, int quedan) {
 		return new PeticionPayload(this.id, this.figura, this.cara, this.apartado, this.titulo, detalle, aceptar, this.rechazar, quedan, this.total);
 	}

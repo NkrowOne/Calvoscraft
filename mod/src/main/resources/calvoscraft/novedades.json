@@ -19,6 +19,9 @@
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
      "El concurso tiene su propia fila en &e/perfil &fy un menú más claro, que te dice qué toca hacer en cada momento."
     ]},
+    {"icono": "tnt", "titulo": "Juegos del Calvo", "solo": "java", "cambios": [
+     "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente."
+    ]},
     {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",

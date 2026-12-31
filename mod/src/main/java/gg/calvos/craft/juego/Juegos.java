@@ -83,6 +83,8 @@ public final class Juegos {
 	private static final int SEGUIDO = 20 * 20;
 	/** La tarjeta de la convocatoria. */
 	static final String INVITACION = "juegos";
+	/** La tarjeta de quien ya se ha apuntado: sigue a la vista hasta que empieza, con los que se van sumando. */
+	static final String APUNTADO = "apuntado";
 	private static final int CUENTA = 5 * 20;
 	private static final int FINAL = 7 * 20;
 	/** Entre dos convocatorias automáticas; si nadie se apunta, se van separando. */
@@ -241,6 +243,42 @@ public final class Juegos {
 		convoca = null;
 	}
 
+	/** Lo que encabeza las tarjetas de la convocatoria: de qué es y cuántos van. */
+	private static String cabecera() {
+		int n = APUNTADOS.size();
+		return (asalto ? "Asalto del fin de semana" : torneo ? "Torneo de los viernes" : "Juegos del Calvo") + (n == 0 ? "" : n == 1 ? " · 1 apuntado" : " · " + n + " apuntados");
+	}
+
+	/** Los nombres de los apuntados, para leerlos de corrido. */
+	private static String lista() {
+		List<String> l = APUNTADOS.stream().map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).map(j -> j.getGameProfile().name()).toList();
+		if (l.size() < 2) {
+			return "Aún no se ha apuntado nadie más.";
+		}
+		List<String> ven = l.size() > 6 ? l.subList(0, 5) : l.subList(0, l.size() - 1);
+		return "Sois " + l.size() + ": " + String.join(", ", ven) + (l.size() > 6 ? " y " + (l.size() - 5) + " más." : " y " + l.getLast() + ".");
+	}
+
+	/** Cambia quién está apuntado: lo ven al momento los que esperan y los que aún no han contestado. */
+	private static void alDia() {
+		for (UUID id : APUNTADOS) {
+			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+			if (j != null) {
+				ficha(j);
+			}
+		}
+		Peticiones.titular(INVITACION, cabecera());
+	}
+
+	/** A quien ya está apuntado y lleva el modpack, su tarjeta al día. A los demás, cuántos van. @return si la tiene */
+	private static boolean ficha(ServerPlayer j) {
+		if (!Peticiones.conTarjetas(j)) {
+			return false;
+		}
+		int quedan = Math.max(1, espera - t);
+		return Peticiones.mostrar(j, new PeticionPayload(APUNTADO, "juego_" + partida.tipo.clave(), null, cabecera(), partida.tipo.nombre, "Estás en la lista. " + lista(), "Ver los juegos", "Salir de la lista", quedan, ESPERA), "/juegos", "/juegos salir");
+	}
+
 	private static void convocar(Tipo cual, ServerPlayer quien) {
 		ServerLevel nivel = CalvosCraft.servidor().getLevel(MUNDO);
 		if (nivel == null) {
@@ -273,7 +311,7 @@ public final class Juegos {
 				sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F);
 			}
 			boolean fuera = !Viajes.estaEnCasa(j);
-			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, asalto ? "Asalto del fin de semana" : torneo ? "Torneo de los viernes" : "Juegos del Calvo", cual.nombre, fuera ? cual.breve + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas, fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
+			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, cabecera(), cual.nombre, fuera ? cual.breve + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas, fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
 				continue;
 			}
 			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " : torneo ? "&f&lTorneo &fen 1 minuto. Primer juego: " + cual.nombre + ". " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. ");
@@ -359,11 +397,12 @@ public final class Juegos {
 			if (APUNTADOS.add(j.getUUID())) {
 				for (UUID id : APUNTADOS) {
 					ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
-					if (otro != null && otro != j) {
+					if (otro != null && otro != j && !Peticiones.conTarjetas(otro)) {
 						encima(otro, "&e" + j.getGameProfile().name() + " &fse apunta. Ya sois &e" + APUNTADOS.size());
 					}
 				}
 			}
+			alDia();
 			sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1);
 			nota(j);
 		} else {
@@ -383,6 +422,8 @@ public final class Juegos {
 			}
 			sacar(j, true);
 		} else if (APUNTADOS.remove(j.getUUID())) {
+			Peticiones.quitar(j, APUNTADO);
+			alDia();
 			encima(j, torneo ? "&fHas dejado el torneo" : "&fYa no estás en la lista");
 		} else if (seguia) {
 			encima(j, "&fHas dejado el torneo");
@@ -774,8 +815,15 @@ public final class Juegos {
 			Peticiones.acortar(INVITACION, CORTA);
 			faltan = CORTA;
 		}
+		Peticiones.titular(INVITACION, cabecera());
 		for (UUID id : APUNTADOS) {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
+			if (ficha(j)) {
+				if (faltan > 0 && faltan <= 60) {
+					sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.6F, 1.2F);
+				}
+				continue; // Ya lo lee en su tarjeta.
+			}
 			encima(j, "&6" + (torneo ? Torneo.cual() + " &7· &f" : "") + partida.tipo.nombre + " &7· " + (torneo ? "" : "&fEmpieza en ") + "&e" + Math.max(0, faltan / 20) + " s &7· &f" + (APUNTADOS.size() == 1 ? "Nadie más por ahora" : APUNTADOS.size() + " apuntados"));
 			if (faltan > 0 && faltan <= 60) {
 				sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.6F, 1.2F);
@@ -819,7 +867,10 @@ public final class Juegos {
 
 	private static void pasar(Fase a) {
 		if (fase == Fase.ESPERA) {
-			conectados().forEach(j -> Peticiones.quitar(j, INVITACION));
+			conectados().forEach(j -> {
+				Peticiones.quitar(j, INVITACION);
+				Peticiones.quitar(j, APUNTADO);
+			});
 		}
 		fase = a;
 		t = 0;

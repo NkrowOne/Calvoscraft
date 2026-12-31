@@ -100,6 +100,28 @@ public final class Peticiones {
 		}
 	}
 
+	/** Si ve las tarjetas: lleva el modpack. */
+	static boolean conTarjetas(ServerPlayer j) {
+		return ServerPlayNetworking.canSend(j, PeticionPayload.TYPE);
+	}
+
+	/** Cambia lo que dice la cabecera a quien la tenga pendiente; el tiempo sigue. */
+	static void titular(String id, String apartado) {
+		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
+			Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
+			if (suyas != null) {
+				suyas.computeIfPresent(id, (k, p) -> {
+					if (p.que.apartado().equals(apartado)) {
+						return p;
+					}
+					PeticionPayload que = p.que.titulada(apartado);
+					mandar(j, que.con(p.quedan()));
+					return new Peticion(que, p.acepta, p.rechaza, p.hasta, p.viaje);
+				});
+			}
+		}
+	}
+
 	/** Le queda menos tiempo que al empezar. */
 	static void acortar(String id, int tics) {
 		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
@@ -136,7 +158,7 @@ public final class Peticiones {
 			desdeFuera(j, suyas, p);
 			return;
 		}
-		suyas.remove(id);
+		suyas.remove(id); // La de quien ya está apuntado vuelve sola mientras siga en la lista.
 		if (!acepta && id.equals(Juegos.INVITACION)) {
 			Juegos.callar(j);
 		} else if (!acepta && id.equals(Concurso.TARJETA)) {
@@ -196,7 +218,7 @@ public final class Peticiones {
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID()), vistas = VISTAS.computeIfAbsent(j.getUUID(), k -> new HashMap<>());
 		vistas.values().retainAll(suyas.values());
 		for (Peticion p : suyas.values()) {
-			if (p.que.id().equals(Juegos.INVITACION) || p.que.id().equals(Concurso.TARJETA) || vistas.put(p.que.id(), p) == p) { // Las que son para todos no abren nada: basta con la línea del chat.
+			if (p.que.id().equals(Juegos.INVITACION) || p.que.id().equals(Juegos.APUNTADO) || p.que.id().equals(Concurso.TARJETA) || vistas.put(p.que.id(), p) == p) { // Las que son para todos no abren nada: basta con la línea del chat.
 				continue;
 			}
 			String id = p.que.id();
