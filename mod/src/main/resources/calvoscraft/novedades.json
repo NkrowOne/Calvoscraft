@@ -33,6 +33,10 @@
      {"texto": "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente.", "solo": "java"},
      "Si te eliminan o miras una partida, vuelas sobre el escenario y no te pierdes nada."
     ]},
+    {"icono": "writable_book", "titulo": "Chat", "solo": "java", "cambios": [
+     "Los administradores llevan un escudo rojo delante de su nombre, en el chat y en la lista de jugadores.",
+     "Al escribir, tu cara aparece junto al texto."
+    ]},
     {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
