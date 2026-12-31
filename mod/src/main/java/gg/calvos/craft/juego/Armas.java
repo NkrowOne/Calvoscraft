@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Premios.Rareza;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,6 +36,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,8 +45,10 @@ import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -104,14 +109,20 @@ public final class Armas {
 	static final List<Arma> TODAS = List.of(
 		new Arma("medianoche", "Medianoche", Rareza.CALVA, Tipo.ESPADA, "De noche, cada cuarto golpe lanza una media luna que atraviesa a las criaturas.", null),
 		new Arma("brasa", "Brasa", Rareza.CALVA, Tipo.ESPADA, "Al encadenar tres golpes, la hoja se enciende y prende fuego a la criatura.", null),
+		new Arma("escarcha", "Escarcha", Rareza.CALVA, Tipo.ESPADA, "Al tercer golpe seguido, congela a la criatura durante un segundo.", null),
+		new Arma("calambre", "Calambre", Rareza.CALVA, Tipo.ESPADA, "El rayo salta de la criatura que golpeas a otras dos cercanas.", null),
 		new Arma("verbena", "La Verbena", Rareza.MELENA, Tipo.HACHA, "La criatura que vences estalla en fuegos artificiales y daña a las de alrededor.", null),
 		new Arma("espeton", "El Espetón", Rareza.MELENA, Tipo.TRIDENTE, "La carne y el pescado que consigues con él salen ya cocinados.", null),
 		new Arma("enredadera", "Enredadera", Rareza.MELENA, Tipo.ARCO, "Las flechas sujetan a la criatura con raíces durante un segundo.", null),
 		new Arma("campanazo", "Campanazo", Rareza.MELENA, Tipo.MAZA, "Suena como una campana y aturde un segundo a las criaturas cercanas.", null),
 		new Arma("guadana", "Siega", Rareza.MELENA, Tipo.AZADA, "Cosecha de una vez los cultivos maduros de alrededor y los vuelve a plantar.", null),
 		new Arma("ballesta", "Ballesta de Feria", Rareza.MELENA, Tipo.BALLESTA, "El proyectil estalla en confeti y empuja a las criaturas cercanas.", null),
+		new Arma("motosierra", "La Escandalosa", Rareza.MELENA, Tipo.ESPADA, "Hace más daño con cada golpe seguido a la misma criatura.", null),
+		new Arma("costillar", "Costillar", Rareza.MELENA, Tipo.ARCO, "La flecha atraviesa a la primera criatura y alcanza a la que está detrás.", null),
+		new Arma("ancla", "Ancla del Naufragio", Rareza.MELENA, Tipo.MAZA, "Con cada golpe atrae hacia ti a las criaturas cercanas.", null),
 		new Arma("sarten", "Sartén de la Abuela", Rareza.MECHON, Tipo.ESPADA, "Resuena con cada golpe y aturde a la criatura durante un instante.", null),
 		new Arma("jamon", "Pata de Jamón", Rareza.MECHON, Tipo.ESPADA, "Cada criatura hostil que vences te quita algo de hambre.", null),
+		new Arma("llave", "Llave del Quince", Rareza.MECHON, Tipo.ESPADA, "Recupera algo de durabilidad con cada criatura hostil que vences.", null),
 		new Arma("rey", "Mecha Corta", Rareza.CALVA, Tipo.ESPADA, "Suelta chispas y empuja con más fuerza a las criaturas.", "Vence " + REYES + " veces al Rey Creeper."),
 		new Arma("colmillo", "Colmillo de la Tejedora", Rareza.CALVA, Tipo.ESPADA, "Envenena durante cuatro segundos a las criaturas que no son inmunes al veneno.", "Vence a la Tejedora en " + TEJEDORAS + " noches de caza.")
 	);
@@ -126,11 +137,18 @@ public final class Armas {
 	);
 	private static final int[] CONFETI = {0xFF5478, 0xFFD646, 0x5AE2A0, 0x6EC4FF, 0xC48BFF};
 
-	/** Los golpes seguidos de cada uno y cuándo fue el último. */
-	private record Golpes(int van, int cuando) {
+	/** Lo que tarda una espada en recuperar la fuerza, y una maza, en ticks: con golpes a medias, estas habilidades no se repiten. */
+	private static final int ESPADAZO = 12, MAZAZO = 33;
+	/** Lo más que suma La Escandalosa, y la durabilidad que recupera la Llave del Quince. */
+	private static final int MOTOR = 4, APRETON = 5;
+
+	/** Los golpes seguidos de cada uno, a qué criatura (0 si da igual) y cuándo fue el último. */
+	private record Golpes(int van, int a, int cuando) {
 	}
 
 	private static final Map<UUID, Golpes> GOLPES = new HashMap<>();
+	/** Desde cuándo puede volver a actuar la habilidad de cada uno. */
+	private static final Map<UUID, Integer> ESPERA = new HashMap<>();
 	/** El daño de una habilidad no despierta otra. */
 	private static boolean dentro;
 
@@ -140,10 +158,10 @@ public final class Armas {
 	public static void registrar() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victima, fuente, base, dano, bloqueado) -> {
 			if (!bloqueado && dano > 0) {
-				usar(victima, fuente, false);
+				usar(victima, fuente, dano, false);
 			}
 		});
-		ServerLivingEntityEvents.AFTER_DEATH.register((victima, fuente) -> usar(victima, fuente, true));
+		ServerLivingEntityEvents.AFTER_DEATH.register((victima, fuente) -> usar(victima, fuente, 0, true));
 		PlayerBlockBreakEvents.AFTER.register((nivel, j, p, estado, b) -> {
 			if (nivel instanceof ServerLevel n && j instanceof ServerPlayer quien && estado.getBlock() instanceof CropBlock c && c.isMaxAge(estado) && "guadana".equals(activa(quien, quien.getMainHandItem()))) {
 				segar(n, quien, p, estado);
@@ -328,6 +346,7 @@ public final class Armas {
 
 	public static void salir(UUID id) {
 		GOLPES.remove(id);
+		ESPERA.remove(id);
 	}
 
 	// --- Las que se ganan luchando ------------------------------------------------------------------------------
@@ -355,7 +374,7 @@ public final class Armas {
 
 	// --- Las habilidades ----------------------------------------------------------------------------------------
 
-	private static void usar(LivingEntity v, DamageSource f, boolean muere) {
+	private static void usar(LivingEntity v, DamageSource f, float dano, boolean muere) {
 		if (dentro || !(v instanceof Enemy) || !(f.getEntity() instanceof ServerPlayer j) || !(v.level() instanceof ServerLevel nivel)) {
 			// El Espetón cocina también lo de los animales, que no son hostiles.
 			if (!dentro && muere && f.getEntity() instanceof ServerPlayer j && v.level() instanceof ServerLevel nivel && "espeton".equals(activa(j, f.getWeaponItem()))) {
@@ -370,16 +389,16 @@ public final class Armas {
 		dentro = true;
 		try {
 			if (muere) {
-				vencer(a, nivel, j, v);
+				vencer(a, nivel, j, v, f.getWeaponItem());
 			} else {
-				golpear(a, nivel, j, v);
+				golpear(a, nivel, j, v, f, dano);
 			}
 		} finally {
 			dentro = false;
 		}
 	}
 
-	private static void vencer(String a, ServerLevel nivel, ServerPlayer j, LivingEntity v) {
+	private static void vencer(String a, ServerLevel nivel, ServerPlayer j, LivingEntity v, ItemStack arma) {
 		Vec3 p = centro(v);
 		switch (a) {
 			case "verbena" -> {
@@ -393,12 +412,18 @@ public final class Armas {
 				j.getFoodData().eat(1, 0.6F);
 				sonar(nivel, j.position(), SoundEvents.GENERIC_EAT.value(), 0.5F, 1.1F);
 			}
+			case "llave" -> {
+				if (arma.isDamaged()) {
+					arma.setDamageValue(Math.max(0, arma.getDamageValue() - APRETON));
+					sonar(nivel, j.position(), SoundEvents.SMITHING_TABLE_USE, 0.4F, 1.5F);
+				}
+			}
 			default -> {
 			}
 		}
 	}
 
-	private static void golpear(String a, ServerLevel nivel, ServerPlayer j, LivingEntity v) {
+	private static void golpear(String a, ServerLevel nivel, ServerPlayer j, LivingEntity v, DamageSource f, float dano) {
 		Vec3 p = centro(v);
 		switch (a) {
 			case "medianoche" -> {
@@ -412,6 +437,59 @@ public final class Armas {
 				if (n >= 3) {
 					v.igniteForSeconds(4);
 					sonar(nivel, p, SoundEvents.FIRECHARGE_USE, 0.35F, 1.3F);
+				}
+			}
+			case "escarcha" -> {
+				int n = golpes(j, 60);
+				nivel.sendParticles(ParticleTypes.SNOWFLAKE, p.x, p.y, p.z, 6, 0.25, 0.35, 0.25, 0.03);
+				if (n % 3 == 0) {
+					aturdir(v, 20);
+					nivel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState()), p.x, p.y, p.z, 24, 0.3, 0.5, 0.3, 0.05);
+					sonar(nivel, p, SoundEvents.GLASS_BREAK, 0.6F, 1.5F);
+				}
+			}
+			case "calambre" -> {
+				if (lista(j, ESPADAZO)) {
+					Vec3 desde = p;
+					for (LivingEntity x : cerca(nivel, v, 4).stream().filter(v::hasLineOfSight).sorted(Comparator.comparingDouble(v::distanceToSqr)).limit(2).toList()) {
+						Vec3 hasta = centro(x);
+						estela(nivel, desde, hasta, ParticleTypes.ELECTRIC_SPARK);
+						x.hurtServer(nivel, nivel.damageSources().playerAttack(j), 3);
+						desde = hasta;
+					}
+					nivel.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 8, 0.3, 0.4, 0.3, 0.2);
+					sonar(nivel, p, SoundEvents.AMETHYST_BLOCK_HIT, 0.6F, 1.9F);
+				}
+			}
+			case "motosierra" -> {
+				int mas = lista(j, ESPADAZO) ? Math.min(MOTOR, golpes(j, 40, v.getId()) - 1) : 0;
+				nivel.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 4 + mas * 2, 0.2, 0.3, 0.2, 0.02);
+				if (mas > 0) {
+					// Va con el mismo golpe: ni lo frena la pausa entre dos, ni empuja otra vez.
+					Vec3 iba = v.getDeltaMovement();
+					v.setInvulnerableTime(0);
+					v.hurtServer(nivel, nivel.damageSources().playerAttack(j), mas);
+					v.setDeltaMovement(iba);
+					nivel.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 6 * mas, 0.25, 0.3, 0.25, 0.3);
+				}
+				sonar(nivel, p, SoundEvents.GRINDSTONE_USE, 0.35F, 1.2F + mas * 0.18F);
+			}
+			case "costillar" -> {
+				if (f.getDirectEntity() instanceof AbstractArrow flecha) {
+					atravesar(nivel, j, v, flecha.getDeltaMovement(), dano);
+				}
+			}
+			case "ancla" -> {
+				if (lista(j, MAZAZO)) {
+					for (LivingEntity x : cerca(nivel, v, 5)) {
+						if (x.distanceToSqr(j) > 6) {
+							estela(nivel, centro(x), centro(j), ParticleTypes.BUBBLE_POP);
+							// Empujarla desde el otro lado la acerca.
+							empujar(x, x.position().scale(2).subtract(j.position()), 0.9);
+						}
+					}
+					sonar(nivel, p, SoundEvents.CHAIN_PLACE, 1, 0.6F);
+					nivel.sendParticles(ParticleTypes.SPLASH, p.x, p.y, p.z, 24, 0.5, 0.4, 0.5, 0.1);
 				}
 			}
 			case "rey" -> {
@@ -451,9 +529,47 @@ public final class Armas {
 
 	/** Cuántos golpes lleva seguidos, contando este. @param margen ticks que pueden pasar entre dos */
 	private static int golpes(ServerPlayer j, int margen) {
+		return golpes(j, margen, 0);
+	}
+
+	/** @param a la criatura que los recibe: con otra, la cuenta empieza de nuevo */
+	private static int golpes(ServerPlayer j, int margen, int a) {
 		int ahora = CalvosCraft.servidor().getTickCount();
-		Golpes g = GOLPES.merge(j.getUUID(), new Golpes(1, ahora), (a, b) -> ahora - a.cuando > margen ? b : new Golpes(a.van + 1, ahora));
+		Golpes g = GOLPES.merge(j.getUUID(), new Golpes(1, a, ahora), (antes, uno) -> ahora - antes.cuando > margen || antes.a != a ? uno : new Golpes(antes.van + 1, a, ahora));
 		return g.van;
+	}
+
+	/** Si ya ha pasado la espera de su habilidad; en ese caso, empieza otra. */
+	private static boolean lista(ServerPlayer j, int espera) {
+		int ahora = CalvosCraft.servidor().getTickCount();
+		if (ESPERA.getOrDefault(j.getUUID(), 0) > ahora) {
+			return false;
+		}
+		ESPERA.put(j.getUUID(), ahora + espera);
+		return true;
+	}
+
+	/** Puntos de luz de un sitio a otro. */
+	private static void estela(ServerLevel nivel, Vec3 a, Vec3 b, ParticleOptions que) {
+		int n = Math.max(2, (int) (a.distanceTo(b) * 4));
+		for (int i = 0; i <= n; i++) {
+			Vec3 q = a.lerp(b, (double) i / n);
+			nivel.sendParticles(que, q.x, q.y, q.z, 1, 0.04, 0.04, 0.04, 0);
+		}
+	}
+
+	/** La primera criatura hostil que haya detrás, a diez bloques como mucho y sin un muro en medio, recibe el mismo daño. */
+	private static void atravesar(ServerLevel nivel, ServerPlayer j, LivingEntity v, Vec3 rumbo, float dano) {
+		if (rumbo.lengthSqr() < 0.01) {
+			return;
+		}
+		Vec3 desde = centro(v), hasta = desde.add(rumbo.normalize().scale(10));
+		nivel.getEntitiesOfClass(LivingEntity.class, new AABB(desde, hasta).inflate(1), x -> x != v && x instanceof Enemy && x.isAlive() && x.getBoundingBox().inflate(0.3).clip(desde, hasta).isPresent() && v.hasLineOfSight(x))
+			.stream().min(Comparator.comparingDouble(v::distanceToSqr)).ifPresent(x -> {
+				estela(nivel, desde, centro(x), ParticleTypes.CRIT);
+				sonar(nivel, centro(x), SoundEvents.ARROW_HIT, 0.8F, 1.2F);
+				x.hurtServer(nivel, nivel.damageSources().playerAttack(j), dano);
+			});
 	}
 
 	private static Vec3 centro(LivingEntity v) {
@@ -542,7 +658,7 @@ public final class Armas {
 			return;
 		}
 		// La semilla sale de lo que acaba de caer o, si no hay, de lo que lleva encima.
-		ItemStack una = nivel.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(p).inflate(1), e -> e.getItem().is(semilla)).stream().findFirst().map(ItemEntity::getItem).orElse(null);
+		ItemStack una = nivel.getEntitiesOfClass(ItemEntity.class, new AABB(p).inflate(1), e -> e.getItem().is(semilla)).stream().findFirst().map(ItemEntity::getItem).orElse(null);
 		if (una == null) {
 			int hueco = j.getInventory().findSlotMatchingItem(new ItemStack(semilla));
 			una = hueco < 0 ? null : j.getInventory().getItem(hueco);
