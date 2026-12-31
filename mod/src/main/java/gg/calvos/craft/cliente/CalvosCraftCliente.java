@@ -102,6 +102,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			ClientPlayNetworking.registerGlobalReceiver(LuzPropia.TYPE, (nada, contexto) -> {});
 		}
 		sesionLauncher = leerSesion();
+		LlaveAmigos.registrar(sesionLauncher == null ? null : CARPETA_LAUNCHER.resolve("friends-key.json"));
 		KeyMappingHelper.registerKeyMapping(PERFIL);
 		Tarjetas.registrar();
 		Rotulos.registrar();
