@@ -879,7 +879,7 @@ for _, x0, z0, lado, g in RECINTOS:
                 L.pon(x, y, z, "smooth_stone" if (n - y) % 5 else "sea_lantern" if t % 8 == 4 else "light_blue_concrete")
 
 # --- Edificios --------------------------------------------------------------------------------------------
-ACENTOS = {"CINE CALVO": "red", "TALLER": "orange", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple", "ARMERÍA": "red"}
+ACENTOS = {"CINE CALVO": "red", "TALLER": "gray", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple", "ARMERÍA": "red"}
 
 
 def puertas(M, ancho, texto, atras, acento, rotulo=True):

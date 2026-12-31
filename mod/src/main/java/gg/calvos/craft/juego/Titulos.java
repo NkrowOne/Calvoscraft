@@ -21,7 +21,7 @@ final class Titulos {
 		return switch (cual) {
 			case "vecinos", "comida" -> 0xB8602F;
 			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
-			case "busca", "armeria", "taller", "alerta" -> 0xA8383C;
+			case "busca", "armeria", "alerta" -> 0xA8383C;
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
@@ -30,7 +30,7 @@ final class Titulos {
 			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
-			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> 0x2B7380;
+			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> 0x2B7380;
 			default -> MenuMisiones.AZUL;
 		};
 	}
@@ -39,12 +39,12 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "taller", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos" -> "feria";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje" -> "ciudad";
 			case "tumba" -> "noche";
-			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> "taller";
+			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> "taller";
 			case "alerta" -> null;
 			default -> "amanecer";
 		};
