@@ -106,9 +106,9 @@ public final class Novedades {
 		}
 	}
 
-	/** La de la última actualización: cambia con cada una. */
-	static String id() {
-		return todas.getFirst().id;
+	/** La de la última actualización: cambia con cada una. Vacía mientras el servidor arranca. */
+	public static String id() {
+		return todas.isEmpty() ? "" : todas.getFirst().id;
 	}
 
 	/** La última actualización, como está en novedades.json y con su fecha. */
