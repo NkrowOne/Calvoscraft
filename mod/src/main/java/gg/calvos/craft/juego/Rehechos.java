@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +21,13 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Lo que han puesto los jugadores: volver a romperlo no cuenta para los encargos, que con un solo bloque se completarían todos. Se guarda en cada chunk, con él. */
 public final class Rehechos {
 	private static final Codec<LongOpenHashSet> SITIOS = Codec.LONG_STREAM.xmap(s -> new LongOpenHashSet(s.toArray()), LongOpenHashSet::longStream);
-	private static final AttachmentType<LongOpenHashSet> PUESTOS = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "puestos"), SITIOS);
+	/** Hasta el 31-12-2026, Construido guardaba lo suyo con este mismo nombre y se pisaban: esos trozos de mundo también se leen, sin quién puso cada bloque. */
+	private static final Codec<LongOpenHashSet> SITIOS_DE_ANTES = Codec.withAlternative(SITIOS, Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG.listOf()), m -> {
+		LongOpenHashSet todos = new LongOpenHashSet();
+		m.values().forEach(todos::addAll);
+		return todos;
+	});
+	private static final AttachmentType<LongOpenHashSet> PUESTOS = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "puestos"), SITIOS_DE_ANTES);
 	/** Dónde se ha plantado un árbol. Cada sitio cuenta una vez, hasta que se rompe lo que haya crecido. */
 	private static final AttachmentType<LongOpenHashSet> PLANTADOS = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "plantados"), SITIOS);
 
