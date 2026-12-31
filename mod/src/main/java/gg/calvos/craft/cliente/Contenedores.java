@@ -53,8 +53,9 @@ public final class Contenedores {
 			|| s instanceof AbstractContainerScreen<?> && s.getTitle().visit((estilo, texto) -> estilo.getFont().equals(FontDescription.DEFAULT) ? Optional.empty() : Optional.of(true), Style.EMPTY).isEmpty();
 	}
 
-	public static boolean puesto() {
-		return puesto;
+	/** Las ventanas con objetos dejan ver el juego: estas, las de los mods del servidor (juego/VentanasDeMods.java) y las recetas de JEI. */
+	public static boolean nitido(Screen s) {
+		return puesto || MenusPropios.lleva(s, "ventanas_mods") || s.getClass().getName().startsWith("mezz.jei.");
 	}
 
 	/** El dibujo que va en lugar de ese. */

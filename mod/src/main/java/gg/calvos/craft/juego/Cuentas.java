@@ -90,7 +90,7 @@ public final class Cuentas {
 	static void java(ServerPlayer j) {
 		Ventanas.abrir(
 			j, "&lLa versión de Java", true, DialogAction.CLOSE,
-			List.of(Ventanas.texto("&fCon Minecraft Java, en un ordenador, desbloqueas todo CalvosCraft:\n\n&e• &fChat de voz con quien tengas cerca\n&e• &fMapa grande y tus amigos en el minimapa\n&e• &fSombreadores, con luces y reflejos\n&e• &fMenús y avisos con su propio dibujo\n\n&fDescarga gratis CalvosCraft Launcher en\n&b&lminecraft.calvos.gg")),
+			List.of(Ventanas.texto("&fCon Minecraft Java, en un ordenador, desbloqueas todo CalvosCraft:\n\n&e• &fChat de voz con quien tengas cerca\n&e• &fMapa grande y tus amigos en el minimapa\n&e• &fShaders, con luces y reflejos\n&e• &fMenús y avisos con su propio dibujo\n\n&fDescarga gratis CalvosCraft Launcher en\n&b&lminecraft.calvos.gg")),
 			List.of(), bedrock(j.getUUID()) != null ? List.of() : List.of(Ventanas.boton("&fUnir mis cuentas", "&7Juega en los dos con la misma partida", 220, Ventanas.orden("/vincular"))), Ventanas.boton("Cerrar", null, 100, null), 1
 		);
 	}

@@ -16,7 +16,8 @@
     "preLaunch": [
       "gg.calvos.craft.red.PrepararGeyser",
       "gg.calvos.craft.cliente.GestosDeSerie",
-      "gg.calvos.craft.cliente.AvisosDeXaero"
+      "gg.calvos.craft.cliente.AvisosDeXaero",
+      "gg.calvos.craft.cliente.AjustesDeLosMods"
     ],
     "server": [
       "gg.calvos.craft.CalvosCraft"

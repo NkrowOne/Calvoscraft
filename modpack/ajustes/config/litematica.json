@@ -1,4 +1,7 @@
 {
+  "Generic": {
+    "toolItemEnabled": false
+  },
   "Hotkeys": {
     "addSelectionBox": {
       "keys": "J,A"
@@ -30,6 +33,9 @@
     "pickBlockToggle": {
       "keys": "J,MOUSE_MIDDLE"
     },
+    "renderInfoOverlay": {
+      "keys": "J,I"
+    },
     "rerenderSchematic": {
       "keys": "F3,J"
     },
@@ -45,5 +51,8 @@
     "toolEnabledToggle": {
       "keys": "J,T"
     }
+  },
+  "InfoOverlays": {
+    "blockInfoLinesEnabled": false
   }
 }
