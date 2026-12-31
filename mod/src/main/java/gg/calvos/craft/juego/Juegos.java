@@ -111,8 +111,8 @@ public final class Juegos {
 	private static final int GOLPE = 9;
 	/** Las personas con las que una partida cuenta como jugada en grupo en las misiones semanales. */
 	private static final int GRUPO = 3;
-	private static final int PAGA_JEFE = 30, PAGA_POR_CADA = 5, PAGA_JEFE_TOPE = 80, PAGA_JEFE_SOLO = 20;
-	private static final int PAGA_EQUIPO = 40, PAGA_EMPATE = 25, PAGA_JUGAR = 15;
+	private static final int PAGA_JEFE = 100, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 200, PAGA_JEFE_SOLO = 40;
+	private static final int PAGA_GANAR = 80, PAGA_SEGUNDO = 60, PAGA_JUGAR = 40;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
 	/** Lo que se puede hacer sin salir de la partida. */
 	private static final Set<String> PERMITIDOS = Set.of(
@@ -266,6 +266,22 @@ public final class Juegos {
 		return (asalto ? "Asalto del Rey Creeper" : torneo ? "Torneo de los viernes" : "Juegos del Calvo") + (n == 0 ? "" : n == 1 ? " · 1 apuntado" : " · " + n + " apuntados");
 	}
 
+	/** Lo que se gana, para los anuncios: lo más que puede dar y, si es una cita, lo que da por participar. Vacío si hoy ya no puede ganar más. */
+	private static String premio(ServerPlayer j, Tipo cual) {
+		if (asalto) {
+			return Marcador.asaltado(j.getUUID()) ? "" : "Gana hasta ¤" + Asalto.GANAR + ". Por participar, ¤" + Asalto.PARTICIPAR + ". ";
+		}
+		if (torneo) {
+			return "Gana hasta ¤" + Torneo.total(0) + ". Por participar, ¤" + Torneo.participar() + ". ";
+		}
+		int n = hasta(j, cual);
+		return n == 0 ? "" : "Gana hasta ¤" + n + ". ";
+	}
+
+	private static int hasta(ServerPlayer j, Tipo cual) {
+		return Marcador.cabe(j.getUUID(), cual == Tipo.ESBIRROS ? PAGA_JEFE_TOPE : PAGA_GANAR);
+	}
+
 	/** Los nombres de los apuntados, para leerlos de corrido. */
 	private static String lista() {
 		List<String> l = APUNTADOS.stream().map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).map(j -> j.getGameProfile().name()).toList();
@@ -367,10 +383,10 @@ public final class Juegos {
 				sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F);
 			}
 			boolean fuera = !Viajes.estaEnCasa(j);
-			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, cabecera(), cual.nombre, fuera ? cual.breve + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas, fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
+			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, cabecera(), cual.nombre, premio(j, cual) + (fuera ? cual.breve + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas), fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
 				continue;
 			}
-			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " : torneo ? "&f&lTorneo &fen 1 minuto. Primer juego: " + cual.nombre + ". " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. ");
+			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " + Asalto.premio() + " " : torneo ? "&f&lTorneo &fen 1 minuto. Primer juego: " + cual.nombre + ". " + Torneo.premio() + " " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. " + (hasta(j, cual) == 0 ? "" : "Gana hasta &e¤" + hasta(j, cual) + "&f. "));
 			// En Bedrock los botones del chat no se pueden pulsar.
 			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
 				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
@@ -1030,6 +1046,9 @@ public final class Juegos {
 			}
 			if (t % 20 == 0) {
 				saciar(p.j);
+				if (p.vivo) {
+					p.observar();
+				}
 				if (!p.vivo || !partida.sangra()) {
 					p.j.setHealth(p.j.getMaxHealth());
 				}
@@ -1090,15 +1109,17 @@ public final class Juegos {
 				Semana.sumar(p.j, "gana_" + partida.tipo.name().toLowerCase(), 1);
 			}
 			puntos.put(Partida.id(p), gana ? PUNTOS_GANAR : segundo ? PUNTOS_SEGUNDO : PUNTOS_JUGAR);
-			int paga = gana ? ganan.size() > 1 ? 25 : 40 : segundo ? 25 : 15;
-			monedas.put(Partida.id(p), n == 2 ? paga / 2 : paga);
+			int paga = gana ? ganan.size() > 1 ? PAGA_SEGUNDO : PAGA_GANAR : segundo ? PAGA_SEGUNDO : PAGA_JUGAR;
+			if (p.participa()) {
+				monedas.put(Partida.id(p), n == 2 ? paga / 2 : paga);
+			}
 		}
 		if (torneo) {
 			Map<UUID, Integer> puestos = new HashMap<>();
 			puntos.keySet().forEach(id -> puestos.put(id, ganan.contains(DENTRO.get(id)) ? 1 : Math.max(2, DENTRO.get(id).puesto)));
 			Torneo.puntuar(puestos);
 		}
-		Map<UUID, Integer> cobran = Marcador.repartir(puntos, monedas, ganan.stream().map(Partida::id).toList());
+		Map<UUID, Integer> cobran = pagar(puntos, monedas, ganan.stream().map(Partida::id).toList());
 		String quienes = ganan.isEmpty() ? "nadie" : ganan.stream().map(p -> "&e" + p.nombre()).collect(Collectors.joining("&f, "));
 		var orden = Marcador.clasificacion();
 		for (Jugador p : DENTRO.values()) {
@@ -1127,6 +1148,24 @@ public final class Juegos {
 		pasar(Fase.FINAL);
 	}
 
+	/** En el torneo paga lo mismo cada juego. A quien no ha jugado de verdad se le dice por qué no cobra. */
+	private static Map<UUID, Integer> pagar(Map<UUID, Integer> puntos, Map<UUID, Integer> monedas, List<UUID> ganan) {
+		quietos();
+		if (!torneo) {
+			return Marcador.repartir(puntos, monedas, ganan);
+		}
+		Marcador.repartir(puntos, Map.of(), ganan);
+		return Torneo.pagar(monedas.keySet());
+	}
+
+	private static void quietos() {
+		for (Jugador p : partida.todos) {
+			if (p.juega && !p.participa() && DENTRO.containsKey(Partida.id(p))) {
+				p.j.sendSystemMessage(Texto.aviso("&fEsta vez no recibes premio: apenas has participado en la partida."));
+			}
+		}
+	}
+
 	/** Por equipos cobra lo mismo todo el que gana; con dos jugadores, la mitad. */
 	private static void repartirEquipos() {
 		List<Jugador> ganan = partida.ganan();
@@ -1140,12 +1179,14 @@ public final class Juegos {
 				Semana.sumar(p.j, "gana_" + partida.tipo.name().toLowerCase(), 1);
 			}
 			puntos.put(Partida.id(p), empate ? PUNTOS_SEGUNDO : gana ? PUNTOS_GANAR : PUNTOS_JUGAR);
-			monedas.put(Partida.id(p), (empate ? PAGA_EMPATE : gana ? PAGA_EQUIPO : PAGA_JUGAR) / parte);
+			if (p.participa()) {
+				monedas.put(Partida.id(p), (empate ? PAGA_SEGUNDO : gana ? PAGA_GANAR : PAGA_JUGAR) / parte);
+			}
 		}
 		if (torneo) {
 			Torneo.puntuarEquipos(puntos.keySet(), ganan.stream().map(Partida::id).toList(), empate);
 		}
-		Map<UUID, Integer> cobran = Marcador.repartir(puntos, monedas, empate ? List.of() : ganan.stream().map(Partida::id).toList());
+		Map<UUID, Integer> cobran = pagar(puntos, monedas, empate ? List.of() : ganan.stream().map(Partida::id).toList());
 		for (Jugador p : DENTRO.values()) {
 			boolean gana = !empate && ganan.contains(p);
 			int cobra = cobran.getOrDefault(Partida.id(p), 0);
@@ -1160,23 +1201,28 @@ public final class Juegos {
 		}
 	}
 
-	/** Contra los jefes cobran todos lo mismo, también los que han caído: más cuantos más vayan y, si se pierde, según lo que hayan superado. */
+	/** Contra los jefes cobran todos lo mismo, también los que han caído: más cuantos más vayan y, si se pierde, según lo que hayan superado. El asalto tiene su premio. */
 	private static void repartirJuntos() {
 		Patio patio = (Patio) partida;
 		boolean gana = partida.gana();
 		int n = (int) partida.jugaban();
-		int paga = !gana ? patio.porParte() * patio.superadas() / (n == 1 ? 2 : 1) : n == 1 ? PAGA_JEFE_SOLO : Math.min(PAGA_JEFE_TOPE, PAGA_JEFE + PAGA_POR_CADA * n);
+		int paga = !gana ? (PAGA_JUGAR + patio.porParte() * patio.superadas()) / (n == 1 ? 2 : 1) : n == 1 ? PAGA_JEFE_SOLO : Math.min(PAGA_JEFE_TOPE, PAGA_JEFE + PAGA_POR_CADA * n);
 		List<UUID> l = partida.todos.stream().filter(p -> p.juega && DENTRO.containsKey(Partida.id(p))).map(Partida::id).toList();
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
 		// Los puntos de la semana son para quien juega con otros: si no, bastaría con repetir sin compañía.
-		l.forEach(id -> monedas.put(id, paga));
+		List<UUID> participan = l.stream().filter(id -> DENTRO.get(id).participa()).toList();
+		quietos();
+		Map<UUID, Integer> cobran = asalto ? Asalto.repartir(participan, gana) : new HashMap<>();
+		boolean tirada = asalto && gana;
+		participan.stream().filter(id -> !cobran.containsKey(id)).forEach(id -> monedas.put(id, paga));
 		if (partida.jugaban() > 1) {
 			l.forEach(id -> puntos.put(id, gana ? PUNTOS_SEGUNDO : PUNTOS_JUGAR));
 		}
-		Map<UUID, Integer> cobran = Marcador.repartir(puntos, monedas, List.of());
+		Set<UUID> premiados = Set.copyOf(cobran.keySet());
+		cobran.putAll(Marcador.repartir(puntos, monedas, List.of()));
 		for (Jugador p : DENTRO.values()) {
 			int cobra = cobran.getOrDefault(Partida.id(p), 0);
-			String que = !p.juega || paga == 0 ? "" : cobra > 0 ? "&e+¤" + cobra : "";
+			String que = !p.juega || cobra == 0 ? "" : "&e+¤" + cobra + (tirada && premiados.contains(Partida.id(p)) ? " &fy &duna tirada gratis" : "");
 			titulo(p.j, gana ? "&6&l¡Victoria!" : n == 1 ? "&c&lHas caído" : "&c&lHabéis caído", que, 0, FINAL - 20, 10);
 			sonar(p.j, gana ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_BURP, 0.8F, gana ? 1 : 0.6F);
 			if (p.juega) {
@@ -1192,7 +1238,7 @@ public final class Juegos {
 					Armas.victoria(p.j.getUUID(), "rey");
 				}
 				if (gana && asalto) {
-					Asalto.premiar(p.j);
+					Semana.sumar(p.j, "asalto", 1);
 				}
 				if (gana && partida.tipo == Tipo.CREEPER && Corona.premiar(p.j)) {
 					p.j.sendSystemMessage(Texto.aviso("&fTe llevas la &e" + Corona.NOMBRE + "&f. Está en tu baúl y la puedes llevar puesta."));

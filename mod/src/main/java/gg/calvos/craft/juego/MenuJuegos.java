@@ -121,11 +121,13 @@ final class MenuJuegos {
 		Ventanas.abrir(
 			j, "&6&l" + EVENTOS, true, DialogAction.CLOSE,
 			List.of(
-				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
-				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
-					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Ganas &e¤" + Asalto.MONEDAS + " &fy &euna tirada gratis&f."
+				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of(
+					"Tres juegos seguidos. Ganas &e¤" + Torneo.participar() + " &fpor participar.", "Los tres primeros, &e¤" + Torneo.total(0) + "&f, &e¤" + Torneo.total(1) + " &fy &e¤" + Torneo.total(2) + "&f, y &euna tirada gratis&f."
 				)),
-				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of("Vence en grupo a tres criaturas gigantes y gana &esus trofeos&f.", "Escribe &e/caza &fpara encontrarlas."))
+				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
+					"Ganas &e¤" + Asalto.PARTICIPAR + " &fpor participar.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Si lo derrotáis, &e¤" + Asalto.GANAR + " &fy &euna tirada gratis&f."
+				)),
+				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of("Tres criaturas gigantes. " + Caza.premio(), "Escribe &e/caza &fpara encontrarlas."))
 			),
 			List.of(), List.of(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion")))), boton("Volver", null, MEDIO, orden("/juegos")), 2
 		);
