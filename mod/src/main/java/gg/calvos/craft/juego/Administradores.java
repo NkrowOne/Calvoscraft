@@ -214,7 +214,7 @@ public final class Administradores {
 	/** Lo que lee quien intenta entrar con el servidor cerrado, o null si puede. */
 	public static Component impideEntrar(NameAndId quien) {
 		return !cerrado || nivel(quien).isEqualOrHigherThan(PermissionLevel.GAMEMASTERS) ? null
-			: Texto.de("&6&lCALVOSCRAFT\n\n&fEl servidor está cerrado por mantenimiento.\n&7Vuelve a intentarlo dentro de un rato.");
+			: Texto.de("&6&lCALVOSCRAFT\n\n&fEl servidor está cerrado por mantenimiento.\n&7Inténtalo de nuevo más tarde.");
 	}
 
 	// ---- Cambios de rango ----

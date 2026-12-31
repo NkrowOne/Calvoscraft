@@ -23,7 +23,7 @@ final class Traspasos {
 
 	/** Lo que se añade donde hay sitio: qué hacer, sin contar la regla. */
 	static String explicacion() {
-		return " Juega un rato más y vuelve a intentarlo.";
+		return " Inténtalo de nuevo más adelante.";
 	}
 
 	/** Al vender algo que tiene un precio en la ciudad, como una parcela: a ese precio se cambia una cosa por otra de igual valor y no hay límite. Solo cuenta lo que uno sale ganando a costa del otro. */

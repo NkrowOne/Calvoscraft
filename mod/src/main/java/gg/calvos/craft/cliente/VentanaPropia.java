@@ -735,9 +735,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		private final ItemStack icono;
 		private final String titulo;
 		private final List<Parrafo> cambios;
+		private final Map<String, String> marcas;
 
 		Apartado(Pintor p, Component c, String icono, float ancho) {
 			this.icono = objeto(icono);
+			this.marcas = Marca.leer(c);
 			this.titulo = plano(hijos(c, "titulo").getFirst());
 			this.cambios = hijos(c, "cambio").stream().map(q -> new Parrafo(p, q, ancho - LADO - 28)).toList();
 		}
@@ -750,6 +752,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
 			hueco(p, x, y, w, this.alto());
+			float largo = Math.max(p.mide("gruesa_15", this.titulo), this.cambios.stream().map(Parrafo::ancho).max(Float::compare).orElse(0F) + 13);
+			Fotos.lado(p, this.marcas, x + 1, y + 1, w - 2, this.alto() - 2, x + LADO + largo, x + w, .85F);
 			p.objeto(this.icono, x + LADO / 2F, y + 29, 32);
 			p.texto("gruesa_15", this.titulo, x + LADO, y + 24, BLANCO);
 			float cy = y + CABEZA;
@@ -974,9 +978,14 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	/** Datos sueltos, cada uno en su ficha: arriba qué es y debajo, en grande, el valor. */
 	private record Cifras(List<Component> todas) implements Pieza {
+		/** Solo las monedas, o con las tiradas gratis al lado: el número manda. */
+		private boolean caja() {
+			return this.todas.size() < 3 && Marca.leer(this.todas.getFirst()).containsKey("monedas");
+		}
+
 		@Override
 		public float alto() {
-			return 56;
+			return this.caja() ? 72 : 56;
 		}
 
 		@Override
@@ -986,18 +995,28 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			for (int i = 0; i < n; i++) {
 				Component c = this.todas.get(i);
 				List<Component> s = c.getSiblings();
-				float cx = x + i * (cada + 8);
+				float cx = x + i * (cada + 8), h = this.alto();
 				String cuanto = plano(s.get(1));
-				hueco(p, cx, y, cada, 56);
+				int monedas = Marca.leer(c).containsKey("monedas") ? Monedas.leer(cuanto) : -1;
+				if (monedas >= 0) {
+					// Sin ficha: el oro ya destaca sobre el panel.
+					float grande = this.caja() ? 40 : 30, k = Math.min(1, cada / Monedas.todo(monedas, grande));
+					Monedas.pintar(p, monedas, cx + (cada + Monedas.todo(monedas, grande * k)) / 2, y + h / 2 + grande * k * .5F, grande * k, 0);
+					continue;
+				}
+				hueco(p, cx, y, cada, h);
+				float ty = y + (h - 56) / 2;
 				float tx = cx + 14, cabe = cada - 24;
 				if (Marca.leer(c).containsKey("cara")) {
-					p.cara(piel(cuanto), true, cx + 12, y + 12, 32, 6, HUNDIDA);
+					p.cara(piel(cuanto), true, cx + 12, ty + 12, 32, 6, HUNDIDA);
 					tx += 40;
 					cabe -= 40;
 				}
 				String letra = p.mide("gruesa_18", cuanto) <= cabe ? "gruesa_18" : p.mide("gruesa_15", cuanto) <= cabe ? "gruesa_15" : "gruesa_13";
-				p.texto("fina_10", p.recortar("fina_10", plano(s.get(0)).replace(":", ""), cabe), tx, y + 19, SUAVE);
-				p.texto(letra, p.recortar(letra, cuanto, cabe), tx, y + 40, BLANCO);
+				String que = p.recortar("fina_10", plano(s.get(0)).replace(":", ""), cabe);
+				Fotos.lado(p, Marca.leer(c), cx + 1, y + 1, cada - 2, h - 2, tx + Math.max(p.mide("fina_10", que), p.mide(letra, cuanto)), cx + cada, .85F);
+				p.texto("fina_10", que, tx, ty + 19, SUAVE);
+				p.texto(letra, p.recortar(letra, cuanto, cabe), tx, ty + 40, BLANCO);
 			}
 		}
 	}
@@ -1333,6 +1352,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				tarjeta(p, x, y, w, h, PELIGRO, PELIGRO2, CORAL, s, k);
 			} else {
 				tarjeta(p, x, y, w, h, CARTA, CARTA2, BARRA, s, k);
+				Fotos.lado(p, this.marcas, x + 1, y + 1 + 2 * k, w - 2, h - 5 - 2 * k, x + 80 + this.largo(p, w - 100), x + w - 22, .88F + .12F * s);
 			}
 			y += 2 * k - 1.5F;
 			int nota = this.principal ? 0xFF6B4713 : lleno ? 0xFFEAF0FF : this.peligro ? 0xFFF0C4C4 : SUAVE, flecha = this.principal ? TINTA : ARGB.srgbLerp(s, BARRA, BLANCO);
@@ -1426,6 +1446,19 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 
 		/** La de su explicación: en una tarjeta con figura, mayor. */
+		/** Lo que ocupan a lo ancho su nombre y su explicación. */
+		private float largo(Pintor p, float cabe) {
+			float n = p.mide("gruesa_13", plano(this.getMessage()));
+			if (this.lineas != null) {
+				for (String l : this.lineas) {
+					n = Math.max(n, p.mide(this.letra(), l));
+				}
+			} else if (this.ayuda != null) {
+				n = Math.max(n, p.mide("fina_10", this.ayuda.replace("\n", ". ")));
+			}
+			return Math.min(cabe, n);
+		}
+
 		private String letra() {
 			return this.marcas.containsKey("figura") ? "fina_12" : "fina_10";
 		}

@@ -307,7 +307,7 @@ public final class Bases {
 		}
 		Construido.apuntar(nivel, p, j.getUUID());
 		if (nivel.getBlockEntity(p) instanceof Container && comun(nivel, p)) {
-			j.sendSystemMessage(Texto.aviso("&fEsta mazmorra está abierta a todos: lo que guardes aquí &cno está protegido"));
+			j.sendSystemMessage(Texto.aviso("&fEsta mazmorra es de acceso libre: los objetos que guardes aquí &cno están protegidos"));
 		}
 	}
 
@@ -332,7 +332,7 @@ public final class Bases {
 			boolean suya = b.dueno.equals(j.getUUID());
 			int lejos = Math.max(Math.abs((b.x >> 4) - cx), Math.abs((b.z >> 4) - cz));
 			if (lejos < (suya || Parcelas.esAmigo(b.dueno, j.getUUID()) ? JUNTAS : AJENAS)) {
-				return suya ? "&fEste sitio ya está protegido por otra de tus bases. Aléjate un poco más" : "&fHay otra base cerca. Busca un sitio más alejado";
+				return suya ? "&fEste lugar ya está protegido por otra de tus bases. Aléjate un poco más" : "&fHay otra base cerca. Busca un sitio más alejado";
 			}
 		}
 		ServerLevel nivel = j.level();
@@ -413,7 +413,7 @@ public final class Bases {
 		boolean atril = cual == PiezaBase.Cual.ATRIL;
 		Dueno d = de(id);
 		if (atril ? d.atriles >= SITIOS : d.torretas >= SITIOS * TORRETAS) {
-			return "Ya tienes todos los que puedes.".replace("todos los", atril ? "todos los" : "todas las");
+			return "Ya tienes el máximo de " + (atril ? "Centinelas." : "torretas.");
 		}
 		if (!atril && d.atriles == 0) {
 			return "Antes pide tu Centinela gratis.";
@@ -432,7 +432,7 @@ public final class Bases {
 		guardar();
 		ObjetoBase.repasar(j);
 		j.sendSystemMessage(Texto.aviso((atril ? "&aYa tienes tu Centinela en el inventario. " : "&aYa tienes tu torreta en el inventario. ") + "&fVe " + (atril ? "al sitio de tu base" : "a tu base protegida") + ", sosten" + cual.lo() + " en la mano y " + (Bedrock.es(j) ? "toca el suelo" : "haz clic derecho en el suelo") + " para colocar" + cual.lo()));
-		return precio == 0 ? "Este corre de mi cuenta." : "Compra realizada: -" + precio + ".";
+		return precio == 0 ? "El primero es gratuito." : "Compra realizada: -" + precio + ".";
 	}
 
 	/** Cobra una pieza y la suma a las suyas. */

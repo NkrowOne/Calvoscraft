@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import static gg.calvos.craft.juego.Ventanas.orden;
 
 import eu.pb4.graves.grave.Grave;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
@@ -105,7 +106,7 @@ public final class Perfil {
 		}
 
 		ActionButton boton(Pestana p, boolean propia) {
-			ActionButton b = Ventanas.boton(this.nombre, this.ayuda().isEmpty() ? null : "&7" + this.ayuda(), ANCHO, this.accion);
+			ActionButton b = Ventanas.boton(this.nombre, this.ayuda().isEmpty() ? null : "&7" + this.ayuda() + (!propia && this.van >= 0 ? " · " + this.van + " de " + this.de : ""), ANCHO, this.accion);
 			if (this.cara != null) {
 				b = Ventanas.con(b, "cara=" + this.cara);
 			}
@@ -236,11 +237,12 @@ public final class Perfil {
 		if (p == Pestana.HOY) {
 			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Completado", parte + " %"), new Ventanas.Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas)), new Ventanas.Cifra("Avisos", nuevos == 0 ? "Ninguno" : nuevos == 1 ? "1 nuevo" : nuevos + " nuevos")));
 		}
-		String lineas = String.join("\n", l.stream().filter(o -> o.forma == Forma.FILA || o.van >= 0).map(Opcion::enTexto).toList());
+		// En Bedrock cada botón ya lleva su explicación debajo: arriba solo ocuparía media pantalla del móvil.
+		String lineas = Formularios.usa(j) ? "" : String.join("\n", l.stream().filter(o -> o.forma == Forma.FILA || o.van >= 0).map(Opcion::enTexto).toList());
 		if (!lineas.isEmpty()) {
 			cuerpo.add(Ventanas.texto(lineas));
-		} else if (p == Pestana.AVISOS) {
-			cuerpo.add(Ventanas.texto("&fNo tienes avisos. Aquí verás lo que ocurra mientras no estés."));
+		} else if (p == Pestana.AVISOS && l.isEmpty()) {
+			cuerpo.add(Ventanas.texto("&fNo tienes avisos. Aquí aparecerán las novedades ocurridas en tu ausencia."));
 		}
 		if (p == Pestana.AVISOS) {
 			Buzon.vistos(j.getUUID());
@@ -275,7 +277,7 @@ public final class Perfil {
 		boolean regalo = Economia.pendiente(id), cobrado = Encargos.cobrado(id);
 		if (regalo) {
 			int dia = Economia.diaDeRacha(id);
-			Opcion o = opcion(Forma.FILA, "regalo", "chest", "Tu regalo de hoy", dia == 1 ? "Ivy te lo da en la plaza" : "Con este, " + dia + " días seguidos", "/perfil ivy").pulsa("Ir con Ivy");
+			Opcion o = opcion(Forma.FILA, "regalo", "chest", "Tu regalo de hoy", dia == 1 ? "Recógelo con Ivy en la plaza" : "Con este, " + dia + " días seguidos", "/perfil ivy").pulsa("Ir con Ivy");
 			o.destaca = true;
 			l.add(o);
 		}
@@ -314,10 +316,10 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "parcela", "grass_block", "Mi parcela", "Viaja a tu parcela", "/parcela").enCiudad(j),
 			opcion(Forma.AZULEJO, "cama", "red_bed", "Volver a casa", "Viaja al lugar que guardaste", "/casa"),
 			opcion(Forma.AZULEJO, "poste", "bell", "Ir a la plaza", "El centro de la ciudad", "/ciudad"),
-			opcion(Forma.AZULEJO, "salvaje", "spyglass", "Mundo salvaje", "Un lugar al azar. Hay combates entre jugadores", "/salvaje"),
+			opcion(Forma.AZULEJO, "salvaje", "spyglass", "Mundo salvaje", "Un lugar aleatorio. Hay combates entre jugadores", "/salvaje"),
 			opcion(Forma.AZULEJO, "ivy", "writable_book", "Pregunta a Ivy", "Resuelve cualquier duda", "/ivy")
 		)) {
-			l.add(o.en("A mano"));
+			l.add(o.en("Accesos rápidos"));
 		}
 		return l;
 	}
@@ -364,11 +366,11 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Guardar casa", "Podrás volver aquí", "/casa guardar"),
 			opcion(Forma.AZULEJO, "base", "shield", "Mi base", Bases.tiene(j.getUUID()) ? "Centinela y torretas" : "Protege tu casa", "/base")
 		)) {
-			l.add(o.en("Mis cosas"));
+			l.add(o.en("Mis objetos"));
 		}
 		if (hay("paquetes")) {
 			int porRecoger = Paqueteria.porRecoger(j.getUUID());
-			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", porRecoger == 0 ? "Envía y recoge objetos" : porRecoger + " por recoger", "/paquetes").enCiudad(j).en("Mis cosas"));
+			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", porRecoger == 0 ? "Envía y recoge objetos" : porRecoger + " por recoger", "/paquetes").enCiudad(j).en("Mis objetos"));
 		}
 		return l;
 	}
@@ -425,10 +427,11 @@ public final class Perfil {
 			l.add(opcion(Forma.FILA, "amigos", "player_head", "Todos mis amigos", todos.size() + " en total", "/amigos").pulsa("Ver"));
 		}
 		l.forEach(o -> o.en("Mis amigos"));
-		List<Opcion> otros = new ArrayList<>(List.of(
-			opcion(Forma.AZULEJO, "amigos", "player_head", "Añadir amigo", "Construid juntos", "/amigos"),
-			opcion(Forma.AZULEJO, "viaje", "ender_pearl", "Ir con alguien", "O tráelo contigo", "/ir")
-		));
+		List<Opcion> otros = new ArrayList<>();
+		if (!todos.isEmpty() || !Formularios.usa(j)) {
+			otros.add(opcion(Forma.AZULEJO, "amigos", "player_head", "Añadir amigo", "Construid juntos", "/amigos"));
+		}
+		otros.add(opcion(Forma.AZULEJO, "viaje", "ender_pearl", "Ir con alguien", "O tráelo contigo", "/ir"));
 		if (hay("gestos")) {
 			otros.add(opcion(Forma.AZULEJO, "gestos", "armor_stand", "Gestos", "Saluda o baila", "/gestos"));
 		}
@@ -440,12 +443,16 @@ public final class Perfil {
 	}
 
 	private static List<Opcion> ajustes(ServerPlayer j) {
-		List<Opcion> l = new ArrayList<>(List.of(
-			opcion(Forma.FICHA, "skin", "name_tag", "Mi skin", "Cambia tu aspecto", "/skin"),
-			opcion(Forma.FICHA, "candado", "tripwire_hook", "Contraseña", "Cámbiala cuando quieras", "/contraseña"),
-			opcion(Forma.FICHA, "cuentas", "lead", "Java y Bedrock", "Una sola partida", "/vincular")
-		));
-		if (Amigos.conMapa(j)) {
+		List<Opcion> l = new ArrayList<>(List.of(opcion(Forma.FICHA, "skin", "name_tag", "Mi skin", "Cambia tu aspecto", "/skin")));
+		if (!Cuentas.sinContrasena(j)) {
+			l.add(opcion(Forma.FICHA, "candado", "tripwire_hook", "Contraseña", "Cámbiala cuando quieras", "/contraseña"));
+		}
+		l.add(opcion(Forma.FICHA, "cuentas", "lead", "Java y Bedrock", "Una sola partida", "/vincular"));
+		if (Bedrock.es(j)) {
+			l.add(opcion(Forma.FICHA, "launcher", "nether_star", "La versión de Java", "Desbloquea todo CalvosCraft", "/java"));
+		}
+		// A los de Bedrock también los ven sus amigos en el minimapa de Java.
+		if (Amigos.conMapa(j) || Bedrock.es(j)) {
 			Opcion mapa = opcion(Forma.FICHA, "descubre", "filled_map", "En el mapa", Amigos.oculto(j) ? "Tus amigos no te ven" : "Tus amigos te ven", "/perfil mapa");
 			mapa.puesto = !Amigos.oculto(j);
 			l.add(mapa);

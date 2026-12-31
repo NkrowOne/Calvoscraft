@@ -376,20 +376,11 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_monedero_00.png",
-   "height": 13,
-   "ascent": 11,
-   "chars": [
-    "\ue427"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "calvoscraft:font/misiones_tarjetas_00.png",
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue428"
+    "\ue427"
    ]
   },
   {
@@ -398,7 +389,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue429"
+    "\ue428"
    ]
   },
   {
@@ -407,7 +398,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue42a"
+    "\ue429"
    ]
   },
   {
@@ -416,7 +407,7 @@
    "height": 8,
    "ascent": -85,
    "chars": [
-    "\ue42b"
+    "\ue42a"
    ]
   },
   {
@@ -425,7 +416,7 @@
    "height": 8,
    "ascent": -85,
    "chars": [
-    "\ue42c"
+    "\ue42b"
    ]
   },
   {
@@ -434,7 +425,7 @@
    "height": 8,
    "ascent": -85,
    "chars": [
-    "\ue42d"
+    "\ue42c"
    ]
   },
   {
@@ -443,7 +434,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue42e"
+    "\ue42d"
    ]
   },
   {
@@ -452,7 +443,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue42f"
+    "\ue42e"
    ]
   },
   {
@@ -461,7 +452,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue430"
+    "\ue42f"
    ]
   },
   {
@@ -470,7 +461,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue431"
+    "\ue430"
    ]
   },
   {
@@ -479,7 +470,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue432"
+    "\ue431"
    ]
   },
   {
@@ -488,7 +479,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue433"
+    "\ue432"
    ]
   },
   {
@@ -497,7 +488,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue434"
+    "\ue433"
    ]
   },
   {
@@ -506,7 +497,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue435"
+    "\ue434"
    ]
   },
   {
@@ -515,7 +506,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue436"
+    "\ue435"
    ]
   },
   {
@@ -524,7 +515,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue437"
+    "\ue436"
    ]
   },
   {
@@ -533,7 +524,7 @@
    "height": 29,
    "ascent": -85,
    "chars": [
-    "\ue438"
+    "\ue437"
    ]
   },
   {
@@ -542,7 +533,7 @@
    "height": 29,
    "ascent": -85,
    "chars": [
-    "\ue439"
+    "\ue438"
    ]
   },
   {
@@ -551,7 +542,7 @@
    "height": 29,
    "ascent": -85,
    "chars": [
-    "\ue43a"
+    "\ue439"
    ]
   },
   {
@@ -560,7 +551,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue43b"
+    "\ue43a"
    ]
   },
   {
@@ -569,7 +560,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue43c"
+    "\ue43b"
    ]
   },
   {
@@ -578,7 +569,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue43d"
+    "\ue43c"
    ]
   },
   {
@@ -587,7 +578,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue43e"
+    "\ue43d"
    ]
   },
   {
@@ -596,7 +587,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue43f"
+    "\ue43e"
    ]
   },
   {
@@ -605,7 +596,7 @@
    "height": 28,
    "ascent": -85,
    "chars": [
-    "\ue440"
+    "\ue43f"
    ]
   },
   {
@@ -614,7 +605,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue441"
+    "\ue440"
    ]
   },
   {
@@ -623,7 +614,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue442"
+    "\ue441"
    ]
   },
   {
@@ -632,7 +623,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue443"
+    "\ue442"
    ]
   },
   {
@@ -641,7 +632,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue444"
+    "\ue443"
    ]
   },
   {
@@ -650,7 +641,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue445"
+    "\ue444"
    ]
   },
   {
@@ -659,7 +650,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue446"
+    "\ue445"
    ]
   },
   {
@@ -668,7 +659,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue447"
+    "\ue446"
    ]
   },
   {
@@ -677,7 +668,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue448"
+    "\ue447"
    ]
   },
   {
@@ -686,7 +677,7 @@
    "height": 9,
    "ascent": -25,
    "chars": [
-    "\ue449\ue44a\ue44b\ue44c\ue44d\ue44e"
+    "\ue448\ue449\ue44a\ue44b\ue44c\ue44d"
    ]
   },
   {
@@ -695,7 +686,7 @@
    "height": 8,
    "ascent": -63,
    "chars": [
-    "\ue44f\ue450\ue451"
+    "\ue44e\ue44f\ue450"
    ]
   },
   {
@@ -704,7 +695,7 @@
    "height": 8,
    "ascent": -73,
    "chars": [
-    "\ue452\ue453\ue454"
+    "\ue451\ue452\ue453"
    ]
   },
   {
@@ -713,7 +704,7 @@
    "height": 8,
    "ascent": -82,
    "chars": [
-    "\ue455\ue456\ue457"
+    "\ue454\ue455\ue456"
    ]
   },
   {
@@ -722,7 +713,7 @@
    "height": 13,
    "ascent": -5,
    "chars": [
-    "\ue458\ue459\ue45a"
+    "\ue457\ue458\ue459"
    ]
   },
   {
@@ -731,7 +722,7 @@
    "height": 5,
    "ascent": -103,
    "chars": [
-    "\ue45b\ue45c\ue45d\ue45e\ue45f\ue460\ue461\ue462\ue463\ue464\ue465"
+    "\ue45a\ue45b\ue45c\ue45d\ue45e\ue45f\ue460\ue461\ue462\ue463\ue464"
    ]
   },
   {
@@ -740,7 +731,7 @@
    "height": 42,
    "ascent": 23,
    "chars": [
-    "\ue466\ue467\ue468\ue469\ue46a\ue46b\ue46c\ue46d\ue46e\ue46f\ue470\ue471\ue472\ue473"
+    "\ue465\ue466\ue467\ue468\ue469\ue46a\ue46b\ue46c\ue46d\ue46e\ue46f\ue470\ue471\ue472"
    ]
   },
   {
@@ -749,7 +740,7 @@
    "height": 17,
    "ascent": -94,
    "chars": [
-    "\ue474\ue475\ue476\ue477\ue478\ue479\ue47a\ue47b\ue47c\ue47d\ue47e\ue47f\ue480\ue481"
+    "\ue473\ue474\ue475\ue476\ue477\ue478\ue479\ue47a\ue47b\ue47c\ue47d\ue47e\ue47f\ue480"
    ]
   },
   {
@@ -758,7 +749,7 @@
    "height": 20,
    "ascent": -23,
    "chars": [
-    "\ue482\ue483\ue484\ue485"
+    "\ue481\ue482\ue483\ue484"
    ]
   },
   {
@@ -767,7 +758,7 @@
    "height": 4,
    "ascent": -44,
    "chars": [
-    "\ue486\ue487\ue488\ue489\ue48a\ue48b"
+    "\ue485\ue486\ue487\ue488\ue489\ue48a"
    ]
   },
   {
@@ -776,7 +767,7 @@
    "height": 16,
    "ascent": -25,
    "chars": [
-    "\ue48c\ue48d\ue48e\ue48f\ue490\ue491\ue492\ue493\ue494\ue495\ue496\ue497\ue498\ue499"
+    "\ue48b\ue48c\ue48d\ue48e\ue48f\ue490\ue491\ue492\ue493\ue494\ue495\ue496\ue497\ue498"
    ]
   },
   {
@@ -785,7 +776,7 @@
    "height": 20,
    "ascent": -58,
    "chars": [
-    "\ue49a\ue49b\ue49c\ue49d"
+    "\ue499\ue49a\ue49b\ue49c"
    ]
   },
   {
@@ -794,7 +785,7 @@
    "height": 4,
    "ascent": -79,
    "chars": [
-    "\ue49e\ue49f\ue4a0\ue4a1\ue4a2\ue4a3"
+    "\ue49d\ue49e\ue49f\ue4a0\ue4a1\ue4a2"
    ]
   },
   {
@@ -803,7 +794,7 @@
    "height": 16,
    "ascent": -60,
    "chars": [
-    "\ue4a4\ue4a5\ue4a6\ue4a7\ue4a8\ue4a9\ue4aa\ue4ab\ue4ac\ue4ad\ue4ae\ue4af\ue4b0\ue4b1"
+    "\ue4a3\ue4a4\ue4a5\ue4a6\ue4a7\ue4a8\ue4a9\ue4aa\ue4ab\ue4ac\ue4ad\ue4ae\ue4af\ue4b0"
    ]
   }
  ]

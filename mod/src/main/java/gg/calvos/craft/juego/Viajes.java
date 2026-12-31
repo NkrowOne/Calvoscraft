@@ -46,7 +46,7 @@ public final class Viajes {
 		} else if (Proteccion.ciudad(j) || Proteccion.libre(j) || j.isSpectator()) {
 			salida.run();
 		} else {
-			decir(j, "&fNo te muevas. Salida en &e5");
+			decir(j, "&fNo te muevas: viajas en &e5");
 			ESPERAS.put(j.getUUID(), new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida));
 		}
 	}
@@ -89,9 +89,10 @@ public final class Viajes {
 				i.remove();
 				continue;
 			}
-			if (Combate.enCombate(j) || j.getHealth() < v.vida || j.position().distanceToSqr(v.sitio) > 0.6) {
+			String impide = Combate.enCombate(j) ? "estás en combate" : j.getHealth() < v.vida ? "has recibido daño" : j.position().distanceToSqr(v.sitio) > 0.6 ? "te has movido" : null;
+			if (impide != null) {
 				i.remove();
-				decir(j, "&cViaje cancelado: te has movido");
+				decir(j, "&cViaje cancelado: " + impide);
 				continue;
 			}
 			int faltan = v.cuando - ahora();
@@ -101,7 +102,7 @@ public final class Viajes {
 				return; // La salida puede haber apuntado otra espera.
 			}
 			if (faltan % 20 == 0) {
-				decir(j, "&fNo te muevas. Salida en &e" + faltan / 20);
+				decir(j, "&fNo te muevas: viajas en &e" + faltan / 20);
 				j.level().playSound(null, j.blockPosition(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.4F, 1.4F);
 			}
 		}

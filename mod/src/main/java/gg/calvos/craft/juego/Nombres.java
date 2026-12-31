@@ -107,10 +107,17 @@ public final class Nombres {
 				.then(literal("quitar").executes(c -> hacer(c, "skin clear")))
 				.then(argument("nombre", StringArgumentType.word()).executes(c -> hacer(c, "skin set mojang " + StringArgumentType.getString(c, "nombre"))))
 		);
-		d.register(literal("contraseña").executes(c -> Comandos.con(c, (j, x) -> Ventanas.contrasena(j, null))));
+		d.register(literal("contraseña").executes(c -> Comandos.con(c, (j, x) -> {
+			if (Cuentas.sinContrasena(j)) {
+				j.sendSystemMessage(Texto.aviso("&fEntras con tu cuenta de Bedrock: no necesitas contraseña."));
+			} else {
+				Ventanas.contrasena(j, null);
+			}
+		})));
 		d.register(
-			literal("recetas").executes(c -> hacer(c, "polydex"))
-				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> hacer(c, "polydex search " + StringArgumentType.getString(c, "objeto"))))
+			literal("recetas").executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? Comandos.con(c, (j, x) -> RecetasBedrock.abrir(j)) : hacer(c, "polydex"))
+				.then(literal("todas").executes(c -> hacer(c, "polydex")))
+				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? Comandos.con(c, (j, x) -> RecetasBedrock.buscar(j, StringArgumentType.getString(x, "objeto"))) : hacer(c, "polydex search " + StringArgumentType.getString(c, "objeto"))))
 		);
 		d.register(literal("muebles").executes(c -> Comandos.con(c, (j, x) -> {
 			if (j.hasInfiniteMaterials()) {
@@ -171,7 +178,7 @@ public final class Nombres {
 	}
 
 	private static int ejemplo(CommandContext<CommandSourceStack> c, String orden, String que, String muestra) throws CommandSyntaxException {
-		return Comandos.con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEscribe &e" + orden + "&f, " + que + ". &7Por ejemplo: " + muestra)));
+		return Comandos.con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEscribe &e" + orden + (que.startsWith("el nombre y") ? "&f, " : "&f y ") + que + ". &7Por ejemplo: " + muestra)));
 	}
 
 	private static int hacer(CommandContext<CommandSourceStack> c, String orden) throws CommandSyntaxException {

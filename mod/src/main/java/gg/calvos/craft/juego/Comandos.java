@@ -191,11 +191,18 @@ public final class Comandos {
 		);
 		// Con teclado está la F: solo le hace falta, y solo le sale, a quien juega en Bedrock.
 		d.register(literal("mano").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Luz.cambiarDeMano(j))));
+		d.register(literal("java").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Cuentas.java(j))));
 		d.register(
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))
 				.then(literal("tirar").executes(c -> desdeCasa(c, (j, x) -> Calvomatica.tirar(j))))
 				.then(literal("aura").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, Comandos::aura))))
+		);
+		d.register(
+			literal("suerte")
+				.executes(c -> enCiudad(c, Suerte::ir))
+				.then(literal("girar").executes(c -> desdeCasa(c, (j, x) -> Suerte.girar(j))))
+				.then(literal("jugar").executes(c -> desdeCasa(c, (j, x) -> Suerte.jugar(j))))
 		);
 		d.register(
 			literal("mercado")
@@ -224,6 +231,7 @@ public final class Comandos {
 						.then(argument("huecos", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Baul.ampliar(j, IntegerArgumentType.getInteger(x, "huecos")))))
 				)
 		);
+		d.register(literal("mochila").executes(c -> con(c, (j, x) -> Mochila.abrir(j))));
 		d.register(
 			literal("paquetes")
 				.executes(c -> desdeCasa(c, (j, x) -> Paqueteria.abrir(j)))
@@ -627,7 +635,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está vaciando."));
+		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Estamos retirando su contenido."));
 	}
 
 	/** Cómo va la ampliación de la ciudad y, si está parada, qué hay en su sitio. */
@@ -658,7 +666,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Se está vaciando."), true);
+		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Estamos retirando su contenido."), true);
 		return 1;
 	}
 }
