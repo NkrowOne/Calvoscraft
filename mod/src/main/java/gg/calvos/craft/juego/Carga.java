@@ -216,8 +216,8 @@ public final class Carga {
 		return sitio != null && !abierto && !ocupado && sube < 0;
 	}
 
-	private static void decir(MinecraftServer s, UUID menos, String texto) {
-		s.getPlayerList().getPlayers().stream().filter(j -> Sesion.iniciada(j) && !j.getUUID().equals(menos)).forEach(j -> j.sendSystemMessage(Texto.destacado("evento", texto)));
+	private static void decir(UUID menos, String texto) {
+		Notificaciones.aTodos(Notificaciones.Tipo.EVENTOS, Texto.destacado("evento", texto), j -> !j.getUUID().equals(menos));
 	}
 
 	// --- Cuándo -------------------------------------------------------------------------------------------
@@ -245,7 +245,7 @@ public final class Carga {
 		if ((falta -= SEGUNDO) <= 0) {
 			falta = MARGEN;
 			if (!abierto) {
-				decir(s, null, "&fEl &lglobo de carga &fse ha ido sin que nadie abriera el cofre.");
+				decir(null, "&fEl &lglobo de carga &fse ha ido sin que nadie abriera el cofre.");
 			}
 			retirar(s.overworld(), sitio, abierto, false);
 		} else if (!abierto && falta % (30 * SEGUNDO) == 0) {
@@ -432,7 +432,9 @@ public final class Carga {
 	private static void avisar(ServerPlayer j) {
 		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. " + (Marcador.cabe(j.getUUID(), MONEDAS) < MONEDAS ? "" : "&e¤" + MONEDAS + " &fpara cada participante. "));
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para llegar: &e/globo")) : linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
-		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
+		if (Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
+			Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
+		}
 	}
 
 	private static String rumbo() {
@@ -543,7 +545,7 @@ public final class Carga {
 			});
 			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fRecibes también &e¤" + cobra + "&f. " : "&f") + "El globo despega en 2 minutos."));
 			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
-			decir(j.level().getServer(), j.getUUID(), "&e" + Parcelas.nombre(j.getUUID()) + " &fha conseguido la carga del globo.");
+			decir(j.getUUID(), "&e" + Parcelas.nombre(j.getUUID()) + " &fha conseguido la carga del globo.");
 			CalvosCraft.LOG.info("{} abre el globo de carga y se lleva {} monedas", j.getGameProfile().name(), cobra);
 		}
 		return true;

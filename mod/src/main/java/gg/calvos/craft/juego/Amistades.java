@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.AvisoPayload;
 import gg.calvos.craft.red.PeticionPayload;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -57,6 +58,11 @@ final class Amistades {
 	private static final int TARJETA = 60 * 20;
 	private static final Map<UUID, Deque<Long>> ULTIMAS = new HashMap<>();
 	private static final Map<String, Long> AVISADOS = new HashMap<>();
+	/** Recién arrancado, el servidor recibe a todos a la vez: no se dice quién se conecta. Lo que se ve el aviso, en tics los dos. */
+	private static final int ARRANQUE = 3 * 60 * 20, AVISO = 6 * 20;
+	/** Quien sale y vuelve a entrar en este tiempo no se ha ido: ha reiniciado el juego o ha perdido la conexión. */
+	private static final long AUSENCIA = 10 * MINUTO;
+	private static final Map<UUID, Long> SALIERON = new HashMap<>();
 
 	private Amistades() {
 	}
@@ -238,7 +244,7 @@ final class Amistades {
 		if (q == null) {
 			Buzon.dejar(otro, "amigos", nombre + " ha aceptado tu solicitud", "Ya sois amigos", "/perfil amigos");
 		} else {
-			q.sendSystemMessage(Texto.aviso("&a" + nombre + " ha aceptado tu solicitud de amistad." + (Amigos.conMapa(q) ? " &fYa os veis en el mapa." : "")));
+			Notificaciones.decir(q, Notificaciones.Tipo.AMIGOS, Texto.aviso("&a" + nombre + " ha aceptado tu solicitud de amistad." + (Amigos.conMapa(q) ? " &fYa os veis en el mapa." : "")));
 			Amigos.decir(q, nombre + " ha aceptado tu solicitud. Ya os veis en el mapa."); // Con el mapa abierto no se lee el chat.
 		}
 		return true;
@@ -270,6 +276,32 @@ final class Amistades {
 		}
 		l.addLast(t);
 		return false;
+	}
+
+	// ---- Al conectarse ----
+
+	static void sale(UUID id) {
+		SALIERON.put(id, ahora() + AUSENCIA);
+	}
+
+	/** Acaba de entrar: lo ven sus amigos en línea, si no están en una partida ni en un combate. */
+	static void llega(ServerPlayer j) {
+		long t = ahora();
+		SALIERON.values().removeIf(hasta -> hasta <= t);
+		UUID yo = j.getUUID();
+		if (SALIERON.containsKey(yo) || CalvosCraft.servidor().getTickCount() < ARRANQUE) {
+			return;
+		}
+		String nombre = j.getGameProfile().name();
+		for (UUID id : amigos(yo)) {
+			ServerPlayer q = conectado(id);
+			if (q == null || !enLinea(id, yo) || !Sesion.iniciada(q) || Juegos.juega(q) || Combate.enCombate(q) || !Notificaciones.quiere(q, Notificaciones.Tipo.AMIGOS)) {
+				continue;
+			}
+			if (!Peticiones.avisar(q, new AvisoPayload("amigo:" + yo, "amigos", "Amigos", nombre, "", "Acaba de conectarse.", AVISO))) {
+				q.sendSystemMessage(Texto.de("&a" + nombre + " &facaba de conectarse"), true);
+			}
+		}
 	}
 
 	// ---- Avisar ----

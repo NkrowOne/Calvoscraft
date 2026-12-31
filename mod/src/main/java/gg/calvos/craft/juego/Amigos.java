@@ -72,6 +72,7 @@ public final class Amigos {
 	}
 
 	public static void olvidar(UUID id) {
+		Amistades.sale(id);
 		ENVIADO.remove(id);
 		GENTE.remove(id);
 		PERMISOS.remove(id);

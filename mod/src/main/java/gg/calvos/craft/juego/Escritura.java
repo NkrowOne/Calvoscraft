@@ -46,6 +46,7 @@ public final class Escritura {
 		parte("casa", "", "ir", "volver", "visitar", "tp");
 		parte("amigos", "añadir", "crear", "poner", "nuevo", "nueva", "agregar", "invitar", "meter", "guardar", "add", "pedir", "solicitar", "solicitud");
 		parte("amigos", "aceptar", "accept");
+		parte("amigos", "llamar", "voz", "call", "llamada");
 		parte("amigos", "rechazar", "deny", "decline");
 		parte("amigos", "quitar", "eliminar", "borrar", "echar", "expulsar", "sacar", "delete", "remove");
 		parte("amigos", "", "lista", "ver", "list");

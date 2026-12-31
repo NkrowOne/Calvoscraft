@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.dialog.ActionButton;
@@ -31,7 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 final class MenuAmigos {
 	static final String TITULO = "Amigos", ANADIR = "Añadir un amigo";
 	/** Se ha pulsado en la ventana de los amigos, o en la ficha de uno: se vuelve a ella. */
-	private static final String LISTA = "lista", FICHA = "ficha";
+	static final String LISTA = "lista", FICHA = "ficha";
 	private static final int POR_PAGINA = 9, SOLICITUDES = 5, ENVIADAS = 4;
 
 	private static final Buscador.Uso A_QUIEN = Buscador.uso(new Buscador.Uso(
@@ -58,6 +59,9 @@ final class MenuAmigos {
 			.then(parte("aceptar", (j, c) -> hacer(j, c, Accion.ACEPTAR)))
 			.then(parte("rechazar", (j, c) -> hacer(j, c, Accion.RECHAZAR)))
 			.then(parte("cancelar", (j, c) -> hacer(j, c, Accion.CANCELAR)))
+			.then(parte("llamar", (j, c) -> llamada(j, c, Llamadas::llamar)))
+			.then(parte("contestar", (j, c) -> llamada(j, c, Llamadas::contestar)))
+			.then(parte("colgar", (j, c) -> llamada(j, c, Llamadas::colgar)))
 			.then(parte("esconder", (j, c) -> {
 				UUID id = Comandos.pedido(j, c);
 				if (id != null) {
@@ -96,6 +100,14 @@ final class MenuAmigos {
 		UUID id = Comandos.pedido(j, c);
 		if (id != null) {
 			volver(j, c, id, Amistades.texto(que, Amistades.hacer(que, j.getUUID(), id), Parcelas.nombre(id)));
+		}
+	}
+
+	private static void llamada(ServerPlayer j, CommandContext<CommandSourceStack> c, BiFunction<ServerPlayer, UUID, String> que) {
+		UUID id = Comandos.pedido(j, c);
+		String dice = id == null ? null : que.apply(j, id);
+		if (dice != null) {
+			volver(j, c, id, dice);
 		}
 	}
 
@@ -197,28 +209,37 @@ final class MenuAmigos {
 		}
 		String n = Parcelas.nombre(id);
 		boolean amigo = Amistades.son(yo, id), recibida = Amistades.recibidas(yo).contains(id), enviada = Amistades.enviadas(yo).contains(id), esta = Amistades.enLinea(yo, id), construye = Parcelas.permite(yo, id);
-		List<ActionButton> botones = new ArrayList<>();
+		List<ActionButton> botones = new ArrayList<>(), juntos = new ArrayList<>(), suyos = new ArrayList<>(), amistad = new ArrayList<>();
 		if (recibida) {
 			botones.add(principal(boton("lime_dye", "&a&lAceptar la solicitud", "&7Os veréis en el mapa y podréis enviaros sitios", 220, orden("/amigos aceptar " + id + " " + FICHA))));
-			botones.add(boton("barrier", "&cRechazar", "&7No recibirá ningún aviso", 220, orden("/amigos rechazar " + id + " " + LISTA)));
-		} else if (amigo && esta) {
-			botones.add(principal(boton("ender_pearl", "&a&lIr con " + n, "&7Debe aceptar tu petición de teletransporte", 220, orden("/ir " + n))));
+			amistad.add(boton("barrier", "&cRechazar", "&7No recibirá ningún aviso", 220, orden("/amigos rechazar " + id + " " + LISTA)));
 		} else if (!amigo && !enviada) {
 			botones.add(principal(boton("writable_book", "&a&lEnviar una solicitud de amistad", null, 220, orden("/amigos añadir " + id + " " + FICHA))));
 		}
-		botones.add(construye ? boton("oak_fence_gate", "&fRetirarle el permiso para construir", "&7Ahora construye en tus parcelas y en tus bases", 220, orden(Permisos.ABRIR + " retirar " + id + " " + Permisos.FICHA))
-			: boton("oak_fence_gate", "&fDarle permiso para construir", "&7En tus parcelas y en tus bases", 220, orden(Permisos.ABRIR + " dar " + id + " " + Permisos.FICHA)));
+		if (amigo && esta) {
+			juntos.add(boton("ender_pearl", "&fIr a su lado", "&7Debe aceptar tu petición de teletransporte", 220, orden("/ir " + n)));
+			juntos.add(boton("lead", "&fTraer aquí", "&7Debe aceptar tu petición de teletransporte", 220, orden("/traer " + n)));
+			juntos.add(boton("tnt", "&fInvitar a jugar", "&7A la próxima partida de los Juegos del Calvo", 220, orden("/juegos invitar " + id + " " + FICHA)));
+			if (Llamadas.posible(j, id)) {
+				juntos.add(boton("goat_horn", "&fLlamar por voz", "&7Hablaréis a cualquier distancia", 220, orden("/amigos llamar " + id + " " + FICHA)));
+			}
+		}
+		suyos.add(construye ? boton("oak_fence_gate", "&fRetirar el permiso", "&7Ahora construye en tus parcelas y en tus bases", 220, orden(Permisos.ABRIR + " retirar " + id + " " + Permisos.FICHA))
+			: boton("oak_fence_gate", "&fPermitir que construya", "&7En tus parcelas y en tus bases", 220, orden(Permisos.ABRIR + " dar " + id + " " + Permisos.FICHA)));
 		if (!Parcelas.de(id).isEmpty()) {
-			botones.add(boton("grass_block", "&fVisitar su parcela", null, 220, orden("/parcela visitar " + n)));
+			suyos.add(boton("grass_block", "&fVisitar su parcela", null, 220, orden("/parcela visitar " + n)));
 		}
 		if (amigo) {
-			botones.add(boton("bundle", "&fEnviarle un paquete", "&7Llega a su buzón, esté o no en línea", 220, orden("/paquetes enviar " + id)));
+			suyos.add(boton("bundle", "&fEnviar un paquete", "&7Llega a su buzón, esté o no en línea", 220, orden("/paquetes enviar " + id)));
 			boolean oculto = Amigos.escondido(j, id);
-			botones.add(boton("filled_map", oculto ? "&fMostrarle dónde estoy" : "&fOcultarle dónde estoy", oculto ? "&7Volveréis a veros en el mapa" : "&7Dejaréis de veros en el mapa", 220, orden("/amigos esconder " + id + " " + FICHA)));
-			botones.add(boton("barrier", "&cQuitar de mis amigos", "&7Requiere confirmación", 220, orden("/amigos quitar " + id + " " + FICHA)));
+			amistad.add(boton("filled_map", oculto ? "&fMostrarme en su mapa" : "&fOcultarme en su mapa", oculto ? "&7Volveréis a veros en el mapa" : "&7Dejaréis de veros en el mapa", 220, orden("/amigos esconder " + id + " " + FICHA)));
+			amistad.add(boton("barrier", "&cQuitar de mis amigos", "&7Requiere confirmación", 220, orden("/amigos quitar " + id + " " + FICHA)));
 		} else if (enviada) {
-			botones.add(boton("barrier", "&cCancelar la solicitud", null, 220, orden("/amigos cancelar " + id + " " + LISTA)));
+			amistad.add(boton("barrier", "&cCancelar la solicitud", null, 220, orden("/amigos cancelar " + id + " " + LISTA)));
 		}
+		botones.addAll(Ventanas.grupo("Juntos", juntos));
+		botones.addAll(Ventanas.grupo("Construir y compartir", suyos));
+		botones.addAll(Ventanas.grupo("Amistad", amistad));
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(
 			new Cifra("Jugador", n, true), new Cifra("Ahora", esta ? amigo ? Perfil.donde(j, id) : "En línea" : "Sin conexión"), new Cifra("Construye contigo", construye ? "Sí" : "No")
 		)));

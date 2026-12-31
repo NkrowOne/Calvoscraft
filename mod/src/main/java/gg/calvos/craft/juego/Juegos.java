@@ -18,6 +18,7 @@ import gg.calvos.craft.juego.Partida.Tipo;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -99,6 +100,8 @@ public final class Juegos {
 	private static final int CALMA = 20 * 60 * 20, CALMA_NO = 60 * 60 * 20;
 	/** Lo que se separan el aviso de una partida automática y el del globo de carga. */
 	private static final int HUECO = 5 * 60 * 20;
+	/** Lo que se recuerda a quién quería invitar, mientras elige un juego. */
+	private static final int ELEGIR = 3 * 60 * 20;
 	/** Lo que se espera a quien viene de fuera de la ciudad. */
 	private static final int CAMINO = 8 * 20;
 	/** Entre una partida y la siguiente que pide un jugador. */
@@ -144,6 +147,14 @@ public final class Juegos {
 	/** Cuántas lonchas del escenario hay puestas. */
 	private static int lonchas;
 	private static final Set<UUID> APUNTADOS = new LinkedHashSet<>();
+	/** Las invitaciones de amigos a la partida que se convoca: «quien invita» «a quién». */
+	private static final Set<String> INVITADOS = new HashSet<>();
+	/** A quién invitará cada uno en cuanto elija un juego o se apunte, y hasta cuándo se recuerda. */
+	private static final Map<UUID, Elegido> ELEGIDOS = new HashMap<>();
+
+	private record Elegido(UUID quien, int hasta) {
+	}
+
 	/** Los últimos que se han enseñado en las tarjetas; nada, si no se ha enseñado ninguno en esta partida. */
 	private static List<UUID> caras;
 	/** Los que están ahora en el mundo de los juegos, con su partida. */
@@ -365,6 +376,7 @@ public final class Juegos {
 		lonchas = 0;
 		caras = null;
 		APUNTADOS.clear();
+		INVITADOS.clear();
 		if (torneo && !Torneo.primera()) {
 			APUNTADOS.addAll(Torneo.siguen());
 			return; // El resto ya sabe que hay torneo: puede entrar desde /juegos.
@@ -373,8 +385,12 @@ public final class Juegos {
 			APUNTADOS.add(quien.getUUID());
 		}
 		caras();
+		ServerPlayer amigo = quien == null ? null : traer(quien); // Su tarjeta dice quién lo invita: no necesita otra.
 		for (ServerPlayer j : conectados()) {
 			boolean cita = asalto || torneo;
+			if (j == amigo) {
+				continue;
+			}
 			if (j == quien || !cita && ahora() < CALLADOS.getOrDefault(j.getUUID(), 0)) {
 				continue;
 			}
@@ -503,10 +519,73 @@ public final class Juegos {
 			alDia();
 			sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1);
 			nota(j);
+			traer(j);
 		} else {
 			entrar(j, false, 0, 1);
 			titulo(j, "", "&fVuela para ver mejor. &eLanza tomates", 5, 50, 15);
 		}
+	}
+
+	// --- Invitar a un amigo ---------------------------------------------------------------------------
+
+	/** Si está apuntado y aún puede invitar a esa persona. */
+	static boolean invitable(ServerPlayer j, UUID id) {
+		return fase == Fase.ESPERA && apuntado(j) && !APUNTADOS.contains(id) && !INVITADOS.contains(j.getUUID() + " " + id);
+	}
+
+	/** @return lo que se le dice, o null si antes tiene que elegir un juego o apuntarse: se le abre el menú */
+	static String invitar(ServerPlayer j, UUID quien) {
+		UUID id = Cuentas.titular(quien);
+		String nombre = Parcelas.nombre(id);
+		if (!Amistades.son(j.getUUID(), id)) {
+			return "Solo puedes invitar a tus amigos. Envíale antes una solicitud a " + nombre + ".";
+		}
+		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+		if (otro == null || !Amistades.enLinea(j.getUUID(), id)) {
+			return nombre + " no está en línea.";
+		}
+		if (Marcador.apagado()) {
+			return "Los Juegos del Calvo están desactivados.";
+		}
+		if (fase != Fase.NADA && fase != Fase.ESPERA) {
+			return "Hay una partida en marcha. Podrás invitar a " + nombre + " a la siguiente.";
+		}
+		if (fase == Fase.NADA || !apuntado(j)) {
+			ELEGIDOS.put(j.getUUID(), new Elegido(id, ahora() + ELEGIR));
+			MenuJuegos.abrir(j, fase == Fase.NADA ? "Elige un juego y " + nombre + " recibirá tu invitación." : "Participa y " + nombre + " recibirá tu invitación.");
+			return null;
+		}
+		if (APUNTADOS.contains(id)) {
+			return nombre + " ya participa.";
+		}
+		if (!INVITADOS.add(j.getUUID() + " " + id)) {
+			return "Ya has invitado a " + nombre + " a esta partida.";
+		}
+		if (!Nombres.ignora(otro, j)) {
+			CALLADOS.put(id, ahora() + CALMA);
+			String yo = j.getGameProfile().name();
+			boolean fuera = !Viajes.estaEnCasa(otro);
+			int quedan = Math.max(20, espera - t);
+			String detalle = "Te invita a jugar a «" + partida.tipo.nombre + "». " + premio(otro, partida.tipo) + (fuera ? "Se juega en la ciudad: viajas al aceptar." : partida.tipo.breve + ".");
+			if (!Peticiones.mostrar(otro, new PeticionPayload(INVITACION, "", j.getUUID(), cabecera(), yo, detalle, fuera ? "Ir a jugar" : "Participar", "Ahora no", quedan, ESPERA), "/juegos participar", "", fuera)) {
+				var linea = Texto.destacado("evento", "&f&l" + yo + "&f te invita a jugar a «" + partida.tipo.nombre + "». Empieza en " + Math.max(1, quedan / 20) + " s. ");
+				otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + partida.tipo.reglas)));
+			}
+		}
+		return "Has invitado a " + nombre + " a «" + partida.tipo.nombre + "».";
+	}
+
+	/** Acaba de convocar o de apuntarse: invita a quien había elegido. @return a quién, o null */
+	private static ServerPlayer traer(ServerPlayer j) {
+		Elegido e = ELEGIDOS.remove(j.getUUID());
+		if (e == null || e.hasta < ahora() || APUNTADOS.contains(e.quien)) {
+			return null;
+		}
+		String dice = invitar(j, e.quien);
+		if (dice != null) {
+			j.sendSystemMessage(Texto.aviso("&f" + dice));
+		}
+		return INVITADOS.contains(j.getUUID() + " " + e.quien) ? CalvosCraft.servidor().getPlayerList().getPlayer(e.quien) : null;
 	}
 
 	/** El comando /juegos salir. */
@@ -1379,6 +1458,7 @@ public final class Juegos {
 				.executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.abrir(j)))
 				.then(literal("participar").executes(c -> Comandos.con(c, (j, x) -> participar(j))))
 				.then(literal("salir").executes(c -> Comandos.con(c, (j, x) -> dejar(j))))
+				.then(MenuJuegos.invitar())
 				.then(literal("clasificacion").executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.clasificacion(j))))
 				.then(literal("eventos").executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.eventos(j))))
 				.then(literal("titulo").executes(c -> Comandos.con(c, (j, x) -> encima(j, Marcador.titulo(j.getUUID()) ? "&fLlevas puesto el título &dMáquina" : "&fEl título &dMáquina &fes de quien gana la semana"))))

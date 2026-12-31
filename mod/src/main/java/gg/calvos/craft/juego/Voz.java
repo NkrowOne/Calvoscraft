@@ -34,6 +34,7 @@ public final class Voz {
 	}
 
 	public static void tick(MinecraftServer servidor) {
+		Llamadas.tick(servidor);
 		if (centralita == null || servidor.getTickCount() % 5 != 0) {
 			return;
 		}

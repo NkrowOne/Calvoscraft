@@ -212,7 +212,7 @@ public final class Caza {
 		CalvosCraft.LOG.info("Noche de caza: {}", e.guaridas);
 		decir(s, "&f&lNoche de caza&f: " + juntar(l.stream().map(x -> "&6" + x.en("") + "&f").toList()) + (l.size() > 1 ? " han" : " ha") + " aparecido fuera de la ciudad. Tienes hasta las &e" + hasta() + "&f. " + premio() + " ", "Para llegar", "&a[Ver el camino]");
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(j) && !Juegos.juega(j)) {
+			if (Sesion.iniciada(j) && !Juegos.juega(j) && Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
 				Juegos.sonar(j, SoundEvents.RAID_HORN.value(), 24, 0.8F);
 			}
 		}
@@ -267,9 +267,10 @@ public final class Caza {
 		}
 	}
 
+	/** A quien ha silenciado los eventos, solo que ha empezado. */
 	private static void decir(MinecraftServer s, String texto, String para, String boton) {
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(j) && !Bienvenida.ocupada(j)) {
+			if (Sesion.iniciada(j) && !Bienvenida.ocupada(j) && (para != null || Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS))) {
 				var linea = Texto.destacado("evento", texto);
 				j.sendSystemMessage(para == null || Juegos.juega(j) ? linea : Bedrock.es(j) ? linea.append(Texto.de(para + ": &e/caza")) : linea.append(Texto.boton(boton, "/caza", "&fTe indica por dónde ir")));
 			}

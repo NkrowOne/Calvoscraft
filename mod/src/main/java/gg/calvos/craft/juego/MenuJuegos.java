@@ -4,13 +4,20 @@ import static gg.calvos.craft.juego.Ventanas.boton;
 import static gg.calvos.craft.juego.Ventanas.jugador;
 import static gg.calvos.craft.juego.Ventanas.tabla;
 import static gg.calvos.craft.juego.Ventanas.texto;
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.juego.Partida.Tipo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.dialog.ActionButton;
@@ -28,6 +35,10 @@ final class MenuJuegos {
 	private static final int ANCHO = 230, MEDIO = 126;
 	/** Los participantes que caben en la ventana; si hay más, el último hueco dice cuántos. */
 	private static final int A_LA_VISTA = 12;
+	/** Los amigos a los que se ofrece invitar. */
+	private static final int OFRECIDOS = 4;
+	/** Se ha pulsado en esta ventana: se vuelve a ella. */
+	private static final String LISTA = "lista";
 	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
 	private static final Map<String, String> DIBUJOS = Map.of(
 		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "esbirros", "iron_axe", "dice", "breeze_rod", "brocha", "orange_dye"
@@ -40,14 +51,48 @@ final class MenuJuegos {
 		return new StaticAction(new ClickEvent.RunCommand(comando));
 	}
 
+	/** /juegos invitar: a un amigo, desde esta ventana, desde su ficha o escrito en el chat. */
+	static LiteralArgumentBuilder<CommandSourceStack> invitar() {
+		return literal("invitar").executes(c -> Comandos.con(c, (j, x) -> abrir(j))).then(
+			argument("jugador", StringArgumentType.word()).suggests(Comandos.NOMBRES).executes(c -> Comandos.con(c, (j, x) -> invitar(j, x, "")))
+				.then(argument("ventana", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> invitar(j, x, StringArgumentType.getString(x, "ventana")))))
+		);
+	}
+
+	private static void invitar(ServerPlayer j, CommandContext<CommandSourceStack> c, String ventana) {
+		UUID id = Comandos.pedido(j, c);
+		String dice = id == null ? null : Juegos.invitar(j, id);
+		if (dice == null) {
+			return; // O no se sabe a quién, o ya tiene delante el menú para elegir un juego.
+		}
+		if (ventana.equals(LISTA)) {
+			abrir(j, dice);
+		} else if (ventana.equals(MenuAmigos.FICHA)) {
+			MenuAmigos.ficha(j, id, dice);
+		} else {
+			j.sendSystemMessage(Texto.aviso("&f" + dice));
+		}
+	}
+
+	/** Para quien ya participa: sus amigos en línea que aún no. */
+	private static List<ActionButton> amigos(ServerPlayer j) {
+		return Amistades.ordenados(j.getUUID()).stream().filter(id -> Amistades.enLinea(j.getUUID(), id) && Juegos.invitable(j, id)).limit(OFRECIDOS)
+			.map(id -> Ventanas.deJugador(Parcelas.nombre(id), "&aInvitar a &f" + Parcelas.nombre(id), "&7Recibirá una tarjeta para participar", ANCHO, orden("/juegos invitar " + id + " " + LISTA))).toList();
+	}
+
 	static void abrir(ServerPlayer j) {
+		abrir(j, null);
+	}
+
+	/** @param aviso lo que acaba de pasar, o null */
+	static void abrir(ServerPlayer j, String aviso) {
 		List<ActionButton> botones = new ArrayList<>();
 		List<DialogBody> cuerpo = new ArrayList<>();
 		Partida p = Juegos.actual();
 		if (Marcador.apagado() && !Juegos.juega(j)) {
 			cuerpo.add(texto("&fLos juegos están desactivados por ahora."));
 		} else if (p == null) {
-			elegir(j);
+			elegir(j, aviso);
 			return;
 		} else {
 			boolean juega = Juegos.juega(j), espera = Juegos.enEspera(), apuntado = espera && Juegos.apuntado(j);
@@ -56,7 +101,7 @@ final class MenuJuegos {
 				new Ventanas.Cifra(p.tipo.nombre, espera ? "Empieza en " + Juegos.faltan() + " s" : Juegos.acabada() ? "Ha terminado" : "En juego").con("juego_" + p.tipo.clave()),
 				new Ventanas.Cifra("Participantes", String.valueOf(quienes.size()))
 			));
-			cuerpo.add(texto((apuntado ? "&aParticipas. &fViajarás a la partida al empezar.\n" : juega ? "&aEstás en la partida.\n" : "") + "&7" + p.tipo.reglas));
+			cuerpo.add(texto((aviso == null ? "" : "&e" + aviso + "\n") + (apuntado ? "&aParticipas. &fViajarás a la partida al empezar.\n" : juega ? "&aEstás en la partida.\n" : "") + "&7" + p.tipo.reglas));
 			if (!quienes.isEmpty()) {
 				cuerpo.add(participantes(quienes));
 			}
@@ -64,6 +109,7 @@ final class MenuJuegos {
 				botones.add(boton("&cSalir de la partida", "&7Recuperas tu inventario y vuelves a donde estabas", ANCHO, orden("/juegos salir")));
 			} else if (apuntado) {
 				botones.add(boton("&cSalir de la lista", "&7Puedes volver a unirte antes de que empiece", ANCHO, orden("/juegos salir")));
+				botones.addAll(amigos(j));
 			} else if (espera) {
 				botones.add(Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
 					: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
@@ -90,7 +136,7 @@ final class MenuJuegos {
 	}
 
 	/** Sin ninguna partida en marcha: los juegos delante, y de lo demás, lo justo. */
-	private static void elegir(ServerPlayer j) {
+	private static void elegir(ServerPlayer j, String aviso) {
 		List<ActionButton> botones = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
 			if (!k.convocable()) {
@@ -110,7 +156,7 @@ final class MenuJuegos {
 		Ventanas.abrir(
 			j, TITULO, true, DialogAction.CLOSE,
 			List.of(
-				texto("&fElige un juego. Tu inventario queda guardado."),
+				texto((aviso == null ? "&fElige un juego." : "&e" + aviso) + " &fTu inventario queda guardado."),
 				Ventanas.despues(Ventanas.cifras(new Ventanas.Cifra("Torneo", Torneo.cuando()).con("torneo"), new Ventanas.Cifra("Asalto del Rey Creeper", Asalto.cuando()).con("asalto"), new Ventanas.Cifra("Noche de caza", Caza.fecha()).con("caza")))
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 3

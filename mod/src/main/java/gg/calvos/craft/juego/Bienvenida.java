@@ -160,7 +160,8 @@ public final class Bienvenida {
 		if (instalar) {
 			Recordatorio.dejar(j);
 		}
-		boolean dicho = instalar || Novedades.avisar(j) || Consejos.evento(j);
+		boolean calla = !Notificaciones.quiere(j, Notificaciones.Tipo.ENTRADA);
+		boolean dicho = instalar || calla || Novedades.avisar(j) || Consejos.evento(j);
 		boolean presentada = !dicho && Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES;
 		if (presentada) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
@@ -175,9 +176,9 @@ public final class Bienvenida {
 		Calvomatica.devolver(j);
 		Suerte.devolver(j);
 		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
-			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+¤" + Parcelas.cuenta(j.getUUID()).ventas));
+			Notificaciones.decir(j, Notificaciones.Tipo.VENTAS, Texto.aviso("&fTus ventas en el mercado: &e+¤" + Parcelas.cuenta(j.getUUID()).ventas));
 			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
-		} else if (dicho && !presentada) {
+		} else if (dicho && !presentada && !calla) {
 			return;
 		} else if (recordarModpack(j)) {
 			Recordatorio.dejar(j);
@@ -276,6 +277,7 @@ public final class Bienvenida {
 		boolean nuevo = Parcelas.estrenarKit(j.getUUID());
 		Economia.activo(j);
 		Antiguedad.alEntrar(j.getUUID());
+		Amistades.llega(j);
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));

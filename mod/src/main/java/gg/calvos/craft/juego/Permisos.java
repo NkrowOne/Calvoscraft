@@ -112,7 +112,7 @@ final class Permisos {
 		if (otro == null) {
 			Buzon.dejar(id, "parcela", yo + " te ha dado permiso", que, Parcelas.de(j.getUUID()).isEmpty() ? "/perfil amigos" : "/parcela visitar " + yo);
 		} else {
-			otro.sendSystemMessage(Texto.aviso("&a" + yo + " te ha dado permiso para construir. &f" + que + "."));
+			Notificaciones.decir(otro, Notificaciones.Tipo.AMIGOS, Texto.aviso("&a" + yo + " te ha dado permiso para construir. &f" + que + "."));
 		}
 	}
 

@@ -191,6 +191,9 @@ public final class Explora {
 			Parcelas.anotar("Lugares del mundo", x.paga);
 		});
 		ULTIMA.put(j.getUUID(), j.position());
+		if (!Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
+			return;
+		}
 		Misiones.sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.35F, 1.35F);
 		int van = van(j);
 		if (!Peticiones.avisar(j, new AvisoPayload("mundo:" + x.clave, "salvaje", "Lugar del mundo · " + van + " de " + CLASES.size(), x.rotulo, "+¤" + x.paga, x.dice, A_LA_VISTA))) {

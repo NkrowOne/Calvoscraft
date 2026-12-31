@@ -276,7 +276,7 @@ public enum Monumento implements StringRepresentable {
 			aviso.append(Texto.boton("&a[Ver la obra]", "/monedas estatua", "&7Progreso de la obra y premios por aportar"));
 		}
 		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(j)) {
+			if (Sesion.iniciada(j) && Notificaciones.quiere(j, Notificaciones.Tipo.JUGADORES)) {
 				j.sendSystemMessage(aviso);
 				j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.9F);
 			}

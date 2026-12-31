@@ -40,7 +40,9 @@ public final class Perfil {
 	private static final int ANCHO = 122;
 
 	private enum Pestana {
-		HOY("Hoy", "bell"), PROGRESO("Progreso", "target"), CASA("Mi casa", "grass_block"), CIUDAD("Ciudad", "compass"), AMIGOS("Amigos", "player_head"), AJUSTES("Ajustes", "comparator"), AVISOS("Avisos", "bell");
+		HOY("Hoy", "bell"), PROGRESO("Progreso", "target"), CASA("Mi casa", "grass_block"), CIUDAD("Ciudad", "compass"), AMIGOS("Amigos", "player_head"), AJUSTES("Ajustes", "comparator"), AVISOS("Avisos", "bell"),
+		/** Se abre desde Ajustes. */
+		NOTIFICACIONES("Notificaciones", "bell");
 
 		final String nombre, icono;
 
@@ -52,11 +54,16 @@ public final class Perfil {
 		String clave() {
 			return this.name().toLowerCase();
 		}
+
+		/** Si sale entre las pestañas. */
+		boolean aLaVista() {
+			return this != NOTIFICACIONES;
+		}
 	}
 
-	/** Cómo se dibuja: una fila entera, un cuadrado con su figura, una ficha con más datos, un botón dentro de la ficha anterior o una línea al pie. */
+	/** Cómo se dibuja: una fila entera, un cuadrado con su figura, una ficha con más datos, un botón dentro de la ficha anterior, una línea al pie, un interruptor o el botón de arriba. */
 	private enum Forma {
-		FILA, AZULEJO, FICHA, DENTRO, PIE
+		FILA, AZULEJO, FICHA, DENTRO, PIE, INTERRUPTOR, ARRIBA
 	}
 
 	/** Una cosa que se puede abrir. Se crea con {@link #opcion} y se completa con lo que haga falta. */
@@ -64,7 +71,7 @@ public final class Perfil {
 		final Forma forma;
 		final String figura, icono, nombre, detalle;
 		final Action accion;
-		String seccion, cara, pulsa, grande;
+		String seccion, cara, pulsa, grande, abre;
 		int van = -1, de;
 		boolean destaca, lejos;
 		Boolean puesto;
@@ -125,6 +132,9 @@ public final class Perfil {
 			}
 			if (this.grande != null) {
 				m.append(";grande=").append(this.grande);
+			}
+			if (this.abre != null) {
+				m.append(";abre=").append(this.abre);
 			}
 			if (this.puesto != null) {
 				m.append(";puesto=").append(this.puesto ? 1 : 0);
@@ -221,18 +231,23 @@ public final class Perfil {
 		for (Pestana p : Pestana.values()) {
 			List<Opcion> l = opciones(j, p);
 			long avisos = l.stream().filter(o -> o.destaca).count();
-			if (p != Pestana.AVISOS) {
+			if (p != Pestana.AVISOS && p.aLaVista()) {
 				botones.add(Ventanas.con(Ventanas.boton(p.nombre, null, ANCHO, orden("/perfil " + p.clave())), "zona=pestana;clave=" + p.clave() + (avisos > 0 ? ";cuantos=" + avisos : "")));
 			}
 			l.forEach(o -> botones.add(o.boton(p, true)));
 		}
 		botones.add(Ventanas.con(Ventanas.boton(Texto.numero(Parcelas.cuenta(j.getUUID()).monedas), "&7Mis monedas", ANCHO, orden("/monedas")), "zona=monedas"));
 		botones.add(Ventanas.con(Ventanas.boton("Avisos", null, ANCHO, orden("/perfil avisos")), "zona=campana" + (nuevos > 0 ? ";cuantos=" + nuevos : "")));
+		botones.add(Ventanas.con(Ventanas.boton("Gestionar", null, ANCHO, orden("/perfil notificaciones")), "zona=gestionar;abre=" + Pestana.NOTIFICACIONES.clave()));
 		String marcas = "v=1;perfil=" + j.getGameProfile().name() + ";hecho=" + parte + (pedida != null ? ";abre=" + pedida.clave() : "");
 		Ventanas.abrir(j, Marca.poner(Texto.de("&lMi perfil"), marcas), true, DialogAction.CLOSE, List.of(), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 3);
 	}
 
 	private static void suelta(ServerPlayer j, Pestana p, int parte, int nuevos) {
+		if (p == Pestana.NOTIFICACIONES) {
+			notificacionesSueltas(j);
+			return;
+		}
 		List<Opcion> l = opciones(j, p);
 		List<DialogBody> cuerpo = new ArrayList<>();
 		if (p == Pestana.HOY) {
@@ -250,11 +265,25 @@ public final class Perfil {
 		}
 		List<ActionButton> botones = new ArrayList<>(l.stream().map(o -> o.boton(p, false)).toList());
 		for (Pestana q : Pestana.values()) {
-			if (q != p) {
+			if (q != p && q.aLaVista()) {
 				botones.add(Ventanas.discreto(Ventanas.boton(q.icono, q.nombre + (q == Pestana.AVISOS && nuevos > 0 ? " &e" + nuevos : ""), null, ANCHO, orden("/perfil " + q.clave()))));
 			}
 		}
 		Ventanas.abrir(j, "&lMi perfil" + (p == Pestana.HOY ? "" : " · " + p.nombre), true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 3);
+	}
+
+	private static void notificacionesSueltas(ServerPlayer j) {
+		List<ActionButton> botones = new ArrayList<>();
+		for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
+			boolean si = Notificaciones.activado(j, t);
+			botones.add(Ventanas.boton(si ? "lime_dye" : "gray_dye", (si ? "&a" : "&7") + t.nombre + ": " + (si ? "sí" : "no"), "&7" + (si ? t.trae : t.calla), 180, orden("/perfil aviso " + t.clave())));
+		}
+		boolean calla = Notificaciones.silencio(j);
+		botones.add(Ventanas.discreto(Ventanas.boton("clock", calla ? "Reactivar las notificaciones" : "Silenciar durante una hora", null, 180, orden("/perfil silencio"))));
+		botones.add(Ventanas.discreto(Ventanas.boton("comparator", "Volver a Ajustes", null, 180, orden("/perfil ajustes"))));
+		String t = calla ? "&eSilenciadas hasta las " + Notificaciones.hasta(j) + ". &fLas peticiones, los eventos y los ataques a tu base llegan al chat."
+			: "&fElige qué avisos aparecen en tu pantalla. Si silencias las peticiones, los eventos o los ataques a tu base, llegarán al chat.";
+		Ventanas.abrir(j, "&lNotificaciones", true, DialogAction.CLOSE, List.of(Ventanas.texto(t)), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 2);
 	}
 
 	// ---- Qué hay en cada pestaña ----
@@ -268,6 +297,7 @@ public final class Perfil {
 			case AMIGOS -> amigos(j);
 			case AJUSTES -> ajustes(j);
 			case AVISOS -> avisos(j);
+			case NOTIFICACIONES -> notificaciones(j);
 		};
 	}
 
@@ -517,9 +547,13 @@ public final class Perfil {
 			mapa.puesto = !Amigos.oculto(j);
 			l.add(mapa);
 		}
-		Opcion alEntrar = opcion(Forma.FICHA, "campana", "bell", "Recordatorio", Recordatorio.quitado(j) ? "No sale al entrar" : "Sale al entrar", "/perfil recordatorio");
-		alEntrar.puesto = !Recordatorio.quitado(j);
-		l.add(alEntrar);
+		int silenciados = Notificaciones.silenciados(j);
+		Opcion notificaciones = opcion(
+			Forma.FICHA, "campana", "bell", "Notificaciones",
+			Notificaciones.silencio(j) ? "Silencio hasta las " + Notificaciones.hasta(j) : silenciados == 0 ? "Elige las que quieres" : silenciados == 1 ? "Un tipo silenciado" : silenciados + " tipos silenciados", "/perfil notificaciones"
+		);
+		notificaciones.abre = Pestana.NOTIFICACIONES.clave();
+		l.add(notificaciones);
 		l.add(opcion(Forma.FICHA, "novedades", "goat_horn", "Novedades", "Qué ha cambiado", "/novedades"));
 		l.add(opcion(Forma.FICHA, "ayuda", "book", "Ayuda", "Primeros pasos y dudas", "/ayuda"));
 		String discord = Vinculos.nombre(j.getUUID());
@@ -536,6 +570,27 @@ public final class Perfil {
 		}).toList();
 	}
 
+	/** Un interruptor por tipo, con el de Discord al lado si le puede llegar. */
+	private static List<Opcion> notificaciones(ServerPlayer j) {
+		List<Opcion> l = new ArrayList<>();
+		boolean calla = Notificaciones.silencio(j);
+		Opcion hora = opcion(Forma.ARRIBA, "campana", "clock", calla ? "Silenciadas hasta las " + Notificaciones.hasta(j) : "Elige qué avisos aparecen en tu pantalla", "", "/perfil silencio").pulsa(calla ? "Reactivar" : "Silenciar una hora");
+		hora.puesto = !calla;
+		l.add(hora);
+		for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
+			Opcion o = opcion(Forma.INTERRUPTOR, t.figura, t.icono, t.nombre, Notificaciones.activado(j, t) ? t.trae : t.calla, "/perfil aviso " + t.clave());
+			o.puesto = Notificaciones.activado(j, t);
+			l.add(o);
+			Boolean discord = t.discord == null ? null : Vinculos.elegido(j, t.discord);
+			if (discord != null) {
+				Opcion d = opcion(Forma.DENTRO, "discord", "writable_book", "Discord", discord ? "También te avisa Ivy en Discord" : "Ivy no te avisa en Discord", "/perfil aviso " + t.clave() + " discord");
+				d.puesto = discord;
+				l.add(d);
+			}
+		}
+		return l;
+	}
+
 	// ---- Lo que solo se pide desde aquí ----
 
 	static void ivy(ServerPlayer j) {
@@ -549,9 +604,15 @@ public final class Perfil {
 		volver(j);
 	}
 
-	static void recordatorio(ServerPlayer j) {
-		Recordatorio.quitar(j, !Recordatorio.quitado(j));
-		volver(j);
+	static void silencio(ServerPlayer j) {
+		Notificaciones.pausar(j);
+		abrir(j, Pestana.NOTIFICACIONES);
+	}
+
+	/** Activa o silencia un tipo de avisos. @param discord si es el mensaje privado de Ivy */
+	static void aviso(ServerPlayer j, String cual, boolean discord) {
+		Notificaciones.cambiar(j, cual, discord);
+		abrir(j, Pestana.NOTIFICACIONES);
 	}
 
 	/** El mismo menú de los postes, sin tener que buscar uno. */

@@ -130,7 +130,7 @@ public final class MapaPropio {
 	private long espera, avisoHasta;
 	private String aviso;
 	/** De qué hablan esas respuestas. */
-	private static final Pattern RESPUESTA = Pattern.compile("\\b(casas?|lugar|combate|partida|juego|peticion|linea|jugador|monedas|enviar|enviado|ciudad|creativo|paquetes|voz|grupo)\\b"),
+	private static final Pattern RESPUESTA = Pattern.compile("\\b(casas?|lugar|combate|partida|juego|peticion|linea|jugador|monedas|enviar|enviado|ciudad|creativo|paquetes|voz|grupo|llamando|llamada)\\b"),
 		PETICION = Pattern.compile("\\b(tu|otra) peticion\\b");
 	/** A quién se le ha pedido un viaje, y hasta cuándo puede contestar. */
 	private static String pedidoA = "";
@@ -664,8 +664,12 @@ public final class MapaPropio {
 		if (!nuevo) {
 			hace.add(new Accion("paquetes", "Enviar un paquete", () -> this.mandar("paquetes enviar " + n)));
 			hace.add(new Accion("monedas", "Enviar monedas", () -> Minecraft.getInstance().gui.setScreen(CasillaPropia.monedas(this.pantalla, n, cuantas -> this.mandar("pagar " + n + " " + cuantas)))));
-			if (p.enLinea() && !p.bedrock() && invitable(p.id())) { // En Bedrock no hay chat de voz.
-				hace.add(new Accion("mapa_voz", "Invitar a mi grupo de voz", () -> this.mandar("voicechat invite " + n)));
+			if (p.enLinea() && p.trato() == Trato.MUTUO && GentePropia.permisos != null) {
+				hace.add(new Accion("juegos", "Invitar a jugar", () -> this.orden("juegos invitar " + n)));
+			}
+			boolean llama = p.trato() == Trato.MUTUO && GentePropia.permisos != null;
+			if (p.enLinea() && !p.bedrock() && conVoz(p.id(), llama)) { // En Bedrock no hay chat de voz.
+				hace.add(llama ? new Accion("mapa_voz", "Llamar por voz", () -> this.mandar("amigos llamar " + n)) : new Accion("mapa_voz", "Invitar a mi grupo de voz", () -> this.mandar("voicechat invite " + n)));
 			}
 		}
 		if (p.trato() == Trato.MUTUO) {
@@ -688,17 +692,23 @@ public final class MapaPropio {
 		Minecraft.getInstance().gui.setScreen(new ChatScreen(orden, false));
 	}
 
-	/** Si se está en un grupo de Simple Voice Chat y esa persona no. Se le pregunta sin depender de él para compilar. */
-	private static boolean invitable(UUID quien) {
+	/**
+	 * Si se puede hablar con esa persona por Simple Voice Chat y aún no se comparte grupo. Se le pregunta sin depender de él para compilar.
+	 *
+	 * @param llama si basta con que los dos tengan voz; si no, hay que estar en un grupo al que invitarla
+	 */
+	private static boolean conVoz(UUID quien, boolean llama) {
 		try {
 			Object estados = Class.forName("de.maxhenkel.voicechat.voice.client.ClientManager").getMethod("getPlayerStateManager").invoke(null);
 			Object mio = estados == null ? null : estados.getClass().getMethod("getGroupID").invoke(estados);
-			return mio != null && !mio.equals(estados.getClass().getMethod("getGroup", UUID.class).invoke(estados, quien));
+			if (mio == null) {
+				return llama && estados != null && !(boolean) estados.getClass().getMethod("isDisconnected").invoke(estados) && !(boolean) estados.getClass().getMethod("isPlayerDisconnected", UUID.class).invoke(estados, quien);
+			}
+			return !mio.equals(estados.getClass().getMethod("getGroup", UUID.class).invoke(estados, quien));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			return false; // Sin el chat de voz, o con otra versión.
 		}
 	}
-
 
 	private static String estado(Persona p, Amigo a) {
 		String aqui = p.enLinea() ? "En línea" : "Sin conexión";

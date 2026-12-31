@@ -180,8 +180,9 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
-		/** No quiere el recordatorio de lo pendiente al entrar. */
-		public boolean sinRecordatorio;
+		/** Los tipos de avisos que ha silenciado y, si los ha silenciado todos durante una hora, hasta cuándo (ver Notificaciones). */
+		Set<String> silenciados = new TreeSet<>();
+		long silencioHasta;
 		/** Los amigos que no ven dónde está (ver Amigos). */
 		Set<UUID> escondidos = new HashSet<>();
 		/** Sus amigos. Siempre lo son los dos: cada uno está en la lista del otro (ver Amistades). */
