@@ -33,7 +33,7 @@
       "Los menús tienen ahora las mismas medidas, con la lista arriba, los detalles de lo que eliges debajo y los botones siempre en el mismo sitio.",
       "La Calvomática es más grande y enseña los premios de cada cápsula.",
       "En la Armería ves cada artículo antes de comprarlo, y la defensa de tu base tiene un estante propio.",
-      "Las tiendas llevan fotos de la ciudad."
+      {"texto": "En varias tiendas ves el precio debajo de cada objeto, sin tener que elegirlo.", "solo": "java"}
      ]
     },
     {

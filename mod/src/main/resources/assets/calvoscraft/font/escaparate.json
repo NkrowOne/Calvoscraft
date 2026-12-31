@@ -25,7 +25,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_00.png",
+   "file": "calvoscraft:font/escaparate_bazar0_00.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -34,7 +34,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_01.png",
+   "file": "calvoscraft:font/escaparate_bazar0_01.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -43,7 +43,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_02.png",
+   "file": "calvoscraft:font/escaparate_bazar0_02.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -52,7 +52,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_10.png",
+   "file": "calvoscraft:font/escaparate_bazar0_10.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -61,7 +61,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_11.png",
+   "file": "calvoscraft:font/escaparate_bazar0_11.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -70,7 +70,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_12.png",
+   "file": "calvoscraft:font/escaparate_bazar0_12.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -79,7 +79,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_20.png",
+   "file": "calvoscraft:font/escaparate_bazar0_20.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -88,7 +88,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_21.png",
+   "file": "calvoscraft:font/escaparate_bazar0_21.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -97,7 +97,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_22.png",
+   "file": "calvoscraft:font/escaparate_bazar0_22.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -106,7 +106,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_30.png",
+   "file": "calvoscraft:font/escaparate_bazar0_30.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -115,7 +115,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_31.png",
+   "file": "calvoscraft:font/escaparate_bazar0_31.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -124,7 +124,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_bazar_32.png",
+   "file": "calvoscraft:font/escaparate_bazar0_32.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -133,7 +133,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_00.png",
+   "file": "calvoscraft:font/escaparate_bazar1_00.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -142,7 +142,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_01.png",
+   "file": "calvoscraft:font/escaparate_bazar1_01.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -151,7 +151,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_02.png",
+   "file": "calvoscraft:font/escaparate_bazar1_02.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -160,7 +160,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_10.png",
+   "file": "calvoscraft:font/escaparate_bazar1_10.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -169,7 +169,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_11.png",
+   "file": "calvoscraft:font/escaparate_bazar1_11.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -178,7 +178,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_12.png",
+   "file": "calvoscraft:font/escaparate_bazar1_12.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -187,7 +187,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_20.png",
+   "file": "calvoscraft:font/escaparate_bazar1_20.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -196,7 +196,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_21.png",
+   "file": "calvoscraft:font/escaparate_bazar1_21.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -205,7 +205,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_22.png",
+   "file": "calvoscraft:font/escaparate_bazar1_22.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -214,7 +214,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_30.png",
+   "file": "calvoscraft:font/escaparate_bazar1_30.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -223,7 +223,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_31.png",
+   "file": "calvoscraft:font/escaparate_bazar1_31.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -232,7 +232,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_sastreria_32.png",
+   "file": "calvoscraft:font/escaparate_bazar1_32.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -241,7 +241,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_00.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_00.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -250,7 +250,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_01.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_01.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -259,7 +259,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_02.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_02.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -268,7 +268,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_10.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_10.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -277,7 +277,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_11.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_11.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -286,7 +286,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_12.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_12.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -295,7 +295,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_20.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_20.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -304,7 +304,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_21.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_21.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -313,7 +313,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_22.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_22.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -322,7 +322,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_30.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_30.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -331,7 +331,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_31.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_31.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -340,7 +340,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_comida_32.png",
+   "file": "calvoscraft:font/escaparate_sastreria0_32.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -349,7 +349,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_00.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_00.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -358,7 +358,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_01.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_01.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -367,7 +367,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_02.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_02.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -376,7 +376,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_10.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_10.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -385,7 +385,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_11.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_11.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -394,7 +394,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_12.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_12.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -403,7 +403,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_20.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_20.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -412,7 +412,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_21.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_21.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -421,7 +421,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_22.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_22.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -430,7 +430,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_30.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_30.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -439,7 +439,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_31.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_31.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -448,7 +448,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_32.png",
+   "file": "calvoscraft:font/escaparate_sastreria1_32.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -457,11 +457,470 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_00.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue330"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_01.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_02.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue332"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_10.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue333"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_11.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue334"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_12.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_20.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue336"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_21.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_22.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_30.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_31.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida0_32.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_00.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_01.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_02.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_10.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_11.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_12.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_20.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_21.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_22.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_30.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_31.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue346"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_comida1_32.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue347"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_00.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue348"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_01.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue349"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_02.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue34a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_10.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue34b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_11.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue34c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_12.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue34d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_20.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue34e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_21.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue34f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_22.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue350"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_30.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue351"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_31.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue352"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria0_32.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue353"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_00.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue354"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_01.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue355"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_02.png",
+   "height": 64,
+   "ascent": -5,
+   "chars": [
+    "\ue356"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_10.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue357"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_11.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue358"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_12.png",
+   "height": 64,
+   "ascent": -69,
+   "chars": [
+    "\ue359"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_20.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue35a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_21.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue35b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_22.png",
+   "height": 64,
+   "ascent": -133,
+   "chars": [
+    "\ue35c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_30.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue35d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_31.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue35e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_armeria1_32.png",
+   "height": 10,
+   "ascent": -197,
+   "chars": [
+    "\ue35f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_etiqueta_precio.png",
+   "height": 18,
+   "ascent": -144,
+   "chars": [
+    "\ue360"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_etiqueta_tuyo.png",
+   "height": 18,
+   "ascent": -144,
+   "chars": [
+    "\ue361"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_etiqueta_premio.png",
+   "height": 18,
+   "ascent": -144,
+   "chars": [
+    "\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/escaparate_colores_00.png",
    "height": 56,
    "ascent": -58,
    "chars": [
-    "\ue330"
+    "\ue363"
    ]
   },
   {
@@ -470,7 +929,7 @@
    "height": 56,
    "ascent": -58,
    "chars": [
-    "\ue331"
+    "\ue364"
    ]
   },
   {
@@ -479,7 +938,7 @@
    "height": 18,
    "ascent": -58,
    "chars": [
-    "\ue332"
+    "\ue365"
    ]
   },
   {
@@ -488,7 +947,7 @@
    "height": 18,
    "ascent": -76,
    "chars": [
-    "\ue333"
+    "\ue366"
    ]
   },
   {
@@ -497,7 +956,7 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue334"
+    "\ue367"
    ]
   },
   {
@@ -506,7 +965,7 @@
    "height": 18,
    "ascent": -126,
    "chars": [
-    "\ue335"
+    "\ue368"
    ]
   },
   {
@@ -515,7 +974,7 @@
    "height": 18,
    "ascent": -144,
    "chars": [
-    "\ue336"
+    "\ue369"
    ]
   },
   {
@@ -524,7 +983,7 @@
    "height": 18,
    "ascent": -126,
    "chars": [
-    "\ue337"
+    "\ue36a"
    ]
   },
   {
@@ -533,7 +992,7 @@
    "height": 18,
    "ascent": -144,
    "chars": [
-    "\ue338"
+    "\ue36b"
    ]
   },
   {
@@ -542,7 +1001,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue339"
+    "\ue36c"
    ]
   },
   {
@@ -551,7 +1010,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue33a"
+    "\ue36d"
    ]
   },
   {
@@ -560,7 +1019,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue33b"
+    "\ue36e"
    ]
   },
   {
@@ -569,7 +1028,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue33c"
+    "\ue36f"
    ]
   },
   {
@@ -578,7 +1037,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue33d"
+    "\ue370"
    ]
   },
   {
@@ -587,7 +1046,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue33e"
+    "\ue371"
    ]
   },
   {
@@ -596,7 +1055,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue33f"
+    "\ue372"
    ]
   },
   {
@@ -605,7 +1064,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue340"
+    "\ue373"
    ]
   },
   {
@@ -614,7 +1073,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue341"
+    "\ue374"
    ]
   },
   {
@@ -623,7 +1082,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue342"
+    "\ue375"
    ]
   },
   {
@@ -632,7 +1091,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue343"
+    "\ue376"
    ]
   },
   {
@@ -641,7 +1100,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue344"
+    "\ue377"
    ]
   },
   {
@@ -650,7 +1109,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue345"
+    "\ue378"
    ]
   },
   {
@@ -659,7 +1118,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue346"
+    "\ue379"
    ]
   },
   {
@@ -668,7 +1127,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue347"
+    "\ue37a"
    ]
   },
   {
@@ -677,7 +1136,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue348"
+    "\ue37b"
    ]
   },
   {
@@ -686,7 +1145,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue349"
+    "\ue37c"
    ]
   },
   {
@@ -695,7 +1154,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue34a"
+    "\ue37d"
    ]
   },
   {
@@ -704,7 +1163,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue34b"
+    "\ue37e"
    ]
   },
   {
@@ -713,7 +1172,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue34c"
+    "\ue37f"
    ]
   },
   {
@@ -722,7 +1181,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue34d"
+    "\ue380"
    ]
   },
   {
@@ -731,7 +1190,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue34e"
+    "\ue381"
    ]
   },
   {
@@ -740,7 +1199,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue34f"
+    "\ue382"
    ]
   },
   {
@@ -749,7 +1208,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue350"
+    "\ue383"
    ]
   },
   {
@@ -758,7 +1217,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue351"
+    "\ue384"
    ]
   },
   {
@@ -767,7 +1226,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue352"
+    "\ue385"
    ]
   },
   {
@@ -776,7 +1235,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue353"
+    "\ue386"
    ]
   },
   {
@@ -785,7 +1244,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue354"
+    "\ue387"
    ]
   },
   {
@@ -794,7 +1253,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue355"
+    "\ue388"
    ]
   },
   {
@@ -803,7 +1262,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue356"
+    "\ue389"
    ]
   },
   {
@@ -812,7 +1271,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue357"
+    "\ue38a"
    ]
   },
   {
@@ -821,7 +1280,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue358"
+    "\ue38b"
    ]
   },
   {
@@ -830,7 +1289,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue359"
+    "\ue38c"
    ]
   },
   {
@@ -839,7 +1298,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue35a"
+    "\ue38d"
    ]
   },
   {
@@ -848,7 +1307,7 @@
    "height": 17,
    "ascent": -166,
    "chars": [
-    "\ue35b"
+    "\ue38e"
    ]
   },
   {
@@ -857,7 +1316,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue35c"
+    "\ue38f"
    ]
   },
   {
@@ -866,7 +1325,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue35d"
+    "\ue390"
    ]
   },
   {
@@ -875,7 +1334,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue35e"
+    "\ue391"
    ]
   },
   {
@@ -884,7 +1343,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue35f"
+    "\ue392"
    ]
   },
   {
@@ -893,7 +1352,7 @@
    "height": 17,
    "ascent": -185,
    "chars": [
-    "\ue360"
+    "\ue393"
    ]
   },
   {
@@ -902,7 +1361,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue361"
+    "\ue394"
    ]
   },
   {
@@ -911,7 +1370,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue362"
+    "\ue395"
    ]
   },
   {
@@ -920,7 +1379,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue363"
+    "\ue396"
    ]
   },
   {
@@ -929,7 +1388,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue364"
+    "\ue397"
    ]
   },
   {
@@ -938,7 +1397,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue365"
+    "\ue398"
    ]
   },
   {
@@ -947,7 +1406,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue366"
+    "\ue399"
    ]
   },
   {
@@ -956,7 +1415,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue367"
+    "\ue39a"
    ]
   },
   {
@@ -965,7 +1424,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue368"
+    "\ue39b"
    ]
   },
   {
@@ -974,7 +1433,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue369"
+    "\ue39c"
    ]
   },
   {
@@ -983,7 +1442,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue36a"
+    "\ue39d"
    ]
   },
   {
@@ -992,7 +1451,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue36b"
+    "\ue39e"
    ]
   },
   {
@@ -1001,7 +1460,7 @@
    "height": 36,
    "ascent": -166,
    "chars": [
-    "\ue36c"
+    "\ue39f"
    ]
   },
   {
@@ -1010,7 +1469,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue36d"
+    "\ue3a0"
    ]
   },
   {
@@ -1019,7 +1478,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue36e"
+    "\ue3a1"
    ]
   },
   {
@@ -1028,7 +1487,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue36f"
+    "\ue3a2"
    ]
   },
   {
@@ -1037,7 +1496,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue370"
+    "\ue3a3"
    ]
   },
   {
@@ -1046,7 +1505,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue371"
+    "\ue3a4"
    ]
   },
   {
@@ -1055,7 +1514,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue372"
+    "\ue3a5"
    ]
   }
  ]

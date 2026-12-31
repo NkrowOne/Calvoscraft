@@ -87,10 +87,10 @@ def inventario():
     return l.lista()
 
 
-def balda(l, y, rotulo=True):
+def balda(l, y, rotulo=True, canto=10.4):
     """Un estante iluminado: el género cae en las casillas de y y los precios van en el canto."""
-    l.caja(5, y - 2.4, 166, 29, 4, (7, 12, 26))
-    l.caja(5.8, y - 1.6, 164.4, 27.4, 3.4, tono((54, 88, 148), (18, 30, 60), y - 2, y + 17))
+    l.caja(5, y - 2.4, 166, 18.6 + canto, 4, (7, 12, 26))
+    l.caja(5.8, y - 1.6, 164.4, 17 + canto, 3.4, tono((54, 88, 148), (18, 30, 60), y - 2, y + 17))
     for c in range(1 if rotulo else 0, 9):  # Un foco sobre cada cosa
         x = 16 + 18 * c
         luz = Lienzo(l.x, l.y, l.w, l.h)
@@ -101,7 +101,7 @@ def balda(l, y, rotulo=True):
     if rotulo:
         l.caja(5.8, y - 1.6, 19.4, 20, 3.4, (12, 20, 42))
         l.caja(24.6, y - 1.6, 1, 18.4, 0, (190, 116, 24))
-    l.caja(5, y + 16.4, 166, 10.4, 2.4, tono((222, 150, 44), (146, 84, 20), y + 16, y + 27))
+    l.caja(5, y + 16.4, 166, canto, 2.4, tono((222, 150, 44), (146, 84, 20), y + 16, y + 16.6 + canto))
     l.caja(5, y + 16.4, 166, 1, 0.5, CLARO)
 
 

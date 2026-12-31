@@ -100,6 +100,11 @@ final class Bazar {
 			return new Articulo(o.clave(), o.nombre(), o.rareza().nivel, color(o.rareza().color), o.que(), Feria.objeto(o), o.clave() + (puesta && o.clave().equals("guitarra") ? "_puesta" : ""), -1, Feria.tiene(this.jugador.getUUID(), o));
 		}
 
+		@Override
+		protected int cuesta(Articulo a) {
+			return precio(a.clave());
+		}
+
 		private Accion conMonedas(String clave) {
 			int precio = precio(clave), falta = precio - this.tengo();
 			return new Accion("Comprar por ¤" + Texto.numero(precio), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {

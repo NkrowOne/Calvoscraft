@@ -217,6 +217,11 @@ final class Aspectos {
 		}
 
 		@Override
+		protected int cuesta(Articulo a) {
+			return de(a.clave()).precio;
+		}
+
+		@Override
 		protected List<Accion> acciones(Articulo x) {
 			Aspecto a = de(x.clave());
 			if (tiene(this.jugador, a)) {
