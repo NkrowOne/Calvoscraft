@@ -4,6 +4,7 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -63,7 +64,22 @@ final class MenuMisiones {
 
 	/** Con la figura del menú y su nombre delante de la frase. */
 	static MutableComponent cabecera(ServerPlayer j, String figura, String nombre, String frase, int ancho) {
-		return cabecera(j, Titulos.TEXTO, frase, ancho, Titulos.color(figura)).append(Titulos.figura(figura)).append(LAMINA.escribir("mision_grande", 13, Titulos.TEXTO, nombre, CLARO));
+		return cabecera(j, Titulos.TEXTO, frase, ancho, Titulos.color(figura)).append(Titulos.figura(figura)).append(titular(j, Titulos.TEXTO, nombre, new Letra("mision_grande", 13), new Letra("mision_mediana", 10.4), new Letra("mision_nombre", 8.6)));
+	}
+
+	/** El nombre del vecino, en la cabecera. */
+	static MutableComponent nombre(ServerPlayer j, String nombre) {
+		return titular(j, 45, nombre, new Letra("mision_nombre", 8.6), new Letra("mision_nombre_chico", 7));
+	}
+
+	private record Letra(String nombre, double alto) {
+	}
+
+	/** Un nombre al lado de las monedas, en la primera letra con la que no llega a ellas. @param letras de mayor a menor */
+	private static MutableComponent titular(ServerPlayer j, int x, String nombre, Letra... letras) {
+		int cabe = Monedero.DERECHA - Monedero.ancho(Parcelas.cuenta(j.getUUID()).monedas) - 3 - x;
+		Letra l = Arrays.stream(letras).filter(q -> LAMINA.ancho(nombre, q.alto) <= cabe).findFirst().orElse(letras[letras.length - 1]);
+		return LAMINA.escribir(l.nombre, l.alto, x, LAMINA.recortar(nombre, l.alto, cabe), CLARO);
 	}
 
 	static MutableComponent cabecera(ServerPlayer j, String figura, String nombre, String frase) {
@@ -213,7 +229,7 @@ final class MenuMisiones {
 			Misiones.Paso p = this.pregunta();
 			MutableComponent t = cabecera(this.j, 45, frase, this.vecino)
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(this.vecino).getAsString()))
-				.append(LAMINA.escribir("mision_nombre", 8.6, 45, Vecinos.nombre(this.vecino), CLARO))
+				.append(nombre(this.j, Vecinos.nombre(this.vecino)))
 				.append(LAMINA.pieza(arte("tarjetas")))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capitulos").get(Misiones.hechos(this.id, this.vecino)).getAsString()))
 				.append(LAMINA.escribir("mision_titulo", 8.6, 12, c.titulo, CLARO));
@@ -265,7 +281,7 @@ final class MenuMisiones {
 			boolean fin = this.cobro.fin();
 			MutableComponent t = cabecera(this.j, 45, this.historia.lista, this.vecino)
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(this.vecino).getAsString()))
-				.append(LAMINA.escribir("mision_nombre", 8.6, 45, Vecinos.nombre(this.vecino), CLARO))
+				.append(nombre(this.j, Vecinos.nombre(this.vecino)))
 				.append(LAMINA.pieza(arte("cobrado")))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capitulos").get(this.cobro.capitulo() + 1).getAsString()))
 				.append(LAMINA.escribir("mision_titulo", 8.6, 12, fin ? "Historia completada" : "Capítulo completado", fin ? ORO : VERDE));
