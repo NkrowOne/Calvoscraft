@@ -46,6 +46,10 @@ public final class Parcelas {
 		int venta;
 		/** Recién comprada a otro jugador: hasta que termina de vaciarse, nadie construye en ella. */
 		boolean porVaciar;
+		/** Conseguida con cupones: no se puede vender (ver Cupones). */
+		boolean conCupones;
+		/** Se ha devuelto el dinero con el que se pagó: se conserva, pero nadie construye en ella hasta que se vuelva a pagar. */
+		boolean impagada;
 	}
 
 	/** Un punto de la ciudad. */
@@ -398,7 +402,7 @@ public final class Parcelas {
 			return "&fYa tienes las tres parcelas.";
 		}
 		if (t != toca) {
-			return t.ordinal() < toca.ordinal() || de(jugador).stream().anyMatch(q -> q.tamano() == t)
+			return t.ordinal() < toca.ordinal() || tiene(jugador, t)
 				? "&fYa tienes una " + t.nombre + ". La siguiente es la " + toca.nombre + "." : "&fEsta parcela es " + t.nombre + ". Antes necesitas la " + toca.nombre + ".";
 		}
 		if (t.precio == 0 && sinReclamos(jugador)) {
@@ -440,8 +444,19 @@ public final class Parcelas {
 	}
 
 	public static void asignar(Plano.Parcela p, UUID dueno) {
-		datos.parcelas.put(p.id(), nuevo(dueno));
+		asignar(p, dueno, false);
+	}
+
+	static void asignar(Plano.Parcela p, UUID dueno, boolean conCupones) {
+		Titulo t = nuevo(dueno);
+		t.conCupones = conCupones;
+		datos.parcelas.put(p.id(), t);
 		guardar();
+	}
+
+	/** Si ya tiene una de ese tamaño: solo se puede tener una de cada. */
+	static boolean tiene(UUID jugador, Plano.Tamano t) {
+		return de(jugador).stream().anyMatch(p -> p.tamano() == t);
 	}
 
 	/** Con los mismos amigos que en las que ya tiene. */
@@ -523,7 +538,7 @@ public final class Parcelas {
 
 	public static boolean puede(int id, UUID jugador) {
 		Titulo t = datos.parcelas.get(id);
-		return t != null && !t.porVaciar && (t.dueno.equals(jugador) || t.amigos.contains(jugador));
+		return t != null && !t.porVaciar && !t.impagada && (t.dueno.equals(jugador) || t.amigos.contains(jugador));
 	}
 
 	public static void recordar(UUID id, String nombre) {

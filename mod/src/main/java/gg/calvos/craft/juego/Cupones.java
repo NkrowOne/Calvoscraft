@@ -13,6 +13,7 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Plano;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -29,6 +30,7 @@ import java.util.Base64;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -49,24 +51,27 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Los cupones: se compran con dinero en la web (web/cupones.js) y en las tiendas se cambian por aspectos, instrumentos y juguetes. Uno cuesta un euro.
+ * Los cupones: se compran con dinero en la web (web/cupones.js) y se cambian por aspectos, instrumentos, juguetes y parcelas.
  * No se cambian por monedas, no se regalan ni se juegan, y lo que se consigue con ellos no se puede vender.
  *
  * <p>Aquí no llega nada del pago. El juego da un enlace firmado con el jugador y pregunta a la web por lo que Stripe ha confirmado; cada compra lleva su
  * identificador y se entrega una sola vez. Si se devuelve el dinero, se retiran sus cupones y, si ya estaban gastados, lo último que se consiguió con ellos.
+ * Una parcela no se borra: se queda cerrada, con sus construcciones, hasta que se vuelva a pagar.
  *
  * <p>Sin {@code CUPONES_SECRETO} no existen. Mientras la web cobre de mentira, solo los ven los administradores.
  */
 public final class Cupones {
-	static final String TITULO = "Cupones", ICONO = "calvoscraft:premio_cupon";
+	static final String TITULO = "Cupones", PARCELAS = "Parcelas con cupones", ICONO = "calvoscraft:premio_cupon";
 	private static final String WEB = entorno("CUPONES_WEB", "https://minecraft.calvos.gg").replaceAll("/+$", ""), SECRETO = entorno("CUPONES_SECRETO", "");
 	private static final int SECRETO_MINIMO = 32;
-	/** Lo que cuesta uno suelto, en céntimos: el de web/cupones.js. En paquete salen a menos, así que lo que se enseña en euros es siempre el máximo. */
-	private static final int SUELTO = 99;
+	/** Los que se venden juntos y sus céntimos, como en web/cupones.js: de ahí sale lo que se enseña en euros (ver {@link #minimo}). */
+	private static final int[][] PAQUETES = {{1, 119}, {5, 499}, {11, 999}, {24, 1999}, {80, 5999}, {140, 9999}};
 	/** Lo que cuesta algo de tantas monedas, de más a menos. Por debajo de la última cantidad, solo con monedas. */
 	private static final int[][] EQUIVALE = {{18_000, 8}, {10_000, 5}, {7_500, 4}, {4_000, 3}, {1_800, 2}, {1_000, 1}};
 	/** Los que sirven para algo más que divertirse: con dinero darían ventaja. */
 	private static final Set<String> SOLO_MONEDAS = Set.of("paraguas", "pistola", "cencerro", "silbato");
+	/** Lo que se apunta al comprar una parcela, seguido de su número. */
+	private static final String PARCELA = "parcela:";
 	/** En milisegundos: lo que vale un enlace, un código, y cuánto tiempo se está pendiente de quien ha abierto la compra. */
 	private static final long ENLACE = 30 * 60_000, CODIGO = 15 * 60_000, PENDIENTE = 20 * 60_000;
 	/** Cada cuánto se pregunta, con alguien comprando y sin nadie, y cada cuánto se repasa con Stripe por si algo se ha perdido. */
@@ -103,6 +108,8 @@ public final class Cupones {
 		int cupones;
 		long cuando;
 		boolean real;
+		/** Una parcela cerrada porque se devolvió su dinero: no cuenta como gastado hasta que se vuelva a pagar. */
+		boolean impagado;
 	}
 
 	/** Lo guarda {@link Parcelas}, junto con las cuentas: así, una copia restaurada es coherente. */
@@ -168,7 +175,7 @@ public final class Cupones {
 			}
 		}
 		for (Gasto g : e.gastos) {
-			if (g.real == e.real && g.jugador.equals(id)) {
+			if (g.real == e.real && !g.impagado && g.jugador.equals(id)) {
 				n -= g.cupones;
 			}
 		}
@@ -186,7 +193,7 @@ public final class Cupones {
 
 	/** Para un botón con dibujo: el cupón, el número y lo que son en euros. */
 	static String precio(int n) {
-		return Lamina.CUPON + "" + n + " (" + cifra(n * SUELTO) + " €)";
+		return Lamina.CUPON + "" + n + " (" + cifra(minimo(n)) + " €)";
 	}
 
 	/** Lo mismo para una descripción, que se escribe con la letra del juego. */
@@ -198,9 +205,21 @@ public final class Cupones {
 		return centimos / 100 + "," + (centimos % 100 < 10 ? "0" : "") + centimos % 100;
 	}
 
-	/** Lo que valen esos cupones, comprados sueltos. */
+	/** Los céntimos que cuesta reunir esos cupones, con los paquetes que mejor salgan. */
+	private static int minimo(int n) {
+		int[] cuesta = new int[n + 1];
+		for (int k = 1; k <= n; k++) {
+			cuesta[k] = Integer.MAX_VALUE;
+			for (int[] p : PAQUETES) {
+				cuesta[k] = Math.min(cuesta[k], p[1] + cuesta[Math.max(0, k - p[0])]);
+			}
+		}
+		return cuesta[n];
+	}
+
+	/** Lo que valen esos cupones. */
 	static String euros(int n) {
-		return cifra(n * SUELTO) + " euros";
+		return cifra(minimo(n)) + " euros";
 	}
 
 	// --- En qué se gastan ------------------------------------------------------------------------------------------------
@@ -251,12 +270,7 @@ public final class Cupones {
 			return faltan(falta);
 		}
 		Estado e = Parcelas.cupones();
-		Gasto g = new Gasto();
-		g.jugador = j.getUUID();
-		g.que = clave;
-		g.cupones = cuesta;
-		g.cuando = Instant.now().getEpochSecond();
-		g.real = e.real;
+		Gasto g = apunte(j, clave, cuesta);
 		boolean aspecto = Aspectos.de(clave) != null;
 		// Las dos cosas en la misma escritura: o constan ambas o ninguna.
 		Parcelas.cambiar(j.getUUID(), c -> {
@@ -276,7 +290,161 @@ public final class Cupones {
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.2F);
 	}
 
+	// --- Las parcelas ----------------------------------------------------------------------------------------------------
+
+	/** Los precios se han fijado en euros: la mediana, un paquete de 59,99, y la grande, unos 90. 0, la que es gratis. */
+	static int cuesta(Plano.Tamano t) {
+		return switch (t) {
+			case PEQUENA -> 0;
+			case MEDIANA -> 80;
+			case GRANDE -> 115;
+		};
+	}
+
+	private static Plano.Parcela parcela(String que) {
+		return que.startsWith(PARCELA) ? Plano.PARCELAS.get(Integer.parseInt(que.substring(PARCELA.length())) - 1) : null;
+	}
+
+	/** El apunte de esa parcela, si la consiguió con cupones y sigue siendo suya. */
+	private static Gasto gasto(UUID id, Plano.Parcela p) {
+		Parcelas.Titulo t = Parcelas.titulo(p.id());
+		return t == null || !t.conCupones || !t.dueno.equals(id) ? null
+			: Parcelas.cupones().gastos.reversed().stream().filter(g -> g.jugador.equals(id) && g.que.equals(PARCELA + p.id())).findFirst().orElse(null);
+	}
+
+	/** Cuántas quedan de ese tamaño para él: ninguna, si ya tiene una. */
+	private static long quedan(UUID id, Plano.Tamano t) {
+		return Parcelas.tiene(id, t) ? 0 : Parcelas.libres(t);
+	}
+
+	/** Por qué no se la puede quedar, o null si puede. A diferencia de con monedas, no hace falta tener antes la anterior: nadie paga por algo que no puede usar. */
+	private static String pega(ServerPlayer j, Plano.Parcela p) {
+		Parcelas.Titulo t = Parcelas.titulo(p.id());
+		if (cuesta(p.tamano()) == 0) {
+			return "La parcela pequeña es gratis.";
+		}
+		if (t != null && t.impagada && t.dueno.equals(j.getUUID())) {
+			return null;
+		}
+		return !Parcelas.libre(p) ? "Esta parcela no está libre." : Parcelas.tiene(j.getUUID(), p.tamano()) ? "Ya tienes una parcela " + p.tamano().nombre + "." : null;
+	}
+
+	/** Los botones para pagarla con cupones, en la ventana de una parcela. */
+	static List<ActionButton> paraParcela(ServerPlayer j, Plano.Parcela p, int ancho) {
+		if (!ve(j) || pega(j, p) != null) {
+			return List.of();
+		}
+		int cuesta = cuesta(p.tamano()), falta = cuesta - saldo(j.getUUID());
+		String texto = (Parcelas.titulo(p.id()) == null ? "Comprar por " : "Recuperar por ") + cupones(cuesta);
+		return falta > 0 ? List.of(boton(ICONO, "&fConseguir cupones", "&7Cuesta " + cuesta + ", desde " + euros(cuesta) + ". " + faltan(falta), ancho, orden("/cupones")))
+			: List.of(boton(ICONO, "&f" + texto, "&7Tienes " + cupones(saldo(j.getUUID())), ancho, orden("/cupones parcela " + p.id())));
+	}
+
+	/** Las dos que se venden, cuántas quedan y cómo elegir una. */
+	private static void parcelas(ServerPlayer j, Plano.Tamano elige) {
+		if (!puede(j)) {
+			return;
+		}
+		if (elige != null) {
+			Ventanas.libres(j, elige, "/cupones parcelas");
+			return;
+		}
+		List<ActionButton> l = new ArrayList<>();
+		for (Plano.Tamano t : new Plano.Tamano[] {Plano.Tamano.MEDIANA, Plano.Tamano.GRANDE}) {
+			long quedan = quedan(j.getUUID(), t);
+			String que = Administracion.mayuscula(t.nombre) + ", " + Ventanas.medida(t) + " · " + cupones(cuesta(t));
+			l.add(boton("grass_block", (quedan == 0 ? "&7" : "&f") + que, "&7" + (Parcelas.tiene(j.getUUID(), t) ? "Ya tienes una" : quedan == 0 ? "No queda ninguna libre" : (quedan == 1 ? "Queda 1 libre" : "Quedan " + quedan + " libres") + ". Desde " + euros(cuesta(t))), 220,
+				quedan == 0 ? null : orden("/cupones parcelas " + t.name().toLowerCase(Locale.ROOT))));
+		}
+		l.add(boton(ICONO, "&fConseguir cupones", "&7Tienes " + saldo(j.getUUID()), 220, orden("/cupones")));
+		Ventanas.abrir(j, "&6&l" + PARCELAS, true, DialogAction.CLOSE, List.of(texto("&fPuedes tener una de cada tamaño. También se compran con monedas: &e¤" + Texto.numero(Plano.Tamano.MEDIANA.precio) + " &fy &e¤" + Texto.numero(Plano.Tamano.GRANDE.precio) + "&f, en ese orden.\n&7Una parcela comprada con cupones no se puede vender.")),
+			List.of(), l, boton("Volver", null, 120, orden("/cupones")), 1);
+	}
+
+	/** Se comprueba al preguntar y otra vez al pagar: mientras tanto puede habérsela quedado otro. */
+	private static void parcela(ServerPlayer j, Plano.Parcela p, boolean seguro) {
+		if (!puede(j)) {
+			return;
+		}
+		int cuesta = cuesta(p.tamano()), tiene = saldo(j.getUUID());
+		String pega = pega(j, p);
+		if (pega != null || tiene < cuesta) {
+			j.sendSystemMessage(Texto.aviso("&c" + (pega != null ? pega : faltan(cuesta - tiene))));
+			return;
+		}
+		boolean cerrada = Parcelas.titulo(p.id()) != null;
+		if (!seguro) {
+			Ventanas.abrir(j, "&l¿" + (cerrada ? "Recuperar" : "Comprar") + " la parcela " + p.id() + "?", true, DialogAction.CLOSE,
+				List.of(texto("&fEs " + p.tamano().nombre + ", de " + p.lado() + "×" + p.lado() + ". Cuesta &e" + cupones(cuesta) + "&f y te " + (tiene - cuesta == 1 ? "quedará " : "quedarán ") + cupones(tiene - cuesta) + "."
+					+ "\n\nNo se puede vender. Si la dejas, se elimina su contenido y los cupones no se devuelven.")), List.of(),
+				List.of(Ventanas.principal(boton(ICONO, "&f&l" + (cerrada ? "Recuperar" : "Comprar") + " por " + cupones(cuesta), null, 220, orden("/cupones parcela " + p.id() + " confirmar")))), boton("Cancelar", null, 120, null), 1);
+			return;
+		}
+		Estado e = Parcelas.cupones();
+		if (cerrada) {
+			Gasto g = gasto(j.getUUID(), p);
+			if (g == null || g.real != e.real) { // Se consiguió en las pruebas.
+				e.gastos.add(apunte(j, PARCELA + p.id(), cuesta));
+			} else {
+				g.impagado = false;
+			}
+			Parcelas.titulo(p.id()).impagada = false;
+			Parcelas.guardar();
+			sonar(j);
+			j.sendSystemMessage(Texto.aviso("&aHas recuperado la parcela " + p.id() + ". &fYa puedes volver a construir en ella."));
+		} else {
+			// Se guarda todo a la vez, al asignarla: o constan las dos cosas o ninguna.
+			e.gastos.add(apunte(j, PARCELA + p.id(), cuesta));
+			Comandos.dar(j, p, true);
+			sonar(j);
+			Comandos.ir(j, p);
+		}
+		CalvosCraft.LOG.info("Cupones: {} gasta {} en la parcela {}", j.getGameProfile().name(), cuesta, p.id());
+	}
+
+	private static Gasto apunte(ServerPlayer j, String que, int cupones) {
+		Gasto g = new Gasto();
+		g.jugador = j.getUUID();
+		g.que = que;
+		g.cupones = cupones;
+		g.cuando = Instant.now().getEpochSecond();
+		g.real = Parcelas.cupones().real;
+		return g;
+	}
+
+	/** La cierra sin tocar lo construido: borrarlo no tendría vuelta atrás, y una reclamación al banco se puede ganar. */
+	private static void cerrar(Gasto g, Plano.Parcela p) {
+		if (gasto(g.jugador, p) == g) {
+			g.impagado = true;
+			Parcelas.titulo(p.id()).impagada = true;
+			Parcelas.guardar();
+		} else {
+			Parcelas.cupones().gastos.remove(g); // Ya la había dejado.
+		}
+	}
+
+	/** Si le vuelven los cupones con los que pagó una parcela cerrada, la recupera. @return las que ha recuperado */
+	private static List<String> recuperar(UUID id) {
+		List<String> l = new ArrayList<>();
+		for (Gasto g : Parcelas.cupones().gastos) {
+			Plano.Parcela p = parcela(g.que);
+			if (g.impagado && g.jugador.equals(id) && g.real == Parcelas.cupones().real && gasto(id, p) == g && saldo(id) >= g.cupones) {
+				g.impagado = false;
+				Parcelas.titulo(p.id()).impagada = false;
+				l.add(nombre(g.que));
+			}
+		}
+		if (!l.isEmpty()) {
+			Parcelas.guardar();
+		}
+		return l;
+	}
+
 	private static String nombre(String clave) {
+		Plano.Parcela p = parcela(clave);
+		if (p != null) {
+			return "Parcela " + p.id() + ", " + p.tamano().nombre;
+		}
 		Aspectos.Aspecto a = Aspectos.de(clave);
 		Feria.Objeto o = Feria.de(clave);
 		return a != null ? a.nombre() : o != null ? o.nombre() : clave;
@@ -289,10 +457,25 @@ public final class Cupones {
 		Estado e = Parcelas.cupones();
 		Set<String> suyos = new HashSet<>();
 		e.compras.values().stream().filter(c -> c.jugador.equals(de)).forEach(c -> c.jugador = a);
-		e.gastos.stream().filter(g -> g.jugador.equals(de)).forEach(g -> {
+		for (Gasto g : List.copyOf(e.gastos)) {
+			Plano.Parcela p = parcela(g.que);
+			if (!g.jugador.equals(de)) {
+				continue;
+			}
+			if (p == null) {
+				suyos.add(g.que);
+			} else if (gasto(de, p) == g) {
+				if (Parcelas.tiene(a, p.tamano())) {
+					cerrar(g, p); // Ya tiene una de ese tamaño: esta se queda en la otra cuenta, sin pagar, y le vuelven los cupones.
+					e.gastos.remove(g);
+					continue;
+				}
+				Parcelas.titulo(p.id()).dueno = a;
+				Entradas.escribir(Comandos.ciudad(), p, Parcelas.nombre(a));
+			}
 			g.jugador = a;
-			suyos.add(g.que);
-		});
+		}
+		Parcelas.guardar();
 		if (!suyos.isEmpty()) {
 			Parcelas.cambiar(de, c -> {
 				c.aspectos.removeAll(suyos);
@@ -303,6 +486,11 @@ public final class Cupones {
 	}
 
 	private static void quitar(Gasto g) {
+		Plano.Parcela p = parcela(g.que);
+		if (p != null) {
+			cerrar(g, p);
+			return;
+		}
 		Parcelas.cupones().gastos.remove(g);
 		if (!pagado(g.jugador, g.que)) {
 			Parcelas.cambiar(g.jugador, c -> (Aspectos.de(g.que) != null ? c.aspectos : c.feria).remove(g.que));
@@ -314,12 +502,12 @@ public final class Cupones {
 		Estado e = Parcelas.cupones();
 		List<String> perdido = new ArrayList<>();
 		while (saldo(id) < 0) {
-			Gasto g = e.gastos.reversed().stream().filter(x -> x.real == e.real && x.jugador.equals(id)).findFirst().orElse(null);
+			Gasto g = e.gastos.reversed().stream().filter(x -> x.real == e.real && !x.impagado && x.jugador.equals(id)).findFirst().orElse(null);
 			if (g == null) {
 				break;
 			}
 			quitar(g);
-			perdido.add(nombre(g.que));
+			perdido.add(nombre(g.que) + (g.impagado ? " (cerrada)" : ""));
 		}
 		return perdido;
 	}
@@ -339,7 +527,7 @@ public final class Cupones {
 			IvyChat.repasar();
 		}
 		Map<UUID, Integer> nuevos = new TreeMap<>();
-		Set<String> tocados = new HashSet<>();
+		Set<String> tocados = new HashSet<>(), ganados = new HashSet<>();
 		for (JsonElement x : dice.getAsJsonArray("avisos")) {
 			JsonObject a = x.getAsJsonObject();
 			String pago = a.get("pago").getAsString();
@@ -377,20 +565,27 @@ public final class Cupones {
 					if (cuando > r.cuando) {
 						r.cuando = cuando;
 						r.reclamado = a.get("devuelto").getAsLong() > 0;
-						tocados.add(pago);
+						(r.reclamado ? tocados : ganados).add(pago);
 					}
 				}
 				default -> {
 				}
 			}
 		}
-		if (nuevos.isEmpty() && tocados.isEmpty() && !cambia) {
+		if (nuevos.isEmpty() && tocados.isEmpty() && ganados.isEmpty() && !cambia) {
 			return;
 		}
-		Set<UUID> pierden = new HashSet<>();
-		e.compras.values().stream().filter(c -> tocados.contains(c.pago) && c.real == e.real && !nuevos.containsKey(c.jugador)).forEach(c -> pierden.add(c.jugador));
+		Set<UUID> pierden = new HashSet<>(), ganan = new HashSet<>();
+		e.compras.values().stream().filter(c -> c.real == e.real && !nuevos.containsKey(c.jugador)).forEach(c -> {
+			if (tocados.contains(c.pago)) {
+				pierden.add(c.jugador);
+			} else if (ganados.contains(c.pago)) {
+				ganan.add(c.jugador);
+			}
+		});
 		Parcelas.guardar();
-		pierden.forEach(Cupones::retirado);
+		pierden.forEach(id -> retirado(id, false));
+		ganan.stream().filter(id -> !pierden.contains(id)).forEach(id -> retirado(id, true));
 		nuevos.forEach((id, n) -> {
 			cuadrar(id);
 			if (n > 0) {
@@ -410,22 +605,25 @@ public final class Cupones {
 		if (j.containerMenu instanceof MenuEscaparate m) {
 			m.alRecibir("Has recibido " + cupones(n) + ".");
 		}
-		j.sendSystemMessage(Texto.aviso("&aCompra recibida: " + cupones(n) + ". &fTienes &e" + tiene + "&f. ").append(Texto.boton("&e[Usar mis cupones]", "/cupones", "&7Aspectos, instrumentos y juguetes")));
+		j.sendSystemMessage(Texto.aviso("&aCompra recibida: " + cupones(n) + ". &fTienes &e" + tiene + "&f. ").append(Texto.boton("&e[Usar mis cupones]", "/cupones", "&7Aspectos, instrumentos, juguetes y parcelas")));
 	}
 
-	private static void retirado(UUID id) {
+	/** @param vuelven si es al revés: el banco ha dado la razón a la venta y los cupones vuelven a valer */
+	private static void retirado(UUID id, boolean vuelven) {
 		List<String> perdido = cuadrar(id);
 		ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
-		String quita = perdido.isEmpty() ? "" : " Ya no tienes: " + String.join(", ", perdido) + ".";
-		CalvosCraft.LOG.info("Cupones: devolución a {}; le quedan {}{}", id, saldo(id), quita);
+		List<String> vuelve = recuperar(id);
+		String quita = (perdido.isEmpty() ? "" : " Ya no tienes: " + String.join("; ", perdido) + ".") + (vuelve.isEmpty() ? "" : " Has recuperado: " + String.join("; ", vuelve) + ".");
+		String titulo = vuelven ? "Pago confirmado" : "Pago devuelto";
+		CalvosCraft.LOG.info("Cupones: {} de {}; le quedan {}{}", titulo.toLowerCase(Locale.ROOT), id, saldo(id), quita);
 		if (j == null) {
-			Buzon.dejar(id, "coleccion", "Pago devuelto", "Tienes " + cupones(saldo(id)) + "." + quita, "/cupones");
+			Buzon.dejar(id, "coleccion", titulo, "Tienes " + cupones(saldo(id)) + "." + quita, "/cupones");
 			return;
 		}
 		if (j.containerMenu instanceof MenuEscaparate m) {
-			m.alRecibir("Pago devuelto.");
+			m.alRecibir(titulo + ".");
 		}
-		j.sendSystemMessage(Texto.aviso("&fSe ha devuelto un pago y se han retirado sus cupones. Tienes &e" + cupones(saldo(id)) + "&f." + quita));
+		j.sendSystemMessage(Texto.aviso((vuelven ? "&fTu pago está confirmado y sus cupones vuelven a valer. Tienes &e" : "&fSe ha devuelto un pago y se han retirado sus cupones. Tienes &e") + cupones(saldo(id)) + "&f." + quita));
 	}
 
 	// --- La conexión con la web ----------------------------------------------------------------------------------------------
@@ -447,6 +645,9 @@ public final class Cupones {
 		d.addProperty("n", j.getGameProfile().name());
 		d.addProperty("c", saldo(j.getUUID()));
 		d.addProperty("v", (System.currentTimeMillis() + ENLACE) / 1000);
+		// Cuántas parcelas quedan para él, o -1 si ya tiene una: así la web no ofrece lo que no puede conseguir.
+		d.addProperty("m", Parcelas.tiene(j.getUUID(), Plano.Tamano.MEDIANA) ? -1 : Parcelas.libres(Plano.Tamano.MEDIANA));
+		d.addProperty("g", Parcelas.tiene(j.getUUID(), Plano.Tamano.GRANDE) ? -1 : Parcelas.libres(Plano.Tamano.GRANDE));
 		Base64.Encoder b = Base64.getUrlEncoder().withoutPadding();
 		String datos = b.encodeToString(d.toString().getBytes(StandardCharsets.UTF_8));
 		return datos + "." + b.encodeToString(firmar("enlace." + datos));
@@ -554,6 +755,10 @@ public final class Cupones {
 		return raiz.executes(c -> Comandos.con(c, (j, x) -> abrir(j)))
 			.then(literal("codigo").executes(c -> Comandos.con(c, (j, x) -> ensenarCodigo(j))))
 			.then(literal("compras").executes(c -> Comandos.con(c, (j, x) -> compras(j))))
+			.then(literal("parcelas").executes(c -> Comandos.con(c, (j, x) -> parcelas(j, null)))
+				.then(literal("mediana").executes(c -> Comandos.con(c, (j, x) -> parcelas(j, Plano.Tamano.MEDIANA)))).then(literal("grande").executes(c -> Comandos.con(c, (j, x) -> parcelas(j, Plano.Tamano.GRANDE)))))
+			.then(literal("parcela").then(Comandos.numero().executes(c -> Comandos.desdeCasa(c, (j, x) -> parcela(j, Comandos.cual(x), false)))
+				.then(literal("confirmar").executes(c -> Comandos.desdeCasa(c, (j, x) -> parcela(j, Comandos.cual(x), true))))))
 			.then(comprando("usar", Taller::preguntarCupones)).then(comprando("usado", Taller::hacerCupones))
 			.then(literal("estado").requires(q -> Ordenes.admin(q)).executes(c -> Comandos.con(c, (j, x) -> estado(j))));
 	}
@@ -594,10 +799,11 @@ public final class Cupones {
 		l.add(boton("calvoscraft:arma/dragon_espada", "&fAspectos de espadas y picos", "&7Fausto, en la Armería", 220, orden("/arsenal")));
 		l.add(boton("calvoscraft:arma/guitarra", "&fInstrumentos", "&7Lola, en Musicalvos", 220, orden("/instrumentos")));
 		l.add(boton("calvoscraft:arma/pompero", "&fJuguetes", "&7Gus, en el Bazar", 220, orden("/bazar")));
+		l.add(boton("grass_block", "&fParcelas", "&7Una mediana o una grande", 220, orden("/cupones parcelas")));
 		if (compro(j.getUUID())) {
 			l.add(boton("writable_book", "&fMis compras", "&7Lo que has comprado y en qué lo has usado", 220, orden("/cupones compras")));
 		}
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(texto("&fTienes &e" + cupones(tiene) + "&f. Cada cupón cuesta " + euros(1) + "; en paquete, menos.\nCámbialos por aspectos, instrumentos y juguetes." + (Parcelas.cupones().real ? "" : "\n&7Modo de prueba: solo lo ven los administradores y no se cobra nada."))),
+		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(texto("&fTienes &e" + cupones(tiene) + "&f. Cada uno cuesta " + euros(1) + "; en paquete, menos.\nCámbialos por aspectos, instrumentos, juguetes y parcelas." + (Parcelas.cupones().real ? "" : "\n&7Modo de prueba: solo lo ven los administradores y no se cobra nada."))),
 			List.of(), l, boton("Cerrar", null, 120, null), 1);
 	}
 
@@ -632,7 +838,7 @@ public final class Cupones {
 		}
 		for (Gasto g : e.gastos) {
 			if (g.real == e.real && g.jugador.equals(j.getUUID())) {
-				l.add(new Linea(g.cuando, "&f−" + cupones(g.cupones) + " &7" + nombre(g.que)));
+				l.add(new Linea(g.cuando, "&f−" + cupones(g.cupones) + " &7" + nombre(g.que) + (g.impagado ? " &c(devuelta)" : "")));
 			}
 		}
 		l.sort((a, b) -> Long.compare(b.cuando, a.cuando));

@@ -16,8 +16,9 @@
      "icono": "calvoscraft:premio_cupon",
      "titulo": "Cupones",
      "cambios": [
-      "Escribe &e/cupones&f para conseguirlos. Cada uno cuesta 0,99 euros, y en paquete sale a menos.",
+      "Escribe &e/cupones&f para conseguirlos. Cada uno cuesta 1,19 euros, y en paquete sale a menos.",
       "Sirven para los aspectos de Fausto y para muchos instrumentos y juguetes, que también puedes seguir comprando con monedas.",
+      "Con &e/cupones parcelas&f eliges una parcela mediana por 80 cupones o una grande por 115.",
       {
        "texto": "En cada tienda, el botón «Cupones» cambia los precios de monedas a cupones.",
        "solo": "java"

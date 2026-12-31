@@ -76,7 +76,7 @@ final class Titulos {
 			case "Bazar" -> "bazar";
 			case Instrumentos.TITULO -> "instrumentos";
 			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
-			case Cupones.TITULO, "Comprar cupones", "Mis compras" -> "cupones";
+			case Cupones.TITULO, "Comprar cupones", "Mis compras", Cupones.PARCELAS -> "cupones";
 			case "Pizza Calva" -> "comida";
 			case Taller.TITULO, "Grabar un nombre", Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
@@ -99,7 +99,7 @@ final class Titulos {
 			case "Mi perfil · Ciudad" -> "poste";
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
-			default -> t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Comprar la parcela ") || t.startsWith("¿Recuperar la parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"

@@ -38,7 +38,7 @@
     </div>
     <div class="lema">
       <h1>Estrena aspecto</h1>
-      <p>Catorce aspectos para tu espada y tu pico que solo se consiguen con cupones. Los cupones también sirven para instrumentos y juguetes.</p>
+      <p>Catorce aspectos para tu espada y tu pico que solo se consiguen con cupones. Los cupones también sirven para parcelas, instrumentos y juguetes.</p>
       <!--si:compra--><p class="quien"><span>Para <b>{{JUGADOR}}</b></span><!--si:saldo--><span>Tienes <b>{{TIENE}}</b></span><!--fin:saldo--><!--si:debe--><span>Debes <b>{{TIENE}}</b> de una compra devuelta</span><!--fin:debe--></p><!--fin:compra-->
     </div>
   </div>
@@ -50,6 +50,58 @@
   <input type="hidden" name="j" value="{{ENLACE}}">
   <fieldset>
     <legend class="oculto">Elige cuántos cupones quieres</legend>
+    <label class="paquete p5">
+      <input type="radio" name="cupones" value="5">
+      <span class="naipe">
+        <img src="/img/cupones-5.webp" alt="" width="760" height="560">
+        <span class="cuantos"><b>5</b> cupones</span>
+        <span class="ahorro">Ahorras {{AHORRO_5}}</span>
+        <span class="precio">{{PRECIO_5}}</span>
+        <span class="ejemplo"><span class="minis">{{EJEMPLO_5}}</span>La espada del segador</span>
+      </span>
+    </label>
+    <label class="paquete p11">
+      <input type="radio" name="cupones" value="11" checked>
+      <span class="naipe">
+        <img src="/img/cupones-11.webp" alt="" width="760" height="560">
+        <span class="cuantos"><b>11</b> cupones</span>
+        <span class="ahorro">Ahorras {{AHORRO_11}}</span>
+        <span class="precio">{{PRECIO_11}}</span>
+        <span class="ejemplo"><span class="minis">{{EJEMPLO_11}}</span>La espada y el pico del dragón, y la espada del faraón</span>
+      </span>
+      <span class="cinta">Recomendado</span>
+    </label>
+    <label class="paquete p24">
+      <input type="radio" name="cupones" value="24">
+      <span class="naipe">
+        <img src="/img/cupones-24.webp" alt="" width="760" height="560">
+        <span class="cuantos"><b>24</b> cupones</span>
+        <span class="ahorro">Ahorras {{AHORRO_24}}</span>
+        <span class="precio">{{PRECIO_24}}</span>
+        <span class="ejemplo"><span class="minis">{{EJEMPLO_24}}</span>La espada y el pico del faraón, del dragón y del segador</span>
+      </span>
+    </label>
+    <label class="paquete p80">
+      <input type="radio" name="cupones" value="80">
+      <span class="naipe">
+        <img src="/img/cupones-80.webp" alt="" width="760" height="560">
+        <span class="cuantos"><b>80</b> cupones</span>
+        <span class="ahorro">Ahorras {{AHORRO_80}}</span>
+        <span class="precio">{{PRECIO_80}}</span>
+        <span class="ejemplo">{{GRANDES_80}}</span>
+      </span>
+    </label>
+    <label class="paquete p140">
+      <input type="radio" name="cupones" value="140">
+      <span class="naipe">
+        <img src="/img/cupones-140.webp" alt="" width="1100" height="700">
+        <span class="cuantos"><b>140</b> cupones</span>
+        <span class="ahorro">Ahorras {{AHORRO_140}}</span>
+        <span class="precio">{{PRECIO_140}}</span>
+        <span class="ejemplo">{{GRANDES_140}}</span>
+      </span>
+      <span class="cinta">Paquete Pro</span>
+    </label>
     <label class="paquete sueltos">
       <input type="radio" name="cupones" value="sueltos">
       <span class="naipe">
@@ -57,38 +109,7 @@
         <span class="cuantos">Sueltos</span>
         <span class="contador"><button type="button" data-suma="-1" aria-label="Quitar uno">−</button><input type="number" name="sueltos" value="1" min="1" max="{{SUELTOS}}" inputmode="numeric" aria-label="Cupones sueltos"><button type="button" data-suma="1" aria-label="Añadir uno">+</button></span>
         <span class="precio" data-centimos="{{SUELTO_CENTIMOS}}">{{SUELTO}}</span>
-        <span class="ejemplo">Con 1 cupón ya tienes un juguete o uno de los 33 aspectos de la Armería.</span>
-      </span>
-    </label>
-    <label class="paquete p6">
-      <input type="radio" name="cupones" value="6">
-      <span class="naipe">
-        <img src="/img/cupones-6.webp" alt="" width="760" height="560">
-        <span class="cuantos"><b>6</b> cupones</span>
-        <span class="ahorro">Ahorras {{AHORRO_6}}</span>
-        <span class="precio">{{PRECIO_6}}</span>
-        <span class="ejemplo"><span class="minis">{{EJEMPLO_6}}</span>La espada y el pico del faraón</span>
-      </span>
-    </label>
-    <label class="paquete p13">
-      <input type="radio" name="cupones" value="13" checked>
-      <span class="naipe">
-        <img src="/img/cupones-13.webp" alt="" width="760" height="560">
-        <span class="cuantos"><b>13</b> cupones</span>
-        <span class="ahorro">Ahorras {{AHORRO_13}}</span>
-        <span class="precio">{{PRECIO_13}}</span>
-        <span class="ejemplo"><span class="minis">{{EJEMPLO_13}}</span>La espada y el pico del dragón, y la espada del segador</span>
-      </span>
-      <span class="cinta">Recomendado</span>
-    </label>
-    <label class="paquete p28">
-      <input type="radio" name="cupones" value="28">
-      <span class="naipe">
-        <img src="/img/cupones-28.webp" alt="" width="760" height="560">
-        <span class="cuantos"><b>28</b> cupones</span>
-        <span class="ahorro">Ahorras {{AHORRO_28}}</span>
-        <span class="precio">{{PRECIO_28}}</span>
-        <span class="ejemplo"><span class="minis">{{EJEMPLO_28}}</span>Las siete espadas y tres picos: segador, dragón y bosque</span>
+        <span class="ejemplo">Con 1 cupón ya tienes un juguete o un aspecto de la Armería</span>
       </span>
     </label>
   </fieldset>
@@ -127,9 +148,11 @@
   </div>
   <ul class="tarifa" aria-label="Precios">
     <li class="p1"><img src="/img/cupon.webp" alt="" width="760" height="560"><span><b>1</b> cupón</span><i>{{SUELTO}}</i></li>
-    <li class="p6"><img src="/img/cupones-6.webp" alt="" width="760" height="560"><span><b>6</b> cupones</span><i>{{PRECIO_6}}</i></li>
-    <li class="p13"><img src="/img/cupones-13.webp" alt="" width="760" height="560"><span><b>13</b> cupones</span><i>{{PRECIO_13}}</i></li>
-    <li class="p28"><img src="/img/cupones-28.webp" alt="" width="760" height="560"><span><b>28</b> cupones</span><i>{{PRECIO_28}}</i></li>
+    <li class="p5"><img src="/img/cupones-5.webp" alt="" width="760" height="560"><span><b>5</b> cupones</span><i>{{PRECIO_5}}</i></li>
+    <li class="p11"><img src="/img/cupones-11.webp" alt="" width="760" height="560"><span><b>11</b> cupones</span><i>{{PRECIO_11}}</i></li>
+    <li class="p24"><img src="/img/cupones-24.webp" alt="" width="760" height="560"><span><b>24</b> cupones</span><i>{{PRECIO_24}}</i></li>
+    <li class="p80"><img src="/img/cupones-80.webp" alt="" width="760" height="560"><span><b>80</b> cupones</span><i>{{PRECIO_80}}</i></li>
+    <li class="p140"><img src="/img/cupones-140.webp" alt="" width="1100" height="700"><span><b>140</b> cupones</span><i>{{PRECIO_140}}</i></li>
   </ul>
 </div>
 <!--fin:entrada-->
@@ -137,7 +160,7 @@
 <!--si:gracias-->
 <header class="hecho">
   <div class="rayos" aria-hidden="true"></div>
-  <img src="/img/cupones-28.webp" alt="" width="760" height="560">
+  <img src="/img/cupones-24.webp" alt="" width="760" height="560">
   <h1>{{LLEGAN}} para {{JUGADOR}}</h1>
   <p>Pago recibido. Vuelve al juego: llegan en unos segundos. Si has salido, te esperan para la próxima vez que entres.</p>
 </header>
@@ -184,6 +207,15 @@
 <!--fin:desistido-->
 
 <!--si:escaparate-->
+<section class="solares ancho">
+  <h2>Tu parcela en la ciudad</h2>
+  <ul>
+    <li><img src="/img/parcela-mediana.webp" alt="Una casa con jardín, de ejemplo" width="520" height="460" loading="lazy"><div><h3>Mediana</h3><p class="mide">32 × 32 bloques</p><p class="vale"><b>{{CUPONES_MEDIANA}}</b></p><p class="desde">{{DESDE_MEDIANA}}</p>{{QUEDAN_MEDIANA}}</div></li>
+    <li><img src="/img/parcela-grande.webp" alt="Una mansión con torre y estanque, de ejemplo" width="640" height="560" loading="lazy"><div><h3>Grande</h3><p class="mide">72 × 72 bloques</p><p class="vale"><b>{{CUPONES_GRANDE}}</b></p><p class="desde">{{DESDE_GRANDE}}</p>{{QUEDAN_GRANDE}}</div></li>
+  </ul>
+  <p class="menor">Se entrega vacía y construyes en modo creativo. Puedes tener una de cada tamaño, y también se consiguen con las monedas que ganas jugando. Las compradas con cupones no se pueden vender. Elige la tuya en el juego, con <code>/cupones parcelas</code>.</p>
+</section>
+
 <section class="expositor">
   <div class="ancho">
     <h2>Los catorce, uno a uno</h2>
@@ -227,7 +259,8 @@
   <h2>Preguntas frecuentes</h2>
   <dl>
     <div><dt>¿Caducan los cupones?</dt><dd>No. Puedes guardarlos el tiempo que quieras.</dd></div>
-    <div><dt>¿Puedo regalarlos o cambiarlos por monedas?</dt><dd>No. Son para tu jugador y solo se usan en las tiendas.</dd></div>
+    <div><dt>¿Puedo regalarlos o cambiarlos por monedas?</dt><dd>No. Son para tu jugador, y lo que consigues con ellos tampoco se puede vender.</dd></div>
+    <div><dt>¿Puedo elegir la parcela?</dt><dd>Sí. Visítalas en el juego y quédate con la que más te guste de las que estén libres. No hace falta tener la mediana para conseguir la grande.</dd></div>
     <div><dt>¿Y si no me llegan?</dt><dd>Escríbenos en <a href="{{DISCORD}}">Discord</a> con tu nombre de jugador. Los entregamos o devolvemos el dinero.</dd></div>
     <div><dt>¿Puedo devolverlos?</dt><dd>Sí, los que no hayas usado, durante {{PLAZO}} días. El botón está en esta página, junto a cada compra.</dd></div>
   </dl>

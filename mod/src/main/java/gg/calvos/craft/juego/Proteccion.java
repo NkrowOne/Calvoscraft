@@ -358,6 +358,7 @@ public final class Proteccion {
 		String pega = zona > 0 && t == null ? Parcelas.pega(j.getUUID(), Plano.PARCELAS.get(zona - 1)) : null;
 		String texto = zona <= 0 ? "&fEsta zona es común y no se puede modificar. Construye en &e/parcela"
 			: t != null && Parcelas.puede(zona, j.getUUID()) ? "&fPara construir, abre el baúl morado de la entrada o escribe &e/creativo"
+			: t != null && t.impagada ? "&fEsta parcela está cerrada hasta que se vuelva a pagar."
 			: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
 			: pega != null ? pega : "&aParcela libre. &fAbre su baúl morado para reclamarla.";
 		alColocar(j, texto, texto);

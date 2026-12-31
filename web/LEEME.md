@@ -79,7 +79,7 @@ En Stripe, los avisos van a `https://DIRECCIÓN/cupones/aviso`, con estos suceso
 - **Condiciones:** `/cupones/condiciones`, en `publico/condiciones.html`. Con una clave de prueba se presentan como borrador. Si cambian los precios, los plazos o lo que se vende, hay que revisarlas y cambiar su fecha.
 - **Modo de prueba:** con una clave de prueba, solo los administradores del juego pueden abrir la compra.
 
-Los precios están en `PAQUETES` y `SUELTO`, en `cupones.js`; los paquetes de la página, en `publico/cupones.html`, y sus ejemplos, en `EJEMPLOS`. El precio suelto está también en `SUELTO`, en `juego/Cupones.java`. Para probar la compra entera sin cuenta de Stripe:
+Los precios están en `PAQUETES` y `SUELTO`, en `cupones.js`; los paquetes de la página, en `publico/cupones.html`, y sus ejemplos, en `EJEMPLOS`. Los precios están también en `PAQUETES`, en `juego/Cupones.java`, y lo que cuestan las parcelas, en `PARCELAS` (web) y `Cupones.cuesta` (juego). El enlace del juego dice cuántas parcelas le quedan libres a quien compra (`m` y `g`): si no puede conseguir una, los paquetes grandes enseñan otro ejemplo. Para probar la compra entera sin cuenta de Stripe:
 
     node pruebas/stripe_falso.js 4242 http://127.0.0.1:8080/cupones/aviso whsec_x
     STRIPE_CLAVE=sk_test_x STRIPE_AVISO=whsec_x CUPONES_SECRETO=… STRIPE_API=http://127.0.0.1:4242 STRIPE_PAGINA=http://127.0.0.1:4242 npm start

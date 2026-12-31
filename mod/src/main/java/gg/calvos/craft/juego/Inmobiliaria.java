@@ -89,6 +89,9 @@ public final class Inmobiliaria {
 		if (p.tamano() == Plano.Tamano.PEQUENA) {
 			return "Solo se venden las parcelas medianas y grandes.";
 		}
+		if (t.conCupones) {
+			return "La parcela " + p.id() + " se consiguió con cupones y no se puede vender.";
+		}
 		if (t.porVaciar) {
 			return "La parcela " + p.id() + " todavía se está vaciando.";
 		}

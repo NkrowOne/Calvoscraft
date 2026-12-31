@@ -250,8 +250,15 @@ const foto = (clave) => `/img/aspecto-${clave.replace('_', '-')}.webp`;
 const EXPOSITOR = ASPECTOS.map((a, i) => `<button type="button" aria-pressed="${a.clave === 'dragon_espada'}" data-n="${i}" data-nombre="${escapar(a.nombre)}" data-para="${a.para}" data-cupones="${a.cupones}" data-que="${escapar(a.que)}"><img src="${foto(a.clave)}" alt="${escapar(a.nombre)}" width="360" height="360" loading="lazy" decoding="async"><span>${a.cupones}</span></button>`).join('\n');
 const PRECIOS = Object.fromEntries([['SUELTO', enGrande(tienda.SUELTO)], ['SUELTO_LISO', euros(tienda.SUELTO)], ['SUELTO_CENTIMOS', tienda.SUELTO], ['SUELTOS', tienda.SUELTOS], ['PLAZO', tienda.PLAZO], ...Object.keys(tienda.PAQUETES).map(Number).flatMap((n) => [
   [`PRECIO_${n}`, enGrande(tienda.precio(n))], [`LISO_${n}`, euros(tienda.precio(n))], [`AHORRO_${n}`, euros(tienda.ahorro(n))],
-  [`EJEMPLO_${n}`, tienda.EJEMPLOS[n].map((k) => `<img src="${foto(k)}" alt="" width="360" height="360" loading="lazy" decoding="async">`).join('')],
+  [`EJEMPLO_${n}`, (tienda.EJEMPLOS[n] || []).map((k) => `<img src="${foto(k)}" alt="" width="360" height="360" loading="lazy" decoding="async">`).join('')],
 ])]);
+for (const [t, n] of Object.entries(tienda.PARCELAS)) Object.assign(PRECIOS, { [`CUPONES_${t.toUpperCase()}`]: tienda.cuantos(n), [`DESDE_${t.toUpperCase()}`]: euros(tienda.minimo(n)) });
+/** Cuántas parcelas de ese tamaño puede conseguir quien compra; sin el dato, nada. */
+const QUEDAN = (n) => (n === undefined ? '' : `<span class="quedan">${n < 0 ? 'Ya tienes una' : n === 0 ? 'Ahora no queda ninguna libre' : n === 1 ? 'Queda 1 libre' : `Quedan ${n} libres`}</span>`);
+const GRANDES = (n, quedan) => {
+  const [parcela, dice] = tienda.grandes(n, quedan);
+  return `${parcela ? `<img class="parcela" src="/img/parcela-${parcela}.webp" alt="" width="640" height="560" loading="lazy" decoding="async">` : `<span class="minis">${tienda.EJEMPLOS[24].map((k) => `<img src="${foto(k)}" alt="" width="360" height="360" loading="lazy" decoding="async">`).join('')}</span>`}<span>${dice}</span>`;
+};
 const DATOS = cupones && Object.fromEntries(Object.entries(cupones.titular).map(([k, v]) => [k, v ? escapar(v) : '<i>(pendiente de indicar)</i>']));
 const condiciones = cupones && comprimir(TIPOS['.html'], rellenar(plantillaCondiciones, { borrador: !cupones.real, gestionado: cupones.gestionado, 'sin-gestionar': !cupones.gestionado }, { ...DATOS, ...PRECIOS, WEB: escapar(new URL(WEB).host), DISCORD: escapar(DISCORD) }));
 
@@ -264,6 +271,7 @@ function paginaCupones(req, res, que, { jugador, enlace = '', historial = [], co
   const compras = historial.map((c) => `<li><b>${tienda.cuantos(c.cupones)}</b><span>${FECHA.format(c.cuando)}</span><span>${euros(c.importe)}${c.devuelto >= c.importe ? ', devueltos' : c.devuelto ? `, devueltos ${euros(c.devuelto)}` : ''}</span>${c.desistir ? `<form method="post" action="/cupones/desistir"><input type="hidden" name="j" value="${escapar(enlace)}"><input type="hidden" name="pago" value="${escapar(c.pago)}"><button>Desistir del contrato aquí</button></form>` : ''}</li>`);
   const html = rellenar(plantillaCupones, partes, {
     ...DATOS, ...PRECIOS, DISCORD: escapar(DISCORD), JUGADOR: escapar(jugador?.nombre || ''), TIENE: tienda.cuantos(Math.abs(jugador?.tiene || 0)), ENLACE: escapar(enlace), AVISO: escapar(aviso), LLEGAN: tienda.cuantos(llegan), HISTORIAL: compras.join('\n'), EXPOSITOR,
+    GRANDES_80: GRANDES(80, jugador?.parcelas), GRANDES_140: GRANDES(140, jugador?.parcelas), QUEDAN_MEDIANA: QUEDAN(jugador?.parcelas?.mediana), QUEDAN_GRANDE: QUEDAN(jugador?.parcelas?.grande),
     PAGO: escapar(compra?.pago || ''), COMPRA: tienda.cuantos(compra?.cupones || 0), FECHA: FECHA.format(compra?.cuando || 0), IMPORTE: euros(compra?.importe || 0), SIN_USAR: tienda.cuantos(compra?.sinUsar || 0), DEVUELVE: euros(compra?.desistir || 0), AHORA: HORA.format(Date.now()),
   });
   enviar(req, res, codigo, { 'Content-Type': TIPOS['.html'], ...PAGO }, html);

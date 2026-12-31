@@ -620,14 +620,18 @@ public final class Ventanas {
 			parcelas(j);
 			return;
 		}
+		libres(j, t, "/parcela lista");
+	}
+
+	static void libres(ServerPlayer j, Plano.Tamano t, String volver) {
 		List<ActionButton> botones = new ArrayList<>();
 		Plano.PARCELAS.stream().filter(p -> p.tamano() == t && Parcelas.libre(p)).sorted(Comparator.comparingDouble(p -> p.umbral().distSqr(Plano.SPAWN))).limit(12).forEach(p -> {
 			botones.add(boton("&fNº " + p.id() + " &7· a " + Vecindad.plaza(p) + " m", "&7" + Inmobiliaria.Zona.de(p).nombre + ". " + Vecindad.de(p, j.getUUID()).frase(), 110, orden("/parcela visitar " + p.id())));
 		});
 		abrir(
 			j, "&lElegir parcela " + t.nombre, true, DialogAction.CLOSE,
-			List.of(texto(botones.isEmpty() ? "&cNo quedan parcelas libres de este tamaño." : (Parcelas.libres(t) > botones.size() ? "&fEstas son las " + botones.size() + " más cercanas a la plaza. " : "") + "&fVisítalas. Para reclamar una, abre el baúl morado de su entrada.")),
-			List.of(), botones.isEmpty() ? List.of(boton("Volver", null, 110, orden("/parcela lista"))) : botones, boton("Volver", null, 100, orden("/parcela lista")), 3
+			List.of(texto(botones.isEmpty() ? "&cNo quedan parcelas libres de este tamaño." : (Parcelas.libres(t) > botones.size() ? "&fEstas son las " + botones.size() + " más cercanas a la plaza. " : "") + "&fVisítalas. Para " + (t.precio == 0 ? "reclamar" : "comprar") + " una, abre el baúl morado de su entrada.")),
+			List.of(), botones.isEmpty() ? List.of(boton("Volver", null, 110, orden(volver))) : botones, boton("Volver", null, 100, orden(volver)), 3
 		);
 	}
 
@@ -640,6 +644,7 @@ public final class Ventanas {
 		List<ActionButton> botones = new ArrayList<>();
 		if (t == null) {
 			String pega = Parcelas.pega(j.getUUID(), p);
+			List<ActionButton> cupones = Cupones.paraParcela(j, p, 220);
 			if (pega == null) {
 				botones.add(principal(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e¤" + Texto.numero(p.tamano().precio)), null, 220, orden("/parcela reclamar " + p.id()))));
 			}
@@ -651,31 +656,40 @@ public final class Ventanas {
 				botones.add(principal(boton("gold_ingot", "Conseguir monedas", "&7Todas las formas de ganarlas", 150, orden("/monedas ganar"))));
 				botones.add(boton("oak_sign", "Otras parcelas libres", "&7Las más cercanas a la plaza", 150, orden("/parcela libres")));
 			} else if (pega != null) {
-				que += "\n" + pega;
+				Plano.Tamano antes = Parcelas.siguiente(j.getUUID());
+				que += "\n" + (cupones.isEmpty() || antes == null ? pega : "&fCon monedas, antes necesitas la " + antes.nombre + ". Con cupones, no.");
 				botones.add(boton("grass_block", "Mis parcelas", "&7Las que tienes y la siguiente", 220, orden("/parcela lista")));
 			} else if (precio > 0) {
 				que += "\n" + tienes(j);
 			}
+			botones.addAll(ahorro != null ? Cupones.paraParcela(j, p, 150) : cupones);
 		} else if (t.dueno.equals(j.getUUID())) {
 			datos.addFirst(new Cifra("Dueño", Parcelas.nombre(t.dueno), true));
-			if (t.porVaciar) {
+			if (t.impagada) {
+				que += "\n&fSe ha devuelto el dinero con el que se compró. Tus construcciones se conservan, pero no podrás construir hasta que la recuperes por &e" + Cupones.cupones(Cupones.cuesta(p.tamano())) + "&f.";
+				botones.addAll(Cupones.paraParcela(j, p, 220));
+			} else if (t.porVaciar) {
 				que += "\n&fEstamos retirando su contenido: podrás construir enseguida.";
 			} else if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e¤" + Texto.numero(t.venta) + "&f.";
 			}
 			botones.add(boton("grass_block", "&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
-			botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
-			botones.add(boton("firefly_bush", "&dAmbiente", "&7Noche, nieve o pétalos para quien entre", 220, orden("/parcela ambiente")));
-			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar) {
+			if (!t.impagada) {
+				botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
+				botones.add(boton("firefly_bush", "&dAmbiente", "&7Noche, nieve o pétalos para quien entre", 220, orden("/parcela ambiente")));
+			}
+			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar && !t.conCupones) {
 				botones.add(t.venta > 0 ? boton("oak_hanging_sign", "&6Gestionar la venta", "&7Cambia el precio o retírala de la venta", 220, orden("/inmobiliaria ver " + p.id()))
 					: boton("oak_hanging_sign", "&6Poner en venta", "&7Véndela a otro jugador por monedas", 220, orden("/inmobiliaria vender " + p.id())));
 			}
-			if (!t.porVaciar) {
+			if (!t.porVaciar && !t.impagada) {
 				botones.add(boton("iron_shovel", "&cRestaurar parcela", "&7Elimina su contenido y conserva la parcela", 220, orden("/parcela restaurar " + p.id())));
 			}
 			botones.add(boton("barrier", "&cDejar esta parcela", "&7Elimina todo su contenido. Requiere confirmación", 220, orden("/parcela dejar " + p.id())));
-			botones = new ArrayList<>(grupo("Tu parcela", botones));
-			botones.addAll(0, grupo("Construyen contigo", companeros(j, p)));
+			if (!t.impagada) {
+				botones = new ArrayList<>(grupo("Tu parcela", botones));
+				botones.addAll(0, grupo("Construyen contigo", companeros(j, p)));
+			}
 		} else {
 			ActionButton voto = MenuConcurso.voto(j, p, 220);
 			if (voto != null) {
@@ -715,7 +729,7 @@ public final class Ventanas {
 	}
 
 	static void dejar(ServerPlayer j, Plano.Parcela p) {
-		boolean seVende = p.tamano() != Plano.Tamano.PEQUENA && Parcelas.titulo(p.id()).venta == 0 && !Parcelas.titulo(p.id()).porVaciar;
+		boolean seVende = p.tamano() != Plano.Tamano.PEQUENA && Parcelas.titulo(p.id()).venta == 0 && !Parcelas.titulo(p.id()).porVaciar && !Parcelas.titulo(p.id()).conCupones;
 		List<ActionButton> botones = new ArrayList<>(List.of(boton("&fNo, conservarla", null, 220, null)));
 		if (seVende) {
 			botones.add(boton("&6Mejor ponerla en venta", "&7Recibirás monedas cuando otro jugador la compre", 220, orden("/inmobiliaria vender " + p.id())));
@@ -723,7 +737,7 @@ public final class Ventanas {
 		botones.add(boton("&cSí, borrarla", null, 220, orden("/parcela dejar " + p.id() + " confirmar")));
 		abrir(
 			j, "&c&l¿Seguro que quieres dejar la parcela " + p.id() + "?", true, DialogAction.CLOSE,
-			List.of(texto("&fSe eliminará &ctodo su contenido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven." + (Parcelas.sinReclamos(j.getUUID()) && p.tamano().precio == 0 ? "\n&eHoy ya no podrás reclamar otra parcela gratuita: tendrás que esperar a mañana." : ""))), List.of(),
+			List.of(texto("&fSe eliminará &ctodo su contenido&f, incluidos los cofres.\nNo se puede deshacer y " + (Parcelas.titulo(p.id()).conCupones ? "los cupones" : "las monedas") + " no se devuelven." + (Parcelas.sinReclamos(j.getUUID()) && p.tamano().precio == 0 ? "\n&eHoy ya no podrás reclamar otra parcela gratuita: tendrás que esperar a mañana." : ""))), List.of(),
 			botones, null, 1
 		);
 	}

@@ -7,7 +7,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { crear } = require('./stripe_falso');
-const { EJEMPLOS, crearCupones, precio } = require('../cupones');
+const { EJEMPLOS, PARCELAS, crearCupones, grandes, minimo, precio } = require('../cupones');
 
 const SECRETO = 'un-secreto-de-prueba-con-32-letras-o-mas';
 const CLAVE = 'sk_test_de_mentira';
@@ -19,8 +19,8 @@ let web, registro = '';
 
 const firma = (texto, clave = SECRETO) => crypto.createHmac('sha256', clave).update(texto).digest('base64url');
 /** Lo mismo que hace el juego. */
-function enlace({ id = EDGAR, n = 'NkrowOne', c = 0, v = Date.now() / 1000 + 1800 } = {}, clave) {
-  const datos = Buffer.from(JSON.stringify({ id, n, c, v: Math.floor(v) })).toString('base64url');
+function enlace({ id = EDGAR, n = 'NkrowOne', c = 0, v = Date.now() / 1000 + 1800, m, g } = {}, clave) {
+  const datos = Buffer.from(JSON.stringify({ id, n, c, v: Math.floor(v), m, g })).toString('base64url');
   return `${datos}.${firma(`enlace.${datos}`, clave)}`;
 }
 async function juego(pide = {}, { clave = SECRETO, t = Math.floor(Date.now() / 1000) } = {}) {
@@ -30,7 +30,7 @@ async function juego(pide = {}, { clave = SECRETO, t = Math.floor(Date.now() / 1
   return r.ok ? r.json() : r.status;
 }
 const pon = (ruta, campos) => fetch(url + ruta, { method: 'POST', redirect: 'manual', body: new URLSearchParams(campos) });
-const pagar = (campos = {}) => pon('/cupones/pagar', { j: enlace(), cupones: '13', acepto: 'si', ...campos });
+const pagar = (campos = {}) => pon('/cupones/pagar', { j: enlace(), cupones: '11', acepto: 'si', ...campos });
 /** Compra de principio a fin. @returns la última compra que hay en Stripe */
 async function comprar(campos) {
   const r = await pagar(campos);
@@ -68,8 +68,20 @@ test('precios: cada ejemplo gasta su paquete entero, y los aspectos de la págin
   const java = fs.readFileSync(path.join(__dirname, '../../mod/src/main/java/gg/calvos/craft/juego/Aspectos.java'), 'utf8');
   const suyos = [...java.matchAll(/new Aspecto\("(\w+)", "([^"]+)", Armas\.Tipo\.\w+, Material\.(\w+), 0, (\d+), "([^"]+)"\)/g)].map(([, clave, nombre, para, cupones, que]) => [clave, nombre, para.toLowerCase(), Number(cupones), que]);
   assert.deepEqual(aspectos.map((a) => [a.clave, a.nombre, a.para, a.cupones, a.que]), suyos, 'si cambian, ejecuta web/portada/cupones/empaquetar.py');
-  assert.deepEqual([1, 5, 6, 13, 28].map(precio), [99, 495, 499, 999, 1999]);
-  for (const n of [0, -1, 1.5, 7, 29, NaN]) assert.equal(precio(n), 0);
+  assert.deepEqual([1, 4, 5, 11, 24, 80, 140].map(precio), [119, 476, 499, 999, 1999, 5999, 9999]);
+  for (const n of [0, -1, 1.5, 7, 28, 141, NaN]) assert.equal(precio(n), 0);
+});
+
+test('parcelas: cuestan lo mismo que en el juego y solo se ofrecen a quien puede conseguirlas', async () => {
+  const java = fs.readFileSync(path.join(__dirname, '../../mod/src/main/java/gg/calvos/craft/juego/Cupones.java'), 'utf8');
+  assert.deepEqual(JSON.parse(java.match(/int\[\]\[\] PAQUETES = (.+);/)[1].replaceAll('{', '[').replaceAll('}', ']')).map(([n, vale]) => [vale, precio(n)]).filter(([a, b]) => a !== b), []);
+  assert.deepEqual([minimo(1), minimo(PARCELAS.mediana), minimo(PARCELAS.grande)], [119, 5999, 8997]);
+  assert.deepEqual([grandes(80, { mediana: 3, grande: 2 }), grandes(140, { mediana: 3, grande: 2 })], [['mediana', 'Una parcela mediana'], ['grande', 'Una parcela grande y 25 cupones más']]);
+  assert.deepEqual([grandes(80, { mediana: -1, grande: 2 }), grandes(140, { mediana: 3, grande: 0 })], [[null, 'Los 47 aspectos y 11 cupones más'], ['mediana', 'Una parcela mediana y 60 cupones más']]);
+  const ve = async (m, g) => (await fetch(`${url}/cupones?j=${enlace({ m, g })}`)).text();
+  const libre = await ve(51, 1), nada = await ve(-1, 0);
+  assert.ok(libre.includes('Quedan 51 libres') && libre.includes('Queda 1 libre') && libre.includes('Una parcela grande y 25 cupones más'));
+  assert.ok(nada.includes('Ya tienes una') && nada.includes('Ahora no queda ninguna libre') && nada.includes('Los 47 aspectos y 71 cupones más') && !nada.includes('Una parcela mediana'));
 });
 
 test('página: con el enlace del juego enseña quién compra, los precios y el modo de prueba', async () => {
@@ -78,7 +90,7 @@ test('página: con el enlace del juego enseña quién compra, los precios y el m
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.match(r.headers.get('content-security-policy'), /form-action 'self' http:\/\/127\.0\.0\.1:\d+$/);
   assert.ok(html.includes('&#60;b&#62;Mal') && !html.includes('<b>Mal'), 'el nombre va escapado');
-  assert.ok(html.includes('Tienes <b>3 cupones</b>') && html.includes('Modo de prueba') && html.includes('Ahorras 2,88\u00a0€') && !html.includes('{{') && !html.includes('<!--si:'));
+  assert.ok(html.includes('Tienes <b>3 cupones</b>') && html.includes('Modo de prueba') && html.includes('Ahorras 3,10\u00a0€') && !html.includes('{{') && !html.includes('<!--si:'));
   for (const [, ruta] of html.matchAll(/(?:src|href|data-\w+)="(\/[^"#]+)"/g)) assert.equal((await fetch(url + ruta)).status, 200, ruta);
 });
 
@@ -99,10 +111,10 @@ test('página: un enlace falso, cambiado o caducado no deja comprar', async () =
   assert.equal(stripe.sesiones.size, 0);
 });
 
-test('pago: hace falta aceptar, y solo existen los tres paquetes y de uno a cinco sueltos', async () => {
+test('pago: hace falta aceptar, y solo existen los cinco paquetes y de uno a cuatro sueltos', async () => {
   assert.equal((await pagar({ acepto: '' })).status, 400);
-  for (const cupones of ['7', '-5', '13.5', '1000', '']) assert.equal((await pagar({ cupones })).status, 400, cupones);
-  for (const sueltos of ['0', '-1', '1.5', '99', 'x']) assert.equal((await pagar({ cupones: 'sueltos', sueltos })).status, 400, sueltos);
+  for (const cupones of ['7', '-5', '11.5', '1000', '']) assert.equal((await pagar({ cupones })).status, 400, cupones);
+  for (const sueltos of ['0', '-1', '1.5', '6', '99', 'x']) assert.equal((await pagar({ cupones: 'sueltos', sueltos })).status, 400, sueltos);
   assert.equal(stripe.sesiones.size, 0);
 });
 
@@ -111,7 +123,7 @@ test('compra: lo que se pide a Stripe, el aviso firmado y la entrega al juego', 
   const p = stripe.pedidos.at(-1), articulo = p.line_items[0].price_data;
   assert.equal(p.mode, 'payment');
   assert.equal(p.managed_payments.enabled, 'true');
-  assert.deepEqual([articulo.currency, articulo.unit_amount, articulo.tax_behavior, articulo.product_data.name], ['eur', '999', 'inclusive', '13 cupones de CalvosCraft']);
+  assert.deepEqual([articulo.currency, articulo.unit_amount, articulo.tax_behavior, articulo.product_data.name], ['eur', '999', 'inclusive', '11 cupones de CalvosCraft']);
   assert.equal(p.metadata.jugador, EDGAR);
   assert.deepEqual(p.payment_intent_data.metadata, p.metadata, 'una devolución se reconoce por el pago');
   assert.ok(!Number.isNaN(Date.parse(p.metadata.acepta)), 'queda constancia de que aceptó');
@@ -119,16 +131,21 @@ test('compra: lo que se pide a Stripe, el aviso firmado y la entrega al juego', 
   const r = await juego();
   assert.equal(r.real, false);
   const [aviso] = suyos(r, sesion);
-  assert.deepEqual([aviso.tipo, aviso.id, aviso.jugador, aviso.cupones, aviso.importe, aviso.real], ['compra', sesion.id, EDGAR, 13, 999, false]);
+  assert.deepEqual([aviso.tipo, aviso.id, aviso.jugador, aviso.cupones, aviso.importe, aviso.real], ['compra', sesion.id, EDGAR, 11, 999, false]);
   const html = await (await fetch(vuelta)).text();
-  assert.ok(html.includes('13 cupones para NkrowOne'));
+  assert.ok(html.includes('11 cupones para NkrowOne'));
   assert.ok((await (await fetch(`${url}/cupones?j=${enlace()}`)).text()).includes('Tus compras'));
 });
 
 test('sueltos: se pagan los justos', async () => {
   const { sesion } = await comprar({ cupones: 'sueltos', sueltos: '1' });
-  assert.deepEqual([sesion.amount_total, sesion.nombre], [99, '1 cupón de CalvosCraft']);
+  assert.deepEqual([sesion.amount_total, sesion.nombre], [119, '1 cupón de CalvosCraft']);
   assert.equal(suyos(await juego(), sesion)[0].cupones, 1);
+});
+
+test('Pro: el paquete más grande llega entero', async () => {
+  const { sesion } = await comprar({ cupones: '140' });
+  assert.deepEqual([sesion.amount_total, suyos(await juego(), sesion)[0].cupones], [9999, 140]);
 });
 
 test('avisos: repetidos, cuentan una vez; sin firma, viejos o cambiados, ninguna', async () => {
@@ -158,7 +175,7 @@ test('repaso: si el aviso se pierde, el juego lo recupera de Stripe, aunque haya
   stripe.avisar = false;
   try {
     const compras = [];
-    for (let i = 0; i < 4; i++) compras.push((await comprar({ cupones: '6', j: enlace({ id: OTRO }) })).sesion);
+    for (let i = 0; i < 4; i++) compras.push((await comprar({ cupones: '5', j: enlace({ id: OTRO }) })).sesion);
     assert.equal(compras.flatMap((s) => suyos({ avisos: [] }, s)).length, 0);
     const r = await juego({ completo: true, desde: 0 });
     assert.equal(r.completo, true);
@@ -185,16 +202,16 @@ test('desistimiento: devuelve solo lo que no se ha usado, una vez, y a nadie má
   assert.equal((await pide(0, { confirmo: 'si' })).status, 400, 'ya los ha usado');
   assert.equal((await pide(7, { confirmo: 'si', j: enlace({ id: OTRO, c: 7 }) })).status, 400, 'la compra es de otro');
   const antes = await (await pide(7)).text();
-  assert.ok(antes.includes('Confirmar desistimiento') && antes.includes('7 cupones') && antes.includes('5,37'));
+  assert.ok(antes.includes('Confirmar desistimiento') && antes.includes('7 cupones') && antes.includes('6,35'));
   assert.equal(devuelto(), 0, 'hasta que no lo confirma, no se devuelve nada');
   assert.ok((await (await pide(7, { confirmo: 'si' })).text()).includes('Desistimiento registrado'));
   assert.equal((await pide(7, { confirmo: 'si' })).status, 400);
-  assert.equal(devuelto(), 537);
+  assert.equal(devuelto(), 635);
   const [aviso] = suyos(await juego(), sesion).filter((a) => a.tipo === 'devolucion');
-  assert.equal(Math.round((13 * aviso.devuelto) / aviso.total), 7, 'el juego retira los mismos');
+  assert.equal(Math.round((11 * aviso.devuelto) / aviso.total), 7, 'el juego retira los mismos');
   stripe.pagos.get(pago).latest_charge.amount_refunded = 0;
   stripe.pagos.get(pago).created -= 15 * 86400;
-  assert.equal((await pide(13, { confirmo: 'si' })).status, 400, 'pasados los catorce días');
+  assert.equal((await pide(11, { confirmo: 'si' })).status, 400, 'pasados los catorce días');
 });
 
 test('juego: sin su firma, con otra clave o con una pregunta vieja no se contesta', async () => {

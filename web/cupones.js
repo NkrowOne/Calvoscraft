@@ -7,18 +7,32 @@
 const crypto = require('node:crypto');
 
 /** Céntimos de cada paquete, con el IVA incluido. De uno en uno se puede comprar la cantidad justa: nadie paga por cupones que no necesita. */
-const PAQUETES = { 6: 499, 13: 999, 28: 1999 };
-const SUELTO = 99, SUELTOS = 5;
+const PAQUETES = { 5: 499, 11: 999, 24: 1999, 80: 5999, 140: 9999 };
+const SUELTO = 119, SUELTOS = 4;
+/** Los cupones que cuesta cada parcela, como en Cupones.java. */
+const PARCELAS = { mediana: 80, grande: 115 };
 /** @returns los céntimos de esa cantidad, o 0 si no se vende */
 const precio = (n) => (Number.isInteger(n) && n > 0 && n <= SUELTOS ? n * SUELTO : PAQUETES[n] || 0);
 /** Lo que cuesta de menos que comprarlos sueltos. */
 const ahorro = (n) => n * SUELTO - precio(n);
 /** Para qué llega cada paquete, sin que sobre ninguno. Las pruebas comprueban la suma. */
 const EJEMPLOS = {
-  6: ['sol_espada', 'sol_pico'],
-  13: ['dragon_espada', 'dragon_pico', 'segador_espada'],
-  28: ['bosque_espada', 'runas_espada', 'reloj_espada', 'cuervo_espada', 'sol_espada', 'dragon_espada', 'segador_espada', 'segador_pico', 'dragon_pico', 'bosque_pico'],
+  5: ['segador_espada'],
+  11: ['dragon_espada', 'dragon_pico', 'sol_espada'],
+  24: ['sol_espada', 'sol_pico', 'dragon_espada', 'dragon_pico', 'segador_espada', 'segador_pico'],
 };
+/** Lo menos que cuesta reunir esos cupones, con los paquetes que mejor salgan. */
+function minimo(n) {
+  const cuesta = [0], hay = [[1, SUELTO], ...Object.entries(PAQUETES)];
+  for (let k = 1; k <= n; k++) cuesta[k] = Math.min(...hay.map(([trae, vale]) => vale + cuesta[Math.max(0, k - trae)]));
+  return cuesta[n];
+}
+/** Para qué llegan los paquetes grandes, según las parcelas que ese jugador puede conseguir. @returns [parcela o null, texto] */
+function grandes(n, quedan = {}) {
+  const cual = ['grande', 'mediana'].find((t) => PARCELAS[t] <= n && quedan[t] !== 0 && quedan[t] !== -1), sobran = cual && n - PARCELAS[cual];
+  // Los catorce aspectos cuestan 36 cupones y los otros 33 de la Armería, uno cada uno.
+  return cual ? [cual, `Una parcela ${cual}${sobran ? ` y ${cuantos(sobran)} más` : ''}`] : [null, `Los 47 aspectos y ${cuantos(n - 69)} más`];
+}
 const cuantos = (n) => `${n} ${n === 1 ? 'cupón' : 'cupones'}`;
 /** Días para desistir del contrato (artículo 104 de la ley de consumidores). */
 const PLAZO = 14;
@@ -44,14 +58,14 @@ function firmaBuena(cabecera, cuerpo, clave, antes = '', ahora = Date.now()) {
   return partes.some(([k, v]) => k === 'v1' && /^[0-9a-f]{64}$/.test(v || '') && igual(Buffer.from(v, 'hex'), buena));
 }
 
-/** Lo que va en el enlace: quién compra, cuántos cupones tiene y hasta cuándo vale. */
+/** Lo que va en el enlace: quién compra, cuántos cupones tiene, hasta cuándo vale y cuántas parcelas de cada tamaño quedan para él (-1, si ya tiene la suya). */
 function leerEnlace(enlace, secreto, ahora = Date.now()) {
   const [datos, firma, sobra] = String(enlace || '').split('.');
   if (!datos || !firma || sobra !== undefined || enlace.length > 600) return null;
   if (!igual(Buffer.from(firma, 'base64url'), hmac(secreto, `enlace.${datos}`))) return null;
   try {
-    const { id, n, c, v } = JSON.parse(Buffer.from(datos, 'base64url'));
-    return JUGADOR.test(id) && typeof n === 'string' && Number.isInteger(c) ? { id, nombre: n, tiene: c, caducado: !(v * 1000 > ahora) } : null;
+    const { id, n, c, v, m, g } = JSON.parse(Buffer.from(datos, 'base64url'));
+    return JUGADOR.test(id) && typeof n === 'string' && Number.isInteger(c) ? { id, nombre: n, tiene: c, caducado: !(v * 1000 > ahora), parcelas: { mediana: m, grande: g } } : null;
   } catch {
     return null;
   }
@@ -72,7 +86,7 @@ function traducir(evento) {
 
 function compra(s, cuando) {
   const m = s.metadata || {}, cupones = Number(m.cupones);
-  if (m.origen !== 'calvoscraft' || s.payment_status !== 'paid' || !JUGADOR.test(m.jugador || '') || !Number.isInteger(cupones) || cupones < 1 || cupones > 100 || !SESION.test(s.id)) return null;
+  if (m.origen !== 'calvoscraft' || s.payment_status !== 'paid' || !JUGADOR.test(m.jugador || '') || !Number.isInteger(cupones) || cupones < 1 || cupones > 200 || !SESION.test(s.id)) return null;
   return { tipo: 'compra', id: s.id, pago: String(s.payment_intent || ''), jugador: m.jugador, cupones, importe: s.amount_total, cuando, real: s.livemode === true };
 }
 
@@ -250,4 +264,4 @@ function crearCupones(env, web, avisar = console.warn) {
   };
 }
 
-module.exports = { PAQUETES, SUELTO, SUELTOS, PLAZO, EJEMPLOS, precio, ahorro, cuantos, crearCupones, firmaBuena, leerEnlace, traducir };
+module.exports = { PAQUETES, SUELTO, SUELTOS, PLAZO, EJEMPLOS, PARCELAS, precio, ahorro, minimo, grandes, cuantos, crearCupones, firmaBuena, leerEnlace, traducir };

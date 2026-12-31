@@ -483,9 +483,13 @@ public final class Comandos {
 	}
 
 	private static void dar(ServerPlayer j, Plano.Parcela p) {
+		dar(j, p, false);
+	}
+
+	static void dar(ServerPlayer j, Plano.Parcela p, boolean conCupones) {
 		String nombre = j.getGameProfile().name();
 		Parcelas.recordar(j.getUUID(), nombre);
-		Parcelas.asignar(p, j.getUUID());
+		Parcelas.asignar(p, j.getUUID(), conCupones);
 		Entradas.escribir(ciudad(), p, nombre);
 		j.sendSystemMessage(
 			Texto.aviso("&a¡Esta parcela " + p.tamano().nombre + " es tuya! &fDentro construyes en &amodo creativo&f. Vuelve con &e/parcela &fy añade a tus amigos con &e/amigos")
