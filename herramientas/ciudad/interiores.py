@@ -16,6 +16,10 @@ PASO = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 TAMANO = {"dresser": (2, 2), "large_cabinet": (2, 3), "cabinet": (2, 2), "shelf": (2, 2), "slim_shelf": (1, 2), "small_dresser": (1, 2), "bench": (2, 1), "park_bench": (2, 1), "sidetable": (2, 1)}
 
 
+# Lo que se ve en los escaparates (Estantes.java) y las tiendas en las que se compra, con el sitio de quien atiende (Vecinos.java y Mostrador.java).
+ESTANTES, PIEZAS, TIENDAS = [], [], {}
+
+
 def nombre_tsa(mueble, madera):
     if mueble.startswith(("large_", "slim_", "small_")):
         talla, resto = mueble.split("_", 1)
@@ -123,6 +127,46 @@ class Local:
         e = round(min(1.5, 2.75 / (0.165 * max(map(len, lineas))), 0.9 / (0.25 * len(lineas))), 2)
         self.neones.append({"t": texto, "e": e, **self.punto(ala, v + 1, 3.5 - 0.125 * e * len(lineas))})
 
+    def balda(self, ala, u, v, h, objetos, mira="d", madera="birch"):
+        """Estante con tres cosas a la vista."""
+        x, z = self.sitio(ala, u, v)
+        self.pon(ala, u, v, h, f"{madera}_shelf[facing=${mira},powered=false,side_chain=unconnected,waterlogged=false]")
+        if "_shelf" in self.M.ver(x, self.y + h, z):
+            xe, ye, ze = self.M.abs(x, self.y + h, z)
+            ESTANTES.append({"x": xe, "y": ye, "z": ze, "objetos": objetos})
+
+    def vitrina(self, madera, cosas):
+        """Los dos escaparates de la calle: cristal limpio de lado a lado, sin jardineras, y en cada columna un estante bajo con una pieza grande encima.
+
+        Las piezas las pone Esculpidas.java; quien no ve los modelos propios ve lo de los estantes."""
+        for x in range(1, self.ancho - 1):
+            for h in range(1, 4):
+                for z in (-2, -1, 0):
+                    if self.M.ver(x, self.y + h, z).split("[")[0] in ("moss_block", "flowering_azalea", "lantern", "spruce_trapdoor"):
+                        self.M.pon(x, self.y + h, z, "air")
+                if not self.c0 - 1 <= x <= self.c1 + 1:
+                    self.M.pon(x, self.y + h, 0, "air")
+                    detras = self.M.ver(x, self.y + h, 2)
+                    if detras == "white_concrete" and x in (2, self.ancho - 3):  # la esquina de las fachadas que retranquean
+                        self.M.pon(x, self.y + h, 2, "air")
+                        self.M.pon(x, self.y, 2, self.M.ver(self.c0, self.y, 2))
+                        self.dentro.add((x, 2))
+                        self.todo.add((x, 2))
+                    self.M.pon(x, self.y + h, 1, "white_concrete" if detras == "white_concrete" and x in (1, self.ancho - 2) else "glass")
+        for (ala, u), (objetos, modelo, escala) in cosas.items():
+            self.balda(ala, u, 0, 1, objetos, "n", madera)
+            x, z = self.sitio(ala, u, 0)
+            (a, y, b), (c, _, d) = self.M.abs(x, self.y + 2, z), self.M.abs(x, 0, z - 1)
+            giro = {(-1, 0): 90, (1, 0): -90, (0, 1): 0, (0, -1): 180}[c - a, d - b]
+            PIEZAS.append({"modelo": modelo, "x": a + 0.5, "y": y + 0.85, "z": b + 0.5, "giro": giro, "e": escala})
+
+    def atiende(self, clave, ala, v):
+        """Quien despacha, detrás de un mostrador puesto en u = 1, y el sitio de los clientes, en el pasillo."""
+        (x, z), (xl, _) = self.sitio(ala, 0, v), self.sitio(ala, 3, v)
+        (a, y, b), (c, _, d) = self.M.abs(x, self.y + 1, z), self.M.abs(xl, 0, z)
+        giro = {(-1, 0): 90, (1, 0): -90, (0, 1): 0, (0, -1): 180}[(c > a) - (c < a), (d > b) - (d < b)]
+        TIENDAS[clave] = {"x": a + 0.5, "y": y, "z": b + 0.5, "giro": giro, "llegada": {"x": c + 0.5, "y": y, "z": d + 0.5, "giro": giro + 180 if giro <= 0 else giro - 180}}
+
     def punto(self, ala, v, h):
         """Punto pegado a la cara interior de la fachada lateral y giro para mirar al pasillo."""
         x, dx = (self.pared, 1) if ala == "i" else (self.ancho - 1 - self.pared, -1)
@@ -187,20 +231,41 @@ def juguetes(s):
     s.aviso("d", 3, "EL PELO SE VENDE\nPOR SEPARADO")
 
 
-def arcade(s):
-    s.suelo("black_concrete", "purple_concrete")
-    luces = ["cyan", "magenta", "yellow", "lime", "orange"]
-    for ala in "id":
-        for n, v in enumerate(range(1, 10, 2)):
-            c = luces[(n + (ala == "d")) % 5]
-            s.pon(ala, 0, v, 1, "black_concrete")
-            s.pon(ala, 0, v, 2, f"{c}_glazed_terracotta[facing=$d]")
-            s.pon(ala, 0, v, 3, f"{c}_concrete")
-            s.pon(ala, 0, v + 1, 1, "black_concrete")
-            s.pon(ala, 0, v + 1, 2, "sea_lantern")
-            s.silla(ala, 1, v, "f", "darkoak")
-    s.aviso("i", 4, "RÉCORD: IVY\n999 999")
-    s.aviso("d", 4, "PREMIO GORDO:\nUN CHAMPÚ")
+def bazar(s):
+    """Instrumentos, armas raras y cosas de medio mundo. Despacha Gus."""
+    s.suelo("spruce_planks", "dark_oak_planks")
+    # El mostrador, y detrás, la pared de instrumentos.
+    s.mostrador("d", range(2, 7), "dark_oak_planks", None)
+    s.pon("d", 1, 2, 2, "polydecorations:globe[facing=$d]")
+    s.pon("d", 1, 6, 2, "potted_flowering_azalea_bush")
+    s.pon("d", 1, 1, 1, "jukebox[has_record=true]")
+    s.pon("d", 0, 7, 1, "note_block")
+    s.pon("d", 0, 7, 2, "note_block")
+    s.pon("d", 1, 7, 1, "note_block")
+    for v, cosas in ((2, ["goat_horn", "clock", "spyglass"]), (6, ["music_disc_cat", "music_disc_pigstep", "music_disc_blocks"])):
+        s.balda("d", 0, v, 2, cosas, madera="dark_oak")
+        s.pon("d", 0, v, 1, "bookshelf")
+    s.fila("d", [1, 2], [9, 10], 1, "purple_carpet")
+    s.pon("d", 0, 9, 1, "chiseled_bookshelf[facing=$d,slot_0_occupied=true,slot_1_occupied=false,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=false]")
+    s.pon("d", 0, 9, 2, "lantern[hanging=false]")
+    s.pon("d", 0, 10, 1, "polydecorations:basket[facing=$d]")
+    s.vitrina("dark_oak", {
+        ("i", 1): (["note_block@arma/guitarra", "goat_horn@arma/trompeta", "iron_sword@arma/medianoche"], "arma/guitarra", 0.75), ("i", 0): (["cooked_porkchop@arma/jamon", "crossbow@arma/pistola", "note_block@arma/tambor"], "arma/trompeta", 0.75),
+        ("d", 1): (["iron_sword@arma/medianoche", "note_block@arma/guitarra", "goat_horn@arma/trompeta"], "arma/medianoche", 0.75), ("d", 0): (["goat_horn@arma/gaita", "lantern@arma/farol", "iron_shovel@arma/sarten"], "arma/jamon", 0.75)})
+    # La pared de las rarezas, para curiosear.
+    for v, cosas in ((3, ["note_block@arma/tambor", "iron_hoe@arma/guadana", "goat_horn@arma/gaita"]), (5, ["trident", "totem_of_undying", "nautilus_shell"]), (7, ["recovery_compass", "brush", "echo_shard"])):
+        s.pon("i", 0, v, 1, "stripped_dark_oak_wood[axis=y]")
+        s.balda("i", 0, v, 2, cosas, madera="dark_oak")
+    for v, b in ((2, "decorated_pot[cracked=false,facing=$d,waterlogged=false]"), (4, "brewing_stand[has_bottle_0=true,has_bottle_1=false,has_bottle_2=true]"), (6, "bell[attachment=floor,facing=$d,powered=false]"), (8, "enchanting_table")):
+        s.pon("i", 0, v, 1, "chiseled_bookshelf[facing=$d,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=false,slot_3_occupied=true,slot_4_occupied=false,slot_5_occupied=true]" if v != 8 else b)
+        s.pon("i", 0, v, 2, b) if v != 8 else None
+    s.fila("i", [1, 2], range(3, 8), 1, "purple_carpet")
+    s.pon("i", 0, 10, 1, "polydecorations:cardboard_box[facing=$d]")
+    s.pon("i", 0, 10, 2, "polydecorations:cardboard_box[facing=$n]")
+    s.pon("i", 1, 10, 1, "polydecorations:basket[facing=$n]")
+    s.atiende("bazar", "d", 4)
+    s.aviso("i", 4, "SI HACE RUIDO,\nLO VENDEMOS")
+    s.aviso("d", 4, "RAREZAS DE\nMEDIO MUNDO")
 
 
 def cafeteria(s, base="spruce_planks", aviso="CAFÉ SOLO:\nCOMO TU ÚLTIMO PELO", otro="HOY INVITA IVY\n(MENTIRA)"):
@@ -250,17 +315,35 @@ def sushi(s):
     s.aviso("d", 3, "MAKI SIN ALGA:\nCALVO TAMBIÉN")
 
 
-def helados(s):
-    s.suelo("white_concrete", "pink_concrete")
-    s.mostrador("i", range(1, 8), "white_concrete", None)
-    for v, c in zip(range(1, 8), ("pink", "white", "brown", "lime", "yellow", "light_blue", "red")):
-        s.pon("i", 1, v, 2, f"{c}_concrete_powder" if v % 2 else "glass")
-        s.pon("i", 0, v, 1, "snow_block")
-    for v in (0, 3, 6):
-        s.mesa("d", v, "cake[bites=0]")
-    s.fila("d", [0], (1, 4, 7), 1, "polydecorations:long_flower_pot[axis=z]")
-    s.aviso("i", 3, "BOLAS LISAS\nY BRILLANTES")
-    s.aviso("d", 3, "SIN PELOS\nEN LA LENGUA")
+def sastreria(s):
+    """Mochilas, telas y complementos."""
+    s.suelo("birch_planks", "stripped_birch_wood[axis=y]")
+    # El mostrador, con rollos de tela, y detrás, lo que está por entregar.
+    s.mostrador("d", range(2, 7), "pink_terracotta", None)
+    s.pon("d", 1, 2, 2, "magenta_wool")
+    s.pon("d", 1, 6, 2, "polydecorations:basket[facing=$d]")
+    s.pon("d", 1, 5, 2, "candle[candles=2,lit=true]")
+    for v, cosas in ((2, ["brown_bundle@mochila/explorador_1", "red_bundle@mochila/mercader_1", "blue_bundle@mochila/montana_1"]), (6, ["string", "shears", "leather"])):
+        s.pon("d", 0, v, 1, "stripped_birch_wood[axis=y]")
+        s.balda("d", 0, v, 2, cosas)
+    s.pon("d", 0, 8, 1, "loom[facing=$d]")
+    s.silla("d", 1, 8, "f", "birch")
+    s.pon("d", 0, 7, 1, "loom[facing=$d]")
+    s.vitrina("birch", {
+        ("i", 1): (["brown_bundle@mochila/explorador_2", "blue_bundle@mochila/montana_2", "red_bundle@mochila/mercader_2"], "mochila/explorador_2", 1.4), ("i", 0): (["red_bundle@mochila/mercader_0", "brown_bundle@mochila/explorador_0", "blue_bundle@mochila/montana_0"], "mochila/mercader_0", 1.4),
+        ("d", 1): (["blue_bundle@mochila/montana_1", "red_bundle@mochila/mercader_1", "brown_bundle@mochila/explorador_1"], "mochila/montana_2", 1.4), ("d", 0): (["leather_chestplate", "leather_helmet", "leather_boots"], "mochila/explorador_1", 1.4)})
+    # La pared de las telas: por colores, de suelo a techo.
+    colores = ("red", "orange", "yellow", "lime", "cyan", "blue", "purple")
+    for v, c in zip(range(2, 9), colores):
+        s.pon("i", 0, v, 1, f"{c}_wool")
+        if v % 2:
+            s.balda("i", 0, v, 2, [f"{c}_bundle", f"{c}_dye", f"{c}_bundle"])
+        else:
+            s.pon("i", 0, v, 2, f"{c}_wool")
+    s.alfombra("i", [1, 2], range(3, 8), "pink")
+    s.atiende("sastreria", "d", 4)
+    s.aviso("i", 4, "TELAS DE TODOS\nLOS COLORES")
+    s.aviso("d", 4, "MOCHILAS\nA MEDIDA")
 
 
 def bar(s):
@@ -502,10 +585,10 @@ def torre(s):
 
 
 LOCALES = {
-    "BANCO DE PELO": ("oak", banco), "LIBRERÍA": ("spruce", libreria), "JUGUETES": ("birch", juguetes), "ARCADE": ("darkoak", arcade), "CAFÉ BRILLO": ("spruce", cafeteria),
+    "BANCO DE PELO": ("oak", banco), "LIBRERÍA": ("spruce", libreria), "JUGUETES": ("birch", juguetes), "EL BAZAR": ("darkoak", bazar), "CAFÉ BRILLO": ("spruce", cafeteria),
     "PIZZA CALVA": ("spruce", lambda s: restaurante(s, "red", ("PIZZA SIN PELOS\nGARANTIZADO", "BORDE RELLENO\nDE MÁS BORDE"))),
     "CALVOBURGER": ("birch", lambda s: restaurante(s, "yellow", ("DOBLE DE CARNE\nCERO DE PELO", "PATATAS PELADAS\nCOMO TÚ"), "polydecorations:basket[facing=north]")),
-    "SUSHI": ("bamboo", sushi), "HELADOS": ("cherry", helados), "BAR IVY": ("darkoak", bar), "GIMNASIO": ("spruce", gimnasio), "CINE CALVO": ("crimson", cine), "HOTEL IVY": ("oak", hotel),
+    "SUSHI": ("bamboo", sushi), "SASTRERÍA": ("birch", sastreria), "BAR IVY": ("darkoak", bar), "GIMNASIO": ("spruce", gimnasio), "CINE CALVO": ("crimson", cine), "HOTEL IVY": ("oak", hotel),
     "MERCADO": ("spruce", mercado), "RADIO CALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", fiesta),
     "CALVOS INC.": ("paleoak", oficina), "SPA": ("birch", spa), "MUSEO DEL PEINE": ("darkoak", museo), "TORRE CALVA": ("paleoak", torre),
 }

@@ -1,5 +1,6 @@
 package gg.calvos.craft.ciudad;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Brightness;
@@ -31,6 +32,24 @@ final class Esculpidas {
 		pieza(nivel, "glorieta/cristal", x, suelo + 6, z, 0, ESCALA, LUZ);
 		// Sin luz propia: así de noche no destaca del resto del suelo.
 		pieza(nivel, "glorieta/suelo", x, suelo + SOBRE_LOSA, z, 0, MOSAICO, null);
+		for (JsonElement e : Boceto.DATOS.getAsJsonArray("vitrinas")) {
+			escaparate(nivel, e.getAsJsonObject());
+		}
+	}
+
+	/** Lo que enseñan en grande los escaparates de las tiendas (interiores.py). El modelo es el mismo del objeto que se vende. */
+	private static void escaparate(ServerLevel nivel, JsonObject o) {
+		String modelo = o.get("modelo").getAsString();
+		if (Esculpidas.class.getResource("/assets/calvoscraft/items/" + modelo + ".json") == null) {
+			return;
+		}
+		float escala = o.get("e").getAsFloat();
+		Quaternionf giro = new Quaternionf().rotateY((float) Math.toRadians(-o.get("giro").getAsFloat()));
+		Vida.poner(de(o, "x"), de(o, "y"), de(o, "z"), () -> {
+			Adorno.Figura f = new Adorno.Figura(nivel, modelo, Adorno::conGraficos);
+			f.setTransformation(Adorno.forma(0, 0, 0, giro, escala));
+			return f;
+		});
 	}
 
 	private static void maquina(ServerLevel nivel, String modelo, double x, double suelo, double z, float giro) {
