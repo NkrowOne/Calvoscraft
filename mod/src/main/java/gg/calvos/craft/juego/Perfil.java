@@ -279,7 +279,7 @@ public final class Perfil {
 			botones.add(Ventanas.boton(si ? "lime_dye" : "gray_dye", (si ? "&a" : "&7") + t.nombre + ": " + (si ? "sí" : "no"), "&7" + (si ? t.trae : t.calla), 180, orden("/perfil aviso " + t.clave())));
 		}
 		boolean calla = Notificaciones.silencio(j);
-		botones.add(Ventanas.discreto(Ventanas.boton("clock", calla ? "Reactivar las notificaciones" : "Silenciar durante una hora", null, 180, orden("/perfil silencio"))));
+		botones.add(Ventanas.discreto(Ventanas.boton("clock", calla ? "Reactivar las notificaciones" : "Silenciar una hora", null, 180, orden("/perfil silencio"))));
 		botones.add(Ventanas.discreto(Ventanas.boton("comparator", "Volver a Ajustes", null, 180, orden("/perfil ajustes"))));
 		String t = calla ? "&eSilenciadas hasta las " + Notificaciones.hasta(j) + ". &fLas peticiones, los eventos y los ataques a tu base llegan al chat."
 			: "&fElige qué avisos aparecen en tu pantalla. Si silencias las peticiones, los eventos o los ataques a tu base, llegarán al chat.";

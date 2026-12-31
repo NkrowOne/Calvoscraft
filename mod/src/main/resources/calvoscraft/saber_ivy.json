@@ -1105,6 +1105,10 @@
  "preguntas": ["avisos por discord", "me avisas por discord", "quitar los avisos de discord", "avísame si atacan mi base", "me avisan si piratean mi base", "enterarme de que atacan mi base", "notificaciones de discord", "no me llegan los avisos de discord"],
  "respuesta": "Vincula tu cuenta con \"/discord\" y te escribiré por mensaje privado si atacan tu base. En la misma ventana eliges qué avisos recibes: ataques, ventas y paquetes, o eventos."},
 
+{"id": "notificaciones", "tema": "elegir tus notificaciones",
+ "preguntas": ["cómo quito las notificaciones", "silenciar las notificaciones", "silenciar los avisos", "desactivar los avisos", "activar las notificaciones", "no quiero que me salgan avisos", "me molestan los avisos", "me molestan las notificaciones", "quitar los avisos de los eventos", "quitar los avisos de los juegos", "quitar el tablón de la entrada", "desactivar el tablón que sale al entrar", "no me salen las notificaciones", "salen muchos avisos en la pantalla"],
+ "respuesta": "Escribe \"/perfil\", abre «Ajustes» y entra en «Notificaciones». Ahí activas o silencias cada tipo, o todos durante una hora. Las peticiones, los eventos y los ataques a tu base llegarán al chat."},
+
 {"id": "comandos", "tema": "la lista de comandos",
  "preguntas": ["qué comandos hay", "lista de comandos", "ver los comandos", "comandos del servidor", "cuáles son los comandos"],
  "respuesta": "Escribe \"/ayuda\" y tendrás lo principal con botones. Los más útiles son \"/parcela\", \"/creativo\", \"/baul\", \"/casa\", \"/ir\", \"/ciudad\", \"/salvaje\", \"/mercado\" y \"/juegos\"."},
