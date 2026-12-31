@@ -341,7 +341,7 @@ public final class Taller {
 		}
 		// Vuelve a la tienda en la que está o, si lo mira desde otro sitio, a la lista de los que tiene.
 		boolean suena = o.clase() == Feria.Clase.INSTRUMENTO && Prueba.dentro(j), juguete = o.clase() == Feria.Clase.JUGUETE && Mostrador.aMano(j, Bazar.CLAVE), lleva = o.espalda() && Mostrador.aMano(j, Sastreria.CLAVE);
-		mostrar(j, (suena ? Instrumentos.TITULO : juguete ? "Bazar" : lleva ? "Sastrería" : TITULO) + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que()), texto(como)), l, suena ? "/" + Instrumentos.CLAVE : juguete ? "/taller bazar" : lleva ? "/taller complementos" : "/taller feria", 1);
+		mostrar(j, (suena ? Instrumentos.TITULO : juguete ? "Bazar" : lleva ? "Sastrería" : TITULO) + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que() + (o.espalda() || o.clave().equals("disfraz_dino") ? Espalda.aviso(j) : "")), texto(como)), l, suena ? "/" + Instrumentos.CLAVE : juguete ? "/taller bazar" : lleva ? "/taller complementos" : "/taller feria", 1);
 	}
 
 	static boolean loTiene(ServerPlayer j, Feria.Objeto o) {

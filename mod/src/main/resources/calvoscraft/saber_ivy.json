@@ -201,6 +201,8 @@
 	"encantar": "encant*, enchant*, libros encantados, mesa de encantamientos",
 	"reparar": "repar*, yunque, arreglar",
 	"novedades": "novedad*, changelog, news, que hay de nuevo, que ha cambiado, que han cambiado, que habeis cambiado, que cambios hay, ultimos cambios, cambios de la actualizacion, resumen de cambios, ultima actualizacion, f1",
+	"caducar": "caduc*, si no entro, ya no esta protegida, dejar de estar protegida",
+	"a_solas": "los juegos solo, los juegos sola, jugar solo, jugar sola, juego solo, juego sola, jugar yo solo, jugar yo sola, a solas, sin compania, batir el record, bato el record",
 	"dormir": "dormir, duermo, cama, camas, noche, amanec*",
 	"domar": "domar, domestic*, domo, caballo*, lobo, perro",
 	"criar": "criar, crio, reproduc*, criadero",
@@ -556,7 +558,7 @@
 
 {"id": "parcela_vender", "tema": "comprar o vender una parcela",
  "preguntas": ["cómo vendo mi parcela", "comprar una parcela a otro jugador", "poner en venta mi terreno", "vender mi casa", "qué hace la inmobiliaria", "dónde está amparo", "traspasar mi parcela"],
- "respuesta": ["Escribe \"/inmobiliaria\", sigue la flecha y habla con Amparo. En «Mis parcelas» pones en venta una mediana o una grande. Guarda antes tus objetos: la parcela se entrega vacía.", "En la Inmobiliaria de Amparo compras y vendes parcelas medianas y grandes a otros jugadores. Escribe \"/inmobiliaria\" y sigue la flecha."]},
+ "respuesta": ["Escribe \"/inmobiliaria\", sigue la flecha y habla con Amparo. En «Mis parcelas» pones en venta una mediana o una grande. Guarda antes tus objetos: se entrega vacía. Recibes el 90 % del precio.", "En la Inmobiliaria de Amparo compras y vendes parcelas medianas y grandes a otros jugadores. Escribe \"/inmobiliaria\" y sigue la flecha."]},
 
 {"id": "entrada", "tema": "cambiar el arco de tu parcela",
  "preguntas": ["cambiar la entrada de mi parcela", "cambiar el arco de la parcela", "comprar una entrada", "poner otra entrada"],
@@ -645,7 +647,7 @@
 
 {"id": "recados", "tema": "los recados de los vecinos",
  "preguntas": ["qué son los recados", "cómo consigo recados", "he terminado las historias de los vecinos", "entregar un recado", "dónde veo los recados"],
- "respuesta": "Los vecinos sin tienda te piden recados cuando completas su historia: hay dos al día y cada uno se paga a 40 monedas. Míralos con \"/misiones recados\"."},
+ "respuesta": "Los vecinos sin tienda te piden recados cuando completas su historia: hay dos al día y cada uno se paga a 40 monedas. Cuentan para las misiones de la semana. Míralos con \"/misiones recados\"."},
 
 {"id": "se_compra", "tema": "pedir materiales a otros jugadores",
  "preguntas": ["cómo pido materiales a otros jugadores", "pagar a otros por materiales", "poner un anuncio de se compra", "encargar materiales a otro jugador"],
@@ -685,11 +687,15 @@
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
- "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con un Centinela: el primero es gratis en la Armería."},
+ "respuesta": "Escribe \"/salvaje\" para salir de la ciudad. Se puede construir a más de 64 bloques de la muralla, pero el Centinela, que protege tu base, necesita más de 128. El primero es gratis en la Armería. Guarda el sitio con \"/casa guardar\"."},
 
 {"id": "proteger_base", "tema": "proteger tu base",
  "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "qué es el centinela", "cómo consigo un centinela", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
- "respuesta": "Pide un Centinela en la Armería y llévalo al sitio de tu base. Con él en la mano, haz clic derecho en el suelo. No se pierde ni al morir. Protege 48 × 48 bloques para ti y tus amigos. El primero es gratis; los otros dos, 1000 monedas."},
+ "respuesta": "Pide un Centinela en la Armería: el primero es gratis; los otros dos, 1000 monedas. Con él en la mano, haz clic derecho en el suelo de tu base. Protege 48 × 48 bloques para ti y tus amigos, siempre que entres una vez cada 30 días."},
+
+{"id": "base_caduca", "tema": "cuánto dura la protección de la base",
+ "preguntas": ["caduca la protección de la base", "cuánto dura la protección de mi base", "pierdo la base si no entro", "qué pasa con mi base si no entro en un mes", "mi base ya no está protegida"],
+ "respuesta": "Tu base sigue protegida si entras al menos una vez cada 30 días. Si pasan sin que entres, cualquiera podrá abrir sus cofres y tú recuperarás el Centinela y las torretas, para colocarlos otra vez."},
 
 {"id": "torretas", "tema": "las torretas",
  "preguntas": ["cómo pongo una torreta", "para qué sirven las torretas", "la torreta no dispara", "cargar flechas en la torreta", "cuánto cuesta una torreta", "defender mi base con torretas", "la torreta dispara a mis amigos", "cuántas torretas puedo poner", "cambiar a quién dispara la torreta", "que la torreta no dispare a jugadores", "apagar la torreta", "mover una torreta"],
@@ -780,7 +786,7 @@
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
- "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Sigue la brújula o escribe \"/tumba\" para ver dónde está y viajar hasta ella por 100 monedas. Al llegar, agáchate y haz clic en ella para recogerlos."},
+ "respuesta": "Tus objetos te esperan en una tumba, donde caíste, sin fecha límite. Los 8 primeros minutos, solo la abres tú o el jugador que te haya derrotado. Escribe \"/tumba\" para verla y viajar por 100 monedas. Luego, agáchate y haz clic en ella."},
 
 {"id": "pvp", "tema": "los combates entre jugadores",
  "preguntas": ["hay pvp", "me pueden atacar", "dónde se puede pelear", "me pueden matar en la ciudad", "cómo ataco a un jugador", "se puede matar a otros jugadores", "quitar el pvp"],
@@ -792,7 +798,7 @@
 
 {"id": "sebusca", "tema": "ofrecer una recompensa por un jugador",
  "preguntas": ["cómo pongo una recompensa por un jugador", "se busca", "ver a quién buscan", "bounty a un jugador", "poner precio a la cabeza de alguien"],
- "respuesta": "Escribe \"/sebusca\" para ofrecer monedas a quien derrote a un jugador. También verás a quién se busca y cuánto se paga."},
+ "respuesta": "Escribe \"/sebusca\" para ofrecer monedas a quien derrote a un jugador: recibirá el 90 %. También verás a quién se busca y cuánto se paga."},
 
 {"id": "noria", "tema": "subir a la noria",
  "preguntas": ["cómo subo a la noria", "dónde está la noria", "cómo bajo de la noria", "salir de la noria", "montar en la noria"],
@@ -849,7 +855,7 @@
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
- "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el Mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de \"/juegos\" y vender a Candela.", "Dentro de la ciudad, mi regalo, el encargo del día y los vecinos. Fuera, cada lugar que descubras y cada cabecilla que venzas también dan monedas: mira \"/descubrir mundo\"."]},
+ "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y recados, juega en \"/juegos\" y vende a Candela en el Mercado. Las demás formas están en \"/monedas ganar\".", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones y los recados de los vecinos, los juegos de \"/juegos\" y vender a Candela. La lista completa está en \"/monedas ganar\".", "Dentro de la ciudad: mi regalo, el encargo del día, los vecinos y los Juegos del Calvo. Fuera: los lugares que descubras, los cabecillas, sus mapas del tesoro y el globo de carga. La lista completa está en \"/monedas ganar\"."]},
 
 {"id": "monedas_ver", "tema": "ver cuántas monedas tienes",
  "preguntas": ["cuántas monedas tengo", "ver mi dinero", "ver mi saldo", "dónde veo mis monedas"],
@@ -877,7 +883,7 @@
 
 {"id": "mercado_jugadores", "tema": "vender a otros jugadores",
  "preguntas": ["vender algo a otro jugador", "comprar a otros jugadores", "poner un objeto a la venta", "intercambiar con un jugador", "subastar un objeto", "vender un objeto"],
- "respuesta": "Habla con Candela (\"/mercado\") y abre la pestaña Jugadores: haz clic en un objeto de tu inventario y escribe el precio. Recibirás tus monedas aunque no estés conectado."},
+ "respuesta": "Habla con Candela (\"/mercado\") y abre la pestaña Jugadores: haz clic en un objeto de tu inventario y escribe el precio. Recibes el 90 % aunque no estés conectado."},
 
 {"id": "armeria", "tema": "comprar armas, armaduras y pociones",
  "preguntas": ["dónde compro armas", "comprar una armadura", "comprar un kit", "dónde está la armería", "comprar pociones", "quién vende espadas", "hay kits", "dónde está casilda"],
@@ -885,23 +891,23 @@
 
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
- "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. Con \"/misiones\" ves cómo vas y dónde está cada uno.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
+ "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. En \"/misiones\" ves cómo vas y dónde está cada uno. Al completar sus historias, algunos te piden recados.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
 
 {"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
  "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
  "respuesta": "Puedes completar cuatro misiones de los vecinos cada día. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
 
 {"id": "misiones_no", "tema": "por qué no avanza una misión",
- "preguntas": ["no avanza la misión", "no puedo terminar una misión", "la misión no funciona", "no me cuenta la misión"],
- "respuesta": "Las misiones no avanzan en modo creativo: escribe \"/creativo\" para salir. Si ya has cumplido el objetivo, vuelve a hablar con el vecino. Con \"/misiones\" ves qué te falta."},
+ "preguntas": ["no avanza la misión", "no puedo terminar una misión", "la misión no funciona", "no me cuenta la misión", "la misión del bloque musical no avanza"],
+ "respuesta": "Las misiones no avanzan en modo creativo: escribe \"/creativo\" para salir. Dormir o tocar un bloque musical solo cuenta fuera de la ciudad. Si ya has cumplido el objetivo, vuelve a hablar con el vecino."},
 
 {"id": "encargo", "tema": "el encargo del día",
  "preguntas": ["qué es el encargo del día", "cómo cobro el encargo", "cuál es el encargo de hoy", "cuánto dinero dan por el encargo", "misión diaria", "dónde veo mi encargo"],
- "respuesta": "Haz clic en mí, en la cúpula de la plaza, y verás el encargo de hoy. Cuando lo termines, vuelve a verme y te daré {encargo} monedas."},
+ "respuesta": "Haz clic en mí, en la cúpula de la plaza, y verás el encargo de hoy. Cuando lo termines, vuelve a verme y te daré {encargo} monedas. Si no puedes venir, las recibirás otro día al entrar."},
 
 {"id": "semana", "tema": "las misiones de la semana",
  "preguntas": ["misiones semanales", "qué hay que hacer esta semana", "tareas de la semana", "encargo de la semana", "cuándo cambian las misiones semanales"],
- "respuesta": "Cada lunes hay misiones nuevas para toda la semana. Escribe \"/perfil\" para verlas; la recompensa llega sola en cuanto terminas cada una."},
+ "respuesta": "Cada lunes hay cinco misiones nuevas: escribe \"/perfil semana\" para verlas. La recompensa llega sola al terminar cada una. La de grupo vale desde dos personas, y los recados cuentan como misiones de los vecinos."},
 
 {"id": "regalo", "tema": "el regalo diario",
  "preguntas": ["cómo recojo mi regalo", "dónde está el regalo diario", "recompensa diaria", "qué pasa con la racha", "cuál es el regalo de hoy", "qué dan cada día"],
@@ -913,7 +919,7 @@
 
 {"id": "muebles", "tema": "conseguir muebles",
  "preguntas": ["cómo consigo muebles", "dónde compro una silla", "poner muebles en mi casa", "decorar mi casa", "cómo pongo un sofá", "hay muebles", "comprar decoración"],
- "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. En supervivencia, Candela los vende en el Mercado: escribe \"/mercado\"."},
+ "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. Para tu casa de fuera de la ciudad, Candela los vende en el Mercado: escribe \"/mercado\"."},
 
 {"id": "sentarse", "tema": "sentarte",
  "preguntas": ["cómo me siento", "sentarme en una silla", "cómo uso el comando para sentarse", "cómo me levanto de la silla"],
@@ -967,11 +973,15 @@
 
 {"id": "minijuegos", "tema": "Los Juegos del Calvo",
  "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "cómo salgo de los juegos"],
- "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "Vota en \"/juegos\" cuando haya votación y participarás en la partida. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
+ "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, desde dos personas, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "Vota en \"/juegos\" cuando haya votación y participarás en la partida; bastan dos personas. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
 
 {"id": "votar_juego", "tema": "la votación del próximo juego",
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
- "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Nadie convoca las partidas: se votan. Escribe \"/juegos\" para votar o ver cuánto falta. Con más jugadores conectados, hay partidas más a menudo."]},
+ "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Nadie convoca las partidas: se votan en \"/juegos\", donde ves cuánto falta. Hacen falta dos votos. Con tres jugadores conectados pueden salir Los esbirros, y con cuatro, Brocha gorda."]},
+
+{"id": "jugar_solo", "tema": "jugar a los juegos sin compañía",
+ "preguntas": ["puedo jugar a los juegos solo", "jugar yo solo a un minijuego", "cómo bato el récord del menú del día", "batir el récord de simón dice"],
+ "respuesta": "Sí. Abre \"/juegos\", elige El menú del día o Simón dice y juega por el récord cuando quieras. Esas partidas no dan monedas. Las demás se votan y necesitan dos personas o más."},
 
 {"id": "comercios", "tema": "los comercios de la ciudad",
  "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios"],
@@ -1011,11 +1021,11 @@
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
- "respuesta": "Son los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo. Con cinco jugadores conectados pueden salir en la votación de \"/juegos\". Sal de las marcas rojas y, al final, derrota a los dos últimos casi a la vez."},
+ "respuesta": "Son los tres jefes de la guardia del Rey Creeper. Pueden salir en la votación de \"/juegos\" desde tres jugadores conectados, los que hacen falta para pelear. Sal de las marcas rojas y, al final, derrota a los dos últimos casi a la vez."},
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos, con puntos en cada uno. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Conéctate un poco antes y pulsa Participar."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Pulsa Participar."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
@@ -1023,7 +1033,7 @@
 
 {"id": "descubrir_mundo", "tema": "los lugares del mundo salvaje", "junto_a": "/descubrir",
  "preguntas": ["qué lugares hay fuera de la ciudad", "lugares del mundo salvaje", "dan monedas por explorar", "cómo gano monedas explorando", "ganar monedas en survival", "conseguir monedas en el mundo salvaje", "qué dan por encontrar una aldea", "monedas por visitar aldeas", "encontrar estructuras", "qué construcciones hay en el mundo"],
- "respuesta": ["Escribe \"/descubrir mundo\" y verás treinta tipos de lugar: aldeas, templos, minas, naufragios y más. Entra en uno y ganarás de 40 a 200 monedas la primera vez, y 25 por cada lugar nuevo del mismo tipo.", "Fuera de la ciudad, cada construcción que visites da monedas: de 40 a 200 si es la primera de su tipo y 25 las siguientes. En \"/descubrir mundo\" ves dónde se encuentra cada una."]},
+ "respuesta": ["Escribe \"/descubrir mundo\" y verás treinta tipos de lugar: aldeas, templos, minas, naufragios y más. Entra en uno y ganarás de 40 a 200 monedas la primera vez, y 25 por cada lugar nuevo del mismo tipo.", "Fuera de la ciudad, cada construcción que visites da monedas: de 40 a 200 si es la primera de su tipo y 25 las siguientes. Cada diez tipos recibes una tirada gratis. En \"/descubrir mundo\" ves dónde está cada una."]},
 
 {"id": "cabecillas", "tema": "los cabecillas",
  "preguntas": ["qué es un cabecilla", "qué son los cabecillas", "dónde hay cabecillas", "cómo encuentro un cabecilla", "qué dan los cabecillas", "criatura con nombre y barra de vida", "un zombi grande con casco de oro", "monedas por matar criaturas", "dan monedas por matar monstruos"],
@@ -1048,7 +1058,7 @@
 
 {"id": "concurso", "tema": "el concurso de construcción",
  "preguntas": ["cómo participo en el concurso", "cuál es el tema del concurso", "cómo voto en el concurso", "cuándo se vota", "qué es la obra de la semana", "presentar mi parcela al concurso"],
- "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se vota. Presentar una obra da 300 monedas; votar, 100.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. Las tres obras más votadas ganan 1000, 700 y 500 monedas."]},
+ "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se vota. Presentar una obra da 300 monedas; votar, 100.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. Las tres obras más votadas ganan 1000, 700 y 500 monedas. Podrás participar y votar tras 3 horas de juego."]},
 
 {"id": "globo", "tema": "el globo de carga",
  "preguntas": ["qué es el globo de carga", "dónde está el globo", "cuándo sale el globo", "cómo abro el cofre del globo", "hay airdrops"],
@@ -1103,8 +1113,8 @@
  "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, usa un yunque o acude al Taller: \"/taller\"."},
 
 {"id": "dormir", "tema": "dormir y pasar la noche",
- "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir", "cuántos tienen que dormir para que sea de día", "hace falta que duerman todos"],
- "respuesta": "Haz clic en una cama cuando sea de noche: si duerme la mitad de los jugadores, se hace de día. Allí reaparecerás si mueres fuera. Con un saco de dormir pasas la noche sin cambiar ese lugar."},
+ "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir", "cuántos tienen que dormir para que sea de día", "hace falta que duerman todos", "no puedo dormir en mi parcela", "dormir en la ciudad"],
+ "respuesta": "Fuera de la ciudad, haz clic en una cama cuando sea de noche: si duerme la mitad de los jugadores, se hace de día. Allí reaparecerás si mueres. Con un saco de dormir pasas la noche sin cambiar ese lugar."},
 
 {"id": "domar", "tema": "domar y criar animales",
  "preguntas": ["cómo domo un lobo", "cómo domestico un caballo", "cómo crío vacas", "reproducir animales", "domar un gato salvaje", "criar ovejas"],

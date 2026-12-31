@@ -93,7 +93,7 @@ final class Arsenal {
 		@Override
 		protected List<Articulo> articulos() {
 			if (this.pestana == ESPECIALES) {
-				return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().cifras(), color(a.rareza().color), a.que() + (a.tipo().diamante() ? " Es de diamante." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
+				return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().cifras(), color(a.rareza().color), a.que() + (a.tipo().diamante() ? " Es de diamante." : "") + (this.tactil && a.tipo() == Armas.Tipo.TRIDENTE ? " En Minecraft Bedrock verás un tridente corriente." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
 			}
 			return Aspectos.TODOS.stream().filter(a -> a.tipo() == Armas.Tipo.ESCUDO == (this.pestana == ESCUDOS))
 				.map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().nombre, 0xFFC93C, a.que() + " Solo cambia el aspecto." + (this.tactil && !a.enBedrock() ? " En Minecraft Bedrock verás el de siempre. Los jugadores de Java sí verán este." : ""), Aspectos.muestra(a), a.clave(), -1, Aspectos.tiene(this.jugador, a))).toList();

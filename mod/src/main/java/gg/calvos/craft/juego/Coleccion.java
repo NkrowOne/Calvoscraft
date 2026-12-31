@@ -385,7 +385,7 @@ final class Coleccion {
 	private static Accion conseguir(ServerPlayer j, Monumento m, Premio p) {
 		int puesto = Recompensas.puesto(j.getUUID(), m);
 		return !m.empezada() ? Accion.nada("Desde el " + m.fecha()) : !m.terminada() ? Accion.ir("Aportar a la obra", q -> MenuMonedas.obra(q, m))
-			: Accion.nada(p.precio > 0 ? "La obra ha terminado" : puesto == 0 ? "No has aportado" : "Tu puesto: " + puesto + ".º");
+			: Accion.nada(p.precio > 0 ? "La obra ha terminado" : puesto == 0 ? "No has aportado" : puesto > p.puestos ? "Tu puesto: " + puesto + ".º" : "Aportaste ¤" + Parcelas.aportado(j.getUUID(), m));
 	}
 
 	/** El de una criatura de la noche de caza. */
@@ -409,7 +409,7 @@ final class Coleccion {
 		UUID id = j.getUUID();
 		boolean suyo = Recompensas.tiene(id, m, p);
 		String pide = p.precio > 0 ? Math.min(Parcelas.aportado(id, m), p.precio) + " de ¤" + p.precio : "Del 1.º al " + p.puestos + ".º";
-		String como = p.precio > 0 ? "Se consigue al aportar ¤" + p.precio + " " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + ".";
+		String como = p.precio > 0 ? "Se consigue al aportar ¤" + p.precio + " " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + (m.minimo() > 0 ? ", desde ¤" + m.minimo() : "") + ".";
 		String clave, que = como, pie = suyo ? "Conseguido" : pide;
 		Estado e = suyo ? Estado.TIENE : Estado.FALTA;
 		Accion a = suyo ? null : conseguir(j, m, p);

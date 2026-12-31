@@ -79,7 +79,7 @@ public final class Ordenes {
 		costumbre("paquetes", "paquete", "paqueteria", "locker", "taquilla", "taquillas", "envio", "envios", "mispaquetes", "parcel", "parcels");
 		costumbre("paquetes enviar", "enviarpaquete", "regalar", "mandar", "gift");
 		costumbre("paquetes recoger", "recogerpaquete", "recogerpaquetes", "recoger", "mibuzon");
-		costumbre("fiesta", "fiestas", "discoteca", "disco", "salafiestas", "vip", "fotomaton", "club");
+		costumbre("fiesta", "fiestas", "discoteca", "salafiestas", "vip", "fotomaton", "club");
 		costumbre("casino", "tragaperras", "ruleta", "rueda", "slots", "bote", "megaloot", "blackjack", "veintiuna", "apostar");
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
@@ -92,16 +92,17 @@ public final class Ordenes {
 		costumbre("comida", "pizza", "pizzas", "pizzeria", "pizzacalva", "vito", "restaurante", "comer", "food");
 		costumbre("sastreria", "complementos", "espalda");
 		costumbre("taller vitrina", "vitrina");
-		costumbre("mercado encargos", "encargos", "encargo", "pedidos", "pedido", "secompra");
+		costumbre("mercado encargos", "encargos", "pedidos", "pedido", "secompra");
 		costumbre("misiones recados", "recados", "recado");
 		costumbre("parcela ambiente", "ambiente", "ambientes");
 		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
 		costumbre("pagar", "enviar", "pay");
 		costumbre("misiones", "mision", "vecinos", "quest", "quests");
 		costumbre("perfil", "miperfil", "profile");
+		costumbre("perfil hoy", "encargo");
 		costumbre("perfil coleccion", "coleccion", "premios", "cosmeticos");
 		costumbre("perfil progresos", "progreso", "progresos", "logros", "stats");
-		costumbre("perfil semana", "encargo", "encargos", "semana", "semanal", "semanales", "weekly");
+		costumbre("perfil semana", "semana", "semanal", "semanales", "weekly");
 		costumbre("perfil notificaciones", "notificaciones", "notificacion", "avisos", "silenciar", "notifications", "mute");
 		costumbre("perfil titulos", "titulo", "titulos");
 		costumbre("perfil gorros", "gorro", "gorros", "sombreros");

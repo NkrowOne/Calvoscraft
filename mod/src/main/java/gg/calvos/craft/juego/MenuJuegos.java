@@ -65,13 +65,15 @@ final class MenuJuegos {
 			}
 			if (juega) {
 				botones.add(boton("&cSalir de la partida", "&7Recuperas tu inventario y vuelves a donde estabas", ANCHO, orden("/juegos salir")));
+			} else if (espera && !apuntado && Juegos.porElRecord()) {
+				cuerpo.add(texto("&fJuega por el récord. Podrás ver la partida en &e" + Juegos.faltan() + " s&f."));
 			} else if (apuntado) {
 				botones.add(boton("&cSalir de la lista", "&7Puedes volver a unirte antes de que empiece", ANCHO, orden("/juegos salir")));
 			} else if (espera) {
 				botones.add(Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
 					: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
 			} else if (!Juegos.acabada()) {
-				botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
+				botones.add(Ventanas.principal(boton("&a&lVer la partida", Juegos.porElRecord() ? "&7Volando sobre el escenario" : "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
 			}
 		}
 		if (j.getUUID().equals(Marcador.campeon()) && Caprichos.Clase.TITULO.puesto(j.getUUID()) != Marcador.MAQUINA) {
@@ -101,7 +103,7 @@ final class MenuJuegos {
 			int votos = v.votos(i);
 			boolean suyo = mio != null && mio == i;
 			String cuantos = votos == 0 ? "" : votos == 1 ? "1 voto" : votos + " votos";
-			botones.add(tarjeta(k, (suyo ? "&a" : "&f") + k.nombre + (sinDetalle(j) && votos > 0 ? " &7(" + cuantos + ")" : ""), "&f" + k.breve + "\n" + (suyo ? "&aTu voto" + (votos > 1 ? " y " + (votos - 1) + " más" : "") : votos == 0 ? "&7" + desde(k) : "&e" + cuantos), "/juegos votar " + k.clave()));
+			botones.add(tarjeta(k, (suyo ? "&a" : "&f") + k.nombre + (sinDetalle(j) && votos > 0 ? " &7(" + cuantos + ")" : ""), "&f" + k.breve + "\n" + (suyo ? "&aTu voto" + (votos > 1 ? " y " + (votos - 1) + " más" : "") : votos == 0 ? "&7Desde " + Math.max(Votacion.MINIMO, k.minimo()) + " jugadores" : "&e" + cuantos), "/juegos votar " + k.clave()));
 		}
 		if (mio != null) {
 			botones.add(Ventanas.discreto(boton("&cSalir de la lista", "&7Retiras tu voto y no participas", MEDIO, orden("/juegos salir"))));
@@ -118,28 +120,24 @@ final class MenuJuegos {
 		return Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO;
 	}
 
+	/** Con cuánta gente en el servidor se propone. Para jugarlo pueden bastar menos: es lo que dicen sus reglas. */
 	private static String desde(Tipo k) {
-		return switch (k.minimo()) {
-			case 1 -> "Desde 1 jugador";
-			case 2 -> "Desde 2 jugadores";
-			default -> "Desde 3 jugadores";
-		};
+		return "Desde " + Votacion.desde(k) + " conectados";
 	}
 
 	private static ActionButton tarjeta(Tipo k, String nombre, String ayuda, String comando) {
 		return Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden(comando)), "figura=juego_" + k.clave());
 	}
 
-	/** Sin ninguna partida en marcha: cuándo se vota la siguiente y cómo se juega a cada uno. Sin nadie más conectado, los que se juegan por el récord. */
+	/** Sin ninguna partida en marcha: cuándo se vota la siguiente y cómo se juega a cada uno. */
 	private static void esperar(ServerPlayer j) {
-		boolean solo = Juegos.sinCompania();
 		List<ActionButton> botones = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
 			if (!k.convocable()) {
 				continue;
 			}
-			boolean juega = solo && k.conMarca();
-			botones.add(tarjeta(k, (juega ? "&a" : "&f") + k.nombre, "&f" + k.breve + "\n" + (juega ? "&aJugar por el récord" : "&7" + desde(k)), "/juegos " + (juega ? "solo " : "reglas ") + k.clave()));
+			boolean solo = k.conMarca() && Juegos.ocupado() == null;
+			botones.add(tarjeta(k, (solo ? "&a" : "&f") + k.nombre, "&f" + k.breve + "\n" + (solo ? "&aJuega por el récord" : "&7" + desde(k)), "/juegos reglas " + k.clave()));
 		}
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
 		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
@@ -153,16 +151,22 @@ final class MenuJuegos {
 		);
 	}
 
-	/** Cómo se juega a uno. */
+	/** Cómo se juega a uno y, si admite jugar por el récord, las marcas y el botón. */
 	static void reglas(ServerPlayer j, Tipo k) {
 		Marcador.Marca m = k.conMarca() ? Marcador.marca(k.clave()) : null;
 		List<Ventanas.Cifra> cifras = new ArrayList<>(List.of(new Ventanas.Cifra(k.nombre, desde(k)).con("juego_" + k.clave())));
 		if (m != null) {
 			cifras.add(new Ventanas.Cifra("Récord de " + Parcelas.nombre(m.quien), k.medida(m.valor)));
+			int mia = Marcador.propia(k.clave(), j.getUUID());
+			if (!m.quien.equals(j.getUUID())) {
+				cifras.add(new Ventanas.Cifra("Tu mejor marca", mia == 0 ? "Ninguna" : k.medida(mia)));
+			}
 		}
+		String ocupado = Juegos.ocupado();
+		List<ActionButton> botones = k.conMarca() && ocupado == null ? List.of(Ventanas.principal(boton("&a&lJugar por el récord", "&7Sin compañía y sin monedas", ANCHO, orden("/juegos solo " + k.clave())))) : List.of();
 		Ventanas.abrir(
-			j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.cifras(cifras.toArray(new Ventanas.Cifra[0])), texto("&f" + k.reglas + "\n&7Tu inventario queda guardado mientras juegas.")),
-			List.of(), List.of(), boton("Volver", null, MEDIO, orden("/juegos")), 1
+			j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.cifras(cifras.toArray(new Ventanas.Cifra[0])), texto("&f" + k.reglas + "\n&7Tu inventario queda guardado mientras juegas." + (k.conMarca() && ocupado != null ? "\n&e" + ocupado + ": podrás jugar por el récord después." : ""))),
+			List.of(), botones, boton("Volver", null, MEDIO, orden("/juegos")), 1
 		);
 	}
 
@@ -171,7 +175,7 @@ final class MenuJuegos {
 			j, "&6&l" + EVENTOS, true, DialogAction.CLOSE,
 			List.of(
 				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of(
-					"Tres juegos seguidos. Gana &e¤" + Torneo.participar() + " &fpor participar.", "Podio: &e¤" + Torneo.total(0) + "&f, &e¤" + Torneo.total(1) + " &fy &e¤" + Torneo.total(2) + "&f, y &euna tirada gratis&f."
+					"Tres juegos seguidos, desde &e" + Torneo.MINIMO + " jugadores&f. Gana &e¤" + Torneo.participar() + " &fpor participar.", "Podio: &e¤" + Torneo.total(0) + "&f, &e¤" + Torneo.total(1) + " &fy &e¤" + Torneo.total(2) + "&f, y &euna tirada gratis&f."
 				)),
 				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
 					"Gana &e¤" + Asalto.PARTICIPAR + " &fpor participar.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Si lo derrotáis, &e¤" + Asalto.GANAR + " &fy &euna tirada gratis&f."

@@ -45,6 +45,7 @@ def todos(archivo, patron, minimo=1):
 
 IVY, RECADO, CAPITULO_AL_DIA = numero("Encargos.java", "PAGA"), numero("Recados.java", "PAGA"), 4
 SEMANAL, SEMANAL_EXTRA, SEMANAL_BASTAN = numero("Semana.java", "PAGA"), numero("Semana.java", "EXTRA"), numero("Semana.java", "BASTAN")
+SEMANAL_SERVIDOR, SEMANALES = numero("Semana.java", "PAGA_SERVIDOR"), numero("Semana.java", "TAREAS")
 TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java", "TOPE")
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
@@ -54,8 +55,14 @@ JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbir
 # Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
 EVENTOS = {"3 h": 300, "7 h, construyendo": 400, "7 h": 1000, "21 h": 2400}
 
+# Con dos o tres conectados: no hay torneo ni esbirros y se vota un juego por hora, que paga la mitad.
+PARTIDA_DE_DOS = (numero("Juegos.java", "PAGA_GANAR") + numero("Juegos.java", "PAGA_JUGAR")) / 2 / 2  # de media, entre quien gana y quien no
+PARTICIPAR_TORNEO = numero("Torneo.java", "JUEGO") * numero("Torneo.java", "RONDAS")
+# Lo que hay del torneo en EVENTOS: quien juega 7 horas participa y quien juega 21 lo gana.
+TORNEO = {"3 h": 0, "7 h, construyendo": 0, "7 h": PARTICIPAR_TORNEO, "21 h": PARTICIPAR_TORNEO + numeros("Torneo.java", "PREMIOS")[0]}
+
 # Horas y días a la semana; minutos de cada día en juegos, en eventos, explorando y a su aire (construir o charlar, que no da monedas);
-# días que hace el encargo de Ivy y los recados, y misiones de la semana que completa.
+# días que hace el encargo de Ivy y los recados, y misiones de la semana que completa: la del servidor, solo quien las hace todas.
 JUGADORES = {
     "3 h": dict(horas=3, dias=3, juegos=5, eventos=10, explora=10, aire=0, ivy=3, recados=3, semanales=2),
     "7 h, construyendo": dict(horas=7, dias=7, juegos=2, eventos=4, explora=4, aire=35, ivy=4, recados=0, semanales=2),
@@ -104,6 +111,11 @@ def ventas(minutos):
     return statistics.mean(map(dia, ANO)) if minutos > 0 else 0
 
 
+def misiones(cuantas):
+    """Lo que pagan las misiones de la semana."""
+    return SEMANAL * cuantas + (SEMANAL_EXTRA if cuantas >= SEMANAL_BASTAN else 0) + (SEMANAL_SERVIDOR - SEMANAL if cuantas == SEMANALES else 0)
+
+
 def ingresos(nombre):
     p = JUGADORES[nombre]
     dias = p["dias"]
@@ -114,7 +126,7 @@ def ingresos(nombre):
         "Regalo diario": 7 * 110 + 200 + 7 * 500 / 30 if dias == 7 else sum(50 + 10 * i for i in range(dias)),
         "Encargo de Ivy": IVY * p["ivy"],
         "Recados": 2 * RECADO * p["recados"],
-        "Misiones de la semana": SEMANAL * p["semanales"] + (SEMANAL_EXTRA if p["semanales"] >= SEMANAL_BASTAN else 0),
+        "Misiones de la semana": misiones(p["semanales"]),
         "Juegos y esbirros": dias * min(TOPE_JUEGOS, p["juegos"] * JUEGOS_MINUTO),
         "Eventos": EVENTOS[nombre],
     }
@@ -122,6 +134,15 @@ def ingresos(nombre):
     libres -= p["explora"]
     r["Ventas a Candela"] = dias * ventas(libres)
     return r
+
+
+def poca_gente(nombre, normal):
+    """Lo que cambia con dos o tres conectados. El tiempo que deja de jugar no se reparte entre lo demás: es lo menos que gana."""
+    p = JUGADORES[nombre]
+    return normal | {
+        "Juegos y esbirros": min(normal["Juegos y esbirros"] / 2, p["horas"] * PARTIDA_DE_DOS),
+        "Eventos": normal["Eventos"] - TORNEO[nombre],
+    }
 
 
 # ---- Precios --------------------------------------------------------------------------------------------------------
@@ -238,6 +259,13 @@ def principal():
         filas.append(["**Total**"] + [f"**{cifra(total[q])}**" for q in JUGADORES])
         filas.append(["Por hora"] + [total[q] / p["horas"] for q, p in JUGADORES.items()])
         tabla(["Fuente", *JUGADORES], filas)
+        print("## Con poca gente: sin torneo ni esbirros, y un juego por hora a mitad de paga\n")
+        poca = {q: poca_gente(q, gana[q]) for q in JUGADORES}
+        queda = {q: sum(poca[q].values()) for q in JUGADORES}
+        filas = [[k] + [poca[q][k] for q in JUGADORES] for k in ("Juegos y esbirros", "Eventos")]
+        filas.append(["**Total, con lo demás igual**"] + [f"**{cifra(queda[q])}**" for q in JUGADORES])
+        filas.append(["Menos que con gente"] + [f"{100 * (1 - queda[q] / total[q]):.0f} %" for q in JUGADORES])
+        tabla(["Fuente", *JUGADORES], filas)
         print("## La cesta, en monedas a la semana\n")
         tabla(["Parte", "%", *JUGADORES], [[f"{k}: {que}", f"{n} %"] + [total[q] * n / 100 for q in JUGADORES] for k, (n, que) in CESTA.items()])
         print("## Semanas de su parte de la cesta y horas de juego que cuesta cada compra\n")
@@ -248,7 +276,7 @@ def principal():
         tabla(["Actividad", "Por minuto", "Como máximo"], [
             ["Encargo de Ivy", f"{IVY / MINUTOS_IVY:.1f}", f"{IVY} al día"],
             ["Recados", f"{2 * RECADO / MINUTOS_RECADOS:.1f}", f"{2 * RECADO} al día"],
-            ["Misiones de la semana", f"{(5 * SEMANAL + SEMANAL_EXTRA) / MINUTOS_SEMANALES[5]:.1f}", f"{5 * SEMANAL + SEMANAL_EXTRA} a la semana"],
+            ["Misiones de la semana", f"{misiones(SEMANALES) / MINUTOS_SEMANALES[SEMANALES]:.1f}", f"{misiones(SEMANALES)} a la semana"],
             ["Juegos y esbirros", f"{JUEGOS_MINUTO:.1f}", f"{TOPE_JUEGOS} al día"],
             ["Eventos", f"{EVENTOS['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EVENTOS['21 h']} a la semana"],
             ["Mundo libre", f"{MUNDO_MINUTO}, más el botín", f"{TOPE_MUNDO} al día"],

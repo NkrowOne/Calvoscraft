@@ -30,6 +30,8 @@ final class Votacion {
 	private static final int OPCIONES = 3;
 	/** Lo que dura; la de jugar otra, menos: están todos delante. Lo que queda cuando ya han votado todos, y lo mínimo para enseñársela a quien tenía otra petición por contestar. */
 	private static final int DURA = 45 * 20, DURA_OTRA = 25 * 20, CORTA = 4 * 20, TARDE = 20 * 20;
+	/** Los que tienen que estar conectados para proponer un juego, y los votos para que se juegue. */
+	static final int MINIMO = 2;
 	/** A quien acaba de llegar no se le pide nada. */
 	private static final int LLEGA = 60 * 20;
 
@@ -57,16 +59,16 @@ final class Votacion {
 
 	// --- Qué se propone -------------------------------------------------------------------------------
 
-	/** Los conectados con los que un juego tiene gracia. Los esbirros duran y pagan más: hace falta más gente. El de la misión de la semana sale en cuanto se puede jugar. */
-	private static int desde(Tipo k) {
-		return Semana.pide(k) ? k.minimo() : k == Tipo.ESBIRROS ? 5 : k == Tipo.BROCHA ? 4 : 2;
+	/** Los conectados con los que un juego tiene gracia: los que hacen falta para jugarlo y, en Brocha gorda, dos por equipo. El de la misión de la semana sale en cuanto se puede jugar. */
+	static int desde(Tipo k) {
+		return k == Tipo.BROCHA && !Semana.pide(k) ? 4 : Math.max(MINIMO, k.minimo());
 	}
 
 	/** Tres distintos, sin los dos últimos mientras haya otros. El que pide la misión de la semana, si no es de esos, va siempre. */
 	private static List<Tipo> proponer(int hay) {
 		List<Tipo> l = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
-			if (k.convocable() && desde(k) <= Math.max(2, hay) && (k != Tipo.ESBIRROS || ahora() >= esbirros)) {
+			if (k.convocable() && desde(k) <= Math.max(MINIMO, hay) && (k != Tipo.ESBIRROS || Juegos.ahora() >= esbirros)) {
 				l.add(k);
 			}
 		}
@@ -78,7 +80,7 @@ final class Votacion {
 		return List.copyOf(l);
 	}
 
-	/** Se ha empezado a jugar a ese. @param descanso lo que tardan en volver a salir Los esbirros, en tics */
+	/** Se ha empezado a jugar a ese. @param descanso lo que tardan en volver a salir Los esbirros */
 	static void anotar(Tipo cual, int descanso) {
 		ULTIMOS.remove(cual);
 		ULTIMOS.addFirst(cual);
@@ -86,12 +88,8 @@ final class Votacion {
 			ULTIMOS.removeLast();
 		}
 		if (cual == Tipo.ESBIRROS) {
-			esbirros = ahora() + descanso;
+			esbirros = Juegos.ahora() + descanso;
 		}
-	}
-
-	private static int ahora() {
-		return CalvosCraft.servidor().getTickCount();
 	}
 
 	// --- Los votos ------------------------------------------------------------------------------------
@@ -135,7 +133,7 @@ final class Votacion {
 
 	/** Lo que hace falta para que se juegue: dos votos y, para jugar otra, más de la mitad de los que han jugado. Sin nadie más conectado basta uno: es una prueba de un administrador. */
 	int hacenFalta() {
-		return this.otra() ? this.jugaron.size() / 2 + 1 : Math.min(2, Juegos.conectados().size());
+		return this.otra() ? this.jugaron.size() / 2 + 1 : Math.min(MINIMO, Juegos.conectados().size());
 	}
 
 	boolean bastan() {
@@ -257,9 +255,9 @@ final class Votacion {
 		}
 	}
 
-	/** Los que han visto el aviso y no han contestado. */
+	/** Los que han tenido la tarjeta delante y no han contestado. Una línea del chat se pierde sin querer: quien solo ha recibido eso no cuenta. */
 	List<UUID> callan() {
-		return this.avisados.stream().filter(id -> !this.contestan.contains(id)).toList();
+		return this.tarjetas.keySet().stream().filter(id -> !this.contestan.contains(id)).toList();
 	}
 
 	/** El nombre que se ve pasar en ese instante del sorteo sin el modpack: cada vez más despacio, hasta el elegido. Null si no toca cambiar. */

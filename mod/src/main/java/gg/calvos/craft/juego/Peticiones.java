@@ -199,6 +199,9 @@ public final class Peticiones {
 		if (acepta && !id.startsWith(GRUPO) && (pelea || Juegos.juega(j))) { // No se pierde: la tarjeta vuelve con el tiempo que le quede.
 			j.sendSystemMessage(Texto.de(pelea ? "&cEstás en combate: acepta cuando termine" : "&cEstás en una partida: acepta cuando termine"), true);
 			mandar(j, p.que.con(p.quedan()));
+			if (VISTAS.get(j.getUUID()) instanceof Map<String, Peticion> vistas) {
+				vistas.remove(id); // En Bedrock, el formulario se abre otra vez.
+			}
 			return;
 		}
 		if (acepta && id.equals(Juegos.INVITACION) && !Viajes.estaEnCasa(j)) {
@@ -256,10 +259,10 @@ public final class Peticiones {
 		}
 	}
 
-	/** Un formulario ocupa toda la pantalla: solo se abre a quien está quieto, en el suelo, sin combatir y sin otro menú abierto. */
+	/** Un formulario ocupa toda la pantalla: solo se abre a quien está quieto, en el suelo, sin combatir, sin jugar una partida y sin otro menú abierto. */
 	private static void formulario(ServerPlayer j) {
 		Vec3 antes = SITIOS.put(j.getUUID(), j.position());
-		if (!j.position().equals(antes) || !j.onGround() || j.isUsingItem() || Combate.enCombate(j) || j.tickCount - j.getLastHurtByMobTimestamp() < 100 && j.getLastHurtByMob() != null || Formularios.ocupado(j)) {
+		if (!j.position().equals(antes) || !j.onGround() || j.isUsingItem() || Combate.enCombate(j) || Juegos.juega(j) || j.tickCount - j.getLastHurtByMobTimestamp() < 100 && j.getLastHurtByMob() != null || Formularios.ocupado(j)) {
 			return;
 		}
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID()), vistas = VISTAS.computeIfAbsent(j.getUUID(), k -> new HashMap<>());

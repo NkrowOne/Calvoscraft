@@ -137,6 +137,7 @@ final class Recados {
 			c.monedas += PAGA;
 			Parcelas.anotar("Recados", PAGA);
 		});
+		Semana.sumar(j, "misiones", 1);
 		Mercado.asentar(j);
 		Vec3 p = Vecinos.donde(vecino);
 		j.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 1.4, p.z, 16, 0.5, 0.6, 0.5, 0);

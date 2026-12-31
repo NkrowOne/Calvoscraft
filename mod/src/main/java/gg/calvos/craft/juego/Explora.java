@@ -40,6 +40,8 @@ public final class Explora {
 	static final int SITIO = 25;
 	/** Lo que se puede cobrar en un día por lo que se repite: construcciones, cabecillas y tesoros. La primera de cada clase va aparte. */
 	private static final int TOPE = 300;
+	/** Cada cuántos lugares nuevos se da una tirada gratis de la Calvomática. */
+	private static final int ESCALON = 10;
 	private static final int CADA = 20;
 	/** A cuántos bloques de sus muros se da por visitada, y cuánto separa a dos que se cobran seguidas. */
 	private static final int MARGEN = 2, SEPARADAS = 96;
@@ -114,15 +116,28 @@ public final class Explora {
 
 	// --- Lo que se cobra --------------------------------------------------------------------------------------
 
-	/** Lo que aún puede cobrar hoy por lo que se repite. */
-	static int resta(UUID id) {
+	/** Lo que aún puede cobrar hoy por lo que se repite, con lo del tesoro. */
+	static int queda(UUID id) {
 		Parcelas.Cuenta c = Parcelas.cuenta(id);
 		return c.diaLibre == Economia.hoy() ? Math.max(0, TOPE - c.libre) : TOPE;
 	}
 
+	/** Lo que aún puede cobrar hoy por construcciones y cabecillas. Lo del tesoro se le guarda hasta que lo abre o se le pasa: si no, explorar mucho dejaría sin mapa. */
+	static int resta(UUID id) {
+		int queda = queda(id);
+		return Tesoros.pendiente(id) && queda >= Tesoros.PAGA ? queda - Tesoros.PAGA : queda;
+	}
+
 	/** Paga lo que se repite. @return lo que cobra */
 	static int cobrar(UUID id, int cuanto, String motivo) {
-		int n = Math.min(cuanto, resta(id));
+		return pagar(id, Math.min(cuanto, resta(id)), motivo);
+	}
+
+	static int cobrarTesoro(UUID id) {
+		return pagar(id, Math.min(Tesoros.PAGA, queda(id)), "Tesoros");
+	}
+
+	private static int pagar(UUID id, int n, String motivo) {
 		if (n > 0) {
 			Parcelas.cambiar(id, c -> {
 				c.libre = (c.diaLibre == Economia.hoy() ? c.libre : 0) + n;
@@ -191,6 +206,7 @@ public final class Explora {
 			Parcelas.anotar("Lugares del mundo", x.paga);
 		});
 		ULTIMA.put(j.getUUID(), j.position());
+		int tiradas = premiar(j);
 		if (!Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
 			return;
 		}
@@ -198,8 +214,27 @@ public final class Explora {
 		int van = van(j);
 		if (!Peticiones.avisar(j, new AvisoPayload("mundo:" + x.clave, "salvaje", "Lugar del mundo · " + van + " de " + CLASES.size(), x.rotulo, "+¤" + x.paga, x.dice, A_LA_VISTA))) {
 			LogroDeSerie.mostrar(j, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(x.icono))), "Lugar: " + x.rotulo);
-			j.sendSystemMessage(Texto.aviso("&aHas descubierto " + x.nombre + ": &e+¤" + x.paga + "&f. " + x.dice + " ").append(Texto.boton("&a[Ver más lugares]", "/descubrir mundo", "&7Conoces " + van + " de " + CLASES.size())));
+			j.sendSystemMessage(Texto.aviso("&aHas descubierto " + x.nombre + ": &e+¤" + x.paga + "&f. " + x.dice + " " + (tiradas > 0 ? premio(van, tiradas) + " " : "")).append(Texto.boton("&a[Ver más lugares]", "/descubrir mundo", "&7Conoces " + van + " de " + CLASES.size())));
+		} else if (tiradas > 0) {
+			Peticiones.avisar(j, new AvisoPayload("mundo:premio", "calvomatica", TITULO, van + " lugares", tiradas == 1 ? "Tirada gratis" : tiradas + " tiradas gratis", "Úsala en la Calvomática.", A_LA_VISTA));
 		}
+	}
+
+	/** Las tiradas gratis de los escalones que ha alcanzado y no ha recibido, también los de antes de que existieran. @return cuántas */
+	private static int premiar(ServerPlayer j) {
+		int toca = van(j) / ESCALON, tiradas = toca - Parcelas.cuenta(j.getUUID()).mundoPremios;
+		if (tiradas <= 0) {
+			return 0;
+		}
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.fichas += tiradas;
+			c.mundoPremios = toca;
+		});
+		return tiradas;
+	}
+
+	private static String premio(int van, int tiradas) {
+		return "&a&lYa conoces " + van + " lugares. &fTienes &d" + (tiradas == 1 ? "una tirada gratis" : tiradas + " tiradas gratis") + " &fen la Calvomática.";
 	}
 
 	private static void otra(ServerPlayer j, Clase x, String sitio) {
@@ -218,7 +253,8 @@ public final class Explora {
 
 	static void abrir(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		int van = van(j);
+		int van = van(j), tiradas = premiar(j), escalon = (van / ESCALON + 1) * ESCALON;
+		String premio = tiradas > 0 ? "\n" + premio(van, tiradas) : escalon <= CLASES.size() ? " Con " + escalon + " lugares, &duna tirada gratis&f." : "";
 		List<ActionButton> botones = new ArrayList<>();
 		botones.add(Proteccion.ciudad(j)
 			? boton("spyglass", "&a&lExplorar", "&7Viaja a un lugar al azar", 150, orden("/salvaje"))
@@ -235,7 +271,7 @@ public final class Explora {
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
 			List.of(
-				Ventanas.texto("&fVisita construcciones fuera de la ciudad. La primera de cada tipo da un premio mayor, y las siguientes, &e¤" + SITIO + "&f."),
+				Ventanas.texto("&fVisita construcciones fuera de la ciudad. La primera de cada tipo da un premio mayor, y las siguientes, &e¤" + SITIO + "&f." + premio),
 				Ventanas.barra(van, CLASES.size(), "&e" + van + " de " + CLASES.size() + " &flugares descubiertos")
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 2

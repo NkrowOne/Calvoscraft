@@ -111,7 +111,7 @@ final class Bazar {
 		}
 
 		protected final Articulo de(Feria.Objeto o, boolean puesta) {
-			return new Articulo(o.clave(), o.nombre(), o.rareza().nivel, color(o.rareza().color), o.que(), Feria.objeto(o), o.clave() + (puesta && o.clave().equals("guitarra") ? "_puesta" : ""), -1, Feria.tiene(this.jugador.getUUID(), o));
+			return new Articulo(o.clave(), o.nombre(), o.rareza().nivel, color(o.rareza().color), o.que() + (puesta || o.clave().equals("disfraz_dino") ? Espalda.aviso(this.jugador) : ""), Feria.objeto(o), o.clave() + (puesta && o.clave().equals("guitarra") ? "_puesta" : ""), -1, Feria.tiene(this.jugador.getUUID(), o));
 		}
 
 		@Override
@@ -167,7 +167,7 @@ final class Bazar {
 			boolean puesto = o.clave().equals(Parcelas.cuenta(this.jugador.getUUID()).espalda);
 			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", puesto ? Tono.AZUL : Tono.ORO, "leather_chestplate", j -> {
 				Taller.aLaEspalda(j, o);
-				this.contestar(puesto ? "Quitado." : "Puesto. Te queda muy bien.");
+				this.contestar(puesto ? "Quitado." : Espalda.conCapa(j) ? "Puesto. Te queda muy bien." : "Puesto. Los demás ya lo ven.");
 			}) : null;
 			if (o.clase() == Feria.Clase.ESPALDA) {
 				return List.of(espalda);

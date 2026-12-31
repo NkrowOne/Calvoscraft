@@ -151,6 +151,8 @@ public final class Parcelas {
 		/** Las clases de construcciones del mundo libre que conoce, y en cuáles ha estado (ver Explora). */
 		public Set<String> mundo = new TreeSet<>();
 		public Set<String> sitios = new TreeSet<>();
+		/** Cuántas tiradas gratis ha recibido por las clases que conoce. */
+		public int mundoPremios;
 		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones, cabecillas y tesoros. */
 		public int libre;
 		public long diaLibre;

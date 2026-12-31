@@ -188,7 +188,7 @@ public final class Cabecillas {
 			return;
 		}
 		e.falta = REINTENTO;
-		if (j.level().getDifficulty() != Difficulty.PEACEFUL && Explora.resta(j.getUUID()) > 0 && VIVOS.keySet().stream().noneMatch(x -> x.level() == j.level() && x.closerThan(j, PERDIDO))) {
+		if (j.level().getDifficulty() != Difficulty.PEACEFUL && (Explora.resta(j.getUUID()) > 0 || j.level().dimension() == Level.OVERWORLD && Tesoros.puede(j)) && VIVOS.keySet().stream().noneMatch(x -> x.level() == j.level() && x.closerThan(j, PERDIDO))) {
 			aparecer(j);
 		}
 	}

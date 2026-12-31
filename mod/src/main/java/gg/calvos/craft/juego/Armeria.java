@@ -476,7 +476,7 @@ public final class Armeria {
 				int atril = Bases.precio(this.jugador.getUUID(), PiezaBase.Cual.ATRIL);
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 1, PiezaBase.objeto("atril", "Centinela"), atril, "Protege tu base del mundo salvaje", v -> Bases.comprar(this.jugador, PiezaBase.Cual.ATRIL, v));
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 2, PiezaBase.objeto("torreta", "Torreta"), Bases.PRECIO_TORRETA, "Defiende tu base protegida", v -> Bases.comprar(this.jugador, PiezaBase.Cual.TORRETA, v));
-				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 3, PiezaBase.objeto("pirata", "Aparato pirata"), Pirateo.PRECIO, "Abre la base de otro jugador durante 3 minutos", v -> Pirateo.comprar(this.jugador));
+				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 3, PiezaBase.objeto("pirata", "Aparato pirata"), Pirateo.PRECIO, "Abre durante 3 minutos la base de un jugador conectado", v -> Pirateo.comprar(this.jugador));
 			}
 			if (this.entero()) {
 				Vista v = this.vista();

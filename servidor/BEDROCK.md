@@ -1,4 +1,4 @@
-# Entrar desde Minecraft Bedrock (móvil, consola, Windows)
+# Entrar desde Minecraft Bedrock (móvil, tablet y Windows)
 
 Lo hacen dos mods: **Geyser** (traduce entre Bedrock y Java) y **Floodgate** (comprueba la cuenta de Xbox).
 No hace falta tener Minecraft de Java ni registrarse. Los nombres de Bedrock llevan un punto delante: `.Pepe`.
@@ -117,4 +117,4 @@ Si cambias la versión de Floodgate o de EasyAuth, comprueba que `/vincular` sig
 
 Geyser 2.12.2-b1352 es la última para Java 26.3 y admite Bedrock 26.40 a 26.71. Geyser ya solo saca versiones para
 Java 26.4.1: cuando Bedrock se actualice más allá, habrá que subir el servidor de versión para que sigan entrando.
-En consola no se puede escribir una dirección: hace falta un truco como BedrockConnect o una app que lo muestre como partida local.
+En consola no se puede escribir una dirección: hace falta un truco como BedrockConnect o una app que lo muestre como partida local. Por eso la guía y Ivy dicen que desde ahí no se puede entrar.

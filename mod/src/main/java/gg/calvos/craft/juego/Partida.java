@@ -106,6 +106,11 @@ abstract class Partida {
 			return this == MENU || this == DICE;
 		}
 
+		/** Si se gana dejando fuera a los demás de uno en uno: entre dos, va al mejor de tres. */
+		boolean rondas() {
+			return this == CALVA || this == PATATA;
+		}
+
 		/** Lo que mide esa marca. */
 		String medida(int n) {
 			return this == DICE ? n + (n == 1 ? " orden" : " órdenes") : n + " segundos";
@@ -126,6 +131,8 @@ abstract class Partida {
 		final boolean juega;
 		/** En qué puesto ha quedado. */
 		int puesto;
+		/** Las rondas que ha perdido, si se juega al mejor de tres. */
+		int perdidas;
 		int golpeado = -100;
 		int golpea = -100;
 		/** El último que le ha dado, para saber quién lo ha tirado. */
@@ -375,8 +382,25 @@ abstract class Partida {
 		return false;
 	}
 
+	/** Los que quedan; si se acaba el tiempo entre dos, el que menos rondas haya perdido. */
 	List<Jugador> ganan() {
-		return this.vivos();
+		List<Jugador> l = this.vivos();
+		int menos = l.stream().mapToInt(p -> p.perdidas).min().orElse(0);
+		return l.stream().filter(p -> p.perdidas == menos).toList();
+	}
+
+	/** Si han empezado dos y siguen los dos, en un juego de rondas. */
+	boolean alMejorDeTres() {
+		return this.tipo.rondas() && this.jugaban() == 2 && this.vivos().size() == 2;
+	}
+
+	/** Ha perdido una ronda y sigue jugando. */
+	void repetir(Jugador p) {
+	}
+
+	/** Las rondas que lleva y las que lleva el otro: «1 a 0». */
+	String marcador(Jugador p) {
+		return this.vivos().stream().filter(o -> o != p).mapToInt(o -> o.perdidas).sum() + " a " + p.perdidas;
 	}
 
 	/** Solo en las de equipos: quién gana, en 13 letras, y por cuánto. */
@@ -414,6 +438,9 @@ abstract class Partida {
 
 	/** Lo que se lee en la barra de arriba. */
 	String barra() {
+		if (this.alMejorDeTres()) {
+			return this.vivos().stream().map(p -> "&f" + p.nombre() + " &e" + (this.marcador(p).charAt(0))).collect(java.util.stream.Collectors.joining(" &7· "));
+		}
 		return "&f" + this.tipo.nombre + (this.jugaban() == 1 ? " &7· &e" + this.t / 20 + " s" : " &7· &fQuedan &e" + this.vivos().size());
 	}
 
@@ -529,6 +556,13 @@ abstract class Partida {
 				empujar(p, p.j.getX() - this.cx - 0.5 + this.azar.nextDouble() - 0.5, p.j.getZ() - 0.5 + this.azar.nextDouble() - 0.5, fuerza, firme ? 0.1 : 0.5);
 			}
 			this.avisar("&e&l¡Achís!", 25);
+		}
+
+		/** Vuelve a la cabeza, con el otro donde estuviera. */
+		@Override
+		void repetir(Jugador p) {
+			p.autor = null;
+			Juegos.llevar(p, this.salida(this.vivos().indexOf(p), 2));
 		}
 
 		@Override
@@ -878,6 +912,7 @@ abstract class Partida {
 
 		private void explotar() {
 			List<Jugador> caen = List.copyOf(this.llevan.keySet());
+			caen.forEach(this::quitar);
 			this.llevan.clear();
 			this.explota = 0;
 			this.empieza = this.t + DESCANSO;
@@ -925,7 +960,7 @@ abstract class Partida {
 		@Override
 		String linea(Jugador p) {
 			if (this.explota == 0) {
-				return this.t < 20 ? "" : "&fSiguiente patata en &e" + Math.max(1, (this.empieza - this.t + 19) / 20);
+				return this.t < 20 ? "" : (this.alMejorDeTres() ? "&fRondas: &e" + this.marcador(p) + " &7· " : "") + "&fSiguiente patata en &e" + Math.max(1, (this.empieza - this.t + 19) / 20);
 			}
 			int s = (this.explota - this.t + 19) / 20;
 			if (this.llevan.containsKey(p)) {

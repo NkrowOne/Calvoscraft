@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -46,6 +47,8 @@ public final class Mercado {
 	private static final int REBAJA = 25;
 	/** Los de la primera fila, que cambian de madera cada día. */
 	private static final List<String> DE_MADERA = List.of("silla_cojin", "mesa", "mesita", "vitrina", "comoda", "estanteria", "banco", "mesa_campo");
+	/** Lo que vende y no es para construir. Lo demás se coge gratis en la parcela, en el modo creativo, y se dice antes de comprarlo. */
+	private static final Set<String> PARA_LLEVAR = Set.of("mercado_cofre_ender", "mercado_cabeza", "mercado_cohetes", "mercado_etiqueta", "mercado_montura", "mercado_shulker");
 	private static final String TENDERA = "candela";
 	private static final int ORO = 0xFFD66E, VERDE = 0x9BE88C;
 	private static final Lamina LAMINA = new Lamina("menu_mercado.json", "mercado");
@@ -593,7 +596,8 @@ public final class Mercado {
 				this.boton(this.tactil ? DESDE[this.pestana.ordinal()] : PRIMERO + 9, 1, 1, libro, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)), 6.2, 52.6, 18.6, 9.8);
 			}
 			if (!this.dibujado) {
-				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + paginado(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
+				String[] gratis = this.pestana == Pestana.COMPRAR ? new String[] {"&7Muebles y materiales para tu casa del mundo libre.", "&7En tu parcela son gratis: /muebles"} : new String[0];
+				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + paginado(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana)), gratis));
 			}
 			int paginas = paginas(this.jugador.getUUID(), this.pestana);
 			if (paginas > 1) {
@@ -632,6 +636,15 @@ public final class Mercado {
 				case 2 -> f == 0 ? "Baño" : f == 1 ? "Plantas y jardín" : "Decoración";
 				default -> f == 0 ? "Muebles de " + NOMBRES_MADERA.get(madera()) : f == 1 ? "Construcción y jardín" : "Artículos especiales";
 			};
+		}
+
+		/** Lo que se lee en la ficha: caben dos líneas. */
+		private String detalle(Articulo a, int f, int lote) {
+			if (PARA_LLEVAR.contains(a.ficha.id())) {
+				return (a.nota != null ? a.nota : this.seccion(f)) + (lote > 1 ? ". Lote de " + lote + " unidades" : "");
+			}
+			return lote > 1 ? "Lote de " + lote + " unidades para el mundo libre. En tu parcela son gratis"
+				: (enOferta(a) ? "Oferta del día: " + REBAJA + " % menos." : "Para tu casa del mundo libre.") + " En tu parcela son gratis: /muebles";
 		}
 
 		private void escaparate() {
@@ -680,7 +693,7 @@ public final class Mercado {
 				}
 				Runnable compra = () -> this.cobrar(cual, precio, j -> comprar(j, a, precio));
 				String clave = a.ficha.id();
-				this.vistas.put(clave, new Vista(i, Toldo.nombre(this.jugador, i), (enOferta(a) ? "Oferta del día: " + REBAJA + " % menos. " : "") + (a.nota != null ? a.nota : this.seccion(n / 8)) + (i.getCount() > 1 ? ". Lote de " + i.getCount() + " unidades" : ""), precio, compra));
+				this.vistas.put(clave, new Vista(i, Toldo.nombre(this.jugador, i), this.detalle(a, n / 8, i.getCount()), precio, compra));
 				this.muestra(PRIMERO + n / 8 * PASO + 1 + n % 8, i, notas, x -> {
 					if (!this.entero() || clave.equals(this.elegida)) {
 						compra.run();

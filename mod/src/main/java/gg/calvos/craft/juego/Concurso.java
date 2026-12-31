@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -34,10 +35,10 @@ import net.minecraft.world.level.Level;
 
 /**
  * El concurso de construcción. El lunes sale un tema, durante la semana se construye y se presenta la parcela, y el domingo se visitan las obras y se vota.
- * La que gana lleva el cartel de «Obra de la semana» sobre su entrada hasta el concurso siguiente (ver Laureada).
+ * La que gana lleva el cartel de «Obra de la semana» sobre su entrada hasta que gana otra (ver Laureada).
  */
 public final class Concurso {
-	/** Por puesto. Los que empatan cobran lo mismo. */
+	/** Por puesto. Los que empatan se los reparten (ver {@link #reparto}). */
 	static final int[] PREMIOS = {1000, 700, 500};
 	/** Para quien presenta su obra y no llega al podio, y para quien vota. */
 	static final int PARTICIPAR = 300, VOTAR = 100;
@@ -240,6 +241,8 @@ public final class Concurso {
 			j.sendSystemMessage(Texto.aviso("&fYa no se pueden presentar obras. El lunes habrá un tema nuevo."));
 		} else if (!esDe(p.id(), j.getUUID()) || Parcelas.titulo(p.id()).porVaciar) {
 			j.sendSystemMessage(Texto.aviso("&cSolo puedes presentar una parcela tuya."));
+		} else if (!Economia.veterano(j)) {
+			j.sendSystemMessage(Texto.aviso("&fPodrás presentar tu obra tras " + Economia.HORAS + " horas de juego."));
 		} else if (vacia(p)) {
 			j.sendSystemMessage(Texto.aviso("&cTodavía has construido poco en la parcela " + p.id() + " esta semana. Avanza con tu obra y preséntala después."));
 		} else {
@@ -425,7 +428,7 @@ public final class Concurso {
 					j, tema(), "Participa y gana " + premio() + ". Es el tema del concurso de construcción: constrúyelo en tu parcela y preséntala antes " + plazo + desde() + ".", "Participar", "/concurso",
 					"&f&lConcurso de construcción&f. Tema de esta semana: &6" + tema() + "&f. Constrúyelo en tu parcela y preséntala antes " + plazo + "&e" + desde() + "&f. Participa y gana &e" + premio() + "&f. ", "Para participar"
 				);
-			} else if (pronto && recordar && presentada(id) == null && decir(id, DICHO_PRESENTA)) {
+			} else if (pronto && recordar && presentada(id) == null && Economia.veterano(j) && decir(id, DICHO_PRESENTA)) {
 				decir(
 					j, "Presenta tu obra", "Hasta las " + desde() + " · Gana " + premio() + ". Si has construido " + tema() + " en tu parcela, preséntala y todos podrán votarla.", "Presentarla", "/concurso",
 					"&f&lConcurso de construcción&f: si has construido &6" + tema() + "&f, presenta tu parcela antes de las &e" + desde() + "&f y gana &e" + premio() + "&f. ", "Para presentarla"
@@ -475,6 +478,11 @@ public final class Concurso {
 		Parcelas.guardar();
 	}
 
+	/** Lo que cobra cada uno de los que empatan en un puesto: lo de todos los que ocupan, a partes iguales. */
+	private static int reparto(int puesto, int empatan) {
+		return IntStream.range(puesto - 1, puesto - 1 + empatan).map(i -> i < PREMIOS.length ? PREMIOS[i] : PARTICIPAR).sum() / empatan;
+	}
+
 	private static void cerrar(MinecraftServer servidor) {
 		Estado e = estado();
 		e.cerrado = true;
@@ -494,23 +502,26 @@ public final class Concurso {
 			}
 		});
 		l.sort(java.util.Comparator.comparingInt(x -> x.puesto));
-		e.ultimo = l;
-		e.temaUltimo = tema();
+		if (!l.isEmpty()) { // Sin votos no gana nadie: el cartel se queda donde estaba.
+			e.ultimo = l;
+			e.temaUltimo = tema();
+		}
 		Map<UUID, Integer> cobran = new HashMap<>();
 		obras.keySet().forEach(id -> cobran.put(id, PARTICIPAR));
-		l.stream().filter(x -> x.puesto <= PREMIOS.length).forEach(x -> cobran.put(x.quien, PREMIOS[x.puesto - 1]));
+		l.forEach(x -> cobran.put(x.quien, reparto(x.puesto, (int) l.stream().filter(y -> y.puesto == x.puesto).count())));
 		Parcelas.repartir(cobran, MOTIVO);
 		Parcelas.repartir(e.votos.keySet().stream().collect(Collectors.toMap(id -> id, id -> VOTAR)), MOTIVO);
 		e.votos.keySet().forEach(id -> contar(servidor, id, "&fGracias por votar en el concurso de construcción. &e+¤" + VOTAR));
 		List<Puesto> ganan = l.stream().filter(x -> x.puesto == 1).toList();
 		if (!ganan.isEmpty()) {
+			int gana = cobran.get(ganan.getFirst().quien);
 			String quienes = juntar(ganan.stream().map(x -> Parcelas.nombre(x.quien)).toList());
 			for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
 				Peticiones.quitar(j, TARJETA);
 				if (Sesion.iniciada(j) && ganan.stream().noneMatch(x -> x.quien.equals(j.getUUID()))) { // Quien gana ya lo lee en grande.
 					decir(
-						j, (ganan.size() > 1 ? "Ganan " : "Gana ") + quienes, "Obra de la semana: " + tema() + ". Ha ganado el concurso de construcción y ¤" + PREMIOS[0] + ". Visítala en la parcela " + ganan.getFirst().parcela + ".", "Visitar la obra",
-						"/concurso visitar " + ganan.getFirst().parcela, "&f&l" + quienes + (ganan.size() > 1 ? " &fganan" : " &fgana") + " el concurso de construcción con el tema &6" + tema() + "&f: &e¤" + PREMIOS[0] + "&f. ", "Para ver su obra"
+						j, (ganan.size() > 1 ? "Ganan " : "Gana ") + quienes, "Obra de la semana: " + tema() + ". Ha ganado el concurso de construcción y ¤" + gana + ". Visítala en la parcela " + ganan.getFirst().parcela + ".", "Visitar la obra",
+						"/concurso visitar " + ganan.getFirst().parcela, "&f&l" + quienes + (ganan.size() > 1 ? " &fganan" : " &fgana") + " el concurso de construcción con el tema &6" + tema() + "&f: &e¤" + gana + (ganan.size() > 1 ? " &fpara cada uno" : "") + "&f. ", "Para ver su obra"
 					);
 				}
 			}

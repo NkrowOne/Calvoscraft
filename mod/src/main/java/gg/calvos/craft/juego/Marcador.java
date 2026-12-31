@@ -37,6 +37,8 @@ final class Marcador {
 		String antes;
 		boolean avisado;
 		Map<String, Marca> marcas = new TreeMap<>();
+		/** La mejor de cada uno, por el juego. */
+		Map<String, Map<UUID, Integer>> propias = new TreeMap<>();
 		long dia;
 		Map<UUID, Integer> cobrado = new HashMap<>();
 		boolean apagado;
@@ -106,8 +108,18 @@ final class Marcador {
 		return cobran;
 	}
 
+	/** La mejor marca de alguien, o 0. */
+	static int propia(String juego, UUID quien) {
+		Marca m = marca(juego);
+		return Math.max(estado().propias.getOrDefault(juego, Map.of()).getOrDefault(quien, 0), m != null && m.quien.equals(quien) ? m.valor : 0);
+	}
+
 	/** @return si es la mejor marca de todos */
 	static boolean marcar(String juego, UUID quien, int valor) {
+		if (valor > propia(juego, quien)) {
+			estado().propias.computeIfAbsent(juego, k -> new HashMap<>()).put(quien, valor);
+			Parcelas.guardar();
+		}
 		Marca m = estado().marcas.get(juego);
 		if (m != null && m.valor >= valor) {
 			return false;

@@ -76,6 +76,7 @@ import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
 import gg.calvos.craft.juego.Recompensas;
+import gg.calvos.craft.juego.Recuento;
 import gg.calvos.craft.juego.Rehechos;
 import gg.calvos.craft.juego.Reinicio;
 import gg.calvos.craft.juego.Rotulos;
@@ -198,6 +199,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Baul.registrar();
 		Deshacer.registrar();
 		Discord.registrar();
+		Recuento.registrar();
 		Copias.registrar();
 		Reinicio.registrar();
 		Anuncios.registrar();
@@ -224,6 +226,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Administradores.cargar(s);
 			Existencias.cargar(s);
 			Ganadores.cargar(s);
+			Recuento.cargar(s);
 			Bases.cargar(s);
 			Paqueteria.cargar(s);
 			Novedades.cargar(s);
@@ -262,6 +265,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Encargos.tick(s);
 			SeBusca.tick(s);
 			Economia.tick(s);
+			Recuento.tick(s);
 			Misiones.tick(s);
 			Zonas.tick(s);
 			Prueba.tick(s); // Antes de los que guardan el inventario.

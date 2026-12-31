@@ -11,6 +11,7 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Postes.Poste;
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -301,7 +302,29 @@ public final class Perfil {
 		};
 	}
 
-	/** Lo que espera algo de él, primero lo que se puede recoger ya. */
+	/** Uno de los que anuncia {@link Consejos}, con la ventana en la que se cuenta. */
+	private record Evento(LocalDateTime cuando, String figura, String icono, String nombre, String orden) {
+	}
+
+	/** El evento con hora de hoy que antes empieza, o la noche de caza si está en marcha; null si no hay ninguno. */
+	private static Opcion evento() {
+		if (Caza.enMarcha()) {
+			return opcion(Forma.FILA, "salvaje", "crossbow", "Noche de caza", "En marcha hasta las " + Caza.hasta(), "/caza").pulsa("Ver");
+		}
+		List<Evento> l = new ArrayList<>(List.of(new Evento(Caza.siguiente(), "salvaje", "crossbow", "Noche de caza", "/caza")));
+		if (!Marcador.apagado()) {
+			l.add(new Evento(Torneo.toca(), "clasificacion", "firework_rocket", "Torneo", "/juegos"));
+			l.add(new Evento(Asalto.toca(), "juego_creeper", "creeper_head", "Asalto del Rey Creeper", "/juegos"));
+		}
+		if (Concurso.seVotara()) {
+			l.add(new Evento(Concurso.abre(), "concurso", "nether_star", "Votación del concurso", "/concurso"));
+		}
+		LocalDateTime ahora = LocalDateTime.now(Economia.ZONA);
+		return l.stream().filter(e -> e.cuando.isAfter(ahora) && e.cuando.toLocalDate().equals(ahora.toLocalDate())).min(Comparator.comparing(Evento::cuando))
+			.map(e -> opcion(Forma.FILA, e.figura, e.icono, e.nombre, "Hoy a las " + Asalto.RELOJ.format(e.cuando), e.orden).pulsa("Ver")).orElse(null);
+	}
+
+	/** Lo que espera algo de él, primero lo que se puede recoger ya. Lo que ya ha hecho no ocupa sitio: entran el evento de hoy, los recados y la obra de la ciudad. */
 	private static List<Opcion> hoy(ServerPlayer j) {
 		UUID id = j.getUUID();
 		List<Opcion> l = new ArrayList<>();
@@ -322,25 +345,37 @@ public final class Perfil {
 			l.add(o);
 		}
 		Encargos.Encargo e = Encargos.hoy();
-		int lleva = cobrado ? e.cuanto() : Encargos.llevo(j);
-		Opcion encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", cobrado ? "Completado. Mañana habrá otro" : e.que(), "/perfil ivy").lleva(Math.min(lleva, e.cuanto()), e.cuanto());
-		if (!cobrado && lleva >= e.cuanto()) {
-			encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", "Recoge ¤" + Encargos.PAGA + " en la plaza", "/perfil ivy").pulsa("Cobrar");
+		int lleva = cobrado ? 0 : Encargos.llevo(j);
+		boolean listo = !cobrado && lleva >= e.cuanto();
+		if (listo) {
+			Opcion encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", "Recoge ¤" + Encargos.PAGA + " en la plaza", "/perfil ivy").pulsa("Cobrar");
 			encargo.destaca = true;
 			l.add(encargo);
 		}
 		MenuPerfil.Renglon misiones = MenuPerfil.renglon(j, MenuPerfil.MISIONES), semana = MenuPerfil.renglon(j, MenuPerfil.SEMANALES);
 		String activa = Misiones.activa(id);
-		Opcion m = opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : "Misión de " + Misiones.historia(activa).corto, misiones.detalle(), "/misiones");
-		m.destaca = misiones.aviso();
-		l.add(m.destaca ? m.pulsa("Cobrar") : m.pulsa("Ver"));
-		l.add(opcion(Forma.FILA, "registro", "target", "Misiones semanales", semana.detalle(), "/perfil semana").lleva(semana.van(), semana.todos()));
-		if (!l.contains(encargo)) {
-			l.add(encargo);
+		if (activa != null || misiones.van() < misiones.todos() && Misiones.quedanHoy(id) > 0) {
+			Opcion m = opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : "Misión de " + Misiones.historia(activa).corto, misiones.detalle(), "/misiones");
+			m.destaca = misiones.aviso();
+			l.add(m.destaca ? m.pulsa("Cobrar") : m.pulsa("Ver"));
+		}
+		if (Semana.hechas(id) < Semana.TAREAS) {
+			l.add(opcion(Forma.FILA, "registro", "target", "Misiones semanales", semana.detalle(), "/perfil semana").lleva(semana.van(), semana.todos()));
+		}
+		if (!cobrado && !listo) {
+			l.add(opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", e.que(), "/perfil ivy").lleva(lleva, e.cuanto()));
+		}
+		Opcion evento = evento();
+		if (evento != null) {
+			l.add(evento);
 		}
 		List<String> recados = Recados.pendientes(id);
 		if (!recados.isEmpty()) {
 			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · ¤" + Recados.PAGA + " cada uno", "/misiones recados").pulsa("Ver"));
+		}
+		Monumento obra = Monumento.actual();
+		if (!obra.terminada()) {
+			l.add(opcion(Forma.FILA, "estatuas", "nether_star", obra.titular(), "Fase " + (obra.fase() + 1) + " de " + Monumento.FASES + ": faltan ¤" + Texto.numero(obra.meta() - obra.lleva()), "/monedas estatua").pulsa("Ver"));
 		}
 		// Las que avisan no se quedan nunca fuera.
 		l.sort(Comparator.comparing(o -> !o.destaca));

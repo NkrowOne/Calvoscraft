@@ -424,12 +424,15 @@ public final class Ventanas {
 			via("Regalo de Ivy", "50 a 110", "Cada día. El séptimo seguido, 310"),
 			via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 			via("Misiones semanales", String.valueOf((Semana.TAREAS - 1) * Semana.PAGA + Semana.PAGA_SERVIDOR + Semana.EXTRA), "Por las cinco. Están en /perfil"),
+			via("Juegos del Calvo", "Hasta 200", "Por partida. Vota en /juegos"),
 			via("Eventos", "Hasta " + Torneo.total(0), "Torneo, asalto, caza y concurso. Están en /juegos"),
 			via("Misiones", "40 a 80", "Por capítulo, con los vecinos"),
+			via("Recados", String.valueOf(Recados.PAGA), "Dos al día. Están en /misiones recados"),
 			via("Lugares de la ciudad", String.valueOf(Descubre.PAGA), "Por cada uno. Están en /descubrir"),
 			via("Lugares del mundo", Explora.SITIO + " a 200", "Están en /descubrir mundo"),
 			via("Cabecillas", "20 a 40", "Criaturas con nombre propio"),
 			via("Mapas del tesoro", String.valueOf(Tesoros.PAGA), "Los llevan algunos cabecillas"),
+			via("Globo de carga", "100", "Vence a los guardias. Búscalo con /globo"),
 			via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 			via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
 		));
@@ -679,6 +682,7 @@ public final class Ventanas {
 			}
 			botones.add(boton("grass_block", "&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
 			botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
+			botones.add(boton("red_bed", "&dMuebles", "&7Gratis en el modo creativo", 220, orden("/muebles")));
 			botones.add(boton("firefly_bush", "&dAmbiente", "&7Noche, nieve o pétalos para quien entre", 220, orden("/parcela ambiente")));
 			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar) {
 				botones.add(t.venta > 0 ? boton("oak_hanging_sign", "&6Gestionar la venta", "&7Cambia el precio o retírala de la venta", 220, orden("/inmobiliaria ver " + p.id()))
@@ -698,6 +702,7 @@ public final class Ventanas {
 			datos.addFirst(new Cifra("Dueño", Parcelas.nombre(t.dueno), true));
 			if (Parcelas.puede(p.id(), j.getUUID())) {
 				que += "\n&fPuedes construir aquí. Abre el &ebaúl morado&f.";
+				botones.add(boton("red_bed", "&dMuebles", "&7Gratis en el modo creativo", 220, orden("/muebles")));
 			}
 			if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e¤" + Texto.numero(t.venta) + "&f.";
