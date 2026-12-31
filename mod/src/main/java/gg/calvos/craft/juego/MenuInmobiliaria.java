@@ -76,6 +76,7 @@ public final class MenuInmobiliaria extends Compras {
 	}
 
 	private static void abrir(ServerPlayer j, Plano.Parcela p, String frase) {
+		Mostrador.visto(j, "inmobiliaria");
 		MenuInmobiliaria m = new MenuInmobiliaria(0, j.getInventory(), j, p);
 		String dice = frase == null ? m.saludo() : frase;
 		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuInmobiliaria(id, inventario, j, p), m.titulo(dice)), dice);

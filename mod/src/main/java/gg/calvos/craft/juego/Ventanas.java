@@ -573,7 +573,7 @@ public final class Ventanas {
 		}
 		otras.add(boton("nether_star", "&6Concurso", "&7Tema de esta semana: " + Concurso.tema(), 230, orden("/concurso")));
 		int hay = Inmobiliaria.enVenta(null).size();
-		otras.add(boton("oak_hanging_sign", "&6Inmobiliaria", "&7" + (hay == 0 ? "" : hay + " en venta. ") + "Te indica el camino hasta Amparo, en la plaza", 230, orden("/inmobiliaria")));
+		otras.add(boton("oak_hanging_sign", "&6Inmobiliaria", "&7" + (hay == 0 ? "" : hay + " en venta. ") + (Mostrador.aMano(j, "inmobiliaria") ? "Compra parcelas a otros jugadores o vende la tuya" : "Te indica el camino hasta Amparo, en la plaza"), 230, orden("/inmobiliaria")));
 		if (mias.isEmpty()) {
 			botones.addAll(otras);
 		} else {

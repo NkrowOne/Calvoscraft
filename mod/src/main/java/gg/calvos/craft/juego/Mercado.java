@@ -346,6 +346,7 @@ public final class Mercado {
 			return;
 		}
 		Seguimiento.paso(j, Seguimiento.MERCADO);
+		Mostrador.visto(j, "mercado");
 		Puesto m = new Puesto(0, j.getInventory(), j, p);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j, p), m.titulo(frase)), frase);
 	}
