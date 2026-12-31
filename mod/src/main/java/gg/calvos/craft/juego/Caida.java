@@ -1,10 +1,7 @@
 package gg.calvos.craft.juego;
 
-import static gg.calvos.craft.juego.Ventanas.boton;
-import static gg.calvos.craft.juego.Ventanas.orden;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
-import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.MaquinaCaida;
 import gg.calvos.craft.ciudad.SonidoSuerte;
 import java.util.ArrayList;
@@ -15,7 +12,6 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -125,12 +121,8 @@ public final class Caida {
 		}
 		List<DialogBody> cuerpo = List.of(
 			texto("&fLa bola baja entre los clavos hasta una casilla. Las de los extremos dan los premios más altos."),
-			Ventanas.tabla("Casilla:230,Premio:230,Probabilidad", filas), Ventanas.saldo(j, "Tiradas gratis", 0, null)
+			Ventanas.tabla("Casilla:230,Premio:230,Probabilidad", filas)
 		);
-		Ventanas.abrir(
-			j, Marca.poner(Texto.de("&6&lLa Caída"), "v=1;maquina=caida"), true, DialogAction.CLOSE, cuerpo, List.of(),
-			List.of(Ventanas.principal(boton("gold_nugget", "&e&lJugar por ¤" + PRECIO, "&7Para volver a jugar, haz clic en la máquina", 244, orden("/suerte caida")))),
-			boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1
-		);
+		Maquinas.ventana(j, "La Caída", "caida", cuerpo, PRECIO, "/casino caida");
 	}
 }

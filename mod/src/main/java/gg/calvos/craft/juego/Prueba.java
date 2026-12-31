@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * El instrumento que se prueba en Radio Calvos ({@link Instrumentos}): dura quince segundos o hasta salir del local, y vuelve solo a la tienda.
+ * El instrumento que se prueba en Musicalvos ({@link Instrumentos}): dura quince segundos o hasta salir del local, y vuelve solo a la tienda.
  * Lleva un sello que solo vale mientras dura: uno sin prueba en marcha no suena y desaparece. No sale de su casilla (ver {@link ObjetoBase#impide}).
  */
 public final class Prueba {
@@ -142,7 +142,7 @@ public final class Prueba {
 		j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 0.8F);
 		j.sendSystemMessage(Texto.de(""), true);
 		var t = Texto.aviso("&fPrueba terminada: has devuelto el instrumento. ");
-		j.sendSystemMessage(Feria.tiene(j.getUUID(), p.objeto) ? t : t.append(Texto.boton("&a[" + p.objeto.nombre() + ": " + Texto.numero(Bazar.precio(p.objeto.clave())) + " monedas]", "/instrumentos ver " + p.objeto.clave(), "&7Haz clic para verlo en la tienda")));
+		j.sendSystemMessage(Feria.tiene(j.getUUID(), p.objeto) ? t : t.append(Texto.boton("&a[" + p.objeto.nombre() + ": ¤" + Texto.numero(Bazar.precio(p.objeto.clave())) + "]", "/instrumentos ver " + p.objeto.clave(), "&7Haz clic para verlo en la tienda")));
 	}
 
 	/** Quita de su inventario, del cursor y de las casillas de fabricar los que lleve. */

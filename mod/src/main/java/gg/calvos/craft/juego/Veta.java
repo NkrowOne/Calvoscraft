@@ -1,7 +1,5 @@
 package gg.calvos.craft.juego;
 
-import static gg.calvos.craft.juego.Ventanas.boton;
-import static gg.calvos.craft.juego.Ventanas.orden;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
 import gg.calvos.craft.Marca;
@@ -19,7 +17,6 @@ import java.util.function.IntSupplier;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -292,12 +289,8 @@ public final class Veta {
 		}
 		List<DialogBody> cuerpo = List.of(
 			texto("&fSe rompen los grupos de &e" + DESDE[0] + " &fo más bloques iguales que se tocan por un lado. Los de encima caen y, si forman otro grupo, su premio vale el doble; el tercero, el triple, y a partir del cuarto, cinco veces más."),
-			Ventanas.tabla("Mineral:210,5 o 6 bloques:160,7 u 8 bloques:160,9 o más", filas), Ventanas.saldo(j, "Tiradas gratis", 0, null)
+			Ventanas.tabla("Mineral:210,5 o 6 bloques:160,7 u 8 bloques:160,9 o más", filas)
 		);
-		Ventanas.abrir(
-			j, Marca.poner(Texto.de("&6&lLa Veta"), "v=1;maquina=veta"), true, DialogAction.CLOSE, cuerpo, List.of(),
-			List.of(Ventanas.principal(boton("gold_nugget", "&e&lJugar por ¤" + PRECIO, "&7Para volver a jugar, haz clic en la máquina", 244, orden("/suerte veta")))),
-			boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1
-		);
+		Maquinas.ventana(j, "La Veta", "veta", cuerpo, PRECIO, "/casino veta");
 	}
 }

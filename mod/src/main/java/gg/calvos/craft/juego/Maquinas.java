@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Cifras;
 import gg.calvos.craft.ciudad.Globo;
+import gg.calvos.craft.Marca;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -11,6 +12,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.dialog.DialogAction;
+import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -76,6 +79,16 @@ final class Maquinas {
 		}
 		j.sendSystemMessage(Texto.aviso("&eAcércate a " + cual + " y haz clic en ella."));
 		return false;
+	}
+
+	/** Los premios de una máquina y el botón de jugar, igual que en las tragaperras. @param dibujo el de la cabecera, en textures/gui/suerte */
+	static void ventana(ServerPlayer j, String titulo, String dibujo, List<DialogBody> cuerpo, int precio, String orden) {
+		String tiene = "Tienes ¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + ". ";
+		Ventanas.abrir(
+			j, Marca.poner(Texto.de("&6&l" + titulo), "v=1;maquina=" + dibujo), true, DialogAction.CLOSE, cuerpo, List.of(),
+			List.of(Ventanas.principal(Ventanas.boton("gold_nugget", "&e&lJugar por ¤" + precio, "&7" + tiene + "Para volver a jugar, haz clic en la máquina", 244, Ventanas.orden(orden)))),
+			Ventanas.boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1
+		);
 	}
 
 	static void ensenar(ServerPlayer j, String texto) {

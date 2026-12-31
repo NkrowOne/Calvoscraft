@@ -1,7 +1,5 @@
 package gg.calvos.craft.juego;
 
-import static gg.calvos.craft.juego.Ventanas.boton;
-import static gg.calvos.craft.juego.Ventanas.orden;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
 import gg.calvos.craft.Marca;
@@ -19,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -245,13 +242,8 @@ public final class Megaloot {
 		List<DialogBody> cuerpo = List.of(
 			texto("&fCada corona seguida sube el premio un nivel. El cofre contiene monedas o uno de los objetos."),
 			Ventanas.tabla("Nivel:104,Probabilidad:92,Monedas:78,Objetos", filas),
-			Ventanas.barra(van, SEGURO, faltan == 1 ? "&fEn tu próxima tirada tienes asegurado un premio épico o legendario" : "&fPremio épico o legendario asegurado en &e" + faltan + " &ftiradas"),
-			Ventanas.saldo(j, "Tiradas gratis", 0, null)
+			Ventanas.barra(van, SEGURO, faltan == 1 ? "&fEn tu próxima tirada tienes asegurado un premio épico o legendario" : "&fPremio épico o legendario asegurado en &e" + faltan + " &ftiradas")
 		);
-		Ventanas.abrir(
-			j, Marca.poner(Texto.de("&6&lMegaloot"), "v=1;maquina=mega"), true, DialogAction.CLOSE, cuerpo, List.of(),
-			List.of(Ventanas.principal(boton("gold_nugget", "&e&lJugar por ¤" + PRECIO, "&7Para volver a jugar, haz clic en la máquina", 244, orden("/suerte megaloot")))),
-			boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1
-		);
+		Maquinas.ventana(j, "Megaloot", "mega", cuerpo, PRECIO, "/casino megaloot");
 	}
 }

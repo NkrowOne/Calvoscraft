@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lo que devuelven la Megaloot, La Veta y La Caída, con las cifras de sus clases. Las dos últimas, solo en monedas.
+"""Lo que devuelven la Megaloot, La Veta y La Caída, con las cifras de sus clases. Las dos últimas dan solo monedas y no aportan nada al bote.
 
   python3 casino_maquinas.py [tiradas de La Veta, en miles]
 
@@ -13,11 +13,11 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 JUEGO = Path(__file__).resolve().parents[2] / "mod/src/main/java/gg/calvos/craft/juego"
-LEE = {n: (JUEGO / f"{n}.java").read_text() for n in ("Megaloot", "Veta", "Caida", "Suerte", "Mercado", "Caja")}
+LEE = {n: (JUEGO / f"{n}.java").read_text() for n in ("Megaloot", "Veta", "Caida", "Mercado", "Caja")}
 lista = lambda j, n: [float(v) for v in re.search(r"\b" + n + r" = \{([-\d., ]+)\}", LEE[j])[1].split(",")]
 numero = lambda j, n: float(re.search(r"\b" + n + r" = ([\d.]+)", LEE[j])[1])
-#: Lo que cada moneda jugada acaba devolviendo a través del bote: la parte que entra y, repartido, el fondo con el que empieza.
-PARTE = numero("Suerte", "AL_BOTE")
+#: Lo que va al bote de cada tirada de la Megaloot.
+PARTE = numero("Caja", "AL_BOTE")
 
 
 def megaloot():
@@ -42,8 +42,8 @@ def caida():
     paga = lista("Caida", "PAGA")
     filas = len(paga) - 1
     vuelve = sum(math.comb(filas, i) * v for i, v in enumerate(paga)) / 2 ** filas
-    print(f"La Caída: {vuelve + PARTE:.1%}; recupera la apuesta o más, {sum(math.comb(filas, i) for i, v in enumerate(paga) if v >= 1) / 2 ** filas:.1%}")
-    assert paga == paga[::-1] and 0.82 < vuelve + PARTE < 0.92
+    print(f"La Caída: {vuelve:.1%}; recupera la apuesta o más, {sum(math.comb(filas, i) for i, v in enumerate(paga) if v >= 1) / 2 ** filas:.1%}")
+    assert paga == paga[::-1] and 0.84 < vuelve < 0.90
 
 
 LADO = 5
@@ -94,5 +94,5 @@ if __name__ == "__main__":
     n, precio = miles * 1000 // 16 * 16, numero("Veta", "PRECIO")
     total, cuadrados, dan = (sum(v) for v in zip(*q))
     media, error = total / n / precio, math.sqrt(cuadrados / n - (total / n) ** 2) / math.sqrt(n) / precio
-    print(f"La Veta: {media + PARTE:.1%}, con un error de {2 * error:.1%} en {n} tiradas; dan algo, {dan / n:.1%}")
-    assert 0.80 < media + PARTE < 0.95
+    print(f"La Veta: {media:.1%}, con un error de {2 * error:.1%} en {n} tiradas; dan algo, {dan / n:.1%}")
+    assert 0.85 < media < 0.90

@@ -80,7 +80,7 @@ final class Bazar {
 		if (precio == 0 || suyo(j.getUUID(), clave)) {
 			return "Ya es tuyo.";
 		}
-		if (!Parcelas.pagar(j.getUUID(), precio, Instrumentos.vende(clave) ? "Instrumentos" : "Bazar")) {
+		if (!Parcelas.pagar(j.getUUID(), precio, Armas.de(clave) != null ? "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar")) {
 			return "Te faltan ¤" + Texto.numero(precio - Parcelas.cuenta(j.getUUID()).monedas) + ".";
 		}
 		entregar(j, clave);
@@ -132,7 +132,7 @@ final class Bazar {
 		}
 
 		private Accion capsula(Premios.Capsula cual) {
-			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> MenuCalvomatica.abrir(q, cual)));
+			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> Calvomatica.ir(q, cual)));
 		}
 
 		protected final List<Accion> delArma(Armas.Arma a) {

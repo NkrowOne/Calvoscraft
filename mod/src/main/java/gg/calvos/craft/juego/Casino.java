@@ -1,10 +1,16 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.GranPremio;
+import gg.calvos.craft.ciudad.SalaCasino;
+import gg.calvos.craft.ciudad.SonidoCasino;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -21,6 +27,8 @@ public final class Casino {
 	/** Lo que hace un clic en ese bloque, o null si no es del juego. */
 	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> CLICS = List.of(Maquinas::en);
 	private static final List<Consumer<MinecraftServer>> TICS = List.of(Maquinas::tick);
+	/** Lo que tiene que valer un premio para anunciarlo a todo el servidor. */
+	private static final int ANUNCIA = 1500;
 
 	private Casino() {
 	}
@@ -40,6 +48,9 @@ public final class Casino {
 
 	static void tick(MinecraftServer s) {
 		TICS.forEach(t -> t.accept(s));
+		GranPremio.tick();
+		SalaCasino.tick(s.getTickCount());
+		SonidoCasino.tick(s);
 	}
 
 	/**
@@ -49,11 +60,28 @@ public final class Casino {
 	 * @param donde encima de qué se celebra
 	 */
 	public static void premio(UUID quien, String juego, int ganado, Vec3 donde) {
-		Ganadores.anotar(quien, juego, ganado);
+		celebrar(Ganadores.anotar(quien, juego, null, 0, "¤" + Texto.numero(ganado), ganado), null, donde, true);
 	}
 
 	/** Un premio que no son monedas. @param premio cómo se lee: «4 lingotes de netherita» @param valor lo que valdría en monedas, para compararlo con los demás */
 	public static void premio(UUID quien, String juego, Item objeto, int cuantos, String premio, int valor, Vec3 donde) {
-		Ganadores.anotar(quien, juego, objeto, cuantos, premio, valor);
+		celebrar(Ganadores.anotar(quien, juego, objeto, cuantos, premio, valor), objeto, donde, true);
+	}
+
+	/** @param entero con la fanfarria y el anuncio; false si el juego ya tiene los suyos */
+	static void celebrar(Ganadores.Ganado g, Item objeto, Vec3 donde, boolean entero) {
+		if (g == null) {
+			return;
+		}
+		boolean mayor = g.valor() >= ANUNCIA;
+		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.premio(), objeto, mayor, entero, donde);
+		if (mayor && entero) {
+			for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
+				if (Sesion.iniciada(j)) {
+					MutableComponent t = Component.empty().append(g.cara()).append(Texto.de(" &f" + g.nombre() + " &6&lgana un gran premio: &e" + g.premio() + " &f(" + g.juego() + ") "));
+					j.sendSystemMessage(j.getUUID().equals(g.quien()) ? t : t.append(Texto.boton("&8[&7Casino&8]", "/casino", "&7Muestra el camino")));
+				}
+			}
+		}
 	}
 }

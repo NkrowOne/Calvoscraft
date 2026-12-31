@@ -175,7 +175,7 @@ public final class Premios {
 			objeto(Rareza.CALVA, "Lingote de calva pura", Items.NETHERITE_INGOT, 1, "Pulido a mano."),
 			new Premio(Rareza.CALVA, "El bote: ¤1000", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000, 0),
 			new Premio(Rareza.PELUSILLA, "Tirada gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tirada gratis"), "premio_tirada"), null, 0, 1),
-			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras de la Sala de la Suerte."), "premio_tragaperras"), 2)
+			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras del Casino."), "premio_tragaperras"), 2)
 		));
 		for (Aura a : AURAS) {
 			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0, 0));
@@ -194,7 +194,7 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Frascos de experiencia", Items.EXPERIENCE_BOTTLE, 24, "Para encantar o reparar."),
 			objeto(Rareza.PELUSILLA, "Manzanas del campeón", Items.GOLDEN_APPLE, 2, "Para antes de un combate difícil."),
 			new Premio(Rareza.PELUSILLA, "Soldada: ¤150", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Soldada"), null, 150, 0),
-			new Premio(Capsula.ARMAS, Rareza.MECHON, "Reparación gratis", () -> vestir(new ItemStack(Items.ANVIL), Rareza.MECHON, "Reparación gratis", "Para usarla en el taller de Casilda."), null, 0, 0, null, null, 1),
+			new Premio(Capsula.ARMAS, Rareza.MECHON, "Reparación gratis", () -> vestir(new ItemStack(Items.ANVIL), Rareza.MECHON, "Reparación gratis", "Para usarla en el taller de Roque."), null, 0, 0, null, null, 1),
 			objeto(Rareza.MECHON, "Cargas de viento", Items.WIND_CHARGE, 16, "Para saltar o empujar."),
 			objeto(Rareza.MELENA, "Tótem de repuesto", Items.TOTEM_OF_UNDYING, 1, "Te salva una vez.")
 		).map(p -> p.en(Capsula.ARMAS)).forEach(l::add);

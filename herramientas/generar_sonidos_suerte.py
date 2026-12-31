@@ -346,7 +346,7 @@ def onda(x):
 
 
 def lista(ruta, abre, nuevas):
-    """Cambia solo las de la Sala de la Suerte."""
+    """Cambia solo las de las tragaperras."""
     d = json.loads(ruta.read_text()) if ruta.exists() else {"format_version": "1.20.20", "sound_definitions": {}} if abre else {}
     q = d[abre] if abre else d
     for k in [k for k in q if k.removeprefix("calvoscraft:").startswith("suerte.")]:

@@ -333,7 +333,6 @@ public final class MapaPropio {
 		this.ir(l, nombre, x, y, z);
 		l.add(new Opcion("Guardar este sitio", VentanaPropia.BLANCO, () -> this.guardar(x, y, z)));
 		l.add(new Opcion("Compartir en el chat", VentanaPropia.BLANCO, this.preguntar("¿Compartir este sitio?", "Lo verán todos los jugadores", "Sí, compartir", VentanaPropia.ORO, () -> Puntos.compartir(nuevo(x, y, z)))));
-		this.tp(l, x, y, z);
 		return l;
 	}
 
@@ -348,13 +347,6 @@ public final class MapaPropio {
 		}
 	}
 
-	/** Solo para los administradores. */
-	private void tp(List<Opcion> l, int x, int y, int z) {
-		if (Puntos.puedeTp()) {
-			l.add(new Opcion("Teletransportarme", VentanaPropia.VERDE, () -> this.orden("tp @s " + x + " " + (y == Puntos.SIN_ALTURA ? "~" : y) + " " + z)));
-		}
-	}
-
 	private void menuLugar(Lugar q, float x, float y) {
 		if (q.figura().equals("cama")) {
 			this.menuCasa(q, x, y);
@@ -365,7 +357,6 @@ public final class MapaPropio {
 			l.add(new Opcion(q.figura().equals("tumba") ? "Ver la tumba" : "Viajar", VentanaPropia.ORO, () -> this.orden(q.orden())));
 		}
 		this.ir(l, q.nombre(), q.x(), q.y(), q.z());
-		this.tp(l, q.x(), q.y(), q.z());
 		this.abrirMenu(q.nombre(), (q.figura().equals("poste") ? "Poste de viaje · " : "") + Puntos.distancia(q.x(), q.z()), l, x, y);
 	}
 
@@ -389,9 +380,6 @@ public final class MapaPropio {
 		l.add(new Opcion("Renombrar", VentanaPropia.BLANCO, () -> this.nombrar(clave, n -> this.deCasa("renombrar " + clave + " " + n))));
 		l.add(new Opcion("Moverla a donde estoy", VentanaPropia.BLANCO, this.preguntar("¿Mover «" + q.nombre() + "»?", "Volverás aquí y no al lugar de antes", "Sí, mover", VentanaPropia.ORO, () -> this.deCasa("guardar " + clave + " force"))));
 		l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + q.nombre() + "»?", "Ya no podrás viajar a ella", "Sí, eliminar", VentanaPropia.CORAL, () -> this.deCasa("borrar " + clave))));
-		if (q.mundo() == this.mundo()) {
-			this.tp(l, q.x(), q.y(), q.z());
-		}
 		this.abrirMenu(q.nombre(), donde(q.mundo(), q.x(), q.z()), l, x, y);
 	}
 
@@ -430,7 +418,6 @@ public final class MapaPropio {
 			l.add(new Opcion(w.isDisabled() ? "Mostrar en el mapa" : "Ocultar del mapa", VentanaPropia.BLANCO, () -> Puntos.alternar(w)));
 			l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + w.getLocalizedName() + "»?", "No se puede deshacer", "Sí, eliminar", VentanaPropia.CORAL, () -> Puntos.borrar(w))));
 		}
-		this.tp(l, wx, wy, wz);
 		this.abrirMenu(w.getLocalizedName(), Puntos.escribir(wx, wy, wz) + " · " + Puntos.distancia(wx, wz), l, x, y);
 	}
 
@@ -440,7 +427,6 @@ public final class MapaPropio {
 		l.add(new Opcion("Pedir viajar a su lado", VentanaPropia.ORO, () -> this.orden("ir " + nombre)));
 		if (a.mundo() == this.mundo()) {
 			this.ir(l, nombre, a.x(), a.y(), a.z());
-			this.tp(l, a.x(), a.y(), a.z());
 		}
 		this.abrirMenu(nombre, "Tiene que aceptar tu petición", l, x, y);
 	}

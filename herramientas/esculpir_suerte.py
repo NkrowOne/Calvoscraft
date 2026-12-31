@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La Sala de la Suerte del Palacio de las Artes: la rueda, las tragaperras y el panel del bote (ver SalaSuerte.java y Suerte.java).
+"""La rueda y las tragaperras del Casino: la rueda, las tragaperras y el panel del bote (ver SalaSuerte.java y Suerte.java).
 
   python3 esculpir_suerte.py [carpeta para las fotos de prueba]
 

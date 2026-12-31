@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -40,7 +41,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
  * Cada dibujo sale del centro de su línea y vuelve a él, así que todas quedan alineadas midan lo que midan.
  * El dibujo sale de herramientas/generar_ventana_sin_mods.py.
  */
-final class VentanaDibujada {
+public final class VentanaDibujada {
 	private static final Lamina LAMINA = new Lamina("ventana.json", "ventana");
 	private static final double TITULO = 12, FINA = 8, GRUESA = 8.5, CIFRA = 10, BOTON = 9;
 	private static final int CENTRO = 8, MARGEN = 14, RENGLON = 9, LOSA = 64, ALTO_LOSA = 16;
@@ -329,7 +330,7 @@ final class VentanaDibujada {
 			return tabla(lineas, c, marcas.get("tabla"), x, cabe);
 		}
 		List<Component> cifras = c.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("cifra")).toList();
-		if (cabe >= CON_CIFRAS - 2 * MARGEN && cifras.size() == 3) {
+		if (cabe >= CON_CIFRAS - 2 * MARGEN && cifras.size() == 3 && !marcas.containsKey("cartel")) {
 			// Con sitio de sobra, en columnas: arriba qué es y debajo cuánto.
 			MutableComponent arriba = Component.empty(), abajo = Component.empty();
 			for (int i = 0; i < 3; i++) {
@@ -347,7 +348,22 @@ final class VentanaDibujada {
 			return true;
 		}
 		if (marcas.containsKey("cifras")) {
-			if (cifras.size() < 3 && Marca.leer(cifras.getFirst()).containsKey("monedas")) {
+			if (marcas.containsKey("cartel")) {
+				// El bote, con su nombre encima y las cifras grandes; debajo, las demás en su renglón.
+				String[] bote = cifras.getFirst().getString().strip().split(": ", 2);
+				String nombre = conocido(bote[0], GRUESA);
+				if (nombre == null) {
+					return false;
+				}
+				int cuanto = Integer.parseInt(marcas.get("cuanto"));
+				lineas.add(LAMINA.escribir("ventana_gruesa", GRUESA, x + (cabe - LAMINA.ancho(nombre, GRUESA)) / 2, nombre, ORO));
+				lineas.add(Component.empty());
+				lineas.add(Monedero.en(x + (cabe + Monedero.ancho(cuanto)) / 2, CENTRO, cuanto));
+				cifras = c.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("cifras")).flatMap(q -> q.getSiblings().stream()).filter(q -> Marca.leer(q).containsKey("cifra")).toList();
+				if (!cifras.isEmpty()) {
+					lineas.add(Component.empty());
+				}
+			} else if (cifras.size() < 3 && Marca.leer(cifras.getFirst()).containsKey("monedas")) {
 				// Las monedas, en grande y en el centro: ocupan dos renglones.
 				int tengo = Integer.parseInt(cifras.getFirst().getString().replaceAll("\\D", ""));
 				lineas.add(Component.empty());
@@ -426,6 +442,26 @@ final class VentanaDibujada {
 		return n + " " + (n.equals("1") ? que.substring(0, que.length() - 1) : que);
 	}
 
+	/** Lo que necesita cada columna de una tabla para no cortar nada. */
+	private static double[] pide(Component c, String[] cs) {
+		double[] pide = Arrays.stream(cs).map(q -> conocido(q.split(":")[0], FINA)).mapToDouble(t -> t == null ? 0 : LAMINA.ancho(t, FINA) + 5).toArray();
+		for (Component fila : c.getSiblings()) {
+			List<Component> celdas = fila.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("celda")).toList();
+			for (int i = 0; i < Math.min(celdas.size(), cs.length); i++) {
+				boolean persona = Marca.leer(celdas.get(i)).containsKey("cara");
+				double mide = (persona ? CARA + 4 : 0) + 5;
+				List<Tramo> tramos = tramos(celdas.get(i));
+				for (Tramo t : tramos == null ? List.<Tramo>of() : tramos) {
+					double alto = persona || t.gruesa ? GRUESA : FINA;
+					String s = conocido(t.texto.replace('\n', ' '), alto);
+					mide += s == null ? 0 : LAMINA.ancho(s, alto);
+				}
+				pide[i] = Math.max(pide[i], mide);
+			}
+		}
+		return pide;
+	}
+
 	private static boolean tabla(List<MutableComponent> lineas, Component c, String columnas, int x, int cabe) {
 		String[] cs = columnas.split(",");
 		int[] sitio = new int[cs.length + 1];
@@ -435,10 +471,20 @@ final class VentanaDibujada {
 		}
 		// Las medidas son las de la ventana del modpack, con la letra de 14 en lugar de la de 8. La última columna conserva al menos un tercio.
 		double escala = Math.min(8 / 14.0, cabe * 2 / 3.0 / Math.max(1, fijo));
+		for (int i = 0; i < cs.length; i++) {
+			sitio[i + 1] = i == cs.length - 1 ? cabe : sitio[i] + (int) (Integer.parseInt(cs[i].split(":")[1]) * escala);
+		}
+		// Si así se cortaría algún texto y hay sitio para todos, cada columna mide lo que lleva.
+		double[] pide = pide(c, cs);
+		double suma = Arrays.stream(pide).sum();
+		if (suma <= cabe && IntStream.range(0, cs.length).anyMatch(i -> pide[i] > sitio[i + 1] - sitio[i])) {
+			for (int i = 0; i < cs.length - 1; i++) {
+				sitio[i + 1] = sitio[i] + (int) (pide[i] + (cabe - suma) / cs.length);
+			}
+		}
 		MutableComponent titulos = Component.empty();
 		for (int i = 0; i < cs.length; i++) {
 			String[] q = cs[i].split(":");
-			sitio[i + 1] = i == cs.length - 1 ? cabe : sitio[i] + (int) (Integer.parseInt(q[1]) * escala);
 			String t = conocido(q[0], FINA);
 			if (t == null) {
 				return false;
@@ -547,7 +593,8 @@ final class VentanaDibujada {
 		return true;
 	}
 
-	private static MutableComponent espacio(int n) {
+	/** Un hueco de esos puntos, o hacia atrás si es negativo. Solo para quien tiene los gráficos. */
+	public static MutableComponent espacio(int n) {
 		return Component.literal(Lamina.mover(n)).withStyle(s -> s.withFont(Lamina.letra("ventana")));
 	}
 

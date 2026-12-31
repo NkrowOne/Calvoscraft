@@ -40,7 +40,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "megaloot", "veta", "caida", "cifras", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "megaloot", "veta", "caida", "cifras", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -82,7 +82,7 @@ public final class ExtensionGeyser implements Extension {
 			this.entera(e, f.tipo(), "gesto", 7);
 		}
 		for (String talla : FigurasBedrock.TALLAS) {
-			this.entera(e, "obra" + talla, "cual", 255); // Como en los muebles, por encima del tope saldrían con la misma figura.
+			this.entera(e, "obra" + talla, "cual", 1023); // Como en los muebles, por encima del tope saldrían con la misma figura.
 			this.entera(e, "obra" + talla, "abierto", 1);
 			this.giro(e, "obra" + talla);
 		}
@@ -100,7 +100,7 @@ public final class ExtensionGeyser implements Extension {
 		this.decimal(e, "ruleta", "sale", 64);
 		this.decimal(e, "ruleta", "para", 64);
 		this.giro(e, "ruleta");
-		// La Sala de la Suerte (ver SalaSuerte).
+		// El Casino (ver SalaSuerte).
 		for (String carrete : new String[] {"a", "b", "c"}) {
 			this.entera(e, "tragaperras", carrete, 11);
 		}
