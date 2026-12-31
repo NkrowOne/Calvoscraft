@@ -20,7 +20,7 @@ repositories {
     maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 }
 
-configurations { geyser; floodgate; animaciones; mapas }
+configurations { geyser; floodgate; animaciones; mapas; luces }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -45,6 +45,13 @@ dependencies {
     compileOnly "maven.modrinth:universal-graves:${project.graves_version}"
     compileOnly "maven.modrinth:jade:${project.jade_version}"
     compileOnly "maven.modrinth:iris:${project.iris_version}"
+    // Las opciones del menú «Gráficos» (GraficosDeLosMods).
+    compileOnly "maven.modrinth:sodium:${project.sodium_version}"
+    compileOnly "maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}"
+    luces("maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}") { transitive = false }
+    compileOnly files({ configurations.luces.files.collectMany { zipTree(it).matching { include 'META-INF/jars/*.jar' }.files } })
+    // Las mazmorras y sus plantas (PlantasMazmorra).
+    compileOnly "maven.modrinth:roguelikedungeons:${project.roguelike_version}"
     compileOnly "maven.modrinth:filament:${project.filament_version}"
     compileOnly "maven.modrinth:fallingtree:${project.fallingtree_version}"
     compileOnly "maven.modrinth:polydex:${project.polydex_version}"

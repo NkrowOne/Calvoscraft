@@ -1,6 +1,23 @@
 {
  "actualizaciones": [
   {
+   "id": "amigos-con-solicitud",
+   "version": "2.1",
+   "resumen": "menú de gráficos nuevo",
+   "apartados": [
+    {
+     "icono": "spyglass",
+     "titulo": "Menú de gráficos",
+     "solo": "java",
+     "cambios": [
+      "El menú de gráficos tiene ahora el aspecto de los demás. Pulsa &eEsc&f y entra en Opciones, «Gráficos».",
+      "Elige entre Rendimiento, Equilibrado y Alta calidad sin salir del juego.",
+      "Los shaders y las luces tienen su propia pestaña, y los ajustes de BSL están en español."
+     ]
+    }
+   ]
+  },
+  {
    "id": "aspectos-armas",
    "version": "2.0",
    "resumen": "nuevo casino, Sala de Fiestas renovada, juguetes y armas especiales",

@@ -8,6 +8,8 @@ narrator:0
 autoJump:false
 renderDistance:12
 simulationDistance:8
+graphicsPreset:"custom"
+cloudRange:64
 maxFps:120
 guiScale:0
 key_key.push_to_talk:key.keyboard.x

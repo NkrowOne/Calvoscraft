@@ -380,12 +380,12 @@
 
 {"id": "shaders", "tema": "activar o quitar los shaders",
  "preguntas": ["cómo pongo shaders", "quitar los shaders", "cambiar de shader", "activar shaders", "instalar shaders", "tecla de los shaders", "configurar los shaders", "poner sombras"],
- "respuesta": "En los Ajustes del launcher elige «Alta calidad», o instala el shader que prefieras en Extras. Dentro del juego, la tecla K los activa o los desactiva.",
+ "respuesta": "En los Ajustes del launcher elige «Alta calidad», o instala el shader que prefieras en Extras. En el juego, la tecla K los activa o los desactiva, y se eligen en Opciones, Gráficos, Shaders.",
  "bedrock": "Los shaders son del launcher de Java, así que no están disponibles en Bedrock. Puedes mejorar la imagen en Ajustes, Vídeo."},
 
 {"id": "graficos", "tema": "cambiar la calidad gráfica",
  "preguntas": ["cambiar los gráficos", "ajustes de vídeo", "mejorar la calidad gráfica", "dónde se cambian los gráficos", "opciones gráficas", "que se vea mejor"],
- "respuesta": "Pulsa Esc y entra en Opciones, Gráficos. Si juegas con el launcher, en sus Ajustes puedes elegir entre Rendimiento, Equilibrado y Alta calidad con el juego cerrado.",
+ "respuesta": "Pulsa Esc y entra en Opciones, Gráficos. Con CalvosCraft Launcher, elige arriba entre Rendimiento, Equilibrado y Alta calidad, o cambia cada opción por separado.",
  "bedrock": "Abre Ajustes y entra en Vídeo: ahí se cambian el brillo, la distancia de renderizado y el resto de la imagen."},
 
 {"id": "texturas", "tema": "poner un paquete de texturas",
@@ -395,7 +395,7 @@
 
 {"id": "lag", "tema": "arreglar los tirones",
  "preguntas": ["tengo lag", "va lento", "me va a tirones", "cómo subo los fps", "el juego va mal", "tengo mucho ping", "mejorar el rendimiento", "se me congela"],
- "respuesta": "Pulsa Esc, entra en Opciones, Gráficos y baja el Renderizado. Si tienes shaders, quítalos con la K. Con el launcher, elige además la calidad «Rendimiento» en sus Ajustes.",
+ "respuesta": "Pulsa Esc, entra en Opciones, Gráficos y baja el Renderizado. Si tienes shaders, quítalos con la K. Con CalvosCraft Launcher, pulsa además «Rendimiento» en ese mismo menú.",
  "bedrock": "Abre Ajustes, entra en Vídeo y baja la «Distancia de renderizado». Cierra también las demás aplicaciones."},
 
 {"id": "distancia", "tema": "ver más lejos",
