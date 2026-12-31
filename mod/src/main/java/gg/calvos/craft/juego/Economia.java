@@ -178,15 +178,10 @@ public final class Economia {
 			Parcelas.anotar("Regalo diario", r.monedas);
 			c.fichas += r.fichas;
 		});
-		boolean suelo = false;
-		for (ItemStack i : r.objetos) {
-			int antes = j.getInventory().countItem(i.getItem());
-			Baul.entregar(j, i.copy());
-			suelo |= !Obra.activa(j) && j.getInventory().countItem(i.getItem()) < antes + i.getCount();
-		}
+		r.objetos.forEach(i -> Baul.entregar(j, i.copy()));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		Mercado.asentar(j);
 		String titulo = dia % MES == 0 ? "Un mes seguido · ¤" + DEL_MES * veces + " extra" : dia % SEMANA == 0 ? "Semana completa · ¤" + DE_SEMANA * veces + " extra" : doble ? "Regalo doble" : sorpresa ? "Premio sorpresa: una tirada gratis" : "Has recibido";
-		return new Recibo("Regalo de hoy", doble ? "Hoy, tu regalo es doble." : "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : suelo ? "Los objetos que no cabían están en el suelo, junto a ti. " : "");
+		return new Recibo("Regalo de hoy", doble ? "Hoy, tu regalo es doble." : "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : "");
 	}
 }
