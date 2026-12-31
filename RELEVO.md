@@ -353,6 +353,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 
 ## Cómo probar
 
+- **Coherencia, después de cada unión y antes de cerrar una actualización:** `python3 herramientas/comprobar_coherencia.py --todo` (unos segundos, sin abrir el juego). Compara textos, nombres únicos, cifras acordadas, comandos, menús, imágenes, letras, sonidos y límites, y pasa las demás comprobaciones rápidas. `--ramas A B` avisa de los archivos que chocarán. Las normas están en sus tablas: si una cambia, se cambia ahí en el mismo commit.
 - Compilar el mod: `cd mod && ./gradlew build` con Java 25.
 - Probar la web: `cd web && npm test`.
 - Jugar de verdad de forma automática: `herramientas/pruebas/LEEME.md` (servidor, cliente que obedece órdenes y capturas; probar tanto a `1600×900` como en ventana pequeña `854×480`).
