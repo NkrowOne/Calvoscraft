@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Caza {
 	/** Por participar, una vez cada noche, y por cada criatura que se ayuda a vencer. */
-	private static final int PARTICIPAR = 200, MONEDAS = 200;
+	static final int PARTICIPAR = 200, MONEDAS = 200;
 	/** El daño que hay que haberle hecho a una que escapa para que cuente como participar. */
 	private static final float PELEA = 40;
 	private static final String MOTIVO = "Noche de caza";
