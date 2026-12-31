@@ -381,8 +381,13 @@ public final class SalaSuerte {
 			return this.antes + (this.giro - this.antes) * (1 - Math.pow(1 - u, FRENA_RUEDA));
 		}
 
-		/** Avanza un tic. @param gajos cuántos hay @return si un tope acaba de golpear la lengüeta */
-		public boolean tick(int gajos) {
+		/**
+		 * Avanza un tic.
+		 *
+		 * @param gajos cuántos hay
+		 * @return si un tope acaba de golpear la lengüeta, en qué parte del tic, de 0 a 1; si no, -1
+		 */
+		public double tick(int gajos) {
 			int n = this.t++;
 			if (n < GIRO + PASO && n % PASO == 0) {
 				mover(this.disco, this.disco(this.posicion(n + LLEGA)), LLEGA);
@@ -395,7 +400,12 @@ public final class SalaSuerte {
 			} else if (n % PASO == 1) {
 				mover(this.lengueta, this.lengueta(0), 3);
 			}
-			return golpe;
+			if (!golpe) {
+				return -1;
+			}
+			double vueltas = (this.giro - this.antes) * gajos / 360, van = pasa - 0.5 - this.antes * gajos / 360;
+			double u = 1 - Math.pow(Math.clamp(1 - van / vueltas, 0, 1), 1 / FRENA_RUEDA);
+			return Math.clamp(u * GIRO - (n - 1), 0, 1);
 		}
 
 		public Vec3 frente(double lado, double alto, double delante) {
