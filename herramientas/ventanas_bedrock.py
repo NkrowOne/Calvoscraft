@@ -462,6 +462,16 @@ def ventanas():
     return [{f"{n}@server_form.calvos_{n}": {}} for n in VENTANAS]
 
 
+def escribir(lisa):
+    """La de escribir (custom_form): el mismo marco que «listas». Sus casillas están una sola vez, y cambia lo de detrás. @param lisa la de siempre, para lo que mandan Geyser u otros mods"""
+    sin_cuerpo = {**{k: v for k, v in lisa.items() if k != "max_size"}, "size": ["100%", "100%"], "visible": False, "bindings": [vista(f"(({T} - 'campos:') = {T})")], "controls": [c for c in lisa["controls"] if "cuerpo" not in c]}
+    cuerpo = next(c["cuerpo"] for c in lisa["controls"] if "cuerpo" in c)
+    return {"type": "panel", "size": ["94%", "94%"], "max_size": [320, 250], "controls": [
+        DEL_TITULO, {"lisa": sin_cuerpo}, {"tema": marco("campos", ["100%", "100%"], ["100%", "100%"], [], frase=False, nombre=(1.0, "100% - 74px"))},
+        {"cuerpo": {**cuerpo, "size": ["100% - 16px", "100% - 46px"], **en("bottom_middle", 0, -6), "layer": 4}},
+    ]}
+
+
 def ninguna():
     """La lista de siempre: cuando el título no trae ninguna marca. Un «no» delante de varias condiciones no se aplica: se niega cada una."""
     return "(" + " and ".join(f"(({T} - '{n}:') = {T})" for n in VENTANAS) + ")"

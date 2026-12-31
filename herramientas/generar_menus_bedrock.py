@@ -71,6 +71,9 @@ def dibujos():
     dibujo("enviar_encima", 24, 24, fila((0x3A, 0x72, 0xBE), BARRA), 7)
     dibujo("enviar_pulsado", 24, 24, fila(AZUL2, BARRA, 1), 7)
     dibujo("barra", 4, 24, lambda d: caja(d, (0.5, 0, 3.5, 24), 1.5, blanco), [1, 3, 1, 3], (BARRA, BARRA2, 1, 3, 21))
+    # Las casillas de escribir del juego, que son grises: con estos nombres se cambian en todas sus pantallas.
+    dibujo("../edit_box_indent", 24, 24, fila(HONDO, (0x3A, 0x52, 0x80)), 7)
+    dibujo("../edit_box_indent_hover", 24, 24, fila(HONDO, BARRA), 7)
     dibujo("carril", 4, 12, lambda d: caja(d, (1, 0, 3, 12), 1, HONDO), [1, 3, 1, 3])
 
     # El cristal que flota en cada poste para viajar, del color de su barrio y con la mitad izquierda más clara, como en el menú de Java.
@@ -231,7 +234,7 @@ def aspecto():
         },
         "long_form": {"size": ["100%", "100%"], "$show_close_button": False, "$title_text_color": BLANCO, "controls": [
             ventanas.DEL_TITULO, {"lista": {**marco("server_form.long_form_panel"), "visible": False, "bindings": [ventanas.vista(ventanas.ninguna())]}}, *ventanas.ventanas()]},
-        "custom_form": {**marco("server_form.custom_form_panel"), "$show_close_button": False, "$title_text_color": BLANCO},
+        "custom_form": {**ventanas.escribir(marco("server_form.custom_form_panel")), "$show_close_button": False, "$title_text_color": BLANCO},
         **ventanas.piezas(),
         "long_form_panel": {"controls": [{"scrolling_panel@common.scrolling_panel": {"anchor_to": "top_left", "anchor_from": "top_left", "size": ["100%", "100%"], "$scrolling_content": "server_form.long_form_scrolling_content", **barra}}]},
         "custom_form_panel": barra,

@@ -553,14 +553,14 @@ public final class Formularios {
 		todos.removeIf(b -> sinColor(texto(j, b.button().label())).isBlank() || direccion(b).equals(CalvosEnlaces.MODPACK));
 		List<ActionButton> escriben = campos.isEmpty() ? List.of() : todos.stream().filter(Formularios::escribe).toList();
 		if (todos.size() == 1 && escriben.size() == 1) {
-			rellenar(j, titulo, s.toString(), campos, escriben.getFirst(), otraVez);
+			rellenar(j, titulo, titulo, s.toString(), campos, escriben.getFirst(), otraVez);
 			return;
 		}
 		List<Boton> l = new ArrayList<>();
 		for (ActionButton b : todos) {
 			l.add(new Boton(
 				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
-				escriben.contains(b) ? () -> rellenar(j, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
+				escriben.contains(b) ? () -> rellenar(j, titulo, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
 			));
 		}
 		lista(j, titulo, s + "\n", l, () -> true, otraVez);
@@ -578,7 +578,8 @@ public final class Formularios {
 		return k.find() && !t.contains(k.group(1).replaceAll("^.*, *|:\\d+", "")) ? "§7" + k.group(1).replaceAll(":\\d+", "").replaceAll(", *", " - ") + "\n" + t : t;
 	}
 
-	private static void rellenar(ServerPlayer j, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
+	/** @param de el título de la ventana de la que sale */
+	private static void rellenar(ServerPlayer j, Component de, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
 		Object este = new Object();
 		UUID id = j.getUUID();
 		ABIERTOS.put(id, este);
@@ -596,7 +597,7 @@ public final class Formularios {
 			hacer(q, b, valores);
 		});
 		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, nombres, null, alContestar));
-		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, campos.stream().map(c -> c.control() instanceof TextInput t ? t.initial() : "").toList(), t -> {
+		if (!emisor.casillas(id, Aspecto.campos(j, titulo(j, de), titulo(j, titulo)), texto, nombres, campos.stream().map(c -> c.control() instanceof TextInput t ? t.initial() : "").toList(), t -> {
 			if (t != null || !MUDOS.remove(id)) {
 				alContestar.accept(t);
 			}

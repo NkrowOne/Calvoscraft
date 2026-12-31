@@ -91,6 +91,12 @@ final class Aspecto {
 		Formularios.lista(j, new Aspecto(j, alLado ? "partes" : "listas", cual, dibujada(cual), nombre, "").titulo(saldo), saldo ? LINEA_DE_SALDO.matcher(texto).replaceAll("").strip() : texto, botones, vale, alCerrar);
 	}
 
+	/** El título de una ventana de escribir. @param de el de la ventana de la que sale: da el color y la figura */
+	static String campos(ServerPlayer j, String de, String titulo) {
+		String cual = Titulos.enBedrock(SALDO_DETRAS.matcher(de).replaceFirst("").strip());
+		return new Aspecto(j, "campos", cual, dibujada(cual), titulo, "").titulo(false);
+	}
+
 	private static String dibujada(String figura) {
 		return Misiones.vecinos().contains(figura) ? "calvoscraft/" + figura : "ui/calvos/figura-" + figura.replace('_', '-');
 	}
