@@ -1,0 +1,7 @@
+# sitio, con shaders o sin ellos, x y z giro caída
+plaza shaders 0.5 76.6 15 180 -8
+plaza_lejos shaders 40 88 -50 52 8
+sarten shaders 600 172 562 0 22
+gorros shaders 701.3 153.2 598 0 4
+plaza sin 0.5 76.6 15 180 -8
+sarten sin 600 172 562 0 22
