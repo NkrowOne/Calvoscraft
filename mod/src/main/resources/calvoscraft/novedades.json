@@ -286,7 +286,7 @@
       "El próximo juego se vota. El servidor propone tres y sortea uno entre todos los votos. Si votas, participas.",
       {"texto": "Con el modpack, el aviso de la votación es pequeño y no suena. Pulsa &eF6&f para ver las opciones; si no lo abres, se retira solo.", "solo": "java"},
       "Al terminar, si lo pide la mayoría, hay otra ronda.",
-      "Con más jugadores conectados, hay partidas más a menudo. Consulta cuándo es la próxima votación en &e/juegos&f."
+      "Consulta cuándo es la próxima votación en &e/juegos&f."
      ]
     },
     {
