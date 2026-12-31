@@ -384,6 +384,11 @@ public final class Musica {
 		return SUENAN.stream().anyMatch(x -> x.cancion.equals(cancion));
 	}
 
+	/** Si suena alguna a esa distancia o menos. */
+	public static boolean suenaCerca(ServerLevel nivel, Vec3 sitio, double lejos) {
+		return SUENAN.stream().anyMatch(x -> x.mundo == nivel.dimension() && x.sitio.closerThan(sitio, Math.min(lejos, x.alcance)));
+	}
+
 	/** El mundo y las coordenadas, o null si no suena. */
 	static String dondeSuena(UUID cancion) {
 		return SUENAN.stream().filter(x -> x.cancion.equals(cancion)).findFirst()

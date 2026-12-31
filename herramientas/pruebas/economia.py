@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Modelo de la economía: lo que gana cada tipo de jugador, en qué se reparte y cuánto tarda en cada compra.
+
+    python3 herramientas/pruebas/economia.py            # todas las tablas
+    python3 herramientas/pruebas/economia.py --comprobar # solo las reglas; termina con error si alguna no se cumple
+
+Los importes se leen del código: si alguno cambia de sitio, el programa se detiene y lo dice. Los minutos son estimados.
+Lo que aún no está en esta rama va en EN_CAMINO; en cuanto llegue al código, se borra de ahí.
+"""
+import datetime, pathlib, re, statistics, sys
+
+RAIZ = pathlib.Path(__file__).resolve().parents[2]
+JUEGO = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
+textos = {}
+
+
+def fuente(archivo):
+    if archivo not in textos:
+        textos[archivo] = (JUEGO / archivo).read_text(encoding="utf-8")
+    return textos[archivo]
+
+
+def numero(archivo, constante):
+    m = re.search(r"\b" + constante + r" = ([\d_]+)", fuente(archivo))
+    if not m:
+        sys.exit(f"No encuentro {constante} en {archivo}: actualiza economia.py.")
+    return int(m[1].replace("_", ""))
+
+
+def numeros(archivo, constante):
+    m = re.search(r"\b" + constante + r" = \{([\d_, ]+)\}", fuente(archivo))
+    if not m:
+        sys.exit(f"No encuentro {constante} en {archivo}: actualiza economia.py.")
+    return [int(n.replace("_", "")) for n in m[1].split(",")]
+
+
+def todos(archivo, patron, minimo=1):
+    r = re.findall(patron, fuente(archivo))
+    if len(r) < minimo:
+        sys.exit(f"No encuentro «{patron}» en {archivo}: actualiza economia.py.")
+    return r
+
+
+# ---- Ingresos -------------------------------------------------------------------------------------------------------
+
+IVY, RECADO, CAPITULO_AL_DIA = numero("Encargos.java", "PAGA"), numero("Recados.java", "PAGA"), 4
+SEMANAL, SEMANAL_EXTRA, SEMANAL_BASTAN = numero("Semana.java", "PAGA"), numero("Semana.java", "EXTRA"), numero("Semana.java", "BASTAN")
+TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java", "TOPE")
+
+# Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
+EN_CAMINO = {
+    # Edgar, 31-12-2026: pocos juguetes e instrumentos baratos y los demás, caros.
+    "baratos": [100, 200, 300, 100, 200, 300],  # tres juguetes y tres instrumentos, fuera de la cápsula (juguetes)
+    "caros": [8000, 8000, 8000, 12_000, 12_000, 20_000],  # para presumir (juguetes)
+}
+TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
+JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
+# Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
+EVENTOS_AHORA = {"3 h": 300, "7 h, construyendo": 400, "7 h": 1000, "21 h": 2400}
+
+# Horas y días a la semana; minutos de cada día en juegos, en eventos, explorando y a su aire (construir o charlar, que no da monedas);
+# días que hace el encargo de Ivy y los recados, y misiones de la semana que completa.
+JUGADORES = {
+    "3 h": dict(horas=3, dias=3, juegos=5, eventos=10, explora=10, aire=0, ivy=3, recados=3, semanales=2),
+    "7 h, construyendo": dict(horas=7, dias=7, juegos=2, eventos=4, explora=4, aire=35, ivy=4, recados=0, semanales=2),
+    "7 h": dict(horas=7, dias=7, juegos=10, eventos=8, explora=10, aire=0, ivy=7, recados=7, semanales=5),
+    "21 h": dict(horas=21, dias=7, juegos=30, eventos=21, explora=60, aire=0, ivy=7, recados=7, semanales=5),
+}
+MINUTOS_SEMANALES = {2: 45, 5: 75}
+MINUTOS_IVY, MINUTOS_RECADOS = 12, 10
+
+# Minutos que cuesta reunir cada pedido de Candela con una base, un huerto y herramientas de hierro encantadas.
+MINUTOS = dict(HAY_BLOCK=5, LEATHER=4, COAL=6, WOOL=3, CLAY_BALL=4, BONE=6, OAK_LOG=3, INK_SAC=5, FLINT=6, HONEY_BOTTLE=5, FEATHER=4,
+    CAKE=6, PUMPKIN_PIE=8, BEETROOT_SOUP=5, COOKIE=5, BREAD=6, RABBIT_STEW=12, BAKED_POTATO=5,
+    PHANTOM_MEMBRANE=15, BLAZE_ROD=15, RABBIT_FOOT=15, BREEZE_ROD=15, GHAST_TEAR=20, WITHER_SKELETON_SKULL=40, SPIDER_EYE=12, NETHER_STAR=120,
+    PUFFERFISH=10, DIAMOND=10, SALMON=12, ANCIENT_DEBRIS=20, TROPICAL_FISH=15, OBSIDIAN=6, GLOW_INK_SAC=10,
+    TRIAL_KEY=15, SPONGE=25, NAUTILUS_SHELL=25, CHORUS_FRUIT=12, ECHO_SHARD=30, COBWEB=8, HEART_OF_THE_SEA=25, SHULKER_SHELL=20,
+    OMINOUS_TRIAL_KEY=25, DRAGON_BREATH=10, ENCHANTED_GOLDEN_APPLE=60)
+
+
+def pedidos(nombre):
+    bloque = re.search(r"List<Pedido> " + nombre + r" = List\.of\((.*?)\n\t\);", fuente("Mercado.java"), re.S)
+    if not bloque:
+        sys.exit(f"No encuentro la lista {nombre} en Mercado.java: actualiza economia.py.")
+    return [(MINUTOS.get(a, 5), int(p)) for a, p in re.findall(r"new Pedido\(Items\.(\w+)(?:\.pick\(DyeColor\.WHITE\))?, \d+, (\d+)\)", bloque[1])]
+
+
+LISTAS = {n: pedidos(n) for n in ("CULTIVOS", "SENCILLOS", "COCINA", "COMBATE", "PESCA_Y_MINA", "EXPLORACION")}
+
+
+def pedidos_del_dia(d):
+    toca = lambda n, k: [LISTAS[n][(d * k + i) % len(LISTAS[n])] for i in range(k)]
+    return toca("SENCILLOS", 2)[:d % 3] + toca("CULTIVOS", 2) + toca("COCINA", 2) + toca("COMBATE", 3) + toca("PESCA_Y_MINA", 3) + toca("EXPLORACION", 4)
+
+
+HOY = (datetime.date(2026, 12, 31) - datetime.date(1970, 1, 1)).days
+ANO = [pedidos_del_dia(HOY + i) for i in range(365)]
+
+
+def ventas(minutos):
+    """Media de un año vendiendo a Candela durante esos minutos al día, empezando por lo que mejor paga."""
+    def dia(lista):
+        quedan, suma = minutos, 0
+        for m, p in sorted(lista, key=lambda x: -x[1] / x[0]):
+            if m <= quedan and suma + p <= TOPE_VENTAS:
+                quedan, suma = quedan - m, suma + p
+        return suma
+    return statistics.mean(map(dia, ANO)) if minutos > 0 else 0
+
+
+def ingresos(nombre, despues):
+    p = JUGADORES[nombre]
+    dias = p["dias"]
+    semana = MINUTOS_IVY * p["ivy"] + MINUTOS_RECADOS * p["recados"] + MINUTOS_SEMANALES[p["semanales"]]
+    libres = p["horas"] * 60 / dias - 1 - p["juegos"] - p["eventos"] - p["aire"] - semana / dias
+    r = {
+        # Entrar a diario lleva la racha a 110, con 200 el séptimo día y 500 cada treinta; quien no entra a diario vuelve a empezar.
+        "Regalo diario": 7 * 110 + 200 + 7 * 500 / 30 if dias == 7 else sum(50 + 10 * i for i in range(dias)),
+        "Encargo de Ivy": IVY * p["ivy"],
+        "Recados": 2 * RECADO * p["recados"],
+        "Misiones de la semana": SEMANAL * p["semanales"] + (SEMANAL_EXTRA if p["semanales"] >= SEMANAL_BASTAN else 0),
+        "Juegos y esbirros": dias * min(TOPE_JUEGOS, p["juegos"] * JUEGOS_MINUTO),
+        "Eventos": EVENTOS_AHORA[nombre],
+    }
+    r["Mundo libre"] = dias * min(TOPE_MUNDO, p["explora"] * MUNDO_MINUTO)
+    libres -= p["explora"]
+    r["Ventas a Candela"] = dias * ventas(libres)
+    return r
+
+
+# ---- Precios --------------------------------------------------------------------------------------------------------
+
+def feria():
+    """Precio de los juguetes, los instrumentos y los adornos de espalda, de menos a más raros; y el de las armas."""
+    m = re.search(r"case CALVA -> a != null \? (\d+) : (\d+);\s*case MELENA -> a != null \? (\d+) : (\d+);\s*default -> a != null \? (\d+) : (\d+);", fuente("Bazar.java"))
+    if not m:
+        sys.exit("No encuentro los precios en Bazar.java: actualiza economia.py.")
+    v = [int(x) for x in m.groups()]
+    return [v[5], v[3], v[1]], [v[4], v[2], v[0]]
+
+
+FERIA, ARMAS = feria()
+AMBIENTES = [int(p) for p in todos("Ambientes.java", r'new Ambiente\("\w+", "[^"]+", "[^"]+", "\w+", (\d+),', 5)]
+CAPRICHOS = [int(p) for p in todos("Caprichos.java", r'new Capricho\("\w+", "[^"]+", (\d+),', 12)]
+PORTICOS, TITULOS = CAPRICHOS[:6], CAPRICHOS[6:]
+BAUL, MOCHILA = numeros("Baul.java", "PRECIOS")[1:], numeros("Mochila.java", "PRECIOS")
+ASPECTOS = [numero("Aspectos.java", "NORMAL") if p == "NORMAL" else int(p) for p in todos("Aspectos.java", r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, (\w+),', 10)]
+plano = (JUEGO.parent / "ciudad/Plano.java").read_text(encoding="utf-8")
+MEDIANA, GRANDE = (int(re.search(t + r'\("\w+", (\d+)\)', plano)[1]) for t in ("MEDIANA", "GRANDE"))
+RAREZAS = [int(p) for p in re.findall(r'0x[0-9A-F]{6}, (\d+), \d+\)', fuente("Premios.java"))[:4]]
+CAPSULA = int(re.search(r'FERIA\("[^"]+", "[^"]+", "[^"]+", (\d+)\)', fuente("Premios.java"))[1])
+SEGURO = 40
+
+# Cómo se reparte lo que gana un jugador. Sirve para fijar precios, no obliga a nadie: el juego no aparta nada.
+CESTA = {
+    "Básicos": (20, "comida, suministros, reparaciones y viajes a la tumba"),
+    "Ocio": (25, "Calvomática, casino, juguetes, instrumentos y títulos"),
+    "Vivienda": (25, "parcelas, pórticos, ambientes, muebles, baúl y defensas"),
+    "Lujo": (20, "armas especiales, aspectos, vitrina y mochilas"),
+    "Ciudad": (10, "obras de la ciudad y ahorro"),
+}
+
+# (nombre, parte de la cesta, precio, {jugador: semanas como máximo})
+METAS = [
+    ("Juguete o instrumento barato", "Ocio", max(EN_CAMINO["baratos"]), {"3 h": 1, "7 h, construyendo": 1, "7 h": 1}),
+    ("Juguete o instrumento sencillo", "Ocio", FERIA[0], {"3 h": 3, "7 h, construyendo": 2, "7 h": 1}),
+    ("Juguete o instrumento medio", "Ocio", FERIA[1], {"3 h": 6, "7 h": 2}),
+    ("Juguete o instrumento grande", "Ocio", FERIA[2], {"7 h": 5, "21 h": 3}),
+    ("Juguete caro", "Ocio", EN_CAMINO["caros"][0], {"7 h": 6, "21 h": 3}),
+    ("El juguete más caro", "Ocio", EN_CAMINO["caros"][-1], {"21 h": 8}),
+    ("Título", "Ocio", TITULOS[0], {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
+    ("Pórtico más barato", "Vivienda", min(PORTICOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
+    ("Ambiente más barato", "Vivienda", min(AMBIENTES), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
+    ("Ambiente más caro", "Vivienda", max(AMBIENTES), {"3 h": 4, "7 h": 2}),
+    ("Pórtico dorado", "Vivienda", max(PORTICOS), {"3 h": 6, "7 h": 2}),
+    ("Parcela mediana", "Vivienda", MEDIANA, {"3 h": 7, "7 h, construyendo": 7, "7 h": 3}),
+    ("Parcela grande", "Vivienda", GRANDE, {"7 h": 12, "21 h": 6}),
+    ("Aspecto sencillo", "Lujo", min(ASPECTOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
+    ("Aspecto más caro", "Lujo", max(ASPECTOS), {"3 h": 4, "7 h": 2}),
+    ("Arma especial sencilla", "Lujo", ARMAS[0], {"3 h": 5, "7 h": 2}),
+    ("Arma especial media", "Lujo", ARMAS[1], {"7 h": 4, "21 h": 2}),
+    ("Arma especial grande", "Lujo", ARMAS[2], {"7 h": 8, "21 h": 4}),
+]
+
+
+def permanentes():
+    """Lo que suma comprar una vez cada objeto que no se gasta."""
+    objetos = [r for r, como in re.findall(r'new Objeto\("\w+", "[^"]+", Rareza\.(\w+),.*, (null|"[^"]*")\)', fuente("Feria.java")) if como == "null"]
+    armas = [r for r, como in re.findall(r'new Arma\("\w+", "[^"]+", Rareza\.(\w+), Tipo\.\w+, "[^"]*", (null|")', fuente("Armas.java")) if como == "null"]
+    tramo = {"MECHON": 0, "MELENA": 1, "CALVA": 2}
+    return {
+        "Armas especiales": sum(ARMAS[tramo[r]] for r in armas), "Juguetes, instrumentos y espalda": sum(FERIA[tramo[r]] for r in objetos), "Gama barata y gama cara": sum(EN_CAMINO["baratos"] + EN_CAMINO["caros"]),
+        "Aspectos": sum(ASPECTOS), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
+        "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Títulos": sum(TITULOS),
+    }
+
+
+def al_azar():
+    """Lo que cuesta de media sacar en la cápsula de feria uno cualquiera de cada nivel, contando el ultrarraro seguro."""
+    raro, epico, ultra = (n / 100 for n in RAREZAS[1:])
+    return [CAPSULA / raro, CAPSULA / epico, CAPSULA * (1 - (1 - ultra) ** SEGURO) / ultra]
+
+
+def cifra(n):
+    """Con más de cuatro cifras, separadas: 3000 y 15 000."""
+    return f"{n:,.0f}".replace(",", " ") if n >= 9999.5 else f"{n:.0f}"
+
+
+def tabla(cabecera, filas):
+    filas = [[cifra(c) if isinstance(c, (int, float)) else c for c in f] for f in filas]
+    print("| " + " | ".join(cabecera) + " |\n|" + " --- |" * len(cabecera))
+    for f in filas:
+        print("| " + " | ".join(f) + " |")
+    print()
+
+
+def reglas(total):
+    """Las metas que no se alcanzan a tiempo con lo que gana cada jugador después de la próxima actualización."""
+    malas = []
+    for nombre, parte, precio, plazos in METAS:
+        for quien, maximo in plazos.items():
+            semanas = precio / (total[quien] * CESTA[parte][0] / 100)
+            if semanas > maximo:
+                malas.append(f"{nombre} (¤{precio}): quien juega {quien} tarda {semanas:.1f} semanas; máximo, {maximo}.")
+    for nombre, precio, azar in zip(("sencillo", "medio", "grande"), FERIA, al_azar()):
+        if precio <= azar:
+            malas.append(f"Objeto {nombre} de feria (¤{precio}): sale más barato que la cápsula ({azar:.0f} de media).")
+    return malas
+
+
+def principal():
+    antes, despues = ({q: ingresos(q, d) for q in JUGADORES} for d in (False, True))
+    total = {q: sum(despues[q].values()) for q in JUGADORES}
+    if "--comprobar" not in sys.argv:
+        print("## Lo que gana cada jugador a la semana, ahora y después\n")
+        filas = [[k] + [f"{cifra(antes[q].get(k, 0))} → {cifra(despues[q][k])}" for q in JUGADORES] for k in despues["7 h"]]
+        filas.append(["**Total**"] + [f"**{cifra(sum(antes[q].values()))} → {cifra(total[q])}**" for q in JUGADORES])
+        filas.append(["Por hora"] + [f"{sum(antes[q].values()) / p['horas']:.0f} → {total[q] / p['horas']:.0f}" for q, p in JUGADORES.items()])
+        tabla(["Fuente", *JUGADORES], filas)
+        print("## La cesta, en monedas a la semana\n")
+        tabla(["Parte", "%", *JUGADORES], [[f"{k}: {que}", f"{n} %"] + [total[q] * n / 100 for q in JUGADORES] for k, (n, que) in CESTA.items()])
+        print("## Semanas de su parte de la cesta y horas de juego que cuesta cada compra\n")
+        hora = statistics.mean(total[q] / p["horas"] for q, p in JUGADORES.items())
+        tabla(["Compra", "Precio", "Horas", *JUGADORES], [[n, p, f"{p / hora:.1f}"] + [f"{p / (total[q] * CESTA[parte][0] / 100):.1f}" for q in JUGADORES] for n, parte, p, _ in METAS])
+        print("## Lo que da cada minuto\n")
+        medio = statistics.mean(p / m for lista in ANO for m, p in lista)
+        tabla(["Actividad", "Por minuto", "Como máximo"], [
+            ["Encargo de Ivy", f"{IVY / MINUTOS_IVY:.1f}", f"{IVY} al día"],
+            ["Recados", f"{2 * RECADO / MINUTOS_RECADOS:.1f}", f"{2 * RECADO} al día"],
+            ["Misiones de la semana", f"{(5 * SEMANAL + SEMANAL_EXTRA) / MINUTOS_SEMANALES[5]:.1f}", f"{5 * SEMANAL + SEMANAL_EXTRA} a la semana"],
+            ["Juegos y esbirros", f"{JUEGOS_MINUTO:.1f}", f"{TOPE_JUEGOS} al día"],
+            ["Eventos", f"{EVENTOS_AHORA['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EVENTOS_AHORA['21 h']} a la semana"],
+            ["Mundo libre", f"{MUNDO_MINUTO}, más el botín", f"{TOPE_MUNDO} al día"],
+            ["Ventas a Candela", f"{medio:.1f}", f"{TOPE_VENTAS} al día"],
+        ])
+        print("## Lo permanente que hay a la venta\n")
+        suma = permanentes()
+        tabla(["Grupo", "Suma"], [[k, v] for k, v in suma.items()] + [["**Total**", sum(suma.values())]])
+        print("Semanas para comprarlo entero, sin contar básicos ni ciudad: " + ", ".join(f"{q}, {sum(suma.values()) / (total[q] * .7):.0f}" for q in JUGADORES) + ".\n")
+    malas = reglas(total)
+    print("\n".join(malas) if malas else "Las reglas de la cesta se cumplen.")
+    return bool(malas)
+
+
+if __name__ == "__main__":
+    sys.exit(principal())

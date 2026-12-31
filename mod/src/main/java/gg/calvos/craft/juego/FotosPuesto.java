@@ -3,7 +3,7 @@ package gg.calvos.craft.juego;
 import java.util.List;
 import net.minecraft.network.chat.MutableComponent;
 
-/** Las fotos que ocupan los huecos vacíos de las tiendas, fundidas por la izquierda. Las dibuja herramientas/generar_fotos_puestos.py. */
+/** Las fotos de las tiendas, fundidas por la izquierda: solo donde enseñan lo que se vende. Las dibuja herramientas/generar_fotos_puestos.py. */
 final class FotosPuesto {
 	private static final Lamina LAMINA = new Lamina("menu_fotopuesto.json", "fotopuesto");
 	/** Con menos huecos seguidos que estos no hay foto: estorbaría. */
@@ -17,15 +17,6 @@ final class FotosPuesto {
 	static void estante(MutableComponent t, String cual, int fila, int cosas) {
 		if (8 - cosas >= HUECOS) {
 			t.append(LAMINA.en(LAMINA.datos.getAsJsonObject("estantes").getAsJsonObject(cual).get(String.valueOf(fila)).getAsString(), 79, 92, 0xFFFFFF));
-		}
-	}
-
-	/** En la segunda fila del escaparate; los puestos sin foto no llevan nada. @param cosas las que hay entre las dos filas */
-	static void tira(MutableComponent t, String puesto, int cosas) {
-		if (18 - cosas >= 6 && LAMINA.datos.getAsJsonObject("tiras").has(puesto)) {
-			boolean entera = cosas <= 9;
-			int ancho = entera ? 166 : 112;
-			t.append(LAMINA.en(LAMINA.datos.getAsJsonObject("tiras").getAsJsonArray(puesto).get(entera ? 1 : 0).getAsString(), 171 - ancho, ancho, 0xFFFFFF));
 		}
 	}
 

@@ -37,11 +37,11 @@ public final class Ambientes {
 	}
 
 	static final List<Ambiente> TODOS = List.of(
-		new Ambiente("atardecer", "Atardecer", "Siempre es la última hora de la tarde.", "clock", 1200, 12_200, null, 0, false),
-		new Ambiente("noche", "Noche estrellada", "Siempre es de noche, con la luna en lo alto.", "spyglass", 1500, 18_000, null, 0, false),
-		new Ambiente("petalos", "Lluvia de pétalos", "Caen pétalos de cerezo.", "cherry_sapling", 1800, -1, ParticleTypes.CHERRY_LEAVES, 4, false),
-		new Ambiente("nieve", "Nevada", "Caen copos de nieve.", "snowball", 1800, -1, ParticleTypes.SNOWFLAKE, 10, false),
-		new Ambiente("luciernagas", "Noche de luciérnagas", "Siempre es de noche y hay luciérnagas entre las plantas.", "firefly_bush", 2500, 18_000, ParticleTypes.FIREFLY, 4, true)
+		new Ambiente("atardecer", "Atardecer", "Siempre es la última hora de la tarde.", "clock", 800, 12_200, null, 0, false),
+		new Ambiente("noche", "Noche estrellada", "Siempre es de noche, con la luna en lo alto.", "spyglass", 1000, 18_000, null, 0, false),
+		new Ambiente("petalos", "Lluvia de pétalos", "Caen pétalos de cerezo.", "cherry_sapling", 1200, -1, ParticleTypes.CHERRY_LEAVES, 4, false),
+		new Ambiente("nieve", "Nevada", "Caen copos de nieve.", "snowball", 1200, -1, ParticleTypes.SNOWFLAKE, 10, false),
+		new Ambiente("luciernagas", "Noche de luciérnagas", "Siempre es de noche y hay luciérnagas entre las plantas.", "firefly_bush", 1600, 18_000, ParticleTypes.FIREFLY, 4, true)
 	);
 
 	private record Prueba(Ambiente que, int hasta) {
