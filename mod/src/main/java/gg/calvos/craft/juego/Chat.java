@@ -139,7 +139,7 @@ public final class Chat {
 
 	/** Todo lo que llega al chat pasa por aquí: quien escribe un mensaje no tiene que hacer nada. */
 	public static Component ajustar(ServerPlayer j, Component original) {
-		Component mensaje = Fallos.vestir(original);
+		Component mensaje = Fallos.vestir(SitioCompartido.vestir(j, original));
 		if (Bedrock.es(j)) {
 			return Bedrock.chat(mensaje);
 		}

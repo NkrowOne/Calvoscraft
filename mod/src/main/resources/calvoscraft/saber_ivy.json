@@ -294,19 +294,29 @@
  "bedrock": "En Bedrock solo aparece un mapa pequeño dentro de la ciudad y no se puede quitar."},
 
 {"id": "mapa", "tema": "abrir el mapa",
- "preguntas": ["cómo abro el mapa", "hay mapa", "dónde está el mapa", "ver el mapa", "tecla del mapa", "cómo veo el mapa del mundo"],
- "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas. Amplíalo con la rueda del ratón. En la ciudad hay además planos con la marca «Estás aquí».",
+ "preguntas": ["cómo abro el mapa", "hay mapa", "dónde está el mapa", "ver el mapa", "tecla del mapa", "cómo veo el mapa del mundo", "cómo funciona el mapa", "cómo uso el mapa"],
+ "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas y, a la izquierda, tus viajes, tus amigos y tus sitios guardados. Amplíalo con la rueda del ratón.",
  "bedrock": "Dentro de la ciudad tienes un mapa pequeño en la esquina superior izquierda. Hay además planos con la marca «Estás aquí» y flechas en los cruces."},
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
  "preguntas": ["cómo pongo un waypoint", "marcar un lugar en el mapa", "crear una marca en el mapa", "cómo marco un sitio", "poner un marcador", "poner un punto en el mapa"],
- "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar y ponle nombre: verás en pantalla dónde está y a qué distancia. Si además quieres viajar hasta él, usa \"/casa guardar\".",
+ "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar y ponle nombre, o haz clic derecho en el mapa. Lo tendrás en «Mis sitios», en la tecla M. Para poder viajar a un lugar, usa \"/casa guardar\".",
  "bedrock": "En Bedrock no hay marcas en el mapa, pero puedes guardar el lugar con \"/casa guardar\" y volver con \"/casa\"."},
 
 {"id": "marcas_quitar", "tema": "quitar una marca del mapa",
  "preguntas": ["cómo borro un waypoint", "quitar las marcas del mapa", "ocultar los waypoints", "editar un waypoint", "eliminar un marcador", "ver mis waypoints"],
- "respuesta": "Pulsa U para ver todos los lugares que has marcado. Ahí puedes editarlos, ocultarlos o eliminarlos.",
+ "respuesta": "Pulsa M para abrir el mapa. En «Mis sitios», haz clic en «Opciones»: ahí puedes editar el sitio, ocultarlo, compartirlo o eliminarlo.",
  "bedrock": "Las marcas son del mapa de Java. En Bedrock, los lugares guardados se ven con \"/casa lista\" y se borran con \"/casa borrar\" y su nombre."},
+
+{"id": "coordenadas_ir", "tema": "ir a unas coordenadas",
+ "preguntas": ["cómo voy a unas coordenadas", "ir a unas coordenadas", "llegar a unas coordenadas", "tp a unas coordenadas", "teletransportarme a unas coordenadas", "me han pasado unas coordenadas", "buscar unas coordenadas en el mapa", "poner coordenadas en el mapa", "seguir unas coordenadas"],
+ "respuesta": "Con CalvosCraft Launcher, pulsa M, escribe las coordenadas en el buscador, por ejemplo 250 -80, y haz clic en «Guíame». Una flecha te indica el camino y la distancia.",
+ "bedrock": "Fuera de la ciudad, tus coordenadas aparecen en la esquina superior izquierda. Camina hasta que coincidan: la X cambia hacia el este o el oeste, y la Z, hacia el norte o el sur."},
+
+{"id": "mapa_viajar", "tema": "teletransportarte desde el mapa",
+ "preguntas": ["cómo me teletransporto en el mapa", "teletransportarse desde el mapa", "no puedo teletransportarme en el mapa", "viajar desde el mapa", "tp desde el mapa", "tp a un waypoint", "teletransportarme a un punto del mapa", "tp a una marca del mapa"],
+ "respuesta": "Pulsa M y haz clic en «Viajar» para ir a la ciudad, a tu parcela o a tus casas. A los demás sitios se va a pie, con la flecha de «Guíame». Para poder viajar a un lugar, guárdalo con \"/casa guardar\".",
+ "bedrock": "En Bedrock se viaja con comandos: \"/ciudad\", \"/parcela\" y \"/casa\". Guarda un lugar con \"/casa guardar\" para poder volver a él."},
 
 {"id": "coordenadas", "tema": "ver las coordenadas",
  "preguntas": ["cómo veo las coordenadas", "dónde salen las coordenadas", "ver mis coords", "en qué coordenadas estoy", "ver la posición", "f3"],
@@ -722,8 +732,8 @@
  "respuesta": "Si te toca un premio que ya tienes, recibes vales. Canjéalos por el gorro o el aura que te falte en «Mi colección» (\"/perfil\"), por armas e instrumentos en el Bazar y por complementos en la Sastrería."},
 
 {"id": "suerte", "tema": "la Sala de la Suerte",
- "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte"],
- "respuesta": "Está en el Palacio de las Artes, al sur de la ciudad. La primera tirada del día en la rueda es gratis; las demás cuestan 50 monedas. En las tragaperras juegas 10, 25 o 50, y tres coronas dan el bote. Escribe \"/suerte\" y sigue la flecha."},
+ "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos"],
+ "respuesta": "Está en el Palacio de las Artes. La rueda es gratis una vez al día; después cuesta 50 monedas. Las tragaperras cuestan 10, 25 o 50: la de la mina da materiales, y la del dragón, objetos. Escribe \"/suerte\"."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],

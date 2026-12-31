@@ -2,7 +2,7 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
-   "resumen": "tiendas nuevas, armas especiales, instrumentos, mochilas y paquetería",
+   "resumen": "tiendas nuevas, armas especiales, instrumentos, mochilas y mapa más sencillo",
    "apartados": [
     {
      "icono": "player_head",
@@ -62,6 +62,8 @@
     {"icono": "gold_ingot", "titulo": "Sala de la Suerte", "cambios": [
      "El Palacio de las Artes, al sur de la ciudad, estrena una rueda gigante y doce tragaperras. Se juega solo con monedas del juego.",
      "La primera tirada del día en la rueda es gratis. Puedes ganar hasta 250 monedas o una tirada de la Calvomática.",
+     "Hay siete estilos de tragaperras: clásica, animales, materiales, objetos, creeper, océano y Nether.",
+     "La de materiales da diamantes, esmeraldas, oro, redstone y carbón. La de objetos, élitros, caparazones de shulker, manzanas doradas, frascos con experiencia y perlas de ender.",
      "El bote de las tragaperras sube con cada jugada hasta que alguien saca tres coronas.",
      "Escribe &e/suerte&f y sigue la flecha para llegar."
     ]},
@@ -83,9 +85,13 @@
      "El Centinela y las torretas están ahora en tu inventario. Llévalos en la mano fuera de la ciudad y haz clic derecho en el suelo para colocarlos.",
      "Los conservas aunque mueras."
     ]},
-    {"icono": "filled_map", "titulo": "Amigos en el mapa", "cambios": [
+    {"icono": "filled_map", "titulo": "Mapa", "cambios": [
+     {"texto": "El mapa de la tecla &eM &fes más sencillo: a la izquierda tienes tus viajes, tus amigos y tus sitios guardados.", "solo": "java"},
+     {"texto": "Pulsa «Viajar» para ir a la ciudad, a tu parcela o a tus casas. Tu tumba también aparece en la lista.", "solo": "java"},
+     {"texto": "Escribe unas coordenadas en el buscador del mapa y pulsa «Guíame»: una flecha te lleva hasta allí.", "solo": "java"},
+     {"texto": "Haz clic derecho en el mapa para guardar un sitio o compartirlo en el chat. Conservas los que ya tenías.", "solo": "java"},
      {"texto": "Tus amigos aparecen en el minimapa y en el mapa grande con su cara. Tenéis que haberos añadido los dos con &e/amigos&f.", "solo": "java"},
-     {"texto": "En el mapa grande, haz clic derecho en un amigo para ir con él.", "solo": "java"},
+     {"texto": "En el mapa grande, haz clic en un amigo para ir con él.", "solo": "java"},
      "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
     ]},
     {"icono": "emerald", "titulo": "Tiendas y Calvomática", "cambios": [
