@@ -8,6 +8,7 @@ import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Ordenes;
 import gg.calvos.craft.juego.Pirateo;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -51,6 +52,14 @@ abstract class ServerGamePacketListenerImplMixin {
 	private void calvoscraft$vetados(ServerboundSetCreativeModeSlotPacket paquete, CallbackInfo ci) {
 		if (Obra.activa(this.player) && Obra.vetado(paquete.itemStack())) {
 			this.player.inventoryMenu.sendAllDataToRemote();
+			ci.cancel();
+		}
+	}
+
+	/** Un menú que se abre justo al cerrar otro no se cierra con el aviso atrasado del primero: se quedaría a la vista sin que nadie lo atienda. */
+	@Inject(method = "handleContainerClose", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;doCloseContainer()V"), cancellable = true)
+	private void calvoscraft$soloElSuyo(ServerboundContainerClosePacket paquete, CallbackInfo ci) {
+		if (paquete.getContainerId() != 0 && paquete.getContainerId() != this.player.containerMenu.containerId) {
 			ci.cancel();
 		}
 	}

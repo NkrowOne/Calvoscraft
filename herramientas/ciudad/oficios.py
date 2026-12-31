@@ -14,12 +14,12 @@ COMERCIOS = {
         ("cartelera", "Hoy", "El planeta\nde los calvos"), ("lamina", "Palomitas", "Pequeñas, grandes\ny para hibernar"))),
     "HOTEL IVY": dict(id="hotel", fachada=("marquesina", "smooth_quartz", "blue_terracotta"), carteles=(
         ("placa", "Recepción", "Toque el timbre\nuna sola vez"), ("placa", "Desayuno", "De 8:00 a 11:00\nCena: suerte"))),
-    "MERCADO": dict(id="mercado", fachada=("toldo", "green", "white", "oak_planks"), carteles=(
-        ("pizarra", "Fruta de hoy", "Sandías a 2 monedas\nMelones, a ojo"), ("pizarra", "Pague y sonría", "El cambio, otro día"))),
+    "TALLER": dict(id="taller", fachada=("alero", "spruce", "bricks"), carteles=(
+        ("tabla", "Reparamos,\nno preguntamos", ""), ("tabla", "Prohibido tocar\na Concha", ""))),
     "PIZZA CALVA": dict(id="pizza", fachada=("toldo", "red", "white", "spruce_planks"), gira=("pizza", -3.72, 0.0, 1.85), carteles=(
         ("pizarra", "Del horno", "Pizza de la casa\nPicante · Pan y guisos"), ("pizarra", "Borde relleno", "de más borde"))),
-    "RADIO CALVOS": dict(id="radio", fachada=("marquesina", "cyan_concrete", "gray_concrete"), carteles=(
-        ("antena", "En antena", ""), ("lamina", "Instrumentos", "Elige uno\ny pruébalo"))),
+    "MUSICALVOS": dict(id="radio", fachada=("marquesina", "cyan_concrete", "gray_concrete"), carteles=(
+        ("lamina", "Afinamos", "Guitarras y algún vecino"), ("lamina", "Instrumentos", "Elige uno y pruébalo"))),
     "EL BAZAR": dict(id="bazar", fachada=("toldo", "purple", "orange", "dark_oak_planks"), carteles=(
         ("tabla", "Juguetes que no\ntiene nadie", ""), ("tabla", "Rarezas de\nmedio mundo", ""))),
     "BANCO DE PELO": dict(id="banco", fachada=("cornisa", "smooth_quartz", "polished_diorite"), gira=("moneda", -3.85, 0.0, 1.9), carteles=(

@@ -191,11 +191,7 @@ final class Coleccion {
 	// --- Auras ----------------------------------------------------------------------------------------------
 
 	private static Accion calvomatica() {
-		return Accion.ir("Ir a la Calvomática", j -> {
-			if (Viajes.enCasa(j)) {
-				MenuCalvomatica.abrir(j, Premios.Capsula.CLASICA);
-			}
-		});
+		return Accion.ir("Ir a la Calvomática", j -> Calvomatica.ir(j, Premios.Capsula.CLASICA));
 	}
 
 	/** Si ya tiene ese adorno: puesto, en el inventario o en el baúl. */

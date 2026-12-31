@@ -42,13 +42,13 @@ abstract class WaypointWorldRendererMixin {
 	@Unique
 	private String calvoscraft$nombre;
 
-	/** De lejos, la última muerte va más pequeña y más tenue; las demás tumbas, siempre. */
+	/** De lejos, los sitios guardados y la última muerte van más pequeños y más tenues; las demás tumbas, siempre. */
 	@Inject(method = "renderIconWithLabels", at = @At("HEAD"), require = 0)
-	private void calvoscraft$marca(CallbackInfo ci, @Local(argsOnly = true) Waypoint marca) {
+	private void calvoscraft$marca(CallbackInfo ci, @Local(argsOnly = true) Waypoint marca, @Local(argsOnly = true) boolean mirada) {
 		this.calvoscraft$muerte = marca.getPurpose() == WaypointPurpose.DEATH;
 		this.calvoscraft$fondo = UltimaMuerte.fondo(marca);
 		this.calvoscraft$clara = UltimaMuerte.clara(marca);
-		this.calvoscraft$aspecto = UltimaMuerte.aspecto(marca, ((MinimapElementRenderer<?, ? extends AbstractWaypointRenderContext>) (Object) this).getContext().dimCoordinateScale);
+		this.calvoscraft$aspecto = UltimaMuerte.aspecto(marca, ((MinimapElementRenderer<?, ? extends AbstractWaypointRenderContext>) (Object) this).getContext().dimCoordinateScale, mirada);
 		this.calvoscraft$nombre = marca.getLocalizedName();
 	}
 
@@ -80,6 +80,31 @@ abstract class WaypointWorldRendererMixin {
 		ci.cancel();
 	}
 
+	/** La inicial del sitio. */
+	@ModifyArg(
+		method = "renderIcon",
+		at = @At(value = "INVOKE", target = "Lxaero/lib/client/graphics/font/util/FontUtils;drawNormalText(Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/lang/String;FFIZLxaero/lib/client/graphics/XaeroBufferProvider;)V"),
+		index = 4, require = 0
+	)
+	private int calvoscraft$inicial(int color) {
+		return this.calvoscraft$letra(color);
+	}
+
+	/** La calavera ya se dibuja a su tamaño. */
+	@Unique
+	private float calvoscraft$tamano() {
+		return this.calvoscraft$muerte ? 1 : this.calvoscraft$aspecto.tamano();
+	}
+
+	@Inject(
+		method = "renderIconWithLabels",
+		at = @At(value = "INVOKE", target = "Lxaero/hud/minimap/waypoint/render/world/WaypointWorldRenderer;renderIcon(Lxaero/common/minimap/waypoints/Waypoint;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/gui/Font;Lxaero/lib/client/graphics/XaeroBufferProvider;)V"),
+		require = 0
+	)
+	private void calvoscraft$encoge(CallbackInfo ci, @Local(argsOnly = true) PoseStack sitio) {
+		sitio.scale(this.calvoscraft$tamano(), this.calvoscraft$tamano(), 1);
+	}
+
 	/** Lo que sobresale ahora el icono por abajo. */
 	@Inject(
 		method = "renderIconWithLabels",
@@ -87,6 +112,7 @@ abstract class WaypointWorldRendererMixin {
 		require = 0
 	)
 	private void calvoscraft$bajoElIcono(CallbackInfo ci, @Local(argsOnly = true) PoseStack sitio) {
+		sitio.scale(1 / this.calvoscraft$tamano(), 1 / this.calvoscraft$tamano(), 1);
 		sitio.translate(0, FondoRedondo.MARGEN_ICONO, 0);
 	}
 

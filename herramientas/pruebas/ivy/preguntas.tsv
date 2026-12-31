@@ -292,6 +292,10 @@ mapa_amigos	mi amigo no me sale en el minimapa
 mapa_amigos	como me oculto en el mapa
 bazar	donde esta el bazar
 instrumentos	donde compro una guitarra
+instrumentos	puedo probar un instrumento
+instrumentos	donde esta la tienda de musica
+instrumentos	que vende lola
+instrumentos	donde esta musicalvos
 instrumentos	quiero probar el violin
 bazar	como consigo el pollo de goma
 bazar	donde venden la lampara maravillosa
@@ -324,3 +328,6 @@ casa_cambiar	puedo mover mi home de sitio
 casa_cambiar	renombrar casa
 aspecto	se me ha roto el arma especial
 aspecto	como recupero la espada medianoche
+arsenal	donde compro la motosierra
+aspectos	quiero el escudo de medusa
+aspectos	como consigo una katana

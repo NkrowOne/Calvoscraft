@@ -30,9 +30,9 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/precio/86_05_9_4.png",
-   "height": 9,
-   "ascent": -77,
+   "file": "calvoscraft:font/precio/13_025_12_4.png",
+   "height": 12,
+   "ascent": -147,
    "chars": [
     "\u00a4"
    ]
@@ -40,11 +40,11 @@
   {
    "type": "ttf",
    "file": "calvoscraft:fredoka.ttf",
-   "size": 8.6,
+   "size": 13,
    "oversample": 6,
    "shift": [
     0,
-    84.4
+    157.6
    ]
   }
  ]
