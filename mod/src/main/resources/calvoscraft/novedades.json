@@ -77,7 +77,19 @@
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
       "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
-      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto."
+      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto.",
+      {"texto": "Al entrar, un aviso te recuerda lo que tienes pendiente. Para verlo, pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f.", "solo": "java"},
+      {"texto": "Al entrar, el chat te recuerda lo que tienes pendiente. Escribe &e/perfil&f para verlo.", "solo": "bedrock"}
+     ]
+    },
+    {
+     "icono": "shield",
+     "titulo": "Tu base",
+     "cambios": [
+      {"texto": "Si un jugador ataca o piratea tu base, con el modpack verás un aviso junto al minimapa: quién es, hacia dónde está la base, a qué distancia y cuánto tiempo queda. El minimapa también la señala.", "solo": "java"},
+      {"texto": "Sin el modpack, una barra en la parte superior de la pantalla te indica la dirección y la distancia.", "solo": "java"},
+      {"texto": "Si un jugador ataca o piratea tu base, una barra en la parte superior de la pantalla te indica la dirección y la distancia.", "solo": "bedrock"},
+      "Solo tú recibes el aviso. Si derrotas al pirata, el asalto termina."
      ]
     },
     {

@@ -36,7 +36,7 @@ final class Buzon {
 				c.buzon.removeLast();
 			}
 		});
-		Vinculos.buzon(id, titulo, r.detalle);
+		Vinculos.buzon(id, titulo, detalle);
 	}
 
 	private static long ahora() {

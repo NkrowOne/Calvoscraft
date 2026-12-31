@@ -25,6 +25,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -58,6 +59,9 @@ public final class Central {
 	}
 
 	private static final Object CERROJO = new Object();
+	/** Lo que Ivy acaba de recibir y puede que aún no haya aplicado. */
+	private static final List<Aviso> ENTREGADOS = new ArrayList<>();
+	private static final long APLICAR = 3_000;
 	private static Estado estado = new Estado();
 	private static Path archivo;
 	private static ScheduledExecutorService reloj;
@@ -288,6 +292,15 @@ public final class Central {
 		}
 		boolean quedan;
 		synchronized (CERROJO) {
+			for (Aviso a : estado.cola) {
+				if (recibidos.contains(a.id) && a.tipo.startsWith("vinculo:")) {
+					Aviso e = new Aviso();
+					e.tipo = a.tipo;
+					e.datos = a.datos;
+					e.caduca = contacto + APLICAR;
+					ENTREGADOS.add(e);
+				}
+			}
 			if (estado.cola.removeIf(a -> recibidos.contains(a.id))) {
 				estado.dados.addAll(recibidos);
 				while (estado.dados.size() > RECUERDA) {
@@ -303,8 +316,17 @@ public final class Central {
 			boolean mas = r.has("mas") && r.get("mas").getAsBoolean();
 			// El cursor avanza cuando ya están guardados: si el servidor se cae antes, se vuelven a pedir.
 			CalvosCraft.servidor().execute(() -> {
+				boolean falta = false;
 				for (JsonElement x : cambios) {
-					Vinculos.aplicar(x.getAsJsonObject());
+					if (cambiando(x.getAsJsonObject().get("uuid").getAsString())) {
+						falta = true;
+					} else {
+						Vinculos.sinRiesgo(() -> Vinculos.aplicar(x.getAsJsonObject()));
+					}
+				}
+				if (falta) { // Sin avanzar el cursor, vuelven a llegar dentro de unos segundos, ya al día.
+					vinculando(System.currentTimeMillis() + 5 * VINCULANDO);
+					return;
 				}
 				synchronized (CERROJO) {
 					estado.cursor = cursor;
@@ -319,6 +341,15 @@ public final class Central {
 		guardar();
 		if (quedan) {
 			pronto();
+		}
+	}
+
+	/** El jugador acaba de cambiar su vínculo en el juego: hasta que Ivy lo aplique, lo que dice es lo de antes. */
+	private static boolean cambiando(String uuid) {
+		synchronized (CERROJO) {
+			long ahora = System.currentTimeMillis();
+			ENTREGADOS.removeIf(a -> a.caduca <= ahora);
+			return Stream.concat(ENTREGADOS.stream(), estado.cola.stream()).anyMatch(a -> a.tipo.startsWith("vinculo:") && a.datos.toString().contains(uuid));
 		}
 	}
 

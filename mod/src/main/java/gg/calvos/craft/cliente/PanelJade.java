@@ -17,5 +17,13 @@ public final class PanelJade implements IWailaPlugin {
 		jade.addRayTraceCallback((donde, que, original) ->
 			que instanceof EntityAccessor e && e.getEntity() instanceof Mannequin
 				|| que instanceof BlockAccessor b && b.getBlock() == Blocks.STRUCTURE_VOID && !b.isServersideContent() ? null : que);
+		// Mientras atacan una base, el panel sale debajo de su tablón si no caben los dos.
+		jade.addBeforeRenderCallback((panel, donde, g, que) -> {
+			float abajo = TarjetaBase.debajo(donde.rect.getX());
+			if (abajo > donde.rect.getY()) {
+				donde.rect.setY(abajo);
+			}
+			return false;
+		});
 	}
 }

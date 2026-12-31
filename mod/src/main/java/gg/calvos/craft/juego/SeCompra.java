@@ -336,7 +336,7 @@ public final class SeCompra {
 		Mercado.asentar(j);
 		sonar(j, 1.2F);
 		String quien = j.getGameProfile().name();
-		Buzon.dejar(p.dueno, "mercado", quien + " ha traído tu pedido", nombre(p).getString() + " · Recógelo en la ciudad", "/mercado encargos");
+		Buzon.dejar(p.dueno, "mercado", quien + " ha traído tu pedido", Formularios.enEspanol(nombre(p)) + " · Recógelo en la ciudad", "/mercado encargos");
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(p.dueno);
 		if (otro != null) {
 			otro.sendSystemMessage(Texto.aviso("&e" + quien + " &fha traído tu pedido: &b").append(nombre(p)).append(Texto.de("&f. ")).append(Texto.boton("&e[Recogerlo]", "/mercado encargo " + numero, "&7En la ciudad")));

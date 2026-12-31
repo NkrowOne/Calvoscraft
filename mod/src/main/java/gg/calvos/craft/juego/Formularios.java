@@ -174,7 +174,7 @@ public final class Formularios {
 
 	private static String nombre(UUID quien, String clave, String sino) {
 		String s = NOMBRES.get(clave);
-		if (s == null && emisor != null) {
+		if (s == null && emisor != null && quien != null) {
 			s = emisor.traducir(quien, clave);
 		}
 		if (s == null) {
@@ -215,7 +215,7 @@ public final class Formularios {
 				}
 			}
 			case TranslatableContents t when t.getKey().equals(Precio.CLAVE) -> {
-				String moneda = nombre(quien, "calvoscraft.moneda", ""), cuantas = ((Component) t.getArgs()[0]).getString();
+				String moneda = quien == null ? "" : nombre(quien, "calvoscraft.moneda", ""), cuantas = ((Component) t.getArgs()[0]).getString();
 				s.append(moneda.isEmpty() ? codigo + t.getFallback().replace("%s", cuantas) : "§f" + moneda + codigo + cuantas);
 			}
 			case TranslatableContents t -> s.append(codigo).append(rellenar(quien, nombre(quien, t.getKey(), t.getFallback()), t.getArgs()));
