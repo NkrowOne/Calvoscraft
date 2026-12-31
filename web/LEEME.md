@@ -91,7 +91,7 @@ En Stripe, los avisos van a `https://DIRECCIÓN/cupones/aviso`, con estos suceso
 6. En «Claves de API», una clave restringida (`rk_…`) con escritura en Checkout Sessions, Refunds, Credit notes y Tax rates, y lectura en PaymentIntents, Charges, Invoices y Events. Va en `STRIPE_CLAVE`.
 7. Con la clave de prueba, comprar y desistir una vez, y mirar en Stripe la factura y su nota de crédito. Después, repetirlo con la de verdad.
 
-Para el gestor: si la factura simplificada de Stripe le vale, y cómo se adapta a Verifactu (previsto para los autónomos el 1 de julio de 2027); qué hacer con los compradores de Canarias, Ceuta y Melilla, donde no se aplica el IVA; y la serie de las rectificativas.
+Para el gestor: si la factura simplificada de Stripe le vale, y cómo se adapta a Verifactu (obligatorio desde el 6 de octubre de 2028, según el Real Decreto-ley 43/2026); qué hacer con los compradores de Canarias, Ceuta y Melilla, donde no se aplica el IVA; y la serie de las rectificativas.
 
 ### Precios y pruebas
 
