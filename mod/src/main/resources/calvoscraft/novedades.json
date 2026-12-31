@@ -67,7 +67,9 @@
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
       "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
-      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto."
+      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto.",
+      {"texto": "Al entrar, un aviso te recuerda lo que tienes pendiente. Para verlo, pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f.", "solo": "java"},
+      {"texto": "Al entrar, el chat te recuerda lo que tienes pendiente. Escribe &e/perfil&f para verlo.", "solo": "bedrock"}
      ]
     },
     {
