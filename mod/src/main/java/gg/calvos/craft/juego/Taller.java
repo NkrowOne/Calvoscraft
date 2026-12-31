@@ -19,7 +19,6 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.HolderLookup;
@@ -155,7 +154,10 @@ public final class Taller {
 
 	/** Le entrega otra, si aun así le falta: un tridente que cae al vacío, por ejemplo. La anterior deja de valer. @return lo que se le contesta */
 	static String recuperar(ServerPlayer j, Armas.Arma a) {
-		if (!Armas.tiene(j.getUUID(), a) || Armas.laTiene(j, a)) {
+		if (!Armas.tiene(j.getUUID(), a)) {
+			return "Todavía no has conseguido esta arma.";
+		}
+		if (Armas.laTiene(j, a)) {
 			return "Está en tu inventario o en tu baúl.";
 		}
 		Armas.entregar(j, a);
@@ -341,8 +343,7 @@ public final class Taller {
 	}
 
 	static boolean loTiene(ServerPlayer j, Feria.Objeto o) {
-		Predicate<ItemStack> es = Feria.es(o);
-		return Obra.lleva(j).values().stream().anyMatch(es) || Baul.hay(j, es);
+		return Propio.encima(j, Feria.es(o));
 	}
 
 	private static void recuperar(ServerPlayer j, Feria.Objeto o) {

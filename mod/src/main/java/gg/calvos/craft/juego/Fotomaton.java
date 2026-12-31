@@ -115,12 +115,10 @@ final class Fotomaton {
 		if (salen.isEmpty()) {
 			return;
 		}
-		if (salen.stream().anyMatch(j -> j.getUUID().equals(paga))) {
-			Parcelas.cambiar(paga, c -> {
-				c.fotos = c.diaFotos == Economia.hoy() ? c.fotos + 1 : 1;
-				c.diaFotos = Economia.hoy();
-			});
-		}
+		Parcelas.cambiar(paga, c -> {
+			c.fotos = c.diaFotos == Economia.hoy() ? c.fotos + 1 : 1;
+			c.diaFotos = Economia.hoy();
+		});
 		JsonObject f = SalaFiestas.datos().getAsJsonObject("fotomaton");
 		((ServerLevel) salen.getFirst().level()).sendParticles(ParticleTypes.END_ROD, f.get("x").getAsDouble(), f.get("y").getAsDouble() + 1.5, f.get("z").getAsDouble() - 0.9, 14, 0.4, 0.3, 0.05, 0.06);
 		salen.forEach(j -> {

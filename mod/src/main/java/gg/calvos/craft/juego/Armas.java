@@ -37,6 +37,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -250,14 +251,12 @@ public final class Armas {
 
 	/** Si lleva encima o tiene en el baúl la suya, pero sin durabilidad. */
 	static boolean gastada(ServerPlayer j, Arma a) {
-		Predicate<ItemStack> es = i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i) && Propio.rota(i);
-		return Obra.lleva(j).values().stream().anyMatch(es) || Baul.hay(j, es);
+		return Propio.encima(j, i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i) && Propio.rota(i));
 	}
 
 	/** Si la lleva encima o la tiene en el baúl. */
 	static boolean laTiene(ServerPlayer j, Arma a) {
-		Predicate<ItemStack> es = i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i);
-		return Obra.lleva(j).values().stream().anyMatch(es) || Baul.hay(j, es);
+		return Propio.encima(j, i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i));
 	}
 
 	/** Las que ha ganado sin estar conectado y las de cuando solo se entregaba el aspecto. */
@@ -346,6 +345,19 @@ public final class Armas {
 		return a != null && a.tipo.es.test(i) && tiene(j.getUUID(), a) && lleva(j) ? a.clave : null;
 	}
 
+	/** Los ejemplares que ya no valen, estén donde estén de su inventario. */
+	private static void retirar(ServerPlayer j) {
+		Inventory lleva = j.getInventory();
+		for (int n = 0; n < lleva.getContainerSize(); n++) {
+			ItemStack i = lleva.getItem(n);
+			if (!i.isEmpty() && anulada(i)) {
+				Arma a = de(puesto(i));
+				lleva.setItem(n, ItemStack.EMPTY);
+				j.sendSystemMessage(Texto.aviso("&fEste ejemplar de " + (a == null ? "&e" + i.getHoverName().getString() : a.rareza.color + a.nombre) + " &fha desaparecido: su dueño ha recuperado el arma."));
+			}
+		}
+	}
+
 	public static void tick(MinecraftServer s) {
 		if (s.getTickCount() % REPASO != 0) {
 			return;
@@ -353,16 +365,12 @@ public final class Armas {
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			pendientes(j);
 			apuntarDesgaste(j);
+			retirar(j);
 			for (EquipmentSlot m : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
 				ItemStack i = j.getItemBySlot(m);
 				Arma a = i.isEmpty() ? null : de(puesto(i));
 				if (a == null) {
 					Aspectos.repasar(i);
-					continue;
-				}
-				if (anulada(i)) {
-					j.setItemSlot(m, ItemStack.EMPTY);
-					j.sendSystemMessage(Texto.aviso("&fEste ejemplar de " + a.rareza.color + a.nombre + " &fha desaparecido: su dueño ha recuperado el arma en la tienda."));
 					continue;
 				}
 				if (dueno(i) == null && (!tiene(j.getUUID(), a) || !a.tipo.es.test(i))) {

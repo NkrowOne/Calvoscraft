@@ -75,6 +75,28 @@ public final class Sesion {
 		}
 	}
 
+	/** Las contraseñas erróneas seguidas que EasyAuth lleva contadas; al llegar al límite cierra la entrada y vuelve a cero. */
+	static long fallos(ServerPlayer j) {
+		try {
+			Object ficha = FICHA == null ? null : FICHA.invoke(j);
+			return ficha == null ? 0 : ficha.getClass().getField("loginTries").getLong(ficha);
+		} catch (ReflectiveOperationException e) {
+			CalvosCraft.LOG.error("No se pudo consultar EasyAuth", e);
+			return 0;
+		}
+	}
+
+	static void fallos(ServerPlayer j, long cuantos) {
+		try {
+			Object ficha = FICHA == null ? null : FICHA.invoke(j);
+			if (ficha != null) {
+				ficha.getClass().getField("loginTries").setLong(ficha, cuantos);
+			}
+		} catch (ReflectiveOperationException e) {
+			CalvosCraft.LOG.error("No se pudo consultar EasyAuth", e);
+		}
+	}
+
 	/** Lento a propósito: no llamar desde el hilo del juego. */
 	static boolean coincide(String clave, String cifrada) {
 		try {
