@@ -409,5 +409,125 @@
 				"attenuation_distance": 40
 			}
 		]
+	},
+	"mesas.fichas": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/fichas",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"mesas.carta": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/carta",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"mesas.baraja": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/baraja",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"mesas.reloj": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/reloj",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"mesas.gana": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/gana",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"mesas.natural": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/natural",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"mesas.empate": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/empate",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"mesas.pierde": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/pierde",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"mesas.bola": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/bola",
+				"attenuation_distance": 12
+			}
+		]
+	},
+	"mesas.cae": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/cae",
+				"attenuation_distance": 12
+			}
+		]
+	},
+	"mesas.pleno": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/pleno",
+				"attenuation_distance": 12
+			}
+		]
+	},
+	"mesas.trompeta": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/trompeta",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"mesas.salida": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/salida",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"mesas.galope": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/galope",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"mesas.aplauso": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/aplauso",
+				"attenuation_distance": 28
+			}
+		]
 	}
 }

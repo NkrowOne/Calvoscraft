@@ -40,7 +40,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "mano", "plato", "fichas", "cerdo", "pizarra", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -116,6 +116,26 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "lluvia", "cuantas", 31);
 		this.entera(e, "lluvia", "entra", 1);
 		this.giro(e, "lluvia");
+		// Las mesas del Casino (ver MesasCasino).
+		for (int i = 0; i < 8; i++) {
+			this.entera(e, "mano", "c" + i, 53);
+		}
+		this.entera(e, "mano", "suma", 22);
+		this.entera(e, "mano", "crupier", 1);
+		this.giro(e, "mano");
+		this.entera(e, "plato", "para", 36);
+		this.entera(e, "plato", "tirada", 255);
+		this.giro(e, "plato");
+		for (String quince : new String[] {"a", "b", "c"}) {
+			this.entera(e, "fichas", quince, 32767);
+		}
+		this.giro(e, "fichas");
+		this.entera(e, "cerdo", "cual", 5);
+		for (int i = 0; i < 6; i++) {
+			this.entera(e, "pizarra", "p" + i, 14);
+		}
+		this.entera(e, "pizarra", "fase", 2);
+		this.giro(e, "pizarra");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
 		MapaBedrock.avisador = new MapaBedrock.Avisador() {

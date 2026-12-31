@@ -553,7 +553,7 @@ public final class Suerte {
 		};
 	}
 
-	private static SoundEvent de(String animal) {
+	static SoundEvent de(String animal) {
 		return SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity." + animal + ".ambient"));
 	}
 
@@ -676,7 +676,7 @@ public final class Suerte {
 
 	// --- Sonido y luz ------------------------------------------------------------------------------------------------------
 
-	private static void sonar(Vec3 p, SoundEvent s, float volumen, float tono) {
+	static void sonar(Vec3 p, SoundEvent s, float volumen, float tono) {
 		CalvosCraft.servidor().overworld().playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volumen, tono);
 	}
 
@@ -705,12 +705,12 @@ public final class Suerte {
 		nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_NUGGET), p.x, p.y, p.z, cuantas, 0.3, 0.25, 0.3, 0.16);
 	}
 
-	private static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
+	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
 		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + LETRERO, LETRERO, 0));
 	}
 
 	/** Lo que se acaba de pagar, en rojo, o de ganar, en verde y mayor: un globo con la cantidad y una moneda, que sube y desaparece. */
-	private static void cuenta(int monedas, float tamano, Vec3 p) {
+	static void cuenta(int monedas, float tamano, Vec3 p) {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		int dura = monedas < 0 ? PAGO : LETRERO;
 		CARTELES.add(new Cartel(Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&a&l+") + Texto.numero(Math.abs(monedas)) + "¤", tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, monedas < 0 ? 0.5 : 0.3));
@@ -747,6 +747,7 @@ public final class Suerte {
 	public static void cerrar(UUID quien) {
 		TOCADA.remove(quien);
 		Caja.cerrar(quien);
+		Casino.salir(quien);
 		for (Tirada t : TIRADAS.values()) {
 			if (quien == null || t.quien.equals(quien)) {
 				dar(t, "Premios de las tragaperras");

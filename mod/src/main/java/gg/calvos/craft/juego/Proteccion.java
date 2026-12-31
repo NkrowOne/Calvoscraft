@@ -5,6 +5,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
+import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
@@ -480,6 +481,12 @@ public final class Proteccion {
 			if (poste != null) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
 					MenuPostes.abrir(sp, poste);
+				}
+				return InteractionResult.SUCCESS;
+			}
+			if (e.entityTags().contains(MesasCasino.CARRERA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					MenuCarrera.abrir(sp);
 				}
 				return InteractionResult.SUCCESS;
 			}
