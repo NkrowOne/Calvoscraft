@@ -664,7 +664,7 @@ public final class Mercado {
 			}
 			if (this.pagina == 0) {
 				int buscan = SeCompra.abiertos(yo).size();
-				ItemStack i = icono(Items.WRITABLE_BOOK, "&e&lSe compra", buscan == 0 ? "&7Pide lo que necesites y paga con monedas" : buscan == 1 ? "&fUn jugador busca algo" : "&fHay " + buscan + " pedidos de otros jugadores");
+				ItemStack i = icono(Items.WRITABLE_BOOK, "&e&lSe compra", buscan == 0 ? "&7Pide lo que necesites y paga con monedas" : buscan == 1 ? "&fUn jugador busca un objeto" : "&fHay " + buscan + " pedidos de otros jugadores");
 				i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, buscan > 0);
 				this.escaparate(this.tactil ? 5 : PRIMERO, i, List.of(), x -> this.irse(SeCompra::abrir));
 				n = this.tactil ? 0 : 1;

@@ -104,12 +104,14 @@ public final class Bienvenida {
 			} else if (LLEGADAS.containsKey(j.getUUID()) && LLEGADAS.get(j.getUUID()).cuando <= servidor.getTickCount()) {
 				segundoPaso(j, LLEGADAS.remove(j.getUUID()));
 			}
+			Recordatorio.tick(j);
 		}
 	}
 
 	public static void salir(ServerPlayer j) {
 		LLEGADAS.remove(j.getUUID());
 		CALMA.remove(j.getUUID());
+		Recordatorio.salir(j.getUUID());
 		if (RECIBIDOS.remove(j.getUUID())) {
 			Discord.ivy("🔴 **" + j.getGameProfile().name() + "** se ha ido");
 		}
@@ -154,7 +156,11 @@ public final class Bienvenida {
 		}
 		CALMA.put(j.getUUID(), CalvosCraft.servidor().getTickCount() + CALLADO);
 		// Una sola cosa, por este orden: la ventana del modpack, las novedades, el evento de hoy, Ivy y los lugares nuevos. Lo que no sale espera a la próxima entrada.
-		boolean dicho = reabrir(j) || !llegada.tarde && (avisarVersion(j) || ofrecerModpack(j)) || Novedades.avisar(j) || Consejos.evento(j);
+		boolean instalar = reabrir(j) || !llegada.tarde && (avisarVersion(j) || ofrecerModpack(j));
+		if (instalar) {
+			Recordatorio.dejar(j);
+		}
+		boolean dicho = instalar || Novedades.avisar(j) || Consejos.evento(j);
 		boolean presentada = !dicho && Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES;
 		if (presentada) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
@@ -171,12 +177,12 @@ public final class Bienvenida {
 		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
 			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+¤" + Parcelas.cuenta(j.getUUID()).ventas));
 			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
-		} else if (dicho && !presentada || recordarModpack(j)) {
+		} else if (dicho && !presentada) {
 			return;
-		} else if (!dicho && Consejos.consejo(j, Economia.pendiente(j.getUUID()))) {
-			return;
-		} else if (Economia.pendiente(j.getUUID())) {
-			j.sendSystemMessage(Chat.vecino("ivy", "Tu regalo de hoy " + (Monumento.fiesta(Economia.hoy()) ? "es doble y " : "") + "está disponible en la plaza."));
+		} else if (recordarModpack(j)) {
+			Recordatorio.dejar(j);
+		} else if (!dicho) {
+			Consejos.consejo(j, Economia.pendiente(j.getUUID())); // El regalo de hoy lo dice después el recordatorio.
 		}
 	}
 
@@ -296,6 +302,9 @@ public final class Bienvenida {
 			}
 		}
 		LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LOGO, nuevo, false));
+		if (!nuevo) { // A quien llega por primera vez lo guía Ivy.
+			Recordatorio.entrar(j);
+		}
 		Discord.ivy((nuevo ? "🆕 **" + nombre + "** ha entrado por primera vez" : "🟢 **" + nombre + "** ha entrado"));
 	}
 }

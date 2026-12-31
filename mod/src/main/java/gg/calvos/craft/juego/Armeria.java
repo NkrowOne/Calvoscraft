@@ -377,7 +377,7 @@ public final class Armeria {
 
 		private String contenido(Articulo a) {
 			return String.join(", ", a.cosas.stream().map(Supplier::get).map(i -> {
-				String nombre = Formularios.texto(this.jugador, i.getHoverName());
+				String nombre = Formularios.sinColor(Formularios.texto(this.jugador, i.getHoverName()));
 				return nombre.toLowerCase() + (i.getCount() > 1 ? " ×" + i.getCount() : "");
 			}).toList());
 		}

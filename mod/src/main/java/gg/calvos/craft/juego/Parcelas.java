@@ -142,6 +142,16 @@ public final class Parcelas {
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
 		public Set<String> lugares = new TreeSet<>();
 		public Set<String> lugaresAvisados = new TreeSet<>();
+		/** Las clases de construcciones del mundo libre que conoce, y en cuáles ha estado (ver Explora). */
+		public Set<String> mundo = new TreeSet<>();
+		public Set<String> sitios = new TreeSet<>();
+		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones, cabecillas y tesoros. */
+		public int libre;
+		public long diaLibre;
+		/** El día de su último mapa del tesoro, adónde lleva el que tiene, o null, y hasta cuándo (ver Tesoros). */
+		public long diaTesoro;
+		public Sitio tesoro;
+		public long tesoroHasta;
 		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
@@ -165,6 +175,8 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
+		/** No quiere el recordatorio de lo pendiente al entrar. */
+		public boolean sinRecordatorio;
 		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
 		Set<UUID> escondidos = new HashSet<>();
 		Set<UUID> descartados = new HashSet<>();
@@ -209,6 +221,9 @@ public final class Parcelas {
 		/** Las veces que ha reclamado una parcela gratuita en {@link #diaReclamo}. */
 		int reclamos;
 		long diaReclamo;
+		/** Su cuenta de Discord vinculada, o null, y si ya ha cobrado por vincularla (ver Vinculos). */
+		Vinculos.Enlace discord;
+		boolean premioDiscord;
 		/** Con quién comparte sus parcelas y sus bases (ver Bases). */
 		Set<UUID> amigos = new HashSet<>();
 	}
@@ -240,6 +255,8 @@ public final class Parcelas {
 		double bote = Suerte.BOTE;
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
+		/** Las cuentas de Discord que ya han dado el premio por vincularse, también las desvinculadas (ver Vinculos). */
+		Set<String> premiosDiscord = new HashSet<>();
 	}
 
 	private static Datos datos = new Datos();
@@ -317,6 +334,10 @@ public final class Parcelas {
 
 	static Map<UUID, Cuentas.Java> unidas() {
 		return datos.unidas;
+	}
+
+	static Set<String> premiosDiscord() {
+		return datos.premiosDiscord;
 	}
 
 	static List<Long> salidas() {

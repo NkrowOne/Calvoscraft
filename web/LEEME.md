@@ -23,7 +23,7 @@ La descarga en ZIP lleva el programa, el paquete y `leeme.txt` con los datos de 
 | `DIRECCION` | `minecraft.calvos.gg` | Dirección que se enseña y se copia |
 | `MC_DIRECCION` | se busca sola | Solo si la web no encuentra el servidor: dónde preguntar (`host` o `host:puerto`). En Skyway, `${{nombre-del-servicio.INTERNAL_HOST}}` |
 | `WEB_URL` | `https://` y `DIRECCION` | Dirección pública de la web, si no es la misma que la del juego |
-| `DISCORD_URL` | `https://discord.gg/Calvos` | Enlace a Discord |
+| `DISCORD_URL` | `https://calvos.gg/invite/p2eg-x` | Enlace a Discord |
 | `BEDROCK_DIRECCION` | vacía | Si se pone, aparece el bloque de móvil y tablet |
 | `BEDROCK_PUERTO` | `19132` | Puerto de Bedrock |
 
