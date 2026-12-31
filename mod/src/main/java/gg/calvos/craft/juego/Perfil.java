@@ -565,15 +565,16 @@ public final class Perfil {
 		hora.puesto = !calla;
 		l.add(hora);
 		for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
-			Opcion o = opcion(Forma.INTERRUPTOR, t.figura, t.icono, t.nombre, Notificaciones.activado(j, t) ? t.trae : t.calla, "/perfil aviso " + t.clave());
-			o.puesto = Notificaciones.activado(j, t);
-			l.add(o);
 			Boolean discord = t.discord == null ? null : Vinculos.elegido(j, t.discord);
 			if (discord != null) {
+				// Va antes que el suyo porque está encima: así es el que recibe el clic.
 				Opcion d = opcion(Forma.DENTRO, "discord", "writable_book", "Discord", discord ? "También te avisa Ivy en Discord" : "Ivy no te avisa en Discord", "/perfil aviso " + t.clave() + " discord");
 				d.puesto = discord;
 				l.add(d);
 			}
+			Opcion o = opcion(Forma.INTERRUPTOR, t.figura, t.icono, t.nombre, Notificaciones.activado(j, t) ? t.trae : t.calla, "/perfil aviso " + t.clave());
+			o.puesto = Notificaciones.activado(j, t);
+			l.add(o);
 		}
 		return l;
 	}
