@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * El encargo de Lola, uno de los sellos del {@link Recorrido}: presta su trompeta unos minutos ({@link Prueba#prestar}), se toca delante de Vito y de Gus, y se le devuelve.
  * A cambio hace un descuento, una sola vez, en un instrumento ({@link Bazar#precioPara}). Quien ya tiene una trompeta usa la suya, sin reloj.
  */
-final class Trompeta {
+public final class Trompeta {
 	static final int DESCUENTO = 300;
 	/** Desde qué precio se aplica, y lo que descuenta como mucho, en tanto por ciento. */
 	static final int DESDE = 1000, PARTE = 30;
@@ -39,6 +39,9 @@ final class Trompeta {
 	private static final double OYE = 6;
 	/** Tics en los que, tras la última nota, el clic sigue sonando en vez de abrir su tienda: quien toca no para en seco. */
 	private static final int BIS = 80;
+	/** Delante de la clave de la línea de arriba mientras falte alguien por oírla, y lo que lleva esa línea para que el modpack lo sepa (cliente/Solista). */
+	static final String TOCA = Recorrido.CLAVE + "toca";
+	public static final String MARCA = "toca";
 	/** Los préstamos de cada día, y lo que se espera entre uno y otro. */
 	private static final int AL_DIA = 5, ENTRE = 60 * 20;
 	/** La calle que rodea los tres locales también vale. */
@@ -282,17 +285,18 @@ final class Trompeta {
 		if (e == null || hecho(j) || !Proteccion.ciudad(j)) {
 			return null;
 		}
-		String a = Instrumentos.QUIEN, texto = e.hasta == 0 ? "Vuelve con Lola" : "Devuélvesela a Lola";
+		String clave = Recorrido.CLAVE + "encargo", a = Instrumentos.QUIEN, texto = e.hasta == 0 ? "Vuelve con Lola" : "Devuélvesela a Lola";
 		for (Oyente o : Oyente.values()) {
 			if (faltaDe(j, o)) {
 				a = o.id;
+				clave = TOCA;
 				texto = "Tócasela a " + o.nombre + (e.ante == o && e.notas > 0 ? " &e" + e.notas + " de " + NOTAS : "");
 				break;
 			}
 		}
 		int quedan = Math.max(0, (e.hasta - ahora() + 19) / 20);
 		String reloj = e.hasta == 0 ? "" : (quedan <= 30 ? " &c" : " &e") + quedan / 60 + ":" + (quedan % 60 < 10 ? "0" : "") + quedan % 60;
-		return new Seguimiento.Meta(Recorrido.CLAVE + "encargo" + a, "&eLa trompeta de Lola &8· &f" + texto + reloj, Lugares.quien(a), Indicacion.tienda(a), e.hasta == 0 ? 1 : quedan / (float) DURA,
+		return new Seguimiento.Meta(clave + a, "&eLa trompeta de Lola &8· &f" + texto + reloj, Lugares.quien(a), Indicacion.tienda(a), e.hasta == 0 ? 1 : quedan / (float) DURA,
 			e.hasta > 0 && quedan <= 30 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW, true);
 	}
 

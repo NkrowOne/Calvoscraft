@@ -2,9 +2,9 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Cuerdas;
-import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.juego.Timbre.Escala;
 import gg.calvos.craft.juego.Timbre.Melodia;
+import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.musica.Iman;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.red.GestosPayload;
@@ -26,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.ShelfBlock;
@@ -67,6 +68,8 @@ public final class Solista {
 	private static float mano;
 	private static float fuerza = .62F;
 	private static boolean pulsaba, sopla, suena, cede, nada;
+	/** Si alguien espera oírla: entonces, el clic no abre su tienda. */
+	private static boolean encargo;
 	private static long antes, ultima = -SIGUE, cogido, calla;
 	private static final Set<Timbre> AFINADOS = new HashSet<>();
 	static final Apuntes APUNTES = new Apuntes();
@@ -128,15 +131,22 @@ public final class Solista {
 
 	// ---- El clic ----
 
+	public static void encargo(boolean si) {
+		encargo = si;
+	}
+
 	/** Si apunta a algo que el clic derecho abre o acciona. */
 	private static boolean apuntaAAlgo(Minecraft mc) {
 		if (mc.hitResult instanceof EntityHitResult e) {
-			return !(e.getEntity() instanceof Player);
+			return !encargo && !(e.getEntity() instanceof Player);
 		}
 		if (!(mc.hitResult instanceof BlockHitResult b) || mc.level == null || b.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
 			return false;
 		}
 		Block bloque = mc.level.getBlockState(b.getBlockPos()).getBlock();
+		if (encargo && !(bloque instanceof DoorBlock)) {
+			return false;
+		}
 		if (bloque instanceof NoteBlock || bloque instanceof JukeboxBlock || bloque instanceof ShelfBlock && prestado(mc)) {
 			return false;
 		}
@@ -190,6 +200,9 @@ public final class Solista {
 		Minecraft mc = Minecraft.getInstance();
 		seguir(mc);
 		pulsar(mc);
+		if (!pulsaba && ahora() - ultima > SIGUE) { // Un clic tan corto que ya ha soltado el botón.
+			cede = apuntaAAlgo(mc);
+		}
 		return timbre != null && !cede;
 	}
 

@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -397,6 +398,9 @@ public final class Seguimiento {
 			return;
 		}
 		MutableComponent texto = Component.empty().append(Texto.de(m.texto));
+		if (m.clave.startsWith(Trompeta.TOCA)) {
+			Marca.poner(texto, Trompeta.MARCA);
+		}
 		if (ir) {
 			texto.append(rumbo(j, m.sitio));
 		}
