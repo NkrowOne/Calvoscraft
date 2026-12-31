@@ -17,7 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -772,9 +771,11 @@ public final class Suerte {
 		List<DialogBody> cuerpo = List.of(
 			texto("&fConsigue dos o tres símbolos iguales en la línea central, en cualquier orden." + (Bedrock.es(j) ? " Primero aparece el premio por tres iguales y después, por dos." : "")),
 			Ventanas.tabla("Símbolo:134,Tres iguales:276,Dos iguales", filas),
-			Ventanas.cartel(m.tema, delBote(m.apuesta), parte(m.apuesta), Stream.of(new Ventanas.Cifra("Tus monedas", saldo), tiradas > 0 ? new Ventanas.Cifra("Tiradas gratis", String.valueOf(tiradas)) : null).filter(Objects::nonNull).toArray(Ventanas.Cifra[]::new))
+			Ventanas.cartel(m.tema, delBote(m.apuesta), parte(m.apuesta), 
+				new Ventanas.Cifra("Tus monedas", saldo).con("monedas"),
+				new Ventanas.Cifra("Tiradas gratis", String.valueOf(tiradas)).con("calvomatica").nota(tiradas > 0 ? "Se usan antes que tus monedas" : "Consíguelas en la Calvomática"))
 		);
-		String ayuda = (Bedrock.es(j) ? "&7" : tiradas > 0 ? "&7Te " + (tiradas == 1 ? "queda 1 tirada gratis" : "quedan " + tiradas + " tiradas gratis") + " y tienes ¤" + saldo + ". " : "&7Tienes ¤" + saldo + ". ") + "Para volver a jugar, haz clic en la máquina";
+		String ayuda = "&7Para volver a jugar, haz clic en la máquina";
 		List<ActionButton> botones = List.of(Ventanas.principal(tiradas > 0
 			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/suerte jugar"))
 			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/suerte jugar"))));
