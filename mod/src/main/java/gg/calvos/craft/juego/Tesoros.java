@@ -323,7 +323,7 @@ public final class Tesoros {
 		nivel.playSound(null, x.sitio, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.7F, 0.9F);
 		nivel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, centro.x, centro.y + 0.5, centro.z, 40, 0.2, 0.3, 0.2, 0.25);
 		Misiones.sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.45F, 1.2F);
-		String dice = "Los objetos del cofre están en tu inventario.";
+		String dice = "Recibes también los objetos del cofre.";
 		if (!Peticiones.avisar(j, new AvisoPayload("tesoro", "monedas", "Lo has encontrado", "Tesoro", "+¤" + cobra, dice, 5 * SEGUNDO))) {
 			LogroDeSerie.mostrar(j, new ItemStack(Items.CHEST), "Tesoro encontrado");
 			j.sendSystemMessage(Texto.aviso("&aHas encontrado el tesoro: &e+¤" + cobra + "&f. " + dice));

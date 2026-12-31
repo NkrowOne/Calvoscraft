@@ -12,7 +12,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -222,14 +221,14 @@ final class MenuEnvio extends ChestMenu {
 		this.jugador.level().playSound(null, this.jugador.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1);
 	}
 
-	/** Lo que hay en la caja y en el cursor, otra vez al inventario. */
+	/** Lo que hay en la caja y en el cursor, otra vez al inventario; lo que ya no quepa, al baúl. */
 	void devolver() {
 		List<ItemStack> vuelve = new ArrayList<>(this.dentro.removeAllItems());
 		vuelve.add(this.getCarried());
 		this.setCarried(ItemStack.EMPTY);
 		for (ItemStack i : vuelve) {
 			if (!i.isEmpty()) {
-				this.jugador.getInventory().placeItemBackInInventory(i, Prediction.SERVER_ONLY);
+				Baul.entregar(this.jugador, i);
 			}
 		}
 	}

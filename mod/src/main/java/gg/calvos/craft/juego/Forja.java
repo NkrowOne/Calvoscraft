@@ -111,7 +111,8 @@ final class Forja {
 		ItemStack hacer() {
 			ItemStack i = new ItemStack(this.item);
 			this.encantos.forEach((k, n) -> i.enchant(todos().getOrThrow(k), n));
-			return i;
+			// Una armadura sin durabilidad seguiría protegiendo: esa se rompe como cualquiera.
+			return i.has(DataComponents.EQUIPPABLE) ? i : Propio.sinRomper(i);
 		}
 
 		List<String> conEncantos() {
@@ -216,10 +217,11 @@ final class Forja {
 				return no;
 			}
 		}
+		boolean suya = Propio.noSeRompe(i);
 		i.setDamageValue(0);
 		Mercado.asentar(j);
 		sonar(j, SoundEvents.ANVIL_USE, 1.1F, true);
-		return "Reparado. Procura que te dure.";
+		return suya ? "Mantenimiento hecho. A dar guerra." : "Reparado. Procura que te dure.";
 	}
 
 	private static List<ItemStack> gastado(ServerPlayer j) {
