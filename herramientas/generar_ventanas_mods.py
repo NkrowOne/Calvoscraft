@@ -8,16 +8,24 @@ Las casillas están donde las pone cada mod: si uno cambia de sitio las suyas, c
 import json
 import sys
 
+import numpy as np
 from PIL import Image
 
-from generar_contenedores import CASILLA, PANEL, TARJETA
-from generar_menu_calvomatica import HONDO
-from generar_menu_ivy import AZUL, AZUL2, BLANCO, BRONCE, CLARO, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TITULO, Lienzo, piezas, tono
+from generar_contenedores import ARTE, AZUL, AZUL2, BOTON, CASILLA, CHAPA, HONDO, LINEA, PANEL, TARJETA
+from generar_menu_ivy import BLANCO, CLARO, E, ESPACIOS, ORO2, RAIZ, RES, SUAVE, TITULO, Lienzo, piezas, tono
 
 SERVIDOR = RAIZ / "mod/src/main/resources/resourcepacks/servidor/data"
-#: Las siluetas que dicen qué va en cada sitio, y lo que está apagado.
-SILUETA, APAGADO = (74, 96, 148), (58, 78, 124)
-FILO = (8, 13, 27)
+
+
+def tinte(rampa, gris):
+    """El color que le toca a ese gris en una rampa de generar_contenedores.py: así, si allí cambia el tono, cambia también aquí."""
+    return tuple(round(float(np.interp(gris, [g for g, _ in rampa], [c[k] for _, c in rampa]))) for k in range(3))
+
+
+#: Las siluetas que dicen qué va en cada sitio, lo que está apagado y el contorno.
+SILUETA, APAGADO, FILO = tinte(ARTE, 0x60), tinte(ARTE, 0x37), tinte(ARTE, 0)
+#: Los botones: el filo y la cara, de arriba abajo.
+FILO_BOTON, CARA_BOTON = (tinte(BOTON, 0xE0), tinte(BOTON, 0x90)), (tinte(BOTON, 0xC6), tinte(BOTON, 0x55))
 
 
 def columna(c):
@@ -52,7 +60,7 @@ def ventana(filas):
     l.caja(-0.5, -0.5, 177, h + 1, 7.3, PANEL)
     l.caja(-0.5, -0.5, 177, 20, 7.3, tono(AZUL, AZUL2, 1, 15))
     l.caja(-0.5, 14, 177, 8, 0, PANEL)
-    l.caja(-0.5, 14, 177, 0.7, 0, (15, 24, 48))
+    l.caja(-0.5, 14, 177, 0.7, 0, tinte(CHAPA, 0x37))
     y = 31 + 18 * filas
     l.caja(5.8, y - 2.2, 164.4, 56.4, 3.6, TARJETA)
     l.caja(5.8, y + 55.8, 164.4, 20.4, 3.6, TARJETA)
@@ -164,8 +172,8 @@ def carpinteria():
     # La barra: arriba y abajo, sus dos botones.
     y = columna(8) + 8
     for f, s in ((0, -1), (5, 1)):
-        l.caja(y - 7.2, fila(f) + 0.8, 14.4, 14.4, 3.6, (24, 44, 88))
-        l.caja(y - 6.5, fila(f) + 1.5, 13, 13, 3, (38, 78, 138))
+        l.caja(y - 7.2, fila(f) + 0.8, 14.4, 14.4, 3.6, tinte(BOTON, 0x37))
+        l.caja(y - 6.5, fila(f) + 1.5, 13, 13, 3, tinte(BOTON, 0x8B))
         m = fila(f) + 8
         l.trazo([(y - 3.2, m - 1.6 * s), (y, m + 1.6 * s), (y + 3.2, m - 1.6 * s)], 1.6, BLANCO)
     l.caja(y - 4.4, 35.4, 8.8, 73.2, 3.4, HONDO)
@@ -182,8 +190,8 @@ def elegido():
 
 def tirador(vale):
     l = Lienzo(0, 0, 8, 15)
-    l.caja(0.5, 0, 7, 15, 2.8, (127, 176, 230) if vale else APAGADO)
-    l.caja(1.2, 0.7, 5.6, 13.6, 2.2, (58, 108, 176) if vale else (36, 52, 94))
+    l.caja(0.5, 0, 7, 15, 2.8, tinte(BOTON, 0xFF) if vale else APAGADO)
+    l.caja(1.2, 0.7, 5.6, 13.6, 2.2, tinte(BOTON, 0xC6) if vale else tinte(CHAPA, 0xC6))
     return l.lista()
 
 
@@ -202,8 +210,8 @@ def tecla(lado, w, h, dentro):
     l = Lienzo(0, 0, lado, lado)
     x, y = (lado - w) / 2, (lado - h) / 2
     l.caja(x, y + 0.8, w, h, 4, FILO)
-    l.caja(x, y, w, h, 4, tono((92, 132, 200), (52, 84, 144), y, y + h))
-    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 3.3, tono((58, 108, 176), (30, 62, 118), y, y + h))
+    l.caja(x, y, w, h, 4, tono(*FILO_BOTON, y, y + h))
+    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 3.3, tono(*CARA_BOTON, y, y + h))
     dentro(l, lado / 2, lado / 2)
     return l
 
@@ -212,8 +220,8 @@ def libro(l, x, y):
     for s in (-1, 1):
         l.forma([(x, y - 3.6), (x + s * 2.6, y - 5.2), (x + s * 7, y - 4.6), (x + s * 7, y + 4), (x + s * 2.6, y + 3.4), (x, y + 5)], BLANCO)
         for k in (-1.7, 0.7):
-            l.trazo([(x + s * 1.9, y + k - 0.5), (x + s * 5.3, y + k - 0.6)], 0.8, (92, 132, 200))
-    l.trazo([(x, y - 3), (x, y + 4.6)], 0.8, (52, 84, 144))
+            l.trazo([(x + s * 1.9, y + k - 0.5), (x + s * 5.3, y + k - 0.6)], 0.8, FILO_BOTON[0])
+    l.trazo([(x, y - 3), (x, y + 4.6)], 0.8, FILO_BOTON[1])
 
 
 def punta(s):

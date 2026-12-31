@@ -14,16 +14,22 @@ import zipfile
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from generar_menu_ivy import AZUL, AZUL2, BLANCO, CARTA2, HONDO, LINEA, ORO, TINTA
+from generar_contenedores import ARTE, AZUL, AZUL2, CASILLA, CHAPA, HONDO, LINEA, PANEL as FONDO, TARJETA as RECUADRO
+from generar_menu_ivy import BLANCO, ORO, TINTA
 from generar_recursos import E, RES, guardar, nueve, panel
+from generar_ventanas_mods import tinte
 
-#: Los de las ventanas del juego: el fondo, el recuadro de detrás de las casillas, la casilla y el contorno.
-FONDO, RECUADRO, CASILLA, CONTORNO = (22, 34, 64), (12, 19, 38), (35, 51, 92), (8, 13, 27)
+CONTORNO = tinte(ARTE, 0)
 SUAVE, ROJO, VERDE = (164, 186, 228), (255, 88, 88), (88, 214, 132)
 
 
 def opaco(c, a=255):
     return (*c, a)
+
+
+def letra(c):
+    """El color como lo escribe JEI."""
+    return "0xFF%02X%02X%02X" % tuple(c)
 
 
 # ---- Las figuras, en una cuadrícula de 16 y dibujadas mucho más grandes ----
@@ -217,7 +223,7 @@ def voz():
 
 
 #: De qué gris de serie a qué azul, para repintar. Entre dos, se mezclan.
-FIGURA = ((0, CONTORNO), (55, (58, 78, 124)), (139, (122, 146, 196)), (255, BLANCO))
+FIGURA = ((0, CONTORNO), (55, tinte(ARTE, 0x37)), (139, tinte(ARTE, 0xC6)), (255, BLANCO))
 SOPORTE = ((0, CONTORNO), (55, LINEA), (139, CASILLA), (198, FONDO), (255, SUAVE))
 
 
@@ -265,7 +271,7 @@ def jei(jar):
         nueve(panel(14, 50, *[opaco(HONDO)] * 2, opaco(LINEA), .8, 3), base / "scrollbar_background_v2.png", 14, 50, 4)
         nueve(panel(12, 15, (74, 160, 240, 255), (36, 104, 188, 255), (150, 214, 255, 255), .75, 3), base / "scrollbar_marker_v2.png", 12, 15, 4)
         # Las pestañas, abiertas por el lado que toca la ventana. La elegida, dorada, como en los demás menús.
-        for n, *estilo in (("tab_selected", (255, 220, 124), (242, 174, 56), (255, 237, 180)), ("tab_unselected", CARTA2, FONDO, LINEA)):
+        for n, *estilo in (("tab_selected", (255, 220, 124), (242, 174, 56), (255, 237, 180)), ("tab_unselected", tinte(CHAPA, 0xC6), FONDO, LINEA)):
             guardar(panel(24, 32, *map(opaco, estilo), 1, 5).crop((0, 0, 24 * E, 24 * E)), base / f"{n}.png")
         for n in ("catalyst_tab_v2", "recipe_options_tab_v2"):
             datos = json.loads(z.read(suyo + n + ".png.mcmeta"))["gui"]["scaling"]
@@ -284,8 +290,8 @@ def jei(jar):
     (RES / "jei/gui").mkdir(parents=True, exist_ok=True)
     (RES / "jei/gui/colors.json").write_text(json.dumps({
         "recipeTextWidgetText": claro, "recipeScrollBoxText": claro, "recipeBrewingStepsText": gris, "recipeCompostingChanceText": gris, "recipeCookingExperienceText": gris,
-        "recipeCookingTimeText": gris, "recipeFuelSmeltCountText": gris, "tagInformationText": claro, "tagInformationIdentifierText": gris, "lookupHistoryLine": "0xFF344872",
-        "pageNavigationBackground": "0xFF1C3F75",
+        "recipeCookingTimeText": gris, "recipeFuelSmeltCountText": gris, "tagInformationText": claro, "tagInformationIdentifierText": gris, "lookupHistoryLine": letra(LINEA),
+        "pageNavigationBackground": letra(AZUL2),
     }, indent=2) + "\n")
 
 
