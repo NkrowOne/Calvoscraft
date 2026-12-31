@@ -672,7 +672,7 @@
  "respuesta": "Compra un aparato pirata en la armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
 
 {"id": "me_piratean", "tema": "qué hacer si atacan o piratean tu base",
- "preguntas": ["me están pirateando la base", "me han pirateado la base", "están atacando mi base", "hay un intruso en mi base", "cómo sé si atacan mi base", "me están robando en la base", "me avisan si entran en mi base", "aviso de base atacada", "cómo echo a un pirata de mi base"],
+ "preguntas": ["me están pirateando la base", "me han pirateado la base", "están atacando mi base", "hay un intruso en mi base", "cómo sé si atacan mi base", "un pirata está en mi base", "me avisan si entran en mi base", "aviso de base atacada", "cómo echo a un pirata de mi base"],
  "respuesta": "Recibes un aviso con el nombre del intruso, la dirección de tu base y la distancia. Ve allí y derrótalo: el asalto termina en ese momento. Si supera la prueba, tiene 3 minutos para llevarse hasta 5 pilas de tus cofres."},
 
 {"id": "amigos", "tema": "añadir a un amigo a tus parcelas",
