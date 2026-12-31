@@ -666,7 +666,7 @@ public final class Ventanas {
 		} else if (t.dueno.equals(j.getUUID())) {
 			datos.addFirst(new Cifra("Dueño", Parcelas.nombre(t.dueno), true));
 			if (t.impagada) {
-				que += "\n&fSe ha devuelto el dinero con el que se compró. Tus construcciones se conservan, pero no podrás construir hasta que la recuperes por &e" + Cupones.cupones(Cupones.cuesta(p.tamano())) + "&f.";
+				que += "\n&fSe ha devuelto el dinero con el que se compró. Tus construcciones se conservan, pero no podrás construir hasta que la recuperes por &e" + Cupones.cupones(Cupones.cuesta(p.tamano())) + " &f(" + Cupones.euros(Cupones.cuesta(p.tamano())) + ").";
 				botones.addAll(Cupones.paraParcela(j, p, 220));
 			} else if (t.porVaciar) {
 				que += "\n&fEstamos retirando su contenido: podrás construir enseguida.";

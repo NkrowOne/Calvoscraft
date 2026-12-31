@@ -65,7 +65,7 @@ Explica solo lo que ya está en el juego. Si cambian los precios, los comandos o
 | `STRIPE_AVISO` | Web | Secreto de los avisos (`whsec_…`), de la página de Stripe en la que se da de alta la dirección de abajo |
 | `CUPONES_SECRETO` | Web y juego, el mismo | Al menos 32 letras al azar, por ejemplo las de `openssl rand -hex 32` |
 | `CUPONES_REAL` | Web | Con `si` se admite una clave que cobra de verdad. Sin ella, la web la rechaza |
-| `STRIPE_GESTIONADO` | Web | Con `no`, el vendedor eres tú y no Stripe (Managed Payments): el IVA, las facturas y las reclamaciones pasan a ser cosa tuya |
+| `STRIPE_GESTIONADO` | Web | Vende siempre el titular. Sin esta variable, Stripe (Managed Payments, con el nombre de Link) cobra por su cuenta y se ocupa del IVA, los justificantes y las reclamaciones. Con `no`, pasan a ser cosa del titular |
 | `TITULAR_NOMBRE`, `TITULAR_NIF`, `TITULAR_DOMICILIO`, `TITULAR_CORREO` | Web | Quién vende. Salen en el aviso legal y en las condiciones. Sin los cuatro no se abre la venta real |
 | `CUPONES_WEB` | Juego | La dirección de esta web, si no es `https://minecraft.calvos.gg` |
 
@@ -77,9 +77,10 @@ En Stripe, los avisos van a `https://DIRECCIÓN/cupones/aviso`, con estos suceso
 - **Devolución:** se hace en Stripe, o la pide el comprador en la propia página (abajo), y el juego retira los cupones. Si ya se han gastado, retira lo último comprado con ellos.
 - **Desistimiento:** durante catorce días, cada compra de «Tus compras» lleva «Desistir del contrato aquí». Devuelve solo la parte de los cupones sin usar, contando como gastados los más antiguos. Con `STRIPE_GESTIONADO=no`, activa en Stripe los correos de las devoluciones: la ley pide un justificante.
 - **Condiciones:** `/cupones/condiciones`, en `publico/condiciones.html`. Con una clave de prueba se presentan como borrador. Si cambian los precios, los plazos o lo que se vende, hay que revisarlas y cambiar su fecha.
+- **Antes de abrir la venta:** las condiciones de Managed Payments no admiten «virtual currency, and similar digital assets» (apartado 3, letra f). Hay que confirmar con Stripe que los cupones se aceptan o cobrar de otra manera.
 - **Modo de prueba:** con una clave de prueba, solo los administradores del juego pueden abrir la compra.
 
-Los precios están en `PAQUETES` y `SUELTO`, en `cupones.js`; los paquetes de la página, en `publico/cupones.html`, y sus ejemplos, en `EJEMPLOS`. Los precios están también en `PAQUETES`, en `juego/Cupones.java`, y lo que cuestan las parcelas, en `PARCELAS` (web) y `Cupones.cuesta` (juego). El enlace del juego dice cuántas parcelas le quedan libres a quien compra (`m` y `g`): si no puede conseguir una, los paquetes grandes enseñan otro ejemplo. Para probar la compra entera sin cuenta de Stripe:
+Los precios están en `PAQUETES` y `SUELTO`, en `cupones.js`; los paquetes de la página, en `publico/cupones.html`, y sus ejemplos, en `EJEMPLOS`. La lista completa sale de `catalogo.js`, que se escribe con `node web/pruebas/catalogo.js` a partir del juego: las pruebas avisan si se queda atrás. Los precios están también en `PAQUETES`, en `juego/Cupones.java`, y lo que cuestan las parcelas, en `PARCELAS` (web) y `Cupones.cuesta` (juego). El enlace del juego dice cuántas parcelas le quedan libres a quien compra (`m` y `g`): si no puede conseguir una, los paquetes grandes enseñan otro ejemplo. Para probar la compra entera sin cuenta de Stripe:
 
     node pruebas/stripe_falso.js 4242 http://127.0.0.1:8080/cupones/aviso whsec_x
     STRIPE_CLAVE=sk_test_x STRIPE_AVISO=whsec_x CUPONES_SECRETO=… STRIPE_API=http://127.0.0.1:4242 STRIPE_PAGINA=http://127.0.0.1:4242 npm start

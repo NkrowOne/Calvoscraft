@@ -13,8 +13,9 @@ if (tienda) {
     precio.querySelector('small').textContent = resto;
     suelto.querySelector('[data-suma="-1"]').disabled = n <= 1;
     suelto.querySelector('[data-suma="1"]').disabled = n >= sueltos.max;
-    const [cifra, moneda] = tienda.querySelector('.paquete:has(:checked) .precio').textContent.trim().split(/(?=\s)/);
-    document.getElementById('total').innerHTML = `${cifra}<small>${moneda}</small>`;
+    const elegido = tienda.querySelector('.paquete:has(:checked) .precio'), [cifra, moneda] = (elegido?.textContent || '').trim().split(/(?=\s)/);
+    tienda.querySelector('.paga').textContent = elegido ? 'Pagar' : 'Elige un paquete';
+    document.getElementById('total').innerHTML = elegido ? `${cifra}<small>${moneda}</small>` : '';
     return n;
   };
   const elegirSueltos = () => {
@@ -59,12 +60,12 @@ if (vitrina) {
       elegido.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-pressed', 'true');
       elegido = b;
-      const { nombre, para, cupones, que } = b.dataset;
+      const { nombre, para, cupones, euros, que } = b.dataset;
       de('nombre').textContent = nombre;
       de('para').textContent = `${/pico/i.test(nombre) ? 'pico' : 'espada'} de ${para}`;
       de('que').textContent = que;
       de('cupones').textContent = cupones;
-      de('cupones').nextSibling.textContent = cupones === '1' ? ' cupón' : ' cupones';
+      de('euros').textContent = euros;
       fijo.src = b.querySelector('img').src;
       ver?.(Number(b.dataset.n));
     });

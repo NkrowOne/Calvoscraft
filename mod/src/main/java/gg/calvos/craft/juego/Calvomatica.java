@@ -366,6 +366,9 @@ public final class Calvomatica {
 	private static String dar(ServerPlayer j, Premios.Premio p) {
 		UUID id = j.getUUID();
 		if (Coleccion.repetido(j, p)) {
+			if (p.feria() != null && Cupones.ganar(id, p.feria().clave())) {
+				return " &7(lo tenías por cupones: no da vales)";
+			}
 			int vales = p.rareza().vales;
 			Parcelas.cambiar(id, c -> c.vales += vales);
 			return " &7(repetición: +" + vales + (vales == 1 ? " vale)" : " vales)");

@@ -51,7 +51,7 @@
   <fieldset>
     <legend class="oculto">Elige cuántos cupones quieres</legend>
     <label class="paquete p5">
-      <input type="radio" name="cupones" value="5">
+      <input type="radio" name="cupones" value="5" required>
       <span class="naipe">
         <img src="/img/cupones-5.webp" alt="" width="760" height="560">
         <span class="cuantos"><b>5</b> cupones</span>
@@ -71,7 +71,7 @@
       </span>
     </label>
     <label class="paquete p24 destacado">
-      <input type="radio" name="cupones" value="24" checked>
+      <input type="radio" name="cupones" value="24">
       <span class="naipe">
         <img src="/img/cupones-24.webp" alt="" width="760" height="560">
         <span class="cuantos"><b>24</b> cupones</span>
@@ -118,9 +118,10 @@
       <!--si:prueba--><p class="prueba"><b>Modo de prueba.</b> No se cobra nada. Paga con la tarjeta <span class="junto">4242 4242 4242 4242</span>, una fecha futura y tres cifras cualesquiera.</p><!--fin:prueba-->
       <!--si:aviso--><p class="fallo" role="alert">{{AVISO}}</p><!--fin:aviso-->
       <label class="acepto"><input type="checkbox" name="acepto" value="si" required><span>Solicito el suministro inmediato de los cupones y reconozco que perderé el derecho de desistimiento respecto de los que utilice.</span></label>
+      <label class="acepto"><input type="checkbox" name="mayor" value="si" required><span>Soy mayor de edad o tengo la autorización de mi madre, mi padre o mi tutor para hacer esta compra.</span></label>
     </div>
     <div class="pagar">
-      <button class="boton">Pagar <span id="total"></span></button>
+      <button class="boton"><span class="paga">Pagar</span> <span id="total"></span></button>
       <p>IVA incluido. Al pagar aceptas las <a href="/cupones/condiciones" target="_blank">condiciones de compra</a>.</p>
     </div>
   </div>
@@ -225,7 +226,7 @@
         <p class="para">Para tu <b data-de="para">espada de diamante</b></p>
         <h3 data-de="nombre">Espada del dragón</h3>
         <p data-de="que">Un dragón sujeta la hoja de cristal entre los dientes.</p>
-        <p class="vale"><b data-de="cupones">4</b> cupones</p>
+        <p class="vale" data-de="cupones">4 cupones</p> <span class="son" data-de="euros">{{EUROS_DRAGON}}</span>
         <p class="menor">Tu arma sigue siendo la misma: el daño, la velocidad y el desgaste no cambian.</p>
       </div>
       <div class="todos" role="group" aria-label="Aspectos">
@@ -238,10 +239,17 @@
 <section class="mas-cosas ancho">
   <h2>Y con los mismos cupones</h2>
   <ul>
-    <li class="de-musica"><img src="/img/cupones-instrumentos.webp" alt="Guitarra eléctrica, saxofón, acordeón, violín y trompeta" width="1314" height="439" loading="lazy"><h3>Instrumentos</h3><p>En Musicalvos, para tocar a solas o con más gente. Desde 1 cupón.</p></li>
-    <li class="de-juguetes"><img src="/img/cupones-juguetes.webp" alt="Pompero, dado gigante, bola de cristal, pollo de goma y cañón de confeti" width="1358" height="428" loading="lazy"><h3>Juguetes</h3><p>En el Bazar de Gus, para la plaza y para tu parcela. Desde 1 cupón.</p></li>
-    <li class="de-armas"><img src="/img/cupones-armeria.webp" alt="Katana, escudo del dragón, tridente de bronce, escudo de Medusa y arco recurvo" width="1400" height="520" loading="lazy"><h3>Otros 33 aspectos</h3><p>En la Armería, para espadas, escudos, arcos y más. 1 cupón cada uno.</p></li>
+    <li class="de-musica"><img src="/img/cupones-instrumentos.webp" alt="Guitarra eléctrica, saxofón, acordeón, violín y trompeta" width="1314" height="439" loading="lazy"><h3>Instrumentos</h3><p>En Musicalvos, para tocar a solas o con más gente. {{DE_INSTRUMENTOS}}.</p></li>
+    <li class="de-juguetes"><img src="/img/cupones-juguetes.webp" alt="Pompero, dado gigante, bola de cristal, pollo de goma y cañón de confeti" width="1358" height="428" loading="lazy"><h3>Juguetes</h3><p>En el Bazar de Gus, para la plaza y para tu parcela. {{DE_JUGUETES}}.</p></li>
+    <li class="de-armas"><img src="/img/cupones-armeria.webp" alt="Katana, escudo del dragón, tridente de bronce, escudo de Medusa y arco recurvo" width="1400" height="520" loading="lazy"><h3>Otros 33 aspectos</h3><p>En la Armería, para espadas, escudos, arcos y más. 1 cupón cada uno ({{SUELTO_LISO}}).</p></li>
   </ul>
+  <details class="lista">
+    <summary>Lista completa de precios</summary>
+    <div class="grupos">
+{{LISTA}}
+    </div>
+    <p class="menor">En euros, lo que cuesta reunir esos cupones con los paquetes que mejor salen, IVA incluido.</p>
+  </details>
 </section>
 <!--fin:escaparate-->
 
@@ -261,14 +269,14 @@
     <div><dt>¿Caducan los cupones?</dt><dd>No. Puedes guardarlos el tiempo que quieras.</dd></div>
     <div><dt>¿Puedo regalarlos o cambiarlos por monedas?</dt><dd>No. Son para tu jugador, y lo que consigues con ellos tampoco se puede vender.</dd></div>
     <div><dt>¿Puedo elegir la parcela?</dt><dd>Sí. Visítalas en el juego y quédate con la que más te guste de las que estén libres. No hace falta tener la mediana para conseguir la grande.</dd></div>
-    <div><dt>¿Y si no me llegan?</dt><dd>Escríbenos en <a href="{{DISCORD}}">Discord</a> con tu nombre de jugador. Los entregamos o devolvemos el dinero.</dd></div>
+    <div><dt>¿Y si no me llegan?</dt><dd>Escríbenos a {{CORREO}} o en <a href="{{DISCORD}}">Discord</a>, con tu nombre de jugador y el recibo. Los entregamos o devolvemos el dinero.</dd></div>
     <div><dt>¿Puedo devolverlos?</dt><dd>Sí, los que no hayas usado, durante {{PLAZO}} días. El botón está en esta página, junto a cada compra.</dd></div>
   </dl>
 </section>
 
 <section class="aviso-legal ancho">
   <h2>Aviso legal</h2>
-  <p>La adquisición de cupones se rige por las <a href="/cupones/condiciones">condiciones generales de contratación</a>. Titular del servicio: {{TITULAR_NOMBRE}}, NIF {{TITULAR_NIF}}, con domicilio en {{TITULAR_DOMICILIO}}. Contacto: {{TITULAR_CORREO}}.<!--si:gestionado--> El cobro, la factura y la liquidación de los impuestos corresponden a Link, servicio del grupo Stripe, que figura como vendedor en el justificante de pago.<!--fin:gestionado--></p>
+  <p>La adquisición de cupones se rige por las <a href="/cupones/condiciones">condiciones generales de contratación</a>. Titular del servicio (en adelante, «el Titular»): {{TITULAR_NOMBRE}}, NIF {{TITULAR_NIF}}, con domicilio en {{TITULAR_DOMICILIO}}. Contacto: {{TITULAR_CORREO}}. El Titular es el vendedor.<!--si:gestionado--> El cobro, el justificante de pago y la liquidación de los impuestos indirectos se realizan, por cuenta del Titular, a través de Link, servicio del grupo Stripe.<!--fin:gestionado--></p>
   <p>Los precios se expresan en euros e incluyen el Impuesto sobre el Valor Añadido. Los cupones son contenido digital de uso personal e intransferible en CalvosCraft; no constituyen dinero electrónico ni son reembolsables, salvo en los supuestos previstos por la ley y en las condiciones. El consumidor dispone de {{PLAZO}} días naturales para desistir del contrato respecto de los cupones no utilizados. Respecto de los utilizados, el derecho se extingue conforme al artículo 103.m) del Real Decreto Legislativo 1/2007, de 16 de noviembre. La contratación por menores de edad requiere la autorización de quien ejerza su patria potestad o tutela.</p>
 </section>
 <!--fin:escaparate-->

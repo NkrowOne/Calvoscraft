@@ -112,7 +112,7 @@ function crearCupones(env, web, avisar = console.warn) {
   if (!deStripe) avisar('Cupones: falta STRIPE_AVISO. Las compras llegarán al juego en el repaso, con unos minutos de retraso.');
   const api = (env.STRIPE_API || 'https://api.stripe.com').replace(/\/+$/, '');
   const pagina = (env.STRIPE_PAGINA || 'https://checkout.stripe.com').replace(/\/+$/, '');
-  /** Stripe es quien vende: IVA, facturas y reclamaciones. Con «no», el vendedor es el dueño de la cuenta. */
+  /** Link, de Stripe, cobra por cuenta del titular: justificantes, IVA y reclamaciones. Con «no», de eso se encarga el titular, que es quien vende en los dos casos. */
   const gestionado = env.STRIPE_GESTIONADO !== 'no';
 
   const avisos = new Map(), codigos = new Map(), intentos = new Map();

@@ -8,6 +8,7 @@ const { candidatas, crearEstado } = require('./estado');
 const autores = require('./creditos');
 const { anunciar, crearGitHub } = require('./github');
 const tienda = require('./cupones');
+const CATALOGO = require('./catalogo');
 
 const PUBLICO = path.join(__dirname, 'publico');
 const FOTOS = path.join(PUBLICO, 'fotos');
@@ -35,6 +36,8 @@ const SEGURIDAD = {
 };
 
 const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** El correo de quien vende, para escribirle. */
+const CORREO = (c) => (c ? `<a href="mailto:${escapar(c)}">${escapar(c)}</a>` : '<i>(correo pendiente de indicar)</i>');
 const listar = (carpeta) => {
   try {
     return fs.readdirSync(carpeta).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
@@ -131,7 +134,7 @@ function componer(todas, base = plantilla) {
   // Las que ya salen en la página no se repiten en la galería.
   const fotos = todas.filter((f) => !plantilla.includes('/fotos/' + f));
   const windows = github.launcher('windows'), mac = hayMac(github.version());
-  const partes = { mac, 'sin-mac': !mac, huella: Boolean(windows.sha256), bedrock: Boolean(bedrock), cupones: Boolean(cupones?.real), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
+  const partes = { mac, 'sin-mac': !mac, huella: Boolean(windows.sha256), bedrock: Boolean(bedrock), cupones: Boolean(cupones?.real), 'sin-cupones': !cupones?.real, fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
   const valores = {
     DIRECCION: escapar(DIRECCION),
     DISCORD: escapar(DISCORD),
@@ -156,6 +159,7 @@ function componer(todas, base = plantilla) {
       return [[clave, escapar(url)], [`${clave}_MEGAS`, megas ? `${megas} MB. ` : '']];
     })),
     WEB: escapar(WEB),
+    CORREO: CORREO(cupones?.titular.TITULAR_CORREO),
     FOTOS: galeria(fotos),
   };
   // Un nombre tan largo solo se parte por sus separaciones, nunca por mitad de una palabra
@@ -247,19 +251,29 @@ const enGrande = (centimos) => euros(centimos).replace(/(\d+)(.+)/, '<b>$1</b><s
 const ASPECTOS = JSON.parse(fs.readFileSync(path.join(PUBLICO, 'aspectos.json'), 'utf8'));
 const foto = (clave) => `/img/aspecto-${clave.replace('_', '-')}.webp`;
 /** De los aspectos solo hace falta la forma cuando se ven en grande: el resto va ya en la página. */
-const EXPOSITOR = ASPECTOS.map((a, i) => `<button type="button" aria-pressed="${a.clave === 'dragon_espada'}" data-n="${i}" data-nombre="${escapar(a.nombre)}" data-para="${a.para}" data-cupones="${a.cupones}" data-que="${escapar(a.que)}"><img src="${foto(a.clave)}" alt="${escapar(a.nombre)}" width="360" height="360" loading="lazy" decoding="async"><span>${a.cupones}</span></button>`).join('\n');
+const EXPOSITOR = ASPECTOS.map((a, i) => `<button type="button" aria-pressed="${a.clave === 'dragon_espada'}" data-n="${i}" data-nombre="${escapar(a.nombre)}" data-para="${a.para}" data-cupones="${tienda.cuantos(a.cupones)}" data-euros="${euros(tienda.minimo(a.cupones))}" data-que="${escapar(a.que)}"><img src="${foto(a.clave)}" alt="${escapar(a.nombre)}" width="360" height="360" loading="lazy" decoding="async"><span>${a.cupones}</span></button>`).join('\n');
 const PRECIOS = Object.fromEntries([['SUELTO', enGrande(tienda.SUELTO)], ['SUELTO_LISO', euros(tienda.SUELTO)], ['SUELTO_CENTIMOS', tienda.SUELTO], ['SUELTOS', tienda.SUELTOS], ['PLAZO', tienda.PLAZO], ...Object.keys(tienda.PAQUETES).map(Number).flatMap((n) => [
   [`PRECIO_${n}`, enGrande(tienda.precio(n))], [`LISO_${n}`, euros(tienda.precio(n))], [`AHORRO_${n}`, euros(tienda.ahorro(n))],
   [`EJEMPLO_${n}`, (tienda.EJEMPLOS[n] || []).map((k) => `<img src="${foto(k)}" alt="" width="360" height="360" loading="lazy" decoding="async">`).join('')],
 ])]);
 for (const [t, n] of Object.entries(tienda.PARCELAS)) Object.assign(PRECIOS, { [`CUPONES_${t.toUpperCase()}`]: tienda.cuantos(n), [`DESDE_${t.toUpperCase()}`]: euros(tienda.minimo(n)) });
+/** Lo que cuestan los de un grupo del catálogo: «De 1 a 3 cupones (de 1,49 € a 4,47 €)». */
+const ENTRE = (grupo) => {
+  const [menos, mas] = [Math.min, Math.max].map((f) => f(...CATALOGO[grupo].map(([, n]) => n)));
+  return `De ${menos} a ${tienda.cuantos(mas)} (de ${euros(tienda.minimo(menos))} a ${euros(tienda.minimo(mas))})`;
+};
+Object.assign(PRECIOS, {
+  EUROS_DRAGON: euros(tienda.minimo(ASPECTOS.find((a) => a.clave === 'dragon_espada').cupones)),
+  DE_INSTRUMENTOS: ENTRE('Instrumentos'), DE_JUGUETES: ENTRE('Juguetes'),
+  LISTA: Object.entries({ Parcelas: Object.entries(tienda.PARCELAS).map(([t, n]) => [t.replace(/^./, (c) => c.toUpperCase()), n]), ...CATALOGO }).map(([grupo, l]) => `<section><h3>${grupo}</h3><dl>${[...new Set(l.map(([, n]) => n))].map((n) => `<div><dt>${tienda.cuantos(n)}<span>${euros(tienda.minimo(n))}</span></dt><dd>${l.filter(([, x]) => x === n).map(([nombre]) => escapar(nombre)).join(', ')}</dd></div>`).join('')}</dl></section>`).join('\n'),
+});
 /** Cuántas parcelas de ese tamaño puede conseguir quien compra; sin el dato, nada. */
 const QUEDAN = (n) => (n === undefined ? '' : `<span class="quedan">${n < 0 ? 'Ya tienes una' : n === 0 ? 'Ahora no queda ninguna libre' : n === 1 ? 'Queda 1 libre' : `Quedan ${n} libres`}</span>`);
 const GRANDES = (n, quedan) => {
   const [parcela, dice] = tienda.grandes(n, quedan);
   return `${parcela ? `<img class="parcela" src="/img/parcela-${parcela}.webp" alt="" width="640" height="560" loading="lazy" decoding="async">` : `<span class="minis">${tienda.EJEMPLOS[24].map((k) => `<img src="${foto(k)}" alt="" width="360" height="360" loading="lazy" decoding="async">`).join('')}</span>`}<span>${dice}</span>`;
 };
-const DATOS = cupones && Object.fromEntries(Object.entries(cupones.titular).map(([k, v]) => [k, v ? escapar(v) : '<i>(pendiente de indicar)</i>']));
+const DATOS = cupones && { ...Object.fromEntries(Object.entries(cupones.titular).map(([k, v]) => [k, v ? escapar(v) : '<i>(pendiente de indicar)</i>'])), CORREO: CORREO(cupones.titular.TITULAR_CORREO) };
 const condiciones = cupones && comprimir(TIPOS['.html'], rellenar(plantillaCondiciones, { borrador: !cupones.real, gestionado: cupones.gestionado, 'sin-gestionar': !cupones.gestionado }, { ...DATOS, ...PRECIOS, WEB: escapar(new URL(WEB).host), DISCORD: escapar(DISCORD) }));
 
 /** @param que «compra», «entrada», «gracias», «espera», «desistir» o «desistido»; @param aviso lo que ha fallado, si ha fallado algo */
@@ -321,7 +335,8 @@ async function atenderCupones(req, res, url) {
   if (url === '/cupones/pagar') {
     const enlace = datos.get('j') || '', jugador = cupones.leerEnlace(enlace);
     if (!jugador || jugador.caducado) return paginaCupones(req, res, 'entrada', { aviso: CADUCADO, codigo: 400 });
-    if (datos.get('acepto') !== 'si') return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Marca la casilla para poder continuar.', codigo: 400 });
+    if (datos.get('acepto') !== 'si' || datos.get('mayor') !== 'si') return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Marca las dos casillas para poder continuar.', codigo: 400 });
+    if (!datos.get('cupones')) return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Elige cuántos cupones quieres.', codigo: 400 });
     const cuantos = Number(datos.get(datos.get('cupones') === 'sueltos' ? 'sueltos' : 'cupones'));
     if (!tienda.precio(cuantos)) return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: `Sueltos se venden de 1 a ${tienda.SUELTOS} cupones. Para más, elige un paquete.`, codigo: 400 });
     try {

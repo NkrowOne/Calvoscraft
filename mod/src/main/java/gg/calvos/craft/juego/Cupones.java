@@ -110,6 +110,8 @@ public final class Cupones {
 		boolean real;
 		/** Una parcela cerrada porque se devolvió su dinero: no cuenta como gastado hasta que se vuelva a pagar. */
 		boolean impagado;
+		/** Un objeto que después le ha tocado en la Calvomática: es suyo aunque se devuelva el dinero. */
+		boolean ganado;
 	}
 
 	/** Lo guarda {@link Parcelas}, junto con las cuentas: así, una copia restaurada es coherente. */
@@ -234,23 +236,36 @@ public final class Cupones {
 		return 0;
 	}
 
-	/** Lo que cuesta un aspecto, un instrumento o un juguete, o 0 si no se vende por cupones. */
+	/** Lo que cuesta un aspecto, un instrumento o un juguete, o 0 si no se vende por cupones. Nada de lo que se lleva a la espalda: Minecraft no deja vender capas. */
 	static int cuesta(String clave) {
 		Aspectos.Aspecto a = Aspectos.de(clave);
 		if (a != null) {
 			return a.cupones();
 		}
 		Feria.Objeto o = Feria.de(clave);
-		return o == null || o.clase() == Feria.Clase.ESPALDA || SOLO_MONEDAS.contains(clave) ? 0 : equivale(Bazar.precio(clave));
+		return o == null || o.espalda() || SOLO_MONEDAS.contains(clave) ? 0 : equivale(Bazar.precio(clave));
 	}
 
 	private static boolean suyo(UUID id, String clave) {
 		return Aspectos.de(clave) != null ? Parcelas.cuenta(id).aspectos.contains(clave) : Parcelas.cuenta(id).feria.contains(clave);
 	}
 
-	/** Si lo consiguió con cupones: entonces no sale de sus manos. */
+	/** Si lo tiene solo por los cupones: entonces no sale de sus manos. */
 	static boolean pagado(UUID id, String clave) {
-		return Parcelas.cupones().gastos.stream().anyMatch(g -> g.jugador.equals(id) && g.que.equals(clave));
+		return Parcelas.cupones().gastos.stream().anyMatch(g -> g.jugador.equals(id) && g.que.equals(clave) && !g.ganado);
+	}
+
+	/**
+	 * Le ha tocado en la Calvomática algo que tenía por los cupones. No da vales, porque pagar ayudaría a conseguir otros premios: desde ahora cuenta como ganado, y el
+	 * siguiente repetido ya los da. Le va igual que a quien no lo ha comprado. @return si era así
+	 */
+	static boolean ganar(UUID id, String clave) {
+		List<Gasto> l = Parcelas.cupones().gastos.stream().filter(g -> g.jugador.equals(id) && g.que.equals(clave) && !g.ganado).toList();
+		l.forEach(g -> g.ganado = true);
+		if (!l.isEmpty()) {
+			Parcelas.guardar();
+		}
+		return !l.isEmpty();
 	}
 
 	static String faltan(int n) {
@@ -337,7 +352,7 @@ public final class Cupones {
 		int cuesta = cuesta(p.tamano()), falta = cuesta - saldo(j.getUUID());
 		String texto = (Parcelas.titulo(p.id()) == null ? "Comprar por " : "Recuperar por ") + cupones(cuesta);
 		return falta > 0 ? List.of(boton(ICONO, "&fConseguir cupones", "&7Cuesta " + cuesta + ", desde " + euros(cuesta) + ". " + faltan(falta), ancho, orden("/cupones")))
-			: List.of(boton(ICONO, "&f" + texto, "&7Tienes " + cupones(saldo(j.getUUID())), ancho, orden("/cupones parcela " + p.id())));
+			: List.of(boton(ICONO, "&f" + texto, "&7Son " + euros(cuesta) + ". Tienes " + cupones(saldo(j.getUUID())), ancho, orden("/cupones parcela " + p.id())));
 	}
 
 	/** Las dos que se venden, cuántas quedan y cómo elegir una. */
@@ -375,7 +390,7 @@ public final class Cupones {
 		boolean cerrada = Parcelas.titulo(p.id()) != null;
 		if (!seguro) {
 			Ventanas.abrir(j, "&l¿" + (cerrada ? "Recuperar" : "Comprar") + " la parcela " + p.id() + "?", true, DialogAction.CLOSE,
-				List.of(texto("&fEs " + p.tamano().nombre + ", de " + p.lado() + "×" + p.lado() + ". Cuesta &e" + cupones(cuesta) + "&f y te " + (tiene - cuesta == 1 ? "quedará " : "quedarán ") + cupones(tiene - cuesta) + "."
+				List.of(texto("&fEs " + p.tamano().nombre + ", de " + p.lado() + "×" + p.lado() + ". Cuesta &e" + cupones(cuesta) + " &f(" + euros(cuesta) + ") y te " + (tiene - cuesta == 1 ? "quedará " : "quedarán ") + cupones(tiene - cuesta) + "."
 					+ "\n\nNo se puede vender. Si la dejas, se elimina su contenido y los cupones no se devuelven.")), List.of(),
 				List.of(Ventanas.principal(boton(ICONO, "&f&l" + (cerrada ? "Recuperar" : "Comprar") + " por " + cupones(cuesta), null, 220, orden("/cupones parcela " + p.id() + " confirmar")))), boton("Cancelar", null, 120, null), 1);
 			return;
@@ -492,7 +507,7 @@ public final class Cupones {
 			return;
 		}
 		Parcelas.cupones().gastos.remove(g);
-		if (!pagado(g.jugador, g.que)) {
+		if (!g.ganado && !pagado(g.jugador, g.que)) {
 			Parcelas.cambiar(g.jugador, c -> (Aspectos.de(g.que) != null ? c.aspectos : c.feria).remove(g.que));
 		}
 	}
@@ -507,7 +522,9 @@ public final class Cupones {
 				break;
 			}
 			quitar(g);
-			perdido.add(nombre(g.que) + (g.impagado ? " (cerrada)" : ""));
+			if (!g.ganado) {
+				perdido.add(nombre(g.que) + (g.impagado ? " (cerrada)" : ""));
+			}
 		}
 		return perdido;
 	}
@@ -797,7 +814,7 @@ public final class Cupones {
 			l.add(Ventanas.principal(boton(ICONO, "&f&lComprar cupones", "&7Se abre la web de CalvosCraft. Pagas con Stripe", 220, Ventanas.enlace(WEB + "/cupones?j=" + enlace(j)))));
 		}
 		l.add(boton("calvoscraft:arma/dragon_espada", "&fAspectos de espadas y picos", "&7Fausto, en la Armería", 220, orden("/arsenal")));
-		l.add(boton("calvoscraft:arma/guitarra", "&fInstrumentos", "&7Lola, en Musicalvos", 220, orden("/instrumentos")));
+		l.add(boton("calvoscraft:arma/electrica", "&fInstrumentos", "&7Lola, en Musicalvos", 220, orden("/instrumentos")));
 		l.add(boton("calvoscraft:arma/pompero", "&fJuguetes", "&7Gus, en el Bazar", 220, orden("/bazar")));
 		l.add(boton("grass_block", "&fParcelas", "&7Una mediana o una grande", 220, orden("/cupones parcelas")));
 		if (compro(j.getUUID())) {

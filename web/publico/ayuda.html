@@ -598,11 +598,11 @@
     <summary><span><b>Cupones</b><small>Qué son, cómo se consiguen y en qué se usan</small></span></summary>
     <p>Escribe <code>/cupones</code> para comprarlos y ver los que tienes. Cada uno cuesta 1,49 €, y en paquetes de 5, 11, 24, 80 o 130 sale a menos. <span class="solo-java">Se abre la página de la compra y pagas con Stripe.</span><span class="solo-bedrock">Verás un código: escríbelo en <a href="/cupones">{{DIRECCION}}/cupones</a> desde cualquier navegador y paga con Stripe.</span> Llegan al juego en unos segundos.</p>
     <ul class="ordenes texto">
-      <li><b>En qué se usan</b><span>En los aspectos de Fausto y en muchos instrumentos y juguetes. Casi todos se venden también por monedas; los aspectos por material, solo por cupones.</span></li>
+      <li><b>En qué se usan</b><span>En los aspectos de Fausto y en muchos instrumentos y juguetes. Casi todos se venden también por monedas; los aspectos por material, solo por cupones. En <a href="/cupones">la página de compra</a> está la lista completa de precios.</span></li>
       <li><b>Parcelas</b><span>Una mediana cuesta 80 cupones y una grande, 115, aunque no tengas la mediana. Elígela en <code>/cupones parcelas</code>. Puedes tener una de cada tamaño, y las compradas con cupones no se pueden vender.</span></li>
       <li class="solo-java"><b>Precios en cupones</b><span>Pulsa «Cupones» en la ficha de cualquier artículo de la tienda y verás los precios en cupones. Con «Monedas» vuelves a los de siempre.</span></li>
-      <li><b>Sin ventajas</b><span>Lo que se compra con cupones no te hace más fuerte. Los cupones no se pueden regalar ni cambiar por monedas.</span></li>
-      <li><b>Tus compras</b><span>Están en <code>/cupones compras</code>. Los cupones que no hayas usado se pueden devolver durante 14 días, en la página de la compra. Si algo no llega, escríbenos en <a href="{{DISCORD}}">Discord</a>.</span></li>
+      <li><b>Sin ventajas</b><span>Lo que se compra con cupones no te hace más fuerte. Los cupones no se pueden regalar ni cambiar por monedas. Si en la Calvomática te toca un objeto que compraste con cupones, esa primera vez no da vales.</span></li>
+      <li><b>Tus compras</b><span>Están en <code>/cupones compras</code>. Los cupones que no hayas usado se pueden devolver durante 14 días, en la página de la compra. Si algo no llega, escríbenos a {{CORREO}} o en <a href="{{DISCORD}}">Discord</a>.</span></li>
     </ul>
   </details><!--fin:cupones-->
   <details class="mas" id="ambiente">
@@ -1574,7 +1574,8 @@
     </details>
     <details>
       <summary>¿Se puede comprar algo con dinero real?</summary>
-      <p>No. Las monedas, los objetos y los premios se consiguen jugando.</p>
+      <!--si:sin-cupones--><p>No. Las monedas, los objetos y los premios se consiguen jugando.</p><!--fin:sin-cupones-->
+      <!--si:cupones--><p>Solo <a href="#cupones">cupones</a>, que sirven para aspectos, instrumentos, juguetes y parcelas, y no dan ventaja. Las monedas y los rangos no se venden.</p><!--fin:cupones-->
     </details>
   </div>
 </article>

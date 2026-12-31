@@ -59,7 +59,8 @@ final class VentanaCalvomatica {
 					Arrays.stream(Premios.Rareza.values()).map(r -> fila(r.color + r.nivel, "&f" + r.peso + " %", r.vales == 0 ? "&7—" : "&f" + r.vales + (r.vales == 1 ? " vale" : " vales"), r.vales == 0 ? "&7—" : "&f" + r.canje() + " vales")).toList()
 				),
 				Ventanas.barra(c.sinOro, Calvomatica.SEGURO, "&6Ultrarraro &fgarantizado cada " + Calvomatica.SEGURO + " tiradas de una misma cápsula. En la clásica te quedan &6" + (Calvomatica.SEGURO - c.sinOro) + "&f."),
-				texto("&fLos premios permanentes repetidos se convierten en vales. Con ellos eliges el gorro o el aura que te falte en «Mi colección», el arma en la Armería, con Fausto, y el objeto en el Bazar. Un arma cuesta el doble. Tienes &e" + c.vales + (c.vales == 1 ? " vale" : " vales") + "&f.\n&7No se admite dinero real. Agáchate para omitir la animación.")
+				texto("&fLos premios permanentes repetidos se convierten en vales. Con ellos eliges el gorro o el aura que te falte en «Mi colección», el arma en la Armería, con Fausto, y el objeto en el Bazar. Un arma cuesta el doble. Tienes &e" + c.vales + (c.vales == 1 ? " vale" : " vales") + "&f."
+					+ (Cupones.ve(j) ? " Un objeto comprado con cupones no da vales la primera vez que te toca." : "") + "\n&7No se admite dinero real" + (Cupones.ve(j) ? " ni cupones" : "") + ". Agáchate para omitir la animación.")
 			),
 			List.of(dibujado("chest", boton("&bPremios", "&7Todos los que pueden tocar", 244, "/calvomatica premios"))), volver(), 1
 		);

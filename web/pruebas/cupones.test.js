@@ -7,6 +7,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { crear } = require('./stripe_falso');
+const { catalogo } = require('./catalogo');
 const { EJEMPLOS, PARCELAS, crearCupones, grandes, minimo, precio } = require('../cupones');
 
 const SECRETO = 'un-secreto-de-prueba-con-32-letras-o-mas';
@@ -30,7 +31,7 @@ async function juego(pide = {}, { clave = SECRETO, t = Math.floor(Date.now() / 1
   return r.ok ? r.json() : r.status;
 }
 const pon = (ruta, campos) => fetch(url + ruta, { method: 'POST', redirect: 'manual', body: new URLSearchParams(campos) });
-const pagar = (campos = {}) => pon('/cupones/pagar', { j: enlace(), cupones: '11', acepto: 'si', ...campos });
+const pagar = (campos = {}) => pon('/cupones/pagar', { j: enlace(), cupones: '11', acepto: 'si', mayor: 'si', ...campos });
 /** Compra de principio a fin. @returns la última compra que hay en Stripe */
 async function comprar(campos) {
   const r = await pagar(campos);
@@ -70,6 +71,33 @@ test('precios: cada ejemplo gasta su paquete entero, y los aspectos de la págin
   assert.deepEqual(aspectos.map((a) => [a.clave, a.nombre, a.para, a.cupones, a.que]), suyos, 'si cambian, ejecuta web/portada/cupones/empaquetar.py');
   assert.deepEqual([1, 4, 5, 11, 24, 80, 130].map(precio), [149, 596, 699, 1199, 2199, 6199, 9999]);
   for (const n of [0, -1, 1.5, 7, 28, 140, NaN]) assert.equal(precio(n), 0);
+});
+
+test('catálogo: es el del juego, sin nada que se lleve a la espalda, y la página lo enseña entero con euros', async () => {
+  assert.deepEqual(require('../catalogo'), catalogo(), 'ejecuta «node web/pruebas/catalogo.js»');
+  const nombres = Object.values(catalogo()).flat().map(([nombre]) => nombre);
+  assert.equal(nombres.length, 69);
+  for (const no of ['Guitarra española', 'Alas de plumas', 'Farolillo de verbena', 'Búho mensajero', 'Paraguas', 'Pistola de agua', 'Cencerro', 'Silbato', 'Bocina del Campeón']) assert.ok(!nombres.includes(no), no);
+  const html = await (await fetch(`${url}/cupones`)).text(), lista = html.slice(html.indexOf('class="lista"'), html.indexOf('</details>'));
+  for (const nombre of nombres) assert.ok(lista.includes(nombre), nombre);
+  assert.ok(lista.includes('3 cupones<span>4,47\u00a0€') && lista.includes('80 cupones<span>61,99\u00a0€') && html.includes('De 1 a 3 cupones (de 1,49\u00a0€ a 4,47\u00a0€)'));
+});
+
+test('con la venta abierta, la portada y la guía dejan de decir que nada se compra con dinero', async () => {
+  const puerto = PUERTO + 1000, otra = spawn(process.execPath, [path.join(__dirname, '../servidor.js')], {
+    env: { ...process.env, PORT: puerto, DESCARGAS: '/no-hay', MC_DIRECCION: '127.0.0.1:1', WEB_URL: url, GITHUB_API: 'http://127.0.0.1:1', GITHUB_VERSIONES: 'http://127.0.0.1:1', STRIPE_CLAVE: 'sk_live_de_mentira', STRIPE_AVISO: 'whsec_x', CUPONES_SECRETO: SECRETO, CUPONES_REAL: 'si', STRIPE_API: 'http://127.0.0.1:1', TITULAR_NOMBRE: 'a', TITULAR_NIF: 'b', TITULAR_DOMICILIO: 'c', TITULAR_CORREO: 'ventas@ejemplo.es' },
+  });
+  try {
+    await new Promise((bien) => otra.stdout.once('data', bien));
+    const ver = async (desde, ruta) => (await fetch(`http://127.0.0.1:${desde}${ruta}`)).text();
+    const [antes, guia, luego, guiaLuego, compra] = await Promise.all([ver(PUERTO, '/'), ver(PUERTO, '/ayuda'), ver(puerto, '/'), ver(puerto, '/ayuda'), ver(puerto, '/cupones')]);
+    assert.ok(antes.includes('nunca con dinero real. Construye') && !antes.includes('/cupones') && guia.includes('<p>No. Las monedas') && !guia.includes('cupones'));
+    assert.ok(!luego.includes('nunca con dinero real. Construye') && luego.includes('o con <a href="/cupones">cupones</a>') && luego.includes('dinero real ni cupones'));
+    assert.ok(!guiaLuego.includes('<p>No. Las monedas') && guiaLuego.includes('<p>Solo <a href="#cupones">cupones</a>') && guiaLuego.includes('mailto:ventas@ejemplo.es'));
+    assert.ok(compra.includes('mailto:ventas@ejemplo.es') && !compra.includes('pendiente') && !compra.includes('Modo de prueba'));
+  } finally {
+    otra.kill();
+  }
 });
 
 test('parcelas: cuestan lo mismo que en el juego y solo se ofrecen a quien puede conseguirlas', async () => {
@@ -115,6 +143,7 @@ test('página: un enlace falso, cambiado o caducado no deja comprar', async () =
 
 test('pago: hace falta aceptar, y solo existen los cinco paquetes y de uno a cuatro sueltos', async () => {
   assert.equal((await pagar({ acepto: '' })).status, 400);
+  assert.equal((await pagar({ mayor: '' })).status, 400, 'sin decir que es mayor de edad o que tiene permiso');
   for (const cupones of ['7', '-5', '11.5', '1000', '']) assert.equal((await pagar({ cupones })).status, 400, cupones);
   for (const sueltos of ['0', '-1', '1.5', '6', '99', 'x']) assert.equal((await pagar({ cupones: 'sueltos', sueltos })).status, 400, sueltos);
   assert.equal(stripe.sesiones.size, 0);

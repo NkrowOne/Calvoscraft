@@ -401,7 +401,7 @@
   <div class="ancho">
     <div class="cabeza">
       <h2>La primera parcela, gratis</h2>
-      <p>Las demás se consiguen con monedas del juego, nunca con dinero real. Construye en modo creativo con los amigos que autorices. <a href="/ayuda#parcela">Consigue la tuya</a></p>
+      <p><!--si:sin-cupones-->Las demás se consiguen con monedas del juego, nunca con dinero real.<!--fin:sin-cupones--><!--si:cupones-->Las demás se consiguen con monedas del juego o con <a href="/cupones">cupones</a>.<!--fin:cupones--> Construye en modo creativo con los amigos que autorices. <a href="/ayuda#parcela">Consigue la tuya</a></p>
     </div>
     <ul class="escala">
       <li><img src="/img/parcela-1.webp" alt="" width="318" height="215" loading="lazy"><b>Pequeña</b><span>14 × 14</span></li>
@@ -449,7 +449,7 @@
   <div class="ancho">
     <div class="texto">
       <h2>La Calvomática</h2>
-      <p>Entrega un premio a cambio de monedas del juego. Ningún premio da ventaja en los combates y no se admite dinero real.</p>
+      <p>Entrega un premio a cambio de monedas del juego. Ningún premio da ventaja en los combates y no se admite dinero real<!--si:cupones--> ni cupones<!--fin:cupones-->.</p>
       <button class="boton oro" type="button" id="tirar">Hacer una tirada de prueba</button>
     </div>
     <img class="maquina" src="/img/calvomatica.webp" alt="La Calvomática: una máquina de bolas azul y dorada, con una corona y la esfera de cristal llena de cápsulas" width="1100" height="1100" loading="lazy">
