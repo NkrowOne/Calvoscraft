@@ -8,6 +8,7 @@
      "icono": "gold_ingot",
      "titulo": "Sala de la Suerte",
      "cambios": [
+      "Las tragaperras muestran las monedas que entran y las que ganas, y cada premio con su dibujo.",
       "La Calvomática puede darte dos tiradas gratis para las tragaperras."
      ]
     },
