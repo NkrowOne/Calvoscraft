@@ -742,7 +742,7 @@
  "respuesta": "La Calvomática puede darte dos tiradas gratis para las tragaperras. Valen en cualquiera de ellas y se usan antes que tus monedas. Escribe \"/suerte\" para llegar."},
 {"id": "suerte", "tema": "la Sala de la Suerte",
  "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos"],
- "respuesta": "Está en el Palacio de las Artes. La rueda es gratis una vez al día; después cuesta 50 monedas. Las tragaperras cuestan 10, 25 o 50: la de la mina da materiales, y la del dragón, objetos. Escribe \"/suerte\"."},
+ "respuesta": "Está en el Palacio de las Artes. La rueda es gratis una vez al día; después cuesta 50 monedas. Las tragaperras cuestan 10, 25 o 50; la de la mina da materiales. Para ver los premios de cada una, haz clic en su tabla. Escribe \"/suerte\"."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],

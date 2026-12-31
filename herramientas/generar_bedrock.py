@@ -1198,6 +1198,46 @@ def suerte():
     entidad("bote", [q["description"]["identifier"].split(".")[-1] for q in formas], dibujos, pintores, animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["postura"]})
 
 
+def lluvia():
+    """El dinero de las tragaperras: una figura con todas las monedas, que solo existe mientras se mueven. Las cuentas son las de Lluvia.java; allí van hasta quien ha jugado y aquí, hacia delante."""
+    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/Lluvia.java").read_text()
+    lista = lambda n: [float(v.strip(" F")) for v in re.search(rf"\b{n} = \{{(.+?)\}}", java)[1].split(",")]
+    n = lambda q: float(re.search(rf"\b{q} = ([\d.]+)F?[,;]", java)[1])
+    tope, atlas, giros = int(n("TOPE")), Atlas(), {}
+    huesos = [{"name": "todo", "pivot": [0, 0, 0]}]
+    mano, ranura, sale, llegan, abren, destino = (lista(q) for q in ("MANO", "RANURA", "SALE", "LLEGAN", "ABREN", "DESTINO"))
+    entre = lambda v: f"math.clamp({v}, 0, 1)"
+    suelto = lambda k, paso: (k * paso + 0.31) % 1
+    va = lambda a, b, u: f"({r(a)} + {r(b - a)} * {u})"
+    entra, tic = f"{P('entra')} == 1", "v.t"
+    for k in range(tope):
+        huesos.append({"name": f"m{k}", "parent": "todo", "pivot": [0, 0, 0], "cubes": sum(cubos("suerte/moneda", atlas, n("MONEDA")).values(), [])})
+        l = suelto(k, 0.618) - 0.5
+        s = f"(v.t - {r(k * n('CADA'))})"
+        a, b, h = entre(f"{s} / {n('CAE'):g}"), entre(f"({s} - {n('CAE'):g}) / {n('BOTA'):g}"), entre(f"{s} / {n('CAE') + n('BOTA'):g}")
+        c = entre(f"(v.t - v.recoge - {r(k * 0.6)}) / {n('RECOGE'):g}")
+        lejos = llegan[0] + llegan[1] * suelto(k, 0.7549)
+        cae = [f"math.lerp({va(l * abren[0], l * abren[1], h)}, {destino[0]:g}, {c} * {c})",
+               f"math.lerp({sale[0]:g} * (1 - {a}) + {4 * n('SALTO'):g} * {a} * (1 - {a}) + {4 * n('BOTE'):g} * {b} * (1 - {b}) + {n('SUELO'):g}, {destino[1]:g}, {c} * {c})",
+               f"math.lerp({va(sale[1], lejos, h)}, {destino[2]:g}, {c} * {c})"]
+        mide = f"{s} <= 0 ? 0 : math.min({entre(f'{s} / 2')}, {entre(f'(1 - {c}) * 3')})"
+        gira = (f"540 * {h} - 450", f"{r(suelto(k, 0.27) * 360)} + 200 * {c}")
+        if k < 3:  # solo entran tres como mucho
+            s = f"(v.t - {k * n('CADA_PAGO'):g})"
+            u = entre(f"{s} / {n('PAGO'):g}")
+            paga = [va(mano[i], ranura[i], u) + (f" + {4 * n('SUBE_PAGO'):g} * {u} * (1 - {u})" if i == 1 else "") for i in range(3)]
+            cae = [f"{entra} ? ({p}) : ({q})" for p, q in zip(paga, cae)]
+            mide = f"{entra} ? ({s} <= 0 ? 0 : math.min({entre(f'{s} / 5')}, {entre(f'(1 - {u}) * 5')})) : ({mide})"
+            gira = tuple(f"{entra} ? {v} * {u} : ({q})" for v, q in zip((360, 90), gira))
+        giros[f"m{k}"] = {"position": [f"-({cae[0]})", cae[1], f"-({cae[2]})"], "rotation": [*gira, 0], "scale": f"{k} < {P('cuantas')} ? ({mide}) : 0"}
+    guardar(BEDROCK / "models/entity/lluvia.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("lluvia.todo", atlas.ancho, atlas.alto, huesos, (8, 4, 1.5))]})
+    guardar(BEDROCK / "textures/entity/lluvia/todo.png", atlas.imagen())
+    luce(BEDROCK / "textures/entity/lluvia/todo.png", SALA)
+    entidad("lluvia", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": ["Texture.todo"], **brillo(1, 1)}},
+            animaciones={"cae": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, **giros}}},
+            scripts={"pre_animation": ["v.t = q.life_time * 20;", f"v.recoge = {n('CADA'):g} * {P('cuantas')} + {n('CAE') + n('BOTA') + n('ESPERA'):g};"], "animate": ["cae"]})
+
+
 def retratos():
     """Las caras de los botones de los menús. Las de los vecinos ya las dibuja generar_menu_misiones.py."""
     hoja = Image.open(RES / "textures/font/misiones_bustos.png")
@@ -1249,6 +1289,7 @@ if __name__ == "__main__":
     zona()
     avioneta()
     suerte()
+    lluvia()
     guardar(DATOS / "bedrock.json", datos)
     for n in FIGURAS:
         print(n, sum(f.stat().st_size for f in (BEDROCK / f"textures/entity/{n}").iterdir()) // 1024, "KB de dibujos,", (BEDROCK / f"models/entity/{n}.geo.json").stat().st_size // 1024, "KB de formas")
