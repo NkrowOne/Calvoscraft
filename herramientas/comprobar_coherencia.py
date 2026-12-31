@@ -152,7 +152,10 @@ NOMBRES = {
     r"Mis vecinos": "Misiones",
     r"[Aa]tril con escudo|[Ee]l atril\b": "Centinela",
     r"Mis cosas": "Mis objetos",
-    r"(?<!Compras )\b[Ee]n la armería\b": "en la Armería",
+    # Las tiendas y los locales de la ciudad con cartel y comando son nombres propios.
+    r"(?<!Compras en )(?<!Reparaciones )(?<!Mejoras )(?<!Grabados )(?<!Vitrina )\b(?:[Ee]l|[Aa]l|[Dd]el|[Ll]a) (?:mercado(?! de jugadores)|taller(?! de)|armería(?! de la fortaleza)|sastrería|bazar|inmobiliaria|paquetería|casino|sala de fiestas|calvomática)\b": "con mayúscula, como el cartel del local",
+    # A una tienda se acude; con un vecino se habla.
+    r"Encuentra (?:a|el|la) .{0,30}(?:Mercado|Taller|Armería|Sastrería|Bazar|Inmobiliaria|Paquetería)": "Acude a…",
 }
 #: Cuando el casino está en el juego, su nombre es uno.
 CON_CASINO = {r"Sala de la Suerte": "Casino", r"Palacio de las Artes": "Casino"}

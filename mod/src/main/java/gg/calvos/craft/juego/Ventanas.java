@@ -395,11 +395,11 @@ public final class Ventanas {
 		)));
 		botones.addAll(grupo("Si te pierdes", List.of(
 			boton("bell", "Ir a la plaza", "&7/ciudad", CORTO, orden("/ciudad")),
-			boton("oak_door", "Volver a casa", "&7/casa · Vuelve al lugar guardado", CORTO, orden("/casa")),
+			boton("red_bed", "Volver a casa", "&7/casa · Vuelve al lugar guardado", CORTO, orden("/casa")),
 			boton("recovery_compass", "Mi tumba", "&7/tumba · Dónde está y qué guarda", CORTO, orden("/tumba")),
 			boton("ender_pearl", "Ir con alguien", "&7/ir · Reúnete con otro jugador", CORTO, orden("/ir"))
 		)));
-		botones.add(boton("name_tag", "Java y Bedrock", "&7/vincular · La misma partida en los dos", CORTO, orden("/vincular")));
+		botones.add(boton("lead", "Java y Bedrock", "&7/vincular · La misma partida en los dos", CORTO, orden("/vincular")));
 		botones.add(con(boton("&fDiscord", "&7/discord · " + (Vinculos.premioPendiente(j.getUUID()) ? "Vincula tu cuenta y recibe ¤" + Vinculos.PREMIO : "Nuestro servidor y tus avisos"), CORTO, orden("/discord")), "imagen=discord"));
 		if (Administracion.puede(j)) {
 			botones.add(boton("command_block", "Administración", "&7/admin · Solo administradores", CORTO, Administracion.orden("/admin")));
@@ -434,7 +434,7 @@ public final class Ventanas {
 				tabla("Cómo:150,Cuánto:120,Dónde", vias)
 			),
 			List.of(),
-			List.of(boton("filled_map", "&6Misiones", "&7Historias de los vecinos", 100, orden("/misiones")), boton("emerald", "&aIr al mercado", "&7Camino hasta Candela", 100, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 100, orden("/monedas"))),
+			List.of(boton("filled_map", "&6Misiones", "&7Historias de los vecinos", 100, orden("/misiones")), boton("emerald", "&aIr al Mercado", "&7Una flecha te guía", 100, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 100, orden("/monedas"))),
 			boton("Volver", null, 100, orden("/monedas")), 3
 		);
 	}
@@ -449,7 +449,7 @@ public final class Ventanas {
 			j, "&lPoner en venta", true, DialogAction.CLOSE,
 			List.of(
 				new ItemBody(ItemStackTemplate.fromNonEmptyStack(que), Optional.of(new PlainMessage(Component.empty().append(que.getHoverName()).append(que.getCount() > 1 ? " ×" + que.getCount() : ""), 130)), true, true, 16, 16),
-				texto(error != null ? "&c" + error : "&fPrecio del lote completo" + (Antiguedad.cumple(j.getUUID()) ? "" : ", de hasta &e¤" + Puestos.maximo(j) + "&f") + ". Comisión del mercado: " + Puestos.COMISION + " %.")
+				texto(error != null ? "&c" + error : "&fPrecio del lote completo" + (Antiguedad.cumple(j.getUUID()) ? "" : ", de hasta &e¤" + Puestos.maximo(j) + "&f") + ". Comisión del Mercado: " + Puestos.COMISION + " %.")
 			),
 			List.of(campo("precio", "Monedas")), List.of(boton("&a&lPoner en venta", null, 220, plantilla("mercado precio $(precio)"))), boton("Cancelar", null, 100, null), 1
 		);

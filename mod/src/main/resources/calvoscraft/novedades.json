@@ -41,7 +41,7 @@
       "Hay seis nuevas: Escarcha, Calambre, La Escandalosa, Costillar, Ancla del Naufragio y Llave del Quince.",
       "Las dieciocho armas especiales se entregan listas para usar. Si habías conseguido alguna, la recibirás completa al entrar.",
       "Tus armas especiales, tus instrumentos y tus objetos del Bazar ya no se pierden al morir ni puede quitártelos nadie.",
-      "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, acude al taller para su mantenimiento."
+      "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, acude al Taller para su mantenimiento."
      ]
     },
     {
@@ -61,7 +61,7 @@
       "El antiguo mercado del centro es ahora un taller con forja, atendido por Roque Yunque. Escribe &e/taller&f y sigue la flecha.",
       "Repara un objeto o tu equipo completo de una vez.",
       "Sube los encantamientos nivel a nivel, graba un nombre en color o desguaza lo viejo para recuperar materiales.",
-      "La vitrina con tres piezas encantadas cada día también está allí. Las armas y las herramientas que compres en ella no se rompen: si se quedan inutilizadas, acude al taller."
+      "La vitrina con tres piezas encantadas cada día también está allí. Las armas y las herramientas que compres en ella no se rompen: si se quedan inutilizadas, acude al Taller."
      ]
     },
     {
@@ -110,7 +110,7 @@
      "cambios": [
       "Detrás del rótulo de Calvos.gg hay un pueblo blanco: tres calles de casas en la ladera, con una iglesia y un campanario.",
       "En los barrios encontrarás la Torre del Reloj, que marca la hora del juego, la Torre Jardín, el Gran Roble, con un mirador en su copa, y un molino.",
-      "La inmobiliaria y la paquetería están ahora a los lados de la plaza, que queda más despejada.",
+      "La Inmobiliaria y la Paquetería están ahora a los lados de la plaza, que queda más despejada.",
       "Escribe &e/descubrir &fy sigue la flecha: cada sitio nuevo te da &e¤25&f."
      ]
     },
@@ -223,7 +223,7 @@
      "titulo": "Menús más claros",
      "cambios": [
       "Los precios llevan el dibujo de la moneda y el número en amarillo.",
-      {"texto": "Con el modpack, tu inventario solo aparece en los menús donde eliges o mueves objetos, como el mercado o el baúl.", "solo": "java"},
+      {"texto": "Con el modpack, tu inventario solo aparece en los menús donde eliges o mueves objetos, como el Mercado o el baúl.", "solo": "java"},
       "En &e/misiones&f, el vecino y la misión que tienes a medias llevan el aviso «EN CURSO».",
       "Los menús tienen ahora las mismas medidas, con la lista arriba, los detalles de lo que eliges debajo y los botones siempre en el mismo sitio.",
       "La Calvomática es más grande y enseña los premios de cada cápsula.",
@@ -243,7 +243,7 @@
      "titulo": "Los comercios",
      "cambios": [
       "Los comercios de la ciudad estrenan rótulos, fachadas e interiores, cada uno con el estilo de su oficio.",
-      "En la sala de fiestas ya se baila."
+      "En la Sala de Fiestas ya se baila."
      ]
     },
     {
@@ -413,7 +413,7 @@
     {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
-     "Cada menú tiene ahora su color y su paisaje: verde en tu casa, dorado en las monedas, granate en la armería, morado en el baúl.",
+     "Cada menú tiene ahora su color y su paisaje: verde en tu casa, dorado en las monedas, granate en la Armería, morado en el baúl.",
      "Tus monedas se ven en oro, junto a una moneda con la corona.",
      {"texto": "Los eventos, los juegos y otras opciones llevan una imagen de fondo.", "solo": "java"},
      "Antes de borrar, quitar o retirar algo, el juego te pregunta si estás seguro.",
@@ -557,7 +557,7 @@
     {"icono": "emerald", "titulo": "Tiendas de la plaza", "cambios": [
      "Armería, con armas, armaduras, kits y comida.",
      "Inmobiliaria, para comprar y vender parcelas entre jugadores.",
-     "Muebles de salón, cocina, baño y jardín en el mercado, y siete pedidos distintos cada día.",
+     "Muebles de salón, cocina, baño y jardín en el Mercado, y siete pedidos distintos cada día.",
      "Escribe &e/mercado&f, &e/armeria &fo &e/inmobiliaria &fy una flecha te guía hasta el puesto."
     ]},
     {"icono": "spyglass", "titulo": "Mundo salvaje", "cambios": [

@@ -96,10 +96,10 @@ public final class Comandos {
 			Viajes.soloEnCasa(j);
 		} else if ("noria".equals(Seguimiento.lugar(j))) {
 			Seguimiento.dejar(j);
-			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta la &enoria&f."));
+			j.sendSystemMessage(Descubre.camino("noria", false));
 		} else {
 			Seguimiento.lugar(j, "noria");
-			j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta la &enoria&f, en el Barrio Oeste. Con un poste de viaje llegas antes."));
+			j.sendSystemMessage(Descubre.camino("noria", true));
 		}
 	}
 

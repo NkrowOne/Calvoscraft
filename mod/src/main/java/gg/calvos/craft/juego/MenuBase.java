@@ -190,7 +190,7 @@ final class MenuBase {
 		if (aqui) {
 			botones.add(boton("light_blue_dye", "&bVer hasta dónde llega", "&7Muestra el borde durante unos segundos", ANCHO, orden("/base borde " + n)));
 		}
-		botones.add(boton("writable_book", "&bAmigos", "&7Elige quién puede construir y abrir cofres contigo", ANCHO, orden("/amigos")));
+		botones.add(boton("player_head", "&bAmigos", "&7Elige quién puede construir y abrir cofres contigo", ANCHO, orden("/amigos")));
 		botones.add(boton("barrier", "&cRetirar el Centinela", "&7El sitio deja de estar protegido", ANCHO, orden("/base retirar " + n)));
 		String nota = d.flechas == 0 && !b.torretas.isEmpty() ? "&cTus torretas no tienen flechas."
 			: b.torretas.isEmpty() ? "&fUna torreta dispara a los monstruos y a los intrusos que entran en tu base. Nunca a ti ni a tus amigos."

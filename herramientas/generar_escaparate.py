@@ -310,7 +310,8 @@ def main():
         "botones": {c: [[puesto.suelta(boton(w, c), y, letras, prov, f"escaparate_boton_{c}{f}{w}") for w in (166, 82)] for f, y in enumerate((179, 198))] for c in BOTONES},
         "alto": {c: puesto.suelta(boton(166, c, 33.6), 179, letras, prov, f"escaparate_alto_{c}") for c in BOTONES},
     }
-    trozos["pestana"] = {c: [puesto.suelta(boton_chico(w, c), 20, letras, prov, f"escaparate_pestana_{c}{w}") for w in (54, 81)] for c in ("oro", "azul")}
+    # Como en los demás puestos: la elegida, dorada; las otras, del color de la tienda.
+    trozos["pestana"] = {q: [puesto.suelta(pestana(w, c), 20, letras, prov, f"escaparate_pestana_{q}{w}") for w in (54, 81)] for q, c in ({"elegida": None} | TIENDAS).items()}
     (RES / "font/escaparate.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     textos = [("escaparate_nombre0", 8.5, 46.5), ("escaparate_nombre1", 8.5, 55.5), ("escaparate_tipo", 5.8, 64), ("escaparate_pestana", 7, 29)]
     textos += [(f"escaparate_linea{k}", 6.0, 74 + 7.4 * k) for k in range(8)] + [("escaparate_boton0", 7.0, 188.6), ("escaparate_boton1", 7.0, 207.6), ("escaparate_boton0_chico", 6.0, 188.4), ("escaparate_boton1_chico", 6.0, 207.4), ("escaparate_alto", 10.0, 199.6), ("escaparate_alto_chico", 7.0, 198.6), ("escaparate_precio", 6.0, 170.8), ("escaparate_precio_largo", 5.0, 170.4)]
@@ -318,12 +319,11 @@ def main():
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_escaparate.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 
 
-def boton_chico(ancho, clase):
-    l = Lienzo(0, 0, ancho + 1, 15)
-    (a, b), sombra = BOTONES[clase]
-    l.caja(0.2, 1.4, ancho - 0.4, 12.4, 5, sombra)
-    l.caja(0.2, 0.2, ancho - 0.4, 12.4, 5, tono(a, b, -1, 13))
-    return l.lista()
+def pestana(ancho, color):
+    """@param color el de la tienda, o None si es la elegida"""
+    l = Lienzo(0, 20, ancho + 1, 15)
+    puesto.pestanas(l, (("", 0.2, ancho - 0.4),), -1 if color else 0)
+    return puesto.tenir(l.lista(), *color) if color else l.lista()
 
 
 if __name__ == "__main__":

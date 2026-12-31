@@ -361,7 +361,7 @@ public final class Amigos {
 		}
 		if (!tarjeta) {
 			a.sendSystemMessage(Texto.aviso("&f" + s.de() + " te envía &e" + cual + " &f(X " + s.x() + (s.y() == SitioPayload.SIN_ALTURA ? "" : " Y " + s.y()) + " Z " + s.z() + ", " + lejos + "). ")
-				.append(Texto.boton("&a[Guíame]", "/amigos sitio " + s.de(), "&7Una flecha te llevará hasta allí")));
+				.append(Texto.boton("&a[Guíame]", "/amigos sitio " + s.de(), "&7Una flecha te guía hasta allí")));
 		}
 	}
 

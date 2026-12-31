@@ -138,7 +138,7 @@ final class MenuCalvomatica extends Botonera {
 			}
 		}
 		ItemStack tirar = faltan > 0
-			? icono(Items.GOLD_NUGGET, "&fTe faltan &e¤" + faltan, "&7Ivy te da monedas cada día", "&7También puedes vender en el mercado")
+			? icono(Items.GOLD_NUGGET, "&fTe faltan &e¤" + faltan, "&7Ivy te da monedas cada día", "&7También puedes vender en el Mercado")
 			: con(icono(Items.PAPER, gratis ? "&d&lUsar una tirada gratis" : "&6&lTirar &fpor ¤" + k.precio), gratis ? "premio_tirada" : "premio_monedas");
 		int alto = this.entero() ? 2 : 1, pie = this.pie();
 		boolean dos = this.dibujado && !this.tactil && faltan == 0;
