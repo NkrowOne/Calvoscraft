@@ -75,7 +75,7 @@ public final class VentanasDeMods {
 		if (l.isEmpty()) {
 			return false;
 		}
-		MenuRecetas.lista(j, cuales.identifier().getPath().equals("cooking") ? "Recetas de la olla" : Recetas.TITULO, l, null, x -> {
+		MenuRecetas.lista(j, cuales.identifier().toString().contains("farmersdelight") ? "Recetas de la olla" : Recetas.TITULO, l, null, x -> {
 			if (volver == null) {
 				Recetas.abrir(x);
 			} else {

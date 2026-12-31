@@ -3,7 +3,7 @@
   {
    "id": "amigos-con-solicitud",
    "version": "2.1",
-   "resumen": "menú de gráficos nuevo",
+   "resumen": "menú de gráficos nuevo e inventario renovado",
    "apartados": [
     {
      "icono": "spyglass",
@@ -13,6 +13,50 @@
       "El menú de gráficos tiene ahora el aspecto de los demás. Pulsa &eEsc&f y entra en Opciones, «Gráficos».",
       "Elige entre Rendimiento, Equilibrado y Alta calidad sin salir del juego.",
       "Los shaders y las luces tienen su propia pestaña, y los ajustes de BSL están en español."
+     ]
+    },
+    {
+     "icono": "chest",
+     "dibujo": "baul",
+     "titulo": "Inventario y cofres",
+     "solo": "java",
+     "cambios": [
+      "El inventario, los cofres, la mesa de trabajo, los hornos y las demás pantallas de Minecraft tienen el aspecto de los menús del servidor.",
+      "Cada menú y cada lugar lleva el mismo dibujo en su botón, en su cabecera y en el minimapa."
+     ]
+    },
+    {
+     "icono": "emerald",
+     "dibujo": "mercado",
+     "titulo": "Tiendas",
+     "cambios": [
+      "El Mercado enseña la ficha de cada objeto antes de comprarlo.",
+      "Las compras de &e¤300&f o más se confirman con un segundo clic.",
+      "En Bedrock, las tiendas enseñan los mismos artículos, colores y precios que en Java."
+     ]
+    },
+    {
+     "icono": "crafting_table",
+     "dibujo": "recetas",
+     "titulo": "Cocina, muebles y mods",
+     "cambios": [
+      {
+       "texto": "La olla, la mesa de carpintería, las estanterías, el buzón y el cubo de basura tienen ventanas nuevas.",
+       "solo": "java"
+      },
+      {
+       "texto": "El libro de la olla enseña los platos que se cocinan en ella y los ingredientes que te faltan.",
+       "solo": "java"
+      },
+      {
+       "texto": "El chat de voz y la lista de recetas del inventario tienen el aspecto de los demás menús.",
+       "solo": "java"
+      },
+      "Las criaturas, las armas y los libros de las construcciones del mundo salvaje tienen el nombre y el texto en español.",
+      {
+       "texto": "La R ya no recarga los shaders, y la A y la C ya no abren los ajustes de otro mod. Para usar un palo con los planos, pulsa &eJ&f y &eT&f a la vez.",
+       "solo": "java"
+      }
      ]
     }
    ]

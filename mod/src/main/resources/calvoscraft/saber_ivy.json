@@ -489,7 +489,7 @@
 
 {"id": "planos", "tema": "usar planos de construcción",
  "preguntas": ["cómo uso litematica", "cargar un schematic", "copiar una construcción", "usar un plano de construcción", "dónde pongo los schematics", "configurar litematica"],
- "respuesta": "Guarda el archivo .litematic en la carpeta «schematics» del juego. Después pulsa J, abre «Cargar schematics» y elígelo. Pulsa J y C a la vez para abrir sus ajustes.",
+ "respuesta": "Guarda el archivo .litematic en la carpeta «schematics» del juego. Después pulsa J, abre «Cargar schematics» y elígelo. Para moverlo, ten un palo en la mano, pulsa J y T a la vez, y gira la rueda con Alt.",
  "bedrock": "Los planos son un mod de CalvosCraft Launcher, para Java, y no están disponibles en Bedrock."},
 
 {"id": "gestos", "tema": "hacer gestos y bailar",
@@ -911,6 +911,10 @@
  "preguntas": ["cómo me curo", "recuperar vida", "tengo hambre", "me puedes curar", "comando heal", "estoy sin vida", "no me sube la vida"],
  "respuesta": "Ven a verme a la plaza, haz clic en mí y elige «Cúrame»: recuperas toda la vida y el hambre, gratis, cada cinco minutos. Fuera de la ciudad, come algo y la vida subirá sola."},
 
+{"id": "carpinteria", "tema": "fabricar muebles",
+ "preguntas": ["cómo uso la mesa de carpintería", "cómo hago clavos", "cómo hago tablas cortadas", "para qué sirven los clavos", "qué es una tabla cortada"],
+ "respuesta": "Fabrica una mesa de carpintería con siete troncos y una mesa de trabajo. En ella, un lingote y una pepita de hierro dan dos clavos, y dos tablones iguales, una tabla cortada. Con clavos y una tabla cortada, elige el mueble en la lista."},
+
 {"id": "muebles", "tema": "conseguir muebles",
  "preguntas": ["cómo consigo muebles", "dónde compro una silla", "poner muebles en mi casa", "decorar mi casa", "cómo pongo un sofá", "hay muebles", "comprar decoración"],
  "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. En supervivencia, Candela los vende en el Mercado: escribe \"/mercado\"."},
@@ -1076,7 +1080,8 @@
 
 {"id": "cocina", "tema": "cocinar y cultivar",
  "preguntas": ["cómo cocino", "dónde encuentro tomates", "cómo hago la olla", "dónde crece el arroz", "cómo consigo cebollas", "hacer una sartén"],
- "respuesta": "El tomate, la cebolla, la col y el arroz crecen en zonas del mundo salvaje sin explorar. Fabrica la olla y la sartén, colócalas sobre el fuego y busca los platos en \"/recetas\"."},
+ "respuesta": "El tomate, la cebolla, la col y el arroz crecen en zonas del mundo salvaje sin explorar. Fabrica la olla y la sartén, colócalas sobre el fuego y busca los platos en \"/recetas\" o en el libro de la olla.",
+ "bedrock": "El tomate, la cebolla, la col y el arroz crecen en zonas del mundo salvaje sin explorar. Fabrica la olla y la sartén, colócalas sobre el fuego y busca los platos en \"/recetas\"."},
 
 {"id": "bebidas", "tema": "preparar bebidas",
  "preguntas": ["cómo hago cerveza", "preparar bebidas", "cómo se hace el vino", "para qué sirve el barril", "libro de bebidas"],
