@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Busca en el paquete de Bedrock dibujos que el juego enseñaría aplastados: tiras de fotogramas puestas enteras en una cara.
+"""Busca en el paquete de Bedrock dibujos que el juego enseñaría aplastados (tiras de fotogramas puestas enteras en una cara) y figuras que desaparecerían al mirar hacia otro lado.
 
     python3 despliegue/comprobar_bedrock.py
 
@@ -22,11 +22,12 @@ def fallos(archivos):
     """archivos: lo que lleva el paquete, por su ruta. Devuelve una línea por cada fallo."""
     lee = lambda f: json.loads(archivos[f])
     png = lambda t: mide(archivos[f"{t}.png"]) if f"{t}.png" in archivos else None
-    mal, formas, pintores = set(), {}, {}
+    mal, formas, huecos, pintores = set(), {}, {}, {}
     for f in archivos:
         if f.startswith("models/") and f.endswith(".json"):
             for g in lee(f).get("minecraft:geometry", []):
                 formas[g["description"]["identifier"]] = (g["description"].get("texture_width", 16), g["description"].get("texture_height", 16))
+                huecos[g["description"]["identifier"]] = str([g["description"].get(f"visible_bounds_{q}") for q in ("width", "height", "offset")])
         elif f.startswith("render_controllers/"):
             for nombre, q in lee(f)["render_controllers"].items():
                 pintores[nombre] = q
@@ -44,6 +45,9 @@ def fallos(archivos):
         d = next(v for k, v in lee(f).items() if k != "format_version")["description"]
         corto = lambda q: {k.lower(): v for k, v in d.get(q, {}).items()}
         geos, dibujos = corto("geometry"), corto("textures")
+        # El juego mide todas con el hueco de una sola: si alguna es mayor, desaparece teniéndola delante.
+        if f.startswith("entity/") and len({huecos[g] for g in geos.values() if g in huecos}) > 1:
+            mal.add(f"{d['identifier']}: sus formas tienen «visible_bounds» distintos; usa mismo_hueco() de generar_bedrock.py")
         for c in d["render_controllers"]:
             c = c if isinstance(c, str) else next(iter(c))
             if c not in pintores:
@@ -83,5 +87,5 @@ def fallos(archivos):
 if __name__ == "__main__":
     raiz = Path(__file__).resolve().parent.parent / "servidor/bedrock"
     malos = fallos({f.relative_to(raiz).as_posix(): f.read_bytes() for f in raiz.rglob("*") if f.is_file()})
-    print("\n".join(malos) or "Ningún dibujo aplastado.")
+    print("\n".join(malos) or "Ningún dibujo aplastado ni figura que desaparezca.")
     sys.exit(bool(malos))
