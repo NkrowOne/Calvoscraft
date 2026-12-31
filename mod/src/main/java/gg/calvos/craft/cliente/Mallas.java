@@ -240,9 +240,10 @@ public final class Mallas {
 		void copiar(Tramo t, BufferBuilder b, Matrix4f m, float escala) {
 			BufferBuilderAccessor a = (BufferBuilderAccessor) b;
 			int bytes = t.vertices * this.tamano;
+			// La cara suelta que hubiera delante se da por terminada antes de seguir.
+			a.calvoscraft$cerrar();
 			long p = a.calvoscraft$memoria().reserve(bytes);
 			a.calvoscraft$vertices(a.calvoscraft$vertices() + t.vertices);
-			a.calvoscraft$ultimo(p + bytes - this.tamano);
 			a.calvoscraft$faltan(0);
 			this.escribir(t, p, m, escala);
 		}
@@ -269,6 +270,14 @@ public final class Mallas {
 					if (this.tangente >= 0) {
 						MemoryUtil.memPutInt(p + this.tangente, g);
 					}
+				}
+			}
+			// Iris cuenta los vértices de cuatro en cuatro según se cierran, para calcular la luz de cada cara. Se cierra aquí la última cara
+			// como lo haría el juego (el cuarto vértice lo cierra lo que venga después): si no, la cuenta se corre y las piezas pequeñas salen oscuras.
+			for (int v = 4; v > 0; v--) {
+				a.calvoscraft$ultimo(p - (long) v * this.tamano);
+				if (v > 1) {
+					a.calvoscraft$cerrar();
 				}
 			}
 		}
