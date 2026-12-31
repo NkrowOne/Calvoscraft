@@ -688,8 +688,8 @@
  "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "suerte", "tema": "la Sala de la Suerte",
- "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte"],
- "respuesta": "Está en el Palacio de las Artes, al sur de la ciudad. La primera tirada del día en la rueda es gratis; las demás cuestan 50 monedas. En las tragaperras juegas 10, 25 o 50, y tres coronas dan el bote. Escribe \"/suerte\" y sigue la flecha."},
+ "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos"],
+ "respuesta": "Está en el Palacio de las Artes. La rueda es gratis una vez al día; después cuesta 50 monedas. Las tragaperras cuestan 10, 25 o 50: la de la mina da materiales, y la del dragón, objetos. Escribe \"/suerte\"."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
