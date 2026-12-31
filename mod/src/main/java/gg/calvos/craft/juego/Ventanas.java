@@ -173,6 +173,11 @@ public final class Ventanas {
 		return con(b, "discreto");
 	}
 
+	/** El botón que cierra, a la vista debajo de los demás en vez de como un aspa. */
+	static ActionButton abajo(ActionButton b) {
+		return con(b, "abajo");
+	}
+
 	/** Una celda con el nombre de un jugador, precedido de su cara. */
 	static MutableComponent jugador(String nombre) {
 		return Marca.poner(Texto.de("&e" + nombre), "celda;cara");

@@ -40,7 +40,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -113,6 +113,9 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "rueda");
 		this.entera(e, "bote", "monedas", 99999);
 		this.giro(e, "bote");
+		this.entera(e, "lluvia", "cuantas", 31);
+		this.entera(e, "lluvia", "entra", 1);
+		this.giro(e, "lluvia");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
 		MapaBedrock.avisador = this::mapa;
