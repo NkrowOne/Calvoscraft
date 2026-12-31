@@ -36,7 +36,7 @@ final class MenuJuegos {
 	/** Los participantes que caben en la ventana; si hay más, el último hueco dice cuántos. */
 	private static final int A_LA_VISTA = 12;
 	/** Los amigos a los que se ofrece invitar. */
-	private static final int OFRECIDOS = 4;
+	private static final int OFRECIDOS = 3;
 	/** Se ha pulsado en esta ventana: se vuelve a ella. */
 	private static final String LISTA = "lista";
 	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
@@ -63,7 +63,7 @@ final class MenuJuegos {
 		UUID id = Comandos.pedido(j, c);
 		String dice = id == null ? null : Juegos.invitar(j, id);
 		if (dice == null) {
-			return; // O no se sabe a quién, o ya tiene delante el menú para elegir un juego.
+			return; // O no se sabe a quién, o ya tiene delante el menú para votar o apuntarse.
 		}
 		if (ventana.equals(LISTA)) {
 			abrir(j, dice);
@@ -75,9 +75,9 @@ final class MenuJuegos {
 	}
 
 	/** Para quien ya participa: sus amigos en línea que aún no. */
-	private static List<ActionButton> amigos(ServerPlayer j) {
+	private static List<ActionButton> amigos(ServerPlayer j, int ancho) {
 		return Amistades.ordenados(j.getUUID()).stream().filter(id -> Amistades.enLinea(j.getUUID(), id) && Juegos.invitable(j, id)).limit(OFRECIDOS)
-			.map(id -> Ventanas.deJugador(Parcelas.nombre(id), "&aInvitar a &f" + Parcelas.nombre(id), "&7Recibirá una tarjeta para participar", ANCHO, orden("/juegos invitar " + id + " " + LISTA))).toList();
+			.map(id -> Ventanas.deJugador(Parcelas.nombre(id), "&aInvitar a &f" + Parcelas.nombre(id), "&7Recibirá una tarjeta para participar", ancho, orden("/juegos invitar " + id + " " + LISTA))).toList();
 	}
 
 	static void abrir(ServerPlayer j) {
@@ -91,8 +91,11 @@ final class MenuJuegos {
 		Partida p = Juegos.actual();
 		if (Marcador.apagado() && !Juegos.juega(j)) {
 			cuerpo.add(texto("&fLos juegos están desactivados por ahora."));
+		} else if (Juegos.votacion() instanceof Votacion v) {
+			votar(j, v, aviso);
+			return;
 		} else if (p == null) {
-			elegir(j, aviso);
+			esperar(j);
 			return;
 		} else {
 			boolean juega = Juegos.juega(j), espera = Juegos.enEspera(), apuntado = espera && Juegos.apuntado(j);
@@ -109,7 +112,7 @@ final class MenuJuegos {
 				botones.add(boton("&cSalir de la partida", "&7Recuperas tu inventario y vuelves a donde estabas", ANCHO, orden("/juegos salir")));
 			} else if (apuntado) {
 				botones.add(boton("&cSalir de la lista", "&7Puedes volver a unirte antes de que empiece", ANCHO, orden("/juegos salir")));
-				botones.addAll(amigos(j));
+				botones.addAll(amigos(j, ANCHO));
 			} else if (espera) {
 				botones.add(Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
 					: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
@@ -135,31 +138,78 @@ final class MenuJuegos {
 		return tabla("Participantes:260, ", filas);
 	}
 
-	/** Sin ninguna partida en marcha: los juegos delante, y de lo demás, lo justo. */
-	private static void elegir(ServerPlayer j, String aviso) {
+	/** Los tres que se pueden votar. Votar es apuntarse; se puede cambiar de voto hasta el sorteo. */
+	private static void votar(ServerPlayer j, Votacion v, String aviso) {
+		Integer mio = v.voto(j);
+		List<ActionButton> botones = new ArrayList<>();
+		for (int i = 0; i < v.opciones.size(); i++) {
+			Tipo k = v.opciones.get(i);
+			int votos = v.votos(i);
+			boolean suyo = mio != null && mio == i;
+			String cuantos = votos == 0 ? "" : votos == 1 ? "1 voto" : votos + " votos";
+			botones.add(tarjeta(k, (suyo ? "&a" : "&f") + k.nombre + (sinDetalle(j) && votos > 0 ? " &7(" + cuantos + ")" : ""), "&f" + k.breve + "\n" + (suyo ? "&aTu voto" + (votos > 1 ? " y " + (votos - 1) + " más" : "") : votos == 0 ? "&7" + desde(k) : "&e" + cuantos), "/juegos votar " + k.clave()));
+		}
+		if (mio != null) {
+			botones.addAll(amigos(j, MEDIO));
+			botones.add(Ventanas.discreto(boton("&cSalir de la lista", "&7Retiras tu voto y no participas", MEDIO, orden("/juegos salir"))));
+		}
+		Ventanas.abrir(
+			j, TITULO, true, DialogAction.CLOSE,
+			List.of(texto((aviso != null ? "&e" + aviso : v.otra() ? "&f¿Otra partida? Vota un juego." : mio == null ? "&fVota el próximo juego y participas." : "&fYa participas. Puedes cambiar tu voto.") + " Se sortea entre todos los votos en &e" + Juegos.faltan() + " s&f." + (Viajes.estaEnCasa(j) ? "" : "\n&7Se juega en la ciudad: al votar, viajas allí."))),
+			List.of(), botones, boton("Cerrar", null, 100, null), 3
+		);
+	}
+
+	/** El menú de quien no tiene dibujos en los botones: ahí, el nombre lo dice entero. */
+	private static boolean sinDetalle(ServerPlayer j) {
+		return Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO;
+	}
+
+	private static String desde(Tipo k) {
+		return switch (k.minimo()) {
+			case 1 -> "Desde 1 jugador";
+			case 2 -> "Desde 2 jugadores";
+			default -> "Desde 3 jugadores";
+		};
+	}
+
+	private static ActionButton tarjeta(Tipo k, String nombre, String ayuda, String comando) {
+		return Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden(comando)), "figura=juego_" + k.clave());
+	}
+
+	/** Sin ninguna partida en marcha: cuándo se vota la siguiente y cómo se juega a cada uno. Sin nadie más conectado, los que se juegan por el récord. */
+	private static void esperar(ServerPlayer j) {
+		boolean solo = Juegos.sinCompania();
 		List<ActionButton> botones = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
 			if (!k.convocable()) {
 				continue;
 			}
-			String falta = Juegos.falta(j, k);
-			String nombre = falta == null ? "&a" + k.nombre : "&7" + k.nombre + (Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO ? "" : " &e" + falta);
-			String ayuda = falta != null ? "&fDisponible en &e" + falta : "&f" + k.breve + "\n&7" + switch (k.minimo()) {
-				case 1 -> "Desde 1 jugador";
-				case 2 -> "Desde 2 jugadores";
-				default -> "Desde 3 jugadores";
-			};
-			botones.add(Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden("/juegos convocar " + k.clave())), "figura=juego_" + k.clave()));
+			boolean juega = solo && k.conMarca();
+			botones.add(tarjeta(k, (juega ? "&a" : "&f") + k.nombre, "&f" + k.breve + "\n" + (juega ? "&aJugar por el récord" : "&7" + desde(k)), "/juegos " + (juega ? "solo " : "reglas ") + k.clave()));
 		}
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
 		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
 		Ventanas.abrir(
 			j, TITULO, true, DialogAction.CLOSE,
 			List.of(
-				texto((aviso == null ? "&fElige un juego." : "&e" + aviso) + " &fTu inventario queda guardado."),
+				Ventanas.cifras(new Ventanas.Cifra("Próxima votación", Juegos.cuando())),
 				Ventanas.despues(Ventanas.cifras(new Ventanas.Cifra("Torneo", Torneo.cuando()).con("torneo"), new Ventanas.Cifra("Asalto del Rey Creeper", Asalto.cuando()).con("asalto"), new Ventanas.Cifra("Noche de caza", Caza.fecha()).con("caza")))
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 3
+		);
+	}
+
+	/** Cómo se juega a uno. */
+	static void reglas(ServerPlayer j, Tipo k) {
+		Marcador.Marca m = k.conMarca() ? Marcador.marca(k.clave()) : null;
+		List<Ventanas.Cifra> cifras = new ArrayList<>(List.of(new Ventanas.Cifra(k.nombre, desde(k)).con("juego_" + k.clave())));
+		if (m != null) {
+			cifras.add(new Ventanas.Cifra("Récord de " + Parcelas.nombre(m.quien), k.medida(m.valor)));
+		}
+		Ventanas.abrir(
+			j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.cifras(cifras.toArray(new Ventanas.Cifra[0])), texto("&f" + k.reglas + "\n&7Tu inventario queda guardado mientras juegas.")),
+			List.of(), List.of(), boton("Volver", null, MEDIO, orden("/juegos")), 1
 		);
 	}
 

@@ -124,6 +124,11 @@ public final class Caza {
 		return !estado().acabada;
 	}
 
+	/** Está en marcha o a punto de empezar: los juegos esperan para no juntar los avisos. */
+	static boolean cerca() {
+		return enMarcha() || !ahora().plusMinutes(5).isBefore(siguiente());
+	}
+
 	private static List<Especie> quedan() {
 		Estado e = estado();
 		List<Especie> l = new ArrayList<>();

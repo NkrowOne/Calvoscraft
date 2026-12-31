@@ -45,6 +45,7 @@ import gg.calvos.craft.juego.Existencias;
 import gg.calvos.craft.juego.Explora;
 import gg.calvos.craft.juego.Ganadores;
 import gg.calvos.craft.juego.Feria;
+import gg.calvos.craft.juego.Fiesta;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
@@ -238,6 +239,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Suelto.terminarTodos();
 			Calvomatica.cerrar(null);
 			Suerte.cerrar(null);
+			Fiesta.cerrar();
 			Cabecillas.retirar();
 			Tesoros.retirar(s);
 			Bases.guardar();
@@ -298,6 +300,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			SeCompra.tick(s);
 			Ambientes.tick(s);
 			Suerte.tick(s);
+			Fiesta.tick(s);
 			MusicaFiesta.tick(s);
 			Baul.tick(s); // Después de los que dan premios.
 			Luz.tick(s);
@@ -343,6 +346,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bienvenida.salir(j);
 			Calvomatica.cerrar(j.getUUID());
 			Suerte.cerrar(j.getUUID());
+			Fiesta.salir(j);
 			Acceso.olvidar(j.getUUID());
 			AccesoLauncher.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());

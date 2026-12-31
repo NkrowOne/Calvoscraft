@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+import fiesta
 import interiores
 import moderno as md
 import oficios
@@ -38,7 +39,7 @@ X, Z = np.meshgrid(np.arange(-R, R), np.arange(-R, R), indexing="ij")
 XC, ZC = X + 0.5, Z + 0.5
 D = np.hypot(XC, ZC)
 RAD = np.maximum(np.where(X < 0, -X - 1, X), np.where(Z < 0, -Z - 1, Z))
-meta = {"neones": [], "paseos": [], "norias": [], "animales": [], "particulas": [], "entradas": [], "edificios": [], "figuras": [], "ambiente": [], "bailes": []}
+meta = {"neones": [], "paseos": [], "norias": [], "animales": [], "particulas": [], "entradas": [], "edificios": [], "figuras": [], "ambiente": []}
 
 
 def azar_desde(n):
@@ -929,7 +930,7 @@ interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18,
 meta["estantes"] += interiores.ESTANTES
 meta["vitrinas"] = interiores.PIEZAS
 meta["figuras"] += interiores.FIGURAS
-meta["ambiente"], meta["bailes"] = interiores.AMBIENTE, interiores.BAILES
+meta["ambiente"] = interiores.AMBIENTE
 meta |= interiores.TIENDAS
 eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})
@@ -1112,6 +1113,11 @@ for q in json.loads((RECURSOS / "senales.json").read_text())["senales"]:
         for y in range(q["y"] + 1 + ("celdas" in q), q["y"] + 5):
             if "leaves" not in L.ver(x, y, z):
                 L.pon(x, y, z, "air")
+# La Sala de Fiestas por dentro, con la pista debajo de la calle: al final, para que nada la pise.
+sala = fiesta.obra(L)
+meta["figuras"] += sala.figuras
+meta["ambiente"] += sala.ambiente
+meta["fiesta"] = fiesta.datos(sala)
 L.conectar()
 # Las parcelas ya son de alguien: se copian tal y como están en el mundo creado.
 for (_, _, x0, _, z0, lado), nombres, celdas in parcelas_guardadas():

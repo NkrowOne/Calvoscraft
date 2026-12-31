@@ -80,7 +80,7 @@ public final class Escritura {
 		parte("paquetes", "recuperar", "cancelar", "anular", "devolver");
 		parte("juegos", "participar", "jugar", "entrar", "unirse", "apuntarse", "join");
 		parte("juegos", "salir", "dejar", "abandonar", "quitar", "leave");
-		parte("juegos", "convocar", "crear", "poner", "nuevo", "nueva", "empezar", "iniciar");
+		parte("juegos", "votar", "voto", "elegir", "vota");
 		parte("noria", "subir", "montar", "entrar");
 		parte("noria", "bajar", "salir");
 		parte("calvomatica", "tirar", "jugar", "girar");

@@ -199,6 +199,11 @@ public final class Ventanas {
 		Cifra con(String foto) {
 			return new Cifra(this.que, this.cuanto, this.marca + ";fondo=" + foto);
 		}
+
+		/** Una explicación corta debajo de la cantidad, a los lados del cartel del bote. */
+		Cifra nota(String texto) {
+			return new Cifra(this.que, this.cuanto, this.marca + ";nota=" + texto);
+		}
 	}
 
 	static DialogBody cifras(Cifra... todas) {
@@ -212,7 +217,7 @@ public final class Ventanas {
 		return new PlainMessage(Marca.poner(t, "cifras"), 320);
 	}
 
-	/** Con el modpack, el bote en un cartel; las demás cifras se leen solo donde no lo hay. @param tema de qué máquina */
+	/** Con el modpack, el bote en un cartel, con una cifra a cada lado si son dos; sin él, todas en una lista. @param tema de qué máquina */
 	static DialogBody cartel(String tema, String que, int bote, Cifra... demas) {
 		MutableComponent t = Component.empty().append(Marca.poner(Component.empty().append(Texto.de("&6&l" + que.toUpperCase(Locale.ROOT) + ": ")).append(Texto.de("&e&l¤" + Texto.numero(bote))), "cifra"));
 		if (demas.length > 0) {

@@ -397,8 +397,8 @@ final class PerfilPropio {
 		float cw = (w - AIRE) / 2, ch = (DENTRO - ARRIBA - AIRE * filas) / filas;
 		for (int i = 0; i < tipos.size(); i++) {
 			Boton b = tipos.get(i);
-			int k = todas.indexOf(b) + 1;
-			this.tipo(p, b, k < todas.size() && zona(todas.get(k)).equals("dentro") ? todas.get(k) : null, x + i % 2 * (cw + AIRE), y + ARRIBA + AIRE + i / 2 * (ch + AIRE), cw, ch, calla);
+			Boton antes = todas.get(todas.indexOf(b) - 1); // Como poco, el de silenciarlas todas.
+			this.tipo(p, b, zona(antes).equals("dentro") ? antes : null, x + i % 2 * (cw + AIRE), y + ARRIBA + AIRE + i / 2 * (ch + AIRE), cw, ch, calla);
 		}
 	}
 

@@ -201,6 +201,10 @@ entrar	que version es
 launcher	donde me bajo el launcher
 launcher_mods	puedo meter mis propios mods
 minijuegos	como juego un minijuego
+votar_juego	como voto el proximo juego
+votar_juego	cuando es la siguiente partida
+votar_juego	puedo convocar un juego
+votar_juego	quien elige a que se juega
 rey	a que hora sale el rey creeper
 torneo	cuando es el torneo
 concurso	como voto en el concurso
@@ -373,7 +377,15 @@ aspectos	quiero el escudo de medusa
 aspectos	como consigo una katana
 sala_fiestas	como quito la musica de la sala de fiestas
 sala_fiestas	la musica de la discoteca esta altisima
-comercios	donde esta la sala de fiestas
+fiesta	donde esta la sala de fiestas
+fiesta	como llego a la discoteca
+fiesta	que hay en la sala de fiestas
+pase_vip	como entro en la sala vip
+pase_vip	cuanto vale el pase vip
+cocteleria	que bebidas hay en la cocteleria
+maquina_baile	como se juega a la maquina de baile
+fotomaton	como funciona el fotomaton
+sala_fiestas	como voto la musica de la sala de fiestas
 hitos	donde esta el pueblo blanco
 hitos	donde esta el big ben
 hitos	como subo a la torre del reloj

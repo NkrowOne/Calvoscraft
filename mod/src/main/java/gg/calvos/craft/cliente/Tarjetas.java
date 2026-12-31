@@ -7,6 +7,7 @@ import gg.calvos.craft.red.AvisoPayload;
 import gg.calvos.craft.red.ParticipantesPayload;
 import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.red.RespuestaPayload;
+import gg.calvos.craft.red.VotacionPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,7 +35,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * La invitación a un juego y los avisos del concurso llegan a todos, así que salen pequeños y callan: la primera pulsación la amplía y la segunda acepta.
+ * La votación de un juego, la invitación a un evento y los avisos del concurso llegan a todos, así que salen pequeños y callan: la primera pulsación la amplía y la segunda acepta.
  * Lo que se puede aceptar o rechazar (juego/Peticiones), en la esquina superior derecha y sin quitar el ratón. Aceptar y rechazar contestan a la primera; las demás esperan debajo, resumidas, y cada una enseña su propia tecla.
  * Lo que solo informa (un lugar descubierto) es una tarjeta dorada y sin teclas, con la misma columna, ancho y apilado. Va debajo de las que se contestan, la última en llegar delante, y se retira sola.
  * Los logros de Minecraft, en lugar de su aviso de serie, son una tarjeta siempre pequeña al final de la columna.
@@ -45,14 +46,14 @@ public final class Tarjetas {
 	/** Cuando se acumulan, cada cosa que se puede aceptar tiene su tecla: la primera, la de aceptar; las dos siguientes, estas. */
 	private static final KeyMapping SEGUNDA = new KeyMapping("key.calvoscraft.aceptar_2", InputConstants.KEY_F9, CalvosCraftCliente.TECLAS);
 	private static final KeyMapping TERCERA = new KeyMapping("key.calvoscraft.aceptar_3", InputConstants.KEY_F10, CalvosCraftCliente.TECLAS);
-	private static final KeyMapping[] TECLAS = {ACEPTAR, SEGUNDA, TERCERA};
+	static final KeyMapping[] TECLAS = {ACEPTAR, SEGUNDA, TERCERA};
 	static final int ANCHO = 276, MARGEN = 10, CABECERA = 27, BOTON = 28, RESUMIDA = 36, HUECO = 6;
 	/** Las que se ven debajo de la primera. */
 	private static final int DEBAJO = 2;
 	/** La pequeña, y lo que tarda en ampliarse. */
 	private static final int CHICA = 38, CRECE = 200;
 	/** Las que salen pequeñas. La del concurso solo informa: su primera frase se lee sin ampliarla y no lleva cuenta atrás. */
-	private static final String JUEGOS = "juegos", CONCURSO = "concurso";
+	private static final String JUEGOS = "juegos", CONCURSO = "concurso", VOTACION = "votacion";
 	/** La de quien ya se ha apuntado a un juego: se queda hasta que empieza. */
 	static final String APUNTADO = "apuntado";
 	private static final int ENTRA = 220, SALE = 260;
@@ -98,13 +99,18 @@ public final class Tarjetas {
 			return this.que.id().equals(JUEGOS) || this.que.id().equals(APUNTADO);
 		}
 
+		/** La votación del próximo juego (TarjetaVotacion). */
+		boolean voto() {
+			return this.que.id().equals(VOTACION);
+		}
+
 		/** Cuánto está ampliada, de 0 a 1. */
 		float ampliada(long ahora) {
 			return this.abre != 0 ? suave((ahora - this.abre) / (float) CRECE) : this.cierra != 0 ? 1 - suave((ahora - this.cierra) / (float) CRECE) : 0;
 		}
 
 		boolean discreta() {
-			return this.juego() || this.informa();
+			return this.juego() || this.voto() || this.informa();
 		}
 
 		boolean informa() {
@@ -133,6 +139,8 @@ public final class Tarjetas {
 		PayloadTypeRegistry.serverboundPlay().register(RespuestaPayload.TYPE, RespuestaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AvisoPayload.TYPE, AvisoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ParticipantesPayload.TYPE, ParticipantesPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(VotacionPayload.TYPE, VotacionPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(VotacionPayload.TYPE, (que, contexto) -> recibir(que));
 		ClientPlayNetworking.registerGlobalReceiver(ParticipantesPayload.TYPE, (que, contexto) -> TarjetaJuego.recibir(que));
 		ClientPlayNetworking.registerGlobalReceiver(PeticionPayload.TYPE, (que, contexto) -> recibir(que));
 		ClientPlayNetworking.registerGlobalReceiver(AvisoPayload.TYPE, (que, contexto) -> recibir(que));
@@ -189,6 +197,29 @@ public final class Tarjetas {
 		recibir(que, null, null);
 	}
 
+	/** La votación: quien ha dejado pasar la tarjeta no la vuelve a ver, aunque sigan llegando votos. */
+	private static void recibir(VotacionPayload que) {
+		long ahora = Util.getMillis();
+		Tarjeta t = votacion();
+		if (que.quedan() <= 0) {
+			if (t != null) {
+				t.seVa = ahora;
+			}
+			return;
+		}
+		if (t == null && !que.muestra()) {
+			return;
+		}
+		TarjetaVotacion.recibir(que, ahora);
+		recibir(new PeticionPayload(VOTACION, "juegos", null, "Juegos del Calvo", "Vota el próximo juego", "", "", "", que.quedan(), que.total()), null, null);
+		t = votacion();
+		t.acaba = TarjetaVotacion.acaba(t);
+	}
+
+	private static Tarjeta votacion() {
+		return TODAS.stream().filter(x -> x.seVa == 0 && x.voto()).findFirst().orElse(null);
+	}
+
 	private static void recibir(PeticionPayload que, String premio, ItemStack logro) {
 		long ahora = Util.getMillis();
 		Tarjeta t = TODAS.stream().filter(x -> x.seVa == 0 && x.que.id().equals(que.id())).findFirst().orElse(null);
@@ -221,10 +252,10 @@ public final class Tarjetas {
 				if (que.id().equals(APUNTADO)) { // La invitación se convierte en esta, en el mismo sitio.
 					for (int k = 0; k < TODAS.size(); k++) {
 						Tarjeta antes = TODAS.get(k);
-						if (antes.que.id().equals(JUEGOS)) {
+						if (antes.que.id().equals(JUEGOS) || antes.voto()) {
 							t.enSuSitio = true;
 							t.y = antes.y;
-							t.cierra = antes.abre == 0 ? 0 : ahora;
+							t.cierra = antes.abre == 0 || antes.voto() ? 0 : ahora;
 							TODAS.remove(k);
 							i = Math.min(k, TODAS.size());
 							break;
@@ -249,6 +280,10 @@ public final class Tarjetas {
 	private static void tic(Minecraft mc) {
 		long ahora = Util.getMillis();
 		TODAS.removeIf(t -> t.seVa != 0 && ahora - t.seVa > SALE);
+		if (votacion() instanceof Tarjeta voto) {
+			TarjetaVotacion.tic(voto, ahora);
+			voto.acaba = TarjetaVotacion.acaba(voto);
+		}
 		Tarjeta primera = null;
 		// Muchos logros se consiguen al fabricar algo: con el inventario abierto, la tarjeta espera a que se cierre.
 		boolean inventario = mc.gui.screen() instanceof AbstractContainerScreen<?>;
@@ -277,7 +312,9 @@ public final class Tarjetas {
 		}
 		for (int i = 1; i < TECLAS.length; i++) {
 			if (otras[i] && ahora - DESDE[i] >= PAUSA) {
-				if (DUENOS[i] != null) {
+				if (DUENOS[i] != null && DUENOS[i] == primera) {
+					votar(mc, primera, i, ahora);
+				} else if (DUENOS[i] != null) {
 					deDebajo(mc, DUENOS[i], ahora);
 				}
 				return;
@@ -288,7 +325,7 @@ public final class Tarjetas {
 		}
 		if (si && primera.chica()) {
 			primera.abre = ahora;
-			primera.primera = ahora - PAUSA / 2;
+			primera.primera = primera.voto() ? ahora : ahora - PAUSA / 2; // En la votación, una segunda pulsación sin querer ya elegiría un juego.
 			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 			return;
 		}
@@ -299,7 +336,23 @@ public final class Tarjetas {
 			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 			return;
 		}
+		if (si && primera.voto()) {
+			votar(mc, primera, 0, ahora);
+			return;
+		}
 		contestar(mc, primera, si, ahora);
+	}
+
+	/** La tarjeta sigue: el servidor contesta con el voto ya contado. */
+	private static void votar(Minecraft mc, Tarjeta t, int cual, long ahora) {
+		if (!TarjetaVotacion.elige(t) || cual >= TarjetaVotacion.opciones()) {
+			return;
+		}
+		t.primera = ahora - PAUSA / 2;
+		if (ClientPlayNetworking.canSend(RespuestaPayload.TYPE)) {
+			ClientPlayNetworking.send(new RespuestaPayload(VOTACION + ":" + cual, true));
+		}
+		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F));
 	}
 
 	/** Cada cosa que se puede aceptar, con su tecla: la primera tarjeta y las que se ven debajo. */
@@ -307,9 +360,14 @@ public final class Tarjetas {
 		int vistas = 0, i = 0;
 		for (Tarjeta t : TODAS) {
 			t.tecla = null;
-			if (t.seVa == 0 && vistas++ <= DEBAJO && !t.aviso()) {
+			if (t.seVa == 0 && vistas++ <= DEBAJO && !t.aviso() && i < TECLAS.length) {
 				dar(i, t, ahora);
 				t.tecla = TECLAS[i++];
+				if (i == 1 && TarjetaVotacion.elige(t)) { // Cada juego, con la suya.
+					while (i < TECLAS.length) {
+						dar(i++, t, ahora);
+					}
+				}
 			}
 		}
 		while (i < TECLAS.length) {
@@ -383,6 +441,10 @@ public final class Tarjetas {
 		return PULSABLES;
 	}
 
+	static void pulsable(float x, float y, float w, float h, KeyMapping tecla) {
+		PULSABLES.add(new Pulsable(x, y, w, h, tecla));
+	}
+
 	/** Con una pantalla abierta, el juego no atiende estas teclas: el mapa se las pasa. @return si era una de ellas y hay algo que contestar */
 	static boolean tecla(KeyEvent e) {
 		if (!TODAS.isEmpty()) {
@@ -420,7 +482,7 @@ public final class Tarjetas {
 			float x = p.ancho - MARGEN - corre - ANCHO + 26 * (1 - entra) + 26 * sale;
 			p.alfa = entra * (1 - sale);
 			t.entera = seVa ? t.entera : completa;
-			float alto = t.logro != null ? logro(p, t, x, t.y) : t.aviso() ? dorada(p, t, x, t.y) : t.juego() ? TarjetaJuego.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
+			float alto = t.logro != null ? logro(p, t, x, t.y) : t.aviso() ? dorada(p, t, x, t.y) : t.juego() ? TarjetaJuego.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.voto() ? TarjetaVotacion.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
 			if (seVa) {
 				continue;
 			}
