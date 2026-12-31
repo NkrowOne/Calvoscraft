@@ -102,7 +102,7 @@ public final class Instrumentos {
 			return false;
 		}
 		if (hace) {
-			abrir(j, clave, "Pruébalo sin prisa.");
+			abrir(j, clave, "Pruébalo antes de decidirte.");
 		}
 		return true;
 	}
@@ -117,7 +117,7 @@ public final class Instrumentos {
 		List<ActionButton> l = new ArrayList<>();
 		for (Feria.Objeto o : todos()) {
 			boolean suyo = Feria.tiene(j.getUUID(), o);
-			l.add(boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aYa es tuyo" : o.como() != null ? "&7" + o.como() : "&e" + "¤" + Texto.numero(Bazar.precio(o.clave())), 160, "/instrumentos ver " + o.clave()));
+			l.add(boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aYa es tuyo" : o.como() != null ? "&7" + o.como() : "&e¤" + Texto.numero(Bazar.precio(o.clave())), 160, "/instrumentos ver " + o.clave()));
 		}
 		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("&fElige un instrumento para escucharlo, probarlo o comprarlo. Tienes &e¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + "&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
 	}
@@ -157,7 +157,7 @@ public final class Instrumentos {
 
 		private static int familia(String clave) {
 			for (int k = 0; k < FAMILIAS.size(); k++) {
-				if (FAMILIAS.get(k).contains(clave)) {
+				if (clave != null && FAMILIAS.get(k).contains(clave)) {
 					return k;
 				}
 			}
