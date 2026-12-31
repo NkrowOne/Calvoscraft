@@ -62,7 +62,7 @@ public final class Pirateo {
 	/** Lo que tiene para leer en qué consiste antes de empezar. */
 	private static final int LEER = 15 * 20;
 	/** Colores de cada ronda de la secuencia; lo que se ve cada uno, lo que tarda en salir el siguiente y la pausa del principio. */
-	private static final int[] RONDAS = {4, 5, 6};
+	private static final int[] RONDAS = {4, 4, 5};
 	private static final int SE_VE = 12, CADA = 17, ANTES = 16;
 	/** El pulso: lo que tarda la luz en pasar de una casilla a otra en cada ronda, y las casillas que hay. */
 	private static final int[] PASOS = {4, 3, 2};
