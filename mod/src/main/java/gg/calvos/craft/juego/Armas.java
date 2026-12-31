@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Las armas exclusivas. Son armas completas, con el daño, la velocidad y el alcance de una normal de su tipo (de diamante, las que tienen material). La habilidad solo funciona con criaturas hostiles, así que no da ventaja ante otros jugadores.
- * Cada una lleva a su dueño y el número de ejemplar: solo vale el último que se le ha entregado, así que recuperarla no la duplica. Otro jugador puede usarla, sin la habilidad.
+ * Cada una lleva a su dueño, que no la pierde (ver {@link Propio}), y el número de ejemplar: solo vale el último que se le ha entregado.
  * Las primeras eran solo un aspecto que se ponía en un arma propia ({@link #poner}); las que lo llevan lo conservan. Los modelos salen de herramientas/generar_armas.py.
  */
 public final class Armas {
@@ -171,6 +171,11 @@ public final class Armas {
 		return datos(i).getString(DUENO).map(UUID::fromString).orElse(null);
 	}
 
+	/** Si es suya y no se le ha entregado otra después. */
+	static boolean suya(UUID id, ItemStack i) {
+		return !i.isEmpty() && id.equals(dueno(i)) && !anulada(i);
+	}
+
 	private static ItemStack crear(UUID de, Arma a, int ejemplar) {
 		ItemStack i = new ItemStack(a.tipo.base);
 		poner(i, a);
@@ -203,7 +208,7 @@ public final class Armas {
 
 	/** Si la lleva encima o la tiene en el baúl. */
 	static boolean laTiene(ServerPlayer j, Arma a) {
-		Predicate<ItemStack> es = i -> a.clave.equals(puesto(i)) && j.getUUID().equals(dueno(i)) && !anulada(i);
+		Predicate<ItemStack> es = i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i);
 		return Obra.lleva(j).values().stream().anyMatch(es) || Baul.hay(j, es);
 	}
 
@@ -289,7 +294,7 @@ public final class Armas {
 
 	/** La que cuenta para la habilidad: solo en manos de su dueño y con el arma que le toca. */
 	private static String activa(ServerPlayer j, ItemStack i) {
-		Arma a = i == null || dueno(i) != null && !j.getUUID().equals(dueno(i)) || anulada(i) ? null : de(puesto(i));
+		Arma a = i == null || dueno(i) != null && !j.getUUID().equals(dueno(i)) || anulada(i) || Propio.rota(i) ? null : de(puesto(i));
 		return a != null && a.tipo.es.test(i) && tiene(j.getUUID(), a) && lleva(j) ? a.clave : null;
 	}
 

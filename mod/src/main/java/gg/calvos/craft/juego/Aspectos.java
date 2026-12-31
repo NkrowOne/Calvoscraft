@@ -9,21 +9,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
 /**
  * Otro aspecto para armas corrientes: escudos, espadas, arcos… Solo cambia el dibujo; no tienen habilidad. Se compran una vez y se ponen gratis en cuantas armas propias se quiera.
- * Los modelos salen de herramientas/generar_aspectos.py; la cabeza del creeper es la de Minecraft.
+ * Los modelos salen de herramientas/generar_aspectos.py; los vende Fausto ({@link Arsenal}).
  */
 final class Aspectos {
 	static final String TITULO = "Aspectos";
 	private static final String MARCA = "calvoscraft_aspecto";
 	private static final int NORMAL = 500;
-	private static final List<List<Armas.Tipo>> PESTANAS = List.of(List.of(Armas.Tipo.ESCUDO), List.of(Armas.Tipo.ESPADA), List.of());
 
 	record Aspecto(String clave, String nombre, Armas.Tipo tipo, int precio, String que) {
 		String modelo() {
@@ -125,6 +122,15 @@ final class Aspectos {
 		return (n.endsWith("a") ? "una " : "un ") + n;
 	}
 
+	/** Los que puede llevar. */
+	static List<Aspecto> para(ItemStack i) {
+		return i.isEmpty() || Armas.puesto(i) != null ? List.of() : TODOS.stream().filter(a -> a.tipo.es.test(i)).toList();
+	}
+
+	static boolean lleva(ServerPlayer j, Aspecto a) {
+		return a == puesto(arma(j, a));
+	}
+
 	// --- Lo que se hace -----------------------------------------------------------------------------------------------
 
 	/** Cobra y lo pone, si lleva dónde. @return lo que se le contesta */
@@ -132,7 +138,7 @@ final class Aspectos {
 		if (tiene(j, a)) {
 			return "Ya es tuyo.";
 		}
-		if (!Parcelas.pagar(j.getUUID(), a.precio, "Aspectos del taller")) {
+		if (!Parcelas.pagar(j.getUUID(), a.precio, "Aspectos")) {
 			return "Te faltan ¤" + Texto.numero(a.precio - Parcelas.cuenta(j.getUUID()).monedas) + ".";
 		}
 		Parcelas.cambiar(j.getUUID(), c -> c.aspectos.add(a.clave));
@@ -173,64 +179,5 @@ final class Aspectos {
 		i.set(DataComponents.ITEM_MODEL, Identifier.parse(a.modelo()));
 		i.set(DataComponents.ITEM_NAME, Texto.de("&f" + a.nombre));
 		return i;
-	}
-
-	// --- El escaparate ------------------------------------------------------------------------------------------------
-
-	static void abrir(ServerPlayer j, String clave, String frase) {
-		Aspecto a = de(clave);
-		int pestana = a == null ? 0 : a.tipo == Armas.Tipo.ESCUDO ? 0 : a.tipo == Armas.Tipo.ESPADA ? 1 : 2;
-		Tienda m = new Tienda(0, j.getInventory(), j, pestana, clave);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j, pestana, clave), m.titulo(frase)), frase);
-	}
-
-	private static final class Tienda extends MenuEscaparate {
-		Tienda(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
-			super(id, inventario, j, pestana, elegido);
-			this.colocar();
-		}
-
-		@Override
-		protected String puesto() {
-			return Armeria.CLAVE;
-		}
-
-		@Override
-		protected String nombre() {
-			return TITULO;
-		}
-
-		@Override
-		protected String quien() {
-			return "casilda";
-		}
-
-		@Override
-		protected List<String> pestanas() {
-			return List.of("Escudos", "Espadas", "Otras");
-		}
-
-		@Override
-		protected List<Articulo> articulos() {
-			return TODOS.stream().filter(a -> this.pestana == 2 ? PESTANAS.stream().noneMatch(p -> p.contains(a.tipo)) : PESTANAS.get(this.pestana).contains(a.tipo))
-				.map(a -> new Articulo(a.clave, a.nombre, a.tipo.nombre, 0xFFC93C, a.que + " Solo cambia el aspecto.", Aspectos.muestra(a), a.clave, -1, tiene(this.jugador, a))).toList();
-		}
-
-		@Override
-		protected List<Accion> acciones(Articulo x) {
-			Aspecto a = de(x.clave());
-			if (tiene(this.jugador, a)) {
-				boolean puede = puede(this.jugador, a);
-				return List.of(new Accion(queHace(this.jugador, a), !puede ? Tono.GRIS : a == Aspectos.puesto(arma(this.jugador, a)) ? Tono.AZUL : Tono.ORO, j -> this.contestar(cambiar(j, a))));
-			}
-			int falta = a.precio - this.tengo();
-			return List.of(new Accion("Comprar por ¤" + Texto.numero(a.precio), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
-				if (falta > 0) {
-					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
-				} else if (this.confirmado("aspecto " + a.clave, "¤" + Texto.numero(a.precio))) {
-					this.contestar(comprar(j, a));
-				}
-			}));
-		}
 	}
 }

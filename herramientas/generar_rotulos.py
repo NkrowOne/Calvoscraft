@@ -1070,6 +1070,14 @@ def herramientas():
     return r
 
 
+def panoplia_clasica():
+    """Un escudo entre dos espadas, sobre el mostrador de Casilda."""
+    r = Rotulo("panoplia_clasica", 5, 1.2)
+    for ruta, x, rol in (("arma/larga", -1.7, -62), ("arma/cometa", 0, 0), ("arma/sable", 1.7, 62)):
+        r.ajena(ruta, 0.62, x, 0, 0.1, rol)
+    return r
+
+
 def tren():
     f = Figura()
     f.caja(-3, -5, 3, -2, -8, 8, "rojo").caja(-3.4, -5.6, 3.4, -4.6, -9, 9, "negro").caja(-2.4, -2, 2.4, 2.4, -1, 8, "verde").caja(-3, -2, 3, 5, -8, -2, "azul").caja(-3.6, 5, 3.6, 6, -8.8, -1.2, "amarillo")
@@ -1097,7 +1105,7 @@ def main():
         shutil.rmtree(RES / c / "rotulo", ignore_errors=True)
     paleta()
     fuera = [f() for f in CALLE] + [mercado("mercado_puesto", 5, 1.25, 38.4)]
-    dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), herramientas()]
+    dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), panoplia_clasica(), herramientas()]
     puntos = 0
     for r in fuera + dentro:
         r.guardar()

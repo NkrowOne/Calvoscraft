@@ -62,6 +62,7 @@ import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Perfil;
 import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
 import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Rehechos;
@@ -189,6 +190,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Calvomatica.registrar();
 		Armas.registrar();
 		Feria.registrar();
+		Propio.registrar();
 		Taller.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;

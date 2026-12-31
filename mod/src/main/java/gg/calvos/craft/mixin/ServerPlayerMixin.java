@@ -8,12 +8,14 @@ import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Peticiones;
+import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -34,6 +36,9 @@ abstract class ServerPlayerMixin {
 	private void calvoscraft$sinSoltar(ItemStack objeto, boolean aMano, Prediction prediccion, CallbackInfoReturnable<ItemEntity> cir) {
 		if (Obra.activa((ServerPlayer) (Object) this) || Juegos.juega((ServerPlayer) (Object) this) || ObjetoBase.es(objeto)) {
 			cir.setReturnValue(null);
+		} else if (Propio.suyo((ServerPlayer) (Object) this, objeto)) {
+			Propio.alBaul((ServerPlayer) (Object) this, objeto);
+			cir.setReturnValue(null);
 		}
 	}
 
@@ -45,6 +50,22 @@ abstract class ServerPlayerMixin {
 			ObjetoBase.avisar(yo);
 			yo.inventoryMenu.sendAllDataToRemote();
 			ci.cancel();
+		} else if (Propio.suyo(yo, yo.getMainHandItem())) {
+			Propio.avisar(yo);
+			yo.inventoryMenu.sendAllDataToRemote();
+			ci.cancel();
+		}
+	}
+
+	/** Las armas especiales y los objetos propios no van a la tumba. */
+	@WrapMethod(method = "die")
+	private void calvoscraft$conserva(DamageSource golpe, Operation<Void> original) {
+		ServerPlayer yo = (ServerPlayer) (Object) this;
+		Propio.apartar(yo);
+		try {
+			original.call(golpe);
+		} finally {
+			Propio.reponer(yo);
 		}
 	}
 

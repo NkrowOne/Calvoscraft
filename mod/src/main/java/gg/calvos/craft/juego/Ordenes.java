@@ -47,7 +47,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul", "mochila", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "suerte", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
+			"perfil", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "suerte", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
 		}) {
@@ -85,8 +85,8 @@ public final class Ordenes {
 		costumbre("sastreria", "sastre", "ropa", "tiendaderopa", "comprarmochila");
 		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "pociones");
 		costumbre("taller", "reparar", "repair", "fix", "yunque", "anvil", "roque", "herrero", "herreria", "forja", "encantar", "enchant", "desguazar");
-		costumbre("taller aspectos", "aspectos", "aspecto", "skins");
-		costumbre("bazar", "gus", "armasespeciales", "objetosraros");
+		costumbre("arsenal", "aspectos", "aspecto", "skins", "armasespeciales", "armaslocas", "fausto", "escudos");
+		costumbre("bazar", "gus", "objetosraros", "juguetes");
 		costumbre("instrumentos", "instrumento", "radio", "radiocalvos", "lola", "tiendademusica", "guitarra", "trompeta");
 		costumbre("comida", "pizza", "pizzas", "pizzeria", "pizzacalva", "vito", "restaurante", "comer", "food");
 		costumbre("sastreria", "complementos", "espalda");

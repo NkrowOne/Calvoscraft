@@ -9,7 +9,7 @@ COMERCIOS = {
     "CAFÉ BRILLO": dict(id="cafe", fachada=("toldo", "brown", "white", "spruce_planks"), carteles=(
         ("pizarra", "Café Brillo", "Solo · Cortado\nCon leche · Con hielo"), ("pizarra", "Hoy invita Ivy", "(mentira)"))),
     "ARMERÍA": dict(id="armeria", fachada=("alero", "dark_oak", "deepslate_tiles"), carteles=(
-        ("tabla", "Se afila casi\nde todo", ""), ("tabla", "Armas, escudos\ny kits", ""))),
+        ("tabla", "Armas especiales\ny aspectos", ""), ("tabla", "Armas, escudos\ny kits", ""))),
     "CINE CALVO": dict(id="cine", fachada=("marquesina", "smooth_quartz", "red_concrete"), carteles=(
         ("cartelera", "Hoy", "El planeta\nde los calvos"), ("lamina", "Palomitas", "Pequeñas, grandes\ny para hibernar"))),
     "HOTEL IVY": dict(id="hotel", fachada=("marquesina", "smooth_quartz", "blue_terracotta"), carteles=(
@@ -21,7 +21,7 @@ COMERCIOS = {
     "RADIO CALVOS": dict(id="radio", fachada=("marquesina", "cyan_concrete", "gray_concrete"), carteles=(
         ("antena", "En antena", ""), ("lamina", "Instrumentos", "Elige uno\ny pruébalo"))),
     "EL BAZAR": dict(id="bazar", fachada=("toldo", "purple", "orange", "dark_oak_planks"), carteles=(
-        ("tabla", "Armas que no\ntiene nadie", ""), ("tabla", "Rarezas de\nmedio mundo", ""))),
+        ("tabla", "Juguetes que no\ntiene nadie", ""), ("tabla", "Rarezas de\nmedio mundo", ""))),
     "BANCO DE PELO": dict(id="banco", fachada=("cornisa", "smooth_quartz", "polished_diorite"), gira=("moneda", -3.85, 0.0, 1.9), carteles=(
         ("placa", "Compramos pelo", "Pagamos en oro"), ("placa", "Cámara acorazada", "Contenido: tres pelos"))),
     "BAR IVY": dict(id="bar", fachada=("alero", "spruce", "green_terracotta"), carteles=(

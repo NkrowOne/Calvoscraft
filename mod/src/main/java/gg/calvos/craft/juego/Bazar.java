@@ -2,8 +2,9 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Premios.Rareza;
-import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -11,10 +12,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 
-/** El bazar de Gus Bemol: las armas especiales y los objetos raros. Los instrumentos los vende Lola ({@link Instrumentos}). Se pagan con monedas o con los vales de la Calvomática; los que se ganan jugando solo se enseñan. */
+/** El bazar de Gus Bemol: juguetes y objetos raros. Los instrumentos los vende Lola ({@link Instrumentos}) y las armas especiales, Fausto ({@link Arsenal}). Se pagan con monedas o con los vales de la Calvomática; los que se ganan jugando solo se enseñan. */
 final class Bazar {
 	static final String CLAVE = "bazar", QUIEN = "gus";
-	private static final List<Feria.Clase> CLASES = Arrays.asList(null, Feria.Clase.JUGUETE);
+	private static final Set<String> RAREZAS = Set.of("bola_cristal", "bola_nieve", "paraguas", "lampara");
 
 	private Bazar() {
 	}
@@ -29,6 +30,10 @@ final class Bazar {
 		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
 			return;
 		}
+		if (Armas.de(clave) != null) {
+			Arsenal.abrir(j, clave, frase);
+			return;
+		}
 		if (Instrumentos.vende(clave)) {
 			Instrumentos.abrir(j, clave, frase);
 			return;
@@ -39,8 +44,8 @@ final class Bazar {
 			return;
 		}
 		Feria.Objeto o = Feria.de(clave);
-		int pestana = o == null ? 0 : CLASES.indexOf(o.clase());
-		if (pestana < 0) {
+		int pestana = RAREZAS.contains(clave == null ? "" : clave) ? 1 : 0;
+		if (o != null && o.clase() == Feria.Clase.ESPALDA) {
 			Sastreria.complemento(j, clave);
 			return;
 		}
@@ -136,13 +141,7 @@ final class Bazar {
 				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
 			}
 			boolean la = Armas.laTiene(this.jugador, a);
-			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar por ¤" + Taller.recuperarla(a), la ? Tono.GRIS : Tono.ORO, j -> {
-				if (la) {
-					this.contestar("Está en tu inventario o en tu baúl.");
-				} else if (this.confirmado("recuperar " + clave, "¤" + Taller.recuperarla(a))) {
-					this.contestar(Taller.recuperar(j, a));
-				}
-			}));
+			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, j -> this.contestar(Taller.recuperar(j, a))));
 		}
 
 		protected final List<Accion> delObjeto(Feria.Objeto o) {
@@ -191,20 +190,17 @@ final class Bazar {
 
 		@Override
 		protected List<String> pestanas() {
-			return List.of("Armas", "Objetos");
+			return List.of("Juguetes", "Rarezas");
 		}
 
 		@Override
 		protected List<Articulo> articulos() {
-			if (this.pestana > 0) {
-				return Feria.TODOS.stream().filter(o -> o.clase() == CLASES.get(this.pestana)).map(o -> this.de(o, false)).toList();
-			}
-			return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().cifras(), color(a.rareza().color), a.que() + (a.tipo().diamante() ? " Es de diamante." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
+			return Feria.TODOS.stream().filter(o -> o.clase() == Feria.Clase.JUGUETE && RAREZAS.contains(o.clave()) == (this.pestana == 1)).sorted(Comparator.comparingInt(o -> precio(o.clave()))).map(o -> this.de(o, false)).toList();
 		}
 
 		@Override
 		protected List<Accion> acciones(Articulo a) {
-			return this.pestana == 0 ? this.delArma(Armas.de(a.clave())) : this.delObjeto(Feria.de(a.clave()));
+			return this.delObjeto(Feria.de(a.clave()));
 		}
 	}
 }
