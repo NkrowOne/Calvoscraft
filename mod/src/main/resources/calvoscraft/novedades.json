@@ -47,6 +47,7 @@
      "titulo": "Sala de la Suerte",
      "cambios": [
       "Cada tragaperras tiene sus propios sonidos, y su menú enseña los símbolos y los premios.",
+      "Tres coronas dan siempre el premio mayor. El bote empieza en &e¤2500&f y aparece en un cartel en el menú de cada máquina.",
       "Las tragaperras dan premio más a menudo.",
       "La rueda tiene dos casillas de &e¤100&f, y la de la Calvomática da tres tiradas en lugar de una."
      ]
@@ -75,6 +76,10 @@
      "titulo": "Mapa",
      "solo": "java",
      "cambios": [
+      "Añade a tus amigos desde el mapa de la tecla &eM&f: escribe tres letras de su nombre y elígelos en la lista, aunque no estén en línea ni tengas parcela.",
+      "Elige un amigo de la lista para escribirle, ir hasta él, ir a su parcela o quitarlo.",
+      "Envía un sitio del mapa a un amigo o a todos los que estén en línea. Nadie más lo ve: ya no sale en el chat.",
+      "Decide quién ve dónde estás: ocúltate de un solo amigo o de todos con el botón «Me ven».",
       "Tus sitios guardados y tus amigos se ven más pequeños y transparentes cuanto más lejos están. A más de un kilómetro, solo aparecen en el minimapa y en el mapa grande."
      ]
     },
@@ -84,6 +89,21 @@
      "solo": "bedrock",
      "cambios": [
       "Ya se ven los rótulos de los comercios y los objetos de sus interiores."
+     ]
+    },
+    {
+     "icono": "emerald",
+     "titulo": "Monedas entre jugadores",
+     "cambios": [
+      "Para enviar o recibir monedas con &e/pagar&f, tanto tú como la otra persona debéis llevar 14 días en el servidor o 35 horas de juego. También para ofrecer y cobrar recompensas en &e/sebusca&f.",
+      "Hasta entonces, puedes gastar &e¤150&f al día en artículos de otros jugadores y ganar otras &e¤150&f con los tuyos."
+     ]
+    },
+    {
+     "icono": "firefly_bush",
+     "titulo": "Ambientes de parcela",
+     "cambios": [
+      "Ahora cuestan menos: desde &e¤800&f. Elige el de tu parcela con &e/parcela ambiente&f."
      ]
     },
     {
@@ -104,7 +124,7 @@
       "Los menús tienen ahora las mismas medidas, con la lista arriba, los detalles de lo que eliges debajo y los botones siempre en el mismo sitio.",
       "La Calvomática es más grande y enseña los premios de cada cápsula.",
       "En la Armería ves cada artículo antes de comprarlo, y la defensa de tu base tiene un estante propio.",
-      "Las tiendas llevan fotos de la ciudad."
+      {"texto": "En varias tiendas ves el precio debajo de cada objeto, sin tener que elegirlo.", "solo": "java"}
      ]
     }
    ]

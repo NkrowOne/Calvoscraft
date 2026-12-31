@@ -78,7 +78,7 @@ public final class Texto {
 	}
 
 	/** Desde cinco cifras, con un espacio entre los millares: 15 000. */
-	static String numero(int n) {
+	public static String numero(int n) {
 		return n < 10000 ? String.valueOf(n) : n / 1000 + " " + String.format("%03d", n % 1000);
 	}
 
