@@ -40,9 +40,10 @@ def piezas():
     # Una pieza no puede mirar dentro de un dato que recibe ella misma: lo recibe calvos_titulo y lo miran las demás.
     si = lambda que: {"binding_type": "view", "source_control_name": "calvos_titulo", "source_property_name": que, "target_property_name": "#visible"}
     falta = lambda marca: f"((#text - '§{marca}§r') = #text)"
-    ninguno = falta("1")
+    ninguno, alguno = falta("1"), f"(not {falta('1')})"
     for marca, _ in list(MARCAS.values())[1:]:
-        ninguno = f"({ninguno} and {falta(marca)})"
+        # El juego se salta un «not» delante de varias condiciones unidas: hay que negarlas una a una.
+        ninguno, alguno = f"({ninguno} and {falta(marca)})", f"({alguno} or (not {falta(marca)}))"
     centro = {"anchor_from": "top_middle", "anchor_to": "top_middle"}
     esquina = {"anchor_from": "top_left", "anchor_to": "top_left"}
     sombra = [{"requires": "(not $title_shadow)", "$show_shadow": False}, {"requires": "$title_shadow", "$show_shadow": True}]
@@ -67,7 +68,7 @@ def piezas():
             {"pestana": {"type": "image", "texture": "textures/ui/calvos/rotulo_pestana", "size": ["100%c + 14px", 14], **esquina, "offset": [TEXTO - 6, 0], "layer": 1, "controls": [
                 {"nombre": {"type": "label", "text": nombre, "localize": False, "color": color, "font_scale_factor": 0.9, "shadow": False, "layer": 1}}]}}]}}
 
-    rotulo = {"type": "panel", "size": [ANCHO, ALTO + PESTANA], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, -ALZA], "bindings": [si(f"(not {ninguno})")], "controls": [
+    rotulo = {"type": "panel", "size": [ANCHO, ALTO + PESTANA], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, -ALZA], "bindings": [si(alguno)], "controls": [
         {"franja": {"type": "image", "texture": "textures/ui/calvos/rotulo", "size": [ANCHO, ALTO], **esquina, "offset": [0, PESTANA], "layer": 2}},
         *[juego(cual, *como) for cual, como in MARCAS.items()],
         {"logo": {"type": "image", "texture": "textures/ui/calvos/rotulo_logo", "size": [54, round(54 * logo.height / logo.width, 1)], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-8, PESTANA + 6], "layer": 4}},

@@ -190,7 +190,8 @@ public final class Juegos {
 		String marca = partida != null && Bedrock.es(j) && MARCAS.containsKey(partida.tipo.clave()) ? "§" + MARCAS.get(partida.tipo.clave()) + "§r" : "";
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(entra, dura, sale));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
-		j.connection.send(new ClientboundSetTitleTextPacket(Component.literal(marca).append(Texto.de(titulo))));
+		// Sin nada más que la marca, Bedrock no enseña ni el título ni lo de debajo: basta un espacio.
+		j.connection.send(new ClientboundSetTitleTextPacket(Component.literal(marca).append(titulo.isEmpty() && !marca.isEmpty() ? Component.literal(" ") : Texto.de(titulo))));
 	}
 
 	private static void encima(ServerPlayer j, String texto) {
