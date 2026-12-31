@@ -73,9 +73,9 @@ def rotulo(ruta, t, w, h, alto, filo, grueso=2.4, capas=4, fotos=None):
         im.save(f"{fotos}/{ruta.split('/')[1]}.png")
 
 
-def placa(ruta, t, w, h, alto, filo, fotos=None):
-    """Rótulo de sala: letras doradas sobre una tabla granate con marco."""
-    H = 48 * h / w
+def placa(ruta, t, w, h, alto, filo, fotos=None, H=None):
+    """Rótulo de sala: letras doradas sobre una tabla granate con marco. H: lo que mide de alto la tabla, si no es lo de las letras."""
+    H = H or 48 * h / w
     e = Escultura(((-24, 0, -4), (24, math.ceil(H) + 2, 3)), 0.5)
     c = lambda m, z, k: e.bloque((0, H / 2, z), (24 - m, H / 2 - m, k), 1.2)
     e.pon(c(0, 0.5, 1.5), "oro")
@@ -313,5 +313,6 @@ if __name__ == "__main__":
     rotulo("casino/letrero", "CASINO", 384, 96, 92, 5, fotos=fotos)
     with ProcessPoolExecutor(4) as turno:
         for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos), turno.submit(gran_premio, fotos), turno.submit(expositor, fotos), turno.submit(botellas, fotos), turno.submit(destello),
-                  turno.submit(placa, "casino/maquinas", "MÁQUINAS", 256, 64, 46, 3, fotos), turno.submit(placa, "casino/mesas", "MESAS", 256, 64, 46, 3), turno.submit(placa, "casino/terrazas", "MÁS MESAS", 128, 32, 22, 2)]:
+                  turno.submit(placa, "casino/maquinas", "MÁQUINAS", 256, 64, 46, 3, fotos), turno.submit(placa, "casino/mesas", "MESAS", 256, 64, 46, 3), turno.submit(placa, "casino/terrazas", "MÁS MESAS", 128, 32, 22, 2),
+                  turno.submit(placa, "casino/carreras", "CARRERA DE CERDOS", 448, 64, 46, 3, None, 10)]:
             q.result()
