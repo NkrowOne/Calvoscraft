@@ -6,6 +6,7 @@ import static net.minecraft.commands.Commands.literal;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.ObjIntConsumer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -103,6 +105,11 @@ public final class Comandos {
 
 	static RequiredArgumentBuilder<CommandSourceStack, Integer> numero() {
 		return argument("numero", IntegerArgumentType.integer(1, Plano.PARCELAS.size()));
+	}
+
+	/** Una parte que solo usan los botones: «/fiesta votar 2». */
+	private static LiteralArgumentBuilder<CommandSourceStack> opcion(String parte, ObjIntConsumer<ServerPlayer> a) {
+		return literal(parte).then(argument("cual", IntegerArgumentType.integer(1, 9)).executes(c -> desdeCasa(c, (j, x) -> a.accept(j, IntegerArgumentType.getInteger(x, "cual")))));
 	}
 
 	static Plano.Parcela cual(CommandContext<CommandSourceStack> c) {
@@ -249,6 +256,15 @@ public final class Comandos {
 				.executes(c -> enCiudad(c, Suerte::ir))
 				.then(literal("girar").executes(c -> desdeCasa(c, (j, x) -> Suerte.girar(j))))
 				.then(literal("jugar").executes(c -> desdeCasa(c, (j, x) -> Suerte.jugar(j))))
+		);
+		d.register(
+			literal("fiesta")
+				.executes(c -> enCiudad(c, Fiesta::ir))
+				.then(literal("pase").executes(c -> desdeCasa(c, (j, x) -> Fiesta.pase(j))))
+				.then(opcion("bebida", Fiesta::beber))
+				.then(opcion("votar", Fiesta::votar))
+				.then(opcion("bailar", Baile::empezar))
+				.then(opcion("marcas", Baile::marcas))
 		);
 		d.register(
 			SeCompra.ordenes(literal("mercado"))

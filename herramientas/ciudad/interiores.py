@@ -20,7 +20,7 @@ TAMANO = {"dresser": (2, 2), "large_cabinet": (2, 3), "cabinet": (2, 2), "shelf"
 # Lo que se ve en los escaparates (Estantes.java) y las tiendas en las que se compra, con el sitio de quien atiende (Vecinos.java y Mostrador.java).
 ESTANTES, PIEZAS, TIENDAS = [], [], {}
 # Las figuras de los locales y lo que sale de ellas: vaho, humo, notas... (Comercios.java).
-FIGURAS, AMBIENTE, BAILES = [], [], []
+FIGURAS, AMBIENTE = [], []
 
 
 def nombre_tsa(mueble, madera):
@@ -703,35 +703,8 @@ def escuela(s):
     s.cartel("i", 3)
 
 
-def fiesta(s):
-    """La pista: suelo de luces, bola de espejos, tocadiscos y barra."""
-    s.viste("black_concrete", "id", nucleo="black_concrete", techo="black_concrete")
-    s.suelo("black_concrete")
-    colores = ["magenta", "purple", "blue", "light_blue", "pink"]
-    for x, z in s.dentro:
-        if (x * 3 + z * 5) % 4:
-            s.M.pon(x, s.y, z, f"{colores[(x * x + z * 3) % 5]}_stained_glass")
-            s.M.pon(x, s.y - 1, z, "sea_lantern")
-    for v in (2, 6):
-        s.fila("i", [0], [v], 1, "note_block")
-        s.fila("i", [0], [v], 2, "note_block")
-    s.pon("i", 0, 4, 1, "barrier")
-    s.figura("rotulo/jukebox", "i", 0, 4, 2.12, 0.75)
-    s.sale("notas", "i", 0, 4, 3.5)
-    s.mostrador("d", range(5, 9), "blue_concrete", None, u=0)
-    s.pon("d", 0, 6, 1, "sea_lantern")
-    s.pon("d", 0, 8, 1, "sea_lantern")
-    s.fila("d", [0], (5, 7), 2, "candle[candles=3,lit=true]")
-    s.pon("d", 0, 6, 2, "brewing_stand[has_bottle_0=true,has_bottle_1=true,has_bottle_2=true]")
-    s.mueble("d", 0, 1, "bench")
-    s.figura("rotulo/gira_bola", "i", 1, 4, 4.45, 0.36, modo="giro")
-    s.figura("rotulo/haz", "i", 1, 4, 4.3, 1.45, modo="giro")
-    for ala, u, v, quien, doble in (("i", 2, 2, "efe", "candela"), ("i", 2, 6, "kai", "iker"), ("d", 1, 3, "zuri", "nuria")):
-        x, z = s.sitio(ala, u, v)
-        a, y, b = s.M.abs(x, s.y + 1, z)
-        BAILES.append({"x": a + 0.5, "y": y, "z": b + 0.5, "giro": 60 * v, "quien": quien, "bedrock": doble})
-    s.cartel("i", 3)
-    s.cartel("d", 3)
+def aparte(s):
+    """La Sala de Fiestas la monta fiesta.py, planta a planta, con la ciudad ya terminada."""
 
 
 def oficina(s):
@@ -833,7 +806,7 @@ LOCALES = {
     "PIZZA CALVA": ("spruce", comida),
     "CALVOBURGER": ("birch", lambda s: restaurante(s, "yellow", "polydecorations:basket[facing=north]")),
     "SUSHI": ("bamboo", sushi), "SASTRERÍA": ("birch", sastreria), "BAR IVY": ("darkoak", bar), "ARMERÍA": ("darkoak", armeria), "CINE CALVO": ("crimson", cine), "HOTEL IVY": ("oak", hotel),
-    "TALLER": ("spruce", taller), "MUSICALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", fiesta),
+    "TALLER": ("spruce", taller), "MUSICALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", aparte),
     "CALVOS INC.": ("paleoak", oficina), "SPA": ("birch", spa), "MUSEO DEL PEINE": ("darkoak", museo), "TORRE CALVA": ("paleoak", torre),
 }
 

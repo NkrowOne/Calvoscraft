@@ -1,0 +1,1 @@
+{"textures":{"p":"calvoscraft:item/fiesta/ecualizador","particle":"calvoscraft:item/fiesta/ecualizador"},"elements":[{"from":[-16,-1,8],"to":[32,17,8],"faces":{"south":{"uv":[0,0,16,16],"texture":"#p"}},"shade":false}]}

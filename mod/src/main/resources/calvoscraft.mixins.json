@@ -127,6 +127,7 @@
     "MazmorraTesoroMixin",
     "MartilloMixin",
     "ChunkMapAccessor",
+    "TrackedEntityAccessor",
     "MinecraftServerMixin",
     "MobMixin",
     "MuebleDePieMixin",
