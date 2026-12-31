@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja lo que comparten los puestos de la plaza (mercado, armería, sastrería e inmobiliaria): el panel con su toldo, el monedero, los estantes y las etiquetas de los precios. Lo coloca Toldo.java.
+"""Dibuja lo que comparten los puestos de la plaza (mercado, armería, sastrería, bazar, pizzería e inmobiliaria): el panel con su toldo, el monedero, los estantes y las etiquetas de los precios. Lo coloca Toldo.java.
 
     python3 puesto.py
 """
@@ -13,9 +13,9 @@ from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, E, ESPACIOS, LINE
 from generar_menu_misiones import Hoja
 
 #: Quién atiende cada puesto.
-QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura"}
+QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura", "bazar": "gus", "comida": "vito"}
 #: El color de cada puesto: tono, en grados, y cuánto. Lo que sale en azul en el dibujo toma ese; None lo deja en azul marino.
-COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8)}
+COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8), "bazar": (322, 0.85), "comida": (22, 0.95)}
 #: Lo más alto del dibujo. El panel sube más que los otros menús para que quepa el toldo con quien atiende.
 ARRIBA = -24
 #: Dónde caen los tres estantes.
@@ -133,14 +133,20 @@ def marco(w, r):
 
 
 def suelta(im, y, letras, prov, nombre):
-    """Una letra que coloca el servidor donde haga falta, a esa altura."""
+    """Un dibujo que coloca el servidor donde haga falta, a esa altura. El juego no admite letras de más de 256 píxeles: lo más ancho va en trozos."""
     for x in (0, im.width - 1):
         if im.getpixel((x, 0))[3] == 0:
             im.putpixel((x, 0), (0, 0, 0, 1))
-    c = chr(next(letras))
-    im.save(RES / f"textures/font/{nombre}.png", optimize=True)
-    prov.append({"type": "bitmap", "file": f"calvoscraft:font/{nombre}.png", "height": im.height // E, "ascent": TITULO[1] - y, "chars": [c]})
-    return c
+    trozos = []
+    for n, x in enumerate(range(0, im.width, 60 * E)):
+        parte = im.crop((x, 0, min(im.width, x + 60 * E), im.height))
+        if parte.getpixel((parte.width - 1, 0))[3] == 0:
+            parte.putpixel((parte.width - 1, 0), (0, 0, 0, 1))
+        c, archivo = chr(next(letras)), nombre + (f"_{n}" if im.width > 60 * E else "")
+        parte.save(RES / f"textures/font/{archivo}.png", optimize=True)
+        prov.append({"type": "bitmap", "file": f"calvoscraft:font/{archivo}.png", "height": im.height // E, "ascent": TITULO[1] - y, "chars": [c]})
+        trozos.append(c)
+    return "\ue110".join(trozos)
 
 
 def precio():

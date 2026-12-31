@@ -93,6 +93,9 @@ public final class Comandos {
 		d.register(
 			literal("misiones")
 				.executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j)))
+				.then(literal("recados").executes(c -> con(c, (j, x) -> Recados.lista(j))))
+				.then(literal("camino").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.camino(j, StringArgumentType.getString(c, "vecino"))))))
+				.then(literal("entregar").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.entregar(j, StringArgumentType.getString(c, "vecino"))))))
 				.then(
 					literal("poner").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(argument("jugador", EntityArgument.player()).then(argument("vecino", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Misiones.vecinos(), b)).then(argument("capitulos", IntegerArgumentType.integer(0, 5)).executes(c -> {
@@ -205,10 +208,12 @@ public final class Comandos {
 				.then(literal("jugar").executes(c -> desdeCasa(c, (j, x) -> Suerte.jugar(j))))
 		);
 		d.register(
-			literal("mercado")
+			SeCompra.ordenes(literal("mercado"))
 				.executes(c -> enCiudad(c, j -> Mostrador.guiar(j, "mercado")))
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
+		d.register(Comida.ordenes(literal("comida")).executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Comida.CLAVE))));
+		d.register(literal("bazar").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Bazar.CLAVE))));
 		d.register(literal("sastreria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Sastreria.CLAVE)))); // Con tilde también vale: ver Ordenes.corregir.
 		d.register(literal("armeria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Armeria.CLAVE))));
 		d.register(
@@ -283,6 +288,8 @@ public final class Comandos {
 				.executes(c -> desdeCasa(c, (j, x) -> miParcela(j)))
 				.then(literal("lista").executes(c -> con(c, (j, x) -> Ventanas.parcelas(j))))
 				.then(literal("libres").executes(c -> con(c, (j, x) -> Ventanas.libres(j))))
+				.then(literal("ambiente").executes(c -> con(c, (j, x) -> Ambientes.abrir(j, null))).then(argument("cual", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Ambientes.ver(j, StringArgumentType.getString(x, "cual"), null)))
+					.then(argument("que", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Ambientes.ver(j, StringArgumentType.getString(x, "cual"), StringArgumentType.getString(x, "que")))))))
 				.then(literal("ir").then(numero().executes(c -> desdeCasa(c, Comandos::irA))))
 				.then(literal("ver").then(numero().executes(c -> desdeCasa(c, Comandos::ver))))
 				.then(literal("quedarme").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))

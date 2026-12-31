@@ -121,7 +121,7 @@ final class MenuMochila extends Botonera {
 			return;
 		}
 		Mochila.Aspecto a = this.elegida;
-		this.boton(0, 3, 1, icono(Items.ARROW, "&fVolver a la sastrería"), x -> this.irse(Sastreria::volver), 5, Toldo.PESTANAS, 46, Toldo.ALTO);
+		this.boton(0, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar(), 5, Toldo.PESTANAS, 46, Toldo.ALTO);
 		ItemStack vista = Mochila.crear(a);
 		if (this.dibujado) {
 			vista = con(new ItemStack(Items.PAPER), a.modelo() + "_vista");
@@ -196,7 +196,7 @@ final class MenuMochila extends Botonera {
 		if (!Mochila.mejorable(this.jugador).isEmpty()) {
 			this.boton(6, 1, 1, this.mejora(), x -> this.mejorarla());
 		}
-		this.boton(7, 1, 1, icono(Items.ARROW, "&fVolver a la sastrería"), x -> this.irse(Sastreria::volver));
+		this.boton(7, 1, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
 	}
 
 	// --- Lo que se hace -----------------------------------------------------------------------------------
@@ -217,20 +217,22 @@ final class MenuMochila extends Botonera {
 
 	private void pagarla() {
 		Mochila.Aspecto a = this.elegida;
-		int precio = precio(a.talla());
-		this.cobrar("comprar", precio, j -> {
-			boolean libre = j.getInventory().getItem(Mochila.PUESTA).isEmpty();
-			if (!libre && Mercado.lleno(j)) {
-				return "Tu inventario está lleno.";
-			}
-			if (!Parcelas.pagar(j.getUUID(), precio, "Mochilas")) {
-				return "Te faltan monedas.";
-			}
-			Mochila.estrenar(j, Mochila.crear(a));
-			Mercado.asentar(j);
-			sonar(j);
-			return libre ? "Ya la llevas puesta. Ábrela con /mochila." : this.tactil ? "Compra realizada. Usa la mochila para abrirla." : "Tuya. Ábrela con clic derecho.";
-		});
+		this.cobrar("comprar", precio(a.talla()), j -> comprar(j, a));
+	}
+
+	/** Cobra y la entrega: puesta, si no lleva otra. @return lo que se le contesta */
+	static String comprar(ServerPlayer j, Mochila.Aspecto a) {
+		boolean libre = j.getInventory().getItem(Mochila.PUESTA).isEmpty();
+		if (!libre && Mercado.lleno(j)) {
+			return "Tu inventario está lleno.";
+		}
+		if (!Parcelas.pagar(j.getUUID(), precio(a.talla()), "Mochilas")) {
+			return "Te faltan monedas.";
+		}
+		Mochila.estrenar(j, Mochila.crear(a));
+		Mercado.asentar(j);
+		sonar(j);
+		return libre ? "Ya la llevas puesta. Ábrela con /mochila." : "Tuya. Úsala para abrirla.";
 	}
 
 	private void ampliarla() {
@@ -240,15 +242,19 @@ final class MenuMochila extends Botonera {
 			return;
 		}
 		int talla = Mochila.aspecto(suya).talla() + 1;
-		this.cobrar("ampliar " + talla, Mochila.PRECIOS[talla], j -> {
-			if (Mochila.ampliable(j) != suya || !Parcelas.pagar(j.getUUID(), Mochila.PRECIOS[talla], "Mochilas")) {
-				return "No se ha podido ampliar.";
-			}
-			Mochila.ampliar(suya);
-			Mercado.asentar(j);
-			sonar(j);
-			return "Ampliada: " + Mochila.HUECOS[talla] + " huecos.";
-		});
+		this.cobrar("ampliar " + talla, Mochila.PRECIOS[talla], j -> ampliar(j, suya));
+	}
+
+	/** Amplía esa, si aún la lleva. */
+	static String ampliar(ServerPlayer j, ItemStack suya) {
+		int talla = suya.isEmpty() ? 0 : Mochila.aspecto(suya).talla() + 1;
+		if (suya.isEmpty() || Mochila.ampliable(j) != suya || !Parcelas.pagar(j.getUUID(), Mochila.PRECIOS[talla], "Mochilas")) {
+			return "No se ha podido ampliar.";
+		}
+		Mochila.ampliar(suya);
+		Mercado.asentar(j);
+		sonar(j);
+		return "Ampliada: " + Mochila.HUECOS[talla] + " huecos.";
 	}
 
 	private void mejorarla() {
@@ -257,15 +263,18 @@ final class MenuMochila extends Botonera {
 			this.contestar("La tuya ya recoge objetos.");
 			return;
 		}
-		this.cobrar("mejora", Mochila.MEJORA, j -> {
-			if (Mochila.mejorable(j) != suya || !Parcelas.pagar(j.getUUID(), Mochila.MEJORA, "Mochilas")) {
-				return "No se ha podido mejorar.";
-			}
-			Mochila.recoge(suya, 2);
-			Mercado.asentar(j);
-			sonar(j);
-			return "Mejorada. Llévala puesta para que recoja.";
-		});
+		this.cobrar("mejora", Mochila.MEJORA, j -> mejorar(j, suya));
+	}
+
+	/** Le pone «Recoger objetos» a esa, si aún la lleva. */
+	static String mejorar(ServerPlayer j, ItemStack suya) {
+		if (suya.isEmpty() || Mochila.mejorable(j) != suya || !Parcelas.pagar(j.getUUID(), Mochila.MEJORA, "Mochilas")) {
+			return "No se ha podido mejorar.";
+		}
+		Mochila.recoge(suya, 2);
+		Mercado.asentar(j);
+		sonar(j);
+		return "Mejorada. Llévala puesta para que recoja.";
 	}
 
 	private static void sonar(ServerPlayer j) {

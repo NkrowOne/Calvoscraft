@@ -40,6 +40,13 @@ public final class SalaSuerte {
 	private static final float DISCO = 24.4F, LENGUETA = 45.4F;
 	/** En puntos de la tragaperras: el centro de los carretes, lo que se separan y el pie de la palanca. */
 	private static final float CARRETES = 27, HONDO = -0.8F, ENTRE = 7.9F;
+	/** Los estilos, en el orden que usa Bedrock. */
+	static final List<String> TEMAS = List.of("clasica", "animales", "materiales", "objetos", "creeper", "oceano", "nether");
+	/** La figura de encima de cada una, en puntos: altura de la base, cuánto se adelanta y escala. La clásica no lleva. */
+	private static final float[][] FIGURAS = {{0, 0, 0}, {45.6F, 5, 0.7F}, {47.4F, 3.5F, 0.85F}, {43, -1, 0.85F}, {43, 0, 0.95F}, {42.6F, 3, 0.75F}, {44.6F, 1, 0.85F}};
+	/** Los gestos de la figura: con dos iguales, con premio y con premio grande. Y los tics que duran. */
+	public static final int CASI = 1, GANA = 2, GRANDE = 3;
+	static final int[] DURA = {0, 16, 34, 64};
 	private static final Brightness LUZ = new Brightness(12, 15), PLENA = new Brightness(15, 15);
 
 	private static final List<Maquina> MAQUINAS = new ArrayList<>();
@@ -69,7 +76,7 @@ public final class SalaSuerte {
 		MAQUINAS.clear();
 		JsonObject sala = Boceto.DATOS.getAsJsonObject("suerte");
 		for (JsonElement e : sala.getAsJsonArray("maquinas")) {
-			MAQUINAS.add(new Maquina(nivel, Sitio.de(e.getAsJsonObject()), e.getAsJsonObject().get("apuesta").getAsInt()));
+			MAQUINAS.add(new Maquina(nivel, Sitio.de(e.getAsJsonObject()), e.getAsJsonObject().get("tema").getAsString(), e.getAsJsonObject().get("apuesta").getAsInt()));
 		}
 		rueda = new Rueda(nivel, Sitio.de(sala.getAsJsonObject("rueda")));
 		bote = new Bote(nivel, Sitio.de(sala.getAsJsonObject("bote")));
@@ -128,27 +135,36 @@ public final class SalaSuerte {
 		private static final float MEDIO = 0.85F;
 
 		public final int apuesta;
+		public final String tema;
+		private final int estilo;
 		private final Sitio sitio;
 		private final Vida.Pieza[] carretes = new Vida.Pieza[3];
 		private final Vida.Pieza palanca;
+		private final Vida.Pieza figura;
 		private final Vida.Pieza enBedrock;
 		/** La cara que enseña cada carrete, sin quitar las vueltas, y la que enseñaba al empezar a girar. */
 		private final int[] cara = {1, 3, 5}, antes = {1, 3, 5};
 		private int tiradas;
 		private int t = Integer.MAX_VALUE;
+		/** El gesto de la figura, por dónde va y cuántos lleva hechos. */
+		private int gesto, tic, gestos;
 
-		private Maquina(ServerLevel nivel, Sitio sitio, int apuesta) {
+		private Maquina(ServerLevel nivel, Sitio sitio, String tema, int apuesta) {
 			this.sitio = sitio;
+			this.tema = tema;
+			this.estilo = TEMAS.indexOf(tema);
 			this.apuesta = apuesta;
-			quieta(nivel, "maquina_" + apuesta, sitio, 1.5, 1, LUZ);
+			quieta(nivel, "maquina_" + tema, sitio, 1.5, 1, LUZ);
 			quieta(nivel, "cristal", sitio, 1.5, 1, PLENA);
 			for (int i = 0; i < 3; i++) {
 				int n = i;
-				this.carretes[i] = pieza(nivel, "carrete" + i, sitio.en((i - 1) * ENTRE * PUNTO, CARRETES * PUNTO, HONDO * PUNTO), MEDIO, PLENA, 0.6F, medio -> this.carrete(this.cara[n]));
+				this.carretes[i] = pieza(nivel, "carrete_" + tema + "_" + i, sitio.en((i - 1) * ENTRE * PUNTO, CARRETES * PUNTO, HONDO * PUNTO), MEDIO, PLENA, 0.6F, medio -> this.carrete(this.cara[n]));
 			}
-			this.palanca = pieza(nivel, "palanca", sitio.en(17 * PUNTO, 21 * PUNTO, 3 * PUNTO), 0.9F, LUZ, 0.6F, medio -> this.palanca(0));
+			this.palanca = pieza(nivel, "palanca_" + tema, sitio.en(17 * PUNTO, 21 * PUNTO, 3 * PUNTO), 0.9F, LUZ, 0.6F, medio -> this.palanca(0));
+			float[] f = FIGURAS[this.estilo];
+			this.figura = this.estilo == 0 ? null : pieza(nivel, "remate_" + tema, sitio.en(0, (f[0] + 12 * f[2]) * PUNTO, f[1] * PUNTO), 1, LUZ, 1.5F, medio -> this.postura(0, 0));
 			Vec3 p = sitio.en(0, CARRETES * PUNTO, 0);
-			this.enBedrock = Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "tragaperras").con("giro", sitio.giro).con("tirada", this.tiradas)
+			this.enBedrock = Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "tragaperras").con("giro", sitio.giro).con("tirada", this.tiradas).con("tema", this.estilo).con("gesto", 0)
 				.con("a", Math.floorMod(this.cara[0], CARAS)).con("b", Math.floorMod(this.cara[1], CARAS)).con("c", Math.floorMod(this.cara[2], CARAS)));
 		}
 
@@ -192,6 +208,73 @@ public final class SalaSuerte {
 					mover(this.carretes[i], this.carrete(this.posicion(i, n + LLEGA)), LLEGA);
 				}
 			}
+		}
+
+		/** Lo que hace la figura de encima. Las mismas cuentas, para Bedrock, están en «suerte» de herramientas/generar_bedrock.py. */
+		public void gesto(int cual) {
+			if (this.figura != null) {
+				this.gesto = cual;
+				this.tic = 0;
+				this.gestos = (this.gestos + 1) % 32;
+				decir(this.enBedrock, "gesto", this.gestos * 4 + cual);
+			}
+		}
+
+		/** Avanza un tic el gesto que esté haciendo. */
+		public void figura() {
+			if (this.gesto > 0) {
+				int n = this.tic++;
+				if (n % PASO == 0) {
+					double u = Math.min(1, (n + LLEGA) / (double) DURA[this.gesto]);
+					mover(this.figura, this.postura(this.gesto, u), LLEGA);
+				}
+				if (n > DURA[this.gesto]) {
+					this.gesto = 0;
+				}
+			}
+		}
+
+		/** @param u de 0 a 1, por dónde va el gesto; empieza y acaba en la postura de siempre */
+		private Transformation postura(int gesto, double u) {
+			float[] f = FIGURAS[this.estilo];
+			double arco = Math.sin(Math.PI * u), suave = u * u * (3 - 2 * u), vueltas = gesto == GRANDE ? 3 : 1;
+			double lado = 0, alto = 0, delante = 0, x = 0, y = 0, z = 0, escala = 1;
+			if (gesto == CASI) {
+				z = 5 * arco * Math.sin(u * 50);
+			} else if (gesto > 0) {
+				switch (this.estilo) {
+					case 1 -> { // El cerdo salta y ladea la cabeza.
+						alto = 5 * Math.abs(Math.sin(Math.PI * 2 * vueltas * u));
+						z = 14 * arco * Math.sin(Math.PI * 4 * vueltas * u);
+					}
+					case 2 -> { // La vagoneta va y viene por sus vías.
+						lado = 4.6 * Math.sin(Math.PI * 2 * vueltas * u);
+						alto = 0.7 * arco * Math.abs(Math.sin(u * 40));
+					}
+					case 3 -> { // El dragón se adelanta y ruge.
+						delante = 6 * arco;
+						x = -20 * arco;
+						y = 9 * arco * Math.sin(Math.PI * 4 * vueltas * u);
+					}
+					case 4 -> { // El creeper se hincha, tiembla y vuelve a su sitio de golpe.
+						double hincha = Math.min(1, u / 0.7) * Math.min(1, (1 - u) / 0.08);
+						escala = 1 + (gesto == GRANDE ? 0.3 : 0.16) * hincha + 0.03 * hincha * Math.sin(u * 70);
+						alto = 12 * f[2] * (escala - 1);
+					}
+					case 5 -> { // El guardián flota y da vueltas.
+						y = 360 * vueltas * suave;
+						alto = 5 * arco;
+					}
+					default -> { // El blaze gira y sube.
+						y = 720 * vueltas * suave;
+						alto = 8 * arco;
+					}
+				}
+			}
+			Quaternionf giro = this.sitio.frente();
+			Vector3f d = giro.transform(new Vector3f((float) lado * PUNTO, (float) alto * PUNTO, (float) delante * PUNTO));
+			float r = (float) (Math.PI / 180);
+			return Adorno.forma(d.x, 1 + d.y, d.z, giro.rotateY((float) y * r).rotateX((float) x * r).rotateZ((float) z * r), f[2] * (float) escala);
 		}
 
 		/** Un punto delante de la máquina, para sonidos y chispas. */

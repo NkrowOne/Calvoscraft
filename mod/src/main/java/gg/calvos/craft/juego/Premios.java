@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,11 +17,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
 
-/** Lo que puede salir de la Calvomática. Nada da ventaja en las peleas: son adornos, caprichos y ayudas para construir. */
+/** Lo que puede salir de cada cápsula de la Calvomática. Nada da ventaja en las peleas entre jugadores: son adornos, aspectos, caprichos y ayudas para construir. */
 public final class Premios {
 	/** Cuanto menos pelo, mejor premio. */
 	public enum Rareza {
-		PELUSILLA("Pelusilla", "Común", "&f", 0xE6E6E6, 55, 0), MECHON("Mechón", "Raro", "&b", 0x4FC3FF, 29, 60), MELENA("Melena", "Épico", "&d", 0xE46BFF, 13, 200), CALVA("Calva Dorada", "Ultrarraro", "&6", 0xFFC93C, 3, 600);
+		PELUSILLA("Pelusilla", "Común", "&f", 0xE6E6E6, 55, 0), MECHON("Mechón", "Raro", "&b", 0x4FC3FF, 29, 1), MELENA("Melena", "Épico", "&d", 0xE46BFF, 13, 3), CALVA("Calva Dorada", "Ultrarraro", "&6", 0xFFC93C, 3, 10);
+
+		/** Cuántos repetidos de su nivel cuesta elegir uno. */
+		private static final int CANJE = 5;
 
 		public final String nombre;
 		/** Cómo se llama ese nivel en cualquier otro juego. */
@@ -29,16 +33,50 @@ public final class Premios {
 		public final int tinte;
 		/** Probabilidad en tanto por ciento. */
 		public final int peso;
-		/** Monedas que se devuelven por un aura repetida. */
-		public final int repetido;
+		/** Vales que da un adorno repetido. */
+		public final int vales;
 
-		Rareza(String nombre, String nivel, String color, int tinte, int peso, int repetido) {
+		Rareza(String nombre, String nivel, String color, int tinte, int peso, int vales) {
 			this.nombre = nombre;
 			this.nivel = nivel;
 			this.color = color;
 			this.tinte = tinte;
 			this.peso = peso;
-			this.repetido = repetido;
+			this.vales = vales;
+		}
+
+		/** Lo que cuesta elegir uno de este nivel, en vales. */
+		public int canje() {
+			return this.vales * CANJE;
+		}
+	}
+
+	/** Las clases de cápsula. Las tiradas gratis solo valen en la clásica; cada una lleva su propia cuenta para el ultrarraro seguro. */
+	public enum Capsula {
+		CLASICA("Clásica", "Cápsula clásica", "Gorros, auras y materiales", 100), FERIA("De feria", "Cápsula de feria", "Instrumentos y complementos", 150), ARMAS("De armas", "Cápsula de armas", "Armas exclusivas y munición", 250);
+
+		public final String corto, nombre, que;
+		public final int precio;
+
+		Capsula(String corto, String nombre, String que, int precio) {
+			this.corto = corto;
+			this.nombre = nombre;
+			this.que = que;
+			this.precio = precio;
+		}
+
+		/** Como se escribe en los comandos y en la cuenta. */
+		public String clave() {
+			return this.name().toLowerCase(java.util.Locale.ROOT);
+		}
+
+		static Capsula de(String clave) {
+			for (Capsula c : values()) {
+				if (c.clave().equals(clave)) {
+					return c;
+				}
+			}
+			return CLASICA;
 		}
 	}
 
@@ -46,8 +84,15 @@ public final class Premios {
 	public record Aura(String clave, String nombre, Rareza rareza, ParticleOptions particula) {
 	}
 
-	/** Un objeto, un aura, monedas o tiradas gratis; {@code icono} es lo que se enseña al abrir la cápsula. */
-	public record Premio(Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas, int fichas) {
+	/** Un objeto, un aura, monedas, tiradas gratis, un arma, algo de feria o reparaciones; {@code icono} es lo que se enseña al abrir la cápsula. */
+	public record Premio(Capsula capsula, Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas, int fichas, Armas.Arma arma, Feria.Objeto feria, int arreglos) {
+		Premio(Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas, int fichas) {
+			this(Capsula.CLASICA, rareza, nombre, icono, aura, monedas, fichas, null, null, 0);
+		}
+
+		Premio en(Capsula c) {
+			return new Premio(c, this.rareza, this.nombre, this.icono, this.aura, this.monedas, this.fichas, this.arma, this.feria, this.arreglos);
+		}
 	}
 
 	public static final List<Aura> AURAS = List.of(
@@ -59,7 +104,12 @@ public final class Premios {
 	);
 
 	private static final List<Premio> TODOS = lista();
-	private static final List<Premio> GORROS = TODOS.stream().filter(p -> p.icono.get().get(DataComponents.ITEM_MODEL).getPath().startsWith("gorro_")).toList();
+	/** Con qué se compara un gorro: con su nombre de serie, que un yunque no cambia. */
+	static boolean esGorro(Premio p) {
+		return p.capsula == Capsula.CLASICA && GORROS.contains(p);
+	}
+
+	private static final List<Premio> GORROS = TODOS.stream().filter(p -> p.capsula == Capsula.CLASICA && p.icono.get().get(DataComponents.ITEM_MODEL).getPath().startsWith("gorro_")).toList();
 
 	private Premios() {
 	}
@@ -120,10 +170,29 @@ public final class Premios {
 		for (Aura a : AURAS) {
 			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0, 0));
 		}
+		Stream.of(
+			objeto(Rareza.PELUSILLA, "Traca de fin de fiesta", Items.FIREWORK_ROCKET, 24, "Para terminar la noche a lo grande."),
+			objeto(Rareza.PELUSILLA, "Barquillos", Items.COOKIE, 24, "Recién hechos."),
+			objeto(Rareza.PELUSILLA, "Tarta de cumpleaños", Items.CAKE, 1, "Hay para todos."),
+			objeto(Rareza.PELUSILLA, "Guirnalda de faroles", Items.LANTERN, 24, "Para iluminar una caseta."),
+			new Premio(Rareza.PELUSILLA, "Bolsa de feria: 90 monedas", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Bolsa de feria"), null, 90, 0)
+		).map(p -> p.en(Capsula.FERIA)).forEach(l::add);
+		Feria.TODOS.stream().filter(o -> o.como() == null).map(o -> new Premio(Capsula.FERIA, o.rareza(), o.nombre(), () -> Feria.objeto(o), null, 0, 0, null, o, 0)).forEach(l::add);
+		Stream.of(
+			objeto(Rareza.PELUSILLA, "Carcaj de reserva", Items.ARROW, 64, "Flechas para varias noches."),
+			objeto(Rareza.PELUSILLA, "Flechas de luz", Items.SPECTRAL_ARROW, 24, "Señalan a quien alcanzan."),
+			objeto(Rareza.PELUSILLA, "Frascos de experiencia", Items.EXPERIENCE_BOTTLE, 24, "Para encantar o reparar."),
+			objeto(Rareza.PELUSILLA, "Manzanas del campeón", Items.GOLDEN_APPLE, 2, "Para antes de un combate difícil."),
+			new Premio(Rareza.PELUSILLA, "Soldada: 150 monedas", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Soldada"), null, 150, 0),
+			new Premio(Capsula.ARMAS, Rareza.MECHON, "Reparación gratis", () -> vestir(new ItemStack(Items.ANVIL), Rareza.MECHON, "Reparación gratis", "Para usarla en el taller de Casilda."), null, 0, 0, null, null, 1),
+			objeto(Rareza.MECHON, "Cargas de viento", Items.WIND_CHARGE, 16, "Para saltar o empujar."),
+			objeto(Rareza.MELENA, "Tótem de repuesto", Items.TOTEM_OF_UNDYING, 1, "Te salva una vez.")
+		).map(p -> p.en(Capsula.ARMAS)).forEach(l::add);
+		Armas.TODAS.stream().filter(a -> a.como() == null).map(a -> new Premio(Capsula.ARMAS, a.rareza(), a.nombre(), () -> Armas.muestra(a), null, 0, 0, a, null, 0)).forEach(l::add);
 		return List.copyOf(l);
 	}
 
-	static Premio sacar(RandomSource azar, boolean seguroDorado) {
+	static Premio sacar(Capsula capsula, RandomSource azar, boolean seguroDorado) {
 		Rareza r = Rareza.CALVA;
 		if (!seguroDorado) {
 			int n = azar.nextInt(100);
@@ -135,13 +204,12 @@ public final class Premios {
 				}
 			}
 		}
-		Rareza sale = r;
-		List<Premio> posibles = TODOS.stream().filter(p -> p.rareza == sale).toList();
+		List<Premio> posibles = de(capsula, r);
 		return posibles.get(azar.nextInt(posibles.size()));
 	}
 
-	static List<Premio> de(Rareza r) {
-		return TODOS.stream().filter(p -> p.rareza == r).toList();
+	static List<Premio> de(Capsula c, Rareza r) {
+		return TODOS.stream().filter(p -> p.capsula == c && p.rareza == r).toList();
 	}
 
 	/** Los que se llevan en la cabeza, del más común al más raro. */

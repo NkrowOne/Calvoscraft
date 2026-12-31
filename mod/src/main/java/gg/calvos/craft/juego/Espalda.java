@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -27,7 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -45,6 +43,17 @@ public final class Espalda {
 	private static final float PUNTO = 0.9375F / 16, HOMBROS = 24;
 	/** Desde cuántos grados de giro del cuerpo se avisa. */
 	private static final float GIRO = 3;
+
+	private static final int SIN_TINTE = 0xFFFFFF;
+
+	/** Dónde va cada complemento, en puntos del cuerpo, desde la base del cuello: a su izquierda, hacia abajo y hacia atrás; y cuánto se gira, se ladea (en grados) y mide. */
+	public record Colgado(float x, float y, float z, float vuelta, float ladea, float escala) {
+	}
+
+	/** Lo que no es una mochila (ver {@link Feria}). También lo usa cliente/CapaEspalda.java. */
+	public static final Map<String, Colgado> COLGADOS = Map.of(
+		"arma/guitarra", new Colgado(0, 5.5F, 3.1F, 0, -38, 0.42F), "arma/alas", new Colgado(0, 4, 2.6F, 0, 0, 0.62F),
+		"arma/buho", new Colgado(5.6F, -4.6F, 0.4F, 180, 0, 0.36F), "arma/farol", new Colgado(-9, -6, 4, 180, 0, 0.4F));
 
 	private static final Map<UUID, Puesta> PUESTAS = new HashMap<>();
 	private static final Map<UUID, Figura> FIGURAS = new HashMap<>();
@@ -73,9 +82,13 @@ public final class Espalda {
 		if (!j.isAlive() || j.isSpectator() || j.isInvisible() || !Sesion.iniciada(j) || j.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
 			return null;
 		}
-		Inventory i = j.getInventory();
-		ItemStack suya = IntStream.range(0, i.getContainerSize()).mapToObj(i::getItem).filter(Mochila::es).findFirst().orElse(ItemStack.EMPTY);
-		if (suya.isEmpty() || suya == j.getMainHandItem() || suya == j.getOffhandItem()) {
+		// Lo que se ha elegido ver va antes que la mochila. En una partida, los complementos no se llevan.
+		Feria.Objeto o = Juegos.juega(j) ? null : Feria.de(Parcelas.cuenta(j.getUUID()).espalda);
+		if (o != null) {
+			return new Puesta(j.getUUID(), o.modelo().substring(CalvosCraft.ID.length() + 1), SIN_TINTE, 0);
+		}
+		ItemStack suya = Mochila.puesta(j);
+		if (suya.isEmpty()) {
 			return null;
 		}
 		Mochila.Aspecto a = Mochila.aspecto(suya);
@@ -146,13 +159,18 @@ public final class Espalda {
 
 	/** Cada color es un objeto distinto en Bedrock: ver herramientas/generar_bedrock.py. */
 	private static ItemStack enElPecho(Puesta p) {
+		if (COLGADOS.containsKey(p.modelo())) {
+			return Botonera.con(new ItemStack(Items.PAPER), p.modelo().replace("arma/", "arma/puesta/"));
+		}
 		return Botonera.con(new ItemStack(Items.PAPER), p.modelo().replace("mochila/", "mochila/puesta/") + "_" + Mochila.nombreDe(p.color()));
 	}
 
 	private static ItemStack objeto(Puesta p) {
 		ItemStack i = new ItemStack(Items.PAPER);
 		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, p.modelo()));
-		i.set(DataComponents.CUSTOM_MODEL_DATA, Mochila.tinte(p.color()));
+		if (!COLGADOS.containsKey(p.modelo())) {
+			i.set(DataComponents.CUSTOM_MODEL_DATA, Mochila.tinte(p.color()));
+		}
 		return i;
 	}
 
@@ -161,6 +179,7 @@ public final class Espalda {
 		private final ServerPlayer de;
 		private final ServerLevel mundo;
 		private final float baja;
+		private final Colgado colgado;
 		private final ItemDisplayElement pieza;
 		private float giro = Float.NaN;
 		private boolean agachado;
@@ -169,9 +188,10 @@ public final class Espalda {
 			this.de = de;
 			this.mundo = de.level();
 			this.baja = p.baja();
+			this.colgado = COLGADOS.get(p.modelo());
 			this.pieza = new ItemDisplayElement(objeto(p));
-			this.pieza.setItemDisplayContext(ItemDisplayContext.FIXED);
-			this.pieza.setScale(new Vector3f(0.9375F));
+			this.pieza.setItemDisplayContext(this.colgado == null ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE);
+			this.pieza.setScale(new Vector3f(this.colgado == null ? 0.9375F : 0.9375F * this.colgado.escala));
 			this.pieza.setViewRange(0.5F);
 			this.pieza.setTeleportDuration(2);
 			this.pieza.setInterpolationDuration(2);
@@ -192,9 +212,11 @@ public final class Espalda {
 		/** Va sentada en lo alto de quien la lleva: desde ahí, abajo y atrás. Agachado, el cuerpo se inclina hacia delante. */
 		private void colocar() {
 			float inclina = this.agachado ? 0.5F : 0, hombros = (HOMBROS - (this.agachado ? 3.2F : 0)) * PUNTO;
-			Vector3f v = new Vector3f(0, -this.baja * PUNTO, -2.2F * PUNTO).rotateX(inclina);
+			Colgado c = this.colgado;
+			Vector3f v = (c == null ? new Vector3f(0, -this.baja, -2.2F) : new Vector3f(c.x, -c.y, -c.z)).mul(PUNTO).rotateX(inclina);
 			this.pieza.setTranslation(v.add(0, hombros - (this.agachado ? 1.5F : 1.8F), 0));
-			this.pieza.setLeftRotation(new Quaternionf().rotateX(inclina).rotateY(Mth.PI));
+			Quaternionf q = new Quaternionf().rotateX(inclina).rotateY(Mth.PI);
+			this.pieza.setLeftRotation(c == null ? q : q.rotateY(c.vuelta * Mth.DEG_TO_RAD).rotateZ(c.ladea * Mth.DEG_TO_RAD));
 		}
 
 		void girar() {

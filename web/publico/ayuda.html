@@ -446,6 +446,10 @@
     </ul>
     <p>Los artículos de 300 monedas o más piden un segundo <span class="solo-java">clic</span><span class="solo-bedrock">toque</span> para confirmar.</p>
   </details>
+  <details class="mas" id="encargos-jugadores">
+    <summary><span><b>Pedir materiales a otros jugadores</b><small>Tú pones el precio</small></span></summary>
+    <p>Escribe <code>/mercado encargos</code> en la ciudad y elige qué necesitas, cuánto y a qué precio. Las monedas se reservan al publicarlo. Otros jugadores te lo entregan y lo recoges allí, aunque no estuvieras conectado.</p>
+  </details>
   <details class="mas" id="vender">
     <summary><span><b>Vender</b><small>Pedidos nuevos cada día</small></span></summary>
     <ul class="ordenes texto">
@@ -470,7 +474,7 @@
   </details>
 </article>
 
-<article class="capitulo con-menu" id="gastar" data-grupo="La ciudad" data-busca="sastrería sastre pura mochila mochilas backpack huecos espalda llevar comprar tienda armería casilda armas armadura espada arco flechas kit comida pociones gran calva estatua moái monumento título chat entrada arco baúl ampliar 108 donar aportar">
+<article class="capitulo con-menu" id="gastar" data-grupo="La ciudad" data-busca="sastre mochila mochilas backpack huecos espalda llevar comprar tienda comida pizza vito armería casilda armas armadura espada arco flechas kit pociones gran calva estatua moái monumento título chat entrada arco baúl ampliar 108 donar aportar bazar gus guitarra trompeta instrumento instrumentos música taller reparar vitrina aspecto medianoche alas complementos sastrería pura ambiente parcela noche atardecer">
   <img class="foto-guia" src="/img/ayuda-gastar.webp" alt="La Gran Calva terminada: un moái de piedra con la calva y el bigote de oro, sobre un pedestal de mármol con su placa" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-monedas.webp" alt="Menú Mis monedas, con el baúl, la entrada, el título y la estatua" width="550" height="689" loading="lazy">
   <h2>En qué gastar tus monedas</h2>
@@ -478,20 +482,48 @@
   <ul class="fichas">
     <li><b>Ampliar el baúl</b><span>A 18, 27, 54 y 108 huecos</span><strong>200 a 2500</strong></li>
     <li><b><a href="#mochilas">Mochila</a></b><span>De 9, 18 o 27 huecos</span><strong>150 a 2250</strong></li>
+    <li><b><a href="#comida">Pizza Calva</a></b><span>Pizzas, platos, pan y dulces</span><strong>Desde 22</strong></li>
+    <li><b><a href="#bazar">Bazar</a></b><span>Armas especiales, instrumentos y objetos</span><strong>1000 a 9000</strong></li>
+    <li><b><a href="#ambiente">Ambiente de tus parcelas</a></b><span>Atardecer, noche, pétalos y más</span><strong>1200 a 2500</strong></li>
     <li><b>Entrada de tus parcelas</b><span>Seis estilos</span><strong>800 a 2500</strong></li>
     <li><b>Título</b><span>Junto a tu nombre en el chat</span><strong>500</strong></li>
     <li><b>Estatua</b><span>La levantáis entre todos</span><strong>Desde 50</strong></li>
   </ul>
   <section class="parte" id="armeria">
-    <img src="/img/ayuda-armeria.webp" alt="El puesto de la Armería en la plaza, con Casilda detrás del mostrador" width="1120" height="630" loading="lazy">
+    <img src="/img/ayuda-armeria.webp" alt="La fachada de la Armería, con el toldo rojo y los escaparates, en una calle del centro" width="1120" height="630" loading="lazy">
     <div>
       <h3>La Armería</h3>
-      <p>Escribe <code>/armeria</code>, sigue la flecha y habla con Casilda, en la plaza. Se paga con tus monedas.</p>
+      <p>Escribe <code>/armeria</code>, sigue la flecha y habla con Casilda, en el centro. Se paga con tus monedas.</p>
       <ul class="ordenes texto">
-        <li><b>Básico</b><span>Pan, manzanas y equipo sencillo, para empezar.</span></li>
+        <li><b>Básico</b><span>Equipo sencillo y utensilios, para empezar.</span></li>
         <li><b>Kits</b><span>Equipos completos de guerrero, arquero o campeón.</span></li>
         <li><b>Armas</b><span>Espadas, arcos, flechas y armaduras, por piezas.</span></li>
-        <li><b>Provisiones</b><span>Comida y pociones.</span></li>
+        <li><b>Pociones</b><span>Para el combate, para explorar y para lanzar.</span></li>
+      </ul>
+    </div>
+  </section>
+  <section class="parte vertical" id="comida">
+    <img src="/img/ayuda-menu-pizza.webp" alt="Ventana de Pizza Calva, con una pizza picante sobre una tarima y el botón para comprar ocho" width="550" height="724" loading="lazy">
+    <div>
+      <h3>Pizza Calva</h3>
+      <p>Escribe <code>/comida</code> y sigue la flecha hasta Vito, en el centro. Elige una pestaña, selecciona un plato para verlo en grande y cómpralo con tus monedas.</p>
+      <ul class="ordenes texto">
+        <li><b>Platos</b><span>Pizzas, carne, pescado, hamburguesas y pasta.</span></li>
+        <li><b>Pan y fruta</b><span>También manzanas y zanahorias doradas.</span></li>
+        <li><b>Dulces</b><span>Galletas y tartas.</span></li>
+      </ul>
+    </div>
+  </section>
+  <section class="parte vertical" id="taller">
+    <img src="/img/ayuda-bazar.webp" alt="Ventana del Bazar con la Sartén de la Abuela sobre una tarima y los botones para comprarla o canjear vales" width="556" height="730" loading="lazy">
+    <div>
+      <h3 id="bazar">El Bazar y el taller</h3>
+      <p>Escribe <code>/bazar</code> y sigue la flecha hasta Gus Bemol, en el centro. Cada objeto se paga con monedas o con los vales de la <a href="#calvomatica">Calvomática</a>.</p>
+      <ul class="ordenes texto">
+        <li><b>Armas especiales</b><span>Sostén un arma tuya del mismo tipo y ponle el aspecto por 50 monedas. Conserva su daño y sus encantamientos, y añade una habilidad contra las criaturas.</span></li>
+        <li><b>Instrumentos</b><span><span class="solo-java">Haz clic derecho</span><span class="solo-bedrock">Sostén uno y úsalo</span> para tocar. Mira hacia arriba para las notas agudas y agáchate para que suene una melodía.</span></li>
+        <li><b>Si pierdes un objeto</b><span>Recupéralo gratis en el Bazar o con <code>/taller</code>.</span></li>
+        <li><b>Taller</b><span>Escribe <code>/taller</code> en la ciudad para reparar por monedas lo que llevas en la mano. La vitrina tiene tres piezas encantadas nuevas cada día.</span></li>
       </ul>
     </div>
   </section>
@@ -500,20 +532,30 @@
     <div>
       <h3>Lleva una mochila</h3>
       <ol class="lista-pasos">
-        <li><b>Visita la Sastrería.</b> Escribe <code>/sastreria</code> y sigue la flecha hasta la abuela Pura, en el centro.</li>
+        <li><b>Visita la Sastrería.</b> Escribe <code>/sastreria</code> y sigue la flecha hasta la abuela Pura, en el centro. También vende alas y otros complementos para la espalda.</li>
         <li><b>Elige tamaño, estilo y color.</b> El estilo y el color no cambian el precio. Al comprarla, la llevas puesta en la espalda y no ocupa huecos del inventario.</li>
         <li><b>Ábrela.</b> <span class="solo-java">Con el launcher, pulsa la tecla <b>I</b>. Sin él, escribe <code>/mochila</code>.</span><span class="solo-bedrock">Escribe <code>/mochila</code>.</span></li>
       </ol>
     </div>
   </section>
+  <details class="mas" id="ambiente">
+    <summary><span><b>Ambiente de tus parcelas</b><small>La hora del día y lo que cae del cielo</small></span></summary>
+    <p>Escribe <code>/parcela ambiente</code> y elige uno. Puedes probarlo gratis durante 20 segundos. Lo ve quien entra en cualquiera de tus parcelas, también en las futuras.</p>
+  </details>
   <details class="mas" id="usar-mochila">
     <summary><span><b>Tamaños y uso de la mochila</b><small>Qué cabe, cuánto cuesta y cómo mejorarla</small></span></summary>
     <div class="parte vertical">
-      <img src="/img/ayuda-menu-mochila.webp" alt="Ventana Mochila grande, con sus 27 huecos y los botones Ordenar, Guardar repetidos, Quitártela y Recoge" width="548" height="596" loading="lazy">
+      <img src="/img/ayuda-menu-sastreria.webp" alt="Ventana de la Sastrería, con una mochila verde de Montaña en un maniquí, los doce colores y el precio" width="556" height="730" loading="lazy">
       <ul class="ordenes texto">
         <li><b>Pequeña</b><span>9 huecos, por 150 monedas.</span></li>
         <li><b>Mediana</b><span>18 huecos, por 750 monedas. Ampliar la pequeña cuesta 600.</span></li>
         <li><b>Grande</b><span>27 huecos, por 2250 monedas. Ampliar la mediana cuesta 1500.</span></li>
+        <li><b>Al ampliarla</b><span>Conserva el estilo, el color y el contenido.</span></li>
+      </ul>
+    </div>
+    <div class="parte vertical">
+      <img src="/img/ayuda-menu-mochila.webp" alt="Ventana Mochila grande, con sus 27 huecos y los botones Ordenar, Guardar repetidos, Quitártela y Recoge" width="548" height="596" loading="lazy">
+      <ul class="ordenes texto">
         <li><b>Recoger objetos</b><span>Por 900 monedas, los objetos que recojas del suelo van a la mochila. Puedes pausarlo desde su ventana.</span></li>
         <li><b>Quitártela</b><span>Pulsa ese botón en su ventana y pasará al inventario. Para volver a llevarla, ábrela y elige «Ponértela».</span></li>
         <li><b>Si mueres</b><span>Te espera en <a href="#tumba">la tumba</a>, con su contenido.</span></li>
@@ -525,7 +567,7 @@
         <li><b>Junto al inventario</b><span>Con el launcher, la mochila aparece a la izquierda del inventario y puedes pasar los objetos de uno a otra.</span></li>
       </ul>
     </div>
-    <p>Al ampliarla conserva el estilo, el color y el contenido. No se abre en combate, en los juegos ni en modo creativo. No admite otras mochilas ni cajas de shulker.</p>
+    <p>No se abre en combate, en los juegos ni en modo creativo. No admite otras mochilas ni cajas de shulker.</p>
   </details>
   <details class="mas" id="entradas">
     <summary><span><b>Entradas de parcela</b><small>Un solo pago para todas tus parcelas</small></span></summary>
@@ -572,10 +614,10 @@
 <article class="capitulo" id="calvomatica" data-grupo="La ciudad" data-busca="tirada gacha premios gorros auras probabilidad máquina">
   <img class="foto-guia arriba" src="/img/ayuda-calvomatica.webp" alt="La Calvomática, una máquina de bolas gigante, azul y dorada, con una corona, entre el mercado y el portal Tu parcela" width="1280" height="720" loading="lazy">
   <h2>La Calvomática</h2>
-  <p class="entradilla">La máquina de bolas gigante de la plaza entrega gorros, auras y otros premios. Ninguno da ventaja en combate.</p>
+  <p class="entradilla">La máquina de bolas gigante de la plaza entrega gorros, auras, instrumentos y armas especiales.</p>
   <ol class="lista-pasos">
     <li><b>Acércate y <span class="solo-java">haz clic en ella</span><span class="solo-bedrock">tócala</span>,</b> o escribe <code>/calvomatica</code>.</li>
-    <li><b>Haz una tirada.</b> Cuesta 100 monedas, o nada si tienes una tirada gratis.</li>
+    <li><b>Elige una cápsula y haz una tirada.</b> La clásica cuesta 100 monedas, o nada si tienes una tirada gratis; la de feria, 150, y la de armas, 250. Con «Tirar 5» haces cinco seguidas.</li>
     <li><b>Estrena tu premio.</b> <span class="solo-java">Los gorros se ponen con clic derecho.</span><span class="solo-bedrock">Para ponerte un gorro, llévalo en la mano y úsalo.</span> Las auras se activan en <a href="#coleccion">Mi colección</a>.</li>
   </ol>
   <ul class="fichas">
@@ -584,10 +626,10 @@
     <li><b>Épico</b><span>Gorros especiales y auras con más efecto</span><strong>13&nbsp;%</strong></li>
     <li><b>Ultrarraro</b><span>Corona, halo o 1000 monedas</span><strong>3&nbsp;%</strong></li>
   </ul>
-  <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un aura, recibes monedas a cambio.</p>
+  <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un premio, recibes vales: 1 por un raro, 3 por un épico y 10 por un ultrarraro. Canjéalos en <a href="#coleccion">Mi colección</a>, en el <a href="#bazar">Bazar</a> o en la Sastrería por el que te falte.</p>
 </article>
 
-<article class="capitulo" id="suerte" data-grupo="La ciudad" data-busca="ruleta rueda tragaperras casino apostar apuesta bote coronas diamantes suerte palacio artes">
+<article class="capitulo" id="suerte" data-grupo="La ciudad" data-busca="ruleta rueda tragaperras casino apostar apuesta bote coronas diamantes esmeraldas materiales objetos élitros perlas suerte palacio artes">
   <img class="foto-guia" src="/img/ayuda-suerte.webp" alt="Una rueda gigante de colores, con marco dorado, y un panel con la cifra del bote, a los lados de la entrada sur del palacio" width="1120" height="630" loading="lazy">
   <h2>La Sala de la Suerte</h2>
   <p class="entradilla">En el Palacio de las Artes te esperan una rueda gigante y doce tragaperras. Se juega solo con monedas del juego. Escribe <code>/suerte</code> y sigue la flecha.</p>
@@ -600,10 +642,11 @@
     </div>
   </section>
   <section class="parte" id="tragaperras">
-    <img src="/img/ayuda-tragaperras.webp" alt="Una tragaperras con tres carretes de símbolos, la palanca a la derecha y la tabla de premios debajo" width="1000" height="562" loading="lazy">
+    <img src="/img/ayuda-tragaperras.webp" alt="Dos tragaperras: una con forma de creeper y otra con una vagoneta de diamantes encima" width="1000" height="562" loading="lazy">
     <div>
       <h3>Las tragaperras</h3>
-      <p>Las hay de 10, 25 y 50 monedas por jugada. <span class="solo-java">Haz clic en una</span><span class="solo-bedrock">Toca una</span> para jugar. Con dos o tres símbolos iguales ganas; la tabla de premios está en la propia máquina.</p>
+      <p>Las hay de 10, 25 y 50 monedas por jugada. <span class="solo-java">Haz clic en una</span><span class="solo-bedrock">Toca una</span> para jugar. Ganas con dos o tres símbolos iguales; la tabla de premios está en la propia máquina.</p>
+      <p>Hay siete estilos. Casi todas pagan con monedas, pero <b>la de la mina da materiales,</b> como diamantes o esmeraldas, <b>y la del dragón, objetos,</b> como élitros o perlas de ender.</p>
       <p><b>Tres coronas dan el bote,</b> que crece con cada jugada. En las máquinas de 50 te lo llevas entero; en las de 25, la mitad, y en las de 10, una quinta parte.</p>
     </div>
   </section>
@@ -970,11 +1013,13 @@
     <details class="mas" id="mapa">
       <summary><kbd>M</kbd><span><b>Mapa y minimapa</b><small>Se dibuja a medida que exploras</small></span></summary>
       <div class="parte">
-        <img src="/img/ayuda-minimapa.webp" alt="El minimapa en una esquina de la pantalla y la ventana para crear un punto de referencia" width="1120" height="630" loading="lazy">
+        <img src="/img/ayuda-minimapa.webp" alt="El mapa grande de la ciudad, con el panel de viajes y sitios guardados a la izquierda" width="1120" height="630" loading="lazy">
         <ol class="lista-pasos">
           <li><b>Abre el mapa con la M.</b> Amplíalo con la rueda del ratón y arrástralo para moverte.</li>
-          <li><b>Marca un lugar con la H.</b> Ponle nombre y verás en pantalla hacia dónde está y a qué distancia.</li>
-          <li><b>Revisa tus lugares con la U.</b> Ahí los editas, los ocultas o los eliminas.</li>
+          <li><b>Viaja desde el panel.</b> Pulsa «Viajar» para ir a la ciudad, a tu parcela o a tus casas. Tu tumba también aparece en la lista.</li>
+          <li><b>Ve a unas coordenadas.</b> Escríbelas en el buscador, por ejemplo <code>250 -80</code>, y pulsa «Guíame»: una flecha te indica el camino y la distancia.</li>
+          <li><b>Guarda un sitio.</b> Pulsa la H para guardar el lugar en el que estás, o haz clic derecho en cualquier punto del mapa.</li>
+          <li><b>Revisa tus sitios.</b> En «Opciones» puedes editarlos, ocultarlos, compartirlos en el chat o eliminarlos.</li>
           <li><b>Encuentra a tus amigos.</b> Si os habéis añadido los dos con <code>/amigos</code>, verás su cara en el minimapa y en el mapa. Para ocultarte, escribe <code>/amigos mapa</code>.</li>
         </ol>
       </div>
@@ -1241,7 +1286,6 @@
       <li><button type="button" data-copiar="/baul guardar">/baul guardar</button><span>Guarda en él los objetos de tu inventario.</span></li>
       <li><button type="button" data-copiar="/baul ampliar">/baul ampliar</button><span>Consigue más huecos a cambio de monedas.</span></li>
       <li><button type="button" data-copiar="/mochila">/mochila</button><span>Abre la mochila que llevas.</span></li>
-      <li><button type="button" data-copiar="/sastreria">/sastreria</button><span>Una flecha te guía hasta la abuela Pura, para comprar o mejorar tu mochila.</span></li>
       <li><button type="button" data-copiar="/paquetes">/paquetes</button><span>Envía objetos a otro jugador y recoge los que te han enviado.</span></li>
     </ul>
   </section>
@@ -1272,7 +1316,11 @@
       <li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li>
       <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a las estatuas.</span></li>
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Una flecha te guía hasta Candela, para comprar y vender.</span></li>
-      <li><button type="button" data-copiar="/armeria">/armeria</button><span>Una flecha te guía hasta Casilda: armas, armaduras, comida y pociones.</span></li>
+      <li><button type="button" data-copiar="/armeria">/armeria</button><span>Una flecha te guía hasta Casilda: armas, armaduras, kits y pociones.</span></li>
+      <li><button type="button" data-copiar="/taller">/taller</button><span>Repara tu equipo, pon aspectos y mira la vitrina del día.</span></li>
+      <li><button type="button" data-copiar="/comida">/comida</button><span>Una flecha te guía hasta Pizza Calva: pizzas, platos calientes, pan y dulces.</span></li>
+      <li><button type="button" data-copiar="/bazar">/bazar</button><span>Una flecha te guía hasta Gus: armas especiales, instrumentos y objetos raros.</span></li>
+      <li><button type="button" data-copiar="/sastreria">/sastreria</button><span>Una flecha te guía hasta la abuela Pura: mochilas y complementos para la espalda.</span></li>
       <li><button type="button" data-copiar="/perfil semana">/perfil semana</button><span>Las misiones de la semana.</span></li>
       <li><button type="button" data-copiar="/concurso">/concurso</button><span>El concurso de construcción: tema, obras y votación.</span></li>
       <li><button type="button" data-copiar="/sebusca">/sebusca</button><span>Las recompensas por vencer a otros jugadores.</span></li>

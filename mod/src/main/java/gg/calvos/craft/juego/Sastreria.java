@@ -1,81 +1,134 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.ciudad.Vecinos;
+import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-/** La tienda de la abuela Pura: las mochilas, un estante por tamaño. Al elegir una se abre {@link MenuMochila}. El toldo y los estantes son los de todos los puestos (herramientas/puesto.py). */
+/** La tienda de la abuela Pura: las mochilas y los complementos para la espalda, puestos en un maniquí. En Bedrock y sin los gráficos del servidor, las mochilas se eligen en {@link MenuMochila}. */
 final class Sastreria {
 	static final String CLAVE = "sastreria", QUIEN = "pura";
+	private static final int MOCHILAS = 0, COMPLEMENTOS = 1;
+	private static final String SALUDO = "Elige la que más te guste.";
 
 	private Sastreria() {
 	}
 
 	static void abrir(ServerPlayer j) {
 		String frase = Vecinos.fraseTienda(j, CLAVE);
-		abrir(j, frase.isEmpty() ? "Elige la que más te guste." : frase);
+		abrir(j, MOCHILAS, null, frase.isEmpty() ? SALUDO : frase);
 	}
 
-	static void volver(ServerPlayer j) {
-		abrir(j, "Elige la que más te guste.");
+	static void complemento(ServerPlayer j, String clave) {
+		abrir(j, COMPLEMENTOS, clave, "Pruébatelo sin prisa.");
 	}
 
-	private static void abrir(ServerPlayer j, String frase) {
+	private static void abrir(ServerPlayer j, int pestana, String elegido, String frase) {
 		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
 			return;
 		}
 		Mostrador.visto(j, CLAVE);
-		Tienda m = new Tienda(0, j.getInventory(), j);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j), m.titulo(frase)), frase);
+		if (!MenuEscaparate.cabe(j)) {
+			MenuMochila.abrir(j, MenuMochila.muestra(0, 0));
+			return;
+		}
+		Tienda m = new Tienda(0, j.getInventory(), j, pestana, elegido);
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j, pestana, elegido), m.titulo(frase)), frase);
 	}
 
-	private static final class Tienda extends Botonera {
-		Tienda(int id, Inventory inventario, ServerPlayer j) {
-			super(id, inventario, j);
+	private static final class Tienda extends Bazar.Tiendas {
+		private static final List<String> ESTILOS = List.copyOf(Mochila.ESTILOS.keySet()), COLORES = List.copyOf(Mochila.COLORES.keySet());
+		private int color;
+
+		Tienda(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
+			super(id, inventario, j, pestana, elegido);
 			this.colocar();
 		}
 
-		private int tengo() {
-			return Parcelas.cuenta(this.jugador.getUUID()).monedas;
+		@Override
+		protected String puesto() {
+			return CLAVE;
 		}
 
 		@Override
-		protected Component titulo(String frase) {
-			if (!this.dibujado) {
-				return Texto.de("&5&lSastrería &8· &0" + Texto.numero(this.tengo()) + " monedas");
+		protected String nombre() {
+			return "Sastrería";
+		}
+
+		@Override
+		protected String quien() {
+			return QUIEN;
+		}
+
+		@Override
+		protected List<String> pestanas() {
+			return List.of("Mochilas", "Complementos");
+		}
+
+		@Override
+		protected int tinte() {
+			return this.pestana == MOCHILAS ? this.color : -1;
+		}
+
+		@Override
+		protected void tenir(int color) {
+			this.color = color;
+			this.contestar("Color " + COLORES.get(color) + ".");
+		}
+
+		@Override
+		protected List<Articulo> articulos() {
+			if (this.pestana == COMPLEMENTOS) {
+				return Feria.TODOS.stream().filter(Feria.Objeto::espalda).map(o -> this.de(o, true)).toList();
 			}
-			MutableComponent t = Toldo.cabecera(this.jugador, CLAVE, "Sastrería", frase).append(MenuMochila.rotulo("Mochilas en tres estilos y doce colores"));
-			Toldo.estantes(t, CLAVE, true);
-			for (int n = 0; n < 24; n++) {
-				int precio = MenuMochila.precio(n / 8);
-				Toldo.precio(t, n / 8, 1 + n % 8, precio, this.tengo() >= precio);
-			}
-			return t;
-		}
-
-		@Override
-		protected void decir(String frase) {
-			this.jugador.sendSystemMessage(Chat.vecino(QUIEN, frase));
-		}
-
-		/** El estilo y el color se eligen después; en Bedrock, donde esto es una lista, basta con una de cada tamaño. */
-		@Override
-		protected void rellenar() {
-			for (int f = 0; f < Mochila.HUECOS.length; f++) {
-				int hueco = Toldo.PRIMERO + f * Toldo.PASO, precio = MenuMochila.precio(f);
-				this.rotuloFila(hueco, Items.CHEST, "&fMochilas de " + Mochila.HUECOS[f] + " huecos");
-				for (int n = 0; n < (this.tactil ? 1 : 8); n++) {
-					Mochila.Aspecto a = MenuMochila.muestra(f, n);
-					ItemStack i = this.tactil ? Mochila.crear(a) : icono(Items.PAPER, "&f" + Mochila.crear(a).getHoverName().getString(), "&7" + Mochila.ESTILOS.get(a.estilo()) + ", " + a.color() + " · " + a.huecos() + " huecos");
-					this.muestra(hueco + 1 + n, Mochila.expuesta(i, a, this.dibujado), List.of((this.tengo() >= precio ? "&e" : "&c") + Texto.numero(precio) + " monedas", this.tactil ? "&7Toca para elegir estilo y color" : "&7Haz clic para elegir estilo, tamaño y color"), x -> this.irse(q -> MenuMochila.abrir(q, a)));
+			List<Articulo> l = new ArrayList<>();
+			for (String estilo : ESTILOS) {
+				for (int talla = 0; talla < Mochila.HUECOS.length; talla++) {
+					Mochila.Aspecto a = this.aspecto(estilo, talla);
+					l.add(new Articulo(estilo + "_" + talla, Mochila.ESTILOS.get(estilo), a.huecos() + " huecos · " + a.color(), 0xFFD66E, "", Mochila.expuesta(Mochila.crear(a), a, true), "mochila_" + estilo + "_" + talla, a.tela(), false));
 				}
 			}
+			return l;
+		}
+
+		private Mochila.Aspecto aspecto(String estilo, int talla) {
+			return new Mochila.Aspecto(estilo, talla, COLORES.get(this.color));
+		}
+
+		@Override
+		protected List<Accion> acciones(Articulo a) {
+			if (this.pestana == COMPLEMENTOS) {
+				return this.delObjeto(Feria.de(a.clave()));
+			}
+			Mochila.Aspecto cual = this.aspecto(a.clave().substring(0, a.clave().length() - 2), a.clave().charAt(a.clave().length() - 1) - '0');
+			int precio = MenuMochila.precio(cual.talla());
+			ItemStack suya = Mochila.ampliable(this.jugador);
+			Accion comprar = this.pagar("Comprar por " + Texto.numero(precio) + " monedas", "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
+			List<Accion> l = new ArrayList<>(List.of(comprar));
+			ItemStack mejorable = Mochila.mejorable(this.jugador);
+			boolean dos = !suya.isEmpty() && !mejorable.isEmpty();
+			if (!suya.isEmpty()) {
+				int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
+				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por " + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por " + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
+			}
+			if (!mejorable.isEmpty()) {
+				l.add(this.pagar(dos ? "Recoger objetos: " + Mochila.MEJORA : "Que la mía recoja objetos por " + Mochila.MEJORA, "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
+			}
+			return l;
+		}
+
+		private Accion pagar(String texto, String que, int precio, java.util.function.Supplier<String> hacer) {
+			int falta = precio - this.tengo();
+			return new Accion(texto, falta > 0 ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : que.equals("mejora") ? Tono.AZUL : Tono.VERDE, j -> {
+				if (falta > 0) {
+					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
+				} else if (precio < CARO || this.confirmado(que, Texto.numero(precio) + " monedas")) {
+					this.contestar(hacer.get());
+				}
+			});
 		}
 	}
 }

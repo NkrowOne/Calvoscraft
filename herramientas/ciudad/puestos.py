@@ -1,8 +1,8 @@
 # Fragmento de ciudad.py: los puestos nuevos de la plaza, con las medidas del de Candela: 5 de ancho y 4 de fondo.
 #
-# «ARMERÍA» está enfrente del de Candela, al otro lado del círculo central, e «INMOBILIARIA», a la izquierda de donde se aparece.
+# «INMOBILIARIA» está a la izquierda de donde se aparece.
 # «PAQUETERÍA» está enfrente de la inmobiliaria, a la derecha de donde se aparece.
-# Los vendedores los pone el servidor (Vecinos.java) donde dicen `armeria`, `inmobiliaria` y `paqueteria` en ciudad.json. Lo que hay en los estantes, Estantes.java.
+# Los vendedores los pone el servidor (Vecinos.java) donde dicen `inmobiliaria` y `paqueteria` en ciudad.json. Lo que hay en los estantes, Estantes.java.
 meta["estantes"], rotulos_puestos = [], []
 
 
@@ -38,13 +38,13 @@ def puesto(clave, rotulo, x0, z0, giro, e, mostrador, toldo, fondo, generos, est
     reservar(min(xa, xb), min(za, zb), max(xa, xb), max(za, zb))
 
 
-# Armas a un lado y comida al otro, para que se sepa de lejos lo que vende.
-puesto("armeria", "ARMERÍA", 10, 7, 3, 3.0, ("stripped_dark_oak_wood", "polished_deepslate", "dark_oak_planks"), ("red_wool", "smooth_sandstone"), ("dark_oak_planks", "spruce_planks"),
-       [(0, 1, 1, "smithing_table"), (0, 2, 1, "barrel[facing=north,open=false]"), (0, 2, 2, "target[power=0]"), (1, 2, 1, "barrel[facing=north,open=false]"), (2, 2, 1, "barrel[facing=north,open=false]"),
-        (3, 2, 1, "barrel[facing=north,open=false]"), (4, 1, 1, "hay_block[axis=x]"), (4, 2, 1, "hay_block[axis=y]"), (4, 1, 2, "polydecorations:basket[facing=north]"), (4, 2, 2, "hay_block[axis=x]"),
-        (1, 0, 2, "polydecorations:basket[facing=north]"),
-        (-1, 0, 1, "grindstone[face=floor,facing=west]"), (-1, 1, 1, "anvil[facing=west]"), (5, 0, 1, "barrel[facing=up,open=false]"), (5, 0, 2, "polydecorations:basket[facing=north]"), (5, 1, 1, "hay_block[axis=y]"), (5, 1, 2, "pumpkin")],
-       [(1, 2, 2, "dark_oak_shelf", ["iron_sword", "bow", "iron_axe"]), (2, 2, 2, "dark_oak_shelf", ["shield", "diamond_sword", "crossbow"]), (3, 2, 2, "dark_oak_shelf", ["bread", "apple", "bread"])])
+# Enfrente del de Candela estuvo la armería, que ahora tiene local (interiores.py). Queda un banco con dos macetas, de cara al centro, y el sitio sigue despejado.
+reservar(6, 1, 14, 9)
+for z in (4, 5, 6):
+    L.pon(12, P + 1, z, "spruce_stairs[facing=east,half=bottom,shape=straight]")
+for z in (3, 7):
+    L.pon(12, P + 1, z, "polydecorations:large_flower_pot")
+    L.pon(12, P + 2, z, "flowering_azalea")
 
 # Llaves, planos y papeles; al lado, el tablón con los anuncios de las parcelas en venta.
 puesto("inmobiliaria", "INMOBILIARIA", -8, 15, 1, 2.4, ("stripped_birch_wood", "white_concrete", "blue_concrete"), ("blue_wool", "white_wool"), ("white_concrete", "birch_planks"),

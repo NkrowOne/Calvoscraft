@@ -34,3 +34,21 @@ otra = sum(g == -2 for g in GAJOS)
 rueda = sum(100 if g == -1 else max(0, g) for g in GAJOS) / (len(GAJOS) - otra)
 print(f"Rueda: {rueda:.1f} monedas de cada {PRECIO:.0f}, el {rueda / PRECIO:.1%}, con la tirada de la Calvomática a 100")
 assert 0.85 < float(base) + PARTE + BOTE * botes / total / ENTERO < 0.97 and 0.85 < rueda / PRECIO < 0.97
+
+# Las que dan objetos: lo que valdrían si se pudieran vender enteros a Candela y, donde hay, lo que cuestan en las tiendas.
+M, A = ((Path(__file__).resolve().parents[2] / f"mod/src/main/java/gg/calvos/craft/juego/{n}.java").read_text() for n in ("Mercado", "Armeria"))
+VENTA = {i: int(p) / int(n) for i, n, p in re.findall(r"new Pedido\(Items\.(\w+), (\d+), (\d+)\)", M)}
+COMPRA = {i: int(p) / int(n) for p, i, n in re.findall(r'uno\("\w+", (\d+), [^)]*?Items\.(\w+), (\d+)\)', A)} | {i: int(p) / int(n) for i, n, p in re.findall(r'objeto\(l, "\w+", Items\.(\w+), (\d+), (\d+)\)', M)}
+APUESTAS = {t: int(a) for t, a in re.findall(r'new Tema\("(\w+)", (\d+)', J)}
+sale = {(a, n): 0 for a in range(6) for n in (2, 3)}
+for l in product(*CARRETES):
+    for a in range(6):
+        if l.count(a) > 1:
+            sale[a, l.count(a)] += 1
+for tema, tres, dos in re.findall(r'"(\w+)", new Premio\[\]\[\] \{\s*\{(.+?)\},\s*\{(.+?)\}', J):
+    q = APUESTAS[tema]
+    premios = {(i, n): p for n, f in ((3, tres), (2, dos)) for i, p in enumerate(re.findall(r"null|premio\(Items\.(\w+), (\d+)", f))}
+    coronas = sale[0, 2] / total * DOS[0] * q + q * PARTE + BOTE * min(q, ENTERO) / ENTERO * botes / total
+    vale = lambda tabla: sum(sale[k] / total * int(p[1]) * tabla.get(p[0], 0) for k, p in premios.items() if p[0])
+    print(f"{tema.capitalize()}: de cada {q} monedas vuelven {coronas:.1f} en monedas; los objetos, vendidos a Candela, {vale(VENTA):.1f}; comprados en las tiendas, {vale(COMPRA):.1f}")
+    assert coronas + vale(VENTA) < 0.6 * q and coronas + vale({**VENTA, **COMPRA}) < 0.95 * q
