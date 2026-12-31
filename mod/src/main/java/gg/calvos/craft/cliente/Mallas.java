@@ -20,6 +20,7 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryUtil;
@@ -31,11 +32,11 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class Mallas {
 	/** Con menos caras no compensa. */
-	private static final int MINIMO = 48;
-	/** Lo que dura una que no se dibuja, en milisegundos, y cuánta memoria pueden ocupar entre todas. */
-	private static final long CADUCA = 5000, TOPE = 128L << 20;
+	private static final int MINIMO = 12;
+	/** Lo que dura una que no se dibuja, en milisegundos: con sitio de sobra, un minuto, para no rehacerla al darse la vuelta. Y cuánta memoria pueden ocupar entre todas. */
+	private static final long CADUCA = 60_000, CON_PRISA = 5000, TOPE = 128L << 20;
 	/** Una pieza que hay que dibujar como siempre. */
-	private static final Malla NADA = new Malla(List.of(), 0, 0, 0, 0);
+	private static final Malla NADA = new Malla(List.of(), List.of(), 0, 0, 0, 0);
 
 	private static final Map<Clave, Malla> TODAS = new HashMap<>();
 	private static long ocupan, repaso;
@@ -56,21 +57,28 @@ public final class Mallas {
 		long ahora = System.currentTimeMillis();
 		if (ahora - repaso > 1000) {
 			repaso = ahora;
-			TODAS.values().removeIf(v -> v.caduca(ahora));
+			long dura = ocupan > TOPE / 2 ? CON_PRISA : CADUCA;
+			TODAS.values().removeIf(v -> v.caduca(ahora - dura));
 		}
 		VertexFormat formato = ((BufferBuilderAccessor) primero).calvoscraft$formato();
 		Clave clave = new Clave(caras.getFirst(), caras.get(caras.size() / 2), caras.getLast(), caras.size(), s.lightCoords(), s.overlayCoords(), s.tintLayers(), formato, Sombreadores.pieza());
 		Malla malla = TODAS.get(clave);
 		if (malla == null) {
-			malla = ocupan > TOPE ? NADA : hacer(s, formato);
+			if (ocupan > TOPE) {
+				return false;
+			}
+			malla = hacer(s, formato);
 			if (malla == NADA) {
-				malla = new Malla(List.of(), 0, 0, 0, 0);
+				malla = new Malla(List.of(), List.of(), 0, 0, 0, 0);
 			}
 			TODAS.put(clave.fija(), malla);
 		}
 		malla.vista = ahora;
 		if (malla.tramos.isEmpty()) {
 			return false;
+		}
+		for (TextureAtlasSprite imagen : malla.animadas) {
+			Animadas.vista(imagen);
 		}
 		if (Fijas.poner(malla, m, escala, formato)) {
 			return true;
@@ -97,6 +105,7 @@ public final class Mallas {
 		}
 		List<BakedQuad> caras = s.quads();
 		List<Tramo> tramos = new ArrayList<>();
+		List<TextureAtlasSprite> animadas = new ArrayList<>(0);
 		QuadInstance una = new QuadInstance();
 		una.setLightCoords(s.lightCoords());
 		una.setOverlayCoords(s.overlayCoords());
@@ -104,9 +113,12 @@ public final class Mallas {
 			for (int i = 0, j; i < caras.size(); i = j) {
 				RenderType clase = caras.get(i).materialInfo().itemRenderType();
 				for (j = i; j < caras.size() && caras.get(j).materialInfo().itemRenderType() == clase; j++) {
-					// Las que se mueven solas tiene que verlas el juego, para saber que siguen a la vista.
-					if (caras.get(j).materialInfo().sprite().contents().isAnimated()) {
-						return soltar(tramos);
+					TextureAtlasSprite imagen = caras.get(j).materialInfo().sprite();
+					if (imagen.contents().isAnimated() && !animadas.contains(imagen)) {
+						if (!Animadas.valen()) {
+							return soltar(tramos);
+						}
+						animadas.add(imagen);
 					}
 				}
 				if (tramos.size() == 8 || !clase.canConsolidateConsecutiveGeometry() || clase.primitiveTopology() != PrimitiveTopology.QUADS) {
@@ -137,7 +149,7 @@ public final class Mallas {
 		}
 		long bytes = tramos.stream().mapToLong(t -> (long) t.vertices * tamano).sum();
 		ocupan += bytes;
-		return new Malla(tramos, tamano, donde, normal, tangente);
+		return new Malla(tramos, animadas, tamano, donde, normal, tangente);
 	}
 
 	private static Malla soltar(List<Tramo> tramos) {
@@ -178,30 +190,35 @@ public final class Mallas {
 	 * Caras seguidas de la misma clase.
 	 * @param datos los vértices tal como los quiere la gráfica @param sitios su lugar en el modelo @param rumbos cada pareja distinta de normal y tangente @param rumbo cuál lleva cada cara
 	 */
-	record Tramo(RenderType clase, long datos, int vertices, float[] sitios, int[] rumbos, byte[] rumbo) {
+	record Tramo(RenderType clase, long datos, int vertices, float[] sitios, int[] rumbos, short[] rumbo) {
 		static Tramo de(RenderType clase, long origen, int vertices, int tamano, int donde, int normal, int tangente) {
 			float[] sitios = new float[vertices * 3];
-			byte[] rumbo = new byte[vertices / 4];
-			int[] rumbos = new int[0];
+			short[] rumbo = new short[vertices / 4];
+			int[] rumbos = new int[8];
+			Map<Long, Integer> vistos = new HashMap<>();
 			for (int v = 0; v < vertices; v++) {
 				long p = origen + (long) v * tamano;
 				for (int k = 0; k < 3; k++) {
 					sitios[v * 3 + k] = MemoryUtil.memGetFloat(p + donde + k * 4);
 				}
-				int n = normal < 0 ? 0 : MemoryUtil.memGetInt(p + normal), t = tangente < 0 ? 0 : MemoryUtil.memGetInt(p + tangente), cual = 0;
-				while (cual < rumbos.length && (rumbos[cual] != n || rumbos[cual + 1] != t)) {
-					cual += 2;
+				int n = normal < 0 ? 0 : MemoryUtil.memGetInt(p + normal), t = tangente < 0 ? 0 : MemoryUtil.memGetInt(p + tangente), nuevo = vistos.size();
+				int cual = vistos.computeIfAbsent((long) n << 32 | t & 0xFFFFFFFFL, k -> nuevo);
+				if (cual == nuevo) {
+					if (cual > Short.MAX_VALUE) {
+						return null;
+					}
+					if (cual * 2 == rumbos.length) {
+						rumbos = Arrays.copyOf(rumbos, cual * 4);
+					}
+					rumbos[cual * 2] = n;
+					rumbos[cual * 2 + 1] = t;
 				}
-				if (cual == rumbos.length) {
-					rumbos = Arrays.copyOf(rumbos, cual + 2);
-					rumbos[cual] = n;
-					rumbos[cual + 1] = t;
-				}
-				if (cual > 250 || v % 4 > 0 && rumbo[v / 4] != (byte) (cual / 2)) {
+				if (v % 4 > 0 && rumbo[v / 4] != cual) {
 					return null;
 				}
-				rumbo[v / 4] = (byte) (cual / 2);
+				rumbo[v / 4] = (short) cual;
 			}
+			rumbos = Arrays.copyOf(rumbos, vistos.size() * 2);
 			long bytes = (long) vertices * tamano, datos = MemoryUtil.nmemAllocChecked(bytes);
 			MemoryUtil.memCopy(origen, datos, bytes);
 			return new Tramo(clase, datos, vertices, sitios, rumbos, rumbo);
@@ -210,24 +227,30 @@ public final class Mallas {
 
 	static final class Malla {
 		final List<Tramo> tramos;
+		/** Las imágenes que se mueven solas: hay que avisar de que siguen a la vista. */
+		private final List<TextureAtlasSprite> animadas;
 		/** Dónde se la ha visto quieta (ver Fijas). */
 		final List<Fijas.Puesta> puestas = new ArrayList<>();
+		/** La misma, guardada sin colocar porque no para, y cuántas veces se ha movido. */
+		Fijas.Puesta suelta;
+		int movida;
 		/** Si puede quedarse en la gráfica. */
 		static final byte SIN_MIRAR = 0, SI = 1, NO = 2;
 		byte fija;
 		private final int tamano, donde, normal, tangente;
 		long vista;
 
-		Malla(List<Tramo> tramos, int tamano, int donde, int normal, int tangente) {
+		Malla(List<Tramo> tramos, List<TextureAtlasSprite> animadas, int tamano, int donde, int normal, int tangente) {
 			this.tramos = tramos;
+			this.animadas = animadas;
 			this.tamano = tamano;
 			this.donde = donde;
 			this.normal = normal;
 			this.tangente = tangente;
 		}
 
-		boolean caduca(long ahora) {
-			if (ahora - this.vista < CADUCA) {
+		boolean caduca(long antesDe) {
+			if (this.vista >= antesDe) {
 				return false;
 			}
 			for (Tramo t : this.tramos) {
@@ -266,7 +289,7 @@ public final class Mallas {
 			}
 			float[] s = t.sitios;
 			for (int c = 0, k = 0; c < t.rumbo.length; c++) {
-				int r = (t.rumbo[c] & 0xFF) * 2, n = rumbos[r], g = rumbos[r + 1];
+				int r = t.rumbo[c] * 2, n = rumbos[r], g = rumbos[r + 1];
 				for (int v = 0; v < 4; v++, k += 3, p += this.tamano) {
 					float x = s[k], y = s[k + 1], z = s[k + 2];
 					MemoryUtil.memPutFloat(p + this.donde, xx * x + yx * y + zx * z + ox);

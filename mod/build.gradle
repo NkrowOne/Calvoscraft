@@ -80,6 +80,8 @@ processResources {
     }
 }
 
+apply from: 'gradle/compactar.gradle'
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 25

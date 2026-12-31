@@ -1,0 +1,234 @@
+// Las imágenes de las esculturas y los carteles, sin huecos.
+// Cada herramienta guarda la suya en un cuadrado, con dos tercios de aire, y el juego las junta todas en una sola que se queda en la memoria
+// de la gráfica: llegó a medir 16384 x 8192 (512 MB). Aquí, al montar el .jar, se queda de cada imagen solo lo que algún modelo enseña, punto por punto,
+// y se corrigen las coordenadas del modelo. Las imágenes del repositorio no cambian.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import groovy.transform.CompileStatic
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+@CompileStatic
+class Compactar {
+    /** Un trozo de la imagen que se ve en alguna cara, y dónde acaba. */
+    static class Trozo {
+        int x, y, w, h, nx, ny
+        Trozo mismo
+        boolean dentro(Trozo o) { o.x <= x && o.y <= y && o.x + o.w >= x + w && o.y + o.h >= y + h }
+    }
+
+    final File raiz
+    final Map<String, Map> modelos = new TreeMap<>()
+    final Map<String, File> archivos = new HashMap<>()
+    long antes, despues
+    int cuantas
+
+    Compactar(File raiz) { this.raiz = raiz }
+
+    static String entero(String id) { id.contains(':') ? id : 'minecraft:' + id }
+
+    File imagen(String id) {
+        String[] p = id.split(':', 2)
+        new File(raiz, p[0] + '/textures/' + p[1] + '.png')
+    }
+
+    void leer(File carpeta, String ruta, String espacio) {
+        for (File f : carpeta.listFiles()) {
+            if (f.directory) leer(f, ruta + f.name + '/', espacio)
+            else if (f.name.endsWith('.json')) {
+                String id = espacio + ':' + ruta + f.name.substring(0, f.name.length() - 5)
+                modelos.put(id, (Map) new JsonSlurper().parse(f, 'UTF-8'))
+                archivos.put(id, f)
+            }
+        }
+    }
+
+    static void letras(Object o, Set<String> salida) {
+        if (o instanceof Map) ((Map) o).values().each { letras(it, salida) }
+        else if (o instanceof List) ((List) o).each { letras(it, salida) }
+        else if (o instanceof String && ((String) o).endsWith('.png')) salida.add(entero(((String) o).substring(0, ((String) o).length() - 4)))
+    }
+
+    void hacer() {
+        Set<String> quietas = new HashSet<>()
+        for (File espacio : raiz.listFiles()) {
+            File m = new File(espacio, 'models')
+            if (m.directory) leer(m, '', espacio.name)
+            // Las letras usan algunas imágenes enteras.
+            File tipos = new File(espacio, 'font')
+            if (tipos.directory) tipos.eachFileRecurse { File f -> if (f.name.endsWith('.json')) letras(new JsonSlurper().parse(f, 'UTF-8'), quietas) }
+        }
+        // Los modelos de los que otro hereda la forma, pero con sus propias imágenes: las coordenadas valen para todas y no se pueden mover.
+        Set<String> padres = new HashSet<>()
+        for (Map m : modelos.values()) {
+            for (String p = (String) m.parent; m.textures && p != null && modelos.containsKey(entero(p)); p = (String) modelos.get(entero(p)).parent) padres.add(entero(p))
+        }
+
+        // Qué caras enseñan cada imagen. Si un modelo la usa de otra forma (heredada, entera o animada), no se toca.
+        Map<String, List<List>> caras = new TreeMap<>()
+        modelos.each { String id, Map m ->
+            Map<String, Object> texturas = (Map<String, Object>) (m.textures ?: [:])
+            boolean propio = m.elements && !padres.contains(id) && !(m.parent && modelos.containsKey(entero((String) m.parent)))
+            if (propio) {
+                for (Map e : (List<Map>) m.elements) for (Map c : ((Map<String, Map>) e.faces).values()) {
+                    if (!c.uv || !((String) c.texture).startsWith('#') || !(texturas[((String) c.texture).substring(1)] instanceof String)) propio = false
+                }
+            }
+            if (!propio) {
+                for (Object t : texturas.values()) {
+                    Object s = t instanceof Map ? ((Map) t).sprite : t
+                    if (s instanceof String && !((String) s).startsWith('#')) quietas.add(entero((String) s))
+                }
+                return
+            }
+            for (Object t : texturas.values()) if (((String) t).startsWith('#')) propio = false
+            for (Map e : (List<Map>) m.elements) for (Map c : ((Map<String, Map>) e.faces).values()) {
+                String t = (String) texturas[((String) c.texture).substring(1)]
+                if (propio && !t.startsWith('#')) caras.computeIfAbsent(entero(t), { new ArrayList<List>() }).add([c, id] as List)
+                else quietas.add(entero(t))
+            }
+        }
+
+        Set<String> tocados = new TreeSet<>()
+        caras.each { String id, List<List> lista ->
+            File f = imagen(id)
+            if (!id.contains(':item/') || quietas.contains(id) || !f.exists() || new File(f.path + '.mcmeta').exists()) return
+            BufferedImage im = ImageIO.read(f)
+            if (im.raster.numBands == 2 || im.raster.numBands == 1 && !(im.colorModel instanceof java.awt.image.IndexColorModel)) return // los grises los cambia Java al leerlos
+            int w = im.width, h = im.height
+            int[] puntos = im.getRGB(0, 0, w, h, null, 0, w)
+            Map<Long, Trozo> trozos = new LinkedHashMap<>()
+            List<Trozo> deCara = new ArrayList<>()
+            boolean vale = true
+            for (List l : lista) {
+                List<Number> uv = (List<Number>) ((Map) l[0]).uv
+                double a = uv[0].doubleValue() * w / 16, b = uv[1].doubleValue() * h / 16, c = uv[2].doubleValue() * w / 16, d = uv[3].doubleValue() * h / 16
+                int x0 = abajo(Math.min(a, c)), y0 = abajo(Math.min(b, d)), x1 = arriba(Math.max(a, c)), y1 = arriba(Math.max(b, d))
+                if (x0 < 0 || y0 < 0 || x1 > w || y1 > h) { vale = false; break }
+                if (x1 == x0) { if (x1 < w) x1++ else x0-- }
+                if (y1 == y0) { if (y1 < h) y1++ else y0-- }
+                long clave = ((long) x0 << 48) | ((long) y0 << 32) | ((long) x1 << 16) | (long) y1
+                Trozo t = trozos.get(clave)
+                if (t == null) trozos.put(clave, t = new Trozo(x: x0, y: y0, w: x1 - x0, h: y1 - y0))
+                deCara.add(t)
+            }
+            if (!vale) return
+            List<Trozo> orden = new ArrayList<>(trozos.values())
+            orden.sort { Trozo p, Trozo q -> Integer.compare(q.w * q.h, p.w * p.h) ?: Integer.compare(p.y, q.y) ?: Integer.compare(p.x, q.x) }
+            List<Trozo> quedan = new ArrayList<>()
+            Map<String, Trozo> iguales = new HashMap<>()
+            for (Trozo t : orden) {
+                for (Trozo o : quedan) if (t.dentro(o)) { t.mismo = o; break }
+                if (t.mismo != null) continue
+                String huella = huella(puntos, w, t)
+                Trozo o = iguales.get(huella)
+                if (o != null) { t.mismo = o } else { iguales.put(huella, t); quedan.add(t) }
+            }
+            int[] medida = colocar(quedan)
+            if (medida[0] * medida[1] > w * h * 0.95) return
+            int nw = medida[0], nh = medida[1]
+            int[] nuevos = new int[nw * nh]
+            for (Trozo t : quedan) {
+                // Un punto más alrededor, repitiendo el borde: la gráfica puede asomarse al redondear.
+                for (int j = -1; j <= t.h; j++) for (int i = -1; i <= t.w; i++) {
+                    int px = t.nx + i, py = t.ny + j
+                    if (px >= 0 && py >= 0 && px < nw && py < nh) nuevos[py * nw + px] = puntos[(t.y + Math.max(0, Math.min(t.h - 1, j))) * w + t.x + Math.max(0, Math.min(t.w - 1, i))]
+                }
+            }
+            BufferedImage salida = new BufferedImage(nw, nh, BufferedImage.TYPE_INT_ARGB)
+            salida.setRGB(0, 0, nw, nh, nuevos, 0, nw)
+            ImageIO.write(salida, 'png', f)
+            for (int k = 0; k < deCara.size(); k++) {
+                Trozo t = deCara[k], o = t
+                // Igual a otro trozo: mismo sitio. Dentro de otro: el mismo desplazamiento.
+                int dx = 0, dy = 0
+                while (o.mismo != null) {
+                    if (o.dentro(o.mismo)) { dx += o.x - o.mismo.x; dy += o.y - o.mismo.y }
+                    o = o.mismo
+                }
+                Map cara = (Map) lista[k][0]
+                List<Number> uv = (List<Number>) cara.uv
+                List<Object> otra = new ArrayList<>()
+                for (int n = 0; n < 4; n++) {
+                    boolean ancho = n % 2 == 0
+                    double p = uv[n].doubleValue() * (ancho ? w : h) / 16
+                    if (Math.abs(p - Math.rint(p)) < 0.05) p = Math.rint(p)
+                    p = ancho ? p - t.x + dx + o.nx : p - t.y + dy + o.ny
+                    otra.add(new BigDecimal(p * 16 / (ancho ? nw : nh)).setScale(7, java.math.RoundingMode.HALF_UP).stripTrailingZeros())
+                }
+                cara.uv = otra
+                tocados.add((String) lista[k][1])
+            }
+            antes += (long) w * h
+            despues += (long) nw * nh
+            cuantas++
+        }
+        for (String id : tocados) archivos.get(id).setText(JsonOutput.toJson(modelos.get(id)), 'UTF-8')
+    }
+
+    static int abajo(double v) { Math.abs(v - Math.rint(v)) < 0.05 ? (int) Math.rint(v) : (int) Math.floor(v) }
+
+    static int arriba(double v) { Math.abs(v - Math.rint(v)) < 0.05 ? (int) Math.rint(v) : (int) Math.ceil(v) }
+
+    static String huella(int[] puntos, int w, Trozo t) {
+        java.security.MessageDigest suma = java.security.MessageDigest.getInstance('SHA-1')
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(8 + t.w * t.h * 4)
+        b.putInt(t.w).putInt(t.h)
+        for (int j = 0; j < t.h; j++) for (int i = 0; i < t.w; i++) b.putInt(puntos[(t.y + j) * w + t.x + i])
+        suma.digest(b.array()).encodeHex().toString()
+    }
+
+    /** Los pone uno junto a otro, los altos primero y cada uno lo más arriba que quepa, y se queda con el ancho que menos ocupe. */
+    static int[] colocar(List<Trozo> lista) {
+        List<Trozo> orden = new ArrayList<>(lista)
+        orden.sort { Trozo p, Trozo q -> Integer.compare(q.h, p.h) ?: Integer.compare(q.w, p.w) }
+        int ancho = 0
+        long area = 0
+        for (Trozo t : orden) { ancho = Math.max(ancho, t.w + 2); area += (t.w + 2L) * (t.h + 2L) }
+        int lado = (int) Math.ceil(Math.sqrt((double) area))
+        int mejor = 0
+        long menos = Long.MAX_VALUE
+        for (int k = 0; k <= 16; k++) {
+            int w = Math.max(ancho, (int) (lado * (0.6 + k * 0.07)))
+            int h = intento(orden, w)
+            // Ni tiras muy largas, que el juego luego no encaja bien.
+            if ((long) w * h < menos && h <= 4 * w + 64) { menos = (long) w * h; mejor = w }
+        }
+        if (mejor == 0) mejor = Math.max(ancho, lado)
+        int alto = intento(orden, mejor), usado = 0
+        for (Trozo t : orden) usado = Math.max(usado, t.nx + t.w + 1)
+        [usado, alto] as int[]
+    }
+
+    static int intento(List<Trozo> orden, int ancho) {
+        int[] cielo = new int[ancho]
+        int alto = 0
+        for (Trozo t : orden) {
+            int w = t.w + 2, x = 0, mejorX = 0, mejorY = Integer.MAX_VALUE
+            while (x + w <= ancho) {
+                int y = 0, salto = x + 1
+                for (int i = x; i < x + w; i++) {
+                    if (cielo[i] > y) { y = cielo[i]; if (y >= mejorY) { salto = i + 1; break } }
+                }
+                if (y < mejorY) { mejorY = y; mejorX = x }
+                // Al siguiente escalón
+                if (salto == x + 1) while (salto < ancho && cielo[salto] == cielo[salto - 1]) salto++
+                x = salto
+            }
+            t.nx = mejorX + 1
+            t.ny = mejorY + 1
+            Arrays.fill(cielo, mejorX, mejorX + w, mejorY + t.h + 2)
+            alto = Math.max(alto, mejorY + t.h + 2)
+        }
+        alto
+    }
+}
+
+processResources {
+    inputs.file 'gradle/compactar.gradle'
+    doLast {
+        def c = new Compactar(new File(destinationDir, 'assets'))
+        c.hacer()
+        logger.lifecycle("Imágenes de las esculturas: ${c.cuantas}, de ${(c.antes / 1e6d).round(1)} a ${(c.despues / 1e6d).round(1)} millones de puntos")
+    }
+}
