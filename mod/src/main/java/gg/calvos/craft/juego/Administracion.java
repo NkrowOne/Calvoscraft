@@ -501,17 +501,14 @@ final class Administracion {
 		abrir(j, "&l" + titulo, true, DialogAction.CLOSE, cuerpo, campos, botones, volver == null ? boton("Cerrar", null, 100, null) : boton("Volver", null, 100, orden(volver)), columnas);
 	}
 
-	/** Los botones de {@link #orden} solo responden a los administradores. */
-	private static Action suya(ServerPlayer j, String orden) {
-		return puede(j) ? orden(orden) : Ventanas.orden(orden);
-	}
-
 	/** El «sí» sale en rojo si empieza por «&c»: solo cuando borra, retira o sanciona. */
 	static void confirmar(ServerPlayer j, String titulo, String cuerpo, String no, String si, String orden, String volver) {
-		ActionButton hacer = boton(si, null, 150, suya(j, orden));
+		// Los botones de administración solo atienden a quien administra: los demás ejecutan la orden ellos mismos.
+		boolean administra = puede(j);
+		ActionButton hacer = boton(si, null, 150, administra ? orden(orden) : Ventanas.orden(orden));
 		abrir(
 			j, "&l" + titulo, true, DialogAction.CLOSE, List.of(texto(cuerpo)), List.of(),
-			List.of(boton(no, null, 150, suya(j, volver)), si.startsWith("&c") ? hacer : principal(hacer)), null, 2
+			List.of(boton(no, null, 150, administra ? orden(volver) : Ventanas.orden(volver)), si.startsWith("&c") ? hacer : principal(hacer)), null, 2
 		);
 	}
 
