@@ -98,6 +98,26 @@ def vale():
     return contorno(im)
 
 
+def tragaperras():
+    """Tiradas gratis de las tragaperras: la máquina, con tres sietes y su palanca."""
+    im, d = lienzo()
+    d.rectangle((3, 1, 10, 3), fill=(247, 196, 58))
+    d.line((4, 1, 9, 1), fill=(255, 236, 150))
+    d.rectangle((2, 4, 11, 14), fill=(206, 48, 62))
+    d.line((2, 4, 2, 14), fill=(240, 98, 104))
+    d.rectangle((3, 5, 10, 9), fill=(247, 196, 58))
+    for x in (3, 6, 9):
+        d.rectangle((x, 6, x + 1, 8), fill=(250, 250, 255))
+        d.point(((x, 6), (x + 1, 6), (x + 1, 7), (x, 8)), (206, 48, 62))
+    d.rectangle((4, 11, 9, 12), fill=(84, 18, 34))
+    d.point(((5, 12), (7, 12), (8, 12)), (255, 208, 74))
+    d.line((12, 9, 13, 9), fill=(176, 188, 212))
+    d.line((13, 5, 13, 9), fill=(214, 222, 236))
+    d.rectangle((12, 3, 14, 5), fill=(240, 62, 84))
+    d.point((12, 3), (255, 190, 200))
+    return contorno(im)
+
+
 def maleta():
     im, d = lienzo()
     d.rectangle((6, 2, 9, 3), fill=(70, 46, 96))
@@ -235,7 +255,7 @@ DIBUJOS = {
     "Bocadillo de calamares": "item/cooked_cod", "Champú caducado": "item/experience_bottle", "Ovillo de pelusas": pelusa, "Farolillos de feria": "item/lantern",
     "Cohetes de feria": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: 60 monedas": calderilla,
     "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta para mascotas": "item/name_tag", "Silla de montar heredada": "item/saddle",
-    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: 1000 monedas": bote, "Tirada gratis": vale,
+    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: 1000 monedas": bote, "Tirada gratis": vale, "Tragaperras: 2 tiradas gratis": tragaperras,
     "Traca de fin de fiesta": "item/firework_rocket", "Barquillos": "item/cookie", "Tarta de cumpleaños": "item/cake", "Guirnalda de faroles": "item/lantern", "Bolsa de feria: 90 monedas": calderilla,
     "Carcaj de reserva": "item/arrow", "Flechas de luz": "item/spectral_arrow", "Frascos de experiencia": "item/experience_bottle", "Manzanas del campeón": "item/golden_apple", "Soldada: 150 monedas": calderilla,
     "Reparación gratis": martillo, "Cargas de viento": "item/wind_charge", "Tótem de repuesto": "item/totem_of_undying",
