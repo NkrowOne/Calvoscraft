@@ -72,6 +72,11 @@ abstract class MenuEscaparate extends Botonera {
 	/** Tres como mucho. */
 	protected abstract List<Accion> acciones(Articulo a);
 
+	/** Lo que va en su etiqueta cuando caben todos en un estante: su precio, 0 si solo se gana o -1 si no lleva. */
+	protected int cuesta(Articulo a) {
+		return -1;
+	}
+
 	/** El color elegido de los doce, o -1 si lo que se ve no se tiñe. */
 	protected int tinte() {
 		return -1;
@@ -124,7 +129,7 @@ abstract class MenuEscaparate extends Botonera {
 	protected Component titulo(String frase) {
 		var d = datos();
 		Articulo a = this.elegido();
-		MutableComponent t = Toldo.cabecera(this.jugador, this.puesto(), this.nombre(), frase, false).append(LAMINA.pieza(d.getAsJsonObject("cuerpo").get(this.puesto()).getAsString()));
+		MutableComponent t = Toldo.cabecera(this.jugador, this.puesto(), this.nombre(), frase, false).append(LAMINA.pieza(d.getAsJsonObject("cuerpo").getAsJsonArray(this.puesto()).get(this.articulos().size() <= POR_FILA ? 1 : 0).getAsString()));
 		List<String> pestanas = this.pestanas();
 		for (int k = 0; k < pestanas.size(); k++) {
 			double[] c = this.deLaPestana(k);
@@ -133,9 +138,11 @@ abstract class MenuEscaparate extends Botonera {
 				.append(LAMINA.centrar("escaparate_pestana", 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
 		}
 		List<Articulo> l = this.articulos();
-		FotosPuesto.tira(t, this.puesto(), l.size());
+		boolean estante = l.size() <= POR_FILA;
 		for (int n = 0; n < l.size(); n++) {
-			if (l.get(n).suyo) {
+			if (estante) {
+				this.etiqueta(t, n, l.get(n));
+			} else if (l.get(n).suyo) {
 				t.append(this.casilla("relleno", n, TUYO));
 			}
 			if (l.get(n).clave.equals(a.clave)) {
@@ -178,6 +185,18 @@ abstract class MenuEscaparate extends Botonera {
 		return t;
 	}
 
+	private void etiqueta(MutableComponent t, int n, Articulo a) {
+		int precio = this.cuesta(a);
+		if (precio < 0 && !a.suyo) {
+			return;
+		}
+		t.append(LAMINA.en(datos().getAsJsonObject("etiquetas").get(a.suyo ? "tuyo" : precio == 0 ? "premio" : "precio").getAsString(), 7 + 18 * n, 18, 0xFFFFFF));
+		if (precio > 0 && !a.suyo) {
+			boolean largo = precio > 9_999;
+			t.append(LAMINA.centrar(largo ? "escaparate_precio_largo" : "escaparate_precio", largo ? 5 : 6, 16 + 18 * n, String.valueOf(precio), precio > this.tengo() ? Toldo.GRIS : ORO));
+		}
+	}
+
 	private MutableComponent casilla(String cual, int n, int color) {
 		return LAMINA.en(datos().getAsJsonArray(cual).get(n / POR_FILA).getAsString(), 7 + 18 * (n % POR_FILA), 18, color);
 	}
@@ -214,6 +233,10 @@ abstract class MenuEscaparate extends Botonera {
 			i.set(DataComponents.ITEM_NAME, Texto.de("&f" + a.nombre + (a.suyo ? " &7· &aTuyo" : "")));
 			this.poner(HUECOS + n, i);
 			this.acciones.put(HUECOS + n, x -> this.elegir(a.clave));
+			if (l.size() <= POR_FILA) {
+				this.poner(HUECOS + POR_FILA + n, con(icono(Items.PAPER, "&f" + a.nombre + (a.suyo ? " &7· &aTuyo" : "")), "nada"));
+				this.acciones.put(HUECOS + POR_FILA + n, x -> this.elegir(a.clave));
+			}
 		}
 		if (this.tinte() >= 0) {
 			int k = 0;

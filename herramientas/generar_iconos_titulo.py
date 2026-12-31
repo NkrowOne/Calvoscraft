@@ -422,6 +422,38 @@ def cuentas():
 
 
 @icono
+def discord():
+    """El logo de Discord en una placa con relieve."""
+    m = Mini(20, 24, 12)
+    FONDO, CANTO = (88, 101, 242), (62, 72, 190)
+    for w, y0, y1 in ((9, 2.6, 15.4), (8.2, 1.8, 16.2), (7, 1, 17)):
+        m.caja(-w, y0, -0.6, w, y1, 2, CANTO)
+        m.caja(-w + 0.7, y0 + 0.7, -1.2, w - 0.7, y1 - 0.7, -0.6, FONDO, liso=True)
+    logo = [
+        "..www....www..",
+        ".wwwwwwwwwwww.",
+        ".wwwwwwwwwwww.",
+        "wwwwwwwwwwwwww",
+        "www..wwww..www",
+        "www..wwww..www",
+        "wwwwwwwwwwwwww",
+        "wwwwwwwwwwwwww",
+        "www.wwwwww.www",
+        ".www......www.",
+    ]
+    for f, fila in enumerate(logo):
+        c = 0
+        while c < len(fila):
+            hasta = c
+            while hasta < len(fila) and fila[hasta] == "w":
+                hasta += 1
+            if hasta > c:
+                m.caja(c - 7, 13.6 - f, -2.4, hasta - 7, 14.6 - f, -1.1, BLANCO, liso=True)
+            c = max(hasta, c + 1)
+    return m
+
+
+@icono
 def escudo():
     """Administración."""
     m = Mini(20, 26, 10)

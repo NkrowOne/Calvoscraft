@@ -59,7 +59,7 @@ final class Consejos {
 		}
 		if (Caza.enMarcha()) {
 			anotar(j);
-			enviar(j, Texto.destacado("evento", "&f&lNoche de caza &fen marcha hasta las &e" + Caza.hasta() + "&f. Escribe &e/caza &fy sigue la flecha. "), null, null);
+			enviar(j, Texto.destacado("evento", "&f&lNoche de caza &fen marcha hasta las &e" + Caza.hasta() + "&f. " + Caza.premio() + " Escribe &e/caza &fy sigue la flecha. "), null, null);
 			return true;
 		}
 		Evento e = proximo();
@@ -110,12 +110,12 @@ final class Consejos {
 	private static Evento proximo() {
 		List<Evento> l = new ArrayList<>();
 		if (!Marcador.apagado()) {
-			l.add(new Evento(Torneo.toca(), "Torneo", "Tres juegos seguidos, con premio para los tres primeros.", "/juegos"));
-			l.add(new Evento(Asalto.toca(), "Asalto del Rey Creeper", "Derrotadlo entre todos.", "/juegos"));
+			l.add(new Evento(Torneo.toca(), "Torneo", "Tres juegos seguidos. " + Torneo.premio(), "/juegos"));
+			l.add(new Evento(Asalto.toca(), "Asalto del Rey Creeper", Asalto.premio(), "/juegos"));
 		}
-		l.add(new Evento(Caza.siguiente(), "Noche de caza", "Vence a tres criaturas gigantes.", null));
+		l.add(new Evento(Caza.siguiente(), "Noche de caza", "Tres criaturas gigantes fuera de la ciudad. " + Caza.premio(), null));
 		if (Concurso.seVotara()) {
-			l.add(new Evento(Concurso.abre(), "Concurso de construcción", "Vota tu obra favorita.", "/concurso"));
+			l.add(new Evento(Concurso.abre(), "Concurso de construcción", "Vota tu obra favorita y gana &e¤" + Concurso.VOTAR + "&f.", "/concurso"));
 		}
 		LocalDateTime ahora = LocalDateTime.now(Economia.ZONA);
 		return l.stream().filter(e -> e.cuando.isAfter(ahora)).min(Comparator.comparing(Evento::cuando)).orElse(null);
