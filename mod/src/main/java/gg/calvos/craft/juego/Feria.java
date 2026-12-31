@@ -61,9 +61,23 @@ public final class Feria {
 
 	/**
 	 * @param uso lo que hace el brazo mientras se mantiene pulsado; @param espera ticks entre un uso y otro
-	 * @param como cómo se consigue el que no sale en la cápsula, o null
+	 * @param como cómo se consigue el que no se vende, o null
+	 * @param precio el suyo, en monedas, o 0 si cuesta lo que su rareza. El que lo tiene no sale en la cápsula ni se canjea por vales
 	 */
-	record Objeto(String clave, String nombre, Rareza rareza, Clase clase, ItemUseAnimation uso, int espera, String que, String como) {
+	record Objeto(String clave, String nombre, Rareza rareza, Clase clase, ItemUseAnimation uso, int espera, String que, String como, int precio) {
+		Objeto(String clave, String nombre, Rareza rareza, Clase clase, ItemUseAnimation uso, int espera, String que, String como) {
+			this(clave, nombre, rareza, clase, uso, espera, que, como, 0);
+		}
+
+		Objeto por(int precio) {
+			return new Objeto(this.clave, this.nombre, this.rareza, this.clase, this.uso, this.espera, this.que, this.como, precio);
+		}
+
+		/** Si puede tocar en la cápsula de feria y canjearse por vales. */
+		boolean enCapsula() {
+			return this.como == null && this.precio == 0;
+		}
+
 		String modelo() {
 			return "calvoscraft:arma/" + this.clave;
 		}
@@ -86,9 +100,9 @@ public final class Feria {
 		new Objeto("gaita", "Gaita", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Suena con su bordón. Mira hacia arriba para tocar notas agudas.", null),
 		new Objeto("confeti", "Cañón de confeti", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 30, "Lanza confeti hacia donde miras.", null),
 		new Objeto("pistola", "Pistola de agua", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 4, "Apaga el fuego de los jugadores y las mascotas a las que alcanza.", null),
-		new Objeto("maracas", "Maracas", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Suenan con cada clic. Agáchate para tocar un ritmo.", null),
-		new Objeto("pandereta", "Pandereta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia abajo para golpear el parche y al frente para agitar las sonajas.", null),
-		new Objeto("triangulo", "Triángulo", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira al frente para que el sonido se alargue y hacia abajo para que sea corto.", null),
+		new Objeto("maracas", "Maracas", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Suenan con cada clic. Agáchate para tocar un ritmo.", null).por(300),
+		new Objeto("pandereta", "Pandereta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia abajo para golpear el parche y al frente para agitar las sonajas.", null).por(200),
+		new Objeto("triangulo", "Triángulo", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira al frente para que el sonido se alargue y hacia abajo para que sea corto.", null).por(100),
 		new Objeto("acordeon", "Acordeón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar un vals.", null),
 		new Objeto("violin", "Violín", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar una melodía.", null),
 		new Objeto("saxofon", "Saxofón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar un blues.", null),

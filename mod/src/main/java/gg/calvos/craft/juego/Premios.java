@@ -187,7 +187,7 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Guirnalda de faroles", Items.LANTERN, 24, "Para iluminar una caseta."),
 			new Premio(Rareza.PELUSILLA, "Bolsa de feria: ¤90", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Bolsa de feria"), null, 90, 0)
 		).map(p -> p.en(Capsula.FERIA)).forEach(l::add);
-		Feria.TODOS.stream().filter(o -> o.como() == null).map(o -> new Premio(Capsula.FERIA, o.rareza(), o.nombre(), () -> Feria.objeto(o), null, 0, 0, null, o, 0)).forEach(l::add);
+		Feria.TODOS.stream().filter(Feria.Objeto::enCapsula).map(o -> new Premio(Capsula.FERIA, o.rareza(), o.nombre(), () -> Feria.objeto(o), null, 0, 0, null, o, 0)).forEach(l::add);
 		Stream.of(
 			objeto(Rareza.PELUSILLA, "Carcaj de reserva", Items.ARROW, 64, "Flechas para varias noches."),
 			objeto(Rareza.PELUSILLA, "Flechas de luz", Items.SPECTRAL_ARROW, 24, "Señalan a quien alcanzan."),

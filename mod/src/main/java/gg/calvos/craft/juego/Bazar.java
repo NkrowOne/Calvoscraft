@@ -62,6 +62,9 @@ final class Bazar {
 		if (a != null ? a.como() != null : o == null || o.como() != null) {
 			return 0;
 		}
+		if (o != null && o.precio() > 0) {
+			return o.precio();
+		}
 		return switch (a != null ? a.rareza() : o.rareza()) {
 			case CALVA -> a != null ? 9000 : 6000;
 			case MELENA -> a != null ? 4000 : 2500;
@@ -151,7 +154,7 @@ final class Bazar {
 				this.contestar("Así suena.");
 			}) : null;
 			if (!suyo) {
-				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), this.conVales(o.clave()), suena != null ? suena : this.capsula(Premios.Capsula.FERIA));
+				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), o.enCapsula() ? this.conVales(o.clave()) : null, suena != null ? suena : o.enCapsula() ? this.capsula(Premios.Capsula.FERIA) : null);
 			}
 			boolean puesto = o.clave().equals(Parcelas.cuenta(this.jugador.getUUID()).espalda);
 			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", puesto ? Tono.AZUL : Tono.ORO, j -> {
