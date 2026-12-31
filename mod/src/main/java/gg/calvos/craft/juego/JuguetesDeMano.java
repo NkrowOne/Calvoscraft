@@ -59,7 +59,7 @@ final class JuguetesDeMano {
 
 	/** Sale recto, da la vuelta y vuelve a la mano, inclinándose en las curvas. */
 	static final class Avion extends Suelto {
-		private static final float ESCALA = 0.42F;
+		private static final float ESCALA = 0.6F;
 		private static final int IDA = 22, CANSADO = 220;
 		private Vec3 p;
 		private float rumbo, cabeceo, ladeo;
@@ -73,7 +73,7 @@ final class JuguetesDeMano {
 		protected String empezar() {
 			this.p = this.mano();
 			this.rumbo = this.j.getYRot();
-			this.cabeceo = Math.clamp(this.j.getXRot() - 4, -50, 40);
+			this.cabeceo = Math.clamp(this.j.getXRot() - 7, -50, 40);
 			if (this.choca(this.j.getEyePosition(), this.p.add(this.j.getLookAngle())).getType() != HitResult.Type.MISS) {
 				return "Aquí no tiene sitio para volar";
 			}

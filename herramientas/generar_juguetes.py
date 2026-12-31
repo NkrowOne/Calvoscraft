@@ -52,7 +52,7 @@ SUELTAS = {
 
 #: Lo que mide en el mundo cada uno, para Bedrock: las mismas cifras que en JuguetesDeMano.java y JuguetesGrandes.java.
 EN_BEDROCK = {
-    "arma/avion": .42, "arma/cojin": .5, "arma/balon": .7, "arma/tarta_nata": .6, "arma/cometa_tiburon": .9, "juguete/platillo": 1.2, "juguete/rayo_cristal": 1.5, "juguete/charco_cristal": 1.1,
+    "arma/avion": .6, "arma/cojin": .5, "arma/balon": .7, "arma/tarta_nata": .6, "arma/cometa_tiburon": .9, "juguete/platillo": 1.2, "juguete/rayo_cristal": 1.5, "juguete/charco_cristal": 1.1,
     "juguete/bola": .9, "juguete/focos_cristal": 1.9, "juguete/pista_a": 2, "juguete/pista_b": 2, "juguete/dragon_cabeza": 2, "juguete/dragon_tramo": 2, "juguete/dragon_cola": 2,
     "juguete/tiovivo": 2.4, **{f"juguete/caballo_{k}": 2.4 for k in range(4)},
 }

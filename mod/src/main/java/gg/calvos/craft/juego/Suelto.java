@@ -304,7 +304,9 @@ public abstract class Suelto {
 	/** Si cabe sin tocar bloques ni tapar a un vecino o un mostrador. */
 	protected final boolean cabe(Vec3 suelo, double radio, double alto) {
 		AABB caja = new AABB(suelo.x - radio, suelo.y + 0.55, suelo.z - radio, suelo.x + radio, suelo.y + alto, suelo.z + radio);
-		return this.nivel.noCollision(caja) && this.nivel.getEntities((Entity) null, caja.inflate(1.5), e -> e.isPickable() && !(e instanceof Player)).isEmpty();
+		// Solo cuenta lo que hay a ras de suelo: por encima flotan adornos de la ciudad.
+		AABB cerca = new AABB(caja.minX - 1, suelo.y, caja.minZ - 1, caja.maxX + 1, suelo.y + 2.2, caja.maxZ + 1);
+		return this.nivel.noCollision(caja) && this.nivel.getEntities((Entity) null, cerca, e -> e.isPickable() && !(e instanceof Player)).isEmpty();
 	}
 
 	protected final double techo(Vec3 desde, double hasta) {
