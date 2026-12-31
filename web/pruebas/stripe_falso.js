@@ -1,5 +1,5 @@
 'use strict';
-// Hace de Stripe: crea compras, las cobra al pulsar «Pagar», las devuelve y manda los avisos firmados.
+// Hace de Stripe: crea compras, las cobra al pulsar «Pagar», hace sus facturas, las devuelve y manda los avisos firmados.
 //   node web/pruebas/stripe_falso.js [puerto] [dirección de los avisos] [secreto de los avisos]
 const http = require('node:http');
 const crypto = require('node:crypto');
@@ -17,7 +17,7 @@ function anidar(pares) {
 }
 
 function crear({ avisos = '', secreto = 'whsec_prueba', clave = null } = {}) {
-  const s = { sesiones: new Map(), pagos: new Map(), devoluciones: new Map(), eventos: [], pedidos: [], avisos, avisar: true, caido: false };
+  const s = { sesiones: new Map(), pagos: new Map(), devoluciones: new Map(), impuestos: [], rectificativas: [], eventos: [], pedidos: [], avisos, avisar: true, caido: false };
   const id = (p) => p + crypto.randomBytes(12).toString('hex');
   const ahora = () => Math.floor(Date.now() / 1000);
   const firmar = (cuerpo, t = ahora()) => `t=${t},v1=${crypto.createHmac('sha256', secreto).update(`${t}.${cuerpo}`).digest('hex')}`;
@@ -39,6 +39,7 @@ function crear({ avisos = '', secreto = 'whsec_prueba', clave = null } = {}) {
     const cargo = { id: id('ch_'), object: 'charge', amount: x.amount_total, amount_refunded: 0, payment_intent: id('pi_'), metadata: x.pi.metadata };
     s.pagos.set(cargo.payment_intent, { id: cargo.payment_intent, created: ahora(), status: 'succeeded', metadata: x.pi.metadata, latest_charge: cargo });
     Object.assign(x, { status: 'complete', payment_status: 'paid', payment_intent: cargo.payment_intent });
+    if (x.factura?.enabled === 'true') x.invoice = id('in_');
     await emitir('checkout.session.completed', x);
   };
   s.devolver = async (pago, centimos) => {
@@ -68,9 +69,30 @@ function crear({ avisos = '', secreto = 'whsec_prueba', clave = null } = {}) {
     if (u.pathname === '/v1/checkout/sessions' && req.method === 'POST') {
       const p = anidar(new URLSearchParams(cuerpo)), a = p.line_items[0];
       s.pedidos.push({ ...p, version: req.headers['stripe-version'] });
-      const x = { id: id('cs_test_'), object: 'checkout.session', created: ahora(), livemode: false, mode: p.mode, status: 'open', payment_status: 'unpaid', payment_intent: null, amount_total: a.price_data.unit_amount * a.quantity, currency: 'eur', metadata: p.metadata, success_url: p.success_url, cancel_url: p.cancel_url };
-      s.sesiones.set(x.id, Object.defineProperties(x, { pi: { value: p.payment_intent_data }, nombre: { value: a.price_data.product_data.name } }));
+      const x = { id: id('cs_test_'), object: 'checkout.session', created: ahora(), livemode: false, mode: p.mode, status: 'open', payment_status: 'unpaid', payment_intent: null, amount_total: a.price_data.unit_amount * a.quantity, currency: 'eur', metadata: p.metadata, invoice: null, success_url: p.success_url, cancel_url: p.cancel_url };
+      if (!s.impuestos.some((t) => t.id === a.tax_rates?.[0])) return dar(400, { error: { code: 'resource_missing', type: 'invalid_request_error', message: 'tax_rates' } });
+      s.sesiones.set(x.id, Object.defineProperties(x, { factura: { value: p.invoice_creation }, pi: { value: p.payment_intent_data }, nombre: { value: a.price_data.product_data.name } }));
       return dar(200, { ...x, url: `http://${req.headers.host}/pagar/${x.id}` });
+    }
+    if (u.pathname === '/v1/checkout/sessions') {
+      const suyas = [...s.sesiones.values()].filter((x) => x.payment_intent === u.searchParams.get('payment_intent'));
+      return dar(200, { data: suyas.map((x) => ({ ...x, invoice: x.invoice && { id: x.invoice, lines: { data: [{ id: x.invoice.replace('in_', 'il_'), amount: x.amount_total }] } } })) });
+    }
+    if (u.pathname === '/v1/tax_rates') {
+      if (req.method === 'GET') return dar(200, { data: s.impuestos });
+      const p = anidar(new URLSearchParams(cuerpo));
+      s.impuestos.push({ ...p, id: id('txr_'), percentage: Number(p.percentage), inclusive: p.inclusive === 'true' });
+      return dar(200, s.impuestos.at(-1));
+    }
+    if (u.pathname === '/v1/credit_notes' && req.method === 'POST') {
+      const p = anidar(new URLSearchParams(cuerpo)), hecha = req.headers['idempotency-key'], x = [...s.sesiones.values()].find((y) => y.invoice === p.invoice), l = p.lines[0];
+      if (s.devoluciones.has(hecha)) return dar(200, s.devoluciones.get(hecha));
+      const cargo = x && s.pagos.get(x.payment_intent).latest_charge;
+      if (!cargo || s.sinRectificar || l.invoice_line_item !== x.invoice.replace('in_', 'il_') || l.amount !== p.refund_amount || Number(l.amount) > cargo.amount - cargo.amount_refunded) return dar(400, { error: { type: 'invalid_request_error', message: 'credit_note' } });
+      s.rectificativas.push(p);
+      s.devoluciones.set(hecha, { id: id('cn_'), object: 'credit_note', invoice: p.invoice, amount: Number(l.amount) });
+      await s.devolver(x.payment_intent, Number(l.amount));
+      return dar(200, s.devoluciones.get(hecha));
     }
     if (u.pathname.startsWith('/v1/checkout/sessions/')) return s.sesiones.has(u.pathname.slice(22)) ? dar(200, s.sesiones.get(u.pathname.slice(22))) : dar(404, { error: { code: 'resource_missing' } });
     if (u.pathname === '/v1/refunds' && req.method === 'POST') {

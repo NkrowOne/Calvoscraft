@@ -42,8 +42,10 @@ const JUGADOR = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const SESION = /^cs_(?:test|live)_\w{4,200}$/;
 const TIPOS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed'];
 const VERSION = '2026-02-25.clover';
-/** Servicios prestados por vía electrónica. */
-const IMPUESTO = 'txcd_10000000';
+/** Tanto por ciento, incluido en el precio. Vale para toda la Unión Europea mientras lo vendido a otros países no pase de 10 000 € al año. */
+const IVA = 21;
+/** Dónde se vende: la Unión Europea. Fuera, cada país puede pedir sus propios impuestos desde la primera venta. */
+const PAISES = 'AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'.split(' ');
 const MINUTO = 60_000, DIA = 86_400;
 
 const hmac = (clave, texto) => crypto.createHmac('sha256', clave).update(texto).digest();
@@ -112,8 +114,6 @@ function crearCupones(env, web, avisar = console.warn) {
   if (!deStripe) avisar('Cupones: falta STRIPE_AVISO. Las compras llegarán al juego en el repaso, con unos minutos de retraso.');
   const api = (env.STRIPE_API || 'https://api.stripe.com').replace(/\/+$/, '');
   const pagina = (env.STRIPE_PAGINA || 'https://checkout.stripe.com').replace(/\/+$/, '');
-  /** Link, de Stripe, cobra por cuenta del titular: justificantes, IVA y reclamaciones. Con «no», de eso se encarga el titular, que es quien vende en los dos casos. */
-  const gestionado = env.STRIPE_GESTIONADO !== 'no';
 
   const avisos = new Map(), codigos = new Map(), intentos = new Map();
   const limpiar = () => {
@@ -132,9 +132,23 @@ function crearCupones(env, web, avisar = console.warn) {
       signal: AbortSignal.timeout(12_000),
     });
     const cuerpo = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`Stripe ${r.status} ${cuerpo.error?.code || cuerpo.error?.type || ''} ${cuerpo.error?.message || ''}`.trim());
+    if (!r.ok) throw Object.assign(new Error(`Stripe ${r.status} ${cuerpo.error?.code || cuerpo.error?.type || ''} ${cuerpo.error?.message || ''}`.trim()), { rechazado: r.status === 400 && cuerpo.error?.type === 'invalid_request_error' });
     return cuerpo;
   }
+
+  let impuesto = null;
+  /** El identificador del IVA en Stripe. La primera vez se da de alta solo. */
+  const iva = () => (impuesto ??= (async () => {
+    const { data } = await stripe('/v1/tax_rates?active=true&inclusive=true&limit=100');
+    const hecho = data.find((t) => t.percentage === IVA && t.metadata?.origen === 'calvoscraft');
+    return (hecho || await stripe('/v1/tax_rates', { display_name: 'IVA', percentage: String(IVA), inclusive: 'true', country: 'ES', jurisdiction: 'ES', 'metadata[origen]': 'calvoscraft' }, `iva-${IVA}`)).id;
+  })().catch((e) => {
+    impuesto = null;
+    throw e;
+  }));
+
+  /** Al pie de la factura simplificada. Stripe pone lo demás: número correlativo, fecha, concepto, IVA y total. */
+  const vende = TITULAR.filter((k) => titular[k]).map((k) => (k === 'TITULAR_NIF' ? 'NIF ' : '') + titular[k]).join(' · ');
 
   function apuntar(aviso) {
     if (aviso) avisos.set(aviso.tipo === 'compra' ? aviso.id : `${aviso.tipo} ${aviso.pago} ${aviso.cuando} ${aviso.devuelto}`, { ...aviso, recibido: Date.now() });
@@ -176,7 +190,6 @@ function crearCupones(env, web, avisar = console.warn) {
   return {
     real,
     pagina,
-    gestionado,
     titular,
     historial,
     leerEnlace: (enlace) => leerEnlace(enlace, secreto),
@@ -187,12 +200,12 @@ function crearCupones(env, web, avisar = console.warn) {
       return c && c.hasta > Date.now() ? c.enlace : null;
     },
 
-    /** Crea la compra. @param cupones una cantidad con precio. @returns la dirección de la página de pago, o null si ha abierto demasiadas */
-    async pagar(jugador, enlace, cupones) {
+    /** Crea la compra. @param cupones una cantidad con precio; @param pais uno de PAISES. @returns la dirección de la página de pago, o null si ha abierto demasiadas */
+    async pagar(jugador, enlace, cupones, pais) {
       const lista = (intentos.get(jugador.id) || []).filter((t) => t > Date.now() - 10 * MINUTO);
       if (lista.length >= 12) return null;
       intentos.set(jugador.id, [...lista, Date.now()]);
-      const datos = { origen: 'calvoscraft', jugador: jugador.id, nombre: jugador.nombre, cupones: String(cupones), acepta: new Date().toISOString() };
+      const datos = { origen: 'calvoscraft', jugador: jugador.id, nombre: jugador.nombre, cupones: String(cupones), pais, acepta: new Date().toISOString() };
       const s = await stripe('/v1/checkout/sessions', {
         mode: 'payment',
         locale: 'es',
@@ -203,11 +216,13 @@ function crearCupones(env, web, avisar = console.warn) {
         'line_items[0][quantity]': '1',
         'line_items[0][price_data][currency]': 'eur',
         'line_items[0][price_data][unit_amount]': String(precio(cupones)),
-        'line_items[0][price_data][tax_behavior]': 'inclusive',
         'line_items[0][price_data][product_data][name]': `${cuantos(cupones)} de CalvosCraft`,
         'line_items[0][price_data][product_data][description]': `Para el jugador ${jugador.nombre}. Contenido digital de uso exclusivo en CalvosCraft.`,
-        'line_items[0][price_data][product_data][tax_code]': IMPUESTO,
-        ...(gestionado && { 'managed_payments[enabled]': 'true' }),
+        'line_items[0][tax_rates][0]': await iva(),
+        'invoice_creation[enabled]': 'true',
+        'invoice_creation[invoice_data][description]': 'Factura simplificada',
+        'invoice_creation[invoice_data][rendering_options][amount_tax_display]': 'include_inclusive_tax',
+        ...(vende && { 'invoice_creation[invoice_data][footer]': vende }),
         ...Object.fromEntries(Object.entries(datos).flatMap(([k, v]) => [[`metadata[${k}]`, v], [`payment_intent_data[metadata][${k}]`, v]])),
       });
       if (!String(s.url).startsWith(pagina + '/')) throw new Error('Stripe ha dado una dirección de pago que no es la suya');
@@ -228,7 +243,21 @@ function crearCupones(env, web, avisar = console.warn) {
     async desistir(jugador, pago) {
       const c = (await historial(jugador)).find((x) => x.pago === pago && x.desistir);
       if (!c) return null;
-      await stripe('/v1/refunds', { payment_intent: c.pago, amount: String(c.desistir), reason: 'requested_by_customer', 'metadata[motivo]': 'desistimiento', 'metadata[cupones]': String(c.sinUsar) }, `desistir-${c.pago}`);
+      const importe = String(c.desistir), nota = { 'metadata[motivo]': 'desistimiento', 'metadata[cupones]': String(c.sinUsar) };
+      const { data: [sesion] } = await stripe(`/v1/checkout/sessions?${new URLSearchParams([['payment_intent', c.pago], ['expand[]', 'data.invoice']])}`);
+      const linea = sesion?.invoice?.lines?.data[0]?.id;
+      if (linea) {
+        try {
+          // La factura rectificativa devuelve ella misma el dinero
+          await stripe('/v1/credit_notes', { invoice: sesion.invoice.id, 'lines[0][type]': 'invoice_line_item', 'lines[0][invoice_line_item]': linea, 'lines[0][amount]': importe, refund_amount: importe, memo: 'Factura rectificativa por desistimiento', ...nota }, `rectificar-${c.pago}`);
+          return c;
+        } catch (e) {
+          // Solo si Stripe la ha rechazado: en cualquier otro caso podría haberse devuelto ya
+          if (!e.rechazado) throw e;
+          avisar(`Cupones: ${c.pago} se devuelve sin factura rectificativa. Hay que hacerla a mano.`, e.message);
+        }
+      }
+      await stripe('/v1/refunds', { payment_intent: c.pago, amount: importe, reason: 'requested_by_customer', ...nota }, `desistir-${c.pago}`);
       return c;
     },
 
@@ -264,4 +293,4 @@ function crearCupones(env, web, avisar = console.warn) {
   };
 }
 
-module.exports = { PAQUETES, SUELTO, SUELTOS, PLAZO, EJEMPLOS, PARCELAS, precio, ahorro, minimo, grandes, cuantos, crearCupones, firmaBuena, leerEnlace, traducir };
+module.exports = { PAQUETES, SUELTO, SUELTOS, PLAZO, IVA, PAISES, EJEMPLOS, PARCELAS, precio, ahorro, minimo, grandes, cuantos, crearCupones, firmaBuena, leerEnlace, traducir };

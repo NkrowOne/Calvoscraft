@@ -252,7 +252,7 @@ const ASPECTOS = JSON.parse(fs.readFileSync(path.join(PUBLICO, 'aspectos.json'),
 const foto = (clave) => `/img/aspecto-${clave.replace('_', '-')}.webp`;
 /** De los aspectos solo hace falta la forma cuando se ven en grande: el resto va ya en la página. */
 const EXPOSITOR = ASPECTOS.map((a, i) => `<button type="button" aria-pressed="${a.clave === 'dragon_espada'}" data-n="${i}" data-nombre="${escapar(a.nombre)}" data-para="${a.para}" data-cupones="${tienda.cuantos(a.cupones)}" data-euros="${euros(tienda.minimo(a.cupones))}" data-que="${escapar(a.que)}"><img src="${foto(a.clave)}" alt="${escapar(a.nombre)}" width="360" height="360" loading="lazy" decoding="async"><span>${a.cupones}</span></button>`).join('\n');
-const PRECIOS = Object.fromEntries([['SUELTO', enGrande(tienda.SUELTO)], ['SUELTO_LISO', euros(tienda.SUELTO)], ['SUELTO_CENTIMOS', tienda.SUELTO], ['SUELTOS', tienda.SUELTOS], ['PLAZO', tienda.PLAZO], ...Object.keys(tienda.PAQUETES).map(Number).flatMap((n) => [
+const PRECIOS = Object.fromEntries([['SUELTO', enGrande(tienda.SUELTO)], ['SUELTO_LISO', euros(tienda.SUELTO)], ['SUELTO_CENTIMOS', tienda.SUELTO], ['SUELTOS', tienda.SUELTOS], ['PLAZO', tienda.PLAZO], ['IVA', tienda.IVA], ...Object.keys(tienda.PAQUETES).map(Number).flatMap((n) => [
   [`PRECIO_${n}`, enGrande(tienda.precio(n))], [`LISO_${n}`, euros(tienda.precio(n))], [`AHORRO_${n}`, euros(tienda.ahorro(n))],
   [`EJEMPLO_${n}`, (tienda.EJEMPLOS[n] || []).map((k) => `<img src="${foto(k)}" alt="" width="360" height="360" loading="lazy" decoding="async">`).join('')],
 ])]);
@@ -262,7 +262,9 @@ const ENTRE = (grupo) => {
   const [menos, mas] = [Math.min, Math.max].map((f) => f(...CATALOGO[grupo].map(([, n]) => n)));
   return `De ${menos} a ${tienda.cuantos(mas)} (de ${euros(tienda.minimo(menos))} a ${euros(tienda.minimo(mas))})`;
 };
+const PAIS = new Intl.DisplayNames('es', { type: 'region' });
 Object.assign(PRECIOS, {
+  PAISES: tienda.PAISES.map((p) => [PAIS.of(p), p]).sort(([a], [b]) => a.localeCompare(b, 'es')).map(([nombre, p]) => `<option value="${p}"${p === 'ES' ? ' selected' : ''}>${nombre}</option>`).join(''),
   EUROS_DRAGON: euros(tienda.minimo(ASPECTOS.find((a) => a.clave === 'dragon_espada').cupones)),
   DE_INSTRUMENTOS: ENTRE('Instrumentos'), DE_JUGUETES: ENTRE('Juguetes'),
   LISTA: Object.entries({ Parcelas: Object.entries(tienda.PARCELAS).map(([t, n]) => [t.replace(/^./, (c) => c.toUpperCase()), n]), ...CATALOGO }).map(([grupo, l]) => `<section><h3>${grupo}</h3><dl>${[...new Set(l.map(([, n]) => n))].map((n) => `<div><dt>${tienda.cuantos(n)}<span>${euros(tienda.minimo(n))}</span></dt><dd>${l.filter(([, x]) => x === n).map(([nombre]) => escapar(nombre)).join(', ')}</dd></div>`).join('')}</dl></section>`).join('\n'),
@@ -274,13 +276,12 @@ const GRANDES = (n, quedan) => {
   return `${parcela ? `<img class="parcela" src="/img/parcela-${parcela}.webp" alt="" width="640" height="560" loading="lazy" decoding="async">` : `<span class="minis">${tienda.EJEMPLOS[24].map((k) => `<img src="${foto(k)}" alt="" width="360" height="360" loading="lazy" decoding="async">`).join('')}</span>`}<span>${dice}</span>`;
 };
 const DATOS = cupones && { ...Object.fromEntries(Object.entries(cupones.titular).map(([k, v]) => [k, v ? escapar(v) : '<i>(pendiente de indicar)</i>'])), CORREO: CORREO(cupones.titular.TITULAR_CORREO) };
-const condiciones = cupones && comprimir(TIPOS['.html'], rellenar(plantillaCondiciones, { borrador: !cupones.real, gestionado: cupones.gestionado, 'sin-gestionar': !cupones.gestionado }, { ...DATOS, ...PRECIOS, WEB: escapar(new URL(WEB).host), DISCORD: escapar(DISCORD) }));
+const condiciones = cupones && comprimir(TIPOS['.html'], rellenar(plantillaCondiciones, { borrador: !cupones.real }, { ...DATOS, ...PRECIOS, WEB: escapar(new URL(WEB).host), DISCORD: escapar(DISCORD) }));
 
 /** @param que «compra», «entrada», «gracias», «espera», «desistir» o «desistido»; @param aviso lo que ha fallado, si ha fallado algo */
 function paginaCupones(req, res, que, { jugador, enlace = '', historial = [], compra, llegan = 0, aviso = '', codigo = 200 } = {}) {
   const partes = {
     [que]: true, escaparate: que === 'compra' || que === 'entrada', aviso: Boolean(aviso), prueba: !cupones.real, saldo: jugador?.tiene > 0, debe: jugador?.tiene < 0, historial: historial.length > 0,
-    gestionado: cupones.gestionado, 'sin-gestionar': !cupones.gestionado,
   };
   const compras = historial.map((c) => `<li><b>${tienda.cuantos(c.cupones)}</b><span>${FECHA.format(c.cuando)}</span><span>${euros(c.importe)}${c.devuelto >= c.importe ? ', devueltos' : c.devuelto ? `, devueltos ${euros(c.devuelto)}` : ''}</span>${c.desistir ? `<form method="post" action="/cupones/desistir"><input type="hidden" name="j" value="${escapar(enlace)}"><input type="hidden" name="pago" value="${escapar(c.pago)}"><button>Desistir del contrato aquí</button></form>` : ''}</li>`);
   const html = rellenar(plantillaCupones, partes, {
@@ -339,8 +340,10 @@ async function atenderCupones(req, res, url) {
     if (!datos.get('cupones')) return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Elige cuántos cupones quieres.', codigo: 400 });
     const cuantos = Number(datos.get(datos.get('cupones') === 'sueltos' ? 'sueltos' : 'cupones'));
     if (!tienda.precio(cuantos)) return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: `Sueltos se venden de 1 a ${tienda.SUELTOS} cupones. Para más, elige un paquete.`, codigo: 400 });
+    const pais = datos.get('pais');
+    if (!tienda.PAISES.includes(pais)) return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Por ahora, los cupones solo se venden a residentes en la Unión Europea.', codigo: 400 });
     try {
-      const destino = await cupones.pagar(jugador, enlace, cuantos);
+      const destino = await cupones.pagar(jugador, enlace, cuantos, pais);
       if (destino) return enviar(req, res, 303, { Location: destino, ...PAGO }, '');
       return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Has abierto muchas compras seguidas. Espera diez minutos y vuelve a intentarlo.', codigo: 429 });
     } catch (e) {

@@ -65,7 +65,6 @@ Explica solo lo que ya está en el juego. Si cambian los precios, los comandos o
 | `STRIPE_AVISO` | Web | Secreto de los avisos (`whsec_…`), de la página de Stripe en la que se da de alta la dirección de abajo |
 | `CUPONES_SECRETO` | Web y juego, el mismo | Al menos 32 letras al azar, por ejemplo las de `openssl rand -hex 32` |
 | `CUPONES_REAL` | Web | Con `si` se admite una clave que cobra de verdad. Sin ella, la web la rechaza |
-| `STRIPE_GESTIONADO` | Web | Vende siempre el titular. Sin esta variable, Stripe (Managed Payments, con el nombre de Link) cobra por su cuenta y se ocupa del IVA, los justificantes y las reclamaciones. Con `no`, pasan a ser cosa del titular |
 | `TITULAR_NOMBRE`, `TITULAR_NIF`, `TITULAR_DOMICILIO`, `TITULAR_CORREO` | Web | Quién vende. Salen en el aviso legal y en las condiciones. Sin los cuatro no se abre la venta real |
 | `CUPONES_WEB` | Juego | La dirección de esta web, si no es `https://minecraft.calvos.gg` |
 
@@ -75,10 +74,26 @@ En Stripe, los avisos van a `https://DIRECCIÓN/cupones/aviso`, con estos suceso
 - **Tarjeta:** se escribe en la página de Stripe. Por esta web no pasa.
 - **Entrega:** el juego pregunta en `/cupones/juego`, con su firma, y apunta cada compra una sola vez por su identificador. Cada diez minutos hace un repaso con los avisos que guarda Stripe, así que no se pierde nada aunque la web o el juego se reinicien.
 - **Devolución:** se hace en Stripe, o la pide el comprador en la propia página (abajo), y el juego retira los cupones. Si ya se han gastado, retira lo último comprado con ellos.
-- **Desistimiento:** durante catorce días, cada compra de «Tus compras» lleva «Desistir del contrato aquí». Devuelve solo la parte de los cupones sin usar, contando como gastados los más antiguos. Con `STRIPE_GESTIONADO=no`, activa en Stripe los correos de las devoluciones: la ley pide un justificante.
+- **Desistimiento:** durante catorce días, cada compra de «Tus compras» lleva «Desistir del contrato aquí». Devuelve solo la parte de los cupones sin usar, contando como gastados los más antiguos, con una factura rectificativa (nota de crédito de Stripe). Si Stripe la rechaza, el dinero se devuelve igual y el registro avisa de que hay que hacerla a mano.
+- **IVA y facturas:** el titular vende y responde del IVA. La web da de alta en Stripe un tipo del 21 %, incluido en el precio (`IVA`), y pide a Stripe una factura simplificada por compra, con número correlativo y los datos del titular al pie. Las devoluciones hechas a mano se crean desde la factura, con «Emitir nota de crédito», no desde el pago: así llevan su rectificativa.
+- **Dónde se vende:** solo en la Unión Europea (`PAISES`). El comprador elige su país antes de pagar, y queda en `pais`, en los datos de cada pago; Stripe guarda además el del medio de pago. Cuando lo vendido a otros países de la Unión pase de 10 000 € al año, sin IVA, hay que cobrar el IVA de cada país (ventanilla única) y el 21 % fijo deja de valer.
 - **Condiciones:** `/cupones/condiciones`, en `publico/condiciones.html`. Con una clave de prueba se presentan como borrador. Si cambian los precios, los plazos o lo que se vende, hay que revisarlas y cambiar su fecha.
-- **Antes de abrir la venta:** las condiciones de Managed Payments no admiten «virtual currency, and similar digital assets» (apartado 3, letra f). Hay que confirmar con Stripe que los cupones se aceptan o cobrar de otra manera.
+- **Por qué Stripe normal:** su [lista de actividades restringidas](https://stripe.com/legal/restricted-businesses) admite la moneda y los objetos de un juego cuando los vende quien lleva ese mundo («unless the business is the operator of the virtual world»). Managed Payments, donde Stripe se ocupa del IVA, no los admite: no hay que activarlo.
 - **Modo de prueba:** con una clave de prueba, solo los administradores del juego pueden abrir la compra.
+
+### Abrir la cuenta de Stripe
+
+1. Cuenta de España, como autónomo. En la descripción: «Servidor de juego propio. Vendemos cupones, la moneda de nuestro juego, para adornos y parcelas dentro de él. No se cambian por dinero ni se transfieren». Es lo que permite aplicar la excepción anterior.
+2. En los datos públicos, el nombre comercial, el correo y la dirección de la web. En «Facturas», el NIF y un prefijo; la numeración, correlativa para toda la cuenta.
+3. En «Correos a clientes», activar los pagos completados y los reembolsos: con ellos llegan el justificante y la factura. En modo de prueba no se envían.
+4. En «Métodos de pago», tarjeta, Apple Pay y Google Pay. Bizum se pide aparte: Stripe exige que el NIF se vea en la web.
+5. En «Webhooks», la dirección y los sucesos de arriba. Su secreto va en `STRIPE_AVISO`.
+6. En «Claves de API», una clave restringida (`rk_…`) con escritura en Checkout Sessions, Refunds, Credit notes y Tax rates, y lectura en PaymentIntents, Charges, Invoices y Events. Va en `STRIPE_CLAVE`.
+7. Con la clave de prueba, comprar y desistir una vez, y mirar en Stripe la factura y su nota de crédito. Después, repetirlo con la de verdad.
+
+Para el gestor: si la factura simplificada de Stripe le vale, y cómo se adapta a Verifactu (previsto para los autónomos el 1 de julio de 2027); qué hacer con los compradores de Canarias, Ceuta y Melilla, donde no se aplica el IVA; y la serie de las rectificativas.
+
+### Precios y pruebas
 
 Los precios están en `PAQUETES` y `SUELTO`, en `cupones.js`; los paquetes de la página, en `publico/cupones.html`, y sus ejemplos, en `EJEMPLOS`. La lista completa sale de `catalogo.js`, que se escribe con `node web/pruebas/catalogo.js` a partir del juego: las pruebas avisan si se queda atrás. Los precios están también en `PAQUETES`, en `juego/Cupones.java`, y lo que cuestan las parcelas, en `PARCELAS` (web) y `Cupones.cuesta` (juego). El enlace del juego dice cuántas parcelas le quedan libres a quien compra (`m` y `g`): si no puede conseguir una, los paquetes grandes enseñan otro ejemplo. Para probar la compra entera sin cuenta de Stripe:
 

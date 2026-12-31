@@ -117,6 +117,7 @@
     <div class="consiente">
       <!--si:prueba--><p class="prueba"><b>Modo de prueba.</b> No se cobra nada. Paga con la tarjeta <span class="junto">4242 4242 4242 4242</span>, una fecha futura y tres cifras cualesquiera.</p><!--fin:prueba-->
       <!--si:aviso--><p class="fallo" role="alert">{{AVISO}}</p><!--fin:aviso-->
+      <label class="pais"><span>País de residencia</span><select name="pais" autocomplete="country" required>{{PAISES}}</select><small>De momento, solo vendemos en la Unión Europea.</small></label>
       <label class="acepto"><input type="checkbox" name="acepto" value="si" required><span>Solicito el suministro inmediato de los cupones y reconozco que perderé el derecho de desistimiento respecto de los que utilice.</span></label>
       <label class="acepto"><input type="checkbox" name="mayor" value="si" required><span>Soy mayor de edad o tengo la autorización de mi madre, mi padre o mi tutor para hacer esta compra.</span></label>
     </div>
@@ -126,7 +127,7 @@
     </div>
   </div>
   <ul class="pasos">
-    <li><b>Pago seguro</b> en la página de Stripe<!--si:gestionado-->: tarjeta, Apple Pay o Google Pay<!--fin:gestionado--></li>
+    <li><b>Pago seguro</b> con Stripe: tarjeta, Apple Pay o Google Pay</li>
     <li><b>Llegan en segundos</b> al juego, a tu jugador</li>
     <li><b>Elige en la tienda</b> pulsando «Cupones»</li>
   </ul>
@@ -276,8 +277,8 @@
 
 <section class="aviso-legal ancho">
   <h2>Aviso legal</h2>
-  <p>La adquisición de cupones se rige por las <a href="/cupones/condiciones">condiciones generales de contratación</a>. Titular del servicio (en adelante, «el Titular»): {{TITULAR_NOMBRE}}, NIF {{TITULAR_NIF}}, con domicilio en {{TITULAR_DOMICILIO}}. Contacto: {{TITULAR_CORREO}}. El Titular es el vendedor.<!--si:gestionado--> El cobro, el justificante de pago y la liquidación de los impuestos indirectos se realizan, por cuenta del Titular, a través de Link, servicio del grupo Stripe.<!--fin:gestionado--></p>
-  <p>Los precios se expresan en euros e incluyen el Impuesto sobre el Valor Añadido. Los cupones son contenido digital de uso personal e intransferible en CalvosCraft; no constituyen dinero electrónico ni son reembolsables, salvo en los supuestos previstos por la ley y en las condiciones. El consumidor dispone de {{PLAZO}} días naturales para desistir del contrato respecto de los cupones no utilizados. Respecto de los utilizados, el derecho se extingue conforme al artículo 103.m) del Real Decreto Legislativo 1/2007, de 16 de noviembre. La contratación por menores de edad requiere la autorización de quien ejerza su patria potestad o tutela.</p>
+  <p>La adquisición de cupones se rige por las <a href="/cupones/condiciones">condiciones generales de contratación</a>. Titular del servicio (en adelante, «el Titular»): {{TITULAR_NOMBRE}}, NIF {{TITULAR_NIF}}, con domicilio en {{TITULAR_DOMICILIO}}. Contacto: {{TITULAR_CORREO}}. El Titular es el vendedor y emite la factura simplificada de cada compra. El cobro se realiza a través de Stripe, proveedor de servicios de pago.</p>
+  <p>Los precios se expresan en euros e incluyen el Impuesto sobre el Valor Añadido ({{IVA}} %). La venta se dirige a residentes en la Unión Europea. Los cupones son contenido digital de uso personal e intransferible en CalvosCraft; no constituyen dinero electrónico ni son reembolsables, salvo en los supuestos previstos por la ley y en las condiciones. El consumidor dispone de {{PLAZO}} días naturales para desistir del contrato respecto de los cupones no utilizados. Respecto de los utilizados, el derecho se extingue conforme al artículo 103.m) del Real Decreto Legislativo 1/2007, de 16 de noviembre. La contratación por menores de edad requiere la autorización de quien ejerza su patria potestad o tutela.</p>
 </section>
 <!--fin:escaparate-->
 </main>

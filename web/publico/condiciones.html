@@ -44,8 +44,7 @@
 <section id="titular">
 <h2>1. Identificación del titular</h2>
 <p>En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de servicios de la sociedad de la información y de comercio electrónico, se informa de que el titular de {{WEB}} y del servidor de juego CalvosCraft (en adelante, «el Titular») es {{TITULAR_NOMBRE}}, con NIF {{TITULAR_NIF}} y domicilio en {{TITULAR_DOMICILIO}}. Correo electrónico de contacto: {{TITULAR_CORREO}}.</p>
-<!--si:gestionado--><p>El Titular actúa como vendedor: suministra los cupones y responde del funcionamiento del servicio de juego. El cobro se realiza, por cuenta del Titular, a través de Link, servicio del grupo Stripe, que emite el justificante de pago, liquida los impuestos indirectos que correspondan y atiende las incidencias relativas al pago. Las condiciones de Link se muestran en la página de pago antes de completar la compra.</p><!--fin:gestionado-->
-<!--si:sin-gestionar--><p>El Titular actúa como vendedor. El cobro se realiza a través de Stripe, en calidad de proveedor de servicios de pago.</p><!--fin:sin-gestionar-->
+<p>El Titular actúa como vendedor. El cobro se realiza a través de Stripe, en calidad de proveedor de servicios de pago.</p>
 </section>
 
 <section id="objeto">
@@ -56,6 +55,7 @@
 <section id="capacidad">
 <h2>3. Capacidad para contratar</h2>
 <p>El comprador declara tener capacidad legal para contratar. Los menores de edad solo pueden adquirir cupones con la autorización de quien ejerza su patria potestad o tutela, que deberá realizar o supervisar el pago. Antes de pagar, el comprador declara ser mayor de edad o disponer de dicha autorización.</p>
+<p>La venta se dirige a residentes en los Estados miembros de la Unión Europea.</p>
 <p>Los titulares de la patria potestad o tutela pueden solicitar la anulación de las compras efectuadas sin su autorización, dirigiéndose al Titular por los medios indicados en la condición 1.</p>
 </section>
 
@@ -74,7 +74,7 @@
 
 <section id="precio">
 <h2>5. Precio e impuestos</h2>
-<p>Los precios se expresan en euros e incluyen el Impuesto sobre el Valor Añadido o el impuesto indirecto equivalente. El precio unitario es de {{SUELTO_LISO}} por cupón, en compras de uno a {{SUELTOS}} cupones. Se ofrecen, además, paquetes de 5 cupones por {{LISO_5}}, de 11 cupones por {{LISO_11}}, de 24 cupones por {{LISO_24}}, de 80 cupones por {{LISO_80}} y de 130 cupones por {{LISO_130}} (paquete Pro). El ahorro indicado en cada paquete se calcula sobre el precio unitario vigente.</p>
+<p>Los precios se expresan en euros e incluyen el Impuesto sobre el Valor Añadido, al tipo del {{IVA}} %. El precio unitario es de {{SUELTO_LISO}} por cupón, en compras de uno a {{SUELTOS}} cupones. Se ofrecen, además, paquetes de 5 cupones por {{LISO_5}}, de 11 cupones por {{LISO_11}}, de 24 cupones por {{LISO_24}}, de 80 cupones por {{LISO_80}} y de 130 cupones por {{LISO_130}} (paquete Pro). El ahorro indicado en cada paquete se calcula sobre el precio unitario vigente.</p>
 <p>No existen gastos adicionales ni suscripciones. Cada compra se abona mediante un único pago. El Titular puede modificar los precios, sin efecto sobre las compras ya realizadas ni sobre los cupones adquiridos.</p>
 </section>
 
@@ -83,9 +83,9 @@
 <p>La contratación se desarrolla en los siguientes pasos:</p>
 <ol>
   <li>El jugador accede a la página de compra desde el juego, mediante un enlace o un código personal de validez limitada.</li>
-  <li>Selecciona la cantidad de cupones, solicita su suministro inmediato, declara ser mayor de edad o disponer de autorización y pulsa «Pagar».</li>
+  <li>Selecciona la cantidad de cupones, indica su país de residencia, solicita su suministro inmediato, declara ser mayor de edad o disponer de autorización y pulsa «Pagar».</li>
   <li>Introduce sus datos en la página de pago de Stripe, donde puede revisar y corregir el pedido antes de confirmarlo. El Titular no accede a los datos de la tarjeta ni los almacena.</li>
-  <li>Recibe en su correo electrónico el justificante de la compra.</li>
+  <li>Recibe en su correo electrónico el justificante del pago y la factura simplificada.</li>
 </ol>
 <p>El contrato se archiva electrónicamente. El comprador puede consultar sus compras en la propia página y, dentro del juego, mediante la orden <code>/cupones compras</code>.</p>
 </section>
@@ -136,7 +136,7 @@
 
 <section id="datos">
 <h2>13. Protección de datos</h2>
-<p>Responsable del tratamiento: el Titular. Finalidad: gestionar la compra, el suministro de los cupones y las devoluciones. Base jurídica: la ejecución del contrato y el cumplimiento de obligaciones legales. Datos tratados: nombre e identificador del jugador, compras realizadas y referencias de pago. Los datos se conservan durante la vigencia de la relación y los plazos de prescripción legal.</p>
+<p>Responsable del tratamiento: el Titular. Finalidad: gestionar la compra, el suministro de los cupones y las devoluciones. Base jurídica: la ejecución del contrato y el cumplimiento de obligaciones legales. Datos tratados: nombre e identificador del jugador, país de residencia, correo electrónico, compras realizadas y referencias de pago. Los datos se conservan durante la vigencia de la relación y los plazos de prescripción legal.</p>
 <p>Stripe trata los datos de pago conforme a su propia <a href="https://stripe.com/es/privacy">política de privacidad</a>. El interesado puede ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad mediante solicitud dirigida al Titular, así como presentar una reclamación ante la <a href="https://www.aepd.es">Agencia Española de Protección de Datos</a>.</p>
 </section>
 
