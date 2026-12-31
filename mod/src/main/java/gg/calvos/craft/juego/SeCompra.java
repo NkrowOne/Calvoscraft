@@ -229,6 +229,10 @@ public final class SeCompra {
 		if (!puede(j) || item == Items.AIR || !permitido(j, item)) {
 			return;
 		}
+		if (!Economia.veterano(j)) {
+			abrir(j);
+			return;
+		}
 		int tope = tope(item);
 		mostrar(j, CUANTO, cuerpo(error == null ? null : "&c" + error, Ventanas.ficha(new ItemStack(item), "&fPagas al hacer el pedido. Si nadie lo trae en " + DIAS + " días o lo retiras, recuperas tus monedas.\n&7Tienes " + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas.")),
 			List.of(Ventanas.campo("cuantos", "Cantidad, hasta " + tope, 4), Ventanas.campo("precio", "Monedas por el lote completo", 6)),
