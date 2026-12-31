@@ -34,7 +34,7 @@ public final class Comandos {
 	static final int ENVIAR_AL_DIA = 500;
 	/** Lo que se puede recibir de otros en un día: así no compensa juntar en una cuenta las monedas de muchas. */
 	static final int RECIBIR_AL_DIA = 1000;
-	static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(), b);
+	static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(b.getRemaining()), b);
 
 	@FunctionalInterface
 	interface Accion {
@@ -448,7 +448,7 @@ public final class Comandos {
 	}
 
 	static void enviar(ServerPlayer j, CommandContext<CommandSourceStack> c) {
-		UUID id = pedido(j, c);
+		UUID escrito = pedido(j, c), id = escrito == null ? null : Cuentas.titular(escrito);
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
 		if (id == null) {
 			return;
@@ -509,9 +509,8 @@ public final class Comandos {
 	}
 
 	private static int regalar(CommandContext<CommandSourceStack> c) {
-		UUID id = Parcelas.buscar(StringArgumentType.getString(c, "jugador"));
+		UUID id = Administracion.conMonedas(c.getSource(), StringArgumentType.getString(c, "jugador"));
 		if (id == null) {
-			c.getSource().sendFailure(Texto.de("&cNo se encuentra a ese jugador."));
 			return 0;
 		}
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
@@ -549,7 +548,7 @@ public final class Comandos {
 		if (id == null) {
 			boolean parcela = nombre.matches("\\d+");
 			j.sendSystemMessage(parcela ? Texto.aviso("&cNo existe la parcela " + nombre + ". ").append(Texto.boton("&e[Ver mis parcelas]", "/parcela lista", "&7Abre la lista de tus parcelas"))
-				: Texto.aviso("&cNadie con el nombre &e" + nombre + "&c ha entrado en el servidor. Revisa cómo se escribe."));
+				: Texto.aviso("&c" + Parcelas.ausente(nombre)));
 		}
 		return id;
 	}
