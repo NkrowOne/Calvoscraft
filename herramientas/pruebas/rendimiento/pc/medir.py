@@ -49,6 +49,13 @@ def escena():
     return ["execute in minecraft:overworld run " + q if q[:2] in ("fo", "fi", "su") else q for q in o]
 
 
+def sin_avisos(opciones):
+    """Con el ratón bloqueado nadie puede aceptar los avisos del primer arranque: se dan por vistos."""
+    fijas = {"skipMultiplayerWarning": "true", "joinedFirstServer": "true", "onboardAccessibility": "false", "tutorialStep": "none", "fullscreen": "false", "enableVsync": "false", "maxFps": "260", "pauseOnLostFocus": "false"}
+    lineas = [l for l in opciones.read_text(encoding="utf8").splitlines() if l.split(":")[0] not in fijas] if opciones.exists() else []
+    opciones.write_text("\n".join(lineas + [f"{k}:{v}" for k, v in fijas.items()]) + "\n", encoding="utf8")
+
+
 def main():
     a = json.loads(Path(sys.argv[1]).read_text(encoding="utf8"))
     srv, juego, res = Path(a["servidor"]), Path(a["juego"]), Path(a["resultados"])
@@ -59,6 +66,7 @@ def main():
             for viejo in carpeta.glob("calvoscraft-*.jar"):
                 viejo.unlink()
             shutil.copy(jar, carpeta / "calvoscraft-1.0.0.jar")
+        sin_avisos(juego / "options.txt")
         shutil.copy(AQUI / "vistas.txt", juego / "medidor.txt")
         destino = res / Path(version).stem
         destino.mkdir(parents=True, exist_ok=True)
