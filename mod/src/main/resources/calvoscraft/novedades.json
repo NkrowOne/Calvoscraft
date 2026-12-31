@@ -24,6 +24,16 @@
      ]
     },
     {
+     "icono": "anvil",
+     "titulo": "El taller de Roque",
+     "cambios": [
+      "El antiguo mercado del centro es ahora un taller con forja, atendido por Roque Yunque. Escribe &e/taller&f y sigue la flecha.",
+      "Repara un objeto o tu equipo completo de una vez.",
+      "Sube los encantamientos nivel a nivel, graba un nombre en color o desguaza lo viejo para recuperar materiales.",
+      "La vitrina con tres piezas encantadas cada día también está allí."
+     ]
+    },
+    {
      "icono": "gold_nugget",
      "titulo": "Menús más claros",
      "cambios": [

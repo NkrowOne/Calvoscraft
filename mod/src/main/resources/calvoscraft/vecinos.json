@@ -632,9 +632,43 @@
    "fin": ["Ya te he contado mi vida. Si la oyes mañana en antena, haz como que te sorprende."]
   },
   {
+   "id": "roque", "nombre": "Roque Yunque", "oficio": "herrero", "puesto": "taller", "ruta": -1, "sentido": 1, "mano": "mace",
+   "ropa": ["#C8BEA8", "#3C4456", "#6E4628"], "alto": 2.6,
+   "hola": "Soy Roque y este es mi taller. Arreglo lo que has roto, mejoro lo que no y grabo nombres. Haz clic en mí y enséñame qué traes.",
+   "frases": [
+    "Yo no juzgo a nadie por cómo trata su espada. Pero la tuya me ha contado cosas.",
+    "Me trajeron un pico partido por la mitad. «Se ha caído», me dijo el tío. ¿De dónde, de la luna?",
+    "Treinta años dando golpes y no he pegado a nadie. Me lo guardo para el día que se jubile mi cuñado.",
+    "Hay dos clases de clientes: los que cuidan el filo y los que me pagan las vacaciones.",
+    "Grabo nombres en las espadas. Un chaval me pidió «Matadioses». Volvió a los diez minutos: lo había matado una gallina.",
+    "El hierro se trabaja en caliente, igual que las disculpas. En frío no hay quien las doble.",
+    "Me preguntan si se puede arreglar cualquier cosa. Una espada, sí. Tu puntería, no, joder.",
+    "Pura me tejió unos guantes para el frío. Los metí en la forja y duraron lo que dura una promesa de Toño.",
+    "Mi martillo se llama Concha. No, no te voy a contar por qué, y ella tampoco.",
+    "Don Anselmo quiso que le arreglara el bastón. Ahora puede tumbar a un zombi, y me da miedo haberle dado ideas.",
+    "Un encantamiento es como el picante: al principio pides poquito y acabas llorando y pidiendo más.",
+    "Casilda te vende el escudo y yo te lo arreglo. Tú pones la cara. Es un negocio redondo, sobre todo para nosotros."
+   ],
+   "manana": ["Buenos días. Hasta que la forja no coge temperatura, yo tampoco soy persona."],
+   "tienda": ["¿Qué te arreglo?", "A ver qué has roto hoy.", "Ponlo en el yunque.", "Esto tiene arreglo.", "He visto cosas peores.", "Le damos otra vida.", "Aquí huele a trabajo.", "Concha está lista.", "¿Le grabamos un nombre?", "Tráelo antes de que se parta."],
+   "noche": ["De noche la forja da una luz preciosa. Es lo más romántico que ha pasado por aquí en años."],
+   "lluvia": ["Llueve. Hoy vendrán todos con el equipo oxidado a decirme que lo guardan en un sitio seco."],
+   "finde": ["El sábado salís todos a haceros los héroes. El lunes tengo cola hasta la calle."],
+   "parcela": ["Pon un yunque en tu parcela si quieres. Cuando le caiga a alguien en el pie, me lo traes. El yunque, digo."],
+   "sinparcela": ["¿Sin parcela? Escribe /parcela, que la primera es gratis. Alguna pared tendrá que sujetar la espada que te arregle."],
+   "racha": ["{racha} días seguidos por aquí. O me has cogido cariño o rompes las cosas con una facilidad acojonante."],
+   "derrota": ["Te han zurrado bien. A ti que te cure Ivy; la armadura déjamela a mí, que ha sufrido más."],
+   "historia": [
+    "Mi padre era relojero y quería que yo también lo fuera. El primer reloj lo arreglé con un martillo. Hablamos y lo dejamos ahí.",
+    "Este yunque era de un barco que se hundió. Lo saqué yo solo del fondo. Luego me dijeron que se había hundido por el yunque.",
+    "Una vez grabé «Te quiero, Marisa» en doce espadas para el mismo cliente. Ocho las cobré; las otras cuatro me las devolvió Marisa."
+   ],
+   "fin": ["Ya te lo he contado casi todo. Lo de Concha sigue siendo un secreto profesional."]
+  },
+  {
    "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
    "ropa": ["#8C3236", "#3A3230", "#5C3A28"], "alto": 2.5,
-   "hola": "Soy Casilda. Forjo espadas, reparo las viejas y tengo el estofado al fuego, pero ese es mío. Haz clic en mí para ver qué tengo.",
+   "hola": "Soy Casilda. Vendo espadas, escudos y pociones, y tengo el estofado al fuego, pero ese es mío. Haz clic en mí para ver qué tengo.",
    "frases": [
     "Una espada mía te dura años. Lo que dures tú con ella ya es cosa tuya.",
     "Me preguntan si esta espada corta bien. Pregúntaselo al dedo que me falta, no te jode.",
@@ -651,7 +685,7 @@
     "Candela dice que mi delantal da asco. El suyo está impecable, claro: ella no trabaja con fuego, solo con cotilleos."
    ],
    "manana": ["Buenos días. La fragua ya está caliente y yo todavía no. Háblame bajito."],
-   "tienda": ["¿Qué te preparo?", "Recién salido de la fragua.", "Afila bien la vista.", "Mira bien antes de elegir.", "Hierro del bueno.", "Reparo lo que traigas.", "Afilado esta misma mañana.", "¿Vas a salir de la ciudad?", "No salgas sin escudo.", "Pruébate el casco sin miedo."],
+   "tienda": ["¿Qué te preparo?", "Recién salido de la fragua.", "Afila bien la vista.", "Mira bien antes de elegir.", "Hierro del bueno.", "Para arreglos, ve a Roque.", "Afilado esta misma mañana.", "¿Vas a salir de la ciudad?", "No salgas sin escudo.", "Pruébate el casco sin miedo."],
    "noche": ["De noche vendo el doble. A la gente le entra la prisa en cuanto oye el primer gruñido."],
    "lluvia": ["Llueve y se me oxida el género. Como estornudes encima de esa coraza, te la llevas puesta."],
    "finde": ["Los fines de semana hay más peleas y más hambre. Para mí, dos alegrías por el precio de una."],

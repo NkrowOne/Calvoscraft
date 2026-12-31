@@ -206,7 +206,7 @@ camino = (paseo | muelle | av_ns | calzada | acera | rejilla) & (RAD < MURO + 14
 CENTRO = {
     (1, -1): [(46, 12, 15, 12, 4, "curva", {"acento": "green"}, "CAFÉ BRILLO"), (46, 27, 15, 12, 5, "cubos", {"acento": "orange"}, "ARMERÍA"),
               (47, 42, 14, 12, 3, "piedra", {"toldo": "red"}, "CINE CALVO"), (71, 12, 14, 12, 8, "ola", {"acento": "light_blue", "azotea": "piscina"}, "HOTEL IVY"),
-              (71, 45, 14, 12, 4, "ladrillo", {"azotea": "terraza", "toldo": "green"}, "MERCADO")],
+              (71, 45, 14, 12, 4, "ladrillo", {"azotea": "terraza"}, "TALLER")],
     (1, 1): [(46, 12, 15, 12, 4, "crema", {"toldo": "red", "balcones": True}, "PIZZA CALVA"), (46, 27, 15, 12, 6, "escalones", {"acento": "cyan", "verde": 0.7}, "RADIO CALVOS"),
              (44, 42, 16, 12, 4, "cubos", {"acento": "yellow"}, "EL BAZAR"), (71, 12, 14, 12, 8, "oficina", {"unidad": 4, "retranqueos": (6,), "azotea": "terraza"}, "BANCO DE PELO"),
              (71, 27, 14, 12, 6, "curva", {"acento": "orange", "madera": "stripped_spruce_wood[axis=y]"}, "BAR IVY"), (71, 42, 14, 13, 5, "escalones", {"acento": "light_blue"}, "LIBRERÍA")],
@@ -879,7 +879,7 @@ for _, x0, z0, lado, g in RECINTOS:
                 L.pon(x, y, z, "smooth_stone" if (n - y) % 5 else "sea_lantern" if t % 8 == 4 else "light_blue_concrete")
 
 # --- Edificios --------------------------------------------------------------------------------------------
-ACENTOS = {"CINE CALVO": "red", "MERCADO": "green", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple", "ARMERÍA": "red"}
+ACENTOS = {"CINE CALVO": "red", "TALLER": "orange", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple", "ARMERÍA": "red"}
 
 
 def puertas(M, ancho, texto, atras, acento, rotulo=True):

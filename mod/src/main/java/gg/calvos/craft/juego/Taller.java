@@ -39,43 +39,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** El taller de Casilda: reparar, recuperar lo de {@link Armas} y {@link Feria}, canjear vales y la vitrina del día. Son ventanas; sus órdenes solo funcionan en la ciudad. */
+/** La orden /taller, que lleva hasta Roque ({@link MenuTaller}), y las ventanas de lo que se gana: recuperar lo de {@link Armas} y {@link Feria}, los aspectos y el canje de vales. Sus órdenes solo funcionan en la ciudad. */
 public final class Taller {
 	static final String TITULO = "Taller", ARMAS = "Mis armas", FERIA = "Instrumentos y complementos", VITRINA = "Vitrina del día";
-	/** Lo que cuesta dejar como nuevo algo a punto de romperse; si está menos gastado, la parte que toque. */
-	private static final Map<String, Integer> ARREGLO = Map.of("wooden", 20, "stone", 20, "leather", 20, "golden", 30, "copper", 30, "chainmail", 40, "iron", 40, "diamond", 150, "netherite", 300);
-	private static final Map<Item, Integer> ARREGLO_ESPECIAL = Map.of(Items.ELYTRA, 300, Items.MACE, 250, Items.TRIDENT, 200, Items.BOW, 80, Items.CROSSBOW, 80, Items.SHIELD, 40);
-	private static final int ARREGLO_COMUN = 40, MINIMO = 5;
 	/** Cuándo puede recuperar otra vez cada objeto de feria quien ya lo ha hecho, y cada cuánto. */
 	private static final Map<String, Integer> RECUPERADOS = new HashMap<>();
 	private static final int ENTRE_RECUPERAR = 60 * 60 * 20;
-
-	/** Lo que puede salir en la vitrina. */
-	private record Pieza(String nombre, Item item, int precio, Map<ResourceKey<Enchantment>, Integer> encantos) {
-	}
-
-	private static final int EXPUESTAS = 3;
-	private static final List<Pieza> PIEZAS = List.of(
-		new Pieza("Espada de diamante templada", Items.DIAMOND_SWORD, 700, Map.of(Enchantments.SHARPNESS, 3, Enchantments.UNBREAKING, 2)),
-		new Pieza("Espada de diamante del cazador", Items.DIAMOND_SWORD, 850, Map.of(Enchantments.LOOTING, 2, Enchantments.SHARPNESS, 2)),
-		new Pieza("Hacha de diamante de leñador", Items.DIAMOND_AXE, 800, Map.of(Enchantments.EFFICIENCY, 3, Enchantments.UNBREAKING, 2)),
-		new Pieza("Pico de diamante del minero", Items.DIAMOND_PICKAXE, 900, Map.of(Enchantments.EFFICIENCY, 3, Enchantments.FORTUNE, 2)),
-		new Pieza("Pico de diamante del cantero", Items.DIAMOND_PICKAXE, 850, Map.of(Enchantments.EFFICIENCY, 3, Enchantments.SILK_TOUCH, 1)),
-		new Pieza("Pala de diamante del jardinero", Items.DIAMOND_SHOVEL, 450, Map.of(Enchantments.EFFICIENCY, 3, Enchantments.SILK_TOUCH, 1)),
-		new Pieza("Arco del vigía", Items.BOW, 500, Map.of(Enchantments.POWER, 3, Enchantments.UNBREAKING, 2)),
-		new Pieza("Ballesta de asalto", Items.CROSSBOW, 500, Map.of(Enchantments.QUICK_CHARGE, 2, Enchantments.PIERCING, 2)),
-		new Pieza("Caña del pescador paciente", Items.FISHING_ROD, 400, Map.of(Enchantments.LUCK_OF_THE_SEA, 2, Enchantments.LURE, 2)),
-		new Pieza("Casco de diamante del buzo", Items.DIAMOND_HELMET, 900, Map.of(Enchantments.RESPIRATION, 3, Enchantments.AQUA_AFFINITY, 1)),
-		new Pieza("Peto de diamante reforzado", Items.DIAMOND_CHESTPLATE, 1300, Map.of(Enchantments.PROTECTION, 3, Enchantments.UNBREAKING, 2)),
-		new Pieza("Grebas de diamante reforzadas", Items.DIAMOND_LEGGINGS, 1150, Map.of(Enchantments.PROTECTION, 3, Enchantments.UNBREAKING, 2)),
-		new Pieza("Botas de diamante del explorador", Items.DIAMOND_BOOTS, 850, Map.of(Enchantments.FEATHER_FALLING, 3, Enchantments.DEPTH_STRIDER, 2))
-	);
-
-	private static final Map<ResourceKey<Enchantment>, String> ENCANTOS = Map.ofEntries(
-		Map.entry(Enchantments.SHARPNESS, "Filo"), Map.entry(Enchantments.UNBREAKING, "Irrompibilidad"), Map.entry(Enchantments.LOOTING, "Botín"), Map.entry(Enchantments.EFFICIENCY, "Eficiencia"),
-		Map.entry(Enchantments.FORTUNE, "Fortuna"), Map.entry(Enchantments.SILK_TOUCH, "Toque de seda"), Map.entry(Enchantments.POWER, "Poder"), Map.entry(Enchantments.QUICK_CHARGE, "Carga rápida"),
-		Map.entry(Enchantments.PIERCING, "Perforación"), Map.entry(Enchantments.LUCK_OF_THE_SEA, "Suerte marina"), Map.entry(Enchantments.LURE, "Atracción"), Map.entry(Enchantments.RESPIRATION, "Respiración"),
-		Map.entry(Enchantments.AQUA_AFFINITY, "Afinidad acuática"), Map.entry(Enchantments.PROTECTION, "Protección"), Map.entry(Enchantments.FEATHER_FALLING, "Caída de pluma"), Map.entry(Enchantments.DEPTH_STRIDER, "Agilidad acuática"));
 
 	private Taller() {
 	}
@@ -84,18 +53,26 @@ public final class Taller {
 
 	public static void registrar() {
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> d.register(
-			literal("taller").executes(c -> con(c, Taller::abrir))
+			literal("taller").executes(c -> con(c, j -> Mostrador.guiar(j, MenuTaller.CLAVE)))
 				.then(literal("bazar").executes(c -> con(c, Bazar::abrir)))
 				.then(orden("comprar", Taller::preguntarCompra))
 				.then(orden("comprado", (j, k) -> {
 					String dice = Bazar.comprar(j, k);
 					ficha(j, k, (Bazar.suyo(j.getUUID(), k) ? "&a" : "&c") + dice);
 				}))
-				.then(literal("reparar").executes(c -> con(c, Taller::reparar)))
+				.then(literal("reparar").executes(c -> con(c, j -> Mostrador.guiar(j, MenuTaller.CLAVE))))
+				.then(literal("grabar").then(argument("color", StringArgumentType.word()).then(argument("nombre", StringArgumentType.greedyString()).executes(c -> con(c, j -> MenuTaller.grabar(j, StringArgumentType.getString(c, "color"), StringArgumentType.getString(c, "nombre")))))))
+				.then(literal("borrar").executes(c -> con(c, j -> MenuTaller.grabar(j, null, ""))))
 				.then(literal("quitar").executes(c -> con(c, Taller::quitar)))
 				.then(literal("armas").executes(c -> con(c, Taller::armas)))
 				.then(literal("feria").executes(c -> con(c, Taller::feria)))
-				.then(literal("vitrina").executes(c -> con(c, Taller::vitrina)).then(argument("pieza", IntegerArgumentType.integer(1, EXPUESTAS)).executes(c -> con(c, j -> comprar(j, IntegerArgumentType.getInteger(c, "pieza"))))))
+				.then(literal("vitrina").executes(c -> con(c, j -> {
+					if (Mostrador.aMano(j, MenuTaller.CLAVE)) {
+						MenuTaller.vitrina(j);
+					} else {
+						Mostrador.guiar(j, MenuTaller.CLAVE);
+					}
+				})))
 				.then(orden("ver", Taller::ensenar))
 				.then(orden("objeto", Taller::ensenar))
 				.then(orden("recuperar", (j, k) -> {
@@ -135,7 +112,7 @@ public final class Taller {
 			return 0;
 		}
 		if (!Proteccion.ciudad(j)) {
-			j.sendSystemMessage(Texto.aviso("&cEl taller de Casilda está en la ciudad. ").append(Texto.boton("&e[Ir a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
+			j.sendSystemMessage(Texto.aviso("&cEl taller está en la ciudad. ").append(Texto.boton("&e[Ir a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
 			return 0;
 		}
 		hacer.accept(j);
@@ -174,54 +151,11 @@ public final class Taller {
 		return l;
 	}
 
-	// --- La principal y las reparaciones --------------------------------------------------------------------------
-
-	static void abrir(ServerPlayer j) {
-		abrir(j, null);
-	}
-
-	private static void abrir(ServerPlayer j, String aviso) {
-		ItemStack i = j.getMainHandItem();
-		int cuesta = arreglo(i);
-		Parcelas.Cuenta c = cuenta(j);
-		List<DialogBody> cuerpo = cuerpo(aviso);
-		if (i.isDamageableItem()) {
-			cuerpo.add(Ventanas.barra(i.getMaxDamage() - i.getDamageValue(), i.getMaxDamage(), "&fDurabilidad del objeto que tienes en la mano: &e" + Texto.numero(i.getMaxDamage() - i.getDamageValue()) + " de " + Texto.numero(i.getMaxDamage()) + "&f."));
-		} else {
-			cuerpo.add(texto("&fSostén en la mano el arma, la herramienta o la pieza de armadura que quieras reparar."));
-		}
-		List<ActionButton> l = new ArrayList<>();
-		if (cuesta > 0) {
-			l.add(Ventanas.principal(boton("anvil", c.arreglos > 0 ? "&fReparar gratis" : "&fReparar por ¤" + cuesta, c.arreglos > 0 ? "&7Te quedan " + c.arreglos : "&7Quedará como nueva", 160, orden("/taller reparar"))));
-		}
-		if (Armas.de(Armas.puesto(i)) != null && Armas.dueno(i) == null) {
-			l.add(boton("grindstone", "&fQuitar el aspecto", "&7Es gratis", 160, orden("/taller quitar")));
-		}
-		l.add(boton("calvoscraft:arma/cometa", "&fAspectos", "&7Otro diseño para tu escudo y tus armas", 160, orden("/taller aspectos")));
-		l.add(boton("calvoscraft:arma/medianoche", "&fArmas exclusivas", "&7Tienes " + c.armas.size() + " de " + Armas.TODAS.size(), 160, orden(MenuEscaparate.cabe(j) ? "/taller bazar" : "/taller armas")));
-		l.add(boton("calvoscraft:arma/trompeta", "&fInstrumentos y complementos", "&7Tienes " + c.feria.size() + " de " + Feria.TODOS.size(), 160, orden(MenuEscaparate.cabe(j) ? "/taller objeto trompeta" : "/taller feria")));
-		l.add(boton("diamond_sword", "&fVitrina del día", "&7Piezas encantadas que cambian cada día", 160, orden("/taller vitrina")));
-		l.add(boton("iron_sword", "&fArmería", "&7Armas, armaduras y kits", 160, orden("/armeria")));
-		mostrar(j, TITULO, cuerpo, l, null, 2);
-	}
-
-	/** Lo que cuesta repararlo ahora, o 0 si no hace falta o no se puede. */
-	private static int arreglo(ItemStack i) {
-		if (!i.isDamageableItem() || !i.isDamaged()) {
-			return 0;
-		}
-		return Math.max(MINIMO, (int) Math.ceil(entero(i.getItem()) * (double) i.getDamageValue() / i.getMaxDamage()));
-	}
-
-	/** Lo que cuesta repararlo a punto de romperse. */
-	private static int entero(Item i) {
-		String n = BuiltInRegistries.ITEM.getKey(i).getPath();
-		return ARREGLO_ESPECIAL.getOrDefault(i, ARREGLO.entrySet().stream().filter(e -> n.startsWith(e.getKey())).map(Map.Entry::getValue).findFirst().orElse(ARREGLO_COMUN));
-	}
+	// --- Recuperar un arma ------------------------------------------------------------------------------------------
 
 	/** Lo que cuesta recuperar un arma exclusiva perdida o rota: lo mismo que repararla entera, para que no salga a cuenta romperla. */
 	static int recuperarla(Armas.Arma a) {
-		return entero(a.tipo().base);
+		return Forja.entero(a.tipo().base);
 	}
 
 	/** Cobra y le entrega otra; la anterior deja de valer. @return lo que se le contesta */
@@ -239,26 +173,6 @@ public final class Taller {
 		return "Arma recuperada.";
 	}
 
-	private static void reparar(ServerPlayer j) {
-		ItemStack i = j.getMainHandItem();
-		int cuesta = arreglo(i);
-		if (cuesta == 0) {
-			abrir(j);
-			return;
-		}
-		boolean gratis = cuenta(j).arreglos > 0;
-		if (gratis) {
-			Parcelas.cambiar(j.getUUID(), c -> c.arreglos--);
-		} else if (!Parcelas.pagar(j.getUUID(), cuesta, "Reparaciones del taller")) {
-			abrir(j, "&cTe faltan ¤" + (cuesta - cuenta(j).monedas) + " para la reparación.");
-			return;
-		}
-		i.setDamageValue(0);
-		Mercado.asentar(j);
-		sonar(j, SoundEvents.ANVIL_USE, 1.1F);
-		abrir(j, "&aReparación terminada." + (gratis ? "" : " &fHas pagado &e¤" + cuesta + "&f."));
-	}
-
 	// --- Las armas ------------------------------------------------------------------------------------------------
 
 	private static void armas(ServerPlayer j) {
@@ -267,7 +181,7 @@ public final class Taller {
 			boolean suya = Armas.tiene(j.getUUID(), a);
 			l.add(boton(a.modelo(), (suya ? a.rareza().color : "&7") + a.nombre(), (suya ? "&aConseguida" : "&7Sin conseguir") + " &7· " + a.tipo().nombre, 160, orden("/taller ver " + a.clave())));
 		}
-		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + cuenta(j).armas.size() + " de " + Armas.TODAS.size() + "&f. Se entregan listas para usar y, si pierdes una, puedes recuperarla aquí.")), l, "/taller", 3);
+		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + cuenta(j).armas.size() + " de " + Armas.TODAS.size() + "&f. Se entregan listas para usar y, si pierdes una, puedes recuperarla aquí.")), l, "/taller bazar", 3);
 	}
 
 	private static String consigue(ServerPlayer j, Armas.Arma a) {
@@ -309,7 +223,7 @@ public final class Taller {
 	private static void quitar(ServerPlayer j) {
 		Armas.quitar(j.getMainHandItem());
 		sonar(j, SoundEvents.GRINDSTONE_USE, 1.1F);
-		abrir(j);
+		aspectos(j);
 	}
 
 	// --- Los aspectos, en ventanas ---------------------------------------------------------------------------------
@@ -323,7 +237,7 @@ public final class Taller {
 		for (Aspectos.Aspecto a : Aspectos.TODOS) {
 			l.add(boton(a.modelo(), (Aspectos.tiene(j, a) ? "&a" : "&f") + a.nombre(), "&7" + a.tipo().nombre + " · " + (Aspectos.tiene(j, a) ? "Tuyo" : "¤" + Texto.numero(a.precio())), 160, orden("/taller aspecto " + a.clave())));
 		}
-		mostrar(j, Aspectos.TITULO, List.of(texto("&fOtro diseño para tu escudo y tus armas. Cómpralo una vez y ponlo gratis en las armas que quieras.")), l, "/taller", 3);
+		mostrar(j, Aspectos.TITULO, List.of(texto("&fOtro diseño para tu escudo y tus armas. Cómpralo una vez y ponlo gratis en las armas que quieras.")), l, "/armeria", 3);
 	}
 
 	private static void aspecto(ServerPlayer j, String clave, String aviso) {
@@ -375,7 +289,7 @@ public final class Taller {
 				return boton(o.modelo(), (suyo ? o.rareza().color : "&7") + o.nombre(), suyo ? "&aConseguido" : "&7Sin conseguir", 160, orden("/taller objeto " + o.clave()));
 			}).toList()));
 		}
-		mostrar(j, FERIA, List.of(texto("&fTienes &e" + cuenta(j).feria.size() + " de " + Feria.TODOS.size() + "&f. Si pierdes un objeto, recupéralo aquí gratis.")), l, "/taller", 3);
+		mostrar(j, FERIA, List.of(texto("&fTienes &e" + cuenta(j).feria.size() + " de " + Feria.TODOS.size() + "&f. Si pierdes un objeto, recupéralo aquí gratis.")), l, "/taller bazar", 3);
 	}
 
 	static void objeto(ServerPlayer j, Feria.Objeto o, String aviso) {
@@ -548,70 +462,5 @@ public final class Taller {
 			return;
 		}
 		ficha(j, clave, "&a" + conVales(j, clave));
-	}
-
-	// --- La vitrina ---------------------------------------------------------------------------------------------------
-
-	private static long hoy() {
-		return LocalDate.now(Economia.ZONA).toEpochDay();
-	}
-
-	/** Las mismas para todos y distintas de un día para otro. */
-	private static List<Pieza> expuestas() {
-		List<Pieza> l = new ArrayList<>(PIEZAS);
-		// Se barajan por tandas: ninguna se repite hasta que han salido casi todas.
-		int tandas = PIEZAS.size() / EXPUESTAS;
-		long dia = hoy();
-		java.util.Collections.shuffle(l, new Random(dia / tandas * 7919L));
-		int desde = (int) (dia % tandas) * EXPUESTAS;
-		return l.subList(desde, desde + EXPUESTAS);
-	}
-
-	private static ItemStack hacer(Pieza p) {
-		ItemStack i = new ItemStack(p.item);
-		HolderLookup.RegistryLookup<Enchantment> todos = CalvosCraft.servidor().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-		p.encantos.forEach((k, n) -> i.enchant(todos.getOrThrow(k), n));
-		return i;
-	}
-
-	private static String encantos(Pieza p) {
-		return String.join(", ", p.encantos.entrySet().stream().map(e -> ENCANTOS.get(e.getKey()) + (e.getValue() == 1 ? "" : " " + "I".repeat(e.getValue()))).sorted().toList());
-	}
-
-	private static void vitrina(ServerPlayer j) {
-		vitrina(j, null);
-	}
-
-	private static void vitrina(ServerPlayer j, String aviso) {
-		boolean ya = cuenta(j).vitrina == hoy();
-		List<ActionButton> l = new ArrayList<>();
-		int n = 0;
-		for (Pieza p : expuestas()) {
-			n++;
-			l.add(boton(BuiltInRegistries.ITEM.getKey(p.item).getPath(), (ya ? "&7" : "&f") + p.nombre, "&7" + encantos(p) + "\n&e¤" + Texto.numero(p.precio), 220, ya ? null : orden("/taller vitrina " + n)));
-		}
-		mostrar(j, VITRINA, cuerpo(aviso, texto(ya ? "&fYa has comprado la pieza de hoy. Mañana habrá otras tres." : "&fPuedes comprar una al día. Mañana habrá otras tres. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + "&f.")), l, "/taller", 1);
-	}
-
-	private static void comprar(ServerPlayer j, int cual) {
-		UUID id = j.getUUID();
-		Pieza p = expuestas().get(cual - 1);
-		if (cuenta(j).vitrina == hoy()) {
-			vitrina(j);
-			return;
-		}
-		if (j.getInventory().getFreeSlot() < 0) {
-			vitrina(j, "&cTu inventario está lleno. Deja un hueco libre.");
-			return;
-		}
-		if (!Parcelas.pagar(id, p.precio, "Vitrina del taller")) {
-			vitrina(j, "&cTe faltan ¤" + Texto.numero(p.precio - cuenta(j).monedas) + ".");
-			return;
-		}
-		Parcelas.cambiar(id, c -> c.vitrina = hoy());
-		j.getInventory().add(hacer(p));
-		Mercado.asentar(j);
-		sonar(j, SoundEvents.ARMOR_EQUIP_DIAMOND.value(), 1);
-		vitrina(j, "&aCompra realizada: &e" + p.nombre + "&a.");
 	}
 }

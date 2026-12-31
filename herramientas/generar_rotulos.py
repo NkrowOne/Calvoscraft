@@ -607,6 +607,23 @@ def mercado(nombre="mercado", w=10, h=2.5, px=25.6):
     return armar(r, t, l, 0.14 * q, 0.22 * q)
 
 
+def yunque():
+    """El yunque con el martillo de Roque encima."""
+    f = Figura()
+    f.caja(-6, -8, 6, -6, -4, 4, "carbon").caja(-4, -6, 4, -4, -3, 3, "hierro").caja(-2.6, -4, 2.6, -1, -2.2, 2.2, "carbon").caja(-6.6, -1, 6.6, 3, -3.4, 3.4, "hierro").caja(-10, 0.2, -6.6, 3, -2, 2, "hierro").caja(6.6, 1, 9, 3, -2.8, 2.8, "hierro")
+    f.caja(-6.6, 3, 6.6, 3.5, -3.4, 3.4, "plata").caja(-3, 3.5, 2, 4.2, -1.4, 1, "naranja")
+    return f.caja(-0.4, 7, 10.6, 8.4, -0.7, 0.7, "madera").caja(-4, 4.6, -0.4, 10.8, -1.8, 1.8, "gris").caja(-4.3, 4.2, -0.1, 5.2, -2.1, 2.1, "plata").caja(-4.3, 10.2, -0.1, 11.2, -2.1, 2.1, "plata").caja(8, 6.7, 10.8, 8.7, -1, 1, "granate")
+
+
+def taller():
+    r = calle("taller")
+    t = tablero(r, "recta", (((44, 40, 44), 0.1), ((104, 108, 120), 0.12), ((56, 52, 58), 0.05)), lambda im: r.madera(im, -1.1, 1.1, (74, 62, 58), 21))
+    remaches(r, [(x, y) for x in (-4.77, 0, 4.77) for y in (-1.02, 1.02)] + [(x, 0) for x in (-4.77, 4.77)], (196, 200, 210), 0.075)(ImageDraw.Draw(t))
+    l = r.nombre_("Taller", "AlfaSlabOne-Regular", 1.5, 5.0, 0.9, -0.02, (255, 222, 128), (232, 104, 36), (38, 22, 18), 0.07, 0.26, t)
+    r.figura(yunque(), 0.095, -3.3, -0.16, 0.46)
+    return armar(r, t, l)
+
+
 def pizza():
     r = calle("pizza")
 
@@ -878,7 +895,7 @@ TONOS = {  # fondo, título, resto y marco de las láminas de cada comercio
     "fiestas": ((58, 28, 92), (255, 224, 120), (250, 226, 244), ORO), "inc": ((246, 248, 250), (22, 120, 138), (44, 62, 88), (92, 100, 112)), "spa": ((236, 240, 228), (58, 118, 108), (84, 96, 84), (190, 160, 110)),
     "sastreria": ((250, 226, 234), (166, 44, 96), (110, 52, 78), (196, 72, 124)), "juguetes": ((84, 176, 232), (255, 232, 90), (255, 255, 255), (232, 58, 52)), "burger": ((200, 40, 36), (255, 220, 90), (255, 246, 226), (250, 200, 56)),
 }
-FUENTES = {"cafe": "OleoScript-Bold", "armeria": "NewRocker-Regular", "cine": "Limelight-Regular", "hotel": "Federo-Regular", "mercado": "Chewy-Regular", "pizza": "Lobster-Regular", "radio": "Righteous-Regular", "bazar": "Aladin-Regular",
+FUENTES = {"cafe": "OleoScript-Bold", "armeria": "NewRocker-Regular", "cine": "Limelight-Regular", "hotel": "Federo-Regular", "taller": "AlfaSlabOne-Regular", "pizza": "Lobster-Regular", "radio": "Righteous-Regular", "bazar": "Aladin-Regular",
            "banco": "AlfaSlabOne-Regular", "bar": "Rye-Regular", "libreria": "IMFeENsc28P", "peluqueria": "Sancreek-Regular", "sushi": "Shojumaru-Regular", "escuela": "CabinSketch-Bold", "fiestas": "Pacifico-Regular", "inc": "Poppins-ExtraBoldItalic",
            "spa": "Parisienne-Regular", "burger": "Bangers-Regular", "sastreria": "Pacifico-Regular", "juguetes": "LuckiestGuy-Regular", "museo": "Forum-Regular", "torre": "CinzelDecorative-Bold"}
 
@@ -1037,6 +1054,22 @@ def panoplia():
     return r
 
 
+def herramientas():
+    """Lo que cuelga sobre el mostrador del taller."""
+    r = Rotulo("herramientas", 5, 1.2)
+    for x in (-1.5, 0, 1.5):
+        f = Figura()
+        f.caja(-0.8, -9, 0.8, 6, -0.8, 0.8, "madera")
+        if x == 0:  # martillo
+            f.caja(-5, 5, 5, 9.4, -2, 2, "gris").caja(-5.4, 4.6, -3.6, 9.8, -2.3, 2.3, "plata").caja(3.6, 4.6, 5.4, 9.8, -2.3, 2.3, "plata").caja(-1.1, -9.4, 1.1, -5, -1.1, 1.1, "granate")
+        elif x < 0:  # pico
+            f.caja(-2, 5, 2, 8.4, -1.2, 1.2, "cian").caja(-5, 4, -2, 7.2, -1, 1, "cian").caja(2, 4, 5, 7.2, -1, 1, "cian").caja(-7, 1.6, -4.6, 5, -0.8, 0.8, "agua").caja(4.6, 1.6, 7, 5, -0.8, 0.8, "agua")
+        else:  # hacha
+            f.caja(-1.2, 3, 1.4, 9, -1.2, 1.2, "hierro").caja(1.4, 2, 4, 9.6, -1, 1, "gris").caja(4, 1, 5.8, 10.2, -0.7, 0.7, "plata")
+        r.figura(f, 0.062, x, 0, 0.12)
+    return r
+
+
 def tren():
     f = Figura()
     f.caja(-3, -5, 3, -2, -8, 8, "rojo").caja(-3.4, -5.6, 3.4, -4.6, -9, 9, "negro").caja(-2.4, -2, 2.4, 2.4, -1, 8, "verde").caja(-3, -2, 3, 5, -8, -2, "azul").caja(-3.6, 5, 3.6, 6, -8.8, -1.2, "amarillo")
@@ -1056,7 +1089,7 @@ def haz():
     return f
 
 
-CALLE = [cafe, armeria, cine, hotel, mercado, pizza, radio, bazar, banco, bar, libreria, peluqueria, sushi, escuela, fiestas, inc, spa, burger, sastreria, juguetes, museo, torre, inmobiliaria, paqueteria]
+CALLE = [cafe, armeria, cine, hotel, taller, pizza, radio, bazar, banco, bar, libreria, peluqueria, sushi, escuela, fiestas, inc, spa, burger, sastreria, juguetes, museo, torre, inmobiliaria, paqueteria]
 
 
 def main():
@@ -1064,7 +1097,7 @@ def main():
         shutil.rmtree(RES / c / "rotulo", ignore_errors=True)
     paleta()
     fuera = [f() for f in CALLE] + [mercado("mercado_puesto", 5, 1.25, 38.4)]
-    dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia()]
+    dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), herramientas()]
     puntos = 0
     for r in fuera + dentro:
         r.guardar()

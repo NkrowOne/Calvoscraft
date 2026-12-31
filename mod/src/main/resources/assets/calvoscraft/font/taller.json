@@ -1,0 +1,369 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_objeto_00.png",
+   "height": 40,
+   "ascent": -2,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_objeto_01.png",
+   "height": 40,
+   "ascent": -2,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_objeto_02.png",
+   "height": 40,
+   "ascent": -2,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_barra.png",
+   "height": 6,
+   "ascent": -15,
+   "chars": [
+    "\ue303\ue304\ue305\ue306\ue307\ue308\ue309\ue30a\ue30b\ue30c\ue30d\ue30e\ue30f\ue310\ue311\ue312\ue313\ue314\ue315\ue316\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_silueta.png",
+   "height": 16,
+   "ascent": -23,
+   "chars": [
+    "\ue318\ue319\ue31a\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_reparar_oro_00.png",
+   "height": 17,
+   "ascent": -40,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_reparar_oro_01.png",
+   "height": 17,
+   "ascent": -40,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_reparar_oro_02.png",
+   "height": 17,
+   "ascent": -40,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_reparar_gris_00.png",
+   "height": 17,
+   "ascent": -40,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_reparar_gris_01.png",
+   "height": 17,
+   "ascent": -40,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_reparar_gris_02.png",
+   "height": 17,
+   "ascent": -40,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta0_viva_00.png",
+   "height": 37,
+   "ascent": -58,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta0_gris_00.png",
+   "height": 37,
+   "ascent": -58,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta1_viva_00.png",
+   "height": 37,
+   "ascent": -58,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta1_gris_00.png",
+   "height": 37,
+   "ascent": -58,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta2_viva_00.png",
+   "height": 37,
+   "ascent": -58,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta2_gris_00.png",
+   "height": 37,
+   "ascent": -58,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_equipo_acero_00.png",
+   "height": 16,
+   "ascent": -94,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_equipo_acero_01.png",
+   "height": 16,
+   "ascent": -94,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_equipo_gris_00.png",
+   "height": 16,
+   "ascent": -94,
+   "chars": [
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_equipo_gris_01.png",
+   "height": 16,
+   "ascent": -94,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_vitrina_00.png",
+   "height": 16,
+   "ascent": -94,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_volver_00.png",
+   "height": 16,
+   "ascent": -94,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_mejora0.png",
+   "height": 19,
+   "ascent": -41,
+   "chars": [
+    "\ue32e\ue32f\ue330\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_mejora1.png",
+   "height": 19,
+   "ascent": -59,
+   "chars": [
+    "\ue332\ue333\ue334\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_mejora2.png",
+   "height": 19,
+   "ascent": -77,
+   "chars": [
+    "\ue336\ue337\ue338\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_libre_00.png",
+   "height": 64,
+   "ascent": -4,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_libre_10.png",
+   "height": 26,
+   "ascent": -68,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_vendida_00.png",
+   "height": 64,
+   "ascent": -4,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_vendida_10.png",
+   "height": 26,
+   "ascent": -68,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_libre_00.png",
+   "height": 64,
+   "ascent": -4,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_libre_10.png",
+   "height": 26,
+   "ascent": -68,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_vendida_00.png",
+   "height": 64,
+   "ascent": -4,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_vendida_10.png",
+   "height": 26,
+   "ascent": -68,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_libre_00.png",
+   "height": 64,
+   "ascent": -4,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_libre_10.png",
+   "height": 26,
+   "ascent": -68,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_vendida_00.png",
+   "height": 64,
+   "ascent": -4,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_vendida_10.png",
+   "height": 26,
+   "ascent": -68,
+   "chars": [
+    "\ue345"
+   ]
+  }
+ ]
+}
