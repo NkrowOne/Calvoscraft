@@ -22,6 +22,9 @@ public final class Mostrador {
 		PUESTOS.put("mercado", Mercado::abrir);
 		PUESTOS.put(Armeria.CLAVE, Armeria::abrir);
 		PUESTOS.put("inmobiliaria", MenuInmobiliaria::abrir);
+		PUESTOS.put(Sastreria.CLAVE, Sastreria::abrir);
+		PUESTOS.put(Bazar.CLAVE, Bazar::abrir);
+		PUESTOS.put(Comida.CLAVE, Comida::abrir);
 		PUESTOS.put(Paqueteria.CLAVE, Paqueteria::abrir);
 	}
 

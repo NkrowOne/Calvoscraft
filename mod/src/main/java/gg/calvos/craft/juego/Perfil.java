@@ -307,6 +307,10 @@ public final class Perfil {
 		if (!l.contains(encargo)) {
 			l.add(encargo);
 		}
+		List<String> recados = Recados.pendientes(id);
+		if (!recados.isEmpty()) {
+			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · " + Recados.PAGA + " monedas cada uno", "/misiones recados").pulsa("Ver"));
+		}
 		// Las que avisan no se quedan nunca fuera.
 		l.sort(Comparator.comparing(o -> !o.destaca));
 		l = new ArrayList<>(l.subList(0, Math.min(FILAS, l.size())));
@@ -380,7 +384,10 @@ public final class Perfil {
 		return List.of(
 			opcion(Forma.AZULEJO, "juegos", "tnt", "Juegos del Calvo", "Partidas en grupo", "/juegos"),
 			opcion(Forma.AZULEJO, "mercado", "emerald", "Mercado", "Compra y vende", "/mercado").enCiudad(j),
-			opcion(Forma.AZULEJO, "armeria", "iron_sword", "Armería", "Armas, kits y comida", "/armeria").enCiudad(j),
+			opcion(Forma.AZULEJO, "armeria", "iron_sword", "Armería", "Armas y kits", "/armeria").enCiudad(j),
+			opcion(Forma.AZULEJO, "sastreria", "brown_bundle", "Sastrería", "Mochilas y alas", "/sastreria").enCiudad(j),
+			opcion(Forma.AZULEJO, "bazar", "calvoscraft:arma/trompeta", "Bazar", "Armas y música", "/bazar").enCiudad(j),
+			opcion(Forma.AZULEJO, "comida", "calvoscraft:arma/pizza", "Pizza Calva", "Pizzas y dulces", "/comida").enCiudad(j),
 			opcion(Forma.AZULEJO, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios por monedas" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
 			opcion(Forma.AZULEJO, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota hasta las " + Concurso.hasta() : Concurso.fase() == Concurso.Fase.CONSTRUIR ? "Tema: " + Concurso.tema() : "El lunes, otro tema", "/concurso"),
 			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),

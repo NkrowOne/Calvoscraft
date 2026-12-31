@@ -17,6 +17,7 @@ SALIDA = RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/gui/foto"
 ANCHO, ALTO = 512, 160
 
 ESCENAS = "menus/fondos/escenas/"
+MUEBLES = "revision-textos/escenas-muebles/"
 #: Nombre: captura, dónde está lo que importa (de 0 a 1) y qué parte del ancho se coge. Con «espejo:», del revés. Si solo se da la captura, ya está encuadrada.
 FOTOS = {
     "torneo": (ESCENAS + "torneo.png",),
@@ -29,6 +30,7 @@ FOTOS = {
     "mercado": (ESCENAS + "mercado.png",),
     "asalto": (ESCENAS + "asalto.png",),
     "juego_creeper": (ESCENAS + "juego_creeper.png",),
+    "juego_esbirros": (ESCENAS + "juego_esbirros.png",),
     "fortaleza": ("juegos/rey-creeper/rehecha/4-puente-despues.jpg", 0.5, 0.41, 0.94),
     "caza": ("espejo:jugabilidad/noche-de-caza/1-la-tejedora.jpg", 0.58, 0.46, 0.68),
     "juego_calva": ("juegos/salas/1-calva-resbaladiza-fraile.jpg", 0.5, 0.56, 0.96),
@@ -51,6 +53,17 @@ FOTOS = {
     "coleccion": ("web:ayuda-trofeos.webp", 0.5, 0.45, 0.90),
     "amigos": ("web:ayuda-amigos.webp", 0.5, 0.55, 0.90),
     "base": ("torretas/base-completa.jpg", 0.5, 0.45, 0.94),
+    # Las estancias del catálogo de recetas (CatalogoRecetas.java)
+    "mueble_salon": (MUEBLES + "salon.png", 0.56, 0.36, 0.80),
+    "mueble_dormitorio": (MUEBLES + "dormitorio.png", 0.5, 0.33, 0.80),
+    "mueble_cocina": (MUEBLES + "cocina.png", 0.5, 0.36, 0.80),
+    "mueble_bano": (MUEBLES + "bano.png", 0.45, 0.45, 0.80),
+    "mueble_jardin": (MUEBLES + "jardin.png", 0.5, 0.38, 0.80),
+    "mueble_asientos": (MUEBLES + "asientos.png", 0.5, 0.42, 0.84),
+    "mueble_almacenaje": (MUEBLES + "almacenaje.png", 0.5, 0.33, 0.80),
+    "mueble_iluminacion": (MUEBLES + "iluminacion.png", 0.5, 0.45, 0.70),
+    "mueble_estatuas": (MUEBLES + "estatuas.png", 0.5, 0.38, 0.66),
+    "mueble_adornos": (MUEBLES + "decoracion.png", 0.5, 0.33, 0.80),
 }
 
 

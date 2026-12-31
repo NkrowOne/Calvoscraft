@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -16,11 +17,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * El asalto del fin de semana: los sábados y los domingos, a horas fijas, se convoca al Rey Creeper para todos los conectados.
- * La primera victoria de cada fin de semana tiene un premio aparte, que no cuenta para el tope diario de los juegos.
+ * El asalto: los sábados a las 22:00 se convoca al Rey Creeper para todos los conectados. Es la única vez que sale en la semana.
+ * La primera victoria de cada semana tiene un premio aparte, que no cuenta para el tope diario de los juegos.
  */
 final class Asalto {
-	private static final List<LocalTime> HORAS = List.of(LocalTime.of(12, 0), LocalTime.of(18, 0), LocalTime.of(22, 0));
+	private static final DayOfWeek DIA = DayOfWeek.SATURDAY;
+	private static final LocalTime HORA = LocalTime.of(22, 0);
 	static final int MONEDAS = 200;
 	/** Minutos antes con los que se avisa. En ese rato no se convoca solo ningún otro juego. */
 	private static final int AVISO = 10;
@@ -42,16 +44,8 @@ final class Asalto {
 	}
 
 	private static LocalDateTime siguiente(LocalDateTime desde) {
-		for (LocalDate dia = desde.toLocalDate();; dia = dia.plusDays(1)) {
-			if (dia.getDayOfWeek() != DayOfWeek.SATURDAY && dia.getDayOfWeek() != DayOfWeek.SUNDAY) {
-				continue;
-			}
-			for (LocalTime h : HORAS) {
-				if (dia.atTime(h).isAfter(desde)) {
-					return dia.atTime(h);
-				}
-			}
-		}
+		LocalDateTime este = desde.toLocalDate().with(TemporalAdjusters.nextOrSame(DIA)).atTime(HORA);
+		return este.isAfter(desde) ? este : este.plusWeeks(1);
 	}
 
 	static LocalDateTime toca() {
@@ -92,7 +86,7 @@ final class Asalto {
 	/** Lo que se lee en el menú de los juegos. */
 	static String cuando() {
 		LocalDate dia = toca().toLocalDate(), hoy = ahora().toLocalDate();
-		return (dia.equals(hoy) ? "Hoy" : dia.equals(hoy.plusDays(1)) ? "Mañana" : dia.getDayOfWeek() == DayOfWeek.SATURDAY ? "Sábado" : "Domingo") + ", " + RELOJ.format(toca);
+		return (dia.equals(hoy) ? "Hoy" : dia.equals(hoy.plusDays(1)) ? "Mañana" : "Sábado") + ", " + RELOJ.format(toca);
 	}
 
 	static void premiar(ServerPlayer j) {
@@ -103,6 +97,6 @@ final class Asalto {
 		Parcelas.repartir(Map.of(j.getUUID(), MONEDAS), "Asalto del Rey Creeper");
 		Parcelas.cambiar(j.getUUID(), c -> c.fichas++);
 		j.sendSystemMessage(Texto.aviso("&a&l¡Asalto superado! &fRecibes &e" + MONEDAS + " monedas &fy &duna tirada gratis &fen la Calvomática."));
-		CalvosCraft.LOG.info("{} se lleva el premio del asalto del fin de semana", j.getGameProfile().name());
+		CalvosCraft.LOG.info("{} se lleva el premio del asalto", j.getGameProfile().name());
 	}
 }

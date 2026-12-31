@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -88,6 +90,10 @@ public final class MapaPropio {
 	private List<Opcion> menu = List.of();
 	private float menuX, menuY;
 
+	/** Hasta cuándo se espera lo que contesta el servidor a una orden sobre las casas: el chat no se ve con el mapa abierto. */
+	private long espera, avisoHasta;
+	private String aviso;
+
 	private MapaPropio(GuiMap pantalla) {
 		this.pantalla = pantalla;
 	}
@@ -112,6 +118,11 @@ public final class MapaPropio {
 			return;
 		}
 		Rumbo.registrar();
+		ClientReceiveMessageEvents.GAME.register((texto, sobreLaBarra) -> {
+			if (!sobreLaBarra && actual != null && Util.getMillis() < actual.espera) {
+				actual.responder(texto.getString());
+			}
+		});
 		ScreenEvents.AFTER_INIT.register((mc, s, ancho, alto) -> {
 			if (s instanceof GuiMap mapa && UltimaMuerte.enElServidor()) {
 				if (actual == null || actual.pantalla != mapa) {
@@ -345,6 +356,10 @@ public final class MapaPropio {
 	}
 
 	private void menuLugar(Lugar q, float x, float y) {
+		if (q.figura().equals("cama")) {
+			this.menuCasa(q, x, y);
+			return;
+		}
 		List<Opcion> l = new ArrayList<>();
 		if (!q.orden().isEmpty()) {
 			l.add(new Opcion(q.figura().equals("tumba") ? "Ver la tumba" : "Viajar", VentanaPropia.ORO, () -> this.orden(q.orden())));
@@ -352,6 +367,54 @@ public final class MapaPropio {
 		this.ir(l, q.nombre(), q.x(), q.y(), q.z());
 		this.tp(l, q.x(), q.y(), q.z());
 		this.abrirMenu(q.nombre(), (q.figura().equals("poste") ? "Poste de viaje · " : "") + Puntos.distancia(q.x(), q.z()), l, x, y);
+	}
+
+	// ---- Las casas: cada opción manda la orden de «/casa» que le corresponde ----
+
+	private static String clave(Lugar casa) {
+		return casa.orden().substring("casa ".length());
+	}
+
+	private static List<Lugar> casas() {
+		return LugaresPropios.lugares.stream().filter(q -> q.figura().equals("cama")).toList();
+	}
+
+	private void menuCasa(Lugar q, float x, float y) {
+		String clave = clave(q);
+		List<Opcion> l = new ArrayList<>();
+		l.add(new Opcion("Viajar", VentanaPropia.ORO, () -> this.orden(q.orden())));
+		if (q.mundo() == this.mundo()) {
+			this.ir(l, q.nombre(), q.x(), q.y(), q.z());
+		}
+		l.add(new Opcion("Renombrar", VentanaPropia.BLANCO, () -> this.nombrar(clave, n -> this.deCasa("renombrar " + clave + " " + n))));
+		l.add(new Opcion("Moverla a donde estoy", VentanaPropia.BLANCO, this.preguntar("¿Mover «" + q.nombre() + "»?", "Volverás aquí y no al lugar de antes", "Sí, mover", VentanaPropia.ORO, () -> this.deCasa("guardar " + clave + " force"))));
+		l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + q.nombre() + "»?", "Ya no podrás viajar a ella", "Sí, eliminar", VentanaPropia.CORAL, () -> this.deCasa("borrar " + clave))));
+		if (q.mundo() == this.mundo()) {
+			this.tp(l, q.x(), q.y(), q.z());
+		}
+		this.abrirMenu(q.nombre(), donde(q.mundo(), q.x(), q.z()), l, x, y);
+	}
+
+	private void nombrar(String cual, Consumer<String> hacer) {
+		Minecraft.getInstance().gui.setScreen(new CasaPropia(this.pantalla, casas().stream().map(MapaPropio::clave).toList(), cual, hacer));
+	}
+
+	private void deCasa(String que) {
+		var c = Minecraft.getInstance().getConnection();
+		if (c != null) {
+			this.espera = Util.getMillis() + 3000;
+			c.sendCommand("casa " + que);
+		}
+	}
+
+	/** Lo que ha contestado el servidor, sin los iconos ni los botones del chat. */
+	private void responder(String texto) {
+		String limpio = texto.replaceAll("[\\uE000-\\uF8FF]", "").replaceAll("\\[[^\\]]*]", "").replaceAll("\\s+", " ").strip();
+		if (llano(limpio).matches(".*\\b(casas?|lugar|combate|partida|juego)\\b.*")) {
+			this.aviso = limpio;
+			this.avisoHasta = Util.getMillis() + 6000;
+			this.espera = 0;
+		}
 	}
 
 	private void menuPunto(Waypoint w, float x, float y) {
@@ -434,11 +497,17 @@ public final class MapaPropio {
 
 	private List<Grupo> filas() {
 		String busca = llano(this.buscador.texto());
-		List<Fila> viajes = new ArrayList<>(), postes = new ArrayList<>(), sitios = new ArrayList<>(), amigos = new ArrayList<>();
+		List<Fila> viajes = new ArrayList<>(), postes = new ArrayList<>(), casas = new ArrayList<>(), sitios = new ArrayList<>(), amigos = new ArrayList<>();
 		for (Lugar q : LugaresPropios.lugares) {
 			Fila f = new Fila("l" + q.figura() + q.nombre(), q.nombre(), donde(q.mundo(), q.x(), q.z()), llano(q.nombre()), (p, x, y) -> p.figura(q.figura(), x - 16, y - 16, 32),
-				q.mundo() == this.mundo() ? () -> this.centrar(q.x(), q.z()) : null, q.orden().isEmpty() ? null : "Viajar", true, () -> this.orden(q.orden()), null);
-			(q.figura().equals("poste") ? postes : viajes).add(f);
+				q.mundo() == this.mundo() ? () -> this.centrar(q.x(), q.z()) : null, q.orden().isEmpty() ? null : "Viajar", true, () -> this.orden(q.orden()),
+				q.figura().equals("cama") ? () -> this.menuCasa(q, 0, 0) : null);
+			(q.figura().equals("poste") ? postes : q.figura().equals("cama") ? casas : viajes).add(f);
+		}
+		int cuantas = casas.size(), caben = LugaresPropios.casas;
+		if (busca.isEmpty() && (caben == 0 || cuantas < caben)) {
+			casas.add(new Fila("nueva", cuantas == 0 ? "Guarda tu casa" : "Otra casa", "Donde estás ahora", "", (p, x, y) -> p.figura("cama", x - 16, y - 16, 32),
+				null, "Guardar", false, () -> this.nombrar(null, n -> this.deCasa("guardar " + n)), null));
 		}
 		List<TumbasPayload.Tumba> tumbas = TumbasPropias.sitios;
 		if (!tumbas.isEmpty()) {
@@ -462,6 +531,7 @@ public final class MapaPropio {
 		List<Grupo> l = new ArrayList<>();
 		if (busca.isEmpty()) {
 			l.add(new Grupo("Viajar", viajes, null));
+			l.add(new Grupo(caben == 0 ? "Mis casas" : "Mis casas · " + cuantas + " de " + caben, casas, null));
 			if (!amigos.isEmpty()) {
 				l.add(new Grupo("Amigos", amigos, null));
 			}
@@ -476,6 +546,7 @@ public final class MapaPropio {
 			return l;
 		}
 		grupo(l, "Viajar", viajes, busca);
+		grupo(l, "Mis casas", casas, busca);
 		grupo(l, "Postes de viaje", postes, busca);
 		grupo(l, "Amigos", amigos, busca);
 		grupo(l, "Mis sitios", sitios, busca);
@@ -550,6 +621,7 @@ public final class MapaPropio {
 		this.pie(p);
 		this.panel(p);
 		this.controles(p);
+		this.aviso(p, ahora);
 		if (this.nota != null && this.menu.isEmpty()) {
 			float w = p.mide("gruesa_13", this.nota) + 20, x = p.ancho - MARGEN - 38 - 10 - w;
 			Etiqueta.caja(p, x, this.notaY - 14, w, 28);
@@ -620,6 +692,18 @@ public final class MapaPropio {
 			p.caja(x + a + 21, y + 7, 1, 12, 0, VentanaPropia.LINEA);
 			p.texto("fina_12", clic, x + a + 32, y + 17, VentanaPropia.SUAVE);
 		}
+	}
+
+	/** Arriba, lo que ha contestado el servidor. */
+	private void aviso(Pintor p, long ahora) {
+		if (ahora > this.avisoHasta) {
+			return;
+		}
+		float izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN - 38 - 12;
+		String t = p.recortar("gruesa_13", this.aviso, Math.round(hueco - 28));
+		float w = p.mide("gruesa_13", t) + 28;
+		Etiqueta.caja(p, izq + (hueco - w) / 2, MARGEN, w, 32);
+		p.texto("gruesa_13", t, izq + (hueco - w) / 2 + 14, MARGEN + 20.5F, VentanaPropia.BLANCO);
 	}
 
 	private void panel(Pintor p) {
@@ -693,19 +777,20 @@ public final class MapaPropio {
 		boolean encima = f.centrar != null && this.zona(x, arriba, w, alto, f.centrar, null);
 		VentanaPropia.tarjeta(p, x, y, w, FILA - 2, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.FILO, this.suave(f.clave, encima), 0);
 		f.dibujo.pintar(p, x + 24, y + FILA / 2F - 1.5F);
-		float bw = f.boton == null ? 0 : p.mide("gruesa_10", f.boton) + 20, cabe = w - 46 - bw - 14;
+		float bw = f.boton == null ? 0 : p.mide("gruesa_10", f.boton) + 20, mas = f.que != null && f.menu != null ? 30 : 0, cabe = w - 46 - bw - mas - 14;
 		p.texto("gruesa_13", p.recortar("gruesa_13", f.nombre, cabe), x + 46, y + 18, VentanaPropia.BLANCO);
 		p.texto("fina_10", p.recortar("fina_10", f.detalle, cabe), x + 46, y + 31, VentanaPropia.SUAVE);
 		if (f.boton == null) {
 			return;
 		}
-		float bx = x + w - bw - 8, by = y + 7;
+		float bx = x + w - bw - mas - 8, by = y + 7;
 		float ba = Math.max(by, techo), bh = Math.min(by + 26, suelo) - ba;
-		boolean en = bh > 0 && this.zona(bx, ba, bw, bh, f.menu == null ? f.que : () -> {
+		Runnable opciones = f.menu == null ? null : () -> {
 			f.menu.run();
 			this.menuX = x + w + 14;
 			this.menuY = y;
-		}, null);
+		};
+		boolean en = bh > 0 && this.zona(bx, ba, bw, bh, f.que == null ? opciones : f.que, null);
 		float k = this.suave(f.clave + "b", en);
 		if (f.dorado) {
 			VentanaPropia.dorado(p, bx, by, bw, 26, k, 0);
@@ -713,6 +798,13 @@ public final class MapaPropio {
 			VentanaPropia.macizo(p, bx, by, bw, 26, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, k, 0);
 		}
 		p.texto("gruesa_10", f.boton, bx + 10, by + 15, f.dorado ? VentanaPropia.TINTA : 0xFFFFFFFF);
+		if (mas > 0) { // Los tres puntos: lo demás que se puede hacer.
+			float mx = x + w - 34;
+			VentanaPropia.macizo(p, mx, by, 26, 26, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, this.suave(f.clave + "m", bh > 0 && this.zona(mx, ba, 26, bh, opciones, null)), 0);
+			for (int i = 0; i < 3; i++) {
+				p.caja(mx + 6 + i * 5.5F, by + 10, 3, 3, 1.5F, 0xFFFFFFFF);
+			}
+		}
 	}
 
 	/** A la derecha: acercar, alejar, volver a la posición del jugador y los ajustes de Xaero, donde sigue lo avanzado. */

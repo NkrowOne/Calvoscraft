@@ -130,9 +130,12 @@
 	"mercado": "mercad*, tiend*, shop, store, candela",
 	"comprar": "compr*, cuesta, precio, precios, vale una, buy",
 	"vender": "vend*, vent*, sell, comerci*, trade, tradear, intercambi*, subasta*",
+	"sastreria": "sastre*, sastra, tienda de ropa",
+	"bazar": "bazar, instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, matasuegras, pompero*, confeti",
+	"taller": "taller, vitrina",
 	"armeria": "armeri*, casilda, armero",
 	"arma": "arma, armas, armadura*, espada*, arco y flechas, kit, kits, pocion*",
-	"comida": "comida*, comer, como carne, pan, alimento*",
+	"comida": "comida*, comer, como carne, pan, alimento*, pizz*, vito, hamburguesa*",
 	"inmobiliaria": "inmobiliari*, amparo",
 	"dinero_real": "dinero real, euros, paypal, vip, donar, donacion*, donativo*, rango, rangos, pagar de verdad, con tarjeta",
 	"mueble": "mueble*, silla*, sofa*, mesa, mesas, decora*, estanteria*, cocina, lampara*, adorno*",
@@ -163,6 +166,7 @@
 	"minijuego": "minijueg*, los juegos, juegos, juegos del calvo, partida, partidas, partidita, calva resbaladiza, menu del dia, patata caliente, simon dice, brocha gorda",
 	"creeper": "creeper*, criper*, kriper*",
 	"rey": "rey creeper, asalto, asaltos, jefe final, boss",
+	"esbirros": "esbirro*, alcaide, saetera, verdugo, jefes de la guardia, guardia del rey",
 	"danar": "daño, daños, dañar, daña, hago daño, hacer daño, hace daño",
 	"descubrir": "descubr*, turismo, turista*, tour, visita guiada, recorrido, recorrer, conocer la ciudad, ver la ciudad, lugares de la ciudad, sitios de la ciudad, lugares por descubrir, que hay en la ciudad",
 	"caza": "noche de caza, noches de caza, caza*, cacer*, criatura gigante, criaturas gigantes, bicho gigante, bichos gigantes, monstruo gigante, monstruos gigantes, tejedora, cerril, peñasco, arana gigante, jabali*, tortuga gigante, los miercoles, evento del miercoles",
@@ -216,8 +220,13 @@
  "respuesta": "Escribe \"/casa\" y volverás al lugar que guardaste. Si le pusiste nombre, añádelo: \"/casa mina\". ¿No recuerdas cuáles tienes? Escribe \"/casa lista\"."},
 
 {"id": "casa_borrar", "tema": "borrar un lugar guardado",
- "preguntas": ["borrar mi home", "cómo borro un home", "eliminar un sethome", "quitar una casa guardada", "borrar un punto de tp", "cambiar de sitio un home", "quitar un punto guardado", "borrarcasa", "delhome", "eliminar casa"],
+ "preguntas": ["borrar mi home", "cómo borro un home", "eliminar un sethome", "quitar una casa guardada", "borrar un punto de tp", "quitar un punto guardado", "borrarcasa", "delhome", "eliminar casa"],
  "respuesta": "Escribe \"/casa borrar\" y su nombre, por ejemplo \"/casa borrar mina\". Si no lo recuerdas, míralo en \"/casa lista\". Después puedes guardar otro lugar con \"/casa guardar\"."},
+
+{"id": "casa_cambiar", "tema": "renombrar o mover una casa",
+ "preguntas": ["cambiar el nombre de mi casa", "renombrar una casa", "renombrar un home", "cambiar de sitio un home", "mover mi home a otro sitio", "mover mi casa de sitio", "cambiar mi casa de sitio", "administrar mis casas desde el mapa", "editar una casa guardada"],
+ "respuesta": "Con CalvosCraft Launcher, pulsa M y haz clic en los tres puntos de la casa: puedes renombrarla, moverla a donde estás o eliminarla. También sirve \"/casa renombrar mina granja\".",
+ "bedrock": "Para cambiarle el nombre, escribe \"/casa renombrar mina granja\". Para moverla, ve al lugar nuevo, escribe \"/casa guardar mina\" y toca «Moverla aquí»."},
 
 {"id": "viajes", "tema": "los comandos para viajar",
  "preguntas": ["qué tp hay", "qué comandos de tp hay", "cómo me teletransporto", "cómo hago tp", "comandos para viajar", "cómo viajo rápido", "se puede hacer tp"],
@@ -307,12 +316,12 @@
 
 {"id": "coordenadas_ir", "tema": "ir a unas coordenadas",
  "preguntas": ["cómo voy a unas coordenadas", "ir a unas coordenadas", "llegar a unas coordenadas", "tp a unas coordenadas", "teletransportarme a unas coordenadas", "me han pasado unas coordenadas", "buscar unas coordenadas en el mapa", "poner coordenadas en el mapa", "seguir unas coordenadas"],
- "respuesta": "Con CalvosCraft Launcher, pulsa M, escribe las coordenadas en el buscador, por ejemplo 250 -80, y haz clic en «Guíame». Una flecha te indica el camino y la distancia.",
+ "respuesta": "Con CalvosCraft Launcher, pulsa M, escribe las coordenadas en el buscador, por ejemplo 250 -80, y haz clic en «Guíame». Bajo el minimapa verás hacia dónde ir y cuánto falta.",
  "bedrock": "Fuera de la ciudad, tus coordenadas aparecen en la esquina superior izquierda. Camina hasta que coincidan: la X cambia hacia el este o el oeste, y la Z, hacia el norte o el sur."},
 
 {"id": "mapa_viajar", "tema": "teletransportarte desde el mapa",
  "preguntas": ["cómo me teletransporto en el mapa", "teletransportarse desde el mapa", "no puedo teletransportarme en el mapa", "viajar desde el mapa", "tp desde el mapa", "tp a un waypoint", "teletransportarme a un punto del mapa", "tp a una marca del mapa"],
- "respuesta": "Pulsa M y haz clic en «Viajar» para ir a la ciudad, a tu parcela o a tus casas. A los demás sitios se va a pie, con la flecha de «Guíame». Para poder viajar a un lugar, guárdalo con \"/casa guardar\".",
+ "respuesta": "Pulsa M y haz clic en «Viajar» para ir a la ciudad, a tu parcela o a tus casas. A los demás sitios se va a pie, con «Guíame». Para poder viajar a un lugar, guárdalo en «Mis casas».",
  "bedrock": "En Bedrock se viaja con comandos: \"/ciudad\", \"/parcela\" y \"/casa\". Guarda un lugar con \"/casa guardar\" para poder volver a él."},
 
 {"id": "coordenadas", "tema": "ver las coordenadas",
@@ -552,12 +561,49 @@
 
 {"id": "mochila", "tema": "conseguir y usar una mochila",
  "preguntas": ["cómo consigo una mochila", "dónde se compran las mochilas", "cómo abro la mochila", "hay mochilas", "para qué sirve la mochila", "cuánto cuesta una mochila", "llevar más cosas encima", "tengo el inventario lleno en el mundo salvaje", "guardar cosas en la mochila"],
- "respuesta": "Candela las vende en su puesto de la plaza: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho, también dentro del inventario, o escribe \"/mochila\".",
- "bedrock": "Candela las vende en su puesto de la plaza: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Tenla en la mano y úsala para abrirla, o escribe \"/mochila\"."},
+ "respuesta": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho, con la tecla I del modpack o con \"/mochila\".",
+ "bedrock": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Tenla en la mano y úsala para abrirla, o escribe \"/mochila\"."},
+
+{"id": "sastreria", "tema": "la sastrería",
+ "preguntas": ["dónde está la sastrería", "qué vende la abuela Pura", "hay una tienda de ropa", "qué vende la sastrería", "llevar algo en la espalda", "cómo consigo las alas", "ponerme la guitarra a la espalda", "complementos para la espalda"],
+ "respuesta": "La abuela Pura vende mochilas, alas y otros complementos para la espalda en su sastrería, en el centro. Escribe \"/sastreria\" y sigue la flecha."},
+
+{"id": "bazar", "tema": "el Bazar de Gus",
+ "preguntas": ["dónde está el bazar", "qué vende Gus", "armas especiales", "armas exclusivas", "dónde compro una guitarra", "comprar un instrumento", "cómo consigo la trompeta", "comprar la espada medianoche", "objetos divertidos", "tienda de instrumentos"],
+ "respuesta": "Gus Bemol vende armas especiales, instrumentos y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. También salen en las cápsulas de la Calvomática."},
+
+{"id": "aspecto", "tema": "poner el aspecto de un arma especial",
+ "preguntas": ["cómo pongo el aspecto a mi espada", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "qué hace el arma medianoche"],
+ "respuesta": "Sostén un arma tuya del mismo tipo, escribe \"/taller\" en la ciudad y elige el aspecto en «Armas exclusivas»: cuesta 50 monedas. Conserva su daño y sus encantamientos, y añade una habilidad contra las criaturas."},
+
+{"id": "tocar", "tema": "tocar un instrumento",
+ "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
+ "respuesta": "Llévalo en la mano y haz clic derecho: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y haz clic para que suene una melodía. Si lo pierdes, recupéralo gratis en \"/taller\".",
+ "bedrock": "Llévalo en la mano y úsalo: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y úsalo para que suene una melodía. Si lo pierdes, recupéralo gratis en \"/taller\"."},
+
+{"id": "taller", "tema": "el taller de Casilda",
+ "preguntas": ["qué es el taller", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
+ "respuesta": "Escribe \"/taller\" en la ciudad con el objeto en la mano para repararlo por monedas. En la vitrina del día hay tres piezas encantadas, que cambian cada día."},
+
+{"id": "ambiente", "tema": "el ambiente de tu parcela",
+ "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
+ "respuesta": "Escribe \"/parcela ambiente\": hay atardecer, noche estrellada, pétalos y otros, desde 1200 monedas. Pruébalos gratis durante 20 segundos antes de comprar."},
+
+{"id": "recados", "tema": "los recados de los vecinos",
+ "preguntas": ["qué son los recados", "cómo consigo recados", "he terminado las historias de los vecinos", "entregar un recado", "dónde veo los recados"],
+ "respuesta": "Los vecinos sin tienda te piden recados cuando completas su historia: hay dos al día y cada uno se paga a 40 monedas. Míralos con \"/misiones recados\"."},
+
+{"id": "se_compra", "tema": "pedir materiales a otros jugadores",
+ "preguntas": ["cómo pido materiales a otros jugadores", "pagar a otros por materiales", "poner un anuncio de se compra", "encargar materiales a otro jugador"],
+ "respuesta": "Escribe \"/mercado encargos\" en la ciudad: elige qué necesitas, cuánto y a qué precio. Otros jugadores te lo entregan, y lo recoges allí aunque no estuvieras conectado."},
 
 {"id": "mochila_ampliar", "tema": "ampliar tu mochila",
  "preguntas": ["cómo amplío la mochila", "mochila más grande", "cuántos huecos tiene la mochila", "cambiar el color de la mochila", "qué estilos de mochila hay"],
- "respuesta": "Habla con Candela llevando tu mochila encima y elige «Ampliar la mía»: 18 huecos por 600 monedas y 27 por 1500 más. Conserva lo que guardas en ella, su estilo y su color, que se eligen al comprarla."},
+ "respuesta": "Habla con la abuela Pura llevando tu mochila encima y elige «Ampliar la mía»: 18 huecos por 600 monedas y 27 por 1500 más. Conserva lo que guardas en ella, su estilo y su color, que se eligen al comprarla."},
+
+{"id": "mochila_puesta", "tema": "llevar la mochila puesta y recoger objetos con ella",
+ "preguntas": ["cómo me pongo la mochila", "llevar la mochila en la espalda", "la mochila ocupa un hueco", "cómo me quito la mochila", "que la mochila recoja los objetos del suelo", "mejora de recoger objetos de la mochila", "la mochila no sale en el inventario"],
+ "respuesta": "Abre la mochila y pulsa «Ponértela»: va a la espalda y no ocupa un hueco. Con el modpack la ves junto a tu inventario. La abuela Pura vende por 900 monedas la mejora «Recoger objetos»: lo que recojas irá a la mochila puesta."},
 
 {"id": "mochila_muerte", "tema": "tu mochila si mueres o peleas",
  "preguntas": ["pierdo la mochila si muero", "qué pasa con la mochila al morir", "no puedo abrir la mochila", "puedo meter una mochila dentro de otra", "por qué no puedo guardar una shulker en la mochila"],
@@ -685,7 +731,11 @@
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
- "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+ "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+
+{"id": "vales", "tema": "los vales de la Calvomática",
+ "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
+ "respuesta": "Si te toca un premio que ya tienes, recibes vales. Canjéalos por el gorro o el aura que te falte en «Mi colección» (\"/perfil\"), por armas e instrumentos en el Bazar y por complementos en la Sastrería."},
 
 {"id": "suerte", "tema": "la Sala de la Suerte",
  "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos"],
@@ -729,15 +779,19 @@
 
 {"id": "mercado", "tema": "comprar y vender en el mercado",
  "preguntas": ["dónde está la tienda", "dónde compro cosas", "cómo compro en el mercado", "abrir el mercado", "dónde está candela", "cómo vendo mis cosas", "dónde vendo mis recursos", "qué compra candela", "shop", "comprar bloques"],
- "respuesta": ["Escribe \"/mercado\" y sigue la flecha hasta Candela. Allí compras muebles y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe \"/mercado\", sigue la flecha y haz clic en ella para comprar o vender."]},
+ "respuesta": ["Escribe \"/mercado\" y sigue la flecha hasta Candela. Allí compras muebles, plantas y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe \"/mercado\", sigue la flecha y haz clic en ella para comprar o vender."]},
+
+{"id": "comida", "tema": "comprar comida",
+ "preguntas": ["dónde consigo comida", "dónde compro comida", "comprar pan", "quién vende comida", "comprar filetes", "dónde está la pizzería", "quiero una pizza", "quién es Vito"],
+ "respuesta": "Escribe \"/comida\" y sigue la flecha hasta Pizza Calva, en el centro: Vito vende pizzas, carne, pan y dulces por monedas."},
 
 {"id": "mercado_jugadores", "tema": "vender a otros jugadores",
  "preguntas": ["vender algo a otro jugador", "comprar a otros jugadores", "poner un objeto a la venta", "intercambiar con un jugador", "subastar un objeto", "vender un objeto"],
  "respuesta": "Habla con Candela (\"/mercado\") y abre la pestaña Jugadores: haz clic en un objeto de tu inventario y escribe el precio. Recibirás tus monedas aunque no estés conectado."},
 
-{"id": "armeria", "tema": "comprar armas, armaduras y comida",
- "preguntas": ["dónde compro armas", "comprar una armadura", "dónde consigo comida", "comprar un kit", "dónde está la armería", "comprar pociones", "quién vende espadas", "hay kits", "dónde está casilda"],
- "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits, comida y pociones por monedas.", "Casilda vende armas, herramientas y armaduras en la plaza: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
+{"id": "armeria", "tema": "comprar armas, armaduras y pociones",
+ "preguntas": ["dónde compro armas", "comprar una armadura", "comprar un kit", "dónde está la armería", "comprar pociones", "quién vende espadas", "hay kits", "dónde está casilda"],
+ "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits y pociones por monedas.", "Casilda vende armas, herramientas y armaduras en el centro: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
 
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
@@ -823,11 +877,15 @@
 
 {"id": "minijuegos", "tema": "Los Juegos del Calvo",
  "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "convocar un juego", "cómo salgo de los juegos"],
- "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "En \"/juegos\" puedes convocar una partida. Cuando se anuncie en el chat, pulsa Participar. Hay desde patatas calientes hasta un Rey Creeper con muy mal genio."]},
+ "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "En \"/juegos\" puedes convocar una partida. Cuando se anuncie en el chat, pulsa Participar. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
- "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper"],
- "respuesta": "Los sábados y los domingos, a las 12:00, a las 18:00 y a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+ "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
+ "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+
+{"id": "esbirros", "tema": "la pelea contra los esbirros",
+ "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
+ "respuesta": "Son los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo. Convócalos en \"/juegos\": hacen falta tres jugadores. Sal de las marcas rojas y, al final, derrota a los dos últimos casi a la vez."},
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],

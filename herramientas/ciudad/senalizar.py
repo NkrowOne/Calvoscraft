@@ -40,7 +40,7 @@ PLAZA = [((0, -41), [(0, -54), (14, -40), (0, -33), (-15, -40)]), ((0, 41), [(0,
     ((40 * a, 8 * b), [(54 * a, 10 * b), (41 * a, -4 * b), (37 * a, 20 * b), (30 * a, 12 * b)]) for b in (1, -1) for a in (1, -1)]
 # Dentro de la plaza, uno al acabar cada puente, sobre las losas. Aquí la flecha apunta derecha a cada puesto.
 ENTRADAS_PLAZA = [(5, 27), (-6, -28), (23, 15), (-24, 15), (23, -16), (-24, -16)]
-PUESTOS = [("armeria", "Armería", "espada"), ("inmobiliaria", "Inmobiliaria", "casa"), ("mercado", "Mercado", "bolsa"), ("paqueteria", "Paquetería", "caja")]
+PUESTOS = [("inmobiliaria", "Inmobiliaria", "casa"), ("mercado", "Mercado", "bolsa"), ("paqueteria", "Paquetería", "caja")]
 PORTALES = (0.5, -20.5)
 # A la plaza se llega por el puente más cercano, y con ella, a las tiendas.
 BOCAS = [(0, 27), (0, -27), (26, 11), (26, -12), (-27, 11), (-27, -12)]
@@ -50,7 +50,7 @@ SALIDAS = {"norte": [(x, -334) for x in (0, -140, 140)] + [(a, z) for a in (-214
 CERCA_SALIDA = 60  # a menos pasos de una puerta, su flecha va siempre
 # Lo que sirve para orientarse: dónde se llega, qué se lee en la flecha, qué icono lleva y de qué color es.
 LUGARES = {
-    "plaza": (BOCAS, "Plaza", "corona", "centro"), "tiendas": (BOCAS, "Tiendas", "bolsa", "centro"), "noria": ((-84, 58), "Noria", "noria", "oeste"), "cerezo": ((0, -262), "Gran Cerezo", "flor", "norte"),
+    "plaza": (BOCAS, "Plaza", "corona", "centro"), "tiendas": (BOCAS, "Tiendas", "bolsa", "centro"), "sastreria": ((-43, 33), "Sastrería", "bolsa", "centro"), "bazar": ((43, 48), "Bazar", "bolsa", "centro"), "armeria": ((43, -33), "Armería", "espada", "centro"), "comida": ((43, 18), "Comida", "bolsa", "centro"), "noria": ((-84, 58), "Noria", "noria", "oeste"), "cerezo": ((0, -262), "Gran Cerezo", "flor", "norte"),
     "japones": ((-120, -262), "Jardín japonés", "torii", "norte"), "ajedrez": ((120, -262), "Ajedrez", "ajedrez", "norte"), "auditorio": ((-160, -222), "Auditorio", "musica", "norte"),
     "invernadero": ((200, -222), "Invernadero", "hoja", "norte"), "futbol": ((-80, -182), "Fútbol", "balon", "norte"), "laberinto": ((200, -22), "Laberinto", None, "este"), "huerto": ((-200, 58), "Huerto", None, "oeste"),
     "lago_o": ((-178, 14), "Lago", "ola", "oeste"), "lago_e": ((178, 14), "Lago", "ola", "este"),

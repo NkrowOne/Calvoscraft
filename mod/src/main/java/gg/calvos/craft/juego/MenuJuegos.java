@@ -28,7 +28,7 @@ final class MenuJuegos {
 	private static final int ANCHO = 230, MEDIO = 126;
 	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
 	private static final Map<String, String> DIBUJOS = Map.of(
-		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "creeper", "creeper_head", "dice", "breeze_rod", "brocha", "orange_dye"
+		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "esbirros", "iron_axe", "dice", "breeze_rod", "brocha", "orange_dye"
 	);
 
 	private MenuJuegos() {
@@ -70,9 +70,16 @@ final class MenuJuegos {
 	private static void elegir(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
+			if (!k.convocable()) {
+				continue;
+			}
 			String falta = Juegos.falta(j, k);
 			String nombre = falta == null ? "&a" + k.nombre : "&7" + k.nombre + (Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO ? "" : " &e" + falta);
-			String ayuda = falta != null ? "&fDisponible en &e" + falta : "&f" + k.breve + "\n&7" + (k.sola() ? "Desde un jugador" : "Desde dos jugadores");
+			String ayuda = falta != null ? "&fDisponible en &e" + falta : "&f" + k.breve + "\n&7" + switch (k.minimo()) {
+				case 1 -> "Desde un jugador";
+				case 2 -> "Desde dos jugadores";
+				default -> "Desde tres jugadores";
+			};
 			botones.add(Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden("/juegos convocar " + k.clave())), "figura=juego_" + k.clave()));
 		}
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
@@ -93,7 +100,7 @@ final class MenuJuegos {
 			List.of(
 				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
 				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
-					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de este fin de semana." : "Ganas &e" + Asalto.MONEDAS + " monedas &fy &euna tirada gratis&f."
+					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Ganas &e" + Asalto.MONEDAS + " monedas &fy &euna tirada gratis&f."
 				)),
 				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of("Vence en grupo a tres criaturas gigantes y gana &esus trofeos&f.", "Escribe &e/caza &fpara encontrarlas."))
 			),
