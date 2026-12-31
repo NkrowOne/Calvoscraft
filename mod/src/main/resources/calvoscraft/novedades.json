@@ -1,6 +1,27 @@
 {
  "actualizaciones": [
   {
+   "id": "tiradas-tragaperras",
+   "resumen": "tiradas gratis para las tragaperras y más fluidez",
+   "apartados": [
+    {
+     "icono": "gold_ingot",
+     "titulo": "Sala de la Suerte",
+     "cambios": [
+      "La Calvomática puede darte dos tiradas gratis para las tragaperras."
+     ]
+    },
+    {
+     "icono": "spyglass",
+     "titulo": "Gráficos",
+     "solo": "java",
+     "cambios": [
+      "El juego va más fluido con sombreadores en la plaza, en la Sala de la Suerte y en los escenarios de los juegos."
+     ]
+    }
+   ]
+  },
+  {
    "id": "baul-por-pasos",
    "resumen": "tiendas nuevas, armas especiales, instrumentos, mochilas y mapa",
    "apartados": [
