@@ -25,9 +25,10 @@
     },
     {
      "icono": "compass",
-     "titulo": "Avisos",
+     "titulo": "Caminos y avisos",
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
+     "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
       "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto."
      ]
     },
