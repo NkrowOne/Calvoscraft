@@ -283,7 +283,7 @@ def tablero():
 
 
 def taquilla():
-    """El mostrador de la carrera y, detrás, el tablero con lo que paga cada cerdo. A escala 1,3."""
+    """El mostrador de la carrera y, detrás, el tablero con lo que paga cada cerdo. A escala 1,3. Por detrás no pasa de 7,2: ahí está la pared."""
     e = Escultura(((-24, 0, -8), (24, 52, 14)), 0.5)
     b = caja(e)
     e.pon(b(-23, 0, -6, 23, 11.4, 3, 0.5), "nogal")
@@ -296,16 +296,16 @@ def taquilla():
         e.pon(b(u - 0.6, 1.2, -6.9, u + 0.6, 10.8, -5.8, 0.2), "oro")
     # El marco del tablero, con una hilera de bombillas arriba.
     an, al, base = TABLERO
-    e.pon(b(-an / 2 - 1.4, base - 1.4, 8, an / 2 + 1.4, base + al + 1.4, 10.4, 0.5), "nogal2")
-    e.pon(np.maximum(b(-an / 2 - 1.8, base - 1.8, 7.2, an / 2 + 1.8, base + al + 1.8, 9.6, 0.5), -b(-an / 2, base, 0, an / 2, base + al, 9, 0)), "oro")
+    e.pon(b(-an / 2 - 1.4, base - 1.4, 5, an / 2 + 1.4, base + al + 1.4, 7.2, 0.5), "nogal2")
+    e.pon(np.maximum(b(-an / 2 - 1.8, base - 1.8, 4, an / 2 + 1.8, base + al + 1.8, 6.6, 0.5), -b(-an / 2, base, 0, an / 2, base + al, 6, 0)), "oro")
     for s in (-1, 1):
-        e.pon(b(s * 18 - 1, 0, 8.4, s * 18 + 1, base, 10, 0.2), "nogal2")
+        e.pon(b(s * 18 - 1, 0, 5.4, s * 18 + 1, base, 7, 0.2), "nogal2")
     for k, u in enumerate(np.linspace(-an / 2 - 0.6, an / 2 + 0.6, 17)):
-        e.pon(e.bola((u, base + al + 0.9, 7), 0.75), "par" if k % 2 else "impar")
+        e.pon(e.bola((u, base + al + 0.9, 3.8), 0.75), "par" if k % 2 else "impar")
     e.tallar({**PALETA, "par": ENCENDIDA, "impar": APAGADA})
     mirar(e)
     elementos, ims = con_bombillas(e, PALETA, EJE)
-    elementos.append(lamina(8.85, -an / 2, base, an / 2, base + al, "r", EJE))
+    elementos.append(lamina(5.85, -an / 2, base, an / 2, base + al, "r", EJE))
     guardar("suerte/taquilla", elementos, {"t": ims, "r": tablero()})
 
 

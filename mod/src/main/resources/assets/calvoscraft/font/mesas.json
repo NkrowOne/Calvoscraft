@@ -80,7 +80,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_tapete_20.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue306"
@@ -89,7 +89,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_tapete_21.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue307"
@@ -98,7 +98,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_tapete_22.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue308"
@@ -368,7 +368,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_ruleta_20.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue326"
@@ -377,7 +377,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_ruleta_21.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue327"
@@ -386,7 +386,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_ruleta_22.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue328"
@@ -405,7 +405,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_reloj_b_00.png",
    "height": 18,
-   "ascent": -144,
+   "ascent": -163,
    "chars": [
     "\ue32a"
    ]
@@ -683,7 +683,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_carrera_20.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue349"
@@ -692,7 +692,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_carrera_21.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue34a"
@@ -701,7 +701,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_carrera_22.png",
-   "height": 59,
+   "height": 60,
    "ascent": -148,
    "chars": [
     "\ue34b"
@@ -819,7 +819,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_reloj_c_00.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -127,
    "chars": [
     "\ue358"
    ]

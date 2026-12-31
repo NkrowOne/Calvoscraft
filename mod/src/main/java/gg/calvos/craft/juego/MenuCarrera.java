@@ -37,7 +37,7 @@ final class MenuCarrera extends MenuMesa {
 
 	void reloj() {
 		if (!this.tactil) {
-			this.reloj(5, 8, CarreraCerdos.segundos());
+			this.reloj(6, 8, CarreraCerdos.segundos());
 			this.broadcastChanges();
 		}
 	}
@@ -76,7 +76,7 @@ final class MenuCarrera extends MenuMesa {
 			this.alPie(3, icono(Items.GOLD_NUGGET, "&e&lApostar ¤" + this.apuesta(), "&7Por " + CarreraCerdos.CERDOS.get(this.elegido)), j -> this.apostar());
 		}
 		this.alPie(0, icono(Items.ARROW, "&fCerrar"), j -> this.cerrar());
-		this.reloj(5, 8, CarreraCerdos.segundos());
+		this.reloj(6, 8, CarreraCerdos.segundos());
 	}
 
 	@Override
@@ -112,7 +112,7 @@ final class MenuCarrera extends MenuMesa {
 		}
 		t.append(en("marco_cerdo", this.elegido / 3, 4 + 56 * (this.elegido % 3) + this.elegido % 3 / 2, 55));
 		boolean admite = this.admite();
-		t.append(admite ? pieza("fichas_arriba").append(en("elegida_arriba", 0, 7 + 36 * this.ficha(), 36)) : LAMINA.centrar("mesas_llevas", 7.4, 88, mia != null ? "Llevas ¤" + mia.monedas + " por " + CarreraCerdos.CERDOS.get(mia.cerdo) : "La próxima carrera empieza enseguida", CLARO));
+		t.append(admite ? pieza("fichas_arriba").append(en("elegida_arriba", 0, SITIOS[this.ficha()], 36)) : LAMINA.centrar("mesas_llevas", 7.4, 88, mia != null ? "Llevas ¤" + mia.monedas + " por " + CarreraCerdos.CERDOS.get(mia.cerdo) : "La próxima carrera empieza enseguida", CLARO));
 		if (CarreraCerdos.segundos() > 0) {
 			t.append(pieza("reloj_carrera"));
 		}

@@ -8,6 +8,8 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
@@ -39,7 +41,7 @@ abstract class MenuMesa extends Botonera {
 	MenuMesa(int id, Inventory inventario, ServerPlayer j) {
 		super(id, inventario, j);
 		for (int n = 0; n < 36; n++) {
-			Slot antes = this.slots.get(HUECOS + n), nuevo = new Slot(this.abajo, n, antes.x, antes.y);
+			Slot antes = this.slots.get(HUECOS + n), nuevo = new Slot(this.abajo, antes.getContainerSlot(), antes.x, antes.y);
 			nuevo.index = antes.index;
 			this.slots.set(HUECOS + n, nuevo);
 		}
@@ -162,10 +164,18 @@ abstract class MenuMesa extends Botonera {
 		int primera = (fila == 9 ? 0 : fila - 5) * 9 + columna, medio = primera + filas / 2 * 9 + ancho / 2;
 		for (int n = primera; n < primera + 9 * filas; n++) {
 			if ((n - primera) % 9 < ancho && (this.dibujado || n == medio)) {
-				this.abajo.setItem(n, this.dibujado ? marcar(con(icono.copy(), "nada"), casilla(primera), caja) : icono);
+				ItemStack i = this.dibujado ? marcar(con(fila == 9 ? mudo(icono) : icono.copy(), "nada"), casilla(primera), caja) : icono;
+				this.abajo.setItem(n, i);
 				this.acciones.put(casilla(n), accion);
 			}
 		}
+	}
+
+	/** Sin nombre: lo que hay en la fila de la mano lo escribe Minecraft encima de ella, y ya se lee en el botón. */
+	private static ItemStack mudo(ItemStack icono) {
+		ItemStack i = icono.copy();
+		i.set(DataComponents.ITEM_NAME, Component.empty());
+		return i;
 	}
 
 	/** El puesto en el menú de una casilla del inventario: las tres filas de arriba van antes que la de la mano. */
@@ -186,11 +196,14 @@ abstract class MenuMesa extends Botonera {
 		}
 	}
 
+	/** Dónde empieza cada ficha para elegir. Los mismos que en generar_menu_mesas.py. */
+	protected static final int[] SITIOS = {7, 49, 92, 134};
+
 	/** Las cuatro fichas para elegir. @param y dónde empieza su dibujo @param alto lo que mide */
 	protected final void fichas(int fila, int filas, double y, double alto) {
 		for (int k = 0; k < FICHAS.length; k++) {
 			int cual = k;
-			this.zona(fila, filas, 2 * k, 2, icono(new net.minecraft.world.item.Item[] {Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.GOLD_INGOT, Items.GOLD_BLOCK}[k], (k == this.ficha() ? "&a&l" : "&f") + "Apostar ¤" + FICHAS[k]), x -> this.elegir(cual), 7.4 + 36 * k, y, 34.4, alto);
+			this.zona(fila, filas, 2 * k + k / 3, k == 2 ? 3 : 2, icono(new net.minecraft.world.item.Item[] {Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.GOLD_INGOT, Items.GOLD_BLOCK}[k], (k == this.ficha() ? "&a&l" : "&f") + "Apostar ¤" + FICHAS[k]), x -> this.elegir(cual), SITIOS[k] + 0.4, y, 34.4, alto);
 		}
 	}
 

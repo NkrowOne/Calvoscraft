@@ -40,7 +40,7 @@ final class MenuVeintiuna extends MenuMesa {
 	}
 
 	private boolean admite() {
-		return this.partida.fase == Fase.LIBRE || this.partida.fase == Fase.APUESTAS && this.mio() == null || this.partida.fase == Fase.RESULTADO;
+		return this.partida.fase == Fase.LIBRE || this.partida.fase == Fase.APUESTAS && this.mio() == null || this.partida.repite(this.mio());
 	}
 
 	void reloj() {
@@ -74,9 +74,7 @@ final class MenuVeintiuna extends MenuMesa {
 		} else {
 			this.alPie(0, icono(Items.ARROW, "&fCerrar"), j -> this.cerrar());
 			if (this.admite()) {
-				if (this.mio() == null) {
-					this.fichas(6, 3, 141.4, 49);
-				}
+				this.fichas(6, 3, 141.4, 49);
 				this.alPie(3, icono(Items.GOLD_NUGGET, "&e&lApostar ¤" + this.apuesta()), j -> this.apostar());
 			}
 		}
@@ -179,8 +177,8 @@ final class MenuVeintiuna extends MenuMesa {
 		// La banda: cómo va la apuesta.
 		String banda = p == null ? this.admite() ? "Elige tu apuesta" : "Ronda en juego" : p.recibe < 0 ? "Tu apuesta: ¤" + p.apuesta : p.recibe > p.apuesta ? "Ganas ¤" + (p.recibe - p.apuesta) : p.recibe == p.apuesta ? "Empate: recuperas ¤" + p.apuesta : "Pierdes ¤" + p.apuesta;
 		t.append(LAMINA.centrar("mesas_banda", 8.4, CENTRO, banda, p == null || p.recibe < 0 ? CLARO : p.recibe > p.apuesta ? VERDE : p.recibe == p.apuesta ? CLARO : ROJO));
-		if (p == null && this.admite()) {
-			t.append(pieza("fichas_medio")).append(en("elegida_medio", 0, 7 + 36 * this.ficha(), 36));
+		if (this.admite()) {
+			t.append(pieza("fichas_medio")).append(en("elegida_medio", 0, SITIOS[this.ficha()], 36));
 		} else {
 			this.companeros(t);
 		}
@@ -206,8 +204,24 @@ final class MenuVeintiuna extends MenuMesa {
 				n++;
 			}
 		}
-		if (n == 0) {
-			t.append(LAMINA.centrar("mesas_lista1", 7, CENTRO, "Juegas a solas con " + this.partida.quien(), SUAVE));
+		Puesto mia = this.mio();
+		if (n > 0) {
+			return;
 		}
+		if (mia == null) {
+			t.append(LAMINA.centrar("mesas_lista1", 7, CENTRO, "Mesa libre", SUAVE));
+			return;
+		}
+		// Si no hay nadie más, lo que puede recibir.
+		this.recibe(t, 0, "Si ganas", 2 * mia.apuesta);
+		this.recibe(t, 1, "Si empatas", mia.apuesta);
+		if (mia.mano.size() < 3 && !mia.hecho || mia.vistas < 2) {
+			this.recibe(t, 2, "Veintiuna con dos cartas", Veintiuna.natural(mia.apuesta));
+			this.recibe(t, 3, "Si doblas y ganas", 4 * mia.apuesta);
+		}
+	}
+
+	private void recibe(MutableComponent t, int n, String cuando, int cuanto) {
+		t.append(pieza("renglon", n)).append(LAMINA.escribir("mesas_lista" + n, 7, 11, cuando, SUAVE)).append(LAMINA.escribir("mesas_lista" + n, 7, 136, "¤" + cuanto, CLARO));
 	}
 }

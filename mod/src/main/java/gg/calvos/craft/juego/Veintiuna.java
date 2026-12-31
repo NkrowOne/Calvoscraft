@@ -106,6 +106,11 @@ final class Veintiuna {
 		return as && n + 10 <= TOPE ? n + 10 : n;
 	}
 
+	/** Lo que se recibe con veintiuna de salida. */
+	static int natural(int apuesta) {
+		return apuesta + apuesta * SEIS / CINCO;
+	}
+
 	/** Lo que recibe por esa mano, contando su apuesta. */
 	static int paga(List<Integer> mano, List<Integer> crupier, int apuesta) {
 		int suya = suma(mano), otra = suma(crupier);
@@ -114,7 +119,7 @@ final class Veintiuna {
 			return 0;
 		}
 		if (natural || delCrupier) {
-			return natural && delCrupier ? apuesta : natural ? apuesta + apuesta * SEIS / CINCO : 0;
+			return natural && delCrupier ? apuesta : natural ? natural(apuesta) : 0;
 		}
 		return otra > TOPE || suya > otra ? 2 * apuesta : suya == otra ? apuesta : 0;
 	}
@@ -191,14 +196,18 @@ final class Veintiuna {
 			return this.mesa.centro().distanceTo(j.position()) < LEJOS;
 		}
 
+		/** Si juega solo, no hace falta esperar a que se recoja la mesa. */
+		boolean repite(Puesto p) {
+			return this.fase == Fase.RESULTADO && p != null && this.sentados().size() == 1;
+		}
+
 		/** @return null si está hecho, o por qué no */
 		String apostar(ServerPlayer j, int cuanto) {
 			if (!this.cerca(j)) {
 				return "Acércate a la mesa para apostar.";
 			}
 			Puesto antes = this.de(j.getUUID());
-			// Si juega solo, no hace falta esperar a que se recoja la mesa.
-			if (this.fase == Fase.RESULTADO && antes != null && this.sentados().size() == 1) {
+			if (this.repite(antes)) {
 				this.recoger();
 				antes = null;
 			}

@@ -1386,7 +1386,7 @@ def mesas():
                 f"v.g = {vueltas * 360:g} * (1 - math.pow(1 - t.u, {frena:g}));",
                 f"v.a = v.g - {P('para')} * {360 / 37:.5f} - {bola * 360:g} * math.pow(1 - t.b, {frena_bola:g});",
                 "t.cae = math.clamp((t.b - 0.7) / 0.3, 0, 1); t.bote = math.abs(math.cos(t.cae * 450)) * (1 - t.cae);",
-                f"v.lejos = t.b < 0.7 ? 1 : ({dentro:g} + {r((fuera - dentro) * 0.9)} * t.bote) / {fuera:g};",
+                f"v.lejos = q.life_time - v.desde > {giro / 20 + 5:g} ? 0 : (t.b < 0.7 ? 1 : ({dentro:g} + {r((fuera - dentro) * 0.9)} * t.bote) / {fuera:g});",  # sin tirada no hay bola
                 f"v.alto = {escala:g} * (t.b < 0.7 ? 0.9 : 0.42 + 0.48 * t.bote);"]})
 
     # Las fichas del tapete: una por casilla. Cada propiedad lleva quince.

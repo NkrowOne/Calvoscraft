@@ -44,6 +44,8 @@ public final class MesasCasino {
 	/** Lo que se agranda cada modelo: las mismas cifras que en herramientas/esculpir_mesas.py. */
 	private static final float VEINTIUNA = 1.5F, RULETA = 2.1F, TAQUILLA = 1.3F;
 	private static final Brightness PLENA = new Brightness(15, 15);
+	/** Hasta dónde se dibujan, en tramos de 64 bloques: las mesas, desde toda la sala; lo que hay encima, solo de cerca. */
+	private static final float LEJOS = 0.6F, CERCA = 0.35F;
 
 	private static final List<Mesa> MESAS = new ArrayList<>();
 	private static final List<Plato> PLATOS = new ArrayList<>();
@@ -115,7 +117,7 @@ public final class MesasCasino {
 		l.setYRot(giro);
 		l.setTransformation(new Transformation(null, new Quaternionf().rotateX((float) Math.toRadians(grados - 90)), new Vector3f(tamano), null));
 		l.setBrightnessOverride(PLENA);
-		l.setViewRange(0.4F);
+		l.setViewRange(CERCA);
 		return l;
 	}
 
@@ -153,7 +155,7 @@ public final class MesasCasino {
 			this.nivel = nivel;
 			Vec3 p = s.en(0, 0, -ATRAS);
 			this.sitio = new Sitio(p.x, p.y, p.z, s.giro());
-			SalaSuerte.quieta(nivel, "mesa_veintiuna", this.sitio, 1.5 * VEINTIUNA, VEINTIUNA, SalaSuerte.LUZ);
+			SalaSuerte.quieta(nivel, "mesa_veintiuna", this.sitio, 1.5 * VEINTIUNA, VEINTIUNA, SalaSuerte.LUZ, LEJOS);
 		}
 
 		private static double puntos(double n) {
@@ -259,9 +261,12 @@ public final class MesasCasino {
 		private final ServerLevel nivel;
 		private final Sitio sitio;
 		private final int numeros;
-		private final Vida.Pieza disco, bola, enBedrock, fichas, fichasBedrock;
-		private Component puestas = Component.empty();
-		private final int[] deBedrock = new int[3];
+		private final Vida.Pieza disco, enBedrock;
+		private final Vec3 eje, tapete;
+		/** Solo existen mientras se juega: la bola, desde que sale hasta que se recoge, y las fichas, mientras haya alguna. */
+		private Adorno.Figura bola;
+		private Adorno.Letrero fichas;
+		private FigurasBedrock.Ancla fichasBedrock;
 		/** El hueco en el que está la bola, contado en el sentido de las agujas del reloj. */
 		private int hueco, tiradas;
 		private int t = Integer.MAX_VALUE;
@@ -270,15 +275,13 @@ public final class MesasCasino {
 			this.nivel = nivel;
 			this.sitio = s;
 			this.numeros = 37;
-			SalaSuerte.quieta(nivel, "mesa_ruleta", s, 1.5 * RULETA, RULETA, SalaSuerte.LUZ);
+			SalaSuerte.quieta(nivel, "mesa_ruleta", s, 1.5 * RULETA, RULETA, SalaSuerte.LUZ, LEJOS);
 			// En el modelo el plato está hacia x positiva, que de frente queda a la izquierda.
 			Vec3 p = s.en(-puntos(CENTRO), puntos(ALTO), 0);
-			this.disco = SalaSuerte.pieza(nivel, "plato", p, MEDIO, SalaSuerte.LUZ, 0.8F, medio -> this.disco(1));
-			this.bola = SalaSuerte.pieza(nivel, "bola", p, MEDIO, PLENA, 0.6F, medio -> this.bola(1));
+			this.disco = SalaSuerte.pieza(nivel, "plato", p, MEDIO, SalaSuerte.LUZ, LEJOS, medio -> this.disco(1));
+			this.eje = p;
 			this.enBedrock = Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "plato").con("giro", s.giro()).con("para", this.hueco).con("tirada", this.tiradas));
-			Vec3 q = s.en(puntos(7), puntos(7.7), puntos(5.0));
-			this.fichas = Vida.poner(q.x, q.y, q.z, () -> tumbado(nivel, this.puestas, s.giro(), 0, RULETA * 2 * PUNTO / 0.25F, true));
-			this.fichasBedrock = Vida.poner(q.x, q.y, q.z, () -> new FigurasBedrock.Ancla(nivel, "fichas").con("giro", s.giro()).con("a", this.deBedrock[0]).con("b", this.deBedrock[1]).con("c", this.deBedrock[2]));
+			this.tapete = s.en(puntos(7), puntos(7.7), puntos(5.0));
 		}
 
 		private static double puntos(double n) {
@@ -307,6 +310,10 @@ public final class MesasCasino {
 			this.t = 0;
 			this.hueco = hueco;
 			this.tiradas = (this.tiradas + 1) % 256;
+			this.sinBola();
+			this.bola = SalaSuerte.figura(this.nivel, "bola", MEDIO, PLENA, CERCA, medio -> this.bola(0));
+			this.bola.setPos(this.eje.x, this.eje.y - MEDIO, this.eje.z);
+			Vida.pasajera(this.nivel, this.bola);
 			SalaSuerte.decir(this.enBedrock, "para", hueco);
 			SalaSuerte.decir(this.enBedrock, "tirada", this.tiradas);
 		}
@@ -317,33 +324,50 @@ public final class MesasCasino {
 			if (n < GIRO + PASO && n % PASO == 0) {
 				double u = Math.min(1, (n + LLEGA) / (double) GIRO);
 				SalaSuerte.mover(this.disco, this.disco(u), LLEGA);
-				SalaSuerte.mover(this.bola, this.bola(u), LLEGA);
+				this.bola.mover(this.bola(u), LLEGA);
+			}
+		}
+
+		private void sinBola() {
+			if (this.bola != null) {
+				this.bola.discard();
+				this.bola = null;
+			}
+		}
+
+		/** Vacía la mesa para la tirada siguiente. */
+		public void recoger() {
+			this.sinBola();
+			if (this.fichas != null) {
+				this.fichas.discard();
+				this.fichasBedrock.discard();
+				this.fichas = null;
 			}
 		}
 
 		/** Las fichas de la mesa. @param que la de cada casilla del tapete, de 1 a 4, o 0 si está vacía: cinco filas de catorce @param casillas las mismas, por su apuesta */
 		public void fichas(int[] que, boolean[] casillas) {
 			StringBuilder s = new StringBuilder();
-			boolean alguna = false;
 			for (int f = 0; f < FILAS; f++) {
 				s.append(f == 0 ? "" : "\n");
 				for (int c = 0; c < COLUMNAS; c++) {
 					int n = que[f * COLUMNAS + c];
-					alguna |= n > 0;
 					s.append(n == 0 ? HUECO : (char) (FICHA + n - 1));
 				}
 			}
-			this.puestas = alguna ? letra(s.toString(), "fichas") : Component.empty();
-			if (this.fichas.viva()) {
-				((Adorno.Letrero) this.fichas.entidad).setText(this.puestas);
+			if (this.fichas == null || this.fichas.isRemoved()) {
+				this.fichas = tumbado(this.nivel, Component.empty(), this.sitio.giro(), 0, RULETA * 2 * PUNTO / 0.25F, true);
+				this.fichas.setPos(this.tapete);
+				Vida.pasajera(this.nivel, this.fichas);
+				this.fichasBedrock = new FigurasBedrock.Ancla(this.nivel, "fichas").con("giro", this.sitio.giro()).poner(this.tapete.x, this.tapete.y, this.tapete.z);
 			}
+			this.fichas.setText(letra(s.toString(), "fichas"));
 			for (int i = 0; i < 3; i++) {
 				int bits = 0;
 				for (int k = 0; k < 15 && 15 * i + k < casillas.length; k++) {
 					bits |= casillas[15 * i + k] ? 1 << k : 0;
 				}
-				this.deBedrock[i] = bits;
-				SalaSuerte.decir(this.fichasBedrock, "abc".substring(i, i + 1), bits);
+				this.fichasBedrock.con("abc".substring(i, i + 1), bits);
 			}
 		}
 
@@ -454,9 +478,9 @@ public final class MesasCasino {
 					return c;
 				});
 			}
-			SalaSuerte.quieta(nivel, "taquilla", taquilla, 1.5 * TAQUILLA, TAQUILLA, SalaSuerte.LUZ);
+			SalaSuerte.quieta(nivel, "taquilla", taquilla, 1.5 * TAQUILLA, TAQUILLA, SalaSuerte.LUZ, LEJOS);
 			// Las cifras del tablero: la columna de la derecha y la línea del título.
-			Vec3 p = taquilla.en(puntos(16), puntos(18.6), -puntos(8.6)), q = taquilla.en(0, puntos(18.6 + 6 * 3.75 + 0.55), -puntos(8.6));
+			Vec3 p = taquilla.en(puntos(16), puntos(18.6), -puntos(5.4)), q = taquilla.en(0, puntos(18.6 + 6 * 3.75 + 0.55), -puntos(5.4));
 			this.pagos = Vida.poner(p.x, p.y, p.z, () -> letrero(nivel, this.dePagos, taquilla.giro(), (float) puntos(3.75) / 0.25F));
 			this.estado = Vida.poner(q.x, q.y, q.z, () -> letrero(nivel, this.deEstado, taquilla.giro(), (float) puntos(2.7) / 0.25F));
 			this.pizarra = Vida.poner(p.x, p.y, p.z, () -> {
@@ -477,7 +501,7 @@ public final class MesasCasino {
 			l.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 			l.setYRot(giro);
 			l.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
-			l.setViewRange(0.5F);
+			l.setViewRange(LEJOS);
 			return l;
 		}
 

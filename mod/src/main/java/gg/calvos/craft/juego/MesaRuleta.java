@@ -242,9 +242,10 @@ final class MesaRuleta {
 			a.jugada = null;
 			if (this.fase == Fase.APUESTAS) {
 				this.apuestas.remove(a);
-				this.pintar();
 				if (this.apuestas.isEmpty()) {
-					this.fase = Fase.LIBRE;
+					this.recoger();
+				} else {
+					this.pintar();
 				}
 			} else {
 				Casino.premio(a.quien, JUEGO, a.recibe - a.total(), this.plato.encima());
@@ -362,7 +363,7 @@ final class MesaRuleta {
 		private void recoger() {
 			this.apuestas.clear();
 			this.fase = Fase.LIBRE;
-			this.pintar();
+			this.plato.recoger();
 		}
 
 		private void sonar(UUID quien, String cual, float volumen, SoundEvent siNo) {

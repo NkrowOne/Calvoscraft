@@ -122,10 +122,14 @@ def fichas_sueltas():
     return im
 
 
+#: Dónde empieza cada ficha del selector. Los mismos que en MenuMesa.java.
+SITIOS = (7, 49, 92, 134)
+
+
 def selector(l, y, r, letra, alto):
     """Las cuatro, para elegir. @param y dónde empieza su casilla"""
-    for k, v in enumerate(FICHAS):
-        x = 7.4 + 36 * k
+    for x, v in zip(SITIOS, FICHAS):
+        x += 0.4
         l.caja(x, y, 34.4, alto, 5, (0, 0, 0, 60))
         ficha(l, x + 17.2, y + alto / 2 - 0.4, r, v, letra)
 
@@ -144,7 +148,8 @@ def elegida(alto):
 
 def cuerpo(l):
     """Tapa las casillas del inventario, que aquí no se ven."""
-    l.caja(-2.2, 33, 180.4, 186, 0, tono((66, 22, 34), OSCURO, 33, 200))
+    l.caja(-2.2, 33, 180.4, 180, 0, tono((66, 22, 34), OSCURO, 33, 200))
+    l.caja(-2.2, 200, 180.4, 20.2, 5, OSCURO)
 
 
 def pano(l, y, h, r=6):
@@ -176,10 +181,11 @@ def pie(clase, x, w):
     return l.lista()
 
 
-def reloj(x, y):
+def reloj(x, y, fondo=True):
     """La esfera que acompaña a los segundos que faltan. El número lo pone el juego, abajo a la derecha de su casilla."""
     l = Lienzo(x, y, 18, 18)
-    l.caja(x + 0.4, y + 0.6, 17.2, 16.6, 4, (0, 0, 0, 110))
+    if fondo:
+        l.caja(x + 0.4, y + 0.6, 17.2, 16.6, 4, (0, 0, 0, 110))
     l.disco(x + 6.4, y + 6.4, 4.6, HILO)
     l.disco(x + 6.4, y + 6.4, 3.7, (60, 24, 32))
     l.trazo([(x + 6.4, y + 4), (x + 6.4, y + 6.6), (x + 8.2, y + 7.6)], 0.8, CREMA)
@@ -189,7 +195,7 @@ def reloj(x, y):
 # --- Veintiuna -------------------------------------------------------------------------------------------------------------------
 
 def tapete():
-    l = Lienzo(-4, 33, 184, 187)
+    l = Lienzo(-4, 33, 184, 188)
     cuerpo(l)
     pano(l, 34.5, 90.5)
     l.trazo([(12, 79.4), (164, 79.4)], 0.5, (236, 190, 96, 120))
@@ -241,7 +247,7 @@ def casilla(l, x, y, w, h, c):
 
 
 def ruleta():
-    l = Lienzo(-4, 33, 184, 187)
+    l = Lienzo(-4, 33, 184, 188)
     cuerpo(l)
     l.caja(4, 34.3, 168, 91.2, 5, tono(PANO, PANO2, 34, 125))
     for n in range(1, 37):
@@ -290,7 +296,7 @@ def retrato(i, lado, cabeza=False):
 
 
 def carrera():
-    l = Lienzo(-4, 33, 184, 187)
+    l = Lienzo(-4, 33, 184, 188)
     cuerpo(l)
     for i, nombre in enumerate(cerdos()):
         x, y = 5 + 56.5 * (i % 3), 35 + 36 * (i // 3)
@@ -348,12 +354,12 @@ def main():
         "tapete": pieza(tapete(), -4, 33, "tapete"), "reglas_veintiuna": pieza(reglas(), 5, 50, "reglas"), "reloj_veintiuna": pieza(reloj(151, 35), 151, 35, "reloj_a"),
         "fichas_medio": pieza(fichas_medio(), 5, 139, "fichas_medio"), "elegida_medio": [sola(elegida(49), 140, "elegida_medio")],
         "renglon": [pieza(renglon(n), 5, 140, f"renglon{n}") for n in range(4)],
-        "ruleta": pieza(ruleta(), -4, 33, "ruleta"), "elegida": [sola(elegida(16.6), 157, "elegida")], "reloj_ruleta": pieza(reloj(151, 157), 151, 157, "reloj_b"),
+        "ruleta": pieza(ruleta(), -4, 33, "ruleta"), "elegida": [sola(elegida(16.6), 157, "elegida")], "reloj_ruleta": pieza(reloj(151, 176, False), 151, 176, "reloj_b"),
         "tapada": [[sola(tapada(c), y, f"tapada{f}{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))] for f, y in enumerate((36, 54, 72, 90, 108))],
         "ficha": [sola(con_ficha(), y, f"ficha{f}") for f, y in enumerate((42, 60, 78, 96, 114, 146))],
         "salido": [sola(salido(c), 178, f"salido{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))],
         "carrera": pieza(carrera(), -4, 33, "carrera"), "marco_cerdo": [sola(marco(), 34 + 36 * f, f"marco{f}") for f in range(2)], "retrato": [sola(grande(i), 141, f"retrato{i}") for i in range(6)],
-        "fichas_arriba": pieza(fichas_arriba(), 5, 107, "fichas_arriba"), "elegida_arriba": [sola(elegida(16.6), 107, "elegida_arriba")], "reloj_carrera": pieza(reloj(151, 107), 151, 107, "reloj_c"),
+        "fichas_arriba": pieza(fichas_arriba(), 5, 107, "fichas_arriba"), "elegida_arriba": [sola(elegida(16.6), 107, "elegida_arriba")], "reloj_carrera": pieza(reloj(151, 140, False), 151, 140, "reloj_c"),
     }
     for clase in CLASES:
         trozos[f"pie_{clase}"] = [pieza(pie(clase, x, w), int(x), 198, f"pie_{clase}{n}") for n, (x, w) in enumerate(PIE)]
@@ -398,14 +404,14 @@ if __name__ == "__main__":
         for k, c in enumerate((12, 9 + 13 * 3, 36)):
             en(carta(c), 0, 40 + 17 * k, 83)
         en(fichas_medio(), 0, 5, 139)
-        en(elegida(49), 0, 43, 140)
+        en(elegida(49), 0, 49, 140)
         en(total("normal"), 0, 103, 48)
         en(total("natural"), 0, 103, 93)
         en(reloj(0, 0), 0, 151, 35)
         en(tapada(ROJO), 1, 7, 36)
         en(con_ficha(), 1, 14, 42)
         en(elegida(16.6), 1, 7, 157)
-        en(reloj(0, 0), 1, 151, 157)
+        en(reloj(0, 0, False), 1, 151, 176)
         en(salido(ROJO), 1, 8, 178)
         en(marco(), 2, 4, 34)
         en(fichas_arriba(), 2, 5, 107)

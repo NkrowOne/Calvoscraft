@@ -42,7 +42,7 @@ final class MenuRuleta extends MenuMesa {
 
 	void reloj() {
 		if (!this.tactil) {
-			this.reloj(7, 8, this.partida.segundos());
+			this.reloj(8, 8, this.partida.segundos());
 			this.broadcastChanges();
 		}
 	}
@@ -155,7 +155,7 @@ final class MenuRuleta extends MenuMesa {
 		if (this.partida.fase() != Fase.GIRA && this.total() > 0) {
 			this.alPie(2, icono(Items.GOLD_NUGGET, "&e&lApostar ¤" + this.total()), j -> this.apostar());
 		}
-		this.reloj(7, 8, this.partida.segundos());
+		this.reloj(8, 8, this.partida.segundos());
 	}
 
 	@Override
@@ -203,7 +203,7 @@ final class MenuRuleta extends MenuMesa {
 		if (!this.dibujado) {
 			return Texto.de("&0&lRuleta");
 		}
-		MutableComponent t = this.cabecera(FIGURA, "Ruleta", frase).append(pieza("ruleta")).append(en("elegida", 0, 7 + 36 * this.ficha(), 36));
+		MutableComponent t = this.cabecera(FIGURA, "Ruleta", frase).append(pieza("ruleta")).append(en("elegida", 0, SITIOS[this.ficha()], 36));
 		if (this.partida.segundos() > 0) {
 			t.append(pieza("reloj_ruleta"));
 		}

@@ -104,15 +104,17 @@ public final class SalaSuerte {
 
 	/** @param medio la mitad de lo que ocupa, en bloques: fuera de ahí el cliente no la dibuja */
 	static Vida.Pieza pieza(ServerLevel nivel, String modelo, Vec3 p, float medio, Brightness luz, float lejos, Forma forma) {
-		return Vida.poner(p.x, p.y - medio, p.z, () -> {
-			Adorno.Figura f = new Adorno.Figura(nivel, "suerte/" + modelo, Adorno::conGraficos);
-			f.setTransformation(forma.en(medio));
-			f.setBrightnessOverride(luz);
-			f.setViewRange(lejos);
-			f.setWidth(2 * medio * 1.42F);
-			f.setHeight(2 * medio);
-			return f;
-		});
+		return Vida.poner(p.x, p.y - medio, p.z, () -> figura(nivel, modelo, medio, luz, lejos, forma));
+	}
+
+	static Adorno.Figura figura(ServerLevel nivel, String modelo, float medio, Brightness luz, float lejos, Forma forma) {
+		Adorno.Figura f = new Adorno.Figura(nivel, "suerte/" + modelo, Adorno::conGraficos);
+		f.setTransformation(forma.en(medio));
+		f.setBrightnessOverride(luz);
+		f.setViewRange(lejos);
+		f.setWidth(2 * medio * 1.42F);
+		f.setHeight(2 * medio);
+		return f;
 	}
 
 	interface Forma {
@@ -120,9 +122,14 @@ public final class SalaSuerte {
 	}
 
 	static Vida.Pieza quieta(ServerLevel nivel, String modelo, Sitio s, double alto, float escala, Brightness luz) {
+		return quieta(nivel, modelo, s, alto, escala, luz, 1.5F);
+	}
+
+	/** @param lejos hasta dónde se dibuja, en tramos de 64 bloques */
+	static Vida.Pieza quieta(ServerLevel nivel, String modelo, Sitio s, double alto, float escala, Brightness luz, float lejos) {
 		Vec3 p = s.en(0, alto, 0);
 		Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("suerte/" + modelo)).con("giro", s.giro));
-		return pieza(nivel, modelo, p, 1.5F * escala, luz, 1.5F, medio -> Adorno.forma(0, medio, 0, s.frente(), escala));
+		return pieza(nivel, modelo, p, 1.5F * escala, luz, lejos, medio -> Adorno.forma(0, medio, 0, s.frente(), escala));
 	}
 
 	static void mover(Vida.Pieza p, Transformation forma, int tics) {
