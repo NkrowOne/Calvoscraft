@@ -7,8 +7,8 @@
 const crypto = require('node:crypto');
 
 /** Céntimos de cada paquete, con el IVA incluido. De uno en uno se puede comprar la cantidad justa: nadie paga por cupones que no necesita. */
-const PAQUETES = { 5: 499, 11: 999, 24: 1999, 80: 5999, 140: 9999 };
-const SUELTO = 119, SUELTOS = 4;
+const PAQUETES = { 5: 699, 11: 1199, 24: 2199, 80: 6199, 130: 9999 };
+const SUELTO = 149, SUELTOS = 4;
 /** Los cupones que cuesta cada parcela, como en Cupones.java. */
 const PARCELAS = { mediana: 80, grande: 115 };
 /** @returns los céntimos de esa cantidad, o 0 si no se vende */

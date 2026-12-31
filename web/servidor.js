@@ -271,7 +271,7 @@ function paginaCupones(req, res, que, { jugador, enlace = '', historial = [], co
   const compras = historial.map((c) => `<li><b>${tienda.cuantos(c.cupones)}</b><span>${FECHA.format(c.cuando)}</span><span>${euros(c.importe)}${c.devuelto >= c.importe ? ', devueltos' : c.devuelto ? `, devueltos ${euros(c.devuelto)}` : ''}</span>${c.desistir ? `<form method="post" action="/cupones/desistir"><input type="hidden" name="j" value="${escapar(enlace)}"><input type="hidden" name="pago" value="${escapar(c.pago)}"><button>Desistir del contrato aquí</button></form>` : ''}</li>`);
   const html = rellenar(plantillaCupones, partes, {
     ...DATOS, ...PRECIOS, DISCORD: escapar(DISCORD), JUGADOR: escapar(jugador?.nombre || ''), TIENE: tienda.cuantos(Math.abs(jugador?.tiene || 0)), ENLACE: escapar(enlace), AVISO: escapar(aviso), LLEGAN: tienda.cuantos(llegan), HISTORIAL: compras.join('\n'), EXPOSITOR,
-    GRANDES_80: GRANDES(80, jugador?.parcelas), GRANDES_140: GRANDES(140, jugador?.parcelas), QUEDAN_MEDIANA: QUEDAN(jugador?.parcelas?.mediana), QUEDAN_GRANDE: QUEDAN(jugador?.parcelas?.grande),
+    GRANDES_80: GRANDES(80, jugador?.parcelas), GRANDES_130: GRANDES(130, jugador?.parcelas), QUEDAN_MEDIANA: QUEDAN(jugador?.parcelas?.mediana), QUEDAN_GRANDE: QUEDAN(jugador?.parcelas?.grande),
     PAGO: escapar(compra?.pago || ''), COMPRA: tienda.cuantos(compra?.cupones || 0), FECHA: FECHA.format(compra?.cuando || 0), IMPORTE: euros(compra?.importe || 0), SIN_USAR: tienda.cuantos(compra?.sinUsar || 0), DEVUELVE: euros(compra?.desistir || 0), AHORA: HORA.format(Date.now()),
   });
   enviar(req, res, codigo, { 'Content-Type': TIPOS['.html'], ...PAGO }, html);

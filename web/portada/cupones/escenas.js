@@ -49,7 +49,7 @@ export async function p80(L, q) { const { s, pinta } = L.escena(+q.get('w'), +q.
   for (const [x, y, z, ry, e, n] of [[-1.02, .06, -1.5, .34, .8, 5], [1.06, .1, -1.6, -.46, .8, 11], [.02, -.42, .2, -.2, .92, 23]]) { const g = await lleno(L, n); g.position.set(x, y, z); g.rotation.set(.3, ry, 0); g.scale.setScalar(e); s.add(g); }
   await varios(L, s, [[-1.75, -1.18, 1.3, -.7, .3, .42, .5], [1.72, -1.2, 1.3, -.7, -.4, -.3, .5], [-2.0, .98, .2, .3, .5, .5, .42], [2.02, 1.02, .2, -.3, -.5, -.4, .42]]);
   chispas(L, s, [[-2.2, .3, 1, .13], [2.2, .2, 1, .16], [-1.2, 1.62, 1, .1], [1.2, 1.64, 1, .12], [0, 1.5, 1, .15]]); pinta(); }
-export async function p140(L, q) { const { s, pinta } = L.escena(+q.get('w'), +q.get('h'), { z: 11, luz: .86 });
+export async function p130(L, q) { const { s, pinta } = L.escena(+q.get('w'), +q.get('h'), { z: 11, luz: .86 });
   for (const [x, y, z, ry, e, n] of [[-1.75, .02, -1.6, .5, .82, 5], [1.8, .02, -1.6, -.3, .82, 11], [-1.18, -.62, .3, .3, .8, 17], [1.2, -.62, .3, -.45, .8, 29], [.02, .16, -.9, -.1, 1.0, 23]]) { const g = await lleno(L, n, 2.2); g.position.set(x, y, z); g.rotation.set(.3, ry, 0); g.scale.setScalar(e); s.add(g); }
   s.position.y = -.2;
   const c = corona(L); c.position.set(.02, 1.62, .1); c.rotation.set(.32, -.5, .06); c.scale.setScalar(.52); s.add(c);

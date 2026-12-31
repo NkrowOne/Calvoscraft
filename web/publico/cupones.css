@@ -35,32 +35,33 @@
 .tienda fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: clamp(.7rem, 1.3vw, 1.15rem); min-width: 0; padding: 0; border: 0; }
 .paquete { --arriba: #4d3aa8; --abajo: #1f1351; --filo: #8d7be0; --brillo: #a08cff; position: relative; display: block; cursor: pointer; transition: translate .2s, filter .2s; }
 .p5 { --arriba: #2d63e0; --abajo: #15195e; --filo: #7fb0ff; --brillo: #6fb4ff; }
-.p11 { --arriba: #f0318a; --abajo: #54128a; --filo: var(--borde); --brillo: #ffd9f0; }
+.p11 { --arriba: #f0318a; --abajo: #54128a; --filo: #ffa6d6; --brillo: #ffd9f0; }
 .p24 { --arriba: #8f36f2; --abajo: #2a0c66; --filo: #dcaaff; --brillo: #ffce62; }
 .p80 { --arriba: #12a08f; --abajo: #08294f; --filo: #83f2dc; --brillo: #a9ffe9; }
-.p140 { --arriba: #45187c; --abajo: #14061f; --filo: #ffcb45; --brillo: #ffb21f; grid-column: span 3; margin-top: .8rem; }
-:is(.p5, .p24, .p80) { margin-top: 1.9rem; }
+.p130 { --arriba: #45187c; --abajo: #14061f; --filo: #ffcb45; --brillo: #ffb21f; grid-column: span 3; margin-top: .8rem; }
+:is(.p5, .p11, .p24, .p80):not(.destacado) { margin-top: 1.9rem; }
 .sueltos { margin-top: .8rem; }
+.destacado { --filo: var(--borde); }
 .paquete > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .naipe, .naipe::before { --e: 5px; clip-path: polygon(0 calc(2 * var(--e)), var(--e) calc(2 * var(--e)), var(--e) var(--e), calc(2 * var(--e)) var(--e), calc(2 * var(--e)) 0, calc(100% - 2 * var(--e)) 0, calc(100% - 2 * var(--e)) var(--e), calc(100% - var(--e)) var(--e), calc(100% - var(--e)) calc(2 * var(--e)), 100% calc(2 * var(--e)), 100% calc(100% - 2 * var(--e)), calc(100% - var(--e)) calc(100% - 2 * var(--e)), calc(100% - var(--e)) calc(100% - var(--e)), calc(100% - 2 * var(--e)) calc(100% - var(--e)), calc(100% - 2 * var(--e)) 100%, calc(2 * var(--e)) 100%, calc(2 * var(--e)) calc(100% - var(--e)), var(--e) calc(100% - var(--e)), var(--e) calc(100% - 2 * var(--e)), 0 calc(100% - 2 * var(--e))); }
 .naipe { --b: 5px; position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; height: 100%; padding: .4rem 1.05rem 1.15rem; background: var(--filo); text-align: center; }
 .naipe::before { content: ""; position: absolute; z-index: -1; inset: var(--b); background: radial-gradient(75% 34% at 50% 25%, color-mix(in srgb, var(--brillo) 62%, #0000), #0000), linear-gradient(var(--arriba), var(--abajo) 74%); }
-.p11 .naipe { padding-top: 1.7rem; }
+.destacado .naipe { padding-top: 1.7rem; }
 .naipe > img { width: 100%; max-height: 10.4rem; object-fit: contain; transition: scale .25s; filter: drop-shadow(0 .7rem .8rem #14052f80); }
-.p11 .naipe > img { scale: 1.06; }
+.destacado .naipe > img { scale: 1.06; }
 /* El Pro, apaisado: el tesoro a la izquierda y las cuentas a la derecha */
-.p140 .naipe { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-content: center; align-items: center; justify-items: center; column-gap: clamp(1rem, 2vw, 1.8rem); padding: 1.3rem clamp(1.2rem, 2.4vw, 2.2rem) 1.4rem 1rem; }
-.p140 .naipe::before { background: radial-gradient(38% 80% at 27% 48%, #ffb21fd9, #e0338f73 52%, #0000), linear-gradient(100deg, var(--arriba), var(--abajo) 80%); }
-.p140 .naipe > img { grid-row: 1 / span 4; max-height: 20rem; }
-.p140 .cuantos { font-size: clamp(1.9rem, 2.9vw, 2.6rem); color: #ffe07a; }
-.p140 .ejemplo { flex-direction: row; align-items: center; gap: .9rem; font-size: 1.1rem; text-align: start; }
-.p140 .parcela { width: 7.6rem; }
-.p140 .precio { font-size: clamp(2.8rem, 4.4vw, 3.9rem); }
+.p130 .naipe { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-content: center; align-items: center; justify-items: center; column-gap: clamp(1rem, 2vw, 1.8rem); padding: 1.3rem clamp(1.2rem, 2.4vw, 2.2rem) 1.4rem 1rem; }
+.p130 .naipe::before { background: radial-gradient(38% 80% at 27% 48%, #ffb21fd9, #e0338f73 52%, #0000), linear-gradient(100deg, var(--arriba), var(--abajo) 80%); }
+.p130 .naipe > img { grid-row: 1 / span 4; max-height: 20rem; }
+.p130 .cuantos { font-size: clamp(1.9rem, 2.9vw, 2.6rem); color: #ffe07a; }
+.p130 .ejemplo { flex-direction: row; align-items: center; gap: .9rem; font-size: 1.1rem; text-align: start; }
+.p130 .parcela { width: 7.6rem; }
+.p130 .precio { font-size: clamp(2.8rem, 4.4vw, 3.9rem); }
 .parcela { width: 5.6rem; margin-inline: auto; filter: drop-shadow(0 .3rem .4rem #0007); }
 .p80 .ejemplo { align-items: center; }
 /* Quien no puede conseguir una parcela ve los aspectos en su lugar */
-:is(.p80, .p140) .ejemplo:has(.minis) { flex-direction: column; gap: .3rem; text-align: center; }
-:is(.p80, .p140) .minis img { width: 2.6rem; margin-inline: -.38rem; }
+:is(.p80, .p130) .ejemplo:has(.minis) { flex-direction: column; gap: .3rem; text-align: center; }
+:is(.p80, .p130) .minis img { width: 2.6rem; margin-inline: -.38rem; }
 .paquete:hover { translate: 0 -.35rem; }
 .paquete:hover .naipe > img { scale: 1.07; }
 .paquete:has(> :checked) { filter: drop-shadow(0 0 1.4rem color-mix(in srgb, var(--filo) 75%, #0000)); }
@@ -117,7 +118,7 @@
 .tarifa .p11 { --arriba: #f0318a; --abajo: #54128a; --brillo: #ffd9f0; }
 .tarifa .p24 { --arriba: #8f36f2; --abajo: #2a0c66; --brillo: #ffce62; }
 .tarifa .p80 { --arriba: #12a08f; --abajo: #08294f; --brillo: #a9ffe9; }
-.tarifa .p140 { --arriba: #45187c; --abajo: #14061f; --brillo: #ffb21f; grid-column: auto; margin: 0; }
+.tarifa .p130 { --arriba: #45187c; --abajo: #14061f; --brillo: #ffb21f; grid-column: auto; margin: 0; }
 .tarifa img { width: 100%; height: clamp(5rem, 9vw, 7.4rem); object-fit: contain; }
 .tarifa span { display: block; }
 .tarifa b { font-weight: 400; font-size: 1.55em; }
@@ -233,31 +234,32 @@
   .lema p { margin: .8rem auto 0; }
   .lema .quien { justify-content: center; margin-top: .9rem; font-size: .98rem; }
   .tienda, .entrada { margin-top: -2.9rem; }
-  /* El recomendado, a lo ancho; el de 5 y el de 24, en pareja; después, el de 80, el Pro y los sueltos */
+  /* El recomendado, a lo ancho; los otros dos pequeños, en pareja; después, el de 80, el Pro y los sueltos */
   .tienda fieldset { grid-template-columns: 1fr 1fr; gap: .8rem; align-items: stretch; }
-  .p11 { order: -1; grid-column: 1 / -1; margin-top: .8rem; }
-  .p80, .p140, .sueltos { grid-column: 1 / -1; }
-  .tienda :is(.p5, .p24, .p80) { margin-top: 0; }
-  .p140 { margin-top: 1.1rem; }
+  .destacado { order: -1; grid-column: 1 / -1; margin-top: .8rem; }
+  .p80, .p130, .sueltos { grid-column: 1 / -1; }
+  .tienda :is(.p5, .p11, .p24, .p80):not(.destacado) { margin-top: 0; }
+  .p130 { margin-top: 1.1rem; }
   .sueltos { margin-top: 0; }
-  :is(.p11, .p80, .sueltos) .naipe { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: .7rem; padding: 1.5rem 1.1rem 1.2rem .8rem; }
-  :is(.p11, .p80, .sueltos) .naipe > img { grid-row: 1 / span 3; }
-  :is(.p11, .p80, .sueltos) .ejemplo { grid-column: 1 / -1; font-size: .95rem; }
-  :is(.p11, .p80) .ahorro { justify-self: center; }
+  :is(.destacado, .p80, .sueltos) .naipe { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: .7rem; padding: 1.5rem 1.1rem 1.2rem .8rem; }
+  :is(.destacado, .p80, .sueltos) .naipe > img { grid-row: 1 / span 3; }
+  :is(.destacado, .p80, .sueltos) .ejemplo { grid-column: 1 / -1; font-size: .95rem; }
+  :is(.destacado, .p80) .ahorro { justify-self: center; }
   .p80 .ejemplo:not(:has(.minis)) { flex-direction: row; font-size: 1.05rem; }
   .p80 .parcela { margin: 0; }
   .contador { justify-self: center; }
   .sueltos .cuantos { align-self: end; }
   .naipe { padding-inline: .8rem; }
-  :is(.p5, .p24) .cuantos { font-size: 1.38rem; }
+  :is(.p5, .p11, .p24):not(.destacado) .cuantos { font-size: 1.38rem; }
   .p5 .minis img { width: 2.5rem; }
-  .p24 .minis img { width: 1.95rem; margin-inline: -.36rem; }
-  :is(.p5, .p24) .ejemplo { font-size: .88rem; }
-  .p140 .naipe { grid-template-columns: 1fr; padding: 1.6rem 1.1rem 1.2rem; }
-  .p140 .naipe::before { background: radial-gradient(75% 40% at 50% 27%, #ffb21fd9, #e0338f73 52%, #0000), linear-gradient(var(--arriba), var(--abajo) 80%); }
-  .p140 .naipe > img { grid-row: auto; margin-bottom: .4rem; }
-  .p140 .cuantos { font-size: 2.1rem; }
-  .p140 .ejemplo { justify-content: center; }
+  .p24:not(.destacado) .minis img { width: 1.95rem; margin-inline: -.36rem; }
+  .p24.destacado .minis img { width: 2.9rem; margin-inline: -.3rem; }
+  :is(.p5, .p11, .p24):not(.destacado) .ejemplo { font-size: .88rem; }
+  .p130 .naipe { grid-template-columns: 1fr; padding: 1.6rem 1.1rem 1.2rem; }
+  .p130 .naipe::before { background: radial-gradient(75% 40% at 50% 27%, #ffb21fd9, #e0338f73 52%, #0000), linear-gradient(var(--arriba), var(--abajo) 80%); }
+  .p130 .naipe > img { grid-row: auto; margin-bottom: .4rem; }
+  .p130 .cuantos { font-size: 2.1rem; }
+  .p130 .ejemplo { justify-content: center; }
   .solares ul { grid-template-columns: 1fr; }
   .solares li { padding-inline: .9rem 1rem; gap: .8rem; }
   .solares .vale { font-size: 1.4rem; }

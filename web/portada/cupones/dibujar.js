@@ -20,7 +20,7 @@ try { const q = new URLSearchParams(location.search); await E[q.get('e')](L, q);
 const JUEGOS = ['bosque', 'runas', 'reloj', 'cuervo', 'sol', 'dragon', 'segador'];
 /** nombre, escena, ancho, alto y lo que pide la escena */
 const IMAGENES = [
-  ['cupon', 'p1', 760, 560], ['cupones-5', 'p5', 760, 560], ['cupones-11', 'p11', 760, 560], ['cupones-24', 'p24', 760, 560], ['cupones-80', 'p80', 760, 560], ['cupones-140', 'p140', 1100, 700],
+  ['cupon', 'p1', 760, 560], ['cupones-5', 'p5', 760, 560], ['cupones-11', 'p11', 760, 560], ['cupones-24', 'p24', 760, 560], ['cupones-80', 'p80', 760, 560], ['cupones-130', 'p130', 1100, 700],
   ['parcela-mediana', 'parcela', 520, 460, { k: 'mediana:0:.1:.134' }], ['parcela-grande', 'parcela', 640, 560, { k: 'grande:0:.12:.095' }], 
   ...['fondo', 'armas', 'delante'].map((capa) => [`cupones-portada-${capa}`, 'portada', 1500, 1100, { capa }]),
   ...JUEGOS.flatMap((j) => ['espada', 'pico'].map((t) => [`aspecto-${j}-${t}`, 'sola', 360, 360, { k: `${j}_${t}`, t: 2.05 }])),

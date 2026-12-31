@@ -68,20 +68,22 @@ test('precios: cada ejemplo gasta su paquete entero, y los aspectos de la págin
   const java = fs.readFileSync(path.join(__dirname, '../../mod/src/main/java/gg/calvos/craft/juego/Aspectos.java'), 'utf8');
   const suyos = [...java.matchAll(/new Aspecto\("(\w+)", "([^"]+)", Armas\.Tipo\.\w+, Material\.(\w+), 0, (\d+), "([^"]+)"\)/g)].map(([, clave, nombre, para, cupones, que]) => [clave, nombre, para.toLowerCase(), Number(cupones), que]);
   assert.deepEqual(aspectos.map((a) => [a.clave, a.nombre, a.para, a.cupones, a.que]), suyos, 'si cambian, ejecuta web/portada/cupones/empaquetar.py');
-  assert.deepEqual([1, 4, 5, 11, 24, 80, 140].map(precio), [119, 476, 499, 999, 1999, 5999, 9999]);
-  for (const n of [0, -1, 1.5, 7, 28, 141, NaN]) assert.equal(precio(n), 0);
+  assert.deepEqual([1, 4, 5, 11, 24, 80, 130].map(precio), [149, 596, 699, 1199, 2199, 6199, 9999]);
+  for (const n of [0, -1, 1.5, 7, 28, 140, NaN]) assert.equal(precio(n), 0);
 });
 
 test('parcelas: cuestan lo mismo que en el juego y solo se ofrecen a quien puede conseguirlas', async () => {
   const java = fs.readFileSync(path.join(__dirname, '../../mod/src/main/java/gg/calvos/craft/juego/Cupones.java'), 'utf8');
   assert.deepEqual(JSON.parse(java.match(/int\[\]\[\] PAQUETES = (.+);/)[1].replaceAll('{', '[').replaceAll('}', ']')).map(([n, vale]) => [vale, precio(n)]).filter(([a, b]) => a !== b), []);
-  assert.deepEqual([minimo(1), minimo(PARCELAS.mediana), minimo(PARCELAS.grande)], [119, 5999, 8997]);
-  assert.deepEqual([grandes(80, { mediana: 3, grande: 2 }), grandes(140, { mediana: 3, grande: 2 })], [['mediana', 'Una parcela mediana'], ['grande', 'Una parcela grande y 25 cupones más']]);
-  assert.deepEqual([grandes(80, { mediana: -1, grande: 2 }), grandes(140, { mediana: 3, grande: 0 })], [[null, 'Los 47 aspectos y 11 cupones más'], ['mediana', 'Una parcela mediana y 60 cupones más']]);
+  assert.deepEqual([minimo(1), minimo(PARCELAS.mediana), minimo(PARCELAS.grande)], [149, 6199, 9597]);
+  // Cuanto más grande, más barato sale cada cupón.
+  for (const [i, n] of [5, 11, 24, 80, 130].entries()) assert.ok(precio(n) / n < precio([1, 5, 11, 24, 80][i]) / [1, 5, 11, 24, 80][i], n);
+  assert.deepEqual([grandes(80, { mediana: 3, grande: 2 }), grandes(130, { mediana: 3, grande: 2 })], [['mediana', 'Una parcela mediana'], ['grande', 'Una parcela grande y 15 cupones más']]);
+  assert.deepEqual([grandes(80, { mediana: -1, grande: 2 }), grandes(130, { mediana: 3, grande: 0 })], [[null, 'Los 47 aspectos y 11 cupones más'], ['mediana', 'Una parcela mediana y 50 cupones más']]);
   const ve = async (m, g) => (await fetch(`${url}/cupones?j=${enlace({ m, g })}`)).text();
   const libre = await ve(51, 1), nada = await ve(-1, 0);
-  assert.ok(libre.includes('Quedan 51 libres') && libre.includes('Queda 1 libre') && libre.includes('Una parcela grande y 25 cupones más'));
-  assert.ok(nada.includes('Ya tienes una') && nada.includes('Ahora no queda ninguna libre') && nada.includes('Los 47 aspectos y 71 cupones más') && !nada.includes('Una parcela mediana'));
+  assert.ok(libre.includes('Quedan 51 libres') && libre.includes('Queda 1 libre') && libre.includes('Una parcela grande y 15 cupones más'));
+  assert.ok(nada.includes('Ya tienes una') && nada.includes('Ahora no queda ninguna libre') && nada.includes('Los 47 aspectos y 61 cupones más') && !nada.includes('Una parcela mediana'));
 });
 
 test('página: con el enlace del juego enseña quién compra, los precios y el modo de prueba', async () => {
@@ -90,7 +92,7 @@ test('página: con el enlace del juego enseña quién compra, los precios y el m
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.match(r.headers.get('content-security-policy'), /form-action 'self' http:\/\/127\.0\.0\.1:\d+$/);
   assert.ok(html.includes('&#60;b&#62;Mal') && !html.includes('<b>Mal'), 'el nombre va escapado');
-  assert.ok(html.includes('Tienes <b>3 cupones</b>') && html.includes('Modo de prueba') && html.includes('Ahorras 3,10\u00a0€') && !html.includes('{{') && !html.includes('<!--si:'));
+  assert.ok(html.includes('Tienes <b>3 cupones</b>') && html.includes('Modo de prueba') && html.includes('Ahorras 4,40\u00a0€') && !html.includes('{{') && !html.includes('<!--si:'));
   for (const [, ruta] of html.matchAll(/(?:src|href|data-\w+)="(\/[^"#]+)"/g)) assert.equal((await fetch(url + ruta)).status, 200, ruta);
 });
 
@@ -123,7 +125,7 @@ test('compra: lo que se pide a Stripe, el aviso firmado y la entrega al juego', 
   const p = stripe.pedidos.at(-1), articulo = p.line_items[0].price_data;
   assert.equal(p.mode, 'payment');
   assert.equal(p.managed_payments.enabled, 'true');
-  assert.deepEqual([articulo.currency, articulo.unit_amount, articulo.tax_behavior, articulo.product_data.name], ['eur', '999', 'inclusive', '11 cupones de CalvosCraft']);
+  assert.deepEqual([articulo.currency, articulo.unit_amount, articulo.tax_behavior, articulo.product_data.name], ['eur', '1199', 'inclusive', '11 cupones de CalvosCraft']);
   assert.equal(p.metadata.jugador, EDGAR);
   assert.deepEqual(p.payment_intent_data.metadata, p.metadata, 'una devolución se reconoce por el pago');
   assert.ok(!Number.isNaN(Date.parse(p.metadata.acepta)), 'queda constancia de que aceptó');
@@ -131,7 +133,7 @@ test('compra: lo que se pide a Stripe, el aviso firmado y la entrega al juego', 
   const r = await juego();
   assert.equal(r.real, false);
   const [aviso] = suyos(r, sesion);
-  assert.deepEqual([aviso.tipo, aviso.id, aviso.jugador, aviso.cupones, aviso.importe, aviso.real], ['compra', sesion.id, EDGAR, 11, 999, false]);
+  assert.deepEqual([aviso.tipo, aviso.id, aviso.jugador, aviso.cupones, aviso.importe, aviso.real], ['compra', sesion.id, EDGAR, 11, 1199, false]);
   const html = await (await fetch(vuelta)).text();
   assert.ok(html.includes('11 cupones para NkrowOne'));
   assert.ok((await (await fetch(`${url}/cupones?j=${enlace()}`)).text()).includes('Tus compras'));
@@ -139,13 +141,13 @@ test('compra: lo que se pide a Stripe, el aviso firmado y la entrega al juego', 
 
 test('sueltos: se pagan los justos', async () => {
   const { sesion } = await comprar({ cupones: 'sueltos', sueltos: '1' });
-  assert.deepEqual([sesion.amount_total, sesion.nombre], [119, '1 cupón de CalvosCraft']);
+  assert.deepEqual([sesion.amount_total, sesion.nombre], [149, '1 cupón de CalvosCraft']);
   assert.equal(suyos(await juego(), sesion)[0].cupones, 1);
 });
 
 test('Pro: el paquete más grande llega entero', async () => {
-  const { sesion } = await comprar({ cupones: '140' });
-  assert.deepEqual([sesion.amount_total, suyos(await juego(), sesion)[0].cupones], [9999, 140]);
+  const { sesion } = await comprar({ cupones: '130' });
+  assert.deepEqual([sesion.amount_total, suyos(await juego(), sesion)[0].cupones], [9999, 130]);
 });
 
 test('avisos: repetidos, cuentan una vez; sin firma, viejos o cambiados, ninguna', async () => {
@@ -193,7 +195,7 @@ test('devoluciones: entera, por partes y reclamación al banco', async () => {
   await stripe.reclamar(pago, 'closed', 'lost');
   await stripe.reclamar(pago, 'closed', 'won');
   const l = suyos(await juego(), sesion).filter((a) => a.tipo !== 'compra').map((a) => [a.tipo, a.devuelto / a.total]);
-  assert.deepEqual(l, [['devolucion', 333 / 999], ['devolucion', 1], ['reclamacion', 1], ['reclamacion', 0]]);
+  assert.deepEqual(l, [['devolucion', 333 / 1199], ['devolucion', 1], ['reclamacion', 1], ['reclamacion', 0]]);
 });
 
 test('desistimiento: devuelve solo lo que no se ha usado, una vez, y a nadie más', async () => {
@@ -202,11 +204,11 @@ test('desistimiento: devuelve solo lo que no se ha usado, una vez, y a nadie má
   assert.equal((await pide(0, { confirmo: 'si' })).status, 400, 'ya los ha usado');
   assert.equal((await pide(7, { confirmo: 'si', j: enlace({ id: OTRO, c: 7 }) })).status, 400, 'la compra es de otro');
   const antes = await (await pide(7)).text();
-  assert.ok(antes.includes('Confirmar desistimiento') && antes.includes('7 cupones') && antes.includes('6,35'));
+  assert.ok(antes.includes('Confirmar desistimiento') && antes.includes('7 cupones') && antes.includes('7,63'));
   assert.equal(devuelto(), 0, 'hasta que no lo confirma, no se devuelve nada');
   assert.ok((await (await pide(7, { confirmo: 'si' })).text()).includes('Desistimiento registrado'));
   assert.equal((await pide(7, { confirmo: 'si' })).status, 400);
-  assert.equal(devuelto(), 635);
+  assert.equal(devuelto(), 763);
   const [aviso] = suyos(await juego(), sesion).filter((a) => a.tipo === 'devolucion');
   assert.equal(Math.round((11 * aviso.devuelto) / aviso.total), 7, 'el juego retira los mismos');
   stripe.pagos.get(pago).latest_charge.amount_refunded = 0;

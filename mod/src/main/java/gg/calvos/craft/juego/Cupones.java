@@ -65,7 +65,7 @@ public final class Cupones {
 	private static final String WEB = entorno("CUPONES_WEB", "https://minecraft.calvos.gg").replaceAll("/+$", ""), SECRETO = entorno("CUPONES_SECRETO", "");
 	private static final int SECRETO_MINIMO = 32;
 	/** Los que se venden juntos y sus céntimos, como en web/cupones.js: de ahí sale lo que se enseña en euros (ver {@link #minimo}). */
-	private static final int[][] PAQUETES = {{1, 119}, {5, 499}, {11, 999}, {24, 1999}, {80, 5999}, {140, 9999}};
+	private static final int[][] PAQUETES = {{1, 149}, {5, 699}, {11, 1199}, {24, 2199}, {80, 6199}, {130, 9999}};
 	/** Lo que cuesta algo de tantas monedas, de más a menos. Por debajo de la última cantidad, solo con monedas. */
 	private static final int[][] EQUIVALE = {{18_000, 8}, {10_000, 5}, {7_500, 4}, {4_000, 3}, {1_800, 2}, {1_000, 1}};
 	/** Los que sirven para algo más que divertirse: con dinero darían ventaja. */
@@ -292,7 +292,7 @@ public final class Cupones {
 
 	// --- Las parcelas ----------------------------------------------------------------------------------------------------
 
-	/** Los precios se han fijado en euros: la mediana, un paquete de 59,99, y la grande, unos 90. 0, la que es gratis. */
+	/** Los precios se han fijado en euros: la mediana, un paquete de 61,99, y la grande, 95,97. 0, la que es gratis. */
 	static int cuesta(Plano.Tamano t) {
 		return switch (t) {
 			case PEQUENA -> 0;
