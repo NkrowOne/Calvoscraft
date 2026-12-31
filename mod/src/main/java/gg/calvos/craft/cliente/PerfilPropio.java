@@ -13,8 +13,9 @@ import net.minecraft.util.ARGB;
  * aquí se enseñan solo los de la que está abierta. Mide siempre lo mismo, para que al cambiar de pestaña nada se mueva.
  */
 final class PerfilPropio {
-	private static final int ANCHO = 780, CABECERA = 104, DENTRO = 348, MARGEN = 16, AIRE = 8, TITULO = 24, LADO = 270, PIE = 40, FILA = 75, AVISO = 54;
+	private static final int ANCHO = 780, CABECERA = 104, DENTRO = 348, MARGEN = 16, AIRE = 8, TITULO = 24, LADO = 270, PIE = 40, FILA = 75, AVISO = 54, ARRIBA = 40;
 	private static final int ROJO = 0xFFF0504C;
+	private static final String NOTIFICACIONES = "notificaciones";
 	/** Lo que se ve la foto del fondo de una tarjeta, de 0 a 1. */
 	private static final float FOTO = .88F;
 	private static final Map<String, Tinte> TINTES = Map.of("hoy", Tinte.AZUL, "progreso", Tinte.BRONCE, "casa", Tinte.VERDE, "ciudad", Tinte.INDIGO, "amigos", Tinte.ROSA, "ajustes", Tinte.ACERO);
@@ -25,6 +26,8 @@ final class PerfilPropio {
 	private final Map<String, String> marcas;
 	private String abierta;
 	private boolean avisos;
+	/** La página de Ajustes en la que se elige qué avisos salen. */
+	private boolean notificaciones;
 	private boolean leidos;
 	private float ax, ay, aw, ah;
 
@@ -35,6 +38,9 @@ final class PerfilPropio {
 		if (this.abierta.equals("avisos")) {
 			this.abierta = "hoy";
 			this.avisos = true;
+		} else if (this.abierta.equals(NOTIFICACIONES)) {
+			this.abierta = "ajustes";
+			this.notificaciones = true;
 		}
 		ultima = this.abierta;
 	}
@@ -46,7 +52,13 @@ final class PerfilPropio {
 		String zona = zona(b);
 		if (zona.equals("pestana")) {
 			this.abierta = ultima = b.marcas.get("clave");
+			this.avisos = this.notificaciones = false;
+			return true;
+		}
+		if (NOTIFICACIONES.equals(b.marcas.get("abre"))) {
+			this.abierta = ultima = "ajustes";
 			this.avisos = false;
+			this.notificaciones = true;
 			return true;
 		}
 		if (zona.equals("campana")) {
@@ -102,7 +114,11 @@ final class PerfilPropio {
 		p.caja(x, y + 72, w, CABECERA - 72, 0, 0x66000000);
 		VentanaPropia.bajoCabecera(p, x, y + CABECERA, w);
 		this.cabecera(p, x, y, w, salida);
-		this.cuerpo(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
+		if (this.notificaciones) {
+			this.notificaciones(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
+		} else {
+			this.cuerpo(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
+		}
 		if (this.avisos) {
 			this.avisos(p, x + w - MARGEN - 424, y + 58);
 		}
@@ -332,10 +348,7 @@ final class PerfilPropio {
 			p.texto("gruesa_18", grande, x + w - 14 - p.mide("gruesa_18", grande), medio + 7, 0xFFFFD66E);
 		} else if (b.marcas.containsKey("puesto")) {
 			cabe -= 44;
-			boolean si = b.marcas.get("puesto").equals("1");
-			p.caja(x + w - 51, medio - 11, 38, 22, 11, 0x60000000);
-			p.caja(x + w - 50, medio - 10, 36, 20, 10, si ? VentanaPropia.VERDE : VentanaPropia.HUNDIDA);
-			p.caja(x + w - (si ? 32 : 48), medio - 8, 16, 16, 8, 0xFFFFFFFF);
+			interruptor(p, x + w - 51, medio - 11, b.marcas.get("puesto").equals("1"));
 		}
 		figura(p, b, x + 12 + lado / 2F, medio, lado, conBotones ? 0 : b.sobre);
 		String nombre = conBotones && b.marcas.containsKey("lejos") ? "" : b.ayuda == null ? "" : b.ayuda;
@@ -358,6 +371,77 @@ final class PerfilPropio {
 			int van = Integer.parseInt(n[0]), de = Integer.parseInt(n[1]);
 			barra(p, x + 14, py, w - 28, 7, van, de);
 			p.texto("gruesa_13", van + " de " + de, x + 14, py + 23, van >= de ? VentanaPropia.VERDE : 0xFFFFD66E);
+		}
+	}
+
+	private static void interruptor(Pintor p, float x, float y, boolean si) {
+		p.caja(x, y, 38, 22, 11, 0x60000000);
+		p.caja(x + 1, y + 1, 36, 20, 10, si ? VentanaPropia.VERDE : VentanaPropia.HUNDIDA);
+		p.caja(x + (si ? 19 : 3), y + 3, 16, 16, 8, 0xFFFFFFFF);
+	}
+
+	/** Arriba, lo de silenciarlas un rato; debajo, un interruptor por tipo, en dos columnas. */
+	private void notificaciones(Pintor p, float x, float y, float w) {
+		List<Boton> todas = this.de(NOTIFICACIONES);
+		boolean calla = false;
+		List<Boton> tipos = new ArrayList<>();
+		for (Boton b : todas) {
+			if (zona(b).equals("arriba")) {
+				calla = "0".equals(b.marcas.get("puesto"));
+				this.arriba(p, b, x, y, w, calla);
+			} else if (zona(b).equals("interruptor")) {
+				tipos.add(b);
+			}
+		}
+		int filas = Math.max(1, Math.ceilDiv(tipos.size(), 2));
+		float cw = (w - AIRE) / 2, ch = (DENTRO - ARRIBA - AIRE * filas) / filas;
+		for (int i = 0; i < tipos.size(); i++) {
+			Boton b = tipos.get(i);
+			int k = todas.indexOf(b) + 1;
+			this.tipo(p, b, k < todas.size() && zona(todas.get(k)).equals("dentro") ? todas.get(k) : null, x + i % 2 * (cw + AIRE), y + ARRIBA + AIRE + i / 2 * (ch + AIRE), cw, ch, calla);
+		}
+	}
+
+	private void arriba(Pintor p, Boton b, float x, float y, float w, boolean calla) {
+		VentanaPropia.seccion(p, "Notificaciones", x, y + 25, 0);
+		p.texto("fina_12", VentanaPropia.plano(b.getMessage()), x + p.mide("gruesa_15", "Notificaciones") + 24, y + 24, calla ? 0xFFFFD66E : VentanaPropia.SUAVE);
+		float bw = p.mide("gruesa_13", b.marcas.get("pulsa")) + 32;
+		this.poner(b, x + w - bw, y + 4, bw, 32, !this.avisos);
+		if (calla) {
+			VentanaPropia.dorado(p, x + w - bw, y + 4, bw, 32, b.sobre, b.hundido);
+		} else {
+			VentanaPropia.macizo(p, x + w - bw, y + 4, bw, 32, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO, b.sobre, b.hundido);
+		}
+		p.texto("gruesa_13", b.marcas.get("pulsa"), x + w - bw + 16, y + 23 + 2 * b.hundido, calla ? VentanaPropia.TINTA : 0xFFFFFFFF);
+	}
+
+	/** @param discord el que activa los mensajes privados de Ivy, o null */
+	private void tipo(Pintor p, Boton b, Boton discord, float x, float y, float w, float h, boolean calla) {
+		boolean si = b.marcas.get("puesto").equals("1"), sale = si && !calla;
+		this.poner(b, x, y, w, h, !this.avisos);
+		fondo(p, b, x, y, w, h);
+		float c = y + h / 2 - 1.5F + 2 * b.hundido, der = x + w - 14, tx = x + h - 2;
+		float antes = p.alfa;
+		p.alfa *= sale ? 1 : .5F;
+		VentanaPropia.posada(p, b.marcas.get("figura"), x + h / 2, c, Math.round(h - 20), b.sobre);
+		interruptor(p, der - 38, c - 11, si);
+		p.alfa = antes;
+		der -= 50;
+		if (discord != null) {
+			boolean esta = discord.marcas.get("puesto").equals("1");
+			this.poner(discord, der - 32, c - 16, 32, 32, !this.avisos);
+			discord.cortado = true; // Solo lleva el dibujo: al pasar el ratón dice qué es.
+			// El logo de Discord ya es azul: encendido va sobre blanco y apagado, sobre lo oscuro.
+			VentanaPropia.macizo(p, der - 32, c - 16, 32, 32, esta ? 0xFFFFFFFF : VentanaPropia.HUNDIDA, esta ? 0xFFDDE3FF : VentanaPropia.HUNDIDA, esta ? 0xFFFFFFFF : VentanaPropia.FILO, discord.sobre, discord.hundido);
+			p.imagen("discord", der - 26, c - 9 + 2 * discord.hundido, 20, 15, esta ? 0xFFFFFFFF : 0x70FFFFFF);
+			der -= 42;
+		}
+		float cabe = der - tx;
+		p.texto("gruesa_15", p.recortar("gruesa_15", VentanaPropia.plano(b.getMessage()), cabe), tx, c - 2, sale ? VentanaPropia.BLANCO : VentanaPropia.SUAVE);
+		if (b.ayuda != null) {
+			String d = p.recortar("fina_12", b.ayuda, cabe);
+			p.texto("fina_12", d, tx, c + 15, si ? VentanaPropia.SUAVE : 0xFFFFD66E);
+			b.cortado = !d.equals(b.ayuda);
 		}
 	}
 
@@ -445,7 +529,7 @@ final class PerfilPropio {
 		p.icono("siguiente", x + w - 16, y + PIE / 2F, 10, ARGB.srgbLerp(b.sobre, VentanaPropia.BARRA, VentanaPropia.BLANCO));
 	}
 
-	/** Lo que ha pasado mientras no estaba, debajo de la campana. */
+	/** Los que ha guardado la campana, debajo de ella. */
 	private void avisos(Pintor p, float x, float y) {
 		this.leer();
 		List<Boton> l = this.de("avisos");
@@ -456,8 +540,13 @@ final class PerfilPropio {
 		this.ah = h;
 		VentanaPropia.marco(p, x, y, w, h);
 		VentanaPropia.seccion(p, "Avisos", x + 14, y + 26, 0);
-		String t = "Mientras no estabas";
-		p.texto("fina_12", t, x + w - 15 - p.mide("fina_12", t), y + 25, VentanaPropia.APAGADO);
+		for (Boton b : this.zonas("gestionar")) {
+			String t = VentanaPropia.plano(b.getMessage());
+			float bw = p.mide("gruesa_13", t) + 22;
+			this.poner(b, x + w - 8 - bw, y + 8, bw, 26, true);
+			VentanaPropia.macizo(p, x + w - 8 - bw, y + 8, bw, 26, VentanaPropia.CARTA2, VentanaPropia.CARTA, VentanaPropia.OTRO, b.sobre, b.hundido);
+			p.texto("gruesa_13", t, x + w + 3 - bw, y + 24 + 2 * b.hundido, 0xFFFFFFFF);
+		}
 		if (l.isEmpty()) {
 			p.texto("fina_12", "No tienes avisos.", x + 15, y + 58, VentanaPropia.SUAVE);
 		}

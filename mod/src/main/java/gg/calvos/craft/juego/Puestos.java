@@ -200,7 +200,7 @@ final class Puestos {
 		});
 		Buzon.dejar(v.dueno, "mercado", j.getGameProfile().name() + " te ha comprado un objeto", Formularios.enEspanol(objeto(v).getHoverName()) + " · ¤" + Texto.numero(cobra), "/monedas");
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + j.getGameProfile().name() + " ha comprado tu artículo &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+¤" + cobra)));
+			Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&f" + j.getGameProfile().name() + " ha comprado tu artículo &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+¤" + cobra)));
 		}
 		j.getInventory().add(objeto(v).copy());
 		Mercado.asentar(j);

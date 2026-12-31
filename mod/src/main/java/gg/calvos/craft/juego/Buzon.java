@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
 
 /** Lo que le ha pasado a alguien mientras no estaba. Se lee en la campana de «Mi perfil», también días después: el chat solo lo dice una vez, al entrar. */
 final class Buzon {
@@ -19,9 +20,10 @@ final class Buzon {
 	private Buzon() {
 	}
 
-	/** Se lo guarda, si no está conectado: quien está ya lo lee en el momento. @param orden lo que abre al hacer clic */
+	/** Se lo guarda, si no está conectado o ha silenciado estos avisos: los demás lo leen en el momento. @param orden lo que abre al hacer clic */
 	static void dejar(UUID id, String figura, String titulo, String detalle, String orden) {
-		if (CalvosCraft.servidor().getPlayerList().getPlayer(id) != null) {
+		ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+		if (j != null && Notificaciones.quiere(j, Notificaciones.Tipo.VENTAS)) {
 			return;
 		}
 		Recado r = new Recado();
@@ -36,7 +38,9 @@ final class Buzon {
 				c.buzon.removeLast();
 			}
 		});
-		Vinculos.buzon(id, titulo, detalle);
+		if (j == null) {
+			Vinculos.buzon(id, titulo, detalle);
+		}
 	}
 
 	private static long ahora() {

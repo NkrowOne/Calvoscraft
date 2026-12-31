@@ -101,6 +101,7 @@ public final class Ordenes {
 		costumbre("perfil coleccion", "coleccion", "premios", "cosmeticos");
 		costumbre("perfil progresos", "progreso", "progresos", "logros", "stats");
 		costumbre("perfil semana", "encargo", "encargos", "semana", "semanal", "semanales", "weekly");
+		costumbre("perfil notificaciones", "notificaciones", "notificacion", "avisos", "silenciar", "notifications", "mute");
 		costumbre("perfil titulos", "titulo", "titulos");
 		costumbre("perfil gorros", "gorro", "gorros", "sombreros");
 		costumbre("perfil auras", "aura", "auras");

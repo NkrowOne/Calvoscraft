@@ -550,7 +550,7 @@ public final class Suerte {
 
 	private static void anunciar(UUID quien, String texto) {
 		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(j)) {
+			if (Sesion.iniciada(j) && (j.getUUID().equals(quien) || Notificaciones.quiere(j, Notificaciones.Tipo.JUGADORES))) {
 				MutableComponent aviso = Component.empty().append(Texto.de(texto));
 				j.sendSystemMessage(j.getUUID().equals(quien) ? aviso : aviso.append(Texto.boton("&8[&7Casino&8]", "/casino", "&7Muestra el camino")));
 			}
