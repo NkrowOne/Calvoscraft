@@ -637,7 +637,7 @@
 
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
- "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, elige para quién es, introduce los objetos en la caja y pulsa «Enviar paquete». Puedes tener hasta 6 objetos en el buzón de cada jugador, y le llegan aunque no esté en línea."},
+ "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, busca al jugador con tres letras de su nombre, introduce los objetos en la caja y pulsa «Enviar paquete». Caben 6 por jugador, y le llegan aunque no esté en línea."},
 
 {"id": "paquetes_recoger", "tema": "recoger tus paquetes",
  "preguntas": ["cómo recojo un paquete", "recoger el paquete que me han enviado", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
@@ -757,7 +757,7 @@
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
- "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+ "respuesta": ["Es la máquina de bolas gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\" y sigue la flecha hasta ella.", "Escribe \"/calvomatica\" y sigue la flecha. Junto a la máquina, haz clic en ella para conseguir gorros y auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
  "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
@@ -772,7 +772,7 @@
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
- "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También puede tocarte en la propia Calvomática, y las dan algunos eventos."},
+ "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También pueden tocarte en la propia Calvomática o en la rueda de la Sala de la Suerte, y las dan algunos eventos."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],

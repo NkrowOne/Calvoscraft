@@ -225,8 +225,8 @@ public final class Comandos {
 		d.register(literal("java").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Cuentas.java(j))));
 		d.register(
 			literal("calvomatica")
-				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))
-				.then(literal("tirar").executes(c -> desdeCasa(c, (j, x) -> Calvomatica.tirar(j))))
+				.executes(c -> con(c, (j, x) -> Calvomatica.ir(j, Premios.Capsula.CLASICA)))
+				.then(literal("tirar").executes(c -> con(c, (j, x) -> Calvomatica.tirar(j))))
 				.then(literal("aura").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, Comandos::aura))))
 		);
 		d.register(
@@ -273,7 +273,7 @@ public final class Comandos {
 				.executes(c -> desdeCasa(c, (j, x) -> Paqueteria.abrir(j)))
 				.then(literal("recoger").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recoger(j))))
 				.then(
-					literal("enviar").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.destinatario(j, null)))
+					literal("enviar").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.destinatario(j, "", null)))
 						.then(argument("jugador", StringArgumentType.greedyString()).suggests(NOMBRES).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.preparar(j, StringArgumentType.getString(x, "jugador")))))
 				)
 				.then(

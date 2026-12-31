@@ -132,7 +132,7 @@ final class Bazar {
 		}
 
 		private Accion capsula(Premios.Capsula cual) {
-			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> MenuCalvomatica.abrir(q, cual)));
+			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> Calvomatica.ir(q, cual)));
 		}
 
 		protected final List<Accion> delArma(Armas.Arma a) {
