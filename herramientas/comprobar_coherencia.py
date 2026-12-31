@@ -522,6 +522,26 @@ def dibujo():
         fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
 
 
+def indicaciones():
+    """Que cada lugar, tienda, vecino y sitio de misión que señala una flecha tenga su icono en el minimapa (juego/Indicacion.java)."""
+    hay = {p.stem for p in (NUESTROS / "textures/gui/guia").glob("*.png")}
+    otros = dict(re.findall(r'Map\.entry\("([^"]+)", "([^"]+)"\)', lee(JUEGO / "Indicacion.java")))
+    pide = {}
+    for clave, constante in re.findall(r'^\t\tnew Lugar\((?:"(\w+)"|(\w+)\.CLAVE),', lee(JUEGO / "Descubre.java"), re.M):
+        clave = clave or re.search(r'CLAVE = "(\w+)"', lee(JUEGO / f"{constante}.java"))[1]
+        pide[otros.get(clave, clave)] = f"el lugar «{clave}»"
+    for v in datos("vecinos")["vecinos"]:
+        pide[f"vecino_{v['id']}"] = v["nombre"]
+        p = v.get("puesto", "_")
+        if "_" not in p:
+            pide[otros.get(p, p)] = f"el puesto «{p}»"
+    for sitio in set(re.findall(r'"sitio": "([^"]+)"', lee(DATOS / "misiones.json"))):
+        pide[otros.get(sitio, sitio)] = f"el sitio de misión «{sitio}»"
+    for icono, que in pide.items():
+        if icono not in hay:
+            aviso("Indicaciones del minimapa", f"Falta el icono para {que}: añádelo a herramientas/generar_iconos_guia.py y, si se llama de otra forma, a juego/Indicacion.java.")
+
+
 def restos():
     """Marcas de una unión a medias y archivos JSON que no se pueden leer."""
     for r in subprocess.run(["git", "-C", str(RAIZ), "grep", "-lE", "^(<<<<<<<|>>>>>>>) "], capture_output=True, text=True).stdout.split():
@@ -625,7 +645,7 @@ def main():
     if "--ramas" in sys.argv:
         choques(sys.argv[sys.argv.index("--ramas") + 1:])
         return
-    for prueba in (textos, cifras, cuentas, comandos, menus, dibujo, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
+    for prueba in (textos, cifras, cuentas, comandos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
         prueba()
     if "--todo" in sys.argv:
         demas()
