@@ -668,8 +668,12 @@
  "respuesta": "Defienden tu base y nunca disparan a tus amigos. Cuestan 400 monedas en la armería; colócalas desde la mano, hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las recoges."},
 
 {"id": "piratear", "tema": "piratear la base de otro jugador",
- "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "me han pirateado la base", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
+ "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
  "respuesta": "Compra un aparato pirata en la armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
+
+{"id": "me_piratean", "tema": "qué hacer si atacan o piratean tu base",
+ "preguntas": ["me están pirateando la base", "me han pirateado la base", "están atacando mi base", "hay un intruso en mi base", "cómo sé si atacan mi base", "me están robando en la base", "me avisan si entran en mi base", "aviso de base atacada", "cómo echo a un pirata de mi base"],
+ "respuesta": "Recibes un aviso con el nombre del intruso, la dirección de tu base y la distancia. Ve allí y derrótalo: el asalto termina en ese momento. Si supera la prueba, tiene 3 minutos para llevarse hasta 5 pilas de tus cofres."},
 
 {"id": "amigos", "tema": "añadir a un amigo a tus parcelas",
  "preguntas": ["cómo añado a un amigo", "construir con un amigo", "dar permiso a alguien en mi parcela", "que mi amigo construya en mi parcela", "cómo invito a alguien a mi parcela", "compartir la parcela", "jugar con amigos", "añadir a alguien"],

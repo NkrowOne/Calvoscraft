@@ -61,7 +61,7 @@ final class TarjetaMenu {
 			que = null;
 			return;
 		}
-		if (seVa == 0 && (mc.gui.screen() != null && !(mc.gui.screen() instanceof ChatScreen) || mc.debugEntries.isOverlayVisible())) {
+		if (seVa == 0 && (mc.gui.screen() != null && !(mc.gui.screen() instanceof ChatScreen) || mc.debugEntries.isOverlayVisible() || TarjetaBase.visible())) {
 			return;
 		}
 		visto += paso;

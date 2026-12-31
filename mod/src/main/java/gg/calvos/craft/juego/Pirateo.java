@@ -10,6 +10,7 @@ import static gg.calvos.craft.juego.Ventanas.texto;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Ventanas.Cifra;
+import gg.calvos.craft.red.AsedioPayload.Que;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -152,6 +153,12 @@ public final class Pirateo {
 		return ASALTOS.containsKey(b);
 	}
 
+	/** Las bases que están pirateando ahora, para avisar a su dueño. */
+	static void alarmas(Map<Bases.Base, Asedio.Estado> todas) {
+		ASALTOS.forEach((b, a) -> todas.put(b, new Asedio.Estado(b, Que.ABIERTA, Parcelas.nombre(a.pirata), a.hasta, ASALTO, a.botin.size())));
+		PRUEBAS.forEach((id, p) -> todas.putIfAbsent(p.base, new Asedio.Estado(p.base, Que.PIRATEO, Parcelas.nombre(id), p.hasta, p.empezada ? p.tipo.segundos * 20 : LEER, 0)));
+	}
+
 	/** Mientras la están pirateando, su dueño no puede quitarla de en medio. */
 	static boolean ocupada(ServerPlayer j, Bases.Base b) {
 		if (!abierta(b) && PRUEBAS.values().stream().noneMatch(p -> p.base == b)) {
@@ -226,7 +233,7 @@ public final class Pirateo {
 		p.tipo = Tipo.values()[j.getRandom().nextInt(Tipo.values().length)];
 		p.hasta = ahora() + LEER;
 		PRUEBAS.put(j.getUUID(), p);
-		avisar(b, "&c&l¡Están pirateando tu Centinela! &e" + j.getGameProfile().name() + " &festá en &e" + j.getBlockX() + ", " + j.getBlockZ(), SoundEvents.BELL_BLOCK);
+		Asedio.empieza(b, Que.PIRATEO, j);
 		ver(j, p);
 	}
 
@@ -444,7 +451,7 @@ public final class Pirateo {
 		PiezaBase.repasar(j.level(), p.base);
 		sonar(j, SoundEvents.PLAYER_LEVELUP, 1);
 		j.sendSystemMessage(Texto.aviso("&aCentinela pirateado. &fTienes 3 minutos para abrir sus cofres y conseguir hasta &e" + BOTIN + " pilas"));
-		avisar(p.base, "&c&l¡Han pirateado tu Centinela! &e" + j.getGameProfile().name() + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas", SoundEvents.BELL_BLOCK);
+		Asedio.empieza(p.base, Que.ABIERTA, j);
 	}
 
 	/** Lo que cambia solo, en cada tic: el color que se enseña, la luz y los botones que nadie ha pulsado. */
@@ -511,7 +518,7 @@ public final class Pirateo {
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F);
 		j.sendSystemMessage(Texto.aviso(porque));
 		if (p != null) {
-			avisar(p.base, "&aTu base sigue protegida: &e" + j.getGameProfile().name() + " &fno ha conseguido piratearla", null);
+			avisar(p.base, "&aTu base sigue protegida: &e" + j.getGameProfile().name() + " &fno ha conseguido piratearla");
 		}
 	}
 
@@ -535,13 +542,10 @@ public final class Pirateo {
 		j.connection.send(new ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(cual), SoundSource.MASTER, j.getX(), j.getY(), j.getZ(), 1, tono, 0));
 	}
 
-	private static void avisar(Bases.Base b, String texto, SoundEvent sonido) {
+	private static void avisar(Bases.Base b, String texto) {
 		ServerPlayer dueno = CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno);
 		if (dueno != null) {
 			dueno.sendSystemMessage(Texto.aviso(texto));
-			if (sonido != null) {
-				sonar(dueno, sonido, 1);
-			}
 		}
 	}
 

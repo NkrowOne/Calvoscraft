@@ -169,6 +169,7 @@ public final class Bases {
 		ObjetoBase.registrar();
 		Construido.registrar();
 		Golems.registrar();
+		Asedio.registrar();
 	}
 
 	// --- Guardado -----------------------------------------------------------------------------------------
@@ -623,6 +624,7 @@ public final class Bases {
 		PiezaBase.tick(s);
 		Pirateo.tick(s);
 		Torretas.tick(s.overworld());
+		Asedio.tick(s);
 		if (t % REPASO == 0) {
 			abandonadas(s);
 		}
