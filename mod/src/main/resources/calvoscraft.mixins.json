@@ -112,6 +112,7 @@
     "MazmorraRepartoMixin",
     "MazmorraTesoroMixin",
     "MartilloMixin",
+    "ChunkMapAccessor",
     "MinecraftServerMixin",
     "MobMixin",
     "MuebleDePieMixin",
