@@ -453,7 +453,16 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 		int ancho = this.ancho(p), cab = 52, m = 16;
 		List<Pieza> cuerpo = this.cuerpo(p, ancho - 2 * m);
-		float alto = alto(cuerpo, 10), pie = this.paginas() ? 44 : 0, total = Math.min(p.alto - 32, cab + m + alto + m + pie);
+		float pie = this.paginas() ? 44 : 0, sobra = cab + m + alto(cuerpo, 10) + m + pie - (p.alto - 32);
+		if (sobra > 0) {
+			// En una pantalla baja, las filas con dibujos se juntan antes que esconder los botones.
+			cuerpo.forEach(q -> {
+				if (q instanceof Tabla t) {
+					t.apretar(sobra);
+				}
+			});
+		}
+		float alto = alto(cuerpo, 10), total = Math.min(p.alto - 32, cab + m + alto + m + pie);
 		float x = Math.round((p.ancho - ancho) / 2F), y = Math.round((p.alto - total) / 2F);
 		this.panelX = x;
 		this.panelY = y;
@@ -1077,7 +1086,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private final class Tabla implements Pieza {
 		private static final int CABEZA = 24, JUNTOS = 27;
 		/** Lo que mide cada fila: más, si lleva varios dibujos en una celda. */
-		private final int fila;
+		private int fila;
 		private final String[] columnas;
 		private final float[] sitios;
 		private final List<List<Component>> filas = new ArrayList<>();
@@ -1098,6 +1107,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.fila = this.filas.stream().flatMap(List::stream).anyMatch(q -> Marca.leer(q).containsKey("veces")) ? 34 : 26;
 		}
 
+		void apretar(float sobra) {
+			this.fila = Math.max(Math.min(this.fila, 26), this.fila - (int) Math.ceil(sobra / this.filas.size()));
+		}
+
 		@Override
 		public float alto() {
 			return CABEZA + this.filas.size() * this.fila;
@@ -1109,6 +1122,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			for (int i = 0; i < this.columnas.length; i++) {
 				p.texto("gruesa_10", this.columnas[i], x + this.sitios[i], y + 16, APAGADO);
 			}
+			int lado = Math.min(28, this.fila - 2);
 			for (int f = 0; f < this.filas.size(); f++) {
 				float fy = y + CABEZA + f * this.fila, c = fy + this.fila / 2F;
 				if (f % 2 == 0) {
@@ -1128,7 +1142,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 						if (veces != null) {
 							int n = Integer.parseInt(veces);
 							for (int k = 0; k < n; k++) {
-								p.imagenDe(dibujo, cx + k * JUNTOS, c - 14, 28, BLANCO);
+								p.imagenDe(dibujo, cx + k * JUNTOS + (28 - lado) / 2F, c - lado / 2F, lado, BLANCO);
 							}
 							cx += n * JUNTOS + 10;
 							cabe -= n * JUNTOS + 10;
