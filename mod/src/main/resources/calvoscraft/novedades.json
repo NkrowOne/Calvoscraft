@@ -1,6 +1,31 @@
 {
  "actualizaciones": [
   {
+   "id": "aspectos-armas",
+   "resumen": "aspectos para escudos y armas, y armas especiales listas para usar",
+   "apartados": [
+    {
+     "icono": "calvoscraft:arma/medianoche",
+     "titulo": "Armas especiales",
+     "cambios": [
+      "Las doce armas especiales se entregan listas para usar: ya no hace falta poner su aspecto en otra. Puedes encantarlas y mejorarlas a netherita.",
+      "Si habías conseguido alguna, la recibirás completa al entrar.",
+      "Si pierdes una o se rompe, recupérala en el Bazar o con &e/taller&f. Recibirás otra sin encantamientos."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/dragon",
+     "titulo": "Aspectos para tus armas",
+     "cambios": [
+      "Casilda tiene veintiún diseños nuevos para escudos, espadas, arcos y otras armas. Escribe &e/taller aspectos&f para verlos.",
+      "Seis escudos llevan una cabeza en relieve: creeper, dragón, lobo, tiburón, calavera pirata y samurái.",
+      "Compra un diseño una vez y ponlo o quítalo gratis en las armas que quieras.",
+      {"texto": "En Minecraft Bedrock los escudos, el tridente y la lanza se ven como los de siempre.", "solo": "bedrock"}
+     ]
+    }
+   ]
+  },
+  {
    "id": "tiradas-tragaperras",
    "resumen": "comercios renovados, avisos nuevos en los juegos y más fluidez",
    "apartados": [

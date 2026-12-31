@@ -227,7 +227,7 @@ public final class Paqueteria {
 
 	/** Lo que es de cada uno no cambia de manos, tampoco dentro de una caja o de un saco. */
 	static boolean personal(ItemStack i) {
-		return ObjetoBase.es(i) || Recompensas.dueno(i) != null
+		return ObjetoBase.es(i) || Recompensas.dueno(i) != null || Armas.dueno(i) != null
 			|| i.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().anyMatch(Paqueteria::personal)
 			|| i.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY).itemCopies().anyMatch(Paqueteria::personal);
 	}

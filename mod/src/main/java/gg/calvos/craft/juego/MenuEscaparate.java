@@ -243,6 +243,7 @@ abstract class MenuEscaparate extends Botonera {
 	private void elegir(String clave) {
 		this.armado = null;
 		this.elegido = clave;
+		this.paso = 0;  // De frente.
 		this.alElegir(this.elegido());
 		this.contestar(this.elegido().nombre + ".");
 	}

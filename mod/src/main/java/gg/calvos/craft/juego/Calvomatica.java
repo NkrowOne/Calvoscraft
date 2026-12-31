@@ -341,8 +341,8 @@ public final class Calvomatica {
 				c.aura = p.aura().clave();
 			});
 		} else if (p.arma() != null) {
-			Parcelas.cambiar(id, c -> c.armas.add(p.arma().clave()));
-			j.sendSystemMessage(Texto.aviso("&fPonle el aspecto a tu arma en el taller de Casilda. ").append(Texto.boton("&a[Ver el arma]", "/taller ver " + p.arma().clave(), "&7Cómo se usa y qué hace")));
+			Armas.conseguir(j, p.arma());
+			Mercado.asentar(j);
 		} else if (p.feria() != null) {
 			Feria.conseguir(j, p.feria());
 			Mercado.asentar(j);
