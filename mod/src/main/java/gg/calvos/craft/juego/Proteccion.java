@@ -10,6 +10,7 @@ import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
+import gg.calvos.craft.mixin.BlockItemAccessor;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -170,8 +171,17 @@ public final class Proteccion {
 
 	/** Al ir a colocar algo. @return si está en la franja, y ya se lo ha dicho */
 	public static boolean franja(Player j, BlockPos p) {
+		return franja(j, p, true);
+	}
+
+	/** @param avisa si hay que decírselo */
+	private static boolean franja(Player j, BlockPos p, boolean avisa) {
 		if (!enFranja(j, p)) {
 			return false;
+		}
+		if (!avisa) {
+			reenviar(j);
+			return true;
 		}
 		if (Carga.protege(j.level(), p)) {
 			alColocar(j, "globo", "&fNo puedes construir ni romper junto al globo de carga");
@@ -230,8 +240,8 @@ public final class Proteccion {
 	public static boolean impideColocar(BlockPlaceContext donde, Block bloque) {
 		Player j = donde.getPlayer();
 		BlockPos p = donde.getClickedPos();
-		if (franja(j, p)) {
-			return true;
+		if (enFranja(j, p)) {
+			return franja(j, p, cabe(donde));
 		}
 		if (!(j instanceof ServerPlayer)) {
 			return false;
@@ -246,9 +256,24 @@ public final class Proteccion {
 			}
 			return false;
 		}
-		avisar(j, puede(j, donde.getLevel(), p) ? otro : p);
+		if (cabe(donde)) {
+			avisar(j, puede(j, donde.getLevel(), p) ? otro : p);
+		}
 		reenviar(j);
 		return true;
+	}
+
+	/** Si de verdad iba a colocarse ahí: con semillas sobre la acera, o con lo de la otra mano, no hay nada que avisar. */
+	private static boolean cabe(BlockPlaceContext donde) {
+		return donde.getHand() == InteractionHand.MAIN_HAND && donde.canPlace()
+			&& !(donde.getItemInHand().getItem() instanceof BlockItem b && ((BlockItemAccessor) b).calvoscraft$comoQuedaria(donde) == null);
+	}
+
+	/** Un clic normal en un tocadiscos, una puerta o un cofre es para usarlos, no para colocar lo que se lleva en la mano. */
+	private static boolean ibaAColocar(Player j, InteractionHand mano, BlockHitResult golpe, BlockState tocado) {
+		ItemStack i = j.getItemInHand(mano);
+		return mano == InteractionHand.MAIN_HAND && coloca(i) && (j.isShiftKeyDown() || !seUsa(tocado))
+			&& (!(i.getItem() instanceof BlockItem) || cabe(new BlockPlaceContext(j, mano, i, golpe)));
 	}
 
 	/** Lo que mueve objetos o bloques, o da señal de redstone. */
@@ -422,7 +447,7 @@ public final class Proteccion {
 			if (!(enMano.getItem() instanceof BucketItem || enMano.getItem() instanceof BoatItem || enMano.getItem() instanceof SpawnEggItem)) {
 				return InteractionResult.PASS;
 			}
-			if (coloca(enMano)) {
+			if (mano == InteractionHand.MAIN_HAND && coloca(enMano)) {
 				avisar(j, j.blockPosition());
 			}
 			reenviar(j);
@@ -568,7 +593,7 @@ public final class Proteccion {
 			return InteractionResult.FAIL;
 		}
 		BlockPos vecino = pos.relative(golpe.getDirection());
-		if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino)) {
+		if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino, mano == InteractionHand.MAIN_HAND)) {
 			return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
 		}
 		BlockState tocado = nivel.getBlockState(pos);
@@ -617,7 +642,7 @@ public final class Proteccion {
 		}
 		if (base && !dentro && seUsa(tocado)) {
 			decir((ServerPlayer) j, "base", Torretas.deQuien(Bases.en(nivel, pos.getX(), pos.getZ())));
-		} else if (coloca(enMano)) {
+		} else if (ibaAColocar(j, mano, golpe, tocado)) {
 			avisar(j, dentro ? vecino : pos);
 		}
 		reenviar(j);
