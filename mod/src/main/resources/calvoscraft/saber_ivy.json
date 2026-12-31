@@ -513,7 +513,7 @@
 
 {"id": "entrada", "tema": "cambiar el arco de tu parcela",
  "preguntas": ["cambiar la entrada de mi parcela", "cambiar el arco de la parcela", "comprar una entrada", "poner otra entrada"],
- "respuesta": "Escribe \"/perfil\", entra en «Mi colección» y abre Entradas. Ahí las compras y eliges cuál luce tu parcela."},
+ "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y abre Entradas. Ahí las compras y eliges cuál luce tu parcela."},
 
 {"id": "construir_no", "tema": "por qué no puedes construir",
  "preguntas": ["no puedo construir", "no me deja poner bloques", "no puedo romper bloques", "por qué no puedo picar", "no me deja construir", "no puedo colocar bloques en mi parcela"],
@@ -661,15 +661,15 @@
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
- "respuesta": "Escribe \"/perfil\" y entra en «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo."},
+ "respuesta": "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo."},
 
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
- "respuesta": "Escribe \"/perfil\", entra en «Mi colección» y abre Títulos. Ahí los compras y ves cómo se consiguen los demás. Se muestran junto a tu nombre."},
+ "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y abre Títulos. Ahí los compras y ves cómo se consiguen los demás. Se muestran junto a tu nombre."},
 
 {"id": "perfil", "tema": "ver tu progreso",
  "preguntas": ["cómo veo mi progreso", "qué misiones me faltan", "abrir mi perfil", "ver mis estadísticas", "qué tengo pendiente", "los logros"],
- "respuesta": "Escribe \"/perfil\": verás tus misiones, el regalo y el encargo de hoy, tu progreso y lo que te falta por conseguir."},
+ "respuesta": "Escribe \"/perfil\": en la pestaña «Hoy» está lo pendiente y en «Progreso», lo que llevas conseguido. También tienes ahí tus parcelas, las tiendas, tus amigos y los ajustes."},
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
@@ -749,7 +749,7 @@
 
 {"id": "nombre", "tema": "cambiar tu nombre",
  "preguntas": ["cómo cambio mi nombre", "cambiar de nick", "por qué tengo un punto delante del nombre", "ponerme un apodo"],
- "respuesta": "En el servidor llevas el nombre de tu cuenta; en Bedrock, con un punto delante. Lo que sí puedes añadir es un título: está en \"/perfil\", dentro de «Mi colección»."},
+ "respuesta": "En el servidor llevas el nombre de tu cuenta; en Bedrock, con un punto delante. Lo que sí puedes añadir es un título: está en \"/perfil\", en «Progreso» y «Mi colección»."},
 
 {"id": "contrasena", "tema": "cambiar tu contraseña",
  "preguntas": ["cómo cambio mi contraseña", "cambiar la clave", "quiero otra contraseña"],

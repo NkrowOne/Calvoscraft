@@ -265,7 +265,9 @@ public final class Paqueteria {
 	private static void avisar(Paquete p) {
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(p.para);
 		if (otro == null || !Sesion.iniciada(otro)) {
-			return; // Lo leerá al entrar.
+			// Al entrar lo leerá en el chat; en la campana puede verlo después.
+			Buzon.dejar(p.para, FIGURA, Parcelas.nombre(p.de) + " te ha enviado un paquete", "Recógelo en la ciudad", "/paquetes recoger");
+			return;
 		}
 		otro.sendSystemMessage(
 			Texto.aviso("&e" + Parcelas.nombre(p.de) + " &fte ha enviado un paquete con " + objetos(p.objetos.size()) + ". ").append(Texto.boton("&a[Recogerlo]", "/paquetes recoger", "&7Abre tu buzón"))
@@ -334,9 +336,16 @@ public final class Paqueteria {
 	}
 
 	/** Quien lo envió se arrepiente antes de que se recoja. */
-	static void recuperar(ServerPlayer j, int numero) {
+	static void recuperar(ServerPlayer j, int numero, boolean seguro) {
 		Paquete p = envio(j.getUUID(), numero);
 		if (impide(j) || p == null) {
+			return;
+		}
+		if (!seguro && !p.pendientes().isEmpty()) {
+			Administracion.confirmar(
+				j, "¿Seguro que quieres recuperar el paquete " + numero + "?", "&fVolverá a tu inventario y &e" + Parcelas.nombre(titular(p.para)) + " &fno podrá recogerlo.",
+				"No, dejarlo", "&cSí, recuperarlo", "/paquetes recuperar " + numero + " confirmar", "/paquetes ver " + numero
+			);
 			return;
 		}
 		int vuelven = 0;
@@ -506,7 +515,7 @@ public final class Paqueteria {
 		ActionButton volver = Ventanas.boton("Volver", null, 100, Ventanas.orden("/paquetes envios"));
 		Ventanas.abrir(
 			j, "&lPaquete " + numero, true, DialogAction.CLOSE, cuerpo, List.of(),
-			faltan == 0 ? List.of(volver) : List.of(Ventanas.boton("bundle", faltan == p.objetos.size() ? "Recuperar el paquete" : "Recuperar lo que falta", "&7Vuelve a tu inventario y deja de estar en su buzón", 220, Ventanas.orden("/paquetes recuperar " + numero))),
+			faltan == 0 ? List.of(volver) : List.of(Ventanas.boton("bundle", faltan == p.objetos.size() ? "&cRecuperar el paquete" : "&cRecuperar lo que falta", "&7Vuelve a tu inventario y deja de estar en su buzón", 220, Ventanas.orden("/paquetes recuperar " + numero))),
 			faltan == 0 ? null : volver, 1
 		);
 	}

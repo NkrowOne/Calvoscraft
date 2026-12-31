@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFont
 
 from generar_menu_ivy import (
-    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CLARO, CORAL, E, ESPACIOS, HONDO, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono,
+    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CLARO, CORAL, E, ESPACIOS, HONDO, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono, velo,
 )
 from retrato_candela import retrato
 
@@ -33,15 +33,30 @@ LETRAS = [*map(chr, range(32, 127)), *"áéíóúüñÁÉÍÓÚÜÑ¡¿·×«»�
 
 
 def base():
+    """El marco dorado. Dentro va el panel, del color de cada menú."""
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
     l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
-    l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
+    return l
+
+
+def cuerpo():
+    """El panel, en gris: lo tiñe el juego. Algo más claro arriba."""
+    l = Lienzo(X0, Y0, ANCHO, ALTO)
+    l.caja(-1.8, -1.8, 179.6, 225.6, 7, tono((255, 255, 255), (196, 196, 196), 30, 224))
+    return l
+
+
+def casillas():
+    """El inventario de quien juega."""
+    l = Lienzo(-2, 126, 180, 96)
     l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))
-    l.texto("Tu inventario", 9, 135.6, 5.8, (120, 137, 175))
+    l.texto("Tu inventario", 9, 135.6, 5.8, (255, 255, 255, 150))
     for f in range(4):
         for c in range(9):
-            l.caja(8 + c * 18 - 0.6, 139 + f * 18 + (4 if f == 3 else 0) - 0.6, 17.2, 17.2, 3, (26, 37, 64))
+            y = 139 + f * 18 + (4 if f == 3 else 0)
+            l.caja(8 + c * 18 - 0.6, y - 0.6, 17.2, 17.2, 3, (255, 255, 255, 29))
+            l.caja(8 + c * 18 - 0.6, y - 0.6, 17.2, 0.7, 0.3, (0, 0, 0, 50))
     return l
 
 
@@ -190,12 +205,10 @@ def progreso(n):
 
 
 def cara(im, alto, apagada=False):
-    """Un retrato a su tamaño, en gris si aún no se ha hablado con esa persona."""
+    """Un retrato a su tamaño, algo más flojo si aún no se ha hablado con esa persona. Siempre en color: en gris parece que no se puede pulsar."""
     c = im.resize((round(alto * E), round(alto * E)), Image.Resampling.LANCZOS)
     if apagada:
-        gris = c.convert("LA").convert("RGBA")
-        gris.putalpha(c.getchannel("A").point(lambda v: v * 45 // 100))
-        return gris
+        c.putalpha(c.getchannel("A").point(lambda v: v * 80 // 100))
     return c
 
 
@@ -239,17 +252,17 @@ def main():
         return piezas(im, x, y, letras, prov, f"misiones_{nombre}")
 
     trozos = {
-        "fondo": pieza(base().lista(), X0, Y0, "fondo"), "cabecera": pieza(cabecera(), X0, Y0, "cabecera"), "monedero": pieza(monedero(), 130, 2, "monedero"),
-        "tarjetas": pieza(tarjetas(), 4, 34, "tarjetas"), "pago": pieza(pago(), 4, 107, "pago"), "opciones": pieza(opciones(), 4, 34, "opciones"), "cobrado": pieza(cobrado(), 4, 34, "cobrado"), "estante": pieza(estante(), 4, 34, "estante"),
+        "fondo": pieza(base().lista(), X0, Y0, "fondo"), "cuerpo": pieza(cuerpo().lista(), X0, Y0, "cuerpo"), "casillas": pieza(casillas().lista(), -2, 126, "casillas"), "cabecera": pieza(cabecera(), X0, Y0, "cabecera"), "monedero": pieza(monedero(), 130, 2, "monedero"),
+        "tarjetas": pieza(velo(tarjetas()), 4, 34, "tarjetas"), "pago": pieza(velo(pago()), 4, 107, "pago"), "opciones": pieza(velo(opciones()), 4, 34, "opciones"), "cobrado": pieza(velo(cobrado()), 4, 34, "cobrado"), "estante": pieza(velo(estante()), 4, 34, "estante"),
         "botones": {n: pieza(boton(*c), 61, 107, f"boton_{n}") for n, c in {
             "aceptar": (ORO, ORO2), "entregar": (VERDE, (52, 146, 80)), "dejar": (CARTA2, (20, 30, 54)), "seguro": (CORAL, (186, 72, 78)),
         }.items()},
     }
-    h = Hoja("capitulos", [capitulos(n) for n in range(6)], 38, letras, prov)
+    h = Hoja("capitulos", [velo(capitulos(n)) for n in range(6)], 38, letras, prov)
     trozos["capitulos"] = [h.en(n, 120) for n in range(6)]
     trozos["marcas"] = []
     for f in range(3):
-        h = Hoja(f"marca{f}", [marca(f, s) for s in range(3)], round(FILA + SALTO * f) - 4, letras, prov)
+        h = Hoja(f"marca{f}", [velo(marca(f, s)) for s in range(3)], round(FILA + SALTO * f) - 4, letras, prov)
         trozos["marcas"].append([h.en(s, 9) for s in range(3)])
     h = Hoja("ojo", [ojo(n) for n in range(3)], 18, letras, prov)
     trozos["ojo"] = [h.en(n, 150) for n in range(3)]
@@ -262,8 +275,8 @@ def main():
     trozos["marcos"], trozos["puntos"], trozos["caras"] = {}, {}, {}
     for f, y in enumerate(FILAS):
         suyos = range(f * 7, f * 7 + 7)
-        marcos = Hoja(f"marco{f}", [marco(s) for s in range(4)], y, letras, prov)
-        cuentas = Hoja(f"puntos{f}", [puntos(n) for n in range(6)], y + 21, letras, prov)
+        marcos = Hoja(f"marco{f}", [velo(marco(s)) for s in range(4)], y, letras, prov)
+        cuentas = Hoja(f"puntos{f}", [velo(puntos(n)) for n in range(6)], y + 21, letras, prov)
         caras = Hoja(f"caras{f}", [cara(bustos[i], 16, a) for a in (True, False) for i in suyos], y + 2, letras, prov)
         for i in suyos:
             x = 26 + i % 7 * 18

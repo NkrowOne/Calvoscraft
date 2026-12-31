@@ -147,6 +147,8 @@ public final class Parcelas {
 		public long diaRecibo;
 		/** Lo que ha pasado mientras no estaba, para contárselo al volver. */
 		List<String> avisos = new ArrayList<>();
+		/** Lo mismo, para la campana de «Mi perfil» (ver Buzon). */
+		List<Buzon.Recado> buzon = new ArrayList<>();
 		/** Lo que otros pagan por su derrota, o null (ver SeBusca). */
 		SeBusca.Cartel cartel;
 		/** Minutos de juego activo, o -1 si aún no se han medido (ver Economia). */

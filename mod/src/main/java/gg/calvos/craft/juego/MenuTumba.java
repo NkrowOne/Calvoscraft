@@ -111,7 +111,7 @@ public final class MenuTumba extends Botonera {
 		return this.cerca && !this.tumba.isRemoved() && junto(this.jugador, this.tumba) && this.tumba.canTakeFrom(this.jugador);
 	}
 
-	private static String estado(ServerPlayer j, Grave tumba) {
+	static String estado(ServerPlayer j, Grave tumba) {
 		if (!tumba.isProtected()) {
 			return "Sin protección";
 		}
@@ -123,7 +123,7 @@ public final class MenuTumba extends Botonera {
 	}
 
 	/** A qué distancia está, o en qué mundo. */
-	private static String donde(ServerPlayer j, Grave tumba) {
+	static String donde(ServerPlayer j, Grave tumba) {
 		GlobalPos s = sitio(tumba);
 		if (j.level().dimension() == s.dimension()) {
 			return "A " + Math.round(j.position().distanceTo(Vec3.atCenterOf(s.pos()))) + " m";
@@ -226,7 +226,7 @@ public final class MenuTumba extends Botonera {
 				return;
 			}
 			this.boton(PIE, 5, 1, todo, x -> this.recogerTodo(), 5, 109, 91, 14.6);
-			ItemStack i = otra == Pregunta.ABRIR ? icono(Items.IRON_DOOR, "&fDejar que otros la abran", "&7Cualquiera podrá llevarse lo que hay dentro") : icono(Items.HOPPER, "&fSoltarlo todo al suelo", "&7La tumba se rompe y los objetos caen a su lado");
+			ItemStack i = otra == Pregunta.ABRIR ? icono(Items.IRON_DOOR, "&6Dejar que otros la abran", "&7Cualquiera podrá llevarse lo que hay dentro") : icono(Items.HOPPER, "&cSoltarlo todo al suelo", "&7La tumba se rompe y los objetos caen a su lado");
 			this.boton(PIE + 5, 4, 1, i, x -> this.cambiar(otra), 98.6, 109, 72.4, 14.6);
 			return;
 		}
@@ -236,10 +236,10 @@ public final class MenuTumba extends Botonera {
 			return;
 		}
 		ItemStack viajar = icono(Items.ENDER_PEARL, "&fViajar por " + ViajeTumba.PRECIO + " monedas", "&7Apareces junto a tu tumba");
-		ItemStack eliminar = icono(Items.TNT, "&fEliminar la tumba", "&7Tus objetos quedan en el suelo, donde está");
+		ItemStack eliminar = icono(Items.TNT, "&cEliminar la tumba", "&7Tus objetos quedan en el suelo, donde está");
 		if (this.ofrece(Pregunta.ABRIR)) {
 			this.boton(PIE, 4, 1, viajar, x -> this.viajar(), 5, 109, 73.4, 14.6);
-			this.boton(PIE + 4, 3, 1, icono(Items.IRON_DOOR, "&fDejar que otros la abran", "&7Cualquiera podrá llevarse lo que hay dentro"), x -> this.cambiar(Pregunta.ABRIR), 81.4, 109, 51.2, 14.6);
+			this.boton(PIE + 4, 3, 1, icono(Items.IRON_DOOR, "&6Dejar que otros la abran", "&7Cualquiera podrá llevarse lo que hay dentro"), x -> this.cambiar(Pregunta.ABRIR), 81.4, 109, 51.2, 14.6);
 			this.boton(PIE + 7, 2, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 135.4, 109, 35.6, 14.6);
 		} else {
 			this.boton(PIE, 5, 1, viajar, x -> this.viajar(), 5, 109, 91, 14.6);
@@ -284,10 +284,10 @@ public final class MenuTumba extends Botonera {
 		boolean abrir = this.pregunta == Pregunta.ABRIR, eliminar = this.pregunta == Pregunta.ELIMINAR, viajar = this.pregunta == Pregunta.VIAJAR;
 		if (!this.dibujado) {
 			this.getContainer().setItem(22, abrir
-				? icono(Items.IRON_DOOR, "&f¿Dejar que otros la abran?", "&7Cualquier jugador podrá abrir tu tumba", "&7y llevarse lo que hay dentro.", "&cNo se puede deshacer.")
-				: eliminar ? icono(Items.TNT, "&f¿Eliminar la tumba?", "&7Tus objetos quedan en el suelo, donde está.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos.")
+				? icono(Items.IRON_DOOR, "&c¿Seguro que quieres abrirla a todos?", "&7Cualquier jugador podrá abrir tu tumba", "&7y llevarse lo que hay dentro.", "&cNo se puede deshacer.")
+				: eliminar ? icono(Items.TNT, "&c¿Seguro que quieres eliminarla?", "&7Tus objetos quedan en el suelo, donde está.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos.")
 				: viajar ? icono(Items.ENDER_PEARL, "&f¿Viajar hasta tu tumba?", "&7Apareces junto a ella", "&7y pagas " + ViajeTumba.PRECIO + " monedas.")
-				: icono(Items.HOPPER, "&f¿Soltarlo todo al suelo?", "&7La tumba se rompe y los objetos caen a su lado.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos."));
+				: icono(Items.HOPPER, "&c¿Seguro que quieres soltarlo todo?", "&7La tumba se rompe y los objetos caen a su lado.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos."));
 		}
 		if (viajar) {
 			// Aquí el «No» va a la izquierda: es donde estaba el botón que se acaba de pulsar.

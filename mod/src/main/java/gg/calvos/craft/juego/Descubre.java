@@ -117,6 +117,12 @@ public final class Descubre {
 		return todos(j).stream().filter(l -> !conoce(j, l.clave)).toList();
 	}
 
+	/** Los que conoce y los que hay. */
+	static int[] cuantos(ServerPlayer j) {
+		int hay = todos(j).size();
+		return new int[] {hay - faltan(j).size(), hay};
+	}
+
 	private static double lejos(ServerPlayer j, Lugar l) {
 		Vec3 s = l.sitio.apply(j);
 		return Math.hypot(s.x - j.getX(), s.z - j.getZ());
