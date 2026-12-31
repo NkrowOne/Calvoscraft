@@ -442,7 +442,7 @@ public final class Perfil {
 			opcion(Forma.FICHA, "cuentas", "lead", "Java y Bedrock", "Una sola partida", "/vincular")
 		));
 		if (Amigos.conMapa(j)) {
-			Opcion mapa = opcion(Forma.FICHA, "descubre", "filled_map", "Salir en el mapa", Amigos.oculto(j) ? "Tus amigos no te ven" : "Tus amigos te ven", "/perfil mapa");
+			Opcion mapa = opcion(Forma.FICHA, "descubre", "filled_map", "En el mapa", Amigos.oculto(j) ? "Tus amigos no te ven" : "Tus amigos te ven", "/perfil mapa");
 			mapa.puesto = !Amigos.oculto(j);
 			l.add(mapa);
 		}

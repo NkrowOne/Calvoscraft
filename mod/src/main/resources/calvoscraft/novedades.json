@@ -2,8 +2,24 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
-   "resumen": "baúl por pasos, torretas en tu inventario y amigos en el mapa",
+   "resumen": "todo a mano en Mi perfil, baúl por pasos y amigos en el mapa",
    "apartados": [
+    {
+     "icono": "player_head",
+     "titulo": "Mi perfil",
+     "cambios": [
+      {
+       "texto": "Pulsa la tecla &eC &fo escribe &e/perfil&f: ahora lo tienes todo ahí, en seis pestañas.",
+       "solo": "java"
+      },
+      {
+       "texto": "Escribe &e/perfil&f: ahora lo tienes todo ahí, en seis apartados.",
+       "solo": "bedrock"
+      },
+      "Hoy, Progreso, Mi casa, Ciudad, Amigos y Ajustes: tus misiones, tus parcelas, las tiendas, tu gente, tu skin y tu contraseña.",
+      "La campana te cuenta lo que pasó mientras no estabas: ventas, monedas que te envían, amigos nuevos y el resultado del concurso."
+     ]
+    },
     {"icono": "purple_shulker_box", "titulo": "Tu baúl", "cambios": [
      "El baúl empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500.",
      "Conservas todo lo que tenías guardado: lo que no cabe en tus huecos sale en filas apagadas, de las que solo puedes sacar.",
@@ -27,7 +43,7 @@
      "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
     ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
-     "El concurso tiene su propia fila en &e/perfil &fy un menú más claro, que te dice qué toca hacer en cada momento."
+     "El menú de &e/concurso &fes más claro y te dice qué toca hacer en cada momento."
     ]},
     {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
      {"texto": "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente.", "solo": "java"},

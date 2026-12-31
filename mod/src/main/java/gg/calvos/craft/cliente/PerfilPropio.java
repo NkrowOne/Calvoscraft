@@ -97,7 +97,7 @@ final class PerfilPropio {
 		this.cabecera(p, x, y, w, salida);
 		this.cuerpo(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
 		if (this.avisos) {
-			this.avisos(p, x + w - MARGEN - 32 - 9 - 340 + 16, y + 52);
+			this.avisos(p, x + w - MARGEN - 424, y + 58);
 		}
 		return new float[] {x, y, w, h};
 	}
@@ -125,7 +125,7 @@ final class PerfilPropio {
 		if (salida != null) {
 			this.cuadro(p, salida, der - 32, y + 20);
 			p.icono("cerrar", der - 16, y + 36, 14, 0xFFFFFFFF);
-			der -= 41;
+			41;
 		}
 		for (Boton b : this.zonas("campana")) {
 			this.cuadro(p, b, der - 32, y + 20);
@@ -133,7 +133,7 @@ final class PerfilPropio {
 			if (!this.leidos) {
 				cuantos(p, b, der - 3, y + 21);
 			}
-			der -= 41;
+			41;
 		}
 		for (Boton b : this.zonas("monedas")) {
 			String n = VentanaPropia.plano(b.getMessage());
@@ -392,14 +392,14 @@ final class PerfilPropio {
 		if (b.marcas.containsKey("pulsa")) {
 			float bw = p.mide("gruesa_13", b.marcas.get("pulsa")) + 28;
 			pastilla(p, b, der - bw, c - 14, bw, 28, false);
-			der -= bw + 12;
+			bw + 12;
 		} else if (b.marcas.containsKey("cuenta")) {
 			String[] n = b.marcas.get("cuenta").split("/");
 			int van = Integer.parseInt(n[0]), de = Integer.parseInt(n[1]);
 			String t = van + " de " + de;
 			p.texto("gruesa_13", t, der - p.mide("gruesa_13", t), c - 2, van >= de ? VentanaPropia.VERDE : 0xFFFFD66E);
 			barra(p, der - 86, c + 8, 86, 6, van, de);
-			der -= 98;
+			98;
 		}
 		float cabe = der - tx;
 		boolean fuera = "0".equals(estado);
@@ -436,7 +436,7 @@ final class PerfilPropio {
 	private void avisos(Pintor p, float x, float y) {
 		this.leer();
 		List<Boton> l = this.de("avisos");
-		float w = 356, h = 40 + (l.isEmpty() ? 44 : l.size() * (AVISO + 6) + 6);
+		float w = 424, h = 40 + (l.isEmpty() ? 44 : l.size() * (AVISO + 6) + 6);
 		this.ax = x;
 		this.ay = y;
 		this.aw = w;
