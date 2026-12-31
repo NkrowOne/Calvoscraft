@@ -15,6 +15,7 @@ from PIL import Image
 
 import generar_armas as G
 from escultor import RES, Escultura, giro
+from generar_escaparate import CABEZA, cabeza
 from generar_armas import ACERO, ACERO2, CAJA, CUERO, DADO, M, MAD, MAD2, ORO, ORO2, hoja, mango
 
 CARA = giro(x=90)
@@ -248,6 +249,14 @@ def usado(paso=1.0):
 HIERRO = M((74, 78, 88), .45, metal=.55, dibujo=usado(), patina=(58, 40, 30)); HIERRO2 = M((40, 42, 50), .35, metal=.5, dibujo=usado(.8)); FILO = M((172, 178, 186), .6, metal=.6, dibujo=usado(.6))
 NEGRO = M((14, 13, 17), .05); HUESO = M((206, 194, 164), .15, dibujo=usado(.9), patina=(84, 62, 42))
 
+def cabeza_menor(e, k=.87, y0=0.0):
+    """Lo que se talle desde aquí sale a esa escala, hasta e.p = e.entero."""
+    e.entero = e.p; e.p = ((e.p - np.array((0, y0, 0))) / k + np.array((0, y0, 0))).astype(np.float32)
+    return xyz(e)
+def anillo(e, d, z0, m, ancho=.35):
+    """Un filete en relieve que sigue la línea d = 0 del fondo."""
+    e.pon(np.maximum(np.abs(d) - ancho, np.abs(e.p[..., 2] - z0) - .5), m)
+
 def placa(e, canto, grueso, borde, fondo, aro, curva=0.0):
     """El escudo de detrás: fondo, borde grueso y filo."""
     z = e.p[..., 2]
@@ -262,6 +271,14 @@ def dragon():
     """Dragón rojo con las fauces encendidas."""
     e = Escultura(BUSTO, FINO); x, y, z = xyz(e)
     placa(e, picudo(x, y, 11.6, 11.5, 17.6), .9, 1.5, "escama", "hierro")
+    # Filete dorado, nervios de ala y un rubí en la punta.
+    borde = picudo(x, y, 11.6, 11.5, 17.6); anillo(e, borde + 2.9, -.9, "hierro", .28)
+    for q in (-1, 1):
+        for a, b in ((-9.2, 5), (-3, 9.4), (4.6, 9.6)): e.pon(np.maximum(e.hueso((q * 1.2, -13.4, -.9), (q * b, a + 1.6, -.9), .5, .3), borde + 3), "hierro")
+    e.pon(e.bola((0, -13.6, -1.1), (1.25, 1.6, 1)), "hierro"); e.pon(e.bola((0, -13.6, -1.7), (.75, 1.05, .8)), "rubi")
+    grieta = np.minimum(np.abs(x - 3.6 * np.sin(y * .5) - 1.2 * np.sin(y * 1.3)), np.abs(y + 9 - .7 * np.abs(x) + np.sin(x * 1.2))) - .22
+    e.tinta(np.maximum(np.maximum(grieta, 1.4 + picudo(x, y, 11.6, 11.5, 17.6)), np.maximum(np.abs(z + .9) - .5, e.d)), "brasa")
+    x, y, z = cabeza_menor(e)
     for q in (-1, 1):
         # Cuernos largos hacia atrás y arriba, con otros menores en la mejilla.
         e.pon(e.tubo([(q * 3.4, 6, -5), (q * 7, 9.4, -5.6), (q * 10, 13.2, -4.4), (q * 10.6, 17.6, -2)], [2.0, 1.6, 1.0, .2]), "cuerno")
@@ -280,11 +297,10 @@ def dragon():
         e.pon(e.hueso((q * 5.6, .2, -6.6), (q * 3.4, -3, -10.6), .8, .6), "piel2")
         for a, b, h in ((2.5, -11.6, 3.2), (3.4, -9.4, 1.9), (3.8, -7.2, 1.7)): e.pon(e.hueso((q * a, -3.6, b), (q * a * .95, -3.6 - h, b - .2), .72, .12), "hueso")
         for a, b, h in ((1.7, -8.8, 2.4), (2.7, -6.8, 1.5)): e.pon(e.hueso((q * a, -7.6, b), (q * a * 1.05, -7.6 + h, b - .3), .6, .12), "hueso")
-    grieta = np.minimum(np.abs(x - 3.6 * np.sin(y * .5) - 1.2 * np.sin(y * 1.3)), np.abs(y + 9 - .7 * np.abs(x) + np.sin(x * 1.2))) - .22
-    e.tinta(np.maximum(np.maximum(grieta, 1.4 + picudo(x, y, 11.6, 11.5, 17.6)), np.maximum(np.abs(z + .9) - .5, e.d)), "brasa")
+    e.p = e.entero
     asa(e)
     esc = lambda x, y, z, g: np.where(np.hypot((x + 1.1 * (np.floor(y / 1.5) % 2)) % 2.2 - 1.1, y % 1.5 - 1.3) > 1.15, .62, 1.12)
-    return e, dict(escama=M((58, 20, 34), .4, metal=.3, dibujo=esc), hierro=ORO, piel=M((196, 34, 38), .5, fino=14, dibujo=esc), mirada=M((180, 255, 90), 0, luz=True), piel2=M((112, 16, 34), .5, fino=14), cuerno=M((226, 178, 92), .4, dibujo=lambda x, y, z, g: np.where((y * 1.1 + np.abs(x) * .6) % 1.6 < .4, .66, 1.)), brasa=M((255, 150, 30), 0, luz=True, dibujo=lambda x, y, z, g: .8 + .28 * np.sin(x * 1.3 + 2 * np.sin(y * .9))), hueso=HUESO, negro=NEGRO, cuero=CUERO)
+    return e, dict(escama=M((58, 20, 34), .4, metal=.3, dibujo=esc), hierro=ORO, rubi=M((255, 60, 70), .7), piel=M((196, 34, 38), .5, fino=14, dibujo=esc), mirada=M((180, 255, 90), 0, luz=True), piel2=M((112, 16, 34), .5, fino=14), cuerno=M((226, 178, 92), .4, dibujo=lambda x, y, z, g: np.where((y * 1.1 + np.abs(x) * .6) % 1.6 < .4, .66, 1.)), brasa=M((255, 150, 30), 0, luz=True, dibujo=lambda x, y, z, g: .8 + .28 * np.sin(x * 1.3 + 2 * np.sin(y * .9))), hueso=HUESO, negro=NEGRO, cuero=CUERO)
 
 def lobo():
     """Lobo de tormenta: placas de hierro y rayos grabados."""
@@ -297,6 +313,10 @@ def lobo():
         a = k * np.pi / 3 + .52; u = x * np.cos(a) + (y + .6) * np.sin(a); v = -x * np.sin(a) + (y + .6) * np.cos(a)
         rayo = np.minimum(rayo, np.maximum(np.abs(v - 1.0 * (np.abs((u / 2.6) % 2 - 1) - .5)) - .3, np.maximum(6 - u, u - 10.6)))
     e.tinta(np.maximum(rayo, np.maximum(z, e.d)), "rayo")
+    # Aro interior y muescas de runas en el borde.
+    anillo(e, r - 10.3, -.9, "filo", .25)
+    a = np.arctan2(y + .6, x); e.tinta(np.maximum(np.maximum(np.abs(r - 11.95) - .5, np.abs(((a / (np.pi / 6)) - .02) % 1 - .5) * 6.2 - .32), np.maximum(z + 1.2, e.d)), "rayo")
+    x, y, z = cabeza_menor(e, y0=-.6)
     # Melena: láminas de hierro en tres filas.
     for n, (r0, r1, z0, g) in enumerate(((5, 11.4, -1.6, 1.7), (4.4, 9.8, -3.4, 1.6), (3.8, 8, -5, 1.4))):
         for k in range(13):
@@ -319,15 +339,39 @@ def lobo():
         e.quita(e.bola((q * 2.9, 2.3, -9.4), (1.6, .75, 1.5), giro(z=q * 26))); e.pon(e.bola((q * 2.9, 2.3, -8.4), (1.45, .6, .9), giro(z=q * 26)), "rayo")
         for a, b, h in ((1.3, -12.1, 2.6), (2.1, -9.6, 1.5)): e.pon(e.hueso((q * a, -2.7, b), (q * a, -2.7 - h, b), .62, .1), "hueso")
         e.pon(e.hueso((q * .75, -5.6, -10.8), (q * .8, -4.2, -11), .42, .1), "hueso")
+    e.p = e.entero
     asa(e)
     pelo = lambda x, y, z, g: np.where((np.arctan2(y - 1, x) * 9 + .5 * np.sin(z * 2)) % 1 < .3, .7, 1.05) * usado(.6)(x, y, z, g)
     return e, dict(hierro=M((62, 74, 104), .45, metal=.4, dibujo=usado()), hierro2=M((30, 38, 66), .35, metal=.4), filo=FILO, pelo=M((88, 116, 168), .4, metal=.2, dibujo=pelo), lengua=M((168, 40, 60), .2), rayo=M((96, 224, 255), 0, luz=True), hueso=HUESO, negro=NEGRO, cuero=CUERO)
+
+def creeper():
+    """Solo el escudo: la cabeza es la de Minecraft y la añade ficha()."""
+    e = Escultura(BUSTO, FINO); x, y, z = xyz(e)
+    # Contorno escalonado, como hecho de bloques.
+    canto = np.min([np.maximum(np.abs(x) - a, np.abs(y) - b) for a, b in ((12, 8.4), (10, 11.2), (7, 14))], axis=0)
+    placa(e, canto, .9, 1.7, "musgo", "acero")
+    e.pon(np.maximum(np.maximum(np.abs(x), np.abs(y - .2)) - 7, np.abs(z + .4) - 1.4), "acero")
+    # Píxeles que sobresalen, más hacia el borde, como una explosión.
+    azar = np.random.default_rng(5)
+    for ix in range(-7, 8):
+        for iy in range(-8, 9):
+            c = (ix * 1.6, iy * 1.6); fuera = max(abs(c[0]), abs(c[1] - .2)) > 7.6 and any(abs(c[0]) < a - 2.4 and abs(c[1]) < b - 2.4 for a, b in ((12, 8.4), (10, 11.2), (7, 14)))
+            if fuera and azar.random() < .6: e.pon(e.bloque((*c, -1), (.8, .8, .35 + .8 * azar.random()), 0), ("claro", "lima", "brasa")[azar.choice(3, p=(.55, .33, .12))])
+    remaches(e, [(q * a, s * b) for q in (-1, 1) for s in (-1, 1) for a, b in ((11, 7.2), (6.1, 13))], -1.7, .75, "filo")
+    asa(e)
+    def manchas(x, y, z, g):
+        k = np.sin(np.floor(x / 1.6) * 12.9898 + np.floor(y / 1.6) * 78.233) * 43758.5; return np.array((.62, .8, 1, 1.22, 1.45))[np.floor((k - np.floor(k)) * 5).astype(int)]
+    return e, dict(claro=M((40, 104, 48), .1), lima=M((112, 206, 74), .1), brasa=M((255, 146, 40), 0, luz=True), musgo=M((22, 56, 34), .1, dibujo=manchas), acero=HIERRO2, filo=FILO, cuero=CUERO)
 
 def tiburon():
     """Tiburón que atraviesa el escudo con la boca abierta."""
     e = Escultura(BUSTO, FINO); x, y, z = xyz(e); r = np.hypot(x, y + 1)
     placa(e, r - 12.8, .9, 1.8, "mar", "madera")
     remaches(e, [(11.9 * np.cos(k * np.pi / 4 + .39), 11.9 * np.sin(k * np.pi / 4 + .39) - 1) for k in range(8)], -1.7, .8, "oro")
+    # Cuerda en el borde y olas en relieve.
+    a = np.arctan2(y + 1, x); e.pon(np.hypot(r - 10.6, z + 1.1) - .55, "cuerda"); e.tinta(np.maximum(np.hypot(r - 10.6, z + 1.1) - .7, np.maximum(((a * 13 / np.pi + (r - 10.6) * .5) % 1) - .36, e.d)), "madera")
+    for yy, fase in ((-8.4, 0), (-5, 1.6), (6.6, .8)): e.pon(np.maximum(np.maximum(np.abs(y - yy - .8 * np.abs(np.sin((x + fase) * .75))) - .42, r - 10), np.abs(z + 1) - .6), "espuma")
+    x, y, z = cabeza_menor(e, y0=-1.0)
     # Espuma alrededor del cuerpo.
     for k in range(15):
         a = k * np.pi * 2 / 15; e.pon(e.bola((8.6 * np.cos(a), 8.3 * np.sin(a) - .6, -1.2), (1.9 + .5 * np.sin(k * 5), 1.8, 1.3)), "espuma")
@@ -349,18 +393,25 @@ def tiburon():
         e.quita(e.bola((q * 1.3, 4.0, -13.8), (.45, .35, .9)))
         for k in range(3): e.tinta(np.maximum(e.hueso((q * 8, 2.4 - k * .3, -4.8 + 1.4 * k), (q * 7.4, -3, -4.8 + 1.4 * k), .28), e.d - .2), "negro")
     e.pon(e.tubo([(-3, 8.2, -6.6), (-4.6, 5.6, -8), (-5.4, 2.8, -8)], [.2, .32, .2]), "panza")
+    e.p = e.entero
     asa(e)
     agua = lambda x, y, z, g: np.where((y + .8 * np.sin(x * 1.1)) % 3 < .6, 1.5, 1.)
-    return e, dict(mar=M((18, 78, 142), .3, dibujo=agua), madera=MAD, oro=ORO, espuma=M((226, 244, 250), .1), lomo=M((52, 122, 172), .35, dibujo=usado(.5)), panza=M((226, 234, 236), .2), boca=M((206, 58, 76), .3), garganta=M((74, 12, 34), .1), diente=M((255, 252, 240), .3), negro=NEGRO, cuero=CUERO)
+    return e, dict(mar=M((18, 78, 142), .3, dibujo=agua), madera=MAD, cuerda=M((214, 184, 126), .1), oro=ORO, espuma=M((226, 244, 250), .1), lomo=M((52, 122, 172), .35, dibujo=usado(.5)), panza=M((226, 234, 236), .2), boca=M((206, 58, 76), .3), garganta=M((74, 12, 34), .1), diente=M((255, 252, 240), .3), negro=NEGRO, cuero=CUERO)
 
 def pirata():
     """Calavera con tricornio y parche, sobre dos sables cruzados."""
     e = Escultura(BUSTO, FINO); x, y, z = xyz(e); r = np.hypot(x, y + 1.6)
     placa(e, r - 12, .9, 1.7, "tabla", "oro")
+    # Rosa de los vientos y clavos.
+    anillo(e, r - 9.6, -.9, "oro", .25)
+    for k in range(8):
+        c, s = np.cos(k * np.pi / 4), np.sin(k * np.pi / 4); e.pon(e.hueso((4 * c, 4 * s - 1.6, -.7), ((9.4 - 1.6 * (k % 2)) * c, (9.4 - 1.6 * (k % 2)) * s - 1.6, -.8), 1.15, .15), "oro" if k % 2 == 0 else "diente")
+    remaches(e, [(11.1 * np.cos(k * np.pi / 6 + .26), 11.1 * np.sin(k * np.pi / 6 + .26) - 1.6) for k in range(12)], -1.8, .5, "diente")
     for q in (-1, 1):
         # Sables cruzados por detrás de la cabeza.
         e.pon(np.maximum(e.tubo([(-q * 8, -11, -2.4), (q * 3, -1, -2.4), (q * 9.4, 8, -2.4), (q * 12, 14.6, -2.4)], [1.35, 1.35, 1.25, .2]), np.abs(z + 2.3) - .7), "filo")
         e.pon(e.hueso((-q * 8.4, -11.6, -2.6), (-q * 10.6, -14.2, -2.6), .95), "cuero"); e.pon(e.bola((-q * 11, -14.6, -2.6), 1.35), "oro"); e.pon(e.hueso((-q * 10, -9.8, -2.6), (-q * 6.6, -12.6, -2.6), .85), "oro")
+    x, y, z = cabeza_menor(e, y0=-1.6)
     # Cráneo
     e.pon(e.bola((0, 1.4, -4.4), (6.6, 6.6, 6.2)), "hueso"); e.pon(e.bloque((0, -4, -6.4), (3.5, 2.7, 3.2), 1.2), "hueso", 1.4)
     for q in (-1, 1): e.pon(e.hueso((q * 2.8, -1.9, -9.6), (q * 5.8, -.5, -6.4), 1.25, 1), "hueso", .7)
@@ -390,6 +441,7 @@ def pirata():
         u = np.array((bx - ax, bz - az)); L = np.hypot(*u); a = ((x - ax) * u[0] + (z - az) * u[1]) / L; h = 5.4 + 4.6 * np.sin(np.pi * np.clip(a / L, 0, 1)) ** .7
         e.tinta(np.maximum(np.maximum(ala, np.maximum(h - 1.1 - y, np.maximum(-a, a - L))), e.d), "oro")
     e.pon(np.maximum(np.maximum(np.maximum(np.abs(x) - 11.4, np.abs(y - 4.6) - .5), z), -(z + 12.6 - .95 * np.abs(x))), "sombrero")
+    e.p = e.entero
     asa(e)
     return e, dict(tabla=M((150, 26, 40), .15, dibujo=TABLAS(3.1)), filo=ACERO, hueso=M((238, 226, 194), .2, dibujo=usado(.6)), diente=M((255, 250, 232), .3), brillo=M((255, 196, 60), 0, luz=True), parche=M((28, 24, 32), .3), sombrero=M((38, 40, 66), .15, dibujo=usado(.5)), oro=ORO, negro=NEGRO, cuero=CUERO)
 
@@ -399,6 +451,11 @@ def samurai():
     placa(e, r - 12.4, .9, 1.5, "laca", "oro")
     a = np.arctan2(y + 1.4, x)  # Rayos de sol
     e.tinta(np.maximum(np.where(np.floor(a / (np.pi / 8)) % 2 == 0, -1., 1.), np.maximum(np.maximum(1.5 + r - 12.4, z), e.d)), "crema")
+    # Rayos ribeteados en oro y lazos en el borde.
+    e.pon(np.maximum(np.maximum(np.abs(((a / (np.pi / 8)) + .5) % 1 - .5) * np.pi / 8 * r - .2, np.abs(z + .9) - .4), np.maximum(r - 11, 4 - r)), "oro")
+    for k in range(8):
+        c, s = np.cos(k * np.pi / 4 + .39), np.sin(k * np.pi / 4 + .39); e.pon(e.hueso((10.8 * c, 10.8 * s - 1.4, -1.6), (12.6 * c, 12.6 * s - 1.4, -1.6), .75), "azul")
+    x, y, z = cabeza_menor(e, y0=-1.4)
     c, rr = (0, -1, 0), (7, 8.4, 8.2); s = frente(c, rr)
     e.pon(np.maximum(np.maximum(e.bola(c, rr), z), np.abs(x) * .8 - y * .5 - 8), "mascara")
     # Protector del cuello, en láminas.
@@ -422,10 +479,11 @@ def samurai():
     boca = np.maximum(np.abs(y + 5.9 + .1 * x * x) - .95, np.abs(x) - 3); e.quita(np.maximum(boca, z + 6)); e.tinta(np.maximum(np.maximum(boca - .4, z + 5), e.d), "negro")
     e.pon(np.maximum(np.maximum(np.abs(y + 5.5 + .1 * x * x) - .5, np.abs(x) - 2.4), np.abs(z + 6.9) - .5), "crema")
     e.pon(e.hueso((0, -8.6, -5.6), (0, -13, -6), 1.5, .2), "crema")
+    e.p = e.entero
     asa(e)
     return e, dict(laca=M((196, 28, 40), .35, dibujo=usado(.4)), crema=M((242, 230, 204), .15), mascara=M((206, 34, 42), .6, fino=16), azul=M((34, 44, 92), .45, metal=.3, dibujo=usado(.5)), oro=M((232, 176, 56), .55, metal=.6), gema=M((255, 70, 60), .7), mirada=M((255, 226, 120), 0, luz=True), negro=NEGRO, cuero=CUERO)
 
-ESCUDOS = (rodela, cometa, roble, pavesina, broquel, adarga, dragon, lobo, tiburon, pirata, samurai)
+ESCUDOS = (rodela, cometa, roble, pavesina, broquel, adarga, creeper, dragon, lobo, tiburon, pirata, samurai)
 MODELOS = {f.__name__: f for f in (*ESCUDOS, larga, sable, ancha, arco_largo, arco_curvo, ballesta_caza, tridente, maza_bridas, lanza)}
 
 # --- Cómo se sujetan
@@ -453,6 +511,9 @@ sujeto = lambda posturas: G.como_el_del_juego(posturas, (-8, -8, -6.6), (.7, .6)
 def ficha(n):
     m = lambda k: {"type": "minecraft:model", "model": f"calvoscraft:item/arma/{k}", **({"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xD8DCE4}]} if k in ANILLAS else {})}
     si = lambda propiedad, no, si_: {"type": "minecraft:condition", "property": propiedad, "on_false": no, "on_true": si_}
+    if n == "creeper":
+        con = lambda k: {"type": "minecraft:composite", "models": [m(k), cabeza(f"calvoscraft:item/arma/{k}", CABEZA)]}
+        return si("minecraft:using_item", con(n), con(n + "_1"))
     if n == "tridente" or n in (f.__name__ for f in ESCUDOS): return si("minecraft:using_item", m(n), m(n + "_1"))
     if n.startswith("arco"): return si("minecraft:using_item", m(n), {"type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": .05, "fallback": m(n + "_1"), "entries": [{"threshold": .65, "model": m(n + "_2")}, {"threshold": .9, "model": m(n + "_3")}]})
     if n == "ballesta_caza":
@@ -481,7 +542,7 @@ def retrato(n):
     im.putalpha(Image.fromarray((np.abs(np.asarray(im, int) - (138, 178, 232)).sum(-1) > 6).astype(np.uint8) * 255))
     return im.crop(im.getbbox())
 
-NOMBRES = dict(rodela="Rodela", cometa="Escudo de caballero", roble="Escudo de roble", pavesina="Escudo de torre", broquel="Broquel de bronce", adarga="Adarga", dragon="Dragón", lobo="Lobo de tormenta", tiburon="Tiburón", pirata="Calavera pirata", samurai="Samurái", larga="Espada larga", sable="Sable", ancha="Espada ancha",
+NOMBRES = dict(rodela="Rodela", cometa="Escudo de caballero", roble="Escudo de roble", pavesina="Escudo de torre", broquel="Broquel de bronce", adarga="Adarga", creeper="Creeper (sin la cabeza)", dragon="Dragón", lobo="Lobo de tormenta", tiburon="Tiburón", pirata="Calavera pirata", samurai="Samurái", larga="Espada larga", sable="Sable", ancha="Espada ancha",
                arco_largo="Arco largo", arco_curvo="Arco recurvo", ballesta_caza="Ballesta de caza", tridente="Tridente de bronce", maza_bridas="Maza de acero", lanza="Lanza con pendón")
 
 if __name__ == "__main__":

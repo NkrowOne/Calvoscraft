@@ -641,7 +641,7 @@ def miniatura(forma, dibujo, medio, grande, lado):
 
 MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
 #: En Bedrock solo se ven en los menús: allí el objeto conserva el dibujo de Minecraft.
-SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "dragon", "lobo", "tiburon", "pirata", "samurai", "tridente", "lanza"}
+SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "tridente", "lanza"}
 #: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
 BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon")},

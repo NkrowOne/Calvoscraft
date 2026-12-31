@@ -251,16 +251,11 @@ abstract class MenuEscaparate extends Botonera {
 	protected void alElegir(Articulo a) {
 	}
 
-	/** Lo que necesite el objeto grande además de su modelo. */
-	protected void adornar(ItemStack grande, Articulo a) {
-	}
-
 	/** Enseña el paso de la vuelta que toca. */
 	private void girar() {
 		Articulo a = this.elegido();
 		ItemStack i = con(new ItemStack(Items.PAPER), "escaparate/" + a.vista);
 		i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) this.paso), List.of(), List.of(), a.tela < 0 ? List.of() : List.of(0xFF000000 | a.tela)));
-		this.adornar(i, a);
 		this.getContainer().setItem(VISTA, this.callado(i));
 	}
 
