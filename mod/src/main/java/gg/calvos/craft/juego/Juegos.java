@@ -37,6 +37,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
@@ -118,6 +119,9 @@ public final class Juegos {
 		"juegos", "ivy", "mensaje", "responder", "ignorar", "msg", "tell", "w", "r", "reply", "ignore", "discord", "voicechat", "audioplayer"
 	);
 
+	/** Lo que distingue a cada juego en los títulos de Bedrock, por el nombre de su orden. */
+	private static final Map<String, String> MARCAS = Map.of("calva", "1", "menu", "2", "patata", "3", "creeper", "4", "dice", "5", "brocha", "6");
+
 	private enum Fase {
 		NADA, ESPERA, CUENTA, JUEGO, FINAL
 	}
@@ -182,9 +186,11 @@ public final class Juegos {
 			ServerPlayNetworking.send(j, new RotuloPayload(partida == null ? "juegos" : "juego_" + partida.tipo.clave(), partida == null ? "Los Juegos del Calvo" : partida.tipo.nombre, titulo, debajo, entra, dura, sale));
 			return;
 		}
+		// En Bedrock, el rótulo lo dibuja nuestro paquete, que sabe el juego por una marca que no se ve (herramientas/generar_rotulo_bedrock.py).
+		String marca = partida != null && Bedrock.es(j) ? "§" + MARCAS.get(partida.tipo.clave()) + "§r" : "";
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(entra, dura, sale));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
-		j.connection.send(new ClientboundSetTitleTextPacket(Texto.de(titulo)));
+		j.connection.send(new ClientboundSetTitleTextPacket(Component.literal(marca).append(Texto.de(titulo))));
 	}
 
 	private static void encima(ServerPlayer j, String texto) {
@@ -942,7 +948,7 @@ public final class Juegos {
 		java.util.Collections.shuffle(van);
 		for (int i = 0; i < van.size(); i++) {
 			entrar(van.get(i), true, i, van.size());
-			boolean rotulo = ServerPlayNetworking.canSend(van.get(i), RotuloPayload.TYPE); // El nombre ya va en su pestaña. Sin él, en grande no cabe en una ventana pequeña.
+			boolean rotulo = ServerPlayNetworking.canSend(van.get(i), RotuloPayload.TYPE) || Bedrock.es(van.get(i)); // El nombre ya va en su pestaña. Sin él, en grande no cabe en una ventana pequeña.
 			titulo(van.get(i), rotulo ? "&6&l¡Prepárate!" : "", rotulo ? "&f" + partida.tipo.breve : "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5);
 			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas));
 		}

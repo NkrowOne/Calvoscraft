@@ -13,6 +13,7 @@ import json
 
 from PIL import Image
 
+import generar_rotulo_bedrock
 import plano_ciudad
 from generar_menus_bedrock import AZUL, BEDROCK, BLANCO, HONDO, PANEL, PANEL2, caja, dibujo
 
@@ -98,6 +99,7 @@ def interfaz():
     ciudad, fuera = vista("calvos_ciudad", "#ciudad"), vista("calvos_ciudad", "(not #ciudad)")
     return {
         "namespace": "hud",
+        **generar_rotulo_bedrock.piezas(),
         # El plano lleva los huecos delante en cada eje: cuanto más miden, más a la derecha y más abajo queda. Todo ello empieza lo bastante a la izquierda y arriba.
         "calvos_mapa_plano": {"type": "stack_panel", "orientation": "vertical", "size": [ancho + 2 * FIJO["x"], alto + 2 * FIJO["z"]], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [VE // 2 - FIJO["x"] + X0, VE // 2 - FIJO["z"] + Z0], "layer": 1, "controls": [
             *todos["z"],
@@ -129,6 +131,7 @@ def interfaz():
 if __name__ == "__main__":
     plano()
     dibujos()
+    generar_rotulo_bedrock.dibujos()
     (BEDROCK / "ui/hud_screen.json").write_text(json.dumps(interfaz(), ensure_ascii=False, separators=(",", ":")) + "\n")
     for i in IDIOMAS:
         f = BEDROCK / f"texts/{i}.lang"
