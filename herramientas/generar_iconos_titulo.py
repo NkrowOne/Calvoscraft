@@ -1374,6 +1374,39 @@ def carrera():
     return cerdo((214, 52, 52), 1)
 
 
+@icono
+def fiesta():
+    """Una bola de espejos encendida, colgada sobre una pista de losetas de colores."""
+    m = Mini(25, 28, 14)
+    LUCES = ((255, 96, 150), (92, 214, 236), (255, 206, 84), (150, 110, 240))
+    m.caja(-9.4, 0, -6.4, 9.4, 1.2, 6.4, (38, 42, 66))
+    for i in range(4):
+        for k in range(3):
+            m.caja(-9 + 4.6 * i, 1.2, -6 + 4.2 * k, -9 + 4.6 * i + 4.2, 1.7, -6 + 4.2 * k + 3.8, LUCES[(i + 2 * k) % 4], liso=True)
+    PLATA, CIELO, SOMBRA = (226, 234, 246), (170, 196, 230), (132, 150, 190)
+    antes = {c: LETRA[c] for c in "123456" if c in LETRA}
+    LETRA.update({"1": BLANCO, "2": PLATA, "3": CIELO, "4": SOMBRA, "5": (255, 150, 190), "6": (128, 226, 240)})
+    # Seis pisos: cada uno, un cuadrado y dos brazos en cruz, para que quede redonda.
+    pisos = ((2.6, 4.6), (4.8, 6.4), (6.2, 7.4), (6.2, 7.4), (4.8, 6.4), (2.6, 4.6))
+    for i, (corto, largo) in enumerate(pisos):
+        y = 5 + 2.4 * i
+        def espejos(w, d):
+            n = max(2, round(w / 1.25))
+            return ["".join(m.azar.choice("1223" if j == 0 else "2334" if i > 1 else "3344") if m.azar.random() > 0.13 else m.azar.choice("561") for _ in range(n)) for j in range(2)]
+        for w, d in ((largo, corto), (corto, largo), ((corto + largo) / 2, (corto + largo) / 2)):
+            m.caja(-w, y, -d, w, y + 2.4, d, PLATA, espejos(w, d), espejos(d, w), liso=True)
+    for c in "123456":
+        LETRA.pop(c)
+    LETRA.update(antes)
+    m.caja(-1.6, 19.4, -1.6, 1.6, 20.8, 1.6, ORO)
+    m.caja(-0.45, 20.8, -0.45, 0.45, 24.4, 0.45, HIERRO)
+    # Tres destellos.
+    for x, y, r in ((-5.6, 16.4, 1.9), (5.2, 9.4, 1.5), (7.6, 18.6, 1.2)):
+        m.caja(x - r, y - 0.35, -8.6, x + r, y + 0.35, -8.2, BLANCO, liso=True)
+        m.caja(x - 0.35, y - r, -8.6, x + 0.35, y + r, -8.2, BLANCO, liso=True)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"

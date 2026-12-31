@@ -468,7 +468,7 @@ public final class Bases {
 		if (!atril && d.torretas >= SITIOS * TORRETAS) {
 			return "&fYa has colocado todas tus torretas. Mueve una desde &e/base";
 		}
-		return atril ? "&fNo te queda ningún Centinela sin colocar. Consigue uno en la armería" : "&fNo te queda ninguna torreta sin colocar. Consigue una en la armería";
+		return atril ? "&fNo te queda ningún Centinela sin colocar. Consigue uno en la Armería" : "&fNo te queda ninguna torreta sin colocar. Consigue una en la Armería";
 	}
 
 	// --- Cambios ------------------------------------------------------------------------------------------

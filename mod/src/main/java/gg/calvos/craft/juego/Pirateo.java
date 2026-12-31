@@ -214,7 +214,7 @@ public final class Pirateo {
 			j, "&lBase de " + Parcelas.nombre(b.dueno), true, DialogAction.CLOSE,
 			List.of(cifras(new Cifra("Aparatos pirata", String.valueOf(lleva))), texto(
 				pega != null ? "&f" + pega
-					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e¤" + PRECIO + " &fen la armería de la ciudad."
+					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e¤" + PRECIO + " &fen la Armería, en el centro de la ciudad."
 					: "&fTe tocará una prueba de secuencia, pulso o reflejos. Si la superas, tendrás 3 minutos para conseguir hasta " + BOTIN + " pilas de sus cofres."
 			)),
 			List.of(), botones, boton("Cerrar", null, 100, null), 1

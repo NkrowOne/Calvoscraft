@@ -29,7 +29,7 @@ public final class MenuIvy {
 	private static final Map<UUID, Integer> CURA = new HashMap<>();
 	private static final Lamina LAMINA = new Lamina("menu_ivy.json", "menu");
 	private static final Map<Item, String> NOMBRES = Map.of(
-		Items.BREAD, "panes", Items.IRON_INGOT, "lingotes de hierro", Items.EXPERIENCE_BOTTLE, "frascos de experiencia", Items.GOLD_INGOT, "lingotes de oro", Items.GOLDEN_CARROT, "zanahorias doradas",
+		Items.BREAD, "panes", Items.IRON_INGOT, "lingotes de hierro", Items.EXPERIENCE_BOTTLE, "frascos con experiencia", Items.GOLD_INGOT, "lingotes de oro", Items.GOLDEN_CARROT, "zanahorias doradas",
 		Items.DIAMOND, "diamantes", Items.NETHERITE_SCRAP, "restos de netherita"
 	);
 

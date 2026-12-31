@@ -50,7 +50,8 @@ public final class Novedades {
 	private record Apartado(String icono, String titulo, String solo, List<Cambio> cambios) {
 	}
 
-	private record Actualizacion(String id, LocalDate fecha, String resumen, List<Apartado> apartados) {
+	/** @param version el número que se enseña, «2.0»; las anteriores a la 2.0 no llevan, y es null */
+	private record Actualizacion(String id, String version, LocalDate fecha, String resumen, List<Apartado> apartados) {
 	}
 
 	private static List<Actualizacion> todas = List.of();
@@ -86,7 +87,7 @@ public final class Novedades {
 				}
 				apartados.add(new Apartado(a.get("icono").getAsString(), a.get("titulo").getAsString(), solo(a), cambios));
 			}
-			l.add(new Actualizacion(id, LocalDate.parse((o.has("fecha") ? o.get("fecha") : publicadas.get(id)).getAsString()), o.has("resumen") ? o.get("resumen").getAsString() : null, apartados));
+			l.add(new Actualizacion(id, o.has("version") ? o.get("version").getAsString() : null, LocalDate.parse((o.has("fecha") ? o.get("fecha") : publicadas.get(id)).getAsString()), o.has("resumen") ? o.get("resumen").getAsString() : null, apartados));
 		}
 		todas = l;
 		if (nueva) {
@@ -172,13 +173,16 @@ public final class Novedades {
 		if (n < todas.size()) {
 			botones.add(Ventanas.con(boton("Anterior", null, 150, orden("/novedades " + (n + 1))), "siguiente"));
 		}
+		// Con el modpack, la versión va en una placa junto al título; en las demás ventanas, en el propio título.
+		boolean placa = Modpack.de(j) == Modpack.Estado.AL_DIA;
+		Component titulo = Marca.poner(Texto.de("&lNovedades" + (a.version == null || placa ? "" : " de la versión " + a.version)), a.version == null || !placa ? "v=1" : "v=1;placa=Versión " + a.version);
 		ActionButton cerrar = boton("Cerrar", null, 100, null);
 		boolean sola = botones.isEmpty(); // Una ventana necesita al menos un botón, además del de salir.
 		if (sola) {
 			botones.add(cerrar);
 		}
 		Ventanas.abrir(
-			j, Marca.poner(Texto.de("&lNovedades"), sola ? "v=1" : "v=1;pagina=" + n + "/" + todas.size() + ";cuantos=" + todas.size() + " actualizaciones"), true, DialogAction.CLOSE,
+			j, sola ? titulo : Marca.poner(titulo.copy(), "pagina=" + n + "/" + todas.size() + ";cuantos=" + todas.size() + " actualizaciones"), true, DialogAction.CLOSE,
 			cuerpo, List.of(), botones, sola ? null : cerrar, 2
 		);
 	}

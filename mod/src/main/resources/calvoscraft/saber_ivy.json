@@ -685,19 +685,19 @@
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
- "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con un Centinela: el primero es gratis en la armería."},
+ "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con un Centinela: el primero es gratis en la Armería."},
 
 {"id": "proteger_base", "tema": "proteger tu base",
  "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "qué es el centinela", "cómo consigo un centinela", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
- "respuesta": "Pide un Centinela en la armería y llévalo al sitio de tu base. Con él en la mano, haz clic derecho en el suelo. No se pierde ni al morir. Protege 48 × 48 bloques para ti y tus amigos. El primero es gratis; los otros dos, 1000 monedas."},
+ "respuesta": "Pide un Centinela en la Armería y llévalo al sitio de tu base. Con él en la mano, haz clic derecho en el suelo. No se pierde ni al morir. Protege 48 × 48 bloques para ti y tus amigos. El primero es gratis; los otros dos, 1000 monedas."},
 
 {"id": "torretas", "tema": "las torretas",
  "preguntas": ["cómo pongo una torreta", "para qué sirven las torretas", "la torreta no dispara", "cargar flechas en la torreta", "cuánto cuesta una torreta", "defender mi base con torretas", "la torreta dispara a mis amigos", "cuántas torretas puedo poner", "cambiar a quién dispara la torreta", "que la torreta no dispare a jugadores", "apagar la torreta", "mover una torreta"],
- "respuesta": "Defienden tu base y nunca disparan a tus amigos. Cuestan 400 monedas en la armería; colócalas desde la mano, hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las recoges."},
+ "respuesta": "Defienden tu base y nunca disparan a tus amigos. Cuestan 400 monedas en la Armería; colócalas desde la mano, hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las recoges."},
 
 {"id": "piratear", "tema": "piratear la base de otro jugador",
  "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
- "respuesta": "Compra un aparato pirata en la armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
+ "respuesta": "Compra un aparato pirata en la Armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
 
 {"id": "me_piratean", "tema": "qué hacer si atacan o piratean tu base",
  "preguntas": ["me están pirateando la base", "me han pirateado la base", "están atacando mi base", "hay un intruso en mi base", "cómo sé si atacan mi base", "un pirata está en mi base", "me avisan si entran en mi base", "aviso de base atacada", "cómo echo a un pirata de mi base"],
@@ -811,7 +811,7 @@
  "respuesta": "La Calvomática puede darte dos tiradas gratis para las tragaperras. Valen en cualquiera de ellas y se usan antes que tus monedas. Escribe \"/casino\" para llegar."},
 {"id": "suerte", "tema": "el Casino",
  "preguntas": ["dónde está el casino", "dónde está la sala de la suerte", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta girar la rueda", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos", "qué máquinas hay en el casino"],
- "respuesta": "Está al sur, en el Barrio de las Artes. La rueda es gratis una vez al día; después, 50 monedas. Las tragaperras cuestan 10, 25 o 50; la de la mina da materiales. Para ver los premios de cada una, haz clic en su tabla. Escribe \"/casino\"."},
+ "respuesta": "Está al sur, en el Barrio de las Artes. La rueda es gratis una vez al día; después, 50 monedas. Las tragaperras cuestan 10, 25 o 50; la de la mina da materiales. Para ver los premios de cada una, haz clic en su placa. Escribe \"/casino\"."},
 {"id": "megaloot", "tema": "la Megaloot",
  "preguntas": ["qué es la megaloot", "qué da la megaloot", "cuánto cuesta la megaloot", "dónde está la megaloot", "cuál es el mejor premio del casino", "qué máquina da netherita", "cómo consigo unos élitros en el casino", "en qué juego del casino están los grandes premios"],
  "respuesta": "Es la máquina de los grandes premios, en el centro del Casino. Cuesta 150 monedas y siempre da algo. Lo mejor son 5000 monedas, unos élitros o un bloque de netherita. Como mucho en 40 tiradas te toca algo épico. Escribe \"/casino\"."},
@@ -857,7 +857,7 @@
 
 {"id": "monedas_gastar", "tema": "en qué gastar las monedas",
  "preguntas": ["en qué gasto las monedas", "para qué sirven las monedas", "qué puedo comprar con monedas", "qué hago con el dinero"],
- "respuesta": "Escribe \"/monedas\" para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el mercado, la armería y la Calvomática."},
+ "respuesta": "Escribe \"/monedas\" para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el mercado, la Armería y la Calvomática."},
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
  "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero", "por qué no puedo enviar monedas", "cuándo podré enviar monedas"],

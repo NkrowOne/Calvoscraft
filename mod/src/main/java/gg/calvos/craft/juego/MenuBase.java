@@ -159,7 +159,7 @@ final class MenuBase {
 		if (d.bases.size() < Bases.SITIOS) {
 			botones.add(principal(d.atrilesGuardados() > 0
 				? boton("calvoscraft:base/icono_atril", "&a&lProteger este sitio", "&7Elige dónde colocar tu Centinela", ANCHO, orden("/base proteger"))
-				: boton("calvoscraft:base/icono_atril", "&a&lConseguir un Centinela", coste(Bases.precio(j.getUUID(), PiezaBase.Cual.ATRIL)) + " &7en la armería", ANCHO, orden("/armeria"))));
+				: boton("calvoscraft:base/icono_atril", "&a&lConseguir un Centinela", coste(Bases.precio(j.getUUID(), PiezaBase.Cual.ATRIL)) + " &7en la Armería", ANCHO, orden("/armeria"))));
 		}
 		for (Bases.Base b : d.bases) {
 			botones.add(boton("filled_map", "&fBase " + numero(b) + " &7· &e" + b.x + ", " + b.z, "&7Torretas, flechas y protección", ANCHO, orden("/base ver " + numero(b))));
@@ -182,7 +182,7 @@ final class MenuBase {
 		if (aqui && b.torretas.size() < Bases.TORRETAS) {
 			botones.add(principal(d.torretasGuardadas() > 0
 				? boton("calvoscraft:base/icono_torreta", "&a&lColocar una torreta", "&7Elige su sitio dentro de tu base", ANCHO, orden("/base torreta"))
-				: boton("calvoscraft:base/icono_torreta", "&a&lConseguir una torreta", coste(Bases.PRECIO_TORRETA) + " &7en la armería", ANCHO, orden("/armeria"))));
+				: boton("calvoscraft:base/icono_torreta", "&a&lConseguir una torreta", coste(Bases.PRECIO_TORRETA) + " &7en la Armería", ANCHO, orden("/armeria"))));
 		}
 		if (!b.torretas.isEmpty()) {
 			botones.add(boton("calvoscraft:base/icono_torreta", "&fMis torretas", "&7Elige a quién disparan, cárgalas o cámbialas de sitio", ANCHO, orden("/base torretas " + n)));
