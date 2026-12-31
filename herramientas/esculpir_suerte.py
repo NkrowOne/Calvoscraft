@@ -425,7 +425,7 @@ def cristal():
 #: En puntos de la rueda: el disco, el aro fijo y dónde queda el centro sobre el suelo.
 DISCO, ARO, ALTURA = 17.6, 19.4, 24.4
 COLORES_GAJO = {10: ((66, 128, 206), (255, 255, 255)), 25: ((240, 230, 208), (38, 62, 120)), 50: ((38, 74, 148), (255, 255, 255)), 100: ((226, 118, 48), (255, 255, 255)), 250: ((246, 190, 56), (110, 46, 8)),
-                FICHA: ((132, 76, 178), (255, 255, 255)), OTRA: ((58, 158, 98), (255, 255, 255))}
+                0: ((62, 66, 82), (255, 255, 255)), FICHA: ((132, 76, 178), (255, 255, 255)), OTRA: ((58, 158, 98), (255, 255, 255))}
 
 
 def cara_rueda():
@@ -455,13 +455,16 @@ def cara_rueda():
         if g == OTRA:
             texto(q, (m, 92), "OTRA", 58, letra, 6, filo)
             texto(q, (m, 150), "VEZ", 54, letra, 6, filo)
+        elif g == 0:
+            for y, linea, alto in ((62, "SUERTE", 38), (102, "LA PRÓXIMA", 22), (138, "VEZ", 34)):
+                texto(q, (m, y), linea, alto, letra, 4, filo)
         elif g == FICHA:
             vale = Image.open(RES / "textures/item/premio_tirada.png").convert("RGBA").resize((132, 132), Image.Resampling.LANCZOS)
             hoja.alpha_composite(vale, (round(m - 66), 48))
         else:
             texto(q, (m, 104), str(g), 104 if g < 100 else 84, letra, 7, filo)
         im.alpha_composite(hoja.rotate(-i * paso, Image.Resampling.BICUBIC))
-    return im.resize((n // 2, n // 2), Image.Resampling.LANCZOS)
+    return im.resize((n * 3 // 4, n * 3 // 4), Image.Resampling.LANCZOS)
 
 
 def rueda(fotos=None):
