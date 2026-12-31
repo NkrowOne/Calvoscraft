@@ -189,7 +189,7 @@ public final class Propio {
 		}
 		if (j != null && i.getDamageValue() < tope) {
 			String nombre = i.getHoverName().getString();
-			MutableComponent aviso = Texto.aviso("&e" + nombre + " &fse ha quedado sin durabilidad. Llévasela a Roque, el herrero, para que la repare. ");
+			MutableComponent aviso = Texto.aviso("&e" + nombre + " &fse ha quedado sin durabilidad y necesita mantenimiento. Roque lo hace en su taller. ");
 			j.sendSystemMessage(Formularios.usa(j) ? aviso.append(Texto.de("&fEscribe &e/taller&f en la ciudad.")) : aviso.append(Texto.boton("&e[Ir al taller]", "/taller", "&7Una flecha te guía hasta Roque")));
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
 		}
@@ -214,7 +214,7 @@ public final class Propio {
 		ItemStack antes = pieza.copy();
 		antes.set(DataComponents.REPAIR_COST, igual.getOrDefault(DataComponents.REPAIR_COST, 0));
 		if (Armas.dueno(otra) != null || pieza.isValidRepairItem(otra) || ItemStack.matches(igual, antes)) {
-			quien.sendOverlayMessage(Texto.de("&fLas armas especiales se reparan en el taller de Roque: &e/taller"));
+			quien.sendOverlayMessage(Texto.de("&fEl mantenimiento de las armas especiales lo hace Roque en su taller: &e/taller"));
 			return ItemStack.EMPTY;
 		}
 		return igual;
@@ -225,7 +225,7 @@ public final class Propio {
 		if (!(quien instanceof ServerPlayer j) || !rota(i)) {
 			return false;
 		}
-		j.sendSystemMessage(Texto.de("&c" + i.getHoverName().getString() + " no tiene durabilidad. &fLlévala al taller de Roque"), true);
+		j.sendSystemMessage(Texto.de("&c" + i.getHoverName().getString() + " necesita mantenimiento. &fRoque lo hace en su taller: &e/taller"), true);
 		return true;
 	}
 }

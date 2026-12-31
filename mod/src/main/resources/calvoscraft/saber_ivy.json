@@ -293,8 +293,8 @@
  "bedrock": "En Bedrock el mapa pequeño de la ciudad tiene un tamaño y un sitio fijos: no se puede cambiar."},
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
- "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa"],
- "respuesta": "Añadíos los dos con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien está en un combate o en un juego. Si no quieres que te vean, escribe \"/amigos mapa\".",
+ "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa", "ocultarme de un solo amigo en el mapa"],
+ "respuesta": "Añadíos los dos con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien está en un combate o en un juego. Para ocultarte de todos, pulsa «Me ven» en el mapa de la tecla M; para ocultarte de uno, abre sus opciones.",
  "bedrock": "El minimapa es de CalvosCraft Launcher, para Java. Tus amigos de Java sí ven en él dónde estás si os habéis añadido los dos. Para ocultarte, escribe \"/amigos mapa\"."},
 
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
@@ -304,7 +304,7 @@
 
 {"id": "mapa", "tema": "abrir el mapa",
  "preguntas": ["cómo abro el mapa", "hay mapa", "dónde está el mapa", "ver el mapa", "tecla del mapa", "cómo veo el mapa del mundo", "cómo funciona el mapa", "cómo uso el mapa"],
- "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas y, a la izquierda, tus viajes, tus amigos y tus sitios guardados. Amplíalo con la rueda del ratón.",
+ "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas y, a la izquierda, tus viajes, tus amigos y tus sitios guardados. Desde ahí también añades amigos: escribe tres letras de su nombre. Amplíalo con la rueda del ratón.",
  "bedrock": "Dentro de la ciudad tienes un mapa pequeño en la esquina superior izquierda. Hay además planos con la marca «Estás aquí» y flechas en los cruces."},
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
@@ -314,7 +314,7 @@
 
 {"id": "marcas_quitar", "tema": "quitar una marca del mapa",
  "preguntas": ["cómo borro un waypoint", "quitar las marcas del mapa", "ocultar los waypoints", "editar un waypoint", "eliminar un marcador", "ver mis waypoints"],
- "respuesta": "Pulsa M para abrir el mapa. En «Mis sitios», haz clic en «Opciones»: ahí puedes editar el sitio, ocultarlo, compartirlo o eliminarlo.",
+ "respuesta": "Pulsa M para abrir el mapa. En «Mis sitios», haz clic en «Opciones»: ahí puedes editar el sitio, ocultarlo, enviarlo a un amigo o eliminarlo.",
  "bedrock": "Las marcas son del mapa de Java. En Bedrock, los lugares guardados se ven con \"/casa lista\" y se borran con \"/casa borrar\" y su nombre."},
 
 {"id": "coordenadas_ir", "tema": "ir a unas coordenadas",
@@ -581,7 +581,7 @@
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "pierdo el arma especial si muero", "se pierden las armas especiales al morir", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
- "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Si una se queda sin durabilidad, repárala en \"/taller\"."},
+ "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: Roque las deja como nuevas en \"/taller\"."},
 
 {"id": "aspectos", "tema": "los aspectos para escudos y armas",
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
@@ -599,6 +599,10 @@
  "preguntas": ["qué es el taller", "dónde está el taller", "quién es Roque", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
  "respuesta": "Escribe \"/taller\" en la ciudad y sigue la flecha hasta Roque: repara, mejora, graba y desguaza tu equipo. En su vitrina hay tres piezas encantadas, que cambian cada día."},
 
+{"id": "mantenimiento", "tema": "el mantenimiento de las armas especiales",
+ "preguntas": ["mi arma especial está inutilizada", "mi arma especial ya no hace daño", "cómo hago el mantenimiento de un arma", "mantenimiento de las armas", "se ha gastado mi arma especial", "cuánto cuesta el mantenimiento"],
+ "respuesta": "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, escribe \"/taller\" y sigue la flecha: Roque la deja como nueva. El yunque y Reparación no sirven con ellas."},
+
 {"id": "taller_mejorar", "tema": "mejorar los encantamientos",
  "preguntas": ["subir el nivel de un encantamiento", "mejorar mi espada con monedas", "mejorar un encantamiento", "pagar por un encantamiento", "poner filo a mi espada", "encantar con monedas"],
  "respuesta": "Roque, el herrero, sube nivel a nivel los encantamientos de tu equipo o añade otros por monedas. Escribe \"/taller\", sigue la flecha y elige «Mejorar»."},
@@ -613,7 +617,7 @@
 
 {"id": "ambiente", "tema": "el ambiente de tu parcela",
  "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
- "respuesta": "Escribe \"/parcela ambiente\": hay atardecer, noche estrellada, pétalos y otros, desde 1200 monedas. Pruébalos gratis durante 20 segundos antes de comprar."},
+ "respuesta": "Escribe \"/parcela ambiente\": hay atardecer, noche estrellada, pétalos y otros, desde 800 monedas. Pruébalos gratis durante 20 segundos antes de comprar."},
 
 {"id": "recados", "tema": "los recados de los vecinos",
  "preguntas": ["qué son los recados", "cómo consigo recados", "he terminado las historias de los vecinos", "entregar un recado", "dónde veo los recados"],
@@ -637,7 +641,7 @@
 
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
- "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, elige para quién es, introduce los objetos en la caja y pulsa «Enviar paquete». Puedes tener hasta 6 objetos en el buzón de cada jugador, y le llegan aunque no esté en línea."},
+ "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, busca al jugador con tres letras de su nombre, introduce los objetos en la caja y pulsa «Enviar paquete». Caben 6 por jugador, y le llegan aunque no esté en línea."},
 
 {"id": "paquetes_recoger", "tema": "recoger tus paquetes",
  "preguntas": ["cómo recojo un paquete", "recoger el paquete que me han enviado", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
@@ -671,9 +675,15 @@
  "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "me han pirateado la base", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
  "respuesta": "Compra un aparato pirata en la armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
 
+{"id": "mapa_enviar", "tema": "enviar un sitio del mapa a un amigo",
+ "preguntas": ["cómo envío un sitio del mapa a un amigo", "compartir un waypoint", "compartir un sitio del mapa", "mandar unas coordenadas a un amigo", "compartir una marca del mapa", "enseñar un lugar del mapa a un amigo"],
+ "respuesta": "Pulsa M, haz clic derecho en el punto del mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe. Tenéis que haberos añadido los dos y estar en línea.",
+ "bedrock": "Se envían desde el mapa de CalvosCraft Launcher, para Java. Si un amigo te envía un sitio, pulsa «Guíame» y una flecha te llevará hasta allí."},
+
 {"id": "amigos", "tema": "añadir a un amigo a tus parcelas",
  "preguntas": ["cómo añado a un amigo", "construir con un amigo", "dar permiso a alguien en mi parcela", "que mi amigo construya en mi parcela", "cómo invito a alguien a mi parcela", "compartir la parcela", "jugar con amigos", "añadir a alguien"],
- "respuesta": "Escribe \"/amigos\" y elige a quién añadir. Podrá construir en todas tus parcelas, aunque no estés conectado. También puedes hacer clic derecho en la placa de la entrada de tu parcela: ahí ves quién construye contigo."},
+ "respuesta": "Escribe \"/amigos\" y elige a quién añadir, o búscalo en el mapa (tecla M) con tres letras de su nombre. Podrá construir en tus parcelas aunque no estés conectado. En la placa de tu parcela ves quién construye contigo.",
+ "bedrock": "Escribe \"/amigos\" y elige a quién añadir. Podrá construir en tus parcelas aunque no estés conectado. En la placa de tu parcela ves quién construye contigo."},
 
 {"id": "amigos_quitar", "tema": "retirar a un amigo de tus parcelas",
  "preguntas": ["cómo quito a un amigo", "echar a un amigo de mi parcela", "echar a un jugador de mi parcela", "quitar permisos a un jugador", "eliminar a un amigo", "que no pueda construir en mi parcela"],
@@ -757,7 +767,7 @@
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
- "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+ "respuesta": ["Es la máquina de bolas gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\" y sigue la flecha hasta ella.", "Escribe \"/calvomatica\" y sigue la flecha. Junto a la máquina, haz clic en ella para conseguir gorros y auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
  "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
@@ -772,7 +782,7 @@
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
- "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También puede tocarte en la propia Calvomática, y las dan algunos eventos."},
+ "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También pueden tocarte en la propia Calvomática o en la rueda de la Sala de la Suerte, y las dan algunos eventos."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],

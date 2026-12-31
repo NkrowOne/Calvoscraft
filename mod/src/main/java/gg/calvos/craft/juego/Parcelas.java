@@ -16,6 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -166,6 +167,9 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
+		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
+		Set<UUID> escondidos = new HashSet<>();
+		Set<UUID> descartados = new HashSet<>();
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;
@@ -463,7 +467,20 @@ public final class Parcelas {
 	}
 
 	public static List<String> amigos(UUID dueno) {
-		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct().map(Parcelas::nombre).sorted().toList();
+		return suyos(dueno).map(Parcelas::nombre).sorted().toList();
+	}
+
+	/** Las cuentas de sus amigos. */
+	static Stream<UUID> suyos(UUID dueno) {
+		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
+	}
+
+	/** De cada jugador, quiénes lo han añadido. */
+	static Map<UUID, Set<UUID>> quienesAnadieron() {
+		Map<UUID, Set<UUID>> l = new HashMap<>();
+		datos.cuentas.forEach((dueno, c) -> c.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(dueno)));
+		datos.parcelas.values().stream().filter(t -> t.dueno != null).forEach(t -> t.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(t.dueno)));
+		return l;
 	}
 
 	static boolean esAmigo(UUID dueno, UUID quien) {
@@ -488,6 +505,11 @@ public final class Parcelas {
 
 	public static String nombre(UUID id) {
 		return datos.nombres.getOrDefault(id, "desconocido");
+	}
+
+	/** El nombre de cada cuenta que ha entrado en el servidor. Solo para leer. */
+	static Map<UUID, String> jugadores() {
+		return Collections.unmodifiableMap(datos.nombres);
 	}
 
 	/** El de quien haya entrado alguna vez en el servidor. */
@@ -566,7 +588,7 @@ public final class Parcelas {
 	}
 
 	static double bote() {
-		return datos.bote;
+		return Math.max(Suerte.BOTE, datos.bote); // El guardado puede venir de cuando empezaba con menos.
 	}
 
 	/** Se guarda con el siguiente cambio. */
@@ -666,6 +688,11 @@ public final class Parcelas {
 	/** Cuántos han recogido el regalo diario en los últimos siete días. */
 	static int activos() {
 		return (int) datos.cuentas.values().stream().filter(c -> c.dia > Economia.hoy() - 7).count();
+	}
+
+	/** Las monedas de quienes han recogido el regalo diario desde ese día, de menos a más. */
+	static int[] saldos(long desde) {
+		return datos.cuentas.values().stream().filter(c -> c.dia >= desde).mapToInt(c -> c.monedas).sorted().toArray();
 	}
 
 	private static int aportado(Cuenta c, Monumento m) {

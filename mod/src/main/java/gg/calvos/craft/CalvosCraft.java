@@ -20,6 +20,7 @@ import gg.calvos.craft.juego.Mochila;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
+import gg.calvos.craft.juego.Buscador;
 import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Carga;
@@ -168,6 +169,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		}
 		Vida.registrar();
 		MapaBedrock.registrar();
+		Amigos.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
 		Carga.registrar();
 		Proteccion.registrar();
@@ -179,6 +181,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Copias.registrar();
 		Reinicio.registrar();
 		Peticiones.registrar();
+		Buscador.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		Identifier alFinal = Identifier.fromNamespaceAndPath(ID, "nombres"); // Después de los comandos de todos los mods.

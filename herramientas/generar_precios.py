@@ -18,7 +18,7 @@ LETRAS = RES / "calvoscraft/font"
 DIBUJOS = RES / "calvoscraft/textures/font/precio"
 MONEDA = "¤"
 #: Las que nunca escriben una cantidad.
-SIN = re.compile(r"recetas_|reinicio|globo$|chat|aviso$|baul|cuenta$|mision_grande$|puesto_monedas")
+SIN = re.compile(r"recetas_|reinicio|globo$|chat|aviso$|baul|(?<!mision_)cuenta$|mision_grande$|puesto_monedas")
 #: Los píxeles por punto de las letras de los menús.
 E = 4
 

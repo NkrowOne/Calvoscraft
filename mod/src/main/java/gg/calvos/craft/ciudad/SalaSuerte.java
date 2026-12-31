@@ -306,7 +306,7 @@ public final class SalaSuerte {
 
 		/** A la derecha, junto a la palanca: se ve desde muy cerca y no tapa los carretes. */
 		public Vec3 junto(double alto) {
-			return this.sitio.en(1.5, alto, 0.6);
+			return this.sitio.en(1.3, alto, 0.6);
 		}
 
 		public float giro() {
@@ -426,7 +426,7 @@ public final class SalaSuerte {
 		}
 
 		private Component texto() {
-			return Texto.de("&e&l" + String.format(java.util.Locale.of("es"), "%,d", this.monedas));
+			return Texto.de("&e&l" + Texto.numero(this.monedas));
 		}
 
 		public void poner(int monedas) {
