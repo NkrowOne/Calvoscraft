@@ -165,7 +165,7 @@ public final class Suerte {
 	static Consumer<ServerPlayer> en(BlockPos p) {
 		int x = p.getX(), y = p.getY(), z = p.getZ();
 		if (SalaSuerte.rueda() == null || Math.abs(x) > 42 || z < 388 || z > 414) {
-			return null;
+			return Casino.en(p);
 		}
 		for (SalaSuerte.Maquina m : SalaSuerte.maquinas()) {
 			if (m.es(x, y, z)) {
@@ -175,7 +175,7 @@ public final class Suerte {
 		if (SalaSuerte.rueda().es(x, y, z)) {
 			return Suerte::tocarRueda;
 		}
-		return SalaSuerte.bote().es(x, y, z) ? Suerte::ventanaBote : null;
+		return SalaSuerte.bote().es(x, y, z) ? Suerte::ventanaBote : Casino.en(p);
 	}
 
 	/** @param tabla si ha sido en la tabla de los premios, que nunca juega */
@@ -229,7 +229,7 @@ public final class Suerte {
 	// --- Pagar y cobrar -----------------------------------------------------------------------------------------------
 
 	private static boolean juega(UUID id) {
-		return enRueda != null && enRueda.quien.equals(id) && !enRueda.dado || TIRADAS.values().stream().anyMatch(t -> t.quien.equals(id) && !t.dado);
+		return Caja.abierta(id) != null || enRueda != null && enRueda.quien.equals(id) && !enRueda.dado || TIRADAS.values().stream().anyMatch(t -> t.quien.equals(id) && !t.dado);
 	}
 
 	private static boolean gratis(UUID id) {
@@ -237,7 +237,7 @@ public final class Suerte {
 	}
 
 	/** Si puede apostar eso ahora. Si no, le dice por qué. */
-	private static boolean puede(ServerPlayer j, int precio) {
+	static boolean puede(ServerPlayer j, int precio) {
 		UUID id = j.getUUID();
 		if (!Sesion.iniciada(j) || j.isSpectator() || !j.isAlive()) {
 			return false;
@@ -251,7 +251,12 @@ public final class Suerte {
 			ensenar(j, "&eHaz un hueco en el inventario para recibir tu premio");
 			return false;
 		}
-		Parcelas.Cuenta c = Parcelas.cuenta(id);
+		return alcanza(j, precio);
+	}
+
+	/** Si le llegan las monedas y no se pasa del límite de hoy. Si no, le dice por qué. */
+	static boolean alcanza(ServerPlayer j, int precio) {
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		if (precio > 0 && c.suerteDia == Economia.hoy() && c.suertePerdido + precio > TOPE) {
 			j.sendSystemMessage(Texto.aviso("&eYa has jugado bastante por hoy. &fMañana tendrás otra tirada gratis en la rueda."));
 			return false;
@@ -264,7 +269,7 @@ public final class Suerte {
 	}
 
 	/** Cobra la apuesta y apunta el premio, en un solo cambio. @param vale si se paga con una tirada gratis de las tragaperras */
-	private static void cobrar(UUID id, String motivo, int precio, int monedas, int fichas, Premio premio, boolean vale) {
+	static void cobrar(UUID id, String motivo, int precio, int monedas, int fichas, Premio premio, boolean vale) {
 		if (precio > 0) {
 			Parcelas.anotar(motivo, -precio);
 		}
@@ -285,6 +290,19 @@ public final class Suerte {
 		});
 	}
 
+	/** El objeto que ha ganado en otro juego del Casino: lo entrega {@link #darObjeto}. */
+	static void apuntar(UUID id, Item item, int cuantos) {
+		Parcelas.cambiar(id, c -> {
+			c.suerteObjeto = BuiltInRegistries.ITEM.getKey(item).toString();
+			c.suerteCuantos = cuantos;
+		});
+	}
+
+	/** Las monedas apuntadas en otro juego del Casino. */
+	static void entregar(UUID id, String motivo, int monedas) {
+		dar(id, motivo, monedas, 0);
+	}
+
 	private static void dar(UUID id, String motivo, int monedas, int fichas) {
 		if (monedas > 0) {
 			Parcelas.anotar(motivo, monedas);
@@ -299,7 +317,7 @@ public final class Suerte {
 	}
 
 	/** El objeto apuntado, si le cabe; mientras construye o juega una partida, va a su baúl. Se guarda al momento, como en el mercado. */
-	private static boolean darObjeto(ServerPlayer j) {
+	static boolean darObjeto(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		if (Mercado.lleno(j) && j.isAlive() && !Obra.activa(j) && !Juegos.juega(j)) {
 			return false;
@@ -693,6 +711,7 @@ public final class Suerte {
 			return e.getValue().t > SalaSuerte.PARA[2] + ENSENA;
 		});
 		SalaSuerte.tick();
+		Casino.tick(servidor);
 		if (enRueda != null) {
 			tickRueda();
 		}
@@ -714,6 +733,7 @@ public final class Suerte {
 	/** Al irse el jugador o apagarse el servidor: las monedas se entregan ya; los objetos, cuando vuelva. */
 	public static void cerrar(UUID quien) {
 		TOCADA.remove(quien);
+		Caja.cerrar(quien);
 		for (Tirada t : TIRADAS.values()) {
 			if (quien == null || t.quien.equals(quien)) {
 				dar(t, "Premios de las tragaperras");
