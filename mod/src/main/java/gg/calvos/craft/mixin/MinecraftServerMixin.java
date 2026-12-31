@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
+import gg.calvos.craft.juego.Novedades;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -15,7 +16,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * El estado que ve la lista de servidores lleva escondida la versión: la web la enseña en /api/estado y así se comprueba cada despliegue.
+ * El estado que ve la lista de servidores lleva escondidas la versión y la última entrada de las novedades: la web las enseña en /api/estado.
+ * Con la versión se comprueba cada despliegue; con las novedades, el launcher sabe cuándo puede mostrar las suyas.
  * Al apagar, Minecraft no guarda el mundo hasta que no le queda ninguna zona por soltar, sin límite de tiempo. Si una se queda a medio cargar,
  * no guardaría nunca: pasado un tiempo de sobra, se deja de esperar y se guarda.
  */
@@ -62,6 +64,6 @@ abstract class MinecraftServerMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;nullToEmpty(Ljava/lang/String;)Lnet/minecraft/network/chat/Component;")
 	)
 	private Component calvoscraft$version(Component descripcion) {
-		return descripcion.copy().withStyle(estilo -> estilo.withInsertion(Modpack.VERSION + "/" + System.getProperty("calvoscraft.version", "pruebas")));
+		return descripcion.copy().withStyle(estilo -> estilo.withInsertion(Modpack.VERSION + "/" + System.getProperty("calvoscraft.version", "pruebas") + " " + Novedades.id()));
 	}
 }

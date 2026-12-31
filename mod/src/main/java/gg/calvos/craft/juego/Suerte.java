@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -62,8 +63,8 @@ public final class Suerte {
 		{0, 4, 2, 5, 3, 4, 5, 1, 5, 4, 5, 3},
 		{0, 5, 4, 3, 4, 2, 4, 1, 4, 3, 5, 2}
 	};
-	/** Cuántas veces la apuesta pagan tres iguales y dos iguales. Tres coronas pagan el bote. Lo comprueba herramientas/pruebas/suerte.py. */
-	private static final int[] TRES = {0, 100, 30, 15, 8, 4};
+	/** Cuántas veces la apuesta pagan tres iguales y dos iguales. Tres coronas pagan el bote, siempre más que las demás. Lo comprueba herramientas/pruebas/suerte.py. */
+	private static final int[] TRES = {0, 40, 30, 15, 8, 4};
 	private static final int[] DOS = {5, 1, 1, 1, 1, 0};
 
 	/** Un premio que no son monedas: cabe siempre en un hueco del inventario. */
@@ -78,12 +79,12 @@ public final class Suerte {
 	}
 
 	/**
-	 * Las máquinas que dan objetos: lo que toca con tres iguales y con dos, en el orden de los símbolos. Las coronas pagan con monedas en todas.
+	 * Las máquinas que dan objetos: lo que toca con tres iguales y con dos, en el orden de los símbolos. Las coronas pagan con monedas en todas, y más de lo que vale vendido cualquier objeto.
 	 * Vendido a Candela tiene que valer menos que la apuesta: lo comprueba herramientas/pruebas/suerte.py.
 	 */
 	private static final Map<String, Premio[][]> OBJETOS = Map.of(
 		"materiales", new Premio[][] {
-			{null, premio(Items.DIAMOND, 64, "diamantes"), premio(Items.EMERALD, 64, "esmeraldas"), premio(Items.GOLD_INGOT, 64, "lingotes de oro"), premio(Items.REDSTONE, 64, "polvos de redstone"), premio(Items.COAL, 64, "carbones")},
+			{null, premio(Items.DIAMOND, 32, "diamantes"), premio(Items.EMERALD, 64, "esmeraldas"), premio(Items.GOLD_INGOT, 64, "lingotes de oro"), premio(Items.REDSTONE, 64, "polvos de redstone"), premio(Items.COAL, 64, "carbones")},
 			{null, premio(Items.DIAMOND, 2, "diamantes"), premio(Items.EMERALD, 8, "esmeraldas"), premio(Items.GOLD_INGOT, 8, "lingotes de oro"), premio(Items.REDSTONE, 16, "polvos de redstone"), null}
 		},
 		"objetos", new Premio[][] {
@@ -109,7 +110,7 @@ public final class Suerte {
 	private static final Map<String, String> NOMBRES = Map.of("clasica", "Clásica", "animales", "Granja", "materiales", "Mina", "objetos", "End", "creeper", "Creeper", "oceano", "Océano", "nether", "Nether");
 
 	/** Con lo que empieza el bote, la parte de cada apuesta que se le suma y la apuesta que se lo lleva entero: con menos, la parte que toca. */
-	static final int BOTE = 1000;
+	static final int BOTE = 2500;
 	private static final double AL_BOTE = 0.05;
 	private static final int ENTERO = 50;
 	/** Lo que se puede perder en un día. */
@@ -758,8 +759,9 @@ public final class Suerte {
 		int tiradas = Parcelas.cuenta(j.getUUID()).suerteTiradas;
 		List<String> simbolos = TEMAS.get(m.tema).simbolos;
 		Premio[][] objetos = OBJETOS.get(m.tema);
+		String bote = Texto.numero(parte(m.apuesta)), saldo = Texto.numero(Parcelas.cuenta(j.getUUID()).monedas);
 		List<List<MutableComponent>> filas = new ArrayList<>();
-		filas.add(List.of(Texto.de("&fCoronas"), premio(m, 0, 3, null, "&e¤" + Texto.numero(parte(m.apuesta)) + (m.apuesta >= ENTERO ? ", el bote" : " del bote")), premio(m, 0, 2, null, DOS[0] * m.apuesta)));
+		filas.add(List.of(Texto.de("&fCoronas"), Marca.poner(premio(m, 0, 3, null, "&e¤" + bote + (m.apuesta >= ENTERO ? ", el bote" : " del bote")), "corto=¤" + bote + ";cartel=" + delBote(m.apuesta).toUpperCase(Locale.ROOT)), premio(m, 0, 2, null, DOS[0] * m.apuesta)));
 		for (int i = 1; i < simbolos.size(); i++) {
 			String nombre = simbolos.get(i);
 			filas.add(List.of(
@@ -769,9 +771,10 @@ public final class Suerte {
 		}
 		List<DialogBody> cuerpo = List.of(
 			texto("&fConsigue dos o tres símbolos iguales en la línea central, en cualquier orden." + (Bedrock.es(j) ? " Primero aparece el premio por tres iguales y después, por dos." : "")),
-			Ventanas.tabla("Símbolo:150,Tres iguales:290,Dos iguales", filas), Ventanas.saldo(j, "Tiradas gratis", tiradas, "tragaperras")
+			Ventanas.tabla("Símbolo:134,Tres iguales:276,Dos iguales", filas),
+			Ventanas.cartel(m.tema, delBote(m.apuesta), parte(m.apuesta), Stream.of(new Ventanas.Cifra("Tus monedas", saldo), tiradas > 0 ? new Ventanas.Cifra("Tiradas gratis", String.valueOf(tiradas)) : null).filter(Objects::nonNull).toArray(Ventanas.Cifra[]::new))
 		);
-		String ayuda = "&7Para volver a jugar, haz clic en la máquina";
+		String ayuda = (Bedrock.es(j) ? "&7" : tiradas > 0 ? "&7Te " + (tiradas == 1 ? "queda 1 tirada gratis" : "quedan " + tiradas + " tiradas gratis") + " y tienes ¤" + saldo + ". " : "&7Tienes ¤" + saldo + ". ") + "Para volver a jugar, haz clic en la máquina";
 		List<ActionButton> botones = List.of(Ventanas.principal(tiradas > 0
 			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/suerte jugar"))
 			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/suerte jugar"))));
@@ -795,7 +798,7 @@ public final class Suerte {
 		}
 		Ventanas.abrir(
 			j, "&6&lEl bote", true, DialogAction.CLOSE,
-			List.of(texto("&fEl bote sube con cada tirada en las tragaperras. Se gana con &etres coronas &fen la línea central."), Ventanas.tabla("Tragaperras:220,Premio", filas)),
+			List.of(texto("&fEl bote sube con cada tirada en las tragaperras. Se gana con &etres coronas &fen la línea central."), Ventanas.cartel("clasica", delBote(ENTERO), parte(ENTERO)), Ventanas.tabla("Tragaperras:220,Premio", filas)),
 			List.of(), List.of(), boton("Cerrar", null, 120, null), 1
 		);
 	}

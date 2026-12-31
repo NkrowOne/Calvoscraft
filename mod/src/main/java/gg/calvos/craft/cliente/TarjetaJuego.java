@@ -123,7 +123,7 @@ final class TarjetaJuego {
 			float tx = x + 50 + confirmado(p, t, x + 50, y + 34, "gruesa_10", ahora);
 			p.texto("fina_10", " · Empieza en " + falta, tx, y + 34, Tarjetas.CLARO);
 		} else {
-			p.texto("fina_10", p.recortar("fina_10", "Empieza en " + falta + (caras ? " · " + cuantos() : ""), cabe), x + 50, y + 34, Tarjetas.CLARO);
+			p.texto("fina_10", p.recortar("fina_10", "Empieza en " + falta + premio(t, caras), cabe), x + 50, y + 34, Tarjetas.CLARO);
 		}
 		if (!caras) {
 			return;
@@ -256,6 +256,12 @@ final class TarjetaJuego {
 			w += 7 + largo;
 		}
 		return w;
+	}
+
+	/** Lo que se gana, que es la primera frase del detalle, o cuántos van si no lo dice. */
+	private static String premio(Tarjetas.Tarjeta t, boolean caras) {
+		String primera = t.que.detalle().split("\\. ")[0];
+		return primera.startsWith("Gana hasta") ? " · " + primera : caras ? " · " + cuantos() : "";
 	}
 
 	private static String cuantos() {

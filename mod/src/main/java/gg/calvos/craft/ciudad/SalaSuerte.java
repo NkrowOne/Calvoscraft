@@ -426,7 +426,7 @@ public final class SalaSuerte {
 		}
 
 		private Component texto() {
-			return Texto.de("&e&l" + String.format(java.util.Locale.of("es"), "%,d", this.monedas));
+			return Texto.de("&e&l" + Texto.numero(this.monedas));
 		}
 
 		public void poner(int monedas) {

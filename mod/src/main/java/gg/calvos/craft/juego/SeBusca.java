@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 
-/** «Se busca»: un jugador paga por la derrota de otro y lo cobra quien la consiga fuera de la muralla. Cuenta en los límites de {@code /pagar}, que si no serviría para saltárselos. */
+/** «Se busca»: un jugador paga por la derrota de otro y lo cobra quien la consiga fuera de la muralla. Sigue las normas de {@code /pagar}: quien paga y quien cobra cumplen {@link Antiguedad}, y cuenta en sus límites. */
 public final class SeBusca {
 	static final int MINIMO = 50;
 	/** Lo que puede haber como mucho por una misma persona: lo mismo que se puede recibir en un día. */
@@ -53,13 +53,18 @@ public final class SeBusca {
 		return Parcelas.conCartel().stream().sorted(Comparator.<UUID>comparingInt(id -> -pagado(id)).thenComparing(id -> id)).toList();
 	}
 
+	/** Lo que se le dice a quien todavía no puede ofrecer recompensas. */
+	static String nuevo(ServerPlayer j) {
+		return "Podrás hacerlo " + Antiguedad.plazo(j.getUUID(), true) + ".";
+	}
+
 	/** Por qué no puede pagar por él, o null si puede. */
 	static String impide(ServerPlayer j, UUID id, int n) {
 		if (id.equals(j.getUUID())) {
 			return "No puedes ofrecer una recompensa por ti.";
 		}
-		if (!Economia.veterano(j)) {
-			return "Podrás ofrecer recompensas tras " + Economia.HORAS + " horas de juego.";
+		if (!Antiguedad.cumple(j.getUUID())) {
+			return nuevo(j);
 		}
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (Parcelas.cuenta(id).cartel == null) {
@@ -101,6 +106,10 @@ public final class SeBusca {
 	static void cobrar(ServerPlayer j, ServerPlayer victima) {
 		UUID id = victima.getUUID();
 		if (Parcelas.cuenta(id).cartel == null) {
+			return;
+		}
+		if (!Antiguedad.cumple(j.getUUID())) {
+			j.sendSystemMessage(Texto.aviso("&fTodavía no puedes cobrar recompensas. Podrás hacerlo &e" + Antiguedad.plazo(j.getUUID(), true) + "&f."));
 			return;
 		}
 		int cabe = Comandos.RECIBIR_AL_DIA - Parcelas.recibidoHoy(j.getUUID()), pagadas = 0;

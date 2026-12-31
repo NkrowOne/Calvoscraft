@@ -15,7 +15,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ / "ciudad"))
@@ -246,8 +246,8 @@ class Rotulo:
                 return f
             alto *= 0.96
 
-    def nombre_(self, t, fuente, alto, ancho, x, y, arriba, abajo=None, borde=NEGRO, grueso=0.06, z=0.26, fondo=None, luz=90):
-        """El nombre del comercio: su sombra, pintada en el tablero, y las letras en relieve."""
+    def nombre_(self, t, fuente, alto, ancho, x, y, arriba, abajo=None, borde=NEGRO, grueso=0.06, z=0.26, fondo=None, luz=90, poros=None):
+        """El nombre del comercio: su sombra, pintada en el tablero, y las letras en relieve. `poros`: color de los agujeritos de una letra de tiza, que abiertos bailan al moverse."""
         f = self.letra(t, fuente, alto, ancho)
         if fondo is not None:
             self.texto(fondo, t, f, x, y, borde + (255,), borde + (255,), grueso)
@@ -261,7 +261,23 @@ class Rotulo:
         for q in range(caja[1], caja[3] + 1):
             k = (q - caja[1]) / max(1, caja[3] - caja[1])
             d.line((0, q, m.width, q), tuple(round(v + (w - v) * k) for v, w in zip(arriba, abajo)) + (255,))
-        color.putalpha(m.getchannel("A"))
+        a = m.getchannel("A")
+        if poros:
+            huecos = a.point(lambda v: 255 if v > 110 else 0)
+            ImageDraw.floodfill(huecos, (0, 0), 255)
+            huecos = ImageChops.invert(huecos)
+            # Los huecos anchos de la «e» y de la «a» son los suyos de siempre: esos se quedan abiertos.
+            n = round(f.size * 0.021) * 2 + 1
+            ojos = huecos.filter(ImageFilter.MinFilter(n))
+            x0 = self.b(x, y)[0] - f.getlength(t) / 2
+            for i, q in enumerate(t):
+                if q not in "abdegopqABDOPQR":
+                    ojos.paste(0, (round(x0 + f.getlength(t[:i])), 0, round(x0 + f.getlength(t[:i + 1])), m.height))
+            for _ in range(n * 2):
+                ojos = ImageChops.darker(ojos.filter(ImageFilter.MaxFilter(3)), huecos)
+            color = Image.composite(color, Image.new("RGBA", m.size, poros + (255,)), a)
+            a = ImageChops.lighter(a, ImageChops.subtract(huecos, ojos).filter(ImageFilter.MaxFilter(3)))
+        color.putalpha(a)
         return bisel(color, luz, 70, 4), z
 
     def madera(self, im, y0, y1, tono, semilla, tablas=3):
@@ -838,7 +854,7 @@ def peluqueria():
     d = ImageDraw.Draw(m)
     d.rounded_rectangle(r.b(2.75, 0.62, 4.85, 1.2), r.r(0.08), (196, 40, 40, 255), (250, 246, 236, 255), r.r(0.05))
     r.texto(m, "Cerrada", r.letra("Cerrada", "PatrickHand-Regular", 0.56, 1.8), 3.8, 0.9, (255, 250, 240, 255))
-    r.capa(m, 0.34, 0.2, 0.55)
+    r.capa(m, 0.34, 0.19, 0.55)
     return r
 
 
@@ -872,7 +888,7 @@ def escuela():
     t = tablero(r, "recta", (((150, 104, 60), 0.16), ((104, 70, 40), 0.04)), (38, 78, 58))
     ImageDraw_im[0] = t
     cuentas(ImageDraw.Draw(t))
-    l = r.nombre_("Escuela", "CabinSketch-Bold", 1.8, 5.2, 0.85, -0.05, (255, 255, 250), (236, 240, 226), (26, 54, 40), 0.04, fondo=t, luz=0)
+    l = r.nombre_("Escuela", "CabinSketch-Bold", 1.8, 5.2, 0.85, -0.05, (255, 255, 250), (236, 240, 226), (26, 54, 40), 0.04, fondo=t, luz=0, poros=(178, 194, 176))
     r.figura(lapiz(), 0.1, -3.5, 0.05, 0.4)
     return armar(r, t, l)
 
@@ -880,20 +896,21 @@ def escuela():
 def fiestas():
     r = calle("fiestas")
 
-    def bombillas(d):
+    def adornos(d):
+        # Confeti a los lados, igual en los dos.
+        for x, y, m, c in ((4.12, -0.6, 0.08, 0), (3.72, -0.42, 0.08, 1), (4.3, -0.18, 0.12, 2), (3.92, 0.02, 0.08, 3), (3.5, 0, 0.12, 0), (4.22, 0.36, 0.12, 1), (3.76, 0.44, 0.08, 2), (3.42, -0.66, 0.12, 3), (4.02, 0.68, 0.12, 0), (3.42, 0.68, 0.12, 1)):
+            for lado in (-1, 1):
+                d.polygon(r.b(lado * x, y - m) + r.b(lado * x + m, y) + r.b(lado * x, y + m) + r.b(lado * x - m, y), ((255, 214, 96), (255, 112, 180), (92, 212, 232), (158, 118, 244))[c] + (255,))
         n = 0
         for x0, y0, x1, y1, c in ((-4.65, -1.02, 4.65, -1.02, 26), (-4.65, 1.02, 4.65, 1.02, 26), (-4.76, -0.62, -4.76, 0.62, 4), (4.76, -0.62, 4.76, 0.62, 4)):
             for i in range(c):
                 x, y, n = x0 + (x1 - x0) * i / (c - 1), y0 + (y1 - y0) * i / (c - 1), n + 1
                 d.ellipse(r.b(x - 0.1, y - 0.1, x + 0.1, y + 0.1), (255, 250, 214, 255) if n % 2 else (255, 196, 90, 255), (150, 92, 24, 255), FINO)
-    t = tablero(r, "suave", (((214, 160, 60), 0.32),), (40, 20, 68), pinta=bombillas)
-    f = r.letra("SALA DE FIESTAS", "Monoton-Regular", 1.0, 8.7)
-    m = r.lienzo()
-    for q, x, c in (("SALA  DE", -2.05, (255, 224, 120)), ("FIESTAS", 2.35, (255, 146, 200))):
-        g = r.letra(q, "Monoton-Regular", 0.98, 4.1)
-        r.texto(t, q, g, x, 0, (18, 8, 34, 255), (18, 8, 34, 255), 0.05)
-        r.texto(m, q, g, x, 0, c + (255,))
-    return armar(r, t, (m, 0.24))
+    t = tablero(r, "suave", (((214, 160, 60), 0.32),), (40, 20, 68), pinta=adornos)
+    # Letras macizas: las de rayas finas (Monoton) bailaban al moverse y no se leían.
+    l, z = r.nombre_("SALA DE", "Bungee-Regular", 0.5, 4, 0, -0.56, (255, 240, 170), (255, 206, 90), (18, 8, 34), 0.05, 0.24, t)
+    l.alpha_composite(r.nombre_("FIESTAS", "Bungee-Regular", 1.46, 6.2, 0, 0.21, (255, 190, 224), (246, 84, 160), (18, 8, 34), 0.07, 0.24, t)[0])
+    return armar(r, t, (l, z))
 
 
 def inc():
