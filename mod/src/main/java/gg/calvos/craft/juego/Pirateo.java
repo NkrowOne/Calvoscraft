@@ -57,7 +57,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * El botín nunca sale por el cofre de verdad, sino por {@link Saqueo}, que lo cuenta.
  */
 public final class Pirateo {
-	static final int PRECIO = 300, LLEVA = 5, BOTIN = 5;
+	static final int PRECIO = 350, LLEVA = 5, BOTIN = 5;
 	private static final int ASALTO = 180 * 20;
 	/** Lo que tiene para leer en qué consiste antes de empezar. */
 	private static final int LEER = 15 * 20;
