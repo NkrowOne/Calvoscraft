@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.server.MinecraftServer;
@@ -19,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * El instrumento que se prueba en Musicalvos ({@link Instrumentos}): dura quince segundos o hasta salir del local, y vuelve solo a la tienda.
+ * El instrumento que se prueba en Musicalvos ({@link Instrumentos}): dura quince segundos o hasta salir del local, y vuelve solo a la tienda. También el que se presta por más tiempo ({@link #prestar}).
  * Lleva un sello que solo vale mientras dura: uno sin prueba en marcha no suena y desaparece. No sale de su casilla (ver {@link ObjetoBase#impide}).
  */
 public final class Prueba {
@@ -29,18 +31,32 @@ public final class Prueba {
 	private static final int A_LA_VEZ = 4;
 	private static final float MENOS_FUERTE = 0.6F;
 	private static final int REPASO = 20;
+	/** Con un préstamo largo, cuántos segundos antes de que acabe se empieza a avisar. */
+	private static final int AVISA = 30;
+
+	/** Por qué ha vuelto a la tienda. OTRO: ha cambiado de modo, ha entrado en un juego o lo ha perdido. */
+	enum Fin { TIEMPO, ZONA, MUERTE, SALIDA, OTRO }
 
 	private static final class Prestado {
 		final Feria.Objeto objeto;
 		final String sello;
 		final int hasta;
+		/** Dónde vale, y a quién se avisa al acabar; null si es una prueba de la tienda. */
+		final Predicate<ServerPlayer> zona;
+		final BiConsumer<ServerPlayer, Fin> alAcabar;
 		/** Hasta cuándo se ve la nota que ha tocado, que también dice los segundos. */
 		int nota;
 
-		Prestado(Feria.Objeto objeto, String sello, int hasta) {
+		Prestado(Feria.Objeto objeto, int hasta, Predicate<ServerPlayer> zona, BiConsumer<ServerPlayer, Fin> alAcabar) {
 			this.objeto = objeto;
-			this.sello = sello;
+			this.sello = UUID.randomUUID().toString();
 			this.hasta = hasta;
+			this.zona = zona;
+			this.alAcabar = alAcabar;
+		}
+
+		boolean prueba() {
+			return this.alAcabar == null;
 		}
 	}
 
@@ -88,7 +104,7 @@ public final class Prueba {
 			return "";
 		}
 		p.nota = ahora() + REPASO;
-		return " &7· &e" + segundos(p) + " s";
+		return p.prueba() || segundos(p) <= AVISA ? " &7· &e" + segundos(p) + " s" : "";
 	}
 
 	/** Los tics que le quedan, o cero si no está probando ninguno. */
@@ -109,23 +125,59 @@ public final class Prueba {
 		if (!dentro(j)) {
 			return "Entra en la tienda para probarlo.";
 		}
-		if (!activa(j) && EN_MARCHA.size() >= A_LA_VEZ) {
+		if (prestada(j) != null) {
+			return "Ya llevas un instrumento prestado: devuélvelo antes de probar otro.";
+		}
+		if (!activa(j) && EN_MARCHA.values().stream().filter(Prestado::prueba).count() >= A_LA_VEZ) {
 			return "Hay " + A_LA_VEZ + " personas probando instrumentos. Espera unos segundos.";
 		}
-		devolver(j, false);
+		devolver(j, null);
+		return entregar(j, new Prestado(o, ahora() + DURA, Prueba::dentro, null));
+	}
+
+	/**
+	 * Lo deja prestado: suena dentro de una zona durante un rato, no ocupa las plazas de la tienda y vuelve solo. No es suyo ni cuenta como tal.
+	 *
+	 * @param alAcabar se avisa cuando vuelve sin que se haya llamado a {@link #recoger}; si se ha ido del servidor, antes de guardar sus datos
+	 * @return por qué no puede, o null si ya lo tiene en la mano
+	 */
+	static String prestar(ServerPlayer j, String clave, int segundos, Predicate<ServerPlayer> zona, BiConsumer<ServerPlayer, Fin> alAcabar) {
+		Feria.Objeto o = Feria.de(clave);
+		if (o == null || !puede(j)) {
+			return "Vuelve al modo supervivencia para llevarte un instrumento prestado.";
+		}
+		devolver(j, null);
+		return entregar(j, new Prestado(o, ahora() + segundos * 20, zona, alAcabar));
+	}
+
+	/** La clave del que lleva prestado, o null. Las pruebas de la tienda no cuentan. */
+	static String prestada(ServerPlayer j) {
+		Prestado p = EN_MARCHA.get(j.getUUID());
+		return p == null || p.prueba() ? null : p.objeto.clave();
+	}
+
+	/** Devuelve el prestado, sin avisar. @return si llevaba uno */
+	static boolean recoger(ServerPlayer j) {
+		boolean lleva = prestada(j) != null;
+		if (lleva) {
+			devolver(j, null);
+		}
+		return lleva;
+	}
+
+	private static String entregar(ServerPlayer j, Prestado p) {
 		Inventory i = j.getInventory();
 		int hueco = i.getSelectedItem().isEmpty() ? i.getSelectedSlot() : -1;
 		for (int n = 0; n < Inventory.getSelectionSize() && hueco < 0; n++) {
 			hueco = i.getItem(n).isEmpty() ? n : -1;
 		}
 		if (hueco < 0) {
-			return "Deja libre un hueco de la barra de objetos para probarlo.";
+			return "Deja libre un hueco de la barra de objetos para " + (p.prueba() ? "probarlo." : "llevarlo.");
 		}
-		Prestado p = new Prestado(o, UUID.randomUUID().toString(), ahora() + DURA);
-		ItemStack prestado = Feria.objeto(o);
+		ItemStack prestado = Feria.objeto(p.objeto);
 		CustomData.update(DataComponents.CUSTOM_DATA, prestado, t -> t.putString(SELLO, p.sello));
 		// Con un nombre puesto a mano, el libro de recetas no lo gasta como si fuera papel.
-		prestado.set(DataComponents.CUSTOM_NAME, Texto.de(o.rareza().color + o.nombre() + " &7(prueba)").withStyle(s -> s.withItalic(false)));
+		prestado.set(DataComponents.CUSTOM_NAME, Texto.de(p.objeto.rareza().color + p.objeto.nombre() + (p.prueba() ? " &7(prueba)" : " &7(préstamo)")).withStyle(s -> s.withItalic(false)));
 		EN_MARCHA.put(j.getUUID(), p);
 		i.setItem(hueco, prestado);
 		i.setSelectedSlot(hueco);
@@ -138,11 +190,16 @@ public final class Prueba {
 		return j.isAlive() && !j.isSpectator() && !j.isCreative() && Sesion.iniciada(j) && !Obra.activa(j) && !Juegos.juega(j);
 	}
 
-	/** Lo retira. @param avisa si se le dice, porque sigue ahí */
-	private static void devolver(ServerPlayer j, boolean avisa) {
+	/** Lo retira. @param fin por qué, o null si lo ha devuelto o va a coger otro */
+	private static void devolver(ServerPlayer j, Fin fin) {
 		Prestado p = EN_MARCHA.remove(j.getUUID());
 		retirar(j);
-		if (p == null || !avisa) {
+		if (p != null && !p.prueba() && fin != null) {
+			p.alAcabar.accept(j, fin);
+			return;
+		}
+		// Se le dice si sigue ahí.
+		if (p == null || !p.prueba() || fin != Fin.TIEMPO && fin != Fin.ZONA && fin != Fin.OTRO || !puede(j)) {
 			return;
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 0.8F);
@@ -179,7 +236,7 @@ public final class Prueba {
 
 	/** Al entrar, por si el servidor se detuvo con una en marcha; y al salir, antes de guardar. */
 	public static void limpiar(ServerPlayer j) {
-		devolver(j, false);
+		devolver(j, Fin.SALIDA);
 	}
 
 	public static void terminarTodas(MinecraftServer s) {
@@ -188,9 +245,14 @@ public final class Prueba {
 
 	/** Recién llegado a otro sitio. */
 	public static void alViajar(ServerPlayer j) {
-		if (activa(j) && !dentro(j)) {
-			devolver(j, puede(j));
+		Prestado p = EN_MARCHA.get(j.getUUID());
+		if (p != null && !p.zona.test(j)) {
+			devolver(j, Fin.ZONA);
 		}
+	}
+
+	private static Fin acaba(ServerPlayer j, Prestado p, int ahora) {
+		return !j.isAlive() ? Fin.MUERTE : !puede(j) || !j.getInventory().contains(i -> p.sello.equals(sello(i))) ? Fin.OTRO : ahora >= p.hasta ? Fin.TIEMPO : p.zona.test(j) ? null : Fin.ZONA;
 	}
 
 	public static void tick(MinecraftServer s) {
@@ -199,12 +261,13 @@ public final class Prueba {
 			for (UUID id : new ArrayList<>(EN_MARCHA.keySet())) {
 				ServerPlayer j = s.getPlayerList().getPlayer(id);
 				Prestado p = EN_MARCHA.get(id);
+				Fin fin = j == null ? null : acaba(j, p, ahora);
 				if (j == null) {
 					EN_MARCHA.remove(id);
-				} else if (!puede(j) || !dentro(j) || ahora >= p.hasta || !j.getInventory().contains(i -> p.sello.equals(sello(i)))) {
-					devolver(j, puede(j));
-				} else if ((p.hasta - ahora) % REPASO == 0 && ahora >= p.nota) {
-					j.sendSystemMessage(Texto.de("&fClic derecho para tocar &7· &e" + segundos(p) + " s"), true);
+				} else if (fin != null) {
+					devolver(j, fin);
+				} else if ((p.hasta - ahora) % REPASO == 0 && ahora >= p.nota && (p.prueba() || segundos(p) <= AVISA)) {
+					j.sendSystemMessage(Texto.de((p.prueba() ? "&fClic derecho para tocar" : "&f" + p.objeto.nombre() + " en préstamo") + " &7· &e" + segundos(p) + " s"), true);
 				}
 			}
 		}

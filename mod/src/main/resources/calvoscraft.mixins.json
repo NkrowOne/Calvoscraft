@@ -11,6 +11,8 @@
     "AbstractContainerScreenMixin",
     "MultiPlayerGameModeMixin",
     "PlayerModelMixin",
+    "PlayerItemInHandLayerMixin",
+    "FirstPersonHandsAndItemsRendererMixin",
     "EditBoxAccessor",
     "KeyMappingAccessor",
     "DialogScreensMixin",

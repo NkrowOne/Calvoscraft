@@ -149,7 +149,7 @@ final class PianoDeCola {
 		asiento.getAttribute(Attributes.CAMERA_DISTANCE).setBaseValue(5);
 		Vida.pasajera(nivel, piano);
 		Vida.pasajera(nivel, asiento);
-		j.teleportTo(nivel, sitio.x, sitio.y, sitio.z, Set.of(), giro, 22, true);
+		j.teleportTo(nivel, sitio.x, sitio.y, sitio.z, Set.of(), giro, 7, true);
 		if (!j.startRiding(asiento, true, false)) {
 			piano.discard();
 			asiento.discard();

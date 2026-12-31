@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/arma/gaita"}}
+{"model":{"type":"minecraft:condition","property":"minecraft:using_item","on_false":{"type":"minecraft:model","model":"calvoscraft:item/arma/gaita"},"on_true":{"type":"minecraft:model","model":"calvoscraft:item/arma/gaita_1"}}}

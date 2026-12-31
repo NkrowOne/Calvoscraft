@@ -94,6 +94,8 @@ public final class Orquesta {
 			boolean teclas = this.timbre.manera() == Timbre.Manera.TECLAS;
 			if (n >= 0 && (teclas || n != this.nota)) {
 				Manos.nota(de, n, this.timbre.manera());
+			} else if (n < 0 && !teclas) {
+				Manos.calla(de);
 			}
 			this.nota = n;
 		}

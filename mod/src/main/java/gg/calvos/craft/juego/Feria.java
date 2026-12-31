@@ -190,7 +190,7 @@ public final class Feria {
 		final List<Paso> pasos;
 		int van;
 		int falta;
-		/** Si es una muestra de la tienda: suena sin llevarlo en la mano. */
+		/** Si es una muestra de la tienda: suena sin llevarlo en la mano, y solo para quien la ha pedido. */
 		boolean muestra;
 		/** En los que se tocan nota a nota, su melodía y el tic por el que va. */
 		final Timbre.Melodia melodia;
@@ -204,6 +204,8 @@ public final class Feria {
 	}
 
 	private static final Map<UUID, Tocando> TOCAN = new HashMap<>();
+	/** Mientras suena la nota de una muestra: los demás no la oyen. */
+	private static boolean muestra;
 	/** Desde cuándo puede volver a usar cada uno lo que lleva en la mano. */
 	private static final Map<UUID, Integer> ESPERAN = new HashMap<>();
 	/** Cuántas melodías ha tocado cada uno, para alternarlas. */
@@ -422,6 +424,10 @@ public final class Feria {
 	}
 
 	static void sonar(ServerPlayer j, SoundEvent s, float volumen, float tono) {
+		if (muestra) {
+			j.connection.send(new ClientboundSoundPacket(Holder.direct(s), SoundSource.RECORDS, j.getX(), j.getEyeY(), j.getZ(), volumen * Prueba.volumen(j), tono, j.getRandom().nextLong()));
+			return;
+		}
 		j.level().playSound(null, j.getX(), j.getEyeY(), j.getZ(), s, SoundSource.RECORDS, volumen * Prueba.volumen(j), tono);
 	}
 
@@ -430,7 +436,7 @@ public final class Feria {
 		float volumen = VOLUMEN * Prueba.volumen(j);
 		Holder<SoundEvent> nuestro = Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "instrumento." + cual + "_" + toma))), otro = Holder.direct(parecido);
 		long semilla = j.getRandom().nextLong();
-		for (ServerPlayer q : ((ServerLevel) j.level()).players()) {
+		for (ServerPlayer q : muestra ? List.of(j) : ((ServerLevel) j.level()).players()) {
 			if (q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen)) {
 				boolean oye = PaqueteRecursos.tiene(q) || Bedrock.es(q);
 				q.connection.send(new ClientboundSoundPacket(oye ? nuestro : otro, SoundSource.RECORDS, j.getX(), j.getEyeY(), j.getZ(), volumen, oye ? tono : suTono, semilla));
@@ -471,6 +477,9 @@ public final class Feria {
 			case "triangulo" -> propio(j, que, n < 12 ? 1 : 0, 1, SoundEvents.NOTE_BLOCK_BELL.value(), 2);
 			default -> {
 			}
+		}
+		if (muestra) {
+			return;
 		}
 		Vec3 p = j.getEyePosition().add(Vec3.directionFromRotation(0, j.getYRot()).scale(0.7));
 		// Con la cantidad a cero, el primer número es el color de la nota.
@@ -571,7 +580,7 @@ public final class Feria {
 		return MELODIAS.containsKey(o.clave) || Set.of("cencerro", "silbato", "bocina", "matasuegras").contains(o.clave);
 	}
 
-	/** Una muestra: su melodía, o cómo suena una vez. */
+	/** Una muestra, que solo oye quien la pide: su melodía, o cómo suena una vez. */
 	static void oir(ServerPlayer j, Objeto o) {
 		List<List<Paso>> suyas = MELODIAS.get(o.clave);
 		if (suyas != null) {
@@ -580,12 +589,14 @@ public final class Feria {
 			TOCAN.put(j.getUUID(), t);
 			return;
 		}
+		muestra = true;
 		switch (o.clave) {
 			case "cencerro" -> sonar(j, SoundEvents.NOTE_BLOCK_COW_BELL.value(), VOLUMEN, 0.8F);
 			case "silbato" -> sonar(j, SoundEvents.NOTE_BLOCK_FLUTE.value(), VOLUMEN, 1.9F);
 			case "bocina" -> sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2, 1.6F);
 			default -> sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 1, 1.8F);
 		}
+		muestra = false;
 	}
 
 	public static void tick(MinecraftServer s) {
@@ -601,14 +612,16 @@ public final class Feria {
 				return true;
 			}
 			if (t.melodia != null) {
-				return Concierto.sola(j, t.que, t.melodia, t.tic++);
+				return Concierto.sola(j, t.que, t.melodia, t.tic++, t.muestra);
 			}
 			if (t.falta-- > 0) {
 				return false;
 			}
 			Paso p = t.pasos.get(t.van++);
 			t.falta = p.dura - 1;
+			muestra = t.muestra;
 			tocar(j, t.que, p.nota);
+			muestra = false;
 			return t.van >= t.pasos.size();
 		});
 		if (ahora % 10 != 0) {
