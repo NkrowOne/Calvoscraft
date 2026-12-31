@@ -163,6 +163,7 @@
 	"minijuego": "minijueg*, los juegos, juegos, juegos del calvo, partida, partidas, partidita, calva resbaladiza, menu del dia, patata caliente, simon dice, brocha gorda",
 	"creeper": "creeper*, criper*, kriper*",
 	"rey": "rey creeper, asalto, asaltos, jefe final, boss",
+	"esbirros": "esbirro*, alcaide, saetera, verdugo, jefes de la guardia, guardia del rey",
 	"danar": "daño, daños, dañar, daña, hago daño, hacer daño, hace daño",
 	"descubrir": "descubr*, turismo, turista*, tour, visita guiada, recorrido, recorrer, conocer la ciudad, ver la ciudad, lugares de la ciudad, sitios de la ciudad, lugares por descubrir, que hay en la ciudad",
 	"caza": "noche de caza, noches de caza, caza*, cacer*, criatura gigante, criaturas gigantes, bicho gigante, bichos gigantes, monstruo gigante, monstruos gigantes, tejedora, cerril, peñasco, arana gigante, jabali*, tortuga gigante, los miercoles, evento del miercoles",
@@ -813,11 +814,15 @@
 
 {"id": "minijuegos", "tema": "Los Juegos del Calvo",
  "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "convocar un juego", "cómo salgo de los juegos"],
- "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "En \"/juegos\" puedes convocar una partida. Cuando se anuncie en el chat, pulsa Participar. Hay desde patatas calientes hasta un Rey Creeper con muy mal genio."]},
+ "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "En \"/juegos\" puedes convocar una partida. Cuando se anuncie en el chat, pulsa Participar. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
- "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper"],
- "respuesta": "Los sábados y los domingos, a las 12:00, a las 18:00 y a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+ "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
+ "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+
+{"id": "esbirros", "tema": "la pelea contra los esbirros",
+ "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
+ "respuesta": "Son los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo. Convócalos en \"/juegos\": hacen falta tres jugadores. Sal de las marcas rojas y, al final, derrota a los dos últimos casi a la vez."},
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],

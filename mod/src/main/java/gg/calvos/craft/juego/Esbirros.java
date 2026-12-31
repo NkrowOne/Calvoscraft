@@ -475,7 +475,7 @@ final class Esbirros extends Patio {
 	}
 
 	private void herir(Jefe q, Jugador p, double x, double z, float dano, double fuerza) {
-		this.herir(p, q.cuerpo.autor(), x, z, dano * (0.92F + 0.08F * this.acto), fuerza);
+		this.herir(p, q.cuerpo.autor(), x, z, dano * (0.7F + 0.1F * this.acto), fuerza);
 	}
 
 	private void reventar(Jefe q, double x, double z, double radio, float dano, double fuerza) {
