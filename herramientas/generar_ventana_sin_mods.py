@@ -10,11 +10,11 @@ import re
 import sys
 import zipfile
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-from generar_menu_ivy import AZUL, AZUL2, E, ESPACIOS, FINO, RAIZ, RES, SS, TITULO, Lienzo, corona, piezas, tono
+from generar_escenas import ESCENAS
+from generar_menu_ivy import E, ESPACIOS, FINO, RAIZ, RES, SS, TITULO, Lienzo, corona, piezas, tono
 
-PANEL = (19, 29, 56)
 #: Los anchos que puede tener. El servidor elige el menor en el que caben los botones.
 ANCHOS = (240, 272, 324, 404)
 ARRIBA, CABECERA, RADIO = 2, 25, 7
@@ -33,10 +33,19 @@ def cabecera(ancho):
     l = Lienzo(0, ARRIBA, ancho, CABECERA)
     l.caja(0, ARRIBA, ancho, CABECERA + RADIO * 2, RADIO, (255, 255, 255))
     forma = l.im.getchannel("A")
-    # De izquierda a derecha, como en las ventanas del modpack.
-    l.im = Image.merge("RGB", [Image.linear_gradient("L").rotate(90).resize(l.im.size).point([round(a + (b - a) * i / 255) for i in range(256)]) for a, b in zip(AZUL, AZUL2)]).convert("RGBA")
+    # De izquierda a derecha, como en las ventanas del modpack, y en gris: el servidor lo tiñe del color de cada tema.
+    l.im = Image.merge("RGB", [Image.linear_gradient("L").rotate(90).resize(l.im.size).point([round(a + (b - a) * i / 255) for i in range(256)]) for a, b in zip((255,) * 3, (184,) * 3)]).convert("RGBA")
     l.im.putalpha(forma)
     return l.lista()
+
+
+def paisaje(f):
+    """El de la cabecera, para la esquina de la derecha: de 200 de ancho."""
+    im = f((400, CABECERA * 2)).acabar((0.05, 0.55)).resize((200 * E, CABECERA * E), Image.Resampling.LANCZOS)
+    l = Lienzo(0, ARRIBA, 200, CABECERA)
+    l.caja(-20, ARRIBA, 220, CABECERA + 20, RADIO, (255, 255, 255))
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), l.lista().getchannel("A")))
+    return im
 
 
 def base():
@@ -44,7 +53,7 @@ def base():
     im = Image.new("RGBA", (LOSA[0] * 3 * E, BASE * E))
     for i, (izquierda, derecha) in enumerate(((True, False), (False, False), (False, True))):
         l = Lienzo(0, 0, LOSA[0], BASE)
-        l.caja(0 if izquierda else -20, -20, LOSA[0] + (0 if izquierda else 20) + (0 if derecha else 20), BASE + 20, RADIO, PANEL)
+        l.caja(0 if izquierda else -20, -20, LOSA[0] + (0 if izquierda else 20) + (0 if derecha else 20), BASE + 20, RADIO, (255, 255, 255))
         im.paste(l.lista(), (i * LOSA[0] * E, 0))
     return im
 
@@ -99,6 +108,8 @@ def main():
     letras = iter(range(0xE300, 0xF000))
     prov = [{"type": "space", "advances": ESPACIOS}]
     datos = {"cabecera": {str(a): piezas(cabecera(a), 8, 6 + ARRIBA, letras, prov, f"ventana_cabecera{a}") for a in ANCHOS}}
+
+    datos["escenas"] = {k: piezas(paisaje(f), 8, 6 + ARRIBA, letras, prov, f"ventana_{k}") for k, f in ESCENAS.items()}
 
     def suelto(archivo, alto, arriba, cuantas=1):
         cs = "".join(chr(next(letras)) for _ in range(cuantas))

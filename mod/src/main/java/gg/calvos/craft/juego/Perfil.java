@@ -416,7 +416,7 @@ public final class Perfil {
 			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, q == null ? "Sin conexión" : donde(j, q), q == null ? "/amigos" : "/ir " + n);
 			o.cara = n;
 			o.puesto = q != null;
-			l.add(q == null ? o : o.pulsa("Ir"));
+			l.add(o.pulsa(q == null ? "Ver" : "Ir"));
 		}
 		if (todos.isEmpty()) {
 			l.add(opcion(Forma.FILA, "amigos", "player_head", "Añade a tus amigos", "Podrán construir contigo", "/amigos").pulsa("Añadir"));

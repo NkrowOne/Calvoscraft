@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
 final class MenuColeccion extends Compras {
 	static final Lamina LAMINA = new Lamina("menu_coleccion.json", "coleccion_menu");
 	private static final Lamina COMUN = MenuMisiones.LAMINA;
-	private static final int TARJETA = 0x1C2947, OSCURO = 0x8A96B8;
+	private static final int TARJETA = 0x1C2947, OSCURO = 0xC4CCE0;
 	/** El borde izquierdo de las piezas, el sitio de la foto grande y el centro de su ficha. */
 	private static final int IZQUIERDA = 5, FOTO = 118, ANCHO_FOTO = 53;
 	private static final double CENTRO = 144;
@@ -291,7 +291,7 @@ final class MenuColeccion extends Compras {
 				t.append(LAMINA.en(objeto("iconos").getAsJsonArray(titulo ? "titulo" : p.clave()).get(f).getAsString(), x + (this.chicas() ? 2 : 3), 14, tono));
 			}
 			if (!this.chicas()) {
-				int color = p.suya() ? p.color() : apagar(p.color()) + 0x202020;
+				int color = p.color();
 				String letra = "coleccion_ficha" + f;
 				if (solo) {
 					t.append(LAMINA.centrar(letra, 6.2, x + 27, p.nombre(), color));

@@ -14,6 +14,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
@@ -75,10 +76,15 @@ final class MenuMisiones {
 		return (c >> 16 & 0xFF) * 4 / 5 << 16 | (c >> 8 & 0xFF) * 4 / 5 << 8 | (c & 0xFF) * 4 / 5;
 	}
 
+	/** El del panel de un menú con esa cabecera: el mismo, muy oscuro. */
+	static int panel(int color) {
+		return ARGB.srgbLerp(.8F, ARGB.opaque(color), 0xFF0E1630) & 0xFFFFFF;
+	}
+
 	/** @param ancho lo que puede ocupar la frase */
 	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color) {
 		MutableComponent t = Component.empty()
-			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cabecera"), color)).append(LAMINA.pieza(arte("monedero")))
+			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cuerpo"), panel(color))).append(LAMINA.pieza(arte("casillas"))).append(LAMINA.pieza(arte("cabecera"), color)).append(LAMINA.pieza(arte("monedero")))
 			.append(LAMINA.saldo("mision_monedas", 156, Parcelas.cuenta(j.getUUID()).monedas));
 		List<String> l = LAMINA.partir(frase, 6.6, ancho);
 		boolean larga = l.size() > 2;

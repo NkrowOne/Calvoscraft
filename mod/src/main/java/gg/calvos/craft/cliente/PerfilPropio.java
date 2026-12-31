@@ -406,16 +406,15 @@ final class PerfilPropio {
 			der -= 98;
 		}
 		float cabe = der - tx;
-		boolean fuera = "0".equals(estado);
-		p.texto("gruesa_15", p.recortar("gruesa_15", VentanaPropia.plano(b.getMessage()), cabe), tx, c - 2, fuera ? VentanaPropia.SUAVE : VentanaPropia.BLANCO);
-		if ("1".equals(estado)) {
-			p.caja(tx, c + 7, 7, 7, 3.5F, VentanaPropia.VERDE);
+		p.texto("gruesa_15", p.recortar("gruesa_15", VentanaPropia.plano(b.getMessage()), cabe), tx, c - 2, VentanaPropia.BLANCO);
+		if (estado != null) {
+			p.caja(tx, c + 7, 7, 7, 3.5F, estado.equals("1") ? VentanaPropia.VERDE : VentanaPropia.APAGADO);
 			tx += 13;
 			cabe -= 13;
 		}
 		if (b.ayuda != null) {
 			String d = p.recortar("fina_12", b.ayuda, cabe);
-			p.texto("fina_12", d, tx, c + 15, fuera ? VentanaPropia.APAGADO : VentanaPropia.SUAVE);
+			p.texto("fina_12", d, tx, c + 15, VentanaPropia.SUAVE);
 			b.cortado = !d.equals(b.ayuda);
 		}
 	}

@@ -16,17 +16,37 @@ final class Titulos {
 		return LAMINA.pieza(LAMINA.datos.get(cual).getAsString());
 	}
 
-	/** El de la cabecera del menú que lleva esa figura. Los que no salen aquí van en el azul de la casa. */
+	/** El de la cabecera del menú que lleva esa figura: los mismos temas que cliente/Tinte.java. Los que no salen aquí van en el azul de la casa. */
 	static int color(String cual) {
 		return switch (cual) {
 			case "vecinos" -> 0xB8602F;
-			case "progresos" -> 0x2E8A66;
-			case "busca" -> 0xA8383C;
-			case "monedas" -> 0xA87418;
-			case "base" -> 0x1C8688;
+			case "progresos", "clasificacion", "concurso", "registro", "perfil" -> 0x94582C;
+			case "busca", "armeria", "alerta" -> 0xA8383C;
+			case "monedas", "regalo", "calvomatica" -> 0xA87418;
+			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas" -> 0x7A4BB4;
+			case "juegos", "musica", "poste", "viaje" -> 0x4D409A;
+			case "amigos", "gestos", "ivy" -> 0x9E426B;
+			case "paquetes" -> 0xA8703A;
+			case "tumba" -> 0x2D3975;
+			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar" -> 0x2B7380;
 			default -> MenuMisiones.AZUL;
+		};
+	}
+
+	/** El paisaje de la cabecera de una ventana, por su nombre en herramientas/generar_escenas.py, o null si no lleva. */
+	static String escena(String cual) {
+		return switch (cual) {
+			case "progresos", "clasificacion", "concurso", "registro", "perfil" -> "cumbres";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos" -> "feria";
+			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas" -> "tesoro";
+			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
+			case "juegos", "musica", "poste", "viaje" -> "ciudad";
+			case "tumba" -> "noche";
+			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar" -> "taller";
+			case "alerta" -> null;
+			default -> "amanecer";
 		};
 	}
 
