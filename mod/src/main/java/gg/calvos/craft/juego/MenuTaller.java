@@ -174,7 +174,7 @@ public final class MenuTaller extends Botonera {
 			return true;
 		}
 		this.pendiente = que;
-		this.contestar(aviso);
+		this.contestar(this.tactil ? aviso + " Púlsalo otra vez para confirmar." : aviso);
 		return false;
 	}
 
@@ -243,7 +243,7 @@ public final class MenuTaller extends Botonera {
 		if (!this.tactil || equipo > 0) {
 			this.boton(PIE, 3, 1, icono(Items.IRON_CHESTPLATE, equipo == 0 ? "&7Reparar el equipo" : "&fReparar el equipo por ¤" + Texto.numero(equipo), equipo == 0 ? "&7Está como nuevo" : "&7Tu armadura y tu barra de objetos"), j -> {
 				int ahora = Forja.equipo(j);
-				if (ahora == 0 || this.confirmado("equipo" + ahora, "Otro clic y lo reparo por ¤" + Texto.numero(ahora) + ".")) {
+				if (ahora == 0 || this.confirmado("equipo" + ahora, "¿Reparo tu equipo por ¤" + Texto.numero(ahora) + "?")) {
 					this.contestar(Forja.repararEquipo(j));
 				}
 			}, COLUMNA[0], PIE_Y, ANCHO, PIE_ALTO);
@@ -327,7 +327,7 @@ public final class MenuTaller extends Botonera {
 			ItemStack boton = icono(p.item(), nombre, "&7" + String.join(", ", p.conEncantos()), ya ? "&7Hoy ya te has llevado una" : (this.paga(p.precio()) ? "&e" : "&c") + "¤" + Texto.numero(p.precio()));
 			boton.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 			Consumer<ServerPlayer> comprar = j -> {
-				if (ya || !this.paga(p.precio()) || this.confirmado(clave(p), "¿Te la envuelvo por ¤" + Texto.numero(p.precio()) + "?")) {
+				if (ya || !this.paga(p.precio()) || this.confirmado(clave(p), (this.tactil ? p.nombre() + ": " : "") + "¿Te la envuelvo por ¤" + Texto.numero(p.precio()) + "?")) {
 					this.contestar(Forja.comprar(j, p));
 				}
 			};
@@ -456,7 +456,7 @@ public final class MenuTaller extends Botonera {
 		} else {
 			int queda = i.getMaxDamage() - i.getDamageValue();
 			// El nombre lo traduce cada cliente: aquí va cómo está, y el objeto lleva el suyo al pasar por encima.
-			String estado = !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "A punto de romperse";
+			String estado = !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "Muy gastado";
 			t.append(LAMINA.escribir("taller_nombre" + letra, alto, 62, estado, CLARO)).append(arte(d.getAsJsonArray("barra" + letra), Math.clamp(Math.round(20F * queda / i.getMaxDamage()), 1, 20)))
 				.append(LAMINA.escribir("taller_uso" + letra, 5.6, 118, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), SUAVE));
 		}
