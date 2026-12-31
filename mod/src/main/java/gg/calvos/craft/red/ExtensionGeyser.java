@@ -39,7 +39,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "mueble", "creeper", "ruleta", "fiera_arana", "fiera_jabali", "fiera_tortuga")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "fiera_arana", "fiera_jabali", "fiera_tortuga")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -80,7 +80,7 @@ public final class ExtensionGeyser implements Extension {
 		for (Fiera.Especie f : Fiera.Especie.values()) {
 			this.entera(e, f.tipo(), "gesto", 7);
 		}
-		this.entera(e, "obra", "cual", 63);
+		this.entera(e, "obra", "cual", 255); // Como en los muebles, por encima del tope saldrían con la misma figura.
 		this.entera(e, "obra", "abierto", 1);
 		this.giro(e, "obra");
 		this.entera(e, "cielo", "cual", 7);
@@ -94,6 +94,17 @@ public final class ExtensionGeyser implements Extension {
 		this.decimal(e, "ruleta", "sale", 64);
 		this.decimal(e, "ruleta", "para", 64);
 		this.giro(e, "ruleta");
+		// La Sala de la Suerte (ver SalaSuerte).
+		for (String carrete : new String[] {"a", "b", "c"}) {
+			this.entera(e, "tragaperras", carrete, 11);
+		}
+		this.entera(e, "tragaperras", "tirada", 255);
+		this.giro(e, "tragaperras");
+		this.entera(e, "rueda", "tirada", 255);
+		this.decimal(e, "rueda", "para", 360);
+		this.giro(e, "rueda");
+		this.entera(e, "bote", "monedas", 99999);
+		this.giro(e, "bote");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
 		MapaBedrock.avisador = this::mapa;

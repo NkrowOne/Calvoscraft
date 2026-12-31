@@ -63,6 +63,7 @@ import gg.calvos.craft.juego.Reinicio;
 import gg.calvos.craft.juego.Rotulos;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
+import gg.calvos.craft.juego.Suerte;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
@@ -196,6 +197,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Reinicio.recoger();
 			Noria.desmontarTodos(s.overworld());
 			Calvomatica.cerrar(null);
+			Suerte.cerrar(null);
 			Bases.guardar();
 			Vaciado.terminar(s.overworld());
 			Discord.ivy("🔧 El servidor se apaga");
@@ -241,6 +243,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
+			Suerte.tick(s);
 			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
@@ -277,6 +280,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Misiones.salir(j);
 			Bienvenida.salir(j);
 			Calvomatica.cerrar(j.getUUID());
+			Suerte.cerrar(j.getUUID());
 			Acceso.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
 			Amigos.olvidar(j.getUUID());
