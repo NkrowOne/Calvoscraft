@@ -184,7 +184,7 @@ public final class Baul extends SimpleContainer {
 			return false;
 		}
 		j.sendSystemMessage(
-			Texto.aviso("&fTu baúl se abre en modo supervivencia. Sal antes del modo creativo con &e/creativo&f. ").append(Texto.propio("&a[Salir y abrirlo]", Ventanas.BAUL, "&7Recuperas tu inventario y se abre tu baúl"))
+			Texto.aviso("&fTu baúl solo está disponible en modo supervivencia. Sal antes del modo creativo con &e/creativo&f. ").append(Texto.propio("&a[Salir y abrirlo]", Ventanas.BAUL, "&7Recupera tu inventario y abre tu baúl"))
 		);
 		return true;
 	}
@@ -238,7 +238,7 @@ public final class Baul extends SimpleContainer {
 			return;
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_CLOSE, SoundSource.PLAYERS, 0.5F, 1.1F);
-		j.sendSystemMessage(Texto.de("&aTodo está guardado en tu baúl"), true);
+		j.sendSystemMessage(Texto.de("&aTus objetos están en tu baúl"), true);
 	}
 
 	/** Lo que había en los cofres de una parcela antes de que fuera creativa. */
@@ -255,7 +255,7 @@ public final class Baul extends SimpleContainer {
 			PREMIADOS.add(j.getUUID());
 		} else if (!j.isAlive()) {
 			recibir(j, List.of(premio));
-			j.sendSystemMessage(Texto.aviso("&fTu premio está en tu baúl. ").append(Texto.boton("&e[Abrirlo]", "/baul", "&7Se abre desde cualquier punto de la ciudad")));
+			j.sendSystemMessage(Texto.aviso("&fTu premio está en tu baúl. ").append(Texto.boton("&e[Abrirlo]", "/baul", "&7Ábrelo desde cualquier punto de la ciudad")));
 		} else {
 			j.getInventory().placeItemBackInInventory(premio, Prediction.SERVER_ONLY);
 		}
@@ -304,7 +304,7 @@ public final class Baul extends SimpleContainer {
 				cuerpo.add(Ventanas.barra(tengo, precio, "&fTienes &e" + Texto.numero(tengo) + "&f. Te faltan &e" + Texto.numero(precio - tengo) + " monedas&f."));
 				botones.add(Ventanas.principal(Ventanas.boton("gold_ingot", "Conseguir monedas", "&7Todas las formas de ganarlas", 220, Ventanas.orden("/monedas ganar"))));
 			} else {
-				cuerpo.add(Ventanas.texto("&fTienes &e" + Texto.numero(tengo) + " monedas&f. La ampliación es para siempre."));
+				cuerpo.add(Ventanas.texto("&fTienes &e" + Texto.numero(tengo) + " monedas&f. La ampliación es permanente."));
 				botones.add(Ventanas.principal(Ventanas.boton("purple_shulker_box", "&a&lAmpliar por &e" + Texto.numero(precio) + " monedas", null, 220, Ventanas.orden("/baul ampliar " + cabe))));
 			}
 		}
@@ -434,7 +434,7 @@ public final class Baul extends SimpleContainer {
 			int pie = this.hoja.casillas, paginas = this.hoja.paginas;
 			boolean amplia = this.hoja.baul.usables < HUECOS;
 			int n = nivel(this.jugador.getUUID());
-			ItemStack guardar = Botonera.icono(Items.HOPPER, "&aGuardar todo", "&7Pasa al baúl todo lo que llevas encima");
+			ItemStack guardar = Botonera.icono(Items.HOPPER, "&aGuardar todo", "&7Traslada tu inventario al baúl");
 			ItemStack ampliar = !amplia ? ItemStack.EMPTY : Botonera.icono(Items.CHEST, "&eAmpliar a " + TAMANOS[n + 1] + " huecos", "&7Cuesta &e" + Texto.numero(PRECIOS[n + 1]) + " monedas");
 			if (this.dibujado) {
 				double y = 19.4 + 2 * pie;

@@ -215,7 +215,7 @@ public final class Paqueteria {
 	/** Por qué no se le puede enviar nada a esa persona, o null. */
 	private static String pega(ServerPlayer j, UUID para) {
 		if (para.equals(j.getUUID())) {
-			return "Ese buzón es el tuyo. Para guardar tus cosas usa /baul.";
+			return "No puedes enviarte paquetes. Para guardar tus objetos, usa /baul.";
 		}
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(para);
 		if (otro != null && Nombres.ignora(otro, j)) {
@@ -243,7 +243,7 @@ public final class Paqueteria {
 			o.poner(i);
 			o.cuantos = i.getCount();
 			if (o.objeto.toString().length() > LETRAS_MAXIMAS) {
-				return "Una de las cajas lleva demasiado dentro. Envía su contenido por separado.";
+				return "Una de las cajas contiene demasiados objetos. Envía su contenido por separado.";
 			}
 			p.objetos.add(o);
 		}
@@ -273,7 +273,7 @@ public final class Paqueteria {
 			Texto.aviso("&e" + Parcelas.nombre(p.de) + " &fte ha enviado un paquete con " + objetos(p.objetos.size()) + ". ").append(Texto.boton("&a[Recogerlo]", "/paquetes recoger", "&7Abre tu buzón"))
 		);
 		if (libres(p.para) == 0) {
-			otro.sendSystemMessage(Texto.aviso("&eTu buzón está lleno. &fRecoge algo para poder recibir más paquetes."));
+			otro.sendSystemMessage(Texto.aviso("&eTu buzón está lleno. &fRecoge objetos para poder recibir más paquetes."));
 		}
 		otro.level().playSound(null, otro.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
 	}
@@ -332,7 +332,7 @@ public final class Paqueteria {
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 1.1F);
 		}
 		boolean faltan = cuales.stream().anyMatch(h -> h.objeto.pendiente() && h.paquete.objetos.contains(h.objeto));
-		return faltan ? "Tu inventario está lleno. Haz sitio para recoger el resto." : hechos == 0 ? "Ese objeto ya no está en tu buzón." : hechos == 1 ? "Objeto recogido." : "Has recogido " + hechos + " objetos.";
+		return faltan ? "Tu inventario está lleno. Libera espacio para recoger el resto." : hechos == 0 ? "Ese objeto ya no está en tu buzón." : hechos == 1 ? "Objeto recogido." : "Has recogido " + hechos + " objetos.";
 	}
 
 	/** Quien lo envió se arrepiente antes de que se recoja. */
@@ -361,7 +361,7 @@ public final class Paqueteria {
 		guardar();
 		Mercado.asentar(j);
 		if (!p.pendientes().isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&cTu inventario está lleno. &fHaz sitio para recuperar el resto."));
+			j.sendSystemMessage(Texto.aviso("&cTu inventario está lleno. &fLibera espacio para recuperar el resto."));
 			ver(j, numero);
 			return;
 		}
@@ -382,18 +382,18 @@ public final class Paqueteria {
 	static void abrir(ServerPlayer j) {
 		int hay = buzon(j.getUUID()).size(), paquetes = porRecoger(j.getUUID());
 		long fuera = envios(j.getUUID()).stream().filter(p -> !p.pendientes().isEmpty()).count();
-		ActionButton recoger = Ventanas.boton("chest", paquetes == 0 ? "Mi buzón" : paquetes == 1 ? "Recoger mi paquete" : "Recoger mis " + paquetes + " paquetes", "&7Lo que te han enviado", 220, Ventanas.orden("/paquetes recoger"));
-		ActionButton enviar = Ventanas.boton("bundle", ENVIAR, "&7Déjale objetos a otro jugador, aunque no esté en línea", 220, Ventanas.orden("/paquetes enviar"));
+		ActionButton recoger = Ventanas.boton("chest", paquetes == 0 ? "Mi buzón" : paquetes == 1 ? "Recoger mi paquete" : "Recoger mis " + paquetes + " paquetes", "&7Objetos que te han enviado", 220, Ventanas.orden("/paquetes recoger"));
+		ActionButton enviar = Ventanas.boton("bundle", ENVIAR, "&7Envía objetos a otro jugador, aunque no esté conectado", 220, Ventanas.orden("/paquetes enviar"));
 		List<ActionButton> botones = new ArrayList<>(List.of(
 			Ventanas.principal(paquetes > 0 ? recoger : enviar), paquetes > 0 ? enviar : recoger,
-			Ventanas.boton("writable_book", ENVIOS, "&7Qué has enviado, a quién y si lo ha recogido", 220, Ventanas.orden("/paquetes envios"))
+			Ventanas.boton("writable_book", ENVIOS, "&7Contenido, destinatario y estado de cada envío", 220, Ventanas.orden("/paquetes envios"))
 		));
 		// Quien atiende el puesto también tiene su historia: su clic abre esta ventana, así que se empieza y se sigue desde aquí.
 		String quien = Vecinos.quienAtiende(CLAVE);
 		Misiones.Estado suya = quien == null ? Misiones.Estado.NADA : Misiones.estado(j, quien);
 		if (suya != Misiones.Estado.NADA) {
 			boolean nueva = suya == Misiones.Estado.DISPONIBLE;
-			botones.add(Ventanas.boton("filled_map", nueva ? Misiones.corto(quien) + " necesita ayuda" : "Tu misión con " + Misiones.corto(quien), nueva ? "&7Mira qué te pide" : "&7Mira cómo va", 220, Ventanas.orden("/paquetes mision")));
+			botones.add(Ventanas.boton("filled_map", nueva ? Misiones.corto(quien) + " necesita ayuda" : "Tu misión con " + Misiones.corto(quien), nueva ? "&7Consulta qué te pide" : "&7Mira cómo va", 220, Ventanas.orden("/paquetes mision")));
 		}
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
@@ -439,13 +439,13 @@ public final class Paqueteria {
 		}
 		UUID id = nombre.isBlank() ? null : Parcelas.buscar(nombre.strip());
 		if (id == null) {
-			destinatario(j, nombre.isBlank() ? "Escribe el nombre de quien lo va a recibir." : "Nadie llamado «" + Escritura.limpio(nombre.strip()) + "» ha entrado en el servidor.");
+			destinatario(j, nombre.isBlank() ? "Escribe el nombre del destinatario." : "Nadie llamado «" + Escritura.limpio(nombre.strip()) + "» ha entrado en el servidor.");
 			return;
 		}
 		UUID para = titular(id);
 		String pega = pega(j, para);
 		if (pega == null && caben(j.getUUID(), para) == 0) {
-			pega = libres(para) == 0 ? "El buzón de " + Parcelas.nombre(para) + " está lleno. Podrás enviarle algo cuando lo vacíe."
+			pega = libres(para) == 0 ? "El buzón de " + Parcelas.nombre(para) + " está lleno. Podrás enviarle objetos cuando lo vacíe."
 				: "Ya tienes " + POR_REMITENTE + " objetos en el buzón de " + Parcelas.nombre(para) + ". Podrás enviarle más cuando los recoja.";
 		}
 		if (pega != null) {
@@ -480,7 +480,7 @@ public final class Paqueteria {
 		}
 		Ventanas.abrir(
 			j, Marca.poner(Texto.de("&l" + ENVIOS), paginas > 1 ? "v=1;pagina=" + esta + "/" + paginas + ";cuantos=" + todos.size() + " paquetes" : "v=1"), true, DialogAction.CLOSE,
-			List.of(Ventanas.texto(todos.isEmpty() ? "&fTodavía no has enviado ningún paquete." : "&fElige un paquete para ver qué lleva o recuperarlo.")), List.of(), botones,
+			List.of(Ventanas.texto(todos.isEmpty() ? "&fTodavía no has enviado ningún paquete." : "&fElige un paquete para ver su contenido o recuperarlo.")), List.of(), botones,
 			Ventanas.boton("Volver", null, 100, Ventanas.orden("/paquetes")), 1
 		);
 	}

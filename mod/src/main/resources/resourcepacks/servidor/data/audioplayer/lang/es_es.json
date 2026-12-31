@@ -43,7 +43,7 @@
  "audioplayer.copy_id": "Copiar código",
  "audioplayer.copy_id_tooltip": "Copiar el código del audio",
  "audioplayer.put_on_item": "Poner en un objeto",
- "audioplayer.put_on_item_tooltip": "Poner el audio en lo que tienes en la mano",
+ "audioplayer.put_on_item_tooltip": "Grabar el audio en el objeto de la mano",
  "audioplayer.unnamed": "Sin nombre",
  "audioplayer.creation_date": "del %s",
  "audioplayer.by": "de %s",

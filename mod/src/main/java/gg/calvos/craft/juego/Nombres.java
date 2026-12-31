@@ -178,7 +178,7 @@ public final class Nombres {
 	}
 
 	private static int ejemplo(CommandContext<CommandSourceStack> c, String orden, String que, String muestra) throws CommandSyntaxException {
-		return Comandos.con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEscribe &e" + orden + "&f, " + que + ". &7Por ejemplo: " + muestra)));
+		return Comandos.con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEscribe &e" + orden + (que.startsWith("el nombre y") ? "&f, " : "&f y ") + que + ". &7Por ejemplo: " + muestra)));
 	}
 
 	private static int hacer(CommandContext<CommandSourceStack> c, String orden) throws CommandSyntaxException {

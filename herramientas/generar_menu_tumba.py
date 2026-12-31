@@ -17,10 +17,10 @@ LAPIDA = 34
 VACIOS, FIN = ("helmet", "chestplate", "leggings", "boots", "shield"), (13, 15, 13, 15, 15)
 #: Lo que se lee antes de confirmar.
 PREGUNTAS = {
-    "abrir": ("¿Seguro que quieres abrirla a todos?", ("Cualquier jugador podrá abrir tu tumba", "y llevarse lo que hay dentro.", "No se puede deshacer."), "No, mantenerla protegida", "Sí, dejar que la abran"),
-    "eliminar": ("¿Seguro que quieres eliminarla?", ("Tus objetos quedan en el suelo, donde está.", "Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, conservarla", "Sí, eliminarla"),
+    "abrir": ("¿Seguro que quieres abrirla a todos?", ("Cualquier jugador podrá abrir tu tumba", "y recoger sus objetos.", "No se puede deshacer."), "No, mantenerla protegida", "Sí, dejar que la abran"),
+    "eliminar": ("¿Seguro que quieres eliminarla?", ("Tus objetos caen al suelo junto a ella.", "Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, conservarla", "Sí, eliminarla"),
     "viajar": ("¿Viajar hasta tu tumba?", ("Apareces junto a ella", "y pagas 100 monedas."), "No, quedarme aquí", "Sí, viajar por 100 monedas"),
-    "soltar": ("¿Seguro que quieres soltarlo todo?", ("La tumba se rompe y los objetos caen", "a su lado. Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, dejarlo dentro", "Sí, soltarlo todo"),
+    "soltar": ("¿Seguro que quieres soltar los objetos?", ("La tumba se rompe y los objetos caen", "a su lado. Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, conservarlos", "Sí, soltar los objetos"),
 }
 
 
@@ -161,9 +161,9 @@ def flechas():
 
 
 PIES = {
-    "recoger": lambda: pie((5, 166, "Recogerlo todo", 7.8, "principal")),
-    "recoger_abrir": lambda: pie((5, 91, "Recogerlo todo", 7.8, "principal"), (98.6, 72.4, "Dejar que otros la abran", 5.7, "cuidado")),
-    "recoger_soltar": lambda: pie((5, 91, "Recogerlo todo", 7.8, "principal"), (98.6, 72.4, "Soltarlo todo al suelo", 5.7, "peligro")),
+    "recoger": lambda: pie((5, 166, "Recoger los objetos", 7.8, "principal")),
+    "recoger_abrir": lambda: pie((5, 91, "Recoger los objetos", 7.8, "principal"), (98.6, 72.4, "Dejar que otros la abran", 5.7, "cuidado")),
+    "recoger_soltar": lambda: pie((5, 91, "Recoger los objetos", 7.8, "principal"), (98.6, 72.4, "Soltar los objetos", 5.7, "peligro")),
     "lejos": lambda: pie(texto=(5, 166)),
     "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por 100 monedas", 6.2, "principal"), (81.4, 51.2, "Abrirla a todos", 5.7, "cuidado"), (135.4, 35.6, "Eliminarla", 5.7, "peligro")),
     "lejos_viajar": lambda: pie((5, 91, "Viajar por 100 monedas", 7, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro")),

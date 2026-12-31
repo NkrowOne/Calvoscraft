@@ -73,7 +73,7 @@ public final class Presentacion {
 
 	private static void primera(ServerPlayer j, Economia.Recibo r) {
 		ventana(j, 1, List.of(
-			Ventanas.texto("&f¡Hola, &b" + j.getGameProfile().name() + "&f! Soy Ivy, la anfitriona de la plaza.\n&fTe cuento lo imprescindible y te doy tu parcela."),
+			Ventanas.texto("&f¡Hola, &b" + j.getGameProfile().name() + "&f! Soy Ivy, la anfitriona de la plaza.\n&fTe explico los primeros pasos y te entrego tu parcela."),
 			Novedades.apartado("chest", r != null ? "Tu primer regalo" : "Un regalo cada día", List.of(
 				r != null ? MenuIvy.lista(r) + "&f." : "Ya tienes el de hoy.",
 				"Si me visitas todos los días, la recompensa es mejor."
@@ -83,7 +83,7 @@ public final class Presentacion {
 
 	private static void segunda(ServerPlayer j) {
 		ventana(j, 2, List.of(
-			Ventanas.texto("&fLa muralla separa dos sitios muy distintos."),
+			Ventanas.texto("&fLa muralla separa dos zonas muy distintas."),
 			Novedades.apartado("bell", "Dentro, la ciudad", List.of(
 				"Aquí ningún jugador puede atacarte.",
 				"Cumple las misiones de los vecinos y ganarás monedas."
@@ -104,9 +104,9 @@ public final class Presentacion {
 				"Abre su baúl morado y construye en modo creativo.",
 				"Escribe &e/parcela &fpara volver a ella cuando quieras."
 			)),
-			Novedades.apartado("writable_book", "¿Tienes dudas?", List.of("Escribe &e/ivy &fy tu pregunta. Te respondo estés donde estés."))
+			Novedades.apartado("writable_book", "¿Tienes dudas?", List.of("Escribe &e/ivy &fy tu pregunta. Respondo desde cualquier lugar."))
 		), List.of(
-			Ventanas.principal(Ventanas.boton("grass_block", "&a&lReclamar mi parcela", "&7Es gratuita, y te llevo hasta ella", 220, Ventanas.orden("/parcela"))),
+			Ventanas.principal(Ventanas.boton("grass_block", "&a&lReclamar mi parcela", "&7Es gratuita y te acompaño hasta ella", 220, Ventanas.orden("/parcela"))),
 			Ventanas.boton("oak_sign", "&eVer otras parcelas", "&7Visítalas antes de elegir", 220, Ventanas.orden("/parcela libres"))
 		));
 	}

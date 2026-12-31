@@ -176,7 +176,7 @@ public final class Reinicio {
 	}
 
 	private static void avisar(ServerPlayer j, int quedan) {
-		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se va a reiniciar en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Todo queda guardado." : "")));
+		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se va a reiniciar en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Tu progreso está guardado." : "")));
 	}
 
 	/** Los gráficos pueden terminar de cargarse a mitad de la cuenta. */
@@ -207,7 +207,7 @@ public final class Reinicio {
 		fin = System.nanoTime();
 		recoger();
 		for (ServerPlayer j : todos) {
-			j.connection.disconnect(Texto.de("&6CalvosCraft se está reiniciando.\n\n&fTodo queda guardado. Vuelve en un par de minutos."));
+			j.connection.disconnect(Texto.de("&6CalvosCraft se está reiniciando.\n\n&fTu progreso está guardado. Vuelve en unos minutos."));
 		}
 	}
 

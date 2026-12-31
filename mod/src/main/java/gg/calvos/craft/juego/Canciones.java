@@ -174,7 +174,7 @@ final class Canciones {
 		} catch (IllegalArgumentException e) {
 			// Se trata igual que una que ya no existe.
 		}
-		lista(j, 1, "&fEsa canción ya no está.");
+		lista(j, 1, "&fEsa canción ya no está disponible.");
 		return null;
 	}
 
@@ -239,7 +239,7 @@ final class Canciones {
 		}
 		if (!seguro) {
 			Administracion.confirmar(
-				j, "¿Retirar «" + Musica.nombre(m) + "»?", "&fDejará de sonar en este momento, y los discos que la llevan se quedarán sin sonido. &cNo se puede deshacer.", "Conservarla", "&cRetirar",
+				j, "¿Retirar «" + Musica.nombre(m) + "»?", "&fDejará de sonar en este momento, y sus discos quedarán sin sonido. &cNo se puede deshacer.", "Conservarla", "&cRetirar",
 				"/admin musica retirar " + id + " confirmar", "/admin musica cancion " + id
 			);
 			return;
