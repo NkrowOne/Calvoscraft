@@ -22,6 +22,7 @@ from oficios import COMERCIOS  # noqa: E402
 
 RES = RAIZ.parent / "mod/src/main/resources/assets/calvoscraft"
 LETRAS = RAIZ / "letras/oficios"
+LOGO = RAIZ.parent / "assets/calvos-logo-limpio.png"
 FINO = 4  # cuánto más grande se dibuja
 CREMA, NEGRO, ORO, BLANCO = (250, 238, 210), (24, 20, 22), (232, 180, 70), (248, 248, 244)
 
@@ -129,7 +130,7 @@ class Rotulo:
 
     def __init__(self, nombre, w, h, px=25.6):
         self.nombre, self.w, self.h, self.U = nombre, w, h, px * FINO
-        self.px, self.capas, self.figuras, self.tex = px, [], [], {}
+        self.px, self.capas, self.figuras, self.tex, self.estampas = px, [], [], {}, []
         self.k = 48 / max(w, h)
 
     def b(self, *v):
@@ -204,6 +205,17 @@ class Rotulo:
         self.figuras += f.elementos(escala * k, x * k, y * k, z * k, espalda)
         self.tex["p"] = "calvoscraft:item/rotulo/paleta"
 
+    def estampa(self, im, x, y, lado, z, grueso=0.1):
+        """Un dibujo ya hecho, tal cual, con más detalle que el resto y su canto oscuro. `y`, hacia arriba."""
+        k, n = self.k, len(self.estampas)
+        im.putalpha(im.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+        self.estampas.append(im)
+        self.tex[f"e{n}"] = f"calvoscraft:item/rotulo/{self.nombre}_dibujo{n or ''}"
+        for i in range(3):
+            zz = round(8 + (z - grueso * i / 2) * k, 3)
+            self.figuras.append({"shade": False, "from": [round(8 + (x - lado / 2) * k, 3), round(8 + (y - lado / 2) * k, 3), zz], "to": [round(8 + (x + lado / 2) * k, 3), round(8 + (y + lado / 2) * k, 3), zz],
+                                 "faces": {"south": {"uv": [0, 0, 16, 16], "texture": f"#e{n}", **({"tintindex": 0} if i else {})}}})
+
     def ajena(self, ruta, tamano, x, y, z, rol=0):
         """`tamano`: cuántos bloques mide cada 16 puntos del modelo."""
         self.figuras += modelo_ajeno(ruta, tamano * self.k / 16, x * self.k, y * self.k, z * self.k, rol, self.tex, f"m{len(self.tex)}")
@@ -234,7 +246,9 @@ class Rotulo:
                 caras = {"south": {"uv": uv, "texture": f"#c{n}", **({"tintindex": n} if i else {})}}
                 if i == laminas and n == 0:
                     caras["north"] = {"uv": [uv[2], 0, 0, uv[3]], "texture": f"#c{n}", "tintindex": n}
-                elem.append({"from": [round(a[0], 3), round(b_[0], 3), zz], "to": [round(a[1], 3), round(b_[1], 3), zz], "faces": caras})
+                elem.append({"shade": False, "from": [round(a[0], 3), round(b_[0], 3), zz], "to": [round(a[1], 3), round(b_[1], 3), zz], "faces": caras})
+        for n, im in enumerate(self.estampas):
+            im.save(RES / f"textures/item/rotulo/{self.nombre}_dibujo{n or ''}.png", optimize=True)
         escribir(self.nombre, tex, elem + self.figuras, tintes)
 
 
@@ -444,13 +458,6 @@ def lapiz():
     g = ("z", 45, (0, 0, 0))
     f.caja(-8, -2, 6, 2, -0.6, 3.4, "amarillo", g).caja(-8, -0.7, 6, 0.7, -0.8, 3.7, "naranja", g).caja(6, -2.1, 7.6, 2.1, -0.7, 3.5, "plata", g).caja(7.6, -2, 10.4, 2, -0.6, 3.4, "rosa", g)
     return f.caja(-10, -1.4, -8, 1.4, 0, 2.8, "crema", g).caja(-11.6, -0.8, -10, 0.8, 0.6, 2.2, "crema", g).caja(-12.8, -0.4, -11.6, 0.4, 1, 1.8, "negro", g)
-
-
-def maletin():
-    f = Figura()
-    f.caja(-9, -8, 9, 4, -2, 3, "madera").caja(-9.2, 0, 9.2, 1.2, -2.2, 3.3, "nogal").caja(-9.4, -8.4, -7, -6, -2.3, 3.4, "oro").caja(7, -8.4, 9.4, -6, -2.3, 3.4, "oro")
-    f.caja(-4, 4, -2.6, 7, -0.4, 1.4, "nogal").caja(2.6, 4, 4, 7, -0.4, 1.4, "nogal").caja(-4, 6, 4, 7.4, -0.4, 1.4, "nogal")
-    return f.caja(-6, -0.6, -4, 2, 3.3, 3.9, "oro").caja(4, -0.6, 6, 2, 3.3, 3.9, "oro")
 
 
 def loto():
@@ -747,13 +754,11 @@ def fiestas():
 
 def inc():
     r = calle("inc")
-
-    def barras(d):
-        for i, h in enumerate((0.3, 0.55, 0.45, 0.8, 1.1)):
-            d.rectangle(r.b(3.3 + i * 0.27, 0.8 - h, 3.48 + i * 0.27, 0.8), (70, 190, 206, 255))
-    t = tablero(r, "suave", (((92, 100, 112), 0.07), ((246, 248, 250), 0.1), ((58, 188, 206), 0.05)), (246, 248, 250), pinta=barras)
-    l = r.nombre_("Calvos Inc.", "Audiowide-Regular", 1.15, 5.4, 0.25, 0, (44, 62, 88), (22, 34, 54), (196, 206, 216), 0.02, fondo=t, luz=60)
-    r.figura(maletin(), 0.105, -3.75, 0.05, 0.36)
+    marino, azul = (18, 50, 86), (42, 124, 184)
+    t = tablero(r, "suave", ((marino, 0.08), (azul, 0.12), (marino, 0.04)), (236, 243, 249))
+    l = r.nombre_("Calvos Inc.", "Poppins-ExtraBoldItalic", 1.5, 6.1, 1.25, 0, BLANCO, (186, 208, 228), marino, 0.09, fondo=t, luz=40)
+    # El logotipo oficial, sin redibujarlo.
+    r.estampa(Image.open(LOGO).convert("RGBA").resize((176, 176), Image.LANCZOS), -3.45, 0.14, 2.9, 0.42)
     return armar(r, t, l)
 
 
@@ -833,11 +838,36 @@ def inmobiliaria():
     return armar(r, t, r.nombre_("Inmobiliaria", "Righteous-Regular", 0.62, 3.4, 0.55, 0, (255, 255, 250), (255, 222, 140), (16, 28, 62), 0.03, 0.13, t), 0.07, 0.11)
 
 
+def corneta(lado=64):
+    """El emblema del correo: la corneta de los carteros de antes, con una vuelta de tubo, la boquilla a un lado y la campana al otro."""
+    k = lado * 8
+    im = Image.new("RGBA", (k, k))
+    d, oro, sombra = ImageDraw.Draw(im), (255, 206, 30, 255), (206, 146, 8, 255)
+    p = lambda *v: [q * k for q in v]
+    d.ellipse(p(0.01, 0.01, 0.99, 0.99), (255, 244, 200, 255))
+    d.ellipse(p(0.045, 0.045, 0.955, 0.955), (14, 52, 128, 255))
+    g = Image.new("RGBA", (k, k))
+    d = ImageDraw.Draw(g)
+    d.ellipse(p(0.27, 0.27, 0.63, 0.63), None, oro, round(0.075 * k))
+    d.arc(p(0.3, 0.3, 0.6, 0.6), 200, 330, sombra, round(0.02 * k))
+    curva = [(0.42 + 0.36 * t, 0.034 + 0.145 * t ** 2.8) for t in (i / 24 for i in range(25))]
+    d.polygon([v for q in [(a, 0.6 - b_) for a, b_ in curva] + [(a, 0.6 + b_) for a, b_ in curva[::-1]] for v in p(*q)], oro)
+    d.ellipse(p(0.74, 0.415, 0.86, 0.785), oro)
+    d.ellipse(p(0.765, 0.455, 0.84, 0.745), sombra)
+    d.polygon(p(0.46, 0.566, 0.16, 0.578, 0.16, 0.622, 0.46, 0.634), oro)
+    d.rounded_rectangle(p(0.12, 0.545, 0.17, 0.655), 0.015 * k, oro)
+    im.alpha_composite(g.rotate(24, Image.BICUBIC, translate=(0, round(-0.01 * k))))
+    return im.resize((lado, lado), Image.LANCZOS)
+
+
 def paqueteria():
+    """Los colores del correo de toda la vida, con un emblema propio: no lleva la marca de nadie."""
     r = calle("paqueteria", 5, 1.25, 38.4)
-    t = tablero(r, "recta", (((120, 78, 44), 0.05),), (214, 164, 106), 0.07, 0.11, mx=0.03, my=0.03)
-    r.figura(paquete(), 0.05, -1.9, -0.02, 0.24)
-    return armar(r, t, r.nombre_("Paquetería", "StardosStencil-Bold", 0.72, 3.4, 0.55, 0, (74, 40, 24), (52, 26, 16), (238, 200, 150), 0.012, 0.11, t, 30), 0.07, 0.11)
+    azul, amarillo = (14, 52, 128), (255, 204, 24)
+    t = tablero(r, "suave", ((azul, 0.05), (BLANCO, 0.035)), amarillo, 0.07, 0.11, mx=0.03, my=0.03)
+    l = r.nombre_("Paquetería", "LilitaOne-Regular", 0.76, 3.3, 0.6, 0, (24, 74, 164), (10, 38, 104), (255, 240, 170), 0.02, 0.11, t, 30)
+    r.estampa(corneta(), -1.78, 0.02, 1.22, 0.16, 0.08)
+    return armar(r, t, l, 0.07, 0.11)
 
 
 # --- Los carteles de dentro -------------------------------------------------------------------------------------
@@ -849,7 +879,7 @@ TONOS = {  # fondo, título, resto y marco de las láminas de cada comercio
     "sastreria": ((250, 226, 234), (166, 44, 96), (110, 52, 78), (196, 72, 124)), "juguetes": ((84, 176, 232), (255, 232, 90), (255, 255, 255), (232, 58, 52)), "burger": ((200, 40, 36), (255, 220, 90), (255, 246, 226), (250, 200, 56)),
 }
 FUENTES = {"cafe": "OleoScript-Bold", "armeria": "NewRocker-Regular", "cine": "Limelight-Regular", "hotel": "Federo-Regular", "mercado": "Chewy-Regular", "pizza": "Lobster-Regular", "radio": "Righteous-Regular", "bazar": "Aladin-Regular",
-           "banco": "AlfaSlabOne-Regular", "bar": "Rye-Regular", "libreria": "IMFeENsc28P", "peluqueria": "Sancreek-Regular", "sushi": "Shojumaru-Regular", "escuela": "CabinSketch-Bold", "fiestas": "Pacifico-Regular", "inc": "Audiowide-Regular",
+           "banco": "AlfaSlabOne-Regular", "bar": "Rye-Regular", "libreria": "IMFeENsc28P", "peluqueria": "Sancreek-Regular", "sushi": "Shojumaru-Regular", "escuela": "CabinSketch-Bold", "fiestas": "Pacifico-Regular", "inc": "Poppins-ExtraBoldItalic",
            "spa": "Parisienne-Regular", "burger": "Bangers-Regular", "sastreria": "Pacifico-Regular", "juguetes": "LuckiestGuy-Regular", "museo": "Forum-Regular", "torre": "CinzelDecorative-Bold"}
 
 

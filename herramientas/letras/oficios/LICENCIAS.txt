@@ -3,13 +3,13 @@ Letras de los rótulos de los comercios (generar_rotulos.py), de Google Fonts.
 Con la licencia SIL Open Font License 1.1:
 - aladin: Copyright (c) 2011 Angel Koziupa (sudtipos@sudtipos.com),
 - alfaslabone: Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name "Alfa Slab".
-- audiowide: Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names "Audiowide"
 - bangers: Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
 - cabinsketch: Copyright 2011 The Cabin Project Authors (impallari@gmail.com), with Reserved Font Name "Cabin", "Cabin Sketch".
 - cinzeldecorative: Copyright (c) 2012 Natanael Gama (info@ndiscovered.com), with Reserved Font Name 'Cinzel'
 - federo: Copyright (c) 2011, Cyreal (www.cyreal.org),
 - forum: Copyright (c) 2011, Denis Masharov <denis.masharov@gmail.com>,
 - imfellenglishsc: Copyright (c) 2010, Igino Marini (mail@iginomarini.com)
+- lilitaone: Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz),
 - limelight: Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com),
 - lobster: Copyright 2010 The Lobster Project Authors (https://github.com/impallari/The-Lobster-Font), with Reserved Font Name "Lobster".
 - monoton: Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk),
@@ -18,11 +18,11 @@ Con la licencia SIL Open Font License 1.1:
 - pacifico: Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
 - parisienne: Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
 - patrickhand: Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
+- poppins: Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 - righteous: Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
 - rye: Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com),
 - sancreek: Copyright 2011 The Sancreek Project Authors (https://github.com/googlefonts/sancreek)
 - shojumaru: Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
-- stardosstencil: Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk),
 
 Con la licencia Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0): Chewy y Luckiest Guy, de Astigmatic.
 
