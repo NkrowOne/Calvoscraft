@@ -2,9 +2,10 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
+   "resumen": "baúl por pasos, torretas en tu inventario y amigos en el mapa",
    "apartados": [
     {"icono": "compass", "titulo": "Avisos", "cambios": [
-     "Al descubrir un lugar verás un aviso dorado y pequeño junto a los logros, en lugar del título en mitad de la pantalla.",
+     "Al descubrir un lugar verás un aviso en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
      "Si coinciden varios avisos o peticiones, se apilan y cada uno muestra su tecla: F6, F9 o F10. Puedes cambiarlas en Opciones > Controles.",
      "Las peticiones se colocan debajo de los logros de Minecraft y ya no los tapan."
     ]},
@@ -21,11 +22,25 @@
      "Si estás junto al puesto, &e/inmobiliaria&f, &e/mercado &fy &e/armeria &fabren la tienda en vez de señalarte el camino.",
      "¿Quieres empezar de cero? Haz clic en la placa de tu parcela y elige &eRestaurar parcela&f. Se borra todo lo que hay en ella, pero sigue siendo tuya."
     ]},
+    {"icono": "shield", "titulo": "Tu base", "cambios": [
+     "El Centinela y las torretas están ahora en tu inventario. Llévalos en la mano fuera de la ciudad y haz clic derecho en el suelo para colocarlos.",
+     "Los conservas aunque mueras."
+    ]},
+    {"icono": "filled_map", "titulo": "Amigos en el mapa", "cambios": [
+     {"texto": "Tus amigos aparecen en el minimapa y en el mapa grande con su cara. Tenéis que haberos añadido los dos con &e/amigos&f.", "solo": "java"},
+     {"texto": "En el mapa grande, haz clic derecho en un amigo para ir con él.", "solo": "java"},
+     "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
+    ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
      "El concurso tiene su propia fila en &e/perfil &fy un menú más claro, que te dice qué toca hacer en cada momento."
     ]},
-    {"icono": "tnt", "titulo": "Juegos del Calvo", "solo": "java", "cambios": [
-     "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente."
+    {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
+     {"texto": "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente.", "solo": "java"},
+     "Si te eliminan o miras una partida, vuelas sobre el escenario y no te pierdes nada."
+    ]},
+    {"icono": "writable_book", "titulo": "Chat", "solo": "java", "cambios": [
+     "Los administradores llevan un escudo rojo delante de su nombre, en el chat y en la lista de jugadores.",
+     "Al escribir, tu cara aparece junto al texto."
     ]},
     {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
@@ -33,14 +48,20 @@
      "Cada menú tiene su color: verde en el mercado, granate en la armería, azul en la inmobiliaria y morado en el baúl.",
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."
     ]},
-    {"icono": "recovery_compass", "titulo": "Tumbas", "solo": "java", "cambios": [
-     "Con CalvosCraft Launcher, verás tus tumbas de las últimas 24 horas si están a menos de un kilómetro.",
-     "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas."
+    {"icono": "spyglass", "titulo": "Gráficos", "solo": "java", "cambios": [
+     "El juego va más fluido con sombreadores.",
+     "Los cristales de la plaza se ven limpios, sin rayas."
+    ]},
+    {"icono": "recovery_compass", "titulo": "Tumbas", "cambios": [
+     "Viaja hasta tu tumba por 100 monedas: escribe &e/tumba &fy elige &eViajar&f.",
+     {"texto": "Con CalvosCraft Launcher, verás tus tumbas de las últimas 24 horas si están a menos de un kilómetro.", "solo": "java"},
+     {"texto": "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas.", "solo": "java"}
     ]}
    ]
   },
   {
    "id": "barrio-de-las-artes",
+   "resumen": "Barrio de las Artes, postes de viaje y protección para tu base",
    "apartados": [
     {"icono": "brush", "titulo": "Barrio de las Artes", "cambios": [
      "La ciudad crece por el sur, con un barrio nuevo de 78 parcelas: 56 pequeñas, 16 medianas y 6 grandes.",
@@ -86,6 +107,7 @@
   },
   {
    "id": "noche-de-caza",
+   "resumen": "noche de caza, escenarios nuevos en los juegos y luz en la mano",
    "apartados": [
     {"icono": "iron_sword", "titulo": "Noche de caza", "cambios": [
      "Cada miércoles a las 21:00, hora peninsular, tres criaturas gigantes aparecen fuera de la ciudad durante 45 minutos.",

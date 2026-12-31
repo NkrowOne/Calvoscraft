@@ -27,7 +27,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 /**
  * La invitación a un juego y los avisos del concurso llegan a todos, así que salen pequeños y callan: la primera pulsación la amplía y la segunda acepta.
  * Lo que se puede aceptar o rechazar (juego/Peticiones), en la esquina superior derecha y sin quitar el ratón. Aceptar y rechazar contestan a la primera; las demás esperan debajo, resumidas, y cada una enseña su propia tecla.
- * Lo que solo informa (un lugar descubierto) es una placa dorada, más pequeña, a la izquierda de esa columna, que es también la de los logros de Minecraft: se apilan y se retiran solas.
+ * Lo que solo informa (un lugar descubierto) es una tarjeta más: misma columna, mismo ancho y mismo apilado, con la cabecera dorada. La última en llegar va primero, y las anteriores, debajo, resumidas.
  */
 final class Tarjetas {
 	private static final KeyMapping ACEPTAR = new KeyMapping("key.calvoscraft.aceptar", InputConstants.KEY_F6, CalvosCraftCliente.TECLAS);
@@ -51,11 +51,10 @@ final class Tarjetas {
 	private static final int PAUSA = 400;
 	private static final int PANEL = 0xF5131D38, PANEL2 = 0xF50F172D, AZUL = 0xFF2B5C9E, AZUL2 = 0xFF1C3F75, CARTA = 0xFF1C2947, HUNDIDA = 0xFF17223D;
 	private static final int LINEA = 0xFF2B3C66, BLANCO = 0xFFFFFFFF, SUAVE = 0xFFB4C1DC, CLARO = 0xFFC9DBF5;
-	/** Las placas doradas: su ancho, cuántas se ven a la vez y sus colores. */
-	private static final int PLACA = 236, VISIBLES = 3;
-	private static final int ORO = 0xF8F8D06A, ORO2 = 0xF8E5A630, BRILLO = 0x66FFF3C4, TINTA = 0xFF2B1B04, TINTA2 = 0xFF553A0A, TINTA3 = 0xFF7A5510, CHAPA = 0xFF3B2807, CHAPA2 = 0xFF8A651C, CREMA = 0xFFFFEEC2;
-	/** Lo que ocupan, en puntos de la interfaz, un logro de Minecraft, la barra de arriba y el mapa pequeño. */
-	private static final int LOGRO = 160, ALTO_LOGRO = 32, BARRA = 24, MAPA = 108;
+	/** En vez del azul, en lo que solo informa. */
+	private static final int ORO = 0xFFB07A17, ORO2 = 0xFF80540B, ORO_TECLA = 0xFF4A2F05, ORO_BORDE = 0xFFF0C767, CREMA = 0xFFFFEBBD, AMARILLO = 0xFFFFD970;
+	/** Lo que mide de alto un logro de Minecraft, en puntos de la interfaz. */
+	private static final int ALTO_LOGRO = 32;
 
 	private static final class Tarjeta {
 		PeticionPayload que;
@@ -69,6 +68,17 @@ final class Tarjetas {
 		float y = Float.NaN;
 		/** La tecla que la acepta, o null si le toca esperar. */
 		KeyMapping tecla;
+		/** Lo que se gana, si solo informa; si es una petición, null. */
+		String premio;
+
+		boolean aviso() {
+			return this.premio != null;
+		}
+
+		/** Si tiene algo que aceptar. */
+		boolean ofrece() {
+			return !this.que.aceptar().isEmpty();
+		}
 
 		boolean discreta() {
 			return this.que.id().equals(JUEGOS) || this.que.id().equals(APUNTADO) || this.informa();
@@ -83,19 +93,9 @@ final class Tarjetas {
 		}
 	}
 
-	private static final class Aviso {
-		AvisoPayload que;
-		/** Cuándo ha empezado a verse: hasta entonces espera su turno y no gasta su tiempo. */
-		long llega, acaba, seVa;
-		float y = Float.NaN;
-		KeyMapping tecla;
-		boolean hecho;
-	}
-
 	private static final List<Tarjeta> TODAS = new ArrayList<>();
-	private static final List<Aviso> AVISOS = new ArrayList<>();
 	/** A quién contesta cada tecla y desde cuándo: la que acaba de cambiar de dueño no contesta enseguida, porque la pulsación podía ser para el anterior. */
-	private static final Object[] DUENOS = new Object[TECLAS.length];
+	private static final Tarjeta[] DUENOS = new Tarjeta[TECLAS.length];
 	private static final long[] DESDE = new long[TECLAS.length];
 	/** La última pequeña que se ha aceptado: si vuelve pidiendo otra cosa, vuelve ampliada. */
 	private static Tarjeta ultima;
@@ -119,32 +119,24 @@ final class Tarjetas {
 
 	static void vaciar() {
 		TODAS.clear();
-		AVISOS.clear();
 	}
 
 	private static void recibir(AvisoPayload que) {
-		Aviso a = AVISOS.stream().filter(x -> x.seVa == 0 && x.que.id().equals(que.id())).findFirst().orElse(null);
-		if (que.quedan() <= 0) {
-			if (a != null) {
-				a.seVa = Util.getMillis();
-			}
-			return;
-		}
-		if (!que.accion().isEmpty()) { // De varios seguidos de la misma serie, solo el último ofrece su tecla: todas harían lo mismo.
-			for (Aviso x : AVISOS) {
-				if (x.que.serie().equals(que.serie())) {
-					x.que = new AvisoPayload(x.que.id(), x.que.figura(), x.que.apartado(), x.que.titulo(), x.que.premio(), x.que.detalle(), "", x.que.quedan());
+		if (que.quedan() > 0) {
+			for (Tarjeta t : TODAS) {
+				if (t.aviso() && t.seVa == 0 && t.que.id().startsWith(que.serie()) && !que.accion().isEmpty()) { // De varios de la misma serie, solo el último ofrece su tecla: todas harían lo mismo.
+					t.que = t.que.con(t.que.detalle(), "", t.que.quedan());
 				}
 			}
 		}
-		if (a == null) {
-			AVISOS.add(a = new Aviso());
-		}
-		a.que = que;
-		a.acaba = a.llega == 0 ? 0 : Util.getMillis() + que.quedan() * 50L;
+		recibir(new PeticionPayload(que.id(), que.figura(), null, que.apartado(), que.titulo(), que.detalle(), que.accion(), "Cerrar", que.quedan(), Math.max(1, que.quedan())), que.premio());
 	}
 
 	private static void recibir(PeticionPayload que) {
+		recibir(que, null);
+	}
+
+	private static void recibir(PeticionPayload que, String premio) {
 		long ahora = Util.getMillis();
 		Tarjeta t = TODAS.stream().filter(x -> x.seVa == 0 && x.que.id().equals(que.id())).findFirst().orElse(null);
 		if (que.quedan() <= 0) {
@@ -157,14 +149,15 @@ final class Tarjetas {
 			t = new Tarjeta();
 			t.llega = ahora;
 			t.que = que;
+			t.premio = premio;
 			if (t.discreta()) {
 				if (que.id().equals(JUEGOS) && ultima != null && ahora - ultima.seVa < 3000 && !ultima.que.aceptar().equals(que.aceptar())) {
 					t.abre = ahora - CRECE;
 				}
 				TODAS.add(t);
-			} else { // Lo que pide una persona va antes que lo que se anuncia a todos.
+			} else { // Lo que pide una persona va antes que lo que solo informa, y eso, antes que lo que se anuncia a todos.
 				int i = 0;
-				while (i < TODAS.size() && !TODAS.get(i).discreta()) {
+				while (i < TODAS.size() && !TODAS.get(i).discreta() && !(t.aviso() && TODAS.get(i).aviso())) {
 					i++;
 				}
 				TODAS.add(i, t);
@@ -191,22 +184,6 @@ final class Tarjetas {
 				t.primera = 0;
 			}
 		}
-		AVISOS.removeIf(a -> a.seVa != 0 && ahora - a.seVa > SALE);
-		int vistos = 0;
-		for (Aviso a : AVISOS) {
-			if (a.seVa != 0 || vistos == VISIBLES) {
-				continue;
-			}
-			if (a.llega == 0) {
-				a.llega = ahora;
-				a.acaba = ahora + a.que.quedan() * 50L;
-			}
-			if (ahora >= a.acaba) {
-				a.seVa = ahora;
-			} else {
-				vistos++;
-			}
-		}
 		repartir(ahora);
 		boolean depurando = InputConstants.isKeyDown(InputConstants.KEY_F3); // F3 y F6 juntas son de Minecraft.
 		boolean si = pulsada(ACEPTAR), no = pulsada(RECHAZAR);
@@ -216,23 +193,19 @@ final class Tarjetas {
 		}
 		for (int i = 1; i < TECLAS.length; i++) {
 			if (otras[i] && ahora - DESDE[i] >= PAUSA) {
-				if (DUENOS[i] instanceof Aviso a) {
-					hacer(mc, a, ahora);
-				} else if (DUENOS[i] instanceof Tarjeta t) {
-					deDebajo(mc, t, ahora);
+				if (DUENOS[i] != null) {
+					deDebajo(mc, DUENOS[i], ahora);
 				}
 				return;
 			}
 		}
-		if (primera == null && si != no && DUENOS[0] instanceof Aviso a && ahora - DESDE[0] >= PAUSA) { // Sin peticiones, la primera placa: aceptar hace lo que ofrece y rechazar la retira.
-			if (si) {
-				hacer(mc, a, ahora);
-			} else {
-				a.seVa = ahora;
-			}
+		if (primera == null || si == no || ahora - primera.primera < PAUSA) {
 			return;
 		}
-		if (primera == null || si == no || ahora - primera.primera < PAUSA) {
+		if (si && DUENOS[0] != primera) { // La primera no ofrece nada: la tecla es de la siguiente que sí.
+			if (DUENOS[0] != null && ahora - DESDE[0] >= PAUSA) {
+				deDebajo(mc, DUENOS[0], ahora);
+			}
 			return;
 		}
 		if (si && primera.chica()) {
@@ -244,38 +217,25 @@ final class Tarjetas {
 		contestar(mc, primera, si, ahora);
 	}
 
-	/** Cada cosa que se puede aceptar, con su tecla: la primera tarjeta, las que esperan debajo y las placas que ofrecen algo. */
+	/** Cada cosa que se puede aceptar, con su tecla: la primera tarjeta y las que se ven debajo. */
 	private static void repartir(long ahora) {
-		List<Object> orden = new ArrayList<>();
-		int debajo = 0;
+		int vistas = 0, i = 0;
 		for (Tarjeta t : TODAS) {
-			if (t.seVa == 0) {
-				t.tecla = null;
-				if (orden.isEmpty() || debajo++ < DEBAJO) {
-					orden.add(t);
-				}
+			t.tecla = null;
+			if (t.seVa == 0 && vistas++ <= DEBAJO && t.ofrece()) {
+				dar(i, t, ahora);
+				t.tecla = TECLAS[i++];
 			}
 		}
-		int vistos = 0;
-		for (Aviso a : AVISOS) {
-			if (a.seVa == 0 && a.llega != 0 && vistos++ < VISIBLES) {
-				a.tecla = null;
-				if (!a.que.accion().isEmpty()) {
-					orden.add(a);
-				}
-			}
+		while (i < TECLAS.length) {
+			dar(i++, null, ahora);
 		}
-		for (int i = 0; i < TECLAS.length; i++) {
-			Object de = i < orden.size() ? orden.get(i) : null;
-			if (de != DUENOS[i]) {
-				DUENOS[i] = de;
-				DESDE[i] = ahora;
-			}
-			if (de instanceof Tarjeta t) {
-				t.tecla = TECLAS[i];
-			} else if (de instanceof Aviso a) {
-				a.tecla = TECLAS[i];
-			}
+	}
+
+	private static void dar(int i, Tarjeta t, long ahora) {
+		if (DUENOS[i] != t) {
+			DUENOS[i] = t;
+			DESDE[i] = ahora;
 		}
 	}
 
@@ -302,15 +262,6 @@ final class Tarjetas {
 		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 	}
 
-	private static void hacer(Minecraft mc, Aviso a, long ahora) {
-		a.hecho = true;
-		a.seVa = ahora;
-		if (ClientPlayNetworking.canSend(RespuestaPayload.TYPE)) {
-			ClientPlayNetworking.send(new RespuestaPayload(a.que.id(), true));
-		}
-		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F));
-	}
-
 	private static boolean pulsada(KeyMapping tecla) {
 		boolean si = false;
 		while (tecla.consumeClick()) {
@@ -322,12 +273,12 @@ final class Tarjetas {
 	// ---- Dibujo ----
 
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
-		if (TODAS.isEmpty() && AVISOS.isEmpty() || Minecraft.getInstance().player == null) {
+		if (TODAS.isEmpty() || Minecraft.getInstance().player == null) {
 			return;
 		}
 		Pintor p = new Pintor(g);
 		long ahora = Util.getMillis();
-		float y = placas(p, reloj, ahora, arriba(p));
+		float y = arriba(p);
 		boolean completa = true;
 		int resumidas = 0, ocultas = 0;
 		for (Tarjeta t : TODAS) {
@@ -354,7 +305,7 @@ final class Tarjetas {
 		}
 		p.alfa = 1;
 		if (ocultas > 0) {
-			String mas = ocultas == 1 ? "Y otra petición más" : "Y " + ocultas + " peticiones más";
+			String mas = "Y " + ocultas + " más";
 			int w = p.mide("gruesa_10", mas) + 18;
 			p.caja(p.ancho - MARGEN - w, y, w, 19, 9.5F, PANEL);
 			p.texto("gruesa_10", mas, p.ancho - MARGEN - w + 9, y + 13, SUAVE);
@@ -395,11 +346,12 @@ final class Tarjetas {
 		float cuerpo = cuerpo(detalle), alto = alto(p, t);
 		p.caja(x - 1, y + 3, ANCHO + 2, alto + 1, 13, 0x55000000);
 		p.caja(x, y, ANCHO, alto, 12, PANEL, PANEL2, false);
-		p.caja(x, y, ANCHO, CABECERA, 12, AZUL, AZUL2, true);
-		p.caja(x, y + CABECERA - 13, ANCHO, 13, 0, AZUL, AZUL2, true);
-		String s = t.informa() ? "" : segundos(t, ahora);
+		int desde = t.aviso() ? ORO : AZUL, hasta = t.aviso() ? ORO2 : AZUL2;
+		p.caja(x, y, ANCHO, CABECERA, 12, desde, hasta, true);
+		p.caja(x, y + CABECERA - 13, ANCHO, 13, 0, desde, hasta, true);
+		String s = t.aviso() ? t.premio : t.informa() ? "" : segundos(t, ahora);
 		int ws = p.mide("gruesa_13", s);
-		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.apartado(), ANCHO - 40 - ws), x + 14, y + 17.5F, CLARO);
+		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.apartado(), ANCHO - 40 - ws), x + 14, y + 17.5F, t.aviso() ? CREMA : CLARO);
 		p.texto("gruesa_13", s, x + ANCHO - 14 - ws, y + 18.5F, BLANCO);
 		p.caja(x, y + CABECERA, ANCHO, 3, 0, 0xFF0A1022);
 		p.caja(x, y + CABECERA, ANCHO * Math.clamp((t.acaba - ahora) / (t.que.total() * 50F), 0, 1), 3, 0, 0xFFFFE08A, 0xFFFFC94A, true);
@@ -413,8 +365,11 @@ final class Tarjetas {
 		}
 
 		float by = cy + cuerpo + 8, medio = (ANCHO - 24 - 8) / 2F;
-		boton(p, ACEPTAR, t.que.aceptar(), x + 12, by, medio, true, t.acepta != null && t.acepta);
-		boton(p, RECHAZAR, t.que.rechazar(), x + 12 + medio + 8, by, medio, false, t.acepta != null && !t.acepta);
+		if (!t.ofrece() && t.acepta == null) {
+			return alto;
+		}
+		boton(p, ACEPTAR, t.que.aceptar(), x + 12, by, medio, true, t.acepta != null && t.acepta, t.aviso());
+		boton(p, RECHAZAR, t.que.rechazar(), x + 12 + medio + 8, by, medio, false, t.acepta != null && !t.acepta, false);
 		return alto;
 	}
 
@@ -452,7 +407,7 @@ final class Tarjetas {
 	}
 
 	private static float alto(Pintor p, Tarjeta t) {
-		return CABECERA + 3 + 10 + cuerpo(partir(p, t.que.detalle(), ANCHO - 72)) + 8 + BOTON + 10;
+		return CABECERA + 3 + 10 + cuerpo(partir(p, t.que.detalle(), ANCHO - 72)) + 10 + (t.ofrece() ? 8 + BOTON : 0);
 	}
 
 	private static float cuerpo(List<String> detalle) {
@@ -463,15 +418,15 @@ final class Tarjetas {
 		p.caja(x - 1, y + 2, ANCHO + 2, RESUMIDA + 1, 11, 0x44000000);
 		p.caja(x, y, ANCHO, RESUMIDA, 10, PANEL, PANEL2, false);
 		retrato(p, t.que, x + 9, y + (RESUMIDA - 22) / 2F, 22, PANEL);
-		String s = segundos(t, ahora);
+		String s = t.aviso() ? t.premio : segundos(t, ahora);
 		int ws = p.mide("gruesa_10", s);
-		p.texto("gruesa_10", s, x + ANCHO - 12 - ws, y + RESUMIDA / 2F + 3.5F, CLARO);
+		p.texto("gruesa_10", s, x + ANCHO - 12 - ws, y + RESUMIDA / 2F + 3.5F, t.aviso() ? AMARILLO : CLARO);
 		float cabe = ANCHO - 40 - 24 - ws;
 		if (t.tecla != null) { // La que espera también se puede aceptar, con su propia tecla.
 			cabe -= tecla(p, t.tecla, x + ANCHO - 20 - ws, y + (RESUMIDA - 16) / 2F, HUNDIDA, 0xFF4A5F92, BLANCO) + 8;
 		}
 		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.titulo(), cabe), x + 40, y + 16, BLANCO);
-		p.texto("fina_10", p.recortar("fina_10", t.que.detalle(), cabe), x + 40, y + 28, SUAVE);
+		p.texto("fina_10", p.recortar("fina_10", !t.aviso() ? t.que.detalle() : t.tecla != null ? t.que.aceptar() : t.que.apartado(), cabe), x + 40, y + 28, SUAVE);
 		return RESUMIDA;
 	}
 
@@ -485,74 +440,6 @@ final class Tarjetas {
 		return w;
 	}
 
-	// ---- Las placas doradas ----
-
-	/**
-	 * A la izquierda de la columna de las tarjetas y de los logros, bajo la barra de arriba. Si la ventana es tan estrecha que taparían el mapa pequeño, van en la columna, encima de las tarjetas.
-	 *
-	 * @return dónde empiezan las tarjetas
-	 */
-	private static float placas(Pintor p, DeltaTracker reloj, long ahora, float arriba) {
-		if (AVISOS.isEmpty()) {
-			return arriba;
-		}
-		float derecha = p.ancho - MARGEN - Math.max(ANCHO, LOGRO / p.unidad()) - HUECO * 2, y = Math.max(MARGEN, BARRA / p.unidad());
-		boolean aparte = derecha - PLACA > MAPA / p.unidad();
-		if (!aparte) {
-			derecha = p.ancho - MARGEN;
-			y = arriba;
-		}
-		int vistos = 0, esperan = 0;
-		for (Aviso a : AVISOS) {
-			boolean seVa = a.seVa != 0;
-			if (a.llega == 0 || !seVa && vistos == VISIBLES) {
-				esperan += seVa ? 0 : 1;
-				continue;
-			}
-			float entra = suave((ahora - a.llega) / (float) ENTRA), sale = seVa ? suave((ahora - a.seVa) / (float) SALE) : 0;
-			a.y = Float.isNaN(a.y) || Math.abs(a.y - y) < 0.5F ? y : a.y + (y - a.y) * Math.min(1, reloj.getRealtimeDeltaTicks() * 0.45F);
-			p.alfa = entra * (1 - sale);
-			float alto = placa(p, a, derecha - PLACA + 20 * (1 - entra), a.y - 10 * sale, ahora);
-			if (!seVa) {
-				vistos++;
-				y += alto + HUECO;
-			}
-		}
-		p.alfa = 1;
-		if (esperan > 0) {
-			String mas = esperan == 1 ? "Y otro aviso más" : "Y " + esperan + " avisos más";
-			int w = p.mide("gruesa_10", mas) + 18;
-			p.caja(derecha - w, y, w, 19, 9.5F, ORO2);
-			p.texto("gruesa_10", mas, derecha - w + 9, y + 13, TINTA);
-			y += 19 + HUECO;
-		}
-		return aparte ? arriba : y;
-	}
-
-	private static float placa(Pintor p, Aviso a, float x, float y, long ahora) {
-		List<String> detalle = a.que.detalle().isEmpty() ? List.of() : partir(p, "fina_10", a.que.detalle(), PLACA - 58, 2);
-		boolean ofrece = !a.que.accion().isEmpty();
-		float alto = 42 + 12 * detalle.size() + (ofrece ? 22 : 0);
-		p.caja(x - 1, y + 2, PLACA + 2, alto + 1, 12, 0x44000000);
-		p.caja(x, y, PLACA, alto, 11, ORO, ORO2, false);
-		p.borde(x, y, PLACA, alto, 11, 1, BRILLO);
-		p.figura(a.que.figura(), x + 8, y + 7, 32);
-		int wp = p.mide("gruesa_10", a.que.premio());
-		p.texto("gruesa_10", p.recortar("gruesa_10", a.que.apartado(), PLACA - 58), x + 46, y + 17, TINTA3);
-		p.texto("gruesa_10", a.que.premio(), x + PLACA - 12 - wp, y + 32.5F, TINTA);
-		p.texto("gruesa_15", p.recortar("gruesa_15", a.que.titulo(), PLACA - 58 - wp - 8), x + 46, y + 33, TINTA);
-		float ty = y + 33;
-		for (String l : detalle) {
-			p.texto("fina_10", l, x + 46, ty += 12, TINTA2);
-		}
-		if (ofrece) {
-			float by = y + alto - 25;
-			float wt = a.tecla == null ? 0 : tecla(p, a.tecla, x + 46 + p.mide("gruesa_10", p.recortar("gruesa_10", a.tecla.getTranslatedKeyMessage().getString(), 50)) + 12, by, a.hecho ? CHAPA2 : CHAPA, CHAPA2, CREMA) + 7;
-			p.texto("gruesa_10", p.recortar("gruesa_10", a.que.accion(), PLACA - 58 - wt), x + 46 + wt, by + 11.5F, TINTA);
-		}
-		return alto;
-	}
-
 	private static void retrato(Pintor p, PeticionPayload que, float x, float y, int lado, int fondo) {
 		if (que.cara() == null) {
 			p.figura(que.figura(), x - lado * 0.08F, y - lado * 0.08F, Math.round(lado * 1.16F));
@@ -564,17 +451,21 @@ final class Tarjetas {
 		p.cara((quien != null ? quien.getSkin() : DefaultPlayerSkin.get(que.cara())).body().texturePath(), quien == null || quien.showHat(), x + (lado - cara) / 2F, y + (lado - cara) / 2F, cara, 6, fondo);
 	}
 
-	private static void boton(Pintor p, KeyMapping cual, String texto, float x, float y, float w, boolean principal, boolean elegido) {
+	private static void boton(Pintor p, KeyMapping cual, String texto, float x, float y, float w, boolean principal, boolean elegido, boolean oro) {
 		if (principal) {
-			p.caja(x, y, w, BOTON, 8, elegido ? 0xFF4C8AD8 : AZUL, elegido ? 0xFF3A72BE : 0xFF244E89, false);
+			if (oro) {
+				p.caja(x, y, w, BOTON, 8, elegido ? 0xFFD29A2E : ORO, elegido ? 0xFFB07A17 : 0xFF93640F, false);
+			} else {
+				p.caja(x, y, w, BOTON, 8, elegido ? 0xFF4C8AD8 : AZUL, elegido ? 0xFF3A72BE : 0xFF244E89, false);
+			}
 		} else {
 			p.caja(x, y, w, BOTON, 8, elegido ? 0xFF33497A : CARTA);
 			p.borde(x, y, w, BOTON, 8, 1, LINEA);
 		}
 		String tecla = p.recortar("gruesa_10", cual.getTranslatedKeyMessage().getString(), w / 2 - 14);
 		int wt = p.mide("gruesa_10", tecla) + 12;
-		p.caja(x + 6, y + 6, wt, BOTON - 12, 4, principal ? 0xFF122B54 : HUNDIDA);
-		p.borde(x + 6, y + 6, wt, BOTON - 12, 4, 1, principal ? 0xFF7FB0E6 : 0xFF4A5F92);
+		p.caja(x + 6, y + 6, wt, BOTON - 12, 4, oro ? ORO_TECLA : principal ? 0xFF122B54 : HUNDIDA);
+		p.borde(x + 6, y + 6, wt, BOTON - 12, 4, 1, oro ? ORO_BORDE : principal ? 0xFF7FB0E6 : 0xFF4A5F92);
 		p.texto("gruesa_10", tecla, x + 12, y + BOTON / 2F + 3.5F, BLANCO);
 		String t = p.recortar("gruesa_10", texto, w - wt - 18);
 		p.texto("gruesa_10", t, x + 6 + wt + (w - wt - 6 - p.mide("gruesa_10", t)) / 2, y + BOTON / 2F + 3.5F, principal ? BLANCO : CLARO);

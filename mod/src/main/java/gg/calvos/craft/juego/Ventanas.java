@@ -460,9 +460,13 @@ public final class Ventanas {
 		for (String a : tiene) {
 			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a + " 0")));
 		}
+		if (!tiene.isEmpty()) {
+			boolean oculto = Amigos.oculto(j);
+			botones.add(boton("filled_map", oculto ? "&fMostrarme en el mapa" : "&fOcultarme en el mapa", oculto ? "&7Tus amigos volverán a ver dónde estás" : "&7Tus amigos dejarán de ver dónde estás, y tú a ellos", 220, orden("/amigos mapa")));
+		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto("&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
+			List.of(texto("&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
 			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}

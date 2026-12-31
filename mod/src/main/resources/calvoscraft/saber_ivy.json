@@ -278,6 +278,11 @@
  "respuesta": "Pulsa Esc, haz clic en el botón de Mods y abre los ajustes de Xaero's Minimap. Con «Cambiar la posición» lo mueves y con «Tamaño» lo haces más grande. La tecla Z lo amplía un momento.",
  "bedrock": "El minimapa es de CalvosCraft Launcher, para Java, y no se puede poner en Bedrock."},
 
+{"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
+ "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa"],
+ "respuesta": "Añadíos los dos con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien está en un combate o en un juego. Si no quieres que te vean, escribe \"/amigos mapa\".",
+ "bedrock": "El minimapa es de CalvosCraft Launcher, para Java. Tus amigos de Java sí ven en él dónde estás si os habéis añadido los dos. Para ocultarte, escribe \"/amigos mapa\"."},
+
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
  "preguntas": ["cómo quito el minimapa", "ocultar el minimapa", "desactivar el mapa de la esquina", "quitar el mapa de la pantalla"],
  "respuesta": "Pulsa Esc, haz clic en el botón de Mods y abre los ajustes de Xaero's Minimap: ahí puedes desactivarlo. El mapa grande seguirá en la tecla M.",
@@ -536,15 +541,15 @@
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
- "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con \"/base\": el primer Centinela es gratis."},
+ "respuesta": "Escribe \"/salvaje\" para salir de la ciudad y aléjate de la muralla. Cuando encuentres un sitio, guárdalo con \"/casa guardar\" y protégelo con un Centinela: el primero es gratis en la armería."},
 
 {"id": "proteger_base", "tema": "proteger tu base",
  "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "qué es el centinela", "cómo consigo un centinela", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
- "respuesta": "Escribe \"/base\" en el sitio de tu base y coloca un Centinela, el escudo que la protege. Cubre 48 × 48 bloques: solo tú y tus amigos podréis construir y abrir cofres. El primero es gratis y los siguientes, hasta tres, cuestan 1000 monedas."},
+ "respuesta": "Pide un Centinela en la armería y llévalo al sitio de tu base. Con él en la mano, haz clic derecho en el suelo. No se pierde ni al morir. Protege 48 × 48 bloques para ti y tus amigos. El primero es gratis; los otros dos, 1000 monedas."},
 
 {"id": "torretas", "tema": "las torretas",
  "preguntas": ["cómo pongo una torreta", "para qué sirven las torretas", "la torreta no dispara", "cargar flechas en la torreta", "cuánto cuesta una torreta", "defender mi base con torretas", "la torreta dispara a mis amigos", "cuántas torretas puedo poner", "cambiar a quién dispara la torreta", "que la torreta no dispare a jugadores", "apagar la torreta", "mover una torreta"],
- "respuesta": "Defienden tu base y nunca disparan a tus amigos. Colócalas con \"/base\" por 400 monedas, hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las guardas."},
+ "respuesta": "Defienden tu base y nunca disparan a tus amigos. Cuestan 400 monedas en la armería; colócalas desde la mano, hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las recoges."},
 
 {"id": "piratear", "tema": "piratear la base de otro jugador",
  "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "me han pirateado la base", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
@@ -616,7 +621,7 @@
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
- "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Sigue la brújula que recibes al reaparecer; con \"/tumba\" ves qué hay dentro y dónde está. Al llegar, ábrela, o agáchate y haz clic en ella para recogerlo todo."},
+ "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Sigue la brújula o escribe \"/tumba\" para ver dónde está y viajar hasta ella por 100 monedas. Al llegar, agáchate y haz clic en ella para recogerlo todo."},
 
 {"id": "pvp", "tema": "los combates entre jugadores",
  "preguntas": ["hay pvp", "me pueden atacar", "dónde se puede pelear", "me pueden matar en la ciudad", "cómo ataco a un jugador", "se puede matar a otros jugadores", "quitar el pvp"],

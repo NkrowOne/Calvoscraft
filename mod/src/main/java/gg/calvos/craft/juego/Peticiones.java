@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, un formulario que espera a que el jugador se detenga.
  * Las de los juegos y del concurso son para todos y no deben molestar: salen pequeñas y se amplían con la tecla; en Bedrock, solo la línea del chat.
  * Sin el modpack, {@link #mostrar} devuelve false y quien llama manda sus botones al chat.
- * Lo que solo informa, como un lugar descubierto, va con {@link #avisar}: una placa dorada y pequeña junto a los logros, que se apila con las demás y se retira sola.
+ * Lo que solo informa, como un lugar descubierto, va con {@link #avisar}: una tarjeta como las demás, con la cabecera dorada, que se apila con ellas y se retira sola.
  */
 public final class Peticiones {
 	/** Lo que se tiene en cuenta como quieto antes de abrir un formulario en Bedrock, en tics. */
@@ -49,13 +49,13 @@ public final class Peticiones {
 	private static final Map<UUID, Map<String, Peticion>> VISTAS = new HashMap<>();
 	private static final Map<UUID, Vec3> SITIOS = new HashMap<>();
 
-	/** Lo que hace la tecla de una placa, y hasta cuándo. */
+	/** Lo que hace la tecla de un aviso, y hasta cuándo. */
 	private record Ofrece(String orden, int hasta) {
 	}
 
 	private static final Map<UUID, Map<String, Ofrece>> OFRECEN = new HashMap<>();
-	/** Una placa puede esperar su turno detrás de otras: su tecla vale este tiempo de más, en tics. */
-	private static final int COLA = 60 * 20;
+	/** Lo que se tarda en llegar la respuesta, en tics: la tecla vale hasta que la tarjeta se retira. */
+	private static final int COLA = 2 * 20;
 
 	private Peticiones() {
 	}
@@ -105,9 +105,9 @@ public final class Peticiones {
 	}
 
 	/**
-	 * Una placa que informa de algo y se retira sola. Puede ofrecer una sola cosa, que se hace con una tecla.
+	 * Una tarjeta que informa de algo y se retira sola. Puede ofrecer una sola cosa, que se hace con una tecla.
 	 *
-	 * @param orden la que se ejecuta como el jugador si pulsa la tecla; vacía, si la placa no ofrece nada
+	 * @param orden la que se ejecuta como el jugador si pulsa la tecla; vacía, si no ofrece nada
 	 * @return si la ha visto; si no (juega sin el modpack o en Bedrock), quien llama lo dice de otra manera
 	 */
 	static boolean avisar(ServerPlayer j, AvisoPayload que, String orden) {

@@ -26,7 +26,7 @@ public final class ListaJugadores {
 	private static final int UNA_COLUMNA = 12;
 	/** Con menos ancho no cabría un nombre largo. */
 	private static final int ESTRECHA = 160;
-	private static final int LUGAR_ICONO = 16, LAUNCHER_ICONO = 15;
+	private static final int LUGAR_ICONO = 16, LAUNCHER_ICONO = 15, ESCUDO = 14;
 	/** En dos líneas, para que quepa en cualquier fila. */
 	private static final String[] LAUNCHER = {"Launcher", "CalvosCraft"};
 	/** Lo que tarda en aparecer, en milisegundos. */
@@ -191,7 +191,7 @@ public final class ListaJugadores {
 	/** Hasta el final del título. */
 	private static int anchoNombre(Pintor p, PlayerInfo j) {
 		ListaPayload.Jugador f = ficha(j);
-		return 6 + FILA - 10 + 8 + (f.admin() ? 13 : 0) + p.mide("gruesa_13", j.getProfile().name()) + 9 + (f.titulo().isEmpty() ? 0 : anchoTitulo(p, f) + 6);
+		return 6 + FILA - 10 + 8 + (f.admin() ? ESCUDO : 0) + p.mide("gruesa_13", j.getProfile().name()) + 9 + (f.titulo().isEmpty() ? 0 : anchoTitulo(p, f) + 6);
 	}
 
 	private static boolean conLauncher() {
@@ -291,8 +291,8 @@ public final class ListaJugadores {
 			}
 		}
 		if (f.admin()) {
-			p.imagen("corona", tx, centro - 5, 10, 10, ORO);
-			tx += 13;
+			p.imagen("escudo", tx, centro - 6, 12, 12, 0xFFFFFFFF);
+			tx += ESCUDO;
 		}
 		String nombre = p.recortar("gruesa_13", j.getProfile().name(), fin - tx);
 		tx += p.texto("gruesa_13", nombre, tx, centro + 4.5F, sitio == AUSENTE ? SUAVE : BLANCO) + 9;

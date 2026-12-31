@@ -40,7 +40,7 @@ public final class Descubre {
 	/** Lo que paga cada lugar. Al encontrar el último se añade una tirada gratis. */
 	static final int PAGA = 25;
 	private static final int CADA = 10;
-	/** Las placas de los lugares, y los tics que está cada una a la vista. */
+	/** Los avisos de los lugares, y los tics que está cada uno a la vista. */
 	private static final String SERIE = AvisoPayload.ANTES + "lugar:";
 	private static final int A_LA_VISTA = 8 * 20;
 	private static final double DESNIVEL = 14;
@@ -180,10 +180,10 @@ public final class Descubre {
 			c.fichas += quedan == 0 ? 1 : 0;
 		});
 		Misiones.sonar(j, quedan == 0 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, quedan == 0 ? 0.7F : 0.35F, quedan == 0 ? 1 : 1.35F);
-		// Con el modpack, una placa dorada junto a los logros, sin título en mitad de la pantalla ni líneas en el chat. Sin él, un logro de Minecraft y una línea en el chat.
+		// Con el modpack, una tarjeta como las de petición, sin título en mitad de la pantalla ni líneas en el chat. Sin él, un logro de Minecraft y una línea en el chat.
 		boolean otro = quedan > 0 && Seguimiento.lugar(j) == null;
 		String cuantos = "Lugar descubierto · " + (todos - quedan) + " de " + todos;
-		if (Peticiones.avisar(j, new AvisoPayload(SERIE + l.clave, "descubre", cuantos, l.rotulo, "+" + PAGA + " monedas", l.dice, otro ? "Buscar otro lugar" : "", A_LA_VISTA), otro ? "/descubrir siguiente" : "")) {
+		if (Peticiones.avisar(j, new AvisoPayload(SERIE + l.clave, "descubre", cuantos, l.rotulo, "+" + PAGA + " monedas", l.dice, otro ? "Buscar otro" : "", A_LA_VISTA), otro ? "/descubrir siguiente" : "")) {
 			if (quedan == 0) {
 				Peticiones.avisar(j, new AvisoPayload(SERIE + "todos", "calvomatica", TITULO, "Ciudad completa", "Tirada gratis", "Ya conoces todos los lugares. Úsala en la Calvomática.", "", A_LA_VISTA + 60), "");
 			}
@@ -203,21 +203,22 @@ public final class Descubre {
 		}
 	}
 
-	/** Al entrar: si hay lugares que aún no sabía que existían. */
-	static void avisar(ServerPlayer j) {
+	/** Al entrar: si hay lugares que aún no sabía que existían. @return si lo ha dicho */
+	static boolean avisar(ServerPlayer j) {
 		if (Seguimiento.estrena(j)) {
-			return;
+			return false;
 		}
 		Set<String> sabe = Parcelas.cuenta(j.getUUID()).lugaresAvisados;
 		List<Lugar> nuevos = faltan(j).stream().filter(l -> !sabe.contains(l.clave)).toList();
 		if (nuevos.isEmpty()) {
-			return;
+			return false;
 		}
 		boolean primera = sabe.isEmpty();
 		Parcelas.cambiar(j.getUUID(), c -> nuevos.forEach(l -> c.lugaresAvisados.add(l.clave)));
 		j.sendSystemMessage((nuevos.size() == 1 && !primera
 			? Texto.destacado("lugar", "&f&lLugar nuevo en la ciudad: &e" + nuevos.getFirst().nombre + "&f. ").append(Texto.boton("&a[Llévame]", "/descubrir " + nuevos.getFirst().clave, "&7Sigue la flecha"))
 			: Texto.destacado("lugar", "&f&lDescubre la ciudad: &fhay &e" + nuevos.size() + " lugares" + (primera ? "" : " nuevos") + " &fpor encontrar, con premio. ").append(Texto.boton("&a[Empezar]", "/descubrir", "&7Elige por dónde empezar"))));
+		return true;
 	}
 
 	// --- La ventana -------------------------------------------------------------------------------------------

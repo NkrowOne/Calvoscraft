@@ -11,8 +11,8 @@ MARMOL = dict(c=(238, 234, 226), brillo=0.12, veta=True)
 NEGRO = dict(c=(26, 28, 40), brillo=0.45, fino=22)
 HONDO = dict(c=(14, 14, 22), brillo=0.0)
 BOMBILLA = dict(c=(255, 228, 156), luz=True)
-CRISTAL = dict(c=(190, 226, 246), alfa=46, luz=True)
-REFLEJO = dict(c=(255, 255, 255), alfa=170, luz=True)
+CRISTAL = dict(c=(190, 226, 246), alfa=52, luz=True)
+REFLEJO = dict(c=(255, 255, 255), alfa=120, luz=True)
 BLANCO = dict(c=(246, 244, 238), brillo=0.5, fino=20)
 #: Los colores de las cápsulas: los de la ciudad.
 TAPAS = dict(

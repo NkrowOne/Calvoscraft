@@ -124,6 +124,10 @@ public final class Ordenes {
 		return VISIBLES.keySet().stream().anyMatch(v -> llana(v).equals(llana(nombre)));
 	}
 
+	static boolean admin(ServerPlayer j) {
+		return j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+	}
+
 	static boolean admin(CommandSourceStack quien) {
 		return quien.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}

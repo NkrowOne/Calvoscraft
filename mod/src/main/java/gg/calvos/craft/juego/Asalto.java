@@ -54,7 +54,7 @@ final class Asalto {
 		}
 	}
 
-	private static LocalDateTime toca() {
+	static LocalDateTime toca() {
 		if (toca == null) {
 			toca = PRUEBA < 0 ? siguiente(ahora()) : ahora().plusMinutes(PRUEBA);
 		}

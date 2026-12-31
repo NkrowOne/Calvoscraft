@@ -364,7 +364,11 @@ final class Contorno {
 		return ((x & 15) << 4 | z & 15) * ALTO + y - BAJO;
 	}
 
+	/** Por debajo de lo que se lee todo cuenta como roca, y por encima, como aire. */
 	private byte en(int x, int y, int z) {
+		if (y < BAJO || y >= BAJO + ALTO) {
+			return y < BAJO ? ROCA : AIRE;
+		}
 		byte[] b = this.dentro(x, z) ? this.hay[this.zona(x, z)] : null;
 		return b == null ? CIUDAD : b[sitio(x, y, z)];
 	}
@@ -408,6 +412,9 @@ final class Contorno {
 	}
 
 	void poner(int x, int y, int z, byte b) {
+		if (y < BAJO || y >= BAJO + ALTO) {
+			return;
+		}
 		int i = this.zona(x, z);
 		if (this.habra[i] == null) {
 			this.habra[i] = new byte[256 * ALTO];
@@ -461,7 +468,9 @@ final class Contorno {
 					b[k * ALTO + yy - BAJO] = v;
 					int x = c.getMinBlockX() + (k >> 4), z = c.getMinBlockZ() + (k & 15);
 					this.nevado[this.columna(x, z)] |= estado.is(BlockTags.SNOW);
-					if (v == AJENA && !Plano.enCiudad(x, z) && !this.camino[this.columna(x, z)]) {
+					if (v == AJENA && !Plano.enCiudad(x, z) && Tumbas.es(estado)) {
+						this.respetar(x, z, AJENO); // Guarda las cosas de un jugador: se respeta siempre, también junto a una mina o ante una puerta.
+					} else if (v == AJENA && !Plano.enCiudad(x, z) && !this.camino[this.columna(x, z)]) {
 						ruinas = ruinas == null ? Ampliacion.ruinas(nivel, chunk) : ruinas;
 						BlockPos p = new BlockPos(x, yy, z);
 						if (ruinas.stream().anyMatch(e -> e.isInside(p)) || chunk.getBlockEntity(p) instanceof RandomizableContainer cofre && cofre.getLootTable() != null) {
@@ -576,7 +585,7 @@ final class Contorno {
 				return;
 			}
 			boolean alero = x < casa.minX() || x > casa.maxX() || z < casa.minZ() || z > casa.maxZ();
-			for (int y = casa.maxY() + 1; y > suelo; y--) {
+			for (int y = Math.min(casa.maxY() + 1, BAJO + ALTO - 1); y > suelo && y >= BAJO; y--) {
 				byte b = this.queda(x, y, z);
 				if (b != AIRE && !agua(b) && (!alero || b == AJENA)) {
 					this.poner(x, y, z, NADA);

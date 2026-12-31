@@ -8,12 +8,15 @@ import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.player.PlayerModelPart;
 
 /**
  * La caja donde se escribe en el chat del modpack, a juego con la lista de jugadores. Los mensajes, en {@link ChatPropio}.
@@ -28,6 +31,8 @@ public final class CajaDelChat {
 	private static final int MARGEN = 4;
 	/** COLUMNA: donde empieza el texto de los mensajes, que aquí se sigue. */
 	private static final int ALTO = 13, DENTRO = 8, COLUMNA = 20;
+	/** Dónde va la cara de quien escribe: debajo de las de los mensajes. */
+	private static final int CARA = 8;
 	/** Desde cuántos caracteres libres se avisa de los que quedan. */
 	private static final int AVISA = 50, MAXIMO = 256;
 	private static Font letra;
@@ -77,6 +82,14 @@ public final class CajaDelChat {
 		Font f = letra(Minecraft.getInstance().fontFilterFishy);
 		int ancho = ancho(), y = caja.getY(), quedan = MAXIMO - caja.getValue().length();
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, ESCRIBIR, MARGEN, y - 3, ancho, ALTO, 0xFFFFFFFF);
+		LocalPlayer yo = Minecraft.getInstance().player;
+		if (yo != null) {
+			// Medio píxel hacia arriba: así queda en el centro de la caja.
+			g.pose().pushMatrix();
+			g.pose().translate(CARA, y - 0.5F);
+			PlayerFaceExtractor.extractRenderState(g, yo.getSkin().body().texturePath(), 0, 0, 8, yo.isModelPartShown(PlayerModelPart.HAT), false, 0xFFFFFFFF);
+			g.pose().popMatrix();
+		}
 		if (quedan == MAXIMO) {
 			g.text(f, "Escribe un mensaje o / para ver los comandos", COLUMNA + 8, y, 0xFF7F8FB5, false);
 		} else if (quedan <= AVISA) {

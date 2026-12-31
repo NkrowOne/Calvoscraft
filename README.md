@@ -12,7 +12,7 @@ Servidor de Minecraft Java 26.3 (Fabric) para hasta 30 jugadores: ciudad propia,
 
 1. Crea un servicio desde este repositorio. Usa el `Dockerfile` de la raíz, sin más ajustes de construcción.
 2. **Volumen** montado en `/data` (Ajustes → Volúmenes persistentes). Ahí están el mundo y las cuentas: sin él se pierde todo en cada despliegue.
-3. **Memoria**: 8192 MB y 4 núcleos, para 30 jugadores. **Gracia de parada (s)**: 120. Vacía son 30, y si el guardado no termina a tiempo se pierde lo último que se haya construido.
+3. **Memoria**: 8192 MB y 4 núcleos, para 30 jugadores. **Gracia de parada (s)**: 240. Vacía son 30, y si el guardado no termina a tiempo se pierde lo último que se haya construido. **Comando al parar**: `aviso-parada`, para que los jugadores conectados reciban tres minutos de aviso antes de cada actualización.
 4. **Puerto**: 25565 TCP, publicado también como 25565.
 5. **Puertos adicionales** (en «Dirección interna»), y ábrelos en el cortafuegos de la máquina:
 
@@ -59,7 +59,7 @@ docker exec calvoscraft orden "op TuNick"
 
 El servidor se reinicia solo cada día a las 06:00. Para reiniciarlo cuando quieras, usa `/reiniciar` (avisa durante un minuto), `/reiniciar 30` (los segundos que elijas) o `/reiniciar cancelar`. `/stop` lo reinicia sin avisar; para pararlo de verdad, páralo desde Skyway o con `docker compose stop`.
 
-Si hay alguien conectado, antes de cada reinicio recibe un mensaje en el chat, un sonido y una cuenta atrás: 5 minutos en el diario y 30 segundos al publicar una versión nueva o al parar el servicio (`AVISO_REINICIO`, de 0 a 60). Sin nadie conectado, no se espera.
+Si hay alguien conectado, antes de cada reinicio recibe un mensaje en el chat, un sonido y una cuenta atrás: 5 minutos en el diario y 3 minutos al publicar una versión nueva o al parar el servicio. Sin nadie conectado, no se espera. Los 3 minutos los da `aviso-parada`, el comando al parar de Skyway (`AVISO_ACTUALIZACION`, de 0 a 540 segundos): se ejecuta antes de la parada y, cuando esta llega, el mundo ya está guardado. Sin ese comando, o fuera de Skyway, el aviso es de 30 segundos (`AVISO_REINICIO`, de 0 a 60) y sale del margen de parada.
 
 ### Generar el mapa por adelantado (opcional)
 

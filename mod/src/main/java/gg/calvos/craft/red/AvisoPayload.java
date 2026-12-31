@@ -7,13 +7,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * Un aviso que solo informa y se retira solo (juego/Peticiones.avisar): una placa dorada, más pequeña que una tarjeta de petición.
+ * Un aviso que solo informa y se retira solo (juego/Peticiones.avisar): una tarjeta con la cabecera dorada, igual que las de petición.
  *
  * @param id «aviso:» y de qué es; los que comparten el principio, hasta los últimos dos puntos, son de la misma serie
  * @param figura la miniatura de textures/gui/titulo
- * @param apartado de qué va, en letra pequeña: «Lugar descubierto · 3 de 13»
- * @param premio lo que se gana, a la derecha del título, o vacío
- * @param detalle una frase, en dos líneas como mucho
+ * @param apartado de qué va, en la cabecera: «Lugar descubierto · 3 de 13»
+ * @param premio lo que se gana, a la derecha de la cabecera, o vacío
+ * @param detalle una frase
  * @param accion lo que hace su tecla, o vacío si no hay nada que hacer
  * @param quedan los tics que está a la vista; con 0, se retira
  */

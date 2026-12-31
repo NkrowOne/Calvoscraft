@@ -117,9 +117,16 @@ public final class Parcelas {
 		public Set<String> lugaresAvisados = new TreeSet<>();
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
+		/** La última actualización de la que conoce las novedades (ver Novedades). */
+		public String novedades;
+		/** El último día que leyó un evento o un consejo al entrar, y cuántos lleva (ver Consejos). */
+		public long diaConsejo;
+		public int consejos;
 		/** Si tiene el baúl entero, y cuántas veces lo ha ampliado (ver Baul). */
 		public boolean baul;
 		public int baulPasos;
+		/** Ha pedido no salir en el mapa de sus amigos. */
+		public boolean ocultoEnMapa;
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;
@@ -396,6 +403,12 @@ public final class Parcelas {
 		estaba |= datos.cuentas.containsKey(dueno) && datos.cuentas.get(dueno).amigos.remove(amigo);
 		guardar();
 		return estaba;
+	}
+
+	static Set<UUID> idsDeAmigos(UUID dueno) {
+		Set<UUID> ids = new HashSet<>(cuenta(dueno).amigos);
+		de(dueno).forEach(p -> ids.addAll(titulo(p.id()).amigos));
+		return ids;
 	}
 
 	public static List<String> amigos(UUID dueno) {

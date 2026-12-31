@@ -100,7 +100,7 @@ public final class Concurso {
 		return LocalDateTime.now(Economia.ZONA);
 	}
 
-	private static LocalDateTime abre() {
+	static LocalDateTime abre() {
 		return PRUEBA < 0 ? LocalDate.ofEpochDay(estado().semana).plusDays(6).atTime(HORA) : ARRANQUE.plusMinutes(PRUEBA);
 	}
 
@@ -115,6 +115,11 @@ public final class Concurso {
 
 	static String hasta() {
 		return Asalto.RELOJ.format(cierra());
+	}
+
+	/** Si hay obras suficientes para que esta semana se vote. */
+	static boolean seVotara() {
+		return fase() == Fase.CONSTRUIR && obras().size() >= MINIMO;
 	}
 
 	static Fase fase() {
@@ -364,7 +369,7 @@ public final class Concurso {
 					"&f&lConcurso de construcción&f: todavía no has votado y termina a las &e" + hasta() + "&f. ", "Para votar"
 				);
 			}
-		} else if (fase() == Fase.CONSTRUIR && !Parcelas.de(id).isEmpty()) {
+		} else if (fase() == Fase.CONSTRUIR && !Bienvenida.reciente(j) && !Parcelas.de(id).isEmpty()) {
 			boolean pronto = !ahora().isBefore(abre().minusHours(RECUERDO));
 			if (Parcelas.cuenta(id).concurso != estado().semana) {
 				Parcelas.cambiar(id, c -> c.concurso = estado().semana);

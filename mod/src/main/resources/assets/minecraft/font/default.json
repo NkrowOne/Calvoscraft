@@ -255,6 +255,24 @@
     },
     {
       "type": "bitmap",
+      "file": "minecraft:item/firework_rocket.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue095"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/writable_book.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue096"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "calvoscraft:font/chat/banda.png",
       "ascent": 8,
       "height": 9,
@@ -287,6 +305,15 @@
       "height": 9,
       "chars": [
         "\ue083"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/escudo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue084"
       ]
     },
     {

@@ -7,6 +7,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.mixin.TitleScreenAccessor;
+import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
@@ -68,6 +69,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(TumbasPayload.TYPE, (tumbas, contexto) -> TumbasPropias.recibir(tumbas.tumbas()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(ListaPayload.TYPE, (lista, contexto) -> ListaJugadores.recibir(lista));
+		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(AmigosPayload.TYPE, (quienes, contexto) -> AmigosEnElMapa.recibir(quienes));
+		ClientTickEvents.END_CLIENT_TICK.register(AmigosEnElMapa::tic);
 		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
 			PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 			ClientPlayNetworking.registerGlobalReceiver(LuzPropia.TYPE, (nada, contexto) -> {});
@@ -106,6 +110,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			recientes.guardar();
 			ListaJugadores.recibir(null);
 			TumbasPropias.recibir(List.of());
+			AmigosEnElMapa.recibir(null);
 			Tarjetas.vaciar();
 		});
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {

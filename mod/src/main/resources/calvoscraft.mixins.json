@@ -29,6 +29,7 @@
     "XaeroDimensionMixin",
     "XaeroMapaMixin",
     "XaeroPerfilMixin",
+    "XaeroViajeMixin",
     "XaeroTeclaMixin",
     "ClientLanguageMixin",
     "GuiGraphicsExtractorAccessor",
@@ -39,10 +40,14 @@
     "FontAccessor",
     "SugerenciasMixin",
     "ErroresDelChatMixin",
-    "ToastManagerAccessor"
+    "ToastManagerAccessor",
+    "BufferBuilderAccessor",
+    "EntityRenderDispatcherMixin",
+    "ItemFeatureRendererMixin"
   ],
   "server": [
     "DedicatedServerMixin",
+    "AbstractContainerMenuMixin",
     "ArbolEnteroMixin",
     "AbstractProviderMixin",
     "AudioPlayerAvisoMixin",

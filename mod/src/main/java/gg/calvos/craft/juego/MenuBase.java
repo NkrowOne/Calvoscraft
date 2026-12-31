@@ -74,15 +74,16 @@ final class MenuBase {
 				.then(literal("guardar").then(numero().then(torreta().executes(c -> Comandos.con(c, (j, x) -> {
 					Bases.Base b = cual(j, x);
 					Bases.Torreta t = cual(b, x);
-					if (t != null && !Pirateo.ocupada(j, b)) {
+					if (t != null && !Pirateo.ocupada(j, b) && ObjetoBase.hayHueco(j, PiezaBase.Cual.TORRETA)) {
 						Bases.retirar(j.level().getServer().overworld(), b, t);
-						j.sendSystemMessage(Texto.aviso("&aTorreta guardada. &fPuedes volver a colocarla gratis desde &e/base"));
+						ObjetoBase.repasar(j);
+						j.sendSystemMessage(Texto.aviso("&aTorreta recogida. &fVuelve a estar en tu inventario"));
 					}
 				})))))
 				.then(literal("mover").then(numero().then(torreta().executes(c -> Comandos.con(c, (j, x) -> {
 					Bases.Base b = cual(j, x);
 					Bases.Torreta t = cual(b, x);
-					if (t != null && !Pirateo.ocupada(j, b)) {
+					if (t != null && !Pirateo.ocupada(j, b) && ObjetoBase.hayHueco(j, PiezaBase.Cual.TORRETA)) {
 						Bases.retirar(j.level().getServer().overworld(), b, t);
 						PiezaBase.elegir(j, PiezaBase.Cual.TORRETA);
 					}
@@ -96,9 +97,10 @@ final class MenuBase {
 					}))
 					.then(literal("confirmar").executes(c -> Comandos.con(c, (j, x) -> {
 						Bases.Base b = cual(j, x);
-						if (b != null && !Pirateo.ocupada(j, b)) {
+						if (b != null && !Pirateo.ocupada(j, b) && (b.torretas.isEmpty() ? ObjetoBase.hayHueco(j, PiezaBase.Cual.ATRIL) : ObjetoBase.hayHueco(j, PiezaBase.Cual.values()))) {
 							Bases.retirar(j.level().getServer().overworld(), b);
-							j.sendSystemMessage(Texto.aviso("&aCentinela retirado. &fEste sitio ya no está protegido. Puedes volver a colocarlo gratis desde &e/base"));
+							ObjetoBase.repasar(j);
+							j.sendSystemMessage(Texto.aviso("&aCentinela retirado. &fEste sitio ya no está protegido. " + (b.torretas.isEmpty() ? "El Centinela vuelve a estar en tu inventario" : "El Centinela y las torretas vuelven a estar en tu inventario")));
 						}
 					})))))
 				.then(literal("piratear").executes(c -> Comandos.con(c, (j, x) -> Pirateo.empezar(j))))
@@ -147,15 +149,17 @@ final class MenuBase {
 		}
 	}
 
-	private static String coste(int guardados, int precio) {
-		return guardados > 0 ? "&7Gratis: " + (guardados == 1 ? "tienes 1 sin colocar" : "tienes " + guardados + " sin colocar") : precio == 0 ? "&aEl primero es gratis" : "&e" + Texto.numero(precio) + " monedas";
+	private static String coste(int precio) {
+		return precio == 0 ? "&aEl primero es gratis" : "&e" + Texto.numero(precio) + " monedas";
 	}
 
 	static void todas(ServerPlayer j) {
 		Bases.Dueno d = Bases.de(j.getUUID());
 		List<ActionButton> botones = new ArrayList<>();
 		if (d.bases.size() < Bases.SITIOS) {
-			botones.add(principal(boton("shield", "&a&lProteger este sitio", coste(d.atrilesGuardados(), Bases.precio(j.getUUID(), PiezaBase.Cual.ATRIL)), ANCHO, orden("/base proteger"))));
+			botones.add(principal(d.atrilesGuardados() > 0
+				? boton("calvoscraft:base/icono_atril", "&a&lProteger este sitio", "&7Elige dónde colocar tu Centinela", ANCHO, orden("/base proteger"))
+				: boton("calvoscraft:base/icono_atril", "&a&lConseguir un Centinela", coste(Bases.precio(j.getUUID(), PiezaBase.Cual.ATRIL)) + " &7en la armería", ANCHO, orden("/armeria"))));
 		}
 		for (Bases.Base b : d.bases) {
 			botones.add(boton("filled_map", "&fBase " + numero(b) + " &7· &e" + b.x + ", " + b.z, "&7Torretas, flechas y protección", ANCHO, orden("/base ver " + numero(b))));
@@ -176,7 +180,9 @@ final class MenuBase {
 		boolean aqui = Bases.en(j) == b;
 		List<ActionButton> botones = new ArrayList<>();
 		if (aqui && b.torretas.size() < Bases.TORRETAS) {
-			botones.add(principal(boton("calvoscraft:base/icono_torreta", "&a&lColocar una torreta", coste(d.torretasGuardadas(), Bases.PRECIO_TORRETA), ANCHO, orden("/base torreta"))));
+			botones.add(principal(d.torretasGuardadas() > 0
+				? boton("calvoscraft:base/icono_torreta", "&a&lColocar una torreta", "&7Elige su sitio dentro de tu base", ANCHO, orden("/base torreta"))
+				: boton("calvoscraft:base/icono_torreta", "&a&lConseguir una torreta", coste(Bases.PRECIO_TORRETA) + " &7en la armería", ANCHO, orden("/armeria"))));
 		}
 		if (!b.torretas.isEmpty()) {
 			botones.add(boton("calvoscraft:base/icono_torreta", "&fMis torretas", "&7Elige a quién disparan, cárgalas o cámbialas de sitio", ANCHO, orden("/base torretas " + n)));
@@ -220,7 +226,7 @@ final class MenuBase {
 			List.of(
 				principal(boton("target", "&f" + t.modo.dice(), "&7Haz clic para cambiar a quién dispara", ANCHO, orden("/base modo " + cual))),
 				boton("compass", "&fMover", "&7Elige otro sitio dentro de tu base", ANCHO, orden("/base mover " + cual)),
-				boton("chest", "&fGuardar", "&7Podrás volver a colocarla gratis", ANCHO, orden("/base guardar " + cual))
+				boton("chest", "&fRecoger", "&7Vuelve a tu inventario", ANCHO, orden("/base guardar " + cual))
 			),
 			boton("Volver", null, 100, orden("/base torretas " + numero(b))), 1
 		);
@@ -230,7 +236,7 @@ final class MenuBase {
 		int n = numero(b);
 		abrir(
 			j, "&l¿Retirar el Centinela?", true, DialogAction.CLOSE,
-			List.of(texto("&fCualquier jugador podrá construir, romper y abrir los cofres de la base " + n + ".\n&7El Centinela y las torretas quedan guardados y podrás colocarlos gratis en otro sitio.")),
+			List.of(texto("&fCualquier jugador podrá construir, romper y abrir los cofres de la base " + n + ".\n&7El Centinela y las torretas vuelven a tu inventario y podrás colocarlos en otro sitio.")),
 			List.of(), List.of(boton("barrier", "&cRetirar el Centinela", null, ANCHO, orden("/base retirar " + n + " confirmar"))), boton("Volver", null, 100, orden("/base ver " + n)), 1
 		);
 	}
@@ -286,7 +292,7 @@ final class MenuBase {
 		}
 		String de = Parcelas.nombre(b.dueno), donde = b.x + ", " + b.z;
 		Bases.retirar(j.level(), b);
-		Parcelas.cambiar(b.dueno, c -> c.avisos.add("&fUn administrador ha retirado la protección de tu base de &e" + donde + "&f. El Centinela y las torretas están guardados en &e/base"));
+		Parcelas.cambiar(b.dueno, c -> c.avisos.add("&fUn administrador ha retirado la protección de tu base de &e" + donde + "&f. El Centinela y las torretas han vuelto a tu inventario"));
 		j.sendSystemMessage(Texto.aviso("&aProtección retirada. &fEra de &6" + de));
 	}
 }
