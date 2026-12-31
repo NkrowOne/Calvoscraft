@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
+import net.minecraft.world.level.ChunkPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -21,4 +22,7 @@ public interface ChunkMapAccessor {
 
 	@Invoker("saveChunkIfNeeded")
 	boolean calvoscraft$guardar(ChunkHolder zona, long ahora);
+
+	@Invoker("isExistingChunkFull")
+	boolean calvoscraft$guardadoEntero(ChunkPos zona);
 }

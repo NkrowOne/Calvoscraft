@@ -75,7 +75,8 @@
   ],
   "server": [
     "AguaRecienCreadaMixin",
-    "ComparadorMixin",
+    "SinCrearMixin",
+    "SinCrearBloquesMixin",
     "DedicatedServerMixin",
     "AbstractContainerMenuMixin",
     "ArbolEnteroMixin",
