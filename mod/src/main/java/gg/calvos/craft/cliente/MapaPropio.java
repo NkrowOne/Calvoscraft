@@ -559,7 +559,7 @@ public final class MapaPropio {
 
 	private void avisar(String texto) {
 		this.aviso = texto;
-		this.avisoHasta = Util.getMillis() + 6000;
+		this.avisoHasta = Util.getMillis() + Math.max(6000, 70 * texto.length()); // Lo largo, con tiempo para leerlo.
 	}
 
 	private void menuPunto(Waypoint w, float x, float y) {
