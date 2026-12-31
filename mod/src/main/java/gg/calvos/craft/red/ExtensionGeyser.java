@@ -40,7 +40,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "mano", "plato", "fichas", "cerdo", "pizarra", "megaloot", "veta", "caida", "cifras", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -137,6 +137,12 @@ public final class ExtensionGeyser implements Extension {
 		}
 		this.entera(e, "pizarra", "fase", 2);
 		this.giro(e, "pizarra");
+		for (int i = 0; i < 6; i++) {
+			this.entera(e, "marcador", "p" + i, 14);
+			this.entera(e, "marcador", "v" + i, 5);
+		}
+		this.entera(e, "marcador", "fase", 2);
+		this.giro(e, "marcador");
 		// Las máquinas del Casino (ver MaquinaMegaloot, MaquinaVeta, MaquinaCaida y Cifras).
 		for (String rodillo : new String[] {"a", "b", "c", "d", "e"}) {
 			this.entera(e, "megaloot", rodillo, 7);
