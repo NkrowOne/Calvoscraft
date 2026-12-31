@@ -159,6 +159,7 @@ public final class Comandos {
 		);
 		d.register(literal("tumba").executes(c -> con(c, (j, x) -> MuertesSeguidas.ver(j))));
 		MenuBase.registrar(d);
+		Deshacer.registrar(d);
 		d.register(
 			literal("novedades").executes(c -> con(c, (j, x) -> Novedades.abrir(j, 1)))
 				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))
@@ -238,6 +239,16 @@ public final class Comandos {
 				.then(literal("tirar").executes(c -> con(c, (j, x) -> Calvomatica.tirar(j))))
 				.then(literal("aura").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, Comandos::aura))))
 		);
+		d.register(
+			literal("casino")
+				.executes(c -> enCiudad(c, Suerte::ir))
+				.then(literal("girar").executes(c -> desdeCasa(c, (j, x) -> Suerte.girar(j))))
+				.then(literal("jugar").executes(c -> desdeCasa(c, (j, x) -> Suerte.jugar(j))))
+				.then(literal("megaloot").executes(c -> desdeCasa(c, (j, x) -> Megaloot.jugar(j))))
+				.then(literal("veta").executes(c -> desdeCasa(c, (j, x) -> Veta.jugar(j))))
+				.then(literal("caida").executes(c -> desdeCasa(c, (j, x) -> Caida.jugar(j))))
+		);
+		// El nombre de antes.
 		d.register(
 			literal("suerte")
 				.executes(c -> enCiudad(c, Suerte::ir))

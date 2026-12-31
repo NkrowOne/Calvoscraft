@@ -115,7 +115,7 @@ const hasta = async (que) => {
 before(async () => {
   descargas = fs.mkdtempSync(path.join(os.tmpdir(), 'calvos-'));
   const pon = (n, t) => fs.writeFileSync(path.join(descargas, n), t);
-  pon('datos.json', JSON.stringify({ minecraft: '26.3', fabric_loader: '0.20.1', version: '9', paquete: 'P-9.mrpack', sha512: 'def', mods: 1, megas: 7, instalador: 'I.exe', zip: 'C.zip', zip_megas: 9, instalador_megas: 8, instalador_sha256: 'abc' }));
+  pon('datos.json', JSON.stringify({ minecraft: '26.3', fabric_loader: '0.20.1', version: '9', paquete: 'P-9.mrpack', sha512: 'def', codigo: 'aa-bb', mods: 1, megas: 7, instalador: 'I.exe', zip: 'C.zip', zip_megas: 9, instalador_megas: 8, instalador_sha256: 'abc' }));
   pon('P-9.mrpack', 'zip');
   pon('I.exe', 'MZ');
   pon('C.zip', 'PK');
@@ -227,7 +227,7 @@ test('descargas: el programa y el paquete se guardan, y el instalador puede leer
 test('launcher: el manifiesto dice qué instalar, de dónde y cómo comprobarlo', async () => {
   const r = await fetch(url + '/api/launcher/manifest.json', { headers: { 'X-Forwarded-Host': 'otra.es' } });
   assert.deepEqual(await r.json(), {
-    version: '9', minecraft: '26.3', fabric_loader: '0.20.1', mrpack_url: 'https://web.es/descargas/P-9.mrpack', mrpack_sha512: 'def', mods_count: 1, size_mb: 7,
+    version: '9', minecraft: '26.3', fabric_loader: '0.20.1', mrpack_url: 'https://web.es/descargas/P-9.mrpack', mrpack_sha512: 'def', codigo: 'aa-bb', mods_count: 1, size_mb: 7,
   });
 });
 

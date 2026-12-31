@@ -159,7 +159,7 @@ public final class Parcelas {
 		public long diaTesoro;
 		public Sitio tesoro;
 		public long tesoroHasta;
-		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		/** El Casino: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
 		public String suerteObjeto;
@@ -170,6 +170,9 @@ public final class Parcelas {
 		/** Tiradas gratis para las tragaperras, de la Calvomática. */
 		public int suerteTiradas;
 		public boolean suerteVista;
+		/** Las tiradas en la Megaloot sin un premio épico o mejor, y las máquinas del Casino cuya ventana ya ha visto (ver Megaloot y Maquinas). */
+		public int megalootSin;
+		public Set<String> maquinasVistas = new HashSet<>();
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
 		/** La última actualización de la que conoce las novedades (ver Novedades). */

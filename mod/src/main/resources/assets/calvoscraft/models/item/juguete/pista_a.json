@@ -1,0 +1,1 @@
+{"textures":{"pista_a":"calvoscraft:item/juguete/pista_a","particle":"calvoscraft:item/juguete/pista_a"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"light_emission":15,"faces":{"up":{"uv":[0,0,16,16],"texture":"#pista_a"}}}]}
