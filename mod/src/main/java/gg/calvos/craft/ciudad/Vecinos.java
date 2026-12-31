@@ -488,7 +488,7 @@ public final class Vecinos {
 		int t = nivel.getServer().getTickCount();
 		for (Vecino v : VECINOS) {
 			if (e == v.muneco || e == v.sencillo || e == v.deBedrock) {
-				if (Bocadillo.pulsado(j)) {
+				if (Recorrido.toca(j, v.voz.id) || Bocadillo.pulsado(j)) {
 					return;
 				}
 				v.mirarA(j.getX(), j.getZ());

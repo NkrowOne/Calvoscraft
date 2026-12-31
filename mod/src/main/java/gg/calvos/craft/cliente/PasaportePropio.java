@@ -9,7 +9,7 @@ import net.minecraft.util.ARGB;
 
 /** El pasaporte: un cuadernillo abierto con doce sellos y, debajo, lo que se puede hacer con el elegido. */
 final class PasaportePropio {
-	private static final int ANCHO = 780, CAB = 66, PAGINAS = 314, PIE = 84, M = 16;
+	private static final int ANCHO = 780, CAB = 66, PIE = 84, M = 16;
 	private static final int PAPEL = 0xFFFFF6DC, PAPEL2 = 0xFFF4E3B8, TINTA = 0xFF3A2A18, TINTA2 = 0xFF8A7048;
 	private static final String[] SECCION = {"Tu sitio", "La ciudad", "Ocio", "Aventura"};
 	private static final int[] COLOR = {0xFF2C7F4C, 0xFF2459A6, 0xFFAE2F74, 0xFFB9571A};
@@ -18,6 +18,8 @@ final class PasaportePropio {
 	private final VentanaPropia ventana;
 	private final Map<String, String> marcas;
 	private Boton elegido;
+	/** Lo que miden de alto las páginas: menos si la ventana del juego es pequeña. */
+	private int paginas;
 
 	PasaportePropio(VentanaPropia ventana, Map<String, String> marcas) {
 		this.ventana = ventana;
@@ -51,7 +53,9 @@ final class PasaportePropio {
 		if (this.elegido == null) {
 			this.elegido = l.stream().filter(b -> b.marcas.containsKey("siguiente")).findFirst().orElse(l.getLast());
 		}
-		int w = Math.min(p.ancho - 32, ANCHO), h = CAB + M + PAGINAS + 12 + PIE + M;
+		int w = Math.min(p.ancho - 32, ANCHO), aire = p.alto < 516 ? 7 : M;
+		this.paginas = p.alto < 516 ? 298 : 314;
+		int h = CAB + aire + this.paginas + aire * 3 / 4 + PIE + aire;
 		float x = Math.round((p.ancho - w) / 2F), y = Math.round((p.alto - h) / 2F);
 		Tinte t = completo ? Tinte.ORO : Tinte.ROJO;
 		VentanaPropia.tintar(t);
@@ -59,8 +63,8 @@ final class PasaportePropio {
 		VentanaPropia.cabecera(p, x, y, w, CAB, (completo ? "tesoro" : "ciudad") + "_c", 420, 52);
 		VentanaPropia.bajoCabecera(p, x, y + CAB, w);
 		this.cabecera(p, x, y, w, van, l.size(), completo, salida);
-		this.libro(p, x + M, y + CAB + M, w - 2 * M, l, completo);
-		this.pie(p, x + M, y + CAB + M + PAGINAS + 12, w - 2 * M, completo);
+		this.libro(p, x + M, y + CAB + aire, w - 2 * M, l, completo);
+		this.pie(p, x + M, y + h - aire - PIE, w - 2 * M, completo);
 		return new float[] {x, y, w, h};
 	}
 
@@ -92,10 +96,10 @@ final class PasaportePropio {
 	private void libro(Pintor p, float x, float y, float w, List<Boton> l, boolean completo) {
 		// La tapa asoma por los bordes y, encima, el canto de las hojas.
 		int tapa = completo ? 0xFFB57A18 : 0xFF6E1F2C, tapa2 = completo ? 0xFF7E500C : 0xFF451019;
-		p.caja(x - 1, y + 3, w + 2, PAGINAS + 2, 10, 0x70000000);
-		p.caja(x, y, w, PAGINAS, 9, tapa, tapa2, false);
-		p.borde(x + 1.5F, y + 1.5F, w - 3, PAGINAS - 3, 8, 1, completo ? 0xFFFFE9A6 : 0xFFD9A24A);
-		float hoja = (w - 16) / 2, hy = y + 7, hh = PAGINAS - 14, medio = x + w / 2;
+		p.caja(x - 1, y + 3, w + 2, this.paginas + 2, 10, 0x70000000);
+		p.caja(x, y, w, this.paginas, 9, tapa, tapa2, false);
+		p.borde(x + 1.5F, y + 1.5F, w - 3, this.paginas - 3, 8, 1, completo ? 0xFFFFE9A6 : 0xFFD9A24A);
+		float hoja = (w - 16) / 2, hy = y + 7, hh = this.paginas - 14, medio = x + w / 2;
 		for (int i = 2; i >= 0; i--) {
 			int c = i == 0 ? PAPEL : ARGB.srgbLerp(.12F * i, PAPEL2, 0xFF6B5024);
 			p.caja(x + 8 - 1.6F * i, hy + i, hoja, hh, 4, c, i == 0 ? PAPEL2 : c, false);
@@ -143,7 +147,7 @@ final class PasaportePropio {
 			p.caja(x + 2, y, w - 4, h - 2, 8, ARGB.color(a * 26 / 255, 0xFF7A4A10));
 			p.borde(x + 2, y, w - 4, h - 2, 8, este ? 1.5F : 1, ARGB.color(a * (este ? 150 : 90) / 255, 0xFF9A6A20));
 		}
-		float r = 43, cx = x + w / 2, cy = y + 4 + r + b.hundido;
+		float r = Math.min(43, (h - 34) / 2), cx = x + w / 2, cy = y + 4 + r + b.hundido;
 		String figura = b.marcas.get("sello");
 		if (hecho) {
 			p.girar(cx, cy, 1, GIRO[n]);

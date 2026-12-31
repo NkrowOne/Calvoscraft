@@ -358,6 +358,16 @@ public final class Feria {
 		return true;
 	}
 
+	/** Toca lo que lleva en la mano. @return si era ese instrumento */
+	static boolean toca(ServerPlayer j, String clave) {
+		Objeto o = de(j.getMainHandItem());
+		if (o == null || !o.clave.equals(clave)) {
+			return false;
+		}
+		usar(j, j.level(), InteractionHand.MAIN_HAND);
+		return true;
+	}
+
 	private static InteractionResult usar(Player quien, Level mundo, InteractionHand mano) {
 		if (!(quien instanceof ServerPlayer j) || !(mundo instanceof ServerLevel nivel)) {
 			return InteractionResult.PASS;

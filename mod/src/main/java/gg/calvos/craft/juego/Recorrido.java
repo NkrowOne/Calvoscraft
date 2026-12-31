@@ -310,6 +310,9 @@ public final class Recorrido {
 		for (UUID id : List.of(bedrock, java)) {
 			Parcelas.cambiar(id, c -> {
 				c.sellos.putAll(juntos);
+				if (c.sellos.containsKey(Sello.IVY.clave())) {
+					c.guia &= ~Seguimiento.ESTRENO; // Ya la conoce desde la otra.
+				}
 				c.rebajaDada = dada;
 				c.rebajaHasta = id.equals(java) || hasta == 0 ? hasta : Trompeta.EN_LA_OTRA;
 				if (c.sellos.size() >= TODOS) {
@@ -353,6 +356,11 @@ public final class Recorrido {
 		if (p != null && Parcelas.de(id).contains(p) && ++estado(j).bloques >= BLOQUES) {
 			hecho(j, Sello.CONSTRUIR);
 		}
+	}
+
+	/** El clic en un vecino con la trompeta en la mano. @return si se la ha tocado */
+	public static boolean toca(ServerPlayer j, String vecino) {
+		return Trompeta.toca(j, vecino);
 	}
 
 	/** El clic en un vecino. @return si ya está atendido */
@@ -614,19 +622,21 @@ public final class Recorrido {
 		}
 		int van = van(id);
 		List<ActionButton> botones = new ArrayList<>();
-		if (!completo(id)) {
+		boolean bedrock = Bedrock.es(j), liso = Modpack.de(j) == Modpack.Estado.NO;
+		if (!completo(id) && bedrock) {
 			botones.add(Ventanas.principal(boton("compass", "&a&lSiguiente: " + sigue.nombre, "&7Sigue la flecha", 220, orden("/pasaporte guiar " + sigue.clave()))));
 		}
 		for (Sello s : Sello.values()) {
 			boolean ya = tiene(id, s);
-			botones.add(boton(s.icono, (ya ? "&a✔ " : "&f") + s.nombre, "&7" + s.que, 150, orden("/pasaporte guiar " + s.clave())));
+			ActionButton b = boton(s.icono, (ya ? liso ? "&a" : "&a✔ " : s == sigue ? "&e&l" : "&f") + s.nombre, "&7" + s.que, bedrock ? 150 : 116, orden("/pasaporte guiar " + s.clave()));
+			botones.add(bedrock ? b : Ventanas.con(b, "figura=" + s.figura));
 		}
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE, List.of(
 				Ventanas.texto(completo(id) ? "&fHas completado tu pasaporte. El título «" + DE_LA_CASA.nombre() + "» está en tu colección."
 					: "&fDoce planes para conocer la ciudad, en el orden que quieras. Cada sello vale &e¤" + PAGA + "&f. Al completarlo, consigues el título «" + DE_LA_CASA.nombre() + "»."),
-				Ventanas.barra(van, TODOS, "&e" + van + " de " + TODOS + " &fsellos")
-			), List.of(), botones, boton("Cerrar", null, 100, null), 2
+				Ventanas.barra(van, TODOS, "&e" + van + " de " + TODOS + " &fsellos" + (completo(id) || bedrock ? "" : " · Siguiente: &e" + sigue.nombre))
+			), List.of(), botones, boton("Cerrar", null, 100, null), bedrock ? 2 : 3
 		);
 	}
 

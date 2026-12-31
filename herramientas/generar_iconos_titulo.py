@@ -20,7 +20,7 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
-SOLO_VENTANA = ("juego_", "mapa_", "pasaporte", "trompeta", "lola", "vito", "gus")  # las que ningún cofre lleva en su título: no gastan letra
+SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus")  # las que ningún cofre lleva en su título: no gastan letra
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
 MADERA, MADERA2, PIEDRA, PIEDRA2, HIERRO = (178, 124, 72), (124, 82, 48), (164, 172, 184), (120, 128, 142), (206, 214, 224)

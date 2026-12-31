@@ -37,6 +37,8 @@ final class Trompeta {
 	/** Con cuántas notas se da por enterado cada vecino, y desde dónde la oye. */
 	private static final int NOTAS = 3;
 	private static final double OYE = 6;
+	/** Tics en los que, tras la última nota, el clic sigue sonando en vez de abrir su tienda: quien toca no para en seco. */
+	private static final int BIS = 80;
 	/** Los préstamos de cada día, y lo que se espera entre uno y otro. */
 	private static final int AL_DIA = 5, ENTRE = 60 * 20;
 	/** La calle que rodea los tres locales también vale. */
@@ -69,7 +71,7 @@ final class Trompeta {
 	private static final class Encargo {
 		final int hasta;
 		Oyente ante;
-		int notas;
+		int notas, acabo;
 
 		Encargo(int hasta) {
 			this.hasta = hasta;
@@ -146,11 +148,35 @@ final class Trompeta {
 		return false;
 	}
 
+	/** El clic en ese vecino o en su mostrador con la trompeta en la mano: es una nota más, y no una visita a su tienda. @return si la ha tocado */
+	static boolean toca(ServerPlayer j, String vecino) {
+		Encargo e = ENCARGOS.get(j.getUUID());
+		if (e == null) {
+			return false;
+		}
+		for (Oyente o : Oyente.values()) {
+			if (o.id.equals(vecino)) {
+				return (faltaDe(j, o) || e.ante == o && ahora() - e.acabo < BIS) && Feria.toca(j, INSTRUMENTO);
+			}
+		}
+		return false;
+	}
+
+	/** El clic en el mostrador de una tienda: vale lo mismo que en quien la atiende. @return si ya está atendido */
+	static boolean mostrador(ServerPlayer j, String puesto) {
+		return switch (puesto) {
+			case Instrumentos.CLAVE -> Sesion.iniciada(j) && hablar(j, Instrumentos.QUIEN);
+			case Comida.CLAVE -> toca(j, Comida.QUIEN);
+			case Bazar.CLAVE -> toca(j, Bazar.QUIEN);
+			default -> false;
+		};
+	}
+
 	private static void propone(ServerPlayer j) {
 		boolean suya = suya(j);
 		List<DialogBody> cuerpo = List.of(
-			Ventanas.texto(suya ? "&f«Tú ya tienes trompeta y yo tengo dos vecinos demasiado tranquilos.\n&fVamos a entendernos.»"
-				: "&f«Tengo una trompeta muerta de risa en la estantería y tú tienes\n&fpinta de querer molestar a alguien. Vamos a entendernos.»"),
+			Ventanas.texto(suya ? "&f«Tú ya tienes trompeta y yo tengo dos vecinos demasiado tranquilos. Vamos a entendernos.»"
+				: "&f«Tengo una trompeta muerta de risa en la estantería y tú tienes pinta de querer molestar a alguien. Vamos a entendernos.»"),
 			Novedades.apartado("calvoscraft:arma/trompeta;fondo=lola", suya ? "Toca tu trompeta" : "Te la presto cuatro minutos", List.of("Tócala delante de &eVito&f, en Pizza Calva.", "Tócala delante de &eGus&f, en el Bazar.", suya ? "Vuelve aquí a contármelo." : "Devuélvemela aquí.")),
 			Novedades.apartado("calvoscraft:premio_monedas", "A la vuelta", List.of("Un sello para tu pasaporte y &e¤" + Recorrido.PAGA + "&f.", "&e¤" + DESCUENTO + " de descuento &fen un instrumento, desde ¤" + DESDE + "."))
 		);
@@ -216,6 +242,7 @@ final class Trompeta {
 	/** Ha vuelto sola a la tienda. */
 	private static void fin(ServerPlayer j, Prueba.Fin motivo) {
 		ENCARGOS.remove(j.getUUID());
+		PROPUESTO.remove(j.getUUID());
 		if (motivo == Prueba.Fin.SALIDA) {
 			return;
 		}
@@ -240,6 +267,7 @@ final class Trompeta {
 			e.notas = e.ante == o ? e.notas + 1 : 1;
 			e.ante = o;
 			if (e.notas >= NOTAS) {
+				e.acabo = ahora();
 				Parcelas.cambiar(j.getUUID(), c -> c.trompeta |= o.bit());
 				Vecinos.decir(j, o.id, o.dice);
 				Misiones.sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F);
@@ -285,7 +313,7 @@ final class Trompeta {
 		}
 		Ventanas.abrir(
 			j, "&l" + Vecinos.nombre(Instrumentos.QUIEN), true, DialogAction.CLOSE, List.of(
-				Ventanas.texto("&f«Te han oído hasta en la noria. Una señora ha cerrado la ventana\n&fy un señor la ha abierto: eso, en la música, es un éxito, joder.»"),
+				Ventanas.texto("&f«Te han oído hasta en la noria. Una señora ha cerrado la ventana y un señor la ha abierto: eso, en la música, es un éxito, joder.»"),
 				Novedades.apartado("calvoscraft:arma/trompeta;fondo=lola", "Tu descuento: ¤" + DESCUENTO, como)
 			), List.of(), List.of(
 				Ventanas.principal(Ventanas.boton("calvoscraft:arma/trompeta", "&a&lVer los instrumentos", "&7Puedes probarlos antes de comprar", 220, Ventanas.orden("/instrumentos"))),
