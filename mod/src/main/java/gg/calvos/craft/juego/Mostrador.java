@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -28,6 +29,12 @@ public final class Mostrador {
 		PUESTOS.put(Instrumentos.CLAVE, Instrumentos::abrir);
 		PUESTOS.put(Comida.CLAVE, Comida::abrir);
 		PUESTOS.put(Paqueteria.CLAVE, Paqueteria::abrir);
+		// Uno por mesa del Casino. Los que no estén en la ciudad no salen.
+		for (int i = 0; i < 8; i++) {
+			int mesa = i;
+			PUESTOS.put(MesasCasino.VEINTIUNA_DE + i, j -> Veintiuna.abrir(j, mesa));
+			PUESTOS.put(MesasCasino.RULETA_DE + i, j -> MesaRuleta.abrir(j, mesa));
+		}
 	}
 
 	/** A menos de estos bloques del puesto, su orden abre el menú en vez de señalar el camino. */

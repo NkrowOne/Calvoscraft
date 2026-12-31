@@ -49,7 +49,7 @@ public final class SalaSuerte {
 	/** Los gestos de la figura: con dos iguales, con premio y con premio grande. Y los tics que duran. */
 	public static final int CASI = 1, GANA = 2, GRANDE = 3;
 	static final int[] DURA = {0, 16, 34, 64};
-	private static final Brightness LUZ = new Brightness(12, 15), PLENA = new Brightness(15, 15);
+	static final Brightness LUZ = new Brightness(12, 15), PLENA = new Brightness(15, 15);
 
 	private static final List<Maquina> MAQUINAS = new ArrayList<>();
 	private static Rueda rueda;
@@ -59,7 +59,7 @@ public final class SalaSuerte {
 	}
 
 	/** Un sitio de la sala y hacia dónde mira. De frente a él: lado, a la derecha de quien mira; delante, hacia quien mira. */
-	private record Sitio(double x, double y, double z, float giro) {
+	record Sitio(double x, double y, double z, float giro) {
 		static Sitio de(JsonObject o) {
 			return new Sitio(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("giro").getAsFloat());
 		}
@@ -103,7 +103,7 @@ public final class SalaSuerte {
 	}
 
 	/** @param medio la mitad de lo que ocupa, en bloques: fuera de ahí el cliente no la dibuja */
-	private static Vida.Pieza pieza(ServerLevel nivel, String modelo, Vec3 p, float medio, Brightness luz, float lejos, Forma forma) {
+	static Vida.Pieza pieza(ServerLevel nivel, String modelo, Vec3 p, float medio, Brightness luz, float lejos, Forma forma) {
 		return Vida.poner(p.x, p.y - medio, p.z, () -> {
 			Adorno.Figura f = new Adorno.Figura(nivel, "suerte/" + modelo, Adorno::conGraficos);
 			f.setTransformation(forma.en(medio));
@@ -115,23 +115,23 @@ public final class SalaSuerte {
 		});
 	}
 
-	private interface Forma {
+	interface Forma {
 		Transformation en(float medio);
 	}
 
-	private static Vida.Pieza quieta(ServerLevel nivel, String modelo, Sitio s, double alto, float escala, Brightness luz) {
+	static Vida.Pieza quieta(ServerLevel nivel, String modelo, Sitio s, double alto, float escala, Brightness luz) {
 		Vec3 p = s.en(0, alto, 0);
 		Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("suerte/" + modelo)).con("giro", s.giro));
 		return pieza(nivel, modelo, p, 1.5F * escala, luz, 1.5F, medio -> Adorno.forma(0, medio, 0, s.frente(), escala));
 	}
 
-	private static void mover(Vida.Pieza p, Transformation forma, int tics) {
+	static void mover(Vida.Pieza p, Transformation forma, int tics) {
 		if (p.viva()) {
 			((Adorno.Figura) p.entidad).mover(forma, tics);
 		}
 	}
 
-	private static void decir(Vida.Pieza p, String propiedad, float valor) {
+	static void decir(Vida.Pieza p, String propiedad, float valor) {
 		if (p.viva()) {
 			((FigurasBedrock.Ancla) p.entidad).con(propiedad, valor);
 		}

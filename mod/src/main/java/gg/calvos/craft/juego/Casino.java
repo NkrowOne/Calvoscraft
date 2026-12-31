@@ -25,8 +25,8 @@ public final class Casino {
 	private static final int OESTE = -42, ESTE = 78, NORTE = 386, SUR = 415;
 
 	/** Lo que hace un clic en ese bloque, o null si no es del juego. */
-	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> CLICS = List.of();
-	private static final List<Consumer<MinecraftServer>> TICS = List.of();
+	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> CLICS = List.of(Veintiuna::en, MesaRuleta::en, CarreraCerdos::en);
+	private static final List<Consumer<MinecraftServer>> TICS = List.of(Veintiuna::tick, MesaRuleta::tick, CarreraCerdos::tick);
 	/** Lo que tiene que valer un premio para anunciarlo a todo el servidor. */
 	private static final int ANUNCIA = 1500;
 
@@ -51,6 +51,11 @@ public final class Casino {
 		GranPremio.tick();
 		SalaCasino.tick(s.getTickCount());
 		SonidoCasino.tick(s);
+	}
+
+	/** Se ha ido del servidor: sus jugadas ya están resueltas en {@link Caja}. */
+	static void salir(UUID quien) {
+		MenuMesa.olvidar(quien);
 	}
 
 	/**

@@ -437,6 +437,126 @@
 					"name": "sounds/sala/premio_mayor"
 				}
 			]
+		},
+		"calvoscraft:mesas.fichas": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/fichas"
+			]
+		},
+		"calvoscraft:mesas.carta": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/carta"
+			]
+		},
+		"calvoscraft:mesas.baraja": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/baraja"
+			]
+		},
+		"calvoscraft:mesas.reloj": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/reloj"
+			]
+		},
+		"calvoscraft:mesas.gana": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/gana"
+			]
+		},
+		"calvoscraft:mesas.natural": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/natural"
+			]
+		},
+		"calvoscraft:mesas.empate": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/empate"
+			]
+		},
+		"calvoscraft:mesas.pierde": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/pierde"
+			]
+		},
+		"calvoscraft:mesas.bola": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 12,
+			"sounds": [
+				"sounds/mesas/bola"
+			]
+		},
+		"calvoscraft:mesas.cae": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 12,
+			"sounds": [
+				"sounds/mesas/cae"
+			]
+		},
+		"calvoscraft:mesas.pleno": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 12,
+			"sounds": [
+				"sounds/mesas/pleno"
+			]
+		},
+		"calvoscraft:mesas.trompeta": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/trompeta"
+			]
+		},
+		"calvoscraft:mesas.salida": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/salida"
+			]
+		},
+		"calvoscraft:mesas.galope": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/galope"
+			]
+		},
+		"calvoscraft:mesas.aplauso": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/aplauso"
+			]
 		}
 	}
 }

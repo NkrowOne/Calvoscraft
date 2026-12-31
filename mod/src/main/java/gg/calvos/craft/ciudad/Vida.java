@@ -135,6 +135,7 @@ public final class Vida {
 		Esculpidas.preparar(nivel, maquina, Boceto.DATOS.getAsJsonObject("ivy"), Boceto.DATOS.getAsJsonObject("descartada"));
 		SalaSuerte.preparar(nivel);
 		SalaCasino.preparar(nivel);
+		MesasCasino.preparar(nivel);
 		Postes.preparar(nivel);
 		Estatua.prepararTodas(nivel);
 		Campeon.preparar(nivel);

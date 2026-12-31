@@ -213,6 +213,25 @@ def trajes():
         t.punto(8 + x, 8 + y, mezcla(t.piel, NEGRO, 0.45))
     t.guardar()
 
+    # Los crupieres del Casino: chaleco con botones dorados, camisa blanca con manguitos y pajarita. Rita y Carmela son gemelas: cambian el color y la flor.
+    def crupier(nombre, piel, chaleco, pajarita):
+        t = Traje(nombre, piel).ropa((250, 248, 242), 12, (30, 30, 38), (24, 22, 28))
+        escote = lambda c, x, y: c == "frente" and (x in (3, 4) and y < 5 or x in (2, 5) and y < 2)
+        t.pinta("cuerpo", lambda c, x, y: pajarita if c == "frente" and y == 1 and 2 <= x <= 5 else None)
+        t.pinta("cuerpo", lambda c, x, y: None if c in ("arriba", "abajo") or escote(c, x, y) else ORO if y == 11 or c == "frente" and x == 4 and y in (6, 8, 10) else chaleco, True)
+        return t.pinta("brazo_d brazo_i", lambda c, x, y: None if c in ("arriba", "abajo") else (30, 28, 36) if y == 5 else ORO if y == 9 else None, True)
+
+    for nombre, ojos, pelo, chaleco, pajarita in (("rita", (84, 56, 34), (46, 28, 24), (122, 22, 40), (206, 40, 52)), ("carmela", (60, 116, 84), (120, 58, 30), (24, 92, 74), (232, 184, 80))):
+        crupier(nombre, (236, 190, 158), chaleco, pajarita).cara(ojos, pelo, "labios", (232, 120, 104)).guardar()
+    crupier("baltasar", (150, 98, 70), (34, 58, 116), (24, 24, 32)).cara((50, 34, 24), (28, 20, 18), "sonrisa").guardar()
+    crupier("leandro", (230, 186, 158), (90, 42, 102), (30, 30, 38)).cara((92, 112, 132), (214, 214, 218), "seria").arrugas().guardar()
+    crupier("nieves", (246, 214, 194), (94, 110, 130), (178, 30, 46)).cara((74, 116, 164), (30, 30, 42), "labios").gafas((34, 34, 46), (196, 220, 236)).guardar()
+    crupier("olimpia", (226, 174, 140), (180, 96, 42), (112, 24, 52)).cara((70, 132, 76), (130, 44, 26), "labios", (240, 110, 96)).guardar()
+    t = crupier("curro", (206, 148, 108), (194, 74, 52), (24, 24, 32)).cara((66, 44, 28), (26, 20, 20), "sonrisa")
+    t.pinta("cuerpo", lambda c, x, y: ORO if c == "frente" and (x, y) in ((6, 2), (6, 3), (5, 2)) else None, True).guardar()  # la herradura, en la solapa
+    t = crupier("marcial", (222, 168, 136), (78, 90, 52), (24, 24, 32)).cara((84, 96, 104), (128, 128, 132), "seria").arrugas()
+    t.pinta("cuerpo", lambda c, x, y: {5: (206, 50, 60), 6: ORO}.get(y) if c == "frente" and x in (5, 6) and y == 5 or c == "frente" and x == 6 and y == 6 else None, True).guardar()  # la medalla
+
 
 # --- Lo que llevan en la cabeza (la cabeza va de -6,4 a 6,4 en los tres ejes y mira a z negativa) -------
 
@@ -362,6 +381,62 @@ def cabezas():
     for s in (1, -1):
         m.caja(s * 3.3 - 2.7, 2.5, -8.6, s * 3.3 + 2.7, 7.3, -6.9, liso((176, 116, 56))).caja(s * 3.3 - 1.9, 3.3, -9.2, s * 3.3 + 1.9, 6.5, -8.5, (96, 226, 220), luz=8).caja(s * 3.3 - 1.5, 5.3, -9.4, s * 3.3 - 0.5, 6.1, -9.1, (240, 255, 255), luz=12)
     m.caja(-0.7, 4.2, -8.2, 0.7, 5.4, -7, METAL)
+
+    # Las gemelas del Casino: raya a un lado, moño bajo y una flor en la sien.
+    for nombre, tono, flor in (("rita", (52, 30, 28), (222, 34, 48)), ("carmela", (138, 66, 34), (250, 206, 92))):
+        m = nuevo(nombre)
+        pe = lambda p, tono=tono: por(tono, 0.78 + 0.36 * azar(p.i // 2, p.j, p.cara))
+        m.caja(-7, 4.4, -7, 7, 8, 7.2, pe).caja(-6, 7.8, -6, 6, 9, 6.6, pe).caja(-7, -2.6, 1.8, 7, 5, 7.6, pe).par(6.2, -2.2, -4.6, 7.4, 5, 2.4, pe)
+        m.caja(-6.9, 2.8, -7.5, -0.4, 5.8, -6.3, pe, (0, 0, 10)).caja(-0.6, 2.8, -7.5, 6.9, 5.8, -6.3, pe, (0, 0, -12)).par(6.3, -4.6, -6.6, 7.3, -1.6, -5.2, pe)
+        m.caja(-3.8, 4.6, 6.6, 3.8, 11.4, 12.4, pe).caja(-4.6, 5.8, 7.4, 4.6, 10.2, 11.6, pe).caja(-2.8, 10.8, 7.4, 2.8, 12.4, 11.4, pe).caja(-4, 4.4, 6.4, 4, 5.4, 9, ORO)
+        for dx, dy, dz in ((0, 0, 0), (1.6, 0.6, 0.8), (-1.4, 0.8, 0.8), (0.4, 1.8, 0.6), (0.2, -1.4, 0.8), (1.3, -1, 1.4), (-1, -0.9, 1.4)):
+            m.caja(4.2 + dx, 5.8 + dy, -5.2 + dz, 6.6 + dx, 8.2 + dy, -2.8 + dz, liso(flor, 0.1))
+        m.caja(3.4, 4.6, -4.4, 4.6, 6.4, -2.6, (66, 140, 70), (0, 0, 30)).par(6.8, -3.8, -1.4, 7.4, -3.2, 0.8, ORO).par(6.8, -6.6, -1.4, 7.4, -6, 0.8, ORO).par(6.8, -6.2, -1.9, 7.4, -3.6, -1.3, ORO).par(6.8, -6.2, 0.7, 7.4, -3.6, 1.3, ORO)
+
+    m = nuevo("baltasar")  # tupé engominado, patillas y bigote fino con las puntas vueltas
+    ne = lambda p: por((34, 28, 30), 0.8 + 0.4 * azar(p.i // 2, p.j, p.cara))
+    m.caja(-6.9, 4.2, -6.9, 6.9, 7.8, 7, ne).caja(-5.8, 7.6, -6.4, 6.4, 9.4, 6, ne).caja(-3, 8.6, -7, 6.6, 10.6, 1, ne, (0, 0, -8)).caja(-6.9, -1, 2.4, 6.9, 5, 7.5, ne).par(6.2, -0.6, -3.6, 7.3, 5, 2.6, ne).caja(-2, 3.6, -7.6, 6.8, 6.2, -6.3, ne, (0, 0, -8))
+    m.par(0.2, -2.3, -7.6, 3.4, -1.3, -6.3, ne, (0, 0, -6)).par(3.2, -2.3, -7.5, 4.4, -0.6, -6.4, ne, (0, 0, -12))
+
+    m = nuevo("leandro")  # canas peinadas hacia atrás y visera de crupier
+    ca = lambda p: por((222, 222, 226), 0.78 + 0.3 * azar(p.i // 2, p.j, p.cara))
+    m.caja(-6.8, 5, -5.4, 6.8, 7.6, 7, ca).caja(-5.6, 7.4, -4.6, 5.6, 8.8, 6.2, ca).caja(-6.9, -1.4, 2.6, 6.9, 5.2, 7.5, ca).par(6.2, -1.2, -2.6, 7.2, 3.2, 2.8, ca)
+    m.caja(-7.2, 3, -7.2, 7.2, 5, 7.6, liso((34, 58, 46), 0.04)).caja(-6.8, 3.2, -11.8, 6.8, 3.9, -6.9, liso((46, 150, 92), 0.04), (14, 0, 0), (0, 3.6, -7)).caja(-5, 3.25, -12.8, 5, 3.85, -11.7, liso((46, 150, 92), 0.04), (14, 0, 0), (0, 3.6, -7))
+    m.caja(-7.3, 3.7, -7.3, 7.3, 4.2, 7.7, ORO)
+
+    m = nuevo("nieves")  # media melena recta con flequillo y un prendedor de plata
+    az = lambda p: por((34, 36, 56), 0.76 + 0.4 * azar(p.i // 2, p.cara))
+    m.caja(-7, 4.4, -7, 7, 8, 7.2, az).caja(-6, 7.8, -6, 6, 8.8, 6.4, az).caja(-7.3, -4.4, 1.4, 7.3, 5, 7.7, az).par(6.2, -5.2, -5.4, 7.6, 5, 2, az).caja(-6.9, 2.6, -7.6, 6.9, 5.6, -6.3, az)
+    m.par(6.3, -5.4, -7, 7.4, 2.8, -5.2, az)
+    pl = liso((214, 222, 234), 0.05)
+    m.caja(7.5, 1.6, -4.6, 8.1, 3.4, -2.8, pl, (45, 0, 0)).caja(7.5, 0.2, -4, 8.1, 2, -3.4, pl).caja(7.5, 0, -4.5, 8.1, 0.6, -2.9, pl)
+
+    m = nuevo("olimpia")  # recogido alto de cabaré, ondas al agua y una pluma
+    ro = lambda p: por((168, 58, 30), 0.76 + 0.4 * azar(p.i // 2, p.j // 2, p.cara))
+    m.caja(-7, 4.2, -7, 7, 8, 7.2, ro).caja(-6.9, -1.4, 2, 6.9, 4.6, 7.5, ro).par(6.2, 0, -4.8, 7.4, 4.8, 2.4, ro)
+    m.caja(-5, 7.6, -4, 5, 11.4, 6, ro).caja(-4, 11, -3, 4, 14, 5, ro).caja(-2.6, 13.6, -1.8, 2.6, 15.4, 3.6, ro)
+    m.caja(-7, 3, -7.8, -2.4, 6.2, -6.3, ro, (0, 0, 16)).caja(-3, 3.6, -8, 2, 6.6, -6.3, ro, (0, 0, -10)).caja(1.4, 3, -7.8, 7, 6.2, -6.3, ro, (0, 0, -20))
+    m.caja(-5.2, 8, -4.4, 5.2, 9.2, 6.2, ORO).caja(-1.4, 7.6, -5.4, 1.4, 10, -4.2, (206, 40, 70), luz=3)
+    pu = lambda p: por((250, 226, 236), 0.86 + 0.2 * azar(p.i, p.j // 2))
+    for k, (an, al) in enumerate(((1.6, 4), (2.4, 4), (2.6, 4), (1.8, 3))):
+        m.caja(3.6 - an / 2 + k * 0.5, 9 + 3.4 * k, -4.4 + 1.3 * k, 3.6 + an / 2 + k * 0.5, 9 + 3.4 * k + al, -3.8 + 1.3 * k, pu, (22, 0, -10))
+    m.par(6.8, -3.4, -1.2, 7.6, -1.6, 0.2, ORO).par(6.8, -5.6, -1, 7.6, -3.2, 0, (206, 40, 70), luz=3)
+
+    m = nuevo("curro")  # rizos negros, patillas largas y un aro de oro
+    ri = lambda p: por((36, 28, 28), 0.72 + 0.5 * azar(p.i // 2, p.j // 2, p.cara))
+    m.caja(-6.9, 4.4, -6.9, 6.9, 7.8, 7, ri).caja(-6.9, -2.4, 2.6, 6.9, 5, 7.6, ri).par(6.2, -2.6, -3.4, 7.2, 5, 2.8, ri)
+    for i, (x, y, z, g) in enumerate(((-5.6, 7.4, -6, 20), (-2, 8.2, -6.6, -14), (1.8, 8, -6.4, 24), (5.2, 7.2, -6, -18), (-6, 7.6, -1.6, 12), (-2.2, 9, -2, 30), (2.2, 9, -2.4, -22), (6, 7.6, -1.8, 10), (-5.4, 7.4, 3, -16), (-1.4, 8.6, 3, 18), (3, 8.6, 2.8, -26), (6, 7, 3.4, 14), (-6.6, 3.6, 6.6, 20), (0, 3.4, 7.6, -20), (6.6, 3.6, 6.6, 16), (-4, -1.6, 7.4, 24), (3.6, -1.4, 7.6, -18))):
+        m.caja(x - 2.1, y - 2, z - 2.1, x + 2.1, y + 2, z + 2.1, ri, (0, 0, g))
+    m.caja(-4.6, 3.6, -8, -1.4, 6.6, -6.4, ri, (0, 0, 24)).caja(-0.6, 4.4, -8.2, 2.6, 7.2, -6.4, ri, (0, 0, -20))
+    m.caja(6.9, -3.2, -1.2, 7.6, -2.6, 0.6, ORO).caja(6.9, -5, -1.2, 7.6, -4.4, 0.6, ORO).caja(6.9, -5, -1.7, 7.6, -2.6, -1.1, ORO).caja(6.9, -5, 0.5, 7.6, -2.6, 1.1, ORO)
+
+    m = nuevo("marcial")  # boina de campaña ladeada y mostacho gris
+    gr = lambda p: por((150, 150, 156), 0.78 + 0.36 * azar(p.i, p.j, p.cara))
+    bo = tejido((70, 84, 48))
+    m.caja(-6.8, -1, 2.8, 6.8, 4.4, 7.2, gr).par(6.2, 0.4, -2.4, 7, 4, 3, gr)
+    m.caja(-7.1, 3.6, -7.1, 7.1, 5.4, 7.4, liso((40, 40, 46), 0.04)).caja(-7.6, 5.2, -7.2, 7.4, 7.6, 7.8, bo, (0, 0, 4)).caja(-9.2, 5.6, -5.6, -2, 8, 7, bo, (0, 0, 20)).caja(-5.4, 7.2, -5.6, 5.4, 8.8, 6.4, bo, (0, 0, 8))
+    m.caja(2.4, 5.2, -8, 5, 7.8, -7, ORO, luz=2).caja(3.1, 5.9, -8.3, 4.3, 7.1, -7.9, (206, 50, 60))
+    m.par(0, -2.4, -7.9, 3.6, -0.6, -6.3, gr, (0, 0, -6)).par(3.2, -3.4, -7.7, 5.2, -1, -6.3, gr, (0, 0, 12))
     return l
 
 
