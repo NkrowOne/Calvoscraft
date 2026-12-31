@@ -18,6 +18,9 @@ VENTANA, COLOR, SALDO, FIGURA = 7, 7, 8, 23
 MARCA = VENTANA + COLOR + SALDO + FIGURA
 #: Los puestos de los botones: las pestañas y, en la tienda, cinco por artículo (la casilla, su ficha y tres cosas que hacer con él). El primero de ellos es el que sale al abrir.
 PESTANAS, ARTICULOS, POR_ARTICULO, COLUMNAS, TARJETAS, POR_FILA = 7, 48, 5, 4, 48, 6
+#: Las tarjetas de las demás listas, que llevan delante el botón de volver.
+SUELTAS, SUELTAS_POR_FILA = 50, 5
+VENTANAS = ("tienda", "cuadro", "ruleta", "fichas")
 #: Lo que va delante de lo que se lee en un botón: su papel y su precio, con una raya detrás.
 PAPEL, PRECIO = 1, 7
 BOTON = PAPEL + PRECIO + 1
@@ -112,7 +115,7 @@ def boton_de_color():
     ])
 
 
-def marco(cual, tam, tope, dentro, toldo=False, frase=True):
+def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=()):
     """El panel del color de la ventana, con su cabecera: figura, nombre, frase, monedas y el aspa."""
     alto = 36
     return {"type": "panel", "size": tam, "max_size": tope, "visible": False, "layer": 1, "bindings": [vista(es_ventana(cual))], "controls": [
@@ -127,7 +130,7 @@ def marco(cual, tam, tope, dentro, toldo=False, frase=True):
             *([{"frase": letra(F, CLARO, 0.75, **en("top_left", 44, 25 if toldo else 22), max_size=["62%", 8])}] if frase else []),
             {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("right_middle", -30, 2), "bindings": [vista(f"(not ({saldo_} = ''))")], "controls": []}},
             {"monedas": letra(saldo_, ORO, **en("right_middle", -40, 2))},
-            {"cerrar@server_form.calvos_cerrar": {}},
+            {"cerrar@server_form.calvos_cerrar": {}}, *arriba,
         ]}},
         {"cuerpo": {"type": "panel", "size": ["100% - 16px", f"100% - {alto + 12}px"], **en("bottom_middle", 0, -7), "layer": 2, "controls": dentro}},
     ]}
@@ -241,10 +244,10 @@ def cuadro():
         {"boton@common.button": tocar("casilla", "casilla_encima", "casilla_pulsada", size=["100% - 3px", "100% - 3px"])},
         {"avisa": imagen("casilla_elegida", ("100% - 3px", "100% - 3px"), layer=3, bindings=[es("s")])},
         {"dibujo": dibujo(29, **en("top_middle", 0, 4))},
-        {"nombre": letra(texto_, SUAVE, 0.75, **en("top_middle", 0, 35), size=["100% - 7px", "default"], max_size=["100% - 7px", 36], text_alignment="center", line_padding=1)},
+        {"nombre": letra(texto_, SUAVE, 0.75, **en("top_middle", 0, 35), size=["100% - 7px", "default"], max_size=["100% - 7px", "100% - 41px"], text_alignment="center", line_padding=1)},
         {"barra": {"type": "image", "size": ["100% - 14px", 4], **en("bottom_middle", 0, -5), "layer": 5, "bindings": [vista(f"('{UI}barra_' + {precio_})", "#texture"), vista(f"(not ({precio_} = ''))")]}},
         {"apagada": imagen("casilla_apagada", ("100% - 3px", "100% - 3px"), layer=9, bindings=[es("x")])},
-    ], size=[f"{100 / POR_FILA:.2f}%", "100%"])
+    ], size=["$ancho", "100%"], **{"$ancho|default": f"{100 / POR_FILA:.2f}%"})
     return {
         "calvos_tarjeta": tarjeta,
         "calvos_cuadro": marco("cuadro", ["96%", "96%"], [500, 266], [
@@ -253,6 +256,20 @@ def cuadro():
         ]),
         "calvos_tarjetas": en_filas(77, -(-TARJETAS // POR_FILA), lambda f: (PESTANAS + f * POR_FILA, [
             {f"tarjeta_{k}@server_form.calvos_tarjeta": {"collection_index": PESTANAS + k}} for k in range(f * POR_FILA, (f + 1) * POR_FILA)])),
+    }
+
+
+def fichas():
+    """Cualquier lista en la que cada botón tiene su dibujo: el mismo cuadro, sin pestañas, con el texto del formulario encima y «Volver» en la cabecera."""
+    filas = en_filas(86, SUELTAS // SUELTAS_POR_FILA, lambda f: (1 + f * SUELTAS_POR_FILA, [
+        {f"tarjeta_{k}@server_form.calvos_tarjeta": {"collection_index": 1 + k, "$ancho": f"{100 / SUELTAS_POR_FILA:.2f}%"}} for k in range(f * SUELTAS_POR_FILA, (f + 1) * SUELTAS_POR_FILA)]))
+    filas["controls"] = [DEL_TITULO, {"texto": {"type": "panel", "size": ["100%", "100%c + 9px"], "bindings": [vista(f"(not ({F} = ''))")], "controls": [
+        DEL_TITULO, {"letras": letra(F, BLANCO, 0.9, **en("top_left", 3, 2), size=["100% - 6px", "default"], line_padding=1, text_alignment="left")}]}}, *filas["controls"]]
+    volver = {"type": "stack_panel", "orientation": "horizontal", "size": [54, 17], **en("right_middle", -110, 2), "layer": 4, "collection_name": "form_buttons",
+        "controls": [{"boton@server_form.calvos_pestana": {"size": ["100%", "100%"], "collection_index": 0}}]}
+    return {
+        "calvos_fichas": marco("fichas", ["96%", "96%"], [500, 266], [{"tarjetas": con_scroll("server_form.calvos_lista_de_fichas", ["100%", "100% + 3px"], **en("bottom_left"))}], frase=False, arriba=[{"volver": volver}]),
+        "calvos_lista_de_fichas": filas,
     }
 
 
@@ -416,6 +433,9 @@ def dibujos(g, raiz):
             guardar(Image.open(ruta), g.BEDROCK / f"{UI}figura-{ruta.stem.replace('_', '-')}.png")
     for cual, quien in QUIENES.items():
         guardar(Image.open(raiz / f"herramientas/retrato_{quien}.png"), g.BEDROCK / f"{UI}cara-{cual}.png")
+    # Las copas de la barra de la Sala de Fiestas.
+    for ruta in sorted((raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/fiesta").glob("copa_*.png")):
+        guardar(Image.open(ruta), g.BEDROCK / f"{UI}{ruta.stem.replace('_', '-')}.png")
 
 
 def guardar(im, ruta, lado=120):
@@ -424,14 +444,14 @@ def guardar(im, ruta, lado=120):
 
 
 def piezas():
-    return {**tienda(), **cuadro(), **ruleta()}
+    return {**tienda(), **cuadro(), **fichas(), **ruleta()}
 
 
 def ventanas():
     """Las que se añaden a la lista de siempre en long_form."""
-    return [{f"{n}@server_form.calvos_{n}": {}} for n in ("tienda", "cuadro", "ruleta")]
+    return [{f"{n}@server_form.calvos_{n}": {}} for n in VENTANAS]
 
 
 def ninguna():
     """La lista de siempre: cuando el título no trae ninguna marca. Un «no» delante de varias condiciones no se aplica: se niega cada una."""
-    return "(" + " and ".join(f"(({T} - '{n}:') = {T})" for n in ("tienda", "cuadro", "ruleta")) + ")"
+    return "(" + " and ".join(f"(({T} - '{n}:') = {T})" for n in VENTANAS) + ")"

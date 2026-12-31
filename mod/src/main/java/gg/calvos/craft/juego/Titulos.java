@@ -53,6 +53,29 @@ final class Titulos {
 		};
 	}
 
+	/** La de un menú de Bedrock, donde también son ventanas los que en Java son un inventario: «Gorros - Calvomática». */
+	static String enBedrock(String titulo) {
+		String cual = de(titulo);
+		if (cual != null) {
+			return cual;
+		}
+		return switch (titulo.replaceFirst(" [-·] .*", "")) {
+			case "Mi colección" -> "coleccion";
+			case "Gorros" -> "gorros";
+			case "Títulos" -> "titulos";
+			case "Auras" -> "auras";
+			case "Entradas" -> "entradas";
+			case "Estatuas", "La Gran Calva" -> "estatuas";
+			case "Calvomática" -> "calvomatica";
+			case "Inmobiliaria" -> "venta";
+			case "Misiones" -> "vecinos";
+			case "Misiones semanales" -> "clasificacion";
+			case "Progresos" -> "progresos";
+			case "¿A qué lugar quieres ir?", "Viajar" -> "poste";
+			default -> "libro";
+		};
+	}
+
 	/** La de una ventana según su título, o null si no tiene: por ejemplo, la ficha de un jugador. */
 	static String de(String titulo) {
 		String t = titulo.strip();

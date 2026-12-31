@@ -5,17 +5,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
+import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Cómo se ve un menú en Bedrock cuando no es una lista: una tienda con su ficha, un cuadro de tarjetas o el tapete de la ruleta.
+ * Cómo se ve un menú en Bedrock cuando no es una lista: una tienda con su ficha, un cuadro de tarjetas con pestañas o sin ellas, o el tapete de la ruleta.
  * Un formulario solo lleva un título, un texto y botones: lo demás va escrito delante de lo que se lee, en campos que miden siempre lo mismo, y lo separa herramientas/ventanas_bedrock.py.
  * Los puestos y los campos son los mismos allí.
  */
 final class Aspecto {
-	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, TARJETAS = 48, POR_FILA = 6, SALDO = 7, DIBUJO = 22, PRECIO = 7;
+	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, TARJETAS = 48, POR_FILA = 6, FICHAS = 50, POCAS = 5, SALDO = 7, DIBUJO = 22, PRECIO = 7;
 	private static final Boton VACIO = new Boton(" " + "_".repeat(PRECIO) + "|", null, () -> {
 	});
 
@@ -60,6 +61,33 @@ final class Aspecto {
 
 	static Aspecto ruleta(ServerPlayer j, String figura, String nombre, String texto) {
 		return new Aspecto(j, "ruleta", figura, "figura-" + figura, nombre, texto);
+	}
+
+	// --- Las demás listas ---------------------------------------------------------------------------------------------
+
+	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*Monedas:.*\\R?");
+
+	/**
+	 * Si una lista queda mejor como tarjetas: tiene bastantes botones, y todos con su dibujo.
+	 */
+	static boolean caben(List<Boton> botones) {
+		List<Boton> l = botones.stream().filter(b -> !salida(b)).toList();
+		return l.size() >= POCAS && l.size() <= FICHAS && l.stream().allMatch(b -> b.imagen() != null) && l.size() >= botones.size() - 1;
+	}
+
+	private static boolean salida(Boton b) {
+		String t = Formularios.sinColor(b.texto());
+		return t.equals("Volver") || t.equals("Cerrar");
+	}
+
+	/** Una lista cualquiera, en tarjetas. Las monedas ya van en la cabecera: se quitan del título y del texto. */
+	static void fichas(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), figura = Titulos.enBedrock(nombre);
+		Aspecto a = new Aspecto(j, "fichas", figura, "figura-" + figura.replace('_', '-'), nombre, "");
+		List<Boton> l = new ArrayList<>();
+		l.add(botones.stream().filter(Aspecto::salida).findFirst().map(b -> boton('n', "", Formularios.sinColor(b.texto()), null, b.accion())).orElse(VACIO));
+		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", b.texto(), b.imagen(), b.accion())));
+		Formularios.lista(j, a.titulo(), LINEA_DE_SALDO.matcher(texto).replaceAll("").strip(), l, vale, alCerrar);
 	}
 
 	/** El dibujo de una figura de {@link Titulos}, para una tarjeta. */

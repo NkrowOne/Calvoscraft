@@ -51,11 +51,6 @@ record FichaTactil(ItemStack ver, String nombre, List<Component> que, String bot
 		return hay >= huecos ? null : Botonera.linea(huecos == 1 ? "&cNo te queda ningún hueco libre en el inventario." : "&cNecesitas " + huecos + " huecos libres en el inventario y tienes " + hay + ".");
 	}
 
-	/** «Precio: ¤40», en rojo si no le llega. */
-	static Component precio(ServerPlayer j, int precio) {
-		return Botonera.linea("&fPrecio: " + (Parcelas.cuenta(j.getUUID()).monedas >= precio ? "&e" : "&c") + "¤" + Texto.numero(precio));
-	}
-
 	/** Lo que dice el botón de comprar: el precio o lo que le falta. */
 	static String comprar(ServerPlayer j, int precio) {
 		return Parcelas.cuenta(j.getUUID()).monedas < precio ? "&7" + Compras.leFaltan(j, precio) : "Comprar por ¤" + Texto.numero(precio);

@@ -830,10 +830,9 @@ public final class Mercado {
 
 		// --- Las fichas de Bedrock
 
-		/** Algo que se compra. @param que lo que se explica antes del precio */
+		/** Algo que se compra. @param que lo que se explica en la ficha; el precio ya va en su botón */
 		private void apuntar(String clave, ItemStack i, List<Component> que, int precio, Function<ServerPlayer, String> compra) {
 			List<Component> l = new ArrayList<>(que);
-			l.add(FichaTactil.precio(this.jugador, precio));
 			Component sitio = FichaTactil.sitio(this.jugador, 1);
 			if (sitio != null) {
 				l.add(sitio);

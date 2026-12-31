@@ -29,12 +29,13 @@ record FormulariosGeyser(GeyserApi geyser) implements Formularios.Emisor {
 				f.button(tal(b[0]), FormImage.Type.PATH, b[1]);
 			}
 		}
-		f.closedOrInvalidResultHandler(() -> alContestar.accept(-1)).validResultHandler(r -> alContestar.accept(r.clickedButtonId()));
+		// Con parámetro: a la otra forma, Geyser solo la llama al cerrar y no con una respuesta que no se entiende.
+		f.closedOrInvalidResultHandler(r -> alContestar.accept(-1)).validResultHandler(r -> alContestar.accept(r.clickedButtonId()));
 		return c.sendForm(f);
 	}
 
 	@Override
-	public boolean casillas(UUID quien, String titulo, String texto, List<String> nombres, String enviar, Consumer<List<String>> alContestar) {
+	public boolean casillas(UUID quien, String titulo, String texto, List<String> nombres, List<String> escritos, Consumer<List<String>> alContestar) {
 		GeyserConnection c = this.geyser.connectionByUuid(quien);
 		if (c == null) {
 			return false;
@@ -43,9 +44,11 @@ record FormulariosGeyser(GeyserApi geyser) implements Formularios.Emisor {
 		if (!texto.isEmpty()) {
 			f.label(tal(texto));
 		}
-		nombres.forEach(n -> f.input(tal(n)));
+		for (int i = 0; i < nombres.size(); i++) {
+			f.input(tal(nombres.get(i)), "", tal(escritos.get(i)));
+		}
 		int primero = texto.isEmpty() ? 0 : 1;
-		f.closedOrInvalidResultHandler(() -> alContestar.accept(null)).validResultHandler(r -> {
+		f.closedOrInvalidResultHandler(r -> alContestar.accept(null)).validResultHandler(r -> {
 			List<String> escrito = new ArrayList<>();
 			for (int i = 0; i < nombres.size(); i++) {
 				String s = r.asInput(primero + i);

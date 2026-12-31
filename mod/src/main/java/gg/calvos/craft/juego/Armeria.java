@@ -521,7 +521,9 @@ public final class Armeria {
 				l.add(linea("&7" + v.detalle));
 				l.addAll(FichaTactil.detalles(this.jugador, v.ver));
 			}
-			l.add(v.precio == 0 ? linea("&aEl primero es gratis.") : FichaTactil.precio(this.jugador, v.precio));
+			if (v.precio == 0) {
+				l.add(linea("&aEl primero es gratis."));
+			}
 			if (v.pega != null) {
 				l.add(linea("&c" + v.pega));
 			} else if (!v.queda.isEmpty()) {
