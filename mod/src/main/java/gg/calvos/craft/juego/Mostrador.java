@@ -60,7 +60,8 @@ public final class Mostrador {
 	/** Lo que pasa al hacer clic en quien lo atiende. */
 	public static void abrir(ServerPlayer j, String clave) {
 		Seguimiento.encontrado(j, Vecinos.quienAtiende(clave));
-		PUESTOS.get(clave).accept(j);
+		PUESTOS.getOrDefault(clave, q -> {
+		}).accept(j); // Un puesto puede estar ya en la ciudad y no tener menú todavía.
 	}
 
 	/** El puesto del que es ese bloque, o null. */
