@@ -152,7 +152,7 @@ final class Permisos {
 			: "&fPodrán construir contigo cuando tengas una parcela o una base. La primera parcela es &agratuita&f: escribe &e/parcela&f.";
 		Ventanas.abrir(
 			j, Marca.poner(Texto.de("&l" + TITULO), paginas > 1 ? "v=1;pagina=" + esta + "/" + paginas + ";cuantos=" + todos.size() + " jugadores" : "v=1"), true, DialogAction.CLOSE,
-			List.of(texto(Administracion.con(aviso == null ? null : "&e" + aviso, explica + "\n&7Tus amigos no pueden construir hasta que les das permiso."))), List.of(), botones, boton("Cerrar", null, 100, null), 1
+			List.of(texto((aviso == null ? "" : "&e" + aviso + "\n") + explica + "\n&7Tus amigos no pueden construir hasta que les das permiso.")), List.of(), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}
 
@@ -208,7 +208,7 @@ final class Permisos {
 			return;
 		}
 		Administracion.confirmar(
-			j, "¿Seguro que quieres retirar el permiso a " + n + "?", "&fNo podrá construir ni abrir cofres en tus parcelas y en tus bases." + (Amistades.son(j.getUUID(), id) ? " Seguiréis siendo amigos." : ""),
+			j, "¿Retirar el permiso a " + n + "?", "&fNo podrá construir ni abrir cofres en tus parcelas y en tus bases." + (Amistades.son(j.getUUID(), id) ? " Seguiréis siendo amigos." : ""),
 			"No, mantener el permiso", "&cSí, retirarlo", ABRIR + " retirar " + id + " " + ventana + " confirmar",
 			ventana.equals(FICHA) ? "/amigos ficha " + id : ventana.matches("\\d+") ? "/parcela opciones " + ventana : ABRIR
 		);

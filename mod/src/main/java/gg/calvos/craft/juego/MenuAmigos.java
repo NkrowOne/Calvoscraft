@@ -139,7 +139,7 @@ final class MenuAmigos {
 		}
 		String ventana = Objects.requireNonNullElse(ventana(c), LISTA);
 		Administracion.confirmar(
-			j, "¿Seguro que quieres quitar a " + n + "?", "&fDejaréis de ser amigos y de veros en el mapa." + (Parcelas.permite(j.getUUID(), id) ? "\n&eSeguirá pudiendo construir contigo: &fese permiso se retira en «" + Permisos.TITULO + "»." : ""),
+			j, "¿Quitar a " + n + "?", "&fDejaréis de ser amigos y de veros en el mapa." + (Parcelas.permite(j.getUUID(), id) ? "\n&eSeguirá pudiendo construir contigo. &fPuedes retirarle el permiso en «" + Permisos.TITULO + "»." : ""),
 			"No, seguir siendo amigos", "&cSí, quitar", "/amigos quitar " + id + " " + LISTA + " confirmar", ventana.equals(FICHA) ? "/amigos ficha " + id : "/amigos"
 		);
 	}
@@ -187,10 +187,10 @@ final class MenuAmigos {
 		}
 		botones.addAll(Ventanas.grupo("Más opciones", otros));
 		String explica = todos.isEmpty() && recibidas.isEmpty() ? "&fEnvía una solicitud a otro jugador. Cuando la acepte, os veréis en el mapa y podréis enviaros sitios."
-			: recibidas.isEmpty() ? "&fHaz clic en un amigo para ver qué podéis hacer." : "&fTienes solicitudes por contestar.";
+			: recibidas.isEmpty() ? "&fHaz clic en un amigo para ver qué podéis hacer." : recibidas.size() == 1 ? "&fTienes una solicitud por contestar." : "&fTienes " + recibidas.size() + " solicitudes por contestar.";
 		Ventanas.abrir(
 			j, Marca.poner(Texto.de("&l" + TITULO), paginas > 1 ? "v=1;pagina=" + esta + "/" + paginas + ";cuantos=" + todos.size() + " amigos" : "v=1"), true, DialogAction.CLOSE,
-			List.of(texto(Administracion.con(aviso == null ? null : "&e" + aviso, explica))), List.of(), botones, boton("Cerrar", null, 100, null), 1
+			List.of(texto((aviso == null ? "" : "&e" + aviso + "\n") + explica)), List.of(), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}
 

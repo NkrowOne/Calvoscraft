@@ -760,7 +760,7 @@ public final class MapaPropio {
 		plegar(l, fin - fuera, fuera, this.ausentes, "ausentes", " sin conexión", "Tus otros amigos", () -> this.ausentes = !this.ausentes);
 		l.add(new Fila("anadir", "Añadir un amigo", "Busca su nombre", "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32), null, "Buscar", todos.isEmpty(), () -> this.anadir(true), null));
 		boolean oculto = GentePropia.gente.oculto();
-		return new Grupo("Amigos", l, null, todos.isEmpty() ? null : new Lado(oculto ? "ocultar" : "ver", oculto ? "No me ven" : "Me ven", oculto, () -> this.pedir(Que.OCULTARME, null)));
+		return new Grupo("Amigos", l, null, GentePropia.gente.amigos().stream().noneMatch(p -> p.trato() == Trato.MUTUO) ? null : new Lado(oculto ? "ocultar" : "ver", oculto ? "No me ven" : "Me ven", oculto, () -> this.pedir(Que.OCULTARME, null)));
 	}
 
 	/** Si son muchas, esas filas se juntan en una que las despliega. */
@@ -1250,9 +1250,10 @@ public final class MapaPropio {
 			return;
 		}
 		boolean seguro = this.menuTitulo.startsWith("¿") && !this.menuTitulo.startsWith("¿Añadir");
-		List<String> detalle = Tarjetas.partir(p, "fina_10", this.menuDetalle, MENU - 24, 2);
+		float w = Math.clamp(p.mide("gruesa_13", this.menuTitulo) + 26, MENU, CONTACTO);
+		List<String> detalle = Tarjetas.partir(p, "fina_10", this.menuDetalle, w - 24, 2);
 		float mas = 13 * (detalle.size() - 1);
-		float w = MENU, h = 46 + mas + this.menu.size() * (OPCION + 4) + 8;
+		float h = 46 + mas + this.menu.size() * (OPCION + 4) + 8;
 		float x = Math.clamp(this.menuX, 6, p.ancho - w - 6), y = Math.clamp(this.menuY, 6, p.alto - h - 6);
 		VentanaPropia.tintar(seguro ? Tinte.ALERTA : Tinte.AZUL);
 		this.zona(x, y, w, h, null, null);
@@ -1287,8 +1288,12 @@ public final class MapaPropio {
 	/** El menú de una persona: su cara, la petición de teletransporte, lo que se le puede enviar y, debajo, las opciones de siempre. */
 	private void contacto(Pintor p, Contacto c) {
 		int cabecera = 56, filas = (c.acciones.size() + 2) / 3;
-		float w = CONTACTO, h = cabecera + 12 + (c.pide == null ? 0 : 22) + (c.botones.isEmpty() ? 0 : 34 + 10) + filas * (ACCION + 7) + 4 + this.menu.size() * (OPCION + 4) + 8;
-		float x = Math.clamp(this.menuX, 6, p.ancho - w - 6), y = Math.clamp(this.menuY, 6, p.alto - h - 6);
+		float w = CONTACTO, resto = cabecera + 12 + (c.pide == null ? 0 : 22) + (c.botones.isEmpty() ? 0 : 34 + 10) + 4 + this.menu.size() * (OPCION + 4) + 8;
+		if (resto + filas * (ACCION + 7) > p.alto - 12) { // En una pantalla baja, más ancho y con cuatro por fila.
+			filas = (c.acciones.size() + 3) / 4;
+			w += 80;
+		}
+		float h = resto + filas * (ACCION + 7), x = Math.clamp(this.menuX, 6, Math.max(6, p.ancho - w - 6)), y = Math.clamp(this.menuY, 6, Math.max(6, p.alto - h - 6));
 		VentanaPropia.tintar(Tinte.AZUL);
 		this.zona(x, y, w, h, null, null);
 		VentanaPropia.marco(p, x, y, w, h);

@@ -189,7 +189,7 @@ public final class Amigos {
 			}
 			case ANADIR -> {
 				if (alguien) {
-					hacer(j, Amistades.Accion.PEDIR, id);
+					hacer(j, Amistades.recibidas(j.getUUID()).contains(id) ? Amistades.Accion.ACEPTAR : Amistades.Accion.PEDIR, id);
 				}
 			}
 			case QUITAR -> {
