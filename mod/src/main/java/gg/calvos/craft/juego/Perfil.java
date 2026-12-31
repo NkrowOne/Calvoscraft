@@ -283,7 +283,7 @@ public final class Perfil {
 		botones.add(Ventanas.discreto(Ventanas.boton("comparator", "Volver a Ajustes", null, 180, orden("/perfil ajustes"))));
 		String t = calla ? "&eSilenciadas hasta las " + Notificaciones.hasta(j) + ". &fLas peticiones, los eventos y los ataques a tu base llegan al chat."
 			: "&fElige qué avisos aparecen en tu pantalla. Si silencias las peticiones, los eventos o los ataques a tu base, llegarán al chat.";
-		Ventanas.abrir(j, "&lNotificaciones", true, DialogAction.CLOSE, List.of(Ventanas.texto(t)), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 2);
+		Ventanas.abrir(j, "&lMi perfil · Notificaciones", true, DialogAction.CLOSE, List.of(Ventanas.texto(t)), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 2);
 	}
 
 	// ---- Qué hay en cada pestaña ----
@@ -561,7 +561,7 @@ public final class Perfil {
 	private static List<Opcion> notificaciones(ServerPlayer j) {
 		List<Opcion> l = new ArrayList<>();
 		boolean calla = Notificaciones.silencio(j);
-		Opcion hora = opcion(Forma.ARRIBA, "campana", "clock", calla ? "Silenciadas hasta las " + Notificaciones.hasta(j) : "Elige qué avisos aparecen en tu pantalla", "", "/perfil silencio").pulsa(calla ? "Reactivar" : "Silenciar una hora");
+		Opcion hora = opcion(Forma.ARRIBA, "campana", "clock", calla ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat" : "Elige qué avisos aparecen en tu pantalla", "", "/perfil silencio").pulsa(calla ? "Reactivar" : "Silenciar una hora");
 		hora.puesto = !calla;
 		l.add(hora);
 		for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {

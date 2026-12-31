@@ -30,7 +30,7 @@ final class Titulos {
 			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
-			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
+			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
 			case "discord" -> 0x4752C4;
 			default -> MenuMisiones.AZUL;
 		};
@@ -45,7 +45,7 @@ final class Titulos {
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje" -> "ciudad";
 			case "tumba" -> "noche";
-			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
+			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
 			case "alerta" -> null;
 			default -> "amanecer";
 		};
@@ -98,6 +98,7 @@ final class Titulos {
 			case "Mi perfil · Ciudad" -> "poste";
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
+			case "Mi perfil · Notificaciones" -> "campana";
 			default -> t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
