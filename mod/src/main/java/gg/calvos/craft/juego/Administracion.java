@@ -89,7 +89,7 @@ final class Administracion {
 			&e/monedas dar Nick 500
 			&e/monedas quitar Nick 200
 			&e/monedas fijar Nick 1000
-			&e/monedas semana &fmuestra cuántas se han creado y gastado""", "calvoscraft:premio_monedas"},
+			&e/monedas semana &fmuestra cuántas se han ganado y en qué se gastan""", "calvoscraft:premio_monedas"},
 		new String[] {"Parcelas", """
 			&fEn &eParcelas &fves cuántas quedan libres y de quién es cada una.
 			&aAsignar &fentrega una parcela libre sin cobrarla, aunque el jugador no esté conectado. Cada jugador puede tener una de cada tamaño.
