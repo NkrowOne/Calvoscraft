@@ -1,0 +1,22 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    " ": 6
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/cielo.png",
+   "height": 8,
+   "ascent": 7,
+   "chars": [
+    "ABCDEFGHIJ",
+    "KLMNOPQRST",
+    "UVWXYZ0123",
+    "456789_.-?"
+   ]
+  }
+ ]
+}

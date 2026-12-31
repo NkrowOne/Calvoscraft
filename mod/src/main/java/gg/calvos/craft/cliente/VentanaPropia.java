@@ -856,7 +856,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
-			p.caja(x, y, w, 8, 4, 0xFF0A1022);
+			p.caja(x, y, w, 8, 4, HUNDIDA);
 			if (this.parte > 0) {
 				p.caja(x, y, Math.max(8, w * this.parte), 8, 4, 0xFFF0A429, ORO, true);
 			}
@@ -1197,7 +1197,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			for (Component f : hijos(c, "fila").stream().skip(desde).toList()) {
 				this.filas.add(hijos(f, "celda"));
 			}
-			this.fila = this.filas.stream().flatMap(List::stream).anyMatch(q -> Marca.leer(q).containsKey("veces")) ? 34 : 26;
+			this.fila = this.filas.stream().flatMap(List::stream).anyMatch(q -> Marca.leer(q).containsKey("premios")) ? 40 : this.filas.stream().flatMap(List::stream).anyMatch(q -> Marca.leer(q).containsKey("veces")) ? 34 : 26;
 		}
 
 		void apretar(float sobra) {
@@ -1230,6 +1230,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					if (q.containsKey("cara")) {
 						p.cara(piel(t), true, cx, c - 8, 16, 4, f % 2 == 0 ? CARTA : HUNDIDA);
 						p.texto("gruesa_13", p.recortar("gruesa_13", t, cabe - 23), cx + 23, c + 4.5F, BLANCO);
+					} else if (q.containsKey("premios")) {
+						this.premios(p, q.get("premios").split(","), t.split(", "), cx, c, cabe);
 					} else {
 						String dibujo = q.get("dibujo"), veces = q.get("veces");
 						if (veces != null) {
@@ -1242,8 +1244,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 							dibujo = q.get("premio");
 						}
 						if (dibujo != null) {
-							if (dibujo.startsWith("item/")) {
-								p.objeto(dibujo.substring(5), cx, c, 18);
+							if (dibujo.startsWith("item/") || dibujo.startsWith("block/")) {
+								p.deMinecraft(dibujo, cx, c, 18);
 							} else {
 								p.imagenDe(dibujo, cx, c - 10, 20, BLANCO);
 							}
@@ -1268,6 +1270,23 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 						p.texto(letra, p.recortar(letra, t, cabe), cx, c + 4, color[0]);
 					}
 				}
+			}
+		}
+
+		/** Dónde empieza cada objeto de una celda, de 0 a 1: el del medio tiene el nombre más largo. */
+		private static final float[] PREMIOS = {0, 0.305F, 0.68F, 1};
+
+		/** Hasta tres objetos en una celda, cada uno con su nombre al lado en dos líneas como mucho. */
+		private void premios(Pintor p, String[] dibujos, String[] nombres, float x, float centro, float ancho) {
+			for (int i = 0; i < dibujos.length; i++) {
+				float ix = x + ancho * PREMIOS[i], cabe = ancho * (PREMIOS[i + 1] - PREMIOS[i]) - 38;
+				p.deMinecraft(dibujos[i], ix, centro, 24);
+				String una = nombres[i], otra = "";
+				for (int k; p.mide("fina_12", una) > cabe && (k = una.lastIndexOf(' ')) > 0; una = una.substring(0, k)) {
+					otra = una.substring(k) + otra;
+				}
+				p.texto("fina_12", una, ix + 31, centro + (otra.isEmpty() ? 4 : -3), BLANCO);
+				p.texto("fina_12", p.recortar("fina_12", otra.strip(), cabe + 6), ix + 31, centro + 11, BLANCO);
 			}
 		}
 	}

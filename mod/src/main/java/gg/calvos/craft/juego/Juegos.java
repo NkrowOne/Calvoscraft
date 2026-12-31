@@ -184,6 +184,15 @@ public final class Juegos {
 		return j.hasAttached(ANTES);
 	}
 
+	/** Lo que llevaba encima antes de entrar. */
+	static Obra.Estado guardado(ServerPlayer j) {
+		return j.getAttached(ANTES);
+	}
+
+	static void guardar(ServerPlayer j, Obra.Estado e) {
+		j.setAttached(ANTES, e);
+	}
+
 
 	// --- Avisos ---------------------------------------------------------------------------------------
 
@@ -669,6 +678,7 @@ public final class Juegos {
 	/** A mirar: volando sobre el escenario y con tomates. */
 	private static void mirar(Jugador p) {
 		p.j.getInventory().clearContent();
+		Deshacer.olvidarPartida(p.j);
 		p.j.removeAllEffects();
 		tomates(p.j);
 		asomar(p);
@@ -717,6 +727,7 @@ public final class Juegos {
 		j.inventoryMenu.getCraftSlots().clearContent();
 		j.inventoryMenu.setCarried(ItemStack.EMPTY);
 		j.getInventory().clearContent();
+		Deshacer.olvidarPartida(j);
 		antes.devolver(j);
 		posar(j);
 		j.inventoryMenu.sendAllDataToRemote();
@@ -811,6 +822,7 @@ public final class Juegos {
 		}
 		p.vivo = true;
 		p.j.getInventory().clearContent();
+		Deshacer.olvidarPartida(p.j);
 		partida.equipar(p);
 		p.j.getInventory().setSelectedSlot(0);
 		p.j.connection.send(new ClientboundSetHeldSlotPacket(0));

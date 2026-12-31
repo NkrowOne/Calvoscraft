@@ -110,7 +110,9 @@ final class Administracion {
 			&e/kick Nick Motivo
 			&e/mute Nick 30m
 			&e/tempban Nick 1d Motivo
-			&e/unban Nick""", "name_tag"},
+			&e/unban Nick
+			&e/clear Nick &fvacía su inventario
+			&e/clear deshacer Nick &fdevuelve cada objeto a su hueco""", "name_tag"},
 		new String[] {"Deshacer destrozos", """
 			&f1. Ve al lugar del destrozo y abre &eDestrozos&f.
 			&f2. Pulsa &eInspeccionar bloques &fy haz clic en uno: verás quién lo cambió.
@@ -163,7 +165,7 @@ final class Administracion {
 		return new CustomAll(BOTON, Optional.of(datos(orden)));
 	}
 
-	private static MutableComponent enChat(String texto, String orden, String ayuda) {
+	static MutableComponent enChat(String texto, String orden, String ayuda) {
 		return Texto.de(texto).withStyle(s -> s.withClickEvent(new ClickEvent.Custom(BOTON, Optional.of(datos(orden)))).withHoverEvent(new HoverEvent.ShowText(Texto.de(ayuda))));
 	}
 

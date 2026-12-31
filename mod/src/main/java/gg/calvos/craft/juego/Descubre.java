@@ -75,8 +75,8 @@ public final class Descubre {
 		new Lugar("roble", "el Gran Roble", "Gran Roble", "En el Barrio Sur", "Una escalera rodea el tronco hasta el mirador.", "oak_log", 8, j -> hito("roble")),
 		new Lugar("jardin", "la Torre Jardín", "Torre Jardín", "En el Barrio Sur", "Diez pisos con plantas en todos los balcones.", "flowering_azalea", 8, j -> hito("jardin")),
 		new Lugar("molino", "el molino", "El Molino", "En el Barrio Sur", "Sus aspas giran en el prado, junto a los animales.", "wheat", 8, j -> hito("molino")),
-		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, un palacio, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
-		new Lugar("suerte", "la Sala de la Suerte", "La Suerte", "En el Palacio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
+		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, el Casino, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
+		new Lugar("suerte", "el Casino", "Casino", "En el Barrio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
 		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Un diseño anterior de la Calvomática, expuesto en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
 		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
 	);
