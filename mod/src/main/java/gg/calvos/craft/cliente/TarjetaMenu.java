@@ -70,21 +70,22 @@ final class TarjetaMenu {
 		}
 		Pintor p = new Pintor(g);
 		float[] sitio = Tablon.sitio(p);
-		// Las que caben sin tapar las barras de jefe ni las tarjetas de la derecha: casi siempre, todas.
-		int caben = que.notas().size(), mas = que.mas();
-		while (caben > 1 && (sitio[0] + Tablon.ancho(caben) > derecha(p) || Rotulos.debajoDeBarras(p.ancho / 2F - sitio[0] - Tablon.ancho(caben)) != 0)) {
-			caben--;
-			mas++;
-		}
 		// La que tenga puesta en Controles; si la ha quitado, la orden.
 		boolean sin = abre.isUnbound();
-		String nombre = sin ? "/perfil" : abre.getTranslatedKeyMessage().getString(), letra = nombre.length() > 1 ? "gruesa_10" : "gruesa_13", tecla = p.recortar(letra, nombre, 96);
-		String dice = sin ? "Escribe" : caben == 1 ? "Mi perfil" : "Abre tu perfil", otros = mas == 0 ? "" : "y " + mas + " más";
-		float ancho = Math.max(TECLA + 2, p.mide(letra, tecla) + 14), pie = ancho + 7 + p.mide("gruesa_13", dice), resto = otros.isEmpty() ? 0 : p.mide("fina_12", otros) + 12;
-		float w = Math.max(Tablon.ancho(caben), pie + resto + 20), h = Tablon.ALTO, y = sitio[1], barras = Rotulos.debajoDeBarras(p.ancho / 2F - sitio[0] - w);
-		if (barras != 0) {
-			y = Math.max(y, barras + Tarjetas.HUECO);
-		}
+		String nombre = sin ? "/perfil" : abre.getTranslatedKeyMessage().getString(), letra = nombre.length() > 1 ? "gruesa_10" : "gruesa_13", tecla = p.recortar(letra, nombre, 96), dice, otros;
+		float ancho = Math.max(TECLA + 2, p.mide(letra, tecla) + 14), pie, w, h = Tablon.ALTO, barras;
+		// Las que caben sin tapar las barras de jefe ni las tarjetas de la derecha: casi siempre, todas.
+		int caben = que.notas().size() + 1;
+		do {
+			caben--;
+			int mas = que.mas() + que.notas().size() - caben;
+			dice = sin ? "Escribe" : caben == 1 ? "Mi perfil" : "Abre tu perfil";
+			otros = mas == 0 ? "" : "y " + mas + " más";
+			pie = ancho + 7 + p.mide("gruesa_13", dice);
+			w = Math.max(Tablon.ancho(caben), pie + (otros.isEmpty() ? 0 : p.mide("fina_12", otros) + 8) + 16);
+			barras = Rotulos.debajoDeBarras(p.ancho / 2F - sitio[0] - w);
+		} while (caben > 1 && (barras != 0 || sitio[0] + w > derecha(p)));
+		float y = barras == 0 ? sitio[1] : Math.max(sitio[1], barras + Tarjetas.HUECO);
 		float entra = suave(visto / ENTRA), sale = seVa == 0 ? 0 : suave((ahora - seVa) / SALE), x = sitio[0] - 26 * (1 - entra) - 26 * sale;
 		p.alfa = entra * (1 - sale);
 		Tablon.tabla(p, x, y, w, h);
@@ -96,7 +97,7 @@ final class TarjetaMenu {
 			}
 			nx += Tablon.NOTA + Tablon.SEPARA;
 		}
-		float tx = otros.isEmpty() ? x + (w - pie) / 2 : x + 12, ty = y + h - Tablon.PIE + 2;
+		float borde = caben == 1 ? 8 : 12, tx = otros.isEmpty() ? x + (w - pie) / 2 : x + borde, ty = y + h - Tablon.PIE + 2;
 		float donde = sin ? tx + p.mide("gruesa_13", dice) + 7 : tx;
 		VentanaPropia.dorado(p, donde, ty, ancho, TECLA, 0, 0);
 		p.texto(letra, tecla, donde + (ancho - p.mide(letra, tecla)) / 2, ty + (letra.equals("gruesa_13") ? 14.5F : 13.5F), VentanaPropia.TINTA);
@@ -104,7 +105,7 @@ final class TarjetaMenu {
 		p.texto("gruesa_13", dice, dx, ty + 16, 0x90000000);
 		p.texto("gruesa_13", dice, dx, ty + 15, Tablon.CREMA);
 		if (!otros.isEmpty()) {
-			p.texto("fina_12", otros, x + w - 12 - p.mide("fina_12", otros), ty + 15, 0xFFF3D9B0);
+			p.texto("fina_12", otros, x + w - borde - p.mide("fina_12", otros), ty + 15, 0xFFF3D9B0);
 		}
 		p.alfa = 1;
 		p.fin();
