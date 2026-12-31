@@ -36,7 +36,7 @@ import net.minecraft.world.item.component.ItemLore;
 public final class MenuTaller extends Botonera {
 	static final String CLAVE = "taller", QUIEN = "roque";
 	private static final Lamina LAMINA = new Lamina("menu_taller.json", "taller");
-	private static final int CLARO = 0xF4F7FF, SUAVE = 0xB9C4DA, APAGADO = 0x7C879E, TINTA = 0x3E2608, NINGUNO = -1;
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xB9C4DA, APAGADO = 0x7C879E, TINTA = 0x3E2608, ROTO = 0xFF9A8A, NINGUNO = -1;
 	/** El centro de cada columna, y su borde. */
 	private static final int[] CENTRO = {34, 88, 142};
 	/** Tres columnas iguales, de la primera a la última casilla del inventario. */
@@ -296,7 +296,7 @@ public final class MenuTaller extends Botonera {
 		int cuesta = Forja.arreglo(i), equipo = Forja.equipo(this.jugador);
 		boolean gratis = this.vales() > 0;
 		if (!this.tactil || cuesta > 0) {
-			this.principal(icono(Items.ANVIL, (cuesta == 0 ? "&7" : "&f") + this.reparar(cuesta), cuesta == 0 ? "&7No hace falta" : gratis ? "&7Te quedan " + this.vales() : "&7Quedará como nuevo"),
+			this.principal(icono(Items.ANVIL, (cuesta == 0 ? "&7" : "&f") + this.reparar(cuesta), cuesta == 0 ? "&7No hace falta" : gratis ? "&7Te quedan " + this.vales() : Propio.rota(this.objeto()) ? "&7Está inutilizado y quedará como nuevo" : "&7Quedará como nuevo"),
 				j -> this.hacer(q -> this.contestar(Forja.reparar(j, q))));
 		}
 		List<ItemStack> sale = Forja.desguace(i);
@@ -553,8 +553,8 @@ public final class MenuTaller extends Botonera {
 			boolean rota = Propio.rota(i);
 			int queda = rota ? 0 : i.getMaxDamage() - i.getDamageValue();
 			// El nombre lo traduce cada cliente: aquí va cómo está, y el objeto lleva el suyo al pasar por encima.
-			String estado = rota ? "Inutilizada" : !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "Muy gastado";
-			t.append(LAMINA.centrar("taller_uso", 6.2, IZQUIERDA, estado, CLARO)).append(LAMINA.centrar("taller_uso", 6.2, DERECHA, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), CLARO))
+			String estado = rota ? "Inutilizado" : !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "Muy gastado";
+			t.append(LAMINA.centrar("taller_uso", 6.2, IZQUIERDA, estado, rota ? ROTO : CLARO)).append(LAMINA.centrar("taller_uso", 6.2, DERECHA, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), CLARO))
 				.append(arte(d.getAsJsonArray("barra"), rota ? 0 : Math.clamp(Math.round(20F * queda / i.getMaxDamage()), 1, 20)));
 		}
 		for (int k = 0; k < PUESTO.length && !solo; k++) {
@@ -588,7 +588,7 @@ public final class MenuTaller extends Botonera {
 			t.append(LAMINA.centrar("taller_precio", 5.8, CENTRO[k], notas[k], vivas[k] ? SUAVE : APAGADO));
 		}
 		this.dibujarSegundo(t, equipo > 0 ? "Equipo ¤" + Texto.numero(equipo) : "Equipo", equipo > 0);
-		dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita reparación" : this.reparar(cuesta), cuesta > 0);
+		dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita " + (Forja.mantiene(i) ? "mantenimiento" : "reparación") : this.reparar(cuesta), cuesta > 0);
 	}
 
 	private void dibujarMejoras(MutableComponent t) {
