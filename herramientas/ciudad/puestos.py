@@ -61,8 +61,8 @@ CAJA = "polydecorations:cardboard_box[facing={}]"
 puesto("paqueteria", "PAQUETERÍA", 8, 19, 3, 2.7, ("stripped_spruce_wood", "yellow_concrete", "blue_concrete"), ("yellow_wool", "white_wool"), ("yellow_concrete", "spruce_planks"),
        [*((i, 2, h, TAQUILLA) for i in (1, 2, 3) for h in (1, 2)), (0, 1, 1, "barrel[facing=north,open=false]"), (0, 1, 2, CAJA.format("west")), (0, 2, 1, "barrel[facing=north,open=false]"), (0, 2, 2, "barrel[facing=north,open=false]"),
         (4, 1, 1, CAJA.format("north")), (4, 2, 1, "barrel[facing=north,open=false]"), (4, 2, 2, CAJA.format("north")),
-        (-1, 1, 0, "polydecorations:spruce_mailbox[facing=north,waterlogged=false]"),
-        (5, 1, 1, "barrel[facing=up,open=false]"), (5, 1, 2, CAJA.format("west")), (5, 2, 1, CAJA.format("east"))],
+        (1, 0, 2, CAJA.format("north")), (-1, 0, 1, "polydecorations:spruce_mailbox[facing=north,waterlogged=false]"),
+        (5, 0, 1, CAJA.format("north")), (5, 1, 1, "barrel[facing=up,open=false]"), (5, 1, 2, CAJA.format("west")), (5, 2, 1, CAJA.format("east"))],
        [])
 
 
