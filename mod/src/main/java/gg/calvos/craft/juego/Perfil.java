@@ -384,8 +384,9 @@ public final class Perfil {
 		return List.of(
 			opcion(Forma.AZULEJO, "juegos", "tnt", "Juegos del Calvo", "Partidas en grupo", "/juegos"),
 			opcion(Forma.AZULEJO, "mercado", "emerald", "Mercado", "Compra y vende", "/mercado").enCiudad(j),
-			opcion(Forma.AZULEJO, "armeria", "iron_sword", "Armería", "Armas, kits y comida", "/armeria").enCiudad(j),
-			opcion(Forma.AZULEJO, "taller", "anvil", "Taller", "Repara y decora tus armas", "/taller").enCiudad(j),
+			opcion(Forma.AZULEJO, "armeria", "iron_sword", "Armería", "Armas, armaduras y kits", "/armeria").enCiudad(j),
+			opcion(Forma.AZULEJO, "sastreria", "brown_bundle", "Sastrería", "Mochilas y complementos", "/sastreria").enCiudad(j),
+			opcion(Forma.AZULEJO, "bazar", "calvoscraft:arma/trompeta", "Bazar", "Armas especiales y música", "/bazar").enCiudad(j),
 			opcion(Forma.AZULEJO, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios por monedas" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
 			opcion(Forma.AZULEJO, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota hasta las " + Concurso.hasta() : Concurso.fase() == Concurso.Fase.CONSTRUIR ? "Tema: " + Concurso.tema() : "El lunes, otro tema", "/concurso"),
 			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),

@@ -307,7 +307,7 @@ public final class Mochila extends Item implements PolymerItem {
 			return;
 		}
 		if (i.isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&fNo llevas ninguna mochila. Candela las vende en su puesto de la plaza. ").append(Texto.boton("&e[Ir al puesto]", "/mercado", "&7Te guía hasta Candela")));
+			j.sendSystemMessage(Texto.aviso("&fNo llevas ninguna mochila. La abuela Pura las vende en su sastrería. ").append(Texto.boton("&e[Ir a la sastrería]", "/sastreria", "&7Te guía hasta la abuela Pura")));
 			return;
 		}
 		abrir(j, i);
@@ -376,9 +376,9 @@ public final class Mochila extends Item implements PolymerItem {
 			return this.aspecto.huecos();
 		}
 
-		/** Si el objeto sigue siendo el mismo y en el mismo sitio. */
+		/** Si el objeto sigue siendo el mismo y en el mismo sitio. Al soltarlo, en el hueco queda el mismo objeto, pero vacío. */
 		boolean vale() {
-			return this.jugador.getInventory().getItem(this.hueco) == this.de && puede(this.jugador);
+			return !this.de.isEmpty() && this.jugador.getInventory().getItem(this.hueco) == this.de && puede(this.jugador);
 		}
 
 		@Override

@@ -31,7 +31,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 
 /**
- * El puesto de Casilda: equipo de combate, kits y comida por monedas. Los precios y las existencias los lleva {@link Existencias}; el dibujo sale de herramientas/generar_menu_armeria.py.
+ * El puesto de Casilda: equipo de combate, kits y pociones por monedas; y la comida que vende Candela. Los precios y las existencias los lleva {@link Existencias}; el dibujo sale de herramientas/generar_menu_armeria.py.
  * Solo vende. Nada de lo que hay aquí se puede vender a Candela ni a los aldeanos, ni convertir en algo que compren: si se añade algo, hay que comprobarlo.
  */
 public final class Armeria {
@@ -42,8 +42,8 @@ public final class Armeria {
 	private static final int ORO = 0xFFD66E, CLARO = 0xF4F7FF;
 
 	private enum Pestana {
-		BASICO("Básico", Items.STONE_SWORD, "Pan, manzanas y equipo sencillo"), KITS("Kits", Items.IRON_CHESTPLATE, "Equipo completo en una sola compra"),
-		ARMAS("Armas", Items.DIAMOND_SWORD, "Armas, armaduras y munición"), COMIDA("Provisiones", Items.COOKED_BEEF, "Comida y pociones");
+		BASICO("Básico", Items.STONE_SWORD, "Equipo sencillo y defensa de tu base"), KITS("Kits", Items.IRON_CHESTPLATE, "Equipo completo en una sola compra"),
+		ARMAS("Armas", Items.DIAMOND_SWORD, "Armas, armaduras y munición"), POCIONES("Pociones", Items.BREWING_STAND, "Para beber y para lanzar");
 
 		final String nombre, nota;
 		final Item icono;
@@ -70,8 +70,8 @@ public final class Armeria {
 
 	static {
 		GENERO.put(Pestana.BASICO, List.of(
-			new Fila(Items.CAMPFIRE, "Comida y utensilios", List.of(
-				basico("pan", 22, Items.BREAD, 4), basico("manzanas", 22, Items.APPLE, 4), basico("antorchas", 22, Items.TORCH, 8), basico("pico", 22, Items.STONE_PICKAXE, 1)
+			new Fila(Items.STONE_PICKAXE, "Utensilios", List.of(
+				basico("antorchas", 22, Items.TORCH, 8), basico("pico", 22, Items.STONE_PICKAXE, 1), basico("pala", 20, Items.STONE_SHOVEL, 1), basico("azada", 20, Items.STONE_HOE, 1)
 			)),
 			new Fila(Items.STONE_SWORD, "Armas sencillas", List.of(
 				basico("espada", 24, Items.STONE_SWORD, 1), basico("hacha", 24, Items.STONE_AXE, 1), basico("arco", 32, Items.BOW, 1), basico("flechas", 24, Items.ARROW, 8), basico("escudo", 36, Items.SHIELD, 1)
@@ -103,21 +103,59 @@ public final class Armeria {
 				uno("mechero", 45, 6, "hierro", Items.FLINT_AND_STEEL, 1), uno("experiencia", 135, 6, null, Items.EXPERIENCE_BOTTLE, 8), uno("totem", 1350, 1, "oro", Items.TOTEM_OF_UNDYING, 1)
 			))
 		));
-		GENERO.put(Pestana.COMIDA, List.of(
-			new Fila(Items.COOKED_BEEF, "Platos calientes", List.of(
-				uno("filete", 90, 12, "ternera", Items.COOKED_BEEF, 16), uno("chuletas", 90, 12, "ternera", Items.COOKED_PORKCHOP, 16), uno("cordero", 70, 12, null, Items.COOKED_MUTTON, 16), uno("pollo", 70, 12, null, Items.COOKED_CHICKEN, 16),
-				uno("salmon", 70, 12, "pescado", Items.COOKED_SALMON, 16), uno("conejo", 60, 12, null, Items.COOKED_RABBIT, 16)
+		GENERO.put(Pestana.POCIONES, List.of(
+			new Fila(Items.POTION, "Para el combate", List.of(
+				pocion("curacion", 90, 8, Items.POTION, Potions.STRONG_HEALING), pocion("regeneracion", 100, 6, Items.POTION, Potions.REGENERATION), pocion("fuerza", 105, 6, Items.POTION, Potions.STRENGTH),
+				pocion("velocidad", 70, 8, Items.POTION, Potions.SWIFTNESS), pocion("fuego", 75, 8, Items.POTION, Potions.LONG_FIRE_RESISTANCE)
 			)),
-			new Fila(Items.GOLDEN_APPLE, "Dulces y especialidades", conPlatos(List.of(
-				uno("galletas", 40, 12, "trigo", Items.COOKIE, 16), uno("tarta_calabaza", 70, 10, "trigo", Items.PUMPKIN_PIE, 8), uno("tarta", 60, 8, "trigo", Items.CAKE, 1), uno("zanahorias_oro", 135, 8, "oro", Items.GOLDEN_CARROT, 16),
-				uno("manzanas_oro", 180, 6, "oro", Items.GOLDEN_APPLE, 2)
-			), plato("hamburguesa", 75, 10, "ternera", "hamburger", 8), plato("pasta", 85, 10, "ternera", "pasta_with_meatballs", 8), plato("galletas_miel", 45, 12, "trigo", "honey_cookie", 16))),
-			new Fila(Items.BREWING_STAND, "Pociones", List.of(
-				pocion("curacion", 90, 8, Items.POTION, Potions.STRONG_HEALING), pocion("curacion_lanzar", 115, 6, Items.SPLASH_POTION, Potions.STRONG_HEALING), pocion("regeneracion", 100, 6, Items.POTION, Potions.REGENERATION),
-				pocion("fuerza", 105, 6, Items.POTION, Potions.STRENGTH), pocion("velocidad", 70, 8, Items.POTION, Potions.SWIFTNESS), pocion("fuego", 75, 8, Items.POTION, Potions.LONG_FIRE_RESISTANCE),
-				pocion("nocturna", 60, 8, Items.POTION, Potions.LONG_NIGHT_VISION), pocion("agua", 60, 8, Items.POTION, Potions.LONG_WATER_BREATHING)
+			new Fila(Items.SPYGLASS, "Para explorar", List.of(
+				pocion("nocturna", 60, 8, Items.POTION, Potions.LONG_NIGHT_VISION), pocion("agua", 60, 8, Items.POTION, Potions.LONG_WATER_BREATHING), pocion("caida", 80, 6, Items.POTION, Potions.LONG_SLOW_FALLING),
+				pocion("salto", 65, 6, Items.POTION, Potions.LEAPING), pocion("invisible", 120, 4, Items.POTION, Potions.INVISIBILITY)
+			)),
+			new Fila(Items.SPLASH_POTION, "Para lanzar", List.of(
+				pocion("curacion_lanzar", 115, 6, Items.SPLASH_POTION, Potions.STRONG_HEALING), pocion("regeneracion_lanzar", 120, 4, Items.SPLASH_POTION, Potions.REGENERATION), pocion("lentitud_lanzar", 90, 6, Items.SPLASH_POTION, Potions.SLOWNESS),
+				pocion("debilidad_lanzar", 90, 6, Items.SPLASH_POTION, Potions.WEAKNESS), pocion("veneno_lanzar", 110, 6, Items.SPLASH_POTION, Potions.POISON), pocion("dano_lanzar", 115, 6, Items.SPLASH_POTION, Potions.STRONG_HARMING)
 			))
 		));
+	}
+
+	/** La comida, que vende Candela en el mercado: sigue las mismas reglas de precio y existencias que lo de la armería. */
+	private static final List<Fila> COMIDA = List.of(
+		new Fila(Items.COOKED_BEEF, "Platos calientes", List.of(
+			uno("filete", 90, 12, "ternera", Items.COOKED_BEEF, 16), uno("chuletas", 90, 12, "ternera", Items.COOKED_PORKCHOP, 16), uno("cordero", 70, 12, null, Items.COOKED_MUTTON, 16), uno("pollo", 70, 12, null, Items.COOKED_CHICKEN, 16),
+			uno("salmon", 70, 12, "pescado", Items.COOKED_SALMON, 16), uno("conejo", 60, 12, null, Items.COOKED_RABBIT, 16)
+		)),
+		new Fila(Items.BREAD, "Pan, fruta y verdura", conPlatos(List.of(
+			basico("pan", 22, Items.BREAD, 4), basico("manzanas", 22, Items.APPLE, 4), uno("zanahorias_oro", 135, 8, "oro", Items.GOLDEN_CARROT, 16), uno("manzanas_oro", 180, 6, "oro", Items.GOLDEN_APPLE, 2)
+		), plato("hamburguesa", 75, 10, "ternera", "hamburger", 8), plato("pasta", 85, 10, "ternera", "pasta_with_meatballs", 8))),
+		new Fila(Items.CAKE, "Dulces", conPlatos(List.of(
+			uno("galletas", 40, 12, "trigo", Items.COOKIE, 16), uno("tarta_calabaza", 70, 10, "trigo", Items.PUMPKIN_PIE, 8), uno("tarta", 60, 8, "trigo", Items.CAKE, 1)
+		), plato("galletas_miel", 45, 12, "trigo", "honey_cookie", 16)))
+	);
+
+	/** Un plato en el estante del mercado. @param precio el de ahora; @param pega por qué no se puede comprar, o null */
+	record Plato(int fila, int columna, ItemStack muestra, List<Component> notas, int precio, String pega, IntFunction<String> comprar) {
+	}
+
+	static List<Plato> comida(ServerPlayer j, boolean tactil) {
+		List<Plato> l = new ArrayList<>();
+		for (int f = 0; f < COMIDA.size(); f++) {
+			List<Articulo> suyos = COMIDA.get(f).articulos;
+			for (int c = 0; c < suyos.size(); c++) {
+				Articulo a = suyos.get(c);
+				int precio = Existencias.precio(a.ficha);
+				l.add(new Plato(f, c, a.cosas.getFirst().get(), notas(j, a, precio, tactil), precio, pega(j, a), visto -> comprar(j, a, visto)));
+			}
+		}
+		return l;
+	}
+
+	static String rotulo(int fila) {
+		return COMIDA.get(fila).nombre;
+	}
+
+	static Item icono(int fila) {
+		return COMIDA.get(fila).icono;
 	}
 
 	private Armeria() {
@@ -199,7 +237,7 @@ public final class Armeria {
 		if (huecos(j) < sitio) {
 			return sitio == 1 ? "Tu inventario está lleno." : "Necesitas " + sitio + " huecos libres.";
 		}
-		if (!Parcelas.pagar(id, precio, "Compras en la armería")) {
+		if (!Parcelas.pagar(id, precio, COMIDA.stream().anyMatch(q -> q.articulos.contains(a)) ? "Comida del mercado" : "Compras en la armería")) {
 			return "Te faltan monedas.";
 		}
 		a.cosas.forEach(c -> j.getInventory().add(c.get()));
@@ -266,7 +304,7 @@ public final class Armeria {
 				case BASICO -> "¿Qué necesitas?";
 				case KITS -> "Listo para llevar.";
 				case ARMAS -> "Elige con calma.";
-				case COMIDA -> "No salgas sin comer.";
+				case POCIONES -> "No las agites demasiado.";
 			});
 		}
 
@@ -427,26 +465,30 @@ public final class Armeria {
 		}
 
 		private List<Component> notas(Articulo a, int precio) {
-			Existencias.Ficha f = a.ficha;
-			List<Component> l = new ArrayList<>();
-			int quedan = f.basica() ? 1 : Existencias.quedan(f);
-			String cuesta = (this.saldo() >= precio ? "&e" : "&c") + Texto.numero(precio) + " monedas";
-			if (quedan < 1) {
-				l.add(linea("&cAgotado &7· vuelve en " + horas(Existencias.espera(f))));
-			} else {
-				l.add(linea(cuesta));
-			}
-			if (a.kit() && !this.tactil) {
-				for (Supplier<ItemStack> s : a.cosas) {
-					ItemStack i = s.get();
-					// El nombre lo traduce cada cliente a su idioma.
-					l.add(linea("&7· ").copy().append(i.getHoverName().copy().withStyle(ChatFormatting.GRAY)).append(linea(i.getCount() > 1 ? "&7 ×" + i.getCount() : "")));
-				}
-			}
-			if (!f.basica() && quedan > 0 && Existencias.leQuedan(this.jugador.getUUID(), f) < 1) {
-				l.add(linea("&cHoy ya no puedes comprar más"));
-			}
-			return l;
+			return Armeria.notas(this.jugador, a, precio, this.tactil);
 		}
+	}
+
+	private static List<Component> notas(ServerPlayer j, Articulo a, int precio, boolean tactil) {
+		Existencias.Ficha f = a.ficha;
+		List<Component> l = new ArrayList<>();
+		int quedan = f.basica() ? 1 : Existencias.quedan(f);
+		String cuesta = (Parcelas.cuenta(j.getUUID()).monedas >= precio ? "&e" : "&c") + Texto.numero(precio) + " monedas";
+		if (quedan < 1) {
+			l.add(Botonera.linea("&cAgotado &7· vuelve en " + horas(Existencias.espera(f))));
+		} else {
+			l.add(Botonera.linea(cuesta));
+		}
+		if (a.kit() && !tactil) {
+			for (Supplier<ItemStack> s : a.cosas) {
+				ItemStack i = s.get();
+				// El nombre lo traduce cada cliente a su idioma.
+				l.add(Botonera.linea("&7· ").copy().append(i.getHoverName().copy().withStyle(ChatFormatting.GRAY)).append(Botonera.linea(i.getCount() > 1 ? "&7 ×" + i.getCount() : "")));
+			}
+		}
+		if (!f.basica() && quedan > 0 && Existencias.leQuedan(j.getUUID(), f) < 1) {
+			l.add(Botonera.linea("&cHoy ya no puedes comprar más"));
+		}
+		return l;
 	}
 }

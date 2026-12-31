@@ -2,7 +2,7 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
-   "resumen": "Mi perfil con pestañas, baúl por pasos y amigos en el mapa",
+   "resumen": "mochilas, paquetería, Mi perfil con pestañas y baúl por pasos",
    "apartados": [
     {
      "icono": "player_head",
@@ -26,7 +26,7 @@
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
     ]},
     {"icono": "brown_bundle", "titulo": "Mochilas", "cambios": [
-     "Lleva más objetos contigo: Candela vende mochilas en su puesto de la plaza, de 9, 18 y 27 huecos.",
+     "Lleva más objetos contigo: la abuela Pura vende mochilas de 9, 18 y 27 huecos en su sastrería, en el centro. Escribe &e/sastreria&f y sigue la flecha.",
      "Elige entre tres estilos, Explorador, Montaña y Mercader, y doce colores. Todos cuestan lo mismo.",
      {"texto": "Ábrela con clic derecho, en la mano o en el inventario, o escribe &e/mochila&f.", "solo": "java"},
      {"texto": "Tenla en la mano y úsala para abrirla, o escribe &e/mochila&f.", "solo": "bedrock"},

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja lo que comparten los puestos de la plaza (mercado, armería e inmobiliaria): el panel con su toldo, el monedero, los estantes y las etiquetas de los precios. Lo coloca Toldo.java.
+"""Dibuja lo que comparten los puestos de la plaza (mercado, armería, sastrería, bazar e inmobiliaria): el panel con su toldo, el monedero, los estantes y las etiquetas de los precios. Lo coloca Toldo.java.
 
     python3 puesto.py
 """
@@ -13,9 +13,9 @@ from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, E, ESPACIOS, LINE
 from generar_menu_misiones import Hoja
 
 #: Quién atiende cada puesto.
-QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo"}
+QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura", "bazar": "gus"}
 #: El color de cada puesto: tono, en grados, y cuánto. Lo que sale en azul en el dibujo toma ese; None lo deja en azul marino.
-COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1)}
+COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8), "bazar": (322, 0.85)}
 #: Lo más alto del dibujo. El panel sube más que los otros menús para que quepa el toldo con quien atiende.
 ARRIBA = -24
 #: Dónde caen los tres estantes.
@@ -176,7 +176,7 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {
         "fondo": {q: piezas(tenir(fondo(), *c), X0, ARRIBA, letras, prov, f"puesto_fondo_{q}") for q, c in COLORES.items()},
-        "estantes": {q: [[piezas(tenir(estante(y, r), *COLORES[q]), 4, y - 3, letras, prov, f"puesto_estante_{q}{f}{r:d}") for r in (False, True)] for f, y in enumerate(ESTANTES)] for q in ("mercado", "armeria")},
+        "estantes": {q: [[piezas(tenir(estante(y, r), *COLORES[q]), 4, y - 3, letras, prov, f"puesto_estante_{q}{f}{r:d}") for r in (False, True)] for f, y in enumerate(ESTANTES)] for q in ("mercado", "armeria", "sastreria")},
         "casillas": [suelta(marco(18, 4), y - 1, letras, prov, f"puesto_casilla{f}") for f, y in enumerate(ESTANTES)],
         "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
         "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],

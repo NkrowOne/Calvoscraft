@@ -27,7 +27,7 @@ SUELO = 125.5
 CABE = (80, 80)
 #: Desde cuánto por encima se mira, en grados.
 CABECEO = 14
-TIENDAS = {"bazar": (268, 0.95), "sastreria": (330, 0.8)}
+TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria")}
 VACIOS = {"pompa"}
 #: Lo que va en el maniquí: los mismos números que COLGADOS, en juego/Espalda.java.
 COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4)}

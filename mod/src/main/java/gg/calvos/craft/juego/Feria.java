@@ -5,6 +5,7 @@ import gg.calvos.craft.juego.Premios.Rareza;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -117,6 +118,8 @@ public final class Feria {
 		final List<Paso> pasos;
 		int van;
 		int falta;
+		/** Si es una muestra de la tienda: suena sin llevarlo en la mano. */
+		boolean muestra;
 
 		Tocando(String que, List<Paso> pasos) {
 			this.que = que;
@@ -208,7 +211,7 @@ public final class Feria {
 		} else {
 			Parcelas.cambiar(id, c -> {
 				c.feria.add(o.clave);
-				c.avisos.add("&fComo ganador del torneo, has conseguido la &6&l" + o.nombre + "&f. Recógela en el taller de Casilda.");
+				c.avisos.add("&fComo ganador del torneo, has conseguido la &6&l" + o.nombre + "&f. Recógela en el bazar de Gus.");
 			});
 		}
 	}
@@ -231,7 +234,7 @@ public final class Feria {
 			return InteractionResult.PASS;
 		}
 		if (!tiene(j.getUUID(), o)) {
-			j.sendSystemMessage(Texto.de("&cEs de otro jugador. &fConsigue el tuyo en la Calvomática"), true);
+			j.sendSystemMessage(Texto.de("&cEs de otro jugador. &fConsigue el tuyo en el bazar"), true);
 			return InteractionResult.FAIL;
 		}
 		int ahora = CalvosCraft.servidor().getTickCount();
@@ -378,13 +381,35 @@ public final class Feria {
 		j.sendSystemMessage(Texto.de(n == 0 ? "&7No hay mascotas tuyas en pie cerca" : n == 1 ? "&aTu mascota acude a tu lado" : "&aTus " + n + " mascotas acuden a tu lado"), true);
 	}
 
+	/** Si en la tienda se puede escuchar. */
+	static boolean suena(Objeto o) {
+		return MELODIAS.containsKey(o.clave) || Set.of("cencerro", "silbato", "bocina", "matasuegras").contains(o.clave);
+	}
+
+	/** Una muestra: su melodía, o cómo suena una vez. */
+	static void oir(ServerPlayer j, Objeto o) {
+		List<List<Paso>> suyas = MELODIAS.get(o.clave);
+		if (suyas != null) {
+			Tocando t = new Tocando(o.clave, suyas.getFirst());
+			t.muestra = true;
+			TOCAN.put(j.getUUID(), t);
+			return;
+		}
+		switch (o.clave) {
+			case "cencerro" -> sonar(j, SoundEvents.NOTE_BLOCK_COW_BELL.value(), VOLUMEN, 0.8F);
+			case "silbato" -> sonar(j, SoundEvents.NOTE_BLOCK_FLUTE.value(), VOLUMEN, 1.9F);
+			case "bocina" -> sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2, 1.6F);
+			default -> sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 1, 1.8F);
+		}
+	}
+
 	public static void tick(MinecraftServer s) {
 		Pompas.tick();
 		int ahora = s.getTickCount();
 		TOCAN.entrySet().removeIf(x -> {
 			ServerPlayer j = s.getPlayerList().getPlayer(x.getKey());
 			Tocando t = x.getValue();
-			if (j == null || !j.isAlive() || de(j.getMainHandItem()) != de(t.que) && de(j.getOffhandItem()) != de(t.que)) {
+			if (j == null || !j.isAlive() || !t.muestra && de(j.getMainHandItem()) != de(t.que) && de(j.getOffhandItem()) != de(t.que)) {
 				return true;
 			}
 			if (t.falta-- > 0) {

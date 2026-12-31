@@ -16,7 +16,7 @@ from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, BRONCE, CLARO, E,
 from generar_mochilas import COLORES, ESTILOS, retrato
 
 VERDE = ((132, 222, 158), (74, 172, 104))
-MERCADO = puesto.COLORES["mercado"]
+SASTRERIA = puesto.COLORES["sastreria"]
 #: El hueco en el que se ve, a la izquierda; los botones empiezan en la cuarta casilla.
 VISTA = (5, 36, 53, 70)
 NOMBRES = ("Explorador", "Montaña", "Mercader")
@@ -98,7 +98,7 @@ def cuerpo():
     l = Lienzo(4, 18, 168, 108)
     puesto.boton(l, 5, 46)
     l.trazo([(12.6, 23.6), (9.8, 26.4), (12.6, 29.2)], 1.4, (205, 219, 244))
-    l.texto("Mercado", 30.5, 29, 6.6, (205, 219, 244), "ms")
+    l.texto("Volver", 30.5, 29, 6.6, (205, 219, 244), "ms")
     x, y, w, h = VISTA
     l.caja(x, y, w, h, 5, (7, 12, 26))
     l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 4.2, tono((60, 96, 158), (18, 30, 60), y, y + h - 12))
@@ -172,7 +172,7 @@ def main():
         "fondos": [piezas(fondo(n), X0, Y0, letras, prov, f"mochila_fondo{n}") for n in (1, 2, 3)],
         "frentes": [piezas(frente(n), X0, Y0, letras, prov, f"mochila_frente{n}") for n in (1, 2, 3)],
         "figuras": {q: [[piezas(c, 3, -11, letras, prov, f"mochila_{q}_{t}{k}") for k, c in enumerate(capas)] for t, capas in enumerate(l)] for q, l in figuras.items()},
-        "cuerpo": piezas(Image.alpha_composite(puesto.tenir(cuerpo().lista(), *MERCADO), muestras()), 4, 18, letras, prov, "mochila_cuerpo"),
+        "cuerpo": piezas(Image.alpha_composite(puesto.tenir(cuerpo().lista(), *SASTRERIA), muestras()), 4, 18, letras, prov, "mochila_cuerpo"),
         "estilos": [piezas(elegida(36, k), 60, 35, letras, prov, f"mochila_estilo{k}") for k in range(3)],
         "tallas": [piezas(elegida(54, k), 60, 35, letras, prov, f"mochila_talla{k}") for k in range(3)],
         "marcas": [puesto.suelta(marca(), 72 + 18 * f, letras, prov, f"mochila_marca{f}") for f in range(2)],

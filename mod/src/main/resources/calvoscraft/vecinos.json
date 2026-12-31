@@ -484,9 +484,9 @@
    "fin": ["Los panes con forma de gato se acaban antes de las diez. Hay gente que hace cola en pijama.", "Me han pedido un pan con forma de don Anselmo. Le estoy poniendo cara de quejarse."]
   },
   {
-   "id": "gus", "nombre": "Gus Bemol", "oficio": "músico callejero", "ruta": 13, "sentido": -1, "mano": "goat_horn",
+   "id": "gus", "nombre": "Gus Bemol", "oficio": "músico y dueño del bazar", "puesto": "bazar", "ruta": 13, "sentido": -1, "mano": "goat_horn",
    "ropa": ["#E04696", "#24242C", "#CE345C"], "alto": 2.58,
-   "hola": "Soy Gus Bemol, cantautor. Escribo canciones sobre calvos y vivo en la más absoluta pobreza.",
+   "hola": "Soy Gus Bemol, cantautor. De las canciones no se vive, así que he abierto un bazar. Haz clic en mí para ver lo que tengo.",
    "frases": [
     "Toco de oído. El bolsillo también me lo toco, pero nunca suena.",
     "Hoy he dado un concierto en silencio. Ha sido el más aplaudido de mi carrera.",
@@ -503,6 +503,10 @@
     "Me preguntan si vivo de la música. Digamos que la música vive de mí."
    ],
    "manana": ["Por la mañana tengo la voz más grave. Y el humor, y las deudas."],
+   "tienda": [
+    "Mira, elige y pruébalo.", "Se puede tocar. Con cuidado.", "Todo suena, hasta la sartén.", "Rarezas con garantía. Más o menos.", "Pregunta sin miedo.",
+    "Esto no lo tiene nadie.", "Hoy invito a escuchar.", "Afinado esta mañana."
+   ],
    "noche": ["La noche es para las baladas. Las canto bajito, porque los vecinos ya han tirado todas las botas."],
    "lluvia": ["Llueve sobre un músico sin techo. No me digas que no es una canción."],
    "finde": ["El fin de semana hago doble sesión: por la tarde canto y por la noche pido perdón."],
@@ -520,9 +524,9 @@
    "fin": ["Me han pedido la canción de los calvos para una boda. El novio lloró. La novia no lo sabía.", "Ahora escribo una canción sobre el codo. Nadie le ha escrito nunca al codo, y ya entiendo por qué."]
   },
   {
-   "id": "pura", "nombre": "Abuela Pura", "oficio": "tejedora de gorros", "ruta": 7, "sentido": 1, "mano": "string",
+   "id": "pura", "nombre": "Abuela Pura", "oficio": "sastra y tejedora de gorros", "puesto": "sastreria", "ruta": 7, "sentido": 1, "mano": "string",
    "ropa": ["#BEA0DC", "#785482", "#EC788C"], "alto": 2.62,
-   "hola": "Soy Pura y tejo gorros. ¿Vas a salir así, con la cabeza al aire? Ay, criatura.",
+   "hola": "Soy Pura y llevo la sastrería. ¿Vas a salir así, sin gorro y sin mochila? Ay, criatura. Haz clic en mí y lo arreglamos.",
    "frases": [
     "Una ciudad llena de calvos y nadie me compra un gorro. Luego se le enfría la cabeza a don Anselmo y dice las gilipolleces que dice.",
     "Come algo antes de salir de la ciudad, corazón. Y si te atacan, patada en los huevos y a correr.",
@@ -539,6 +543,10 @@
     "Tengo un botón de cada vecino. No preguntes cómo los he conseguido."
    ],
    "manana": ["Buenos días, cielo. ¿Has desayunado? No me mientas, que se me hinchan las narices."],
+   "tienda": [
+    "¿Qué necesitas, corazón?", "Pasa, pasa, no te quedes ahí.", "Está cosido a conciencia.", "Mira qué puntadas, cielo.", "Elige color, sin prisas.",
+    "Con esto vas la mar de bien.", "Lleva doble costura.", "No la cargues de piedras."
+   ],
    "noche": ["A estas horas refresca. Ponte una chaqueta, que luego vienen los mocos."],
    "lluvia": ["¡Pero tápate la cabeza, criatura, que está cayendo la de Dios!"],
    "finde": ["El domingo hago croquetas para todos los vecinos. Quien prefiera las de su madre, que se vaya a casa de su madre, coño."],
