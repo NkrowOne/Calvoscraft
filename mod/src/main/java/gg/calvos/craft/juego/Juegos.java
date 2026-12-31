@@ -168,7 +168,7 @@ public final class Juegos {
 	// --- Avisos ---------------------------------------------------------------------------------------
 
 	static void sonar(ServerPlayer j, SoundEvent cual, float fuerza, float tono) {
-		j.connection.send(new ClientboundSoundPacket(net.minecraft.core.Holder.direct(cual), SoundSource.PLAYERS, j.getX(), j.getY(), j.getZ(), fuerza, tono, j.getRandom().nextLong()));
+		j.connection.send(new ClientboundSoundPacket(net.minecraft.core.Holder.direct(cual), SoundSource.PLAYERS, j.getX(), j.getY(), j.getZ(), fuerza, tono, Azar.SORTEO.nextLong()));
 	}
 
 	static void titulo(ServerPlayer j, String titulo, String debajo, int entra, int dura, int sale) {

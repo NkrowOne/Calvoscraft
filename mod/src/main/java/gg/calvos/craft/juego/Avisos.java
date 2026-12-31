@@ -30,7 +30,7 @@ public final class Avisos {
 	}
 
 	static void sonar(ServerPlayer j, SoundEvent cual, float fuerza, float tono) {
-		j.connection.send(new ClientboundSoundPacket(Holder.direct(cual), SoundSource.MASTER, j.getX(), j.getEyeY(), j.getZ(), fuerza, tono, j.getRandom().nextLong()));
+		j.connection.send(new ClientboundSoundPacket(Holder.direct(cual), SoundSource.MASTER, j.getX(), j.getEyeY(), j.getZ(), fuerza, tono, Azar.SORTEO.nextLong()));
 	}
 
 	/** Quien no tiene los gráficos del servidor, como en Bedrock, lo ve con la letra de siempre. */

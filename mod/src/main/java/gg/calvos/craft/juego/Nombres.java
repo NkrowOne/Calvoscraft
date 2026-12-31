@@ -60,11 +60,17 @@ public final class Nombres {
 		return orden;
 	}
 
-	/** Lo rellena Solstice al arrancar: si el primero ha ignorado al segundo. */
+	/** Los rellena Solstice al arrancar: si el primero ha ignorado al segundo; el otro, para quien no está conectado. */
 	public static BiPredicate<ServerPlayer, ServerPlayer> ignorados = (quien, autor) -> false;
+	public static BiPredicate<UUID, UUID> ignoradosDe = (quien, autor) -> false;
 
 	public static boolean ignora(ServerPlayer quien, ServerPlayer autor) {
 		return autor != null && ignorados.test(quien, autor);
+	}
+
+	static boolean ignora(UUID quien, ServerPlayer autor) {
+		ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
+		return j != null ? ignora(j, autor) : ignoradosDe.test(quien, autor.getUUID());
 	}
 
 	public static Optional<GameProfile> perfil(String nombre) {

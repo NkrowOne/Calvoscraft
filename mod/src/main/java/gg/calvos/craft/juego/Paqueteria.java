@@ -15,9 +15,14 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
@@ -48,6 +53,8 @@ public final class Paqueteria {
 	static final String CLAVE = "paqueteria", FIGURA = "paquetes", TITULO = "Paquetería", ENVIOS = "Mis envíos", ENVIAR = "Enviar un paquete";
 	/** Lo que cabe en el buzón de cada jugador, y lo que puede tener en él un mismo remitente sin que se haya recogido. */
 	static final int BUZON = 24, POR_REMITENTE = 6;
+	/** Lo que puede tener sin recoger entre todos los buzones, y los envíos ya recogidos que se conservan de cada remitente. */
+	private static final int EN_CAMINO = 60, TERMINADOS = 40;
 	static final String PERSONAL = "Los premios y las piezas de tu base no se pueden enviar.";
 	/** Todo va en el mismo archivo: una caja llena de libros escritos ocuparía más que lo demás junto. */
 	private static final int LETRAS_MAXIMAS = 40_000;
@@ -80,6 +87,16 @@ public final class Paqueteria {
 		private void poner(ItemStack que) {
 			this.objeto = codificar(que);
 			this.visto = que.copy();
+		}
+
+		/** Ya recogido, solo hace falta para enseñarlo: se guarda sin lo que llevaba dentro. */
+		private void recoger() {
+			this.recogido = System.currentTimeMillis();
+			ItemStack antes = this.ver(), solo = new ItemStack(antes.getItem());
+			solo.copyFrom(DataComponents.CUSTOM_NAME, antes);
+			solo.copyFrom(DataComponents.ITEM_NAME, antes);
+			solo.copyFrom(DataComponents.ITEM_MODEL, antes);
+			this.poner(solo);
 		}
 	}
 
@@ -135,7 +152,14 @@ public final class Paqueteria {
 
 	private static void guardar() {
 		long limite = System.currentTimeMillis() - RECUERDO;
-		datos.paquetes.removeIf(p -> p.objetos.stream().allMatch(o -> o.recogido > 0) && p.ultimo() < limite);
+		Map<UUID, Integer> terminados = new HashMap<>();
+		Set<Paquete> sobran = Collections.newSetFromMap(new IdentityHashMap<>());
+		for (Paquete p : datos.paquetes.reversed()) {
+			if (p.objetos.stream().allMatch(o -> o.recogido > 0) && (terminados.merge(p.de, 1, Integer::sum) > TERMINADOS || p.ultimo() < limite)) {
+				sobran.add(p);
+			}
+		}
+		datos.paquetes.removeIf(sobran::contains);
 		try {
 			Archivos.escribir(archivo, GSON.toJson(datos));
 		} catch (IOException e) {
@@ -181,7 +205,12 @@ public final class Paqueteria {
 
 	/** Cuántos objetos más puede dejarle. */
 	static int caben(UUID de, UUID para) {
-		return Math.clamp(POR_REMITENTE - suyos(de, para).size(), 0, libres(para));
+		return Math.clamp(POR_REMITENTE - suyos(de, para).size(), 0, Math.min(libres(para), quedan(de)));
+	}
+
+	/** Cuántos objetos más puede enviar hasta que se recojan otros. */
+	private static int quedan(UUID de) {
+		return Math.max(0, EN_CAMINO - envios(de).stream().mapToInt(p -> p.pendientes().size()).sum());
 	}
 
 	private static List<Paquete> envios(UUID de) {
@@ -217,8 +246,7 @@ public final class Paqueteria {
 		if (para.equals(j.getUUID())) {
 			return "No puedes enviarte paquetes. Para guardar tus objetos, usa /baul.";
 		}
-		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(para);
-		if (otro != null && Nombres.ignora(otro, j)) {
+		if (Nombres.ignora(para, j)) {
 			return Parcelas.nombre(para) + " no acepta paquetes tuyos.";
 		}
 		return null;
@@ -232,7 +260,7 @@ public final class Paqueteria {
 		}
 		int caben = caben(j.getUUID(), para);
 		if (cosas.size() > caben) {
-			return caben == 0 ? "Su buzón se ha llenado." : "En su buzón ya solo " + (caben == 1 ? "cabe 1 objeto." : "caben " + caben + " objetos.");
+			return caben == 0 ? "Ya no caben más objetos." : "En su buzón ya solo " + (caben == 1 ? "cabe 1 objeto." : "caben " + caben + " objetos.");
 		}
 		Paquete p = new Paquete();
 		for (ItemStack i : cosas) {
@@ -252,7 +280,12 @@ public final class Paqueteria {
 		p.para = para;
 		p.enviado = System.currentTimeMillis();
 		datos.paquetes.add(p);
-		guardar();
+		try {
+			guardar();
+		} catch (UncheckedIOException e) {
+			datos.paquetes.remove(p);
+			return "No se ha podido enviar el paquete. Inténtalo de nuevo más adelante.";
+		}
 		avisar(p);
 		return null;
 	}
@@ -297,7 +330,7 @@ public final class Paqueteria {
 		int antes = que.getCount();
 		j.getInventory().add(que);
 		if (que.isEmpty()) {
-			h.objeto.recogido = System.currentTimeMillis();
+			h.objeto.recoger();
 		} else if (que.getCount() < antes) {
 			h.objeto.poner(que);
 		}
@@ -445,7 +478,8 @@ public final class Paqueteria {
 		UUID para = titular(id);
 		String pega = pega(j, para);
 		if (pega == null && caben(j.getUUID(), para) == 0) {
-			pega = libres(para) == 0 ? "El buzón de " + Parcelas.nombre(para) + " está lleno. Podrás enviarle objetos cuando lo vacíe."
+			pega = quedan(j.getUUID()) == 0 ? "Tienes demasiados objetos sin recoger. Espera a que los recojan o recupéralos en «" + ENVIOS + "»."
+				: libres(para) == 0 ? "El buzón de " + Parcelas.nombre(para) + " está lleno. Podrás enviarle objetos cuando lo vacíe."
 				: "Ya tienes " + POR_REMITENTE + " objetos en el buzón de " + Parcelas.nombre(para) + ". Podrás enviarle más cuando los recoja.";
 		}
 		if (pega != null) {

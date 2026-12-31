@@ -35,7 +35,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -129,6 +128,8 @@ public final class Suerte {
 		final Premio premio;
 		int t;
 		boolean dado;
+		/** La rueda gira otra vez cuando termine de enseñarse. */
+		boolean repite;
 
 		Tirada(UUID quien, int[] sale, int apuesta, int monedas, int fichas, boolean bote, Premio premio) {
 			this.quien = quien;
@@ -283,14 +284,14 @@ public final class Suerte {
 		});
 	}
 
-	/** El objeto apuntado, si le cabe. Se guarda al momento, como en el mercado. */
+	/** El objeto apuntado, si le cabe; mientras construye o juega una partida, va a su baúl. Se guarda al momento, como en el mercado. */
 	private static boolean darObjeto(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (Mercado.lleno(j)) {
+		if (Mercado.lleno(j) && j.isAlive() && !Obra.activa(j) && !Juegos.juega(j)) {
 			return false;
 		}
 		Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(c.suerteObjeto));
-		j.getInventory().add(new ItemStack(item, c.suerteCuantos));
+		Baul.entregar(j, new ItemStack(item, c.suerteCuantos));
 		Parcelas.cambiar(j.getUUID(), q -> {
 			q.suerteObjeto = null;
 			q.suerteCuantos = 0;
@@ -362,8 +363,7 @@ public final class Suerte {
 			ensenar(j, "&eHaz un hueco en el inventario para poder recibir el premio");
 			return;
 		}
-		RandomSource azar = j.getRandom();
-		int[] sale = {azar.nextInt(SalaSuerte.CARAS), azar.nextInt(SalaSuerte.CARAS), azar.nextInt(SalaSuerte.CARAS)};
+		int[] sale = {Azar.SORTEO.nextInt(SalaSuerte.CARAS), Azar.SORTEO.nextInt(SalaSuerte.CARAS), Azar.SORTEO.nextInt(SalaSuerte.CARAS)};
 		int[] linea = {CARRETES[0][sale[0]], CARRETES[1][sale[1]], CARRETES[2][sale[2]]};
 		int veces = paga(linea[0], linea[1], linea[2]);
 		Premio premio = premio(m.tema, linea);
@@ -493,17 +493,17 @@ public final class Suerte {
 		if (gratis) {
 			Parcelas.cambiar(j.getUUID(), c -> c.suerteGratis = Economia.hoy());
 		}
-		empezar(j.getUUID(), j.getRandom(), precio);
+		empezar(j.getUUID(), precio);
 	}
 
-	private static void empezar(UUID id, RandomSource azar, int precio) {
-		int gajo = azar.nextInt(GAJOS.length), que = GAJOS[gajo];
+	private static void empezar(UUID id, int precio) {
+		int gajo = Azar.SORTEO.nextInt(GAJOS.length), que = GAJOS[gajo];
 		// «Otra vez» vale lo que una tirada si no llega a repetirse.
 		int monedas = que == OTRA ? PRECIO_RUEDA : Math.max(0, que), fichas = que == FICHA ? 1 : 0;
 		cobrar(id, "Rueda de la suerte", precio, monedas, fichas, null);
 		enRueda = new Tirada(id, new int[] {gajo}, PRECIO_RUEDA, monedas, fichas, false, null);
 		// Se para en cualquier punto de su gajo.
-		SalaSuerte.rueda().girar(-(gajo + (azar.nextDouble() - 0.5) * 0.84) * 360 / GAJOS.length);
+		SalaSuerte.rueda().girar(-(gajo + (Azar.SORTEO.nextDouble() - 0.5) * 0.84) * 360 / GAJOS.length);
 		sonar(SalaSuerte.rueda().frente(0, 3, 1), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5F, 1.3F);
 	}
 
@@ -523,9 +523,10 @@ public final class Suerte {
 			ServerLevel nivel = CalvosCraft.servidor().overworld();
 			ServerPlayer j = jugador(t.quien);
 			Vec3 arriba = SalaSuerte.rueda().frente(0, 3.7, 1.3);
-			if (que == OTRA && j != null) {
+			if (que == OTRA && j != null && !t.dado) {
 				// Lo apuntado era por si no llegaba a repetirse.
 				t.dado = true;
+				t.repite = true;
 				Parcelas.cambiar(t.quien, c -> c.suertePremio = Math.max(0, c.suertePremio - PRECIO_RUEDA));
 				cartel(nivel, "&a&l¡OTRA VEZ!", 2, arriba);
 				ensenar(j, "&aLa rueda gira otra vez, gratis");
@@ -553,11 +554,8 @@ public final class Suerte {
 		}
 		if (n >= SalaSuerte.GIRO + ENSENA_RUEDA) {
 			enRueda = null;
-			ServerPlayer j = jugador(t.quien);
-			if (GAJOS[t.sale[0]] == OTRA && j != null) {
-				empezar(t.quien, j.getRandom(), 0);
-			} else if (GAJOS[t.sale[0]] == OTRA) {
-				dar(t.quien, "Premios de la rueda", PRECIO_RUEDA, 0);
+			if (t.repite) {
+				empezar(t.quien, 0);
 			}
 		}
 	}
@@ -629,6 +627,10 @@ public final class Suerte {
 		}
 		if (enRueda != null && (quien == null || enRueda.quien.equals(quien))) {
 			dar(enRueda, "Premios de la rueda");
+			if (enRueda.repite) {
+				enRueda.repite = false;
+				dar(enRueda.quien, "Premios de la rueda", PRECIO_RUEDA, 0);
+			}
 		}
 	}
 

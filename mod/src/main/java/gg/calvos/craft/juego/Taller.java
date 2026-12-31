@@ -12,6 +12,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gg.calvos.craft.CalvosCraft;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -47,6 +48,9 @@ public final class Taller {
 	private static final Map<String, Integer> ARREGLO = Map.of("wooden", 20, "stone", 20, "leather", 20, "golden", 30, "copper", 30, "chainmail", 40, "iron", 40, "diamond", 150, "netherite", 300);
 	private static final Map<Item, Integer> ARREGLO_ESPECIAL = Map.of(Items.ELYTRA, 300, Items.MACE, 250, Items.TRIDENT, 200, Items.BOW, 80, Items.CROSSBOW, 80, Items.SHIELD, 40);
 	private static final int ARREGLO_COMUN = 40, MINIMO = 5;
+	/** Cuándo puede recuperar otra vez cada objeto de feria quien ya lo ha hecho, y cada cuánto. */
+	private static final Map<String, Integer> RECUPERADOS = new HashMap<>();
+	private static final int ENTRE_RECUPERAR = 60 * 60 * 20;
 
 	/** Lo que puede salir en la vitrina. */
 	private record Pieza(String nombre, Item item, int precio, Map<ResourceKey<Enchantment>, Integer> encantos) {
@@ -363,7 +367,7 @@ public final class Taller {
 			objeto(j, o, null);
 			return;
 		}
-		objeto(j, o, "&a" + devolver(j, o));
+		objeto(j, o, "&f" + devolver(j, o));
 	}
 
 	/** Le da otra vez uno que ha perdido. */
@@ -371,6 +375,14 @@ public final class Taller {
 		if (!Feria.tiene(j.getUUID(), o) || loTiene(j, o)) {
 			return "Está en tu inventario o en tu baúl.";
 		}
+		String cual = j.getUUID() + o.clave();
+		int ahora = CalvosCraft.servidor().getTickCount(), falta = RECUPERADOS.getOrDefault(cual, ahora) - ahora;
+		if (falta > 0) {
+			int minutos = Math.ceilDiv(falta, 1200);
+			return "Lo has recuperado hace poco. Podrás volver a hacerlo en " + minutos + (minutos == 1 ? " minuto." : " minutos.");
+		}
+		RECUPERADOS.values().removeIf(t -> t <= ahora);
+		RECUPERADOS.put(cual, ahora + ENTRE_RECUPERAR);
 		Baul.entregar(j, Feria.objeto(o));
 		Mercado.asentar(j);
 		sonar(j, SoundEvents.ITEM_PICKUP, 1);

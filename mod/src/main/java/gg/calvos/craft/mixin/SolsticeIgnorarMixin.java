@@ -1,6 +1,8 @@
 package gg.calvos.craft.mixin;
 
 import gg.calvos.craft.juego.Nombres;
+import java.util.Collection;
+import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -19,5 +21,13 @@ abstract class SolsticeIgnorarMixin {
 	@Inject(method = "init", at = @At("RETURN"))
 	private void calvoscraft$compartir(CallbackInfo ci) {
 		Nombres.ignorados = this::isIgnoring;
+		Nombres.ignoradosDe = (quien, autor) -> {
+			try {
+				Object datos = this.getClass().getMethod("getPlayerData", UUID.class).invoke(this, quien);
+				return ((Collection<?>) datos.getClass().getField("ignoredPlayers").get(datos)).contains(autor);
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				return false; // Si una versión nueva cambia por dentro, solo cuenta para quien está conectado.
+			}
+		};
 	}
 }

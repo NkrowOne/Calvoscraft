@@ -218,7 +218,7 @@ public final class Calvomatica {
 		List<Premios.Premio> premios = new ArrayList<>();
 		int antes = sinOro(Parcelas.cuenta(id), capsula), cuenta = antes;
 		for (int i = 0; i < cuantas; i++) {
-			Premios.Premio x = Premios.sacar(capsula, j.getRandom(), cuenta + 1 >= SEGURO);
+			Premios.Premio x = Premios.sacar(capsula, Azar.SORTEO, cuenta + 1 >= SEGURO);
 			cuenta = x.rareza() == Premios.Rareza.CALVA ? 0 : cuenta + 1;
 			premios.add(x);
 		}
@@ -241,7 +241,7 @@ public final class Calvomatica {
 			sinOro(c, capsula, sinOro);
 		});
 		ServerLevel nivel = (ServerLevel) j.level();
-		actual = new Tirada(j, pide, premios, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
+		actual = new Tirada(j, pide, premios, p, new Ruleta(nivel, EJE, MIRADOR, p, Azar.SORTEO));
 		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la máquina entera.
 		if (j.isPassenger()) {
 			j.stopRiding();

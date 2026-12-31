@@ -3,13 +3,13 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -192,7 +192,7 @@ public final class Premios {
 		return List.copyOf(l);
 	}
 
-	static Premio sacar(Capsula capsula, RandomSource azar, boolean seguroDorado) {
+	static Premio sacar(Capsula capsula, RandomGenerator azar, boolean seguroDorado) {
 		Rareza r = Rareza.CALVA;
 		if (!seguroDorado) {
 			int n = azar.nextInt(100);

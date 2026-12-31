@@ -139,7 +139,7 @@ public final class Economia {
 		boolean doble = Monumento.fiesta(hoy());
 		int veces = doble ? 2 : 1;
 		Regalo previsto = regalo(id, dia, hoy());
-		boolean sorpresa = previsto.fichas == 0 && j.getRandom().nextInt(SORPRESA) == 0;
+		boolean sorpresa = previsto.fichas == 0 && Azar.SORTEO.nextInt(SORPRESA) == 0;
 		Regalo r = sorpresa ? new Regalo(previsto.monedas, veces, previsto.objetos) : previsto;
 		Parcelas.cambiar(id, c -> {
 			if (c.dia == 0) {
