@@ -57,6 +57,7 @@ import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.MenuRestaurar;
 import gg.calvos.craft.juego.MenuTaller;
 import gg.calvos.craft.juego.Mostrador;
+import gg.calvos.craft.juego.Jornal;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Indicacion;
 import gg.calvos.craft.juego.Misiones;
@@ -68,6 +69,7 @@ import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Paqueteria;
 import gg.calvos.craft.juego.Parcelas;
+import gg.calvos.craft.juego.Paseo;
 import gg.calvos.craft.juego.PiezaBase;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Perfil;
@@ -180,6 +182,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
+		Jornal.registrar();
 		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
 			Rotulos.registrar();
 		}
@@ -274,6 +277,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Juegos.tick(s);
 			Carga.tick(s);
 			Concurso.tick(s);
+			Paseo.tick(s);
 			Caza.tick(s);
 			Explora.tick(s);
 			Cabecillas.tick(s);
@@ -365,6 +369,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			}
 			Voz.olvidar(j.getUUID());
 			Portales.olvidar(j.getUUID());
+			Paseo.salir(j.getUUID());
 			Parcelas.guardar();
 		});
 	}

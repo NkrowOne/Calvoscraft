@@ -375,6 +375,8 @@ public final class Comandos {
 					}
 				}))))
 				.then(literal("visitar").then(numero().executes(c -> desdeCasa(c, Comandos::ver))).then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> desdeCasa(c, Comandos::visitar))))
+				.then(pasear())
+				.then(literal("gusta").then(numero().executes(c -> con(c, (j, x) -> Paseo.gustar(j, cual(x), true))).then(literal("quitar").executes(c -> con(c, (j, x) -> Paseo.gustar(j, cual(x), false))))))
 				.then(
 					literal("amigo")
 						.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
@@ -423,6 +425,14 @@ public final class Comandos {
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}
 
+	private static LiteralArgumentBuilder<CommandSourceStack> pasear() {
+		var l = literal("pasear").executes(c -> desdeCasa(c, (j, x) -> MenuPaseo.abrir(j))).then(literal("siguiente").executes(c -> desdeCasa(c, (j, x) -> Paseo.siguiente(j))));
+		for (Paseo.Clase cual : Paseo.Clase.values()) {
+			l.then(literal(cual.clave()).executes(c -> desdeCasa(c, (j, x) -> Paseo.empezar(j, cual))));
+		}
+		return l;
+	}
+
 	private static void gestos(CommandDispatcher<CommandSourceStack> d) {
 		var g = literal("gestos").executes(c -> con(c, (j, x) -> Gestos.abrir(j))).then(literal("parar").executes(c -> con(c, (j, x) -> Gestos.parar(j))));
 		for (Gestos.Gesto cual : Gestos.Gesto.values()) {
@@ -454,6 +464,7 @@ public final class Comandos {
 	static void ir(ServerPlayer j, Plano.Parcela p) {
 		BlockPos e = p.entrada();
 		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), 180, 0, true);
+		Paseo.llega(j, p);
 	}
 
 	/** A la parcela; si hay varias, a elegir; si no hay ninguna, se da la primera. */

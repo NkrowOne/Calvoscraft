@@ -326,7 +326,7 @@ public final class Perfil {
 			.map(e -> opcion(Forma.FILA, e.figura, e.icono, e.nombre, "Hoy a las " + Asalto.RELOJ.format(e.cuando), e.orden).pulsa("Ver")).orElse(null);
 	}
 
-	/** Lo que espera algo de él, primero lo que se puede recoger ya. Lo que ya ha hecho no ocupa sitio: entran el evento de hoy, los recados y la obra de la ciudad. */
+	/** Lo que espera algo de él, primero lo que se puede recoger ya. Lo que ya ha hecho no ocupa sitio: entran el evento de hoy, los recados, su parcela y la obra de la ciudad. */
 	private static List<Opcion> hoy(ServerPlayer j) {
 		UUID id = j.getUUID();
 		List<Opcion> l = new ArrayList<>();
@@ -374,6 +374,9 @@ public final class Perfil {
 		List<String> recados = Recados.pendientes(id);
 		if (!recados.isEmpty()) {
 			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · ¤" + Recados.PAGA + " cada uno", "/misiones recados").pulsa("Ver"));
+		}
+		if (!Jornal.cobrado(id) && !Parcelas.de(id).isEmpty()) {
+			l.add(opcion(Forma.FILA, "parcela", "bricks", "Construye en tu parcela", Jornal.MINUTOS + " minutos de obra · ¤" + Jornal.PAGA, "/parcela").lleva(Jornal.lleva(id), Jornal.MINUTOS));
 		}
 		Monumento obra = Monumento.actual();
 		if (!obra.terminada()) {
@@ -504,6 +507,7 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "comida", "calvoscraft:arma/pizza", "Pizza Calva", "Pizzas y dulces", "/comida").enCiudad(j),
 			opcion(Forma.AZULEJO, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios al azar" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
 			opcion(Forma.AZULEJO, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota tu favorita" : Concurso.fase() == Concurso.Fase.CONSTRUIR ? "Tema: " + Concurso.tema() : "El lunes, otro tema", "/concurso"),
+			opcion(Forma.AZULEJO, "parcela", "spyglass", "Ver parcelas", "Las de los demás", "/parcela pasear").enCiudad(j),
 			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),
 			opcion(Forma.AZULEJO, "busca", "target", "Se busca", busca == 0 ? "Nadie por ahora" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
 			opcion(Forma.AZULEJO, "poste", "compass", "Viajar", "A otro barrio", "/perfil viajar").enCiudad(j)

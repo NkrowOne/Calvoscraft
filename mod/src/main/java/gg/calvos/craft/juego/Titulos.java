@@ -72,7 +72,7 @@ final class Titulos {
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
-			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO -> "parcela";
+			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO, MenuPaseo.TITULO -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
 			case "Tragaperras", "Rueda de la suerte", "El bote", "Megaloot", "La Veta", "La Caída", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
 			case "Veintiuna" -> "veintiuna";
