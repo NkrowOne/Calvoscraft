@@ -55,14 +55,13 @@ public final class Vinculos {
 
 	/** Los que se pueden elegir. Son los mismos que en Ivy (src/calvoscraft/vinculos.js). */
 	enum Aviso {
-		BASE("shield", "Ataques a tu base", "Cuando la piratean o necesita atención"),
-		BUZON("chest", "Ventas, paquetes y monedas", "Lo que recibes mientras no juegas"),
-		EVENTOS("clock", "Eventos a punto de empezar", "Torneo, asalto, caza y concurso");
+		BASE("Ataques a tu base", "Cuando la piratean o necesita atención"),
+		BUZON("Ventas, paquetes y monedas", "Lo que recibes mientras no juegas"),
+		EVENTOS("Eventos a punto de empezar", "Torneo, asalto, caza y concurso");
 
-		final String icono, nombre, explica;
+		final String nombre, explica;
 
-		Aviso(String icono, String nombre, String explica) {
-			this.icono = icono;
+		Aviso(String nombre, String explica) {
 			this.nombre = nombre;
 			this.explica = explica;
 		}
@@ -235,7 +234,7 @@ public final class Vinculos {
 		List<ActionButton> botones = new ArrayList<>();
 		if (Central.conectada()) {
 			cuerpo.add(texto("&fVincula tu cuenta de Discord con la del juego" + (cobra ? "" : " para tener el rol &bMinecrafter") + ". Ivy te avisará por mensaje privado si atacan tu base."));
-			botones.add(principal(boton("lead", "&a&lVincular mi cuenta", null, 220, orden("/discord vincular"))));
+			botones.add(principal(boton(cobra ? "calvoscraft:premio_monedas" : "lead", "&a&lVincular mi cuenta", null, 220, orden("/discord vincular"))));
 		} else {
 			cuerpo.add(texto("&fHabla con los demás jugadores, resuelve tus dudas y recibe el rol &bMinecrafter&f."));
 		}
@@ -259,7 +258,7 @@ public final class Vinculos {
 		} else {
 			for (Aviso a : Aviso.values()) {
 				boolean puesto = e.avisos.contains(a.clave());
-				botones.add(boton(a.icono, (puesto ? "&a" : "&7") + a.nombre + ": " + (puesto ? "sí" : "no"), "&7" + a.explica, 220, orden("/discord avisos " + a.clave())));
+				botones.add(boton(puesto ? "lime_dye" : "gray_dye", (puesto ? "&a" : "&7") + a.nombre + ": " + (puesto ? "sí" : "no"), "&7" + a.explica, 220, orden("/discord avisos " + a.clave())));
 			}
 		}
 		botones.add(discreto(boton("&cDesvincular", "&7Pide confirmación", 220, orden("/discord desvincular"))));
@@ -315,10 +314,10 @@ public final class Vinculos {
 		Ventanas.abrir(
 			j, "&lVincular Discord", true, DialogAction.CLOSE,
 			List.of(
-				texto("&fTu código\n&e&l" + suelto),
+				cifras(new Cifra("Tu código", suelto), new Cifra("Caduca en", "15 minutos")),
 				texto(
 					(toca ? "&f1. En el navegador, entra en &b" + pagina.replace("https://", "") + "&f.\n2. Escribe tu código.\n3. Continúa con Discord." : "&f1. Abre la página y comprueba que aparece tu nombre.\n2. Continúa con Discord.")
-						+ "\n\n&7Caduca en 15 minutos. No se lo des a nadie."
+						+ "\n\n&7No le des el código a nadie."
 				)
 			),
 			List.of(), botones, null, 1

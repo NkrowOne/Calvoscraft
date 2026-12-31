@@ -31,6 +31,7 @@ final class Titulos {
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
 			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> 0x2B7380;
+			case "discord" -> 0x4752C4;
 			default -> MenuMisiones.AZUL;
 		};
 	}
