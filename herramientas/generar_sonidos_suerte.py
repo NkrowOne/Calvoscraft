@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Los sonidos de las tragaperras (Suerte.java y Lluvia.java), calculados desde cero: sin muestras ni grabaciones de nadie.
+"""Los sonidos de las tragaperras (Suerte.java y Lluvia.java) y de las máquinas grandes (sonidos_maquinas.py), calculados desde cero: sin muestras ni grabaciones de nadie.
 
   python3 herramientas/generar_sonidos_suerte.py               escribe los .ogg y sus entradas en las listas de Java y de Bedrock (hace falta ffmpeg)
   python3 herramientas/generar_sonidos_suerte.py --oir carpeta  una tirada entera de cada estilo en un .wav, para escucharla
@@ -337,7 +337,8 @@ def todos():
     q = dict(comunes())
     for e in ESTILOS:
         q |= {f"giro_{e}": giro_de(e), f"para_{e}": para_de(e), f"gana_{e}": gana_de(e), f"grande_{e}": grande_de(e)}
-    return q
+    import sonidos_maquinas  # usa los instrumentos de aquí
+    return q | sonidos_maquinas.todos()
 
 
 def onda(x):

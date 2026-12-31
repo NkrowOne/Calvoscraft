@@ -178,7 +178,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
+    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "casino/")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -326,7 +326,7 @@ def globos():
     """Los que siempre dicen lo mismo: (texto, tamaño, si se vuelve hacia quien mira). Tienen que coincidir con lo que pone Globo en Bedrock."""
     niveles = {k: (nombre, color[1]) for k, nombre, color in re.findall(r'(PELUSILLA|MECHON|MELENA|CALVA)\("[^"]+", "([^"]+)", "(&\w)"', PREMIOS)}
     assert len(niveles) == 4
-    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte()
+    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte() + bedrock_maquinas.textos()
 
 
 def monedas_suerte():
@@ -1022,6 +1022,7 @@ def obras():
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     # Lo que está quieto en la Sala de la Suerte (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
+    modelos += bedrock_maquinas.OBRAS
     # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
     ciudad = datos_ciudad()
     comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"]}
@@ -1039,7 +1040,7 @@ def obras():
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
             piezas = sum(cubos(m, atlas, escala).values(), [])
-            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/")) and m != "glorieta/suelo":
+            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo":
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
             if vivas.get(m):  # lo mueve una_talla() por ese hueso
@@ -1074,7 +1075,7 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
-        if n.startswith(("suerte_", "rotulo_")):
+        if n.startswith(("suerte_", "rotulo_", "casino_")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
     cual, tallas = P("cual"), ["", *map(talla, (m for m, _ in modelos))]
     for t in sorted(set(tallas)):
@@ -1262,7 +1263,7 @@ def lluvia():
         c = entre(f"(v.t - v.recoge - {r(k * 0.6)}) / {n('RECOGE'):g}")
         lejos = llegan[0] + llegan[1] * suelto(k, 0.7549)
         cae = [f"math.lerp({va(l * abren[0], l * abren[1], h)}, {destino[0]:g}, {c} * {c})",
-               f"math.lerp({sale[0]:g} * (1 - {a}) + {4 * n('SALTO'):g} * {a} * (1 - {a}) + {4 * n('BOTE'):g} * {b} * (1 - {b}) + {n('SUELO'):g}, {destino[1]:g}, {c} * {c})",
+               f"math.lerp({P('sale')} * (1 - {a}) + {4 * n('SALTO'):g} * {a} * (1 - {a}) + {4 * n('BOTE'):g} * {b} * (1 - {b}) + {n('SUELO'):g}, {destino[1]:g}, {c} * {c})",
                f"math.lerp({va(sale[1], lejos, h)}, {destino[2]:g}, {c} * {c})"]
         mide = f"{s} <= 0 ? 0 : math.min({entre(f'{s} / 2')}, {entre(f'(1 - {c}) * 3')})"
         gira = (f"540 * {h} - 450", f"{r(suelto(k, 0.27) * 360)} + 200 * {c}")
@@ -1324,6 +1325,9 @@ def chispa():
 FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote")
 
 if __name__ == "__main__":
+    import bedrock_maquinas
+
+    FIGURAS += bedrock_maquinas.FIGURAS
     retratos()
     gorros()
     chispa()
@@ -1334,6 +1338,7 @@ if __name__ == "__main__":
     avioneta()
     suerte()
     lluvia()
+    bedrock_maquinas.todas()
     guardar(DATOS / "bedrock.json", datos)
     for n in FIGURAS:
         print(n, sum(f.stat().st_size for f in (BEDROCK / f"textures/entity/{n}").iterdir()) // 1024, "KB de dibujos,", (BEDROCK / f"models/entity/{n}.geo.json").stat().st_size // 1024, "KB de formas")

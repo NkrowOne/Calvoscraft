@@ -139,7 +139,7 @@ public final class SalaSuerte {
 
 	// --- Las tragaperras ---------------------------------------------------------------------------------------
 
-	public static final class Maquina {
+	public static final class Maquina implements Lluvia.Fuente {
 		private static final float MEDIO = 0.85F;
 
 		public final int apuesta;
@@ -295,11 +295,13 @@ public final class SalaSuerte {
 			Lluvia.ganar(nivel, this, quien, cuantas, objeto);
 		}
 
-		Quaternionf frente() {
+		@Override
+		public Quaternionf frente() {
 			return this.sitio.frente();
 		}
 
 		/** Un punto delante de la máquina, para sonidos y chispas. */
+		@Override
 		public Vec3 frente(double alto, double delante) {
 			return this.sitio.en(0, alto, delante);
 		}
@@ -309,6 +311,7 @@ public final class SalaSuerte {
 			return this.sitio.en(1.3, alto, 0.6);
 		}
 
+		@Override
 		public float giro() {
 			return this.sitio.giro;
 		}
