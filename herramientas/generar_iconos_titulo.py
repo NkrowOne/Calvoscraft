@@ -874,6 +874,21 @@ def regalo():
 
 
 @icono
+def paquetes():
+    """Una caja de cartón precintada, con su etiqueta, y otra más pequeña encima."""
+    m = Mini(22, 30, 20)
+    carton, claro, cinta = (196, 146, 92), (214, 166, 110), (240, 214, 160)
+    m.caja(-7.4, 0, -6, 7.4, 10, 6, carton)
+    m.caja(-7.5, 6.8, -6.1, 7.5, 10.1, 6.1, claro)
+    m.caja(-1.5, 6, -6.4, 1.5, 10.4, 6.4, cinta, liso=True)
+    m.caja(2.6, 1.4, -6.4, 6.4, 5, -6, BLANCO, ["wwwww", "wnnnw", "wwwww", "wnnww"], liso=True)
+    m.caja(-4.6, 10.2, -3.6, 3, 16.4, 3.4, claro)
+    m.caja(-4.7, 12.4, -3.8, 3.1, 13.8, 3.6, ROJO, liso=True)
+    m.caja(-1.6, 10.2, -3.8, 0, 16.6, 3.6, ROJO, liso=True)
+    return m
+
+
+@icono
 def juego_calva():
     """La cabeza del fraile, con su cerco de pelo y una pompa de champú."""
     m = Mini(20, 26, 22)

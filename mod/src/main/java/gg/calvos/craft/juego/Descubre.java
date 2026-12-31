@@ -53,6 +53,7 @@ public final class Descubre {
 		new Lugar("mercado", "el mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
 		new Lugar("armeria", "la armería", "Armería", "En la plaza", "Aquí tienes armas, kits y comida.", "iron_sword", 5, j -> atiende("armeria")),
 		new Lugar("inmobiliaria", "la inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),
+		new Lugar(Paqueteria.CLAVE, "la paquetería", "Paquetería", "En la plaza", "Deja objetos a otros jugadores y recoge los tuyos.", "chest", 5, j -> atiende(Paqueteria.CLAVE)),
 		new Lugar("podio", "el podio del torneo", "Podio", "En la plaza", "Gana el torneo del viernes y tu figura ocupará su lugar.", "gold_ingot", 5, j -> Recompensas.delTorneo() == null ? null : Campeon.donde()),
 		new Lugar("noria", "la noria", "Noria", "En el Barrio Oeste", "Haz clic derecho en el andén para subir.", "lantern", 5, j -> Lugares.cerca(j, "NORIA")),
 		new Lugar("poste", "el poste de viaje", "Poste", "En la plaza", "Tócalo y elige a qué parte de la ciudad quieres ir.", "end_portal_frame", 4, j -> poste("plaza")),

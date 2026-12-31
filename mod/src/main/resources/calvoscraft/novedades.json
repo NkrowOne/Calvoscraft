@@ -25,6 +25,12 @@
      "Conservas todos tus objetos: los que superan tus huecos aparecen en filas apagadas, de las que solo puedes retirarlos.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
     ]},
+    {"icono": "chest", "titulo": "Paquetería", "cambios": [
+     "Deja objetos a otro jugador, aunque no esté en línea: escribe &e/paquetes&f en la ciudad, elige para quién son y pulsa «Enviar paquete».",
+     "Puedes tener hasta 6 objetos en el buzón de cada jugador. En «Mis envíos» ves qué has enviado y si ya lo ha recogido.",
+     "Tu buzón tiene 24 huecos. Cuando te llega un paquete, el chat te avisa y te da un botón para recogerlo.",
+     "Si te equivocas, puedes recuperar un paquete mientras no lo hayan recogido."
+    ]},
     {"icono": "grass_block", "titulo": "Parcelas", "cambios": [
      "Al hacer clic en la placa de una parcela verás su barrio, si la zona es transitada, cuántos vecinos tiene y a qué distancia está la plaza.",
      {"texto": "Haz clic derecho en la placa de tu parcela para ver quién puede construir contigo y añadir o quitar a alguien.", "solo": "java"},

@@ -273,7 +273,7 @@ public enum Monumento implements StringRepresentable {
 	private static void anunciar(String que, String mas, boolean boton) {
 		MutableComponent aviso = Texto.destacado("obra", "&f&l" + que + " &f" + mas + (boton ? " " : ""));
 		if (boton) {
-			aviso.append(Texto.boton("&a[Ver la obra]", "/monedas estatua", "&7Lo que falta y los premios por aportar"));
+			aviso.append(Texto.boton("&a[Ver la obra]", "/monedas estatua", "&7Progreso de la obra y premios por aportar"));
 		}
 		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(j)) {

@@ -305,7 +305,7 @@ final class Administracion {
 		}
 		confirmar(
 			fuente.getPlayer(), "¿Liberar la parcela " + p.id() + "?",
-			"&fEs de &6" + Parcelas.nombre(t.dueno) + "&f. Se eliminará &ctodo lo construido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven.",
+			"&fEs de &6" + Parcelas.nombre(t.dueno) + "&f. Se eliminarán &clas construcciones&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven.",
 			"No, conservarla", "&cSí, eliminar el contenido", "/parcela admin liberar " + p.id() + " confirmar", "/admin parcela " + p.id()
 		);
 		return 1;
