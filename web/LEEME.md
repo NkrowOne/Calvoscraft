@@ -66,6 +66,7 @@ Explica solo lo que ya está en el juego. Si cambian los precios, los comandos o
 | `CUPONES_SECRETO` | Web y juego, el mismo | Al menos 32 letras al azar, por ejemplo las de `openssl rand -hex 32` |
 | `CUPONES_REAL` | Web | Con `si` se admite una clave que cobra de verdad. Sin ella, la web la rechaza |
 | `STRIPE_GESTIONADO` | Web | Con `no`, el vendedor eres tú y no Stripe (Managed Payments): el IVA, las facturas y las reclamaciones pasan a ser cosa tuya |
+| `TITULAR_NOMBRE`, `TITULAR_NIF`, `TITULAR_DOMICILIO`, `TITULAR_CORREO` | Web | Quién vende. Salen en el aviso legal y en las condiciones. Sin los cuatro no se abre la venta real |
 | `CUPONES_WEB` | Juego | La dirección de esta web, si no es `https://minecraft.calvos.gg` |
 
 En Stripe, los avisos van a `https://DIRECCIÓN/cupones/aviso`, con estos sucesos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created` y `charge.dispute.closed`.
@@ -73,10 +74,12 @@ En Stripe, los avisos van a `https://DIRECCIÓN/cupones/aviso`, con estos suceso
 - **Quién compra:** el juego da un enlace firmado que dura media hora. En Bedrock, un código de ocho letras que se escribe en la página.
 - **Tarjeta:** se escribe en la página de Stripe. Por esta web no pasa.
 - **Entrega:** el juego pregunta en `/cupones/juego`, con su firma, y apunta cada compra una sola vez por su identificador. Cada diez minutos hace un repaso con los avisos que guarda Stripe, así que no se pierde nada aunque la web o el juego se reinicien.
-- **Devolución:** se hace en Stripe y el juego retira los cupones. Si ya se han gastado, el saldo queda por debajo de cero.
+- **Devolución:** se hace en Stripe, o la pide el comprador en la propia página (abajo), y el juego retira los cupones. Si ya se han gastado, retira lo último comprado con ellos.
+- **Desistimiento:** durante catorce días, cada compra de «Tus compras» lleva «Desistir del contrato aquí». Devuelve solo la parte de los cupones sin usar, contando como gastados los más antiguos. Con `STRIPE_GESTIONADO=no`, activa en Stripe los correos de las devoluciones: la ley pide un justificante.
+- **Condiciones:** `/cupones/condiciones`, en `publico/condiciones.html`. Con una clave de prueba se presentan como borrador. Si cambian los precios, los plazos o lo que se vende, hay que revisarlas y cambiar su fecha.
 - **Modo de prueba:** con una clave de prueba, solo los administradores del juego pueden abrir la compra.
 
-Los paquetes están en `PAQUETES`, en `cupones.js`, y en `publico/cupones.html`. Para probar la compra entera sin cuenta de Stripe:
+Los precios están en `PAQUETES` y `SUELTO`, en `cupones.js`; los paquetes de la página, en `publico/cupones.html`, y sus ejemplos, en `EJEMPLOS`. El precio suelto está también en `SUELTO`, en `juego/Cupones.java`. Para probar la compra entera sin cuenta de Stripe:
 
     node pruebas/stripe_falso.js 4242 http://127.0.0.1:8080/cupones/aviso whsec_x
     STRIPE_CLAVE=sk_test_x STRIPE_AVISO=whsec_x CUPONES_SECRETO=… STRIPE_API=http://127.0.0.1:4242 STRIPE_PAGINA=http://127.0.0.1:4242 npm start
@@ -110,7 +113,8 @@ Estas otras se dibujan sin abrir Minecraft. Si cambian la ciudad o los gorros, v
 - `portada/crear_portada.py`: el mapa de la ciudad (`plano`), la Calvomática, las parcelas, la puerta y el globo. La luz y la niebla se ajustan en `LUCES`, en `portada/cine.py`. Con `--prueba` salen pequeñas y en menos de un minuto.
 - `portada/dibujar_gorros.py`: los gorros, a partir de sus modelos. Sus nombres y frases están en `publico/web.js`.
 - `portada/dibujar_maniqui.py`: el maniquí que se los prueba.
-- `portada/dibujar_cupones.py`: los cupones y los aspectos de su página, a partir de `herramientas/generar_aspectos_cupones.py`.
+- `portada/cupones/dibujar.js`: el cupón, los paquetes, la portada y las miniaturas de la página de cupones, en 3D y con los modelos del juego. Cada escena está en `escenas.js`.
+- `portada/cupones/empaquetar.py`: las formas (`aspectos.json`) y las láminas (`aspectos.webp`) de los aspectos que se giran en esa página. Hay que lanzarlo si cambian los aspectos, sus nombres o sus precios.
 
 `nubimio.svg` y `calvos.webp` son los logos oficiales de Nubimio y de Calvos Inc.
 

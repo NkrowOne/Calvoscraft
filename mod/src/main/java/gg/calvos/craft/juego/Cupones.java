@@ -61,6 +61,8 @@ public final class Cupones {
 	static final String TITULO = "Cupones", ICONO = "calvoscraft:premio_cupon";
 	private static final String WEB = entorno("CUPONES_WEB", "https://minecraft.calvos.gg").replaceAll("/+$", ""), SECRETO = entorno("CUPONES_SECRETO", "");
 	private static final int SECRETO_MINIMO = 32;
+	/** Lo que cuesta uno suelto, en céntimos: el de web/cupones.js. En paquete salen a menos, así que lo que se enseña en euros es siempre el máximo. */
+	private static final int SUELTO = 99;
 	/** Lo que cuesta algo de tantas monedas, de más a menos. Por debajo de la última cantidad, solo con monedas. */
 	private static final int[][] EQUIVALE = {{18_000, 8}, {10_000, 5}, {7_500, 4}, {4_000, 3}, {1_800, 2}, {1_000, 1}};
 	/** Los que sirven para algo más que divertirse: con dinero darían ventaja. */
@@ -80,6 +82,8 @@ public final class Cupones {
 		UUID jugador;
 		String pago;
 		int cupones;
+		/** Lo que se pagó, en céntimos. */
+		long importe;
 		/** En segundos desde 1970. */
 		long cuando;
 		boolean real;
@@ -182,16 +186,21 @@ public final class Cupones {
 
 	/** Para un botón con dibujo: el cupón, el número y lo que son en euros. */
 	static String precio(int n) {
-		return Lamina.CUPON + "" + n + " (" + n + " €)";
+		return Lamina.CUPON + "" + n + " (" + cifra(n * SUELTO) + " €)";
 	}
 
 	/** Lo mismo para una descripción, que se escribe con la letra del juego. */
 	static String enPalabras(String t) {
-		return t.replaceAll(Lamina.CUPON + "1 \\(1 €\\)", "1 cupón (1 euro)").replaceAll(Lamina.CUPON + "(\\d+) \\((\\d+) €\\)", "$1 cupones ($2 euros)");
+		return t.replaceAll(Lamina.CUPON + "1 \\((\\S+) €\\)", "1 cupón ($1 euros)").replaceAll(Lamina.CUPON + "(\\d+) \\((\\S+) €\\)", "$1 cupones ($2 euros)");
 	}
 
+	private static String cifra(long centimos) {
+		return centimos / 100 + "," + (centimos % 100 < 10 ? "0" : "") + centimos % 100;
+	}
+
+	/** Lo que valen esos cupones, comprados sueltos. */
 	static String euros(int n) {
-		return n + (n == 1 ? " euro" : " euros");
+		return cifra(n * SUELTO) + " euros";
 	}
 
 	// --- En qué se gastan ------------------------------------------------------------------------------------------------
@@ -345,6 +354,7 @@ public final class Cupones {
 					c.jugador = Cuentas.titular(UUID.fromString(a.get("jugador").getAsString()));
 					c.pago = pago;
 					c.cupones = a.get("cupones").getAsInt();
+					c.importe = a.has("importe") ? a.get("importe").getAsLong() : 0;
 					c.cuando = cuando;
 					c.real = a.get("real").getAsBoolean();
 					e.compras.put(id, c);
@@ -587,7 +597,7 @@ public final class Cupones {
 		if (compro(j.getUUID())) {
 			l.add(boton("writable_book", "&fMis compras", "&7Lo que has comprado y en qué lo has usado", 220, orden("/cupones compras")));
 		}
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(texto("&fTienes &e" + cupones(tiene) + "&f. Cada cupón cuesta 1 euro.\nCámbialos por aspectos, instrumentos y juguetes." + (Parcelas.cupones().real ? "" : "\n&7Modo de prueba: solo lo ven los administradores y no se cobra nada."))),
+		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(texto("&fTienes &e" + cupones(tiene) + "&f. Cada cupón cuesta " + euros(1) + "; en paquete, menos.\nCámbialos por aspectos, instrumentos y juguetes." + (Parcelas.cupones().real ? "" : "\n&7Modo de prueba: solo lo ven los administradores y no se cobra nada."))),
 			List.of(), l, boton("Cerrar", null, 120, null), 1);
 	}
 
@@ -617,7 +627,7 @@ public final class Cupones {
 		for (Compra c : e.compras.values()) {
 			if (c.real == e.real && c.jugador.equals(j.getUUID())) {
 				int fuera = c.cupones - quedan(e, c);
-				l.add(new Linea(c.cuando, "&a+" + cupones(c.cupones) + " &7por " + euros(c.cupones) + (fuera == 0 ? "" : fuera == c.cupones ? " &c(devuelto)" : " &c(" + fuera + " devueltos)")));
+				l.add(new Linea(c.cuando, "&a+" + cupones(c.cupones) + (c.importe > 0 ? " &7por " + cifra(c.importe) + " euros" : "") + (fuera == 0 ? "" : fuera == c.cupones ? " &c(devuelto)" : " &c(" + fuera + " devueltos)")));
 			}
 		}
 		for (Gasto g : e.gastos) {
@@ -644,16 +654,18 @@ public final class Cupones {
 			return;
 		}
 		Estado e = Parcelas.cupones();
-		int compras = 0, vendidos = 0, fuera = 0;
+		int compras = 0;
+		long cobrado = 0, devuelto = 0;
 		for (Compra c : e.compras.values()) {
 			if (c.real == e.real) {
 				compras++;
-				vendidos += c.cupones;
-				fuera += c.cupones - quedan(e, c);
+				cobrado += c.importe;
+				Retirada r = e.retiradas.get(c.pago);
+				devuelto += r == null ? 0 : r.reclamado ? c.importe : r.devuelto;
 			}
 		}
 		long hace = (System.currentTimeMillis() - contacto) / 1000;
 		j.sendSystemMessage(Texto.aviso("&fCupones en modo " + (e.real ? "&areal" : "&ede prueba") + "&f. " + (contacto == 0 ? "&cSin conexión con la web." : "Última respuesta de la web: hace " + hace + " s.")
-			+ "\n&fCompras: &e" + compras + "&f, por &e" + euros(vendidos) + "&f. Devuelto: &e" + euros(fuera) + "&f."));
+			+ "\n&fCompras: &e" + compras + "&f, por &e" + cifra(cobrado) + " euros&f. Devuelto: &e" + cifra(devuelto) + " euros&f."));
 	}
 }

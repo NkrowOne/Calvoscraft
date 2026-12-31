@@ -29,7 +29,7 @@ PIEL, PIEL2, PIEL3 = (240, 190, 150), (206, 150, 112), (172, 116, 82)
 LETRA = {
     ".": None, "o": ORO, "O": ORO2, "c": CREMA, "w": BLANCO, "n": NEGRO, "m": MADERA, "M": MADERA2, "p": PIEDRA, "P": PIEDRA2, "h": HIERRO, "r": ROJO, "R": ROJO2, "v": VERDE, "V": VERDE2,
     "a": CELESTE, "z": AZUL, "l": MORADO, "s": ROSA, "k": PIEL, "K": PIEL2, "b": (108, 68, 40), "y": (255, 232, 130), "g": (206, 216, 226), "x": (96, 74, 52),
-    "q": (236, 66, 104), "Q": (166, 26, 64),
+    "q": (246, 74, 164), "Q": (186, 54, 196), "u": (128, 40, 214), "U": (74, 14, 104),
 }
 
 
@@ -1227,14 +1227,14 @@ def instrumentos():
 
 @icono
 def cupones():
-    """Tres cupones en abanico, con la corona y el resguardo claro."""
+    """Tres cupones en abanico, con la corona y el resguardo de oro."""
     m = Mini(23, 14, 12)
-    frente = ["qqqqqqqqqqqQcccc", "qqqqqqqqqqqccccc", "qqwqqwqqwqqQcooc", "qqwwqwqwwqqccccc", "qqwwwwwwwqqQcooc", "qqwwwwwwwqqccccc", "qqqqqqqqqqqQcooc", "qqwwwwwwwqqccccc", "qqqqqqqqqqqQcccc"]
+    frente = ["qqqqqqqqqqqUyyyy", "qqqqqqqqqqqyyyyy", "qqyqqyqqyqqUyOOy", "qqyyqyqyyqqyyyyy", "QQyyyyyyyQQUoOOo", "QQyyyyyyyQQooooo", "uuuuuuuuuuuUoOOo", "uuooooooouuooooo", "uuuuuuuuuuuUoooo"]
     for k, (giro_, dy) in enumerate(((34, 2.2), (12, 1.4), (-10, 0))):
         g = dict(gira=(0, 0, giro_), centro=(-6, 3, 0))
         z = 3.2 - 2.6 * k
-        m.caja(-8.6, 4.4 + dy, z + 0.5, 9.6, 15.6 + dy, z + 1.6, CREMA, **g)
-        m.caja(-8, 5 + dy, z - 0.4, 9, 15 + dy, z + 0.6, (166, 26, 64), frente=frente, **g)
+        m.caja(-8.6, 4.4 + dy, z + 0.5, 9.6, 15.6 + dy, z + 1.6, ORO, **g)
+        m.caja(-8, 5 + dy, z - 0.4, 9, 15 + dy, z + 0.6, (74, 14, 104), frente=frente, **g)
     return m
 
 

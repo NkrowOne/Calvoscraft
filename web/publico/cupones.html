@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cupones de CalvosCraft</title>
-<meta name="description" content="Compra cupones para los aspectos, los instrumentos y los juguetes de CalvosCraft.">
+<meta name="description" content="Cupones para los aspectos, los instrumentos y los juguetes de CalvosCraft.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#120a24">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -13,10 +13,10 @@
 <link rel="preload" href="/letras/jaro.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/letras/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css">
-<link rel="stylesheet" href="/ayuda.css">
 <link rel="stylesheet" href="/cupones.css">
+<script src="/cupones.js" defer></script>
 </head>
-<body class="guia">
+<body class="cupones">
 <a class="saltar" href="#cupones">Ir a los cupones</a>
 
 <nav class="menu" aria-label="Secciones">
@@ -26,59 +26,118 @@
   <a href="{{DISCORD}}">Discord</a>
 </nav>
 
-<main id="cupones" class="cupones">
-<!--si:prueba--><p class="prueba"><b>Modo de prueba.</b> No se cobra nada. Paga con la tarjeta <span class="junto">4242 4242 4242 4242</span>, una fecha futura y tres cifras cualesquiera.</p><!--fin:prueba-->
-
-<!--si:compra-->
-<header>
-  <h1>Consigue cupones</h1>
-  <p class="quien">Para <b>{{JUGADOR}}</b><!--si:saldo--> <span>Tienes <b>{{TIENE}}</b></span><!--fin:saldo--><!--si:debe--> <span>Debes <b>{{TIENE}}</b> de una compra devuelta</span><!--fin:debe--></p>
-</header>
-<form method="post" action="/cupones/pagar" class="tienda">
-  <input type="hidden" name="j" value="{{ENLACE}}">
-  <fieldset>
-    <legend class="oculto">Cuántos cupones</legend>
-    <label class="marco"><input type="radio" name="cupones" value="5"><img src="/img/cupones-5.webp" alt="" width="608" height="400"><span><b>5 cupones</b> <i>5 <small>€</small></i></span></label>
-    <label class="marco"><input type="radio" name="cupones" value="10" checked><img src="/img/cupones-10.webp" alt="" width="608" height="400"><span><b>10 cupones</b> <i>10 <small>€</small></i></span></label>
-    <label class="marco"><input type="radio" name="cupones" value="20"><img src="/img/cupones-20.webp" alt="" width="608" height="400"><span><b>20 cupones</b> <i>20 <small>€</small></i></span></label>
-  </fieldset>
-  <div class="cobro">
-    <div>
-      <!--si:aviso--><p class="fallo" role="alert">{{AVISO}}</p><!--fin:aviso-->
-      <label class="acepto"><input type="checkbox" name="acepto" value="si" required><span>Quiero recibir los cupones ahora mismo. Sé que, en cuanto lleguen al juego, ya no podré pedir la devolución por cambiar de opinión.</span></label>
-      <p class="menor">Si eres menor de edad, pide permiso a tu madre, tu padre o tu tutor antes de pagar.</p>
+<main id="cupones">
+<!--si:escaparate-->
+<header class="portada">
+  <div class="rayos" aria-hidden="true"></div>
+  <div class="ancho">
+    <div class="capas" aria-hidden="true">
+      <img src="/img/cupones-portada-fondo.webp" alt="" width="1500" height="1100">
+      <img src="/img/cupones-portada-armas.webp" alt="" width="1500" height="1100" fetchpriority="high">
+      <img src="/img/cupones-portada-delante.webp" alt="" width="1500" height="1100">
     </div>
-    <div class="pagar">
-      <button class="boton cupon">Pagar <span class="de-5">5 <small>€</small></span><span class="de-10">10 <small>€</small></span><span class="de-20">20 <small>€</small></span></button>
-      <p class="menor">IVA incluido. Un solo pago, en la página segura de Stripe.</p>
+    <div class="lema">
+      <h1>Estrena aspecto</h1>
+      <p>Catorce aspectos para tu espada y tu pico que solo se consiguen con cupones. También sirven para instrumentos y juguetes.</p>
+      <!--si:compra--><p class="quien"><span>Para <b>{{JUGADOR}}</b></span><!--si:saldo--><span>Tienes <b>{{TIENE}}</b></span><!--fin:saldo--><!--si:debe--><span>Debes <b>{{TIENE}}</b> de una compra devuelta</span><!--fin:debe--></p><!--fin:compra-->
     </div>
   </div>
+</header>
+<!--fin:escaparate-->
+
+<!--si:compra-->
+<form method="post" action="/cupones/pagar" class="tienda ancho">
+  <input type="hidden" name="j" value="{{ENLACE}}">
+  <fieldset>
+    <legend class="oculto">Elige cuántos cupones quieres</legend>
+    <label class="paquete sueltos">
+      <input type="radio" name="cupones" value="sueltos">
+      <span class="naipe">
+        <img src="/img/cupon.webp" alt="" width="760" height="560">
+        <span class="cuantos">Sueltos</span>
+        <span class="contador"><button type="button" data-suma="-1" aria-label="Quitar uno">−</button><input type="number" name="sueltos" value="1" min="1" max="{{SUELTOS}}" inputmode="numeric" aria-label="Cupones sueltos"><button type="button" data-suma="1" aria-label="Añadir uno">+</button></span>
+        <span class="precio" data-centimos="{{SUELTO_CENTIMOS}}">{{SUELTO}}</span>
+        <span class="ejemplo">Con 1 cupón ya tienes un juguete o uno de los 33 aspectos de la Armería.</span>
+      </span>
+    </label>
+    <label class="paquete p6">
+      <input type="radio" name="cupones" value="6">
+      <span class="naipe">
+        <img src="/img/cupones-6.webp" alt="" width="760" height="560">
+        <span class="cuantos"><b>6</b> cupones</span>
+        <span class="ahorro">Ahorras {{AHORRO_6}}</span>
+        <span class="precio">{{PRECIO_6}}</span>
+        <span class="ejemplo"><span class="minis">{{EJEMPLO_6}}</span>La espada y el pico del faraón</span>
+      </span>
+    </label>
+    <label class="paquete p13">
+      <input type="radio" name="cupones" value="13" checked>
+      <span class="naipe">
+        <img src="/img/cupones-13.webp" alt="" width="760" height="560">
+        <span class="cuantos"><b>13</b> cupones</span>
+        <span class="ahorro">Ahorras {{AHORRO_13}}</span>
+        <span class="precio">{{PRECIO_13}}</span>
+        <span class="ejemplo"><span class="minis">{{EJEMPLO_13}}</span>La espada y el pico del dragón, y la espada del segador</span>
+      </span>
+      <span class="cinta">Recomendado</span>
+    </label>
+    <label class="paquete p28">
+      <input type="radio" name="cupones" value="28">
+      <span class="naipe">
+        <img src="/img/cupones-28.webp" alt="" width="760" height="560">
+        <span class="cuantos"><b>28</b> cupones</span>
+        <span class="ahorro">Ahorras {{AHORRO_28}}</span>
+        <span class="precio">{{PRECIO_28}}</span>
+        <span class="ejemplo"><span class="minis">{{EJEMPLO_28}}</span>Las siete espadas y tres picos: segador, dragón y bosque</span>
+      </span>
+    </label>
+  </fieldset>
+  <div class="cobro">
+    <div class="consiente">
+      <!--si:prueba--><p class="prueba"><b>Modo de prueba.</b> No se cobra nada. Paga con la tarjeta <span class="junto">4242 4242 4242 4242</span>, una fecha futura y tres cifras cualesquiera.</p><!--fin:prueba-->
+      <!--si:aviso--><p class="fallo" role="alert">{{AVISO}}</p><!--fin:aviso-->
+      <label class="acepto"><input type="checkbox" name="acepto" value="si" required><span>Solicito el suministro inmediato de los cupones y reconozco que perderé el derecho de desistimiento respecto de los que utilice.</span></label>
+    </div>
+    <div class="pagar">
+      <button class="boton">Pagar <span id="total"></span></button>
+      <p>IVA incluido. Al pagar aceptas las <a href="/cupones/condiciones" target="_blank">condiciones de compra</a>.</p>
+    </div>
+  </div>
+  <ul class="pasos">
+    <li><b>Pago seguro</b> en la página de Stripe<!--si:gestionado-->: tarjeta, Apple Pay o Google Pay<!--fin:gestionado--></li>
+    <li><b>Llegan en segundos</b> al juego, a tu jugador</li>
+    <li><b>Elige en la tienda</b> pulsando «Cupones»</li>
+  </ul>
 </form>
 <!--fin:compra-->
 
 <!--si:entrada-->
-<header>
-  <h1>Los cupones se compran desde el juego</h1>
-  <p>Así sabemos a qué jugador entregárselos. Cada cupón cuesta 1 €.</p>
-</header>
-<div class="entrada">
-  <!--si:aviso--><p class="fallo" role="alert">{{AVISO}}</p><!--fin:aviso-->
-  <ol>
-    <li>Entra en CalvosCraft y escribe <code>/cupones</code>, o pulsa «Conseguir cupones» en una tienda.</li>
-    <li>En Java, pulsa «Abrir la web» y elige cuántos quieres.</li>
-    <li>En móvil o consola, el juego te da un código. Escríbelo aquí.</li>
-  </ol>
-  <form method="post" action="/cupones/codigo" class="codigo">
-    <label for="codigo">Código del juego</label>
-    <input id="codigo" name="codigo" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234">
-    <button class="boton cupon">Continuar</button>
-  </form>
+<div class="entrada ancho">
+  <div class="cobro">
+    <div class="consiente">
+      <!--si:aviso--><p class="fallo" role="alert">{{AVISO}}</p><!--fin:aviso-->
+      <h2>Se compran desde el juego</h2>
+      <p>Así sabemos a qué jugador entregárselos. Entra en CalvosCraft y escribe <code>/cupones</code>: en Java se abre esta página con tu nombre; en móvil y consola, verás un código para escribirlo aquí.</p>
+    </div>
+    <form method="post" action="/cupones/codigo" class="codigo">
+      <label for="codigo">Código del juego</label>
+      <input id="codigo" name="codigo" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234">
+      <button class="boton">Continuar</button>
+    </form>
+  </div>
+  <ul class="tarifa" aria-label="Precios">
+    <li class="p1"><img src="/img/cupon.webp" alt="" width="760" height="560"><span><b>1</b> cupón</span><i>{{SUELTO}}</i></li>
+    <li class="p6"><img src="/img/cupones-6.webp" alt="" width="760" height="560"><span><b>6</b> cupones</span><i>{{PRECIO_6}}</i></li>
+    <li class="p13"><img src="/img/cupones-13.webp" alt="" width="760" height="560"><span><b>13</b> cupones</span><i>{{PRECIO_13}}</i></li>
+    <li class="p28"><img src="/img/cupones-28.webp" alt="" width="760" height="560"><span><b>28</b> cupones</span><i>{{PRECIO_28}}</i></li>
+  </ul>
 </div>
 <!--fin:entrada-->
 
 <!--si:gracias-->
 <header class="hecho">
-  <img src="/img/cupones-20.webp" alt="" width="608" height="400">
+  <div class="rayos" aria-hidden="true"></div>
+  <img src="/img/cupones-28.webp" alt="" width="760" height="560">
   <h1>{{LLEGAN}} para {{JUGADOR}}</h1>
   <p>Pago recibido. Vuelve al juego: llegan en unos segundos. Si has salido, te esperan para la próxima vez que entres.</p>
 </header>
@@ -86,27 +145,76 @@
 
 <!--si:espera-->
 <header class="hecho">
-  <img src="/img/cupon.webp" alt="" width="288" height="256">
+  <img src="/img/cupon.webp" alt="" width="760" height="560">
   <h1>Falta la confirmación del pago</h1>
   <p>Algunos bancos tardan unos minutos. Si el pago sale bien, los cupones llegan solos al juego: no hace falta que pagues otra vez.</p>
 </header>
 <!--fin:espera-->
 
-<section class="usos">
-  <h2>En qué puedes usarlos</h2>
-  <div>
-    <figure><img src="/img/cupones-espadas.webp" alt="Siete espadas: del bosque, de las runas, del relojero, del cuervo, del faraón, del dragón y del segador" width="1617" height="454" loading="lazy"></figure>
-    <figure><img src="/img/cupones-picos.webp" alt="Los siete picos a juego" width="1706" height="424" loading="lazy"></figure>
+<!--si:desistir-->
+<section class="tramite ancho">
+  <h1>Desistimiento del contrato</h1>
+  <dl>
+    <div><dt>Comprador</dt><dd>{{JUGADOR}}</dd></div>
+    <div><dt>Contrato</dt><dd>{{COMPRA}}, {{FECHA}}, {{IMPORTE}}</dd></div>
+    <div><dt>Referencia del pago</dt><dd class="clave">{{PAGO}}</dd></div>
+    <div><dt>Cupones sin utilizar</dt><dd>{{SIN_USAR}}</dd></div>
+    <div><dt>Importe que se devuelve</dt><dd>{{DEVUELVE}}</dd></div>
+  </dl>
+  <p>Al confirmarlo, los cupones sin utilizar se retiran del juego y su importe se devuelve por el mismo medio de pago.</p>
+  <form method="post" action="/cupones/desistir">
+    <input type="hidden" name="j" value="{{ENLACE}}"><input type="hidden" name="pago" value="{{PAGO}}"><input type="hidden" name="confirmo" value="si">
+    <button class="boton">Confirmar desistimiento</button> <a href="/cupones?j={{ENLACE}}">Conservar los cupones</a>
+  </form>
+</section>
+<!--fin:desistir-->
+
+<!--si:desistido-->
+<section class="tramite ancho">
+  <h1>Desistimiento registrado</h1>
+  <p>{{JUGADOR}} ha desistido del contrato el {{AHORA}}. Guarda o imprime esta página como justificante.</p>
+  <dl>
+    <div><dt>Contrato</dt><dd>{{COMPRA}}, {{FECHA}}, {{IMPORTE}}</dd></div>
+    <div><dt>Referencia del pago</dt><dd class="clave">{{PAGO}}</dd></div>
+    <div><dt>Cupones retirados</dt><dd>{{SIN_USAR}}</dd></div>
+    <div><dt>Importe devuelto</dt><dd>{{DEVUELVE}}</dd></div>
+  </dl>
+  <p>La devolución se ha ordenado por el mismo medio de pago. El banco suele tardar de cinco a diez días en abonarla.</p>
+</section>
+<!--fin:desistido-->
+
+<!--si:escaparate-->
+<section class="expositor">
+  <div class="ancho">
+    <h2>Los catorce, uno a uno</h2>
+    <div class="vitrina" data-formas="/aspectos.json" data-lamina="/img/aspectos.webp">
+      <div class="peana"><div class="rayos" aria-hidden="true"></div><img src="/img/aspecto-dragon-espada.webp" alt="" width="360" height="360"><canvas hidden aria-hidden="true"></canvas><p class="gira" hidden>Arrastra para girarlo</p></div>
+      <div class="ficha" aria-live="polite">
+        <p class="para">Para tu <b data-de="para">espada de diamante</b></p>
+        <h3 data-de="nombre">Espada del dragón</h3>
+        <p data-de="que">Un dragón sujeta la hoja de cristal entre los dientes.</p>
+        <p class="vale"><b data-de="cupones">4</b> cupones</p>
+        <p class="menor">Tu arma sigue siendo la misma: el daño, la velocidad y el desgaste no cambian.</p>
+      </div>
+      <div class="todos" role="group" aria-label="Aspectos">
+{{EXPOSITOR}}
+      </div>
+    </div>
   </div>
-  <ul>
-    <li><h3>Aspectos</h3><p>Cambian cómo se ven tu espada, tu pico, tu escudo y otras herramientas. El daño, la velocidad y el desgaste no cambian.</p></li>
-    <li><h3>Instrumentos</h3><p>En Musicalvos, para tocar tú o con más gente.</p></li>
-    <li><h3>Juguetes</h3><p>En el Bazar de Gus, para la plaza y tu parcela.</p></li>
-  </ul>
 </section>
 
+<section class="mas-cosas ancho">
+  <h2>Y con los mismos cupones</h2>
+  <ul>
+    <li class="de-musica"><img src="/img/cupones-instrumentos.webp" alt="Guitarra eléctrica, saxofón, acordeón, violín y trompeta" width="1314" height="439" loading="lazy"><h3>Instrumentos</h3><p>En Musicalvos, para tocar a solas o con más gente. Desde 1 cupón.</p></li>
+    <li class="de-juguetes"><img src="/img/cupones-juguetes.webp" alt="Pompero, dado gigante, bola de cristal, pollo de goma y cañón de confeti" width="1358" height="428" loading="lazy"><h3>Juguetes</h3><p>En el Bazar de Gus, para la plaza y para tu parcela. Desde 1 cupón.</p></li>
+    <li class="de-armas"><img src="/img/cupones-armeria.webp" alt="Katana, escudo del dragón, tridente de bronce, escudo de Medusa y arco recurvo" width="1400" height="520" loading="lazy"><h3>Otros 33 aspectos</h3><p>En la Armería, para espadas, escudos, arcos y más. 1 cupón cada uno.</p></li>
+  </ul>
+</section>
+<!--fin:escaparate-->
+
 <!--si:historial-->
-<section class="historial">
+<section class="historial ancho">
   <h2>Tus compras</h2>
   <ul>
 {{HISTORIAL}}
@@ -114,15 +222,23 @@
 </section>
 <!--fin:historial-->
 
-<section class="dudas">
-  <h2>Antes de comprar</h2>
+<!--si:escaparate-->
+<section class="dudas ancho">
+  <h2>Preguntas frecuentes</h2>
   <dl>
-    <div><dt>¿Caducan?</dt><dd>No. Los cupones y lo que compres con ellos son tuyos.</dd></div>
-    <div><dt>¿Se pueden regalar o cambiar por monedas?</dt><dd>No. Son solo para tu jugador y solo sirven en las tiendas.</dd></div>
-    <div><dt>¿Y si algo sale mal?</dt><dd>Escríbenos en <a href="{{DISCORD}}">Discord</a>. Si no llegan los cupones o el pago es un error, te devolvemos el dinero.</dd></div>
-    <div><dt>¿Guardáis mi tarjeta?</dt><dd>No la vemos. La escribes en la página de Stripe, que envía el recibo a tu correo.</dd></div>
+    <div><dt>¿Caducan los cupones?</dt><dd>No. Puedes guardarlos el tiempo que quieras.</dd></div>
+    <div><dt>¿Puedo regalarlos o cambiarlos por monedas?</dt><dd>No. Son para tu jugador y solo se usan en las tiendas.</dd></div>
+    <div><dt>¿Y si no me llegan?</dt><dd>Escríbenos en <a href="{{DISCORD}}">Discord</a> con tu nombre de jugador. Los entregamos o devolvemos el dinero.</dd></div>
+    <div><dt>¿Puedo devolverlos?</dt><dd>Sí, los que no hayas usado, durante {{PLAZO}} días. El botón está en esta página, junto a cada compra.</dd></div>
   </dl>
 </section>
+
+<section class="aviso-legal ancho">
+  <h2>Aviso legal</h2>
+  <p>La adquisición de cupones se rige por las <a href="/cupones/condiciones">condiciones generales de contratación</a>. Titular del servicio: {{TITULAR_NOMBRE}}, NIF {{TITULAR_NIF}}, con domicilio en {{TITULAR_DOMICILIO}}. Contacto: {{TITULAR_CORREO}}.<!--si:gestionado--> El cobro, la factura y la liquidación de los impuestos corresponden a Link, servicio del grupo Stripe, que figura como vendedor en el justificante de pago.<!--fin:gestionado--></p>
+  <p>Los precios se expresan en euros e incluyen el Impuesto sobre el Valor Añadido. Los cupones son contenido digital de uso personal e intransferible en CalvosCraft; no constituyen dinero electrónico ni son reembolsables, salvo en los supuestos previstos por la ley y en las condiciones. El consumidor dispone de {{PLAZO}} días naturales para desistir del contrato respecto de los cupones no utilizados. Respecto de los utilizados, el derecho se extingue conforme al artículo 103.m) del Real Decreto Legislativo 1/2007, de 16 de noviembre. La contratación por menores de edad requiere la autorización de quien ejerza su patria potestad o tutela.</p>
+</section>
+<!--fin:escaparate-->
 </main>
 
 <footer class="breve">

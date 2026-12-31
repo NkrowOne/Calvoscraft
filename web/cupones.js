@@ -6,8 +6,24 @@
 // - Cada aviso lleva el identificador de su compra, y el juego lo entrega una sola vez.
 const crypto = require('node:crypto');
 
-/** Un cupón, un euro: el precio se entiende sin hacer cuentas. */
-const PAQUETES = [5, 10, 20];
+/** Céntimos de cada paquete, con el IVA incluido. De uno en uno se puede comprar la cantidad justa: nadie paga por cupones que no necesita. */
+const PAQUETES = { 6: 499, 13: 999, 28: 1999 };
+const SUELTO = 99, SUELTOS = 5;
+/** @returns los céntimos de esa cantidad, o 0 si no se vende */
+const precio = (n) => (Number.isInteger(n) && n > 0 && n <= SUELTOS ? n * SUELTO : PAQUETES[n] || 0);
+/** Lo que cuesta de menos que comprarlos sueltos. */
+const ahorro = (n) => n * SUELTO - precio(n);
+/** Para qué llega cada paquete, sin que sobre ninguno. Las pruebas comprueban la suma. */
+const EJEMPLOS = {
+  6: ['sol_espada', 'sol_pico'],
+  13: ['dragon_espada', 'dragon_pico', 'segador_espada'],
+  28: ['bosque_espada', 'runas_espada', 'reloj_espada', 'cuervo_espada', 'sol_espada', 'dragon_espada', 'segador_espada', 'segador_pico', 'dragon_pico', 'bosque_pico'],
+};
+const cuantos = (n) => `${n} ${n === 1 ? 'cupón' : 'cupones'}`;
+/** Días para desistir del contrato (artículo 104 de la ley de consumidores). */
+const PLAZO = 14;
+/** Quién vende: la ley obliga a decirlo, y sin estos datos no se abre la venta real. */
+const TITULAR = ['TITULAR_NOMBRE', 'TITULAR_NIF', 'TITULAR_DOMICILIO', 'TITULAR_CORREO'];
 const JUGADOR = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const SESION = /^cs_(?:test|live)_\w{4,200}$/;
 const TIPOS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed'];
@@ -56,8 +72,8 @@ function traducir(evento) {
 
 function compra(s, cuando) {
   const m = s.metadata || {}, cupones = Number(m.cupones);
-  if (m.origen !== 'calvoscraft' || s.payment_status !== 'paid' || !JUGADOR.test(m.jugador || '') || !PAQUETES.includes(cupones) || !SESION.test(s.id)) return null;
-  return { tipo: 'compra', id: s.id, pago: String(s.payment_intent || ''), jugador: m.jugador, cupones, cuando, real: s.livemode === true };
+  if (m.origen !== 'calvoscraft' || s.payment_status !== 'paid' || !JUGADOR.test(m.jugador || '') || !Number.isInteger(cupones) || cupones < 1 || cupones > 100 || !SESION.test(s.id)) return null;
+  return { tipo: 'compra', id: s.id, pago: String(s.payment_intent || ''), jugador: m.jugador, cupones, importe: s.amount_total, cuando, real: s.livemode === true };
 }
 
 /** @returns null si no está configurada: la web queda como si los cupones no existieran */
@@ -71,6 +87,12 @@ function crearCupones(env, web, avisar = console.warn) {
   const real = clave.slice(3).startsWith('live_');
   if (real && env.CUPONES_REAL !== 'si') {
     avisar('Cupones: la clave es de las que cobran de verdad. Para abrir la venta hace falta CUPONES_REAL=si.');
+    return null;
+  }
+  const titular = Object.fromEntries(TITULAR.map((k) => [k, (env[k] || '').trim()]));
+  const faltan = TITULAR.filter((k) => !titular[k]);
+  if (real && faltan.length) {
+    avisar(`Cupones: faltan los datos de quien vende (${faltan.join(', ')}). La compra queda cerrada.`);
     return null;
   }
   if (!deStripe) avisar('Cupones: falta STRIPE_AVISO. Las compras llegarán al juego en el repaso, con unos minutos de retraso.');
@@ -88,10 +110,10 @@ function crearCupones(env, web, avisar = console.warn) {
   };
   setInterval(limpiar, MINUTO).unref();
 
-  async function stripe(ruta, campos) {
+  async function stripe(ruta, campos, unaVez) {
     const r = await fetch(api + ruta, {
       method: campos ? 'POST' : 'GET',
-      headers: { Authorization: `Bearer ${clave}`, 'Stripe-Version': VERSION, ...(campos && { 'Content-Type': 'application/x-www-form-urlencoded' }) },
+      headers: { Authorization: `Bearer ${clave}`, 'Stripe-Version': VERSION, ...(campos && { 'Content-Type': 'application/x-www-form-urlencoded' }), ...(unaVez && { 'Idempotency-Key': unaVez }) },
       body: campos && new URLSearchParams(campos),
       signal: AbortSignal.timeout(12_000),
     });
@@ -122,9 +144,27 @@ function crearCupones(env, web, avisar = console.warn) {
     return lista;
   }
 
+  /** Lo que ha comprado, de lo más reciente a lo más antiguo. De cada compra, cuántos cupones siguen sin usar y cuánto se devuelve por ellos. */
+  async function historial(jugador) {
+    const p = new URLSearchParams([['query', `metadata['jugador']:'${jugador.id}' AND metadata['origen']:'calvoscraft' AND status:'succeeded'`], ['limit', '20'], ['expand[]', 'data.latest_charge']]);
+    const { data } = await stripe(`/v1/payment_intents/search?${p}`);
+    let quedan = Math.max(0, jugador.tiene);
+    return data.map((i) => {
+      const cupones = Number(i.metadata.cupones), importe = i.latest_charge?.amount || i.amount || 0, devuelto = i.latest_charge?.amount_refunded || 0;
+      // Se gastan primero los más antiguos: lo que queda sin usar es de las últimas compras
+      const suyos = importe ? cupones - Math.round((cupones * devuelto) / importe) : 0, sinUsar = Math.min(suyos, quedan);
+      quedan -= sinUsar;
+      const aTiempo = Date.now() < (i.created + PLAZO * DIA) * 1000;
+      return { pago: i.id, cuando: i.created * 1000, cupones, importe, devuelto, sinUsar, desistir: aTiempo && !devuelto && sinUsar ? Math.floor((importe * sinUsar) / cupones) : 0 };
+    });
+  }
+
   return {
     real,
     pagina,
+    gestionado,
+    titular,
+    historial,
     leerEnlace: (enlace) => leerEnlace(enlace, secreto),
 
     /** @returns el enlace de ese código, o null. Son ocho letras que duran un cuarto de hora: no se aciertan probando. */
@@ -133,13 +173,12 @@ function crearCupones(env, web, avisar = console.warn) {
       return c && c.hasta > Date.now() ? c.enlace : null;
     },
 
-    /** Crea la compra. @returns la dirección de la página de pago */
-    async pagar(jugador, enlace, cuantos) {
-      if (!PAQUETES.includes(cuantos)) return null;
+    /** Crea la compra. @param cupones una cantidad con precio. @returns la dirección de la página de pago, o null si ha abierto demasiadas */
+    async pagar(jugador, enlace, cupones) {
       const lista = (intentos.get(jugador.id) || []).filter((t) => t > Date.now() - 10 * MINUTO);
       if (lista.length >= 12) return null;
       intentos.set(jugador.id, [...lista, Date.now()]);
-      const datos = { origen: 'calvoscraft', jugador: jugador.id, nombre: jugador.nombre, cupones: String(cuantos), acepta: new Date().toISOString() };
+      const datos = { origen: 'calvoscraft', jugador: jugador.id, nombre: jugador.nombre, cupones: String(cupones), acepta: new Date().toISOString() };
       const s = await stripe('/v1/checkout/sessions', {
         mode: 'payment',
         locale: 'es',
@@ -149,10 +188,10 @@ function crearCupones(env, web, avisar = console.warn) {
         expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
         'line_items[0][quantity]': '1',
         'line_items[0][price_data][currency]': 'eur',
-        'line_items[0][price_data][unit_amount]': String(cuantos * 100),
+        'line_items[0][price_data][unit_amount]': String(precio(cupones)),
         'line_items[0][price_data][tax_behavior]': 'inclusive',
-        'line_items[0][price_data][product_data][name]': `${cuantos} cupones de CalvosCraft`,
-        'line_items[0][price_data][product_data][description]': `Para ${jugador.nombre}. Se usan en las tiendas del juego.`,
+        'line_items[0][price_data][product_data][name]': `${cuantos(cupones)} de CalvosCraft`,
+        'line_items[0][price_data][product_data][description]': `Para el jugador ${jugador.nombre}. Contenido digital de uso exclusivo en CalvosCraft.`,
         'line_items[0][price_data][product_data][tax_code]': IMPUESTO,
         ...(gestionado && { 'managed_payments[enabled]': 'true' }),
         ...Object.fromEntries(Object.entries(datos).flatMap(([k, v]) => [[`metadata[${k}]`, v], [`payment_intent_data[metadata][${k}]`, v]])),
@@ -171,11 +210,12 @@ function crearCupones(env, web, avisar = console.warn) {
       return c.cupones;
     },
 
-    /** Lo que ha comprado, de lo más reciente a lo más antiguo. */
-    async historial(jugador) {
-      const p = new URLSearchParams([['query', `metadata['jugador']:'${jugador.id}' AND metadata['origen']:'calvoscraft' AND status:'succeeded'`], ['limit', '20'], ['expand[]', 'data.latest_charge']]);
-      const { data } = await stripe(`/v1/payment_intents/search?${p}`);
-      return data.map((i) => ({ cuando: i.created * 1000, cupones: Number(i.metadata.cupones), devuelto: (i.latest_charge?.amount_refunded || 0) / (i.latest_charge?.amount || 1) }));
+    /** El comprador desiste de los cupones que no ha usado y se le devuelve su parte. El juego los retira al llegar el aviso de Stripe. @returns la compra, o null si no se puede */
+    async desistir(jugador, pago) {
+      const c = (await historial(jugador)).find((x) => x.pago === pago && x.desistir);
+      if (!c) return null;
+      await stripe('/v1/refunds', { payment_intent: c.pago, amount: String(c.desistir), reason: 'requested_by_customer', 'metadata[motivo]': 'desistimiento', 'metadata[cupones]': String(c.sinUsar) }, `desistir-${c.pago}`);
+      return c;
     },
 
     /** Un aviso de Stripe, con el cuerpo tal como ha llegado. @returns el código de la respuesta */
@@ -210,4 +250,4 @@ function crearCupones(env, web, avisar = console.warn) {
   };
 }
 
-module.exports = { PAQUETES, crearCupones, firmaBuena, leerEnlace, traducir };
+module.exports = { PAQUETES, SUELTO, SUELTOS, PLAZO, EJEMPLOS, precio, ahorro, cuantos, crearCupones, firmaBuena, leerEnlace, traducir };

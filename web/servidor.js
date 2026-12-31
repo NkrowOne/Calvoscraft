@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const { candidatas, crearEstado } = require('./estado');
 const autores = require('./creditos');
 const { anunciar, crearGitHub } = require('./github');
-const { crearCupones } = require('./cupones');
+const tienda = require('./cupones');
 
 const PUBLICO = path.join(__dirname, 'publico');
 const FOTOS = path.join(PUBLICO, 'fotos');
@@ -20,7 +20,7 @@ const enlace = (d) => (/^https?:\/\//i.test(d) ? d : `https://${d}`).replace(/\/
 const WEB = enlace((process.env.WEB_URL || '').trim() || DIRECCION);
 const DISCORD = enlace((process.env.DISCORD_URL || '').trim() || 'calvos.gg/invite/p2eg-x');
 const estado = crearEstado(candidatas(DIRECCION, process.env.MC_DIRECCION));
-const cupones = crearCupones(process.env, WEB);
+const cupones = tienda.crearCupones(process.env, WEB);
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -65,7 +65,7 @@ function comprimir(tipo, texto) {
   return { tipo, cuerpo, br: zlib.brotliCompressSync(cuerpo), gzip: zlib.gzipSync(cuerpo, { level: 9 }) };
 }
 for (const [url, a] of archivos) {
-  if (/\.(css|js)$/.test(url)) archivos.set(url, comprimir(a.tipo, conHuella(fs.readFileSync(a.ruta, 'utf8'))));
+  if (/\.(css|js|json)$/.test(url)) archivos.set(url, comprimir(a.tipo, conHuella(fs.readFileSync(a.ruta, 'utf8'))));
 }
 
 // --- Descargas ---------------------------------------------------------------------------------------------
@@ -236,16 +236,35 @@ function noEsta(req, res) {
 
 // --- Cupones -----------------------------------------------------------------------------------------------
 const plantillaCupones = fs.readFileSync(path.join(PUBLICO, 'cupones.html'), 'utf8');
+const plantillaCondiciones = fs.readFileSync(path.join(PUBLICO, 'condiciones.html'), 'utf8');
 const PAGO = cupones && { 'Content-Security-Policy': SEGURIDAD['Content-Security-Policy'].replace("form-action 'none'", `form-action 'self' ${cupones.pagina}`), 'Cache-Control': 'no-store' };
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' });
-const cuantos = (n) => `${n} ${n === 1 ? 'cupón' : 'cupones'}`;
+const HORA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Madrid' });
+const EURO = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+const euros = (centimos) => EURO.format(centimos / 100);
+/** El precio en grande, con los céntimos pequeños. */
+const enGrande = (centimos) => euros(centimos).replace(/(\d+)(.+)/, '<b>$1</b><small>$2</small>');
+const ASPECTOS = JSON.parse(fs.readFileSync(path.join(PUBLICO, 'aspectos.json'), 'utf8'));
+const foto = (clave) => `/img/aspecto-${clave.replace('_', '-')}.webp`;
+/** De los aspectos solo hace falta la forma cuando se ven en grande: el resto va ya en la página. */
+const EXPOSITOR = ASPECTOS.map((a, i) => `<button type="button" aria-pressed="${a.clave === 'dragon_espada'}" data-n="${i}" data-nombre="${escapar(a.nombre)}" data-para="${a.para}" data-cupones="${a.cupones}" data-que="${escapar(a.que)}"><img src="${foto(a.clave)}" alt="${escapar(a.nombre)}" width="360" height="360" loading="lazy" decoding="async"><span>${a.cupones}</span></button>`).join('\n');
+const PRECIOS = Object.fromEntries([['SUELTO', enGrande(tienda.SUELTO)], ['SUELTO_LISO', euros(tienda.SUELTO)], ['SUELTO_CENTIMOS', tienda.SUELTO], ['SUELTOS', tienda.SUELTOS], ['PLAZO', tienda.PLAZO], ...Object.keys(tienda.PAQUETES).map(Number).flatMap((n) => [
+  [`PRECIO_${n}`, enGrande(tienda.precio(n))], [`LISO_${n}`, euros(tienda.precio(n))], [`AHORRO_${n}`, euros(tienda.ahorro(n))],
+  [`EJEMPLO_${n}`, tienda.EJEMPLOS[n].map((k) => `<img src="${foto(k)}" alt="" width="360" height="360" loading="lazy" decoding="async">`).join('')],
+])]);
+const DATOS = cupones && Object.fromEntries(Object.entries(cupones.titular).map(([k, v]) => [k, v ? escapar(v) : '<i>(pendiente de indicar)</i>']));
+const condiciones = cupones && comprimir(TIPOS['.html'], rellenar(plantillaCondiciones, { borrador: !cupones.real, gestionado: cupones.gestionado, 'sin-gestionar': !cupones.gestionado }, { ...DATOS, ...PRECIOS, WEB: escapar(new URL(WEB).host), DISCORD: escapar(DISCORD) }));
 
-/** @param que «compra», «entrada», «gracias» o «espera»; @param aviso lo que ha fallado, si ha fallado algo */
-function paginaCupones(req, res, que, { jugador, enlace = '', historial = [], llegan = 0, aviso = '', codigo = 200 } = {}) {
-  const partes = { [que]: true, vuelta: que === 'gracias' || que === 'espera', aviso: Boolean(aviso), prueba: !cupones.real, saldo: jugador?.tiene > 0, debe: jugador?.tiene < 0, historial: historial.length > 0 };
-  const compras = historial.map((c) => `<li><b>${cuantos(c.cupones)}</b><span>${FECHA.format(c.cuando)}</span><span>${c.devuelto >= 1 ? 'Devuelta' : c.devuelto > 0 ? 'Devuelta en parte' : `${c.cupones} €`}</span></li>`);
+/** @param que «compra», «entrada», «gracias», «espera», «desistir» o «desistido»; @param aviso lo que ha fallado, si ha fallado algo */
+function paginaCupones(req, res, que, { jugador, enlace = '', historial = [], compra, llegan = 0, aviso = '', codigo = 200 } = {}) {
+  const partes = {
+    [que]: true, escaparate: que === 'compra' || que === 'entrada', aviso: Boolean(aviso), prueba: !cupones.real, saldo: jugador?.tiene > 0, debe: jugador?.tiene < 0, historial: historial.length > 0,
+    gestionado: cupones.gestionado, 'sin-gestionar': !cupones.gestionado,
+  };
+  const compras = historial.map((c) => `<li><b>${tienda.cuantos(c.cupones)}</b><span>${FECHA.format(c.cuando)}</span><span>${euros(c.importe)}${c.devuelto >= c.importe ? ', devueltos' : c.devuelto ? `, devueltos ${euros(c.devuelto)}` : ''}</span>${c.desistir ? `<form method="post" action="/cupones/desistir"><input type="hidden" name="j" value="${escapar(enlace)}"><input type="hidden" name="pago" value="${escapar(c.pago)}"><button>Desistir del contrato aquí</button></form>` : ''}</li>`);
   const html = rellenar(plantillaCupones, partes, {
-    DISCORD: escapar(DISCORD), JUGADOR: escapar(jugador?.nombre || ''), TIENE: cuantos(Math.abs(jugador?.tiene || 0)), ENLACE: escapar(enlace), AVISO: escapar(aviso), LLEGAN: cuantos(llegan), HISTORIAL: compras.join('\n'),
+    ...DATOS, ...PRECIOS, DISCORD: escapar(DISCORD), JUGADOR: escapar(jugador?.nombre || ''), TIENE: tienda.cuantos(Math.abs(jugador?.tiene || 0)), ENLACE: escapar(enlace), AVISO: escapar(aviso), LLEGAN: tienda.cuantos(llegan), HISTORIAL: compras.join('\n'), EXPOSITOR,
+    PAGO: escapar(compra?.pago || ''), COMPRA: tienda.cuantos(compra?.cupones || 0), FECHA: FECHA.format(compra?.cuando || 0), IMPORTE: euros(compra?.importe || 0), SIN_USAR: tienda.cuantos(compra?.sinUsar || 0), DEVUELVE: euros(compra?.desistir || 0), AHORA: HORA.format(Date.now()),
   });
   enviar(req, res, codigo, { 'Content-Type': TIPOS['.html'], ...PAGO }, html);
 }
@@ -277,6 +296,7 @@ async function atenderCupones(req, res, url) {
     const historial = await cupones.historial(jugador).catch((e) => (console.warn('Cupones:', e.message), []));
     return paginaCupones(req, res, 'compra', { jugador, enlace, historial });
   }
+  if (ver && url === '/cupones/condiciones') return enviarTexto(req, res, condiciones, 'no-cache');
   if (req.method !== 'POST') return ver ? noEsta(req, res) : enviar(req, res, 405, { Allow: 'GET, HEAD, POST' }, '');
   const cuerpo = await leer(req, url === '/cupones/aviso' ? 1 << 20 : 1 << 17);
   if (!cuerpo) return enviar(req, res, 413, { Connection: 'close' }, '');
@@ -294,8 +314,10 @@ async function atenderCupones(req, res, url) {
     const enlace = datos.get('j') || '', jugador = cupones.leerEnlace(enlace);
     if (!jugador || jugador.caducado) return paginaCupones(req, res, 'entrada', { aviso: CADUCADO, codigo: 400 });
     if (datos.get('acepto') !== 'si') return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Marca la casilla para poder continuar.', codigo: 400 });
+    const cuantos = Number(datos.get(datos.get('cupones') === 'sueltos' ? 'sueltos' : 'cupones'));
+    if (!tienda.precio(cuantos)) return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: `Sueltos se venden de 1 a ${tienda.SUELTOS} cupones. Para más, elige un paquete.`, codigo: 400 });
     try {
-      const destino = await cupones.pagar(jugador, enlace, Number(datos.get('cupones')));
+      const destino = await cupones.pagar(jugador, enlace, cuantos);
       if (destino) return enviar(req, res, 303, { Location: destino, ...PAGO }, '');
       return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Has abierto muchas compras seguidas. Espera diez minutos y vuelve a intentarlo.', codigo: 429 });
     } catch (e) {
@@ -303,11 +325,24 @@ async function atenderCupones(req, res, url) {
       return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Ahora mismo no se puede pagar. No se te ha cobrado nada: inténtalo dentro de unos minutos.', codigo: 502 });
     }
   }
+  if (url === '/cupones/desistir') {
+    const enlace = datos.get('j') || '', jugador = cupones.leerEnlace(enlace), pago = datos.get('pago');
+    if (!jugador || jugador.caducado) return paginaCupones(req, res, 'entrada', { aviso: CADUCADO, codigo: 400 });
+    try {
+      const confirma = datos.get('confirmo') === 'si';
+      const compra = confirma ? await cupones.desistir(jugador, pago) : (await cupones.historial(jugador)).find((c) => c.pago === pago && c.desistir);
+      if (compra) return paginaCupones(req, res, confirma ? 'desistido' : 'desistir', { jugador, enlace, compra });
+      return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Esa compra ya no admite el desistimiento: ha pasado el plazo, se han usado los cupones o ya se ha devuelto.', codigo: 400 });
+    } catch (e) {
+      console.warn('Cupones:', e.message);
+      return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Ahora mismo no se puede tramitar la devolución. Inténtalo dentro de unos minutos o escríbenos.', codigo: 502 });
+    }
+  }
   noEsta(req, res);
 }
 
 const servidor = http.createServer(async (req, res) => {
-  const deCupones = cupones && /^\/cupones(?:\/(?:gracias|aviso|juego|codigo|pagar))?(?:\?|$)/.test(req.url);
+  const deCupones = cupones && /^\/cupones(?:\/(?:gracias|aviso|juego|codigo|pagar|condiciones|desistir))?(?:\?|$)/.test(req.url);
   if (deCupones) {
     return atenderCupones(req, res, req.url.split('?')[0]).catch((e) => {
       console.warn('Cupones:', e.message);

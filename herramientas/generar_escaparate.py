@@ -246,7 +246,7 @@ def etiqueta(clase):
         l.forma([(9 + r * math.sin(math.pi * k / 5), 5.6 - r * math.cos(math.pi * k / 5)) for k in range(10) for r in ((3.8, 1.7)[k % 2],)], CLARO)
         l.texto("Premio", 9, 13.3, 4.4, BLANCO, "ms")
     elif clase == "cupon":
-        cupon(l, 9, 4.9, 3.9)
+        cupon(l, 9, 4.9, 3.6)
     else:
         moneda(l, 9, 5.4, 3.4)
     return l.lista()
@@ -275,9 +275,9 @@ def monedero():
     """Encima del de las monedas mientras los precios se ven en cupones."""
     l = Lienzo(118, -5, 56, 18)  # El juego no admite que suba más de lo que mide.
     # Algo más alto, para que no asomen sus monedas.
-    l.caja(118, -4.9, 55, 15.3, 6.2, tono((255, 196, 196), ROSA2, -5, 10))
-    l.caja(118.9, -4, 53.2, 13.5, 5.4, (44, 10, 24))
-    cupon(l, 126.2, 2.6, 6.2)
+    l.caja(118, -4.9, 55, 15.3, 6.2, tono((255, 206, 236), ROSA2, -5, 10))
+    l.caja(118.9, -4, 53.2, 13.5, 5.4, (34, 10, 56))
+    cupon(l, 126.4, 2.5, 5.6)
     return l.lista()
 
 
@@ -290,7 +290,7 @@ def elige(cupones):
     l.caja(x, 113.4, 31.8, 11, 4, GRANATE if cupones else BRONCE)
     l.caja(x, 112.2, 31.8, 11, 4, tono(ROSA, ROSA2, 112, 124) if cupones else tono(CLARO, ORO2, 112, 124))
     moneda(l, 107.4, 117.4, 3.3)
-    cupon(l, 139.8, 117.6, 3.7)
+    cupon(l, 139.8, 117.5, 3.5)
     return l.lista()
 
 
@@ -312,7 +312,7 @@ def con_cupones(tam, nombre, y):
         arriba, alto = math.floor(y - tam * 1.15), math.ceil(tam * 1.6)
         l = Lienzo(0, arriba, math.ceil(ancho), alto)
         if q == "cupon":
-            cupon(l, ancho / 2, y - tam * 0.34, tam * 0.64)
+            cupon(l, ancho / 2, y - tam * 0.34, tam * 0.59)
         else:
             euro(l, tam * 0.03, y, tam, BLANCO)
         im = l.lista().crop((0, 0, round(ancho * E), alto * E))

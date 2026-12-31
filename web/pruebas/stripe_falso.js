@@ -17,7 +17,7 @@ function anidar(pares) {
 }
 
 function crear({ avisos = '', secreto = 'whsec_prueba', clave = null } = {}) {
-  const s = { sesiones: new Map(), pagos: new Map(), eventos: [], pedidos: [], avisos, avisar: true, caido: false };
+  const s = { sesiones: new Map(), pagos: new Map(), devoluciones: new Map(), eventos: [], pedidos: [], avisos, avisar: true, caido: false };
   const id = (p) => p + crypto.randomBytes(12).toString('hex');
   const ahora = () => Math.floor(Date.now() / 1000);
   const firmar = (cuerpo, t = ahora()) => `t=${t},v1=${crypto.createHmac('sha256', secreto).update(`${t}.${cuerpo}`).digest('hex')}`;
@@ -61,7 +61,7 @@ function crear({ avisos = '', secreto = 'whsec_prueba', clave = null } = {}) {
         return res.end();
       }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>Pago de prueba</title><body style="font:18px system-ui;max-width:26rem;margin:3rem auto"><p>Pago de prueba (no es Stripe)</p><h1>${x.nombre}: ${x.amount_total / 100} €</h1><form method="post"><button style="font-size:1.4rem">Pagar</button></form><p><a href="${x.cancel_url}">Volver</a></p>`);
+      return res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>Pago de prueba</title><body style="font:18px system-ui;max-width:26rem;margin:3rem auto"><p>Pago de prueba (no es Stripe)</p><h1>${x.nombre}: ${(x.amount_total / 100).toFixed(2).replace('.', ',')} €</h1><form method="post"><button style="font-size:1.4rem">Pagar</button></form><p><a href="${x.cancel_url}">Volver</a></p>`);
     }
     if (s.caido) return dar(500, { error: { type: 'api_error' } });
     if (clave && req.headers.authorization !== `Bearer ${clave}`) return dar(401, { error: { type: 'invalid_request_error', message: 'clave' } });
@@ -73,6 +73,15 @@ function crear({ avisos = '', secreto = 'whsec_prueba', clave = null } = {}) {
       return dar(200, { ...x, url: `http://${req.headers.host}/pagar/${x.id}` });
     }
     if (u.pathname.startsWith('/v1/checkout/sessions/')) return s.sesiones.has(u.pathname.slice(22)) ? dar(200, s.sesiones.get(u.pathname.slice(22))) : dar(404, { error: { code: 'resource_missing' } });
+    if (u.pathname === '/v1/refunds' && req.method === 'POST') {
+      const p = new URLSearchParams(cuerpo), hecha = req.headers['idempotency-key'], pago = s.pagos.get(p.get('payment_intent'));
+      if (s.devoluciones.has(hecha)) return dar(200, s.devoluciones.get(hecha));
+      if (!pago || Number(p.get('amount')) > pago.latest_charge.amount - pago.latest_charge.amount_refunded) return dar(400, { error: { code: 'charge_already_refunded', type: 'invalid_request_error' } });
+      const d = { id: id('re_'), object: 'refund', amount: Number(p.get('amount')), payment_intent: pago.id, status: 'succeeded' };
+      s.devoluciones.set(hecha || d.id, d);
+      await s.devolver(pago.id, d.amount);
+      return dar(200, d);
+    }
     if (u.pathname === '/v1/events') {
       const tipos = u.searchParams.getAll('types[]'), desde = Number(u.searchParams.get('created[gte]')), tope = Math.min(3, Number(u.searchParams.get('limit')));
       const l = s.eventos.filter((e) => tipos.includes(e.type) && e.created >= desde), n = l.findIndex((e) => e.id === u.searchParams.get('starting_after')) + 1;
