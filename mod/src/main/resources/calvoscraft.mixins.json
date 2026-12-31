@@ -65,6 +65,7 @@
     "LevelExtractorMixin",
     "LucesDinamicasMixin",
     "PreparedFrameMixin",
+    "RayosDeIrisMixin",
     "RenderTypeFeatureRendererMixin",
     "SombrasDeIrisMixin"
   ],

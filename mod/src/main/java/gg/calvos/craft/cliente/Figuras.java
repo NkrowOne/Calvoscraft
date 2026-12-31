@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.NoSuchElementException;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -44,7 +46,7 @@ public final class Figuras {
 	private static AABB[] cajas = new AABB[256];
 	private static boolean[] letreros = new boolean[256];
 	private static int cuantas;
-	private static boolean vale;
+	private static boolean vale, tormenta;
 	private static Object nivel;
 	private static double x, y, z, alcance;
 
@@ -107,12 +109,18 @@ public final class Figuras {
 		};
 	}
 
+	/** Donde buscar un rayo que esté cayendo: si en el último repaso no había ninguno, en ningún sitio. */
+	public static Iterable<Entity> rayos(Object mundo, Iterable<Entity> todas) {
+		return vale && !tormenta && nivel == mundo ? List.of() : todas;
+	}
+
 	private static void repasar(Iterable<Entity> todas, Vec3 ojo) {
 		x = ojo.x;
 		y = ojo.y;
 		z = ojo.z;
 		alcance = Entity.getViewScale();
 		vale = true;
+		tormenta = false;
 		int n = 0, antes = cuantas;
 		for (Entity e : todas) {
 			AABB caja = null;
@@ -123,6 +131,8 @@ public final class Figuras {
 				caja = f.calvoscraft$caja();
 			} else if (e instanceof Interaction && !e.hasCustomName() && !e.isOnFire()) {
 				continue; // La zona donde se hace clic no tiene dibujo.
+			} else if (e instanceof LightningBolt) {
+				tormenta = true;
 			}
 			if (n == cerca.length) {
 				cerca = Arrays.copyOf(cerca, n * 2);
