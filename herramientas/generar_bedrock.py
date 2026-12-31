@@ -178,7 +178,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juego" if modelo.startswith("juego/") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
+    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -504,7 +504,7 @@ def zona():
 
 def rotulos():
     """Cada uno mide lo mismo que en Java. El servidor los busca por su texto y su tamaño; si falta alguno, se ve como texto flotante."""
-    textos = [(q["t"], q["e"], (255, 255, 255), None, False) for q in json.loads((DATOS / "ciudad.json").read_text())["neones"]]
+    textos = [(q["t"], q["e"], (255, 255, 255), None, False) for q in datos_ciudad()["neones"] if "m" not in q]
     textos += [("TU PARCELA", 5, COLORES["b"], None, False), ("MUNDO SALVAJE", 5, COLORES["a"], None, False), (" LA CALVOMÁTICA ", 3, COLORES["6"], (16, 17, 20), True)]
     puestos = {v["id"]: v["nombre"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"] if "puesto" in v}
     claves, formas, dibujos, hechos, gira = {}, [], [], {}, []
@@ -985,6 +985,11 @@ def obras():
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     # Lo que está quieto en la Sala de la Suerte (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
+    # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
+    ciudad = datos_ciudad()
+    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"]}
+    modelos += list(comercios.items())
+    vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
@@ -1000,7 +1005,9 @@ def obras():
             if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/")) and m != "glorieta/suelo":
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
-        todos = [c for h in huesos for c in h["cubes"]]
+            if vivas.get(m):  # lo mueve una_talla() por ese hueso
+                huesos = [{"name": "todo", "pivot": [0, 0, 0]}, {"name": vivas[m], "parent": "todo", "pivot": [0, 0, 0], **({"rotation": [-90, 0, 0]} if vivas[m] == "echada" else {}), "cubes": piezas}]
+        todos = [c for h in huesos for c in h.get("cubes", ())]
         pesos += sum(len(c["uv"]) for c in todos)
         lejos = max(max(abs(c["origin"][i]), abs(c["origin"][i] + c["size"][i])) for c in todos for i in (0, 2))
         abajo, arriba = min(c["origin"][1] for c in todos), max(c["origin"][1] + c["size"][1] for c in todos)
@@ -1030,7 +1037,7 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
-        if n.startswith("suerte_"):
+        if n.startswith(("suerte_", "rotulo_")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
     cual, tallas = P("cual"), ["", *map(talla, (m for m, _ in modelos))]
     for t in sorted(set(tallas)):
@@ -1048,13 +1055,17 @@ def obras():
     return {"obras": ["nada", *(m for m, _ in modelos)], "obras_talla": tallas}
 
 
+#: Lo que se mueve en los comercios, al ritmo de Comercios.java.
+VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]}}
+
+
 def una_talla(nombre, lista, cual):
     vidrio = [n.endswith("_cristal") and not n.startswith("entrada") for n, *_ in lista]
     entidad(nombre, list(dict.fromkeys(f for _, f, _ in lista)), {d: f"textures/entity/obra/{d}" for *_, d in lista}, {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}, "materials": {"Array.telas": [f"Material.{'vidrio' if v else 'default'}" for v in vidrio]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
         materiales={"default": "entity_alphatest", "vidrio": "entity_alphablend"},
-        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
+        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}, **VIVAS}}},
         scripts={"initialize": ["v.tapa = 0;"], "pre_animation": [f"v.tapa = math.lerp(v.tapa, {P('abierto')} ? -75 : 0, math.min(1, q.delta_time * 9));"], "animate": ["postura"]})
 
 
