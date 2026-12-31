@@ -768,6 +768,11 @@ public final class Juegos {
 		}
 		if (!Nombres.ignora(otro, j)) {
 			CALLADOS.put(id, ahora() + CALMA);
+			if (fase == Fase.VOTO) {
+				votacion.apartar(otro);
+			} else {
+				Peticiones.quitar(otro, INVITACION);
+			}
 			convidar(j, otro);
 		}
 		return "Has invitado a " + nombre + (fase == Fase.VOTO ? " a votar el próximo juego." : " a «" + partida.tipo.nombre + "».");

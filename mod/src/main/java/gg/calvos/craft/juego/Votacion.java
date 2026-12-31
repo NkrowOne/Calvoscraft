@@ -240,6 +240,12 @@ final class Votacion {
 		return ServerPlayNetworking.canSend(j, VotacionPayload.TYPE);
 	}
 
+	/** Le ha llegado la invitación de un amigo: una tarjeta basta. La suya vuelve cuando vote. */
+	void apartar(ServerPlayer j) {
+		this.avisados.add(j.getUUID());
+		this.retirar(j);
+	}
+
 	private void retirar(ServerPlayer j) {
 		if (this.tarjetas.remove(j.getUUID()) != null) {
 			ServerPlayNetworking.send(j, VotacionPayload.retirar());
