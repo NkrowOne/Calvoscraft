@@ -1091,12 +1091,10 @@ def sastreria():
 
 @icono
 def comida():
-    """Una pizza en su pala, con una porción levantada."""
+    """Una pizza, casi de frente."""
     m = Mini(24, 22, 14)
     MASA, QUESO, SALAMI, HOJA = (222, 160, 84), (252, 206, 96), (190, 48, 42), (84, 158, 72)
-    m.caja(-9, 0, -7, 9, 1, 7, MADERA)
-    m.caja(-1.6, 0, -13, 1.6, 1, -7, MADERA2)
-    g = dict(gira=(62, 0, 0), centro=(0, 2, 5))
+    g = dict(gira=(-58, 0, 0), centro=(0, 3, 3))
     for w, d in ((10, 4.2), (9, 6.4), (7.4, 8), (5.4, 9.2)):
         m.caja(-w, 2, -d - 2, w, 3.6, d - 2, MASA, **g)
     for w, d in ((8.4, 3.6), (7.4, 5.4), (6, 6.8), (4.2, 7.8)):
