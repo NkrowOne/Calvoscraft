@@ -66,7 +66,7 @@ public final class MesasCasino {
 		for (JsonElement e : ruletas(casino)) {
 			PLATOS.add(new Plato(nivel, Sitio.de(e.getAsJsonObject())));
 		}
-		pista = new Pista(nivel, casino.getAsJsonObject("pista"), Sitio.de(casino.getAsJsonObject("taquilla")));
+		pista = new Pista(nivel, casino.getAsJsonObject("pista"), casino.getAsJsonArray("podio"), Sitio.de(casino.getAsJsonObject("taquilla")));
 	}
 
 	public static List<Mesa> mesas() {
@@ -489,7 +489,7 @@ public final class MesasCasino {
 		private final float[] miran;
 		private final boolean[] sucios;
 
-		private Pista(ServerLevel nivel, JsonObject o, Sitio taquilla) {
+		private Pista(ServerLevel nivel, JsonObject o, JsonArray podio, Sitio taquilla) {
 			this.casa = o.get("casa").getAsDouble();
 			this.meta = o.get("meta").getAsDouble();
 			this.vuelta = o.get("vuelta").getAsDouble();
@@ -502,11 +502,9 @@ public final class MesasCasino {
 			this.barroDesde = o.getAsJsonArray("barro").get(0).getAsDouble();
 			this.barroHasta = o.getAsJsonArray("barro").get(1).getAsDouble();
 			this.vallas = o.getAsJsonArray("vallas").asList().stream().mapToDouble(JsonElement::getAsDouble).toArray();
-			if (o.has("podio")) {
-				for (JsonElement e : o.getAsJsonArray("podio")) {
-					JsonObject p = e.getAsJsonObject();
-					this.podio.add(new Vec3(p.get("x").getAsDouble(), p.get("y").getAsDouble(), p.get("z").getAsDouble()));
-				}
+			for (JsonElement e : podio) {
+				JsonObject p = e.getAsJsonObject();
+				this.podio.add(new Vec3(p.get("x").getAsDouble(), p.get("y").getAsDouble(), p.get("z").getAsDouble()));
 			}
 			this.taquilla = taquilla;
 			this.cerdos = new Vida.Pieza[this.calles];
@@ -687,9 +685,9 @@ public final class MesasCasino {
 			}
 		}
 
-		/** El sitio del podio para el primero, el segundo o el tercero; null si la pista no tiene. */
+		/** El sitio del podio para el primero, el segundo o el tercero. */
 		public Vec3 podio(int puesto) {
-			return puesto < this.podio.size() ? this.podio.get(puesto) : null;
+			return this.podio.get(puesto);
 		}
 
 		/** El público salta por turnos. @param brio de 0 a 1: lo alto y lo seguido que lo hace */
@@ -748,9 +746,9 @@ public final class MesasCasino {
 			return new Vec3(61, this.y + 3, 410);
 		}
 
-		/** Si está mirando la carrera: junto a la pista o en la grada. */
+		/** Si está mirando la carrera: junto a la pista, en la grada o en el palco, que está en alto y más atrás, encima de las mesas. */
 		public boolean mira(ServerPlayer j) {
-			return j.getX() > this.meta - 8 && j.getX() < this.vuelta + 6 && Math.abs(j.getZ() - this.enMeta().z) < 16;
+			return j.getX() > this.meta - (j.getY() > this.y + 8 ? 15 : 8) && j.getX() < this.vuelta + 6 && Math.abs(j.getZ() - this.enMeta().z) < 16;
 		}
 
 		public boolean es(int x, int y, int z) {

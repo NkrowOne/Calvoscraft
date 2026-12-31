@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.MarcadorCarrera;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.SonidoSuerte;
 import java.util.ArrayDeque;
@@ -85,6 +86,8 @@ final class CarreraCerdos {
 	private static String cuenta = "";
 	private static int hasta, primero;
 	private static boolean mirando;
+	/** El orden que muestra el marcador grande. */
+	private static List<Integer> marcado = List.of();
 	private static MesasCasino.Pista anunciada;
 
 	private CarreraCerdos() {
@@ -192,6 +195,21 @@ final class CarreraCerdos {
 			case RESULTADO -> "&fGana &e" + CERDOS.get(ganador);
 		};
 		MesasCasino.pista().anunciar(pagan, frase, fase == Fase.LIBRE || fase == Fase.APUESTAS ? 0 : fase == Fase.RESULTADO ? 2 : 1);
+		marcar(fase == Fase.LIBRE || fase == Fase.APUESTAS || fase == Fase.SALIDA ? CERDOS_EN_ORDEN : clasificacion());
+	}
+
+	private static final List<Integer> CERDOS_EN_ORDEN = IntStream.range(0, CERDOS.size()).boxed().toList();
+
+	/** El marcador grande de enfrente de la grada. */
+	private static void marcar(List<Integer> orden) {
+		String arriba = switch (fase) {
+			case LIBRE -> "&fPróxima carrera";
+			case APUESTAS -> "&fSalen en &e" + segundos() + " s";
+			case SALIDA -> "&e¡Preparados!";
+			case CARRERA -> "&eEn carrera";
+			case RESULTADO -> "&fGana &e" + CERDOS.get(ganador);
+		};
+		MarcadorCarrera.poner(fase == Fase.CARRERA ? 1 : fase == Fase.RESULTADO ? 2 : 0, arriba, fase == Fase.LIBRE || fase == Fase.APUESTAS ? "&fApuesta en la taquilla" : "&fIda y vuelta: 50 metros", orden, CERDOS, IntStream.range(0, CERDOS.size()).map(CarreraCerdos::paga).toArray());
 	}
 
 	/** Reparte las cuotas entre los cerdos y los devuelve a sus cajones. */
@@ -367,6 +385,7 @@ final class CarreraCerdos {
 					primero = -1;
 					Arrays.fill(CAIDO, false);
 					Arrays.fill(CAMINO, true);
+					marcado = List.of();
 					sonar(pista.enSalida(), "salida", 1, SoundEvents.FIREWORK_ROCKET_LAUNCH);
 					sonar(pista.enGrada(), "publico", 1, null);
 				}
@@ -446,6 +465,10 @@ final class CarreraCerdos {
 		narrar(pista, van);
 		if (t % 4 == 0) {
 			retransmitir(van);
+			if (!van.equals(marcado)) {
+				marcado = van;
+				marcar(van);
+			}
 		}
 		if (t >= CORRE) {
 			resolver(pista);
@@ -525,12 +548,6 @@ final class CarreraCerdos {
 		for (int k = 0; k < 3; k++) {
 			int c = orden.get(k), sube = AL_PODIO + 10 * (2 - k);
 			Vec3 arriba = pista.podio(k);
-			if (arriba == null) {
-				if (k == 0 && tic > sube && tic < DEL_PODIO) {
-					pista.mover(c, VA[c], 0.5 * Math.abs(Math.sin(tic * 0.32)), 0);
-				}
-				continue;
-			}
 			if (tic < sube || tic >= DEL_PODIO + SALTO) {
 				continue;
 			}

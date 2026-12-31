@@ -139,6 +139,7 @@ public final class Vida {
 		MaquinaCaida.preparar(nivel);
 		SalaCasino.preparar(nivel);
 		MesasCasino.preparar(nivel);
+		MarcadorCarrera.preparar(nivel);
 		Postes.preparar(nivel);
 		Estatua.prepararTodas(nivel);
 		Campeon.preparar(nivel);
