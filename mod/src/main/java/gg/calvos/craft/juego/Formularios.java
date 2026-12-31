@@ -97,7 +97,7 @@ public final class Formularios {
 	};
 	/** El dibujo del botón según la orden que manda. */
 	private static final Map<String, String> POR_ORDEN = new LinkedHashMap<>();
-	private static final Map<String, String> POR_AVISO = Map.of("ivy", "calvoscraft/ivy", "amigo", "ui/icon_multiplayer", "baul", "blocks/chest_front");
+	private static final Map<String, String> POR_AVISO = Map.of("ivy", "calvoscraft/ivy", "amigo", "ui/icon_multiplayer", "baul", "blocks/shulker_top_purple");
 	private static final Map<String, String> IMAGENES = new HashMap<>();
 	private static final Map<String, String> NOMBRES = new HashMap<>();
 	/** El menú que tiene abierto cada uno: una respuesta a otro anterior ya no vale. */
@@ -106,14 +106,20 @@ public final class Formularios {
 	static {
 		String[][] ordenes = {
 			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side_carried"}, {"parcela ver", "blocks/grass_side_carried"}, {"parcela dejar", "ui/icon_trash"}, {"parcela restaurar", "items/iron_shovel"},
-			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"mochila", "items/bundle"}, {"sastreria", "items/bundle"}, {"bazar", "items/goat_horn"}, {"instrumentos", "blocks/jukebox_top"}, {"comida", "items/beef_cooked"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "items/book_writable"}, {"paquetes", "items/bundle"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"}, {"arsenal", "items/diamond_sword"}, {"taller", "blocks/anvil_top_damaged_0"},
+			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/shulker_top_purple"}, {"mochila", "items/bundle"}, {"sastreria", "items/bundle"}, {"bazar", "items/goat_horn"}, {"instrumentos", "blocks/jukebox_top"}, {"comida", "items/beef_cooked"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "items/book_writable"}, {"paquetes", "items/bundle"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"}, {"arsenal", "items/diamond_sword"}, {"taller", "blocks/anvil_top_damaged_0"}, {"fiesta", "items/record_otherside"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
-			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos convocar dice", "items/breeze_rod"}, {"juegos convocar brocha", "items/snowball"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
-			{"suerte girar", "items/gold_nugget"}, {"suerte", "items/gold_nugget"}, {"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
-			{"skin quitar", "ui/refresh_light"}, {"skin", "items/name_tag"}, {"vincular separar", "ui/icon_trash"}, {"vincular", "items/lead"}, {"java", "ui/calvos/icono_corona"}
+			{"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
+			{"casino girar", "items/gold_nugget"}, {"casino", "items/gold_nugget"}, {"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"ivy", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
+			{"skin quitar", "ui/refresh_light"}, {"skin", "items/name_tag"}, {"vincular separar", "ui/icon_trash"}, {"vincular", "items/lead"}, {"java", "ui/calvos/icono_corona"}, {"discord", "ui/calvos/icono_discord"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
+		}
+		String[][] juegos = {{"calva", "items/egg"}, {"menu", "items/bread"}, {"patata", "items/potato_baked"}, {"dice", "items/breeze_rod"}, {"brocha", "items/snowball"}, {"esbirros", "items/iron_axe"}};
+		for (String[] o : juegos) {
+			for (String orden : List.of("votar", "reglas", "solo")) {
+				POR_ORDEN.put("juegos " + orden + " " + o[0], o[1]);
+			}
 		}
 		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
 		leer("/calvoscraft/iconos_gorros.json", IMAGENES);
@@ -123,6 +129,7 @@ public final class Formularios {
 			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
 		}
 		IMAGENES.put("player_head", "ui/icon_steve");
+		IMAGENES.put("calvoscraft:fiesta/bola", IMAGENES.get("calvoscraft:arma/bola_disco"));
 		// El cristal que flota en cada poste, del color de su barrio.
 		for (Inmobiliaria.Zona z : Inmobiliaria.Zona.values()) {
 			IMAGENES.put("calvoscraft:cristal_" + z.clave, "ui/calvos/cristal_" + z.clave);
@@ -130,6 +137,13 @@ public final class Formularios {
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_tragaperras", "ui/calvos/icono_tragaperras");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
+		// Las fichas y los cerdos del Casino: los dibuja herramientas/generar_menu_mesas.py.
+		for (int ficha : MenuMesa.FICHAS) {
+			IMAGENES.put("calvoscraft:ficha_" + ficha, "ui/calvos/ficha_" + ficha);
+		}
+		for (int c = 1; c <= CarreraCerdos.CERDOS.size(); c++) {
+			IMAGENES.put("calvoscraft:cerdo_" + c, "ui/calvos/cerdo_" + c);
+		}
 		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
@@ -174,7 +188,7 @@ public final class Formularios {
 
 	private static String nombre(UUID quien, String clave, String sino) {
 		String s = NOMBRES.get(clave);
-		if (s == null && emisor != null) {
+		if (s == null && emisor != null && quien != null) {
 			s = emisor.traducir(quien, clave);
 		}
 		if (s == null) {
@@ -215,7 +229,7 @@ public final class Formularios {
 				}
 			}
 			case TranslatableContents t when t.getKey().equals(Precio.CLAVE) -> {
-				String moneda = nombre(quien, "calvoscraft.moneda", ""), cuantas = ((Component) t.getArgs()[0]).getString();
+				String moneda = quien == null ? "" : nombre(quien, "calvoscraft.moneda", ""), cuantas = ((Component) t.getArgs()[0]).getString();
 				s.append(moneda.isEmpty() ? codigo + t.getFallback().replace("%s", cuantas) : "§f" + moneda + codigo + cuantas);
 			}
 			case TranslatableContents t -> s.append(codigo).append(rellenar(quien, nombre(quien, t.getKey(), t.getFallback()), t.getArgs()));
@@ -223,6 +237,11 @@ public final class Formularios {
 			}
 		}
 		c.getSiblings().forEach(h -> escribir(quien, h, e, boton, s));
+	}
+
+	/** Sin colores ni dibujos, para sacarlo del juego: el servidor solo trae sus propios nombres en inglés. */
+	static String enEspanol(Component c) {
+		return sinColor(texto(null, c, false)).strip();
 	}
 
 	private static String rellenar(UUID quien, String texto, Object[] datos) {
@@ -348,6 +367,11 @@ public final class Formularios {
 			i.set(DataComponents.ITEM_MODEL, modelo);
 		}
 		return i;
+	}
+
+	/** El dibujo de un icono con el nombre que se le da en las ventanas. */
+	static String imagen(String icono) {
+		return IMAGENES.get(icono);
 	}
 
 	static String imagen(ItemStack i) {

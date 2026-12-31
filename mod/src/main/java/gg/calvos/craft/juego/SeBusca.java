@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 
-/** «Se busca»: un jugador paga por la derrota de otro y lo cobra quien la consiga fuera de la muralla. Cuenta en los límites de {@code /pagar}, que si no serviría para saltárselos. */
+/** «Se busca»: un jugador paga por la derrota de otro y lo cobra quien la consiga fuera de la muralla. Sigue las normas de {@code /pagar}: quien paga y quien cobra cumplen {@link Antiguedad}, y cuenta en sus límites. */
 public final class SeBusca {
 	static final int MINIMO = 50;
 	/** Lo que puede haber como mucho por una misma persona: lo mismo que se puede recibir en un día. */
@@ -53,13 +53,18 @@ public final class SeBusca {
 		return Parcelas.conCartel().stream().sorted(Comparator.<UUID>comparingInt(id -> -pagado(id)).thenComparing(id -> id)).toList();
 	}
 
+	/** Lo que se le dice a quien todavía no puede ofrecer recompensas. */
+	static String nuevo(ServerPlayer j) {
+		return "Podrás hacerlo " + Antiguedad.plazo(j.getUUID(), true) + ".";
+	}
+
 	/** Por qué no puede pagar por él, o null si puede. */
 	static String impide(ServerPlayer j, UUID id, int n) {
 		if (id.equals(j.getUUID())) {
 			return "No puedes ofrecer una recompensa por ti.";
 		}
-		if (!Economia.veterano(j)) {
-			return "Podrás ofrecer recompensas tras " + Economia.HORAS + " horas de juego.";
+		if (!Antiguedad.cumple(j.getUUID())) {
+			return nuevo(j);
 		}
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (Parcelas.cuenta(id).cartel == null) {
@@ -73,7 +78,7 @@ public final class SeBusca {
 		int cabe = TOPE - pagado(id), hoy = Comandos.ENVIAR_AL_DIA - Parcelas.enviadoHoy(j.getUUID());
 		return n > cabe ? cabe < MINIMO ? "La recompensa por " + Parcelas.nombre(id) + " ya no puede subir más." : "Puedes añadir hasta ¤" + cabe + "."
 			: n > hoy ? hoy <= 0 ? "Hoy ya no puedes ofrecer más." : "Hoy puedes ofrecer hasta ¤" + hoy + " más."
-			: n > Parcelas.cuenta(j.getUUID()).monedas ? "Te faltan ¤" + (n - Parcelas.cuenta(j.getUUID()).monedas) + "." : Traspasos.impide(j.getUUID(), n);
+			: n > Parcelas.cuenta(j.getUUID()).monedas ? Compras.leFaltan(j, n) + "." : Traspasos.impide(j.getUUID(), n);
 	}
 
 	/** @return si se ha puesto; antes hay que mirar {@link #impide} */
@@ -93,7 +98,7 @@ public final class SeBusca {
 			}
 			c.cartel.ofertas.add(new Oferta(j.getUUID(), n, Economia.hoy()));
 		});
-		anunciar("&6Se busca a &f" + Parcelas.nombre(id) + "&6. &fHay &e¤" + cobra(pagado(id)) + " &fpara quien gane el combate. Paga " + j.getGameProfile().name() + ". ");
+		anunciar(id, "&6Se busca a &f" + Parcelas.nombre(id) + "&6. &fHay &e¤" + cobra(pagado(id)) + " &fpara quien gane el combate. Paga " + j.getGameProfile().name() + ". ");
 		return true;
 	}
 
@@ -101,6 +106,10 @@ public final class SeBusca {
 	static void cobrar(ServerPlayer j, ServerPlayer victima) {
 		UUID id = victima.getUUID();
 		if (Parcelas.cuenta(id).cartel == null) {
+			return;
+		}
+		if (!Antiguedad.cumple(j.getUUID())) {
+			j.sendSystemMessage(Texto.aviso("&fTodavía no puedes cobrar recompensas. Podrás hacerlo &e" + Antiguedad.plazo(j.getUUID(), true) + "&f."));
 			return;
 		}
 		int cabe = Comandos.RECIBIR_AL_DIA - Parcelas.recibidoHoy(j.getUUID()), pagadas = 0;
@@ -132,7 +141,7 @@ public final class SeBusca {
 		});
 		Mercado.asentar(j);
 		Misiones.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, 1);
-		anunciar("&a&f" + j.getGameProfile().name() + " cobra &e¤" + cobra + " &fpor ganar a " + Parcelas.nombre(id) + ". ");
+		anunciar(id, "&a&f" + j.getGameProfile().name() + " cobra &e¤" + cobra + " &fpor ganar a " + Parcelas.nombre(id) + ". ");
 	}
 
 	/** Lo que nadie ha cobrado en una semana vuelve a quien lo pagó. */
@@ -162,12 +171,14 @@ public final class SeBusca {
 		}
 	}
 
-	private static void anunciar(String texto) {
-		for (ServerPlayer p : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(p)) {
-				p.sendSystemMessage(Texto.aviso(texto).append(Texto.boton("&a[Ver]", "/sebusca", "&7Todas las recompensas")));
-			}
+	/** @param por a quien le afecta: lo lee aunque haya silenciado los avisos de otros jugadores */
+	private static void anunciar(UUID por, String texto) {
+		var aviso = Texto.aviso(texto).append(Texto.boton("&a[Ver]", "/sebusca", "&7Todas las recompensas"));
+		ServerPlayer suyo = CalvosCraft.servidor().getPlayerList().getPlayer(por);
+		if (suyo != null && Sesion.iniciada(suyo)) {
+			suyo.sendSystemMessage(aviso);
 		}
+		Notificaciones.aTodos(Notificaciones.Tipo.JUGADORES, aviso, p -> p != suyo);
 	}
 
 	/** Su cabeza, también si no está conectado. */

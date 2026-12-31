@@ -7,6 +7,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.io.IOException;
@@ -21,6 +22,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -60,7 +62,7 @@ public final class Paqueteria {
 	private static final int LETRAS_MAXIMAS = 40_000;
 	/** Cuánto se recuerda un envío después de recogerse entero. */
 	private static final long RECUERDO = 14 * 24 * 60 * 60_000L;
-	private static final int POR_PAGINA = 6, OFRECIDOS = 6;
+	private static final int POR_PAGINA = 6;
 	private static final Gson GSON = new GsonBuilder().create();
 
 	/** Un objeto enviado. Lo que se recoge a medias, por falta de sitio, sigue pendiente con lo que quede. */
@@ -160,6 +162,7 @@ public final class Paqueteria {
 			}
 		}
 		datos.paquetes.removeIf(sobran::contains);
+		Guardado.asegurar();
 		try {
 			Archivos.escribir(archivo, GSON.toJson(datos));
 		} catch (IOException e) {
@@ -296,8 +299,8 @@ public final class Paqueteria {
 
 	private static void avisar(Paquete p) {
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(p.para);
-		if (otro == null || !Sesion.iniciada(otro)) {
-			// Al entrar lo leerá en el chat; en la campana puede verlo después.
+		if (otro == null || !Sesion.iniciada(otro) || !Notificaciones.quiere(otro, Notificaciones.Tipo.VENTAS)) {
+			// Al entrar se lo recuerda el tablón; en la campana puede verlo después.
 			Buzon.dejar(p.para, FIGURA, Parcelas.nombre(p.de) + " te ha enviado un paquete", "Recógelo en la ciudad", "/paquetes recoger");
 			return;
 		}
@@ -310,10 +313,10 @@ public final class Paqueteria {
 		otro.level().playSound(null, otro.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
 	}
 
-	/** Al entrar: lo que espera en su buzón. */
+	/** Al entrar: lo que espera en su buzón, si no se lo va a decir el recordatorio. */
 	static void alEntrar(ServerPlayer j) {
 		int n = porRecoger(j.getUUID());
-		if (n == 0) {
+		if (n == 0 || Recordatorio.falta(j) || !Notificaciones.quiere(j, Notificaciones.Tipo.VENTAS)) {
 			return;
 		}
 		List<String> quienes = buzon(j.getUUID()).stream().map(h -> Parcelas.nombre(h.paquete.de)).distinct().toList();
@@ -357,14 +360,14 @@ public final class Paqueteria {
 		for (Paquete p : tocados) {
 			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(titular(p.de));
 			if (otro != null && p.pendientes().isEmpty()) {
-				otro.sendSystemMessage(Texto.aviso("&e" + j.getGameProfile().name() + " &fha recogido tu paquete " + p.numero + "."));
+				Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&e" + j.getGameProfile().name() + " &fha recogido tu paquete " + p.numero + "."));
 			}
 		}
 		if (hechos > 0) {
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 1.1F);
 		}
 		boolean faltan = cuales.stream().anyMatch(h -> h.objeto.pendiente() && h.paquete.objetos.contains(h.objeto));
-		return faltan ? "Tu inventario está lleno. Libera espacio para recoger el resto." : hechos == 0 ? "Ese objeto ya no está en tu buzón." : hechos == 1 ? "Objeto recogido." : "Has recogido " + hechos + " objetos.";
+		return faltan ? Compras.LLENO + " Deja sitio para recoger el resto." : hechos == 0 ? "Ese objeto ya no está en tu buzón." : hechos == 1 ? "Objeto recogido." : "Has recogido " + hechos + " objetos.";
 	}
 
 	/** Quien lo envió se arrepiente antes de que se recoja. */
@@ -393,7 +396,7 @@ public final class Paqueteria {
 		guardar();
 		Mercado.asentar(j);
 		if (!p.pendientes().isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&cTu inventario está lleno. &fLibera espacio para recuperar el resto."));
+			j.sendSystemMessage(Texto.aviso("&c" + Compras.LLENO + " &fDeja sitio para recuperar el resto."));
 			ver(j, numero);
 			return;
 		}
@@ -447,31 +450,26 @@ public final class Paqueteria {
 		}
 	}
 
-	/** A quién: primero, los que están conectados y aquellos a los que ya se ha enviado algo; con el nombre se llega a cualquiera. */
-	static void destinatario(ServerPlayer j, String error) {
-		if (impide(j)) {
-			return;
+	/** A quién: antes de escribir se ofrecen los que están en línea y aquellos a los que ya se ha enviado algo. */
+	private static final Buscador.Uso PARA = Buscador.uso(new Buscador.Uso(
+		FIGURA, ENVIAR, "¿Para quién es?", "/paquetes enviar %s",
+		j -> Stream.of(Ventanas.conectados(j).stream().map(Parcelas::buscar).filter(Objects::nonNull), envios(j.getUUID()).stream().map(p -> p.para), Parcelas.suyos(j.getUUID())).flatMap(s -> s),
+		h -> h.cuenta() + (h.enLinea() ? " · En línea" : " · Lo recogerá cuando entre"), "/paquetes"
+	));
+
+	static void destinatario(ServerPlayer j, String escrito, String error) {
+		if (!impide(j)) {
+			Buscador.abrir(j, PARA, escrito, error);
 		}
-		List<String> conectados = Ventanas.conectados(j);
-		Stream<String> conocidos = Stream.concat(envios(j.getUUID()).stream().map(p -> Parcelas.nombre(titular(p.para))), Parcelas.amigos(j.getUUID()).stream());
-		List<ActionButton> botones = new ArrayList<>();
-		botones.add(Ventanas.principal(Ventanas.boton(Formularios.usa(j) ? "Escribir el nombre" : "Continuar", null, 220, Ventanas.plantilla("paquetes enviar $(nombre)"))));
-		Stream.concat(conectados.stream(), conocidos).distinct().filter(n -> !n.equals(j.getGameProfile().name())).limit(OFRECIDOS).forEach(n ->
-			botones.add(Ventanas.deJugador(n, "&f" + n, conectados.contains(n) ? "&7Está en línea" : "&7Lo recogerá cuando entre", 220, Ventanas.orden("/paquetes enviar " + n)))
-		);
-		Ventanas.abrir(
-			j, "&l" + ENVIAR, true, DialogAction.CLOSE, List.of(Ventanas.texto(error != null ? "&c" + error : "&f¿Para quién es?")),
-			List.of(Ventanas.campo("nombre", "Nombre del jugador", 32)), botones, Ventanas.boton("Volver", null, 100, Ventanas.orden("/paquetes")), 1
-		);
 	}
 
 	static void preparar(ServerPlayer j, String nombre) {
 		if (impide(j)) {
 			return;
 		}
-		UUID id = nombre.isBlank() ? null : Parcelas.buscar(nombre.strip());
+		UUID id = Buscador.elegido(nombre);
 		if (id == null) {
-			destinatario(j, nombre.isBlank() ? "Escribe el nombre del destinatario." : Parcelas.ausente(nombre.strip()));
+			destinatario(j, nombre, null);
 			return;
 		}
 		UUID para = titular(id);
@@ -482,7 +480,7 @@ public final class Paqueteria {
 				: "Ya tienes " + POR_REMITENTE + " objetos en el buzón de " + Parcelas.nombre(para) + ". Podrás enviarle más cuando los recoja.";
 		}
 		if (pega != null) {
-			destinatario(j, pega);
+			destinatario(j, "", pega);
 			return;
 		}
 		MenuEnvio.abrir(j, para);

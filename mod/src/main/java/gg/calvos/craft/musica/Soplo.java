@@ -20,13 +20,17 @@ public final class Soplo implements Instrumento {
 	 * @param hoyo cuántos decibelios baja al enlazar dos notas; @param cambia cuánto tarda la altura en cambiar, en segundos
 	 * @param presencia cuánto más brillante suena un solista que las notas sueltas de un estudio, en decibelios, y con la fuerza, cuánto más
 	 * @param aire cuánto se oye el soplo o el roce del arco, en decibelios
-	 * @param tarda cuándo empieza el vibrato de una nota larga, en segundos; @param vibra cuánto
+	 * @param tarda cuándo empieza el vibrato de una nota larga, en segundos; @param vibra cuánto; @param cae cuánto se suaviza cada semitono hacia arriba, en decibelios
 	 */
-	public record Caracter(float hoyo, float cambia, float presencia, float conFuerza, float aire, float tarda, float vibra) {
-		public static final Caracter TROMPETA = new Caracter(12, .013F, 3.2F, 6.5F, 3, .45F, 1);
+	public record Caracter(float hoyo, float cambia, float presencia, float conFuerza, float aire, float tarda, float vibra, float cae) {
+		public static final Caracter TROMPETA = new Caracter(12, .013F, 3.2F, 6.5F, 3, .45F, 1, .26F);
+		public static final Caracter SAXOFON = new Caracter(6, .009F, 2, 3.5F, 6, .35F, 1, 0);
 
 		public static Caracter de(String clave) {
-			return TROMPETA;
+			return switch (clave) {
+				case "saxofon" -> SAXOFON;
+				default -> TROMPETA;
+			};
 		}
 	}
 
@@ -268,7 +272,7 @@ public final class Soplo implements Instrumento {
 			this.vibra.suma(this.db, v * .9F);
 			cents += this.vibra.cents() * v * 2;
 		}
-		nivel += this.nivelNota - this.caracter.hoyo * this.hondo - .26F * (this.p - 67);
+		nivel += this.nivelNota - this.caracter.hoyo * this.hondo - this.caracter.cae * (this.p - 67);
 
 		// El brillo vuelve algo más tarde que el volumen y, a los 80 ms, sobra un poco.
 		float t = this.tLiga < NINGUNA ? this.tNota - this.centro : a.saliendo ? NINGUNA : this.tNota - .012F;

@@ -97,6 +97,1011 @@
 				"sounds/instrumento/triangulo_1"
 			]
 		},
+		"calvoscraft:sala.ambiente_0": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_1": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_2": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.gran_premio": {
+			"category": "block",
+			"min_distance": 6,
+			"max_distance": 20,
+			"sounds": [
+				{
+					"name": "sounds/sala/gran_premio"
+				}
+			]
+		},
+		"calvoscraft:sala.premio_mayor": {
+			"category": "block",
+			"min_distance": 6,
+			"max_distance": 40,
+			"sounds": [
+				{
+					"name": "sounds/sala/premio_mayor"
+				}
+			]
+		},
+		"calvoscraft:suerte.moneda": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/moneda"
+			]
+		},
+		"calvoscraft:suerte.palanca": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/palanca"
+			]
+		},
+		"calvoscraft:suerte.tension": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/tension"
+			]
+		},
+		"calvoscraft:suerte.nada": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/nada"
+			]
+		},
+		"calvoscraft:suerte.recupera": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/recupera"
+			]
+		},
+		"calvoscraft:suerte.cae": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/cae"
+			]
+		},
+		"calvoscraft:suerte.recoge": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/recoge"
+			]
+		},
+		"calvoscraft:suerte.bote": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/bote"
+			]
+		},
+		"calvoscraft:suerte.giro_clasica": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/giro_clasica"
+			]
+		},
+		"calvoscraft:suerte.para_clasica": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/para_clasica"
+			]
+		},
+		"calvoscraft:suerte.gana_clasica": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/gana_clasica"
+			]
+		},
+		"calvoscraft:suerte.grande_clasica": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/grande_clasica"
+			]
+		},
+		"calvoscraft:suerte.giro_animales": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/giro_animales"
+			]
+		},
+		"calvoscraft:suerte.para_animales": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/para_animales"
+			]
+		},
+		"calvoscraft:suerte.gana_animales": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/gana_animales"
+			]
+		},
+		"calvoscraft:suerte.grande_animales": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/grande_animales"
+			]
+		},
+		"calvoscraft:suerte.giro_materiales": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/giro_materiales"
+			]
+		},
+		"calvoscraft:suerte.para_materiales": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/para_materiales"
+			]
+		},
+		"calvoscraft:suerte.gana_materiales": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/gana_materiales"
+			]
+		},
+		"calvoscraft:suerte.grande_materiales": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/grande_materiales"
+			]
+		},
+		"calvoscraft:suerte.giro_objetos": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/giro_objetos"
+			]
+		},
+		"calvoscraft:suerte.para_objetos": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/para_objetos"
+			]
+		},
+		"calvoscraft:suerte.gana_objetos": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/gana_objetos"
+			]
+		},
+		"calvoscraft:suerte.grande_objetos": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/grande_objetos"
+			]
+		},
+		"calvoscraft:suerte.giro_creeper": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/giro_creeper"
+			]
+		},
+		"calvoscraft:suerte.para_creeper": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/para_creeper"
+			]
+		},
+		"calvoscraft:suerte.gana_creeper": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/gana_creeper"
+			]
+		},
+		"calvoscraft:suerte.grande_creeper": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/grande_creeper"
+			]
+		},
+		"calvoscraft:suerte.giro_oceano": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/giro_oceano"
+			]
+		},
+		"calvoscraft:suerte.para_oceano": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/para_oceano"
+			]
+		},
+		"calvoscraft:suerte.gana_oceano": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/gana_oceano"
+			]
+		},
+		"calvoscraft:suerte.grande_oceano": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/grande_oceano"
+			]
+		},
+		"calvoscraft:suerte.giro_nether": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/giro_nether"
+			]
+		},
+		"calvoscraft:suerte.para_nether": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/para_nether"
+			]
+		},
+		"calvoscraft:suerte.gana_nether": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/gana_nether"
+			]
+		},
+		"calvoscraft:suerte.grande_nether": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/grande_nether"
+			]
+		},
+		"calvoscraft:suerte.mega_cierra": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_cierra"
+			]
+		},
+		"calvoscraft:suerte.mega_corona": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_corona"
+			]
+		},
+		"calvoscraft:suerte.mega_sube_1": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_sube_1"
+			]
+		},
+		"calvoscraft:suerte.mega_sube_2": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_sube_2"
+			]
+		},
+		"calvoscraft:suerte.mega_sube_3": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_sube_3"
+			]
+		},
+		"calvoscraft:suerte.mega_sube_4": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_sube_4"
+			]
+		},
+		"calvoscraft:suerte.mega_falla": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_falla"
+			]
+		},
+		"calvoscraft:suerte.mega_tiembla": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_tiembla"
+			]
+		},
+		"calvoscraft:suerte.mega_abre": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_abre"
+			]
+		},
+		"calvoscraft:suerte.mega_premio_0": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_premio_0"
+			]
+		},
+		"calvoscraft:suerte.mega_premio_1": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_premio_1"
+			]
+		},
+		"calvoscraft:suerte.mega_premio_2": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_premio_2"
+			]
+		},
+		"calvoscraft:suerte.mega_premio_3": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_premio_3"
+			]
+		},
+		"calvoscraft:suerte.mega_premio_4": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/mega_premio_4"
+			]
+		},
+		"calvoscraft:suerte.veta_boton": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/veta_boton"
+			]
+		},
+		"calvoscraft:suerte.veta_cae": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/veta_cae"
+			]
+		},
+		"calvoscraft:suerte.veta_sigue": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/veta_sigue"
+			]
+		},
+		"calvoscraft:suerte.veta_brilla": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/veta_brilla"
+			]
+		},
+		"calvoscraft:suerte.veta_rompe": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/veta_rompe"
+			]
+		},
+		"calvoscraft:suerte.veta_gana": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/veta_gana"
+			]
+		},
+		"calvoscraft:suerte.veta_grande": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/veta_grande"
+			]
+		},
+		"calvoscraft:suerte.caida_suelta": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/caida_suelta"
+			]
+		},
+		"calvoscraft:suerte.caida_toca": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/caida_toca"
+			]
+		},
+		"calvoscraft:suerte.caida_poco": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/caida_poco"
+			]
+		},
+		"calvoscraft:suerte.caida_gana": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/caida_gana"
+			]
+		},
+		"calvoscraft:suerte.caida_grande": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/caida_grande"
+			]
+		},
+		"calvoscraft:mesas.fichas": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/fichas"
+			]
+		},
+		"calvoscraft:mesas.carta": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/carta"
+			]
+		},
+		"calvoscraft:mesas.baraja": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/baraja"
+			]
+		},
+		"calvoscraft:mesas.reloj": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/reloj"
+			]
+		},
+		"calvoscraft:mesas.gana": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/gana"
+			]
+		},
+		"calvoscraft:mesas.natural": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/natural"
+			]
+		},
+		"calvoscraft:mesas.empate": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/empate"
+			]
+		},
+		"calvoscraft:mesas.pierde": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/mesas/pierde"
+			]
+		},
+		"calvoscraft:mesas.bola": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 12,
+			"sounds": [
+				"sounds/mesas/bola"
+			]
+		},
+		"calvoscraft:mesas.cae": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 12,
+			"sounds": [
+				"sounds/mesas/cae"
+			]
+		},
+		"calvoscraft:mesas.pleno": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 12,
+			"sounds": [
+				"sounds/mesas/pleno"
+			]
+		},
+		"calvoscraft:mesas.trompeta": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/trompeta"
+			]
+		},
+		"calvoscraft:mesas.salida": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/salida"
+			]
+		},
+		"calvoscraft:mesas.galope": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/galope"
+			]
+		},
+		"calvoscraft:mesas.aplauso": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/aplauso"
+			]
+		},
+		"calvoscraft:mesas.publico": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/publico"
+			]
+		},
+		"calvoscraft:fiesta.tema_0": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/tema_0",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.tema_1": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/tema_1",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.tema_2": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/tema_2",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.tema_3": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/tema_3",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.copas": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/copas",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.calma": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/calma",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.vip_0": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/vip_0",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.vip_1": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/vip_1",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.baile_0": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/baile_0",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.baile_1": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/baile_1",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.baile_2": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/baile_2",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:suerte.rueda_giro": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_giro"
+			]
+		},
+		"calvoscraft:suerte.rueda_otra": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_otra"
+			]
+		},
+		"calvoscraft:suerte.rueda_gana": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_gana"
+			]
+		},
+		"calvoscraft:suerte.rueda_grande": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_grande"
+			]
+		},
+		"calvoscraft:suerte.rueda_mayor": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_mayor"
+			]
+		},
+		"calvoscraft:juguete.pedo_0": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/pedo_0"
+			]
+		},
+		"calvoscraft:juguete.pedo_1": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/pedo_1"
+			]
+		},
+		"calvoscraft:juguete.pedo_2": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/pedo_2"
+			]
+		},
+		"calvoscraft:juguete.cajita": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/cajita"
+			]
+		},
+		"calvoscraft:juguete.guante": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/guante"
+			]
+		},
+		"calvoscraft:juguete.tartazo": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/tartazo"
+			]
+		},
+		"calvoscraft:juguete.balon": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/balon"
+			]
+		},
+		"calvoscraft:juguete.platillo": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 20,
+			"sounds": [
+				"sounds/juguete/platillo"
+			]
+		},
+		"calvoscraft:juguete.hinchar": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/hinchar"
+			]
+		},
+		"calvoscraft:juguete.rugido": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/rugido"
+			]
+		},
+		"calvoscraft:juguete.palanca": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/palanca"
+			]
+		},
+		"calvoscraft:juguete.tiovivo": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/tiovivo"
+			]
+		},
+		"calvoscraft:juguete.disco": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/disco"
+			]
+		},
+		"calvoscraft:suerte.rueda_tic_0": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_tic_0_0",
+				"sounds/suerte/rueda_tic_0_1",
+				"sounds/suerte/rueda_tic_0_2",
+				"sounds/suerte/rueda_tic_0_3",
+				"sounds/suerte/rueda_tic_0_4",
+				"sounds/suerte/rueda_tic_0_5"
+			]
+		},
+		"calvoscraft:suerte.rueda_tic_1": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_tic_1_0",
+				"sounds/suerte/rueda_tic_1_1",
+				"sounds/suerte/rueda_tic_1_2",
+				"sounds/suerte/rueda_tic_1_3",
+				"sounds/suerte/rueda_tic_1_4",
+				"sounds/suerte/rueda_tic_1_5"
+			]
+		},
+		"calvoscraft:suerte.rueda_tic_2": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_tic_2_0",
+				"sounds/suerte/rueda_tic_2_1",
+				"sounds/suerte/rueda_tic_2_2",
+				"sounds/suerte/rueda_tic_2_3",
+				"sounds/suerte/rueda_tic_2_4",
+				"sounds/suerte/rueda_tic_2_5"
+			]
+		},
+		"calvoscraft:suerte.rueda_tic_3": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_tic_3_0",
+				"sounds/suerte/rueda_tic_3_1",
+				"sounds/suerte/rueda_tic_3_2",
+				"sounds/suerte/rueda_tic_3_3",
+				"sounds/suerte/rueda_tic_3_4",
+				"sounds/suerte/rueda_tic_3_5"
+			]
+		},
 		"calvoscraft:instrumento.trompeta_56a": {
 			"category": "record",
 			"sounds": [

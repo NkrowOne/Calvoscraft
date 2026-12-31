@@ -64,8 +64,17 @@ final class Monedas {
 		}
 		float va = Mth.clamp((t - cambio) / (float) CORRE, 0, 1);
 		int ahora = antes == cuantas ? cuantas : Math.round(antes + (cuantas - antes) * (1 - (1 - va) * (1 - va) * (1 - va)));
+		dibujar(p, ahora, derecha, suelo, alto, sobre, antes == cuantas ? 0 : (float) Math.sin(va * Math.PI) * alto * .10F, t);
+	}
+
+	/** Una cantidad que no es lo que tiene el jugador: no corre desde la última que se vio. */
+	static void fijas(Pintor p, int cuantas, float derecha, float suelo, float alto) {
+		dibujar(p, cuantas, derecha, suelo, alto, 0, 0, Util.getMillis());
+	}
+
+	private static void dibujar(Pintor p, int ahora, float derecha, float suelo, float alto, float sobre, float salta, long t) {
 		String n = escrito(ahora);
-		float x = derecha - mide(ahora, alto), salta = antes == cuantas ? 0 : (float) Math.sin(va * Math.PI) * alto * .10F;
+		float x = derecha - mide(ahora, alto);
 		int mh = Math.round(alto * MAS), mw = Math.round(mh * FORMA);
 		// Centrada a lo alto con las cifras.
 		float mx = x - mw - alto * SEPARA, my = suelo - (alto + mh) / 2;

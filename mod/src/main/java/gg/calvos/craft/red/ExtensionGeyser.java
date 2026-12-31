@@ -40,7 +40,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -82,10 +82,11 @@ public final class ExtensionGeyser implements Extension {
 			this.entera(e, f.tipo(), "gesto", 7);
 		}
 		for (String talla : FigurasBedrock.TALLAS) {
-			this.entera(e, "obra" + talla, "cual", 255); // Como en los muebles, por encima del tope saldrían con la misma figura.
+			this.entera(e, "obra" + talla, "cual", 1023); // Como en los muebles, por encima del tope saldrían con la misma figura.
 			this.entera(e, "obra" + talla, "abierto", 1);
 			this.giro(e, "obra" + talla);
 		}
+		this.decimal(e, "obra_juguete", "cabeceo", 90);
 		for (Esbirro.Quien q : Esbirro.Quien.values()) {
 			this.entera(e, q.tipo(), "gesto", 15);
 		}
@@ -100,7 +101,7 @@ public final class ExtensionGeyser implements Extension {
 		this.decimal(e, "ruleta", "sale", 64);
 		this.decimal(e, "ruleta", "para", 64);
 		this.giro(e, "ruleta");
-		// La Sala de la Suerte (ver SalaSuerte).
+		// El Casino (ver SalaSuerte).
 		for (String carrete : new String[] {"a", "b", "c"}) {
 			this.entera(e, "tragaperras", carrete, 11);
 		}
@@ -115,7 +116,57 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "bote");
 		this.entera(e, "lluvia", "cuantas", 31);
 		this.entera(e, "lluvia", "entra", 1);
+		this.entera(e, "lluvia", "sale", 63);
 		this.giro(e, "lluvia");
+		// Las mesas del Casino (ver MesasCasino).
+		for (int i = 0; i < 8; i++) {
+			this.entera(e, "mano", "c" + i, 53);
+		}
+		this.entera(e, "mano", "suma", 22);
+		this.entera(e, "mano", "crupier", 1);
+		this.giro(e, "mano");
+		this.entera(e, "plato", "para", 36);
+		this.entera(e, "plato", "tirada", 255);
+		this.giro(e, "plato");
+		for (String quince : new String[] {"a", "b", "c"}) {
+			this.entera(e, "fichas", quince, 32767);
+		}
+		this.giro(e, "fichas");
+		this.entera(e, "cerdo", "cual", 5);
+		this.entera(e, "cerdo", "barro", 1);
+		for (int i = 0; i < 6; i++) {
+			this.entera(e, "pizarra", "p" + i, 14);
+		}
+		this.entera(e, "pizarra", "fase", 2);
+		this.giro(e, "pizarra");
+		for (int i = 0; i < 6; i++) {
+			this.entera(e, "marcador", "p" + i, 14);
+			this.entera(e, "marcador", "v" + i, 5);
+		}
+		this.entera(e, "marcador", "fase", 2);
+		this.giro(e, "marcador");
+		// Las máquinas del Casino (ver MaquinaMegaloot, MaquinaVeta, MaquinaCaida y Cifras).
+		for (String rodillo : new String[] {"a", "b", "c", "d", "e"}) {
+			this.entera(e, "megaloot", rodillo, 7);
+		}
+		this.entera(e, "megaloot", "nivel", 4);
+		this.entera(e, "megaloot", "monedas", 1);
+		this.entera(e, "megaloot", "tirada", 255);
+		this.giro(e, "megaloot");
+		for (int fila = 0; fila < 5; fila++) {
+			this.entera(e, "veta", "hay" + fila, 7775);
+			this.entera(e, "veta", "cae" + fila, 7775);
+			this.entera(e, "veta", "rompe" + fila, 31);
+		}
+		this.entera(e, "veta", "nuevos", 7775);
+		this.entera(e, "veta", "fase", 2);
+		this.entera(e, "veta", "paso", 255);
+		this.giro(e, "veta");
+		this.entera(e, "caida", "camino", 4095);
+		this.giro(e, "caida");
+		this.entera(e, "cifras", "monedas", 99999);
+		this.entera(e, "cifras", "resta", 1);
+		this.decimal(e, "cifras", "talla", 4);
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
 		MapaBedrock.avisador = new MapaBedrock.Avisador() {

@@ -28,13 +28,13 @@ def fondo(filas, casillas):
     l.pegar(figura, 6, -9.8)
     l.texto("Mi baúl", 36, 3.4, 10, BLANCO)
     panel(l, 5, 15.4, 166, 18 * casillas + 3.4, 4.6)
+    l.caja(5, inventario - 10.5, 166, 91, 6, (13, 20, 38))
     for y0, n in ((18, casillas), (inventario, 4)):
         for f in range(n):
             for c in range(9):
                 y = y0 + f * 18 + (4 if n == 4 and y0 == inventario and f == 3 else 0)
                 l.caja(8 + c * 18 - 0.6, y - 0.6, 17.2, 17.2, 3, (15, 25, 52) if y0 == 18 else (26, 37, 64))
     l.im = tenir(l.im, *MORADO)
-    l.caja(-1.8, inventario - 11, 179.6, 0.8, 0, (190, 116, 24))
     l.texto("Tu inventario", 9, inventario - 3.4, 5.8, (120, 137, 175))
     return l.lista()
 
@@ -50,8 +50,8 @@ def cerrada(f):
 
 def botones(filas, paginas, elegida=0):
     y = 18 * filas
-    l = Lienzo(4, 18 + y, 168, 18)
-    y += 19.4
+    l = Lienzo(4, 20 + y, 168, 18)
+    y += 20.9
 
     def dorado(x, w, t):
         l.caja(x, y + 1, w, 13.4, 5, BRONCE)
@@ -84,7 +84,7 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
 
     def pie(filas, *que):
-        return piezas(botones(filas, *que), 4, 18 + 18 * filas, letras, prov, "baul_pie" + "_".join(map(str, (filas, *que))))
+        return piezas(botones(filas, *que), 4, 20 + 18 * filas, letras, prov, "baul_pie" + "_".join(map(str, (filas, *que))))
 
     trozos = {
         "fondos": [piezas(fondo(n + 1, n), X0, Y0, letras, prov, f"baul_fondo{n}") for n in range(1, 5)],

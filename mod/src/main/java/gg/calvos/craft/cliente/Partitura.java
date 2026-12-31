@@ -104,7 +104,7 @@ final class Partitura {
 		pie += ((dice.isEmpty() ? 0 : 1) - pie) * Math.min(1, dt * 10);
 		Pintor p = new Pintor(g);
 		p.alfa = alfa;
-		float w = fuera ? Math.clamp(p.ancho / 2 - 60, 200, ANCHO) : Math.min(ANCHO, p.ancho - 20), h = CABECERA + NOTAS + 6 + PIE * pie;
+		float w = fuera ? Math.clamp(p.ancho / 2 - 85, 200, ANCHO) : Math.min(ANCHO, p.ancho - 20), h = CABECERA + NOTAS + 6 + PIE * pie;
 		float x = Math.round(fuera ? p.ancho - w - 12 : (p.ancho - w) / 2), y = Math.round(p.alto - SUELO / p.unidad() - h - 4);
 		p.caja(x - 1, y + 3, w + 2, h, 13, 0x38000000);
 		p.caja(x, y, w, h, 12, FONDO, FONDO2, false);

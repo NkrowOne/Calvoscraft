@@ -3,6 +3,7 @@ package gg.calvos.craft;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
+import gg.calvos.craft.ciudad.MusicaFiesta;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
@@ -10,6 +11,7 @@ import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Tumbas;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Ambientes;
+import gg.calvos.craft.juego.Anuncios;
 import gg.calvos.craft.juego.Armas;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
@@ -20,6 +22,8 @@ import gg.calvos.craft.juego.Mochila;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
+import gg.calvos.craft.juego.Buscador;
+import gg.calvos.craft.juego.Cabecillas;
 import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Carga;
@@ -29,12 +33,18 @@ import gg.calvos.craft.juego.Caza;
 import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Cuentas;
+import gg.calvos.craft.juego.Central;
+import gg.calvos.craft.juego.Deshacer;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.Vinculos;
 import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Existencias;
+import gg.calvos.craft.juego.Explora;
+import gg.calvos.craft.juego.Ganadores;
 import gg.calvos.craft.juego.Feria;
+import gg.calvos.craft.juego.Fiesta;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
@@ -45,8 +55,10 @@ import gg.calvos.craft.juego.Luz;
 import gg.calvos.craft.juego.MenuMusica;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.MenuRestaurar;
+import gg.calvos.craft.juego.MenuTaller;
 import gg.calvos.craft.juego.Mostrador;
 import gg.calvos.craft.juego.Miniaturas;
+import gg.calvos.craft.juego.Indicacion;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Musica;
@@ -71,7 +83,9 @@ import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
 import gg.calvos.craft.juego.SeCompra;
 import gg.calvos.craft.juego.Taller;
+import gg.calvos.craft.juego.Suelto;
 import gg.calvos.craft.juego.Suerte;
+import gg.calvos.craft.juego.Tesoros;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
@@ -118,7 +132,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("CalvosCraft");
 	public static final ResourceKey<Level> LIMBO = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(ID, "limbo"));
 	private static final double BORDE_MUNDO = 12000;
-	private static final boolean MUSICA = FabricLoader.getInstance().isModLoaded("audioplayer");
+	public static final boolean MUSICA = FabricLoader.getInstance().isModLoaded("audioplayer");
 	private static MinecraftServer servidor;
 	private static boolean mundoNuevo;
 
@@ -129,6 +143,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	@Override
 	public void onInitializeServer() {
 		Registro.limpiar();
+		Guardado.registrar();
+		Autoguardado.registrar();
+		Alivio.registrar();
+		Memoria.registrar();
+		Plantillas.registrar();
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
@@ -172,17 +191,24 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		}
 		Vida.registrar();
 		MapaBedrock.registrar();
+		Amigos.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
 		Carga.registrar();
+		Cabecillas.registrar();
+		Tesoros.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
 		Cabezas.registrar();
 		Obra.registrar();
 		Baul.registrar();
+		Deshacer.registrar();
 		Discord.registrar();
 		Copias.registrar();
 		Reinicio.registrar();
+		Anuncios.registrar();
 		Peticiones.registrar();
+		Indicacion.registrar();
+		Buscador.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
 		Identifier alFinal = Identifier.fromNamespaceAndPath(ID, "nombres"); // Después de los comandos de todos los mods.
@@ -202,9 +228,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Cuentas.cargar();
 			Administradores.cargar(s);
 			Existencias.cargar(s);
+			Ganadores.cargar(s);
 			Bases.cargar(s);
 			Paqueteria.cargar(s);
 			Novedades.cargar(s);
+			Central.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
@@ -216,14 +244,19 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Prueba.terminarTodas(s);
 			Reinicio.recoger();
 			Noria.desmontarTodos(s.overworld());
+			Suelto.terminarTodos();
 			Calvomatica.cerrar(null);
 			Suerte.cerrar(null);
+			Fiesta.cerrar();
+			Cabecillas.retirar();
+			Tesoros.retirar(s);
 			Bases.guardar();
 			Vaciado.terminar(s.overworld());
 			Discord.ivy("🔧 El servidor se apaga");
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			IvyChat.cerrar();
+			Central.cerrar();
 			Discord.cerrar();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -242,10 +275,14 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Carga.tick(s);
 			Concurso.tick(s);
 			Caza.tick(s);
+			Explora.tick(s);
+			Cabecillas.tick(s);
+			Tesoros.tick(s);
 			Miniaturas.tick(s);
 			Bases.tick(s);
 			Mochila.tick(s);
 			Espalda.tick(s);
+			Vinculos.tick(s);
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);
@@ -270,6 +307,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			SeCompra.tick(s);
 			Ambientes.tick(s);
 			Suerte.tick(s);
+			Fiesta.tick(s);
+			MusicaFiesta.tick(s);
+			Baul.tick(s); // Después de los que dan premios.
 			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
@@ -300,6 +340,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bases.visto(j);
 			MenuRestaurar.salir(j.getUUID());
 			Mostrador.salir(j.getUUID());
+			MenuTaller.salir(j.getUUID());
 			Recompensas.retratar(j);
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
@@ -312,6 +353,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bienvenida.salir(j);
 			Calvomatica.cerrar(j.getUUID());
 			Suerte.cerrar(j.getUUID());
+			Fiesta.salir(j);
 			Acceso.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
 			Amigos.olvidar(j.getUUID());

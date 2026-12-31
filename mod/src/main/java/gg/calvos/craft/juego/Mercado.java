@@ -1,11 +1,14 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.mixin.PlayerListAccessor;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -38,7 +41,7 @@ public final class Mercado {
 	/** Lo que Candela paga a cada jugador en un día: sin tope, una granja automática dejaría sin sentido el regalo y los encargos. */
 	static final int TOPE = 1000;
 	/** Desde este precio hay que hacer clic dos veces. */
-	private static final int CARO = 300;
+	private static final int CARO = Compras.CARO;
 	/** Lo que baja el precio de los muebles en oferta, en tanto por ciento. */
 	private static final int REBAJA = 25;
 	/** Los de la primera fila, que cambian de madera cada día. */
@@ -276,6 +279,7 @@ public final class Mercado {
 	/** Las monedas se guardan al momento y el inventario, cada varios minutos: sin esto, un corte de luz duplicaría lo vendido. */
 	static void asentar(ServerPlayer j) {
 		j.getInventory().setChanged();
+		Guardado.asegurar();
 		((PlayerListAccessor) CalvosCraft.servidor().getPlayerList()).calvoscraft$archivo().save(j);
 	}
 
@@ -289,21 +293,19 @@ public final class Mercado {
 		if (precio > visto) {
 			return "Ahora cuesta ¤" + precio + ".";
 		}
-		int falta = precio - Parcelas.cuenta(j.getUUID()).monedas;
-		if (falta > 0) {
-			return "Te faltan ¤" + falta + ".";
+		if (precio > Parcelas.cuenta(j.getUUID()).monedas) {
+			return Compras.faltan(j, precio);
 		}
 		if (lleno(j)) {
-			return "Tu inventario está lleno.";
+			return Compras.lleno(j);
 		}
 		if (!Parcelas.pagar(j.getUUID(), precio, "Compras en el mercado")) {
-			return "Te faltan monedas.";
+			return Compras.faltan(j, precio);
 		}
 		a.entregar.accept(j);
 		Existencias.vendido(j.getUUID(), a.ficha);
 		asentar(j);
-		sonar(j, SoundEvents.VILLAGER_YES, 1.2F);
-		return "Compra realizada: -¤" + precio + ".";
+		return Compras.hecha(j, precio);
 	}
 
 	private static String vender(ServerPlayer j, Pedido p) {
@@ -380,12 +382,13 @@ public final class Mercado {
 
 	// ---- El menú ----
 
-	private static MutableComponent titulo(ServerPlayer j, Pestana p, int pagina, String frase) {
+	/** @param inventario si debajo se ve el del jugador */
+	private static MutableComponent titulo(ServerPlayer j, Pestana p, int pagina, String frase, boolean inventario) {
 		if (!PaqueteRecursos.tiene(j)) {
-			return Texto.de("&2&lMercado &8· &0¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas));
+			return Compras.titulo(j, "Mercado").copy();
 		}
 		int paginas = paginas(j.getUUID(), p);
-		var t = Toldo.cabecera(j, "mercado", "Mercado", frase).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal()).getAsString()));
+		var t = Toldo.cabecera(j, "mercado", "Mercado", frase, inventario).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal()).getAsString()));
 		if (p == Pestana.VENDER) {
 			int hoy = vendidoHoy(j.getUUID());
 			t.append(LAMINA.pieza(LAMINA.datos.get("tope").getAsString())).append(LAMINA.centrar("mercado_tope", 6.2, 154.6, hoy + "/" + TOPE, hoy >= TOPE ? Toldo.GRIS : ORO));
@@ -393,11 +396,7 @@ public final class Mercado {
 			t.append(LAMINA.pieza(LAMINA.datos.get("paginas").getAsString())).append(LAMINA.centrar("mercado_pagina", 6, 150.3, (pagina + 1) + "/" + paginas, 0xFFFFFF));
 		}
 		Toldo.estantes(t, "mercado", p != Pestana.JUGADORES);
-		if (p == Pestana.VENDER) {
-			List<List<Pedido>> filas = pedidosDeHoy();
-			FotosPuesto.estante(t, "campo", 0, filas.get(0).size());
-			FotosPuesto.estante(t, "aventura", 2, filas.get(2).size());
-		} else if (p == Pestana.JUGADORES && !Puestos.hay(j.getUUID())) {
+		if (p == Pestana.JUGADORES && !Puestos.hay(j.getUUID())) {
 			FotosPuesto.sinVentas(t, Economia.veterano(j) ? "Haz clic en un objeto tuyo y sé el primero en vender." : "Podrás vender aquí tras " + Economia.HORAS + " horas de juego.");
 		}
 		return t;
@@ -411,7 +410,7 @@ public final class Mercado {
 		};
 	}
 
-	private static String pie(ServerPlayer j, Pestana p, int pagina, int paginas) {
+	private static String paginado(ServerPlayer j, Pestana p, int pagina, int paginas) {
 		return switch (p) {
 			case COMPRAR -> "Página " + (pagina + 1) + " de " + paginas;
 			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Candela ya no compra más hoy" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de ¤" + TOPE;
@@ -433,6 +432,14 @@ public final class Mercado {
 		/** Lo caro que ya lleva un clic. */
 		private Object armado;
 
+		/** Lo que se ve en la ficha de abajo, como en la armería. */
+		private record Vista(ItemStack ver, String nombre, String detalle, int precio, Runnable comprar) {
+		}
+
+		/** Las de la página abierta, y cuál se está viendo. */
+		private final Map<String, Vista> vistas = new LinkedHashMap<>();
+		private String elegida;
+
 		Puesto(int id, Inventory inventario, ServerPlayer j, Pestana p, int pagina) {
 			super(id, inventario, j);
 			this.pestana = p;
@@ -440,22 +447,44 @@ public final class Mercado {
 			this.colocar();
 		}
 
-		/** Para vender se hace clic en lo propio. */
+		/** Para vender se hace clic en lo propio. Al comprar no hace falta, y su sitio es para la ficha. */
 		@Override
 		protected boolean inventario() {
-			return true;
+			return this.pestana != Pestana.COMPRAR;
 		}
 
 		@Override
 		protected Component titulo(String frase) {
-			MutableComponent t = Mercado.titulo(this.jugador, this.pestana, this.pagina, frase);
+			MutableComponent t = Mercado.titulo(this.jugador, this.pestana, this.pagina, frase, !this.entero());
 			if (this.dibujado) {
 				this.precios(t);
+				if (this.entero()) {
+					this.ficha(t);
+				}
 				if (this.mision() != Misiones.Estado.NADA) {
 					t.append(LAMINA.pieza(LAMINA.datos.get("mision").getAsString()));
 				}
 			}
 			return t;
+		}
+
+		/** Lo que se está viendo o, mientras se elige un color, el que hay puesto. */
+		private void ficha(MutableComponent t) {
+			t.append(Pie.cerrar(true));
+			if (this.eligiendo) {
+				String color = COLORES.get(this.color);
+				Toldo.ficha(t, "mercado", Character.toUpperCase(color.charAt(0)) + color.substring(1), "El color de los muebles de salón y cocina.", "", "");
+				t.append(Pie.principal(true, Pie.ACEPTAR, "Ver los muebles"));
+				return;
+			}
+			Vista v = this.vista();
+			boolean llega = Parcelas.cuenta(this.jugador.getUUID()).monedas >= v.precio;
+			Toldo.ficha(t, "mercado", v.nombre, v.detalle, "¤" + Texto.numero(v.precio), "");
+			t.append(Pie.principal(true, llega ? Pie.ACEPTAR : Pie.DEJAR, llega ? "Comprar por ¤" + Texto.numero(v.precio) : Compras.leFaltan(this.jugador, v.precio)));
+		}
+
+		private Vista vista() {
+			return this.vistas.getOrDefault(this.elegida, this.vistas.values().iterator().next());
 		}
 
 		private Misiones.Estado mision() {
@@ -512,6 +541,7 @@ public final class Mercado {
 			this.pestana = p;
 			this.pagina = pagina;
 			this.armado = null;
+			this.elegida = null;
 			this.eligiendo = false;
 			this.contestar(switch (p) {
 				case COMPRAR -> pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : pagina == 2 ? "Baño, jardín y decoración." : "Hoy tienes dos muebles en oferta.";
@@ -520,11 +550,11 @@ public final class Mercado {
 			});
 		}
 
-		/** Lo caro pide un segundo clic. */
+		/** Lo caro pide un segundo clic; con la ficha a la vista, elegirlo ya ha sido el primero. */
 		private void cobrar(Object cual, int precio, Function<ServerPlayer, String> compra) {
-			if (precio >= CARO && !cual.equals(this.armado) && Parcelas.cuenta(this.jugador.getUUID()).monedas >= precio) {
+			if (precio >= CARO && !this.entero() && !cual.equals(this.armado) && Parcelas.cuenta(this.jugador.getUUID()).monedas >= precio) {
 				this.armado = cual;
-				this.contestar("Confirma con otro clic: ¤" + precio + ".");
+				this.contestar(this.otroClic("¤" + Texto.numero(precio)));
 				return;
 			}
 			this.armado = null;
@@ -563,7 +593,7 @@ public final class Mercado {
 				this.boton(this.tactil ? DESDE[this.pestana.ordinal()] : PRIMERO + 9, 1, 1, libro, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)), 6.2, 52.6, 18.6, 9.8);
 			}
 			if (!this.dibujado) {
-				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + pie(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
+				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + paginado(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
 			}
 			int paginas = paginas(this.jugador.getUUID(), this.pestana);
 			if (paginas > 1) {
@@ -595,7 +625,20 @@ public final class Mercado {
 			});
 		}
 
+		/** Lo que hay en cada estante. */
+		private String seccion(int f) {
+			return switch (this.pagina) {
+				case 1 -> f == 2 ? "Neveras y piezas especiales" : "Muebles en " + COLORES.get(this.color);
+				case 2 -> f == 0 ? "Baño" : f == 1 ? "Plantas y jardín" : "Decoración";
+				default -> f == 0 ? "Muebles de " + NOMBRES_MADERA.get(madera()) : f == 1 ? "Construcción y jardín" : "Artículos especiales";
+			};
+		}
+
 		private void escaparate() {
+			this.vistas.clear();
+			if (this.entero()) {
+				this.boton(PIE, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
+			}
 			if (this.pagina == 1) {
 				this.bote(0);
 				if (!this.tactil) {
@@ -603,17 +646,18 @@ public final class Mercado {
 				}
 				if (this.eligiendo) {
 					this.paleta();
+					if (this.entero()) {
+						this.poner(Toldo.PEANA, this.callado(icono(Items.DYE.pick(TINTES.get(this.color)), "")));
+						this.boton(PIE + 3, 6, 1, icono(Items.EMERALD, "&fVer los muebles"), x -> this.pasar(Pestana.COMPRAR, 1));
+					}
 					return;
 				}
-				this.rotuloFila(PRIMERO + 2 * PASO, Items.BARREL, "&fNeveras y piezas especiales");
-			} else if (this.pagina == 2) {
-				this.rotuloFila(PRIMERO, Items.WATER_BUCKET, "&fBaño");
-				this.rotuloFila(PRIMERO + PASO, Items.OAK_SAPLING, "&fPlantas y jardín");
-				this.rotuloFila(PRIMERO + 2 * PASO, Items.CLOCK, "&fDecoración");
+				this.rotuloFila(PRIMERO + 2 * PASO, Items.BARREL, "&f" + this.seccion(2));
 			} else {
-				this.rotuloFila(PRIMERO, Items.OAK_STAIRS, "&fMuebles de " + NOMBRES_MADERA.get(madera()));
-				this.rotuloFila(PRIMERO + PASO, Items.BRICKS, "&fConstrucción y jardín");
-				this.rotuloFila(PRIMERO + 2 * PASO, Items.FIREWORK_STAR, "&fArtículos especiales");
+				List<Item> son = this.pagina == 2 ? List.of(Items.WATER_BUCKET, Items.OAK_SAPLING, Items.CLOCK) : List.of(Items.OAK_STAIRS, Items.BRICKS, Items.FIREWORK_STAR);
+				for (int f = 0; f < son.size(); f++) {
+					this.rotuloFila(PRIMERO + f * PASO, son.get(f), "&f" + this.seccion(f));
+				}
 			}
 			List<Articulo> l = this.genero();
 			int tengo = Parcelas.cuenta(this.jugador.getUUID()).monedas;
@@ -634,7 +678,22 @@ public final class Mercado {
 					notas.add("&aOferta del día: " + REBAJA + " % menos");
 					i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 				}
-				this.muestra(PRIMERO + n / 8 * PASO + 1 + n % 8, i, notas, x -> this.cobrar(cual, precio, j -> comprar(j, a, precio)));
+				Runnable compra = () -> this.cobrar(cual, precio, j -> comprar(j, a, precio));
+				String clave = a.ficha.id();
+				this.vistas.put(clave, new Vista(i, Toldo.nombre(this.jugador, i), (enOferta(a) ? "Oferta del día: " + REBAJA + " % menos. " : "") + (a.nota != null ? a.nota : this.seccion(n / 8)) + (i.getCount() > 1 ? ". Lote de " + i.getCount() + " unidades" : ""), precio, compra));
+				this.muestra(PRIMERO + n / 8 * PASO + 1 + n % 8, i, notas, x -> {
+					if (!this.entero() || clave.equals(this.elegida)) {
+						compra.run();
+					} else {
+						this.elegida = clave;
+						this.contestar("¿Te lo llevas?");
+					}
+				});
+			}
+			if (this.entero()) {
+				Vista v = this.vista();
+				this.poner(Toldo.PEANA, v.ver.copy());
+				this.boton(PIE + 3, 6, 1, icono(Items.EMERALD, "&f&l" + v.nombre), x -> v.comprar.run());
 			}
 		}
 
@@ -668,7 +727,7 @@ public final class Mercado {
 			}
 			if (this.pagina == 0) {
 				int buscan = SeCompra.abiertos(yo).size();
-				ItemStack i = icono(Items.WRITABLE_BOOK, "&e&lSe compra", buscan == 0 ? "&7Pide lo que necesites y paga con monedas" : buscan == 1 ? "&fUn jugador busca algo" : "&fHay " + buscan + " pedidos de otros jugadores");
+				ItemStack i = icono(Items.WRITABLE_BOOK, "&e&lSe compra", buscan == 0 ? "&7Pide lo que necesites y paga con monedas" : buscan == 1 ? "&fUn jugador busca un objeto" : "&fHay " + buscan + " pedidos de otros jugadores");
 				i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, buscan > 0);
 				this.escaparate(this.tactil ? 5 : PRIMERO, i, List.of(), x -> this.irse(SeCompra::abrir));
 				n = this.tactil ? 0 : 1;

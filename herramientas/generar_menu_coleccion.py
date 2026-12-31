@@ -8,7 +8,6 @@ Lo que falta por conseguir es el mismo dibujo, que el juego oscurece: aquí no s
 import json
 import math
 import re
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageFont
@@ -17,6 +16,7 @@ import generar_tarjetas as tarjetas
 from generar_menu_ivy import AZUL, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, RAIZ, RES, SUAVE, TITULO, VERDE, Lienzo, piezas, velo
 from generar_menu_misiones import BARRA_VACIA, DATOS, FINO, VECINOS
 from generar_menu_monedas import ENTRADAS, LETRAS, OBRAS, calvo, foto, i_titulo
+from puesto import suelta
 from retrato_ivy import Foto
 
 LETRAS = [*LETRAS, "’"]
@@ -25,9 +25,9 @@ AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.c
 #: Las cinco líneas del principio, una por fila del cofre.
 FILAS = [35.2 + 18 * n for n in range(5)]
 #: Donde empieza cada fila de piezas, y las dos de las grandes.
-CHICAS, GRANDES, PESTANAS = (34, 52, 70), (34, 70), 88
+CHICAS, GRANDES, PESTANAS = (53, 71, 89, 107), (53, 89), 34
 #: La foto de la elegida: sitio y medida.
-VISTA = (118, 36, 53, 42)
+VISTA = (9, 145, 53, 43)
 #: Los colores de cada estado: borde y fondo. Falta, falta y elegida, la tiene, la tiene y elegida, en uso, en uso y elegida.
 ESTADOS = ((40, 55, 90), (20, 30, 54)), (ORO, (30, 40, 64)), (LINEA, CARTA2), (ORO, (52, 66, 100)), (VERDE, (34, 66, 74)), (ORO, (34, 66, 74))
 G = E * 3
@@ -54,8 +54,6 @@ def i_ojo(l, x, y):
     l.forma([(x, y - 3), (x + 1.3, y), (x, y + 3), (x - 1.3, y)], (18, 40, 44))
 
 
-#: La última línea del principio la comparten dos: MITAD, en MenuPerfil.java, es lo que las separa.
-PERFIL = "Misiones", "Misiones semanales", "Hoy con Ivy", "Concurso de construcción", ("Mi colección", "Progresos")
 PROGRESOS = "Supervivencia", "El Nether", "El End", "Aventura", "Granja"
 
 
@@ -63,13 +61,11 @@ def renglones(cuales):
     """Cinco renglones con sitio para un objeto, un detalle, una cuenta y una barra. Sin nombre, lo escribe el juego."""
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, cuales):
-        for x, ancho, n in ((5, 166, nombre),) if isinstance(nombre, str) else ((5, 88, nombre[0]), (95, 76, nombre[1])):
-            fin = x + ancho
-            l.caja(x, y + 0.8, ancho, 16.6, 5, (10, 16, 32))
-            l.caja(x, y, ancho, 16.6, 5, CARTA2)
-            l.caja(x + 0.8, y + 0.8, ancho - 1.6, 15, 4.3, CARTA)
-            l.texto(n, x + 23, y + 7.3, 6.4, BLANCO)
-            l.trazo([(fin - 7.4, y + 5.6), (fin - 4.8, y + 8.3), (fin - 7.4, y + 11)], 1.1, SUAVE)
+        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
+        l.caja(5, y, 166, 16.6, 5, CARTA2)
+        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
+        l.texto(nombre, 28, y + 7.3, 6.4, BLANCO)
+        l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
     return l.lista()
 
 
@@ -92,15 +88,6 @@ def aviso():
     return l.lista()
 
 
-def atras():
-    """Volver, en la cabecera: del tamaño del ojo de la libreta."""
-    l = Lienzo(0, 0, 18, 13)
-    l.caja(0, 0.4, 18, 12, 6, (20, 26, 44, 235))
-    l.trazo([(12.6, 6.4), (5.6, 6.4)], 1.3, BLANCO)
-    l.trazo([(8.4, 3.6), (5.4, 6.4), (8.4, 9.2)], 1.3, BLANCO)
-    return l.lista()
-
-
 def logro(hecho):
     """La casilla de un progreso: encima va su objeto."""
     l = Lienzo(0, 0, 18, 18)
@@ -120,14 +107,6 @@ def inicio():
     return l.lista()
 
 
-def panel():
-    """La ficha de la derecha."""
-    l = Lienzo(116, 34, 56, 72)
-    l.caja(117, 34.5, 54, 70.5, 6, LINEA)
-    l.caja(117.8, 35.3, 52.4, 68.9, 5.3, CARTA)
-    return l.lista()
-
-
 def disco():
     """Detrás de la foto, en blanco: el juego lo tiñe del color de su rareza."""
     l = Lienzo(*VISTA)
@@ -144,6 +123,10 @@ def marco(ancho, alto, estado):
         l.disco(ancho - 3.9, 4.3, 2.9, VERDE)
         l.trazo([(ancho - 5.2, 4.4), (ancho - 4.2, 5.4), (ancho - 2.5, 3.4)], 0.8, BLANCO)
     return l.lista()
+
+
+#: Lo que mide cada pestaña según cuántas haya.
+PESTANA = {2: 83, 3: 55}
 
 
 def pestana(ancho, elegida):
@@ -248,16 +231,16 @@ def dibujar(que):
     clase, clave, cual = que
     an, al = VISTA[2:]
     if clase == "gorro":
-        return encajar(retrato(cual), an - 3, al, True), encajar(solo(cual), 14, 14)
+        return encajar(retrato(cual), an - 3, al, True), encajar(solo(cual), 14, 14), encajar(solo(cual), 32, 24)
     if clase == "figura":
-        return encajar(retrato(cual, True), an - 3, al, True), encajar(retrato(cual, True), 14, 14)
+        return encajar(retrato(cual, True), an - 3, al, True), encajar(retrato(cual, True), 14, 14), encajar(retrato(cual, True), 32, 24)
     if clase == "miniatura":
         im = foto(cual[0], an - 3, al, -24, -12, 60, *cual[1:])
-        return encajar(im, an - 3, al, True), encajar(im, 14, 14)
+        return encajar(im, an - 3, al, True), encajar(im, 14, 14), encajar(im, 32, 24)
     if clase == "entrada":
         im = foto(f"entrada/{clave}", an - 3, al, -24, -12)
-        return encajar(im, an - 3, al), encajar(im, 32, 30)
-    return aura(clave, an - 3, al), aura(clave, 32, 30)
+        return encajar(im, an - 3, al), None, encajar(im, 32, 24)
+    return aura(clave, an - 3, al), None, aura(clave, 32, 24)
 
 
 class Hoja:
@@ -265,6 +248,10 @@ class Hoja:
 
     def __init__(self, nombre, dibujos, alturas, letras, prov, por_fila=16):
         w, h = dibujos[0].size
+        if w > 256:
+            # Una letra mide como mucho 256 píxeles: lo más ancho va en trozos.
+            self.letras = [[suelta(d.copy(), y, letras, prov, f"coleccion_{nombre}_{i}_{y}") for i, d in enumerate(dibujos)] for y in alturas]
+            return
         filas = math.ceil(len(dibujos) / por_fila)
         hoja = Image.new("RGBA", (w * min(por_fila, len(dibujos)), h * filas))
         for i, d in enumerate(dibujos):
@@ -288,39 +275,44 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE800, 0xF000))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    trozos = {n: piezas(velo(im), x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("perfil", renglones(PERFIL), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("semana", renglones([""] * 5), 4, 34), ("panel", panel(), 116, 34))}
+    trozos = {n: piezas(velo(im), x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("semana", renglones([""] * 5), 4, 34))}
     que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS] + [("gorro", "obra/corona_creeper", "obra/corona_creeper")]
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
     que += [("miniatura", f"trofeo/{n}", (f"trofeo/{n}",)) for n in ("arana", "jabali", "tortuga")]
     grandes = [("entrada", n, None) for n in ENTRADAS] + [("aura", n, None) for n in AURAS]
-    with ProcessPoolExecutor(3) as e:
-        hechos = list(e.map(dibujar, que + grandes))
-    vistas = Hoja("vista", [v for v, _ in hechos], (VISTA[1],), letras, prov, 8).letras[0]
-    chicos = Hoja("icono", [titulo_chico(), *(c for _, c in hechos[:len(que)])], [y + 2 for y in CHICAS], letras, prov).letras
-    medianos = Hoja("mediano", [c for _, c in hechos[len(que):]], [y + 3 for y in GRANDES], letras, prov).letras
+    # De una en una: las esculturas grandes gastan más de 6 GB de memoria cada una.
+    hechos = [dibujar(q) for q in que + grandes]
+    vistas = Hoja("vista", [h[0] for h in hechos], (VISTA[1],), letras, prov, 8).letras[0]
+    chicos = Hoja("icono", [titulo_chico(), *(h[1] for h in hechos[:len(que)])], [y + 2 for y in CHICAS], letras, prov).letras
+    medianos = Hoja("mediano", [h[2] for h in hechos], [y + 3 for y in GRANDES], letras, prov, 8).letras
     trozos["vistas"] = {q[1]: v for q, v in zip(que + grandes, vistas)}
     trozos["iconos"] = {clave: [fila[i] for fila in chicos] for i, clave in enumerate(["titulo", *(q[1] for q in que)])}
-    trozos["medianos"] = {q[1]: [fila[i] for fila in medianos] for i, q in enumerate(grandes)}
+    trozos["medianos"] = {q[1]: [fila[i] for fila in medianos] for i, q in enumerate(que + grandes)}
+    hueco = Image.new("RGBA", (32 * E, 24 * E))
+    hueco.alpha_composite(titulo_chico().resize((24 * E, 24 * E), Image.Resampling.LANCZOS), (4 * E, 0))
+    trozos["titulos"] = [x[0] for x in Hoja("titulo", [hueco], [y + 3 for y in GRANDES], letras, prov).letras]
     trozos["disco"] = Hoja("disco", [disco()], (VISTA[1],), letras, prov).letras[0][0]
     trozos["bocadillo"] = Hoja("bocadillo", [bocadillo()], (VISTA[1],), letras, prov).letras[0][0]
-    for nombre, ancho, alto, alturas in (("chico", 18, 18, CHICAS), ("ficha", 54, 18, CHICAS), ("grande", 36, 36, GRANDES)):
+    for nombre, ancho, alto, alturas in (("chico", 36, 18, CHICAS), ("ficha", 54, 18, CHICAS), ("grande", 54, 36, GRANDES)):
         trozos[f"marco_{nombre}"] = Hoja(f"marco_{nombre}", [velo(marco(ancho, alto, n)) for n in range(6)], alturas, letras, prov, 6).letras
-    trozos["pestanas"] = {str(n): Hoja(f"pestana{n}", [velo(pestana(108 // n, q)) for q in (False, True)], (PESTANAS,), letras, prov).letras[0] for n in (2, 3)}
+    trozos["pestanas"] = {str(n): Hoja(f"pestana{n}", [velo(pestana(PESTANA[n], q)) for q in (False, True)], (PESTANAS,), letras, prov).letras[0] for n in (2, 3)}
     trozos["barras"] = Hoja("barra", [barra(36, 3, n) for n in range(21)], [round(y + 10.8) for y in FILAS], letras, prov, 11).letras
-    # Una letra del juego mide como mucho 256 píxeles: la barra larga va en dos mitades.
-    enteras = [barra(110, 5, n) for n in range(21)]
-    mitades = Hoja("barra_total", [b.crop((x * E, 0, (x + 55) * E, b.height)) for x in (0, 55) for b in enteras], (25,), letras, prov, 7).letras[0]
-    trozos["barra"] = [[mitades[n], mitades[21 + n]] for n in range(21)]
+    # Una letra del juego mide como mucho 256 píxeles: la barra larga va en cuatro trozos.
+    enteras = [barra(152, 5, n) for n in range(21)]
+    cuartos = Hoja("barra_total", [b.crop((38 * k * E, 0, 38 * (k + 1) * E, b.height)) for k in range(4) for b in enteras], (170,), letras, prov, 6).letras[0]
+    trozos["barra"] = [[cuartos[21 * k + n] for k in range(4)] for n in range(21)]
     trozos["avisos"] = [x[0] for x in Hoja("aviso", [velo(aviso())], [round(y + 0.8) for y in FILAS], letras, prov).letras]
-    trozos["atras"] = Hoja("atras", [atras()], (18,), letras, prov).letras[0][0]
-    trozos["logros"] = Hoja("logro", [velo(logro(h)) for h in (False, True)], (35, 53, 71, 89), letras, prov).letras
+    trozos["logros"] = Hoja("logro", [velo(logro(h)) for h in (False, True)], (35, 53, 71, 89, 107, 139, 157, 175), letras, prov).letras
     fuentes = RES / "font"
     (fuentes / "coleccion_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
-        *((f"fila{i}", 6.2, y + 10.7) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.4, y + 7.3) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.4, y + 13.1) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), ("pestana", 5.8, PESTANAS + 11.6), ("pestana_chica", 5, PESTANAS + 11.3),
-        ("nombre", 6.8, 87.6), ("nombre_chico", 6.2, 87.4), ("nombre0", 6.4, 84.6), ("nombre1", 6.4, 91.6), ("pie", 5.8, 100.2), ("pie_chico", 5, 100), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
+        *((f"fila{i}", 6.2, y + 10.7) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.4, y + 7.3) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.4, y + 13.1) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), *((f"doble{i}_{k}", 5.4, y + 7.8 + 6.2 * k) for i, y in enumerate(CHICAS) for k in range(2)), ("pestana", 5.8, PESTANAS + 11.6), ("pestana_chica", 5, PESTANAS + 11.3),
+        ("nombre_grande0", 5.8, GRANDES[0] + 32.8), ("nombre_grande1", 5.8, GRANDES[1] + 32.8),
+        # La ficha: la pieza elegida y, en las listas, cuánto se lleva de todo.
+        ("nombre", 8.6, 151.6), *((f"que{i}", 6.2, 160.4 + 7.2 * i) for i in range(3)), ("pie", 6.6, 187.4), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
+        ("suma", 8.6, 152), ("suma0", 6.2, 162), ("suma1", 6.6, 185.6),
     ):
         (fuentes / f"coleccion_{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},

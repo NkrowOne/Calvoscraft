@@ -10,6 +10,7 @@ CARPETA contiene el .mrpack de modpack/crear_mrpack.py y el instalador de instal
 - datos.json, lo que enseña la web y lo que lee CalvosCraft Launcher.
 """
 import hashlib
+import io
 import json
 import sys
 import urllib.request
@@ -50,6 +51,9 @@ def main():
     paquete, programa = unico(carpeta, "*.mrpack"), unico(carpeta, "*.exe")
     with zipfile.ZipFile(paquete) as z:
         indice = json.loads(z.read("modrinth.index.json"))
+        propio = next(n for n in z.namelist() if n.startswith("overrides/mods/calvoscraft-"))
+        with zipfile.ZipFile(io.BytesIO(z.read(propio))) as jar:
+            codigo = jar.read("calvoscraft/modpack.txt").decode().strip()
     juego, cargador = indice["dependencies"]["minecraft"], indice["dependencies"]["fabric-loader"]
 
     pedido = urllib.request.Request(
@@ -70,6 +74,7 @@ def main():
         "version": indice["versionId"],
         "paquete": paquete.name,
         "sha512": receta["paquete"]["sha512"],
+        "codigo": codigo,
         "mods": len(indice["files"]),
         "megas": round(sum(f["fileSize"] for f in indice["files"]) / 1e6),
         "instalador": programa.name,
@@ -80,7 +85,7 @@ def main():
     aviso = "Windows puede mostrar un aviso mientras el programa sea reciente." if datos["instalador_firmado"] else "Windows mostrará un aviso: el programa está pendiente de firma digital."
     leeme = (Path(__file__).parent / "leeme.txt").read_text(encoding="utf-8")
     for clave, valor in {
-        "VERSION": juego, "PAQUETE": paquete.name, "MEGAS": datos["megas"], "HUELLA": datos["instalador_sha256"], "DIRECCION": "minecraft.calvos.gg", "DISCORD": "https://discord.gg/Calvos",
+        "VERSION": juego, "PAQUETE": paquete.name, "MEGAS": datos["megas"], "HUELLA": datos["instalador_sha256"], "DIRECCION": "minecraft.calvos.gg", "DISCORD": "https://calvos.gg/invite/p2eg-x",
         "AVISO": aviso + "\n     Pulsar «Más información» y «Ejecutar de todas formas».",
     }.items():
         leeme = leeme.replace(f"@{clave}@", str(valor))

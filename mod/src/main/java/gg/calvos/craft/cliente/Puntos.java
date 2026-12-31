@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.SitioPayload;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,6 @@ import xaero.hud.minimap.BuiltInHudModules;
 import xaero.hud.minimap.module.MinimapSession;
 import xaero.hud.minimap.waypoint.WaypointColor;
 import xaero.hud.minimap.waypoint.WaypointPurpose;
-import xaero.hud.minimap.waypoint.WaypointSharingHandler;
 import xaero.hud.minimap.waypoint.set.WaypointSet;
 import xaero.hud.minimap.world.MinimapWorld;
 import xaero.map.mods.SupportMods;
@@ -22,16 +22,10 @@ import xaero.map.mods.SupportMods;
 /** Los sitios guardados son los puntos de Xaero de siempre, en sus mismos archivos: los que ya tenía cada jugador siguen ahí. */
 public final class Puntos {
 	/** Sin altura, para los sitios que se marcan en una parte del mapa sin explorar. */
-	static final int SIN_ALTURA = 32767;
+	static final int SIN_ALTURA = SitioPayload.SIN_ALTURA;
 	private static final Pattern NUMERO = Pattern.compile("-?\\d{1,8}(?:\\.\\d+)?");
 
 	private Puntos() {
-	}
-
-	/** /tp solo lo reciben los administradores: al resto de los jugadores, el servidor no se lo ofrece. */
-	public static boolean puedeTp() {
-		var conexion = Minecraft.getInstance().getConnection();
-		return conexion != null && conexion.getCommands().getRoot().getChild("tp") != null;
 	}
 
 	private static MinimapSession sesion() {
@@ -118,13 +112,6 @@ public final class Puntos {
 		}
 	}
 
-	/** Lo escribe en el chat; quien lleve el mapa puede guardárselo desde ahí. */
-	static void compartir(Waypoint w) {
-		WaypointSharingHandler s = sesion().getWaypointSession().getSharing();
-		s.shareWaypoint(null, w, mundo());
-		s.onShareConfirmationResult(true); // La pregunta ya la ha hecho nuestro menú.
-	}
-
 	static double lejos(int x, int z) {
 		var j = Minecraft.getInstance().player;
 		return j == null ? 0 : Math.hypot(x + 0.5 - j.getX(), z + 0.5 - j.getZ());
@@ -132,7 +119,8 @@ public final class Puntos {
 
 	static String distancia(int x, int z) {
 		double d = lejos(x, z);
-		return d < 1000 ? "a " + Math.round(d) + " bloques" : String.format(Locale.of("es", "ES"), "a %.1f km", d / 1000);
+		long n = Math.round(d);
+		return d < 1000 ? "a " + n + (n == 1 ? " bloque" : " bloques") : String.format(Locale.of("es", "ES"), "a %.1f km", d / 1000);
 	}
 
 	/** «120 64 -300», «120, -300» o «X: 120 Z: -300». Sin altura si solo hay dos números. @return null si no son unas coordenadas */

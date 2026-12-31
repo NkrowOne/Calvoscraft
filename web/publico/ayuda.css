@@ -80,6 +80,9 @@ body:not(.guiada) .capitulo + .capitulo { margin-top: 2.5rem; }
 /* Huecos de inventario: precios, premios y días */
 .fichas, .dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .5rem; margin-top: 1.7rem; }
 .fichas li, .dias li { display: flex; flex-direction: column; padding: .85rem 1rem 1rem; background: #0d071c; box-shadow: inset 4px 4px 0 #05020c, inset -4px -4px 0 #4a3a75; line-height: 1.32; }
+.fichas.cinco { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.fichas.cinco li { grid-column: span 2; }
+.fichas.cinco li:nth-child(4), .fichas.cinco li:last-child { grid-column: span 3; }
 .fichas b { font: 400 1.4rem/1.12 var(--titulos); }
 .fichas span { margin-top: .2rem; color: var(--suave); font-size: .95rem; }
 .fichas strong { margin-top: auto; padding-top: .5rem; color: var(--oro); font: 400 1.5rem/1.1 var(--titulos); }
@@ -202,8 +205,10 @@ dl.teclas b { font: 400 1.32rem/1.2 var(--titulos); }
 @container capitulos (max-width: 36rem) {
   .ordenes li, .ordenes.largas li { grid-template-columns: 1fr; gap: .25rem; }
   .copiables { grid-template-columns: 1fr; }
-  .fichas, .con-menu > .fichas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fichas:not(.cinco), .con-menu > .fichas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fichas.tres { grid-template-columns: 1fr; }
+  .fichas.cinco li:not(:last-child) { grid-column: span 3; }
+  .fichas.cinco li:last-child { grid-column: 1 / -1; }
   .fichas li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .dias { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dias li:last-child { grid-column: 1 / -1; }

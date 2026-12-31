@@ -27,11 +27,12 @@ test('estado: servidor encendido, también si la respuesta llega a trozos', asyn
   }
 });
 
-test('estado: dice qué versión lleva el juego, y solo si tiene la forma esperada', async () => {
-  for (const [insertion, version] of [['0b43885b-9af3a1c2/1f2e3d4c', '0b43885b-9af3a1c2/1f2e3d4c'], ['<b>no</b>', undefined]]) {
+test('estado: dice qué versión y qué novedades lleva el juego, y solo si tienen la forma esperada', async () => {
+  const version = '0b43885b-9af3a1c2/1f2e3d4c';
+  for (const [insertion, dice] of [[version, { version }], [`${version} aspectos-armas`, { version, novedades: 'aspectos-armas' }], [`${version} `, { version }], ['<b>no</b>', {}]]) {
     const s = crear(4, 10, false, { text: 'CalvosCraft', insertion });
     try {
-      assert.equal((await crearEstado([`127.0.0.1:${await escuchar(s)}`])()).version, version);
+      assert.deepEqual(await crearEstado([`127.0.0.1:${await escuchar(s)}`])(), { enLinea: true, jugadores: 4, maximo: 10, ...dice });
     } finally {
       s.close();
     }
@@ -114,7 +115,7 @@ const hasta = async (que) => {
 before(async () => {
   descargas = fs.mkdtempSync(path.join(os.tmpdir(), 'calvos-'));
   const pon = (n, t) => fs.writeFileSync(path.join(descargas, n), t);
-  pon('datos.json', JSON.stringify({ minecraft: '26.3', fabric_loader: '0.20.1', version: '9', paquete: 'P-9.mrpack', sha512: 'def', mods: 1, megas: 7, instalador: 'I.exe', zip: 'C.zip', zip_megas: 9, instalador_megas: 8, instalador_sha256: 'abc' }));
+  pon('datos.json', JSON.stringify({ minecraft: '26.3', fabric_loader: '0.20.1', version: '9', paquete: 'P-9.mrpack', sha512: 'def', codigo: 'aa-bb', mods: 1, megas: 7, instalador: 'I.exe', zip: 'C.zip', zip_megas: 9, instalador_megas: 8, instalador_sha256: 'abc' }));
   pon('P-9.mrpack', 'zip');
   pon('I.exe', 'MZ');
   pon('C.zip', 'PK');
@@ -226,7 +227,7 @@ test('descargas: el programa y el paquete se guardan, y el instalador puede leer
 test('launcher: el manifiesto dice qué instalar, de dónde y cómo comprobarlo', async () => {
   const r = await fetch(url + '/api/launcher/manifest.json', { headers: { 'X-Forwarded-Host': 'otra.es' } });
   assert.deepEqual(await r.json(), {
-    version: '9', minecraft: '26.3', fabric_loader: '0.20.1', mrpack_url: 'https://web.es/descargas/P-9.mrpack', mrpack_sha512: 'def', mods_count: 1, size_mb: 7,
+    version: '9', minecraft: '26.3', fabric_loader: '0.20.1', mrpack_url: 'https://web.es/descargas/P-9.mrpack', mrpack_sha512: 'def', codigo: 'aa-bb', mods_count: 1, size_mb: 7,
   });
 });
 

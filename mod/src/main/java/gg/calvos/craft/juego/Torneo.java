@@ -11,6 +11,7 @@ import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -23,7 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 
 /**
  * El torneo de los viernes: tres juegos seguidos, con puntos en cada uno. Quien participa en uno queda apuntado al siguiente.
- * Los tres primeros se llevan una tirada gratis y la figura de quien gana está en la plaza ({@link Campeon}) hasta el torneo siguiente.
+ * Cada juego paga lo mismo a todos los que participan; los tres primeros se llevan además monedas y una tirada gratis, y la figura de quien gana está en la plaza ({@link Campeon}) hasta el torneo siguiente.
  */
 final class Torneo {
 	private static final DayOfWeek DIA = DayOfWeek.FRIDAY;
@@ -35,7 +36,11 @@ final class Torneo {
 	static final int RONDAS = 3;
 	/** Con cuántos empieza. Los juegos siguientes salen adelante con dos. */
 	static final int MINIMO = 3;
-	private static final int PODIO = 3;
+	/** Lo que paga cada juego a quien participa, y lo que se añade al final a los tres primeros. No cuenta para el tope diario. */
+	private static final int JUEGO = 100;
+	private static final int[] PREMIOS = {700, 400, 200};
+	private static final int PODIO = PREMIOS.length;
+	private static final String MOTIVO = "Torneo";
 	/** Los que valen: todos contra todos, y el de equipos. Al Rey Creeper se le vence entre todos. */
 	private static final List<Tipo> JUEGOS = List.of(Tipo.CALVA, Tipo.DICE, Tipo.PATATA, Tipo.MENU, Tipo.BROCHA);
 	/** Los puntos según el puesto; desde el cuarto, uno. */
@@ -53,6 +58,8 @@ final class Torneo {
 	private static List<Tipo> juegos = List.of();
 	private static int ronda;
 	private static final Map<UUID, Integer> TANTOS = new LinkedHashMap<>();
+	/** Cuántos juegos ha cobrado cada uno. */
+	private static final Map<UUID, Integer> PARTICIPAN = new HashMap<>();
 	/** Los que van a jugar el siguiente sin tener que apuntarse otra vez. */
 	private static final Set<UUID> SIGUEN = new LinkedHashSet<>();
 
@@ -103,7 +110,7 @@ final class Torneo {
 		}
 		if (!sale) {
 			if (toca.isAfter(ahora) && !Marcador.apagado()) {
-				conectados.forEach(j -> j.sendSystemMessage(Texto.aviso("&fHoy no hay torneo: hacen falta al menos &e" + MINIMO + " personas&f.")));
+				conectados.forEach(j -> Notificaciones.decir(j, Notificaciones.Tipo.EVENTOS, Texto.aviso("&fHoy no hay torneo: hacen falta al menos &e" + MINIMO + " personas&f.")));
 			}
 			return null;
 		}
@@ -112,14 +119,34 @@ final class Torneo {
 		juegos = List.of(JUEGOS.get(desde), JUEGOS.get((desde + 1) % JUEGOS.size()), JUEGOS.get((desde + 2) % JUEGOS.size()));
 		ronda = 0;
 		TANTOS.clear();
+		PARTICIPAN.clear();
 		SIGUEN.clear();
 		return juegos.getFirst();
 	}
 
+	/** A quien ha silenciado los eventos le basta con la línea del comienzo, que trae el botón. */
 	private static void avisar(ServerPlayer j) {
-		var linea = Texto.destacado("evento", "&f&lTorneo &fa las &e" + Asalto.RELOJ.format(toca) + "&f: tres juegos seguidos. ");
+		if (!Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
+			return;
+		}
+		var linea = Texto.destacado("evento", "&f&lTorneo &fa las &e" + Asalto.RELOJ.format(toca) + "&f: tres juegos seguidos. " + premio() + " ");
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Más información: &e/juegos")) : linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
+	}
+
+	/** Lo que se gana jugándolo entero, y lo más que se puede ganar. */
+	static int participar() {
+		return JUEGO * RONDAS;
+	}
+
+	/** Lo que se lleva en total quien queda en ese puesto, desde cero. */
+	static int total(int puesto) {
+		return participar() + PREMIOS[puesto];
+	}
+
+	/** Lo que se lee en los anuncios. */
+	static String premio() {
+		return "&fParticipa y gana &e¤" + participar() + "&f; el ganador se lleva &e¤" + total(0) + "&f.";
 	}
 
 	/** Lo que se lee en el menú de los juegos. */
@@ -158,6 +185,15 @@ final class Torneo {
 
 	static void puntuarEquipos(Collection<UUID> todos, Collection<UUID> ganan, boolean empate) {
 		todos.forEach(id -> sumar(id, empate ? EQUIPO_EMPATE : ganan.contains(id) ? EQUIPO_GANA : JUGAR));
+	}
+
+	/** Paga el juego que acaba de terminar. @return lo que ha cobrado cada uno */
+	static Map<UUID, Integer> pagar(Collection<UUID> participan) {
+		Map<UUID, Integer> cobran = new HashMap<>();
+		participan.forEach(id -> cobran.put(id, JUEGO));
+		participan.forEach(id -> PARTICIPAN.merge(id, 1, Integer::sum));
+		Parcelas.repartir(cobran, MOTIVO);
+		return cobran;
 	}
 
 	private static void sumar(UUID id, int puntos) {
@@ -222,6 +258,7 @@ final class Torneo {
 		juegos = List.of();
 		ronda = 0;
 		TANTOS.clear();
+		PARTICIPAN.clear();
 		SIGUEN.clear();
 	}
 
@@ -239,15 +276,18 @@ final class Torneo {
 		var textura = campeon == null ? null : campeon.getGameProfile().properties().get("textures").stream().findFirst().orElse(null);
 		Parcelas.Cuenta c = Parcelas.cuenta(gana);
 		Marcador.ganaTorneo(gana, textura == null ? c.aspecto : textura.value(), textura == null ? c.firma : textura.signature());
-		lista.broadcastSystemMessage(Texto.destacado("evento", "&f&l" + nombre + " &fgana el torneo. Su figura estará en la plaza hasta el próximo."), false);
+		Notificaciones.aTodos(Notificaciones.Tipo.EVENTOS, Texto.destacado("evento", "&f&l" + nombre + " &fgana el torneo. Se lleva &e¤" + (PREMIOS[0] + JUEGO * PARTICIPAN.getOrDefault(gana, 0)) + " &fy su figura estará en la plaza hasta el próximo."), j -> true);
 		for (int i = 0; i < l.size(); i++) {
 			UUID id = l.get(i);
 			ServerPlayer j = lista.getPlayer(id);
 			boolean podio = i < PODIO;
-			String queda = "&6" + (i + 1) + ".º puesto &fen el torneo, con &e" + puntos(TANTOS.get(id)) + "&f." + (podio ? " Tienes &duna tirada gratis &fen la Calvomática." : "");
+			int premio = podio ? PREMIOS[i] : 0;
+			String queda = "&6" + (i + 1) + ".º puesto &fen el torneo, con &e" + puntos(TANTOS.get(id)) + "&f." + (podio ? " &e+¤" + premio + " &fy &duna tirada gratis &fen la Calvomática." : "");
 			if (podio) {
 				Parcelas.cambiar(id, x -> {
 					x.fichas++;
+					x.monedas += premio;
+					Parcelas.anotar(MOTIVO, premio);
 					if (j == null) {
 						x.avisos.add(queda);
 					}
@@ -258,7 +298,7 @@ final class Torneo {
 				if (!SIGUEN.contains(id)) { // El resto acaba de leerlo, al terminar el último juego.
 					j.sendSystemMessage(Texto.aviso("&6Torneo&f: " + cabeza(l) + "&f."));
 				}
-				Juegos.titulo(j, i == 0 ? "&6&l¡Has ganado!" : "&f&l" + (i + 1) + ".º puesto", i == 0 ? "&fEl torneo es tuyo" : "&fGana &e" + nombre, 5, 70, 15);
+				Juegos.titulo(j, i == 0 ? "&6&l¡Has ganado!" : "&f&l" + (i + 1) + ".º puesto", (i == 0 ? "&fEl torneo es tuyo" : "&fGana &e" + nombre) + (podio ? " &7· &e+¤" + premio : ""), 5, 70, 15);
 				Juegos.sonar(j, i == 0 ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 0.8F, 1);
 			}
 		}

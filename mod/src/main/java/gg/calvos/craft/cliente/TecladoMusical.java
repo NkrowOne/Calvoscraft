@@ -13,12 +13,14 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
@@ -32,6 +34,8 @@ final class TecladoMusical extends Screen {
 	/** La nota de la primera de ellas, y las que se ven dibujadas, de do a do. */
 	private static final int PRIMERA = 48, BAJA = 36, ALTA = 84, OCTAVA = 12;
 	private static final int ANCHO = 748, CABECERA = 42, AIRE = 14, CAMPO = 112, BLANCA = 104, NEGRA = 66, BOTON = 28;
+	/** Las teclas, cuando solo se ven ellas. */
+	private static final int BLANCA_BREVE = 66, NEGRA_BREVE = 38;
 	/** De la nota más grave a la más aguda. */
 	private static final int[] COLORES = {0xFF5B8DF5, 0xFF4FC3E8, 0xFF62DDA4, 0xFFFFD25A, 0xFFFF8F6B};
 	/** Lo que sube la luz, en unidades por milésima, y lo que mide una nota corriente al caer. */
@@ -94,6 +98,8 @@ final class TecladoMusical extends Screen {
 	private boolean terminada;
 	private long pisa = Long.MAX_VALUE;
 	private static float fuerza = .62F;
+	/** Al verse de frente, la cámara se pone del lado abierto de la tapa, donde estaría el público: los grados que se aparta y su inclinación. */
+	private static final float DEL_PUBLICO = 62, DESDE_ARRIBA = -18;
 	private float unidad = 1;
 	private float[][] sitios = new float[0][];
 	private final List<Zona> zonas = new ArrayList<>();
@@ -110,6 +116,10 @@ final class TecladoMusical extends Screen {
 	private float ritmo = TIC, porTic = 1;
 	/** Lo que ya ha tocado la otra mano. */
 	private int otra;
+
+	/** La cámara de antes de sentarse, y hacia dónde miraba el jugador, mientras se ve de frente. */
+	private final CameraType camara = Minecraft.getInstance().options.getCameraType();
+	private float[] miraba;
 
 	private TecladoMusical(Timbre timbre, String nombre, int queda) {
 		super(Component.literal(nombre));
@@ -365,6 +375,10 @@ final class TecladoMusical extends Screen {
 		if (this.terminada) {
 			return true;
 		}
+		if (this.minecraft.options.keyTogglePerspective.matches(e)) {
+			this.camara();
+			return true;
+		}
 		if (e.key() == InputConstants.KEY_SPACE) {
 			this.pisar(true);
 			return true;
@@ -386,6 +400,35 @@ final class TecladoMusical extends Screen {
 		}
 		this.subir(e.key());
 		return true;
+	}
+
+	/** Desde sus ojos, desde atrás y de frente, para verse tocar. De frente, la vista se levanta: si no, la cámara quedaría dentro del piano. */
+	private void camara() {
+		LocalPlayer j = this.minecraft.player;
+		CameraType c = this.minecraft.options.getCameraType().cycle();
+		this.minecraft.options.setCameraType(c);
+		if (c == CameraType.THIRD_PERSON_FRONT) {
+			this.miraba = new float[] {j.getYRot(), j.getXRot()};
+			mirar(j, j.getYRot() + DEL_PUBLICO, DESDE_ARRIBA);
+		} else {
+			this.deVuelta(j);
+		}
+	}
+
+	/** Deja la vista donde estaba antes de verse de frente. */
+	private void deVuelta(LocalPlayer j) {
+		if (this.miraba != null && j != null) {
+			mirar(j, this.miraba[0], this.miraba[1]);
+		}
+		this.miraba = null;
+	}
+
+	private static void mirar(LocalPlayer j, float giro, float inclina) {
+		j.setYRot(giro);
+		j.setXRot(inclina);
+		j.setYHeadRot(giro);
+		j.yRotO = j.yHeadRotO = giro;
+		j.xRotO = inclina;
 	}
 
 	/** El pedal del jugador. En una pieza lo lleva el juego. */
@@ -504,6 +547,8 @@ final class TecladoMusical extends Screen {
 			this.apuntes.enviar(this.timbre.clave());
 		}
 		this.cerrado = true;
+		this.minecraft.options.setCameraType(this.camara);
+		this.deVuelta(this.minecraft.player);
 		super.removed();
 	}
 
@@ -540,6 +585,14 @@ final class TecladoMusical extends Screen {
 		this.unidad = p.unidad();
 		this.zonas.clear();
 		float rx = ratonX / this.unidad, ry = ratonY / this.unidad;
+		if (!this.terminada && !this.minecraft.options.getCameraType().isFirstPerson()) {
+			this.breve(p, rx, ry);
+			p.fin();
+			if (this.tecla(rx, ry) >= 0) {
+				g.requestCursor(CursorTypes.POINTING_HAND);
+			}
+			return;
+		}
 		VentanaPropia.tintar(Tinte.INDIGO);
 		float w = Math.min(ANCHO, p.ancho - 16), h = CABECERA + 10 + CAMPO + BLANCA + 10 + BOTON + 12;
 		float x = Math.round((p.ancho - w) / 2), y = Math.round(p.alto - h - 10);
@@ -550,11 +603,7 @@ final class TecladoMusical extends Screen {
 		p.texto("gruesa_18", titulo, x + 18, y + CABECERA / 2F + 6, 0xFFFFFFFF);
 		float tx = x + 32 + p.mide("gruesa_18", titulo), hasta = x + w - 50;
 		if (this.acaba > 0 && !this.terminada) {
-			String t = "Prueba: " + Math.max(0, Math.ceilDiv(this.acaba - ahora(), 1000)) + " s";
-			float tw = p.mide("gruesa_10", t) + 18;
-			hasta -= tw + 6;
-			p.caja(hasta + 6, y + 11, tw, 20, 10, 0xFFFFDC7C, 0xFFF2AE38, false);
-			p.texto("gruesa_10", t, hasta + 15, y + 24.5F, VentanaPropia.TINTA);
+			hasta -= this.queda(p, hasta, y + 11) + 6;
 		}
 		p.texto("gruesa_10", p.recortar("gruesa_10", this.terminada ? "" : this.ayuda(), hasta - tx), tx, y + CABECERA / 2F + 4, VentanaPropia.CIELO);
 		Zona aspa = new Zona(x + w - 36, y + 7, 28, 28, () -> this.clic(this::onClose));
@@ -565,7 +614,7 @@ final class TecladoMusical extends Screen {
 		p.icono("cerrar", aspa.x + 14, aspa.y + 14, 14, 0xFFFFFFFF);
 
 		float cx = x + AIRE, cw = w - 2 * AIRE, cy = y + CABECERA + 10;
-		this.colocar(cx, cy + CAMPO, cw);
+		this.colocar(cx, cy + CAMPO, cw, BLANCA, NEGRA);
 		p.caja(cx - 4, cy, cw + 8, CAMPO + BLANCA + 4, 9, 0xF00B0F1E, 0xFF10131F, false);
 		p.recortar(cx, cy + 1, cw, CAMPO - 1);
 		for (int n = BAJA; n <= ALTA; n += OCTAVA) {
@@ -590,15 +639,36 @@ final class TecladoMusical extends Screen {
 		}
 	}
 
+	/** Con la cámara fuera, solo las teclas, junto al borde de abajo: la ventana entera taparía a quien toca. */
+	private void breve(Pintor p, float rx, float ry) {
+		this.estelas.removeIf(e -> e.hasta >= 0);
+		float w = Math.min(ANCHO, p.ancho - 16) - 2 * AIRE, x = (p.ancho - w) / 2, y = p.alto - BLANCA_BREVE - 16;
+		this.colocar(x, y, w, BLANCA_BREVE, NEGRA_BREVE);
+		p.caja(x - 5, y - 9, w + 10, BLANCA_BREVE + 17, 9, 0xF00B0F1E, 0xFF10131F, false);
+		this.teclado(p, x, y, w, rx, ry);
+		if (this.acaba > 0) {
+			this.queda(p, x + w, y - 36);
+		}
+	}
+
+	/** Lo que falta para que termine la prueba, en una etiqueta que acaba en esa x. @return su ancho */
+	private float queda(Pintor p, float x, float y) {
+		String t = "Prueba: " + Math.max(0, Math.ceilDiv(this.acaba - ahora(), 1000)) + " s";
+		float w = p.mide("gruesa_10", t) + 18;
+		p.caja(x - w, y, w, 20, 10, 0xFFFFDC7C, 0xFFF2AE38, false);
+		p.texto("gruesa_10", t, x - w + 9, y + 13.5F, VentanaPropia.TINTA);
+		return w;
+	}
+
 	private String ayuda() {
 		if (this.pieza != null) {
 			return this.pieza.nombre() + ", de " + this.pieza.autor() + ". Pulsa la tecla iluminada: la pieza te espera.";
 		}
-		return this.acordes ? "La fila de abajo toca acordes y la de arriba, la melodía. La barra espaciadora es el pedal." : "Toca con el teclado o con el ratón. La barra espaciadora es el pedal.";
+		return this.acordes ? "La fila de abajo toca acordes y la de arriba, la melodía. La barra espaciadora es el pedal." : "Toca con el teclado o con el ratón. La barra espaciadora es el pedal; " + this.minecraft.options.keyTogglePerspective.getTranslatedKeyMessage().getString() + " cambia la cámara.";
 	}
 
 	/** Dónde queda cada tecla. Las negras no van en el centro justo, como en un piano de verdad. */
-	private void colocar(float x, float y, float w) {
+	private void colocar(float x, float y, float w, float blanca, float negra) {
 		int blancas = (int) IntStream.rangeClosed(BAJA, ALTA).filter(n -> !negra(n)).count();
 		float ancho = w / blancas, angosta = ancho * .6F;
 		this.sitios = new float[ALTA - BAJA + 1][];
@@ -610,9 +680,9 @@ final class TecladoMusical extends Screen {
 					case 3, 10 -> .13F;
 					default -> 0;
 				};
-				this.sitios[n - BAJA] = new float[] {x + b * ancho - angosta / 2 + ladea * angosta, y, angosta, NEGRA};
+				this.sitios[n - BAJA] = new float[] {x + b * ancho - angosta / 2 + ladea * angosta, y, angosta, negra};
 			} else {
-				this.sitios[n - BAJA] = new float[] {x + b++ * ancho + .6F, y, ancho - 1.2F, BLANCA};
+				this.sitios[n - BAJA] = new float[] {x + b++ * ancho + .6F, y, ancho - 1.2F, blanca};
 			}
 		}
 	}
@@ -736,15 +806,17 @@ final class TecladoMusical extends Screen {
 					p.caja(z[0] + 1.2F, z[1] - 4, z[2] - 2.4F, z[3] - 1.5F + baja, 2.5F, arriba, abajo, false);
 				}
 				float pie = z[1] + z[3] - 4 + baja;
-				boolean deAcorde = conAcordes && n < PRIMERA + OCTAVA && n >= PRIMERA;
+				boolean deAcorde = conAcordes && n < PRIMERA + OCTAVA && n >= PRIMERA, corta = z[3] <= BLANCA_BREVE;
 				String letra = this.queTecla(n);
+				// Dos líneas: la letra y, debajo, el acorde o la nota. En una tecla corta, la nota sobra.
+				boolean dos = deAcorde || n % OCTAVA == 0 && (letra.isEmpty() || !corta);
 				int tinta = blanca ? luz > .5F ? 0xFF10182E : 0xFF39425F : luz > .5F ? 0xFF10182E : 0xFFE8EDFB;
 				if (!letra.isEmpty()) {
-					centrado(p, blanca ? "gruesa_13" : "gruesa_10", letra, cx, pie - (blanca ? deAcorde || n % OCTAVA == 0 ? 17 : 9 : 7), tinta);
+					centrado(p, blanca && !(dos && corta) ? "gruesa_13" : "gruesa_10", letra, cx, pie - (!blanca ? 7 : !dos ? 9 : corta ? 14 : 17), tinta);
 				}
 				if (blanca && deAcorde) {
 					centrado(p, "gruesa_8", ACORDES[n - PRIMERA].nombre, cx, pie - 6, 0xFF3A62C8);
-				} else if (blanca && n % OCTAVA == 0) {
+				} else if (blanca && dos) {
 					centrado(p, "gruesa_8", "Do", cx, pie - 6, 0xFF8791AC);
 				}
 			}

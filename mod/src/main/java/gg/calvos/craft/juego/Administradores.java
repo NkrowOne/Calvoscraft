@@ -15,8 +15,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.juego.Ventanas.Cifra;
 import gg.calvos.craft.mixin.CommandNodeAccessor;
@@ -116,11 +116,7 @@ public final class Administradores {
 	}
 
 	private static void guardar() {
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-		} catch (IOException e) {
-			CalvosCraft.LOG.error("No se ha podido guardar el registro de administración", e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
 	}
 
 	// ---- Rangos ----
@@ -180,6 +176,11 @@ public final class Administradores {
 			return false;
 		}
 		String[] trozos = texto.strip().split("\\s+");
+		// Así lo pide el mapa de Xaero, también el de un modpack antiguo. «/tp X Y Z» y «/tp Nombre», escritos en el chat, siguen valiendo.
+		if ((raiz.equals("tp") || raiz.equals("teleport")) && trozos.length > 1 && trozos[1].equals("@s")) {
+			j.sendSystemMessage(Texto.aviso("&cEl mapa no permite teletransportarse. &fElige «Guíame hasta allí» para llegar a pie."));
+			return true;
+		}
 		UUID contra = trozos.length > 1 ? Parcelas.buscar(trozos[1]) : null;
 		if (contra == null && trozos.length > 1) {
 			contra = Parcelas.deBedrock(trozos[1]);

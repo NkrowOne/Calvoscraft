@@ -177,11 +177,16 @@ final class Pintor {
 
 	/** El dibujo de un objeto de Minecraft, al tamaño más cercano que no deforme sus píxeles. */
 	void objeto(String cual, float x, float centro, int lado) {
+		this.deMinecraft("item/" + cual, x, centro, lado);
+	}
+
+	/** Un dibujo de 16 × 16 de Minecraft, con sus puntos enteros. @param cual con su carpeta: «item/diamond», «block/gold_ore» */
+	void deMinecraft(String cual, float x, float centro, int lado) {
 		float real = 16 * Math.max(1, Math.round(lado * this.escala / 16)) / this.escala;
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x + (lado - real) / 2), this.encajar(centro - real / 2));
 		this.g.pose().scale(real / 16);
-		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/item/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(0xFFFFFFFF));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(0xFFFFFFFF));
 		this.g.pose().popMatrix();
 	}
 
@@ -225,6 +230,24 @@ final class Pintor {
 			}
 			this.poner(new Cinta(new Matrix3x2f(this.g.pose()), this.recorte, Arrays.copyOf(x, n), Arrays.copyOf(y, n), Arrays.copyOf(grosor, n), tintes, 1 / this.escala));
 		}
+	}
+
+	/** Una línea centrada en x. Si no cabe por poco, un poco más pequeña; si no, con puntos suspensivos. @return si está entera */
+	boolean centrado(String cual, String texto, float x, float base, float ancho, int color) {
+		float k = Math.min(1, ancho / Math.max(1, this.mide(cual, texto)));
+		boolean entera = k > .88F;
+		String t = entera ? texto : this.recortar(cual, texto, ancho);
+		if (!entera || k == 1) {
+			this.texto(cual, t, x - this.mide(cual, t) / 2F, base, color);
+			return entera;
+		}
+		Component c = this.letra(cual, t);
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x - this.letra.width(c) * k / 2F), this.encajar(base));
+		this.g.pose().scale(k);
+		this.g.text(this.letra, c, 0, -7, this.color(color), false);
+		this.g.pose().popMatrix();
+		return true;
 	}
 
 	/** Un dibujo de una letra propia, al tamaño que tiene en la interfaz del juego, no en estas unidades. */

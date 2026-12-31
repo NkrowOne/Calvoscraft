@@ -6,12 +6,15 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -23,13 +26,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -70,6 +73,8 @@ public final class Baul extends SimpleContainer {
 
 	/** A quién se le ha dejado algo aquí mientras construía. */
 	private static final Set<UUID> PREMIADOS = new HashSet<>();
+	/** Cuántos objetos se han dejado en el baúl de cada uno porque no le cabían (0, por otro motivo) y aún no se le ha dicho: un solo aviso, aunque sean varios. */
+	private static final Map<UUID, Integer> AVISOS = new HashMap<>();
 
 	/** Lo que no cabe: va entrando según queda sitio. */
 	private final List<ItemStack> pendientes = new ArrayList<>();
@@ -149,7 +154,7 @@ public final class Baul extends SimpleContainer {
 						resto.shrink(n);
 					}
 				} else if (!juntar && hay.isEmpty()) {
-					this.setItem(i, resto.copyAndClear());
+					this.setItem(i, resto.split(this.getMaxStackSize(resto)));
 				}
 			}
 		}
@@ -211,13 +216,18 @@ public final class Baul extends SimpleContainer {
 
 	static boolean hay(ServerPlayer j, Predicate<ItemStack> cual) {
 		Baul b = de(j);
-		return IntStream.range(0, HUECOS).anyMatch(i -> cual.test(b.getItem(i)));
+		return IntStream.range(0, HUECOS).anyMatch(i -> cual.test(b.getItem(i))) || b.pendientes.stream().anyMatch(cual);
 	}
 
 	/** Saca uno. @return vacío si no hay */
 	static ItemStack sacar(ServerPlayer j, Predicate<ItemStack> cual) {
 		Baul b = de(j);
-		return IntStream.range(0, HUECOS).filter(i -> cual.test(b.getItem(i))).mapToObj(i -> b.removeItem(i, 1)).findFirst().orElse(ItemStack.EMPTY);
+		ItemStack uno = IntStream.range(0, HUECOS).filter(i -> cual.test(b.getItem(i))).mapToObj(i -> b.removeItem(i, 1)).findFirst().orElse(ItemStack.EMPTY);
+		if (uno.isEmpty()) {
+			uno = b.pendientes.stream().filter(cual).findFirst().map(i -> i.split(1)).orElse(ItemStack.EMPTY);
+			b.pendientes.removeIf(ItemStack::isEmpty);
+		}
+		return uno;
 	}
 
 	/** Todo lo que lleva encima, de una vez. */
@@ -253,17 +263,52 @@ public final class Baul extends SimpleContainer {
 		b.rellenar();
 	}
 
-	/** Un premio: a la mano o, si está construyendo o aún no ha reaparecido, al baúl, porque lo que lleva encima se borra. */
+	/** Un premio: a la mano y, lo que no quepa, al baúl. Si está construyendo, jugando una partida o sin reaparecer va entero al baúl, porque lo que lleva encima se borra. */
 	static void entregar(ServerPlayer j, ItemStack premio) {
-		if (Obra.activa(j) || Juegos.juega(j)) {
-			recibir(j, List.of(premio));
-			PREMIADOS.add(j.getUUID());
-		} else if (!j.isAlive()) {
-			recibir(j, List.of(premio));
-			j.sendSystemMessage(Texto.aviso("&fTu premio está en tu baúl. ").append(Texto.boton("&e[Abrirlo]", "/baul", "&7Ábrelo desde cualquier punto de la ciudad")));
-		} else {
-			j.getInventory().placeItemBackInInventory(premio, Prediction.SERVER_ONLY);
+		boolean construye = Obra.activa(j), entero = construye || Juegos.juega(j) || !j.isAlive();
+		if (!entero) {
+			colocar(j.getInventory(), premio);
 		}
+		if (premio.isEmpty()) {
+			return;
+		}
+		int faltan = premio.getCount();
+		recibir(j, List.of(premio));
+		if (construye) {
+			PREMIADOS.add(j.getUUID());
+		} else {
+			AVISOS.merge(j.getUUID(), entero ? 0 : faltan, Integer::sum);
+		}
+	}
+
+	/** Deja en {@code que} lo que no cabe. No vale {@link Inventory#add(ItemStack)}: a quien está en creativo, como un administrador, le borra lo que sobra. */
+	private static void colocar(Inventory lleva, ItemStack que) {
+		while (!que.isEmpty()) {
+			int hueco = lleva.getSlotWithRemainingSpace(que);
+			hueco = hueco < 0 ? lleva.getFreeSlot() : hueco;
+			if (hueco < 0) {
+				return;
+			}
+			lleva.add(hueco, que.split(que.getMaxStackSize() - lleva.getItem(hueco).getCount()));
+		}
+	}
+
+	/** Al final, para que el aviso salga debajo de lo que se le haya dicho al dárselo. */
+	public static void tick(MinecraftServer servidor) {
+		AVISOS.forEach((id, n) -> {
+			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
+			if (j != null) {
+				j.sendSystemMessage(aviso(j, n == 0 ? "Tu premio está" : n == 1 ? "El objeto que no cabía está" : "Los objetos que no cabían están"));
+			}
+		});
+		AVISOS.clear();
+	}
+
+	/** @param que qué está en su baúl, con el verbo */
+	static Component aviso(ServerPlayer j, String que) {
+		return Texto.aviso("&f" + que + " en tu baúl. ").append(
+			!Proteccion.ciudad(j) ? Texto.de("&fÁbrelo cuando vuelvas a la ciudad.") : Bedrock.es(j) ? Texto.de("&fPara abrirlo: &e/baul") : Texto.boton("&e[Abrirlo]", "/baul", "&7Desde cualquier punto de la ciudad")
+		);
 	}
 
 	// ---- Ampliarlo ----
@@ -330,7 +375,7 @@ public final class Baul extends SimpleContainer {
 			c.baulPasos = n + 1;
 			c.baul = n + 1 == PRECIOS.length - 1;
 		});
-		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.4F);
+		Compras.sonar(j, true);
 		j.sendSystemMessage(Texto.aviso("&aTu baúl ya tiene " + cabe + " huecos."));
 		if (Proteccion.ciudad(j) && !Obra.activa(j)) {
 			abrir(j);
@@ -442,7 +487,7 @@ public final class Baul extends SimpleContainer {
 			ItemStack guardar = Botonera.icono(Items.HOPPER, "&aGuardar todo", "&7Traslada tu inventario al baúl");
 			ItemStack ampliar = !amplia ? ItemStack.EMPTY : Botonera.icono(Items.CHEST, "&eAmpliar a " + TAMANOS[n + 1] + " huecos", "&7Cuesta &e¤" + Texto.numero(PRECIOS[n + 1]));
 			if (this.dibujado) {
-				double y = 19.4 + 2 * pie;
+				double y = 20.9 + 2 * pie;
 				for (int c = 0; c < 9; c++) {
 					int p = c / 2;
 					this.hoja.setItem(pie + c, c >= 6 ? Botonera.marcar(Botonera.con(guardar.copy(), "nada"), pie + 6, 117, y, 54, 13.4)

@@ -2,10 +2,10 @@ package gg.calvos.craft.juego;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -14,10 +14,10 @@ import net.minecraft.world.item.Items;
 /** Lo que comparten «Mis monedas» y «Mi colección»: el botón grande de abajo, con su precio y su segundo clic, y el de volver. */
 abstract class Compras extends Botonera {
 	protected static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E;
-	private static final int TINTA = 0x3E2608;
-	/** A partir de aquí, un segundo clic para confirmarlo. */
-	private static final int CARO = 200;
-	private static final Lamina COMUN = MenuMisiones.LAMINA;
+	/** A partir de aquí, un segundo clic para confirmarlo. En todas las tiendas. */
+	static final int CARO = 300;
+	/** Lo que se contesta en cualquier menú cuando no cabe. */
+	static final String LLENO = "Tu inventario está lleno.";
 	/** Pide el color apagado: no hace nada, o quita algo. */
 	private static final String APAGADO = "dejar";
 
@@ -32,6 +32,49 @@ abstract class Compras extends Botonera {
 		super(id, inventario, j);
 	}
 
+	// --- Lo que se contesta y lo que suena al comprar, igual en todas las tiendas --------------------------------------
+
+	/** Lo que se oye al comprar, o cuando no se puede. Solo lo oye quien compra; ninguno es una nota, que en Musicalvos se confundiría con un instrumento. */
+	static void sonar(ServerPlayer j, boolean bien) {
+		Misiones.sonar(j, bien ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 0.6F, bien ? 1.2F : 1);
+	}
+
+	/** «Te faltan ¤20», sin punto: para los botones. */
+	static String leFaltan(ServerPlayer j, int precio) {
+		int falta = precio - Parcelas.cuenta(j.getUUID()).monedas;
+		return (falta == 1 ? "Te falta ¤" : "Te faltan ¤") + Texto.numero(falta);
+	}
+
+	/** Lo que se contesta a quien intenta pagar sin tener bastante, con su sonido. */
+	static String faltan(ServerPlayer j, int precio) {
+		sonar(j, false);
+		return leFaltan(j, precio) + ".";
+	}
+
+	/** Lo mismo en el chat, para lo que se paga fuera de un menú. */
+	static void decirFaltan(ServerPlayer j, int precio) {
+		j.sendSystemMessage(Texto.aviso("&c" + faltan(j, precio).replace("¤", "&e¤").replace(".", "&c. ")).append(Texto.boton("&e[Cómo conseguir monedas]", "/monedas ganar", "&7Todas las formas")));
+	}
+
+	/** Lo que se contesta a quien no tiene sitio, con su sonido. */
+	static String lleno(ServerPlayer j) {
+		sonar(j, false);
+		return LLENO;
+	}
+
+	/** Lo que se contesta al comprar, con su sonido. */
+	static String hecha(ServerPlayer j, int precio) {
+		sonar(j, true);
+		return "Compra realizada por ¤" + Texto.numero(precio) + ".";
+	}
+
+	/** El título de una tienda donde no se dibuja: su nombre y las monedas que tiene. */
+	static Component titulo(ServerPlayer j, String tienda) {
+		return Texto.de("&0&l" + tienda + " &8· &0¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas));
+	}
+
+	// --- El menú --------------------------------------------------------------------------------------------------------
+
 	/** Lo que se lee arriba mientras no se haga nada. */
 	protected abstract String saludo();
 
@@ -40,20 +83,16 @@ abstract class Compras extends Botonera {
 	}
 
 	protected final void sonar(boolean bien) {
-		this.jugador.level().playSound(null, this.jugador.blockPosition(), bien ? SoundEvents.PLAYER_LEVELUP : SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, bien ? 1.3F : 1);
+		sonar(this.jugador, bien);
 	}
 
 	/** Comprueba el saldo y pide el segundo clic si es caro. */
 	protected final Orden compra(String texto, int precio, String pregunta, Runnable hacer) {
-		int falta = precio - this.saldo();
-		if (falta > 0) {
-			return new Orden(APAGADO, "Te faltan ¤" + falta, Items.BARRIER, () -> {
-				this.sonar(false);
-				this.contestar("Te faltan ¤" + falta + ".");
-			});
+		if (precio > this.saldo()) {
+			return new Orden(APAGADO, leFaltan(this.jugador, precio), Items.BARRIER, () -> this.contestar(faltan(this.jugador, precio)));
 		}
 		if (precio < CARO || this.seguro) {
-			return new Orden(this.seguro ? "entregar" : "aceptar", this.seguro ? "Confirmar" : texto, Items.EMERALD, () -> {
+			return new Orden(this.seguro ? "entregar" : "aceptar", this.seguro ? "Confirmar por ¤" + Texto.numero(precio) : texto, Items.EMERALD, () -> {
 				this.seguro = false;
 				hacer.run();
 			});
@@ -70,7 +109,12 @@ abstract class Compras extends Botonera {
 	}
 
 	protected final MutableComponent dibujar(Orden o) {
-		return COMUN.pieza(COMUN.datos.getAsJsonObject("botones").get(o.dibujo).getAsString()).append(COMUN.centrar("mision_boton", 8, 116.2, o.texto, o.dibujo.equals(APAGADO) ? SUAVE : o.dibujo.equals("seguro") ? CLARO : TINTA));
+		return Pie.principal(this.entero(), o.dibujo, o.texto);
+	}
+
+	/** El pie entero: volver y lo principal. */
+	protected final MutableComponent pie(Orden o) {
+		return Pie.volver(this.entero()).append(this.dibujar(o));
 	}
 
 	protected final void abajo(Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
@@ -79,16 +123,16 @@ abstract class Compras extends Botonera {
 
 	/** @param salida lo que dice el botón de la izquierda */
 	protected final void abajo(String salida, Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
-		this.boton(45, 3, 1, icono(Items.ARROW, "&f" + salida), volver);
+		this.boton(this.pie(), 3, 1, icono(Items.ARROW, "&f" + salida), volver);
 		Orden o = orden.get();
 		if (this.tactil && o.icono == Items.PAPER) {
 			// En una lista, lo que no hace nada se lee arriba: no parece un botón.
 			if (!o.texto.isEmpty()) {
-				this.getContainer().setItem(51, icono(Items.PAPER, "&e" + o.texto));
+				this.poner(51, icono(Items.PAPER, "&e" + o.texto));
 			}
 			return;
 		}
-		this.boton(48, 6, 1, icono(this.tactil || o.dibujo.equals(APAGADO) || o.dibujo.equals("seguro") ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
+		this.boton(this.pie() + 3, 6, 1, icono(this.tactil || o.dibujo.equals(APAGADO) || o.dibujo.equals("seguro") ? o.icono : Items.DYE.pick(DyeColor.LIME), "&f&l" + o.texto), x -> o.accion.run());
 	}
 
 	/** En Bedrock, lo de comprar o ponerse va arriba: al elegir algo, la lista vuelve al principio. */

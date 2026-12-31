@@ -191,11 +191,7 @@ final class Coleccion {
 	// --- Auras ----------------------------------------------------------------------------------------------
 
 	private static Accion calvomatica() {
-		return Accion.ir("Ir a la Calvomática", j -> {
-			if (Viajes.enCasa(j)) {
-				MenuCalvomatica.abrir(j, Premios.Capsula.CLASICA);
-			}
-		});
+		return Accion.ir("Ir a la Calvomática", j -> Calvomatica.ir(j, Premios.Capsula.CLASICA));
 	}
 
 	/** Si ya tiene ese adorno: puesto, en el inventario o en el baúl. */
@@ -290,7 +286,7 @@ final class Coleccion {
 			return null;
 		}
 		if (j.getInventory().getFreeSlot() < 0) {
-			return "Tu inventario está lleno. Deja un hueco libre para guardarlo.";
+			return Compras.LLENO + " Deja un hueco libre para guardarlo.";
 		}
 		j.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
 		j.getInventory().placeItemBackInInventory(i, Prediction.SERVER_ONLY);
@@ -313,7 +309,7 @@ final class Coleccion {
 		}
 		boolean libera = hueco >= 0 && hueco < Inventory.INVENTORY_SIZE && lleva.getItem(hueco).getCount() == 1;
 		if (!antes.isEmpty() && !libera && lleva.getFreeSlot() < 0) {
-			return "Tu inventario está lleno. Libera un hueco para el objeto que llevas en la cabeza.";
+			return Compras.LLENO + " Deja un hueco libre para el objeto que llevas en la cabeza.";
 		}
 		ItemStack gorro = hueco >= 0 ? lleva.getItem(hueco).split(1) : Proteccion.ciudad(j) ? Baul.sacar(j, es) : ItemStack.EMPTY;
 		if (gorro.isEmpty() && nuevo != null && !Baul.hay(j, es)) {

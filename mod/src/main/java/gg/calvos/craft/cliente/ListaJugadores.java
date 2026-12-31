@@ -36,7 +36,7 @@ public final class ListaJugadores {
 		Lugar.VISITA, new Sitio("Visita", "parcela", 0xFF6FD6C0), Lugar.SALVAJE, new Sitio("Exterior", "salvaje", 0xFFF0A429), Lugar.NETHER, new Sitio("Nether", "nether", CORAL),
 		Lugar.END, new Sitio("End", "end", 0xFF6FD6C0), Lugar.JUEGOS, new Sitio("Juegos", "juegos", 0xFFC79BFF)
 	);
-	private static final Dato[] DATOS = {new Dato("minecraft.calvos.gg", "servidor", 28, 14), new Dato("discord.gg/Calvos", "discord", 24, 18), new Dato("Escribe /ayuda", "written_book", 24, 0)};
+	private static final Dato[] DATOS = {new Dato("minecraft.calvos.gg", "servidor", 28, 14), new Dato("/discord", "discord", 24, 18), new Dato("Escribe /ayuda", "written_book", 24, 0)};
 	private static final Sitio AUSENTE = new Sitio("Ausente", "ausente", APAGADO);
 
 	private static Map<UUID, ListaPayload.Jugador> fichas;

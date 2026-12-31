@@ -129,7 +129,7 @@ public final class SeCompra {
 				String que = "Nadie ha traído lo que buscabas. Recuperas ¤" + Texto.numero(p.precio);
 				Buzon.dejar(p.dueno, "mercado", "Tu pedido ha caducado", que, "/mercado encargos");
 				if (j != null) {
-					j.sendSystemMessage(Texto.aviso("&f" + que + "."));
+					Notificaciones.decir(j, Notificaciones.Tipo.VENTAS, Texto.aviso("&f" + que + "."));
 				}
 			}
 		}
@@ -138,6 +138,9 @@ public final class SeCompra {
 	private static void devolver(Pedido p) {
 		todos().remove(p);
 		Traspasos.entra(p.dueno, p.precio);
+		if (p.dia == Economia.hoy()) {
+			Traspasos.pagado(p.dueno, -p.precio);
+		}
 		Parcelas.cambiar(p.dueno, c -> c.monedas += p.precio);
 	}
 
@@ -267,13 +270,14 @@ public final class SeCompra {
 		String pega = suyos(id).size() >= A_LA_VEZ ? "Ya tienes " + A_LA_VEZ + " pedidos."
 			: cuantos < 1 || cuantos > tope ? "Escribe una cantidad entre 1 y " + tope + "."
 			: precio < 1 || precio > PRECIO_MAXIMO ? "Escribe un precio entre ¤1 y ¤" + Texto.numero(PRECIO_MAXIMO) + "."
-			: Parcelas.cuenta(id).monedas < precio ? "Te faltan ¤" + Texto.numero(precio - Parcelas.cuenta(id).monedas) + "."
-			: Traspasos.impide(id, precio);
+			: Parcelas.cuenta(id).monedas < precio ? Compras.faltan(j, precio)
+			: Traspasos.impidePagar(id, precio);
 		if (pega != null || !Parcelas.pagar(id, precio, null)) {
 			cuanto(j, cual, pega);
 			return;
 		}
 		Traspasos.sale(id, precio);
+		Traspasos.pagado(id, precio);
 		Pedido p = new Pedido();
 		p.numero = todos().stream().mapToInt(x -> x.numero).max().orElse(0) + 1;
 		p.dueno = id;
@@ -328,18 +332,24 @@ public final class SeCompra {
 			return;
 		}
 		int cobra = cobra(p.precio);
+		String impide = Traspasos.impideCobrar(id, cobra);
+		if (impide != null) {
+			ver(j, numero, "&c" + impide);
+			return;
+		}
 		quitar(j, p.objeto(), p.cuantos);
 		p.trae = id;
 		Parcelas.anotar("Comisión entre jugadores", cobra - p.precio);
 		Traspasos.entra(id, cobra);
+		Traspasos.cobrado(id, cobra);
 		Parcelas.cambiar(id, c -> c.monedas += cobra);
 		Mercado.asentar(j);
 		sonar(j, 1.2F);
 		String quien = j.getGameProfile().name();
-		Buzon.dejar(p.dueno, "mercado", quien + " ha traído tu pedido", nombre(p).getString() + " · Recógelo en la ciudad", "/mercado encargos");
+		Buzon.dejar(p.dueno, "mercado", quien + " ha traído tu pedido", Formularios.enEspanol(nombre(p)) + " · Recógelo en la ciudad", "/mercado encargos");
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(p.dueno);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&e" + quien + " &fha traído tu pedido: &b").append(nombre(p)).append(Texto.de("&f. ")).append(Texto.boton("&e[Recogerlo]", "/mercado encargo " + numero, "&7En la ciudad")));
+			Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&e" + quien + " &fha traído tu pedido: &b").append(nombre(p)).append(Texto.de("&f. ")).append(Texto.boton("&e[Recogerlo]", "/mercado encargo " + numero, "&7En la ciudad")));
 		}
 		abrir(j, "&aPedido entregado: &e+¤" + Texto.numero(cobra) + "&a.");
 	}

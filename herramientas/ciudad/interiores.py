@@ -20,7 +20,7 @@ TAMANO = {"dresser": (2, 2), "large_cabinet": (2, 3), "cabinet": (2, 2), "shelf"
 # Lo que se ve en los escaparates (Estantes.java) y las tiendas en las que se compra, con el sitio de quien atiende (Vecinos.java y Mostrador.java).
 ESTANTES, PIEZAS, TIENDAS = [], [], {}
 # Las figuras de los locales y lo que sale de ellas: vaho, humo, notas... (Comercios.java).
-FIGURAS, AMBIENTE, BAILES = [], [], []
+FIGURAS, AMBIENTE = [], []
 
 
 def nombre_tsa(mueble, madera):
@@ -499,7 +499,7 @@ def armeria(s):
     s.atiende("arsenal", "i", 4)
     s.atiende("armeria", "d", 4)
     s.cartel("i", 3, sube=0.25)
-    s.cartel("d", 4, sube=0.25)
+    s.cartel("d", 3, sube=0.25)
     s.figura("rotulo/panoplia", "i", 0, 4, 4.5, 5 / 3, fuera=-0.42)
     s.figura("rotulo/panoplia_clasica", "d", 0, 4, 4.5, 5 / 3, fuera=-0.42)
     for ala, v in (("i", 2), ("i", 7), ("d", 1), ("d", 7)):
@@ -585,23 +585,46 @@ def hotel(s):
         s.lampara(ala, 1, 6)
 
 
-def mercado(s):
-    s.viste("spruce_planks", "", nucleo="spruce_planks", techo="spruce_planks")
-    s.suelo("stone_bricks", "polished_andesite")
-    for ala, frutas in (("i", ["melon", "pumpkin", "hay_block[axis=y]", "composter[level=7]"]), ("d", ["barrel[facing=up]", "composter[level=8]", "sponge", "dried_kelp_block"])):
+def taller(s):
+    """La forja de Roque: a la derecha, el fuego, el temple y las herramientas; a la izquierda, su mostrador con el yunque y lo que espera a que lo recojan."""
+    for ala in range(2):
         for v in (1, 2, 4, 5, 7, 8):
-            s.pon(ala, 0, v, 1, s.rng.choice(frutas))
-            s.pon(ala, 1, v, 1, s.rng.choice(["composter[level=6]", "barrel[facing=up]"]))
-            if v % 3 == 1:
-                s.pon(ala, 0, v, 2, s.rng.choice(["polydecorations:basket[facing=$d]", "polydecorations:cardboard_box[facing=$d]"]))
-        for v in (1, 4, 7):
-            c = {1: "green", 4: "white", 7: "green"}[v]
-            s.fila(ala, [0, 1], (v, v + 1), 4, f"{c}_wool")
-    s.cartel("i", 3)
-    s.cartel("d", 3)
-    for ala in "id":
-        for v in (3, 6):
-            s.pon(ala, 1, v, 4, "lantern[hanging=true]")
+            for n in (4, 2, 2)[:3 if v % 3 == 1 else 2]:
+                s.rng.choice(range(n))  # el azar del mercado que había aquí, para que el resto de la ciudad no cambie
+    s.viste("bricks", "id", techo="spruce_planks", nucleo="stripped_spruce_wood[axis=y]")
+    s.suelo("cobbled_deepslate", "polished_andesite")
+    # El mostrador, con el yunque a mano.
+    s.mostrador("d", range(2, 7), "spruce_planks", None)
+    s.pon("d", 1, 3, 2, "anvil[facing=$n]")
+    s.pon("d", 1, 6, 2, "grindstone[face=floor,facing=$d]")
+    s.pon("d", 1, 2, 2, "lantern[hanging=false]")
+    for v, cosas in ((2, ["iron_pickaxe", "diamond_axe", "iron_shovel"]), (6, ["shield", "golden_helmet", "diamond_boots"])):
+        s.pon("d", 0, v, 1, "barrel[facing=$d,open=false]")
+        s.balda("d", 0, v, 2, cosas, madera="spruce")
+    s.pon("d", 0, 8, 1, "smithing_table")
+    s.pon("d", 0, 9, 1, "enchanting_table")
+    # La fragua: dos hornos, el hierro fundido en medio y la campana que se lleva el humo.
+    for v, b in ((1, "raw_iron_block"), (2, "blast_furnace[facing=$d,lit=true]"), (3, "lava_cauldron"), (4, "blast_furnace[facing=$d,lit=true]"), (6, "water_cauldron[level=3]"), (8, "coal_block"), (9, "raw_iron_block")):
+        s.pon("i", 0, v, 1, b)
+    s.pon("i", 0, 8, 2, "raw_copper_block")
+    for v in (2, 4):
+        s.pon("i", 0, v, 2, "bricks")
+    for v in (2, 3, 4):
+        s.pon("i", 0, v, 3, "brick_stairs[facing=$f,half=top,shape=straight,waterlogged=false]" if v == 3 else "bricks")
+        s.pon("i", 0, v, 4, "bricks")
+    s.pon("i", 1, 3, 1, "damaged_anvil[facing=$n]")
+    s.pon("i", 1, 6, 4, "iron_chain[axis=y]")
+    s.vitrina("spruce", {
+        ("i", 1): (["iron_pickaxe", "iron_axe", "iron_shovel"], "minecraft:diamond_pickaxe", 0.95), ("i", 0): (["iron_helmet", "iron_chestplate", "iron_boots"], "minecraft:iron_chestplate", 0.95),
+        ("d", 1): (["diamond_sword", "enchanted_book", "diamond_axe"], "minecraft:mace", 0.95), ("d", 0): (["name_tag", "iron_ingot", "diamond"], "minecraft:enchanted_book", 0.85)})
+    s.atiende("taller", "d", 4)
+    s.cartel("i", 6)
+    s.cartel("d", 4)
+    s.figura("rotulo/herramientas", "d", 0, 4, 4.5, 5 / 3, fuera=-0.42)
+    for ala, v in (("i", 8), ("d", 1), ("d", 7)):
+        s.pon(ala, 1, v, 4, "lantern[hanging=true]")
+    s.sale("chispas", "i", 0, 3, 2.1)
+    s.sale("chispas", "d", 1, 3, 3.1)
 
 
 def radio(s):
@@ -680,35 +703,8 @@ def escuela(s):
     s.cartel("i", 3)
 
 
-def fiesta(s):
-    """La pista: suelo de luces, bola de espejos, tocadiscos y barra."""
-    s.viste("black_concrete", "id", nucleo="black_concrete", techo="black_concrete")
-    s.suelo("black_concrete")
-    colores = ["magenta", "purple", "blue", "light_blue", "pink"]
-    for x, z in s.dentro:
-        if (x * 3 + z * 5) % 4:
-            s.M.pon(x, s.y, z, f"{colores[(x * x + z * 3) % 5]}_stained_glass")
-            s.M.pon(x, s.y - 1, z, "sea_lantern")
-    for v in (2, 6):
-        s.fila("i", [0], [v], 1, "note_block")
-        s.fila("i", [0], [v], 2, "note_block")
-    s.pon("i", 0, 4, 1, "barrier")
-    s.figura("rotulo/jukebox", "i", 0, 4, 2.12, 0.75)
-    s.sale("notas", "i", 0, 4, 3.5)
-    s.mostrador("d", range(5, 9), "blue_concrete", None, u=0)
-    s.pon("d", 0, 6, 1, "sea_lantern")
-    s.pon("d", 0, 8, 1, "sea_lantern")
-    s.fila("d", [0], (5, 7), 2, "candle[candles=3,lit=true]")
-    s.pon("d", 0, 6, 2, "brewing_stand[has_bottle_0=true,has_bottle_1=true,has_bottle_2=true]")
-    s.mueble("d", 0, 1, "bench")
-    s.figura("rotulo/gira_bola", "i", 1, 4, 4.45, 0.36, modo="giro")
-    s.figura("rotulo/haz", "i", 1, 4, 4.3, 1.45, modo="giro")
-    for ala, u, v, quien, doble in (("i", 2, 2, "efe", "candela"), ("i", 2, 6, "kai", "iker"), ("d", 1, 3, "zuri", "nuria")):
-        x, z = s.sitio(ala, u, v)
-        a, y, b = s.M.abs(x, s.y + 1, z)
-        BAILES.append({"x": a + 0.5, "y": y, "z": b + 0.5, "giro": 60 * v, "quien": quien, "bedrock": doble})
-    s.cartel("i", 3)
-    s.cartel("d", 3)
+def aparte(s):
+    """La Sala de Fiestas la monta fiesta.py, planta a planta, con la ciudad ya terminada."""
 
 
 def oficina(s):
@@ -810,7 +806,7 @@ LOCALES = {
     "PIZZA CALVA": ("spruce", comida),
     "CALVOBURGER": ("birch", lambda s: restaurante(s, "yellow", "polydecorations:basket[facing=north]")),
     "SUSHI": ("bamboo", sushi), "SASTRERÍA": ("birch", sastreria), "BAR IVY": ("darkoak", bar), "ARMERÍA": ("darkoak", armeria), "CINE CALVO": ("crimson", cine), "HOTEL IVY": ("oak", hotel),
-    "MERCADO": ("spruce", mercado), "MUSICALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", fiesta),
+    "TALLER": ("spruce", taller), "MUSICALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", aparte),
     "CALVOS INC.": ("paleoak", oficina), "SPA": ("birch", spa), "MUSEO DEL PEINE": ("darkoak", museo), "TORRE CALVA": ("paleoak", torre),
 }
 
@@ -860,7 +856,7 @@ def piso_almacen(s):
 
 
 ARRIBA = {"HOTEL IVY": [piso_hotel], "SPA": [piso_hotel], "CALVOS INC.": [piso_oficina], "BANCO DE PELO": [piso_oficina], "MUSICALVOS": [piso_oficina, piso_vivienda], "ESCUELA": [piso_oficina],
-          "MERCADO": [piso_almacen, piso_vivienda], "JUGUETES": [piso_almacen, piso_vivienda], "LIBRERÍA": [piso_almacen, piso_vivienda], "MUSEO DEL PEINE": [piso_almacen, piso_oficina]}
+          "TALLER": [piso_almacen, piso_vivienda], "JUGUETES": [piso_almacen, piso_vivienda], "LIBRERÍA": [piso_almacen, piso_vivienda], "MUSEO DEL PEINE": [piso_almacen, piso_oficina]}
 
 
 def amueblar(M, nombre, ancho, fondo, y, pisos, rng, neones, reserva=()):

@@ -20,6 +20,7 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
+SOLO_VENTANA = ("juego_", "mapa_")  # las que ningún cofre lleva en su título: no gastan letra
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
 MADERA, MADERA2, PIEDRA, PIEDRA2, HIERRO = (178, 124, 72), (124, 82, 48), (164, 172, 184), (120, 128, 142), (206, 214, 224)
@@ -418,6 +419,38 @@ def cuentas():
         m.caja(x, 17.4, -3, x + 4.4, 18.4, -2, ORO)
         m.caja(x, 14.6, -3, x + 1, 18.4, -2, ORO)
         m.caja(x + 3.4, 14.6, -3, x + 4.4, 18.4, -2, ORO)
+    return m
+
+
+@icono
+def discord():
+    """El logo de Discord en una placa con relieve."""
+    m = Mini(20, 24, 12)
+    FONDO, CANTO = (88, 101, 242), (62, 72, 190)
+    for w, y0, y1 in ((9, 2.6, 15.4), (8.2, 1.8, 16.2), (7, 1, 17)):
+        m.caja(-w, y0, -0.6, w, y1, 2, CANTO)
+        m.caja(-w + 0.7, y0 + 0.7, -1.2, w - 0.7, y1 - 0.7, -0.6, FONDO, liso=True)
+    logo = [
+        "..www....www..",
+        ".wwwwwwwwwwww.",
+        ".wwwwwwwwwwww.",
+        "wwwwwwwwwwwwww",
+        "www..wwww..www",
+        "www..wwww..www",
+        "wwwwwwwwwwwwww",
+        "wwwwwwwwwwwwww",
+        "www.wwwwww.www",
+        ".www......www.",
+    ]
+    for f, fila in enumerate(logo):
+        c = 0
+        while c < len(fila):
+            hasta = c
+            while hasta < len(fila) and fila[hasta] == "w":
+                hasta += 1
+            if hasta > c:
+                m.caja(c - 7, 13.6 - f, -2.4, hasta - 7, 14.6 - f, -1.1, BLANCO, liso=True)
+            c = max(hasta, c + 1)
     return m
 
 
@@ -1191,6 +1224,146 @@ def instrumentos():
     return m
 
 
+@icono
+def mapa_mensaje():
+    """Dos bocadillos: el de quien escribe, delante, y el de quien contesta."""
+    m = Mini(24, 24, 12)
+    for x, y, z, w, h, color, frente in (
+        (4.6, 9, 3.4, 6.6, 9, CELESTE, None),
+        (-2, 3.4, -1.6, 8.6, 11, BLANCO, ["w" * 17] * 4 + ["wwwzzwwwzzwwwzzww"] * 2 + ["w" * 17] * 5),
+    ):
+        m.caja(x - w, y + 1.4, z - 1.8, x + w, y + h - 1.4, z + 1.8, color, frente[2:-2] if frente else None)
+        m.caja(x - w + 1.4, y, z - 1.8, x + w - 1.4, y + h, z + 1.8, color, None if frente is None else [f[1:-2] for f in frente])
+    m.caja(-7.6, 1.4, -3.4, -4, 3.6, 0.2, BLANCO)
+    m.caja(-7.6, -0.6, -3.4, -5.8, 1.6, 0.2, BLANCO)
+    m.caja(7, 6.6, 1.6, 9.4, 9.2, 5.2, CELESTE)
+    return m
+
+
+@icono
+def mapa_correo():
+    """Un sobre con su lacre y la carta asomando."""
+    m = Mini(22, 24, 14)
+    m.caja(-6.6, 5, -0.4, 6.6, 15.4, 0.6, BLANCO, ["wwwwwwwwwwwww", "wwzzzzzzzwwww", "wwwwwwwwwwwww", "wwzzzzzzzzzww"] + ["wwwwwwwwwwwww"] * 6)
+    m.caja(-9, 0, -1.6, 9, 11.4, -0.4, CREMA)
+    m.caja(-9, 0, 0.6, 9, 11.4, 1.6, (226, 206, 164))
+    for i in range(9):  # La solapa, en escalones hasta el lacre.
+        q = 9 - i
+        m.caja(-q, 11.4 - (i + 1) * 0.74, -2.1, q, 11.4 - i * 0.74, -1.5, (236, 216, 176))
+    m.caja(-1.8, 3.4, -3, 1.8, 7, -1.9, ROJO)
+    m.caja(-0.9, 4.3, -3.4, 0.9, 6.1, -2.9, ROJO2)
+    return m
+
+
+@icono
+def mapa_voz():
+    """Unos cascos con su micrófono."""
+    m = Mini(22, 28, 14)
+    for a in range(0, 181, 12):  # La diadema.
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        m.caja(7.2 * c - 1.3, 7.6 + 7.4 * s - 1.1, -1.4, 7.2 * c + 1.3, 7.6 + 7.4 * s + 1.1, 1.4, (62, 72, 104), gira=(0, 0, a - 90))
+    for q in (-1, 1):
+        a, b = sorted((q * 5.2, q * 8.2))
+        m.caja(a, 1.2, -3.2, b, 9, 3.2, AZUL)
+        a, b = sorted((q * 8.2, q * 9.4))
+        m.caja(a, 2.4, -2.2, b, 7.8, 2.2, ORO)
+        a, b = sorted((q * 3.8, q * 5.2))
+        m.caja(a, 2, -2.6, b, 8.2, 2.6, NEGRO)
+    m.caja(-8, 1.6, -6.6, -7, 2.6, -2.8, HIERRO)
+    m.caja(-8, 1.6, -7.4, -2.6, 2.6, -6.4, HIERRO)
+    m.caja(-3.4, 0.8, -8.2, -0.4, 3.4, -5.6, ROJO)
+    return m
+
+
+def carta_de(m, x, y, z, letra, color, vuelta, inclina):
+    """Un naipe de pie, con su índice y su palo."""
+    P = {"pica": ["...n...", "..nnn..", ".nnnnn.", "nnnnnnn", "nn.n.nn", "..nnn.."], "corazon": [".rr.rr.", "rrrrrrr", "rrrrrrr", ".rrrrr.", "..rrr..", "...r..."]}[color]
+    L = {"A": [".n.", "n.n", "nnn", "n.n", "n.n"], "K": ["n.n", "nn.", "n..", "nn.", "n.n"]}[letra]
+    f = [["w"] * 13 for _ in range(18)]
+    for j, fila in enumerate(L):
+        for i, c in enumerate(fila):
+            if c != ".":
+                f[2 + j][2 + i] = "r" if color == "corazon" else "n"
+    for j, fila in enumerate(P):
+        for i, c in enumerate(fila):
+            if c != ".":
+                f[9 + j][4 + i] = c
+    m.caja(x - 6.5, y, z - 0.5, x + 6.5, y + 18, z + 0.5, BLANCO, ["".join(q) for q in f], gira=(0, vuelta, inclina), centro=(x, y, z))
+
+
+@icono
+def veintiuna():
+    """Un as y un rey en abanico, con dos fichas delante."""
+    m = Mini(27, 14, 12)
+    carta_de(m, -1.5, 1.4, 0, "A", "pica", 0, 17)
+    carta_de(m, 4, 1.4, 2.4, "K", "corazon", 0, -15)
+    for y, c in ((0, ORO), (1.9, ROJO)):
+        for w, d in ((4, 2), (2, 4), (3.2, 3.2)):
+            m.caja(1.6 - w, y, -5.6 - d, 1.6 + w, y + 1.8, -5.6 + d, c)
+    m.caja(0.2, 3.7, -7, 3, 4, -4.2, CREMA)
+    return m
+
+
+@icono
+def ruleta():
+    """El plato, con sus casillas, la cruz dorada y la bola."""
+    m = Mini(25, 24, 42)
+    for r, y0, y1, c in ((11, 0, 2.4, MADERA2), (11.4, 2.4, 3.4, ORO)):
+        for w, d in ((r, r * 0.42), (r * 0.42, r), (r * 0.76, r * 0.76), (r * 0.93, r * 0.62), (r * 0.62, r * 0.93)):
+            m.caja(-w, y0, -d, w, y1, d, c)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        x, z = 8.4 * math.sin(a), 8.4 * math.cos(a)
+        m.caja(x - 1.6, 3.4, z - 1.7, x + 1.6, 4, z + 1.7, VERDE2 if k == 2 else ROJO if k % 2 else NEGRO, gira=(0, math.degrees(a), 0), liso=True)
+    for w, d in ((6.4, 2.6), (2.6, 6.4), (4.9, 4.9)):
+        m.caja(-w, 3.4, -d, w, 4.4, d, MADERA)
+    m.caja(-4.6, 6, -0.7, 4.6, 7.4, 0.7, ORO)
+    m.caja(-0.7, 6, -4.6, 0.7, 7.4, 4.6, ORO)
+    m.caja(-1.4, 4.4, -1.4, 1.4, 9.6, 1.4, ORO)
+    m.caja(5, 4, -8.2, 7.6, 6.6, -5.6, BLANCO)
+    return m
+
+
+@icono
+def carrera():
+    from cerdos import Retrato
+
+    return Retrato(30, 38, 14).cerdo(1)
+
+
+@icono
+def fiesta():
+    """Una bola de espejos encendida, colgada sobre una pista de losetas de colores."""
+    m = Mini(25, 28, 14)
+    LUCES = ((255, 96, 150), (92, 214, 236), (255, 206, 84), (150, 110, 240))
+    m.caja(-9.4, 0, -6.4, 9.4, 1.2, 6.4, (38, 42, 66))
+    for i in range(4):
+        for k in range(3):
+            m.caja(-9 + 4.6 * i, 1.2, -6 + 4.2 * k, -9 + 4.6 * i + 4.2, 1.7, -6 + 4.2 * k + 3.8, LUCES[(i + 2 * k) % 4], liso=True)
+    PLATA, CIELO, SOMBRA = (226, 234, 246), (170, 196, 230), (132, 150, 190)
+    antes = {c: LETRA[c] for c in "123456" if c in LETRA}
+    LETRA.update({"1": BLANCO, "2": PLATA, "3": CIELO, "4": SOMBRA, "5": (255, 150, 190), "6": (128, 226, 240)})
+    # Seis pisos: cada uno, un cuadrado y dos brazos en cruz, para que quede redonda.
+    pisos = ((2.6, 4.6), (4.8, 6.4), (6.2, 7.4), (6.2, 7.4), (4.8, 6.4), (2.6, 4.6))
+    for i, (corto, largo) in enumerate(pisos):
+        y = 5 + 2.4 * i
+        def espejos(w, d):
+            n = max(2, round(w / 1.25))
+            return ["".join(m.azar.choice("1223" if j == 0 else "2334" if i > 1 else "3344") if m.azar.random() > 0.13 else m.azar.choice("561") for _ in range(n)) for j in range(2)]
+        for w, d in ((largo, corto), (corto, largo), ((corto + largo) / 2, (corto + largo) / 2)):
+            m.caja(-w, y, -d, w, y + 2.4, d, PLATA, espejos(w, d), espejos(d, w), liso=True)
+    for c in "123456":
+        LETRA.pop(c)
+    LETRA.update(antes)
+    m.caja(-1.6, 19.4, -1.6, 1.6, 20.8, 1.6, ORO)
+    m.caja(-0.45, 20.8, -0.45, 0.45, 24.4, 0.45, HIERRO)
+    # Tres destellos.
+    for x, y, r in ((-5.6, 16.4, 1.9), (5.2, 9.4, 1.5), (7.6, 18.6, 1.2)):
+        m.caja(x - r, y - 0.35, -8.6, x + r, y + 0.35, -8.2, BLANCO, liso=True)
+        m.caja(x - 0.35, y - r, -8.6, x + 0.35, y + r, -8.2, BLANCO, liso=True)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -1198,17 +1371,18 @@ def main():
     for viejo in destino.glob("*.png"):
         viejo.unlink()
     letras = {}
-    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith("juego_") for k in fotos) / 8)))
-    for i, (k, m) in enumerate(fotos.items()):
+    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8)))
+    for k, m in fotos.items():
         m.revelar(VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(destino / f"{k}.png", optimize=True)
-        if k.startswith("juego_"):
+        if k.startswith(SOLO_VENTANA):
             continue
         d = m.revelar(COFRE * E)
         d.putpixel((d.width - 1, 0), (0, 0, 0, 1))  # así miden todas lo mismo
+        i = len(letras)  # sin contar los que solo salen en su ventana, que no van en esta hoja
         hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
         letras[k] = chr(0xE200 + i)
     hoja.save(RES / "textures/font/titulos.png", optimize=True)
-    todas = "".join(letras.values()).ljust(math.ceil(sum(not k.startswith("juego_") for k in fotos) / 8) * 8, "\0")
+    todas = "".join(letras.values()).ljust(math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8) * 8, "\0")
     (RES / "font/titulos.json").write_text(json.dumps({"providers": [
         {"type": "space", "advances": ESPACIOS},
         {"type": "bitmap", "file": "calvoscraft:font/titulos.png", "height": COFRE, "ascent": TITULO[1] - SITIO[1], "chars": [todas[k:k + 8] for k in range(0, len(todas), 8)]},

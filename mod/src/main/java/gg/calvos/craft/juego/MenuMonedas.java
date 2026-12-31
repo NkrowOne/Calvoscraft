@@ -23,7 +23,7 @@ import net.minecraft.world.item.Items;
  * Nada de lo que se vende aquí da ventaja en los combates.
  */
 final class MenuMonedas extends Compras {
-	private static final Lamina LAMINA = new Lamina("menu_monedas.json", "monedas_menu"), COMUN = MenuMisiones.LAMINA;
+	private static final Lamina LAMINA = new Lamina("menu_monedas.json", "monedas_menu");
 	private static final int[] APORTES = {50, 200, 1000};
 
 	static final String TITULO = "Mis monedas";
@@ -48,11 +48,11 @@ final class MenuMonedas extends Compras {
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.saldo(j)), List.of(),
 			List.of(
-				opcion("baul", "chest", Baul.completo(id) ? "Mi baúl" : "Ampliar el baúl", Baul.estado(id), "/baul ampliar"),
+				opcion("baul", "purple_shulker_box", Baul.completo(id) ? "Mi baúl" : "Ampliar el baúl", Baul.estado(id), "/baul ampliar"),
 				opcion("calvomatica", "calvoscraft:premio_tirada", "Calvomática", "Premios a cambio de monedas", "/calvomatica"),
 				opcion("coleccion", "name_tag", "Mi colección", "Títulos, entradas y auras", "/perfil coleccion"),
 				opcion("estatuas", "nether_star", "Estatua", m.titular() + punto(m), "/monedas estatua"),
-				opcion("busca", "writable_book", "Se busca", busca == 0 ? "Sin recompensas" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
+				opcion("busca", "target", "Se busca", busca == 0 ? "Sin recompensas" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
 				opcion("monedas", "gold_ingot", "Conseguir monedas", "Todas las formas de ganarlas", "/monedas ganar")
 			), Ventanas.boton("Cerrar", null, 100, null), 2
 		);
@@ -97,7 +97,7 @@ final class MenuMonedas extends Compras {
 			return new Orden("aceptar", "Ver los premios", Items.CHEST, this::premios);
 		}
 		int n = Math.min(this.aporte, m.meta() - m.lleva());
-		return this.compra("Aportar " + n, n, "¿Aportar ¤" + n + "? No se devuelven.", () -> {
+		return this.compra("Aportar ¤" + n, n, "¿Aportar ¤" + n + "? No se devuelven.", () -> {
 			int puestas = m.aportar(this.jugador, n);
 			this.sonar(puestas > 0);
 			this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, m, puestas) : this.saludo());
@@ -127,10 +127,6 @@ final class MenuMonedas extends Compras {
 		return LAMINA.datos.getAsJsonArray(clave).get(cual).getAsJsonArray().get(estado).getAsString();
 	}
 
-	static MutableComponent volver() {
-		return LAMINA.pieza(arte("volver"));
-	}
-
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
@@ -138,7 +134,7 @@ final class MenuMonedas extends Compras {
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "estatuas", this.obra.titular(), frase);
 		this.dibujarObra(t);
-		return t.append(volver()).append(this.dibujar(this.orden()));
+		return t.append(this.pie(this.orden()));
 	}
 
 	private void dibujarObra(MutableComponent t) {
@@ -146,26 +142,47 @@ final class MenuMonedas extends Compras {
 		boolean fin = m.terminada(), antes = !m.empezada();
 		int lleno = fin ? 20 : antes ? 0 : Math.min(19, 20 * m.lleva() / m.meta());
 		String arriba = fin ? "Obra terminada" : antes ? "Próximamente" : "Fase " + (m.fase() + 1) + " de " + Monumento.FASES;
-		String medio = fin ? "Gracias a toda la ciudad" : antes ? "Empieza el " + m.fecha() : m.lleva() + " de ¤" + m.meta();
+		String medio = fin ? "Gracias a la ciudad" : antes ? "Empieza el " + m.fecha() : Texto.numero(m.lleva()) + " de ¤" + Texto.numero(m.meta());
 		t.append(LAMINA.pieza(arte("obra"))).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("fases").getAsJsonArray(m.clave).get(antes ? Monumento.FASES : m.fase()).getAsString()))
 			.append(LAMINA.pieza(arte("progreso", lleno)))
-			.append(LAMINA.escribir("moneda_obra", 7.4, 62, arriba, CLARO)).append(LAMINA.escribir("moneda_obra0", 6, 62, medio, ORO));
-		if (!antes) {
-			t.append(LAMINA.escribir("moneda_obra1", 6, 62, "Tú has aportado ¤" + Parcelas.aportado(this.id, m), CLARO));
-		}
+			.append(LAMINA.escribir("moneda_obra", 9, 92, arriba, CLARO)).append(LAMINA.escribir("moneda_obra0", 6.6, 92, medio, ORO))
+			.append(LAMINA.escribir("moneda_suyo", 5.8, 92, "Has aportado", SUAVE)).append(LAMINA.escribir("moneda_suyo0", 11, 92, "¤" + Texto.numero(Parcelas.aportado(this.id, m)), CLARO));
 		for (int i = 0; i < 2; i++) {
 			if (this.otra(i * 2 - 1) != null) {
 				t.append(LAMINA.pieza(arte("flechas", i)));
 			}
 		}
 		String premios = this.conseguidos();
-		t.append(LAMINA.escribir("moneda_obra2", 6.4, 156 - LAMINA.ancho(premios, 6.4), premios, ORO));
+		t.append(LAMINA.escribir("moneda_obra2", 6.4, 157 - LAMINA.ancho(premios, 6.4), premios, ORO));
 		if (!fin && !antes) {
 			for (int i = 0; i < APORTES.length; i++) {
 				boolean este = APORTES[i] == this.aporte;
 				t.append(LAMINA.pieza(arte("aportes", i, este ? 1 : 0)))
 					.append(LAMINA.escribir("moneda_aporte", 7, Math.round(5.1 + 56.5 * i) + 21.5, String.valueOf(APORTES[i]), este ? ORO : CLARO));
 			}
+		}
+		this.dibujarPremio(t, !fin && !antes);
+	}
+
+	/** La ficha: el próximo premio que da la obra y lo que falta para conseguirlo. @param abierta si ya se puede aportar */
+	private void dibujarPremio(MutableComponent t, boolean abierta) {
+		int suyo = Parcelas.aportado(this.id, this.obra);
+		Premio p = Arrays.stream(Premio.values()).filter(q -> q.precio > suyo).findFirst().orElse(null);
+		t.append(Pie.rotulo(abierta ? "Cuánto quieres aportar" : "Premios de la obra", ""));
+		if (!abierta) {
+			// Sin botones de aportar, una frase en su sitio.
+			t.append(LAMINA.centrar("moneda_aporte", 7, 88, this.obra.terminada() ? "Ya no admite aportaciones" : "Podrás aportar desde el " + this.obra.fecha(), SUAVE));
+		}
+		t.append(LAMINA.pieza(arte("siguiente")))
+			.append(LAMINA.escribir("moneda_premio", 5.8, 12, p == null ? "Premios por monedas" : "Próximo premio", SUAVE))
+			.append(LAMINA.escribir("moneda_premio0", 8, 12, p == null ? "Todos conseguidos" : LAMINA.recortar(p.nombre(this.obra), 8, 92), CLARO));
+		if (p != null) {
+			String falta = "Faltan ¤" + Texto.numero(p.precio - suyo);
+			t.append(LAMINA.escribir("moneda_premio1", 6.6, 164 - LAMINA.ancho(falta, 6.6), falta, ORO));
+		}
+		int n = p == null ? 20 : suyo == 0 ? 0 : Math.clamp(20L * suyo / p.precio, 1, 19);
+		if (n > 0) {
+			t.append(LAMINA.pieza(arte("tramo", n - 1)));
 		}
 	}
 
@@ -194,21 +211,21 @@ final class MenuMonedas extends Compras {
 		for (int i = 0; i < 2; i++) {
 			Monumento otra = this.otra(i * 2 - 1);
 			if (otra != null) {
-				this.boton(this.dibujado ? 9 + 2 * i : 11 + 4 * i, 1, this.dibujado ? 3 : 1, icono(Items.ARROW, "&e" + otra.titular(), i == 0 ? "&7La obra anterior" : "&7La obra siguiente"), q -> {
+				this.boton(this.entero() ? 9 + 3 * i : 11 + 4 * i, 1, this.entero() ? 5 : 1, icono(Items.ARROW, "&e" + otra.titular(), i == 0 ? "&7La obra anterior" : "&7La obra siguiente"), q -> {
 					this.obra = otra;
 					this.cambiar();
-				}, 10 + 34 * i, 56, 10, 10);
+				}, 11 + 62 * i, 75, 10, 10);
 			}
 		}
 		for (int i = 0; i < APORTES.length && m.empezada() && !m.terminada(); i++) {
 			int n = APORTES[i];
-			this.boton(36 + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + "¤" + n), q -> {
+			this.boton((this.entero() ? FICHA : 36) + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + "¤" + n), q -> {
 				this.aporte = n;
 				this.seguro = false;
 				this.contestar(this.saludo());
-			}, 5 + 56.5 * i, 90.4, 53, 14);
+			}, 5 + 56.5 * i, 140.4, 53, 14);
 		}
-		this.boton(30, 6, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios(), 61.5, 72.6, 105, 13);
+		this.boton(this.entero() ? 50 : 31, this.entero() ? 4 : 1, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios(), 92, 105.4, 75.5, 15.4);
 		this.abajo(x -> this.irse(MenuMonedas::abrir), this::orden);
 	}
 }

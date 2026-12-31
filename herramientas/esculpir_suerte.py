@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La Sala de la Suerte del Palacio de las Artes: la rueda, las tragaperras y el panel del bote (ver SalaSuerte.java y Suerte.java).
+"""La rueda y las tragaperras del Casino: la rueda, las tragaperras y el panel del bote (ver SalaSuerte.java y Suerte.java).
 
   python3 esculpir_suerte.py [carpeta para las fotos de prueba]
 
@@ -47,6 +47,7 @@ TRES = [int(v) for v in re.search(r"TRES = \{([\d, ]+)\}", JAVA)[1].split(",")]
 DOS = [int(v) for v in re.search(r"DOS = \{([\d, ]+)\}", JAVA)[1].split(",")]
 GAJOS = [int(v) for v in re.search(r"GAJOS = \{([-\d, ]+)\}", JAVA)[1].split(",")]
 FICHA, OTRA = -1, -2
+FICHAS = int(re.search(r"TIRADAS_FICHA = (\d+);", JAVA)[1])
 #: Lo que cuesta cada tragaperras y, en las que no pagan con monedas, cuántos objetos dan tres iguales de cada símbolo.
 APUESTAS = {t: int(a) for t, a in re.findall(r'new Tema\("(\w+)", (\d+)', JAVA)}
 OBJETOS = {t: [int(n or 0) for n in re.findall(r"null|premio\(Items\.\w+, (\d+)", f)] for t, f in re.findall(r'"(\w+)", new Premio\[\]\[\] \{\s*\{(.+?)\}', JAVA)}
@@ -250,7 +251,7 @@ def cuerpo_maquina():
     e.pon(b(-15.4, 2.4, -14.4, 15.4, 3.6, 14.6, 0.4), "oro")
     e.pon(b(-15, 3, -13.6, 15, 40, 14.4, 1.4), "mueble")
     # La tapa, en arco, con el rótulo por delante.
-    e.pon(np.maximum(e.disco((0, 28, 0), 20.5, 14.4, 1, giro(x=90)), np.maximum(np.abs(e.p[..., 0]) - 15, 35 - e.p[..., 1])), "mueble")
+    e.pon(np.maximum(e.disco((0, 28, 0), 20, 14.4, 1, giro(x=90)), np.maximum(np.abs(e.p[..., 0]) - 15, 35 - e.p[..., 1])), "mueble")
     e.pon(np.maximum.reduce([np.abs(np.hypot(e.p[..., 0], e.p[..., 1] - 28) - 18.2) - 1.3, np.abs(e.p[..., 2] + 14) - 0.8, np.abs(e.p[..., 0]) - 14.8, 36.2 - e.p[..., 1]]), "oro")
     # El hueco de los carretes y el marco de la ventana.
     e.quita(b(-12.1, 13.6, -12.2, 12.1, 40.4, 13.8, 0))
@@ -460,7 +461,8 @@ def cara_rueda():
                 texto(q, (m, y), linea, alto, letra, 4, filo)
         elif g == FICHA:
             vale = Image.open(RES / "textures/item/premio_tirada.png").convert("RGBA").resize((132, 132), Image.Resampling.LANCZOS)
-            hoja.alpha_composite(vale, (round(m - 66), 48))
+            hoja.alpha_composite(vale, (round(m - 66), 26))
+            texto(q, (m, 172), f"×{FICHAS}", 62, letra, 6, filo)
         else:
             texto(q, (m, 104), str(g), 104 if g < 100 else 84, letra, 7, filo)
         im.alpha_composite(hoja.rotate(-i * paso, Image.Resampling.BICUBIC))

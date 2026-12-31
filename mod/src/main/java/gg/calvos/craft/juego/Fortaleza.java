@@ -106,7 +106,7 @@ public final class Fortaleza extends Patio {
 
 	@Override
 	int porParte() {
-		return 5;
+		return 10;
 	}
 
 	@Override

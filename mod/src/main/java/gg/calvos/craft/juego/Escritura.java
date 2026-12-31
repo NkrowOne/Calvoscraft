@@ -76,11 +76,14 @@ public final class Escritura {
 		parte("paquetes", "recuperar", "cancelar", "anular", "devolver");
 		parte("juegos", "participar", "jugar", "entrar", "unirse", "apuntarse", "join");
 		parte("juegos", "salir", "dejar", "abandonar", "quitar", "leave");
-		parte("juegos", "convocar", "crear", "poner", "nuevo", "nueva", "empezar", "iniciar");
+		parte("juegos", "votar", "voto", "elegir", "vota");
 		parte("noria", "subir", "montar", "entrar");
 		parte("noria", "bajar", "salir");
 		parte("calvomatica", "tirar", "jugar", "girar");
 		parte("gestos", "parar", "quitar", "dejar", "salir");
+		parte("discord", "vincular", "enlazar", "unir", "conectar", "link");
+		parte("discord", "desvincular", "separar", "quitar", "eliminar", "unlink");
+		parte("discord", "avisos", "notificaciones", "alertas");
 		parte("vincular", "separar", "eliminar", "quitar", "borrar", "desvincular");
 		parte("ignorar", "", "anadir", "poner", "a");
 		parte("ir", "", "a", "con", "hasta");
@@ -196,7 +199,8 @@ public final class Escritura {
 		String[] p = orden.getReader().getString().strip().split("\\s+", 3);
 		String parte = p.length > 1 ? p[1] : "", resto = p.length > 2 ? p[2] : "";
 		CommandNode<CommandSourceStack> n = orden.getContext().getNodes().getFirst().getNode(), partes = n.getRedirect() != null ? n.getRedirect() : n;
-		boolean conocida = partes.getChild(parte) instanceof LiteralCommandNode;
+		// Una parte de administración no existe para los demás: si no, se les contestaba «» no es válido.
+		boolean conocida = partes.getChild(parte) instanceof LiteralCommandNode<CommandSourceStack> l && l.canUse(quien);
 		String cerca = conocida || parte.isEmpty() ? null : cercana(quien, partes, raiz, parte), muestra;
 		if (cerca != null) {
 			muestra = "/" + raiz + " " + cerca + (resto.isEmpty() ? "" : " " + resto);

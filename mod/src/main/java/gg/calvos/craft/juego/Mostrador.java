@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -28,6 +29,13 @@ public final class Mostrador {
 		PUESTOS.put(Instrumentos.CLAVE, Instrumentos::abrir);
 		PUESTOS.put(Comida.CLAVE, Comida::abrir);
 		PUESTOS.put(Paqueteria.CLAVE, Paqueteria::abrir);
+		PUESTOS.put(MenuTaller.CLAVE, MenuTaller::abrir);
+		// Uno por mesa del Casino. Los que no estén en la ciudad no salen.
+		for (int i = 0; i < 8; i++) {
+			int mesa = i;
+			PUESTOS.put(MesasCasino.VEINTIUNA_DE + i, j -> Veintiuna.abrir(j, mesa));
+			PUESTOS.put(MesasCasino.RULETA_DE + i, j -> MesaRuleta.abrir(j, mesa));
+		}
 	}
 
 	/** A menos de estos bloques del puesto, su orden abre el menú en vez de señalar el camino. */
@@ -93,11 +101,6 @@ public final class Mostrador {
 			abrir(j, clave);
 			return;
 		}
-		String nombre = Misiones.corto(quien);
-		j.sendSystemMessage(
-			Seguimiento.puesto(j, quien)
-				? Texto.aviso("&fSigue la flecha de la parte superior de la pantalla y habla con &e" + nombre + "&f.")
-				: Texto.aviso("&fYa no se muestra el camino hasta &e" + nombre + "&f.")
-		);
+		j.sendSystemMessage(Descubre.camino(clave, Seguimiento.puesto(j, quien, Descubre.acude(Descubre.nombre(clave)))));
 	}
 }

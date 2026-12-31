@@ -57,10 +57,8 @@ final class ViajeTumba {
 		if (Bases.ajeno(nivel, donde.pos(), j)) {
 			return "No puedes viajar a una base ajena";
 		}
-		int tiene = Parcelas.cuenta(j.getUUID()).monedas;
-		if (tiene < PRECIO) {
-			int faltan = PRECIO - tiene;
-			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + " para viajar";
+		if (Parcelas.cuenta(j.getUUID()).monedas < PRECIO) {
+			return Compras.leFaltan(j, PRECIO) + " para viajar";
 		}
 		return null;
 	}

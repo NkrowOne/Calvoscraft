@@ -29,6 +29,7 @@ final class MenuConcurso {
 	}
 
 	static void abrir(ServerPlayer j) {
+		Concurso.interesa(j);
 		List<DialogBody> cuerpo = new ArrayList<>();
 		List<ActionButton> botones = new ArrayList<>();
 		switch (Concurso.fase()) {
@@ -56,7 +57,7 @@ final class MenuConcurso {
 		Plano.Parcela mia = Concurso.presentada(yo);
 		List<Plano.Parcela> mias = Parcelas.de(yo);
 		cuerpo.add(texto(mia != null ? "&aYa participas.&f Sigue construyendo hasta la votación."
-			: mias.isEmpty() ? "&fConsigue una parcela para participar." : "&fConstruye el tema en tu parcela y preséntala."));
+			: mias.isEmpty() ? "&fConsigue una parcela para participar." : "&fConstruye el tema en tu parcela y preséntala. Ganas &e" + Concurso.premio() + "&f."));
 		cuerpo.add(Ventanas.cifras(
 			new Ventanas.Cifra("Tema", Concurso.tema().replaceAll("[«»]", "")), new Ventanas.Cifra("Votación", Concurso.cuando()), new Ventanas.Cifra("Tu obra", mia == null ? "Sin presentar" : "Parcela " + mia.id()).con("concurso")
 		));
@@ -79,7 +80,7 @@ final class MenuConcurso {
 		UUID yo = j.getUUID(), voto = Concurso.voto(yo);
 		boolean puede = Concurso.puedeVotar(j);
 		ActionButton aqui = voto(j, Concurso.visitando(j), ANCHO);
-		cuerpo.add(texto(voto != null ? "&aYa has votado.&f Puedes cambiar tu voto." : aqui != null ? "&f¿Te gusta esta obra? Vótala o visita otra." : puede ? "&fVisita las obras y vota junto a tu favorita." : "&fVisita las obras de esta semana."));
+		cuerpo.add(texto(voto != null ? "&aYa has votado.&f Puedes cambiar tu voto." : aqui != null ? "&f¿Te gusta esta obra? Vótala o visita otra." : puede ? "&fVisita las obras y vota junto a tu favorita. Ganas &e¤" + Concurso.VOTAR + "&f." : "&fVisita las obras de esta semana."));
 		cuerpo.add(Ventanas.cifras(
 			new Ventanas.Cifra("Tema", Concurso.tema().replaceAll("[«»]", "")), new Ventanas.Cifra("Termina", Concurso.hasta()),
 			voto == null ? new Ventanas.Cifra("Tu voto", "Pendiente") : new Ventanas.Cifra("Tu voto", Parcelas.nombre(voto), true)

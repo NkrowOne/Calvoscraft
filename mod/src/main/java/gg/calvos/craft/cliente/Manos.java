@@ -17,7 +17,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Cómo se mueve quien toca. Al piano (juego/PianoDeCola), las manos van hasta la altura de cada nota y bajan al tocarla.
+ * Cómo se mueve quien toca. Al piano (juego/PianoDeCola), las manos van hasta la altura de cada nota y bajan al tocarla, y la cabeza las sigue.
  * Con un instrumento de soplo, las dos lo llevan a la boca, el cuerpo mira hacia donde suena y se levanta un poco con las notas agudas.
  */
 public final class Manos {
@@ -56,6 +56,8 @@ public final class Manos {
 		private final float[] esta = {-.24F, .24F}, va = {-.24F, .24F};
 		private final long[] toco = new long[2];
 		private long visto;
+		/** Hacia dónde vuelve la cabeza, de -1 a 1. */
+		private float mira;
 
 		private void nota(int n) {
 			float x = (n - MEDIO) * SEMITONO;
@@ -69,13 +71,17 @@ public final class Manos {
 		private float[] postura(long ahora) {
 			float dt = Math.clamp(ahora - this.visto, 0, 100) / 1000F;
 			this.visto = ahora;
-			float[] p = new float[4];
+			float[] p = new float[6];
 			for (int m = 0; m < 2; m++) {
 				this.esta[m] += (this.va[m] - this.esta[m]) * (1 - (float) Math.exp(-dt / .04F));
 				float alta = Math.clamp((ahora - this.toco[m] - 110) / 380F, 0, 1);
 				p[2 * m] = ABAJO - SUBE * alta * alta * (3 - 2 * alta);
 				p[2 * m + 1] = (float) Math.asin(Math.clamp((this.esta[m] - (m == 0 ? -HOMBRO : HOMBRO)) / ALCANZA, -.95F, .95F));
 			}
+			// La cabeza sigue despacio a las manos y acompaña cada nota. En grados.
+			this.mira += (Math.clamp((this.esta[0] + this.esta[1]) * 1.6F, -1, 1) - this.mira) * (1 - (float) Math.exp(-dt / .6F));
+			p[4] = 20 * this.mira;
+			p[5] = 17 + 5 * (float) Math.exp(-(ahora - Math.max(this.toco[0], this.toco[1])) / 170F);
 			return p;
 		}
 	}
@@ -105,7 +111,14 @@ public final class Manos {
 
 	public static void preparar(Avatar quien, AvatarRenderState s) {
 		boolean usa = quien.isUsingItem(), sentado = quien.getVehicle() instanceof ArmorStand && usa && PIANO.equals(quien.getUseItem().get(DataComponents.ITEM_MODEL));
-		s.setData(CLAVE, sentado ? TOCAN.computeIfAbsent(quien.getId(), k -> new Dedos()).postura(Solista.ahora()) : null);
+		float[] manos = sentado ? TOCAN.computeIfAbsent(quien.getId(), k -> new Dedos()).postura(Solista.ahora()) : null;
+		s.setData(CLAVE, manos);
+		if (manos != null) {
+			// Mira las teclas, mire donde mire la cámara.
+			s.bodyRot = ((ArmorStand) quien.getVehicle()).yBodyRot;
+			s.yRot = manos[4];
+			s.xRot = manos[5];
+		}
 		boolean sopla = usa && !quien.isPassenger() && sopla(quien.getUseItem());
 		Soplido como = sopla ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
 		float[] p = como == null ? null : como.postura(sopla, Solista.ahora());

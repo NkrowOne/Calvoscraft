@@ -318,7 +318,7 @@ public final class Noria {
 			return;
 		}
 		if (Combate.enCombate(j)) {
-			j.sendSystemMessage(Texto.de("&cNo puedes subir a la noria en combate"), true);
+			j.sendSystemMessage(Texto.de("&cEstás en combate: no puedes subir a la noria"), true);
 			return;
 		}
 		Rueda rueda = ruedaPara(j);
@@ -368,32 +368,27 @@ public final class Noria {
 		overworld.playSound(null, destino[0], destino[1], destino[2], SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.8F, 1.2F);
 	}
 
-	public static void ir(ServerPlayer j) {
-		if (!Sesion.iniciada(j)) {
-			return;
-		}
+	/** Si va montado, baja; si está al lado, sube. @return si estaba allí */
+	public static boolean usar(ServerPlayer j) {
 		if (VIAJES.containsKey(j.getUUID())) {
 			bajar(j);
-			return;
+			return true;
 		}
+		if (!aMano(j)) {
+			return false;
+		}
+		subir(j);
+		return true;
+	}
+
+	private static boolean aMano(ServerPlayer j) {
 		Rueda rueda = ruedaPara(j);
-		if (rueda == null) {
-			return;
+		if (rueda == null || j.level().dimension() != Level.OVERWORLD) {
+			return false;
 		}
 		double dx = j.getX() - rueda.x;
 		double dz = j.getZ() - rueda.z;
-		if (j.level().dimension() == Level.OVERWORLD && dx * dx + dz * dz < CERCA * CERCA) {
-			subir(j);
-			return;
-		}
-		if (Combate.enCombate(j)) {
-			j.sendSystemMessage(Texto.de("&cNo puedes ir a la noria en combate"), true);
-			return;
-		}
-		ServerLevel overworld = CalvosCraft.servidor().overworld();
-		j.teleportTo(overworld, rueda.x, rueda.suelo, rueda.z - 4.8, Set.of(), 0F, -22F, true);
-		j.resetFallDistance();
-		j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &f" + (Adorno.esBedrock(j) ? "Toca una cabina o escribe" : "Clic derecho o") + " &e/noria &fpara subir"), true);
+		return dx * dx + dz * dz < CERCA * CERCA;
 	}
 
 	public static void bajar(ServerPlayer j) {

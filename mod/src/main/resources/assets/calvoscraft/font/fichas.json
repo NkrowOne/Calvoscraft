@@ -1,0 +1,19 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue0f0": 10
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_fichas.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue000\ue001\ue002\ue003"
+   ]
+  }
+ ]
+}

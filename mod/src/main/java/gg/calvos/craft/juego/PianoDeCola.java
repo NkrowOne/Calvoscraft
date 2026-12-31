@@ -22,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -144,6 +145,8 @@ final class PianoDeCola {
 		asiento.setPos(sitio.add(0, ASIENTO, 0));
 		asiento.setYRot(giro);
 		asiento.setYBodyRot(giro);
+		// Con la cámara fuera (F5), un poco más lejos: así cabe el piano entero.
+		asiento.getAttribute(Attributes.CAMERA_DISTANCE).setBaseValue(5);
 		Vida.pasajera(nivel, piano);
 		Vida.pasajera(nivel, asiento);
 		j.teleportTo(nivel, sitio.x, sitio.y, sitio.z, Set.of(), giro, 22, true);

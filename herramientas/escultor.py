@@ -146,6 +146,10 @@ class Escultura:
         t = np.clip(((self.p - a) @ ab) / float(ab @ ab), 0, 1)
         return np.linalg.norm(self.p - a - t[..., None] * ab, axis=-1) - (ra + (rb - ra) * t)
 
+    def hilo(self, a, b, r=0.0):
+        """Una cuerda, un cordel o una varilla fina. Con menos grosor que este, al ir en diagonal se quedaría en dados sueltos."""
+        return self.hueso(a, b, max(r, 0.9 * self.dado))
+
     def tubo(self, puntos, radios):
         d = np.full(self.n, 99, np.float32)
         for i in range(len(puntos) - 1):
@@ -460,10 +464,10 @@ class Escultura:
             a, b = np.zeros(3), np.zeros(3)
             a[eje] = b[eje] = plano
             a[otros[0]], a[otros[1]], b[otros[0]], b[otros[1]] = i, j, i1, j1
-            # Un pelo de más por cada lado: sin él se abren rendijas entre láminas vecinas.
-            borde = np.array([0 if e == eje else 0.03 for e in range(3)])
-            a, b = a - borde, b + borde
-            a, b = (np.clip(self.a + v * self.dado - np.array(eje_modelo) + 8, -16, 32) for v in (a, b))
+            # Las esquinas, en la cuadrícula exacta. Con un margen, por pequeño que sea, cada lámina asoma por delante de su vecina: líneas y puntos sueltos.
+            a, b = (self.a + v * self.dado - np.array(eje_modelo) + 8 for v in (a, b))
+            if a.min() < -16.001 or b.max() > 32.001:
+                raise ValueError(f"La escultura se sale de lo que admite el juego, de -16 a 32: {a.round(2)} a {b.round(2)}")
             q = 16 / lado
             e = {
                 "from": [round(float(v), 3) for v in a],
