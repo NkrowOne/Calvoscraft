@@ -11,6 +11,7 @@ import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.renderpearl.api.vertex.VertexFormatElement;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.mixin.BufferBuilderAccessor;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -39,9 +40,19 @@ public final class Mallas {
 	private static final Malla NADA = new Malla(List.of(), List.of(), 0, 0, 0, 0);
 
 	private static final Map<Clave, Malla> TODAS = new HashMap<>();
-	private static long ocupan, repaso;
+	private static long ocupan, repaso, hora;
 
 	private Mallas() {}
+
+	/** Una vez por fotograma. */
+	static void fotograma() {
+		hora = System.currentTimeMillis();
+	}
+
+	/** La hora de este fotograma. */
+	static long ahora() {
+		return hora;
+	}
 
 	/** @param destino dónde se escribe cada clase de dibujo. @return si la ha puesto; si no, la dibuja el juego */
 	public static boolean poner(ItemFeatureRenderer.Submit s, Function<RenderType, VertexConsumer> destino) {
@@ -54,7 +65,7 @@ public final class Mallas {
 		if (escala <= 0 || !(destino.apply(caras.getFirst().materialInfo().itemRenderType()) instanceof BufferBuilder primero)) {
 			return false;
 		}
-		long ahora = System.currentTimeMillis();
+		long ahora = hora;
 		if (ahora - repaso > 1000) {
 			repaso = ahora;
 			long dura = ocupan > TOPE / 2 ? CON_PRISA : CADUCA;
@@ -73,14 +84,12 @@ public final class Mallas {
 			}
 			TODAS.put(clave.fija(), malla);
 		}
-		malla.vista = ahora;
+		malla.viva(ahora);
 		if (malla.tramos.isEmpty()) {
 			return false;
 		}
-		for (TextureAtlasSprite imagen : malla.animadas) {
-			Animadas.vista(imagen);
-		}
 		if (Fijas.poner(malla, m, escala, formato)) {
+			Directas.fija(s, malla, Fijas.ultima());
 			return true;
 		}
 		for (Tramo t : malla.tramos) {
@@ -195,18 +204,28 @@ public final class Mallas {
 			float[] sitios = new float[vertices * 3];
 			short[] rumbo = new short[vertices / 4];
 			int[] rumbos = new int[8];
-			Map<Long, Integer> vistos = new HashMap<>();
+			Long2IntOpenHashMap vistos = new Long2IntOpenHashMap();
+			vistos.defaultReturnValue(-1);
+			long antes = 0;
+			int cual = -1;
 			for (int v = 0; v < vertices; v++) {
 				long p = origen + (long) v * tamano;
 				for (int k = 0; k < 3; k++) {
 					sitios[v * 3 + k] = MemoryUtil.memGetFloat(p + donde + k * 4);
 				}
-				int n = normal < 0 ? 0 : MemoryUtil.memGetInt(p + normal), t = tangente < 0 ? 0 : MemoryUtil.memGetInt(p + tangente), nuevo = vistos.size();
-				int cual = vistos.computeIfAbsent((long) n << 32 | t & 0xFFFFFFFFL, k -> nuevo);
-				if (cual == nuevo) {
+				int n = normal < 0 ? 0 : MemoryUtil.memGetInt(p + normal), t = tangente < 0 ? 0 : MemoryUtil.memGetInt(p + tangente);
+				long rumboDe = (long) n << 32 | t & 0xFFFFFFFFL;
+				// Casi siempre es el mismo que el del vértice anterior.
+				if (cual < 0 || rumboDe != antes) {
+					antes = rumboDe;
+					cual = vistos.get(rumboDe);
+				}
+				if (cual < 0) {
+					cual = vistos.size();
 					if (cual > Short.MAX_VALUE) {
 						return null;
 					}
+					vistos.put(rumboDe, cual);
 					if (cual * 2 == rumbos.length) {
 						rumbos = Arrays.copyOf(rumbos, cual * 4);
 					}
@@ -247,6 +266,14 @@ public final class Mallas {
 			this.donde = donde;
 			this.normal = normal;
 			this.tangente = tangente;
+		}
+
+		/** Se dibuja en este fotograma. */
+		void viva(long ahora) {
+			this.vista = ahora;
+			for (int i = 0; i < this.animadas.size(); i++) {
+				Animadas.vista(this.animadas.get(i));
+			}
 		}
 
 		boolean caduca(long antesDe) {

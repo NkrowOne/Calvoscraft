@@ -233,6 +233,16 @@ public final class Comandos {
 				.then(literal("aura").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, Comandos::aura))))
 		);
 		d.register(
+			literal("casino")
+				.executes(c -> enCiudad(c, Suerte::ir))
+				.then(literal("girar").executes(c -> desdeCasa(c, (j, x) -> Suerte.girar(j))))
+				.then(literal("jugar").executes(c -> desdeCasa(c, (j, x) -> Suerte.jugar(j))))
+				.then(literal("megaloot").executes(c -> desdeCasa(c, (j, x) -> Megaloot.jugar(j))))
+				.then(literal("veta").executes(c -> desdeCasa(c, (j, x) -> Veta.jugar(j))))
+				.then(literal("caida").executes(c -> desdeCasa(c, (j, x) -> Caida.jugar(j))))
+		);
+		// El nombre de antes.
+		d.register(
 			literal("suerte")
 				.executes(c -> enCiudad(c, Suerte::ir))
 				.then(literal("girar").executes(c -> desdeCasa(c, (j, x) -> Suerte.girar(j))))

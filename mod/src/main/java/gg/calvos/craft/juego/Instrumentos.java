@@ -202,7 +202,7 @@ public final class Instrumentos {
 				} else {
 					j.closeContainer();
 				}
-			}), Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, j -> {
+			}), o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, j -> {
 				Feria.oir(j, o);
 				this.contestar("Así suena.");
 			}));
