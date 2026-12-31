@@ -117,6 +117,7 @@ def abrir(f):
 def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
     """Los cubos de un modelo de Java, por capas: «fijo», «luz» (brilla) o el nombre de una textura animada. lugar: dónde cae el centro del modelo, en píxeles de Bedrock."""
     modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
+    tenidos = json.loads((RES / f"items/{ruta}.json").read_text())["model"].get("tints") if ruta.startswith("rotulo/") else None
     capas = {}
     for e in modelo["elements"]:
         a, b = ([(v - 8) * escala for v in e[q]] for q in ("from", "to"))
@@ -144,6 +145,12 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
                     im = im.crop((0, 0, im.width, json.loads(meta.read_text())["animation"].get("height", im.width)))
                 capa, y0 = "luz" if e.get("light_emission") else "fijo", atlas.poner(str(f), im)
             u0, v0, u1, v1 = c["uv"]
+            if tenidos and "tintindex" in c and (u1 - u0) * im.width < 16 > (v1 - v0) * im.height:
+                # El canto liso de un rótulo (generar_rotulos.py): Bedrock no tiñe las figuras, así que su color oscurecido va en el dibujo.
+                k = tenidos[c["tintindex"]]["value"] & 255
+                liso = tuple(v * k // 255 for v in im.getpixel((int((u0 + u1) / 32 * im.width), int((v0 + v1) / 32 * im.height)))[:3])
+                im = Image.new("RGBA", (4, 4), (*liso, 255))
+                y0, (u0, v0, u1, v1) = atlas.poner(str(liso), im), (4, 4, 12, 12)
             if cara in ("up", "down"):
                 u0, v0, u1, v1 = u1, v1, u0, v0
             kx, ky = im.width / 16, im.height / 16
@@ -337,11 +344,12 @@ def monedas_suerte():
     lista = lambda n: [int(q) for q in re.search(rf"\b{n} = \{{(.+?)\}};", java)[1].split(",")]
     tres, dos, apuestas = lista("TRES"), lista("DOS"), sorted({int(q) for q in re.findall(r'new Tema\("\w+", (\d+)', java)})
     assert apuestas == [10, 25, 50]
-    grandes = {(v * a, 1.1) for v in tres[1:4] for a in apuestas}
-    normales = {(v * a, 0.8) for v in {*tres[1:], *dos} - {0} for a in apuestas}
+    premios = {(v * a, 1.3) for v in tres[1:4] for a in apuestas} | {(v * a, 1.1) for v in {*tres[4:], *dos} - {0} for a in apuestas}
     rueda = {(v, 2) for v in lista("GAJOS") if v > 0}
     pagos = [(f"&c&l-{a}¤", 0.8, True) for a in apuestas] + [(f"&c&l-{re.search(r'PRECIO_RUEDA = (.+?);', java)[1]}¤", 1.6, True)]
-    return pagos + [(f"&e&l+{v}¤", e, True) for v, e in sorted(grandes | normales | rueda, key=lambda q: q[::-1])]
+    fichas = re.search(r"TIRADAS_FICHA = (\d+);", java)[1]
+    avisos = [(t, 2, True) for t in (f"&d&l{fichas} TIRADAS GRATIS\n&fpara la Calvomática", "&f&lSUERTE\n&fla próxima vez", "&a&l¡OTRA VEZ!")]
+    return pagos + [(f"&a&l+{v}¤", e, True) for v, e in sorted(premios | rueda, key=lambda q: q[::-1])] + avisos
 
 
 def senales():
@@ -668,13 +676,13 @@ def miniatura(forma, dibujo, medio, grande, lado):
 
 MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
 #: En Bedrock solo se ven en los menús: allí el objeto conserva el dibujo de Minecraft.
-SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "tridente", "lanza"}
+SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "medusa", "kraken", "faraon", "minotauro", "warden", "espartano", "tridente", "lanza"}
 #: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
 BASES_ARMA = {
-    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon")},
-    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "enredadera": ["bow"], "ballesta": ["crossbow"],
+    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon", "escarcha", "calambre", "motosierra", "llave")},
+    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "ancla": ["mace"], "enredadera": ["bow"], "costillar": ["bow"], "ballesta": ["crossbow"],
     # Los de generar_aspectos.py. Sin escudos ni lanza: con otro objeto, Bedrock no sabría usarlos.
-    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha")}, "maza_bridas": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "ballesta_caza": ["crossbow"],
+    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha", "katana", "ropera", "mandoble")}, "maza_bridas": ["mace"], "lucero": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "arco_plata": ["bow"], "ballesta_caza": ["crossbow"], "ballesta_repeticion": ["crossbow"],
 }
 
 

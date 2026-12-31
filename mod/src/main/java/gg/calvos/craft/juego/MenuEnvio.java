@@ -180,7 +180,7 @@ final class MenuEnvio extends ChestMenu {
 		if (tipo == ContainerInput.PICKUP && this.getCarried().isEmpty()) {
 			if (this.pulsado(hueco, VOLVER, 3)) {
 				this.jugador.closeContainer();
-				Paqueteria.destinatario(this.jugador, null);
+				Paqueteria.destinatario(this.jugador, "", null);
 				return;
 			}
 			if (this.pulsado(hueco, ENVIAR, 6)) {

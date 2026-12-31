@@ -266,7 +266,7 @@
     <h3>Envía objetos a otro jugador</h3>
     <p>Escribe <code>/paquetes</code> en cualquier punto de la ciudad. La paquetería guarda el envío hasta que esa persona lo recoja, aunque ahora no esté en línea.</p>
     <ol class="lista-pasos">
-      <li><b>Elige para quién es.</b> Pulsa «Enviar un paquete» y elige un nombre de la lista o escríbelo.</li>
+      <li><b>Elige para quién es.</b> Pulsa «Enviar un paquete», escribe tres letras de su nombre y elige a la persona en la lista. También aparecen quienes no están en línea.</li>
       <li><b>Introduce los objetos en la caja y envíala.</b> En el buzón de cada jugador puedes tener hasta 6 objetos a la vez. La ventana te dice cuántos llevas y cuántos huecos libres le quedan.</li>
       <li><b>Comprueba si ha llegado.</b> Cada paquete tiene un número. En «Mis envíos» ves qué lleva, para quién es y si ya lo han recogido. Hasta entonces, puedes recuperarlo.</li>
     </ol>
@@ -650,7 +650,7 @@
   <h2>La Calvomática</h2>
   <p class="entradilla">La máquina de bolas gigante de la plaza entrega gorros, auras, instrumentos y armas especiales.</p>
   <ol class="lista-pasos">
-    <li><b>Acércate y <span class="solo-java">haz clic en ella</span><span class="solo-bedrock">tócala</span>,</b> o escribe <code>/calvomatica</code>.</li>
+    <li><b>Escribe <code>/calvomatica</code> y sigue la flecha.</b> Junto a la máquina, <span class="solo-java">haz clic en ella</span><span class="solo-bedrock">tócala</span> para ver los premios.</li>
     <li><b>Elige una cápsula y haz una tirada.</b> La clásica cuesta 100 monedas, o nada si tienes una tirada gratis; la de feria, 150, y la de armas, 250. Con «Tirar 5» haces cinco seguidas.</li>
     <li><b>Estrena tu premio.</b> <span class="solo-java">Los gorros se ponen con clic derecho.</span><span class="solo-bedrock">Para ponerte un gorro, llévalo en la mano y úsalo.</span> Las auras se activan en <a href="#coleccion">Mi colección</a>.</li>
   </ol>
@@ -668,11 +668,11 @@
   <h2>La Sala de la Suerte</h2>
   <p class="entradilla">En el Palacio de las Artes te esperan una rueda gigante y doce tragaperras. Se juega solo con monedas del juego. Escribe <code>/suerte</code> y sigue la flecha.</p>
   <section class="parte" id="rueda">
-    <img src="/img/ayuda-rueda.webp" alt="La rueda de la suerte, con sus gajos de monedas, el de la tirada de la Calvomática, el de otra vez y los que no tienen premio" width="1000" height="562" loading="lazy">
+    <img src="/img/ayuda-rueda.webp" alt="La rueda de la suerte, con sus gajos de monedas, el de las tiradas de la Calvomática, el de otra vez y los que no tienen premio" width="1000" height="562" loading="lazy">
     <div>
       <h3>La rueda</h3>
       <p><span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> y confirma la tirada en la ventana. <b>La primera del día es gratis;</b> las demás cuestan 50 monedas.</p>
-      <p>Puedes ganar de 10 a 250 monedas, una tirada de la <a href="#calvomatica">Calvomática</a> u otro giro. También hay casillas sin premio.</p>
+      <p>Puedes ganar de 10 a 250 monedas, tres tiradas de la <a href="#calvomatica">Calvomática</a> u otro giro. También hay dos casillas sin premio.</p>
     </div>
   </section>
   <section class="parte" id="tragaperras">
@@ -815,7 +815,7 @@
     <li><code>/parcela</code><span>Ve a tu parcela. Con <code>/parcela visitar Nombre</code>, ve a la de otra persona.</span></li>
     <li><code>/casa guardar</code><span>Guarda el lugar donde estás, en tu parcela o fuera de la ciudad.</span></li>
     <li><code>/casa</code><span>Vuelve al lugar guardado. Puedes tener tres: ponles nombre con <code>/casa guardar taller</code> y vuelve con <code>/casa taller</code>.</span></li>
-    <li><code>/noria</code><span>Ve a la noria. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para subir y agáchate para bajar.</span></li>
+    <li><code>/noria</code><span>Te indica el camino hasta la noria. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para subir y agáchate para bajar.</span></li>
     <li><code>/ir</code><span><a href="#reunirse">Ve con otro jugador</a>. Debe aceptar tu petición de teletransporte en menos de un minuto.</span></li>
   </ul>
   <p class="aviso"><b>Fuera de la ciudad,</b> los viajes tardan cinco segundos. No te muevas, o se cancelarán. En combate no se puede viajar.</p>
@@ -1362,7 +1362,7 @@
       <li><button type="button" data-copiar="/casa borrar ">/casa borrar Nombre</button><span>Borra uno, para guardar otro.</span></li>
       <li><button type="button" data-copiar="/casa renombrar ">/casa renombrar Nombre Nuevo</button><span>Le cambia el nombre: <i>/casa renombrar taller granja</i>.</span></li>
       <li><button type="button" data-copiar="/tumba">/tumba</button><span>Tras morir, indica dónde están tus objetos y cuánto tiempo queda.</span></li>
-      <li><button type="button" data-copiar="/noria">/noria</button><span>Te lleva a la noria. Con <i>/noria subir</i>, te subes.</span></li>
+      <li><button type="button" data-copiar="/noria">/noria</button><span>Te indica con una flecha el camino hasta la noria. Junto a ella, te subes.</span></li>
     </ul>
   </section>
 
@@ -1384,7 +1384,7 @@
       <li><button type="button" data-copiar="/perfil semana">/perfil semana</button><span>Las misiones de la semana.</span></li>
       <li><button type="button" data-copiar="/concurso">/concurso</button><span>El concurso de construcción: tema, obras y votación.</span></li>
       <li><button type="button" data-copiar="/sebusca">/sebusca</button><span>Las recompensas por vencer a otros jugadores.</span></li>
-      <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Abre la Calvomática.</span></li>
+      <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Una flecha te guía hasta la Calvomática.</span></li>
       <li><button type="button" data-copiar="/suerte">/suerte</button><span>Una flecha te guía hasta la rueda y las tragaperras.</span></li>
       <li><button type="button" data-copiar="/juegos">/juegos</button><span>Los Juegos del Calvo: participa o convoca una partida.</span></li>
       <li><button type="button" data-copiar="/clasificacion">/clasificacion</button><span>Quién ha ganado más combates entre jugadores.</span></li>

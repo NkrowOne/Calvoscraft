@@ -10,6 +10,7 @@ import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
+import gg.calvos.craft.mixin.BlockItemAccessor;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -91,12 +92,10 @@ public final class Proteccion {
 	/** Lienzos y estatuas del mod de decoración. */
 	private static final Set<String> DE_PIE = Set.of("eu.pb4.polydecorations.item.CanvasItem", "eu.pb4.polydecorations.item.StatueItem");
 	/** Lo que tarda en poder repetirse el mismo aviso. */
-	private static final int REPETIR = 5 * 20;
+	private static final int REPETIR = 8 * 20;
 
-	private record Dicho(String cual, int cuando) {
-	}
-
-	private static final Map<UUID, Dicho> DICHOS = new HashMap<>();
+	/** De cada jugador, cuándo se le dio cada aviso por última vez. */
+	private static final Map<UUID, Map<String, Integer>> DICHOS = new HashMap<>();
 	private static final ClipContext.Fluid[] MIRADAS = {ClipContext.Fluid.NONE, ClipContext.Fluid.SOURCE_ONLY, ClipContext.Fluid.ANY};
 
 	private Proteccion() {
@@ -172,29 +171,44 @@ public final class Proteccion {
 
 	/** Al ir a colocar algo. @return si está en la franja, y ya se lo ha dicho */
 	public static boolean franja(Player j, BlockPos p) {
+		return franja(j, p, true);
+	}
+
+	/** @param avisa si hay que decírselo */
+	private static boolean franja(Player j, BlockPos p, boolean avisa) {
 		if (!enFranja(j, p)) {
 			return false;
 		}
+		if (!avisa) {
+			reenviar(j);
+			return true;
+		}
 		if (Carga.protege(j.level(), p)) {
-			decir((ServerPlayer) j, "globo", "&fNo puedes construir ni romper junto al globo de carga");
+			alColocar(j, "globo", "&fNo puedes construir ni romper junto al globo de carga");
 			reenviar(j);
 			return true;
 		}
 		int faltan = faltan(p);
-		decir((ServerPlayer) j, "franja", "&fZona protegida. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " &fpara construir o romper");
+		alColocar(j, "franja", "&fZona protegida. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques") + " &fpara construir o romper");
 		reenviar(j);
 		return true;
 	}
 
-	/** Un aviso no se repite en clics seguidos; otro distinto sale al momento. */
-	private static void decir(ServerPlayer j, String cual, String texto) {
+	/** Un aviso no se repite en clics seguidos, aunque se alterne con otros; uno distinto sale al momento. */
+	static void decir(ServerPlayer j, String cual, String texto) {
 		int ahora = CalvosCraft.servidor().getTickCount();
-		Dicho antes = DICHOS.get(j.getUUID());
-		if (antes != null && antes.cual.equals(cual) && ahora - antes.cuando < REPETIR) {
-			return;
+		Map<String, Integer> dichos = DICHOS.computeIfAbsent(j.getUUID(), id -> new HashMap<>());
+		dichos.values().removeIf(cuando -> ahora - cuando >= REPETIR);
+		if (dichos.putIfAbsent(cual, ahora) == null) {
+			j.sendSystemMessage(Texto.de(texto), true);
 		}
-		DICHOS.put(j.getUUID(), new Dicho(cual, ahora));
-		j.sendSystemMessage(Texto.de(texto), true);
+	}
+
+	/** Lo de la mano izquierda también se intenta colocar al hacer clic con la derecha vacía o con una herramienta: entonces no se avisa, porque nadie iba a construir. */
+	private static void alColocar(Player j, String cual, String texto) {
+		if (j instanceof ServerPlayer sp && coloca(j.getMainHandItem())) {
+			decir(sp, cual, texto);
+		}
 	}
 
 	public static void olvidar(UUID id) {
@@ -226,8 +240,8 @@ public final class Proteccion {
 	public static boolean impideColocar(BlockPlaceContext donde, Block bloque) {
 		Player j = donde.getPlayer();
 		BlockPos p = donde.getClickedPos();
-		if (franja(j, p)) {
-			return true;
+		if (enFranja(j, p)) {
+			return franja(j, p, cabe(donde));
 		}
 		if (!(j instanceof ServerPlayer)) {
 			return false;
@@ -236,15 +250,30 @@ public final class Proteccion {
 		BlockPos otro = bloque instanceof AbstractBedBlock ? p.relative(donde.getHorizontalDirection()) : p;
 		if (puede(j, donde.getLevel(), p) && puede(j, donde.getLevel(), otro)) {
 			if (mueve(bloque) && deVisitaEnMazmorra(j, p)) {
-				((ServerPlayer) j).sendSystemMessage(Texto.de("&cNo puedes colocar ese bloque debajo de la base de otro jugador"), true);
+				alColocar(j, "mazmorra", "&cNo puedes colocar ese bloque debajo de la base de otro jugador");
 				reenviar(j);
 				return true;
 			}
 			return false;
 		}
-		avisar(j, puede(j, donde.getLevel(), p) ? otro : p);
+		if (cabe(donde)) {
+			avisar(j, puede(j, donde.getLevel(), p) ? otro : p);
+		}
 		reenviar(j);
 		return true;
+	}
+
+	/** Si de verdad iba a colocarse ahí: con semillas sobre la acera, o con lo de la otra mano, no hay nada que avisar. */
+	private static boolean cabe(BlockPlaceContext donde) {
+		return donde.getHand() == InteractionHand.MAIN_HAND && donde.canPlace()
+			&& !(donde.getItemInHand().getItem() instanceof BlockItem b && ((BlockItemAccessor) b).calvoscraft$comoQuedaria(donde) == null);
+	}
+
+	/** Un clic normal en un tocadiscos, una puerta o un cofre es para usarlos, no para colocar lo que se lleva en la mano. */
+	private static boolean ibaAColocar(Player j, InteractionHand mano, BlockHitResult golpe, BlockState tocado) {
+		ItemStack i = j.getItemInHand(mano);
+		return mano == InteractionHand.MAIN_HAND && coloca(i) && (j.isShiftKeyDown() || !seUsa(tocado))
+			&& (!(i.getItem() instanceof BlockItem) || cabe(new BlockPlaceContext(j, mano, i, golpe)));
 	}
 
 	/** Lo que mueve objetos o bloques, o da señal de redstone. */
@@ -319,12 +348,9 @@ public final class Proteccion {
 
 	/** Solo al ir a colocar algo. */
 	private static void avisar(Player j, BlockPos p) {
-		if (!(j instanceof ServerPlayer sp)) {
-			return;
-		}
 		Bases.Base b = Bases.en(j.level(), p.getX(), p.getZ());
 		if (b != null) {
-			Torretas.aviso(sp, b);
+			alColocar(j, "base", Torretas.deQuien(b));
 			return;
 		}
 		int zona = Plano.zona(p.getX(), p.getZ());
@@ -334,7 +360,12 @@ public final class Proteccion {
 			: t != null && Parcelas.puede(zona, j.getUUID()) ? "&fPara construir, abre el baúl morado de la entrada o escribe &e/creativo"
 			: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
 			: pega != null ? pega : "&aParcela libre. &fAbre su baúl morado para reclamarla.";
-		decir(sp, texto, texto);
+		alColocar(j, texto, texto);
+	}
+
+	/** Lo que se abre o se acciona con un clic, aunque no se lleve nada en la mano. */
+	private static boolean seUsa(BlockState b) {
+		return b.hasBlockEntity() || b.isSignalSource() || deVisita(b);
 	}
 
 	/** Cofres, barriles y cajas: guardan lo que se usa en modo creativo, y en supervivencia solo decoran. */
@@ -416,7 +447,7 @@ public final class Proteccion {
 			if (!(enMano.getItem() instanceof BucketItem || enMano.getItem() instanceof BoatItem || enMano.getItem() instanceof SpawnEggItem)) {
 				return InteractionResult.PASS;
 			}
-			if (coloca(enMano)) {
+			if (mano == InteractionHand.MAIN_HAND && coloca(enMano)) {
 				avisar(j, j.blockPosition());
 			}
 			reenviar(j);
@@ -478,7 +509,7 @@ public final class Proteccion {
 			if (deFuera && ciudad(e)) {
 				// Un animal o un vehículo de supervivencia que ya estaba en la parcela: su dueño puede sacarlo, pero no cargarlo de cosas creadas.
 				if (Obra.activa(j)) {
-					((ServerPlayer) j).sendSystemMessage(Texto.de("&fEn modo creativo solo puedes usar los animales creados aquí"), true);
+					decir((ServerPlayer) j, "animales", "&fEn modo creativo solo puedes usar los animales creados aquí");
 					return InteractionResult.FAIL;
 				}
 				int zona = Plano.zona(e.getBlockX(), e.getBlockZ());
@@ -568,7 +599,7 @@ public final class Proteccion {
 			return InteractionResult.FAIL;
 		}
 		BlockPos vecino = pos.relative(golpe.getDirection());
-		if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino)) {
+		if (decoracion(j.getItemInHand(mano).getItem()) && franja(j, vecino, mano == InteractionHand.MAIN_HAND)) {
 			return InteractionResult.FAIL; // Los bloques, en BlockItemMixin.
 		}
 		BlockState tocado = nivel.getBlockState(pos);
@@ -585,7 +616,7 @@ public final class Proteccion {
 		}
 		boolean dentro = puede(j, nivel, pos);
 		if (!dentro && guarda(nivel.getBlockState(pos)) && Parcelas.puede(Plano.zona(pos.getX(), pos.getZ()), j.getUUID())) {
-			((ServerPlayer) j).sendSystemMessage(Texto.de("&fEste cofre es decorativo. Usa el baúl de la ciudad: &e/baul"), true);
+			decir((ServerPlayer) j, "cofre", "&fEste cofre es decorativo. Usa el baúl de la ciudad: &e/baul");
 			reenviar(j);
 			return InteractionResult.FAIL;
 		}
@@ -615,7 +646,9 @@ public final class Proteccion {
 			// Comer mirando al suelo de la ciudad.
 			return mano == InteractionHand.MAIN_HAND ? comer(j, nivel, mano) : InteractionResult.FAIL;
 		}
-		if (coloca(enMano) || base && !dentro) {
+		if (base && !dentro && seUsa(tocado)) {
+			decir((ServerPlayer) j, "base", Torretas.deQuien(Bases.en(nivel, pos.getX(), pos.getZ())));
+		} else if (ibaAColocar(j, mano, golpe, tocado)) {
 			avisar(j, dentro ? vecino : pos);
 		}
 		reenviar(j);
@@ -682,7 +715,7 @@ public final class Proteccion {
 		if (victima instanceof ServerPlayer) {
 			if (autor instanceof Player && autor != victima && (victimaDentro || ciudad(autor))) {
 				if (autor instanceof ServerPlayer sp) {
-					sp.sendSystemMessage(Texto.de("&cEn la ciudad no hay PvP. Solo se puede combatir fuera de la muralla."), true);
+					decir(sp, "pvp", "&cEn la ciudad no hay PvP. Solo se puede combatir fuera de la muralla.");
 				}
 				return false;
 			}

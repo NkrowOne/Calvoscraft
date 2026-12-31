@@ -576,7 +576,7 @@
  "respuesta": "Gus Bemol vende juguetes y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. También salen en la cápsula de feria de la Calvomática."},
 
 {"id": "arsenal", "tema": "la tienda de armas especiales",
- "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras"],
+ "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras", "comprar la motosierra", "dónde está la espada de hielo", "arco de huesos"],
  "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos que puedes ponerle."},
 
 {"id": "aspecto", "tema": "las armas especiales",
@@ -584,7 +584,7 @@
  "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Si una se queda sin durabilidad, repárala en \"/taller\"."},
 
 {"id": "aspectos", "tema": "los aspectos para escudos y armas",
- "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos"],
+ "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
  "respuesta": "Habla con Fausto, en la Armería, con el escudo o el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
 
 {"id": "instrumentos", "tema": "la tienda de instrumentos",
@@ -637,7 +637,7 @@
 
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
- "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, elige para quién es, introduce los objetos en la caja y pulsa «Enviar paquete». Puedes tener hasta 6 objetos en el buzón de cada jugador, y le llegan aunque no esté en línea."},
+ "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, busca al jugador con tres letras de su nombre, introduce los objetos en la caja y pulsa «Enviar paquete». Caben 6 por jugador, y le llegan aunque no esté en línea."},
 
 {"id": "paquetes_recoger", "tema": "recoger tus paquetes",
  "preguntas": ["cómo recojo un paquete", "recoger el paquete que me han enviado", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
@@ -753,11 +753,11 @@
 
 {"id": "noria", "tema": "subir a la noria",
  "preguntas": ["cómo subo a la noria", "dónde está la noria", "cómo bajo de la noria", "salir de la noria", "montar en la noria"],
- "respuesta": "Escribe \"/noria\" para ir hasta ella y haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
+ "respuesta": "Escribe \"/noria\" y sigue la flecha hasta ella, en el Barrio Oeste. Haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
- "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+ "respuesta": ["Es la máquina de bolas gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\" y sigue la flecha hasta ella.", "Escribe \"/calvomatica\" y sigue la flecha. Junto a la máquina, haz clic en ella para conseguir gorros y auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
  "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
@@ -772,7 +772,7 @@
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
- "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También puede tocarte en la propia Calvomática, y las dan algunos eventos."},
+ "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También pueden tocarte en la propia Calvomática o en la rueda de la Sala de la Suerte, y las dan algunos eventos."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],

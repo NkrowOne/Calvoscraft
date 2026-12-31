@@ -780,6 +780,60 @@
    "chars": [
     "\ue155"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_84.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue156"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_85.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue157"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_86.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue158"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_87.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue159"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_88.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue15a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_89.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue15b"
+   ]
   }
  ]
 }
