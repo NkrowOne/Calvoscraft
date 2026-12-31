@@ -2,25 +2,33 @@
  "actualizaciones": [
   {
    "id": "aspectos-armas",
-   "resumen": "aspectos para escudos y armas, y armas especiales listas para usar",
+   "resumen": "vendedor nuevo en la Armería, aspectos y más objetos",
    "apartados": [
     {
      "icono": "calvoscraft:arma/medianoche",
      "titulo": "Armas especiales",
      "cambios": [
-      "Las doce armas especiales se entregan listas para usar: ya no hace falta poner su aspecto en otra. Puedes encantarlas y mejorarlas a netherita.",
-      "Si habías conseguido alguna, la recibirás completa al entrar.",
-      "Si pierdes una o se rompe, recupérala en el Bazar o con &e/taller&f. Recibirás otra sin encantamientos."
+      "Fausto Petardo vende las armas especiales y los aspectos en la Armería. Escribe &e/arsenal&f y sigue la flecha.",
+      "Las doce armas especiales se entregan listas para usar. Si habías conseguido alguna, la recibirás completa al entrar.",
+      "Tus armas especiales, tus instrumentos y tus objetos del Bazar ya no se pierden al morir ni puede quitártelos nadie.",
+      "Las armas especiales no se rompen. Si una se queda sin durabilidad, repárala en el taller."
      ]
     },
     {
      "icono": "calvoscraft:arma/dragon",
      "titulo": "Aspectos para tus armas",
      "cambios": [
-      "Casilda tiene veintiún diseños nuevos para escudos, espadas, arcos y otras armas. Escribe &e/taller aspectos&f para verlos.",
+      "Habla con Fausto con el escudo o el arma en la mano y elige entre veintiún diseños.",
       "Seis escudos llevan una cabeza en relieve: creeper, dragón, lobo, tiburón, calavera pirata y samurái.",
       "Compra un diseño una vez y ponlo o quítalo gratis en las armas que quieras.",
       {"texto": "En Minecraft Bedrock los escudos, el tridente y la lanza se ven como los de siempre.", "solo": "bedrock"}
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/lampara",
+     "titulo": "Bazar",
+     "cambios": [
+      "Gus tiene ocho objetos nuevos: pollo de goma, dado, bengala, traca, bola de cristal, bola de nieve, paraguas y lámpara maravillosa."
      ]
     },
     {
@@ -30,7 +38,14 @@
       "La emisora del centro tiene tienda de instrumentos. Escribe &e/instrumentos&f y sigue la flecha hasta Lola Corchea.",
       "Hay ocho nuevos: guitarra eléctrica, violín, acordeón, teclado, saxofón, maracas, pandereta y triángulo.",
       "Pruébalos dentro de la tienda durante 15 segundos antes de comprarlos. Haz clic en uno de los estantes o habla con Lola.",
-      "Los que ya tenías siguen siendo tuyos. Si pierdes uno, recupéralo gratis en la tienda."
+      "Los que ya tenías siguen siendo tuyos."
+     ]
+    },
+    {
+     "icono": "name_tag",
+     "titulo": "Nombres de los jugadores",
+     "cambios": [
+      "Para enviar monedas o paquetes a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java."
      ]
     },
     {
@@ -42,13 +57,6 @@
       "En &e/misiones&f, el vecino y la misión que tienes a medias llevan el aviso «EN CURSO».",
       "La Armería tiene un estante propio para la defensa de tu base, y las tiendas llevan fotos de la ciudad.",
       "El menú de Ivy recupera sus iconos, alineados con cada título."
-     ]
-    },
-    {
-     "icono": "name_tag",
-     "titulo": "Nombres de los jugadores",
-     "cambios": [
-      "Para enviar monedas o paquetes a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java."
      ]
     }
    ]

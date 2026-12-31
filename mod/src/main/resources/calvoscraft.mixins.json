@@ -156,6 +156,7 @@
     "SolsticeCasaMixin",
     "SolsticePerfilMixin",
     "SolsticeViajesMixin",
+    "DesgasteMixin",
     "ServerPlayerMixin",
     "ServerRecipeBookMixin",
     "ServerVoiceEventsMixin",

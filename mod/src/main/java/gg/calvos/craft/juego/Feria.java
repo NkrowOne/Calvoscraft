@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Los instrumentos y los objetos de feria: se llevan en la mano y se usan con clic derecho. En los instrumentos, la altura a la que se mira es la nota, y agachado suena una melodía.
- * Son de quien los ha conseguido: otro jugador no puede usarlos, y su dueño los recupera en el taller si los pierde. Los modelos salen de herramientas/generar_armas.py.
+ * Son de quien los ha conseguido: otro jugador no puede usarlos, y su dueño no los pierde (ver {@link Propio}). Los modelos salen de herramientas/generar_armas.py.
  */
 public final class Feria {
 	private static final String MARCA = "calvoscraft_feria";
@@ -97,7 +97,15 @@ public final class Feria {
 		new Objeto("bocina", "Bocina del Campeón", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 20, "Solo la tiene quien ha ganado un torneo.", "Gana el torneo de los viernes."),
 		new Objeto("farol", "Farolillo de verbena", Rareza.MELENA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Un farolillo encendido que flota junto a tu hombro.", null),
 		new Objeto("alas", "Alas de plumas", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Dos alas de colores a tu espalda. No sirven para volar.", null),
-		new Objeto("buho", "Búho mensajero", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Te acompaña posado en el hombro.", null)
+		new Objeto("buho", "Búho mensajero", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Te acompaña posado en el hombro.", null),
+		new Objeto("pollo_goma", "Pollo de goma", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 8, "Grita cada vez que lo aprietas.", null),
+		new Objeto("dado", "Dado gigante", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 20, "Saca un número del 1 al 6 que ven los jugadores cercanos.", null),
+		new Objeto("bengala", "Bengala", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 10, "Echa chispas mientras la sostienes.", null),
+		new Objeto("traca", "Traca", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 60, "Lanza tres cohetes. No hacen daño.", null),
+		new Objeto("bola_cristal", "Bola de cristal", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 30, "Hazle una pregunta de sí o no y te contesta.", null),
+		new Objeto("bola_nieve", "Bola de nieve de feria", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 60, "Agítala y nevará a tu alrededor durante unos segundos.", null),
+		new Objeto("paraguas", "Paraguas", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 10, "Con él en la mano caes despacio. No funciona en combate.", null),
+		new Objeto("lampara", "Lámpara maravillosa", Rareza.CALVA, Clase.JUGUETE, ItemUseAnimation.NONE, 40, "Frótala y saldrá un genio con muy mala leche.", null)
 	);
 
 	/** Una nota de una melodía: su semitono, o -1 si es un silencio, y los ticks que dura. */
@@ -210,9 +218,24 @@ public final class Feria {
 		return d == null ? null : d.copyTag().getString(MARCA).map(Feria::de).orElse(null);
 	}
 
+	/** La clave del que tiene en la mano y es suyo, o vacía. */
+	static String enMano(ServerPlayer j, InteractionHand mano) {
+		ItemStack i = j.getItemInHand(mano);
+		return suyo(j.getUUID(), i) ? de(i).clave : "";
+	}
+
 	/** Si es el suyo: el que se prueba en la tienda no cuenta. */
 	static Predicate<ItemStack> es(Objeto o) {
 		return i -> de(i) == o && !Prueba.es(i);
+	}
+
+	static boolean es(ItemStack i) {
+		return de(i) != null && !Prueba.es(i);
+	}
+
+	static boolean suyo(UUID id, ItemStack i) {
+		Objeto o = de(i);
+		return o != null && !Prueba.es(i) && tiene(id, o);
 	}
 
 	static boolean tiene(UUID id, Objeto o) {
@@ -222,6 +245,8 @@ public final class Feria {
 	static ItemStack objeto(Objeto o) {
 		ItemStack i = new ItemStack(Items.PAPER);
 		i.set(DataComponents.ITEM_NAME, Texto.de(o.rareza.color + o.nombre));
+		// Con un nombre puesto a mano, el libro de recetas no lo gasta como si fuera papel.
+		i.set(DataComponents.CUSTOM_NAME, Texto.de(o.rareza.color + o.nombre).withStyle(s -> s.withItalic(false)));
 		i.set(DataComponents.ITEM_MODEL, Identifier.parse(o.modelo()));
 		i.set(DataComponents.MAX_STACK_SIZE, 1);
 		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + o.que), Texto.de(o.clase == Clase.ESPALDA ? "&7Complemento para la espalda" : "&fClic derecho &7para " + (o.clase == Clase.INSTRUMENTO ? "tocar" : "usar")), Texto.de(o.rareza.color + o.rareza.nivel))));
@@ -271,6 +296,7 @@ public final class Feria {
 		ESPERAN.remove(id);
 		VUELTAS.remove(id);
 		LLAMAN.remove(id);
+		Juguetes.salir(id);
 	}
 
 	// --- Usarlos ------------------------------------------------------------------------------------------------
@@ -330,7 +356,7 @@ public final class Feria {
 		return (float) Math.pow(2, (semitono - 12) / 12.0);
 	}
 
-	private static void sonar(ServerPlayer j, SoundEvent s, float volumen, float tono) {
+	static void sonar(ServerPlayer j, SoundEvent s, float volumen, float tono) {
 		j.level().playSound(null, j.getX(), j.getEyeY(), j.getZ(), s, SoundSource.RECORDS, volumen * Prueba.volumen(j), tono);
 	}
 
@@ -442,6 +468,7 @@ public final class Feria {
 				Pompas.soplar(nivel, j, p, mira);
 			}
 			case "pistola" -> disparar(nivel, j, ojos, mira);
+			case "pollo_goma", "dado", "bengala", "traca", "bola_cristal", "bola_nieve", "paraguas", "lampara" -> Juguetes.usar(nivel, j, o.clave);
 			default -> {
 			}
 		}
@@ -503,6 +530,7 @@ public final class Feria {
 
 	public static void tick(MinecraftServer s) {
 		Pompas.tick();
+		Juguetes.tick(s);
 		int ahora = s.getTickCount();
 		TOCAN.entrySet().removeIf(x -> {
 			ServerPlayer j = s.getPlayerList().getPlayer(x.getKey());

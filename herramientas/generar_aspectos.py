@@ -15,7 +15,6 @@ from PIL import Image
 
 import generar_armas as G
 from escultor import RES, Escultura, giro
-from generar_escaparate import CABEZA, cabeza
 from generar_armas import ACERO, ACERO2, CAJA, CUERO, DADO, M, MAD, MAD2, ORO, ORO2, hoja, mango
 
 CARA = giro(x=90)
@@ -349,12 +348,38 @@ def lobo():
     return e, dict(hierro=M((62, 74, 104), .45, metal=.4, dibujo=usado()), hierro2=M((30, 38, 66), .35, metal=.4), filo=FILO, pelo=M((88, 116, 168), .4, metal=.2, dibujo=pelo), lengua=M((168, 40, 60), .2), rayo=M((96, 224, 255), 0, luz=True), hueso=HUESO, negro=NEGRO, cuero=CUERO)
 
 def creeper():
-    """Solo el escudo, con la forma del de Minecraft y verde liso: la cabeza es la del juego y la añade ficha()."""
+    """Un creeper que revienta el escudo al sacar la cabeza: verde liso y con la forma del de Minecraft."""
     e = Escultura(BUSTO, FINO); x, y, z = xyz(e)
-    canto = np.maximum(np.abs(x) - 8.8, np.abs(y) - 15.6)
-    e.pon(np.maximum(canto, np.abs(z) - .8), "verde"); e.pon(np.maximum(np.maximum(canto, -1.4 - canto), np.abs(z) - 1.2), "borde")
+    canto = np.maximum(np.abs(x) - 9.4, np.abs(y) - 15.6)
+    e.pon(np.maximum(canto, np.abs(z) - .8), "verde"); e.pon(np.maximum(np.maximum(canto, -1.5 - canto), np.abs(z) - 1.5), "borde")
+    anillo(e, canto + 2.1, -.9, "sombra", .4)
+    remaches(e, [(q * 8.6, p) for q in (-1, 1) for p in (-14.8, 14.8)], -1.6, .85, "plata")
+    # El boquete: picos hacia fuera, grietas y astillas levantadas.
+    a = np.arctan2(y, x); r = np.hypot(x, y); pico = np.abs((a * 11 / (2 * np.pi) + .2) % 1 - .5) * 2
+    e.tinta(np.maximum(r - 7.2 - 3.0 * pico ** 1.6, np.maximum(z, np.maximum(canto + 1.6, e.d))), "hueco")
+    for g, l in ((62, 14.6), (104, 14), (81, 11.6), (-70, 14.6), (-112, 13.6), (-92, 12)):
+        c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); t = x * c + y * s; u = -x * s + y * c
+        e.tinta(np.maximum(np.maximum(np.abs(u - .55 * np.sin(t * 1.7 + g)) - .62 * np.clip((l + 1 - t) / 5, 0, 1), np.maximum(6 - t, t - l)), np.maximum(np.maximum(z, canto + 1.6), e.d)), "hueco")
+    for g, l in ((56, 3.0), (80, 4.6), (108, 3.4), (128, 2.4), (-54, 2.4), (-74, 3.6), (-101, 4.6), (-126, 2.8)):
+        c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); b = 7.4 / max(abs(c), abs(s))
+        e.pon(np.maximum(e.hueso((c * b, s * b, -.4), (c * (b + l), s * (b + l), -3.4), 1.5, .05), np.abs((z + .4) + 3 / l * (x * c + y * s - b)) - .7), "astilla")
+    # La cabeza, limpia: un dado con cuatro manchas y la cara hundida.
+    g = giro(); q = lambda *p: tuple(g @ np.array(p, float) + (0, 0, -5.4))
+    e.pon(e.bloque(q(0, 0, 0), (5.8, 5.8, 5.8), .4, g), "piel")
+    cara = lambda px, py, ancho, alto, m, hondo=1.2: (e.quita(e.bloque(q(px, py, -5.7), (ancho, alto, hondo), 0, g)), e.tinta(np.maximum(e.bloque(q(px, py, -5.7), (ancho + .45, alto + .45, hondo + .45), 0, g), np.maximum(e.d, e.bloque(q(px, py, -5.7), (ancho + .02, alto + .02, hondo + .6), 0, g))), m))
+    for px, py, m in ((-4.3, 4.3, "clara"), (1.4, 4.3, "honda"), (4.3, -1.4, "clara"), (-4.3, -4.3, "honda")):
+        e.tinta(np.maximum(e.bloque(q(px, py, -5.7), (1.4, 1.4, .9), 0, g), e.d), m)
+    for px, py, u, v, w in ((-5.7, 2.9, 1.4, 1.4, 2.9), (5.7, 1.4, 1.4, 1.4, -1), (-5.7, -2.9, 1.4, 1.4, -1.2), (5.7, -4.3, 1.4, 1.4, 2.6)):
+        e.tinta(np.maximum(e.bloque(q(px, py, w), (.9, u, v), 0, g), e.d), "honda" if w > 0 else "clara")
+    for px, pz in ((-2.8, -2.8), (2.9, 1.4)): e.tinta(np.maximum(e.bloque(q(px, 5.7, pz), (1.4, .9, 1.4), 0, g), e.d), "clara")
+    for p in ((-2.85, 1.5, 1.42, 1.42), (2.85, 1.5, 1.42, 1.42), (0, -1.4, 1.42, 1.5), (0, -2.8, 2.85, 1.45), (-2.13, -4.0, .72, 1.0), (2.13, -4.0, .72, 1.0)): cara(*p, "negro")
+    # La mecha ya está encendida: brilla por dentro.
+    e.tinta(np.maximum(e.bloque(q(0, -3.7, -4.6), (1.3, .35, .9), 0, g), e.d), "brasa")
+    for px in (-2.85, 2.85): e.tinta(np.maximum(e.bloque(q(px * .93, 1.0, -4.6), (.6, .4, .9), 0, g), e.d), "brasa")
+    detras = z > .4; limpio = Escultura(BUSTO, FINO); limpio.pon(np.maximum(canto, np.abs(z) - .8), "verde"); e.d[detras] = np.maximum(canto, np.abs(z) - .8)[detras]; e.m[detras] = e.materiales.index("verde")
+    e.pon(np.maximum(np.maximum(np.maximum(canto, -1.5 - canto), np.abs(z) - 1.5), .4 - z), "borde")
     asa(e)
-    return e, dict(verde=M((112, 190, 30), 0), borde=M((122, 124, 130), .15), cuero=CUERO)
+    return e, dict(verde=M((112, 190, 30), .1), borde=M((112, 116, 126), .45, metal=.4), sombra=M((78, 142, 22), .1), plata=M((196, 202, 212), .5, metal=.5), hueco=M((26, 34, 20), 0), astilla=M((104, 164, 44), .4, metal=.3), piel=M((92, 196, 74), .1), clara=M((150, 226, 124), .1), honda=M((58, 148, 52), .1), negro=M((16, 22, 16), 0), brasa=M((255, 150, 40), 0, luz=True), cuero=CUERO)
 
 def tiburon():
     """Tiburón que atraviesa el escudo con la boca abierta."""
@@ -504,9 +529,6 @@ sujeto = lambda posturas: G.como_el_del_juego(posturas, (-8, -8, -6.6), (.7, .6)
 def ficha(n):
     m = lambda k: {"type": "minecraft:model", "model": f"calvoscraft:item/arma/{k}", **({"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xD8DCE4}]} if k in ANILLAS else {})}
     si = lambda propiedad, no, si_: {"type": "minecraft:condition", "property": propiedad, "on_false": no, "on_true": si_}
-    if n == "creeper":
-        con = lambda k: {"type": "minecraft:composite", "models": [m(k), cabeza(f"calvoscraft:item/arma/{k}", CABEZA)]}
-        return si("minecraft:using_item", con(n), con(n + "_1"))
     if n == "tridente" or n in (f.__name__ for f in ESCUDOS): return si("minecraft:using_item", m(n), m(n + "_1"))
     if n.startswith("arco"): return si("minecraft:using_item", m(n), {"type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": .05, "fallback": m(n + "_1"), "entries": [{"threshold": .65, "model": m(n + "_2")}, {"threshold": .9, "model": m(n + "_3")}]})
     if n == "ballesta_caza":
@@ -535,7 +557,7 @@ def retrato(n):
     im.putalpha(Image.fromarray((np.abs(np.asarray(im, int) - (138, 178, 232)).sum(-1) > 6).astype(np.uint8) * 255))
     return im.crop(im.getbbox())
 
-NOMBRES = dict(rodela="Rodela", cometa="Escudo de caballero", roble="Escudo de roble", pavesina="Escudo de torre", broquel="Broquel de bronce", adarga="Adarga", creeper="Creeper (sin la cabeza)", dragon="Dragón", lobo="Lobo de tormenta", tiburon="Tiburón", pirata="Calavera pirata", samurai="Samurái", larga="Espada larga", sable="Sable", ancha="Espada ancha",
+NOMBRES = dict(rodela="Rodela", cometa="Escudo de caballero", roble="Escudo de roble", pavesina="Escudo de torre", broquel="Broquel de bronce", adarga="Adarga", creeper="Creeper", dragon="Dragón", lobo="Lobo de tormenta", tiburon="Tiburón", pirata="Calavera pirata", samurai="Samurái", larga="Espada larga", sable="Sable", ancha="Espada ancha",
                arco_largo="Arco largo", arco_curvo="Arco recurvo", ballesta_caza="Ballesta de caza", tridente="Tridente de bronce", maza_bridas="Maza de acero", lanza="Lanza con pendón")
 
 if __name__ == "__main__":

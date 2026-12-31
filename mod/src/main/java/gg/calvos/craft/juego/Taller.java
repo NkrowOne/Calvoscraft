@@ -198,7 +198,7 @@ public final class Taller {
 			l.add(boton("grindstone", "&fQuitar el aspecto", "&7Es gratis", 160, orden("/taller quitar")));
 		}
 		l.add(boton("calvoscraft:arma/cometa", "&fAspectos", "&7Otro diseño para tu escudo y tus armas", 160, orden("/taller aspectos")));
-		l.add(boton("calvoscraft:arma/medianoche", "&fArmas exclusivas", "&7Tienes " + c.armas.size() + " de " + Armas.TODAS.size(), 160, orden(MenuEscaparate.cabe(j) ? "/taller bazar" : "/taller armas")));
+		l.add(boton("calvoscraft:arma/medianoche", "&fArmas exclusivas", "&7Tienes " + c.armas.size() + " de " + Armas.TODAS.size(), 160, orden("/arsenal")));
 		l.add(boton("calvoscraft:arma/trompeta", "&fInstrumentos y complementos", "&7Tienes " + c.feria.size() + " de " + Feria.TODOS.size(), 160, orden(MenuEscaparate.cabe(j) ? "/taller objeto trompeta" : "/taller feria")));
 		l.add(boton("diamond_sword", "&fVitrina del día", "&7Piezas encantadas que cambian cada día", 160, orden("/taller vitrina")));
 		l.add(boton("iron_sword", "&fArmería", "&7Armas, armaduras y kits", 160, orden("/armeria")));
@@ -219,19 +219,10 @@ public final class Taller {
 		return ARREGLO_ESPECIAL.getOrDefault(i, ARREGLO.entrySet().stream().filter(e -> n.startsWith(e.getKey())).map(Map.Entry::getValue).findFirst().orElse(ARREGLO_COMUN));
 	}
 
-	/** Lo que cuesta recuperar un arma exclusiva perdida o rota: lo mismo que repararla entera, para que no salga a cuenta romperla. */
-	static int recuperarla(Armas.Arma a) {
-		return entero(a.tipo().base);
-	}
-
-	/** Cobra y le entrega otra; la anterior deja de valer. @return lo que se le contesta */
+	/** Le entrega otra, si aun así le falta: un tridente que cae al vacío, por ejemplo. La anterior deja de valer. @return lo que se le contesta */
 	static String recuperar(ServerPlayer j, Armas.Arma a) {
 		if (!Armas.tiene(j.getUUID(), a) || Armas.laTiene(j, a)) {
 			return "Está en tu inventario o en tu baúl.";
-		}
-		int cuesta = recuperarla(a);
-		if (!Parcelas.pagar(j.getUUID(), cuesta, "Armas recuperadas")) {
-			return "Te faltan ¤" + (cuesta - cuenta(j).monedas) + ".";
 		}
 		Armas.entregar(j, a);
 		Mercado.asentar(j);
@@ -267,7 +258,7 @@ public final class Taller {
 			boolean suya = Armas.tiene(j.getUUID(), a);
 			l.add(boton(a.modelo(), (suya ? a.rareza().color : "&7") + a.nombre(), (suya ? "&aConseguida" : "&7Sin conseguir") + " &7· " + a.tipo().nombre, 160, orden("/taller ver " + a.clave())));
 		}
-		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + cuenta(j).armas.size() + " de " + Armas.TODAS.size() + "&f. Se entregan listas para usar y, si pierdes una, puedes recuperarla aquí.")), l, "/taller", 3);
+		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + cuenta(j).armas.size() + " de " + Armas.TODAS.size() + "&f. Se entregan listas para usar y no las pierdes al morir.")), l, "/arsenal", 3);
 	}
 
 	private static String consigue(ServerPlayer j, Armas.Arma a) {
@@ -294,8 +285,8 @@ public final class Taller {
 		} else if (Armas.laTiene(j, a)) {
 			como = "&aEstá en tu inventario o en tu baúl.";
 		} else {
-			como = "&7Si la has perdido o se ha roto, recibirás otra sin encantamientos. La anterior dejará de servir.";
-			l.add(Ventanas.principal(boton("chest", "&fRecuperarla por ¤" + recuperarla(a), null, 220, orden("/taller recuperar " + a.clave()))));
+			como = "&7Recibirás otra sin encantamientos. La anterior dejará de servir.";
+			l.add(Ventanas.principal(boton("chest", "&fRecuperarla", "&7Es gratis", 220, orden("/taller recuperar " + a.clave()))));
 		}
 		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Armas.muestra(a), a.rareza().color + "&l" + a.nombre() + "\n" + a.rareza().color + a.rareza().nivel + "\n&f" + a.tipo().cifras() + (a.tipo().diamante() ? " · De diamante" : "")), texto("&f" + a.que() + "\n&7La habilidad solo afecta a las criaturas.\n" + como)), l, "/taller armas", 1);
 	}
@@ -314,16 +305,34 @@ public final class Taller {
 
 	// --- Los aspectos, en ventanas ---------------------------------------------------------------------------------
 
-	static void aspectos(ServerPlayer j) {
-		if (MenuEscaparate.cabe(j)) {
-			Aspectos.abrir(j, null, "Elige el que más te guste.");
+	/** El mostrador de Fausto. @param tipo los aspectos de esas armas, o null */
+	static void arsenal(ServerPlayer j, Armas.Tipo tipo) {
+		if (tipo != null) {
+			aspectos(j, tipo);
 			return;
 		}
+		mostrar(j, Arsenal.TITULO, List.of(texto("&fPara cambiar el aspecto de un arma, sostenla en la mano al hablar con Fausto. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + "&f.")), List.of(
+			boton("calvoscraft:arma/medianoche", "&fArmas especiales", "&7Tienes " + cuenta(j).armas.size() + " de " + Armas.TODAS.size(), 220, orden("/taller armas")),
+			boton("calvoscraft:arma/cometa", "&fAspectos", "&7Tienes " + cuenta(j).aspectos.size() + " de " + Aspectos.TODOS.size(), 220, orden("/taller aspectos"))), null, 1);
+	}
+
+	static void aspectos(ServerPlayer j) {
+		if (MenuEscaparate.cabe(j)) {
+			Arsenal.abrir(j, Aspectos.TODOS.getFirst().clave(), "Elige el que más te guste.");
+		} else {
+			aspectos(j, null);
+		}
+	}
+
+	private static void aspectos(ServerPlayer j, Armas.Tipo tipo) {
 		List<ActionButton> l = new ArrayList<>();
 		for (Aspectos.Aspecto a : Aspectos.TODOS) {
+			if (tipo != null && a.tipo() != tipo) {
+				continue;
+			}
 			l.add(boton(a.modelo(), (Aspectos.tiene(j, a) ? "&a" : "&f") + a.nombre(), "&7" + a.tipo().nombre + " · " + (Aspectos.tiene(j, a) ? "Tuyo" : "¤" + Texto.numero(a.precio())), 160, orden("/taller aspecto " + a.clave())));
 		}
-		mostrar(j, Aspectos.TITULO, List.of(texto("&fOtro diseño para tu escudo y tus armas. Cómpralo una vez y ponlo gratis en las armas que quieras.")), l, "/taller", 3);
+		mostrar(j, Aspectos.TITULO, List.of(texto("&fOtro diseño para tu escudo y tus armas. Cómpralo una vez y ponlo gratis en las armas que quieras.")), l, "/arsenal", 3);
 	}
 
 	private static void aspecto(ServerPlayer j, String clave, String aviso) {
@@ -375,7 +384,7 @@ public final class Taller {
 				return boton(o.modelo(), (suyo ? o.rareza().color : "&7") + o.nombre(), suyo ? "&aConseguido" : "&7Sin conseguir", 160, orden("/taller objeto " + o.clave()));
 			}).toList()));
 		}
-		mostrar(j, FERIA, List.of(texto("&fTienes &e" + cuenta(j).feria.size() + " de " + Feria.TODOS.size() + "&f. Si pierdes un objeto, recupéralo aquí gratis.")), l, "/taller", 3);
+		mostrar(j, FERIA, List.of(texto("&fTienes &e" + cuenta(j).feria.size() + " de " + Feria.TODOS.size() + "&f. No los pierdes al morir.")), l, "/taller", 3);
 	}
 
 	static void objeto(ServerPlayer j, Feria.Objeto o, String aviso) {
@@ -511,9 +520,8 @@ public final class Taller {
 
 	/** El bazar de Gus, en ventanas. */
 	static void bazar(ServerPlayer j) {
-		mostrar(j, "Bazar", List.of(texto("&fArmas especiales, objetos raros y complementos. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + " &fy &e" + vales(cuenta(j).vales) + "&f.")), List.of(
-			boton("calvoscraft:arma/medianoche", "&fArmas", "&7Tienes " + cuenta(j).armas.size() + " de " + Armas.TODAS.size(), 220, orden("/taller armas")),
-			boton("calvoscraft:arma/trompeta", "&fObjetos y complementos", "&7Tienes " + cuenta(j).feria.size() + " de " + Feria.TODOS.size(), 220, orden("/taller feria"))), null, 1);
+		mostrar(j, "Bazar", List.of(texto("&fJuguetes, objetos raros y complementos. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + " &fy &e" + vales(cuenta(j).vales) + "&f.")), List.of(
+			boton("calvoscraft:arma/lampara", "&fObjetos y complementos", "&7Tienes " + cuenta(j).feria.size() + " de " + Feria.TODOS.size(), 220, orden("/taller feria"))), null, 1);
 	}
 
 	/** Lo que cuesta en vales, o 0 si no se canjea o ya es suyo. */

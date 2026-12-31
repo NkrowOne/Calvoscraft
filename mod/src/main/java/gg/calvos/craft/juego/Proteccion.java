@@ -467,7 +467,7 @@ public final class Proteccion {
 			if (e instanceof Player) {
 				return InteractionResult.PASS;
 			}
-			if (ObjetoBase.es(j.getItemInHand(mano)) && (e instanceof ItemFrame || e instanceof ArmorStand || e instanceof Allay || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft"))) {
+			if ((ObjetoBase.es(j.getItemInHand(mano)) || Propio.es(j.getItemInHand(mano))) && (e instanceof ItemFrame || e instanceof ArmorStand || e instanceof Allay || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft"))) {
 				reenviar(j);
 				return InteractionResult.FAIL; // Se lo quedarían.
 			}

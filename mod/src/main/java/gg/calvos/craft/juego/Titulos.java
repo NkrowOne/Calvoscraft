@@ -30,7 +30,7 @@ final class Titulos {
 			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
-			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> 0x2B7380;
+			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
 			default -> MenuMisiones.AZUL;
 		};
 	}
@@ -44,7 +44,7 @@ final class Titulos {
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje" -> "ciudad";
 			case "tumba" -> "noche";
-			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> "taller";
+			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
 			case "alerta" -> null;
 			default -> "amanecer";
 		};
@@ -73,8 +73,9 @@ final class Titulos {
 			case "Tragaperras", "Rueda de la suerte", "El bote", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
 			case "Bazar" -> "bazar";
 			case Instrumentos.TITULO -> "instrumentos";
+			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
 			case "Pizza Calva" -> "comida";
-			case Taller.TITULO, Taller.ARMAS, Taller.FERIA, Taller.VITRINA, Aspectos.TITULO, "¿Canjear tus vales?" -> "taller";
+			case Taller.TITULO, Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
 			case Recados.TITULO -> "vecinos";
 			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";

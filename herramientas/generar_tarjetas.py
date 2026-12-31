@@ -383,7 +383,8 @@ def tarjeta(rareza, nombre, clave):
         im.alpha_composite(gorro(clave), (32, 30))
     elif callable(dibujo):
         im.alpha_composite(dibujo().resize((64, 64), Image.Resampling.NEAREST), (32, 30))
-    f, lineas, paso = partir(re.sub(r"¤(\d+)", r"\1 monedas", nombre), AN - 16, 50)  # La letra no tiene la moneda.
+    # La moneda del juego («¤60») no está en esta letra.
+    f, lineas, paso = partir(re.sub(r"¤(\d+)", r"\1 monedas", nombre), AN - 16, 50)
     d = ImageDraw.Draw(im)
     y = 128 - (len(lineas) - 1) * paso / 2
     for l in lineas:

@@ -349,7 +349,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_00.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_00.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -358,7 +358,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_01.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_01.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -367,7 +367,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_02.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_02.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -376,7 +376,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_10.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_10.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -385,7 +385,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_11.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_11.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -394,7 +394,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_12.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_12.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -403,7 +403,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_20.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_20.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -412,7 +412,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_21.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_21.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -421,7 +421,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_22.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_22.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -430,7 +430,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_30.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_30.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -439,7 +439,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_31.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_31.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -448,7 +448,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_armeria_32.png",
+   "file": "calvoscraft:font/escaparate_instrumentos_32.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -457,7 +457,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_00.png",
+   "file": "calvoscraft:font/escaparate_arsenal_00.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -466,7 +466,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_01.png",
+   "file": "calvoscraft:font/escaparate_arsenal_01.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -475,7 +475,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_02.png",
+   "file": "calvoscraft:font/escaparate_arsenal_02.png",
    "height": 64,
    "ascent": -5,
    "chars": [
@@ -484,7 +484,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_10.png",
+   "file": "calvoscraft:font/escaparate_arsenal_10.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -493,7 +493,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_11.png",
+   "file": "calvoscraft:font/escaparate_arsenal_11.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -502,7 +502,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_12.png",
+   "file": "calvoscraft:font/escaparate_arsenal_12.png",
    "height": 64,
    "ascent": -69,
    "chars": [
@@ -511,7 +511,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_20.png",
+   "file": "calvoscraft:font/escaparate_arsenal_20.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -520,7 +520,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_21.png",
+   "file": "calvoscraft:font/escaparate_arsenal_21.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -529,7 +529,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_22.png",
+   "file": "calvoscraft:font/escaparate_arsenal_22.png",
    "height": 64,
    "ascent": -133,
    "chars": [
@@ -538,7 +538,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_30.png",
+   "file": "calvoscraft:font/escaparate_arsenal_30.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -547,7 +547,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_31.png",
+   "file": "calvoscraft:font/escaparate_arsenal_31.png",
    "height": 10,
    "ascent": -197,
    "chars": [
@@ -556,7 +556,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_instrumentos_32.png",
+   "file": "calvoscraft:font/escaparate_arsenal_32.png",
    "height": 10,
    "ascent": -197,
    "chars": [

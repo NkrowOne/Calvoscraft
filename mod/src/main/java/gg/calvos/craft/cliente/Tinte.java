@@ -30,7 +30,7 @@ enum Tinte {
 		Map.entry("parcela", VERDE), Map.entry("entradas", VERDE), Map.entry("venta", VERDE), Map.entry("base", VERDE), Map.entry("cama", VERDE), Map.entry("mercado", VERDE), Map.entry("bienvenida", VERDE),
 		Map.entry("salvaje", CAMPO), Map.entry("descubre", CAMPO), Map.entry("tumba", NOCHE), Map.entry("musica", INDIGO), Map.entry("poste", INDIGO), Map.entry("viaje", INDIGO), Map.entry("juegos", INDIGO), Map.entry("instrumentos", INDIGO),
 		Map.entry("baul", MORADO), Map.entry("coleccion", MORADO), Map.entry("titulos", MORADO), Map.entry("gorros", MORADO), Map.entry("auras", MORADO), Map.entry("estatuas", MORADO),
-		Map.entry("amigos", ROSA), Map.entry("gestos", ROSA), Map.entry("ivy", ROSA), Map.entry("vecinos", ROSA), Map.entry("armeria", ROJO), Map.entry("taller", ROJO), Map.entry("bazar", ROSA), Map.entry("comida", BRONCE), Map.entry("sastreria", MORADO), Map.entry("busca", ROJO),
+		Map.entry("amigos", ROSA), Map.entry("gestos", ROSA), Map.entry("ivy", ROSA), Map.entry("vecinos", ROSA), Map.entry("armeria", ROJO), Map.entry("taller", ROJO), Map.entry("arsenal", ACERO), Map.entry("bazar", ROSA), Map.entry("comida", BRONCE), Map.entry("sastreria", MORADO), Map.entry("busca", ROJO),
 		Map.entry("clasificacion", BRONCE), Map.entry("concurso", BRONCE), Map.entry("registro", BRONCE), Map.entry("progresos", BRONCE), Map.entry("monedas", ORO), Map.entry("regalo", ORO), Map.entry("calvomatica", ORO),
 		Map.entry("paquetes", CARTON), Map.entry("ajustes", ACERO), Map.entry("recetas", ACERO), Map.entry("skin", ACERO), Map.entry("candado", ACERO), Map.entry("cuentas", ACERO), Map.entry("servidor", ACERO), Map.entry("mazo", ACERO), Map.entry("escudo", ACERO), Map.entry("actualizar", ACERO)
 	);

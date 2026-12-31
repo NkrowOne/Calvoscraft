@@ -302,7 +302,7 @@ def juguetes(s):
 
 
 def bazar(s):
-    """Armas raras y cosas de medio mundo. Despacha Gus."""
+    """Juguetes, objetos raros y cosas de medio mundo. Despacha Gus."""
     s.viste("dark_oak_planks", "", nucleo="purple_terracotta")
     s.suelo("spruce_planks", "dark_oak_planks")
     # El mostrador, y detrás, la pared de los tesoros.
@@ -321,10 +321,10 @@ def bazar(s):
     s.pon("d", 0, 9, 2, "lantern[hanging=false]")
     s.pon("d", 0, 10, 1, "polydecorations:basket[facing=$d]")
     s.vitrina("dark_oak", {
-        ("i", 1): (["iron_hoe@arma/guadana", "iron_sword@arma/katana", "iron_sword@arma/medianoche"], "arma/guadana", 0.75), ("i", 0): (["cooked_porkchop@arma/jamon", "crossbow@arma/pistola", "lantern@arma/farol"], "arma/pistola", 0.75),
-        ("d", 1): (["iron_sword@arma/medianoche", "crossbow@arma/pistola", "iron_hoe@arma/guadana"], "arma/medianoche", 0.75), ("d", 0): (["feather@arma/alas", "lantern@arma/farol", "iron_shovel@arma/sarten"], "arma/jamon", 0.75)})
+        ("i", 1): (["firework_rocket@arma/traca", "snowball@arma/bola_nieve", "bone_block@arma/dado"], "arma/bola_nieve", 0.75), ("i", 0): (["blaze_rod@arma/bengala", "crossbow@arma/pistola", "feather@arma/pollo_goma"], "arma/traca", 0.75),
+        ("d", 1): (["ender_eye@arma/bola_cristal", "blaze_rod@arma/bengala", "bone_block@arma/dado"], "arma/lampara", 0.75), ("d", 0): (["feather@arma/paraguas", "lantern@arma/farol", "ender_eye@arma/bola_cristal"], "arma/pollo_goma", 0.75)})
     # La pared de las rarezas, para curiosear.
-    for v, cosas in ((3, ["feather@arma/buho", "iron_hoe@arma/guadana", "crossbow@arma/confeti"]), (5, ["trident", "totem_of_undying", "nautilus_shell"]), (7, ["recovery_compass", "brush", "echo_shard"])):
+    for v, cosas in ((3, ["crossbow@arma/confeti", "feather@arma/pollo_goma", "snowball@arma/bola_nieve"]), (5, ["trident", "totem_of_undying", "nautilus_shell"]), (7, ["recovery_compass", "brush", "echo_shard"])):
         s.pon("i", 0, v, 1, "stripped_dark_oak_wood[axis=y]")
         s.balda("i", 0, v, 2, cosas, madera="dark_oak")
     for v, b in ((2, "decorated_pot[cracked=false,facing=$d,waterlogged=false]"), (4, "brewing_stand[has_bottle_0=true,has_bottle_1=false,has_bottle_2=true]"), (6, "bell[attachment=floor,facing=$d,powered=false]"), (8, "enchanting_table")):
@@ -471,7 +471,7 @@ def bar(s):
 
 
 def armeria(s):
-    """Armas, armaduras y kits. La forja, a la derecha; quien despacha, a la izquierda."""
+    """Armas, armaduras y kits, con Casilda a un lado; al otro, las armas especiales de Fausto y su forja."""
     s.viste("deepslate_bricks", "id", techo="dark_oak_planks", nucleo="dark_oak_planks")
     s.suelo("polished_deepslate", "deepslate_tiles")
     s.mostrador("d", range(2, 7), "polished_blackstone_bricks", None)
@@ -486,19 +486,25 @@ def armeria(s):
     s.vitrina("dark_oak", {
         ("i", 1): (["iron_sword", "golden_sword", "diamond_sword"], "minecraft:diamond_sword", 0.95), ("i", 0): (["iron_helmet", "iron_leggings", "iron_boots"], "minecraft:iron_chestplate", 0.95),
         ("d", 1): (["bow", "arrow", "crossbow"], "minecraft:bow", 0.95), ("d", 0): (["iron_axe", "shield", "trident"], "minecraft:diamond_axe", 0.95)})
-    # La forja, en fila contra la pared.
-    for v, b in ((2, "smithing_table"), (3, "blast_furnace[facing=$d,lit=true]"), (4, "lava_cauldron"), (5, "blast_furnace[facing=$d,lit=true]"), (6, "grindstone[face=floor,facing=$d]"), (8, "target[power=0]")):
-        s.pon("i", 0, v, 1, b)
+    # El mostrador de los inventos, con la forja detrás.
+    s.mostrador("i", range(2, 7), "polished_blackstone_bricks", None)
+    s.pon("i", 1, 2, 2, "lantern[hanging=false]")
+    s.pon("i", 1, 6, 2, "grindstone[face=floor,facing=$d]")
+    for v, cosas in ((2, ["iron_sword@arma/brasa", "bow@arma/enredadera", "mace@arma/campanazo"]), (6, ["crossbow@arma/ballesta", "iron_sword@arma/jamon", "iron_hoe@arma/guadana"])):
+        s.pon("i", 0, v, 1, "blast_furnace[facing=$d,lit=true]")
+        s.balda("i", 0, v, 2, cosas, madera="dark_oak")
+    s.pon("i", 0, 7, 1, "lava_cauldron")
+    s.pon("i", 0, 8, 1, "target[power=0]")
     s.pon("i", 0, 8, 2, "target[power=0]")
-    s.pon("i", 1, 4, 1, "anvil[facing=$n]")
+    s.atiende("arsenal", "i", 4)
     s.atiende("armeria", "d", 4)
-    s.cartel("i", 3)
-    s.cartel("d", 4)
-    s.figura("rotulo/panoplia", "d", 0, 4, 4.5, 5 / 3, fuera=-0.42)
+    s.cartel("i", 3, sube=0.25)
+    s.cartel("d", 4, sube=0.25)
+    s.figura("rotulo/panoplia", "i", 0, 4, 4.5, 5 / 3, fuera=-0.42)
+    s.figura("rotulo/panoplia_clasica", "d", 0, 4, 4.5, 5 / 3, fuera=-0.42)
     for ala, v in (("i", 2), ("i", 7), ("d", 1), ("d", 7)):
         s.pon(ala, 1, v, 4, "lantern[hanging=true]")
-    s.pon("i", 0, 4, 4, "deepslate_brick_wall")
-    s.sale("chispas", "i", 0, 4, 2.1)
+    s.sale("chispas", "i", 0, 7, 2.1)
 
 
 def comida(s):

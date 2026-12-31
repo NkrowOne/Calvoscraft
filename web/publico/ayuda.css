@@ -133,6 +133,7 @@ summary::-webkit-details-marker { display: none; }
 .parte p + .ordenes { margin-top: 1.1rem; }
 .parte p + p, .parte p + .lista-pasos, .parte .lista-pasos + p { margin-top: .9rem; }
 .parte h3 { margin-bottom: 1.1rem; font-size: 1.9rem; }
+.parte h4 { margin: 1.6rem 0 .7rem; font-size: 1.4rem; }
 .parte .ordenes li { grid-template-columns: 1fr; }
 .hallado { animation: hallado 2.4s ease-out; }
 @keyframes hallado { from, 45% { box-shadow: 0 0 0 5px var(--oro); } }
