@@ -228,9 +228,13 @@ def fotogramas(entidad, clave, tira, alto, tics):
         "arrays": {"textures": {lista: [f"Texture.{clave}_{i}" for i in range(n)]}}, "textures": [f"{lista}[math.mod(math.floor(q.life_time * {20 / tics:g}), {n})]"]}
 
 
-def luce(f):
+#: En la Sala de la Suerte. Con más, el blanco deslumbra.
+SALA = 40
+
+
+def luce(f, cuanto=110):
     """Para que ese dibujo tenga luz propia también con los gráficos avanzados."""
-    guardar(f.with_name(f.stem + ".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {"color": f.stem, "metalness_emissive_roughness": [0, 110, 255]}})
+    guardar(f.with_name(f.stem + ".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {"color": f.stem, "metalness_emissive_roughness": [0, cuanto, 255]}})
 
 
 def solo(*capas):
@@ -981,7 +985,7 @@ def obras():
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
         if n.startswith("suerte_"):
-            luce(BEDROCK / f"textures/entity/obra/{n}.png")
+            luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
     cual, tallas = P("cual"), ["", *map(talla, (m for m, _ in modelos))]
     for t in sorted(set(tallas)):
         suyas = [q if a == t else lista[0] for q, a in zip(lista, tallas)]
@@ -1056,7 +1060,7 @@ def suerte():
             h["cubes"] = esculpida(h["cubes"]) if not h["name"].startswith("k") else h["cubes"]
         guardar(BEDROCK / f"models/entity/{nombre}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"{nombre}.todo", atlas.ancho, atlas.alto, huesos, ve)]})
         guardar(BEDROCK / f"textures/entity/{nombre}/todo.png", atlas.imagen())
-        luce(BEDROCK / f"textures/entity/{nombre}/todo.png")
+        luce(BEDROCK / f"textures/entity/{nombre}/todo.png", SALA)
         entidad(nombre, ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": ["Texture.todo"], **brillo(1, 1)}},
                 animaciones={"gira": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, **gira}}},
                 scripts={"initialize": ["v.listo = 0;"], "pre_animation": antes, "animate": ["gira"]})
@@ -1093,7 +1097,7 @@ def suerte():
         im = Image.new("RGBA", (94, 150))
         ImageDraw.Draw(im).text((47, 76), str(i), fill=(255, 224, 116, 255), font=fuente(138), anchor="mm", stroke_width=8, stroke_fill=(96, 44, 8, 255))
         guardar(BEDROCK / f"textures/entity/bote/c{i}.png", im.resize((64, 128), Image.Resampling.LANCZOS))
-        luce(BEDROCK / f"textures/entity/bote/c{i}.png")
+        luce(BEDROCK / f"textures/entity/bote/c{i}.png", SALA)
         dibujos[f"c{i}"] = f"textures/entity/bote/c{i}"
     formas, pintores = [], {}
     n = P("monedas")
