@@ -102,7 +102,7 @@ final class MenuCarrera extends MenuMesa {
 		if (!this.dibujado) {
 			return Texto.de("&0&lCarrera de cerdos");
 		}
-		MutableComponent t = this.cabecera("carrera", "Carrera de cerdos", frase).append(pieza("carrera"));
+		MutableComponent t = this.cabecera("carrera", "Carreras", frase).append(pieza("carrera"));
 		CarreraCerdos.Apuesta mia = CarreraCerdos.de(this.jugador.getUUID());
 		for (int c = 0; c < CarreraCerdos.CERDOS.size(); c++) {
 			int x = 56 * (c % 3) + c % 3 / 2, f = c / 3;
