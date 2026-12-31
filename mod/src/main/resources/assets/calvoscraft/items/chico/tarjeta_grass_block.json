@@ -1,0 +1,1 @@
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"minecraft:block/grass_block","tints":[{"type":"minecraft:grass","downfall":1.0,"temperature":0.5}]}],"transformation":{"translation":[-0.1414,0.0,-0.1414],"left_rotation":[0,0,0,1],"scale":[1,1,1],"right_rotation":[0,0,0,1]}},"oversized_in_gui":true}

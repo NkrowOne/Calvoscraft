@@ -91,19 +91,19 @@ def fondo():
     l.caja(-1.8, -1.8, 179.6, 225.6, 7, tono((26, 58, 116), (13, 22, 46), -2, 120))
     rayos(l, 46, 48, 126)
     # La alfombra
-    l.caja(-1.8, 100, 179.6, 28, 0, tono((16, 30, 66), NOCHE, 100, 126))
-    l.caja(-1.8, 99.4, 179.6, 0.8, 0, (70, 112, 186))
+    l.caja(-1.8, 112, 179.6, 112, 7, tono((16, 30, 66), NOCHE, 112, 138))
+    l.caja(-1.8, 112, 179.6, 40, 0, tono((16, 30, 66), NOCHE, 112, 138))
+    l.caja(-1.8, 111.4, 179.6, 0.8, 0, (70, 112, 186))
     # La máquina, con la corona por encima del marco
-    im = maquina(119)
+    im = maquina(130)
     ancho = im.width / (E * SS)
     sombra = Lienzo(X0, Y0, ANCHO, ALTO)
-    a, b = sombra._p(4, 98), sombra._p(88, 111)
+    a, b = sombra._p(3, 108), sombra._p(89, 122)
     sombra._capa(lambda d: d.ellipse((*a, *b), fill=255), (4, 8, 20, 150))
     l.im.alpha_composite(sombra.im)
-    monton(l, [(5.5, 99, 4), (84.6, 100, 5), (77, 96, 2)])
+    monton(l, [(5.5, 111, 4), (85.5, 112, 5), (78, 108, 2)])
     l.pegar(im, 46 - ancho / 2, -10)
-    monton(l, [(9.5, 106.5, 3), (82, 106.8, 3), (18, 109, 1), (89, 107.5, 2), (74, 109, 1)])
-    moneda(l, 27.5, 105.6, 4)
+    monton(l, [(8, 118.5, 3), (83, 118.8, 3), (16, 121.5, 1), (90, 119.5, 2), (76, 121.5, 1)])
     # El cartel
     x, y, w, h = CARTEL
     dorado(l, x, y, w, h, 5.4, 3.2, tono((66, 18, 40), (120, 26, 52), y, y + h))
@@ -128,15 +128,15 @@ def fondo():
     l.caja(94, 69, 78, 5, 2.5, HONDO)
     # El pie
     for x, nombre in ((5, "Premios"), (61.5, "Mi colección"), (118, "Cómo funciona")):
-        pildora(l, x, 111.6, 53, 12.6, nombre)
-    # Inventario del jugador
-    l.caja(-1.8, 126.6, 179.6, 1, 0, (190, 116, 24))
-    l.caja(-1.8, 127.4, 179.6, 97, 7, NOCHE)
-    l.caja(-1.8, 127.4, 179.6, 30, 0, NOCHE)
-    l.texto("Tu inventario", 9, 136, 5.8, (120, 137, 175))
-    for f in range(4):
-        for c in range(9):
-            l.caja(8 + c * 18 - 0.6, 139 + f * 18 + (4 if f == 3 else 0) - 0.6, 17.2, 17.2, 3, (26, 37, 64))
+        pildora(l, x, 198, 53, 14, nombre)
+    return l.lista()
+
+
+def casilla(color):
+    """El sitio de un premio de la cápsula, del color de su rareza."""
+    l = Lienzo(0, 0, 18, 18)
+    l.caja(0.4, 0.4, 17.2, 17.2, 3.4, tuple(round(c * 0.75 + n * 0.25) for c, n in zip(color, NOCHE)))
+    l.caja(1.2, 1.2, 15.6, 15.6, 2.8, tuple(round(c * 0.24 + n * 0.76) for c, n in zip(color, NOCHE)))
     return l.lista()
 
 
@@ -152,8 +152,8 @@ def medidor(n):
 
 def tirar(clase):
     """El botón de una tirada: con monedas o con una gratis. Sin nada de lo anterior, ocupa los dos sitios y dice cuánto falta."""
-    l = Lienzo(92, 86, 84, 26)
-    x, y, w, h = 93, 87.4, 40, 18.6
+    l = Lienzo(92, 90, 84, 34)
+    x, y, w, h = 93, 92, 40, 25
     if clase == "falta":
         w = 80
         l.caja(x, y + 2.2, w, h, 6.4, HONDO)
@@ -162,20 +162,20 @@ def tirar(clase):
         return l.lista()
     if clase == "gratis":
         boton(l, x, y, w, h, ((198, 156, 255), (134, 88, 214), (74, 42, 132)))
-        l.texto("Tirada", x + w / 2, 95, 7.4, (255, 255, 255), "ms")
-        l.texto("gratis", 110.4, 103, 7.4, (255, 255, 255))
-        l.pegar(tique(9), 99.4, 95.6)
+        l.texto("Tirada", x + w / 2, 102, 8, (255, 255, 255), "ms")
+        l.texto("gratis", 110, 112, 8, (255, 255, 255))
+        l.pegar(tique(10), 98.4, 103.6)
     else:
         boton(l, x, y, w, h, (CLARO, (240, 158, 34), (138, 78, 14)))
-        l.texto("Tirar", x + w / 2, 95.6, 8.6, TINTA, "ms")
-        importe(l, x + w / 2, 100.4, str(clase), TINTA)
+        l.texto("Tirar", x + w / 2, 102.6, 10, TINTA, "ms")
+        importe(l, x + w / 2, 110.2, str(clase), TINTA)
     return l.lista()
 
 
 def cinco(clase, precio):
     """El de cinco tiradas seguidas; apagado si no llegan las monedas."""
-    l = Lienzo(132, 86, 44, 26)
-    x, y, w, h = 135, 87.4, 38, 18.6
+    l = Lienzo(132, 90, 44, 34)
+    x, y, w, h = 135, 92, 38, 25
     if clase == "apagado":
         l.caja(x, y + 2.2, w, h, 6.4, HONDO)
         l.caja(x, y, w, h, 6.4, LINEA)
@@ -184,8 +184,8 @@ def cinco(clase, precio):
     else:
         boton(l, x, y, w, h, ((255, 148, 120), (206, 54, 66), (104, 20, 34)))
         tinta = (255, 255, 255)
-    l.texto("Tirar 5", x + w / 2, 95.6, 8.2, tinta, "ms")
-    importe(l, x + w / 2 + (1 if precio > 200 else 0), 100.4, f"{precio * 5:,}".replace(",", ".") if precio * 5 >= 10000 else str(precio * 5), tinta)
+    l.texto("Tirar 5", x + w / 2, 102.6, 9.4, tinta, "ms")
+    importe(l, x + w / 2 + (1 if precio > 200 else 0), 110.2, f"{precio * 5:,}".replace(",", ".") if precio * 5 >= 10000 else str(precio * 5), tinta)
     return l.lista()
 
 
@@ -228,15 +228,15 @@ def capsula(l, i, elegida):
 
 def capsulas(elegida):
     """La columna de las tres, y el nombre de la elegida en una cinta al pie de la máquina."""
-    l = Lienzo(2, 14, 88, 98)
+    l = Lienzo(2, 14, 88, 112)
     for i in range(3):
         capsula(l, i, i == elegida)
     nombre, _, color, sombra = CAPSULAS[elegida]
     w = 48
-    l.caja(46 - w / 2, 97.6, w, 11, 3.4, HONDO)
-    l.caja(46 - w / 2, 96.6, w, 11, 3.4, ORO)
-    l.caja(46 - w / 2 + 1, 97.6, w - 2, 9, 2.6, tono(color, sombra, 97, 107))
-    l.texto(nombre, 46, 104.6, 7, (255, 255, 255), "ms")
+    l.caja(46 - w / 2, 113.6, w, 11, 3.4, HONDO)
+    l.caja(46 - w / 2, 112.6, w, 11, 3.4, ORO)
+    l.caja(46 - w / 2 + 1, 113.6, w - 2, 9, 2.6, tono(color, sombra, 113, 123))
+    l.texto(nombre, 46, 120.6, 7, (255, 255, 255), "ms")
     return l.lista()
 
 
@@ -249,8 +249,8 @@ def boton(l, x, y, w, h, colores):
 
 def importe(l, x, y, n, tinta):
     """Una moneda y lo que cuesta, centrados."""
-    moneda(l, x - 7.4, y, 3.3)
-    l.texto(n, x - 2.6, y + 2.4, 7, tinta)
+    moneda(l, x - 8, y, 3.9)
+    l.texto(n, x - 2.6, y + 2.8, 8, tinta)
 
 
 def tique(lado):
@@ -287,15 +287,25 @@ def main():
     letras = iter(range(0xE300, 0xE400))
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {"fondo": piezas(fondo(), X0, Y0, letras, prov, "calvomatica_fondo")}
-    trozos |= {k: piezas(tirar(k), 92, 86, letras, prov, f"calvomatica_{k}") for k in ("gratis", "falta")}
-    trozos |= {f"tirar_{n}": piezas(tirar(n), 92, 86, letras, prov, f"calvomatica_tirar_{n}") for _, n, _, _ in CAPSULAS}
+    trozos |= {k: piezas(tirar(k), 92, 90, letras, prov, f"calvomatica_{k}") for k in ("gratis", "falta")}
+    trozos |= {f"tirar_{n}": piezas(tirar(n), 92, 90, letras, prov, f"calvomatica_tirar_{n}") for _, n, _, _ in CAPSULAS}
     trozos["capsulas"] = [piezas(capsulas(i), 2, 14, letras, prov, f"calvomatica_capsula{i}") for i in range(3)]
-    trozos |= {f"cinco_{k}_{n}": piezas(cinco(k, n), 132, 86, letras, prov, f"calvomatica_cinco_{k}_{n}") for k in ("encendido", "apagado") for _, n, _, _ in CAPSULAS}
+    trozos |= {f"cinco_{k}_{n}": piezas(cinco(k, n), 132, 90, letras, prov, f"calvomatica_cinco_{k}_{n}") for k in ("encendido", "apagado") for _, n, _, _ in CAPSULAS}
     trozos["boleto"] = piezas(boleto(), 146, 18, letras, prov, "calvomatica_boleto")
     trozos["medidor"] = [piezas(medidor(n), 94, 68, letras, prov, f"calvomatica_medidor{n}") for n in range(21)]
+    trozos["casillas"] = []
+    for f, y in enumerate((139, 157, 175)):
+        trozos["casillas"].append([])
+        for n, (color, _) in enumerate(RAREZAS):
+            im, c = casilla(color), chr(next(letras))
+            for x in (0, im.width - 1):
+                im.putpixel((x, 0), (0, 0, 0, 1))
+            im.save(RES / f"textures/font/calvomatica_casilla{f}{n}.png", optimize=True)
+            prov.append({"type": "bitmap", "file": f"calvoscraft:font/calvomatica_casilla{f}{n}.png", "height": im.height // E, "ascent": TITULO[1] - y, "chars": [c]})
+            trozos["casillas"][f].append(c)
     fuentes = RES / "font"
     (fuentes / "calvomatica.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    medidas = dict(escritura(*t) for t in (("calvomatica_saldo", 10, 27.8), ("calvomatica_vales", 8, 27.2), ("calvomatica_seguro", 6, 82), ("calvomatica_falta", 8, 99.6)))
+    medidas = dict(escritura(*t) for t in (("calvomatica_saldo", 10, 27.8), ("calvomatica_vales", 8, 27.2), ("calvomatica_seguro", 6, 82), ("calvomatica_falta", 8.6, 107.6)))
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_calvomatica.json").write_text(json.dumps(trozos | {"medidas": medidas, "luces": [[round(a, 2) for a in p] for p in LUCES]}) + "\n")
 
 
@@ -304,8 +314,8 @@ if __name__ == "__main__":
     # Para verlo sin abrir el juego: python3 generar_menu_calvomatica.py ver.png
     if len(sys.argv) > 1:
         im = fondo()
-        im.alpha_composite(tirar(150), ((92 - X0) * E, (86 - Y0) * E))
-        im.alpha_composite(cinco("encendido", 150), ((132 - X0) * E, (86 - Y0) * E))
+        im.alpha_composite(tirar(150), ((92 - X0) * E, (90 - Y0) * E))
+        im.alpha_composite(cinco("encendido", 150), ((132 - X0) * E, (90 - Y0) * E))
         im.alpha_composite(capsulas(1), ((2 - X0) * E, (14 - Y0) * E))
         im.alpha_composite(medidor(9), ((94 - X0) * E, (68 - Y0) * E))
         im.alpha_composite(boleto(), ((146 - X0) * E, (18 - Y0) * E))

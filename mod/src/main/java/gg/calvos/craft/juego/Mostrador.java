@@ -24,8 +24,11 @@ public final class Mostrador {
 		PUESTOS.put("inmobiliaria", MenuInmobiliaria::abrir);
 		PUESTOS.put(Sastreria.CLAVE, Sastreria::abrir);
 		PUESTOS.put(Bazar.CLAVE, Bazar::abrir);
+		PUESTOS.put(Arsenal.CLAVE, Arsenal::abrir);
+		PUESTOS.put(Instrumentos.CLAVE, Instrumentos::abrir);
 		PUESTOS.put(Comida.CLAVE, Comida::abrir);
 		PUESTOS.put(Paqueteria.CLAVE, Paqueteria::abrir);
+		PUESTOS.put(MenuTaller.CLAVE, MenuTaller::abrir);
 	}
 
 	/** A menos de estos bloques del puesto, su orden abre el menú en vez de señalar el camino. */

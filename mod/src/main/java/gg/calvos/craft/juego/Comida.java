@@ -102,9 +102,9 @@ final class Comida {
 		for (Armeria.Plato p : Armeria.comida(j)) {
 			String modelo = String.valueOf(p.muestra().get(DataComponents.ITEM_MODEL)), icono = modelo.startsWith("calvoscraft:") ? modelo : BuiltInRegistries.ITEM.getKey(p.muestra().getItem()).toString().replace("minecraft:", "");
 			boolean puede = p.pega() == null && tengo >= p.precio();
-			l.add(Ventanas.boton(icono, (puede ? "&f" : "&7") + carta(p).nombre + " ×" + p.muestra().getCount(), p.pega() != null ? "&c" + p.pega() : (puede ? "&e" : "&c") + Texto.numero(p.precio()) + " monedas", 160, p.pega() == null ? Ventanas.orden("/comida comprar " + p.id()) : null));
+			l.add(Ventanas.boton(icono, (puede ? "&f" : "&7") + carta(p).nombre + " ×" + p.muestra().getCount(), p.pega() != null ? "&c" + p.pega() : (puede ? "&e" : "&c") + "¤" + Texto.numero(p.precio()), 160, p.pega() == null ? Ventanas.orden("/comida comprar " + p.id()) : null));
 		}
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto((aviso == null ? "" : "&e" + aviso + " ") + "&fTienes &e" + Texto.numero(tengo) + " monedas&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
+		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto((aviso == null ? "" : "&e" + aviso + " ") + "&fTienes &e¤" + Texto.numero(tengo) + "&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
 	}
 
 	// --- El escaparate -----------------------------------------------------------------------------------------------
@@ -151,7 +151,7 @@ final class Comida {
 				return List.of(new Accion(p.pega(), Tono.GRIS, j -> this.contestar(p.pega())));
 			}
 			ItemStack i = p.muestra();
-			return List.of(new Accion("Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por " + Texto.numero(p.precio()) + " monedas", this.tengo() < p.precio() ? Tono.GRIS : Tono.ORO, j -> this.contestar(p.comprar().apply(p.precio()))));
+			return List.of(new Accion("Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por ¤" + Texto.numero(p.precio()), this.tengo() < p.precio() ? Tono.GRIS : Tono.ORO, j -> this.contestar(p.comprar().apply(p.precio()))));
 		}
 	}
 }
