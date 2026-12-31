@@ -309,20 +309,62 @@ def rotulo_maquina(apuesta, letra, filo):
 
 
 def tabla(tema, fondo, letra=(255, 218, 104)):
-    """Los premios de esa máquina, en monedas o en objetos."""
-    w, h, apuesta = 24 * 14, 8 * 14, APUESTAS[tema]
+    """Los premios de esa máquina, con su cantidad y su nombre. La última casilla parece un botón: al tocar la tabla se abren todos (Suerte.tocar)."""
+    w, h, apuesta = 24 * 28, 8 * 28, APUESTAS[tema]
     im = Image.new("RGB", (w * 2, h * 2), fondo)
     d = ImageDraw.Draw(im)
-    pieza = [dibujo(tema, i, 48) for i in range(6)]
+    lado = 72
+    pieza = [dibujo(tema, i, lado) for i in range(6)]
     objetos = OBJETOS.get(tema)
-    filas = [(i, 3, "BOTE" if TRES[i] == 0 else f"×{objetos[i]}" if objetos else str(TRES[i] * apuesta)) for i in range(6)] + [(0, 2, str(DOS[0] * apuesta))]
+    filas = [(i, 3, "BOTE" if TRES[i] == 0 else f"{objetos[i]} {CORTOS[tema][i]}" if objetos else f"{TRES[i] * apuesta} monedas") for i in range(6)] + [(0, 2, f"{DOS[0] * apuesta} monedas")]
     for k, (s, veces, premio) in enumerate(filas):
-        x, y = 12 + (k // 4) * w, 6 + (k % 4) * 54
+        x, y = 18 + (k // 4) * (w + 6), 14 + (k % 4) * 108
         for v in range(veces):
-            im.paste(pieza[s], (x + v * 50, y), pieza[s])
-        texto(d, (x + w - 28, y + 24), premio, 46, letra if premio != "BOTE" else (255, 132, 112), ancla="rm")
-    texto(d, (w * 2 - 16, 6 + 3 * 54 + 24), "2 iguales: premio menor" if objetos else f"Otros 2 iguales: {apuesta}", 32, (236, 240, 252), ancho=w - 24, grosor=600, ancla="rm")
+            im.paste(pieza[s], (x + v * (lado - 6), y + 9), pieza[s])
+        texto(d, (x + veces * (lado - 6) + 18, y + 47), premio, 74 if premio == "BOTE" else 62, letra if premio != "BOTE" else (255, 132, 112), ancho=w - 48 - veces * (lado - 6), ancla="lm")
+    x0, y0, x1, y1 = w + 24, 14 + 3 * 108 + 10, w * 2 - 22, h * 2 - 16
+    d.rounded_rectangle((x0, y0, x1, y1), 22, fill=letra)
+    texto(d, ((x0 + x1) / 2, (y0 + y1) / 2), "Ver los premios", 56, tono(fondo, (0, 0, 0), 0.3))
     return im.resize((w, h), Image.Resampling.LANCZOS)
+
+
+#: Cómo se llaman en la tabla, donde caben pocas letras.
+CORTOS = {"materiales": ("", "diamantes", "esmeraldas", "lingotes", "redstone", "carbones"), "objetos": ("", "élitros", "caparazones", "manzanas", "frascos", "perlas")}
+
+
+def moneda():
+    """La que entra y cae de las tragaperras (Lluvia.java): la misma de los menús, en puntos gordos y con muy pocas caras."""
+    filas = ("....RRRR....", "..RRRRRRRR..", ".RRiiiiiiRR.", ".RiiiicciiR.", "RRiciccicirR", "RRiccccccirR", "RRiccccccirR", "RRiiiiiiiirR", ".Riccccccir.", ".rRiiiiiirr.", "..rrrrrrrr..", "....rrrr....")
+    tonos = {"R": (250, 204, 62), "r": (232, 172, 44), "i": (214, 122, 26), "c": (255, 236, 150)}
+    im = Image.new("RGBA", (16, 16), (206, 134, 30, 255))
+    for y, f in enumerate(filas):
+        for x, c in enumerate(f):
+            if c != ".":
+                im.putpixel((x, y), (*tonos[c], 255))
+    im.paste((246, 190, 66, 255), (12, 0, 16, 8))
+    l = []
+    for y0, y1, x0, x1 in ((0, 1, 4, 8), (1, 2, 2, 10), (2, 4, 1, 11), (4, 8, 0, 12), (8, 10, 1, 11), (10, 11, 2, 10), (11, 12, 4, 8)):
+        claro, oscuro = {"uv": [13, 1, 15, 7], "texture": "#t"}, {"uv": [13, 9, 15, 15], "texture": "#t"}
+        caras = {"north": {"uv": [x1, y0, x0, y1], "texture": "#t"}, "south": {"uv": [x0, y0, x1, y1], "texture": "#t"}, "west": oscuro, "east": oscuro}
+        if y0 < 5:
+            caras["up"] = claro
+        if y1 > 7:
+            caras["down"] = oscuro
+        l.append({"from": [2 + x0, 14 - y1, 6.8], "to": [2 + x1, 14 - y0, 9.2], "faces": caras})
+    guardar("suerte/moneda", l, {"t": im})
+
+
+def iconos():
+    """Los símbolos y la moneda, para la ventana de los premios."""
+    carpeta = RES / "textures/gui/suerte"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    todos = {f"{t}_{i}": dibujo(t, i, 80) for t in APUESTAS for i in range(6)}
+    m = Image.open(RAIZ / "herramientas/iconos/moneda.png").convert("RGBA").resize((77, 80), Image.Resampling.LANCZOS)
+    todos["moneda"] = Image.new("RGBA", (80, 80))
+    todos["moneda"].alpha_composite(m, (1, 0))
+    for n, im in todos.items():
+        im.save(carpeta / f"{n}.png", optimize=True)
+        (carpeta / f"{n}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
 
 
 def tragaperras(tema, fotos=None):
@@ -539,3 +581,5 @@ if __name__ == "__main__":
         for q in [turno.submit(tragaperras, t, fotos) for t in APUESTAS] + [turno.submit(f, fotos) for f in (rueda, bote)]:
             q.result()
     cristal()
+    moneda()
+    iconos()

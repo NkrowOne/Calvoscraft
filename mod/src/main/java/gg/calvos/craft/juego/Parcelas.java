@@ -149,7 +149,6 @@ public final class Parcelas {
 		/** Tiradas gratis para las tragaperras, de la Calvomática. */
 		public int suerteTiradas;
 		public boolean suerteVista;
-		public boolean suerteRueda;
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
 		/** La última actualización de la que conoce las novedades (ver Novedades). */
