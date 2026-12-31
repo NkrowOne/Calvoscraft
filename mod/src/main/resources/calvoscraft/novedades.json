@@ -90,7 +90,8 @@
      "icono": "name_tag",
      "titulo": "Nombres de los jugadores",
      "cambios": [
-      "Para enviar monedas o paquetes a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java."
+      "Para enviar monedas a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java.",
+      "En &e/paquetes&f, escribe tres letras del nombre para encontrar al destinatario, aunque no esté en línea."
      ]
     },
     {

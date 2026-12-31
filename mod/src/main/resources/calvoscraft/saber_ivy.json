@@ -637,7 +637,7 @@
 
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
- "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, elige para quién es, introduce los objetos en la caja y pulsa «Enviar paquete». Puedes tener hasta 6 objetos en el buzón de cada jugador, y le llegan aunque no esté en línea."},
+ "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, busca al jugador con tres letras de su nombre, introduce los objetos en la caja y pulsa «Enviar paquete». Caben 6 por jugador, y le llegan aunque no esté en línea."},
 
 {"id": "paquetes_recoger", "tema": "recoger tus paquetes",
  "preguntas": ["cómo recojo un paquete", "recoger el paquete que me han enviado", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
