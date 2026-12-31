@@ -1,0 +1,74 @@
+/* La compra de cupones: tres tarjetas, una casilla y un botón */
+.cupones { --rosa: #de3058; width: min(100% - 2 * var(--margen), 68rem); margin-inline: auto; }
+main.cupones > section { padding-block: clamp(2.4rem, 4.4vw, 3.6rem) 0; }
+.cupones h2 { font-size: clamp(1.9rem, 3.2vw, 2.7rem); }
+.cupones header p { max-width: 40rem; margin-top: .8rem; color: var(--suave); }
+.cupones .quien { font-size: 1.2rem; }
+.quien b { color: #fff; }
+.quien span { margin-left: .9em; padding-left: 1em; border-left: 3px solid #4a3a75; }
+.prueba, .fallo { padding: .8rem 1.1rem; background: #0b0618; box-shadow: inset 0 0 0 3px var(--oro); }
+.prueba { margin-bottom: 1.8rem; }
+.prueba b { color: var(--oro); }
+.fallo { margin-bottom: 1.2rem; box-shadow: inset 0 0 0 3px #ff6b7f; font-weight: 650; }
+
+.tienda { margin-top: 1.8rem; }
+.tienda fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.7rem, 1.8vw, 1.4rem); min-width: 0; padding: 0; border: 0; }
+.tienda .marco { position: relative; display: block; padding: 1.2rem 1rem 1.4rem; text-align: center; cursor: pointer; }
+.marco > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.tienda .marco:hover { --cara: var(--panel-claro); }
+.tienda .marco:has(:checked) { --cara: #4a1636; --alta: #ff8c9c; --baja: #7a102e; }
+.tienda .marco:has(:focus-visible) { box-shadow: inset 0 0 0 5px var(--oro); }
+.marco > img { width: min(100%, 17rem); margin-inline: auto; }
+.marco > span { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .6em; margin-top: .5rem; font: 400 clamp(1.35rem, 2.5vw, 1.9rem)/1.15 var(--titulos); }
+.marco b { font-weight: 400; }
+.marco i { color: #ffd9d2; font-style: normal; white-space: nowrap; }
+.tienda small { font: 800 .86em/1 var(--texto); }
+.junto { white-space: nowrap; }
+.cobro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, auto); align-items: start; gap: 1.4rem clamp(1.4rem, 4vw, 3rem); margin-top: 1.6rem; }
+.acepto { display: grid; grid-template-columns: 1.9rem 1fr; gap: .9rem; cursor: pointer; }
+.acepto input { width: 1.9rem; height: 1.9rem; margin: .1rem 0 0; appearance: none; background: #0d071c; box-shadow: inset 0 0 0 3px #a99fbd; cursor: pointer; }
+.acepto input:checked { background: var(--rosa) url("/img/hecho.svg") 50% / 1.2rem no-repeat; box-shadow: inset 0 0 0 3px #ff8c9c; }
+.acepto + .menor { margin: .8rem 0 0 2.8rem; }
+.boton.cupon { --cara: var(--rosa); --alta: #ff8c9c; --baja: #7a102e; }
+.boton.cupon:hover { --cara: #ec4169; }
+.pagar { text-align: center; }
+.pagar .boton { gap: .3em; width: 100%; min-height: 4rem; font-size: 1.9rem; }
+.pagar .menor { max-width: 19rem; margin: .7rem auto 0; }
+.tienda .boton span { display: none; }
+.tienda:has([value="5"]:checked) .de-5, .tienda:has([value="10"]:checked) .de-10, .tienda:has([value="20"]:checked) .de-20 { display: inline; }
+
+.entrada { max-width: 44rem; margin-top: 1.6rem; }
+.entrada ol { display: grid; gap: .7rem; padding-left: 1.3em; list-style: decimal; }
+.entrada li::marker { color: var(--oro); font-weight: 750; }
+.codigo { display: grid; grid-template-columns: minmax(0, 14rem) auto; justify-content: start; gap: .5rem 1rem; margin-top: 1.6rem; }
+.codigo label { grid-column: 1 / -1; font: 400 1.4rem/1 var(--titulos); }
+.codigo input { width: 100%; height: 3.6rem; padding: 0 1rem .15rem; border: 0; border-radius: 0; background: #000; box-shadow: inset 0 0 0 3px #8d82a3; color: #fff; font: 700 1.45rem/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.codigo input::placeholder { color: #7d7196; opacity: 1; }
+.codigo input:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--oro); }
+
+.hecho { display: grid; justify-items: center; text-align: center; }
+.hecho img { width: min(70%, 20rem); height: auto; margin-bottom: 1rem; }
+
+.usos > div { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 2.4rem); margin-top: 1.4rem; padding: 1.4rem 1.6rem 1rem; background: #0b0618; box-shadow: inset 0 0 0 3px #3a2c60; }
+.usos figure { display: grid; align-items: center; }
+.usos ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem clamp(1.4rem, 3vw, 2.4rem); margin-top: 1.4rem; }
+.usos p, .dudas dd { margin-top: .35rem; color: var(--suave); }
+.historial ul { margin-top: 1rem; }
+.historial li { display: grid; grid-template-columns: 9rem 1fr auto; gap: .2rem 1rem; padding: .75rem 1rem .85rem; }
+.historial li:nth-child(odd) { background: #ffffff12; }
+.dudas dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(1.4rem, 4vw, 3rem); margin-top: 1.3rem; }
+.dudas dt { font-weight: 750; }
+
+@media (max-width: 760px) {
+  .tienda fieldset { grid-template-columns: 1fr; gap: .7rem; }
+  .tienda .marco { display: grid; grid-template-columns: 7.2rem 1fr; align-items: center; gap: 1rem; padding: .7rem 1.2rem .95rem .9rem; text-align: left; }
+  .marco > span { justify-content: space-between; margin: 0; font-size: 1.55rem; }
+  .cobro { grid-template-columns: 1fr; }
+  .pagar .menor { max-width: none; }
+  .usos > div, .usos ul, .dudas dl { grid-template-columns: 1fr; }
+  .usos > div { padding: 1.1rem .9rem .8rem; }
+  .quien span { display: block; margin: .2rem 0 0; padding: 0; border: 0; }
+  .codigo input { padding-inline: .7rem; font-size: 1.3rem; letter-spacing: .02em; }
+  .historial li { grid-template-columns: 1fr auto; }
+  .historial li span:nth-child(2) { grid-row: 2; color: var(--suave); }
+}

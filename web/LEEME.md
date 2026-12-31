@@ -27,6 +27,8 @@ La descarga en ZIP lleva el programa, el paquete y `leeme.txt` con los datos de 
 | `BEDROCK_DIRECCION` | vacía | Si se pone, aparece el bloque de móvil y tablet |
 | `BEDROCK_PUERTO` | `19132` | Puerto de Bedrock |
 
+Las de la venta de cupones están en su apartado.
+
 ## Descargas desde GitHub
 
 Los archivos se descargan de las versiones de `NkrowOne/CalvosCraft-Launcher`, con enlace directo.
@@ -52,6 +54,32 @@ Está en `publico/ayuda.html`, con `ayuda.css` y `ayuda.js`. Cada capítulo es u
 - **Fotos:** van en `publico/img/`, con el prefijo `ayuda-` y en formato webp. Las de los apartados miden 1120 × 630. La que abre el capítulo es de 16:9; en el ordenador se ve su franja central y el título ocupa la parte baja. Si lo importante está arriba, añade la clase `arriba`.
 
 Explica solo lo que ya está en el juego. Si cambian los precios, los comandos o las teclas, actualízala.
+
+## Cupones
+
+`/cupones` vende los cupones del juego con Stripe. Sin estas variables, la página no existe y el juego no enseña nada de cupones.
+
+| Variable | Dónde | Qué es |
+|---|---|---|
+| `STRIPE_CLAVE` | Web | Clave secreta de Stripe: `sk_test_…` para probar |
+| `STRIPE_AVISO` | Web | Secreto de los avisos (`whsec_…`), de la página de Stripe en la que se da de alta la dirección de abajo |
+| `CUPONES_SECRETO` | Web y juego, el mismo | Al menos 32 letras al azar, por ejemplo las de `openssl rand -hex 32` |
+| `CUPONES_REAL` | Web | Con `si` se admite una clave que cobra de verdad. Sin ella, la web la rechaza |
+| `STRIPE_GESTIONADO` | Web | Con `no`, el vendedor eres tú y no Stripe (Managed Payments): el IVA, las facturas y las reclamaciones pasan a ser cosa tuya |
+| `CUPONES_WEB` | Juego | La dirección de esta web, si no es `https://minecraft.calvos.gg` |
+
+En Stripe, los avisos van a `https://DIRECCIÓN/cupones/aviso`, con estos sucesos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created` y `charge.dispute.closed`.
+
+- **Quién compra:** el juego da un enlace firmado que dura media hora. En Bedrock, un código de ocho letras que se escribe en la página.
+- **Tarjeta:** se escribe en la página de Stripe. Por esta web no pasa.
+- **Entrega:** el juego pregunta en `/cupones/juego`, con su firma, y apunta cada compra una sola vez por su identificador. Cada diez minutos hace un repaso con los avisos que guarda Stripe, así que no se pierde nada aunque la web o el juego se reinicien.
+- **Devolución:** se hace en Stripe y el juego retira los cupones. Si ya se han gastado, el saldo queda por debajo de cero.
+- **Modo de prueba:** con una clave de prueba, solo los administradores del juego pueden abrir la compra.
+
+Los paquetes están en `PAQUETES`, en `cupones.js`, y en `publico/cupones.html`. Para probar la compra entera sin cuenta de Stripe:
+
+    node pruebas/stripe_falso.js 4242 http://127.0.0.1:8080/cupones/aviso whsec_x
+    STRIPE_CLAVE=sk_test_x STRIPE_AVISO=whsec_x CUPONES_SECRETO=… STRIPE_API=http://127.0.0.1:4242 STRIPE_PAGINA=http://127.0.0.1:4242 npm start
 
 ## Imágenes
 
@@ -82,6 +110,7 @@ Estas otras se dibujan sin abrir Minecraft. Si cambian la ciudad o los gorros, v
 - `portada/crear_portada.py`: el mapa de la ciudad (`plano`), la Calvomática, las parcelas, la puerta y el globo. La luz y la niebla se ajustan en `LUCES`, en `portada/cine.py`. Con `--prueba` salen pequeñas y en menos de un minuto.
 - `portada/dibujar_gorros.py`: los gorros, a partir de sus modelos. Sus nombres y frases están en `publico/web.js`.
 - `portada/dibujar_maniqui.py`: el maniquí que se los prueba.
+- `portada/dibujar_cupones.py`: los cupones y los aspectos de su página, a partir de `herramientas/generar_aspectos_cupones.py`.
 
 `nubimio.svg` y `calvos.webp` son los logos oficiales de Nubimio y de Calvos Inc.
 

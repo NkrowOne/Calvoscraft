@@ -1,0 +1,213 @@
+'use strict';
+// Compra de cupones. Los datos de la tarjeta van directamente a Stripe: aquí solo se crea la compra y se apunta lo que Stripe confirma.
+//
+// - El juego da un enlace firmado con el jugador (o un código corto, para quien no puede abrir enlaces) y pregunta aquí por las compras confirmadas.
+// - Esta web no guarda nada: si se reinicia, el juego pide el repaso completo y los avisos se vuelven a leer en Stripe.
+// - Cada aviso lleva el identificador de su compra, y el juego lo entrega una sola vez.
+const crypto = require('node:crypto');
+
+/** Un cupón, un euro: el precio se entiende sin hacer cuentas. */
+const PAQUETES = [5, 10, 20];
+const JUGADOR = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const SESION = /^cs_(?:test|live)_\w{4,200}$/;
+const TIPOS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed'];
+const VERSION = '2026-02-25.clover';
+/** Servicios prestados por vía electrónica. */
+const IMPUESTO = 'txcd_10000000';
+const MINUTO = 60_000, DIA = 86_400;
+
+const hmac = (clave, texto) => crypto.createHmac('sha256', clave).update(texto).digest();
+const igual = (a, b) => a.length === b.length && crypto.timingSafeEqual(a, b);
+
+/** Firmas con la forma de Stripe: «t=segundos,v1=huella». Pueden venir varias v1. @param antes para que una firma no valga en otro sitio */
+function firmaBuena(cabecera, cuerpo, clave, antes = '', ahora = Date.now()) {
+  const partes = String(cabecera || '').split(',').map((p) => p.trim().split('='));
+  const t = partes.find(([k]) => k === 't')?.[1];
+  if (!/^\d{1,12}$/.test(t || '') || Math.abs(ahora / 1000 - Number(t)) > 300) return false;
+  const buena = hmac(clave, Buffer.concat([Buffer.from(`${antes}${t}.`), cuerpo]));
+  return partes.some(([k, v]) => k === 'v1' && /^[0-9a-f]{64}$/.test(v || '') && igual(Buffer.from(v, 'hex'), buena));
+}
+
+/** Lo que va en el enlace: quién compra, cuántos cupones tiene y hasta cuándo vale. */
+function leerEnlace(enlace, secreto, ahora = Date.now()) {
+  const [datos, firma, sobra] = String(enlace || '').split('.');
+  if (!datos || !firma || sobra !== undefined || enlace.length > 600) return null;
+  if (!igual(Buffer.from(firma, 'base64url'), hmac(secreto, `enlace.${datos}`))) return null;
+  try {
+    const { id, n, c, v } = JSON.parse(Buffer.from(datos, 'base64url'));
+    return JUGADOR.test(id) && typeof n === 'string' && Number.isInteger(c) ? { id, nombre: n, tiene: c, caducado: !(v * 1000 > ahora) } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** De un aviso de Stripe a lo que necesita el juego, o null si no es cosa nuestra. */
+function traducir(evento) {
+  const o = evento?.data?.object;
+  if (!o) return null;
+  if (evento.type.startsWith('checkout.session.')) return compra(o, evento.created);
+  if (typeof o.payment_intent !== 'string') return null;
+  if (evento.type === 'charge.refunded') return { tipo: 'devolucion', pago: o.payment_intent, devuelto: o.amount_refunded, total: o.amount, cuando: evento.created };
+  // Una reclamación al banco retira el importe entero; si se gana, vuelve.
+  if (evento.type === 'charge.dispute.created') return { tipo: 'reclamacion', pago: o.payment_intent, devuelto: 1, total: 1, cuando: evento.created };
+  if (evento.type === 'charge.dispute.closed' && o.status === 'won') return { tipo: 'reclamacion', pago: o.payment_intent, devuelto: 0, total: 1, cuando: evento.created };
+  return null;
+}
+
+function compra(s, cuando) {
+  const m = s.metadata || {}, cupones = Number(m.cupones);
+  if (m.origen !== 'calvoscraft' || s.payment_status !== 'paid' || !JUGADOR.test(m.jugador || '') || !PAQUETES.includes(cupones) || !SESION.test(s.id)) return null;
+  return { tipo: 'compra', id: s.id, pago: String(s.payment_intent || ''), jugador: m.jugador, cupones, cuando, real: s.livemode === true };
+}
+
+/** @returns null si no está configurada: la web queda como si los cupones no existieran */
+function crearCupones(env, web, avisar = console.warn) {
+  const clave = (env.STRIPE_CLAVE || '').trim(), secreto = (env.CUPONES_SECRETO || '').trim(), deStripe = (env.STRIPE_AVISO || '').trim();
+  if (!clave && !secreto) return null;
+  if (!/^(?:sk|rk)_(?:test|live)_/.test(clave) || secreto.length < 32) {
+    avisar('Cupones: falta STRIPE_CLAVE o CUPONES_SECRETO (32 letras o más). La compra queda cerrada.');
+    return null;
+  }
+  const real = clave.slice(3).startsWith('live_');
+  if (real && env.CUPONES_REAL !== 'si') {
+    avisar('Cupones: la clave es de las que cobran de verdad. Para abrir la venta hace falta CUPONES_REAL=si.');
+    return null;
+  }
+  if (!deStripe) avisar('Cupones: falta STRIPE_AVISO. Las compras llegarán al juego en el repaso, con unos minutos de retraso.');
+  const api = (env.STRIPE_API || 'https://api.stripe.com').replace(/\/+$/, '');
+  const pagina = (env.STRIPE_PAGINA || 'https://checkout.stripe.com').replace(/\/+$/, '');
+  /** Stripe es quien vende: IVA, facturas y reclamaciones. Con «no», el vendedor es el dueño de la cuenta. */
+  const gestionado = env.STRIPE_GESTIONADO !== 'no';
+
+  const avisos = new Map(), codigos = new Map(), intentos = new Map();
+  const limpiar = () => {
+    const ahora = Date.now();
+    for (const [k, a] of avisos) if (a.recibido < ahora - 60 * MINUTO) avisos.delete(k);
+    for (const [k, c] of codigos) if (c.hasta < ahora) codigos.delete(k);
+    for (const [k, l] of intentos) if (l.at(-1) < ahora - 10 * MINUTO) intentos.delete(k);
+  };
+  setInterval(limpiar, MINUTO).unref();
+
+  async function stripe(ruta, campos) {
+    const r = await fetch(api + ruta, {
+      method: campos ? 'POST' : 'GET',
+      headers: { Authorization: `Bearer ${clave}`, 'Stripe-Version': VERSION, ...(campos && { 'Content-Type': 'application/x-www-form-urlencoded' }) },
+      body: campos && new URLSearchParams(campos),
+      signal: AbortSignal.timeout(12_000),
+    });
+    const cuerpo = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`Stripe ${r.status} ${cuerpo.error?.code || cuerpo.error?.type || ''} ${cuerpo.error?.message || ''}`.trim());
+    return cuerpo;
+  }
+
+  function apuntar(aviso) {
+    if (aviso) avisos.set(aviso.tipo === 'compra' ? aviso.id : `${aviso.tipo} ${aviso.pago} ${aviso.cuando} ${aviso.devuelto}`, { ...aviso, recibido: Date.now() });
+    return Boolean(aviso);
+  }
+
+  /** Todo lo confirmado desde ese momento. Stripe guarda los avisos treinta días. */
+  async function repasar(desde) {
+    const lista = [];
+    let tras = '';
+    for (let vuelta = 0; vuelta < 40; vuelta++) {
+      const p = new URLSearchParams([['limit', '100'], ['created[gte]', String(desde)], ...TIPOS.map((t) => ['types[]', t]), ...(tras ? [['starting_after', tras]] : [])]);
+      const { data, has_more: mas } = await stripe(`/v1/events?${p}`);
+      for (const e of data) {
+        const a = traducir(e);
+        if (a) lista.push(a);
+      }
+      if (!mas || !data.length) break;
+      tras = data.at(-1).id;
+    }
+    return lista;
+  }
+
+  return {
+    real,
+    pagina,
+    leerEnlace: (enlace) => leerEnlace(enlace, secreto),
+
+    /** @returns el enlace de ese código, o null. Son ocho letras que duran un cuarto de hora: no se aciertan probando. */
+    canjearCodigo(texto) {
+      const c = codigos.get(String(texto || '').toUpperCase().replace(/[^A-Z0-9]/g, ''));
+      return c && c.hasta > Date.now() ? c.enlace : null;
+    },
+
+    /** Crea la compra. @returns la dirección de la página de pago */
+    async pagar(jugador, enlace, cuantos) {
+      if (!PAQUETES.includes(cuantos)) return null;
+      const lista = (intentos.get(jugador.id) || []).filter((t) => t > Date.now() - 10 * MINUTO);
+      if (lista.length >= 12) return null;
+      intentos.set(jugador.id, [...lista, Date.now()]);
+      const datos = { origen: 'calvoscraft', jugador: jugador.id, nombre: jugador.nombre, cupones: String(cuantos), acepta: new Date().toISOString() };
+      const s = await stripe('/v1/checkout/sessions', {
+        mode: 'payment',
+        locale: 'es',
+        client_reference_id: jugador.id,
+        success_url: `${web}/cupones/gracias?j=${enlace}&s={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${web}/cupones?j=${enlace}`,
+        expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
+        'line_items[0][quantity]': '1',
+        'line_items[0][price_data][currency]': 'eur',
+        'line_items[0][price_data][unit_amount]': String(cuantos * 100),
+        'line_items[0][price_data][tax_behavior]': 'inclusive',
+        'line_items[0][price_data][product_data][name]': `${cuantos} cupones de CalvosCraft`,
+        'line_items[0][price_data][product_data][description]': `Para ${jugador.nombre}. Se usan en las tiendas del juego.`,
+        'line_items[0][price_data][product_data][tax_code]': IMPUESTO,
+        ...(gestionado && { 'managed_payments[enabled]': 'true' }),
+        ...Object.fromEntries(Object.entries(datos).flatMap(([k, v]) => [[`metadata[${k}]`, v], [`payment_intent_data[metadata][${k}]`, v]])),
+      });
+      if (!String(s.url).startsWith(pagina + '/')) throw new Error('Stripe ha dado una dirección de pago que no es la suya');
+      return s.url;
+    },
+
+    /** A la vuelta del pago. @returns los cupones de esa compra, o 0 si aún no está confirmada */
+    async confirmar(jugador, sesion) {
+      if (!SESION.test(sesion || '')) return 0;
+      const s = await stripe(`/v1/checkout/sessions/${sesion}`);
+      const c = compra(s, s.created);
+      if (c?.jugador !== jugador.id) return 0;
+      apuntar(c);
+      return c.cupones;
+    },
+
+    /** Lo que ha comprado, de lo más reciente a lo más antiguo. */
+    async historial(jugador) {
+      const p = new URLSearchParams([['query', `metadata['jugador']:'${jugador.id}' AND metadata['origen']:'calvoscraft' AND status:'succeeded'`], ['limit', '20'], ['expand[]', 'data.latest_charge']]);
+      const { data } = await stripe(`/v1/payment_intents/search?${p}`);
+      return data.map((i) => ({ cuando: i.created * 1000, cupones: Number(i.metadata.cupones), devuelto: (i.latest_charge?.amount_refunded || 0) / (i.latest_charge?.amount || 1) }));
+    },
+
+    /** Un aviso de Stripe, con el cuerpo tal como ha llegado. @returns el código de la respuesta */
+    recibir(cabecera, cuerpo) {
+      if (!deStripe || !firmaBuena(cabecera, cuerpo, deStripe)) return 400;
+      let evento;
+      try {
+        evento = JSON.parse(cuerpo);
+      } catch {
+        return 400;
+      }
+      if (TIPOS.includes(evento.type) && evento.livemode === real) apuntar(traducir(evento));
+      return 200;
+    },
+
+    /** El juego pregunta. @returns null si la firma no es suya */
+    async contestar(cabecera, cuerpo) {
+      if (!firmaBuena(cabecera, cuerpo, secreto, 'juego.')) return null;
+      const pide = JSON.parse(cuerpo);
+      for (const { codigo, enlace } of pide.codigos || []) {
+        if (/^[A-Z0-9]{8}$/.test(codigo) && leerEnlace(enlace, secreto)) codigos.set(codigo, { enlace, hasta: Date.now() + 15 * MINUTO });
+      }
+      if (pide.completo) {
+        try {
+          return { real, completo: true, avisos: await repasar(Math.max(Number(pide.desde) || 0, Math.floor(Date.now() / 1000) - 30 * DIA)) };
+        } catch (e) {
+          avisar('Cupones:', e.message);
+        }
+      }
+      return { real, completo: false, avisos: [...avisos.values()].map(({ recibido, ...a }) => a) };
+    },
+  };
+}
+
+module.exports = { PAQUETES, crearCupones, firmaBuena, leerEnlace, traducir };

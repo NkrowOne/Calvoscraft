@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const { candidatas, crearEstado } = require('./estado');
 const autores = require('./creditos');
 const { anunciar, crearGitHub } = require('./github');
+const { crearCupones } = require('./cupones');
 
 const PUBLICO = path.join(__dirname, 'publico');
 const FOTOS = path.join(PUBLICO, 'fotos');
@@ -19,6 +20,7 @@ const enlace = (d) => (/^https?:\/\//i.test(d) ? d : `https://${d}`).replace(/\/
 const WEB = enlace((process.env.WEB_URL || '').trim() || DIRECCION);
 const DISCORD = enlace((process.env.DISCORD_URL || '').trim() || 'discord.gg/Calvos');
 const estado = crearEstado(candidatas(DIRECCION, process.env.MC_DIRECCION));
+const cupones = crearCupones(process.env, WEB);
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -158,10 +160,13 @@ function componer(todas, base = plantilla) {
   };
   // Un nombre tan largo solo se parte por sus separaciones, nunca por mitad de una palabra
   valores.LAUNCHER_ARCHIVO_PARTIDO = valores.LAUNCHER_ARCHIVO.replace(/[_-]|\.(?=[A-Z])/g, '$&<wbr>');
+  return comprimir(TIPOS['.html'], rellenar(base, partes, valores));
+}
+
+/** Deja solo las partes que tocan y pone los valores, que ya vienen escapados. */
+function rellenar(base, partes, valores) {
   const elegir = (texto) => texto.replace(/<!--si:([\w-]+)-->([\s\S]*?)<!--fin:\1-->/g, (_, parte, dentro) => (partes[parte] ? elegir(dentro) : ''));
-  let html = elegir(base);
-  html = html.replace(/\{\{(\w+)\}\}/g, (_, clave) => valores[clave]);
-  return comprimir(TIPOS['.html'], conHuella(html));
+  return conHuella(elegir(base).replace(/\{\{(\w+)\}\}/g, (_, clave) => valores[clave]));
 }
 
 // Las fotos se vuelven a mirar como mucho una vez por minuto: se pueden añadir sin reiniciar.
@@ -229,7 +234,86 @@ function noEsta(req, res) {
   enviar(req, res, 404, { 'Content-Type': TIPOS['.html'] }, PERDIDO);
 }
 
+// --- Cupones -----------------------------------------------------------------------------------------------
+const plantillaCupones = fs.readFileSync(path.join(PUBLICO, 'cupones.html'), 'utf8');
+const PAGO = cupones && { 'Content-Security-Policy': SEGURIDAD['Content-Security-Policy'].replace("form-action 'none'", `form-action 'self' ${cupones.pagina}`), 'Cache-Control': 'no-store' };
+const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' });
+const cuantos = (n) => `${n} ${n === 1 ? 'cupón' : 'cupones'}`;
+
+/** @param que «compra», «entrada», «gracias» o «espera»; @param aviso lo que ha fallado, si ha fallado algo */
+function paginaCupones(req, res, que, { jugador, enlace = '', historial = [], llegan = 0, aviso = '', codigo = 200 } = {}) {
+  const partes = { [que]: true, vuelta: que === 'gracias' || que === 'espera', aviso: Boolean(aviso), prueba: !cupones.real, saldo: jugador?.tiene > 0, debe: jugador?.tiene < 0, historial: historial.length > 0 };
+  const compras = historial.map((c) => `<li><b>${cuantos(c.cupones)}</b><span>${FECHA.format(c.cuando)}</span><span>${c.devuelto >= 1 ? 'Devuelta' : c.devuelto > 0 ? 'Devuelta en parte' : `${c.cupones} €`}</span></li>`);
+  const html = rellenar(plantillaCupones, partes, {
+    DISCORD: escapar(DISCORD), JUGADOR: escapar(jugador?.nombre || ''), TIENE: cuantos(Math.abs(jugador?.tiene || 0)), ENLACE: escapar(enlace), AVISO: escapar(aviso), LLEGAN: cuantos(llegan), HISTORIAL: compras.join('\n'),
+  });
+  enviar(req, res, codigo, { 'Content-Type': TIPOS['.html'], ...PAGO }, html);
+}
+
+/** El cuerpo de la petición, o null si pesa demasiado. */
+async function leer(req, tope) {
+  const trozos = [];
+  let peso = 0;
+  for await (const t of req) {
+    peso += t.length;
+    if (peso > tope) return null;
+    trozos.push(t);
+  }
+  return Buffer.concat(trozos);
+}
+
+async function atenderCupones(req, res, url) {
+  const ver = req.method === 'GET' || req.method === 'HEAD';
+  const pide = new URL(req.url, 'http://web').searchParams;
+  const CADUCADO = 'Este enlace ha caducado. Abre otra vez la compra desde el juego.';
+  if (ver && (url === '/cupones' || url === '/cupones/gracias')) {
+    const enlace = pide.get('j') || '';
+    const jugador = enlace && cupones.leerEnlace(enlace);
+    if (url === '/cupones/gracias' && jugador) {
+      const llegan = await cupones.confirmar(jugador, pide.get('s')).catch((e) => (console.warn('Cupones:', e.message), 0));
+      return paginaCupones(req, res, llegan ? 'gracias' : 'espera', { jugador, llegan });
+    }
+    if (!jugador || jugador.caducado) return paginaCupones(req, res, 'entrada', { aviso: enlace ? CADUCADO : '' });
+    const historial = await cupones.historial(jugador).catch((e) => (console.warn('Cupones:', e.message), []));
+    return paginaCupones(req, res, 'compra', { jugador, enlace, historial });
+  }
+  if (req.method !== 'POST') return ver ? noEsta(req, res) : enviar(req, res, 405, { Allow: 'GET, HEAD, POST' }, '');
+  const cuerpo = await leer(req, url === '/cupones/aviso' ? 1 << 20 : 1 << 17);
+  if (!cuerpo) return enviar(req, res, 413, { Connection: 'close' }, '');
+  if (url === '/cupones/aviso') return enviar(req, res, cupones.recibir(req.headers['stripe-signature'], cuerpo), {}, '');
+  if (url === '/cupones/juego') {
+    const respuesta = await cupones.contestar(req.headers['x-calvos-firma'], cuerpo).catch(() => null);
+    return respuesta ? enviar(req, res, 200, { 'Content-Type': TIPOS['.json'], 'Cache-Control': 'no-store' }, JSON.stringify(respuesta)) : enviar(req, res, 403, {}, '');
+  }
+  const datos = new URLSearchParams(cuerpo.toString());
+  if (url === '/cupones/codigo') {
+    const enlace = cupones.canjearCodigo(datos.get('codigo'));
+    return enlace ? enviar(req, res, 303, { Location: `/cupones?j=${enlace}`, ...PAGO }, '') : paginaCupones(req, res, 'entrada', { aviso: 'Ese código no vale o ha caducado. Pide otro en el juego.', codigo: 400 });
+  }
+  if (url === '/cupones/pagar') {
+    const enlace = datos.get('j') || '', jugador = cupones.leerEnlace(enlace);
+    if (!jugador || jugador.caducado) return paginaCupones(req, res, 'entrada', { aviso: CADUCADO, codigo: 400 });
+    if (datos.get('acepto') !== 'si') return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Marca la casilla para poder continuar.', codigo: 400 });
+    try {
+      const destino = await cupones.pagar(jugador, enlace, Number(datos.get('cupones')));
+      if (destino) return enviar(req, res, 303, { Location: destino, ...PAGO }, '');
+      return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Has abierto muchas compras seguidas. Espera diez minutos y vuelve a intentarlo.', codigo: 429 });
+    } catch (e) {
+      console.warn('Cupones:', e.message);
+      return paginaCupones(req, res, 'compra', { jugador, enlace, aviso: 'Ahora mismo no se puede pagar. No se te ha cobrado nada: inténtalo dentro de unos minutos.', codigo: 502 });
+    }
+  }
+  noEsta(req, res);
+}
+
 const servidor = http.createServer(async (req, res) => {
+  const deCupones = cupones && /^\/cupones(?:\/(?:gracias|aviso|juego|codigo|pagar))?(?:\?|$)/.test(req.url);
+  if (deCupones) {
+    return atenderCupones(req, res, req.url.split('?')[0]).catch((e) => {
+      console.warn('Cupones:', e.message);
+      if (!res.headersSent) enviar(req, res, 500, {}, '');
+    });
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') return enviar(req, res, 405, { Allow: 'GET, HEAD' }, '');
   let url;
   try {

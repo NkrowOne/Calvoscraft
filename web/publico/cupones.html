@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cupones de CalvosCraft</title>
+<meta name="description" content="Compra cupones para los aspectos, los instrumentos y los juguetes de CalvosCraft.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#120a24">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icono.png">
+<link rel="apple-touch-icon" href="/img/icono-ios.png">
+<link rel="preload" href="/letras/jaro.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/letras/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/ayuda.css">
+<link rel="stylesheet" href="/cupones.css">
+</head>
+<body class="guia">
+<a class="saltar" href="#cupones">Ir a los cupones</a>
+
+<nav class="menu" aria-label="Secciones">
+  <a class="casa" href="/"><img src="/img/logo.webp" alt="CalvosCraft, página principal" width="960" height="209"></a>
+  <a class="en-ancho" href="/#entrar">Cómo entrar</a>
+  <a href="/ayuda">Guía</a>
+  <a href="{{DISCORD}}">Discord</a>
+</nav>
+
+<main id="cupones" class="cupones">
+<!--si:prueba--><p class="prueba"><b>Modo de prueba.</b> No se cobra nada. Paga con la tarjeta <span class="junto">4242 4242 4242 4242</span>, una fecha futura y tres cifras cualesquiera.</p><!--fin:prueba-->
+
+<!--si:compra-->
+<header>
+  <h1>Consigue cupones</h1>
+  <p class="quien">Para <b>{{JUGADOR}}</b><!--si:saldo--> <span>Tienes <b>{{TIENE}}</b></span><!--fin:saldo--><!--si:debe--> <span>Debes <b>{{TIENE}}</b> de una compra devuelta</span><!--fin:debe--></p>
+</header>
+<form method="post" action="/cupones/pagar" class="tienda">
+  <input type="hidden" name="j" value="{{ENLACE}}">
+  <fieldset>
+    <legend class="oculto">Cuántos cupones</legend>
+    <label class="marco"><input type="radio" name="cupones" value="5"><img src="/img/cupones-5.webp" alt="" width="608" height="400"><span><b>5 cupones</b> <i>5 <small>€</small></i></span></label>
+    <label class="marco"><input type="radio" name="cupones" value="10" checked><img src="/img/cupones-10.webp" alt="" width="608" height="400"><span><b>10 cupones</b> <i>10 <small>€</small></i></span></label>
+    <label class="marco"><input type="radio" name="cupones" value="20"><img src="/img/cupones-20.webp" alt="" width="608" height="400"><span><b>20 cupones</b> <i>20 <small>€</small></i></span></label>
+  </fieldset>
+  <div class="cobro">
+    <div>
+      <!--si:aviso--><p class="fallo" role="alert">{{AVISO}}</p><!--fin:aviso-->
+      <label class="acepto"><input type="checkbox" name="acepto" value="si" required><span>Quiero recibir los cupones ahora mismo. Sé que, en cuanto lleguen al juego, ya no podré pedir la devolución por cambiar de opinión.</span></label>
+      <p class="menor">Si eres menor de edad, pide permiso a tu madre, tu padre o tu tutor antes de pagar.</p>
+    </div>
+    <div class="pagar">
+      <button class="boton cupon">Pagar <span class="de-5">5 <small>€</small></span><span class="de-10">10 <small>€</small></span><span class="de-20">20 <small>€</small></span></button>
+      <p class="menor">IVA incluido. Un solo pago, en la página segura de Stripe.</p>
+    </div>
+  </div>
+</form>
+<!--fin:compra-->
+
+<!--si:entrada-->
+<header>
+  <h1>Los cupones se compran desde el juego</h1>
+  <p>Así sabemos a qué jugador entregárselos. Cada cupón cuesta 1 €.</p>
+</header>
+<div class="entrada">
+  <!--si:aviso--><p class="fallo" role="alert">{{AVISO}}</p><!--fin:aviso-->
+  <ol>
+    <li>Entra en CalvosCraft y escribe <code>/cupones</code>, o pulsa «Conseguir cupones» en una tienda.</li>
+    <li>En Java, pulsa «Abrir la web» y elige cuántos quieres.</li>
+    <li>En móvil o consola, el juego te da un código. Escríbelo aquí.</li>
+  </ol>
+  <form method="post" action="/cupones/codigo" class="codigo">
+    <label for="codigo">Código del juego</label>
+    <input id="codigo" name="codigo" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234">
+    <button class="boton cupon">Continuar</button>
+  </form>
+</div>
+<!--fin:entrada-->
+
+<!--si:gracias-->
+<header class="hecho">
+  <img src="/img/cupones-20.webp" alt="" width="608" height="400">
+  <h1>{{LLEGAN}} para {{JUGADOR}}</h1>
+  <p>Pago recibido. Vuelve al juego: llegan en unos segundos. Si has salido, te esperan para la próxima vez que entres.</p>
+</header>
+<!--fin:gracias-->
+
+<!--si:espera-->
+<header class="hecho">
+  <img src="/img/cupon.webp" alt="" width="288" height="256">
+  <h1>Falta la confirmación del pago</h1>
+  <p>Algunos bancos tardan unos minutos. Si el pago sale bien, los cupones llegan solos al juego: no hace falta que pagues otra vez.</p>
+</header>
+<!--fin:espera-->
+
+<section class="usos">
+  <h2>En qué puedes usarlos</h2>
+  <div>
+    <figure><img src="/img/cupones-espadas.webp" alt="Siete espadas: del bosque, de las runas, del relojero, del cuervo, del faraón, del dragón y del segador" width="1617" height="454" loading="lazy"></figure>
+    <figure><img src="/img/cupones-picos.webp" alt="Los siete picos a juego" width="1706" height="424" loading="lazy"></figure>
+  </div>
+  <ul>
+    <li><h3>Aspectos</h3><p>Cambian cómo se ven tu espada, tu pico, tu escudo y otras herramientas. El daño, la velocidad y el desgaste no cambian.</p></li>
+    <li><h3>Instrumentos</h3><p>En Musicalvos, para tocar tú o con más gente.</p></li>
+    <li><h3>Juguetes</h3><p>En el Bazar de Gus, para la plaza y tu parcela.</p></li>
+  </ul>
+</section>
+
+<!--si:historial-->
+<section class="historial">
+  <h2>Tus compras</h2>
+  <ul>
+{{HISTORIAL}}
+  </ul>
+</section>
+<!--fin:historial-->
+
+<section class="dudas">
+  <h2>Antes de comprar</h2>
+  <dl>
+    <div><dt>¿Caducan?</dt><dd>No. Los cupones y lo que compres con ellos son tuyos.</dd></div>
+    <div><dt>¿Se pueden regalar o cambiar por monedas?</dt><dd>No. Son solo para tu jugador y solo sirven en las tiendas.</dd></div>
+    <div><dt>¿Y si algo sale mal?</dt><dd>Escríbenos en <a href="{{DISCORD}}">Discord</a>. Si no llegan los cupones o el pago es un error, te devolvemos el dinero.</dd></div>
+    <div><dt>¿Guardáis mi tarjeta?</dt><dd>No la vemos. La escribes en la página de Stripe, que envía el recibo a tu correo.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer class="breve">
+  <div class="ancho firma">
+    <a class="calvos" href="https://calvos.gg"><img src="/img/calvos.webp" alt="" width="256" height="256" loading="lazy"><span>Calvos Inc.</span></a>
+    <p class="legal">CalvosCraft no es un producto oficial de Minecraft ni está aprobado por Mojang o Microsoft, ni asociado con ellos. <a href="/creditos">Mods y autores</a></p>
+    <a class="nubimio" href="https://nubimio.com">Alojado por <img src="/img/nubimio.svg" alt="Nubimio" width="4137" height="874" loading="lazy"></a>
+  </div>
+</footer>
+</body>
+</html>
