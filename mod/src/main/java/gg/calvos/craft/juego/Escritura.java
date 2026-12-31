@@ -77,6 +77,7 @@ public final class Escritura {
 		parte("juegos", "participar", "jugar", "entrar", "unirse", "apuntarse", "join");
 		parte("juegos", "salir", "dejar", "abandonar", "quitar", "leave");
 		parte("juegos", "votar", "voto", "elegir", "vota");
+		parte("juegos", "/juegos reglas guardia", "guardias", "fortaleza", "oleadas");
 		parte("noria", "subir", "montar", "entrar");
 		parte("noria", "bajar", "salir");
 		parte("calvomatica", "tirar", "jugar", "girar");

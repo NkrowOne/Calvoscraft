@@ -1065,6 +1065,30 @@ def juego_esbirros():
 
 
 @icono
+def juego_guardia():
+    """Una torre de la fortaleza, con su bandera y el rastrillo echado; delante, el escudo de quien hace la guardia."""
+    m = Mini(25, 28, 16)
+    LETRA.update({"5": (150, 158, 172), "6": (126, 134, 150), "7": (88, 96, 112)})
+    muro = ["55565555556555", "56555565555565", "555n5555655n55", "555n5555555n65", "655n5655555n55", "555n5555565n55", "55555777755555", "55567nnnn75555", "5557nhnnhn7565", "5657nhnnhn7555", "5557hhhhhh7555", "5557nhnnhn7655", "5557nhnnhn7555", "6557hhhhhh7555"]
+    lado = ["55565555555655", "56555556555555", "555555n5555565", "555555n5555555", "655555n5556555", "555555n5555555", "55565555555565", "55555555655555", "56555555555555", "55555655555655", "55555555555555", "56555555655555", "55555565555555", "55655555555565"]
+    m.caja(-7, 0, -6, 7, 14, 8, PIEDRA2, muro, lado)
+    m.caja(-8.4, 14, -7.4, 8.4, 16.4, 9.4, (138, 146, 162))
+    for x in (-8.4, -1.7, 5):
+        for z in (-7.4, -0.7, 6):
+            if (x, z) != (-1.7, -0.7):
+                m.caja(x, 16.4, z, x + 3.4, 19.4, z + 3.4, (150, 158, 172))
+    m.caja(-0.7, 16.4, 0.4, 0.7, 27.4, 1.8, MADERA)
+    m.caja(0.7, 20.4, 0.7, 10.4, 26.8, 1.5, ROJO, ["rrrrrrrrrr", "rrrryyrrrr", "rrryooyrrr", "rrryooyrrr", "rrrryyrrrr", "rrrrrrrrrr"])
+    g = dict(gira=(0, 0, -8), centro=(6, 4, -9))
+    for borde, z, color in ((0, -8.4, HIERRO), (1.3, -10, AZUL)):
+        for w, y0, y1 in ((6, 4.4, 12), (5, 2.2, 4.4), (3.5, 0.2, 2.2), (1.8, -1.4, 0.2)):
+            m.caja(6 - w + borde, y0 + borde * 0.7, z - 1.6 + borde / 2, 6 + w - borde, y1 - (borde if y1 == 12 else -borde * 0.7), z, color, liso=borde > 0, **g)
+    m.caja(5, 1.6, -11.4, 7, 10, -10.8, ORO, liso=True, **g)
+    m.caja(2.8, 5.4, -11.4, 9.2, 7.4, -10.8, ORO, liso=True, **g)
+    return m
+
+
+@icono
 def juego_dice():
     """El micrófono del presentador, sobre los cuatro colores del plató."""
     m = Mini(23, 30, 24)

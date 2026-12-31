@@ -90,7 +90,11 @@ final class Torneo {
 
 	/** Está en marcha o falta tan poco que otra partida lo retrasaría. */
 	static boolean cerca() {
-		return enMarcha() || !ahora().plusMinutes(AVISO).isBefore(toca());
+		return cerca(AVISO);
+	}
+
+	static boolean cerca(int minutos) {
+		return enMarcha() || !ahora().plusMinutes(minutos).isBefore(toca());
 	}
 
 	/** Una vez por segundo. @return el juego que hay que convocar ya, o null */

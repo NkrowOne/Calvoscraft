@@ -61,7 +61,12 @@ final class Asalto {
 
 	/** Falta tan poco que otra partida lo retrasaría. */
 	static boolean cerca() {
-		return !ahora().plusMinutes(AVISO).isBefore(toca());
+		return cerca(AVISO);
+	}
+
+	/** Si empieza antes de esos minutos. */
+	static boolean cerca(int minutos) {
+		return !ahora().plusMinutes(minutos).isBefore(toca());
 	}
 
 	/** Una vez por segundo. @return si hay que convocarlo ya */

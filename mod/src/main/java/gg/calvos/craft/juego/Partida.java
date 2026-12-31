@@ -62,7 +62,8 @@ abstract class Partida {
 		CREEPER("fortaleza", "El Rey Creeper", "Resistid cinco oleadas de criaturas y derrotad al rey entre todos.", "Resistid las oleadas", BossEvent.BossBarColor.GREEN, Fortaleza::new),
 		DICE("plato", "Simón dice", "Obedece solo si lo dice Simón. Si lo dice otro, ni caso.", "Solo si lo dice Simón", BossEvent.BossBarColor.PURPLE, Dice::new),
 		BROCHA("lienzo", "Brocha gorda", "Dos equipos. Gana el que más lienzo pinte.", "Pinta más que el otro equipo", BossEvent.BossBarColor.WHITE, Brocha::new),
-		ESBIRROS("fortaleza", "Los esbirros", "Derrotad a los tres jefes de la guardia del Rey Creeper. Hacen falta tres jugadores.", "Derrotad a los tres jefes", BossEvent.BossBarColor.RED, Esbirros::new);
+		ESBIRROS("fortaleza", "Los esbirros", "Derrotad a los tres jefes de la guardia del Rey Creeper. Hacen falta tres jugadores.", "Derrotad a los tres jefes", BossEvent.BossBarColor.RED, Esbirros::new),
+		GUARDIA("fortaleza", "La guardia de la fortaleza", "Defiende la fortaleza durante cinco oleadas. Si las superas, siguen llegando, cada vez más fuertes, hasta que caigas.", "Defiende la fortaleza", BossEvent.BossBarColor.RED, Guardia::new);
 
 		final String escenario;
 		final String nombre;
@@ -83,7 +84,7 @@ abstract class Partida {
 
 		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 6 ya no se usan, y el 8 tampoco. */
 		int sitio() {
-			return this == CREEPER || this == ESBIRROS ? 7 : 9 + this.ordinal();
+			return this == CREEPER || this == ESBIRROS || this == GUARDIA ? 7 : 9 + this.ordinal();
 		}
 
 		/** Como se escribe en la orden. */
@@ -93,12 +94,17 @@ abstract class Partida {
 
 		/** Cuántos tienen que apuntarse. */
 		int minimo() {
-			return this == ESBIRROS ? 3 : this == MENU || this == CREEPER || this == DICE ? 1 : 2;
+			return this == ESBIRROS ? 3 : this == MENU || this == CREEPER || this == DICE || this == GUARDIA ? 1 : 2;
 		}
 
 		/** Si lo puede convocar un jugador. El Rey Creeper solo sale en el {@link Asalto}. */
 		boolean convocable() {
 			return this != CREEPER;
+		}
+
+		/** Si sale en las votaciones. La guardia no: se empieza desde /juegos cuando se quiera. */
+		boolean seVota() {
+			return this.convocable() && this != GUARDIA;
 		}
 
 		/** Si guarda la mejor marca de quien juega sin compañía. */
@@ -113,7 +119,7 @@ abstract class Partida {
 
 		/** Lo que mide esa marca. */
 		String medida(int n) {
-			return this == DICE ? n + (n == 1 ? " orden" : " órdenes") : n + " segundos";
+			return this == DICE ? n + (n == 1 ? " orden" : " órdenes") : this == GUARDIA ? n + (n == 1 ? " oleada" : " oleadas") : n + " segundos";
 		}
 
 		Partida nueva(ServerLevel nivel) {

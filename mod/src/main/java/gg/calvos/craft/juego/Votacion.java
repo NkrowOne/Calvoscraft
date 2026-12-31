@@ -68,7 +68,7 @@ final class Votacion {
 	private static List<Tipo> proponer(int hay) {
 		List<Tipo> l = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
-			if (k.convocable() && desde(k) <= Math.max(MINIMO, hay) && (k != Tipo.ESBIRROS || Juegos.ahora() >= esbirros)) {
+			if (k.seVota() && desde(k) <= Math.max(MINIMO, hay) && (k != Tipo.ESBIRROS || Juegos.ahora() >= esbirros)) {
 				l.add(k);
 			}
 		}
