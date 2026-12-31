@@ -213,6 +213,8 @@
 	"antorcha": "antorch*, farol, faroles, farolillo*, linterna*, luz dinamica, luces dinamicas, dynamic light*, luz en la mano",
 	"salir": "salir, salgo, desconect*",
 	"calvo": "por que tienes pelo, calv*, pelo*, melena, peina*, champu, peluquer*, alopeci*, injerto*, turquia",
+	"baile_maquina": "maquina de baile, maquinas de baile, maquina de bailar, maquinas de bailar, maquina del baile, juego de las flechas, dance dance*",
+	"fotomaton": "fotomaton*, foto maton, cabina de fotos, maquina de fotos",
 	"gracias": "gracias, grasias, thx, ty, crack, genia, eres una maquina, eres la maquina, que maquina eres, guapa, grande ivy, eres la mejor, te quiero",
 	"adios": "adios, chao, chau, hasta luego, hasta manana, me voy, nos vemos, a dormir ya, buenas noches",
 	"hola": "hola ivy, que tal, como estas, saludos, wenas, holi, holaa, holaaa, buenos dias, buenas tardes"
@@ -300,6 +302,11 @@
  "preguntas": ["cómo configuro el minimapa", "muevo el minimapa a otro lado", "poner el minimapa a la izquierda", "cambiar el tamaño del minimapa", "mover el minimapa", "cambiar el minimapa de sitio", "ajustes del mapa", "opciones de xaero", "minimapa más grande", "el minimapa es muy pequeño", "configurar el mapa"],
  "respuesta": "Pulsa Esc, haz clic en el botón de Mods y abre los ajustes de Xaero's Minimap. Con «Cambiar la posición» lo mueves y con «Tamaño» lo haces más grande. La tecla Z lo amplía un momento.",
  "bedrock": "En Bedrock el mapa pequeño de la ciudad tiene un tamaño y un sitio fijos: no se puede cambiar."},
+
+{"id": "flecha_guia", "tema": "seguir la flecha hasta un lugar",
+ "preguntas": ["cómo sigo la flecha", "dónde está la flecha que me guía", "no veo la flecha para llegar", "qué flecha tengo que seguir", "hacia dónde me lleva la flecha", "qué es el icono que sale en el minimapa", "qué significa el dibujo del borde del minimapa", "qué son los iconos del minimapa"],
+ "respuesta": "La flecha aparece en la parte superior de la pantalla, con los metros que faltan. Con CalvosCraft Launcher, el minimapa señala además el lugar con su icono: si está lejos, lo verás en el borde.",
+ "bedrock": "La flecha aparece en la parte superior de la pantalla, con los metros que faltan. Gira hasta que apunte hacia arriba y camina en esa dirección."},
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
  "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa", "ocultarme de un solo amigo en el mapa"],
@@ -598,7 +605,7 @@
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "pierdo el arma especial si muero", "se pierden las armas especiales al morir", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
- "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: Roque las deja como nuevas en \"/taller\"."},
+ "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: acude al taller con \"/taller\"."},
 
 {"id": "aspectos", "tema": "los aspectos para escudos y armas",
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
@@ -618,19 +625,19 @@
 
 {"id": "mantenimiento", "tema": "el mantenimiento de las armas especiales",
  "preguntas": ["mi arma especial está inutilizada", "mi arma especial ya no hace daño", "cómo hago el mantenimiento de un arma", "mantenimiento de las armas", "se ha gastado mi arma especial", "cuánto cuesta el mantenimiento"],
- "respuesta": "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, escribe \"/taller\" y sigue la flecha: Roque la deja como nueva. El yunque y Reparación no sirven con ellas."},
+ "respuesta": "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, acude al taller: escribe \"/taller\" y sigue la flecha. El yunque y Reparación no sirven con ellas."},
 
 {"id": "taller_mejorar", "tema": "mejorar los encantamientos",
  "preguntas": ["subir el nivel de un encantamiento", "mejorar mi espada con monedas", "mejorar un encantamiento", "pagar por un encantamiento", "poner filo a mi espada", "encantar con monedas"],
- "respuesta": "Roque, el herrero, sube nivel a nivel los encantamientos de tu equipo o añade otros por monedas. Escribe \"/taller\", sigue la flecha y elige «Mejorar»."},
+ "respuesta": "Acude al taller para subir nivel a nivel los encantamientos de tu equipo o añadir otros por monedas. Escribe \"/taller\", sigue la flecha y elige «Mejorar»."},
 
 {"id": "taller_grabar", "tema": "poner nombre a un objeto",
  "preguntas": ["cómo pongo nombre a mi espada", "cambiar el nombre de un objeto", "grabar un nombre", "poner un nombre de color", "renombrar mi pico", "quitar el nombre de mi espada"],
- "respuesta": "Escribe \"/taller\", sigue la flecha hasta Roque y elige «Grabar nombre». Cuesta 100 monedas y hay seis colores. Borrarlo es gratis."},
+ "respuesta": "Escribe \"/taller\", sigue la flecha y elige «Grabar nombre». Cuesta 100 monedas y hay seis colores. Borrarlo es gratis."},
 
 {"id": "taller_desguazar", "tema": "desguazar equipo viejo",
  "preguntas": ["qué hago con las armaduras viejas", "recuperar el hierro de una armadura", "desguazar una espada", "romper una armadura para recuperar diamantes", "reciclar herramientas"],
- "respuesta": "Roque desguaza en su taller el equipo de cuero, cobre, hierro, oro y diamante y te devuelve parte del material: cuanto menos gastado, más recibes. Escribe \"/taller\" y sigue la flecha."},
+ "respuesta": "Acude al taller con equipo de cuero, cobre, hierro, oro o diamante y recupera parte del material: cuanto menos gastado, más recibes. Escribe \"/taller\" y sigue la flecha."},
 
 {"id": "ambiente", "tema": "el ambiente de tu parcela",
  "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
@@ -967,13 +974,36 @@
  "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Nadie convoca las partidas: se votan. Escribe \"/juegos\" para votar o ver cuánto falta. Con más jugadores conectados, hay partidas más a menudo."]},
 
 {"id": "comercios", "tema": "los comercios de la ciudad",
- "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios", "dónde está la sala de fiestas", "dónde se baila"],
- "respuesta": "En el centro hay pizzería, sastrería, cine, sala de fiestas y muchos más, y puedes entrar en ellos. Para comprar, escribe \"/comida\", \"/bazar\", \"/armeria\", \"/instrumentos\" o \"/sastreria\" y sigue la flecha."},
+ "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios"],
+ "respuesta": "En el centro hay pizzería, sastrería, cine, Sala de Fiestas y muchos más, y puedes entrar en ellos. Para comprar, escribe \"/comida\", \"/bazar\", \"/armeria\", \"/instrumentos\" o \"/sastreria\" y sigue la flecha."},
 
-{"id": "sala_fiestas", "tema": "la música de la sala de fiestas",
- "preguntas": ["qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas"],
- "respuesta": "En la sala de fiestas suena música electrónica mientras estás dentro. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
- "bedrock": "En la sala de fiestas suena música electrónica mientras estás dentro. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
+{"id": "fiesta", "tema": "la Sala de Fiestas",
+ "preguntas": ["dónde está la sala de fiestas", "qué hay en la sala de fiestas", "dónde se baila", "cómo llego a la discoteca", "qué se puede hacer en la sala de fiestas", "dónde está la pista de baile"],
+ "respuesta": "Escribe \"/fiesta\" y sigue la flecha. En el sótano está La Pista, y arriba hay coctelería, máquinas de baile, fotomatón, una sala tranquila y la sala VIP."},
+
+{"id": "pase_vip", "tema": "el pase VIP de la Sala de Fiestas",
+ "preguntas": ["cómo entro en la sala vip", "cuánto cuesta el pase vip", "qué hay en la sala vip", "dónde compro el pase vip", "para qué sirve el pase vip", "el portero no me deja pasar"],
+ "respuesta": "El pase VIP cuesta 2500 monedas, se compra una vez y vale para siempre. Pídelo en la taquilla de la Sala de Fiestas o al portero de la tercera planta. Tendrás una sala con música propia, jardín, terraza y bebidas gratis."},
+
+{"id": "cocteleria", "tema": "las bebidas de la Sala de Fiestas",
+ "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
+ "respuesta": "Haz clic en una barra de la Sala de Fiestas y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
+ "bedrock": "Toca una barra de la Sala de Fiestas y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
+
+{"id": "maquina_baile", "tema": "las máquinas de baile",
+ "preguntas": ["cómo se juega a la máquina de baile", "dónde están las máquinas de baile", "cómo juego al juego de las flechas", "se puede bailar contra otro en la máquina de baile", "mejores marcas de la máquina de baile"],
+ "respuesta": "Están en la segunda planta de la Sala de Fiestas. Haz clic en una y elige el nivel. Pulsa W, A, S o D cuando la flecha llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez.",
+ "bedrock": "Están en la segunda planta de la Sala de Fiestas. Toca una y elige el nivel. Muévete en la dirección de cada flecha cuando llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez."},
+
+{"id": "fotomaton", "tema": "el fotomatón",
+ "preguntas": ["cómo me hago una foto en el fotomatón", "dónde está el fotomatón", "cómo funciona el fotomatón", "cuántas fotos puedo hacerme"],
+ "respuesta": "Está en la segunda planta de la Sala de Fiestas. Haz clic en él y quédate delante hasta que termine la cuenta atrás. Caben cuatro personas y la foto es un mapa que puedes colgar en un marco. Tienes tres al día.",
+ "bedrock": "Está en la segunda planta de la Sala de Fiestas. Tócalo y quédate delante hasta que termine la cuenta atrás. Caben cuatro personas y la foto es un mapa que puedes colgar en un marco. Tienes tres al día."},
+
+{"id": "sala_fiestas", "tema": "la música de la Sala de Fiestas",
+ "preguntas": ["qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas", "cómo voto la música de la sala de fiestas"],
+ "respuesta": "En la Sala de Fiestas cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
+ "bedrock": "En la Sala de Fiestas cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
@@ -1070,7 +1100,7 @@
 
 {"id": "encantar", "tema": "encantar y reparar tu equipo",
  "preguntas": ["cómo encanto una espada", "cómo encanto", "mesa de encantamientos", "conseguir mejores encantamientos", "cómo reparo mi pico", "reparar una armadura", "arreglar mi espada"],
- "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, usa un yunque o paga a Roque en su taller: \"/taller\"."},
+ "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, usa un yunque o acude al taller: \"/taller\"."},
 
 {"id": "dormir", "tema": "dormir y pasar la noche",
  "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir", "cuántos tienen que dormir para que sea de día", "hace falta que duerman todos"],

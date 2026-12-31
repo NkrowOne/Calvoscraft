@@ -3,6 +3,7 @@ package gg.calvos.craft.ciudad;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
@@ -94,6 +95,11 @@ public final class FigurasBedrock {
 	/** @param modelo el de Java: entrada/arco, monumento/calva5… */
 	public static int obra(String modelo) {
 		return puesto("obras", modelo);
+	}
+
+	/** El mismo dibujo en otro fotograma de su animación, o el de siempre si no está animado. */
+	static int obra(String modelo, int fotograma) {
+		return fotograma > 0 && DATOS.getAsJsonArray("obras").contains(new JsonPrimitive(modelo + "@" + fotograma)) ? obra(modelo + "@" + fotograma) : obra(modelo);
 	}
 
 	/** @param barrio el del poste para ir de un barrio a otro */
@@ -232,11 +238,18 @@ public final class FigurasBedrock {
 		private double aX;
 		private double aZ;
 		private int faltan;
+		private Predicate<ServerPlayer> ve = j -> true;
 
 		Persona(ServerLevel nivel, String quien, String etiqueta) {
 			this(nivel, "persona");
 			this.addTag(etiqueta);
 			this.con("cual", persona(quien));
+		}
+
+		/** @param ve qué jugadores de Bedrock */
+		Persona(ServerLevel nivel, String quien, String etiqueta, Predicate<ServerPlayer> ve) {
+			this(nivel, quien, etiqueta);
+			this.ve = ve;
 		}
 
 		/** Otra figura del paquete a la que se puede tocar. */
@@ -308,7 +321,7 @@ public final class FigurasBedrock {
 
 		@Override
 		public boolean broadcastToPlayer(ServerPlayer j) {
-			return Adorno.esBedrock(j) && super.broadcastToPlayer(j);
+			return Adorno.esBedrock(j) && this.ve.test(j) && super.broadcastToPlayer(j);
 		}
 
 		@Override

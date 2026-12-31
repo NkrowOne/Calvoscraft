@@ -196,6 +196,8 @@ ACORDADO = [
     ("ventas a Candela, al día", "Mercado.java", "TOPE", [1000]),
     ("casino, pérdida máxima al día", "Suerte.java", "TOPE", [1000]),
     ("bote inicial", "Suerte.java", "BOTE", [2500]),
+    ("pase VIP de la Sala de Fiestas", "Fiesta.java", "PASE", [2500]),
+    ("bebida de la Sala de Fiestas", "Fiesta.java", "BEBIDA", [10]),
     ("tirada de la rueda", "Suerte.java", "PRECIO_RUEDA", [50]),
     ("juegos, al día", "Marcador.java", "TOPE", [300]),
     ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [300]),
@@ -262,6 +264,8 @@ def contadas():
         ("viaje a la tumba", valor("ViajeTumba.java", "PRECIO"), "tumba", "tumba"),
         ("rueda", valor("Suerte.java", "PRECIO_RUEDA"), "rueda", "suerte"),
         ("bote", valor("Suerte.java", "BOTE"), "tragaperras", None),
+        ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
+        ("bebida de la Sala de Fiestas", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
         ("recado", valor("Recados.java", "PAGA"), None, "recados"),
         ("lugar descubierto", valor("Descubre.java", "PAGA"), "descubrir", "descubrir"),
         ("encargo del día", valor("Encargos.java", "PAGA"), "monedas", None),
@@ -507,6 +511,37 @@ def identificadores():
         fallo("Identificadores", f"dos mensajes de red usan el canal {c}.")
 
 
+def dibujo():
+    """Que la ciudad del juego se haya generado con lo que hay en herramientas/ciudad."""
+    ciudad = datos("ciudad")
+    if (RAIZ / "herramientas/ciudad/fiesta.py").exists() and "fiesta" not in ciudad:
+        aviso("Archivos", "ciudad.json no lleva la Sala de Fiestas nueva: ejecuta herramientas/ciudad/ciudad.py y después herramientas/generar_bedrock.py.")
+    en_bedrock = datos("bedrock")["obras"]
+    faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
+    if faltan:
+        fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
+
+
+def indicaciones():
+    """Que cada lugar, tienda, vecino y sitio de misión que señala una flecha tenga su icono en el minimapa (juego/Indicacion.java)."""
+    hay = {p.stem for p in (NUESTROS / "textures/gui/guia").glob("*.png")}
+    otros = dict(re.findall(r'Map\.entry\("([^"]+)", "([^"]+)"\)', lee(JUEGO / "Indicacion.java")))
+    pide = {}
+    for clave, constante in re.findall(r'^\t\tnew Lugar\((?:"(\w+)"|(\w+)\.CLAVE),', lee(JUEGO / "Descubre.java"), re.M):
+        clave = clave or re.search(r'CLAVE = "(\w+)"', lee(JUEGO / f"{constante}.java"))[1]
+        pide[otros.get(clave, clave)] = f"el lugar «{clave}»"
+    for v in datos("vecinos")["vecinos"]:
+        pide[f"vecino_{v['id']}"] = v["nombre"]
+        p = v.get("puesto", "_")
+        if "_" not in p:
+            pide[otros.get(p, p)] = f"el puesto «{p}»"
+    for sitio in set(re.findall(r'"sitio": "([^"]+)"', lee(DATOS / "misiones.json"))):
+        pide[otros.get(sitio, sitio)] = f"el sitio de misión «{sitio}»"
+    for icono, que in pide.items():
+        if icono not in hay:
+            aviso("Indicaciones del minimapa", f"Falta el icono para {que}: añádelo a herramientas/generar_iconos_guia.py y, si se llama de otra forma, a juego/Indicacion.java.")
+
+
 def restos():
     """Marcas de una unión a medias y archivos JSON que no se pueden leer."""
     for r in subprocess.run(["git", "-C", str(RAIZ), "grep", "-lE", "^(<<<<<<<|>>>>>>>) "], capture_output=True, text=True).stdout.split():
@@ -610,7 +645,7 @@ def main():
     if "--ramas" in sys.argv:
         choques(sys.argv[sys.argv.index("--ramas") + 1:])
         return
-    for prueba in (textos, cifras, cuentas, comandos, menus, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
+    for prueba in (textos, cifras, cuentas, comandos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
         prueba()
     if "--todo" in sys.argv:
         demas()

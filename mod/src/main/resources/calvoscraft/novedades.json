@@ -2,7 +2,7 @@
  "actualizaciones": [
   {
    "id": "aspectos-armas",
-   "resumen": "nuevo casino, aspectos para tus armas, juguetes y un pueblo blanco",
+   "resumen": "nuevo casino, Sala de Fiestas renovada, juguetes y armas especiales",
    "apartados": [
     {
      "icono": "calvoscraft:premio_tragaperras",
@@ -22,6 +22,17 @@
      ]
     },
     {
+     "icono": "calvoscraft:fiesta/bola",
+     "titulo": "Sala de Fiestas",
+     "cambios": [
+      "La Sala de Fiestas está renovada por dentro, con música distinta en cada planta. Escribe &e/fiesta&f y sigue la flecha.",
+      "En el sótano está La Pista, con escenario, luces y barra. Haz clic en la cabina para votar el siguiente tema.",
+      "Arriba hay coctelería, dos máquinas de baile, un fotomatón y una sala tranquila con acuario.",
+      "Con el pase VIP entras para siempre en la sala VIP, con jardín y terraza. Cuesta &e¤2500&f y se compra en la taquilla.",
+      {"texto": "Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».", "solo": "java"}
+     ]
+    },
+    {
      "icono": "calvoscraft:arma/medianoche",
      "titulo": "Armas especiales",
      "cambios": [
@@ -29,7 +40,7 @@
       "Hay seis nuevas: Escarcha, Calambre, La Escandalosa, Costillar, Ancla del Naufragio y Llave del Quince.",
       "Las dieciocho armas especiales se entregan listas para usar. Si habías conseguido alguna, la recibirás completa al entrar.",
       "Tus armas especiales, tus instrumentos y tus objetos del Bazar ya no se pierden al morir ni puede quitártelos nadie.",
-      "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, llévala al taller y Roque le hará el mantenimiento."
+      "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, acude al taller para su mantenimiento."
      ]
     },
     {
@@ -49,7 +60,7 @@
       "El antiguo mercado del centro es ahora un taller con forja, atendido por Roque Yunque. Escribe &e/taller&f y sigue la flecha.",
       "Repara un objeto o tu equipo completo de una vez.",
       "Sube los encantamientos nivel a nivel, graba un nombre en color o desguaza lo viejo para recuperar materiales.",
-      "La vitrina con tres piezas encantadas cada día también está allí. Las armas y las herramientas que compres en ella no se rompen: si se quedan inutilizadas, Roque las repara."
+      "La vitrina con tres piezas encantadas cada día también está allí. Las armas y las herramientas que compres en ella no se rompen: si se quedan inutilizadas, acude al taller."
      ]
     },
     {
@@ -65,11 +76,11 @@
      "icono": "calvoscraft:arma/lampara",
      "titulo": "Bazar",
      "cambios": [
-      "Gus tiene ocho objetos nuevos: pollo de goma, dado, bengala, traca, bola de cristal, bola de nieve, paraguas y lámpara maravillosa.",
-      "También vende doce juguetes que salen a la calle. Los más baratos son el avión de papel, a &e¤100&f; el cojín pedorro, a &e¤200&f, y el balón de playa, a &e¤300&f.",
+      "Gus vende doce juguetes nuevos que salen a la calle. Los más baratos son el avión de papel, a &e¤100&f; el cojín pedorro, a &e¤200&f, y el balón de playa, a &e¤300&f.",
       "La caja sorpresa cuesta &e¤1000&f. La tarta de nata y la cometa tiburón, &e¤2500&f cada una.",
       "Y seis para presumir: el platillo volante, la bola de discoteca y el dragón de papel, a &e¤8000&f; el disfraz de dinosaurio y el tiovivo de cuatro plazas, a &e¤12 000&f, y el detonador, que escribe tu nombre en el cielo, a &e¤20 000&f.",
-      "Usa un juguete para sacarlo y vuelve a usarlo para recogerlo. Si te alejas más de 32 bloques, vuelve solo a tu inventario."
+      "Usa un juguete para sacarlo y vuelve a usarlo para recogerlo. Si te alejas más de 32 bloques, vuelve solo a tu inventario.",
+      "También tiene ocho objetos nuevos: pollo de goma, dado, bengala, traca, bola de cristal, bola de nieve, paraguas y lámpara maravillosa."
      ]
     },
     {
@@ -93,14 +104,6 @@
      ]
     },
     {
-     "icono": "jukebox",
-     "titulo": "Sala de fiestas",
-     "cambios": [
-      "La sala de fiestas estrena música electrónica. Entra y únete a los que bailan.",
-      {"texto": "Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».", "solo": "java"}
-     ]
-    },
-    {
      "icono": "bell",
      "titulo": "La ciudad crece",
      "cambios": [
@@ -116,6 +119,7 @@
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
       "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
+      {"texto": "Cuando sigas una flecha, el minimapa señalará el lugar con su propio icono. Si está lejos, lo verás en el borde.", "solo": "java"},
       "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto.",
       "Los premios que no caben en tu inventario se guardan en tu baúl, y el chat te avisa. Ábrelo con &e/baul&f.",
       {"texto": "Al entrar, un tablón junto al minimapa te recuerda tus asuntos pendientes. Pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f.", "solo": "java"},
@@ -215,6 +219,7 @@
       "Los menús tienen ahora las mismas medidas, con la lista arriba, los detalles de lo que eliges debajo y los botones siempre en el mismo sitio.",
       "La Calvomática es más grande y enseña los premios de cada cápsula.",
       "En la Armería ves cada artículo antes de comprarlo, y la defensa de tu base tiene un estante propio.",
+      {"texto": "En la Sastrería, con el modpack, te ves con tu skin y con la mochila o el complemento que elijas. Escribe &e/sastreria&f.", "solo": "java"},
       {"texto": "En varias tiendas ves el precio debajo de cada objeto, sin tener que elegirlo.", "solo": "java"}
      ]
     }
