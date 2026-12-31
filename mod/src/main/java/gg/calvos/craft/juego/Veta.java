@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import static gg.calvos.craft.juego.Ventanas.texto;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.MaquinaVeta;
 import gg.calvos.craft.ciudad.SonidoSuerte;
@@ -287,10 +288,13 @@ public final class Veta {
 			}
 			filas.add(fila);
 		}
-		List<DialogBody> cuerpo = List.of(
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(
 			texto("&fSe rompen los grupos de &e" + DESDE[0] + " &fo más bloques iguales que se tocan por un lado. Los de encima caen y, si forman otro grupo, su premio vale el doble; el tercero, el triple, y a partir del cuarto, cinco veces más."),
 			Ventanas.tabla("Mineral:210,5 o 6 bloques:160,7 u 8 bloques:160,9 o más", filas)
-		);
+		));
+		if (Bedrock.es(j)) { // Allí las tablas no llevan los nombres de las columnas
+			cuerpo.add(1, texto("&fPremios con 5 o 6 bloques, con 7 u 8 y con 9 o más:"));
+		}
 		Maquinas.ventana(j, "La Veta", "veta", cuerpo, PRECIO, "/casino veta");
 	}
 }
