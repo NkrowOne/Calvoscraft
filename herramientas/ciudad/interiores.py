@@ -145,8 +145,8 @@ class Local:
                 if self.M.ver(x, self.y + 5, z) in ("spruce_planks", "smooth_quartz", "smooth_stone"):
                     self.M.pon(x, self.y + 5, z, techo)
 
-    def cartel(self, ala, v, n=None):
-        """Uno de los dos carteles del comercio (oficios.py), en la fachada lateral, a la altura de los ojos y mirando al pasillo."""
+    def cartel(self, ala, v, n=None, sube=0.0):
+        """Uno de los dos carteles del comercio (oficios.py), en la fachada lateral, a la altura de los ojos y mirando al pasillo. `sube`: cuánto más arriba, si lo tapa quien atiende."""
         n = "id".index(ala) if n is None else n
         c = self.oficio["carteles"][n]
         x = self.pared if ala == "i" else self.ancho - 1 - self.pared
@@ -158,7 +158,7 @@ class Local:
         texto = oficios.texto(c) or "12 x 12 = 144"
         lineas = texto.split("\n")
         e = round(min(1.5, 2.75 / (0.165 * max(map(len, lineas))), 0.9 / (0.25 * len(lineas))), 2)
-        q = self.punto(ala, v + (largo - 1) / 2, 3.5) if largo % 2 else self.punto2(ala, v + largo // 2, 3.0)
+        q = self.punto(ala, v + (largo - 1) / 2, 3.5 + sube) if largo % 2 else self.punto2(ala, v + largo // 2, 3.0)
         self.neones.append({"t": texto, "e": e, **q, "y": round(q["y"] - 0.125 * e * len(lineas), 2), "m": {"n": f"rotulo/{self.oficio['id']}_{'id'[n]}", "y": q["y"], "ancho": largo if largo == 3 else 6, "dentro": True}})
 
     def punto2(self, ala, v, h):
@@ -320,10 +320,10 @@ def bazar(s):
     s.pon("d", 0, 9, 2, "lantern[hanging=false]")
     s.pon("d", 0, 10, 1, "polydecorations:basket[facing=$d]")
     s.vitrina("dark_oak", {
-        ("i", 1): (["firework_rocket@arma/traca", "snowball@arma/bola_nieve", "bone_block@arma/dado"], "arma/bola_nieve", 0.75), ("i", 0): (["blaze_rod@arma/bengala", "crossbow@arma/pistola", "feather@arma/pollo"], "arma/traca", 0.75),
-        ("d", 1): (["ender_eye@arma/bola_cristal", "blaze_rod@arma/bengala", "bone_block@arma/dado"], "arma/lampara", 0.75), ("d", 0): (["feather@arma/paraguas", "lantern@arma/farol", "ender_eye@arma/bola_cristal"], "arma/pollo", 0.75)})
+        ("i", 1): (["firework_rocket@arma/traca", "snowball@arma/bola_nieve", "bone_block@arma/dado"], "arma/bola_nieve", 0.75), ("i", 0): (["blaze_rod@arma/bengala", "crossbow@arma/pistola", "feather@arma/pollo_goma"], "arma/traca", 0.75),
+        ("d", 1): (["ender_eye@arma/bola_cristal", "blaze_rod@arma/bengala", "bone_block@arma/dado"], "arma/lampara", 0.75), ("d", 0): (["feather@arma/paraguas", "lantern@arma/farol", "ender_eye@arma/bola_cristal"], "arma/pollo_goma", 0.75)})
     # La pared de las rarezas, para curiosear.
-    for v, cosas in ((3, ["crossbow@arma/confeti", "feather@arma/pollo", "snowball@arma/bola_nieve"]), (5, ["trident", "totem_of_undying", "nautilus_shell"]), (7, ["recovery_compass", "brush", "echo_shard"])):
+    for v, cosas in ((3, ["crossbow@arma/confeti", "feather@arma/pollo_goma", "snowball@arma/bola_nieve"]), (5, ["trident", "totem_of_undying", "nautilus_shell"]), (7, ["recovery_compass", "brush", "echo_shard"])):
         s.pon("i", 0, v, 1, "stripped_dark_oak_wood[axis=y]")
         s.balda("i", 0, v, 2, cosas, madera="dark_oak")
     for v, b in ((2, "decorated_pot[cracked=false,facing=$d,waterlogged=false]"), (4, "brewing_stand[has_bottle_0=true,has_bottle_1=false,has_bottle_2=true]"), (6, "bell[attachment=floor,facing=$d,powered=false]"), (8, "enchanting_table")):
@@ -497,8 +497,8 @@ def armeria(s):
     s.pon("i", 0, 8, 2, "target[power=0]")
     s.atiende("arsenal", "i", 4)
     s.atiende("armeria", "d", 4)
-    s.cartel("i", 3)
-    s.cartel("d", 4)
+    s.cartel("i", 3, sube=0.25)
+    s.cartel("d", 4, sube=0.25)
     s.figura("rotulo/panoplia", "i", 0, 4, 4.5, 5 / 3, fuera=-0.42)
     s.figura("rotulo/panoplia_clasica", "d", 0, 4, 4.5, 5 / 3, fuera=-0.42)
     for ala, v in (("i", 2), ("i", 7), ("d", 1), ("d", 7)):

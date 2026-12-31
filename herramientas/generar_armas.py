@@ -740,8 +740,8 @@ MODELOS = {
     "saxofon": (saxofon, suelto(0.5, alto=36, corre=(1, 1, 0))), "violin": (violin, suelto(0.5, alto=38, corre=(0, 0, 0))), "acordeon": (acordeon, suelto(0.5, alto=30, corre=(-1, -1, 0))),
     "confeti": (confeti, suelto(0.5, alto=33, corre=(1, 1, 0))), "pompero": (pompero, suelto(0.5, alto=33, corre=(1, 1, 0))),
     "pistola": (pistola, suelto(0.42, alto=31, corre=(1, 1, 0))), "matasuegras": (matasuegras, suelto(0.36, alto=21, corre=(-2, -2, 0))), "matasuegras_1": (lambda: matasuegras(True), "matasuegras"),
-    "pollo": (pollo, suelto(0.42, alto=34)), "dado": (dado, suelto(0.42, alto=20)), "bengala": (bengala, suelto(0.5, alto=36, corre=(1, 1, 0))), "traca": (traca, suelto(0.42, alto=38)),
-    "bola_cristal": (bola_cristal, suelto(0.4, alto=26)), "bola_nieve": (bola_nieve, suelto(0.4, alto=26)), "paraguas": (paraguas, suelto(0.7, alto=40, corre=(2, 2, 0))), "lampara": (lampara, suelto(0.42, alto=28)),
+    "pollo_goma": (pollo, suelto(0.42, alto=34)), "dado": (dado, suelto(0.42, alto=20, primera={"escala": 0.8})), "bengala": (bengala, suelto(0.5, alto=36, corre=(1, 1, 0))), "traca": (traca, suelto(0.42, alto=38, primera={"escala": 0.7})),
+    "bola_cristal": (bola_cristal, suelto(0.4, alto=26, primera={"escala": 0.75})), "bola_nieve": (bola_nieve, suelto(0.4, alto=26, primera={"escala": 0.75})), "paraguas": (paraguas, suelto(0.7, alto=40, corre=(2, 2, 0), primera={"escala": 0.6})), "lampara": (lampara, suelto(0.42, alto=28)),
     "pizza": (pizza, dict(suelto(0.34, alto=22), gira=Z(-45) @ VUELTA, inclina=(14, 162, 0))), "pizza_picante": (lambda: pizza(True), dict(suelto(0.34, alto=22), gira=Z(-45) @ VUELTA, inclina=(14, 162, 0))),
     "buho": (buho, suelto(0.4, alto=27)), "alas": (alas, suelto(0.4, alto=42)), "farol": (farol, suelto(0.4, alto=28)),
 }

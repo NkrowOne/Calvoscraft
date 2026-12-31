@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** El mostrador de Fausto, en la Armería: las armas especiales y los aspectos. A quien llega con un arma en la mano le enseña directamente lo que puede hacer con ella. */
 final class Arsenal {
-	static final String CLAVE = "arsenal", QUIEN = "fausto", TITULO = "Armas especiales";
+	static final String CLAVE = "arsenal", QUIEN = "fausto", TITULO = "Arsenal";
 	private static final int ESPECIALES = 0, ESCUDOS = 1, OTRAS = 2;
 
 	private Arsenal() {

@@ -258,6 +258,7 @@ def main():
                 vista(q.stem, [(f"arma/{q.stem}", quieto, False)], 180, vaiven=48 if q.stem.startswith("pizza") else None)  # Las pizzas no enseñan la base.
     vista("guitarra_puesta", [("escaparate/maniqui", quieto, False), ("arma/guitarra", en_la_espalda(*COLGADOS["guitarra"]), False)], 0)
     for q, dibujo in PLATOS.items():
+        assert not (RES / "items/escaparate" / f"{q}.json").exists(), f"«{q}» ya es un arma o un juguete: cambia una de las dos claves"
         plato(q, "minecraft:item/generated", dibujo, grosor=2.0, vaiven=34)
     plato("tarta", "minecraft:block/cake", caja=((1, 0, 1), (15, 8, 15)), cabeceo=24, cabe=72)
     from generar_mochilas import ALTOS, ESTILOS

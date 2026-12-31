@@ -109,10 +109,12 @@ public final class Propio {
 			}
 			if (Obra.activa(ahora) || Juegos.juega(ahora)) {
 				Baul.recibir(ahora, List.of(i.copy()));
-			} else if (a.getItem(n).isEmpty()) {
-				a.setItem(n, i.copy());
 			} else {
-				Baul.entregar(ahora, i.copy());
+				ItemStack otro = a.getItem(n); // La brújula de la tumba, que ya se le ha dado.
+				a.setItem(n, i.copy());
+				if (!otro.isEmpty()) {
+					Baul.entregar(ahora, otro);
+				}
 			}
 		}
 	}
