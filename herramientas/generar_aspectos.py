@@ -250,9 +250,13 @@ HIERRO = M((74, 78, 88), .45, metal=.55, dibujo=usado(), patina=(58, 40, 30)); H
 NEGRO = M((14, 13, 17), .05); HUESO = M((206, 194, 164), .15, dibujo=usado(.9), patina=(84, 62, 42))
 
 def cabeza_menor(e, k=.87, y0=0.0):
-    """Lo que se talle desde aquí sale a esa escala, hasta e.p = e.entero."""
-    e.entero = e.p; e.p = ((e.p - np.array((0, y0, 0))) / k + np.array((0, y0, 0))).astype(np.float32)
+    """Lo que se talle desde aquí sale a esa escala, hasta termina()."""
+    e.entero, e.fondo = e.p, (e.d.copy(), e.m.copy()); e.p = ((e.p - np.array((0, y0, 0))) / k + np.array((0, y0, 0))).astype(np.float32)
     return xyz(e)
+def termina(e):
+    """Vuelve a la escala normal y deja la parte de atrás del escudo como estaba, sin que asome la cabeza."""
+    e.p = e.entero; detras = e.p[..., 2] > .4
+    e.d[detras], e.m[detras] = e.fondo[0][detras], e.fondo[1][detras]
 def anillo(e, d, z0, m, ancho=.35):
     """Un filete en relieve que sigue la línea d = 0 del fondo."""
     e.pon(np.maximum(np.abs(d) - ancho, np.abs(e.p[..., 2] - z0) - .5), m)
@@ -297,7 +301,7 @@ def dragon():
         e.pon(e.hueso((q * 5.6, .2, -6.6), (q * 3.4, -3, -10.6), .8, .6), "piel2")
         for a, b, h in ((2.5, -11.6, 3.2), (3.4, -9.4, 1.9), (3.8, -7.2, 1.7)): e.pon(e.hueso((q * a, -3.6, b), (q * a * .95, -3.6 - h, b - .2), .72, .12), "hueso")
         for a, b, h in ((1.7, -8.8, 2.4), (2.7, -6.8, 1.5)): e.pon(e.hueso((q * a, -7.6, b), (q * a * 1.05, -7.6 + h, b - .3), .6, .12), "hueso")
-    e.p = e.entero
+    termina(e)
     asa(e)
     esc = lambda x, y, z, g: np.where(np.hypot((x + 1.1 * (np.floor(y / 1.5) % 2)) % 2.2 - 1.1, y % 1.5 - 1.3) > 1.15, .62, 1.12)
     return e, dict(escama=M((58, 20, 34), .4, metal=.3, dibujo=esc), hierro=ORO, rubi=M((255, 60, 70), .7), piel=M((196, 34, 38), .5, fino=14, dibujo=esc), mirada=M((180, 255, 90), 0, luz=True), piel2=M((112, 16, 34), .5, fino=14), cuerno=M((226, 178, 92), .4, dibujo=lambda x, y, z, g: np.where((y * 1.1 + np.abs(x) * .6) % 1.6 < .4, .66, 1.)), brasa=M((255, 150, 30), 0, luz=True, dibujo=lambda x, y, z, g: .8 + .28 * np.sin(x * 1.3 + 2 * np.sin(y * .9))), hueso=HUESO, negro=NEGRO, cuero=CUERO)
@@ -339,7 +343,7 @@ def lobo():
         e.quita(e.bola((q * 2.9, 2.3, -9.4), (1.6, .75, 1.5), giro(z=q * 26))); e.pon(e.bola((q * 2.9, 2.3, -8.4), (1.45, .6, .9), giro(z=q * 26)), "rayo")
         for a, b, h in ((1.3, -12.1, 2.6), (2.1, -9.6, 1.5)): e.pon(e.hueso((q * a, -2.7, b), (q * a, -2.7 - h, b), .62, .1), "hueso")
         e.pon(e.hueso((q * .75, -5.6, -10.8), (q * .8, -4.2, -11), .42, .1), "hueso")
-    e.p = e.entero
+    termina(e)
     asa(e)
     pelo = lambda x, y, z, g: np.where((np.arctan2(y - 1, x) * 9 + .5 * np.sin(z * 2)) % 1 < .3, .7, 1.05) * usado(.6)(x, y, z, g)
     return e, dict(hierro=M((62, 74, 104), .45, metal=.4, dibujo=usado()), hierro2=M((30, 38, 66), .35, metal=.4), filo=FILO, pelo=M((88, 116, 168), .4, metal=.2, dibujo=pelo), lengua=M((168, 40, 60), .2), rayo=M((96, 224, 255), 0, luz=True), hueso=HUESO, negro=NEGRO, cuero=CUERO)
@@ -393,7 +397,7 @@ def tiburon():
         e.quita(e.bola((q * 1.3, 4.0, -13.8), (.45, .35, .9)))
         for k in range(3): e.tinta(np.maximum(e.hueso((q * 8, 2.4 - k * .3, -4.8 + 1.4 * k), (q * 7.4, -3, -4.8 + 1.4 * k), .28), e.d - .2), "negro")
     e.pon(e.tubo([(-3, 8.2, -6.6), (-4.6, 5.6, -8), (-5.4, 2.8, -8)], [.2, .32, .2]), "panza")
-    e.p = e.entero
+    termina(e)
     asa(e)
     agua = lambda x, y, z, g: np.where((y + .8 * np.sin(x * 1.1)) % 3 < .6, 1.5, 1.)
     return e, dict(mar=M((18, 78, 142), .3, dibujo=agua), madera=MAD, cuerda=M((214, 184, 126), .1), oro=ORO, espuma=M((226, 244, 250), .1), lomo=M((52, 122, 172), .35, dibujo=usado(.5)), panza=M((226, 234, 236), .2), boca=M((206, 58, 76), .3), garganta=M((74, 12, 34), .1), diente=M((255, 252, 240), .3), negro=NEGRO, cuero=CUERO)
@@ -441,7 +445,7 @@ def pirata():
         u = np.array((bx - ax, bz - az)); L = np.hypot(*u); a = ((x - ax) * u[0] + (z - az) * u[1]) / L; h = 5.4 + 4.6 * np.sin(np.pi * np.clip(a / L, 0, 1)) ** .7
         e.tinta(np.maximum(np.maximum(ala, np.maximum(h - 1.1 - y, np.maximum(-a, a - L))), e.d), "oro")
     e.pon(np.maximum(np.maximum(np.maximum(np.abs(x) - 11.4, np.abs(y - 4.6) - .5), z), -(z + 12.6 - .95 * np.abs(x))), "sombrero")
-    e.p = e.entero
+    termina(e)
     asa(e)
     return e, dict(tabla=M((150, 26, 40), .15, dibujo=TABLAS(3.1)), filo=ACERO, hueso=M((238, 226, 194), .2, dibujo=usado(.6)), diente=M((255, 250, 232), .3), brillo=M((255, 196, 60), 0, luz=True), parche=M((28, 24, 32), .3), sombrero=M((38, 40, 66), .15, dibujo=usado(.5)), oro=ORO, negro=NEGRO, cuero=CUERO)
 
@@ -479,7 +483,7 @@ def samurai():
     boca = np.maximum(np.abs(y + 5.9 + .1 * x * x) - .95, np.abs(x) - 3); e.quita(np.maximum(boca, z + 6)); e.tinta(np.maximum(np.maximum(boca - .4, z + 5), e.d), "negro")
     e.pon(np.maximum(np.maximum(np.abs(y + 5.5 + .1 * x * x) - .5, np.abs(x) - 2.4), np.abs(z + 6.9) - .5), "crema")
     e.pon(e.hueso((0, -8.6, -5.6), (0, -13, -6), 1.5, .2), "crema")
-    e.p = e.entero
+    termina(e)
     asa(e)
     return e, dict(laca=M((196, 28, 40), .35, dibujo=usado(.4)), crema=M((242, 230, 204), .15), mascara=M((206, 34, 42), .6, fino=16), azul=M((34, 44, 92), .45, metal=.3, dibujo=usado(.5)), oro=M((232, 176, 56), .55, metal=.6), gema=M((255, 70, 60), .7), mirada=M((255, 226, 120), 0, luz=True), negro=NEGRO, cuero=CUERO)
 
