@@ -574,7 +574,10 @@ if __name__ == "__main__":
 
     from PIL import ImageDraw, ImageFont
     if "--foto" not in sys.argv:
-        sys.exit("Falta programar la escritura de modelos.")
+        # El mismo camino que las armas exclusivas. El pico se sujeta como la espada: los dos van de pie, con el mango hacia abajo.
+        G.MODELOS, G.ANILLAS = {n: (f, G.espada()) for n, f in MODELOS.items()}, {}
+        G.main()
+        sys.exit()
     quien = sys.argv[3:] or list(MODELOS)
     with ProcessPoolExecutor(4) as f:
         fotos = list(f.map(retrato, quien))
