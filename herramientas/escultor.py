@@ -109,6 +109,11 @@ class Cuerda:
 class Escultura:
     #: Al aligerar, cuántos dados que no se ven puede llevar de más un rectángulo.
     DE_SOBRA = 300
+    #: Cuántos dados vacíos, que se dejan transparentes, puede abarcar un rectángulo. Con 0 no abarca ninguno.
+    #: El juego tarda en dibujar una escultura lo que tarda en repasar sus rectángulos, uno a uno y en cada fotograma: con huecos salen varias veces menos.
+    HUECOS = 600
+    #: Si todo es opaco. Lo decide tallar().
+    maciza = False
 
     def __init__(self, caja=((-24, 0, -24), (24, 48, 24)), dado=0.5):
         self.a, self.b, self.dado = np.array(caja[0], float), np.array(caja[1], float), dado
@@ -250,6 +255,8 @@ class Escultura:
             r = q.get("brillo", 0) * reflejo[w] ** q.get("fino", 24)
             color[w] = c * f[:, None] * 1.42 + 255 * r[:, None]
         self.lleno, self.color = lleno, np.concatenate((np.clip(color, 0, 255), self.alfa[..., None]), -1)
+        #: Sin nada translúcido: lo de dentro no se ve desde fuera.
+        self.maciza = bool((self.alfa[lleno] == 255).all())
         self.brilla = np.isin(self.m, [i for i, n in enumerate(self.materiales) if paleta[solo or n].get("luz")]) & lleno
         return self
 
@@ -308,6 +315,9 @@ class Escultura:
             else:
                 fuera[1:] = lleno[:-1]
             vista = lleno & ~fuera & np.moveaxis(dentro, eje, 0)
+            if self.HUECOS:
+                yield from self._con_huecos(cara, eje, s, vista)
+                continue
             if hasattr(self, "oculta"):
                 yield from self._amplias(cara, eje, s, vista, lleno & np.moveaxis(dentro, eje, 0))
                 continue
@@ -360,10 +370,56 @@ class Escultura:
                     falta[i:i1, j:j1] = False
                     yield cara, eje, k + (s > 0), k, i, j, i1, j1, b
 
-    def _dibujo(self, cara, eje, k, i, j, i1, j1):
+    def _hace_falta(self, cara, eje, vista):
+        """Las caras de ese lado que alguien puede ver."""
+        return vista & ~np.moveaxis(self.oculta[cara], eje, 0) if hasattr(self, "oculta") else vista
+
+    def _con_huecos(self, cara, eje, s, vista):
+        """Pocos rectángulos grandes por plano: cada uno abarca también dados vacíos, que en el dibujo van transparentes."""
+        falta, brilla = self._hace_falta(cara, eje, vista), np.moveaxis(self.brilla, eje, 0)
+        for k in range(vista.shape[0]):
+            for b in (False, True):
+                v = falta[k] & (brilla[k] == b)
+                pendientes = [(0, 0, *v.shape)] if v.any() else []
+                while pendientes:
+                    i, j, i1, j1 = pendientes.pop()
+                    q = v[i:i1, j:j1]
+                    if not q.any():
+                        continue
+                    filas, columnas = np.flatnonzero(q.any(1)), np.flatnonzero(q.any(0))
+                    i, i1, j, j1 = i + filas[0], i + filas[-1] + 1, j + columnas[0], j + columnas[-1] + 1
+                    q = v[i:i1, j:j1]
+                    if q.size - q.sum() <= self.HUECOS:
+                        yield cara, eje, k + (s > 0), k, i, j, i1, j1, b
+                        continue
+                    # Se parte por la fila o la columna vacía más cercana al centro; si no hay ninguna, por la mitad del lado largo.
+                    mejor = None
+                    for lado in (0, 1):
+                        cuenta = q.sum(1 - lado)
+                        vacias = np.flatnonzero(cuenta == 0)
+                        if len(vacias):
+                            corte = vacias[np.argmin(np.abs(vacias - len(cuenta) / 2))]
+                            nota = (0, abs(corte - len(cuenta) / 2) / len(cuenta))
+                        else:
+                            corte, nota = len(cuenta) // 2, (1, -len(cuenta))
+                        if len(cuenta) > 1 and (mejor is None or nota < mejor[0]):
+                            mejor = nota, lado, max(corte, 1)
+                    _, lado, corte = mejor
+                    pendientes += [(i, j, i + corte, j1), (i + corte, j, i1, j1)] if lado == 0 else [(i, j, i1, j + corte), (i, j + corte, i1, j1)]
+
+    def _dibujo(self, cara, eje, k, i, j, i1, j1, brilla=False):
         """Los colores de un rectángulo, tal como los pide esa cara en el juego."""
         c = np.moveaxis(self.color, eje, 0)[k, i:i1, j:j1]
-        if hasattr(self, "oculta"):
+        if self.HUECOS:
+            aqui = np.moveaxis(self.lleno, eje, 0)
+            delante = np.moveaxis(self._detras(self.lleno, eje, 1 if cara in ("east", "up", "south") else -1), eje, 0)
+            cual = (k, slice(i, i1), slice(j, j1))
+            pedida = self._hace_falta(cara, eje, aqui & ~delante)[cual] & (np.moveaxis(self.brilla, eje, 0)[cual] == brilla)
+            # Lo que queda entre dos dados llenos puede ir pintado: nadie lo ve, ni por delante ni por detrás, y así los bordes no clarean de lejos.
+            # En una pieza translúcida se vería a través de ella: ahí solo se pintan las caras pedidas.
+            tapado = aqui[cual] & delante[cual] if self.maciza else np.zeros_like(pedida)
+            c = np.where(pedida[..., None], c, np.where(tapado[..., None], c[pedida].mean(0), 0))
+        elif hasattr(self, "oculta"):
             # Lo que queda por dentro, de un solo color: el archivo pesa mucho menos.
             nadie = np.moveaxis(self._detras(self.lleno, eje, 1 if cara in ("east", "up", "south") else -1), eje, 0)[k, i:i1, j:j1]
             if nadie.any():
@@ -378,7 +434,7 @@ class Escultura:
         }[cara]()
 
     def elementos(self, eje_modelo, tramo=None):
-        trozos = [(q, self._dibujo(q[0], q[1], *q[3:8])) for q in self.laminas(tramo)]
+        trozos = [(q, self._dibujo(q[0], q[1], *q[3:9])) for q in self.laminas(tramo)]
         trozos.sort(key=lambda t: (-t[1].shape[0], -t[1].shape[1]))
         lado, sitios = 64, None
         while sitios is None:
