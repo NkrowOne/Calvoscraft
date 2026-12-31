@@ -164,6 +164,15 @@ public final class Ordenes {
 		return sirven.isEmpty() || sirven.contains(parte.getName());
 	}
 
+	/**
+	 * Si un comando tiene partes que no salen en la lista pero que usan los botones. Minecraft pide confirmar lo que no reconoce: a estos se les añade un texto libre, que no se sugiere.
+	 * En Bedrock no hace falta, y ahí sí se vería.
+	 */
+	public static boolean guarda(CommandNode<?> orden, CommandSourceStack quien) {
+		return !admin(quien) && PARTES_OCULTAS.containsKey(orden.getName()) && !VISIBLES.getOrDefault(orden.getName(), Set.of()).isEmpty()
+			&& !(quien.getPlayer() != null && Bedrock.es(quien.getPlayer()));
+	}
+
 	/** Si este jugador puede usar esa parte del comando. */
 	static boolean sirve(CommandSourceStack quien, String raiz, String parte) {
 		return admin(quien) || vale(raiz, parte);

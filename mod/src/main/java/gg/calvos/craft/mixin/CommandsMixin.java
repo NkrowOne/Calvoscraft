@@ -4,7 +4,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Combate;
@@ -78,6 +80,14 @@ abstract class CommandsMixin {
 	@WrapOperation(method = "fillUsableCommands", at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/tree/CommandNode;canUse(Ljava/lang/Object;)Z", remap = false))
 	private static <S> boolean calvoscraft$visibles(CommandNode<S> parte, Object quien, Operation<Boolean> original, CommandNode<S> padre) {
 		return original.call(parte, quien) && (!(quien instanceof CommandSourceStack q) || Ordenes.ve(padre, parte, q));
+	}
+
+	/** Los botones usan partes que no se ofrecen: con esto, el juego de cada jugador las da por buenas y no pide confirmarlas. */
+	@Inject(method = "fillUsableCommands", at = @At("TAIL"))
+	private static <S> void calvoscraft$deLosBotones(CommandNode<S> origen, CommandNode<S> destino, S quien, Map<CommandNode<S>, CommandNode<S>> hechos, CallbackInfo ci) {
+		if (quien instanceof CommandSourceStack q && Ordenes.guarda(origen, q)) {
+			destino.addChild(RequiredArgumentBuilder.<S, String>argument("opción", StringArgumentType.greedyString()).executes(c -> 0).build());
+		}
 	}
 
 	/** Los argumentos, en español: «<nombre>» y no «<name>». */
