@@ -131,7 +131,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - No hay que registrar variantes con tilde: `Ordenes.corregir` ignora tildes y mayúsculas (`/Baúl` es `/baul`), también en Bedrock.
 
 **Viajes**
-- `/parcela`, `/noria`, `/salvaje` y `/calvomatica` solo desde la ciudad.
+- `/parcela`, `/noria`, `/salvaje` y `/calvomatica` solo desde la ciudad. `/noria` (también `/noria subir`) no teletransporta: enseña la flecha hasta ella, y a menos de 20 bloques sube o baja al jugador.
 - `/ciudad` y `/home` desde fuera: 5 segundos sin moverse. En combate, ninguno.
 - `/sethome` solo en tu parcela o fuera de la ciudad.
 - **Franja protegida**: 4 chunks (64 bloques) alrededor de la muralla, que por el norte llega ahora 120 bloques más lejos. No se puede construir ni romper, salvo tumbas y fuego (`Proteccion.FRANJA`). El límite queda en x −289 y 288, z 288 por el sur y z −409 por el norte (−289 mientras no se construya el barrio norte).

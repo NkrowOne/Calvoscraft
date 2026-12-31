@@ -1,7 +1,6 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.ciudad.Lugares;
-import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.juego.Encargos.Encargo;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -67,7 +66,7 @@ public final class Semana {
 
 	private static void aLaNoria(ServerPlayer j) {
 		if (Viajes.enCasa(j)) {
-			Noria.ir(j);
+			Comandos.noria(j);
 		}
 	}
 
