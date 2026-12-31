@@ -585,7 +585,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_oro1166_0.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue33e"
    ]
@@ -594,7 +594,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_oro1166_1.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue33f"
    ]
@@ -603,7 +603,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_oro1166_2.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue340"
    ]
@@ -612,7 +612,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_oro182_0.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue341"
    ]
@@ -621,7 +621,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_oro182_1.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue342"
    ]
@@ -675,7 +675,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_verde1166_0.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue348"
    ]
@@ -684,7 +684,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_verde1166_1.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue349"
    ]
@@ -693,7 +693,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_verde1166_2.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue34a"
    ]
@@ -702,7 +702,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_verde182_0.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue34b"
    ]
@@ -711,7 +711,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_verde182_1.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue34c"
    ]
@@ -765,7 +765,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_gris1166_0.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue352"
    ]
@@ -774,7 +774,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_gris1166_1.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue353"
    ]
@@ -783,7 +783,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_gris1166_2.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue354"
    ]
@@ -792,7 +792,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_gris182_0.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue355"
    ]
@@ -801,7 +801,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_gris182_1.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue356"
    ]
@@ -855,7 +855,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_azul1166_0.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue35c"
    ]
@@ -864,7 +864,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_azul1166_1.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue35d"
    ]
@@ -873,7 +873,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_azul1166_2.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue35e"
    ]
@@ -882,7 +882,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_azul182_0.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue35f"
    ]
@@ -891,9 +891,117 @@
    "type": "bitmap",
    "file": "calvoscraft:font/escaparate_boton_azul182_1.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -185,
    "chars": [
     "\ue360"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_oro_0.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue361"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_oro_1.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_oro_2.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue363"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_verde_0.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue364"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_verde_1.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue365"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_verde_2.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue366"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_gris_0.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue367"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_gris_1.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue368"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_gris_2.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue369"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_azul_0.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue36a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_azul_1.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue36b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_alto_azul_2.png",
+   "height": 36,
+   "ascent": -166,
+   "chars": [
+    "\ue36c"
    ]
   },
   {
@@ -902,7 +1010,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue361"
+    "\ue36d"
    ]
   },
   {
@@ -911,7 +1019,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue362"
+    "\ue36e"
    ]
   },
   {
@@ -920,7 +1028,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue363"
+    "\ue36f"
    ]
   },
   {
@@ -929,7 +1037,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue364"
+    "\ue370"
    ]
   },
   {
@@ -938,7 +1046,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue365"
+    "\ue371"
    ]
   },
   {
@@ -947,7 +1055,7 @@
    "height": 15,
    "ascent": -7,
    "chars": [
-    "\ue366"
+    "\ue372"
    ]
   }
  ]

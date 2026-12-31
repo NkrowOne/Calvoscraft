@@ -46,6 +46,7 @@ def fondo(n):
     l.caja(-1.8, -7.8, 179.6, 40, 7, tono(AZUL, AZUL2, -9, 30))
     l.caja(-1.8, 14, 179.6, inventario - 22, 0, tono(AZUL2, NOCHE, 14, inventario - 10))
     l.caja(5, 15.4, 166, 18 * n + 3.4, 4.6, (16, 26, 48))
+    l.caja(5, inventario - 10.5, 166, 91, 6, (16, 26, 48))
     for y0, m in ((18, n), (inventario, 4)):
         for f in range(m):
             for c in range(9):
@@ -61,7 +62,6 @@ def frente(n):
     dentro = Lienzo(X0, Y0, ANCHO, ALTO)
     dentro.caja(-1.8, -7.8, 179.6, inventario + 92.6, 7, BLANCO)
     l.im.putalpha(ImageChops.subtract(l.im.getchannel("A"), dentro.im.getchannel("A")))
-    l.caja(-1.8, inventario - 11, 179.6, 0.8, 0, (190, 116, 24))
     l.texto("Tu inventario", 9, inventario - 3.4, 5.8, (206, 210, 216))
     return l.lista()
 

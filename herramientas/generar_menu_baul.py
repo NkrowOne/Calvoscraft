@@ -28,13 +28,13 @@ def fondo(filas, casillas):
     l.pegar(figura, 6, -9.8)
     l.texto("Mi baúl", 36, 3.4, 10, BLANCO)
     panel(l, 5, 15.4, 166, 18 * casillas + 3.4, 4.6)
+    l.caja(5, inventario - 10.5, 166, 91, 6, (13, 20, 38))
     for y0, n in ((18, casillas), (inventario, 4)):
         for f in range(n):
             for c in range(9):
                 y = y0 + f * 18 + (4 if n == 4 and y0 == inventario and f == 3 else 0)
                 l.caja(8 + c * 18 - 0.6, y - 0.6, 17.2, 17.2, 3, (15, 25, 52) if y0 == 18 else (26, 37, 64))
     l.im = tenir(l.im, *MORADO)
-    l.caja(-1.8, inventario - 11, 179.6, 0.8, 0, (190, 116, 24))
     l.texto("Tu inventario", 9, inventario - 3.4, 5.8, (120, 137, 175))
     return l.lista()
 

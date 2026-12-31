@@ -20,7 +20,7 @@ from generar_mochilas import COLORES as TELAS
 #: Las mismas cifras que en MenuEscaparate.java.
 PASOS = 90
 #: El hueco iluminado, y dónde cae la casilla que lleva el objeto.
-ESCENA = (5, 36, 91, 100)
+ESCENA = (5, 36, 90, 100)
 CASILLA = (52, 80)
 SUELO = 125.5
 #: Lo más que puede medir en pantalla: ancho y alto.
@@ -208,7 +208,7 @@ def cuerpo(color):
     elipse(0, 31.6, 5.6, (92, 58, 30))
     elipse(-0.4, 24, 3.9, (112, 72, 38))
     # La ficha, a la derecha
-    l.caja(99, y, 73, h, 6, (12, 20, 42))
+    l.caja(97, y, 74, h, 6, (12, 20, 42))
     # La tira
     l.caja(5, 138.2, 166, 38, 5, (12, 20, 42))
     for f in range(2):
@@ -218,9 +218,10 @@ def cuerpo(color):
 
 
 def muestras():
+    """Los doce colores, centrados en la ficha: algo más juntos que las casillas, para que el marco del elegido quepa entero."""
     l = Lienzo(97, 71, 76, 56)
     for k, c in enumerate(TELAS.values()):
-        a, b = 107 + 18 * (k % 4), 80 + 18 * (k // 4)
+        a, b = 108.5 + 17 * (k % 4), 80 + 18 * (k // 4)
         l.caja(a - 6.4, b - 5.4, 12.8, 12.8, 3.6, tuple(round(v * 0.55) for v in c))
         l.caja(a - 6.4, b - 6.4, 12.8, 12.8, 3.6, tono(tuple(min(255, round(v * 1.18 + 10)) for v in c), c, b - 6, b + 6))
     return l.lista()
@@ -229,16 +230,16 @@ def muestras():
 BOTONES = {"oro": ((CLARO, ORO2), BRONCE), "verde": (((132, 222, 158), (74, 172, 104)), (36, 104, 60)), "gris": (((112, 122, 146), (84, 94, 118)), (44, 50, 66)), "azul": (((92, 138, 214), (54, 92, 164)), (24, 44, 88))}
 
 
-def boton(ancho, clase):
-    l = Lienzo(0, 0, ancho + 1, 17)
+def boton(ancho, clase, alto=14.4):
+    l = Lienzo(0, 0, ancho + 1, math.ceil(alto) + 2)
     (a, b), sombra = BOTONES[clase]
-    l.caja(0.2, 1.4, ancho - 0.4, 14.4, 5, sombra)
-    l.caja(0.2, 0.2, ancho - 0.4, 14.4, 5, tono(a, b, -1, 15))
+    l.caja(0.2, 1.4, ancho - 0.4, alto, 5, sombra)
+    l.caja(0.2, 0.2, ancho - 0.4, alto, 5, tono(a, b, -1, alto + 0.6))
     return l.lista()
 
 
-def cerco():
-    l = puesto.marco(18, 4)
+def cerco(ancho=18):
+    l = puesto.marco(ancho, 4)
     return l
 
 
@@ -279,15 +280,16 @@ def main():
         "cuerpo": {q: piezas(cuerpo(c), -4, 18, letras, prov, f"escaparate_{q}") for q, c in TIENDAS.items()},
         "pestana": {},
         "colores": piezas(muestras(), 97, 71, letras, prov, "escaparate_colores"),
-        "color": [puesto.suelta(cerco(), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
+        "color": [puesto.suelta(cerco(17), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
         "cerco": [puesto.suelta(cerco(), 139 + 18 * f, letras, prov, f"escaparate_cerco{f}") for f in range(2)],
         "relleno": [puesto.suelta(relleno(), 139 + 18 * f, letras, prov, f"escaparate_relleno{f}") for f in range(2)],
-        "botones": {c: [[puesto.suelta(boton(w, c), y, letras, prov, f"escaparate_boton_{c}{f}{w}") for w in (166, 82)] for f, y in enumerate((179, 197))] for c in BOTONES},
+        "botones": {c: [[puesto.suelta(boton(w, c), y, letras, prov, f"escaparate_boton_{c}{f}{w}") for w in (166, 82)] for f, y in enumerate((179, 198))] for c in BOTONES},
+        "alto": {c: puesto.suelta(boton(166, c, 33.6), 179, letras, prov, f"escaparate_alto_{c}") for c in BOTONES},
     }
     trozos["pestana"] = {c: [puesto.suelta(boton_chico(w, c), 20, letras, prov, f"escaparate_pestana_{c}{w}") for w in (54, 81)] for c in ("oro", "azul")}
     (RES / "font/escaparate.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     textos = [("escaparate_nombre0", 8.5, 46.5), ("escaparate_nombre1", 8.5, 55.5), ("escaparate_tipo", 5.8, 64), ("escaparate_pestana", 7, 29)]
-    textos += [(f"escaparate_linea{k}", 6.0, 74 + 7.4 * k) for k in range(8)] + [("escaparate_boton0", 7.0, 188.6), ("escaparate_boton1", 7.0, 206.6), ("escaparate_boton0_chico", 6.0, 188.4), ("escaparate_boton1_chico", 6.0, 206.4)]
+    textos += [(f"escaparate_linea{k}", 6.0, 74 + 7.4 * k) for k in range(8)] + [("escaparate_boton0", 7.0, 188.6), ("escaparate_boton1", 7.0, 207.6), ("escaparate_boton0_chico", 6.0, 188.4), ("escaparate_boton1_chico", 6.0, 207.4), ("escaparate_alto", 10.0, 199.6), ("escaparate_alto_chico", 7.0, 198.6)]
     medidas = dict(escritura(*t) for t in textos)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_escaparate.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 

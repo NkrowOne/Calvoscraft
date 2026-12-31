@@ -16,8 +16,8 @@ SALIDA = RAIZ / "mod/src/main/resources/assets/calvoscraft/items/chico"
 #: De aquí se toman todos los objetos que se nombran: sobran algunos, pero no falta ninguno.
 MENUS = "MenuPerfil", "MenuColeccion", "MenuMonedas", "MenuIvy", "Semana"
 MEDIDA = 0.75
-#: Los de las tarjetas de Ivy: algo mayores y empezando donde su título. Cuánto hay que moverlos, en píxeles, desde su casilla del cofre, contando el borde vacío de cada dibujo.
-TARJETAS, EN_TARJETA = {"writable_book": 2, "grass_block": 2.7, "golden_apple": 5.5}, 0.9
+#: Los de las dos tarjetas de Ivy, para que queden igual de separados de su borde. Cuánto hay que moverlos, en píxeles, desde su casilla del cofre.
+TARJETAS, EN_TARJETA = {"grass_block": 2, "golden_apple": -3}, 1
 BLOQUES = {"grass_block"}
 
 

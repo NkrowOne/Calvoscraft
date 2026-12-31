@@ -32,13 +32,13 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * Nada sale del jugador hasta que pulsa «Enviar»; si cierra antes, todo vuelve a su inventario. El dibujo sale de herramientas/generar_menu_paquetes.py.
  */
 final class MenuEnvio extends ChestMenu {
-	private static final Lamina LAMINA = MenuBuzon.LAMINA, COMUN = MenuMisiones.LAMINA;
+	private static final Lamina LAMINA = MenuBuzon.LAMINA;
 	/** Las casillas de la caja, dentro del cofre. */
 	private static final int[] CAJA = {21, 22, 23, 30, 31, 32};
 	/** En un móvil, los cofres salen en filas de seis; en un ordenador con Bedrock, de nueve. Así quedan seguidas en los dos. */
 	private static final int[] CAJA_TACTIL = {18, 19, 20, 21, 22, 23};
 	private static final int HUECOS = 54, VOLVER = 45, ENVIAR = 48;
-	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, CARTON = 0x3E2608;
+	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4;
 
 	private final ServerPlayer jugador;
 	private final UUID para;
@@ -109,8 +109,7 @@ final class MenuEnvio extends ChestMenu {
 		return t.append(LAMINA.centrar("paquetes_para", 8, 88, quien, CLARO))
 			.append(LAMINA.centrar("paquetes_cuenta_envio", 10, 32, suyos + " de " + Paqueteria.POR_REMITENTE, CLARO))
 			.append(LAMINA.centrar("paquetes_cuenta_envio", 10, 144, libres + " de " + Paqueteria.BUZON, CLARO))
-			.append(MenuMonedas.volver()).append(COMUN.pieza(COMUN.datos.getAsJsonObject("botones").get("aceptar").getAsString()))
-			.append(COMUN.centrar("mision_boton", 8, 116.2, "Enviar paquete", CARTON));
+			.append(MenuMisiones.inventario()).append(Pie.volver(false)).append(Pie.principal(false, Pie.ACEPTAR, "Enviar paquete"));
 	}
 
 	/** Cuál de las casillas de este paquete es ese hueco del cofre, o -1. */

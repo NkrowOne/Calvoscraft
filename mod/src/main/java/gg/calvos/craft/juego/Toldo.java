@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -7,7 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 /** Lo que comparten los puestos de la plaza: el toldo con quien atiende, el monedero, los estantes y las etiquetas de los precios. Lo dibuja herramientas/puesto.py. */
 final class Toldo {
 	private static final Lamina LAMINA = new Lamina("menu_puesto.json", "puesto");
-	private static final int CLARO = 0xF4F7FF, APAGADO = 0x150A10;
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC2CEE8, APAGADO = 0x150A10;
+	/** Donde se pone el objeto de la ficha. */
+	static final int PEANA = 64;
 	/** Los precios: los normales y los que no puede pagar. */
 	static final int ORO = 0xFFD66E, GRIS = 0xF2A7A7;
 	/** Dónde empieza el primer estante y cuánto hay hasta el siguiente, en casillas: bajo cada uno van sus precios. */
@@ -20,13 +23,18 @@ final class Toldo {
 	private Toldo() {
 	}
 
-	/** @param clave la del puesto (ver Mostrador) */
+	/** Con los huecos del inventario debajo. @param clave la del puesto (ver Mostrador) */
 	static MutableComponent cabecera(ServerPlayer j, String clave, String nombre, String frase) {
+		return cabecera(j, clave, nombre, frase, true);
+	}
+
+	static MutableComponent cabecera(ServerPlayer j, String clave, String nombre, String frase, boolean inventario) {
 		int saldo = Parcelas.cuenta(j.getUUID()).monedas;
 		String monedas = saldo > 9_999_999 ? saldo / 1_000_000 + " M" : Texto.numero(saldo);
 		boolean cabe = saldo < 100_000;
 		MutableComponent t = Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("fondo").get(clave).getAsString()))
+			.append(inventario ? LAMINA.pieza(LAMINA.datos.getAsJsonObject("inventario").get(clave).getAsString()) : Component.empty())
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(clave).getAsString()))
 			.append(LAMINA.escribir("puesto_nombre", 11, 42, nombre, CLARO))
 			.append(LAMINA.centrar(cabe ? "puesto_monedas" : "puesto_monedas_chicas", cabe ? 9 : 7, 147, monedas, ORO));
@@ -65,6 +73,16 @@ final class Toldo {
 	/** En lugar del precio, si no cuesta nada. */
 	static void gratis(MutableComponent t, int fila, int columna) {
 		t.append(suelta("gratis", fila, columna, 0xFFFFFF));
+	}
+
+	/** Lo elegido, debajo de los estantes: su objeto va en la casilla {@link #PEANA}. @param detalle dos líneas como mucho; @param queda a la derecha del precio, o vacío */
+	static void ficha(MutableComponent t, String clave, String nombre, String detalle, String cuesta, String queda) {
+		t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("ficha").get(clave).getAsString())).append(LAMINA.escribir("puesto_cosa", 8.6, 66, LAMINA.recortar(nombre, 8.6, 100), CLARO));
+		List<String> l = LAMINA.partir(detalle, 6.2, 99);
+		for (int i = 0; i < Math.min(2, l.size()); i++) {
+			t.append(LAMINA.escribir("puesto_cosa" + i, 6.2, 66, i == 1 && l.size() > 2 ? LAMINA.recortar(l.get(1) + "……", 6.2, 99) : l.get(i), SUAVE));
+		}
+		t.append(LAMINA.escribir("puesto_cuesta", 11, 66, cuesta, ORO)).append(LAMINA.escribir("puesto_queda", 6.2, 165 - LAMINA.ancho(queda, 6.2), queda, CLARO));
 	}
 
 	/** Ya está entregado. */
