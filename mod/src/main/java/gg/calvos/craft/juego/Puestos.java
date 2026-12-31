@@ -96,6 +96,8 @@ final class Puestos {
 			Mercado.abrirPuestos(j, "Los premios no se venden.");
 		} else if (ObjetoBase.es(i)) {
 			Mercado.abrirPuestos(j, "Este objeto pertenece a tu base y no puede venderse.");
+		} else if (Paqueteria.personal(i)) {
+			Mercado.abrirPuestos(j, "Saca antes los premios y los objetos de tu base.");
 		} else if (!i.isEmpty()) {
 			PENDIENTES.put(j.getUUID(), new Pendiente(hueco, i.copy()));
 			Ventanas.precio(j, i, null);
