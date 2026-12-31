@@ -228,7 +228,7 @@ public final class Ventanas {
 		return new StaticAction(new ClickEvent.RunCommand(comando));
 	}
 
-	private static Action enlace(String url) {
+	static Action enlace(String url) {
 		return new StaticAction(new ClickEvent.OpenUrl(URI.create(url)));
 	}
 
@@ -395,7 +395,7 @@ public final class Ventanas {
 			boton("ender_pearl", "Ir con alguien", "&7/ir · Reúnete con otro jugador", CORTO, orden("/ir"))
 		)));
 		botones.add(boton("name_tag", "Java y Bedrock", "&7/vincular · La misma partida en los dos", CORTO, orden("/vincular")));
-		botones.add(con(boton("&fDiscord", "&7discord.gg/Calvos", CORTO, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"));
+		botones.add(con(boton("&fDiscord", "&7/discord · " + (Vinculos.premioPendiente(j.getUUID()) ? "Vincula tu cuenta y recibe ¤" + Vinculos.PREMIO : "Nuestro servidor y tus avisos"), CORTO, orden("/discord")), "imagen=discord"));
 		if (Administracion.puede(j)) {
 			botones.add(boton("command_block", "Administración", "&7/admin · Solo administradores", CORTO, Administracion.orden("/admin")));
 		}
@@ -406,23 +406,27 @@ public final class Ventanas {
 	}
 
 	static void ganar(ServerPlayer j) {
+		List<List<MutableComponent>> vias = new ArrayList<>(List.of(
+			via("Regalo de Ivy", "50 a 110", "Cada día. El séptimo seguido, 310"),
+			via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
+			via("Misiones semanales", String.valueOf((Semana.TAREAS - 1) * Semana.PAGA + Semana.PAGA_SERVIDOR + Semana.EXTRA), "Por las cinco. Están en /perfil"),
+			via("Eventos", "Hasta " + Torneo.total(0), "Torneo, asalto, caza y concurso. Están en /juegos"),
+			via("Misiones", "40 a 80", "Por capítulo, con los vecinos"),
+			via("Lugares de la ciudad", String.valueOf(Descubre.PAGA), "Por cada uno. Están en /descubrir"),
+			via("Lugares del mundo", Explora.SITIO + " a 200", "Están en /descubrir mundo"),
+			via("Cabecillas", "20 a 40", "Criaturas con nombre propio"),
+			via("Mapas del tesoro", String.valueOf(Tesoros.PAGA), "Los llevan algunos cabecillas"),
+			via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
+			via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
+		));
+		if (Vinculos.premioPendiente(j.getUUID())) {
+			vias.addFirst(via("Vincular Discord", String.valueOf(Vinculos.PREMIO), "Una sola vez. Escribe /discord"));
+		}
 		abrir(
 			j, "&lCómo conseguir monedas", true, DialogAction.CLOSE,
 			List.of(
 				saldo(j),
-				tabla("Cómo:150,Cuánto:120,Dónde", List.of(
-					via("Regalo de Ivy", "50 a 110", "Cada día. El séptimo seguido, 310"),
-					via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
-					via("Misiones semanales", String.valueOf((Semana.TAREAS - 1) * Semana.PAGA + Semana.PAGA_SERVIDOR + Semana.EXTRA), "Por las cinco. Están en /perfil"),
-					via("Eventos", "Hasta " + Torneo.total(0), "Torneo, asalto, caza y concurso. Están en /juegos"),
-					via("Misiones", "40 a 80", "Por capítulo, con los vecinos"),
-					via("Lugares de la ciudad", String.valueOf(Descubre.PAGA), "Por cada uno. Están en /descubrir"),
-					via("Lugares del mundo", Explora.SITIO + " a 200", "Están en /descubrir mundo"),
-					via("Cabecillas", "20 a 40", "Criaturas con nombre propio"),
-					via("Mapas del tesoro", String.valueOf(Tesoros.PAGA), "Los llevan algunos cabecillas"),
-					via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
-					via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
-				))
+				tabla("Cómo:150,Cuánto:120,Dónde", vias)
 			),
 			List.of(),
 			List.of(boton("filled_map", "&6Misiones", "&7Historias de los vecinos", 100, orden("/misiones")), boton("emerald", "&aIr al mercado", "&7Camino hasta Candela", 100, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 100, orden("/monedas"))),

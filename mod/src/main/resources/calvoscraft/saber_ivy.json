@@ -156,7 +156,7 @@
 	"entrar": "entrar, entro, conectar*, conecto, unirme, unirse, unir, acceder",
 	"ip": "ip, direccion, puerto, host del servidor",
 	"version": "version*",
-	"discord": "discord*, disco de calvos, ds",
+	"discord": "discord*, disco de calvos, ds, link del discord, link de discord, link al discord, link discord, enlace del discord, enlace de discord, enlace al discord",
 	"web": "web, pagina, pagina web, sitio web, guia",
 	"dueno": "de quien es, quien ha creado, quien creo, quien hizo, duen*, owner, creador, fundador, jefe, propietario, nkrow, itsnkrow, calvos inc",
 	"alojado": "nubimi*, hosting, alojad*, alojamient*, vps, hosteado",
@@ -335,32 +335,32 @@
 {"id": "voz", "tema": "hablar por el chat de voz",
  "preguntas": ["cómo hablo por voz", "hay chat de voz", "cómo uso el micro", "tecla para hablar", "cómo hablo con el micrófono", "cómo se habla por voz"],
  "respuesta": "Con CalvosCraft Launcher, mantén pulsada la X mientras hablas: te oirá quien esté cerca. Con la V abres el menú de voz y creas grupos para hablar a cualquier distancia.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_fallo", "tema": "arreglar la voz si no te oyen",
  "preguntas": ["no me oyen", "la gente no me oye",  "no funciona el micro", "nadie me escucha", "no se me oye", "no oigo a nadie", "no va el chat de voz", "la voz no funciona", "el micro no va"],
  "respuesta": "Mantén pulsada la X al hablar y acércate a la otra persona. Si sigue sin oírse, pulsa V, abre los ajustes, elige tu micrófono y pruébalo. Comprueba también que no te has silenciado con la N.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_ajustes", "tema": "configurar la voz",
  "preguntas": ["cómo configuro la voz", "cambiar el micrófono", "ajustes del chat de voz", "hablar sin pulsar la tecla", "poner la voz abierta", "activación por voz", "elegir otro micro", "ajustes del micro"],
  "respuesta": "Pulsa V y abre los ajustes: ahí eliges el micrófono, lo pruebas y cambias su volumen. Para hablar sin mantener pulsada la X, cambia «Tipo de activación» a «Voz».",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_volumen", "tema": "cambiar el volumen de un jugador",
  "preguntas": ["bajar el volumen de un jugador", "subir la voz a alguien", "silenciar a un jugador en la voz", "se oye muy bajo a la gente", "cambiar el volumen de la voz"],
  "respuesta": "Pulsa V, abre los ajustes y entra en «Ajustar volúmenes»: puedes subir, bajar o silenciar a cada jugador por separado.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_silenciar", "tema": "silenciar tu micrófono",
  "preguntas": ["cómo me muteo", "silenciar mi micro", "apagar el micrófono", "quitar el micro", "mutearme"],
  "respuesta": "Pulsa N para silenciar tu micrófono, y otra vez para volver a hablar. Si usas la X, solo se te oye mientras la mantienes pulsada.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_grupo", "tema": "crear un grupo de voz",
  "preguntas": ["cómo hago un grupo de voz", "crear grupo de voz", "hablar con amigos por voz lejos", "invitar a alguien al grupo de voz", "llamada de grupo"],
  "respuesta": "Pulsa V y crea un grupo; puedes ponerle contraseña. Para invitar a alguien, escribe \"/voicechat invite\" y su nombre. En el grupo os oís a cualquier distancia.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "shaders", "tema": "activar o quitar los shaders",
  "preguntas": ["cómo pongo shaders", "quitar los shaders", "cambiar de shader", "activar shaders", "instalar shaders", "tecla de los shaders", "configurar los shaders", "poner sombras"],
@@ -489,7 +489,7 @@
 {"id": "voz_iconos", "tema": "ocultar los iconos de la voz",
  "preguntas": ["quitar los iconos del chat de voz", "ocultar los iconos de la voz"],
  "respuesta": "Pulsa V y haz clic en el botón de ocultar los iconos. Con el mismo botón los recuperas.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "fps_ver", "tema": "ver los FPS",
  "preguntas": ["cómo veo los fps", "mostrar mis fps", "a cuántos fps voy"],
@@ -712,11 +712,11 @@
 
 {"id": "ignorar", "tema": "dejar de ver los mensajes de alguien",
  "preguntas": ["alguien me molesta", "ignorar a un jugador", "bloquear a alguien", "ocultar los mensajes de un jugador", "silenciar a alguien en el chat", "me están insultando"],
- "respuesta": "Escribe \"/ignorar\" y su nombre para dejar de ver sus mensajes; repítelo para volver a verlos. Si se pasa de la raya, avisa al equipo en discord.gg/Calvos."},
+ "respuesta": "Escribe \"/ignorar\" y su nombre para dejar de ver sus mensajes; repítelo para volver a verlos. Si se pasa de la raya, avisa al equipo en nuestro Discord: escribe \"/discord\" para entrar."},
 
 {"id": "denunciar", "tema": "avisar a un administrador",
  "preguntas": ["cómo reporto a un jugador", "denunciar a alguien", "hay un hacker", "alguien usa trampas", "hablar con un administrador", "quiero hablar con un admin", "he encontrado un fallo", "reportar un bug", "necesito soporte"],
- "respuesta": "Escríbelo en discord.gg/Calvos: di quién o qué ha sido, dónde y a qué hora, y añade una captura si puedes. El equipo lo revisará."},
+ "respuesta": "Escríbelo en nuestro Discord, que se abre con \"/discord\": di quién o qué ha sido, dónde y a qué hora, y añade una captura si puedes. El equipo lo revisará."},
 
 {"id": "online", "tema": "ver quién está conectado",
  "preguntas": ["quién está conectado", "ver los jugadores en línea", "cuánta gente hay conectada", "lista de jugadores", "cuántos jugadores hay conectados"],
@@ -888,8 +888,8 @@
 
 {"id": "contrasena_olvidada", "tema": "recuperar una contraseña olvidada",
  "preguntas": ["he olvidado mi contraseña", "no recuerdo la clave", "recuperar mi contraseña", "no me acuerdo de la contraseña"],
- "respuesta": "Escribe en discord.gg/Calvos con tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
- "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, escribe en discord.gg/Calvos y un administrador te ayudará."},
+ "respuesta": "Escribe en nuestro Discord, calvos.gg/invite/p2eg-x, con tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
+ "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, escribe en nuestro Discord, calvos.gg/invite/p2eg-x, y un administrador te ayudará."},
 
 {"id": "vincular", "tema": "unir tu cuenta de Java y la de Bedrock",
  "preguntas": ["cómo uno mi cuenta de java y bedrock", "jugar con la misma partida en el móvil", "vincular cuentas", "tener lo mismo en el móvil y en el pc", "pasar mi progreso de bedrock a java", "enlazar mi cuenta del móvil"],
@@ -1051,7 +1051,16 @@
 
 {"id": "discord", "tema": "el Discord y la web",
  "preguntas": ["cuál es el discord", "enlace del discord", "cuál es la web", "tenéis página web", "dónde está la guía", "link del discord"],
- "respuesta": "El Discord es discord.gg/Calvos. En minecraft.calvos.gg está la web, con la descarga del launcher y una guía completa del servidor."},
+ "respuesta": "Escribe \"/discord\" para entrar en nuestro Discord; la dirección es calvos.gg/invite/p2eg-x. En minecraft.calvos.gg está la web, con la descarga del launcher y una guía completa del servidor."},
+
+{"id": "discord_vincular", "tema": "vincular tu cuenta de Discord",
+ "preguntas": ["cómo vinculo mi cuenta de discord", "vincular discord", "monedas por discord", "recompensa de discord", "cómo consigo el rol minecrafter", "rol de discord", "desvincular discord", "conectar discord con el juego"],
+ "respuesta": "Escribe \"/discord\", pulsa «Vincular mi cuenta» y continúa en el navegador. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas. Con el mismo comando puedes desvincularla.",
+ "bedrock": "Escribe \"/discord\" y pulsa «Vincular mi cuenta»: verás un código y la página del navegador donde escribirlo. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas."},
+
+{"id": "discord_avisos", "tema": "los avisos por Discord",
+ "preguntas": ["avisos por discord", "me avisas por discord", "quitar los avisos de discord", "avísame si atacan mi base", "me avisan si piratean mi base", "enterarme de que atacan mi base", "notificaciones de discord", "no me llegan los avisos de discord"],
+ "respuesta": "Vincula tu cuenta con \"/discord\" y te escribiré por mensaje privado si atacan tu base. En la misma ventana eliges qué avisos recibes: ataques, ventas y paquetes, o eventos."},
 
 {"id": "comandos", "tema": "la lista de comandos",
  "preguntas": ["qué comandos hay", "lista de comandos", "ver los comandos", "comandos del servidor", "cuáles son los comandos"],
@@ -1075,7 +1084,7 @@
 
 {"id": "bot", "tema": "si soy una persona",
  "preguntas": ["eres una ia", "eres un bot", "eres una persona", "eres real"],
- "respuesta": "Soy un personaje del servidor, {nombre}: respondo de forma automática. Si necesitas hablar con una persona, escribe en discord.gg/Calvos."},
+ "respuesta": "Soy un personaje del servidor, {nombre}: respondo de forma automática. Si necesitas hablar con una persona, entra en nuestro Discord con \"/discord\"."},
 
 {"id": "ivy", "tema": "quién soy",
  "preguntas": ["quién eres", "qué eres", "dónde estás ivy", "cómo te llamas"],
