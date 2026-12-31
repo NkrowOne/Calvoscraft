@@ -4,7 +4,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.red.AmigosPayload.Amigo;
+import gg.calvos.craft.red.BuscarPayload;
+import gg.calvos.craft.red.GentePayload.Persona;
+import gg.calvos.craft.red.GentePayload.Trato;
 import gg.calvos.craft.red.LugaresPayload.Lugar;
+import gg.calvos.craft.red.PideGentePayload;
+import gg.calvos.craft.red.PideGentePayload.Que;
+import gg.calvos.craft.red.SitioPayload;
 import gg.calvos.craft.red.TumbasPayload;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -25,6 +31,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -45,9 +52,14 @@ import xaero.map.radar.tracker.PlayerTrackerMapElement;
 /**
  * El mapa grande en nuestro servidor. El terreno lo sigue dibujando Xaero; sus catorce iconos sin nombre y su menú, que ofrecía un teletransporte
  * que solo funciona a los administradores, se cambian por un panel con los viajes que sí existen, los sitios guardados, los amigos y un buscador
- * que admite coordenadas. En otros servidores y en un mundo propio, Xaero queda como es.
+ * que admite coordenadas y nombres de jugadores. Los sitios se envían a los amigos, nunca al chat de todos. En otros servidores y en un mundo propio, Xaero queda como es.
  */
 public final class MapaPropio {
+	private static final String PISTA = "Busca un sitio, un jugador o X Z", PISTA_AMIGO = "Escribe tres letras del nombre";
+	/** Cuánto se espera tras la última letra antes de buscar, y cada cuánto se renueva la lista de amigos. */
+	private static final long LETRA = 200, RENUEVA = 2000;
+	/** Con más amigos sin conexión, salen todos juntos en una fila que se despliega; y los que caben en un menú. */
+	private static final int AUSENTES = 3, EN_MENU = 8;
 	private static final int ANCHO = 292, MARGEN = 14, CABECERA = 48, FILA = 42, TITULO = 30, MENU = 226, OPCION = 30;
 
 	/** Los datos que Xaero no publica. Si una versión nueva los cambia, su mapa se queda como es en vez de cerrar el juego. */
@@ -74,7 +86,7 @@ public final class MapaPropio {
 	}
 
 	private final GuiMap pantalla;
-	private final Campo buscador = new Campo("Busca un sitio o escribe X Z", "", 40);
+	private final Campo buscador = new Campo(PISTA, "", PideGentePayload.LARGO);
 	private final List<Zona> zonas = new ArrayList<>();
 	private final Map<String, Float> sobre = new HashMap<>();
 	private List<Marca> marcas = List.of();
@@ -83,6 +95,11 @@ public final class MapaPropio {
 	private boolean mano, escribiendo;
 	private String nota;
 	private float notaY;
+	/** El panel se está usando para añadir a un amigo; y si se han desplegado los que no están en línea. */
+	private boolean anade, ausentes;
+	/** Lo último que se ha pedido al servidor, y cuándo se escribió la última letra. */
+	private String pedido, escrito = "";
+	private long pedida, letra;
 	/** Dónde se pulsó el mapa, para distinguir un clic de un arrastre. */
 	private double[] pulsado;
 
@@ -118,6 +135,16 @@ public final class MapaPropio {
 			return;
 		}
 		Rumbo.registrar();
+		GentePropia.aviso = t -> {
+			if (actual != null) {
+				actual.avisar(t);
+			}
+		};
+		GentePropia.guia = s -> {
+			if (disponible()) {
+				Puntos.ir(GentePropia.nombre(s), s.x(), s.y(), s.z());
+			}
+		};
 		ClientReceiveMessageEvents.GAME.register((texto, sobreLaBarra) -> {
 			if (!sobreLaBarra && actual != null && Util.getMillis() < actual.espera) {
 				actual.responder(texto.getString());
@@ -199,8 +226,10 @@ public final class MapaPropio {
 	}
 
 	private boolean tecla(KeyEvent e) {
-		if (e.key() == InputConstants.KEY_ESCAPE && (!this.menu.isEmpty() || this.buscador.activo())) {
-			if (this.menu.isEmpty()) {
+		if (e.key() == InputConstants.KEY_ESCAPE && (!this.menu.isEmpty() || this.buscador.activo() || this.anade)) {
+			if (this.menu.isEmpty() && this.anade) {
+				this.anadir(false);
+			} else if (this.menu.isEmpty()) {
 				this.buscador.vaciar();
 				this.buscador.activar(false);
 			}
@@ -226,8 +255,25 @@ public final class MapaPropio {
 		return deXaero(e);
 	}
 
+	/** Para añadir a un amigo, el panel solo enseña jugadores. */
+	private void anadir(boolean si) {
+		this.anade = si;
+		this.quiere = this.baja = 0;
+		this.buscador.vaciar();
+		this.buscador.pista(si ? PISTA_AMIGO : PISTA);
+		this.buscador.activar(si);
+	}
+
 	/** Intro en el buscador: va a las coordenadas o centra lo primero que haya encontrado. */
 	private void buscar() {
+		if (this.anade) {
+			this.filas().stream().flatMap(g -> g.filas.stream()).filter(f -> f.que != null).findFirst().ifPresent(f -> {
+				this.menuX = MARGEN + ANCHO + 10;
+				this.menuY = MARGEN + CABECERA;
+				f.que.run();
+			});
+			return;
+		}
 		int[] c = Puntos.coordenadas(this.buscador.texto());
 		if (c != null) {
 			if (Puntos.cabe(c[0], c[2])) {
@@ -300,8 +346,8 @@ public final class MapaPropio {
 		Object que = leer(senalado) instanceof HoveredMapElementHolder<?, ?> h ? h.getElement() : null;
 		if (que instanceof xaero.map.mods.gui.Waypoint w && w.getOriginal() instanceof Waypoint punto) {
 			this.menuPunto(punto, x, y);
-		} else if (que instanceof PlayerTrackerMapElement<?> j && AmigosEnElMapa.amigos.stream().anyMatch(a -> a.id().equals(j.getPlayerId()))) {
-			this.menuAmigo(AmigosEnElMapa.amigos.stream().filter(a -> a.id().equals(j.getPlayerId())).findFirst().orElseThrow(), x, y);
+		} else if (que instanceof PlayerTrackerMapElement<?> j && persona(j.getPlayerId()) != null) {
+			this.menuPersona(persona(j.getPlayerId()), x, y);
 		} else if (terreno) {
 			int bx = entero(bloqueX), by = this.altura(), bz = entero(bloqueZ);
 			this.abrirMenu("Este sitio", Puntos.escribir(bx, by, bz) + " · " + Puntos.distancia(bx, bz), this.deUnSitio("Destino", bx, by, bz), x, y);
@@ -332,13 +378,32 @@ public final class MapaPropio {
 		List<Opcion> l = new ArrayList<>();
 		this.ir(l, nombre, x, y, z);
 		l.add(new Opcion("Guardar este sitio", VentanaPropia.BLANCO, () -> this.guardar(x, y, z)));
-		l.add(new Opcion("Compartir en el chat", VentanaPropia.BLANCO, this.preguntar("¿Compartir este sitio?", "Lo verán todos los jugadores", "Sí, compartir", VentanaPropia.ORO, () -> Puntos.compartir(nuevo(x, y, z)))));
+		this.enviar(l, "", this.mundo(), x, y, z);
 		return l;
 	}
 
-	private static Waypoint nuevo(int x, int y, int z) {
-		boolean alto = y != Puntos.SIN_ALTURA;
-		return new Waypoint(x, alto ? y : 0, z, "Sitio", "S", xaero.hud.minimap.waypoint.WaypointColor.GOLD, xaero.hud.minimap.waypoint.WaypointPurpose.NORMAL, true, alto);
+	/** Solo lo reciben los amigos que se elijan: no sale en el chat. */
+	private void enviar(List<Opcion> l, String nombre, ResourceKey<Level> mundo, int x, int y, int z) {
+		if (GentePropia.disponible() && mundo != null) {
+			l.add(new Opcion("Enviar a un amigo", VentanaPropia.BLANCO, () -> {
+				List<Persona> estan = GentePropia.gente.amigos().stream().filter(p -> p.trato() == Trato.MUTUO && p.enLinea()).sorted(Comparator.comparing(Persona::nombre, String.CASE_INSENSITIVE_ORDER)).toList();
+				List<Opcion> a = new ArrayList<>();
+				if (estan.size() > 1) {
+					a.add(new Opcion("A mis " + estan.size() + " amigos en línea", VentanaPropia.ORO, () -> GentePropia.enviar(null, nombre, mundo, x, y, z)));
+				}
+				estan.stream().limit(EN_MENU).forEach(p -> a.add(new Opcion(p.nombre(), VentanaPropia.BLANCO, () -> GentePropia.enviar(p.id(), nombre, mundo, x, y, z))));
+				if (estan.isEmpty()) {
+					a.add(new Opcion("Añadir un amigo", VentanaPropia.ORO, () -> this.anadir(true)));
+				}
+				this.abrirMenu("Enviar a un amigo", estan.isEmpty() ? "Ahora no hay ningún amigo en línea" : "Solo lo verá quien lo reciba", a, this.menuX, this.menuY);
+			}));
+		}
+	}
+
+	/** «Mi base» es de quien lo envía: a los demás les llega con su nombre. */
+	private static String deQuien(Lugar q) {
+		String yo = Minecraft.getInstance().getUser().getName();
+		return q.figura().equals("tumba") ? "Tumba de " + yo : q.nombre().startsWith("Mi ") ? Character.toUpperCase(q.nombre().charAt(3)) + q.nombre().substring(4) + " de " + yo : q.nombre();
 	}
 
 	private void ir(List<Opcion> l, String nombre, int x, int y, int z) {
@@ -357,6 +422,10 @@ public final class MapaPropio {
 			l.add(new Opcion(q.figura().equals("tumba") ? "Ver la tumba" : "Viajar", VentanaPropia.ORO, () -> this.orden(q.orden())));
 		}
 		this.ir(l, q.nombre(), q.x(), q.y(), q.z());
+		if (q.figura().equals("descubre")) {
+			l.add(new Opcion("Guardar este sitio", VentanaPropia.BLANCO, () -> this.guardar(q.nombre(), q.x(), q.y(), q.z())));
+		}
+		this.enviar(l, deQuien(q), q.mundo(), q.x(), q.y(), q.z());
 		this.abrirMenu(q.nombre(), (q.figura().equals("poste") ? "Poste de viaje · " : "") + Puntos.distancia(q.x(), q.z()), l, x, y);
 	}
 
@@ -377,6 +446,7 @@ public final class MapaPropio {
 		if (q.mundo() == this.mundo()) {
 			this.ir(l, q.nombre(), q.x(), q.y(), q.z());
 		}
+		this.enviar(l, deQuien(q), q.mundo(), q.x(), q.y(), q.z());
 		l.add(new Opcion("Renombrar", VentanaPropia.BLANCO, () -> this.nombrar(clave, n -> this.deCasa("renombrar " + clave + " " + n))));
 		l.add(new Opcion("Moverla a donde estoy", VentanaPropia.BLANCO, this.preguntar("¿Mover «" + q.nombre() + "»?", "Volverás aquí y no al lugar de antes", "Sí, mover", VentanaPropia.ORO, () -> this.deCasa("guardar " + clave + " force"))));
 		l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + q.nombre() + "»?", "Ya no podrás viajar a ella", "Sí, eliminar", VentanaPropia.CORAL, () -> this.deCasa("borrar " + clave))));
@@ -399,10 +469,14 @@ public final class MapaPropio {
 	private void responder(String texto) {
 		String limpio = texto.replaceAll("[\\uE000-\\uF8FF]", "").replaceAll("\\[[^\\]]*]", "").replaceAll("\\s+", " ").strip();
 		if (llano(limpio).matches(".*\\b(casas?|lugar|combate|partida|juego)\\b.*")) {
-			this.aviso = limpio;
-			this.avisoHasta = Util.getMillis() + 6000;
+			this.avisar(limpio);
 			this.espera = 0;
 		}
+	}
+
+	private void avisar(String texto) {
+		this.aviso = texto;
+		this.avisoHasta = Util.getMillis() + 6000;
 	}
 
 	private void menuPunto(Waypoint w, float x, float y) {
@@ -414,25 +488,181 @@ public final class MapaPropio {
 		} else {
 			this.ir(l, w.getLocalizedName(), wx, wy, wz);
 			l.add(new Opcion("Editar", VentanaPropia.BLANCO, () -> Minecraft.getInstance().gui.setScreen(SitioPropio.editar(this.pantalla, w))));
-			l.add(new Opcion("Compartir en el chat", VentanaPropia.BLANCO, this.preguntar("¿Compartir «" + w.getLocalizedName() + "»?", "Lo verán todos los jugadores", "Sí, compartir", VentanaPropia.ORO, () -> Puntos.compartir(w))));
+			this.enviar(l, w.getLocalizedName(), Minecraft.getInstance().level.dimension(), wx, wy, wz);
 			l.add(new Opcion(w.isDisabled() ? "Mostrar en el mapa" : "Ocultar del mapa", VentanaPropia.BLANCO, () -> Puntos.alternar(w)));
 			l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + w.getLocalizedName() + "»?", "No se puede deshacer", "Sí, eliminar", VentanaPropia.CORAL, () -> Puntos.borrar(w))));
 		}
 		this.abrirMenu(w.getLocalizedName(), Puntos.escribir(wx, wy, wz) + " · " + Puntos.distancia(wx, wz), l, x, y);
 	}
 
-	private void menuAmigo(Amigo a, float x, float y) {
-		String nombre = nombre(a.id());
+	private void menuEnviado(SitioPayload s) {
+		String nombre = GentePropia.nombre(s);
 		List<Opcion> l = new ArrayList<>();
-		l.add(new Opcion("Pedir viajar a su lado", VentanaPropia.ORO, () -> this.orden("ir " + nombre)));
-		if (a.mundo() == this.mundo()) {
-			this.ir(l, nombre, a.x(), a.y(), a.z());
+		if (s.mundo() == this.mundo()) {
+			this.ir(l, nombre, s.x(), s.y(), s.z());
+			l.add(new Opcion("Guardar este sitio", VentanaPropia.BLANCO, () -> this.guardar(nombre, s.x(), s.y(), s.z())));
 		}
-		this.abrirMenu(nombre, "Tiene que aceptar tu petición", l, x, y);
+		l.add(new Opcion("Quitar de la lista", VentanaPropia.CORAL, () -> GentePropia.sitios.remove(s)));
+		this.abrirMenu(nombre, "De " + s.de() + " · " + donde(s.mundo(), s.x(), s.z()), l, 0, 0);
+	}
+
+	// ---- Los amigos ----
+
+	private static Persona persona(UUID id) {
+		return GentePropia.gente.amigos().stream().filter(p -> p.id().equals(id)).findFirst().orElse(null);
+	}
+
+	/** Dónde está, o null si no se puede saber. */
+	private static Amigo sitio(Persona p) {
+		return AmigosEnElMapa.amigos.stream().filter(a -> a.id().equals(p.id())).findFirst().orElse(null);
+	}
+
+	private void pedir(Que que, Persona p) {
+		GentePropia.pedir(que, p == null ? null : p.id(), this.busca());
+	}
+
+	/** Lo que se busca entre los jugadores, o vacío si aún faltan letras. */
+	private String busca() {
+		String t = this.buscador.texto();
+		return Puntos.coordenadas(t) == null && BuscarPayload.bastan(t) ? t : "";
+	}
+
+	/** La lista se renueva mientras el mapa está abierto; una búsqueda sale en cuanto se deja de escribir. */
+	private void renovar(long ahora) {
+		String t = this.busca();
+		if (!t.equals(this.escrito)) {
+			this.escrito = t;
+			this.letra = ahora;
+		}
+		if (ahora - this.pedida > RENUEVA || !t.equals(this.pedido) && ahora - this.letra > LETRA) {
+			this.pedida = ahora;
+			this.pedido = t;
+			this.pedir(Que.VER, null);
+		}
+	}
+
+	private Runnable preguntarAnadir(Persona p) {
+		return this.preguntar("¿Añadir a " + p.nombre() + "?", "Podrá construir y abrir cofres en tus parcelas y en tus bases.", "Sí, añadir", VentanaPropia.ORO, () -> {
+			this.pedir(Que.ANADIR, p);
+			if (this.anade) {
+				this.anadir(false);
+			}
+		});
+	}
+
+	private void menuPersona(Persona p, float x, float y) {
+		String n = p.nombre();
+		Amigo a = sitio(p);
+		List<Opcion> l = new ArrayList<>();
+		if (p.trato() == Trato.TE_ANADIO) {
+			l.add(new Opcion("Añadir", VentanaPropia.ORO, this.preguntarAnadir(p)));
+		}
+		if (a != null && a.mundo() == this.mundo()) {
+			this.ir(l, n, a.x(), a.y(), a.z());
+		}
+		if (p.parcela() != null && this.mundo() == Level.OVERWORLD) {
+			l.add(new Opcion("Guíame a su parcela", VentanaPropia.BLANCO, () -> Puntos.ir("Parcela de " + n, p.parcela().getX(), p.parcela().getY(), p.parcela().getZ())));
+		}
+		if (p.enLinea()) {
+			l.add(new Opcion("Escribir un mensaje", VentanaPropia.BLANCO, () -> Minecraft.getInstance().gui.setScreen(new ChatScreen("/mensaje " + n + " ", false))));
+		}
+		if (p.trato() == Trato.MUTUO) {
+			l.add(new Opcion(p.escondido() ? "Mostrarle dónde estoy" : "Ocultarle dónde estoy", VentanaPropia.BLANCO, () -> this.pedir(Que.ESCONDERME, p)));
+		}
+		l.add(p.trato() == Trato.TE_ANADIO ? new Opcion("Descartar", VentanaPropia.CORAL, () -> this.pedir(Que.DESCARTAR, p))
+			: new Opcion("Quitar de mis amigos", VentanaPropia.CORAL, this.preguntar("¿Quitar a " + n + "?", "Ya no construirá contigo ni os veréis en el mapa.", "Sí, quitar", VentanaPropia.CORAL, () -> this.pedir(Que.QUITAR, p))));
+		this.abrirMenu(n, estado(p, a), l, x, y);
+	}
+
+	private static String estado(Persona p, Amigo a) {
+		String aqui = p.enLinea() ? "En línea" : "Sin conexión";
+		return switch (p.trato()) {
+			case TE_ANADIO -> "Te ha añadido";
+			case ESPERA -> "Falta que te añada";
+			case MUTUO -> p.escondido() ? aqui + " · No ve dónde estás" : a != null ? donde(a.mundo(), a.x(), a.z()) : aqui;
+			default -> aqui + (p.bedrock() ? " · Bedrock" : "");
+		};
+	}
+
+	private Fila deAmigo(Persona p) {
+		Amigo a = sitio(p);
+		boolean nuevo = p.trato() == Trato.TE_ANADIO;
+		return new Fila("a" + p.id(), p.nombre(), estado(p, a), llano(p.nombre()), (q, x, y) -> retrato(q, p, x, y),
+			a != null && a.mundo() == this.mundo() ? () -> this.centrar(a.x(), a.z()) : null, nuevo ? "Añadir" : "Opciones", nuevo, nuevo ? this.preguntarAnadir(p) : null, () -> this.menuPersona(p, 0, 0));
+	}
+
+	/** Alguien que aún no está en su lista. */
+	private Fila deJugador(Persona p) {
+		return new Fila("j" + p.id(), p.nombre(), estado(p, null), "", (q, x, y) -> retrato(q, p, x, y), null, "Añadir", true, this.preguntarAnadir(p), null);
+	}
+
+	/** Su cara, apagada si no está en línea. */
+	private static void retrato(Pintor q, Persona p, float x, float y) {
+		q.cara(VentanaPropia.piel(p.nombre()), true, x - 14, y - 14, 28, 6, VentanaPropia.CARTA);
+		if (p.enLinea()) {
+			q.caja(x + 7, y + 7, 11, 11, 5.5F, VentanaPropia.CARTA);
+			q.caja(x + 9, y + 9, 7, 7, 3.5F, VentanaPropia.VERDE);
+		} else {
+			q.caja(x - 14, y - 14, 28, 28, 6, 0x90101A35);
+		}
+	}
+
+	/** Primero quien espera respuesta y, después, quien está más cerca. */
+	private List<Fila> amigos() {
+		return GentePropia.gente.amigos().stream().sorted(Comparator.comparingInt((Persona p) -> p.trato() == Trato.TE_ANADIO ? 0 : sitio(p) != null ? 1 : p.enLinea() ? 2 : 3)
+			.thenComparingDouble(p -> {
+				Amigo a = sitio(p);
+				return a == null ? 0 : a.mundo() == this.mundo() ? Puntos.lejos(a.x(), a.z()) : Double.MAX_VALUE;
+			}).thenComparing(Persona::nombre, String.CASE_INSENSITIVE_ORDER)).map(this::deAmigo).toList();
+	}
+
+	private Grupo grupoAmigos(List<Fila> todos) {
+		List<Fila> l = new ArrayList<>(todos);
+		long fuera = GentePropia.gente.amigos().stream().filter(p -> !p.enLinea() && p.trato() != Trato.TE_ANADIO).count();
+		if (fuera > AUSENTES) {
+			if (!this.ausentes) {
+				l = new ArrayList<>(l.subList(0, l.size() - (int) fuera));
+			}
+			l.add(new Fila("ausentes", fuera + " sin conexión", "Tus otros amigos", "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32),
+				null, this.ausentes ? "Ocultar" : "Ver", false, () -> this.ausentes = !this.ausentes, null));
+		}
+		l.add(new Fila("anadir", "Añadir un amigo", "Busca su nombre", "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32), null, "Buscar", todos.isEmpty(), () -> this.anadir(true), null));
+		boolean oculto = GentePropia.gente.oculto();
+		return new Grupo("Amigos", l, null, todos.isEmpty() ? null : new Lado(oculto ? "ocultar" : "ver", oculto ? "No me ven" : "Me ven", oculto, () -> this.pedir(Que.OCULTARME, null)));
+	}
+
+	/** Los jugadores que ha encontrado el servidor para lo que se ve escrito, sin los que ya están en la lista. */
+	private List<Fila> hallados() {
+		if (!GentePropia.gente.busca().equals(this.busca())) {
+			return List.of();
+		}
+		return GentePropia.gente.hallados().stream().filter(p -> persona(p.id()) == null || this.anade).map(p -> {
+			Persona suya = persona(p.id());
+			return suya == null ? this.deJugador(p) : this.deAmigo(suya);
+		}).toList();
+	}
+
+	private List<Grupo> paraAnadir() {
+		String t = this.buscador.texto();
+		if (t.isEmpty()) {
+			var c = Minecraft.getInstance().getConnection();
+			UUID yo = Minecraft.getInstance().player.getUUID();
+			List<Fila> l = new ArrayList<>(GentePropia.gente.amigos().stream().filter(p -> p.trato() == Trato.TE_ANADIO).map(this::deAmigo).toList());
+			c.getListedOnlinePlayers().stream().filter(i -> !i.getProfile().id().equals(yo) && persona(i.getProfile().id()) == null)
+				.sorted(Comparator.comparing(i -> i.getProfile().name(), String.CASE_INSENSITIVE_ORDER))
+				.forEach(i -> l.add(this.deJugador(new Persona(i.getProfile().id(), i.getProfile().name(), Trato.NADA, true, i.getProfile().id().getMostSignificantBits() == 0, false, null))));
+			return List.of(new Grupo("Jugadores en línea", l, "Escribe tres letras del nombre para buscarlo."));
+		}
+		boolean espera = !GentePropia.gente.busca().equals(this.busca());
+		return List.of(new Grupo("Jugadores", BuscarPayload.bastan(t) ? this.hallados() : List.of(), !BuscarPayload.bastan(t) ? "Escribe al menos tres letras." : espera ? "Buscando…" : "No hay ningún jugador con ese nombre."));
 	}
 
 	private void guardar(int x, int y, int z) {
-		SitioPropio s = SitioPropio.nuevo(this.pantalla, "", x, y, z);
+		this.guardar("", x, y, z);
+	}
+
+	private void guardar(String nombre, int x, int y, int z) {
+		SitioPropio s = SitioPropio.nuevo(this.pantalla, nombre, x, y, z);
 		if (s != null) {
 			Minecraft.getInstance().gui.setScreen(s);
 		}
@@ -464,13 +694,14 @@ public final class MapaPropio {
 
 	// ---- Las filas del panel ----
 
-	private record Grupo(String titulo, List<Fila> filas, String vacio) {
+	/** Un botón pequeño a la derecha del título. */
+	private record Lado(String icono, String texto, boolean apagado, Runnable que) {
 	}
 
-	private static String nombre(UUID id) {
-		var c = Minecraft.getInstance().getConnection();
-		var i = c == null ? null : c.getPlayerInfo(id);
-		return i == null ? "Amigo" : i.getProfile().name();
+	private record Grupo(String titulo, List<Fila> filas, String vacio, Lado lado) {
+		Grupo(String titulo, List<Fila> filas, String vacio) {
+			this(titulo, filas, vacio, null);
+		}
 	}
 
 	private static String donde(ResourceKey<Level> mundo, int x, int z) {
@@ -482,8 +713,11 @@ public final class MapaPropio {
 	}
 
 	private List<Grupo> filas() {
+		if (this.anade) {
+			return this.paraAnadir();
+		}
 		String busca = llano(this.buscador.texto());
-		List<Fila> viajes = new ArrayList<>(), postes = new ArrayList<>(), casas = new ArrayList<>(), sitios = new ArrayList<>(), amigos = new ArrayList<>();
+		List<Fila> viajes = new ArrayList<>(), postes = new ArrayList<>(), casas = new ArrayList<>(), sitios = new ArrayList<>(), enviados = new ArrayList<>();
 		for (Lugar q : LugaresPropios.lugares) {
 			Fila f = new Fila("l" + q.figura() + q.nombre(), q.nombre(), donde(q.mundo(), q.x(), q.z()), llano(q.nombre()), (p, x, y) -> p.figura(q.figura(), x - 16, y - 16, 32),
 				q.mundo() == this.mundo() ? () -> this.centrar(q.x(), q.z()) : null, q.orden().isEmpty() ? null : "Viajar", true, () -> this.orden(q.orden()),
@@ -509,17 +743,22 @@ public final class MapaPropio {
 			sitios.add(new Fila("p" + System.identityHashCode(w), n, (guia ? "Guía · " : w.isDisabled() ? "Oculto · " : "") + Puntos.distancia(w.getX(), w.getZ()), llano(n), (p, x, y) -> ficha(p, w, x, y),
 				() -> this.centrar(w.getX(), w.getZ()), "Opciones", false, null, () -> this.menuPunto(w, 0, 0)));
 		}
-		for (Amigo a : AmigosEnElMapa.amigos) {
-			String n = nombre(a.id());
-			amigos.add(new Fila("a" + a.id(), n, donde(a.mundo(), a.x(), a.z()), llano(n), (p, x, y) -> p.cara(VentanaPropia.piel(n), true, x - 14, y - 14, 28, 6, VentanaPropia.CARTA),
-				a.mundo() == this.mundo() ? () -> this.centrar(a.x(), a.z()) : null, "Opciones", false, null, () -> this.menuAmigo(a, 0, 0)));
+		for (SitioPayload e : GentePropia.sitios) {
+			boolean aqui = e.mundo() == this.mundo();
+			String n = GentePropia.nombre(e);
+			enviados.add(new Fila("e" + System.identityHashCode(e), e.nombre().isEmpty() ? e.de() : n, e.nombre().isEmpty() || n.contains(e.de()) ? donde(e.mundo(), e.x(), e.z()) : "De " + e.de(), llano(n + " " + e.de()), (p, x, y) -> p.figura("descubre", x - 16, y - 16, 32),
+				aqui ? () -> this.centrar(e.x(), e.z()) : null, aqui ? "Guíame" : "Opciones", aqui, aqui ? () -> Puntos.ir(n, e.x(), e.y(), e.z()) : null, () -> this.menuEnviado(e)));
 		}
+		List<Fila> amigos = this.amigos();
 		List<Grupo> l = new ArrayList<>();
 		if (busca.isEmpty()) {
+			if (!enviados.isEmpty()) {
+				l.add(new Grupo("Te han enviado", enviados, null));
+			}
 			l.add(new Grupo("Viajar", viajes, null));
 			l.add(new Grupo(caben == 0 ? "Mis casas" : "Mis casas · " + cuantas + " de " + caben, casas, null));
-			if (!amigos.isEmpty()) {
-				l.add(new Grupo("Amigos", amigos, null));
+			if (GentePropia.disponible()) {
+				l.add(this.grupoAmigos(amigos));
 			}
 			l.add(new Grupo("Mis sitios", sitios, "Haz clic derecho en el mapa para guardar un sitio."));
 			return l;
@@ -536,8 +775,13 @@ public final class MapaPropio {
 		grupo(l, "Postes de viaje", postes, busca);
 		grupo(l, "Amigos", amigos, busca);
 		grupo(l, "Mis sitios", sitios, busca);
+		grupo(l, "Te han enviado", enviados, busca);
+		List<Fila> hallados = this.hallados();
+		if (!hallados.isEmpty()) {
+			l.add(new Grupo("Jugadores", hallados, null));
+		}
 		if (l.isEmpty()) {
-			l.add(new Grupo("Sin resultados", List.of(), "Escribe un nombre o unas coordenadas, como 120 -300."));
+			l.add(new Grupo("Sin resultados", List.of(), BuscarPayload.bastan(this.buscador.texto()) ? "Escribe un nombre o unas coordenadas, como 120 -300." : "Para buscar a un jugador, escribe tres letras."));
 		}
 		return l;
 	}
@@ -597,6 +841,7 @@ public final class MapaPropio {
 		this.zonas.clear();
 		this.mano = false;
 		this.nota = null;
+		this.renovar(ahora);
 		g.nextStratum();
 		Pintor p = new Pintor(g);
 		this.unidad = p.unidad();
@@ -634,6 +879,7 @@ public final class MapaPropio {
 			var t = tumbas.get(i).sitio();
 			todos.add(0, new Lugar("tumba", i == 0 ? "Mi tumba" : "Otra tumba", t.dimension(), t.pos().getX(), t.pos().getY(), t.pos().getZ(), i == 0 ? "tumba" : ""));
 		}
+		GentePropia.sitios.forEach(s -> todos.add(new Lugar("descubre", GentePropia.nombre(s), s.mundo(), s.x(), s.y(), s.z(), "")));
 		List<Marca> ahora = new ArrayList<>();
 		for (Lugar q : todos) {
 			float x = p.ancho / 2F + (float) (q.x() + .5 - cx) * porBloque, y = p.alto / 2F + (float) (q.z() + .5 - cz) * porBloque;
@@ -667,7 +913,7 @@ public final class MapaPropio {
 
 	/** Abajo, qué coordenadas hay bajo el ratón y para qué sirve el clic derecho. */
 	private void pie(Pintor p) {
-		String donde = Puntos.escribir(entero(bloqueX), entero(bloqueY), entero(bloqueZ)), clic = "Clic derecho: guardar el sitio o ir hasta él";
+		String donde = Puntos.escribir(entero(bloqueX), entero(bloqueY), entero(bloqueZ)), clic = "Clic derecho: guardar el sitio, ir hasta él o enviarlo a un amigo";
 		float a = p.mide("gruesa_13", donde), b = p.mide("fina_12", clic), izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN;
 		boolean cabe = a + b + 44 < hueco;
 		float w = a + (cabe ? b + 20 : 0) + 24, x = izq + (hueco - w) / 2, y = p.alto - MARGEN - 26;
@@ -686,10 +932,13 @@ public final class MapaPropio {
 			return;
 		}
 		float izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN - 38 - 12;
-		String t = p.recortar("gruesa_13", this.aviso, Math.round(hueco - 28));
-		float w = p.mide("gruesa_13", t) + 28;
-		Etiqueta.caja(p, izq + (hueco - w) / 2, MARGEN, w, 32);
-		p.texto("gruesa_13", t, izq + (hueco - w) / 2 + 14, MARGEN + 20.5F, VentanaPropia.BLANCO);
+		List<String> t = Tarjetas.partir(p, "gruesa_13", this.aviso, Math.min(hueco - 28, 420), 2);
+		float w = t.stream().mapToInt(q -> p.mide("gruesa_13", q)).max().orElse(0) + 28, y = MARGEN + 20.5F;
+		Etiqueta.caja(p, izq + (hueco - w) / 2, MARGEN, w, 32 + 17 * (t.size() - 1));
+		for (String q : t) {
+			p.texto("gruesa_13", q, izq + (hueco - p.mide("gruesa_13", q)) / 2, y, VentanaPropia.BLANCO);
+			y += 17;
+		}
 	}
 
 	private void panel(Pintor p) {
@@ -699,8 +948,8 @@ public final class MapaPropio {
 		VentanaPropia.marco(p, x, y, ANCHO, h);
 		VentanaPropia.cabecera(p, x, y, ANCHO, CABECERA, "amanecer_c", ANCHO, CABECERA);
 		VentanaPropia.bajoCabecera(p, x, y + CABECERA, ANCHO);
-		p.figura("descubre", x + 12, y + 3, 42);
-		p.texto("gruesa_18", "Mapa", x + 64, y + CABECERA / 2F + 6, 0xFFFFFFFF);
+		p.figura(this.anade ? "amigos" : "descubre", x + 12, y + 3, 42);
+		p.texto("gruesa_18", this.anade ? "Añadir un amigo" : "Mapa", x + 64, y + CABECERA / 2F + 6, 0xFFFFFFFF);
 		cerrar(p, x + ANCHO - 38, y + 10, this.zona(x + ANCHO - 38, y + 10, 28, 28, this.pantalla::onClose, null));
 		float cx = x + 14, cy = y + CABECERA + 14, cw = ANCHO - 28;
 		this.zonas.removeIf(q -> q.que == null); // El fondo del panel no debe tapar la casilla de escribir.
@@ -714,12 +963,12 @@ public final class MapaPropio {
 		float pie = 34 + 14, alto = y + h - pie - 10 - cy;
 		this.lista(p, cx, cy, cw, alto);
 		float by = y + h - pie;
-		boolean encima = this.zona(cx, by, cw, 34, () -> {
+		boolean encima = this.zona(cx, by, cw, 34, this.anade ? () -> this.anadir(false) : () -> {
 			var j = Minecraft.getInstance().player;
 			this.guardar(j.getBlockX(), j.getBlockY(), j.getBlockZ());
 		}, null);
 		VentanaPropia.macizo(p, cx, by, cw, 34, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, this.suave("aqui", encima), 0);
-		String t = "Guardar el sitio en el que estoy";
+		String t = this.anade ? "Volver al mapa" : "Guardar el sitio en el que estoy";
 		p.texto("gruesa_13", t, cx + (cw - p.mide("gruesa_13", t)) / 2F, by + 20, 0xFFFFFFFF);
 	}
 
@@ -736,7 +985,7 @@ public final class MapaPropio {
 		p.recortar(x - 4, y, w + 8, h);
 		float cy = y - this.baja;
 		for (Grupo q : grupos) {
-			VentanaPropia.seccion(p, q.titulo, x, cy + 18, w);
+			VentanaPropia.seccion(p, q.titulo, x, cy + 18, q.lado == null ? w : w - this.lado(p, q.lado, x + w, cy + 3, y, y + h) - 8);
 			cy += TITULO;
 			if (q.filas.isEmpty()) {
 				p.texto("fina_10", p.recortar("fina_10", q.vacio, w), x + 2, cy + 10, VentanaPropia.SUAVE);
@@ -758,6 +1007,18 @@ public final class MapaPropio {
 		}
 	}
 
+	/** @param derecha dónde termina. @return lo que ocupa */
+	private float lado(Pintor p, Lado l, float derecha, float y, float techo, float suelo) {
+		float w = p.mide("gruesa_10", l.texto) + 34, x = derecha - w, arriba = Math.max(y, techo), alto = Math.min(y + 22, suelo) - arriba;
+		float k = this.suave("lado" + l.icono, alto > 0 && this.zona(x, arriba, w, alto, l.que, null));
+		p.caja(x, y, w, 21, 10.5F, ARGB.srgbLerp(k, VentanaPropia.CARTA, VentanaPropia.CARTA2));
+		p.borde(x, y, w, 21, 10.5F, 1, ARGB.srgbLerp(k, VentanaPropia.LINEA, VentanaPropia.FILO));
+		int tono = l.apagado ? VentanaPropia.APAGADO : VentanaPropia.CIELO;
+		p.icono(l.icono, x + 15, y + 10.5F, 14, tono);
+		p.texto("gruesa_10", l.texto, x + 25, y + 14, tono);
+		return w;
+	}
+
 	private void fila(Pintor p, Fila f, float x, float y, float w, float techo, float suelo) {
 		float arriba = Math.max(y, techo), alto = Math.min(y + FILA, suelo) - arriba;
 		boolean encima = f.centrar != null && this.zona(x, arriba, w, alto, f.centrar, null);
@@ -773,10 +1034,14 @@ public final class MapaPropio {
 		float ba = Math.max(by, techo), bh = Math.min(by + 26, suelo) - ba;
 		Runnable opciones = f.menu == null ? null : () -> {
 			f.menu.run();
-			this.menuX = x + w + 14;
+			this.menuX = x + w + 24;
 			this.menuY = y;
 		};
-		boolean en = bh > 0 && this.zona(bx, ba, bw, bh, f.que == null ? opciones : f.que, null);
+		boolean en = bh > 0 && this.zona(bx, ba, bw, bh, f.que == null ? opciones : () -> { // Si pregunta algo antes, sale junto a la fila.
+			this.menuX = x + w + 24;
+			this.menuY = y;
+			f.que.run();
+		}, null);
 		float k = this.suave(f.clave + "b", en);
 		if (f.dorado) {
 			VentanaPropia.dorado(p, bx, by, bw, 26, k, 0);
@@ -826,18 +1091,22 @@ public final class MapaPropio {
 	}
 
 	private void menu(Pintor p) {
-		boolean seguro = this.menuTitulo.startsWith("¿");
-		float w = MENU, h = 46 + this.menu.size() * (OPCION + 4) + 8;
+		boolean seguro = this.menuTitulo.startsWith("¿") && !this.menuTitulo.startsWith("¿Añadir");
+		List<String> detalle = Tarjetas.partir(p, "fina_10", this.menuDetalle, MENU - 24, 2);
+		float mas = 13 * (detalle.size() - 1);
+		float w = MENU, h = 46 + mas + this.menu.size() * (OPCION + 4) + 8;
 		float x = Math.clamp(this.menuX, 6, p.ancho - w - 6), y = Math.clamp(this.menuY, 6, p.alto - h - 6);
 		VentanaPropia.tintar(seguro ? Tinte.ALERTA : Tinte.AZUL);
 		this.zona(x, y, w, h, () -> {}, null);
 		VentanaPropia.marco(p, x, y, w, h);
-		p.caja(x, y, w, 42, 14, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
-		p.caja(x, y + 27, w, 15, 0, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
-		VentanaPropia.bajoCabecera(p, x, y + 42, w);
+		p.caja(x, y, w, 42 + mas, 14, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
+		p.caja(x, y + 27 + mas, w, 15, 0, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
+		VentanaPropia.bajoCabecera(p, x, y + 42 + mas, w);
 		p.texto("gruesa_13", p.recortar("gruesa_13", this.menuTitulo, w - 24), x + 12, y + 18, 0xFFFFFFFF);
-		p.texto("fina_10", p.recortar("fina_10", this.menuDetalle, w - 24), x + 12, y + 32, ARGB.color(230, 0xFFFFFFFF));
-		float cy = y + 50;
+		for (int i = 0; i < detalle.size(); i++) {
+			p.texto("fina_10", detalle.get(i), x + 12, y + 32 + 13 * i, ARGB.color(230, 0xFFFFFFFF));
+		}
+		float cy = y + 50 + mas;
 		for (Opcion o : this.menu) {
 			boolean encima = this.zona(x + 8, cy, w - 16, OPCION, () -> {
 				this.menu = List.of();

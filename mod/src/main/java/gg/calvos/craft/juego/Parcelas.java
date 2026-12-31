@@ -165,6 +165,9 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
+		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
+		Set<UUID> escondidos = new HashSet<>();
+		Set<UUID> descartados = new HashSet<>();
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;
@@ -479,6 +482,14 @@ public final class Parcelas {
 		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
 	}
 
+	/** De cada jugador, quiénes lo han añadido. */
+	static Map<UUID, Set<UUID>> quienesAnadieron() {
+		Map<UUID, Set<UUID>> l = new HashMap<>();
+		datos.cuentas.forEach((dueno, c) -> c.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(dueno)));
+		datos.parcelas.values().stream().filter(t -> t.dueno != null).forEach(t -> t.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(t.dueno)));
+		return l;
+	}
+
 	static boolean esAmigo(UUID dueno, UUID quien) {
 		return cuenta(dueno).amigos.contains(quien) || de(dueno).stream().anyMatch(p -> titulo(p.id()).amigos.contains(quien));
 	}
@@ -584,7 +595,7 @@ public final class Parcelas {
 	}
 
 	static double bote() {
-		return datos.bote;
+		return Math.max(Suerte.BOTE, datos.bote); // El guardado puede venir de cuando empezaba con menos.
 	}
 
 	/** Se guarda con el siguiente cambio. */

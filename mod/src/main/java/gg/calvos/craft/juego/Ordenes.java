@@ -33,7 +33,7 @@ public final class Ordenes {
 	);
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
-		Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
+		Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo")), Map.entry("amigos", Set.of("sitio")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
 		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino")),
 		Map.entry("taller", Set.of("bazar", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("suerte", Set.of("girar", "jugar")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);

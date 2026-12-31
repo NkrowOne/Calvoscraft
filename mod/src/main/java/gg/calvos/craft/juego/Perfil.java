@@ -404,7 +404,7 @@ public final class Perfil {
 
 	/** Solo dice por dónde anda si los dos se han añadido y no se oculta, como en el mapa. */
 	private static String donde(ServerPlayer j, ServerPlayer amigo) {
-		if (!Amigos.mutuos(j.getUUID(), amigo.getUUID()) || Amigos.oculto(amigo) || Amigos.oculto(j) || !Amigos.localizable(amigo, j)) {
+		if (!Amigos.seVen(j, amigo) || !Amigos.localizable(amigo, j)) {
 			return "En línea";
 		}
 		var mundo = amigo.level().dimension();
