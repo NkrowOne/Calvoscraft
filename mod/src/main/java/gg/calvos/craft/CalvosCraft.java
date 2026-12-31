@@ -37,6 +37,7 @@ import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Lista;
+import gg.calvos.craft.juego.Lugares;
 import gg.calvos.craft.juego.Luz;
 import gg.calvos.craft.juego.MenuMusica;
 import gg.calvos.craft.juego.Mercado;
@@ -78,6 +79,7 @@ import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
+import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
 import gg.calvos.craft.red.TumbasPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
@@ -124,6 +126,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
@@ -233,6 +236,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vistas.tick(s);
 			Lista.tick(s);
 			Amigos.tick(s);
+			Lugares.tick(s);
 			TituloVisible.tick(s);
 			if (MUSICA) {
 				Musica.tick(s);
@@ -279,6 +283,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Acceso.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
 			Amigos.olvidar(j.getUUID());
+			Lugares.olvidar(j.getUUID());
 			TituloVisible.salir(j);
 			if (MUSICA) {
 				MenuMusica.salir(j.getUUID());

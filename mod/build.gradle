@@ -20,7 +20,7 @@ repositories {
     maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 }
 
-configurations { geyser; floodgate; animaciones }
+configurations { geyser; floodgate; animaciones; mapas }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -39,6 +39,9 @@ dependencies {
     compileOnly files({ configurations.animaciones.files.collectMany { zipTree(it).matching { include 'META-INF/jars/services-*.jar' }.files } })
     compileOnly "maven.modrinth:xaeros-minimap:${project.xaero_minimap_version}"
     compileOnly "maven.modrinth:xaeros-world-map:${project.xaero_map_version}"
+    // Las pantallas de los dos mapas heredan de su biblioteca, que va dentro de cada uno.
+    mapas "maven.modrinth:xaeros-world-map:${project.xaero_map_version}"
+    compileOnly files({ configurations.mapas.files.collectMany { zipTree(it).matching { include 'META-INF/jars/xaerolib-*.jar' }.files } })
     compileOnly "maven.modrinth:universal-graves:${project.graves_version}"
     compileOnly "maven.modrinth:jade:${project.jade_version}"
     compileOnly "maven.modrinth:iris:${project.iris_version}"
