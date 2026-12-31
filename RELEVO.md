@@ -270,6 +270,27 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - Un mueble o una cama tiene que caber entero en la parcela.
 - Música: los jugadores la graban y la suben con `/musica`; las subidas de `/audioplayer` quedan para administradores. Límites de cada jugador (`Canciones.java`): 10 canciones, de 10 MB y 5 minutos cada una; entre todos, 1 GB. Se retiran en `/admin`, Servidor, Canciones: la retirada deja de sonar y no se puede volver a subir. Lo decidido se guarda en `world/calvoscraft/musica.json` y los archivos, en `world/audio_player_data/`.
 
+## Amigos en el launcher
+
+La lista es una, la de `Amistades.java`. El launcher la lee y la cambia sin entrar en el juego, por el mismo puerto (25565): pregunta como quien mira el estado del servidor, con la petición firmada en el campo de la dirección del primer paquete.
+
+    calvoscraft-amigos/1/<cuenta>/<hora>/<qué>/<quién>/<firma>
+
+- **cuenta**: el UUID, sin guiones. **hora**: milisegundos desde 1970; se admiten dos minutos de diferencia.
+- **qué**: `ver`, `buscar`, `pedir`, `aceptar`, `rechazar`, `cancelar` o `quitar`. **quién**: `-` en `ver`; de 3 a 17 letras en `buscar`; en las demás, el UUID sin guiones (en `pedir`, también el nombre completo).
+- **firma**: HMAC-SHA256 de lo que va antes de la última barra, en hexadecimal. Lo que cambia algo solo se puede enviar una vez.
+
+La respuesta va en `description`, como texto JSON:
+
+    {"v":1,"ahora":1798737000000,"ok":true,"mensaje":"Solicitud de amistad enviada a Marta_99.",
+     "lista":[["<id>","Marta_99","amigo",1]],"hallados":[["<id>","Marta_12","nada",0]]}
+
+- Cada persona: id, nombre, trato (`amigo`, `recibida`, `enviada` o `nada`) y si está en línea. Lo que se añada, al final: los launchers instalados no se actualizan a la vez que el servidor. `hallados` solo llega con `buscar`.
+- Si `ok` es falso, `error` dice por qué: `llave` (la firma no vale; el launcher borra la llave y espera otra), `hora` (repite con la de `ahora`), `espera` (demasiadas preguntas) o `no` (el motivo está en `mensaje`).
+- Una cuenta que no existe y una firma incorrecta reciben la misma respuesta.
+
+La **llave** sale del secreto de `world/calvoscraft/launcher.json` y de la contraseña: es la misma en todos los ordenadores y cambia con ella. El servidor la envía al iniciar sesión, solo a quien ha abierto el juego con el launcher. El mod la deja en `.calvoscraft-launcher/friends-key.json`, y el launcher la guarda cifrada y borra el archivo. No sirve para entrar en la cuenta. Si se pierde el secreto, cada jugador recibe otra llave la siguiente vez que entre.
+
 ## Qué falta
 
 1. **Probar en el mundo real**: un móvil con Bedrock, la voz entre dos personas, el instalador en un Windows de verdad, el modpack en Prism y Modrinth, el puente con Discord y 30 jugadores a la vez.
@@ -327,6 +348,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 | Pantalla de carga del juego, de día y de noche según el reloj del ordenador | `mod/.../cliente/PantallaCarga.java` y `mod/.../mixin/LoadingOverlayMixin.java`; el dibujo, `herramientas/generar_carga.py`, que con `--launcher .../public/img/apertura` escribe también el del final de la apertura del launcher. La regla de la hora está repetida en el launcher (`src/lib/daytime.ts`): cambia las dos a la vez |
 | Lo que recibe el juego de CalvosCraft Launcher | `mod/.../cliente/CalvosCraftCliente.java` lo manda y `mod/.../juego/Acceso.java` lo recibe; lo que descarga sale de `web/crear_descargas.py` y `web/servidor.js` |
 | Fondos animados de CalvosCraft Launcher, por capas | `web/portada/crear_launcher.py CARPETA`, con la luz de `web/portada/cine.py` |
+| Amigos en CalvosCraft Launcher: la lista, las solicitudes y la llave de cada cuenta | `mod/.../juego/AccesoLauncher.java`, `mod/.../cliente/LlaveAmigos.java` y, en el launcher, `src-tauri/src/social.rs`. El formato, en «Amigos en el launcher» |
 | Con quién ha coincidido el jugador a menos de 4 chunks, para «Amigos» de CalvosCraft Launcher | `mod/.../cliente/Recientes.java` lo escribe en `.calvoscraft-launcher/recent-players.json`, solo en su ordenador |
 | Vincular la cuenta de Discord, su recompensa y los avisos privados | `mod/.../juego/Vinculos.java` y `mod/.../juego/Central.java`; en IA-Calva-Ivy, `src/calvoscraft/` |
 | Chat con Ivy y puente Discord | `mod/.../juego/IvyChat.java` y `mod/.../juego/Discord.java` |

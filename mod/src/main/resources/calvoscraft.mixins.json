@@ -126,6 +126,7 @@
     "MartilloMixin",
     "ChunkMapAccessor",
     "MinecraftServerMixin",
+    "ServerHandshakePacketListenerImplMixin",
     "MobMixin",
     "MuebleDePieMixin",
     "MuebleQueGuardaMixin",
