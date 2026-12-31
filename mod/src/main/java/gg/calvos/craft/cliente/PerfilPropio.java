@@ -16,7 +16,7 @@ final class PerfilPropio {
 	private static final int ANCHO = 780, CABECERA = 104, DENTRO = 348, MARGEN = 16, AIRE = 8, TITULO = 24, LADO = 270, PIE = 40, FILA = 75, AVISO = 54;
 	private static final int ROJO = 0xFFF0504C;
 	/** Lo que se ve la foto del fondo de una tarjeta, de 0 a 1. */
-	private static final float FOTO = .72F;
+	private static final float FOTO = .88F;
 	private static final Map<String, Tinte> TINTES = Map.of("hoy", Tinte.AZUL, "progreso", Tinte.BRONCE, "casa", Tinte.VERDE, "ciudad", Tinte.INDIGO, "amigos", Tinte.ROSA, "ajustes", Tinte.ACERO);
 	/** La que se vio la última vez: al volver de otro menú se abre en ella. */
 	private static String ultima = "hoy";
@@ -145,9 +145,9 @@ final class PerfilPropio {
 		}
 		for (Boton b : this.zonas("monedas")) {
 			int cuantas = Math.max(0, Monedas.leer(VentanaPropia.plano(b.getMessage())));
-			float ancho = Monedas.todo(cuantas, 32);
-			this.poner(b, der - 4 - ancho, y + 14, ancho, 44, true);
-			Monedas.pintar(p, cuantas, der - 4, y + 56 + b.hundido, 32, b.sobre);
+			float ancho = Monedas.todo(cuantas, 26);
+			this.poner(b, der - 6 - ancho, y + 14, ancho, 44, true);
+			Monedas.pintar(p, cuantas, der - 6, y + 48 + b.hundido, 26, b.sobre);
 		}
 		List<Boton> pestanas = this.zonas("pestana");
 		float cada = (w - 2 * MARGEN - 7 * (pestanas.size() - 1)) / Math.max(1, pestanas.size()), px = x + MARGEN;
@@ -392,7 +392,11 @@ final class PerfilPropio {
 		}
 		float c = y + h / 2, der = x + w - 13, tx = x + h;
 		String derecha = b.marcas.containsKey("pulsa") ? b.marcas.get("pulsa") : null;
-		Fotos.lado(p, b.marcas, x + 1, y + 1 + 2 * b.hundido, w - 2, h - 5 - 2 * b.hundido, tx + largo(p, b), derecha != null ? der - p.mide("gruesa_13", derecha) - 28 : b.marcas.containsKey("cuenta") ? der - 86 : der, FOTO + .2F * b.sobre);
+		boolean foto = Fotos.lado(p, b.marcas, x + 1, y + 1 + 2 * b.hundido, w - 2, h - 5 - 2 * b.hundido, tx + largo(p, b), derecha != null ? der - p.mide("gruesa_13", derecha) - 28 : b.marcas.containsKey("cuenta") ? der - 86 : der, FOTO + .12F * b.sobre);
+		if (foto && derecha == null && b.marcas.containsKey("cuenta")) {
+			// La cifra y su barra van encima de la foto: ahí se oscurece para que se lean.
+			p.caja(der - 130, y + 1 + 2 * b.hundido, x + w - 1 - der + 130, h - 5 - 2 * b.hundido, 9, 0x000B1428, 0xD00B1428, true);
+		}
 		String cara = b.marcas.get("cara"), estado = b.marcas.get("puesto");
 		if (cara != null) {
 			p.cara(VentanaPropia.piel(cara), true, x + (h - 38) / 2, c - 19, 38, 7, ARGB.srgbLerp(.3F + .7F * b.sobre, VentanaPropia.CARTA, VentanaPropia.CARTA2));

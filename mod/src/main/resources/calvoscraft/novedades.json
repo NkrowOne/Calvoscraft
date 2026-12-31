@@ -77,8 +77,8 @@
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
      "Cada menú tiene ahora su color y su paisaje: verde en tu casa, dorado en las monedas, granate en la armería, morado en el baúl.",
-     "Tus monedas se ven en oro, junto a un montón que crece cuantas más tienes.",
-     {"texto": "Los eventos, los juegos y otras opciones llevan de fondo una foto del lugar.", "solo": "java"},
+     "Tus monedas se ven en oro, junto a una moneda con la corona.",
+     {"texto": "Los eventos, los juegos y otras opciones llevan una imagen de fondo.", "solo": "java"},
      "Antes de borrar, quitar o retirar algo, el juego te pregunta si estás seguro.",
      "Las recetas de &e/recetas &ftienen el mismo diseño que el resto de los menús.",
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."

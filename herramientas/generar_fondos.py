@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Las fotos que asoman al fondo de las tarjetas de los menús, fundidas con su color (cliente/Pintor.java, foto).
 
-Son capturas del juego. Cada una se llama como la figura de la tarjeta que la lleva: basta con que exista para que salga (cliente/Fotos.java).
-El degradado lo pone el juego; aquí solo se recortan. Lo que importa debe quedar a la derecha del recorte: a la izquierda va el texto.
+Son capturas del juego y escenas compuestas con la ciudad y los modelos del mod (CARPETA/menus/fondos/LEEME.md). Cada una se llama como la figura de la tarjeta que la lleva: basta con que exista para que salga (cliente/Fotos.java).
+El degradado lo pone el juego; aquí solo se recortan. Lo que importa debe quedar entero y en el centro del recorte: el juego lo pone entre el texto y el botón (Pintor.Foto).
 
     python3 generar_fondos.py CARPETA_DE_CAPTURAS [/tmp/hoja.jpg]
 """
@@ -14,40 +14,42 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 RAIZ = Path(__file__).resolve().parent.parent
 WEB = RAIZ / "web/publico/img"
 SALIDA = RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/gui/foto"
-ANCHO, ALTO = 448, 168
+ANCHO, ALTO = 512, 160
 
-#: Nombre: captura, dónde está lo que importa (de 0 a 1), qué parte del ancho se coge y en qué punto del recorte queda. Con «espejo:», del revés.
+ESCENAS = "menus/fondos/escenas/"
+#: Nombre: captura, dónde está lo que importa (de 0 a 1) y qué parte del ancho se coge. Con «espejo:», del revés. Si solo se da la captura, ya está encuadrada.
 FOTOS = {
-    "torneo": ("web:ayuda-torneo.webp", 0.47, 0.52, 0.66, 0.70),
-    "asalto": ("juegos/rey-creeper/rehecha/4-puente-despues.jpg", 0.5, 0.42, 0.80, 0.64),
-    "caza": ("espejo:jugabilidad/noche-de-caza/1-la-tejedora.jpg", 0.59, 0.42, 0.74, 0.47),
-    "juego_calva": ("juegos/salas/1-calva-resbaladiza-fraile.jpg", 0.5, 0.60, 0.74, 0.66),
-    "juego_menu": ("juegos/menu-del-dia/2-desde-arriba.jpg", 0.5, 0.52, 0.74, 0.64),
-    "juego_patata": ("juegos/salas/5-patata-caliente.jpg", 0.5, 0.57, 0.80, 0.62),
-    "juego_creeper": ("juegos/rey-creeper/esculpida/1-casa-del-rey.jpg", 0.5, 0.45, 0.66, 0.66),
-    "juego_dice": ("juegos/salas/3-simon-dice-presentador.jpg", 0.55, 0.48, 0.70, 0.66),
-    "juego_brocha": ("juegos/salas/7-brocha-gorda.jpg", 0.5, 0.62, 0.80, 0.62),
-    "juegos": ("juegos/salas/4-simon-dice-plato.jpg", 0.5, 0.45, 0.86, 0.60),
-    "calvomatica": ("web:ayuda-calvomatica.webp", 0.5, 0.42, 0.66, 0.68),
-    "mercado": ("web:ayuda-mercado.webp", 0.48, 0.23, 0.56, 0.62),
-    "armeria": ("mapa/plaza/armeria.jpg", 0.5, 0.52, 0.62, 0.66),
-    "venta": ("mapa/plaza/inmobiliaria.jpg", 0.55, 0.52, 0.62, 0.66),
-    "concurso": ("web:ayuda-concurso.webp", 0.5, 0.235, 0.56, 0.66),
-    "viaje": ("mapa/barrio-norte/2 avenida y Gran Cerezo.jpg", 0.5, 0.40, 0.80, 0.64),
-    "poste": ("mapa/ciudad-pulida/9-plaza.jpg", 0.5, 0.40, 0.86, 0.60),
-    "parcela": ("mapa/ciudad-pulida/6-entrada-de-parcela.jpg", 0.6, 0.40, 0.72, 0.66),
-    "cama": ("web:ayuda-salon.webp", 0.45, 0.62, 0.80, 0.56),
-    "salvaje": ("web:ayuda-salvaje.webp", 0.62, 0.45, 0.70, 0.62),
-    "ivy": ("mapa/plaza-nueva/4-cupula-de-ivy.jpg", 0.5, 0.50, 0.80, 0.66),
-    "paquetes": ("mapa/paqueteria/puesto.jpg", 0.47, 0.47, 0.62, 0.62),
-    "busca": ("mapa/ciudad-pulida/10-avenida-de-noche.jpg", 0.5, 0.45, 0.8, 0.62),
-    "vecinos": ("web:ayuda-vecinos.webp", 0.65, 0.54, 0.66, 0.70),
-    "tumba": ("web:ayuda-tumba.webp", 0.40, 0.50, 0.66, 0.68),
-    "baul": ("web:ayuda-creativo.webp", 0.52, 0.55, 0.62, 0.70),
-    "estatuas": ("web:ayuda-gastar.webp", 0.48, 0.42, 0.66, 0.70),
-    "coleccion": ("web:ayuda-trofeos.webp", 0.5, 0.45, 0.80, 0.56),
-    "amigos": ("web:ayuda-amigos.webp", 0.5, 0.55, 0.70, 0.62),
-    "base": ("torretas/base-completa.jpg", 0.5, 0.45, 0.80, 0.62),
+    "torneo": (ESCENAS + "torneo.png",),
+    "vecinos": (ESCENAS + "vecinos.png",),
+    "baul": (ESCENAS + "baul.png",),
+    "tumba": (ESCENAS + "tumba.png",),
+    "monedas": (ESCENAS + "monedas.png",),
+    "estatuas": (ESCENAS + "estatuas.png",),
+    "ivy": (ESCENAS + "ivy.png",),
+    "mercado": (ESCENAS + "mercado.png",),
+    "asalto": ("juegos/rey-creeper/rehecha/4-puente-despues.jpg", 0.5, 0.41, 0.94),
+    "caza": ("espejo:jugabilidad/noche-de-caza/1-la-tejedora.jpg", 0.58, 0.46, 0.68),
+    "juego_calva": ("juegos/salas/1-calva-resbaladiza-fraile.jpg", 0.5, 0.56, 0.96),
+    "juego_menu": ("juegos/menu-del-dia/2-desde-arriba.jpg", 0.5, 0.52, 0.92),
+    "juego_patata": ("juegos/salas/5-patata-caliente.jpg", 0.5, 0.57, 0.90),
+    "juego_creeper": ("juegos/rey-creeper/esculpida/1-casa-del-rey.jpg", 0.5, 0.45, 0.94),
+    "juego_dice": ("juegos/salas/3-simon-dice-presentador.jpg", 0.55, 0.47, 0.86),
+    "juego_brocha": ("juegos/salas/7-brocha-gorda.jpg", 0.5, 0.60, 0.94),
+    "juegos": ("juegos/salas/4-simon-dice-plato.jpg", 0.5, 0.45, 1),
+    "calvomatica": ("web:ayuda-calvomatica.webp", 0.5, 0.42, 0.90),
+    "armeria": ("mapa/plaza/armeria.jpg", 0.5, 0.50, 0.80),
+    "venta": ("mapa/plaza/inmobiliaria.jpg", 0.55, 0.50, 0.80),
+    "concurso": ("web:ayuda-concurso.webp", 0.5, 0.25, 0.70),
+    "viaje": ("mapa/barrio-norte/2 avenida y Gran Cerezo.jpg", 0.5, 0.40, 0.92),
+    "poste": ("mapa/ciudad-pulida/9-plaza.jpg", 0.5, 0.40, 0.96),
+    "parcela": ("mapa/ciudad-pulida/6-entrada-de-parcela.jpg", 0.6, 0.39, 0.80),
+    "cama": ("web:ayuda-salon.webp", 0.45, 0.62, 0.88),
+    "salvaje": ("web:ayuda-salvaje.webp", 0.62, 0.45, 0.76),
+    "paquetes": ("mapa/paqueteria/puesto.jpg", 0.47, 0.47, 0.80),
+    "busca": ("mapa/ciudad-pulida/10-avenida-de-noche.jpg", 0.5, 0.45, 0.90),
+    "coleccion": ("web:ayuda-trofeos.webp", 0.5, 0.45, 0.90),
+    "amigos": ("web:ayuda-amigos.webp", 0.5, 0.55, 0.90),
+    "base": ("torretas/base-completa.jpg", 0.5, 0.45, 0.94),
 }
 
 
@@ -57,16 +59,15 @@ def main():
     for viejo in SALIDA.glob("*"):
         viejo.unlink()
     todas = {}
-    for nombre, (ruta, cx, cy, parte, queda) in FOTOS.items():
+    for nombre, (ruta, *donde) in FOTOS.items():
         im = Image.open(WEB / ruta[4:] if ruta.startswith("web:") else capturas / ruta.removeprefix("espejo:")).convert("RGB")
-        if nombre == "torneo":  # la mira del juego
-            x, y = round(im.width * 0.4615), round(im.height * 0.5)
-            im.paste(im.crop((x - 14, y + 16, x + 14, y + 44)), (x - 14, y - 14))
         if ruta.startswith("espejo:"):
             im = ImageOps.mirror(im)
-        w = im.width * parte
+        cx, cy, parte = donde or (0.5, 0.5, 1)
+        # Con lo que importa cerca de un lado, se coge menos ancho para que quede en el centro.
+        w = im.width * min(parte, 2 * cx, 2 - 2 * cx)
         h = w * ALTO / ANCHO
-        x = min(max(0, im.width * cx - w * queda), im.width - w)
+        x = im.width * cx - w / 2
         y = min(max(0, im.height * cy - h / 2), im.height - h)
         im = im.resize((ANCHO, ALTO), Image.Resampling.LANCZOS, (x, y, x + w, y + h))
         todas[nombre] = ImageEnhance.Contrast(im).enhance(1.05)
