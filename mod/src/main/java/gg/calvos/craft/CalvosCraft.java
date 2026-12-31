@@ -3,6 +3,7 @@ package gg.calvos.craft;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
+import gg.calvos.craft.ciudad.MusicaFiesta;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
@@ -118,7 +119,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("CalvosCraft");
 	public static final ResourceKey<Level> LIMBO = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(ID, "limbo"));
 	private static final double BORDE_MUNDO = 12000;
-	private static final boolean MUSICA = FabricLoader.getInstance().isModLoaded("audioplayer");
+	public static final boolean MUSICA = FabricLoader.getInstance().isModLoaded("audioplayer");
 	private static MinecraftServer servidor;
 	private static boolean mundoNuevo;
 
@@ -169,6 +170,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		}
 		Vida.registrar();
 		MapaBedrock.registrar();
+		Amigos.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
 		Carga.registrar();
 		Proteccion.registrar();
@@ -268,6 +270,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			SeCompra.tick(s);
 			Ambientes.tick(s);
 			Suerte.tick(s);
+			MusicaFiesta.tick(s);
 			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
