@@ -351,7 +351,7 @@ def caballito(e, c, ang, sube, m, silla, barra=True):
         e.pon(e.hueso(s(q * .5, 4.3, -2.8), s(q * .6, 5.2, -2.6), .35, .12), m)
     for k in range(4): e.pon(e.bola(s(0, 4.2 - k * .95, -2.3 + k * .42), (.5, .8, .8), s.g), silla)
     e.pon(e.tubo([s(0, .6, 2.6), s(0, .8, 4.2), s(0, -1.2, 5.0)], [.6, .75, .25]), silla); e.pon(e.bola(s(0, 1.1, .2), (1.45, .7, 1.4), s.g), silla); e.pon(e.aro(s(0, 0, .2), 1.45, .3, s.g @ giro(x=90)), "oro")
-    if barra: e.pon(e.hueso((c[0], -11, c[2]), (c[0], 6.4, c[2]), .42), "oro")
+    if barra: e.pon(e.hilo((c[0], -11, c[2]), (c[0], 6.4, c[2]), .55), "oro")
 
 CABALLOS = (("blanco", "azul"), ("negro", "fuego"), ("castano", "verde"), ("blanco", "rosa"))
 
@@ -374,7 +374,7 @@ def tiovivo(dado=DADO, solo=False):
     e.pon(e.bola((0, 17.6, 0), 1.5), "oro"); e.pon(e.hueso((0, 18, 0), (0, 22, 0), .4), "oro"); e.pon(np.maximum(np.maximum(np.abs(z) - .4, np.abs(y - 20.9 + .12 * x) - 1.1 + .16 * -x), np.maximum(x, -5.0 - x)), "azul")
     for k, (m, s) in enumerate(CABALLOS):
         if solo:
-            t = np.radians(-90 + 90 * k); e.pon(e.hueso((np.cos(t) * 10.2, -12, np.sin(t) * 10.2), (np.cos(t) * 10.2, 7, np.sin(t) * 10.2), .42), "oro")
+            t = np.radians(-90 + 90 * k); e.pon(e.hilo((np.cos(t) * 10.2, -12, np.sin(t) * 10.2), (np.cos(t) * 10.2, 8.4, np.sin(t) * 10.2), .6), "oro")
             continue
         t = np.radians(-68 + 90 * k); caballito(e, (np.cos(t) * 10.2, -5.0, np.sin(t) * 10.2), -np.degrees(t) + 0, (1.6, -1.2, 1.2, -.6)[k], m, s)
     return e, dict(TIOVIVO)

@@ -164,12 +164,12 @@ def main():
         d["display"] = posturas(**(EN_MANO[postura][1] if isinstance(postura, str) else postura))
         d["gui_light"] = "front"
         g.write_text(json.dumps(d, separators=(",", ":")) + "\n")
-        g = RES / f"items/arma/{n}.json"
-        if not n[-1].isdigit():
-            g.write_text(json.dumps({"model": m(n)}, separators=(",", ":")) + "\n")
-            if fuera:
-                (RES / f"items/arma/{n}_1.json").write_text(json.dumps({"model": ficha_fuera(n, fuera)}, separators=(",", ":")) + "\n")
         print(f"arma/{n:17} {cuantos:5} rectángulos, dibujo de {lado}")
+    # Al final: esculpir «nombre_1» escribe también su ficha.
+    for n, (_, _, fuera) in EN_MANO.items():
+        if not n[-1].isdigit():
+            for clave, d in ((n, m(n)), *([(f"{n}_1", ficha_fuera(n, fuera))] if fuera else [])):
+                (RES / f"items/arma/{clave}.json").write_text(json.dumps({"model": d}, separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":

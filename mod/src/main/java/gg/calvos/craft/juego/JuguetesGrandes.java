@@ -10,6 +10,7 @@ import gg.calvos.craft.ciudad.Maqueta;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -462,6 +463,16 @@ final class JuguetesGrandes {
 			}
 			this.musica("tiovivo", this.carrusel, 1);
 			return true;
+		}
+
+		/** Montado no se recoge: el clic con el que se sube a un caballo ya lleva el juguete en la mano. */
+		@Override
+		protected boolean clic() {
+			boolean montado = Arrays.asList(this.montados).contains(this.j);
+			if (montado) {
+				decir(this.j, "&fBaja del caballo para recoger el tiovivo");
+			}
+			return montado;
 		}
 
 		@Override

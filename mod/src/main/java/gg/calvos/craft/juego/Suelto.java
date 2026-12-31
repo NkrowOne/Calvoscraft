@@ -53,6 +53,10 @@ public abstract class Suelto {
 	private static final String FUERA_DE_LA_MANO = "_1";
 
 	private static final Map<UUID, Suelto> FUERA = new LinkedHashMap<>();
+	private static final Map<UUID, Clic> ULTIMO = new HashMap<>();
+
+	private record Clic(Feria.Objeto con, int cuando) {
+	}
 
 	protected final ServerPlayer j;
 	protected final ServerLevel nivel;
@@ -119,6 +123,12 @@ public abstract class Suelto {
 	}
 
 	static void usar(ServerPlayer j, Feria.Objeto o) {
+		// Con el botón apretado, el clic se repite en cuanto acaba la espera: si contara, el juguete no pararía de entrar y salir.
+		int ahora = CalvosCraft.servidor().getTickCount();
+		Clic ultimo = ULTIMO.put(j.getUUID(), new Clic(o, ahora));
+		if (ultimo != null && ultimo.con == o && ahora - ultimo.cuando <= o.espera() + 6) {
+			return;
+		}
 		Suelto antes = FUERA.get(j.getUUID());
 		if (antes != null && antes.objeto == o) {
 			if (!antes.clic()) {
@@ -241,6 +251,7 @@ public abstract class Suelto {
 	}
 
 	static void salir(UUID id) {
+		ULTIMO.remove(id);
 		Suelto s = FUERA.get(id);
 		if (s != null) {
 			s.fin();

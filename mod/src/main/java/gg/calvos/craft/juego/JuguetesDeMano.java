@@ -531,7 +531,7 @@ final class JuguetesDeMano {
 
 	static final class Cometa extends Suelto {
 		private static final float ESCALA = 0.9F;
-		private static final double ALTA = 6.5, LEJOS_DE_LA_MANO = 4.5;
+		private static final double ALTA = 5, LEJOS_DE_LA_MANO = 6;
 		private Vec3 p;
 		private float rumbo;
 		private int tapada;
