@@ -10,6 +10,10 @@ public interface Instrumento {
 	/** @param n la nota, como en MIDI: 60 es el do central; con el pedal, 1 si se pisa; @param fuerza de 0 a 1; @param dobla cuánto se sube o se baja, en semitonos */
 	void gesto(byte que, int n, float fuerza, float dobla);
 
+	/** Avisa de lo deprisa que la mano va hacia otra nota, de 0 a 1: al soplar, el aire flojea, como en una ligadura de verdad. */
+	default void viaja(float cuanto) {
+	}
+
 	/** Escribe las siguientes muestras de cada oído, desde el principio de esas tablas. */
 	void genera(float[] izq, float[] der, int cuantas);
 

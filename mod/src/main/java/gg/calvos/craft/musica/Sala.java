@@ -36,7 +36,7 @@ public final class Sala {
 	private float nivel;
 
 	private static float[] respuesta(int oido) {
-		float[] h = new float[(int) (Instrumento.HZ * .95F)];
+		float[] h = new float[(int) (Instrumento.HZ * .65F)];
 		Random azar = new Random(11 + 6 * oido);
 		// La cola: los agudos se apagan antes.
 		float g = 0, m = 0;
@@ -45,7 +45,7 @@ public final class Sala {
 			g += .06F * (x - g);
 			m += .35F * (x - m);
 			if (t > .011F) {
-				h[i] = (g * 2.2F * cae(t, 1.05F) + (m - g) * cae(t, .8F) + (x - m) * .55F * cae(t, .38F)) * Math.min(1, (t - .011F) / .03F);
+				h[i] = (g * 2.2F * cae(t, .7F) + (m - g) * cae(t, .55F) + (x - m) * .55F * cae(t, .3F)) * Math.min(1, (t - .011F) / .03F);
 			}
 		}
 		for (float[] r : REBOTES) {

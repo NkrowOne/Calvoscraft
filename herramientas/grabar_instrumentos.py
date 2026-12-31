@@ -21,7 +21,7 @@ AQUI = Path(__file__).resolve().parent
 MOD = g.RAIZ / "mod/src/main"
 TIMBRES = MOD / "resources/calvoscraft/timbres"
 #: Las zonas de juego/Timbre.
-SOPLO = {"trompeta": range(56, 78, 3)}
+SOPLO = {"trompeta": range(56, 78, 3), "saxofon": range(52, 77, 4), "violin": range(57, 82, 4), "gaita": (71, 72, 74, 76, 77, 79, 81, 83, 84)}
 TECLAS = {"piano": (range(38, 79, 4), 3.6)}
 
 
@@ -45,7 +45,7 @@ def ogg(x, donde):
 
 
 def soplo(clave, zonas, tmp):
-    java("java", "-cp", tmp, "Grabar", TIMBRES / f"{clave}.timbre", clave, tmp, *zonas)
+    java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *zonas)
     for z in zonas:
         tomas = {l: np.fromfile(Path(tmp, f"{z}_{l}.f32"), "<f4") for l in "ablc"}
         firme = nivel(tomas["a"], -15)

@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -22,6 +24,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 /**
@@ -33,17 +36,22 @@ final class TecladoMusical extends Screen {
 	private static final String TECLAS = "ZSXDCVGBHNJMQ2W3ER5T6Y7UI9O0P";
 	/** La nota de la primera de ellas, y las que se ven dibujadas, de do a do. */
 	private static final int PRIMERA = 48, BAJA = 36, ALTA = 84, OCTAVA = 12;
-	private static final int ANCHO = 748, CABECERA = 42, AIRE = 14, CAMPO = 112, BLANCA = 104, NEGRA = 66, BOTON = 28;
+	private static final int ANCHO = 780, CAMPO = 190, BLANCA = 98, NEGRA = 62, PIE = 40, BOTON = 28, AIRE = 18;
+	private static final String SALIR = "Salir";
+	/** Lo que se espera, en milésimas, antes de volver a enseñar el título y las opciones. */
+	private static final int CALLADO = 2800;
 	/** Las teclas, cuando solo se ven ellas. */
 	private static final int BLANCA_BREVE = 66, NEGRA_BREVE = 38;
-	/** De la nota más grave a la más aguda. */
-	private static final int[] COLORES = {0xFF5B8DF5, 0xFF4FC3E8, 0xFF62DDA4, 0xFFFFD25A, 0xFFFF8F6B};
 	/** Lo que sube la luz, en unidades por milésima, y lo que mide una nota corriente al caer. */
 	private static final float SUBE = .052F, NOTA = 19;
 	/** Un tic de una pieza, en milésimas, si el jugador no lleva otro ritmo, y entre cuáles puede llevarlo. */
 	private static final float TIC = 50, RAPIDO = 24, LENTO = 115;
 	/** Lo que tardan en caer, una tras otra, las notas de un acorde, y lo que el pedal se queda levantado al cambiarlo. */
 	private static final int RASGUEO = 9, PEDALADA = 75;
+
+	/** Lo que solo hace falta andando: quedaría debajo de las teclas. */
+	private static final List<Identifier> SOBRA = List.of(VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
+		VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL);
 
 	private record Acorde(String nombre, int... notas) {
 	}
@@ -101,6 +109,12 @@ final class TecladoMusical extends Screen {
 	/** Al verse de frente, la cámara se pone del lado abierto de la tapa, donde estaría el público: los grados que se aparta y su inclinación. */
 	private static final float DEL_PUBLICO = 62, DESDE_ARRIBA = -18;
 	private float unidad = 1;
+	private final Luces motas = new Luces();
+	/** Cuándo se dibujó por última vez, cuándo sonó la última nota, cuándo se eligió lo que se toca, cuándo se movió el ratón y cuándo se terminó la pieza. */
+	private long antes, ultima, elegida = ahora(), movido = ahora(), fin;
+	private float suX, suY, suelo;
+	/** Lo que se ven el título y las opciones. */
+	private float titulo, opciones = 1;
 	private float[][] sitios = new float[0][];
 	private final List<Zona> zonas = new ArrayList<>();
 
@@ -136,6 +150,13 @@ final class TecladoMusical extends Screen {
 				Minecraft.getInstance().gui.setScreen(new TecladoMusical(timbre, t.nombre(), t.queda()));
 			}
 		});
+		for (Identifier id : SOBRA) {
+			HudElementRegistry.replaceElement(id, antes -> (g, t) -> {
+				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical)) {
+					antes.extractRenderState(g, t);
+				}
+			});
+		}
 	}
 
 	/** Lo manda el servidor: se ha acabado la prueba, o ya no lo tiene. */
@@ -171,6 +192,7 @@ final class TecladoMusical extends Screen {
 		f = Math.clamp(f + (float) (Math.random() - .5) * .05F, .08F, 1);
 		this.gesto(Instrumento.NOTA, n, f);
 		this.apagar(n);
+		this.ultima = ahora();
 		this.dedos[n]++;
 		this.brillo[n] = 1;
 		this.estelas.add(new Estela(n, ahora(), f));
@@ -230,6 +252,11 @@ final class TecladoMusical extends Screen {
 	private void pulsar(int n, float f) {
 		boolean suya = this.van >= 0 && this.pieza != null && Timbre.DO + this.pieza.pasos()[2 * this.van] == n;
 		this.nota(n, suya ? f + .07F : f);
+		if (this.sitios.length > 0) {
+			for (int k = suya ? 14 : 5; k > 0; k--) {
+				this.motas.salta(this.medio(n), this.suelo - 3, suya ? 105 : 70, 0, color(n));
+			}
+		}
 		if (suya) {
 			this.avanzar();
 		}
@@ -283,6 +310,8 @@ final class TecladoMusical extends Screen {
 		this.callar();
 		this.pieza = m;
 		this.van = -1;
+		this.elegida = ahora();
+		this.ultima = this.fin = 0;
 		if (m == null) {
 			this.pedal(this.pedal);
 			return;
@@ -559,23 +588,13 @@ final class TecladoMusical extends Screen {
 
 	// ---- Dibujar ----
 
-	/** Sin velo: mientras toca se sigue viendo a quien escucha. */
+	/** Sin ventana: las teclas y las notas flotan sobre el juego, y se sigue viendo a quien escucha. */
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int x, int y, float a) {
 	}
 
 	private static int color(int n) {
-		float k = Math.clamp((n - BAJA) / (float) (ALTA - BAJA), 0, 1) * (COLORES.length - 1);
-		int i = Math.min((int) k, COLORES.length - 2);
-		return ARGB.srgbLerp(k - i, COLORES[i], COLORES[i + 1]);
-	}
-
-	private static int opaco(int color, float cuanto) {
-		return ARGB.color(Math.round(ARGB.alpha(color) * Math.clamp(cuanto, 0, 1)), color);
-	}
-
-	private static void centrado(Pintor p, String letra, String t, float cx, float base, int color) {
-		p.texto(letra, t, cx - p.mide(letra, t) / 2F, base, color);
+		return Luces.color((n - BAJA) / (float) (ALTA - BAJA));
 	}
 
 	@Override
@@ -584,87 +603,71 @@ final class TecladoMusical extends Screen {
 		Pintor p = new Pintor(g);
 		this.unidad = p.unidad();
 		this.zonas.clear();
-		float rx = ratonX / this.unidad, ry = ratonY / this.unidad;
-		if (!this.terminada && !this.minecraft.options.getCameraType().isFirstPerson()) {
-			this.breve(p, rx, ry);
-			p.fin();
-			if (this.tecla(rx, ry) >= 0) {
-				g.requestCursor(CursorTypes.POINTING_HAND);
-			}
-			return;
+		long ahora = ahora();
+		float rx = ratonX / this.unidad, ry = ratonY / this.unidad, dt = Math.clamp((ahora - this.antes) / 1000F, 0, .1F);
+		this.antes = ahora;
+		if (Math.abs(rx - this.suX) + Math.abs(ry - this.suY) > .5F) {
+			this.movido = ahora;
+			this.suX = rx;
+			this.suY = ry;
 		}
-		VentanaPropia.tintar(Tinte.INDIGO);
-		float w = Math.min(ANCHO, p.ancho - 16), h = CABECERA + 10 + CAMPO + BLANCA + 10 + BOTON + 12;
-		float x = Math.round((p.ancho - w) / 2), y = Math.round(p.alto - h - 10);
-		VentanaPropia.marco(p, x, y, w, h);
-		VentanaPropia.cabecera(p, x, y, w, CABECERA, null, 0, 0);
-		VentanaPropia.bajoCabecera(p, x, y + CABECERA, w);
-		String titulo = this.title.getString();
-		p.texto("gruesa_18", titulo, x + 18, y + CABECERA / 2F + 6, 0xFFFFFFFF);
-		float tx = x + 32 + p.mide("gruesa_18", titulo), hasta = x + w - 50;
-		if (this.acaba > 0 && !this.terminada) {
-			hasta -= this.queda(p, hasta, y + 11) + 6;
-		}
-		p.texto("gruesa_10", p.recortar("gruesa_10", this.terminada ? "" : this.ayuda(), hasta - tx), tx, y + CABECERA / 2F + 4, VentanaPropia.CIELO);
-		Zona aspa = new Zona(x + w - 36, y + 7, 28, 28, () -> this.clic(this::onClose));
-		this.zonas.add(aspa);
-		boolean mano = aspa.dentro(rx, ry);
-		p.caja(aspa.x, aspa.y, aspa.w, aspa.h, 8, mano ? 0xB0081024 : 0x70081024);
-		p.borde(aspa.x, aspa.y, aspa.w, aspa.h, 8, 1, mano ? 0x90FFFFFF : 0x30FFFFFF);
-		p.icono("cerrar", aspa.x + 14, aspa.y + 14, 14, 0xFFFFFFFF);
-
-		float cx = x + AIRE, cw = w - 2 * AIRE, cy = y + CABECERA + 10;
-		this.colocar(cx, cy + CAMPO, cw, BLANCA, NEGRA);
-		p.caja(cx - 4, cy, cw + 8, CAMPO + BLANCA + 4, 9, 0xF00B0F1E, 0xFF10131F, false);
-		p.recortar(cx, cy + 1, cw, CAMPO - 1);
-		for (int n = BAJA; n <= ALTA; n += OCTAVA) {
-			p.caja(this.sitios[n - BAJA][0] - 1.5F, cy, 1, CAMPO, 0, 0x1E9DBBFF);
-		}
+		// Con la cámara fuera, solo las teclas, más bajas: lo demás taparía a quien toca.
+		boolean breve = !this.terminada && !this.minecraft.options.getCameraType().isFirstPerson();
+		float w = Math.min(ANCHO, p.ancho - 20), x = Math.round((p.ancho - w) / 2), medio = x + w / 2, blanca = breve ? BLANCA_BREVE : BLANCA;
+		this.suelo = p.alto - blanca - (breve ? 14 : PIE);
+		float campo = Math.min(CAMPO, this.suelo - 30), sombra = breve ? 34 : campo + 10;
+		this.colocar(x, this.suelo, w, blanca, breve ? NEGRA_BREVE : NEGRA);
+		p.velo(x - 110, this.suelo - sombra, w + 220, sombra + p.alto - this.suelo + 70, Luces.opaco(Luces.VELO, breve ? .4F : .6F));
 		if (this.terminada) {
-			this.acabada(p, cx + cw / 2, cy, rx, ry);
-		} else if (this.pieza == null) {
-			this.luces(p, cy);
+			this.acabada(p, medio, this.suelo - campo / 2, rx, ry);
+		} else if (breve) {
+			this.estelas.removeIf(e -> e.hasta >= 0);
 		} else {
-			this.caen(p, cy);
+			p.recortar(x - 12, this.suelo - campo, w + 24, campo - 4);
+			if (this.pieza == null) {
+				this.suben(p, campo);
+			} else {
+				this.caen(p, campo);
+			}
+			p.sinRecortar();
 		}
-		p.sinRecortar();
-		this.teclado(p, cx, cy + CAMPO, cw, rx, ry);
-		if (!this.terminada) {
-			this.abajo(p, cx, cy + CAMPO + BLANCA + 10, cw, rx, ry);
+		this.teclado(p, x, w, rx, ry);
+		this.motas.dibuja(p, dt);
+		if (this.acaba > 0 && !this.terminada) {
+			String t = "Prueba: " + Math.max(0, Math.ceilDiv(this.acaba - ahora, 1000)) + " s";
+			Luces.flota(p, "gruesa_15", t, x + w - p.mide("gruesa_15", t) - 2, this.suelo - 14, Luces.ORO, 1);
 		}
-		mano |= this.zonas.stream().anyMatch(z -> z.dentro(rx, ry));
+		if (!this.terminada && !breve) {
+			boolean fiesta = this.completa() && this.tic() > this.total;
+			this.fin = !fiesta ? 0 : this.fin == 0 ? ahora : this.fin;
+			fiesta &= ahora - this.fin < Luces.FIESTA * 1000;
+			if (fiesta) {
+				this.motas.fiesta(p, medio, this.suelo - campo / 2, (ahora - this.fin) / 1000F, dt, "Has tocado la pieza completa");
+			}
+			boolean callado = ahora - Math.max(this.ultima, this.fin) > CALLADO, reciente = ahora - this.elegida < CALLADO && this.ultima < this.elegida;
+			this.titulo += ((!fiesta && (callado || reciente) ? 1 : 0) - this.titulo) * Math.min(1, dt * 7);
+			Luces.rotulo(p, this.nombre(), this.titulo, this.ayuda(), this.titulo, medio, this.suelo - campo + 52);
+			boolean hacenFalta = callado || ahora - this.movido < CALLADO;
+			this.opciones += ((hacenFalta ? 1 : .16F) - this.opciones) * Math.min(1, dt * (hacenFalta ? 14 : 3));
+			this.opciones(p, x, this.suelo + blanca + 9, w, rx, ry);
+		}
+		boolean mano = this.zonas.stream().anyMatch(z -> z.dentro(rx, ry));
 		p.fin();
 		if (mano || !this.terminada && this.tecla(rx, ry) >= 0) {
 			g.requestCursor(CursorTypes.POINTING_HAND);
 		}
 	}
 
-	/** Con la cámara fuera, solo las teclas, junto al borde de abajo: la ventana entera taparía a quien toca. */
-	private void breve(Pintor p, float rx, float ry) {
-		this.estelas.removeIf(e -> e.hasta >= 0);
-		float w = Math.min(ANCHO, p.ancho - 16) - 2 * AIRE, x = (p.ancho - w) / 2, y = p.alto - BLANCA_BREVE - 16;
-		this.colocar(x, y, w, BLANCA_BREVE, NEGRA_BREVE);
-		p.caja(x - 5, y - 9, w + 10, BLANCA_BREVE + 17, 9, 0xF00B0F1E, 0xFF10131F, false);
-		this.teclado(p, x, y, w, rx, ry);
-		if (this.acaba > 0) {
-			this.queda(p, x + w, y - 36);
-		}
-	}
-
-	/** Lo que falta para que termine la prueba, en una etiqueta que acaba en esa x. @return su ancho */
-	private float queda(Pintor p, float x, float y) {
-		String t = "Prueba: " + Math.max(0, Math.ceilDiv(this.acaba - ahora(), 1000)) + " s";
-		float w = p.mide("gruesa_10", t) + 18;
-		p.caja(x - w, y, w, 20, 10, 0xFFFFDC7C, 0xFFF2AE38, false);
-		p.texto("gruesa_10", t, x - w + 9, y + 13.5F, VentanaPropia.TINTA);
-		return w;
+	private String nombre() {
+		return this.pieza != null ? this.pieza.nombre() + ", de " + this.pieza.autor() : this.acordes ? "Tocar con acordes" : "Tocar libre";
 	}
 
 	private String ayuda() {
 		if (this.pieza != null) {
-			return this.pieza.nombre() + ", de " + this.pieza.autor() + ". Pulsa la tecla iluminada: la pieza te espera.";
+			return this.completa() ? "Haz clic en su nombre para repetirla, o elige otra." : "Pulsa la tecla iluminada: la pieza te espera.";
 		}
-		return this.acordes ? "La fila de abajo toca acordes y la de arriba, la melodía. La barra espaciadora es el pedal." : "Toca con el teclado o con el ratón. La barra espaciadora es el pedal; " + this.minecraft.options.keyTogglePerspective.getTranslatedKeyMessage().getString() + " cambia la cámara.";
+		return this.acordes ? "La fila de abajo toca acordes y la de arriba, la melodía. Prueba con Z, B, N y V."
+			: "Toca con el teclado o con el ratón. El pedal es la barra espaciadora; la cámara, " + this.minecraft.options.keyTogglePerspective.getTranslatedKeyMessage().getString() + ".";
 	}
 
 	/** Dónde queda cada tecla. Las negras no van en el centro justo, como en un piano de verdad. */
@@ -692,83 +695,81 @@ final class TecladoMusical extends Screen {
 		return z[0] + z[2] / 2;
 	}
 
+	/** Lo que se ve de algo que está a esa altura: hacia arriba, las notas se deshacen. */
+	private float cielo(float y, float campo) {
+		return Luces.suave((y - this.suelo + campo) / 80);
+	}
+
+	/** Una nota de cristal, con su luz alrededor. @param ve cuánto se ve */
+	private void cristal(Pintor p, int n, float arriba, float abajo, float ancho, float campo, float ve) {
+		float x = this.medio(n), a = this.cielo(arriba, campo) * ve, b = this.cielo(abajo, campo) * ve;
+		int c = color(n);
+		p.luz(new float[] {x, x, x, x}, new float[] {arriba - 5, arriba + 3, abajo - 3, abajo + 5}, new float[] {ancho * 1.6F, ancho * 2.7F, ancho * 2.7F, ancho * 1.6F}, new int[] {Luces.opaco(c, 0), Luces.opaco(c, .45F * a), Luces.opaco(c, .45F * b), Luces.opaco(c, 0)}, 4);
+		p.caja(x - ancho / 2, arriba, ancho, abajo - arriba, Math.min(7, ancho / 2), Luces.opaco(Luces.claro(c, .18F), .82F * a), Luces.opaco(c, .92F * b), false);
+		p.borde(x - ancho / 2, arriba, ancho, abajo - arriba, Math.min(7, ancho / 2), 1, Luces.opaco(Luces.claro(c, .6F), .8F * Math.min(a, b)));
+	}
+
 	/** Al tocar libre, cada nota sube como una luz mientras se mantiene. */
-	private void luces(Pintor p, float y) {
+	private void suben(Pintor p, float campo) {
 		long ahora = ahora();
-		this.estelas.removeIf(e -> e.hasta >= 0 && (ahora - e.hasta) * SUBE > CAMPO + 8);
-		if (this.estelas.isEmpty()) {
-			centrado(p, "gruesa_13", this.acordes ? "Un acorde con cada tecla de abajo" : "Dos manos: abajo, los graves; arriba, los agudos", this.medio(60), y + CAMPO / 2F - 4, 0xB0C9DBF5);
-			centrado(p, "fina_12", this.acordes ? "Prueba con Z, B, N y V, y una melodía con las teclas de arriba." : "Activa los acordes para acompañarte con una sola tecla, o elige una pieza.", this.medio(60), y + CAMPO / 2F + 14, 0x90C9DBF5);
-			return;
-		}
-		float suelo = y + CAMPO;
+		this.estelas.removeIf(e -> e.hasta >= 0 && (ahora - e.hasta) * SUBE > campo + 8);
 		for (Estela e : this.estelas) {
-			float arriba = suelo - (ahora - e.desde) * SUBE, abajo = e.hasta < 0 ? suelo + 6 : suelo - (ahora - e.hasta) * SUBE;
-			float g = negra(e.n) ? 9 : 13;
-			int c = color(e.n);
-			float x = this.medio(e.n) - g / 2, alto = Math.max(abajo - arriba, 4);
-			p.caja(x - 2, arriba - 2, g + 4, alto + 4, g / 2 + 2, opaco(c, .12F), opaco(c, .3F), false);
-			p.caja(x, arriba, g, alto, g / 2, opaco(c, .45F), opaco(c, .95F), false);
+			float arriba = Math.max(this.suelo - campo - 8, this.suelo - (ahora - e.desde) * SUBE), abajo = e.hasta < 0 ? this.suelo + 6 : this.suelo - (ahora - e.hasta) * SUBE;
+			this.cristal(p, e.n, arriba, Math.max(abajo, arriba + 4), negra(e.n) ? 10 : 14, campo, e.hasta < 0 ? 1 : .75F);
 		}
 		for (Estela e : this.estelas) {
 			if (e.hasta < 0) {
-				int halo = Math.round(44 + 40 * e.fuerza);
-				p.imagenDe("escena/brillo", this.medio(e.n) - halo / 2F, suelo - halo / 2F, halo, opaco(color(e.n), .8F));
+				int halo = Math.round(48 + 44 * e.fuerza);
+				p.imagenDe("escena/brillo", this.medio(e.n) - halo / 2F, this.suelo - halo / 2F, halo, Luces.opaco(color(e.n), .85F));
 			}
 		}
 	}
 
 	private void acabada(Pintor p, float medio, float y, float rx, float ry) {
 		String ver = "Ver en la tienda", cerrar = "Cerrar";
-		float a = p.mide("gruesa_10", ver) + 22, b = p.mide("gruesa_10", cerrar) + 22;
-		centrado(p, "gruesa_18", "Prueba terminada", medio, y + CAMPO / 2F - 12, 0xFFFFFFFF);
-		float x = medio - (a + 8 + b) / 2;
-		this.boton(p, x, y + CAMPO / 2F + 6, ver, true, rx, ry, () -> {
+		float a = p.mide("gruesa_10", ver) + 22, b = p.mide("gruesa_10", cerrar) + 22, x = medio - (a + 8 + b) / 2;
+		p.velo(medio - 220, y - 70, 440, 140, Luces.opaco(Luces.VELO, .55F));
+		Luces.centrado(p, "gruesa_26", "Prueba terminada", medio, y - 8, Luces.BLANCO, 1);
+		this.boton(p, x, y + 10, ver, true, rx, ry, () -> {
 			this.onClose();
 			this.minecraft.getConnection().sendCommand("instrumentos ver " + this.timbre.clave());
 		});
-		this.boton(p, x + a + 8, y + CAMPO / 2F + 6, cerrar, false, rx, ry, this::onClose);
+		this.boton(p, x + a + 8, y + 10, cerrar, false, rx, ry, this::onClose);
 	}
 
 	/** En una pieza, las notas caen hasta su tecla y ahí esperan. */
-	private void caen(Pintor p, float y) {
-		float suelo = y + CAMPO, tic = this.tic();
+	private void caen(Pintor p, float campo) {
+		float techo = this.suelo - campo, tic = this.tic();
 		int[] o = this.pieza.otra(), s = this.pieza.pasos();
 		for (int i = 0; i < o.length; i += 3) {
 			if (o[i + 1] == Melodia.PEDAL || o[i + 1] == Melodia.SIN_PEDAL) {
 				continue;
 			}
 			int n = Timbre.DO + o[i + 1];
-			float abajo = suelo - (o[i] - tic) * this.porTic, alto = Math.max(4, o[i + 2] * this.porTic - 2);
-			if (abajo > y && abajo - alto < suelo) {
-				p.caja(this.medio(n) - 4, abajo - alto, 8, alto, 4, 0x668FA6D8, 0x908FA6D8, false);
+			float abajo = this.suelo - (o[i] - tic) * this.porTic, arriba = abajo - Math.max(4, o[i + 2] * this.porTic - 2);
+			if (abajo > techo && arriba < this.suelo) {
+				p.caja(this.medio(n) - 3.5F, arriba, 7, abajo - arriba, 3.5F, Luces.opaco(Luces.CLARO, .42F * this.cielo(arriba, campo)), Luces.opaco(Luces.CLARO, .55F * this.cielo(abajo, campo)), false);
 			}
 		}
 		for (int i = 0; i < this.inicio.length; i++) {
 			if (s[2 * i] == Timbre.SILENCIO) {
 				continue;
 			}
-			int n = Timbre.DO + s[2 * i], c = color(n);
-			float abajo = suelo - (this.inicio[i] - tic) * this.porTic, alto = Math.max(9, s[2 * i + 1] * this.porTic - 2);
-			if (abajo < y || abajo - alto > suelo) {
+			int n = Timbre.DO + s[2 * i];
+			float abajo = this.suelo - 4 - (this.inicio[i] - tic) * this.porTic, arriba = abajo - Math.max(10, s[2 * i + 1] * this.porTic - 3);
+			if (abajo < techo || arriba > this.suelo) {
 				continue;
 			}
-			float g = negra(n) ? 15 : 19, x = this.medio(n) - g / 2;
-			p.caja(x - 1.5F, abajo - alto - 1.5F, g + 3, alto + 3, 6.5F, opaco(c, .22F));
-			p.caja(x, abajo - alto, g, alto, 5, opaco(ARGB.srgbLerp(.25F, c, 0xFFFFFFFF), .95F), opaco(c, .95F), false);
+			float ancho = negra(n) ? 15 : 19;
+			this.cristal(p, n, arriba, abajo, ancho, campo, 1);
 			if (i == this.van) {
-				float late = .5F + .5F * (float) Math.sin(ahora() / 170.0);
-				p.borde(x - 1.5F, abajo - alto - 1.5F, g + 3, alto + 3, 6.5F, 1.3F, opaco(0xFFFFFFFF, .35F + .6F * late));
+				float late = .5F + .5F * (float) Math.sin(ahora() / 210.0);
+				p.borde(this.medio(n) - ancho / 2 - 1.5F, arriba - 1.5F, ancho + 3, abajo - arriba + 3, 8, 1.4F, Luces.opaco(Luces.BLANCO, (.3F + .6F * late) * this.cielo(arriba, campo)));
 			}
-			if (abajo <= suelo + .5F) {
-				centrado(p, "gruesa_10", this.queTecla(n), x + g / 2, abajo - (alto < 13 ? .8F : 5), 0xFF141B33);
+			if (abajo <= this.suelo + .5F) {
+				String t = this.queTecla(n);
+				p.texto("gruesa_10", t, this.medio(n) - p.mide("gruesa_10", t) / 2F, abajo - (abajo - arriba < 14 ? 1.3F : 4), Luces.opaco(0xFF0A1024, this.cielo(abajo, campo)));
 			}
-		}
-		if (this.completa() && tic > this.total) {
-			String t = "¡Muy bien! Has tocado la pieza completa.";
-			float tw = p.mide("gruesa_13", t) + 32, tx = this.medio(60) - tw / 2;
-			p.caja(tx, y + CAMPO / 2F - 14, tw, 28, 14, 0xFFFFDC7C, 0xFFF2AE38, false);
-			p.texto("gruesa_13", t, tx + 16, y + CAMPO / 2F + 5, VentanaPropia.TINTA);
 		}
 	}
 
@@ -776,10 +777,11 @@ final class TecladoMusical extends Screen {
 		return n >= PRIMERA && n < PRIMERA + TECLAS.length() ? TECLAS.substring(n - PRIMERA, n - PRIMERA + 1) : "";
 	}
 
-	private void teclado(Pintor p, float x, float y, float w, float rx, float ry) {
+	private void teclado(Pintor p, float x, float w, float rx, float ry) {
 		int espera = this.van >= 0 && this.pieza != null ? Timbre.DO + this.pieza.pasos()[2 * this.van] : -1, sobre = this.tecla(rx, ry);
-		float late = .5F + .5F * (float) Math.sin(ahora() / 170.0);
+		float late = .5F + .5F * (float) Math.sin(ahora() / 210.0), y = this.suelo;
 		boolean conAcordes = this.acordes && this.pieza == null;
+		p.alfa = .93F;
 		for (int vuelta = 0; vuelta < 2; vuelta++) {
 			for (int n = BAJA; n <= ALTA; n++) {
 				if (negra(n) != (vuelta == 1)) {
@@ -790,20 +792,20 @@ final class TecladoMusical extends Screen {
 				this.brillo[n] = pulsada ? 1 : Math.max(0, this.brillo[n] - .05F);
 				float baja = pulsada ? 2.5F : 0, cx = z[0] + z[2] / 2, luz = this.brillo[n];
 				int c = color(n);
-				int arriba = blanca ? 0xFFE9ECF5 : sobre == n ? 0xFF4B5474 : 0xFF353D58, abajo = blanca ? sobre == n ? 0xFFFFFFFF : 0xFFFAFBFE : 0xFF141826;
+				int arriba = blanca ? 0xFFE3E8F4 : sobre == n ? 0xFF4B5474 : 0xFF353D58, abajo = blanca ? sobre == n ? 0xFFFFFFFF : 0xFFFAFBFE : 0xFF141826;
 				if (esta) {
 					arriba = ARGB.srgbLerp(.35F + .45F * late, arriba, 0xFFFFC94D);
 					abajo = ARGB.srgbLerp(.35F + .45F * late, abajo, 0xFFFFC94D);
 				}
-				arriba = ARGB.srgbLerp(luz * .55F, arriba, c);
+				arriba = ARGB.srgbLerp(luz * .7F, arriba, c);
 				abajo = ARGB.srgbLerp(luz * .9F, abajo, c);
 				if (blanca) {
-					p.caja(z[0], z[1], z[2], z[3], 4, 0xFF8E98B3);
-					p.caja(z[0], z[1] - 4, z[2], z[3] + baja, 4, arriba, abajo, false);
+					p.caja(z[0], z[1], z[2], z[3], 5, 0xFF8E98B3);
+					p.caja(z[0], z[1], z[2], z[3] - 4 + baja, 5, arriba, abajo, false);
 				} else {
-					p.caja(z[0] - 1.5F, z[1] - 4, z[2] + 4, z[3] + 7, 4, 0x55000000);
-					p.caja(z[0], z[1] - 4, z[2], z[3] + 4, 3, 0xFF06080F);
-					p.caja(z[0] + 1.2F, z[1] - 4, z[2] - 2.4F, z[3] - 1.5F + baja, 2.5F, arriba, abajo, false);
+					p.caja(z[0] - 1.5F, z[1], z[2] + 4, z[3] + 3, 4, 0x55000000);
+					p.caja(z[0], z[1] - 1, z[2], z[3] + 1, 3, 0xFF06080F);
+					p.caja(z[0] + 1.2F, z[1] - 1, z[2] - 2.4F, z[3] - 4.5F + baja, 2.5F, arriba, abajo, false);
 				}
 				float pie = z[1] + z[3] - 4 + baja;
 				boolean deAcorde = conAcordes && n < PRIMERA + OCTAVA && n >= PRIMERA, corta = z[3] <= BLANCA_BREVE;
@@ -812,54 +814,71 @@ final class TecladoMusical extends Screen {
 				boolean dos = deAcorde || n % OCTAVA == 0 && (letra.isEmpty() || !corta);
 				int tinta = blanca ? luz > .5F ? 0xFF10182E : 0xFF39425F : luz > .5F ? 0xFF10182E : 0xFFE8EDFB;
 				if (!letra.isEmpty()) {
-					centrado(p, blanca && !(dos && corta) ? "gruesa_13" : "gruesa_10", letra, cx, pie - (!blanca ? 7 : !dos ? 9 : corta ? 14 : 17), tinta);
+					String l = blanca && !(dos && corta) ? "gruesa_13" : "gruesa_10";
+					p.texto(l, letra, cx - p.mide(l, letra) / 2F, pie - (!blanca ? 7 : !dos ? 9 : corta ? 14 : 17), tinta);
 				}
-				if (blanca && deAcorde) {
-					centrado(p, "gruesa_8", ACORDES[n - PRIMERA].nombre, cx, pie - 6, 0xFF3A62C8);
-				} else if (blanca && dos) {
-					centrado(p, "gruesa_8", "Do", cx, pie - 6, 0xFF8791AC);
+				String nombre = deAcorde ? ACORDES[n - PRIMERA].nombre : "Do";
+				if (blanca && dos) {
+					p.texto("gruesa_8", nombre, cx - p.mide("gruesa_8", nombre) / 2F, pie - 6, deAcorde ? 0xFF3A62C8 : 0xFF8791AC);
 				}
 			}
 		}
-		// El fieltro rojo que asoma detrás de las teclas.
-		p.caja(x, y - 4, w, 4, 0, 0xFF5E1424, 0xFF9C2438, false);
-		p.caja(x, y, w, 5, 0, 0x50000000, 0x00000000, false);
+		p.alfa = 1;
+		// La línea de luz a la que llegan las notas.
+		float[] lx = {x - 26, x + w * .12F, x + w * .88F, x + w + 26}, ly = {y - 2, y - 2, y - 2, y - 2};
+		p.luz(lx, ly, new float[] {4, 15, 15, 4}, new int[] {0x006C9CFF, 0x706C9CFF, 0x706C9CFF, 0x006C9CFF}, 4);
+		p.cinta(lx, ly, new float[] {1, 1.6F, 1.6F, 1}, new int[] {0x00DCE8FB, 0xD0DCE8FB, 0xD0DCE8FB, 0x00DCE8FB}, 4);
 	}
 
-	/** A la izquierda, cómo suena; a la derecha, qué se toca. */
-	private void abajo(Pintor p, float x, float y, float w, float rx, float ry) {
-		float bx = x;
+	/** A la izquierda, cómo suena; a la derecha, qué se toca. Sin recuadros; mientras se toca se apartan, y vuelven al mover el ratón. */
+	private void opciones(Pintor p, float x, float y, float w, float rx, float ry) {
+		float bx = x - 4, total = 0;
 		boolean libre = this.pieza == null;
 		List<Melodia> piezas = this.timbre.melodias();
-		float total = p.mide("gruesa_10", "Tocar libre") + 22;
 		for (Melodia m : piezas) {
-			total += p.mide("gruesa_10", m.nombre()) + 22 + 5;
+			total += p.mide("gruesa_10", m.nombre()) + AIRE;
 		}
+		total += p.mide("gruesa_10", "Tocar libre") + p.mide("gruesa_10", SALIR) + 2 * AIRE - 4;
 		if (libre) {
-			bx += this.boton(p, bx, y, "Acordes: " + (this.acordes ? "sí" : "no"), this.acordes, rx, ry, () -> {
+			bx += this.opcion(p, bx, y, "Acordes", this.acordes, rx, ry, () -> {
 				this.callar();
 				this.acordes = !this.acordes;
-			}) + 6;
-			if (bx + 60 < x + w - total) {
-				bx += this.boton(p, bx, y, "Pedal", this.pisado, rx, ry, () -> this.pisar(!this.pedal)) + 10;
+				this.elegida = ahora();
+				this.ultima = 0;
+			});
+			if (bx + 50 < x + w - total) {
+				bx += this.opcion(p, bx, y, "Pedal", this.pisado, rx, ry, () -> this.pisar(!this.pedal));
 			}
 		}
-		this.barra = bx + p.mide("gruesa_10", "Fuerza") + 8;
+		float fx = bx + AIRE / 2F;
+		this.barra = fx + p.mide("gruesa_10", "Fuerza") + 9;
 		this.largo = 54;
-		if (this.barra + this.largo + 8 < x + w - total) {
-			p.texto("gruesa_10", "Fuerza", bx, y + 17, VentanaPropia.CIELO);
+		if (this.barra + this.largo + 12 < x + w - total) {
 			float lleno = (fuerza - .2F) / .8F * this.largo;
-			p.caja(this.barra, y + 11, this.largo, 6, 3, 0x80060A18);
-			p.caja(this.barra, y + 11, Math.max(6, lleno), 6, 3, VentanaPropia.ORO);
-			p.caja(this.barra + lleno - 5, y + 9, 10, 10, 5, 0xFFFFFFFF);
-			this.zonas.add(new Zona(this.barra - 6, y + 2, this.largo + 12, 24, () -> this.regula = true));
+			Luces.flota(p, "gruesa_10", "Fuerza", fx, y + 15.5F, Luces.BLANCO, .75F * this.opciones);
+			p.caja(this.barra, y + 11, this.largo, 3, 1.5F, Luces.opaco(Luces.BLANCO, .3F * this.opciones));
+			p.caja(this.barra, y + 11, Math.max(3, lleno), 3, 1.5F, Luces.opaco(Luces.ORO, this.opciones));
+			p.caja(this.barra + lleno - 4, y + 8.5F, 8, 8, 4, Luces.opaco(Luces.BLANCO, this.opciones));
+			this.zonas.add(new Zona(this.barra - 6, y, this.largo + 12, 24, () -> this.regula = true));
 		}
-
 		bx = x + w - total;
-		bx += this.boton(p, bx, y, "Tocar libre", libre, rx, ry, () -> this.poner(null)) + 5;
+		bx += this.opcion(p, bx, y, "Tocar libre", libre, rx, ry, () -> this.poner(null));
 		for (Melodia m : piezas) {
-			bx += this.boton(p, bx, y, m.nombre(), this.pieza == m, rx, ry, () -> this.poner(m)) + 5;
+			bx += this.opcion(p, bx, y, m.nombre(), this.pieza == m, rx, ry, () -> this.poner(m));
 		}
+		this.opcion(p, bx, y, SALIR, false, rx, ry, this::onClose);
+	}
+
+	/** Solo su nombre. La que está puesta, sobre un cristal; las demás se encienden al pasar por encima. */
+	private float opcion(Pintor p, float x, float y, String t, boolean puesta, float rx, float ry, Runnable hace) {
+		Zona z = new Zona(x, y, p.mide("gruesa_10", t) + AIRE, 24, () -> this.clic(hace));
+		this.zonas.add(z);
+		boolean sobre = z.dentro(rx, ry);
+		if (puesta || sobre) {
+			p.caja(x + 1, y + 1, z.w - 2, 22, 11, Luces.opaco(Luces.BLANCO, (puesta ? .22F : .1F) * this.opciones));
+		}
+		Luces.flota(p, "gruesa_10", t, x + AIRE / 2F, y + 15.5F, puesta ? Luces.ORO : Luces.BLANCO, (puesta || sobre ? 1 : .75F) * this.opciones);
+		return z.w;
 	}
 
 	private float boton(Pintor p, float x, float y, String t, boolean puesto, float rx, float ry, Runnable hace) {

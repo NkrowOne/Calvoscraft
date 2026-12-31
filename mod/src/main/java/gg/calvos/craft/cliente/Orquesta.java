@@ -1,7 +1,6 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Timbre;
-import gg.calvos.craft.musica.FichaTimbre;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Mezcla;
 import gg.calvos.craft.musica.Piano;
@@ -112,7 +111,7 @@ public final class Orquesta {
 				this.hacer(p.gesto);
 				this.ultima = ahora;
 			}
-			if (this.quien != YO && this.voz() instanceof Soplo s) {
+			if (this.quien != YO && this.timbre.manera() == Timbre.Manera.SOPLO) {
 				boolean cambia = false;
 				for (Pendiente q : this.cola) {
 					if (this.base + q.cuando - ahora > AVISO) {
@@ -120,7 +119,7 @@ public final class Orquesta {
 					}
 					cambia |= q.gesto.que() == Instrumento.NOTA && this.nota >= 0 && q.gesto.n() != this.nota;
 				}
-				s.viaja(cambia);
+				this.voz().viaja(cambia ? .7F : 0);
 			}
 		}
 
@@ -223,7 +222,7 @@ public final class Orquesta {
 	}
 
 	private static Instrumento nueva(Timbre t) {
-		return t.manera() == Timbre.Manera.TECLAS ? new Piano(NotasGrabadas.de(t.clave())) : new Soplo(FichaTimbre.de(t.clave()), Soplo.Caracter.de(t.clave()), System.nanoTime());
+		return t.manera() == Timbre.Manera.TECLAS ? new Piano(NotasGrabadas.de(t.clave())) : Soplo.de(t.clave(), System.nanoTime());
 	}
 
 	// ---- El aparato de sonido (mixin/LibraryMixin) ----

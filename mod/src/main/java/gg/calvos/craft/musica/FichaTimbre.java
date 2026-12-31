@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 
@@ -64,8 +65,12 @@ public final class FichaTimbre {
 		}
 		this.grave = lo;
 		this.aguda = hi;
-		for (Toma[] t : this.lisas) {
-			rellenar(t);
+		for (int f : new int[] {1, 0, 2}) {
+			// Los que siempre suenan igual de fuerte solo tienen la fuerza media.
+			if (Arrays.stream(this.lisas[f]).allMatch(Objects::isNull)) {
+				this.lisas[f] = this.lisas[1];
+			}
+			rellenar(this.lisas[f]);
 		}
 		rellenar(this.vibradas);
 	}

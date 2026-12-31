@@ -38,6 +38,8 @@ final class Concierto {
 	private static final float VOLUMEN = 1.6F;
 	/** Lo que dura un clic suelto y lo que tarda en bajar el instrumento, en tics; y cuánto puede estar sin dar señales quien mantiene una nota. */
 	private static final int CLIC = 7, BAJA = 10, SIN_SENAL = 40;
+	/** Lo que se calla entre dos notas sin ligar, en milésimas. */
+	private static final int LENGUA = 45;
 	/** Cuántos gestos por segundo se aceptan. */
 	private static final int CUOTA = 150;
 	/** La fuerza de quien toca sin el modpack, que no la elige. */
@@ -83,11 +85,20 @@ final class Concierto {
 		return v;
 	}
 
-	/** Andar no cuesta más por ir tocando. Los que se consiguieron antes se ponen al día al usarlos. */
+	/** Andar no cuesta más por ir tocando. */
 	static void ligero(ItemStack i) {
-		if (!i.has(DataComponents.USE_EFFECTS)) {
-			i.set(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1));
+		i.set(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1));
+	}
+
+	/** Los que se consiguieron cuando se tocaban de otra manera se ponen al día al usarlos. */
+	private static void ponerAlDia(ItemStack i) {
+		if (i.has(DataComponents.USE_EFFECTS)) {
+			return;
 		}
+		ItemStack nuevo = Feria.objeto(Feria.de(i));
+		i.set(DataComponents.USE_EFFECTS, nuevo.get(DataComponents.USE_EFFECTS));
+		i.set(DataComponents.CONSUMABLE, nuevo.get(DataComponents.CONSUMABLE));
+		i.set(DataComponents.LORE, nuevo.get(DataComponents.LORE));
 	}
 
 	/** El clic derecho. @return si lo lleva su propio juego */
@@ -102,7 +113,7 @@ final class Concierto {
 			return true;
 		}
 		Musico v = musico(j, o.clave());
-		ligero(j.getItemInHand(Feria.manoCon(j, o.clave())));
+		ponerAlDia(j.getItemInHand(Feria.manoCon(j, o.clave())));
 		v.vista = true;
 		v.hasta = ahora() + CLIC;
 		int n = nota(j, t, true);
@@ -124,8 +135,8 @@ final class Concierto {
 		return new Gesto(0, Instrumento.NOTA, (byte) n, FUERZA, (byte) 0);
 	}
 
-	private static Gesto calla() {
-		return new Gesto(0, Instrumento.CALLA, (byte) 0, (byte) 0, (byte) 0);
+	private static Gesto calla(int hace) {
+		return new Gesto(hace, Instrumento.CALLA, (byte) 0, (byte) 0, (byte) 0);
 	}
 
 	/** La nota de la altura a la que mira. */
@@ -185,10 +196,10 @@ final class Concierto {
 				gestos.addFirst(new Gesto(0, Instrumento.SUELTA, (byte) (Timbre.DO + n), (byte) 0, (byte) 0));
 			}
 			if (n != Timbre.SILENCIO && t == tic) {
-				// Al soplar, las notas vecinas en parte débil van ligadas.
-				boolean ligada = i % 4 == 2 && Math.abs(p[i - 2] - n) <= 2;
+				// Al soplar, las notas vecinas en parte débil van ligadas; con un fuelle, todas.
+				boolean ligada = v.n != Timbre.DO + n && (Timbre.de(clave).fuelle() || i % 4 == 2 && Math.abs(p[i - 2] - n) <= 2);
 				if (!teclas && v.n >= 0 && !ligada) {
-					gestos.add(calla());
+					gestos.add(calla(LENGUA));
 				}
 				gestos.add(nota(Timbre.DO + n));
 				v.hasta = ahora() + p[i + 1];
@@ -230,9 +241,15 @@ final class Concierto {
 				ServerPlayNetworking.send(q, aviso);
 			}
 		}
-		for (Gesto g : gestos) {
-			if (g.que() == Instrumento.NOTA && (g.n() != v.n || t.manera() == Timbre.Manera.TECLAS)) {
-				boolean ligada = v.n >= 0 && t.manera() == Timbre.Manera.SOPLO;
+		boolean sigue = false;
+		for (int i = 0; i < gestos.size(); i++) {
+			Gesto g = gestos.get(i);
+			if (g.que() == Instrumento.CALLA && t.fuelle() && i + 1 < gestos.size()) {
+				// Una nota repetida: el fuelle no se para.
+				sigue = v.n >= 0;
+				v.n = -1;
+			} else if (g.que() == Instrumento.NOTA && (g.n() != v.n || t.manera() == Timbre.Manera.TECLAS)) {
+				boolean ligada = (v.n >= 0 || sigue) && t.manera() == Timbre.Manera.SOPLO;
 				grabada(j, v, sin, t.sonido(g.n(), ligada ? 'l' : j.getRandom().nextBoolean() ? 'a' : 'b'), t.tono(g.n()), volumen, g.n());
 				v.n = g.n();
 				seVe(j, v);
@@ -262,17 +279,26 @@ final class Concierto {
 			} else if (n >= 0) {
 				// Los bloques de notas llegan de un fa sostenido (54) a otro dos octavas más agudo (78).
 				int s = n - 54;
-				enviar(q, j, teclas ? SoundEvents.NOTE_BLOCK_HARP : SoundEvents.NOTE_BLOCK_TRUMPET, volumen, (float) Math.pow(2, ((s < 0 ? s + 12 : s > 24 ? s - 12 : s) - 12) / 12.0));
+				enviar(q, j, parecido(v.clave), volumen, (float) Math.pow(2, ((s < 0 ? s + 12 : s > 24 ? s - 12 : s) - 12) / 12.0));
 			}
 		}
 		v.suena = nuevo;
+	}
+
+	/** El bloque de notas que más se le parece. */
+	private static Holder<SoundEvent> parecido(String clave) {
+		return switch (clave) {
+			case "piano" -> SoundEvents.NOTE_BLOCK_HARP;
+			case "trompeta", "saxofon" -> SoundEvents.NOTE_BLOCK_TRUMPET;
+			default -> SoundEvents.NOTE_BLOCK_FLUTE;
+		};
 	}
 
 	private static void enviar(ServerPlayer q, ServerPlayer j, Holder<SoundEvent> s, float volumen, float tono) {
 		q.connection.send(new ClientboundSoundPacket(s, SoundSource.RECORDS, j.getX(), j.getEyeY(), j.getZ(), volumen, tono, 0));
 	}
 
-	/** La nota de color, y cómo se lleva el instrumento a la boca. */
+	/** La nota de color, y cómo se pone el instrumento en su sitio. */
 	private static void seVe(ServerPlayer j, Musico v) {
 		Vec3 p = j.getEyePosition().add(Vec3.directionFromRotation(0, j.getYRot()).scale(0.7));
 		// Con la cantidad a cero, el primer número es el color de la nota.
@@ -280,8 +306,8 @@ final class Concierto {
 		if (!v.vista && !j.isUsingItem() && Feria.enMano(j, v.clave)) {
 			InteractionHand mano = Feria.manoCon(j, v.clave);
 			ItemStack i = j.getItemInHand(mano);
+			ponerAlDia(i);
 			if (i.has(DataComponents.CONSUMABLE)) {
-				ligero(i);
 				j.startUsingItem(mano);
 			}
 		}
@@ -300,7 +326,7 @@ final class Concierto {
 			return;
 		}
 		if (v.n >= 0) {
-			sonar(j, v, List.of(calla()), ahora() * 50);
+			sonar(j, v, List.of(calla(0)), ahora() * 50);
 		}
 		PianoDeCola.recoger(j);
 		if (!v.vista) {

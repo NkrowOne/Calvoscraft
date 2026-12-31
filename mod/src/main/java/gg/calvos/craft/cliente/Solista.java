@@ -6,7 +6,6 @@ import gg.calvos.craft.juego.Timbre.Escala;
 import gg.calvos.craft.juego.Timbre.Melodia;
 import gg.calvos.craft.musica.Iman;
 import gg.calvos.craft.musica.Instrumento;
-import gg.calvos.craft.musica.Soplo;
 import gg.calvos.craft.red.GestosPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,7 +42,7 @@ public final class Solista {
 	/** En milésimas: lo que el ratón sigue siendo del instrumento al soltar, y lo que se tarda en volver a abrir puertas en vez de tocar. */
 	private static final int SUJETA = 550, SIGUE = 3000;
 	/** Cada cuánto se cuenta que la nota sigue, y lo mínimo entre dos avisos de lo que cambia dentro de ella. */
-	private static final int LATIDO = 500, MINIMO = 30;
+	private static final int LATIDO = 500, MINIMO = 24;
 	/** Lo que se calla al repetir una nota, y lo que dura un tic. */
 	private static final int LENGUA = 45, TIC = 50;
 
@@ -231,7 +230,7 @@ public final class Solista {
 		nada = pulsaba;
 		List<Modo> l = new ArrayList<>();
 		t.escalas().forEach(e -> l.add(new Modo("Tocar libre · " + e.nombre(), e, null)));
-		t.melodias().forEach(m -> l.add(new Modo(m.nombre(), t.escalas().getFirst(), m)));
+		t.melodias().forEach(m -> l.add(new Modo(m.nombre(), m.escala(), m)));
 		modos = l;
 		elegir(0);
 	}
@@ -277,7 +276,7 @@ public final class Solista {
 			mano = Math.clamp(mano - (float) (dy * s * s * s * 8 * .15 / GRADOS), -.45F, escala.length - .55F);
 		}
 		iman.mueve(mano, dt, sopla, esperada());
-		if (sopla && iman.listo()) {
+		if (sopla) {
 			ultima = ahora;
 			seguirMelodia(dt, ahora);
 			if (ahora < calla) {
@@ -287,10 +286,10 @@ public final class Solista {
 				musico = Orquesta.yo(timbre);
 				// Las notas agudas piden algo más de aire.
 				float f = Math.clamp(fuerza + .012F * (iman.paso() - escala.length / 2F), .08F, 1);
-				((Soplo) musico.voz()).viaja(iman.viaja());
+				musico.voz().viaja(iman.viaja());
 				musico.gesto(Instrumento.NOTA, iman.nota(), f, iman.dobla());
 				suena = true;
-				if (iman.nota() != contada || ahora - contado > LATIDO || ahora - contado > MINIMO && (Math.abs(f - suFuerza) > .04F || Math.abs(iman.dobla() - suDobla) > .04F)) {
+				if (iman.nota() != contada || ahora - contado > LATIDO || ahora - contado > MINIMO && (Math.abs(f - suFuerza) > .04F || Math.abs(iman.dobla() - suDobla) > .03F)) {
 					contado = ahora;
 					contada = iman.nota();
 					suFuerza = f;
@@ -299,12 +298,9 @@ public final class Solista {
 				}
 			}
 		} else {
-			if (sopla) {
-				ultima = ahora;
-			}
 			silencio();
 		}
-		Partitura.anotar(ahora, suena ? iman.paso() + iman.dobla() * .8F : mano, suena ? fuerza : 0);
+		Partitura.anotar(ahora, suena ? iman.lugar() : mano, suena ? fuerza : 0);
 		return suya;
 	}
 
@@ -425,13 +421,13 @@ public final class Solista {
 
 	// ---- Para dibujarlo ----
 
-	/** Lo que hay que enseñar ahora. @param melodia la que se sigue, o null; @param van por qué nota, y lleva, cuántos segundos de ella */
-	record Vista(String nombre, int[] escala, float mano, int paso, boolean suena, float fuerza, Melodia melodia, int van, float lleva, boolean empezada, boolean completa, int esperada, long quieta) {
+	/** Lo que hay que enseñar ahora. @param nombre el de la melodía o la escala; @param melodia la que se sigue, o null; @param van por qué nota, y lleva, cuántos segundos de ella; @param esperada a cuál conviene ir, o -1 */
+	record Vista(Timbre timbre, String nombre, int[] escala, float mano, float lugar, int paso, boolean suena, float fuerza, Melodia melodia, int van, float lleva, boolean empezada, boolean completa, int esperada, long quieta) {
 	}
 
 	/** @return null si no lleva ninguno */
 	static Vista vista() {
 		return timbre == null || modos.isEmpty() ? null
-			: new Vista(modos.get(modo).nombre, escala, mano, iman.paso(), suena, fuerza, melodia(), van, lleva, empezada, completa, esperada(), ahora() - Math.max(ultima, cogido));
+			: new Vista(timbre, modos.get(modo).nombre, escala, mano, suena ? iman.lugar() : mano, iman.paso(), suena, fuerza, melodia(), van, lleva, empezada, completa, esperada(), ahora() - Math.max(ultima, cogido));
 	}
 }

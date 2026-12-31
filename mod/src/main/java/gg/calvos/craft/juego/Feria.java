@@ -104,15 +104,15 @@ public final class Feria {
 		new Objeto("pompero", "Pompero", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.TOOT_HORN, 8, "Sopla y salen pompas de jabón.", null),
 		new Objeto("tambor", "Tambor", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia abajo para el bombo, al frente para la caja y hacia arriba para el aro.", null),
 		new Objeto("guitarra", "Guitarra española", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 3, "Cada clic es un acorde. Mira más arriba para tocarlo más agudo.", null),
-		new Objeto("gaita", "Gaita", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Suena con su bordón. Mira hacia arriba para tocar notas agudas.", null),
+		new Objeto("gaita", "Gaita", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén el clic derecho y mueve el ratón arriba y abajo para cambiar de nota. El roncón la acompaña.", null),
 		new Objeto("confeti", "Cañón de confeti", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 30, "Lanza confeti hacia donde miras.", null),
 		new Objeto("pistola", "Pistola de agua", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 4, "Apaga el fuego de los jugadores y las mascotas a las que alcanza.", null),
 		new Objeto("maracas", "Maracas", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Suenan con cada clic. Agáchate para tocar un ritmo.", null).por(300),
 		new Objeto("pandereta", "Pandereta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia abajo para golpear el parche y al frente para agitar las sonajas.", null).por(200),
 		new Objeto("triangulo", "Triángulo", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira al frente para que el sonido se alargue y hacia abajo para que sea corto.", null).por(100),
 		new Objeto("acordeon", "Acordeón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar un vals.", null),
-		new Objeto("violin", "Violín", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar una melodía.", null),
-		new Objeto("saxofon", "Saxofón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar un blues.", null),
+		new Objeto("violin", "Violín", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén el clic derecho para pasar el arco y mueve el ratón arriba y abajo para cambiar de nota.", null),
+		new Objeto("saxofon", "Saxofón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén el clic derecho para soplar y mueve el ratón arriba y abajo para cambiar de nota.", null),
 		new Objeto("keytar", "Teclado", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Un sintetizador con correa. Mira hacia arriba para tocar notas agudas.", null),
 		new Objeto("piano", "Piano de cola", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Al usarlo se despliega delante de ti, con su banqueta. Toca notas y acordes con el teclado.", null).por(12000),
 		new Objeto("electrica", "Guitarra eléctrica", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 3, "Cada clic es un acorde con distorsión. Agáchate para tocar un riff.", null),
@@ -149,15 +149,14 @@ public final class Feria {
 
 	/** Melodías populares y clásicas, sin derechos, y las de los instrumentos de la tienda de música, compuestas para el servidor: parejas de semitono y duración. */
 	private static final Map<String, List<List<Paso>>> MELODIAS = melodias(
-		"trompeta", Timbre.de("trompeta").melodias().stream().map(m -> pasos(m.pasos())).toList(),
-		"piano", Timbre.de("piano").melodias().stream().map(m -> pasos(m.pasos())).toList(),
+		"trompeta", notaANota("trompeta"),
+		"saxofon", notaANota("saxofon"),
+		"violin", notaANota("violin"),
+		"gaita", notaANota("gaita"),
+		"piano", notaANota("piano"),
 		"guitarra", List.of(
 			// Cadencia andaluza.
 			pasos(9, 5, 9, 3, 9, 4, 9, 8, 7, 5, 7, 3, 7, 4, 7, 8, 5, 5, 5, 3, 5, 4, 5, 8, 4, 5, 4, 3, 4, 4, 4, 16)
-		),
-		"gaita", List.of(
-			// Asturias, patria querida.
-			pasos(7, 6, 12, 9, 12, 3, 14, 6, 16, 12, 12, 6, 16, 6, 17, 6, 16, 6, 14, 12, 11, 6, 14, 9, 16, 3, 14, 6, 12, 12)
 		),
 		"tambor", List.of(
 			pasos(0, 5, 12, 3, 12, 2, 12, 5, 0, 5, 12, 5, 0, 3, 0, 2, 12, 5, 24, 5, 0, 5, 12, 3, 12, 2, 12, 5, 0, 5, 12, 2, 12, 2, 12, 2, 12, 2, 0, 8)
@@ -167,12 +166,6 @@ public final class Feria {
 		),
 		"electrica", List.of(
 			pasos(9, 4, 9, 2, 9, 2, 12, 4, 9, 2, 14, 4, 9, 2, 16, 4, 14, 4, 12, 4, 9, 4, 9, 2, 9, 2, 7, 4, 9, 2, 4, 6, 7, 4, 9, 14)
-		),
-		"saxofon", List.of(
-			pasos(9, 3, 12, 6, 14, 3, 15, 3, 14, 3, 12, 6, 9, 9, -1, 3, 7, 3, 9, 6, 12, 3, 14, 6, 12, 3, 9, 6, 7, 3, 9, 14)
-		),
-		"violin", List.of(
-			pasos(9, 6, 12, 3, 16, 3, 17, 9, 16, 3, 14, 6, 11, 3, 14, 3, 16, 12, 12, 6, 9, 3, 12, 3, 14, 6, 11, 6, 9, 16)
 		),
 		"acordeon", List.of(
 			pasos(4, 6, 16, 3, 14, 3, 16, 6, 9, 6, 12, 3, 11, 3, 12, 6, 7, 6, 14, 3, 12, 3, 11, 6, 4, 6, 12, 3, 11, 3, 9, 14)
@@ -228,6 +221,10 @@ public final class Feria {
 			m.put((String) todas[i], (List<List<Paso>>) todas[i + 1]);
 		}
 		return Map.copyOf(m);
+	}
+
+	private static List<List<Paso>> notaANota(String clave) {
+		return Timbre.de(clave).melodias().stream().map(m -> pasos(m.pasos())).toList();
 	}
 
 	private static List<Paso> pasos(int... n) {
@@ -453,11 +450,6 @@ public final class Feria {
 		}
 		ServerLevel nivel = (ServerLevel) j.level();
 		switch (que) {
-			case "gaita" -> {
-				sonar(j, SoundEvents.NOTE_BLOCK_FLUTE.value(), VOLUMEN, tono(n));
-				sonar(j, SoundEvents.NOTE_BLOCK_BIT.value(), 0.25F, tono(n));
-				sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 0.5F, tono(12));
-			}
 			case "guitarra" -> {
 				// La nota de abajo, la tercera y la quinta; menor en los grados que lo piden.
 				int g = n % 12;
@@ -471,8 +463,6 @@ public final class Feria {
 				sonar(j, SoundEvents.WOOD_HIT, 0.5F, 1.9F);
 			}
 			case "electrica" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_GUITAR.value());
-			case "saxofon" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_BIT.value());
-			case "violin" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_FLUTE.value());
 			case "acordeon" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_BIT.value());
 			case "keytar" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_PLING.value());
 			case "maracas" -> propio(j, que, n < 12 ? 0 : 1, 0.96F + 0.08F * j.getRandom().nextFloat(), SoundEvents.NOTE_BLOCK_HAT.value(), n < 12 ? 1.6F : 1.9F);
@@ -490,8 +480,8 @@ public final class Feria {
 	private static void hacer(ServerLevel nivel, ServerPlayer j, Objeto o) {
 		Vec3 ojos = j.getEyePosition(), mira = j.getLookAngle();
 		switch (o.clave) {
-			case "gaita", "guitarra", "castanuelas" -> tocar(j, o.clave, o.clave.equals("castanuelas") ? 12 + nivel.getRandom().nextInt(3) : nota(j));
-			case "electrica", "saxofon", "violin", "acordeon", "keytar" -> tocar(j, o.clave, nota(j));
+			case "guitarra", "castanuelas" -> tocar(j, o.clave, o.clave.equals("castanuelas") ? 12 + nivel.getRandom().nextInt(3) : nota(j));
+			case "electrica", "acordeon", "keytar" -> tocar(j, o.clave, nota(j));
 			case "maracas" -> tocar(j, o.clave, nivel.getRandom().nextInt(2) * 12);
 			case "pandereta", "triangulo" -> tocar(j, o.clave, j.getXRot() > 30 ? 0 : 12);
 			case "tambor" -> tocar(j, o.clave, j.getXRot() > 30 ? 0 : j.getXRot() < -10 ? 24 : 12);

@@ -1,22 +1,33 @@
 package gg.calvos.craft.musica;
 
-/** Convierte el movimiento de la mano en notas: se pega a la más cercana, y en los saltos largos no suenan las de en medio. */
+/**
+ * Convierte el movimiento de la mano en altura. La sigue sin escalones, como una voz: cerca de una nota la altura se pega a ella, a medio camino pasa deslizándose
+ * a la siguiente y, en cuanto la mano se queda quieta, acaba de afinarse sola.
+ */
 public final class Iman {
-	/** Por encima de esta velocidad, en notas por segundo, la mano todavía va de camino. */
-	private static final float RAPIDO = 24;
-	/** Lo que espera como mucho, en segundos, si se sopla antes de llegar a la nota, y lo que tarda en decidirse si la mano no para. */
-	private static final float ESPERA = .06F, DECIDE = .12F;
-	/** Lo que tarda la afinación en volver a su sitio cuando la mano se queda quieta fuera del centro de la nota. */
-	private static final float VUELVE = .16F;
+	/** A partir de dónde se pasa a la siguiente: algo más de la mitad, para que no dude entre dos. */
+	private static final float PASA = .54F;
+	/** En notas por segundo: por debajo, la mano está quieta; por encima, ya va lanzada hacia otra. */
+	private static final float QUIETA = .5F, ANDA = 1.8F, LANZADA = 11, VUELA = 30;
+	/** Lo que tarda en afinarse al quedarse quieta y en soltarse al moverse, en segundos. */
+	private static final float AFINA = .11F, SUELTA = .035F;
+	/** Cuánto se nota la mano dentro de una nota, y cuánto se resiste a salir de ella: con más, las notas quedan más separadas. */
+	private static final float CEDE = .75F, RESISTE = 1.2F;
+	/** Hasta dónde atrae la nota a la que conviene ir. */
+	private static final float LLAMA = 1.1F;
 
 	private final int[] escala;
 	private int paso = -1;
-	private float antes, velocidad, fuera, espera, dobla, centro;
-	private boolean viaja, listo;
+	private float antes, rapida, lenta, firme = 1, lugar, viaja;
 
 	/** @param escala las notas entre las que elige, de grave a aguda */
 	public Iman(int... escala) {
 		this.escala = escala;
+	}
+
+	private static float entre(float x, float a, float b) {
+		x = Math.clamp((x - a) / (b - a), 0, 1);
+		return x * x * (3 - 2 * x);
 	}
 
 	/**
@@ -25,50 +36,41 @@ public final class Iman {
 	 * @param espera la nota a la que conviene ir, que atrae algo más, o -1
 	 */
 	public void mueve(float u, float dt, boolean sopla, int espera) {
-		u = Math.clamp(u, -.4F, this.escala.length - .6F);
+		int n = this.escala.length;
+		u = Math.clamp(u, -.4F, n - .6F);
 		if (this.paso < 0) {
 			this.antes = u;
-			this.paso = Math.round(u);
+			this.paso = Math.clamp(Math.round(u), 0, n - 1);
 		}
 		float v = Math.abs(u - this.antes) / Math.max(dt, .001F);
 		this.antes = u;
-		this.velocidad += (v - this.velocidad) * Math.min(1, dt / .012F);
-		int cerca = espera >= 0 && Math.abs(u - espera) < .8F ? espera : Math.clamp(Math.round(u), 0, this.escala.length - 1);
-		this.centro += (u - this.centro) * Math.min(1, dt / VUELVE);
-		if (!sopla) {
-			this.paso = cerca;
-			this.centro = u;
-			this.viaja = this.listo = false;
-			this.fuera = this.espera = 0;
-		} else if (!this.listo) {
-			this.paso = cerca;
-			this.espera += dt;
-			this.listo = this.velocidad <= RAPIDO || this.espera >= ESPERA;
-		} else if (cerca != this.paso && Math.abs(u - this.paso) > .6F) {
-			this.fuera += dt;
-			this.viaja = this.velocidad >= RAPIDO && this.fuera <= DECIDE;
-			if (!this.viaja) {
-				this.paso = cerca;
-				this.centro = cerca;
-				this.fuera = 0;
-			}
-		} else {
-			this.viaja = this.velocidad > RAPIDO;
-			this.fuera = 0;
+		this.rapida += (v - this.rapida) * (1 - (float) Math.exp(-dt / .014F));
+		this.lenta += (v - this.lenta) * (1 - (float) Math.exp(-dt / .05F));
+		float lejos = Math.abs(u - espera);
+		if (espera >= 0 && lejos < LLAMA) {
+			u = espera + (u - espera) * lejos / LLAMA;
 		}
-		// Al llegar a cada nota y al mover la mano dentro de ella, la altura cede un poco, como con los labios; con la mano quieta queda siempre afinada.
-		float d = this.viaja ? this.dobla : Math.clamp(u - this.centro, -.5F, .5F) * .7F;
-		this.dobla += (d - this.dobla) * Math.min(1, dt / .022F);
+		if (Math.abs(u - this.paso) > PASA) {
+			this.paso = Math.clamp(Math.round(u), 0, n - 1);
+		}
+		float anda = sopla ? entre(this.lenta, QUIETA, ANDA) : 0;
+		this.firme += (1 - anda - this.firme) * (1 - (float) Math.exp(-dt / (anda > .5F ? SUELTA : AFINA)));
+		if (!sopla) {
+			this.firme = 1;
+		}
+		this.viaja = sopla ? entre(this.rapida, LANZADA, VUELA) : 0;
+		float d = u - this.paso, a = Math.min(1, 2 * Math.abs(d));
+		this.lugar = Math.clamp(this.paso + d * (CEDE + (1 - CEDE) * (float) Math.pow(a, RESISTE)) * (1 - this.firme), 0, n - 1);
 	}
 
-	/** Si ya hay una nota decidida que se pueda soplar. */
-	public boolean listo() {
-		return this.listo;
-	}
-
-	/** El lugar en la escala. */
+	/** El lugar en la escala de la nota más cercana. */
 	public int paso() {
 		return this.paso;
+	}
+
+	/** Dónde está de verdad lo que suena, entre las notas de la escala. */
+	public float lugar() {
+		return this.lugar;
 	}
 
 	public int nota() {
@@ -77,11 +79,12 @@ public final class Iman {
 
 	/** Cuánto la sube o la baja, en semitonos. */
 	public float dobla() {
-		return this.dobla;
+		int i = Math.min((int) this.lugar, Math.max(0, this.escala.length - 2));
+		return this.escala[i] + (this.escala[Math.min(i + 1, this.escala.length - 1)] - this.escala[i]) * (this.lugar - i) - this.nota();
 	}
 
-	/** Si ya va hacia otra. */
-	public boolean viaja() {
+	/** Lo deprisa que va hacia otra, de 0 a 1. */
+	public float viaja() {
 		return this.viaja;
 	}
 }
