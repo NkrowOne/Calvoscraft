@@ -542,9 +542,13 @@ public final class Ventanas {
 	}
 
 	static DialogBody saldo(ServerPlayer j) {
-		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		Cifra monedas = new Cifra("Monedas", Texto.numero(c.monedas));
-		return c.fichas > 0 ? cifras(monedas, new Cifra("Tiradas gratis", String.valueOf(c.fichas)).con("calvomatica")) : cifras(monedas);
+		return saldo(j, "Tiradas gratis", Parcelas.cuenta(j.getUUID()).fichas, "calvomatica");
+	}
+
+	/** Las monedas y, al lado, otra cuenta con su foto, si no está a cero. */
+	static DialogBody saldo(ServerPlayer j, String que, int cuantas, String foto) {
+		Cifra monedas = new Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas));
+		return cuantas > 0 ? cifras(monedas, new Cifra(que, String.valueOf(cuantas)).con(foto)) : cifras(monedas);
 	}
 
 	static String medida(Plano.Tamano t) {

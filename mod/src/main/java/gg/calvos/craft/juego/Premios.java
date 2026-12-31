@@ -84,14 +84,23 @@ public final class Premios {
 	public record Aura(String clave, String nombre, Rareza rareza, ParticleOptions particula) {
 	}
 
-	/** Un objeto, un aura, monedas, tiradas gratis, un arma, algo de feria o reparaciones; {@code icono} es lo que se enseña al abrir la cápsula. */
-	public record Premio(Capsula capsula, Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas, int fichas, Armas.Arma arma, Feria.Objeto feria, int arreglos) {
+	/** Un objeto, un aura, monedas, tiradas gratis (suyas o de las tragaperras), un arma, algo de feria o reparaciones; {@code icono} es lo que se enseña al abrir la cápsula. */
+	public record Premio(Capsula capsula, Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas, int fichas, Armas.Arma arma, Feria.Objeto feria, int arreglos, int tragaperras) {
+		Premio(Capsula capsula, Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas, int fichas, Armas.Arma arma, Feria.Objeto feria, int arreglos) {
+			this(capsula, rareza, nombre, icono, aura, monedas, fichas, arma, feria, arreglos, 0);
+		}
+
 		Premio(Rareza rareza, String nombre, Supplier<ItemStack> icono, Aura aura, int monedas, int fichas) {
 			this(Capsula.CLASICA, rareza, nombre, icono, aura, monedas, fichas, null, null, 0);
 		}
 
+		/** Tiradas gratis para las tragaperras. */
+		Premio(Rareza rareza, String nombre, Supplier<ItemStack> icono, int tragaperras) {
+			this(Capsula.CLASICA, rareza, nombre, icono, null, 0, 0, null, null, 0, tragaperras);
+		}
+
 		Premio en(Capsula c) {
-			return new Premio(c, this.rareza, this.nombre, this.icono, this.aura, this.monedas, this.fichas, this.arma, this.feria, this.arreglos);
+			return new Premio(c, this.rareza, this.nombre, this.icono, this.aura, this.monedas, this.fichas, this.arma, this.feria, this.arreglos, this.tragaperras);
 		}
 	}
 
@@ -165,7 +174,8 @@ public final class Premios {
 			gorro(Rareza.CALVA, "halo", "Halo de San Calvo", "Patrón de las cabezas pulidas."),
 			objeto(Rareza.CALVA, "Lingote de calva pura", Items.NETHERITE_INGOT, 1, "Pulido a mano."),
 			new Premio(Rareza.CALVA, "El bote: 1000 monedas", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000, 0),
-			new Premio(Rareza.PELUSILLA, "Tirada gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tirada gratis"), "premio_tirada"), null, 0, 1)
+			new Premio(Rareza.PELUSILLA, "Tirada gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tirada gratis"), "premio_tirada"), null, 0, 1),
+			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras de la Sala de la Suerte."), "premio_tragaperras"), 2)
 		));
 		for (Aura a : AURAS) {
 			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0, 0));

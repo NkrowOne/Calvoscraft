@@ -52,7 +52,7 @@ final class VentanaCalvomatica {
 		mostrar(
 			j, "&6&l¿Cómo funciona?",
 			List.of(
-				texto("&fHay tres cápsulas. Las tiradas gratis son para la clásica. Las monedas se consiguen cada día con Ivy y en el mercado."),
+				texto("&fHay tres cápsulas. Las tiradas gratis de la Calvomática son para la clásica. Las monedas se consiguen cada día con Ivy y en el mercado."),
 				Ventanas.tabla("Cápsula:120,Precio:90,Qué contiene", Arrays.stream(Capsula.values()).map(x -> fila("&f" + x.nombre, "&e" + x.precio, "&7" + x.que)).toList()),
 				Ventanas.tabla(
 					"Rareza:90,Probabilidad:90,Repetido:70,Elegir uno",
