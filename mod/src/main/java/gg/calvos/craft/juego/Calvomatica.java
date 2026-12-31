@@ -410,7 +410,7 @@ public final class Calvomatica {
 			.append(Texto.boton("&8[&7Calvomática&8]", "/calvomatica", "&fProbabilidad: " + r.peso + " %\n&7Haz clic para participar"));
 		for (ServerPlayer otro : j.level().getServer().getPlayerList().getPlayers()) {
 			// Quien lo ha sacado ya tiene su propio mensaje.
-			if (otro == j || !Sesion.iniciada(otro)) {
+			if (otro == j || !Sesion.iniciada(otro) || !Notificaciones.quiere(otro, Notificaciones.Tipo.JUGADORES)) {
 				continue;
 			}
 			otro.sendSystemMessage(aviso);

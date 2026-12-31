@@ -5,6 +5,7 @@ import gg.calvos.craft.juego.Encargos.Encargo;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -194,6 +195,11 @@ public final class Semana {
 		return PLANES.get(turno(PLANES.size()));
 	}
 
+	/** Si la misión en grupo de esta semana es de ese juego. */
+	static boolean pide(Partida.Tipo juego) {
+		return tarea(GRUPO).cual().que().toLowerCase(Locale.ROOT).contains(juego.nombre.toLowerCase(Locale.ROOT));
+	}
+
 	static Tarea tarea(int i) {
 		return i < SUYAS ? plan().tareas.get(i) : i == GRUPO ? EN_GRUPO.get(turno(EN_GRUPO.size())) : DE_TODOS.get(turno(DE_TODOS.size()));
 	}
@@ -346,7 +352,7 @@ public final class Semana {
 			}
 			if (van >= e.cuanto()) {
 				cobrar(j.getUUID(), j, i);
-			} else if (visto != null && ahora[i] > visto[i]) {
+			} else if (visto != null && ahora[i] > visto[i] && Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
 				j.sendSystemMessage(Texto.de("&eMisión semanal &8· &f" + e.que() + " &e" + van + " de " + e.cuanto() + e.unidad()), true);
 			}
 		}
@@ -375,7 +381,7 @@ public final class Semana {
 
 	/** Se consigue la del servidor: cobra también quien ha aportado y no está. */
 	private static void lograda(MinecraftServer servidor) {
-		servidor.getPlayerList().broadcastSystemMessage(Texto.destacado("evento", "&f&lMisión del servidor completada: &f" + que(SERVIDOR) + ". &e¤" + PAGA_SERVIDOR + " &fpara cada participante."), false);
+		Notificaciones.aTodos(Notificaciones.Tipo.JUGADORES, Texto.destacado("evento", "&f&lMisión del servidor completada: &f" + que(SERVIDOR) + ". &e¤" + PAGA_SERVIDOR + " &fpara cada participante."), j -> true);
 		for (UUID id : Parcelas.cuentas()) {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
 			if (aporte(id) >= minimo() && !hecha(id, SERVIDOR) && (j == null || !Juegos.juega(j))) {

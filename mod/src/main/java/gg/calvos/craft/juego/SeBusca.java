@@ -98,7 +98,7 @@ public final class SeBusca {
 			}
 			c.cartel.ofertas.add(new Oferta(j.getUUID(), n, Economia.hoy()));
 		});
-		anunciar("&6Se busca a &f" + Parcelas.nombre(id) + "&6. &fHay &e¤" + cobra(pagado(id)) + " &fpara quien gane el combate. Paga " + j.getGameProfile().name() + ". ");
+		anunciar(id, "&6Se busca a &f" + Parcelas.nombre(id) + "&6. &fHay &e¤" + cobra(pagado(id)) + " &fpara quien gane el combate. Paga " + j.getGameProfile().name() + ". ");
 		return true;
 	}
 
@@ -141,7 +141,7 @@ public final class SeBusca {
 		});
 		Mercado.asentar(j);
 		Misiones.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, 1);
-		anunciar("&a&f" + j.getGameProfile().name() + " cobra &e¤" + cobra + " &fpor ganar a " + Parcelas.nombre(id) + ". ");
+		anunciar(id, "&a&f" + j.getGameProfile().name() + " cobra &e¤" + cobra + " &fpor ganar a " + Parcelas.nombre(id) + ". ");
 	}
 
 	/** Lo que nadie ha cobrado en una semana vuelve a quien lo pagó. */
@@ -171,12 +171,14 @@ public final class SeBusca {
 		}
 	}
 
-	private static void anunciar(String texto) {
-		for (ServerPlayer p : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(p)) {
-				p.sendSystemMessage(Texto.aviso(texto).append(Texto.boton("&a[Ver]", "/sebusca", "&7Todas las recompensas")));
-			}
+	/** @param por a quien le afecta: lo lee aunque haya silenciado los avisos de otros jugadores */
+	private static void anunciar(UUID por, String texto) {
+		var aviso = Texto.aviso(texto).append(Texto.boton("&a[Ver]", "/sebusca", "&7Todas las recompensas"));
+		ServerPlayer suyo = CalvosCraft.servidor().getPlayerList().getPlayer(por);
+		if (suyo != null && Sesion.iniciada(suyo)) {
+			suyo.sendSystemMessage(aviso);
 		}
+		Notificaciones.aTodos(Notificaciones.Tipo.JUGADORES, aviso, p -> p != suyo);
 	}
 
 	/** Su cabeza, también si no está conectado. */

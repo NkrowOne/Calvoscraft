@@ -110,7 +110,7 @@ final class Torneo {
 		}
 		if (!sale) {
 			if (toca.isAfter(ahora) && !Marcador.apagado()) {
-				conectados.forEach(j -> j.sendSystemMessage(Texto.aviso("&fHoy no hay torneo: hacen falta al menos &e" + MINIMO + " personas&f.")));
+				conectados.forEach(j -> Notificaciones.decir(j, Notificaciones.Tipo.EVENTOS, Texto.aviso("&fHoy no hay torneo: hacen falta al menos &e" + MINIMO + " personas&f.")));
 			}
 			return null;
 		}
@@ -124,7 +124,11 @@ final class Torneo {
 		return juegos.getFirst();
 	}
 
+	/** A quien ha silenciado los eventos le basta con la línea del comienzo, que trae el botón. */
 	private static void avisar(ServerPlayer j) {
+		if (!Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
+			return;
+		}
 		var linea = Texto.destacado("evento", "&f&lTorneo &fa las &e" + Asalto.RELOJ.format(toca) + "&f: tres juegos seguidos. " + premio() + " ");
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Más información: &e/juegos")) : linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
@@ -272,7 +276,7 @@ final class Torneo {
 		var textura = campeon == null ? null : campeon.getGameProfile().properties().get("textures").stream().findFirst().orElse(null);
 		Parcelas.Cuenta c = Parcelas.cuenta(gana);
 		Marcador.ganaTorneo(gana, textura == null ? c.aspecto : textura.value(), textura == null ? c.firma : textura.signature());
-		lista.broadcastSystemMessage(Texto.destacado("evento", "&f&l" + nombre + " &fgana el torneo. Se lleva &e¤" + (PREMIOS[0] + JUEGO * PARTICIPAN.getOrDefault(gana, 0)) + " &fy su figura estará en la plaza hasta el próximo."), false);
+		Notificaciones.aTodos(Notificaciones.Tipo.EVENTOS, Texto.destacado("evento", "&f&l" + nombre + " &fgana el torneo. Se lleva &e¤" + (PREMIOS[0] + JUEGO * PARTICIPAN.getOrDefault(gana, 0)) + " &fy su figura estará en la plaza hasta el próximo."), j -> true);
 		for (int i = 0; i < l.size(); i++) {
 			UUID id = l.get(i);
 			ServerPlayer j = lista.getPlayer(id);

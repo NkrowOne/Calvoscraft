@@ -59,7 +59,7 @@ public final class Concurso {
 	/** Horas antes de votar a las que se recuerda que falta presentar la obra, y minutos antes de cerrar a los que falta el voto. */
 	private static final int RECUERDO = 8, ULTIMOS = PRUEBA < 0 ? 15 : 2;
 	/** Lo que ya se le ha dicho esta semana a cada uno; el último, que ha preferido no saber más. */
-	private static final int DICHO_PRESENTA = 1, DICHO_VOTA = 2, DICHO_ULTIMOS = 4, CALLADO = 8;
+	private static final int DICHO_PRESENTA = 1, DICHO_VOTA = 2, DICHO_ULTIMOS = 4, CALLADO = 8, INTERESA = 16;
 	/** Uno por semana, en este orden. */
 	private static final List<String> TEMAS = List.of(
 		"Un faro", "Una cafetería", "Un barco", "Una casa en un árbol", "Un jardín con estanque", "Un castillo", "Una estación de tren", "Una cabaña en la nieve",
@@ -377,13 +377,18 @@ public final class Concurso {
 		decir(j.getUUID(), CALLADO);
 	}
 
+	/** Ha abierto la ventana del concurso esta semana: solo a él se le recuerda lo que le falta. */
+	static void interesa(ServerPlayer j) {
+		decir(j.getUUID(), INTERESA);
+	}
+
 	/**
-	 * Lo que toca hacer ahora, una vez cada cosa: el tema, a quien tiene parcela; presentar la obra, el último día, a quien le falta;
-	 * votar, a todos; y los últimos minutos, a quien puede votar y no lo ha hecho.
+	 * Lo que toca hacer ahora, una vez cada cosa: el tema, a quien tiene parcela, y votar, a todos.
+	 * Los recordatorios, presentar la obra el último día y los últimos minutos para votar, solo a quien le falta y ha mostrado interés.
 	 */
 	private static void avisar(ServerPlayer j) {
 		UUID id = j.getUUID();
-		boolean calla = dicho(id, CALLADO);
+		boolean quiere = Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS), recordar = quiere && dicho(id, INTERESA) && !dicho(id, CALLADO);
 		if (fase() == Fase.VOTAR) {
 			boolean puede = puedeVotar(j), ultimos = !ahora().isBefore(cierra().minusMinutes(ULTIMOS));
 			if (!dicho(id, DICHO_VOTA)) {
@@ -396,10 +401,10 @@ public final class Concurso {
 					"Hasta las " + hasta() + (puede ? " · Gana ¤" + VOTAR + " por votar" : "") + ". " + (puede ? "Visita las obras del concurso de construcción y vota junto a la que más te guste." : "Son las obras del concurso de construcción. Tema: " + tema() + "."), "Ver las obras", "/concurso",
 					"&f&lConcurso de construcción&f: " + (puede ? "visita las obras y vota tu favorita hasta las &e" : "visita las obras hasta las &e") + hasta() + "&f. " + (puede ? "Gana &e¤" + VOTAR + " &fpor votar. " : ""), "Para verlas"
 				);
-				if (!tarjeta) {
+				if (!tarjeta && quiere) {
 					Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 				}
-			} else if (ultimos && !calla && puede && voto(id) == null && decir(id, DICHO_ULTIMOS)) {
+			} else if (ultimos && recordar && puede && voto(id) == null && decir(id, DICHO_ULTIMOS)) {
 				decir(
 					j, "Últimos " + ULTIMOS + " minutos para votar", "Vota antes de las " + hasta() + " y gana ¤" + VOTAR + ". Visita las obras del concurso de construcción y elige tu favorita.", "Ver las obras", "/concurso",
 					"&f&lConcurso de construcción&f: todavía no has votado y termina a las &e" + hasta() + "&f. Gana &e¤" + VOTAR + " &fpor votar. ", "Para votar"
@@ -420,7 +425,7 @@ public final class Concurso {
 					j, tema(), "Participa y gana " + premio() + ". Es el tema del concurso de construcción: constrúyelo en tu parcela y preséntala antes " + plazo + desde() + ".", "Participar", "/concurso",
 					"&f&lConcurso de construcción&f. Tema de esta semana: &6" + tema() + "&f. Constrúyelo en tu parcela y preséntala antes " + plazo + "&e" + desde() + "&f. Participa y gana &e" + premio() + "&f. ", "Para participar"
 				);
-			} else if (pronto && !calla && presentada(id) == null && decir(id, DICHO_PRESENTA)) {
+			} else if (pronto && recordar && presentada(id) == null && decir(id, DICHO_PRESENTA)) {
 				decir(
 					j, "Presenta tu obra", "Hasta las " + desde() + " · Gana " + premio() + ". Si has construido " + tema() + " en tu parcela, preséntala y todos podrán votarla.", "Presentarla", "/concurso",
 					"&f&lConcurso de construcción&f: si has construido &6" + tema() + "&f, presenta tu parcela antes de las &e" + desde() + "&f y gana &e" + premio() + "&f. ", "Para presentarla"

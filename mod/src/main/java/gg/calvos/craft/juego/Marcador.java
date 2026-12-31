@@ -243,11 +243,7 @@ final class Marcador {
 		if (j != null && Sesion.iniciada(j) && !Bienvenida.ocupada(j)) {
 			e.avisado = true;
 			Parcelas.guardar();
-			for (ServerPlayer otro : servidor.getPlayerList().getPlayers()) {
-				if (otro != j && Sesion.iniciada(otro)) {
-					otro.sendSystemMessage(Texto.destacado("evento", "&f&l" + Parcelas.nombre(e.campeon) + " &fganó la semana pasada en los Juegos del Calvo."));
-				}
-			}
+			Notificaciones.aTodos(Notificaciones.Tipo.JUGADORES, Texto.destacado("evento", "&f&l" + Parcelas.nombre(e.campeon) + " &fganó la semana pasada en los Juegos del Calvo."), otro -> otro != j);
 			j.sendSystemMessage(Texto.aviso("&aHas ganado la semana en los Juegos del Calvo: &e¤" + PREMIO + " &fy el título &dMáquina &fhasta el lunes."));
 		}
 	}

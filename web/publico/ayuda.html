@@ -385,7 +385,7 @@
   </details>
 </article>
 
-<article class="capitulo con-menu" id="perfil" data-grupo="La ciudad" data-busca="menú misiones pendientes encargo semana semanal currante regalo logros progresos colección títulos gorros sombreros auras entradas pórtico estatuas premios cosméticos poner quitar tecla c">
+<article class="capitulo con-menu" id="perfil" data-grupo="La ciudad" data-busca="menú notificaciones avisos silenciar misiones pendientes encargo semana semanal currante regalo logros progresos colección títulos gorros sombreros auras entradas pórtico estatuas premios cosméticos poner quitar tecla c">
   <img class="foto-guia" src="/img/ayuda-perfil.webp" alt="Un jugador con el casco de obra, junto a la entrada Jardín de su parcela" width="1400" height="788" loading="lazy">
   <h2>Mi perfil y tu colección</h2>
   <p class="entradilla">Un solo menú con lo que tienes pendiente hoy, tu casa, las tiendas, tus amigos y tus premios.</p>
@@ -394,6 +394,7 @@
     <li><b>Ábrelo.</b> Escribe <code>/perfil</code><span class="solo-java">, o pulsa la tecla <b>C</b> si juegas con el launcher</span>. Tiene seis pestañas: Hoy, Progreso, Mi casa, Ciudad, Amigos y Ajustes. La campana guarda lo que ha pasado mientras no estabas.</li>
     <li><b>Mira qué te falta hoy.</b> En la pestaña <b>Hoy</b> están el regalo, el encargo de Ivy y tus misiones.</li>
     <li><b>Entra en Mi colección.</b> Está en la pestaña <b>Progreso</b>. Ahí eliges qué llevas puesto y ves cómo conseguir el resto de los premios.</li>
+    <li><b>Elige tus notificaciones.</b> Están en la pestaña <b>Ajustes</b>. Activa o silencia cada tipo de aviso, o todos durante una hora. Aunque los silencies, las peticiones, los eventos y los ataques a tu base llegan al chat.</li>
   </ol>
   <section class="parte vertical" id="coleccion">
     <img src="/img/ayuda-menu-coleccion.webp" alt="Mi colección, con los apartados Títulos, Gorros, Auras, Entradas y Estatuas" width="550" height="678" loading="lazy">
@@ -773,18 +774,31 @@
   </section>
 </article>
 
-<article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="torneo viernes minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos esbirros alcaide saetera verdugo jefes guardia rey creeper jefe oleadas fortaleza corona asalto sábado horario tomates récord campeón máquina título semana">
+<article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="votar voto votación sorteo torneo viernes minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos esbirros alcaide saetera verdugo jefes guardia rey creeper jefe oleadas fortaleza corona asalto sábado horario tomates récord campeón máquina título semana">
   <img class="foto-guia" src="/img/ayuda-juegos.webp" alt="Un fraile gigante de mejillas coloradas, metido en una cuba de vino, en el centro de una bodega con palcos" width="1280" height="720" loading="lazy">
   <h2>Los Juegos del Calvo</h2>
   <p class="entradilla">Seis partidas cortas en grupo, sin riesgo: tu inventario queda guardado y al terminar vuelves a donde estabas.</p>
   <section class="parte" id="jugar-juegos">
-    <img src="/img/ayuda-menu-juegos.webp" alt="Menú Juegos del Calvo, con una tarjeta por juego y las horas del torneo, el asalto y la noche de caza" width="1210" height="610" loading="lazy">
+    <img src="/img/ayuda-menu-juegos.webp" alt="Menú Juegos del Calvo, con lo que falta para la próxima votación, una tarjeta por juego y las horas del torneo, el asalto y la noche de caza" width="1210" height="678" loading="lazy">
     <div>
       <ol class="lista-pasos">
-        <li><b>Apúntate.</b> Cada hora se anuncia una partida, si hay dos jugadores o más. <span class="solo-java">Con el launcher, pulsa <b>F6</b> para ver el juego y otra vez <b>F6</b> para participar. También puedes escribir</span><span class="solo-bedrock">Escribe</span> <code>/juegos</code>.</li>
-        <li><b>O convócala tú.</b> Escribe <code>/juegos</code> y elige un juego. Empieza al cabo de un minuto, o antes si se apuntan todos.</li>
+        <li><b>Vota.</b> El servidor propone tres juegos cada media hora, cada 45 minutos o cada hora, según los jugadores conectados. <span class="solo-java">Con el launcher, vota en el aviso. También puedes escribir</span><span class="solo-bedrock">Escribe</span> <code>/juegos</code>. Si votas, participas.</li>
+        <li><b>Se sortea entre los votos.</b> Cuantos más votos tiene un juego, más probable es que salga. La partida empieza 15 segundos después y, al acabar, podéis pedir otra ronda.</li>
         <li><b>Si te eliminan,</b> sigues la partida volando sobre el escenario y puedes lanzar <span class="solo-java">tomates</span><span class="solo-bedrock">bolas de arroz</span> a los demás.</li>
       </ol>
+    </div>
+  </section>
+  <section class="parte vertical solo-java" id="tarjeta-votacion">
+    <img src="/img/ayuda-tarjeta-votacion.webp" alt="Tarjeta de la votación, con tres juegos, las caras de quienes los han votado y las teclas F6, F9, F10 y F8" width="715" height="612" loading="lazy">
+    <div>
+      <h3>La votación</h3>
+      <p>Con el launcher, aparece un aviso pequeño en la esquina superior derecha. Si no lo abres, se retira solo.</p>
+      <p>Para no recibir este aviso, escribe <code>/perfil</code>, abre Ajustes, entra en Notificaciones y desactiva «Juegos y votaciones».</p>
+      <ul class="ordenes texto">
+        <li><b>F6</b><span>Abre la votación. Después, vota el primer juego.</span></li>
+        <li><b>F9 y F10</b><span>Votan el segundo y el tercero. Puedes cambiar tu voto hasta el sorteo.</span></li>
+        <li><b>F8</b><span>Rechaza la votación o, si ya has votado, te retira de la lista.</span></li>
+      </ul>
     </div>
   </section>
   <section class="parte vertical solo-java" id="tarjeta-juego">
@@ -1501,7 +1515,7 @@
       <li><button type="button" data-copiar="/sebusca">/sebusca</button><span>Las recompensas por vencer a otros jugadores.</span></li>
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Una flecha te guía hasta la Calvomática.</span></li>
       <li><button type="button" data-copiar="/casino">/casino</button><span>Una flecha te guía hasta la rueda y las tragaperras.</span></li>
-      <li><button type="button" data-copiar="/juegos">/juegos</button><span>Los Juegos del Calvo: participa o convoca una partida.</span></li>
+      <li><button type="button" data-copiar="/juegos">/juegos</button><span>Los Juegos del Calvo: vota el próximo o consulta cuándo es la votación.</span></li>
       <li><button type="button" data-copiar="/clasificacion">/clasificacion</button><span>Quién ha ganado más combates entre jugadores.</span></li>
     </ul>
   </section>
