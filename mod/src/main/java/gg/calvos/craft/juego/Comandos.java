@@ -152,6 +152,7 @@ public final class Comandos {
 		);
 		d.register(literal("tumba").executes(c -> con(c, (j, x) -> MuertesSeguidas.ver(j))));
 		MenuBase.registrar(d);
+		Deshacer.registrar(d);
 		d.register(
 			literal("novedades").executes(c -> con(c, (j, x) -> Novedades.abrir(j, 1)))
 				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))

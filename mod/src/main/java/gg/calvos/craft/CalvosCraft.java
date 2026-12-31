@@ -34,6 +34,7 @@ import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Cuentas;
 import gg.calvos.craft.juego.Central;
+import gg.calvos.craft.juego.Deshacer;
 import gg.calvos.craft.juego.Discord;
 import gg.calvos.craft.juego.Vinculos;
 import gg.calvos.craft.juego.Economia;
@@ -188,6 +189,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Cabezas.registrar();
 		Obra.registrar();
 		Baul.registrar();
+		Deshacer.registrar();
 		Discord.registrar();
 		Copias.registrar();
 		Reinicio.registrar();
