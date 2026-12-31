@@ -70,8 +70,9 @@ public final class Armas {
 		ESPADA("Espada", Items.DIAMOND_SWORD, 7, i -> i.is(ItemTags.SWORDS)), HACHA("Hacha", Items.DIAMOND_AXE, 9, i -> i.is(ItemTags.AXES)),
 		AZADA("Azada", Items.DIAMOND_HOE, 0, i -> i.is(ItemTags.HOES)), ARCO("Arco", Items.BOW, 0, i -> i.is(Items.BOW)), BALLESTA("Ballesta", Items.CROSSBOW, 0, i -> i.is(Items.CROSSBOW)),
 		TRIDENTE("Tridente", Items.TRIDENT, 9, i -> i.is(Items.TRIDENT)), MAZA("Maza", Items.MACE, 6, i -> i.is(Items.MACE)),
-		// Estas dos, solo para los aspectos (ver Aspectos).
-		ESCUDO("Escudo", Items.SHIELD, 0, i -> i.is(Items.SHIELD)), LANZA("Lanza", Items.DIAMOND_SPEAR, 0, i -> i.is(ItemTags.SPEARS));
+		// Estos, solo para los aspectos (ver Aspectos).
+		ESCUDO("Escudo", Items.SHIELD, 0, i -> i.is(Items.SHIELD)), LANZA("Lanza", Items.DIAMOND_SPEAR, 0, i -> i.is(ItemTags.SPEARS)),
+		PICO("Pico", Items.DIAMOND_PICKAXE, 0, i -> i.is(ItemTags.PICKAXES));
 
 		final String nombre;
 		/** El arma que se entrega. */
@@ -357,7 +358,7 @@ public final class Armas {
 				ItemStack i = j.getItemBySlot(m);
 				Arma a = i.isEmpty() ? null : de(puesto(i));
 				if (a == null) {
-					Aspectos.repasar(i);
+					Aspectos.repasar(j, i);
 					continue;
 				}
 				if (anulada(i)) {

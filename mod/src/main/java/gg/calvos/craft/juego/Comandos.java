@@ -245,6 +245,7 @@ public final class Comandos {
 		d.register(Comida.ordenes(literal("comida")).executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Comida.CLAVE))));
 		d.register(literal("arsenal").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Arsenal.CLAVE))));
 		d.register(Instrumentos.ordenes(literal("instrumentos")).executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Instrumentos.CLAVE))));
+		d.register(Cupones.ordenes(literal("cupones")));
 		d.register(literal("bazar").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Bazar.CLAVE))));
 		d.register(literal("sastreria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Sastreria.CLAVE)))); // Con tilde también vale: ver Ordenes.corregir.
 		d.register(literal("armeria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Armeria.CLAVE))));

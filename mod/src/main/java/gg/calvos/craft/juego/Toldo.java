@@ -29,15 +29,20 @@ final class Toldo {
 	}
 
 	static MutableComponent cabecera(ServerPlayer j, String clave, String nombre, String frase, boolean inventario) {
-		int saldo = Parcelas.cuenta(j.getUUID()).monedas;
+		return cabecera(clave, nombre, frase, inventario, Parcelas.cuenta(j.getUUID()).monedas, Component.empty(), ORO);
+	}
+
+	/** @param monedero lo que tapa el de las monedas, cuando el saldo es de otra cosa */
+	static MutableComponent cabecera(String clave, String nombre, String frase, boolean inventario, int saldo, Component monedero, int color) {
 		String monedas = saldo > 9_999_999 ? saldo / 1_000_000 + " M" : Texto.numero(saldo);
 		boolean cabe = saldo < 100_000;
 		MutableComponent t = Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("fondo").get(clave).getAsString()))
 			.append(inventario ? LAMINA.pieza(LAMINA.datos.getAsJsonObject("inventario").get(clave).getAsString()) : Component.empty())
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(clave).getAsString()))
+			.append(monedero)
 			.append(LAMINA.escribir("puesto_nombre", 11, 42, nombre, CLARO))
-			.append(LAMINA.centrar(cabe ? "puesto_monedas" : "puesto_monedas_chicas", cabe ? 9 : 7, 147, monedas, ORO));
+			.append(LAMINA.centrar(cabe ? "puesto_monedas" : "puesto_monedas_chicas", cabe ? 9 : 7, 147, monedas, color));
 		return LAMINA.ancho(frase, 7) <= ANCHO ? t.append(LAMINA.escribir("puesto_frase", 7, 42, frase, MenuMisiones.SALUDO))
 			: LAMINA.ancho(frase, 6) <= ANCHO ? t.append(LAMINA.escribir("puesto_frase_larga", 6, 42, frase, MenuMisiones.SALUDO))
 			: t.append(LAMINA.escribir("puesto_frase_menuda", 5, 42, frase, MenuMisiones.SALUDO));

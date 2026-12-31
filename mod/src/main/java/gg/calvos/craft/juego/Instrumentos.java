@@ -117,9 +117,9 @@ public final class Instrumentos {
 		List<ActionButton> l = new ArrayList<>();
 		for (Feria.Objeto o : todos()) {
 			boolean suyo = Feria.tiene(j.getUUID(), o);
-			l.add(boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aYa es tuyo" : o.como() != null ? "&7" + o.como() : "&e¤" + Texto.numero(Bazar.precio(o.clave())), 160, "/instrumentos ver " + o.clave()));
+			l.add(boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aYa es tuyo" : o.como() != null ? "&7" + o.como() : "&e" + Taller.cuestan(j, Bazar.precio(o.clave()), o.clave()), 160, "/instrumentos ver " + o.clave()));
 		}
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("&fElige un instrumento para escucharlo, probarlo o comprarlo. Tienes &e¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + "&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
+		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("&fElige un instrumento para escucharlo, probarlo o comprarlo. Tienes &e¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + "&f" + Taller.misCupones(j) + ".")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
 	}
 
 	private static void ficha(ServerPlayer j, String clave, String aviso) {
@@ -195,14 +195,19 @@ public final class Instrumentos {
 			if (o.como() != null || a.suyo()) {
 				return this.delObjeto(o);
 			}
-			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.VERDE, j -> {
+			Accion probar = new Accion("Probar", Tono.VERDE, j -> {
 				String pega = Prueba.empezar(j, o);
 				if (pega != null) {
 					this.contestar(pega);
 				} else {
 					j.closeContainer();
 				}
-			}), Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, j -> {
+			});
+			if (this.enCupones()) {
+				List<Accion> l = this.pagar(o, probar);
+				return Cupones.cuesta(o.clave()) > 0 ? l : List.of(l.getFirst(), probar);
+			}
+			return List.of(this.conMonedas(o.clave()), probar, Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, j -> {
 				Feria.oir(j, o);
 				this.contestar("Así suena.");
 			}));

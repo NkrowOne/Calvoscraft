@@ -16,6 +16,8 @@ final class Lamina {
 	private static final int BORDE_TITULO = 8;
 	/** En cuántas partes de píxel mide el juego las letras propias. */
 	private static final int FINO = 6;
+	/** El cupón, en las letras que lo llevan (herramientas/generar_escaparate.py). */
+	static final char CUPON = '\uE0C0';
 	final JsonObject datos;
 	private final String fuente;
 
@@ -110,6 +112,10 @@ final class Lamina {
 			MutableComponent t = Component.empty().withStyle(s -> s.withFont(letra(letra)).withColor(color)).append(mover(ida));
 			Precio.repartir(texto, t::append, n -> t.append(Component.literal(String.valueOf(Precio.MONEDA)).withColor(Precio.moneda(color))).append(Component.literal(n).withColor(Precio.tono(color))));
 			return t.append(vuelta);
+		}
+		int cupon = texto.indexOf(CUPON);
+		if (cupon >= 0) {
+			return Component.literal(mover(ida) + texto.substring(0, cupon)).withStyle(s -> s.withFont(letra(letra)).withColor(color)).append(Component.literal(String.valueOf(CUPON)).withColor(0xFFFFFF)).append(texto.substring(cupon + 1) + vuelta);
 		}
 		return Component.literal(mover(ida) + texto + vuelta).withStyle(s -> s.withFont(letra(letra)).withColor(color));
 	}

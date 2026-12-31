@@ -76,6 +76,7 @@ final class Titulos {
 			case "Bazar" -> "bazar";
 			case Instrumentos.TITULO -> "instrumentos";
 			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
+			case Cupones.TITULO, "Comprar cupones", "Mis compras" -> "coleccion";
 			case "Pizza Calva" -> "comida";
 			case Taller.TITULO, "Grabar un nombre", Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";

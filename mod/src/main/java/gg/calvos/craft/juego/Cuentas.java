@@ -178,7 +178,7 @@ public final class Cuentas {
 				j, "&l¿Unir con " + c.nombre + "?", true, DialogAction.CLOSE,
 				List.of(Ventanas.texto(
 					"&fAl entrar desde Bedrock usarás la partida de &b" + c.nombre + "&f: su inventario, sus monedas y sus parcelas.\n\n&eEl contenido de " + suyo
-						+ " no se añade. &fQuedará guardado, pero no podrás usarlo mientras las cuentas estén unidas. Si quieres conservar algún objeto, entrégaselo antes a " + c.nombre + "."
+						+ " no se añade. &fQuedará guardado, pero no podrás usarlo mientras las cuentas estén unidas. Si quieres conservar algún objeto, entrégaselo antes a " + c.nombre + "." + (Cupones.compro(j.getUUID()) ? "\n\n&fTus cupones y lo que has conseguido con ellos sí pasan a " + c.nombre + "." : "")
 				)), List.of(),
 				List.of(
 					Ventanas.principal(Ventanas.boton("&a&lUnir las cuentas", null, 220, Ventanas.orden("/vincular " + escrito + " confirmar"))), Ventanas.boton("Ahora no", null, 220, null)
@@ -197,6 +197,7 @@ public final class Cuentas {
 		}
 		guardar(j.getUUID(), new Java(c.java, c.nombre));
 		Vinculos.unir(j.getUUID(), c.java, c.nombre);
+		Cupones.pasar(j.getUUID(), c.java);
 		CalvosCraft.LOG.info("Cuentas unidas: {} ({}) juega como {} ({})", suyo, j.getUUID(), c.nombre, c.java);
 		ServerPlayer enJava = CalvosCraft.servidor().getPlayerList().getPlayer(c.java);
 		if (enJava != null) {

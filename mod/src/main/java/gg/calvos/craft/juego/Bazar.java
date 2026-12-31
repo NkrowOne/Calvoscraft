@@ -114,6 +114,37 @@ final class Bazar {
 			return precio(a.clave());
 		}
 
+		@Override
+		protected int cupones(Articulo a) {
+			return Cupones.cuesta(a.clave());
+		}
+
+		/** @param comprar qué hace al confirmar; @return lo que contesta */
+		protected final Accion conCupones(String clave, java.util.function.Function<ServerPlayer, String> comprar) {
+			int cuesta = Cupones.cuesta(clave), falta = cuesta - Cupones.saldo(this.jugador.getUUID());
+			return new Accion("Comprar por " + Cupones.precio(cuesta), falta > 0 ? Tono.GRIS : Tono.CUPON, j -> {
+				if (falta > 0) {
+					this.contestar(Cupones.faltan(falta));
+				} else if (this.confirmado("cupones " + clave, Cupones.cupones(cuesta))) {
+					this.contestar(comprar.apply(j));
+				}
+			});
+		}
+
+		/** Rosa si le faltan para lo que está viendo: entonces es lo que toca pulsar. */
+		protected final Accion conseguirCupones(String clave) {
+			return new Accion("Conseguir cupones", Cupones.cuesta(clave) > Cupones.saldo(this.jugador.getUUID()) ? Tono.CUPON : Tono.ORO, j -> this.irse(Cupones::abrir));
+		}
+
+		/** Los de pagar un juguete o un instrumento, según cómo se vean los precios. @param otro el que va el último si no sobran vales, o null */
+		protected final List<Accion> pagar(Feria.Objeto o, Accion otro) {
+			if (this.enCupones() && Cupones.cuesta(o.clave()) > 0) {
+				return lista(this.conCupones(o.clave(), j -> Cupones.comprar(j, o.clave())), this.conseguirCupones(o.clave()), otro);
+			}
+			Accion monedas = this.conMonedas(o.clave());
+			return lista(this.enCupones() ? new Accion("Solo con monedas: ¤" + Texto.numero(precio(o.clave())), monedas.tono(), monedas.hacer()) : monedas, this.conVales(o.clave()), otro);
+		}
+
 		protected final Accion conMonedas(String clave) {
 			int precio = precio(clave), falta = precio - this.tengo();
 			return new Accion("Comprar por ¤" + Texto.numero(precio), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
@@ -156,7 +187,7 @@ final class Bazar {
 				this.contestar("Así suena.");
 			}) : null;
 			if (!suyo) {
-				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), this.conVales(o.clave()), suena != null ? suena : this.capsula(Premios.Capsula.FERIA));
+				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, j -> this.contestar(o.como())), suena) : this.pagar(o, suena != null ? suena : this.capsula(Premios.Capsula.FERIA));
 			}
 			boolean puesto = o.clave().equals(Parcelas.cuenta(this.jugador.getUUID()).espalda);
 			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", puesto ? Tono.AZUL : Tono.ORO, j -> {

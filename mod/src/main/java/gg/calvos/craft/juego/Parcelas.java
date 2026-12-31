@@ -72,6 +72,8 @@ public final class Parcelas {
 		/** Las armas exclusivas que ha ganado, cuántas veces se le ha entregado cada una, sus victorias para las que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
 		public Set<String> armas = new TreeSet<>();
 		/** Los aspectos que ha comprado para armas corrientes (ver Aspectos). */
+		/** Las tiendas en las que ya ha pulsado el botón de los cupones: en las demás se le señala (ver MenuEscaparate). */
+		public Set<String> cuponesVistos = new TreeSet<>();
 		public Set<String> aspectos = new TreeSet<>();
 		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
@@ -253,6 +255,7 @@ public final class Parcelas {
 		Semana.Comun comun = new Semana.Comun();
 		Concurso.Estado concurso = new Concurso.Estado();
 		Caza.Estado caza = new Caza.Estado();
+		Cupones.Estado cupones = new Cupones.Estado();
 		/** El bote de las tragaperras, con decimales. */
 		double bote = Suerte.BOTE;
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
@@ -340,6 +343,10 @@ public final class Parcelas {
 
 	static Set<String> premiosDiscord() {
 		return datos.premiosDiscord;
+	}
+
+	static Cupones.Estado cupones() {
+		return datos.cupones;
 	}
 
 	static List<Long> salidas() {

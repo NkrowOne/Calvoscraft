@@ -134,7 +134,8 @@ final class Puestos {
 			j.sendSystemMessage(Texto.aviso("&cNo se ha podido poner a la venta. Inténtalo de nuevo."));
 			return;
 		}
-		JsonElement guardado = ItemStack.CODEC.encodeStart(formato(), p.objeto).getOrThrow();
+		// El aspecto comprado con cupones no se vende con el arma.
+		JsonElement guardado = ItemStack.CODEC.encodeStart(formato(), Aspectos.sinDueno(p.objeto.copy())).getOrThrow();
 		if (guardado.toString().length() > LETRAS_MAXIMAS) {
 			j.sendSystemMessage(Texto.aviso("&cEl contenido es demasiado grande. Vende los objetos por separado."));
 			return;
