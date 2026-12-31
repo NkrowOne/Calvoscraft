@@ -134,7 +134,7 @@ final class Sastreria {
 			Accion comprar = this.pagar(this.paraComprar("mochila " + a.clave(), precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
 			List<Accion> l = new ArrayList<>(List.of(comprar));
 			ItemStack mejorable = Mochila.mejorable(this.jugador);
-			boolean dos = !suya.isEmpty() && !mejorable.isEmpty();
+			boolean dos = !this.tactil && !suya.isEmpty() && !mejorable.isEmpty(); // En la lista de Bedrock hay sitio para la frase entera.
 			if (!suya.isEmpty()) {
 				int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
 				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por ¤" + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por ¤" + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));

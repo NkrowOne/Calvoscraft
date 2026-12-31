@@ -458,6 +458,10 @@ public final class Mochila extends Item implements PolymerItem {
 	}
 
 	/** El comando /mochila. */
+	static boolean lleva(ServerPlayer j) {
+		return !suya(j).isEmpty();
+	}
+
 	static void abrir(ServerPlayer j) {
 		ItemStack i = suya(j);
 		if (Obra.impide(j)) {
@@ -696,7 +700,7 @@ public final class Mochila extends Item implements PolymerItem {
 			Aspecto a = h.aspecto;
 			String nombre = h.de.has(DataComponents.CUSTOM_NAME) ? h.de.getHoverName().getString() : "Mochila " + TALLAS.get(a.talla);
 			if (!dibujado(h.jugador)) {
-				return Texto.de("&0" + nombre + " &8· " + a.huecos() + " huecos");
+				return Texto.de("&0" + nombre + (Formularios.usa(h.jugador) ? " &8- " : " &8· ") + a.huecos() + " huecos");
 			}
 			var capas = LAMINA.datos.getAsJsonObject("figuras").getAsJsonArray(a.estilo).get(a.talla).getAsJsonArray();
 			MutableComponent t = Component.empty()

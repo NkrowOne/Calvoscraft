@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Lugares;
@@ -462,15 +463,16 @@ public final class Seguimiento {
 		if (ir) {
 			texto.append(rumbo(j, m.sitio));
 		}
+		Component dice = Bedrock.es(j) ? Bedrock.tactil(texto) : texto;
 		// El globo, la caza y el tesoro se buscan por el rumbo: quien los sigue no recibe el punto exacto.
 		l.mapa = Indicacion.enviar(j, l.mapa, m.icono, ir ? m.sitio : null, !fuera(l) || SITIO.equals(l.busca));
 		if (l.barra == null) {
-			l.barra = new ServerBossEvent(UUID.randomUUID(), texto, m.color, BossEvent.BossBarOverlay.PROGRESS);
+			l.barra = new ServerBossEvent(UUID.randomUUID(), dice, m.color, BossEvent.BossBarOverlay.PROGRESS);
 			l.barra.setProgress(m.lleno);
 			l.barra.addPlayer(j);
 		} else {
 			// Solo viaja por la red lo que cambia.
-			l.barra.setName(texto);
+			l.barra.setName(dice);
 			l.barra.setColor(m.color);
 			l.barra.setProgress(m.lleno);
 			if (!l.barra.getPlayers().contains(j)) {

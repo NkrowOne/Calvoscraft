@@ -7,6 +7,7 @@ import eu.pb4.polydex.api.v1.recipe.PolydexPageUtils;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -18,6 +19,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -172,7 +174,7 @@ final class MenuRecetas extends Compras {
 
 	/** Los que se ven a la vez en la lista: con el panel entero, el doble. */
 	private int porHoja() {
-		return this.entero() ? 2 * POR_HOJA : POR_HOJA;
+		return this.tactil ? 3 * POR_HOJA : this.entero() ? 2 * POR_HOJA : POR_HOJA;
 	}
 
 	private void lista(Vista v) {
@@ -181,8 +183,12 @@ final class MenuRecetas extends Compras {
 		int desde = v.hoja * caben;
 		for (int i = 0; i < Math.min(caben, v.lista.size() - desde); i++) {
 			CatalogoRecetas.Modelo m = v.lista.get(desde + i);
-			int hueco = 9 + i / 3 * 9 + i % 3 * 3;
+			int hueco = this.tactil ? 9 + i : 9 + i / 3 * 9 + i % 3 * 3;
 			ItemStack icono = m.muestra().icono();
+			if (this.tactil && m.suyos().size() > 1) {
+				icono = icono.copy();
+				icono.set(DataComponents.CUSTOM_NAME, linea("&f" + m.nombre()));
+			}
 			Consumer<ServerPlayer> accion = j -> this.ir(Vista.de(m, v.foto));
 			if (this.dibujado) {
 				boolean varios = m.suyos().size() > 1;
@@ -196,7 +202,7 @@ final class MenuRecetas extends Compras {
 		int pie = this.pie();
 		this.boton(pie, 3, 1, icono(Items.ARROW, "&fVolver"), this::volver);
 		this.flechas(pie + 3, pie + 5, 62.4, 99.6, 198.3);
-		this.boton(this.hojas > 1 ? pie + 6 : pie + 3, this.hojas > 1 ? 3 : 6, 1, icono(Items.SPYGLASS, "&f&lBuscar"), Recetas::abrir);
+		this.boton(this.hojas > 1 ? pie + 6 : pie + 3, this.hojas > 1 ? 3 : 6, 1, icono(Items.SPYGLASS, "&f&lBuscar"), RecetasBedrock.usa(this.jugador) ? j -> RecetasBedrock.otra(j, "Escribe el nombre de un objeto.") : Recetas::abrir);
 	}
 
 	private void receta(Vista v) {
@@ -205,6 +211,11 @@ final class MenuRecetas extends Compras {
 		this.hojas = todas.size();
 		this.receta = todas.isEmpty() ? null : todas.get(Math.min(v.hoja, todas.size() - 1));
 		this.materiales = this.receta == null ? List.of() : Recetas.materiales(this.jugador, this.receta);
+		if (this.tactil) {
+			this.usos = usos(this.jugador, e);
+			this.recetaEnLista(v, e);
+			return;
+		}
 		// Con el panel entero, encima de la cuadrícula va cuál de las recetas es.
 		int baja = this.entero() ? 1 : 0;
 		if (this.receta != null) {
@@ -251,6 +262,57 @@ final class MenuRecetas extends Compras {
 			this.flechas(42, 44, 0, 0, 0);
 		}
 		this.abajo(this::volver, this::usosDe);
+	}
+
+	/** En Bedrock la receta se lee: qué sale, dónde se fabrica, qué hace falta y cómo se coloca. Son botones los materiales que también se fabrican. */
+	private void recetaEnLista(Vista v, PolydexEntry e) {
+		int n = 0;
+		if (this.receta != null) {
+			List<String> l = new ArrayList<>();
+			l.add("&fSe fabrica en: &b" + this.receta.sitio(this.jugador));
+			this.receta.notas().forEach(x -> l.add("&7" + x));
+			List<String> salen = this.receta.salen().stream().map(i -> Recetas.nombre(this.jugador, i) + (i.getCount() > 1 ? " ×" + i.getCount() : "")).toList();
+			l.add("&fObtienes: " + String.join(", ", salen));
+			if (this.hojas > 1) {
+				l.add("&7Receta " + (Math.min(v.hoja, this.hojas - 1) + 1) + " de " + this.hojas);
+			}
+			this.poner(n++, icono(Items.PAPER, "&e" + v.objeto.nombre(), l.toArray(String[]::new)));
+			l.clear();
+			for (int i = 0; i < this.materiales.size(); i++) {
+				Recetas.Material m = this.materiales.get(i);
+				l.add("&f" + (i + 1) + ". " + m.nombre() + (m.otros() ? " u otro parecido" : "") + ": " + (m.basta() ? "&a" : "&c") + "tienes " + m.tiene() + " de " + m.pide());
+			}
+			this.poner(n++, icono(Items.PAPER, "&eMateriales", l.toArray(String[]::new)));
+			if (this.receta.mesa() && this.receta.casillas().size() > 1) {
+				this.poner(n++, icono(Items.PAPER, "&eColócalos así", this.colocacion()));
+			}
+			for (Recetas.Material m : this.materiales) {
+				PolydexEntry suya = PolydexPageUtils.getItemEntryFor(m.ver());
+				if (suya != null && suya != e && suya.getVisiblePagesSize(this.jugador) > 0) {
+					ItemStack i = m.ver().copyWithCount(1);
+					i.remove(DataComponents.LORE);
+					this.muestra(n++, i, List.of("&7Ver su receta"), j -> this.ir(Vista.de(Recetas.objeto(j, suya))));
+				}
+			}
+			this.boton(n++, 1, 1, icono(Items.CRAFTING_TABLE, "&fVer la cuadrícula", "&7Cada material en su casilla"), j -> PolydexPageUtils.openRecipeListUi(j, e, () -> this.contestar(this.alColocar())));
+		}
+		if (!this.usos.isEmpty()) {
+			List<Recetas.Objeto> l = this.usos;
+			this.boton(n, 1, 1, icono(Items.BOOK, "&fVer sus usos", l.size() == 1 ? "&7Sirve para fabricar 1 objeto" : "&7Sirve para fabricar " + l.size() + " objetos"), j -> this.ir(Vista.de("Usos", l, null)));
+		}
+		this.flechas(51, 52, 0, 0, 0);
+		this.boton(53, 1, 1, icono(Items.ARROW, "&fVolver"), this::volver);
+	}
+
+	/** La cuadrícula, con el número de cada material en su casilla: las cifras y los guiones miden lo mismo en la letra del juego. */
+	private String[] colocacion() {
+		List<List<Item>> clases = this.receta.casillas().stream().map(c -> c.valen().stream().map(ItemStack::getItem).toList()).distinct().toList();
+		String[][] sitio = new String[3][3];
+		for (String[] fila : sitio) {
+			Arrays.fill(fila, "&8-");
+		}
+		this.receta.casillas().forEach(c -> sitio[c.fila()][c.columna()] = "&f" + (clases.indexOf(c.valen().stream().map(ItemStack::getItem).toList()) + 1));
+		return Arrays.stream(sitio).map(f -> String.join("   ", f)).toArray(String[]::new);
 	}
 
 	/** La fila del cofre de cada cosa que sale. */
