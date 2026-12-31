@@ -57,12 +57,12 @@ final class Votacion {
 
 	// --- Qué se propone -------------------------------------------------------------------------------
 
-	/** Los conectados con los que un juego tiene gracia. Los esbirros duran y pagan más: hace falta más gente. */
+	/** Los conectados con los que un juego tiene gracia. Los esbirros duran y pagan más: hace falta más gente. El de la misión de la semana sale en cuanto se puede jugar. */
 	private static int desde(Tipo k) {
-		return k == Tipo.ESBIRROS ? 5 : k == Tipo.BROCHA ? 4 : 2;
+		return Semana.pide(k) ? k.minimo() : k == Tipo.ESBIRROS ? 5 : k == Tipo.BROCHA ? 4 : 2;
 	}
 
-	/** Tres distintos, sin los dos últimos mientras haya otros. */
+	/** Tres distintos, sin los dos últimos mientras haya otros. El que pide la misión de la semana, si no es de esos, va siempre. */
 	private static List<Tipo> proponer(int hay) {
 		List<Tipo> l = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
@@ -72,7 +72,7 @@ final class Votacion {
 		}
 		Collections.shuffle(l, Azar.SORTEO);
 		// Los que no son de los últimos, delante; de esos, antes el más antiguo.
-		l.sort(Comparator.comparingInt(k -> ULTIMOS.contains(k) ? ULTIMOS.size() - ULTIMOS.indexOf(k) : 0));
+		l.sort(Comparator.comparingInt(k -> ULTIMOS.contains(k) ? ULTIMOS.size() - ULTIMOS.indexOf(k) : Semana.pide(k) ? -1 : 0));
 		l = new ArrayList<>(l.subList(0, Math.min(OPCIONES, l.size())));
 		Collections.shuffle(l, Azar.SORTEO);
 		return List.copyOf(l);

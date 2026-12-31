@@ -270,7 +270,7 @@ public final class Juegos {
 			return "Después de la noche de caza";
 		}
 		if (acompanados < 0) {
-			return "Cuando haya dos personas";
+			return "Con 2 jugadores o más";
 		}
 		int m = Math.max(0, falta()) / MINUTO;
 		return m < 5 ? "En menos de 5 min" : "En unos " + (m + 4) / 5 * 5 + " min";
@@ -393,7 +393,8 @@ public final class Juegos {
 			}
 		}
 		Tipo cual = votacion.bastan() ? votacion.sortear() : null;
-		if (cual == null || !preparar(cual, votacion.giro() + TRAS_SORTEO)) {
+		boolean todos = hay.stream().allMatch(j -> APUNTADOS.contains(j.getUUID())); // Si ya están todos, no hay a quién esperar.
+		if (cual == null || !preparar(cual, votacion.giro() + (todos ? CORTA : TRAS_SORTEO))) {
 			votacion.cerrar(hay, Set.of(), 0);
 			for (ServerPlayer j : hay) {
 				if (APUNTADOS.contains(j.getUUID())) {

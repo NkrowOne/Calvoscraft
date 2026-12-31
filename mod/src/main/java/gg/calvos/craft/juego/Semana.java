@@ -5,6 +5,7 @@ import gg.calvos.craft.juego.Encargos.Encargo;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -192,6 +193,11 @@ public final class Semana {
 
 	static Plan plan() {
 		return PLANES.get(turno(PLANES.size()));
+	}
+
+	/** Si la misión en grupo de esta semana es de ese juego. */
+	static boolean pide(Partida.Tipo juego) {
+		return tarea(GRUPO).cual().que().toLowerCase(Locale.ROOT).contains(juego.nombre.toLowerCase(Locale.ROOT));
 	}
 
 	static Tarea tarea(int i) {

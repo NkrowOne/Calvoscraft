@@ -175,7 +175,8 @@
 	"descubrir": "descubr*, turismo, turista*, tour, visita guiada, recorrido, recorrer, conocer la ciudad, ver la ciudad, lugares de la ciudad, sitios de la ciudad, lugares por descubrir, que hay en la ciudad",
 	"caza": "noche de caza, noches de caza, caza*, cacer*, criatura gigante, criaturas gigantes, bicho gigante, bichos gigantes, monstruo gigante, monstruos gigantes, tejedora, cerril, peñasco, arana gigante, jabali*, tortuga gigante, los miercoles, evento del miercoles",
 	"torneo": "torneo*, podio, evento*, los viernes",
-	"concurso": "concurso*, obra de la semana, votar, votacion*, voto",
+	"concurso": "concurso*, obra de la semana",
+	"votar": "votar, votacion*, voto, votos",
 	"globo": "globo*, airdrop, carga, globo de carga, suministro*",
 	"mazmorra": "mazmorra*, dungeon*, torre, torres",
 	"estatua": "estatu*, monumento*, gran calva, obra, obras, aportar, aporto",
@@ -929,8 +930,12 @@
  "bedrock": "En Bedrock no se pueden añadir mods: los del servidor ya funcionan sin instalar nada."},
 
 {"id": "minijuegos", "tema": "Los Juegos del Calvo",
- "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "convocar un juego", "cómo salgo de los juegos"],
- "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "En \"/juegos\" puedes convocar una partida. Cuando se anuncie en el chat, pulsa Participar. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
+ "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "cómo salgo de los juegos"],
+ "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "Vota en \"/juegos\" cuando haya votación y participarás en la partida. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
+
+{"id": "votar_juego", "tema": "la votación del próximo juego",
+ "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
+ "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Nadie convoca las partidas: se votan. Escribe \"/juegos\" para votar o ver cuánto falta. Con más jugadores conectados, hay partidas más a menudo."]},
 
 {"id": "comercios", "tema": "los comercios de la ciudad",
  "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios", "dónde está la sala de fiestas", "dónde se baila"],
@@ -947,7 +952,7 @@
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
- "respuesta": "Son los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo. Convócalos en \"/juegos\": hacen falta tres jugadores. Sal de las marcas rojas y, al final, derrota a los dos últimos casi a la vez."},
+ "respuesta": "Son los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo. Con cinco jugadores conectados pueden salir en la votación de \"/juegos\". Sal de las marcas rojas y, al final, derrota a los dos últimos casi a la vez."},
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],

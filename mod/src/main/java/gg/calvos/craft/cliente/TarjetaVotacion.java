@@ -161,7 +161,7 @@ final class TarjetaVotacion {
 	}
 
 	private static float alto(List<String> nota) {
-		return Tarjetas.CABECERA + 3 + 8 + (FILA + ENTRE) * que.opciones().size() + (nota.isEmpty() ? 0 : 15 * nota.size() + 5) + Tarjetas.BOTON + 10;
+		return Tarjetas.CABECERA + 3 + 8 + (FILA + ENTRE) * que.opciones().size() + (nota.isEmpty() ? 0 : 15 * nota.size() + 10) + Tarjetas.BOTON + 10;
 	}
 
 	private static void opciones(Pintor p, Tarjetas.Tarjeta t, float x, float y, List<String> nota, long ahora) {
@@ -172,12 +172,12 @@ final class TarjetaVotacion {
 			by += FILA + ENTRE;
 		}
 		if (!nota.isEmpty()) {
-			by += 1;
+			by += 4;
 			for (String l : nota) {
 				p.texto("fina_12", l, x + 14, by + 9, Tarjetas.CLARO);
 				by += 15;
 			}
-			by += 4;
+			by += 6;
 		}
 		Tarjetas.boton(p, Tarjetas.RECHAZAR, votada() ? "Salir de la lista" : "Ahora no", x + 12, by, ANCHO - 24, false, t.acepta != null && !t.acepta);
 	}
@@ -187,13 +187,15 @@ final class TarjetaVotacion {
 		float w = ANCHO - 24;
 		Tarjetas.pulsable(x, y, w, FILA, tecla);
 		p.caja(x, y, w, FILA, 9, mia ? 0xFF1D3A4A : Tarjetas.CARTA);
-		if (Fotos.hay("juego_" + o.clave())) {
-			p.foto("juego_" + o.clave(), x + w * .42F, y, w * .58F, FILA, 9, x + w, x + w * .74F, .62F);
+		float tx = x + 81, cabe = w - 81 - (mia ? 62 : 10);
+		if (Fotos.hay("juego_" + o.clave())) { // Empieza donde el texto acaba, para que se lea.
+			float acaba = tx + Math.max(p.mide("gruesa_13", o.nombre()), p.mide("fina_10", o.breve()));
+			float de = Math.clamp(acaba - 44, x + w * .42F, x + w * .64F), resto = x + w - de;
+			p.foto("juego_" + o.clave(), de, y, resto, FILA, 9, x + w, de + resto * .55F, .62F);
 		}
 		int ancho = p.mide("gruesa_10", tecla.getTranslatedKeyMessage().getString()) + 12;
 		Tarjetas.tecla(p, tecla, x + 8 + ancho, y + FILA / 2F - 8, Tarjetas.HUNDIDA, 0xFF7FB0E6, Tarjetas.BLANCO);
 		p.figura("juego_" + o.clave(), x + 40, y + (FILA - 34) / 2F, 34);
-		float tx = x + 81, cabe = w - 81 - (mia ? 62 : 10);
 		p.texto("gruesa_13", p.recortar("gruesa_13", o.nombre(), cabe), tx, y + 20, Tarjetas.BLANCO);
 		int n = o.votan().size();
 		if (n == 0) {

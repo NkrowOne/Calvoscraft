@@ -3,7 +3,7 @@
  {"texto": "Cada lunes hay cinco misiones nuevas en &e/perfil semana&f.", "boton": "Ver misiones", "orden": "/perfil semana"},
  {"texto": "Guarda un lugar con &e/casa guardar &fy vuelve cuando quieras con &e/casa&f."},
  {"texto": "Pulsa &eM &fpara abrir el mapa de las zonas exploradas.", "solo": "modpack"},
- {"texto": "Convoca una partida con &e/juegos &fy todos recibirán tu invitación.", "boton": "Ver juegos", "orden": "/juegos"},
+ {"texto": "Vota el próximo juego y participa en él. Con &e/juegos &fsabrás cuándo es la votación.", "boton": "Ver juegos", "orden": "/juegos"},
  {"texto": "Si mueres, tu tumba guarda tus objetos durante 8 minutos. Sigue la brújula para recuperarlos."},
  {"texto": "Añade a alguien con &e/amigos &fy podréis construir juntos en tu parcela.", "boton": "Añadir", "orden": "/amigos"},
  {"texto": "Mantén pulsada la &eX &fpara hablar por voz con quien esté cerca.", "solo": "modpack"},
