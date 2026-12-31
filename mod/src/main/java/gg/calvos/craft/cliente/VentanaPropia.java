@@ -461,6 +461,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					t.apretar(sobra);
 				}
 			});
+			float queda = cab + m + alto(cuerpo, 10) + m + pie - (p.alto - 32);
+			cuerpo.forEach(q -> {
+				if (q instanceof Cartel c) {
+					c.apretar(queda);
+				}
+			});
 		}
 		float alto = alto(cuerpo, 10), total = Math.min(p.alto - 32, cab + m + alto + m + pie);
 		float x = Math.round((p.ancho - ancho) / 2F), y = Math.round((p.alto - total) / 2F);
@@ -624,6 +630,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					}
 				} else if (q.containsKey("tabla")) {
 					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 0));
+				} else if (q.containsKey("cartel")) {
+					l.add(new Cartel(plano(hijos(m.contents(), "cifra").getFirst().getSiblings().getFirst()).replace(":", "").strip(), Integer.parseInt(q.get("cuanto")), q.get("cartel")));
 				} else if (q.containsKey("cifras")) {
 					l.add(new Cifras(hijos(m.contents(), "cifra")));
 				} else if (q.containsKey("apartado")) {
@@ -1046,6 +1054,45 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
+	/** El bote de las tragaperras, en un cartel de bombillas entre dos coronas de esa máquina (herramientas/generar_menu_suerte.py). Lo demás que lleva ya se lee en el botón. */
+	private static final class Cartel implements Pieza {
+		private static final int ANCHO = 324, ALTO = 92, AIRE = 8, HOLGURA = 3, MARCO = 11, TURNO = 420;
+		private final String que, tema;
+		private final int cuanto;
+		private float escala = 1;
+
+		Cartel(String que, int cuanto, String tema) {
+			this.que = que;
+			this.cuanto = cuanto;
+			this.tema = tema;
+		}
+
+		void apretar(float sobra) {
+			this.escala = Math.max(.7F, 1 - Math.max(0, sobra) / this.alto());
+		}
+
+		@Override
+		public float alto() {
+			return (ALTO + 2 * HOLGURA) * this.escala;
+		}
+
+		@Override
+		public void pintar(Pintor p, float x, float y, float w) {
+			// Dibujado alrededor de su centro, que pasa a ser el (0, 0).
+			p.girar(x + w / 2, y + this.alto() / 2, this.escala, 0);
+			for (String capa : new String[] {"bote", "luces_" + Util.getMillis() / TURNO % 2}) {
+				p.imagenDe("suerte/cartel_" + capa, -ANCHO / 2F - AIRE, -ALTO / 2F - AIRE, ANCHO + 2 * AIRE, ALTO + 2 * AIRE, 0xFFFFFFFF);
+			}
+			for (int lado = -1; lado <= 1; lado += 2) {
+				p.imagenDe("suerte/" + this.tema + "_0_3d", lado * 116 - 20, -20, 40, 0xFFFFFFFF);
+			}
+			p.texto("gruesa_13", this.que, -p.mide("gruesa_13", this.que) / 2F, MARCO + 17 - ALTO / 2F, 0xFFFFE9A8);
+			float alto = 34 * Math.min(1, 184 / Monedas.todo(this.cuanto, 34));
+			Monedas.fijas(p, this.cuanto, Monedas.todo(this.cuanto, alto) / 2, 8 + alto / 2, alto);
+			p.soltar();
+		}
+	}
+
 	/** Los tres primeros, con su cara encima de su cajón. */
 	private record Podio(List<List<String>> puestos, String que) implements Pieza {
 		private static final int CAJON = 150, ALTO = 196;
@@ -1163,6 +1210,15 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 							return Optional.empty();
 						}, Style.EMPTY);
 						String letra = veces != null && dibujo == null && t.indexOf(Precio.MONEDA) >= 0 ? "gruesa_13" : "fina_12"; // Lo que se gana, en monedas, destaca.
+						if (q.containsKey("cartel")) {
+							// El bote: la cantidad y su cartel, con el marco y el fondo del grande.
+							float tx = cx + p.texto(letra, q.get("corto"), cx, c + 4, color[0]) + 9;
+							int mide = p.mide("gruesa_10", q.get("cartel"));
+							p.caja(tx, c - 9, mide + 14, 18, 2.5F, 0xFFFFE08A, 0xFFD08A24, false);
+							p.caja(tx + 2, c - 7, mide + 10, 14, 1, 0xFF2A4C9C, 0xFF14224E, false);
+							p.texto("gruesa_10", q.get("cartel"), tx + 7, c + 3.5F, 0xFFFFE9A8);
+							continue;
+						}
 						p.texto(letra, p.recortar(letra, t, cabe), cx, c + 4, color[0]);
 					}
 				}
