@@ -224,7 +224,7 @@ final class Guardia extends Oleadas {
 	@Override
 	float dano(LivingEntity victima, DamageSource fuente, float cuanto) {
 		float n = super.dano(victima, fuente, cuanto);
-		return this.regla == Regla.HORDA && victima instanceof ServerPlayer ? n * 0.7F : n;
+		return this.regla == Regla.HORDA && victima instanceof ServerPlayer ? n * 0.5F : n;
 	}
 
 	/** Quien ha caído ayuda desde arriba: un tomate aparta a quien le da. */
