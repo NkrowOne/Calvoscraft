@@ -41,6 +41,9 @@ class Taller:
     def disco(self, c, r, medio, canto=0.0, g=None):
         return self.e.disco(self.v(c), r * self.k, medio * self.k, canto * self.k, self.g @ (np.eye(3) if g is None else g))
 
+    def aro(self, c, r, grueso, g=None):
+        return self.e.aro(self.v(c), r * self.k, grueso * self.k, self.g @ (np.eye(3) if g is None else g))
+
     def tubo(self, puntos, radios):
         return self.e.tubo([self.v(p) for p in puntos], [max(r * self.k, 0.28 * self.e.dado) for r in radios])
 
