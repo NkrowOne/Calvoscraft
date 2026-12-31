@@ -1,24 +1,28 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.cliente.Postura.Toque;
 import gg.calvos.craft.juego.Timbre;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * Cómo se mueve quien toca. Al piano (juego/PianoDeCola), las manos van hasta la altura de cada nota y bajan al tocarla, y la cabeza las sigue.
- * Con un instrumento de soplo, las dos lo llevan a la boca, el cuerpo mira hacia donde suena y se levanta un poco con las notas agudas.
+ * Con los demás, las dos sujetan el instrumento (Postura), el cuerpo mira hacia donde suena, y se mueve con la música: se levanta un poco con las notas agudas, se mece y acompaña cada nota.
  */
 public final class Manos {
 	private static final RenderStateDataKey<float[]> CLAVE = RenderStateDataKey.create(() -> "calvoscraft:manos");
@@ -28,26 +32,79 @@ public final class Manos {
 	/** La inclinación del brazo al tocar y lo que se levanta entre nota y nota. */
 	private static final float ABAJO = -.78F, SUBE = .12F;
 	private static final Map<Integer, Dedos> TOCAN = new ConcurrentHashMap<>();
-	private static final RenderStateDataKey<float[]> BOCA = RenderStateDataKey.create(() -> "calvoscraft:boca");
-	/** Los brazos al soplar, respecto a la cabeza: el del instrumento va como con el cuerno del juego, y el otro lo sujeta por debajo. */
+	static final RenderStateDataKey<Toque> TOQUE = RenderStateDataKey.create(() -> "calvoscraft:toque");
+	/** Los brazos con la trompeta, respecto a la cabeza: el del instrumento va como con el cuerno del juego, y el otro lo sujeta por debajo. */
 	private static final float LLEVA = -1.4835F, CRUZA = .5236F, SUJETA = -1.72F, CRUZA_OTRO = .4F;
 	private static final Map<Integer, Soplido> SOPLAN = new ConcurrentHashMap<>();
 
-	/** Lo levantado que lleva el instrumento, de 0 a 1, y lo que se mueve con las notas. */
+	/** Alguien con un instrumento en la boca o en el hombro. */
 	private static final class Soplido {
-		private float alza, aguda;
+		/** Hasta dónde llega el arco, en píxeles desde las cuerdas a la mano, y los que recorre en un segundo. */
+		private static final float CERCA = 3, LEJOS = 10, CORRE = 7;
+		/** La nota que está entre las dos cuerdas del medio, lo que hay de una cuerda a otra y lo que gira el arco para pasar de una a otra, en radianes. */
+		private static final float CENTRO = 68.5F, QUINTA = 7, GIRA = .24F;
+		private final ItemStackRenderState[] fuera = {new ItemStackRenderState(), new ItemStackRenderState()}, mio = {new ItemStackRenderState(), new ItemStackRenderState()};
+		private Timbre timbre;
+		private float alza, aguda, viva, fase, arco = CERCA, corre, cuerda, sube;
+		private int sentido = 1, pasadas;
 		private volatile float nota = 67;
+		private volatile boolean suena;
+		/** Los ataques: con cada uno, el arco cambia de sentido. */
+		private volatile int ataques;
 		private volatile long toco;
 		private long visto;
 
-		/** @return cuánto está en la boca y cuánto se inclina, en radianes; o null si ya lo ha bajado */
-		private float[] postura(boolean sopla, long ahora) {
+		private void nota(int n) {
+			if (!this.suena) {
+				this.ataques++;
+			}
+			this.nota = n;
+			this.suena = true;
+			this.toco = Solista.ahora();
+		}
+
+		/** @param t lo que toca, o null si ha dejado de tocar @return null si ya lo ha bajado */
+		private Toque toque(Timbre t, Avatar quien) {
+			long ahora = Solista.ahora();
 			float dt = Math.clamp(ahora - this.visto, 0, 100) / 1000F;
 			this.visto = ahora;
-			this.alza = Math.clamp(this.alza + (sopla ? dt / .12F : -dt / .2F), 0, 1);
-			this.aguda += ((this.nota - 67) / 12 - this.aguda) * (1 - (float) Math.exp(-dt / .15F));
+			if (t != null) {
+				this.timbre = t;
+			} else if (this.timbre != timbre(quien.getMainHandItem())) {
+				this.alza = 0;
+			}
+			this.alza = Math.clamp(this.alza + (t != null ? dt / .16F : -dt / .2F), 0, 1);
+			if (this.alza <= 0) {
+				return null;
+			}
+			boolean suena = t != null && this.suena;
+			this.aguda = hacia(this.aguda, (this.nota - 67) / 12, dt, .15F);
+			this.viva = hacia(this.viva, suena ? 1 : 0, dt, .45F);
+			this.fase += dt * (.7F + 1.5F * this.viva);
 			float golpe = (float) Math.exp(-(ahora - this.toco) / 110F);
-			return this.alza <= 0 ? null : new float[] {this.alza * this.alza * (3 - 2 * this.alza), -.09F * this.aguda + .05F * golpe};
+			if (this.pasadas != this.ataques) {
+				this.pasadas = this.ataques;
+				this.sentido = -this.sentido;
+			}
+			this.sentido = this.arco >= LEJOS ? -1 : this.arco <= CERCA ? 1 : this.sentido;
+			this.corre = hacia(this.corre, suena ? this.sentido * CORRE : 0, dt, .05F);
+			this.arco = Math.clamp(this.arco + this.corre * dt, CERCA, LEJOS);
+			this.cuerda = hacia(this.cuerda, Math.clamp((this.nota - CENTRO) / QUINTA, -1.5F, 1.5F) * GIRA, dt, .07F);
+			this.sube = hacia(this.sube, 3 * Math.clamp((this.nota - 74) / 9, 0, 1), dt, .08F);
+			float vibra = .2F * this.viva * Mth.sin(ahora % 100000 / 1000F * 35);
+			Postura p = Postura.de(this.timbre);
+			if (p != null) {
+				p.preparar(this.fuera, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, quien);
+				if (quien == Minecraft.getInstance().player) {
+					p.preparar(this.mio, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, quien);
+				}
+			}
+			return new Toque(p, this.alza * this.alza * (3 - 2 * this.alza), -.09F * this.aguda + .05F * golpe + .018F * this.viva * Mth.sin(this.fase * 1.7F),
+				.05F * this.viva * Mth.sin(this.fase), this.arco, this.cuerda, this.sube + vibra, this.fuera, this.mio);
+		}
+
+		private static float hacia(float x, float va, float dt, float tarda) {
+			return x + (va - x) * (1 - (float) Math.exp(-dt / tarda));
 		}
 	}
 
@@ -97,16 +154,22 @@ public final class Manos {
 		if (como == Timbre.Manera.TECLAS) {
 			TOCAN.computeIfAbsent(quien, k -> new Dedos()).nota(n);
 		} else {
-			Soplido s = SOPLAN.computeIfAbsent(quien, k -> new Soplido());
-			s.nota = n;
-			s.toco = Solista.ahora();
+			SOPLAN.computeIfAbsent(quien, k -> new Soplido()).nota(n);
 		}
 	}
 
-	private static boolean sopla(ItemStack i) {
+	static void calla(int quien) {
+		Soplido s = SOPLAN.get(quien);
+		if (s != null) {
+			s.suena = false;
+		}
+	}
+
+	/** @return el del instrumento que se lleva a la boca o al hombro, o null */
+	private static Timbre timbre(ItemStack i) {
 		Identifier m = i.get(DataComponents.ITEM_MODEL);
 		Timbre t = m == null || !m.getNamespace().equals(CalvosCraft.ID) || !m.getPath().startsWith("arma/") ? null : Timbre.de(m.getPath().substring(5));
-		return t != null && t.manera() == Timbre.Manera.SOPLO;
+		return t != null && t.manera() == Timbre.Manera.SOPLO ? t : null;
 	}
 
 	public static void preparar(Avatar quien, AvatarRenderState s) {
@@ -119,14 +182,16 @@ public final class Manos {
 			s.yRot = manos[4];
 			s.xRot = manos[5];
 		}
-		boolean sopla = usa && !quien.isPassenger() && sopla(quien.getUseItem());
-		Soplido como = sopla ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
-		float[] p = como == null ? null : como.postura(sopla, Solista.ahora());
-		s.setData(BOCA, p);
-		if (p != null) {
+		Timbre toca = usa && !quien.isPassenger() ? timbre(quien.getUseItem()) : null;
+		Soplido como = toca != null ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
+		Toque t = como == null ? null : como.toque(toca, quien);
+		s.setData(TOQUE, t);
+		if (t != null && t.postura() != null) {
+			t.postura().cuerpo(s, t.alza());
+		} else if (t != null) {
 			// El cuerpo gira con la cabeza: si no, la boquilla se separaría de la boca.
-			s.bodyRot += s.yRot * p[0];
-			s.yRot *= 1 - p[0];
+			s.bodyRot += s.yRot * t.alza();
+			s.yRot *= 1 - t.alza();
 		}
 	}
 
@@ -136,10 +201,12 @@ public final class Manos {
 			m.leftArm.setRotation(p[0], p[1], 0);
 			m.rightArm.setRotation(p[2], p[3], 0);
 		}
-		float[] b = s.getData(BOCA);
-		if (b != null) {
-			float k = b[0], q = s.mainArm == HumanoidArm.RIGHT ? 1 : -1;
-			m.head.xRot += b[1] * k;
+		Toque t = s.getData(TOQUE);
+		if (t != null && t.postura() != null) {
+			t.postura().brazos(m, t);
+		} else if (t != null) {
+			float k = t.alza(), q = s.mainArm == HumanoidArm.RIGHT ? 1 : -1;
+			m.head.xRot += t.inclina() * k;
 			float alto = Math.clamp(m.head.xRot, -1.2F, 1.2F), lado = m.head.yRot;
 			ModelPart lleva = q > 0 ? m.rightArm : m.leftArm, otro = q > 0 ? m.leftArm : m.rightArm;
 			lleva.setRotation(Mth.lerp(k, -.35F, alto + LLEVA), k * (lado - q * CRUZA), 0);

@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -51,8 +52,8 @@ final class Concierto {
 		int n = -1;
 		/** Cuándo se suelta sola o baja el instrumento. */
 		int hasta;
-		/** Si la toca su propio juego, y si la elige con la vista mientras mantiene pulsado. */
-		boolean propia, vista;
+		/** Si la toca su propio juego, si la elige con la vista mientras mantiene pulsado y si es una muestra de la tienda, que solo oye quien la pide. */
+		boolean propia, vista, muestra;
 		int segundo, gestos;
 		/** La grabación que oyen los que no llevan el modpack, para poder pararla. */
 		Identifier suena;
@@ -63,12 +64,19 @@ final class Concierto {
 	}
 
 	private static final Map<UUID, Musico> MUSICOS = new HashMap<>();
+	/** A quién se avisa de cada nota que da un jugador. */
+	private static final List<BiConsumer<ServerPlayer, String>> OYEN = new ArrayList<>();
 
 	private Concierto() {
 	}
 
 	static void registrar() {
 		ServerPlayNetworking.registerGlobalReceiver(GestosPayload.TYPE, (p, ctx) -> ctx.server().execute(() -> recibir(ctx.player(), p)));
+	}
+
+	/** Avisa de cada nota nueva que toca alguien, con el instrumento que es: con el modpack, sin él y en Bedrock. Las melodías que suenan solas no cuentan. */
+	static void alTocar(BiConsumer<ServerPlayer, String> hace) {
+		OYEN.add(hace);
 	}
 
 	private static int ahora() {
@@ -83,6 +91,15 @@ final class Concierto {
 			MUSICOS.put(j.getUUID(), v);
 		}
 		return v;
+	}
+
+	/** El de quien se pone a tocar: si estaba escuchando una muestra, se para. */
+	private static Musico suyo(ServerPlayer j, String clave) {
+		Musico v = MUSICOS.get(j.getUUID());
+		if (v != null && v.muestra) {
+			callar(j);
+		}
+		return musico(j, clave);
 	}
 
 	/** Andar no cuesta más por ir tocando. */
@@ -106,13 +123,13 @@ final class Concierto {
 		Timbre t = Timbre.de(o.clave());
 		if (ServerPlayNetworking.canSend(j, GestosPayload.TYPE)) {
 			if (t.manera() == Timbre.Manera.TECLAS) {
-				musico(j, o.clave()).propia = true;
+				suyo(j, o.clave()).propia = true;
 				PianoDeCola.abrir(j);
 				ServerPlayNetworking.send(j, new TecladoPayload(o.clave(), o.nombre(), Prueba.faltan(j)));
 			}
 			return true;
 		}
-		Musico v = musico(j, o.clave());
+		Musico v = suyo(j, o.clave());
 		ponerAlDia(j.getItemInHand(Feria.manoCon(j, o.clave())));
 		v.vista = true;
 		v.hasta = ahora() + CLIC;
@@ -159,7 +176,7 @@ final class Concierto {
 			mandarCallar(j, t.clave());
 			return;
 		}
-		Musico v = musico(j, t.clave());
+		Musico v = suyo(j, t.clave());
 		int segundo = ahora() / 20;
 		v.gestos = (v.segundo == segundo ? v.gestos : 0) + p.gestos().size();
 		v.segundo = segundo;
@@ -176,11 +193,14 @@ final class Concierto {
 		}
 	}
 
-	/** Lo que hay que tocar en ese tic de una melodía que suena sola, con las dos manos. @return si ya ha acabado */
-	static boolean sola(ServerPlayer j, String clave, Timbre.Melodia m, int tic) {
+	/** Lo que hay que tocar en ese tic de una melodía que suena sola, con las dos manos. @param muestra si es de la tienda @return si ya ha acabado */
+	static boolean sola(ServerPlayer j, String clave, Timbre.Melodia m, int tic, boolean muestra) {
+		if (tic == 0) {
+			callar(j);
+		}
 		Musico v = musico(j, clave);
 		if (tic == 0) {
-			v.propia = false;
+			v.muestra = muestra;
 		} else if (v.propia) {
 			// Se ha puesto a tocar.
 			return true;
@@ -234,7 +254,7 @@ final class Concierto {
 		Timbre t = Timbre.de(v.clave);
 		float volumen = VOLUMEN * Prueba.volumen(j);
 		GestosPayload aviso = new GestosPayload(j.getId(), v.clave, volumen, reloj, gestos);
-		List<ServerPlayer> cerca = j.level().players().stream().filter(q -> q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen)).toList();
+		List<ServerPlayer> cerca = v.muestra ? List.of(j) : j.level().players().stream().filter(q -> q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen)).toList();
 		List<ServerPlayer> sin = cerca.stream().filter(q -> !ServerPlayNetworking.canSend(q, GestosPayload.TYPE)).toList();
 		for (ServerPlayer q : cerca) {
 			if (!sin.contains(q) && !(v.propia && q == j)) {
@@ -252,7 +272,12 @@ final class Concierto {
 				boolean ligada = (v.n >= 0 || sigue) && t.manera() == Timbre.Manera.SOPLO;
 				grabada(j, v, sin, t.sonido(g.n(), ligada ? 'l' : j.getRandom().nextBoolean() ? 'a' : 'b'), t.tono(g.n()), volumen, g.n());
 				v.n = g.n();
-				seVe(j, v);
+				if (!v.muestra) {
+					seVe(j, v);
+				}
+				if (v.propia || v.vista) {
+					OYEN.forEach(o -> o.accept(j, v.clave));
+				}
 			} else if (g.que() == Instrumento.CALLA && v.n >= 0) {
 				if (t.manera() == Timbre.Manera.SOPLO) {
 					grabada(j, v, sin, t.sonido(v.n, 'c'), t.tono(v.n), volumen, -1);
@@ -329,7 +354,7 @@ final class Concierto {
 			sonar(j, v, List.of(calla(0)), ahora() * 50);
 		}
 		PianoDeCola.recoger(j);
-		if (!v.vista) {
+		if (!v.vista && !v.muestra) {
 			j.stopUsingItem();
 		}
 		if (v.propia) {

@@ -1,0 +1,192 @@
+package gg.calvos.craft.cliente;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Timbre;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+
+/**
+ * Cómo se sujetan el saxofón, el violín y la gaita mientras se tocan. No van en la mano, sino con el cuerpo: se mueven con la música, y los dos brazos llegan hasta ellos.
+ * Las medidas son píxeles de la figura desde el cuello: x hacia su izquierda, y hacia abajo y z hacia atrás. Van con las de herramientas/generar_armas.py (SOPLADOS).
+ */
+public enum Postura {
+	SAXOFON(p(0, -2, -4.5F), p(-2.8F, 7.7F, -7.4F), p(-1.6F, 2, -7.6F), .08F, 0, 0, "saxofon_1"),
+	VIOLIN(p(3.2F, .3F, -1.6F), p(0, 0, 0), p(9.4F, 0, -9.7F), .12F, -25.8F, .16F, "violin_1", "violin_2"),
+	GAITA(p(0, -1.8F, -4.3F), p(-.8F, 10.7F, -8.1F), p(1.1F, 7.7F, -7.5F), .06F, 0, 0, "gaita_1");
+
+	/** El arco está dibujado con la mano a estos píxeles de las cuerdas. */
+	private static final float MEDIA = 6.5F;
+	/** De la barbilla a la voluta; por dónde roza el arco, y hacia dónde queda la mano que lo lleva. */
+	private static final Vector3fc VOLUTA = p(.586F, -.07F, -.807F), ROCE = p(5.52F, -1.11F, -5.84F), PASADA = p(-.68F, .499F, -.537F);
+	/** Lo mismo en primera persona, en bloques desde donde el juego pone la mano; la pasada, por cada píxel de la figura. */
+	private static final Vector3fc VOLUTA_MIA = p(-.418F, .159F, -.895F), ROCE_MIO = p(-.634F, .149F, -.039F), PASADA_MIA = p(.064F, -.007F, -.031F);
+	/** Dónde dibuja el juego lo que se lleva a la boca con la mano derecha: así vale el mismo modelo para quien no tiene el modpack. */
+	private static final Quaternionf MANO = new Quaternionf().rotationY(-Mth.PI / 6).rotateX(Mth.DEG_TO_RAD * -175).rotateY(Mth.PI);
+
+	/** Alrededor de qué se mueve, y las dos manos. */
+	private final Vector3fc eje, derecha, izquierda;
+	/** Cómo queda la cabeza: lo que baja, en radianes; lo que se vuelve, en grados, y lo que se inclina hacia un lado, en radianes. */
+	private final float baja, vuelve, ladeada;
+	private final ItemStack[] piezas;
+
+	/**
+	 * Un momento de la música, para quien lo dibuja.
+	 *
+	 * @param alza de 0, abajo, a 1, tocando
+	 * @param inclina hacia abajo, y ladea, hacia un lado; en radianes
+	 * @param arco a cuántos píxeles de las cuerdas va la mano, y cuerda, lo que gira para llegar a cada una
+	 * @param sube cuánto se acerca la mano izquierda por el mástil
+	 */
+	record Toque(Postura postura, float alza, float inclina, float ladea, float arco, float cuerda, float sube, ItemStackRenderState[] fuera, ItemStackRenderState[] mio) {
+	}
+
+	Postura(Vector3fc eje, Vector3fc derecha, Vector3fc izquierda, float baja, float vuelve, float ladeada, String... modelos) {
+		this.eje = eje;
+		this.derecha = derecha;
+		this.izquierda = izquierda;
+		this.baja = baja;
+		this.vuelve = vuelve;
+		this.ladeada = ladeada;
+		this.piezas = new ItemStack[modelos.length];
+		for (int i = 0; i < modelos.length; i++) {
+			this.piezas[i] = new ItemStack(Items.STICK);
+			this.piezas[i].set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "arma/" + modelos[i]));
+		}
+	}
+
+	private static Vector3f p(float x, float y, float z) {
+		return new Vector3f(x, y, z);
+	}
+
+	/** @return null si va en la mano, como la trompeta */
+	static Postura de(Timbre t) {
+		return switch (t.clave()) {
+			case "saxofon" -> SAXOFON;
+			case "violin" -> VIOLIN;
+			case "gaita" -> GAITA;
+			default -> null;
+		};
+	}
+
+	void preparar(ItemStackRenderState[] piezas, ItemDisplayContext como, Avatar quien) {
+		for (int i = 0; i < this.piezas.length; i++) {
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(piezas[i], this.piezas[i], como, quien);
+		}
+	}
+
+	/** El cuerpo acompaña a la cabeza para que el instrumento no se separe de ella, y sigue mirando al mismo sitio. */
+	void cuerpo(AvatarRenderState s, float k) {
+		s.bodyRot += (s.yRot - this.vuelve) * k;
+		s.yRot += (this.vuelve - s.yRot) * k;
+		s.xRot *= 1 - .7F * k;
+	}
+
+	void brazos(PlayerModel m, Toque t) {
+		float k = t.alza;
+		m.head.xRot += k * (this.baja + .6F * t.inclina);
+		m.head.zRot += k * (this.ladeada + .7F * t.ladea);
+		Vector3f dcha = new Vector3f(this.derecha), izda = new Vector3f(this.izquierda);
+		if (this == VIOLIN) {
+			dcha.set(PASADA).mul(t.arco).rotateAxis(t.cuerda, VOLUTA.x(), VOLUTA.y(), VOLUTA.z()).add(ROCE);
+			izda.fma(-t.sube, VOLUTA);
+		}
+		this.apunta(m.rightArm, m.body, dcha, t);
+		this.apunta(m.leftArm, m.body, izda, t);
+	}
+
+	private void apunta(ModelPart brazo, ModelPart cuerpo, Vector3f mano, Toque t) {
+		mano.sub(this.eje).rotate(this.giro(t)).add(this.eje).add(0, this.caida(t), 0);
+		mano.rotate(new Quaternionf().rotationZYX(cuerpo.zRot, cuerpo.yRot, cuerpo.xRot)).add(cuerpo.x - brazo.x, cuerpo.y - brazo.y, cuerpo.z - brazo.z).normalize();
+		brazo.setRotation(Mth.lerp(t.alza, brazo.xRot, -(float) Math.acos(mano.y)), Mth.rotLerpRad(t.alza, brazo.yRot, (float) Math.atan2(-mano.x, -mano.z)), (1 - t.alza) * brazo.zRot);
+	}
+
+	private Quaternionf giro(Toque t) {
+		return new Quaternionf().rotationZYX(t.ladea, 0, t.inclina + (this == VIOLIN ? .5F * (1 - t.alza) : 0));
+	}
+
+	private float caida(Toque t) {
+		return 5 * (1 - t.alza);
+	}
+
+	/** Como lo ven los demás. @return si ya no hay que dibujar lo que lleva en la mano */
+	public static boolean pintar(AvatarRenderState s, EntityModel<?> modelo, HumanoidArm brazo, PoseStack pose, SubmitNodeCollector salida, int luz) {
+		Toque t = s.getData(Manos.TOQUE);
+		if (t == null || t.postura == null || !(modelo instanceof PlayerModel m)) {
+			return false;
+		}
+		if (brazo == HumanoidArm.RIGHT) {
+			Postura p = t.postura;
+			pose.pushPose();
+			m.root().translateAndRotate(pose);
+			m.body.translateAndRotate(pose);
+			pose.translate(0, p.caida(t) / 16, 0);
+			pose.rotateAround(p.giro(t), p.eje.x() / 16, p.eje.y() / 16, p.eje.z() / 16);
+			for (int i = 0; i < p.piezas.length; i++) {
+				pose.pushPose();
+				if (i == 1) {
+					arco(pose, t, ROCE, VOLUTA, PASADA, 1 / 16F);
+				}
+				pose.translate(-5 / 16F, 2 / 16F, 0);
+				pose.rotate(MANO);
+				pose.translate(1 / 16F, 2 / 16F, -10 / 16F);
+				t.fuera[i].submit(pose, salida, luz, OverlayTexture.NO_OVERLAY, s.outlineColor);
+				pose.popPose();
+			}
+			pose.popPose();
+		}
+		return true;
+	}
+
+	private static void arco(PoseStack pose, Toque t, Vector3fc roce, Vector3fc voluta, Vector3fc pasada, float escala) {
+		pose.rotateAround(new Quaternionf().rotationAxis(t.cuerda, voluta), roce.x() * escala, roce.y() * escala, roce.z() * escala);
+		float d = (t.arco - MEDIA) * escala;
+		pose.translate(pasada.x() * d, pasada.y() * d, pasada.z() * d);
+	}
+
+	/** Como lo ve quien lo toca. @param quita de 0 a 1, lo que falta para tenerlo en la mano */
+	public static boolean enPrimeraPersona(AvatarRenderState s, FirstPersonHandsAndItemsRenderState manos, InteractionHand mano, float quita, PoseStack pose, SubmitNodeCollector salida, int luz) {
+		Toque t = s == null || manos.isScoping ? null : s.getData(Manos.TOQUE);
+		if (t == null || t.postura == null && !s.isUsingItem) {
+			return false;
+		}
+		if (mano == InteractionHand.MAIN_HAND) {
+			pose.pushPose();
+			pose.rotateAround(new Quaternionf().rotationZYX(.35F * t.ladea, .3F * t.ladea, -.45F * t.inclina), 0, -.8F, -.3F);
+			pose.translate(.56F, -.52F - .6F * quita - .4F * (1 - t.alza), -.72F);
+			if (t.postura == null) {
+				manos.mainHandRenderState.submit(pose, salida, luz, OverlayTexture.NO_OVERLAY, 0);
+			} else {
+				for (int i = 0; i < t.postura.piezas.length; i++) {
+					pose.pushPose();
+					if (i == 1) {
+						arco(pose, t, ROCE_MIO, VOLUTA_MIA, PASADA_MIA, 1);
+					}
+					t.mio[i].submit(pose, salida, luz, OverlayTexture.NO_OVERLAY, 0);
+					pose.popPose();
+				}
+			}
+			pose.popPose();
+		}
+		return true;
+	}
+}
