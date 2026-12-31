@@ -44,7 +44,7 @@ public final class Lista {
 	private static ListaPayload.Jugador ficha(ServerPlayer j) {
 		Caprichos.Capricho titulo = Caprichos.Clase.TITULO.puesto(j.getUUID());
 		boolean ausente = FabricLoader.getInstance().isModLoaded("placeholder-api") && Rotulos.ausente(j);
-		return new ListaPayload.Jugador(j.getUUID(), lugar(j), ausente, Ordenes.admin(j.createCommandSourceStack()), Acceso.conLauncher(j), titulo == null ? "" : titulo.nombre(), titulo == null ? 0 : titulo.color());
+		return new ListaPayload.Jugador(j.getUUID(), lugar(j), ausente, Ordenes.admin(j), Acceso.conLauncher(j), titulo == null ? "" : titulo.nombre(), titulo == null ? 0 : titulo.color());
 	}
 
 	/** Nunca las coordenadas: solo la clase de sitio. De quien observa o va invisible no se dice nada. */

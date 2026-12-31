@@ -308,6 +308,15 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/escudo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue084"
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "\ue0f0": 3,

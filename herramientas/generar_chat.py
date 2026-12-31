@@ -191,6 +191,22 @@ def launcher():
     return im
 
 
+def escudo(lado=ALTO):
+    """El distintivo de los administradores: un escudo rojo con el borde de plata, para que no se confunda con el del launcher. @param lado cuántos puntos se dibujan por cada píxel del juego"""
+    def capa(margen, color, desde=0):
+        a, b, arriba, abajo, medio = .25 + margen, 7.25 - margen, .25 + margen, 8.75 - margen * 1.25, 3.75
+        curva = lambda x, y, z: [tuple((1 - t) ** 2 * x[i] + 2 * (1 - t) * t * y[i] + t * t * z[i] for i in (0, 1)) for t in (n / 24 for n in range(25))]
+        puntos = [(medio, arriba), (b, arriba + .9), *curva((b, 4.2), (b, 7), (medio, abajo)), *curva((medio, abajo), (a, 7), (a, 4.2)), (a, arriba + .9)]
+        g, d = lienzo(ALTO)
+        d.polygon([(x * P, y * P) for x, y in puntos], 255)
+        d.rectangle((0, 0, desde * P, ALTO * P), 0)
+        return tenir(g.resize((lado, lado), Image.Resampling.LANCZOS), color)
+    im = capa(0, (226, 232, 245))
+    im.alpha_composite(capa(.95, (214, 58, 66)))
+    im.alpha_composite(capa(.95, (166, 36, 48), 3.75))
+    return im
+
+
 def letrero():
     """El icono del launcher y su nombre en dos líneas, para la lista de jugadores de quien no tiene el modpack. Mide 9 píxeles del juego, como su fila."""
     k, alto = 4, 9
@@ -273,10 +289,13 @@ def main():
     hoja("launcher", [("launcher", launcher())], BANDA + 2, 8, 7, "chat")
     textos["calvoscraft.chat.launcher"] = chr(BANDA + 2) + hueco(2)
     hoja("letrero", [("letrero", letrero())], BANDA + 3, 9, 8, "chat")
-    # El mismo icono, para la lista de jugadores del modpack (cliente/ListaJugadores.java).
-    lista = RES / "calvoscraft/textures/gui/lista/launcher.png"
-    launcher().save(lista, optimize=True)
-    lista.with_name("launcher.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+    hoja("escudo", [("admin", escudo(P))], BANDA + 4, 8, 7, "chat")
+    textos["calvoscraft.chat.admin"] = chr(BANDA + 4) + hueco(2)
+    # Los mismos distintivos, para la lista de jugadores del modpack (cliente/ListaJugadores.java).
+    for nombre, dibujo in (("launcher", launcher()), ("escudo", escudo(64))):
+        lista = RES / f"calvoscraft/textures/gui/lista/{nombre}.png"
+        dibujo.save(lista, optimize=True)
+        lista.with_name(f"{nombre}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
     # La banda empieza en el borde del chat, cuatro píxeles antes que el texto, y se vuelve al principio para escribir encima. Cada dibujo avanza uno de más.
     textos["calvoscraft.chat.banda"] = hueco(-4) + chr(BANDA) + hueco(-1) + chr(BANDA + 1) + hueco(3 - ANCHO_BANDA)
     textos |= {
