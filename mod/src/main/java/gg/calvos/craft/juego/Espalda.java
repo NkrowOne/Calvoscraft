@@ -44,7 +44,7 @@ public final class Espalda {
 	/** Desde cuántos grados de giro del cuerpo se avisa. */
 	private static final float GIRO = 3;
 
-	private static final int SIN_TINTE = 0xFFFFFF;
+	static final int SIN_TINTE = 0xFFFFFF;
 
 	/** Dónde va cada complemento, en puntos del cuerpo, desde la base del cuello: a su izquierda, hacia abajo y hacia atrás; y cuánto se gira, se ladea (en grados) y mide. */
 	public record Colgado(float x, float y, float z, float vuelta, float ladea, float escala) {
@@ -138,7 +138,8 @@ public final class Espalda {
 		return p != null && p.equals(antes);
 	}
 
-	private static boolean conCapa(ServerPlayer j) {
+	/** Si lo dibuja su modpack, pegado al cuerpo. */
+	static boolean conCapa(ServerPlayer j) {
 		return ServerPlayNetworking.canSend(j, EspaldaPayload.TYPE);
 	}
 

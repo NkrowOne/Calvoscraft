@@ -36,6 +36,7 @@
     "XaeroMapaMixin",
     "XaeroPerfilMixin",
     "XaeroGuiaMixin",
+    "XaeroIndicacionMixin",
     "XaeroViajeMixin",
     "XaeroTeclaMixin",
     "XaeroPantallaMixin",

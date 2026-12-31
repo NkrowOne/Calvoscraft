@@ -118,6 +118,7 @@
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
       "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
+      {"texto": "Cuando sigas una flecha, el minimapa señalará el lugar con su propio icono. Si está lejos, lo verás en el borde.", "solo": "java"},
       "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto.",
       "Los premios que no caben en tu inventario se guardan en tu baúl, y el chat te avisa. Ábrelo con &e/baul&f.",
       {"texto": "Al entrar, un tablón junto al minimapa te recuerda tus asuntos pendientes. Pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f.", "solo": "java"},
@@ -225,6 +226,7 @@
       "Los menús tienen ahora las mismas medidas, con la lista arriba, los detalles de lo que eliges debajo y los botones siempre en el mismo sitio.",
       "La Calvomática es más grande y enseña los premios de cada cápsula.",
       "En la Armería ves cada artículo antes de comprarlo, y la defensa de tu base tiene un estante propio.",
+      {"texto": "En la Sastrería, con el modpack, te ves con tu skin y con la mochila o el complemento que elijas. Escribe &e/sastreria&f.", "solo": "java"},
       {"texto": "En varias tiendas ves el precio debajo de cada objeto, sin tener que elegirlo.", "solo": "java"}
      ]
     }
