@@ -52,16 +52,27 @@ TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java
 EN_CAMINO = {}
 TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
 JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
+# Construir en una parcela: una vez al día, a quien construye ese rato.
+JORNAL, JORNAL_MINUTOS = numero("Jornal.java", "PAGA"), numero("Jornal.java", "MINUTOS")
+# En el concurso se cobra por presentar una obra o por ayudar en la de un amigo, no por las dos cosas. Y por votar, aparte.
+AYUDAR, CONCURSO = numero("Concurso.java", "AYUDAR"), max(numero("Concurso.java", "PARTICIPAR"), numero("Concurso.java", "AYUDAR")) + numero("Concurso.java", "VOTAR")
 # Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
-EVENTOS = {"3 h": 300, "7 h, construyendo": 400, "7 h": 1000, "21 h": 2400}
+EVENTOS = {"3 h": 300, "7 h, construyendo": CONCURSO, "7 h": 1000, "21 h": 2400}
+# Jefes de mazmorra a la semana (supuesto): cada uno pide bajar una mazmorra entera distinta. De 0 a 1 quien juega 7 horas. No entran en el máximo de explorar.
+JEFE, JEFES = numero("JefeMazmorra.java", "PAGA"), {"3 h": 0, "7 h, construyendo": 0, "7 h": 0.5, "21 h": 3}
 
-# Con dos o tres conectados: no hay torneo ni esbirros y se vota un juego por hora, que paga la mitad.
+# La guardia de la fortaleza, a solas y en grupo: lo que da cada minuto, con la espera. Entra en el máximo diario de los juegos.
+GUARDIA = numero("Oleadas.java", "OLEADAS") * numero("Guardia.java", "POR_OLEADA")
+GUARDIA_GRUPO, MINUTOS_GUARDIA = GUARDIA * numero("Guardia.java", "EN_GRUPO"), 6.5  # minutos calculados, sin jugar
+# Con dos o tres conectados: no hay torneo ni, con dos, esbirros; cada partida que se vota paga la mitad y el resto del rato se juega a la guardia.
+MINUTOS_PARTIDA = 5
+VOTACIONES = 60 / (numero("Juegos.java", "RITMO") + MINUTOS_PARTIDA)  # a la hora
 PARTIDA_DE_DOS = (numero("Juegos.java", "PAGA_GANAR") + numero("Juegos.java", "PAGA_JUGAR")) / 2 / 2  # de media, entre quien gana y quien no
 PARTICIPAR_TORNEO = numero("Torneo.java", "JUEGO") * numero("Torneo.java", "RONDAS")
 # Lo que hay del torneo en EVENTOS: quien juega 7 horas participa y quien juega 21 lo gana.
 TORNEO = {"3 h": 0, "7 h, construyendo": 0, "7 h": PARTICIPAR_TORNEO, "21 h": PARTICIPAR_TORNEO + numeros("Torneo.java", "PREMIOS")[0]}
 
-# Horas y días a la semana; minutos de cada día en juegos, en eventos, explorando y a su aire (construir o charlar, que no da monedas);
+# Horas y días a la semana; minutos de cada día en juegos, en eventos, explorando y a su aire (construir o charlar);
 # días que hace el encargo de Ivy y los recados, y misiones de la semana que completa: la del servidor, solo quien las hace todas.
 JUGADORES = {
     "3 h": dict(horas=3, dias=3, juegos=5, eventos=10, explora=10, aire=0, ivy=3, recados=3, semanales=2),
@@ -129,6 +140,8 @@ def ingresos(nombre):
         "Misiones de la semana": misiones(p["semanales"]),
         "Juegos y esbirros": dias * min(TOPE_JUEGOS, p["juegos"] * JUEGOS_MINUTO),
         "Eventos": EVENTOS[nombre],
+        "Construir": dias * JORNAL if p["aire"] >= JORNAL_MINUTOS else 0,
+        "Jefes de mazmorra": JEFES[nombre] * JEFE,
     }
     r["Mundo libre"] = dias * min(TOPE_MUNDO, p["explora"] * MUNDO_MINUTO)
     libres -= p["explora"]
@@ -139,10 +152,24 @@ def ingresos(nombre):
 def poca_gente(nombre, normal):
     """Lo que cambia con dos o tres conectados. El tiempo que deja de jugar no se reparte entre lo demás: es lo menos que gana."""
     p = JUGADORES[nombre]
+    minutos = p["dias"] * p["juegos"]
+    partidas = min(minutos / MINUTOS_PARTIDA, p["horas"] * VOTACIONES)
+    guardia = (minutos - partidas * MINUTOS_PARTIDA) * GUARDIA_GRUPO / MINUTOS_GUARDIA
     return normal | {
-        "Juegos y esbirros": min(normal["Juegos y esbirros"] / 2, p["horas"] * PARTIDA_DE_DOS),
+        "Juegos y esbirros": min(p["dias"] * TOPE_JUEGOS, partidas * PARTIDA_DE_DOS + guardia),
         "Eventos": normal["Eventos"] - TORNEO[nombre],
     }
+
+
+def a_solas(nombre):
+    """Lo que dan los juegos sin nadie más conectado: solo la guardia."""
+    p = JUGADORES[nombre]
+    return p["dias"] * min(TOPE_JUEGOS, p["juegos"] * GUARDIA / MINUTOS_GUARDIA)
+
+
+def tiradas_de_rango():
+    """Las tiradas gratis de la Calvomática que dan los rangos de vecino, una sola vez."""
+    return sum(int(n) for n in todos("Rango.java", r'escalon\(\d+, "[^"]+", \d+, 0x[0-9A-F]{6}, (\d+),', 8))
 
 
 # ---- Precios --------------------------------------------------------------------------------------------------------
@@ -247,6 +274,9 @@ def reglas(total):
     for nombre, precio, azar in zip(("sencillo", "medio", "grande"), FERIA, al_azar()):
         if precio <= azar:
             malas.append(f"Objeto {nombre} de feria (¤{precio}): sale más barato que la cápsula ({azar:.0f} de media).")
+    for quien, premio in (("a solas", GUARDIA), ("en grupo", GUARDIA_GRUPO)):
+        if premio / MINUTOS_GUARDIA > JUEGOS_MINUTO:
+            malas.append(f"La guardia {quien} da {premio / MINUTOS_GUARDIA:.1f} por minuto, más que los juegos que se votan ({JUEGOS_MINUTO}).")
     return malas
 
 
@@ -259,12 +289,13 @@ def principal():
         filas.append(["**Total**"] + [f"**{cifra(total[q])}**" for q in JUGADORES])
         filas.append(["Por hora"] + [total[q] / p["horas"] for q, p in JUGADORES.items()])
         tabla(["Fuente", *JUGADORES], filas)
-        print("## Con poca gente: sin torneo ni esbirros, y un juego por hora a mitad de paga\n")
+        print(f"## Con dos o tres conectados: sin torneo, {VOTACIONES:.1f} partidas por hora a mitad de paga y, el resto, la guardia\n")
         poca = {q: poca_gente(q, gana[q]) for q in JUGADORES}
         queda = {q: sum(poca[q].values()) for q in JUGADORES}
         filas = [[k] + [poca[q][k] for q in JUGADORES] for k in ("Juegos y esbirros", "Eventos")]
         filas.append(["**Total, con lo demás igual**"] + [f"**{cifra(queda[q])}**" for q in JUGADORES])
         filas.append(["Menos que con gente"] + [f"{100 * (1 - queda[q] / total[q]):.0f} %" for q in JUGADORES])
+        filas.append(["Los juegos, sin nadie más: la guardia a solas"] + [a_solas(q) for q in JUGADORES])
         tabla(["Fuente", *JUGADORES], filas)
         print("## La cesta, en monedas a la semana\n")
         tabla(["Parte", "%", *JUGADORES], [[f"{k}: {que}", f"{n} %"] + [total[q] * n / 100 for q in JUGADORES] for k, (n, que) in CESTA.items()])
@@ -279,9 +310,16 @@ def principal():
             ["Misiones de la semana", f"{misiones(SEMANALES) / MINUTOS_SEMANALES[SEMANALES]:.1f}", f"{misiones(SEMANALES)} a la semana"],
             ["Juegos y esbirros", f"{JUEGOS_MINUTO:.1f}", f"{TOPE_JUEGOS} al día"],
             ["Eventos", f"{EVENTOS['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EVENTOS['21 h']} a la semana"],
+            ["Guardia de la fortaleza, a solas", f"{GUARDIA / MINUTOS_GUARDIA:.1f}", f"dentro de los {TOPE_JUEGOS} de los juegos"],
+            ["Guardia de la fortaleza, en grupo", f"{GUARDIA_GRUPO / MINUTOS_GUARDIA:.1f}", f"dentro de los {TOPE_JUEGOS} de los juegos"],
+            ["Construir", f"{JORNAL / JORNAL_MINUTOS:.1f}", f"{JORNAL} al día"],
+            ["Ayudar en el concurso", "", f"{AYUDAR} a la semana, si no se presenta obra"],
+            ["Jefe de mazmorra", "", f"{JEFE} al día, más el botín"],
             ["Mundo libre", f"{MUNDO_MINUTO}, más el botín", f"{TOPE_MUNDO} al día"],
             ["Ventas a Candela", f"{medio:.1f}", f"{TOPE_VENTAS} al día"],
         ])
+        tiradas, calvomatica = tiradas_de_rango(), numero("Calvomatica.java", "PRECIO")
+        print(f"Una sola vez, los rangos de vecino: {tiradas} tiradas gratis de la Calvomática, que valen {tiradas * calvomatica}.\n")
         print("## Lo permanente que hay a la venta\n")
         suma = permanentes()
         tabla(["Grupo", "Suma"], [[k, v] for k, v in suma.items()] + [["**Total**", sum(suma.values())]])
