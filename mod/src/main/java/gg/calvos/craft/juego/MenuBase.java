@@ -150,7 +150,7 @@ final class MenuBase {
 	}
 
 	private static String coste(int precio) {
-		return precio == 0 ? "&aEl primero es gratis" : "&e" + Texto.numero(precio) + " monedas";
+		return precio == 0 ? "&aEl primero es gratis" : "&e¤" + Texto.numero(precio);
 	}
 
 	static void todas(ServerPlayer j) {
@@ -165,7 +165,7 @@ final class MenuBase {
 			botones.add(boton("filled_map", "&fBase " + numero(b) + " &7· &e" + b.x + ", " + b.z, "&7Torretas, flechas y protección", ANCHO, orden("/base ver " + numero(b))));
 		}
 		String explica = d.bases.isEmpty()
-			? "&fColoca un Centinela en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres." + (d.atriles == 0 ? "\n&aEl primero es gratis. &7Los siguientes cuestan " + Texto.numero(Bases.PRECIO) + " monedas" : "")
+			? "&fColoca un Centinela en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres." + (d.atriles == 0 ? "\n&aEl primero es gratis. &7Los siguientes cuestan ¤" + Texto.numero(Bases.PRECIO) : "")
 			: "&fElige una base para ver sus torretas y sus flechas.";
 		abrir(
 			j, "&lMi base", true, DialogAction.CLOSE,

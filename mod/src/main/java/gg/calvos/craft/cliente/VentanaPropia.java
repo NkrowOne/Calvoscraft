@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import gg.calvos.craft.Marca;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.EditBoxAccessor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -905,7 +906,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			boolean mezcla = todo.stream().anyMatch(t -> t.color == BLANCO || t.color == SUAVE) && todo.stream().anyMatch(t -> destaca(t.color));
 			boolean guia = peso == Peso.GUIA && p.mide("fina_14", c.getString().split("\n", 2)[0]) < 1.9F * ancho;
 			boolean[] grande = {guia};
-			c.visit((estilo, texto) -> {
+			Precio.recorrer(c, (estilo, texto) -> {
 				int tono = color(estilo);
 				boolean gruesa = estilo.isBold() || mezcla && destaca(tono);
 				boolean nueva = false;
@@ -921,7 +922,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					nueva = true;
 					String letra = grande[0] ? gruesa ? "gruesa_15" : "fina_14" : gruesa ? "gruesa_13" : "fina_12";
 					int color = tono == BLANCO && !gruesa && !grande[0] && (guia || peso == Peso.DETALLE) ? ACOMPANA : tono;
-					for (String palabra : linea.split("(?<= )")) {
+					for (String palabra : linea.split(Precio.PALABRAS)) {
 						float w = p.mide(letra, palabra);
 						if (x[0] > 0 && x[0] + p.mide(letra, palabra.strip()) > ancho) {
 							x[0] = 0;
@@ -934,8 +935,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 						this.largo = Math.max(this.largo, x[0]);
 					}
 				}
-				return Optional.empty();
-			}, Style.EMPTY);
+			});
 			this.lineas = n[0] + 1;
 			if (grande[0]) {
 				this.grandes = this.lineas;
@@ -1152,12 +1152,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	private static List<Trozo> trozos(Component c) {
 		List<Trozo> l = new ArrayList<>();
-		c.visit((s, t) -> {
-			if (!t.isEmpty()) {
-				l.add(new Trozo(t, color(s)));
-			}
-			return Optional.empty();
-		}, Style.EMPTY);
+		Precio.recorrer(c, (s, t) -> l.add(new Trozo(t, color(s))));
 		return l;
 	}
 
@@ -1486,7 +1481,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			List<String> l = new ArrayList<>();
 			for (String parrafo : this.ayuda.split("\n")) {
 				String linea = "";
-				for (String palabra : parrafo.split(" ")) {
+				for (String palabra : parrafo.split(" (?!\\d{3}(?!\\d))")) {
 					String mas = linea.isEmpty() ? palabra : linea + " " + palabra;
 					if (!linea.isEmpty() && p.mide(this.letra(), mas) > cabe) {
 						l.add(linea);

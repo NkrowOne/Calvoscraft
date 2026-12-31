@@ -294,7 +294,7 @@ public final class Perfil {
 		int lleva = cobrado ? e.cuanto() : Encargos.llevo(j);
 		Opcion encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", cobrado ? "Completado. Mañana habrá otro" : e.que(), "/perfil ivy").lleva(Math.min(lleva, e.cuanto()), e.cuanto());
 		if (!cobrado && lleva >= e.cuanto()) {
-			encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", "Recoge " + Encargos.PAGA + " monedas en la plaza", "/perfil ivy").pulsa("Cobrar");
+			encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", "Recoge ¤" + Encargos.PAGA + " en la plaza", "/perfil ivy").pulsa("Cobrar");
 			encargo.destaca = true;
 			l.add(encargo);
 		}
@@ -309,7 +309,7 @@ public final class Perfil {
 		}
 		List<String> recados = Recados.pendientes(id);
 		if (!recados.isEmpty()) {
-			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · " + Recados.PAGA + " monedas cada uno", "/misiones recados").pulsa("Ver"));
+			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · ¤" + Recados.PAGA + " cada uno", "/misiones recados").pulsa("Ver"));
 		}
 		// Las que avisan no se quedan nunca fuera.
 		l.sort(Comparator.comparing(o -> !o.destaca));
@@ -361,7 +361,7 @@ public final class Perfil {
 		}
 		Plano.Tamano falta = Parcelas.siguiente(j.getUUID());
 		if (falta != null) {
-			l.add(opcion(Forma.FICHA, "venta", "oak_sign", l.isEmpty() ? "Tu primera parcela" : "Siguiente parcela", Administracion.mayuscula(falta.nombre) + " · " + (falta.precio == 0 ? "Gratis" : Texto.numero(falta.precio) + " monedas"), "/parcela lista").pulsa(l.isEmpty() ? "Elegir" : "Ver"));
+			l.add(opcion(Forma.FICHA, "venta", "oak_sign", l.isEmpty() ? "Tu primera parcela" : "Siguiente parcela", Administracion.mayuscula(falta.nombre) + " · " + (falta.precio == 0 ? "Gratis" : "¤" + Texto.numero(falta.precio)), "/parcela lista").pulsa(l.isEmpty() ? "Elegir" : "Ver"));
 		}
 		l.forEach(o -> o.en("Mis parcelas"));
 		for (Opcion o : List.of(

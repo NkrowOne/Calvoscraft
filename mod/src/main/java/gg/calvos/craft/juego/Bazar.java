@@ -72,7 +72,7 @@ final class Bazar {
 			return "Ya es tuyo.";
 		}
 		if (!Parcelas.pagar(j.getUUID(), precio, "Bazar")) {
-			return "Te faltan " + Texto.numero(precio - Parcelas.cuenta(j.getUUID()).monedas) + " monedas.";
+			return "Te faltan ¤" + Texto.numero(precio - Parcelas.cuenta(j.getUUID()).monedas) + ".";
 		}
 		entregar(j, clave);
 		return "Compra realizada.";
@@ -102,10 +102,10 @@ final class Bazar {
 
 		private Accion conMonedas(String clave) {
 			int precio = precio(clave), falta = precio - this.tengo();
-			return new Accion("Comprar por " + Texto.numero(precio) + " monedas", falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
+			return new Accion("Comprar por ¤" + Texto.numero(precio), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
 				if (falta > 0) {
-					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
-				} else if (this.confirmado("comprar " + clave, Texto.numero(precio) + " monedas")) {
+					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+				} else if (this.confirmado("comprar " + clave, "¤" + Texto.numero(precio))) {
 					this.contestar(comprar(j, clave));
 				}
 			});
@@ -132,10 +132,10 @@ final class Bazar {
 				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
 			}
 			boolean la = Armas.laTiene(this.jugador, a);
-			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar por " + Taller.recuperarla(a) + " monedas", la ? Tono.GRIS : Tono.ORO, j -> {
+			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar por ¤" + Taller.recuperarla(a), la ? Tono.GRIS : Tono.ORO, j -> {
 				if (la) {
 					this.contestar("Está en tu inventario o en tu baúl.");
-				} else if (this.confirmado("recuperar " + clave, Taller.recuperarla(a) + " monedas")) {
+				} else if (this.confirmado("recuperar " + clave, "¤" + Taller.recuperarla(a))) {
 					this.contestar(Taller.recuperar(j, a));
 				}
 			}));

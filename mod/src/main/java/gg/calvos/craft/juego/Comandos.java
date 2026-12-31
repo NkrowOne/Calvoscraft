@@ -463,12 +463,12 @@ public final class Comandos {
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
 		if (hoy + n > ENVIAR_AL_DIA) {
-			j.sendSystemMessage(Texto.aviso(hoy >= ENVIAR_AL_DIA ? "&fHoy ya no puedes enviar más monedas." : "&fHoy puedes enviar hasta &e" + (ENVIAR_AL_DIA - hoy) + " monedas más&f."));
+			j.sendSystemMessage(Texto.aviso(hoy >= ENVIAR_AL_DIA ? "&fHoy ya no puedes enviar más monedas." : "&fHoy puedes enviar hasta &e¤" + (ENVIAR_AL_DIA - hoy) + " más&f."));
 			return;
 		}
 		int suyas = RECIBIR_AL_DIA - Parcelas.recibidoHoy(id);
 		if (n > suyas) {
-			j.sendSystemMessage(Texto.aviso("&f" + Parcelas.nombre(id) + (suyas <= 0 ? " ya no puede recibir más monedas hoy." : " puede recibir hasta &e" + suyas + " monedas &fhoy.")));
+			j.sendSystemMessage(Texto.aviso("&f" + Parcelas.nombre(id) + (suyas <= 0 ? " ya no puede recibir más monedas hoy." : " puede recibir hasta &e¤" + suyas + " &fhoy.")));
 			return;
 		}
 		String impide = Traspasos.impide(j.getUUID(), n);
@@ -477,23 +477,23 @@ public final class Comandos {
 			return;
 		}
 		if (!Parcelas.pagar(j.getUUID(), n, null)) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (n - Parcelas.cuenta(j.getUUID()).monedas) + " monedas&c."));
+			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (n - Parcelas.cuenta(j.getUUID()).monedas) + "&c."));
 			return;
 		}
 		Parcelas.apuntarEnvio(j.getUUID(), id, n);
 		Traspasos.sale(j.getUUID(), n);
 		Traspasos.entra(id, n);
 		ingresar(id, n, j.getGameProfile().name());
-		j.sendSystemMessage(Texto.aviso("&fHas enviado &e" + n + " monedas &fa " + Parcelas.nombre(id)));
+		j.sendSystemMessage(Texto.aviso("&fHas enviado &e¤" + n + " &fa " + Parcelas.nombre(id)));
 	}
 
 	static void ingresar(UUID id, int n, String quien) {
 		Parcelas.cambiar(id, q -> q.monedas += n);
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e" + n + " monedas"));
+			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e¤" + n));
 		}
-		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", Texto.numero(n) + " monedas", "/monedas");
+		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", "¤" + Texto.numero(n), "/monedas");
 	}
 
 	/** Cuántas monedas se han creado y gastado esa semana, por motivos: si se crean muchas más de las que se gastan, dejan de valer. */
@@ -516,7 +516,7 @@ public final class Comandos {
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
 		Parcelas.anotar("Entregadas por administradores", n);
 		ingresar(id, n, "El servidor");
-		c.getSource().sendSuccess(() -> Texto.aviso("&a" + n + " monedas para " + Parcelas.nombre(id)), true);
+		c.getSource().sendSuccess(() -> Texto.aviso("&a¤" + n + " para " + Parcelas.nombre(id)), true);
 		return 1;
 	}
 
