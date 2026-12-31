@@ -2,6 +2,9 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -25,17 +28,28 @@ public final class Contrasenas {
 	/** Solo tiene valor mientras se ejecuta la orden con la respuesta ya calculada, en el hilo del juego. */
 	private static Respuesta respuesta;
 
+	/** Lo que se recuerdan los fallos seguidos de una cuenta. */
+	private static final long RECUERDA = 15 * 60_000_000_000L;
+	/** Por nombre de cuenta, en minúsculas. Solo en el hilo del juego. */
+	private static final Map<String, Fallos> FALLOS = new HashMap<>();
+
 	private Contrasenas() {
 	}
 
 	private record Respuesta(String clave, String cifrada, boolean correcta) {
 	}
 
+	private record Fallos(long cuantos, long cuando) {
+	}
+
 	/** @param orden la de EasyAuth para entrar, completa */
 	public static int entrar(ServerPlayer j, String clave, IntSupplier orden) {
 		String cifrada = j == null || Sesion.iniciada(j) ? null : Sesion.cifrada(j);
-		if (cifrada == null || !cifrada.startsWith("$2")) {
+		if (cifrada == null) {
 			return orden.getAsInt();
+		}
+		if (!cifrada.startsWith("$2")) {
+			return contar(j, orden);
 		}
 		UUID id = j.getUUID();
 		if (!EN_CURSO.add(id)) {
@@ -53,7 +67,7 @@ public final class Contrasenas {
 				respuesta = new Respuesta(clave, cifrada, correcta);
 			}
 			try {
-				orden.getAsInt();
+				contar(j, orden);
 			} catch (RuntimeException e) {
 				CalvosCraft.LOG.error("No se pudo terminar una entrada", e);
 			} finally {
@@ -61,6 +75,23 @@ public final class Contrasenas {
 			}
 		}, servidor);
 		return 0;
+	}
+
+	/** Ejecuta la orden con los fallos recientes de la cuenta, y los deja apuntados. */
+	private static int contar(ServerPlayer j, IntSupplier orden) {
+		String cuenta = j.getScoreboardName().toLowerCase(Locale.ROOT);
+		long ahora = System.nanoTime();
+		FALLOS.values().removeIf(f -> ahora - f.cuando > RECUERDA);
+		Fallos antes = FALLOS.remove(cuenta);
+		if (antes != null) {
+			Sesion.fallos(j, Math.max(antes.cuantos, Sesion.fallos(j)));
+		}
+		int r = orden.getAsInt();
+		long quedan = Sesion.fallos(j);
+		if (quedan > 0) {
+			FALLOS.put(cuenta, new Fallos(quedan, ahora));
+		}
+		return r;
 	}
 
 	static boolean comprobando(UUID id) {
