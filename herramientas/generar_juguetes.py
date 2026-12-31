@@ -67,17 +67,18 @@ def letras():
     """El tipo de letra de los nombres en el cielo (el detonador): cada punto es una luz."""
     dibujos, c = json.loads((RES.parent.parent / "calvoscraft/letras_cielo.json").read_text()), 8
     y, x = (np.mgrid[0:c, 0:c] + .5) / c * 2 - 1; r = np.hypot(x, y)
-    luz = np.clip(np.clip((.62 - r) * 6, 0, 1) + np.clip(1 - r, 0, 1) ** 1.5 * .5, 0, 1) * 255
+    # Una bombilla: maciza y con el borde más oscuro, para que se lea también contra el cielo de día.
+    luz, tono = np.clip((1.02 - r) * 5, 0, 1) * 255, np.where(r < .62, 255, 120)
     claves, cols = list(dibujos), 10
     filas = -(-len(claves) // cols)
-    alfa = np.zeros((filas * 8 * c, cols * 8 * c))
+    alfa = np.zeros((filas * 8 * c, cols * 8 * c)); gris = np.full_like(alfa, 255)
     for i, k in enumerate(claves):
         for v, fila in enumerate(dibujos[k]):
             for u, q in enumerate(fila):
                 if q == "#":
                     a, b = (i // cols * 8 + v) * c, (i % cols * 8 + u) * c
-                    alfa[a:a + c, b:b + c] = luz
-    Image.fromarray(np.dstack([np.full_like(alfa, 255)] * 3 + [alfa]).astype(np.uint8)).save(RES / "textures/font/cielo.png", optimize=True)
+                    alfa[a:a + c, b:b + c] = luz; gris[a:a + c, b:b + c] = tono
+    Image.fromarray(np.dstack([gris] * 3 + [alfa]).astype(np.uint8)).save(RES / "textures/font/cielo.png", optimize=True)
     renglones = ["".join(claves[k * cols:(k + 1) * cols]).ljust(cols, "\0") for k in range(filas)]
     (RES / "font/cielo.json").write_text(json.dumps({"providers": [{"type": "space", "advances": {" ": 6}}, {"type": "bitmap", "file": "calvoscraft:font/cielo.png", "height": 8, "ascent": 7, "chars": renglones}]}, indent=1) + "\n")
 

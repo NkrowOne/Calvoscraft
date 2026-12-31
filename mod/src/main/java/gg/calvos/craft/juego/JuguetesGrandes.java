@@ -529,7 +529,7 @@ final class JuguetesGrandes {
 	/** Quince segundos de fuegos artificiales de verdad, y el nombre de su dueño escrito en el cielo. Ni dañan ni queman. */
 	static final class Detonador extends Suelto {
 		private static final int NOMBRE = 100, SE_APAGA = 280, FINAL = 262, DURA = 300, RECARGA = 60 * 20;
-		private static final double LEJOS_DE_EL = 24, ALTO = 19;
+		private static final double LEJOS_DE_EL = 26, ALTO = 14;
 		private static final int[] COLORES = {0xFF4D6D, 0xFFC93C, 0x4CC9F0, 0xB388FF, 0x7CF29A, 0xFF8A3D, 0xFFFFFF};
 		private static final int DORADO = 0xFFD54A, ROSA = 0xFF6FB5, CIELO = 0x6FD6FF;
 		/** Lo que mide un punto de las letras con escala 1. */
@@ -549,7 +549,7 @@ final class JuguetesGrandes {
 			this.rumbo = j.getYRot();
 			this.centro = j.position().add(delante(this.rumbo).scale(LEJOS_DE_EL)).add(0, ALTO, 0);
 			this.nombre = j.getScoreboardName().toUpperCase(Locale.ROOT);
-			this.escala = Math.min(13, 19 / (this.nombre.length() * 6 * PUNTO));
+			this.escala = Math.min(16, 28 / (this.nombre.length() * 6 * PUNTO));
 		}
 
 		@Override
