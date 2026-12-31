@@ -640,8 +640,8 @@ def bazar():
                 d.polygon(r.b(x, 0.86) + r.b(x + 0.1, 0.96) + r.b(x, 1.06) + r.b(x - 0.1, 0.96), (240, 186, 58, 255))
     t = tablero(r, "bazar", ((ORO, 0.1), ((52, 24, 84), 0.08), (ORO, 0.04)), (92, 44, 142), pinta=adornos)
     l = r.nombre_("El Bazar", "Aladin-Regular", 1.75, 5.0, 0, 0.12, (255, 240, 180), (246, 172, 52), (36, 14, 60), fondo=t)
-    r.ajena("arma/guitarra", 1.05, -3.7, 0.05, 0.4, -25)
-    r.ajena("arma/trompeta", 1.05, 3.7, 0, 0.4, 25)
+    r.ajena("arma/medianoche", 1.05, -3.7, 0.05, 0.4, -25)
+    r.ajena("arma/farol", 1.05, 3.7, 0, 0.4, 0)
     return armar(r, t, l)
 
 

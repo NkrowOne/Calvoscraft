@@ -11,10 +11,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 
-/** El bazar de Gus Bemol: las armas especiales, los instrumentos y los objetos raros. Se pagan con monedas o con los vales de la Calvomática; los que se ganan jugando solo se enseñan. */
+/** El bazar de Gus Bemol: las armas especiales y los objetos raros. Los instrumentos los vende Lola ({@link Instrumentos}). Se pagan con monedas o con los vales de la Calvomática; los que se ganan jugando solo se enseñan. */
 final class Bazar {
 	static final String CLAVE = "bazar", QUIEN = "gus";
-	private static final List<Feria.Clase> CLASES = Arrays.asList(null, Feria.Clase.INSTRUMENTO, Feria.Clase.JUGUETE);
+	private static final List<Feria.Clase> CLASES = Arrays.asList(null, Feria.Clase.JUGUETE);
 
 	private Bazar() {
 	}
@@ -27,6 +27,10 @@ final class Bazar {
 	/** Con ese artículo a la vista, o el primero. */
 	static void abrir(ServerPlayer j, String clave, String frase) {
 		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
+			return;
+		}
+		if (Instrumentos.vende(clave)) {
+			Instrumentos.abrir(j, clave, frase);
 			return;
 		}
 		Mostrador.visto(j, CLAVE);
@@ -71,7 +75,7 @@ final class Bazar {
 		if (precio == 0 || suyo(j.getUUID(), clave)) {
 			return "Ya es tuyo.";
 		}
-		if (!Parcelas.pagar(j.getUUID(), precio, "Bazar")) {
+		if (!Parcelas.pagar(j.getUUID(), precio, Instrumentos.vende(clave) ? "Instrumentos" : "Bazar")) {
 			return "Te faltan ¤" + Texto.numero(precio - Parcelas.cuenta(j.getUUID()).monedas) + ".";
 		}
 		entregar(j, clave);
@@ -90,7 +94,7 @@ final class Bazar {
 
 	// --- La ventana -------------------------------------------------------------------------------------------------
 
-	/** Lo que comparten el bazar y los complementos de la sastrería. */
+	/** Lo que comparten el bazar, los instrumentos y los complementos de la sastrería. */
 	abstract static class Tiendas extends MenuEscaparate {
 		protected Tiendas(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
 			super(id, inventario, j, pestana, elegido);
@@ -100,7 +104,7 @@ final class Bazar {
 			return new Articulo(o.clave(), o.nombre(), o.rareza().nivel, color(o.rareza().color), o.que(), Feria.objeto(o), o.clave() + (puesta && o.clave().equals("guitarra") ? "_puesta" : ""), -1, Feria.tiene(this.jugador.getUUID(), o));
 		}
 
-		private Accion conMonedas(String clave) {
+		protected final Accion conMonedas(String clave) {
 			int precio = precio(clave), falta = precio - this.tengo();
 			return new Accion("Comprar por ¤" + Texto.numero(precio), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
 				if (falta > 0) {
@@ -111,7 +115,7 @@ final class Bazar {
 			});
 		}
 
-		private Accion conVales(String clave) {
+		protected final Accion conVales(String clave) {
 			int cuesta = Taller.enVales(clave), tiene = Parcelas.cuenta(this.jugador.getUUID()).vales;
 			return new Accion("Canjear " + Taller.vales(cuesta), tiene < cuesta ? Tono.GRIS : Tono.VERDE, j -> {
 				if (tiene < cuesta) {
@@ -187,7 +191,7 @@ final class Bazar {
 
 		@Override
 		protected List<String> pestanas() {
-			return List.of("Armas", "Música", "Objetos");
+			return List.of("Armas", "Objetos");
 		}
 
 		@Override

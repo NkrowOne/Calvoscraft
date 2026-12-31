@@ -94,6 +94,8 @@ final class Puestos {
 		ItemStack i = j.getInventory().getItem(hueco);
 		if (Recompensas.dueno(i) != null) {
 			Mercado.abrirPuestos(j, "Los premios no se venden.");
+		} else if (Prueba.es(i)) {
+			Mercado.abrirPuestos(j, "El instrumento que pruebas es de la tienda y no puede venderse.");
 		} else if (ObjetoBase.es(i)) {
 			Mercado.abrirPuestos(j, "Este objeto pertenece a tu base y no puede venderse.");
 		} else if (Paqueteria.personal(i)) {

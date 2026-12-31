@@ -531,6 +531,9 @@ public final class Proteccion {
 			}
 			return InteractionResult.SUCCESS;
 		}
+		if (!libre(j) && j instanceof ServerPlayer sp && Instrumentos.tocado(sp, golpe, mano == InteractionHand.MAIN_HAND)) {
+			return InteractionResult.SUCCESS;
+		}
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {
 			if (mano == InteractionHand.MAIN_HAND) {
 				Mostrador.abrir(sp, puesto);

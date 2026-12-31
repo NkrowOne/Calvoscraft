@@ -378,7 +378,7 @@ public final class Taller {
 		mostrar(j, FERIA, List.of(texto("&fTienes &e" + cuenta(j).feria.size() + " de " + Feria.TODOS.size() + "&f. Si pierdes un objeto, recupéralo aquí gratis.")), l, "/taller", 3);
 	}
 
-	private static void objeto(ServerPlayer j, Feria.Objeto o, String aviso) {
+	static void objeto(ServerPlayer j, Feria.Objeto o, String aviso) {
 		if (o == null) {
 			return;
 		}
@@ -404,6 +404,9 @@ public final class Taller {
 				como += (como.isEmpty() ? "" : "\n") + (puesto ? "&aLo llevas a la espalda." : "&7Lo verán los demás jugadores.");
 				l.add(boton("leather_chestplate", puesto ? "&fQuitármelo de la espalda" : "&fLlevarlo a la espalda", null, 220, orden("/taller espalda " + o.clave())));
 			}
+		}
+		if (o.clase() == Feria.Clase.INSTRUMENTO) {
+			l.addAll(Instrumentos.botones(j, o));
 		}
 		mostrar(j, TITULO + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que()), texto(como)), l, "/taller feria", 1);
 	}
@@ -507,9 +510,9 @@ public final class Taller {
 
 	/** El bazar de Gus, en ventanas. */
 	static void bazar(ServerPlayer j) {
-		mostrar(j, "Bazar", List.of(texto("&fArmas especiales, instrumentos y objetos raros. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + " &fy &e" + vales(cuenta(j).vales) + "&f.")), List.of(
+		mostrar(j, "Bazar", List.of(texto("&fArmas especiales, objetos raros y complementos. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + " &fy &e" + vales(cuenta(j).vales) + "&f.")), List.of(
 			boton("calvoscraft:arma/medianoche", "&fArmas", "&7Tienes " + cuenta(j).armas.size() + " de " + Armas.TODAS.size(), 220, orden("/taller armas")),
-			boton("calvoscraft:arma/trompeta", "&fInstrumentos, objetos y complementos", "&7Tienes " + cuenta(j).feria.size() + " de " + Feria.TODOS.size(), 220, orden("/taller feria"))), null, 1);
+			boton("calvoscraft:arma/trompeta", "&fObjetos y complementos", "&7Tienes " + cuenta(j).feria.size() + " de " + Feria.TODOS.size(), 220, orden("/taller feria"))), null, 1);
 	}
 
 	/** Lo que cuesta en vales, o 0 si no se canjea o ya es suyo. */

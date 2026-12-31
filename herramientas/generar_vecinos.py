@@ -183,6 +183,11 @@ def trajes():
         t.pinta("cuerpo", lambda c, i, j, x=x, y=y: (250, 236, 214) if c == "frente" and (i, j) == (x, y) else None, True)
     t.guardar()
 
+    t = Traje("lola", (236, 188, 156)).ropa((250, 204, 92), 7, (44, 60, 104), (232, 90, 70), None).cara((52, 124, 120), (60, 40, 84), "labios", (240, 130, 120))
+    t.chaleco((52, 88, 150), (38, 66, 118)).pinta("cuerpo", lambda c, x, y: (232, 90, 70) if c == "frente" and (x, y) in ((1, 2), (2, 2), (1, 3)) else (250, 250, 244) if c == "frente" and (x, y) == (6, 2) else None, True)  # chapas
+    t.pinta("cuerpo", lambda c, x, y: (246, 250, 248) if c == "espalda" and (x, y) in ((3, 3), (4, 3), (5, 3), (3, 4), (5, 4), (3, 5), (5, 5), (3, 6), (5, 6), (2, 7), (3, 7), (4, 7), (5, 7), (2, 8), (4, 8)) else None, True)  # una corchea a la espalda
+    t.pinta("brazo_d brazo_i", lambda c, x, y: (232, 90, 70) if c not in ("arriba", "abajo") and y == 9 else None, True).guardar()
+
     t = Traje("pura", (242, 204, 182)).ropa((190, 160, 220), 12, (120, 84, 130), (90, 60, 70)).cara((110, 130, 160), (232, 232, 236), "sonrisa", (250, 150, 150)).arrugas().gafas(ORO, (214, 236, 250))
     t.pinta("cuerpo", lambda c, x, y: (250, 240, 236) if c == "frente" and x in (3, 4) else ORO if c == "frente" and x == 5 and y % 3 == 1 else None)
     t.pinta("pierna_d pierna_i", lambda c, x, y: (134, 96, 146) if c not in ("arriba", "abajo") and y < 9 and not (x + y) % 4 else (120, 84, 130) if c not in ("arriba", "abajo") and y < 9 else None, True).guardar()
@@ -303,6 +308,14 @@ def cabezas():
     m.par(0, -2.7, -7.8, 3.2, -1.0, -6.3, ne, (0, 0, -6)).par(3.0, -2.5, -7.7, 5.0, -1.2, -6.3, ne, (0, 0, 16)).par(4.6, -1.7, -7.6, 5.8, 0.8, -6.4, ne, (0, 0, -8))
     rb = lambda p: liso((210, 52, 50))(p) if (p.i // 4) % 2 else liso((250, 246, 238))(p)
     m.caja(-7.1, 5.0, -7.3, 7.1, 7.4, 7.1, liso((206, 48, 48))).caja(-6.4, 7.2, -6.6, 6.4, 10.4, 6.6, rb).caja(-4.6, 10.2, -5.8, 4.6, 12.0, 5.8, rb)
+
+    m = nuevo("lola")  # media melena turquesa y cascos de locutora, con su micrófono
+    tu = lambda p: por((44, 158, 160), 0.8 + 0.34 * azar(p.i // 2, p.j // 3, p.cara))
+    m.caja(-6.9, 4.4, -6.9, 6.9, 7.8, 6.9, tu).caja(-5.9, 7.6, -5.9, 5.9, 8.9, 6.1, tu).caja(-6.9, -5.4, 2.0, 6.9, 4.8, 7.5, tu).par(6.2, -5.8, -4.6, 7.5, 4.8, 2.4, tu)
+    m.caja(-6.9, 2.4, -7.5, 1.4, 5.6, -6.2, tu, (0, 0, 8)).caja(0.8, 3.4, -7.5, 6.9, 5.8, -6.2, tu, (0, 0, -12))
+    os = liso((44, 48, 62), 0.03)
+    m.caja(-7.6, 8.6, -1.2, 7.6, 10.2, 1.2, os).par(7.4, 1.6, -0.9, 8.6, 9.6, 0.9, os).par(7.3, -3.2, -2.8, 9.3, 2.6, 2.8, liso((232, 90, 70))).par(9.2, -2.2, -1.8, 9.9, 1.6, 1.8, (250, 204, 92))
+    m.caja(8.2, -3.6, -7.2, 8.9, -2.9, -1.4, os).caja(3.6, -3.6, -8.2, 8.9, -2.9, -7.5, os).caja(2.0, -4.2, -8.8, 4.0, -2.4, -7.2, liso((30, 32, 42)))
 
     m = nuevo("pura")  # gorro de lana con pompón y orejeras
     la = tejido((236, 120, 140), (250, 214, 200))
