@@ -164,6 +164,8 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
+		/** No quiere el recordatorio de lo pendiente al entrar. */
+		public boolean sinRecordatorio;
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;

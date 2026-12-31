@@ -203,7 +203,7 @@ public final class Perfil {
 	private static void mostrar(ServerPlayer j, Pestana pedida) {
 		UUID id = j.getUUID();
 		ABIERTO.remove(id);
-		Recordatorio.dejar(j);
+		Recordatorio.visto(j);
 		int[] total = MenuPerfil.completado(j);
 		int parte = total[0] * 100 / Math.max(1, total[1]), nuevos = Buzon.nuevos(id);
 		if (dibuja(j)) {
@@ -332,9 +332,9 @@ public final class Perfil {
 	/**
 	 * Algo que tiene pendiente, para el recordatorio de la entrada.
 	 *
-	 * @param nombre y debajo, lo que lleva en la tarjeta; dicho, cómo se nombra en una frase
+	 * @param haz lo que dice su nota, y dicho, cómo se nombra en una frase
 	 */
-	record Pendiente(String figura, String nombre, String debajo, String dicho, int cuantas) {
+	record Pendiente(String figura, String haz, String dicho) {
 	}
 
 	/** Lo mismo que avisa el menú, en el mismo orden. */
@@ -343,24 +343,25 @@ public final class Perfil {
 		List<Pendiente> l = new ArrayList<>();
 		for (Opcion o : hoy(j)) {
 			if (o.destaca || o.figura.equals("tumba")) {
-				l.add(switch (o.figura) {
-					case "regalo" -> Monumento.fiesta(Economia.hoy()) ? new Pendiente("regalo", "Regalo doble", "Recógelo", "tu regalo doble de hoy", 1) : new Pendiente("regalo", "Regalo de hoy", "Recógelo", "tu regalo de hoy", 1);
-					case "tumba" -> new Pendiente("tumba", "Tu tumba", "Recupérala", "tu tumba", 1);
-					case "concurso" -> new Pendiente("concurso", "Concurso", "Vota una obra", "tu voto en el concurso", 1);
-					case "ivy" -> new Pendiente("ivy", "Encargo de Ivy", "Cobra tu premio", "el premio del encargo de Ivy", 1);
-					case "vecinos" -> new Pendiente("vecinos", "Misión cumplida", "Cobra tu premio", "el premio de una misión", 1);
-					default -> new Pendiente(o.figura, o.nombre, "", o.nombre, 1);
-				});
+				Pendiente p = switch (o.figura) {
+					case "regalo" -> Monumento.fiesta(Economia.hoy()) ? new Pendiente("regalo", "Recoge tu regalo doble", "tu regalo doble de hoy") : new Pendiente("regalo", "Recoge tu regalo de hoy", "tu regalo de hoy");
+					case "tumba" -> new Pendiente("tumba", "Recupera tus objetos", "los objetos de tu tumba");
+					case "concurso" -> new Pendiente("concurso", "Vota en el concurso", "tu voto en el concurso");
+					case "ivy" -> new Pendiente("ivy", "Cobra tu encargo", "el premio del encargo de Ivy");
+					case "vecinos" -> new Pendiente("vecinos", "Cobra tu misión", "el premio de una misión");
+					default -> new Pendiente(o.figura, o.nombre, o.nombre);
+				};
+				l.add(o.figura.equals("tumba") ? 0 : l.size(), p); // La tumba, lo primero: su protección se acaba.
 			}
 		}
 		int paquetes = Paqueteria.porRecoger(id);
 		if (paquetes > 0) {
-			l.add(paquetes == 1 ? new Pendiente("paquetes", "Un paquete", "Recógelo", "un paquete", 1) : new Pendiente("paquetes", "Paquetes", "Recógelos", paquetes + " paquetes", paquetes));
+			l.add(paquetes == 1 ? new Pendiente("paquetes", "Recoge un paquete", "un paquete") : new Pendiente("paquetes", "Recoge " + paquetes + " paquetes", paquetes + " paquetes"));
 		}
 		// El de un paquete que sigue en el buzón ya está dicho.
 		int avisos = (int) Buzon.de(id).stream().filter(r -> !r.visto && !(paquetes > 0 && Paqueteria.FIGURA.equals(r.figura))).count();
 		if (avisos > 0) {
-			l.add(avisos == 1 ? new Pendiente("campana", "Un aviso", "Léelo", "un aviso sin leer", 1) : new Pendiente("campana", "Avisos", "Léelos", avisos + " avisos sin leer", avisos));
+			l.add(avisos == 1 ? new Pendiente("campana", "Lee un aviso", "un aviso sin leer") : new Pendiente("campana", "Lee " + avisos + " avisos", avisos + " avisos sin leer"));
 		}
 		return l;
 	}
@@ -501,6 +502,9 @@ public final class Perfil {
 			mapa.puesto = !Amigos.oculto(j);
 			l.add(mapa);
 		}
+		Opcion alEntrar = opcion(Forma.FICHA, "campana", "bell", "Recordatorio", Recordatorio.quitado(j) ? "No sale al entrar" : "Sale al entrar", "/perfil recordatorio");
+		alEntrar.puesto = !Recordatorio.quitado(j);
+		l.add(alEntrar);
 		l.add(opcion(Forma.FICHA, "novedades", "goat_horn", "Novedades", "Qué ha cambiado", "/novedades"));
 		l.add(opcion(Forma.FICHA, "ayuda", "book", "Ayuda", "Primeros pasos y dudas", "/ayuda"));
 		l.add(new Opcion(Forma.PIE, "discord", "writable_book", "Discord", "discord.gg/Calvos", new StaticAction(new ClickEvent.OpenUrl(URI.create(CalvosEnlaces.DISCORD)))));
@@ -526,6 +530,11 @@ public final class Perfil {
 
 	static void mapa(ServerPlayer j) {
 		Amigos.ocultar(j, !Amigos.oculto(j));
+		volver(j);
+	}
+
+	static void recordatorio(ServerPlayer j) {
+		Recordatorio.quitar(j, !Recordatorio.quitado(j));
 		volver(j);
 	}
 

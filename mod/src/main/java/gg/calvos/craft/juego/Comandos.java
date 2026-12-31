@@ -198,6 +198,7 @@ public final class Comandos {
 			.then(literal("vistos").executes(c -> con(c, (j, x) -> Buzon.vistos(j.getUUID()))))
 			.then(literal("ivy").executes(c -> con(c, (j, x) -> Perfil.ivy(j))))
 			.then(literal("mapa").executes(c -> con(c, (j, x) -> Perfil.mapa(j))))
+			.then(literal("recordatorio").executes(c -> con(c, (j, x) -> Perfil.recordatorio(j))))
 			.then(literal("viajar").executes(c -> con(c, (j, x) -> Perfil.viajar(j))))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
