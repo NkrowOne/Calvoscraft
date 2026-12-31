@@ -101,13 +101,13 @@ final class Aspecto {
 		return Misiones.vecinos().contains(figura) ? "calvoscraft/" + figura : "ui/calvos/figura-" + figura.replace('_', '-');
 	}
 
-	/** Una lista cualquiera, en tarjetas. Las monedas ya van en la cabecera: se quitan del título y del texto. */
+	/** Una lista cualquiera, en tarjetas. Las monedas ya van en la cabecera: se quitan del título y del texto. Los datos que una lista junta con un guion van cada uno en su línea. */
 	static void fichas(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
 		Aspecto a = new Aspecto(j, "fichas", cual, dibujada(cual), nombre, "");
 		List<Boton> l = new ArrayList<>();
 		l.add(botones.stream().filter(Aspecto::salida).findFirst().map(b -> boton('n', "", Formularios.sinColor(b.texto()), null, b.accion())).orElse(VACIO));
-		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", b.texto(), b.imagen(), b.accion())));
+		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", b.texto().replaceAll("§r(§[7r]) - ", "\n§r$1"), b.imagen(), b.accion())));
 		Formularios.lista(j, a.titulo(), LINEA_DE_SALDO.matcher(texto).replaceAll("").strip(), l, vale, alCerrar);
 	}
 
