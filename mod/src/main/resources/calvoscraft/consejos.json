@@ -1,0 +1,18 @@
+[
+ {"texto": "Guarda tus objetos en &e/baul&f, desde cualquier punto de la ciudad.", "boton": "Abrir", "orden": "/baul"},
+ {"texto": "Cada lunes hay cinco misiones nuevas en &e/perfil semana&f.", "boton": "Ver misiones", "orden": "/perfil semana"},
+ {"texto": "Guarda un lugar con &e/casa guardar &fy vuelve cuando quieras con &e/casa&f."},
+ {"texto": "Pulsa &eM &fpara abrir el mapa con todo lo que has explorado.", "solo": "modpack"},
+ {"texto": "Convoca una partida con &e/juegos &fy todos recibirán tu invitación.", "boton": "Ver juegos", "orden": "/juegos"},
+ {"texto": "Si mueres, tu tumba guarda tus objetos durante 8 minutos. Sigue la brújula para recuperarlos."},
+ {"texto": "Añade a alguien con &e/amigos &fy podréis construir juntos en tu parcela.", "boton": "Añadir", "orden": "/amigos"},
+ {"texto": "Mantén pulsada la &eX &fpara hablar por voz con quien esté cerca.", "solo": "modpack"},
+ {"texto": "Candela compra cosas distintas cada día. Encuentra su puesto con &e/mercado&f."},
+ {"texto": "Saluda o baila con &e/gestos&f.", "boton": "Elegir", "orden": "/gestos"},
+ {"texto": "Reúnete con otro jugador con &e/ir &fy su nombre."},
+ {"texto": "Pulsa &eC &fpara ver tu progreso y tus premios.", "solo": "modpack"},
+ {"texto": "Sube a la noria para ver la ciudad desde arriba: escribe &e/noria&f.", "boton": "Ir", "orden": "/noria"},
+ {"texto": "En tu parcela, abre el baúl morado para construir en modo creativo. Tu inventario queda a salvo."},
+ {"texto": "Ofrece monedas a quien derrote a un jugador con &e/sebusca&f.", "boton": "Ver carteles", "orden": "/sebusca"},
+ {"texto": "¿Buscas algún lugar de la ciudad? Escribe &e/descubrir &fy sigue la flecha.", "boton": "Empezar", "orden": "/descubrir"}
+]

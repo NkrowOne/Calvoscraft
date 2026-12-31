@@ -75,7 +75,7 @@ public final class Texto {
 		return Component.empty().append(Chat.icono(texto.startsWith("&a") ? "hecho" : "aviso", "§6§lCC §7» ")).append(de(texto));
 	}
 
-	/** Un aviso para todos que se destaca con una banda de color. @param cual su icono: evento, obra, nuevo o reinicio (ver {@link Chat}) */
+	/** Un aviso para todos que se destaca con una banda de color. @param cual su icono: evento, obra, lugar, novedades, consejo (sin banda) o reinicio (ver {@link Chat}) */
 	static MutableComponent destacado(String cual, String texto) {
 		return Component.empty().append(Chat.icono(cual, "§6§lCC §7» ")).append(de(texto));
 	}

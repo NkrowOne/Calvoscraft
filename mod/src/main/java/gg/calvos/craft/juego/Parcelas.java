@@ -117,6 +117,11 @@ public final class Parcelas {
 		public Set<String> lugaresAvisados = new TreeSet<>();
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
+		/** La última actualización de la que conoce las novedades (ver Novedades). */
+		public String novedades;
+		/** El último día que leyó un evento o un consejo al entrar, y cuántos lleva (ver Consejos). */
+		public long diaConsejo;
+		public int consejos;
 		/** Si tiene el baúl entero, y cuántas veces lo ha ampliado (ver Baul). */
 		public boolean baul;
 		public int baulPasos;

@@ -40,6 +40,7 @@
   },
   {
    "id": "barrio-de-las-artes",
+   "resumen": "Barrio de las Artes, postes de viaje y protección para tu base",
    "apartados": [
     {"icono": "brush", "titulo": "Barrio de las Artes", "cambios": [
      "La ciudad crece por el sur, con un barrio nuevo de 78 parcelas: 56 pequeñas, 16 medianas y 6 grandes.",
@@ -85,6 +86,7 @@
   },
   {
    "id": "noche-de-caza",
+   "resumen": "noche de caza, escenarios nuevos en los juegos y luz en la mano",
    "apartados": [
     {"icono": "iron_sword", "titulo": "Noche de caza", "cambios": [
      "Cada miércoles a las 21:00, hora peninsular, tres criaturas gigantes aparecen fuera de la ciudad durante 45 minutos.",

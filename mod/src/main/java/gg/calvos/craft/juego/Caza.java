@@ -101,12 +101,12 @@ public final class Caza {
 	}
 
 	/** La primera que no ha empezado todavía, o la de hoy si aún se llega. */
-	private static LocalDateTime siguiente() {
+	static LocalDateTime siguiente() {
 		LocalDateTime t = PRUEBA >= 0 ? ARRANQUE.plusMinutes(PRUEBA) : ahora().toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.WEDNESDAY)).atTime(HORA);
 		return !ahora().isBefore(t.plusMinutes(DURA)) || !inicio().isBefore(t) ? t.plusDays(7) : t;
 	}
 
-	private static String hasta() {
+	static String hasta() {
 		return Asalto.RELOJ.format(inicio().plusMinutes(DURA));
 	}
 
