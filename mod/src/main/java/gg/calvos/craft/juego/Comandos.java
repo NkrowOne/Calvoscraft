@@ -234,6 +234,9 @@ public final class Comandos {
 				.executes(c -> enCiudad(c, Suerte::ir))
 				.then(literal("girar").executes(c -> desdeCasa(c, (j, x) -> Suerte.girar(j))))
 				.then(literal("jugar").executes(c -> desdeCasa(c, (j, x) -> Suerte.jugar(j))))
+				.then(literal("megaloot").executes(c -> desdeCasa(c, (j, x) -> Megaloot.jugar(j))))
+				.then(literal("veta").executes(c -> desdeCasa(c, (j, x) -> Veta.jugar(j))))
+				.then(literal("caida").executes(c -> desdeCasa(c, (j, x) -> Caida.jugar(j))))
 		);
 		// El nombre de antes.
 		d.register(
