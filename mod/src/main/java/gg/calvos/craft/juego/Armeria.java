@@ -291,6 +291,8 @@ public final class Armeria {
 		private int acordado;
 		/** Lo mismo, con lo que es para la base: su casilla. */
 		private int pieza;
+		/** En Bedrock, lo caro que ya se ha tocado una vez, con su precio. */
+		private String confirma;
 
 		/** Lo que se ve en la ficha de abajo. @param detalle qué es; @param queda cuántos quedan, o vacío; @param pega por qué no se puede comprar, o null */
 		private record Vista(String clave, ItemStack ver, String nombre, String detalle, int precio, String queda, String pega, Runnable comprar) {
@@ -318,6 +320,7 @@ public final class Armeria {
 			this.pestana = p;
 			this.elegida = null;
 			this.armado = null;
+			this.confirma = null;
 			this.pieza = 0;
 			this.contestar(switch (p) {
 				case BASICO -> "¿Qué necesitas?";
@@ -333,7 +336,7 @@ public final class Armeria {
 			if (visto >= CARO && puede && !this.entero() && (a != this.armado || visto != this.acordado)) {
 				this.armado = a;
 				this.acordado = visto;
-				this.contestar(this.tactil && a.kit() ? "Contiene: " + this.contenido(a) + ". " + this.otroClic("¤" + Texto.numero(visto)) : this.otroClic("¤" + Texto.numero(visto)));
+				this.contestar(this.otroClic("¤" + Texto.numero(visto)));
 				return;
 			}
 			this.armado = null;
@@ -354,10 +357,10 @@ public final class Armeria {
 				}));
 		}
 
-		/** Con la ficha a la vista, el primer clic la enseña y el segundo compra. En las listas de Bedrock y sin los gráficos, se compra al tocarlo. */
+		/** Con la ficha a la vista, el primer clic la enseña y el segundo compra. En Bedrock la ficha tiene su propio botón. Sin los gráficos, se compra al tocarlo. */
 		private Consumer<ServerPlayer> alPulsar(String clave, Runnable directo) {
 			return x -> {
-				if (!this.entero() || clave.equals(this.elegida)) {
+				if (!this.tactil && (!this.entero() || clave.equals(this.elegida))) {
 					directo.run();
 				} else {
 					this.elegida = clave;
@@ -478,6 +481,9 @@ public final class Armeria {
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 2, PiezaBase.objeto("torreta", "Torreta"), Bases.PRECIO_TORRETA, "Defiende tu base protegida", v -> Bases.comprar(this.jugador, PiezaBase.Cual.TORRETA, v));
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 3, PiezaBase.objeto("pirata", "Aparato pirata"), Pirateo.PRECIO, "Abre la base de otro jugador durante 3 minutos", v -> Pirateo.comprar(this.jugador));
 			}
+			if (this.tactil && this.vistas.containsKey(this.elegida)) {
+				this.enFicha(this.vista());
+			}
 			if (this.entero()) {
 				Vista v = this.vista();
 				ItemStack i = v.ver.copy();
@@ -485,6 +491,41 @@ public final class Armeria {
 				this.boton(PIE, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
 				this.boton(PIE + 3, 6, 1, icono(Items.EMERALD, "&f&l" + v.nombre), x -> v.comprar.run());
 			}
+		}
+
+		/** En Bedrock, solo lo elegido: qué es, qué lleva, cuánto cuesta y si queda. */
+		private void enFicha(Vista v) {
+			this.getContainer().clearContent();
+			this.acciones.clear();
+			Articulo a = GENERO.get(this.pestana).stream().flatMap(f -> f.articulos.stream()).filter(q -> q.ficha.id().equals(v.clave)).findFirst().orElse(null);
+			List<Component> l = new ArrayList<>();
+			if (a != null && a.kit()) {
+				l.add(linea("&7Contiene:"));
+				a.cosas.stream().map(Supplier::get).forEach(i -> l.add(linea("&f- " + this.llamado(i) + (i.getCount() > 1 ? " ×" + i.getCount() : ""))));
+			} else {
+				l.add(linea("&7" + v.detalle));
+				l.addAll(FichaTactil.detalles(this.jugador, v.ver));
+			}
+			l.add(v.precio == 0 ? linea("&aEl primero es gratis.") : FichaTactil.precio(this.jugador, v.precio));
+			if (v.pega != null) {
+				l.add(linea("&c" + v.pega));
+			} else if (!v.queda.isEmpty()) {
+				int hoy = Math.min(Existencias.leQuedan(this.jugador.getUUID(), a.ficha), Existencias.quedan(a.ficha));
+				l.add(linea("&7" + v.queda + ". Hoy puedes comprar " + hoy + "."));
+			}
+			Component sitio = v.pega != null ? null : FichaTactil.sitio(this.jugador, a == null ? 1 : a.cosas.size());
+			if (sitio != null) {
+				l.add(sitio);
+			}
+			String armar = v.clave + " " + v.precio;
+			String boton = v.pega != null ? null : v.precio == 0 ? "Llevármelo" : FichaTactil.comprar(this.jugador, v.precio);
+			new FichaTactil(v.ver, v.nombre, l, boton, v.precio, () -> {
+				this.confirma = null;
+				v.comprar.run();
+			}).colocar(this, armar.equals(this.confirma), () -> {
+				this.confirma = armar;
+				this.contestar("Vas a pagar ¤" + Texto.numero(v.precio) + ".");
+			}, x -> this.pasar(this.pestana));
 		}
 
 		/** Fuera del catálogo: cada uno puede tener unos pocos, y no se revenden (ver Bases). */
