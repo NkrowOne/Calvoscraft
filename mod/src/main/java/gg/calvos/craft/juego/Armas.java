@@ -94,7 +94,7 @@ public final class Armas {
 		new Arma("sarten", "Sartén de la Abuela", Rareza.MECHON, Tipo.ESPADA, "Resuena con cada golpe y aturde a la criatura durante un instante.", null),
 		new Arma("jamon", "Pata de Jamón", Rareza.MECHON, Tipo.ESPADA, "Cada criatura hostil que vences te quita algo de hambre.", null),
 		new Arma("rey", "Mecha Corta", Rareza.CALVA, Tipo.ESPADA, "Suelta chispas y empuja con más fuerza a las criaturas.", "Vence " + REYES + " veces al Rey Creeper."),
-		new Arma("colmillo", "Colmillo de la Tejedora", Rareza.CALVA, Tipo.ESPADA, "Envenena a las criaturas durante cuatro segundos.", "Vence a la Tejedora en " + TEJEDORAS + " noches de caza.")
+		new Arma("colmillo", "Colmillo de la Tejedora", Rareza.CALVA, Tipo.ESPADA, "Envenena durante cuatro segundos a las criaturas que no son inmunes al veneno.", "Vence a la Tejedora en " + TEJEDORAS + " noches de caza.")
 	);
 
 	/** Lo que se cocina al vencer con El Espetón. */

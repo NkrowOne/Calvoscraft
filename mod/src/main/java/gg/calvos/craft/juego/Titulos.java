@@ -25,9 +25,9 @@ final class Titulos {
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
-			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas" -> 0x7A4BB4;
+			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
 			case "juegos", "musica", "poste", "viaje" -> 0x4D409A;
-			case "amigos", "gestos", "ivy" -> 0x9E426B;
+			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
 			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar" -> 0x2B7380;
@@ -39,8 +39,8 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "taller", "amigos", "gestos", "ivy", "vecinos" -> "feria";
-			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas" -> "tesoro";
+			case "busca", "armeria", "taller", "amigos", "gestos", "ivy", "vecinos", "bazar" -> "feria";
+			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje" -> "ciudad";
 			case "tumba" -> "noche";
@@ -71,6 +71,7 @@ final class Titulos {
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
 			case "Tragaperras", "Rueda de la suerte", "El bote", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
+			case "Bazar" -> "bazar";
 			case Taller.TITULO, Taller.ARMAS, Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
 			case Recados.TITULO -> "vecinos";

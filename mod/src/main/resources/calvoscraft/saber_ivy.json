@@ -570,7 +570,7 @@
  "respuesta": "Escribe \"/taller\" en la ciudad con el objeto en la mano para repararlo por monedas. En la vitrina del día hay tres piezas encantadas, que cambian cada día."},
 
 {"id": "ambiente", "tema": "el ambiente de tu parcela",
- "preguntas": ["cambiar la hora en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
+ "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
  "respuesta": "Escribe \"/parcela ambiente\": hay atardecer, noche estrellada, pétalos y otros, desde 1200 monedas. Pruébalos gratis durante 20 segundos antes de comprar."},
 
 {"id": "recados", "tema": "los recados de los vecinos",
@@ -578,7 +578,7 @@
  "respuesta": "Cuando completas la historia de un vecino, puede pedirte recados: hay dos al día y cada uno se paga a 40 monedas. Míralos con \"/misiones recados\"."},
 
 {"id": "se_compra", "tema": "pedir materiales a otros jugadores",
- "preguntas": ["cómo pido materiales a otros jugadores", "pagar a otros por materiales", "poner un anuncio de se compra", "encargar materiales a otro jugador", "quiero que alguien me consiga madera"],
+ "preguntas": ["cómo pido materiales a otros jugadores", "pagar a otros por materiales", "poner un anuncio de se compra", "encargar materiales a otro jugador"],
  "respuesta": "Escribe \"/mercado encargos\" en la ciudad: elige qué necesitas, cuánto y a qué precio. Otros jugadores te lo entregan, y lo recoges allí aunque no estuvieras conectado."},
 
 {"id": "mochila_ampliar", "tema": "ampliar tu mochila",
@@ -766,7 +766,7 @@
  "respuesta": ["Escribe \"/mercado\" y sigue la flecha hasta Candela. Allí compras comida, muebles y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe \"/mercado\", sigue la flecha y haz clic en ella para comprar o vender."]},
 
 {"id": "comida", "tema": "comprar comida",
- "preguntas": ["dónde consigo comida", "dónde compro comida", "comprar pan", "tengo hambre", "quién vende comida", "comprar filetes"],
+ "preguntas": ["dónde consigo comida", "dónde compro comida", "comprar pan", "quién vende comida", "comprar filetes"],
  "respuesta": "Escribe \"/mercado\" y sigue la flecha hasta Candela: la comida está en la última página de «Comprar»."},
 
 {"id": "mercado_jugadores", "tema": "vender a otros jugadores",

@@ -438,13 +438,18 @@
     </div>
   </section>
   <details class="mas" id="comprar">
-    <summary><span><b>Comprar</b><small>Muebles, materiales y caprichos</small></span></summary>
+    <summary><span><b>Comprar</b><small>Muebles, comida, materiales y caprichos</small></span></summary>
     <ul class="ordenes texto">
       <li><b>Muebles</b><span>Entre 75 y 155 monedas. La madera cambia cada día.</span></li>
       <li><b>Obra y jardín</b><span>Hormigón, cuarzo liso, cristal azul claro, faroles, césped o azaleas, por lotes de 65 a 205 monedas.</span></li>
+      <li><b>Comida</b><span>Platos calientes, pan, fruta y dulces, en la última página.</span></li>
       <li><b>Caprichos</b><span>Cohetes, silla de montar, cofre de ender, caja de shulker o una cabeza con tu aspecto.</span></li>
     </ul>
     <p>Los artículos de 300 monedas o más piden un segundo <span class="solo-java">clic</span><span class="solo-bedrock">toque</span> para confirmar.</p>
+  </details>
+  <details class="mas" id="encargos-jugadores">
+    <summary><span><b>Pedir materiales a otros jugadores</b><small>Tú pones el precio</small></span></summary>
+    <p>Escribe <code>/mercado encargos</code> en la ciudad y elige qué necesitas, cuánto y a qué precio. Las monedas se reservan al publicarlo. Otros jugadores te lo entregan y lo recoges allí, aunque no estuvieras conectado.</p>
   </details>
   <details class="mas" id="vender">
     <summary><span><b>Vender</b><small>Pedidos nuevos cada día</small></span></summary>
@@ -470,7 +475,7 @@
   </details>
 </article>
 
-<article class="capitulo con-menu" id="gastar" data-grupo="La ciudad" data-busca="mochila mochilas backpack huecos espalda llevar comprar tienda armería casilda armas armadura espada arco flechas kit comida pociones gran calva estatua moái monumento título chat entrada arco baúl ampliar 108 donar aportar">
+<article class="capitulo con-menu" id="gastar" data-grupo="La ciudad" data-busca="mochila mochilas backpack huecos espalda llevar comprar tienda armería casilda armas armadura espada arco flechas kit pociones gran calva estatua moái monumento título chat entrada arco baúl ampliar 108 donar aportar bazar gus guitarra trompeta instrumento instrumentos música taller reparar vitrina aspecto medianoche alas complementos sastrería pura ambiente parcela noche atardecer">
   <img class="foto-guia" src="/img/ayuda-gastar.webp" alt="La Gran Calva terminada: un moái de piedra con la calva y el bigote de oro, sobre un pedestal de mármol con su placa" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-monedas.webp" alt="Menú Mis monedas, con el baúl, la entrada, el título y la estatua" width="550" height="689" loading="lazy">
   <h2>En qué gastar tus monedas</h2>
@@ -478,6 +483,8 @@
   <ul class="fichas">
     <li><b>Ampliar el baúl</b><span>A 18, 27, 54 y 108 huecos</span><strong>200 a 2500</strong></li>
     <li><b><a href="#mochilas">Mochila</a></b><span>De 9, 18 o 27 huecos</span><strong>150 a 2250</strong></li>
+    <li><b><a href="#bazar">Bazar</a></b><span>Armas especiales, instrumentos y objetos</span><strong>1000 a 9000</strong></li>
+    <li><b><a href="#ambiente">Ambiente de tus parcelas</a></b><span>Atardecer, noche, pétalos y más</span><strong>1200 a 2500</strong></li>
     <li><b>Entrada de tus parcelas</b><span>Seis estilos</span><strong>800 a 2500</strong></li>
     <li><b>Título</b><span>Junto a tu nombre en el chat</span><strong>500</strong></li>
     <li><b>Estatua</b><span>La levantáis entre todos</span><strong>Desde 50</strong></li>
@@ -488,10 +495,23 @@
       <h3>La Armería</h3>
       <p>Escribe <code>/armeria</code>, sigue la flecha y habla con Casilda, en la plaza. Se paga con tus monedas.</p>
       <ul class="ordenes texto">
-        <li><b>Básico</b><span>Pan, manzanas y equipo sencillo, para empezar.</span></li>
+        <li><b>Básico</b><span>Equipo sencillo y utensilios, para empezar.</span></li>
         <li><b>Kits</b><span>Equipos completos de guerrero, arquero o campeón.</span></li>
         <li><b>Armas</b><span>Espadas, arcos, flechas y armaduras, por piezas.</span></li>
-        <li><b>Provisiones</b><span>Comida y pociones.</span></li>
+        <li><b>Pociones</b><span>Para el combate, para explorar y para lanzar.</span></li>
+      </ul>
+    </div>
+  </section>
+  <section class="parte" id="taller">
+    <img src="/img/ayuda-bazar.webp" alt="Ventana del Bazar con la espada Medianoche girando sobre una tarima" width="600" height="745" loading="lazy">
+    <div>
+      <h3 id="bazar">El Bazar y el taller</h3>
+      <p>Escribe <code>/bazar</code> y sigue la flecha hasta Gus Bemol, en el centro. Cada objeto se paga con monedas o con los vales de la <a href="#calvomatica">Calvomática</a>.</p>
+      <ul class="ordenes texto">
+        <li><b>Armas especiales</b><span>Sostén un arma tuya del mismo tipo y ponle el aspecto por 50 monedas. Conserva su daño y sus encantamientos, y añade una habilidad contra las criaturas.</span></li>
+        <li><b>Instrumentos</b><span><span class="solo-java">Haz clic derecho</span><span class="solo-bedrock">Úsalos con ellos en la mano</span> para tocar. Mira hacia arriba para las notas agudas y agáchate para que suene una melodía.</span></li>
+        <li><b>Si pierdes un objeto</b><span>Recupéralo gratis en el Bazar o con <code>/taller</code>.</span></li>
+        <li><b>Taller</b><span>Escribe <code>/taller</code> en la ciudad para reparar por monedas lo que llevas en la mano. La vitrina tiene tres piezas encantadas nuevas cada día.</span></li>
       </ul>
     </div>
   </section>
@@ -500,12 +520,16 @@
     <div>
       <h3>Lleva una mochila</h3>
       <ol class="lista-pasos">
-        <li><b>Cómprala a Candela.</b> Escribe <code>/mercado</code> y busca las mochilas en la última página de <b>Comprar</b>.</li>
+        <li><b>Cómprala a la abuela Pura.</b> Escribe <code>/sastreria</code> y sigue la flecha hasta su tienda, en el centro. También vende alas y otros complementos para la espalda.</li>
         <li><b>Elige tamaño, estilo y color.</b> El estilo y el color no cambian el precio.</li>
         <li><b>Ábrela.</b> <span class="solo-java">Haz clic derecho en ella, en la mano o en el inventario</span><span class="solo-bedrock">Úsala con ella en la mano</span>, o escribe <code>/mochila</code>.</li>
       </ol>
     </div>
   </section>
+  <details class="mas" id="ambiente">
+    <summary><span><b>Ambiente de tus parcelas</b><small>La hora del día y lo que cae del cielo</small></span></summary>
+    <p>Escribe <code>/parcela ambiente</code> y elige uno. Puedes probarlo gratis durante 20 segundos. Lo ve quien entra en cualquiera de tus parcelas, también en las futuras.</p>
+  </details>
   <details class="mas" id="usar-mochila">
     <summary><span><b>Tamaños y uso de la mochila</b><small>Qué cabe, cuánto cuesta y cómo ampliarla</small></span></summary>
     <div class="parte vertical">
@@ -565,10 +589,10 @@
 <article class="capitulo" id="calvomatica" data-grupo="La ciudad" data-busca="tirada gacha premios gorros auras probabilidad máquina">
   <img class="foto-guia arriba" src="/img/ayuda-calvomatica.webp" alt="La Calvomática, una máquina de bolas gigante, azul y dorada, con una corona, entre el mercado y el portal Tu parcela" width="1280" height="720" loading="lazy">
   <h2>La Calvomática</h2>
-  <p class="entradilla">La máquina de bolas gigante de la plaza entrega gorros, auras y otros premios. Ninguno da ventaja en combate.</p>
+  <p class="entradilla">La máquina de bolas gigante de la plaza entrega gorros, auras, instrumentos y armas especiales.</p>
   <ol class="lista-pasos">
     <li><b>Acércate y <span class="solo-java">haz clic en ella</span><span class="solo-bedrock">tócala</span>,</b> o escribe <code>/calvomatica</code>.</li>
-    <li><b>Haz una tirada.</b> Cuesta 100 monedas, o nada si tienes una tirada gratis. Con «Tirar 5» haces cinco seguidas.</li>
+    <li><b>Elige una cápsula y haz una tirada.</b> La clásica cuesta 100 monedas, o nada si tienes una tirada gratis; la de feria, 150, y la de armas, 250. Con «Tirar 5» haces cinco seguidas.</li>
     <li><b>Estrena tu premio.</b> <span class="solo-java">Los gorros se ponen con clic derecho.</span><span class="solo-bedrock">Para ponerte un gorro, llévalo en la mano y úsalo.</span> Las auras se activan en <a href="#coleccion">Mi colección</a>.</li>
   </ol>
   <ul class="fichas">
@@ -577,7 +601,7 @@
     <li><b>Épico</b><span>Gorros especiales y auras con más efecto</span><strong>13&nbsp;%</strong></li>
     <li><b>Ultrarraro</b><span>Corona, halo o 1000 monedas</span><strong>3&nbsp;%</strong></li>
   </ul>
-  <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un gorro o un aura, recibes vales: 1 por un raro, 3 por un épico y 10 por un ultrarraro. Canjéalos en <a href="#coleccion">Mi colección</a> por el que te falte: 5, 15 o 50 vales, según su rareza.</p>
+  <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un premio, recibes vales: 1 por un raro, 3 por un épico y 10 por un ultrarraro. Canjéalos en <a href="#coleccion">Mi colección</a>, en el <a href="#bazar">Bazar</a> o en la Sastrería por el que te falte.</p>
 </article>
 
 <article class="capitulo" id="suerte" data-grupo="La ciudad" data-busca="ruleta rueda tragaperras casino apostar apuesta bote coronas diamantes suerte palacio artes">
@@ -1263,7 +1287,10 @@
       <li><button type="button" data-copiar="/monedas estatua">/monedas estatua</button><span>La estatua de la ciudad: cómo va y cuánto aportar.</span></li>
       <li><button type="button" data-copiar="/monedas premios">/monedas premios</button><span>Tus premios por aportar a las estatuas.</span></li>
       <li><button type="button" data-copiar="/mercado">/mercado</button><span>Una flecha te guía hasta Candela, para comprar y vender.</span></li>
-      <li><button type="button" data-copiar="/armeria">/armeria</button><span>Una flecha te guía hasta Casilda: armas, armaduras, comida y pociones.</span></li>
+      <li><button type="button" data-copiar="/armeria">/armeria</button><span>Una flecha te guía hasta Casilda: armas, armaduras, kits y pociones.</span></li>
+      <li><button type="button" data-copiar="/taller">/taller</button><span>Repara tu equipo, pon aspectos y mira la vitrina del día.</span></li>
+      <li><button type="button" data-copiar="/bazar">/bazar</button><span>Una flecha te guía hasta Gus: armas especiales, instrumentos y objetos raros.</span></li>
+      <li><button type="button" data-copiar="/sastreria">/sastreria</button><span>Una flecha te guía hasta la abuela Pura: mochilas y complementos para la espalda.</span></li>
       <li><button type="button" data-copiar="/perfil semana">/perfil semana</button><span>Las misiones de la semana.</span></li>
       <li><button type="button" data-copiar="/concurso">/concurso</button><span>El concurso de construcción: tema, obras y votación.</span></li>
       <li><button type="button" data-copiar="/sebusca">/sebusca</button><span>Las recompensas por vencer a otros jugadores.</span></li>
