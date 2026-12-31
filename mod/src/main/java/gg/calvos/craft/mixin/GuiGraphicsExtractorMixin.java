@@ -37,4 +37,9 @@ abstract class GuiGraphicsExtractorMixin {
 	private int calvoscraft$color(int color) {
 		return Contenedores.color(color);
 	}
+
+	@ModifyVariable(method = "textWithWordWrap(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/FormattedText;IIIIZ)I", at = @At("HEAD"), argsOnly = true, ordinal = 3)
+	private int calvoscraft$runas(int color) {
+		return Contenedores.runas(color);
+	}
 }

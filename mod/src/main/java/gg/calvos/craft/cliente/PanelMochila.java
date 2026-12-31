@@ -152,7 +152,7 @@ final class PanelMochila {
 		int claro = ARGB.srgbLerp(.45F, tela, 0xFFFFFFFF);
 		p.caja((x - 1) / u, (y + 1) / u, (w + 2) / u, (h + 1) / u, 8 / u, 0x55000000);
 		p.caja(x / u, y / u, w / u, h / u, 7 / u, claro, ARGB.srgbLerp(.25F, tela, 0xFF000000), false);
-		p.caja((x + 1) / u, (y + 1) / u, (w - 2) / u, (h - 2) / u, 6 / u, ARGB.srgbLerp(.62F, tela, 0xFF0A1022), ARGB.srgbLerp(.84F, tela, 0xFF0A1022), false);
+		p.caja((x + 1) / u, (y + 1) / u, (w - 2) / u, (h - 2) / u, 6 / u, ARGB.srgbLerp(.28F, tela, 0xFF0A1022), ARGB.srgbLerp(.40F, tela, 0xFF0A1022), false);
 		int x0 = x + BORDE, y0 = y + BORDE;
 		casilla(p, u, x0, y0, encima == MochilaClic.ESPALDA, tela);
 		if (!lleva.mochila().isEmpty()) {
@@ -179,7 +179,7 @@ final class PanelMochila {
 	}
 
 	private static void casilla(Pintor p, float u, float x, float y, boolean encima, int tela) {
-		p.caja((x + .5F) / u, (y + .5F) / u, 17 / u, 17 / u, 3 / u, ARGB.srgbLerp(.60F, tela, 0xFF0A1022));
+		p.caja((x + .5F) / u, (y + .5F) / u, 17 / u, 17 / u, 3 / u, ARGB.srgbLerp(.14F, tela, 0xFFFFFFFF));
 		p.borde((x + .5F) / u, (y + .5F) / u, 17 / u, 17 / u, 3 / u, 1, 0x2EFFFFFF);
 		if (encima) {
 			p.caja((x + .5F) / u, (y + .5F) / u, 17 / u, 17 / u, 3 / u, 0x40FFFFFF);

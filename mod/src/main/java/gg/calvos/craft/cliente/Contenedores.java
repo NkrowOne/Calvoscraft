@@ -23,9 +23,13 @@ import net.minecraft.server.packs.resources.ResourceManager;
 public final class Contenedores {
 	/** El gris con el que Minecraft escribe en sus paneles, y el blanco de los nuestros. */
 	private static final int GRIS = 0xFF404040, CLARO = 0xFFF4F7FF;
+	/** Los marrones de la mesa de encantamientos, sin su transparencia: el nombre de los que se pueden elegir y el de los que no. */
+	private static final int RUNAS = 0x685E4A, RUNAS_NO = 0x342F25;
 	private static final String DIBUJOS = "textures/gui/", PIEZAS = "contenedor/";
 	private static final FontDescription LETRA = new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "contenedor"));
 	private static final Map<Identifier, Identifier> DIBUJO = new HashMap<>(), PIEZA = new HashMap<>();
+	/** Lo que oscurece el juego detrás: menos que Minecraft, que lo tapa casi entero. */
+	public static final int VELO = 0x7A081430;
 	private static boolean puesto;
 
 	private Contenedores() {
@@ -47,6 +51,10 @@ public final class Contenedores {
 	private static boolean cambia(Screen s) {
 		return s instanceof AdvancementsScreen || s instanceof SocialInteractionsScreen
 			|| s instanceof AbstractContainerScreen<?> && s.getTitle().visit((estilo, texto) -> estilo.getFont().equals(FontDescription.DEFAULT) ? Optional.empty() : Optional.of(true), Style.EMPTY).isEmpty();
+	}
+
+	public static boolean puesto() {
+		return puesto;
 	}
 
 	/** El dibujo que va en lugar de ese. */
@@ -79,6 +87,11 @@ public final class Contenedores {
 
 	public static int color(int color) {
 		return puesto && color == GRIS ? CLARO : color;
+	}
+
+	public static int runas(int color) {
+		int c = color & 0xFFFFFF;
+		return !puesto || c != RUNAS && c != RUNAS_NO ? color : c == RUNAS ? CLARO : 0xFF7F97C6;
 	}
 
 	/** Los rótulos, con la letra de los demás menús. */
