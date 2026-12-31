@@ -131,7 +131,8 @@
 	"comprar": "compr*, cuesta, precio, precios, vale una, buy",
 	"vender": "vend*, vent*, sell, comerci*, trade, tradear, intercambi*, subasta*",
 	"sastreria": "sastre*, sastra, tienda de ropa",
-	"bazar": "bazar, instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, matasuegras, pompero*, confeti",
+	"bazar": "bazar, gus, matasuegras, pompero*, confeti",
+	"instrumento": "instrumento*, radio calvos, lola, guitarra*, violin*, acordeon*, keytar, saxofon*, saxo, maraca*, pandereta*, triangulo, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*",
 	"taller": "taller, vitrina",
 	"armeria": "armeri*, casilda, armero",
 	"arma": "arma, armas, armadura*, espada*, arco y flechas, kit, kits, pocion*",
@@ -569,8 +570,8 @@
  "respuesta": "La abuela Pura vende mochilas, alas y otros complementos para la espalda en su sastrería, en el centro. Escribe \"/sastreria\" y sigue la flecha."},
 
 {"id": "bazar", "tema": "el Bazar de Gus",
- "preguntas": ["dónde está el bazar", "qué vende Gus", "armas especiales", "armas exclusivas", "dónde compro una guitarra", "comprar un instrumento", "cómo consigo la trompeta", "comprar la espada medianoche", "objetos divertidos", "tienda de instrumentos"],
- "respuesta": "Gus Bemol vende armas especiales, instrumentos y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. También salen en las cápsulas de la Calvomática."},
+ "preguntas": ["dónde está el bazar", "qué vende Gus", "armas especiales", "armas exclusivas", "comprar la espada medianoche", "objetos divertidos"],
+ "respuesta": "Gus Bemol vende armas especiales y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. También salen en las cápsulas de la Calvomática."},
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
@@ -580,6 +581,9 @@
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos"],
  "respuesta": "Escribe \"/taller aspectos\" en la ciudad y elige un diseño. Cómpralo una vez, sostén el escudo o el arma en la mano y pónselo gratis cuando quieras. Solo cambia cómo se ve."},
 
+{"id": "instrumentos", "tema": "la tienda de instrumentos",
+ "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "tienda de instrumentos", "tienda de música", "cómo consigo la trompeta", "dónde se prueban los instrumentos", "probar un instrumento", "qué vende Lola", "dónde está Radio Calvos"],
+ "respuesta": "Lola Corchea los vende en Radio Calvos, en el centro. Escribe \"/instrumentos\" y sigue la flecha. Puedes probar cualquiera durante 15 segundos dentro de la tienda."},
 {"id": "tocar", "tema": "tocar un instrumento",
  "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
  "respuesta": "Llévalo en la mano y haz clic derecho: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y haz clic para que suene una melodía. Si lo pierdes, recupéralo gratis en \"/taller\".",
@@ -739,7 +743,7 @@
 
 {"id": "vales", "tema": "los vales de la Calvomática",
  "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
- "respuesta": "Si te toca un premio que ya tienes, recibes vales. Canjéalos por el gorro o el aura que te falte en «Mi colección» (\"/perfil\"), por armas e instrumentos en el Bazar y por complementos en la Sastrería."},
+ "respuesta": "Si te toca un premio que ya tienes, recibes vales. Canjéalos por el gorro o el aura que te falte en «Mi colección» (\"/perfil\"), por armas en el Bazar, por instrumentos en Radio Calvos y por complementos en la Sastrería."},
 
 {"id": "tragaperras_gratis", "tema": "las tiradas gratis de las tragaperras",
  "preguntas": ["cómo consigo tiradas gratis para las tragaperras", "dónde uso las tiradas gratis de las tragaperras", "se puede jugar gratis a las tragaperras"],

@@ -531,6 +531,9 @@ public final class Proteccion {
 			}
 			return InteractionResult.SUCCESS;
 		}
+		if (!libre(j) && mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Feria.tocaAnte(sp, nivel.getBlockState(pos))) {
+			return InteractionResult.SUCCESS;
+		}
 		if (!libre(j) && j instanceof ServerPlayer sp && Instrumentos.tocado(sp, golpe, mano == InteractionHand.MAIN_HAND)) {
 			return InteractionResult.SUCCESS;
 		}

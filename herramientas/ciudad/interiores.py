@@ -617,7 +617,8 @@ def radio(s):
         s.balda("d", 0, v, 2, cosas, madera="spruce")
     for v in (2, 4, 6):
         s.pon("d", 0, v, 1, "gray_concrete")
-        s.pon("d", 0, v, 2, "lantern[hanging=false]" if v != 4 else "jukebox[has_record=true]")
+        if v != 4:  # Ahí está el cartel.
+            s.pon("d", 0, v, 2, "lantern[hanging=false]")
     s.alfombra("d", [1, 2], range(2, 8), "cyan")
     s.planta("d", 0, 9)
     s.vitrina("spruce", {
