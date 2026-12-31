@@ -217,7 +217,7 @@ public final class Propio {
 	}
 
 	private static void alTaller(ServerPlayer j, MutableComponent aviso) {
-		j.sendSystemMessage(aviso.append(Formularios.usa(j) ? Texto.de("&fEscribe &e/taller&f en la ciudad.") : Texto.boton("&e[Ir al Taller]", "/taller", "&7Una flecha te guía hasta el Taller")));
+		j.sendSystemMessage(aviso.append(Texto.boton("&e[Ir al Taller]", "/taller", "&7Una flecha te guía hasta el Taller")));
 	}
 
 	/** Si no le queda durabilidad y no se rompe: no sirve hasta que se repara. */

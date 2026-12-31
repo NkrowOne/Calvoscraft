@@ -6,7 +6,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Laureada;
 import gg.calvos.craft.ciudad.Plano;
@@ -288,16 +287,12 @@ public final class Concurso {
 		boolean suya = autor.equals(j.getUUID());
 		MutableComponent linea = Texto.aviso(suya ? "&fEsta es tu obra." : "&fObra de &e" + Parcelas.nombre(autor) + "&f. Tema: &6" + tema() + "&f.");
 		if (fase() == Fase.VOTAR) {
-			if (Bedrock.es(j)) {
-				linea.append(Texto.de(suya ? "" : " &fPara votarla: &e/concurso"));
-			} else {
-				Plano.Parcela otra = siguiente(j.getUUID(), p);
-				if (!suya) {
-					linea.append(" ").append(Texto.boton("&a[Votar esta obra]", "/concurso votar " + p.id(), "&fSolo puedes votar una. Puedes cambiar tu voto"));
-				}
-				if (otra != null) {
-					linea.append(" ").append(Texto.boton("&e[Ver otra]", "/concurso visitar " + otra.id(), "&fVe a la siguiente obra"));
-				}
+			Plano.Parcela otra = siguiente(j.getUUID(), p);
+			if (!suya) {
+				linea.append(" ").append(Texto.boton("&a[Votar esta obra]", "/concurso votar " + p.id(), "&fSolo puedes votar una. Puedes cambiar tu voto"));
+			}
+			if (otra != null) {
+				linea.append(" ").append(Texto.boton("&e[Ver otra]", "/concurso visitar " + otra.id(), "&fVe a la siguiente obra"));
 			}
 		}
 		j.sendSystemMessage(linea);
@@ -444,7 +439,7 @@ public final class Concurso {
 			return true;
 		}
 		MutableComponent linea = Texto.destacado("evento", chat);
-		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de(para + ": &e/concurso")) : linea.append(Texto.boton("&a[" + acepta + "]", orden, "&f" + acepta)));
+		j.sendSystemMessage(linea.append(Texto.boton("&a[" + acepta + "]", orden, "&f" + acepta)));
 		return false;
 	}
 

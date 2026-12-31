@@ -5,7 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gg.calvos.craft.Archivos;
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Plano;
@@ -435,7 +434,7 @@ public final class Carga {
 
 	private static void avisar(ServerPlayer j) {
 		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. " + (Marcador.cabe(j.getUUID(), MONEDAS) < MONEDAS ? "" : "&e¤" + MONEDAS + " &fpara cada participante. "));
-		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para llegar: &e/globo")) : linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
+		j.sendSystemMessage(linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
 		if (Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
 			Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 		}
