@@ -18,6 +18,8 @@ MARCAS = {"calva": ("1", "La calva resbaladiza"), "menu": ("2", "El menú del d�
 MARCAS = {k: v for k, v in MARCAS.items() if (GUI / f"titulo/juego_{k}.png").exists()}
 #: En puntos del juego. TEXTO es donde empieza a leerse; ALZA, lo que queda libre debajo para la barra de objetos y la línea de encima.
 ANCHO, ALTO, PESTANA, TEXTO, FIGURA, ALZA = 226, 36, 12, 48, 42, 74
+#: Lo que el chat deja libre abajo: el rótulo y un poco de aire.
+OCUPA = ALZA + ALTO + PESTANA + 4
 
 
 def dibujos():

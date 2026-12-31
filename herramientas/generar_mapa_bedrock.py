@@ -130,6 +130,16 @@ def interfaz():
                 {"calvos_ciudad": {"type": "panel", "size": [0, 0], "bindings": [global_("#number_of_days_played_visible", binding_name_override="#ciudad")]}}]}},
             {"hueco": {"type": "panel", "size": [1, BAJA], "bindings": [ciudad]}}, {"coordenadas@hud.calvos_coordenadas": {}}],
             "bindings": [global_("#player_position_visible", binding_name_override="#visible")]},
+        # El de serie llega hasta media pantalla desde donde empieza y se monta en el rótulo de los juegos. Este usa el sitio que queda libre: termina encima del rótulo o,
+        # en la ciudad, donde no hay partidas y el mapa ya lo baja, encima de la barra de objetos. Crece hacia abajo y, lleno, los mensajes antiguos salen por arriba.
+        "chat_panel": {"type": "panel", "anchor_from": "top_left", "anchor_to": "top_left", "size": ["100%", "fill"], "max_size": ["100%", "100%"], "controls": [
+            {"reparto": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%"], "controls": [
+                {"sitio": {"type": "panel", "size": ["100%", "fill"], "controls": [
+                    {"mensajes": {"type": "panel", "anchor_from": "top_left", "anchor_to": "top_left", "size": ["100%", "100%c"], "max_size": ["100%", "100%"], "clips_children": True, "controls": [
+                        {"stack_panel": {"type": "stack_panel", "anchor_from": "bottom_left", "anchor_to": "bottom_left", "factory": {
+                            "name": "chat_item_factory", "max_children_size": 50, "control_ids": {"chat_item": "chat_item@hud.chat_grid_item"}}}}]}}]}},
+                {"rotulo": {"type": "panel", "size": [1, generar_rotulo_bedrock.OCUPA - generar_rotulo_bedrock.ALZA], "bindings": [fuera]}},
+                {"objetos": {"type": "panel", "size": [1, generar_rotulo_bedrock.ALZA]}}]}}]},
         "number_of_days_played": {"type": "panel", "size": [0, 0], "visible": False, "controls": [], "bindings": []},
     }
 
