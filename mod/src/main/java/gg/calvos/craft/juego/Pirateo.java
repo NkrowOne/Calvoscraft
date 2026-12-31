@@ -108,6 +108,8 @@ public final class Pirateo {
 
 	private static final class Prueba {
 		Bases.Base base;
+		/** El nombre de este asalto, para que sus avisos en Discord vayan juntos (ver Vinculos). */
+		final String nombre = UUID.randomUUID().toString();
 		Tipo tipo;
 		/** Si ya ha leído lo que tiene que hacer. */
 		boolean empezada;
@@ -129,6 +131,7 @@ public final class Pirateo {
 
 	private static final class Asalto {
 		UUID pirata;
+		String nombre;
 		int hasta, quedan = BOTIN;
 		final List<Component> botin = new ArrayList<>();
 	}
@@ -226,6 +229,7 @@ public final class Pirateo {
 		p.hasta = ahora() + LEER;
 		PRUEBAS.put(j.getUUID(), p);
 		avisar(b, "&c&l¡Están pirateando tu Centinela! &e" + j.getGameProfile().name() + " &festá en &e" + j.getBlockX() + ", " + j.getBlockZ(), SoundEvents.BELL_BLOCK);
+		Vinculos.pirateo(b.dueno, j.getUUID(), p.nombre, "empieza");
 		ver(j, p);
 	}
 
@@ -438,12 +442,14 @@ public final class Pirateo {
 		cerrar(j);
 		Asalto a = new Asalto();
 		a.pirata = j.getUUID();
+		a.nombre = p.nombre;
 		a.hasta = ahora() + ASALTO;
 		ASALTOS.put(p.base, a);
 		PiezaBase.repasar(j.level(), p.base);
 		sonar(j, SoundEvents.PLAYER_LEVELUP, 1);
 		j.sendSystemMessage(Texto.aviso("&aCentinela pirateado. &fTienes 3 minutos para abrir sus cofres y conseguir hasta &e" + BOTIN + " pilas"));
 		avisar(p.base, "&c&l¡Han pirateado tu Centinela! &e" + j.getGameProfile().name() + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas", SoundEvents.BELL_BLOCK);
+		Vinculos.abierta(p.base.dueno, a.pirata, a.nombre, ASALTO / 20);
 	}
 
 	/** Lo que cambia solo, en cada tic: el color que se enseña, la luz y los botones que nadie ha pulsado. */
@@ -511,6 +517,7 @@ public final class Pirateo {
 		j.sendSystemMessage(Texto.aviso(porque));
 		if (p != null) {
 			avisar(p.base, "&aTu base sigue protegida: &e" + j.getGameProfile().name() + " &fno ha conseguido piratearla", null);
+			Vinculos.pirateo(p.base.dueno, j.getUUID(), p.nombre, "falla");
 		}
 	}
 
@@ -551,6 +558,7 @@ public final class Pirateo {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			if (j == null) {
 				PRUEBAS.remove(id);
+				Vinculos.pirateo(p.base.dueno, id, p.nombre, "falla");
 			} else if (!j.isAlive() || !p.base.dentro(j.getBlockX(), j.getBlockZ()) || Bases.en(j) != p.base) {
 				fallar(j, "&cHas salido de la base. &fHas perdido el aparato");
 			} else if (t > p.hasta) {
@@ -591,6 +599,7 @@ public final class Pirateo {
 	/** Lo que se ha llevado, para el dueño: ahora, o cuando vuelva si se ha ido. */
 	private static void contar(Bases.Base b, Asalto a) {
 		String quien = Parcelas.nombre(a.pirata);
+		Vinculos.termina(b.dueno, a.pirata, a.nombre, a.botin);
 		ServerPlayer dueno = CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno);
 		if (dueno == null) {
 			int n = a.botin.size();

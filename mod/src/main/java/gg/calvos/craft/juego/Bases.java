@@ -55,6 +55,8 @@ public final class Bases {
 	private static final int LEJOS = 128;
 	/** Sin entrar en el juego. */
 	private static final long ABANDONO = 30L * 24 * 60 * 60 * 1000;
+	/** Con cuánta antelación se le avisa por Discord. */
+	private static final long AVISO_ABANDONO = 3L * 24 * 60 * 60 * 1000;
 	private static final int REPASO = 20 * 60 * 20, GUARDADO = 30 * 20;
 	/** Las construcciones del juego que se pueden quedar dentro de una base: no son un sitio al que vaya todo el mundo. */
 	private static final Set<String> SIN_INTERES = Set.of("mineshaft", "ruined_portal", "shipwreck", "buried_treasure", "ocean_ruin", "nether_fossil");
@@ -598,6 +600,8 @@ public final class Bases {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno);
 			if (j != null) {
 				j.sendSystemMessage(Texto.aviso("&cTus torretas se han quedado sin flechas. &fCárgalas con &e/base"));
+			} else {
+				Vinculos.sinFlechas(b.dueno);
 			}
 		}
 		return true;
@@ -636,6 +640,11 @@ public final class Bases {
 				d.visto = ahora;
 			} else if (ahora - d.visto > ABANDONO) {
 				libres.addAll(d.bases);
+				if (!d.bases.isEmpty()) {
+					Vinculos.caducada(id, d.visto);
+				}
+			} else if (ahora - d.visto > ABANDONO - AVISO_ABANDONO && !d.bases.isEmpty()) {
+				Vinculos.caducara(id, d.visto, d.visto + ABANDONO);
 			}
 		});
 		for (Base b : libres) {

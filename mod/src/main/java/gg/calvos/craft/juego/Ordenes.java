@@ -118,6 +118,8 @@ public final class Ordenes {
 		costumbre("ignorar", "bloquear", "block");
 		costumbre("contraseña", "clave", "password", "changepassword");
 		costumbre("vincular", "unir", "unircuentas", "enlazar", "cuentas", "link", "linkaccount");
+		costumbre("discord", "ds", "comunidad", "soporte");
+		costumbre("discord vincular", "vinculardiscord", "linkdiscord", "discordlink");
 		costumbre("vincular separar", "desvincular", "unlink", "unlinkaccount");
 		costumbre("sentarse", "sentar", "silla");
 		costumbre("recetas", "receta", "recipes", "crafteo", "crafteos");

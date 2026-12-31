@@ -466,7 +466,8 @@ public final class Perfil {
 		}
 		l.add(opcion(Forma.FICHA, "novedades", "goat_horn", "Novedades", "Qué ha cambiado", "/novedades"));
 		l.add(opcion(Forma.FICHA, "ayuda", "book", "Ayuda", "Primeros pasos y dudas", "/ayuda"));
-		l.add(new Opcion(Forma.PIE, "discord", "writable_book", "Discord", "discord.gg/Calvos", new StaticAction(new ClickEvent.OpenUrl(URI.create(CalvosEnlaces.DISCORD)))));
+		String discord = Vinculos.nombre(j.getUUID());
+		l.add(opcion(Forma.PIE, "discord", "writable_book", "Discord", discord != null ? "Vinculado: " + discord : Vinculos.premioPendiente(j.getUUID()) ? "Vincula tu cuenta y recibe " + Vinculos.PREMIO + " monedas" : "Entra en nuestro servidor", "/discord"));
 		if (Administracion.puede(j)) {
 			l.add(new Opcion(Forma.PIE, "escudo", "command_block", "Administración", "Solo administradores", Administracion.orden("/admin")));
 		}
