@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
  * Los puestos y los campos son los mismos allí.
  */
 final class Aspecto {
-	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, TARJETAS = 48, POR_FILA = 6, FICHAS = 50, POCAS = 5, SALDO = 7, DIBUJO = 22, PRECIO = 7;
+	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, TARJETAS = 48, POR_FILA = 6, FICHAS = 50, POCAS = 5, SALDO = 7, DIBUJO = 33, PRECIO = 7;
 	private static final Boton VACIO = new Boton(" " + "_".repeat(PRECIO) + "|", null, () -> {
 	});
 
@@ -51,16 +51,16 @@ final class Aspecto {
 
 	/** Con toldo, quien atiende, los artículos y la ficha del que se toca. @param puesto la clave de la tienda (ver Mostrador) */
 	static Aspecto tienda(ServerPlayer j, String puesto, String nombre, String frase) {
-		return new Aspecto(j, "tienda", puesto, "cara-" + puesto, nombre, frase);
+		return new Aspecto(j, "tienda", puesto, "ui/calvos/cara-" + puesto, nombre, frase);
 	}
 
 	/** Tarjetas, seis por fila. @param figura la de la cabecera, como en {@link Titulos} */
 	static Aspecto cuadro(ServerPlayer j, String figura, String nombre, String frase) {
-		return new Aspecto(j, "cuadro", figura, "figura-" + figura.replace('_', '-'), nombre, frase);
+		return new Aspecto(j, "cuadro", figura, dibujada(figura), nombre, frase);
 	}
 
 	static Aspecto ruleta(ServerPlayer j, String figura, String nombre, String texto) {
-		return new Aspecto(j, "ruleta", figura, "figura-" + figura, nombre, texto);
+		return new Aspecto(j, "ruleta", figura, dibujada(figura), nombre, texto);
 	}
 
 	// --- Las demás listas ---------------------------------------------------------------------------------------------
@@ -80,10 +80,20 @@ final class Aspecto {
 		return t.equals("Volver") || t.equals("Cerrar");
 	}
 
+	/** Una lista de siempre con el color y la figura de su tema en la cabecera. */
+	static void lista(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), figura = Titulos.enBedrock(nombre);
+		Formularios.lista(j, new Aspecto(j, "listas", figura, dibujada(figura), nombre, "").titulo(!nombre.equals(titulo.strip())), texto, botones, vale, alCerrar);
+	}
+
+	private static String dibujada(String figura) {
+		return Misiones.vecinos().contains(figura) ? "calvoscraft/" + figura : "ui/calvos/figura-" + figura.replace('_', '-');
+	}
+
 	/** Una lista cualquiera, en tarjetas. Las monedas ya van en la cabecera: se quitan del título y del texto. */
 	static void fichas(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), figura = Titulos.enBedrock(nombre);
-		Aspecto a = new Aspecto(j, "fichas", figura, "figura-" + figura.replace('_', '-'), nombre, "");
+		Aspecto a = new Aspecto(j, "fichas", figura, dibujada(figura), nombre, "");
 		List<Boton> l = new ArrayList<>();
 		l.add(botones.stream().filter(Aspecto::salida).findFirst().map(b -> boton('n', "", Formularios.sinColor(b.texto()), null, b.accion())).orElse(VACIO));
 		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", b.texto(), b.imagen(), b.accion())));
@@ -193,8 +203,12 @@ final class Aspecto {
 	// --- Mandarlo -----------------------------------------------------------------------------------------------------
 
 	private String titulo() {
+		return this.titulo(true);
+	}
+
+	private String titulo(boolean conMonedas) {
 		int saldo = Parcelas.cuenta(this.j.getUUID()).monedas;
-		String monedas = saldo > 9_999_999 ? saldo / 1_000_000 + " M" : String.valueOf(saldo);
+		String monedas = !conMonedas ? "" : saldo > 9_999_999 ? saldo / 1_000_000 + " M" : String.valueOf(saldo);
 		return this.ventana + ":" + String.format(Locale.ROOT, "%06X", Titulos.color(this.figura)) + ":" + rellenar(monedas, SALDO) + ":" + rellenar(this.dibujo, DIBUJO) + ":" + this.liso(this.nombre);
 	}
 

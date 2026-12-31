@@ -3,7 +3,7 @@
 Un formulario de Bedrock solo trae un título, un texto y botones. juego/Aspecto.java escribe al principio del título cómo hay que enseñarlo, en campos que miden siempre
 lo mismo, y aquí se leen con las expresiones del juego:
 
-    tienda:B8602F:___1250:___________cara-comida:Pizza Calva      ventana, color, monedas, dibujo y lo que se lee
+    tienda:B8602F:___1250:____________ui/calvos/cara-comida:Pizza Calva      ventana, color, monedas, dibujo y lo que se lee
 
 Los botones van en puestos fijos: cada pieza de la ventana sabe cuál es el suyo. Los que sobran llegan vacíos y no se enseñan.
 En la tienda se elige un artículo sin preguntar al servidor: cada uno es un interruptor, y su ficha, con lo que se puede hacer con él, ya está puesta y se enseña al tocarlo.
@@ -14,13 +14,13 @@ from PIL import Image, ImageDraw, ImageFilter
 
 UI = "textures/ui/calvos/"
 #: Lo que ocupa cada campo del título, con sus dos puntos.
-VENTANA, COLOR, SALDO, FIGURA = 7, 7, 8, 23
+VENTANA, COLOR, SALDO, FIGURA = 7, 7, 8, 34
 MARCA = VENTANA + COLOR + SALDO + FIGURA
 #: Los puestos de los botones: las pestañas y, en la tienda, cinco por artículo (la casilla, su ficha y tres cosas que hacer con él). El primero de ellos es el que sale al abrir.
 PESTANAS, ARTICULOS, POR_ARTICULO, COLUMNAS, TARJETAS, POR_FILA = 7, 48, 5, 4, 48, 6
 #: Las tarjetas de las demás listas, que llevan delante el botón de volver.
 SUELTAS, SUELTAS_POR_FILA = 50, 5
-VENTANAS = ("tienda", "cuadro", "ruleta", "fichas")
+VENTANAS = ("tienda", "cuadro", "ruleta", "fichas", "listas")
 #: Lo que va delante de lo que se lee en un botón: su papel y su precio, con una raya detrás.
 PAPEL, PRECIO = 1, 7
 BOTON = PAPEL + PRECIO + 1
@@ -115,7 +115,7 @@ def boton_de_color():
     ])
 
 
-def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=()):
+def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=(), nombre=(1.25, "55%")):
     """El panel del color de la ventana, con su cabecera: figura, nombre, frase, monedas y el aspa."""
     alto = 36
     return {"type": "panel", "size": tam, "max_size": tope, "visible": False, "layer": 1, "bindings": [vista(es_ventana(cual))], "controls": [
@@ -125,8 +125,8 @@ def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=()):
             DEL_TITULO,
             {"color": imagen("cabecera", bindings=[vista(f"('{UI}cabecera_' + {color_})", "#texture")])},
             *([{"toldo": {"type": "panel", "size": ["100% - 2px", 9], **en("top_middle"), "clips_children": True, "layer": 1, "controls": [{"rayas": imagen("toldo", (480, 9), **en("top_left"), layer=1)}]}}] if toldo else []),
-            {"figura": {"type": "image", "size": [30, 30], "keep_ratio": True, "layer": 3, **en("left_middle", 8, 1), "bindings": [vista(f"('{UI}' + {figura_})", "#texture")]}},
-            {"nombre": letra(titulo_, BLANCO, 1.25, **en("top_left", 44, 11 if toldo else 7 if frase else 12), max_size=["55%", 13])},
+            {"figura": {"type": "image", "size": [30, 30], "keep_ratio": True, "layer": 3, **en("left_middle", 8, 1), "bindings": [vista(f"('textures/' + {figura_})", "#texture")]}},
+            {"nombre": letra(titulo_, BLANCO, nombre[0], **en("top_left", 44, 11 if toldo else 7 if frase else 13), max_size=[nombre[1], 13])},
             *([{"frase": letra(F, CLARO, 0.75, **en("top_left", 44, 25 if toldo else 22), max_size=["62%", 8])}] if frase else []),
             {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("right_middle", -30, 2), "bindings": [vista(f"(not ({saldo_} = ''))")], "controls": []}},
             {"monedas": letra(saldo_, ORO, **en("right_middle", -40, 2))},
@@ -270,6 +270,8 @@ def fichas():
     return {
         "calvos_fichas": marco("fichas", ["96%", "96%"], [500, 266], [{"tarjetas": con_scroll("server_form.calvos_lista_de_fichas", ["100%", "100% + 3px"], **en("bottom_left"))}], frase=False, arriba=[{"volver": volver}]),
         "calvos_lista_de_fichas": filas,
+        # La lista de siempre, en estrecho, con el color y la figura de su tema.
+        "calvos_listas": marco("listas", ["94%", "94%"], [320, 250], [{"dentro@server_form.long_form_panel": {}}], frase=False, nombre=(1.0, "100% - 74px")),
     }
 
 

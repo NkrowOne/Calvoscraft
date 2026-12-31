@@ -401,9 +401,12 @@ public final class Formularios {
 		if (lleva) {
 			MutableComponent todos = Component.empty();
 			e.entrySet().forEach(x -> todos.append(todos.getSiblings().isEmpty() ? "" : ", ").append(Enchantment.getFullname(x.getKey(), x.getIntValue())));
-			l.addFirst(todos);
+			String primero = Enchantment.getFullname(e.entrySet().iterator().next().getKey(), e.entrySet().iterator().next().getIntValue()).getString();
+			if (l.stream().noneMatch(x -> x.getString().contains(primero))) {
+				l.addFirst(todos);
+			}
 		}
-		if (i.isDamaged()) {
+		if (i.isDamaged() && l.stream().noneMatch(x -> x.getString().contains(" de " + Texto.numero(i.getMaxDamage())))) {
 			l.add(Component.literal("Le queda el " + Math.max(1, 100 - 100 * i.getDamageValue() / i.getMaxDamage()) + " %"));
 		}
 		return l;
@@ -482,7 +485,7 @@ public final class Formularios {
 		if (Aspecto.caben(botones)) {
 			Aspecto.fichas(j, titulo(j, titulo), texto, botones, vale, alCerrar);
 		} else {
-			lista(j, titulo(j, titulo), texto, botones, vale, alCerrar);
+			Aspecto.lista(j, titulo(j, titulo), texto, botones, vale, alCerrar);
 		}
 	}
 

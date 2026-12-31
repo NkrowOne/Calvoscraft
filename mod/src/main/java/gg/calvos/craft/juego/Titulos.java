@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.ciudad.Vecinos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -53,7 +54,7 @@ final class Titulos {
 		};
 	}
 
-	/** La de un menú de Bedrock, donde también son ventanas los que en Java son un inventario: «Gorros - Calvomática». */
+	/** La de un menú de Bedrock, donde también son ventanas los que en Java son un inventario: «Gorros - Calvomática». Si es el nombre de un vecino, él. */
 	static String enBedrock(String titulo) {
 		String cual = de(titulo);
 		if (cual != null) {
@@ -72,7 +73,14 @@ final class Titulos {
 			case "Misiones semanales" -> "clasificacion";
 			case "Progresos" -> "progresos";
 			case "¿A qué lugar quieres ir?", "Viajar" -> "poste";
-			default -> "libro";
+			case Taller.TITULO, "Vitrina del día" -> "taller";
+			case "Vender un objeto" -> "mercado";
+			case "Tu tumba" -> "tumba";
+			case "La versión de Java" -> "cuentas";
+			case "Mensaje del chat", "Pendiente" -> "campana";
+			case "Misión", "Recados" -> "vecinos";
+			// Un vecino o, si no, el nombre de un jugador.
+			default -> Misiones.vecinos().stream().filter(v -> titulo.equals(Vecinos.nombre(v))).findFirst().orElse(titulo.matches("\\.?\\w{3,16}") ? "amigos" : "libro");
 		};
 	}
 
