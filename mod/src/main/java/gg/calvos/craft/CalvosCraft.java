@@ -58,6 +58,7 @@ import gg.calvos.craft.juego.MenuRestaurar;
 import gg.calvos.craft.juego.MenuTaller;
 import gg.calvos.craft.juego.Mostrador;
 import gg.calvos.craft.juego.Miniaturas;
+import gg.calvos.craft.juego.Indicacion;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Musica;
@@ -196,6 +197,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Reinicio.registrar();
 		Anuncios.registrar();
 		Peticiones.registrar();
+		Indicacion.registrar();
 		Buscador.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
