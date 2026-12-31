@@ -50,8 +50,6 @@ dependencies {
     compileOnly "maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}"
     luces("maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}") { transitive = false }
     compileOnly files({ configurations.luces.files.collectMany { zipTree(it).matching { include 'META-INF/jars/*.jar' }.files } })
-    // Las mazmorras y sus plantas (PlantasMazmorra).
-    compileOnly "maven.modrinth:roguelikedungeons:${project.roguelike_version}"
     compileOnly "maven.modrinth:filament:${project.filament_version}"
     compileOnly "maven.modrinth:fallingtree:${project.fallingtree_version}"
     compileOnly "maven.modrinth:polydex:${project.polydex_version}"

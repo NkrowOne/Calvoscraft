@@ -140,37 +140,40 @@ def menu():
     (RES / "minecraft/texts/splashes.txt").write_text("\n".join(frases) + "\n")
 
 
+E = 4  # los dibujos de los botones van a cuatro veces su tamaño, para que se vean finos
+
+
+def panel(w, h, arriba, abajo, borde, grosor, radio):
+    g = Image.new("L", (w * E * 4, h * E * 4))
+    d = ImageDraw.Draw(g)
+    d.rounded_rectangle((0, 0, g.width - 1, g.height - 1), radio * E * 4, fill=255)
+    fuera = g.resize((w * E, h * E), Image.Resampling.LANCZOS)
+    g = Image.new("L", g.size)
+    m = round(grosor * E * 4)
+    ImageDraw.Draw(g).rounded_rectangle((m, m, g.width - 1 - m, g.height - 1 - m), radio * E * 4 - m, fill=255)
+    dentro = g.resize(fuera.size, Image.Resampling.LANCZOS)
+    relleno = Image.new("RGBA", fuera.size)
+    for y in range(relleno.height):
+        t = y / (relleno.height - 1)
+        relleno.paste(tuple(round(a + (b - a) * t) for a, b in zip(arriba, abajo)), (0, y, relleno.width, y + 1))
+    img = Image.new("RGBA", fuera.size, borde)
+    img.paste(relleno, (0, 0), dentro)
+    img.putalpha(ImageChops.multiply(img.getchannel("A"), fuera))
+    return img
+
+
+def nueve(img, ruta, ancho, alto, borde):
+    """Guarda la textura con el corte en nueve que la estira sin deformar las esquinas."""
+    guardar(img, ruta)
+    ruta.with_name(ruta.name + ".mcmeta").write_text(
+        json.dumps({"gui": {"scaling": {"type": "nine_slice", "width": ancho, "height": alto, "border": borde, "stretch_inner": True}}}) + "\n")
+
+
 def botones():
     """Botones y casillas con los colores de la casa: esquinas redondas, dibujados a 4× para que se vean finos.
 
     Son estrechos y se estiran: el atlas del juego pierde sin avisar las texturas muy anchas.
     """
-    E = 4
-
-    def panel(w, h, arriba, abajo, borde, grosor, radio):
-        g = Image.new("L", (w * E * 4, h * E * 4))
-        d = ImageDraw.Draw(g)
-        d.rounded_rectangle((0, 0, g.width - 1, g.height - 1), radio * E * 4, fill=255)
-        fuera = g.resize((w * E, h * E), Image.Resampling.LANCZOS)
-        g = Image.new("L", g.size)
-        m = round(grosor * E * 4)
-        ImageDraw.Draw(g).rounded_rectangle((m, m, g.width - 1 - m, g.height - 1 - m), radio * E * 4 - m, fill=255)
-        dentro = g.resize(fuera.size, Image.Resampling.LANCZOS)
-        relleno = Image.new("RGBA", fuera.size)
-        for y in range(relleno.height):
-            t = y / (relleno.height - 1)
-            relleno.paste(tuple(round(a + (b - a) * t) for a, b in zip(arriba, abajo)), (0, y, relleno.width, y + 1))
-        img = Image.new("RGBA", fuera.size, borde)
-        img.paste(relleno, (0, 0), dentro)
-        img.putalpha(ImageChops.multiply(img.getchannel("A"), fuera))
-        return img
-
-    def nueve(img, ruta, ancho, alto, borde):
-        """Guarda la textura con el corte en nueve que la estira sin deformar las esquinas."""
-        guardar(img, ruta)
-        ruta.with_name(ruta.name + ".mcmeta").write_text(
-            json.dumps({"gui": {"scaling": {"type": "nine_slice", "width": ancho, "height": alto, "border": borde, "stretch_inner": True}}}) + "\n")
-
     base = RES / "minecraft/textures/gui/sprites/widget"
     for nombre, *estilo in (
         ("button", (30, 74, 134, 240), (17, 45, 90, 240), (63, 150, 232, 255), 1, 5),

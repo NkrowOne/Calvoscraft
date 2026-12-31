@@ -27,5 +27,6 @@ key_gui.xaero_enlarge_map:key.keyboard.z
 key_gui.xaero_open_settings:key.keyboard.unknown
 key_gui.xaero_minimap_settings:key.keyboard.unknown
 key_gui.xaero_quick_confirm:key.keyboard.unknown
+key_iris.keybind.reload:key.keyboard.unknown
 key_iris.keybind.toggleShaders:key.keyboard.k
 key_iris.keybind.shaderPackSelection:key.keyboard.unknown

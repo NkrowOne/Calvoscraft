@@ -59,7 +59,6 @@ import gg.calvos.craft.juego.MenuTaller;
 import gg.calvos.craft.juego.Mostrador;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Indicacion;
-import gg.calvos.craft.juego.MazmorrasTrazadas;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Musica;
@@ -73,7 +72,6 @@ import gg.calvos.craft.juego.PiezaBase;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Perfil;
 import gg.calvos.craft.juego.Peticiones;
-import gg.calvos.craft.juego.PlantasMazmorra;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
@@ -192,7 +190,6 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
 		Carga.registrar();
 		Cabecillas.registrar();
-		PlantasMazmorra.registrar();
 		Tesoros.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
@@ -235,9 +232,6 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
 		ServerLifecycleEvents.SERVER_STARTED.register(Carga::cargar);
-		if (FabricLoader.getInstance().isModLoaded("roguelike")) {
-			ServerLifecycleEvents.SERVER_STARTED.register(s -> MazmorrasTrazadas.pendientes(s.overworld()));
-		}
 		if (FabricLoader.getInstance().isModLoaded("floodgate")) {
 			ServerLifecycleEvents.SERVER_STARTED.register(s -> CuentasFloodgate.preparar());
 		}
