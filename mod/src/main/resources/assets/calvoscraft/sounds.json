@@ -738,6 +738,14 @@
 			}
 		]
 	},
+	"mesas.publico": {
+		"sounds": [
+			{
+				"name": "calvoscraft:mesas/publico",
+				"attenuation_distance": 28
+			}
+		]
+	},
 	"fiesta.tema_0": {
 		"sounds": [
 			{
