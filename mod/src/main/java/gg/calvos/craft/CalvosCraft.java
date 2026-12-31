@@ -48,6 +48,7 @@ import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Novedades;
 import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
+import gg.calvos.craft.juego.Paqueteria;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.PiezaBase;
 import gg.calvos.craft.juego.Portales;
@@ -176,6 +177,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Administradores.cargar(s);
 			Existencias.cargar(s);
 			Bases.cargar(s);
+			Paqueteria.cargar(s);
 			Novedades.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
@@ -243,6 +245,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> ObjetoBase.renacer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
+			Paqueteria.salir(j);
 			Juegos.desconectar(j);
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
