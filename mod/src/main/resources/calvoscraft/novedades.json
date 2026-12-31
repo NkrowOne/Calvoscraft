@@ -63,6 +63,14 @@
      ]
     },
     {
+     "icono": "jukebox",
+     "titulo": "Sala de fiestas",
+     "cambios": [
+      "La sala de fiestas estrena música electrónica. Entra y únete a los que bailan.",
+      {"texto": "Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».", "solo": "java"}
+     ]
+    },
+    {
      "icono": "compass",
      "titulo": "Caminos y avisos",
      "cambios": [

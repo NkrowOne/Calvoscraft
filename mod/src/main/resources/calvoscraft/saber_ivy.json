@@ -918,6 +918,11 @@
  "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios", "dónde está la sala de fiestas", "dónde se baila"],
  "respuesta": "En el centro hay pizzería, sastrería, cine, sala de fiestas y muchos más, y puedes entrar en ellos. Para comprar, escribe \"/comida\", \"/bazar\", \"/armeria\", \"/instrumentos\" o \"/sastreria\" y sigue la flecha."},
 
+{"id": "sala_fiestas", "tema": "la música de la sala de fiestas",
+ "preguntas": ["qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas"],
+ "respuesta": "En la sala de fiestas suena música electrónica mientras estás dentro. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
+ "bedrock": "En la sala de fiestas suena música electrónica mientras estás dentro. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
+
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
  "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},

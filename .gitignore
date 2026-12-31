@@ -7,3 +7,6 @@
 mod/.gradle/
 mod/build/
 __pycache__/
+
+# Los sonidos con licencia, solo cifrados (herramientas/sonidos_aparte.py)
+mod/sonidos/**/*.ogg
