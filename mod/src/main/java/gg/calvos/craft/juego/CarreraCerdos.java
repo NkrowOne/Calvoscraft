@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * Lo que se ve está en {@link MesasCasino.Pista}, y las apuestas, en {@link MenuCarrera}. Lo que devuelve lo comprueba herramientas/pruebas/mesas.py.
  */
 final class CarreraCerdos {
-	static final List<String> CERDOS = List.of("Torrezno", "Pata Negra", "Doña Panceta", "Lomo Plateado", "Secreto Ibérico", "Butifarra");
+	static final List<String> CERDOS = List.of("Torrezno", "Salchichón", "Doña Panceta", "Lomo Plateado", "Secreto Ibérico", "Butifarra");
 	/** Lo que se recibe por cada moneda, contando la apuesta, y cuántas carreras de cada mil gana quien paga eso. */
 	static final int[] PAGAN = {3, 4, 5, 7, 9, 14}, GANAN = {300, 225, 180, 130, 100, 65};
 	private static final String JUEGO = "Carrera de cerdos";
