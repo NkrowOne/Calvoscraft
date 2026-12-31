@@ -43,263 +43,11 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_combate0_0.png",
-   "height": 18,
-   "ascent": -21,
-   "chars": [
-    "\ue302"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_combate0_1.png",
-   "height": 18,
-   "ascent": -21,
-   "chars": [
-    "\ue303"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_explorar1_0.png",
-   "height": 18,
-   "ascent": -57,
-   "chars": [
-    "\ue304"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_explorar1_1.png",
-   "height": 18,
-   "ascent": -57,
-   "chars": [
-    "\ue305"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_campo0_0.png",
-   "height": 18,
-   "ascent": -21,
-   "chars": [
-    "\ue306"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_campo0_1.png",
-   "height": 18,
-   "ascent": -21,
-   "chars": [
-    "\ue307"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_aventura2_0.png",
-   "height": 18,
-   "ascent": -93,
-   "chars": [
-    "\ue308"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_aventura2_1.png",
-   "height": 18,
-   "ascent": -93,
-   "chars": [
-    "\ue309"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_bazar112_0.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue30a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_bazar112_1.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue30b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_bazar166_0.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue30c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_bazar166_1.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue30d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_bazar166_2.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue30e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_sastreria112_0.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue30f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_sastreria112_1.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue310"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_sastreria166_0.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue311"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_sastreria166_1.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue312"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_sastreria166_2.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue313"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_comida112_0.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue314"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_comida112_1.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue315"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_comida166_0.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue316"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_comida166_1.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue317"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_comida166_2.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue318"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_armeria112_0.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue319"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_armeria112_1.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue31a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_armeria166_0.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue31b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_armeria166_1.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue31c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/fotopuesto_armeria166_2.png",
-   "height": 19,
-   "ascent": -144,
-   "chars": [
-    "\ue31d"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "calvoscraft:font/fotopuesto_sin_ventas_0.png",
    "height": 64,
    "ascent": -58,
    "chars": [
-    "\ue31e"
+    "\ue302"
    ]
   },
   {
@@ -308,7 +56,7 @@
    "height": 64,
    "ascent": -58,
    "chars": [
-    "\ue31f"
+    "\ue303"
    ]
   },
   {
@@ -317,7 +65,7 @@
    "height": 64,
    "ascent": -58,
    "chars": [
-    "\ue320"
+    "\ue304"
    ]
   },
   {
@@ -326,7 +74,7 @@
    "height": 64,
    "ascent": -58,
    "chars": [
-    "\ue321"
+    "\ue305"
    ]
   },
   {
@@ -335,7 +83,7 @@
    "height": 64,
    "ascent": -58,
    "chars": [
-    "\ue322"
+    "\ue306"
    ]
   }
  ]

@@ -111,7 +111,8 @@ final class Forja {
 		ItemStack hacer() {
 			ItemStack i = new ItemStack(this.item);
 			this.encantos.forEach((k, n) -> i.enchant(todos().getOrThrow(k), n));
-			return i;
+			// Una armadura sin durabilidad seguiría protegiendo: esa se rompe como cualquiera.
+			return i.has(DataComponents.EQUIPPABLE) ? i : Propio.sinRomper(i);
 		}
 
 		List<String> conEncantos() {
@@ -175,11 +176,6 @@ final class Forja {
 		return !i.isEmpty() && i.isDamageableItem() && i.getCount() == 1;
 	}
 
-	/** Las que no se rompen: al gastarse quedan inutilizadas hasta que pasan por aquí. */
-	static boolean mantiene(ItemStack i) {
-		return Armas.dueno(i) != null;
-	}
-
 	/** Suena en el taller y salta alguna chispa del yunque. */
 	static void sonar(ServerPlayer j, SoundEvent s, float tono, boolean chispas) {
 		j.level().playSound(null, j.blockPosition(), s, SoundSource.PLAYERS, 0.6F, tono);
@@ -221,7 +217,7 @@ final class Forja {
 				return no;
 			}
 		}
-		boolean suya = mantiene(i);
+		boolean suya = Propio.noSeRompe(i);
 		i.setDamageValue(0);
 		Mercado.asentar(j);
 		sonar(j, SoundEvents.ANVIL_USE, 1.1F, true);

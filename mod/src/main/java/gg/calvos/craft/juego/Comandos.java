@@ -157,7 +157,8 @@ public final class Comandos {
 				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))
 		);
 		d.register(
-			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.abrir(j)))
+			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.pedir(j, Proteccion.ciudad(j) ? "ciudad" : "mundo")))
+				.then(literal("mundo").executes(c -> con(c, (j, x) -> Explora.abrir(j))))
 				.then(argument("lugar", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Descubre.pedir(j, StringArgumentType.getString(x, "lugar")))))
 		);
 		d.register(literal("globo").executes(c -> con(c, (j, x) -> Carga.guiar(j))));
@@ -198,6 +199,7 @@ public final class Comandos {
 			.then(literal("vistos").executes(c -> con(c, (j, x) -> Buzon.vistos(j.getUUID()))))
 			.then(literal("ivy").executes(c -> con(c, (j, x) -> Perfil.ivy(j))))
 			.then(literal("mapa").executes(c -> con(c, (j, x) -> Perfil.mapa(j))))
+			.then(literal("recordatorio").executes(c -> con(c, (j, x) -> Perfil.recordatorio(j))))
 			.then(literal("viajar").executes(c -> con(c, (j, x) -> Perfil.viajar(j))))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
@@ -311,7 +313,18 @@ public final class Comandos {
 						.then(literal("confirmar").executes(c -> con(c, (j, x) -> Cuentas.codigo(j, StringArgumentType.getString(x, "codigo"), true))))
 				)
 		);
-		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra en ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
+		var avisos = literal("avisos").executes(c -> con(c, (j, x) -> Vinculos.abrir(j)));
+		for (Vinculos.Aviso a : Vinculos.Aviso.values()) {
+			avisos.then(literal(a.clave()).executes(c -> con(c, (j, x) -> Vinculos.cambiar(j, a))));
+		}
+		d.register(
+			literal("discord")
+				.executes(c -> con(c, (j, x) -> Vinculos.abrir(j)))
+				.then(literal("vincular").executes(c -> con(c, (j, x) -> Vinculos.vincular(j))))
+				.then(avisos)
+				.then(literal("probar").executes(c -> con(c, (j, x) -> Vinculos.probar(j))))
+				.then(literal("desvincular").executes(c -> con(c, (j, x) -> Vinculos.preguntarDesvincular(j))).then(literal("confirmar").executes(c -> con(c, (j, x) -> Vinculos.desvincular(j)))))
+		);
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
 
 		var parcela = d.register(
@@ -375,6 +388,7 @@ public final class Comandos {
 		Juegos.comandos(d);
 		Concurso.comandos(d);
 		Caza.comandos(d);
+		Tesoros.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}
@@ -488,8 +502,12 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso("&fNo puedes enviarte monedas a ti. Escribe el nombre de otro jugador."));
 			return;
 		}
-		if (!Economia.veterano(j)) {
-			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego."));
+		boolean puede = Antiguedad.cumple(j.getUUID()), suya = Antiguedad.cumple(id);
+		if (!puede || !suya) {
+			j.sendSystemMessage(Texto.aviso(
+				(puede ? "" : "&fTodavía no puedes enviar monedas. Podrás hacerlo &e" + Antiguedad.plazo(j.getUUID(), true) + "&f." + (suya ? "" : " "))
+					+ (suya ? "" : "&f" + Parcelas.nombre(id) + (puede ? " todavía no puede recibir monedas" : " tampoco puede recibirlas") + ". Podrá hacerlo &e" + Antiguedad.plazo(id, false) + "&f.")
+			));
 			return;
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());

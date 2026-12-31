@@ -32,7 +32,16 @@
       "El antiguo mercado del centro es ahora un taller con forja, atendido por Roque Yunque. Escribe &e/taller&f y sigue la flecha.",
       "Repara un objeto o tu equipo completo de una vez.",
       "Sube los encantamientos nivel a nivel, graba un nombre en color o desguaza lo viejo para recuperar materiales.",
-      "La vitrina con tres piezas encantadas cada día también está allí."
+      "La vitrina con tres piezas encantadas cada día también está allí. Las armas y las herramientas que compres en ella no se rompen: si se quedan inutilizadas, Roque las repara."
+     ]
+    },
+    {
+     "icono": "spyglass",
+     "titulo": "Monedas en el mundo salvaje",
+     "cambios": [
+      "Visita aldeas, templos, minas y otras construcciones: hay treinta tipos. La primera de cada uno da de &e¤40&f a &e¤200&f, y las siguientes, &e¤25&f. Consulta la lista con &e/descubrir mundo&f.",
+      "Lejos de la ciudad aparecen cabecillas, criaturas más fuertes y con nombre propio. Vence a uno y ganarás de &e¤20&f a &e¤40&f.",
+      "Algunos cabecillas llevan un mapa del tesoro. Sigue la flecha, vence a los guardianes y abre el cofre: guarda &e¤120&f y varios objetos."
      ]
     },
     {
@@ -63,12 +72,41 @@
      ]
     },
     {
+     "icono": "calvoscraft:premio_monedas",
+     "titulo": "Discord",
+     "cambios": [
+      "Escribe &e/discord &fpara vincular tu cuenta. Recibirás el rol Minecrafter y, la primera vez, &e¤600&f.",
+      "Ivy te escribirá por mensaje privado si piratean tu base.",
+      "Con el mismo comando eliges qué avisos recibes: ataques, ventas y paquetes, o eventos a punto de empezar."
+     ]
+    },
+    {
+     "icono": "jukebox",
+     "titulo": "Sala de fiestas",
+     "cambios": [
+      "La sala de fiestas estrena música electrónica. Entra y únete a los que bailan.",
+      {"texto": "Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».", "solo": "java"}
+     ]
+    },
+    {
      "icono": "compass",
      "titulo": "Caminos y avisos",
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
       "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
-      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto."
+      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto.",
+      {"texto": "Al entrar, un tablón junto al minimapa te recuerda tus asuntos pendientes. Pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f. Puedes quitarlo en «Ajustes», dentro de tu perfil.", "solo": "java"},
+      {"texto": "Al entrar, el chat te recuerda tus asuntos pendientes. Escribe &e/perfil&f para verlos.", "solo": "bedrock"}
+     ]
+    },
+    {
+     "icono": "shield",
+     "titulo": "Tu base",
+     "cambios": [
+      {"texto": "Si un jugador ataca o piratea tu base, con el modpack verás un aviso junto al minimapa: quién es, hacia dónde está la base, a qué distancia y cuánto tiempo queda. El minimapa también la señala.", "solo": "java"},
+      {"texto": "Sin el modpack, una barra en la parte superior de la pantalla te indica la dirección y la distancia.", "solo": "java"},
+      {"texto": "Si un jugador ataca o piratea tu base, una barra en la parte superior de la pantalla te indica la dirección y la distancia.", "solo": "bedrock"},
+      "Solo tú recibes el aviso. Si derrotas al pirata, el asalto termina."
      ]
     },
     {
@@ -84,11 +122,28 @@
      ]
     },
     {
+     "icono": "firework_rocket",
+     "titulo": "Premios de los eventos",
+     "cambios": [
+      "Participar en los eventos tiene premio, aunque no ganes: torneo, asalto del Rey Creeper, noche de caza, concurso de construcción y Juegos del Calvo.",
+      "Quien gana el torneo recibe &e¤1000&f. Vencer al Rey Creeper da &e¤600&f y una tirada gratis de la Calvomática.",
+      "Los anuncios de cada evento muestran las monedas que puedes ganar. Consúltalas en &e/juegos eventos&f."
+     ]
+    },
+    {
      "icono": "oak_sign",
      "titulo": "Comercios",
      "solo": "bedrock",
      "cambios": [
       "Ya se ven los rótulos de los comercios y los objetos de sus interiores."
+     ]
+    },
+    {
+     "icono": "emerald",
+     "titulo": "Monedas entre jugadores",
+     "cambios": [
+      "Para enviar o recibir monedas con &e/pagar&f, tanto tú como la otra persona debéis llevar 14 días en el servidor o 35 horas de juego. También para ofrecer y cobrar recompensas en &e/sebusca&f.",
+      "Hasta entonces, puedes gastar &e¤150&f al día en artículos de otros jugadores y ganar otras &e¤150&f con los tuyos."
      ]
     },
     {
@@ -116,7 +171,7 @@
       "Los menús tienen ahora las mismas medidas, con la lista arriba, los detalles de lo que eliges debajo y los botones siempre en el mismo sitio.",
       "La Calvomática es más grande y enseña los premios de cada cápsula.",
       "En la Armería ves cada artículo antes de comprarlo, y la defensa de tu base tiene un estante propio.",
-      "Las tiendas llevan fotos de la ciudad."
+      {"texto": "En varias tiendas ves el precio debajo de cada objeto, sin tener que elegirlo.", "solo": "java"}
      ]
     }
    ]

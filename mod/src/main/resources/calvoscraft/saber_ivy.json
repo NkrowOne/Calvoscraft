@@ -156,7 +156,7 @@
 	"entrar": "entrar, entro, conectar*, conecto, unirme, unirse, unir, acceder",
 	"ip": "ip, direccion, puerto, host del servidor",
 	"version": "version*",
-	"discord": "discord*, disco de calvos, ds",
+	"discord": "discord*, disco de calvos, ds, link del discord, link de discord, link al discord, link discord, enlace del discord, enlace de discord, enlace al discord",
 	"web": "web, pagina, pagina web, sitio web, guia",
 	"dueno": "de quien es, quien ha creado, quien creo, quien hizo, duen*, owner, creador, fundador, jefe, propietario, nkrow, itsnkrow, calvos inc",
 	"alojado": "nubimi*, hosting, alojad*, alojamient*, vps, hosteado",
@@ -335,32 +335,32 @@
 {"id": "voz", "tema": "hablar por el chat de voz",
  "preguntas": ["cómo hablo por voz", "hay chat de voz", "cómo uso el micro", "tecla para hablar", "cómo hablo con el micrófono", "cómo se habla por voz"],
  "respuesta": "Con CalvosCraft Launcher, mantén pulsada la X mientras hablas: te oirá quien esté cerca. Con la V abres el menú de voz y creas grupos para hablar a cualquier distancia.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_fallo", "tema": "arreglar la voz si no te oyen",
  "preguntas": ["no me oyen", "la gente no me oye",  "no funciona el micro", "nadie me escucha", "no se me oye", "no oigo a nadie", "no va el chat de voz", "la voz no funciona", "el micro no va"],
  "respuesta": "Mantén pulsada la X al hablar y acércate a la otra persona. Si sigue sin oírse, pulsa V, abre los ajustes, elige tu micrófono y pruébalo. Comprueba también que no te has silenciado con la N.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_ajustes", "tema": "configurar la voz",
  "preguntas": ["cómo configuro la voz", "cambiar el micrófono", "ajustes del chat de voz", "hablar sin pulsar la tecla", "poner la voz abierta", "activación por voz", "elegir otro micro", "ajustes del micro"],
  "respuesta": "Pulsa V y abre los ajustes: ahí eliges el micrófono, lo pruebas y cambias su volumen. Para hablar sin mantener pulsada la X, cambia «Tipo de activación» a «Voz».",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_volumen", "tema": "cambiar el volumen de un jugador",
  "preguntas": ["bajar el volumen de un jugador", "subir la voz a alguien", "silenciar a un jugador en la voz", "se oye muy bajo a la gente", "cambiar el volumen de la voz"],
  "respuesta": "Pulsa V, abre los ajustes y entra en «Ajustar volúmenes»: puedes subir, bajar o silenciar a cada jugador por separado.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_silenciar", "tema": "silenciar tu micrófono",
  "preguntas": ["cómo me muteo", "silenciar mi micro", "apagar el micrófono", "quitar el micro", "mutearme"],
  "respuesta": "Pulsa N para silenciar tu micrófono, y otra vez para volver a hablar. Si usas la X, solo se te oye mientras la mantienes pulsada.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "voz_grupo", "tema": "crear un grupo de voz",
  "preguntas": ["cómo hago un grupo de voz", "crear grupo de voz", "hablar con amigos por voz lejos", "invitar a alguien al grupo de voz", "llamada de grupo"],
  "respuesta": "Pulsa V y crea un grupo; puedes ponerle contraseña. Para invitar a alguien, escribe \"/voicechat invite\" y su nombre. En el grupo os oís a cualquier distancia.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "shaders", "tema": "activar o quitar los shaders",
  "preguntas": ["cómo pongo shaders", "quitar los shaders", "cambiar de shader", "activar shaders", "instalar shaders", "tecla de los shaders", "configurar los shaders", "poner sombras"],
@@ -489,7 +489,7 @@
 {"id": "voz_iconos", "tema": "ocultar los iconos de la voz",
  "preguntas": ["quitar los iconos del chat de voz", "ocultar los iconos de la voz"],
  "respuesta": "Pulsa V y haz clic en el botón de ocultar los iconos. Con el mismo botón los recuperas.",
- "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por nuestro Discord: escribe \"/discord\"."},
 
 {"id": "fps_ver", "tema": "ver los FPS",
  "preguntas": ["cómo veo los fps", "mostrar mis fps", "a cuántos fps voy"],
@@ -672,8 +672,12 @@
  "respuesta": "Defienden tu base y nunca disparan a tus amigos. Cuestan 400 monedas en la armería; colócalas desde la mano, hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las recoges."},
 
 {"id": "piratear", "tema": "piratear la base de otro jugador",
- "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "me han pirateado la base", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
+ "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
  "respuesta": "Compra un aparato pirata en la armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
+
+{"id": "me_piratean", "tema": "qué hacer si atacan o piratean tu base",
+ "preguntas": ["me están pirateando la base", "me han pirateado la base", "están atacando mi base", "hay un intruso en mi base", "cómo sé si atacan mi base", "un pirata está en mi base", "me avisan si entran en mi base", "aviso de base atacada", "cómo echo a un pirata de mi base"],
+ "respuesta": "Recibes un aviso con el nombre del intruso, la dirección de tu base y la distancia. Ve allí y derrótalo: el asalto termina en ese momento. Si supera la prueba, tiene 3 minutos para llevarse hasta 5 pilas de tus cofres."},
 
 {"id": "mapa_enviar", "tema": "enviar un sitio del mapa a un amigo",
  "preguntas": ["cómo envío un sitio del mapa a un amigo", "compartir un waypoint", "compartir un sitio del mapa", "mandar unas coordenadas a un amigo", "compartir una marca del mapa", "enseñar un lugar del mapa a un amigo"],
@@ -712,11 +716,11 @@
 
 {"id": "ignorar", "tema": "dejar de ver los mensajes de alguien",
  "preguntas": ["alguien me molesta", "ignorar a un jugador", "bloquear a alguien", "ocultar los mensajes de un jugador", "silenciar a alguien en el chat", "me están insultando"],
- "respuesta": "Escribe \"/ignorar\" y su nombre para dejar de ver sus mensajes; repítelo para volver a verlos. Si se pasa de la raya, avisa al equipo en discord.gg/Calvos."},
+ "respuesta": "Escribe \"/ignorar\" y su nombre para dejar de ver sus mensajes; repítelo para volver a verlos. Si se pasa de la raya, avisa al equipo en nuestro Discord: escribe \"/discord\" para entrar."},
 
 {"id": "denunciar", "tema": "avisar a un administrador",
  "preguntas": ["cómo reporto a un jugador", "denunciar a alguien", "hay un hacker", "alguien usa trampas", "hablar con un administrador", "quiero hablar con un admin", "he encontrado un fallo", "reportar un bug", "necesito soporte"],
- "respuesta": "Escríbelo en discord.gg/Calvos: di quién o qué ha sido, dónde y a qué hora, y añade una captura si puedes. El equipo lo revisará."},
+ "respuesta": "Escríbelo en nuestro Discord, que se abre con \"/discord\": di quién o qué ha sido, dónde y a qué hora, y añade una captura si puedes. El equipo lo revisará."},
 
 {"id": "online", "tema": "ver quién está conectado",
  "preguntas": ["quién está conectado", "ver los jugadores en línea", "cuánta gente hay conectada", "lista de jugadores", "cuántos jugadores hay conectados"],
@@ -798,7 +802,7 @@
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
- "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de \"/juegos\" y vender a Candela."]},
+ "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de \"/juegos\" y vender a Candela.", "Dentro de la ciudad, mi regalo, el encargo del día y los vecinos. Fuera, cada lugar que descubras y cada cabecilla que venzas también dan monedas: mira \"/descubrir mundo\"."]},
 
 {"id": "monedas_ver", "tema": "ver cuántas monedas tienes",
  "preguntas": ["cuántas monedas tengo", "ver mi dinero", "ver mi saldo", "dónde veo mis monedas"],
@@ -809,8 +813,8 @@
  "respuesta": "Escribe \"/monedas\" para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el mercado, la armería y la Calvomática."},
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
- "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero"],
- "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Podrás hacerlo cuando lleves {horas} horas de juego."},
+ "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero", "por qué no puedo enviar monedas", "cuándo podré enviar monedas"],
+ "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Los dos debéis llevar {dias} días en el servidor o {horas} horas de juego."},
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],
@@ -888,8 +892,8 @@
 
 {"id": "contrasena_olvidada", "tema": "recuperar una contraseña olvidada",
  "preguntas": ["he olvidado mi contraseña", "no recuerdo la clave", "recuperar mi contraseña", "no me acuerdo de la contraseña"],
- "respuesta": "Escribe en discord.gg/Calvos con tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
- "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, escribe en discord.gg/Calvos y un administrador te ayudará."},
+ "respuesta": "Escribe en nuestro Discord, calvos.gg/invite/p2eg-x, con tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
+ "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, escribe en nuestro Discord, calvos.gg/invite/p2eg-x, y un administrador te ayudará."},
 
 {"id": "vincular", "tema": "unir tu cuenta de Java y la de Bedrock",
  "preguntas": ["cómo uno mi cuenta de java y bedrock", "jugar con la misma partida en el móvil", "vincular cuentas", "tener lo mismo en el móvil y en el pc", "pasar mi progreso de bedrock a java", "enlazar mi cuenta del móvil"],
@@ -922,9 +926,14 @@
  "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios", "dónde está la sala de fiestas", "dónde se baila"],
  "respuesta": "En el centro hay pizzería, sastrería, cine, sala de fiestas y muchos más, y puedes entrar en ellos. Para comprar, escribe \"/comida\", \"/bazar\", \"/armeria\", \"/instrumentos\" o \"/sastreria\" y sigue la flecha."},
 
+{"id": "sala_fiestas", "tema": "la música de la sala de fiestas",
+ "preguntas": ["qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas"],
+ "respuesta": "En la sala de fiestas suena música electrónica mientras estás dentro. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
+ "bedrock": "En la sala de fiestas suena música electrónica mientras estás dentro. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
+
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
- "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+ "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas; derrotarlo, 600 y una tirada gratis. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires."},
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
@@ -932,11 +941,23 @@
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar. Quien gana tiene su figura en la plaza hasta el siguiente."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos, con puntos en cada uno. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Conéctate un poco antes y pulsa Participar."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
  "respuesta": ["Escribe \"/descubrir\", elige un lugar o pulsa Empezar y sigue la flecha de la parte superior de la pantalla. Cada lugar da 25 monedas la primera vez y, al encontrarlos todos, recibes una tirada gratis.", "Con \"/descubrir\" conoces la ciudad: la Calvomática, el mercado, la noria, las estatuas y más. Una flecha te guía, y cada lugar nuevo te da 25 monedas."]},
+
+{"id": "descubrir_mundo", "tema": "los lugares del mundo salvaje", "junto_a": "/descubrir",
+ "preguntas": ["qué lugares hay fuera de la ciudad", "lugares del mundo salvaje", "dan monedas por explorar", "cómo gano monedas explorando", "ganar monedas en survival", "conseguir monedas en el mundo salvaje", "qué dan por encontrar una aldea", "monedas por visitar aldeas", "encontrar estructuras", "qué construcciones hay en el mundo"],
+ "respuesta": ["Escribe \"/descubrir mundo\" y verás treinta tipos de lugar: aldeas, templos, minas, naufragios y más. Entra en uno y ganarás de 40 a 200 monedas la primera vez, y 25 por cada lugar nuevo del mismo tipo.", "Fuera de la ciudad, cada construcción que visites da monedas: de 40 a 200 si es la primera de su tipo y 25 las siguientes. En \"/descubrir mundo\" ves dónde se encuentra cada una."]},
+
+{"id": "cabecillas", "tema": "los cabecillas",
+ "preguntas": ["qué es un cabecilla", "qué son los cabecillas", "dónde hay cabecillas", "cómo encuentro un cabecilla", "qué dan los cabecillas", "criatura con nombre y barra de vida", "un zombi grande con casco de oro", "monedas por matar criaturas", "dan monedas por matar monstruos"],
+ "respuesta": "Son criaturas más grandes y fuertes, con nombre propio, que aparecen de vez en cuando al explorar lejos de la ciudad. Al vencer a uno ganas de 20 a 40 monedas, y algunos llevan un mapa del tesoro."},
+
+{"id": "tesoro", "tema": "los mapas del tesoro", "junto_a": "/tesoro",
+ "preguntas": ["cómo consigo un mapa del tesoro", "dónde está mi tesoro", "mapa del tesoro", "cómo abro el cofre del tesoro", "no encuentro el tesoro", "qué hay en el tesoro", "guardianes del tesoro"],
+ "respuesta": "Los llevan algunos cabecillas. Escribe \"/tesoro\" y sigue la flecha: tienes 25 minutos para llegar. Vence a los guardianes y abre el cofre: guarda 120 monedas y varios objetos."},
 
 {"id": "caza", "tema": "la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué es la noche de caza", "cuándo es la noche de caza", "a qué hora es la caza", "caza", "cómo participo en la noche de caza", "qué pasa los miércoles", "eventos de caza", "cómo encuentro a las criaturas gigantes", "dónde están las criaturas gigantes", "hay noche de caza hoy", "dónde está la tejedora", "cómo se usa la caza"],
@@ -948,16 +969,16 @@
 
 {"id": "caza_premio", "tema": "los premios de la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué se gana en la noche de caza", "premios de la noche de caza", "qué dan por vencer a la tejedora", "dónde está mi trofeo de la caza", "cómo coloco el trofeo de la caza", "trofeos de la noche de caza", "poner el trofeo del cerril en mi parcela"],
- "respuesta": "Si ayudas a vencer a una criatura, recibes 100 monedas y, la primera vez, su trofeo. Colócalo en tu parcela desde \"/perfil trofeos\".",
- "bedrock": "Si ayudas a vencer a una criatura, recibes 100 monedas y, la primera vez, su trofeo. Colócalo en tu parcela desde \"/perfil coleccion\"."},
+ "respuesta": "Participar da 200 monedas, y cada criatura que ayudes a vencer, otras 200. La primera vez recibes su trofeo: colócalo en tu parcela desde \"/perfil trofeos\".",
+ "bedrock": "Participar da 200 monedas, y cada criatura que ayudes a vencer, otras 200. La primera vez recibes su trofeo: colócalo en tu parcela desde \"/perfil coleccion\"."},
 
 {"id": "concurso", "tema": "el concurso de construcción",
  "preguntas": ["cómo participo en el concurso", "cuál es el tema del concurso", "cómo voto en el concurso", "cuándo se vota", "qué es la obra de la semana", "presentar mi parcela al concurso"],
- "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se visitan las obras y se vota.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. La obra más votada lleva una semana el cartel de Obra de la semana."]},
+ "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se vota. Presentar una obra da 300 monedas; votar, 100.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. Las tres obras más votadas ganan 1000, 700 y 500 monedas."]},
 
 {"id": "globo", "tema": "el globo de carga",
  "preguntas": ["qué es el globo de carga", "dónde está el globo", "cuándo sale el globo", "cómo abro el cofre del globo", "hay airdrops"],
- "respuesta": "De vez en cuando aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para ver hacia dónde está. Ve con armas y armadura: tienes que vencer a los cuatro guardias para abrir el cofre, y la carga es para quien lo abra primero."},
+ "respuesta": "A veces aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para encontrarlo. Hay que vencer a cuatro guardias: lleva armas y armadura. La carga es para quien abra el cofre, y todos los que peleen ganan 100 monedas."},
 
 {"id": "mazmorras", "tema": "las mazmorras",
  "preguntas": ["dónde hay mazmorras", "cómo encuentro una mazmorra", "hay dungeons", "qué hay en las torres"],
@@ -1034,7 +1055,16 @@
 
 {"id": "discord", "tema": "el Discord y la web",
  "preguntas": ["cuál es el discord", "enlace del discord", "cuál es la web", "tenéis página web", "dónde está la guía", "link del discord"],
- "respuesta": "El Discord es discord.gg/Calvos. En minecraft.calvos.gg está la web, con la descarga del launcher y una guía completa del servidor."},
+ "respuesta": "Escribe \"/discord\" para entrar en nuestro Discord; la dirección es calvos.gg/invite/p2eg-x. En minecraft.calvos.gg está la web, con la descarga del launcher y una guía completa del servidor."},
+
+{"id": "discord_vincular", "tema": "vincular tu cuenta de Discord",
+ "preguntas": ["cómo vinculo mi cuenta de discord", "vincular discord", "monedas por discord", "recompensa de discord", "cómo consigo el rol minecrafter", "rol de discord", "desvincular discord", "conectar discord con el juego"],
+ "respuesta": "Escribe \"/discord\", pulsa «Vincular mi cuenta» y continúa en el navegador. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas. Con el mismo comando puedes desvincularla.",
+ "bedrock": "Escribe \"/discord\" y pulsa «Vincular mi cuenta»: verás un código y la página del navegador donde escribirlo. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas."},
+
+{"id": "discord_avisos", "tema": "los avisos por Discord",
+ "preguntas": ["avisos por discord", "me avisas por discord", "quitar los avisos de discord", "avísame si atacan mi base", "me avisan si piratean mi base", "enterarme de que atacan mi base", "notificaciones de discord", "no me llegan los avisos de discord"],
+ "respuesta": "Vincula tu cuenta con \"/discord\" y te escribiré por mensaje privado si atacan tu base. En la misma ventana eliges qué avisos recibes: ataques, ventas y paquetes, o eventos."},
 
 {"id": "comandos", "tema": "la lista de comandos",
  "preguntas": ["qué comandos hay", "lista de comandos", "ver los comandos", "comandos del servidor", "cuáles son los comandos"],
@@ -1058,7 +1088,7 @@
 
 {"id": "bot", "tema": "si soy una persona",
  "preguntas": ["eres una ia", "eres un bot", "eres una persona", "eres real"],
- "respuesta": "Soy un personaje del servidor, {nombre}: respondo de forma automática. Si necesitas hablar con una persona, escribe en discord.gg/Calvos."},
+ "respuesta": "Soy un personaje del servidor, {nombre}: respondo de forma automática. Si necesitas hablar con una persona, entra en nuestro Discord con \"/discord\"."},
 
 {"id": "ivy", "tema": "quién soy",
  "preguntas": ["quién eres", "qué eres", "dónde estás ivy", "cómo te llamas"],
