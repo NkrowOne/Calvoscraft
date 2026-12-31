@@ -50,10 +50,15 @@ public final class Espalda {
 	public record Colgado(float x, float y, float z, float vuelta, float ladea, float escala) {
 	}
 
+	/** El disfraz de dinosaurio ({@link JuguetesGrandes.Disfraz}) ocupa el mismo sitio, pero viste el cuerpo entero. En Bedrock va con las patas del que se lleva en la mano. */
+	public static final String DISFRAZ = "juguete/dino";
+	private static final String DISFRAZ_BEDROCK = "arma/disfraz_dino";
+
 	/** Lo que no es una mochila (ver {@link Feria}). También lo usa cliente/CapaEspalda.java. */
 	public static final Map<String, Colgado> COLGADOS = Map.of(
 		"arma/guitarra", new Colgado(0, 5.5F, 3.1F, 0, -38, 0.42F), "arma/alas", new Colgado(0, 4, 2.6F, 0, 0, 0.62F),
-		"arma/buho", new Colgado(5.6F, -4.6F, 0.4F, 180, 0, 0.36F), "arma/farol", new Colgado(-9, -6, 4, 180, 0, 0.4F));
+		"arma/buho", new Colgado(5.6F, -4.6F, 0.4F, 180, 0, 0.36F), "arma/farol", new Colgado(-9, -6, 4, 180, 0, 0.4F),
+		DISFRAZ, new Colgado(0, 2.44F, 0, 180, 0, 0.98F));
 
 	private static final Map<UUID, Puesta> PUESTAS = new HashMap<>();
 	private static final Map<UUID, Figura> FIGURAS = new HashMap<>();
@@ -79,7 +84,13 @@ public final class Espalda {
 
 	/** Lo que se le ve ahora, o null. La mochila que lleva en la mano ya se ve ahí. */
 	private static Puesta de(ServerPlayer j) {
-		if (!j.isAlive() || j.isSpectator() || j.isInvisible() || !Sesion.iniciada(j) || j.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
+		if (!j.isAlive() || j.isSpectator() || j.isInvisible() || !Sesion.iniciada(j)) {
+			return null;
+		}
+		if (JuguetesGrandes.disfrazado(j.getUUID())) {
+			return new Puesta(j.getUUID(), DISFRAZ, SIN_TINTE, 0);
+		}
+		if (j.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
 			return null;
 		}
 		// Lo que se ha elegido ver va antes que la mochila. En una partida, los complementos no se llevan.
@@ -144,7 +155,7 @@ public final class Espalda {
 
 	private static void enBedrock(ServerPlayer j, Puesta p) {
 		ItemStack peto = j.getItemBySlot(EquipmentSlot.CHEST);
-		Puesta toca = peto.isEmpty() ? p : null;
+		Puesta toca = peto.isEmpty() || p != null && p.modelo().equals(DISFRAZ) ? p : null;
 		for (ServerPlayer quien : PlayerLookup.tracking(j)) {
 			if (quien == j || !Bedrock.es(quien)) {
 				continue;
@@ -160,7 +171,7 @@ public final class Espalda {
 	/** Cada color es un objeto distinto en Bedrock: ver herramientas/generar_bedrock.py. */
 	private static ItemStack enElPecho(Puesta p) {
 		if (COLGADOS.containsKey(p.modelo())) {
-			return Botonera.con(new ItemStack(Items.PAPER), p.modelo().replace("arma/", "arma/puesta/"));
+			return Botonera.con(new ItemStack(Items.PAPER), (p.modelo().equals(DISFRAZ) ? DISFRAZ_BEDROCK : p.modelo()).replace("arma/", "arma/puesta/"));
 		}
 		return Botonera.con(new ItemStack(Items.PAPER), p.modelo().replace("mochila/", "mochila/puesta/") + "_" + Mochila.nombreDe(p.color()));
 	}
@@ -211,8 +222,9 @@ public final class Espalda {
 
 		/** Va sentada en lo alto de quien la lleva: desde ahí, abajo y atrás. Agachado, el cuerpo se inclina hacia delante. */
 		private void colocar() {
-			float inclina = this.agachado ? 0.5F : 0, hombros = (HOMBROS - (this.agachado ? 3.2F : 0)) * PUNTO;
 			Colgado c = this.colgado;
+			boolean entero = c != null && c == COLGADOS.get(DISFRAZ);
+			float inclina = this.agachado && !entero ? 0.5F : 0, hombros = (HOMBROS - (this.agachado ? entero ? 1.5F : 3.2F : 0)) * PUNTO;
 			Vector3f v = (c == null ? new Vector3f(0, -this.baja, -2.2F) : new Vector3f(c.x, -c.y, -c.z)).mul(PUNTO).rotateX(inclina);
 			this.pieza.setTranslation(v.add(0, hombros - (this.agachado ? 1.5F : 1.8F), 0));
 			Quaternionf q = new Quaternionf().rotateX(inclina).rotateY(Mth.PI);

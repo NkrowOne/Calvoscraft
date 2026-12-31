@@ -2,8 +2,24 @@
  "actualizaciones": [
   {
    "id": "aspectos-armas",
-   "resumen": "vendedor nuevo en la Armería, aspectos y más objetos",
+   "resumen": "nuevo casino, aspectos para tus armas, juguetes y un pueblo blanco",
    "apartados": [
+    {
+     "icono": "calvoscraft:premio_tragaperras",
+     "titulo": "Casino",
+     "cambios": [
+      "La Sala de la Suerte es ahora el Casino, en el Barrio de las Artes. Escribe &e/casino&f y sigue la flecha.",
+      "Hay mesas de Veintiuna y ruletas con crupier, y una carrera de cerdos en el jardín.",
+      "La Megaloot cuesta &e¤150&f y puede darte &e¤5000&f, unos élitros o un bloque de netherita.",
+      "En La Veta se rompen los grupos de cinco o más minerales iguales. Si al caer los demás se forma otro grupo, el premio se multiplica.",
+      "En La Caída, una bola baja entre los clavos hasta una casilla y puede darte &e¤500&f.",
+      "Las pantallas de la entrada muestran los mejores premios y quién los ha ganado.",
+      "En las terrazas de la planta alta hay más mesas y un palco para ver la carrera.",
+      "Cada tragaperras tiene sus propios sonidos, da premio más a menudo y enseña sus premios en el menú.",
+      "Tres coronas dan siempre el premio mayor. El bote empieza en &e¤2500&f.",
+      "La rueda tiene dos casillas de &e¤100&f, y la de la Calvomática da tres tiradas en lugar de una."
+     ]
+    },
     {
      "icono": "calvoscraft:arma/medianoche",
      "titulo": "Armas especiales",
@@ -48,23 +64,11 @@
      "icono": "calvoscraft:arma/lampara",
      "titulo": "Bazar",
      "cambios": [
-      "Gus tiene ocho objetos nuevos: pollo de goma, dado, bengala, traca, bola de cristal, bola de nieve, paraguas y lámpara maravillosa."
-     ]
-    },
-    {
-     "icono": "calvoscraft:premio_tragaperras",
-     "titulo": "Casino",
-     "cambios": [
-      "La Sala de la Suerte es ahora el Casino, en el Barrio de las Artes. Escribe &e/casino&f y sigue la flecha.",
-      "Hay mesas de Veintiuna y ruletas con crupier, y una carrera de cerdos en el jardín.",
-      "La Megaloot cuesta &e¤150&f y puede darte &e¤5000&f, unos élitros o un bloque de netherita.",
-      "En La Veta se rompen los grupos de cinco o más minerales iguales. Si al caer los demás se forma otro grupo, el premio se multiplica.",
-      "En La Caída, una bola baja entre los clavos hasta una casilla y puede darte &e¤500&f.",
-      "Las pantallas de la entrada muestran los mejores premios y quién los ha ganado.",
-      "En las terrazas de la planta alta hay más mesas y un palco para ver la carrera.",
-      "Cada tragaperras tiene sus propios sonidos, da premio más a menudo y enseña sus premios en el menú.",
-      "Tres coronas dan siempre el premio mayor. El bote empieza en &e¤2500&f.",
-      "La rueda tiene dos casillas de &e¤100&f, y la de la Calvomática da tres tiradas en lugar de una."
+      "Gus tiene ocho objetos nuevos: pollo de goma, dado, bengala, traca, bola de cristal, bola de nieve, paraguas y lámpara maravillosa.",
+      "También vende doce juguetes que salen a la calle. Los más baratos son el avión de papel, a &e¤100&f; el cojín pedorro, a &e¤200&f, y el balón de playa, a &e¤300&f.",
+      "La caja sorpresa cuesta &e¤1000&f. La tarta de nata y la cometa tiburón, &e¤2500&f cada una.",
+      "Y seis para presumir: el platillo volante, la bola de discoteca y el dragón de papel, a &e¤8000&f; el disfraz de dinosaurio y el tiovivo de cuatro plazas, a &e¤12 000&f, y el detonador, que escribe tu nombre en el cielo, a &e¤20 000&f.",
+      "Usa un juguete para sacarlo y vuelve a usarlo para recogerlo. Si te alejas más de 32 bloques, vuelve solo a tu inventario."
      ]
     },
     {
@@ -73,6 +77,7 @@
      "cambios": [
       "Radio Calvos es ahora Musicalvos, la tienda de instrumentos del centro. Escribe &e/instrumentos&f y sigue la flecha hasta Lola Corchea.",
       "Hay ocho nuevos: guitarra eléctrica, violín, acordeón, teclado, saxofón, maracas, pandereta y triángulo.",
+      "Los más baratos son el triángulo, a &e¤100&f; la pandereta, a &e¤200&f, y las maracas, a &e¤300&f.",
       "Pruébalos dentro de la tienda durante 15 segundos antes de comprarlos. Haz clic en uno de los estantes o habla con Lola.",
       "Los que ya tenías siguen siendo tuyos."
      ]
