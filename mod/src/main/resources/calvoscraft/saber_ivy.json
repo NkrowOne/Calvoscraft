@@ -635,6 +635,10 @@
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
  "respuesta": "Habla con Fausto, en la Armería, con el escudo o el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
 
+{"id": "aspectos_material", "tema": "los aspectos de espadas y picos por material",
+ "preguntas": ["aspectos por material", "aspecto para el pico", "skin para el pico", "skins de picos", "cambiar el diseño de mi pico", "aspecto para la espada de netherita", "aspecto para la espada de diamante", "espada del segador", "pico del dragón", "espada del dragón", "espada del cuervo", "espada del bosque", "pico de las runas", "cuánto cuestan los aspectos de los picos", "he mejorado mi espada a netherita y ha perdido el aspecto"],
+ "respuesta": "Fausto vende una espada y un pico para cada material, de la madera a la netherita. Cuestan de 1000 a 12 000 monedas y solo se ponen en ese material. Habla con él con la espada o el pico en la mano: \"/arsenal\"."},
+
 {"id": "instrumentos", "tema": "la tienda de instrumentos",
  "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "tienda de instrumentos", "tienda de música", "cómo consigo la trompeta", "dónde se prueban los instrumentos", "probar un instrumento", "qué vende Lola", "dónde está Musicalvos", "dónde está Radio Calvos", "comprar un violín"],
  "respuesta": "Lola Corchea los vende en Musicalvos, en el centro. Escribe \"/instrumentos\" y sigue la flecha. Puedes probar cualquiera durante 15 segundos dentro de la tienda. El más barato es el triángulo: 100 monedas."},

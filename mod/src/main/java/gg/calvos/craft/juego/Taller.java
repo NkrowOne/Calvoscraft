@@ -12,6 +12,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gg.calvos.craft.CalvosCraft;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -86,6 +87,7 @@ public final class Taller {
 				}))
 				.then(orden("espalda", (j, k) -> espalda(j, Feria.de(k))))
 				.then(literal("aspectos").executes(c -> con(c, Taller::aspectos)))
+				.then(literal("materiales").executes(c -> con(c, Taller::materiales)))
 				.then(literal("aspecto").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, j -> aspecto(j, cual(c), null)))
 					.then(literal("comprar").executes(c -> con(c, j -> preguntarAspecto(j, cual(c)))))
 					.then(literal("comprado").executes(c -> con(c, j -> hacerAspecto(j, cual(c), Aspectos::comprar))))
@@ -235,7 +237,27 @@ public final class Taller {
 		}
 		Ventanas.tienda(j, Arsenal.CLAVE, Arsenal.TITULO, "Para cambiar el aspecto de un arma, sostenla en la mano al hablar con Fausto.", List.of(
 			boton("calvoscraft:arma/medianoche", "&fArmas especiales", "&7Tienes " + cuenta(j).armas.size() + " de " + Armas.TODAS.size(), 220, orden("/taller armas")),
-			boton("calvoscraft:arma/cometa", "&fAspectos", "&7Tienes " + cuenta(j).aspectos.size() + " de " + Aspectos.TODOS.size(), 220, orden("/taller aspectos"))), 1);
+			boton("calvoscraft:arma/cometa", "&fAspectos", "&7Tienes " + cuentaAspectos(j, false), 220, orden("/taller aspectos")),
+			boton("calvoscraft:arma/dragon_espada", "&fAspectos por material", "&7Espadas y picos. Tienes " + cuentaAspectos(j, true), 220, orden("/taller materiales"))), 1);
+	}
+
+	/** Cuántos tiene de los de cada clase. */
+	private static String cuentaAspectos(ServerPlayer j, boolean porMaterial) {
+		List<Aspectos.Aspecto> l = Aspectos.TODOS.stream().filter(a -> a.material() != null == porMaterial).toList();
+		return l.stream().filter(a -> Aspectos.tiene(j, a)).count() + " de " + l.size();
+	}
+
+	/** Una espada y un pico para cada material. */
+	private static void materiales(ServerPlayer j) {
+		if (MenuEscaparate.cabe(j)) {
+			Arsenal.abrir(j, Aspectos.TODOS.getLast().clave(), "Elige el que más te guste.");
+			return;
+		}
+		mostrar(j, Aspectos.TITULO, List.of(texto("&fUna espada y un pico para cada material. Cómpralos una vez y ponlos gratis en las espadas y los picos de ese material.")), Aspectos.TODOS.stream().filter(a -> a.material() != null).sorted(Comparator.comparing(Aspectos.Aspecto::material)).map(a -> botonAspecto(j, a)).toList(), "/arsenal", 2);
+	}
+
+	private static ActionButton botonAspecto(ServerPlayer j, Aspectos.Aspecto a) {
+		return boton(a.modelo(), (Aspectos.tiene(j, a) ? "&a" : "&f") + a.nombre(), "&7" + a.para() + " · " + (Aspectos.tiene(j, a) ? "Tuyo" : "¤" + Texto.numero(a.precio())), 160, orden("/taller aspecto " + a.clave()));
 	}
 
 	static void aspectos(ServerPlayer j) {
@@ -247,13 +269,7 @@ public final class Taller {
 	}
 
 	private static void aspectos(ServerPlayer j, Armas.Tipo tipo) {
-		List<ActionButton> l = new ArrayList<>();
-		for (Aspectos.Aspecto a : Aspectos.TODOS) {
-			if (tipo != null && a.tipo() != tipo) {
-				continue;
-			}
-			l.add(boton(a.modelo(), (Aspectos.tiene(j, a) ? "&a" : "&f") + a.nombre(), "&7" + a.tipo().nombre + " · " + (Aspectos.tiene(j, a) ? "Tuyo" : "¤" + Texto.numero(a.precio())), 160, orden("/taller aspecto " + a.clave())));
-		}
+		List<ActionButton> l = Aspectos.TODOS.stream().filter(a -> tipo == null ? a.material() == null : a.tipo() == tipo && (a.material() == null || Aspectos.puede(j, a))).map(a -> botonAspecto(j, a)).toList();
 		mostrar(j, Aspectos.TITULO, List.of(texto("&fOtro diseño para tu escudo y tus armas. Cómpralo una vez y ponlo gratis en las armas que quieras.")), l, "/arsenal", 3);
 	}
 
@@ -271,7 +287,7 @@ public final class Taller {
 			l.add(boton("gold_ingot", (tiene < a.precio() ? "&7" : "&f") + "Comprar por ¤" + Texto.numero(a.precio()), "&7Tienes ¤" + Texto.numero(tiene), 220, tiene < a.precio() ? null : orden("/taller aspecto " + clave + " comprar")));
 		}
 		String solo = Formularios.usa(j) && !a.enBedrock() ? "\n&7En Minecraft Bedrock verás el de siempre. Los jugadores de Java sí verán este." : "";
-		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Aspectos.muestra(a), "&f&l" + a.nombre() + "\n&7" + a.tipo().nombre), texto("&f" + a.que() + " Solo cambia el aspecto." + solo)), l, "/taller aspectos", 1);
+		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Aspectos.muestra(a), "&f&l" + a.nombre() + "\n&7" + a.para()), texto("&f" + a.que() + " Solo cambia el aspecto." + solo)), l, a.material() == null ? "/taller aspectos" : "/taller materiales", 1);
 	}
 
 	private static void preguntarAspecto(ServerPlayer j, String clave) {

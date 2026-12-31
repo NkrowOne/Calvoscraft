@@ -36,6 +36,8 @@ abstract class MenuEscaparate extends Botonera {
 	/** La ficha de la derecha: dónde empieza el texto y lo que puede medir. */
 	private static final int FICHA = 102, ANCHO = 65, RENGLONES = 8;
 	private static final int POR_FILA = 9, FILAS = 2;
+	/** Dónde empieza cada pestaña y cuánto mide, según cuántas haya: las mismas medidas que en el generador. */
+	private static final int[][] DOS = {{5, 81}, {90, 81}}, TRES = {{5, 54}, {61, 54}, {117, 54}}, CUATRO = {{5, 37}, {44, 32}, {78, 45}, {125, 46}};
 	/** Desde este precio hay que hacer clic dos veces, como en el resto de las tiendas. */
 	protected static final int CARO = Compras.CARO;
 
@@ -114,6 +116,16 @@ abstract class MenuEscaparate extends Botonera {
 		return null;
 	}
 
+	/** En qué casilla de las dos filas va cada uno. */
+	protected int lugar(int n) {
+		return n;
+	}
+
+	/** El color de su casilla mientras no es suyo, o -1. */
+	protected int fondo(Articulo a) {
+		return -1;
+	}
+
 	/** El color elegido de los doce, o -1 si lo que se ve no se tiñe. */
 	protected int tinte() {
 		return -1;
@@ -162,9 +174,18 @@ abstract class MenuEscaparate extends Botonera {
 		return t.name().toLowerCase(java.util.Locale.ROOT);
 	}
 
+	/** La casilla que hay bajo ese punto. */
+	private static int columna(double x) {
+		return (int) Math.round((x - 7) / 18);
+	}
+
 	private double[] deLaPestana(int k) {
-		int ancho = this.pestanas().size() == 3 ? 54 : 81;
-		return new double[] {5 + k * (ancho + (ancho == 54 ? 2 : 4)), ancho};
+		int[] c = (switch (this.pestanas().size()) {
+			case 2 -> DOS;
+			case 3 -> TRES;
+			default -> CUATRO;
+		})[k];
+		return new double[] {c[0], c[1]};
 	}
 
 	@Override
@@ -176,11 +197,12 @@ abstract class MenuEscaparate extends Botonera {
 		Articulo a = this.elegido();
 		MutableComponent t = Toldo.cabecera(this.jugador, this.puesto(), this.nombre(), frase, false).append(LAMINA.pieza(d.getAsJsonObject("cuerpo").getAsJsonArray(this.puesto()).get(this.articulos().size() <= POR_FILA ? 1 : 0).getAsString()));
 		List<String> pestanas = this.pestanas();
+		boolean estrecha = pestanas.size() > 3;
 		for (int k = 0; k < pestanas.size(); k++) {
 			double[] c = this.deLaPestana(k);
 			boolean esta = k == this.pestana;
-			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonArray(esta ? "elegida" : this.puesto()).get(c[1] == 54 ? 0 : 1).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
-				.append(LAMINA.centrar("escaparate_pestana", 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
+			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonObject(esta ? "elegida" : this.puesto()).get(String.valueOf((int) c[1])).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
+				.append(LAMINA.centrar(estrecha ? "escaparate_pestana_chica" : "escaparate_pestana", estrecha ? 6 : 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
 		}
 		List<Articulo> l = this.articulos();
 		boolean estante = l.size() <= POR_FILA;
@@ -189,6 +211,8 @@ abstract class MenuEscaparate extends Botonera {
 				this.etiqueta(t, n, l.get(n));
 			} else if (l.get(n).suyo) {
 				t.append(this.casilla("relleno", n, TUYO));
+			} else if (this.fondo(l.get(n)) >= 0) {
+				t.append(this.casilla("material", n, this.fondo(l.get(n))));
 			}
 			if (l.get(n).clave.equals(a.clave)) {
 				t.append(this.casilla("cerco", n, ORO));
@@ -243,7 +267,8 @@ abstract class MenuEscaparate extends Botonera {
 	}
 
 	private MutableComponent casilla(String cual, int n, int color) {
-		return LAMINA.en(datos().getAsJsonArray(cual).get(n / POR_FILA).getAsString(), 7 + 18 * (n % POR_FILA), 18, color);
+		int c = this.lugar(n);
+		return LAMINA.en(datos().getAsJsonArray(cual).get(c / POR_FILA).getAsString(), 7 + 18 * (c % POR_FILA), 18, color);
 	}
 
 	/** Dónde va cada botón: x, y, ancho y alto. */
@@ -352,8 +377,8 @@ abstract class MenuEscaparate extends Botonera {
 		for (int k = 0; k < pestanas.size(); k++) {
 			int cual = k;
 			double[] c = this.deLaPestana(k);
-			boolean tres = pestanas.size() == 3;
-			this.boton(tres ? 3 * k : 5 * k, tres ? 3 : 5 - k, 1, icono(Items.PAPER, "&f" + pestanas.get(k)), x -> this.irA(cual), c[0], 20, c[1], 13);
+			int primera = columna(c[0]), siguiente = k + 1 < pestanas.size() ? columna(this.deLaPestana(k + 1)[0]) : POR_FILA;
+			this.boton(primera, siguiente - primera, 1, icono(Items.PAPER, "&f" + pestanas.get(k)), x -> this.irA(cual), c[0], 20, c[1], 13);
 		}
 		List<Articulo> l = this.articulos();
 		for (int n = 0; n < Math.min(l.size(), POR_FILA * FILAS); n++) {
@@ -361,8 +386,8 @@ abstract class MenuEscaparate extends Botonera {
 			ItemStack i = a.icono.copy();
 			i.remove(DataComponents.LORE);
 			i.set(DataComponents.ITEM_NAME, Texto.de("&f" + a.nombre + (a.suyo ? " &7· &aTuyo" : "")));
-			this.poner(HUECOS + n, i);
-			this.acciones.put(HUECOS + n, x -> this.elegir(a.clave));
+			this.poner(HUECOS + this.lugar(n), i);
+			this.acciones.put(HUECOS + this.lugar(n), x -> this.elegir(a.clave));
 			if (l.size() <= POR_FILA) {
 				this.poner(HUECOS + POR_FILA + n, con(icono(Items.PAPER, "&f" + a.nombre + (a.suyo ? " &7· &aTuyo" : "")), "nada"));
 				this.acciones.put(HUECOS + POR_FILA + n, x -> this.elegir(a.clave));

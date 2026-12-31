@@ -254,6 +254,15 @@ def de_lista(archivo, nuevo, cual):
     return r
 
 
+def por_material():
+    """Lo que cuesta la espada de cada material, y el pico, que ha de costar lo mismo."""
+    precios = re.findall(r"Armas\.Tipo\.(\w+), Material\.(\w+), ([\d_]+)", lee(JUEGO / "Aspectos.java"))
+    espadas, picos = ({m: int(p.replace("_", "")) for t, m, p in precios if t == cual} for cual in ("ESPADA", "PICO"))
+    if espadas != picos:
+        fallo("Cifras", "Aspectos.java: la espada y el pico de un mismo material no cuestan lo mismo.")
+    return sorted(set(espadas.values()))
+
+
 def tamanos():
     s = lee(JAVA / "ciudad/Plano.java")
     return [int(m) for m in re.findall(r"(?:MEDIANA|GRANDE)\(\"\w+\", (\d+)\)", s)]
@@ -275,6 +284,8 @@ def contadas():
         ("torreta", valor("Bases.java", "PRECIO_TORRETA"), "torretas", "torretas"),
         ("aparato pirata", valor("Pirateo.java", "PRECIO"), "asaltos", None),
         ("viaje a la tumba", valor("ViajeTumba.java", "PRECIO"), "tumba", "tumba"),
+        ("aspectos por material", por_material(), "aspectos-material", None),
+        ("aspectos por material, de menos a más", [min(por_material()), max(por_material())], None, "aspectos_material"),
         ("rueda", valor("Suerte.java", "PRECIO_RUEDA"), "rueda", "suerte"),
         ("bote", valor("Suerte.java", "BOTE"), "tragaperras", None),
         ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
@@ -329,7 +340,8 @@ def en_letra(n):
 def cuentas():
     """Cuántos hay de cada cosa, cuando las novedades o la guía lo dicen con número."""
     hay = {
-        "diseños": len(re.findall(r"new Aspecto\(", lee(JUEGO / "Aspectos.java"))),
+        "diseños": len(re.findall(r"new Aspecto\((?![^\n]*Material\.)", lee(JUEGO / "Aspectos.java"))),  # Los que valen para cualquier material.
+        "aspectos nuevos": len(re.findall(r"new Aspecto\([^\n]*Material\.", lee(JUEGO / "Aspectos.java"))),
         "armas especiales": len(re.findall(r"new Arma\(", lee(JUEGO / "Armas.java"))),
         "instrumentos": len(re.findall(r"new Objeto\([^\n]*Clase\.INSTRUMENTO", lee(JUEGO / "Feria.java"))),
         "ambientes": len(re.findall(r"new Ambiente\(", lee(JUEGO / "Ambientes.java"))),

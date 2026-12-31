@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,16 +16,51 @@ import net.minecraft.world.item.component.CustomData;
 
 /**
  * Otro aspecto para armas corrientes: escudos, espadas, arcos… Solo cambia el dibujo; no tienen habilidad. Se compran una vez y se ponen gratis en cuantas armas propias se quiera.
- * Los modelos salen de herramientas/generar_aspectos.py; los vende Fausto ({@link Arsenal}).
+ * Hay además una espada y un pico para cada material, que solo se ponen en los de ese material.
+ * Los modelos salen de herramientas/generar_aspectos.py y generar_aspectos_material.py; los vende Fausto ({@link Arsenal}).
  */
 final class Aspectos {
 	static final String TITULO = "Aspectos";
 	private static final String MARCA = "calvoscraft_aspecto";
 	private static final int NORMAL = 500;
 
-	record Aspecto(String clave, String nombre, Armas.Tipo tipo, int precio, String que) {
+	/** De qué tiene que ser la espada o el pico. */
+	enum Material {
+		MADERA("madera", "wooden", 0xC98A4E), PIEDRA("piedra", "stone", 0xA9B2C2), COBRE("cobre", "copper", 0xE8894F), HIERRO("hierro", "iron", 0xDCE4F0), ORO("oro", "golden", 0xFFD257), DIAMANTE("diamante", "diamond", 0x62E4E8), NETHERITA("netherita", "netherite", 0xD0707E);
+
+		final String nombre;
+		private final String clave;
+		final int color;
+
+		Material(String nombre, String clave, int color) {
+			this.nombre = nombre;
+			this.clave = clave;
+			this.color = color;
+		}
+
+		boolean es(ItemStack i) {
+			Identifier k = BuiltInRegistries.ITEM.getKey(i.getItem());
+			return k.getNamespace().equals("minecraft") && k.getPath().startsWith(this.clave + "_");
+		}
+	}
+
+	/** @param material el único en el que se puede poner, o null si vale para todos */
+	record Aspecto(String clave, String nombre, Armas.Tipo tipo, Material material, int precio, String que) {
+		Aspecto(String clave, String nombre, Armas.Tipo tipo, int precio, String que) {
+			this(clave, nombre, tipo, null, precio, que);
+		}
+
 		String modelo() {
 			return "calvoscraft:arma/" + this.clave;
+		}
+
+		boolean vale(ItemStack i) {
+			return this.tipo.es.test(i) && (this.material == null || this.material.es(i));
+		}
+
+		/** «Espada» o «Espada de hierro». */
+		String para() {
+			return this.tipo.nombre + (this.material == null ? "" : " de " + this.material.nombre);
 		}
 
 		/** Bedrock no sabe usar estos objetos con otro dibujo. */
@@ -66,7 +102,22 @@ final class Aspectos {
 		new Aspecto("tridente", "Tridente de bronce", Armas.Tipo.TRIDENTE, NORMAL, "Tres puntas de bronce y mango de madera."),
 		new Aspecto("maza_bridas", "Maza de acero", Armas.Tipo.MAZA, NORMAL, "Cabeza de acero con ocho aletas."),
 		new Aspecto("lucero", "Lucero del alba", Armas.Tipo.MAZA, NORMAL, "Bola de acero con pinchos."),
-		new Aspecto("lanza", "Lanza con pendón", Armas.Tipo.LANZA, NORMAL, "Con un pendón azul bajo la punta.")
+		new Aspecto("lanza", "Lanza con pendón", Armas.Tipo.LANZA, NORMAL, "Con un pendón azul bajo la punta."),
+		// Una espada y un pico por material.
+		new Aspecto("bosque_espada", "Espada del bosque", Armas.Tipo.ESPADA, Material.MADERA, 1000, "Raíces retorcidas, con savia verde que brilla."),
+		new Aspecto("runas_espada", "Espada de las runas", Armas.Tipo.ESPADA, Material.PIEDRA, 1000, "Bloques de piedra que flotan, con runas encendidas."),
+		new Aspecto("reloj_espada", "Espada del relojero", Armas.Tipo.ESPADA, Material.COBRE, 2500, "Engranajes a la vista y un reloj en la guarda."),
+		new Aspecto("cuervo_espada", "Espada del cuervo", Armas.Tipo.ESPADA, Material.HIERRO, 2500, "Un cuervo de ojos rojos abre las alas en la guarda."),
+		new Aspecto("sol_espada", "Espada del faraón", Armas.Tipo.ESPADA, Material.ORO, 6000, "Hoja curva de oro, con un escarabajo alado."),
+		new Aspecto("dragon_espada", "Espada del dragón", Armas.Tipo.ESPADA, Material.DIAMANTE, 8000, "Un dragón sujeta la hoja de cristal entre los dientes."),
+		new Aspecto("segador_espada", "Espada del segador", Armas.Tipo.ESPADA, Material.NETHERITA, 12000, "Hoja agrietada con luz roja y una calavera con cuernos."),
+		new Aspecto("bosque_pico", "Pico del bosque", Armas.Tipo.PICO, Material.MADERA, 1000, "Un arco de raíces con hojas y una seta."),
+		new Aspecto("runas_pico", "Pico de las runas", Armas.Tipo.PICO, Material.PIEDRA, 1000, "Piedra grabada, atada con cuerda, y un cristal."),
+		new Aspecto("reloj_pico", "Pico del relojero", Armas.Tipo.PICO, Material.COBRE, 2500, "Cobre con manchas verdes y un engranaje en el centro."),
+		new Aspecto("cuervo_pico", "Pico del cuervo", Armas.Tipo.PICO, Material.HIERRO, 2500, "La cabeza de un cuervo, con el pico de acero."),
+		new Aspecto("sol_pico", "Pico del faraón", Armas.Tipo.PICO, Material.ORO, 6000, "Dos alas de oro y lapislázuli alrededor de un sol."),
+		new Aspecto("dragon_pico", "Pico del dragón", Armas.Tipo.PICO, Material.DIAMANTE, 8000, "Un dragón enroscado en el mango, con alas de cristal."),
+		new Aspecto("segador_pico", "Pico del segador", Armas.Tipo.PICO, Material.NETHERITA, 12000, "Una calavera, dos hoces y un mango de vértebras.")
 	);
 
 	private Aspectos() {
@@ -89,14 +140,16 @@ final class Aspectos {
 
 	/** Los que llevan una anilla del color del material. */
 	private static boolean anilla(Aspecto a) {
-		return a.tipo == Armas.Tipo.ESPADA || a.tipo == Armas.Tipo.LANZA;
+		return a.material == null && (a.tipo == Armas.Tipo.ESPADA || a.tipo == Armas.Tipo.LANZA);
 	}
 
 	private static void poner(ItemStack i, Aspecto a) {
 		quitar(i);
 		CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.putString(MARCA, a.clave));
 		i.set(DataComponents.ITEM_MODEL, Identifier.parse(a.modelo()));
-		repasar(i);
+		if (anilla(a)) {
+			Armas.tenirAnilla(i);
+		}
 	}
 
 	static void quitar(ItemStack i) {
@@ -116,27 +169,32 @@ final class Aspectos {
 		}
 	}
 
-	/** Si la han mejorado en la mesa de herrería, el color de la anilla cambia. */
-	static void repasar(ItemStack i) {
+	/** Lo que lleva en la mano: si lo han mejorado en la mesa de herrería, cambia el color de la anilla o el aspecto deja de valer. */
+	static void repasar(ServerPlayer j, ItemStack i) {
 		Aspecto a = puesto(i);
-		if (a != null && anilla(a)) {
+		if (a == null) {
+			return;
+		}
+		if (!a.vale(i)) {
+			quitar(i);
+			j.sendSystemMessage(Texto.aviso("&fEl aspecto &e" + a.nombre + " &fsolo se puede poner en " + una(a) + ". Se ha quitado, pero sigue siendo tuyo."));
+		} else if (anilla(a)) {
 			Armas.tenirAnilla(i);
 		}
 	}
 
 	/** El arma que puede llevarlo de las que tiene en las manos, o vacío. */
 	private static ItemStack arma(ServerPlayer j, Aspecto a) {
-		return Stream.of(InteractionHand.values()).map(j::getItemInHand).filter(i -> a.tipo.es.test(i) && Armas.puesto(i) == null).findFirst().orElse(ItemStack.EMPTY);
+		return Stream.of(InteractionHand.values()).map(j::getItemInHand).filter(i -> a.vale(i) && Armas.puesto(i) == null).findFirst().orElse(ItemStack.EMPTY);
 	}
 
 	private static String una(Aspecto a) {
-		String n = a.tipo.nombre.toLowerCase();
-		return (n.endsWith("a") ? "una " : "un ") + n;
+		return (a.tipo.nombre.endsWith("a") ? "una " : "un ") + a.para().toLowerCase();
 	}
 
 	/** Los que puede llevar. */
 	static List<Aspecto> para(ItemStack i) {
-		return i.isEmpty() || Armas.puesto(i) != null ? List.of() : TODOS.stream().filter(a -> a.tipo.es.test(i)).toList();
+		return i.isEmpty() || Armas.puesto(i) != null ? List.of() : TODOS.stream().filter(a -> a.vale(i)).toList();
 	}
 
 	static boolean lleva(ServerPlayer j, Aspecto a) {
