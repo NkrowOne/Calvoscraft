@@ -1125,13 +1125,13 @@
 			"capitulos": [
 				{
 					"titulo": "En busca de inspiración",
-					"pide": "Escribo una canción sobre los calvos y no se me ocurre nada. Ve a la radio y a la sala de fiestas y dime qué se escucha.",
+					"pide": "Escribo una canción sobre los calvos y no se me ocurre nada. Ve a Musicalvos y a la Sala de Fiestas y dime qué se escucha.",
 					"pasos": [
 						{
 							"tipo": "visita",
-							"que": "Escucha qué suena en la radio",
-							"sitio": "RADIO CALVOS",
-							"dice": "En Radio Calvos suena una balada sobre un hombre al que abandonó su flequillo. El locutor está llorando."
+							"que": "Escucha qué suena en Musicalvos",
+							"sitio": "MUSICALVOS",
+							"dice": "En Musicalvos suena una balada sobre un hombre al que abandonó su flequillo. Lola está llorando."
 						},
 						{
 							"tipo": "visita",

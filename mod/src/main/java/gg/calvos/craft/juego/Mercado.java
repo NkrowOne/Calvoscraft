@@ -411,7 +411,7 @@ public final class Mercado {
 		};
 	}
 
-	private static String pie(ServerPlayer j, Pestana p, int pagina, int paginas) {
+	private static String paginado(ServerPlayer j, Pestana p, int pagina, int paginas) {
 		return switch (p) {
 			case COMPRAR -> "Página " + (pagina + 1) + " de " + paginas;
 			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Candela ya no compra más hoy" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de ¤" + TOPE;
@@ -563,7 +563,7 @@ public final class Mercado {
 				this.boton(this.tactil ? DESDE[this.pestana.ordinal()] : PRIMERO + 9, 1, 1, libro, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)), 6.2, 52.6, 18.6, 9.8);
 			}
 			if (!this.dibujado) {
-				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + pie(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
+				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + paginado(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
 			}
 			int paginas = paginas(this.jugador.getUUID(), this.pestana);
 			if (paginas > 1) {

@@ -234,10 +234,52 @@ def destello():
     guardar("casino/destello", [lamina(0, -24, 0, 24, 48, "t", EJE)], {"t": Image.fromarray(np.clip(im, 0, 255).astype(np.uint8))})
 
 
+#: Las cuatro casillas del expositor: el centro de cada una y lo que mide. Los objetos los pone el juego (SalaCasino.java, con los mismos números).
+CASILLAS, CASILLA = ((-9.6, 28.2), (9.6, 28.2), (-9.6, 12.4), (9.6, 12.4)), (17.2, 13.4)
+
+
+def expositor(fotos=None):
+    """La vitrina con los premios mayores de la Megaloot: un mueble de nogal y oro, con foco en cada casilla y un frontón con el nombre."""
+    e = Escultura(((-23, 0, -8), (23, 48, 8)), 0.5)
+    b = lambda x0, y0, z0, x1, y1, z1, k=0.4: e.bloque(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), k)
+    e.pon(b(-21, 0, -6, 21, 36.6, 6, 0.6), "nogal")
+    e.pon(b(-22, 0, -7, 22, 2.6, 7, 0.5), "oro")
+    for s in (-1, 1):  # columnas con basa y capitel
+        e.pon(b(s * 20.4 - 1.4, 2, -7, s * 20.4 + 1.4, 36, -4, 0.5), "granate")
+        for y in (2.6, 34.4):
+            e.pon(b(s * 20.4 - 1.9, y, -7.4, s * 20.4 + 1.9, y + 1.8, -3.6, 0.4), "oro")
+    an, al = CASILLA
+    for x, y in CASILLAS:
+        e.pon(np.maximum(b(x - an / 2 - 0.9, y - al / 2 - 0.9, -6.8, x + an / 2 + 0.9, y + al / 2 + 0.9, -4, 0.3), -b(x - an / 2, y - al / 2, -9, x + an / 2, y + al / 2, 9, 0.2)), "oro")
+        e.quita(b(x - an / 2, y - al / 2, -9, x + an / 2, y + al / 2, 3, 0.2))
+        e.pon(b(x - 5, y - al / 2, -4.4, x + 5, y - al / 2 + 1.4, 1.6, 0.4), "granate")  # la peana
+    # El frontón: un cuerpo recto y un arco, con el nombre y una corona de piedras.
+    e.pon(b(-22, 36.4, -7.2, 22, 38, 7, 0.5), "oro")
+    arco = np.maximum(e.disco((0, 38, 0), 21, 4.6, 0.6, giro(x=90)), 37.8 - e.p[..., 1])
+    e.pon(np.maximum(arco * 0.999, e.p[..., 1] - 47.6), "oro")
+    dentro = np.maximum(np.maximum(e.disco((0, 38, 0), 19.6, 9, 0.2, giro(x=90)), 38.8 - e.p[..., 1]), e.p[..., 1] - 46.4)
+    e.quita(np.maximum(dentro, e.p[..., 2] + 3.6))
+    e.tinta(np.maximum(dentro, e.p[..., 2] + 2), "granate")
+    e.tallar(dict(oro=ORO, granate=GRANATE, nogal=NOGAL))
+    vista(e, lejos=(34, 70, 160), alto=(14, 26, 50), angulos=(-80, -55, -28, 0, 28, 55, 80))
+    l, im = e.elementos(EJE)
+    # El fondo de cada casilla: terciopelo con un foco desde arriba.
+    n = 48
+    y, x = np.mgrid[0:n, 0:n] / (n - 1)
+    foco = np.clip(1.05 - np.hypot((x - 0.5) * 1.5, (y - 0.42) * 1.25), 0.16, 1)[..., None]
+    fondo = Image.fromarray(np.clip(np.array((150, 34, 44)) * foco + np.array((70, 48, 22)) * foco ** 3, 0, 255).astype(np.uint8))
+    for cx, cy in CASILLAS:
+        l.append(lamina(2.9, cx - an / 2, cy - al / 2, cx + an / 2, cy + al / 2, "f", EJE))
+    l.append(lamina(-3.75, -17, 38.9, 17, 46.3, "r", EJE))
+    guardar("casino/expositor", l, {"t": im, "f": fondo, "r": dorado("MEGALOOT", 208, 46, 42, 2.6)})
+    if fotos:
+        e.foto(20, 8, 12).save(f"{fotos}/expositor.png")
+
+
 if __name__ == "__main__":
     fotos = sys.argv[1] if len(sys.argv) > 1 else None
     rotulo("casino/letrero", "CASINO", 384, 96, 92, 5, fotos=fotos)
     with ProcessPoolExecutor(4) as turno:
-        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos), turno.submit(gran_premio, fotos), turno.submit(destello),
-                  turno.submit(placa, "casino/maquinas", "MÁQUINAS", 256, 64, 46, 3, fotos), turno.submit(placa, "casino/mesas", "MESAS", 256, 64, 46, 3), turno.submit(placa, "casino/terrazas", "TERRAZAS", 128, 32, 22, 2)]:
+        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos), turno.submit(gran_premio, fotos), turno.submit(expositor, fotos), turno.submit(destello),
+                  turno.submit(placa, "casino/maquinas", "MÁQUINAS", 256, 64, 46, 3, fotos), turno.submit(placa, "casino/mesas", "MESAS", 256, 64, 46, 3), turno.submit(placa, "casino/terrazas", "MÁS MESAS", 128, 32, 22, 2)]:
             q.result()

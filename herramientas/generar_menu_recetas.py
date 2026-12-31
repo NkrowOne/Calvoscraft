@@ -12,9 +12,11 @@ from generar_menu_calvomatica import escritura
 from generar_menu_ivy import BLANCO, CARTA, CARTA2, CLARO, E, ESPACIOS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SUAVE, VERDE, Lienzo, piezas, tono, velo
 
 #: La cuadrícula, dentro del cofre: x de cada columna, y de cada fila.
-X, Y, SALE = (8, 26, 44), (36, 54, 72), 80
+X, Y, SALE = (8, 26, 44), (54, 72, 90), 80
+#: Las filas de la lista: cinco arriba y tres abajo.
+FILAS = [35 + 18 * f for f in range(5)] + [139 + 18 * f for f in range(3)]
 #: Dónde se apoya cada renglón de materiales.
-RENGLONES = [52.4 + 7.2 * n for n in range(6)]
+RENGLONES = [52.4 + 7.2 * n for n in range(10)]
 
 
 def ficha(l, x, y, w, h, r=6):
@@ -26,12 +28,6 @@ def ficha(l, x, y, w, h, r=6):
 def hueco(l, x, y):
     l.caja(x - 0.8, y - 0.8, 17.6, 17.6, 3, (9, 14, 27))
     l.caja(x - 0.1, y - 0.1, 16.2, 16.2, 2.4, (13, 20, 38))
-
-
-def lista():
-    l = Lienzo(4, 32, 168, 76)
-    ficha(l, 5, 33.4, 166, 73.6)
-    return velo(l.lista())
 
 
 def ficha_objeto():
@@ -61,17 +57,24 @@ def foto(nombre):
 
 
 def receta():
-    l = Lienzo(4, 32, 168, 76)
-    ficha(l, 5, 33.4, 96, 73.6)
-    ficha(l, 104, 33.4, 67, 73.6)
+    l = Lienzo(4, 32, 168, 95)
+    ficha(l, 5, 34.5, 96, 89.5)
+    ficha(l, 104, 34.5, 67, 89.5)
     # Dónde se fabrica
-    l.caja(6.4, 90, 93.2, 15.8, 5, CARTA2)
+    l.caja(6.4, 107.2, 93.2, 15.8, 5, CARTA2)
     # La flecha
     for d, color in ((0.9, (10, 16, 32)), (0, SUAVE)):
-        l.trazo([(65.6, 62 + d), (74.4, 62 + d)], 2.4, color)
-        l.forma([(72.2, 57.4 + d), (77.4, 62 + d), (72.2, 66.6 + d)], color)
-    l.texto("Materiales", 137.5, 43, 7, BLANCO, "ms")
-    l.caja(110, 45.6, 55, 0.6, 0, LINEA)
+        l.trazo([(65.6, 80 + d), (74.4, 80 + d)], 2.4, color)
+        l.forma([(72.2, 75.4 + d), (77.4, 80 + d), (72.2, 84.6 + d)], color)
+    l.texto("Materiales", 137.5, 43.4, 7, BLANCO, "ms")
+    l.caja(110, 45.8, 55, 0.6, 0, LINEA)
+    return velo(l.lista())
+
+
+def uso():
+    """El hueco de algo que se fabrica con el objeto."""
+    l = Lienzo(0, 0, 18, 18)
+    l.caja(0.6, 0.6, 16.8, 16.8, 3.4, CARTA2)
     return velo(l.lista())
 
 
@@ -112,17 +115,6 @@ def flechas(x1, x2, y, r):
     return velo(l.lista()), x0, int(y) - 1
 
 
-def buscar():
-    l = Lienzo(117, 107, 55, 17)
-    l.caja(118, 109.2, 53, 13.6, 6, (150, 88, 20))
-    l.caja(118, 108, 53, 13.4, 6, tono((255, 226, 130), ORO, 108, 121))
-    l.trazo([(130.6, 116.4), (133, 118.8)], 1.3, (62, 38, 8))
-    l.disco(128.6, 114, 3.1, (62, 38, 8))
-    l.disco(128.6, 114, 1.9, (255, 214, 104))
-    l.texto("Buscar", 150, 117.6, 8, (62, 38, 8), "ms")
-    return l.lista()
-
-
 def main():
     for viejo in (RES / "textures/font").glob("recetas_*.png"):
         viejo.unlink()
@@ -133,9 +125,9 @@ def main():
         return piezas(im, x, y, letras, prov, f"recetas_{nombre}")
 
     trozos = {
-        "lista": pieza(lista(), 4, 32, "lista"), "receta": pieza(receta(), 4, 32, "receta"), "buscar": pieza(buscar(), 117, 107, "buscar"),
-        "flechas_lista": pieza(*flechas(62.4, 99.6, 108.3, 7), "flechas_lista"), "flechas_receta": pieza(*flechas(114.6, 146.6, 91, 7), "flechas_receta"),
-        "fichas": [pieza(ficha_objeto(), 7 + 54 * c, 35 + 18 * f, "ficha") for f in range(4) for c in range(3)],
+        "receta": pieza(receta(), 4, 32, "receta"), "usos": [pieza(uso(), 7 + 18 * c, y, "uso") for y in FILAS[5:] for c in range(9)],
+        "flechas_lista": pieza(*flechas(62.4, 99.6, 198.3, 7), "flechas_lista"), "flechas_receta": pieza(*flechas(9.5, 82.5, 36.6, 7), "flechas_receta"),
+        "fichas": [pieza(ficha_objeto(), 7 + 54 * c, FILAS[f], "ficha") for f in range(8) for c in range(3)],
         "fotos": {n: pieza(foto(n), 106, -2, f"foto_{n}") for n in (f"mueble_{m}" for m in ("salon", "dormitorio", "cocina", "bano", "jardin", "asientos", "almacenaje", "iluminacion", "estatuas", "adornos"))},
         "casillas": [pieza(casilla(), x - 1, y - 1, "casilla") for y in Y for x in X],
         "salen": [pieza(sale(), SALE - 3, y - 1, "sale") for y in Y],
@@ -143,7 +135,7 @@ def main():
     }
     (RES / "font/recetas.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
-    for t in (("nombre", 13, 13), ("nombre_chico", 9, 12), ("hoja_lista", 6.4, 117.4), ("hoja_receta", 5.8, 100), ("donde", 6.4, 100.2), *((f"ficha{f}_{n}", 5.4, 35 + 18 * f + y) for f in range(4) for n, y in enumerate((7.9, 10.9, 14.3))), *((f"fichita{f}_{n}", 4.7, 35 + 18 * f + y) for f in range(4) for n, y in enumerate((8, 10.6, 13.6))), *((f"renglon{n}", 5.8, y) for n, y in enumerate(RENGLONES))):
+    for t in (("nombre", 13, 13), ("nombre_chico", 9, 12), ("hoja_lista", 6.4, 207.4), ("hoja_receta", 7, 46.2), ("donde", 6.4, 117.4), ("nada", 7.4, 164), ("nada0", 6.2, 173), *((f"ficha{f}_{n}", 5.4, FILAS[f] + y) for f in range(8) for n, y in enumerate((7.9, 10.9, 14.3))), *((f"fichita{f}_{n}", 4.7, FILAS[f] + y) for f in range(8) for n, y in enumerate((8, 10.6, 13.6))), *((f"renglon{n}", 5.8, y) for n, y in enumerate(RENGLONES))):
         medidas |= dict([escritura("recetas_" + t[0], *t[1:])])
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_recetas.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 

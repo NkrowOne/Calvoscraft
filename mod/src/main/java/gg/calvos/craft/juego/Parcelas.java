@@ -16,6 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -141,7 +142,7 @@ public final class Parcelas {
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
 		public Set<String> lugares = new TreeSet<>();
 		public Set<String> lugaresAvisados = new TreeSet<>();
-		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		/** El Casino: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
 		public String suerteObjeto;
@@ -461,7 +462,12 @@ public final class Parcelas {
 	}
 
 	public static List<String> amigos(UUID dueno) {
-		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct().map(Parcelas::nombre).sorted().toList();
+		return suyos(dueno).map(Parcelas::nombre).sorted().toList();
+	}
+
+	/** Las cuentas de sus amigos. */
+	static Stream<UUID> suyos(UUID dueno) {
+		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
 	}
 
 	static boolean esAmigo(UUID dueno, UUID quien) {
@@ -486,6 +492,11 @@ public final class Parcelas {
 
 	public static String nombre(UUID id) {
 		return datos.nombres.getOrDefault(id, "desconocido");
+	}
+
+	/** El nombre de cada cuenta que ha entrado en el servidor. Solo para leer. */
+	static Map<UUID, String> jugadores() {
+		return Collections.unmodifiableMap(datos.nombres);
 	}
 
 	/** El de quien haya entrado alguna vez en el servidor. */
@@ -564,7 +575,7 @@ public final class Parcelas {
 	}
 
 	static double bote() {
-		return datos.bote;
+		return Math.max(Suerte.BOTE, datos.bote); // El guardado puede venir de cuando empezaba con menos.
 	}
 
 	/** Se guarda con el siguiente cambio. */

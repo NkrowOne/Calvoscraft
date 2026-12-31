@@ -188,6 +188,14 @@ def trajes():
     t.pinta("cuerpo", lambda c, x, y: (246, 250, 248) if c == "espalda" and (x, y) in ((3, 3), (4, 3), (5, 3), (3, 4), (5, 4), (3, 5), (5, 5), (3, 6), (5, 6), (2, 7), (3, 7), (4, 7), (5, 7), (2, 8), (4, 8)) else None, True)  # una corchea a la espalda
     t.pinta("brazo_d brazo_i", lambda c, x, y: (232, 90, 70) if c not in ("arriba", "abajo") and y == 9 else None, True).guardar()
 
+    t = Traje("roque", (226, 176, 142)).ropa((200, 190, 168), 6, (60, 68, 86), (46, 36, 32)).cara((84, 104, 124), (74, 54, 44), "seria", (226, 120, 96)).barba((92, 66, 52))
+    t.delantal((110, 70, 40), (78, 48, 28)).pinta("cuerpo", lambda c, x, y: METAL if c == "frente" and (x, y) in ((1, 2), (6, 2)) else (58, 36, 24) if c == "frente" and y == 7 and x in (2, 3, 4, 5) else None, True)
+    t.pinta("cuerpo", lambda c, x, y: (78, 48, 28) if c == "espalda" and abs(x - 3.5) == abs(y - 3.5) and y < 7 else None, True)  # las correas, cruzadas
+    t.pinta("brazo_d brazo_i", lambda c, x, y: (78, 48, 28) if c not in ("arriba", "abajo") and y == 8 else (128, 84, 48) if c == "abajo" or c != "arriba" and y > 8 else None, True)  # guantes de cuero
+    for x, y in ((2, 9), (5, 10), (4, 5)):  # hollín
+        t.pinta("cuerpo", lambda c, i, j, x=x, y=y: (62, 42, 32) if c == "frente" and (i, j) == (x, y) else None, True)
+    t.guardar()
+
     t = Traje("pura", (242, 204, 182)).ropa((190, 160, 220), 12, (120, 84, 130), (90, 60, 70)).cara((110, 130, 160), (232, 232, 236), "sonrisa", (250, 150, 150)).arrugas().gafas(ORO, (214, 236, 250))
     t.pinta("cuerpo", lambda c, x, y: (250, 240, 236) if c == "frente" and x in (3, 4) else ORO if c == "frente" and x == 5 and y % 3 == 1 else None)
     t.pinta("pierna_d pierna_i", lambda c, x, y: (134, 96, 146) if c not in ("arriba", "abajo") and y < 9 and not (x + y) % 4 else (120, 84, 130) if c not in ("arriba", "abajo") and y < 9 else None, True).guardar()
@@ -344,6 +352,17 @@ def cabezas():
     os = liso((44, 48, 62), 0.03)
     m.caja(-7.6, 8.6, -1.2, 7.6, 10.2, 1.2, os).par(7.4, 1.6, -0.9, 8.6, 9.6, 0.9, os).par(7.3, -3.2, -2.8, 9.3, 2.6, 2.8, liso((232, 90, 70))).par(9.2, -2.2, -1.8, 9.9, 1.6, 1.8, (250, 204, 92))
     m.caja(8.2, -3.6, -7.2, 8.9, -2.9, -1.4, os).caja(3.6, -3.6, -8.2, 8.9, -2.9, -7.5, os).caja(2.0, -4.2, -8.8, 4.0, -2.4, -7.2, liso((30, 32, 42)))
+
+    m = nuevo("roque")  # pelo peinado hacia atrás con coleta, barbaza con un aro y gafas de soldador en la frente
+    ca = lambda p: por((98, 70, 54), 0.78 + 0.36 * azar(p.i, p.j // 3, p.cara))
+    canas = lambda p: por((176, 164, 152), 0.84 + 0.24 * azar(p.i, p.j // 3, p.cara))
+    m.caja(-6.9, 4.8, -6.6, 6.9, 7.8, 7.0, ca).caja(-5.8, 7.6, -5.8, 5.8, 8.8, 6.0, ca).caja(-6.9, -1.4, 2.4, 6.9, 5.0, 7.5, ca).par(6.2, 0.4, -4.4, 7.3, 5.0, 2.6, canas)
+    m.caja(-2.0, 1.6, 7.2, 2.0, 5.0, 9.6, ca).caja(-2.3, 2.8, 8.4, 2.3, 4.2, 10.0, CUERO).caja(-1.6, -5.6, 8.0, 1.6, 2.4, 10.4, ca, (-8, 0, 0), (0, 2.4, 9))
+    m.par(5.4, -5.8, -7.2, 7.2, 0.6, -1.4, ca).caja(-5.8, -7.2, -7.9, 5.8, -3.4, -5.6, ca).par(1.6, -3.6, -7.9, 5.8, -1.6, -6.3, ca)
+    m.caja(-4.4, -10.2, -7.9, 4.4, -7.0, -5.4, ca).caja(-2.6, -12.6, -7.7, 2.6, -10.0, -5.4, canas).caja(-1.8, -13.6, -7.9, 1.8, -12.4, -5.2, METAL).caja(-1.3, -15.4, -7.4, 1.3, -13.4, -5.6, canas)
+    m.par(0, -2.9, -8.4, 3.6, -1.3, -6.4, ca, (0, 0, -8)).par(3.2, -3.6, -8.3, 5.4, -2.0, -6.4, ca, (0, 0, -26))
+    ne = liso((48, 44, 50), 0.05)
+    m.caja(-7.3, 4.6, -7.3, 7.3, 5.9, 7.7, ne).par(0.7, 3.4, -8.9, 5.3, 7.4, -6.8, liso((150, 104, 56))).par(1.4, 4.1, -9.3, 4.6, 6.7, -8.7, liso((70, 176, 130), 0.05), luz=5).caja(-0.9, 4.6, -8.5, 0.9, 5.8, -7.2, ne)
 
     m = nuevo("pura")  # gorro de lana con pompón y orejeras
     la = tejido((236, 120, 140), (250, 214, 200))

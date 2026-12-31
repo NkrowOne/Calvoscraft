@@ -54,8 +54,9 @@ class Foto:
         luz = 1.0 if abs(normal[2]) > 0.75 else 1.04 if normal[1] > 0.6 else 0.86
         color = np.concatenate([np.minimum(255, color[..., :3] * luz), color[..., 3:]], -1)
         bien = (color[..., 3] > 128) & (p[..., 1] > self.corte)
-        self.puntos.append(p[bien] @ self.camara.T)
-        self.colores.append(color[bien])
+        # En pequeño: un modelo con muchas caras son cientos de millones de puntos.
+        self.puntos.append((p[bien] @ self.camara.T).astype(np.float32))
+        self.colores.append(color[bien].round().astype(np.uint8))
 
     def modelo(self, ruta, sitio, tamano=1.0):
         """Un modelo de objeto del paquete de recursos."""
@@ -91,7 +92,7 @@ class Foto:
         y = (n - (puntos[:, 1] - puntos[:, 1].min()) * self.escala).astype(int) - 1
         dentro = (x >= 0) & (x < n) & (y >= 0) & (y < n)
         lienzo = np.zeros((n, n, 4), np.uint8)
-        lienzo[y[dentro], x[dentro]] = colores[dentro].round()
+        lienzo[y[dentro], x[dentro]] = colores[dentro]
         return Image.fromarray(lienzo, "RGBA").resize((self.lado, self.lado), Image.Resampling.LANCZOS)
 
 

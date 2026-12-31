@@ -108,7 +108,7 @@
 	"noria": "noria, cabina*, rueda gigante, avioneta",
 	"subir": "subir, subo, montarme, subirme, montar en",
 	"gratis": "gratis, gratuit*",
-	"suerte": "tragaperra*, tragamoneda*, slots, casino, azar, apost*, apuesta*, ruleta*, rueda de la suerte, sala de la suerte, bote, jackpot",
+	"suerte": "tragaperra*, tragamoneda*, slots, casino, azar, apost*, apuesta*, ruleta*, rueda de la suerte, sala de la suerte, crupier*, blackjack, bote, jackpot",
 	"calvomatica": "calvomatic*, gacha, tirada*, tirar, capsula*, cabeza gigante",
 	"gorro": "gorro*, sombrero*, corona*, halo, casco de obra",
 	"aura": "aura*, particula*",
@@ -132,10 +132,10 @@
 	"vender": "vend*, vent*, sell, comerci*, trade, tradear, intercambi*, subasta*",
 	"sastreria": "sastre*, sastra, tienda de ropa",
 	"bazar": "bazar, matasuegras, pompero*, confeti, pollo de goma, dado, dado gigante, bengala*, traca, bola de cristal, bola de nieve de feria, paraguas, lampara maravillosa, lampara magica, genio, pistola de agua, juguete*",
-	"instrumento": "instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, maraca*, pandereta*, triangulo, acordeon*, violin*, saxo*, saxofon*, teclado para tocar, keytar, radio calvos, lola",
+	"instrumento": "instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, maraca*, pandereta*, triangulo, acordeon*, violin*, saxo*, saxofon*, teclado para tocar, keytar, musicalvos, radio calvos, lola",
 	"tienda_musica": "tienda de musica, tienda de instrumentos",
 	"fausto": "fausto, petardo, inventor",
-	"taller": "taller, vitrina",
+	"taller": "taller, vitrina, roque, herrer*, forja, desguaz*, desguac*, grabar, grabado",
 	"armeria": "armeri*, casilda, armero",
 	"arma": "arma, armas, armadura*, espada*, arco y flechas, kit, kits, pocion*",
 	"comida": "comida*, comer, como carne, pan, alimento*, pizz*, vito, hamburguesa*",
@@ -576,7 +576,7 @@
  "respuesta": "Gus Bemol vende juguetes y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. También salen en la cápsula de feria de la Calvomática."},
 
 {"id": "arsenal", "tema": "la tienda de armas especiales",
- "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras"],
+ "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras", "comprar la motosierra", "dónde está la espada de hielo", "arco de huesos"],
  "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos que puedes ponerle."},
 
 {"id": "aspecto", "tema": "las armas especiales",
@@ -584,21 +584,32 @@
  "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Si una se queda sin durabilidad, repárala en \"/taller\"."},
 
 {"id": "aspectos", "tema": "los aspectos para escudos y armas",
- "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos"],
+ "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
  "respuesta": "Habla con Fausto, en la Armería, con el escudo o el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
 
+{"id": "instrumentos", "tema": "la tienda de instrumentos",
+ "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "tienda de instrumentos", "tienda de música", "cómo consigo la trompeta", "dónde se prueban los instrumentos", "probar un instrumento", "qué vende Lola", "dónde está Musicalvos", "dónde está Radio Calvos", "comprar un violín"],
+ "respuesta": "Lola Corchea los vende en Musicalvos, en el centro. Escribe \"/instrumentos\" y sigue la flecha. Puedes probar cualquiera durante 15 segundos dentro de la tienda."},
 {"id": "tocar", "tema": "tocar un instrumento",
  "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
  "respuesta": "Llévalo en la mano y haz clic derecho: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y haz clic para que suene una melodía. No lo pierdes al morir.",
  "bedrock": "Llévalo en la mano y úsalo: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y úsalo para que suene una melodía. No lo pierdes al morir."},
 
-{"id": "instrumentos", "tema": "la tienda de instrumentos",
- "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "cómo consigo la trompeta", "tienda de instrumentos", "tienda de música", "probar un instrumento", "qué vende Lola", "dónde está Radio Calvos", "comprar un violín"],
- "respuesta": "Lola vende instrumentos en Radio Calvos, en el centro, y allí puedes probarlos durante 15 segundos. Escribe \"/instrumentos\" y sigue la flecha."},
+{"id": "taller", "tema": "el taller de Roque",
+ "preguntas": ["qué es el taller", "dónde está el taller", "quién es Roque", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
+ "respuesta": "Escribe \"/taller\" en la ciudad y sigue la flecha hasta Roque: repara, mejora, graba y desguaza tu equipo. En su vitrina hay tres piezas encantadas, que cambian cada día."},
 
-{"id": "taller", "tema": "el taller de Casilda",
- "preguntas": ["qué es el taller", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
- "respuesta": "Escribe \"/taller\" en la ciudad con el objeto en la mano para repararlo por monedas. En la vitrina del día hay tres piezas encantadas, que cambian cada día."},
+{"id": "taller_mejorar", "tema": "mejorar los encantamientos",
+ "preguntas": ["subir el nivel de un encantamiento", "mejorar mi espada con monedas", "mejorar un encantamiento", "pagar por un encantamiento", "poner filo a mi espada", "encantar con monedas"],
+ "respuesta": "Roque, el herrero, sube nivel a nivel los encantamientos de tu equipo o añade otros por monedas. Escribe \"/taller\", sigue la flecha y elige «Mejorar»."},
+
+{"id": "taller_grabar", "tema": "poner nombre a un objeto",
+ "preguntas": ["cómo pongo nombre a mi espada", "cambiar el nombre de un objeto", "grabar un nombre", "poner un nombre de color", "renombrar mi pico", "quitar el nombre de mi espada"],
+ "respuesta": "Escribe \"/taller\", sigue la flecha hasta Roque y elige «Grabar nombre». Cuesta 100 monedas y hay seis colores. Borrarlo es gratis."},
+
+{"id": "taller_desguazar", "tema": "desguazar equipo viejo",
+ "preguntas": ["qué hago con las armaduras viejas", "recuperar el hierro de una armadura", "desguazar una espada", "romper una armadura para recuperar diamantes", "reciclar herramientas"],
+ "respuesta": "Roque desguaza en su taller el equipo de cuero, cobre, hierro, oro y diamante y te devuelve parte del material: cuanto menos gastado, más recibes. Escribe \"/taller\" y sigue la flecha."},
 
 {"id": "ambiente", "tema": "el ambiente de tu parcela",
  "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
@@ -626,7 +637,7 @@
 
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
- "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, elige para quién es, introduce los objetos en la caja y pulsa «Enviar paquete». Puedes tener hasta 6 objetos en el buzón de cada jugador, y le llegan aunque no esté en línea."},
+ "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, busca al jugador con tres letras de su nombre, introduce los objetos en la caja y pulsa «Enviar paquete». Caben 6 por jugador, y le llegan aunque no esté en línea."},
 
 {"id": "paquetes_recoger", "tema": "recoger tus paquetes",
  "preguntas": ["cómo recojo un paquete", "recoger el paquete que me han enviado", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
@@ -719,7 +730,7 @@
  "respuesta": "Sigue los carteles de «Salida» de las calles: te llevan a la puerta más cercana de las veinte que tiene la muralla. Si quieres explorar lejos, escribe \"/salvaje\"."},
 {"id": "barrios", "tema": "los barrios y qué hay en ellos",
  "preguntas": ["qué barrios hay", "qué es el barrio de las artes", "dónde está el barrio de las artes", "qué barrios tiene la ciudad", "qué hay en el barrio del sur", "dónde está el lago", "dónde está el palacio", "cómo llego al barrio norte", "qué sitios bonitos hay", "dónde está el parque infantil", "dónde está la pista de baloncesto"],
- "respuesta": "Alrededor de la plaza están los barrios Norte, Sur, Este y Oeste. Más al sur está el Barrio de las Artes, con un lago, un palacio y jardines. Ve en un momento desde cualquier poste de viaje."},
+ "respuesta": "Alrededor de la plaza están los barrios Norte, Sur, Este y Oeste. Más al sur está el Barrio de las Artes, con un lago, el Casino y jardines. Ve en un momento desde cualquier poste de viaje."},
 {"id": "salvaje", "tema": "salir al mundo salvaje",
  "preguntas": ["cómo salgo de la ciudad", "ir al mundo salvaje", "dónde está el survival", "cómo exploro", "rtp", "salir a explorar", "jugar en supervivencia"],
  "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
@@ -742,26 +753,26 @@
 
 {"id": "noria", "tema": "subir a la noria",
  "preguntas": ["cómo subo a la noria", "dónde está la noria", "cómo bajo de la noria", "salir de la noria", "montar en la noria"],
- "respuesta": "Escribe \"/noria\" para ir hasta ella y haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
+ "respuesta": "Escribe \"/noria\" y sigue la flecha hasta ella, en el Barrio Oeste. Haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
- "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+ "respuesta": ["Es la máquina de bolas gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\" y sigue la flecha hasta ella.", "Escribe \"/calvomatica\" y sigue la flecha. Junto a la máquina, haz clic en ella para conseguir gorros y auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
  "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
- "respuesta": "Si te toca un premio que ya tienes, recibes vales. Canjéalos por un gorro o un aura en «Mi colección» (\"/perfil\") o por lo que te falte en la Armería, el Bazar, Radio Calvos y la Sastrería."},
+ "respuesta": "Si te toca un premio que ya tienes, recibes vales. Canjéalos por un gorro o un aura en «Mi colección» (\"/perfil\") o por lo que te falte en la Armería, el Bazar, Musicalvos y la Sastrería."},
 
 {"id": "tragaperras_gratis", "tema": "las tiradas gratis de las tragaperras",
  "preguntas": ["cómo consigo tiradas gratis para las tragaperras", "dónde uso las tiradas gratis de las tragaperras", "se puede jugar gratis a las tragaperras"],
- "respuesta": "La Calvomática puede darte dos tiradas gratis para las tragaperras. Valen en cualquiera de ellas y se usan antes que tus monedas. Escribe \"/suerte\" para llegar."},
-{"id": "suerte", "tema": "la Sala de la Suerte",
- "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos"],
- "respuesta": "Está en el Palacio de las Artes. La rueda es gratis una vez al día; después cuesta 50 monedas. Las tragaperras cuestan 10, 25 o 50; la de la mina da materiales. Para ver los premios de cada una, haz clic en su tabla. Escribe \"/suerte\"."},
+ "respuesta": "La Calvomática puede darte dos tiradas gratis para las tragaperras. Valen en cualquiera de ellas y se usan antes que tus monedas. Escribe \"/casino\" para llegar."},
+{"id": "suerte", "tema": "el Casino",
+ "preguntas": ["dónde está el casino", "dónde está la sala de la suerte", "dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos"],
+ "respuesta": "Está al sur, en el Barrio de las Artes. La rueda es gratis una vez al día; después cuesta 50 monedas. Las tragaperras cuestan 10, 25 o 50; la de la mina da materiales. Para ver los premios de cada una, haz clic en su tabla. Escribe \"/casino\"."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
- "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También pueden tocarte en la propia Calvomática o en la rueda de la Sala de la Suerte, y las dan algunos eventos."},
+ "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También pueden tocarte en la propia Calvomática o en la rueda del Casino, y las dan algunos eventos."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
@@ -984,7 +995,7 @@
 
 {"id": "encantar", "tema": "encantar y reparar tu equipo",
  "preguntas": ["cómo encanto una espada", "cómo encanto", "mesa de encantamientos", "conseguir mejores encantamientos", "cómo reparo mi pico", "reparar una armadura", "arreglar mi espada"],
- "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, junta la pieza con su material en un yunque."},
+ "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, usa un yunque o paga a Roque en su taller: \"/taller\"."},
 
 {"id": "dormir", "tema": "dormir y pasar la noche",
  "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir", "cuántos tienen que dormir para que sea de día", "hace falta que duerman todos"],

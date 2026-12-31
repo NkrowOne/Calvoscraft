@@ -141,9 +141,9 @@ final class MenuMochila extends Botonera {
 		}
 		ItemStack suya = Mochila.ampliable(this.jugador);
 		boolean dos = !suya.isEmpty();
-		this.boton(45, dos ? 4 : 9, 1, this.comprar(), x -> this.pagarla(), 5, 108, dos ? 82 : 166, 14.6);
+		this.boton(45, dos ? 4 : 9, 1, this.comprar(), x -> this.pagarla(), 5, 110, dos ? 82 : 166, 14.6);
 		if (dos) {
-			this.boton(49, 5, 1, this.ampliar(suya), x -> this.ampliarla(), 89, 108, 82, 14.6);
+			this.boton(49, 5, 1, this.ampliar(suya), x -> this.ampliarla(), 89, 110, 82, 14.6);
 		}
 		if (!Mochila.mejorable(this.jugador).isEmpty()) {
 			this.boton(3, 6, 1, this.mejora(), x -> this.mejorarla(), 55, Toldo.PESTANAS, 116, Toldo.ALTO);

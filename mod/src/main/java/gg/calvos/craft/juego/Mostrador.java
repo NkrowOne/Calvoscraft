@@ -29,6 +29,7 @@ public final class Mostrador {
 		PUESTOS.put(Instrumentos.CLAVE, Instrumentos::abrir);
 		PUESTOS.put(Comida.CLAVE, Comida::abrir);
 		PUESTOS.put(Paqueteria.CLAVE, Paqueteria::abrir);
+		PUESTOS.put(MenuTaller.CLAVE, MenuTaller::abrir);
 		// Uno por mesa del Casino. Los que no estén en la ciudad no salen.
 		for (int i = 0; i < 8; i++) {
 			int mesa = i;

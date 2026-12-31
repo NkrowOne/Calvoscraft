@@ -330,7 +330,7 @@ public final class VentanaDibujada {
 			return tabla(lineas, c, marcas.get("tabla"), x, cabe);
 		}
 		List<Component> cifras = c.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("cifra")).toList();
-		if (cabe >= CON_CIFRAS - 2 * MARGEN && cifras.size() == 3) {
+		if (cabe >= CON_CIFRAS - 2 * MARGEN && cifras.size() == 3 && !marcas.containsKey("cartel")) {
 			// Con sitio de sobra, en columnas: arriba qué es y debajo cuánto.
 			MutableComponent arriba = Component.empty(), abajo = Component.empty();
 			for (int i = 0; i < 3; i++) {
@@ -348,7 +348,22 @@ public final class VentanaDibujada {
 			return true;
 		}
 		if (marcas.containsKey("cifras")) {
-			if (cifras.size() < 3 && Marca.leer(cifras.getFirst()).containsKey("monedas")) {
+			if (marcas.containsKey("cartel")) {
+				// El bote, con su nombre encima y las cifras grandes; debajo, las demás en su renglón.
+				String[] bote = cifras.getFirst().getString().strip().split(": ", 2);
+				String nombre = conocido(bote[0], GRUESA);
+				if (nombre == null) {
+					return false;
+				}
+				int cuanto = Integer.parseInt(marcas.get("cuanto"));
+				lineas.add(LAMINA.escribir("ventana_gruesa", GRUESA, x + (cabe - LAMINA.ancho(nombre, GRUESA)) / 2, nombre, ORO));
+				lineas.add(Component.empty());
+				lineas.add(Monedero.en(x + (cabe + Monedero.ancho(cuanto)) / 2, CENTRO, cuanto));
+				cifras = c.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("cifras")).flatMap(q -> q.getSiblings().stream()).filter(q -> Marca.leer(q).containsKey("cifra")).toList();
+				if (!cifras.isEmpty()) {
+					lineas.add(Component.empty());
+				}
+			} else if (cifras.size() < 3 && Marca.leer(cifras.getFirst()).containsKey("monedas")) {
 				// Las monedas, en grande y en el centro: ocupan dos renglones.
 				int tengo = Integer.parseInt(cifras.getFirst().getString().replaceAll("\\D", ""));
 				lineas.add(Component.empty());

@@ -1,5 +1,6 @@
 package gg.calvos.craft.ciudad;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
@@ -8,11 +9,19 @@ import gg.calvos.craft.juego.Texto;
 import gg.calvos.craft.juego.VentanaDibujada;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -28,7 +37,9 @@ public final class SalaCasino {
 	/** Cada premio ocupa cuatro renglones de texto, el último en blanco, y la cara, uno de letra cuatro veces mayor. */
 	private static final int RENGLON = 10, RENGLONES = 4, CARA = 8;
 	private static final float LETRA = FILA / (RENGLONES * RENGLON);
-	private static final int ANCHO = 98;
+	/** El centro de cada casilla de la vitrina, como la ve quien la mira: arriba, a la izquierda y a la derecha; abajo, igual. En puntos del modelo. */
+	private static final float[][] CASILLAS = {{-9.6F, 28.2F}, {9.6F, 28.2F}, {-9.6F, 12.4F}, {9.6F, 12.4F}};
+	private static final int ANCHO = 98, CENTRADO = Math.round(2 * ((-MEDIA + 1 + CARA * RENGLONES * LETRA + 1) / LETRA + ANCHO / 2F));
 
 	private static final List<Pantalla> PANTALLAS = new ArrayList<>();
 	private static int version = -1;
@@ -46,6 +57,7 @@ public final class SalaCasino {
 		for (JsonElement e : casino.getAsJsonArray("pantallas")) {
 			PANTALLAS.add(new Pantalla(nivel, e.getAsJsonObject()));
 		}
+		expositor(nivel, casino.getAsJsonObject("premios"));
 	}
 
 	private static float n(JsonObject o, String clave) {
@@ -70,6 +82,55 @@ public final class SalaCasino {
 			f.setHeight(2 * medio);
 			return f;
 		});
+	}
+
+	/** Los objetos de la vitrina de la Megaloot. Son los del juego: se ven igual con el modpack y sin él. */
+	private static void expositor(ServerLevel nivel, JsonObject o) {
+		float punto = n(o, "escala") / 16, giro = n(o, "giro");
+		JsonArray objetos = o.getAsJsonArray("objetos");
+		for (int i = 0; i < CASILLAS.length; i++) {
+			ItemStack objeto = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(objetos.get(i).getAsString())));
+			boolean bloque = objeto.getItem() instanceof BlockItem;
+			Vector3f d = frente(giro).transform(new Vector3f(CASILLAS[i][0], CASILLAS[i][1] + 0.7F, 1.2F).mul(punto));
+			double x = o.get("x").getAsDouble() + d.x, y = o.get("y").getAsDouble() + d.y, z = o.get("z").getAsDouble() + d.z;
+			Vida.poner(x, y, z, () -> {
+				Adorno.Figura f = new Adorno.Figura(nivel, "obra", j -> !Adorno.esBedrock(j));
+				f.setItemStack(objeto);
+				f.setTransformation(Adorno.forma(0, 0, 0, bloque ? frente(giro).rotateX(0.35F).rotateY(0.6F) : frente(giro).rotateY((float) Math.PI), (bloque ? 6.4F : 9.6F) * punto));
+				f.setBrightnessOverride(LUZ);
+				f.setViewRange(0.5F);
+				return f;
+			});
+			Vida.poner(x, y - 0.3, z, () -> new Suelto(nivel, objeto));
+		}
+	}
+
+	/** Un objeto suelto, que Bedrock ya sabe dibujar. No es de verdad: no se puede recoger, ni cae, ni desaparece. */
+	private static final class Suelto extends ItemEntity {
+		private Suelto(ServerLevel nivel, ItemStack objeto) {
+			super(EntityTypes.ITEM, nivel);
+			this.setItem(objeto.copy());
+			this.setNoGravity(true);
+			this.setNeverPickUp();
+		}
+
+		@Override
+		public void tick() {
+		}
+
+		@Override
+		public void playerTouch(Player j) {
+		}
+
+		@Override
+		public boolean broadcastToPlayer(ServerPlayer j) {
+			return Adorno.esBedrock(j) && super.broadcastToPlayer(j);
+		}
+
+		@Override
+		public boolean shouldBeSaved() {
+			return false;
+		}
 	}
 
 	/** Una vez por segundo: si hay un premio nuevo, cambia las letras. */
@@ -113,7 +174,9 @@ public final class SalaCasino {
 				Adorno.Letrero l = new Adorno.Letrero(nivel, letras ? this.letras() : this.caras(), 1000, 0, Adorno::conGraficos);
 				l.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 				l.setYRot(giro);
-				l.setFlags(letras ? (byte) (Display.TextDisplay.FLAG_SHADOW | Display.TextDisplay.FLAG_ALIGN_LEFT) : 0);
+				if (letras) {
+					this.alinear(l);
+				}
 				l.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
 				// De más lejos no se leen: no hace falta dibujarlas.
 				l.setViewRange(0.8F);
@@ -127,7 +190,15 @@ public final class SalaCasino {
 			return this.mejores ? Ganadores.mejores() : Ganadores.ultimos();
 		}
 
+		/** Las letras de los premios empiezan junto a las caras. El aviso de que aún no hay ninguno va centrado. */
+		private void alinear(Adorno.Letrero l) {
+			l.setFlags((byte) (Display.TextDisplay.FLAG_SHADOW | (this.premios().isEmpty() ? 0 : Display.TextDisplay.FLAG_ALIGN_LEFT)));
+		}
+
 		private void cambiar() {
+			if (this.letras.viva()) {
+				this.alinear((Adorno.Letrero) this.letras.entidad);
+			}
 			poner(this.caras, this.caras());
 			poner(this.letras, this.letras());
 			poner(this.sencilla, this.lista());
@@ -153,7 +224,12 @@ public final class SalaCasino {
 			// El primer renglón en blanco mide siempre lo mismo: así las letras no se mueven de su sitio con cada nombre.
 			Component ancho = VentanaDibujada.espacio(ANCHO);
 			if (l.isEmpty()) {
-				return Component.empty().append(ancho).append("\n\n\n\n\n\n").append(Texto.de(this.mejores ? "&eEl primer\n&egran premio\n&eaparecerá aquí" : "&7Todavía no hay\n&7ganadores")).append("\n".repeat(this.mejores ? 10 : 11));
+				// La columna no está en medio de la pantalla: el espacio del final lleva cada renglón a su centro.
+				MutableComponent t = Component.empty().append(ancho).append("\n".repeat(8));
+				for (String r : this.mejores ? List.of("El primer", "gran premio", "aparecerá aquí") : List.of("Todavía no hay", "ganadores")) {
+					t.append(Component.literal(r).withColor(this.mejores ? 0xFFD65C : 0xC9A3A0)).append(VentanaDibujada.espacio(CENTRADO)).append("\n");
+				}
+				return t.append("\n".repeat(this.mejores ? 7 : 8)).append(" ");
 			}
 			MutableComponent t = Component.empty();
 			for (int i = 0; i < Ganadores.CABEN; i++) {

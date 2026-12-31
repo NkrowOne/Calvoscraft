@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja lo que comparten los puestos de la plaza (mercado, armería, sastrería, bazar, pizzería, instrumentos e inmobiliaria): el panel con su toldo, el monedero, los estantes y las etiquetas de los precios. Lo coloca Toldo.java.
+"""Dibuja lo que comparten los puestos de la plaza (mercado, armería, sastrería, bazar, pizzería, instrumentos, taller e inmobiliaria): el panel con su toldo, el monedero, los estantes y las etiquetas de los precios. Lo coloca Toldo.java.
 
     python3 puesto.py
 """
@@ -13,9 +13,9 @@ from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, E, ESPACIOS, LINE
 from generar_menu_misiones import Hoja
 
 #: Quién atiende cada puesto.
-QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura", "bazar": "gus", "comida": "vito", "instrumentos": "lola", "arsenal": "fausto"}
+QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura", "bazar": "gus", "comida": "vito", "instrumentos": "lola", "arsenal": "fausto", "taller": "roque"}
 #: El color de cada puesto: tono, en grados, y cuánto. Lo que sale en azul en el dibujo toma ese; None lo deja en azul marino.
-COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8), "bazar": (322, 0.85), "comida": (22, 0.95), "instrumentos": (184, 0.95), "arsenal": (196, 0.95)}
+COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8), "bazar": (322, 0.85), "comida": (22, 0.95), "instrumentos": (184, 0.95), "arsenal": (196, 0.95), "taller": (212, 0.36)}
 #: Lo más alto del dibujo. El panel sube más que los otros menús para que quepa el toldo con quien atiende.
 ARRIBA = -24
 #: Dónde caen los tres estantes.
@@ -74,7 +74,13 @@ def fondo():
     l.caja(118.9, -3.3, 53.2, 10.6, 5.3, HONDO)
     monton(l, [(166.8, 7.2, 2)])
     moneda(l, 124.4, 1.1, 5.9)
-    # Inventario del jugador
+    return l.lista()
+
+
+def inventario():
+    """Los huecos del jugador, para los puestos en los que se venden cosas suyas."""
+    l = Lienzo(4, 136, 168, 84)
+    l.caja(5, 136.4, 166, 83, 5, (13, 20, 38))
     for f in range(4):
         for c in range(9):
             l.caja(8 + c * 18 - 0.6, 139 + f * 18 + (4 if f == 3 else 0) - 0.6, 17.2, 17.2, 3, (26, 37, 64))
@@ -175,6 +181,19 @@ def gratis():
     return l.lista()
 
 
+def ficha():
+    """Lo elegido, debajo de los estantes: a la izquierda va su objeto, sobre una peana con luz."""
+    l = Lienzo(4, 138, 168, 57)
+    l.caja(5, 139.5, 166, 53.5, 6, (7, 12, 26))
+    l.caja(5.8, 140.3, 164.4, 51.9, 5.3, tono((40, 66, 116), (20, 33, 66), 140, 192))
+    l.caja(9, 143.5, 50, 45.5, 4.4, (12, 20, 42))
+    for r, a in ((21, 22), (16, 30), (11, 40)):
+        l.disco(34, 165, r, (150, 196, 255, a))
+    l.caja(18, 178, 32, 5.4, 2.7, (150, 88, 20))
+    l.caja(18, 176.8, 32, 5, 2.5, tono(CLARO, ORO2, 176, 182))
+    return l.lista()
+
+
 def main():
     for viejo in (RES / "textures/font").glob("puesto_*.png"):
         viejo.unlink()
@@ -182,7 +201,9 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {
         "fondo": {q: piezas(tenir(fondo(), *c), X0, ARRIBA, letras, prov, f"puesto_fondo_{q}") for q, c in COLORES.items()},
+        "inventario": {q: piezas(tenir(inventario(), *c), 4, 136, letras, prov, f"puesto_inventario_{q}") for q, c in COLORES.items()},
         "estantes": {q: [[piezas(tenir(estante(y, r), *COLORES[q]), 4, y - 3, letras, prov, f"puesto_estante_{q}{f}{r:d}") for r in (False, True)] for f, y in enumerate(ESTANTES)] for q in ("mercado", "armeria", "sastreria")},
+        "ficha": {q: piezas(tenir(ficha(), *COLORES[q]), 4, 138, letras, prov, f"puesto_ficha_{q}") for q in ("armeria",)},
         "casillas": [suelta(marco(18, 4), y - 1, letras, prov, f"puesto_casilla{f}") for f, y in enumerate(ESTANTES)],
         "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
         "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],
@@ -193,6 +214,7 @@ def main():
     (RES / "font/puesto.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     textos = [("puesto_nombre", 11, 4.6), ("puesto_monedas", 9, 4.9), ("puesto_monedas_chicas", 7, 4.2), ("puesto_frase", 7, 14.2), ("puesto_frase_larga", 6, 14), ("puesto_frase_menuda", 5, 13.8)]
     textos += [(f"puesto_{nombre}{f}", tam, y + dy) for f, y in enumerate(ESTANTES) for nombre, tam, dy in (("chico", 5.2, 23), ("mini", 4.4, 22.8), ("minimo", 3.6, 22.5))]
+    textos += [("puesto_cosa", 8.6, 152.4), ("puesto_cosa0", 6.2, 161.6), ("puesto_cosa1", 6.2, 168.8), ("puesto_cuesta", 11, 185.6), ("puesto_queda", 6.2, 184.6)]
     medidas = dict(escritura(*t) for t in textos)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_puesto.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 

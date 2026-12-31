@@ -73,18 +73,18 @@ public final class Casino {
 		celebrar(Ganadores.anotar(quien, juego, objeto, cuantos, premio, valor), objeto, donde, true);
 	}
 
-	/** @param anuncia si el juego no lo ha anunciado ya */
-	static void celebrar(Ganadores.Ganado g, Item objeto, Vec3 donde, boolean anuncia) {
+	/** @param entero con la fanfarria y el anuncio; false si el juego ya tiene los suyos */
+	static void celebrar(Ganadores.Ganado g, Item objeto, Vec3 donde, boolean entero) {
 		if (g == null) {
 			return;
 		}
 		boolean mayor = g.valor() >= ANUNCIA;
-		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.premio(), objeto, mayor, donde);
-		if (mayor && anuncia) {
+		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.premio(), objeto, mayor, entero, donde);
+		if (mayor && entero) {
 			for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (Sesion.iniciada(j)) {
 					MutableComponent t = Component.empty().append(g.cara()).append(Texto.de(" &f" + g.nombre() + " &6&lgana un gran premio: &e" + g.premio() + " &f(" + g.juego() + ") "));
-					j.sendSystemMessage(j.getUUID().equals(g.quien()) ? t : t.append(Texto.boton("&8[&7Casino&8]", "/suerte", "&7Muestra el camino")));
+					j.sendSystemMessage(j.getUUID().equals(g.quien()) ? t : t.append(Texto.boton("&8[&7Casino&8]", "/casino", "&7Muestra el camino")));
 				}
 			}
 		}

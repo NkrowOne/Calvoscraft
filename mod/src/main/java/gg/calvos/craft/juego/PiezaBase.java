@@ -527,7 +527,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		BlockPos p = golpe.getBlockPos();
 		BlockState b = j.level().getBlockState(p);
 		if (!es(b)) {
-			if (!ObjetoBase.es(j.getItemInHand(mano)) || Proteccion.atiende(j, p) || !j.isSecondaryUseActive() && seAbre(j.level(), p, b)) {
+			if (!ObjetoBase.es(j.getItemInHand(mano)) || Prueba.es(j.getItemInHand(mano)) || Proteccion.atiende(j, p) || !j.isSecondaryUseActive() && seAbre(j.level(), p, b)) {
 				return false;
 			}
 			Integer antes = ULTIMO.get(j.getUUID());
@@ -589,7 +589,8 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		Direction mira = j.getDirection().getOpposite();
 		if (pega != null || !Bases.colocar(j, cual, p, mira)) {
-			j.sendSystemMessage(Texto.de(pega != null ? pega : "&cNo se ha podido colocar " + cual.el()), true);
+			String texto = pega != null ? pega : "&cNo se ha podido colocar " + cual.el();
+			Proteccion.decir(j, texto, texto);
 			return;
 		}
 		soltar(j.getUUID());
