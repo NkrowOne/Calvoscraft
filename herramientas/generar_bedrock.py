@@ -1469,6 +1469,50 @@ def mesas():
     entidad("pizarra", [q["description"]["identifier"].split(".")[-1] for q in formas], [*(f"x{v}" for v in pagan), *(f"e{i}" for i in range(3))], pintores,
             animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
 
+    # El marcador grande, enfrente de la grada: cada cerdo es una fila que sube y baja según su puesto. Las medidas, las de MarcadorCarrera.java.
+    juego = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/CarreraCerdos.java").read_text()
+    marcador = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/MarcadorCarrera.java").read_text()
+    cerdos = re.findall(r'"(.+?)"', re.search(r"CERDOS = List.of\((.+?)\)", juego)[1])
+    tintes = [tuple(bytes.fromhex(q)) for q in re.findall(r"0x(\w{6})", re.search(r"CALLES = \{(.+?)\}", marcador)[1])]
+    punto, fila, borde, sangria = 64 / 60, 64 / 6, 76, 22
+    formas, pintores = [], {}
+    raiz = {"name": "todo", "pivot": [0, 0, 0]}
+
+    def columna(cual, textos, colores, izquierda, movil):
+        """Una lámina por renglón, cada una con su trozo de la misma imagen."""
+        ims = [letrero(q, c) for q, c in zip(textos, colores)]
+        # Sin el hueco de los lados, que cambia con cada nombre: así empiezan todos en el mismo sitio.
+        ims = [(im.crop((im.getbbox()[0], 0, im.getbbox()[2], im.height)), (im.getbbox()[2] - im.getbbox()[0]) / FINURA, h) for im, _, h in ims]
+        hoja = Image.new("RGBA", (max(im.width for im, _, _ in ims), sum(im.height for im, _, _ in ims)))
+        huesos, v = [raiz], 0
+        for i, (im, w, h) in enumerate(ims):
+            hoja.paste(im, (0, v))
+            y = 5 * fila if movil else (5 - i) * fila
+            huesos.append({"name": f"f{i}" if movil else f"n{i}", "parent": "todo", "pivot": [0, 0, 0], "cubes": [plancha((izquierda + w / 2) * punto, y + 0.1 * fila, 0, w * punto, h * punto, 0, v, im.width, im.height)]})
+            v += im.height
+        guardar(BEDROCK / f"textures/entity/marcador/{cual}.png", hoja)
+        formas.append(geometria(f"marcador.{cual}", *hoja.size, huesos))
+        pintores[cual] = {"geometry": f"Geometry.{cual}", "textures": [f"Texture.{cual}"], **quieto}
+
+    columna("nombres", cerdos, tintes, sangria - borde, True)
+    columna("puestos", [f"{i + 1}.º" for i in range(6)], [(255, 255, 255)] * 6, -borde, False)
+    pintores["puestos"]["part_visibility"] = [{"*": f"{P('fase')} > 0"}]
+    for v in pagan:
+        guardar(BEDROCK / f"textures/entity/marcador/x{v}.png", Image.open(BEDROCK / f"textures/entity/pizarra/x{v}.png"))
+    w, h = (v / FINURA * punto for v in grande)
+    for i in range(6):
+        formas.append(geometria(f"marcador.l{i}", *grande, [raiz, {"name": f"f{i}", "parent": "todo", "pivot": [0, 0, 0], "cubes": [plancha(borde * punto - w / 2, 5.1 * fila, 0, w, h, 0, 0, *grande)]}]))
+        pintores[f"l{i}"] = {"arrays": {"textures": {"Array.pagos": por_valor}}, "geometry": f"Geometry.l{i}", "textures": [f"Array.pagos[{P(f'p{i}')}]"], "part_visibility": [{"*": f"{P(f'p{i}')} > 0"}], **quieto}
+    for i, t in enumerate(estados):
+        im, w, h = letrero(t, (255, 214, 110))
+        guardar(BEDROCK / f"textures/entity/marcador/e{i}.png", im)
+        formas.append(geometria(f"marcador.e{i}", *im.size, [{**raiz, "cubes": [plancha(0, 64 + 8 - 5.6, 0, w * 1.12, h * 1.12, 0, 0, *im.size)]}]))
+    pintores["estado"] = {"arrays": {"geometries": {"Array.formas": [f"Geometry.e{i}" for i in range(3)]}, "textures": {"Array.estados": [f"Texture.e{i}" for i in range(3)]}}, "geometry": f"Array.formas[{P('fase')}]", "textures": [f"Array.estados[{P('fase')}]"], **quieto}
+    guardar(BEDROCK / "models/entity/marcador.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
+    lucen("marcador")
+    entidad("marcador", [q["description"]["identifier"].split(".")[-1] for q in formas], ["nombres", "puestos", *(f"x{v}" for v in pagan), *(f"e{i}" for i in range(3))], pintores,
+            animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, **{f"f{i}": {"position": [0, f"-{P(f'v{i}')} * {r(fila)}", 0]} for i in range(6)}}}}, scripts={"animate": ["giro"]})
+
 
 def retratos():
     """Las caras de los botones de los menús. Las de los vecinos ya las dibuja generar_menu_misiones.py."""
@@ -1509,7 +1553,7 @@ def chispa():
             "minecraft:particle_appearance_tinting": {"color": ["variable.color.r", "variable.color.g", "variable.color.b", 1]}}}})
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra")
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador")
 
 if __name__ == "__main__":
     import bedrock_maquinas
