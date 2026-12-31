@@ -73,6 +73,9 @@ final class Casas {
 	/** Para cada columna de esas casas, el suelo que habría sin ellas: el de alrededor, y más el del lado que quede más cerca. */
 	static void suelos(Set<BoundingBox> casas, Set<BoundingBox> todas, Altura altura, Columna f) {
 		for (BoundingBox casa : casas) {
+			if (enterrada(casa, altura)) {
+				continue;
+			}
 			List<int[]> cerco = List.of();
 			for (int lejos = CERCA; cerco.isEmpty() && lejos <= LEJOS; lejos++) {
 				cerco = cerco(casa, todas, altura, lejos);
@@ -92,6 +95,21 @@ final class Casas {
 				}
 			}
 		}
+	}
+
+	/** Las piezas de una estructura que quedan bajo tierra, como un sótano o una mazmorra: no se ven y no hay nada que retirar. También si no se sabe cómo es el terreno que tienen encima. */
+	private static boolean enterrada(BoundingBox casa, Altura altura) {
+		int sabidas = 0, cubiertas = 0;
+		for (int x = casa.minX(); x <= casa.maxX(); x++) {
+			for (int z = casa.minZ(); z <= casa.maxZ(); z++) {
+				int y = altura.en(x, z);
+				if (y != 0) {
+					sabidas++;
+					cubiertas += y > casa.maxY() ? 1 : 0;
+				}
+			}
+		}
+		return cubiertas * 2 >= sabidas;
 	}
 
 	private static List<int[]> cerco(BoundingBox casa, Set<BoundingBox> todas, Altura altura, int lejos) {
