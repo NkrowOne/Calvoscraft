@@ -117,9 +117,10 @@ public final class GranPremio {
 	 * @param cara la de quien gana, como letra
 	 * @param cae lo que llueve además de monedas, o null
 	 * @param mayor si es de los que se anuncian a todo el servidor
+	 * @param suena si lleva la fanfarria: las tragaperras ya tienen la suya
 	 * @param donde encima del juego: el trofeo se apoya ahí
 	 */
-	public static void celebrar(UUID quien, String nombre, Component cara, String premio, Item cae, boolean mayor, Vec3 donde) {
+	public static void celebrar(UUID quien, String nombre, Component cara, String premio, Item cae, boolean mayor, boolean suena, Vec3 donde) {
 		// Uno por juego: si aún está el de antes, se quita.
 		TODOS.removeIf(g -> {
 			boolean pisa = g.quien.equals(quien) || g.sitio.distanceToSqr(donde) < 4;
@@ -129,7 +130,9 @@ public final class GranPremio {
 			return pisa;
 		});
 		TODOS.add(new GranPremio(CalvosCraft.servidor().overworld(), quien, nombre, cara, premio, cae, mayor, donde));
-		SonidoCasino.premio(donde, quien, mayor);
+		if (suena) {
+			SonidoCasino.premio(donde, quien, mayor);
+		}
 	}
 
 	public static void tick() {

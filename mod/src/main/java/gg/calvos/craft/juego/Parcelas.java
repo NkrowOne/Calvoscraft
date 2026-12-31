@@ -141,7 +141,7 @@ public final class Parcelas {
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
 		public Set<String> lugares = new TreeSet<>();
 		public Set<String> lugaresAvisados = new TreeSet<>();
-		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		/** El Casino: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
 		public String suerteObjeto;

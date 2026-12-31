@@ -12,7 +12,7 @@ POSTES = [
     ("este", "Barrio Este", "este", 114, 16, (0, 1)),
     ("artes_o", "Artes, oeste", "artes", -93, 349, (0, -1)),
     ("artes_e", "Artes, este", "artes", 92, 349, (0, -1)),
-    ("palacio", "Casino", "artes", 9, 382, (0, -1)),
+    ("palacio", "Casino", "artes", 15, 380, (0, -1)),  # junto a la jardinera, sin tapar las pantallas de la entrada
 ]
 meta["postes"] = []
 for clave, nombre, barrio_, cx, cz, (ux, uz) in POSTES:
@@ -29,9 +29,8 @@ for clave, nombre, barrio_, cx, cz, (ux, uz) in POSTES:
     L.si_libre(cx, P + 3, cz, "light[level=12]")
     meta["postes"].append({"id": clave, "n": nombre, "barrio": barrio_, "x": cx + 0.5, "y": P + 1, "z": cz + 0.5, "llega": [cx + 2 * ux + 0.5, cz + 2 * uz + 0.5], "giro": {(0, 1): 0, (-1, 0): 90, (0, -1): 180, (1, 0): -90}[ux, uz]})
 
-# El rótulo del Casino, sobre sus dos entradas: un friso granate que descansa en las cuatro columnas, para que se lea desde el puente.
-for z, z_, giro_ in ((385, 384.94, 180), (414, 415.06, 0)):
+# El fondo del rótulo del Casino, sobre sus dos entradas: un friso granate que descansa en las cuatro columnas. Las letras son un adorno de casino.py.
+for z in (385, 414):
     for x in range(-14, 14):
         for y in (P + 15, P + 16, P + 17):
             L.pon(x, y, z, GRANA)
-    rotulos_puestos.append({"t": "CASINO", "x": 0, "y": P + 15.6, "z": z_, "giro": giro_, "e": 7.4})

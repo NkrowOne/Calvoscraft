@@ -100,7 +100,7 @@ public final class ExtensionGeyser implements Extension {
 		this.decimal(e, "ruleta", "sale", 64);
 		this.decimal(e, "ruleta", "para", 64);
 		this.giro(e, "ruleta");
-		// La Sala de la Suerte (ver SalaSuerte).
+		// El Casino (ver SalaSuerte).
 		for (String carrete : new String[] {"a", "b", "c"}) {
 			this.entera(e, "tragaperras", carrete, 11);
 		}

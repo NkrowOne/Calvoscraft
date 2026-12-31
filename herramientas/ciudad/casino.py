@@ -355,7 +355,12 @@ for z in (*range(391, 397), *range(403, 409)):  # el palco: dos filas de asiento
 for sg in (1, -1):
     for u in (18, 26, 34):
         for z in (393, 400, 406):
-            L.si_libre(lado_x(sg, u), PA + 4, z, "light[level=13]")
+            L.si_libre(lado_x(sg, u), PA + 4, z, "light[level=14]")
+    for u in (18, 24, 30):  # faroles bajos a los dos lados de la alfombra
+        for z in (396, 403):
+            if L.libre(lado_x(sg, u), PA + 1, z):
+                L.pon(lado_x(sg, u), PA + 1, z, "dark_oak_fence")
+                L.pon(lado_x(sg, u), PA + 2, z, "lantern[hanging=false]")
 
 # --- Entrada: alfombra desde el puente y setos con los palos de la baraja ------------------------------------------------------------------------------
 for z in (*range(362, 386), *range(414, 418)):
@@ -394,6 +399,9 @@ for u, palo in ((22, "corazon"), (34, "diamante")):  # delante de los machones, 
                     L.pon(x, P + 3 + j, 379, "red_poplar_leaves" + HOJA)
 for x in (41, -42):
     cipres(x, 379, 9)
+for u, y in ((5, P + 5), (14, P + 5), (5, P + 11), (14, P + 11), (22, P + 5), (28, P + 5), (34, P + 5)):  # la fachada, encendida de noche
+    par(u, y, 383, "light[level=15]")
+    par(u, y, 416, "light[level=14]")
 
 # --- Jardín del oeste: los cuatro palos, dibujados con setos para verlos desde la terraza ---------------------------------------------------------------
 for x0, z0, palo in ((-56, 386, "corazon"), (-56, 403, "pica"), (-72, 386, "trebol"), (-72, 403, "diamante")):

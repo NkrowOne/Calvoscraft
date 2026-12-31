@@ -228,7 +228,7 @@ def fotogramas(entidad, clave, tira, alto, tics):
         "arrays": {"textures": {lista: [f"Texture.{clave}_{i}" for i in range(n)]}}, "textures": [f"{lista}[math.mod(math.floor(q.life_time * {20 / tics:g}), {n})]"]}
 
 
-#: En la Sala de la Suerte. Con más, el blanco deslumbra.
+#: En el Casino. Con más, el blanco deslumbra.
 SALA = 40
 
 
@@ -330,7 +330,7 @@ def globos():
 
 
 def monedas_suerte():
-    """Lo que se paga y lo que se gana en la Sala de la Suerte, menos el bote, que cambia: ver «cuenta» y «resultado» en Suerte.java."""
+    """Lo que se paga y lo que se gana en las tragaperras y en la rueda, menos el bote, que cambia: ver «cuenta» y «resultado» en Suerte.java."""
     java = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Suerte.java").read_text()
     lista = lambda n: [int(q) for q in re.search(rf"\b{n} = \{{(.+?)\}};", java)[1].split(",")]
     tres, dos, apuestas = lista("TRES"), lista("DOS"), sorted({int(q) for q in re.findall(r'new Tema\("\w+", (\d+)', java)})
@@ -1020,7 +1020,7 @@ def obras():
     modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
-    # Lo que está quieto en la Sala de la Suerte (ver SalaSuerte.java); lo que se mueve, en suerte().
+    # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
     # Los adornos del Casino (ver SalaCasino.java) y el trofeo de los premios grandes (ver GranPremio.java).
     modelos += [*{f"casino/{q['modelo']}": q["escala"] for q in datos_ciudad()["casino"]["adornos"]}.items(), ("casino/gran_premio", 0.7)]

@@ -18,7 +18,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Lo que se ve en la Sala de la Suerte, en el Palacio de las Artes: la rueda, las tragaperras y el panel del bote (herramientas/esculpir_suerte.py). Las reglas y los premios están en {@link gg.calvos.craft.juego.Suerte}.
+ * La rueda, las tragaperras y el panel del bote del Casino (herramientas/esculpir_suerte.py). Los adornos y las pantallas de la entrada, en {@link SalaCasino}. Las reglas y los premios están en {@link gg.calvos.craft.juego.Suerte}.
  * El servidor manda una postura cada dos tics y el cliente dibuja lo de en medio. En Bedrock el giro lo hace el propio juego, con estas mismas cuentas: ver «suerte» en herramientas/generar_bedrock.py.
  */
 public final class SalaSuerte {

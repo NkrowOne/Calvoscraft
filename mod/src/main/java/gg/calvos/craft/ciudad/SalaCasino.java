@@ -28,7 +28,7 @@ public final class SalaCasino {
 	/** Cada premio ocupa cuatro renglones de texto, el último en blanco, y la cara, uno de letra cuatro veces mayor. */
 	private static final int RENGLON = 10, RENGLONES = 4, CARA = 8;
 	private static final float LETRA = FILA / (RENGLONES * RENGLON);
-	private static final int ANCHO = 98;
+	private static final int ANCHO = 98, CENTRADO = Math.round(2 * ((-MEDIA + 1 + CARA * RENGLONES * LETRA + 1) / LETRA + ANCHO / 2F));
 
 	private static final List<Pantalla> PANTALLAS = new ArrayList<>();
 	private static int version = -1;
@@ -113,7 +113,9 @@ public final class SalaCasino {
 				Adorno.Letrero l = new Adorno.Letrero(nivel, letras ? this.letras() : this.caras(), 1000, 0, Adorno::conGraficos);
 				l.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 				l.setYRot(giro);
-				l.setFlags(letras ? (byte) (Display.TextDisplay.FLAG_SHADOW | Display.TextDisplay.FLAG_ALIGN_LEFT) : 0);
+				if (letras) {
+					this.alinear(l);
+				}
 				l.setTransformation(new Transformation(null, null, new Vector3f(tamano), null));
 				// De más lejos no se leen: no hace falta dibujarlas.
 				l.setViewRange(0.8F);
@@ -127,7 +129,15 @@ public final class SalaCasino {
 			return this.mejores ? Ganadores.mejores() : Ganadores.ultimos();
 		}
 
+		/** Las letras de los premios empiezan junto a las caras. El aviso de que aún no hay ninguno va centrado. */
+		private void alinear(Adorno.Letrero l) {
+			l.setFlags((byte) (Display.TextDisplay.FLAG_SHADOW | (this.premios().isEmpty() ? 0 : Display.TextDisplay.FLAG_ALIGN_LEFT)));
+		}
+
 		private void cambiar() {
+			if (this.letras.viva()) {
+				this.alinear((Adorno.Letrero) this.letras.entidad);
+			}
 			poner(this.caras, this.caras());
 			poner(this.letras, this.letras());
 			poner(this.sencilla, this.lista());
@@ -153,7 +163,12 @@ public final class SalaCasino {
 			// El primer renglón en blanco mide siempre lo mismo: así las letras no se mueven de su sitio con cada nombre.
 			Component ancho = VentanaDibujada.espacio(ANCHO);
 			if (l.isEmpty()) {
-				return Component.empty().append(ancho).append("\n\n\n\n\n\n").append(Texto.de(this.mejores ? "&eEl primer\n&egran premio\n&eaparecerá aquí" : "&7Todavía no hay\n&7ganadores")).append("\n".repeat(this.mejores ? 10 : 11));
+				// La columna no está en medio de la pantalla: el espacio del final lleva cada renglón a su centro.
+				MutableComponent t = Component.empty().append(ancho).append("\n".repeat(8));
+				for (String r : this.mejores ? List.of("El primer", "gran premio", "aparecerá aquí") : List.of("Todavía no hay", "ganadores")) {
+					t.append(Component.literal(r).withColor(this.mejores ? 0xFFD65C : 0xC9A3A0)).append(VentanaDibujada.espacio(CENTRADO)).append("\n");
+				}
+				return t.append("\n".repeat(this.mejores ? 7 : 8)).append(" ");
 			}
 			MutableComponent t = Component.empty();
 			for (int i = 0; i < Ganadores.CABEN; i++) {
