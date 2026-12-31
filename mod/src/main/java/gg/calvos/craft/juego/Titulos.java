@@ -49,7 +49,7 @@ final class Titulos {
 			case Baul.AMPLIAR -> "baul";
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
 			case "Poner a la venta", "Cambiar el precio" -> "venta";
-			case "Cómo conseguir monedas", "Monedas" -> "monedas";
+			case "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
 			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
@@ -61,7 +61,7 @@ final class Titulos {
 			case "Destrozos", "Jugadores bloqueados" -> "mazo";
 			case "Registro de administración" -> "registro";
 			case "Guía de administración" -> "libro";
-			default -> t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"

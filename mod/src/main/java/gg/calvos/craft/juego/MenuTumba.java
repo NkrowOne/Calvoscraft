@@ -111,7 +111,7 @@ public final class MenuTumba extends Botonera {
 		return this.cerca && !this.tumba.isRemoved() && junto(this.jugador, this.tumba) && this.tumba.canTakeFrom(this.jugador);
 	}
 
-	private static String estado(ServerPlayer j, Grave tumba) {
+	static String estado(ServerPlayer j, Grave tumba) {
 		if (!tumba.isProtected()) {
 			return "Sin protección";
 		}
@@ -123,7 +123,7 @@ public final class MenuTumba extends Botonera {
 	}
 
 	/** A qué distancia está, o en qué mundo. */
-	private static String donde(ServerPlayer j, Grave tumba) {
+	static String donde(ServerPlayer j, Grave tumba) {
 		GlobalPos s = sitio(tumba);
 		if (j.level().dimension() == s.dimension()) {
 			return "A " + Math.round(j.position().distanceTo(Vec3.atCenterOf(s.pos()))) + " m";

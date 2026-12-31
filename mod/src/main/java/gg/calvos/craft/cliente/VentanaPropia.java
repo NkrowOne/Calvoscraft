@@ -63,6 +63,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	private final MultiActionDialog datos;
 	private final Map<String, String> marcas;
+	/** Si es «Mi perfil», quien reparte sus botones en pestañas; si no, null. */
+	private final PerfilPropio perfil;
 	private List<Casilla> casillas;
 	private List<Boton> botones;
 	private Boton salida;
@@ -87,6 +89,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		super(anterior, datos, conexion);
 		this.datos = datos;
 		this.marcas = Marca.leer(datos.common().title());
+		this.perfil = this.marcas.containsKey("perfil") ? new PerfilPropio(this, this.marcas) : null;
+	}
+
+	List<Boton> botones() {
+		return this.botones;
 	}
 
 	// ---- Lo que da el juego ----
@@ -140,6 +147,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.onClose();
 			return true;
 		}
+		if (this.perfil != null && CalvosCraftCliente.esPerfil(e)) {
+			this.onClose();
+			return true;
+		}
 		if (this.getFocused() instanceof EditBox && (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER)) {
 			Boton b = this.sueltos().stream().filter(q -> q.principal).findFirst().orElse(null);
 			if (b != null) {
@@ -190,6 +201,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 		}
 		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
+		if (this.perfil != null && this.perfil.cerrarAvisos(x, y)) {
+			return true;
+		}
 		if (this.tope > .5F && Math.abs(x - this.barraX - 2) < 7 && y >= this.barraY && y <= this.barraY + this.barraH) {
 			float largo = this.barraH - this.recorrido, sitio = this.barraY + this.recorrido * this.baja / this.tope;
 			this.agarre = y >= sitio && y <= sitio + largo ? y - this.recorrido * this.baja / this.tope : this.barraY + largo / 2;
@@ -286,9 +300,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** El texto que acompaña al principal: algo menos claro, pero cómodo de leer. */
-	private static final int ACOMPANA = 0xFFC3D0EC;
+	static final int ACOMPANA = 0xFFC3D0EC;
 
-	private static String plano(Component c) {
+	static String plano(Component c) {
 		return c.getString().strip();
 	}
 
@@ -316,6 +330,15 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	/** El panel de la lista de jugadores, con la cabecera azul. */
 	private void panel(Pintor p) {
 		this.sitio = p.ancho;
+		if (this.perfil != null) {
+			p.caja(0, 0, p.ancho, p.alto, 0, NOCHE);
+			float[] q = this.perfil.pintar(p, this.salida);
+			this.panelX = q[0];
+			this.panelY = q[1];
+			this.panelW = q[2];
+			this.panelH = q[3];
+			return;
+		}
 		int ancho = this.ancho(p), cab = 52, m = 16;
 		List<Pieza> cuerpo = this.cuerpo(p, ancho - 2 * m);
 		float alto = alto(cuerpo, 10), pie = this.paginas() ? 44 : 0, total = Math.min(p.alto - 32, cab + m + alto + m + pie);
@@ -958,7 +981,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
-	private static Identifier piel(String nombre) {
+	static Identifier piel(String nombre) {
 		var c = Minecraft.getInstance().getConnection();
 		var i = c == null ? null : c.getPlayerInfo(nombre);
 		return (i != null ? i.getSkin() : DefaultPlayerSkin.get(UUIDUtil.createOfflinePlayerUUID(nombre))).body().texturePath();
@@ -984,7 +1007,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** Donde responde al ratón, en las medidas del juego y sin lo que tape el desplazamiento. */
-	private void colocar(AbstractWidget q, float x, float y, float w, float h) {
+	void colocar(AbstractWidget q, float x, float y, float w, float h) {
 		float u = this.unidad, arriba = Math.max(y, this.techo), abajo = Math.min(y + h, this.suelo);
 		q.setRectangle(Math.round(w * u), Math.max(0, Math.round((abajo - arriba) * u)), Math.round(x * u), Math.round(arriba * u));
 	}
@@ -1137,16 +1160,16 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
-	private final class Boton extends AbstractButton {
+	final class Boton extends AbstractButton {
 		private final Supplier<Optional<ClickEvent>> accion;
-		private final Map<String, String> marcas;
-		private final String ayuda;
+		final Map<String, String> marcas;
+		final String ayuda;
 		private final List<Trozo> trozos;
 		private final int medida;
 		/** Borra o deshace algo: sale en rojo. Y «quitar»: el nombre acaba en un aspa. */
 		private final boolean peligro, quitar;
 		private final boolean soloCierra;
-		private boolean cortado;
+		boolean cortado;
 		boolean principal;
 		/** La explicación entera, si la ventana le hace sitio. */
 		List<String> lineas;
@@ -1315,7 +1338,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void onPress(InputWithModifiers e) {
-			VentanaPropia.this.runAction(this.accion.get());
+			if (VentanaPropia.this.perfil == null || !VentanaPropia.this.perfil.pulsar(this)) {
+				VentanaPropia.this.runAction(this.accion.get());
+			}
 		}
 
 		@Override

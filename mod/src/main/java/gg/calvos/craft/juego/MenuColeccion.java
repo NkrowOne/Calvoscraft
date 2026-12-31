@@ -343,7 +343,7 @@ final class MenuColeccion extends Compras {
 	protected void rellenar() {
 		this.leer();
 		if (this.apartado == null) {
-			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir), 151, 18.4, 18, 12);
+			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver), 151, 18.4, 18, 12);
 			for (Apartado a : Apartado.values()) {
 				List<Pieza> l = this.piezas(a);
 				var icono = icono(a.icono, "&e" + a.nombre, a == Apartado.ESTATUAS ? "&fPremios por aportar y trofeos" : "&fAhora: &e" + this.ahora(a, l), "&7Tienes " + cuenta(l));

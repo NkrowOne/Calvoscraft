@@ -162,7 +162,12 @@ public final class Comandos {
 				.then(Administracion.ajuste("quitar"))
 				.then(Administracion.ajuste("fijar"))
 		);
-		var perfil = literal("perfil").executes(c -> con(c, (j, x) -> MenuPerfil.abrir(j)))
+		var perfil = literal("perfil").executes(c -> con(c, (j, x) -> Perfil.abrir(j)))
+			.then(literal("volver").executes(c -> con(c, (j, x) -> Perfil.volver(j))))
+			.then(literal("vistos").executes(c -> con(c, (j, x) -> Buzon.vistos(j.getUUID()))))
+			.then(literal("ivy").executes(c -> con(c, (j, x) -> Perfil.ivy(j))))
+			.then(literal("mapa").executes(c -> con(c, (j, x) -> Perfil.mapa(j))))
+			.then(literal("viajar").executes(c -> con(c, (j, x) -> Perfil.viajar(j))))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
@@ -170,6 +175,9 @@ public final class Comandos {
 			.then(literal("trofeos").executes(c -> con(c, (j, x) -> MenuColeccion.trofeos(j, null))));
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
 			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))));
+		}
+		for (String p : Perfil.pestanas()) {
+			perfil.then(literal(p).executes(c -> con(c, (j, x) -> Perfil.abrir(j, p))));
 		}
 		d.register(perfil);
 		d.register(
@@ -253,6 +261,11 @@ public final class Comandos {
 				.then(literal("quedarme").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))
 				.then(literal("reclamar").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))
 				.then(literal("info").executes(c -> con(c, (j, x) -> info(j))))
+				.then(literal("opciones").then(numero().executes(c -> con(c, (j, x) -> {
+					if (Parcelas.de(j.getUUID()).contains(cual(x))) {
+						Ventanas.parcela(j, cual(x));
+					}
+				}))))
 				.then(literal("visitar").then(numero().executes(c -> desdeCasa(c, Comandos::ver))).then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> desdeCasa(c, Comandos::visitar))))
 				.then(
 					literal("amigo")
@@ -446,6 +459,7 @@ public final class Comandos {
 		if (otro != null) {
 			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e" + n + " monedas"));
 		}
+		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", Texto.numero(n) + " monedas", "/monedas");
 	}
 
 	/** Cuántas monedas se han creado y gastado esa semana, por motivos: si se crean muchas más de las que se gastan, dejan de valer. */
@@ -533,6 +547,9 @@ public final class Comandos {
 		if (id.equals(j.getUUID())) {
 			j.sendSystemMessage(Texto.aviso("&eTú ya tienes permiso para construir."));
 		} else if (poner) {
+			if (!Parcelas.esAmigo(j.getUUID(), id)) {
+				Buzon.dejar(id, "amigos", j.getGameProfile().name() + " te ha añadido", "Puedes construir en sus parcelas y en sus bases", "/perfil amigos");
+			}
 			Parcelas.ponerAmigo(j.getUUID(), id);
 			boolean mapa = Amigos.mutuos(j.getUUID(), id);
 			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo." + (mapa && Amigos.conMapa(j) ? " &fSi está en línea, lo verás en el minimapa." : "")));

@@ -35,6 +35,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
@@ -54,6 +55,11 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	private static LauncherAuthPayload sesionLauncher;
 	/** Si el jugador ha iniciado sesión o se ha registrado en el launcher. Vacío con un launcher anterior. */
 	private static String accionLauncher = "";
+
+	/** Con «Mi perfil» abierto, la misma tecla lo cierra. */
+	static boolean esPerfil(KeyEvent e) {
+		return PERFIL.matches(e);
+	}
 
 	@Override
 	public void onInitializeClient() {

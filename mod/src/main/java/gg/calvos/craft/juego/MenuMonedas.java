@@ -9,6 +9,8 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -24,53 +26,54 @@ final class MenuMonedas extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_monedas.json", "monedas_menu"), COMUN = MenuMisiones.LAMINA;
 	private static final int[] APORTES = {50, 200, 1000};
 
-	private enum Pantalla {
-		INICIO("Mis monedas"), BAUL("Baúl"), COLECCION("Mi colección"), OBRA("Estatua"), BUSCA("Se busca");
-
-		final String nombre;
-
-		Pantalla(String nombre) {
-			this.nombre = nombre;
-		}
-	}
+	static final String TITULO = "Mis monedas";
 
 	private final UUID id;
-	private Pantalla pantalla;
 	/** La que se ve, y cuánto quiere aportar. */
 	private Monumento obra;
 	private int aporte = APORTES[0];
 
-	private MenuMonedas(int id, Inventory inventario, ServerPlayer j, Pantalla pantalla, Monumento obra) {
+	private MenuMonedas(int id, Inventory inventario, ServerPlayer j, Monumento obra) {
 		super(id, inventario, j);
 		this.obra = obra;
 		this.id = j.getUUID();
-		this.pantalla = pantalla;
 		this.colocar();
 	}
 
+	/** En qué se gastan y de dónde salen. */
 	static void abrir(ServerPlayer j) {
-		abrir(j, Pantalla.INICIO, Monumento.ultima());
+		UUID id = j.getUUID();
+		Monumento m = Monumento.ultima();
+		int busca = SeBusca.buscados().size();
+		Ventanas.abrir(
+			j, "&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.saldo(j)), List.of(),
+			List.of(
+				opcion("baul", "chest", Baul.completo(id) ? "Mi baúl" : "Ampliar el baúl", Baul.estado(id), "/baul ampliar"),
+				opcion("calvomatica", "calvoscraft:premio_tirada", "Calvomática", "Premios a cambio de monedas", "/calvomatica"),
+				opcion("coleccion", "name_tag", "Mi colección", "Títulos, entradas y auras", "/perfil coleccion"),
+				opcion("estatuas", "nether_star", "Estatua", m.titular() + punto(m), "/monedas estatua"),
+				opcion("busca", "writable_book", "Se busca", busca == 0 ? "Sin recompensas" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
+				opcion("monedas", "gold_ingot", "Conseguir monedas", "Todas las formas de ganarlas", "/monedas ganar")
+			), Ventanas.boton("Cerrar", null, 100, null), 2
+		);
 	}
 
-	static void obra(ServerPlayer j, Monumento m) {
-		abrir(j, Pantalla.OBRA, m);
+	private static ActionButton opcion(String figura, String icono, String nombre, String detalle, String orden) {
+		ActionButton b = Ventanas.boton(icono, nombre, "&7" + detalle, 150, Ventanas.orden(orden));
+		return Ventanas.con(b, "figura=" + figura);
 	}
 
-	private static void abrir(ServerPlayer j, Pantalla p, Monumento obra) {
+	static void obra(ServerPlayer j, Monumento obra) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
-		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, p, obra);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, p, obra), m.titulo(m.saludo())), m.saludo());
+		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, obra);
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, obra), m.titulo(m.saludo())), m.saludo());
 	}
 
 	// --- Qué toca en cada pantalla ------------------------------------------------------------------------
 
 	@Override
 	protected String saludo() {
-		return switch (this.pantalla) {
-			case INICIO -> "Elige en qué quieres gastarlas.";
-			case OBRA -> this.obra.terminada() ? "La ciudad ha completado la obra." : this.obra.empezada() ? "Una estatua que levantamos entre todos." : "La próxima estatua de la ciudad.";
-			default -> "";
-		};
+		return this.obra.terminada() ? "La ciudad ha completado la obra." : this.obra.empezada() ? "Una estatua que levantamos entre todos." : "La próxima estatua de la ciudad.";
 	}
 
 	/** La obra anterior o la siguiente de las que se pueden ver, o null si no hay más. */
@@ -80,67 +83,29 @@ final class MenuMonedas extends Compras {
 		return i < 0 || i >= l.size() ? null : l.get(i);
 	}
 
-	private String nombre() {
-		return this.pantalla == Pantalla.OBRA ? this.obra.titular() : this.pantalla.nombre;
-	}
-
-	private void ir(Pantalla p) {
-		if (p == Pantalla.COLECCION) {
-			this.irse(MenuColeccion::abrir);
-			return;
-		}
-		if (p == Pantalla.BAUL) {
-			this.irse(Baul::ampliacion);
-			return;
-		}
-		if (p == Pantalla.BUSCA) {
-			this.irse(MenuSeBusca::abrir);
-			return;
-		}
-		this.pantalla = p;
+	private void cambiar() {
 		this.seguro = false;
 		this.contestar(this.saludo());
 	}
 
 	private Orden orden() {
-		return switch (this.pantalla) {
-			case OBRA -> {
-				Monumento m = this.obra;
-				if (m.terminada()) {
-					yield new Orden("aceptar", "Ver mis premios", Items.GOLD_BLOCK, this::premios);
-				}
-				if (!m.empezada()) {
-					yield new Orden("aceptar", "Ver los premios", Items.CHEST, this::premios);
-				}
-				int n = Math.min(this.aporte, m.meta() - m.lleva());
-				yield this.compra("Aportar " + n, n, "¿Aportar " + n + " monedas? No se devuelven.", () -> {
-					int puestas = m.aportar(this.jugador, n);
-					this.sonar(puestas > 0);
-					this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, m, puestas) : this.saludo());
-				});
-			}
-			default -> null;
-		};
+		Monumento m = this.obra;
+		if (m.terminada()) {
+			return new Orden("aceptar", "Ver mis premios", Items.GOLD_BLOCK, this::premios);
+		}
+		if (!m.empezada()) {
+			return new Orden("aceptar", "Ver los premios", Items.CHEST, this::premios);
+		}
+		int n = Math.min(this.aporte, m.meta() - m.lleva());
+		return this.compra("Aportar " + n, n, "¿Aportar " + n + " monedas? No se devuelven.", () -> {
+			int puestas = m.aportar(this.jugador, n);
+			this.sonar(puestas > 0);
+			this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, m, puestas) : this.saludo());
+		});
 	}
 
 	private void premios() {
 		MenuColeccion.obra(this.jugador, this.obra, null, true);
-	}
-
-	/** Lo que se lee a la derecha de cada línea del principio. */
-	private String estado(Pantalla p) {
-		return switch (p) {
-			case BAUL -> Baul.estado(this.id);
-			case COLECCION -> "Títulos y entradas";
-			case BUSCA -> {
-				int n = SeBusca.buscados().size();
-				yield n == 0 ? "Sin recompensas" : n == 1 ? "Una recompensa" : n + " recompensas";
-			}
-			default -> {
-				Monumento m = Monumento.ultima();
-				yield m.titular() + punto(m);
-			}
-		};
 	}
 
 	/** Se lee detrás del nombre de la obra. */
@@ -169,18 +134,9 @@ final class MenuMonedas extends Compras {
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			// El nombre de la obra no deja sitio para el saldo, que va en su icono.
-			return Texto.de("&0&l" + this.nombre() + (this.pantalla == Pantalla.OBRA ? "" : " &8· &0" + Texto.numero(this.saldo()) + " monedas"));
+			return Texto.de("&0&l" + this.obra.titular()); // No deja sitio para el saldo, que va en su icono.
 		}
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, this.pantalla == Pantalla.OBRA ? "estatuas" : "monedas", this.nombre(), frase);
-		if (this.pantalla == Pantalla.INICIO) {
-			t.append(LAMINA.pieza(arte("inicio")));
-			for (int i = 0; i < 4; i++) {
-				String estado = this.estado(Pantalla.values()[i + 1]);
-				t.append(LAMINA.escribir("moneda_fila" + i, 6.4, 158 - LAMINA.ancho(estado, 6.4), estado, i == 0 && !Baul.completo(this.id) ? ORO : SUAVE));
-			}
-			return t;
-		}
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, "estatuas", this.obra.titular(), frase);
 		this.dibujarObra(t);
 		return t.append(volver()).append(this.dibujar(this.orden()));
 	}
@@ -223,63 +179,36 @@ final class MenuMonedas extends Compras {
 
 	@Override
 	protected void rellenar() {
-		switch (this.pantalla) {
-			case INICIO -> {
-				Item[] iconos = {Items.CHEST, Items.NAME_TAG, Items.GOLD_BLOCK, Items.WRITABLE_BOOK};
-				String[] que = {"Amplíalo para guardar más objetos", "Un título junto a tu nombre y otra entrada para tus parcelas", "Aporta monedas a la obra de la ciudad", "Ofrece o cobra una recompensa por ganar a alguien"};
-				for (int i = 0; i < 4; i++) {
-					Pantalla p = Pantalla.values()[i + 1];
-					var icono = icono(iconos[i], "&e" + p.nombre, "&7" + que[i], (p == Pantalla.BAUL && !Baul.completo(this.id) ? "&fAmpliarlo: &e" : p == Pantalla.COLECCION ? "&e" : "&fAhora: &e") + this.estado(p));
-					this.linea(i, this.tactil ? Formularios.dibujo(icono, new String[] {"", "neon", "calva/miniatura", ""}[i]) : icono, x -> this.ir(p));
+		Monumento m = this.obra;
+		if (!this.dibujado) {
+			List<String> l = new ArrayList<>(List.of("&f" + (m.terminada() ? "Obra terminada" : m.empezada() ? "Fase " + (m.fase() + 1) + " de " + Monumento.FASES : "Empieza el " + m.fecha())));
+			if (m.empezada()) {
+				if (!m.terminada()) {
+					l.add("&e" + m.lleva() + " de " + m.meta() + " monedas");
 				}
-				this.boton(45, 9, 1, icono(Items.BOOK, "&aCómo conseguir monedas"), x -> this.irse(Ventanas::ganar), 5, 109.4, 166, 14.6);
-				return;
+				l.add("&7Tú has aportado &f" + Parcelas.aportado(this.id, m));
 			}
-			case OBRA -> {
-				Monumento m = this.obra;
-				if (!this.dibujado) {
-					List<String> l = new ArrayList<>(List.of("&f" + (m.terminada() ? "Obra terminada" : m.empezada() ? "Fase " + (m.fase() + 1) + " de " + Monumento.FASES : "Empieza el " + m.fecha())));
-					if (m.empezada()) {
-						if (!m.terminada()) {
-							l.add("&e" + m.lleva() + " de " + m.meta() + " monedas");
-						}
-						l.add("&7Tú has aportado &f" + Parcelas.aportado(this.id, m));
-					}
-					l.add("&7Tienes &e" + Texto.numero(this.saldo()) + " monedas");
-					this.getContainer().setItem(13, icono(Items.GOLD_BLOCK, "&6&l" + m.titular(), l.toArray(String[]::new)));
-				}
-				for (int i = 0; i < 2; i++) {
-					Monumento otra = this.otra(i * 2 - 1);
-					if (otra != null) {
-						this.boton(this.dibujado ? 9 + 2 * i : 11 + 4 * i, 1, this.dibujado ? 3 : 1, icono(Items.ARROW, "&e" + otra.titular(), i == 0 ? "&7La obra anterior" : "&7La obra siguiente"), q -> {
-							this.obra = otra;
-							this.ir(Pantalla.OBRA);
-						}, 10 + 34 * i, 56, 10, 10);
-					}
-				}
-				for (int i = 0; i < APORTES.length && m.empezada() && !m.terminada(); i++) {
-					int n = APORTES[i];
-					this.boton(36 + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + n + " monedas"), q -> {
-						this.aporte = n;
-						this.seguro = false;
-						this.contestar(this.saludo());
-					}, 5 + 56.5 * i, 90.4, 53, 14);
-				}
-				this.boton(30, 6, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios(), 61.5, 72.6, 105, 13);
-			}
-			default -> {
+			l.add("&7Tienes &e" + Texto.numero(this.saldo()) + " monedas");
+			this.getContainer().setItem(13, icono(Items.GOLD_BLOCK, "&6&l" + m.titular(), l.toArray(String[]::new)));
+		}
+		for (int i = 0; i < 2; i++) {
+			Monumento otra = this.otra(i * 2 - 1);
+			if (otra != null) {
+				this.boton(this.dibujado ? 9 + 2 * i : 11 + 4 * i, 1, this.dibujado ? 3 : 1, icono(Items.ARROW, "&e" + otra.titular(), i == 0 ? "&7La obra anterior" : "&7La obra siguiente"), q -> {
+					this.obra = otra;
+					this.cambiar();
+				}, 10 + 34 * i, 56, 10, 10);
 			}
 		}
-		this.abajo(x -> this.ir(Pantalla.INICIO), this::orden);
-	}
-
-	/** Una línea entera del principio; sin dibujo, los cuatro iconos van repartidos. */
-	private void linea(int i, ItemStack icono, Consumer<ServerPlayer> accion) {
-		if (this.dibujado) {
-			this.boton(9 + 9 * i, 9, 1, icono, accion);
-			this.iconoDeLinea(9 + 9 * i, icono);
-		} else {
-			this.boton(19 + 2 * i, 1, 1, icono, accion);
+		for (int i = 0; i < APORTES.length && m.empezada() && !m.terminada(); i++) {
+			int n = APORTES[i];
+			this.boton(36 + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + n + " monedas"), q -> {
+				this.aporte = n;
+				this.seguro = false;
+				this.contestar(this.saludo());
+			}, 5 + 56.5 * i, 90.4, 53, 14);
 		}
+		this.boton(30, 6, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios(), 61.5, 72.6, 105, 13);
+		this.abajo(x -> this.irse(MenuMonedas::abrir), this::orden);
 	}
 }

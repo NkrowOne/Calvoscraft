@@ -51,6 +51,7 @@ import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.PiezaBase;
 import gg.calvos.craft.juego.Portales;
+import gg.calvos.craft.juego.Perfil;
 import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Recompensas;
@@ -255,6 +256,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Recompensas.retratar(j);
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
+			Perfil.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
 			Construir.apagar(j);
 			Proteccion.olvidar(j.getUUID());

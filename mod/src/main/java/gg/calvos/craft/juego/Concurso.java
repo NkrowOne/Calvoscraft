@@ -414,6 +414,7 @@ public final class Concurso {
 			j.sendSystemMessage(Texto.aviso(texto));
 		} else {
 			Parcelas.cambiar(id, c -> c.avisos.add(texto));
+			Buzon.dejar(id, "concurso", "Concurso de construcción", texto, "/concurso");
 		}
 	}
 

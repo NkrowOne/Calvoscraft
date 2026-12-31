@@ -224,6 +224,9 @@ public final class Ventanas {
 		if (salida != null && salida.button().label().getString().equals("Volver")) {
 			salida = con(salida, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
 		}
+		if (salida != null && salida.action().isEmpty() && salida.button().label().getString().equals("Cerrar") && Perfil.camino(j)) {
+			salida = con(boton("Volver", null, salida.button().width(), orden("/perfil volver")), "volver");
+		}
 		String figura = Titulos.de(titulo.getString());
 		if (figura != null) {
 			titulo = Marca.poner(titulo.copy(), "figura=" + figura);
@@ -340,9 +343,9 @@ public final class Ventanas {
 
 	static void ayuda(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(List.of(
-			// Primero, en grande, lo que más ayuda. Luego, por temas de cuatro en cuatro, y al final lo que casi no se usa.
+			// Primero, en grande, lo que más ayuda. Todo lo demás está en «Mi perfil»: aquí solo va lo de quien no sabe por dónde seguir.
 			principal(boton("writable_book", "Pregunta a Ivy", "&7Resuelve cualquier duda", CORTO, propia(IVY))),
-			boton("book", "Mi perfil", "&7Tu progreso y premios", CORTO, orden("/perfil")),
+			boton("book", "Mi perfil", "&7Todo lo que puedes hacer", CORTO, orden("/perfil")),
 			boton("goat_horn", "Novedades", "&7Qué ha cambiado", CORTO, orden("/novedades"))
 		));
 		switch (Acceso.conLauncher(j) ? Modpack.Estado.AL_DIA : Modpack.de(j)) { // El launcher lo actualiza solo.
@@ -351,30 +354,17 @@ public final class Ventanas {
 			default -> {
 			}
 		}
-		botones.addAll(grupo("Tu casa", List.of(
-			boton("grass_block", "Mis parcelas", "&7Visita, consigue o vende parcelas", CORTO, orden("/parcela lista")),
-			boton("purple_shulker_box", "Mi baúl", "&7/baul · Guarda tus objetos a salvo", CORTO, orden("/baul")),
+		botones.addAll(grupo("Primeros pasos", List.of(
+			boton("grass_block", "Mis parcelas", "&7La primera es gratis", CORTO, orden("/parcela lista")),
+			boton("gold_ingot", "Ganar monedas", "&7Todas las formas de conseguirlas", CORTO, orden("/monedas ganar")),
+			boton("filled_map", "Mis vecinos", "&7/misiones · Sus historias, con premio", CORTO, orden("/misiones")),
+			boton("compass", "Descubre lugares", "&7/descubrir · Lugares de la ciudad, con premio", CORTO, orden("/descubrir"))
+		)));
+		botones.addAll(grupo("Si te pierdes", List.of(
+			boton("bell", "Ir a la plaza", "&7/ciudad", CORTO, orden("/ciudad")),
 			boton("oak_door", "Volver a casa", "&7/casa · Vuelve al lugar guardado", CORTO, orden("/casa")),
-			boton("red_bed", "Guardar casa", "&7/casa guardar · Guarda este lugar", CORTO, orden("/casa guardar"))
-		)));
-		botones.addAll(grupo("Jugar", List.of(
-			boton("tnt", "Juegos del Calvo", "&7/juegos · Partidas cortas en grupo", CORTO, orden("/juegos")),
-			boton("filled_map", "Mis vecinos", "&7/misiones · Sus historias", CORTO, orden("/misiones")),
-			boton("compass", "Descubre lugares", "&7/descubrir · Lugares de la ciudad, con premio", CORTO, orden("/descubrir")),
-			boton("spyglass", "Mundo salvaje", "&7/salvaje · Explorar, con PvP", CORTO, orden("/salvaje")),
-			boton("bell", "Ir a la plaza", "&7/ciudad", CORTO, orden("/ciudad"))
-		)));
-		botones.addAll(grupo("Monedas", List.of(
-			boton("gold_ingot", "Mis monedas", "&7/monedas · Compras y estatuas", CORTO, orden("/monedas")),
-			boton("emerald", "Mercado", "&7/mercado · Comprar y vender", CORTO, orden("/mercado")),
-			boton("iron_sword", "Armería", "&7/armeria · Armas, kits y comida", CORTO, orden("/armeria")),
-			boton("calvoscraft:premio_tirada", "Calvomática", "&7Premios a cambio de monedas", CORTO, orden("/calvomatica"))
-		)));
-		botones.addAll(grupo("Con otros", List.of(
-			boton("player_head", "Amigos", "&7/amigos · Construye con ellos", CORTO, propia(AMIGO)),
-			boton("ender_pearl", "Ir con alguien", "&7/ir · Reúnete con otro jugador", CORTO, orden("/ir")),
-			boton("armor_stand", "Gestos", "&7/gestos · Saluda o baila", CORTO, orden("/gestos")),
-			boton("music_disc_cat", "Música", "&7/musica · Graba tus discos", CORTO, orden("/musica"))
+			boton("recovery_compass", "Mi tumba", "&7/tumba · Dónde está y qué guarda", CORTO, orden("/tumba")),
+			boton("ender_pearl", "Ir con alguien", "&7/ir · Reúnete con otro jugador", CORTO, orden("/ir"))
 		)));
 		botones.add(boton("name_tag", "Java y Bedrock", "&7/vincular · La misma partida en los dos", CORTO, orden("/vincular")));
 		botones.add(con(boton("&fDiscord", "&7discord.gg/Calvos", CORTO, enlace(CalvosEnlaces.DISCORD)), "imagen=discord"));

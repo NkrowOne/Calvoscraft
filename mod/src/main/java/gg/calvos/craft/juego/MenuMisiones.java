@@ -481,7 +481,7 @@ final class MenuMisiones {
 		protected void rellenar() {
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
-			this.boton(this.dibujado ? 7 : 53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir), 131, 18.4, 18, 12);
+			this.boton(this.dibujado ? 7 : 53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver), 131, 18.4, 18, 12);
 			// En una lista, los ajustes van al final.
 			this.boton(this.tactil ? 52 : 8, 1, 1, icono(Items.ENDER_EYE, "&fMostrar el objetivo en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
 				Parcelas.cambiar(id, c -> c.avanceVisto = (c.avanceVisto + 1) % MODOS.length);

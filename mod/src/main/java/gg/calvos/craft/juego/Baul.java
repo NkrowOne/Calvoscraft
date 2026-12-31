@@ -269,6 +269,10 @@ public final class Baul extends SimpleContainer {
 		return n == PRECIOS.length - 1 ? HUECOS + " huecos" : TAMANOS[n + 1] + " huecos por " + PRECIOS[n + 1];
 	}
 
+	static int huecos(UUID id) {
+		return TAMANOS[nivel(id)];
+	}
+
 	static boolean completo(UUID id) {
 		return nivel(id) == PRECIOS.length - 1;
 	}
