@@ -766,6 +766,14 @@
 				"sounds/mesas/aplauso"
 			]
 		},
+		"calvoscraft:mesas.publico": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 28,
+			"sounds": [
+				"sounds/mesas/publico"
+			]
+		},
 		"calvoscraft:fiesta.tema_0": {
 			"category": "record",
 			"min_distance": 12,
