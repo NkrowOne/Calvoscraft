@@ -12,13 +12,17 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,6 +31,7 @@ import net.minecraft.world.item.component.ItemLore;
 /**
  * El taller de Roque Yunque. Se empieza con lo que el jugador lleva en la mano, y con un clic en su inventario o en su armadura se cambia. Nada sale de su sitio hasta que paga.
  * Los trabajos están en {@link Forja}; el dibujo sale de herramientas/generar_menu_taller.py.
+ * Los encantamientos y la vitrina no enseñan el inventario: debajo va la ficha de lo elegido.
  */
 public final class MenuTaller extends Botonera {
 	static final String CLAVE = "taller", QUIEN = "roque";
@@ -34,11 +39,16 @@ public final class MenuTaller extends Botonera {
 	private static final int CLARO = 0xF4F7FF, SUAVE = 0xB9C4DA, APAGADO = 0x7C879E, TINTA = 0x3E2608, NINGUNO = -1;
 	/** El centro de cada columna, y su borde. */
 	private static final int[] CENTRO = {34, 88, 142};
-	/** Las tarjetas con casilla en el centro, y las columnas iguales de los encantamientos y de los botones de abajo. */
-	private static final double[][] TARJETA = {{5, 55.5}, {62, 52}, {115.5, 55.5}};
-	private static final double[] COLUMNA = {5, 61.5, 118}, MEJORAS = {53.2, 70.9, 88.6};
-	private static final double ANCHO = 53, PIE_Y = 108, PIE_ALTO = 14.6;
-	private static final int YUNQUE = 10, PUESTO = 22, PIEZAS = 4, TARJETAS = 27, REJILLA = 18, PIE = 45, POR_PAGINA = 9;
+	/** Tres columnas iguales, de la primera a la última casilla del inventario. */
+	private static final double[] COLUMNA = {8, 62, 116}, MEJORAS = {72.4, 90.6, 108.8};
+	private static final double ANCHO = 52, LARGO = 160, PIE_Y = 108, PIE_HONDO = 198, PIE_ALTO = 14.6;
+	/** Los botones de abajo llegan al borde de la bandeja: el de volver, el principal y el que va solo. */
+	private static final double[] VOLVER = {5, 53}, PRINCIPAL = {61.5, 109.5}, SOLO = {5, 166};
+	/** Dónde se escribe cómo está el objeto, a cada lado del yunque. */
+	private static final double IZQUIERDA = 51, DERECHA = 125, CENTRADO = 88;
+	private static final int YUNQUE = 13, TARJETAS = 27, REJILLA = 27, PIE = 45, POR_PAGINA = 9, MOCHILA = 36, BARRA = 27;
+	/** Las casillas de la armadura: casco y peto a la izquierda; grebas y botas a la derecha. */
+	private static final int[] PUESTO = {9, 18, 17, 26};
 	/** Un color en el que se graba un nombre. */
 	private record Tinta(int color, String icono) {
 	}
@@ -70,6 +80,13 @@ public final class MenuTaller extends Botonera {
 	/** Dónde lleva lo que está sobre el yunque, y cómo estaba al ponerlo: si cambia, se vuelve a mirar antes de cobrar. */
 	private int hueco;
 	private ItemStack visto = ItemStack.EMPTY;
+	/** Lo que se ve en la ficha: el encantamiento o la pieza de la vitrina. */
+	private String elegida = "";
+	private int expuesta;
+	/** El inventario del jugador, y lo que ocupa su sitio en las páginas donde no hace falta: así no se ve, y sus casillas sirven de botones. */
+	private final List<Slot> suyas;
+	private final List<Slot> tapadas = new ArrayList<>();
+	private final SimpleContainer abajo = new SimpleContainer(MOCHILA);
 	/** Lo que espera el segundo clic. */
 	private String pendiente = "";
 
@@ -77,6 +94,12 @@ public final class MenuTaller extends Botonera {
 		super(id, inventario, j);
 		this.pagina = pagina;
 		this.hueco = hueco == NINGUNO ? primero(j) : hueco;
+		this.suyas = List.copyOf(this.slots.subList(HUECOS, HUECOS + MOCHILA));
+		for (int n = 0; n < MOCHILA; n++) {
+			Slot antes = this.suyas.get(n), nuevo = new Slot(this.abajo, n, antes.x, antes.y);
+			nuevo.index = antes.index;
+			this.tapadas.add(nuevo);
+		}
 		this.colocar();
 	}
 
@@ -108,13 +131,26 @@ public final class MenuTaller extends Botonera {
 			.max(java.util.Comparator.comparingDouble(n -> inv.getItem(n).getDamageValue() / (double) inv.getItem(n).getMaxDamage())).orElse(NINGUNO);
 	}
 
+	/** Donde no se ve, sus casillas forman parte del panel: ver {@link #hondo}. */
 	@Override
 	protected boolean inventario() {
 		return true;
 	}
 
+	/** Las páginas en las que no se elige nada del inventario: su sitio es para la ficha. */
+	private boolean hondo() {
+		return this.dibujado && !this.tactil && (this.pagina == Pagina.MEJORAS || this.pagina == Pagina.VITRINA);
+	}
+
+	/** Si se tapó el inventario, su juego cree que lo tiene vacío: hay que contárselo otra vez. */
 	@Override
-	public boolean stillValid(net.minecraft.world.entity.player.Player quien) {
+	public void removed(Player quien) {
+		super.removed(quien);
+		this.jugador.inventoryMenu.sendAllDataToRemote();
+	}
+
+	@Override
+	public boolean stillValid(Player quien) {
 		return super.stillValid(quien) && Proteccion.ciudad(this.jugador) && !Obra.activa(this.jugador);
 	}
 
@@ -138,9 +174,14 @@ public final class MenuTaller extends Botonera {
 			this.hueco = NINGUNO;
 		}
 		this.visto = this.objeto().copy();
+		this.abajo.clearContent();
+		List<Slot> son = this.hondo() ? this.tapadas : this.suyas;
+		for (int n = 0; n < MOCHILA; n++) {
+			this.slots.set(HUECOS + n, son.get(n));
+		}
 		if (!this.tactil) {
-			this.boton(0, 4, 1, icono(Items.ANVIL, "&fTrabajos", "&7Repara, mejora, graba o desguaza"), j -> this.ir(Pagina.TRABAJOS, "Tú dirás."), 5, Toldo.PESTANAS, 73, Toldo.ALTO);
-			this.boton(4, 5, 1, VITRINA.get(), j -> this.verVitrina(), 80, Toldo.PESTANAS, 91, Toldo.ALTO);
+			this.boton(0, 4, 1, icono(Items.ANVIL, "&fTrabajos", "&7Repara, mejora, graba o desguaza"), j -> this.ir(Pagina.TRABAJOS, "Tú dirás."), 5, Toldo.PESTANAS, 82, Toldo.ALTO);
+			this.boton(4, 5, 1, VITRINA.get(), j -> this.verVitrina(), 89, Toldo.PESTANAS, 82, Toldo.ALTO);
 		}
 		switch (this.pagina) {
 			case TRABAJOS -> this.trabajos();
@@ -153,6 +194,7 @@ public final class MenuTaller extends Botonera {
 	private void ir(Pagina p, String frase) {
 		this.pagina = p;
 		this.pendiente = "";
+		this.elegida = "";
 		this.contestar(frase);
 	}
 
@@ -194,6 +236,9 @@ public final class MenuTaller extends Botonera {
 
 	@Override
 	protected Consumer<ServerPlayer> propio(int hueco) {
+		if (this.hondo()) {
+			return this.acciones.get(hueco);
+		}
 		return this.slots.get(hueco).container instanceof Inventory && this.slots.get(hueco).hasItem() ? j -> this.elegir(this.slots.get(hueco).getContainerSlot()) : null;
 	}
 
@@ -205,14 +250,14 @@ public final class MenuTaller extends Botonera {
 		} else if (!this.dibujado) {
 			this.getContainer().setItem(YUNQUE, icono(Items.ANVIL, "&fElige un objeto", "&7Haz clic en un arma, una herramienta", "&7o una armadura de tu inventario"));
 		}
-		if (this.tactil) {
+		if (this.tactil || this.hondo()) {
 			return;
 		}
-		for (int k = 0; k < PIEZAS; k++) {
+		for (int k = 0; k < PUESTO.length; k++) {
 			int suyo = 39 - k;
 			ItemStack p = this.jugador.getInventory().getItem(suyo);
 			if (!p.isEmpty()) {
-				this.escaparate(PUESTO + k, p, List.of(linea("&eHaz clic para elegir")), j -> this.elegir(suyo));
+				this.escaparate(PUESTO[k], p, List.of(linea("&eHaz clic para elegir")), j -> this.elegir(suyo));
 			}
 		}
 	}
@@ -220,7 +265,17 @@ public final class MenuTaller extends Botonera {
 	/** El botón dorado de abajo, a la derecha. */
 	private void principal(ItemStack icono, Consumer<ServerPlayer> accion) {
 		// En un móvil salen en lista, por orden: esto va antes que las tarjetas.
-		this.boton(this.tactil ? TARJETAS - 1 : PIE + 3, this.tactil ? 1 : 6, 1, icono, accion, COLUMNA[1], PIE_Y, 109.5, PIE_ALTO);
+		this.boton(this.tactil ? TARJETAS - 1 : PIE + 3, this.tactil ? 1 : 6, 1, icono, accion, PRINCIPAL[0], PIE_Y, PRINCIPAL[1], PIE_ALTO);
+	}
+
+	/** Un botón al pie del panel, donde estaría la barra de objetos. Va sin nombre: el juego enseñaría en la pantalla el de la casilla que se lleva en la mano. */
+	private void alPie(int columna, int ancho, ItemStack icono, Consumer<ServerPlayer> accion, double[] caja) {
+		for (int n = BARRA + columna; n < BARRA + columna + ancho; n++) {
+			ItemStack i = this.callado(con(icono.copy(), "nada"));
+			i.set(DataComponents.CUSTOM_NAME, Component.empty());
+			this.abajo.setItem(n, marcar(i, HUECOS + BARRA + columna, caja[0], PIE_HONDO, caja[1], PIE_ALTO));
+			this.acciones.put(HUECOS + n, accion);
+		}
 	}
 
 	private void verVitrina() {
@@ -246,7 +301,7 @@ public final class MenuTaller extends Botonera {
 				if (ahora == 0 || this.confirmado("equipo" + ahora, "¿Reparo tu equipo por ¤" + Texto.numero(ahora) + "?")) {
 					this.contestar(Forja.repararEquipo(j));
 				}
-			}, COLUMNA[0], PIE_Y, ANCHO, PIE_ALTO);
+			}, VOLVER[0], PIE_Y, VOLVER[1], PIE_ALTO);
 		}
 		if (this.tactil) {
 			this.boton(PIE - 1, 1, 1, VITRINA.get(), j -> this.verVitrina());
@@ -259,8 +314,8 @@ public final class MenuTaller extends Botonera {
 			return;
 		}
 		ItemStack i = icono(icono, (viva ? "&f" : "&7") + nombre, "&7" + nota);
-		this.boton(TARJETAS + 3 * k, 3, 2, i, accion, TARJETA[k][0], 72.6, TARJETA[k][1], 32.4);
-		this.icono(TARJETAS + 3 * k + 1, i);
+		this.boton(TARJETAS + 3 * k, 3, 2, i, accion, COLUMNA[k], 72.4, ANCHO, 31.6);
+		this.iconoDeLinea(TARJETAS + 3 * k + 1, i);
 	}
 
 	private void desguazar() {
@@ -271,7 +326,11 @@ public final class MenuTaller extends Botonera {
 	}
 
 	private void volver(Pagina a) {
-		this.boton(PIE, 3, 1, icono(Items.ARROW, "&fVolver"), j -> this.ir(a, "Tú dirás."), COLUMNA[0], PIE_Y, ANCHO, PIE_ALTO);
+		if (this.hondo()) {
+			this.alPie(0, 3, icono(Items.ARROW, "&fVolver"), j -> this.ir(a, "Tú dirás."), VOLVER);
+			return;
+		}
+		this.boton(PIE, 3, 1, icono(Items.ARROW, "&fVolver"), j -> this.ir(a, "Tú dirás."), VOLVER[0], PIE_Y, VOLVER[1], PIE_ALTO);
 	}
 
 	private List<Forja.Mejora> lista() {
@@ -293,8 +352,15 @@ public final class MenuTaller extends Botonera {
 		}
 	}
 
+	/** El que se ha pulsado o, si no, el primero que se le puede poner. */
 	private Forja.Mejora elegida() {
-		return this.lista().stream().filter(m -> this.pendiente.equals(clave(m))).findFirst().orElse(null);
+		List<Forja.Mejora> l = this.lista();
+		return l.stream().filter(m -> this.elegida.equals(clave(m))).findFirst().or(() -> l.stream().filter(m -> m.precio() > 0).findFirst()).or(() -> l.stream().findFirst()).orElse(null);
+	}
+
+	private void mirar(Forja.Mejora m) {
+		this.elegida = clave(m);
+		this.contestar(m.precio() == 0 ? "Más no puedo subirlo." : "¿Te lo pongo?");
 	}
 
 	private void mejoras() {
@@ -304,11 +370,24 @@ public final class MenuTaller extends Botonera {
 			Forja.Mejora m = l.get(n);
 			int k = n % 3, f = n / 3;
 			boolean tope = m.precio() == 0;
-			this.boton(REJILLA + 9 * f + 3 * k, 3, 1, icono(tope ? Items.BOOK : Items.ENCHANTED_BOOK, (tope ? "&7" : "&f") + m.siguiente(), tope ? "&7Al máximo" : (this.paga(m.precio()) ? "&e" : "&c") + "¤" + Texto.numero(m.precio())), j -> this.subir(m), COLUMNA[k], MEJORAS[f], ANCHO, 16.4);
+			this.boton(REJILLA + 9 * f + 3 * k, 3, 1, icono(tope ? Items.BOOK : Items.ENCHANTED_BOOK, (tope ? "&7" : "&f") + m.siguiente(), tope ? "&7Al máximo" : (this.paga(m.precio()) ? "&e" : "&c") + "¤" + Texto.numero(m.precio())),
+				j -> {
+					if (this.hondo()) {
+						this.mirar(m);
+					} else {
+						this.subir(m);
+					}
+				}, COLUMNA[k], MEJORAS[f], ANCHO, 16.2);
 		}
-		Forja.Mejora elegida = this.elegida();
-		if (elegida != null && !this.tactil) {
-			this.principal(icono(Items.ENCHANTED_BOOK, "&f" + elegida.siguiente(), "&e¤" + Texto.numero(elegida.precio())), j -> this.subir(elegida));
+		Forja.Mejora m = this.elegida();
+		if (m != null && this.hondo() && m.precio() > 0) {
+			this.alPie(3, 6, icono(Items.ENCHANTED_BOOK, "&fMejorar"), j -> {
+				if (this.elegida.equals(clave(m))) {
+					// Elegirlo ya ha sido el primer clic.
+					this.pendiente = this.elegida;
+				}
+				this.subir(m);
+			}, PRINCIPAL);
 		}
 		this.volver(Pagina.TRABAJOS);
 	}
@@ -331,14 +410,19 @@ public final class MenuTaller extends Botonera {
 					this.contestar(Forja.comprar(j, p));
 				}
 			};
-			if (!this.tactil) {
-				this.boton(9 + 3 * k, 3, 4, boton, comprar, TARJETA[k][0], 34, TARJETA[k][1], 71);
-				this.icono(3 * k + 10, i);
-				if (this.pendiente.equals(clave(p))) {
-					this.boton(PIE, 9, 1, boton, comprar, COLUMNA[0], PIE_Y, 166, PIE_ALTO);
+			if (this.hondo()) {
+				int cual = k;
+				this.boton(9 + 3 * k, 3, 5, icono(p.item(), nombre), j -> {
+					this.expuesta = cual;
+					this.pendiente = "";
+					this.contestar(ya ? "Mañana tendré otras tres." : "Buen ojo.");
+				}, COLUMNA[k], 35.6, ANCHO, 89.4);
+				this.icono(3 * k + 19, con(i, "chico/grande_" + BuiltInRegistries.ITEM.getKey(p.item()).getPath()));
+				if (k == this.expuesta && !ya) {
+					this.alPie(0, 9, icono(p.item(), nombre), comprar, SOLO);
 				}
 			} else {
-				this.boton(3 * k, 1, 1, boton, comprar);
+				this.boton(3 * k + (this.tactil ? 0 : 9), 1, 1, boton, comprar);
 			}
 		}
 		if (this.tactil) {
@@ -444,36 +528,36 @@ public final class MenuTaller extends Botonera {
 		return t;
 	}
 
-	/** Cómo está lo que hay sobre el yunque. @param tira si va en una línea, encima de los encantamientos */
-	private void dibujarObjeto(MutableComponent t, boolean tira) {
+	/** El yunque con el objeto y, a cada lado, cómo está. */
+	private void dibujarObjeto(MutableComponent t, boolean solo) {
 		JsonObject d = LAMINA.datos;
-		String letra = tira ? "_tira" : "";
-		double alto = tira ? 7 : 8;
-		t.append(arte(d, tira ? "tira" : "objeto"));
+		t.append(arte(d, solo ? "tira" : "objeto"));
 		ItemStack i = this.objeto();
 		if (i.isEmpty()) {
-			t.append(LAMINA.escribir("taller_nombre" + letra, alto, 62, "Elige un objeto", CLARO)).append(LAMINA.escribir("taller_uso" + letra, 5.6, 62, "Haz clic en tu inventario", SUAVE));
+			t.append(LAMINA.centrar("taller_pista", 6.2, CENTRADO, "Elige un objeto de tu inventario", CLARO));
 		} else {
 			int queda = i.getMaxDamage() - i.getDamageValue();
 			// El nombre lo traduce cada cliente: aquí va cómo está, y el objeto lleva el suyo al pasar por encima.
 			String estado = !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "Muy gastado";
-			t.append(LAMINA.escribir("taller_nombre" + letra, alto, 62, estado, CLARO)).append(arte(d.getAsJsonArray("barra" + letra), Math.clamp(Math.round(20F * queda / i.getMaxDamage()), 1, 20)))
-				.append(LAMINA.escribir("taller_uso" + letra, 5.6, 118, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), SUAVE));
+			t.append(LAMINA.centrar("taller_uso", 6.2, IZQUIERDA, estado, CLARO)).append(LAMINA.centrar("taller_uso", 6.2, DERECHA, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), CLARO))
+				.append(arte(d.getAsJsonArray("barra"), Math.clamp(Math.round(20F * queda / i.getMaxDamage()), 1, 20)));
 		}
-		for (int k = 0; k < PIEZAS && !tira; k++) {
+		for (int k = 0; k < PUESTO.length && !solo; k++) {
 			if (this.jugador.getInventory().getItem(39 - k).isEmpty()) {
 				t.append(arte(d.getAsJsonArray("puesto"), k));
 			}
 		}
 	}
 
-	private static void dibujarPrincipal(MutableComponent t, String texto, boolean vivo) {
-		t.append(arte(LAMINA.datos.getAsJsonObject("principal"), vivo ? "oro" : "gris")).append(LAMINA.centrar("taller_pie", 7, 116.25, texto, vivo ? TINTA : APAGADO));
+	private void dibujarPrincipal(MutableComponent t, String texto, boolean vivo) {
+		String donde = this.hondo() ? "_hondo" : "";
+		t.append(arte(LAMINA.datos.getAsJsonObject("principal" + donde), vivo ? "oro" : "gris")).append(LAMINA.centrar("taller_pie" + donde, 7, PRINCIPAL[0] + PRINCIPAL[1] / 2, texto, vivo ? TINTA : APAGADO));
 	}
 
 	/** El botón de abajo, a la izquierda. */
-	private static void dibujarSegundo(MutableComponent t, String texto, boolean vivo) {
-		t.append(arte(LAMINA.datos.getAsJsonObject("volver"), vivo ? "acero" : "gris")).append(LAMINA.centrar("taller_pie", 7, 31.5, texto, vivo ? CLARO : APAGADO));
+	private void dibujarSegundo(MutableComponent t, String texto, boolean vivo) {
+		String donde = this.hondo() ? "_hondo" : "";
+		t.append(arte(LAMINA.datos.getAsJsonObject("volver" + donde), vivo ? "acero" : "gris")).append(LAMINA.centrar("taller_pie" + donde, 7, VOLVER[0] + VOLVER[1] / 2, texto, vivo ? CLARO : APAGADO));
 	}
 
 	private void dibujarTrabajos(MutableComponent t) {
@@ -484,59 +568,80 @@ public final class MenuTaller extends Botonera {
 		boolean gratis = this.vales() > 0;
 		List<ItemStack> sale = Forja.desguace(i);
 		boolean[] vivas = {!i.isEmpty(), !i.isEmpty(), !sale.isEmpty()};
-		String[] nombres = {"Mejorar", "Grabar nombre", "Desguazar"}, notas = {"Encantamientos", "¤" + Forja.GRABADO, "Recuperar piezas"};
+		String[] nombres = {"Mejorar", "Grabar nombre", "Desguazar"}, notas = {"Encantamientos", i.isEmpty() ? "Nombre propio" : "¤" + Forja.GRABADO, sale.isEmpty() ? "No disponible" : "Recibes material"};
 		for (int k = 0; k < 3; k++) {
 			t.append(arte(d.getAsJsonArray("tarjetas").get(k).getAsJsonObject(), vivas[k] ? "viva" : "gris")).append(LAMINA.centrar("taller_tarjeta", 6.8, CENTRO[k], nombres[k], vivas[k] ? CLARO : APAGADO));
-			if (vivas[k]) {
-				t.append(LAMINA.centrar("taller_precio", 6.2, CENTRO[k], notas[k], SUAVE));
-			}
+			t.append(LAMINA.centrar("taller_precio", 5.8, CENTRO[k], notas[k], vivas[k] ? SUAVE : APAGADO));
 		}
 		dibujarSegundo(t, equipo > 0 ? "Equipo ¤" + Texto.numero(equipo) : "Equipo", equipo > 0);
 		dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita reparación" : gratis ? "Reparar gratis" : "Reparar por ¤" + Texto.numero(cuesta), cuesta > 0);
 	}
 
 	private void dibujarMejoras(MutableComponent t) {
+		t.append(arte(LAMINA.datos, "cuerpo"));
 		this.dibujarObjeto(t, true);
 		List<Forja.Mejora> l = this.lista();
-		for (int n = 0; n < l.size(); n++) {
-			Forja.Mejora m = l.get(n);
+		Forja.Mejora elegido = this.elegida();
+		for (int n = 0; n < POR_PAGINA; n++) {
+			Forja.Mejora m = n < l.size() ? l.get(n) : null;
 			int k = n % 3, f = n / 3;
-			boolean tope = m.precio() == 0, paga = this.paga(m.precio()), elegida = this.pendiente.equals(clave(m));
-			String como = elegida ? "elegida" : tope ? "tope" : paga ? "libre" : "cara";
+			boolean tope = m != null && m.precio() == 0, paga = m != null && this.paga(m.precio()), elegida = m != null && m.equals(elegido);
+			String como = m == null ? "vacia" : elegida ? "elegida" : tope ? "tope" : paga ? "libre" : "cara";
+			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("mejoras").getAsJsonObject(String.valueOf(f)).getAsJsonArray(como).get(k).getAsString()));
+			if (m == null) {
+				continue;
+			}
 			boolean cabe = LAMINA.ancho(m.siguiente(), 5.6) <= ANCHO - 5;
-			double centro = COLUMNA[k] + ANCHO / 2;
-			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("mejoras").getAsJsonObject(String.valueOf(f)).getAsJsonArray(como).get(k).getAsString()))
-				.append(LAMINA.centrar("taller_mejora" + f + (cabe ? "" : "_chica"), cabe ? 5.6 : 4.8, centro, m.siguiente(), elegida ? TINTA : tope ? APAGADO : CLARO))
-				.append(LAMINA.centrar("taller_coste" + f, 5.6, centro, tope ? "Al máximo" : "¤" + Texto.numero(m.precio()), elegida ? TINTA : tope ? APAGADO : paga ? CLARO : Toldo.GRIS));
+			t.append(LAMINA.centrar("taller_mejora" + f + (cabe ? "" : "_chica"), cabe ? 5.6 : 4.8, CENTRO[k], m.siguiente(), elegida ? TINTA : tope ? APAGADO : CLARO))
+				.append(LAMINA.centrar("taller_coste" + f, 5.6, CENTRO[k], tope ? "Al máximo" : "¤" + Texto.numero(m.precio()), elegida ? TINTA : tope ? APAGADO : paga ? CLARO : Toldo.GRIS));
 		}
-		Forja.Mejora m = this.elegida();
-		dibujarSegundo(t, "Volver", true);
-		dibujarPrincipal(t, m == null ? "Elige un encantamiento" : "Mejorar por ¤" + Texto.numero(m.precio()), m != null);
+		List<String> que = LAMINA.partir(elegido == null ? "No admite encantamientos." : elegido.que(), 6.6, LARGO - 16);
+		if (elegido != null) {
+			t.append(LAMINA.centrar("taller_titulo", 8.6, CENTRADO, elegido.siguiente(), CLARO))
+				.append(LAMINA.centrar("taller_sub", 5.8, CENTRADO, elegido.precio() == 0 ? "Ya está al máximo" : elegido.ahora() == 0 ? "Encantamiento nuevo" : "Ahora tiene " + elegido.actual(), APAGADO));
+		}
+		for (int n = 0; n < Math.min(2, que.size()); n++) {
+			t.append(LAMINA.centrar("taller_linea" + n, 6.6, CENTRADO, que.get(n), SUAVE));
+		}
+		this.dibujarSegundo(t, "Volver", true);
+		if (elegido == null || elegido.precio() == 0) {
+			this.dibujarPrincipal(t, elegido == null ? "Mejorar" : "Al máximo", false);
+			return;
+		}
+		int falta = elegido.precio() - Parcelas.cuenta(this.jugador.getUUID()).monedas;
+		this.dibujarPrincipal(t, falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : (this.pendiente.equals(clave(elegido)) ? "Confirmar por ¤" : "Mejorar por ¤") + Texto.numero(elegido.precio()), falta <= 0);
 	}
 
 	private void dibujarVitrina(MutableComponent t) {
+		t.append(arte(LAMINA.datos, "cuerpo")).append(arte(LAMINA.datos, "sala"));
 		List<Forja.Pieza> l = Forja.expuestas();
 		boolean ya = Forja.vendida(this.jugador);
-		Forja.Pieza elegida = null;
 		for (int k = 0; k < l.size(); k++) {
 			Forja.Pieza p = l.get(k);
-			boolean esta = !ya && this.pendiente.equals(clave(p));
-			elegida = esta ? p : elegida;
-			t.append(arte(LAMINA.datos.getAsJsonArray("piezas").get(k).getAsJsonObject(), ya ? "vendida" : esta ? "elegida" : "libre"));
+			t.append(arte(LAMINA.datos.getAsJsonArray("piezas").get(k).getAsJsonObject(), ya ? "vendida" : k == this.expuesta ? "elegida" : "libre"));
 			// De qué es ya lo dice su dibujo.
-			List<String> nombre = LAMINA.partir(p.nombre().replace(" de diamante", ""), 5.8, 46);
+			List<String> nombre = LAMINA.partir(corto(p), 6.2, ANCHO - 6);
 			for (int n = 0; n < Math.min(2, nombre.size()); n++) {
-				t.append(LAMINA.centrar("taller_pieza" + n, 5.8, CENTRO[k], nombre.get(n), ya ? APAGADO : CLARO));
-			}
-			List<String> encantos = p.conEncantos();
-			for (int n = 0; n < encantos.size(); n++) {
-				t.append(LAMINA.centrar("taller_encanto" + n, 5.2, CENTRO[k], encantos.get(n), ya ? APAGADO : SUAVE));
+				t.append(LAMINA.centrar("taller_pieza" + n, 6.2, CENTRO[k], nombre.get(n), ya ? APAGADO : CLARO));
 			}
 			if (!ya) {
 				t.append(LAMINA.centrar("taller_cuesta", 7, CENTRO[k], "¤" + Texto.numero(p.precio()), this.paga(p.precio()) ? CLARO : Toldo.GRIS));
 			}
 		}
-		t.append(arte(LAMINA.datos.getAsJsonObject("comprar"), elegida != null ? "oro" : "gris"))
-			.append(LAMINA.centrar("taller_pie", 7, 88, ya ? "Mañana habrá otras tres" : elegida == null ? "Elige una pieza" : "Comprar por ¤" + Texto.numero(elegida.precio()), elegida != null ? TINTA : APAGADO));
+		Forja.Pieza p = l.get(this.expuesta);
+		t.append(LAMINA.centrar("taller_nombre", 8.6, CENTRADO, corto(p), CLARO));
+		List<Forja.Encanto> encantos = p.explicados();
+		for (int n = 0; n < Math.min(2, encantos.size()); n++) {
+			t.append(LAMINA.centrar("taller_encanto" + n, 6.6, CENTRADO, encantos.get(n).nombre(), 0xFFD66E)).append(LAMINA.centrar("taller_que" + n, 5.8, CENTRADO, encantos.get(n).que(), SUAVE));
+		}
+		int falta = p.precio() - Parcelas.cuenta(this.jugador.getUUID()).monedas;
+		boolean vivo = !ya && falta <= 0;
+		String precio = "¤" + Texto.numero(p.precio());
+		t.append(arte(LAMINA.datos.getAsJsonObject("comprar"), vivo ? "oro" : "gris"))
+			.append(LAMINA.centrar("taller_pie_hondo", 7, CENTRADO, ya ? "Mañana habrá otras tres" : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : this.pendiente.equals(clave(p)) ? "Confirmar por " + precio : "Comprar por " + precio, vivo ? TINTA : APAGADO));
+	}
+
+	private static String corto(Forja.Pieza p) {
+		return p.nombre().replace(" de diamante", "");
 	}
 }

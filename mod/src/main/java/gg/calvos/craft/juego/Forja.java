@@ -65,6 +65,44 @@ final class Forja {
 		Map.entry(Enchantments.BLAST_PROTECTION, "Prot. explosiones"), Map.entry(Enchantments.PROJECTILE_PROTECTION, "Prot. proyectiles"), Map.entry(Enchantments.THORNS, "Espinas"), Map.entry(Enchantments.RESPIRATION, "Respiración"),
 		Map.entry(Enchantments.AQUA_AFFINITY, "Afinidad acuática"), Map.entry(Enchantments.FEATHER_FALLING, "Caída de pluma"), Map.entry(Enchantments.DEPTH_STRIDER, "Agilidad acuática"), Map.entry(Enchantments.LOYALTY, "Lealtad"),
 		Map.entry(Enchantments.RIPTIDE, "Propulsión acuática"), Map.entry(Enchantments.CHANNELING, "Conductividad"), Map.entry(Enchantments.IMPALING, "Empalamiento"), Map.entry(Enchantments.DENSITY, "Densidad"), Map.entry(Enchantments.BREACH, "Fisura"));
+	/** Qué hace cada uno, para la ficha del taller. */
+	private static final Map<ResourceKey<Enchantment>, String> QUE_HACE = Map.ofEntries(
+		Map.entry(Enchantments.SHARPNESS, "Golpea más fuerte."),
+		Map.entry(Enchantments.SMITE, "Más daño a los muertos vivientes."),
+		Map.entry(Enchantments.BANE_OF_ARTHROPODS, "Más daño a las arañas y a otros bichos."),
+		Map.entry(Enchantments.KNOCKBACK, "Cada golpe empuja más lejos al enemigo."),
+		Map.entry(Enchantments.FIRE_ASPECT, "Prende fuego a lo que golpeas."),
+		Map.entry(Enchantments.LOOTING, "Las criaturas sueltan más objetos."),
+		Map.entry(Enchantments.SWEEPING_EDGE, "El barrido hace más daño a los de alrededor."),
+		Map.entry(Enchantments.LUNGE, "Al atacar con la lanza, te lanzas hacia delante."),
+		Map.entry(Enchantments.UNBREAKING, "Se gasta más despacio."),
+		Map.entry(Enchantments.EFFICIENCY, "Pica, tala o cava más deprisa."),
+		Map.entry(Enchantments.FORTUNE, "Recoges más material de cada mineral."),
+		Map.entry(Enchantments.SILK_TOUCH, "Recoges los bloques enteros, sin romperlos."),
+		Map.entry(Enchantments.POWER, "Las flechas hacen más daño."),
+		Map.entry(Enchantments.PUNCH, "Las flechas empujan al enemigo."),
+		Map.entry(Enchantments.FLAME, "Las flechas prenden fuego."),
+		Map.entry(Enchantments.INFINITY, "Disparas sin gastar flechas normales."),
+		Map.entry(Enchantments.QUICK_CHARGE, "La ballesta se carga más deprisa."),
+		Map.entry(Enchantments.MULTISHOT, "Dispara tres flechas a la vez."),
+		Map.entry(Enchantments.PIERCING, "Las flechas atraviesan a varios enemigos."),
+		Map.entry(Enchantments.LUCK_OF_THE_SEA, "Pescas más tesoros y menos basura."),
+		Map.entry(Enchantments.LURE, "Los peces pican antes."),
+		Map.entry(Enchantments.PROTECTION, "Recibes menos daño de casi cualquier golpe."),
+		Map.entry(Enchantments.FIRE_PROTECTION, "Recibes menos daño del fuego y la lava."),
+		Map.entry(Enchantments.BLAST_PROTECTION, "Recibes menos daño de las explosiones."),
+		Map.entry(Enchantments.PROJECTILE_PROTECTION, "Recibes menos daño de las flechas."),
+		Map.entry(Enchantments.THORNS, "Quien te golpea también recibe daño."),
+		Map.entry(Enchantments.RESPIRATION, "Aguantas más tiempo bajo el agua."),
+		Map.entry(Enchantments.AQUA_AFFINITY, "Picas bajo el agua tan rápido como fuera."),
+		Map.entry(Enchantments.FEATHER_FALLING, "Las caídas te hacen menos daño."),
+		Map.entry(Enchantments.DEPTH_STRIDER, "Te mueves más deprisa por el agua."),
+		Map.entry(Enchantments.LOYALTY, "El tridente vuelve a ti al lanzarlo."),
+		Map.entry(Enchantments.RIPTIDE, "Con lluvia o en el agua, el tridente te impulsa."),
+		Map.entry(Enchantments.CHANNELING, "Con tormenta, el tridente atrae un rayo."),
+		Map.entry(Enchantments.IMPALING, "Más daño a las criaturas del agua."),
+		Map.entry(Enchantments.DENSITY, "La maza golpea más fuerte cuanto más caes."),
+		Map.entry(Enchantments.BREACH, "La maza atraviesa mejor las armaduras."));
 	/** Lo que se puede escribir en un nombre: nada que cambie de color ni imite nuestros dibujos. */
 	private static final Pattern RARO = Pattern.compile("[^\\p{L}\\p{N}\\p{P}\\p{Zs}+=<>|~^]|&");
 
@@ -79,6 +117,14 @@ final class Forja {
 		List<String> conEncantos() {
 			return this.encantos.entrySet().stream().map(e -> nivel(ENCANTOS.get(e.getKey()), e.getValue(), e.getValue() == 1)).sorted().toList();
 		}
+
+		List<Encanto> explicados() {
+			return this.encantos.entrySet().stream().map(e -> new Encanto(nivel(ENCANTOS.get(e.getKey()), e.getValue(), e.getValue() == 1), QUE_HACE.get(e.getKey()))).sorted(java.util.Comparator.comparing(Encanto::nombre)).toList();
+		}
+	}
+
+	/** Un encantamiento con su nivel y lo que hace. */
+	record Encanto(String nombre, String que) {
 	}
 
 	static final int EXPUESTAS = 3;
@@ -102,6 +148,14 @@ final class Forja {
 	record Mejora(Holder<Enchantment> cual, String nombre, int ahora, int maximo, int precio) {
 		String siguiente() {
 			return nivel(this.nombre, Math.min(this.maximo, this.ahora + 1), this.maximo == 1);
+		}
+
+		String actual() {
+			return nivel(this.nombre, this.ahora, this.maximo == 1);
+		}
+
+		String que() {
+			return this.cual.unwrapKey().map(QUE_HACE::get).orElse("");
 		}
 	}
 

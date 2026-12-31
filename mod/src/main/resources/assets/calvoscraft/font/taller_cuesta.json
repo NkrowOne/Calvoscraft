@@ -30,9 +30,9 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/precio/7_0_7_4.png",
+   "file": "calvoscraft:font/precio/7_025_7_4.png",
    "height": 7,
-   "ascent": -79,
+   "ascent": -96,
    "chars": [
     "\u00a4"
    ]
@@ -44,7 +44,7 @@
    "oversample": 6,
    "shift": [
     0,
-    84.6
+    101.8
    ]
   }
  ]
