@@ -378,7 +378,7 @@ final class Coleccion {
 		boolean ganado = Marcador.corona(j.getUUID()), falta = s == Sitio.NINGUNO;
 		return new Pieza(
 			Corona.CLAVE, Corona.NOMBRE, DORADO, "&e", Items.GOLDEN_HELMET,
-			!falta ? "Se la quitaste al Rey Creeper. Es decorativa: no protege." : ganado ? "Se la quitaste al Rey Creeper. No está ni en tu inventario ni en tu baúl." : "Para quien derrota al Rey Creeper en los juegos.",
+			!falta ? "Se la quitaste al Rey Creeper. Es decorativa: no protege." : ganado ? "Se la quitaste al Rey Creeper. No está ni en tu inventario ni en tu baúl." : "Para quien derrota al Rey Creeper en el asalto del sábado.",
 			!falta ? pie(s) : ganado ? "Guardada fuera" : "Rey Creeper", falta && ganado ? Estado.TIENE : estado(s),
 			!falta ? ponerse(j, es, s, null) : ganado ? Accion.nada("Búscala y tráela") : Accion.ir("Ver los juegos", MenuJuegos::abrir)
 		);

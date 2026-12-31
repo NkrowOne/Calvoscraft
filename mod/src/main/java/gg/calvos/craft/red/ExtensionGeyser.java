@@ -1,6 +1,7 @@
 package gg.calvos.craft.red;
 
 import gg.calvos.craft.ciudad.ReyCreeper;
+import gg.calvos.craft.ciudad.Esbirro;
 import gg.calvos.craft.ciudad.Fiera;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.MapaBedrock;
@@ -39,7 +40,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "fiera_arana", "fiera_jabali", "fiera_tortuga")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -84,6 +85,9 @@ public final class ExtensionGeyser implements Extension {
 			this.entera(e, "obra" + talla, "cual", 255); // Como en los muebles, por encima del tope saldrían con la misma figura.
 			this.entera(e, "obra" + talla, "abierto", 1);
 			this.giro(e, "obra" + talla);
+		}
+		for (Esbirro.Quien q : Esbirro.Quien.values()) {
+			this.entera(e, q.tipo(), "gesto", 15);
 		}
 		this.entera(e, "cielo", "cual", 7);
 		this.entera(e, "mueble", "cual", 4095); // Por encima del tope, Geyser deja el tope: todos saldrían con la misma figura.
@@ -151,6 +155,10 @@ public final class ExtensionGeyser implements Extension {
 					case "creeper" -> cuerpo(figura, ReyCreeper.ANCHO, ReyCreeper.ALTO);
 					case "fiera_arana", "fiera_jabali", "fiera_tortuga" -> {
 						Fiera.Especie q = Fiera.Especie.de(f.tipo());
+						cuerpo(figura, q.ancho(), q.alto());
+					}
+					case "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo" -> {
+						Esbirro.Quien q = Esbirro.Quien.de(f.tipo());
 						cuerpo(figura, q.ancho(), q.alto());
 					}
 					default -> cuerpo(figura, 0, 0); // No se toca ni estorba al apuntar a lo que hay detrás.

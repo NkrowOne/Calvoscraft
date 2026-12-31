@@ -994,6 +994,30 @@ def juego_creeper():
 
 
 @icono
+def juego_esbirros():
+    """La capucha del Verdugo, con su hacha detrás."""
+    m = Mini(25, 26, 14)
+    capa, capa2, filo = (112, 48, 62), (80, 32, 44), (226, 232, 240)
+    g = dict(gira=(0, 0, -36), centro=(5, 4, 5))
+    m.caja(3, -4, 4, 5, 20, 6, MADERA, **g)
+    m.caja(2.6, 11, 3.6, 5.4, 18, 6.4, ORO, **g)
+    for q in (-1, 1):
+        for a, b, y0, y1, c in ((1, 3.4, 12.4, 16.6, PIEDRA2), (3.4, 5.6, 11, 18, PIEDRA), (5.6, 7, 9.6, 19.4, filo)):
+            x0, x1 = sorted((4 + a * q, 4 + b * q))
+            m.caja(x0, y0, 4.2, x1, y1, 5.8, c, **g)
+    m.caja(3, 20, 4, 5, 22.4, 6, BLANCO, **g)
+    LETRA.update({"1": capa, "2": capa2, "3": (255, 70, 50), "4": (255, 190, 120)})
+    cara = ["1111111111", "2221111222", "1222112221", "1n34n1n43n", "1nnnn1nnnn", "1112112111", "1wnwnwnwn1", "1wwwwwwww1", "1111111111", "2111oo1112"]
+    m.caja(-6.4, 0, -5.4, 5.6, 11.4, 5, capa, cara)
+    m.caja(-7, 0, -5.8, 6.2, 1.6, 5.6, HIERRO)
+    m.caja(-1.6, -0.6, -6.6, 0.8, 1.8, -5.6, ORO, liso=True)
+    for i in range(20):  # la punta, en capas finas para que no parezca una escalera
+        r = 6 * (1 - i / 21) ** 0.85
+        m.caja(-0.4 - r, 11.4 + i * 0.55, -0.2 - r * 0.88 + i * 0.08, -0.4 + r, 11.95 + i * 0.55, -0.2 + r * 0.88 + i * 0.08, capa, liso=True)
+    return m
+
+
+@icono
 def juego_dice():
     """El micrófono del presentador, sobre los cuatro colores del plató."""
     m = Mini(23, 30, 24)
