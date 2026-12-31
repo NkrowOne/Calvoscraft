@@ -79,8 +79,8 @@ public final class Deshacer {
 
 	/** Después de los comandos de Minecraft: se añade al suyo, con sus mismos permisos. */
 	static void registrar(CommandDispatcher<CommandSourceStack> d) {
-		d.register(Commands.literal("clear").then(
-			Commands.literal("deshacer")
+		d.register(Commands.literal("clear").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(
+			Commands.literal("deshacer").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.executes(c -> elUltimo(c.getSource()))
 				.then(
 					Commands.argument("jugadores", EntityArgument.players())
@@ -261,7 +261,7 @@ public final class Deshacer {
 			m.append(Texto.de("&f " + (faltan == 1 ? "Uno no cabía y está" : faltan + " no cabían y están") + " en su baúl."));
 		}
 		if (repetidos > 0) {
-			m.append(Texto.de("&f " + (repetidos == 1 ? "1 objeto no vuelve porque ya se ha entregado otro igual" : repetidos + " objetos no vuelven porque ya se han entregado otros iguales") + " en el taller."));
+			m.append(Texto.de("&f " + (repetidos == 1 ? "1 objeto no vuelve porque ya se ha entregado otro igual" : repetidos + " objetos no vuelven porque ya se han entregado otros iguales") + " en el Taller."));
 		}
 		quien.sendSuccess(() -> m, !yo);
 		if (!yo && vuelven > 0) {

@@ -47,15 +47,18 @@ public final class Lista {
 			return;
 		}
 		List<ListaPayload.Jugador> todos = servidor.getPlayerList().getPlayers().stream().map(Lista::ficha).toList();
+		Set<UUID> ocultos = servidor.getPlayerList().getPlayers().stream().filter(Visible::oculto).map(ServerPlayer::getUUID).collect(Collectors.toSet());
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+			boolean admin = Ordenes.admin(j);
+			List<ListaPayload.Jugador> ve = todos.stream().filter(q -> admin || q.id().equals(j.getUUID()) || !ocultos.contains(q.id())).toList();
 			Set<UUID> amigos = Sesion.iniciada(j) ? Amistades.amigos(j.getUUID()) : Set.of();
 			if (ServerPlayNetworking.canSend(j, ListaPayload.TYPE)) {
-				ListaPayload lista = new ListaPayload(servidor.getMaxPlayers(), todos.stream().map(q -> q.amigo(amigos.contains(q.id()))).toList());
+				ListaPayload lista = new ListaPayload(servidor.getMaxPlayers(), ve.stream().map(q -> q.amigo(amigos.contains(q.id()))).toList());
 				if (!lista.equals(ENVIADO.put(j.getUUID(), lista))) {
 					ServerPlayNetworking.send(j, lista);
 				}
 			} else if (!Bedrock.es(j)) {
-				ordenar(j, todos.stream().map(ListaPayload.Jugador::id).filter(amigos::contains).collect(Collectors.toSet()));
+				ordenar(j, ve.stream().map(ListaPayload.Jugador::id).filter(amigos::contains).collect(Collectors.toSet()));
 			}
 		}
 	}

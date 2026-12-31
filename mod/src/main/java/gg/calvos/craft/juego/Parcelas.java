@@ -4,13 +4,12 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
 import com.mojang.authlib.GameProfile;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -370,12 +369,7 @@ public final class Parcelas {
 	}
 
 	public static void guardar() {
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-		} catch (IOException e) {
-			CalvosCraft.LOG.error("No se han podido guardar las parcelas", e);
-			throw new UncheckedIOException(e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
 	}
 
 	public static Titulo titulo(int id) {

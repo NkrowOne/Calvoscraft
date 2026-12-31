@@ -110,7 +110,7 @@ final class Amistades {
 		return q != null && Sesion.iniciada(q) && (j != null ? q.broadcastToPlayer(j) : !Visible.oculto(q));
 	}
 
-	private static ServerPlayer conectado(UUID id) {
+	static ServerPlayer conectado(UUID id) {
 		return CalvosCraft.servidor().getPlayerList().getPlayer(Cuentas.titular(id));
 	}
 
@@ -252,9 +252,58 @@ final class Amistades {
 
 	private static void juntar(Parcelas.Cuenta c, UUID con) {
 		c.amistades.add(con);
+		contestada(c, con);
+	}
+
+	private static void contestada(Parcelas.Cuenta c, UUID con) {
 		c.solicitudes.remove(con);
 		c.pedidas.remove(con);
 		c.rechazadas.remove(con);
+	}
+
+	/** Al unir la cuenta de Bedrock con la de Java, sus amigos y sus solicitudes pasan a la que se va a usar; en las listas de los demás, también. */
+	static void trasladar(UUID bedrock, UUID java) {
+		Parcelas.cambiarVarios(c -> {
+			Parcelas.Cuenta deja = c.apply(bedrock), usa = c.apply(java);
+			for (UUID id : Parcelas.cuentas()) {
+				if (!id.equals(java) && !id.equals(bedrock)) {
+					cambiar(c.apply(id), bedrock, java);
+				}
+			}
+			usa.amistades.addAll(deja.amistades);
+			usa.escondidos.addAll(deja.escondidos);
+			deja.solicitudes.forEach((id, t) -> usa.solicitudes.merge(id, t, Math::max));
+			deja.pedidas.forEach((id, t) -> usa.pedidas.merge(id, t, Math::max));
+			deja.rechazadas.forEach((id, t) -> usa.rechazadas.merge(id, t, Math::max));
+			for (UUID yo : List.of(bedrock, java)) { // Entre las dos ya no hay nada que pedir.
+				separar(usa, yo);
+				contestada(usa, yo);
+			}
+			usa.amistades.forEach(id -> contestada(usa, id));
+			deja.amistades.clear();
+			deja.escondidos.clear();
+			deja.solicitudes.clear();
+			deja.pedidas.clear();
+			deja.rechazadas.clear();
+		});
+	}
+
+	private static void cambiar(Parcelas.Cuenta c, UUID antes, UUID ahora) {
+		if (c.amistades.remove(antes)) {
+			c.amistades.add(ahora);
+		}
+		if (c.escondidos.remove(antes)) {
+			c.escondidos.add(ahora);
+		}
+		for (Map<UUID, Long> l : List.of(c.solicitudes, c.pedidas, c.rechazadas)) {
+			Long t = l.remove(antes);
+			if (t != null) {
+				l.merge(ahora, t, Math::max);
+			}
+		}
+		if (c.amistades.contains(ahora)) {
+			contestada(c, ahora);
+		}
 	}
 
 	private static void limpiar(Parcelas.Cuenta c) {

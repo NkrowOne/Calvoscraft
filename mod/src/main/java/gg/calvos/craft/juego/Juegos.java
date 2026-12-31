@@ -768,26 +768,29 @@ public final class Juegos {
 		}
 		if (!Nombres.ignora(otro, j)) {
 			CALLADOS.put(id, ahora() + CALMA);
-			if (fase == Fase.VOTO) {
+			boolean tarjeta = convidar(j, otro); // Con una basta. Si solo le llega la línea del chat, la que tenga se queda.
+			if (tarjeta && fase == Fase.VOTO) {
 				votacion.apartar(otro);
-			} else {
+			} else if (tarjeta) {
 				Peticiones.quitar(otro, INVITACION);
 			}
-			convidar(j, otro);
 		}
 		return "Has invitado a " + nombre + (fase == Fase.VOTO ? " a votar el próximo juego." : " a «" + partida.tipo.nombre + "».");
 	}
 
-	private static void convidar(ServerPlayer j, ServerPlayer otro) {
+	/** @return si le ha salido la tarjeta */
+	private static boolean convidar(ServerPlayer j, ServerPlayer otro) {
 		String yo = j.getGameProfile().name();
 		boolean vota = fase == Fase.VOTO;
 		int quedan = Math.max(20, espera - t);
 		String a = vota ? "votar el próximo juego" : "jugar a «" + partida.tipo.nombre + "»", orden = vota ? "/juegos" : "/juegos participar";
 		String detalle = "Te invita a " + a + ". " + (vota ? "" : premio(otro, partida.tipo)) + (Viajes.estaEnCasa(otro) ? "" : "Se juega en la ciudad.");
-		if (!Peticiones.mostrar(otro, new PeticionPayload(DE_AMIGO + j.getUUID(), "", j.getUUID(), "Juegos del Calvo", yo, detalle.strip(), vota ? "Votar" : "Participar", "Ahora no", quedan, Math.max(quedan, ESPERA)), orden, "")) {
+		boolean tarjeta = Peticiones.mostrar(otro, new PeticionPayload(DE_AMIGO + j.getUUID(), "", j.getUUID(), "Juegos del Calvo", yo, detalle.strip(), vota ? "Votar" : "Participar", "Ahora no", quedan, Math.max(quedan, ESPERA)), orden, "");
+		if (!tarjeta) {
 			var linea = Texto.destacado("evento", "&f&l" + yo + "&f te invita a " + a + ". ");
 			otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton(vota ? "&a[Votar]" : "&a[Participar]", orden, "&f" + (vota ? "Ver los tres juegos" : partida.tipo.reglas))));
 		}
+		return tarjeta;
 	}
 
 	/** Acaba de votar o de apuntarse: ya no espera ninguna invitación, y salen las que había guardado. */

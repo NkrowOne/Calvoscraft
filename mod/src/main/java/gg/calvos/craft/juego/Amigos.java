@@ -274,7 +274,7 @@ public final class Amigos {
 			return;
 		}
 		List<ServerPlayer> para = Amistades.amigos(j.getUUID()).stream().filter(id -> (p.quien() == null || p.quien().equals(id)) && Amistades.enLinea(j.getUUID(), id))
-			.map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).toList();
+			.map(Amistades::conectado).toList();
 		if (para.isEmpty()) {
 			decir(j, p.quien() == null ? "Ahora no hay ningún amigo en línea" : Parcelas.nombre(p.quien()) + " ya no está en línea");
 			return;
@@ -307,7 +307,7 @@ public final class Amigos {
 		}
 		if (!tarjeta) {
 			a.sendSystemMessage(Texto.aviso("&f" + s.de() + " te envía &e" + cual + " &f(X " + s.x() + (s.y() == SitioPayload.SIN_ALTURA ? "" : " Y " + s.y()) + " Z " + s.z() + ", " + lejos + "). ")
-				.append(Texto.boton("&a[Guíame]", "/amigos sitio " + s.de(), "&7Una flecha te llevará hasta allí")));
+				.append(Texto.boton("&a[Guíame]", "/amigos sitio " + s.de(), "&7Una flecha te guía hasta allí")));
 		}
 	}
 

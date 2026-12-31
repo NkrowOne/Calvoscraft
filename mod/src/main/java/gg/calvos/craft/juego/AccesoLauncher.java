@@ -183,7 +183,7 @@ public final class AccesoLauncher {
 
 	private static boolean cabe(String conexion) {
 		synchronized (CUPOS) {
-			return cupo("", TOTAL) && cupo("de " + conexion, CONEXION);
+			return cupo("de " + conexion, CONEXION) && cupo("", TOTAL);
 		}
 	}
 

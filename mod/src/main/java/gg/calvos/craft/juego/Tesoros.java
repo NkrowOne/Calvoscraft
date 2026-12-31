@@ -362,7 +362,7 @@ public final class Tesoros {
 		}
 		Seguimiento.buscar(j, Seguimiento.TESORO);
 		j.sendSystemMessage(Texto.aviso(j.level().dimension() == Level.OVERWORLD
-			? "&fSigue la flecha de la parte superior de la pantalla. Vence a los guardianes y abre el cofre." : "&fTu tesoro está en el mundo de la ciudad. Vuelve allí para seguir la flecha."));
+			? "&fSigue la flecha. Vence a los guardianes y abre el cofre." : "&fTu tesoro está en el mundo de la ciudad. Vuelve allí para seguir la flecha."));
 	}
 
 	static void comandos(CommandDispatcher<CommandSourceStack> d) {

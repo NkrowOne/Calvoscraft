@@ -362,7 +362,7 @@ public final class Feria {
 		}
 		ItemStack lleva = j.getItemInHand(mano);
 		if (Prueba.es(lleva) ? !Prueba.vale(j, lleva) : !tiene(j.getUUID(), o)) {
-			j.sendSystemMessage(Texto.de("&cEs de otro jugador. &fConsigue el tuyo en " + (o.clase == Clase.INSTRUMENTO ? "Musicalvos" : "el bazar")), true);
+			j.sendSystemMessage(Texto.de("&cEs de otro jugador. &fConsigue el tuyo en " + (o.clase == Clase.INSTRUMENTO ? "Musicalvos" : "el Bazar")), true);
 			return InteractionResult.FAIL;
 		}
 		int ahora = CalvosCraft.servidor().getTickCount();

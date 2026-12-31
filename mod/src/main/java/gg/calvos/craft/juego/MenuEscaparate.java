@@ -1,6 +1,12 @@
 package gg.calvos.craft.juego;
 
+import com.google.common.collect.ImmutableMultimap;
 import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import com.mojang.authlib.properties.PropertyMap;
+import gg.calvos.craft.Marca;
+import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -13,9 +19,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 /**
- * Una tienda en la que cada artículo se ve en grande: gira sobre una tarima o puesto en un maniquí, con su ficha al lado y los demás debajo.
+ * Una tienda en la que cada artículo se ve en grande: gira sobre una tarima, solo o puesto en la espalda del jugador, con su ficha al lado y los demás debajo.
  * Ocupa también el sitio del inventario, que aquí no se ve. El dibujo y las posturas salen de herramientas/generar_escaparate.py.
  */
 abstract class MenuEscaparate extends Botonera {
@@ -46,9 +53,14 @@ abstract class MenuEscaparate extends Botonera {
 	private String elegido;
 	private String armado;
 	private int paso;
+	private final ResolvableProfile cara;
 
 	protected MenuEscaparate(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
 		super(id, inventario, j);
+		// Sin la firma, que abulta el doble que la skin y aquí no hace falta: se manda en cada paso de la vuelta.
+		var piel = ImmutableMultimap.<String, Property>builder();
+		j.getGameProfile().properties().get("textures").forEach(t -> piel.put("textures", new Property("textures", t.value())));
+		this.cara = ResolvableProfile.createResolved(new GameProfile(j.getUUID(), j.getGameProfile().name(), new PropertyMap(piel.build())));
 		this.pestana = pestana;
 		this.elegido = elegido;
 	}
@@ -75,6 +87,11 @@ abstract class MenuEscaparate extends Botonera {
 	/** Lo que va en su etiqueta cuando caben todos en un estante: su precio, 0 si solo se gana o -1 si no lleva. */
 	protected int cuesta(Articulo a) {
 		return -1;
+	}
+
+	/** Lo que se prueba el jugador: cómo va en su espalda. Null si no es para llevar puesto, y entonces gira solo. */
+	protected Puesta puesta(Articulo a) {
+		return null;
 	}
 
 	/** El color elegido de los doce, o -1 si lo que se ve no se tiñe. */
@@ -134,7 +151,7 @@ abstract class MenuEscaparate extends Botonera {
 		for (int k = 0; k < pestanas.size(); k++) {
 			double[] c = this.deLaPestana(k);
 			boolean esta = k == this.pestana;
-			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonArray(esta ? "oro" : "azul").get(c[1] == 54 ? 0 : 1).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
+			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonArray(esta ? "elegida" : this.puesto()).get(c[1] == 54 ? 0 : 1).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
 				.append(LAMINA.centrar("escaparate_pestana", 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
 		}
 		List<Articulo> l = this.articulos();
@@ -283,6 +300,14 @@ abstract class MenuEscaparate extends Botonera {
 		Articulo a = this.elegido();
 		ItemStack i = con(new ItemStack(Items.PAPER), "escaparate/" + a.vista);
 		i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) this.paso), List.of(), List.of(), a.tela < 0 ? List.of() : List.of(0xFF000000 | a.tela)));
+		Puesta p = this.puesta(a);
+		if (p != null) {
+			// Con el modpack, en lugar del maniquí se dibuja al propio jugador (cliente/Probador.java). Sin él, el maniquí lleva su cabeza.
+			i.set(DataComponents.ITEM_NAME, Marca.poner(Component.empty(), "rotulo;probador=" + p.modelo() + "," + p.color() + "," + p.baja()));
+			if (!Espalda.conCapa(this.jugador)) {
+				i.set(DataComponents.PROFILE, this.cara);
+			}
+		}
 		this.getContainer().setItem(VISTA, this.callado(i));
 	}
 

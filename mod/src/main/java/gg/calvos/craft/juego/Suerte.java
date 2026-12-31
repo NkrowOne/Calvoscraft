@@ -118,6 +118,8 @@ public final class Suerte {
 	private static final int ENSENA = 16, ENSENA_RUEDA = 50, LETRERO = 50, PAGO = 36;
 	/** Hasta dónde se oye la rueda, en bloques: RUEDA en generar_sonidos_suerte.py. */
 	private static final int OYEN_RUEDA = 16;
+	/** Al principio los topes pasan más deprisa que los tics: hasta aquí van juntos, en rueda_giro. Después, cada uno suena en su sitio: rueda_tic_0 a 3, según la parte del tic. */
+	private static final int SUELTA = 60;
 	private static final double LEJOS = 7;
 
 	private static final Map<SalaSuerte.Maquina, Tirada> TIRADAS = new LinkedHashMap<>();
@@ -217,11 +219,11 @@ public final class Suerte {
 		}
 		if ("suerte".equals(Seguimiento.lugar(j))) {
 			Seguimiento.dejar(j);
-			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta el &eCasino&f."));
+			j.sendSystemMessage(Descubre.camino("suerte", false));
 			return;
 		}
 		Seguimiento.lugar(j, "suerte");
-		j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta el &eCasino&f, en el Barrio de las Artes. Con un poste de viaje llegas antes."));
+		j.sendSystemMessage(Descubre.camino("suerte", true));
 	}
 
 	private static void ensenar(ServerPlayer j, String texto) {
@@ -260,7 +262,7 @@ public final class Suerte {
 			return false;
 		}
 		if (c.monedas < precio) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el mercado."));
+			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el Mercado."));
 			return false;
 		}
 		return true;
@@ -353,7 +355,7 @@ public final class Suerte {
 
 	/** Sus tiradas se gastan allí, no desde cualquier sitio. */
 	private static MutableComponent hastaCalvomatica(ServerPlayer j, MutableComponent aviso) {
-		return aviso.append(Bedrock.es(j) ? Texto.de("&fPara llegar: &e/calvomatica") : Texto.boton("&a[Ver el camino]", "/calvomatica", "&7Una flecha te guía hasta la Calvomática"));
+		return aviso.append(Bedrock.es(j) ? Texto.de("&fEscribe &e/calvomatica&f.") : Texto.boton("&a[Ir a la Calvomática]", "/calvomatica", "&7Una flecha te guía hasta allí"));
 	}
 
 	private static ServerPlayer jugador(UUID id) {
@@ -593,15 +595,15 @@ public final class Suerte {
 		if (j != null) {
 			SonidoSuerte.callar(j, "rueda_gana", "rueda_grande", "rueda_mayor", "nada");
 		}
-		enLaRueda("rueda_giro", 0.5F, 1, SoundEvents.TRIDENT_RIPTIDE_1.value());
+		enLaRueda("rueda_giro", 0.9F, 1, SoundEvents.TRIDENT_RIPTIDE_1.value());
 	}
 
 	private static void tickRueda() {
 		Tirada t = enRueda;
 		int n = t.t++;
-		if (SalaSuerte.rueda().tick(GAJOS.length)) {
-			double u = Math.min(1, n / (double) SalaSuerte.GIRO);
-			enLaRueda("rueda_tic", 0.8F, (float) (0.94 + 0.12 * u), SoundEvents.NOTE_BLOCK_HAT.value());
+		double golpe = SalaSuerte.rueda().tick(GAJOS.length);
+		if (golpe >= 0 && n >= SUELTA) {
+			enLaRueda("rueda_tic_" + Math.min(3, (int) (golpe * 4)), 1, 1, SoundEvents.NOTE_BLOCK_HAT.value());
 		}
 		if (n == SalaSuerte.GIRO + 6) {
 			int que = GAJOS[t.sale[0]];
@@ -672,7 +674,7 @@ public final class Suerte {
 	}
 
 	/** Las que suenan en tono menor, más oscuras. */
-	private static final Set<String> MENORES = Set.of("objetos", "creeper");
+	private static final Set<String> MENORES = Set.of("objetos", "creeper", "nether");
 
 	/** Lo que hay que acelerar un sonido para que suba esos semitonos. */
 	private static float grado(int semitonos) {
@@ -684,7 +686,11 @@ public final class Suerte {
 	}
 
 	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
-		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + LETRERO, LETRERO, 0));
+		cartel(nivel, texto, tamano, p, LETRERO);
+	}
+
+	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p, int dura) {
+		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, 0));
 	}
 
 	/** Lo que se acaba de pagar, en rojo, o de ganar, en verde y mayor: un globo con la cantidad y una moneda, que sube y desaparece. */
@@ -785,7 +791,7 @@ public final class Suerte {
 		List<ActionButton> botones = List.of(Ventanas.principal(tiradas > 0
 			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/casino jugar"))
 			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/casino jugar"))));
-		Ventanas.abrir(j, Marca.poner(Texto.de("&6&lTragaperras · " + NOMBRES.get(m.tema)), "v=1;maquina=" + m.tema), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la tabla de la máquina", 120, null), 1);
+		Ventanas.abrir(j, Marca.poner(Texto.de("&6&lTragaperras · " + NOMBRES.get(m.tema)), "v=1;maquina=" + m.tema), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1);
 	}
 
 	private static void ventanaRueda(ServerPlayer j) {

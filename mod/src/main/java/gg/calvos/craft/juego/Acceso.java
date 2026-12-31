@@ -102,7 +102,7 @@ public final class Acceso {
 				if (j.tickCount > 20) {
 					abrir(j, null);
 				}
-			} else if (ABIERTAS.get(id) > 0 && ahora - ABIERTAS.get(id) > ESPERA) {
+			} else if (ABIERTAS.get(id) > 0 && ahora - ABIERTAS.get(id) > ESPERA && !Contrasenas.comprobando(id)) {
 				boolean registrada = Sesion.registrada(j);
 				boolean ocupado = false;
 				if (DEL_LAUNCHER.remove(id) && registrada) {

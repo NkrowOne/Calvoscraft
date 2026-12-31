@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -142,6 +143,12 @@ public final class Propio {
 		j.sendSystemMessage(Texto.de("&fEste objeto es solo tuyo: puedes llevarlo encima o guardarlo en tu baúl"), true);
 	}
 
+	/** Si lleva alguno así en su inventario, en el cursor o en la mesa que está usando, o si lo tiene en el baúl. */
+	static boolean encima(ServerPlayer j, Predicate<ItemStack> es) {
+		AbstractContainerMenu m = j.containerMenu;
+		return Obra.lleva(j).values().stream().anyMatch(es) || es.test(m.getCarried()) || mesa(m) && m.slots.stream().anyMatch(s -> es.test(s.getItem())) || Baul.hay(j, es);
+	}
+
 	/** Donde puede dejarlo un momento, para encantarlo, mejorarlo o repararlo. */
 	private static boolean mesa(AbstractContainerMenu m) {
 		return m instanceof AnvilMenu || m instanceof EnchantmentMenu || m instanceof SmithingMenu || m instanceof GrindstoneMenu;
@@ -149,14 +156,15 @@ public final class Propio {
 
 	/** Si ese clic lo sacaría de su inventario. */
 	public static boolean impide(AbstractContainerMenu menu, int hueco, int boton, ContainerInput tipo, Player quien) {
-		if (!(quien instanceof ServerPlayer j) || mesa(menu)) {
+		if (!(quien instanceof ServerPlayer j)) {
 			return false;
 		}
 		Slot s = hueco >= 0 && hueco < menu.slots.size() ? menu.getSlot(hueco) : null;
 		ItemStack en = s == null ? ItemStack.EMPTY : s.getItem();
 		boolean cabe = s != null && (s.container == j.getInventory() || Baul.es(s.container)), lleva = suyo(j, menu.getCarried()), hay = suyo(j, en);
-		boolean impide = switch (tipo) {
-			case PICKUP -> lleva && !cabe || lleva && en.has(DataComponents.BUNDLE_CONTENTS) || hay && menu.getCarried().has(DataComponents.BUNDLE_CONTENTS);
+		boolean enSaco = tipo == ContainerInput.PICKUP && (lleva && en.has(DataComponents.BUNDLE_CONTENTS) || hay && menu.getCarried().has(DataComponents.BUNDLE_CONTENTS));
+		boolean impide = enSaco || !mesa(menu) && switch (tipo) {
+			case PICKUP -> lleva && !cabe;
 			case QUICK_CRAFT -> lleva && s != null && !cabe;
 			case QUICK_MOVE -> hay && s.container == j.getInventory() && !(menu instanceof InventoryMenu) && !Baul.es(menu.getSlot(0).container);
 			case SWAP -> !cabe && boton >= 0 && boton < j.getInventory().getContainerSize() && suyo(j, j.getInventory().getItem(boton));
@@ -190,7 +198,7 @@ public final class Propio {
 			return dano;
 		}
 		if (j != null && i.getDamageValue() < tope) {
-			alTaller(j, Texto.aviso("").append(nombre(i, ChatFormatting.YELLOW)).append(Texto.de("&f se ha quedado sin durabilidad y necesita mantenimiento. Acude al taller. ")));
+			alTaller(j, Texto.aviso("").append(nombre(i, ChatFormatting.YELLOW)).append(Texto.de("&f se ha quedado sin durabilidad y necesita mantenimiento. Acude al Taller. ")));
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
 		}
 		return tope;
@@ -199,7 +207,7 @@ public final class Propio {
 	/** Ha intentado reparar un arma especial en el yunque. */
 	public static void soloEnElTaller(Player quien) {
 		if (quien instanceof ServerPlayer j) {
-			alTaller(j, Texto.aviso("&fLas armas especiales no se reparan en el yunque. Acude al taller. "));
+			alTaller(j, Texto.aviso("&fLas armas especiales no se reparan en el yunque. Acude al Taller. "));
 		}
 	}
 
@@ -209,7 +217,7 @@ public final class Propio {
 	}
 
 	private static void alTaller(ServerPlayer j, MutableComponent aviso) {
-		j.sendSystemMessage(aviso.append(Formularios.usa(j) ? Texto.de("&fEscribe &e/taller&f en la ciudad.") : Texto.boton("&e[Ir al taller]", "/taller", "&7Una flecha te guía hasta el taller")));
+		j.sendSystemMessage(aviso.append(Formularios.usa(j) ? Texto.de("&fEscribe &e/taller&f en la ciudad.") : Texto.boton("&e[Ir al Taller]", "/taller", "&7Una flecha te guía hasta el Taller")));
 	}
 
 	/** Si no le queda durabilidad y no se rompe: no sirve hasta que se repara. */
@@ -240,7 +248,7 @@ public final class Propio {
 		if (!(quien instanceof ServerPlayer j) || !rota(i)) {
 			return false;
 		}
-		j.sendSystemMessage(nombre(i, ChatFormatting.RED).append(Texto.de("&c necesita mantenimiento. &fAcude al taller: &e/taller")), true);
+		j.sendSystemMessage(nombre(i, ChatFormatting.RED).append(Texto.de("&c necesita mantenimiento. &fAcude al Taller: &e/taller")), true);
 		return true;
 	}
 }

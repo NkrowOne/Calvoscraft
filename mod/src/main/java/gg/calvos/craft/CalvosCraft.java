@@ -59,6 +59,7 @@ import gg.calvos.craft.juego.MenuRestaurar;
 import gg.calvos.craft.juego.MenuTaller;
 import gg.calvos.craft.juego.Mostrador;
 import gg.calvos.craft.juego.Miniaturas;
+import gg.calvos.craft.juego.Indicacion;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Musica;
@@ -141,6 +142,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	@Override
 	public void onInitializeServer() {
 		Registro.limpiar();
+		Guardado.registrar();
+		Autoguardado.registrar();
+		Alivio.registrar();
+		Memoria.registrar();
+		Plantillas.registrar();
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherClaveIncorrecta.TYPE, LauncherClaveIncorrecta.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
@@ -198,6 +204,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Reinicio.registrar();
 		Anuncios.registrar();
 		Peticiones.registrar();
+		Indicacion.registrar();
 		Buscador.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));

@@ -153,7 +153,7 @@ public final class Calvomatica {
 			MenuCalvomatica.abrir(j, capsula);
 		} else if (Proteccion.ciudad(j) && LUGAR.equals(Seguimiento.lugar(j))) {
 			Seguimiento.dejar(j);
-			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta la &eCalvomática&f."));
+			j.sendSystemMessage(Descubre.camino(LUGAR, false));
 		} else {
 			guiar(j);
 		}
@@ -165,7 +165,7 @@ public final class Calvomatica {
 			return;
 		}
 		Seguimiento.lugar(j, LUGAR);
-		j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta la &eCalvomática&f, en la plaza."));
+		j.sendSystemMessage(Descubre.camino(LUGAR, true));
 	}
 
 	/** Si el bloque es parte de la máquina. La boca queda en X, la bandeja sale por delante y el resto va hacia atrás. */
@@ -227,7 +227,7 @@ public final class Calvomatica {
 		if (gratis(j.getUUID(), pide) || c.monedas >= precio) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el mercado."));
+		j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el Mercado."));
 		return false;
 	}
 
@@ -357,7 +357,7 @@ public final class Calvomatica {
 				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7¤" + t.pedido.precio()) : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7¤" + t.pedido.precio() + (t.pedido.equals(UNA) ? " o una tirada gratis" : "")))
 		);
 		if (t.premios.stream().anyMatch(p -> p.tragaperras() > 0)) {
-			j.sendSystemMessage(Texto.aviso("&fÚsalas en cualquier tragaperras del Casino. ").append(Texto.boton("&a[Ver el camino]", "/casino", "&7Una flecha te guía hasta allí")));
+			j.sendSystemMessage(Texto.aviso("&fÚsalas en cualquier tragaperras del Casino. ").append(Texto.boton("&a[Ir al Casino]", "/casino", "&7Una flecha te guía hasta allí")));
 		}
 		t.premios.forEach(p -> anunciar(j, p));
 	}

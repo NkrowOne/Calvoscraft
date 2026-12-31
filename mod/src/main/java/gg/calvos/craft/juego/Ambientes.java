@@ -178,7 +178,7 @@ public final class Ambientes {
 		cuerpo.add(Ventanas.texto("&f" + a.que + (suyo ? "" : "\n&fPrecio: &e¤" + Texto.numero(a.precio) + "&f. Sirve para tus parcelas de ahora y las futuras.")));
 		String orden = "/parcela ambiente " + a.clave;
 		ActionButton hacer = suyo ? Ventanas.boton(a.icono, puesto ? "&fQuitarlo" : "&fUsarlo en mis parcelas", null, 220, Ventanas.orden(orden + " usar"))
-			: Ventanas.boton("emerald", "&fComprar por ¤" + Texto.numero(a.precio), null, 220, Ventanas.orden(orden + " comprar"));
+			: Ventanas.boton("gold_ingot", "&fComprar por ¤" + Texto.numero(a.precio), null, 220, Ventanas.orden(orden + " comprar"));
 		Ventanas.abrir(j, "&a&lAmbiente · " + a.nombre, true, DialogAction.CLOSE, cuerpo, List.of(), List.of(puesto ? hacer : Ventanas.principal(hacer), Ventanas.boton("spyglass", "&fProbarlo", "&7Durante 20 segundos, solo para ti", 220, Ventanas.orden(orden + " probar"))), Ventanas.boton("Volver", null, 120, Ventanas.orden("/parcela ambiente")), 1);
 	}
 }

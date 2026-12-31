@@ -268,7 +268,7 @@ final class PerfilPropio {
 	}
 
 	private static int columnas(List<Boton> l) {
-		return zona(l.getFirst()).equals("azulejo") ? l.size() == 5 || l.size() > 8 ? 5 : 4 : 3;
+		return zona(l.getFirst()).equals("azulejo") ? l.size() > 15 ? 6 : l.size() == 5 || l.size() > 8 ? 5 : 4 : 3;
 	}
 
 	private static int filas(List<Boton> l) {
@@ -320,14 +320,11 @@ final class PerfilPropio {
 		int lado = Math.round(Math.min(76, h - (cabe ? 58 : 36)));
 		float todo = lado + (cabe ? 40 : 21), arriba = y + (h - todo) / 2, cx = x + w / 2;
 		figura(p, b, cx, arriba + lado / 2F, lado, b.sobre);
-		String nombre = p.recortar("gruesa_13", VentanaPropia.plano(b.getMessage()), w - 14);
-		p.texto("gruesa_13", nombre, cx - p.mide("gruesa_13", nombre) / 2F, arriba + lado + 15, blanco(b));
+		p.centrado("gruesa_13", VentanaPropia.plano(b.getMessage()), cx, arriba + lado + 15, w - 10, blanco(b));
 		cuantos(p, b, cx + lado / 2F, arriba + 8);
 		b.cortado = b.ayuda != null && !cabe;
 		if (cabe && b.ayuda != null) {
-			String d = p.recortar("fina_12", b.ayuda, w - 14);
-			p.texto("fina_12", d, cx - p.mide("fina_12", d) / 2F, arriba + lado + 32, VentanaPropia.SUAVE);
-			b.cortado = !d.equals(b.ayuda);
+			b.cortado = !p.centrado("fina_12", b.ayuda, cx, arriba + lado + 32, w - 10, VentanaPropia.SUAVE);
 		}
 	}
 
