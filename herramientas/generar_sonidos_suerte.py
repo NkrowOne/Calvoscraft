@@ -27,7 +27,7 @@ LEJOS = 10
 #: La rueda, más grande y sin nada al lado. La misma cifra que OYEN_RUEDA en Suerte.java.
 RUEDA = 16
 #: Los que tienen varias versiones: el juego elige una cada vez.
-VARIAS = {"rueda_tic": 3}
+VARIAS = {f"rueda_tic_{i}": 6 for i in range(4)}
 PARA = [int(v) / 20 for v in re.search(r"PARA = \{(.+?)\}", (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/SalaSuerte.java").read_text())[1].split(",")]
 
 
@@ -339,13 +339,18 @@ def comunes():
 
 
 def de_la_rueda():
-    """La música dura lo que gira la rueda (GIRO, en SalaSuerte.java); el tique suena con cada clavo que pasa."""
-    p = Pista(9)
-    for i in range(48):
-        p.pon(0.3 + i * 0.15, campana((72, 76, 79, 84)[i % 4], 0.2), 0.5)
-    yield "rueda_giro", p.pon(7.5, campana(84, 1.2), 0.8).sala().fin(cola=0.3)
-    for i in range(VARIAS["rueda_tic"]):
-        yield f"rueda_tic_{i}", Pista(0.12).pon(0, chasquido(0.03, 2200 + 300 * i), 0.8).pon(0, golpe(0.06, 420 + 30 * i), 0.5).fin()
+    """Los clavos contra la lengüeta: los tres primeros segundos, juntos (SUELTA, en Suerte.java); después, uno a uno."""
+    clavo = lambda i: Pista(0.12).pon(0, chasquido(0.03, 2200 + 200 * i), 0.8).pon(0, golpe(0.06, 420 + 30 * i), 0.5).x
+    p = Pista(3.2)
+    for i in range(88):
+        cuando = 7.5 * (1 - (1 - (i + 0.5) / 88) ** (1 / 2.8))
+        if cuando < 2.98:
+            p.pon(cuando, clavo(i % 6), 0.7)
+    yield "rueda_giro", p.fin()
+    # Cuatro retrasos, para que el golpe caiga en su sitio aunque el juego solo cuente veinte instantes por segundo.
+    for c in range(4):
+        for i in range(6):
+            yield f"rueda_tic_{c}_{i}", Pista(0.16).pon(c * 0.0125, clavo(i), 0.9).fin()
     for nombre, notas in (("otra", (72, 79)), ("gana", (72, 76, 79, 84)), ("grande", (72, 76, 79, 84, 79, 84, 88, 91)), ("mayor", (72, 76, 79, 84) * 3 + (84, 88, 91, 96))):
         p = Pista(0.1 * len(notas) + 0.9)
         for i, n in enumerate(notas):

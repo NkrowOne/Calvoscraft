@@ -818,16 +818,6 @@
 				"sounds/suerte/rueda_giro"
 			]
 		},
-		"calvoscraft:suerte.rueda_tic": {
-			"category": "block",
-			"min_distance": 2,
-			"max_distance": 16,
-			"sounds": [
-				"sounds/suerte/rueda_tic_0",
-				"sounds/suerte/rueda_tic_1",
-				"sounds/suerte/rueda_tic_2"
-			]
-		},
 		"calvoscraft:suerte.rueda_otra": {
 			"category": "block",
 			"min_distance": 2,
@@ -858,6 +848,58 @@
 			"max_distance": 16,
 			"sounds": [
 				"sounds/suerte/rueda_mayor"
+			]
+		},
+		"calvoscraft:suerte.rueda_tic_0": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_tic_0_0",
+				"sounds/suerte/rueda_tic_0_1",
+				"sounds/suerte/rueda_tic_0_2",
+				"sounds/suerte/rueda_tic_0_3",
+				"sounds/suerte/rueda_tic_0_4",
+				"sounds/suerte/rueda_tic_0_5"
+			]
+		},
+		"calvoscraft:suerte.rueda_tic_1": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_tic_1_0",
+				"sounds/suerte/rueda_tic_1_1",
+				"sounds/suerte/rueda_tic_1_2",
+				"sounds/suerte/rueda_tic_1_3",
+				"sounds/suerte/rueda_tic_1_4",
+				"sounds/suerte/rueda_tic_1_5"
+			]
+		},
+		"calvoscraft:suerte.rueda_tic_2": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_tic_2_0",
+				"sounds/suerte/rueda_tic_2_1",
+				"sounds/suerte/rueda_tic_2_2",
+				"sounds/suerte/rueda_tic_2_3",
+				"sounds/suerte/rueda_tic_2_4",
+				"sounds/suerte/rueda_tic_2_5"
+			]
+		},
+		"calvoscraft:suerte.rueda_tic_3": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/suerte/rueda_tic_3_0",
+				"sounds/suerte/rueda_tic_3_1",
+				"sounds/suerte/rueda_tic_3_2",
+				"sounds/suerte/rueda_tic_3_3",
+				"sounds/suerte/rueda_tic_3_4",
+				"sounds/suerte/rueda_tic_3_5"
 			]
 		}
 	}
