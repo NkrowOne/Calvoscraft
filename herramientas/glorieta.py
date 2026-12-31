@@ -21,8 +21,8 @@ RAMA = dict(c=(96, 74, 50), brillo=0.05)
 FLOR = dict(c=(196, 160, 222), brillo=0.2)
 FLOR2 = dict(c=(250, 244, 252), brillo=0.2)
 GEMA = dict(c=(186, 140, 236), luz=True)
-CRISTAL = dict(c=(120, 196, 240), alfa=70, luz=True)
-CRISTAL2 = dict(c=(190, 160, 236), alfa=84, luz=True)
+CRISTAL = dict(c=(120, 196, 240), alfa=190, luz=True)
+CRISTAL2 = dict(c=(190, 160, 236), alfa=200, luz=True)
 COLUMNAS, RADIO = 8, 21.2
 
 
