@@ -8,6 +8,7 @@ import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Peticiones;
+import gg.calvos.craft.juego.Prueba;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,7 +37,7 @@ abstract class ServerPlayerMixin {
 		}
 	}
 
-	/** El Centinela y las torretas no se tiran. */
+	/** El Centinela, las torretas y el instrumento que se prueba no se tiran. */
 	@Inject(method = "drop(Z)V", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$seQueda(boolean todos, CallbackInfo ci) {
 		ServerPlayer yo = (ServerPlayer) (Object) this;
@@ -58,6 +59,7 @@ abstract class ServerPlayerMixin {
 	private void calvoscraft$alLlegar(TeleportTransition viaje, CallbackInfoReturnable<ServerPlayer> cir) {
 		// El juego sigue creyendo que pisa el bloque de antes, y lo busca en el mundo nuevo: sin generar, todos esperaban por él.
 		((ServerPlayer) (Object) this).mainSupportingBlockPos = Optional.empty();
+		Prueba.alViajar((ServerPlayer) (Object) this);
 		Obra.revisar((ServerPlayer) (Object) this);
 		Juegos.revisar((ServerPlayer) (Object) this);
 	}

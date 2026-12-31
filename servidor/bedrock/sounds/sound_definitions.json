@@ -1,0 +1,101 @@
+{
+	"format_version": "1.20.20",
+	"sound_definitions": {
+		"calvoscraft:instrumento.electrica_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/electrica_0"
+			]
+		},
+		"calvoscraft:instrumento.electrica_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/electrica_1"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_0"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_1"
+			]
+		},
+		"calvoscraft:instrumento.violin_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/violin_0"
+			]
+		},
+		"calvoscraft:instrumento.violin_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/violin_1"
+			]
+		},
+		"calvoscraft:instrumento.acordeon_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/acordeon_0"
+			]
+		},
+		"calvoscraft:instrumento.acordeon_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/acordeon_1"
+			]
+		},
+		"calvoscraft:instrumento.keytar_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/keytar_0"
+			]
+		},
+		"calvoscraft:instrumento.keytar_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/keytar_1"
+			]
+		},
+		"calvoscraft:instrumento.maracas_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/maracas_0"
+			]
+		},
+		"calvoscraft:instrumento.maracas_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/maracas_1"
+			]
+		},
+		"calvoscraft:instrumento.pandereta_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/pandereta_0"
+			]
+		},
+		"calvoscraft:instrumento.pandereta_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/pandereta_1"
+			]
+		},
+		"calvoscraft:instrumento.triangulo_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/triangulo_0"
+			]
+		},
+		"calvoscraft:instrumento.triangulo_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/triangulo_1"
+			]
+		}
+	}
+}

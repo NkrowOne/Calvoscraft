@@ -151,73 +151,97 @@
  "Pistola de agua": {
   "letra": ""
  },
- "Farolillo de verbena": {
+ "Maracas": {
   "letra": ""
  },
- "Alas de plumas": {
+ "Pandereta": {
   "letra": ""
  },
- "Búho mensajero": {
+ "Triángulo": {
   "letra": ""
  },
+ "Acordeón": {
+  "letra": ""
+ },
+ "Violín": {
+  "letra": ""
+ },
+ "Saxofón": {
+  "letra": ""
+ },
+ "Teclado": {
+  "letra": ""
+ },
+ "Guitarra eléctrica": {
+  "letra": ""
+ },
+ "Farolillo de verbena": {
+  "letra": ""
+ },
+ "Alas de plumas": {
+  "letra": ""
+ },
+ "Búho mensajero": {
+  "letra": ""
+ },
  "Carcaj de reserva": {
-  "letra": "",
+  "letra": "",
   "icono": "item/arrow"
  },
  "Flechas de luz": {
-  "letra": "",
+  "letra": "",
   "icono": "item/spectral_arrow"
  },
  "Frascos de experiencia": {
-  "letra": "",
+  "letra": "",
   "icono": "item/experience_bottle"
  },
  "Manzanas del campeón": {
-  "letra": "",
+  "letra": "",
   "icono": "item/golden_apple"
  },
  "Soldada: 150 monedas": {
-  "letra": ""
+  "letra": ""
  },
  "Reparación gratis": {
-  "letra": ""
+  "letra": ""
  },
  "Cargas de viento": {
-  "letra": "",
+  "letra": "",
   "icono": "item/wind_charge"
  },
  "Tótem de repuesto": {
-  "letra": "",
+  "letra": "",
   "icono": "item/totem_of_undying"
  },
  "Medianoche": {
-  "letra": ""
- },
- "Brasa": {
-  "letra": ""
- },
- "La Verbena": {
-  "letra": ""
- },
- "El Espetón": {
-  "letra": ""
- },
- "Enredadera": {
-  "letra": ""
- },
- "Campanazo": {
-  "letra": ""
- },
- "Siega": {
-  "letra": ""
- },
- "Ballesta de Feria": {
-  "letra": ""
- },
- "Sartén de la Abuela": {
   "letra": ""
  },
- "Pata de Jamón": {
+ "Brasa": {
   "letra": ""
+ },
+ "La Verbena": {
+  "letra": ""
+ },
+ "El Espetón": {
+  "letra": ""
+ },
+ "Enredadera": {
+  "letra": ""
+ },
+ "Campanazo": {
+  "letra": ""
+ },
+ "Siega": {
+  "letra": ""
+ },
+ "Ballesta de Feria": {
+  "letra": ""
+ },
+ "Sartén de la Abuela": {
+  "letra": ""
+ },
+ "Pata de Jamón": {
+  "letra": ""
  }
 }

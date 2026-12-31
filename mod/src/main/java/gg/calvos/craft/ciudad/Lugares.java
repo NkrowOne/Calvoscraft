@@ -57,6 +57,16 @@ public final class Lugares {
 		return Proteccion.ciudad(j) && Math.hypot(p.x - j.getX(), p.z - j.getZ()) < ACERA;
 	}
 
+	/** Dentro de sus paredes, en la planta de la calle. */
+	public static boolean enLocal(ServerPlayer j, String sitio) {
+		return Proteccion.ciudad(j) && enLocal(j.position(), sitio);
+	}
+
+	public static boolean enLocal(Vec3 p, String sitio) {
+		Caja c = CAJAS.get(sitio);
+		return c != null && p.x >= c.x0 && p.x <= c.x1 && p.z >= c.z0 && p.z <= c.z1 && p.y >= c.y - 1 && p.y <= c.y + 5;
+	}
+
 	/** Dónde está ahora alguien de la ciudad: un vecino, Ivy o Nube. */
 	public static Vec3 quien(String quien) {
 		return quien.equals("ivy") ? Ivy.donde() : quien.equals("nube") ? Nube.donde() : Vecinos.donde(quien);

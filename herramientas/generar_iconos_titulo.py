@@ -1144,6 +1144,33 @@ def comida():
     return m
 
 
+@icono
+def instrumentos():
+    """Una guitarra eléctrica delante de su amplificador."""
+    m = Mini(25, 27, 14)
+    CAJA, REJA, CUERPO, CREMA = (44, 48, 62), (92, 98, 116), (214, 58, 48), (248, 236, 208)
+    m.caja(-2, 0, 0, 9.6, 12, 5, CAJA)
+    m.caja(-1, 1, -0.6, 8.6, 8.4, 0, REJA)
+    for y in (2.6, 4.4, 6.2):
+        m.caja(-1, y, -0.9, 8.6, y + 0.5, -0.6, CAJA)
+    m.caja(-1, 9.4, -0.6, 8.6, 11, 0, ORO)
+    for x in (0.4, 2.8, 5.2):
+        m.caja(x, 9.7, -1.3, x + 1.2, 10.8, -0.6, CAJA)
+    g = dict(gira=(0, 0, 16), centro=(-4, 5, -3))
+    m.caja(-8, 0, -4, -0.4, 5.4, -2, CUERPO, **g)
+    m.caja(-7.2, 5.4, -4, -1.2, 8, -2, CUERPO, **g)
+    m.caja(-7.6, 8, -4, -5.6, 10.4, -2, CUERPO, **g)
+    m.caja(-2.8, 8, -4, -1.2, 9.6, -2, CUERPO, **g)
+    m.caja(-6.2, 1.2, -4.5, -2.2, 7, -4, CREMA, **g)
+    for y in (2.4, 5):
+        m.caja(-5.6, y, -4.9, -2.8, y + 1, -4.4, CAJA, **g)
+    m.caja(-4.9, 7, -4.6, -3.5, 20, -3.2, MADERA, **g)
+    m.caja(-5.2, 20, -4.6, -3, 24, -3.2, CUERPO, **g)
+    for y in (20.6, 22.4):
+        m.caja(-6, y, -4.4, -5.2, y + 0.9, -3.6, ORO, **g)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
