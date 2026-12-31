@@ -7,6 +7,8 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Los juegos del Casino que no son la rueda ni las tragaperras (esos, en {@link Suerte}). Cada uno va en su clase y aquí solo se apuntan: qué hace un clic y qué hace en cada tic.
@@ -38,5 +40,20 @@ public final class Casino {
 
 	static void tick(MinecraftServer s) {
 		TICS.forEach(t -> t.accept(s));
+	}
+
+	/**
+	 * Un premio en monedas, cuando ya se ha enseñado el resultado. Se puede llamar con todos: los que no llegan a {@link Ganadores#GRANDE} no hacen nada.
+	 *
+	 * @param ganado lo que gana, sin contar su apuesta
+	 * @param donde encima de qué se celebra
+	 */
+	public static void premio(UUID quien, String juego, int ganado, Vec3 donde) {
+		Ganadores.anotar(quien, juego, ganado);
+	}
+
+	/** Un premio que no son monedas. @param premio cómo se lee: «4 lingotes de netherita» @param valor lo que valdría en monedas, para compararlo con los demás */
+	public static void premio(UUID quien, String juego, Item objeto, int cuantos, String premio, int valor, Vec3 donde) {
+		Ganadores.anotar(quien, juego, objeto, cuantos, premio, valor);
 	}
 }
