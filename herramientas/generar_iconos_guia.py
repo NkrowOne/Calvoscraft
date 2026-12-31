@@ -16,7 +16,7 @@ from generar_iconos_titulo import (
 from generar_menu_ivy import RES
 from retrato_candela import retrato
 
-LADO = 64
+LADO = 48
 DE_MENU = (
     "taller", "armeria", "arsenal", "mercado", "venta", "paquetes", "sastreria", "bazar", "instrumentos", "comida", "calvomatica", "poste", "ruleta", "clasificacion",
     "concurso", "estatuas", "ivy", "baul", "busca", "descubre", "libro", "monedas", "cama",
