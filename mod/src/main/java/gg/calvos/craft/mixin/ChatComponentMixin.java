@@ -36,6 +36,17 @@ abstract class ChatComponentMixin {
 
 	@Shadow protected abstract int getHeight();
 
+	@Shadow public abstract void addClientSystemMessage(Component mensaje);
+
+	/** El chat de voz avisa desde su propio hilo si no hay micrófono, y ahí no se pueden preparar las letras: el aviso se perdía y podía coincidir con el dibujo del chat. */
+	@Inject(method = "addClientSystemMessage", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$enSuHilo(Component mensaje, CallbackInfo ci) {
+		if (!this.minecraft.isSameThread()) {
+			this.minecraft.execute(() -> this.addClientSystemMessage(mensaje));
+			ci.cancel();
+		}
+	}
+
 	@ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true)
 	private Component calvoscraft$propio(Component mensaje) {
 		return ChatPropio.propio(mensaje);
