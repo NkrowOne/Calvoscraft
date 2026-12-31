@@ -28,12 +28,6 @@ public final class Puntos {
 	private Puntos() {
 	}
 
-	/** /tp solo lo reciben los administradores: al resto de los jugadores, el servidor no se lo ofrece. */
-	public static boolean puedeTp() {
-		var conexion = Minecraft.getInstance().getConnection();
-		return conexion != null && conexion.getCommands().getRoot().getChild("tp") != null;
-	}
-
 	private static MinimapSession sesion() {
 		return BuiltInHudModules.MINIMAP.getCurrentSession();
 	}
@@ -132,7 +126,8 @@ public final class Puntos {
 
 	static String distancia(int x, int z) {
 		double d = lejos(x, z);
-		return d < 1000 ? "a " + Math.round(d) + " bloques" : String.format(Locale.of("es", "ES"), "a %.1f km", d / 1000);
+		long n = Math.round(d);
+		return d < 1000 ? "a " + n + (n == 1 ? " bloque" : " bloques") : String.format(Locale.of("es", "ES"), "a %.1f km", d / 1000);
 	}
 
 	/** «120 64 -300», «120, -300» o «X: 120 Z: -300». Sin altura si solo hay dos números. @return null si no son unas coordenadas */

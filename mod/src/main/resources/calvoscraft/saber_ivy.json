@@ -753,7 +753,7 @@
 
 {"id": "noria", "tema": "subir a la noria",
  "preguntas": ["cómo subo a la noria", "dónde está la noria", "cómo bajo de la noria", "salir de la noria", "montar en la noria"],
- "respuesta": "Escribe \"/noria\" para ir hasta ella y haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
+ "respuesta": "Escribe \"/noria\" y sigue la flecha hasta ella, en el Barrio Oeste. Haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],

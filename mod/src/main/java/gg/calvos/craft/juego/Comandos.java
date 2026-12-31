@@ -13,6 +13,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
+import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
@@ -71,6 +72,33 @@ public final class Comandos {
 				Viajes.soloEnCasa(j);
 			}
 		});
+	}
+
+	/** /noria: al lado, sube o baja; desde otro sitio de la ciudad, señala el camino. */
+	static void noria(ServerPlayer j) {
+		if (!Noria.usar(j)) {
+			guiarANoria(j);
+		}
+	}
+
+	private static void subirANoria(ServerPlayer j) {
+		if (Lugares.enNoria(j)) {
+			Noria.subir(j); // Recuerda cómo se baja.
+		} else {
+			noria(j);
+		}
+	}
+
+	private static void guiarANoria(ServerPlayer j) {
+		if (!Proteccion.ciudad(j)) {
+			Viajes.soloEnCasa(j);
+		} else if ("noria".equals(Seguimiento.lugar(j))) {
+			Seguimiento.dejar(j);
+			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta la &enoria&f."));
+		} else {
+			Seguimiento.lugar(j, "noria");
+			j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta la &enoria&f, en el Barrio Oeste. Con un poste de viaje llegas antes."));
+		}
 	}
 
 	static RequiredArgumentBuilder<CommandSourceStack, Integer> numero() {
@@ -136,8 +164,8 @@ public final class Comandos {
 		d.register(literal("salvaje").executes(c -> con(c, (j, x) -> Salvaje.viajar(j))));
 		d.register(
 			literal("noria")
-				.executes(c -> desdeCasa(c, (j, x) -> Noria.ir(j)))
-				.then(literal("subir").executes(c -> desdeCasa(c, (j, x) -> Noria.subir(j))))
+				.executes(c -> con(c, (j, x) -> noria(j)))
+				.then(literal("subir").executes(c -> con(c, (j, x) -> subirANoria(j))))
 				.then(literal("bajar").executes(c -> con(c, (j, x) -> Noria.bajar(j))))
 		);
 		d.register(

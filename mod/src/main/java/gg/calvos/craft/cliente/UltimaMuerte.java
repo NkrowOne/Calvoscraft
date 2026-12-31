@@ -44,9 +44,12 @@ public final class UltimaMuerte {
 
 	/** Cómo se llama en el servidor; aquí llega como una brújula de Minecraft, con su nombre entre los datos. */
 	private static final String BRUJULA = "universal_graves:grave_compass";
-	/** Las tumbas propias, sin brújula: hasta aquí se señalan, y así de tenues, de cerca y de lejos. */
+	/** Hasta aquí se ven sobre el mundo los sitios guardados y las tumbas propias sin brújula. Estas, así de tenues, de cerca y de lejos. */
 	private static final int A_LA_VISTA = 1000;
 	private static final float TUMBA_CERCA = 0.5F, TUMBA_LEJOS = 0.25F, TUMBA_TAMANO = 0.75F;
+	/** Los sitios guardados: enteros hasta aquí y, a partir de aquí, cada vez más pequeños y transparentes, hasta estos mínimos. */
+	private static final int SITIO_ENTERO = 60;
+	private static final float SITIO_TAMANO = 0.55F, SITIO_TENUE = 0.3F;
 	/** De la más reciente a la más antigua, mientras estén protegidas. Una que ya puede abrir cualquiera va en negro. */
 	private static final WaypointColor[] COLORES = {WaypointColor.RED, WaypointColor.GOLD, WaypointColor.YELLOW, WaypointColor.DARK_AQUA, WaypointColor.GRAY};
 
@@ -73,7 +76,7 @@ public final class UltimaMuerte {
 			return marcas.stream(); // Sin nuestras tumbas, las marcas de muerte sí hacen falta.
 		}
 		limpiar(marcas);
-		Stream<Waypoint> suyas = marcas.stream().filter(m -> !m.getPurpose().isDeath());
+		Stream<Waypoint> suyas = marcas.stream().filter(m -> !m.getPurpose().isDeath() && (!enElMundo || m.isDestination() || distancia(m, escalaDelMapa) <= A_LA_VISTA));
 		Waypoint tumba = tumba(escalaDelMapa);
 		boolean senalada = tumba != null && distancia(tumba, escalaDelMapa) <= (enElMundo ? EN_EL_MUNDO : EN_EL_MINIMAPA);
 		Stream<Waypoint> cerca = cercanas(escalaDelMapa).stream().filter(t -> distancia(t, escalaDelMapa) <= A_LA_VISTA && !(senalada && junto(t, tumba))).map(t -> t);
@@ -177,20 +180,36 @@ public final class UltimaMuerte {
 		return marca instanceof Tumba && 0.3 * (c >> 16 & 0xFF) + 0.59 * (c >> 8 & 0xFF) + 0.11 * (c & 0xFF) > 140;
 	}
 
-	/** Cómo se dibuja una marca en el mundo. Las del jugador, enteras. */
+	/** Cómo se dibuja una marca en el mundo. Entera, también el destino al que guía el mapa. */
 	public record Aspecto(float tamano, float opacidad, boolean breve) {
 		public static final Aspecto ENTERA = new Aspecto(1, 1, false);
 	}
 
-	public static Aspecto aspecto(Waypoint marca, double escalaDelMapa) {
+	/** @param mirada si el jugador la está mirando: entonces lleva su nombre y su distancia, y tiene que leerse bien */
+	public static Aspecto aspecto(Waypoint marca, double escalaDelMapa, boolean mirada) {
 		if (!marca.getPurpose().isDeath()) {
-			return Aspecto.ENTERA;
+			if (marca.isDestination() || !enElServidor()) {
+				return Aspecto.ENTERA;
+			}
+			return deLejos(distancia(marca, escalaDelMapa), mirada);
 		}
 		boolean propia = marca instanceof Tumba;
 		// De 1, al lado, a 0, a punto de desaparecer.
 		float cercania = (float) Math.clamp(1 - (distancia(marca, escalaDelMapa) - CERCA) / ((propia ? A_LA_VISTA : EN_EL_MUNDO) - CERCA), 0, 1);
 		return propia ? new Aspecto(TUMBA_TAMANO, TUMBA_LEJOS + (TUMBA_CERCA - TUMBA_LEJOS) * cercania, true)
 			: new Aspecto(MENOR + (1 - MENOR) * cercania, TENUE + (1 - TENUE) * cercania, cercania < CON_NOMBRE);
+	}
+
+	/** Un sitio guardado o un amigo, a esa distancia. */
+	private static Aspecto deLejos(double distancia, boolean mirada) {
+		float cerca = (float) Math.clamp((A_LA_VISTA - distancia) / (A_LA_VISTA - SITIO_ENTERO), 0, 1);
+		cerca *= cerca; // Se aligera pronto: a media distancia ya va casi como de lejos.
+		return new Aspecto(SITIO_TAMANO + (1 - SITIO_TAMANO) * cerca, mirada ? 1 : SITIO_TENUE + (1 - SITIO_TENUE) * cerca, false);
+	}
+
+	/** Un amigo sobre el mundo, a esa distancia, o null si está demasiado lejos para verlo. */
+	public static Aspecto amigo(double distancia, boolean mirado) {
+		return !enElServidor() ? Aspecto.ENTERA : distancia > A_LA_VISTA ? null : deLejos(distancia, mirado);
 	}
 
 	private static double distancia(Waypoint marca, double escalaDelMapa) {
