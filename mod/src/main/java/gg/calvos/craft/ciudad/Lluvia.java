@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -122,21 +121,21 @@ final class Lluvia {
 			}
 			if (this.entra) {
 				if (n == Math.round(k * CADA_PAGO + PAGO) - 1) {
-					this.sonar(SoundEvents.CHAIN_PLACE, 0.7F, 1.7F + 0.1F * k);
+					this.sonar("moneda", 0.8F, 1 + 0.12F * k, SoundEvents.CHAIN_PLACE);
 				}
 			} else {
 				if (k % 2 == 0 && n == Math.round(k * CADA + CAE)) {
-					this.sonar(SoundEvents.CHAIN_HIT, 0.35F, 1.5F + 0.08F * (k * 5 % 7));
+					this.sonar("cae", 0.4F, 0.88F + 0.05F * (k * 5 % 7), SoundEvents.CHAIN_HIT);
 				}
 				if (k % 2 == 0 && n == Math.round(this.recogida(k) + RECOGE)) {
-					this.sonar(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22F, Math.min(1.9F, 1 + 0.06F * k));
+					this.sonar("recoge", 0.35F, Math.min(1.9F, 1 + 0.045F * k), SoundEvents.EXPERIENCE_ORB_PICKUP);
 				}
 			}
 		}
 	}
 
-	private void sonar(SoundEvent s, float volumen, float tono) {
-		CalvosCraft.servidor().overworld().playSound(null, this.sitio.x, this.sitio.y + 1, this.sitio.z, s, SoundSource.BLOCKS, volumen, tono);
+	private void sonar(String cual, float volumen, float tono, SoundEvent siNo) {
+		SonidoSuerte.sonar(this.sitio.add(0, 1, 0), this.quien, cual, volumen, tono, siNo);
 	}
 
 	/** El pecho de quien juega, en puntos de la máquina, si sigue cerca. */

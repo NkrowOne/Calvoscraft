@@ -14,8 +14,13 @@ RAIZ = Path(__file__).resolve().parent.parent
 JUEGO = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
 SALIDA = RAIZ / "mod/src/main/resources/assets/calvoscraft/items/chico"
 #: De aquí se toman todos los objetos que se nombran: sobran algunos, pero no falta ninguno.
-MENUS = "MenuPerfil", "MenuColeccion", "MenuMonedas", "MenuIvy", "Semana"
+MENUS = "MenuPerfil", "MenuColeccion", "MenuMonedas", "MenuIvy", "Semana", "MenuTaller"
 MEDIDA = 0.75
+#: Los de las dos tarjetas de Ivy, para que queden igual de separados de su borde. Cuánto hay que moverlos, en píxeles, desde su casilla del cofre.
+TARJETAS, EN_TARJETA = {"grass_block": 2, "golden_apple": -3}, 1
+BLOQUES = {"grass_block"}
+#: Las piezas de la vitrina del taller, más grandes que su casilla.
+VITRINA, EN_VITRINA = sorted({n.lower() for n in re.findall(r"new Pieza\(\"[^\"]+\", Items\.([A-Z_]+)", (JUEGO / "Forja.java").read_text())}), 2.1
 
 
 def main():
@@ -32,7 +37,26 @@ def main():
                 "transformation": {"translation": [borde] * 3, "left_rotation": [0, 0, 0, 1], "scale": [MEDIDA] * 3, "right_rotation": [0, 0, 0, 1]},
             }
             (SALIDA / f"{n}.json").write_text(json.dumps(suyo, separators=(",", ":")) + "\n")
-    print(len(nombres), "iconos")
+        for n, x in TARJETAS.items():
+            suyo = json.loads(jar.read(f"assets/minecraft/items/{n}.json"))
+            suyo["oversized_in_gui"] = True
+            centro = (1 - EN_TARJETA) / 2
+            # Un bloque se ve girado 225 grados y a 0,625: para moverlo a la derecha hay que llevarlo hacia atrás por sus dos lados.
+            sitio = [centro - 0.707 * x / 16 / 0.625, centro, centro - 0.707 * x / 16 / 0.625] if n in BLOQUES else [x / 16, centro, centro]
+            suyo["model"] = {
+                "type": "minecraft:composite", "models": [suyo["model"]],
+                "transformation": {"translation": sitio, "left_rotation": [0, 0, 0, 1], "scale": [EN_TARJETA] * 3, "right_rotation": [0, 0, 0, 1]},
+            }
+            (SALIDA / f"tarjeta_{n}.json").write_text(json.dumps(suyo, separators=(",", ":")) + "\n")
+        for n in VITRINA:
+            suyo = json.loads(jar.read(f"assets/minecraft/items/{n}.json"))
+            suyo["oversized_in_gui"] = True
+            suyo["model"] = {
+                "type": "minecraft:composite", "models": [suyo["model"]],
+                "transformation": {"translation": [(1 - EN_VITRINA) / 2] * 3, "left_rotation": [0, 0, 0, 1], "scale": [EN_VITRINA] * 3, "right_rotation": [0, 0, 0, 1]},
+            }
+            (SALIDA / f"grande_{n}.json").write_text(json.dumps(suyo, separators=(",", ":")) + "\n")
+    print(len(nombres), "iconos y", len(TARJETAS), "de tarjeta")
 
 
 if __name__ == "__main__":

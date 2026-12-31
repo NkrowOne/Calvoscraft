@@ -59,7 +59,10 @@ final class MenuPostes extends Compras {
 			return Texto.de("&0&lViajar por la ciudad");
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "poste", "Viajar", frase).append(LAMINA.pieza(LAMINA.datos.get("destinos").getAsString())).append(LAMINA.pieza(arte("aqui", this.aqui)));
-		return t.append(LAMINA.pieza(arte("marcos", this.aqui))).append(LAMINA.pieza(LAMINA.datos.get("cerrar").getAsString()));
+		if (this.aqui != PLAZA) {
+			t.append(LAMINA.pieza(arte("marcos", this.aqui)));
+		}
+		return t.append(Pie.cerrar(this.entero())).append(this.dibujar(this.orden()));
 	}
 
 	private static Inmobiliaria.Zona zona(Poste m) {
@@ -70,7 +73,7 @@ final class MenuPostes extends Compras {
 	protected void rellenar() {
 		for (Poste m : Postes.TODOS) {
 			boolean este = m == this.aqui;
-			if (this.tactil && (este || m == PLAZA)) {
+			if ((this.tactil || this.entero()) && m == PLAZA || this.tactil && este) {
 				continue;
 			}
 			JsonArray c = LAMINA.datos.getAsJsonObject("celdas").getAsJsonArray(m.id());
@@ -85,15 +88,22 @@ final class MenuPostes extends Compras {
 					Formularios.dibujo(icono, "cristal_" + zona.clave);
 				}
 			}
+			if (this.entero()) {
+				JsonArray s = LAMINA.datos.getAsJsonObject("sitios").getAsJsonArray(m.id());
+				double x = s.get(0).getAsDouble(), ancho = s.get(2).getAsDouble();
+				int fila = s.get(1).getAsInt();
+				this.boton(9 * fila + (x > 130 ? 7 : 5), ancho > 40 ? 4 : 2, 1, icono, q -> this.viajar(m), x, (fila < 6 ? 17.2 : 31.4) + 18 * fila, ancho, 16.2);
+				continue;
+			}
 			this.boton(
 				12 + 9 * linea + 3 * columna, 3, 1, icono,
-				q -> this.viajar(m), 62 + 55.5 * columna, 34.5 + 18 * linea, 53.5, 16
+				q -> this.viajar(m)
 			);
 		}
-		if (this.tactil) {
+		if (this.tactil || this.entero()) {
 			this.abajo("Cerrar", q -> this.cerrar(), this::orden); // En la lista de Bedrock, volver a la plaza va lo primero.
 		} else {
-			this.boton(45, 3, 1, icono(Items.ARROW, "&fCerrar"), q -> this.cerrar(), 5, 106.5, 53, 16);
+			this.boton(45, 3, 1, icono(Items.ARROW, "&fCerrar"), q -> this.cerrar());
 		}
 	}
 }

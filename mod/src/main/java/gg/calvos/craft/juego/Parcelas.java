@@ -16,6 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -372,7 +373,7 @@ public final class Parcelas {
 	/** Lo que le falta para pagar ese precio, o null si le llega. */
 	static String falta(UUID jugador, int precio, String para) {
 		int falta = precio - cuenta(jugador).monedas;
-		return falta > 0 ? "&fTe faltan &e" + Texto.numero(falta) + " monedas &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
+		return falta > 0 ? "&fTe faltan &e¤" + Texto.numero(falta) + " &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
 	}
 
 	/** Cada parcela que se deja hay que vaciarla, y cada una que se reclama se anuncia: se puede cambiar de opinión, pero no sin parar. */
@@ -463,7 +464,12 @@ public final class Parcelas {
 	}
 
 	public static List<String> amigos(UUID dueno) {
-		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct().map(Parcelas::nombre).sorted().toList();
+		return suyos(dueno).map(Parcelas::nombre).sorted().toList();
+	}
+
+	/** Las cuentas de sus amigos. */
+	static Stream<UUID> suyos(UUID dueno) {
+		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
 	}
 
 	static boolean esAmigo(UUID dueno, UUID quien) {
@@ -488,6 +494,11 @@ public final class Parcelas {
 
 	public static String nombre(UUID id) {
 		return datos.nombres.getOrDefault(id, "desconocido");
+	}
+
+	/** El nombre de cada cuenta que ha entrado en el servidor. Solo para leer. */
+	static Map<UUID, String> jugadores() {
+		return Collections.unmodifiableMap(datos.nombres);
 	}
 
 	/** El de quien haya entrado alguna vez en el servidor. */

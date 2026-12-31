@@ -116,7 +116,7 @@ public final class Obra {
 			return new Estado(
 				j.experienceLevel, j.experienceProgress, j.totalExperience, j.getHealth(), j.getFoodData().getFoodLevel(), j.getFoodData().getSaturationLevel(),
 				j.getActiveEffects().stream().map(MobEffectInstance::new).toList(),
-				IntStream.range(0, lleva.getContainerSize()).filter(i -> !lleva.getItem(i).isEmpty()).mapToObj(i -> new ItemStackWithSlot(i, lleva.getItem(i).copy())).toList()
+				IntStream.range(0, lleva.getContainerSize()).filter(i -> !lleva.getItem(i).isEmpty() && !Prueba.es(lleva.getItem(i))).mapToObj(i -> new ItemStackWithSlot(i, lleva.getItem(i).copy())).toList()
 			);
 		}
 

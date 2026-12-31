@@ -29,13 +29,22 @@
    }
   },
   {
+   "type": "bitmap",
+   "file": "calvoscraft:font/precio/6_075_6_4.png",
+   "height": 6,
+   "ascent": -189,
+   "chars": [
+    "\u00a4"
+   ]
+  },
+  {
    "type": "ttf",
    "file": "calvoscraft:fredoka.ttf",
    "size": 6.0,
    "oversample": 6,
    "shift": [
     0,
-    193.4
+    194.4
    ]
   }
  ]

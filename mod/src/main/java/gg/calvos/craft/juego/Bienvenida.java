@@ -175,7 +175,7 @@ public final class Bienvenida {
 		Calvomatica.devolver(j);
 		Suerte.devolver(j);
 		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
-			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
+			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+¤" + Parcelas.cuenta(j.getUUID()).ventas));
 			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
 		} else if (dicho && !presentada) {
 			return;

@@ -255,7 +255,7 @@ public final class Estatua {
 			return Component.empty();
 		}
 		return Texto.de(" &6&l" + m.titular() + " \n" + (!m.empezada() ? " &fLa obra empieza el &e" + m.fecha() + " \n &7Clic derecho para saber más "
-			: " &fFase " + (m.fase() + 1) + " de " + Monumento.FASES + " · &e" + m.lleva() + " de " + m.meta() + " monedas \n &7Clic derecho en la obra para aportar "));
+			: " &fFase " + (m.fase() + 1) + " de " + Monumento.FASES + " · &e" + m.lleva() + " de " + m.meta() + " \n &7Clic derecho en la obra para aportar "));
 	}
 
 	/** Pone al día lo que se ve. @param estreno si acaba de completarse una fase */

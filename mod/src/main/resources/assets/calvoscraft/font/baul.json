@@ -567,7 +567,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie1_1_00.png",
    "height": 18,
-   "ascent": -23,
+   "ascent": -25,
    "chars": [
     "\ue33c"
    ]
@@ -576,7 +576,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie1_1_01.png",
    "height": 18,
-   "ascent": -23,
+   "ascent": -25,
    "chars": [
     "\ue33d"
    ]
@@ -585,7 +585,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie1_1_02.png",
    "height": 18,
-   "ascent": -23,
+   "ascent": -25,
    "chars": [
     "\ue33e"
    ]
@@ -594,7 +594,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie2_1_00.png",
    "height": 18,
-   "ascent": -41,
+   "ascent": -43,
    "chars": [
     "\ue33f"
    ]
@@ -603,7 +603,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie2_1_01.png",
    "height": 18,
-   "ascent": -41,
+   "ascent": -43,
    "chars": [
     "\ue340"
    ]
@@ -612,7 +612,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie2_1_02.png",
    "height": 18,
-   "ascent": -41,
+   "ascent": -43,
    "chars": [
     "\ue341"
    ]
@@ -621,7 +621,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_1_00.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue342"
    ]
@@ -630,7 +630,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_1_01.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue343"
    ]
@@ -639,7 +639,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_1_02.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue344"
    ]
@@ -648,7 +648,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_2_0_00.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue345"
    ]
@@ -657,7 +657,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_2_0_01.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue346"
    ]
@@ -666,7 +666,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_2_0_02.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue347"
    ]
@@ -675,7 +675,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_2_1_00.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue348"
    ]
@@ -684,7 +684,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_2_1_01.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue349"
    ]
@@ -693,7 +693,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie3_2_1_02.png",
    "height": 18,
-   "ascent": -59,
+   "ascent": -61,
    "chars": [
     "\ue34a"
    ]
@@ -702,7 +702,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_0_00.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue34b"
    ]
@@ -711,7 +711,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_0_01.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue34c"
    ]
@@ -720,7 +720,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_0_02.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue34d"
    ]
@@ -729,7 +729,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_1_00.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue34e"
    ]
@@ -738,7 +738,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_1_01.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue34f"
    ]
@@ -747,7 +747,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_1_02.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue350"
    ]
@@ -756,7 +756,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_2_00.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue351"
    ]
@@ -765,7 +765,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_2_01.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue352"
    ]
@@ -774,7 +774,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/baul_pie4_3_2_02.png",
    "height": 18,
-   "ascent": -77,
+   "ascent": -79,
    "chars": [
     "\ue353"
    ]

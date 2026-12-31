@@ -9,21 +9,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
 /**
  * Otro aspecto para armas corrientes: escudos, espadas, arcos… Solo cambia el dibujo; no tienen habilidad. Se compran una vez y se ponen gratis en cuantas armas propias se quiera.
- * Los modelos salen de herramientas/generar_aspectos.py; la cabeza del creeper es la de Minecraft.
+ * Los modelos salen de herramientas/generar_aspectos.py; los vende Fausto ({@link Arsenal}).
  */
 final class Aspectos {
 	static final String TITULO = "Aspectos";
 	private static final String MARCA = "calvoscraft_aspecto";
 	private static final int NORMAL = 500;
-	private static final List<List<Armas.Tipo>> PESTANAS = List.of(List.of(Armas.Tipo.ESCUDO), List.of(Armas.Tipo.ESPADA), List.of());
 
 	record Aspecto(String clave, String nombre, Armas.Tipo tipo, int precio, String que) {
 		String modelo() {
@@ -49,14 +46,26 @@ final class Aspectos {
 		new Aspecto("tiburon", "Escudo del tiburón", Armas.Tipo.ESCUDO, 1050, "Un tiburón lo atraviesa con la boca abierta."),
 		new Aspecto("pirata", "Escudo pirata", Armas.Tipo.ESCUDO, 930, "Una calavera con parche, tricornio y dos sables."),
 		new Aspecto("samurai", "Escudo del samurái", Armas.Tipo.ESCUDO, 920, "Casco de media luna y máscara lacada en rojo."),
+		new Aspecto("medusa", "Escudo de Medusa", Armas.Tipo.ESCUDO, 1200, "Melena de serpientes y mirada de pocos amigos."),
+		new Aspecto("kraken", "Escudo del kraken", Armas.Tipo.ESCUDO, 1150, "Los tentáculos rompen la madera."),
+		new Aspecto("faraon", "Escudo del faraón", Armas.Tipo.ESCUDO, 1100, "Máscara de oro, con cobra y ojos encendidos."),
+		new Aspecto("minotauro", "Escudo del minotauro", Armas.Tipo.ESCUDO, 1000, "Un toro furioso, con argolla y laberinto grabado."),
+		new Aspecto("warden", "Escudo del Warden", Armas.Tipo.ESCUDO, 1000, "Cabeza ciega y almas entre las costillas."),
+		new Aspecto("espartano", "Escudo espartano", Armas.Tipo.ESCUDO, 980, "Casco de bronce y penacho rojo."),
 		new Aspecto("larga", "Espada larga", Armas.Tipo.ESPADA, NORMAL, "Hoja recta y guarda dorada."),
 		new Aspecto("sable", "Sable", Armas.Tipo.ESPADA, NORMAL, "Hoja curva y guardamano de latón."),
 		new Aspecto("ancha", "Espada ancha", Armas.Tipo.ESPADA, NORMAL, "Corta y ancha, con puño de hueso."),
+		new Aspecto("katana", "Katana", Armas.Tipo.ESPADA, NORMAL, "Hoja curva y mango trenzado."),
+		new Aspecto("ropera", "Espada ropera", Armas.Tipo.ESPADA, NORMAL, "Hoja fina y guarda de lazo."),
+		new Aspecto("mandoble", "Mandoble", Armas.Tipo.ESPADA, NORMAL, "Hoja ancha con garfios de parada."),
 		new Aspecto("arco_largo", "Arco largo", Armas.Tipo.ARCO, NORMAL, "De tejo, con puntas de asta."),
 		new Aspecto("arco_curvo", "Arco recurvo", Armas.Tipo.ARCO, NORMAL, "Lacado en rojo, con anillos dorados."),
+		new Aspecto("arco_plata", "Arco de plata", Armas.Tipo.ARCO, NORMAL, "Palas de plata en forma de hoja."),
 		new Aspecto("ballesta_caza", "Ballesta de caza", Armas.Tipo.BALLESTA, NORMAL, "Madera oscura y pala de acero."),
+		new Aspecto("ballesta_repeticion", "Ballesta de repetición", Armas.Tipo.BALLESTA, NORMAL, "Con cargador y palanca. Dispara como una normal."),
 		new Aspecto("tridente", "Tridente de bronce", Armas.Tipo.TRIDENTE, NORMAL, "Tres puntas de bronce y mango de madera."),
 		new Aspecto("maza_bridas", "Maza de acero", Armas.Tipo.MAZA, NORMAL, "Cabeza de acero con ocho aletas."),
+		new Aspecto("lucero", "Lucero del alba", Armas.Tipo.MAZA, NORMAL, "Bola de acero con pinchos."),
 		new Aspecto("lanza", "Lanza con pendón", Armas.Tipo.LANZA, NORMAL, "Con un pendón azul bajo la punta.")
 	);
 
@@ -125,6 +134,15 @@ final class Aspectos {
 		return (n.endsWith("a") ? "una " : "un ") + n;
 	}
 
+	/** Los que puede llevar. */
+	static List<Aspecto> para(ItemStack i) {
+		return i.isEmpty() || Armas.puesto(i) != null ? List.of() : TODOS.stream().filter(a -> a.tipo.es.test(i)).toList();
+	}
+
+	static boolean lleva(ServerPlayer j, Aspecto a) {
+		return a == puesto(arma(j, a));
+	}
+
 	// --- Lo que se hace -----------------------------------------------------------------------------------------------
 
 	/** Cobra y lo pone, si lleva dónde. @return lo que se le contesta */
@@ -132,8 +150,8 @@ final class Aspectos {
 		if (tiene(j, a)) {
 			return "Ya es tuyo.";
 		}
-		if (!Parcelas.pagar(j.getUUID(), a.precio, "Aspectos del taller")) {
-			return "Te faltan " + Texto.numero(a.precio - Parcelas.cuenta(j.getUUID()).monedas) + " monedas.";
+		if (!Parcelas.pagar(j.getUUID(), a.precio, "Aspectos")) {
+			return "Te faltan ¤" + Texto.numero(a.precio - Parcelas.cuenta(j.getUUID()).monedas) + ".";
 		}
 		Parcelas.cambiar(j.getUUID(), c -> c.aspectos.add(a.clave));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.2F);
@@ -173,64 +191,5 @@ final class Aspectos {
 		i.set(DataComponents.ITEM_MODEL, Identifier.parse(a.modelo()));
 		i.set(DataComponents.ITEM_NAME, Texto.de("&f" + a.nombre));
 		return i;
-	}
-
-	// --- El escaparate ------------------------------------------------------------------------------------------------
-
-	static void abrir(ServerPlayer j, String clave, String frase) {
-		Aspecto a = de(clave);
-		int pestana = a == null ? 0 : a.tipo == Armas.Tipo.ESCUDO ? 0 : a.tipo == Armas.Tipo.ESPADA ? 1 : 2;
-		Tienda m = new Tienda(0, j.getInventory(), j, pestana, clave);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j, pestana, clave), m.titulo(frase)), frase);
-	}
-
-	private static final class Tienda extends MenuEscaparate {
-		Tienda(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
-			super(id, inventario, j, pestana, elegido);
-			this.colocar();
-		}
-
-		@Override
-		protected String puesto() {
-			return Armeria.CLAVE;
-		}
-
-		@Override
-		protected String nombre() {
-			return TITULO;
-		}
-
-		@Override
-		protected String quien() {
-			return "casilda";
-		}
-
-		@Override
-		protected List<String> pestanas() {
-			return List.of("Escudos", "Espadas", "Otras");
-		}
-
-		@Override
-		protected List<Articulo> articulos() {
-			return TODOS.stream().filter(a -> this.pestana == 2 ? PESTANAS.stream().noneMatch(p -> p.contains(a.tipo)) : PESTANAS.get(this.pestana).contains(a.tipo))
-				.map(a -> new Articulo(a.clave, a.nombre, a.tipo.nombre, 0xFFC93C, a.que + " Solo cambia el aspecto.", Aspectos.muestra(a), a.clave, -1, tiene(this.jugador, a))).toList();
-		}
-
-		@Override
-		protected List<Accion> acciones(Articulo x) {
-			Aspecto a = de(x.clave());
-			if (tiene(this.jugador, a)) {
-				boolean puede = puede(this.jugador, a);
-				return List.of(new Accion(queHace(this.jugador, a), !puede ? Tono.GRIS : a == Aspectos.puesto(arma(this.jugador, a)) ? Tono.AZUL : Tono.ORO, j -> this.contestar(cambiar(j, a))));
-			}
-			int falta = a.precio - this.tengo();
-			return List.of(new Accion("Comprar por " + Texto.numero(a.precio) + " monedas", falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
-				if (falta > 0) {
-					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
-				} else if (this.confirmado("aspecto " + a.clave, Texto.numero(a.precio) + " monedas")) {
-					this.contestar(comprar(j, a));
-				}
-			}));
-		}
 	}
 }

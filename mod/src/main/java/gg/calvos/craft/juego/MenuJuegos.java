@@ -123,7 +123,7 @@ final class MenuJuegos {
 			List.of(
 				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
 				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
-					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Ganas &e" + Asalto.MONEDAS + " monedas &fy &euna tirada gratis&f."
+					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Ganas &e¤" + Asalto.MONEDAS + " &fy &euna tirada gratis&f."
 				)),
 				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of("Vence en grupo a tres criaturas gigantes y gana &esus trofeos&f.", "Escribe &e/caza &fpara encontrarlas."))
 			),
@@ -133,7 +133,7 @@ final class MenuJuegos {
 
 	/** Los puntos de la semana y los récords. */
 	static void clasificacion(ServerPlayer j) {
-		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto("&fEl lunes, el primer puesto gana &e" + Marcador.PREMIO + " monedas &fy un título.")));
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto("&fEl lunes, el primer puesto gana &e¤" + Marcador.PREMIO + " &fy un título.")));
 		cuerpo.add(Ventanas.podio(j, "Puntos", Marcador.clasificacion()));
 		List<List<MutableComponent>> marcas = new ArrayList<>();
 		if (Marcador.campeon() != null) {

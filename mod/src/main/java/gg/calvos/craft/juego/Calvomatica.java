@@ -54,7 +54,11 @@ public final class Calvomatica {
 	private static final int ENSENA = 14;
 	private static final int FIN = ENSENA + 64;
 	/** Quien se aleja más de esto pierde el turno. */
-	private static final double LEJOS = 45;
+	private static final double LEJOS = 26;
+	/** A menos de estos bloques se está junto a la máquina: se abre su menú y se puede tirar. */
+	private static final double CERCA = 20;
+	/** Su clave en Descubre, para la flecha. */
+	private static final String LUGAR = "calvomatica";
 
 	/** Boca de la máquina, que mira al este. */
 	private static final double X = coordenada("x");
@@ -117,8 +121,8 @@ public final class Calvomatica {
 				.then(literal("tirar").then(literal("cinco").executes(c -> con(c, j -> tirar(j, Capsula.CLASICA, true))))
 					.then(literal("feria").executes(c -> con(c, j -> tirar(j, Capsula.FERIA, false))).then(literal("cinco").executes(c -> con(c, j -> tirar(j, Capsula.FERIA, true)))))
 					.then(literal("armas").executes(c -> con(c, j -> tirar(j, Capsula.ARMAS, false))).then(literal("cinco").executes(c -> con(c, j -> tirar(j, Capsula.ARMAS, true))))))
-				.then(literal("feria").executes(c -> con(c, j -> MenuCalvomatica.abrir(j, Capsula.FERIA))))
-				.then(literal("armas").executes(c -> con(c, j -> MenuCalvomatica.abrir(j, Capsula.ARMAS))))
+				.then(literal("feria").executes(c -> con(c, j -> ir(j, Capsula.FERIA))))
+				.then(literal("armas").executes(c -> con(c, j -> ir(j, Capsula.ARMAS))))
 				.then(literal("ayuda").executes(c -> con(c, VentanaCalvomatica::ayuda)))
 				.then(literal("premios").executes(c -> con(c, j -> VentanaCalvomatica.premios(j, Capsula.CLASICA)))
 					.then(literal("feria").executes(c -> con(c, j -> VentanaCalvomatica.premios(j, Capsula.FERIA))))
@@ -139,6 +143,31 @@ public final class Calvomatica {
 		MenuCalvomatica.abrir(j, Capsula.CLASICA);
 	}
 
+	private static boolean junto(ServerPlayer j) {
+		return Proteccion.ciudad(j) && EJE.distanceTo(j.position()) <= CERCA;
+	}
+
+	/** /calvomatica: junto a la máquina abre su menú; desde otro sitio señala el camino y, si ya se estaba señalando, deja de hacerlo. */
+	static void ir(ServerPlayer j, Capsula capsula) {
+		if (junto(j)) {
+			MenuCalvomatica.abrir(j, capsula);
+		} else if (Proteccion.ciudad(j) && LUGAR.equals(Seguimiento.lugar(j))) {
+			Seguimiento.dejar(j);
+			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta la &eCalvomática&f."));
+		} else {
+			guiar(j);
+		}
+	}
+
+	private static void guiar(ServerPlayer j) {
+		if (!Proteccion.ciudad(j)) {
+			Viajes.soloEnCasa(j);
+			return;
+		}
+		Seguimiento.lugar(j, LUGAR);
+		j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta la &eCalvomática&f, en la plaza."));
+	}
+
 	/** Si el bloque es parte de la máquina. La boca queda en X, la bandeja sale por delante y el resto va hacia atrás. */
 	static boolean es(BlockPos p) {
 		return p.getX() <= X + 3 && p.getX() >= X - 10 && Math.abs(p.getZ() + 0.5 - Z) <= 5 && p.getY() >= Y - 2.3 && p.getY() < Y + 14;
@@ -155,8 +184,8 @@ public final class Calvomatica {
 
 	/** @param varias {@link #SEGUIDAS} de una vez, siempre con monedas */
 	static void tirar(ServerPlayer j, Capsula capsula, boolean varias) {
-		if (!Proteccion.ciudad(j)) {
-			j.sendSystemMessage(Texto.aviso("&cLa Calvomática está en la plaza. ").append(Texto.boton("&e[Ir a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
+		if (!junto(j)) {
+			guiar(j);
 			return;
 		}
 		Pedido pide = new Pedido(capsula, varias);
@@ -168,8 +197,6 @@ public final class Calvomatica {
 			empezar(j);
 		} else if (COLA.contains(j)) {
 			j.sendSystemMessage(Texto.de("&eYa estás en la cola. Tu turno: &l" + (COLA.indexOf(j) + 1)), true);
-		} else if (EJE.distanceTo(j.position()) > LEJOS) {
-			j.sendSystemMessage(Texto.aviso("&eLa Calvomática está en uso. Acércate a ella para esperar tu turno."));
 		} else {
 			COLA.add(j);
 			turnos();
@@ -200,7 +227,7 @@ public final class Calvomatica {
 		if (gratis(j.getUUID(), pide) || c.monedas >= precio) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (precio - c.monedas) + " monedas&c. Consíguelas con Ivy o en el mercado."));
+		j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el mercado."));
 		return false;
 	}
 
@@ -277,7 +304,7 @@ public final class Calvomatica {
 				c.tiradaDe = null;
 				c.monedas += pagado;
 			});
-			j.sendSystemMessage(Texto.aviso("&fTu última tirada de la Calvomática se interrumpió. Has recuperado las &e" + pagado + " monedas&f."));
+			j.sendSystemMessage(Texto.aviso("&fTu última tirada de la Calvomática se interrumpió. Has recuperado las &e¤" + pagado + "&f."));
 			return;
 		}
 		Parcelas.cambiar(j.getUUID(), c -> {
@@ -294,7 +321,15 @@ public final class Calvomatica {
 	}
 
 	private static void turnos() {
-		COLA.removeIf(j -> !espera(j));
+		COLA.removeIf(j -> {
+			if (espera(j)) {
+				return false;
+			}
+			if (!j.hasDisconnected() && !j.isRemoved()) {
+				j.sendSystemMessage(Texto.aviso("&fTe has alejado de la &eCalvomática&f y has perdido el turno."));
+			}
+			return true;
+		});
 		for (int i = 0; i < COLA.size(); i++) {
 			COLA.get(i).sendSystemMessage(Texto.de(i == 0 ? "&6Calvomática · &fEl siguiente turno es el tuyo" : "&6Calvomática · &fTurno &e&l" + (i + 1) + " &fde la cola"), true);
 		}
@@ -319,7 +354,7 @@ public final class Calvomatica {
 		boolean varias = t.premios.size() > 1, gratis = !varias && t.premio.fichas() > 0;
 		j.sendSystemMessage(
 			Texto.aviso(varias ? "&fHas obtenido:\n&8· " + String.join("\n&8· ", lineas) + "\n" : "&fHas obtenido " + lineas.getFirst() + "  ")
-				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7" + t.pedido.precio() + " monedas") : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7" + t.pedido.precio() + (t.pedido.equals(UNA) ? " monedas o una tirada gratis" : " monedas")))
+				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7¤" + t.pedido.precio()) : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7¤" + t.pedido.precio() + (t.pedido.equals(UNA) ? " o una tirada gratis" : "")))
 		);
 		if (t.premios.stream().anyMatch(p -> p.tragaperras() > 0)) {
 			j.sendSystemMessage(Texto.aviso("&fÚsalas en cualquier tragaperras de la Sala de la Suerte. ").append(Texto.boton("&a[Ver el camino]", "/suerte", "&7Una flecha te guía hasta la sala")));
@@ -385,7 +420,7 @@ public final class Calvomatica {
 			}
 		}
 		if (oro) {
-			Discord.ivy("✨ **" + nombre + "** ha obtenido **" + p.nombre() + "** en la Calvomática");
+			Discord.ivy("✨ **" + nombre + "** ha obtenido **" + p.nombre().replaceAll("¤(\\d+)", "$1 monedas") + "** en la Calvomática");
 		}
 	}
 

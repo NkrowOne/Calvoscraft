@@ -83,7 +83,11 @@ public final class Ventanas {
 	}
 
 	static Input campo(String clave, String nombre, int largo) {
-		return new Input(clave, new TextInput(220, Texto.de(nombre), true, "", largo, Optional.empty()));
+		return campo(clave, nombre, largo, "");
+	}
+
+	static Input campo(String clave, String nombre, int largo, String escrito) {
+		return new Input(clave, new TextInput(220, Texto.de(nombre), true, escrito, largo, Optional.empty()));
 	}
 
 	static ActionButton boton(String nombre, String ayuda, int ancho, Action accion) {
@@ -439,8 +443,8 @@ public final class Ventanas {
 		abrir(
 			j, "&l" + (ahora > 0 ? "Cambiar el precio" : "Vender la parcela " + p.id()), true, DialogAction.CLOSE,
 			List.of(
-				texto(error != null ? "&c" + error : "&fElige un precio entre &e" + Texto.numero(Inmobiliaria.minimo(j, p.tamano())) + " &fy &e" + Texto.numero(Inmobiliaria.maximo(p.tamano())) + " monedas&f. "
-					+ (ahora > 0 ? "Ahora pides &e" + Texto.numero(ahora) + "&f." : "La ciudad cobra &e" + Texto.numero(oficial) + " &fpor una " + p.tamano().nombre + ".")),
+				texto(error != null ? "&c" + error : "&fElige un precio entre &e¤" + Texto.numero(Inmobiliaria.minimo(j, p.tamano())) + " &fy &e¤" + Texto.numero(Inmobiliaria.maximo(p.tamano())) + "&f. "
+					+ (ahora > 0 ? "Ahora pides &e¤" + Texto.numero(ahora) + "&f." : "La ciudad cobra &e¤" + Texto.numero(oficial) + " &fpor una " + p.tamano().nombre + ".")),
 				texto("&fRecibirás el " + (100 - Inmobiliaria.COMISION) + " % cuando alguien la compre. Hasta entonces sigue siendo tuya y puedes retirarla de la venta.\n&cAl venderse se eliminará todo su contenido&f, incluidos los cofres.")
 			),
 			List.of(campo("precio", "Monedas", 12)), List.of(boton(ahora > 0 ? "&a&lCambiar el precio" : "&a&lPoner en venta", null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))),
@@ -543,7 +547,7 @@ public final class Ventanas {
 	}
 
 	private static String tienes(ServerPlayer j) {
-		return "&fTienes &e" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas&f.";
+		return "&fTienes &e¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + "&f.";
 	}
 
 	static DialogBody saldo(ServerPlayer j) {
@@ -570,10 +574,10 @@ public final class Ventanas {
 		if (falta != null) {
 			int tengo = Parcelas.cuenta(j.getUUID()).monedas;
 			cuerpo.add(cifras(
-				new Cifra(mias.isEmpty() ? "Tu primera parcela" : "Tu siguiente parcela", Administracion.mayuscula(falta.nombre)).con("parcela"), new Cifra("Tamaño", medida(falta)), new Cifra("Precio", falta.precio == 0 ? "Gratis" : Texto.numero(falta.precio))
+				new Cifra(mias.isEmpty() ? "Tu primera parcela" : "Tu siguiente parcela", Administracion.mayuscula(falta.nombre)).con("parcela"), new Cifra("Tamaño", medida(falta)), new Cifra("Precio", falta.precio == 0 ? "Gratis" : "¤" + Texto.numero(falta.precio))
 			));
 			if (tengo < falta.precio) {
-				cuerpo.add(barra(tengo, falta.precio, "&fTienes &e" + Texto.numero(tengo) + "&f. Te faltan &e" + Texto.numero(falta.precio - tengo) + " monedas&f."));
+				cuerpo.add(barra(tengo, falta.precio, "&fTienes &e¤" + Texto.numero(tengo) + "&f. Te faltan &e¤" + Texto.numero(falta.precio - tengo) + "&f."));
 			} else {
 				botones.add(principal(boton("oak_sign", "&e&lElegir mi parcela " + falta.nombre, "&7Quedan " + Parcelas.libres(falta) + " libres", 230, orden("/parcela libres"))));
 			}
@@ -623,13 +627,13 @@ public final class Ventanas {
 		if (t == null) {
 			String pega = Parcelas.pega(j.getUUID(), p);
 			if (pega == null) {
-				botones.add(principal(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e" + Texto.numero(p.tamano().precio) + " monedas"), null, 220, orden("/parcela reclamar " + p.id()))));
+				botones.add(principal(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e¤" + Texto.numero(p.tamano().precio)), null, 220, orden("/parcela reclamar " + p.id()))));
 			}
 			int precio = p.tamano().precio, tengo = Parcelas.cuenta(j.getUUID()).monedas;
-			datos.add(new Cifra("Precio", precio == 0 ? "Gratis" : Texto.numero(precio)));
+			datos.add(new Cifra("Precio", precio == 0 ? "Gratis" : "¤" + Texto.numero(precio)));
 			if (pega != null && Parcelas.libre(p) && Parcelas.turno(j.getUUID(), p.tamano()) == null) {
 				// Le toca y solo le faltan monedas: cuánto lleva y cómo conseguir el resto.
-				ahorro = barra(tengo, precio, "&fTienes &e" + Texto.numero(tengo) + "&f. Te faltan &e" + Texto.numero(precio - tengo) + " monedas&f.");
+				ahorro = barra(tengo, precio, "&fTienes &e¤" + Texto.numero(tengo) + "&f. Te faltan &e¤" + Texto.numero(precio - tengo) + "&f.");
 				botones.add(principal(boton("gold_ingot", "Conseguir monedas", "&7Todas las formas de ganarlas", 150, orden("/monedas ganar"))));
 				botones.add(boton("oak_sign", "Otras parcelas libres", "&7Las más cercanas a la plaza", 150, orden("/parcela libres")));
 			} else if (pega != null) {
@@ -643,7 +647,7 @@ public final class Ventanas {
 			if (t.porVaciar) {
 				que += "\n&fEstamos retirando su contenido: podrás construir enseguida.";
 			} else if (t.venta > 0) {
-				que += "\n&fEstá en venta por &e" + Texto.numero(t.venta) + " monedas&f.";
+				que += "\n&fEstá en venta por &e¤" + Texto.numero(t.venta) + "&f.";
 			}
 			botones.add(boton("grass_block", "&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
 			botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
@@ -668,7 +672,7 @@ public final class Ventanas {
 				que += "\n&fPuedes construir aquí. Abre el &ebaúl morado&f.";
 			}
 			if (t.venta > 0) {
-				que += "\n&fEstá en venta por &e" + Texto.numero(t.venta) + " monedas&f.";
+				que += "\n&fEstá en venta por &e¤" + Texto.numero(t.venta) + "&f.";
 				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", "&7Consulta sus datos y cómprala", 220, orden("/inmobiliaria ver " + p.id())));
 			}
 		}
@@ -719,9 +723,5 @@ public final class Ventanas {
 				discreto(boton("tnt", "Juegos", "&7Los puntos de la semana", 100, orden("/juegos clasificacion")))
 			), boton("Cerrar", null, 100, null), 3
 		);
-	}
-
-	static void calvomatica(ServerPlayer j) {
-		MenuCalvomatica.abrir(j, Premios.Capsula.CLASICA);
 	}
 }

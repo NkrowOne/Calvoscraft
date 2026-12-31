@@ -94,7 +94,7 @@ public final class Semana {
 		new Plan("tono", "Nuria ya saluda a los topos, joder. Tú pisa la calle.", List.of(
 			aqui("Juega 5 partidas", 5, "", "En /juegos, a solas o en grupo", Items.SLIME_BALL, "juegos", MenuJuegos::abrir),
 			aqui("Sube a la noria", 180, " s", "Tres minutos en total", Items.LANTERN, "noria", Semana::aLaNoria),
-			aqui("Vende a Candela", 100, "", "Por valor de 100 monedas", Items.EMERALD, "ventas", Semana::aCandela)
+			aqui("Vende a Candela", 100, "", "Por valor de ¤100", Items.EMERALD, "ventas", Semana::aCandela)
 		)),
 		new Plan("fermin", "En alta mar no hay suegras. Coge los remos, hostia.", List.of(
 			tarea("Pesca 20 peces", 20, "", "En cualquier río, lago o mar", Items.FISHING_ROD, Encargos.propia(Stats.FISH_CAUGHT)),
@@ -390,7 +390,7 @@ public final class Semana {
 				}
 			}
 		});
-		String premio = "&e+" + paga + " monedas" + (semana ? " &fy &duna tirada gratis &fen la Calvomática. " : "&f. "), hecho = i == SERVIDOR ? "&aHas participado en la misión del servidor. " : "&aMisión semanal completada: &f" + que(i) + ". ";
+		String premio = "&e+¤" + paga + (semana ? " &fy &duna tirada gratis &fen la Calvomática. " : "&f. "), hecho = i == SERVIDOR ? "&aHas participado en la misión del servidor. " : "&aMisión semanal completada: &f" + que(i) + ". ";
 		int semanas = Parcelas.cuenta(id).semanas;
 		if (semana) {
 			hecho += "&a&lSemana completada. ";

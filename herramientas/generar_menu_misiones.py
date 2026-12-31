@@ -28,7 +28,7 @@ TINTES = {
 LIBRETA = 0xCE703E
 FINO = 6
 #: Altura de la primera línea de lo que hay que hacer y cuánto baja cada una.
-FILA, SALTO = 80.4, 9.4
+FILA, SALTO = 93, 9.4
 LETRAS = [*map(chr, range(32, 127)), *"áéíóúüñÁÉÍÓÚÜÑ¡¿·×«»…"]
 
 
@@ -50,7 +50,7 @@ def cuerpo():
 def casillas():
     """El inventario de quien juega."""
     l = Lienzo(-2, 126, 180, 96)
-    l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))
+    l.caja(5, 128.5, 166, 91, 6, (0, 0, 0, 84))
     l.texto("Tu inventario", 9, 135.6, 5.8, (255, 255, 255, 150))
     for f in range(4):
         for c in range(9):
@@ -77,10 +77,11 @@ def cabecera():
 
 def tarjetas():
     """Lo fijo de una misión: la tarjeta de lo que pide y la de lo que falta."""
-    l = Lienzo(4, 34, 168, 72)
-    l.caja(5, 34.5, 166, 38.5, 6, CARTA)
-    l.caja(5, 75, 166, 30.5, 6, CARTA2)
-    l.caja(5.8, 75.8, 164.4, 28.9, 5.3, CARTA)
+    l = Lienzo(4, 34, 168, 92)
+    l.caja(5, 34.5, 166, 40, 6, CARTA)
+    l.caja(5, 77.5, 166, 47.5, 6, CARTA2)
+    l.caja(5.8, 78.3, 164.4, 45.9, 5.3, CARTA)
+    l.texto("Qué tienes que hacer", 12, 86.2, 5.8, SUAVE)
     return l.lista()
 
 
@@ -110,55 +111,39 @@ def marca(fila, estado):
     return l.lista()
 
 
-def pago():
-    l = Lienzo(4, 107, 56, 19)
-    l.caja(5, 108, 53, 16, 6, CARTA)
-    moneda(l, 14, 116, 5)
-    return l.lista()
-
-
-def boton(color, sombra):
-    l = Lienzo(61, 107, 111, 19)
-    l.caja(61.5, 109.4, 109.5, 15.2, 6, sombra)
-    l.caja(61.5, 108, 109.5, 14.6, 6, color)
+def recompensa():
+    """En la ficha: las monedas de este capítulo y, a la derecha, el regalo de la historia, que es un objeto de verdad."""
+    l = Lienzo(4, 138, 168, 57)
+    l.caja(88, 146, 0.8, 40, 0.4, LINEA)
+    moneda(l, 24, 166, 9.4)
+    l.caja(96.6, 156.6, 18.8, 18.8, 4, LINEA)
+    l.caja(97.4, 157.4, 17.2, 17.2, 3.3, (20, 30, 54))
     return l.lista()
 
 
 def opciones():
-    """Las tres respuestas de una pregunta: ocupan las tres últimas filas del cofre."""
-    l = Lienzo(4, 34, 168, 92)
-    l.caja(5, 34.5, 166, 33, 6, CARTA)
+    """Las tres respuestas de una pregunta, en el sitio de la ficha."""
+    l = Lienzo(4, 138, 168, 57)
     for f in range(3):
-        y = 72.4 + 18 * f
-        l.caja(8, y, 160, 15.2, 6, LINEA)
-        l.caja(8.8, y + 0.8, 158.4, 13.6, 5.3, CARTA2)
-        l.disco(16.5, y + 7.6, 2.4, ORO)
+        y = 139.6 + 18 * f
+        l.caja(5, y, 166, 15.8, 6, LINEA)
+        l.caja(5.8, y + 0.8, 164.4, 14.2, 5.3, CARTA2)
+        l.disco(14.5, y + 7.9, 2.4, ORO)
     return l.lista()
 
 
 def cobrado():
-    """Al entregar: cómo sigue la historia, lo que se recibe y un botón de lado a lado."""
-    l = Lienzo(4, 34, 168, 93)
-    l.caja(5, 34.5, 166, 47, 6, CARTA)
-    l.caja(5, 84.5, 166, 25, 6, CARTA2)
-    l.caja(5.8, 85.3, 164.4, 23.4, 5.3, CARTA)
-    l.caja(5, 113.4, 166, 13, 6, ORO2)
-    l.caja(5, 112, 166, 13, 6, ORO)
-    l.texto("Continuar", 88, 121.4, 8, TINTA, "ms")
+    """Al entregar: cómo sigue la historia."""
+    l = Lienzo(4, 34, 168, 92)
+    l.caja(5, 34.5, 166, 90.5, 6, CARTA)
     return l.lista()
 
 
 # --- Libreta ------------------------------------------------------------------------------------------
 
-FILAS = (36, 71)
-
-
-def estante():
-    l = Lienzo(4, 34, 168, 92)
-    l.caja(5, 34, 166, 69, 6, CARTA)
-    l.caja(5, 105, 166, 21, 6, CARTA2)
-    l.caja(5.8, 105.8, 164.4, 19.4, 5.3, CARTA)
-    return l.lista()
+#: Cada vecino, en su casilla de tres por una: dónde empieza cada columna y cada fila.
+COLUMNAS, FILAS = (7, 61, 115), [35 + 18 * n for n in range(5)]
+CURSO = 32
 
 
 def ojo(modo):
@@ -175,24 +160,33 @@ def ojo(modo):
 
 
 def marco(estado):
-    l = Lienzo(0, 0, 18, 20)
-    l.caja(0.3, 0.3, 17.4, 19.2, 4, (LINEA, LINEA, VERDE, ORO)[estado])
-    l.caja(1.1, 1.1, 15.8, 17.6, 3.3, (30, 42, 70) if estado == 0 else (50, 72, 118))
+    l = Lienzo(0, 0, 54, 18)
+    l.caja(0.6, 0.6, 52.8, 16.8, 4, (LINEA, LINEA, VERDE, ORO)[estado])
+    l.caja(1.4, 1.4, 51.2, 15.2, 3.3, (30, 42, 70) if estado == 0 else (50, 72, 118))
     return l.lista()
 
 
 def puntos(n):
-    l = Lienzo(0, 0, 18, 4)
+    l = Lienzo(0, 0, 32, 4)
     for k in range(5):
-        l.disco(2.6 + k * 3.2, 2, 1.15, VERDE if k < n else (62, 82, 126))
+        l.disco(2.4 + k * 5, 2, 1.5, VERDE if k < n else (62, 82, 126))
+    return l.lista()
+
+
+def curso():
+    """La etiqueta de la misión en curso: debajo de quien la da y en la línea de abajo."""
+    l = Lienzo(0, 0, CURSO, 8)
+    l.caja(0.2, 0.6, CURSO - 0.4, 7.2, 3.6, ORO2)
+    l.caja(0.2, 0.2, CURSO - 0.4, 7, 3.5, ORO)
+    l.texto("EN CURSO", CURSO / 2, 5.6, 5.2, TINTA, "ms")
     return l.lista()
 
 
 def progreso(n):
-    l = Lienzo(127, 116, 40, 5)
-    l.caja(127, 116.6, 39, 3.2, 1.6, BARRA_VACIA)
+    l = Lienzo(60, 181, 108, 6)
+    l.caja(60.4, 182, 105.6, 4, 2, BARRA_VACIA)
     if n:
-        l.caja(127, 116.6, 39 * n / 10, 3.2, 1.6, VERDE if n == 10 else ORO)
+        l.caja(60.4, 182, 105.6 * n / 10, 4, 2, VERDE if n == 10 else ORO)
     return l.lista()
 
 
@@ -217,6 +211,11 @@ class Hoja:
 
     def __init__(self, nombre, dibujos, y, letras, prov, menu="misiones"):
         self.w = dibujos[0].width // E
+        # Una letra mide como mucho 256 píxeles: lo que pasa de ahí va en trozos, cada dibujo en los suyos.
+        self.grandes = [d.copy() for d in dibujos] if max(dibujos[0].size) > 256 else None
+        self.hechas, self.poner = {}, lambda i, x: piezas(self.grandes[i], x, y, letras, prov, f"{menu}_{nombre}{i}_{x}")
+        if self.grandes:
+            return
         hoja = Image.new("RGBA", (dibujos[0].width * len(dibujos), dibujos[0].height))
         for i, d in enumerate(dibujos):
             d = d.copy()
@@ -230,6 +229,10 @@ class Hoja:
         prov.append({"type": "bitmap", "file": f"calvoscraft:font/{archivo}", "height": dibujos[0].height // E, "ascent": TITULO[1] - y, "chars": ["".join(self.letras)]})
 
     def en(self, i, x):
+        if self.grandes:
+            if (i, x) not in self.hechas:
+                self.hechas[i, x] = self.poner(i, x)
+            return self.hechas[i, x]
         return mover(x - TITULO[0]) + self.letras[i] + mover(TITULO[0] - x - self.w - 1)
 
 
@@ -245,36 +248,39 @@ def main():
 
     trozos = {
         "fondo": pieza(base().lista(), X0, Y0, "fondo"), "cuerpo": pieza(cuerpo().lista(), X0, Y0, "cuerpo"), "casillas": pieza(casillas().lista(), -2, 126, "casillas"), "cabecera": pieza(cabecera(), X0, Y0, "cabecera"),
-        "tarjetas": pieza(velo(tarjetas()), 4, 34, "tarjetas"), "pago": pieza(velo(pago()), 4, 107, "pago"), "opciones": pieza(velo(opciones()), 4, 34, "opciones"), "cobrado": pieza(velo(cobrado()), 4, 34, "cobrado"), "estante": pieza(velo(estante()), 4, 34, "estante"),
-        "botones": {n: pieza(boton(*c), 61, 107, f"boton_{n}") for n, c in {
-            "aceptar": (ORO, ORO2), "entregar": (VERDE, (52, 146, 80)), "dejar": (CARTA2, (20, 30, 54)), "seguro": (CORAL, (186, 72, 78)),
-        }.items()},
+        "tarjetas": pieza(velo(tarjetas()), 4, 34, "tarjetas"), "recompensa": pieza(velo(recompensa()), 4, 138, "recompensa"), "opciones": pieza(velo(opciones()), 4, 138, "opciones"), "cobrado": pieza(velo(cobrado()), 4, 34, "cobrado"),
     }
     h = Hoja("capitulos", [velo(capitulos(n)) for n in range(6)], 38, letras, prov)
     trozos["capitulos"] = [h.en(n, 120) for n in range(6)]
     trozos["marcas"] = []
-    for f in range(3):
+    for f in range(4):
         h = Hoja(f"marca{f}", [velo(marca(f, s)) for s in range(3)], round(FILA + SALTO * f) - 4, letras, prov)
         trozos["marcas"].append([h.en(s, 9) for s in range(3)])
     h = Hoja("ojo", [ojo(n) for n in range(3)], 18, letras, prov)
     trozos["ojo"] = [h.en(n, 150) for n in range(3)]
-    h = Hoja("progreso", [progreso(n) for n in range(11)], 116, letras, prov)
-    trozos["progreso"] = [h.en(n, 127) for n in range(11)]
+    h = Hoja("progreso", [progreso(n) for n in range(11)], 180, letras, prov)
+    trozos["progreso"] = [h.en(n, 60) for n in range(11)]
     h = Hoja("bustos", [cara(b, 42) for b in bustos], -10, letras, prov)
     trozos["bustos"] = {v: h.en(i, 0) for i, v in enumerate(VECINOS)}
-    h = Hoja("activa", [cara(b, 17) for b in bustos], 107, letras, prov)
-    trozos["activa"] = {v: h.en(i, 9) for i, v in enumerate(VECINOS)}
+    trozos["activa"] = {}
+    for k in range(0, len(VECINOS), 5):  # Como mucho, 1024 píxeles de ancho.
+        h = Hoja(f"activa{k}", [cara(b, 50) for b in bustos[k:k + 5]], 142, letras, prov)
+        trozos["activa"] |= {v: h.en(i, 7) for i, v in enumerate(VECINOS[k:k + 5])}
     trozos["marcos"], trozos["puntos"], trozos["caras"] = {}, {}, {}
+    trozos["curso"] = {}
     for f, y in enumerate(FILAS):
-        suyos = range(f * 7, f * 7 + 7)
+        suyos = [(i, v) for i, v in enumerate(VECINOS) if i // 3 == f]
         marcos = Hoja(f"marco{f}", [velo(marco(s)) for s in range(4)], y, letras, prov)
-        cuentas = Hoja(f"puntos{f}", [velo(puntos(n)) for n in range(6)], y + 21, letras, prov)
-        caras = Hoja(f"caras{f}", [cara(bustos[i], 16, a) for a in (True, False) for i in suyos], y + 2, letras, prov)
-        for i in suyos:
-            x = 26 + i % 7 * 18
-            trozos["marcos"][VECINOS[i]] = [marcos.en(s, x) for s in range(4)]
-            trozos["puntos"][VECINOS[i]] = [cuentas.en(n, x) for n in range(6)]
-            trozos["caras"][VECINOS[i]] = [caras.en(i % 7 + 7 * a, x + 1) for a in range(2)]
+        cuentas = Hoja(f"puntos{f}", [velo(puntos(n)) for n in range(6)], y + 11, letras, prov)
+        caras = Hoja(f"caras{f}", [cara(bustos[i], 16, a) for i, _ in suyos for a in (True, False)], y + 1, letras, prov)
+        etiqueta = Hoja(f"curso{f}", [curso()], y + 9, letras, prov)
+        for k, (i, v) in enumerate(suyos):
+            x = COLUMNAS[k]
+            trozos["marcos"][v] = [marcos.en(s, x) for s in range(4)]
+            trozos["puntos"][v] = [cuentas.en(n, x + 19) for n in range(6)]
+            trozos["caras"][v] = [caras.en(2 * k + a, x + 1) for a in range(2)]
+            trozos["curso"][v] = etiqueta.en(0, x + 18)
+    trozos["en_curso"] = Hoja("curso2", [curso()], 143, letras, prov).en(0, 167 - CURSO)
     fuentes = RES / "font"
     rumbos = []
     Hoja("rumbo", [flecha(n) for n in range(16)], TITULO[1] - 9, iter(range(0xE400, 0xE410)), rumbos)
@@ -283,10 +289,13 @@ def main():
     # Lo que avanza cada letra en el juego, que redondea a sextos de píxel: con tantos textos seguidos, medir a ojo los descolocaría.
     medidas = {}
     for nombre, tam, y in (
-        ("nombre", 8.6, 12), ("grande", 13, 13), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("menuda0", 5.8, 21), ("menuda1", 5.8, 28.2), ("titulo", 8.6, 45), ("texto0", 6.4, 54.4), ("texto1", 6.4, 61.7),
-        *((f"fila{i}", 6.4, round(FILA + 2.3 + SALTO * i, 1)) for i in range(3)), ("boton", 8, 118.3), ("pago", 6, 118.1), ("opcion0", 7, 82.6), ("opcion1", 7, 100.6), ("opcion2", 7, 118.6),
-        ("texto2", 6.4, 69), ("texto3", 6.4, 76.3), ("cobro", 8.6, 97.4), ("cobro0", 6.4, 96.6), ("cobro1", 6, 104.4),
-        ("activa", 7.2, 114), ("objetivo", 6, 121.6),
+        ("nombre", 8.6, 12), ("grande", 13, 13), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("menuda0", 5.8, 21), ("menuda1", 5.8, 28.2), ("titulo", 8.6, 45), *((f"texto{i}", 6.4, round(54.4 + 7.3 * i, 1)) for i in range(9)),
+        *((f"fila{i}", 6.4, round(FILA + 2.3 + SALTO * i, 1)) for i in range(4)), *((f"opcion{i}", 7, 150 + 18 * i) for i in range(3)),
+        # La recompensa: qué es cada cosa, cuántas monedas y el regalo.
+        ("lema", 5.8, 150), ("cobro", 13, 170.6), ("regalo", 6.2, 168), ("regalo0", 6.2, 164.4), ("regalo1", 6.2, 171.8), ("falta", 5.8, 185),
+        # La libreta: el nombre de cada vecino y, debajo, el elegido.
+        *((f"vecino{f}", 6.2, y + 8.2) for f, y in enumerate(FILAS)), ("suma0", 5.8, FILAS[4] + 7.6), ("suma1", 6.6, FILAS[4] + 14.6),
+        ("activa", 8, 152), ("quien", 5.8, 160), ("objetivo0", 6.2, 169.4), ("objetivo1", 6.2, 176.8), ("cuenta", 5.8, 190), ("premio", 5.8, 187), ("premio_valor", 8, 187.6),
     ):
         (fuentes / f"mision_{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},
