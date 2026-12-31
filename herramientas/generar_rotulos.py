@@ -3,15 +3,16 @@
 
   python3 generar_rotulos.py [imagen de muestra]
 
-Un rótulo son láminas recortadas: la de delante lleva el dibujo y, detrás, unas cuantas iguales y oscurecidas le dan grosor. Así cuesta poco dibujarlo.
+Un rótulo son planchas macizas: delante, una lámina recortada con el dibujo; alrededor, un canto liso que sigue su silueta. No repetir el dibujo por detrás para darle grosor: de lado se ven los huecos y se pinta varias veces lo mismo.
 Las figuras son cajas de colores de una sola paleta. Las medidas van en bloques desde el centro; el modelo llena siempre los 3 bloques que admite el juego y quien lo coloca lo amplía (`escala()`).
-Límites, por la memoria y la gráfica: un millón de puntos entre todos y 400 rectángulos cada uno; 250 lo que gira.
+Límites, por la memoria y la gráfica: un millón de puntos entre todos y 500 rectángulos cada uno; 250 lo que gira.
 """
 import json
 import math
 import random
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -24,6 +25,7 @@ RES = RAIZ.parent / "mod/src/main/resources/assets/calvoscraft"
 LETRAS = RAIZ / "letras/oficios"
 LOGO = RAIZ.parent / "assets/calvos-logo-limpio.png"
 FINO = 4  # cuánto más grande se dibuja
+CARAS = 500  # rectángulos de cada rótulo, como mucho
 CREMA, NEGRO, ORO, BLANCO = (250, 238, 210), (24, 20, 22), (232, 180, 70), (248, 248, 244)
 
 # --- La paleta de las figuras -----------------------------------------------------------------------------------
@@ -125,6 +127,59 @@ def bisel(im, luz=70, sombra=70, k=5):
     return im
 
 
+def contornos(im):
+    """Los bordes de lo dibujado, huecos incluidos: listas cerradas de esquinas, con lo pintado a la derecha según se avanza."""
+    a, (w, h) = im.getchannel("A").load(), im.size
+    hay = lambda x, y: 0 <= x < w and 0 <= y < h and a[x, y] > 0
+    sale = {}
+    for y in range(h):
+        for x in range(w):
+            if hay(x, y):
+                for fuera, p, q in (((x, y - 1), (x, y), (x + 1, y)), ((x + 1, y), (x + 1, y), (x + 1, y + 1)), ((x, y + 1), (x + 1, y + 1), (x, y + 1)), ((x - 1, y), (x, y + 1), (x, y))):
+                    if not hay(*fuera):
+                        sale.setdefault(p, []).append(q)
+    lista = []
+    while sale:
+        p = primero = next(iter(sale))
+        dx, dy, vuelta = 0, 0, []
+        while True:
+            # Donde dos puntos solo se tocan por la esquina, cada uno con su borde.
+            q = min(sale[p], key=lambda q: (q[0] - p[0], q[1] - p[1]) != (-dy, dx))
+            sale[p].remove(q)
+            if not sale[p]:
+                del sale[p]
+            if (q[0] - p[0], q[1] - p[1]) != (dx, dy):
+                vuelta.append(p)
+            dx, dy, p = q[0] - p[0], q[1] - p[1], q
+            if p == primero:
+                break
+        lista.append(vuelta)
+    return lista
+
+
+def simplifica(v, tolerancia):
+    """Douglas-Peucker en una línea cerrada."""
+    def tramo(l):
+        (x0, y0), (x1, y1) = l[0], l[-1]
+        largo = math.hypot(x1 - x0, y1 - y0)
+        lejos = [abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / largo if largo else math.hypot(x - x0, y - y0) for x, y in l]
+        i = max(range(len(l)), key=lejos.__getitem__)
+        return [l[0]] if lejos[i] <= tolerancia else tramo(l[:i + 1]) + tramo(l[i:])
+    i = max(range(len(v)), key=lambda i: math.dist(v[0], v[i]))
+    return tramo(v[:i + 1]) + tramo(v[i:] + v[:1])
+
+
+def color_del_canto(im):
+    """El punto del borde con el color que más se repite en él, y mejor si a su alrededor es igual."""
+    p, (w, h) = im.load(), im.size
+    cerca = lambda x, y: [p[i, j] for i in range(max(0, x - 1), min(w, x + 2)) for j in range(max(0, y - 1), min(h, y + 2))]
+    borde = [(x, y) for y in range(h) for x in range(w) if p[x, y][3] and (x in (0, w - 1) or y in (0, h - 1) or any(not q[3] for q in cerca(x, y)))]
+    grupo = lambda q: tuple(v // 24 for v in q[:3])
+    cuenta = Counter(grupo(p[q]) for q in borde)
+    gana = max(cuenta, key=cuenta.get)
+    return max((q for q in borde if grupo(p[q]) == gana), key=lambda q: sum(grupo(v) == gana for v in cerca(*q) if v[3]))
+
+
 class Rotulo:
     """`px`: puntos de la imagen por bloque."""
 
@@ -143,7 +198,7 @@ class Rotulo:
     def r(self, v):
         return round(v * self.U)
 
-    def capa(self, im, z, grueso, laminas=3, canto=0.55):
+    def capa(self, im, z, grueso, canto=0.5):
         """`z`: cuánto sobresale su cara; `grueso`: cuánto hay hasta su espalda; `canto`: lo que se oscurece el borde."""
         t = im.resize((round(self.w * self.px), round(self.h * self.px)), Image.LANCZOS)
         t.putalpha(t.getchannel("A").point(lambda v: 255 if v > 110 else 0))
@@ -152,7 +207,7 @@ class Rotulo:
         lw, lh = -(-(x1 - x0) // 16) * 16, -(-(y1 - y0) // 16) * 16
         q = Image.new("RGBA", (lw, lh))
         q.paste(t.crop((x0, y0, x1, y1)), (0, 0))
-        self.capas.append((q, (x0, y0, x1, y1), z, grueso, laminas, canto))
+        self.capas.append((q, (x0, y0, x1, y1), z, grueso, canto))
 
     def texto(self, im, t, f, x, y, color, borde=None, grueso=0.0, ancla="mm"):
         ImageDraw.Draw(im).text(self.b(x, y), t, font=f, fill=color, anchor=ancla, stroke_width=self.r(grueso), stroke_fill=borde, align="center")
@@ -207,14 +262,10 @@ class Rotulo:
 
     def estampa(self, im, x, y, lado, z, grueso=0.1):
         """Un dibujo ya hecho, tal cual, con más detalle que el resto y su canto oscuro. `y`, hacia arriba."""
-        k, n = self.k, len(self.estampas)
+        n = len(self.estampas)
         im.putalpha(im.getchannel("A").point(lambda v: 255 if v > 110 else 0))
-        self.estampas.append(im)
+        self.estampas.append((im, x, y, lado, z, grueso))
         self.tex[f"e{n}"] = f"calvoscraft:item/rotulo/{self.nombre}_dibujo{n or ''}"
-        for i in range(3):
-            zz = round(8 + (z - grueso * i / 2) * k, 3)
-            self.figuras.append({"shade": False, "from": [round(8 + (x - lado / 2) * k, 3), round(8 + (y - lado / 2) * k, 3), zz], "to": [round(8 + (x + lado / 2) * k, 3), round(8 + (y + lado / 2) * k, 3), zz],
-                                 "faces": {"south": {"uv": [0, 0, 16, 16], "texture": f"#e{n}", **({"tintindex": 0} if i else {})}}})
 
     def ajena(self, ruta, tamano, x, y, z, rol=0):
         """`tamano`: cuántos bloques mide cada 16 puntos del modelo."""
@@ -226,30 +277,72 @@ class Rotulo:
             s.alpha_composite(q.crop((0, 0, x1 - x0, y1 - y0)), (x0, y0))
         return s
 
-    def caras(self):
-        return sum(q[4] + 2 for q in self.capas) + sum(len(e["faces"]) for e in self.figuras)
+    def plancha(self, im, tex, x0, y1, paso, z, grueso, tinte, tolerancia, espalda):
+        """Una pieza maciza: el dibujo delante y un canto liso que sigue su silueta. `x0`, `y1`: su esquina de arriba a la izquierda, en bloques; `paso`: bloques por punto."""
+        k = self.k
+        u = lambda x, y: (8 + (x0 + x * paso) * k, 8 + (y1 - y * paso) * k)
+        z1, z0 = round(8 + z * k, 3), round(8 + (z - grueso) * k, 3)
+        ax, ay, bx, by = im.getbbox()
+        uv = [round(16 * v / t, 4) for v, t in zip((ax, ay, bx, by), im.size * 2)]
+        (i, s_), (d, b_) = u(ax, ay), u(bx, by)
+        elem = [{"shade": False, "from": [round(i, 3), round(b_, 3), z1], "to": [round(d, 3), round(s_, 3), z1], "faces": {"south": {"uv": uv, "texture": tex}}}]
+        if espalda:
+            elem.append({"shade": False, "from": [round(i, 3), round(b_, 3), z0], "to": [round(d, 3), round(s_, 3), z0], "faces": {"north": {"uv": [uv[2], uv[1], uv[0], uv[3]], "texture": tex, "tintindex": tinte}}})
+        cx, cy = color_del_canto(im)
+        liso = [round(16 * v / t, 4) for v, t in zip((cx + 0.25, cy + 0.25, cx + 0.75, cy + 0.75), im.size * 2)]
+        for v in contornos(im):
+            if abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(v, v[1:] + v[:1]))) / 2 * paso * paso < 0.02:
+                continue  # motas de la letra: el canto ni se vería
+            v = simplifica(v, tolerancia / paso)
+            for p, q in zip(v, v[1:] + v[:1]):
+                (px, py), (qx, qy) = u(*p), u(*q)
+                e = {"shade": False}
+                if px == qx or py == qy:
+                    cara = ("down" if qx < px else "up") if py == qy else ("east" if q[1] > p[1] else "west")
+                    (ex, fx), (ey, fy) = sorted((px, qx)), sorted((py, qy))
+                else:  # la más próxima de las cuatro caras, girada como mucho 45 grados desde el punto medio: así no se sale de lo que admite el juego
+                    giro = math.degrees(math.atan2(qy - py, qx - px))
+                    vueltas = round(giro / 90) % 4
+                    cara = ("up", "west", "down", "east")[vueltas]
+                    mx, my, m = (px + qx) / 2, (py + qy) / 2, min(math.hypot(qx - px, qy - py) / 2, 24)
+                    lx, ly = (0, m) if vueltas % 2 else (m, 0)
+                    ex, fx, ey, fy = mx - lx, mx + lx, my - ly, my + ly
+                    e["rotation"] = {"axis": "z", "angle": round((giro - vueltas * 90 + 180) % 360 - 180, 2), "origin": [round(mx, 3), round(my, 3), 8]}
+                elem.append({**e, "from": [*(max(-16, round(v, 3)) for v in (ex, ey)), z0], "to": [*(min(32, round(v, 3)) for v in (fx, fy)), z1], "faces": {cara: {"uv": liso, "texture": tex, "tintindex": tinte}}})
+        return elem
+
+    def planchas(self, tolerancia):
+        elem, (tabla, sitio, *_) = [], self.capas[0] if self.capas else (None, (0, 0, 0, 0))
+        for n, (im, (x0, y0, _, _), z, grueso, _) in enumerate(self.capas):
+            # La espalda solo se ve en el tablero y en lo que se sale de él.
+            asoma = 0
+            if n:
+                bajo = Image.new("L", im.size)
+                bajo.paste(tabla.getchannel("A"), (sitio[0] - x0, sitio[1] - y0))
+                asoma = sum(ImageChops.subtract(im.getchannel("A"), bajo).histogram()[1:])
+            elem += self.plancha(im, f"#c{n}", x0 / self.px - self.w / 2, self.h / 2 - y0 / self.px, 1 / self.px, z, grueso, n, tolerancia, n == 0 or asoma > 20)
+        for n, (im, x, y, lado, z, grueso) in enumerate(self.estampas):
+            elem += self.plancha(im, f"#e{n}", x - lado / 2, y + lado / 2, lado / im.width, z, grueso, 0, tolerancia, False)
+        return elem
 
     def guardar(self):
-        k, tex, elem, tintes = self.k, dict(self.tex), [], []
-        for n, (im, (x0, y0, x1, y1), z, grueso, laminas, canto) in enumerate(self.capas):
+        tex, tintes = dict(self.tex), []
+        for n, (im, *_, canto) in enumerate(self.capas):
             f = RES / f"textures/item/rotulo/{self.nombre}{'' if n == 0 else f'_{n}'}.png"
             f.parent.mkdir(parents=True, exist_ok=True)
             im.save(f, optimize=True)
             tex[f"c{n}"] = f"calvoscraft:item/rotulo/{f.stem}"
-            a = [8 + (v / self.px - self.w / 2) * k for v in (x0, x1)]
-            b_ = [8 + (self.h / 2 - v / self.px) * k for v in (y1, y0)]
-            uv = [0, 0, round(16 * (x1 - x0) / im.width, 4), round(16 * (y1 - y0) / im.height, 4)]
             oscuro = round(canto * 255)
             tintes.append({"type": "minecraft:constant", "value": oscuro << 16 | oscuro << 8 | oscuro})
-            for i in range(laminas + 1):
-                zz = round(8 + (z - grueso * i / max(1, laminas)) * k, 3)
-                caras = {"south": {"uv": uv, "texture": f"#c{n}", **({"tintindex": n} if i else {})}}
-                if i == laminas and n == 0:
-                    caras["north"] = {"uv": [uv[2], 0, 0, uv[3]], "texture": f"#c{n}", "tintindex": n}
-                elem.append({"shade": False, "from": [round(a[0], 3), round(b_[0], 3), zz], "to": [round(a[1], 3), round(b_[1], 3), zz], "faces": caras})
-        for n, im in enumerate(self.estampas):
+        for n, (im, *_) in enumerate(self.estampas):
             im.save(RES / f"textures/item/rotulo/{self.nombre}_dibujo{n or ''}.png", optimize=True)
-        escribir(self.nombre, tex, elem + self.figuras, tintes)
+        # Cuánto puede separarse el canto de la silueta, en bloques: lo menos posible sin pasarse de rectángulos.
+        for self.tolerancia in (0.045, 0.06, 0.08):
+            elem = self.planchas(self.tolerancia) + self.figuras
+            self.caras = sum(len(e["faces"]) for e in elem)
+            if self.caras <= CARAS:
+                break
+        escribir(self.nombre, tex, elem, tintes)
 
 
 def escribir(nombre, tex, elementos, tintes=()):
@@ -323,8 +416,8 @@ def tablero(r, forma, bordes, fondo, z=0.14, grueso=0.22, pinta=None, mx=0.08, m
 
 
 def armar(r, tabla, letras, z=0.14, grueso=0.22, canto=0.5):
-    r.capa(tabla, z, grueso, 3, canto)
-    r.capa(letras[0], letras[1], letras[1] - z, 2, 0.5)
+    r.capa(tabla, z, grueso, canto)
+    r.capa(letras[0], letras[1], letras[1] - z)
     return r
 
 
@@ -694,7 +787,7 @@ def peluqueria():
     d = ImageDraw.Draw(m)
     d.rounded_rectangle(r.b(2.75, 0.62, 4.85, 1.2), r.r(0.08), (196, 40, 40, 255), (250, 246, 236, 255), r.r(0.05))
     r.texto(m, "Cerrada", r.letra("Cerrada", "PatrickHand-Regular", 0.56, 1.8), 3.8, 0.9, (255, 250, 240, 255))
-    r.capa(m, 0.34, 0.06, 1)
+    r.capa(m, 0.34, 0.2, 0.55)
     return r
 
 
@@ -955,7 +1048,7 @@ def cartel(comercio, n, forma, titulo, resto):
         for i in range(5):
             d.rectangle(r.b(-1.1 + i * 0.46, 0.4 - 0.42 + i * 0.09, -0.86 + i * 0.46, 0.4), (150, 214, 224, 255))
         d.line([v for q in p for v in r.b(*q)], (214, 48, 44, 255), 4 * FINO, "curve")
-    r.capa(im, 0.06, 0.08, 1, 0.5)
+    r.capa(im, 0.06, 0.08)
     return r
 
 
@@ -968,7 +1061,7 @@ def encerado():
     r.texto(im, "Deberes: ninguno", r.letra("Deberes: ninguno", "PatrickHand-Regular", 0.6, 3.6), -0.95, 0.35, (255, 226, 130, 255))
     d = ImageDraw.Draw(im)
     d.polygon(r.b(1.4, 0.55) + r.b(2.6, 0.55) + r.b(1.4, -0.55), outline=(170, 220, 240, 255), width=2 * FINO)
-    r.capa(im, 0.06, 0.08, 1, 0.5)
+    r.capa(im, 0.06, 0.08)
     return r
 
 
@@ -984,7 +1077,7 @@ def pantalla():
     d.line(r.b(-3, 0, 3, 0), (60, 54, 48, 255), FINO)
     d.line(r.b(0, -1.5, 0, 1.5), (60, 54, 48, 255), FINO)
     r.texto(im, "3", r.letra("3", "AlfaSlabOne-Regular", 1.7, 2), 0, -0.02, (40, 34, 32, 255))
-    r.capa(im, 0.04, 0.04, 1, 0.3)
+    r.capa(im, 0.04, 0.04, 0.3)
     return r
 
 
@@ -1023,7 +1116,7 @@ def jukebox():
         x = -0.46 + k * 0.14
         d.rectangle(r.b(x, 0.47, x + 0.07, 1.09), (232, 176, 72, 255))
     d.polygon(r.b(0, 0.52) + r.b(0.26, 0.78) + r.b(0, 1.04) + r.b(-0.26, 0.78), (236, 72, 90, 255))
-    r.capa(t, 0, 1.1, 14, 0.42)
+    r.capa(t, 0, 1.1, 0.42)
     return r
 
 
@@ -1068,12 +1161,12 @@ def main():
     for r in fuera + dentro:
         r.guardar()
         puntos += sum(q[0].width * q[0].height for q in r.capas)
-        assert r.caras() <= 400, (r.nombre, r.caras())
+        assert r.caras <= CARAS, (r.nombre, r.caras)
     gira = {n: suelta(f"gira_{n}", f, lado) for n, f, lado in (("moneda", moneda(), 18), ("poste", poste(), 22), ("bola", bola_espejos(), 10), ("peine", peine(), 20))}
     assert max(gira.values()) <= 250, gira
     suelta("tren", tren(), 18)
     suelta("haz", haz(), 34)
-    print(len(fuera), "rótulos de calle y", len(dentro), "de dentro;", puntos, "puntos; caras:", {r.nombre: r.caras() for r in fuera}, gira)
+    print(len(fuera), "rótulos de calle y", len(dentro), "de dentro;", puntos, "puntos; caras:", {r.nombre: (r.caras, r.tolerancia) for r in fuera + dentro}, gira)
     assert puntos < 1_000_000
     if len(sys.argv) > 1:
         im = Image.new("RGB", (1560, 9 * 200 + 5 * 0 + 10 * 100), (120, 130, 140))
