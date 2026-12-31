@@ -46,7 +46,7 @@ public final class Concurso {
 	private static final String MOTIVO = "Concurso de construcción";
 	private static final int MINIMO = 2;
 	private static final LocalTime HORA = LocalTime.of(20, 0);
-	private static final int DURA = 90;
+	static final int DURA = 90;
 	/** Para probarlo sin esperar al domingo: minutos que faltan para votar desde que arranca el servidor. La votación dura entonces cinco. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.concurso", -1);
 	private static final LocalDateTime ARRANQUE = LocalDateTime.now(Economia.ZONA);

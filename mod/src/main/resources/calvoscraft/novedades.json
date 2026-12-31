@@ -72,6 +72,15 @@
      ]
     },
     {
+     "icono": "calvoscraft:premio_monedas",
+     "titulo": "Discord",
+     "cambios": [
+      "Escribe &e/discord &fpara vincular tu cuenta. Recibirás el rol Minecrafter y, la primera vez, &e¤600&f.",
+      "Ivy te escribirá por mensaje privado si piratean tu base.",
+      "Con el mismo comando eliges qué avisos recibes: ataques, ventas y paquetes, o eventos a punto de empezar."
+     ]
+    },
+    {
      "icono": "jukebox",
      "titulo": "Sala de fiestas",
      "cambios": [
@@ -85,7 +94,19 @@
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
       "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
-      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto."
+      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto.",
+      {"texto": "Al entrar, un tablón junto al minimapa te recuerda tus asuntos pendientes. Pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f. Puedes quitarlo en «Ajustes», dentro de tu perfil.", "solo": "java"},
+      {"texto": "Al entrar, el chat te recuerda tus asuntos pendientes. Escribe &e/perfil&f para verlos.", "solo": "bedrock"}
+     ]
+    },
+    {
+     "icono": "shield",
+     "titulo": "Tu base",
+     "cambios": [
+      {"texto": "Si un jugador ataca o piratea tu base, con el modpack verás un aviso junto al minimapa: quién es, hacia dónde está la base, a qué distancia y cuánto tiempo queda. El minimapa también la señala.", "solo": "java"},
+      {"texto": "Sin el modpack, una barra en la parte superior de la pantalla te indica la dirección y la distancia.", "solo": "java"},
+      {"texto": "Si un jugador ataca o piratea tu base, una barra en la parte superior de la pantalla te indica la dirección y la distancia.", "solo": "bedrock"},
+      "Solo tú recibes el aviso. Si derrotas al pirata, el asalto termina."
      ]
     },
     {

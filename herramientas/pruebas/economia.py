@@ -49,7 +49,6 @@ TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
 EN_CAMINO = {
-    "discord": 600,         # una vez, por vincular la cuenta (jugabilidad)
     # Edgar, 31-12-2026: pocos juguetes e instrumentos baratos y los demás, caros.
     "baratos": [100, 200, 300, 100, 200, 300],  # tres juguetes y tres instrumentos, fuera de la cápsula (juguetes)
     "caros": [8000, 8000, 8000, 12_000, 12_000, 20_000],  # para presumir (juguetes)

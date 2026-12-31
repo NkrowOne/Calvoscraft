@@ -27,11 +27,12 @@ test('estado: servidor encendido, también si la respuesta llega a trozos', asyn
   }
 });
 
-test('estado: dice qué versión lleva el juego, y solo si tiene la forma esperada', async () => {
-  for (const [insertion, version] of [['0b43885b-9af3a1c2/1f2e3d4c', '0b43885b-9af3a1c2/1f2e3d4c'], ['<b>no</b>', undefined]]) {
+test('estado: dice qué versión y qué novedades lleva el juego, y solo si tienen la forma esperada', async () => {
+  const version = '0b43885b-9af3a1c2/1f2e3d4c';
+  for (const [insertion, dice] of [[version, { version }], [`${version} aspectos-armas`, { version, novedades: 'aspectos-armas' }], [`${version} `, { version }], ['<b>no</b>', {}]]) {
     const s = crear(4, 10, false, { text: 'CalvosCraft', insertion });
     try {
-      assert.equal((await crearEstado([`127.0.0.1:${await escuchar(s)}`])()).version, version);
+      assert.deepEqual(await crearEstado([`127.0.0.1:${await escuchar(s)}`])(), { enLinea: true, jugadores: 4, maximo: 10, ...dice });
     } finally {
       s.close();
     }
