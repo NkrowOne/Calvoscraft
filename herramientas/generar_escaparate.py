@@ -27,8 +27,14 @@ SUELO = 125.5
 CABE = (80, 80)
 #: Desde cuánto por encima se mira, en grados.
 CABECEO = 14
-TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria")}
+TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida")}
 VACIOS = {"pompa"}
+#: Los platos sin escultura: el dibujo del juego, con cuerpo y vaivén, para que siempre se vea de cara. La clave es la de Armeria.java.
+PLATOS = {
+    "filete": "minecraft:item/cooked_beef", "chuletas": "minecraft:item/cooked_porkchop", "cordero": "minecraft:item/cooked_mutton", "pollo": "minecraft:item/cooked_chicken", "salmon": "minecraft:item/cooked_salmon", "conejo": "minecraft:item/cooked_rabbit",
+    "hamburguesa": "farmersdelight:item/hamburger", "pasta": "farmersdelight:item/pasta_with_meatballs", "galletas_miel": "farmersdelight:item/honey_cookie",
+    "pan": "minecraft:item/bread", "manzanas": "minecraft:item/apple", "zanahorias_oro": "minecraft:item/golden_carrot", "manzanas_oro": "minecraft:item/golden_apple", "galletas": "minecraft:item/cookie", "tarta_calabaza": "minecraft:item/pumpkin_pie",
+}
 #: Lo que va en el maniquí: los mismos números que COLGADOS, en juego/Espalda.java.
 COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4)}
 
@@ -68,7 +74,7 @@ def transformacion(m):
     return [round(float(v), 4) for v in m.flatten()]
 
 
-def vista(nombre, partes, desde, medida=None):
+def vista(nombre, partes, desde, medida=None, vaiven=None):
     """@param partes el modelo, su sitio y si va teñido  @param desde los grados con los que empieza la vuelta"""
     p = np.concatenate([(m @ puntos(q).T).T for q, m, _ in partes])[:, :3]
     if medida is not None:
@@ -90,7 +96,8 @@ def vista(nombre, partes, desde, medida=None):
         usados[n] = clave
 
     def postura(paso):
-        r = mueve(8, 8, 8) @ gira("y", desde + 360 * paso / PASOS) @ crece(dentro) @ mueve(*-centro)
+        vuelta = 360 * paso / PASOS if vaiven is None else vaiven * math.sin(2 * math.pi * paso / PASOS)
+        r = mueve(8, 8, 8) @ gira("y", desde + vuelta) @ crece(dentro) @ mueve(*-centro)
         l = []
         for n, (_, m, tinte) in enumerate(partes):
             t = r @ m
@@ -102,6 +109,27 @@ def vista(nombre, partes, desde, medida=None):
     entradas = [{"threshold": k, "model": postura(k)} for k in range(PASOS)]
     objeto = {"model": {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": entradas, "fallback": entradas[0]["model"]}, "oversized_in_gui": True}
     (RES / f"items/escaparate/{nombre}.json").write_text(json.dumps(objeto, separators=(",", ":")) + "\n")
+
+
+def plato(nombre, padre, capa=None, caja=((0, 0, 7.5), (16, 16, 8.5)), grosor=1.0, vaiven=None, cabeceo=CABECEO, cabe=62):
+    """Un objeto del juego. @param vaiven hasta dónde se gira a cada lado, o None si da la vuelta entera"""
+    a, b = np.array(caja, float)
+    centro, mide = (a + b) / 2, (b - a) * (1, 1, grosor)
+    k = cabe / max(mide[1], math.hypot(mide[0], mide[2]))
+    fuera = min(4, k)
+    y0 = -(SUELO - CASILLA[1]) + mide[1] / 2 * k * math.cos(math.radians(cabeceo)) + 5
+    d = {"parent": padre, "gui_light": "side" if vaiven is None else "front", "display": {"gui": {"rotation": [cabeceo, 0, 0], "translation": [round(ESCENA[0] + ESCENA[2] / 2 - CASILLA[0], 2), round(y0, 2), 0], "scale": [round(fuera, 3)] * 3}}}
+    if capa:
+        d["textures"] = {"layer0": capa}
+    (RES / f"models/item/escaparate/{nombre}.json").write_text(json.dumps(d, separators=(",", ":")) + "\n")
+
+    def postura(paso):
+        giro = 360 * paso / PASOS if vaiven is None else vaiven * math.sin(2 * math.pi * paso / PASOS)
+        t = mueve(8, 8, 8) @ gira("y", giro) @ crece(k / fuera) @ np.diag((1, 1, grosor, 1.0)) @ mueve(*-centro)
+        return {"type": "minecraft:model", "model": f"calvoscraft:item/escaparate/{nombre}", "transformation": transformacion(t)}
+
+    entradas = [{"threshold": k, "model": postura(k)} for k in range(PASOS)]
+    (RES / f"items/escaparate/{nombre}.json").write_text(json.dumps({"model": {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": entradas, "fallback": entradas[0]["model"]}, "oversized_in_gui": True}, separators=(",", ":")) + "\n")
 
 
 # --- El maniquí -----------------------------------------------------------------------------------------------------
@@ -227,8 +255,11 @@ def main():
                 partes = [("escaparate/maniqui", quieto, False), (f"arma/{q.stem}", en_la_espalda(*COLGADOS[q.stem]), False)]
                 vista(q.stem, partes, 0)
             else:
-                vista(q.stem, [(f"arma/{q.stem}", quieto, False)], 180)
+                vista(q.stem, [(f"arma/{q.stem}", quieto, False)], 180, vaiven=48 if q.stem.startswith("pizza") else None)  # Las pizzas no enseñan la base.
     vista("guitarra_puesta", [("escaparate/maniqui", quieto, False), ("arma/guitarra", en_la_espalda(*COLGADOS["guitarra"]), False)], 0)
+    for q, dibujo in PLATOS.items():
+        plato(q, "minecraft:item/generated", dibujo, grosor=2.0, vaiven=34)
+    plato("tarta", "minecraft:block/cake", caja=((1, 0, 1), (15, 8, 15)), cabeceo=24, cabe=72)
     from generar_mochilas import ALTOS, ESTILOS
     for estilo in ESTILOS:
         for talla in range(3):

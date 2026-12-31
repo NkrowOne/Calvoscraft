@@ -246,6 +246,27 @@ def jamon():
     e.pon(e.bloque((2.6,-13.6,-.6),(1.2,1.7,.35),.1,giro(z=18)),"etiqueta")
     return e,dict(corteza=M((168,104,48),.4,dibujo=lambda x,y,z,g:.9+.14*np.sin(x*1.3+y*.7)*np.sin(y*.9-z)),grasa=M((250,226,192),.3),magro=dict(c=(176,42,44),brillo=.45,dibujo=lambda x,y,z,g:np.where(np.abs(np.sin(x*1.1+.9*np.sin(y*.8)))<.17,1.5,1.)),hueso=M((246,236,214),.2),cana=M((196,142,82),.3),pezuna=M((40,32,34),.5),cuerda=M((240,232,214),.05),etiqueta=M((196,34,46),.2))
 
+def pizza(picante=False):
+    """Una pizza entera, de pie y con la cara hacia delante, con una porción a medio sacar."""
+    e=Escultura(((-13,-13,-4),(13,13,4)),DADO); x,y,z=(e.p[...,k] for k in range(3))
+    g=giro(x=90); r=np.hypot(x,y); a=np.degrees(np.arctan2(y,x))
+    e.pon(e.disco((0,0,.6),10.6,.8,.3,g),"masa"); e.pon(e.aro((0,0,0),10.4,1.25,g),"borde",.5)
+    e.tinta(np.maximum(z+.1,r-9.7),"tomate"); e.pon(np.maximum(e.disco((0,0,-.35),8.9+.0,.55,.2,g),r-8.9-.5*np.sin(np.radians(a*9))),"queso",.2)
+    if picante:
+        for q,w in ((0,0),(5.2,20),(5.4,92),(5.2,160),(5.6,232),(5.3,304)):
+            c=(q*np.cos(np.radians(w)),q*np.sin(np.radians(w)),-1.0); e.pon(e.disco(c,1.9,.45,.15,g),"salami")
+        for q,w in ((3,55),(7,125),(3.2,200),(7.2,266),(6.8,345)):
+            c=np.array((q*np.cos(np.radians(w)),q*np.sin(np.radians(w)),-1.2)); e.pon(e.bola(c,(1.3,.5,.5),giro(z=w)),"guindilla")
+    else:
+        for q,w in ((1,40),(5.6,10),(5.4,84),(5.6,150),(5.2,222),(5.6,296)):
+            c=(q*np.cos(np.radians(w)),q*np.sin(np.radians(w)),-1.0); e.pon(e.bola(c,(1.9,1.7,.6)),"mozzarella")
+        for q,w in ((3.6,55),(6.8,118),(3.4,190),(7,258),(3.5,330)):
+            c=np.array((q*np.cos(np.radians(w)),q*np.sin(np.radians(w)),-1.3)); e.pon(e.bola(c,(1.7,.8,.4),giro(z=w+40)),"albahaca")
+    for w in (30,90,150):  # los cortes
+        n=np.array((-np.sin(np.radians(w)),np.cos(np.radians(w)))); e.quita(np.maximum(np.abs(x*n[0]+y*n[1])-.28,np.maximum(z+.4,-4-z)))
+    return e,dict(masa=M((226,176,108),.2),borde=M((222,160,84),.35,fino=8),tomate=M((198,52,34),.3),queso=M((252,206,96),.4,dibujo=lambda x,y,z,g:.94+.1*np.sin(x*1.7)*np.sin(y*1.5)),
+        mozzarella=M((255,248,228),.4),albahaca=M((70,142,58),.3),salami=M((178,44,40),.4,dibujo=lambda x,y,z,g:.92+.14*np.sin(x*5)*np.sin(y*5)),guindilla=M((226,38,30),.5))
+
 def guadana():
     e=Escultura(((-17,-21,-5),(8,21,5)),DADO); x,y,z=(e.p[...,k] for k in range(3))
     e.pon(e.tubo([(0,-20,0),(.8,-8,0),(-.4,4,0),(.4,17,0)],[1,.95,.95,1.05]),"madera"); e.pon(e.hueso((.6,-6,0),(3.6,-5,0),.65),"madera"); e.pon(e.hueso((3.6,-6.6,0),(3.6,-3.2,0),.8),"cuero")
@@ -477,6 +498,7 @@ MODELOS = {
     "silbato": (silbato, suelto(0.36, alto=20, corre=(0, 0, 0))), "bocina": (bocina, suelto(0.5, alto=34, corre=(1, 1, 0))),
     "confeti": (confeti, suelto(0.5, alto=33, corre=(1, 1, 0))), "pompero": (pompero, suelto(0.5, alto=33, corre=(1, 1, 0))),
     "pistola": (pistola, suelto(0.42, alto=31, corre=(1, 1, 0))), "matasuegras": (matasuegras, suelto(0.36, alto=21, corre=(-2, -2, 0))), "matasuegras_1": (lambda: matasuegras(True), "matasuegras"),
+    "pizza": (pizza, dict(suelto(0.34, alto=22), gira=Z(-45) @ VUELTA, inclina=(14, -18, 0))), "pizza_picante": (lambda: pizza(True), dict(suelto(0.34, alto=22), gira=Z(-45) @ VUELTA, inclina=(14, -18, 0))),
     "buho": (buho, suelto(0.4, alto=27)), "alas": (alas, suelto(0.4, alto=42)), "farol": (farol, suelto(0.4, alto=28)),
 }
 
@@ -547,6 +569,8 @@ def main():
         d = json.loads(f.read_text()); d["display"] = posturas(**(MODELOS[postura][1] if isinstance(postura, str) else postura)); d["gui_light"] = "front"
         if n in ANILLAS:
             anilla(d, n)
+        if n.startswith("pizza"):
+            d["textures"]["particle"] = "minecraft:item/pumpkin_pie"  # Las migas al comerla.
         f.write_text(json.dumps(d, separators=(",", ":")) + "\n")
         f = RES / f"items/arma/{n}.json"
         if isinstance(postura, str):

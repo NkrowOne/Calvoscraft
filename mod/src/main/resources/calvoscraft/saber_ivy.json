@@ -135,7 +135,7 @@
 	"taller": "taller, vitrina",
 	"armeria": "armeri*, casilda, armero",
 	"arma": "arma, armas, armadura*, espada*, arco y flechas, kit, kits, pocion*",
-	"comida": "comida*, comer, como carne, pan, alimento*",
+	"comida": "comida*, comer, como carne, pan, alimento*, pizz*, vito, hamburguesa*",
 	"inmobiliaria": "inmobiliari*, amparo",
 	"dinero_real": "dinero real, euros, paypal, vip, donar, donacion*, donativo*, rango, rangos, pagar de verdad, con tarjeta",
 	"mueble": "mueble*, silla*, sofa*, mesa, mesas, decora*, estanteria*, cocina, lampara*, adorno*",
@@ -763,11 +763,11 @@
 
 {"id": "mercado", "tema": "comprar y vender en el mercado",
  "preguntas": ["dónde está la tienda", "dónde compro cosas", "cómo compro en el mercado", "abrir el mercado", "dónde está candela", "cómo vendo mis cosas", "dónde vendo mis recursos", "qué compra candela", "shop", "comprar bloques"],
- "respuesta": ["Escribe \"/mercado\" y sigue la flecha hasta Candela. Allí compras comida, muebles y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe \"/mercado\", sigue la flecha y haz clic en ella para comprar o vender."]},
+ "respuesta": ["Escribe \"/mercado\" y sigue la flecha hasta Candela. Allí compras muebles, plantas y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe \"/mercado\", sigue la flecha y haz clic en ella para comprar o vender."]},
 
 {"id": "comida", "tema": "comprar comida",
- "preguntas": ["dónde consigo comida", "dónde compro comida", "comprar pan", "quién vende comida", "comprar filetes"],
- "respuesta": "Escribe \"/mercado\" y sigue la flecha hasta Candela: la comida está en la última página de «Comprar»."},
+ "preguntas": ["dónde consigo comida", "dónde compro comida", "comprar pan", "quién vende comida", "comprar filetes", "dónde está la pizzería", "quiero una pizza", "quién es Vito"],
+ "respuesta": "Escribe \"/comida\" y sigue la flecha hasta Pizza Calva, en el centro: Vito vende pizzas, carne, pan y dulces por monedas."},
 
 {"id": "mercado_jugadores", "tema": "vender a otros jugadores",
  "preguntas": ["vender algo a otro jugador", "comprar a otros jugadores", "poner un objeto a la venta", "intercambiar con un jugador", "subastar un objeto", "vender un objeto"],
@@ -775,7 +775,7 @@
 
 {"id": "armeria", "tema": "comprar armas, armaduras y pociones",
  "preguntas": ["dónde compro armas", "comprar una armadura", "comprar un kit", "dónde está la armería", "comprar pociones", "quién vende espadas", "hay kits", "dónde está casilda"],
- "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits y pociones por monedas.", "Casilda vende armas, herramientas y armaduras en la plaza: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
+ "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits y pociones por monedas.", "Casilda vende armas, herramientas y armaduras en el centro: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
 
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],

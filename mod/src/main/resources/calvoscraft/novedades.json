@@ -25,10 +25,11 @@
      "Conservas todos tus objetos: los que superan tus huecos aparecen en filas apagadas, de las que solo puedes retirarlos.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
     ]},
-    {"icono": "calvoscraft:arma/guitarra", "titulo": "El Bazar y la Sastrería", "cambios": [
+    {"icono": "calvoscraft:arma/guitarra", "titulo": "Tiendas nuevas en el centro", "cambios": [
      "Gus Bemol abre su Bazar en el centro: armas especiales, instrumentos y objetos raros. Escribe &e/bazar&f.",
      "La abuela Pura vende mochilas, alas y otros complementos para la espalda. Escribe &e/sastreria&f.",
-     "Candela vende ahora la comida, en la última página de «Comprar». Casilda tiene más pociones, también para lanzar."
+     "Vito abre Pizza Calva: pizzas, carne a la brasa, pan y dulces. Escribe &e/comida&f.",
+     "La Armería deja la plaza y estrena local en el centro. Casilda tiene más pociones, también para lanzar."
     ]},
     {"icono": "calvoscraft:arma/medianoche", "titulo": "Armas especiales", "cambios": [
      "Doce aspectos con habilidad propia: una espada que lanza medias lunas de noche, una maza que suena como una campana y muchos más.",

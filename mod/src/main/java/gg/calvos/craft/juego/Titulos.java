@@ -19,7 +19,7 @@ final class Titulos {
 	/** El de la cabecera del menú que lleva esa figura: los mismos temas que cliente/Tinte.java. Los que no salen aquí van en el azul de la casa. */
 	static int color(String cual) {
 		return switch (cual) {
-			case "vecinos" -> 0xB8602F;
+			case "vecinos", "comida" -> 0xB8602F;
 			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
 			case "busca", "armeria", "taller", "alerta" -> 0xA8383C;
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
@@ -39,7 +39,7 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "taller", "amigos", "gestos", "ivy", "vecinos", "bazar" -> "feria";
+			case "busca", "armeria", "taller", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje" -> "ciudad";
@@ -72,6 +72,7 @@ final class Titulos {
 			case "Poner en venta", "Cambiar el precio" -> "venta";
 			case "Tragaperras", "Rueda de la suerte", "El bote", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
 			case "Bazar" -> "bazar";
+			case "Pizza Calva" -> "comida";
 			case Taller.TITULO, Taller.ARMAS, Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
 			case Recados.TITULO -> "vecinos";

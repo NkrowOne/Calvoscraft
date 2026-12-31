@@ -23,15 +23,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.Consumables;
 
 /**
- * El puesto de Casilda: equipo de combate, kits y pociones por monedas; y la comida que vende Candela. Los precios y las existencias los lleva {@link Existencias}; el dibujo sale de herramientas/generar_menu_armeria.py.
+ * El puesto de Casilda: equipo de combate, kits y pociones por monedas; y la comida, que vende Vito ({@link Comida}). Los precios y las existencias los lleva {@link Existencias}; el dibujo sale de herramientas/generar_menu_armeria.py.
  * Solo vende. Nada de lo que hay aquí se puede vender a Candela ni a los aldeanos, ni convertir en algo que compren: si se añade algo, hay que comprobarlo.
  */
 public final class Armeria {
@@ -63,6 +65,9 @@ public final class Armeria {
 	}
 
 	private record Fila(Item icono, String nombre, List<Articulo> articulos) {
+		Fila(String nombre, List<Articulo> articulos) {
+			this(Items.AIR, nombre, articulos);
+		}
 	}
 
 	private static final Map<Pestana, List<Fila>> GENERO = new HashMap<>();
@@ -119,32 +124,31 @@ public final class Armeria {
 		));
 	}
 
-	/** La comida, que vende Candela en el mercado: sigue las mismas reglas de precio y existencias que lo de la armería. */
+	/** La comida, que vende Vito en Pizza Calva: sigue las mismas reglas de precio y existencias que lo de la armería. */
 	private static final List<Fila> COMIDA = List.of(
-		new Fila(Items.COOKED_BEEF, "Platos calientes", List.of(
+		new Fila("Platos", conPlatos(List.of(
+			pizza("pizza", 95, "Pizza margarita"), pizza("pizza_picante", 95, "Pizza picante"),
 			uno("filete", 90, 12, "ternera", Items.COOKED_BEEF, 16), uno("chuletas", 90, 12, "ternera", Items.COOKED_PORKCHOP, 16), uno("cordero", 70, 12, null, Items.COOKED_MUTTON, 16), uno("pollo", 70, 12, null, Items.COOKED_CHICKEN, 16),
 			uno("salmon", 70, 12, "pescado", Items.COOKED_SALMON, 16), uno("conejo", 60, 12, null, Items.COOKED_RABBIT, 16)
-		)),
-		new Fila(Items.BREAD, "Pan, fruta y verdura", conPlatos(List.of(
-			basico("pan", 22, Items.BREAD, 4), basico("manzanas", 22, Items.APPLE, 4), uno("zanahorias_oro", 135, 8, "oro", Items.GOLDEN_CARROT, 16), uno("manzanas_oro", 180, 6, "oro", Items.GOLDEN_APPLE, 2)
 		), plato("hamburguesa", 75, 10, "ternera", "hamburger", 8), plato("pasta", 85, 10, "ternera", "pasta_with_meatballs", 8))),
-		new Fila(Items.CAKE, "Dulces", conPlatos(List.of(
+		new Fila("Pan y fruta", List.of(
+			basico("pan", 22, Items.BREAD, 4), basico("manzanas", 22, Items.APPLE, 4), uno("zanahorias_oro", 135, 8, "oro", Items.GOLDEN_CARROT, 16), uno("manzanas_oro", 180, 6, "oro", Items.GOLDEN_APPLE, 2)
+		)),
+		new Fila("Dulces", conPlatos(List.of(
 			uno("galletas", 40, 12, "trigo", Items.COOKIE, 16), uno("tarta_calabaza", 70, 10, "trigo", Items.PUMPKIN_PIE, 8), uno("tarta", 60, 8, "trigo", Items.CAKE, 1)
 		), plato("galletas_miel", 45, 12, "trigo", "honey_cookie", 16)))
 	);
 
-	/** Un plato en el estante del mercado. @param precio el de ahora; @param pega por qué no se puede comprar, o null */
-	record Plato(int fila, int columna, ItemStack muestra, List<Component> notas, int precio, String pega, IntFunction<String> comprar) {
+	/** Un plato de la carta. @param precio el de ahora; @param pega por qué no se puede comprar, o null */
+	record Plato(String id, int fila, ItemStack muestra, int precio, String pega, IntFunction<String> comprar) {
 	}
 
-	static List<Plato> comida(ServerPlayer j, boolean tactil) {
+	static List<Plato> comida(ServerPlayer j) {
 		List<Plato> l = new ArrayList<>();
 		for (int f = 0; f < COMIDA.size(); f++) {
-			List<Articulo> suyos = COMIDA.get(f).articulos;
-			for (int c = 0; c < suyos.size(); c++) {
-				Articulo a = suyos.get(c);
+			for (Articulo a : COMIDA.get(f).articulos) {
 				int precio = Existencias.precio(a.ficha);
-				l.add(new Plato(f, c, a.cosas.getFirst().get(), notas(j, a, precio, tactil), precio, pega(j, a), visto -> comprar(j, a, visto)));
+				l.add(new Plato(a.ficha.id(), f, a.cosas.getFirst().get(), precio, pega(j, a), visto -> comprar(j, a, visto)));
 			}
 		}
 		return l;
@@ -152,10 +156,6 @@ public final class Armeria {
 
 	static String rotulo(int fila) {
 		return COMIDA.get(fila).nombre;
-	}
-
-	static Item icono(int fila) {
-		return COMIDA.get(fila).icono;
 	}
 
 	private Armeria() {
@@ -186,6 +186,19 @@ public final class Armeria {
 
 	private static Articulo pocion(String id, int precio, int tope, Item frasco, Holder<Potion> cual) {
 		return articulo(id, precio, tope, null, null, () -> PotionContents.createItemStack(frasco, cual));
+	}
+
+	/** Es un papel que se come, como el resto de los objetos con dibujo propio: así Bedrock también lo ve. */
+	private static Articulo pizza(String id, int precio, String nombre) {
+		return articulo(id, precio, 10, "trigo", null, () -> {
+			ItemStack i = new ItemStack(Items.PAPER, 8);
+			i.set(DataComponents.ITEM_NAME, Component.literal(nombre));
+			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("calvoscraft", "arma/" + id));
+			i.set(DataComponents.MAX_STACK_SIZE, 16);
+			i.set(DataComponents.FOOD, new FoodProperties(10, 14, false));
+			i.set(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD);
+			return i;
+		});
 	}
 
 	/** Un plato del mod de cocina (Farmer's Delight), o null si no está instalado. */
@@ -237,7 +250,7 @@ public final class Armeria {
 		if (huecos(j) < sitio) {
 			return sitio == 1 ? "Tu inventario está lleno." : "Necesitas " + sitio + " huecos libres.";
 		}
-		if (!Parcelas.pagar(id, precio, COMIDA.stream().anyMatch(q -> q.articulos.contains(a)) ? "Comida del mercado" : "Compras en la armería")) {
+		if (!Parcelas.pagar(id, precio, COMIDA.stream().anyMatch(q -> q.articulos.contains(a)) ? "Comida" : "Compras en la armería")) {
 			return "Te faltan monedas.";
 		}
 		a.cosas.forEach(c -> j.getInventory().add(c.get()));

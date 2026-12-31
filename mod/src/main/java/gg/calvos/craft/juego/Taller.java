@@ -260,7 +260,7 @@ public final class Taller {
 		} else {
 			como = "&7Para ponérselo, sostén en la mano: &e" + a.tipo().nombre.toLowerCase() + "&7.";
 		}
-		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Armas.muestra(a), a.rareza().color + "&l" + a.nombre() + "\n" + a.rareza().color + a.rareza().nivel + " &7· " + a.tipo().nombre + "\n&f" + a.que()), texto("&7La habilidad solo afecta a las criaturas.\n" + como)), l, "/taller armas", 1);
+		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Armas.muestra(a), a.rareza().color + "&l" + a.nombre() + "\n" + a.rareza().color + a.rareza().nivel + " &7· " + a.tipo().nombre), texto("&f" + a.que() + "\n&7La habilidad solo afecta a las criaturas.\n" + como)), l, "/taller armas", 1);
 	}
 
 	private static void poner(ServerPlayer j, Armas.Arma a) {
@@ -350,7 +350,7 @@ public final class Taller {
 				l.add(boton("leather_chestplate", puesto ? "&fQuitármelo de la espalda" : "&fLlevarlo a la espalda", null, 220, orden("/taller espalda " + o.clave())));
 			}
 		}
-		mostrar(j, TITULO + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel + "\n&f" + o.que()), texto(como)), l, "/taller feria", 1);
+		mostrar(j, TITULO + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que()), texto(como)), l, "/taller feria", 1);
 	}
 
 	static boolean loTiene(ServerPlayer j, Feria.Objeto o) {

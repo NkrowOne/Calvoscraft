@@ -302,9 +302,9 @@
    "fin": ["Rizos, mi planta con pelo, ha pedido mechas. Maruja está encantada.", "He plantado un esqueje de Rizos, mi planta con pelo. No se lo digas a Paco, que querrá encerarlo."]
   },
   {
-   "id": "iker", "nombre": "Iker Repeticiones", "oficio": "entrenador del gimnasio", "ruta": 4, "sentido": 1, "mano": "iron_ingot",
+   "id": "iker", "nombre": "Iker Repeticiones", "oficio": "entrenador personal", "ruta": 4, "sentido": 1, "mano": "iron_ingot",
    "ropa": ["#E64638", "#282834", "#E64638"], "alto": 2.58,
-   "hola": "¡Soy Iker, del gimnasio! Si has venido andando, ya llevas hecho el calentamiento. ¡Vamos, hostias!",
+   "hola": "¡Soy Iker y entreno en el parque! Si has venido andando, ya llevas hecho el calentamiento. ¡Vamos, hostias!",
    "frases": [
     "Llevo ocho mil doce pasos. Trece. Catorce. Tú habla, que te escucho… ¡Joder, ya me he perdido! Uno. Dos. Tres.",
     "Ser calvo me hace más aerodinámico. Con flequillo tardaría dos décimas más, y para eso me quedo en casa, hostias.",
@@ -466,7 +466,7 @@
     "Hoy busco cosas que no se encuentran en cualquier huerto. Haz clic en mí para ver la lista."
    ],
    "manana": ["Buenos días. El pan ya está calentito. A mí todavía me falta un café y un buen motivo."],
-   "tienda": ["Te doy la bienvenida al mercado.", "Hoy hay artículos nuevos.", "Consulta todo con calma.", "Todo está recién ordenado.", "Mira lo que busco hoy.", "Precios justos para todos.", "¿Qué necesitas hoy?", "¿Me traes algo de la lista?", "El pan es siempre del día.", "Los muebles cambian cada día.", "Me alegra verte de nuevo.", "Gracias por visitar el mercado."],
+   "tienda": ["Te doy la bienvenida al mercado.", "Hoy hay artículos nuevos.", "Mira la lista con calma.", "Acabo de ordenar los estantes.", "Mira lo que busco hoy.", "Precios justos para todos.", "¿Qué necesitas hoy?", "¿Me traes algo de la lista?", "El pan es siempre del día.", "Los muebles cambian cada día.", "Me alegra verte de nuevo.", "Gracias por visitar el mercado."],
    "noche": ["A estas horas la masa ya está acostada. Qué envidia me da, la muy vaga."],
    "lluvia": ["Con la humedad, las barras se ponen blandas enseguida. Es una desgracia que nos afecta a todos."],
    "finde": ["El fin de semana hago roscos. Duran menos que un propósito de Año Nuevo."],
@@ -564,6 +564,40 @@
    "fin": ["Ahora le estoy tejiendo unos calcetines a Nube, el gato de Ivy. Cuatro, claro. Es el doble de trabajo.", "He empezado un gorro para la noria. Voy por la fila cuatro mil y me cago en la hora en que se me ocurrió."]
   },
   {
+   "id": "vito", "nombre": "Vito Mozzarella", "oficio": "pizzero", "puesto": "comida", "ruta": -1, "sentido": 1, "mano": "bowl",
+   "ropa": ["#FAF8F0", "#343846", "#CE3030"], "alto": 2.5,
+   "hola": "Soy Vito y aquí se come de verdad. Pizzas, carne a la brasa y dulces. Haz clic en mí para ver la carta.",
+   "frases": [
+    "Quien le pone piña a la pizza tiene derecho a hablar, pero en la calle.",
+    "Mi masa reposa dos días. Yo, dos horas. A ver quién de los dos tiene mejor cara.",
+    "El secreto está en el tomate. Bueno, y en no preguntar qué se me cayó antes al suelo.",
+    "Le hice una pizza a don Anselmo y me dijo que estaba demasiado redonda. ¡Demasiado redonda, el muy cabrón!",
+    "Las pizzas las quiero finas, y los clientes, con hambre. Lo demás se arregla con aceite.",
+    "Berto pide la pizza envuelta en papel de plata. Luego se come la pizza y se guarda el papel.",
+    "Hay dos tipos de personas: las que se comen el borde y las que no volverán a cenar en mi casa.",
+    "Lanzo la masa al aire desde niño. Una se quedó en el techo en 1998 y ahí sigue, sujetando la lámpara.",
+    "Iker me pidió una pizza sin queso, sin masa y sin tomate. Le puse un plato vacío y me dejó propina.",
+    "La picante la probó Fermín. Bebió tanta agua de la fuente que sus peces me pusieron una queja.",
+    "Mi bigote es natural. El de Toño también, pero el mío tiene más conversación.",
+    "Aquí el cliente siempre tiene razón, hasta que pide kétchup."
+   ],
+   "manana": ["Buenos días. El horno lleva encendido desde las seis. A mí me falta un café para arrancar."],
+   "tienda": ["¿Qué te pongo?", "Recién salido del horno.", "Hoy la masa está de lujo.", "Elige con el estómago.", "¿Con mucha hambre?", "La picante pica de verdad.", "Hay sitio para el postre.", "Carne hecha a la brasa.", "Come antes de pelear.", "Para llevar o para ya."],
+   "noche": ["De noche se venden más pizzas. El hambre y la vergüenza no trabajan a la misma hora."],
+   "lluvia": ["Llueve, y no hay reparto. Mojada, la pizza es una sopa con mala suerte."],
+   "finde": ["El fin de semana el horno no descansa. Yo tampoco, pero del horno nadie espera que sonría."],
+   "parcela": ["En tu parcela, el horno va lo primero. La cama ya la pondrás cuando hayas cenado."],
+   "sinparcela": ["¿No tienes parcela? Escribe /parcela: la primera es gratis. Una pizza sabe mejor en tu propia mesa."],
+   "racha": ["{racha} días seguidos por aquí. Mi madre me visita menos, y eso que la pizza es receta suya."],
+   "derrota": ["Traes una cara más blanca que mi masa. Siéntate y come algo, que con hambre se pelea de pena."],
+   "historia": [
+    "Vine con una maleta, una pala de madera y el número de una prima. El número era falso. La pala, por suerte, no.",
+    "Mi primera pizza salió cuadrada. Dije que era romana y la vendí más cara. Aquel día aprendí el oficio.",
+    "Le pedí matrimonio a mi mujer con el anillo dentro de una pizza. Se lo tragó. Fueron tres días de compromiso muy largos."
+   ],
+   "fin": ["Ya conoces mis secretos, menos el de la masa. Ese me lo llevo a la tumba, con un poco de albahaca."]
+  },
+  {
    "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
    "ropa": ["#8C3236", "#3A3230", "#5C3A28"], "alto": 2.5,
    "hola": "Soy Casilda. Forjo espadas, reparo las viejas y tengo el estofado al fuego, pero ese es mío. Haz clic en mí para ver qué tengo.",
@@ -573,7 +607,7 @@
     "Aprendí a cocinar en el cuartel. Trescientos soldados y ni una queja. Tenían la boca llena.",
     "No me metas prisa, que solo tengo dos manos. Y una ya está con el estofado.",
     "Hay quien se compra la espada más grande de la tienda. Yo no pregunto qué intenta compensar.",
-    "Pásate antes por el puesto de Candela, que con el estómago vacío no se pelea. De hambre no te vas a morir. De una hostia, ya veremos.",
+    "Pásate antes por la pizzería de Vito, que con el estómago vacío no se pelea. De hambre no te vas a morir. De una hostia, ya veremos.",
     "¿Te han dejado sin nada? Llévate una espada y ve a recuperar lo tuyo con la cabeza alta.",
     "El escudo se levanta antes del golpe. Parece una tontería, pero vendo muchos escudos de segunda mano.",
     "Iker quiso levantar mi yunque para presumir. Ahora anda recto porque no puede hacer otra cosa.",

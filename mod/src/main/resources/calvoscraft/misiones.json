@@ -136,7 +136,7 @@
 				},
 				{
 					"titulo": "Algo que peinar",
-					"pide": "Estoy perdiendo práctica, coño. Pregunta a Iker si en el gimnasio hay algo que pueda peinar. Lo que sea.",
+					"pide": "Estoy perdiendo práctica, coño. Pregunta a Iker si alguno de los que entrena tiene algo que pueda peinar. Lo que sea.",
 					"pasos": [
 						{
 							"tipo": "habla",

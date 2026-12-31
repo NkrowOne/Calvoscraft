@@ -1089,6 +1089,25 @@ def sastreria():
     return m
 
 
+@icono
+def comida():
+    """Una pizza en su pala, con una porción levantada."""
+    m = Mini(24, 22, 14)
+    MASA, QUESO, SALAMI, HOJA = (222, 160, 84), (252, 206, 96), (190, 48, 42), (84, 158, 72)
+    m.caja(-9, 0, -7, 9, 1, 7, MADERA)
+    m.caja(-1.6, 0, -13, 1.6, 1, -7, MADERA2)
+    g = dict(gira=(62, 0, 0), centro=(0, 2, 5))
+    for w, d in ((10, 4.2), (9, 6.4), (7.4, 8), (5.4, 9.2)):
+        m.caja(-w, 2, -d - 2, w, 3.6, d - 2, MASA, **g)
+    for w, d in ((8.4, 3.6), (7.4, 5.4), (6, 6.8), (4.2, 7.8)):
+        m.caja(-w, 3.5, -d - 2, w, 4.2, d - 2, QUESO, **g)
+    for x, z in ((-4.4, -4.6), (3.4, -6), (5, 0.2), (-1, -0.8), (-4.8, 1.6), (1.6, 3.4)):
+        m.caja(x - 1.5, 4, z - 1.5, x + 1.5, 4.9, z + 1.5, SALAMI, **g)
+    for x, z in ((-1.4, -5.6), (1.8, -2.6), (-3.4, -1.6), (-1.8, 3)):
+        m.caja(x - 0.9, 4, z - 0.5, x + 0.9, 4.8, z + 0.5, HOJA, **g)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
