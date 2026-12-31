@@ -191,6 +191,7 @@ public final class Comandos {
 		);
 		// Con teclado está la F: solo le hace falta, y solo le sale, a quien juega en Bedrock.
 		d.register(literal("mano").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Luz.cambiarDeMano(j))));
+		d.register(literal("java").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Cuentas.java(j))));
 		d.register(
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))

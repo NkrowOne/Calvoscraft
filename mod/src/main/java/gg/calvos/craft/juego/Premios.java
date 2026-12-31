@@ -82,7 +82,7 @@ public final class Premios {
 	/** Gorro con modelo propio: se pone en la cabeza con clic derecho y no protege. */
 	private static Premio gorro(Rareza r, String clave, String nombre, String frase) {
 		return new Premio(r, nombre, () -> {
-			ItemStack i = vestir(new ItemStack(Items.PAPER), r, nombre, frase, "Clic derecho para ponértelo");
+			ItemStack i = vestir(new ItemStack(Items.PAPER), r, nombre, frase, "Úsalo en la mano para ponértelo");
 			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "gorro_" + clave));
 			i.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setSwappable(true).build());
 			i.set(DataComponents.MAX_STACK_SIZE, 1);

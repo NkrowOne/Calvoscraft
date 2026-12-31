@@ -70,6 +70,20 @@ public final class Cuentas {
 		Parcelas.guardar();
 	}
 
+	/** Con la cuenta de Bedrock se entra sin contraseña; si está unida a una de Java, la de esta sí se puede cambiar. */
+	static boolean sinContrasena(ServerPlayer j) {
+		return Bedrock.es(j) && bedrock(j.getUUID()) == null;
+	}
+
+	/** Lo que en Bedrock no se puede tener. Es el único sitio donde se cuenta: lleva aquí quien busca el chat de voz y el botón de Ajustes. */
+	static void java(ServerPlayer j) {
+		Ventanas.abrir(
+			j, "&lLa versión de Java", true, DialogAction.CLOSE,
+			List.of(Ventanas.texto("&fCon Minecraft Java, en un ordenador, desbloqueas todo CalvosCraft:\n\n&e• &fChat de voz con quien tengas cerca\n&e• &fMapa grande y tus amigos en el minimapa\n&e• &fSombreadores, con luces y reflejos\n&e• &fMenús y avisos con su propio dibujo\n\n&fDescarga gratis CalvosCraft Launcher en\n&b&lminecraft.calvos.gg")),
+			List.of(), bedrock(j.getUUID()) != null ? List.of() : List.of(Ventanas.boton("&fUnir mis cuentas", "&7Juega en los dos con la misma partida", 220, Ventanas.orden("/vincular"))), Ventanas.boton("Cerrar", null, 100, null), 1
+		);
+	}
+
 	/** Quien cambia de nombre en Java también lo cambia aquí. */
 	static void alEntrar(ServerPlayer j) {
 		UUID bedrock = bedrock(j.getUUID());

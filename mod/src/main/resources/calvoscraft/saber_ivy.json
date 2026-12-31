@@ -276,7 +276,7 @@
 {"id": "mapa_ajustes", "tema": "configurar el minimapa",
  "preguntas": ["cómo configuro el minimapa", "muevo el minimapa a otro lado", "poner el minimapa a la izquierda", "cambiar el tamaño del minimapa", "mover el minimapa", "cambiar el minimapa de sitio", "ajustes del mapa", "opciones de xaero", "minimapa más grande", "el minimapa es muy pequeño", "configurar el mapa"],
  "respuesta": "Pulsa Esc, haz clic en el botón de Mods y abre los ajustes de Xaero's Minimap. Con «Cambiar la posición» lo mueves y con «Tamaño» lo haces más grande. La tecla Z lo amplía un momento.",
- "bedrock": "El minimapa es de CalvosCraft Launcher, para Java, y no se puede poner en Bedrock."},
+ "bedrock": "Dentro de la ciudad tienes un minimapa arriba, a la izquierda, siempre del mismo tamaño. El que se puede mover y ampliar está en la versión de Java: escribe \"/java\" para saber más."},
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
  "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa"],
@@ -286,12 +286,12 @@
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
  "preguntas": ["cómo quito el minimapa", "ocultar el minimapa", "desactivar el mapa de la esquina", "quitar el mapa de la pantalla"],
  "respuesta": "Pulsa Esc, haz clic en el botón de Mods y abre los ajustes de Xaero's Minimap: ahí puedes desactivarlo. El mapa grande seguirá en la tecla M.",
- "bedrock": "El minimapa es de CalvosCraft Launcher, para Java: en Bedrock no aparece."},
+ "bedrock": "El minimapa de la ciudad no se puede quitar, pero desaparece en cuanto sales de ella."},
 
 {"id": "mapa", "tema": "abrir el mapa",
  "preguntas": ["cómo abro el mapa", "hay mapa", "dónde está el mapa", "ver el mapa", "tecla del mapa", "cómo veo el mapa del mundo"],
  "respuesta": "Con CalvosCraft Launcher, pulsa M: verás todo lo que has explorado. Amplíalo con la rueda del ratón. En la ciudad hay además planos con la marca «Estás aquí».",
- "bedrock": "En Bedrock no hay mapa en pantalla. Para orientarte en la ciudad, busca los planos con la marca «Estás aquí» y sigue las flechas de los cruces."},
+ "bedrock": "Dentro de la ciudad tienes un minimapa arriba, a la izquierda. Hay además planos con la marca «Estás aquí» y flechas en los cruces. Para ver a la vez todos los lugares, escribe \"/descubrir\"."},
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
  "preguntas": ["cómo pongo un waypoint", "marcar un lugar en el mapa", "crear una marca en el mapa", "cómo marco un sitio", "poner un marcador", "poner un punto en el mapa"],
@@ -311,29 +311,32 @@
 {"id": "voz", "tema": "hablar por el chat de voz",
  "preguntas": ["cómo hablo por voz", "hay chat de voz", "cómo uso el micro", "tecla para hablar", "cómo hablo con el micrófono", "cómo se habla por voz"],
  "respuesta": "Con CalvosCraft Launcher, mantén pulsada la X mientras hablas: te oirá quien esté cerca. Con la V abres el menú de voz y creas grupos para hablar a cualquier distancia.",
- "bedrock": "El chat de voz solo funciona en Java con CalvosCraft Launcher. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_fallo", "tema": "arreglar la voz si no te oyen",
  "preguntas": ["no me oyen", "la gente no me oye",  "no funciona el micro", "nadie me escucha", "no se me oye", "no oigo a nadie", "no va el chat de voz", "la voz no funciona", "el micro no va"],
  "respuesta": "Mantén pulsada la X al hablar y acércate a la otra persona. Si sigue sin oírse, pulsa V, abre los ajustes, elige tu micrófono y pruébalo. Comprueba también que no te has silenciado con la N.",
- "bedrock": "El chat de voz solo funciona en Java con CalvosCraft Launcher. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_ajustes", "tema": "configurar la voz",
  "preguntas": ["cómo configuro la voz", "cambiar el micrófono", "ajustes del chat de voz", "hablar sin pulsar la tecla", "poner la voz abierta", "activación por voz", "elegir otro micro", "ajustes del micro"],
  "respuesta": "Pulsa V y abre los ajustes: ahí eliges el micrófono, lo pruebas y cambias su volumen. Para hablar sin mantener pulsada la X, cambia «Tipo de activación» a «Voz».",
- "bedrock": "El chat de voz solo funciona en Java con CalvosCraft Launcher. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_volumen", "tema": "cambiar el volumen de un jugador",
  "preguntas": ["bajar el volumen de un jugador", "subir la voz a alguien", "silenciar a un jugador en la voz", "se oye muy bajo a la gente", "cambiar el volumen de la voz"],
- "respuesta": "Pulsa V, abre los ajustes y entra en «Ajustar volúmenes»: puedes subir, bajar o silenciar a cada jugador por separado."},
+ "respuesta": "Pulsa V, abre los ajustes y entra en «Ajustar volúmenes»: puedes subir, bajar o silenciar a cada jugador por separado.",
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_silenciar", "tema": "silenciar tu micrófono",
  "preguntas": ["cómo me muteo", "silenciar mi micro", "apagar el micrófono", "quitar el micro", "mutearme"],
- "respuesta": "Pulsa N para silenciar tu micrófono, y otra vez para volver a hablar. Si usas la X, solo se te oye mientras la mantienes pulsada."},
+ "respuesta": "Pulsa N para silenciar tu micrófono, y otra vez para volver a hablar. Si usas la X, solo se te oye mientras la mantienes pulsada.",
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_grupo", "tema": "crear un grupo de voz",
  "preguntas": ["cómo hago un grupo de voz", "crear grupo de voz", "hablar con amigos por voz lejos", "invitar a alguien al grupo de voz", "llamada de grupo"],
- "respuesta": "Pulsa V y crea un grupo; puedes ponerle contraseña. Para invitar a alguien, escribe \"/voicechat invite\" y su nombre. En el grupo os oís a cualquier distancia."},
+ "respuesta": "Pulsa V y crea un grupo; puedes ponerle contraseña. Para invitar a alguien, escribe \"/voicechat invite\" y su nombre. En el grupo os oís a cualquier distancia.",
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "shaders", "tema": "activar o quitar los shaders",
  "preguntas": ["cómo pongo shaders", "quitar los shaders", "cambiar de shader", "activar shaders", "instalar shaders", "tecla de los shaders", "configurar los shaders", "poner sombras"],
@@ -436,11 +439,13 @@
 
 {"id": "jade", "tema": "quitar el recuadro con el nombre del bloque",
  "preguntas": ["cómo quito el cartel de arriba", "quitar el nombre del bloque", "desactivar jade", "configurar jade", "qué es el recuadro de arriba", "quitar la información del bloque"],
- "respuesta": "Ese recuadro es del mod Jade. Pulsa Esc, haz clic en el botón de Mods, elige Jade y abre sus ajustes: ahí puedes moverlo, hacerlo más pequeño u ocultarlo."},
+ "respuesta": "Ese recuadro es del mod Jade. Pulsa Esc, haz clic en el botón de Mods, elige Jade y abre sus ajustes: ahí puedes moverlo, hacerlo más pequeño u ocultarlo.",
+ "bedrock": "Ese recuadro es de un mod de Java. En Bedrock no aparece."},
 
 {"id": "jei", "tema": "quitar o usar la lista de objetos del inventario",
  "preguntas": ["quitar la lista de objetos del inventario", "ocultar jei", "desactivar la lista de la derecha del inventario", "cómo uso jei", "configurar jei"],
- "respuesta": "Es el mod JEI. Pulsa R sobre un objeto para ver su receta, o U para saber en qué se usa. Para ocultar o recuperar la lista, pulsa Control + O con el inventario abierto."},
+ "respuesta": "Es el mod JEI. Pulsa R sobre un objeto para ver su receta, o U para saber en qué se usa. Para ocultar o recuperar la lista, pulsa Control + O con el inventario abierto.",
+ "bedrock": "Escribe \"/recetas\" y el nombre del objeto, por ejemplo \"/recetas antorcha\". También tienes el libro de recetas en el inventario."},
 
 {"id": "planos", "tema": "usar planos de construcción",
  "preguntas": ["cómo uso litematica", "cargar un schematic", "copiar una construcción", "usar un plano de construcción", "dónde pongo los schematics", "configurar litematica"],
@@ -459,11 +464,13 @@
 
 {"id": "voz_iconos", "tema": "ocultar los iconos de la voz",
  "preguntas": ["quitar los iconos del chat de voz", "ocultar los iconos de la voz"],
- "respuesta": "Pulsa V y haz clic en el botón de ocultar los iconos. Con el mismo botón los recuperas."},
+ "respuesta": "Pulsa V y haz clic en el botón de ocultar los iconos. Con el mismo botón los recuperas.",
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "fps_ver", "tema": "ver los FPS",
  "preguntas": ["cómo veo los fps", "mostrar mis fps", "a cuántos fps voy"],
- "respuesta": "Pulsa F3: los FPS aparecen arriba, a la izquierda. Vuelve a pulsarla para ocultarlos. En algunos portátiles es Fn + F3."},
+ "respuesta": "Pulsa F3: los FPS aparecen arriba, a la izquierda. Vuelve a pulsarla para ocultarlos. En algunos portátiles es Fn + F3.",
+ "bedrock": "Abre Ajustes y entra en Vídeo: en algunas versiones puedes mostrar ahí los FPS. Si el juego va lento, baja la distancia de visión."},
 
 {"id": "inventario", "tema": "abrir el inventario",
  "preguntas": ["cómo abro el inventario", "tecla del inventario", "dónde veo el inventario"],
@@ -733,7 +740,8 @@
 
 {"id": "skin", "tema": "cambiar tu skin",
  "preguntas": ["cómo cambio mi skin", "poner una skin", "no se ve mi skin", "quitar la skin", "cambiar el aspecto de mi personaje", "usar la skin de otro"],
- "respuesta": "Escribe \"/skin\" y el nombre de una cuenta oficial para usar su aspecto; con \"/skin quitar\" recuperas el tuyo. En el launcher puedes además subir tus propias skins."},
+ "respuesta": "Escribe \"/skin\" y el nombre de una cuenta oficial para usar su aspecto; con \"/skin quitar\" recuperas el tuyo. En el launcher puedes además subir tus propias skins.",
+ "bedrock": "Los demás ven la skin de tu cuenta de Bedrock. Con \"/skin\" y el nombre de una cuenta oficial de Java usas la suya, y con \"/skin quitar\" recuperas la tuya."},
 
 {"id": "nombre", "tema": "cambiar tu nombre",
  "preguntas": ["cómo cambio mi nombre", "cambiar de nick", "por qué tengo un punto delante del nombre", "ponerme un apodo"],
@@ -741,11 +749,13 @@
 
 {"id": "contrasena", "tema": "cambiar tu contraseña",
  "preguntas": ["cómo cambio mi contraseña", "cambiar la clave", "quiero otra contraseña"],
- "respuesta": "Escribe \"/contraseña\" y rellena la ventana. No se la digas a nadie, y no la escribas nunca en el chat."},
+ "respuesta": "Escribe \"/contraseña\" y rellena la ventana. No se la digas a nadie, y no la escribas nunca en el chat.",
+ "bedrock": "En Bedrock entras con tu cuenta y no necesitas contraseña. Si la has unido a la de Java con \"/vincular\", escribe \"/contraseña\" para cambiar la de Java."},
 
 {"id": "contrasena_olvidada", "tema": "recuperar una contraseña olvidada",
  "preguntas": ["he olvidado mi contraseña", "no recuerdo la clave", "recuperar mi contraseña", "no me acuerdo de la contraseña"],
- "respuesta": "Escribe en discord.gg/Calvos con tu nombre de jugador y un administrador te ayudará a entrar de nuevo."},
+ "respuesta": "Escribe en discord.gg/Calvos con tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
+ "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, escribe en discord.gg/Calvos y un administrador te ayudará."},
 
 {"id": "vincular", "tema": "unir tu cuenta de Java y la de Bedrock",
  "preguntas": ["cómo uno mi cuenta de java y bedrock", "jugar con la misma partida en el móvil", "vincular cuentas", "tener lo mismo en el móvil y en el pc", "pasar mi progreso de bedrock a java", "enlazar mi cuenta del móvil"],
@@ -763,7 +773,7 @@
 {"id": "launcher", "tema": "CalvosCraft Launcher",
  "preguntas": ["qué es el launcher", "dónde descargo el launcher", "cómo instalo los mods", "qué trae el launcher", "necesito mods para jugar", "hace falta instalar algo", "descargar el modpack", "qué mods tiene el modpack"],
  "respuesta": "Es opcional y se descarga en minecraft.calvos.gg. Instala el juego y lo mantiene al día, y añade chat de voz, mapa, gestos, recetas y shaders.",
- "bedrock": "CalvosCraft Launcher es para Java, en ordenador: añade voz, mapa y shaders, y se descarga en minecraft.calvos.gg. En Bedrock no necesitas instalar nada."},
+ "bedrock": "CalvosCraft Launcher es para Java, en ordenador: desbloquea todo CalvosCraft, con voz, mapa grande y shaders. Se descarga en minecraft.calvos.gg. En Bedrock no necesitas instalar nada."},
 
 {"id": "launcher_mods", "tema": "añadir tus propios mods",
  "preguntas": ["puedo añadir mis mods", "cómo añado un mod", "meter mis propios mods", "poner mis mods",  "instalar otro mod", "poner más mods en el launcher", "quitar un mod"],

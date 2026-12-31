@@ -68,6 +68,13 @@
      "Viaja hasta tu tumba por 100 monedas: escribe &e/tumba &fy elige &eViajar&f.",
      {"texto": "Con CalvosCraft Launcher, verás tus tumbas de las últimas 24 horas si están a menos de un kilómetro.", "solo": "java"},
      {"texto": "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas.", "solo": "java"}
+    ]},
+    {"icono": "ender_pearl", "titulo": "Minecraft Bedrock", "solo": "bedrock", "cambios": [
+     "La descarga al entrar ocupa menos, y también la memoria que usan las esculturas y los carteles.",
+     "En &e/perfil&f, dentro de &eAjustes&f, eliges si tus amigos de Java te ven en su mapa.",
+     "Escribe &e/recetas &fy el nombre de un objeto: eliges en una lista y ves cómo se fabrica.",
+     "Los menús son más cortos: cada botón explica lo suyo y no se repite nada.",
+     "Escribe &e/java &fpara saber qué desbloquea la versión de Java."
     ]}
    ]
   },

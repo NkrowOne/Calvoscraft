@@ -107,10 +107,17 @@ public final class Nombres {
 				.then(literal("quitar").executes(c -> hacer(c, "skin clear")))
 				.then(argument("nombre", StringArgumentType.word()).executes(c -> hacer(c, "skin set mojang " + StringArgumentType.getString(c, "nombre"))))
 		);
-		d.register(literal("contraseña").executes(c -> Comandos.con(c, (j, x) -> Ventanas.contrasena(j, null))));
+		d.register(literal("contraseña").executes(c -> Comandos.con(c, (j, x) -> {
+			if (Cuentas.sinContrasena(j)) {
+				j.sendSystemMessage(Texto.aviso("&fEntras con tu cuenta de Bedrock: no necesitas contraseña."));
+			} else {
+				Ventanas.contrasena(j, null);
+			}
+		})));
 		d.register(
-			literal("recetas").executes(c -> hacer(c, "polydex"))
-				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> hacer(c, "polydex search " + StringArgumentType.getString(c, "objeto"))))
+			literal("recetas").executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? Comandos.con(c, (j, x) -> RecetasBedrock.abrir(j)) : hacer(c, "polydex"))
+				.then(literal("todas").requires(c -> RecetasBedrock.usa(c.getPlayer())).executes(c -> hacer(c, "polydex")))
+				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? Comandos.con(c, (j, x) -> RecetasBedrock.buscar(j, StringArgumentType.getString(x, "objeto"))) : hacer(c, "polydex search " + StringArgumentType.getString(c, "objeto"))))
 		);
 		d.register(literal("muebles").executes(c -> Comandos.con(c, (j, x) -> {
 			if (j.hasInfiniteMaterials()) {
