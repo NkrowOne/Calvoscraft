@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/casino/casilla","particle":"calvoscraft:item/casino/casilla"},"elements":[{"from":[6.831,8,8],"to":[9.169,12.0,8],"shade_direction_override":"up","light_emission":15,"faces":{"north":{"uv":[0,0,16,16],"texture":"#t"}}}]}

@@ -41,6 +41,7 @@ import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Existencias;
 import gg.calvos.craft.juego.Explora;
+import gg.calvos.craft.juego.Ganadores;
 import gg.calvos.craft.juego.Feria;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
@@ -211,6 +212,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Cuentas.cargar();
 			Administradores.cargar(s);
 			Existencias.cargar(s);
+			Ganadores.cargar(s);
 			Bases.cargar(s);
 			Paqueteria.cargar(s);
 			Novedades.cargar(s);

@@ -1275,6 +1275,105 @@ def mapa_voz():
     return m
 
 
+def carta_de(m, x, y, z, letra, color, vuelta, inclina):
+    """Un naipe de pie, con su índice y su palo."""
+    P = {"pica": ["...n...", "..nnn..", ".nnnnn.", "nnnnnnn", "nn.n.nn", "..nnn.."], "corazon": [".rr.rr.", "rrrrrrr", "rrrrrrr", ".rrrrr.", "..rrr..", "...r..."]}[color]
+    L = {"A": [".n.", "n.n", "nnn", "n.n", "n.n"], "K": ["n.n", "nn.", "n..", "nn.", "n.n"]}[letra]
+    f = [["w"] * 13 for _ in range(18)]
+    for j, fila in enumerate(L):
+        for i, c in enumerate(fila):
+            if c != ".":
+                f[2 + j][2 + i] = "r" if color == "corazon" else "n"
+    for j, fila in enumerate(P):
+        for i, c in enumerate(fila):
+            if c != ".":
+                f[9 + j][4 + i] = c
+    m.caja(x - 6.5, y, z - 0.5, x + 6.5, y + 18, z + 0.5, BLANCO, ["".join(q) for q in f], gira=(0, vuelta, inclina), centro=(x, y, z))
+
+
+@icono
+def veintiuna():
+    """Un as y un rey en abanico, con dos fichas delante."""
+    m = Mini(27, 14, 12)
+    carta_de(m, -1.5, 1.4, 0, "A", "pica", 0, 17)
+    carta_de(m, 4, 1.4, 2.4, "K", "corazon", 0, -15)
+    for y, c in ((0, ORO), (1.9, ROJO)):
+        for w, d in ((4, 2), (2, 4), (3.2, 3.2)):
+            m.caja(1.6 - w, y, -5.6 - d, 1.6 + w, y + 1.8, -5.6 + d, c)
+    m.caja(0.2, 3.7, -7, 3, 4, -4.2, CREMA)
+    return m
+
+
+@icono
+def ruleta():
+    """El plato, con sus casillas, la cruz dorada y la bola."""
+    m = Mini(25, 24, 42)
+    for r, y0, y1, c in ((11, 0, 2.4, MADERA2), (11.4, 2.4, 3.4, ORO)):
+        for w, d in ((r, r * 0.42), (r * 0.42, r), (r * 0.76, r * 0.76), (r * 0.93, r * 0.62), (r * 0.62, r * 0.93)):
+            m.caja(-w, y0, -d, w, y1, d, c)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        x, z = 8.4 * math.sin(a), 8.4 * math.cos(a)
+        m.caja(x - 1.6, 3.4, z - 1.7, x + 1.6, 4, z + 1.7, VERDE2 if k == 2 else ROJO if k % 2 else NEGRO, gira=(0, math.degrees(a), 0), liso=True)
+    for w, d in ((6.4, 2.6), (2.6, 6.4), (4.9, 4.9)):
+        m.caja(-w, 3.4, -d, w, 4.4, d, MADERA)
+    m.caja(-4.6, 6, -0.7, 4.6, 7.4, 0.7, ORO)
+    m.caja(-0.7, 6, -4.6, 0.7, 7.4, 4.6, ORO)
+    m.caja(-1.4, 4.4, -1.4, 1.4, 9.6, 1.4, ORO)
+    m.caja(5, 4, -8.2, 7.6, 6.6, -5.6, BLANCO)
+    return m
+
+
+def cerdo(color, numero, cabeza=False):
+    """Un cerdo de carreras con su paño. @param cabeza solo la cabeza, casi de frente"""
+    N = {1: [".n.", "nn.", ".n.", ".n.", "nnn"], 2: ["nn.", "..n", ".n.", "n..", "nnn"], 3: ["nn.", "..n", "nn.", "..n", "nn."], 4: ["n.n", "n.n", "nnn", "..n", "..n"], 5: ["nnn", "n..", "nn.", "..n", "nn."], 6: [".nn", "n..", "nn.", "n.n", ".n."]}[numero]
+    rosa, rosa2 = (240, 165, 162), (214, 128, 130)
+    m = Mini(16 if cabeza else 27, 20 if cabeza else 40, 8 if cabeza else 14)
+    viejo = {c: LETRA[c] for c in "kK"}
+    LETRA.update(k=rosa, K=rosa2)
+    y = 0 if cabeza else 6
+    z = 0 if cabeza else -9
+    m.caja(-4, y + 0, z - 4, 4, y + 8, z + 4, rosa, ["kkkkkkkk", "kkkkkkkk", "kkkkkkkk", "nwkkkkwn", "kkkkkkkk", "kkkkkkkk", "kkkkkkkk", "kkkkkkkk"])
+    m.caja(-2, y + 1, z - 5, 2, y + 4, z - 4, rosa2, ["ssss", "KssK", "ssss"])
+    for s in (-1, 1):
+        a, b = sorted((s * 4.4, s * 2))
+        m.caja(a, y + 6.6, z - 3, b, y + 9.6, z - 1.6, rosa2)
+    LETRA.update(viejo)
+    if cabeza:
+        # El capuchón de su color, con el número en la frente.
+        m.caja(-4.5, 5.6, -4.5, 4.5, 8.7, 3.4, color)
+        f = [["c"] * 7 for _ in range(7)]
+        for j, fila in enumerate(N):
+            for i, c in enumerate(fila):
+                f[1 + j][2 + i] = "n" if c == "n" else "c"
+        m.caja(-2.6, 6, -4.9, 2.6, 11.2, -4.4, CREMA, ["".join(q) for q in f], liso=True)
+        return m
+    m.caja(-5, 6, -5, 5, 14, 11, rosa)
+    f = [["."] * 10 for _ in range(8)]
+    clave = LETRA["x"]
+    LETRA["x"] = color
+    f = [["x"] * 10 for _ in range(9)]
+    for j in range(1, 8):
+        for i in range(2, 8):
+            f[j][i] = "c"
+    for j, fila in enumerate(N):
+        for i, c in enumerate(fila):
+            if c == "n":
+                f[2 + j][3 + i] = "n"
+    m.caja(-5.5, 5.8, -3, 5.5, 14.5, 7, color, None, ["".join(q) for q in f])
+    LETRA["x"] = clave
+    for x in (-3, 3):
+        for w in (-3, 9):
+            m.caja(x - 2, 0, w - 2, x + 2, 6, w + 2, rosa2 if w > 0 else rosa)
+    m.caja(-0.6, 10.6, 11, 0.6, 12.4, 12.6, rosa2)
+    return m
+
+
+@icono
+def carrera():
+    return cerdo((214, 52, 52), 1)
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -1283,12 +1382,13 @@ def main():
         viejo.unlink()
     letras = {}
     hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8)))
-    for i, (k, m) in enumerate(fotos.items()):
+    for k, m in fotos.items():
         m.revelar(VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(destino / f"{k}.png", optimize=True)
         if k.startswith(SOLO_VENTANA):
             continue
         d = m.revelar(COFRE * E)
         d.putpixel((d.width - 1, 0), (0, 0, 0, 1))  # así miden todas lo mismo
+        i = len(letras)  # sin contar los que solo salen en su ventana, que no van en esta hoja
         hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
         letras[k] = chr(0xE200 + i)
     hoja.save(RES / "textures/font/titulos.png", optimize=True)

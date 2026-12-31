@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/casino/rayos_1","particle":"calvoscraft:item/casino/rayos_1"},"elements":[{"from":[-14,-14,8],"to":[30,30,8],"shade_direction_override":"up","light_emission":15,"faces":{"north":{"uv":[0,0,16,16],"texture":"#t"}}}]}

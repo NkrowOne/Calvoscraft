@@ -175,7 +175,7 @@ public final class Premios {
 			objeto(Rareza.CALVA, "Lingote de calva pura", Items.NETHERITE_INGOT, 1, "Pulido a mano."),
 			new Premio(Rareza.CALVA, "El bote: ¤1000", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000, 0),
 			new Premio(Rareza.PELUSILLA, "Tirada gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tirada gratis"), "premio_tirada"), null, 0, 1),
-			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras de la Sala de la Suerte."), "premio_tragaperras"), 2)
+			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras del Casino."), "premio_tragaperras"), 2)
 		));
 		for (Aura a : AURAS) {
 			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0, 0));

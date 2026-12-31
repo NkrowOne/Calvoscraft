@@ -18,7 +18,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Lo que se ve en la Sala de la Suerte, en el Palacio de las Artes: la rueda, las tragaperras y el panel del bote (herramientas/esculpir_suerte.py). Las reglas y los premios están en {@link gg.calvos.craft.juego.Suerte}.
+ * La rueda, las tragaperras y el panel del bote del Casino (herramientas/esculpir_suerte.py). Los adornos y las pantallas de la entrada, en {@link SalaCasino}. Las reglas y los premios están en {@link gg.calvos.craft.juego.Suerte}.
  * El servidor manda una postura cada dos tics y el cliente dibuja lo de en medio. En Bedrock el giro lo hace el propio juego, con estas mismas cuentas: ver «suerte» en herramientas/generar_bedrock.py.
  */
 public final class SalaSuerte {
@@ -49,7 +49,7 @@ public final class SalaSuerte {
 	/** Los gestos de la figura: con dos iguales, con premio y con premio grande. Y los tics que duran. */
 	public static final int CASI = 1, GANA = 2, GRANDE = 3;
 	static final int[] DURA = {0, 16, 34, 64};
-	private static final Brightness LUZ = new Brightness(12, 15), PLENA = new Brightness(15, 15);
+	static final Brightness LUZ = new Brightness(12, 15), PLENA = new Brightness(15, 15);
 
 	private static final List<Maquina> MAQUINAS = new ArrayList<>();
 	private static Rueda rueda;
@@ -59,7 +59,7 @@ public final class SalaSuerte {
 	}
 
 	/** Un sitio de la sala y hacia dónde mira. De frente a él: lado, a la derecha de quien mira; delante, hacia quien mira. */
-	private record Sitio(double x, double y, double z, float giro) {
+	record Sitio(double x, double y, double z, float giro) {
 		static Sitio de(JsonObject o) {
 			return new Sitio(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("giro").getAsFloat());
 		}
@@ -103,35 +103,42 @@ public final class SalaSuerte {
 	}
 
 	/** @param medio la mitad de lo que ocupa, en bloques: fuera de ahí el cliente no la dibuja */
-	private static Vida.Pieza pieza(ServerLevel nivel, String modelo, Vec3 p, float medio, Brightness luz, float lejos, Forma forma) {
-		return Vida.poner(p.x, p.y - medio, p.z, () -> {
-			Adorno.Figura f = new Adorno.Figura(nivel, "suerte/" + modelo, Adorno::conGraficos);
-			f.setTransformation(forma.en(medio));
-			f.setBrightnessOverride(luz);
-			f.setViewRange(lejos);
-			f.setWidth(2 * medio * 1.42F);
-			f.setHeight(2 * medio);
-			return f;
-		});
+	static Vida.Pieza pieza(ServerLevel nivel, String modelo, Vec3 p, float medio, Brightness luz, float lejos, Forma forma) {
+		return Vida.poner(p.x, p.y - medio, p.z, () -> figura(nivel, modelo, medio, luz, lejos, forma));
 	}
 
-	private interface Forma {
+	static Adorno.Figura figura(ServerLevel nivel, String modelo, float medio, Brightness luz, float lejos, Forma forma) {
+		Adorno.Figura f = new Adorno.Figura(nivel, "suerte/" + modelo, Adorno::conGraficos);
+		f.setTransformation(forma.en(medio));
+		f.setBrightnessOverride(luz);
+		f.setViewRange(lejos);
+		f.setWidth(2 * medio * 1.42F);
+		f.setHeight(2 * medio);
+		return f;
+	}
+
+	interface Forma {
 		Transformation en(float medio);
 	}
 
-	private static Vida.Pieza quieta(ServerLevel nivel, String modelo, Sitio s, double alto, float escala, Brightness luz) {
-		Vec3 p = s.en(0, alto, 0);
-		Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("suerte/" + modelo)).con("giro", s.giro));
-		return pieza(nivel, modelo, p, 1.5F * escala, luz, 1.5F, medio -> Adorno.forma(0, medio, 0, s.frente(), escala));
+	static Vida.Pieza quieta(ServerLevel nivel, String modelo, Sitio s, double alto, float escala, Brightness luz) {
+		return quieta(nivel, modelo, s, alto, escala, luz, 1.5F);
 	}
 
-	private static void mover(Vida.Pieza p, Transformation forma, int tics) {
+	/** @param lejos hasta dónde se dibuja, en tramos de 64 bloques */
+	static Vida.Pieza quieta(ServerLevel nivel, String modelo, Sitio s, double alto, float escala, Brightness luz, float lejos) {
+		Vec3 p = s.en(0, alto, 0);
+		Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("suerte/" + modelo)).con("giro", s.giro));
+		return pieza(nivel, modelo, p, 1.5F * escala, luz, lejos, medio -> Adorno.forma(0, medio, 0, s.frente(), escala));
+	}
+
+	static void mover(Vida.Pieza p, Transformation forma, int tics) {
 		if (p.viva()) {
 			((Adorno.Figura) p.entidad).mover(forma, tics);
 		}
 	}
 
-	private static void decir(Vida.Pieza p, String propiedad, float valor) {
+	static void decir(Vida.Pieza p, String propiedad, float valor) {
 		if (p.viva()) {
 			((FigurasBedrock.Ancla) p.entidad).con(propiedad, valor);
 		}
@@ -139,7 +146,7 @@ public final class SalaSuerte {
 
 	// --- Las tragaperras ---------------------------------------------------------------------------------------
 
-	public static final class Maquina {
+	public static final class Maquina implements Lluvia.Fuente {
 		private static final float MEDIO = 0.85F;
 
 		public final int apuesta;
@@ -295,11 +302,13 @@ public final class SalaSuerte {
 			Lluvia.ganar(nivel, this, quien, cuantas, objeto);
 		}
 
-		Quaternionf frente() {
+		@Override
+		public Quaternionf frente() {
 			return this.sitio.frente();
 		}
 
 		/** Un punto delante de la máquina, para sonidos y chispas. */
+		@Override
 		public Vec3 frente(double alto, double delante) {
 			return this.sitio.en(0, alto, delante);
 		}
@@ -309,6 +318,7 @@ public final class SalaSuerte {
 			return this.sitio.en(1.3, alto, 0.6);
 		}
 
+		@Override
 		public float giro() {
 			return this.sitio.giro;
 		}

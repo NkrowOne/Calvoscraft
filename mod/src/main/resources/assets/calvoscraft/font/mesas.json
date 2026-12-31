@@ -1,0 +1,1088 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_01.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_02.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_10.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_11.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_12.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_20.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_21.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapete_22.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reglas_00.png",
+   "height": 64,
+   "ascent": -37,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reglas_01.png",
+   "height": 64,
+   "ascent": -37,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reglas_02.png",
+   "height": 64,
+   "ascent": -37,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reglas_10.png",
+   "height": 12,
+   "ascent": -101,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reglas_11.png",
+   "height": 12,
+   "ascent": -101,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reglas_12.png",
+   "height": 12,
+   "ascent": -101,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reloj_a_00.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue30f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_fichas_medio_00.png",
+   "height": 55,
+   "ascent": -126,
+   "chars": [
+    "\ue310"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_fichas_medio_01.png",
+   "height": 55,
+   "ascent": -126,
+   "chars": [
+    "\ue311"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_fichas_medio_02.png",
+   "height": 55,
+   "ascent": -126,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_elegida_medio.png",
+   "height": 51,
+   "ascent": -127,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon0_00.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue314"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon0_01.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue315"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon0_02.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue316"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon1_00.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon1_01.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon1_02.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon2_00.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue31a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon2_01.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon2_02.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon3_00.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon3_01.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_renglon3_02.png",
+   "height": 54,
+   "ascent": -127,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_01.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_02.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_10.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_11.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_12.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_20.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_21.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ruleta_22.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_elegida.png",
+   "height": 18,
+   "ascent": -144,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reloj_b_00.png",
+   "height": 18,
+   "ascent": -163,
+   "chars": [
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada00.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada01.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada02.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada10.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue32e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada11.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue32f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada12.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue330"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada20.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada21.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue332"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada22.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue333"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada30.png",
+   "height": 17,
+   "ascent": -77,
+   "chars": [
+    "\ue334"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada31.png",
+   "height": 17,
+   "ascent": -77,
+   "chars": [
+    "\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada32.png",
+   "height": 17,
+   "ascent": -77,
+   "chars": [
+    "\ue336"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada40.png",
+   "height": 17,
+   "ascent": -95,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada41.png",
+   "height": 17,
+   "ascent": -95,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada42.png",
+   "height": 17,
+   "ascent": -95,
+   "chars": [
+    "\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada_docena.png",
+   "height": 17,
+   "ascent": -127,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada_sencilla0.png",
+   "height": 17,
+   "ascent": -95,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada_sencilla1.png",
+   "height": 17,
+   "ascent": -95,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada_sencilla2.png",
+   "height": 17,
+   "ascent": -95,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_tapada_sencilla3.png",
+   "height": 17,
+   "ascent": -95,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ficha0.png",
+   "height": 11,
+   "ascent": -29,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ficha1.png",
+   "height": 11,
+   "ascent": -47,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ficha2.png",
+   "height": 11,
+   "ascent": -65,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ficha3.png",
+   "height": 11,
+   "ascent": -83,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ficha4.png",
+   "height": 11,
+   "ascent": -101,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ficha5.png",
+   "height": 11,
+   "ascent": -133,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_salido0.png",
+   "height": 15,
+   "ascent": -165,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_salido1.png",
+   "height": 15,
+   "ascent": -165,
+   "chars": [
+    "\ue346"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_salido2.png",
+   "height": 15,
+   "ascent": -165,
+   "chars": [
+    "\ue347"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue348"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_01.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue349"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_02.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue34a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_10.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue34b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_11.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue34c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_12.png",
+   "height": 64,
+   "ascent": -84,
+   "chars": [
+    "\ue34d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_20.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue34e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_21.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue34f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_carrera_22.png",
+   "height": 60,
+   "ascent": -148,
+   "chars": [
+    "\ue350"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_marco0.png",
+   "height": 36,
+   "ascent": -21,
+   "chars": [
+    "\ue351"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_marco1.png",
+   "height": 36,
+   "ascent": -57,
+   "chars": [
+    "\ue352"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_retrato0.png",
+   "height": 50,
+   "ascent": -128,
+   "chars": [
+    "\ue353"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_retrato1.png",
+   "height": 50,
+   "ascent": -128,
+   "chars": [
+    "\ue354"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_retrato2.png",
+   "height": 50,
+   "ascent": -128,
+   "chars": [
+    "\ue355"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_retrato3.png",
+   "height": 50,
+   "ascent": -128,
+   "chars": [
+    "\ue356"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_retrato4.png",
+   "height": 50,
+   "ascent": -128,
+   "chars": [
+    "\ue357"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_retrato5.png",
+   "height": 50,
+   "ascent": -128,
+   "chars": [
+    "\ue358"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_fichas_arriba_00.png",
+   "height": 18,
+   "ascent": -94,
+   "chars": [
+    "\ue359"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_fichas_arriba_01.png",
+   "height": 18,
+   "ascent": -94,
+   "chars": [
+    "\ue35a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_fichas_arriba_02.png",
+   "height": 18,
+   "ascent": -94,
+   "chars": [
+    "\ue35b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_elegida_arriba.png",
+   "height": 18,
+   "ascent": -94,
+   "chars": [
+    "\ue35c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_reloj_c_00.png",
+   "height": 18,
+   "ascent": -127,
+   "chars": [
+    "\ue35d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_oro0_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue35e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_oro1_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue35f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_oro2_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue360"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_oro3_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue361"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_oro3_01.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_otro0_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue363"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_otro1_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue364"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_otro2_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue365"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_otro3_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue366"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_otro3_01.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue367"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_gris0_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue368"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_gris1_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue369"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_gris2_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue36a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_gris3_00.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue36b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_pie_gris3_01.png",
+   "height": 16,
+   "ascent": -185,
+   "chars": [
+    "\ue36c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_total_a_normal.png",
+   "height": 17,
+   "ascent": -35,
+   "chars": [
+    "\ue36d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_total_a_pasado.png",
+   "height": 17,
+   "ascent": -35,
+   "chars": [
+    "\ue36e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_total_a_natural.png",
+   "height": 17,
+   "ascent": -35,
+   "chars": [
+    "\ue36f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_total_b_normal.png",
+   "height": 17,
+   "ascent": -80,
+   "chars": [
+    "\ue370"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_total_b_pasado.png",
+   "height": 17,
+   "ascent": -80,
+   "chars": [
+    "\ue371"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_total_b_natural.png",
+   "height": 17,
+   "ascent": -80,
+   "chars": [
+    "\ue372"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_cartas.png",
+   "height": 37,
+   "ascent": -25,
+   "chars": [
+    "\ue373\ue374\ue375\ue376\ue377\ue378\ue379\ue37a\ue37b\ue37c\ue37d\ue37e\ue37f",
+    "\ue380\ue381\ue382\ue383\ue384\ue385\ue386\ue387\ue388\ue389\ue38a\ue38b\ue38c",
+    "\ue38d\ue38e\ue38f\ue390\ue391\ue392\ue393\ue394\ue395\ue396\ue397\ue398\ue399",
+    "\ue39a\ue39b\ue39c\ue39d\ue39e\ue39f\ue3a0\ue3a1\ue3a2\ue3a3\ue3a4\ue3a5\ue3a6",
+    "\ue3a7\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_cartas.png",
+   "height": 37,
+   "ascent": -70,
+   "chars": [
+    "\ue3a8\ue3a9\ue3aa\ue3ab\ue3ac\ue3ad\ue3ae\ue3af\ue3b0\ue3b1\ue3b2\ue3b3\ue3b4",
+    "\ue3b5\ue3b6\ue3b7\ue3b8\ue3b9\ue3ba\ue3bb\ue3bc\ue3bd\ue3be\ue3bf\ue3c0\ue3c1",
+    "\ue3c2\ue3c3\ue3c4\ue3c5\ue3c6\ue3c7\ue3c8\ue3c9\ue3ca\ue3cb\ue3cc\ue3cd\ue3ce",
+    "\ue3cf\ue3d0\ue3d1\ue3d2\ue3d3\ue3d4\ue3d5\ue3d6\ue3d7\ue3d8\ue3d9\ue3da\ue3db",
+    "\ue3dc\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  }
+ ]
+}

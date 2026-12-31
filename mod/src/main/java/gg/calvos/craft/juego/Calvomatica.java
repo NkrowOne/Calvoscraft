@@ -357,7 +357,7 @@ public final class Calvomatica {
 				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7¤" + t.pedido.precio()) : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7¤" + t.pedido.precio() + (t.pedido.equals(UNA) ? " o una tirada gratis" : "")))
 		);
 		if (t.premios.stream().anyMatch(p -> p.tragaperras() > 0)) {
-			j.sendSystemMessage(Texto.aviso("&fÚsalas en cualquier tragaperras de la Sala de la Suerte. ").append(Texto.boton("&a[Ver el camino]", "/suerte", "&7Una flecha te guía hasta la sala")));
+			j.sendSystemMessage(Texto.aviso("&fÚsalas en cualquier tragaperras del Casino. ").append(Texto.boton("&a[Ver el camino]", "/casino", "&7Una flecha te guía hasta allí")));
 		}
 		t.premios.forEach(p -> anunciar(j, p));
 	}
