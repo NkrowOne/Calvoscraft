@@ -799,8 +799,8 @@
  "respuesta": "Escribe \"/monedas\" para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el mercado, la armería y la Calvomática."},
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
- "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero"],
- "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Podrás hacerlo cuando lleves {horas} horas de juego."},
+ "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero", "por qué no puedo enviar monedas", "cuándo podré enviar monedas"],
+ "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Los dos debéis llevar {dias} días en el servidor o {horas} horas de juego."},
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],

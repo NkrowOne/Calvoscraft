@@ -426,7 +426,7 @@ public final class Ventanas {
 			j, "&lPoner en venta", true, DialogAction.CLOSE,
 			List.of(
 				new ItemBody(ItemStackTemplate.fromNonEmptyStack(que), Optional.of(new PlainMessage(Component.empty().append(que.getHoverName()).append(que.getCount() > 1 ? " ×" + que.getCount() : ""), 130)), true, true, 16, 16),
-				texto(error != null ? "&c" + error : "&fPrecio del lote completo. Comisión del mercado: " + Puestos.COMISION + " %.")
+				texto(error != null ? "&c" + error : "&fPrecio del lote completo" + (Antiguedad.cumple(j.getUUID()) ? "" : ", de hasta &e¤" + Puestos.maximo(j) + "&f") + ". Comisión del mercado: " + Puestos.COMISION + " %.")
 			),
 			List.of(campo("precio", "Monedas")), List.of(boton("&a&lPoner en venta", null, 220, plantilla("mercado precio $(precio)"))), boton("Cancelar", null, 100, null), 1
 		);
@@ -439,15 +439,18 @@ public final class Ventanas {
 			j.sendSystemMessage(Texto.aviso("&c" + impide));
 			return;
 		}
-		int ahora = Parcelas.titulo(p.id()).venta, oficial = p.tamano().precio;
+		int ahora = Parcelas.titulo(p.id()).venta, oficial = p.tamano().precio, min = Inmobiliaria.minimo(j, p.tamano()), max = Inmobiliaria.maximo(j, p.tamano());
+		boolean fijo = min == max;
+		String poner = ahora > 0 ? "&a&lCambiar el precio" : "&a&lPoner en venta";
 		abrir(
 			j, "&l" + (ahora > 0 ? "Cambiar el precio" : "Vender la parcela " + p.id()), true, DialogAction.CLOSE,
 			List.of(
-				texto(error != null ? "&c" + error : "&fElige un precio entre &e¤" + Texto.numero(Inmobiliaria.minimo(j, p.tamano())) + " &fy &e¤" + Texto.numero(Inmobiliaria.maximo(p.tamano())) + "&f. "
+				texto(error != null ? "&c" + error : fijo ? "&fPor ahora solo puedes venderla por &e¤" + Texto.numero(max) + "&f, el precio de la ciudad." : "&fElige un precio entre &e¤" + Texto.numero(min) + " &fy &e¤" + Texto.numero(max) + "&f. "
 					+ (ahora > 0 ? "Ahora pides &e¤" + Texto.numero(ahora) + "&f." : "La ciudad cobra &e¤" + Texto.numero(oficial) + " &fpor una " + p.tamano().nombre + ".")),
 				texto("&fRecibirás el " + (100 - Inmobiliaria.COMISION) + " % cuando alguien la compre. Hasta entonces sigue siendo tuya y puedes retirarla de la venta.\n&cAl venderse se eliminará todo su contenido&f, incluidos los cofres.")
 			),
-			List.of(campo("precio", "Monedas", 12)), List.of(boton(ahora > 0 ? "&a&lCambiar el precio" : "&a&lPoner en venta", null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))),
+			fijo ? List.of() : List.of(campo("precio", "Monedas", 12)),
+			List.of(fijo ? boton(poner, null, 220, orden("/inmobiliaria vender " + p.id() + " " + max)) : boton(poner, null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))),
 			boton("Cancelar", null, 100, null), 1
 		);
 	}
