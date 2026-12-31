@@ -300,7 +300,7 @@ fi
 while (( ! parar )); do
 	restaurar_pedida
 	ajustar
-	rm -f /run/calvoscraft/listo
+	rm -f /run/calvoscraft/listo /run/calvoscraft/parada-avisada /run/calvoscraft/guardado
 	touch $REF/en-marcha
 	inicio=$SECONDS codigo=0
 	decir "Arrancando la versión $(cut -c1-8 $S/version) con ${HEAP} MB para Java"
@@ -314,6 +314,19 @@ while (( ! parar )); do
 	# 143: se cerró por la señal, que también guarda.
 	if (( codigo == 0 || codigo == 143 )); then rm -f $REF/en-marcha; fi
 	(( parar )) && break
+	# Lo ha cerrado aviso-parada, antes de que el alojamiento pida la parada: el mundo ya está guardado y solo queda esperar la señal.
+	if [[ -f /run/calvoscraft/parada-avisada ]] && (( codigo == 0 )); then
+		java=
+		touch /run/calvoscraft/guardado
+		decir "Mundo guardado. Esperando a que el alojamiento detenga el servicio."
+		for ((n = 0; n < 90 && ! parar; n++)); do sleep 1 & wait $! || true; done
+		if (( parar )); then
+			decir "Hasta luego."
+			exit 0
+		fi
+		decir "La parada no ha llegado: el juego vuelve a arrancar."
+		continue
+	fi
 	# Se ha cerrado solo: por un fallo, o por un reinicio pedido desde el juego (Reinicio.java).
 	if (( codigo != 0 || SECONDS - inicio < 60 )); then
 		decir "El servidor se ha cerrado por un fallo (código $codigo)"
