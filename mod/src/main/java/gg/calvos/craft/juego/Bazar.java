@@ -126,6 +126,10 @@ final class Bazar {
 			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> MenuCalvomatica.abrir(q, cual)));
 		}
 
+		private static String una(Armas.Tipo t) {
+			return (t.nombre.endsWith("a") ? "una " : "un ") + t.nombre.toLowerCase();
+		}
+
 		protected final List<Accion> delArma(Armas.Arma a) {
 			String clave = a.clave();
 			if (!Armas.tiene(this.jugador.getUUID(), a)) {
@@ -136,7 +140,7 @@ final class Bazar {
 				return List.of(new Accion("Quitar el aspecto de mi arma", Tono.AZUL, j -> this.contestar(Taller.quitarAspecto(j))));
 			}
 			return a.tipo().es.test(mano) ? List.of(new Accion("Ponérselo a mi arma por " + Taller.ASPECTO + " monedas", Tono.ORO, j -> this.contestar(Taller.ponerAspecto(j, a))))
-				: List.of(new Accion("Sostén en la mano: " + a.tipo().nombre.toLowerCase(), Tono.GRIS, j -> this.contestar("Vuelve con el arma en la mano.")));
+				: List.of(new Accion("Empuña " + una(a.tipo()) + " para ponérselo", Tono.GRIS, j -> this.contestar("Vuelve con " + una(a.tipo()) + " en la mano.")));
 		}
 
 		protected final List<Accion> delObjeto(Feria.Objeto o) {

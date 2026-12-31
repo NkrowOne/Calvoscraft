@@ -133,14 +133,20 @@ def marco(w, r):
 
 
 def suelta(im, y, letras, prov, nombre):
-    """Una letra que coloca el servidor donde haga falta, a esa altura."""
+    """Un dibujo que coloca el servidor donde haga falta, a esa altura. El juego no admite letras de más de 256 píxeles: lo más ancho va en trozos."""
     for x in (0, im.width - 1):
         if im.getpixel((x, 0))[3] == 0:
             im.putpixel((x, 0), (0, 0, 0, 1))
-    c = chr(next(letras))
-    im.save(RES / f"textures/font/{nombre}.png", optimize=True)
-    prov.append({"type": "bitmap", "file": f"calvoscraft:font/{nombre}.png", "height": im.height // E, "ascent": TITULO[1] - y, "chars": [c]})
-    return c
+    trozos = []
+    for n, x in enumerate(range(0, im.width, 60 * E)):
+        parte = im.crop((x, 0, min(im.width, x + 60 * E), im.height))
+        if parte.getpixel((parte.width - 1, 0))[3] == 0:
+            parte.putpixel((parte.width - 1, 0), (0, 0, 0, 1))
+        c, archivo = chr(next(letras)), nombre + (f"_{n}" if im.width > 60 * E else "")
+        parte.save(RES / f"textures/font/{archivo}.png", optimize=True)
+        prov.append({"type": "bitmap", "file": f"calvoscraft:font/{archivo}.png", "height": im.height // E, "ascent": TITULO[1] - y, "chars": [c]})
+        trozos.append(c)
+    return "\ue110".join(trozos)
 
 
 def precio():
