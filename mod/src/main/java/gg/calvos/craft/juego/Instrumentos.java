@@ -190,14 +190,14 @@ public final class Instrumentos {
 			if (o.como() != null || a.suyo()) {
 				return this.delObjeto(o);
 			}
-			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.VERDE, null, j -> {
+			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.VERDE, j -> {
 				String pega = Prueba.empezar(j, o);
 				if (pega != null) {
 					this.contestar(pega);
 				} else {
 					j.closeContainer();
 				}
-			}), o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, "jukebox", j -> {
+			}), o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, j -> {
 				Feria.oir(j, o);
 				this.contestar("Así suena.");
 			}));

@@ -297,7 +297,7 @@ public final class AvisosBedrock {
 	}
 
 	/** Como si lo hubiera escrito: con los mismos permisos y las mismas respuestas. */
-	private static void ordenar(ServerPlayer j, String orden) {
+	static void ordenar(ServerPlayer j, String orden) {
 		j.connection.handleChatCommand(new ServerboundChatCommandPacket(orden.replaceFirst("^/", "")));
 	}
 

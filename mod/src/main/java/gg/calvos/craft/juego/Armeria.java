@@ -357,10 +357,10 @@ public final class Armeria {
 				}));
 		}
 
-		/** Con la ficha a la vista, el primer clic la enseña y el segundo compra. En Bedrock la ficha tiene su propio botón. Sin los gráficos, se compra al tocarlo. */
+		/** Con la ficha a la vista, el primer clic la enseña y el segundo compra. Sin los gráficos, se compra al tocarlo. */
 		private Consumer<ServerPlayer> alPulsar(String clave, Runnable directo) {
 			return x -> {
-				if (!this.tactil && (!this.entero() || clave.equals(this.elegida))) {
+				if (!this.entero() || clave.equals(this.elegida)) {
 					directo.run();
 				} else {
 					this.elegida = clave;
@@ -443,9 +443,6 @@ public final class Armeria {
 		@Override
 		protected void rellenar() {
 			for (Pestana p : Pestana.values()) {
-				if (this.tactil && p == this.pestana) {
-					continue; // La pestaña en la que ya está no hace falta tocarla.
-				}
 				int k = p.ordinal();
 				this.boton(DESDE[k], ANCHO[k], 1, icono(p.icono, (p == this.pestana ? "&a&l" : "&f") + p.nombre, "&7" + p.nota), x -> this.pasar(p), PESTANA_X[k], Toldo.PESTANAS, PESTANA_ANCHO[k], Toldo.ALTO);
 			}
@@ -481,9 +478,6 @@ public final class Armeria {
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 2, PiezaBase.objeto("torreta", "Torreta"), Bases.PRECIO_TORRETA, "Defiende tu base protegida", v -> Bases.comprar(this.jugador, PiezaBase.Cual.TORRETA, v));
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 3, PiezaBase.objeto("pirata", "Aparato pirata"), Pirateo.PRECIO, "Abre la base de otro jugador durante 3 minutos", v -> Pirateo.comprar(this.jugador));
 			}
-			if (this.tactil && this.vistas.containsKey(this.elegida)) {
-				this.enFicha(this.vista());
-			}
 			if (this.entero()) {
 				Vista v = this.vista();
 				ItemStack i = v.ver.copy();
@@ -493,10 +487,31 @@ public final class Armeria {
 			}
 		}
 
-		/** En Bedrock, solo lo elegido: qué es, qué lleva, cuánto cuesta y si queda. */
-		private void enFicha(Vista v) {
-			this.getContainer().clearContent();
-			this.acciones.clear();
+		@Override
+		protected Aspecto aspecto(String frase) {
+			if (!this.tactil) {
+				return null;
+			}
+			Aspecto a = Aspecto.tienda(this.jugador, CLAVE, "Armería", frase);
+			for (Pestana p : Pestana.values()) {
+				a.pestana(p.nombre, p == this.pestana, () -> this.pasar(p));
+			}
+			for (Vista v : this.vistas.values()) {
+				String cual = v.clave + " " + v.precio;
+				this.enFicha(v).colocar(a, v.clave.equals(this.elegida), cual.equals(this.confirma), () -> {
+					this.elegida = v.clave;
+					this.confirma = cual;
+					this.contestar("Vas a pagar ¤" + Texto.numero(v.precio) + ".");
+				});
+			}
+			if (this.pestana == Pestana.BASICO || this.pestana == Pestana.ARMAS) {
+				a.directo("blocks/anvil_top_damaged_0", "Taller", () -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)));
+			}
+			return this.pestana == Pestana.BASICO ? a.directo("ui/calvos/icono_escudo", "Aspectos", () -> this.irse(Taller::aspectos)) : a;
+		}
+
+		/** En Bedrock, lo que se lee de un artículo: qué es, qué lleva, cuánto cuesta y si queda. */
+		private FichaTactil enFicha(Vista v) {
 			Articulo a = GENERO.get(this.pestana).stream().flatMap(f -> f.articulos.stream()).filter(q -> q.ficha.id().equals(v.clave)).findFirst().orElse(null);
 			List<Component> l = new ArrayList<>();
 			if (a != null && a.kit()) {
@@ -517,15 +532,12 @@ public final class Armeria {
 			if (sitio != null) {
 				l.add(sitio);
 			}
-			String armar = v.clave + " " + v.precio;
 			String boton = v.pega != null ? null : v.precio == 0 ? "Llevármelo" : FichaTactil.comprar(this.jugador, v.precio);
-			new FichaTactil(v.ver, v.nombre, l, boton, v.precio, () -> {
+			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : null : v.precio == 0 ? "Gratis" : null, () -> {
+				this.elegida = v.clave;
 				this.confirma = null;
 				v.comprar.run();
-			}).colocar(this, armar.equals(this.confirma), () -> {
-				this.confirma = armar;
-				this.contestar("Vas a pagar ¤" + Texto.numero(v.precio) + ".");
-			}, x -> this.pasar(this.pestana));
+			});
 		}
 
 		/** Fuera del catálogo: cada uno puede tener unos pocos, y no se revenden (ver Bases). */
@@ -561,10 +573,7 @@ public final class Armeria {
 			ItemStack rotulo = icono(fila.icono, "&f&l" + a.nombre);
 			double[] sitio = {5, 33.6 + (hueco - Toldo.PRIMERO) * 2, 166, 29};
 			if (!this.dibujado) {
-				this.escaparate(hueco + (this.tactil ? 0 : 1), rotulo, notas, pulsa);
-				if (this.tactil) {
-					return;
-				}
+				this.escaparate(hueco + 1, rotulo, notas, pulsa);
 			} else {
 				// También responde al precio, que cae en la fila de debajo; bajo el último estante ya no hay casillas.
 				for (int c = 0; c < 18 && hueco + c < HUECOS; c++) {
@@ -581,11 +590,11 @@ public final class Armeria {
 		}
 
 		private List<Component> notas(Articulo a, int precio) {
-			return Armeria.notas(this.jugador, a, precio, this.tactil);
+			return Armeria.notas(this.jugador, a, precio);
 		}
 	}
 
-	private static List<Component> notas(ServerPlayer j, Articulo a, int precio, boolean tactil) {
+	private static List<Component> notas(ServerPlayer j, Articulo a, int precio) {
 		Existencias.Ficha f = a.ficha;
 		List<Component> l = new ArrayList<>();
 		int quedan = f.basica() ? 1 : Existencias.quedan(f);
@@ -595,7 +604,7 @@ public final class Armeria {
 		} else {
 			l.add(Botonera.linea(cuesta));
 		}
-		if (a.kit() && !tactil) {
+		if (a.kit()) {
 			for (Supplier<ItemStack> s : a.cosas) {
 				ItemStack i = s.get();
 				// El nombre lo traduce cada cliente a su idioma.

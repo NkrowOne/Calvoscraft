@@ -399,15 +399,14 @@ public final class Formularios {
 		return IMAGENES.get(id.getNamespace().equals("minecraft") ? id.getPath() : id.toString());
 	}
 
+	static String imagen(ServerPlayer j, ItemStack i) {
+		String imagen = imagen(i);
+		// Si es de un mod y no tiene dibujo propio, el del objeto normal con el que se ve en la mano.
+		return imagen != null || i.isEmpty() ? imagen : imagen(PolymerItemUtils.getPolymerItemStack(i, j.connection.getPacketContext(), j.registryAccess()));
+	}
+
 	static Boton boton(ServerPlayer j, ItemStack i, String imagen, Runnable accion) {
-		if (imagen == null) {
-			imagen = imagen(i);
-		}
-		if (imagen == null && !i.isEmpty()) {
-			// Es de un mod y no tiene dibujo propio: el del objeto normal con el que se ve en la mano.
-			imagen = imagen(PolymerItemUtils.getPolymerItemStack(i, j.connection.getPacketContext(), j.registryAccess()));
-		}
-		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i), true), imagen, accion);
+		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i), true), imagen != null ? imagen : imagen(j, i), accion);
 	}
 
 	/** Lo que en Java es un objeto que solo se mira. Si su nombre no tiene color, va en amarillo para que se distinga de la explicación. */
@@ -425,6 +424,11 @@ public final class Formularios {
 
 	/** @param vale si al contestar sigue teniendo sentido: puede haberse ido lejos con el menú abierto */
 	static void lista(ServerPlayer j, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		lista(j, titulo(j, titulo), texto, botones, vale, alCerrar);
+	}
+
+	/** Con el título ya escrito, y en él cómo hay que dibujarla: ver {@link Aspecto}. */
+	static void lista(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		Object este = new Object();
 		UUID id = j.getUUID();
 		ABIERTOS.put(id, este);
@@ -436,8 +440,8 @@ public final class Formularios {
 				alCerrar.run();
 			}
 		});
-		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, botones.stream().map(b -> b.texto + " [" + b.imagen + "]").toList(), alContestar, null));
-		if (!emisor.lista(id, titulo(j, titulo), texto, l, n -> {
+		PRUEBAS.put(id, new Prueba(titulo, texto, botones.stream().map(b -> b.texto + " [" + b.imagen + "]").toList(), alContestar, null));
+		if (!emisor.lista(id, titulo, texto, l, n -> {
 			if (n >= 0 || !MUDOS.remove(id)) {
 				alContestar.accept(n);
 			}
@@ -569,7 +573,7 @@ public final class Formularios {
 	}
 
 	/** Lo mismo que haría Minecraft al pulsarlo. */
-	private static void hacer(ServerPlayer j, ActionButton b, Map<String, Action.ValueGetter> valores) {
+	static void hacer(ServerPlayer j, ActionButton b, Map<String, Action.ValueGetter> valores) {
 		switch (b.action().flatMap(a -> a.createAction(valores)).orElse(null)) {
 			case ClickEvent.RunCommand c -> j.connection.handleChatCommand(new ServerboundChatCommandPacket(c.command().startsWith("/") ? c.command().substring(1) : c.command()));
 			case ClickEvent.Custom c -> Acceso.pulsar(j, c.id(), c.payload().orElse(null));

@@ -161,7 +161,18 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	/** En Bedrock, cómo se ve si no es una lista, o null. */
+	protected Aspecto aspecto(String frase) {
+		return null;
+	}
+
 	private void enviar(String frase) {
+		Aspecto a = this.aspecto(frase);
+		if (a != null) {
+			a.mandar(() -> this.stillValid(this.jugador), () -> {
+			});
+			return;
+		}
 		StringBuilder texto = new StringBuilder(Formularios.texto(this.jugador, Texto.de("&f" + frase)));
 		List<Formularios.Boton> botones = new ArrayList<>(), ultimos = new ArrayList<>();
 		for (int n = 0; n < HUECOS; n++) {

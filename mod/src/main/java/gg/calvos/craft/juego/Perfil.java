@@ -221,7 +221,11 @@ public final class Perfil {
 		} else {
 			Pestana p = pedida != null ? pedida : ULTIMA.getOrDefault(id, Pestana.HOY);
 			ULTIMA.put(id, p);
-			suelta(j, p, parte, nuevos);
+			if (Formularios.usa(j)) {
+				enTarjetas(j, p, parte, nuevos);
+			} else {
+				suelta(j, p, parte, nuevos);
+			}
 		}
 		ABIERTO.put(id, ahora() + CAMINO);
 	}
@@ -243,6 +247,45 @@ public final class Perfil {
 		Ventanas.abrir(j, Marca.poner(Texto.de("&lMi perfil"), marcas), true, DialogAction.CLOSE, List.of(), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 3);
 	}
 
+	/** En Bedrock: las mismas pestañas, y dentro, una tarjeta por cosa. */
+	private static void enTarjetas(ServerPlayer j, Pestana p, int parte, int nuevos) {
+		List<Opcion> l = opciones(j, p);
+		if (p == Pestana.AVISOS) {
+			Buzon.vistos(j.getUUID());
+		}
+		Aspecto a = Aspecto.cuadro(j, "perfil", "Mi perfil", p == Pestana.AVISOS && l.isEmpty() ? "No tienes avisos. Aquí aparecerán las novedades ocurridas en tu ausencia."
+			: p == Pestana.NOTIFICACIONES ? Notificaciones.silencio(j) ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat." : "Toca una para activarla o silenciarla." : "Has completado el " + parte + " %");
+		for (Pestana q : Pestana.values()) {
+			if (q.aLaVista()) {
+				a.pestana(q.nombre + (q == Pestana.AVISOS && p != q && nuevos > 0 ? " (" + nuevos + ")" : ""), q == p || q == Pestana.AJUSTES && p == Pestana.NOTIFICACIONES, () -> abrir(j, q));
+			}
+		}
+		if (p == Pestana.NOTIFICACIONES) {
+			for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
+				boolean si = Notificaciones.activado(j, t);
+				a.tarjeta(Aspecto.figura(t.figura), t.nombre, si ? "&aActivadas" : "&7Silenciadas", -1, 0, false, !si, () -> AvisosBedrock.ordenar(j, "/perfil aviso " + t.clave()));
+			}
+			a.fila();
+			for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
+				Boolean discord = t.discord == null ? null : Vinculos.elegido(j, t.discord);
+				if (discord != null) {
+					a.tarjeta(Aspecto.figura("discord"), t.nombre, discord ? "&aTambién en Discord" : "&7Sin avisos en Discord", -1, 0, false, !discord, () -> AvisosBedrock.ordenar(j, "/perfil aviso " + t.clave() + " discord"));
+				}
+			}
+			a.fila().tarjeta(Aspecto.figura("campana"), Notificaciones.silencio(j) ? "Reactivar todas" : "Silenciar una hora", "", -1, 0, false, false, () -> AvisosBedrock.ordenar(j, "/perfil silencio"));
+		}
+		String seccion = null;
+		for (Opcion o : p == Pestana.NOTIFICACIONES ? List.<Opcion>of() : l) {
+			if (seccion != null && !seccion.equals(o.seccion)) {
+				a.fila();
+			}
+			seccion = o.seccion;
+			a.tarjeta(o.cara != null ? "ui/icon_steve" : Aspecto.figura(o.figura), o.nombre, o.ayuda(), o.van, o.de, o.destaca, o.lejos, () -> Formularios.hacer(j, o.boton(p, false), Map.of()));
+		}
+		a.mandar(() -> true, () -> {
+		});
+	}
+
 	private static void suelta(ServerPlayer j, Pestana p, int parte, int nuevos) {
 		if (p == Pestana.NOTIFICACIONES) {
 			notificacionesSueltas(j);
@@ -253,8 +296,7 @@ public final class Perfil {
 		if (p == Pestana.HOY) {
 			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Completado", parte + " %"), new Ventanas.Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas)), new Ventanas.Cifra("Avisos", nuevos == 0 ? "Ninguno" : nuevos == 1 ? "1 nuevo" : nuevos + " nuevos")));
 		}
-		// En Bedrock cada botón ya lleva su explicación debajo: arriba solo ocuparía media pantalla del móvil.
-		String lineas = Formularios.usa(j) ? "" : String.join("\n", l.stream().filter(o -> o.forma == Forma.FILA || o.van >= 0).map(Opcion::enTexto).toList());
+		String lineas = String.join("\n", l.stream().filter(o -> o.forma == Forma.FILA || o.van >= 0).map(Opcion::enTexto).toList());
 		if (!lineas.isEmpty()) {
 			cuerpo.add(Ventanas.texto(lineas));
 		} else if (p == Pestana.AVISOS && l.isEmpty()) {

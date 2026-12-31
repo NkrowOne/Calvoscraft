@@ -5,10 +5,12 @@ Escribe servidor/bedrock/ui/server_form.json y sus dibujos. El juego junta ese a
 Las medidas son puntos del juego; los dibujos van a 4×.
 """
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import ventanas_bedrock as ventanas
 from generar_chat import TITULO
 from plano_ciudad import BARRIOS
 
@@ -130,6 +132,7 @@ def dibujos():
                 c = (0xB4, 0xD6, 0xCC)
             farol.putpixel((x, y), (*c, 255))
     farol.save(BEDROCK / "textures/ui/calvos/icono_farol_mar.png", optimize=True)
+    ventanas.dibujos(sys.modules[__name__], RAIZ)
 
 
 ESCUDO = (
@@ -189,7 +192,7 @@ def fila():
 
 def marco(dentro):
     return {
-        "size": ["94%", "92%"], "max_size": [300, 236], "$show_close_button": False, "$title_text_color": BLANCO,
+        "type": "panel", "size": ["94%", "92%"], "max_size": [300, 236],
         "controls": [
             {"fondo": imagen("panel", layer=0)},
             {"cabecera": {
@@ -226,8 +229,10 @@ def aspecto():
             "size": [22, 22], "offset": [-3, 0], "anchor_from": "right_middle", "anchor_to": "right_middle", "layer": 6,
             "controls": [{n: {"type": "panel", "size": ["100%", "100%"], "controls": [{"aspa": imagen(t, (14, 14), layer=1)}]}} for n, t in (("default", "cerrar"), ("hover", "cerrar_encima"), ("pressed", "cerrar_pulsado"))],
         },
-        "long_form": marco("server_form.long_form_panel"),
-        "custom_form": marco("server_form.custom_form_panel"),
+        "long_form": {"size": ["100%", "100%"], "$show_close_button": False, "$title_text_color": BLANCO, "controls": [
+            ventanas.DEL_TITULO, {"lista": {**marco("server_form.long_form_panel"), "visible": False, "bindings": [ventanas.vista(ventanas.ninguna())]}}, *ventanas.ventanas()]},
+        "custom_form": {**marco("server_form.custom_form_panel"), "$show_close_button": False, "$title_text_color": BLANCO},
+        **ventanas.piezas(),
         "long_form_panel": {"controls": [{"scrolling_panel@common.scrolling_panel": {"anchor_to": "top_left", "anchor_from": "top_left", "size": ["100%", "100%"], "$scrolling_content": "server_form.long_form_scrolling_content", **barra}}]},
         "custom_form_panel": barra,
         "long_form_scrolling_content": {
@@ -243,6 +248,8 @@ def aspecto():
         },
         "long_form_dynamic_buttons_panel": {
             "size": ["100%", "100%c"], "offset": [0, 0],
+            # En las otras ventanas la lista no se ve: así tampoco se crean sus botones, que pueden ser cientos.
+            "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length", "binding_condition": "visible"}],
             "factory": {"name": "buttons", "control_ids": {"button": "server_form.calvos_fila", "label": "@server_form.dynamic_label", "header": "@server_form.dynamic_header", "divider": "@settings_common.option_group_section_divider"}},
         },
         "calvos_fila": {"type": "panel", "size": ["100%", 40], "controls": [{"boton@common.button": fila()}]},

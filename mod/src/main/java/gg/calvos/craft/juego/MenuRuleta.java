@@ -26,8 +26,6 @@ final class MenuRuleta extends MenuMesa {
 	/** Lo que está poniendo y aún no ha pagado. */
 	private int[] pone = new int[MesaRuleta.CASILLAS];
 	private boolean quita;
-	/** En Bedrock, si está eligiendo un número. */
-	private boolean numeros;
 	/** En Bedrock, si está eligiendo de dónde quitar una ficha. */
 	private boolean quitando;
 
@@ -93,6 +91,7 @@ final class MenuRuleta extends MenuMesa {
 	}
 
 	private void borrar() {
+		this.quitando = false;
 		this.pone = new int[MesaRuleta.CASILLAS];
 		this.actualizar("Tapete limpio. No se te ha cobrado nada.");
 	}
@@ -170,29 +169,21 @@ final class MenuRuleta extends MenuMesa {
 		return s.toString();
 	}
 
-	/** Lo que en Java se ve en el tapete: lo que va a apostar, lo que ya tiene en la mesa, los segundos que quedan y los últimos números. */
-	private ItemStack resumen() {
-		List<String> l = new ArrayList<>();
+	/** Lo que se lee debajo del tapete: lo que acaba de pasar, los segundos que quedan y los últimos números. */
+	private String cuenta() {
+		StringBuilder s = new StringBuilder("&f" + this.frase);
+		int quedan = this.partida.segundos();
+		if (this.partida.fase() != Fase.GIRA && quedan > 0) {
+			s.append(" &eLa bola sale en ").append(quedan == 1 ? "1 segundo." : quedan + " segundos.");
+		}
 		MesaRuleta.Apuesta mia = this.partida.de(this.jugador.getUUID());
 		if (mia != null && this.partida.fase() != Fase.RESULTADO) {
-			l.add("&fYa en la mesa: " + puestas(mia.pone) + " &7(¤" + mia.total() + ")");
-		}
-		int quedan = this.partida.segundos();
-		if (this.partida.fase() == Fase.GIRA) {
-			l.add("&eNo va más: la bola está girando.");
-		} else if (quedan > 0) {
-			l.add("&eLa bola sale en " + (quedan == 1 ? "1 segundo" : quedan + " segundos"));
+			s.append("\n&fYa en la mesa: ").append(puestas(mia.pone));
 		}
 		if (!this.partida.salidos().isEmpty()) {
-			l.add("&fÚltimos números: " + this.partida.salidos().stream().map(n -> MesaRuleta.color(n) + n).collect(Collectors.joining("&7, ")));
+			s.append("\n&7Últimos números: ").append(this.partida.salidos().stream().map(n -> MesaRuleta.color(n) + n).collect(Collectors.joining("&7, ")));
 		}
-		l.add("&7Un número paga 36 veces; una docena, 3; rojo, negro, par o impar, 2");
-		return icono(Items.PAPER, this.total() == 0 ? "&fTodavía no has puesto ninguna ficha" : "&fTus fichas: " + puestas(this.pone) + " &7(¤" + this.total() + ")", l.toArray(String[]::new));
-	}
-
-	/** Una casilla en la lista: con lo que hay puesto en ella. */
-	private ItemStack enLista(int casilla) {
-		return this.pone[casilla] > 0 ? icono(objeto(casilla), "&f" + MesaRuleta.nombre(casilla), "&7Has puesto &e¤" + this.pone[casilla]) : icono(objeto(casilla), "&f" + MesaRuleta.nombre(casilla));
+		return s.toString();
 	}
 
 	private void quitar(int casilla) {
@@ -202,58 +193,45 @@ final class MenuRuleta extends MenuMesa {
 		this.actualizar(MesaRuleta.nombre(casilla) + ": quitas ¤" + menos + ".");
 	}
 
+	/** En Bedrock, el mismo tapete. Los puestos son los de herramientas/ventanas_bedrock.py: las casillas, las fichas y tres botones. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		Aspecto a = Aspecto.ruleta(this.jugador, FIGURA, "Ruleta", this.cuenta());
+		for (int c = 0; c < MesaRuleta.CASILLAS; c++) {
+			int cual = c;
+			a.casilla(false, this.pone[c] > 0 ? String.valueOf(this.pone[c]) : "", null, () -> {
+				if (!this.quitando) {
+					this.poner(cual);
+				} else if (this.pone[cual] > 0) {
+					this.quitar(cual);
+				} else {
+					this.actualizar("Ahí no hay ninguna ficha tuya.");
+				}
+			});
+		}
+		for (int k = 0; k < FICHAS.length; k++) {
+			int cual = k;
+			a.casilla(k == this.ficha(), "", "ui/calvos/ficha_" + FICHAS[k], () -> this.elegir(cual));
+		}
+		int total = this.total();
+		boolean gira = this.partida.fase() == Fase.GIRA;
+		if (total > 0) {
+			a.toque(new Aspecto.Toque(Aspecto.Papel.ROJO, "Borrar", this::borrar)).toque(new Aspecto.Toque(this.quitando ? Aspecto.Papel.VERDE : Aspecto.Papel.AZUL, "Quitar", () -> {
+				this.quitando = !this.quitando;
+				this.actualizar(this.quitando ? "Toca la casilla de la que quieras quitar fichas." : "Hagan sus apuestas.");
+			}));
+		} else {
+			boolean hay = MesaRuleta.ultima(this.jugador.getUUID()) != null;
+			a.toque(new Aspecto.Toque(hay ? Aspecto.Papel.AZUL : Aspecto.Papel.GRIS, "Repetir", hay ? this::repetir : () -> this.actualizar("Todavía no has apostado."))).toque(new Aspecto.Toque(Aspecto.Papel.AZUL, "Salir", this::dejar));
+		}
+		return a.toque(new Aspecto.Toque(total > 0 && !gira ? Aspecto.Papel.ORO : Aspecto.Papel.GRIS, gira ? "No va más" : total > 0 ? "Apostar ¤" + total : "Apostar", gira ? () -> this.actualizar("No va más. La bola está girando.") : this::apostar));
+	}
+
 	@Override
 	protected void enLista() {
-		if (this.numeros) {
-			for (int n = 0; n < MesaRuleta.DOCENA; n++) {
-				int cual = n;
-				this.boton(1 + n, 1, 1, this.enLista(n), j -> {
-					this.numeros = false;
-					this.poner(cual);
-				});
-			}
-			this.boton(45, 1, 1, icono(Items.ARROW, "&fVolver"), j -> {
-				this.numeros = false;
-				this.actualizar("Hagan sus apuestas.");
-			});
-			return;
-		}
-		if (this.quitando) {
-			for (int c = 0; c < MesaRuleta.CASILLAS; c++) {
-				int cual = c;
-				if (this.pone[c] > 0) {
-					this.boton(c, 1, 1, icono(objeto(c), "&f" + MesaRuleta.nombre(c) + ": ¤" + this.pone[c], "&7Quitar ¤" + Math.min(this.apuesta(), this.pone[c])), j -> this.quitar(cual));
-				}
-			}
-			this.boton(45, 1, 1, icono(Items.ARROW, "&fVolver"), j -> {
-				this.quitando = false;
-				this.actualizar("Hagan sus apuestas.");
-			});
-			return;
-		}
-		this.poner(0, this.resumen());
-		if (this.total() > 0) {
-			if (this.partida.fase() != Fase.GIRA) {
-				this.boton(1, 1, 1, icono(Items.GOLD_NUGGET, "&fApostar ¤" + this.total()), j -> this.apostar());
-			}
-			this.boton(2, 1, 1, con(icono(Items.GOLD_INGOT, "&fQuitar una ficha"), "ficha_" + this.apuesta()), j -> {
-				this.quitando = true;
-				this.actualizar("Elige de dónde la quitas.");
-			});
-			this.boton(3, 1, 1, icono(Items.BARRIER, "&fBorrar todas"), j -> this.borrar());
-		} else if (MesaRuleta.ultima(this.jugador.getUUID()) != null) {
-			this.boton(1, 1, 1, icono(Items.CLOCK, "&fRepetir la última"), j -> this.repetir());
-		}
-		this.boton(4, 1, 1, con(icono(Items.GOLD_INGOT, "&fFicha de ¤" + this.apuesta(), "&7Cambiar"), "ficha_" + this.apuesta()), j -> this.elegir((this.ficha() + 1) % FICHAS.length));
-		int sitio = 5;
-		for (int c : new int[] {MesaRuleta.ROJO, MesaRuleta.NEGRO, MesaRuleta.PAR, MesaRuleta.IMPAR, MesaRuleta.DOCENA, MesaRuleta.DOCENA + 1, MesaRuleta.DOCENA + 2}) {
-			this.boton(sitio++, 1, 1, this.enLista(c), j -> this.poner(c));
-		}
-		this.boton(sitio, 1, 1, icono(Items.CONCRETE.pick(DyeColor.GREEN), "&fUn número"), j -> {
-			this.numeros = true;
-			this.actualizar("Elige un número.");
-		});
-		this.boton(45, 1, 1, icono(Items.ARROW, "&fCerrar"), j -> this.dejar());
 	}
 
 	// --- El dibujo ------------------------------------------------------------------------------------------------------------------
