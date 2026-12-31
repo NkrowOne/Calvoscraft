@@ -414,7 +414,10 @@ def personas():
             for i in range(3):
                 cartel.append({"name": f"senal_{i + 1}", "parent": "cartel", "pivot": [0, 0, 0], "cubes": [plancha(0, base + h * m + 0.8, 0, 8.4, 8.4, i * 64, 0, 64, 64)]})
         rotulos.append(geometria(f"persona.cartel_{quien}", *lado, cartel, (3, 5, 2)))
-    guardar(BEDROCK / "models/entity/persona.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas + gorros + rotulos})
+    todas = formas + gorros + rotulos
+    for q in todas:  # De los pies a la punta del gorro, con los brazos extendidos.
+        q["description"].update(visible_bounds_width=3, visible_bounds_height=5, visible_bounds_offset=[0, 2, 0])
+    guardar(BEDROCK / "models/entity/persona.geo.json", {"format_version": "1.12.0", "minecraft:geometry": todas})
 
     ids = [q[0] for q in gente]
     lista = lambda clase, prefijo: [f"{clase}.{prefijo}{q}" for q in ids]

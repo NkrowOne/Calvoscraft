@@ -97,6 +97,8 @@
      {"texto": "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas.", "solo": "java"}
     ]},
     {"icono": "ender_pearl", "titulo": "Minecraft Bedrock", "solo": "bedrock", "cambios": [
+     "Las esculturas grandes, como la glorieta de Ivy, ya no desaparecen al mirar hacia abajo.",
+     "En el móvil, el mapa pequeño ya no tapa la barra de vida.",
      "La descarga al entrar ocupa menos, y también la memoria que usan las esculturas y los carteles.",
      "En &e/perfil&f, dentro de &eAjustes&f, eliges si tus amigos de Java te ven en su mapa.",
      "Escribe &e/recetas &fy el nombre de un objeto: eliges en una lista y ves cómo se fabrica.",
