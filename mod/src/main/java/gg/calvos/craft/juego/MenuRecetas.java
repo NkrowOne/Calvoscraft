@@ -345,6 +345,11 @@ final class MenuRecetas extends Compras {
 		return t.strip() + "…";
 	}
 
+	@Override
+	protected String figura() {
+		return Recetas.FIGURA;
+	}
+
 	private MutableComponent cabecera(String nombre, String frase, String foto) {
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, Titulos.TEXTO, frase, 132, Titulos.color(Recetas.FIGURA), false);
 		if (foto != null) {

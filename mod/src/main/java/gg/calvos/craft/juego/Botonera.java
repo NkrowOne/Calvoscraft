@@ -161,6 +161,11 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	/** En Bedrock, la figura de la cabecera, como en {@link Titulos}, o null si se sabe por el título. */
+	protected String figura() {
+		return null;
+	}
+
 	/** En Bedrock, cómo se ve si no es una lista, o null. */
 	protected Aspecto aspecto(String frase) {
 		return null;
@@ -198,7 +203,7 @@ abstract class Botonera extends ChestMenu {
 			}
 		}
 		botones.addAll(ultimos);
-		Formularios.lista(this.jugador, this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
+		Formularios.lista(this.jugador, this.figura(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
 		});
 	}
 

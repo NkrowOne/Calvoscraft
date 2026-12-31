@@ -482,10 +482,15 @@ public final class Formularios {
 
 	/** @param vale si al contestar sigue teniendo sentido: puede haberse ido lejos con el menú abierto */
 	static void lista(ServerPlayer j, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		lista(j, null, titulo, texto, botones, vale, alCerrar);
+	}
+
+	/** @param figura la de la cabecera, como en {@link Titulos}, o null si se sabe por el título */
+	static void lista(ServerPlayer j, String figura, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		if (Aspecto.caben(botones)) {
-			Aspecto.fichas(j, titulo(j, titulo), texto, botones, vale, alCerrar);
+			Aspecto.fichas(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
 		} else {
-			Aspecto.lista(j, titulo(j, titulo), texto, botones, vale, alCerrar);
+			Aspecto.lista(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
 		}
 	}
 

@@ -174,7 +174,7 @@ def fila():
                             }}],
                         }},
                         {"letra": {"type": "panel", "size": ["fill", "100%"], "controls": [{"texto": {
-                            "type": "label", "text": "#form_button_text", "color": SUAVE, "size": ["100%", "default"], "max_size": ["100%", 31], "shadow": False, "layer": 2,
+                            "type": "label", "text": "#form_button_text", "color": SUAVE, "size": ["100%", "default"], "max_size": ["100%", 34], "shadow": False, "layer": 2,
                             "text_alignment": "left", "anchor_from": "left_middle", "anchor_to": "left_middle", "line_padding": 1, "bindings": [de_la_lista("#form_button_text")],
                         }}]}},
                     ],

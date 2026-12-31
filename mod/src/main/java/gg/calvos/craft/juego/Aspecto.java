@@ -65,7 +65,9 @@ final class Aspecto {
 
 	// --- Las demás listas ---------------------------------------------------------------------------------------------
 
-	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*Monedas:.*\\R?");
+	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?");
+	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, y lo que se ve sin desplazarla. */
+	private static final int RENGLON = 50, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, LARGO = 4;
 
 	/**
 	 * Si una lista queda mejor como tarjetas: tiene bastantes botones, y todos con su dibujo.
@@ -80,10 +82,13 @@ final class Aspecto {
 		return t.equals("Volver") || t.equals("Cerrar");
 	}
 
-	/** Una lista de siempre con el color y la figura de su tema en la cabecera. */
-	static void lista(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
-		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), figura = Titulos.enBedrock(nombre);
-		Formularios.lista(j, new Aspecto(j, "listas", figura, dibujada(figura), nombre, "").titulo(!nombre.equals(titulo.strip())), texto, botones, vale, alCerrar);
+	/** Una lista de siempre con el color y la figura de su tema en la cabecera. Si el texto dejaría los botones fuera de la vista, va a su lado. */
+	static void lista(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
+		int renglones = Formularios.sinColor(texto).strip().lines().mapToInt(l -> Math.max(1, Math.ceilDiv(l.length(), RENGLON))).sum();
+		boolean alLado = !botones.isEmpty() && renglones >= LARGO && renglones * ALTO + botones.size() * ALTO_BOTON > A_LA_VISTA;
+		boolean saldo = !nombre.equals(titulo.strip()) || alLado && LINEA_DE_SALDO.matcher(texto).find();
+		Formularios.lista(j, new Aspecto(j, alLado ? "partes" : "listas", cual, dibujada(cual), nombre, "").titulo(saldo), saldo ? LINEA_DE_SALDO.matcher(texto).replaceAll("").strip() : texto, botones, vale, alCerrar);
 	}
 
 	private static String dibujada(String figura) {
@@ -91,9 +96,9 @@ final class Aspecto {
 	}
 
 	/** Una lista cualquiera, en tarjetas. Las monedas ya van en la cabecera: se quitan del título y del texto. */
-	static void fichas(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
-		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), figura = Titulos.enBedrock(nombre);
-		Aspecto a = new Aspecto(j, "fichas", figura, dibujada(figura), nombre, "");
+	static void fichas(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
+		Aspecto a = new Aspecto(j, "fichas", cual, dibujada(cual), nombre, "");
 		List<Boton> l = new ArrayList<>();
 		l.add(botones.stream().filter(Aspecto::salida).findFirst().map(b -> boton('n', "", Formularios.sinColor(b.texto()), null, b.accion())).orElse(VACIO));
 		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", b.texto(), b.imagen(), b.accion())));

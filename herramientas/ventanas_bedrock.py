@@ -1,4 +1,4 @@
-"""Las ventanas de Bedrock: la tienda con su ficha, el cuadro de tarjetas del perfil, el tapete de la ruleta, las tarjetas y la lista. Las junta generar_menus_bedrock.py: ejecutar ese.
+"""Las ventanas de Bedrock: la tienda con su ficha, el cuadro de tarjetas del perfil, el tapete de la ruleta, las tarjetas, la lista y la lista con su texto al lado. Las junta generar_menus_bedrock.py: ejecutar ese.
 
 Un formulario de Bedrock solo trae un título, un texto y botones. juego/Aspecto.java escribe al principio del título cómo hay que enseñarlo, en campos que miden siempre
 lo mismo, y aquí se leen con las expresiones del juego:
@@ -20,7 +20,7 @@ MARCA = VENTANA + COLOR + SALDO + FIGURA
 PESTANAS, ARTICULOS, POR_ARTICULO, COLUMNAS, TARJETAS, POR_FILA = 7, 48, 5, 4, 48, 6
 #: Las tarjetas de las demás listas, que llevan delante el botón de volver.
 SUELTAS, SUELTAS_POR_FILA = 50, 5
-VENTANAS = ("tienda", "cuadro", "ruleta", "fichas", "listas")
+VENTANAS = ("tienda", "cuadro", "ruleta", "fichas", "listas", "partes")
 #: Lo que va delante de lo que se lee en un botón: su papel y su precio, con una raya detrás.
 PAPEL, PRECIO = 1, 7
 BOTON = PAPEL + PRECIO + 1
@@ -272,6 +272,14 @@ def fichas():
         "calvos_lista_de_fichas": filas,
         # La lista de siempre, en estrecho, con el color y la figura de su tema.
         "calvos_listas": marco("listas", ["94%", "94%"], [320, 250], [{"dentro@server_form.long_form_panel": {}}], frase=False, nombre=(1.0, "100% - 74px")),
+        # La misma lista cuando su texto es largo: a la izquierda se lee y a la derecha están los botones, siempre a la vista. En un móvil sobra ancho y falta alto.
+        "calvos_partes": marco("partes", ["96%", "96%"], [500, 266], [
+            {"lectura": {"type": "panel", "size": ["54% - 6px", "100%"], **en("top_left"), "controls": [{"fondo": imagen("ficha", layer=0)}, {"texto": con_scroll("server_form.calvos_lectura", ["100% - 8px", "100% - 8px"], **en("center"), layer=1)}]}},
+            {"botones": con_scroll("server_form.calvos_botones", ["46%", "100%"], **en("top_right"))},
+        ], frase=False),
+        "calvos_lectura": {"type": "panel", "size": ["100% - 6px", "100%c + 8px"], **en("top_left"), "controls": [
+            DEL_TITULO, {"letras": letra(F, CLARO, **en("top_left", 4, 4), size=["100% - 8px", "default"], line_padding=1, text_alignment="left")}]},
+        "calvos_botones": {"type": "panel", "size": ["100% - 5px", "100%c"], **en("top_left"), "controls": [{"todos@server_form.long_form_dynamic_buttons_panel": {}}]},
     }
 
 
