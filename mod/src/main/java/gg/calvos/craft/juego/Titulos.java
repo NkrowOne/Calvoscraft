@@ -21,7 +21,7 @@ final class Titulos {
 		return switch (cual) {
 			case "vecinos" -> 0xB8602F;
 			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
-			case "busca", "armeria", "alerta" -> 0xA8383C;
+			case "busca", "armeria", "taller", "alerta" -> 0xA8383C;
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
@@ -39,7 +39,7 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos" -> "feria";
+			case "busca", "armeria", "taller", "amigos", "gestos", "ivy", "vecinos" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje" -> "ciudad";
@@ -67,9 +67,12 @@ final class Titulos {
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
-			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
+			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO -> "parcela";
 			case "Poner a la venta", "Cambiar el precio" -> "venta";
 			case "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
+			case Taller.TITULO, Taller.ARMAS, Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
+			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
+			case Recados.TITULO -> "vecinos";
 			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
@@ -86,7 +89,7 @@ final class Titulos {
 			case "Mi perfil · Ciudad" -> "poste";
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
-			default -> t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"

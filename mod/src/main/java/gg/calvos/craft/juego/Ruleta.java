@@ -101,7 +101,7 @@ final class Ruleta {
 		// Al aparecer, el rumbo viaja en 256 partes de vuelta: se redondea igual para que marco y tarjeta casen.
 		this.marca = Math.round((Math.toDegrees(Math.atan2(mirador.z - eje.z, mirador.x - eje.x)) - 90) * 256 / 360) * 360 / 256.0;
 		for (int i = 0; i < this.orden.length; i++) {
-			this.orden[i] = Premios.sacar(azar, false);
+			this.orden[i] = Premios.sacar(premio.capsula(), azar, false);
 		}
 		this.orden[GANA + MARGEN] = premio;
 		// Se para en cualquier punto de la tarjeta ganadora, a veces casi en el borde, y luego se centra.

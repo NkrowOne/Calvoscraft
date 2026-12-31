@@ -34,7 +34,8 @@ public final class Ordenes {
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.of(
 		"parcela", Set.of("ir", "ver", "quedarme", "amigo"), "monedas", Set.of("enviar"), "skin", Set.of("set", "clear", "reset", "refresh"),
-		"musica", Set.of("grabar", "subida"), "polymer", Set.of("creative"), "account", Set.of("changePassword")
+		"musica", Set.of("grabar", "subida"), "mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar"), "misiones", Set.of("entregar", "camino"),
+		"taller", Set.of("quitar", "ver", "poner", "objeto", "recuperar", "espalda", "canjear", "canjeado"), "polymer", Set.of("creative"), "account", Set.of("changePassword")
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
@@ -44,14 +45,17 @@ public final class Ordenes {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
+			"perfil", "pagar", "mercado", "armeria", "taller", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
-		VISIBLES.put("parcela", Set.of("lista", "libres", "visitar", "reclamar", "info", "opciones", "restaurar", "dejar"));
+		VISIBLES.put("parcela", Set.of("lista", "libres", "ambiente", "visitar", "reclamar", "info", "opciones", "restaurar", "dejar"));
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
+		VISIBLES.put("mercado", Set.of("encargos", "pedir"));
+		VISIBLES.put("misiones", Set.of("recados"));
+		VISIBLES.put("taller", Set.of("reparar", "armas", "feria", "vitrina"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios", "ganar"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
 		VISIBLES.put("voicechat", Set.of("invite", "join", "leave"));
@@ -72,6 +76,12 @@ public final class Ordenes {
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
 		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "comida", "pociones");
+		costumbre("taller", "reparar", "repair", "fix", "yunque", "anvil", "aspectos", "skins");
+		costumbre("taller feria", "instrumentos", "complementos", "espalda");
+		costumbre("taller vitrina", "vitrina");
+		costumbre("mercado encargos", "encargos", "encargo", "pedidos", "pedido", "secompra");
+		costumbre("misiones recados", "recados", "recado");
+		costumbre("parcela ambiente", "ambiente", "ambientes");
 		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
 		costumbre("pagar", "enviar", "pay");
 		costumbre("misiones", "mision", "vecinos", "quest", "quests");

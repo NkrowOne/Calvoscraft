@@ -874,6 +874,28 @@ def regalo():
 
 
 @icono
+def taller():
+    """Un martillo apoyado en un yunque."""
+    m = Mini(22, 28, 16)
+    H1, H2 = (112, 120, 138), (84, 92, 110)
+    m.caja(-5.4, 0, -4, 5.4, 2, 4, H2)
+    m.caja(-3.8, 2, -3, 3.8, 3.4, 3, H1)
+    m.caja(-2.4, 3.4, -2.2, 2.4, 6.4, 2.2, H2)
+    m.caja(-6, 6.4, -3.4, 6, 10.4, 3.4, H1)
+    m.caja(-9.4, 7.6, -2.2, -6, 10.4, 2.2, H1)
+    m.caja(6, 8.4, -2.8, 8, 10.4, 2.8, H1)
+    m.caja(-6, 10.4, -3.4, 6, 10.8, 3.4, HIERRO)
+    m.caja(-3, 10.8, -1.6, 2.4, 11.5, 0.6, (255, 150, 60), liso=True)
+    g = dict(gira=(0, 0, 38), centro=(0, 11, -2))
+    m.caja(-0.9, 13.6, -2.9, 0.9, 25, -1.1, MADERA, **g)
+    m.caja(-1.2, 21, -3.2, 1.2, 25.4, -0.8, ROJO2, **g)
+    m.caja(-4, 10.6, -4, 4, 14.4, 0, HIERRO, **g)
+    m.caja(-4.5, 10.3, -4.3, -2.7, 14.7, 0.3, ORO, **g)
+    m.caja(2.7, 10.3, -4.3, 4.5, 14.7, 0.3, ORO, **g)
+    return m
+
+
+@icono
 def juego_calva():
     """La cabeza del fraile, con su cerco de pelo y una pompa de champú."""
     m = Mini(20, 26, 22)

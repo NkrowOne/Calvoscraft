@@ -9,6 +9,8 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Tumbas;
 import gg.calvos.craft.ciudad.Vida;
+import gg.calvos.craft.juego.Ambientes;
+import gg.calvos.craft.juego.Armas;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Amigos;
@@ -30,6 +32,7 @@ import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Entradas;
 import gg.calvos.craft.juego.Existencias;
+import gg.calvos.craft.juego.Feria;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
@@ -60,6 +63,8 @@ import gg.calvos.craft.juego.Reinicio;
 import gg.calvos.craft.juego.Rotulos;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
+import gg.calvos.craft.juego.SeCompra;
+import gg.calvos.craft.juego.Taller;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
@@ -68,6 +73,7 @@ import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.AmigosPayload;
+import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
@@ -120,6 +126,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
@@ -169,6 +176,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Administradores.reservar(d);
 		});
 		Calvomatica.registrar();
+		Armas.registrar();
+		Feria.registrar();
+		Taller.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
@@ -231,6 +241,10 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
+			Armas.tick(s);
+			Feria.tick(s);
+			SeCompra.tick(s);
+			Ambientes.tick(s);
 			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
@@ -246,6 +260,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Juegos.desconectar(j);
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
+			Armas.salir(j.getUUID());
+			Feria.salir(j.getUUID());
+			Ambientes.salir(j.getUUID());
 			Luz.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());

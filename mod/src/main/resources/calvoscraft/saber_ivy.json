@@ -644,7 +644,7 @@
  "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
- "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
+ "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
  "respuesta": "Si te toca un gorro o un aura que ya tienes, recibes vales. Escribe \"/perfil\", entra en «Progreso» y «Mi colección», elige el que te falte y canjéalos: 5 si es raro, 15 si es épico y 50 si es ultrarraro."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",

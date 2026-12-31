@@ -452,6 +452,9 @@ public final class Misiones {
 				MenuMisiones.abrir(j, quien);
 				return "";
 			}
+			if (conocido && !atiende && Recados.hablar(j, quien)) {
+				return "";
+			}
 			if (!atiende) {
 				explicar(j, quien, conocido);
 			}
@@ -472,6 +475,9 @@ public final class Misiones {
 				MenuMisiones.abrir(j, quien);
 				return "";
 			}
+		}
+		if (conocido && !atiende && Recados.hablar(j, quien)) {
+			return "";
 		}
 		if (!atiende) {
 			explicar(j, quien, conocido);

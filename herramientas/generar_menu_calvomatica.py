@@ -168,11 +168,11 @@ def tirar(clase):
     else:
         boton(l, x, y, w, h, (CLARO, (240, 158, 34), (138, 78, 14)))
         l.texto("Tirar", x + w / 2, 95.6, 8.6, TINTA, "ms")
-        importe(l, x + w / 2, 100.4, "100", TINTA)
+        importe(l, x + w / 2, 100.4, str(clase), TINTA)
     return l.lista()
 
 
-def cinco(clase):
+def cinco(clase, precio):
     """El de cinco tiradas seguidas; apagado si no llegan las monedas."""
     l = Lienzo(132, 86, 44, 26)
     x, y, w, h = 135, 87.4, 38, 18.6
@@ -185,7 +185,58 @@ def cinco(clase):
         boton(l, x, y, w, h, ((255, 148, 120), (206, 54, 66), (104, 20, 34)))
         tinta = (255, 255, 255)
     l.texto("Tirar 5", x + w / 2, 95.6, 8.2, tinta, "ms")
-    importe(l, x + w / 2, 100.4, "500", tinta)
+    importe(l, x + w / 2 + (1 if precio > 200 else 0), 100.4, f"{precio * 5:,}".replace(",", ".") if precio * 5 >= 10000 else str(precio * 5), tinta)
+    return l.lista()
+
+
+#: Lo que lleva dentro cada cápsula (Premios.Capsula): su nombre, su precio, los dos colores de la bola y el dibujo.
+CAPSULAS = (("Clásica", 100, (236, 84, 84), (172, 36, 52)), ("De feria", 150, (250, 178, 52), (206, 106, 24)), ("De armas", 250, (124, 136, 232), (66, 70, 164)))
+
+
+def capsula(l, i, elegida):
+    """Una bola de la máquina: la mitad de arriba, de cristal, con lo que lleva dentro; la de abajo, de su color."""
+    _, _, color, sombra = CAPSULAS[i]
+    x, y = 15, 27 + 19 * i
+    if elegida:
+        l.disco(x, y, 10.6, (255, 220, 110, 70))
+        l.disco(x, y, 9.6, ORO)
+    else:
+        l.disco(x, y + 0.8, 9, HONDO)
+    l.disco(x, y, 8.4, (14, 22, 46))
+    l.disco(x, y, 7.6, (206, 226, 255) if elegida else (126, 148, 190))
+    if not elegida:
+        color, sombra = (tuple(round(c * 0.85) for c in q) for q in (color, sombra))
+    # La media bola de abajo y el aro que las une
+    l.forma([(x + 7.6 * math.cos(math.radians(a)), y + 7.6 * math.sin(math.radians(a))) for a in range(12, 169, 4)], tono(color, sombra, y, y + 8))
+    l.caja(x - 7.7, y + 0.5, 15.4, 2, 0.6, (250, 236, 200) if elegida else (170, 166, 168))
+    t = (24, 34, 70)
+    if i == 0:  # una chistera
+        l.caja(x - 2.4, y - 5.6, 4.8, 4.4, 0.6, t)
+        l.caja(x - 4.2, y - 1.8, 8.4, 1.2, 0.6, t)
+        l.caja(x - 2.4, y - 2.9, 4.8, 0.9, 0, (222, 70, 82))
+    elif i == 1:  # una corchea doble
+        l.caja(x - 2.6, y - 5.8, 6, 1.5, 0.3, t)
+        for dx in (-2.6, 2.4):
+            l.caja(x + dx, y - 5.6, 1, 4.6, 0.2, t)
+            l.disco(x + dx - 0.6, y - 1.3, 1.4, t)
+    else:  # una espada en diagonal
+        l.forma([(x + 4.2, y - 6), (x + 4, y - 4.2), (x - 1.2, y + 0.2), (x - 2.2, y - 0.8), (x + 2.4, y - 5.8)], t)
+        l.forma([(x - 3.6, y - 2.4), (x - 2.8, y - 3.1), (x + 0.6, y - 0.1), (x - 0.2, y + 0.4)], (196, 128, 26))
+    l.disco(x - 3.6, y - 4, 1.2, (255, 255, 255, 170))
+    l.caja(x - 4.4, y + 4, 3, 1.1, 0.5, (255, 255, 255, 60))
+
+
+def capsulas(elegida):
+    """La columna de las tres, y el nombre de la elegida en una cinta al pie de la máquina."""
+    l = Lienzo(2, 14, 88, 98)
+    for i in range(3):
+        capsula(l, i, i == elegida)
+    nombre, _, color, sombra = CAPSULAS[elegida]
+    w = 48
+    l.caja(46 - w / 2, 97.6, w, 11, 3.4, HONDO)
+    l.caja(46 - w / 2, 96.6, w, 11, 3.4, ORO)
+    l.caja(46 - w / 2 + 1, 97.6, w - 2, 9, 2.6, tono(color, sombra, 97, 107))
+    l.texto(nombre, 46, 104.6, 7, (255, 255, 255), "ms")
     return l.lista()
 
 
@@ -236,8 +287,10 @@ def main():
     letras = iter(range(0xE300, 0xE400))
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {"fondo": piezas(fondo(), X0, Y0, letras, prov, "calvomatica_fondo")}
-    trozos |= {k: piezas(tirar(k), 92, 86, letras, prov, f"calvomatica_{k}") for k in ("tirar", "gratis", "falta")}
-    trozos |= {f"cinco_{k}": piezas(cinco(k), 132, 86, letras, prov, f"calvomatica_cinco_{k}") for k in ("encendido", "apagado")}
+    trozos |= {k: piezas(tirar(k), 92, 86, letras, prov, f"calvomatica_{k}") for k in ("gratis", "falta")}
+    trozos |= {f"tirar_{n}": piezas(tirar(n), 92, 86, letras, prov, f"calvomatica_tirar_{n}") for _, n, _, _ in CAPSULAS}
+    trozos["capsulas"] = [piezas(capsulas(i), 2, 14, letras, prov, f"calvomatica_capsula{i}") for i in range(3)]
+    trozos |= {f"cinco_{k}_{n}": piezas(cinco(k, n), 132, 86, letras, prov, f"calvomatica_cinco_{k}_{n}") for k in ("encendido", "apagado") for _, n, _, _ in CAPSULAS}
     trozos["boleto"] = piezas(boleto(), 146, 18, letras, prov, "calvomatica_boleto")
     trozos["medidor"] = [piezas(medidor(n), 94, 68, letras, prov, f"calvomatica_medidor{n}") for n in range(21)]
     fuentes = RES / "font"
@@ -251,8 +304,9 @@ if __name__ == "__main__":
     # Para verlo sin abrir el juego: python3 generar_menu_calvomatica.py ver.png
     if len(sys.argv) > 1:
         im = fondo()
-        im.alpha_composite(tirar("tirar"), ((92 - X0) * E, (86 - Y0) * E))
-        im.alpha_composite(cinco("encendido"), ((132 - X0) * E, (86 - Y0) * E))
+        im.alpha_composite(tirar(150), ((92 - X0) * E, (86 - Y0) * E))
+        im.alpha_composite(cinco("encendido", 150), ((132 - X0) * E, (86 - Y0) * E))
+        im.alpha_composite(capsulas(1), ((2 - X0) * E, (14 - Y0) * E))
         im.alpha_composite(medidor(9), ((94 - X0) * E, (68 - Y0) * E))
         im.alpha_composite(boleto(), ((146 - X0) * E, (18 - Y0) * E))
         im.save(sys.argv[1])

@@ -304,7 +304,7 @@ public final class Ventanas {
 		return i;
 	}
 
-	private static DialogBody ficha(ItemStack dibujo, String t) {
+	static DialogBody ficha(ItemStack dibujo, String t) {
 		return new ItemBody(ItemStackTemplate.fromNonEmptyStack(dibujo), Optional.of(new PlainMessage(Texto.de(t), 230)), false, false, 16, 16);
 	}
 
@@ -629,6 +629,7 @@ public final class Ventanas {
 			}
 			botones.add(boton("grass_block", "&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
 			botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
+			botones.add(boton("firefly_bush", "&dAmbiente", "&7Noche, nieve o pétalos para quien entre", 220, orden("/parcela ambiente")));
 			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar) {
 				botones.add(t.venta > 0 ? boton("oak_hanging_sign", "&6Gestionar la venta", "&7Cambia el precio o retírala de la venta", 220, orden("/inmobiliaria ver " + p.id()))
 					: boton("oak_hanging_sign", "&6Poner en venta", "&7Véndela a otro jugador por monedas", 220, orden("/inmobiliaria vender " + p.id())));
@@ -703,6 +704,6 @@ public final class Ventanas {
 	}
 
 	static void calvomatica(ServerPlayer j) {
-		MenuCalvomatica.abrir(j);
+		MenuCalvomatica.abrir(j, Premios.Capsula.CLASICA);
 	}
 }

@@ -581,6 +581,14 @@ def miniatura(forma, dibujo, medio, grande, lado):
     return lienzo.resize((lado, lado), Image.Resampling.LANCZOS)
 
 
+MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
+#: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
+BASES_ARMA = {
+    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon")},
+    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "enredadera": ["bow"], "ballesta": ["crossbow"],
+}
+
+
 def gorros():
     """Los premios que se llevan en la cabeza: en Java son un papel con otro modelo, y Geyser lo cambia por un objeto propio según ese modelo."""
     modelos = sorted(q.stem for q in (RES / "models/item").glob("gorro_*.json"))
@@ -588,15 +596,20 @@ def gorros():
     # De los de las obras, los que se ponen: tienen cómo verse en la mano.
     modelos += [f"obra/{q.stem}" for q in sorted((RES / "models/item/obra").glob("*.json")) if "display" in json.loads(q.read_text())]
     modelos += ["torneo/copa"]  # La que levanta quien ganó el torneo.
+    # Las armas y los objetos de feria (generar_armas.py). Las posturas al tensar y la pompa suelta son solo de Java.
+    modelos += [f"arma/{q.stem}" for q in sorted((RES / "models/item/arma").glob("*.json")) if not q.stem[-1].isdigit() and q.stem != "pompa"]
     iconos, formas = {}, []
     for carpeta in ("attachables", "textures/items/calvoscraft", "textures/entity/gorro", "models/entity/gorro", "animations/gorro"):
         shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
-    definiciones = []
+    definiciones, herramientas = [], {}
     for m in modelos:
-        n = m.replace("/", "_") if m.startswith("gorro_") else "gorro_" + (m.replace("/", "_") if m.startswith("torneo/") else m.split("/")[1])
+        arma = m.startswith("arma/")
+        n = m.replace("/", "_") if m.startswith("gorro_") or arma else "gorro_" + (m.replace("/", "_") if m.startswith("torneo/") else m.split("/")[1])
         atlas = Atlas()
         capas = cubos(m, atlas, 1, (0, 8, 0))
         todos = [c for q in capas.values() for c in q]
+        if arma:
+            todos = esculpida(todos)
         menor = [min(c["origin"][i] for c in todos) for i in range(3)]
         mayor = [max(c["origin"][i] + c["size"][i] for c in todos) for i in range(3)]
         medio, grande = [r((p + q) / 2) for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor))
@@ -618,8 +631,11 @@ def gorros():
             posturas[f"animation.calvoscraft.{n}.{nombre}"] = {"loop": True, "bones": {
                 "gorro": mano, "x": {"rotation": [-gx, 0, 0], "position": [-tx, ty, tz], "scale": d["scale"][0]}, "y": {"rotation": [0, -gy, 0]}, "z": {"rotation": [0, 0, gz]}}}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
-        guardar(BEDROCK / f"attachables/{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
-            "identifier": f"calvoscraft:{n}", "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, "textures": {"default": f"textures/entity/gorro/{n}", "enchanted": "textures/misc/enchanted_item_glint"},
+        # Un aspecto se ve en objetos distintos (una espada de hierro, otra de diamante…), y cada uno es otro objeto de Bedrock con el mismo dibujo.
+        bases = BASES_ARMA.get(m.split("/")[-1], []) if arma else []
+        for quien in (n, *(f"{n}_{b}" for b in bases)):
+            guardar(BEDROCK / f"attachables/{quien}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+            "identifier": f"calvoscraft:{quien}", "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, "textures": {"default": f"textures/entity/gorro/{n}", "enchanted": "textures/misc/enchanted_item_glint"},
             "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {a: f"animation.calvoscraft.{n}.{a}" for a in ("puesto", "mano", "primera")},
             "scripts": {"pre_animation": ["v.puesto = c.item_slot == 'head';"],
                         "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
@@ -627,7 +643,9 @@ def gorros():
         guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
         iconos[f"calvoscraft_{n}"] = {"textures": f"textures/items/calvoscraft/{n}"}
         definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
-                             "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "head"}}})
+                             "components": {"minecraft:max_stack_size": 1, **({} if arma else {"minecraft:equippable": {"slot": "head"}})}})
+        for b in bases:
+            herramientas.setdefault(f"minecraft:{b}", []).append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}_{b}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True, "display_handheld": True}})
     iconos.update({f"calvoscraft_base_{n}": {"textures": f"textures/calvoscraft/base_{n}"} for n in ("atril", "torreta")})
     hoja = BEDROCK / "textures/item_texture.json"
     # Los de los muebles los pone generar_muebles_bedrock.py.
@@ -637,7 +655,7 @@ def gorros():
     # El Centinela y la torreta sin colocar: van con ellos porque también son un papel. Su dibujo lo hace obras().
     for n in ("atril", "torreta"):
         definiciones.append({"type": "definition", "model": f"calvoscraft:base/objeto_{n}", "bedrock_identifier": f"calvoscraft:base_{n}", "bedrock_options": {"icon": f"calvoscraft_base_{n}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 16}})
-    guardar(EQUIVALENCIAS, {"format_version": 2, "items": {"minecraft:paper": definiciones}})
+    guardar(EQUIVALENCIAS, {"format_version": 2, "items": {"minecraft:paper": definiciones, **herramientas}})
     print(len(modelos), "gorros,", sum(len(q["bones"][3]["cubes"]) for q in formas), "cubos")
 
 
@@ -654,8 +672,11 @@ def ruleta():
     dibujos = json.loads((DATOS / "tarjetas.json").read_text())
     rareza = {nombre: "PELUSILLA MECHON MELENA CALVA".split().index(q) for q, nombre, _ in generar_tarjetas.premios()}
     # La hoja se guarda por rarezas para que elegir una al azar sea una cuenta.
-    niveles = [[n for n, k in enumerate(dibujos) if rareza[k] == q] for q in range(4)]
-    puestos = [n for q in niveles for n in q]
+    orden = list(dibujos)
+    niveles = [[[orden.index(k) for _, k, _ in c if rareza[k] == q] for q in range(4)] for c in generar_tarjetas.capsulas()]
+    puestos = [n for c in niveles for q in c for n in q]
+    # Dónde empieza cada rareza de cada cápsula, y cuántas tarjetas tiene.
+    desde = [[sum(map(len, sum(niveles, [])[:c * 4 + q])) for q in range(4)] for c in range(len(niveles))]
     pesos = [int(m) for m in re.findall(r'"&\w", 0x\w+, (\d+), \d+\)', PREMIOS)]
     assert len(pesos) == 4 and sum(pesos) == 100
     tintes = [tuple(int(m[i:i + 2], 16) / 255 for i in (0, 2, 4)) for m in re.findall(r'"&\w", 0x(\w{6}), \d+, \d+\)', PREMIOS)]
@@ -683,7 +704,7 @@ def ruleta():
             texturas[f"p{n}"] = "textures/entity/ruleta/vale"
             continue
         objeto = "white_wool" if objetos.get(nombre) == "wool" else objetos.get(nombre, "nether_star")
-        texturas[f"p{n}"] = "textures/" + (gorros[f"calvoscraft:gorro_{claves[nombre]}"] if claves[nombre] else iconos[objeto])
+        texturas[f"p{n}"] = "textures/" + (gorros[f"calvoscraft:{'' if claves[nombre].startswith('arma/') else 'gorro_'}{claves[nombre]}"] if claves[nombre] else iconos[objeto])
     # El color va en el dibujo: el material de las entidades no hace caso de «color». Primero, el de cada rareza; en las bombillas, además, los dos de siempre y el blanco.
     for n, propios in (("marco", tintes), ("destello", tintes), ("bombillas", [*tintes, (1, 0.847, 0.29), (0.56, 0.89, 1), (1, 1, 1)])):
         rojo, verde, azul, alfa = Image.open(letra / f"{n}.png").convert("RGBA").split()
@@ -750,13 +771,16 @@ def ruleta():
                       f"t.a = math.abs(math.sin(t.n * 127.1 + {P('semilla')} * 47.3)) * 971.7; t.a = (t.a - math.floor(t.a)) * 100;"
                       "t.b = math.abs(math.sin(t.n * 211.7 + v.p0 * 13.1)) * 677.3; t.b = t.b - math.floor(t.b);".replace("v.p0", P("semilla"))
                       + "v.c%d = t.n == %d ? v.premio : (%s);" % (i, GANA, " : ".join(
-                          [f"t.a < {sum(pesos[:q + 1])} ? {sum(map(len, niveles[:q]))} + math.floor(t.b * {len(niveles[q])})" for q in range(3)] + [f"{sum(map(len, niveles[:3]))} + math.floor(t.b * {len(niveles[3])})"])))
-    saltos = [sum(map(len, niveles[:q])) for q in range(1, 4)]
-    nivel = lambda c: f"({c} < {saltos[0]} ? 0 : {c} < {saltos[1]} ? 1 : {c} < {saltos[2]} ? 2 : 3)"
+                          [f"t.a < {sum(pesos[:q + 1])} ? v.b{q} + math.floor(t.b * v.n{q})" for q in range(3)] + ["v.b3 + math.floor(t.b * v.n3)"])))
+    nivel = lambda c: f"({c} < v.b1 ? 0 : {c} < v.b2 ? 1 : {c} < v.b3 ? 2 : 3)"
+    # La cápsula es la del premio: las que pasan salen de la misma.
+    segun = lambda valores: f"(v.premio < {desde[1][0]} ? {valores[0]} : v.premio < {desde[2][0]} ? {valores[1]} : {valores[2]})"
+    cuales = " ".join(f"v.b{q} = {segun([d[q] for d in desde])}; v.n{q} = {segun([len(c[q]) for c in niveles])};" for q in range(4))
     antes = [
         # Cada cambio de fase guarda el momento: 0, gira; 1, se le mete prisa; 2, se centra; 3, enseña el premio.
         f"{P('fase')} != v.fase ? {{ v.fase = {P('fase')}; v.desde = q.life_time; }};",
         f"v.premio = {P('premio')};",
+        cuales,
         f"t.u = v.fase == 1 ? math.clamp((q.life_time - v.desde) / {PRISA}, 0, 1) : math.clamp(q.life_time / {GIRO}, 0, 1);",
         f"t.q = v.fase == 1 ? 1 - (1 - t.u) * (1 - t.u) : 1 - math.pow(1 - t.u, 3.1);",
         f"t.d = v.fase == 1 ? {P('sale')} : 0;",

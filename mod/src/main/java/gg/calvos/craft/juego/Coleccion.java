@@ -193,13 +193,19 @@ final class Coleccion {
 	private static Accion calvomatica() {
 		return Accion.ir("Ir a la Calvomática", j -> {
 			if (Viajes.enCasa(j)) {
-				MenuCalvomatica.abrir(j);
+				MenuCalvomatica.abrir(j, Premios.Capsula.CLASICA);
 			}
 		});
 	}
 
 	/** Si ya tiene ese adorno: puesto, en el inventario o en el baúl. */
 	static boolean repetido(ServerPlayer j, Premios.Premio p) {
+		if (p.arma() != null) {
+			return Armas.tiene(j.getUUID(), p.arma());
+		}
+		if (p.feria() != null) {
+			return Feria.tiene(j.getUUID(), p.feria());
+		}
 		return p.aura() != null ? Parcelas.cuenta(j.getUUID()).auras.contains(p.aura().clave()) : Premios.esGorro(p) && donde(j, es(p.nombre())) != Sitio.NINGUNO;
 	}
 

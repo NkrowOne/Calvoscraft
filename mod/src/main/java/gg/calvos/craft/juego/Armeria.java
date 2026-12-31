@@ -371,6 +371,9 @@ public final class Armeria {
 					this.escaparate(hueco + 1 + c, i, this.notas(a, precio), x -> this.pedir(a, precio));
 				}
 			}
+			if (this.pestana == Pestana.ARMAS) {
+				this.escaparate(Toldo.PRIMERO + Toldo.PASO * 2 + 8, icono(Items.ANVIL, "&fTaller"), List.of(linea("&7Repara tu equipo y cambia el aspecto de tus armas")), x -> this.irse(q -> Taller.abrir(q)));
+			}
 			if (this.pestana == Pestana.BASICO) {
 				int atril = Bases.precio(this.jugador.getUUID(), PiezaBase.Cual.ATRIL);
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 6, PiezaBase.objeto("atril", "Centinela"), atril, "Protege tu base del mundo salvaje", v -> Bases.comprar(this.jugador, PiezaBase.Cual.ATRIL, v));

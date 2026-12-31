@@ -1,0 +1,454 @@
+package gg.calvos.craft.juego;
+
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Premios.Rareza;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Las armas exclusivas. Se gana el aspecto, que se pone en el arma propia: el daño, la velocidad y el alcance son los del arma. La habilidad solo funciona con criaturas hostiles, así que no da ventaja ante otros jugadores.
+ * El aspecto es de quien lo ha ganado: en manos de otro, el arma vuelve a verse como siempre. Los modelos salen de herramientas/generar_armas.py.
+ */
+public final class Armas {
+	private static final String MARCA = "calvoscraft_arma";
+	/** Cada cuánto se repasa lo que lleva cada uno en la mano, en ticks. */
+	private static final int REPASO = 20;
+	/** Victorias para las dos que se ganan luchando. */
+	static final int REYES = 10, TEJEDORAS = 3;
+
+	enum Tipo {
+		ESPADA("Espada", i -> i.is(ItemTags.SWORDS)), HACHA("Hacha", i -> i.is(ItemTags.AXES)), AZADA("Azada", i -> i.is(ItemTags.HOES)), ARCO("Arco", i -> i.is(Items.BOW)),
+		BALLESTA("Ballesta", i -> i.is(Items.CROSSBOW)), TRIDENTE("Tridente", i -> i.is(Items.TRIDENT)), MAZA("Maza", i -> i.is(Items.MACE));
+
+		final String nombre;
+		final Predicate<ItemStack> es;
+
+		Tipo(String nombre, Predicate<ItemStack> es) {
+			this.nombre = nombre;
+			this.es = es;
+		}
+	}
+
+	/** @param como cómo se consigue la que no sale en la cápsula, o null */
+	record Arma(String clave, String nombre, Rareza rareza, Tipo tipo, String que, String como) {
+		String modelo() {
+			return "calvoscraft:arma/" + this.clave;
+		}
+
+		/** Vales que cuesta elegirla: el doble que un adorno. */
+		int canje() {
+			return this.rareza.canje() * 2;
+		}
+	}
+
+	static final List<Arma> TODAS = List.of(
+		new Arma("medianoche", "Medianoche", Rareza.CALVA, Tipo.ESPADA, "De noche, cada cuarto golpe lanza una media luna que atraviesa a las criaturas.", null),
+		new Arma("brasa", "Brasa", Rareza.CALVA, Tipo.ESPADA, "Al encadenar tres golpes, la hoja se enciende y prende fuego a la criatura.", null),
+		new Arma("verbena", "La Verbena", Rareza.MELENA, Tipo.HACHA, "La criatura que vences estalla en fuegos artificiales y daña a las de alrededor.", null),
+		new Arma("espeton", "El Espetón", Rareza.MELENA, Tipo.TRIDENTE, "La carne y el pescado que consigues con él salen ya cocinados.", null),
+		new Arma("enredadera", "Enredadera", Rareza.MELENA, Tipo.ARCO, "Las flechas sujetan a la criatura con raíces durante un segundo.", null),
+		new Arma("campanazo", "Campanazo", Rareza.MELENA, Tipo.MAZA, "Suena como una campana y aturde un segundo a las criaturas cercanas.", null),
+		new Arma("guadana", "Siega", Rareza.MELENA, Tipo.AZADA, "Cosecha de una vez los cultivos maduros de alrededor y los vuelve a plantar.", null),
+		new Arma("ballesta", "Ballesta de Feria", Rareza.MELENA, Tipo.BALLESTA, "El proyectil estalla en confeti y empuja a las criaturas cercanas.", null),
+		new Arma("sarten", "Sartén de la Abuela", Rareza.MECHON, Tipo.ESPADA, "Resuena con cada golpe y aturde a la criatura durante un instante.", null),
+		new Arma("jamon", "Pata de Jamón", Rareza.MECHON, Tipo.ESPADA, "Cada criatura hostil que vences te quita algo de hambre.", null),
+		new Arma("rey", "Mecha Corta", Rareza.CALVA, Tipo.ESPADA, "Suelta chispas y empuja con más fuerza a las criaturas.", "Vence " + REYES + " veces al Rey Creeper."),
+		new Arma("colmillo", "Colmillo de la Tejedora", Rareza.CALVA, Tipo.ESPADA, "Envenena a las criaturas durante cuatro segundos.", "Vence a la Tejedora en " + TEJEDORAS + " noches de caza.")
+	);
+
+	/** Lo que se cocina al vencer con El Espetón. */
+	private static final Map<Item, Item> COCINA = Map.of(
+		Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP, Items.CHICKEN, Items.COOKED_CHICKEN, Items.MUTTON, Items.COOKED_MUTTON, Items.RABBIT, Items.COOKED_RABBIT, Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON
+	);
+	/** El color de la anilla, según el material: quien la ve sabe qué arma es en realidad. */
+	private static final Map<String, Integer> MATERIALES = Map.of(
+		"wooden", 0xA8713E, "stone", 0x8E939C, "copper", 0xE08A5E, "iron", 0xEDF1F6, "golden", 0xFFD23F, "diamond", 0x4DEBE0, "netherite", 0x5B4256
+	);
+	private static final int[] CONFETI = {0xFF5478, 0xFFD646, 0x5AE2A0, 0x6EC4FF, 0xC48BFF};
+
+	/** Los golpes seguidos de cada uno y cuándo fue el último. */
+	private record Golpes(int van, int cuando) {
+	}
+
+	private static final Map<UUID, Golpes> GOLPES = new HashMap<>();
+	/** El daño de una habilidad no despierta otra. */
+	private static boolean dentro;
+
+	private Armas() {
+	}
+
+	public static void registrar() {
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victima, fuente, base, dano, bloqueado) -> {
+			if (!bloqueado && dano > 0) {
+				usar(victima, fuente, false);
+			}
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((victima, fuente) -> usar(victima, fuente, true));
+		PlayerBlockBreakEvents.AFTER.register((nivel, j, p, estado, b) -> {
+			if (nivel instanceof ServerLevel n && j instanceof ServerPlayer quien && estado.getBlock() instanceof CropBlock c && c.isMaxAge(estado) && "guadana".equals(activa(quien, quien.getMainHandItem()))) {
+				segar(n, quien, p, estado);
+			}
+		});
+	}
+
+	static Arma de(String clave) {
+		return TODAS.stream().filter(a -> a.clave.equals(clave)).findFirst().orElse(null);
+	}
+
+	static boolean tiene(UUID id, Arma a) {
+		return Parcelas.cuenta(id).armas.contains(a.clave);
+	}
+
+	// --- El aspecto ---------------------------------------------------------------------------------------------
+
+	/** La clave del aspecto que lleva puesto, o null. */
+	static String puesto(ItemStack i) {
+		CustomData d = i.get(DataComponents.CUSTOM_DATA);
+		return d == null ? null : d.copyTag().getString(MARCA).orElse(null);
+	}
+
+	private static int material(ItemStack i) {
+		String n = BuiltInRegistries.ITEM.getKey(i.getItem()).getPath();
+		return MATERIALES.entrySet().stream().filter(e -> n.startsWith(e.getKey())).map(Map.Entry::getValue).findFirst().orElse(0xD8DCE4);
+	}
+
+	static void poner(ItemStack i, Arma a) {
+		quitar(i);
+		CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.putString(MARCA, a.clave));
+		i.set(DataComponents.ITEM_MODEL, Identifier.parse(a.modelo()));
+		i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(material(i))));
+		List<Component> l = new ArrayList<>();
+		l.add(Texto.de(a.rareza.color + a.nombre));
+		ItemLore antes = i.get(DataComponents.LORE);
+		if (antes != null) {
+			l.addAll(antes.lines());
+		}
+		i.set(DataComponents.LORE, new ItemLore(l));
+	}
+
+	/** Para enseñarla en un menú o al salir de la cápsula: no es un arma. */
+	static ItemStack muestra(Arma a) {
+		ItemStack i = new ItemStack(Items.PAPER);
+		i.set(DataComponents.ITEM_NAME, Texto.de(a.rareza.color + a.nombre));
+		i.set(DataComponents.ITEM_MODEL, Identifier.parse(a.modelo()));
+		i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(MATERIALES.get("iron"))));
+		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + a.que), Texto.de(a.rareza.color + a.rareza.nivel + " &7· " + a.tipo.nombre))));
+		return i;
+	}
+
+	static void quitar(ItemStack i) {
+		Arma a = de(puesto(i));
+		if (a == null) {
+			return;
+		}
+		CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.remove(MARCA));
+		// Al dejar el modelo de serie, el objeto vuelve a ser igual que uno nuevo.
+		i.set(DataComponents.ITEM_MODEL, i.getItem().components().get(DataComponents.ITEM_MODEL));
+		i.remove(DataComponents.CUSTOM_MODEL_DATA);
+		ItemLore l = i.get(DataComponents.LORE);
+		if (l != null) {
+			List<Component> quedan = l.lines().stream().filter(x -> !x.getString().equals(a.nombre)).toList();
+			i.set(DataComponents.LORE, new ItemLore(quedan));
+		}
+	}
+
+	/** Su inventario de supervivencia: mientras construye o juega lleva otro, que se borra. */
+	static boolean lleva(ServerPlayer j) {
+		return j.isAlive() && !j.isSpectator() && Sesion.iniciada(j) && !Obra.activa(j) && !Juegos.juega(j);
+	}
+
+	/** El aspecto que cuenta para la habilidad: solo el de su dueño y con el arma que le toca. */
+	private static String activa(ServerPlayer j, ItemStack i) {
+		Arma a = i == null ? null : de(puesto(i));
+		return a != null && a.tipo.es.test(i) && tiene(j.getUUID(), a) && lleva(j) ? a.clave : null;
+	}
+
+	public static void tick(MinecraftServer s) {
+		if (s.getTickCount() % REPASO != 0) {
+			return;
+		}
+		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
+			for (EquipmentSlot m : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+				ItemStack i = j.getItemBySlot(m);
+				Arma a = i.isEmpty() ? null : de(puesto(i));
+				if (a == null) {
+					continue;
+				}
+				if (!tiene(j.getUUID(), a) || !a.tipo.es.test(i)) {
+					quitar(i);
+					continue;
+				}
+				// Si la han mejorado en la mesa de herrería, el color de la anilla cambia.
+				CustomModelData c = i.get(DataComponents.CUSTOM_MODEL_DATA);
+				if (c == null || !Optional.of(material(i)).equals(c.colors().stream().findFirst())) {
+					i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(material(i))));
+				}
+			}
+		}
+	}
+
+	public static void salir(UUID id) {
+		GOLPES.remove(id);
+	}
+
+	// --- Las que se ganan luchando ------------------------------------------------------------------------------
+
+	/** Una victoria más ante el Rey Creeper o la Tejedora. */
+	static void victoria(UUID id, String arma) {
+		Arma a = de(arma);
+		int hacen = arma.equals("rey") ? REYES : TEJEDORAS;
+		Parcelas.cambiar(id, c -> c.victorias.merge(arma, 1, Integer::sum));
+		if (Parcelas.cuenta(id).victorias.get(arma) < hacen || tiene(id, a)) {
+			return;
+		}
+		Parcelas.cambiar(id, c -> c.armas.add(arma));
+		ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+		String texto = "&fHas conseguido el arma exclusiva " + a.rareza.color + "&l" + a.nombre + "&f. ";
+		if (j == null) {
+			Parcelas.cambiar(id, c -> c.avisos.add(texto + "Pónsela a tu espada en el taller de Casilda."));
+		} else {
+			j.sendSystemMessage(Texto.aviso(texto).append(Texto.boton("&a[Ver el arma]", "/taller ver " + arma, "&7Se pone en el taller de Casilda")));
+		}
+	}
+
+	// --- Las habilidades ----------------------------------------------------------------------------------------
+
+	private static void usar(LivingEntity v, DamageSource f, boolean muere) {
+		if (dentro || !(v instanceof Enemy) || !(f.getEntity() instanceof ServerPlayer j) || !(v.level() instanceof ServerLevel nivel)) {
+			// El Espetón cocina también lo de los animales, que no son hostiles.
+			if (!dentro && muere && f.getEntity() instanceof ServerPlayer j && v.level() instanceof ServerLevel nivel && "espeton".equals(activa(j, f.getWeaponItem()))) {
+				cocinar(nivel, v);
+			}
+			return;
+		}
+		String a = activa(j, f.getWeaponItem());
+		if (a == null) {
+			return;
+		}
+		dentro = true;
+		try {
+			if (muere) {
+				vencer(a, nivel, j, v);
+			} else {
+				golpear(a, nivel, j, v);
+			}
+		} finally {
+			dentro = false;
+		}
+	}
+
+	private static void vencer(String a, ServerLevel nivel, ServerPlayer j, LivingEntity v) {
+		Vec3 p = centro(v);
+		switch (a) {
+			case "verbena" -> {
+				confeti(nivel, p, 26, 1.2);
+				nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, 40, 0.1, 0.1, 0.1, 0.2);
+				sonar(nivel, p, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9F, 1.1F);
+				cerca(nivel, v, 3).forEach(x -> x.hurtServer(nivel, nivel.damageSources().playerAttack(j), 4));
+			}
+			case "espeton" -> cocinar(nivel, v);
+			case "jamon" -> {
+				j.getFoodData().eat(1, 0.6F);
+				sonar(nivel, j.position(), SoundEvents.GENERIC_EAT.value(), 0.5F, 1.1F);
+			}
+			default -> {
+			}
+		}
+	}
+
+	private static void golpear(String a, ServerLevel nivel, ServerPlayer j, LivingEntity v) {
+		Vec3 p = centro(v);
+		switch (a) {
+			case "medianoche" -> {
+				if (nivel.isDarkOutside() && golpes(j, 200) % 4 == 0) {
+					medialuna(nivel, j);
+				}
+			}
+			case "brasa" -> {
+				int n = golpes(j, 60);
+				nivel.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, Math.min(12, 3 * n), 0.25, 0.3, 0.25, 0.03);
+				if (n >= 3) {
+					v.igniteForSeconds(4);
+					sonar(nivel, p, SoundEvents.FIRECHARGE_USE, 0.35F, 1.3F);
+				}
+			}
+			case "rey" -> {
+				nivel.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 14, 0.3, 0.4, 0.3, 0.25);
+				sonar(nivel, p, SoundEvents.CREEPER_PRIMED, 0.35F, 1.7F);
+				empujar(v, j.position(), 0.55);
+			}
+			case "colmillo" -> {
+				v.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0), j);
+				nivel.sendParticles(new DustParticleOptions(0x7EE260, 1), p.x, p.y, p.z, 10, 0.3, 0.4, 0.3, 0);
+			}
+			case "campanazo" -> {
+				sonar(nivel, p, SoundEvents.BELL_BLOCK, 1.2F, 0.9F);
+				nivel.sendParticles(ParticleTypes.NOTE, p.x, p.y + 1, p.z, 5, 0.6, 0.3, 0.6, 1);
+				aturdir(v, 20);
+				cerca(nivel, v, 4).forEach(x -> aturdir(x, 20));
+			}
+			case "enredadera" -> {
+				aturdir(v, 20);
+				hojas(nivel, v);
+				sonar(nivel, p, SoundEvents.AZALEA_LEAVES_PLACE, 0.9F, 0.8F);
+			}
+			case "sarten" -> {
+				sonar(nivel, p, SoundEvents.ANVIL_LAND, 0.35F, 1.5F + nivel.getRandom().nextFloat() * 0.25F);
+				nivel.sendParticles(ParticleTypes.CRIT, p.x, v.getY() + v.getBbHeight(), p.z, 8, 0.3, 0.1, 0.3, 0.1);
+				aturdir(v, 12);
+			}
+			case "ballesta" -> {
+				confeti(nivel, p, 36, 0.9);
+				sonar(nivel, p, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 0.7F, 1.3F);
+				cerca(nivel, v, 3).forEach(x -> empujar(x, p, 0.5));
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** Cuántos golpes lleva seguidos, contando este. @param margen ticks que pueden pasar entre dos */
+	private static int golpes(ServerPlayer j, int margen) {
+		int ahora = CalvosCraft.servidor().getTickCount();
+		Golpes g = GOLPES.merge(j.getUUID(), new Golpes(1, ahora), (a, b) -> ahora - a.cuando > margen ? b : new Golpes(a.van + 1, ahora));
+		return g.van;
+	}
+
+	private static Vec3 centro(LivingEntity v) {
+		return v.position().add(0, v.getBbHeight() * 0.6, 0);
+	}
+
+	private static void sonar(ServerLevel nivel, Vec3 p, SoundEvent s, float volumen, float tono) {
+		nivel.playSound(null, p.x, p.y, p.z, s, SoundSource.PLAYERS, volumen, tono);
+	}
+
+	/** Las demás criaturas hostiles de alrededor. */
+	private static List<LivingEntity> cerca(ServerLevel nivel, LivingEntity v, double radio) {
+		return nivel.getEntitiesOfClass(LivingEntity.class, v.getBoundingBox().inflate(radio), x -> x != v && x instanceof Enemy && x.isAlive());
+	}
+
+	private static void aturdir(LivingEntity v, int ticks) {
+		v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 6, false, false));
+	}
+
+	private static void empujar(LivingEntity v, Vec3 desde, double fuerza) {
+		v.knockback(fuerza, desde.x - v.getX(), desde.z - v.getZ(), v.damageSources().generic(), 0);
+	}
+
+	static void confeti(ServerLevel nivel, Vec3 p, int cuanto, double abre) {
+		for (int c : CONFETI) {
+			nivel.sendParticles((ParticleOptions) new DustParticleOptions(c, 1.1F), p.x, p.y, p.z, cuanto / CONFETI.length, abre, abre * 0.7, abre, 0);
+		}
+	}
+
+	private static void hojas(ServerLevel nivel, LivingEntity v) {
+		for (int i = 0; i < 14; i++) {
+			double a = i * 0.9, r = v.getBbWidth() * 0.7;
+			nivel.sendParticles(new DustParticleOptions(i % 4 == 0 ? 0xFF9EC6 : 0x62B040, 1.1F), v.getX() + Math.cos(a) * r, v.getY() + v.getBbHeight() * i / 14, v.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+		}
+	}
+
+	/** Avanza seis bloques por delante, abierta en arco, y alcanza a cada criatura una vez. */
+	private static void medialuna(ServerLevel nivel, ServerPlayer j) {
+		Vec3 mira = Vec3.directionFromRotation(0, j.getYRot()), lado = new Vec3(-mira.z, 0, mira.x), ojos = j.position().add(0, 1.1, 0);
+		sonar(nivel, ojos, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5F, 1.8F);
+		for (int k = 1; k <= 6; k++) {
+			for (int i = -4; i <= 4; i++) {
+				Vec3 q = ojos.add(mira.scale(k + 0.6 - i * i * 0.07)).add(lado.scale(i * 0.32));
+				nivel.sendParticles(new DustParticleOptions(i % 2 == 0 ? 0x9E8CFF : 0xFFF6CE, 1), q.x, q.y, q.z, 1, 0, 0, 0, 0);
+			}
+		}
+		Vec3 medio = ojos.add(mira.scale(3.4));
+		for (LivingEntity x : nivel.getEntitiesOfClass(LivingEntity.class, j.getBoundingBox().inflate(7, 1.5, 7), e -> e instanceof Enemy && e.isAlive() && j.hasLineOfSight(e))) {
+			Vec3 d = x.position().subtract(j.position());
+			if (d.dot(mira) > 0 && d.dot(mira) < 7 && Math.abs(d.dot(lado)) < 1.8 && x.distanceToSqr(medio) < 30) {
+				x.hurtServer(nivel, nivel.damageSources().playerAttack(j), 4);
+			}
+		}
+	}
+
+	private static void cocinar(ServerLevel nivel, LivingEntity v) {
+		for (ItemEntity e : nivel.getEntitiesOfClass(ItemEntity.class, v.getBoundingBox().inflate(1.5), e -> e.tickCount == 0 && COCINA.containsKey(e.getItem().getItem()))) {
+			e.setItem(new ItemStack(COCINA.get(e.getItem().getItem()), e.getItem().getCount()));
+			nivel.sendParticles(ParticleTypes.SMOKE, e.getX(), e.getY() + 0.3, e.getZ(), 6, 0.1, 0.1, 0.1, 0.01);
+			sonar(nivel, e.position(), SoundEvents.CAMPFIRE_CRACKLE, 1, 1.2F);
+		}
+	}
+
+	/** Los maduros de alrededor, con permiso para romperlos, y todos plantados de nuevo con una de sus semillas. */
+	private static void segar(ServerLevel nivel, ServerPlayer j, BlockPos centro, BlockState primero) {
+		ItemStack azada = j.getMainHandItem();
+		plantar(nivel, j, centro, primero);
+		for (BlockPos p : BlockPos.betweenClosed(centro.offset(-1, 0, -1), centro.offset(1, 0, 1))) {
+			BlockState b = nivel.getBlockState(p);
+			if (azada.isEmpty() || p.equals(centro) || !(b.getBlock() instanceof CropBlock c) || !c.isMaxAge(b) || !Proteccion.puede(j, nivel, p.getX(), p.getZ()) || !nivel.mayInteract(j, p)) {
+				continue;
+			}
+			BlockPos aqui = p.immutable();
+			nivel.removeBlock(aqui, false);
+			Block.dropResources(b, nivel, aqui, null, j, azada);
+			nivel.levelEvent(2001, aqui, Block.getId(b));
+			plantar(nivel, j, aqui, b);
+			azada.hurtAndBreak(1, j, EquipmentSlot.MAINHAND);
+		}
+	}
+
+	private static void plantar(ServerLevel nivel, ServerPlayer j, BlockPos p, BlockState maduro) {
+		CropBlock c = (CropBlock) maduro.getBlock();
+		Item semilla = c.asItem();
+		if (!nivel.getBlockState(p).isAir() || !maduro.canSurvive(nivel, p)) {
+			return;
+		}
+		// La semilla sale de lo que acaba de caer o, si no hay, de lo que lleva encima.
+		ItemStack una = nivel.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(p).inflate(1), e -> e.getItem().is(semilla)).stream().findFirst().map(ItemEntity::getItem).orElse(null);
+		if (una == null) {
+			int hueco = j.getInventory().findSlotMatchingItem(new ItemStack(semilla));
+			una = hueco < 0 ? null : j.getInventory().getItem(hueco);
+		}
+		if (una != null && !una.isEmpty()) {
+			una.shrink(1);
+			nivel.setBlock(p, c.getStateForAge(0), Block.UPDATE_ALL);
+		}
+	}
+}

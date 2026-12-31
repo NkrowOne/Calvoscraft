@@ -1100,6 +1100,9 @@ public final class Juegos {
 				if (gana && n >= GRUPO) {
 					Semana.sumar(p.j, "rey", 1);
 				}
+				if (gana) {
+					Armas.victoria(p.j.getUUID(), "rey");
+				}
 				if (gana && asalto) {
 					Asalto.premiar(p.j);
 				}
