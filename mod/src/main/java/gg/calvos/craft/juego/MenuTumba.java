@@ -243,7 +243,7 @@ public final class MenuTumba extends Botonera {
 		}
 		if (!suya) {
 			if (this.entero()) {
-				this.boton(pie, 3, 1, this.callado(icono(Items.BARRIER, "&fCerrar")), x -> this.cerrar());
+				this.boton(pie, 3, 1, this.callado(icono(Items.ARROW, "&fCerrar")), x -> this.cerrar());
 			}
 			return;
 		}

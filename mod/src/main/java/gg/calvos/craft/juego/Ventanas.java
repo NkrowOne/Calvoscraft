@@ -395,11 +395,11 @@ public final class Ventanas {
 		)));
 		botones.addAll(grupo("Si te pierdes", List.of(
 			boton("bell", "Ir a la plaza", "&7/ciudad", CORTO, orden("/ciudad")),
-			boton("oak_door", "Volver a casa", "&7/casa · Vuelve al lugar guardado", CORTO, orden("/casa")),
+			boton("red_bed", "Volver a casa", "&7/casa · Vuelve al lugar guardado", CORTO, orden("/casa")),
 			boton("recovery_compass", "Mi tumba", "&7/tumba · Dónde está y qué guarda", CORTO, orden("/tumba")),
 			boton("ender_pearl", "Ir con alguien", "&7/ir · Reúnete con otro jugador", CORTO, orden("/ir"))
 		)));
-		botones.add(boton("name_tag", "Java y Bedrock", "&7/vincular · La misma partida en los dos", CORTO, orden("/vincular")));
+		botones.add(boton("lead", "Java y Bedrock", "&7/vincular · La misma partida en los dos", CORTO, orden("/vincular")));
 		botones.add(con(boton("&fDiscord", "&7/discord · " + (Vinculos.premioPendiente(j.getUUID()) ? "Vincula tu cuenta y recibe ¤" + Vinculos.PREMIO : "Nuestro servidor y tus avisos"), CORTO, orden("/discord")), "imagen=discord"));
 		if (Administracion.puede(j)) {
 			botones.add(boton("command_block", "Administración", "&7/admin · Solo administradores", CORTO, Administracion.orden("/admin")));

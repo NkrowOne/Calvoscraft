@@ -249,7 +249,7 @@ public final class MenuIvy {
 				this.icono(FICHA + 14, con(new ItemStack(Items.GOLDEN_APPLE), "chico/tarjeta_golden_apple"));
 			}
 			int pie = this.pie();
-			this.boton(pie, 3, 1, icono(Items.ENDER_PEARL, "&b&lMundo salvaje", "&7Un lugar aleatorio para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar));
+			this.boton(pie, 3, 1, icono(Items.SPYGLASS, "&b&lMundo salvaje", "&7Un lugar aleatorio para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar));
 			this.boton(pie + 3, 3, 1, icono(Items.IRON_SWORD, "&6&lCombates", "&7Clasificación de combates entre jugadores"), x -> this.irse(Ventanas::calvas));
 			this.boton(pie + 6, 3, 1, icono(Items.BOOK, "&d&lAyuda", "&7Guía de opciones del servidor"), x -> this.irse(Ventanas::ayuda));
 		}
