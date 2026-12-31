@@ -275,6 +275,8 @@ exec 3<>/run/calvoscraft/consola
 HEAP=$(memoria)
 # Las opciones G1 y FreeRatio hacen que Java devuelva la memoria que ya no usa. Si pasa un minuto sin actividad
 # (no hay nadie), hace una limpieza completa: medio segundo de pausa que no nota ningún jugador.
+# FreeRatio son los valores con el servidor vacío: con gente dentro, el mod los sube (Memoria.java) para que Java no pase
+# el rato limpiando.
 OPCIONES=(
 	-Xms1G "-Xmx${HEAP}M"
 	-XX:+UseCompactObjectHeaders
