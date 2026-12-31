@@ -70,8 +70,10 @@ final class PanelMochila {
 
 	// ---- Dónde está cada cosa ----
 
-	private static boolean hay() {
-		return lleva.puede() && ClientPlayNetworking.canSend(MochilaClic.TYPE);
+	/** Con el libro de recetas abierto no sale: ocupa ese lado, y en el otro está la lista de objetos. */
+	private static boolean hay(InventoryScreen p) {
+		int x = ((AbstractContainerScreenAccessor) p).calvoscraft$izquierda();
+		return lleva.puede() && x <= (p.width - INVENTARIO + 1) / 2 && x >= ancho() && ClientPlayNetworking.canSend(MochilaClic.TYPE);
 	}
 
 	private static int filas() {
@@ -86,10 +88,8 @@ final class PanelMochila {
 		return filas() == 0 ? CASILLA + 2 * BORDE : CABECERA + filas() * CASILLA + 2 * BORDE;
 	}
 
-	/** A la izquierda del inventario; con el libro de recetas abierto, que ocupa ese lado, a la derecha. */
 	private static int izquierda(InventoryScreen p) {
-		int x = ((AbstractContainerScreenAccessor) p).calvoscraft$izquierda();
-		return x > (p.width - INVENTARIO) / 2 || x - ancho() - SEPARA < 0 ? x + INVENTARIO + SEPARA : x - ancho() - SEPARA;
+		return Math.max(0, ((AbstractContainerScreenAccessor) p).calvoscraft$izquierda() - ancho() - SEPARA);
 	}
 
 	/** A la altura del inventario; si es más alta que él, centrada. */
@@ -124,7 +124,7 @@ final class PanelMochila {
 
 	private static boolean pulsar(InventoryScreen p, MouseButtonEvent e) {
 		double x = e.x() - izquierda(p), y = e.y() - arriba(p);
-		if (!hay() || x < 0 || y < 0 || x >= ancho() || y >= alto()) {
+		if (!hay(p) || x < 0 || y < 0 || x >= ancho() || y >= alto()) {
 			return false;
 		}
 		pulsando = true;
@@ -142,7 +142,7 @@ final class PanelMochila {
 	// ---- El dibujo ----
 
 	private static void pintar(InventoryScreen pantalla, GuiGraphicsExtractor g, int raton, int altura) {
-		if (!hay()) {
+		if (!hay(pantalla)) {
 			return;
 		}
 		int x = izquierda(pantalla), y = arriba(pantalla), w = ancho(), h = alto(), encima = en(pantalla, raton, altura);
@@ -155,6 +155,10 @@ final class PanelMochila {
 		p.caja((x + 1) / u, (y + 1) / u, (w - 2) / u, (h - 2) / u, 6 / u, ARGB.srgbLerp(.62F, tela, 0xFF0A1022), ARGB.srgbLerp(.84F, tela, 0xFF0A1022), false);
 		int x0 = x + BORDE, y0 = y + BORDE;
 		casilla(p, u, x0, y0, encima == MochilaClic.ESPALDA, tela);
+		if (!lleva.mochila().isEmpty()) {
+			// Más clara que las demás: la mochila es del mismo color.
+			p.caja((x0 + .5F) / u, (y0 + .5F) / u, 17 / u, 17 / u, 3 / u, ARGB.srgbLerp(.62F, tela, 0xFFFFFFFF), ARGB.srgbLerp(.30F, tela, 0xFFFFFFFF), false);
+		}
 		for (int k = 0; filas() > 0 && k < botones(); k++) {
 			boton(p, u, x0 + 20 + 12 * k, y0 + 3.5F, k, encima == BOTONES[k]);
 		}
@@ -199,13 +203,13 @@ final class PanelMochila {
 
 	private static void explicar(GuiGraphicsExtractor g, int que, int x, int y) {
 		Minecraft mc = Minecraft.getInstance();
-		ItemStack i = que == MochilaClic.ESPALDA ? lleva.mochila() : que >= 0 ? lleva.dentro().get(que) : ItemStack.EMPTY;
+		ItemStack i = que >= 0 ? lleva.dentro().get(que) : ItemStack.EMPTY;
 		if (!i.isEmpty()) {
 			g.setTooltipForNextFrame(mc.font, Screen.getTooltipFromItem(mc, i), i.getTooltipImage(), x, y);
 			return;
 		}
 		List<Component> l = switch (que) {
-			case MochilaClic.ESPALDA -> List.of(texto("Tu espalda", 0xFFCC4D), texto("Coloca aquí una mochila para llevarla puesta", 0xB8C4DE));
+			case MochilaClic.ESPALDA -> !lleva.mochila().isEmpty() ? List.of(lleva.mochila().getHoverName(), texto("Clic para quitártela", 0xB8C4DE), texto("Clic derecho para abrirla", 0xFFCC4D)) : List.of(texto("Tu espalda", 0xFFCC4D), texto("Coloca aquí una mochila para llevarla puesta", 0xB8C4DE));
 			case MochilaClic.ORDENAR -> List.of(texto("Ordenar", 0xFFCC4D));
 			case MochilaClic.REPETIDOS -> List.of(texto("Guardar repetidos", 0x84DE9E), texto("Guarda lo que ya tenga iguales dentro", 0xB8C4DE));
 			case MochilaClic.RECOGER -> List.of(texto(lleva.recoge() == 2 ? "Recoger objetos: activado" : "Recoger objetos: en pausa", lleva.recoge() == 2 ? 0x84DE9E : 0xF0B078), texto("Haz clic para cambiarlo", 0xB8C4DE));
