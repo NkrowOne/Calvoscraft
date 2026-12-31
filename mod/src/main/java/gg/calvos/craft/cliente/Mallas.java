@@ -72,6 +72,9 @@ public final class Mallas {
 		if (malla.tramos.isEmpty()) {
 			return false;
 		}
+		if (Fijas.poner(malla, m, escala, formato)) {
+			return true;
+		}
 		for (Tramo t : malla.tramos) {
 			malla.copiar(t, (BufferBuilder) destino.apply(t.clase), m, escala);
 		}
@@ -175,7 +178,7 @@ public final class Mallas {
 	 * Caras seguidas de la misma clase.
 	 * @param datos los vértices tal como los quiere la gráfica @param sitios su lugar en el modelo @param rumbos cada pareja distinta de normal y tangente @param rumbo cuál lleva cada cara
 	 */
-	private record Tramo(RenderType clase, long datos, int vertices, float[] sitios, int[] rumbos, byte[] rumbo) {
+	record Tramo(RenderType clase, long datos, int vertices, float[] sitios, int[] rumbos, byte[] rumbo) {
 		static Tramo de(RenderType clase, long origen, int vertices, int tamano, int donde, int normal, int tangente) {
 			float[] sitios = new float[vertices * 3];
 			byte[] rumbo = new byte[vertices / 4];
@@ -205,8 +208,13 @@ public final class Mallas {
 		}
 	}
 
-	private static final class Malla {
+	static final class Malla {
 		final List<Tramo> tramos;
+		/** Dónde se la ha visto quieta (ver Fijas). */
+		final List<Fijas.Puesta> puestas = new ArrayList<>();
+		/** Si puede quedarse en la gráfica. */
+		static final byte SIN_MIRAR = 0, SI = 1, NO = 2;
+		byte fija;
 		private final int tamano, donde, normal, tangente;
 		long vista;
 
@@ -233,11 +241,15 @@ public final class Mallas {
 			BufferBuilderAccessor a = (BufferBuilderAccessor) b;
 			int bytes = t.vertices * this.tamano;
 			long p = a.calvoscraft$memoria().reserve(bytes);
-			MemoryUtil.memCopy(t.datos, p, bytes);
 			a.calvoscraft$vertices(a.calvoscraft$vertices() + t.vertices);
 			a.calvoscraft$ultimo(p + bytes - this.tamano);
 			a.calvoscraft$faltan(0);
+			this.escribir(t, p, m, escala);
+		}
 
+		/** Deja en «p» los vértices ya colocados. */
+		void escribir(Tramo t, long p, Matrix4f m, float escala) {
+			MemoryUtil.memCopy(t.datos, p, (long) t.vertices * this.tamano);
 			float xx = m.m00(), xy = m.m01(), xz = m.m02(), yx = m.m10(), yy = m.m11(), yz = m.m12(), zx = m.m20(), zy = m.m21(), zz = m.m22(), ox = m.m30(), oy = m.m31(), oz = m.m32();
 			int[] rumbos = new int[t.rumbos.length];
 			for (int i = 0; i < rumbos.length; i++) {

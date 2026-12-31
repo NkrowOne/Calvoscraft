@@ -40,7 +40,10 @@
     "ErroresDelChatMixin",
     "BufferBuilderAccessor",
     "EntityRenderDispatcherMixin",
-    "ItemFeatureRendererMixin"
+    "GameRendererMixin",
+    "ItemFeatureRendererMixin",
+    "LucesDinamicasMixin",
+    "RenderTypeFeatureRendererMixin"
   ],
   "server": [
     "DedicatedServerMixin",
