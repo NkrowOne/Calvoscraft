@@ -39,7 +39,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "fiera_arana", "fiera_jabali", "fiera_tortuga")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "fiera_arana", "fiera_jabali", "fiera_tortuga")
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -80,9 +80,11 @@ public final class ExtensionGeyser implements Extension {
 		for (Fiera.Especie f : Fiera.Especie.values()) {
 			this.entera(e, f.tipo(), "gesto", 7);
 		}
-		this.entera(e, "obra", "cual", 255); // Como en los muebles, por encima del tope saldrían con la misma figura.
-		this.entera(e, "obra", "abierto", 1);
-		this.giro(e, "obra");
+		for (String talla : FigurasBedrock.TALLAS) {
+			this.entera(e, "obra" + talla, "cual", 255); // Como en los muebles, por encima del tope saldrían con la misma figura.
+			this.entera(e, "obra" + talla, "abierto", 1);
+			this.giro(e, "obra" + talla);
+		}
 		this.entera(e, "cielo", "cual", 7);
 		this.entera(e, "mueble", "cual", 4095); // Por encima del tope, Geyser deja el tope: todos saldrían con la misma figura.
 		this.giro(e, "mueble");
