@@ -72,6 +72,15 @@
      ]
     },
     {
+     "icono": "calvoscraft:premio_monedas",
+     "titulo": "Discord",
+     "cambios": [
+      "Escribe &e/discord &fpara vincular tu cuenta. Recibirás el rol Minecrafter y, la primera vez, &e¤600&f.",
+      "Ivy te escribirá por mensaje privado si piratean tu base.",
+      "Con el mismo comando eliges qué avisos recibes: ataques, ventas y paquetes, o eventos a punto de empezar."
+     ]
+    },
+    {
      "icono": "jukebox",
      "titulo": "Sala de fiestas",
      "cambios": [

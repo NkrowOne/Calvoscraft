@@ -221,6 +221,9 @@ public final class Parcelas {
 		/** Las veces que ha reclamado una parcela gratuita en {@link #diaReclamo}. */
 		int reclamos;
 		long diaReclamo;
+		/** Su cuenta de Discord vinculada, o null, y si ya ha cobrado por vincularla (ver Vinculos). */
+		Vinculos.Enlace discord;
+		boolean premioDiscord;
 		/** Con quién comparte sus parcelas y sus bases (ver Bases). */
 		Set<UUID> amigos = new HashSet<>();
 	}
@@ -252,6 +255,8 @@ public final class Parcelas {
 		double bote = Suerte.BOTE;
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
+		/** Las cuentas de Discord que ya han dado el premio por vincularse, también las desvinculadas (ver Vinculos). */
+		Set<String> premiosDiscord = new HashSet<>();
 	}
 
 	private static Datos datos = new Datos();
@@ -329,6 +334,10 @@ public final class Parcelas {
 
 	static Map<UUID, Cuentas.Java> unidas() {
 		return datos.unidas;
+	}
+
+	static Set<String> premiosDiscord() {
+		return datos.premiosDiscord;
 	}
 
 	static List<Long> salidas() {

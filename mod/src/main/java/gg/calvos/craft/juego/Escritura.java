@@ -81,6 +81,9 @@ public final class Escritura {
 		parte("noria", "bajar", "salir");
 		parte("calvomatica", "tirar", "jugar", "girar");
 		parte("gestos", "parar", "quitar", "dejar", "salir");
+		parte("discord", "vincular", "enlazar", "unir", "conectar", "link");
+		parte("discord", "desvincular", "separar", "quitar", "eliminar", "unlink");
+		parte("discord", "avisos", "notificaciones", "alertas");
 		parte("vincular", "separar", "eliminar", "quitar", "borrar", "desvincular");
 		parte("ignorar", "", "anadir", "poner", "a");
 		parte("ir", "", "a", "con", "hasta");

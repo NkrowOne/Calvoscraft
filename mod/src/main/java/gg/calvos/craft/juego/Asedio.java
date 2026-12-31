@@ -68,6 +68,7 @@ final class Asedio {
 				return;
 			}
 			INTRUSOS.put(b, t);
+			Vinculos.intruso(b.dueno, quien.getUUID());
 		}
 		ServerPlayer dueno = CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno);
 		if (dueno == null) {
