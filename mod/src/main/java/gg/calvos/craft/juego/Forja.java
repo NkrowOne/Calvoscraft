@@ -175,6 +175,11 @@ final class Forja {
 		return !i.isEmpty() && i.isDamageableItem() && i.getCount() == 1;
 	}
 
+	/** Las que no se rompen: al gastarse quedan inutilizadas hasta que pasan por aquí. */
+	static boolean mantiene(ItemStack i) {
+		return Armas.dueno(i) != null;
+	}
+
 	/** Suena en el taller y salta alguna chispa del yunque. */
 	static void sonar(ServerPlayer j, SoundEvent s, float tono, boolean chispas) {
 		j.level().playSound(null, j.blockPosition(), s, SoundSource.PLAYERS, 0.6F, tono);
@@ -216,10 +221,11 @@ final class Forja {
 				return no;
 			}
 		}
+		boolean suya = mantiene(i);
 		i.setDamageValue(0);
 		Mercado.asentar(j);
 		sonar(j, SoundEvents.ANVIL_USE, 1.1F, true);
-		return "Reparado. Procura que te dure.";
+		return suya ? "Mantenimiento hecho. A dar guerra." : "Reparado. Procura que te dure.";
 	}
 
 	private static List<ItemStack> gastado(ServerPlayer j) {
