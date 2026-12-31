@@ -31,6 +31,14 @@
      ]
     },
     {
+     "icono": "filled_map",
+     "titulo": "Mapa",
+     "solo": "java",
+     "cambios": [
+      "Tus sitios guardados y tus amigos se ven más pequeños y transparentes cuanto más lejos están. A más de un kilómetro, solo aparecen en el minimapa y en el mapa grande."
+     ]
+    },
+    {
      "icono": "name_tag",
      "titulo": "Nombres de los jugadores",
      "cambios": [
