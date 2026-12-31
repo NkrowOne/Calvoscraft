@@ -1,6 +1,32 @@
 {
  "actualizaciones": [
   {
+   "id": "amigos-con-solicitud",
+   "resumen": "solicitudes de amistad y permisos para construir",
+   "apartados": [
+    {
+     "icono": "player_head",
+     "titulo": "Amigos",
+     "cambios": [
+      "Para ser amigos, uno envía una solicitud y el otro la acepta. Escribe &e/amigos&f y busca a quien quieras con tres letras de su nombre.",
+      "Contesta las solicitudes en la tarjeta, en &e/amigos &fo en tu perfil. Si te llegan mientras no juegas, las encontrarás al entrar.",
+      "Si os habíais añadido los dos, ya sois amigos. A quien te añadió sin que tú contestaras lo tienes ahora entre tus solicitudes.",
+      {"texto": "Envía, acepta y cancela solicitudes también en el mapa de la tecla &eM&f.", "solo": "java"}
+     ]
+    },
+    {
+     "icono": "oak_fence_gate",
+     "titulo": "Permisos para construir",
+     "cambios": [
+      "Tú decides quién construye y abre cofres en tus parcelas y en tus bases, sea amigo tuyo o no. Escribe &e/parcela permisos &fo haz clic en la placa de tu parcela.",
+      "Al dar un permiso, tus amigos aparecen los primeros.",
+      "Quienes ya podían construir contigo conservan el permiso.",
+      "Tus torretas no disparan a tus amigos ni a quienes tienen tu permiso."
+     ]
+    }
+   ]
+  },
+  {
    "id": "aspectos-armas",
    "resumen": "vendedor nuevo en la Armería, aspectos y más objetos",
    "apartados": [

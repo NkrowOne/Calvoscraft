@@ -83,12 +83,14 @@
 	"mochila": "mochil*, backpack*, bakpack, macuto, zurron, bolsa para llevar cosas",
 	"inventario": "inventari*, mis objetos, mis items, items, item, objeto*, keepinventory, keep inventory",
 	"perder": "perd*, desaparec*, me falta",
-	"amigo": "amig*, colega*, compi, companero*, friend*, trust, anadir a alguien, invitar a construir, permiso*",
-	"anadir": "anad*, agreg*, add, dar permiso, meter a, invit*",
+	"amigo": "amig*, colega*, compi, companero*, friend*, anadir a alguien, amistad*",
+	"permiso": "permiso*, permit*, permiti*, trust, untrust, dar acceso, construir conmigo, construya conmigo, invitar a construir",
+	"solicitud": "solicitud*",
+	"anadir": "anad*, agreg*, add, meter a, meto a, invit*",
 	"jugador": "jugador*, player*, persona, personas, gente",
 	"ir_con": "ir con, ir a donde esta, ir donde, reunirme, reunir*, encontrarme con, tp a un amigo, tp a otro, tp a un jugador, tpa a, viajar a un amigo, tp a alguien, tpa, tp con",
 	"traer": "traer, traigo, tpahere, que venga, tp aqui, traiga",
-	"aceptar": "acept*, tpaccept, tpyes, peticion*, solicitud*",
+	"aceptar": "acept*, tpaccept, tpyes, peticion*",
 	"rechazar": "rechaz*, deneg*, tpdeny, tpno",
 	"mensaje": "mensaj*, escribo a, escribir a, escribirle a, le escribo a, msg, susurr*, privado, md, dm, whisper, tell, hablar en privado",
 	"responder": "respond*, contest*, reply",
@@ -295,8 +297,8 @@
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
  "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa", "ocultarme de un solo amigo en el mapa"],
- "respuesta": "Añadíos los dos con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien está en un combate o en un juego. Para ocultarte de todos, pulsa «Me ven» en el mapa de la tecla M; para ocultarte de uno, abre sus opciones.",
- "bedrock": "El minimapa es de CalvosCraft Launcher, para Java. Tus amigos de Java sí ven en él dónde estás si os habéis añadido los dos. Para ocultarte, escribe \"/amigos mapa\"."},
+ "respuesta": "Envíales una solicitud con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien combate o juega. Para ocultarte de todos, pulsa «Me ven» en el mapa de la tecla M; para ocultarte de uno, abre sus opciones.",
+ "bedrock": "El minimapa es de CalvosCraft Launcher, para Java. Tus amigos de Java sí ven en él dónde estás. Para ocultarte, escribe \"/amigos mapa\"."},
 
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
  "preguntas": ["cómo quito el minimapa", "ocultar el minimapa", "desactivar el mapa de la esquina", "quitar el mapa de la pantalla"],
@@ -533,7 +535,7 @@
 
 {"id": "parcela_placa", "tema": "gestionar tu parcela",
  "preguntas": ["cómo gestiono mi parcela", "ajustes de la parcela", "para qué sirve la placa de la entrada", "configurar mi parcela", "opciones de mi parcela", "gestionar el monolito"],
- "respuesta": "Haz clic en la placa de la entrada de tu parcela: ahí añades amigos, cambias el arco de la entrada, la restauras, la pones en venta o la dejas."},
+ "respuesta": "Haz clic en la placa de la entrada de tu parcela: ahí eliges quién construye contigo, cambias el arco de la entrada, la restauras, la pones en venta o la dejas."},
 
 {"id": "parcela_visitar", "tema": "visitar la parcela de otra persona", 
  "preguntas": ["cómo visito la parcela de un amigo", "ver la parcela de otro jugador", "ir a la parcela de otro jugador", "visitar parcelas"],
@@ -662,7 +664,7 @@
 
 {"id": "cofres", "tema": "los cofres de tu parcela",
  "preguntas": ["no puedo abrir un cofre", "los cofres de mi parcela no se abren", "me pueden robar los cofres", "pueden robarme en mi parcela", "está protegida mi parcela", "me pueden destrozar la casa", "protección contra griefers"],
- "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Guarda los objetos de supervivencia en \"/baul\". En el mundo salvaje, protege tu base con \"/base\"."},
+ "respuesta": "En tu parcela solo construís y abrís cofres tú y quienes tengan tu permiso, en modo creativo. Guarda los objetos de supervivencia en \"/baul\". En el mundo salvaje, protege tu base con \"/base\"."},
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
@@ -670,11 +672,11 @@
 
 {"id": "proteger_base", "tema": "proteger tu base",
  "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "qué es el centinela", "cómo consigo un centinela", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
- "respuesta": "Pide un Centinela en la armería y llévalo al sitio de tu base. Con él en la mano, haz clic derecho en el suelo. No se pierde ni al morir. Protege 48 × 48 bloques para ti y tus amigos. El primero es gratis; los otros dos, 1000 monedas."},
+ "respuesta": "Pide un Centinela en la armería y llévalo al sitio de tu base. Con él en la mano, haz clic derecho en el suelo. Protege 48 × 48 bloques para ti y quienes tengan tu permiso. El primero es gratis; los otros dos, 1000 monedas."},
 
 {"id": "torretas", "tema": "las torretas",
  "preguntas": ["cómo pongo una torreta", "para qué sirven las torretas", "la torreta no dispara", "cargar flechas en la torreta", "cuánto cuesta una torreta", "defender mi base con torretas", "la torreta dispara a mis amigos", "cuántas torretas puedo poner", "cambiar a quién dispara la torreta", "que la torreta no dispare a jugadores", "apagar la torreta", "mover una torreta"],
- "respuesta": "Defienden tu base y nunca disparan a tus amigos. Cuestan 400 monedas en la armería; colócalas desde la mano, hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las recoges."},
+ "respuesta": "No disparan a tus amigos ni a quienes tienen tu permiso. Cuestan 400 monedas en la armería; coloca hasta cuatro. Clic derecho: cambia a quién disparan. Clic con flechas: las carga. Agáchate y haz clic: las mueves o las recoges."},
 
 {"id": "piratear", "tema": "piratear la base de otro jugador",
  "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
@@ -686,17 +688,25 @@
 
 {"id": "mapa_enviar", "tema": "enviar un sitio del mapa a un amigo",
  "preguntas": ["cómo envío un sitio del mapa a un amigo", "compartir un waypoint", "compartir un sitio del mapa", "mandar unas coordenadas a un amigo", "compartir una marca del mapa", "enseñar un lugar del mapa a un amigo"],
- "respuesta": "Pulsa M, haz clic derecho en el punto del mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe. Tenéis que haberos añadido los dos y estar en línea.",
+ "respuesta": "Pulsa M, haz clic derecho en el punto del mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe. Tenéis que ser amigos y estar en línea.",
  "bedrock": "Se envían desde el mapa de CalvosCraft Launcher, para Java. Si un amigo te envía un sitio, pulsa «Guíame» y una flecha te llevará hasta allí."},
 
-{"id": "amigos", "tema": "añadir a un amigo a tus parcelas",
- "preguntas": ["cómo añado a un amigo", "construir con un amigo", "dar permiso a alguien en mi parcela", "que mi amigo construya en mi parcela", "cómo invito a alguien a mi parcela", "compartir la parcela", "jugar con amigos", "añadir a alguien"],
- "respuesta": "Escribe \"/amigos\" y elige a quién añadir, o búscalo en el mapa (tecla M) con tres letras de su nombre. Podrá construir en tus parcelas aunque no estés conectado. En la placa de tu parcela ves quién construye contigo.",
- "bedrock": "Escribe \"/amigos\" y elige a quién añadir. Podrá construir en tus parcelas aunque no estés conectado. En la placa de tu parcela ves quién construye contigo."},
+{"id": "amigos", "tema": "añadir a un amigo",
+ "preguntas": ["cómo añado a un amigo", "añadir a alguien", "enviar una solicitud de amistad", "jugar con amigos", "aceptar una solicitud de amistad", "dónde veo mis solicitudes de amistad", "para qué sirve tener amigos", "lista de amigos", "no me llega la solicitud de amistad"],
+ "respuesta": "Escribe \"/amigos\" y envíale una solicitud, o búscalo en el mapa (tecla M) con tres letras de su nombre. Cuando la acepte, os veréis en el mapa y podréis enviaros sitios. Las solicitudes que recibes también están en \"/amigos\".",
+ "bedrock": "Escribe \"/amigos\" y envíale una solicitud: basta con tres letras de su nombre. Si no está en línea, la verá al entrar. Las solicitudes que recibes también están en \"/amigos\"."},
 
-{"id": "amigos_quitar", "tema": "retirar a un amigo de tus parcelas",
- "preguntas": ["cómo quito a un amigo", "echar a un amigo de mi parcela", "echar a un jugador de mi parcela", "quitar permisos a un jugador", "eliminar a un amigo", "que no pueda construir en mi parcela"],
- "respuesta": "Haz clic derecho en la placa de la entrada de tu parcela, o escribe \"/amigos\", y pulsa su nombre. Dejará de poder construir en tus parcelas."},
+{"id": "amigos_quitar", "tema": "quitar a un amigo",
+ "preguntas": ["cómo quito a un amigo", "eliminar a un amigo", "borrar a un amigo de la lista", "dejar de ser amigos", "cancelar una solicitud de amistad", "rechazar una solicitud de amistad"],
+ "respuesta": "Escribe \"/amigos\", haz clic en su nombre y pulsa «Quitar de mis amigos». Si además puede construir contigo, retírale el permiso con \"/parcela permisos\"."},
+
+{"id": "permisos", "tema": "dar permiso para construir en tu parcela",
+ "preguntas": ["dar permiso a alguien en mi parcela", "construir con un amigo", "que mi amigo construya en mi parcela", "meter a un amigo en mi parcela", "que un amigo pueda construir conmigo", "cómo invito a alguien a mi parcela", "compartir la parcela", "mi amigo no puede construir en mi parcela", "quién puede construir en mi parcela", "dar permiso en mi base", "añadir a un amigo a mi parcela", "permisos de la parcela"],
+ "respuesta": "Escribe \"/parcela permisos\" y elige a quién, sea amigo tuyo o no. Podrá construir y abrir cofres en todas tus parcelas y en todas tus bases, aunque no estés en línea. También puedes hacerlo en la placa de tu parcela."},
+
+{"id": "permisos_quitar", "tema": "retirar el permiso para construir",
+ "preguntas": ["echar a un amigo de mi parcela", "echar a un jugador de mi parcela", "quitar permisos a un jugador", "que no pueda construir en mi parcela", "retirar el permiso a alguien", "que deje de construir en mi base"],
+ "respuesta": "Escribe \"/parcela permisos\", o haz clic en la placa de la entrada de tu parcela, y pulsa su nombre. Dejará de poder construir en tus parcelas y en tus bases. Si sois amigos, lo seguiréis siendo."},
 
 {"id": "ir", "tema": "ir con otro jugador",
  "preguntas": ["cómo voy con un amigo", "voy donde un amigo", "tp a un amigo", "ir con otro jugador", "cómo hago tpa", "teletransportarme a un amigo", "teletransportarme a un jugador", "reunirme con alguien", "ir donde está mi amigo", "tp a otro jugador"],
