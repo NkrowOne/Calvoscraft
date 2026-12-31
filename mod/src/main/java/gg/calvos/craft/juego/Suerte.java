@@ -50,7 +50,7 @@ public final class Suerte {
 	static final int PRECIO_RUEDA = 50;
 	/** Los gajos, en el sentido de las agujas del reloj: monedas, o una de estas dos cosas. */
 	private static final int FICHA = -1, OTRA = -2;
-	static final int[] GAJOS = {250, 0, 25, 10, 0, 50, 10, 0, -1, 0, 25, 10, 100, 0, 50, -2};
+	static final int[] GAJOS = {250, 10, 0, 25, 10, 50, 10, 0, -1, 0, 50, 10, 100, 25, 0, -2};
 
 	/** Las doce caras de cada carrete, por el puesto de su símbolo en {@link Tema}. */
 	static final int[][] CARRETES = {
