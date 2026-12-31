@@ -92,6 +92,14 @@
      ]
     },
     {
+     "icono": "emerald",
+     "titulo": "Monedas entre jugadores",
+     "cambios": [
+      "Para enviar o recibir monedas con &e/pagar&f, tanto tú como la otra persona debéis llevar 14 días en el servidor o 35 horas de juego. También para ofrecer y cobrar recompensas en &e/sebusca&f.",
+      "Hasta entonces, puedes gastar &e¤150&f al día en artículos de otros jugadores y ganar otras &e¤150&f con los tuyos."
+     ]
+    },
+    {
      "icono": "firefly_bush",
      "titulo": "Ambientes de parcela",
      "cambios": [

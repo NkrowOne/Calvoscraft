@@ -488,8 +488,12 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso("&fNo puedes enviarte monedas a ti. Escribe el nombre de otro jugador."));
 			return;
 		}
-		if (!Economia.veterano(j)) {
-			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego."));
+		boolean puede = Antiguedad.cumple(j.getUUID()), suya = Antiguedad.cumple(id);
+		if (!puede || !suya) {
+			j.sendSystemMessage(Texto.aviso(
+				(puede ? "" : "&fTodavía no puedes enviar monedas. Podrás hacerlo &e" + Antiguedad.plazo(j.getUUID(), true) + "&f." + (suya ? "" : " "))
+					+ (suya ? "" : "&f" + Parcelas.nombre(id) + (puede ? " todavía no puede recibir monedas" : " tampoco puede recibirlas") + ". Podrá hacerlo &e" + Antiguedad.plazo(id, false) + "&f.")
+			));
 			return;
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
