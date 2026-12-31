@@ -453,13 +453,6 @@ public final class Ventanas {
 	}
 
 	static void amigo(ServerPlayer j) {
-		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
-			abrir(
-				j, "&lAmigos", true, DialogAction.CLOSE, List.of(texto("&fPara construir con tus amigos, primero necesitas una parcela. La primera es &agratuita&f.")), List.of(),
-				List.of(principal(boton("&a&lReclamar mi parcela", null, 220, orden("/parcela")))), boton("Cerrar", null, 100, null), 1
-			);
-			return;
-		}
 		List<ActionButton> botones = new ArrayList<>();
 		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre) 0")));
 		List<String> tiene = Parcelas.amigos(j.getUUID());
@@ -474,7 +467,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto("&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
+			List.of(texto((Amigos.conSitio(j.getUUID()) ? "&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." : "&fPodrán construir contigo cuando tengas una parcela. La primera es &agratuita&f: escribe &e/parcela&f.") + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
 			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}
