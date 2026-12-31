@@ -116,7 +116,7 @@ public final class Nombres {
 		})));
 		d.register(
 			literal("recetas").executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? Comandos.con(c, (j, x) -> RecetasBedrock.abrir(j)) : hacer(c, "polydex"))
-				.then(literal("todas").requires(c -> RecetasBedrock.usa(c.getPlayer())).executes(c -> hacer(c, "polydex")))
+				.then(literal("todas").executes(c -> hacer(c, "polydex")))
 				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? Comandos.con(c, (j, x) -> RecetasBedrock.buscar(j, StringArgumentType.getString(x, "objeto"))) : hacer(c, "polydex search " + StringArgumentType.getString(c, "objeto"))))
 		);
 		d.register(literal("muebles").executes(c -> Comandos.con(c, (j, x) -> {
