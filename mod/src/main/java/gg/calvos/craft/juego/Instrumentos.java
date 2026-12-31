@@ -102,7 +102,7 @@ public final class Instrumentos {
 			return false;
 		}
 		if (hace) {
-			abrir(j, clave, "Pruébalo sin prisa.");
+			abrir(j, clave, "Pruébalo antes de decidirte.");
 		}
 		return true;
 	}
@@ -157,7 +157,7 @@ public final class Instrumentos {
 
 		private static int familia(String clave) {
 			for (int k = 0; k < FAMILIAS.size(); k++) {
-				if (FAMILIAS.get(k).contains(clave)) {
+				if (clave != null && FAMILIAS.get(k).contains(clave)) {
 					return k;
 				}
 			}
