@@ -286,6 +286,8 @@ OPCIONES=(
 	--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow
 	# La web la enseña en /api/estado, para comprobar que un despliegue ha llegado al juego.
 	"-Dcalvoscraft.version=$(cut -c1-8 $S/version)"
+	# Con 0, las criaturas lejanas no se frenan nunca, aunque el servidor no dé abasto (Alivio.java).
+	"-Dcalvoscraft.alivio=${AHORRO_CRIATURAS:-2}"
 )
 # Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
 [[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")
