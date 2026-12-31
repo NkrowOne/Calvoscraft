@@ -1,4 +1,4 @@
-"""Las ventanas de Bedrock que no son una lista: la tienda con su ficha, el cuadro de tarjetas y el tapete de la ruleta. Las junta generar_menus_bedrock.py: ejecutar ese.
+"""Las ventanas de Bedrock: la tienda con su ficha, el cuadro de tarjetas del perfil, el tapete de la ruleta, las tarjetas y la lista. Las junta generar_menus_bedrock.py: ejecutar ese.
 
 Un formulario de Bedrock solo trae un título, un texto y botones. juego/Aspecto.java escribe al principio del título cómo hay que enseñarlo, en campos que miden siempre
 lo mismo, y aquí se leen con las expresiones del juego:

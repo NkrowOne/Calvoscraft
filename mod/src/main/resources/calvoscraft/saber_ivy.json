@@ -291,7 +291,7 @@
 {"id": "teclas_mods", "tema": "las teclas del modpack",
  "preguntas": ["qué teclas hay", "teclas del launcher", "teclas de los mods", "lista de teclas", "para qué sirve cada tecla", "qué atajos hay", "teclas del modpack"],
  "respuesta": "Con CalvosCraft Launcher: X para hablar, V para la voz, N para silenciarte, M para el mapa, H para marcar un lugar, B para los gestos, C para tu perfil, F1 para las novedades, K para los shaders y R sobre un objeto para ver su receta.",
- "bedrock": "Esas teclas son de los mods de Java. En Bedrock, usa los comandos: \"/perfil\", \"/gestos\", \"/recetas\" y \"/musica\". Escribe \"/ayuda\" para verlo en un menú."},
+ "bedrock": "Esas teclas son de los mods de Java. En Bedrock, agáchate y abre el inventario para ver tu perfil. Para lo demás están \"/gestos\", \"/recetas\", \"/musica\" y \"/ayuda\"."},
 
 {"id": "ajustes_mods", "tema": "cambiar los ajustes de un mod",
  "preguntas": ["cómo cambio la configuración de un plugin", "cómo configuro un mod", "ajustes de los mods", "dónde se configuran los mods", "cambiar las opciones de un mod", "cómo puedo cambiar esta configuración de algún plugin", "editar la configuración de los mods", "dónde está la configuración de los mods", "menú de mods"],
@@ -730,7 +730,7 @@
 {"id": "aceptar", "tema": "aceptar una petición de teletransporte",
  "preguntas": ["cómo acepto un tp", "aceptar una petición", "tpaccept", "rechazar un tp", "cómo rechazo una solicitud", "me han enviado un tpa"],
  "respuesta": "Escribe \"/aceptar\" o \"/rechazar\". Con CalvosCraft Launcher también puedes pulsar F6 para aceptar y F8 para rechazar.",
- "bedrock": "Escribe \"/aceptar\" o \"/rechazar\", o toca el botón cuando aparezca la ventana de la petición."},
+ "bedrock": "Cuando veas la tarjeta de la petición, agáchate y abre el inventario: elegirás entre aceptarla y rechazarla. También puedes escribir \"/aceptar\" o \"/rechazar\"."},
 
 {"id": "mensaje", "tema": "enviar un mensaje privado",
  "preguntas": ["cómo envío un mensaje privado", "hablar en privado con alguien", "cómo susurro", "msg a un jugador", "responder a un mensaje", "contestar a un privado"],
@@ -845,7 +845,8 @@
 
 {"id": "perfil", "tema": "ver tu progreso",
  "preguntas": ["cómo veo mi progreso", "qué misiones me faltan", "abrir mi perfil", "ver mis estadísticas", "qué tengo pendiente", "los logros"],
- "respuesta": "Escribe \"/perfil\": la pestaña «Hoy» muestra las tareas pendientes y «Progreso», tus logros. También tienes ahí tus parcelas, las tiendas, tus amigos y los ajustes."},
+ "respuesta": "Escribe \"/perfil\": la pestaña «Hoy» muestra las tareas pendientes y «Progreso», tus logros. También tienes ahí tus parcelas, las tiendas, tus amigos y los ajustes.",
+ "bedrock": "Agáchate y abre el inventario, o escribe \"/perfil\": «Hoy» muestra las tareas pendientes y «Progreso», tus logros. También tienes ahí tus parcelas, las tiendas y tus amigos."},
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],

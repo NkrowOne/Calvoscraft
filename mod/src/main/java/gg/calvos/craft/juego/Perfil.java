@@ -319,10 +319,6 @@ public final class Perfil {
 		for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
 			boolean si = Notificaciones.activado(j, t);
 			botones.add(Ventanas.boton(si ? "lime_dye" : "gray_dye", (si ? "&a" : "&7") + t.nombre + ": " + (si ? "sí" : "no"), "&7" + (si ? t.trae : t.calla), 180, orden("/perfil aviso " + t.clave())));
-			Boolean discord = t.discord == null || !Formularios.usa(j) ? null : Vinculos.elegido(j, t.discord);
-			if (discord != null) {
-				botones.add(Ventanas.boton("writable_book", (discord ? "&a" : "&7") + t.nombre + " en Discord: " + (discord ? "sí" : "no"), "&7" + (discord ? "También te avisa Ivy en Discord" : "Ivy no te avisa en Discord"), 180, orden("/perfil aviso " + t.clave() + " discord")));
-			}
 		}
 		boolean calla = Notificaciones.silencio(j);
 		botones.add(Ventanas.discreto(Ventanas.boton("clock", calla ? "Reactivar las notificaciones" : "Silenciar una hora", null, 180, orden("/perfil silencio"))));

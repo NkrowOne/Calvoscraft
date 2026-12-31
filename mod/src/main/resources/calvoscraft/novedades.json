@@ -1,6 +1,34 @@
 {
  "actualizaciones": [
   {
+   "id": "amigos-con-solicitud",
+   "version": "2.1",
+   "resumen": "menús, tiendas y avisos nuevos en Minecraft Bedrock",
+   "apartados": [
+    {
+     "icono": "player_head",
+     "titulo": "Menús de Bedrock",
+     "solo": "bedrock",
+     "cambios": [
+      "Las tiendas tienen escaparate, pestañas y una ficha con el precio y lo que incluye cada artículo.",
+      "Tu perfil está ordenado en tarjetas, con el avance de cada misión.",
+      "La ruleta del Casino tiene su propio tapete: elige la ficha y toca dónde apostar.",
+      "Cada menú lleva el color y el dibujo de su tema, y cada poción, el de su frasco."
+     ]
+    },
+    {
+     "icono": "bell",
+     "titulo": "Avisos de Bedrock",
+     "solo": "bedrock",
+     "cambios": [
+      "Las peticiones, las votaciones y los avisos de los juegos aparecen en una tarjeta en la parte superior de la pantalla.",
+      "Para responder, agáchate y abre el inventario. Si no tienes nada pendiente, se abre tu perfil.",
+      "Los progresos y los lugares que descubres tienen su propia tarjeta dorada."
+     ]
+    }
+   ]
+  },
+  {
    "id": "aspectos-armas",
    "version": "2.0",
    "resumen": "nuevo casino, Sala de Fiestas renovada, juguetes y armas especiales",
