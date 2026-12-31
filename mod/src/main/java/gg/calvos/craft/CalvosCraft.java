@@ -11,6 +11,7 @@ import gg.calvos.craft.ciudad.Tumbas;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
+import gg.calvos.craft.juego.Amigos;
 import gg.calvos.craft.juego.Bases;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
@@ -65,6 +66,7 @@ import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
+import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
@@ -116,6 +118,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
@@ -218,6 +221,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bienvenida.tick(s);
 			Vistas.tick(s);
 			Lista.tick(s);
+			Amigos.tick(s);
 			TituloVisible.tick(s);
 			if (MUSICA) {
 				Musica.tick(s);
@@ -260,6 +264,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Calvomatica.cerrar(j.getUUID());
 			Acceso.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
+			Amigos.olvidar(j.getUUID());
 			TituloVisible.salir(j);
 			if (MUSICA) {
 				MenuMusica.salir(j.getUUID());

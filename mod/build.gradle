@@ -38,6 +38,7 @@ dependencies {
     animaciones("maven.modrinth:player-animation-library:${project.player_animation_version}") { transitive = false }
     compileOnly files({ configurations.animaciones.files.collectMany { zipTree(it).matching { include 'META-INF/jars/services-*.jar' }.files } })
     compileOnly "maven.modrinth:xaeros-minimap:${project.xaero_minimap_version}"
+    compileOnly "maven.modrinth:xaeros-world-map:${project.xaero_map_version}"
     compileOnly "maven.modrinth:universal-graves:${project.graves_version}"
     compileOnly "maven.modrinth:jade:${project.jade_version}"
     compileOnly "maven.modrinth:filament:${project.filament_version}"

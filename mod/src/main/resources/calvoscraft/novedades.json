@@ -2,6 +2,7 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
+   "resumen": "baúl por pasos, torretas en tu inventario y amigos en el mapa",
    "apartados": [
     {"icono": "purple_shulker_box", "titulo": "Tu baúl", "cambios": [
      "El baúl empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500.",
@@ -20,11 +21,17 @@
      "El Centinela y las torretas están ahora en tu inventario. Llévalos en la mano fuera de la ciudad y haz clic derecho en el suelo para colocarlos.",
      "Los conservas aunque mueras."
     ]},
+    {"icono": "filled_map", "titulo": "Amigos en el mapa", "cambios": [
+     {"texto": "Tus amigos aparecen en el minimapa y en el mapa grande con su cara. Tenéis que haberos añadido los dos con &e/amigos&f.", "solo": "java"},
+     {"texto": "En el mapa grande, haz clic derecho en un amigo para ir con él.", "solo": "java"},
+     "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
+    ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
      "El concurso tiene su propia fila en &e/perfil &fy un menú más claro, que te dice qué toca hacer en cada momento."
     ]},
-    {"icono": "tnt", "titulo": "Juegos del Calvo", "solo": "java", "cambios": [
-     "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente."
+    {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
+     {"texto": "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente.", "solo": "java"},
+     "Si te eliminan o miras una partida, vuelas sobre el escenario y no te pierdes nada."
     ]},
     {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
