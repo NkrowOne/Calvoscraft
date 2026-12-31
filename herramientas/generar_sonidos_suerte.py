@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Los sonidos de las tragaperras (Suerte.java y Lluvia.java), calculados desde cero: sin muestras ni grabaciones de nadie.
+"""Los sonidos de las tragaperras (Suerte.java y Lluvia.java) y de las máquinas grandes (sonidos_maquinas.py), calculados desde cero: sin muestras ni grabaciones de nadie.
+Son los provisionales: al construir el juego, los de mod/sonidos (grabados) ocupan su sitio. Ver mod/sonidos/LEEME.md.
 
   python3 herramientas/generar_sonidos_suerte.py               escribe los .ogg y sus entradas en las listas de Java y de Bedrock (hace falta ffmpeg)
   python3 herramientas/generar_sonidos_suerte.py --oir carpeta  una tirada entera de cada estilo en un .wav, para escucharla
@@ -23,6 +24,10 @@ HZ = 44100
 AZAR = np.random.default_rng(7)
 #: Hasta dónde se oyen, en bloques. La misma cifra que OYEN en Suerte.java: las máquinas están a doce unas de otras.
 LEJOS = 10
+#: La rueda, más grande y sin nada al lado. La misma cifra que OYEN_RUEDA en Suerte.java.
+RUEDA = 16
+#: Los que tienen varias versiones: el juego elige una cada vez.
+VARIAS = {"rueda_tic": 3}
 PARA = [int(v) / 20 for v in re.search(r"PARA = \{(.+?)\}", (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/SalaSuerte.java").read_text())[1].split(",")]
 
 
@@ -333,23 +338,46 @@ def comunes():
     yield "bote", p.sala(0.2).fin(cola=0.6)
 
 
+def de_la_rueda():
+    """La música dura lo que gira la rueda (GIRO, en SalaSuerte.java); el tique suena con cada clavo que pasa."""
+    p = Pista(9)
+    for i in range(48):
+        p.pon(0.3 + i * 0.15, campana((72, 76, 79, 84)[i % 4], 0.2), 0.5)
+    yield "rueda_giro", p.pon(7.5, campana(84, 1.2), 0.8).sala().fin(cola=0.3)
+    for i in range(VARIAS["rueda_tic"]):
+        yield f"rueda_tic_{i}", Pista(0.12).pon(0, chasquido(0.03, 2200 + 300 * i), 0.8).pon(0, golpe(0.06, 420 + 30 * i), 0.5).fin()
+    for nombre, notas in (("otra", (72, 79)), ("gana", (72, 76, 79, 84)), ("grande", (72, 76, 79, 84, 79, 84, 88, 91)), ("mayor", (72, 76, 79, 84) * 3 + (84, 88, 91, 96))):
+        p = Pista(0.1 * len(notas) + 0.9)
+        for i, n in enumerate(notas):
+            p.pon(i * 0.1, campana(n, 0.5), 0.7)
+        yield f"rueda_{nombre}", p.sala().fin(cola=0.3)
+
+
 def todos():
     q = dict(comunes())
     for e in ESTILOS:
         q |= {f"giro_{e}": giro_de(e), f"para_{e}": para_de(e), f"gana_{e}": gana_de(e), f"grande_{e}": grande_de(e)}
-    return q
+    import sonidos_maquinas  # usa los instrumentos de aquí
+    return q | dict(de_la_rueda()) | sonidos_maquinas.todos()
 
 
 def onda(x):
     return (np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()
 
 
+def entradas(hechos):
+    """De cada sonido, sus archivos y hasta dónde se oye."""
+    varias = {f"{n}_{i}": n for n, k in VARIAS.items() for i in range(k)}
+    q = {}
+    for f in hechos:
+        q.setdefault(varias.get(f, f), []).append(f)
+    return {n: (f, RUEDA if n.startswith("rueda_") else LEJOS) for n, f in q.items()}
+
+
 def lista(ruta, abre, nuevas):
-    """Cambia solo las de la Sala de la Suerte."""
+    """Cambia solo las de las tragaperras y la rueda; las de las otras máquinas son de sonidos_maquinas.py."""
     d = json.loads(ruta.read_text()) if ruta.exists() else {"format_version": "1.20.20", "sound_definitions": {}} if abre else {}
     q = d[abre] if abre else d
-    for k in [k for k in q if k.removeprefix("calvoscraft:").startswith("suerte.")]:
-        del q[k]
     q |= nuevas
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(json.dumps(d, ensure_ascii=False, indent="\t") + "\n")
@@ -373,12 +401,11 @@ if __name__ == "__main__":
         sys.exit()
     for destino in (JAVA / "sounds/suerte", BEDROCK / "suerte"):
         destino.mkdir(parents=True, exist_ok=True)
-        for f in destino.glob("*.ogg"):
-            f.unlink()
     for nombre, x in hechos.items():
         ogg = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "2", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-f", "ogg", "-"], input=onda(x), capture_output=True, check=True).stdout
         for destino in (JAVA / "sounds/suerte", BEDROCK / "suerte"):
             (destino / f"{nombre}.ogg").write_bytes(ogg)
-    lista(JAVA / "sounds.json", None, {f"suerte.{q}": {"sounds": [{"name": f"calvoscraft:suerte/{q}", "attenuation_distance": LEJOS}]} for q in hechos})
-    lista(BEDROCK / "sound_definitions.json", "sound_definitions", {f"calvoscraft:suerte.{q}": {"category": "block", "min_distance": 2, "max_distance": LEJOS, "sounds": [f"sounds/suerte/{q}"]} for q in hechos})
-    print(f"{len(hechos)} sonidos, {sum(f.stat().st_size for f in (BEDROCK / 'suerte').iterdir()) // 1024} KB")
+    q = entradas(hechos)
+    lista(JAVA / "sounds.json", None, {f"suerte.{n}": {"sounds": [{"name": f"calvoscraft:suerte/{f}", "attenuation_distance": lejos} for f in fs]} for n, (fs, lejos) in q.items()})
+    lista(BEDROCK / "sound_definitions.json", "sound_definitions", {f"calvoscraft:suerte.{n}": {"category": "block", "min_distance": 2, "max_distance": lejos, "sounds": [f"sounds/suerte/{f}" for f in fs]} for n, (fs, lejos) in q.items()})
+    print(f"{len(hechos)} sonidos, {sum((BEDROCK / f"suerte/{n}.ogg").stat().st_size for n in hechos) // 1024} KB")

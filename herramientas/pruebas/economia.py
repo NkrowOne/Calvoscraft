@@ -49,9 +49,6 @@ TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
 EN_CAMINO = {
-    # Edgar, 31-12-2026: pocos juguetes e instrumentos baratos y los demás, caros.
-    "baratos": [100, 200, 300, 100, 200, 300],  # tres juguetes y tres instrumentos, fuera de la cápsula (juguetes)
-    "caros": [8000, 8000, 8000, 12_000, 12_000, 20_000],  # para presumir (juguetes)
     "pase_vip": 2500,       # las plantas de arriba de la Sala de Fiestas, una vez (sala de fiestas)
     "copa": 10,             # en su coctelería (sala de fiestas)
 }
@@ -142,6 +139,9 @@ def feria():
 
 
 FERIA, ARMAS = feria()
+# Con precio propio y fuera de la cápsula (Edgar, 31-12-2026: pocos juguetes e instrumentos baratos y los demás, caros).
+PROPIOS = [(rareza, int(precio)) for rareza, precio in re.findall(r'new Objeto\("\w+", "[^"]+", Rareza\.(\w+),.*\)\.por\((\d+)\)', fuente("Feria.java"))]
+BARATOS, CAROS = sorted(p for _, p in PROPIOS if p < FERIA[0]), sorted(p for _, p in PROPIOS if p > FERIA[2])
 AMBIENTES = [int(p) for p in todos("Ambientes.java", r'new Ambiente\("\w+", "[^"]+", "[^"]+", "\w+", (\d+),', 5)]
 CAPRICHOS = [int(p) for p in todos("Caprichos.java", r'new Capricho\("\w+", "[^"]+", (\d+),', 12)]
 PORTICOS, TITULOS = CAPRICHOS[:6], CAPRICHOS[6:]
@@ -164,12 +164,12 @@ CESTA = {
 
 # (nombre, parte de la cesta, precio, {jugador: semanas como máximo})
 METAS = [
-    ("Juguete o instrumento barato", "Ocio", max(EN_CAMINO["baratos"]), {"3 h": 1, "7 h, construyendo": 1, "7 h": 1}),
+    ("Juguete o instrumento barato", "Ocio", max(BARATOS), {"3 h": 1, "7 h, construyendo": 1, "7 h": 1}),
     ("Juguete o instrumento sencillo", "Ocio", FERIA[0], {"3 h": 3, "7 h, construyendo": 2, "7 h": 1}),
     ("Juguete o instrumento medio", "Ocio", FERIA[1], {"3 h": 6, "7 h": 2}),
     ("Juguete o instrumento grande", "Ocio", FERIA[2], {"7 h": 5, "21 h": 3}),
-    ("Juguete caro", "Ocio", EN_CAMINO["caros"][0], {"7 h": 6, "21 h": 3}),
-    ("El juguete más caro", "Ocio", EN_CAMINO["caros"][-1], {"21 h": 8}),
+    ("Juguete caro", "Ocio", CAROS[0], {"7 h": 6, "21 h": 3}),
+    ("El juguete más caro", "Ocio", CAROS[-1], {"21 h": 8}),
     ("Título", "Ocio", TITULOS[0], {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Pórtico más barato", "Vivienda", min(PORTICOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Ambiente más barato", "Vivienda", min(AMBIENTES), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
@@ -188,11 +188,11 @@ METAS = [
 
 def permanentes():
     """Lo que suma comprar una vez cada objeto que no se gasta."""
-    objetos = [r for r, como in re.findall(r'new Objeto\("\w+", "[^"]+", Rareza\.(\w+),.*, (null|"[^"]*")\)', fuente("Feria.java")) if como == "null"]
+    objetos = [r for r, como in re.findall(r'new Objeto\("\w+", "[^"]+", Rareza\.(\w+),.*, (null|"[^"]*")\),?\n', fuente("Feria.java")) if como == "null"]
     armas = [r for r, como in re.findall(r'new Arma\("\w+", "[^"]+", Rareza\.(\w+), Tipo\.\w+, "[^"]*", (null|")', fuente("Armas.java")) if como == "null"]
     tramo = {"MECHON": 0, "MELENA": 1, "CALVA": 2}
     return {
-        "Armas especiales": sum(ARMAS[tramo[r]] for r in armas), "Juguetes, instrumentos y espalda": sum(FERIA[tramo[r]] for r in objetos), "Gama barata y gama cara": sum(EN_CAMINO["baratos"] + EN_CAMINO["caros"]),
+        "Armas especiales": sum(ARMAS[tramo[r]] for r in armas), "Juguetes, instrumentos y espalda": sum(FERIA[tramo[r]] for r in objetos), "Objetos con precio propio": sum(p for _, p in PROPIOS),
         "Aspectos": sum(ASPECTOS), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
         "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Pase VIP": EN_CAMINO["pase_vip"], "Títulos": sum(TITULOS),
     }

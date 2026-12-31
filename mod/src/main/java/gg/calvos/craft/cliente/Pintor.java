@@ -176,11 +176,16 @@ final class Pintor {
 
 	/** El dibujo de un objeto de Minecraft, al tamaño más cercano que no deforme sus píxeles. */
 	void objeto(String cual, float x, float centro, int lado) {
+		this.deMinecraft("item/" + cual, x, centro, lado);
+	}
+
+	/** Un dibujo de 16 × 16 de Minecraft, con sus puntos enteros. @param cual con su carpeta: «item/diamond», «block/gold_ore» */
+	void deMinecraft(String cual, float x, float centro, int lado) {
 		float real = 16 * Math.max(1, Math.round(lado * this.escala / 16)) / this.escala;
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x + (lado - real) / 2), this.encajar(centro - real / 2));
 		this.g.pose().scale(real / 16);
-		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/item/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(0xFFFFFFFF));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(0xFFFFFFFF));
 		this.g.pose().popMatrix();
 	}
 

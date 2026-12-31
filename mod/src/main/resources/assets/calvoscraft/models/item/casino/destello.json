@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/casino/destello","particle":"calvoscraft:item/casino/destello"},"elements":[{"from":[-16,-16,8],"to":[32,32,8],"shade_direction_override":"up","light_emission":15,"faces":{"north":{"uv":[0,0,16,16],"texture":"#t"}}}]}

@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.calvoscraft.mano.postura":{"loop":true,"bones":{"todo":{"rotation":[0,"q.property('calvoscraft:giro')",0]},"mesa":{"rotation":["q.property('calvoscraft:crupier') == 1 ? -52 : -66",0,0]},"cartas":{"position":["-(v.n * 2.64 + 1.76) / 2",0,0]}}}}}
