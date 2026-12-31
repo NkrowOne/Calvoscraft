@@ -369,7 +369,8 @@ public final class Perfil {
 			l.add(o.en("Mis cosas"));
 		}
 		if (hay("paquetes")) {
-			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", "Envía y recoge objetos", "/paquetes").en("Mis cosas"));
+			int porRecoger = Paqueteria.porRecoger(j.getUUID());
+			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", porRecoger == 0 ? "Envía y recoge objetos" : porRecoger + " por recoger", "/paquetes").enCiudad(j).en("Mis cosas"));
 		}
 		return l;
 	}

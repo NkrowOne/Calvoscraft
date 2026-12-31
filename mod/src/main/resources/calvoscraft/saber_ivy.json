@@ -538,6 +538,18 @@
  "preguntas": ["cómo guardo mis cosas", "dónde guardo mis objetos", "abrir mi baúl", "hay enderchest", "tengo un cofre personal", "dónde dejo mis items", "guardar el inventario", "para qué sirve el baúl"],
  "respuesta": ["Escribe \"/baul\" en cualquier punto de la ciudad: es tu baúl personal, y nadie más puede abrirlo. Con \"/baul guardar\" dejas dentro todo lo que llevas.", "Guarda tus objetos de supervivencia en \"/baul\". Si estás en modo creativo, sal antes con \"/creativo\"."]},
 
+{"id": "paquetes", "tema": "enviar objetos a otro jugador",
+ "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
+ "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, elige para quién es, introduce los objetos en la caja y pulsa «Enviar paquete». Puedes tener hasta 6 objetos en el buzón de cada jugador, y le llegan aunque no esté en línea."},
+
+{"id": "paquetes_recoger", "tema": "recoger tus paquetes",
+ "preguntas": ["cómo recojo un paquete", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
+ "respuesta": "Escribe \"/paquetes recoger\" en la ciudad y haz clic en cada objeto, o pulsa «Recoger todo». En tu buzón caben 24 objetos: si se llena, vacíalo para poder recibir más."},
+
+{"id": "paquetes_envios", "tema": "seguir un paquete que has enviado",
+ "preguntas": ["ha recogido mi paquete", "cómo sé si le ha llegado el paquete", "cancelar un paquete", "recuperar un paquete", "recuperar un paquete que envié", "recuperar un paquete que he enviado", "me he equivocado de paquete", "ver los paquetes que he enviado"],
+ "respuesta": "Escribe \"/paquetes envios\": verás cada paquete con su número, para quién es y si ya lo ha recogido. Mientras no lo recoja, ábrelo y pulsa «Recuperar el paquete»."},
+
 {"id": "baul_grande", "tema": "ampliar tu baúl",
  "preguntas": ["cómo amplío el baúl", "cuánto cuesta ampliar el baúl", "baúl más grande", "más espacio en el baúl", "se me ha llenado el baúl", "cuántos huecos tiene el baúl"],
  "respuesta": "Empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500. Escribe \"/baul ampliar\" o pulsa «Ampliar» dentro del baúl."},

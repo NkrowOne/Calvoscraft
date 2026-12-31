@@ -28,7 +28,7 @@ final class Titulos {
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas" -> 0x7A4BB4;
 			case "juegos", "musica", "poste", "viaje" -> 0x4D409A;
 			case "amigos", "gestos", "ivy" -> 0x9E426B;
-			case "paquetes" -> 0xA8703A;
+			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
 			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar" -> 0x2B7380;
 			default -> MenuMisiones.AZUL;
@@ -67,6 +67,7 @@ final class Titulos {
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
+			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
 			case "Poner a la venta", "Cambiar el precio" -> "venta";
 			case "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
@@ -93,6 +94,7 @@ final class Titulos {
 				: t.equals("¿Seguro que quieres eliminarla?") || t.equals("¿Seguro que quieres borrar la grabación?") ? "musica"
 				: t.equals("¿Seguro que quieres retirar tu obra?") ? "concurso"
 				: t.startsWith("¿Seguro que quieres quitar a ") ? "amigos"
+				: t.startsWith("Paquete ") || t.startsWith("¿Seguro que quieres recuperar el paquete ") ? Paqueteria.FIGURA
 				: t.startsWith("Base de ") || t.equals("¿Seguro que quieres retirar el Centinela?") ? "base"
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"
 				: t.startsWith("Contraseña de ") || t.startsWith("¿Cambiar la contraseña") ? "candado"
