@@ -70,7 +70,7 @@ final class Titulos {
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
-			case "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
+			case "Tragaperras", "Rueda de la suerte", "El bote", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
 			case Taller.TITULO, Taller.ARMAS, Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
 			case Recados.TITULO -> "vecinos";

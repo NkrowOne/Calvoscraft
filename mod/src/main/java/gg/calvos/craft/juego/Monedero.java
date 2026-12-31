@@ -6,13 +6,11 @@ import gg.calvos.craft.ciudad.Boceto;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-/** Las monedas de un jugador en los cofres dibujados: cifras de oro junto a un montón que crece con ellas (herramientas/generar_monedas.py). */
+/** Las monedas de un jugador en los cofres dibujados: una moneda y las cifras de oro (herramientas/generar_monedas.py). */
 final class Monedero {
 	private static final JsonObject DATOS = Boceto.json("monedas_oro.json");
-	/** Desde cuántas toca cada montón; los mismos que en cliente/Monedas.java. */
-	private static final int[] MONTONES = {200, 1000, 5000, 20_000};
-	/** Dónde acaba el número en la cabecera, lo que se montan sus contornos y lo que tapa del montón. */
-	private static final int DERECHA = 172, JUNTAS = 1, TAPA = 1, HUECO = 2;
+	/** Dónde acaba el número en la cabecera, lo que se montan sus contornos, lo que lo separa de la moneda y el espacio de los millares. */
+	private static final int DERECHA = 172, JUNTAS = 1, SEPARA = 2, HUECO = 2;
 
 	private Monedero() {
 	}
@@ -30,22 +28,25 @@ final class Monedero {
 		return DATOS.getAsJsonObject(t.length() < 4 ? "cifras" : "cifras_chicas");
 	}
 
+	/** @return su letra y lo que mide */
+	private static JsonArray moneda(String t) {
+		return DATOS.getAsJsonArray(t.length() < 4 ? "moneda" : "moneda_chicas");
+	}
+
 	static int ancho(int monedas) {
 		String t = texto(monedas);
 		JsonObject cifras = cifras(t);
-		return DATOS.get("monton").getAsInt() - TAPA + JUNTAS + t.chars().map(c -> c == ' ' ? HUECO : cifras.getAsJsonArray(Character.toString(c)).get(1).getAsInt() - JUNTAS).sum();
+		return moneda(t).get(1).getAsInt() + SEPARA + JUNTAS + t.chars().map(c -> c == ' ' ? HUECO : cifras.getAsJsonArray(Character.toString(c)).get(1).getAsInt() - JUNTAS).sum();
 	}
 
 	/** @param cursor dónde está, y donde lo deja */
 	static MutableComponent en(int derecha, int cursor, int monedas) {
 		String t = texto(monedas);
 		JsonObject cifras = cifras(t);
-		int nivel = 0, x = derecha - ancho(monedas), monton = DATOS.get("monton").getAsInt();
-		while (nivel < MONTONES.length && monedas >= MONTONES[nivel]) {
-			nivel++;
-		}
-		StringBuilder s = new StringBuilder(Lamina.mover(x - cursor)).append(DATOS.getAsJsonArray("montones").get(nivel).getAsString()).append(Lamina.mover(-1 - TAPA));
-		x += monton - TAPA;
+		int x = derecha - ancho(monedas);
+		JsonArray moneda = moneda(t);
+		StringBuilder s = new StringBuilder(Lamina.mover(x - cursor)).append(moneda.get(0).getAsString()).append(Lamina.mover(SEPARA - 1));
+		x += moneda.get(1).getAsInt() + SEPARA;
 		for (char c : t.toCharArray()) {
 			if (c == ' ') {
 				s.append(Lamina.mover(HUECO));

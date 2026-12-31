@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -27,7 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -89,9 +87,8 @@ public final class Espalda {
 		if (o != null) {
 			return new Puesta(j.getUUID(), o.modelo().substring(CalvosCraft.ID.length() + 1), SIN_TINTE, 0);
 		}
-		Inventory i = j.getInventory();
-		ItemStack suya = IntStream.range(0, i.getContainerSize()).mapToObj(i::getItem).filter(Mochila::es).findFirst().orElse(ItemStack.EMPTY);
-		if (suya.isEmpty() || suya == j.getMainHandItem() || suya == j.getOffhandItem()) {
+		ItemStack suya = Mochila.puesta(j);
+		if (suya.isEmpty()) {
 			return null;
 		}
 		Mochila.Aspecto a = Mochila.aspecto(suya);

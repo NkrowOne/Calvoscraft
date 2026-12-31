@@ -107,16 +107,22 @@ final class Sastreria {
 			int precio = MenuMochila.precio(cual.talla());
 			ItemStack suya = Mochila.ampliable(this.jugador);
 			Accion comprar = this.pagar("Comprar por " + Texto.numero(precio) + " monedas", "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
-			if (suya.isEmpty()) {
-				return List.of(comprar);
+			List<Accion> l = new ArrayList<>(List.of(comprar));
+			ItemStack mejorable = Mochila.mejorable(this.jugador);
+			boolean dos = !suya.isEmpty() && !mejorable.isEmpty();
+			if (!suya.isEmpty()) {
+				int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
+				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por " + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por " + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
 			}
-			int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
-			return List.of(comprar, this.pagar("Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por " + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
+			if (!mejorable.isEmpty()) {
+				l.add(this.pagar(dos ? "Recoger objetos: " + Mochila.MEJORA : "Que la mía recoja objetos por " + Mochila.MEJORA, "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
+			}
+			return l;
 		}
 
 		private Accion pagar(String texto, String que, int precio, java.util.function.Supplier<String> hacer) {
 			int falta = precio - this.tengo();
-			return new Accion(texto, falta > 0 ? Tono.GRIS : que.startsWith("ampliar") ? Tono.VERDE : Tono.ORO, j -> {
+			return new Accion(texto, falta > 0 ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : que.equals("mejora") ? Tono.AZUL : Tono.VERDE, j -> {
 				if (falta > 0) {
 					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
 				} else if (precio < CARO || this.confirmado(que, Texto.numero(precio) + " monedas")) {

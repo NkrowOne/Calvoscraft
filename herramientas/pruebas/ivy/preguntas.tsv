@@ -103,6 +103,8 @@ mochila	hay backpacks en el server
 sastreria	donde esta la sastreria
 sastreria	hay tienda de ropa
 mochila_ampliar	quiero una mochila mas grande
+mochila_puesta	como me pongo la mochila en la espalda
+mochila_puesta	quiero que la mochila recoja sola los objetos
 mochila_muerte	si me muero pierdo la mochila
 paquetes_recoger	como recojo el paquete que me han enviado
 paquetes_recoger	mi buzon esta lleno
@@ -136,6 +138,13 @@ noria	como me subo a la noria
 calvomatica	cuanto cuesta la calvomatica
 vales	para que sirven los vales
 vales	me ha salido un gorro repetido
+suerte	donde esta la ruleta
+suerte	hay tragaperras?
+suerte	como juego a las tragaperras
+suerte	hay casino en el servidor
+suerte	como se gana el bote
+suerte	quiero apostar monedas
+suerte	donde esta la sala de la suerte
 gorro_poner	como me quito el gorro
 gorro_poner	como me pongo el aura
 titulo	como compro un titulo
@@ -149,7 +158,7 @@ mercado	donde esta la tienda
 mercado	donde vendo cosas
 mercado_jugadores	como vendo algo a otro jugador
 armeria	donde compro una espada
-armeria	donde compro comida
+comida	donde compro comida
 misiones	donde veo las misiones
 semana	cuales son las misiones semanales
 encargo	cual es el encargo de hoy
@@ -274,3 +283,14 @@ barrios	donde esta el lago
 mapa_amigos	como veo a mis amigos en el mapa
 mapa_amigos	mi amigo no me sale en el minimapa
 mapa_amigos	como me oculto en el mapa
+bazar	donde esta el bazar
+bazar	donde compro una guitarra
+bazar	que vende gus
+aspecto	como le pongo el aspecto a mi espada
+tocar	como toco la trompeta
+taller	que es la vitrina
+ambiente	quiero que sea de noche en mi parcela
+recados	que son los recados
+se_compra	como pido materiales a otro jugador
+sastreria	como consigo las alas
+comida	quien vende pan

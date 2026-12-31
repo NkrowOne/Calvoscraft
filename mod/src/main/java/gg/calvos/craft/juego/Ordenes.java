@@ -32,10 +32,10 @@ public final class Ordenes {
 		"home", "homes", "sethome", "delhome", "tpa", "tpahere", "tpaccept", "tpdeny", "msg", "r", "mail", "ignore", "sit", "polydex", "calvas", "audioplayer"
 	);
 	/** Partes que funcionan sin salir en la lista. */
-	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.of(
-		"parcela", Set.of("ir", "ver", "quedarme", "amigo"), "monedas", Set.of("enviar"), "skin", Set.of("set", "clear", "reset", "refresh"),
-		"musica", Set.of("grabar", "subida"), "mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar"), "misiones", Set.of("entregar", "camino"),
-		"taller", Set.of("bazar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "canjear", "canjeado"), "paquetes", Set.of("ver", "recuperar", "mision"), "polymer", Set.of("creative"), "account", Set.of("changePassword")
+	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
+		Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
+		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino")),
+		Map.entry("taller", Set.of("bazar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "canjear", "canjeado")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("suerte", Set.of("girar", "jugar")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
@@ -47,7 +47,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul", "mochila", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "taller", "sastreria", "bazar", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
+			"perfil", "pagar", "mercado", "armeria", "taller", "sastreria", "bazar", "inmobiliaria", "misiones", "calvomatica", "suerte", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
 		}) {
@@ -79,6 +79,7 @@ public final class Ordenes {
 		costumbre("paquetes", "paquete", "paqueteria", "locker", "taquilla", "taquillas", "envio", "envios", "mispaquetes", "parcel", "parcels");
 		costumbre("paquetes enviar", "enviarpaquete", "regalar", "mandar", "gift");
 		costumbre("paquetes recoger", "recogerpaquete", "recogerpaquetes", "recoger", "mibuzon");
+		costumbre("suerte", "tragaperras", "ruleta", "rueda", "casino", "slots", "bote");
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
 		costumbre("sastreria", "sastre", "ropa", "tiendaderopa", "comprarmochila");

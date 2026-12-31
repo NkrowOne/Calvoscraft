@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/suerte/cristal","particle":"calvoscraft:item/suerte/cristal"},"elements":[{"from":[-4,3.4,-4.6],"to":[20,18.6,-4.6],"shade_direction_override":"up","light_emission":15,"faces":{"north":{"uv":[0,0,16,16],"texture":"#t"}}}]}

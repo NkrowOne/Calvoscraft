@@ -8,6 +8,7 @@ import json
 import math
 import random
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -337,19 +338,21 @@ def venta():
     return m
 
 
+class Dibujada(Mini):
+    """Una figura ya pintada, en iconos/."""
+
+    def __init__(self, nombre):
+        self.f = self
+        self.nombre = nombre
+
+    def revelar(self, lado=None):
+        return Mini.revelar(self, lado) if lado else Image.open(Path(__file__).parent / f"iconos/{self.nombre}.png").convert("RGBA")
+
+
 @icono
 def monedas():
-    m = Mini(22, 24, 26)
-    for i in range(6):
-        m.moneda(-4.4 + (i % 2) * 0.5, i * 1.75, 2)
-    for i in range(3):
-        m.moneda(4.6 - (i % 2) * 0.5, i * 1.75, 0)
-    m.moneda(-1.2, 0, -6.4)
-    # Una de pie, que salta.
-    for w, h in ((3.6, 2), (2, 3.6), (3, 3)):
-        m.caja(4.4 - w, 11.6 - h, -1, 4.4 + w, 11.6 + h, 0.6, ORO, gira=(0, 0, 14), centro=(4.4, 11.6, 0))
-    m.caja(3.6, 9.8, -1.3, 5.2, 13.4, -0.9, (255, 236, 150), gira=(0, 0, 14), centro=(4.4, 11.6, 0), liso=True)
-    return m
+    """Pilas de la misma moneda que acompaña al número (generar_monedas.py)."""
+    return Dibujada("monton")
 
 
 @icono

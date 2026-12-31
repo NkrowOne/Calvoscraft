@@ -564,17 +564,17 @@
    "fin": ["Ahora le estoy tejiendo unos calcetines a Nube, el gato de Ivy. Cuatro, claro. Es el doble de trabajo.", "He empezado un gorro para la noria. Voy por la fila cuatro mil y me cago en la hora en que se me ocurrió."]
   },
   {
-   "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera y cocinera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
+   "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
    "ropa": ["#8C3236", "#3A3230", "#5C3A28"], "alto": 2.5,
-   "hola": "Soy Casilda. Forjo espadas y hago estofado, y uso el mismo martillo para las dos cosas. Haz clic en mí para ver qué tengo.",
+   "hola": "Soy Casilda. Forjo espadas, reparo las viejas y tengo el estofado al fuego, pero ese es mío. Haz clic en mí para ver qué tengo.",
    "frases": [
     "Una espada mía te dura años. Lo que dures tú con ella ya es cosa tuya.",
     "Me preguntan si esta espada corta bien. Pregúntaselo al dedo que me falta, no te jode.",
     "Aprendí a cocinar en el cuartel. Trescientos soldados y ni una queja. Tenían la boca llena.",
     "No me metas prisa, que solo tengo dos manos. Y una ya está con el estofado.",
     "Hay quien se compra la espada más grande de la tienda. Yo no pregunto qué intenta compensar.",
-    "Llévate pan, que con el estómago vacío no se pelea. Aquí nadie se va a morir de hambre. De una hostia, ya veremos.",
-    "¿Te han dejado sin nada? Llévate una espada y un bocadillo, y ve a recuperar lo tuyo con la cabeza alta.",
+    "Pásate antes por el puesto de Candela, que con el estómago vacío no se pelea. De hambre no te vas a morir. De una hostia, ya veremos.",
+    "¿Te han dejado sin nada? Llévate una espada y ve a recuperar lo tuyo con la cabeza alta.",
     "El escudo se levanta antes del golpe. Parece una tontería, pero vendo muchos escudos de segunda mano.",
     "Iker quiso levantar mi yunque para presumir. Ahora anda recto porque no puede hacer otra cosa.",
     "Le hice un cuchillo a Candela para cortar el pan. Lo usa para señalar a los que no pagan.",
@@ -583,7 +583,7 @@
     "Candela dice que mi delantal da asco. El suyo está impecable, claro: ella no trabaja con fuego, solo con cotilleos."
    ],
    "manana": ["Buenos días. La fragua ya está caliente y yo todavía no. Háblame bajito."],
-   "tienda": ["¿Qué te preparo?", "Recién salido de la fragua.", "Afila bien la vista.", "Mira bien antes de elegir.", "Hoy huele a estofado.", "Hierro bueno y pan tierno.", "Afilado esta misma mañana.", "¿Vas a salir de la ciudad?", "No salgas sin comer.", "Pruébate el casco sin miedo."],
+   "tienda": ["¿Qué te preparo?", "Recién salido de la fragua.", "Afila bien la vista.", "Mira bien antes de elegir.", "Hierro del bueno.", "Reparo lo que traigas.", "Afilado esta misma mañana.", "¿Vas a salir de la ciudad?", "No salgas sin escudo.", "Pruébate el casco sin miedo."],
    "noche": ["De noche vendo el doble. A la gente le entra la prisa en cuanto oye el primer gruñido."],
    "lluvia": ["Llueve y se me oxida el género. Como estornudes encima de esa coraza, te la llevas puesta."],
    "finde": ["Los fines de semana hay más peleas y más hambre. Para mí, dos alegrías por el precio de una."],
