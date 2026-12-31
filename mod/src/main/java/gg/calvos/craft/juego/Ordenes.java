@@ -87,7 +87,7 @@ public final class Ordenes {
 		costumbre("taller", "reparar", "repair", "fix", "yunque", "anvil");
 		costumbre("arsenal", "aspectos", "aspecto", "skins", "armasespeciales", "armaslocas", "fausto", "escudos");
 		costumbre("bazar", "gus", "objetosraros", "juguetes");
-		costumbre("instrumentos", "instrumento", "radio", "radiocalvos", "lola", "tiendademusica", "guitarra", "trompeta");
+		costumbre("instrumentos", "instrumento", "musicalvos", "radio", "radiocalvos", "lola", "tiendademusica", "guitarra", "trompeta");
 		costumbre("comida", "pizza", "pizzas", "pizzeria", "pizzacalva", "vito", "restaurante", "comer", "food");
 		costumbre("sastreria", "complementos", "espalda");
 		costumbre("taller vitrina", "vitrina");

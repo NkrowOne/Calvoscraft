@@ -286,7 +286,7 @@ public final class Feria {
 		} else {
 			Parcelas.cambiar(id, c -> {
 				c.feria.add(o.clave);
-				c.avisos.add("&fComo ganador del torneo, has conseguido la &6&l" + o.nombre + "&f. Recógela en Radio Calvos.");
+				c.avisos.add("&fComo ganador del torneo, has conseguido la &6&l" + o.nombre + "&f. Recógela en Musicalvos.");
 			});
 		}
 	}
@@ -322,7 +322,7 @@ public final class Feria {
 		}
 		ItemStack lleva = j.getItemInHand(mano);
 		if (Prueba.es(lleva) ? !Prueba.vale(j, lleva) : !tiene(j.getUUID(), o)) {
-			j.sendSystemMessage(Texto.de("&cEs de otro jugador. &fConsigue el tuyo en " + (o.clase == Clase.INSTRUMENTO ? "Radio Calvos" : "el bazar")), true);
+			j.sendSystemMessage(Texto.de("&cEs de otro jugador. &fConsigue el tuyo en " + (o.clase == Clase.INSTRUMENTO ? "Musicalvos" : "el bazar")), true);
 			return InteractionResult.FAIL;
 		}
 		int ahora = CalvosCraft.servidor().getTickCount();

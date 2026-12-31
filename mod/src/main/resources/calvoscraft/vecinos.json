@@ -598,38 +598,38 @@
    "fin": ["Ya conoces mis secretos, menos el de la masa. Ese me lo llevo a la tumba, con un poco de albahaca."]
   },
   {
-   "id": "lola", "nombre": "Lola Corchea", "oficio": "locutora de Radio Calvos", "puesto": "instrumentos", "ruta": -1, "sentido": 1, "mano": "music_disc_otherside",
+   "id": "lola", "nombre": "Lola Corchea", "oficio": "dueña de Musicalvos", "puesto": "instrumentos", "ruta": -1, "sentido": 1, "mano": "music_disc_otherside",
    "ropa": ["#345896", "#2C3C68", "#2C9EA0"], "alto": 2.5,
-   "hola": "Soy Lola, la voz de Radio Calvos. Aquí puedes probar los instrumentos antes de comprarlos. Haz clic en mí o en uno de los estantes.",
+   "hola": "Soy Lola, la dueña de Musicalvos. Aquí puedes probar los instrumentos antes de comprarlos. Haz clic en mí o en uno de los estantes.",
    "frases": [
-    "Mi programa lo escuchan miles de personas. Bueno, tres. Y una es mi madre, que llama para pedir otra emisora.",
-    "Una vez me dejé el micrófono abierto en el baño. Fue el día de más audiencia de la radio.",
+    "Al concierto de inauguración vinieron miles de personas. Bueno, tres. Y una era mi madre, que preguntó cuándo acababa.",
+    "Una vez me dejé el micrófono abierto en el baño. Fue el concierto con más público de la tienda.",
     "El triángulo parece fácil. Luego te equivocas en la única nota que tienes y te mira toda la orquesta.",
     "Gus me dejó de prueba una maqueta suya. Ya he probado a quitarla y a tirarla.",
     "Vendí una gaita a un señor de Barrio Norte. Sus vecinos me han pedido que se la vuelva a comprar.",
     "La guitarra eléctrica no te hace más guapo. Pero cuando suena, joder, nadie te mira la cara.",
     "Si alguien te pide que toques más bajo, es envidia. Si te lo piden cuarenta, igual es que tocas de pena.",
-    "Llevo veinte años en la radio porque mi madre decía que tenía voz de ángel y cara de lunes.",
-    "Don Anselmo llama cada mañana al programa para quejarse del volumen. Vive a dos calles y no tiene radio.",
+    "Llevo veinte años en la música porque mi madre decía que tenía voz de ángel y cara de lunes.",
+    "Don Anselmo viene cada mañana a quejarse del volumen. Vive a dos calles y está medio sordo.",
     "El que inventó las maracas metió arroz en un bote y se forró. Yo meto arroz en un bote y tengo la cena.",
     "Iker se llevó el acordeón pensando que era para hacer pecho. Ahora toca valses y llora en las bodas.",
     "Con el saxofón se liga mucho. A mí me funcionó una vez: el tío venía a cobrar el recibo de la luz."
    ],
    "manana": ["Buenos días, ciudad. Son las que son, y yo voy por el tercer café. Hoy la voz ronca viene de serie."],
-   "tienda": ["Elige uno y pruébalo.", "Está recién afinado.", "¿Cuerda, viento o percusión?", "Toca sin vergüenza.", "Estamos en el aire.", "La siguiente la tocas tú.", "Se prueba antes de comprar.", "Dale, que no muerde.", "¿Ya tienes grupo?", "Suena mejor de lo que parece."],
-   "noche": ["De noche pongo baladas para los que no duermen. Luego me llaman para contarme por qué, y la que no duerme soy yo."],
-   "lluvia": ["Con la lluvia se va la señal. Mis oyentes dicen que es cuando mejor suena el programa."],
-   "finde": ["El fin de semana, peticiones de los oyentes. El sábado pasado me pidieron silencio. Una hora entera."],
+   "tienda": ["Elige uno y pruébalo.", "Está recién afinado.", "¿Cuerda, viento o percusión?", "Toca sin vergüenza.", "Ese suena de maravilla.", "La siguiente la tocas tú.", "Se prueba antes de comprar.", "Dale, que no muerde.", "¿Ya tienes grupo?", "Suena mejor de lo que parece."],
+   "noche": ["De noche toco baladas para los que no duermen. Luego vienen a contarme por qué, y la que no duerme soy yo."],
+   "lluvia": ["Con la lluvia se desafinan las guitarras. Mis clientes dicen que no notan la diferencia."],
+   "finde": ["El fin de semana toco lo que me pidan. El sábado pasado me pidieron silencio. Una hora entera."],
    "parcela": ["Si montas un concierto en tu parcela, avísame y lo anuncio. Y si suena mal, digo que era en otra."],
    "sinparcela": ["Escribe /parcela y elige la tuya, que la primera es gratis. ¿Dónde piensas ensayar, en la fuente?"],
-   "racha": ["{racha} días seguidos por aquí. Eres mi oyente más fiel, y eso que ni siquiera sé si me escuchas."],
-   "derrota": ["Te han dado una buena. En la radio lo contaré como un empate, que para eso el micrófono es mío."],
+   "racha": ["{racha} días seguidos por aquí. Eres mi público más fiel, y eso que ni siquiera sé si me escuchas."],
+   "derrota": ["Te han dado una buena. En la canción lo contaré como un empate, que para eso la letra es mía."],
    "historia": [
-    "Empecé leyendo esquelas en la radio de mi pueblo. Les ponía música alegre y me echaron en dos semanas.",
-    "Esta emisora era un trastero con una antena torcida. La antena sigue torcida, pero ahora decimos que es de diseño.",
-    "Los instrumentos llegaron porque un grupo no pudo pagar la entrevista. Me dejaron la batería. Al cantante también, pero se escapó."
+    "Empecé tocando el órgano en los entierros de mi pueblo. Ponía música alegre y me echaron en dos semanas.",
+    "Esto era Radio Calvos, y yo la locutora. Cerré el programa el día que me llamó un oyente para pedirme que lo cerrara.",
+    "Los instrumentos llegaron porque un grupo no pudo pagarme la entrevista. Me dejaron la batería. Al cantante también, pero se escapó."
    ],
-   "fin": ["Ya te he contado mi vida. Si la oyes mañana en antena, haz como que te sorprende."]
+   "fin": ["Ya te he contado mi vida. Si la oyes mañana en una canción, haz como que te sorprende."]
   },
   {
    "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",

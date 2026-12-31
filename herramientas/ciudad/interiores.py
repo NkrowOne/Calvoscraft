@@ -605,11 +605,11 @@ def mercado(s):
 
 
 def radio(s):
-    """La emisora, que también vende instrumentos: Lola en su mesa de mezclas y, enfrente, los que se pueden probar (juego/Instrumentos.java)."""
+    """Musicalvos, la tienda de instrumentos: Lola tras el mostrador y, enfrente, los que se pueden probar (juego/Instrumentos.java)."""
     s.viste("stripped_birch_wood[axis=y]", "", nucleo="cyan_concrete")
     s.suelo("spruce_planks", "stripped_spruce_wood[axis=x]")
     un = lambda *cuales: [f"note_block@arma/{c}" for c in cuales]
-    # La mesa de mezclas, con el micrófono y los discos.
+    # El mostrador, con el micrófono, las partituras y los discos.
     s.mostrador("i", range(2, 7), "gray_concrete", None)
     for v, b in ((2, "note_block"), (3, "tsa:document_stack[rotation=2]"), (5, "waxed_oxidized_lightning_rod[facing=up]"), (6, "jukebox[has_record=true]")):
         s.pon("i", 1, v, 2, b)
@@ -632,7 +632,7 @@ def radio(s):
         ("i", 1): (un("electrica", "guitarra", "violin"), "arma/electrica", 0.8), ("i", 0): (un("trompeta", "saxofon", "gaita"), "arma/saxofon", 0.8),
         ("d", 1): (un("acordeon", "keytar", "electrica"), "arma/acordeon", 0.75), ("d", 0): (un("tambor", "maracas", "pandereta"), "arma/tambor", 0.75)})
     s.atiende("instrumentos", "i", 4)
-    s.cartel("i", 3)
+    s.cartel("i", 3, sube=0.4)
     s.cartel("d", 3, sube=0.4)
     s.sale("notas", "d", 0, 4, 2.4)
     for ala in "id":
@@ -810,7 +810,7 @@ LOCALES = {
     "PIZZA CALVA": ("spruce", comida),
     "CALVOBURGER": ("birch", lambda s: restaurante(s, "yellow", "polydecorations:basket[facing=north]")),
     "SUSHI": ("bamboo", sushi), "SASTRERÍA": ("birch", sastreria), "BAR IVY": ("darkoak", bar), "ARMERÍA": ("darkoak", armeria), "CINE CALVO": ("crimson", cine), "HOTEL IVY": ("oak", hotel),
-    "MERCADO": ("spruce", mercado), "RADIO CALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", fiesta),
+    "MERCADO": ("spruce", mercado), "MUSICALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", fiesta),
     "CALVOS INC.": ("paleoak", oficina), "SPA": ("birch", spa), "MUSEO DEL PEINE": ("darkoak", museo), "TORRE CALVA": ("paleoak", torre),
 }
 
@@ -859,7 +859,7 @@ def piso_almacen(s):
                     s.pon(ala, 0, v, 2, "polydecorations:cardboard_box[facing=$d]")
 
 
-ARRIBA = {"HOTEL IVY": [piso_hotel], "SPA": [piso_hotel], "CALVOS INC.": [piso_oficina], "BANCO DE PELO": [piso_oficina], "RADIO CALVOS": [piso_oficina, piso_vivienda], "ESCUELA": [piso_oficina],
+ARRIBA = {"HOTEL IVY": [piso_hotel], "SPA": [piso_hotel], "CALVOS INC.": [piso_oficina], "BANCO DE PELO": [piso_oficina], "MUSICALVOS": [piso_oficina, piso_vivienda], "ESCUELA": [piso_oficina],
           "MERCADO": [piso_almacen, piso_vivienda], "JUGUETES": [piso_almacen, piso_vivienda], "LIBRERÍA": [piso_almacen, piso_vivienda], "MUSEO DEL PEINE": [piso_almacen, piso_oficina]}
 
 
