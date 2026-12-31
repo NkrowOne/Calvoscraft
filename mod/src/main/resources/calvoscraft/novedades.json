@@ -27,7 +27,9 @@
      "icono": "compass",
      "titulo": "Avisos",
      "cambios": [
-      "El aviso de zona protegida ya no aparece al hacer clic con la mano vacía."
+      "El aviso de zona protegida ya no aparece al hacer clic con la mano vacía.",
+      {"texto": "Al entrar, un aviso te recuerda lo que tienes pendiente. Para verlo, pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f.", "solo": "java"},
+      {"texto": "Al entrar, el chat te recuerda lo que tienes pendiente. Escribe &e/perfil&f para verlo.", "solo": "bedrock"}
      ]
     },
     {

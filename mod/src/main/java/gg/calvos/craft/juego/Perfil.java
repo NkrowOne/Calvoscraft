@@ -14,6 +14,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -203,6 +204,7 @@ public final class Perfil {
 	private static void mostrar(ServerPlayer j, Pestana pedida) {
 		UUID id = j.getUUID();
 		ABIERTO.remove(id);
+		Recordatorio.dejar(j);
 		int[] total = MenuPerfil.completado(j);
 		int parte = total[0] * 100 / Math.max(1, total[1]), nuevos = Buzon.nuevos(id);
 		if (dibuja(j)) {
@@ -324,6 +326,34 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "ivy", "writable_book", "Pregunta a Ivy", "Resuelve cualquier duda", "/ivy")
 		)) {
 			l.add(o.en("Accesos rápidos"));
+		}
+		return l;
+	}
+
+	/** Lo mismo que avisa el menú, dicho en pocas palabras para el recordatorio de la entrada, y cuántas cosas son. */
+	static Map<String, Integer> pendientes(ServerPlayer j) {
+		UUID id = j.getUUID();
+		Map<String, Integer> l = new LinkedHashMap<>();
+		for (Opcion o : hoy(j)) {
+			if (o.destaca || o.figura.equals("tumba")) {
+				l.put(switch (o.figura) {
+					case "regalo" -> Monumento.fiesta(Economia.hoy()) ? "tu regalo doble de hoy" : "tu regalo de hoy";
+					case "tumba" -> "tu tumba";
+					case "concurso" -> "tu voto en el concurso";
+					case "ivy" -> "el pago del encargo de Ivy";
+					case "vecinos" -> "el premio de una misión";
+					default -> o.nombre;
+				}, 1);
+			}
+		}
+		int paquetes = Paqueteria.porRecoger(id);
+		if (paquetes > 0) {
+			l.put(paquetes == 1 ? "un paquete" : paquetes + " paquetes", paquetes);
+		}
+		// El de un paquete que sigue en el buzón ya está dicho.
+		int avisos = (int) Buzon.de(id).stream().filter(r -> !r.visto && !(paquetes > 0 && Paqueteria.FIGURA.equals(r.figura))).count();
+		if (avisos > 0) {
+			l.put(avisos == 1 ? "un aviso" : avisos + " avisos", avisos);
 		}
 		return l;
 	}
