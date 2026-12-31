@@ -518,7 +518,7 @@ public final class MenuTaller extends Botonera {
 		if (!this.dibujado || this.tactil) {
 			return Texto.de(this.tactil ? "&lTaller" : "&0&lTaller");
 		}
-		MutableComponent t = Toldo.cabecera(this.jugador, CLAVE, "Taller", frase);
+		MutableComponent t = Toldo.cabecera(this.jugador, CLAVE, "Taller", frase, !this.hondo());
 		t.append(arte(LAMINA.datos.getAsJsonArray("pestanas"), this.pagina == Pagina.VITRINA ? 1 : 0));
 		switch (this.pagina) {
 			case VITRINA -> this.dibujarVitrina(t);
