@@ -202,7 +202,7 @@ final class MenuRecetas extends Compras {
 		int pie = this.pie();
 		this.boton(pie, 3, 1, icono(Items.ARROW, "&fVolver"), this::volver);
 		this.flechas(pie + 3, pie + 5, 62.4, 99.6, 198.3);
-		this.boton(this.hojas > 1 ? pie + 6 : pie + 3, this.hojas > 1 ? 3 : 6, 1, icono(Items.SPYGLASS, "&f&lBuscar"), Recetas::abrir);
+		this.boton(this.hojas > 1 ? pie + 6 : pie + 3, this.hojas > 1 ? 3 : 6, 1, icono(Items.SPYGLASS, "&f&lBuscar"), RecetasBedrock.usa(this.jugador) ? j -> RecetasBedrock.otra(j, "Escribe el nombre de un objeto.") : Recetas::abrir);
 	}
 
 	private void receta(Vista v) {

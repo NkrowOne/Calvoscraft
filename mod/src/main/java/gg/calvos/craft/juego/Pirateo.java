@@ -7,6 +7,7 @@ import static gg.calvos.craft.juego.Ventanas.orden;
 import static gg.calvos.craft.juego.Ventanas.principal;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Ventanas.Cifra;
@@ -578,7 +579,8 @@ public final class Pirateo {
 						for (int i = 0; i < CARRIL; i++) {
 							carril.append(i == luz ? i == p.zona ? "&f■" : "&e■" : i == p.zona ? "&a■" : "&8■");
 						}
-						Juegos.titulo(j, carril.toString(), "&fAgáchate en la verde &7· &e" + p.ronda + " de " + PASOS.length + " &7· &f" + quedan(p), 0, 40, 0);
+						String debajo = "&fAgáchate en la verde &7· &e" + p.ronda + " de " + PASOS.length + " &7· &f" + quedan(p);
+						Juegos.titulo(j, carril.toString(), Bedrock.es(j) ? Bedrock.tactil(debajo) : debajo, 0, 40, 0);
 					}
 					boolean agachado = j.isShiftKeyDown();
 					if (agachado && !p.agachado) {
@@ -900,7 +902,7 @@ public final class Pirateo {
 			Asalto a = suyo(this.base, this.jugador.getUUID());
 			int quedan = a == null ? 0 : a.quedan;
 			if (!this.dibujado) {
-				return Texto.de("&0&lBotín &8· &0" + (quedan == 0 ? "terminado" : quedan == 1 ? "queda 1 pila" : "quedan " + quedan + " pilas"));
+				return Texto.de("&0&lBotín &8" + (this.tactil ? "-" : "·") + " &0" + (quedan == 0 ? "terminado" : quedan == 1 ? "queda 1 pila" : "quedan " + quedan + " pilas"));
 			}
 			MutableComponent t = cabecera("botin", "Botín", frase).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("sacos").get(quedan).getAsString()));
 			return this.paginas > 1 ? t.append(LAMINA.pieza(arte("flechas"))) : t;

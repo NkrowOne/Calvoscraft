@@ -223,7 +223,10 @@ final class MenuMonedas extends Compras {
 		}
 		for (int i = 0; i < APORTES.length && m.empezada() && !m.terminada(); i++) {
 			int n = APORTES[i];
-			this.boton((this.entero() ? FICHA : 36) + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + "¤" + n), q -> {
+			if (this.tactil && n == this.aporte) {
+				continue; // En la lista de Bedrock ya lo dice el botón que aporta.
+			}
+			this.boton((this.entero() ? FICHA : 36) + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + (this.tactil ? "Cambiar a " : "") + "¤" + n), q -> {
 				this.aporte = n;
 				this.seguro = false;
 				this.contestar(this.saludo());

@@ -475,7 +475,8 @@ public final class Baul extends SimpleContainer {
 			int faltan = h.baul.pendientes.size();
 			boolean sobra = h.casillas * h.paginas > h.baul.usables;
 			if (!dibujado(j)) {
-				return Texto.de("&0Mi baúl" + (h.paginas > 1 ? " &8· Página " + (h.pagina + 1) + " de " + h.paginas : " &8· " + h.baul.usables + " huecos") + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
+				String punto = Formularios.usa(j) ? " - " : " · ";
+				return Texto.de("&0Mi baúl&8" + punto + (h.paginas > 1 ? "Página " + (h.pagina + 1) + " de " + h.paginas : h.baul.usables + " huecos") + (faltan == 0 ? "" : punto + "Quedan " + faltan + " por entrar"));
 			}
 			String frase = faltan == 1 ? "Queda 1 objeto por entrar: haz sitio" : faltan > 0 ? "Quedan " + faltan + " objetos por entrar: haz sitio"
 				: sobra ? "De las filas apagadas solo puedes sacar" : "Ábrelo desde cualquier punto de la ciudad";

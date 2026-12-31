@@ -214,7 +214,7 @@ final class MenuRuleta extends MenuMesa {
 			}
 			this.boton(45, 1, 1, icono(Items.ARROW, "&fVolver"), j -> {
 				this.numeros = false;
-				this.actualizar(this.frase);
+				this.actualizar("Hagan sus apuestas.");
 			});
 			return;
 		}

@@ -459,6 +459,8 @@ final class MenuMisiones {
 		private static final String EN_CURSO = " &8· &e&lEN CURSO";
 		/** De quién se ve lo pendiente abajo. */
 		private String elegido;
+		/** En Bedrock, si se está viendo solo lo del elegido. */
+		private boolean ficha;
 
 		Libreta(int id, Inventory inventario, ServerPlayer j) {
 			super(id, inventario, j);
@@ -599,8 +601,35 @@ final class MenuMisiones {
 			return hueco >= 10 && hueco < 44 && i < Misiones.vecinos().size() ? "calvoscraft/" + Misiones.vecinos().get(i) : null;
 		}
 
+		/** Lo que en Java se lee abajo al elegir a un vecino. */
+		private void enFicha() {
+			String v = this.elegido;
+			UUID id = this.jugador.getUUID();
+			Misiones.Historia h = Misiones.historia(v);
+			boolean fin = Misiones.terminada(id, v);
+			Avance a = pendiente(this.jugador, v);
+			Ir ir = ir(this.jugador, v);
+			this.poner(0, icono(
+				Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, v), fin ? "&a" + a.que : "&f" + a.que, fin ? "" : v.equals(Misiones.activa(id)) ? "&7Progreso: &f" + a.cuenta : "&7Recompensa: &e" + a.cuenta,
+				fin ? "" : "&7Regalo al completar su historia: &f" + h.premio
+			));
+			if (ir.accion != null) {
+				this.boton(49, 1, 1, icono(Items.COMPASS, "&a" + ir.texto), x -> this.irse(ir.accion));
+			}
+			this.boton(53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(false));
+		}
+
+		private void ver(boolean ficha) {
+			this.ficha = ficha;
+			this.contestar(ficha ? Vecinos.nombre(this.elegido) + "." : frase(this.jugador));
+		}
+
 		@Override
 		protected void rellenar() {
+			if (this.ficha) {
+				this.enFicha();
+				return;
+			}
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
 			this.boton(this.entero() ? PIE : 53, this.entero() ? 3 : 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver));
@@ -632,7 +661,11 @@ final class MenuMisiones {
 				int hueco = ancha ? 9 + 3 * (i % 3) + 9 * (i / 3) : 10 + i % 7 + i / 7 * 18;
 				this.boton(hueco, ancha ? 3 : 1, 1, icono, x -> {
 					this.elegido = v;
-					this.contestar(this.tactil ? frase(this.jugador) : "");
+					if (this.tactil) {
+						this.ver(true);
+					} else {
+						this.contestar("");
+					}
 				}, 7.6 + 54 * (i % 3), 35.6 + 18 * (i / 3), 52.8, 16.8);
 			}
 			String v = this.elegido;

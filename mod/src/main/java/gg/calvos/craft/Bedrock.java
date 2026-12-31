@@ -32,7 +32,7 @@ public final class Bedrock {
 			{"haz clic (?:derecho )?en mí", "tócame"}, {"hacer clic (?:derecho )?en mí", "tocarme"}, {"haz clic (?:derecho )?en él", "tócalo"}, {"haz clic (?:derecho )?en ella\\b", "tócala"},
 			{"haz clic (?:derecho )?en ellos", "tócalos"}, {"haz clic (?:derecho )?en alguien", "toca a alguien"}, {"haz clic (?:derecho )?en Candela", "toca a Candela"}, {"clic derecho para ponértelo", "mantén pulsada la pantalla para ponértelo"},
 			{"haz &e&lclic derecho &f", "&e&ltoca &f"}, {"clic izquierdo", "mantén pulsado"},
-			{"hacer clic (?:derecho )?en ", "tocar "}, {"haz clic (?:derecho )?en ", "toca "}, {"haz clic(?: derecho)?", "toca"}, {"clic derecho en ", "toca "}, {"clic derecho", "toca"}, {"otro clic", "otro toque"}, {"un clic", "un toque"}, {"haciendo clic con", "tocándola con"}, {"clic con ", "toca con "}, {"pulsa Shift", "agáchate"}
+			{"hacer clic (?:derecho )?en ", "tocar "}, {"haz clic (?:derecho )?en ", "toca "}, {"haz clic(?: derecho)?", "toca"}, {"clic derecho en ", "toca "}, {"clic derecho", "toca"}, {"otro clic", "otro toque"}, {"un clic", "un toque"}, {"cada clic", "cada toque"}, {"por clic", "por toque"}, {"haciendo clic con", "tocándola con"}, {"clic con ", "toca con "}, {"pulsa Shift", "agáchate"}
 		};
 		for (String[] c : cambios) {
 			TACTIL.put(Pattern.compile(c[0], Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), c[1]);
@@ -75,7 +75,7 @@ public final class Bedrock {
 		}
 	}
 
-	/** «Haz clic en mí» pasa a ser «Tócame». */
+	/** «Haz clic en mí» pasa a ser «Tócame», y el punto medio, un guion: con la letra de Bedrock apenas se ve. */
 	public static String tactil(String texto) {
 		for (var c : TACTIL.entrySet()) {
 			texto = c.getKey().matcher(texto).replaceAll(m -> {
@@ -83,7 +83,7 @@ public final class Bedrock {
 				return Matcher.quoteReplacement(Character.isUpperCase(m.group().charAt(0)) ? mayuscula(nuevo) : nuevo);
 			});
 		}
-		return texto;
+		return texto.replace('·', '-');
 	}
 
 	private static String mayuscula(String texto) {
@@ -92,7 +92,8 @@ public final class Bedrock {
 	}
 
 	public static Component tactil(Component c) {
-		if (!c.getString().toLowerCase().contains("clic") && !c.getString().contains("Shift")) {
+		String entero = c.getString();
+		if (!entero.toLowerCase().contains("clic") && !entero.contains("Shift") && !entero.contains("·")) {
 			return c;
 		}
 		MutableComponent m = (c.getContents() instanceof PlainTextContents t ? Component.literal(tactil(t.text())) : dentro(c, Bedrock::tactil)).setStyle(c.getStyle());

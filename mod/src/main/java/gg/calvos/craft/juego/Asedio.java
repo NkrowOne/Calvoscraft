@@ -52,6 +52,8 @@ final class Asedio {
 
 	private static final Map<UUID, Aviso> AVISOS = new HashMap<>();
 	private static final Map<Bases.Base, Integer> INTRUSOS = new HashMap<>();
+	/** Lo que está pasando en cada base, también en las de quien ha silenciado los avisos. */
+	private static Map<Bases.Base, Estado> ahora = Map.of();
 
 	private Asedio() {
 	}
@@ -95,6 +97,7 @@ final class Asedio {
 		Map<Bases.Base, Estado> todas = new LinkedHashMap<>();
 		Pirateo.alarmas(todas);
 		Torretas.alarmas(todas, t);
+		ahora = todas;
 		if (todas.isEmpty() && AVISOS.isEmpty()) {
 			return;
 		}
@@ -182,13 +185,12 @@ final class Asedio {
 
 	/** Si están atacando esa base, qué pasa, en una frase; o null. Para el menú de quien no tiene el aviso del modpack. */
 	static String ataque(Bases.Base b) {
-		Aviso a = AVISOS.get(b.dueno);
-		int t = CalvosCraft.servidor().getTickCount();
-		return a == null ? null : a.dicho.stream().filter(e -> e.base == b).findFirst().map(e -> switch (e.que) {
+		Estado e = ahora.get(b);
+		return e == null ? null : switch (e.que) {
 			case INTRUSO -> "&cHay un intruso";
 			case PIRATEO -> "&cEstán pirateando tu Centinela";
 			case ABIERTA -> "&cEstán robando en tus cofres";
-		} + datos(e, t)).orElse(null);
+		} + datos(e, CalvosCraft.servidor().getTickCount());
 	}
 
 	static void olvidar(Bases.Base b) {
