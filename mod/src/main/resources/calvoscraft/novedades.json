@@ -91,6 +91,16 @@
      ]
     },
     {
+     "icono": "shield",
+     "titulo": "Tu base",
+     "cambios": [
+      {"texto": "Si un jugador ataca o piratea tu base, con el modpack verás un aviso junto al minimapa: quién es, hacia dónde está la base, a qué distancia y cuánto tiempo queda. El minimapa también la señala.", "solo": "java"},
+      {"texto": "Sin el modpack, una barra en la parte superior de la pantalla te indica la dirección y la distancia.", "solo": "java"},
+      {"texto": "Si un jugador ataca o piratea tu base, una barra en la parte superior de la pantalla te indica la dirección y la distancia.", "solo": "bedrock"},
+      "Solo tú recibes el aviso. Si derrotas al pirata, el asalto termina."
+     ]
+    },
+    {
      "icono": "filled_map",
      "titulo": "Mapa",
      "solo": "java",

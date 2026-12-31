@@ -105,6 +105,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Tarjetas.registrar();
 		Rotulos.registrar();
 		TarjetaMenu.registrar(PERFIL);
+		TarjetaBase.registrar();
 		TeclaNovedades.registrar();
 		if (sesionLauncher == null) {
 			AvisoVersion.registrar(); // El launcher actualiza el modpack antes de abrir el juego.
@@ -144,6 +145,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			Tarjetas.vaciar();
 			Rotulos.vaciar();
 			TarjetaMenu.vaciar();
+			BaseAtacada.vaciar();
 		});
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
 			if (!(pantalla instanceof TitleScreen)) {

@@ -17,7 +17,8 @@ final class Tablon {
 	private static final int[] PAPEL = {0xFFFFF4CF, 0xFFE4F1FF, 0xFFFBE3DC}, CHINCHETA = {0xFFE0463E, 0xFF3F7FD0, 0xFF4FA85A};
 	private static final float[] GIRO = {-.022F, .018F, -.012F};
 	static final int CREMA = 0xFFFFF1D6;
-	private static final int TINTA = 0xFF3A2A18, CANTO = 0xFF3A2212;
+	static final int TINTA = 0xFF3A2A18;
+	private static final int CANTO = 0xFF3A2212;
 	private static final float JUNTO = 8;
 	private static final boolean MINIMAPA = FabricLoader.getInstance().isModLoaded("xaerominimap");
 
@@ -62,8 +63,7 @@ final class Tablon {
 		// A un píxel por unidad, las letras torcidas se ven rotas.
 		boolean recta = p.unidad() * Minecraft.getInstance().getWindow().getGuiScale() < 1.25F;
 		p.girar(x + w / 2, y + h / 2, 1.22F - .22F * k, (recta ? 0 : GIRO[cual]) + .10F * (1 - k) * (cual == 1 ? 1 : -1));
-		p.caja(-w / 2 + 2, -h / 2 + 3, w, h, 1, 0x55000000);
-		p.caja(-w / 2, -h / 2, w, h, 1, PAPEL[cual], ARGB.srgbLerp(.08F, PAPEL[cual], 0xFF7A5A2A), false);
+		papel(p, w, h, cual);
 		int lado = Math.round(Math.min(h * .60F, w - 18));
 		p.imagenDe("escena/brillo", -lado * .45F, -h / 2 + 7 + lado * .82F, Math.round(lado * .9F), Math.round(lado * .28F), 0x70000000);
 		p.figura(figura, -lado / 2F, -h / 2 + 7, lado);
@@ -73,11 +73,22 @@ final class Tablon {
 			p.texto("gruesa_10", l, -p.mide("gruesa_10", l) / 2F, base, TINTA);
 			base += 12;
 		}
+		chincheta(p, h, cual);
+		p.soltar();
+		p.alfa = antes;
+	}
+
+	/** El papel de una nota, vacío y alrededor del origen. */
+	static void papel(Pintor p, float w, float h, int cual) {
+		p.caja(-w / 2 + 2, -h / 2 + 3, w, h, 1, 0x55000000);
+		p.caja(-w / 2, -h / 2, w, h, 1, PAPEL[cual], ARGB.srgbLerp(.08F, PAPEL[cual], 0xFF7A5A2A), false);
+	}
+
+	/** La que sujeta un papel de ese alto. */
+	static void chincheta(Pintor p, float h, int cual) {
 		p.caja(-4, -h / 2 - 3, 9, 9, 4.5F, 0x50000000);
 		p.caja(-4.5F, -h / 2 - 5, 9, 9, 4.5F, CHINCHETA[cual], ARGB.srgbLerp(.35F, CHINCHETA[cual], 0xFF000000), false);
 		p.caja(-2.5F, -h / 2 - 3.5F, 3, 3, 1.5F, 0xA0FFFFFF);
-		p.soltar();
-		p.alfa = antes;
 	}
 
 	/** En una línea o en dos. */
