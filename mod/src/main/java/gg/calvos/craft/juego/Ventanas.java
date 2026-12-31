@@ -721,8 +721,4 @@ public final class Ventanas {
 			), boton("Cerrar", null, 100, null), 3
 		);
 	}
-
-	static void calvomatica(ServerPlayer j) {
-		MenuCalvomatica.abrir(j, Premios.Capsula.CLASICA);
-	}
 }

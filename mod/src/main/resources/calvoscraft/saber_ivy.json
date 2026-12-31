@@ -735,7 +735,7 @@
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
- "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+ "respuesta": ["Es la máquina de bolas gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\" y sigue la flecha hasta ella.", "Escribe \"/calvomatica\" y sigue la flecha. Junto a la máquina, haz clic en ella para conseguir gorros y auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
  "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
