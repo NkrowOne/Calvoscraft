@@ -294,7 +294,7 @@ public final class Perfil {
 		int lleva = cobrado ? e.cuanto() : Encargos.llevo(j);
 		Opcion encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", cobrado ? "Completado. Mañana habrá otro" : e.que(), "/perfil ivy").lleva(Math.min(lleva, e.cuanto()), e.cuanto());
 		if (!cobrado && lleva >= e.cuanto()) {
-			encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", "Recoge " + Encargos.PAGA + " monedas en la plaza", "/perfil ivy").pulsa("Cobrar");
+			encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", "Recoge ¤" + Encargos.PAGA + " en la plaza", "/perfil ivy").pulsa("Cobrar");
 			encargo.destaca = true;
 			l.add(encargo);
 		}
@@ -309,7 +309,7 @@ public final class Perfil {
 		}
 		List<String> recados = Recados.pendientes(id);
 		if (!recados.isEmpty()) {
-			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · " + Recados.PAGA + " monedas cada uno", "/misiones recados").pulsa("Ver"));
+			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · ¤" + Recados.PAGA + " cada uno", "/misiones recados").pulsa("Ver"));
 		}
 		// Las que avisan no se quedan nunca fuera.
 		l.sort(Comparator.comparing(o -> !o.destaca));
@@ -361,7 +361,7 @@ public final class Perfil {
 		}
 		Plano.Tamano falta = Parcelas.siguiente(j.getUUID());
 		if (falta != null) {
-			l.add(opcion(Forma.FICHA, "venta", "oak_sign", l.isEmpty() ? "Tu primera parcela" : "Siguiente parcela", Administracion.mayuscula(falta.nombre) + " · " + (falta.precio == 0 ? "Gratis" : Texto.numero(falta.precio) + " monedas"), "/parcela lista").pulsa(l.isEmpty() ? "Elegir" : "Ver"));
+			l.add(opcion(Forma.FICHA, "venta", "oak_sign", l.isEmpty() ? "Tu primera parcela" : "Siguiente parcela", Administracion.mayuscula(falta.nombre) + " · " + (falta.precio == 0 ? "Gratis" : "¤" + Texto.numero(falta.precio)), "/parcela lista").pulsa(l.isEmpty() ? "Elegir" : "Ver"));
 		}
 		l.forEach(o -> o.en("Mis parcelas"));
 		for (Opcion o : List.of(
@@ -385,8 +385,10 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "juegos", "tnt", "Juegos del Calvo", "Partidas en grupo", "/juegos"),
 			opcion(Forma.AZULEJO, "mercado", "emerald", "Mercado", "Compra y vende", "/mercado").enCiudad(j),
 			opcion(Forma.AZULEJO, "armeria", "iron_sword", "Armería", "Armas y kits", "/armeria").enCiudad(j),
+			opcion(Forma.AZULEJO, "arsenal", "calvoscraft:arma/medianoche", "Armas especiales", "Y otros aspectos", "/arsenal").enCiudad(j),
 			opcion(Forma.AZULEJO, "sastreria", "brown_bundle", "Sastrería", "Mochilas y alas", "/sastreria").enCiudad(j),
-			opcion(Forma.AZULEJO, "bazar", "calvoscraft:arma/trompeta", "Bazar", "Armas y música", "/bazar").enCiudad(j),
+			opcion(Forma.AZULEJO, "bazar", "calvoscraft:arma/lampara", "Bazar", "Juguetes y rarezas", "/bazar").enCiudad(j),
+			opcion(Forma.AZULEJO, "instrumentos", "calvoscraft:arma/electrica", "Musicalvos", "Instrumentos", "/instrumentos").enCiudad(j),
 			opcion(Forma.AZULEJO, "comida", "calvoscraft:arma/pizza", "Pizza Calva", "Pizzas y dulces", "/comida").enCiudad(j),
 			opcion(Forma.AZULEJO, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios por monedas" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
 			opcion(Forma.AZULEJO, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota hasta las " + Concurso.hasta() : Concurso.fase() == Concurso.Fase.CONSTRUIR ? "Tema: " + Concurso.tema() : "El lunes, otro tema", "/concurso"),

@@ -9,8 +9,10 @@ import net.minecraft.network.chat.MutableComponent;
 /** Las monedas de un jugador en los cofres dibujados: una moneda y las cifras de oro (herramientas/generar_monedas.py). */
 final class Monedero {
 	private static final JsonObject DATOS = Boceto.json("monedas_oro.json");
-	/** Dónde acaba el número en la cabecera, lo que se montan sus contornos, lo que lo separa de la moneda y el espacio de los millares. */
-	private static final int DERECHA = 172, JUNTAS = 1, SEPARA = 2, HUECO = 2;
+	/** Dónde acaba el número en la cabecera. */
+	static final int DERECHA = 172;
+	/** Lo que se montan sus contornos, lo que lo separa de la moneda y el espacio de los millares. */
+	private static final int JUNTAS = 1, SEPARA = 2, HUECO = 2;
 
 	private Monedero() {
 	}

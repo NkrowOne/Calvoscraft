@@ -157,7 +157,7 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Farolillos de feria", Items.LANTERN, 16, "Iluminan toda una parcela."),
 			objeto(Rareza.PELUSILLA, "Cohetes de feria", Items.FIREWORK_ROCKET, 16, "Para las grandes ocasiones."),
 			objeto(Rareza.PELUSILLA, "Cristal de escaparate", Items.GLASS, 48, "Ideal para una casa de diseño."),
-			new Premio(Rareza.PELUSILLA, "Calderilla: 60 monedas", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Calderilla"), null, 60, 0),
+			new Premio(Rareza.PELUSILLA, "Calderilla: ¤60", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Calderilla"), null, 60, 0),
 			gorro(Rareza.MECHON, "ducha", "Gorro de ducha", "Por si vuelve a crecer."),
 			gorro(Rareza.MECHON, "pato", "Patito de cabecera", "Recuerdo de la infancia."),
 			gorro(Rareza.MECHON, "peine", "Peine clavado", "Un intento con más valor que éxito."),
@@ -173,9 +173,9 @@ public final class Premios {
 			gorro(Rareza.CALVA, "corona", "Corona del Rey Calvo", "Pesa más que una melena."),
 			gorro(Rareza.CALVA, "halo", "Halo de San Calvo", "Patrón de las cabezas pulidas."),
 			objeto(Rareza.CALVA, "Lingote de calva pura", Items.NETHERITE_INGOT, 1, "Pulido a mano."),
-			new Premio(Rareza.CALVA, "El bote: 1000 monedas", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000, 0),
+			new Premio(Rareza.CALVA, "El bote: ¤1000", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000, 0),
 			new Premio(Rareza.PELUSILLA, "Tirada gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tirada gratis"), "premio_tirada"), null, 0, 1),
-			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras de la Sala de la Suerte."), "premio_tragaperras"), 2)
+			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras del Casino."), "premio_tragaperras"), 2)
 		));
 		for (Aura a : AURAS) {
 			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0, 0));
@@ -185,7 +185,7 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Barquillos", Items.COOKIE, 24, "Recién hechos."),
 			objeto(Rareza.PELUSILLA, "Tarta de cumpleaños", Items.CAKE, 1, "Hay para todos."),
 			objeto(Rareza.PELUSILLA, "Guirnalda de faroles", Items.LANTERN, 24, "Para iluminar una caseta."),
-			new Premio(Rareza.PELUSILLA, "Bolsa de feria: 90 monedas", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Bolsa de feria"), null, 90, 0)
+			new Premio(Rareza.PELUSILLA, "Bolsa de feria: ¤90", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Bolsa de feria"), null, 90, 0)
 		).map(p -> p.en(Capsula.FERIA)).forEach(l::add);
 		Feria.TODOS.stream().filter(o -> o.como() == null).map(o -> new Premio(Capsula.FERIA, o.rareza(), o.nombre(), () -> Feria.objeto(o), null, 0, 0, null, o, 0)).forEach(l::add);
 		Stream.of(
@@ -193,8 +193,8 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Flechas de luz", Items.SPECTRAL_ARROW, 24, "Señalan a quien alcanzan."),
 			objeto(Rareza.PELUSILLA, "Frascos de experiencia", Items.EXPERIENCE_BOTTLE, 24, "Para encantar o reparar."),
 			objeto(Rareza.PELUSILLA, "Manzanas del campeón", Items.GOLDEN_APPLE, 2, "Para antes de un combate difícil."),
-			new Premio(Rareza.PELUSILLA, "Soldada: 150 monedas", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Soldada"), null, 150, 0),
-			new Premio(Capsula.ARMAS, Rareza.MECHON, "Reparación gratis", () -> vestir(new ItemStack(Items.ANVIL), Rareza.MECHON, "Reparación gratis", "Para usarla en el taller de Casilda."), null, 0, 0, null, null, 1),
+			new Premio(Rareza.PELUSILLA, "Soldada: ¤150", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Soldada"), null, 150, 0),
+			new Premio(Capsula.ARMAS, Rareza.MECHON, "Reparación gratis", () -> vestir(new ItemStack(Items.ANVIL), Rareza.MECHON, "Reparación gratis", "Para usarla en el taller de Roque."), null, 0, 0, null, null, 1),
 			objeto(Rareza.MECHON, "Cargas de viento", Items.WIND_CHARGE, 16, "Para saltar o empujar."),
 			objeto(Rareza.MELENA, "Tótem de repuesto", Items.TOTEM_OF_UNDYING, 1, "Te salva una vez.")
 		).map(p -> p.en(Capsula.ARMAS)).forEach(l::add);

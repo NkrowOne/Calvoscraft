@@ -1,4 +1,4 @@
-"""Los modelos de tragaperras de la Sala de la Suerte, con motivos del juego. Lo usa esculpir_suerte.py.
+"""Los modelos de tragaperras del Casino, con motivos del juego. Lo usa esculpir_suerte.py.
 
 Cada tema pone su mueble, su figura de encima (que se mueve al ganar), su palanca, sus luces y sus símbolos. El hueco de los carretes, el botón y la tabla de premios caen siempre en el mismo sitio: ver mecanismo().
 Los dibujos de los bloques son propios, de dieciséis puntos por bloque, como los del juego. Mira hacia z negativa; la derecha de quien juega es x negativa.

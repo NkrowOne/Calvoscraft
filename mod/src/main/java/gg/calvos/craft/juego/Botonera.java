@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
@@ -25,9 +26,11 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -47,6 +50,8 @@ abstract class Botonera extends ChestMenu {
 	private static final double LEJOS = 6;
 	/** Donde cae el ratón al abrir el menú: ahí no sale la descripción, que taparía medio menú nada más verlo. */
 	private static final int RATON = 49;
+	/** Sin el inventario del jugador, sus casillas son parte del panel: las tres filas de debajo del cofre, y la última, donde van los botones del pie. */
+	protected static final int FICHA = HUECOS, PIE = 81;
 
 	protected final Map<Integer, Consumer<ServerPlayer>> acciones = new HashMap<>();
 	protected final ServerPlayer jugador;
@@ -54,6 +59,12 @@ abstract class Botonera extends ChestMenu {
 	protected boolean dibujado;
 	/** Quien juega en Bedrock no ve un cofre: ve una lista de botones ({@link Formularios}). */
 	protected final boolean tactil;
+	/** Lo que hay donde estaría el inventario, o null si se enseña. */
+	private SimpleContainer abajo;
+	private boolean montado;
+	/** Cuándo contestó por última vez, y lo que puede tardar en llegarle, en ticks. */
+	private int contestado = -1000;
+	private static final int DE_CAMINO = 20;
 
 	Botonera(int id, Inventory inventario, ServerPlayer j) {
 		super(MenuType.GENERIC_9x6, id, inventario, new SimpleContainer(HUECOS), 6);
@@ -69,6 +80,57 @@ abstract class Botonera extends ChestMenu {
 		} else {
 			j.openMenu(menu);
 		}
+	}
+
+	/** Si enseña debajo el inventario del jugador. Solo hace falta donde se eligen o se mueven sus objetos. */
+	protected boolean inventario() {
+		return false;
+	}
+
+	/** Cambia las casillas del inventario por otras del panel. Al jugador se le envían como suyas, así que vale también sin el modpack; al cerrar recupera las de verdad. */
+	private void montar() {
+		this.montado = true;
+		if (this.inventario()) {
+			return;
+		}
+		this.abajo = new SimpleContainer(this.slots.size() - HUECOS);
+		for (int n = HUECOS; n < this.slots.size(); n++) {
+			Slot antes = this.slots.get(n), nuevo = new Slot(this.abajo, n - HUECOS, antes.x, antes.y);
+			nuevo.index = antes.index;
+			this.slots.set(n, nuevo);
+		}
+	}
+
+	/** Si el dibujo ocupa el panel entero: hay sitio para la ficha y el pie va abajo del todo. En Bedrock y sin los gráficos del servidor, todo cabe en el cofre. */
+	protected final boolean entero() {
+		return this.dibujado && !this.tactil && this.abajo != null;
+	}
+
+	/** La primera casilla de los botones del pie. */
+	protected final int pie() {
+		return this.entero() ? PIE : 45;
+	}
+
+	/** Dónde empieza el dibujo de los botones del pie. */
+	protected final double altoPie() {
+		return this.entero() ? 198 : 110;
+	}
+
+	protected final void poner(int hueco, ItemStack i) {
+		if (hueco < HUECOS) {
+			this.getContainer().setItem(hueco, i);
+		} else {
+			if (hueco >= PIE && this.dibujado) {
+				// Son sus casillas de la mano: sin esto, el juego escribiría «Volver» en la pantalla, como al cambiar de objeto.
+				i = sinRecuadro(i.copy());
+				i.set(DataComponents.CUSTOM_NAME, Component.empty());
+			}
+			this.abajo.setItem(hueco - HUECOS, i);
+		}
+	}
+
+	protected final ItemStack puesto(int hueco) {
+		return hueco < HUECOS ? this.getContainer().getItem(hueco) : this.abajo.getItem(hueco - HUECOS);
 	}
 
 	static void mostrar(ServerPlayer j, MenuProvider menu) {
@@ -124,9 +186,15 @@ abstract class Botonera extends ChestMenu {
 	protected abstract void decir(String frase);
 
 	protected final void colocar() {
+		if (!this.montado) {
+			this.montar();
+		}
 		this.dibujado = PaqueteRecursos.tiene(this.jugador);
 		this.acciones.clear();
 		this.getContainer().clearContent();
+		if (this.abajo != null) {
+			this.abajo.clearContent();
+		}
 		this.rellenar();
 	}
 
@@ -151,8 +219,8 @@ abstract class Botonera extends ChestMenu {
 	protected final void icono(int hueco, ItemStack icono) {
 		if (this.dibujado) {
 			ItemStack i = icono.copy();
-			i.set(DataComponents.ITEM_NAME, this.getContainer().getItem(hueco).get(DataComponents.ITEM_NAME));
-			this.getContainer().setItem(hueco, i);
+			i.set(DataComponents.ITEM_NAME, this.puesto(hueco).get(DataComponents.ITEM_NAME));
+			this.poner(hueco, i);
 		}
 	}
 
@@ -174,13 +242,15 @@ abstract class Botonera extends ChestMenu {
 	/** Lo que mide el dibujo de un botón de esas casillas en la mayoría de los menús: x, y, ancho y alto en píxeles del cofre. */
 	private static double[] caja(int hueco, int ancho, int alto) {
 		int c = hueco % 9, f = hueco / 9;
-		boolean pie = f == 5;
-		if (ancho == 9 && alto == 1) {
-			return new double[] {5, 17.2 + 18 * f, 166, 16.6};
+		boolean pie = f == 5 || f == 9;
+		// Entre el cofre y las filas de debajo hay catorce píxeles sin casillas.
+		double y = f < 6 ? 17.6 + 18 * f : 31.6 + 18 * f;
+		if (ancho == 9 && alto == 1 && !pie) {
+			return new double[] {5, y - 0.4, 166, 16.6};
 		}
 		double x = c == 0 ? 5 : c == 3 ? 61.5 : c == 6 && ancho == 3 ? 118 : 7.4 + 18 * c;
 		double fin = c + ancho == 9 ? 171 : c == 0 && ancho == 3 ? 58 : c == 3 && ancho == 3 ? 114.5 : 6.6 + 18 * (c + ancho);
-		return new double[] {x, pie ? 108 : 17.6 + 18 * f, fin - x, pie ? 14.6 : 18 * alto - 2.2};
+		return new double[] {x, f == 9 ? 198 : f == 5 ? 110 : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
 	}
 
 	/**
@@ -194,7 +264,7 @@ abstract class Botonera extends ChestMenu {
 				boolean medio = f == 0 && c == ancho / 2;
 				if (this.dibujado || medio) {
 					int n = hueco + f * 9 + c;
-					this.getContainer().setItem(n, this.dibujado ? marcar(callar(n, con(icono.copy(), "nada")), hueco, sitio) : icono);
+					this.poner(n, this.dibujado ? marcar(callar(n, con(icono.copy(), "nada")), hueco, sitio) : icono);
 					this.acciones.put(n, accion);
 				}
 			}
@@ -218,7 +288,7 @@ abstract class Botonera extends ChestMenu {
 	/** Un dato que solo se lee: con dibujo, su descripción sale al pasar por todas esas casillas. */
 	protected final void nota(int hueco, int ancho, ItemStack icono) {
 		for (int n = hueco; n < hueco + (this.dibujado ? ancho : 1); n++) {
-			this.getContainer().setItem(n, this.dibujado ? callar(n, con(icono.copy(), "nada")) : icono);
+			this.poner(n, this.dibujado ? callar(n, con(icono.copy(), "nada")) : icono);
 		}
 	}
 
@@ -232,7 +302,7 @@ abstract class Botonera extends ChestMenu {
 		List<Component> l = new ArrayList<>(i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
 		l.addAll(notas);
 		i.set(DataComponents.LORE, new ItemLore(l));
-		this.getContainer().setItem(hueco, i);
+		this.poner(hueco, i);
 		this.acciones.put(hueco, accion);
 	}
 
@@ -241,7 +311,7 @@ abstract class Botonera extends ChestMenu {
 		if (!this.tactil) {
 			ItemStack i = icono(icono, nombre);
 			i.set(DataComponents.ITEM_NAME, Marca.poner(Texto.de(nombre), "rotulo"));
-			this.getContainer().setItem(hueco, i);
+			this.poner(hueco, i);
 		}
 	}
 
@@ -254,6 +324,7 @@ abstract class Botonera extends ChestMenu {
 		}
 		this.jugador.connection.send(new ClientboundOpenScreenPacket(this.containerId, this.getType(), this.titulo(frase)));
 		this.sendAllDataToRemote();
+		this.contestado = CalvosCraft.servidor().getTickCount();
 		if (!this.dibujado) {
 			this.decir(frase);
 		}
@@ -310,7 +381,7 @@ abstract class Botonera extends ChestMenu {
 			this.cerrar();
 			return;
 		}
-		Consumer<ServerPlayer> accion = hueco >= HUECOS ? this.propio(hueco) : this.acciones.get(hueco);
+		Consumer<ServerPlayer> accion = hueco >= HUECOS && this.abajo == null ? this.propio(hueco) : this.acciones.get(hueco);
 		if (accion != null && tipo == ContainerInput.PICKUP && this.toca()) {
 			this.sonar();
 			accion.accept(this.jugador);
@@ -322,5 +393,18 @@ abstract class Botonera extends ChestMenu {
 	@Override
 	public ItemStack quickMoveStack(Player quien, int hueco) {
 		return ItemStack.EMPTY;
+	}
+
+	/** Su juego cree que lleva lo que había en el panel: hay que contarle otra vez su inventario. */
+	@Override
+	public void removed(Player quien) {
+		super.removed(quien);
+		if (CalvosCraft.servidor().getTickCount() - this.contestado < DE_CAMINO) {
+			// La respuesta puede llegarle con el menú ya cerrado y volver a abrirlo sin que nadie lo atienda.
+			this.jugador.connection.send(new ClientboundContainerClosePacket(this.containerId));
+		}
+		if (this.abajo != null) {
+			this.jugador.inventoryMenu.sendAllDataToRemote();
+		}
 	}
 }

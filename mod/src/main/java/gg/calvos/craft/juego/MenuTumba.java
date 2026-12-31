@@ -34,7 +34,7 @@ public final class MenuTumba extends Botonera {
 	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC3CFEA, SALUDO = 0xD5E3FA, AVISO = 0xFFC46B, VERDE = 0xA6F08A;
 	/** Dónde empieza el nombre, a la derecha de la lápida. */
 	private static final int LETRERO = 40;
-	private static final int PRIMERO = 9, POR_PAGINA = 36, PIE = 45;
+	private static final int PRIMERO = 9, POR_PAGINA = 36;
 	/** Fila de arriba: la experiencia y lo que llevaba puesto. */
 	private static final int EXPERIENCIA = 2, PUESTO = 4;
 	/** Casco, peto, grebas, botas y la otra mano, por su número en el inventario. */
@@ -197,6 +197,10 @@ public final class MenuTumba extends Botonera {
 			if (!this.tactil) {
 				this.vestir(puesto, dentro, false);
 			}
+			if (this.entero()) {
+				// De lejos la pregunta va debajo: arriba sigue a la vista lo que hay dentro.
+				this.guardados(sueltos, dentro, false);
+			}
 			this.preguntar();
 			return;
 		}
@@ -210,40 +214,48 @@ public final class MenuTumba extends Botonera {
 			this.lista(PRIMERO, "Dentro hay", sueltos.stream().map(dentro::getItem).toList());
 		} else {
 			this.vestir(puesto, dentro, this.cerca);
-			for (int i = 0; i < POR_PAGINA && this.pagina * POR_PAGINA + i < sueltos.size(); i++) {
-				this.poner(PRIMERO + i, sueltos.get(this.pagina * POR_PAGINA + i), dentro, this.cerca);
-			}
+			this.guardados(sueltos, dentro, this.cerca);
 			if (this.paginas() > 1) {
 				this.boton(EXPERIENCIA, 1, 1, icono(Items.ARROW, "&fAnterior"), x -> this.pasar(-1), 44, 20.4, 15.4, 11);
 				this.boton(EXPERIENCIA + 1, 1, 1, icono(Items.ARROW, "&fSiguiente"), x -> this.pasar(1), 61, 20.4, 15.4, 11);
 			}
 		}
+		int pie = this.pie();
+		double y = this.altoPie();
 		if (this.cerca) {
 			Pregunta otra = this.ofrece(Pregunta.ABRIR) ? Pregunta.ABRIR : this.ofrece(Pregunta.SOLTAR) ? Pregunta.SOLTAR : null;
 			ItemStack todo = icono(Items.CHEST, "&fRecoger los objetos", "&7Cada objeto vuelve a su hueco" + (this.tumba.getXp() > 0 ? ", con tu experiencia" : ""));
 			if (otra == null) {
-				this.boton(PIE, 9, 1, todo, x -> this.recogerTodo(), 5, 109, 166, 14.6);
+				this.boton(pie, 9, 1, todo, x -> this.recogerTodo(), 5, y, 166, 14.6);
 				return;
 			}
-			this.boton(PIE, 5, 1, todo, x -> this.recogerTodo(), 5, 109, 91, 14.6);
+			this.boton(pie, 5, 1, todo, x -> this.recogerTodo(), 5, y, 91, 14.6);
 			ItemStack i = otra == Pregunta.ABRIR ? icono(Items.IRON_DOOR, "&6Dejar que otros la abran", "&7Cualquiera podrá recoger sus objetos") : icono(Items.HOPPER, "&cSoltar los objetos", "&7La tumba se rompe y los objetos caen a su lado");
-			this.boton(PIE + 5, 4, 1, i, x -> this.cambiar(otra), 98.6, 109, 72.4, 14.6);
+			this.boton(pie + 5, 4, 1, i, x -> this.cambiar(otra), 98.6, y, 72.4, 14.6);
 			return;
 		}
 		boolean suya = this.ofrece(Pregunta.ELIMINAR);
-		this.nota(suya ? 0 : PIE, suya ? 2 : 9, icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y tócala para recoger tus objetos"));
+		ItemStack brujula = icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y tócala para recoger tus objetos");
+		if (this.entero()) {
+			this.poner(FICHA, brujula);
+		} else {
+			this.nota(suya ? 0 : pie, 1, brujula);
+		}
 		if (!suya) {
+			if (this.entero()) {
+				this.boton(pie, 3, 1, this.callado(icono(Items.BARRIER, "&fCerrar")), x -> this.cerrar());
+			}
 			return;
 		}
-		ItemStack viajar = icono(Items.ENDER_PEARL, "&fViajar por " + ViajeTumba.PRECIO + " monedas", "&7Apareces junto a tu tumba");
+		ItemStack viajar = icono(Items.ENDER_PEARL, "&fViajar por ¤" + ViajeTumba.PRECIO, "&7Apareces junto a tu tumba");
 		ItemStack eliminar = icono(Items.TNT, "&cEliminar la tumba", "&7Tus objetos caen al suelo junto a ella");
 		if (this.ofrece(Pregunta.ABRIR)) {
-			this.boton(PIE, 4, 1, viajar, x -> this.viajar(), 5, 109, 73.4, 14.6);
-			this.boton(PIE + 4, 3, 1, icono(Items.IRON_DOOR, "&6Dejar que otros la abran", "&7Cualquiera podrá recoger sus objetos"), x -> this.cambiar(Pregunta.ABRIR), 81.4, 109, 51.2, 14.6);
-			this.boton(PIE + 7, 2, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 135.4, 109, 35.6, 14.6);
+			this.boton(pie, 4, 1, viajar, x -> this.viajar(), 5, y, 73.4, 14.6);
+			this.boton(pie + 4, 3, 1, icono(Items.IRON_DOOR, "&6Dejar que otros la abran", "&7Cualquiera podrá recoger sus objetos"), x -> this.cambiar(Pregunta.ABRIR), 81.4, y, 51.2, 14.6);
+			this.boton(pie + 7, 2, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 135.4, y, 35.6, 14.6);
 		} else {
-			this.boton(PIE, 5, 1, viajar, x -> this.viajar(), 5, 109, 91, 14.6);
-			this.boton(PIE + 5, 4, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 98.6, 109, 72.4, 14.6);
+			this.boton(pie, 5, 1, viajar, x -> this.viajar(), 5, y, 91, 14.6);
+			this.boton(pie + 5, 4, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 98.6, y, 72.4, 14.6);
 		}
 	}
 
@@ -254,6 +266,12 @@ public final class MenuTumba extends Botonera {
 			this.cambiar(Pregunta.VIAJAR);
 		} else {
 			this.contestar(pega);
+		}
+	}
+
+	private void guardados(List<Integer> sueltos, Container dentro, boolean seCoge) {
+		for (int i = 0; i < POR_PAGINA && this.pagina * POR_PAGINA + i < sueltos.size(); i++) {
+			this.poner(PRIMERO + i, sueltos.get(this.pagina * POR_PAGINA + i), dentro, seCoge);
 		}
 	}
 
@@ -281,27 +299,30 @@ public final class MenuTumba extends Botonera {
 	}
 
 	private void preguntar() {
+		int pie = this.pie();
+		double y = this.altoPie();
 		boolean abrir = this.pregunta == Pregunta.ABRIR, eliminar = this.pregunta == Pregunta.ELIMINAR, viajar = this.pregunta == Pregunta.VIAJAR;
 		if (!this.dibujado) {
 			this.getContainer().setItem(22, abrir
 				? icono(Items.IRON_DOOR, "&c¿Seguro que quieres abrirla a todos?", "&7Cualquier jugador podrá abrir tu tumba", "&7y recoger sus objetos.", "&cNo se puede deshacer.")
 				: eliminar ? icono(Items.TNT, "&c¿Seguro que quieres eliminarla?", "&7Tus objetos caen al suelo junto a ella.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos.")
-				: viajar ? icono(Items.ENDER_PEARL, "&f¿Viajar hasta tu tumba?", "&7Apareces junto a ella", "&7y pagas " + ViajeTumba.PRECIO + " monedas.")
+				: viajar ? icono(Items.ENDER_PEARL, "&f¿Viajar hasta tu tumba?", "&7Apareces junto a ella", "&7y pagas ¤" + ViajeTumba.PRECIO + ".")
 				: icono(Items.HOPPER, "&c¿Seguro que quieres soltar los objetos?", "&7La tumba se rompe y los objetos caen a su lado.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos."));
 		}
 		if (viajar) {
 			// Aquí el «No» va a la izquierda: es donde estaba el botón que se acaba de pulsar.
-			this.boton(PIE, 5, 1, icono(Items.SHIELD, "&fNo, quedarme aquí"), x -> this.cambiar(null), 5, 109, 91, 14.6);
-			this.boton(PIE + 5, 4, 1, icono(Items.ENDER_PEARL, "&aSí, viajar por " + ViajeTumba.PRECIO + " monedas"), x -> this.confirmar(), 98.6, 109, 72.4, 14.6);
+			this.boton(pie, 5, 1, icono(Items.SHIELD, "&fNo, quedarme aquí"), x -> this.cambiar(null), 5, y, 91, 14.6);
+			this.boton(pie + 5, 4, 1, icono(Items.ENDER_PEARL, "&aSí, viajar por ¤" + ViajeTumba.PRECIO), x -> this.confirmar(), 98.6, y, 72.4, 14.6);
 			return;
 		}
-		this.boton(PIE, 4, 1, icono(Items.BARRIER, abrir ? "&cSí, dejar que la abran" : eliminar ? "&cSí, eliminarla" : "&cSí, soltar los objetos"), x -> this.confirmar(), 5, 109, 73.4, 14.6);
-		this.boton(PIE + 4, 5, 1, icono(Items.SHIELD, abrir ? "&fNo, mantenerla protegida" : eliminar ? "&fNo, conservarla" : "&fNo, conservarlos"), x -> this.cambiar(null), 81.4, 109, 89.6, 14.6);
+		this.boton(pie, 4, 1, icono(Items.BARRIER, abrir ? "&cSí, dejar que la abran" : eliminar ? "&cSí, eliminarla" : "&cSí, soltar los objetos"), x -> this.confirmar(), 5, y, 73.4, 14.6);
+		this.boton(pie + 4, 5, 1, icono(Items.SHIELD, abrir ? "&fNo, mantenerla protegida" : eliminar ? "&fNo, conservarla" : "&fNo, conservarlos"), x -> this.cambiar(null), 81.4, y, 89.6, 14.6);
 	}
 
 	@Override
 	protected int primero() {
-		return this.pregunta == Pregunta.VIAJAR ? PIE + 2 : this.pregunta != null ? PIE + 6 : this.cerca ? this.ofrece(Pregunta.ABRIR) || this.ofrece(Pregunta.SOLTAR) ? PIE + 2 : PIE + 4 : -1;
+		int pie = this.pie();
+		return this.pregunta == Pregunta.VIAJAR ? pie + 2 : this.pregunta != null ? pie + 6 : this.cerca ? this.ofrece(Pregunta.ABRIR) || this.ofrece(Pregunta.SOLTAR) ? pie + 2 : pie + 4 : -1;
 	}
 
 	private void pasar(int paso) {
@@ -409,7 +430,7 @@ public final class MenuTumba extends Botonera {
 			return this.tactil ? Texto.de(this.nombre()) : Texto.de("&0" + this.nombre() + (this.pregunta == null ? " &8· " + estado(this.jugador, this.tumba) : ""));
 		}
 		String estado = estado(this.jugador, this.tumba), nombre = this.nombre();
-		MutableComponent t = Component.empty().append(LAMINA.pieza(arte("fondo")));
+		MutableComponent t = Component.empty().append(LAMINA.pieza(arte(this.cerca ? "fondo" : "fondo_lejos")));
 		if (frase.equals(estado)) {
 			double sitio = 168 - LAMINA.ancho(estado, 7);
 			if (LETRERO + LAMINA.ancho(nombre, 11) > sitio - 4) {
@@ -428,7 +449,7 @@ public final class MenuTumba extends Botonera {
 			}
 		}
 		if (this.pregunta != null) {
-			return t.append(LAMINA.pieza(arte("pregunta_" + this.pregunta.name().toLowerCase(Locale.ROOT))));
+			return t.append(LAMINA.pieza(arte((this.cerca ? "pregunta_" : "lejos_") + this.pregunta.name().toLowerCase(Locale.ROOT))));
 		}
 		int experiencia = this.tumba.getXp();
 		if (this.paginas() > 1) {
@@ -439,12 +460,8 @@ public final class MenuTumba extends Botonera {
 		if (this.cerca) {
 			return t.append(LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "recoger_abrir" : this.ofrece(Pregunta.SOLTAR) ? "recoger_soltar" : "recoger")));
 		}
-		String donde = donde(this.jugador, this.tumba) + " · ";
-		if (!this.ofrece(Pregunta.ELIMINAR)) {
-			return t.append(LAMINA.pieza(arte("lejos"))).append(LAMINA.centrar("tumba_pie", 6.8, 88, donde + "sigue la brújula hasta " + coordenadas(this.tumba), SUAVE));
-		}
-		String guia = donde + coordenadas(this.tumba);
-		return t.append(LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar"))).append(LAMINA.escribir("tumba_donde", 6.2, 169 - LAMINA.ancho(guia, 6.2), guia, SALUDO));
+		t.append(LAMINA.pieza(arte("lugar"))).append(LAMINA.escribir("tumba_lejos", 15, 34, donde(this.jugador, this.tumba), CLARO)).append(LAMINA.escribir("tumba_coordenadas", 9, 34, coordenadas(this.tumba), SUAVE));
+		return t.append(this.ofrece(Pregunta.ELIMINAR) ? LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar")) : Pie.cerrar(true));
 	}
 
 	private static String arte(String clave) {
@@ -456,6 +473,11 @@ public final class MenuTumba extends Botonera {
 		if (!frase.isEmpty() && !frase.equals(estado(this.jugador, this.tumba))) {
 			this.jugador.sendSystemMessage(Texto.aviso("&f" + frase + "."));
 		}
+	}
+
+	@Override
+	protected boolean inventario() {
+		return this.cerca;
 	}
 
 	/** Junto a ella se puede hacer sitio en el inventario sin cerrar. */

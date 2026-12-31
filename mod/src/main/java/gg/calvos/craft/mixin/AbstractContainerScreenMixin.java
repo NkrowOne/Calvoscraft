@@ -34,6 +34,14 @@ abstract class AbstractContainerScreenMixin {
 	@Final
 	protected int imageHeight;
 
+	@Inject(method = "init", at = @At("TAIL"))
+	private void calvoscraft$centrar(CallbackInfo ci) {
+		AbstractContainerScreen<?> yo = (AbstractContainerScreen<?>) (Object) this;
+		if (MenusPropios.es(yo)) {
+			this.topPos = MenusPropios.arriba(yo, this.imageHeight);
+		}
+	}
+
 	/** Pulsar fuera del panel lo cierra. Con un objeto cogido no hace nada: ni se cae al suelo ni se pierde de vista. */
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$fuera(MouseButtonEvent e, boolean doble, CallbackInfoReturnable<Boolean> ci) {

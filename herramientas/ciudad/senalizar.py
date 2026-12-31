@@ -50,12 +50,12 @@ SALIDAS = {"norte": [(x, -334) for x in (0, -140, 140)] + [(a, z) for a in (-214
 CERCA_SALIDA = 60  # a menos pasos de una puerta, su flecha va siempre
 # Lo que sirve para orientarse: dónde se llega, qué se lee en la flecha, qué icono lleva y de qué color es.
 LUGARES = {
-    "plaza": (BOCAS, "Plaza", "corona", "centro"), "tiendas": (BOCAS, "Tiendas", "bolsa", "centro"), "sastreria": ((-43, 33), "Sastrería", "bolsa", "centro"), "bazar": ((43, 48), "Bazar", "bolsa", "centro"), "armeria": ((43, -33), "Armería", "espada", "centro"), "comida": ((43, 18), "Comida", "bolsa", "centro"), "noria": ((-84, 58), "Noria", "noria", "oeste"), "cerezo": ((0, -262), "Gran Cerezo", "flor", "norte"),
+    "plaza": (BOCAS, "Plaza", "corona", "centro"), "tiendas": (BOCAS, "Tiendas", "bolsa", "centro"), "sastreria": ((-43, 33), "Sastrería", "bolsa", "centro"), "bazar": ((43, 48), "Bazar", "bolsa", "centro"), "armeria": ((43, -33), "Armería", "espada", "centro"), "taller": ((71, -41), "Taller", "yunque", "centro"), "comida": ((43, 18), "Comida", "bolsa", "centro"), "noria": ((-84, 58), "Noria", "noria", "oeste"), "cerezo": ((0, -262), "Gran Cerezo", "flor", "norte"),
     "japones": ((-120, -262), "Jardín japonés", "torii", "norte"), "ajedrez": ((120, -262), "Ajedrez", "ajedrez", "norte"), "auditorio": ((-160, -222), "Auditorio", "musica", "norte"),
     "invernadero": ((200, -222), "Invernadero", "hoja", "norte"), "futbol": ((-80, -182), "Fútbol", "balon", "norte"), "laberinto": ((200, -22), "Laberinto", None, "este"), "huerto": ((-200, 58), "Huerto", None, "oeste"),
     "lago_o": ((-178, 14), "Lago", "ola", "oeste"), "lago_e": ((178, 14), "Lago", "ola", "este"),
     **{f"salida_{b}": (puertas, "Salida", "salida", b) for b, puertas in SALIDAS.items()},
-    "artes": ((0, 331), "Lago", "ola", "artes"), "palacio": ((0, 384), "Palacio", "palacio", "artes"), "naranjos": ((200, 338), "Naranjos", "arbol", "artes"), "lavanda": ((-200, 338), "Lavanda", "flor", "artes"),
+    "artes": ((0, 331), "Lago", "ola", "artes"), "palacio": ((0, 384), "Casino", "casino", "artes"), "naranjos": ((200, 338), "Naranjos", "arbol", "artes"), "lavanda": ((-200, 338), "Lavanda", "flor", "artes"),
     "juegos": ((120, 462), "Parque infantil", "columpio", "artes"), "cancha": ((-120, 462), "Baloncesto", "canasta", "artes"),
 }
 ENTRADA_BARRIO = {"norte": [(0, -142)], "sur": [(0, 140)], "artes": [(0, 222)], "este": [(100, -20), (100, 20)], "oeste": [(-100, -20), (-100, 20)]}

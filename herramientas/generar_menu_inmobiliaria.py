@@ -18,12 +18,13 @@ from plano_ciudad import BARRIOS, NOMBRES, barrio, datos, mascara, suelo
 SOMBRA = (10, 16, 32)
 #: Texto, dónde empieza y cuánto mide cada pestaña. A la derecha queda sitio para el botón de la zona.
 PESTANAS = (("Medianas", 5, 37.5), ("Grandes", 44, 34.5), ("Mis parcelas", 80, 52))
-#: Al elegir la zona, dónde va cada una a la derecha del plano (x, línea, ancho): puestas como en él, de norte a sur.
-ZONAS = {"norte": (62, 0, 109), "oeste": (62, 1, 53.5), "este": (117.5, 1, 53.5), "sur": (62, 2, 109), "artes": (62, 3, 109)}
-LINEAS = [34.5 + 18 * n for n in range(4)]
-FILAS = [36 + 18 * n for n in range(4)]
+#: Lo que va a la derecha del plano: dónde empieza y cuánto mide.
+DERECHA, ANCHO = 97.5, 73.5
+#: Los barrios que se pueden elegir, de norte a sur.
+ZONAS = ("norte", "oeste", "este", "sur", "artes")
+FILAS = [35.2 + 18 * n for n in range(5)]
 #: El plano: dónde va en el menú y qué trozo de la ciudad enseña, en bloques.
-PX, PY, PW, PH = 7.4, 37, 50, 65
+PX, PY, PW, PH = 8, 38, 83, 151.5
 X0, X1, Z0, Z1 = -226, 226, -346, 506
 K = min(PW / (X1 - X0), PH / (Z1 - Z0))
 OX, OY = PX + (PW - K * (X1 - X0)) / 2, PY + (PH - K * (Z1 - Z0)) / 2
@@ -46,7 +47,7 @@ def tarjeta(l, x, y, w, h, r=5):
 
 def fila(y, con_precio):
     l = Lienzo(4, round(y - 1), 168, 19)
-    tarjeta(l, 5, y, 166, 16)
+    tarjeta(l, 5, y, 166, 16.6)
     if con_precio:
         moneda(l, 129, y + 8, 4.4)
     l.trazo([(163, y + 5.3), (165.6, y + 8), (163, y + 10.7)], 1.1, SUAVE)
@@ -55,7 +56,7 @@ def fila(y, con_precio):
 
 def mas():
     """La última línea, cuando hay más páginas."""
-    y = FILAS[3]
+    y = FILAS[4]
     l = Lienzo(4, round(y - 1), 168, 19)
     l.trazo([(130, y + 6.8), (132.6, y + 9.4), (135.2, y + 6.8)], 1.1, SUAVE)
     return l.lista()
@@ -89,58 +90,101 @@ def filtro(b):
 
 
 def linea(l, b, y):
-    x, _, w = ZONAS[b]
-    if w < 60:  # Dos en la misma línea: el nombre solo, sin la flecha.
-        l.caja(x + 3, y + 3.4, 21, 9.2, 2.8, BARRIOS[b])
-        l.texto(NOMBRES[b], x + 13.5, y + 10, 6, BLANCO, "ms")
-        return
-    ancho = 57 if b == "artes" else 47
-    l.caja(x + 4, y + 3.4, ancho, 9.2, 2.8, BARRIOS[b])
-    l.texto(f"Barrio {NOMBRES[b]}", x + 4 + ancho / 2, y + 10, 6, BLANCO, "ms")
-    l.trazo([(163.6, y + 5.3), (166.2, y + 8), (163.6, y + 10.7)], 1.1, SUAVE)
+    l.caja(DERECHA + 3, y + 3.6, 34, 9.4, 2.8, BARRIOS[b])
+    l.texto(NOMBRES[b].replace("de las", "Las"), DERECHA + 20, y + 10.4, 6, BLANCO, "ms")
 
 
 def zonas():
     """Para elegir una: el plano, con cada barrio de su color, y sus nombres."""
-    l = Lienzo(4, 19, 168, 87)
+    l = Lienzo(4, 19, 168, 176)
     mapa(l, 1)
     l.texto("Barrios", 7, 29.4, 9.4, BLANCO)
-    for b, (x, n, w) in ZONAS.items():
-        tarjeta(l, x, LINEAS[n], w, 16, 5)
-        linea(l, b, LINEAS[n])
+    for b, y in zip(ZONAS, FILAS):
+        tarjeta(l, DERECHA, y, ANCHO, 16.6)
+        linea(l, b, y)
+    tarjeta(l, DERECHA, 139.5, ANCHO, 53.5, 6)
     return l.lista()
 
 
 def marco(b):
     """La zona elegida, con el borde dorado."""
-    x, n, w = ZONAS[b]
-    y = LINEAS[n]
-    l = Lienzo(int(x) - 1, int(y), round(w) + 2, 18)
-    l.caja(x, y, w, 16, 5, ORO)
-    l.caja(x + 1, y + 1, w - 2, 14, 4, CARTA)
+    y = FILAS[ZONAS.index(b)]
+    l = Lienzo(97, int(y), 75, 19)
+    l.caja(DERECHA, y, ANCHO, 16.6, 5, ORO)
+    l.caja(DERECHA + 1, y + 1, ANCHO - 2, 14.6, 4, CARTA)
     linea(l, b, y)
     return l.lista()
 
 
+def terreno(l, x, y, k=1.0):
+    """Una parcela en venta, con su cartel y su moneda. @param x, y el centro de su suelo"""
+    def p(a, b):
+        return x + (a - 88) * k, y + (b - 70) * k
+
+    l.forma([p(60, 70), p(88, 60.6), p(116, 70), p(88, 79.4)], (92, 168, 108))
+    l.forma([p(60, 70), p(88, 79.4), p(88, 83.4), p(60, 74)], (112, 80, 56))
+    l.forma([p(116, 70), p(88, 79.4), p(88, 83.4), p(116, 74)], (92, 64, 46))
+    l.caja(*p(86.9, 56), 2.2 * k, 15.4 * k, 0.6, (164, 122, 78))
+    l.caja(*p(74.5, 42.2), 27 * k, 15.6 * k, 2.4 * k, (124, 84, 48))
+    l.caja(*p(75.5, 43), 25 * k, 13.6 * k, 1.8 * k, (240, 208, 154))
+    moneda(l, *p(88, 49.6), 5 * k)
+
+
+def casa(l, x, y, k=1.0):
+    """Una casa sobre su parcela, vista desde una esquina."""
+    def p(a, b):
+        return x + (a - 88) * k, y + (b - 70) * k
+
+    l.forma([p(56, 70), p(88, 59.4), p(120, 70), p(88, 80.6)], (92, 168, 108))
+    l.forma([p(56, 70), p(88, 80.6), p(88, 84.6), p(56, 74)], (112, 80, 56))
+    l.forma([p(120, 70), p(88, 80.6), p(88, 84.6), p(120, 74)], (92, 64, 46))
+    # Paredes, con el alero por encima
+    l.forma([p(70, 52), p(88, 58), p(88, 74), p(70, 68)], (240, 222, 188))
+    l.forma([p(106, 52), p(88, 58), p(88, 74), p(106, 68)], (208, 184, 146))
+    l.forma([p(88, 58), p(97, 41), p(106, 52)], (208, 184, 146))
+    # Tejado a dos aguas
+    l.forma([p(67, 53.4), p(88, 60.4), p(97.4, 41.4), p(77.4, 35)], (206, 84, 66))
+    l.forma([p(97.4, 41.4), p(108.8, 53.2), p(106.6, 54), p(97, 44.2), p(89.6, 60.2), p(88, 60.4)], (164, 58, 48))
+    # Chimenea, ventanas y puerta
+    l.forma([p(78, 32), p(82, 33.3), p(82, 41), p(78, 39.7)], (150, 96, 76))
+    l.forma([p(82, 33.3), p(84.6, 32.4), p(84.6, 41), p(82, 41.8)], (118, 72, 58))
+    for a in (72.6, 80.6):
+        l.forma([p(a, 57.4), p(a + 4.8, 59), p(a + 4.8, 65), p(a, 63.4)], (255, 226, 132))
+    l.forma([p(94, 60.6), p(100, 58.6), p(100, 70), p(94, 72)], (122, 78, 46))
+    # Dos arbustos
+    for a, b, r in ((62.6, 69, 3.6), (112, 68.6, 3.2)):
+        l.disco(*p(a, b), r * k, (64, 132, 82))
+        l.disco(*p(a - 0.8, b - 1), r * 0.62 * k, (98, 170, 108))
+
+
 def vacio():
-    """Cuando no hay ninguna: una parcela con su cartel."""
-    l = Lienzo(4, 34, 168, 73)
-    tarjeta(l, 5, 35.6, 166, 69.5)
-    # El terreno en venta, con su cartel y su moneda
-    l.forma([(60, 70), (88, 60.6), (116, 70), (88, 79.4)], (92, 168, 108))
-    l.forma([(60, 70), (88, 79.4), (88, 83.4), (60, 74)], (112, 80, 56))
-    l.forma([(116, 70), (88, 79.4), (88, 83.4), (116, 74)], (92, 64, 46))
-    l.caja(86.9, 56, 2.2, 15.4, 0.6, (164, 122, 78))
-    l.caja(74.5, 42.2, 27, 15.6, 2.4, (124, 84, 48))
-    l.caja(75.5, 43, 25, 13.6, 1.8, (240, 208, 154))
-    moneda(l, 88, 49.6, 5)
+    """Cuando no hay ninguna: una casa con su jardín."""
+    l = Lienzo(4, 34, 168, 93)
+    tarjeta(l, 5, 35.2, 166, 89.8, 6)
+    casa(l, 88, 82.6, 1.08)
+    return l.lista()
+
+
+def sobra(n):
+    """Lo mismo, debajo de una o dos en venta: si no, media lista quedaría vacía."""
+    y = FILAS[n]
+    l = Lienzo(4, round(y) - 1, 168, 128 - round(y))
+    tarjeta(l, 5, y, 166, 125 - y, 6)
+    casa(l, 88, *((93, 0.9) if n == 1 else (99, 0.62)))
+    return l.lista()
+
+
+def oficial():
+    """La ficha de la lista: las parcelas que vende la ciudad."""
+    l = Lienzo(4, 138, 168, 57)
+    terreno(l, 36, 172, 0.88)
     return l.lista()
 
 
 def mapa(l, viveza):
     """El plano de la ciudad, a la izquierda. viveza: cuánto color llevan los barrios, de 0 a 1."""
-    l.caja(5, 34.5, 54.6, 70, 6, CARTA2)
-    l.caja(5.8, 35.3, 53, 68.4, 5.3, (24, 36, 62))
+    l.caja(5, 34.5, 89, 158.5, 6, CARTA2)
+    l.caja(5.8, 35.3, 87.4, 156.9, 5.3, (24, 36, 62))
     m, paleta, r, norte, sur = suelo()
     s = l._p(1, 0)[0] - l._p(0, 0)[0]
     calle = np.isin(m, [i for i, b in enumerate(paleta) if any(q in b for q in ("andesite", "smooth_stone", "deepslate", "quartz", "stone_brick", "gravel", "dirt_path", "concrete", "froglight"))])
@@ -164,18 +208,19 @@ def mapa(l, viveza):
     l.disco(x, y, 1.4, ORO)
 
 
-def plano():
-    """La ficha de una parcela: el plano a la izquierda y la tarjeta de los datos a la derecha."""
-    l = Lienzo(4, 34, 168, 72)
+def plano(alto):
+    """La ficha de una parcela: el plano a la izquierda y la tarjeta de los datos a la derecha. @param alto hasta dónde llega la tarjeta: debajo van uno o dos botones"""
+    l = Lienzo(4, 34, 168, 161)
     mapa(l, 0.62)
-    tarjeta(l, 62, 34.5, 109, 52)
-    moneda(l, 71.6, 78.4, 4.6)
+    tarjeta(l, DERECHA, 34.5, ANCHO, alto - 34.5, 6)
+    l.caja(DERECHA + 7, 99, ANCHO - 14, 0.7, 0.3, LINEA)
+    moneda(l, DERECHA + 12.6, 117.4, 5.4)
     return l.lista()
 
 
-def senalada(p, y0):
+def senalada(p, x0, y0):
     """La parcela, encendida, y una chincheta sobre ella."""
-    l = Lienzo(5, y0, 56, 14)
+    l = Lienzo(x0, y0, 20, 18)
     a, b = en(p["x"], p["z"])
     n = p["l"] * K
     l.caja(a - 0.7, b - 0.7, n + 1.4, n + 1.4, 1, SOMBRA)
@@ -189,16 +234,21 @@ def senalada(p, y0):
     return l.lista()
 
 
-def accion(x, w, icono, texto):
-    l = Lienzo(x, 88, w, 18)
-    l.caja(x + 0.4, 89.6, w - 1, 15, 5.4, SOMBRA)
-    l.caja(x + 0.4, 88.8, w - 1, 15, 5.4, LINEA)
-    l.caja(x + 1.1, 89.5, w - 2.4, 13.6, 4.8, CARTA2)
-    ancho = letra(6.8).getlength(texto) / (E * 3)
-    i = x + (w - ancho - 11) / 2
-    icono(l, i + 4, 96.3)
-    l.texto(texto, i + 11, 98.7, 6.8, BLANCO)
+def accion(y, icono, texto):
+    """Un botón debajo de los datos."""
+    l = Lienzo(97, int(y), 75, 18)
+    l.caja(DERECHA, y + 0.9, ANCHO, 15.4, 5.4, SOMBRA)
+    l.caja(DERECHA, y, ANCHO, 15.4, 5.4, LINEA)
+    l.caja(DERECHA + 0.8, y + 0.8, ANCHO - 1.6, 13.8, 4.7, CARTA2)
+    ancho = letra(6.6).getlength(texto) / (E * 3)
+    i = DERECHA + (ANCHO - ancho - 11) / 2
+    icono(l, i + 4, y + 7.7)
+    l.texto(texto, i + 11, y + 10.1, 6.6, BLANCO)
     return l.lista()
+
+
+#: Los dos botones de una parcela, en las dos últimas filas.
+BOTONES = (157.6, 175.6)
 
 
 def i_ojo(l, x, y):
@@ -223,11 +273,11 @@ def main():
     trozos = {
         "pestanas": [pieza(pestana(n), 4, 19, f"pestana{n}") for n in range(3)],
         "filas": [[pieza(fila(y, q), 4, round(y - 1), f"fila{f}{q:d}") for q in (False, True)] for f, y in enumerate(FILAS)],
-        "numeros": [], "vacio": pieza(vacio(), 4, 34, "vacio"), "plano": pieza(plano(), 4, 34, "plano"), "mas": pieza(mas(), 4, round(FILAS[3] - 1), "mas"),
-        "visitar": pieza(accion(61, 111, i_ojo, "Visitar la parcela"), 61, 88, "visitar"),
-        "acciones": [pieza(accion(61, 55, i_ojo, "Visitar"), 61, 88, "accion0"), pieza(accion(117, 55, i_lapiz, "Precio"), 117, 88, "accion1")],
+        "numeros": [], "vacio": pieza(vacio(), 4, 34, "vacio"), "sobra": [pieza(sobra(n), 4, round(FILAS[n]) - 1, f"sobra{n}") for n in (1, 2)], "planos": [pieza(plano(q), 4, 34, f"plano{q}") for q in (173, 155)], "oficial": pieza(oficial(), 4, 138, "oficial"), "mas": pieza(mas(), 4, round(FILAS[4] - 1), "mas"),
+        "visitar": pieza(accion(BOTONES[1], i_ojo, "Visitar"), 97, int(BOTONES[1]), "visitar"),
+        "precio": pieza(accion(BOTONES[0], i_lapiz, "Cambiar el precio"), 97, int(BOTONES[0]), "precio"),
         "sitios": {}, "zonas": pieza(zonas(), 4, 19, "zonas"),
-        "marcos": {b: pieza(marco(b), int(x) - 1, int(LINEAS[n]), f"marco_{b}") for b, (x, n, _) in ZONAS.items()}, "lugares": ZONAS,
+        "marcos": {b: pieza(marco(b), 97, int(y), f"marco_{b}") for b, y in zip(ZONAS, FILAS)}, "zonas_orden": ZONAS,
         "filtros": {b: pieza(filtro(b), 134, 19, f"filtro_{b}") for b in ("todas", *ZONAS)},
     }
     for f, y in enumerate(FILAS):
@@ -241,13 +291,18 @@ def main():
             alturas.setdefault(int(en(0, p["z"] + p["l"] / 2)[1] - 9), []).append(p)
     for y0, todas in sorted(alturas.items()):
         for i in range(0, len(todas), 4):  # Como mucho, 1024 píxeles de ancho.
-            h = Hoja(f"sitio{y0}_{i}", [senalada(p, y0) for p in todas[i:i + 4]], y0, letras, prov, "inmo")
-            trozos["sitios"] |= {str(p["id"]): h.en(k, 5) for k, p in enumerate(todas[i:i + 4])}
+            sitios = [int(en(p["x"] + p["l"] / 2, 0)[0]) - 10 for p in todas[i:i + 4]]
+            h = Hoja(f"sitio{y0}_{i}", [senalada(p, x, y0) for p, x in zip(todas[i:i + 4], sitios)], y0, letras, prov, "inmo")
+            trozos["sitios"] |= {str(p["id"]): h.en(k, sitios[k]) for k, p in enumerate(todas[i:i + 4])}
     fuentes = RES / "font"
     (fuentes / "inmo_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     renglones = [(f"{n}{i}", tam, y + dy) for i, y in enumerate(FILAS) for n, tam, dy in (("numero", 7, 10.4), ("fila", 7, 7.3), ("nota", 5.6, 13.6), ("precio", 7.6, 10.7))]
-    for nombre, tam, y in (*renglones, *((f"cuantas{i}", 5.6 if i == 1 else 6.6, y + 10.4) for i, y in enumerate(LINEAS)), ("vacio0", 6.8, 92.4), ("vacio1", 6, 100), ("mas", 6.6, FILAS[3] + 10.4), ("parcela", 9.4, 29.4), ("dato0", 6.4, 44.6), ("dato1", 6.4, 54), ("dato2", 6.4, 63.4), ("precio", 9, 81.8), ("oficial", 5.4, 81)):
+    for nombre, tam, y in (*renglones, *((f"cuantas{i}", 5.6, y + 10.6) for i, y in enumerate(FILAS)), ("vacio0", 7.4, 108), ("vacio1", 6.2, 116.6), ("mas", 6.6, FILAS[4] + 10.7), ("parcela", 9.4, 29.4),
+                           # La ficha de una parcela: qué es cada dato y, debajo, cuánto.
+                           *((f"que{i}", 5.6, 43.6 + 18.6 * i) for i in range(3)), *((f"dato{i}", 6.8, 51.6 + 18.6 * i) for i in range(3)), ("que3", 5.6, 107.6), ("precio", 11, 121.4), ("oficial", 6, 133.6), ("aviso0", 5.8, 148), ("aviso1", 5.8, 155.4), ("aviso2", 5.8, 162.8),
+                           # Las que vende la ciudad y, al elegir barrio, cuántas hay.
+                           ("ciudad", 8.6, 152), ("ciudad0", 6.2, 161), ("ciudad1", 11, 176), ("ciudad2", 5.8, 186.4), ("total", 16, 167), ("total0", 6, 177), ("total1", 6, 184.4)):
         (fuentes / f"inmo_{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},
             {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": FINO, "shift": [0, round(y - TITULO[1], 2)]},

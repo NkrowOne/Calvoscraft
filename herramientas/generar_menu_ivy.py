@@ -157,16 +157,6 @@ def regalo(l, x, y, t, caja_, lazo, abierto=False):
     l.trazo([(x, y - 5 * s), (x + 3.6 * s, y - 8 * s), (x + 4.4 * s, y - 5.8 * s), (x, y - 5 * s)], 1.5 * s, lazo)
 
 
-def carta(l, x, y, w, h, nombre, detalle):
-    """El icono es un objeto de verdad: cae en la casilla de abajo a la izquierda."""
-    l.caja(x, y + 1.2, w, h, 5, (10, 16, 32))
-    l.caja(x, y, w, h, 5, CARTA2)
-    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 4.3, CARTA)
-    l.texto(nombre, x + 5, y + 9.6, 7.2, BLANCO)
-    if detalle:
-        l.texto(detalle, x + w - 5, y + 24, 6.2, SUAVE, "rs")
-
-
 def boton(l, x, y, w, h, nombre, color):
     l.caja(x, y, w, h, h / 2, LINEA)
     l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, h / 2 - 0.7, CARTA2)
@@ -191,22 +181,34 @@ def fondo():
     # Asoma un poco por arriba, sin salirse de una ventana pequeña.
     l.pegar(busto(42), 0, -10)
     l.texto("Ivy", 45, 12, 13, BLANCO)
-    # Semana de regalos
-    l.caja(5, 34.5, 166, 39.5, 6, CARTA)
+    return l.lista()
+
+
+def opcion(l, x, nombre):
+    """Una de las dos tarjetas de abajo; lo demás lo escribe el servidor y el icono es un objeto."""
+    l.caja(x, 140.7, 81.5, 53.5, 6, (10, 16, 32))
+    l.caja(x, 139.5, 81.5, 53.5, 6, LINEA)
+    l.caja(x + 0.8, 140.3, 79.9, 51.9, 5.3, CARTA)
+    l.texto(nombre, x + 25, 160, 8.6, BLANCO)
+
+
+def principal():
+    """La semana de regalos, el encargo del día y, abajo, lo demás que hace por ti."""
+    l = Lienzo(4, 34, 168, 180)
+    l.caja(5, 34.5, 166, 41.5, 6, CARTA)
     l.caja(26 + 9, 44.3, 108, 1.4, 0, LINEA)
-    # Tarjetas
-    carta(l, 5, 77, 53, 31, "Encargo", "")
-    carta(l, 61.5, 77, 53, 31, "Parcelas", "")
-    carta(l, 118, 77, 53, 31, "Curación", "gratis")
-    boton(l, 5, 111, 53, 13, "Salvaje", CIELO)
-    boton(l, 61.5, 111, 53, 13, "Combates", ORO)
-    boton(l, 118, 111, 53, 13, "Ayuda", LILA)
-    # Inventario del jugador
-    l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))
-    l.texto("Tu inventario", 9, 135.6, 5.8, (120, 137, 175))
-    for f in range(4):
-        for c in range(9):
-            l.caja(8 + c * 18 - 0.6, 139 + f * 18 + (4 if f == 3 else 0) - 0.6, 17.2, 17.2, 3, (26, 37, 64))
+    l.caja(5, 80.2, 166, 45.3, 6, (10, 16, 32))
+    l.caja(5, 79, 166, 45.3, 6, LINEA)
+    l.caja(5.8, 79.8, 164.4, 43.7, 5.3, CARTA)
+    l.texto("Encargo del día", 30, 92.4, 8.6, BLANCO)
+    l.caja(122, 84, 44, 35.3, 5, NOCHE)
+    l.texto("Recompensa", 144, 93.4, 5.8, SUAVE, "ms")
+    moneda(l, 134, 106.6, 5.2)
+    opcion(l, 5, "Parcelas")
+    opcion(l, 89.5, "Curación")
+    boton(l, 5, 198, 53, 14.6, "Salvaje", CIELO)
+    boton(l, 61.5, 198, 53, 14.6, "Combates", ORO)
+    boton(l, 118, 198, 53, 14.6, "Ayuda", LILA)
     return l.lista()
 
 
@@ -220,35 +222,30 @@ def barra(texto, color, sombra, tinta):
 
 
 def recibo():
-    """Lo que se acaba de recibir: tapa la semana, las tarjetas y los botones, y deja la cabecera y el inventario."""
-    l = Lienzo(0, 33, 176, 94)
-    l.caja(1, 33, 174, 94, 0, NOCHE)
-    l.caja(5, 34.5, 166, 59.6, 6, CARTA)
-    l.caja(5, 96.2, 81, 10, 5, CARTA2)
-    l.caja(90, 96.2, 81, 10, 5, CARTA2)
-    l.disco(12, 101.2, 2, VERDE)
-    moneda(l, 97, 101.2, 3.1)
-    l.caja(26, 110.4, 126, 14.6, 6, ORO2)
-    l.caja(26, 109, 126, 14, 6, ORO)
-    l.texto("Continuar", 89, 119, 8, TINTA, "ms")
+    """Lo que se acaba de recibir, en el sitio de la semana y el encargo; debajo, cuánto se tiene y cuándo hay más."""
+    l = Lienzo(4, 34, 168, 162)
+    l.caja(5, 34.5, 166, 90.5, 6, CARTA)
+    l.caja(5, 139.5, 166, 53.5, 6, CARTA)
+    moneda(l, 30, 166, 12)
+    l.disco(56, 180.2, 2, VERDE)
     return l.lista()
 
 
 def premio(i, n):
     """El sitio del premio i de n: el objeto cae en una casilla del cofre."""
     x = 88 + (2 * i - n + 1) * 18
-    l = Lienzo(x - 18, 48, 36, 46)
-    l.caja(x - 17, 48.5, 34, 44, 5, LINEA)
-    l.caja(x - 16.2, 49.3, 32.4, 42.4, 4.3, CARTA2)
+    l = Lienzo(x - 18, 62, 36, 50)
+    l.caja(x - 17, 64.5, 34, 46, 5, LINEA)
+    l.caja(x - 16.2, 65.3, 32.4, 44.4, 4.3, CARTA2)
     return l.lista()
 
 
 def progreso(n):
     """Barra del encargo, de 0 a 10."""
-    l = Lienzo(26, 97, 29, 8)
-    l.caja(26, 101.4, 28, 3, 1.5, (16, 24, 44))
+    l = Lienzo(29, 107, 88, 8)
+    l.caja(30, 108.4, 86, 5, 2.5, (16, 24, 44))
     if n:
-        l.caja(26, 101.4, 28 * n / 10, 3, 1.5, VERDE if n == 10 else ORO)
+        l.caja(30, 108.4, max(5, 86 * n / 10), 5, 2.5, VERDE if n == 10 else ORO)
     return l.lista()
 
 
@@ -339,19 +336,21 @@ def main():
     letras = iter(range(0xE200, 0xE300))
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {"fondo": piezas(fondo(), X0, Y0, letras, prov, "menu_ivy")}
+    trozos["principal"] = piezas(principal(), 4, 34, letras, prov, "menu_principal")
     trozos["recoger"] = piezas(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), 26, 54, letras, prov, "menu_recoger")
     trozos["vuelve"] = piezas(barra("Vuelve mañana", CARTA2, (20, 30, 54), SUAVE), 26, 54, letras, prov, "menu_vuelve")
-    trozos["progreso"] = [piezas(progreso(n), 26, 97, letras, prov, f"menu_progreso{n}") for n in range(11)]
-    trozos["recibo"] = piezas(recibo(), 0, 33, letras, prov, "menu_recibo")
-    trozos["premios"] = [[piezas(premio(i, n), 88 + (2 * i - n + 1) * 18 - 18, 48, letras, prov, f"menu_premio{n}{i}") for i in range(n)] for n in range(1, 5)]
+    trozos["progreso"] = [piezas(progreso(n), 29, 107, letras, prov, f"menu_progreso{n}") for n in range(11)]
+    trozos["recibo"] = piezas(recibo(), 4, 34, letras, prov, "menu_recibo")
+    trozos["premios"] = [[piezas(premio(i, n), 88 + (2 * i - n + 1) * 18 - 18, 62, letras, prov, f"menu_premio{n}{i}") for i in range(n)] for n in range(1, 5)]
     fuentes = RES / "font"
     fuentes.mkdir(parents=True, exist_ok=True)
     (fuentes / "menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     # Las mismas letras a distintas alturas, para escribir en cualquier sitio del menú.
     medidas = {}
     for nombre, tam, y in (
-        ("frase", 8, 25.5), ("cuenta", 6.4, 99.4),
-        ("recibo_titulo", 8, 44.4), ("recibo_cuanto", 8.6, 79), ("recibo_que0", 5.6, 84.8), ("recibo_que1", 5.6, 89.8), ("recibo_pie", 6.4, 103.5),
+        ("frase", 8, 25.5), ("cuenta", 6.4, 120.2), ("encargo", 6.8, 103), ("paga", 10, 110),
+        ("detalle0", 6.4, 170), ("detalle1", 6.4, 179.4), ("detalle2", 8, 180),
+        ("recibo_titulo", 9.6, 53), ("recibo_cuanto", 8.6, 97), ("recibo_que0", 5.6, 102.8), ("recibo_que1", 5.6, 107.8), ("recibo_saldo", 14, 169), ("recibo_pie", 6.8, 182.5),
     ):
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},
@@ -374,8 +373,16 @@ if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1:
         im = fondo()
+        im.alpha_composite(principal(), ((4 - X0) * E, (34 - Y0) * E))
         im.alpha_composite(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), ((26 - X0) * E, (54 - Y0) * E))
-        im.alpha_composite(progreso(6), ((26 - X0) * E, (97 - Y0) * E))
+        im.alpha_composite(progreso(6), ((29 - X0) * E, (107 - Y0) * E))
         for i, n in enumerate(("hecho", "hecho", "hoy", "luego", "luego", "luego", "gordo")):
             im.alpha_composite(Image.open(RES / f"textures/item/dia_{n}.png"), ((26 + i * 18 - X0) * E, (36 - Y0) * E))
-        im.save(sys.argv[1])
+        otro = fondo()
+        otro.alpha_composite(recibo(), ((4 - X0) * E, (34 - Y0) * E))
+        for i in range(3):
+            otro.alpha_composite(premio(i, 3), ((88 + (2 * i - 2) * 18 - 18 - X0) * E, (62 - Y0) * E))
+        todo = Image.new("RGBA", (im.width * 2, im.height), (70, 90, 110, 255))
+        todo.alpha_composite(im)
+        todo.alpha_composite(otro, (im.width, 0))
+        todo.save(sys.argv[1])

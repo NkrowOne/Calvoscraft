@@ -1,1 +1,1 @@
-{"providers": [{"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": 18, "oversample": 3, "shift": [0, 0]}, {"type": "reference", "id": "minecraft:default"}]}
+{"providers": [{"type": "bitmap", "file": "calvoscraft:font/precio/18_05_17_3.png", "height": 17, "ascent": 15, "chars": ["\u00a4"]}, {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": 18, "oversample": 3, "shift": [0, 0]}, {"type": "reference", "id": "minecraft:default"}]}

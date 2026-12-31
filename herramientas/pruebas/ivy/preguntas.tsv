@@ -145,6 +145,7 @@ suerte	hay casino en el servidor
 suerte	como se gana el bote
 suerte	quiero apostar monedas
 suerte	donde esta la sala de la suerte
+suerte	donde esta el casino
 gorro_poner	como me quito el gorro
 gorro_poner	como me pongo el aura
 titulo	como compro un titulo
@@ -290,9 +291,22 @@ mapa_amigos	como veo a mis amigos en el mapa
 mapa_amigos	mi amigo no me sale en el minimapa
 mapa_amigos	como me oculto en el mapa
 bazar	donde esta el bazar
-bazar	donde compro una guitarra
+instrumentos	donde compro una guitarra
+instrumentos	puedo probar un instrumento
+instrumentos	donde esta la tienda de musica
+instrumentos	que vende lola
+instrumentos	donde esta musicalvos
+instrumentos	quiero probar el violin
+bazar	como consigo el pollo de goma
+bazar	donde venden la lampara maravillosa
+arsenal	quien vende las armas especiales
+arsenal	donde esta fausto
+aspecto	si me muero pierdo la espada medianoche
 bazar	que vende gus
-aspecto	como le pongo el aspecto a mi espada
+aspectos	como le pongo el aspecto a mi espada
+aspectos	hay skins para el escudo
+aspectos	quiero el escudo del dragon
+aspectos	como quito el aspecto del arco
 tocar	como toco la trompeta
 taller	que es la vitrina
 ambiente	quiero que sea de noche en mi parcela
@@ -312,3 +326,8 @@ mapa	como funciona el mapa
 casa_cambiar	como le cambio el nombre a mi casa
 casa_cambiar	puedo mover mi home de sitio
 casa_cambiar	renombrar casa
+aspecto	se me ha roto el arma especial
+aspecto	como recupero la espada medianoche
+arsenal	donde compro la motosierra
+aspectos	quiero el escudo de medusa
+aspectos	como consigo una katana

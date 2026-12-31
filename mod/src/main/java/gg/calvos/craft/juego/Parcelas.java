@@ -16,6 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -68,8 +69,11 @@ public final class Parcelas {
 		public String aura;
 		/** Los que dan los adornos repetidos de la Calvomática: con ellos se elige uno que falte (ver Premios.Rareza). */
 		public int vales;
-		/** Los aspectos de arma que ha ganado, sus victorias para los que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
+		/** Las armas exclusivas que ha ganado, cuántas veces se le ha entregado cada una, sus victorias para las que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
 		public Set<String> armas = new TreeSet<>();
+		/** Los aspectos que ha comprado para armas corrientes (ver Aspectos). */
+		public Set<String> aspectos = new TreeSet<>();
+		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
 		public int arreglos;
 		/** Los instrumentos y objetos de feria que ha conseguido (ver Feria). */
@@ -138,7 +142,7 @@ public final class Parcelas {
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
 		public Set<String> lugares = new TreeSet<>();
 		public Set<String> lugaresAvisados = new TreeSet<>();
-		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		/** El Casino: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
 		public String suerteObjeto;
@@ -367,7 +371,7 @@ public final class Parcelas {
 	/** Lo que le falta para pagar ese precio, o null si le llega. */
 	static String falta(UUID jugador, int precio, String para) {
 		int falta = precio - cuenta(jugador).monedas;
-		return falta > 0 ? "&fTe faltan &e" + Texto.numero(falta) + " monedas &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
+		return falta > 0 ? "&fTe faltan &e¤" + Texto.numero(falta) + " &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
 	}
 
 	/** Cada parcela que se deja hay que vaciarla, y cada una que se reclama se anuncia: se puede cambiar de opinión, pero no sin parar. */
@@ -458,7 +462,12 @@ public final class Parcelas {
 	}
 
 	public static List<String> amigos(UUID dueno) {
-		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct().map(Parcelas::nombre).sorted().toList();
+		return suyos(dueno).map(Parcelas::nombre).sorted().toList();
+	}
+
+	/** Las cuentas de sus amigos. */
+	static Stream<UUID> suyos(UUID dueno) {
+		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
 	}
 
 	static boolean esAmigo(UUID dueno, UUID quien) {
@@ -485,28 +494,58 @@ public final class Parcelas {
 		return datos.nombres.getOrDefault(id, "desconocido");
 	}
 
+	/** El nombre de cada cuenta que ha entrado en el servidor. Solo para leer. */
+	static Map<UUID, String> jugadores() {
+		return Collections.unmodifiableMap(datos.nombres);
+	}
+
 	/** El de quien haya entrado alguna vez en el servidor. */
 	static Optional<GameProfile> perfil(UUID id) {
 		return Optional.ofNullable(id).map(datos.nombres::get).map(n -> new GameProfile(id, n));
 	}
 
-	/** Los de Bedrock llevan un punto delante, así que vale con o sin él. */
+	/**
+	 * Solo el nombre completo: «Nkrow» es la cuenta de Java y «.Nkrow», la de Bedrock, que puede ser de otra persona. Si no está la que se
+	 * ha escrito, {@link #ausente} propone la otra, pero nunca se elige sola. Si varias cuentas comparten nombre, gana la conectada.
+	 */
 	public static UUID buscar(String nombre) {
-		UUID id = exacto(nombre);
-		return id != null ? id : exacto("." + nombre);
-	}
-
-	private static UUID exacto(String nombre) {
+		UUID id = null;
+		boolean igual = false;
 		for (Map.Entry<UUID, String> e : datos.nombres.entrySet()) {
-			if (e.getValue().equalsIgnoreCase(nombre)) {
+			if (!e.getValue().equalsIgnoreCase(nombre)) {
+				continue;
+			}
+			if (CalvosCraft.servidor().getPlayerList().getPlayer(e.getKey()) != null) {
 				return e.getKey();
 			}
+			if (id == null || !igual && e.getValue().equals(nombre)) {
+				id = e.getKey();
+				igual = e.getValue().equals(nombre);
+			}
 		}
-		return null;
+		return id;
 	}
 
-	public static List<String> nombres() {
-		return datos.nombres.values().stream().sorted().toList();
+	/** La cuenta de Bedrock que se llama igual, con su punto delante, o null. */
+	static UUID deBedrock(String nombre) {
+		return buscar("." + nombre);
+	}
+
+	/** Por qué no se encuentra a nadie con ese nombre, para enseñárselo a quien lo ha escrito. */
+	static String ausente(String nombre) {
+		if (nombre.isBlank()) {
+			return "Escribe un nombre.";
+		}
+		String n = Escritura.limpio(nombre);
+		UUID otra = deBedrock(nombre);
+		return otra == null ? "Nadie con el nombre &e" + n + "&c ha entrado en el servidor. Revisa cómo se escribe."
+			: "No hay ninguna cuenta de Java llamada &e" + n + "&c. Si buscas la de Bedrock, escribe &e" + nombre(otra) + "&c, con el punto.";
+	}
+
+	/** Los que se proponen al escribir: el de Bedrock deja de salir cuando ya está completo el mismo nombre de Java. */
+	static List<String> nombres(String escrito) {
+		boolean completo = !escrito.isEmpty() && datos.nombres.values().stream().anyMatch(escrito::equalsIgnoreCase);
+		return datos.nombres.values().stream().filter(n -> !completo || !n.equalsIgnoreCase("." + escrito)).distinct().sorted().toList();
 	}
 
 	/** true solo la primera vez que se pide para este jugador. */
@@ -536,7 +575,7 @@ public final class Parcelas {
 	}
 
 	static double bote() {
-		return datos.bote;
+		return Math.max(Suerte.BOTE, datos.bote); // El guardado puede venir de cuando empezaba con menos.
 	}
 
 	/** Se guarda con el siguiente cambio. */

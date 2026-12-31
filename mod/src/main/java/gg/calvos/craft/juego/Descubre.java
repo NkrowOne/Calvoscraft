@@ -56,9 +56,11 @@ public final class Descubre {
 	private static final List<Lugar> FIJOS = List.of(
 		new Lugar("calvomatica", "la Calvomática", "Calvomática", "En la plaza", "Haz clic en ella y cambia tus monedas por premios.", "calvoscraft:premio_tirada", 7, j -> enPlano("calvomatica")),
 		new Lugar("mercado", "el mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
-		new Lugar("armeria", "la armería", "Armería", "En el centro", "Aquí tienes armas, armaduras y kits.", "iron_sword", 5, j -> atiende("armeria")),
+		new Lugar("armeria", "la armería", "Armería", "En el centro", "Armas, kits y, con Fausto, armas especiales.", "iron_sword", 5, j -> atiende("armeria")),
+		new Lugar(MenuTaller.CLAVE, "el taller", "Taller", "En el centro", "Roque repara, mejora y graba tu equipo.", "anvil", 5, j -> atiende(MenuTaller.CLAVE)),
 		new Lugar(Sastreria.CLAVE, "la sastrería", "Sastrería", "En el centro", "La abuela Pura vende mochilas en tres estilos.", "brown_bundle", 5, j -> atiende(Sastreria.CLAVE)),
-		new Lugar(Bazar.CLAVE, "el bazar", "Bazar", "En el centro", "Gus vende armas especiales, instrumentos y objetos raros.", "goat_horn", 5, j -> atiende(Bazar.CLAVE)),
+		new Lugar(Bazar.CLAVE, "el bazar", "Bazar", "En el centro", "Gus vende juguetes y objetos raros.", "calvoscraft:arma/lampara", 5, j -> atiende(Bazar.CLAVE)),
+		new Lugar(Instrumentos.CLAVE, "Musicalvos", "Musicalvos", "En el centro", "Prueba y compra instrumentos con Lola.", "calvoscraft:arma/electrica", 5, j -> atiende(Instrumentos.CLAVE)),
 		new Lugar(Comida.CLAVE, "la pizzería", "Pizza Calva", "En el centro", "Vito vende pizzas, platos calientes y dulces.", "calvoscraft:arma/pizza", 5, j -> atiende(Comida.CLAVE)),
 		new Lugar("inmobiliaria", "la inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),
 		new Lugar(Paqueteria.CLAVE, "la paquetería", "Paquetería", "En la plaza", "Deja objetos a otros jugadores y recoge los tuyos.", "chest", 5, j -> atiende(Paqueteria.CLAVE)),
@@ -68,8 +70,8 @@ public final class Descubre {
 		new Lugar("cerezo", "el Gran Cerezo", "Gran Cerezo", "En el Barrio Norte", "Desde su poste de viaje puedes volver a la plaza.", "cherry_sapling", 6, j -> poste("cerezo")),
 		new Lugar("auditorio", "el Auditorio", "Auditorio", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "jukebox", 6, j -> poste("auditorio")),
 		new Lugar("invernadero", "el Invernadero", "Invernadero", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "oak_sapling", 6, j -> poste("invernadero")),
-		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, un palacio, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
-		new Lugar("suerte", "la Sala de la Suerte", "La Suerte", "En el Palacio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
+		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, el Casino, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
+		new Lugar("suerte", "el Casino", "Casino", "En el Barrio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
 		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Un diseño anterior de la Calvomática, expuesto en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
 		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
 	);
@@ -193,14 +195,14 @@ public final class Descubre {
 		Misiones.sonar(j, quedan == 0 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, quedan == 0 ? 0.7F : 0.35F, quedan == 0 ? 1 : 1.35F);
 		// Con el modpack, una tarjeta dorada, sin título en mitad de la pantalla ni líneas en el chat. Sin él, un logro de Minecraft y una línea en el chat.
 		String cuantos = "Lugar descubierto · " + (todos - quedan) + " de " + todos;
-		if (Peticiones.avisar(j, new AvisoPayload(SERIE + l.clave, "descubre", cuantos, l.rotulo, "+" + PAGA + " monedas", l.dice, A_LA_VISTA))) {
+		if (Peticiones.avisar(j, new AvisoPayload(SERIE + l.clave, "descubre", cuantos, l.rotulo, "+¤" + PAGA, l.dice, A_LA_VISTA))) {
 			if (quedan == 0) {
 				Peticiones.avisar(j, new AvisoPayload(SERIE + "todos", "calvomatica", TITULO, "Ciudad completa", "Tirada gratis", "Ya conoces todos los lugares. Úsala en la Calvomática.", A_LA_VISTA));
 			}
 		} else {
 			Item dibujo = BuiltInRegistries.ITEM.getOptional(Identifier.parse(l.icono)).filter(i -> !l.icono.contains(":")).orElse(Items.COMPASS);
 			LogroDeSerie.mostrar(j, new ItemStack(dibujo), "Lugar: " + l.rotulo);
-			MutableComponent t = Texto.aviso("&aHas descubierto " + l.nombre + ": &e+" + PAGA + " monedas&f. " + l.dice + " ");
+			MutableComponent t = Texto.aviso("&aHas descubierto " + l.nombre + ": &e+¤" + PAGA + "&f. " + l.dice + " ");
 			if (quedan == 0) {
 				t.append(Texto.de("&a&lYa conoces toda la ciudad. &fTienes &duna tirada gratis &fen la Calvomática."));
 			} else if (Seguimiento.lugar(j) == null) {
@@ -251,7 +253,7 @@ public final class Descubre {
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
 			List.of(
-				Ventanas.texto(van == todos.size() ? "&fYa conoces todos los lugares. Haz clic en uno para seguir la flecha hasta él." : "&fEncuentra cada lugar y recibirás &e" + PAGA + " monedas&f. Al completarlos, &duna tirada gratis&f."),
+				Ventanas.texto(van == todos.size() ? "&fYa conoces todos los lugares. Haz clic en uno para seguir la flecha hasta él." : "&fEncuentra cada lugar y recibirás &e¤" + PAGA + "&f. Al completarlos, &duna tirada gratis&f."),
 				Ventanas.barra(van, todos.size(), "&e" + van + " de " + todos.size() + " &flugares descubiertos")
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 2

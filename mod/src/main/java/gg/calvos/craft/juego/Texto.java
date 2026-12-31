@@ -1,13 +1,17 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Precio;
 import java.net.URI;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 
@@ -29,16 +33,28 @@ public final class Texto {
 				continue;
 			}
 			if (!tramo.isEmpty()) {
-				raiz.append(Component.literal(tramo.toString()).setStyle(estilo));
+				poner(raiz, tramo.toString(), estilo);
 				tramo.setLength(0);
 			}
 			estilo = "klmno".indexOf(Character.toLowerCase(texto.charAt(i + 1))) < 0 ? Style.EMPTY.applyFormat(f) : estilo.applyFormat(f);
 			i++;
 		}
 		if (!tramo.isEmpty()) {
-			raiz.append(Component.literal(tramo.toString()).setStyle(estilo));
+			poner(raiz, tramo.toString(), estilo);
 		}
 		return raiz;
+	}
+
+	private static void poner(MutableComponent raiz, String tramo, Style estilo) {
+		Precio.repartir(tramo, t -> raiz.append(Component.literal(t).setStyle(estilo)), n -> raiz.append(monedas(n, estilo)));
+	}
+
+	/** Una cantidad: la moneda y el número en amarillo. En rojo o en negro, que ya dicen algo, conserva su color. */
+	private static Component monedas(String cuantas, Style estilo) {
+		TextColor c = estilo.getColor();
+		boolean suyo = c != null && Stream.of(ChatFormatting.RED, ChatFormatting.DARK_RED, ChatFormatting.BLACK).map(TextColor::fromLegacyFormat).anyMatch(c::equals);
+		Component moneda = Component.literal(String.valueOf(Precio.MONEDA)).withStyle(s -> s.withColor(0xFFFFFF).withBold(false).withFont(FontDescription.DEFAULT));
+		return Component.translatableWithFallback(Precio.CLAVE, cuantas.matches("[+-]?1") ? "%s moneda" : "%s monedas", Component.literal(cuantas), moneda).setStyle(suyo ? estilo : estilo.withColor(ChatFormatting.YELLOW));
 	}
 
 	/** El logo dibujado; si el jugador no ha cargado los gráficos del servidor, en letras. */
@@ -62,7 +78,7 @@ public final class Texto {
 	}
 
 	/** Desde cinco cifras, con un espacio entre los millares: 15 000. */
-	static String numero(int n) {
+	public static String numero(int n) {
 		return n < 10000 ? String.valueOf(n) : n / 1000 + " " + String.format("%03d", n % 1000);
 	}
 
