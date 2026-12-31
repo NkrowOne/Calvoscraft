@@ -58,8 +58,8 @@ final class Torneo {
 	private static List<Tipo> juegos = List.of();
 	private static int ronda;
 	private static final Map<UUID, Integer> TANTOS = new LinkedHashMap<>();
-	/** Los que han participado de verdad en algún juego: sin eso no hay premio al final. */
-	private static final Set<UUID> PARTICIPAN = new HashSet<>();
+	/** En cuántos juegos ha participado de verdad cada uno: sin ninguno no hay premio al final. */
+	private static final Map<UUID, Integer> PARTICIPAN = new HashMap<>();
 	/** Los que van a jugar el siguiente sin tener que apuntarse otra vez. */
 	private static final Set<UUID> SIGUEN = new LinkedHashSet<>();
 
@@ -187,7 +187,7 @@ final class Torneo {
 	static Map<UUID, Integer> pagar(Collection<UUID> participan) {
 		Map<UUID, Integer> cobran = new HashMap<>();
 		participan.forEach(id -> cobran.put(id, JUEGO));
-		PARTICIPAN.addAll(participan);
+		participan.forEach(id -> PARTICIPAN.merge(id, 1, Integer::sum));
 		Parcelas.repartir(cobran, MOTIVO);
 		return cobran;
 	}
@@ -272,11 +272,12 @@ final class Torneo {
 		var textura = campeon == null ? null : campeon.getGameProfile().properties().get("textures").stream().findFirst().orElse(null);
 		Parcelas.Cuenta c = Parcelas.cuenta(gana);
 		Marcador.ganaTorneo(gana, textura == null ? c.aspecto : textura.value(), textura == null ? c.firma : textura.signature());
-		lista.broadcastSystemMessage(Texto.destacado("evento", "&f&l" + nombre + " &fgana el torneo. Se lleva &e¤" + total(0) + " &fy su figura estará en la plaza hasta el próximo."), false);
+		String lleva = PARTICIPAN.containsKey(gana) ? "Se lleva &e¤" + (PREMIOS[0] + JUEGO * PARTICIPAN.get(gana)) + " &fy su figura" : "Su figura";
+		lista.broadcastSystemMessage(Texto.destacado("evento", "&f&l" + nombre + " &fgana el torneo. " + lleva + " estará en la plaza hasta el próximo."), false);
 		for (int i = 0; i < l.size(); i++) {
 			UUID id = l.get(i);
 			ServerPlayer j = lista.getPlayer(id);
-			boolean podio = i < PODIO && PARTICIPAN.contains(id);
+			boolean podio = i < PODIO && PARTICIPAN.containsKey(id);
 			int premio = podio ? PREMIOS[i] : 0;
 			String queda = "&6" + (i + 1) + ".º puesto &fen el torneo, con &e" + puntos(TANTOS.get(id)) + "&f." + (podio ? " &e+¤" + premio + " &fy &duna tirada gratis &fen la Calvomática." : "");
 			if (podio) {
