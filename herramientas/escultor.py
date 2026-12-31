@@ -111,7 +111,9 @@ class Escultura:
     DE_SOBRA = 300
     #: Cuántos dados vacíos, que se dejan transparentes, puede abarcar un rectángulo. Con 0 no abarca ninguno.
     #: El juego tarda en dibujar una escultura lo que tarda en repasar sus rectángulos, uno a uno y en cada fotograma: con huecos salen varias veces menos.
-    HUECOS = 0
+    HUECOS = 600
+    #: Si todo es opaco. Lo decide tallar().
+    maciza = False
 
     def __init__(self, caja=((-24, 0, -24), (24, 48, 24)), dado=0.5):
         self.a, self.b, self.dado = np.array(caja[0], float), np.array(caja[1], float), dado
