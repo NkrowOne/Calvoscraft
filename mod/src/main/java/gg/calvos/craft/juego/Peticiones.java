@@ -9,6 +9,7 @@ import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.red.RecordatorioPayload;
 import gg.calvos.craft.red.RespuestaPayload;
 import gg.calvos.craft.red.RotuloPayload;
+import gg.calvos.craft.red.VotacionPayload;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -59,6 +60,7 @@ public final class Peticiones {
 	public static void registrar() {
 		PayloadTypeRegistry.clientboundPlay().register(PeticionPayload.TYPE, PeticionPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ParticipantesPayload.TYPE, ParticipantesPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(VotacionPayload.TYPE, VotacionPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(RotuloPayload.TYPE, RotuloPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(RecordatorioPayload.TYPE, RecordatorioPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AvisoPayload.TYPE, AvisoPayload.STREAM_CODEC);
@@ -163,7 +165,17 @@ public final class Peticiones {
 		}
 	}
 
+	/** Si tiene alguna por contestar: las que son para todos esperan. */
+	static boolean pendiente(ServerPlayer j) {
+		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
+		return suyas != null && suyas.values().stream().anyMatch(p -> p.quedan() > 0);
+	}
+
 	private static void contestar(ServerPlayer j, String id, boolean acepta) {
+		if (id.startsWith(Votacion.TARJETA)) {
+			Juegos.contestar(j, id, acepta);
+			return;
+		}
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
 		Peticion p = suyas == null ? null : suyas.get(id);
 		if (p == null || p.quedan() <= 0) {
