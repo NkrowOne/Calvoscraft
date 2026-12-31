@@ -420,6 +420,102 @@
 					"load_on_low_memory": true
 				}
 			]
+		},
+		"calvoscraft:fiesta.tema_3": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/tema_3",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.copas": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/copas",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.calma": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/calma",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.vip_0": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/vip_0",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.vip_1": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/vip_1",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.baile_0": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/baile_0",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.baile_1": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/baile_1",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.baile_2": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/baile_2",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
 		}
 	}
 }

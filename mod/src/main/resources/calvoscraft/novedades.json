@@ -81,10 +81,13 @@
      ]
     },
     {
-     "icono": "jukebox",
-     "titulo": "Sala de fiestas",
+     "icono": "calvoscraft:fiesta/bola",
+     "titulo": "Sala de Fiestas",
      "cambios": [
-      "La sala de fiestas estrena música electrónica. Entra y únete a los que bailan.",
+      "La Sala de Fiestas está renovada por dentro, con música distinta en cada planta. Escribe &e/fiesta&f y sigue la flecha.",
+      "En el sótano está La Pista, con escenario, luces y barra. Haz clic en la cabina para votar el siguiente tema.",
+      "Arriba hay coctelería, dos máquinas de baile, un fotomatón y una sala tranquila con acuario.",
+      "Con el pase VIP entras para siempre en la sala VIP, con jardín y terraza. Cuesta &e¤2500&f y se compra en la taquilla.",
       {"texto": "Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».", "solo": "java"}
      ]
     },

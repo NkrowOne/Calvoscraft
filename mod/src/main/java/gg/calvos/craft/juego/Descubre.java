@@ -72,6 +72,7 @@ public final class Descubre {
 		new Lugar("invernadero", "el Invernadero", "Invernadero", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "oak_sapling", 6, j -> poste("invernadero")),
 		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, un palacio, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
 		new Lugar("suerte", "la Sala de la Suerte", "La Suerte", "En el Palacio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
+		new Lugar(Fiesta.CLAVE, "la Sala de Fiestas", "La Fiesta", "En el centro", "Baila en La Pista, juega en las máquinas y hazte una foto.", "calvoscraft:fiesta/bola", 5, j -> Fiesta.donde()),
 		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Un diseño anterior de la Calvomática, expuesto en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
 		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
 	);

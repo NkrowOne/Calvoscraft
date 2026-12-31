@@ -925,13 +925,36 @@
  "respuesta": ["Escribe \"/juegos\": hay partidas cortas en grupo, y tu inventario queda guardado mientras juegas. Para salir antes de que terminen, \"/juegos salir\".", "En \"/juegos\" puedes convocar una partida. Cuando se anuncie en el chat, pulsa Participar. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
 
 {"id": "comercios", "tema": "los comercios de la ciudad",
- "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios", "dónde está la sala de fiestas", "dónde se baila"],
- "respuesta": "En el centro hay pizzería, sastrería, cine, sala de fiestas y muchos más, y puedes entrar en ellos. Para comprar, escribe \"/comida\", \"/bazar\", \"/armeria\", \"/instrumentos\" o \"/sastreria\" y sigue la flecha."},
+ "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios"],
+ "respuesta": "En el centro hay pizzería, sastrería, cine, Sala de Fiestas y muchos más, y puedes entrar en ellos. Para comprar, escribe \"/comida\", \"/bazar\", \"/armeria\", \"/instrumentos\" o \"/sastreria\" y sigue la flecha."},
 
-{"id": "sala_fiestas", "tema": "la música de la sala de fiestas",
- "preguntas": ["qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas"],
- "respuesta": "En la sala de fiestas suena música electrónica mientras estás dentro. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
- "bedrock": "En la sala de fiestas suena música electrónica mientras estás dentro. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
+{"id": "fiesta", "tema": "la Sala de Fiestas",
+ "preguntas": ["dónde está la sala de fiestas", "qué hay en la sala de fiestas", "dónde se baila", "cómo llego a la discoteca", "qué se puede hacer en la sala de fiestas", "dónde está la pista de baile"],
+ "respuesta": "Escribe \"/fiesta\" y sigue la flecha. En el sótano está La Pista, y arriba hay coctelería, máquinas de baile, fotomatón, una sala tranquila y la sala VIP."},
+
+{"id": "pase_vip", "tema": "el pase VIP de la Sala de Fiestas",
+ "preguntas": ["cómo entro en la sala vip", "cuánto cuesta el pase vip", "qué hay en la sala vip", "dónde compro el pase vip", "para qué sirve el pase vip", "el portero no me deja pasar"],
+ "respuesta": "El pase VIP cuesta 2500 monedas, se compra una vez y vale para siempre. Pídelo en la taquilla de la Sala de Fiestas o al portero de la tercera planta. Tendrás una sala con música propia, jardín, terraza y bebidas gratis."},
+
+{"id": "cocteleria", "tema": "las bebidas de la Sala de Fiestas",
+ "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
+ "respuesta": "Haz clic en una barra de la Sala de Fiestas y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
+ "bedrock": "Toca una barra de la Sala de Fiestas y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
+
+{"id": "maquina_baile", "tema": "las máquinas de baile",
+ "preguntas": ["cómo se juega a la máquina de baile", "dónde están las máquinas de baile", "cómo juego a las flechas", "se puede bailar contra otro en la máquina de baile", "mejores marcas de la máquina de baile"],
+ "respuesta": "Están en la segunda planta de la Sala de Fiestas. Haz clic en una y elige el nivel. Pulsa W, A, S o D cuando la flecha llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez.",
+ "bedrock": "Están en la segunda planta de la Sala de Fiestas. Toca una y elige el nivel. Muévete en la dirección de cada flecha cuando llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez."},
+
+{"id": "fotomaton", "tema": "el fotomatón",
+ "preguntas": ["cómo me hago una foto en el fotomatón", "dónde está el fotomatón", "cómo funciona el fotomatón", "cuántas fotos puedo hacerme"],
+ "respuesta": "Está en la segunda planta de la Sala de Fiestas. Haz clic en él y quédate delante hasta que termine la cuenta atrás. Caben cuatro personas y la foto es un mapa que puedes colgar en un marco. Tienes tres al día.",
+ "bedrock": "Está en la segunda planta de la Sala de Fiestas. Tócalo y quédate delante hasta que termine la cuenta atrás. Caben cuatro personas y la foto es un mapa que puedes colgar en un marco. Tienes tres al día."},
+
+{"id": "sala_fiestas", "tema": "la música de la Sala de Fiestas",
+ "preguntas": ["qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas", "cómo voto la música de la sala de fiestas"],
+ "respuesta": "En la Sala de Fiestas cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
+ "bedrock": "En la Sala de Fiestas cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],

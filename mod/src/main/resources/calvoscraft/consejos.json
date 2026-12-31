@@ -12,6 +12,7 @@
  {"texto": "Reúnete con otro jugador con &e/ir &fy su nombre."},
  {"texto": "Pulsa &eC &fpara ver tu progreso y tus premios.", "solo": "modpack"},
  {"texto": "Sube a la noria para ver la ciudad desde arriba: escribe &e/noria &fy sigue la flecha.", "boton": "Ver el camino", "orden": "/noria"},
+ {"texto": "Baila, hazte una foto o escucha música en la Sala de Fiestas: escribe &e/fiesta &fy sigue la flecha.", "boton": "Ver el camino", "orden": "/fiesta"},
  {"texto": "En tu parcela, abre el baúl morado para construir en modo creativo. Tu inventario queda guardado."},
  {"texto": "Ofrece monedas a quien derrote a un jugador con &e/sebusca&f.", "boton": "Ver carteles", "orden": "/sebusca"},
  {"texto": "¿Buscas algún lugar de la ciudad? Escribe &e/descubrir &fy sigue la flecha.", "boton": "Empezar", "orden": "/descubrir"},
