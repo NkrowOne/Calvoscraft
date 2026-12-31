@@ -246,7 +246,7 @@ def etiqueta(clase):
         l.forma([(9 + r * math.sin(math.pi * k / 5), 5.6 - r * math.cos(math.pi * k / 5)) for k in range(10) for r in ((3.8, 1.7)[k % 2],)], CLARO)
         l.texto("Premio", 9, 13.3, 4.4, BLANCO, "ms")
     elif clase == "cupon":
-        cupon(l, 9, 5.4, 4.6)
+        cupon(l, 9, 4.9, 3.9)
     else:
         moneda(l, 9, 5.4, 3.4)
     return l.lista()
@@ -275,9 +275,9 @@ def monedero():
     """Encima del de las monedas mientras los precios se ven en cupones."""
     l = Lienzo(118, -5, 56, 18)  # El juego no admite que suba más de lo que mide.
     # Algo más alto, para que no asomen sus monedas.
-    l.caja(118, -4.9, 55, 14.4, 7.2, tono((255, 196, 196), ROSA2, -5, 10))
-    l.caja(118.9, -4, 53.2, 12.6, 6.3, (44, 10, 24))
-    cupon(l, 126.2, 2.2, 6.2)
+    l.caja(118, -4.9, 55, 15.3, 6.2, tono((255, 196, 196), ROSA2, -5, 10))
+    l.caja(118.9, -4, 53.2, 13.5, 5.4, (44, 10, 24))
+    cupon(l, 126.2, 2.6, 6.2)
     return l.lista()
 
 

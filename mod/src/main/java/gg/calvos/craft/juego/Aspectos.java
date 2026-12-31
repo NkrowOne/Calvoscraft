@@ -49,7 +49,7 @@ final class Aspectos {
 	record Aspecto(String clave, String nombre, Armas.Tipo tipo, Material material, int precio, int cupones, String que) {
 		/** Los de siempre: valen para cualquier material y se pagan como se quiera. */
 		Aspecto(String clave, String nombre, Armas.Tipo tipo, int precio, String que) {
-			this(clave, nombre, tipo, null, precio, precio < 800 ? 1 : 2, que);
+			this(clave, nombre, tipo, null, precio, 1, que);
 		}
 
 		String modelo() {
