@@ -287,11 +287,11 @@ public final class Mercado {
 	private static String comprar(ServerPlayer j, Articulo a, int visto) {
 		int precio = precio(a);
 		if (precio > visto) {
-			return "Ahora cuesta " + precio + " monedas.";
+			return "Ahora cuesta ¤" + precio + ".";
 		}
 		int falta = precio - Parcelas.cuenta(j.getUUID()).monedas;
 		if (falta > 0) {
-			return "Te faltan " + falta + " monedas.";
+			return "Te faltan ¤" + falta + ".";
 		}
 		if (lleno(j)) {
 			return "Tu inventario está lleno.";
@@ -303,7 +303,7 @@ public final class Mercado {
 		Existencias.vendido(j.getUUID(), a.ficha);
 		asentar(j);
 		sonar(j, SoundEvents.VILLAGER_YES, 1.2F);
-		return "Compra realizada: -" + precio + " monedas.";
+		return "Compra realizada: -¤" + precio + ".";
 	}
 
 	private static String vender(ServerPlayer j, Pedido p) {
@@ -316,7 +316,7 @@ public final class Mercado {
 			return "Ese pedido ya está entregado.";
 		}
 		if (llevas + p.paga > TOPE) {
-			return "Hoy solo me quedan " + (TOPE - llevas) + " monedas.";
+			return "Hoy solo me quedan ¤" + (TOPE - llevas) + ".";
 		}
 		int tiene = cuantos(j, p.item);
 		if (tiene < p.lote) {
@@ -345,7 +345,7 @@ public final class Mercado {
 		asentar(j);
 		Armeria.llega(p.item);
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F);
-		return "Pedido entregado: +" + p.paga + " monedas.";
+		return "Pedido entregado: +¤" + p.paga + ".";
 	}
 
 	// ---- Cómo se llega ----
@@ -382,7 +382,7 @@ public final class Mercado {
 
 	private static MutableComponent titulo(ServerPlayer j, Pestana p, int pagina, String frase) {
 		if (!PaqueteRecursos.tiene(j)) {
-			return Texto.de("&2&lMercado &8· &0" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas");
+			return Texto.de("&2&lMercado &8· &0¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas));
 		}
 		int paginas = paginas(j.getUUID(), p);
 		var t = Toldo.cabecera(j, "mercado", "Mercado", frase).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal()).getAsString()));
@@ -393,6 +393,13 @@ public final class Mercado {
 			t.append(LAMINA.pieza(LAMINA.datos.get("paginas").getAsString())).append(LAMINA.centrar("mercado_pagina", 6, 150.3, (pagina + 1) + "/" + paginas, 0xFFFFFF));
 		}
 		Toldo.estantes(t, "mercado", p != Pestana.JUGADORES);
+		if (p == Pestana.VENDER) {
+			List<List<Pedido>> filas = pedidosDeHoy();
+			FotosPuesto.estante(t, "campo", 0, filas.get(0).size());
+			FotosPuesto.estante(t, "aventura", 2, filas.get(2).size());
+		} else if (p == Pestana.JUGADORES && !Puestos.hay(j.getUUID())) {
+			FotosPuesto.sinVentas(t, Economia.veterano(j) ? "Haz clic en un objeto tuyo y sé el primero en vender." : "Podrás vender aquí tras " + Economia.HORAS + " horas de juego.");
+		}
 		return t;
 	}
 
@@ -407,7 +414,7 @@ public final class Mercado {
 	private static String pie(ServerPlayer j, Pestana p, int pagina, int paginas) {
 		return switch (p) {
 			case COMPRAR -> "Página " + (pagina + 1) + " de " + paginas;
-			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Candela ya no compra más hoy" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
+			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Candela ya no compra más hoy" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de ¤" + TOPE;
 			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) && Formularios.usa(j) ? "Vende tus objetos" : Economia.veterano(j) ? "Haz clic en un objeto para venderlo" : "Disponible tras " + Economia.HORAS + " horas de juego";
 		};
 	}
@@ -431,6 +438,12 @@ public final class Mercado {
 			this.pestana = p;
 			this.pagina = pagina;
 			this.colocar();
+		}
+
+		/** Para vender se hace clic en lo propio. */
+		@Override
+		protected boolean inventario() {
+			return true;
 		}
 
 		@Override
@@ -511,7 +524,7 @@ public final class Mercado {
 		private void cobrar(Object cual, int precio, Function<ServerPlayer, String> compra) {
 			if (precio >= CARO && !cual.equals(this.armado) && Parcelas.cuenta(this.jugador.getUUID()).monedas >= precio) {
 				this.armado = cual;
-				this.contestar("Confirma con otro clic: " + precio + ".");
+				this.contestar("Confirma con otro clic: ¤" + precio + ".");
 				return;
 			}
 			this.armado = null;
@@ -615,7 +628,7 @@ public final class Mercado {
 				if (a.nota != null) {
 					notas.add("&7" + a.nota);
 				}
-				notas.add((tengo >= precio ? "&e" : "&c") + precio + " monedas");
+				notas.add((tengo >= precio ? "&e" : "&c") + "¤" + precio);
 				ItemStack i = a.muestra.apply(this.jugador);
 				if (enOferta(a)) {
 					notas.add("&aOferta del día: " + REBAJA + " % menos");
@@ -640,7 +653,7 @@ public final class Mercado {
 					i.setCount(hecho ? 1 : p.lote);
 					i.set(DataComponents.ITEM_NAME, new ItemStack(p.item).getItemName());
 					i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, !hecho && tiene >= p.lote);
-					this.muestra(PRIMERO + PASO * f + 1 + n, i, hecho ? List.of("&aEntregado") : List.of((this.tactil ? "&e" : "&fLote de " + p.lote + ": &e") + p.paga + " monedas", "&7Tienes " + tiene), x -> this.contestar(vender(x, p)));
+					this.muestra(PRIMERO + PASO * f + 1 + n, i, hecho ? List.of("&aEntregado") : List.of((this.tactil ? "&e" : "&fLote de " + p.lote + ": &e") + "¤" + p.paga, "&7Tienes " + tiene), x -> this.contestar(vender(x, p)));
 				}
 			}
 		}
@@ -663,8 +676,8 @@ public final class Mercado {
 			for (Puestos.Venta v : Puestos.pagina(yo, this.pagina)) {
 				boolean mio = v.dueno.equals(yo);
 				List<String> notas = mio && this.tactil ? List.of((Puestos.caducada(v) ? "&cPlazo terminado" : "&aTuyo, a " + v.precio) + " &7· Toca para retirarlo") : mio
-					? List.of("&e" + v.precio + " monedas", Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
-					: List.of("&e" + v.precio + " monedas", "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
+					? List.of("&e¤" + v.precio, Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
+					: List.of("&e¤" + v.precio, "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
 				this.muestra(PRIMERO + n / 9 * PASO + n++ % 9, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
 			}
 		}

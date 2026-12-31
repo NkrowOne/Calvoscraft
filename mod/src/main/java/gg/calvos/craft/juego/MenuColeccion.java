@@ -342,7 +342,7 @@ final class MenuColeccion extends Compras {
 		String pie = this.pieza.pie();
 		boolean cabe = LAMINA.ancho(pie, 5.8) <= HUECO;
 		if (!cabe && LAMINA.ancho(pie, 5) > HUECO) {
-			pie = pie.replace(" monedas", "");
+			pie = pie.replace("¤", "");
 		}
 		t.append(LAMINA.centrar(cabe ? "coleccion_pie" : "coleccion_pie_chico", cabe ? 5.8 : 5, CENTRO, recortar(pie, cabe ? 5.8 : 5, HUECO + 1), this.pieza.suya() ? VERDE : ORO));
 	}

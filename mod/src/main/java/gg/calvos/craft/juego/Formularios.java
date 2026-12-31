@@ -4,7 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import java.io.IOException;
 import java.io.InputStream;
@@ -104,7 +106,7 @@ public final class Formularios {
 	static {
 		String[][] ordenes = {
 			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side_carried"}, {"parcela ver", "blocks/grass_side_carried"}, {"parcela dejar", "ui/icon_trash"}, {"parcela restaurar", "items/iron_shovel"},
-			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"mochila", "items/bundle"}, {"sastreria", "items/bundle"}, {"bazar", "items/goat_horn"}, {"comida", "items/beef_cooked"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "items/book_writable"}, {"paquetes", "items/bundle"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"}, {"taller", "blocks/anvil_top_damaged_0"},
+			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"mochila", "items/bundle"}, {"sastreria", "items/bundle"}, {"bazar", "items/goat_horn"}, {"instrumentos", "blocks/jukebox_top"}, {"comida", "items/beef_cooked"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "items/book_writable"}, {"paquetes", "items/bundle"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"}, {"arsenal", "items/diamond_sword"}, {"taller", "blocks/anvil_top_damaged_0"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos convocar dice", "items/breeze_rod"}, {"juegos convocar brocha", "items/snowball"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
 			{"suerte girar", "items/gold_nugget"}, {"suerte", "items/gold_nugget"}, {"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
@@ -211,6 +213,10 @@ public final class Formularios {
 				if (!limpio.isEmpty()) {
 					s.append(codigo).append(limpio);
 				}
+			}
+			case TranslatableContents t when t.getKey().equals(Precio.CLAVE) -> {
+				String moneda = nombre(quien, "calvoscraft.moneda", ""), cuantas = ((Component) t.getArgs()[0]).getString();
+				s.append(moneda.isEmpty() ? codigo + t.getFallback().replace("%s", cuantas) : "§f" + moneda + codigo + cuantas);
 			}
 			case TranslatableContents t -> s.append(codigo).append(rellenar(quien, nombre(quien, t.getKey(), t.getFallback()), t.getArgs()));
 			default -> {

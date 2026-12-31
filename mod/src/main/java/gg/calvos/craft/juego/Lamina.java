@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.Boceto;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,7 @@ final class Lamina {
 	List<String> partir(String frase, double alto, double ancho) {
 		List<String> lineas = new ArrayList<>();
 		String linea = "";
-		for (String palabra : frase.split(" ")) {
+		for (String palabra : frase.split(" (?!\\d{3}(?!\\d))")) {
 			String larga = linea.isEmpty() ? palabra : linea + " " + palabra;
 			if (!linea.isEmpty() && this.ancho(larga + " ", alto) > ancho) {
 				lineas.add(linea);
@@ -69,6 +70,11 @@ final class Lamina {
 	}
 
 	double ancho(String texto, double alto) {
+		if (Precio.lleva(texto)) {
+			double[] n = {0};
+			Precio.repartir(texto, t -> n[0] += this.ancho(t, alto), t -> n[0] += Precio.ancho(alto) + this.ancho(t, alto));
+			return n[0];
+		}
 		if (this.datos.has("medidas")) {
 			JsonObject letras = this.datos.getAsJsonObject("medidas").getAsJsonObject(Double.toString(alto));
 			return texto.chars().mapToObj(Character::toString).mapToInt(c -> letras.has(c) ? letras.get(c).getAsInt() : (int) (3 * alto)).sum() / (double) FINO;
@@ -86,6 +92,11 @@ final class Lamina {
 			// Exacto, con espacios de un sexto de píxel: si no, el error de cada texto se suma al siguiente.
 			int resto = (int) Math.round((Math.ceil(ancho) - ancho) * FINO);
 			vuelta = mover(-ida - (int) Math.ceil(ancho)) + (resto > 0 ? Character.toString(0xE120 + resto) : "");
+		}
+		if (Precio.lleva(texto)) {
+			MutableComponent t = Component.empty().withStyle(s -> s.withFont(letra(letra)).withColor(color)).append(mover(ida));
+			Precio.repartir(texto, t::append, n -> t.append(Component.literal(String.valueOf(Precio.MONEDA)).withColor(Precio.moneda(color))).append(Component.literal(n).withColor(Precio.tono(color))));
+			return t.append(vuelta);
 		}
 		return Component.literal(mover(ida) + texto + vuelta).withStyle(s -> s.withFont(letra(letra)).withColor(color));
 	}

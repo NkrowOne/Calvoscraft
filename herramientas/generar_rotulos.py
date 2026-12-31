@@ -91,13 +91,21 @@ class Figura:
         return salen
 
 
-def modelo_ajeno(ruta, escala, cx, cy, cz, rol=0, tex=None, letra=""):
-    """Un modelo ya hecho, dentro de otro. `rol`: cuánto se inclina."""
+def media_vuelta(e):
+    """Un cubo del modelo, visto por detrás."""
+    otra = {"north": "south", "south": "north", "east": "west", "west": "east"}
+    caras = {otra.get(c, c): f if c in otra else {**f, "rotation": (f.get("rotation", 0) + 180) % 360} for c, f in e["faces"].items()}
+    (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+    return {**e, "from": [16 - x1, y0, 16 - z1], "to": [16 - x0, y1, 16 - z0], "faces": caras}
+
+
+def modelo_ajeno(ruta, escala, cx, cy, cz, rol=0, tex=None, letra="", vuelta=False):
+    """Un modelo ya hecho, dentro de otro. `rol`: cuánto se inclina; `vuelta`: si enseña la espalda."""
     m = json.loads((RES / f"models/item/{ruta}.json").read_text())
     claves = {k: f"{letra}{k}" for k in m["textures"] if k != "particle"}
     tex.update({claves[k]: v for k, v in m["textures"].items() if k in claves})
     salen = []
-    for e in m["elements"]:
+    for e in map(media_vuelta, m["elements"]) if vuelta else m["elements"]:
         p = lambda q: [round(8 + (q[0] - 8) * escala + cx, 3), round(8 + (q[1] - 8) * escala + cy, 3), round(8 + (q[2] - 8) * escala + cz, 3)]
         n = {"from": p(e["from"]), "to": p(e["to"]), "faces": {c: {**f, "texture": "#" + claves[f["texture"][1:]]} for c, f in e["faces"].items() if c != "north"}}  # la espalda queda contra la pared
         if not n["faces"]:
@@ -216,9 +224,9 @@ class Rotulo:
             self.figuras.append({"shade": False, "from": [round(8 + (x - lado / 2) * k, 3), round(8 + (y - lado / 2) * k, 3), zz], "to": [round(8 + (x + lado / 2) * k, 3), round(8 + (y + lado / 2) * k, 3), zz],
                                  "faces": {"south": {"uv": [0, 0, 16, 16], "texture": f"#e{n}", **({"tintindex": 0} if i else {})}}})
 
-    def ajena(self, ruta, tamano, x, y, z, rol=0):
+    def ajena(self, ruta, tamano, x, y, z, rol=0, vuelta=False):
         """`tamano`: cuántos bloques mide cada 16 puntos del modelo."""
-        self.figuras += modelo_ajeno(ruta, tamano * self.k / 16, x * self.k, y * self.k, z * self.k, rol, self.tex, f"m{len(self.tex)}")
+        self.figuras += modelo_ajeno(ruta, tamano * self.k / 16, x * self.k, y * self.k, z * self.k, rol, self.tex, f"m{len(self.tex)}", vuelta)
 
     def muestra(self, fondo=(120, 130, 140, 0)):
         s = Image.new("RGBA", (round(self.w * self.px), round(self.h * self.px)), fondo)
@@ -378,14 +386,12 @@ def cesta():
     return f
 
 
-def microfono():
+def corcheas():
+    """Dos corcheas unidas."""
     f = Figura()
-    f.caja(-4, -1, 4, 8, -3, 4, "plata").caja(-5, 0, 5, 7, -2, 3, "plata")
-    for y in (0.6, 2.8, 5):
-        f.caja(-5.2, y, 5.2, y + 1.1, -2.2, 4.2, "hierro")
-    f.caja(-5.4, -2, 5.4, -0.8, -2.4, 4.4, "rojo")
-    f.caja(-7.2, -4, -6, 4, 0, 1.4, "hierro").caja(6, -4, 7.2, 4, 0, 1.4, "hierro").caja(-7.2, -5, 7.2, -3.8, 0, 1.4, "hierro")
-    return f.caja(-1, -8, 1, -5, -0.4, 1.8, "hierro").caja(-5, -9, 5, -7.8, -3, 5, "carbon")
+    for x, y in ((-5, -7), (3, -5)):
+        f.caja(x - 3, y, x + 2, y + 3.4, 0, 2.4, "blanco").caja(x - 2.2, y - 0.8, x + 1.2, y + 4.2, 0.2, 2.2, "blanco").caja(x + 0.8, y + 2, x + 2, 8 if x > 0 else 6, 0.4, 2, "blanco")
+    return f.caja(-4.2, 5, 5, 7.6, 0.3, 2.1, "blanco", ("z", 12.5, (0.4, 6.3, 0)))
 
 
 def moneda():
@@ -607,6 +613,23 @@ def mercado(nombre="mercado", w=10, h=2.5, px=25.6):
     return armar(r, t, l, 0.14 * q, 0.22 * q)
 
 
+def yunque():
+    """El yunque con el martillo de Roque encima."""
+    f = Figura()
+    f.caja(-6, -8, 6, -6, -4, 4, "carbon").caja(-4, -6, 4, -4, -3, 3, "hierro").caja(-2.6, -4, 2.6, -1, -2.2, 2.2, "carbon").caja(-6.6, -1, 6.6, 3, -3.4, 3.4, "hierro").caja(-10, 0.2, -6.6, 3, -2, 2, "hierro").caja(6.6, 1, 9, 3, -2.8, 2.8, "hierro")
+    f.caja(-6.6, 3, 6.6, 3.5, -3.4, 3.4, "plata").caja(-3, 3.5, 2, 4.2, -1.4, 1, "naranja")
+    return f.caja(-0.4, 7, 10.6, 8.4, -0.7, 0.7, "madera").caja(-4, 4.6, -0.4, 10.8, -1.8, 1.8, "gris").caja(-4.3, 4.2, -0.1, 5.2, -2.1, 2.1, "plata").caja(-4.3, 10.2, -0.1, 11.2, -2.1, 2.1, "plata").caja(8, 6.7, 10.8, 8.7, -1, 1, "granate")
+
+
+def taller():
+    r = calle("taller")
+    t = tablero(r, "recta", (((44, 40, 44), 0.1), ((104, 108, 120), 0.12), ((56, 52, 58), 0.05)), lambda im: r.madera(im, -1.1, 1.1, (74, 62, 58), 21))
+    remaches(r, [(x, y) for x in (-4.77, 0, 4.77) for y in (-1.02, 1.02)] + [(x, 0) for x in (-4.77, 4.77)], (196, 200, 210), 0.075)(ImageDraw.Draw(t))
+    l = r.nombre_("Taller", "AlfaSlabOne-Regular", 1.5, 5.0, 0.9, -0.02, (255, 222, 128), (232, 104, 36), (38, 22, 18), 0.07, 0.26, t)
+    r.figura(yunque(), 0.095, -3.3, -0.16, 0.46)
+    return armar(r, t, l)
+
+
 def pizza():
     r = calle("pizza")
 
@@ -617,16 +640,31 @@ def pizza():
     return armar(r, t, r.nombre_("Pizza Calva", "Lobster-Regular", 1.62, 6.5, 1.05, -0.14, (255, 250, 232), (255, 214, 140), (92, 14, 16), 0.07, fondo=t))
 
 
-def radio():
+def musica():
+    """Musicalvos: la caja de una guitarra barnizada, con su ribete, y un pentagrama."""
     r = calle("radio")
 
-    def ondas(d):
-        for k in range(4):
-            m = 1.3 + k * 0.42
-            d.arc(r.b(-3.8 - m, -m, -3.8 + m, m), -48, 48, (120, 232, 236, 255), r.r(0.07))
-    t = tablero(r, "suave", ((BLANCO, 0.09), ((14, 60, 72), 0.1)), (22, 112, 126), pinta=ondas)
-    l = r.nombre_("Radio Calvos", "Righteous-Regular", 1.45, 6.4, 1.3, 0, (255, 255, 250), (255, 214, 110), (8, 42, 52), fondo=t)
-    r.figura(microfono(), 0.115, -3.85, 0.05, 0.42)
+    def barniz(im):
+        # Miel en el centro y nogal hacia el canto, con la veta debajo.
+        r.madera(im, -1.2, 1.2, (236, 160, 62), 11, 2)
+        a, w, h = im.getchannel("A"), im.width, im.height
+        chica = Image.new("L", (w // 16, h // 16))
+        for i in range(chica.width):
+            for j in range(chica.height):
+                u, v = abs(2 * (i + 0.5) / chica.width - 1), abs(2 * (j + 0.5) / chica.height - 1)
+                chica.putpixel((i, j), round(235 * min(1, max(0, (u ** 5 + v ** 3.2) - 0.06))))
+        im.paste((74, 22, 14, 255), (0, 0), chica.resize((w, h), Image.BICUBIC))
+        im.putalpha(a)
+
+    def pentagrama(d):
+        onda = lambda x: 0.13 * math.sin(x * 0.85 + 0.6)
+        for i in range(5):
+            y = (i - 2) * 0.27
+            d.line([v for k in range(121) for v in r.b(*(lambda x: (x, y + onda(x)))(-4.6 + k * 9.2 / 120))], (112, 48, 20, 255), r.r(0.035))
+    t = tablero(r, "suave", (((58, 18, 12), 0.05), (CREMA, 0.1), ((58, 18, 12), 0.03)), barniz, pinta=pentagrama)
+    l = r.nombre_("Musicalvos", "Shrikhand-Regular", 1.95, 6.0, 0.66, -0.02, (255, 252, 236), (255, 226, 150), (58, 18, 12), 0.09, fondo=t)
+    r.ajena("arma/electrica", 1.13, -3.55, 0.02, 0.42, 52, True)
+    r.figura(corcheas(), 0.075, 4.2, 0.1, 0.34)
     return armar(r, t, l)
 
 
@@ -640,8 +678,8 @@ def bazar():
                 d.polygon(r.b(x, 0.86) + r.b(x + 0.1, 0.96) + r.b(x, 1.06) + r.b(x - 0.1, 0.96), (240, 186, 58, 255))
     t = tablero(r, "bazar", ((ORO, 0.1), ((52, 24, 84), 0.08), (ORO, 0.04)), (92, 44, 142), pinta=adornos)
     l = r.nombre_("El Bazar", "Aladin-Regular", 1.75, 5.0, 0, 0.12, (255, 240, 180), (246, 172, 52), (36, 14, 60), fondo=t)
-    r.ajena("arma/guitarra", 1.05, -3.7, 0.05, 0.4, -25)
-    r.ajena("arma/trompeta", 1.05, 3.7, 0, 0.4, 25)
+    r.ajena("arma/medianoche", 1.05, -3.7, 0.05, 0.4, -25)
+    r.ajena("arma/farol", 1.05, 3.7, 0, 0.4, 0)
     return armar(r, t, l)
 
 
@@ -878,7 +916,7 @@ TONOS = {  # fondo, título, resto y marco de las láminas de cada comercio
     "fiestas": ((58, 28, 92), (255, 224, 120), (250, 226, 244), ORO), "inc": ((246, 248, 250), (22, 120, 138), (44, 62, 88), (92, 100, 112)), "spa": ((236, 240, 228), (58, 118, 108), (84, 96, 84), (190, 160, 110)),
     "sastreria": ((250, 226, 234), (166, 44, 96), (110, 52, 78), (196, 72, 124)), "juguetes": ((84, 176, 232), (255, 232, 90), (255, 255, 255), (232, 58, 52)), "burger": ((200, 40, 36), (255, 220, 90), (255, 246, 226), (250, 200, 56)),
 }
-FUENTES = {"cafe": "OleoScript-Bold", "armeria": "NewRocker-Regular", "cine": "Limelight-Regular", "hotel": "Federo-Regular", "mercado": "Chewy-Regular", "pizza": "Lobster-Regular", "radio": "Righteous-Regular", "bazar": "Aladin-Regular",
+FUENTES = {"cafe": "OleoScript-Bold", "armeria": "NewRocker-Regular", "cine": "Limelight-Regular", "hotel": "Federo-Regular", "taller": "AlfaSlabOne-Regular", "pizza": "Lobster-Regular", "radio": "Shrikhand-Regular", "bazar": "Aladin-Regular",
            "banco": "AlfaSlabOne-Regular", "bar": "Rye-Regular", "libreria": "IMFeENsc28P", "peluqueria": "Sancreek-Regular", "sushi": "Shojumaru-Regular", "escuela": "CabinSketch-Bold", "fiestas": "Pacifico-Regular", "inc": "Poppins-ExtraBoldItalic",
            "spa": "Parisienne-Regular", "burger": "Bangers-Regular", "sastreria": "Pacifico-Regular", "juguetes": "LuckiestGuy-Regular", "museo": "Forum-Regular", "torre": "CinzelDecorative-Bold"}
 
@@ -938,9 +976,6 @@ def cartel(comercio, n, forma, titulo, resto):
                 x = -1.36 + i * 0.17
                 d.ellipse(r.b(x - 0.035, y - 0.035, x + 0.035, y + 0.035), (255, 250, 214, 255) if (i + (y > 0)) % 2 else (200, 130, 40, 255))
         escribe(im, c1, c2, ancho=2.5)
-    elif forma == "antena":
-        im = tablero(r, "suave", (((40, 42, 50), 0.09), ((90, 14, 16), 0.04)), (214, 34, 32), mx=0.05, my=0.1)
-        escribe(im, (255, 246, 230), (0, 0, 0), ancho=2.3)
     elif forma == "bailar":
         im, f = r.lienzo(), r.letra(titulo, fuente, 0.72, 2.75)
         r.texto(im, titulo, f, 0, -0.02, (92, 44, 142, 255), (92, 44, 142, 255), 0.055)
@@ -1037,6 +1072,30 @@ def panoplia():
     return r
 
 
+def herramientas():
+    """Lo que cuelga sobre el mostrador del taller."""
+    r = Rotulo("herramientas", 5, 1.2)
+    for x in (-1.5, 0, 1.5):
+        f = Figura()
+        f.caja(-0.8, -6, 0.8, 6, -0.8, 0.8, "madera")
+        if x == 0:  # martillo
+            f.caja(-5, 5, 5, 9.4, -2, 2, "gris").caja(-5.4, 4.6, -3.6, 9.8, -2.3, 2.3, "plata").caja(3.6, 4.6, 5.4, 9.8, -2.3, 2.3, "plata").caja(-1.1, -6.4, 1.1, -2.5, -1.1, 1.1, "granate")
+        elif x < 0:  # pico
+            f.caja(-2, 5, 2, 8.4, -1.2, 1.2, "cian").caja(-5, 4, -2, 7.2, -1, 1, "cian").caja(2, 4, 5, 7.2, -1, 1, "cian").caja(-7, 1.6, -4.6, 5, -0.8, 0.8, "agua").caja(4.6, 1.6, 7, 5, -0.8, 0.8, "agua")
+        else:  # hacha
+            f.caja(-1.2, 3, 1.4, 9, -1.2, 1.2, "hierro").caja(1.4, 2, 4, 9.6, -1, 1, "gris").caja(4, 1, 5.8, 10.2, -0.7, 0.7, "plata")
+        r.figura(f, 0.062, x, 0, 0.12)
+    return r
+
+
+def panoplia_clasica():
+    """Un escudo entre dos espadas, sobre el mostrador de Casilda."""
+    r = Rotulo("panoplia_clasica", 5, 1.2)
+    for ruta, x, rol in (("arma/larga", -1.7, -62), ("arma/cometa", 0, 0), ("arma/sable", 1.7, 62)):
+        r.ajena(ruta, 0.62, x, 0, 0.1, rol)
+    return r
+
+
 def tren():
     f = Figura()
     f.caja(-3, -5, 3, -2, -8, 8, "rojo").caja(-3.4, -5.6, 3.4, -4.6, -9, 9, "negro").caja(-2.4, -2, 2.4, 2.4, -1, 8, "verde").caja(-3, -2, 3, 5, -8, -2, "azul").caja(-3.6, 5, 3.6, 6, -8.8, -1.2, "amarillo")
@@ -1056,7 +1115,7 @@ def haz():
     return f
 
 
-CALLE = [cafe, armeria, cine, hotel, mercado, pizza, radio, bazar, banco, bar, libreria, peluqueria, sushi, escuela, fiestas, inc, spa, burger, sastreria, juguetes, museo, torre, inmobiliaria, paqueteria]
+CALLE = [cafe, armeria, cine, hotel, taller, pizza, musica, bazar, banco, bar, libreria, peluqueria, sushi, escuela, fiestas, inc, spa, burger, sastreria, juguetes, museo, torre, inmobiliaria, paqueteria]
 
 
 def main():
@@ -1064,7 +1123,7 @@ def main():
         shutil.rmtree(RES / c / "rotulo", ignore_errors=True)
     paleta()
     fuera = [f() for f in CALLE] + [mercado("mercado_puesto", 5, 1.25, 38.4)]
-    dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia()]
+    dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), panoplia_clasica(), herramientas()]
     puntos = 0
     for r in fuera + dentro:
         r.guardar()

@@ -204,6 +204,11 @@ public final class Baul extends SimpleContainer {
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
 	}
 
+	/** Si es la ventana de un baúl. */
+	static boolean es(net.minecraft.world.Container c) {
+		return c instanceof Hoja;
+	}
+
 	static boolean hay(ServerPlayer j, Predicate<ItemStack> cual) {
 		Baul b = de(j);
 		return IntStream.range(0, HUECOS).anyMatch(i -> cual.test(b.getItem(i)));
@@ -266,7 +271,7 @@ public final class Baul extends SimpleContainer {
 	/** Lo que cabe ahora, para «Mis monedas»: el siguiente paso o, si ya no hay más, su tamaño. */
 	static String estado(UUID id) {
 		int n = nivel(id);
-		return n == PRECIOS.length - 1 ? HUECOS + " huecos" : TAMANOS[n + 1] + " huecos por " + PRECIOS[n + 1];
+		return n == PRECIOS.length - 1 ? HUECOS + " huecos" : TAMANOS[n + 1] + " huecos por ¤" + PRECIOS[n + 1];
 	}
 
 	/** Cuántos de sus huecos tienen algo. */
@@ -298,14 +303,14 @@ public final class Baul extends SimpleContainer {
 		} else {
 			int cabe = TAMANOS[n + 1], precio = PRECIOS[n + 1];
 			cuerpo.add(Ventanas.cifras(
-				new Ventanas.Cifra("Ahora", TAMANOS[n] + " huecos"), new Ventanas.Cifra("Ampliado", cabe + " huecos"), new Ventanas.Cifra("Precio", Texto.numero(precio))
+				new Ventanas.Cifra("Ahora", TAMANOS[n] + " huecos"), new Ventanas.Cifra("Ampliado", cabe + " huecos"), new Ventanas.Cifra("Precio", "¤" + Texto.numero(precio))
 			));
 			if (tengo < precio) {
-				cuerpo.add(Ventanas.barra(tengo, precio, "&fTienes &e" + Texto.numero(tengo) + "&f. Te faltan &e" + Texto.numero(precio - tengo) + " monedas&f."));
+				cuerpo.add(Ventanas.barra(tengo, precio, "&fTienes &e¤" + Texto.numero(tengo) + "&f. Te faltan &e¤" + Texto.numero(precio - tengo) + "&f."));
 				botones.add(Ventanas.principal(Ventanas.boton("gold_ingot", "Conseguir monedas", "&7Todas las formas de ganarlas", 220, Ventanas.orden("/monedas ganar"))));
 			} else {
-				cuerpo.add(Ventanas.texto("&fTienes &e" + Texto.numero(tengo) + " monedas&f. La ampliación es permanente."));
-				botones.add(Ventanas.principal(Ventanas.boton("purple_shulker_box", "&a&lAmpliar por &e" + Texto.numero(precio) + " monedas", null, 220, Ventanas.orden("/baul ampliar " + cabe))));
+				cuerpo.add(Ventanas.texto("&fTienes &e¤" + Texto.numero(tengo) + "&f. La ampliación es permanente."));
+				botones.add(Ventanas.principal(Ventanas.boton("purple_shulker_box", "&a&lAmpliar por &e¤" + Texto.numero(precio), null, 220, Ventanas.orden("/baul ampliar " + cabe))));
 			}
 		}
 		Ventanas.abrir(
@@ -435,7 +440,7 @@ public final class Baul extends SimpleContainer {
 			boolean amplia = this.hoja.baul.usables < HUECOS;
 			int n = nivel(this.jugador.getUUID());
 			ItemStack guardar = Botonera.icono(Items.HOPPER, "&aGuardar todo", "&7Traslada tu inventario al baúl");
-			ItemStack ampliar = !amplia ? ItemStack.EMPTY : Botonera.icono(Items.CHEST, "&eAmpliar a " + TAMANOS[n + 1] + " huecos", "&7Cuesta &e" + Texto.numero(PRECIOS[n + 1]) + " monedas");
+			ItemStack ampliar = !amplia ? ItemStack.EMPTY : Botonera.icono(Items.CHEST, "&eAmpliar a " + TAMANOS[n + 1] + " huecos", "&7Cuesta &e¤" + Texto.numero(PRECIOS[n + 1]));
 			if (this.dibujado) {
 				double y = 19.4 + 2 * pie;
 				for (int c = 0; c < 9; c++) {

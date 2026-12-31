@@ -22,6 +22,7 @@ Con la licencia SIL Open Font License 1.1:
 - righteous: Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
 - rye: Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com),
 - sancreek: Copyright 2011 The Sancreek Project Authors (https://github.com/googlefonts/sancreek)
+- shrikhand: Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com)
 - shojumaru: Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
 
 Con la licencia Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0): Chewy y Luckiest Guy, de Astigmatic.

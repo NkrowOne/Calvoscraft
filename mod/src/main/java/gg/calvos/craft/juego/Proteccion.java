@@ -498,7 +498,7 @@ public final class Proteccion {
 			if (e instanceof Player) {
 				return InteractionResult.PASS;
 			}
-			if (ObjetoBase.es(j.getItemInHand(mano)) && (e instanceof ItemFrame || e instanceof ArmorStand || e instanceof Allay || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft"))) {
+			if ((ObjetoBase.es(j.getItemInHand(mano)) || Propio.es(j.getItemInHand(mano))) && (e instanceof ItemFrame || e instanceof ArmorStand || e instanceof Allay || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft"))) {
 				reenviar(j);
 				return InteractionResult.FAIL; // Se lo quedarían.
 			}
@@ -560,6 +560,12 @@ public final class Proteccion {
 			if (mano == InteractionHand.MAIN_HAND) {
 				Calvomatica.abrir(sp);
 			}
+			return InteractionResult.SUCCESS;
+		}
+		if (!libre(j) && mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Feria.tocaAnte(sp, nivel.getBlockState(pos))) {
+			return InteractionResult.SUCCESS;
+		}
+		if (!libre(j) && j instanceof ServerPlayer sp && Instrumentos.tocado(sp, golpe, mano == InteractionHand.MAIN_HAND)) {
 			return InteractionResult.SUCCESS;
 		}
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {

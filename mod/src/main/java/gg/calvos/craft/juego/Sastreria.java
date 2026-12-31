@@ -106,16 +106,16 @@ final class Sastreria {
 			Mochila.Aspecto cual = this.aspecto(a.clave().substring(0, a.clave().length() - 2), a.clave().charAt(a.clave().length() - 1) - '0');
 			int precio = MenuMochila.precio(cual.talla());
 			ItemStack suya = Mochila.ampliable(this.jugador);
-			Accion comprar = this.pagar("Comprar por " + Texto.numero(precio) + " monedas", "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
+			Accion comprar = this.pagar("Comprar por ¤" + Texto.numero(precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
 			List<Accion> l = new ArrayList<>(List.of(comprar));
 			ItemStack mejorable = Mochila.mejorable(this.jugador);
 			boolean dos = !suya.isEmpty() && !mejorable.isEmpty();
 			if (!suya.isEmpty()) {
 				int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
-				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por " + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por " + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
+				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por ¤" + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por ¤" + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
 			}
 			if (!mejorable.isEmpty()) {
-				l.add(this.pagar(dos ? "Recoger objetos: " + Mochila.MEJORA : "Que la mía recoja objetos por " + Mochila.MEJORA, "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
+				l.add(this.pagar(dos ? "Recoger objetos: ¤" + Mochila.MEJORA : "Que la mía recoja objetos por ¤" + Mochila.MEJORA, "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
 			}
 			return l;
 		}
@@ -124,8 +124,8 @@ final class Sastreria {
 			int falta = precio - this.tengo();
 			return new Accion(texto, falta > 0 ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : que.equals("mejora") ? Tono.AZUL : Tono.VERDE, j -> {
 				if (falta > 0) {
-					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
-				} else if (precio < CARO || this.confirmado(que, Texto.numero(precio) + " monedas")) {
+					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+				} else if (precio < CARO || this.confirmado(que, "¤" + Texto.numero(precio))) {
 					this.contestar(hacer.get());
 				}
 			});

@@ -504,8 +504,8 @@
    ],
    "manana": ["Por la mañana tengo la voz más grave. Y el humor, y las deudas."],
    "tienda": [
-    "Mira, elige y pruébalo.", "Se puede tocar. Con cuidado.", "Todo suena, hasta la sartén.", "Rarezas con garantía. Más o menos.", "Pregunta sin miedo.",
-    "Esto no lo tiene nadie.", "Hoy invito a escuchar.", "Afinado esta mañana."
+    "Mira, elige y pruébalo.", "Se puede tocar. Con cuidado.", "Aprieta el pollo, que no se queja.", "Rarezas con garantía. Más o menos.", "Pregunta sin miedo.",
+    "Esto no lo tiene nadie.", "Frota la lámpara, a ver qué sale.", "El dado no está trucado. Creo."
    ],
    "noche": ["La noche es para las baladas. Las canto bajito, porque los vecinos ya han tirado todas las botas."],
    "lluvia": ["Llueve sobre un músico sin techo. No me digas que no es una canción."],
@@ -598,9 +598,77 @@
    "fin": ["Ya conoces mis secretos, menos el de la masa. Ese me lo llevo a la tumba, con un poco de albahaca."]
   },
   {
+   "id": "lola", "nombre": "Lola Corchea", "oficio": "dueña de Musicalvos", "puesto": "instrumentos", "ruta": -1, "sentido": 1, "mano": "music_disc_otherside",
+   "ropa": ["#345896", "#2C3C68", "#2C9EA0"], "alto": 2.5,
+   "hola": "Soy Lola, la dueña de Musicalvos. Aquí puedes probar los instrumentos antes de comprarlos. Haz clic en mí o en uno de los estantes.",
+   "frases": [
+    "Al concierto de inauguración vinieron miles de personas. Bueno, tres. Y una era mi madre, que preguntó cuándo acababa.",
+    "Una vez me dejé el micrófono abierto en el baño. Fue el concierto con más público de la tienda.",
+    "El triángulo parece fácil. Luego te equivocas en la única nota que tienes y te mira toda la orquesta.",
+    "Gus me dejó de prueba una maqueta suya. Ya he probado a quitarla y a tirarla.",
+    "Vendí una gaita a un señor de Barrio Norte. Sus vecinos me han pedido que se la vuelva a comprar.",
+    "La guitarra eléctrica no te hace más guapo. Pero cuando suena, joder, nadie te mira la cara.",
+    "Si alguien te pide que toques más bajo, es envidia. Si te lo piden cuarenta, igual es que tocas de pena.",
+    "Llevo veinte años en la música porque mi madre decía que tenía voz de ángel y cara de lunes.",
+    "Don Anselmo viene cada mañana a quejarse del volumen. Vive a dos calles y está medio sordo.",
+    "El que inventó las maracas metió arroz en un bote y se forró. Yo meto arroz en un bote y tengo la cena.",
+    "Iker se llevó el acordeón pensando que era para hacer pecho. Ahora toca valses y llora en las bodas.",
+    "Con el saxofón se liga mucho. A mí me funcionó una vez: el tío venía a cobrar el recibo de la luz."
+   ],
+   "manana": ["Buenos días, ciudad. Son las que son, y yo voy por el tercer café. Hoy la voz ronca viene de serie."],
+   "tienda": ["Elige uno y pruébalo.", "Está recién afinado.", "¿Cuerda, viento o percusión?", "Toca sin vergüenza.", "Ese suena de maravilla.", "La siguiente la tocas tú.", "Se prueba antes de comprar.", "Dale, que no muerde.", "¿Ya tienes grupo?", "Suena mejor de lo que parece."],
+   "noche": ["De noche toco baladas para los que no duermen. Luego vienen a contarme por qué, y la que no duerme soy yo."],
+   "lluvia": ["Con la lluvia se desafinan las guitarras. Mis clientes dicen que no notan la diferencia."],
+   "finde": ["El fin de semana toco lo que me pidan. El sábado pasado me pidieron silencio. Una hora entera."],
+   "parcela": ["Si montas un concierto en tu parcela, avísame y lo anuncio. Y si suena mal, digo que era en otra."],
+   "sinparcela": ["Escribe /parcela y elige la tuya, que la primera es gratis. ¿Dónde piensas ensayar, en la fuente?"],
+   "racha": ["{racha} días seguidos por aquí. Eres mi público más fiel, y eso que ni siquiera sé si me escuchas."],
+   "derrota": ["Te han dado una buena. En la canción lo contaré como un empate, que para eso la letra es mía."],
+   "historia": [
+    "Empecé tocando el órgano en los entierros de mi pueblo. Ponía música alegre y me echaron en dos semanas.",
+    "Esto era Radio Calvos, y yo la locutora. Cerré el programa el día que me llamó un oyente para pedirme que lo cerrara.",
+    "Los instrumentos llegaron porque un grupo no pudo pagarme la entrevista. Me dejaron la batería. Al cantante también, pero se escapó."
+   ],
+   "fin": ["Ya te he contado mi vida. Si la oyes mañana en una canción, haz como que te sorprende."]
+  },
+  {
+   "id": "roque", "nombre": "Roque Yunque", "oficio": "herrero", "puesto": "taller", "ruta": -1, "sentido": 1, "mano": "mace",
+   "ropa": ["#C8BEA8", "#3C4456", "#6E4628"], "alto": 2.6,
+   "hola": "Soy Roque y este es mi taller. Arreglo lo que has roto, mejoro lo que no y grabo nombres. Haz clic en mí y enséñame qué traes.",
+   "frases": [
+    "Yo no juzgo a nadie por cómo trata su espada. Pero la tuya me ha contado cosas.",
+    "Me trajeron un pico partido por la mitad. «Se ha caído», me dijo el tío. ¿De dónde, de la luna?",
+    "Treinta años dando golpes y no he pegado a nadie. Me lo guardo para el día que se jubile mi cuñado.",
+    "Hay dos clases de clientes: los que cuidan el filo y los que me pagan las vacaciones.",
+    "Grabo nombres en las espadas. Un chaval me pidió «Matadioses». Volvió a los diez minutos: lo había matado una gallina.",
+    "El hierro se trabaja en caliente, igual que las disculpas. En frío no hay quien las doble.",
+    "Me preguntan si se puede arreglar cualquier cosa. Una espada, sí. Tu puntería, no, joder.",
+    "Pura me tejió unos guantes para el frío. Los metí en la forja y duraron lo que dura una promesa de Toño.",
+    "Mi martillo se llama Concha. No, no te voy a contar por qué, y ella tampoco.",
+    "Don Anselmo quiso que le arreglara el bastón. Ahora puede tumbar a un zombi, y me da miedo haberle dado ideas.",
+    "Un encantamiento es como el picante: al principio pides poquito y acabas llorando y pidiendo más.",
+    "Casilda te vende el escudo y yo te lo arreglo. Tú pones la cara. Es un negocio redondo, sobre todo para nosotros."
+   ],
+   "manana": ["Buenos días. Hasta que la forja no coge temperatura, yo tampoco soy persona."],
+   "tienda": ["¿Qué te arreglo?", "A ver qué has roto hoy.", "Ponlo en el yunque.", "Esto tiene arreglo.", "He visto cosas peores.", "Le damos otra vida.", "Aquí huele a trabajo.", "Concha está lista.", "¿Le grabamos un nombre?", "Tráelo antes de que se parta."],
+   "noche": ["De noche la forja da una luz preciosa. Es lo más romántico que ha pasado por aquí en años."],
+   "lluvia": ["Llueve. Hoy vendrán todos con el equipo oxidado a decirme que lo guardan en un sitio seco."],
+   "finde": ["El sábado salís todos a haceros los héroes. El lunes tengo cola hasta la calle."],
+   "parcela": ["Pon un yunque en tu parcela si quieres. Cuando le caiga a alguien en el pie, me lo traes. El yunque, digo."],
+   "sinparcela": ["¿Sin parcela? Escribe /parcela, que la primera es gratis. Alguna pared tendrá que sujetar la espada que te arregle."],
+   "racha": ["{racha} días seguidos por aquí. O me has cogido cariño o rompes las cosas con una facilidad acojonante."],
+   "derrota": ["Te han zurrado bien. A ti que te cure Ivy; la armadura déjamela a mí, que ha sufrido más."],
+   "historia": [
+    "Mi padre era relojero y quería que yo también lo fuera. El primer reloj lo arreglé con un martillo. Hablamos y lo dejamos ahí.",
+    "Este yunque era de un barco que se hundió. Lo saqué yo solo del fondo. Luego me dijeron que se había hundido por el yunque.",
+    "Una vez grabé «Te quiero, Marisa» en doce espadas para el mismo cliente. Ocho las cobré; las otras cuatro me las devolvió Marisa."
+   ],
+   "fin": ["Ya te lo he contado casi todo. Lo de Concha sigue siendo un secreto profesional."]
+  },
+  {
    "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
    "ropa": ["#8C3236", "#3A3230", "#5C3A28"], "alto": 2.5,
-   "hola": "Soy Casilda. Forjo espadas, reparo las viejas y tengo el estofado al fuego, pero ese es mío. Haz clic en mí para ver qué tengo.",
+   "hola": "Soy Casilda. Vendo espadas, escudos y pociones, y tengo el estofado al fuego, pero ese es mío. Haz clic en mí para ver qué tengo.",
    "frases": [
     "Una espada mía te dura años. Lo que dures tú con ella ya es cosa tuya.",
     "Me preguntan si esta espada corta bien. Pregúntaselo al dedo que me falta, no te jode.",
@@ -617,7 +685,7 @@
     "Candela dice que mi delantal da asco. El suyo está impecable, claro: ella no trabaja con fuego, solo con cotilleos."
    ],
    "manana": ["Buenos días. La fragua ya está caliente y yo todavía no. Háblame bajito."],
-   "tienda": ["¿Qué te preparo?", "Recién salido de la fragua.", "Afila bien la vista.", "Mira bien antes de elegir.", "Hierro del bueno.", "Reparo lo que traigas.", "Afilado esta misma mañana.", "¿Vas a salir de la ciudad?", "No salgas sin escudo.", "Pruébate el casco sin miedo."],
+   "tienda": ["¿Qué te preparo?", "Recién salido de la fragua.", "Afila bien la vista.", "Mira bien antes de elegir.", "Hierro del bueno.", "Para arreglos, ve a Roque.", "Afilado esta misma mañana.", "¿Vas a salir de la ciudad?", "No salgas sin escudo.", "Pruébate el casco sin miedo."],
    "noche": ["De noche vendo el doble. A la gente le entra la prisa en cuanto oye el primer gruñido."],
    "lluvia": ["Llueve y se me oxida el género. Como estornudes encima de esa coraza, te la llevas puesta."],
    "finde": ["Los fines de semana hay más peleas y más hambre. Para mí, dos alegrías por el precio de una."],
@@ -631,6 +699,51 @@
     "Dejé el ejército con dos medallas y una olla. Las medallas las fundí para arreglar la olla. No me arrepiento de nada."
    ],
    "fin": ["Ya conoces mi vida entera. Ahora compra algo, que la confianza no paga el carbón."]
+  },
+  {
+   "id": "fausto", "nombre": "Fausto Petardo", "oficio": "inventor de armas", "puesto": "arsenal", "ruta": -1, "sentido": 1, "mano": "blaze_rod",
+   "ropa": ["#D69E3E", "#5C3E2E", "#5AE2DC"], "alto": 2.7,
+   "hola": "Soy Fausto Petardo, el tío más listo de esta ciudad. Tampoco es que haya competencia. Hazme clic con un arma en la mano, o sin nada y te enseño las mías.",
+   "frases": [
+    "Me han dicho que me parezco a Rick, pero yo no tengo ningún Morty... ¡Serás el mío!",
+    "Hay infinitas dimensiones y en todas me deben dinero.",
+    "Esto no es alcohol, es refrigerante. Que me refrigere a mí es asunto mío. ¡Burp!",
+    "Es ciencia, joder. Si se entendiera a la primera, la haría Berto.",
+    "He visto nacer una galaxia y morir otra. La cola del mercado se me hizo más larga.",
+    "Me dijeron que una sartén no podía ser un arma. Se lo dijeron a un genio. Con una sartén en la mano.",
+    "Casilda forja espadas como hace mil años. Yo, como dentro de mil. Y aun así ella llega tarde.",
+    "El manual de seguridad lo escribí yo, borracho. Se quemó en la primera prueba, así que muy bueno no sería.",
+    "¿Que si es legal? En esta dimensión, creo que sí. No preguntes en la de al lado.",
+    "Conocí a otro yo de un universo paralelo. Un gilipollas insoportable. Nos caímos de puta madre.",
+    "Tuve un ayudante. Muy majo, muy nervioso. Pidió la baja después del segundo agujero negro.",
+    "Si oyes un pitido, corre. Si oyes que me río, corre más.",
+    "El universo es inmenso y le importamos una mierda. Dicho esto, los escudos están muy bien de precio.",
+    "Yo no rompo cosas, joder. Descubro cuánto aguantan."
+   ],
+   "manana": ["¿Ya es de día? ¡Burp! En esta dimensión amanece prontísimo."],
+   "tienda": [
+    "Tócalo sin miedo. Casi.",
+    "Recién inventado. ¡Burp!",
+    "Obra de un genio. Yo.",
+    "Probado en otra dimensión.",
+    "Venga, que tengo prisa.",
+    "Con cuidado, que muerde.",
+    "Es ciencia, no preguntes.",
+    "De nada, por cierto."
+   ],
+   "noche": ["¿Ves aquella estrella de allí? Tengo prohibida la entrada. Una historia larguísima, con una cabra."],
+   "lluvia": ["Podría inventar una máquina que parase la lluvia. Ya la inventé. Por eso llueve, joder."],
+   "finde": ["¿Fin de semana? El tiempo es una ilusión. La resaca, por desgracia, no."],
+   "parcela": ["¿Te importa que abra un portal en tu parcela? Pequeñito. Si sale alguien, tú no me conoces."],
+   "sinparcela": ["Escribe /parcela y elige una, que la primera es gratis. Cualquier genio empezó en un garaje y el mío ya no existe."],
+   "racha": ["{racha} días seguidos viniendo. O te caigo bien o estás atrapado en un bucle temporal. Ya lo miraré."],
+   "derrota": ["Te han dado una buena paliza. Mira el lado bueno: en infinitos universos has ganado. En este, ni de coña."],
+   "historia": [
+    "De niño desmonté el reloj de la iglesia para ver cómo funcionaba. Lo volví a montar y el pueblo entero vivió dos martes seguidos.",
+    "Mi primer portal se abrió dentro de la nevera. Perdí medio jamón y gané un vecino con tentáculos. Muy educado, por cierto.",
+    "Volé mi último taller por los aires y Casilda me ofreció media tienda. Sin preguntas. He recorrido el universo y no he visto nada más raro que eso."
+   ],
+   "fin": ["Ya no me quedan historias. Las demás son secreto del juez. De tres jueces, uno de ellos de gas."]
   },
   {
    "id": "amparo", "nombre": "Amparo Solares", "oficio": "agente inmobiliaria", "puesto": "inmobiliaria", "ruta": -1, "sentido": 1, "mano": "trial_key",
