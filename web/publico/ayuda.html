@@ -470,13 +470,14 @@
   </details>
 </article>
 
-<article class="capitulo con-menu" id="gastar" data-grupo="La ciudad" data-busca="comprar tienda armería casilda armas armadura espada arco flechas kit comida pociones gran calva estatua moái monumento título chat entrada arco baúl ampliar 108 donar aportar">
+<article class="capitulo con-menu" id="gastar" data-grupo="La ciudad" data-busca="mochila mochilas backpack huecos espalda llevar comprar tienda armería casilda armas armadura espada arco flechas kit comida pociones gran calva estatua moái monumento título chat entrada arco baúl ampliar 108 donar aportar">
   <img class="foto-guia" src="/img/ayuda-gastar.webp" alt="La Gran Calva terminada: un moái de piedra con la calva y el bigote de oro, sobre un pedestal de mármol con su placa" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-monedas.webp" alt="Menú Mis monedas, con el baúl, la entrada, el título y la estatua" width="550" height="689" loading="lazy">
   <h2>En qué gastar tus monedas</h2>
   <p class="entradilla">Escribe <code>/monedas</code> y elige una opción. Las entradas y los títulos se compran en <a href="#coleccion">Mi colección</a>, y ese menú también te lleva a ella.</p>
   <ul class="fichas">
     <li><b>Ampliar el baúl</b><span>A 18, 27, 54 y 108 huecos</span><strong>200 a 2500</strong></li>
+    <li><b><a href="#mochilas">Mochila</a></b><span>De 9, 18 o 27 huecos</span><strong>150 a 2250</strong></li>
     <li><b>Entrada de tus parcelas</b><span>Seis estilos</span><strong>800 a 2500</strong></li>
     <li><b>Título</b><span>Junto a tu nombre en el chat</span><strong>500</strong></li>
     <li><b>Estatua</b><span>La levantáis entre todos</span><strong>Desde 50</strong></li>
@@ -494,6 +495,31 @@
       </ul>
     </div>
   </section>
+  <section class="parte" id="mochilas">
+    <img src="/img/ayuda-mochilas.webp" alt="Tres jugadores de espaldas, con una mochila de cada estilo: Explorador, Montaña y Mercader" width="948" height="410" loading="lazy">
+    <div>
+      <h3>Lleva una mochila</h3>
+      <ol class="lista-pasos">
+        <li><b>Cómprala a Candela.</b> Escribe <code>/mercado</code> y busca las mochilas en la última página de <b>Comprar</b>.</li>
+        <li><b>Elige tamaño, estilo y color.</b> El estilo y el color no cambian el precio.</li>
+        <li><b>Ábrela.</b> <span class="solo-java">Haz clic derecho en ella, en la mano o en el inventario</span><span class="solo-bedrock">Úsala con ella en la mano</span>, o escribe <code>/mochila</code>.</li>
+      </ol>
+    </div>
+  </section>
+  <details class="mas" id="usar-mochila">
+    <summary><span><b>Tamaños y uso de la mochila</b><small>Qué cabe, cuánto cuesta y cómo ampliarla</small></span></summary>
+    <div class="parte vertical">
+      <img src="/img/ayuda-menu-mochila.webp" alt="Ventana Mochila grande, con sus 27 huecos y los botones Ordenar y Guardar repetidos" width="552" height="602" loading="lazy">
+      <ul class="ordenes texto">
+        <li><b>Pequeña</b><span>9 huecos, por 150 monedas.</span></li>
+        <li><b>Mediana</b><span>18 huecos, por 750 monedas. Ampliar la pequeña cuesta 600.</span></li>
+        <li><b>Grande</b><span>27 huecos, por 2250 monedas. Ampliar la mediana cuesta 1500.</span></li>
+        <li><b>Al ampliarla</b><span>Conserva el estilo, el color y el contenido.</span></li>
+        <li><b>Si mueres</b><span>Te espera en <a href="#tumba">la tumba</a>, con su contenido.</span></li>
+      </ul>
+    </div>
+    <p>No se abre en combate, en los juegos ni en modo creativo. No admite otras mochilas ni cajas de shulker.</p>
+  </details>
   <details class="mas" id="entradas">
     <summary><span><b>Entradas de parcela</b><small>Un solo pago para todas tus parcelas</small></span></summary>
     <div class="parte vertical">
@@ -1183,6 +1209,7 @@
       <li><button type="button" data-copiar="/baul">/baul</button><span>Abre tu baúl personal desde cualquier punto de la ciudad.</span></li>
       <li><button type="button" data-copiar="/baul guardar">/baul guardar</button><span>Guarda en él los objetos de tu inventario.</span></li>
       <li><button type="button" data-copiar="/baul ampliar">/baul ampliar</button><span>Consigue más huecos a cambio de monedas.</span></li>
+      <li><button type="button" data-copiar="/mochila">/mochila</button><span>Abre la mochila que llevas.</span></li>
       <li><button type="button" data-copiar="/paquetes">/paquetes</button><span>Envía objetos a otro jugador y recoge los que te han enviado.</span></li>
     </ul>
   </section>
