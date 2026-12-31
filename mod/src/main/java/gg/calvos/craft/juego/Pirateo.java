@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
@@ -651,9 +652,9 @@ public final class Pirateo {
 
 	/** Las tres pruebas. Las dibuja herramientas/generar_menu_pirateo.py. */
 	private static final class Aparato extends Botonera {
-		private static final int CHICO = 19, LADO_CHICO = 15, ENORME = 46, MITAD = 37, TECLA = 73, FIGURA = 20;
+		private static final int CHICO = 19, LADO_CHICO = 15, ENORME = 62, TECLA = 73, FIGURA = 40;
 		/** La primera casilla del carril de la luz. */
-		private static final int LUZ = 18;
+		private static final int LUZ = 36;
 		private final Prueba prueba;
 		private int donde = -1;
 
@@ -684,9 +685,9 @@ public final class Pirateo {
 		static Component dibujo(Prueba p) {
 			MutableComponent t = cabecera("prueba", "Piratear", frase(p)).append(LAMINA.centrar("pirateo_tiempo", 9, 155, quedan(p), CLARO));
 			if (!p.empezada) {
-				t.append(LAMINA.pieza(arte("explica"))).append(LAMINA.centrar("pirateo_ronda", 8, 88, p.tipo.nombre, 0xFFD66B));
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("explica").get(p.tipo.name().toLowerCase(Locale.ROOT)).getAsString())).append(LAMINA.centrar("pirateo_ronda", 11, 88, p.tipo.nombre, 0xFFD66B));
 				for (int i = 0; i < p.tipo.explica.length; i++) {
-					t.append(LAMINA.centrar("pirateo_linea" + i, 7, 88, p.tipo.explica[i], CLARO));
+					t.append(LAMINA.centrar("pirateo_linea" + i, 7.4, 88, p.tipo.explica[i], CLARO));
 				}
 				return t;
 			}
@@ -697,9 +698,8 @@ public final class Pirateo {
 					t.append(LAMINA.pieza(arte("reflejos"))).append(LAMINA.centrar("pirateo_pide", 9, 88, pide(p), CLARO)).append(LAMINA.pieza(de("cuenta", p.van)));
 					for (int i = 0; i < 4; i++) {
 						int x = 5 + 93 * (i % 2);
-						var tecla = LAMINA.datos.getAsJsonArray("teclas").get(i / 2).getAsJsonArray().get(p.colores.get(i).ordinal()).getAsJsonArray();
-						t.append(LAMINA.en(tecla.get(0).getAsString(), x, MITAD, 0xFFFFFF)).append(LAMINA.en(tecla.get(1).getAsString(), x + MITAD, TECLA - MITAD, 0xFFFFFF))
-							.append(LAMINA.en(LAMINA.datos.getAsJsonArray("figuras").get(i / 2).getAsJsonArray().get(p.figuras.get(i).ordinal()).getAsString(), x + 26, FIGURA, 0xFFFFFF));
+						t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("teclas").get(i).getAsJsonArray().get(p.colores.get(i).ordinal()).getAsString()))
+							.append(LAMINA.en(LAMINA.datos.getAsJsonArray("figuras").get(i / 2).getAsJsonArray().get(p.figuras.get(i).ordinal()).getAsString(), x + 16, FIGURA, 0xFFFFFF));
 					}
 				}
 			}
@@ -708,9 +708,9 @@ public final class Pirateo {
 
 		private static void secuencia(MutableComponent t, Prueba p) {
 			if (p.mira) {
-				t.append(LAMINA.pieza(arte("muestra"))).append(LAMINA.centrar("pirateo_ronda", 8, 88, "Ronda " + (p.ronda + 1) + " de " + RONDAS.length, SUAVE));
+				t.append(LAMINA.pieza(arte("muestra"))).append(LAMINA.centrar("pirateo_ronda", 11, 88, "Ronda " + (p.ronda + 1) + " de " + RONDAS.length, SUAVE));
 				if (p.seVe >= 0) {
-					t.append(LAMINA.en(de("enormes", p.serie.get(p.seVe).ordinal()), 65, ENORME, 0xFFFFFF));
+					t.append(LAMINA.en(de("enormes", p.serie.get(p.seVe).ordinal()), 57, ENORME, 0xFFFFFF));
 				}
 				return;
 			}
@@ -751,15 +751,15 @@ public final class Pirateo {
 				return;
 			}
 			if (!p.empezada) {
-				this.boton(45, 9, 1, this.callado(icono(Items.ENDER_EYE, "&fEmpezar")), Pirateo::listo, 5, 108, 166, 14.6);
+				this.boton(PIE, 9, 1, this.callado(icono(Items.ENDER_EYE, "&fEmpezar")), Pirateo::listo);
 			} else if (p.tipo == Tipo.PULSO) {
 				this.donde = luz(p, ahora());
 				this.poner();
-				this.boton(36, 9, 2, this.callado(icono(Items.PAPER, "&fParar")), Pirateo::parar, 5, 91, 166, 33);
+				this.boton(FICHA, 9, 4, this.callado(icono(Items.PAPER, "&fParar")), Pirateo::parar, 5, 136.6, 166, 76);
 			} else if (!p.mira) {
 				for (int i = 0; i < 4; i++) {
 					int n = i, columna = i % 2, fila = i / 2;
-					this.boton(18 + 18 * fila + 5 * columna, 4, 2, this.callado(icono(Items.PAPER, Color.values()[n].pinta())), j -> pulsar(j, n + 1), 5 + 93 * columna, 55 + 36 * fila, TECLA, 33);
+					this.boton(18 + 36 * fila + 5 * columna, 4, 4, this.callado(icono(Items.PAPER, Color.values()[n].pinta())), j -> pulsar(j, n + 1), 5 + 93 * columna, 55 + 81.6 * fila, TECLA, 76);
 				}
 			}
 		}

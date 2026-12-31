@@ -31,9 +31,18 @@ apuesta = 25
 print(f"Tragaperras: {total} combinaciones; con premio, {gana / total:.1%}; el bote, 1 de cada {total // botes}")
 print(f"  devuelven {float(base):.1%} sin el bote y {float(base) + PARTE + BOTE * botes / total / ENTERO:.1%} con él, como poco")
 otra = sum(g == -2 for g in GAJOS)
-rueda = sum(100 if g == -1 else max(0, g) for g in GAJOS) / (len(GAJOS) - otra)
-print(f"Rueda: {rueda:.1f} monedas de cada {PRECIO:.0f}, el {rueda / PRECIO:.1%}, con la tirada de la Calvomática a 100; sin premio, {GAJOS.count(0)} de {len(GAJOS)} casillas")
-assert 0.80 < float(base) + PARTE + BOTE * botes / total / ENTERO < 0.97 and 0.80 < rueda / PRECIO < 0.97
+# Una tirada de la Calvomática vale las monedas que da de media, contando las de las tragaperras. Lo demás son adornos y materiales que Candela no compra.
+P = (Path(__file__).resolve().parents[2] / "mod/src/main/java/gg/calvos/craft/juego/Premios.java").read_text()
+PESO = {r: int(q) for r, q in re.findall(r'(\w+)\("[^"]+", "[^"]+", "&\w", 0x\w+, (\d+), \d+\)', P)}
+CLASICA = P[P.index("List<Premio> lista()"):P.index("for (Aura a : AURAS)")]
+cuantos = {r: len(re.findall(rf"(?:objeto|gorro|new Premio)\(Rareza\.{r},", CLASICA)) + len(re.findall(rf'new Aura\([^)]*Rareza\.{r},', P)) for r in PESO}
+comun = PESO["PELUSILLA"] / 100 / cuantos["PELUSILLA"]
+tirada = (sum(PESO[r] / 100 / cuantos[r] * int(v) for r, v in re.findall(r'new Premio\(Rareza\.(\w+), "[^"]*¤(\d+)"', CLASICA)) + comun * 2 * 25) / (1 - comun)
+FICHAS = int(re.search(r"TIRADAS_FICHA = (\d+);", J)[1])
+rueda = lambda vale: sum(FICHAS * vale if g == -1 else max(0, g) for g in GAJOS) / (len(GAJOS) - otra)
+print(f"Calvomática: cada tirada clásica devuelve {tirada:.1f} monedas de media; premios por nivel, {cuantos}")
+print(f"Rueda: {rueda(tirada):.1f} monedas de cada {PRECIO:.0f}, el {rueda(tirada) / PRECIO:.1%}; con las tiradas de la Calvomática a su precio, {rueda(100):.1f}; sin premio, {GAJOS.count(0)} de {len(GAJOS)} casillas")
+assert 0.80 < float(base) + PARTE + BOTE * botes / total / ENTERO < 0.97 and 0.80 < rueda(tirada) / PRECIO < 0.95
 
 # Las que dan objetos: lo que valdrían si se pudieran vender enteros a Candela y, donde hay, lo que cuestan en las tiendas.
 M, A = ((Path(__file__).resolve().parents[2] / f"mod/src/main/java/gg/calvos/craft/juego/{n}.java").read_text() for n in ("Mercado", "Armeria"))

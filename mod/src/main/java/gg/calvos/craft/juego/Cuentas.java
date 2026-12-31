@@ -55,6 +55,11 @@ public final class Cuentas {
 		return java == null ? id : java.id();
 	}
 
+	/** Si esta cuenta de Java tiene unida una de Bedrock. */
+	static boolean unida(UUID java) {
+		return bedrock(java) != null;
+	}
+
 	/** La cuenta de Bedrock unida a esta de Java, o null. */
 	private static UUID bedrock(UUID java) {
 		for (Map.Entry<UUID, Java> e : UNIDAS.entrySet()) {
