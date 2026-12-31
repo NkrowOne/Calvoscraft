@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,12 +42,33 @@ public final class Ganadores {
 	 * @param valor en monedas, para ordenarlos @param objeto su clave, o null si el premio son monedas @param premio cómo se lee
 	 */
 	public record Ganado(UUID quien, String nombre, String piel, String juego, int valor, String objeto, int cuantos, String premio, long cuando) {
+		/** El premio, para un sitio de esa anchura en puntos: «Un bloque de netherita» queda en «Bloque de netherita». */
+		public String corto(int puntos) {
+			String t = this.cuantos == 1 && CORTOS.containsKey(this.objeto) ? CORTOS.get(this.objeto) : this.premio.replaceFirst("^(Unos|Unas|Una|Un) ", "");
+			t = t.substring(0, 1).toUpperCase(Locale.ROOT) + t.substring(1);
+			if (ancho(t) <= puntos) {
+				return t;
+			}
+			while (ancho(t + "...") > puntos) {
+				t = t.substring(0, t.length() - 1);
+			}
+			return t.stripTrailing() + "...";
+		}
+
+		/** Lo que ocupa en la letra de Minecraft. */
+		private static int ancho(String t) {
+			return t.chars().map(c -> "i!.,:;|'í".indexOf(c) >= 0 ? 2 : c == 'l' ? 3 : " tI[]\"".indexOf(c) >= 0 ? 4 : "fk()<>*{}".indexOf(c) >= 0 ? 5 : c == '¤' ? 10 : 6).sum();
+		}
+
 		/** Su cara, como una letra más de un texto. */
 		public Component cara() {
 			PropertyMap piel = this.piel == null ? PropertyMap.EMPTY : new PropertyMap(ImmutableMultimap.of("textures", new Property("textures", this.piel)));
 			return Component.object(new PlayerSprite(ResolvableProfile.createResolved(new GameProfile(this.quien, this.nombre, piel)), true), Component.empty());
 		}
 	}
+
+	/** Los objetos con un nombre demasiado largo para las pantallas. */
+	private static final Map<String, String> CORTOS = Map.of("minecraft:totem_of_undying", "Tótem de inmortalidad", "minecraft:enchanted_golden_apple", "Manzana encantada");
 
 	private static final class Datos {
 		List<Ganado> mejores = new ArrayList<>();

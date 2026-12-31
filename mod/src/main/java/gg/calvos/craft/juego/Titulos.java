@@ -32,6 +32,7 @@ final class Titulos {
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
 			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
+			case "discord" -> 0x4752C4;
 			default -> MenuMisiones.AZUL;
 		};
 	}
@@ -59,6 +60,7 @@ final class Titulos {
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Novedades" -> "novedades";
 			case Descubre.TITULO -> "descubre";
+			case Explora.TITULO -> "salvaje";
 			case "Juegos del Calvo", MenuJuegos.EVENTOS -> "juegos";
 			case MenuConcurso.TITULO, MenuConcurso.ULTIMO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
@@ -71,7 +73,7 @@ final class Titulos {
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
-			case "Tragaperras", "Rueda de la suerte", "El bote", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
+			case "Tragaperras", "Rueda de la suerte", "El bote", "Megaloot", "La Veta", "La Caída", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
 			case "Veintiuna" -> "veintiuna";
 			case "Ruleta" -> "ruleta";
 			case "Carrera de cerdos" -> "carrera";
@@ -87,6 +89,7 @@ final class Titulos {
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
+			case "Discord", "Vincular Discord", "Cuenta vinculada", "¿Seguro que quieres desvincular Discord?", "Conexión con Discord" -> "discord";
 			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Seguro que quieres separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
 			case Ventanas.VERSION_NUEVA, Ventanas.SIN_MODPACK -> "actualizar";

@@ -251,7 +251,7 @@ def cuerpo_maquina():
     e.pon(b(-15.4, 2.4, -14.4, 15.4, 3.6, 14.6, 0.4), "oro")
     e.pon(b(-15, 3, -13.6, 15, 40, 14.4, 1.4), "mueble")
     # La tapa, en arco, con el rótulo por delante.
-    e.pon(np.maximum(e.disco((0, 28, 0), 20.5, 14.4, 1, giro(x=90)), np.maximum(np.abs(e.p[..., 0]) - 15, 35 - e.p[..., 1])), "mueble")
+    e.pon(np.maximum(e.disco((0, 28, 0), 20, 14.4, 1, giro(x=90)), np.maximum(np.abs(e.p[..., 0]) - 15, 35 - e.p[..., 1])), "mueble")
     e.pon(np.maximum.reduce([np.abs(np.hypot(e.p[..., 0], e.p[..., 1] - 28) - 18.2) - 1.3, np.abs(e.p[..., 2] + 14) - 0.8, np.abs(e.p[..., 0]) - 14.8, 36.2 - e.p[..., 1]]), "oro")
     # El hueco de los carretes y el marco de la ventana.
     e.quita(b(-12.1, 13.6, -12.2, 12.1, 40.4, 13.8, 0))

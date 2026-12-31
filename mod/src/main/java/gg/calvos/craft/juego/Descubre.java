@@ -247,6 +247,7 @@ public final class Descubre {
 		} else if (van < todos.size()) {
 			botones.add(boton("compass", "&a&l" + (van == 0 ? "Empezar" : "Continuar"), "&7La flecha te lleva al más cercano", 150, orden("/descubrir siguiente")));
 		}
+		botones.add(boton("spyglass", "&eFuera de la ciudad", "&7Más lugares con premio", 150, orden("/descubrir mundo")));
 		for (Lugar l : todos) {
 			botones.add(boton(l.icono, (conoce(j, l.clave) ? "&a✔ " : "&f") + l.nombre.substring(0, 1).toUpperCase() + l.nombre.substring(1), "&7" + l.donde + (cerca ? " · " + Math.round(lejos(j, l)) + " m" : ""), 150, orden("/descubrir " + l.clave)));
 		}
@@ -260,15 +261,21 @@ public final class Descubre {
 		);
 	}
 
-	/** Lo que hacen sus botones. @param que «siguiente», «parar» o la clave de un lugar */
+	/** Lo que hacen sus botones. @param que «siguiente», «parar», «ciudad», «mundo» o la clave de un lugar */
 	static void pedir(ServerPlayer j, String que) {
+		if (que.equals("mundo")) {
+			Explora.abrir(j);
+			return;
+		}
 		if (que.equals("parar")) {
 			Seguimiento.dejar(j);
 			return;
 		}
 		Lugar l = cual(j, que);
 		if (l == null && !que.equals("siguiente")) {
-			abrir(j);
+			if (!Explora.explicar(j, que)) {
+				abrir(j);
+			}
 			return;
 		}
 		if (!Viajes.enCasa(j)) {

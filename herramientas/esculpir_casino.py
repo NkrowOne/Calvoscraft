@@ -234,6 +234,38 @@ def destello():
     guardar("casino/destello", [lamina(0, -24, 0, 24, 48, "t", EJE)], {"t": Image.fromarray(np.clip(im, 0, 255).astype(np.uint8))})
 
 
+def botellas(fotos=None):
+    """Dos baldas de la barra, con botellas de cuatro formas y unas copas. Mide cuatro bloques de ancho a escala 4/3; la segunda balda está 24 puntos más arriba."""
+    e = Escultura(((-24, -1, -5), (24, 44, 5)), 0.5)
+    VIDRIO = dict(verde=(38, 112, 62), ambar=(196, 116, 30), granate=(150, 26, 40), azul=(44, 92, 168), claro=(206, 224, 226), oscuro=(58, 34, 26))
+    # forma: radio del cuerpo, alto del cuerpo, radio y alto del cuello
+    FORMAS = {"vino": (1.7, 7.4, 0.65, 4.2), "ancha": (2.4, 6, 0.8, 3), "alta": (1.45, 9, 0.6, 3.6), "redonda": (2.7, 4.6, 0.7, 3.8)}
+    BALDAS = ((0, ("vino verde", "vino granate", "ancha ambar", "copa", "copa", "alta claro", "alta azul", "redonda ambar", "vino oscuro", "vino verde")),
+              (24, ("redonda granate", "alta verde", "alta claro", "ancha oscuro", "vino ambar", "vino ambar", "copa", "copa", "ancha azul", "alta granate")))
+    for y0, fila in BALDAS:
+        for i, q in enumerate(fila):
+            x, z = -21.2 + i * 4.72, -0.6 + 1.1 * math.sin(i * 2.3 + y0)
+            if q == "copa":
+                e.pon(e.disco((x, y0 + 0.4, z), 1.5, 0.4, 0.2), "claro")
+                e.pon(e.hueso((x, y0 + 0.5, z), (x, y0 + 4, z), 0.4), "claro")
+                e.pon(e.disco((x, y0 + 5.6, z), 1.6, 1.8, 0.5), "claro")
+                continue
+            forma, color = q.split()
+            r, h, rc, hc = FORMAS[forma]
+            e.pon(e.disco((x, y0 + h / 2, z), r, h / 2, 0.6), color)
+            e.pon(e.hueso((x, y0 + h - 0.6, z), (x, y0 + h + hc, z), r * 0.75, rc), color)
+            e.pon(e.disco((x, y0 + h + hc + 0.2, z), rc + 0.35, 0.8, 0.2), "tapon")
+            # La etiqueta, alrededor del cuerpo.
+            e.tinta(np.maximum(np.abs(e.p[..., 1] - y0 - h * 0.45) - h * 0.2, np.hypot(e.p[..., 0] - x, e.p[..., 2] - z) - r - 0.6), "etiqueta")
+    e.d = np.maximum(e.d, 0 - e.p[..., 1])
+    e.tallar({**{k: dict(c=c, brillo=0.8) for k, c in VIDRIO.items()}, "tapon": ORO, "etiqueta": dict(c=(240, 226, 192), brillo=0.1)})
+    vista(e, lejos=(40, 90), alto=(4, 20, 40), angulos=(-60, -30, 0, 30, 60))
+    l, im = e.elementos(EJE)
+    guardar("casino/botellas", l, {"t": im})
+    if fotos:
+        e.foto(20, 8, 12).save(f"{fotos}/botellas.png")
+
+
 #: Las cuatro casillas del expositor: el centro de cada una y lo que mide. Los objetos los pone el juego (SalaCasino.java, con los mismos números).
 CASILLAS, CASILLA = ((-9.6, 28.2), (9.6, 28.2), (-9.6, 12.4), (9.6, 12.4)), (17.2, 13.4)
 
@@ -280,6 +312,6 @@ if __name__ == "__main__":
     fotos = sys.argv[1] if len(sys.argv) > 1 else None
     rotulo("casino/letrero", "CASINO", 384, 96, 92, 5, fotos=fotos)
     with ProcessPoolExecutor(4) as turno:
-        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos), turno.submit(gran_premio, fotos), turno.submit(expositor, fotos), turno.submit(destello),
+        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos), turno.submit(gran_premio, fotos), turno.submit(expositor, fotos), turno.submit(botellas, fotos), turno.submit(destello),
                   turno.submit(placa, "casino/maquinas", "MÁQUINAS", 256, 64, 46, 3, fotos), turno.submit(placa, "casino/mesas", "MESAS", 256, 64, 46, 3), turno.submit(placa, "casino/terrazas", "MÁS MESAS", 128, 32, 22, 2)]:
             q.result()

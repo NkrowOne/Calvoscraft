@@ -96,9 +96,18 @@ final class MenuSeBusca extends Compras {
 		this.contestar(this.saludo());
 	}
 
+	private void elegir() {
+		if (Antiguedad.cumple(this.jugador.getUUID())) {
+			this.ir(Pantalla.ELEGIR, null);
+		} else {
+			this.sonar(false);
+			this.contestar(SeBusca.nuevo(this.jugador));
+		}
+	}
+
 	private Orden orden() {
 		if (this.pantalla == Pantalla.CARTELES) {
-			return new Orden("aceptar", "Ofrecer recompensa", Items.EMERALD, () -> this.ir(Pantalla.ELEGIR, null));
+			return new Orden("aceptar", "Ofrecer recompensa", Items.EMERALD, this::elegir);
 		}
 		if (this.pantalla == Pantalla.ELEGIR) {
 			return this.nada(this.tactil ? "" : this.conectados().isEmpty() ? "Vuelve más tarde" : "Haz clic en alguien");
@@ -241,7 +250,7 @@ final class MenuSeBusca extends Compras {
 					if (i < l.size()) {
 						this.cartel(i, l.get(i), true);
 					} else if (this.dibujado) {
-						this.boton(9 + 3 * i, 3, this.entero() ? 5 : 4, icono(Items.PAPER, "&eOfrecer recompensa", "&7Elige a quién y cuánto pagas"), q -> this.ir(Pantalla.ELEGIR, null), 9.2 + 54 * i, 35.6, 49.6, 88);
+						this.boton(9 + 3 * i, 3, this.entero() ? 5 : 4, icono(Items.PAPER, "&eOfrecer recompensa", "&7Elige a quién y cuánto pagas"), q -> this.elegir(), 9.2 + 54 * i, 35.6, 49.6, 88);
 					}
 				}
 				for (int i = CARTELES; i < l.size(); i++) {

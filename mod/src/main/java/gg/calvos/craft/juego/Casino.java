@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.GranPremio;
 import gg.calvos.craft.ciudad.SalaCasino;
@@ -25,8 +26,8 @@ public final class Casino {
 	private static final int OESTE = -42, ESTE = 78, NORTE = 386, SUR = 415;
 
 	/** Lo que hace un clic en ese bloque, o null si no es del juego. */
-	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> CLICS = List.of(Veintiuna::en, MesaRuleta::en, CarreraCerdos::en);
-	private static final List<Consumer<MinecraftServer>> TICS = List.of(Veintiuna::tick, MesaRuleta::tick, CarreraCerdos::tick);
+	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> CLICS = List.of(Veintiuna::en, MesaRuleta::en, CarreraCerdos::en, Maquinas::en);
+	private static final List<Consumer<MinecraftServer>> TICS = List.of(Veintiuna::tick, MesaRuleta::tick, CarreraCerdos::tick, Maquinas::tick);
 	/** Lo que tiene que valer un premio para anunciarlo a todo el servidor. */
 	private static final int ANUNCIA = 1500;
 
@@ -79,11 +80,11 @@ public final class Casino {
 			return;
 		}
 		boolean mayor = g.valor() >= ANUNCIA;
-		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.premio(), objeto, mayor, entero, donde);
+		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.corto(GranPremio.ANCHO), objeto, mayor, entero, donde);
 		if (mayor && entero) {
 			for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (Sesion.iniciada(j)) {
-					MutableComponent t = Component.empty().append(g.cara()).append(Texto.de(" &f" + g.nombre() + " &6&lgana un gran premio: &e" + g.premio() + " &f(" + g.juego() + ") "));
+					MutableComponent t = (Bedrock.es(j) ? Component.empty() : Component.empty().append(g.cara()).append(" ")).append(Texto.de("&f" + g.nombre() + " &6&lgana un gran premio: &e" + g.premio() + " &f(" + g.juego() + ") "));
 					j.sendSystemMessage(j.getUUID().equals(g.quien()) ? t : t.append(Texto.boton("&8[&7Casino&8]", "/casino", "&7Muestra el camino")));
 				}
 			}

@@ -185,7 +185,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "casino/letrero", "casino/pantalla")) else ""
+    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -335,7 +335,7 @@ def globos():
     """Los que siempre dicen lo mismo: (texto, tamaño, si se vuelve hacia quien mira). Tienen que coincidir con lo que pone Globo en Bedrock."""
     niveles = {k: (nombre, color[1]) for k, nombre, color in re.findall(r'(PELUSILLA|MECHON|MELENA|CALVA)\("[^"]+", "([^"]+)", "(&\w)"', PREMIOS)}
     assert len(niveles) == 4
-    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte() + monedas_mesas()
+    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte() + monedas_mesas() + bedrock_maquinas.textos()
 
 
 def monedas_suerte():
@@ -1033,6 +1033,7 @@ def obras():
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
     # Las mesas del Casino y la taquilla de la carrera (ver MesasCasino.java); lo que se mueve, en mesas().
     modelos += [("suerte/mesa_veintiuna", 1.5), ("suerte/mesa_ruleta", 2.1), ("suerte/taquilla", 1.3)]
+    modelos += bedrock_maquinas.OBRAS
     # Los adornos del Casino (ver SalaCasino.java) y el trofeo de los premios grandes (ver GranPremio.java).
     modelos += [*{f"casino/{q['modelo']}": q["escala"] for q in datos_ciudad()["casino"]["adornos"]}.items(), ("casino/gran_premio", 0.7)]
     # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
@@ -1275,7 +1276,7 @@ def lluvia():
         c = entre(f"(v.t - v.recoge - {r(k * 0.6)}) / {n('RECOGE'):g}")
         lejos = llegan[0] + llegan[1] * suelto(k, 0.7549)
         cae = [f"math.lerp({va(l * abren[0], l * abren[1], h)}, {destino[0]:g}, {c} * {c})",
-               f"math.lerp({sale[0]:g} * (1 - {a}) + {4 * n('SALTO'):g} * {a} * (1 - {a}) + {4 * n('BOTE'):g} * {b} * (1 - {b}) + {n('SUELO'):g}, {destino[1]:g}, {c} * {c})",
+               f"math.lerp({P('sale')} * (1 - {a}) + {4 * n('SALTO'):g} * {a} * (1 - {a}) + {4 * n('BOTE'):g} * {b} * (1 - {b}) + {n('SUELO'):g}, {destino[1]:g}, {c} * {c})",
                f"math.lerp({va(sale[1], lejos, h)}, {destino[2]:g}, {c} * {c})"]
         mide = f"{s} <= 0 ? 0 : math.min({entre(f'{s} / 2')}, {entre(f'(1 - {c}) * 3')})"
         gira = (f"540 * {h} - 450", f"{r(suelto(k, 0.27) * 360)} + 200 * {c}")
@@ -1510,6 +1511,9 @@ def chispa():
 FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra")
 
 if __name__ == "__main__":
+    import bedrock_maquinas
+
+    FIGURAS += bedrock_maquinas.FIGURAS
     retratos()
     gorros()
     chispa()
@@ -1521,6 +1525,7 @@ if __name__ == "__main__":
     suerte()
     lluvia()
     mesas()
+    bedrock_maquinas.todas()
     guardar(DATOS / "bedrock.json", datos)
     for n in FIGURAS:
         print(n, sum(f.stat().st_size for f in (BEDROCK / f"textures/entity/{n}").iterdir()) // 1024, "KB de dibujos,", (BEDROCK / f"models/entity/{n}.geo.json").stat().st_size // 1024, "KB de formas")

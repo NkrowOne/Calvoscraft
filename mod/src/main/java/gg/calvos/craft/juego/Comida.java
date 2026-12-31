@@ -145,6 +145,11 @@ final class Comida {
 		}
 
 		@Override
+		protected int cuesta(Articulo a) {
+			return this.platos().stream().filter(q -> q.id().equals(a.clave())).findFirst().orElseThrow().precio();
+		}
+
+		@Override
 		protected List<Accion> acciones(Articulo a) {
 			Armeria.Plato p = this.platos().stream().filter(q -> q.id().equals(a.clave())).findFirst().orElseThrow();
 			if (p.pega() != null) {

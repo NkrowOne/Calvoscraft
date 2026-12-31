@@ -205,12 +205,10 @@ L.pon(20, P + 5, 404, "light[level=14]")
 for u in range(28, 39):
     L.pon(u, P + 1, 405, TABLA if u % 3 else VIGA("y"))
     L.pon(u, P + 2, 405, "polished_blackstone_slab[type=bottom]")
-    for y in range(P + 1, P + 8):  # la botellería: baldas con velas de colores, que de lejos son botellas, sobre un fondo de madera
+    for y in range(P + 1, P + 8):  # la botellería: baldas sobre un fondo de madera; las botellas son un adorno
         L.pon(u, y, 410, TABLA if y != P + 7 else VIGA("x"))
         if y < P + 7:
-            q_ = (u * 7 + y * 3) % 11
-            botella = ("green_candle", "brown_candle", "red_candle", "yellow_candle", "cyan_candle", "white_candle")[q_ % 6] + f"[candles={2 + q_ % 3},lit=false,waterlogged=false]"
-            L.pon(u, y, 409, TABLA if y == P + 1 else VIGA("y") if u % 5 == 3 else ORO if y == P + 6 else botella if y in (P + 2, P + 4) else "dark_oak_slab[type=top]")
+            L.pon(u, y, 409, TABLA if y == P + 1 else VIGA("y") if u % 5 == 3 else ORO if y == P + 6 else "air" if y in (P + 2, P + 4) else "dark_oak_slab[type=top]")
     if u % 2 and u < 38:
         L.pon(u, P + 1, 404, "mangrove_slab[type=bottom]")
 for z in (405, 406):
@@ -558,6 +556,8 @@ for x, giro in ((-4.6, 90), (4.6, -90)):
     adorno("cordon", x, P + 1, 382.5, giro, 1.45, 1)
 for sg, cual in ((-1, "maquinas"), (1, "mesas")):  # en el canto de cada balcón, mirando al centro
     adorno(cual, sg * 7.86, P + 10.95, 400, 90 if sg > 0 else -90, 1.5, 1, False)
+for x in (31, 36):
+    adorno("botellas", x, P + 2, 409.55, 180, 4 / 3, 0.6)
 q_ = casino["premios"]  # la vitrina con los premios mayores de la Megaloot
 adorno("expositor", q_["x"], q_["y"], q_["z"], q_["giro"], 1.6, 1.2)
 q_["escala"] = 1.6

@@ -9,8 +9,6 @@ import gg.calvos.craft.juego.Texto;
 import gg.calvos.craft.juego.VentanaDibujada;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -45,8 +43,6 @@ public final class SalaCasino {
 	/** Dónde empiezan las caras y las letras. */
 	private static final float CARAS = -MEDIA + 0.7F, LETRAS = CARAS + CARA * RENGLONES * LETRA + 0.9F;
 	private static final int CENTRADO = Math.round(2 * (LETRAS / LETRA + ANCHO / 2F));
-	/** Los objetos con un nombre demasiado largo para la pantalla. */
-	private static final Map<String, String> CORTOS = Map.of("minecraft:totem_of_undying", "Tótem de inmortalidad", "minecraft:enchanted_golden_apple", "Manzana encantada");
 
 	private static final List<Pantalla> PANTALLAS = new ArrayList<>();
 	private static int version = -1;
@@ -244,33 +240,12 @@ public final class SalaCasino {
 				}
 				if (i < l.size()) {
 					Ganadores.Ganado g = l.get(i);
-					t.append(Texto.de("&f")).append(Component.literal(g.nombre()).withColor(0xFFFFFF)).append("\n").append(Component.literal(g.juego()).withColor(0xC9A3A0)).append("\n").append(Texto.de("&e" + corto(g)));
+					t.append(Texto.de("&f")).append(Component.literal(g.nombre()).withColor(0xFFFFFF)).append("\n").append(Component.literal(g.juego()).withColor(0xC9A3A0)).append("\n").append(Texto.de("&e" + g.corto(ANCHO)));
 				} else {
 					t.append("\n\n");
 				}
 			}
 			return t;
-		}
-
-		/** «Un bloque de netherita» queda en «Bloque de netherita»: en su renglón no cabe más. */
-		private static String corto(Ganadores.Ganado g) {
-			if (g.cuantos() == 1 && CORTOS.containsKey(g.objeto())) {
-				return CORTOS.get(g.objeto());
-			}
-			String t = g.premio().replaceFirst("^(Unos|Unas|Una|Un) ", "");
-			t = t.substring(0, 1).toUpperCase(Locale.ROOT) + t.substring(1);
-			if (ancho(t) <= ANCHO) {
-				return t;
-			}
-			while (ancho(t + "...") > ANCHO) {
-				t = t.substring(0, t.length() - 1);
-			}
-			return t.stripTrailing() + "...";
-		}
-
-		/** Lo que ocupa en la letra de Minecraft, en puntos. */
-		private static int ancho(String t) {
-			return t.chars().map(c -> "i!.,:;|'í".indexOf(c) >= 0 ? 2 : c == 'l' || c == '`' ? 3 : " tI[]\"".indexOf(c) >= 0 ? 4 : "fk()<>*{}".indexOf(c) >= 0 ? 5 : c == '¤' ? 10 : 6).sum();
 		}
 
 		private Component lista() {
