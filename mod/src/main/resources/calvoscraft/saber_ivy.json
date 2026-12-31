@@ -613,7 +613,7 @@
 
 {"id": "ambiente", "tema": "el ambiente de tu parcela",
  "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
- "respuesta": "Escribe \"/parcela ambiente\": hay atardecer, noche estrellada, pétalos y otros, desde 1200 monedas. Pruébalos gratis durante 20 segundos antes de comprar."},
+ "respuesta": "Escribe \"/parcela ambiente\": hay atardecer, noche estrellada, pétalos y otros, desde 800 monedas. Pruébalos gratis durante 20 segundos antes de comprar."},
 
 {"id": "recados", "tema": "los recados de los vecinos",
  "preguntas": ["qué son los recados", "cómo consigo recados", "he terminado las historias de los vecinos", "entregar un recado", "dónde veo los recados"],

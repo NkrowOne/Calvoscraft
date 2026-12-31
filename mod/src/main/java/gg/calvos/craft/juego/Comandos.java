@@ -537,15 +537,12 @@ public final class Comandos {
 		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", "¤" + Texto.numero(n), "/monedas");
 	}
 
-	/** Cuántas monedas se han creado y gastado esa semana, por motivos: si se crean muchas más de las que se gastan, dejan de valer. */
+	/** Cuántas monedas se han ganado y gastado esa semana, y en qué: si se ganan muchas más de las que se gastan, dejan de valer. */
 	private static int semana(CommandContext<CommandSourceStack> c, int hace) {
-		var todo = Parcelas.semana(hace);
-		int creadas = todo.values().stream().filter(n -> n > 0).mapToInt(n -> n).sum(), gastadas = -todo.values().stream().filter(n -> n < 0).mapToInt(n -> n).sum();
-		StringBuilder s = new StringBuilder("&fMonedas " + (hace == 0 ? "de esta semana" : hace == 1 ? "de la semana pasada" : "de hace " + hace + " semanas"));
-		s.append("\n&aCreadas: &f").append(creadas).append("  &cGastadas: &f").append(gastadas).append("  &eDiferencia: &f").append(creadas - gastadas);
-		todo.entrySet().stream().sorted((a, b) -> Math.abs(b.getValue()) - Math.abs(a.getValue()))
-			.forEach(e -> s.append(e.getValue() > 0 ? "\n&a+" : "\n&c").append(e.getValue()).append(" &7").append(e.getKey()));
-		c.getSource().sendSuccess(() -> Texto.aviso(s.toString()), false);
+		String titulo = "Monedas " + (hace == 0 ? "de esta semana" : hace == 1 ? "de la semana pasada" : "de hace " + hace + " semanas");
+		// De más atrás no se sabe quién jugaba.
+		String texto = Cesta.resumen(titulo, Parcelas.semana(hace), hace > 1 ? new int[0] : Parcelas.saldos(Economia.semana() - 7L * hace));
+		c.getSource().sendSuccess(() -> Texto.aviso(texto), false);
 		return 1;
 	}
 
