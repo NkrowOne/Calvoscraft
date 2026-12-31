@@ -55,6 +55,8 @@ final class Ruleta {
 	private static final double ENTRE = 360.0 / TARJETAS;
 	private static final float RADIO = 6.6F;
 	private static final int TRAMO = 4;
+	/** Cada cuántos ticks se manda el rumbo de las tarjetas y cuántos tarda en llegar. Se pisan: así la frenada es una curva, y no una fila de rectas, y un aviso que llega tarde no la detiene. */
+	private static final int PASO = 2, LLEGA = 3;
 	/** Tarjetas que pasan antes del premio. */
 	private static final int GANA = 36;
 	private static final int LUCES = 16;
@@ -109,6 +111,7 @@ final class Ruleta {
 		for (int i = 0; i < TARJETAS; i++) {
 			this.puesta[i] = indice(i, 0);
 			this.tarjetas[i] = letrero(tarjeta(this.orden[this.puesta[i] + MARGEN]), forma(RADIO, 0.02F, 3), rumbo(i, 0));
+			this.tarjetas[i].setPosRotInterpolationDuration(LLEGA);
 		}
 		this.marco = letrero(letra("\uE100").withColor(0xFFD84A), forma(RADIO + 0.12F, 0.02F, 2.5F), (float) this.marca);
 		for (int i = 0; i < LUCES; i++) {
@@ -158,8 +161,8 @@ final class Ruleta {
 			return Texto.de(p.rareza().color + p.nombre());
 		}
 		MutableComponent c = Component.empty().append(letra(d.get("letra").getAsString()));
-		// El icono va encima de la tarjeta: se retrocede, se dibuja y se vuelve al final. La sombra lo adelanta un poco; sin ella parpadea con el fondo.
-		return d.has("icono") ? c.append(letra("\uE0F0")).append(icono(d.get("icono").getAsString()).withStyle(e -> e.withShadowColor(0xA0060A18))).append(letra("\uE0F1")) : c;
+		// El icono va encima de la tarjeta: se retrocede, se dibuja y se vuelve al final. La sombra lo adelanta un poco, y es tan tenue que no se dibuja: una que se viera estaría en el mismo plano que la tarjeta y parpadearía.
+		return d.has("icono") ? c.append(letra("\uE0F0")).append(icono(d.get("icono").getAsString()).withStyle(e -> e.withShadowColor(0x01000000))).append(letra("\uE0F1")) : c;
 	}
 
 	/** @param centro altura del centro del dibujo sobre el pie del texto, en puntos */
@@ -230,7 +233,6 @@ final class Ruleta {
 	}
 
 	private void girar(double p) {
-		this.adornos(p);
 		for (int i = 0; i < TARJETAS; i++) {
 			int n = Math.clamp(indice(i, p), -MARGEN, GANA + MARGEN - 1);
 			if (n != this.puesta[i]) {
@@ -253,8 +255,13 @@ final class Ruleta {
 			}
 			animar(this.marco, 8, forma(RADIO + 0.12F, 1, 2.5F));
 		}
-		if ((n - this.inicio) % TRAMO == 0 && n < this.inicio + this.dura) {
-			this.girar(this.posicion(n + TRAMO));
+		if (n < this.inicio + this.dura) {
+			if ((n - this.inicio) % PASO == 0) {
+				this.girar(this.posicion(n + LLEGA));
+			}
+			if ((n - this.inicio) % TRAMO == 0) {
+				this.adornos(this.posicion(n + TRAMO));
+			}
 		}
 		long abajo = Math.round(this.posicion(n));
 		boolean pasa = abajo != Math.round(this.posicion(n - 1));
@@ -302,6 +309,7 @@ final class Ruleta {
 			d.setPosRotInterpolationDuration(6);
 		}
 		this.girar(GANA);
+		this.adornos(GANA);
 		this.enBedrock.con("fase", 2);
 	}
 
