@@ -43,11 +43,20 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/oro_monton.png",
-   "height": 16,
-   "ascent": 13,
+   "file": "calvoscraft:font/oro_moneda.png",
+   "height": 14,
+   "ascent": 10,
    "chars": [
-    "\ue716\ue717\ue718\ue719\ue71a"
+    "\ue716"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/oro_moneda_chicas.png",
+   "height": 12,
+   "ascent": 8,
+   "chars": [
+    "\ue717"
    ]
   }
  ]
