@@ -5,6 +5,8 @@ FROM eclipse-temurin:25-jdk AS mod
 WORKDIR /mod
 COPY despliegue/espejo.gradle /root/.gradle/init.d/
 COPY mod/ ./
+# Abre los sonidos cifrados (mod/gradle/sonidos.gradle). Solo hace falta en este paso: no llega a la imagen final.
+ARG CALVOSCRAFT_SONIDOS
 # Maven Central corta a veces por exceso de peticiones: se usa un espejo y lo ya bajado se aprovecha en el siguiente
 # intento. Si el espejo no sirve, los dos últimos intentos van al repositorio original.
 RUN for i in 1 2 3 4; do sh ./gradlew build --no-daemon -q && exit 0; [ $i -lt 2 ] || rm -f /root/.gradle/init.d/espejo.gradle; sleep $((i * 15)); done; exit 1
