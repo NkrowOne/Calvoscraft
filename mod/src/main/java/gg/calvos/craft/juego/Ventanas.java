@@ -498,7 +498,7 @@ public final class Ventanas {
 	}
 
 	/** Los jugadores conectados, los más cercanos primero, sin los administradores ocultos. */
-	private static List<String> conectados(ServerPlayer j) {
+	static List<String> conectados(ServerPlayer j) {
 		return CalvosCraft.servidor().getPlayerList().getPlayers().stream()
 			.filter(p -> p != j && Sesion.iniciada(p) && p.broadcastToPlayer(j))
 			.sorted(Comparator.comparingDouble(p -> p.level() == j.level() ? p.distanceToSqr(j) : Double.MAX_VALUE)).map(p -> p.getGameProfile().name()).toList();

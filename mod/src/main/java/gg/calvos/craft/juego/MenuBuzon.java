@@ -1,0 +1,80 @@
+package gg.calvos.craft.juego;
+
+import com.google.gson.JsonArray;
+import gg.calvos.craft.PaqueteRecursos;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Items;
+
+/** Lo que le han enviado a cada uno: un clic lo pasa a su inventario. El dibujo sale de herramientas/generar_menu_paquetes.py. */
+final class MenuBuzon extends Compras {
+	static final Lamina LAMINA = new Lamina("menu_paquetes.json", "paquetes");
+	private static final int COLUMNAS = 6;
+	/** El centro del panel de la derecha. */
+	private static final double PANEL = 145;
+
+	private MenuBuzon(int id, Inventory inventario, ServerPlayer j) {
+		super(id, inventario, j);
+		this.colocar();
+	}
+
+	static void abrir(ServerPlayer j) {
+		MenuBuzon m = new MenuBuzon(0, j.getInventory(), j);
+		String dice = m.saludo();
+		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuBuzon(id, inventario, j), m.titulo(dice)), dice);
+	}
+
+	private List<Paqueteria.Hueco> lleno() {
+		return Paqueteria.buzon(this.jugador.getUUID());
+	}
+
+	@Override
+	protected String saludo() {
+		return this.lleno().isEmpty() ? "No tienes paquetes por recoger." : this.tactil ? "Toca un objeto para recogerlo." : "Haz clic en uno para recogerlo.";
+	}
+
+	private Orden orden() {
+		List<Paqueteria.Hueco> l = this.lleno();
+		return l.isEmpty() ? this.nada("Buzón vacío") : new Orden("aceptar", "Recoger todo", Items.HOPPER, () -> this.recoger(l));
+	}
+
+	private void recoger(List<Paqueteria.Hueco> cuales) {
+		// Con el menú abierto ha podido empezar a construir.
+		if (Obra.activa(this.jugador) || !Proteccion.ciudad(this.jugador)) {
+			this.cerrar();
+			return;
+		}
+		this.contestar(Paqueteria.recoger(this.jugador, cuales));
+	}
+
+	@Override
+	protected void rellenar() {
+		List<Paqueteria.Hueco> l = this.lleno();
+		for (int i = 0; i < Math.min(Paqueteria.BUZON, l.size()); i++) {
+			Paqueteria.Hueco h = l.get(i);
+			this.muestra(9 * (1 + i / COLUMNAS) + i % COLUMNAS, h.objeto().ver(), List.of(
+				"&fDe &e" + Parcelas.nombre(h.paquete().de), "&7Paquete " + h.paquete().numero + " · " + Administradores.hace(h.paquete().enviado)
+			), x -> this.recoger(List.of(h)));
+		}
+		if (!this.dibujado || this.tactil) {
+			this.getContainer().setItem(4, icono(Items.CHEST, "&fTu buzón: &e" + l.size() + " de " + Paqueteria.BUZON));
+		}
+		this.abajo(Paqueteria::abrir, this::orden);
+	}
+
+	@Override
+	protected Component titulo(String frase) {
+		if (!PaqueteRecursos.tiene(this.jugador)) {
+			return Texto.de("&0&lMi buzón");
+		}
+		int hay = this.lleno().size();
+		JsonArray barra = LAMINA.datos.getAsJsonArray("barra");
+		return MenuMisiones.cabecera(this.jugador, Paqueteria.FIGURA, "Mi buzón", frase)
+			.append(LAMINA.pieza(LAMINA.datos.get("buzon").getAsString())).append(LAMINA.pieza(barra.get(Math.min(hay, barra.size() - 1)).getAsString()))
+			.append(LAMINA.centrar("paquetes_cuenta", 10, PANEL, hay + " de " + Paqueteria.BUZON, CLARO))
+			.append(MenuMonedas.volver()).append(this.dibujar(this.orden()));
+	}
+}

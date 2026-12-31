@@ -42,7 +42,7 @@ public final class Ordenes {
 	static {
 		for (String nombre : new String[] {
 			"ayuda", "ivy", "novedades", "discord",
-			"amigos", "creativo", "muebles", "baul",
+			"amigos", "creativo", "muebles", "baul", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
 			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
@@ -69,6 +69,9 @@ public final class Ordenes {
 		costumbre("amigos", "amigo", "friend", "friends", "trust");
 		costumbre("creativo", "creative", "gmc", "construccion");
 		costumbre("baul", "cofre", "almacen", "ec", "enderchest");
+		costumbre("paquetes", "paquete", "paqueteria", "locker", "taquilla", "taquillas", "envio", "envios", "mispaquetes", "parcel", "parcels");
+		costumbre("paquetes enviar", "enviarpaquete", "regalar", "mandar", "gift");
+		costumbre("paquetes recoger", "recogerpaquete", "recogerpaquetes", "recoger", "mibuzon");
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
 		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "comida", "pociones");

@@ -26,6 +26,7 @@ final class Titulos {
 			case "base" -> 0x1C8688;
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas" -> 0x7A4BB4;
+			case Paqueteria.FIGURA -> 0xA8703A;
 			default -> MenuMisiones.AZUL;
 		};
 	}
@@ -47,6 +48,7 @@ final class Titulos {
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
+			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
 			case "Poner a la venta", "Cambiar el precio" -> "venta";
 			case "Cómo conseguir monedas", "Monedas" -> "monedas";
@@ -63,6 +65,7 @@ final class Titulos {
 			case "Guía de administración" -> "libro";
 			default -> t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
+				: t.startsWith("Paquete ") ? Paqueteria.FIGURA
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
 				: t.startsWith("¿Eliminar «") ? "musica"
