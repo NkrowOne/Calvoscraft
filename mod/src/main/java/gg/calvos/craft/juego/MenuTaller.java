@@ -319,7 +319,7 @@ public final class MenuTaller extends Botonera {
 
 	/** Lo que dice el botón principal. Las armas que no se rompen llevan mantenimiento; lo demás se repara. */
 	private String reparar(int cuesta) {
-		String que = Forja.mantiene(this.objeto()) ? "Mantenimiento" : "Reparar";
+		String que = Propio.noSeRompe(this.objeto()) ? "Mantenimiento" : "Reparar";
 		return cuesta == 0 ? que : this.vales() > 0 ? que + " gratis" : que + " por ¤" + Texto.numero(cuesta);
 	}
 
@@ -588,7 +588,7 @@ public final class MenuTaller extends Botonera {
 			t.append(LAMINA.centrar("taller_precio", 5.8, CENTRO[k], notas[k], vivas[k] ? SUAVE : APAGADO));
 		}
 		this.dibujarSegundo(t, equipo > 0 ? "Equipo ¤" + Texto.numero(equipo) : "Equipo", equipo > 0);
-		dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita " + (Forja.mantiene(i) ? "mantenimiento" : "reparación") : this.reparar(cuesta), cuesta > 0);
+		dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita " + (Propio.noSeRompe(i) ? "mantenimiento" : "reparación") : this.reparar(cuesta), cuesta > 0);
 	}
 
 	private void dibujarMejoras(MutableComponent t) {

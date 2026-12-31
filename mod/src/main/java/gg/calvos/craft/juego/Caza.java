@@ -51,7 +51,8 @@ public final class Caza {
 	private static final float PELEA = 40;
 	private static final String MOTIVO = "Noche de caza";
 	private static final LocalTime HORA = LocalTime.of(21, 0);
-	private static final int DURA = 45, AVISA = 10, BUSCA = 2;
+	static final int DURA = 45;
+	private static final int AVISA = 10, BUSCA = 2;
 	/** Para probarla sin esperar al miércoles: minutos que faltan desde que arranca el servidor. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.caza", -1);
 	private static final LocalDateTime ARRANQUE = LocalDateTime.now(Economia.ZONA);

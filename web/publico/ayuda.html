@@ -256,6 +256,7 @@
       <ul class="ordenes texto">
         <li><b>Ábrelo donde quieras</b><span>Escribe <code>/baul</code> en cualquier punto de la ciudad, o elige «Mi baúl» en <a href="#perfil">Mi perfil</a>.</span></li>
         <li><b>Guarda tus objetos</b><span>Empieza con 9 huecos y puedes <a href="#gastar">ampliarlo hasta 108</a>. Con <code>/baul guardar</code> guardas en él los objetos de tu inventario.</span></li>
+        <li><b>Recoge aquí tus premios</b><span>Los que no caben en tu inventario se guardan en tu baúl. El chat te avisa.</span></li>
         <li><b>Solo en supervivencia</b><span>Si estás en modo creativo, el chat te ofrece salir y abrirlo.</span></li>
       </ul>
     </div>
@@ -313,7 +314,7 @@
   </section>
 </article>
 
-<article class="capitulo con-menu" id="ivy" data-grupo="La ciudad" data-busca="regalo diario encargo curar vida gata nube npc premio cada día preguntar duda pregunta ayuda responder">
+<article class="capitulo con-menu" id="ivy" data-grupo="La ciudad" data-busca="regalo diario encargo curar vida gata nube npc premio cada día preguntar duda pregunta ayuda responder discord vincular rol minecrafter avisos mensaje privado">
   <img class="foto-guia" src="/img/ayuda-ivy.webp" alt="Ivy, con el pelo verde y sudadera lila, junto a su gato blanco, Nube" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-ivy.webp" alt="Menú de Ivy, con el regalo del día, el encargo, las parcelas y la curación" width="736" height="916" loading="lazy">
   <h2>Ivy, tu anfitriona</h2>
@@ -333,6 +334,18 @@
       <li><button type="button" data-copiar="/ivy ¿Cómo subo a la noria?">/ivy ¿Cómo subo a la noria?</button><span>Cómo llegar, subir y bajar.</span></li>
     </ul>
     <p>Pregunta una sola cosa cada vez, con frases cortas. Si no tiene la respuesta, consúltanos en <a href="{{DISCORD}}">Discord</a>.</p>
+  </section>
+  <section class="tema" id="discord">
+    <h3>Vincula tu cuenta de Discord</h3>
+    <p>Recibirás el rol Minecrafter y, la primera vez, 600 monedas. Ivy podrá avisarte por mensaje privado.</p>
+    <ol class="lista-pasos">
+      <li><b>Escribe <code>/discord</code></b> en el juego y pulsa «Vincular mi cuenta».</li>
+      <li class="solo-java"><b>Pulsa «Abrir la página»</b> y comprueba que aparece tu nombre.</li>
+      <li class="solo-bedrock"><b>Entra en <a href="https://calvos.gg/vincular">calvos.gg/vincular</a></b> desde el navegador y escribe el código que aparece en el juego.</li>
+      <li><b>Continúa con Discord</b> y vuelve al juego. Si no estabas en nuestro servidor, entrarás al aceptar.</li>
+      <li><b>Elige tus avisos</b> con <code>/discord</code>: ataques a tu base, ventas y paquetes, o eventos a punto de empezar.</li>
+    </ol>
+    <p>Para recibirlos, permite en Discord los mensajes directos de los miembros del servidor.</p>
   </section>
   <details class="mas" id="regalos">
     <summary><span><b>Qué trae el regalo de cada día</b><small>Si un día no lo recoges, la cuenta vuelve a empezar</small></span></summary>
@@ -421,6 +434,7 @@
   <ul class="fichas">
     <li><b>Regalo de Ivy</b><span>Cada día</span><strong>50 a 110</strong></li>
     <li><b>Encargo del día</b><span>Cada día</span><strong>150</strong></li>
+    <li><b><a href="#discord">Vincular Discord</a></b><span>Una sola vez</span><strong>600</strong></li>
     <li><b><a href="#misiones-semana">Misiones de la semana</a></b><span>Cinco cada lunes</span><strong>Hasta 1000</strong></li>
     <li><b>Misiones</b><span>Hasta cuatro al día</span><strong>40 a 80</strong></li>
     <li><b><a href="#descubrir">Descubre la ciudad</a></b><span>Por cada lugar</span><strong>25</strong></li>
@@ -564,7 +578,7 @@
         <li><b>Mejorar</b><span>Sube nivel a nivel los encantamientos que ya tiene o añade otros.</span></li>
         <li><b>Grabar nombre</b><span>Hasta 24 letras y seis colores, por 100 monedas. Borrarlo es gratis.</span></li>
         <li><b>Desguazar</b><span>Entrega equipo de cuero, cobre, hierro, oro o diamante y recupera parte del material.</span></li>
-        <li><b>Vitrina del día</b><span>Tres piezas encantadas, distintas cada día. Puedes comprar una al día.</span></li>
+        <li><b>Vitrina del día</b><span>Tres piezas encantadas, distintas cada día. Puedes comprar una al día. Las armas y las herramientas no se rompen: si se quedan inutilizadas, Roque las repara.</span></li>
       </ul>
     </div>
   </section>
@@ -903,7 +917,7 @@
         <li><b>Date prisa.</b> Tienes 3 minutos para llevarte hasta cinco pilas de objetos.</li>
       </ol>
     </div>
-    <p>Si asaltan la tuya, recibirás un aviso. Al terminar, vuelve a estar protegida.</p>
+    <p>Si atacan o piratean la tuya, recibirás un aviso con la dirección y la distancia; con el modpack, también aparece señalada en el minimapa. Si <a href="#discord">vinculas tu cuenta</a>, te llega además un mensaje privado de Discord, aunque no estés jugando. Derrota al pirata y el asalto termina.</p>
   </details>
   <section class="parte" id="noche-de-caza">
     <img src="/img/ayuda-caza.webp" alt="Una araña gigante, negra y dorada, frente a un jugador con armadura de diamante" width="1080" height="608" loading="lazy">
@@ -1108,7 +1122,9 @@
           <li><b>Guarda un sitio.</b> Pulsa la H para guardar el lugar en el que estás, o haz clic derecho en cualquier punto del mapa.</li>
           <li><b>Revisa tus sitios.</b> En «Opciones» puedes editarlos, ocultarlos, enviarlos a un amigo o eliminarlos.</li>
           <li><b>Añade a tus amigos.</b> Pulsa «Añadir un amigo» y escribe tres letras de su nombre. No hace falta que esté en línea.</li>
-          <li><b>Encuéntralos.</b> Si os habéis añadido los dos, verás su cara en el minimapa y en el mapa. En «Opciones» puedes escribirle, ir hasta él, ir a su parcela o quitarlo.</li>
+          <li><b>Encuéntralos.</b> Si os habéis añadido los dos, verás su cara en el minimapa y en el mapa. Pulsa «Guíame hasta allí» en sus «Opciones» y sigue la flecha.</li>
+          <li><b>Reúnete con ellos.</b> En «Opciones», elige «Ir a su lado» o «Que venga aquí». La otra persona debe aceptar tu petición de teletransporte.</li>
+          <li><b>Envíales algo.</b> Desde el mismo menú puedes mandar un mensaje, un paquete o monedas. Si no están en línea, envíales un correo.</li>
           <li><b>Envíale un sitio.</b> Haz clic derecho en el mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe.</li>
           <li><b>Decide quién te ve.</b> El botón «Me ven» te oculta de todos tus amigos. Para ocultarte de uno solo, abre sus opciones.</li>
         </ol>
@@ -1354,7 +1370,7 @@
       <li><button type="button" data-copiar="/perfil">/perfil</button><span>Tus tareas de hoy, tu progreso, tu casa, la ciudad, tus amigos y los ajustes.</span></li>
       <li><button type="button" data-copiar="/misiones">/misiones</button><span>Tu progreso con cada vecino, y cómo encontrarlo.</span></li>
       <li><button type="button" data-copiar="/novedades">/novedades</button><span>Qué ha cambiado en cada actualización.<span class="solo-java"> Con el launcher, también con la tecla <b>F1</b>.</span></span></li>
-      <li><button type="button" data-copiar="/discord">/discord</button><span>Enlace a nuestro Discord.</span></li>
+      <li><button type="button" data-copiar="/discord">/discord</button><span><a href="#discord">Vincula tu cuenta de Discord</a>, recibe 600 monedas y elige qué avisos quieres.</span></li>
     </ul>
   </section>
 

@@ -31,6 +31,7 @@ final class Titulos {
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
 			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
+			case "discord" -> 0x4752C4;
 			default -> MenuMisiones.AZUL;
 		};
 	}
@@ -84,6 +85,7 @@ final class Titulos {
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
+			case "Discord", "Vincular Discord", "Cuenta vinculada", "¿Seguro que quieres desvincular Discord?", "Conexión con Discord" -> "discord";
 			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Seguro que quieres separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
 			case Ventanas.VERSION_NUEVA, Ventanas.SIN_MODPACK -> "actualizar";

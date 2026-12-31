@@ -80,7 +80,7 @@ def main():
     aviso = "Windows puede mostrar un aviso mientras el programa sea reciente." if datos["instalador_firmado"] else "Windows mostrará un aviso: el programa está pendiente de firma digital."
     leeme = (Path(__file__).parent / "leeme.txt").read_text(encoding="utf-8")
     for clave, valor in {
-        "VERSION": juego, "PAQUETE": paquete.name, "MEGAS": datos["megas"], "HUELLA": datos["instalador_sha256"], "DIRECCION": "minecraft.calvos.gg", "DISCORD": "https://discord.gg/Calvos",
+        "VERSION": juego, "PAQUETE": paquete.name, "MEGAS": datos["megas"], "HUELLA": datos["instalador_sha256"], "DIRECCION": "minecraft.calvos.gg", "DISCORD": "https://calvos.gg/invite/p2eg-x",
         "AVISO": aviso + "\n     Pulsar «Más información» y «Ejecutar de todas formas».",
     }.items():
         leeme = leeme.replace(f"@{clave}@", str(valor))

@@ -11,6 +11,7 @@ import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Tumbas;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Ambientes;
+import gg.calvos.craft.juego.Anuncios;
 import gg.calvos.craft.juego.Armas;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
@@ -32,7 +33,9 @@ import gg.calvos.craft.juego.Caza;
 import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Cuentas;
+import gg.calvos.craft.juego.Central;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.Vinculos;
 import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Entradas;
@@ -187,6 +190,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Discord.registrar();
 		Copias.registrar();
 		Reinicio.registrar();
+		Anuncios.registrar();
 		Peticiones.registrar();
 		Buscador.registrar();
 		IvyChat.registrar();
@@ -211,6 +215,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bases.cargar(s);
 			Paqueteria.cargar(s);
 			Novedades.cargar(s);
+			Central.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
@@ -233,6 +238,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			IvyChat.cerrar();
+			Central.cerrar();
 			Discord.cerrar();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -258,6 +264,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bases.tick(s);
 			Mochila.tick(s);
 			Espalda.tick(s);
+			Vinculos.tick(s);
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);
@@ -283,6 +290,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Ambientes.tick(s);
 			Suerte.tick(s);
 			MusicaFiesta.tick(s);
+			Baul.tick(s); // Después de los que dan premios.
 			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
