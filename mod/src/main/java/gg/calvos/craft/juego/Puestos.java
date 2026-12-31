@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Lo que los jugadores ponen a la venta. Quien compra paga el precio; quien vende cobra un poco menos, y esa diferencia desaparece del juego. */
 final class Puestos {
-	static final int POR_PAGINA = 27;
+	static final int POR_PAGINA = 26;
 	private static final int A_LA_VEZ = 5;
 	private static final int DIAS = 14;
 	private static final int PRECIO_MAXIMO = 50_000;

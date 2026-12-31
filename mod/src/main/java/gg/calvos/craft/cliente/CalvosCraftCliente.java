@@ -88,6 +88,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(EspaldaPayload.TYPE, (quienes, contexto) -> CapaEspalda.recibir(quienes.puestas()));
 		CapaEspalda.registrar();
+		PanelMochila.registrar();
 		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
 			PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 			ClientPlayNetworking.registerGlobalReceiver(LuzPropia.TYPE, (nada, contexto) -> {});
@@ -130,6 +131,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			AmigosEnElMapa.recibir(null);
 			LugaresPropios.recibir(null);
 			CapaEspalda.recibir(List.of());
+			PanelMochila.olvidar();
 			Tarjetas.vaciar();
 			Rotulos.vaciar();
 		});

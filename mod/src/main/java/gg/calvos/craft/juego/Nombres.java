@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class Nombres {
 	/** De quién es cada nombre nuevo, para las reglas de combate y de viajes. */
 	private static final Map<String, String> ORIGINALES = Map.of(
-		"casa", "home", "casa guardar", "sethome", "casa borrar", "delhome", "casa lista", "homes",
+		"casa", "home", "casa guardar", "sethome", "casa borrar", "delhome", "casa lista", "homes", "casa renombrar", "renombrar",
 		"ir", "tpa", "traer", "tpahere", "aceptar", "tpaccept", "rechazar", "tpdeny"
 	);
 	/** Los botones que otros mods ponen en el chat, con el nombre que conoce el juego de cada jugador: si no, pide confirmación. */
@@ -90,6 +90,12 @@ public final class Nombres {
 			var nueva = literal("casa").requires(casa.getRequirement()).executes(c -> casa(c, d));
 			nueva.then(atajo(literal("guardar").executes(c -> hacer(c, "sethome casa")), nodo(d, "sethome")));
 			nueva.then(atajo(literal("borrar").executes(c -> hacer(c, "delhome casa")), nodo(d, "delhome")));
+			nueva.then(
+				literal("renombrar").then(
+					argument("casa", StringArgumentType.word()).suggests(Casas::sugerir)
+						.then(argument("nombre", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Casas.renombrar(j, StringArgumentType.getString(x, "casa"), StringArgumentType.getString(x, "nombre")))))
+				)
+			);
 			nueva.then(literal("lista").executes(c -> hacer(c, "homes")));
 			casa.getChildren().forEach(nueva::then); // El nombre de la casa, con sus sugerencias.
 			d.register(nueva);
@@ -115,9 +121,10 @@ public final class Nombres {
 			}
 		})));
 		d.register(
-			literal("recetas").executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? Comandos.con(c, (j, x) -> RecetasBedrock.abrir(j)) : hacer(c, "polydex"))
-				.then(literal("todas").executes(c -> hacer(c, "polydex")))
-				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? Comandos.con(c, (j, x) -> RecetasBedrock.buscar(j, StringArgumentType.getString(x, "objeto"))) : hacer(c, "polydex search " + StringArgumentType.getString(c, "objeto"))))
+			literal("recetas").executes(c -> Comandos.con(c, (j, x) -> Recetas.abrir(j)))
+				.then(literal("todas").executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? hacer(c, "polydex") : Comandos.con(c, (j, x) -> Recetas.todas(j))))
+				.then(literal("tema").then(argument("cual", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Recetas.tema(j, StringArgumentType.getString(x, "cual"))))))
+				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> Comandos.con(c, (j, x) -> Recetas.escrito(j, StringArgumentType.getString(x, "objeto")))))
 		);
 		d.register(literal("muebles").executes(c -> Comandos.con(c, (j, x) -> {
 			if (j.hasInfiniteMaterials()) {

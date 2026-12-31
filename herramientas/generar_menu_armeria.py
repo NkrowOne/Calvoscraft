@@ -6,7 +6,7 @@ import puesto
 from generar_menu_calvomatica import CLARO, HONDO, escritura, moneda
 from generar_menu_ivy import ESPACIOS, RAIZ, RES, TINTA, Lienzo, piezas, tono
 
-PESTANAS = (("Básico", 5, 37.5), ("Kits", 44.5, 33.5), ("Armas", 80.5, 33.5), ("Provisiones", 116.5, 54.5))
+PESTANAS = (("Básico", 5, 37.5), ("Kits", 44.5, 33.5), ("Armas", 80.5, 33.5), ("Pociones", 116.5, 54.5))
 KITS = ("Guerrero", "Arquero", "Campeón")
 
 

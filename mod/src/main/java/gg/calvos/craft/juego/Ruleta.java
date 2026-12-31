@@ -101,7 +101,7 @@ final class Ruleta {
 		// Al aparecer, el rumbo viaja en 256 partes de vuelta: se redondea igual para que marco y tarjeta casen.
 		this.marca = Math.round((Math.toDegrees(Math.atan2(mirador.z - eje.z, mirador.x - eje.x)) - 90) * 256 / 360) * 360 / 256.0;
 		for (int i = 0; i < this.orden.length; i++) {
-			this.orden[i] = Premios.sacar(azar, false);
+			this.orden[i] = Premios.sacar(premio.capsula(), azar, false);
 		}
 		this.orden[GANA + MARGEN] = premio;
 		// Se para en cualquier punto de la tarjeta ganadora, a veces casi en el borde, y luego se centra.
@@ -314,14 +314,21 @@ final class Ruleta {
 	}
 
 	/** La ganadora se adelanta, las demás se apagan y salen los rayos de su color. */
-	void ensenar(Premios.Premio p) {
+	void ensenar(Premios.Premio p, List<Premios.Premio> todos) {
 		this.enBedrock.con("fase", 3);
 		Premios.Rareza r = p.rareza();
 		int gana = Math.floorMod(GANA, TARJETAS);
+		// Con varias tiradas seguidas, las tarjetas de los lados enseñan los demás premios.
+		List<Premios.Premio> otros = new ArrayList<>(todos);
+		otros.remove(todos.indexOf(p));
+		for (int i = 0; i < otros.size(); i++) {
+			this.tarjetas[Math.floorMod(gana + (i / 2 + 1) * (i % 2 == 0 ? 1 : -1), TARJETAS)].setText(tarjeta(otros.get(i)));
+		}
 		for (int i = 0; i < TARJETAS; i++) {
+			int lejos = Math.min(Math.floorMod(i - gana, TARJETAS), Math.floorMod(gana - i, TARJETAS));
 			if (i == gana) {
 				animar(this.tarjetas[i], 6, forma(RADIO + 0.8F, 1.3F, 3));
-			} else {
+			} else if (lejos > otros.size() / 2) {
 				this.tarjetas[i].setTextOpacity((byte) 60);
 			}
 		}
@@ -329,19 +336,24 @@ final class Ruleta {
 		animar(this.marco, 6, forma(RADIO + 0.92F, 1.3F, 2.5F));
 		this.rayos = letrero(letra("\uE101").withColor(r.tinte), forma(RADIO + 0.4F, 0.02F, 2), (float) this.marca);
 		// El premio de verdad, en tres dimensiones y dando vueltas.
-		this.premio3d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, this.nivel);
-		this.premio3d.setItemStack(p.icono().get());
-		this.premio3d.setItemTransform(ItemDisplayContext.FIXED);
-		this.premio3d.setBrightnessOverride(LUZ);
-		this.premio3d.setPosRotInterpolationDuration(20);
-		this.premio3d.setTransformation(new Transformation(null, null, new Vector3f(0.02F), null));
-		this.premio3d.setPos(this.frente(1.2, 4.6));
-		this.premio3d.setYRot((float) this.marca);
-		Vida.pasajera(this.nivel, this.premio3d);
-		this.todo.add(this.premio3d);
+		this.premio3d = this.objeto(p, this.frente(1.2, 4.6));
 		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {
 			this.focos(r);
 		}
+	}
+
+	private Display.ItemDisplay objeto(Premios.Premio p, Vec3 sitio) {
+		Display.ItemDisplay d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, this.nivel);
+		d.setItemStack(p.icono().get());
+		d.setItemTransform(ItemDisplayContext.FIXED);
+		d.setBrightnessOverride(LUZ);
+		d.setPosRotInterpolationDuration(20);
+		d.setTransformation(new Transformation(null, null, new Vector3f(0.02F), null));
+		d.setPos(sitio);
+		d.setYRot((float) this.marca);
+		Vida.pasajera(this.nivel, d);
+		this.todo.add(d);
+		return d;
 	}
 
 	/** Columnas de luz alrededor de la máquina: se ven desde media ciudad. */

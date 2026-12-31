@@ -32,9 +32,10 @@ public final class Ordenes {
 		"home", "homes", "sethome", "delhome", "tpa", "tpahere", "tpaccept", "tpdeny", "msg", "r", "mail", "ignore", "sit", "polydex", "calvas", "audioplayer"
 	);
 	/** Partes que funcionan sin salir en la lista. */
-	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.of(
-		"parcela", Set.of("ir", "ver", "quedarme", "amigo"), "monedas", Set.of("enviar"), "skin", Set.of("set", "clear", "reset", "refresh"),
-		"musica", Set.of("grabar", "subida"), "paquetes", Set.of("ver", "recuperar", "mision"), "suerte", Set.of("girar", "jugar"), "polymer", Set.of("creative"), "account", Set.of("changePassword")
+	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
+		Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
+		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino")),
+		Map.entry("taller", Set.of("bazar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("suerte", Set.of("girar", "jugar")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
@@ -46,14 +47,17 @@ public final class Ordenes {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul", "mochila", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "suerte", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
+			"perfil", "pagar", "mercado", "armeria", "taller", "sastreria", "bazar", "comida", "inmobiliaria", "misiones", "calvomatica", "suerte", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
-		VISIBLES.put("parcela", Set.of("lista", "libres", "visitar", "reclamar", "info", "opciones", "restaurar", "dejar"));
+		VISIBLES.put("parcela", Set.of("lista", "libres", "ambiente", "visitar", "reclamar", "info", "opciones", "restaurar", "dejar"));
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
+		VISIBLES.put("mercado", Set.of("encargos", "pedir"));
+		VISIBLES.put("misiones", Set.of("recados"));
+		VISIBLES.put("taller", Set.of("reparar", "armas", "feria", "vitrina"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios", "ganar"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
 		VISIBLES.put("voicechat", Set.of("invite", "join", "leave"));
@@ -78,7 +82,16 @@ public final class Ordenes {
 		costumbre("suerte", "tragaperras", "ruleta", "rueda", "casino", "slots", "bote");
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
-		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "comida", "pociones");
+		costumbre("sastreria", "sastre", "ropa", "tiendaderopa", "comprarmochila");
+		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "pociones");
+		costumbre("taller", "reparar", "repair", "fix", "yunque", "anvil", "aspectos", "skins");
+		costumbre("bazar", "gus", "instrumentos", "armasespeciales", "objetosraros");
+		costumbre("comida", "pizza", "pizzas", "pizzeria", "pizzacalva", "vito", "restaurante", "comer", "food");
+		costumbre("sastreria", "complementos", "espalda");
+		costumbre("taller vitrina", "vitrina");
+		costumbre("mercado encargos", "encargos", "encargo", "pedidos", "pedido", "secompra");
+		costumbre("misiones recados", "recados", "recado");
+		costumbre("parcela ambiente", "ambiente", "ambientes");
 		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
 		costumbre("pagar", "enviar", "pay");
 		costumbre("misiones", "mision", "vecinos", "quest", "quests");

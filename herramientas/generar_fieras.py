@@ -41,6 +41,9 @@ class Taller:
     def disco(self, c, r, medio, canto=0.0, g=None):
         return self.e.disco(self.v(c), r * self.k, medio * self.k, canto * self.k, self.g @ (np.eye(3) if g is None else g))
 
+    def aro(self, c, r, grueso, g=None):
+        return self.e.aro(self.v(c), r * self.k, grueso * self.k, self.g @ (np.eye(3) if g is None else g))
+
     def tubo(self, puntos, radios):
         return self.e.tubo([self.v(p) for p in puntos], [max(r * self.k, 0.28 * self.e.dado) for r in radios])
 
@@ -408,10 +411,13 @@ def trofeo(cual):
 
 # --- Bedrock --------------------------------------------------------------------------------------------------------------------
 def cubos(cual, nombre, atlas, escala, lugar):
+    return laminas(nombre, *pieza(cual, nombre, FIERAS[cual]["piezas"][nombre][4]).elementos((0, 24, 0)), atlas, escala, lugar)
+
+
+def laminas(nombre, l, im, atlas, escala, lugar):
     """Las láminas de una pieza como cubos de Bedrock, donde la x va al revés que en Java. lugar: dónde cae el centro, en píxeles."""
     from generar_bedrock import r
 
-    l, im = pieza(cual, nombre, FIERAS[cual]["piezas"][nombre][4]).elementos((0, 24, 0))
     y0, k, salen = atlas.poner(nombre, im), im.width / 16, []
     for e in l:
         a, b = ([(v - 8) * escala for v in e[q]] for q in ("from", "to"))

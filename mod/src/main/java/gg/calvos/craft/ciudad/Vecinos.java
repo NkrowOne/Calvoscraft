@@ -439,6 +439,12 @@ public final class Vecinos {
 		return v == null ? null : new Vec3(v.x, v.y, v.z);
 	}
 
+	/** Si tiene un puesto: al hacerle clic se abre su tienda. */
+	public static boolean atiende(String id) {
+		Vecino v = de(id);
+		return v != null && v.puesto != null;
+	}
+
 	public static String nombre(String id) {
 		return de(id).voz.nombre;
 	}

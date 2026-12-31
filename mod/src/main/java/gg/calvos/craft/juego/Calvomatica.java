@@ -10,9 +10,12 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.Vida;
+import gg.calvos.craft.juego.Premios.Capsula;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -43,6 +46,8 @@ public final class Calvomatica {
 	public static final int PRECIO = 100;
 	/** A las tantas tiradas sin premio dorado, la siguiente lo es seguro. */
 	public static final int SEGURO = 40;
+	/** Las que se hacen de una vez con el botón grande. */
+	static final int SEGUIDAS = 5;
 
 	// Desde que se para el anillo, en ticks.
 	private static final int CENTRA = 5;
@@ -61,12 +66,29 @@ public final class Calvomatica {
 
 	private static Tirada actual;
 	private static final List<ServerPlayer> COLA = new ArrayList<>();
+
+	/** Qué cápsula ha pedido cada uno, y si son varias seguidas. */
+	private record Pedido(Capsula capsula, boolean varias) {
+		int precio() {
+			return this.capsula.precio * (this.varias ? SEGUIDAS : 1);
+		}
+
+		String orden() {
+			return "/calvomatica tirar" + (this.capsula == Capsula.CLASICA ? "" : " " + this.capsula.clave()) + (this.varias ? " cinco" : "");
+		}
+	}
+
+	private static final Pedido UNA = new Pedido(Capsula.CLASICA, false);
+	private static final Map<UUID, Pedido> PEDIDOS = new HashMap<>();
 	/** Invitación a jugar que lleva la máquina mientras nadie tira. */
 	private static Globo cartel;
 	private static final Set<UUID> AVISADOS = new HashSet<>();
 
 	private static final class Tirada {
 		final ServerPlayer jugador;
+		final Pedido pedido;
+		final List<Premios.Premio> premios;
+		/** El mejor de todos: el que queda bajo el marco. */
 		final Premios.Premio premio;
 		final Ruleta ruleta;
 		Globo letrero;
@@ -76,8 +98,10 @@ public final class Calvomatica {
 		int pasan;
 		boolean dado;
 
-		Tirada(ServerPlayer jugador, Premios.Premio premio, Ruleta ruleta) {
+		Tirada(ServerPlayer jugador, Pedido pedido, List<Premios.Premio> premios, Premios.Premio premio, Ruleta ruleta) {
 			this.jugador = jugador;
+			this.pedido = pedido;
+			this.premios = premios;
 			this.premio = premio;
 			this.ruleta = ruleta;
 		}
@@ -90,8 +114,15 @@ public final class Calvomatica {
 		// Se suma a lo que pone Comandos; va después, así que lo que se repite aquí manda.
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> d.register(
 			literal("calvomatica")
+				.then(literal("tirar").then(literal("cinco").executes(c -> con(c, j -> tirar(j, Capsula.CLASICA, true))))
+					.then(literal("feria").executes(c -> con(c, j -> tirar(j, Capsula.FERIA, false))).then(literal("cinco").executes(c -> con(c, j -> tirar(j, Capsula.FERIA, true)))))
+					.then(literal("armas").executes(c -> con(c, j -> tirar(j, Capsula.ARMAS, false))).then(literal("cinco").executes(c -> con(c, j -> tirar(j, Capsula.ARMAS, true))))))
+				.then(literal("feria").executes(c -> con(c, j -> MenuCalvomatica.abrir(j, Capsula.FERIA))))
+				.then(literal("armas").executes(c -> con(c, j -> MenuCalvomatica.abrir(j, Capsula.ARMAS))))
 				.then(literal("ayuda").executes(c -> con(c, VentanaCalvomatica::ayuda)))
-				.then(literal("premios").executes(c -> con(c, VentanaCalvomatica::premios)))
+				.then(literal("premios").executes(c -> con(c, j -> VentanaCalvomatica.premios(j, Capsula.CLASICA)))
+					.then(literal("feria").executes(c -> con(c, j -> VentanaCalvomatica.premios(j, Capsula.FERIA))))
+					.then(literal("armas").executes(c -> con(c, j -> VentanaCalvomatica.premios(j, Capsula.ARMAS)))))
 				.then(literal("auras").executes(c -> con(c, j -> MenuColeccion.abrir(j, Coleccion.Apartado.AURAS))))
 		));
 	}
@@ -105,7 +136,7 @@ public final class Calvomatica {
 	}
 
 	public static void abrir(ServerPlayer j) {
-		MenuCalvomatica.abrir(j);
+		MenuCalvomatica.abrir(j, Capsula.CLASICA);
 	}
 
 	/** Si el bloque es parte de la máquina. La boca queda en X, la bandeja sale por delante y el resto va hacia atrás. */
@@ -119,13 +150,20 @@ public final class Calvomatica {
 	}
 
 	public static void tirar(ServerPlayer j) {
+		tirar(j, Capsula.CLASICA, false);
+	}
+
+	/** @param varias {@link #SEGUIDAS} de una vez, siempre con monedas */
+	static void tirar(ServerPlayer j, Capsula capsula, boolean varias) {
 		if (!Proteccion.ciudad(j)) {
 			j.sendSystemMessage(Texto.aviso("&cLa Calvomática está en la plaza. ").append(Texto.boton("&e[Ir a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
 			return;
 		}
-		if (!alcanza(j)) {
+		Pedido pide = new Pedido(capsula, varias);
+		if (!alcanza(j, pide)) {
 			return;
 		}
+		PEDIDOS.put(j.getUUID(), pide);
 		if (actual == null && COLA.isEmpty()) {
 			empezar(j);
 		} else if (COLA.contains(j)) {
@@ -138,12 +176,31 @@ public final class Calvomatica {
 		}
 	}
 
-	private static boolean alcanza(ServerPlayer j) {
+	/** Las tiradas gratis solo valen para una, y de la clásica. */
+	private static boolean gratis(UUID id, Pedido p) {
+		return p.equals(UNA) && Parcelas.cuenta(id).fichas > 0;
+	}
+
+	/** Cuántas lleva sin un ultrarraro en esa cápsula. */
+	static int sinOro(Parcelas.Cuenta c, Capsula capsula) {
+		return capsula == Capsula.CLASICA ? c.sinOro : c.sinOroDe.getOrDefault(capsula.clave(), 0);
+	}
+
+	private static void sinOro(Parcelas.Cuenta c, Capsula capsula, int van) {
+		if (capsula == Capsula.CLASICA) {
+			c.sinOro = van;
+		} else {
+			c.sinOroDe.put(capsula.clave(), van);
+		}
+	}
+
+	private static boolean alcanza(ServerPlayer j, Pedido pide) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (c.fichas > 0 || c.monedas >= PRECIO) {
+		int precio = pide.precio();
+		if (gratis(j.getUUID(), pide) || c.monedas >= precio) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (PRECIO - c.monedas) + " monedas&c. Consíguelas con Ivy o en el mercado."));
+		j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (precio - c.monedas) + " monedas&c. Consíguelas con Ivy o en el mercado."));
 		return false;
 	}
 
@@ -151,25 +208,40 @@ public final class Calvomatica {
 	private static void empezar(ServerPlayer j) {
 		devolver(j);
 		UUID id = j.getUUID();
-		if (Parcelas.cuenta(id).fichas <= 0 && Parcelas.cuenta(id).monedas < PRECIO) {
+		Pedido quiere = PEDIDOS.remove(id), pide = quiere == null ? UNA : quiere;
+		Capsula capsula = pide.capsula;
+		int cuantas = pide.varias ? SEGUIDAS : 1, precio = pide.precio();
+		boolean gratis = gratis(id, pide);
+		if (!gratis && Parcelas.cuenta(id).monedas < precio) {
 			return;
 		}
-		Premios.Premio p = Premios.sacar(j.getRandom(), Parcelas.cuenta(id).sinOro + 1 >= SEGURO);
-		if (Parcelas.cuenta(id).fichas <= 0) {
-			Parcelas.anotar("Calvomática", -PRECIO);
+		List<Premios.Premio> premios = new ArrayList<>();
+		int antes = sinOro(Parcelas.cuenta(id), capsula), cuenta = antes;
+		for (int i = 0; i < cuantas; i++) {
+			Premios.Premio x = Premios.sacar(capsula, j.getRandom(), cuenta + 1 >= SEGURO);
+			cuenta = x.rareza() == Premios.Rareza.CALVA ? 0 : cuenta + 1;
+			premios.add(x);
+		}
+		Premios.Premio p = premios.stream().reduce((a, b) -> b.rareza().ordinal() > a.rareza().ordinal() ? b : a).orElseThrow();
+		int sinOro = cuenta;
+		if (!gratis) {
+			Parcelas.anotar("Calvomática", -precio);
 		}
 		// Todo en un solo cambio: si el servidor se corta a media animación, se sabe qué devolver (ver devolver).
 		Parcelas.cambiar(id, c -> {
-			if (c.fichas > 0) {
+			if (gratis) {
 				c.fichas--;
 			} else {
-				c.monedas -= PRECIO;
+				c.monedas -= precio;
 			}
-			c.tirada = c.sinOro;
-			c.sinOro = p.rareza() == Premios.Rareza.CALVA ? 0 : c.sinOro + 1;
+			c.tirada = antes;
+			c.tiradas = cuantas;
+			c.tiradaDe = capsula == Capsula.CLASICA ? null : capsula.clave();
+			c.tiradaPrecio = gratis ? 0 : precio;
+			sinOro(c, capsula, sinOro);
 		});
 		ServerLevel nivel = (ServerLevel) j.level();
-		actual = new Tirada(j, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
+		actual = new Tirada(j, pide, premios, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
 		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la máquina entera.
 		if (j.isPassenger()) {
 			j.stopRiding();
@@ -195,12 +267,26 @@ public final class Calvomatica {
 		if (Parcelas.cuenta(j.getUUID()).tirada == null || actual != null && actual.jugador.getUUID().equals(j.getUUID())) {
 			return;
 		}
+		if (Parcelas.cuenta(j.getUUID()).tiradaDe != null) {
+			// Las tiradas gratis son de la clásica: de las demás se devuelve lo pagado.
+			int pagado = Parcelas.cuenta(j.getUUID()).tiradaPrecio;
+			Parcelas.anotar("Calvomática", pagado);
+			Parcelas.cambiar(j.getUUID(), c -> {
+				sinOro(c, Capsula.de(c.tiradaDe), c.tirada);
+				c.tirada = null;
+				c.tiradaDe = null;
+				c.monedas += pagado;
+			});
+			j.sendSystemMessage(Texto.aviso("&fTu última tirada de la Calvomática se interrumpió. Has recuperado las &e" + pagado + " monedas&f."));
+			return;
+		}
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.sinOro = c.tirada;
 			c.tirada = null;
-			c.fichas++;
+			c.fichas += Math.max(1, c.tiradas);
 		});
-		j.sendSystemMessage(Texto.aviso("&fTu última tirada de la Calvomática se interrumpió. Aquí tienes otra gratis. ").append(Texto.boton("&a[Usarla]", "/calvomatica tirar", "&7Repite la tirada")));
+		int cuantas = Math.max(1, Parcelas.cuenta(j.getUUID()).tiradas);
+		j.sendSystemMessage(Texto.aviso(cuantas == 1 ? "&fTu última tirada de la Calvomática se interrumpió. Aquí tienes otra gratis. " : "&fTus últimas tiradas de la Calvomática se interrumpieron. Aquí tienes otras " + cuantas + " gratis. ").append(Texto.boton("&a[Usarla]", "/calvomatica tirar", "&7Repite la tirada")));
 	}
 
 	private static boolean espera(ServerPlayer j) {
@@ -222,20 +308,43 @@ public final class Calvomatica {
 		UUID id = t.jugador.getUUID();
 		// Quien ha reaparecido a media tirada ya no es el mismo personaje.
 		ServerPlayer ahora = CalvosCraft.servidor().getPlayerList().getPlayer(id), j = ahora == null ? t.jugador : ahora;
-		Parcelas.cambiar(id, c -> c.tirada = null);
-		Premios.Premio p = t.premio;
-		String resto = "";
+		Parcelas.cambiar(id, c -> {
+			c.tirada = null;
+			c.tiradaDe = null;
+		});
+		List<String> lineas = new ArrayList<>();
+		for (Premios.Premio p : t.premios) {
+			lineas.add(p.rareza().color + "&l" + p.nombre() + dar(j, p));
+		}
+		boolean varias = t.premios.size() > 1, gratis = !varias && t.premio.fichas() > 0;
+		j.sendSystemMessage(
+			Texto.aviso(varias ? "&fHas obtenido:\n&8· " + String.join("\n&8· ", lineas) + "\n" : "&fHas obtenido " + lineas.getFirst() + "  ")
+				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7" + t.pedido.precio() + " monedas") : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7" + t.pedido.precio() + (t.pedido.equals(UNA) ? " monedas o una tirada gratis" : " monedas")))
+		);
+		t.premios.forEach(p -> anunciar(j, p));
+	}
+
+	/** Entrega uno. Un adorno que ya tiene se cambia por vales. @return lo que se añade a su nombre en el chat */
+	private static String dar(ServerPlayer j, Premios.Premio p) {
+		UUID id = j.getUUID();
+		if (Coleccion.repetido(j, p)) {
+			int vales = p.rareza().vales;
+			Parcelas.cambiar(id, c -> c.vales += vales);
+			return " &7(repetición: +" + vales + (vales == 1 ? " vale)" : " vales)");
+		}
 		if (p.aura() != null) {
-			if (Parcelas.cuenta(id).auras.contains(p.aura().clave())) {
-				Parcelas.anotar("Premios de la Calvomática", p.rareza().repetido);
-				Parcelas.cambiar(id, c -> c.monedas += p.rareza().repetido);
-				resto = " &7(repetida: +" + p.rareza().repetido + " monedas)";
-			} else {
-				Parcelas.cambiar(id, c -> {
-					c.auras.add(p.aura().clave());
-					c.aura = p.aura().clave();
-				});
-			}
+			Parcelas.cambiar(id, c -> {
+				c.auras.add(p.aura().clave());
+				c.aura = p.aura().clave();
+			});
+		} else if (p.arma() != null) {
+			Parcelas.cambiar(id, c -> c.armas.add(p.arma().clave()));
+			j.sendSystemMessage(Texto.aviso("&fPonle el aspecto a tu arma en el taller de Casilda. ").append(Texto.boton("&a[Ver el arma]", "/taller ver " + p.arma().clave(), "&7Cómo se usa y qué hace")));
+		} else if (p.feria() != null) {
+			Feria.conseguir(j, p.feria());
+			Mercado.asentar(j);
+		} else if (p.arreglos() > 0) {
+			Parcelas.cambiar(id, c -> c.arreglos += p.arreglos());
 		} else if (p.monedas() > 0) {
 			Parcelas.anotar("Premios de la Calvomática", p.monedas());
 			Parcelas.cambiar(id, c -> c.monedas += p.monedas());
@@ -245,10 +354,7 @@ public final class Calvomatica {
 			Baul.entregar(j, p.icono().get());
 			Mercado.asentar(j);
 		}
-		j.sendSystemMessage(
-			Texto.aviso("&fHas obtenido " + p.rareza().color + "&l" + p.nombre() + resto + "  ").append(Texto.boton(p.fichas() > 0 ? "&b[Usarla]" : "&b[Otra tirada]", "/calvomatica tirar", "&7" + PRECIO + " monedas o una tirada gratis"))
-		);
-		anunciar(j, p);
+		return "";
 	}
 
 	/** Los épicos y los ultrarraros se cuentan a todo el servidor. */
@@ -282,6 +388,7 @@ public final class Calvomatica {
 	public static void cerrar(UUID quien) {
 		COLA.removeIf(j -> quien == null || j.getUUID().equals(quien));
 		AVISADOS.remove(quien);
+		PEDIDOS.remove(quien);
 		if (actual != null && (quien == null || actual.jugador.getUUID().equals(quien))) {
 			dar(actual);
 			recoger();
@@ -366,7 +473,7 @@ public final class Calvomatica {
 		if (actual == null) {
 			if (!COLA.isEmpty()) {
 				ServerPlayer j = COLA.removeFirst();
-				if (espera(j) && alcanza(j)) {
+				if (espera(j) && alcanza(j, PEDIDOS.getOrDefault(j.getUUID(), UNA))) {
 					empezar(j);
 				}
 			}
@@ -401,7 +508,7 @@ public final class Calvomatica {
 		if (n == CENTRA) {
 			r.centrar();
 		} else if (n == ENSENA) {
-			r.ensenar(t.premio);
+			r.ensenar(t.premio, t.premios);
 			fiesta(nivel, t);
 			dar(t);
 		} else if (n > ENSENA) {
@@ -479,7 +586,7 @@ public final class Calvomatica {
 				Vec3 mira = Vec3.directionFromRotation(0, j.getYRot());
 				for (ServerPlayer otro : nivel.players()) {
 					// En Bedrock son mucho más grandes y a quien la lleva le tapan la vista: la suya le sale a la espalda.
-					double atras = otro == j && Bedrock.es(j) ? 0.9 : 0;
+					double atras = otro == j && Bedrock.es(j) ? 2.2 : 0;
 					nivel.sendParticles(otro, a.particula(), false, false, j.getX() - mira.x * atras, j.getY() + 2.1, j.getZ() - mira.z * atras, 1, 0.3, 0.12, 0.3, 0);
 				}
 			}
