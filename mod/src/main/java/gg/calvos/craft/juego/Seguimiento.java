@@ -5,6 +5,7 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
+import gg.calvos.craft.red.GuiaPayload;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -55,8 +56,8 @@ public final class Seguimiento {
 	/** Delante de la clave de un lugar de {@link Descubre}. */
 	private static final String LUGAR = "lugar:";
 
-	/** @param sitio adónde hay que ir, o null; @param marca si conviene señalar el lugar con destellos */
-	private record Meta(String clave, String texto, Vec3 sitio, float lleno, BossEvent.BossBarColor color, boolean marca) {
+	/** @param sitio adónde hay que ir, o null; @param icono el suyo en el minimapa (Indicacion); @param marca si conviene señalar el lugar con destellos */
+	private record Meta(String clave, String texto, Vec3 sitio, String icono, float lleno, BossEvent.BossBarColor color, boolean marca) {
 	}
 
 	private static final class Linea {
@@ -70,6 +71,7 @@ public final class Seguimiento {
 		String sitio;
 		ResourceKey<Level> mundo;
 		Vec3 donde;
+		GuiaPayload mapa = GuiaPayload.NADA;
 	}
 
 	private static final Map<UUID, Linea> LINEAS = new HashMap<>();
@@ -232,8 +234,9 @@ public final class Seguimiento {
 			case MERCADO -> Lugares.quien("candela");
 			default -> null;
 		};
+		String icono = cual == BAUL ? "baul" : cual == MERCADO ? "mercado" : "ivy";
 		int hechos = Integer.bitCount(guia) - 1;
-		return new Meta("guia" + cual, "&bPaso " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, cual == IVY);
+		return new Meta("guia" + cual, "&bPaso " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, icono, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, cual == IVY);
 	}
 
 	// --- Qué toca ----------------------------------------------------------------------------------------
@@ -243,14 +246,14 @@ public final class Seguimiento {
 		if (GLOBO.equals(l.busca)) {
 			Vec3 sitio = Carga.donde();
 			if (Carga.queda() && (j.level().dimension() != Level.OVERWORLD || sitio.distanceToSqr(j.position()) > 100)) {
-				return new Meta(GLOBO, "&fGlobo de carga", j.level().dimension() == Level.OVERWORLD ? sitio : null, 1, BossEvent.BossBarColor.YELLOW, false);
+				return new Meta(GLOBO, "&fGlobo de carga", j.level().dimension() == Level.OVERWORLD ? sitio : null, GLOBO, 1, BossEvent.BossBarColor.YELLOW, false);
 			}
 			l.busca = null;
 		}
 		if (SITIO.equals(l.busca)) {
 			boolean aqui = j.level().dimension() == l.mundo;
 			if (!aqui || Math.hypot(l.donde.x - j.getX(), l.donde.z - j.getZ()) > LLEGA) {
-				return new Meta(SITIO, "&f" + l.sitio, aqui ? l.donde : null, 1, BossEvent.BossBarColor.WHITE, false);
+				return new Meta(SITIO, "&f" + l.sitio, aqui ? l.donde : null, Indicacion.PUNTO, 1, BossEvent.BossBarColor.WHITE, false);
 			}
 			l.busca = null;
 		}
@@ -259,7 +262,7 @@ public final class Seguimiento {
 			boolean aqui = j.level().dimension() == Level.OVERWORLD;
 			// De cerca ya se ve la barra de la criatura.
 			if (r != null && (!aqui || r.sitio().distanceToSqr(j.position()) > 40 * 40)) {
-				return new Meta(CAZA, "&f" + r.especie().nombre, aqui ? r.sitio() : null, 1, BossEvent.BossBarColor.RED, false);
+				return new Meta(CAZA, "&f" + r.especie().nombre, aqui ? r.sitio() : null, "busca", 1, BossEvent.BossBarColor.RED, false);
 			}
 			if (r == null) {
 				l.busca = null;
@@ -268,7 +271,7 @@ public final class Seguimiento {
 		if (TESORO.equals(l.busca)) {
 			Tesoros.Rastro r = Tesoros.rastro(j);
 			if (r != null) {
-				return new Meta(TESORO, "&fTesoro &8· &e" + r.minutos() + " min", j.level().dimension() == Level.OVERWORLD ? r.sitio() : null, r.lleno(), BossEvent.BossBarColor.YELLOW, false);
+				return new Meta(TESORO, "&fTesoro &8· &e" + r.minutos() + " min", j.level().dimension() == Level.OVERWORLD ? r.sitio() : null, TESORO, r.lleno(), BossEvent.BossBarColor.YELLOW, false);
 			}
 			l.busca = null;
 		}
@@ -281,7 +284,7 @@ public final class Seguimiento {
 					l.llegado = true;
 					l.buscaHasta = Math.min(l.buscaHasta, ahora() + RATO);
 				}
-				return new Meta("puesto" + l.busca, l.busca.equals(Vecinos.quienAtiende(MenuTaller.CLAVE)) ? "&fAcude al &etaller" : "&fHabla con &e" + Misiones.corto(l.busca), sitio, 1, BossEvent.BossBarColor.WHITE, true);
+				return new Meta("puesto" + l.busca, l.busca.equals(Vecinos.quienAtiende(MenuTaller.CLAVE)) ? "&fAcude al &etaller" : "&fHabla con &e" + Misiones.corto(l.busca), sitio, Indicacion.tienda(l.busca), 1, BossEvent.BossBarColor.WHITE, true);
 			}
 		} else if (deLugar(l)) {
 			String clave = l.busca.substring(LUGAR.length());
@@ -290,12 +293,12 @@ public final class Seguimiento {
 			if (r == null || Proteccion.ciudad(j) && r.llegado() && Descubre.conoce(j, clave)) {
 				olvidar(l);
 			} else if (Proteccion.ciudad(j)) {
-				return new Meta(l.busca, "&fEncuentra &e" + r.nombre(), r.sitio(), r.lleno(), BossEvent.BossBarColor.WHITE, true);
+				return new Meta(l.busca, "&fEncuentra &e" + r.nombre(), r.sitio(), Indicacion.lugar(clave), r.lleno(), BossEvent.BossBarColor.WHITE, true);
 			}
 		} else if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);
 			if (sitio != null && ahora() < l.buscaHasta && Proteccion.ciudad(j) && sitio.distanceToSqr(j.position()) > 16) {
-				return new Meta("busca" + l.busca, "&fBusca a &e" + Misiones.corto(l.busca), sitio, 1, BossEvent.BossBarColor.WHITE, false);
+				return new Meta("busca" + l.busca, "&fBusca a &e" + Misiones.corto(l.busca), sitio, Indicacion.vecino(l.busca), 1, BossEvent.BossBarColor.WHITE, false);
 			}
 			l.busca = null;
 		}
@@ -309,37 +312,42 @@ public final class Seguimiento {
 		Misiones.Paso p = Misiones.paso(id);
 		String corto = Misiones.historia(v).corto, cabeza = "&e" + c.titulo + " &8· &f";
 		if (Misiones.estado(j, v) == Misiones.Estado.LISTA) {
-			return new Meta(v + "lista", cabeza + "&aVuelve con " + corto, Lugares.quien(v), 1, BossEvent.BossBarColor.GREEN, false);
+			return new Meta(v + "lista", cabeza + "&aVuelve con " + corto, Lugares.quien(v), Indicacion.vecino(v), 1, BossEvent.BossBarColor.GREEN, false);
 		}
 		if (p == null) {
 			for (Misiones.Entrega e : c.entrega) {
 				int tiene = e.tiene(j);
 				if (tiene < e.n) {
-					return new Meta(v + e.que + tiene, cabeza + e.que + " &e" + tiene + " de " + e.n, null, tiene / (float) e.n, BossEvent.BossBarColor.YELLOW, false);
+					return new Meta(v + e.que + tiene, cabeza + e.que + " &e" + tiene + " de " + e.n, null, null, tiene / (float) e.n, BossEvent.BossBarColor.YELLOW, false);
 				}
 			}
-			return new Meta(v + "creativo", cabeza + "Sal del modo creativo para entregar", null, 1, BossEvent.BossBarColor.YELLOW, false);
+			return new Meta(v + "creativo", cabeza + "Sal del modo creativo para entregar", null, null, 1, BossEvent.BossBarColor.YELLOW, false);
 		}
 		if (Misiones.parado(j)) {
-			return new Meta(v + "parado", cabeza + "Habla con " + corto + " para empezar", Lugares.quien(v), 0, BossEvent.BossBarColor.WHITE, false);
+			return new Meta(v + "parado", cabeza + "Habla con " + corto + " para empezar", Lugares.quien(v), Indicacion.vecino(v), 0, BossEvent.BossBarColor.WHITE, false);
 		}
 		int lleva = Misiones.llevo(j), quedan = Misiones.segundos(j);
 		String clave = v + Parcelas.cuenta(id).paso + "/" + lleva;
 		String texto = p.que;
 		Vec3 sitio = null;
+		String icono = Indicacion.PUNTO;
 		boolean marca = false;
 		switch (p.tipo) {
-			case "habla" -> sitio = Lugares.quien(p.con);
-			case "adivina" -> sitio = Lugares.quien(v);
-			case "caricia" -> sitio = Lugares.quien("nube");
+			case "habla", "adivina", "caricia" -> {
+				String quien = p.tipo.equals("habla") ? p.con : p.tipo.equals("adivina") ? v : "nube";
+				sitio = Lugares.quien(quien);
+				icono = Indicacion.vecino(quien);
+			}
 			case "visita" -> {
 				sitio = Lugares.cerca(j, p.sitio);
+				icono = Indicacion.sitio(p.sitio);
 				marca = true;
 			}
 			case "carrera" -> {
 				int punto = Misiones.punto(j);
 				texto = p.tramos.get(punto) + " &7(" + (punto + 1) + " de " + p.sitios.size() + ")";
 				sitio = Lugares.cerca(j, p.sitios.get(punto));
+				icono = Indicacion.sitio(p.sitios.get(punto));
 				marca = true;
 			}
 			case "noria" -> {
@@ -347,6 +355,7 @@ public final class Seguimiento {
 					texto = p.noche && !Lugares.deNoche(j) ? "Espera a que anochezca" : texto + " &e" + lleva + " de " + p.n + " s";
 				} else {
 					sitio = Lugares.cerca(j, "NORIA");
+					icono = Indicacion.sitio("NORIA");
 					marca = true;
 				}
 			}
@@ -356,6 +365,7 @@ public final class Seguimiento {
 					texto += " &e" + lleva + " de " + p.n + " s";
 				} else {
 					sitio = Lugares.cerca(j, p.sitio);
+					icono = Indicacion.sitio(p.sitio);
 					marca = true;
 				}
 			}
@@ -370,7 +380,7 @@ public final class Seguimiento {
 			color = quedan <= 10 ? BossEvent.BossBarColor.RED : color;
 			texto += (quedan <= 10 ? " &c" : " &e") + quedan + " s";
 		}
-		return new Meta(clave, cabeza + texto, sitio, lleno, color, marca);
+		return new Meta(clave, cabeza + texto, sitio, icono, lleno, color, marca);
 	}
 
 	/** Una flecha hacia ese sitio, según adónde mira, y los metros que faltan. */
@@ -398,7 +408,7 @@ public final class Seguimiento {
 				continue;
 			}
 			if (Juegos.juega(j)) {
-				ocultar(linea(j));
+				ocultar(j, linea(j));
 				continue;
 			}
 			if (t % 20 == 0) {
@@ -424,7 +434,8 @@ public final class Seguimiento {
 		}
 	}
 
-	private static void ocultar(Linea l) {
+	private static void ocultar(ServerPlayer j, Linea l) {
+		l.mapa = Indicacion.enviar(j, l.mapa, null, null, true);
 		if (l.barra != null) {
 			l.barra.removeAllPlayers();
 			l.barra = null;
@@ -442,13 +453,15 @@ public final class Seguimiento {
 		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || fuera(l));
 		boolean buscando = l.busca != null && (!l.puesto && !deLugar(l) || Proteccion.ciudad(j));
 		if (m == null || modo == NUNCA && !buscando || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
-			ocultar(l);
+			ocultar(j, l);
 			return;
 		}
 		MutableComponent texto = Component.empty().append(Texto.de(m.texto));
 		if (ir) {
 			texto.append(rumbo(j, m.sitio));
 		}
+		// El globo, la caza y el tesoro se buscan por el rumbo: quien los sigue no recibe el punto exacto.
+		l.mapa = Indicacion.enviar(j, l.mapa, m.icono, ir ? m.sitio : null, !fuera(l) || SITIO.equals(l.busca));
 		if (l.barra == null) {
 			l.barra = new ServerBossEvent(UUID.randomUUID(), texto, m.color, BossEvent.BossBarOverlay.PROGRESS);
 			l.barra.setProgress(m.lleno);

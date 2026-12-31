@@ -303,6 +303,11 @@
  "respuesta": "Pulsa Esc, haz clic en el botón de Mods y abre los ajustes de Xaero's Minimap. Con «Cambiar la posición» lo mueves y con «Tamaño» lo haces más grande. La tecla Z lo amplía un momento.",
  "bedrock": "En Bedrock el mapa pequeño de la ciudad tiene un tamaño y un sitio fijos: no se puede cambiar."},
 
+{"id": "flecha_guia", "tema": "seguir la flecha hasta un lugar",
+ "preguntas": ["cómo sigo la flecha", "dónde está la flecha que me guía", "no veo la flecha para llegar", "qué flecha tengo que seguir", "hacia dónde me lleva la flecha", "qué es el icono que sale en el minimapa", "qué significa el dibujo del borde del minimapa", "qué son los iconos del minimapa"],
+ "respuesta": "La flecha aparece en la parte superior de la pantalla, con los metros que faltan. Con CalvosCraft Launcher, el minimapa señala además el lugar con su icono: si está lejos, lo verás en el borde.",
+ "bedrock": "La flecha aparece en la parte superior de la pantalla, con los metros que faltan. Gira hasta que apunte hacia arriba y camina en esa dirección."},
+
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
  "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa", "ocultarme de un solo amigo en el mapa"],
  "respuesta": "Añadíos los dos con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien está en un combate o en un juego. Para ocultarte de todos, pulsa «Me ven» en el mapa de la tecla M; para ocultarte de uno, abre sus opciones.",

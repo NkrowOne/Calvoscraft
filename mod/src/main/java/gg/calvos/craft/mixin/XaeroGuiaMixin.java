@@ -2,6 +2,7 @@ package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import gg.calvos.craft.cliente.GuiaMapa;
 import gg.calvos.craft.cliente.Rumbo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import xaero.hud.minimap.module.MinimapSession;
 abstract class XaeroGuiaMixin {
 	@WrapMethod(method = "render", require = 0)
 	private void calvoscraft$guia(MinimapSession sesion, Minimap mapa, int alto, int lado, BlockPos donde, int x, int y, float escala, GuiGraphicsExtractor g, Operation<Void> original) {
+		GuiaMapa.dibujar(g, x, y, lado, escala);
 		original.call(sesion, mapa, alto, lado, donde, x, y + Rumbo.junto(g, x, y, lado, alto, escala), escala, g);
 	}
 }
