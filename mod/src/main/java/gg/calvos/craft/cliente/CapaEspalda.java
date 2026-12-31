@@ -1,0 +1,129 @@
+package gg.calvos.craft.cliente;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Espalda;
+import gg.calvos.craft.red.EspaldaPayload;
+import gg.calvos.craft.red.EspaldaPayload.Puesta;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomModelData;
+import org.joml.Matrix4f;
+
+/** Lo que cada jugador lleva a la espalda, pegado a su cuerpo: se agacha y se gira con él. Quién lleva qué lo dice el servidor (juego/Espalda.java). */
+public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerModel> {
+	private record Dibujo(ItemStack objeto, float baja, String colgado) {
+	}
+
+	private record Preparado(ItemStackRenderState estado, float baja, String colgado) {
+	}
+
+	/** La luz más alta: con ella no se oscurece. */
+	private static final int ENCENDIDO = 0xF000F0;
+	private static final RenderStateDataKey<Preparado> CLAVE = RenderStateDataKey.create(() -> "calvoscraft:espalda");
+	private static Map<UUID, Dibujo> puestas = Map.of();
+
+	private CapaEspalda(RenderLayerParent<AvatarRenderState, PlayerModel> de) {
+		super(de);
+	}
+
+	static void registrar() {
+		LivingEntityRenderLayerRegistrationCallback.EVENT.register((tipo, dibujante, ayuda, contexto) -> {
+			if (dibujante instanceof AvatarRenderer<?> a) {
+				ayuda.register(new CapaEspalda(a));
+			}
+		});
+	}
+
+	static void recibir(List<Puesta> nuevas) {
+		Map<UUID, Dibujo> m = new HashMap<>();
+		for (Puesta p : nuevas) {
+			ItemStack i = new ItemStack(Items.PAPER);
+			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, p.modelo()));
+			i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(0xFF000000 | p.color())));
+			m.put(p.quien(), new Dibujo(i, p.baja(), Espalda.COLGADOS.containsKey(p.modelo()) ? p.modelo() : null));
+		}
+		puestas = m;
+	}
+
+	/** Antes de dibujar a un jugador (ver AvatarRendererMixin). Con algo a la espalda, la capa no se ve: lo atravesaría. */
+	public static void preparar(LivingEntity quien, AvatarRenderState s) {
+		Dibujo d = s.isInvisible ? null : puestas.get(quien.getUUID());
+		if (d == null) {
+			s.setData(CLAVE, null);
+			return;
+		}
+		ItemStackRenderState estado = new ItemStackRenderState();
+		Minecraft.getInstance().getItemModelResolver().updateForLiving(estado, d.objeto, d.colgado == null ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE, quien);
+		s.setData(CLAVE, new Preparado(estado, d.baja, d.colgado));
+		s.showCape = false;
+	}
+
+	@Override
+	public void submit(PoseStack p, SubmitNodeCollector c, int luz, AvatarRenderState s, float giro, float cabeceo) {
+		Preparado d = s.getData(CLAVE);
+		if (d == null) {
+			return;
+		}
+		p.pushPose();
+		this.getParentModel().body.translateAndRotate(p);
+		if (d.colgado != null) {
+			luz = colgar(p, d.colgado, s, luz);
+			d.estado.submit(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
+			p.popPose();
+			return;
+		}
+		p.translate(0, d.baja / 16, (s.chestEquipment.isEmpty() ? 2.2F : 3.1F) / 16);
+		p.rotateDegrees(Axis.XP, 180);
+		d.estado.submit(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
+		p.popPose();
+	}
+
+	/** Lo coloca y le da su movimiento. @return la luz con la que se ve: el farolillo está siempre encendido */
+	private static int colgar(PoseStack p, String cual, AvatarRenderState s, int luz) {
+		Espalda.Colgado c = Espalda.COLGADOS.get(cual);
+		float t = s.ageInTicks, y = c.y(), vuelta = c.vuelta(), ladea = c.ladea(), ancho = 1;
+		// Con armadura hay que separarlo un poco.
+		float z = c.z() + (s.chestEquipment.isEmpty() ? 0 : 1);
+		switch (cual) {
+			// Un aleteo lento; más rápido al correr.
+			case "arma/alas" -> ancho = 1 - 0.09F * (1 + Mth.sin(t * 0.12F + s.walkAnimationPos * 0.35F));
+			case "arma/buho" -> {
+				y += 0.12F * Mth.sin(t * 0.09F);
+				vuelta += 14 * Mth.sin(t * 0.03F);
+			}
+			case "arma/farol" -> {
+				y += 0.6F * Mth.sin(t * 0.07F);
+				ladea += 4 * Mth.sin(t * 0.05F);
+				luz = ENCENDIDO;
+			}
+			default -> {
+			}
+		}
+		p.translate(c.x() / 16, y / 16, z / 16);
+		p.mulPose(new Matrix4f().rotateX(Mth.PI).rotateY(vuelta * Mth.DEG_TO_RAD).rotateZ(ladea * Mth.DEG_TO_RAD));
+		p.scale(c.escala() * ancho, c.escala(), c.escala());
+		return luz;
+	}
+}

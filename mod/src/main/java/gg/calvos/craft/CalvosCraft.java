@@ -15,6 +15,8 @@ import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Amigos;
 import gg.calvos.craft.juego.Bases;
+import gg.calvos.craft.juego.Espalda;
+import gg.calvos.craft.juego.Mochila;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
@@ -51,6 +53,7 @@ import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Novedades;
 import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
+import gg.calvos.craft.juego.Paqueteria;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.PiezaBase;
 import gg.calvos.craft.juego.Portales;
@@ -146,6 +149,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Estatua.registrar();
 		Miniaturas.registrar();
 		Bases.registrar();
+		Mochila.registrar();
+		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
 		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
@@ -186,6 +191,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Administradores.cargar(s);
 			Existencias.cargar(s);
 			Bases.cargar(s);
+			Paqueteria.cargar(s);
 			Novedades.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
@@ -223,6 +229,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Caza.tick(s);
 			Miniaturas.tick(s);
 			Bases.tick(s);
+			Mochila.tick(s);
+			Espalda.tick(s);
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);
@@ -257,6 +265,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> ObjetoBase.renacer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
+			Paqueteria.salir(j);
 			Juegos.desconectar(j);
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
@@ -264,6 +273,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Feria.salir(j.getUUID());
 			Ambientes.salir(j.getUUID());
 			Luz.salir(j.getUUID());
+			Espalda.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());

@@ -418,7 +418,7 @@ public final class Carga {
 	}
 
 	private static void avisar(ServerPlayer j) {
-		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para llevarte la carga. ");
+		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. ");
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para llegar: &e/globo")) : linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 	}
@@ -523,9 +523,9 @@ public final class Carga {
 			falta = RECOGIDA;
 			int cobra = Marcador.carga(j.getUUID(), MONEDAS);
 			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> Semana.sumar(x, "globo", 1));
-			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fTe llevas también &e" + cobra + " monedas&f. " : "&f") + "El globo despega en 2 minutos."));
+			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fRecibes también &e" + cobra + " monedas&f. " : "&f") + "El globo despega en 2 minutos."));
 			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
-			decir(j.level().getServer(), j.getUUID(), "&e" + Parcelas.nombre(j.getUUID()) + " &fse ha llevado la carga del globo.");
+			decir(j.level().getServer(), j.getUUID(), "&e" + Parcelas.nombre(j.getUUID()) + " &fha conseguido la carga del globo.");
 			CalvosCraft.LOG.info("{} abre el globo de carga y se lleva {} monedas", j.getGameProfile().name(), cobra);
 		}
 		return true;
@@ -538,7 +538,7 @@ public final class Carga {
 			return;
 		}
 		if (!queda()) {
-			j.sendSystemMessage(Texto.aviso(abierto ? "&cYa se han llevado la carga de este globo. &fTe avisaremos en el chat cuando aterrice otro." : "&cEl globo de carga ya se va. &fTe avisaremos en el chat cuando aterrice otro."));
+			j.sendSystemMessage(Texto.aviso(abierto ? "&cOtro jugador ha conseguido la carga de este globo. &fTe avisaremos en el chat cuando aterrice otro." : "&cEl globo de carga está a punto de despegar. &fTe avisaremos en el chat cuando aterrice otro."));
 			return;
 		}
 		Seguimiento.buscar(j, Seguimiento.GLOBO);

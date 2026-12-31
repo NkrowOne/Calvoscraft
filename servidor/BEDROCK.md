@@ -58,11 +58,14 @@ los móviles vuelven a preguntar si confían en el servidor.
 - Ivy y los vecinos son los mismos que en Java, con sus gorros, gestos y nombre. Lo que dicen sale también sobre la barra de objetos.
 - Los menús tienen el panel azul marino de los de Java, y el logo de la bienvenida es el mismo dibujo. Cada botón lleva el objeto que tiene en Java (el de `Ventanas.boton(objeto, …)` o el del hueco), sin recuadro, y su nombre va en blanco; en rojo, solo lo que borra o sanciona. Son listas de botones grandes, para tocarlas con el dedo (`Formularios.java`): quien crea un menú con `Botonera.mostrar` o una ventana con `Ventanas.abrir` ya tiene la versión de Bedrock.
 - Las estatuas de los premios, sus peanas, los arcos de las parcelas, los gorros y el baúl morado son los mismos que en Java. La tapa del baúl también se abre.
+- Las mochilas se compran, se abren y se amplían igual que en Java, y se ven en la espalda de los demás. Allí van como un peto (`calvoscraft:mochila_puesta_…`, en `custom_mappings/gorros.json`): si el jugador lleva un peto, se ve el peto. Se abren usándolas con la mano o con `/mochila`.
 - En el chat de Bedrock no se puede pulsar nada: cada botón entre corchetes se cambia por el comando que hay que escribir (`Bedrock.chat`). Quien escribe un mensaje no tiene que hacer nada.
 - Los gestos de Emotecraft se ven en las dos versiones, los haga quien los haga. En Bedrock se eligen con `/gestos` (`Gestos.java`), porque allí no existe la tecla B. Los envía la extensión oficial de Emotecraft para Geyser, fijada en `despliegue/descargar.py`: al actualizar el mod, actualízala a la misma versión.
 - La música de los discos (`/musica`) también suena en Bedrock: `Musica.java` convierte cada canción y `MusicaGeyser.java` la entrega al entrar, en un paquete por canción que el dispositivo guarda. Una canción nueva se oye a partir de la siguiente entrada, y quien llega con la música empezada la oye desde el principio. Se entregan 24 canciones y 16 MB como máximo: primero las del servidor y después las que han sonado hace menos.
 - El título elegido se ve sobre la cabeza, junto al nombre (`TituloVisible.java`).
-- El chat de voz no funciona en Bedrock.
+- El chat de voz no funciona en Bedrock. Lo que solo está en Java se cuenta en un único sitio, `/java` (`Cuentas.java`): lleva allí el botón «La versión de Java» de `/perfil`, en Ajustes, y el aviso que recibe quien busca la voz (`Ordenes.VOZ`). No lo repitas en otros menús.
+- `/recetas` busca con una casilla y enseña una lista (`RecetasBedrock.java`), porque el buscador de Polydex es un yunque. La receta se abre en su cofre de siempre.
+- Con la cuenta de Bedrock no hay contraseña: ese botón solo sale si está unida a una de Java.
 
 ## Gráficos propios para Bedrock
 
@@ -90,6 +93,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 ## Límites que ya nos han dado problemas
 
+- El paquete se descarga entero y el móvil tiene en la memoria todos los dibujos sin comprimir, se vean o no: cuatro bytes por punto, también los vacíos. Por eso las esculturas se recortan por donde acaba lo que se usa y los carteles van en una imagen justa (`imagenes(justa=True)`, en `generar_senales.py`), no en potencias de dos. Las esculturas y los gorros llevan además una paleta de 256 colores (`en_paleta`).
 - Los dibujos animados de una entidad van con un archivo o una forma por fotograma (`fotogramas`, en `generar_bedrock.py`). `uv_anim` no hace nada con los materiales de serie: el juego dibuja la tira entera, aplastada en rayas. `despliegue/comprobar_bedrock.py` lo busca al empaquetar, y la imagen no se construye si queda alguno.
 - Un bloque propio admite como mucho 16 valores por propiedad: por eso los muebles van en grupos de 16 (`mueble_0`, `mueble_1`...).
 - Una propiedad de criatura que pasa de su máximo se queda en el máximo, sin avisar. El número de mueble (`mueble` en `ExtensionGeyser.java`) admite hasta 4095.

@@ -2,7 +2,6 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Premios.Rareza;
-import gg.calvos.craft.red.EspaldaPayload;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +9,6 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -133,8 +131,6 @@ public final class Feria {
 	private static final Map<UUID, Integer> VUELTAS = new HashMap<>();
 	/** Los animales que siguen a quien ha tocado el cencerro, y hasta cuándo. */
 	private static final Map<UUID, Integer> LLAMAN = new HashMap<>();
-	/** Lo último que se le ha contado a cada uno de las espaldas de todos. */
-	private static final Map<UUID, Map<UUID, String>> SABEN = new HashMap<>();
 
 	private Feria() {
 	}
@@ -218,28 +214,10 @@ public final class Feria {
 	}
 
 	public static void salir(UUID id) {
-		SABEN.remove(id);
 		TOCAN.remove(id);
 		ESPERAN.remove(id);
 		VUELTAS.remove(id);
 		LLAMAN.remove(id);
-	}
-
-	/** Cuenta a cada uno, si ha cambiado algo, lo que llevan todos a la espalda. Solo lo dibuja el modpack; mientras se juega una partida no se lleva nada. */
-	private static void espaldas(MinecraftServer s) {
-		Map<UUID, String> todos = new HashMap<>();
-		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
-			String que = Sesion.iniciada(j) && !Juegos.juega(j) ? Parcelas.cuenta(j.getUUID()).espalda : null;
-			if (que != null) {
-				todos.put(j.getUUID(), que);
-			}
-		}
-		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
-			if (ServerPlayNetworking.canSend(j, EspaldaPayload.TYPE) && !todos.equals(SABEN.getOrDefault(j.getUUID(), Map.of()))) {
-				SABEN.put(j.getUUID(), todos);
-				ServerPlayNetworking.send(j, new EspaldaPayload(todos));
-			}
-		}
 	}
 
 	// --- Usarlos ------------------------------------------------------------------------------------------------
@@ -420,7 +398,6 @@ public final class Feria {
 		if (ahora % 10 != 0) {
 			return;
 		}
-		espaldas(s);
 		LLAMAN.entrySet().removeIf(x -> {
 			ServerPlayer j = s.getPlayerList().getPlayer(x.getKey());
 			if (j == null || x.getValue() < ahora) {

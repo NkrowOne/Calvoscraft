@@ -191,6 +191,8 @@ class Modelo:
                     x, y, w, h = sitios[n, cara]
                     k = 16 / lado
                     caras[cara] = {"uv": [r(x * k), r(y * k), r((x + w) * k), r((y + h) * k)], "texture": "#t"}
+                    if hasattr(c["pinta"], "tinte"):  # la colorea el objeto, no el dibujo
+                        caras[cara]["tintindex"] = c["pinta"].tinte
             e = {"from": mover(c["a"]), "to": mover(c["b"]), "faces": caras}
             for v in e["from"] + e["to"]:
                 if not -16 <= v <= 32:

@@ -304,7 +304,7 @@ final class Coleccion {
 		}
 		ItemStack antes = j.getItemBySlot(EquipmentSlot.HEAD);
 		if (pegado(antes)) {
-			return "Lo que llevas en la cabeza tiene la maldición de ligamiento.";
+			return "El objeto de tu cabeza tiene la maldición de ligamiento.";
 		}
 		Inventory lleva = j.getInventory();
 		int hueco = -1;
@@ -313,7 +313,7 @@ final class Coleccion {
 		}
 		boolean libera = hueco >= 0 && hueco < Inventory.INVENTORY_SIZE && lleva.getItem(hueco).getCount() == 1;
 		if (!antes.isEmpty() && !libera && lleva.getFreeSlot() < 0) {
-			return "Tu inventario está lleno. Deja un hueco libre para lo que llevas en la cabeza.";
+			return "Tu inventario está lleno. Libera un hueco para el objeto que llevas en la cabeza.";
 		}
 		ItemStack gorro = hueco >= 0 ? lleva.getItem(hueco).split(1) : Proteccion.ciudad(j) ? Baul.sacar(j, es) : ItemStack.EMPTY;
 		if (gorro.isEmpty() && nuevo != null && !Baul.hay(j, es)) {
@@ -328,7 +328,7 @@ final class Coleccion {
 		if (cambia) {
 			lleva.placeItemBackInInventory(antes, Prediction.SERVER_ONLY);
 		}
-		return cambia ? "Ya lo llevas puesto. Lo que llevabas en la cabeza está en tu inventario." : "Ya lo llevas puesto.";
+		return cambia ? "Gorro equipado. El objeto anterior está en tu inventario." : "Ya lo llevas puesto.";
 	}
 
 	private static String pie(Sitio s) {

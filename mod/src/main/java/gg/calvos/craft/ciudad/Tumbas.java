@@ -156,7 +156,7 @@ public final class Tumbas {
 			for (Grave t : List.copyOf(GraveManager.INSTANCE.getByUuid(j.getUUID()))) {
 				if (suyas.contains(t.getId()) && !t.isRemoved()) {
 					BlockPos p = t.getLocation().blockPos();
-					Avisos.importante(j, Texto.aviso("&fLa ciudad ha crecido hasta donde estaba tu tumba. Ahora está en &e" + p.getX() + ", " + p.getY() + ", " + p.getZ() + "&f, con todo lo que guardaba."));
+					Avisos.importante(j, Texto.aviso("&fLa ciudad ha crecido hasta donde estaba tu tumba. Ahora está en &e" + p.getX() + ", " + p.getY() + ", " + p.getZ() + "&f, con todos sus objetos."));
 				}
 			}
 		}

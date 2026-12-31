@@ -40,7 +40,7 @@ PLAZA = [((0, -41), [(0, -54), (14, -40), (0, -33), (-15, -40)]), ((0, 41), [(0,
     ((40 * a, 8 * b), [(54 * a, 10 * b), (41 * a, -4 * b), (37 * a, 20 * b), (30 * a, 12 * b)]) for b in (1, -1) for a in (1, -1)]
 # Dentro de la plaza, uno al acabar cada puente, sobre las losas. Aquí la flecha apunta derecha a cada puesto.
 ENTRADAS_PLAZA = [(5, 27), (-6, -28), (23, 15), (-24, 15), (23, -16), (-24, -16)]
-PUESTOS = [("armeria", "Armería", "espada"), ("inmobiliaria", "Inmobiliaria", "casa"), ("mercado", "Mercado", "bolsa")]
+PUESTOS = [("armeria", "Armería", "espada"), ("inmobiliaria", "Inmobiliaria", "casa"), ("mercado", "Mercado", "bolsa"), ("paqueteria", "Paquetería", "caja")]
 PORTALES = (0.5, -20.5)
 # A la plaza se llega por el puente más cercano, y con ella, a las tiendas.
 BOCAS = [(0, 27), (0, -27), (26, 11), (26, -12), (-27, 11), (-27, -12)]
@@ -60,7 +60,7 @@ LUGARES = {
 }
 ENTRADA_BARRIO = {"norte": [(0, -142)], "sur": [(0, 140)], "artes": [(0, 222)], "este": [(100, -20), (100, 20)], "oeste": [(-100, -20), (-100, 20)]}
 # Planos: centro de la base, hacia dónde miran (0 al sur, 90 al oeste, 180 al norte, 270 al este) y qué bloques ocupan de lado a lado.
-PLANOS = [((8.5, 18), 90), ((-7.5, -145.5), 0), ((7.5, -257.5), 180), ((-15.5, 142.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90), ((-12.5, 235), 270), ((12.5, 476), 90)]
+PLANOS = [((8.5, 23), 90), ((-7.5, -145.5), 0), ((7.5, -257.5), 180), ((-15.5, 142.5), 180), ((97.5, 22.5), 270), ((-95.5, 20), 90), ((-12.5, 235), 270), ((12.5, 476), 90)]
 # Placas de las esculturas: centro de la base, hacia dónde miran, título y datos.
 PLACAS = [((0, 336.5), 180, "Diseño descartado de la Calvomática", [("ESTILO", "Arte pop"), ("MATERIALES", "Mármol, oro y cristal"), ("FECHA", "Diciembre de 2026")])]
 

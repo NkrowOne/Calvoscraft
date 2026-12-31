@@ -69,6 +69,10 @@ public final class Escritura {
 		parte("musica", "eliminar", "quitar", "delete", "remove");
 		parte("musica", "mias", "lista", "ver", "list");
 		parte("baul", "guardar", "poner", "meter", "anadir");
+		parte("paquetes", "recoger", "abrir", "coger", "buzon", "recibidos", "sacar");
+		parte("paquetes", "enviar", "mandar", "dejar", "poner", "nuevo", "crear", "a", "para");
+		parte("paquetes", "envios", "enviados", "lista", "historial");
+		parte("paquetes", "recuperar", "cancelar", "anular", "devolver");
 		parte("juegos", "participar", "jugar", "entrar", "unirse", "apuntarse", "join");
 		parte("juegos", "salir", "dejar", "abandonar", "quitar", "leave");
 		parte("juegos", "convocar", "crear", "poner", "nuevo", "nueva", "empezar", "iniciar");

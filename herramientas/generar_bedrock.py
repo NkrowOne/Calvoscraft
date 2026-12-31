@@ -16,15 +16,18 @@ Sale todo de los modelos de Java y de calvoscraft/*.json, así que hay que ejecu
 y de cambiar un rótulo de la ciudad. Los números que usa el servidor van a calvoscraft/bedrock.json.
 """
 import json
+import math
 import re
 import shutil
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import esculpir_juegos
 import esculpir_salas
+import generar_mochilas
 import generar_postes
 import generar_tarjetas
 import ver_bedrock
@@ -51,9 +54,31 @@ DE_FRENTE = "q.camera_rotation(1) - q.body_y_rotation + 180"
 def guardar(f, dato):
     f.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(dato, Image.Image):
-        dato.save(f, optimize=True)
+        en_paleta(dato).save(f, optimize=True)
     else:
         f.write_text(json.dumps(dato, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+def en_paleta(im):
+    """Con 256 colores como mucho pesa la mitad y no se nota. Lo que tiene partes translúcidas se queda como está."""
+    puntos = np.array(im.convert("RGBA"))
+    opaco = puntos[..., 3] > 0
+    if (puntos[opaco][:, 3] < 255).any() or not opaco.any():
+        return im
+    vistos = puntos[opaco][:, :3]
+    colores, cual = np.unique(vistos, axis=0, return_inverse=True)
+    if len(colores) > 255:
+        # La paleta sale solo de lo que se ve, sin contar el fondo.
+        lado = int(len(vistos) ** 0.5) + 1
+        lienzo = np.resize(vistos, (lado * lado, 3)).reshape(lado, lado, 3)
+        q = Image.fromarray(lienzo).quantize(255, method=Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE)
+        cual, colores = np.array(q).ravel()[:len(vistos)], np.array(q.getpalette()[:765]).reshape(-1, 3)
+    numeros = np.zeros(opaco.shape, np.uint8)
+    numeros[opaco] = cual.ravel() + 1
+    sale = Image.fromarray(numeros)
+    sale.putpalette([0, 0, 0, *(int(v) for v in colores.ravel())])
+    sale.info["transparency"] = 0
+    return sale
 
 
 # --- De un modelo de Java a cubos de Bedrock ---------------------------------------------------------------------
@@ -589,6 +614,56 @@ BASES_ARMA = {
 }
 
 
+#: Dónde va cada complemento en la espalda: los mismos números que COLGADOS, en juego/Espalda.java.
+COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4)}
+
+
+def mochilas(iconos, dibujos):
+    """Bedrock no tiñe los objetos: hay uno por estilo, tamaño y color, y todos los colores comparten forma. El que se ve en la espalda (juego/Espalda.java) es otro objeto, que va en el pecho."""
+    for carpeta in ("textures/entity/mochila", "models/entity/mochila", "animations/mochila"):
+        shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
+    definiciones = []
+    for estilo in generar_mochilas.ESTILOS:
+        for talla in range(3):
+            n = f"{estilo}_{talla}"
+            atlas = Atlas()
+            todos = [c for q in cubos(f"mochila/{n}", atlas, 1, (0, 8, 0)).values() for c in q]
+            menor = [min(c["origin"][i] for c in todos) for i in range(3)]
+            mayor = [max(c["origin"][i] + c["size"][i] for c in todos) for i in range(3)]
+            medio, grande = [r((p + q) / 2) for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor))
+            tela = atlas.imagen()
+            forma = geometria(f"mochila.{n}", *tela.size, [
+                {"name": "mochila", "binding": "c.item_slot == 'chest' ? 'body' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
+                {"name": "forma", "parent": "mochila", "pivot": [0, 8, 0], "cubes": todos}])
+            guardar(BEDROCK / f"models/entity/mochila/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [forma]})
+            baja = 1 + generar_mochilas.ALTOS[estilo][talla] / 2
+            posturas = {
+                # Vuelta hacia atrás, colgada de los hombros, que están a 24 píxeles del suelo.
+                "puesta": {"mochila": {"position": [0, r(16 - baja), 2.3]}, "forma": {"rotation": [0, 180, 0]}},
+                "mano": {"mochila": {"rotation": [90, 0, 0], "position": [0, 12, -3]}, "forma": {"rotation": [0, 45, 0], "scale": 0.55}},
+                "primera": {"mochila": {"rotation": [90, 60, -40], "position": [4, 10, 4]}, "forma": {"scale": 0.8}}}
+            guardar(BEDROCK / f"animations/mochila/{n}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.mochila.{n}.{a}": {"loop": True, "bones": q} for a, q in posturas.items()}})
+            for color, rgb in generar_mochilas.COLORES.items():
+                c = f"{n}_{color}"
+                dibujo = generar_mochilas.tenida(n, rgb)
+                guardar(BEDROCK / f"textures/entity/mochila/{c}.png", dibujo.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
+                guardar(BEDROCK / f"textures/items/calvoscraft/mochila_{c}.png", miniatura(forma, dibujo, medio, grande, 64))
+                iconos[f"calvoscraft_mochila_{c}"] = {"textures": f"textures/items/calvoscraft/mochila_{c}"}
+                dibujos[f"calvoscraft:mochila/{c}"] = f"items/calvoscraft/mochila_{c}"
+                for puesta in (False, True):
+                    cual = f"mochila_puesta_{c}" if puesta else f"mochila_{c}"
+                    guardar(BEDROCK / f"attachables/{cual}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+                        "identifier": f"calvoscraft:{cual}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/mochila/{c}"},
+                        "geometry": {"default": f"geometry.calvoscraft.mochila.{n}"}, "animations": {a: f"animation.calvoscraft.mochila.{n}.{a}" for a in posturas},
+                        "scripts": {"animate": ["puesta"] if puesta else [{"mano": "!c.is_first_person"}, {"primera": "c.is_first_person"}]},
+                        "render_controllers": ["controller.render.item_default"]}}})
+                    definiciones.append({"type": "definition", "model": f"calvoscraft:mochila/{'puesta/' if puesta else ''}{c}", "bedrock_identifier": f"calvoscraft:{cual}",
+                                         "bedrock_options": {"icon": f"calvoscraft_mochila_{c}", "allow_offhand": True},
+                                         "components": {"minecraft:max_stack_size": 1, **({"minecraft:equippable": {"slot": "chest"}} if puesta else {})}})
+    print(len(definiciones) // 2, "mochilas")
+    return definiciones
+
+
 def gorros():
     """Los premios que se llevan en la cabeza: en Java son un papel con otro modelo, y Geyser lo cambia por un objeto propio según ese modelo."""
     modelos = sorted(q.stem for q in (RES / "models/item").glob("gorro_*.json"))
@@ -617,7 +692,7 @@ def gorros():
         guardar(BEDROCK / f"textures/entity/gorro/{n}.png", dibujo)
         # Un hueso para cada giro, para que se apliquen en el orden de Java.
         forma = geometria(f"gorro.{n}", *dibujo.size, [
-            {"name": "gorro", "binding": "c.item_slot == 'head' ? 'head' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
+            {"name": "gorro", "binding": "c.item_slot == 'head' ? 'head' : c.item_slot == 'chest' ? 'body' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
             {"name": "x", "parent": "gorro", "pivot": [0, 8, 0]}, {"name": "y", "parent": "x", "pivot": [0, 8, 0]},
             {"name": "z", "parent": "y", "pivot": [0, 8, 0], "cubes": todos}])
         formas.append(forma)
@@ -631,6 +706,17 @@ def gorros():
             posturas[f"animation.calvoscraft.{n}.{nombre}"] = {"loop": True, "bones": {
                 "gorro": mano, "x": {"rotation": [-gx, 0, 0], "position": [-tx, ty, tz], "scale": d["scale"][0]}, "y": {"rotation": [0, -gy, 0]}, "z": {"rotation": [0, 0, gz]}}}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
+        cuelga = COLGADOS.get(m.split("/")[-1]) if arma else None
+        if cuelga:
+            x, y, z, vuelta, ladea, escala = cuelga
+            guardar(BEDROCK / f"animations/gorro/{n}_puesta.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{n}.espalda": {"loop": True, "bones": {
+                "gorro": {"position": [x, r(16 - y), z]}, "x": {"scale": escala}, "y": {"rotation": [0, 180 + vuelta, 0]}, "z": {"rotation": [0, 0, ladea]}}}}})
+            guardar(BEDROCK / f"attachables/{n}_puesta.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+                "identifier": f"calvoscraft:{n}_puesta", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/gorro/{n}"},
+                "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {"espalda": f"animation.calvoscraft.{n}.espalda"},
+                "scripts": {"animate": ["espalda"]}, "render_controllers": ["controller.render.item_default"]}}})
+            definiciones.append({"type": "definition", "model": f"calvoscraft:arma/puesta/{m.split('/')[-1]}", "bedrock_identifier": f"calvoscraft:{n}_puesta", "bedrock_options": {"icon": f"calvoscraft_{n}"},
+                                 "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "chest"}}})
         # Un aspecto se ve en objetos distintos (una espada de hierro, otra de diamante…), y cada uno es otro objeto de Bedrock con el mismo dibujo.
         bases = BASES_ARMA.get(m.split("/")[-1], []) if arma else []
         for quien in (n, *(f"{n}_{b}" for b in bases)):
@@ -647,11 +733,13 @@ def gorros():
         for b in bases:
             herramientas.setdefault(f"minecraft:{b}", []).append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}_{b}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True, "display_handheld": True}})
     iconos.update({f"calvoscraft_base_{n}": {"textures": f"textures/calvoscraft/base_{n}"} for n in ("atril", "torreta")})
+    dibujos = {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones if "/puesta/" not in d["model"]}
+    definiciones += mochilas(iconos, dibujos)
     hoja = BEDROCK / "textures/item_texture.json"
     # Los de los muebles los pone generar_muebles_bedrock.py.
     otros = {k: v for k, v in json.loads(hoja.read_text())["texture_data"].items() if k.startswith("calvoscraft_mueble_")} if hoja.exists() else {}
     guardar(hoja, {"resource_pack_name": "calvoscraft", "texture_name": "atlas.items", "texture_data": {**iconos, **otros}})
-    guardar(DATOS / "iconos_gorros.json", {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones})
+    guardar(DATOS / "iconos_gorros.json", dibujos)
     # El Centinela y la torreta sin colocar: van con ellos porque también son un papel. Su dibujo lo hace obras().
     for n in ("atril", "torreta"):
         definiciones.append({"type": "definition", "model": f"calvoscraft:base/objeto_{n}", "bedrock_identifier": f"calvoscraft:base_{n}", "bedrock_options": {"icon": f"calvoscraft_base_{n}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 16}})
@@ -874,12 +962,15 @@ def obras():
         pesos += sum(len(c["uv"]) for c in todos)
         lejos = max(max(abs(c["origin"][i]), abs(c["origin"][i] + c["size"][i])) for c in todos for i in (0, 2))
         abajo, arriba = min(c["origin"][1] for c in todos), max(c["origin"][1] + c["size"][1] for c in todos)
-        forma = geometria(f"obra.{n}", atlas.ancho, atlas.alto, huesos, (r(lejos / 8 + 1), r((arriba - abajo) / 16 + 1), r((arriba + abajo) / 32)))
+        # El dibujo de Java es un cuadrado con mucho hueco: aquí se corta por donde acaba lo que se usa, que en memoria es la mitad.
+        ancho, alto = (max(max(u["uv"][i], u["uv"][i] + u["uv_size"][i]) for c in todos for u in c["uv"].values()) for i in (0, 1))
+        ancho, alto = min(atlas.ancho, math.ceil(ancho - 0.001)), min(atlas.alto, math.ceil(alto - 0.001))
+        forma = geometria(f"obra.{n}", ancho, alto, huesos, (r(lejos / 8 + 1), r((arriba - abajo) / 16 + 1), r((arriba + abajo) / 32)))
         # Dos fases pueden cambiar solo en el dibujo.
-        f = iguales.setdefault(json.dumps([huesos, atlas.ancho, atlas.alto]), n)
+        f = iguales.setdefault(json.dumps([huesos, ancho, alto]), n)
         if f == n:
             formas.append(forma)
-        imagen = atlas.imagen()
+        imagen = atlas.imagen().crop((0, 0, ancho, alto))
         d = dibujos.setdefault(imagen.tobytes(), n)
         if d == n:
             guardar(BEDROCK / f"textures/entity/obra/{n}.png", imagen)

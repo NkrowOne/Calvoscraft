@@ -2,28 +2,42 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
-   "resumen": "todo a mano en Mi perfil, baúl por pasos y amigos en el mapa",
+   "resumen": "Mi perfil con pestañas, baúl por pasos y amigos en el mapa",
    "apartados": [
     {
      "icono": "player_head",
      "titulo": "Mi perfil",
      "cambios": [
       {
-       "texto": "Pulsa la tecla &eC &fo escribe &e/perfil&f: ahora lo tienes todo ahí, en seis pestañas.",
+       "texto": "Pulsa la tecla &eC &fo escribe &e/perfil&f: reúne tu partida en seis pestañas.",
        "solo": "java"
       },
       {
-       "texto": "Escribe &e/perfil&f: ahora lo tienes todo ahí, en seis apartados.",
+       "texto": "Escribe &e/perfil&f: reúne tu partida en seis apartados.",
        "solo": "bedrock"
       },
-      "Hoy, Progreso, Mi casa, Ciudad, Amigos y Ajustes: tus misiones, tus parcelas, las tiendas, tu gente, tu skin y tu contraseña.",
-      "La campana te cuenta lo que pasó mientras no estabas: ventas, monedas que te envían, amigos nuevos y el resultado del concurso."
+      "Hoy, Progreso, Mi casa, Ciudad, Amigos y Ajustes: tus misiones, tus parcelas, las tiendas, tus amigos, tu skin y tu contraseña.",
+      "La campana muestra las novedades ocurridas en tu ausencia: ventas, monedas que te envían, amigos nuevos y el resultado del concurso."
      ]
     },
     {"icono": "purple_shulker_box", "titulo": "Tu baúl", "cambios": [
      "El baúl empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500.",
-     "Conservas todo lo que tenías guardado: lo que no cabe en tus huecos sale en filas apagadas, de las que solo puedes sacar.",
+     "Conservas todos tus objetos: los que superan tus huecos aparecen en filas apagadas, de las que solo puedes retirarlos.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
+    ]},
+    {"icono": "brown_bundle", "titulo": "Mochilas", "cambios": [
+     "Lleva más objetos contigo: Candela vende mochilas en su puesto de la plaza, de 9, 18 y 27 huecos.",
+     "Elige entre tres estilos, Explorador, Montaña y Mercader, y doce colores. Todos cuestan lo mismo.",
+     {"texto": "Ábrela con clic derecho, en la mano o en el inventario, o escribe &e/mochila&f.", "solo": "java"},
+     {"texto": "Tenla en la mano y úsala para abrirla, o escribe &e/mochila&f.", "solo": "bedrock"},
+     "Los demás jugadores la ven en tu espalda.",
+     "Puedes ampliar la que ya llevas. Conserva su estilo, su color y lo que guardas en ella."
+    ]},
+    {"icono": "chest", "titulo": "Paquetería", "cambios": [
+     "Deja objetos a otro jugador, aunque no esté en línea: escribe &e/paquetes&f en la ciudad, elige para quién son y pulsa «Enviar paquete».",
+     "Puedes tener hasta 6 objetos en el buzón de cada jugador. En «Mis envíos» ves qué has enviado y si ya lo ha recogido.",
+     "Tu buzón tiene 24 huecos. Cuando te llega un paquete, el chat te avisa y te da un botón para recogerlo.",
+     "Si te equivocas, puedes recuperar un paquete mientras no lo hayan recogido."
     ]},
     {"icono": "grass_block", "titulo": "Parcelas", "cambios": [
      "Al hacer clic en la placa de una parcela verás su barrio, si la zona es transitada, cuántos vecinos tiene y a qué distancia está la plaza.",
@@ -31,7 +45,7 @@
      {"texto": "Toca la placa de tu parcela para ver quién puede construir contigo y añadir o quitar a alguien.", "solo": "bedrock"},
      "Si aún no puedes pagarla, verás cuántas monedas te faltan y cómo conseguirlas.",
      "Si estás junto al puesto, &e/inmobiliaria&f, &e/mercado &fy &e/armeria &fabren la tienda en vez de señalarte el camino.",
-     "¿Quieres empezar de cero? Haz clic en la placa de tu parcela y elige &eRestaurar parcela&f. Se borra todo lo que hay en ella, pero sigue siendo tuya."
+     "¿Quieres empezar de cero? Haz clic en la placa de tu parcela y elige &eRestaurar parcela&f. Se elimina todo su contenido y conservas la propiedad."
     ]},
     {"icono": "shield", "titulo": "Tu base", "cambios": [
      "El Centinela y las torretas están ahora en tu inventario. Llévalos en la mano fuera de la ciudad y haz clic derecho en el suelo para colocarlos.",
@@ -48,11 +62,11 @@
      "Si te toca un gorro o un aura que ya tienes, recibes vales. Canjéalos en &eMi colección &fpor el que te falte."
     ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
-     "El menú de &e/concurso &fes más claro y te dice qué toca hacer en cada momento."
+     "El menú de &e/concurso &fes más claro e indica el siguiente paso en cada momento."
     ]},
     {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
-     {"texto": "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente.", "solo": "java"},
-     "Si te eliminan o miras una partida, vuelas sobre el escenario y no te pierdes nada."
+     {"texto": "Cuando te apuntas a un juego, el aviso permanece en la parte superior y muestra quién se apunta.", "solo": "java"},
+     "Si te eliminan o miras una partida, vuelas sobre el escenario y sigues la acción."
     ]},
     {"icono": "writable_book", "titulo": "Chat", "solo": "java", "cambios": [
      "Los administradores llevan un escudo rojo delante de su nombre, en el chat y en la lista de jugadores.",
@@ -62,7 +76,10 @@
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
      "Cada menú tiene ahora su color y su paisaje: verde en tu casa, dorado en las monedas, granate en la armería, morado en el baúl.",
+     "Tus monedas se ven en oro, junto a un montón que crece cuantas más tienes.",
+     {"texto": "Los eventos, los juegos y otras opciones llevan de fondo una foto del lugar.", "solo": "java"},
      "Antes de borrar, quitar o retirar algo, el juego te pregunta si estás seguro.",
+     "Las recetas de &e/recetas &ftienen el mismo diseño que el resto de los menús.",
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."
     ]},
     {"icono": "spyglass", "titulo": "Gráficos", "solo": "java", "cambios": [
@@ -73,6 +90,13 @@
      "Viaja hasta tu tumba por 100 monedas: escribe &e/tumba &fy elige &eViajar&f.",
      {"texto": "Con CalvosCraft Launcher, verás tus tumbas de las últimas 24 horas si están a menos de un kilómetro.", "solo": "java"},
      {"texto": "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas.", "solo": "java"}
+    ]},
+    {"icono": "ender_pearl", "titulo": "Minecraft Bedrock", "solo": "bedrock", "cambios": [
+     "La descarga al entrar ocupa menos, y también la memoria que usan las esculturas y los carteles.",
+     "En &e/perfil&f, dentro de &eAjustes&f, eliges si tus amigos de Java te ven en su mapa.",
+     "Escribe &e/recetas &fy el nombre de un objeto: eliges en una lista y ves cómo se fabrica.",
+     "Los menús son más cortos: cada botón explica lo suyo y no se repite nada.",
+     "Escribe &e/java &fpara saber qué desbloquea la versión de Java."
     ]}
    ]
   },
@@ -90,7 +114,7 @@
     {"icono": "shield", "titulo": "Protege tu base", "cambios": [
      "Pide gratis en la Armería tu primer Centinela, el escudo que protege tu base, y colócalo con &e/base &ffuera de la ciudad. Solo tú y tus amigos podréis construir y abrir cofres alrededor.",
      "Añade torretas por 400 monedas y cárgalas con flechas. Haz clic derecho en una para elegir a quién dispara.",
-     "Con un aparato pirata, de 300 monedas, puedes asaltar la base de otro jugador: supera la prueba de colores y tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."
+     "Con un aparato pirata, de 300 monedas, puedes asaltar la base de otro jugador: supera la prueba de colores y tendrás 3 minutos para conseguir hasta 5 pilas de sus cofres."
     ]},
     {"icono": "compass", "titulo": "Descubre la ciudad", "cambios": [
      "Escribe &e/descubrir &fy sigue la flecha hasta las tiendas, la noria, las estatuas y los demás lugares de la ciudad.",
@@ -98,7 +122,7 @@
      "Cuando haya un lugar nuevo, el chat te avisará al entrar y te llevará hasta él."
     ]},
     {"icono": "emerald", "titulo": "Monedas y misiones", "cambios": [
-     "Candela compra más cosas cada día y las paga mejor. Algunos días también pide cosas fáciles, como balas de heno.",
+     "Candela compra más objetos cada día y los paga mejor. Algunos días también pide objetos sencillos, como balas de heno.",
      "Puedes completar cuatro capítulos de los vecinos al día."
     ]},
     {"icono": "oak_door", "titulo": "Salidas y alrededores", "cambios": [
@@ -118,7 +142,7 @@
      "Aparecen algo menos de enemigos."
     ]},
     {"icono": "grass_block", "titulo": "Modo creativo", "cambios": [
-     "Termina en cuanto te alejas más de 10 bloques de tu parcela o subes más de 80. Bajas sin hacerte daño y recuperas tus cosas."
+     "Termina en cuanto te alejas más de 10 bloques de tu parcela o subes más de 80. Bajas sin hacerte daño y recuperas tus objetos."
     ]}
    ]
   },
@@ -143,7 +167,7 @@
      "Cada misión de la semana da 150 monedas, en lugar de 100.",
      "El regalo diario de Ivy es ahora de 50 a 110 monedas, y algunos días incluye una tirada gratis por sorpresa.",
      "En la Calvomática también puedes ganar tiradas gratis.",
-     "Cuando alguien abre el cofre del globo de carga, el chat te dice quién se ha llevado el premio."
+     "Cuando alguien abre el cofre del globo de carga, el chat muestra quién ha conseguido el premio."
     ]},
     {"icono": "recovery_compass", "titulo": "Tumba", "cambios": [
      "Si mueres otra vez mientras tu tumba sigue protegida, tus objetos se reúnen en ella. Si te derrota otro jugador, aparece una tumba aparte.",
@@ -152,10 +176,10 @@
     ]},
     {"icono": "lantern", "titulo": "Luz en la mano", "cambios": [
      "Lleva una antorcha o un farol en cualquiera de las dos manos y te iluminará al caminar.",
-     {"texto": "Escribe &e/mano &fpara pasar a la otra mano lo que sujetas.", "solo": "bedrock"}
+     {"texto": "Escribe &e/mano &fpara cambiar de mano el objeto que sujetas.", "solo": "bedrock"}
     ]},
     {"icono": "red_bed", "titulo": "Dormir y tiempo", "cambios": [
-     "Se hace de día en cuanto duerme la mitad de los jugadores.",
+     "Amanece en cuanto duerme la mitad de los jugadores.",
      "Llueve con menos frecuencia."
     ]},
     {"icono": "goat_horn", "titulo": "Menús y avisos", "solo": "java", "cambios": [
@@ -185,7 +209,7 @@
     ]},
     {"icono": "painting", "titulo": "Concurso de construcción", "cambios": [
      "Cada lunes sale un tema. Construye en tu parcela y preséntala con &e/concurso&f.",
-     "El domingo se vota de 20:00 a 21:30, y la parcela ganadora luce el cartel «Obra de la semana»."
+     "La votación es el domingo, de 20:00 a 21:30, y la parcela ganadora luce el cartel «Obra de la semana»."
     ]},
     {"icono": "writable_book", "titulo": "Misiones semanales", "cambios": [
      "Cinco misiones nuevas cada lunes, una de ellas entre todo el servidor. Consúltalas con &e/perfil semana&f."

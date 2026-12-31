@@ -3,6 +3,7 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AvatarRendererMixin",
     "AbstractContainerScreenMixin",
     "MultiPlayerGameModeMixin",
     "EditBoxAccessor",
@@ -122,6 +123,7 @@
     "ProjectileMixin",
     "RaidsMixin",
     "RandomStateMixin",
+    "RecetasTituloMixin",
     "RecogerMixin",
     "ScoreboardMixin",
     "SculkSpreaderMixin",
