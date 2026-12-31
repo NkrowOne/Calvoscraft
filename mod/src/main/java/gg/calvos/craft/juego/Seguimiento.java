@@ -295,7 +295,7 @@ public final class Seguimiento {
 			if (r == null || Proteccion.ciudad(j) && r.llegado() && Descubre.conoce(j, clave)) {
 				olvidar(l);
 			} else if (Proteccion.ciudad(j)) {
-				return new Meta(l.busca, Descubre.acude(r.nombre()), r.sitio(), Indicacion.lugar(clave), r.lleno(), BossEvent.BossBarColor.WHITE, true);
+				return new Meta(l.busca, Descubre.acude(r.nombre()), r.sitio(), Indicacion.lugar(clave), 1, BossEvent.BossBarColor.WHITE, true);
 			}
 		} else if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);

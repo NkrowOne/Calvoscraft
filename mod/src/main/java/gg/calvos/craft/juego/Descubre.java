@@ -158,7 +158,7 @@ public final class Descubre {
 	// --- Para la línea de arriba ------------------------------------------------------------------------------
 
 	/** @param llegado si ya está allí */
-	record Rumbo(String nombre, Vec3 sitio, float lleno, boolean llegado) {
+	record Rumbo(String nombre, Vec3 sitio, boolean llegado) {
 	}
 
 	/** Lo que se enseña mientras se busca ese lugar, o null si ha dejado de existir. */
@@ -167,8 +167,7 @@ public final class Descubre {
 		if (l == null) {
 			return null;
 		}
-		List<Lugar> todos = todos(j);
-		return new Rumbo(l.nombre, l.sitio.apply(j), todos.stream().filter(x -> conoce(j, x.clave)).count() / (float) todos.size(), en(j, l));
+		return new Rumbo(l.nombre, l.sitio.apply(j), en(j, l));
 	}
 
 	/** Todo lo que lleva a un sitio de la ciudad se dice igual: «Acude a la Armería», en la línea de arriba. */
