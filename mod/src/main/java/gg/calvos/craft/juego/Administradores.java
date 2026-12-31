@@ -176,7 +176,15 @@ public final class Administradores {
 			return false;
 		}
 		String[] trozos = texto.strip().split("\\s+");
+		// Así lo pide el mapa de Xaero, también el de un modpack antiguo. «/tp X Y Z» y «/tp Nombre», escritos en el chat, siguen valiendo.
+		if ((raiz.equals("tp") || raiz.equals("teleport")) && trozos.length > 1 && trozos[1].equals("@s")) {
+			j.sendSystemMessage(Texto.aviso("&cEl mapa no permite teletransportarse. &fElige «Guíame hasta allí» para llegar a pie."));
+			return true;
+		}
 		UUID contra = trozos.length > 1 ? Parcelas.buscar(trozos[1]) : null;
+		if (contra == null && trozos.length > 1) {
+			contra = Parcelas.deBedrock(trozos[1]);
+		}
 		if (contra != null) {
 			if (SANCIONES.contains(raiz) && esPrincipal(contra) && (!principal(quien) || fijo(contra))) {
 				j.sendSystemMessage(Texto.aviso("&cNo puedes sancionar a " + Parcelas.nombre(contra) + ": es administrador principal."));
@@ -390,7 +398,7 @@ public final class Administradores {
 	static void nombrar(ServerPlayer j, String nombre) {
 		UUID id = Parcelas.buscar(nombre);
 		if (id == null) {
-			lista(j, nombre.isEmpty() ? "&cEscribe un nombre." : "&cNo se encuentra a " + nombre.replace("&", "") + ". Debe haber entrado al menos una vez.");
+			lista(j, nombre.isEmpty() ? "&cEscribe un nombre." : "&c" + Parcelas.ausente(nombre));
 		} else if (esAdmin(id)) {
 			detalle(j, id, "&f" + Parcelas.nombre(id) + " ya es administrador.");
 		} else {

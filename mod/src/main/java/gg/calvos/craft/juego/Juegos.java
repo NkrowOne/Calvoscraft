@@ -1104,7 +1104,7 @@ public final class Juegos {
 		for (Jugador p : DENTRO.values()) {
 			boolean gana = ganan.contains(p);
 			int cobra = cobran.getOrDefault(Partida.id(p), 0);
-			String paga = !p.juega ? "" : cobra > 0 ? "&e+" + cobra + " monedas" : "";
+			String paga = !p.juega ? "" : cobra > 0 ? "&e+¤" + cobra : "";
 			// Los nombres van debajo, en pequeño: en grande no caben en una ventana pequeña.
 			String quien = gana || ganan.isEmpty() ? "" : ganan.size() > 2 ? "&e" + ganan.size() + " jugadores" : quienes;
 			titulo(
@@ -1149,10 +1149,10 @@ public final class Juegos {
 		for (Jugador p : DENTRO.values()) {
 			boolean gana = !empate && ganan.contains(p);
 			int cobra = cobran.getOrDefault(Partida.id(p), 0);
-			titulo(p.j, gana ? ganan.size() > 1 ? "&6&l¡Ganáis!" : "&6&l¡Has ganado!" : partida.resultado(), partida.tanteo() + (cobra > 0 ? " &7· &e+" + cobra + " monedas" : ""), 0, FINAL - 20, 10);
+			titulo(p.j, gana ? ganan.size() > 1 ? "&6&l¡Ganáis!" : "&6&l¡Has ganado!" : partida.resultado(), partida.tanteo() + (cobra > 0 ? " &7· &e+¤" + cobra : ""), 0, FINAL - 20, 10);
 			sonar(p.j, gana ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 0.8F, 1);
 			if (p.juega) {
-				p.j.sendSystemMessage(Texto.aviso(partida.resultado().replace("&l", "") + "&f, " + partida.tanteo() + "&f. " + (cobra > 0 ? "&e+" + cobra + " monedas&f." : "")));
+				p.j.sendSystemMessage(Texto.aviso(partida.resultado().replace("&l", "") + "&f, " + partida.tanteo() + "&f. " + (cobra > 0 ? "&e+¤" + cobra + "&f." : "")));
 				if (torneo) {
 					Torneo.clasificacion(p.j);
 				}
@@ -1176,7 +1176,7 @@ public final class Juegos {
 		Map<UUID, Integer> cobran = Marcador.repartir(puntos, monedas, List.of());
 		for (Jugador p : DENTRO.values()) {
 			int cobra = cobran.getOrDefault(Partida.id(p), 0);
-			String que = !p.juega || paga == 0 ? "" : cobra > 0 ? "&e+" + cobra + " monedas" : "";
+			String que = !p.juega || paga == 0 ? "" : cobra > 0 ? "&e+¤" + cobra : "";
 			titulo(p.j, gana ? "&6&l¡Victoria!" : n == 1 ? "&c&lHas caído" : "&c&lHabéis caído", que, 0, FINAL - 20, 10);
 			sonar(p.j, gana ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_BURP, 0.8F, gana ? 1 : 0.6F);
 			if (p.juega) {

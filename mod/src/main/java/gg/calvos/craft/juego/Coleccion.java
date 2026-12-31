@@ -156,10 +156,10 @@ final class Coleccion {
 	private static Pieza comprable(ServerPlayer j, Clase c, Capricho x) {
 		UUID id = j.getUUID();
 		boolean entrada = c == Clase.ENTRADA, puesto = x.equals(c.puesto(id)), suyo = c.tiene(id, x);
-		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por " + x.precio(), x.precio(), "¿Comprar «" + x.nombre() + "» por " + x.precio() + " monedas?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
+		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por ¤" + x.precio(), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + x.precio() + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
 		return new Pieza(
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
-			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : x.precio() + " monedas",
+			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + x.precio(),
 			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
 		);
 	}
@@ -191,11 +191,7 @@ final class Coleccion {
 	// --- Auras ----------------------------------------------------------------------------------------------
 
 	private static Accion calvomatica() {
-		return Accion.ir("Ir a la Calvomática", j -> {
-			if (Viajes.enCasa(j)) {
-				MenuCalvomatica.abrir(j, Premios.Capsula.CLASICA);
-			}
-		});
+		return Accion.ir("Ir a la Calvomática", j -> Calvomatica.ir(j, Premios.Capsula.CLASICA));
 	}
 
 	/** Si ya tiene ese adorno: puesto, en el inventario o en el baúl. */
@@ -412,8 +408,8 @@ final class Coleccion {
 	private static Pieza premio(ServerPlayer j, Monumento m, Premio p) {
 		UUID id = j.getUUID();
 		boolean suyo = Recompensas.tiene(id, m, p);
-		String pide = p.precio > 0 ? Math.min(Parcelas.aportado(id, m), p.precio) + " de " + p.precio + " monedas" : "Del 1.º al " + p.puestos + ".º";
-		String como = p.precio > 0 ? "Se consigue al aportar " + p.precio + " monedas " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + ".";
+		String pide = p.precio > 0 ? Math.min(Parcelas.aportado(id, m), p.precio) + " de ¤" + p.precio : "Del 1.º al " + p.puestos + ".º";
+		String como = p.precio > 0 ? "Se consigue al aportar ¤" + p.precio + " " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + ".";
 		String clave, que = como, pie = suyo ? "Conseguido" : pide;
 		Estado e = suyo ? Estado.TIENE : Estado.FALTA;
 		Accion a = suyo ? null : conseguir(j, m, p);

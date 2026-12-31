@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.GuiGraphicsExtractorAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -188,11 +189,24 @@ final class Pintor {
 	}
 
 	int mide(String cual, String texto) {
+		if (Precio.lleva(texto)) {
+			int[] n = {0};
+			Precio.repartir(texto, t -> n[0] += this.mide(cual, t), t -> n[0] += this.mide(cual, String.valueOf(Precio.MONEDA)) + this.mide(cual, t));
+			return n[0];
+		}
 		return this.letra.width(this.letra(cual, texto));
 	}
 
 	/** Escribe con la línea base en y. Devuelve lo que ocupa. */
 	int texto(String cual, String texto, float x, float base, int color) {
+		if (Precio.lleva(texto)) {
+			int[] n = {0};
+			Precio.repartir(texto, t -> n[0] += this.texto(cual, t, x + n[0], base, color), t -> {
+				n[0] += this.texto(cual, String.valueOf(Precio.MONEDA), x + n[0], base, color & 0xFF000000 | Precio.moneda(color));
+				n[0] += this.texto(cual, t, x + n[0], base, Precio.tono(color));
+			});
+			return n[0];
+		}
 		Component c = this.letra(cual, texto);
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x), this.encajar(base) - 7);

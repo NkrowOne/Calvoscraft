@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -61,7 +62,7 @@ public final class Paqueteria {
 	private static final int LETRAS_MAXIMAS = 40_000;
 	/** Cuánto se recuerda un envío después de recogerse entero. */
 	private static final long RECUERDO = 14 * 24 * 60 * 60_000L;
-	private static final int POR_PAGINA = 6, OFRECIDOS = 6;
+	private static final int POR_PAGINA = 6;
 	private static final Gson GSON = new GsonBuilder().create();
 
 	/** Un objeto enviado. Lo que se recoge a medias, por falta de sitio, sigue pendiente con lo que quede. */
@@ -182,8 +183,7 @@ public final class Paqueteria {
 
 	/** El dueño del buzón: quien ha unido su cuenta de Bedrock a la de Java tiene uno solo. */
 	private static UUID titular(UUID id) {
-		Cuentas.Java java = Cuentas.de(id);
-		return java == null ? id : java.id();
+		return Cuentas.titular(id);
 	}
 
 	/** Lo que hay por recoger en ese buzón, de lo más antiguo a lo más nuevo. */
@@ -229,7 +229,7 @@ public final class Paqueteria {
 
 	/** Lo que es de cada uno no cambia de manos, tampoco dentro de una caja o de un saco. */
 	static boolean personal(ItemStack i) {
-		return ObjetoBase.es(i) || Recompensas.dueno(i) != null
+		return ObjetoBase.es(i) || Recompensas.dueno(i) != null || Propio.es(i)
 			|| i.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().anyMatch(Paqueteria::personal)
 			|| i.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY).itemCopies().anyMatch(Paqueteria::personal);
 	}
@@ -450,31 +450,26 @@ public final class Paqueteria {
 		}
 	}
 
-	/** A quién: primero, los que están conectados y aquellos a los que ya se ha enviado algo; con el nombre se llega a cualquiera. */
-	static void destinatario(ServerPlayer j, String error) {
-		if (impide(j)) {
-			return;
+	/** A quién: antes de escribir se ofrecen los que están en línea y aquellos a los que ya se ha enviado algo. */
+	private static final Buscador.Uso PARA = Buscador.uso(new Buscador.Uso(
+		FIGURA, ENVIAR, "¿Para quién es?", "/paquetes enviar %s",
+		j -> Stream.of(Ventanas.conectados(j).stream().map(Parcelas::buscar).filter(Objects::nonNull), envios(j.getUUID()).stream().map(p -> p.para), Parcelas.suyos(j.getUUID())).flatMap(s -> s),
+		h -> h.cuenta() + (h.enLinea() ? " · En línea" : " · Lo recogerá cuando entre"), "/paquetes"
+	));
+
+	static void destinatario(ServerPlayer j, String escrito, String error) {
+		if (!impide(j)) {
+			Buscador.abrir(j, PARA, escrito, error);
 		}
-		List<String> conectados = Ventanas.conectados(j);
-		Stream<String> conocidos = Stream.concat(envios(j.getUUID()).stream().map(p -> Parcelas.nombre(titular(p.para))), Parcelas.amigos(j.getUUID()).stream());
-		List<ActionButton> botones = new ArrayList<>();
-		botones.add(Ventanas.principal(Ventanas.boton(Formularios.usa(j) ? "Escribir el nombre" : "Continuar", null, 220, Ventanas.plantilla("paquetes enviar $(nombre)"))));
-		Stream.concat(conectados.stream(), conocidos).distinct().filter(n -> !n.equals(j.getGameProfile().name())).limit(OFRECIDOS).forEach(n ->
-			botones.add(Ventanas.deJugador(n, "&f" + n, conectados.contains(n) ? "&7Está en línea" : "&7Lo recogerá cuando entre", 220, Ventanas.orden("/paquetes enviar " + n)))
-		);
-		Ventanas.abrir(
-			j, "&l" + ENVIAR, true, DialogAction.CLOSE, List.of(Ventanas.texto(error != null ? "&c" + error : "&f¿Para quién es?")),
-			List.of(Ventanas.campo("nombre", "Nombre del jugador", 32)), botones, Ventanas.boton("Volver", null, 100, Ventanas.orden("/paquetes")), 1
-		);
 	}
 
 	static void preparar(ServerPlayer j, String nombre) {
 		if (impide(j)) {
 			return;
 		}
-		UUID id = nombre.isBlank() ? null : Parcelas.buscar(nombre.strip());
+		UUID id = Buscador.elegido(nombre);
 		if (id == null) {
-			destinatario(j, nombre.isBlank() ? "Escribe el nombre del destinatario." : "Nadie llamado «" + Escritura.limpio(nombre.strip()) + "» ha entrado en el servidor.");
+			destinatario(j, nombre, null);
 			return;
 		}
 		UUID para = titular(id);
@@ -485,7 +480,7 @@ public final class Paqueteria {
 				: "Ya tienes " + POR_REMITENTE + " objetos en el buzón de " + Parcelas.nombre(para) + ". Podrás enviarle más cuando los recoja.";
 		}
 		if (pega != null) {
-			destinatario(j, pega);
+			destinatario(j, "", pega);
 			return;
 		}
 		MenuEnvio.abrir(j, para);

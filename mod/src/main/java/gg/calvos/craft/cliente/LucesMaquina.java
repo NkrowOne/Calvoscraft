@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 public final class LucesMaquina {
 	private static JsonArray luces;
 	/** Donde chispean el cristal y las monedas, en píxeles del cofre. */
-	private static final float[][] CHISPAS = {{34, 27}, {58, 33}, {46, 41}, {27.5F, 103.5F}, {41, -4}, {85, 95}, {7, 95}, {51, -5}};
+	private static final float[][] CHISPAS = {{33, 30}, {59, 37}, {46, 46}, {41, -3}, {86, 107}, {7, 107}, {51, -4}};
 
 	private LucesMaquina() {
 	}
@@ -60,10 +60,10 @@ public final class LucesMaquina {
 		}
 		float u = p.unidad(), centro = 93 + 100 * cuanto - 10;
 		p.alfa = 1;
-		for (int f = 0; f < 18; f++) {
+		for (int f = 0; f < 25; f++) {
 			float a = Math.max(94.5F, centro - f * 0.45F), b = Math.min(171.5F, centro + 9 - f * 0.45F);
 			if (b > a) {
-				p.caja(a / u, (87.6F + f) / u, (b - a) / u, 1 / u, 0, 0x48FFFFFF);
+				p.caja(a / u, (92.2F + f) / u, (b - a) / u, 1 / u, 0, 0x48FFFFFF);
 			}
 		}
 	}

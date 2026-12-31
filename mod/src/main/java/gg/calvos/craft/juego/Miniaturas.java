@@ -441,7 +441,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			} else if (suya) {
 				MenuColeccion.obra(j, m.obra, m.clave + "/miniatura", false);
 			} else {
-				j.sendSystemMessage(Texto.de("&6" + Parcelas.nombre(dueno) + " &faportó &e" + Parcelas.aportado(dueno, m.obra) + " monedas &f" + m.obra.a()), true);
+				j.sendSystemMessage(Texto.de("&6" + Parcelas.nombre(dueno) + " &faportó &e¤" + Parcelas.aportado(dueno, m.obra) + " &f" + m.obra.a()), true);
 			}
 		}
 		return true;

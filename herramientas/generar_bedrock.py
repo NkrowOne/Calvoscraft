@@ -117,6 +117,7 @@ def abrir(f):
 def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
     """Los cubos de un modelo de Java, por capas: «fijo», «luz» (brilla) o el nombre de una textura animada. lugar: dónde cae el centro del modelo, en píxeles de Bedrock."""
     modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
+    tenidos = json.loads((RES / f"items/{ruta}.json").read_text())["model"].get("tints") if ruta.startswith("rotulo/") else None
     capas = {}
     for e in modelo["elements"]:
         a, b = ([(v - 8) * escala for v in e[q]] for q in ("from", "to"))
@@ -144,6 +145,12 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
                     im = im.crop((0, 0, im.width, json.loads(meta.read_text())["animation"].get("height", im.width)))
                 capa, y0 = "luz" if e.get("light_emission") else "fijo", atlas.poner(str(f), im)
             u0, v0, u1, v1 = c["uv"]
+            if tenidos and "tintindex" in c and (u1 - u0) * im.width < 16 > (v1 - v0) * im.height:
+                # El canto liso de un rótulo (generar_rotulos.py): Bedrock no tiñe las figuras, así que su color oscurecido va en el dibujo.
+                k = tenidos[c["tintindex"]]["value"] & 255
+                liso = tuple(v * k // 255 for v in im.getpixel((int((u0 + u1) / 32 * im.width), int((v0 + v1) / 32 * im.height)))[:3])
+                im = Image.new("RGBA", (4, 4), (*liso, 255))
+                y0, (u0, v0, u1, v1) = atlas.poner(str(liso), im), (4, 4, 12, 12)
             if cara in ("up", "down"):
                 u0, v0, u1, v1 = u1, v1, u0, v0
             kx, ky = im.width / 16, im.height / 16
@@ -307,18 +314,20 @@ def globo(texto):
     f = fuente(10 * n, 600)
     moneda = Image.open(RES / "textures/gui/monedas/moneda.png").convert("RGBA")
     moneda = moneda.resize((round(13 * n * moneda.width / moneda.height), 13 * n), Image.Resampling.LANCZOS)
-    mide = lambda q: f.getlength(q.replace("¤", "")) + q.count("¤") * moneda.width
-    anchos = [sum(mide(q) + n * ("¤" in q) for _, q in s) for s in lineas]
+    mide = lambda q: f.getlength(q.replace("¤", "")) + q.count("¤") * (moneda.width + n)
+    anchos = [sum(mide(q) for _, q in s) for s in lineas]
     im = Image.new("RGBA", (round(max(anchos)) + 12 * n, (len(lineas) * 10 + 6) * n))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 5 * n, fill=(30, 26, 44, 255))
     for i, (s, ancho) in enumerate(zip(lineas, anchos)):
         x = (im.width - ancho) / 2
         for c, q in s:
-            d.text((x, (i * 10 + 11.4) * n), q.replace("¤", ""), fill=(*COLORES[c], 255), font=f, anchor="ls")
-            x += mide(q)
-            if "¤" in q:
-                im.alpha_composite(moneda, (round(x) - moneda.width + n, round((i * 10 + 8) * n - moneda.height / 2)))
+            for k, parte in enumerate(q.split("¤")):
+                if k:
+                    im.alpha_composite(moneda, (round(x) + (0 if parte else n), round((i * 10 + 8) * n - moneda.height / 2)))
+                    x += moneda.width + n
+                d.text((x, (i * 10 + 11.4) * n), parte, fill=(*COLORES[c], 255), font=f, anchor="ls")
+                x += f.getlength(parte)
     return im, im.width / n, im.height / n
 
 
@@ -335,11 +344,12 @@ def monedas_suerte():
     lista = lambda n: [int(q) for q in re.search(rf"\b{n} = \{{(.+?)\}};", java)[1].split(",")]
     tres, dos, apuestas = lista("TRES"), lista("DOS"), sorted({int(q) for q in re.findall(r'new Tema\("\w+", (\d+)', java)})
     assert apuestas == [10, 25, 50]
-    grandes = {(v * a, 1.1) for v in tres[1:4] for a in apuestas}
-    normales = {(v * a, 0.8) for v in {*tres[1:], *dos} - {0} for a in apuestas}
+    premios = {(v * a, 1.3) for v in tres[1:4] for a in apuestas} | {(v * a, 1.1) for v in {*tres[4:], *dos} - {0} for a in apuestas}
     rueda = {(v, 2) for v in lista("GAJOS") if v > 0}
     pagos = [(f"&c&l-{a}¤", 0.8, True) for a in apuestas] + [(f"&c&l-{re.search(r'PRECIO_RUEDA = (.+?);', java)[1]}¤", 1.6, True)]
-    return pagos + [(f"&e&l+{v}¤", e, True) for v, e in sorted(grandes | normales | rueda, key=lambda q: q[::-1])]
+    fichas = re.search(r"TIRADAS_FICHA = (\d+);", java)[1]
+    avisos = [(t, 2, True) for t in (f"&d&l{fichas} TIRADAS GRATIS\n&fpara la Calvomática", "&f&lSUERTE\n&fla próxima vez", "&a&l¡OTRA VEZ!")]
+    return pagos + [(f"&a&l+{v}¤", e, True) for v, e in sorted(premios | rueda, key=lambda q: q[::-1])] + avisos
 
 
 def senales():
@@ -665,10 +675,14 @@ def miniatura(forma, dibujo, medio, grande, lado):
 
 
 MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
+#: En Bedrock solo se ven en los menús: allí el objeto conserva el dibujo de Minecraft.
+SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "medusa", "kraken", "faraon", "minotauro", "warden", "espartano", "tridente", "lanza"}
 #: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
 BASES_ARMA = {
-    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon")},
-    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "enredadera": ["bow"], "ballesta": ["crossbow"],
+    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon", "escarcha", "calambre", "motosierra", "llave")},
+    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "ancla": ["mace"], "enredadera": ["bow"], "costillar": ["bow"], "ballesta": ["crossbow"],
+    # Los de generar_aspectos.py. Sin escudos ni lanza: con otro objeto, Bedrock no sabría usarlos.
+    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha", "katana", "ropera", "mandoble")}, "maza_bridas": ["mace"], "lucero": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "arco_plata": ["bow"], "ballesta_caza": ["crossbow"], "ballesta_repeticion": ["crossbow"],
 }
 
 
@@ -785,6 +799,9 @@ def gorros():
                         "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
             "render_controllers": ["controller.render.item_default"]}}})
         guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
+        if arma and m.split("/")[-1] in SOLO_DIBUJO:
+            for f in (f"attachables/{n}.json", f"textures/entity/gorro/{n}.png", f"models/entity/gorro/{n}.geo.json", f"animations/gorro/{n}.animation.json"):
+                (BEDROCK / f).unlink()
         iconos[f"calvoscraft_{n}"] = {"textures": f"textures/items/calvoscraft/{n}"}
         definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
                              "components": {"minecraft:max_stack_size": 16 if "pizza" in m else 1, **({"minecraft:food": {"nutrition": 10, "saturation": 14, "can_always_eat": False}, "minecraft:consumable": {"consume_seconds": 1.6, "animation": "eat"}} if "pizza" in m else {} if arma else {"minecraft:equippable": {"slot": "head"}})}})

@@ -57,9 +57,12 @@ public final class Torretas {
 		return e instanceof Mob && fuente.getDirectEntity() instanceof Flecha;
 	}
 
-	/** De quién es la base. */
+	static String deQuien(Bases.Base b) {
+		return "&fBase protegida de &6" + Parcelas.nombre(b.dueno);
+	}
+
 	static void aviso(ServerPlayer j, Bases.Base b) {
-		j.sendSystemMessage(Texto.de("&fBase protegida de &6" + Parcelas.nombre(b.dueno)), true);
+		j.sendSystemMessage(Texto.de(deQuien(b)), true);
 	}
 
 	static void tick(ServerLevel nivel) {

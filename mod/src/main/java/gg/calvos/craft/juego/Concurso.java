@@ -476,7 +476,7 @@ public final class Concurso {
 			Discord.ivy("🏆 **" + quienes + "** " + (ganan.size() > 1 ? "ganan" : "gana") + " el concurso de construcción. Tema: " + tema());
 		}
 		for (Puesto x : l) {
-			contar(servidor, x.quien, "&6" + x.puesto + ".º puesto &fen el concurso de construcción, con &e" + votos(x.votos) + "&f. &e+" + cobran.get(x.quien) + " monedas"
+			contar(servidor, x.quien, "&6" + x.puesto + ".º puesto &fen el concurso de construcción, con &e" + votos(x.votos) + "&f. &e+¤" + cobran.get(x.quien)
 				+ (x.puesto == 1 ? "&f. Tu parcela lleva el cartel de &6Obra de la semana&f." : "&f."));
 			ServerPlayer j = servidor.getPlayerList().getPlayer(x.quien);
 			if (j != null && x.puesto == 1 && !Juegos.juega(j)) {

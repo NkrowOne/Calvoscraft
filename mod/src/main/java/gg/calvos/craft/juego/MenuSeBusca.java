@@ -21,7 +21,9 @@ final class MenuSeBusca extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_se_busca.json", "busca_menu"), COMUN = MenuMisiones.LAMINA;
 	private static final int TINTA = 0x4A2A14, SELLO = 0x9E2B25;
 	private static final int[] IMPORTES = {50, 200, 500};
-	private static final int CARTELES = 3, CONECTADOS = 8;
+	private static final int CARTELES = 3;
+	/** Con el panel entero: los de los carteles grandes y seis más debajo. */
+	private static final int BUSCADOS = 9;
 
 	private enum Pantalla {
 		CARTELES, ELEGIR, PAGAR
@@ -67,10 +69,19 @@ final class MenuSeBusca extends Compras {
 
 	private int hojas() {
 		return Math.max(1, switch (this.pantalla) {
-			case CARTELES -> Math.ceilDiv(SeBusca.buscados().size(), CARTELES);
-			case ELEGIR -> Math.ceilDiv(this.conectados().size(), CONECTADOS);
+			case CARTELES -> Math.ceilDiv(SeBusca.buscados().size(), this.buscados());
+			case ELEGIR -> Math.ceilDiv(this.conectados().size(), this.caben());
 			case PAGAR -> 1;
 		});
+	}
+
+	private int buscados() {
+		return this.entero() ? BUSCADOS : CARTELES;
+	}
+
+	/** Cuántos conectados se ven a la vez. */
+	private int caben() {
+		return this.entero() ? 10 : 8;
 	}
 
 	private <T> List<T> trozo(List<T> l, int caben) {
@@ -100,7 +111,7 @@ final class MenuSeBusca extends Compras {
 				this.contestar(impide);
 			});
 		}
-		return this.compra("Pagar " + n, n, "¿Pagar " + n + " monedas?", () -> {
+		return this.compra("Pagar ¤" + n, n, "¿Pagar ¤" + n + "?", () -> {
 			boolean bien = SeBusca.ofrecer(this.jugador, this.quien, n);
 			this.sonar(bien);
 			this.ir(Pantalla.CARTELES, null);
@@ -119,14 +130,27 @@ final class MenuSeBusca extends Compras {
 	/** @param mas lo que se le va a añadir */
 	private void cartel(MutableComponent t, int columna, UUID id, int mas) {
 		int x = 7 + 54 * columna;
-		t.append(LAMINA.pieza(arte("cartel", columna))).append(LAMINA.centrar("busca_nombre", 6, x + 27, MenuColeccion.recortar(Parcelas.nombre(id), 6, 44), TINTA));
-		t.append(LAMINA.centrar("busca_paga", 9, x + 32, String.valueOf(SeBusca.cobra(SeBusca.pagado(id) + mas)), SELLO));
+		t.append(LAMINA.pieza(arte("cartel", columna))).append(LAMINA.centrar("busca_nombre", 6, x + 27, LAMINA.recortar(Parcelas.nombre(id), 6, 44), TINTA));
+		t.append(LAMINA.centrar("busca_paga", 10.5, x + 31.6, String.valueOf(SeBusca.cobra(SeBusca.pagado(id) + mas)), SELLO));
+	}
+
+	/** Un jugador en una línea: su cabeza, su nombre y lo que se paga por él. @param letra la línea, contando las de los dos sitios */
+	private void fila(MutableComponent t, String donde, int f, int letra, int lado, UUID id) {
+		int paga = SeBusca.cobra(SeBusca.pagado(id));
+		double x = 27 + 90 * lado;
+		t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray(donde).get(f).getAsJsonArray().get(lado).getAsString()))
+			.append(LAMINA.escribir("busca_ficha" + letra, 6, x, LAMINA.recortar(Parcelas.nombre(id), 6, 51), CLARO))
+			.append(LAMINA.escribir("busca_cobra" + letra, 5.6, x, paga == 0 ? "Sin recompensa" : "¤" + Texto.numero(paga), paga == 0 ? SUAVE : ORO));
+	}
+
+	private void pasos(MutableComponent t) {
+		t.append(Pie.rotulo("Cómo funciona", "")).append(Pie.ficha()).append(LAMINA.pieza(LAMINA.datos.get("pasos").getAsString()));
 	}
 
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			return Texto.de("&0&lSe busca &8· &0" + Texto.numero(this.saldo()) + " monedas");
+			return Texto.de("&0&lSe busca &8· &0¤" + Texto.numero(this.saldo()));
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "busca", "Se busca", frase);
 		if (this.hojas() > 1) {
@@ -134,7 +158,7 @@ final class MenuSeBusca extends Compras {
 		}
 		switch (this.pantalla) {
 			case CARTELES -> {
-				List<UUID> l = this.trozo(SeBusca.buscados(), CARTELES);
+				List<UUID> l = this.trozo(SeBusca.buscados(), this.buscados());
 				for (int i = 0; i < CARTELES; i++) {
 					if (i < l.size()) {
 						this.cartel(t, i, l.get(i), 0);
@@ -142,14 +166,24 @@ final class MenuSeBusca extends Compras {
 						t.append(LAMINA.pieza(arte("libre", i)));
 					}
 				}
+				if (l.size() <= CARTELES) {
+					this.pasos(t);
+				} else {
+					t.append(Pie.rotulo("También se buscan", ""));
+					for (int i = CARTELES; i < l.size(); i++) {
+						this.fila(t, "mas", (i - CARTELES) / 2, 5 + (i - CARTELES) / 2, i % 2 == 1 ? 0 : 1, l.get(i));
+					}
+				}
 			}
 			case ELEGIR -> {
-				List<ServerPlayer> l = this.trozo(this.conectados(), CONECTADOS);
+				List<ServerPlayer> l = this.trozo(this.conectados(), this.caben());
 				for (int i = 0; i < l.size(); i++) {
-					String nombre = Parcelas.nombre(l.get(i).getUUID());
-					t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("ficha").get(i / 2).getAsJsonArray().get(i % 2).getAsString()))
-						.append(LAMINA.escribir("busca_ficha" + i / 2, 5.8, 27 + i % 2 * 90, MenuColeccion.recortar(nombre, 5.8, 52), CLARO));
+					this.fila(t, "ficha", i / 2, i / 2, i % 2, l.get(i).getUUID());
 				}
+				if (l.isEmpty()) {
+					t.append(LAMINA.pieza(LAMINA.datos.get("nadie").getAsString())).append(LAMINA.centrar("busca_nadie", 7.4, 88, "Nadie disponible", CLARO)).append(LAMINA.centrar("busca_nadie0", 6.2, 88, "Vuelve cuando haya otros jugadores", SUAVE));
+				}
+				this.pasos(t);
 			}
 			case PAGAR -> {
 				this.cartel(t, 0, this.quien, this.importe);
@@ -158,12 +192,15 @@ final class MenuSeBusca extends Compras {
 					boolean este = IMPORTES[i] == this.importe;
 					t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("importe").get(i).getAsJsonArray().get(este ? 1 : 0).getAsString()))
 						.append(LAMINA.escribir("busca_importe" + i, 7, 76, String.valueOf(IMPORTES[i]), este ? ORO : CLARO));
-					String cobra = String.valueOf(SeBusca.cobra(IMPORTES[i]));
+					String cobra = "¤" + SeBusca.cobra(IMPORTES[i]);
 					t.append(LAMINA.escribir("busca_importe" + i, 7, 163 - LAMINA.ancho(cobra, 7), cobra, este ? VERDE : SUAVE));
 				}
+				int ya = SeBusca.cobra(SeBusca.pagado(this.quien));
+				t.append(LAMINA.centrar("busca_ya", 6.2, 116, ya == 0 ? "Todavía no tiene recompensa" : "Se suman a los ¤" + ya + " que ya tiene", SUAVE));
+				this.pasos(t);
 			}
 		}
-		return t.append(MenuMonedas.volver()).append(this.dibujar(this.orden()));
+		return t.append(this.pie(this.orden()));
 	}
 
 	// --- Los botones ------------------------------------------------------------------------------------------
@@ -178,14 +215,14 @@ final class MenuSeBusca extends Compras {
 
 	private ItemStack buscado(UUID id) {
 		int paga = SeBusca.cobra(SeBusca.pagado(id));
-		return this.cabeza(id, "&e" + Parcelas.nombre(id), paga == 0 ? "&7Nadie paga todavía por su derrota" : "&fRecompensa: &e" + paga + " monedas", "&7Gánale un combate fuera de la ciudad");
+		return this.cabeza(id, "&e" + Parcelas.nombre(id), paga == 0 ? "&7Nadie paga todavía por su derrota" : "&fRecompensa: &e¤" + paga, "&7Gánale un combate fuera de la ciudad");
 	}
 
 	/** Un cartel entero es un botón, y dentro va la cabeza, en grande. */
 	private void cartel(int columna, UUID id, boolean boton) {
 		ItemStack i = this.buscado(id);
 		if (boton) {
-			this.boton(this.dibujado ? 9 + 3 * columna : 20 + 2 * columna, 3, this.dibujado ? 4 : 1, i, q -> this.ir(Pantalla.PAGAR, id), 9.6 + 54 * columna, 36.8, 48.8, 68.4);
+			this.boton(this.dibujado ? 9 + 3 * columna : 20 + 2 * columna, 3, this.entero() ? 5 : this.dibujado ? 4 : 1, i, q -> this.ir(Pantalla.PAGAR, id), 9.2 + 54 * columna, 35.6, 49.6, 88);
 			this.icono(19 + 3 * columna, con(i.copy(), "cabeza_grande"));
 		} else if (this.dibujado) {
 			i.set(DataComponents.ITEM_NAME, Marca.poner(Component.empty(), "rotulo"));
@@ -199,22 +236,29 @@ final class MenuSeBusca extends Compras {
 	protected void rellenar() {
 		switch (this.pantalla) {
 			case CARTELES -> {
-				List<UUID> l = this.trozo(SeBusca.buscados(), CARTELES);
+				List<UUID> l = this.trozo(SeBusca.buscados(), this.buscados());
 				for (int i = 0; i < CARTELES; i++) {
 					if (i < l.size()) {
 						this.cartel(i, l.get(i), true);
 					} else if (this.dibujado) {
-						this.boton(9 + 3 * i, 3, 4, icono(Items.PAPER, "&eOfrecer recompensa", "&7Elige a quién y cuánto pagas"), q -> this.ir(Pantalla.ELEGIR, null), 9.6 + 54 * i, 36.8, 48.8, 68.4);
+						this.boton(9 + 3 * i, 3, this.entero() ? 5 : 4, icono(Items.PAPER, "&eOfrecer recompensa", "&7Elige a quién y cuánto pagas"), q -> this.ir(Pantalla.ELEGIR, null), 9.2 + 54 * i, 35.6, 49.6, 88);
 					}
+				}
+				for (int i = CARTELES; i < l.size(); i++) {
+					UUID id = l.get(i);
+					int f = (i - CARTELES) / 2, lado = (i - CARTELES) % 2, n = FICHA + 9 * f + 5 * lado;
+					ItemStack cara = this.buscado(id);
+					this.boton(n, 4, 1, cara, q -> this.ir(Pantalla.PAGAR, id), 5 + 90 * lado, 139.8 + 18 * f, 76, 15.8);
+					this.icono(n, cara);
 				}
 			}
 			case ELEGIR -> {
-				List<ServerPlayer> l = this.trozo(this.conectados(), CONECTADOS);
+				List<ServerPlayer> l = this.trozo(this.conectados(), this.caben());
 				for (int i = 0; i < l.size(); i++) {
 					UUID id = l.get(i).getUUID();
 					ItemStack cara = this.buscado(id);
 					int n = this.dibujado ? 9 + 9 * (i / 2) + 5 * (i % 2) : 10 + i + i / 7 * 2;
-					this.boton(n, this.dibujado ? 4 : 1, 1, cara, q -> this.ir(Pantalla.PAGAR, id), 5.6 + 90 * (i % 2), 35.6 + 18 * (i / 2), 75, 15.8);
+					this.boton(n, this.dibujado ? 4 : 1, 1, cara, q -> this.ir(Pantalla.PAGAR, id), 5 + 90 * (i % 2), 35.4 + 18 * (i / 2), 76, 15.8);
 					this.icono(n, cara);
 				}
 			}
@@ -225,13 +269,13 @@ final class MenuSeBusca extends Compras {
 					boolean este = n == this.importe;
 					this.boton(
 						this.dibujado ? 21 + 9 * i : 29 + 2 * i, this.dibujado ? 6 : 1, 1,
-						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + "Pagar " + n + " monedas", "&7Quien gane cobra &e" + SeBusca.cobra(n)),
+						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + "Pagar ¤" + n, "&7Quien gane cobra &e¤" + SeBusca.cobra(n)),
 						q -> {
 							this.importe = n;
 							this.seguro = false;
 							this.contestar(this.saludo());
 						},
-						62, 53.6 + 18 * i, 108, 15.4
+						62, 53.4 + 18 * i, 108, 15.4
 					);
 				}
 			}

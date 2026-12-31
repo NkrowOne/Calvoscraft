@@ -47,6 +47,7 @@ TRES = [int(v) for v in re.search(r"TRES = \{([\d, ]+)\}", JAVA)[1].split(",")]
 DOS = [int(v) for v in re.search(r"DOS = \{([\d, ]+)\}", JAVA)[1].split(",")]
 GAJOS = [int(v) for v in re.search(r"GAJOS = \{([-\d, ]+)\}", JAVA)[1].split(",")]
 FICHA, OTRA = -1, -2
+FICHAS = int(re.search(r"TIRADAS_FICHA = (\d+);", JAVA)[1])
 #: Lo que cuesta cada tragaperras y, en las que no pagan con monedas, cuántos objetos dan tres iguales de cada símbolo.
 APUESTAS = {t: int(a) for t, a in re.findall(r'new Tema\("(\w+)", (\d+)', JAVA)}
 OBJETOS = {t: [int(n or 0) for n in re.findall(r"null|premio\(Items\.\w+, (\d+)", f)] for t, f in re.findall(r'"(\w+)", new Premio\[\]\[\] \{\s*\{(.+?)\}', JAVA)}
@@ -460,7 +461,8 @@ def cara_rueda():
                 texto(q, (m, y), linea, alto, letra, 4, filo)
         elif g == FICHA:
             vale = Image.open(RES / "textures/item/premio_tirada.png").convert("RGBA").resize((132, 132), Image.Resampling.LANCZOS)
-            hoja.alpha_composite(vale, (round(m - 66), 48))
+            hoja.alpha_composite(vale, (round(m - 66), 26))
+            texto(q, (m, 172), f"×{FICHAS}", 62, letra, 6, filo)
         else:
             texto(q, (m, 104), str(g), 104 if g < 100 else 84, letra, 7, filo)
         im.alpha_composite(hoja.rotate(-i * paso, Image.Resampling.BICUBIC))
