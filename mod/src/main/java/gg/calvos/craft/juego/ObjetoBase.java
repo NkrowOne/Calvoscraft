@@ -51,7 +51,7 @@ public final class ObjetoBase extends Item implements PolymerItem {
 		"Ni la muerte os separa: tu Centinela sigue contigo.",
 		"Has caído, pero tu Centinela no te abandona.",
 		"Tu Centinela ha vuelto contigo del otro lado. No pregunta: solo protege.",
-		"Tus cosas esperan en la tumba. Tu Centinela, a tu lado.",
+		"Tus objetos esperan en la tumba. Conservas tu Centinela.",
 		"Fiel hasta el final, y después también: tu Centinela sigue contigo.",
 		"Tu Centinela ha salido de esta mejor que tú. Sigue en tu inventario.",
 		"Mueras donde mueras, tu Centinela vuelve contigo."
@@ -140,7 +140,7 @@ public final class ObjetoBase extends Item implements PolymerItem {
 		if (!falta) {
 			SIN_SITIO.remove(j.getUUID());
 		} else if (SIN_SITIO.add(j.getUUID())) {
-			j.sendSystemMessage(Texto.aviso("&cTienes el inventario lleno. &fDeja un hueco libre para recibir lo que tienes sin colocar de tu base"));
+			j.sendSystemMessage(Texto.aviso("&cTienes el inventario lleno. &fLibera un hueco para recibir los elementos de tu base sin colocar"));
 		}
 	}
 
@@ -250,7 +250,7 @@ public final class ObjetoBase extends Item implements PolymerItem {
 	}
 
 	public static void avisar(ServerPlayer j) {
-		j.sendSystemMessage(Texto.de("&fEsto no se puede tirar ni guardar: colócalo en tu base"), true);
+		j.sendSystemMessage(Texto.de("&fNo puedes tirar ni guardar este objeto: colócalo en tu base"), true);
 	}
 
 	/** Al morir no van a la tumba: vuelven al reaparecer. */

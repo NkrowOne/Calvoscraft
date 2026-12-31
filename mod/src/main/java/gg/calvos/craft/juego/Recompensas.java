@@ -163,7 +163,7 @@ public final class Recompensas {
 		Pieza pieza = p.pieza(m);
 		i.set(DataComponents.ITEM_NAME, Texto.de(p.rareza.letra + pieza.completo));
 		i.set(DataComponents.LORE, new ItemLore(List.of(
-			Botonera.linea("&7Premio de &f" + Parcelas.nombre(j.getUUID())), Botonera.linea("&7Por aportar " + m.a()), Botonera.linea("&7Clic derecho para ponértelo")
+			Botonera.linea("&7Premio de &f" + Parcelas.nombre(j.getUUID())), Botonera.linea("&7Por aportar " + m.a()), Botonera.linea("&7Úsalo en la mano para ponértelo")
 		)));
 		CompoundTag marca = new CompoundTag();
 		marca.putString(MARCA, j.getUUID().toString());

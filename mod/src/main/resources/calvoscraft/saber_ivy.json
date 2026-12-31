@@ -207,7 +207,7 @@
 
 {"id": "casa_guardar", "tema": "guardar un lugar para volver a él",
  "preguntas": ["sethome", "crear un home", "guardar mi home", "cómo hago un sethome", "cómo guardo mi casa", "cómo creo un punto de tp", "cómo pongo un home", "guardar un lugar para volver", "cómo creo un warp", "hacer un tp a mi base", "cómo guardo mi base", "guardar un sitio para volver después", "poner un tp en mi casa", "hay sethome", "guardar la posición de mi base", "cómo pongo mi casa", "crearcasa", "casa crear", "crear casa", "casa nueva", "añadir una casa"],
- "respuesta": "Ve al lugar y escribe \"/casa guardar\". Para volver, escribe \"/casa\". Puedes tener tres si les pones nombre: \"/casa guardar mina\" y, después, \"/casa mina\". Se guardan en tu parcela o fuera de la ciudad."},
+ "respuesta": "Ve al lugar y escribe \"/casa guardar\". Para volver, escribe \"/casa\". Puedes tener tres si les pones nombre: \"/casa guardar mina\" y, después, \"/casa mina\". Puedes guardarlas en tu parcela o fuera de la ciudad."},
 
 {"id": "casa_volver", "tema": "volver a un lugar guardado",
  "preguntas": ["cómo vuelvo a mi casa", "cómo voy a mi home", "ir a mi home", "no me funciona el home", "volver a mi base", "cómo voy a mi casa", "tp a mi casa", "volver al punto guardado", "ir a mi base con un comando"],
@@ -266,7 +266,7 @@
 {"id": "teclas_mods", "tema": "las teclas del modpack",
  "preguntas": ["qué teclas hay", "teclas del launcher", "teclas de los mods", "lista de teclas", "para qué sirve cada tecla", "qué atajos hay", "teclas del modpack"],
  "respuesta": "Con CalvosCraft Launcher: X para hablar, V para la voz, N para silenciarte, M para el mapa, H para marcar un lugar, B para los gestos, C para tu perfil, F1 para las novedades, K para los shaders y R sobre un objeto para ver su receta.",
- "bedrock": "Esas teclas son de los mods de Java. En Bedrock tienes casi todo con comandos: \"/perfil\", \"/gestos\", \"/recetas\" y \"/musica\". Escribe \"/ayuda\" para verlo en un menú."},
+ "bedrock": "Esas teclas son de los mods de Java. En Bedrock, usa los comandos: \"/perfil\", \"/gestos\", \"/recetas\" y \"/musica\". Escribe \"/ayuda\" para verlo en un menú."},
 
 {"id": "ajustes_mods", "tema": "cambiar los ajustes de un mod",
  "preguntas": ["cómo cambio la configuración de un plugin", "cómo configuro un mod", "ajustes de los mods", "dónde se configuran los mods", "cambiar las opciones de un mod", "cómo puedo cambiar esta configuración de algún plugin", "editar la configuración de los mods", "dónde está la configuración de los mods", "menú de mods"],
@@ -276,7 +276,7 @@
 {"id": "mapa_ajustes", "tema": "configurar el minimapa",
  "preguntas": ["cómo configuro el minimapa", "muevo el minimapa a otro lado", "poner el minimapa a la izquierda", "cambiar el tamaño del minimapa", "mover el minimapa", "cambiar el minimapa de sitio", "ajustes del mapa", "opciones de xaero", "minimapa más grande", "el minimapa es muy pequeño", "configurar el mapa"],
  "respuesta": "Pulsa Esc, haz clic en el botón de Mods y abre los ajustes de Xaero's Minimap. Con «Cambiar la posición» lo mueves y con «Tamaño» lo haces más grande. La tecla Z lo amplía un momento.",
- "bedrock": "El minimapa es de CalvosCraft Launcher, para Java, y no se puede poner en Bedrock."},
+ "bedrock": "En Bedrock el mapa pequeño de la ciudad tiene un tamaño y un sitio fijos: no se puede cambiar."},
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
  "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa"],
@@ -286,12 +286,12 @@
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
  "preguntas": ["cómo quito el minimapa", "ocultar el minimapa", "desactivar el mapa de la esquina", "quitar el mapa de la pantalla"],
  "respuesta": "Pulsa Esc, haz clic en el botón de Mods y abre los ajustes de Xaero's Minimap: ahí puedes desactivarlo. El mapa grande seguirá en la tecla M.",
- "bedrock": "El minimapa es de CalvosCraft Launcher, para Java: en Bedrock no aparece."},
+ "bedrock": "En Bedrock solo aparece un mapa pequeño dentro de la ciudad y no se puede quitar."},
 
 {"id": "mapa", "tema": "abrir el mapa",
  "preguntas": ["cómo abro el mapa", "hay mapa", "dónde está el mapa", "ver el mapa", "tecla del mapa", "cómo veo el mapa del mundo"],
- "respuesta": "Con CalvosCraft Launcher, pulsa M: verás todo lo que has explorado. Amplíalo con la rueda del ratón. En la ciudad hay además planos con la marca «Estás aquí».",
- "bedrock": "En Bedrock no hay mapa en pantalla. Para orientarte en la ciudad, busca los planos con la marca «Estás aquí» y sigue las flechas de los cruces."},
+ "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas. Amplíalo con la rueda del ratón. En la ciudad hay además planos con la marca «Estás aquí».",
+ "bedrock": "Dentro de la ciudad tienes un mapa pequeño en la esquina superior izquierda. Hay además planos con la marca «Estás aquí» y flechas en los cruces."},
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
  "preguntas": ["cómo pongo un waypoint", "marcar un lugar en el mapa", "crear una marca en el mapa", "cómo marco un sitio", "poner un marcador", "poner un punto en el mapa"],
@@ -306,38 +306,41 @@
 {"id": "coordenadas", "tema": "ver las coordenadas",
  "preguntas": ["cómo veo las coordenadas", "dónde salen las coordenadas", "ver mis coords", "en qué coordenadas estoy", "ver la posición", "f3"],
  "respuesta": "Pulsa F3 y busca la línea XYZ: son tus coordenadas. Vuelve a pulsarla para ocultarlas. En algunos portátiles es Fn + F3.",
- "bedrock": "En Bedrock tus coordenadas aparecen en la esquina superior izquierda de la pantalla."},
+ "bedrock": "Fuera de la ciudad, tus coordenadas aparecen en la esquina superior izquierda de la pantalla. Dentro, ese sitio lo ocupa el mapa."},
 
 {"id": "voz", "tema": "hablar por el chat de voz",
  "preguntas": ["cómo hablo por voz", "hay chat de voz", "cómo uso el micro", "tecla para hablar", "cómo hablo con el micrófono", "cómo se habla por voz"],
  "respuesta": "Con CalvosCraft Launcher, mantén pulsada la X mientras hablas: te oirá quien esté cerca. Con la V abres el menú de voz y creas grupos para hablar a cualquier distancia.",
- "bedrock": "El chat de voz solo funciona en Java con CalvosCraft Launcher. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_fallo", "tema": "arreglar la voz si no te oyen",
  "preguntas": ["no me oyen", "la gente no me oye",  "no funciona el micro", "nadie me escucha", "no se me oye", "no oigo a nadie", "no va el chat de voz", "la voz no funciona", "el micro no va"],
  "respuesta": "Mantén pulsada la X al hablar y acércate a la otra persona. Si sigue sin oírse, pulsa V, abre los ajustes, elige tu micrófono y pruébalo. Comprueba también que no te has silenciado con la N.",
- "bedrock": "El chat de voz solo funciona en Java con CalvosCraft Launcher. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_ajustes", "tema": "configurar la voz",
  "preguntas": ["cómo configuro la voz", "cambiar el micrófono", "ajustes del chat de voz", "hablar sin pulsar la tecla", "poner la voz abierta", "activación por voz", "elegir otro micro", "ajustes del micro"],
  "respuesta": "Pulsa V y abre los ajustes: ahí eliges el micrófono, lo pruebas y cambias su volumen. Para hablar sin mantener pulsada la X, cambia «Tipo de activación» a «Voz».",
- "bedrock": "El chat de voz solo funciona en Java con CalvosCraft Launcher. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_volumen", "tema": "cambiar el volumen de un jugador",
  "preguntas": ["bajar el volumen de un jugador", "subir la voz a alguien", "silenciar a un jugador en la voz", "se oye muy bajo a la gente", "cambiar el volumen de la voz"],
- "respuesta": "Pulsa V, abre los ajustes y entra en «Ajustar volúmenes»: puedes subir, bajar o silenciar a cada jugador por separado."},
+ "respuesta": "Pulsa V, abre los ajustes y entra en «Ajustar volúmenes»: puedes subir, bajar o silenciar a cada jugador por separado.",
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_silenciar", "tema": "silenciar tu micrófono",
  "preguntas": ["cómo me muteo", "silenciar mi micro", "apagar el micrófono", "quitar el micro", "mutearme"],
- "respuesta": "Pulsa N para silenciar tu micrófono, y otra vez para volver a hablar. Si usas la X, solo se te oye mientras la mantienes pulsada."},
+ "respuesta": "Pulsa N para silenciar tu micrófono, y otra vez para volver a hablar. Si usas la X, solo se te oye mientras la mantienes pulsada.",
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "voz_grupo", "tema": "crear un grupo de voz",
  "preguntas": ["cómo hago un grupo de voz", "crear grupo de voz", "hablar con amigos por voz lejos", "invitar a alguien al grupo de voz", "llamada de grupo"],
- "respuesta": "Pulsa V y crea un grupo; puedes ponerle contraseña. Para invitar a alguien, escribe \"/voicechat invite\" y su nombre. En el grupo os oís a cualquier distancia."},
+ "respuesta": "Pulsa V y crea un grupo; puedes ponerle contraseña. Para invitar a alguien, escribe \"/voicechat invite\" y su nombre. En el grupo os oís a cualquier distancia.",
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "shaders", "tema": "activar o quitar los shaders",
  "preguntas": ["cómo pongo shaders", "quitar los shaders", "cambiar de shader", "activar shaders", "instalar shaders", "tecla de los shaders", "configurar los shaders", "poner sombras"],
- "respuesta": "En los Ajustes del launcher elige «Alta calidad», o instala el shader que prefieras en Extras. Dentro del juego, la tecla K los activa o los quita.",
+ "respuesta": "En los Ajustes del launcher elige «Alta calidad», o instala el shader que prefieras en Extras. Dentro del juego, la tecla K los activa o los desactiva.",
  "bedrock": "Los shaders son del launcher de Java, así que no están disponibles en Bedrock. Puedes mejorar la imagen en Ajustes, Vídeo."},
 
 {"id": "graficos", "tema": "cambiar la calidad gráfica",
@@ -348,7 +351,7 @@
 {"id": "texturas", "tema": "poner un paquete de texturas",
  "preguntas": ["cómo pongo texturas", "instalar un paquete de texturas", "cambiar las texturas", "poner un resource pack"],
  "respuesta": "En el launcher, abre Extras, entra en Texturas y pulsa «Instalar». También puedes hacerlo en el juego: Esc, Opciones, Paquetes de recursos.",
- "bedrock": "Los paquetes de texturas de Bedrock se ponen en Ajustes, Recursos globales, antes de entrar en el servidor."},
+ "bedrock": "Activa los paquetes de texturas de Bedrock en Ajustes, Recursos globales, antes de entrar en el servidor."},
 
 {"id": "lag", "tema": "arreglar los tirones",
  "preguntas": ["tengo lag", "va lento", "me va a tirones", "cómo subo los fps", "el juego va mal", "tengo mucho ping", "mejorar el rendimiento", "se me congela"],
@@ -402,7 +405,7 @@
 
 {"id": "chat_ajustes", "tema": "usar y configurar el chat",
  "preguntas": ["cómo abro el chat", "configurar el chat", "cómo escribo en el chat", "cambiar el tamaño del chat", "tecla del chat", "no veo el chat", "hacer el chat más grande"],
- "respuesta": "El chat se abre con la T, y con la barra / empiezas un comando. Su tamaño y su opacidad se cambian con Esc, Opciones, Chat.",
+ "respuesta": "Pulsa T para abrir el chat o la barra / para escribir un comando. Cambia su tamaño y su opacidad en Esc, Opciones, Chat.",
  "bedrock": "Toca el bocadillo de la parte superior de la pantalla para abrir el chat. Con el teclado, pulsa T."},
 
 {"id": "correr", "tema": "correr, saltar y agacharse",
@@ -417,7 +420,7 @@
 
 {"id": "granja", "tema": "hacer un huerto o una granja",
  "preguntas": ["cómo hago una granja", "cómo planto trigo", "cómo planto semillas", "hacer una granja de trigo"],
- "respuesta": "Ara la tierra con una azada cerca del agua, planta semillas y espera a que crezcan. El polvo de hueso las acelera. Lo que coseches en supervivencia puedes vendérselo a Candela en \"/mercado\"."},
+ "respuesta": "Ara la tierra con una azada cerca del agua, planta semillas y espera a que crezcan. El polvo de hueso las acelera. Puedes vender a Candela la cosecha de supervivencia en \"/mercado\"."},
 
 {"id": "soltar", "tema": "soltar un objeto",
  "preguntas": ["cómo suelto un objeto", "tirar un objeto al suelo", "cómo tiro items", "dar un objeto a otro jugador", "tecla para soltar"],
@@ -436,15 +439,17 @@
 
 {"id": "jade", "tema": "quitar el recuadro con el nombre del bloque",
  "preguntas": ["cómo quito el cartel de arriba", "quitar el nombre del bloque", "desactivar jade", "configurar jade", "qué es el recuadro de arriba", "quitar la información del bloque"],
- "respuesta": "Ese recuadro es del mod Jade. Pulsa Esc, haz clic en el botón de Mods, elige Jade y abre sus ajustes: ahí puedes moverlo, hacerlo más pequeño u ocultarlo."},
+ "respuesta": "Ese recuadro es del mod Jade. Pulsa Esc, haz clic en el botón de Mods, elige Jade y abre sus ajustes: ahí puedes moverlo, hacerlo más pequeño u ocultarlo.",
+ "bedrock": "Ese recuadro es de un mod de Java. En Bedrock no aparece."},
 
 {"id": "jei", "tema": "quitar o usar la lista de objetos del inventario",
  "preguntas": ["quitar la lista de objetos del inventario", "ocultar jei", "desactivar la lista de la derecha del inventario", "cómo uso jei", "configurar jei"],
- "respuesta": "Es el mod JEI. Pulsa R sobre un objeto para ver su receta, o U para saber en qué se usa. Para ocultar o recuperar la lista, pulsa Control + O con el inventario abierto."},
+ "respuesta": "Es el mod JEI. Pulsa R sobre un objeto para ver su receta, o U para saber en qué se usa. Para ocultar o recuperar la lista, pulsa Control + O con el inventario abierto.",
+ "bedrock": "Escribe \"/recetas\" y el nombre del objeto, por ejemplo \"/recetas antorcha\". También tienes el libro de recetas en el inventario."},
 
 {"id": "planos", "tema": "usar planos de construcción",
  "preguntas": ["cómo uso litematica", "cargar un schematic", "copiar una construcción", "usar un plano de construcción", "dónde pongo los schematics", "configurar litematica"],
- "respuesta": "Guarda el archivo .litematic en la carpeta «schematics» del juego. Después pulsa J, abre «Cargar schematics» y elígelo. Sus ajustes se abren con J y C a la vez.",
+ "respuesta": "Guarda el archivo .litematic en la carpeta «schematics» del juego. Después pulsa J, abre «Cargar schematics» y elígelo. Pulsa J y C a la vez para abrir sus ajustes.",
  "bedrock": "Los planos son un mod de CalvosCraft Launcher, para Java, y no están disponibles en Bedrock."},
 
 {"id": "gestos", "tema": "hacer gestos y bailar",
@@ -459,11 +464,13 @@
 
 {"id": "voz_iconos", "tema": "ocultar los iconos de la voz",
  "preguntas": ["quitar los iconos del chat de voz", "ocultar los iconos de la voz"],
- "respuesta": "Pulsa V y haz clic en el botón de ocultar los iconos. Con el mismo botón los recuperas."},
+ "respuesta": "Pulsa V y haz clic en el botón de ocultar los iconos. Con el mismo botón los recuperas.",
+ "bedrock": "El chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft: escribe \"/java\" para saber más. Desde Bedrock puedes hablar por el Discord: discord.gg/Calvos."},
 
 {"id": "fps_ver", "tema": "ver los FPS",
  "preguntas": ["cómo veo los fps", "mostrar mis fps", "a cuántos fps voy"],
- "respuesta": "Pulsa F3: los FPS aparecen arriba, a la izquierda. Vuelve a pulsarla para ocultarlos. En algunos portátiles es Fn + F3."},
+ "respuesta": "Pulsa F3: los FPS aparecen arriba, a la izquierda. Vuelve a pulsarla para ocultarlos. En algunos portátiles es Fn + F3.",
+ "bedrock": "Abre Ajustes y entra en Vídeo: en algunas versiones puedes mostrar ahí los FPS. Si el juego va lento, baja la distancia de visión."},
 
 {"id": "inventario", "tema": "abrir el inventario",
  "preguntas": ["cómo abro el inventario", "tecla del inventario", "dónde veo el inventario"],
@@ -493,11 +500,11 @@
 
 {"id": "parcela_dejar", "tema": "dejar una parcela",
  "preguntas": ["cómo dejo mi parcela", "abandonar la parcela", "cambiar de parcela", "eliminar mi parcela", "quiero cambiar mi parcela de sitio"],
- "respuesta": "Haz clic en la placa de la entrada y elige «Dejar esta parcela». Se elimina todo lo construido y no se devuelven las monedas, así que guarda antes lo que quieras conservar."},
+ "respuesta": "Haz clic en la placa de la entrada y elige «Dejar esta parcela». Se eliminan las construcciones y no se devuelven las monedas: guarda antes los objetos que quieras conservar."},
 
 {"id": "parcela_restaurar", "tema": "restaurar tu parcela",
  "preguntas": ["cómo restauro mi parcela", "borrar todo lo de mi parcela", "borrar mi parcela", "vaciar mi parcela", "limpiar mi parcela", "empezar de cero en mi parcela", "resetear la parcela", "reiniciar mi parcela", "dejar la parcela como al principio"],
- "respuesta": "Haz clic en la placa de la entrada y elige «Restaurar parcela». Se borra todo lo que hay en ella y vuelve a estar como el primer día, pero sigue siendo tuya. Confírmalo dos veces: no se puede deshacer."},
+ "respuesta": "Haz clic en la placa de la entrada y elige «Restaurar parcela». Se elimina todo su contenido, vuelve a su estado inicial y conservas la propiedad. Confírmalo dos veces: no se puede deshacer."},
 
 {"id": "parcela_placa", "tema": "gestionar tu parcela",
  "preguntas": ["cómo gestiono mi parcela", "ajustes de la parcela", "para qué sirve la placa de la entrada", "configurar mi parcela", "opciones de mi parcela", "gestionar el monolito"],
@@ -509,7 +516,7 @@
 
 {"id": "parcela_vender", "tema": "comprar o vender una parcela",
  "preguntas": ["cómo vendo mi parcela", "comprar una parcela a otro jugador", "poner en venta mi terreno", "vender mi casa", "qué hace la inmobiliaria", "dónde está amparo", "traspasar mi parcela"],
- "respuesta": ["Escribe \"/inmobiliaria\", sigue la flecha y habla con Amparo. En «Mis parcelas» pones en venta una mediana o una grande. Guarda antes tus cosas: se entrega vacía.", "En la inmobiliaria de Amparo compras y vendes parcelas medianas y grandes a otros jugadores. Escribe \"/inmobiliaria\" y sigue la flecha."]},
+ "respuesta": ["Escribe \"/inmobiliaria\", sigue la flecha y habla con Amparo. En «Mis parcelas» pones en venta una mediana o una grande. Guarda antes tus objetos: la parcela se entrega vacía.", "En la inmobiliaria de Amparo compras y vendes parcelas medianas y grandes a otros jugadores. Escribe \"/inmobiliaria\" y sigue la flecha."]},
 
 {"id": "entrada", "tema": "cambiar el arco de tu parcela",
  "preguntas": ["cambiar la entrada de mi parcela", "cambiar el arco de la parcela", "comprar una entrada", "poner otra entrada"],
@@ -521,7 +528,7 @@
 
 {"id": "creativo", "tema": "usar el modo creativo",
  "preguntas": ["cómo me pongo en creativo", "activar el modo creativo", "cómo cambio de modo de juego", "gamemode creative", "cómo vuelo", "quitar el creativo", "salir del creativo", "cómo puedo volar", "para qué sirve el baúl morado", "poner fly", "volver a supervivencia"],
- "respuesta": ["En tu parcela, abre el baúl morado o escribe \"/creativo\". Tu inventario queda guardado y lo recuperas al salir. Para volar, salta dos veces seguidas.", "Escribe \"/creativo\" dentro de tu parcela para entrar o salir del modo creativo. Lo que crees ahí se queda en la parcela."]},
+ "respuesta": ["En tu parcela, abre el baúl morado o escribe \"/creativo\". Tu inventario queda guardado y lo recuperas al salir. Para volar, salta dos veces seguidas.", "Escribe \"/creativo\" dentro de tu parcela para entrar o salir del modo creativo. Los objetos del modo creativo no salen de la parcela."]},
 
 {"id": "inventario_perdido", "tema": "recuperar tu inventario",
  "preguntas": ["he perdido mi inventario", "han desaparecido mis cosas", "dónde está mi inventario", "no tengo mis objetos", "me falta mi inventario", "se me ha borrado todo el inventario"],
@@ -529,7 +536,7 @@
 
 {"id": "baul", "tema": "usar tu baúl personal",
  "preguntas": ["cómo guardo mis cosas", "dónde guardo mis objetos", "abrir mi baúl", "hay enderchest", "tengo un cofre personal", "dónde dejo mis items", "guardar el inventario", "para qué sirve el baúl"],
- "respuesta": ["Escribe \"/baul\" en cualquier punto de la ciudad: es tu baúl personal, y nadie más puede abrirlo. Con \"/baul guardar\" dejas dentro todo lo que llevas.", "Guarda tus objetos de supervivencia en \"/baul\". Si estás en modo creativo, sal antes con \"/creativo\"."]},
+ "respuesta": ["Escribe \"/baul\" en cualquier punto de la ciudad: es tu baúl personal, y nadie más puede abrirlo. Con \"/baul guardar\" guardas en él tu inventario.", "Guarda tus objetos de supervivencia en \"/baul\". Si estás en modo creativo, sal antes con \"/creativo\"."]},
 
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
@@ -549,7 +556,7 @@
 
 {"id": "cofres", "tema": "los cofres de tu parcela",
  "preguntas": ["no puedo abrir un cofre", "los cofres de mi parcela no se abren", "me pueden robar los cofres", "pueden robarme en mi parcela", "está protegida mi parcela", "me pueden destrozar la casa", "protección contra griefers"],
- "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Lo que consigas en supervivencia guárdalo en \"/baul\". En el mundo salvaje, protege tu base con \"/base\"."},
+ "respuesta": "En tu parcela solo construís y abrís cofres tú y tus amigos, en modo creativo. Guarda los objetos de supervivencia en \"/baul\". En el mundo salvaje, protege tu base con \"/base\"."},
 
 {"id": "base", "tema": "dónde construir una base",
  "preguntas": ["dónde hago mi base", "a qué distancia de la ciudad puedo construir", "construir fuera de la ciudad", "puedo hacer una base en el mundo salvaje", "dónde se construyen las bases"],
@@ -629,15 +636,15 @@
  "respuesta": "Alrededor de la plaza están los barrios Norte, Sur, Este y Oeste. Más al sur está el Barrio de las Artes, con un lago, un palacio y jardines. Ve en un momento desde cualquier poste de viaje."},
 {"id": "salvaje", "tema": "salir al mundo salvaje",
  "preguntas": ["cómo salgo de la ciudad", "ir al mundo salvaje", "dónde está el survival", "cómo exploro", "rtp", "salir a explorar", "jugar en supervivencia"],
- "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que deja en \"/baul\" lo que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
+ "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
- "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Sigue la brújula o escribe \"/tumba\" para ver dónde está y viajar hasta ella por 100 monedas. Al llegar, agáchate y haz clic en ella para recogerlo todo."},
+ "respuesta": "Tus objetos te esperan en una tumba, donde moriste, protegida durante 8 minutos. Sigue la brújula o escribe \"/tumba\" para ver dónde está y viajar hasta ella por 100 monedas. Al llegar, agáchate y haz clic en ella para recogerlos."},
 
 {"id": "pvp", "tema": "los combates entre jugadores",
  "preguntas": ["hay pvp", "me pueden atacar", "dónde se puede pelear", "me pueden matar en la ciudad", "cómo ataco a un jugador", "se puede matar a otros jugadores", "quitar el pvp"],
- "respuesta": "En la ciudad nadie puede atacarte. Fuera de la muralla sí hay combates entre jugadores: quien gana se lleva la calva del rival y sube en \"/clasificacion\"."},
+ "respuesta": "En la ciudad nadie puede atacarte. Fuera de la muralla sí hay combates entre jugadores: el ganador recibe la calva del rival y sube en \"/clasificacion\"."},
 
 {"id": "clasificacion", "tema": "la clasificación de combates",
  "preguntas": ["quién ha ganado más combates", "ver el ranking", "quién va primero en la clasificación", "top de jugadores", "para qué sirven las calvas", "clasificación de combates"],
@@ -669,7 +676,7 @@
 
 {"id": "perfil", "tema": "ver tu progreso",
  "preguntas": ["cómo veo mi progreso", "qué misiones me faltan", "abrir mi perfil", "ver mis estadísticas", "qué tengo pendiente", "los logros"],
- "respuesta": "Escribe \"/perfil\": en la pestaña «Hoy» está lo pendiente y en «Progreso», lo que llevas conseguido. También tienes ahí tus parcelas, las tiendas, tus amigos y los ajustes."},
+ "respuesta": "Escribe \"/perfil\": la pestaña «Hoy» muestra las tareas pendientes y «Progreso», tus logros. También tienes ahí tus parcelas, las tiendas, tus amigos y los ajustes."},
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
@@ -689,7 +696,7 @@
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],
- "respuesta": "Aquí no se vende nada por dinero real: ni rangos ni monedas. Todo se consigue jugando."},
+ "respuesta": "Aquí no se vende nada por dinero real: ni rangos ni monedas. Los premios se consiguen jugando."},
 
 {"id": "mercado", "tema": "comprar y vender en el mercado",
  "preguntas": ["dónde está la tienda", "dónde compro cosas", "cómo compro en el mercado", "abrir el mercado", "dónde está candela", "cómo vendo mis cosas", "dónde vendo mis recursos", "qué compra candela", "shop", "comprar bloques"],
@@ -701,7 +708,7 @@
 
 {"id": "armeria", "tema": "comprar armas, armaduras y comida",
  "preguntas": ["dónde compro armas", "comprar una armadura", "dónde consigo comida", "comprar un kit", "dónde está la armería", "comprar pociones", "quién vende espadas", "hay kits", "dónde está casilda"],
- "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits, comida y pociones por monedas.", "Todo eso lo vende Casilda en la plaza: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
+ "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits, comida y pociones por monedas.", "Casilda vende armas, herramientas y armaduras en la plaza: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
 
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
@@ -745,19 +752,22 @@
 
 {"id": "skin", "tema": "cambiar tu skin",
  "preguntas": ["cómo cambio mi skin", "poner una skin", "no se ve mi skin", "quitar la skin", "cambiar el aspecto de mi personaje", "usar la skin de otro"],
- "respuesta": "Escribe \"/skin\" y el nombre de una cuenta oficial para usar su aspecto; con \"/skin quitar\" recuperas el tuyo. En el launcher puedes además subir tus propias skins."},
+ "respuesta": "Escribe \"/skin\" y el nombre de una cuenta oficial para usar su aspecto; con \"/skin quitar\" recuperas el tuyo. En el launcher puedes además subir tus propias skins.",
+ "bedrock": "Los demás ven la skin de tu cuenta de Bedrock. Con \"/skin\" y el nombre de una cuenta oficial de Java usas la suya, y con \"/skin quitar\" recuperas la tuya."},
 
 {"id": "nombre", "tema": "cambiar tu nombre",
  "preguntas": ["cómo cambio mi nombre", "cambiar de nick", "por qué tengo un punto delante del nombre", "ponerme un apodo"],
- "respuesta": "En el servidor llevas el nombre de tu cuenta; en Bedrock, con un punto delante. Lo que sí puedes añadir es un título: está en \"/perfil\", en «Progreso» y «Mi colección»."},
+ "respuesta": "En el servidor llevas el nombre de tu cuenta; en Bedrock, con un punto delante. Puedes añadir un título: está en \"/perfil\", en «Progreso» y «Mi colección»."},
 
 {"id": "contrasena", "tema": "cambiar tu contraseña",
  "preguntas": ["cómo cambio mi contraseña", "cambiar la clave", "quiero otra contraseña"],
- "respuesta": "Escribe \"/contraseña\" y rellena la ventana. No se la digas a nadie, y no la escribas nunca en el chat."},
+ "respuesta": "Escribe \"/contraseña\" y rellena la ventana. No se la digas a nadie, y no la escribas nunca en el chat.",
+ "bedrock": "En Bedrock entras con tu cuenta y no necesitas contraseña. Si la has unido a la de Java con \"/vincular\", escribe \"/contraseña\" para cambiar la de Java."},
 
 {"id": "contrasena_olvidada", "tema": "recuperar una contraseña olvidada",
  "preguntas": ["he olvidado mi contraseña", "no recuerdo la clave", "recuperar mi contraseña", "no me acuerdo de la contraseña"],
- "respuesta": "Escribe en discord.gg/Calvos con tu nombre de jugador y un administrador te ayudará a entrar de nuevo."},
+ "respuesta": "Escribe en discord.gg/Calvos con tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
+ "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, escribe en discord.gg/Calvos y un administrador te ayudará."},
 
 {"id": "vincular", "tema": "unir tu cuenta de Java y la de Bedrock",
  "preguntas": ["cómo uno mi cuenta de java y bedrock", "jugar con la misma partida en el móvil", "vincular cuentas", "tener lo mismo en el móvil y en el pc", "pasar mi progreso de bedrock a java", "enlazar mi cuenta del móvil"],
@@ -775,7 +785,7 @@
 {"id": "launcher", "tema": "CalvosCraft Launcher",
  "preguntas": ["qué es el launcher", "dónde descargo el launcher", "cómo instalo los mods", "qué trae el launcher", "necesito mods para jugar", "hace falta instalar algo", "descargar el modpack", "qué mods tiene el modpack"],
  "respuesta": "Es opcional y se descarga en minecraft.calvos.gg. Instala el juego y lo mantiene al día, y añade chat de voz, mapa, gestos, recetas y shaders.",
- "bedrock": "CalvosCraft Launcher es para Java, en ordenador: añade voz, mapa y shaders, y se descarga en minecraft.calvos.gg. En Bedrock no necesitas instalar nada."},
+ "bedrock": "CalvosCraft Launcher es para Java, en ordenador: desbloquea todo CalvosCraft, con voz, mapa grande y shaders. Se descarga en minecraft.calvos.gg. En Bedrock no necesitas instalar nada."},
 
 {"id": "launcher_mods", "tema": "añadir tus propios mods",
  "preguntas": ["puedo añadir mis mods", "cómo añado un mod", "meter mis propios mods", "poner mis mods",  "instalar otro mod", "poner más mods en el launcher", "quitar un mod"],
@@ -788,11 +798,11 @@
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper"],
- "respuesta": "Los sábados y los domingos, a las 12:00, a las 18:00 y a las 22:00, hora de España. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+ "respuesta": "Los sábados y los domingos, a las 12:00, a las 18:00 y a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora de España: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar. Quien gana tiene su figura en la plaza hasta el siguiente."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar. Quien gana tiene su figura en la plaza hasta el siguiente."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
@@ -800,7 +810,7 @@
 
 {"id": "caza", "tema": "la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué es la noche de caza", "cuándo es la noche de caza", "a qué hora es la caza", "caza", "cómo participo en la noche de caza", "qué pasa los miércoles", "eventos de caza", "cómo encuentro a las criaturas gigantes", "dónde están las criaturas gigantes", "hay noche de caza hoy", "dónde está la tejedora", "cómo se usa la caza"],
- "respuesta": ["Es cada miércoles a las 21:00, hora de España, y dura 45 minutos. Tres criaturas gigantes aparecen fuera de la ciudad: escribe \"/caza\" y sigue la flecha hasta la más cercana.", "Los miércoles a las 21:00, hora de España, salen a cazar tres criaturas gigantes: la Tejedora, el Cerril y el Peñasco. Reúne a un grupo, prepara tu equipo y escribe \"/caza\" para encontrarlas."]},
+ "respuesta": ["Es cada miércoles a las 21:00, hora peninsular, y dura 45 minutos. Tres criaturas gigantes aparecen fuera de la ciudad: escribe \"/caza\" y sigue la flecha hasta la más cercana.", "Los miércoles a las 21:00, hora peninsular, salen a cazar tres criaturas gigantes: la Tejedora, el Cerril y el Peñasco. Reúne a un grupo, prepara tu equipo y escribe \"/caza\" para encontrarlas."]},
 
 {"id": "caza_vencer", "tema": "cómo vencer a las criaturas gigantes", "junto_a": "/caza",
  "preguntas": ["cómo mato a la tejedora", "cómo venzo al cerril", "cómo venzo al peñasco", "cómo derroto al cerril", "cómo mato a la araña gigante", "cómo mato al jabalí", "cómo mato a la tortuga gigante", "no le hago daño a la tortuga gigante", "consejos para la noche de caza", "cómo se vence a las criaturas gigantes"],
@@ -885,12 +895,12 @@
 
 {"id": "reinicio", "tema": "a qué hora se reinicia el servidor",
  "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio"],
- "respuesta": "El servidor se reinicia cada día a las 6:00, hora de España, y vuelve en unos minutos. Se avisa antes en la pantalla y todo queda guardado."},
+ "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado."},
 
 {"id": "salir", "tema": "salir del servidor",
  "preguntas": ["cómo salgo del juego", "cómo me desconecto", "si me desconecto pierdo algo", "salir del servidor"],
- "respuesta": "Pulsa Esc y elige «Desconectarse». Todo queda guardado. Solo hay una excepción: no te vayas en mitad de un combate, porque cuenta como derrota.",
- "bedrock": "Abre el menú de pausa y elige salir. Todo queda guardado. Solo hay una excepción: no te vayas en mitad de un combate, porque cuenta como derrota."},
+ "respuesta": "Pulsa Esc y elige «Desconectarse». Tu progreso queda guardado. No salgas durante un combate: cuenta como derrota.",
+ "bedrock": "Abre el menú de pausa y elige salir. Tu progreso queda guardado. No salgas durante un combate: cuenta como derrota."},
 
 {"id": "discord", "tema": "el Discord y la web",
  "preguntas": ["cuál es el discord", "enlace del discord", "cuál es la web", "tenéis página web", "dónde está la guía", "link del discord"],
@@ -902,7 +912,7 @@
 
 {"id": "ayuda", "tema": "cómo empezar",
  "preguntas": ["cómo empiezo", "soy nuevo", "qué puedo hacer aquí", "ayuda", "necesito ayuda", "por dónde empiezo", "qué hay para hacer", "no sé qué hacer", "qué me recomiendas hacer"],
- "respuesta": ["Te propongo tres pasos, {nombre}: ven a verme a la plaza y recoge tu regalo, reclama tu parcela gratis con \"/parcela\" y sube a la noria con \"/noria\".", "Escribe \"/ayuda\" y verás todo con botones: parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
+ "respuesta": ["Te propongo tres pasos, {nombre}: ven a verme a la plaza y recoge tu regalo, reclama tu parcela gratis con \"/parcela\" y sube a la noria con \"/noria\".", "Escribe \"/ayuda\" y verás un menú con parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
 
 {"id": "ivy_puede", "tema": "qué puedes preguntarme",
  "preguntas": ["qué te puedo preguntar", "qué cosas te puedo preguntar", "cómo te pregunto algo", "cómo pregunto a ivy"],

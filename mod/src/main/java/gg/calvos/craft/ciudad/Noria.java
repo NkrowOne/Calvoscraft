@@ -393,7 +393,7 @@ public final class Noria {
 		ServerLevel overworld = CalvosCraft.servidor().overworld();
 		j.teleportTo(overworld, rueda.x, rueda.suelo, rueda.z - 4.8, Set.of(), 0F, -22F, true);
 		j.resetFallDistance();
-		j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &fClic derecho o &e/noria &fpara subir"), true);
+		j.sendSystemMessage(Texto.de("&b&lLa Noria &7· &f" + (Adorno.esBedrock(j) ? "Toca una cabina o escribe" : "Clic derecho o") + " &e/noria &fpara subir"), true);
 	}
 
 	public static void bajar(ServerPlayer j) {

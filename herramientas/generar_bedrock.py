@@ -16,11 +16,13 @@ Sale todo de los modelos de Java y de calvoscraft/*.json, así que hay que ejecu
 y de cambiar un rótulo de la ciudad. Los números que usa el servidor van a calvoscraft/bedrock.json.
 """
 import json
+import math
 import re
 import shutil
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import esculpir_juegos
@@ -51,9 +53,31 @@ DE_FRENTE = "q.camera_rotation(1) - q.body_y_rotation + 180"
 def guardar(f, dato):
     f.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(dato, Image.Image):
-        dato.save(f, optimize=True)
+        en_paleta(dato).save(f, optimize=True)
     else:
         f.write_text(json.dumps(dato, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+def en_paleta(im):
+    """Con 256 colores como mucho pesa la mitad y no se nota. Lo que tiene partes translúcidas se queda como está."""
+    puntos = np.array(im.convert("RGBA"))
+    opaco = puntos[..., 3] > 0
+    if (puntos[opaco][:, 3] < 255).any() or not opaco.any():
+        return im
+    vistos = puntos[opaco][:, :3]
+    colores, cual = np.unique(vistos, axis=0, return_inverse=True)
+    if len(colores) > 255:
+        # La paleta sale solo de lo que se ve, sin contar el fondo.
+        lado = int(len(vistos) ** 0.5) + 1
+        lienzo = np.resize(vistos, (lado * lado, 3)).reshape(lado, lado, 3)
+        q = Image.fromarray(lienzo).quantize(255, method=Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE)
+        cual, colores = np.array(q).ravel()[:len(vistos)], np.array(q.getpalette()[:765]).reshape(-1, 3)
+    numeros = np.zeros(opaco.shape, np.uint8)
+    numeros[opaco] = cual.ravel() + 1
+    sale = Image.fromarray(numeros)
+    sale.putpalette([0, 0, 0, *(int(v) for v in colores.ravel())])
+    sale.info["transparency"] = 0
+    return sale
 
 
 # --- De un modelo de Java a cubos de Bedrock ---------------------------------------------------------------------
@@ -850,12 +874,15 @@ def obras():
         pesos += sum(len(c["uv"]) for c in todos)
         lejos = max(max(abs(c["origin"][i]), abs(c["origin"][i] + c["size"][i])) for c in todos for i in (0, 2))
         abajo, arriba = min(c["origin"][1] for c in todos), max(c["origin"][1] + c["size"][1] for c in todos)
-        forma = geometria(f"obra.{n}", atlas.ancho, atlas.alto, huesos, (r(lejos / 8 + 1), r((arriba - abajo) / 16 + 1), r((arriba + abajo) / 32)))
+        # El dibujo de Java es un cuadrado con mucho hueco: aquí se corta por donde acaba lo que se usa, que en memoria es la mitad.
+        ancho, alto = (max(max(u["uv"][i], u["uv"][i] + u["uv_size"][i]) for c in todos for u in c["uv"].values()) for i in (0, 1))
+        ancho, alto = min(atlas.ancho, math.ceil(ancho - 0.001)), min(atlas.alto, math.ceil(alto - 0.001))
+        forma = geometria(f"obra.{n}", ancho, alto, huesos, (r(lejos / 8 + 1), r((arriba - abajo) / 16 + 1), r((arriba + abajo) / 32)))
         # Dos fases pueden cambiar solo en el dibujo.
-        f = iguales.setdefault(json.dumps([huesos, atlas.ancho, atlas.alto]), n)
+        f = iguales.setdefault(json.dumps([huesos, ancho, alto]), n)
         if f == n:
             formas.append(forma)
-        imagen = atlas.imagen()
+        imagen = atlas.imagen().crop((0, 0, ancho, alto))
         d = dibujos.setdefault(imagen.tobytes(), n)
         if d == n:
             guardar(BEDROCK / f"textures/entity/obra/{n}.png", imagen)

@@ -569,7 +569,7 @@ public final class Misiones {
 		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.LEATHER_HELMET);
 		i.set(DataComponents.ITEM_NAME, Texto.de("&6" + h.premio));
 		i.set(DataComponents.LORE, new ItemLore(List.of(
-			Botonera.linea("&7Regalo de " + Vecinos.nombre(v)), Botonera.linea("&7Por completar su historia"), Botonera.linea("&7Clic derecho para ponértelo")
+			Botonera.linea("&7Regalo de " + Vecinos.nombre(v)), Botonera.linea("&7Por completar su historia"), Botonera.linea("&7Úsalo en la mano para ponértelo")
 		)));
 		if (dibujado) {
 			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "vecinos/" + v));
@@ -608,7 +608,7 @@ public final class Misiones {
 		boolean lista = paso(id) == null && !Obra.activa(j) && todo(j, capitulo(id, v));
 		if (lista && !m.lista) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.4F);
-			avisar(j, (capitulo(id, v).entrega.isEmpty() ? "&aMisión cumplida. " : "&aYa lo tienes todo. ") + "&fVuelve con " + HISTORIAS.get(v).corto);
+			avisar(j, (capitulo(id, v).entrega.isEmpty() ? "&aMisión cumplida. " : "&aYa tienes todos los objetos. ") + "&fVuelve con " + HISTORIAS.get(v).corto);
 		}
 		m.lista = lista;
 	}
