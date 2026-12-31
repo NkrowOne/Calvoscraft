@@ -499,7 +499,7 @@ def armeria(s):
     s.atiende("arsenal", "i", 4)
     s.atiende("armeria", "d", 4)
     s.cartel("i", 3, sube=0.25)
-    s.cartel("d", 4, sube=0.25)
+    s.cartel("d", 3, sube=0.25)
     s.figura("rotulo/panoplia", "i", 0, 4, 4.5, 5 / 3, fuera=-0.42)
     s.figura("rotulo/panoplia_clasica", "d", 0, 4, 4.5, 5 / 3, fuera=-0.42)
     for ala, v in (("i", 2), ("i", 7), ("d", 1), ("d", 7)):

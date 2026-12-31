@@ -70,6 +70,11 @@ public final class Descubre {
 		new Lugar("cerezo", "el Gran Cerezo", "Gran Cerezo", "En el Barrio Norte", "Desde su poste de viaje puedes volver a la plaza.", "cherry_sapling", 6, j -> poste("cerezo")),
 		new Lugar("auditorio", "el Auditorio", "Auditorio", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "jukebox", 6, j -> poste("auditorio")),
 		new Lugar("invernadero", "el Invernadero", "Invernadero", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "oak_sapling", 6, j -> poste("invernadero")),
+		new Lugar("pueblo", "el Pueblo Blanco", "Pueblo Blanco", "Detrás de Calvos.gg", "Sube por sus calles hasta la iglesia y el campanario.", "bell", 9, j -> hito("pueblo")),
+		new Lugar("reloj", "la Torre del Reloj", "El Reloj", "En el Barrio Norte", "Marca la hora del juego. Sube hasta la campana.", "clock", 8, j -> hito("reloj")),
+		new Lugar("roble", "el Gran Roble", "Gran Roble", "En el Barrio Sur", "Una escalera rodea el tronco hasta el mirador.", "oak_log", 8, j -> hito("roble")),
+		new Lugar("jardin", "la Torre Jardín", "Torre Jardín", "En el Barrio Sur", "Diez pisos con plantas en todos los balcones.", "flowering_azalea", 8, j -> hito("jardin")),
+		new Lugar("molino", "el molino", "El Molino", "En el Barrio Sur", "Sus aspas giran en el prado, junto a los animales.", "wheat", 8, j -> hito("molino")),
 		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, un palacio, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
 		new Lugar("suerte", "la Sala de la Suerte", "La Suerte", "En el Palacio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
 		new Lugar(Fiesta.CLAVE, "la Sala de Fiestas", "La Fiesta", "En el centro", "Baila en La Pista, juega en las máquinas y hazte una foto.", "calvoscraft:fiesta/bola", 5, j -> Fiesta.donde()),
@@ -83,6 +88,12 @@ public final class Descubre {
 	private static Vec3 enPlano(String clave) {
 		JsonObject o = Boceto.DATOS.getAsJsonObject(clave);
 		return o == null ? null : new Vec3(o.get("x").getAsDouble(), Plano.SPAWN.getY(), o.get("z").getAsDouble());
+	}
+
+	/** Delante de esa construcción de los barrios. */
+	private static Vec3 hito(String clave) {
+		JsonObject todos = Boceto.DATOS.getAsJsonObject("hitos"), o = todos == null ? null : todos.getAsJsonObject(clave);
+		return o == null ? null : new Vec3(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble());
 	}
 
 	/** La casilla libre que hay delante de ese poste de viaje. */

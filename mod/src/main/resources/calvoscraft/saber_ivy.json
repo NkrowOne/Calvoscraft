@@ -122,6 +122,7 @@
 	"pagar": "paso, doy, dono, dar, dar dinero a, pagar, pago, pay, enviar, envio, pasar, darle, dar dinero, dar monedas, transferir, regalar monedas",
 	"mas_misiones": "mas misiones, otra mision, mas encargos de los vecinos, misiones al dia, misiones cada dia, misiones por dia, misiones diarias, misiones hoy",
 	"mision": "mision*, quest*",
+	"hito": "pueblo blanco, torre del reloj, reloj de la ciudad, big ben, gran roble, roble gigante, arbol gigante, torre jardin, torre con plantas, torre de las plantas, campanario, iglesia, molino",
 	"vecino": "vecin*, npc*, aldeano de la ciudad, paco, maruja, anselmo, chema, lucia, remedios, iker, berto, nuria, fermin, gus, pura, fausto, lola",
 	"encargo": "encarg*, tarea*, mision diaria, misiones diarias, mision del dia",
 	"semana": "seman*, weekly, los lunes",
@@ -585,7 +586,7 @@
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "pierdo el arma especial si muero", "se pierden las armas especiales al morir", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
- "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Si una se queda sin durabilidad, repárala en \"/taller\"."},
+ "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: Roque las deja como nuevas en \"/taller\"."},
 
 {"id": "aspectos", "tema": "los aspectos para escudos y armas",
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
@@ -602,6 +603,10 @@
 {"id": "taller", "tema": "el taller de Roque",
  "preguntas": ["qué es el taller", "dónde está el taller", "quién es Roque", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
  "respuesta": "Escribe \"/taller\" en la ciudad y sigue la flecha hasta Roque: repara, mejora, graba y desguaza tu equipo. En su vitrina hay tres piezas encantadas, que cambian cada día."},
+
+{"id": "mantenimiento", "tema": "el mantenimiento de las armas especiales",
+ "preguntas": ["mi arma especial está inutilizada", "mi arma especial ya no hace daño", "cómo hago el mantenimiento de un arma", "mantenimiento de las armas", "se ha gastado mi arma especial", "cuánto cuesta el mantenimiento"],
+ "respuesta": "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, escribe \"/taller\" y sigue la flecha: Roque la deja como nueva. El yunque y Reparación no sirven con ellas."},
 
 {"id": "taller_mejorar", "tema": "mejorar los encantamientos",
  "preguntas": ["subir el nivel de un encantamiento", "mejorar mi espada con monedas", "mejorar un encantamiento", "pagar por un encantamiento", "poner filo a mi espada", "encantar con monedas"],
@@ -747,6 +752,9 @@
 {"id": "barrios", "tema": "los barrios y qué hay en ellos",
  "preguntas": ["qué barrios hay", "qué es el barrio de las artes", "dónde está el barrio de las artes", "qué barrios tiene la ciudad", "qué hay en el barrio del sur", "dónde está el lago", "dónde está el palacio", "cómo llego al barrio norte", "qué sitios bonitos hay", "dónde está el parque infantil", "dónde está la pista de baloncesto"],
  "respuesta": "Alrededor de la plaza están los barrios Norte, Sur, Este y Oeste. Más al sur está el Barrio de las Artes, con un lago, un palacio y jardines. Ve en un momento desde cualquier poste de viaje."},
+{"id": "hitos", "tema": "el pueblo blanco, la torre del reloj y otros sitios de los barrios", "junto_a": "/descubrir",
+ "preguntas": ["dónde está el pueblo blanco", "dónde está la torre del reloj", "dónde está el reloj de la ciudad", "qué hay detrás de Calvos.gg", "dónde está el gran roble", "dónde está el árbol gigante", "dónde está la torre jardín", "dónde está el molino", "dónde está la iglesia", "dónde está el campanario", "se puede subir a la torre del reloj"],
+ "respuesta": ["Escribe \"/descubrir\", elige el Pueblo Blanco, la Torre del Reloj, el Gran Roble, la Torre Jardín o el molino y sigue la flecha. Cada uno te da 25 monedas la primera vez.", "El Pueblo Blanco está detrás del rótulo de Calvos.gg; la Torre del Reloj, en el Barrio Norte, y la Torre Jardín, el Gran Roble y el molino, en el Barrio Sur. Con \"/descubrir\", una flecha te lleva hasta el que elijas."]},
 {"id": "salvaje", "tema": "salir al mundo salvaje",
  "preguntas": ["cómo salgo de la ciudad", "ir al mundo salvaje", "dónde está el survival", "cómo exploro", "rtp", "salir a explorar", "jugar en supervivencia"],
  "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},

@@ -26,10 +26,15 @@ final class Comercios {
 	private static final int PASO = 40, COMPAS = 10;
 	/** Fuera del local no se ven ni se oyen. */
 	private static final double CERCA = 16;
+	/** Desde donde se ve moverse lo de una tienda. */
+	private static final double LEJOS = 72;
 	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15);
 
-	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven o tren; @param medio a cuánto de sus pies está el centro */
-	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, float medio) implements Mueve {
+	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
+	private static long hora;
+
+	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, horas o minutos; @param medio a cuánto de sus pies está el centro */
+	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, float medio, double lejos) implements Mueve {
 		@Override
 		public Transformation forma(int vez) {
 			Quaternionf q = frente(this.giro);
@@ -38,6 +43,8 @@ final class Comercios {
 				case "giro" -> q.rotateY((float) Math.toRadians(vez % 4 * 90));
 				case "rueda" -> q.rotateZ((float) Math.toRadians(vez % 8 * -45));
 				case "vaiven" -> q.rotateY((float) Math.toRadians(vez % 2 == 0 ? 28 : -28));
+				case "horas" -> q.rotateZ((float) Math.toRadians((hora + 6000) % 12000 * 0.03));
+				case "minutos" -> q.rotateZ((float) Math.toRadians(hora % 1000 * 0.36));
 				case "tren" -> z = vez % 2 == 0 ? this.tramo : -this.tramo;
 				default -> {
 				}
@@ -63,6 +70,11 @@ final class Comercios {
 		Vida.Pieza pieza();
 
 		Transformation forma(int vez);
+
+		/** A cuánto tiene que estar alguien para que se mueva. */
+		default double lejos() {
+			return LEJOS;
+		}
 	}
 
 	private static final List<Mueve> MOVILES = new ArrayList<>();
@@ -79,7 +91,12 @@ final class Comercios {
 		return o.get(clave).getAsDouble();
 	}
 
+	private static void mirarHora(ServerLevel nivel) {
+		hora = Math.floorMod(nivel.getOverworldClockTime(), 24000L);
+	}
+
 	static void preparar(ServerLevel nivel) {
+		mirarHora(nivel);
 		MOVILES.clear();
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("figuras")) {
 			figura(nivel, e.getAsJsonObject());
@@ -139,7 +156,7 @@ final class Comercios {
 			java = quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : q, escala, vista, DENTRO, ve);
 		} else {
 			float tramo = o.has("tramo") ? (float) de(o, "tramo") : 0, medio = 1.5F * escala;
-			java = mueve(nivel, modelo, x, y - medio, z, vista, 3 * escala * 1.42F + 2 * tramo, 2 * medio, ve, p -> new Movil(p, modo, giro, escala, tramo, medio));
+			java = mueve(nivel, modelo, x, y - medio, z, vista, 3 * escala * 1.42F + 2 * tramo, 2 * medio, ve, o.has("calle"), p -> new Movil(p, modo, giro, escala, tramo, medio, o.has("lejos") ? de(o, "lejos") : LEJOS));
 		}
 		if (bedrock != null) {
 			SalaFiestas.animada(modelo, bedrock);
@@ -153,7 +170,7 @@ final class Comercios {
 		List<Vector3f> suelos = new ArrayList<>();
 		a.forEach(p -> suelos.add(punto(p.getAsJsonArray(), x, y, z)));
 		Vector3f lente = punto(l, x, y, z);
-		return mueve(nivel, modelo, x, y, z, (float) de(o, "vista"), (float) de(o, "ancho"), lente.y + 0.5F, ve, p -> new Haz(p, lente, suelos, (float) de(o, "e")));
+		return mueve(nivel, modelo, x, y, z, (float) de(o, "vista"), (float) de(o, "ancho"), lente.y + 0.5F, ve, false, p -> new Haz(p, lente, suelos, (float) de(o, "e")));
 	}
 
 	private static Vector3f punto(JsonArray p, double x, double y, double z) {
@@ -161,12 +178,12 @@ final class Comercios {
 	}
 
 	/** Algo que cambia de postura cada {@link #PASO} tics. @param y sus pies, desde donde el cliente mide lo que ocupa */
-	private static Vida.Pieza mueve(ServerLevel nivel, String modelo, double x, double y, double z, float vista, float ancho, float alto, Predicate<ServerPlayer> ve, Function<Vida.Pieza, Mueve> como) {
+	private static Vida.Pieza mueve(ServerLevel nivel, String modelo, double x, double y, double z, float vista, float ancho, float alto, Predicate<ServerPlayer> ve, boolean calle, Function<Vida.Pieza, Mueve> como) {
 		Mueve[] este = new Mueve[1];
 		Vida.Pieza p = Vida.poner(x, y, z, () -> {
 			Adorno.Figura f = new Adorno.Figura(nivel, modelo, ve);
 			f.setTransformation(este[0].forma(vez(nivel)));
-			f.setBrightnessOverride(DENTRO);
+			f.setBrightnessOverride(calle ? null : DENTRO);
 			f.setViewRange(vista);
 			f.setWidth(ancho);
 			f.setHeight(alto);
@@ -194,8 +211,9 @@ final class Comercios {
 
 	static void tick(ServerLevel nivel, int t) {
 		if (t % PASO == 0) {
+			mirarHora(nivel);
 			for (Mueve m : MOVILES) {
-				if (m.pieza().viva() && alguien(nivel, m.pieza().x, m.pieza().y, m.pieza().z, 72)) {
+				if (m.pieza().viva() && alguien(nivel, m.pieza().x, m.pieza().y, m.pieza().z, m.lejos())) {
 					((Adorno.Figura) m.pieza().entidad).mover(m.forma(t / PASO), PASO);
 				}
 			}
