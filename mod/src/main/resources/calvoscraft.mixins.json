@@ -111,6 +111,7 @@
     "ClearInventoryCommandsMixin",
     "CommandsMixin",
     "CommandSourceStackMixin",
+    "CreativeTabListUiMixin",
     "ConduitBlockEntityMixin",
     "ConnectionAccessor",
     "ConnectionMixin",

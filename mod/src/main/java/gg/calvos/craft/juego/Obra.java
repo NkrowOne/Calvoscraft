@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -401,9 +402,23 @@ public final class Obra {
 		}
 	}
 
+	/** Los muebles son del modo creativo: si está en una parcela suya, con el botón para activarlo. */
+	static void sinMuebles(ServerPlayer j) {
+		MutableComponent linea = Texto.aviso("&fElige tus muebles en el modo creativo de tu parcela. En supervivencia, cómpralos en &e/mercado&f.");
+		if (suya(j) != null) {
+			linea.append(" ").append(Texto.boton("&a[Activar]", "/creativo", "&7Tu inventario queda guardado en el baúl y lo recuperas al salir"));
+		}
+		j.sendSystemMessage(linea);
+	}
+
+	/** La parcela en la que está, o a cuya entrada ha llegado, si puede construir en ella. */
+	private static Plano.Parcela suya(ServerPlayer j) {
+		return cerca(j, MARGEN, zona -> Parcelas.puede(zona, j.getUUID()));
+	}
+
 	/** El comando /creativo. */
 	static void alternar(ServerPlayer j) {
-		Plano.Parcela p = activa(j) ? cerca(j) : cerca(j, MARGEN, zona -> Parcelas.puede(zona, j.getUUID()));
+		Plano.Parcela p = activa(j) ? cerca(j) : suya(j);
 		if (p != null || activa(j)) {
 			alternar(j, p);
 		} else {

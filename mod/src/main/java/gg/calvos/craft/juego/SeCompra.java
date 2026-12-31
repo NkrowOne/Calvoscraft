@@ -214,7 +214,7 @@ public final class SeCompra {
 		List<ActionButton> l = new ArrayList<>();
 		ItemStack mano = j.getMainHandItem();
 		if (vale(mano)) {
-			l.add(boton(mano.getItem(), Component.literal("Más: ").append(mano.getHoverName()), "&7Lo que tienes en la mano", 220, Ventanas.orden("/mercado pedir " + BuiltInRegistries.ITEM.getKey(mano.getItem()))));
+			l.add(boton(mano.getItem(), mano.getHoverName(), "&7Lo que tienes en la mano", 220, Ventanas.orden("/mercado pedir " + BuiltInRegistries.ITEM.getKey(mano.getItem()))));
 		}
 		for (Tema t : CATALOGO) {
 			l.addAll(Ventanas.grupo(t.nombre, t.cosas.stream().map(i -> boton(i, new ItemStack(i).getHoverName(), null, 94, Ventanas.orden("/mercado pedir " + BuiltInRegistries.ITEM.getKey(i)))).toList()));

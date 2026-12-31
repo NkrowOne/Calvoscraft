@@ -136,7 +136,7 @@ public final class Nombres {
 			if (j.hasInfiniteMaterials()) {
 				hacer(j, "polymer creative");
 			} else {
-				j.sendSystemMessage(Texto.aviso("&fElige tus muebles en el modo creativo de tu parcela. En supervivencia, cómpralos en &e/mercado&f."));
+				Obra.sinMuebles(j);
 			}
 		})));
 		d.register(

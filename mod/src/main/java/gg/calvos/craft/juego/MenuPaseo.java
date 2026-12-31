@@ -48,7 +48,7 @@ final class MenuPaseo {
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
 			List.of(texto(aqui != null ? "&fEstás en la parcela de &e" + Parcelas.nombre(Parcelas.titulo(aqui.id()).dueno) + "&f, " + ruta.cual() + "."
-				: hay ? "&fVisita lo que han construido otros jugadores. Irás de una parcela a otra." : "&fTodavía no hay parcelas construidas que visitar.")),
+				: hay ? "&fVisita lo que han construido otros jugadores, parcela a parcela." : "&fTodavía no hay parcelas construidas que visitar.")),
 			List.of(), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}
