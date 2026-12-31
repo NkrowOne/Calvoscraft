@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.mixin.PlayerListAccessor;
@@ -276,6 +277,7 @@ public final class Mercado {
 	/** Las monedas se guardan al momento y el inventario, cada varios minutos: sin esto, un corte de luz duplicaría lo vendido. */
 	static void asentar(ServerPlayer j) {
 		j.getInventory().setChanged();
+		Guardado.asegurar();
 		((PlayerListAccessor) CalvosCraft.servidor().getPlayerList()).calvoscraft$archivo().save(j);
 	}
 

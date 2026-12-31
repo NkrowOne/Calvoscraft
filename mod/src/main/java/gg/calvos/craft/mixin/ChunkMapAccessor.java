@@ -5,8 +5,9 @@ import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** Para saber qué zonas impiden apagar el servidor. */
+/** Para saber qué zonas impiden apagar el servidor y guardar poco a poco las demás. */
 @Mixin(ChunkMap.class)
 public interface ChunkMapAccessor {
 	@Accessor("updatingChunkMap")
@@ -14,4 +15,10 @@ public interface ChunkMapAccessor {
 
 	@Accessor("pendingUnloads")
 	Long2ObjectLinkedOpenHashMap<ChunkHolder> calvoscraft$porSoltar();
+
+	@Accessor("visibleChunkMap")
+	Long2ObjectLinkedOpenHashMap<ChunkHolder> calvoscraft$visibles();
+
+	@Invoker("saveChunkIfNeeded")
+	boolean calvoscraft$guardar(ChunkHolder zona, long ahora);
 }

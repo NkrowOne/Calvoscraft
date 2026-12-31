@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.PaqueteRecursos;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -107,6 +108,7 @@ public final class Reinicio {
 				if (obliga) {
 					// Si el alojamiento corta antes de lo previsto, lo hecho hasta aquí ya está en el disco.
 					s.saveEverything(true, false, false);
+					Guardado.asegurar();
 				}
 			}
 		}

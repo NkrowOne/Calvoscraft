@@ -2,9 +2,9 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.ciudad.Plano;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.IOException;
@@ -214,12 +214,8 @@ public final class Bases {
 		if (archivo == null) {
 			return;
 		}
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-			sinGuardar = false;
-		} catch (IOException e) {
-			CalvosCraft.LOG.warn("No se han podido guardar las bases protegidas", e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
+		sinGuardar = false;
 	}
 
 	private static void cambiado() {

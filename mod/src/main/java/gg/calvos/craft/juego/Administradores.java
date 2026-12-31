@@ -15,8 +15,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.juego.Ventanas.Cifra;
 import gg.calvos.craft.mixin.CommandNodeAccessor;
@@ -116,11 +116,7 @@ public final class Administradores {
 	}
 
 	private static void guardar() {
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-		} catch (IOException e) {
-			CalvosCraft.LOG.error("No se ha podido guardar el registro de administración", e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
 	}
 
 	// ---- Rangos ----

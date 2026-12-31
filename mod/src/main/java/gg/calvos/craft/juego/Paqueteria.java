@@ -7,6 +7,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.io.IOException;
@@ -160,6 +161,7 @@ public final class Paqueteria {
 			}
 		}
 		datos.paquetes.removeIf(sobran::contains);
+		Guardado.asegurar();
 		try {
 			Archivos.escribir(archivo, GSON.toJson(datos));
 		} catch (IOException e) {

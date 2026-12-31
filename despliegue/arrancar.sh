@@ -60,7 +60,7 @@ respaldar() {
 	if [[ -d $D/world ]] && ! sin_volumen; then
 		mkdir -p $D/copias
 		# Desde dentro: con la ruta completa, du no reconoce lo excluido y sumaría también las copias anteriores.
-		ocupa=$(cd $D && du -sm --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports --exclude=./cache/musica-bedrock . | cut -f1)
+		ocupa=$(cd $D && du -sm --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports --exclude=./cache . | cut -f1)
 		hacer_sitio $((ocupa + 1024))
 		if (( $(df -m --output=avail $D | tail -1) < ocupa + 1024 )); then
 			decir "AVISO: NO SE HA HECHO LA COPIA DE SEGURIDAD: hacen falta $((ocupa + 1024)) MB libres en el disco."
@@ -68,7 +68,7 @@ respaldar() {
 		fi
 		archivo=$D/copias/$(date +%Y-%m-%d_%H%M%S).tar
 		decir "Versión nueva: guardando una copia de seguridad de $ocupa MB antes de aplicarla"
-		if ! tar -C $D --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports --exclude=./cache/musica-bedrock -cf "$archivo.parte" .; then
+		if ! tar -C $D --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports --exclude=./cache -cf "$archivo.parte" .; then
 			rm -f "$archivo.parte"
 			decir "AVISO: NO SE HA PODIDO HACER LA COPIA DE SEGURIDAD."
 			return 0
