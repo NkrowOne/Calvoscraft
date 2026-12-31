@@ -104,7 +104,7 @@ public final class Anuncios {
 			));
 			l.add(new Evento(
 				"asalto", "Asalto del Rey Creeper", Asalto.toca(), 0,
-				"Resistid las oleadas en el patio de su fortaleza y derrotad al Rey Creeper entre todos. El equipo está incluido.",
+				"Resistid las oleadas en el patio de la fortaleza y derrotad al Rey Creeper entre todos. El equipo está incluido.",
 				Asalto.PARTICIPAR + " monedas por participar. Si vencéis al rey, " + Asalto.GANAR + " para cada uno y una tirada gratis en la Calvomática.",
 				"entra en el servidor y pulsa **Participar** en el aviso, o escribe &e/juegos&f.", "asalto-creeper"
 			));
@@ -112,14 +112,14 @@ public final class Anuncios {
 		l.add(new Evento(
 			"caza", "Noche de caza", Caza.siguiente(), Caza.DURA,
 			"Tres criaturas gigantes aparecen fuera de la ciudad. Prepara tu equipo y reúne a tus amigos.",
-			Caza.PARTICIPAR + " monedas por participar y " + Caza.MONEDAS + " más, con su trofeo, por cada criatura que ayudes a vencer: hasta " + Texto.numero(Caza.total()) + ".",
+			Caza.PARTICIPAR + " monedas por participar y " + Caza.MONEDAS + " más, con su trofeo, por cada criatura que ayudes a vencer: hasta " + Texto.numero(Caza.total()) + " en total.",
 			"escribe &e/caza &fy sigue la flecha hasta la más cercana.", "noche-de-caza"
 		));
 		int obras = Concurso.obras().size();
 		l.add(new Evento(
 			"concurso", "Votación del concurso de construcción", Concurso.abre(), Concurso.DURA,
 			"El tema de esta semana es " + Concurso.tema() + "." + (obras > 1 ? " Visita las " + obras + " obras presentadas y vota tu favorita." : " Visita las obras presentadas y vota tu favorita."),
-			Concurso.VOTAR + " monedas por votar. Las tres obras más votadas ganan " + Texto.numero(Concurso.PREMIOS[0]) + ", " + Texto.numero(Concurso.PREMIOS[1]) + " y " + Texto.numero(Concurso.PREMIOS[2]) + ".",
+			Concurso.VOTAR + " monedas por votar. Las tres obras más votadas ganan " + Texto.numero(Concurso.PREMIOS[0]) + ", " + Texto.numero(Concurso.PREMIOS[1]) + " y " + Texto.numero(Concurso.PREMIOS[2]) + " monedas.",
 			"escribe &e/concurso &fpara visitar las obras y votar.", "concurso"
 		));
 		return l;
