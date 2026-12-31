@@ -851,6 +851,110 @@
 			"sounds": [
 				"sounds/suerte/rueda_mayor"
 			]
+		},
+		"calvoscraft:juguete.pedo_0": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/pedo_0"
+			]
+		},
+		"calvoscraft:juguete.pedo_1": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/pedo_1"
+			]
+		},
+		"calvoscraft:juguete.pedo_2": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/pedo_2"
+			]
+		},
+		"calvoscraft:juguete.cajita": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/cajita"
+			]
+		},
+		"calvoscraft:juguete.guante": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/guante"
+			]
+		},
+		"calvoscraft:juguete.tartazo": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/tartazo"
+			]
+		},
+		"calvoscraft:juguete.balon": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/balon"
+			]
+		},
+		"calvoscraft:juguete.platillo": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 20,
+			"sounds": [
+				"sounds/juguete/platillo"
+			]
+		},
+		"calvoscraft:juguete.hinchar": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/hinchar"
+			]
+		},
+		"calvoscraft:juguete.rugido": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/rugido"
+			]
+		},
+		"calvoscraft:juguete.palanca": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/juguete/palanca"
+			]
+		},
+		"calvoscraft:juguete.tiovivo": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/tiovivo"
+			]
+		},
+		"calvoscraft:juguete.disco": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/disco"
+			]
 		}
 	}
 }

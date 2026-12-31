@@ -470,6 +470,12 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			if (e.entityTags().contains(Suelto.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
+					Suelto.clicEn(sp, e, false);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			Monumento obra = Estatua.de(e);
 			if (obra != null) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
@@ -535,6 +541,10 @@ public final class Proteccion {
 			}
 			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null || Postes.de(e) != null)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
+				return InteractionResult.FAIL;
+			}
+			if (e.entityTags().contains(Suelto.ETIQUETA) && j instanceof ServerPlayer sp) {
+				Suelto.clicEn(sp, e, true);
 				return InteractionResult.FAIL;
 			}
 			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {

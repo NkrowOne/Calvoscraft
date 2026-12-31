@@ -275,8 +275,8 @@ def capsulas():
         return l
 
     def modelos(fichero, clase):
-        # Los que se consiguen de otra forma llevan escrito cómo al final, y no salen.
-        return [(m[3], m[2], f"arma/{m[1]}") for m in re.finditer(clase + r'\("(\w+)", "([^"]+)", Rareza\.(\w+).+?, null\)', (JUEGO / fichero).read_text())]
+        # No salen los que se consiguen de otra forma, que llevan escrito cómo al final, ni los que tienen precio propio.
+        return [(m[3], m[2], f"arma/{m[1]}") for m in re.finditer(clase + r'\("(\w+)", "([^"]+)", Rareza\.(\w+).+?, null\)(?!\.por)', (JUEGO / fichero).read_text())]
 
     return [
         objetos(clasica) + [(m[2], m[1], None) for m in re.finditer(r'new Aura\("\w+", "([^"]+)", Rareza\.(\w+)', PREMIOS)],

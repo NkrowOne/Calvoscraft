@@ -2,7 +2,7 @@
  "actualizaciones": [
   {
    "id": "aspectos-armas",
-   "resumen": "vendedor nuevo en la Armería, aspectos y más objetos",
+   "resumen": "vendedor nuevo en la Armería, aspectos y juguetes",
    "apartados": [
     {
      "icono": "calvoscraft:arma/medianoche",
@@ -48,7 +48,11 @@
      "icono": "calvoscraft:arma/lampara",
      "titulo": "Bazar",
      "cambios": [
-      "Gus tiene ocho objetos nuevos: pollo de goma, dado, bengala, traca, bola de cristal, bola de nieve, paraguas y lámpara maravillosa."
+      "Gus tiene ocho objetos nuevos: pollo de goma, dado, bengala, traca, bola de cristal, bola de nieve, paraguas y lámpara maravillosa.",
+      "También vende doce juguetes que salen a la calle. Los más baratos son el avión de papel, a &e¤100&f; el cojín pedorro, a &e¤200&f, y el balón de playa, a &e¤300&f.",
+      "La caja sorpresa cuesta &e¤1000&f. La tarta de nata y la cometa tiburón, &e¤2500&f cada una.",
+      "Y seis para presumir: el platillo volante, la bola de discoteca y el dragón de papel, a &e¤8000&f; el disfraz de dinosaurio y el tiovivo de cuatro plazas, a &e¤12 000&f, y el detonador, que escribe tu nombre en el cielo, a &e¤20 000&f.",
+      "Usa un juguete para sacarlo y vuelve a usarlo para recogerlo. Si te alejas más de 32 bloques, vuelve solo a tu inventario."
      ]
     },
     {
@@ -73,6 +77,7 @@
      "cambios": [
       "Radio Calvos es ahora Musicalvos, la tienda de instrumentos del centro. Escribe &e/instrumentos&f y sigue la flecha hasta Lola Corchea.",
       "Hay ocho nuevos: guitarra eléctrica, violín, acordeón, teclado, saxofón, maracas, pandereta y triángulo.",
+      "Los más baratos son el triángulo, a 100 monedas; la pandereta, a 200, y las maracas, a 300.",
       "Pruébalos dentro de la tienda durante 15 segundos antes de comprarlos. Haz clic en uno de los estantes o habla con Lola.",
       "Los que ya tenías siguen siendo tuyos."
      ]
