@@ -128,6 +128,11 @@ public final class Descubre {
 		return Stream.concat(FIJOS.stream(), Monumento.anunciadas().stream().map(Descubre::estatua)).filter(l -> l.sitio.apply(j) != null).toList();
 	}
 
+	/** El de ese lugar, el mismo que en el minimapa, o null si no es ninguno. */
+	static String dibujo(String clave) {
+		return FIJOS.stream().anyMatch(l -> l.clave.equals(clave)) || Indicacion.lugar(clave).equals("estatuas") ? Indicacion.lugar(clave) : null;
+	}
+
 	private static Lugar cual(ServerPlayer j, String clave) {
 		return todos(j).stream().filter(l -> l.clave.equals(clave)).findFirst().orElse(null);
 	}
