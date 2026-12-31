@@ -55,15 +55,15 @@ public final class Descubre {
 
 	private static final List<Lugar> FIJOS = List.of(
 		new Lugar("calvomatica", "la Calvomática", "Calvomática", "En la plaza", "Haz clic en ella y cambia tus monedas por premios.", "calvoscraft:premio_tirada", 7, j -> enPlano("calvomatica")),
-		new Lugar("mercado", "el mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
+		new Lugar("mercado", "el Mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
 		new Lugar("armeria", "la Armería", "Armería", "En el centro", "Armas, kits y, con Fausto, armas especiales.", "iron_sword", 5, j -> atiende("armeria")),
-		new Lugar(MenuTaller.CLAVE, "el taller", "Taller", "En el centro", "Acude para reparar, mejorar o grabar tu equipo.", "anvil", 5, j -> atiende(MenuTaller.CLAVE)),
+		new Lugar(MenuTaller.CLAVE, "el Taller", "Taller", "En el centro", "Acude para reparar, mejorar o grabar tu equipo.", "anvil", 5, j -> atiende(MenuTaller.CLAVE)),
 		new Lugar(Sastreria.CLAVE, "la Sastrería", "Sastrería", "En el centro", "La abuela Pura vende mochilas en tres estilos.", "brown_bundle", 5, j -> atiende(Sastreria.CLAVE)),
 		new Lugar(Bazar.CLAVE, "el Bazar", "Bazar", "En el centro", "Gus vende juguetes y objetos raros.", "calvoscraft:arma/lampara", 5, j -> atiende(Bazar.CLAVE)),
 		new Lugar(Instrumentos.CLAVE, "Musicalvos", "Musicalvos", "En el centro", "Prueba y compra instrumentos con Lola.", "calvoscraft:arma/electrica", 5, j -> atiende(Instrumentos.CLAVE)),
-		new Lugar(Comida.CLAVE, "la pizzería", "Pizza Calva", "En el centro", "Vito vende pizzas, platos calientes y dulces.", "calvoscraft:arma/pizza", 5, j -> atiende(Comida.CLAVE)),
-		new Lugar("inmobiliaria", "la inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),
-		new Lugar(Paqueteria.CLAVE, "la paquetería", "Paquetería", "En la plaza", "Deja objetos a otros jugadores y recoge los tuyos.", "chest", 5, j -> atiende(Paqueteria.CLAVE)),
+		new Lugar(Comida.CLAVE, "Pizza Calva", "Pizza Calva", "En el centro", "Vito vende pizzas, platos calientes y dulces.", "calvoscraft:arma/pizza", 5, j -> atiende(Comida.CLAVE)),
+		new Lugar("inmobiliaria", "la Inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),
+		new Lugar(Paqueteria.CLAVE, "la Paquetería", "Paquetería", "En la plaza", "Deja objetos a otros jugadores y recoge los tuyos.", "chest", 5, j -> atiende(Paqueteria.CLAVE)),
 		new Lugar("podio", "el podio del torneo", "Podio", "En la plaza", "Gana el torneo del viernes y tu figura ocupará su lugar.", "gold_ingot", 5, j -> Recompensas.delTorneo() == null ? null : Campeon.donde()),
 		new Lugar("noria", "la noria", "Noria", "En el Barrio Oeste", "Haz clic derecho en el andén para subir.", "lantern", 5, j -> Lugares.cerca(j, "NORIA")),
 		new Lugar("poste", "el poste de viaje", "Poste", "En la plaza", "Tócalo y elige a qué parte de la ciudad quieres ir.", "end_portal_frame", 4, j -> poste("plaza")),
@@ -171,6 +171,33 @@ public final class Descubre {
 		return new Rumbo(l.nombre, l.sitio.apply(j), todos.stream().filter(x -> conoce(j, x.clave)).count() / (float) todos.size(), en(j, l));
 	}
 
+	/** Todo lo que lleva a un sitio de la ciudad se dice igual: «Acude a la Armería», en la línea de arriba. */
+	static String acude(String nombre) {
+		String[] n = nombre.split(" ", 2);
+		return "&fAcude " + switch (n[0]) {
+			case "el" -> "al &e" + n[1];
+			case "la" -> "a la &e" + n[1];
+			default -> "a &e" + nombre;
+		};
+	}
+
+	/** «Sigue la flecha hasta la Armería, en el centro», o que ya no se señala. @param clave la de un lugar o la del puesto de las armas especiales, que está dentro de la Armería */
+	static MutableComponent camino(String clave, boolean seSenala) {
+		boolean especiales = Arsenal.CLAVE.equals(clave);
+		Lugar l = FIJOS.stream().filter(x -> x.clave.equals(especiales ? Armeria.CLAVE : clave)).findFirst().orElseThrow();
+		String[] n = l.nombre.split(" ", 2);
+		String hasta = "hasta " + (n[0].equals("el") || n[0].equals("la") ? n[0] + " &e" + n[1] : "&e" + l.nombre) + "&f";
+		if (!seSenala) {
+			return Texto.aviso("&fYa no se muestra el camino " + hasta + ".");
+		}
+		return Texto.aviso("&fSigue la flecha " + hasta + ", " + l.donde.substring(0, 1).toLowerCase() + l.donde.substring(1) + "." + (especiales ? " Allí atiende Fausto." : l.donde.contains("Barrio") ? " Con un poste de viaje llegas antes." : ""));
+	}
+
+	/** El nombre de un puesto de la ciudad, con su artículo. */
+	static String nombre(String puesto) {
+		return FIJOS.stream().filter(x -> x.clave.equals(Arsenal.CLAVE.equals(puesto) ? Armeria.CLAVE : puesto)).findFirst().orElseThrow().nombre;
+	}
+
 	/** Señala el más cercano de los que faltan. @return si queda alguno */
 	private static boolean seguir(ServerPlayer j) {
 		Lugar l = faltan(j).stream().min(Comparator.comparingDouble(x -> lejos(j, x))).orElse(null);
@@ -246,7 +273,7 @@ public final class Descubre {
 		boolean primera = sabe.isEmpty();
 		Parcelas.cambiar(j.getUUID(), c -> nuevos.forEach(l -> c.lugaresAvisados.add(l.clave)));
 		j.sendSystemMessage((nuevos.size() == 1 && !primera
-			? Texto.destacado("lugar", "&f&lLugar nuevo en la ciudad: &e" + nuevos.getFirst().nombre + "&f. ").append(Texto.boton("&a[Llévame]", "/descubrir " + nuevos.getFirst().clave, "&7Sigue la flecha"))
+			? Texto.destacado("lugar", "&f&lLugar nuevo en la ciudad: &e" + nuevos.getFirst().nombre + "&f. ").append(Texto.boton("&a[Llévame]", "/descubrir " + nuevos.getFirst().clave, "&7Una flecha te guía hasta allí"))
 			: Texto.destacado("lugar", "&f&lDescubre la ciudad: &fhay &e" + nuevos.size() + " lugares" + (primera ? "" : " nuevos") + " &fpor encontrar, con premio. ").append(Texto.boton("&a[Empezar]", "/descubrir", "&7Elige por dónde empezar"))));
 		return true;
 	}
@@ -263,7 +290,7 @@ public final class Descubre {
 		if (Seguimiento.lugar(j) != null) {
 			botones.add(boton("compass", "&eDejar de buscar", "&7La flecha desaparece", 150, orden("/descubrir parar")));
 		} else if (van < todos.size()) {
-			botones.add(boton("compass", "&a&l" + (van == 0 ? "Empezar" : "Continuar"), "&7La flecha te lleva al más cercano", 150, orden("/descubrir siguiente")));
+			botones.add(boton("compass", "&a&l" + (van == 0 ? "Empezar" : "Continuar"), "&7Una flecha te guía al más cercano", 150, orden("/descubrir siguiente")));
 		}
 		botones.add(boton("spyglass", "&eFuera de la ciudad", "&7Más lugares con premio", 150, orden("/descubrir mundo")));
 		for (Lugar l : todos) {

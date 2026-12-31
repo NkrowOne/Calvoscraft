@@ -190,7 +190,7 @@ public final class Propio {
 			return dano;
 		}
 		if (j != null && i.getDamageValue() < tope) {
-			alTaller(j, Texto.aviso("").append(nombre(i, ChatFormatting.YELLOW)).append(Texto.de("&f se ha quedado sin durabilidad y necesita mantenimiento. Acude al taller. ")));
+			alTaller(j, Texto.aviso("").append(nombre(i, ChatFormatting.YELLOW)).append(Texto.de("&f se ha quedado sin durabilidad y necesita mantenimiento. Acude al Taller. ")));
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
 		}
 		return tope;
@@ -199,7 +199,7 @@ public final class Propio {
 	/** Ha intentado reparar un arma especial en el yunque. */
 	public static void soloEnElTaller(Player quien) {
 		if (quien instanceof ServerPlayer j) {
-			alTaller(j, Texto.aviso("&fLas armas especiales no se reparan en el yunque. Acude al taller. "));
+			alTaller(j, Texto.aviso("&fLas armas especiales no se reparan en el yunque. Acude al Taller. "));
 		}
 	}
 
@@ -209,7 +209,7 @@ public final class Propio {
 	}
 
 	private static void alTaller(ServerPlayer j, MutableComponent aviso) {
-		j.sendSystemMessage(aviso.append(Formularios.usa(j) ? Texto.de("&fEscribe &e/taller&f en la ciudad.") : Texto.boton("&e[Ir al taller]", "/taller", "&7Una flecha te guía hasta el taller")));
+		j.sendSystemMessage(aviso.append(Formularios.usa(j) ? Texto.de("&fEscribe &e/taller&f en la ciudad.") : Texto.boton("&e[Ir al Taller]", "/taller", "&7Una flecha te guía hasta el Taller")));
 	}
 
 	/** Si no le queda durabilidad y no se rompe: no sirve hasta que se repara. */
@@ -240,7 +240,7 @@ public final class Propio {
 		if (!(quien instanceof ServerPlayer j) || !rota(i)) {
 			return false;
 		}
-		j.sendSystemMessage(nombre(i, ChatFormatting.RED).append(Texto.de("&c necesita mantenimiento. &fAcude al taller: &e/taller")), true);
+		j.sendSystemMessage(nombre(i, ChatFormatting.RED).append(Texto.de("&c necesita mantenimiento. &fAcude al Taller: &e/taller")), true);
 		return true;
 	}
 }

@@ -217,11 +217,11 @@ public final class Suerte {
 		}
 		if ("suerte".equals(Seguimiento.lugar(j))) {
 			Seguimiento.dejar(j);
-			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta el &eCasino&f."));
+			j.sendSystemMessage(Descubre.camino("suerte", false));
 			return;
 		}
 		Seguimiento.lugar(j, "suerte");
-		j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta el &eCasino&f, en el Barrio de las Artes. Con un poste de viaje llegas antes."));
+		j.sendSystemMessage(Descubre.camino("suerte", true));
 	}
 
 	private static void ensenar(ServerPlayer j, String texto) {
@@ -260,7 +260,7 @@ public final class Suerte {
 			return false;
 		}
 		if (c.monedas < precio) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el mercado."));
+			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el Mercado."));
 			return false;
 		}
 		return true;
@@ -353,7 +353,7 @@ public final class Suerte {
 
 	/** Sus tiradas se gastan allí, no desde cualquier sitio. */
 	private static MutableComponent hastaCalvomatica(ServerPlayer j, MutableComponent aviso) {
-		return aviso.append(Bedrock.es(j) ? Texto.de("&fPara llegar: &e/calvomatica") : Texto.boton("&a[Ver el camino]", "/calvomatica", "&7Una flecha te guía hasta la Calvomática"));
+		return aviso.append(Bedrock.es(j) ? Texto.de("&fEscribe &e/calvomatica&f.") : Texto.boton("&a[Ir a la Calvomática]", "/calvomatica", "&7Una flecha te guía hasta allí"));
 	}
 
 	private static ServerPlayer jugador(UUID id) {

@@ -169,6 +169,6 @@ final class Recados {
 			return;
 		}
 		String nombre = Misiones.corto(vecino);
-		j.sendSystemMessage(Seguimiento.puesto(j, vecino) ? Texto.aviso("&fSigue la flecha de la parte superior de la pantalla y habla con &e" + nombre + "&f.") : Texto.aviso("&fYa no se muestra el camino hasta &e" + nombre + "&f."));
+		j.sendSystemMessage(Seguimiento.puesto(j, vecino, "&fHabla con &e" + nombre) ? Texto.aviso("&fSigue la flecha y habla con &e" + nombre + "&f.") : Texto.aviso("&fYa no se muestra el camino hasta &e" + nombre + "&f."));
 	}
 }

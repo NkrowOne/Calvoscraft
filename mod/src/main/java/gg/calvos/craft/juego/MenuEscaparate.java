@@ -151,7 +151,7 @@ abstract class MenuEscaparate extends Botonera {
 		for (int k = 0; k < pestanas.size(); k++) {
 			double[] c = this.deLaPestana(k);
 			boolean esta = k == this.pestana;
-			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonArray(esta ? "oro" : "azul").get(c[1] == 54 ? 0 : 1).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
+			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonArray(esta ? "elegida" : this.puesto()).get(c[1] == 54 ? 0 : 1).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
 				.append(LAMINA.centrar("escaparate_pestana", 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
 		}
 		List<Articulo> l = this.articulos();

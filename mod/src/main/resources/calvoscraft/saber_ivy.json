@@ -556,7 +556,7 @@
 
 {"id": "parcela_vender", "tema": "comprar o vender una parcela",
  "preguntas": ["cómo vendo mi parcela", "comprar una parcela a otro jugador", "poner en venta mi terreno", "vender mi casa", "qué hace la inmobiliaria", "dónde está amparo", "traspasar mi parcela"],
- "respuesta": ["Escribe \"/inmobiliaria\", sigue la flecha y habla con Amparo. En «Mis parcelas» pones en venta una mediana o una grande. Guarda antes tus objetos: la parcela se entrega vacía.", "En la inmobiliaria de Amparo compras y vendes parcelas medianas y grandes a otros jugadores. Escribe \"/inmobiliaria\" y sigue la flecha."]},
+ "respuesta": ["Escribe \"/inmobiliaria\", sigue la flecha y habla con Amparo. En «Mis parcelas» pones en venta una mediana o una grande. Guarda antes tus objetos: la parcela se entrega vacía.", "En la Inmobiliaria de Amparo compras y vendes parcelas medianas y grandes a otros jugadores. Escribe \"/inmobiliaria\" y sigue la flecha."]},
 
 {"id": "entrada", "tema": "cambiar el arco de tu parcela",
  "preguntas": ["cambiar la entrada de mi parcela", "cambiar el arco de la parcela", "comprar una entrada", "poner otra entrada"],
@@ -587,7 +587,7 @@
  "respuesta": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho, con la tecla I del modpack o con \"/mochila\".",
  "bedrock": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Tenla en la mano y úsala para abrirla, o escribe \"/mochila\"."},
 
-{"id": "sastreria", "tema": "la sastrería",
+{"id": "sastreria", "tema": "la Sastrería",
  "preguntas": ["dónde está la sastrería", "qué vende la abuela Pura", "hay una tienda de ropa", "qué vende la sastrería", "llevar algo en la espalda", "cómo consigo las alas", "ponerme la guitarra a la espalda", "complementos para la espalda"],
  "respuesta": "La abuela Pura vende mochilas, alas y otros complementos para la espalda en su sastrería, en el centro. Escribe \"/sastreria\" y sigue la flecha."},
 
@@ -605,7 +605,7 @@
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "pierdo el arma especial si muero", "se pierden las armas especiales al morir", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
- "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: acude al taller con \"/taller\"."},
+ "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: acude al Taller con \"/taller\"."},
 
 {"id": "aspectos", "tema": "los aspectos para escudos y armas",
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
@@ -625,11 +625,11 @@
 
 {"id": "mantenimiento", "tema": "el mantenimiento de las armas especiales",
  "preguntas": ["mi arma especial está inutilizada", "mi arma especial ya no hace daño", "cómo hago el mantenimiento de un arma", "mantenimiento de las armas", "se ha gastado mi arma especial", "cuánto cuesta el mantenimiento"],
- "respuesta": "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, acude al taller: escribe \"/taller\" y sigue la flecha. El yunque y Reparación no sirven con ellas."},
+ "respuesta": "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, acude al Taller: escribe \"/taller\" y sigue la flecha. El yunque y Reparación no sirven con ellas."},
 
 {"id": "taller_mejorar", "tema": "mejorar los encantamientos",
  "preguntas": ["subir el nivel de un encantamiento", "mejorar mi espada con monedas", "mejorar un encantamiento", "pagar por un encantamiento", "poner filo a mi espada", "encantar con monedas"],
- "respuesta": "Acude al taller para subir nivel a nivel los encantamientos de tu equipo o añadir otros por monedas. Escribe \"/taller\", sigue la flecha y elige «Mejorar»."},
+ "respuesta": "Acude al Taller para subir nivel a nivel los encantamientos de tu equipo o añadir otros por monedas. Escribe \"/taller\", sigue la flecha y elige «Mejorar»."},
 
 {"id": "taller_grabar", "tema": "poner nombre a un objeto",
  "preguntas": ["cómo pongo nombre a mi espada", "cambiar el nombre de un objeto", "grabar un nombre", "poner un nombre de color", "renombrar mi pico", "quitar el nombre de mi espada"],
@@ -637,7 +637,7 @@
 
 {"id": "taller_desguazar", "tema": "desguazar equipo viejo",
  "preguntas": ["qué hago con las armaduras viejas", "recuperar el hierro de una armadura", "desguazar una espada", "romper una armadura para recuperar diamantes", "reciclar herramientas"],
- "respuesta": "Acude al taller con equipo de cuero, cobre, hierro, oro o diamante y recupera parte del material: cuanto menos gastado, más recibes. Escribe \"/taller\" y sigue la flecha."},
+ "respuesta": "Acude al Taller con equipo de cuero, cobre, hierro, oro o diamante y recupera parte del material: cuanto menos gastado, más recibes. Escribe \"/taller\" y sigue la flecha."},
 
 {"id": "ambiente", "tema": "el ambiente de tu parcela",
  "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
@@ -849,7 +849,7 @@
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
- "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de \"/juegos\" y vender a Candela.", "Dentro de la ciudad, mi regalo, el encargo del día y los vecinos. Fuera, cada lugar que descubras y cada cabecilla que venzas también dan monedas: mira \"/descubrir mundo\"."]},
+ "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el Mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de \"/juegos\" y vender a Candela.", "Dentro de la ciudad, mi regalo, el encargo del día y los vecinos. Fuera, cada lugar que descubras y cada cabecilla que venzas también dan monedas: mira \"/descubrir mundo\"."]},
 
 {"id": "monedas_ver", "tema": "ver cuántas monedas tienes",
  "preguntas": ["cuántas monedas tengo", "ver mi dinero", "ver mi saldo", "dónde veo mis monedas"],
@@ -857,7 +857,7 @@
 
 {"id": "monedas_gastar", "tema": "en qué gastar las monedas",
  "preguntas": ["en qué gasto las monedas", "para qué sirven las monedas", "qué puedo comprar con monedas", "qué hago con el dinero"],
- "respuesta": "Escribe \"/monedas\" para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el mercado, la Armería y la Calvomática."},
+ "respuesta": "Escribe \"/monedas\" para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el Mercado, la Armería y la Calvomática."},
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
  "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero", "por qué no puedo enviar monedas", "cuándo podré enviar monedas"],
@@ -867,9 +867,9 @@
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],
  "respuesta": "Aquí no se vende nada por dinero real: ni rangos ni monedas. Los premios se consiguen jugando."},
 
-{"id": "mercado", "tema": "comprar y vender en el mercado",
+{"id": "mercado", "tema": "comprar y vender en el Mercado",
  "preguntas": ["dónde está la tienda", "dónde compro cosas", "cómo compro en el mercado", "abrir el mercado", "dónde está candela", "cómo vendo mis cosas", "dónde vendo mis recursos", "qué compra candela", "shop", "comprar bloques"],
- "respuesta": ["Escribe \"/mercado\" y sigue la flecha hasta Candela. Allí compras muebles, plantas y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el mercado de la plaza. Escribe \"/mercado\", sigue la flecha y haz clic en ella para comprar o vender."]},
+ "respuesta": ["Escribe \"/mercado\" y sigue la flecha hasta Candela. Allí compras muebles, plantas y materiales, y entregas los pedidos del día a cambio de monedas.", "Candela atiende el Mercado de la plaza. Escribe \"/mercado\", sigue la flecha y haz clic en ella para comprar o vender."]},
 
 {"id": "comida", "tema": "comprar comida",
  "preguntas": ["dónde consigo comida", "dónde compro comida", "comprar pan", "quién vende comida", "comprar filetes", "dónde está la pizzería", "quiero una pizza", "quién es Vito"],
@@ -913,7 +913,7 @@
 
 {"id": "muebles", "tema": "conseguir muebles",
  "preguntas": ["cómo consigo muebles", "dónde compro una silla", "poner muebles en mi casa", "decorar mi casa", "cómo pongo un sofá", "hay muebles", "comprar decoración"],
- "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. En supervivencia, Candela los vende en el mercado: escribe \"/mercado\"."},
+ "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. En supervivencia, Candela los vende en el Mercado: escribe \"/mercado\"."},
 
 {"id": "sentarse", "tema": "sentarte",
  "preguntas": ["cómo me siento", "sentarme en una silla", "cómo uso el comando para sentarse", "cómo me levanto de la silla"],
@@ -1019,7 +1019,7 @@
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
- "respuesta": ["Escribe \"/descubrir\", elige un lugar o pulsa Empezar y sigue la flecha de la parte superior de la pantalla. Cada lugar da 25 monedas la primera vez y, al encontrarlos todos, recibes una tirada gratis.", "Con \"/descubrir\" conoces la ciudad: la Calvomática, el mercado, la noria, las estatuas y más. Una flecha te guía, y cada lugar nuevo te da 25 monedas."]},
+ "respuesta": ["Escribe \"/descubrir\", elige un lugar o pulsa Empezar y sigue la flecha de la parte superior de la pantalla. Cada lugar da 25 monedas la primera vez y, al encontrarlos todos, recibes una tirada gratis.", "Con \"/descubrir\" conoces la ciudad: la Calvomática, el Mercado, la noria, las estatuas y más. Una flecha te guía, y cada lugar nuevo te da 25 monedas."]},
 
 {"id": "descubrir_mundo", "tema": "los lugares del mundo salvaje", "junto_a": "/descubrir",
  "preguntas": ["qué lugares hay fuera de la ciudad", "lugares del mundo salvaje", "dan monedas por explorar", "cómo gano monedas explorando", "ganar monedas en survival", "conseguir monedas en el mundo salvaje", "qué dan por encontrar una aldea", "monedas por visitar aldeas", "encontrar estructuras", "qué construcciones hay en el mundo"],
@@ -1100,7 +1100,7 @@
 
 {"id": "encantar", "tema": "encantar y reparar tu equipo",
  "preguntas": ["cómo encanto una espada", "cómo encanto", "mesa de encantamientos", "conseguir mejores encantamientos", "cómo reparo mi pico", "reparar una armadura", "arreglar mi espada"],
- "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, usa un yunque o acude al taller: \"/taller\"."},
+ "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, usa un yunque o acude al Taller: \"/taller\"."},
 
 {"id": "dormir", "tema": "dormir y pasar la noche",
  "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir", "cuántos tienen que dormir para que sea de día", "hace falta que duerman todos"],

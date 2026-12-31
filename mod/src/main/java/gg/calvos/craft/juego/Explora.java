@@ -224,7 +224,7 @@ public final class Explora {
 			? boton("spyglass", "&a&lExplorar", "&7Viaja a un lugar al azar", 150, orden("/salvaje"))
 			: boton("bell", "&a&lVolver a la ciudad", "&7Viaja a la plaza", 150, orden("/ciudad")));
 		botones.add(Tesoros.tiene(j)
-			? boton("filled_map", "&e&lMapa del tesoro", "&7La flecha te lleva hasta el cofre", 150, orden("/tesoro"))
+			? boton("filled_map", "&e&lMapa del tesoro", "&7Una flecha te guía hasta el cofre", 150, orden("/tesoro"))
 			: boton("compass", "&eLugares de la ciudad", "&7Los que hay dentro de la muralla", 150, orden("/descubrir ciudad")));
 		// Primero los que faltan y, de cada grupo, los que se encuentran antes: los que menos pagan.
 		CLASES.stream().sorted(Comparator.comparing((Clase x) -> c.mundo.contains(x.clave)).thenComparingInt(x -> x.paga)).forEach(x -> {

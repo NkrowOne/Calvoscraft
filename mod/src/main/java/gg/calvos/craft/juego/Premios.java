@@ -194,7 +194,7 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Frascos de experiencia", Items.EXPERIENCE_BOTTLE, 24, "Para encantar o reparar."),
 			objeto(Rareza.PELUSILLA, "Manzanas del campeón", Items.GOLDEN_APPLE, 2, "Para antes de un combate difícil."),
 			new Premio(Rareza.PELUSILLA, "Soldada: ¤150", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Soldada"), null, 150, 0),
-			new Premio(Capsula.ARMAS, Rareza.MECHON, "Reparación gratis", () -> vestir(new ItemStack(Items.ANVIL), Rareza.MECHON, "Reparación gratis", "Para usarla en el taller."), null, 0, 0, null, null, 1),
+			new Premio(Capsula.ARMAS, Rareza.MECHON, "Reparación gratis", () -> vestir(new ItemStack(Items.ANVIL), Rareza.MECHON, "Reparación gratis", "Para usarla en el Taller."), null, 0, 0, null, null, 1),
 			objeto(Rareza.MECHON, "Cargas de viento", Items.WIND_CHARGE, 16, "Para saltar o empujar."),
 			objeto(Rareza.MELENA, "Tótem de repuesto", Items.TOTEM_OF_UNDYING, 1, "Te salva una vez.")
 		).map(p -> p.en(Capsula.ARMAS)).forEach(l::add);

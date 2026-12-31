@@ -481,7 +481,7 @@ public final class Caza {
 		} else {
 			VAN.add(j.getUUID());
 			Seguimiento.buscar(j, Seguimiento.CAZA);
-			j.sendSystemMessage(Texto.aviso("&fSigue la flecha de la parte superior de la pantalla para encontrar " + r.especie.en("a") + "&f. Es mejor ir en grupo."));
+			j.sendSystemMessage(Texto.aviso("&fSigue la flecha para encontrar " + r.especie.en("a") + "&f. Es mejor ir en grupo."));
 		}
 	}
 

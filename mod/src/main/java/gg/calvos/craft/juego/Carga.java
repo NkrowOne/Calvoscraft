@@ -567,6 +567,6 @@ public final class Carga {
 		}
 		VAN.add(j.getUUID());
 		Seguimiento.buscar(j, Seguimiento.GLOBO);
-		j.sendSystemMessage(Texto.aviso("&fSigue la flecha de la parte superior de la pantalla. Vence a los guardias y abre el cofre."));
+		j.sendSystemMessage(Texto.aviso("&fSigue la flecha. Vence a los guardias y abre el cofre."));
 	}
 }

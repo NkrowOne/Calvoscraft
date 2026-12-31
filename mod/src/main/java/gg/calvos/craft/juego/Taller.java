@@ -172,7 +172,7 @@ public final class Taller {
 			boolean suya = Armas.tiene(j.getUUID(), a);
 			l.add(boton(a.modelo(), (suya ? a.rareza().color : "&7") + a.nombre(), (suya ? "&aConseguida" : "&7Sin conseguir") + " &7· " + a.tipo().nombre, 160, orden("/taller ver " + a.clave())));
 		}
-		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + cuenta(j).armas.size() + " de " + Armas.TODAS.size() + "&f. No las pierdes al morir. Se gastan con el uso: si una necesita mantenimiento, acude al taller.")), l, "/arsenal", 3);
+		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + cuenta(j).armas.size() + " de " + Armas.TODAS.size() + "&f. No las pierdes al morir. Se gastan con el uso: si una necesita mantenimiento, acude al Taller.")), l, "/arsenal", 3);
 	}
 
 	private static String consigue(ServerPlayer j, Armas.Arma a) {
@@ -197,8 +197,8 @@ public final class Taller {
 				l.add(boton("calvoscraft:premio_tirada", "&fCápsula de armas", "&7En la Calvomática", 220, orden("/calvomatica armas")));
 			}
 		} else if (Armas.gastada(j, a)) {
-			como = "&cEstá inutilizada. Acude al taller.";
-			l.add(Ventanas.principal(boton("anvil", "&fMantenimiento en el taller", "&7Una flecha te guía hasta el taller", 220, orden("/taller"))));
+			como = "&cEstá inutilizada. Acude al Taller.";
+			l.add(Ventanas.principal(boton("anvil", "&fMantenimiento en el Taller", "&7Una flecha te guía hasta el Taller", 220, orden("/taller"))));
 		} else if (Armas.laTiene(j, a)) {
 			como = "&aEstá en tu inventario o en tu baúl.";
 		} else {

@@ -146,11 +146,11 @@ public final class Fiesta {
 		}
 		if (CLAVE.equals(Seguimiento.lugar(j))) {
 			Seguimiento.dejar(j);
-			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta la &eSala de Fiestas&f."));
+			j.sendSystemMessage(Descubre.camino(CLAVE, false));
 			return;
 		}
 		Seguimiento.lugar(j, CLAVE);
-		j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta la &eSala de Fiestas&f, en el centro."));
+		j.sendSystemMessage(Descubre.camino(CLAVE, true));
 	}
 
 	/** Delante de la taquilla, para la flecha. */

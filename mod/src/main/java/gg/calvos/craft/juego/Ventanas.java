@@ -434,7 +434,7 @@ public final class Ventanas {
 				tabla("Cómo:150,Cuánto:120,Dónde", vias)
 			),
 			List.of(),
-			List.of(boton("filled_map", "&6Misiones", "&7Historias de los vecinos", 100, orden("/misiones")), boton("emerald", "&aIr al mercado", "&7Camino hasta Candela", 100, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 100, orden("/monedas"))),
+			List.of(boton("filled_map", "&6Misiones", "&7Historias de los vecinos", 100, orden("/misiones")), boton("emerald", "&aIr al Mercado", "&7Una flecha te guía", 100, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 100, orden("/monedas"))),
 			boton("Volver", null, 100, orden("/monedas")), 3
 		);
 	}
@@ -449,7 +449,7 @@ public final class Ventanas {
 			j, "&lPoner en venta", true, DialogAction.CLOSE,
 			List.of(
 				new ItemBody(ItemStackTemplate.fromNonEmptyStack(que), Optional.of(new PlainMessage(Component.empty().append(que.getHoverName()).append(que.getCount() > 1 ? " ×" + que.getCount() : ""), 130)), true, true, 16, 16),
-				texto(error != null ? "&c" + error : "&fPrecio del lote completo" + (Antiguedad.cumple(j.getUUID()) ? "" : ", de hasta &e¤" + Puestos.maximo(j) + "&f") + ". Comisión del mercado: " + Puestos.COMISION + " %.")
+				texto(error != null ? "&c" + error : "&fPrecio del lote completo" + (Antiguedad.cumple(j.getUUID()) ? "" : ", de hasta &e¤" + Puestos.maximo(j) + "&f") + ". Comisión del Mercado: " + Puestos.COMISION + " %.")
 			),
 			List.of(campo("precio", "Monedas")), List.of(boton("&a&lPoner en venta", null, 220, plantilla("mercado precio $(precio)"))), boton("Cancelar", null, 100, null), 1
 		);

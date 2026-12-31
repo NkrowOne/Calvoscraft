@@ -68,6 +68,7 @@ public final class Seguimiento {
 		int buscaHasta;
 		/** Si es quien atiende un puesto: solo se quita al hablar con él, al poco de llegar, al repetir el comando o cuando caduca. */
 		boolean puesto, llegado;
+		String dice;
 		String sitio;
 		ResourceKey<Level> mundo;
 		Vec3 donde;
@@ -142,14 +143,15 @@ public final class Seguimiento {
 		olvidar(linea(j));
 	}
 
-	/** Señala a quien atiende un puesto o, si ya se le estaba señalando, deja de hacerlo. @return si se le señala */
-	static boolean puesto(ServerPlayer j, String vecino) {
+	/** Señala a quien atiende un puesto o, si ya se le estaba señalando, deja de hacerlo. @param dice la línea de arriba, «&fAcude al &eMercado» @return si se le señala */
+	static boolean puesto(ServerPlayer j, String vecino, String dice) {
 		Linea l = linea(j);
 		if (l.puesto && vecino.equals(l.busca)) {
 			olvidar(l);
 			return false;
 		}
 		l.busca = vecino;
+		l.dice = dice;
 		l.buscaHasta = ahora() + PUESTO;
 		l.puesto = true;
 		l.llegado = false;
@@ -225,7 +227,7 @@ public final class Seguimiento {
 			case IVY -> "Habla con Ivy y recoge tu regalo";
 			case PARCELA -> "Elige tu parcela gratuita con /parcela";
 			case BAUL -> "Abre el baúl morado de tu parcela";
-			case MERCADO -> "Visita a Candela en el mercado";
+			case MERCADO -> "Visita a Candela en el Mercado";
 			default -> "Explora el mundo salvaje con /salvaje";
 		};
 		Vec3 sitio = switch (cual) {
@@ -284,7 +286,7 @@ public final class Seguimiento {
 					l.llegado = true;
 					l.buscaHasta = Math.min(l.buscaHasta, ahora() + RATO);
 				}
-				return new Meta("puesto" + l.busca, l.busca.equals(Vecinos.quienAtiende(MenuTaller.CLAVE)) ? "&fAcude al &etaller" : "&fHabla con &e" + Misiones.corto(l.busca), sitio, Indicacion.tienda(l.busca), 1, BossEvent.BossBarColor.WHITE, true);
+				return new Meta("puesto" + l.busca, l.dice, sitio, Indicacion.tienda(l.busca), 1, BossEvent.BossBarColor.WHITE, true);
 			}
 		} else if (deLugar(l)) {
 			String clave = l.busca.substring(LUGAR.length());
@@ -293,7 +295,7 @@ public final class Seguimiento {
 			if (r == null || Proteccion.ciudad(j) && r.llegado() && Descubre.conoce(j, clave)) {
 				olvidar(l);
 			} else if (Proteccion.ciudad(j)) {
-				return new Meta(l.busca, "&fEncuentra &e" + r.nombre(), r.sitio(), Indicacion.lugar(clave), r.lleno(), BossEvent.BossBarColor.WHITE, true);
+				return new Meta(l.busca, Descubre.acude(r.nombre()), r.sitio(), Indicacion.lugar(clave), r.lleno(), BossEvent.BossBarColor.WHITE, true);
 			}
 		} else if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);
