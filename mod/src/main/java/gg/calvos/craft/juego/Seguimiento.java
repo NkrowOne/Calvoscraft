@@ -365,7 +365,8 @@ public final class Seguimiento {
 		return new Meta(clave, cabeza + texto, sitio, lleno, color, marca);
 	}
 
-	private static MutableComponent rumbo(ServerPlayer j, Vec3 sitio) {
+	/** Una flecha hacia ese sitio, según adónde mira, y los metros que faltan. */
+	static MutableComponent rumbo(ServerPlayer j, Vec3 sitio) {
 		double dx = sitio.x - j.getX(), dz = sitio.z - j.getZ();
 		float hacia = (float) Math.toDegrees(Math.atan2(-dx, dz)) - j.getYRot();
 		MutableComponent t = Component.literal("  ");

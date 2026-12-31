@@ -168,6 +168,8 @@ public final class Parcelas {
 		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
 		Set<UUID> escondidos = new HashSet<>();
 		Set<UUID> descartados = new HashSet<>();
+		/** No quiere el recordatorio de lo pendiente al entrar. */
+		public boolean sinRecordatorio;
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;

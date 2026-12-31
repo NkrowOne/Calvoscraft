@@ -148,6 +148,10 @@ public final class Tarjetas {
 		TarjetaJuego.vaciar();
 	}
 
+	static boolean vacia() {
+		return TODAS.isEmpty();
+	}
+
 	/** Si está apuntado a un juego. */
 	static boolean participa() {
 		return TODAS.stream().anyMatch(t -> t.que.id().equals(APUNTADO) && t.seVa == 0);
