@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 import escultor
-from escultor import RES, Escultura, giro
+from escultor import RES, Escultura, curva, giro
 
 #: Lado de cada dado. En la mano se ven a la mitad: con dados más pequeños no se distingue y pesan el cuádruple.
 DADO = 0.5
@@ -672,6 +672,66 @@ def keytar():
     for k in range(3): e.pon(e.disco((-1.6,6+k*2.4,-1.3),.7,.35,.1,giro(x=90)),("b1","b3","b4")[k])
     return e,dict(cuerpo=M((250,250,255),.6),filo=M((255,62,148),0,luz=True),negro=M((26,24,38),.5),blanco=M((250,248,242),.5),luz=M((80,236,255),0,luz=True),pantalla=M((22,36,64),.4),b1=M((255,86,110),0,luz=True),b2=M((255,204,70),0,luz=True),b3=M((90,226,140),0,luz=True),b4=M((90,170,255),0,luz=True))
 
+def piano():
+    """De cola, con la banqueta. A 22 puntos por metro. Lo coloca en el mundo juego/PianoDeCola.java, que cuenta con el sitio de la banqueta y del suelo."""
+    e=Escultura(((-24,-24,-24),(24,24,24)),DADO); x,y,z=(e.p[...,k] for k in range(3)); Y=y+20
+    cadena=lambda p,n:[tuple(q) for q in curva([(a,0,b) for a,b in p],n)[:,(0,2)]]
+    # La planta: recta por los graves y curva por los agudos. El que toca se sienta en x positiva y el público lo ve desde z negativa.
+    planta=np.array([(11.5,16.2),(-14,16.2)]+cadena([(-16.5,16),(-20.4,14.9),(-22.7,12.2),(-23.3,8.6),(-22.2,5.2),(-19.4,2.7),(-14.6,.4),(-10.4,-2.6),(-7,-6.8),(-4.2,-11.2),(-.8,-14.6),(3.4,-16.1)],44)+[(6,-16.2),(11.5,-16.2)],float)
+    def dentro(X,Z):
+        """Distancia al borde de la planta, negativa por dentro."""
+        d=np.full(X.shape,99,np.float32); par=np.zeros(X.shape,bool)
+        for (ax,az),(bx,bz) in zip(planta,np.roll(planta,-1,0)):
+            ux,uz=bx-ax,bz-az; t=np.clip(((X-ax)*ux+(Z-az)*uz)/(ux*ux+uz*uz),0,1); d=np.minimum(d,np.hypot(X-ax-t*ux,Z-az-t*uz))
+            if az!=bz: par^=((az>Z)!=(bz>Z))&(X<ux*(Z-az)/(bz-az)+ax)
+        return np.where(par,-d,d)
+    suelo=dentro(x[:,0,:],z[:,0,:])[:,None,:]*np.ones(e.n,np.float32)
+    capa=lambda d,a,b:np.maximum(d,np.abs(Y-(a+b)/2)-(b-a)/2)
+    B=lambda c,m,k=0,g=None:e.bloque((c[0],c[1]-20,c[2]),m,k,g)
+    # La caja, hueca por arriba, y el teclado, que asoma por delante.
+    aro=np.maximum(capa(suelo,13.2,21.4),-capa(suelo+1.1,17,30)); aro=np.maximum(aro,-np.maximum(np.maximum(5.4-x,np.abs(z)-14.9),15.2-Y)); aro=np.maximum(aro,-np.maximum(6.4-x,20.2-.62*(x-6.4)-Y))
+    e.pon(aro,"negro")
+    # Por dentro: la plancha dorada, las cuerdas, los apagadores y las clavijas.
+    e.tinta(np.maximum(np.maximum(suelo+1.1,np.abs(Y-17)-1.4),np.maximum(x-4.6,e.d-.4)),"plancha")
+    v=np.floor(z*2+.5).astype(int); graves=np.floor((z+.42*x)*2+.5).astype(int)
+    hondo=np.maximum(np.maximum(suelo+2,np.abs(Y-17)-1),e.d-.4)
+    e.tinta(np.where((v%2==0)&(x<.5)&(x>-20),hondo,9),"acero"); e.tinta(np.where((graves%2==0)&(z+.42*x>3.4)&(x<.5)&(x>-17.5),hondo,9),"cobre")
+    for k in (-9.2,-1.6,5.6,11.4): e.pon(np.maximum(B((-8,17.5,k),(9.6,.55,.5),.2,giro(y=6*(k<0))),suelo+1.4),"plancha")
+    e.pon(np.maximum(B((-18.4,17.5,8.6),(.6,.55,6),.2),suelo+1.2),"plancha")
+    e.pon(np.where(v%4!=3,B((1.2,17.9,0),(.7,.75,13.6)),9),"negro"); e.pon(np.where(v%4!=3,B((1.2,17.1,0),(.7,.3,13.6)),9),"fieltro")
+    e.tinta(np.where((v%2==0)&(np.floor(x*2).astype(int)%3!=0)&(x>2.3)&(x<4.4)&(np.abs(z)<13.2),hondo,9),"acero")
+    # Las teclas: cuatro octavas, con las blancas de dos dados y las negras de uno.
+    e.pon(B((8.3,14.6,0),(3.1,.9,14.7)),"negro"); e.pon(B((8.6,15.6,0),(2.6,.55,14)),"marfil")
+    cual=np.floor(z+14).astype(int); medio=np.floor((z+14)*2).astype(int)%2; e.tinta(np.where((cual%2==0)&(np.abs(z)<14),np.maximum(B((8.6,15.6,0),(2.7,.62,14.1)),e.d-.01),9),"marfil2")
+    # Los graves van a la izquierda de quien toca: en z positiva.
+    al=6-cual%7; e.pon(np.where(np.isin(al,(0,1,3,4,5))&(medio==0)&(np.abs(z)<14),B((7.7,16.35,0),(1.75,.5,14)),9),"ebano")
+    for k in (-14.75,14.75): e.pon(B((8.4,16,k),(3,1.1,.5),.2),"negro")
+    e.pon(B((5.7,18.1,0),(.45,2.5,14.7),.2,giro(z=8)),"negro"); e.pon(B((6.05,16.3,0),(.3,.3,14.2)),"fieltro"); e.pon(B((11.35,15,0),(.35,1.1,14.9),.2),"negro")
+    e.tinta(np.maximum(np.maximum(np.abs(z)-1.6,np.abs(Y-18.6)-.55),np.maximum(5.2-x,x-7.2)),"oro")
+    # El atril, con la partitura abierta.
+    g=giro(z=14); e.pon(B((1.9,24.4,0),(.45,3.5,8.8),.3,g),"negro"); e.pon(B((2.5,24.6,0),(.28,2.9,5.9),0,g),"papel"); e.pon(B((3.1,21.5,0),(.8,.4,8.8),.2),"negro")
+    renglon=(np.floor((Y-.25*x)*2).astype(int)%3==0)&(np.abs(np.abs(z)-2.95)<2.3); e.tinta(np.where(renglon&(x>2.3),np.maximum(B((2.5,24.6,0),(.6,2.3,5.6),0,g),e.d-.01),9),"tinta"); e.tinta(np.maximum(np.maximum(np.abs(z)-.3,np.abs(Y-24.6)-2.9),np.maximum(B((2.5,24.6,0),(.6,3.2,5.6),0,g),e.d-.01)),"tinta")
+    # La tapa, levantada desde el lado recto, con la parte de delante doblada encima, y su varilla.
+    a=np.radians(35); Z=(z-16.2)*np.cos(a)-(Y-21.9)*np.sin(a); H=(z-16.2)*np.sin(a)+(Y-21.9)*np.cos(a); forma=np.maximum(dentro(x,Z+16.2)-.25,x-5.2)
+    e.pon(np.maximum(forma,np.abs(H-.45)-.45),"negro"); e.tinta(np.maximum(np.maximum(forma+.6,np.abs(H)-.35),e.d-.3),"reflejo")
+    doblada=np.maximum(np.maximum(dentro(x,Z+16.2)-.1,x-5.1),-5.2-x); e.pon(np.maximum(doblada,np.abs(H-1.35)-.45),"negro")
+    e.pon(e.hueso((1,.9,-14.3),(-1.4,18.4-3.0,-7.2),.42),"laton")
+    # Las patas, con ruedas de latón, y los pedales en su lira.
+    for px,pz in ((8,12.6),(8,-12.6),(-17.2,9.2)):
+        e.pon(np.maximum(np.maximum(np.abs(x-px),np.abs(z-pz))-(.95+.055*Y),np.abs(Y-7.6)-6),"negro"); e.pon(B((px,12.7,pz),(2.1,.7,2.1),.3),"negro"); e.pon(e.bola((px,-19,pz),1.0),"laton")
+    for k in (-1.5,1.5): e.pon(e.hueso((6,-6.6,k),(6.2,-17,k*1.5),.5),"negro")
+    e.pon(B((6.3,2.7,0),(1.3,.95,3.5),.3),"negro")
+    for k in (-1.9,0,1.9): e.pon(B((8.7,1.9,k),(1.7,.3,.55),.2),"laton")
+    # La banqueta, de terciopelo.
+    e.pon(B((18.6,8.4,0),(3.9,.7,8.4),.2),"negro"); e.pon(B((18.6,9.9,0),(4,1.0,8.6),.8),"terciopelo")
+    boton=np.maximum(np.maximum(np.hypot((x-18.6+1.9)%3.8-1.9,(z+1.9)%3.8-1.9)-.42,10.4-Y),np.maximum(np.abs(z)-7,np.abs(x-18.6)-3)); e.tinta(boton,"boton")
+    for px in (15.4,21.8):
+        for pz in (-7.4,7.4): e.pon(np.maximum(np.maximum(np.abs(x-px),np.abs(z-pz))-(.45+.045*Y),np.abs(Y-3.9)-3.9),"negro")
+    laca=lambda x,y,z,g:1+.55*np.clip(np.sin((x*.8+z*.5-y*.9)*.17+.6),0,1)**3+.5*np.clip(g[:,1],0,1)*np.clip(np.sin((x-z*.6)*.11+1.2),0,1)
+    oro=lambda x,y,z,g:np.stack([118+70*np.clip(np.sin(x*.16+z*.22),-.4,1),78+48*np.clip(np.sin(x*.16+z*.22),-.4,1),36+20*np.clip(np.sin(x*.16+z*.22),-.4,1)],-1)
+    return e,dict(negro=M((34,36,47),.75,fino=14,dibujo=laca,hueco=.7),plancha=M((222,168,74),.4,metal=.35),acero=M((214,216,226),.4),cobre=M((198,112,62),.4),fieltro=M((172,34,52),0),marfil=M((248,245,234),.2),marfil2=M((222,219,208),.2),ebano=M((26,26,34),.6),oro=M((248,202,96),.7,metal=.4),
+        papel=M((250,246,232),.05),tinta=M((112,112,132),0),reflejo=M((120,80,38),.2,dibujo=oro,hueco=.4),laton=M((240,190,88),.8,metal=.6),terciopelo=M((150,28,52),.15),boton=M((96,14,32),0))
+
 def ejes(x, y, z):
     """El giro del juego: primero z, después y, y por último x."""
     x, y, z = np.radians((x, y, z))
@@ -737,6 +797,7 @@ MODELOS = {
     "silbato": (silbato, suelto(0.36, alto=20, corre=(0, 0, 0))), "bocina": (bocina, suelto(0.5, alto=34, corre=(1, 1, 0))),
     "maracas": (maracas, suelto(0.45, alto=32, corre=(0, 0, 0))), "pandereta": (pandereta, suelto(0.42, alto=28, corre=(-1, -1, 0))), "triangulo": (triangulo, suelto(0.42, alto=28, corre=(-1, -1, 0))),
     "electrica": (electrica, dict(suelto(0.6, alto=42, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))), "keytar": (keytar, dict(suelto(0.6, alto=41, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))),
+    "piano": (piano, dict(base="objeto", gira=ejes(0, 90, 0), escala=0.2, alto=47, inclina=(20, 218, 0))),
     "saxofon": (saxofon, suelto(0.5, alto=36, corre=(1, 1, 0))), "violin": (violin, suelto(0.5, alto=38, corre=(0, 0, 0))), "acordeon": (acordeon, suelto(0.5, alto=30, corre=(-1, -1, 0))),
     "confeti": (confeti, suelto(0.5, alto=33, corre=(1, 1, 0))), "pompero": (pompero, suelto(0.5, alto=33, corre=(1, 1, 0))),
     "pistola": (pistola, suelto(0.42, alto=31, corre=(1, 1, 0))), "matasuegras": (matasuegras, suelto(0.36, alto=21, corre=(-2, -2, 0))), "matasuegras_1": (lambda: matasuegras(True), "matasuegras"),
@@ -764,6 +825,18 @@ def otra_postura(n, display):
     """El mismo modelo, sujeto de otra manera mientras se usa."""
     (RES / f"models/item/arma/{n}_1.json").write_text(json.dumps({"parent": f"calvoscraft:item/arma/{n}", "display": display}, separators=(",", ":")) + "\n")
 
+#: Los que se soplan, mientras se tocan: dónde está la boquilla en la escultura, hacia dónde sale el sonido, qué queda arriba, su tamaño, y cómo lo ve quien lo toca.
+SOPLADOS = {"trompeta": dict(boquilla=(-2.5, -17, 0), sale=(0, 1, 0), arriba=(0, 0, 1), escala=.46, primera=((-66, -15, -24), (2.6, 4.4, -1.8), .44))}
+def en_la_boca(boquilla, sale, arriba, escala, primera, boca=(0, -2.2, -4.4), baja=2):
+    """El brazo, como al soplar el cuerno del juego (85 grados hacia arriba y 30 hacia dentro), y la boquilla en los labios. @param boca en la figura del jugador, con y hacia abajo"""
+    mano, sitio = ejes(0, -30, 0) @ ejes(-85, 0, 0), np.array((-5, 2, 0), float)
+    sitio = sitio + mano @ ejes(-90, 0, 0) @ ejes(0, 180, 0) @ (1, 2, -10); mano = mano @ ejes(-90, 0, 0) @ ejes(0, 180, 0)
+    def terna(a, b): a, b = np.array(a, float), np.array(b, float); a /= np.linalg.norm(a); b -= a * (a @ b); b /= np.linalg.norm(b); return np.stack((a, b, np.cross(a, b)), 1)
+    g = mano.T @ terna((0, np.sin(np.radians(baja)), -np.cos(np.radians(baja))), (0, -1, 0)) @ terna(sale, arriba).T
+    t = mano.T @ (np.array(boca, float) - sitio) - g @ np.array(boquilla, float) * escala
+    d = {"thirdperson_righthand": (angulos(g), t, escala), "firstperson_righthand": primera}
+    return {n: {"rotation": [round(float(v), 2) + 0. for v in r], "translation": [round(float(v), 3) + 0. for v in t], "scale": [k] * 3} for n, (r, t, k) in d.items()}
+
 def ficha(nombre):
     """Lo que se ve en cada momento: el arco y la ballesta cambian al tensarse; la trompeta, al llevársela a la boca."""
     m = lambda n: {"type": "minecraft:model", "model": f"calvoscraft:item/arma/{n}", **({"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xD8DCE4}]} if n in ANILLAS else {})}
@@ -772,7 +845,10 @@ def ficha(nombre):
     if nombre == "ballesta":
         return {"type": "minecraft:select", "property": "minecraft:charge_type", "cases": [{"when": ["arrow", "rocket"], "model": m("ballesta_3")}], "fallback": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": {
             "type": "minecraft:range_dispatch", "property": "minecraft:crossbow/pull", "fallback": m("ballesta_1"), "entries": [{"threshold": 0.7, "model": m("ballesta_2")}]}}}
-    if nombre in ("matasuegras", "espeton"):
+    if nombre == "piano":
+        # Mientras se toca está desplegado en el suelo (juego/PianoDeCola.java).
+        return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": {"type": "minecraft:empty"}}
+    if nombre in ("matasuegras", "espeton", *SOPLADOS):
         return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": m(f"{nombre}_1")}
     return m(nombre)
 
@@ -836,6 +912,8 @@ def main():
         f.write_text(json.dumps(d, separators=(",", ":")) + "\n")
         if n in ("espeton", "tridente"):
             otra_postura(n, como_el_del_juego(APUNTADO, (-8, -19.5, -8), (.72, .72)))
+        if n in SOPLADOS:
+            otra_postura(n, en_la_boca(**SOPLADOS[n]))
         f = RES / f"items/arma/{n}.json"
         if isinstance(postura, str):
             f.unlink()

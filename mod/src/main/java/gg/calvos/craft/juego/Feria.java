@@ -75,7 +75,7 @@ public final class Feria {
 	}
 
 	static final List<Objeto> TODOS = List.of(
-		new Objeto("trompeta", "Trompeta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén la nota para alargarla y enlázala con la siguiente.", null),
+		new Objeto("trompeta", "Trompeta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén el clic derecho y mueve el ratón arriba y abajo para cambiar de nota.", null),
 		new Objeto("castanuelas", "Castañuelas", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Un golpe por clic. Agáchate para tocar un ritmo de sevillanas.", null),
 		new Objeto("cencerro", "Cencerro", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 10, "Los animales cercanos te siguen durante unos segundos.", null),
 		new Objeto("silbato", "Silbato", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 30, "Tus mascotas cercanas acuden a tu lado, salvo las que están sentadas.", null),
@@ -93,6 +93,7 @@ public final class Feria {
 		new Objeto("violin", "Violín", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar una melodía.", null),
 		new Objeto("saxofon", "Saxofón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar un blues.", null),
 		new Objeto("keytar", "Teclado", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Un sintetizador con correa. Mira hacia arriba para tocar notas agudas.", null),
+		new Objeto("piano", "Piano de cola", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Al usarlo se despliega delante de ti, con su banqueta. Toca notas y acordes con el teclado.", null),
 		new Objeto("electrica", "Guitarra eléctrica", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 3, "Cada clic es un acorde con distorsión. Agáchate para tocar un riff.", null),
 		new Objeto("bocina", "Bocina del Campeón", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 20, "Solo la tiene quien ha ganado un torneo.", "Gana el torneo de los viernes."),
 		new Objeto("farol", "Farolillo de verbena", Rareza.MELENA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Un farolillo encendido que flota junto a tu hombro.", null),
@@ -115,6 +116,7 @@ public final class Feria {
 	/** Melodías populares y clásicas, sin derechos, y las de los instrumentos de la tienda de música, compuestas para el servidor: parejas de semitono y duración. */
 	private static final Map<String, List<List<Paso>>> MELODIAS = melodias(
 		"trompeta", Timbre.de("trompeta").melodias().stream().map(m -> pasos(m.pasos())).toList(),
+		"piano", Timbre.de("piano").melodias().stream().map(m -> pasos(m.pasos())).toList(),
 		"guitarra", List.of(
 			// Cadencia andaluza.
 			pasos(9, 5, 9, 3, 9, 4, 9, 8, 7, 5, 7, 3, 7, 4, 7, 8, 5, 5, 5, 3, 5, 4, 5, 8, 4, 5, 4, 3, 4, 4, 4, 16)
@@ -163,10 +165,14 @@ public final class Feria {
 		int falta;
 		/** Si es una muestra de la tienda: suena sin llevarlo en la mano. */
 		boolean muestra;
+		/** En los que se tocan nota a nota, su melodía y el tic por el que va. */
+		final Timbre.Melodia melodia;
+		int tic;
 
-		Tocando(String que, List<Paso> pasos) {
+		Tocando(String que, int cual) {
 			this.que = que;
-			this.pasos = pasos;
+			this.pasos = MELODIAS.get(que).get(cual);
+			this.melodia = Timbre.de(que) == null ? null : Timbre.de(que).melodias().get(cual);
 		}
 	}
 
@@ -250,6 +256,9 @@ public final class Feria {
 		if (o.uso != ItemUseAnimation.NONE) {
 			// Para que el brazo se lo lleve a la boca, como el cuerno. Dura una hora: nadie llega a consumirlo.
 			i.set(DataComponents.CONSUMABLE, new Consumable(3600, o.uso, Holder.direct(SoundEvents.EMPTY), false, List.of()));
+			if (Timbre.de(o.clave) != null) {
+				Concierto.ligero(i);
+			}
 		}
 		return i;
 	}
@@ -287,12 +296,14 @@ public final class Feria {
 		}
 	}
 
-	public static void salir(UUID id) {
+	public static void salir(ServerPlayer j) {
+		UUID id = j.getUUID();
 		TOCAN.remove(id);
 		ESPERAN.remove(id);
 		VUELTAS.remove(id);
 		LLAMAN.remove(id);
 		Juguetes.salir(id);
+		Concierto.salir(j);
 	}
 
 	// --- Usarlos ------------------------------------------------------------------------------------------------
@@ -330,7 +341,7 @@ public final class Feria {
 		boolean sonaba = TOCAN.remove(j.getUUID()) != null;
 		if (suyas != null && j.isShiftKeyDown()) {
 			if (!sonaba) {
-				TOCAN.put(j.getUUID(), new Tocando(o.clave, suyas.get(VUELTAS.merge(j.getUUID(), 1, Integer::sum) % suyas.size())));
+				TOCAN.put(j.getUUID(), new Tocando(o.clave, VUELTAS.merge(j.getUUID(), 1, Integer::sum) % suyas.size()));
 			}
 		} else if (Timbre.de(o.clave) != null) {
 			if (Concierto.usar(j, o)) {
@@ -347,18 +358,14 @@ public final class Feria {
 
 	/** La nota de la escala según la altura a la que mira, y se lo dice. */
 	static int nota(ServerPlayer j) {
-		int n = alturaDe(j);
+		int n = altura(j, ESCALA.length);
 		j.sendSystemMessage(Texto.de("&e♪ &f" + NOTAS[n % 7] + (n >= 14 ? " &7muy agudo" : n >= 7 ? " &7agudo" : " &7grave") + Prueba.queda(j)), true);
 		return ESCALA[n];
 	}
 
-	/** La misma nota, sin decirle nada. */
-	static int notaCallada(ServerPlayer j) {
-		return ESCALA[alturaDe(j)];
-	}
-
-	private static int alturaDe(ServerPlayer j) {
-		return Math.clamp(Math.round((VISTA - j.getXRot()) / (2 * VISTA) * (ESCALA.length - 1)), 0, ESCALA.length - 1);
+	/** De esas notas, cuál toca según la altura a la que mira. */
+	static int altura(ServerPlayer j, int cuantas) {
+		return Math.clamp(Math.round((VISTA - j.getXRot()) / (2 * VISTA) * (cuantas - 1)), 0, cuantas - 1);
 	}
 
 	/** Si lleva ese en la mano y es suyo, o lo está probando. */
@@ -535,7 +542,7 @@ public final class Feria {
 	static void oir(ServerPlayer j, Objeto o) {
 		List<List<Paso>> suyas = MELODIAS.get(o.clave);
 		if (suyas != null) {
-			Tocando t = new Tocando(o.clave, suyas.getFirst());
+			Tocando t = new Tocando(o.clave, 0);
 			t.muestra = true;
 			TOCAN.put(j.getUUID(), t);
 			return;
@@ -559,18 +566,15 @@ public final class Feria {
 			if (j == null || !j.isAlive() || !t.muestra && de(j.getMainHandItem()) != de(t.que) && de(j.getOffhandItem()) != de(t.que)) {
 				return true;
 			}
+			if (t.melodia != null) {
+				return Concierto.sola(j, t.que, t.melodia, t.tic++);
+			}
 			if (t.falta-- > 0) {
 				return false;
 			}
 			Paso p = t.pasos.get(t.van++);
 			t.falta = p.dura - 1;
-			if (Timbre.de(t.que) == null) {
-				tocar(j, t.que, p.nota);
-			} else if (p.nota >= 0) {
-				// Las notas vecinas en parte débil van ligadas, como al tocar de verdad.
-				Paso antes = t.van > 1 ? t.pasos.get(t.van - 2) : null;
-				Concierto.paso(j, t.que, p.nota, p.dura, antes != null && t.van % 2 == 0 && antes.nota >= 0 && Math.abs(antes.nota - p.nota) <= 2);
-			}
+			tocar(j, t.que, p.nota);
 			return t.van >= t.pasos.size();
 		});
 		if (ahora % 10 != 0) {

@@ -91,6 +91,12 @@ public final class Prueba {
 		return " &7· &e" + segundos(p) + " s";
 	}
 
+	/** Los tics que le quedan, o cero si no está probando ninguno. */
+	static int faltan(ServerPlayer j) {
+		Prestado p = EN_MARCHA.get(j.getUUID());
+		return p == null ? 0 : Math.max(1, p.hasta - ahora());
+	}
+
 	private static int segundos(Prestado p) {
 		return Math.max(1, Math.ceilDiv(p.hasta - ahora(), 20));
 	}

@@ -1,0 +1,18 @@
+package gg.calvos.craft.musica;
+
+/** Un instrumento: un sonido que se calcula a medida que hace falta. Nada de este paquete depende de Minecraft. */
+public interface Instrumento {
+	/** Muestras por segundo. */
+	int HZ = 44100;
+	/** Lo que puede pasar: callar, una nota (al soplar, también cómo sigue la que suena), soltar una tecla y pisar o soltar el pedal. */
+	byte CALLA = 0, NOTA = 1, SUELTA = 2, PEDAL = 3;
+
+	/** @param n la nota, como en MIDI: 60 es el do central; con el pedal, 1 si se pisa; @param fuerza de 0 a 1; @param dobla cuánto se sube o se baja, en semitonos */
+	void gesto(byte que, int n, float fuerza, float dobla);
+
+	/** Escribe las siguientes muestras de cada oído, desde el principio de esas tablas. */
+	void genera(float[] izq, float[] der, int cuantas);
+
+	/** Si ya no suena nada, y tampoco va a sonar mientras nadie toque. */
+	boolean callada();
+}

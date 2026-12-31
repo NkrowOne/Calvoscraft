@@ -1,284 +1,4 @@
 {
-	"instrumento.trompeta_1a": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_1a",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_1b": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_1b",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_1l": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_1l",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_1c": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_1c",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_5a": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_5a",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_5b": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_5b",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_5l": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_5l",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_5c": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_5c",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_8a": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_8a",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_8b": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_8b",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_8l": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_8l",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_8c": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_8c",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_10a": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_10a",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_10b": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_10b",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_10l": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_10l",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_10c": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_10c",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_13a": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_13a",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_13b": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_13b",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_13l": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_13l",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_13c": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_13c",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_17a": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_17a",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_17b": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_17b",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_17l": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_17l",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_17c": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_17c",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_22a": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_22a",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_22b": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_22b",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_22l": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_22l",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_22c": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_22c",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_25a": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_25a",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_25b": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_25b",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_25l": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_25l",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_25c": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_25c",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_frase_0": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_frase_0",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_frase_1": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_frase_1",
-				"preload": true
-			}
-		]
-	},
-	"instrumento.trompeta_frase_2": {
-		"sounds": [
-			{
-				"name": "calvoscraft:instrumento/trompeta_frase_2",
-				"preload": true
-			}
-		]
-	},
 	"instrumento.electrica_0": {
 		"sounds": [
 			"calvoscraft:instrumento/electrica_0"
@@ -357,6 +77,350 @@
 	"instrumento.triangulo_1": {
 		"sounds": [
 			"calvoscraft:instrumento/triangulo_1"
+		]
+	},
+	"instrumento.trompeta_56a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_56a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_56b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_56b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_56l": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_56l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_56c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_56c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_59a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_59a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_59b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_59b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_59l": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_59l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_59c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_59c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_62a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_62a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_62b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_62b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_62l": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_62l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_62c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_62c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_65a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_65a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_65b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_65b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_65l": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_65l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_65c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_65c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_68a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_68a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_68b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_68b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_68l": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_68l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_68c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_68c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_71a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_71a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_71b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_71b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_71l": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_71l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_71c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_71c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_74a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_74a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_74b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_74b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_74l": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_74l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_74c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_74c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_77a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_77a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_77b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_77b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_77l": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_77l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_77c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_77c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_38a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_38a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_42a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_42a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_46a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_46a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_50a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_50a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_54a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_54a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_58a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_58a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_62a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_62a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_66a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_66a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_70a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_70a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_74a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_74a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.piano_78a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/piano_78a",
+				"preload": true
+			}
 		]
 	}
 }

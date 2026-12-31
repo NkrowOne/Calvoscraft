@@ -5,6 +5,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.GuiGraphicsExtractorAccessor;
+import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -215,6 +216,17 @@ final class Pintor {
 		return this.letra.width(c);
 	}
 
+	/** Una cinta de bordes suaves que pasa por los n primeros puntos, cada uno con su grosor y su color. */
+	void cinta(float[] x, float[] y, float[] grosor, int[] color, int n) {
+		if (n > 1) {
+			int[] tintes = new int[n];
+			for (int i = 0; i < n; i++) {
+				tintes[i] = this.color(color[i]);
+			}
+			this.poner(new Cinta(new Matrix3x2f(this.g.pose()), this.recorte, Arrays.copyOf(x, n), Arrays.copyOf(y, n), Arrays.copyOf(grosor, n), tintes, 1 / this.escala));
+		}
+	}
+
 	/** Un dibujo de una letra propia, al tamaño que tiene en la interfaz del juego, no en estas unidades. */
 	int mide(Component c) {
 		return Math.round(this.letra.width(c) / this.porUnidad);
@@ -304,6 +316,64 @@ final class Pintor {
 		public ScreenRectangle bounds() {
 			int x = (int) Math.floor(this.x0), y = (int) Math.floor(this.y0);
 			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.x1) - x, (int) Math.ceil(this.y1) - y).transformMaxBounds(this.pose);
+			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
+		}
+	}
+
+	private record Cinta(Matrix3x2fc pose, ScreenRectangle scissorArea, float[] x, float[] y, float[] grosor, int[] color, float suave) implements GuiElementRenderState {
+		@Override
+		public void buildVertices(VertexConsumer v) {
+			int n = this.x.length;
+			float[] nx = new float[n], ny = new float[n];
+			for (int i = 0; i < n; i++) {
+				int a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
+				float dx = this.x[b] - this.x[a], dy = this.y[b] - this.y[a], largo = Math.max(1e-3F, (float) Math.sqrt(dx * dx + dy * dy));
+				nx[i] = -dy / largo;
+				ny[i] = dx / largo;
+			}
+			for (int i = 0; i + 1 < n; i++) {
+				this.tira(v, nx, ny, i, -1, 0, -1, 1);
+				this.tira(v, nx, ny, i, -1, 1, 1, 1);
+				this.tira(v, nx, ny, i, 1, 1, 1, 0);
+			}
+		}
+
+		/** Entre dos distancias al centro, cada una en su lado: dentro, donde llega el color, o fuera, donde ya no se ve. */
+		private void tira(VertexConsumer v, float[] nx, float[] ny, int i, int unLado, int unoOpaco, int otroLado, int otroOpaco) {
+			float a = unLado, b = otroLado;
+			this.punto(v, nx, ny, i, a, unoOpaco);
+			this.punto(v, nx, ny, i, b, otroOpaco);
+			this.punto(v, nx, ny, i + 1, b, otroOpaco);
+			this.punto(v, nx, ny, i + 1, a, unoOpaco);
+		}
+
+		private void punto(VertexConsumer v, float[] nx, float[] ny, int i, float lado, int opaco) {
+			float d = lado * (this.grosor[i] / 2 + (opaco == 1 ? -this.suave / 2 : this.suave / 2));
+			v.addVertexWith2DPose(this.pose, this.x[i] + nx[i] * d, this.y[i] + ny[i] * d).setColor(opaco == 1 ? this.color[i] : this.color[i] & 0xFFFFFF);
+		}
+
+		@Override
+		public RenderPipeline pipeline() {
+			return RenderPipelines.GUI;
+		}
+
+		@Override
+		public TextureSetup textureSetup() {
+			return TextureSetup.noTexture();
+		}
+
+		@Override
+		public ScreenRectangle bounds() {
+			float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
+			for (int i = 0; i < this.x.length; i++) {
+				float g = this.grosor[i] / 2 + 1;
+				x0 = Math.min(x0, this.x[i] - g);
+				y0 = Math.min(y0, this.y[i] - g);
+				x1 = Math.max(x1, this.x[i] + g);
+				y1 = Math.max(y1, this.y[i] + g);
+			}
+			int a = (int) Math.floor(x0), b = (int) Math.floor(y0);
+			ScreenRectangle todo = new ScreenRectangle(a, b, (int) Math.ceil(x1) - a, (int) Math.ceil(y1) - b).transformMaxBounds(this.pose);
 			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
 		}
 	}

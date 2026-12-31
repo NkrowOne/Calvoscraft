@@ -63,7 +63,7 @@ final class Bazar {
 			return 0;
 		}
 		return switch (a != null ? a.rareza() : o.rareza()) {
-			case CALVA -> a != null ? 9000 : 6000;
+			case CALVA -> a != null ? 9000 : clave.equals("piano") ? 12000 : 6000;
 			case MELENA -> a != null ? 4000 : 2500;
 			default -> a != null ? 1500 : 1000;
 		};
