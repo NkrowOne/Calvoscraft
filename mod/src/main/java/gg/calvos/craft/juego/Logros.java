@@ -71,6 +71,9 @@ public final class Logros {
 		j.getAdvancements().save();
 		Parcelas.anotar("Progresos", monedas);
 		Parcelas.cambiar(j.getUUID(), c -> c.monedas += monedas);
+		if (!Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
+			return;
+		}
 		// Con el modpack, lo que paga va en la tarjeta del propio logro.
 		if (ficha.showToast() && Peticiones.avisar(j, new AvisoPayload(AvisoPayload.LOGRO + logro.id(), "", "", "", "+¤" + monedas, "", 1))) {
 			return;

@@ -79,7 +79,11 @@ final class Asalto {
 		return sale;
 	}
 
+	/** A quien ha silenciado los eventos le basta con la línea del comienzo, que trae el botón. */
 	private static void avisar(ServerPlayer j) {
+		if (!Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
+			return;
+		}
 		var linea = Texto.destacado("evento", "&f&lAsalto del Rey Creeper &fa las &e" + RELOJ.format(toca) + "&f. " + premio() + " ");
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Más información: &e/juegos")) : linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);

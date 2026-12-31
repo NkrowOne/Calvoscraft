@@ -332,7 +332,7 @@ def ordenes():
 
 
 #: Lo que en un texto empieza por una barra y no es un comando nuestro, y lo de quien administra.
-OTRAS = {"admin", "calvoscraft", "ampliacion", "gamemode"}
+OTRAS = {"admin", "calvoscraft", "ampliacion", "gamemode", "clear"}
 #: Detrás de estos va lo que elige el jugador: un nombre, un lugar o un objeto.
 LIBRES = {"casa", "recetas", "ir", "traer", "pagar", "mensaje", "correo", "ignorar", "ivy"}
 

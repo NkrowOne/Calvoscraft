@@ -267,6 +267,11 @@ public final class Feria {
 		return de(i) != null && !Prueba.es(i);
 	}
 
+	/** Si es uno de estos y ya lleva encima o tiene en el baúl otro igual. */
+	static boolean repetido(ServerPlayer j, ItemStack i) {
+		return es(i) && Taller.loTiene(j, de(i));
+	}
+
 	static boolean suyo(UUID id, ItemStack i) {
 		Objeto o = de(i);
 		return o != null && !Prueba.es(i) && tiene(id, o);

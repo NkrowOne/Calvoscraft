@@ -666,7 +666,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				} else if (q.containsKey("tabla")) {
 					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 0));
 				} else if (q.containsKey("cartel")) {
-					l.add(new Cartel(plano(hijos(m.contents(), "cifra").getFirst().getSiblings().getFirst()).replace(":", "").strip(), Integer.parseInt(q.get("cuanto")), q.get("cartel")));
+					l.add(new Cartel(plano(hijos(m.contents(), "cifra").getFirst().getSiblings().getFirst()).replace(":", "").strip(), Integer.parseInt(q.get("cuanto")), q.get("cartel"), hijos(m.contents(), "cifras").stream().flatMap(l2 -> hijos(l2, "cifra").stream()).toList()));
 				} else if (q.containsKey("cifras")) {
 					l.add(new Cifras(hijos(m.contents(), "cifra")));
 				} else if (q.containsKey("apartado")) {
@@ -1100,14 +1100,16 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
-	/** El bote de las tragaperras, en un cartel de bombillas entre dos coronas de esa máquina (herramientas/generar_menu_suerte.py). Lo demás que lleva ya se lee en el botón. */
+	/** El bote de las tragaperras, en un cartel de bombillas entre dos coronas de esa máquina (herramientas/generar_menu_suerte.py), y a cada lado, lo que tiene el jugador. */
 	private static final class Cartel implements Pieza {
-		private static final int ANCHO = 324, ALTO = 92, AIRE = 8, HOLGURA = 3, MARCO = 11, TURNO = 420;
+		private static final int ANCHO = 324, ALTO = 92, AIRE = 8, HOLGURA = 3, MARCO = 11, TURNO = 420, ENTRE = 14;
 		private final String que, tema;
+		private final List<Component> lados;
 		private final int cuanto;
 		private float escala = 1;
 
-		Cartel(String que, int cuanto, String tema) {
+		Cartel(String que, int cuanto, String tema, List<Component> lados) {
+			this.lados = lados;
 			this.que = que;
 			this.cuanto = cuanto;
 			this.tema = tema;
@@ -1124,6 +1126,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
+			float ancho = (w - ANCHO * this.escala) / 2 - ENTRE, h = ALTO * this.escala, arriba = y + HOLGURA * this.escala;
+			if (this.lados.size() == 2 && ancho > 100) {
+				this.lado(p, this.lados.get(0), x, arriba, ancho, h);
+				this.lado(p, this.lados.get(1), x + w - ancho, arriba, ancho, h);
+			}
 			// Dibujado alrededor de su centro, que pasa a ser el (0, 0).
 			p.girar(x + w / 2, y + this.alto() / 2, this.escala, 0);
 			for (String capa : new String[] {"bote", "luces_" + Util.getMillis() / TURNO % 2}) {
@@ -1136,6 +1143,29 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			float alto = 34 * Math.min(1, 184 / Monedas.todo(this.cuanto, 34));
 			Monedas.fijas(p, this.cuanto, Monedas.todo(this.cuanto, alto) / 2, 8 + alto / 2, alto);
 			p.soltar();
+		}
+
+		private void lado(Pintor p, Component c, float x, float y, float w, float h) {
+			Map<String, String> q = Marca.leer(c);
+			String que = plano(c.getSiblings().get(0)).replace(":", "").strip(), cuanto = ("monedas".equals(q.get("fondo")) ? String.valueOf(Precio.MONEDA) : "") + plano(c.getSiblings().get(1));
+			List<String> nota = new ArrayList<>();
+			for (String palabra : q.getOrDefault("nota", "").split(" ")) {
+				if (nota.isEmpty() || p.mide("fina_10", nota.getLast() + " " + palabra) > w * .55F) {
+					nota.add(palabra);
+				} else {
+					nota.set(nota.size() - 1, nota.getLast() + " " + palabra);
+				}
+			}
+			nota.remove("");
+			int largo = Math.max(Math.max(p.mide("fina_12", que), p.mide("gruesa_18", cuanto)), nota.stream().mapToInt(l -> p.mide("fina_10", l)).max().orElse(0));
+			hueco(p, x, y, w, h);
+			Fotos.lado(p, q, x + 1, y + 1, w - 2, h - 2, x + 14 + largo, x + w, .9F);
+			float ty = y + (h - 34 - 12 * nota.size()) / 2 + 11;
+			p.texto("fina_12", que, x + 14, ty, SUAVE);
+			p.texto("gruesa_18", cuanto, x + 14, ty + 21, BLANCO);
+			for (int i = 0; i < nota.size(); i++) {
+				p.texto("fina_10", nota.get(i), x + 14, ty + 36 + 12 * i, SUAVE);
+			}
 		}
 	}
 

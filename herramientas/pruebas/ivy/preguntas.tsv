@@ -193,6 +193,10 @@ entrar	que version es
 launcher	donde me bajo el launcher
 launcher_mods	puedo meter mis propios mods
 minijuegos	como juego un minijuego
+votar_juego	como voto el proximo juego
+votar_juego	cuando es la siguiente partida
+votar_juego	puedo convocar un juego
+votar_juego	quien elige a que se juega
 rey	a que hora sale el rey creeper
 torneo	cuando es el torneo
 concurso	como voto en el concurso
@@ -222,6 +226,10 @@ discord_vincular	quiero el rol de minecrafter
 discord_vincular	desvincular mi discord
 discord_avisos	avisame por discord si atacan mi base
 discord_avisos	como quito los avisos del discord
+notificaciones	como silencio las notificaciones
+notificaciones	salen demasiados avisos en la pantalla
+notificaciones	no quiero ver mas avisos de los juegos
+notificaciones	como desactivo el tablon que sale al entrar
 discord_avisos	me avisas si piratean mi base
 comandos	que comandos hay
 ayuda	soy nuevo que hago
