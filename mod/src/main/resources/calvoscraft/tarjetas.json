@@ -151,121 +151,130 @@
  "Pistola de agua": {
   "letra": ""
  },
- "Maracas": {
+ "Acordeón": {
   "letra": ""
  },
- "Pandereta": {
+ "Violín": {
   "letra": ""
  },
- "Triángulo": {
+ "Saxofón": {
   "letra": ""
  },
- "Acordeón": {
+ "Teclado": {
   "letra": ""
  },
- "Violín": {
+ "Guitarra eléctrica": {
   "letra": ""
  },
- "Saxofón": {
+ "Farolillo de verbena": {
   "letra": ""
  },
- "Teclado": {
+ "Alas de plumas": {
   "letra": ""
  },
- "Guitarra eléctrica": {
+ "Búho mensajero": {
   "letra": ""
  },
- "Farolillo de verbena": {
+ "Pollo de goma": {
   "letra": ""
  },
- "Alas de plumas": {
+ "Dado gigante": {
   "letra": ""
  },
- "Búho mensajero": {
+ "Bengala": {
   "letra": ""
  },
- "Pollo de goma": {
+ "Traca": {
   "letra": ""
  },
- "Dado gigante": {
+ "Bola de cristal": {
   "letra": ""
  },
- "Bengala": {
+ "Bola de nieve de feria": {
   "letra": ""
  },
- "Traca": {
+ "Paraguas": {
   "letra": ""
  },
- "Bola de cristal": {
+ "Lámpara maravillosa": {
   "letra": ""
  },
- "Bola de nieve de feria": {
-  "letra": ""
- },
- "Paraguas": {
-  "letra": ""
- },
- "Lámpara maravillosa": {
-  "letra": ""
- },
  "Carcaj de reserva": {
-  "letra": "",
+  "letra": "",
   "icono": "item/arrow"
  },
  "Flechas de luz": {
-  "letra": "",
+  "letra": "",
   "icono": "item/spectral_arrow"
  },
  "Frascos de experiencia": {
-  "letra": "",
+  "letra": "",
   "icono": "item/experience_bottle"
  },
  "Manzanas del campeón": {
-  "letra": "",
+  "letra": "",
   "icono": "item/golden_apple"
  },
  "Soldada: ¤150": {
-  "letra": ""
+  "letra": ""
  },
  "Reparación gratis": {
-  "letra": ""
+  "letra": ""
  },
  "Cargas de viento": {
-  "letra": "",
+  "letra": "",
   "icono": "item/wind_charge"
  },
  "Tótem de repuesto": {
-  "letra": "",
+  "letra": "",
   "icono": "item/totem_of_undying"
  },
  "Medianoche": {
-  "letra": ""
+  "letra": ""
  },
  "Brasa": {
-  "letra": ""
+  "letra": ""
+ },
+ "Escarcha": {
+  "letra": ""
+ },
+ "Calambre": {
+  "letra": ""
  },
  "La Verbena": {
-  "letra": ""
+  "letra": ""
  },
  "El Espetón": {
-  "letra": ""
+  "letra": ""
  },
  "Enredadera": {
-  "letra": ""
+  "letra": ""
  },
  "Campanazo": {
-  "letra": ""
+  "letra": ""
  },
  "Siega": {
-  "letra": ""
+  "letra": ""
  },
  "Ballesta de Feria": {
+  "letra": ""
+ },
+ "La Escandalosa": {
   "letra": ""
  },
- "Sartén de la Abuela": {
+ "Costillar": {
   "letra": ""
  },
- "Pata de Jamón": {
+ "Ancla del Naufragio": {
   "letra": ""
+ },
+ "Sartén de la Abuela": {
+  "letra": ""
+ },
+ "Pata de Jamón": {
+  "letra": ""
+ },
+ "Llave del Quince": {
+  "letra": ""
  }
 }

@@ -17,7 +17,7 @@ const DIRECCION = process.env.DIRECCION || 'minecraft.calvos.gg';
 // Sin «https://» no funcionan ni la descarga del launcher ni el botón de Prism: si falta en la variable, se añade.
 const enlace = (d) => (/^https?:\/\//i.test(d) ? d : `https://${d}`).replace(/\/+$/, '');
 const WEB = enlace((process.env.WEB_URL || '').trim() || DIRECCION);
-const DISCORD = enlace((process.env.DISCORD_URL || '').trim() || 'discord.gg/Calvos');
+const DISCORD = enlace((process.env.DISCORD_URL || '').trim() || 'calvos.gg/invite/p2eg-x');
 const estado = crearEstado(candidatas(DIRECCION, process.env.MC_DIRECCION));
 
 const TIPOS = {
@@ -98,6 +98,7 @@ const manifiesto = () => JSON.stringify({
   fabric_loader: paquete.fabric_loader,
   mrpack_url: completa(paquete.paquete),
   mrpack_sha512: paquete.sha512,
+  codigo: paquete.codigo, // el mismo con el que empieza «version» en /api/estado cuando el juego y el modpack ya son de la misma actualización
   mods_count: paquete.mods,
   size_mb: paquete.megas,
 });

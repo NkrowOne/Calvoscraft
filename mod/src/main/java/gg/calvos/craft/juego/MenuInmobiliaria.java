@@ -1,6 +1,6 @@
 package gg.calvos.craft.juego;
 
-import com.google.gson.JsonArray;
+import com.google.gson.JsonPrimitive;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -18,6 +18,7 @@ import net.minecraft.world.item.Items;
 public final class MenuInmobiliaria extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_inmobiliaria.json", "inmo_menu"), COMUN = MenuMisiones.LAMINA;
 	/** Cuántas caben. Si hay más, la última línea es la de ver otras. */
+	/** Las líneas de la lista sin los gráficos del servidor; con ellos cabe una más. */
 	private static final int FILAS = 4;
 
 	private enum Pestana {
@@ -40,6 +41,9 @@ public final class MenuInmobiliaria extends Compras {
 			this.ancho = ancho;
 		}
 	}
+
+	/** El centro de lo que va a la derecha del plano. */
+	private static final double LADO = 134.2;
 
 	private Pestana pestana;
 	private int hoja;
@@ -99,13 +103,18 @@ public final class MenuInmobiliaria extends Compras {
 		return Inmobiliaria.enVenta(this.pestana.tamano).stream().filter(p -> z == null || Zona.de(p) == z).toList();
 	}
 
+	/** Las líneas de la lista. */
+	private int filas() {
+		return this.entero() ? FILAS + 1 : FILAS;
+	}
+
 	private int hojas() {
-		return this.elegida != null || this.eligiendo ? 1 : this.parcelas().size() <= FILAS ? 1 : Math.ceilDiv(this.parcelas().size(), FILAS - 1);
+		return this.elegida != null || this.eligiendo ? 1 : this.parcelas().size() <= this.filas() ? 1 : Math.ceilDiv(this.parcelas().size(), this.filas() - 1);
 	}
 
 	private List<Plano.Parcela> visibles() {
 		this.hoja = Math.min(this.hoja, this.hojas() - 1);
-		int caben = this.hojas() > 1 ? FILAS - 1 : FILAS;
+		int caben = this.hojas() > 1 ? this.filas() - 1 : this.filas();
 		return this.parcelas().stream().skip((long) this.hoja * caben).limit(caben).toList();
 	}
 
@@ -208,11 +217,11 @@ public final class MenuInmobiliaria extends Compras {
 
 	private String[] vacio() {
 		if (this.zona != null && this.pestana != Pestana.MIAS) {
-			return new String[] {"No hay ninguna en el " + this.zona.nombre, "Elige otra zona de la ciudad"};
+			return new String[] {"No hay ninguna en el " + this.zona.nombre, "Elige otra zona de la ciudad para ver más"};
 		}
 		return switch (this.pestana) {
-			case MEDIANAS -> new String[] {"No hay parcelas medianas en venta", "La ciudad las vende por ¤" + Texto.numero(Plano.Tamano.MEDIANA.precio)};
-			case GRANDES -> new String[] {"No hay parcelas grandes en venta", "La ciudad las vende por ¤" + Texto.numero(Plano.Tamano.GRANDE.precio)};
+			case MEDIANAS -> new String[] {"No hay parcelas medianas en venta", "Cuando un jugador venda la suya, aparecerá aquí"};
+			case GRANDES -> new String[] {"No hay parcelas grandes en venta", "Cuando un jugador venda la suya, aparecerá aquí"};
 			case MIAS -> new String[] {"No tienes parcelas para vender", "Solo se venden las medianas y las grandes"};
 		};
 	}
@@ -237,13 +246,14 @@ public final class MenuInmobiliaria extends Compras {
 			if (this.zona != null) {
 				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("marcos").get(this.zona.clave).getAsString()));
 			}
+			int todas = 0;
 			for (Zona z : Zona.values()) {
-				double[] c = lugar(z);
-				String n = this.cuantas(z);
-				boolean media = c[2] < 60;
-				double alto = media ? 5.6 : 6.6;
-				t.append(LAMINA.escribir("inmo_cuantas" + (int) c[1], alto, c[0] + c[2] - (media ? 3 : 12) - LAMINA.ancho(n, alto), n, this.enVenta(z).isEmpty() ? SUAVE : CLARO));
+				int hay = this.enVenta(z).size();
+				todas += hay;
+				t.append(LAMINA.escribir("inmo_cuantas" + linea(z), 5.6, 167 - LAMINA.ancho(this.cuantas(z), 5.6), this.cuantas(z), hay == 0 ? SUAVE : CLARO));
 			}
+			t.append(LAMINA.centrar("inmo_total", 16, LADO, String.valueOf(todas), ORO))
+				.append(LAMINA.centrar("inmo_total0", 6, LADO, "Parcelas " + (this.pestana == Pestana.GRANDES ? "grandes" : "medianas"), CLARO)).append(LAMINA.centrar("inmo_total1", 6, LADO, "en venta en la ciudad", SUAVE));
 			return;
 		}
 		t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(this.pestana.ordinal()).getAsString()));
@@ -253,8 +263,18 @@ public final class MenuInmobiliaria extends Compras {
 		List<Plano.Parcela> l = this.visibles();
 		if (l.isEmpty()) {
 			String[] v = this.vacio();
-			t.append(LAMINA.pieza(arte("vacio"))).append(LAMINA.centrar("inmo_vacio0", 6.8, 88, v[0], CLARO)).append(LAMINA.centrar("inmo_vacio1", 6, 88, v[1], SUAVE));
+			t.append(LAMINA.pieza(arte("vacio"))).append(LAMINA.centrar("inmo_vacio0", 7.4, 88, v[0], CLARO)).append(LAMINA.centrar("inmo_vacio1", 6.2, 88, v[1], SUAVE));
+		} else if (l.size() < 3 && this.hojas() == 1) {
+			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("sobra").get(l.size() - 1).getAsString())).append(LAMINA.centrar("inmo_vacio1", 6.2, 88, this.vacio()[1], SUAVE));
 		}
+		boolean mias = this.pestana == Pestana.MIAS;
+		Plano.Tamano venden = mias ? Plano.Tamano.MEDIANA : this.pestana.tamano;
+		int lado = Plano.PARCELAS.stream().filter(p -> p.tamano() == venden).findFirst().orElseThrow().lado();
+		t.append(Pie.rotulo(mias ? "Vende a otros jugadores" : "Las que vende la ciudad", this.hojas() > 1 ? "Página " + (this.hoja + 1) + " de " + this.hojas() : "")).append(Pie.ficha()).append(LAMINA.pieza(arte("oficial")))
+			.append(LAMINA.escribir("inmo_ciudad", 8.6, 72, mias ? "Tú pones el precio" : this.pestana == Pestana.GRANDES ? "Parcela grande" : "Parcela mediana", CLARO))
+			.append(LAMINA.escribir("inmo_ciudad0", 6.2, 72, mias ? "De cada venta recibes" : lado + "×" + lado + " bloques", SUAVE))
+			.append(LAMINA.escribir("inmo_ciudad1", 11, 72, mias ? Inmobiliaria.cobra(100) + " %" : "¤" + Texto.numero(venden.precio), ORO))
+			.append(LAMINA.escribir("inmo_ciudad2", 5.8, 72, mias ? "Medianas y grandes" : "Precio oficial", SUAVE));
 		for (int i = 0; i < l.size(); i++) {
 			Plano.Parcela p = l.get(i);
 			int precio = Inmobiliaria.precio(p);
@@ -271,19 +291,26 @@ public final class MenuInmobiliaria extends Compras {
 
 	private void ficha(MutableComponent t, Plano.Parcela p) {
 		int precio = Inmobiliaria.precio(p), oficial = p.tamano().precio;
-		t.append(LAMINA.pieza(arte("plano"))).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("sitios").get(String.valueOf(p.id())).getAsString()))
-			.append(LAMINA.escribir("inmo_parcela", 9.4, 7, "Parcela " + p.id(), CLARO)).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("etiqueta").get(Zona.de(p).clave).getAsString()))
-			.append(LAMINA.escribir("inmo_dato0", 6.4, 67, tamano(p) + ", de " + medida(p) + " bloques", SUAVE))
-			.append(LAMINA.escribir("inmo_dato1", 6.4, 67, "A" + lejos(p).substring(1), SUAVE))
-			.append(LAMINA.escribir("inmo_dato2", 6.4, 67, recortar(this.mia(p) ? "Es tuya" : this.nota(p), 6.4, 100), SUAVE))
-			.append(LAMINA.escribir("inmo_precio", 9, 78.5, Texto.numero(precio > 0 ? precio : oficial), ORO));
-		String pie = precio > 0 ? "Oficial: ¤" + Texto.numero(oficial) : "Precio oficial";
-		t.append(LAMINA.escribir("inmo_oficial", 5.4, 166 - LAMINA.ancho(pie, 5.4), pie, SUAVE));
-		if (this.mia(p) && precio > 0) {
-			LAMINA.datos.getAsJsonArray("acciones").forEach(a -> t.append(LAMINA.pieza(a.getAsString())));
-		} else {
-			t.append(LAMINA.pieza(arte("visitar")));
+		boolean mia = this.mia(p), dos = mia && precio > 0;
+		t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("planos").get(dos ? 1 : 0).getAsString())).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("sitios").get(String.valueOf(p.id())).getAsString()))
+			.append(LAMINA.escribir("inmo_parcela", 9.4, 7, "Parcela " + p.id(), CLARO)).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("etiqueta").get(Zona.de(p).clave).getAsString()));
+		String[][] datos = {{"Tamaño", tamano(p) + ", " + medida(p)}, {"Distancia", "A" + lejos(p).substring(1)}, {mia ? "Propietario" : "Vendedor", mia ? "Es tuya" : Parcelas.nombre(Parcelas.titulo(p.id()).dueno)}};
+		for (int i = 0; i < datos.length; i++) {
+			t.append(LAMINA.escribir("inmo_que" + i, 5.6, 104, datos[i][0], SUAVE)).append(LAMINA.escribir("inmo_dato" + i, 6.8, 104, recortar(datos[i][1], 6.8, 63), CLARO));
 		}
+		t.append(LAMINA.escribir("inmo_que3", 5.6, 104, precio > 0 ? "Precio de venta" : "Precio oficial", SUAVE)).append(LAMINA.escribir("inmo_precio", 11, 118, Texto.numero(precio > 0 ? precio : oficial), ORO));
+		if (precio > 0) {
+			t.append(LAMINA.escribir("inmo_oficial", 6, 104, "Oficial: ¤" + Texto.numero(oficial), SUAVE));
+		}
+		if (dos) {
+			t.append(LAMINA.pieza(arte("precio")));
+		} else {
+			List<String> l = LAMINA.partir(mia ? "Véndela a otro jugador al precio que elijas." : "Compras el terreno, sin lo que haya construido.", 5.8, 62);
+			for (int i = 0; i < Math.min(3, l.size()); i++) {
+				t.append(LAMINA.escribir("inmo_aviso" + i, 5.8, 104, l.get(i), SUAVE));
+			}
+		}
+		t.append(LAMINA.pieza(arte("visitar")));
 	}
 
 	@Override
@@ -291,7 +318,7 @@ public final class MenuInmobiliaria extends Compras {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lInmobiliaria &8· &0¤" + Texto.numero(this.saldo()));
 		}
-		MutableComponent t = Toldo.cabecera(this.jugador, "inmobiliaria", "Inmobiliaria", frase);
+		MutableComponent t = Toldo.cabecera(this.jugador, "inmobiliaria", "Inmobiliaria", frase, false);
 		if (this.elegida != null) {
 			this.ficha(t, this.elegida);
 		} else {
@@ -300,7 +327,7 @@ public final class MenuInmobiliaria extends Compras {
 				t.append(LAMINA.pieza(arte("mas"))).append(LAMINA.centrar("inmo_mas", 6.6, 88, "Ver más (" + (this.hoja + 1) + " de " + this.hojas() + ")", SUAVE));
 			}
 		}
-		return t.append(MenuMonedas.volver()).append(this.dibujar(this.orden()));
+		return t.append(this.pie(this.orden()));
 	}
 
 	// --- Los botones ------------------------------------------------------------------------------------------
@@ -341,17 +368,15 @@ public final class MenuInmobiliaria extends Compras {
 		this.ir(this.pestana, null);
 	}
 
-	/** Dónde está dibujada al elegir: x, línea y ancho. */
-	private static double[] lugar(Zona z) {
-		JsonArray a = LAMINA.datos.getAsJsonObject("lugares").getAsJsonArray(z.clave);
-		return new double[] {a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble()};
+	/** En qué línea está dibujada al elegir. */
+	private static int linea(Zona z) {
+		return LAMINA.datos.getAsJsonArray("zonas_orden").asList().indexOf(new JsonPrimitive(z.clave));
 	}
 
 	private void zonas() {
 		for (Zona z : Zona.values()) {
-			double[] c = lugar(z);
-			int n = (int) c[1];
-			this.boton((this.dibujado ? 9 : 0) + 9 * n + (c[0] > 100 ? 6 : 3), c[2] < 60 ? 3 : 6, 1, icono(z.icono, z.color + z.nombre, "&7" + this.cuantas(z)), q -> this.elegirZona(z), c[0], 34.5 + 18 * n, c[2], 16);
+			int n = linea(z);
+			this.boton(this.entero() ? 14 + 9 * n : 11 + 9 * (n / 3) + 2 * (n % 3), this.entero() ? 4 : 1, 1, icono(z.icono, z.color + z.nombre, "&7" + this.cuantas(z)), q -> this.elegirZona(z), 97.5, 35.2 + 18 * n, 73.5, 16.6);
 		}
 	}
 
@@ -388,14 +413,14 @@ public final class MenuInmobiliaria extends Compras {
 					barrio + (precio > 0 ? " &7· " + datos : ""), "&7" + this.nota(p)
 				),
 				q -> this.elegir(p),
-				5, 36 + 18 * i, 166, 16
+				5, 35.2 + 18 * i, 166, 16.6
 			);
 		}
 		if (this.hojas() > 1) {
-			this.boton(this.dibujado ? 36 : 53, this.dibujado ? 9 : 1, 1, icono(Items.MAP, "&fVer más", "&7Página " + (this.hoja + 1) + " de " + this.hojas()), q -> {
+			this.boton(this.entero() ? 45 : 53, this.entero() ? 9 : 1, 1, icono(Items.MAP, "&fVer más", "&7Página " + (this.hoja + 1) + " de " + this.hojas()), q -> {
 				this.hoja = (this.hoja + 1) % this.hojas();
 				this.contestar(this.saludo());
-			}, 5, 90, 166, 16);
+			}, 5, 107.2, 166, 16.6);
 		}
 	}
 
@@ -408,9 +433,9 @@ public final class MenuInmobiliaria extends Compras {
 			));
 		}
 		boolean dos = this.mia(p) && precio > 0;
-		this.boton(39, dos ? 3 : 6, 1, icono(Items.ENDER_PEARL, "&fVisitar la parcela", "&7Ve a su entrada"), q -> this.irse(x -> Comandos.visitar(x, p)), 61.4, 88.8, dos ? 54 : 110, 15);
+		this.boton(this.entero() ? 77 : 39, this.entero() ? 4 : 1, 1, icono(Items.ENDER_PEARL, "&fVisitar la parcela", "&7Ve a su entrada"), q -> this.irse(x -> Comandos.visitar(x, p)), 97.5, 175.6, 73.5, 15.4);
 		if (dos) {
-			this.boton(42, 3, 1, icono(Items.NAME_TAG, "&fCambiar el precio"), q -> this.irse(x -> Ventanas.vender(x, p, null)), 117.4, 88.8, 54, 15);
+			this.boton(this.entero() ? 68 : 41, this.entero() ? 4 : 1, 1, icono(Items.NAME_TAG, "&fCambiar el precio"), q -> this.irse(x -> Ventanas.vender(x, p, null)), 97.5, 157.6, 73.5, 15.4);
 		}
 	}
 }

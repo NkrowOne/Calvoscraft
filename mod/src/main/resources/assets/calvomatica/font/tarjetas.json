@@ -780,6 +780,33 @@
    "chars": [
     "\ue155"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_84.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue156"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_85.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue157"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_86.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue158"
+   ]
   }
  ]
 }

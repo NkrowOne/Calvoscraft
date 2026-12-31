@@ -180,6 +180,11 @@ public final class Administradores {
 			return false;
 		}
 		String[] trozos = texto.strip().split("\\s+");
+		// Así lo pide el mapa de Xaero, también el de un modpack antiguo. «/tp X Y Z» y «/tp Nombre», escritos en el chat, siguen valiendo.
+		if ((raiz.equals("tp") || raiz.equals("teleport")) && trozos.length > 1 && trozos[1].equals("@s")) {
+			j.sendSystemMessage(Texto.aviso("&cEl mapa no permite teletransportarse. &fElige «Guíame hasta allí» para llegar a pie."));
+			return true;
+		}
 		UUID contra = trozos.length > 1 ? Parcelas.buscar(trozos[1]) : null;
 		if (contra == null && trozos.length > 1) {
 			contra = Parcelas.deBedrock(trozos[1]);

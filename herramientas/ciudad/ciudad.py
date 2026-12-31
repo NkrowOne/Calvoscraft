@@ -206,8 +206,8 @@ camino = (paseo | muelle | av_ns | calzada | acera | rejilla) & (RAD < MURO + 14
 CENTRO = {
     (1, -1): [(46, 12, 15, 12, 4, "curva", {"acento": "green"}, "CAFÉ BRILLO"), (46, 27, 15, 12, 5, "cubos", {"acento": "orange"}, "ARMERÍA"),
               (47, 42, 14, 12, 3, "piedra", {"toldo": "red"}, "CINE CALVO"), (71, 12, 14, 12, 8, "ola", {"acento": "light_blue", "azotea": "piscina"}, "HOTEL IVY"),
-              (71, 45, 14, 12, 4, "ladrillo", {"azotea": "terraza", "toldo": "green"}, "MERCADO")],
-    (1, 1): [(46, 12, 15, 12, 4, "crema", {"toldo": "red", "balcones": True}, "PIZZA CALVA"), (46, 27, 15, 12, 6, "escalones", {"acento": "cyan", "verde": 0.7}, "RADIO CALVOS"),
+              (71, 45, 14, 12, 4, "ladrillo", {"azotea": "terraza"}, "TALLER")],
+    (1, 1): [(46, 12, 15, 12, 4, "crema", {"toldo": "red", "balcones": True}, "PIZZA CALVA"), (46, 27, 15, 12, 6, "escalones", {"acento": "cyan", "verde": 0.7}, "MUSICALVOS"),
              (44, 42, 16, 12, 4, "cubos", {"acento": "yellow"}, "EL BAZAR"), (71, 12, 14, 12, 8, "oficina", {"unidad": 4, "retranqueos": (6,), "azotea": "terraza"}, "BANCO DE PELO"),
              (71, 27, 14, 12, 6, "curva", {"acento": "orange", "madera": "stripped_spruce_wood[axis=y]"}, "BAR IVY"), (71, 42, 14, 13, 5, "escalones", {"acento": "light_blue"}, "LIBRERÍA")],
     (-1, -1): [(46, 12, 15, 12, 5, "ola", {"acento": "light_blue"}, "PELUQUERÍA (CERRADA)"), (46, 27, 15, 12, 5, "cubos", {"acento": "red", "madera": "stripped_spruce_wood[axis=y]"}, "SUSHI"),
@@ -646,12 +646,13 @@ for x, z, g in ((6, 24, 3), (-7, 24, 1)):
     f = {1: "west", 3: "east"}[g]
     for t in range(3):
         L.pon(x, P + 1, z + t, f"spruce_stairs[facing={f},half=bottom,shape=straight]")
-for x, z in ((-6, -25), (5, -25), (-9, 22), (9, 22), (-25, -5), (25, -5)):
+for x, z in ((-6, -25), (5, -25), (-14, 16), (13, 16), (-25, -5), (25, -5)):
     md.farola(L, x, P + 1, z)
-for x, z, c in ((-12, 23, "blue"), (-16, 20, "blue"), (-21, 18, "blue"), (14, 18, "red"), (20, 18, "red")):
+# Los dos camiones de comida, fuera del canal, en las esquinas de césped; dentro quedan los puestos y una mesa detrás de cada uno.
+for x, z, c in ((-21, 18, "blue"), (20, 18, "red"), (-39, 22, "blue"), (-34, 28, "blue"), (39, 22, "red"), (34, 28, "red")):
     md.sombrilla(L, x, P + 1, z, c)
-md.furgoneta(L, -20, P + 1, 21, "blue", -1)
-md.furgoneta(L, 13, P + 1, 22, "red", -1)
+md.furgoneta(L, -42, P + 1, 25, "blue", -1)
+md.furgoneta(L, 36, P + 1, 25, "red", -1)
 
 
 def obra(x, y, z, material):
@@ -879,7 +880,7 @@ for _, x0, z0, lado, g in RECINTOS:
                 L.pon(x, y, z, "smooth_stone" if (n - y) % 5 else "sea_lantern" if t % 8 == 4 else "light_blue_concrete")
 
 # --- Edificios --------------------------------------------------------------------------------------------
-ACENTOS = {"CINE CALVO": "red", "MERCADO": "green", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple", "ARMERÍA": "red"}
+ACENTOS = {"CINE CALVO": "red", "TALLER": "gray", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple", "ARMERÍA": "red"}
 
 
 def puertas(M, ancho, texto, atras, acento, rotulo=True):
@@ -1081,7 +1082,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "suerte.py", "alrededores.py", "postes.py", "sueltos.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "hitos.py", "ladera.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "casino.py", "alrededores.py", "postes.py", "sueltos.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------

@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 /** La figura que acompaña al nombre de cada menú. Las dibuja herramientas/generar_iconos_titulo.py. */
@@ -11,9 +12,9 @@ final class Titulos {
 	private Titulos() {
 	}
 
-	/** Para la cabecera de un cofre dibujado. */
+	/** Para la cabecera de un cofre dibujado. Si falta su dibujo, el menú se abre sin él. */
 	static MutableComponent figura(String cual) {
-		return LAMINA.pieza(LAMINA.datos.get(cual).getAsString());
+		return LAMINA.datos.has(cual) ? LAMINA.pieza(LAMINA.datos.get(cual).getAsString()) : Component.empty();
 	}
 
 	/** El de la cabecera del menú que lleva esa figura: los mismos temas que cliente/Tinte.java. Los que no salen aquí van en el azul de la casa. */
@@ -21,7 +22,8 @@ final class Titulos {
 		return switch (cual) {
 			case "vecinos", "comida" -> 0xB8602F;
 			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
-			case "busca", "armeria", "taller", "alerta" -> 0xA8383C;
+			case "busca", "armeria", "alerta" -> 0xA8383C;
+			case "veintiuna", "ruleta", "carrera" -> 0x8C2B3F;
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
@@ -30,7 +32,8 @@ final class Titulos {
 			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
-			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
+			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
+			case "discord" -> 0x4752C4;
 			default -> MenuMisiones.AZUL;
 		};
 	}
@@ -39,12 +42,12 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "taller", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos" -> "feria";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "veintiuna", "ruleta", "carrera" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje" -> "ciudad";
 			case "tumba" -> "noche";
-			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
+			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
 			case "alerta" -> null;
 			default -> "amanecer";
 		};
@@ -58,6 +61,7 @@ final class Titulos {
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Novedades" -> "novedades";
 			case Descubre.TITULO -> "descubre";
+			case Explora.TITULO -> "salvaje";
 			case "Juegos del Calvo", MenuJuegos.EVENTOS -> "juegos";
 			case MenuConcurso.TITULO, MenuConcurso.ULTIMO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
@@ -70,12 +74,15 @@ final class Titulos {
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
-			case "Tragaperras", "Rueda de la suerte", "El bote", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
+			case "Tragaperras", "Rueda de la suerte", "El bote", "Megaloot", "La Veta", "La Caída", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
+			case "Veintiuna" -> "veintiuna";
+			case "Ruleta" -> "ruleta";
+			case "Carrera de cerdos" -> "carrera";
 			case "Bazar" -> "bazar";
 			case Instrumentos.TITULO -> "instrumentos";
 			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
 			case "Pizza Calva" -> "comida";
-			case Taller.TITULO, Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
+			case Taller.TITULO, "Grabar un nombre", Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
 			case Recados.TITULO -> "vecinos";
 			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
@@ -83,6 +90,7 @@ final class Titulos {
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
+			case "Discord", "Vincular Discord", "Cuenta vinculada", "¿Seguro que quieres desvincular Discord?", "Conexión con Discord" -> "discord";
 			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Seguro que quieres separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
 			case Ventanas.VERSION_NUEVA, Ventanas.SIN_MODPACK -> "actualizar";

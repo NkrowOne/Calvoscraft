@@ -178,7 +178,7 @@ final class Esbirros extends Patio {
 
 	@Override
 	int porParte() {
-		return 8;
+		return 20;
 	}
 
 	@Override

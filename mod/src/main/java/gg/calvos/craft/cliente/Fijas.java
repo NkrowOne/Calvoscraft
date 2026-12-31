@@ -11,6 +11,7 @@ import com.mojang.renderpearl.api.vertex.VertexFormat;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.Mallas.Malla;
 import gg.calvos.craft.cliente.Mallas.Tramo;
+import java.nio.IntBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,6 +30,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 /**
@@ -37,14 +39,14 @@ import org.lwjgl.system.MemoryUtil;
  * Sin sombreadores, la niebla del juego se calcula con el vértice sin mover y saldría mal: por eso llevan su propio programa (core/escultura.vsh), que lo mueve antes. El cristal no vale, porque hay que ordenarlo.
  */
 public final class Fijas {
-	/** Cuántas veces seguidas hay que verla quieta, y cuántos bytes se suben como mucho en cada fotograma. */
-	private static final int QUIETA = 30, SUBIDA = 4 << 20;
+	/** Cuántas veces seguidas hay que verla quieta, menos si es de las que nunca se han movido, y cuántos bytes se suben como mucho en cada fotograma. */
+	private static final int QUIETA = 30, QUIETA_SIEMPRE = 4, SUBIDA = 4 << 20;
 	private static final int PRIMERO = 16 << 20, TOPE = 64 << 20;
 	/** Vértices que se dibujan de una vez: hasta aquí bastan los índices cortos. */
 	private static final int JUNTOS = 60000;
-	/** Lo que puede bailar una pieza sin contar como movida, en bloques, y a cuánto del ancla se empieza de nuevo. */
 	/** Cuántas veces tiene que moverse una pieza para guardarla suelta, y desde cuántos vértices compensa: cada una es una orden aparte. */
 	private static final int INQUIETA = 20, GRANDE = 600;
+	/** Lo que puede bailar una pieza sin contar como movida, en bloques, y a cuánto del ancla se empieza de nuevo. */
 	private static final double POCO = 2e-3, LEJOS = 1024;
 
 	private static final RenderPipeline PROGRAMA = RenderPipeline.builder(RenderPipelines.ITEM_SNIPPET).withLocation(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "pipeline/escultura"))
@@ -57,6 +59,8 @@ public final class Fijas {
 	private static long fotograma;
 	private static int subido;
 	private static boolean lleno;
+	/** Dónde está la última que se ha dibujado con lo que ya tiene la gráfica. */
+	private static Puesta ultima;
 
 	private Fijas() {}
 
@@ -69,6 +73,7 @@ public final class Fijas {
 	public static void fotograma() {
 		fotograma++;
 		subido = 0;
+		Mallas.fotograma();
 		while (!VIEJOS.isEmpty() && VIEJOS.peek().desde < fotograma - 8) {
 			VIEJOS.poll().memoria.close();
 		}
@@ -87,9 +92,19 @@ public final class Fijas {
 		return g == null || g.almacen == null ? null : g.cerrar();
 	}
 
+	/** @return dónde está la que se acaba de poner, o nulo si se mueve */
+	static Puesta ultima() {
+		return ultima;
+	}
+
+	static long ahora() {
+		return fotograma;
+	}
+
 	/** @return si la dibujará la gráfica con lo que ya tiene */
 	static boolean poner(Malla malla, Matrix4f m, float escala, VertexFormat formato) {
 		Grupo g = actual;
+		ultima = null;
 		if (g == null || malla.fija == Malla.NO || !g.vale(formato)) {
 			return false;
 		}
@@ -124,22 +139,21 @@ public final class Fijas {
 				malla.puestas.add(libre);
 			}
 			libre.estrenar(aqui, x, y, z);
-			return malla.movida++ > INQUIETA && g.propio && suelta(malla, m, escala, formato, g);
+			return malla.movida++ > INQUIETA && suelta(malla, m, escala, formato, g);
 		}
 		esta.vista = fotograma;
 		if (esta.almacen == null || esta.tanda != esta.almacen.tanda) {
-			if (esta.veces++ < QUIETA || subido > SUBIDA || !ALMACENES.computeIfAbsent(formato, Almacen::new).guardar(malla, esta, escala, g)) {
-				return false;
+			if (esta.veces++ < (malla.movida > INQUIETA ? QUIETA : QUIETA_SIEMPRE) || subido > SUBIDA || !ALMACENES.computeIfAbsent(formato, Almacen::new).guardar(malla, esta, escala, g)) {
+				// Con sombreadores, la que se mueve pasa por aquí al dibujarla por segunda vez en el mismo fotograma.
+				return malla.movida > INQUIETA && suelta(malla, m, escala, formato, g);
 			}
 		}
 		if (g.almacen != null && g.almacen != esta.almacen) {
 			return false;
 		}
 		g.almacen = esta.almacen;
-		for (int i = 0; i < esta.desde.length; i++) {
-			Tramo t = malla.tramos.get(i);
-			g.clases.computeIfAbsent(t.clase(), k -> new Trozos()).poner(esta.desde[i], t.vertices());
-		}
+		g.poner(malla, esta);
+		ultima = esta;
 		return true;
 	}
 
@@ -189,6 +203,8 @@ public final class Fijas {
 		private Almacen almacen;
 		private int tanda;
 		private int[] desde;
+		/** Cuántas veces ha cambiado de sitio. */
+		int vez;
 
 		void estrenar(Matrix4f m, double x, double y, double z) {
 			this.giro.set(m).setTranslation(0, 0, 0);
@@ -198,6 +214,7 @@ public final class Fijas {
 			this.veces = 0;
 			this.vista = fotograma;
 			this.almacen = null;
+			this.vez++;
 		}
 
 		boolean es(Matrix4f m, double x, double y, double z, float escala) {
@@ -212,6 +229,7 @@ public final class Fijas {
 	/** La memoria de la gráfica para una clase de vértice. Se llena por orden; cuando no cabe más, se vacía y se vuelve a llenar con lo que se vea. */
 	private static final class Almacen {
 		private final int tamano;
+		private final boolean tangente;
 		private GpuBuffer memoria;
 		private int bytes, tanda = 1;
 		private long usados, vaciado, pide;
@@ -219,6 +237,7 @@ public final class Fijas {
 
 		Almacen(VertexFormat formato) {
 			this.tamano = formato.getVertexSize();
+			this.tangente = formato.contains("at_tangent");
 		}
 
 		boolean guardar(Malla malla, Puesta p, float escala, Grupo g) {
@@ -359,6 +378,32 @@ public final class Fijas {
 			return this.propio != formato.contains("at_tangent");
 		}
 
+		/** Una que ya se sabe dónde está. @return si sigue en la gráfica y cabe en este grupo */
+		boolean repetir(Malla malla, Puesta p) {
+			if (p.almacen == null || p.tanda != p.almacen.tanda || this.propio == p.almacen.tangente || this.almacen != null && this.almacen != p.almacen) {
+				return false;
+			}
+			this.almacen = p.almacen;
+			this.poner(malla, p);
+			p.vista = fotograma;
+			return true;
+		}
+
+		boolean vacio() {
+			return this.almacen == null;
+		}
+
+		void poner(Malla malla, Puesta p) {
+			for (int i = 0; i < p.desde.length; i++) {
+				Tramo t = malla.tramos.get(i);
+				Trozos trozos = this.clases.get(t.clase());
+				if (trozos == null) {
+					this.clases.put(t.clase(), trozos = new Trozos());
+				}
+				trozos.poner(p.desde[i], t.vertices());
+			}
+		}
+
 		Grupo cerrar() {
 			this.memoria = this.almacen.memoria;
 			if (this.propio) {
@@ -379,6 +424,14 @@ public final class Fijas {
 				trozos.clase = clase.prepare();
 			});
 			pila.popMatrix();
+			for (Suelta p : this.sueltas) {
+				// Su giro ya cuenta con el sol.
+				RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).getBuffer(p.trozos.juntar() / 4 * 6);
+				pila.pushMatrix();
+				pila.mul(p.giro);
+				p.trozos.clase = p.clase.prepare();
+				pila.popMatrix();
+			}
 			return this;
 		}
 
@@ -401,6 +454,19 @@ public final class Fijas {
 		private void dibujar(Trozos t, RenderPass pasada) {
 			// La primera deja puesto todo lo demás: textura, programa y memoria.
 			t.clase.drawFromBuffer(new StagedVertexBuffer.ExecuteInfo(this.memoria, null, RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).type(), (int) (t.lista[0] >> 32), 0, (int) t.lista[0] / 4 * 6, PrimitiveTopology.QUADS), pasada);
+			int quedan = t.cuantos - 1;
+			if (quedan > 1 && quedan <= 1024 && RenderSystem.getDevice().getDeviceInfo().features().multiDrawDirectSeparate()) {
+				// Las demás, en una sola orden. Vulkan no sabe.
+				try (MemoryStack pila = MemoryStack.stackPush()) {
+					IntBuffer cuantos = pila.mallocInt(quedan), desde = pila.mallocInt(quedan);
+					for (int i = 1; i < t.cuantos; i++) {
+						cuantos.put((int) t.lista[i] / 4 * 6);
+						desde.put((int) (t.lista[i] >> 32));
+					}
+					pasada.multiDrawIndexed(pila.callocPointer(quedan), cuantos.flip(), desde.flip(), quedan);
+				}
+				return;
+			}
 			for (int i = 1; i < t.cuantos; i++) {
 				pasada.drawIndexed((int) t.lista[i] / 4 * 6, 1, 0, (int) (t.lista[i] >> 32), 0);
 			}

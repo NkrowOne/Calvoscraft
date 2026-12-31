@@ -11,9 +11,6 @@ import net.minecraft.network.chat.MutableComponent;
  */
 public final class Marca {
 	private static final String INICIO = "cc:";
-	/** En el título de un menú: a qué altura termina el panel, y si los objetos del jugador quedan ocultos. */
-	public static final String CORTE = "corte";
-	public static final String SIN_INVENTARIO = "sin_inventario";
 
 	private Marca() {
 	}

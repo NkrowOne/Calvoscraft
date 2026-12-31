@@ -120,6 +120,10 @@ public final class Obra {
 			);
 		}
 
+		Estado con(List<ItemStackWithSlot> objetos) {
+			return new Estado(this.nivel, this.progreso, this.total, this.vida, this.comida, this.saciedad, this.efectos, objetos);
+		}
+
 		void devolver(ServerPlayer j) {
 			for (ItemStackWithSlot i : this.objetos) {
 				if (i.isValidInContainer(j.getInventory().getContainerSize())) {
@@ -193,6 +197,15 @@ public final class Obra {
 
 	public static boolean activa(Entity j) {
 		return j.hasAttached(ESTADO);
+	}
+
+	/** Lo de supervivencia de quien está creando. */
+	static Estado guardado(ServerPlayer j) {
+		return j.getAttached(ESTADO);
+	}
+
+	static void guardar(ServerPlayer j, Estado e) {
+		j.setAttached(ESTADO, e);
 	}
 
 	/** Su inventario de supervivencia, por huecos: el que lleva encima o, mientras construye, el que tiene guardado. */
@@ -510,7 +523,7 @@ public final class Obra {
 		LEJOS.remove(j.getUUID());
 		j.sendSystemMessage(Texto.de("&e&lSupervivencia &7· &f" + (devuelto ? "Has recuperado tu inventario" : "Has salido del modo creativo")), true);
 		if (Baul.hayPremios(j)) {
-			j.sendSystemMessage(Texto.aviso("&fLos objetos recibidos mientras construías están en tu baúl. ").append(Texto.boton("&e[Abrir mi baúl]", "/baul", "&7Desde cualquier punto de la ciudad")));
+			j.sendSystemMessage(Baul.aviso(j, "Los objetos recibidos mientras construías están"));
 		}
 	}
 

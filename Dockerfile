@@ -19,6 +19,9 @@ RUN mkdir -p src/main/java && echo 'class Nada {}' > src/main/java/Nada.java \
       [ $i -lt 5 ] || exit 1; [ $i -lt 3 ] || rm -f /gradle/init.d/espejo.gradle; sleep $((i * 10)); done \
  && rm -r src build
 COPY mod/src src
+COPY mod/sonidos sonidos
+# Abre los sonidos cifrados (mod/gradle/sonidos.gradle). Solo hace falta en este paso: no llega a la imagen final.
+ARG CALVOSCRAFT_SONIDOS
 RUN ./gradlew --no-daemon --console=plain build && mkdir /salida && cp build/libs/calvoscraft-*.jar /salida/ && rm -f /salida/*-sources.jar
 
 # 2. Mods de terceros fijados en mods.lock.json e instalador de Fabric
@@ -28,6 +31,7 @@ RUN python /tmp/descargar.py /tmp/mods.lock.json /descargas
 # Gráficos para quien entra desde Bedrock: los reparte Geyser
 COPY despliegue/empaquetar_bedrock.py despliegue/comprobar_bedrock.py /tmp/
 COPY servidor/bedrock /tmp/bedrock
+COPY --from=mod /mod/build/sonidos/ /tmp/bedrock/sounds/
 RUN python /tmp/empaquetar_bedrock.py /tmp/bedrock /descargas/packs/calvoscraft.mcpack
 
 # 3. Juego con Fabric, ya descomprimido para que el arranque no dependa de la red

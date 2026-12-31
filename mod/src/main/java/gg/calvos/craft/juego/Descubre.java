@@ -57,9 +57,10 @@ public final class Descubre {
 		new Lugar("calvomatica", "la Calvomática", "Calvomática", "En la plaza", "Haz clic en ella y cambia tus monedas por premios.", "calvoscraft:premio_tirada", 7, j -> enPlano("calvomatica")),
 		new Lugar("mercado", "el mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
 		new Lugar("armeria", "la armería", "Armería", "En el centro", "Armas, kits y, con Fausto, armas especiales.", "iron_sword", 5, j -> atiende("armeria")),
+		new Lugar(MenuTaller.CLAVE, "el taller", "Taller", "En el centro", "Roque repara, mejora y graba tu equipo.", "anvil", 5, j -> atiende(MenuTaller.CLAVE)),
 		new Lugar(Sastreria.CLAVE, "la sastrería", "Sastrería", "En el centro", "La abuela Pura vende mochilas en tres estilos.", "brown_bundle", 5, j -> atiende(Sastreria.CLAVE)),
 		new Lugar(Bazar.CLAVE, "el bazar", "Bazar", "En el centro", "Gus vende juguetes y objetos raros.", "calvoscraft:arma/lampara", 5, j -> atiende(Bazar.CLAVE)),
-		new Lugar(Instrumentos.CLAVE, "Radio Calvos", "Radio Calvos", "En el centro", "Prueba y compra instrumentos con Lola.", "calvoscraft:arma/electrica", 5, j -> atiende(Instrumentos.CLAVE)),
+		new Lugar(Instrumentos.CLAVE, "Musicalvos", "Musicalvos", "En el centro", "Prueba y compra instrumentos con Lola.", "calvoscraft:arma/electrica", 5, j -> atiende(Instrumentos.CLAVE)),
 		new Lugar(Comida.CLAVE, "la pizzería", "Pizza Calva", "En el centro", "Vito vende pizzas, platos calientes y dulces.", "calvoscraft:arma/pizza", 5, j -> atiende(Comida.CLAVE)),
 		new Lugar("inmobiliaria", "la inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),
 		new Lugar(Paqueteria.CLAVE, "la paquetería", "Paquetería", "En la plaza", "Deja objetos a otros jugadores y recoge los tuyos.", "chest", 5, j -> atiende(Paqueteria.CLAVE)),
@@ -69,8 +70,13 @@ public final class Descubre {
 		new Lugar("cerezo", "el Gran Cerezo", "Gran Cerezo", "En el Barrio Norte", "Desde su poste de viaje puedes volver a la plaza.", "cherry_sapling", 6, j -> poste("cerezo")),
 		new Lugar("auditorio", "el Auditorio", "Auditorio", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "jukebox", 6, j -> poste("auditorio")),
 		new Lugar("invernadero", "el Invernadero", "Invernadero", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "oak_sapling", 6, j -> poste("invernadero")),
-		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, un palacio, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
-		new Lugar("suerte", "la Sala de la Suerte", "La Suerte", "En el Palacio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
+		new Lugar("pueblo", "el Pueblo Blanco", "Pueblo Blanco", "Detrás de Calvos.gg", "Sube por sus calles hasta la iglesia y el campanario.", "bell", 9, j -> hito("pueblo")),
+		new Lugar("reloj", "la Torre del Reloj", "El Reloj", "En el Barrio Norte", "Marca la hora del juego. Sube hasta la campana.", "clock", 8, j -> hito("reloj")),
+		new Lugar("roble", "el Gran Roble", "Gran Roble", "En el Barrio Sur", "Una escalera rodea el tronco hasta el mirador.", "oak_log", 8, j -> hito("roble")),
+		new Lugar("jardin", "la Torre Jardín", "Torre Jardín", "En el Barrio Sur", "Diez pisos con plantas en todos los balcones.", "flowering_azalea", 8, j -> hito("jardin")),
+		new Lugar("molino", "el molino", "El Molino", "En el Barrio Sur", "Sus aspas giran en el prado, junto a los animales.", "wheat", 8, j -> hito("molino")),
+		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, el Casino, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
+		new Lugar("suerte", "el Casino", "Casino", "En el Barrio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
 		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Un diseño anterior de la Calvomática, expuesto en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
 		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
 	);
@@ -81,6 +87,12 @@ public final class Descubre {
 	private static Vec3 enPlano(String clave) {
 		JsonObject o = Boceto.DATOS.getAsJsonObject(clave);
 		return o == null ? null : new Vec3(o.get("x").getAsDouble(), Plano.SPAWN.getY(), o.get("z").getAsDouble());
+	}
+
+	/** Delante de esa construcción de los barrios. */
+	private static Vec3 hito(String clave) {
+		JsonObject todos = Boceto.DATOS.getAsJsonObject("hitos"), o = todos == null ? null : todos.getAsJsonObject(clave);
+		return o == null ? null : new Vec3(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble());
 	}
 
 	/** La casilla libre que hay delante de ese poste de viaje. */
@@ -246,6 +258,7 @@ public final class Descubre {
 		} else if (van < todos.size()) {
 			botones.add(boton("compass", "&a&l" + (van == 0 ? "Empezar" : "Continuar"), "&7La flecha te lleva al más cercano", 150, orden("/descubrir siguiente")));
 		}
+		botones.add(boton("spyglass", "&eFuera de la ciudad", "&7Más lugares con premio", 150, orden("/descubrir mundo")));
 		for (Lugar l : todos) {
 			botones.add(boton(l.icono, (conoce(j, l.clave) ? "&a✔ " : "&f") + l.nombre.substring(0, 1).toUpperCase() + l.nombre.substring(1), "&7" + l.donde + (cerca ? " · " + Math.round(lejos(j, l)) + " m" : ""), 150, orden("/descubrir " + l.clave)));
 		}
@@ -259,15 +272,21 @@ public final class Descubre {
 		);
 	}
 
-	/** Lo que hacen sus botones. @param que «siguiente», «parar» o la clave de un lugar */
+	/** Lo que hacen sus botones. @param que «siguiente», «parar», «ciudad», «mundo» o la clave de un lugar */
 	static void pedir(ServerPlayer j, String que) {
+		if (que.equals("mundo")) {
+			Explora.abrir(j);
+			return;
+		}
 		if (que.equals("parar")) {
 			Seguimiento.dejar(j);
 			return;
 		}
 		Lugar l = cual(j, que);
 		if (l == null && !que.equals("siguiente")) {
-			abrir(j);
+			if (!Explora.explicar(j, que)) {
+				abrir(j);
+			}
 			return;
 		}
 		if (!Viajes.enCasa(j)) {

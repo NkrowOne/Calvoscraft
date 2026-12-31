@@ -45,7 +45,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * La Sala de la Suerte: la rueda y las tragaperras del Palacio de las Artes. Se juega solo con monedas del juego. Lo que se ve está en {@link SalaSuerte}.
+ * La rueda y las tragaperras del Casino; los demás juegos, en {@link Casino}. Se juega solo con monedas del juego. Lo que se ve está en {@link SalaSuerte}.
  * El resultado se sortea al pagar, con la misma probabilidad para cada gajo y para cada cara de los carretes, y el dibujo para donde ha caído. El premio queda apuntado desde ese momento: si el jugador se va o el servidor se corta, lo recibe igual.
  */
 public final class Suerte {
@@ -116,6 +116,8 @@ public final class Suerte {
 	private static final int TOPE = 1000;
 	/** Lo que se enseña el resultado antes de poder tirar otra vez. */
 	private static final int ENSENA = 16, ENSENA_RUEDA = 50, LETRERO = 50, PAGO = 36;
+	/** Hasta dónde se oye la rueda, en bloques: RUEDA en generar_sonidos_suerte.py. */
+	private static final int OYEN_RUEDA = 16;
 	private static final double LEJOS = 7;
 
 	private static final Map<SalaSuerte.Maquina, Tirada> TIRADAS = new LinkedHashMap<>();
@@ -165,7 +167,7 @@ public final class Suerte {
 	static Consumer<ServerPlayer> en(BlockPos p) {
 		int x = p.getX(), y = p.getY(), z = p.getZ();
 		if (SalaSuerte.rueda() == null || Math.abs(x) > 42 || z < 388 || z > 414) {
-			return null;
+			return Casino.en(p);
 		}
 		for (SalaSuerte.Maquina m : SalaSuerte.maquinas()) {
 			if (m.es(x, y, z)) {
@@ -175,7 +177,7 @@ public final class Suerte {
 		if (SalaSuerte.rueda().es(x, y, z)) {
 			return Suerte::tocarRueda;
 		}
-		return SalaSuerte.bote().es(x, y, z) ? Suerte::ventanaBote : null;
+		return SalaSuerte.bote().es(x, y, z) ? Suerte::ventanaBote : Casino.en(p);
 	}
 
 	/** @param tabla si ha sido en la tabla de los premios, que nunca juega */
@@ -207,7 +209,7 @@ public final class Suerte {
 		tirar(j, m);
 	}
 
-	/** /suerte: junto a la rueda abre su ventana; desde otro sitio, señala el camino. */
+	/** /casino: junto a la rueda abre su ventana; desde otro sitio, señala el camino. */
 	static void ir(ServerPlayer j) {
 		if (SalaSuerte.rueda().frente(0, 0, 0).distanceTo(j.position()) < 24) {
 			ventanaRueda(j);
@@ -215,11 +217,11 @@ public final class Suerte {
 		}
 		if ("suerte".equals(Seguimiento.lugar(j))) {
 			Seguimiento.dejar(j);
-			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta la &eSala de la Suerte&f."));
+			j.sendSystemMessage(Texto.aviso("&fYa no se muestra el camino hasta el &eCasino&f."));
 			return;
 		}
 		Seguimiento.lugar(j, "suerte");
-		j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta la &eSala de la Suerte&f, en el Palacio de las Artes. Con un poste de viaje llegas antes."));
+		j.sendSystemMessage(Texto.aviso("&fSigue la flecha hasta el &eCasino&f, en el Barrio de las Artes. Con un poste de viaje llegas antes."));
 	}
 
 	private static void ensenar(ServerPlayer j, String texto) {
@@ -229,7 +231,7 @@ public final class Suerte {
 	// --- Pagar y cobrar -----------------------------------------------------------------------------------------------
 
 	private static boolean juega(UUID id) {
-		return enRueda != null && enRueda.quien.equals(id) && !enRueda.dado || TIRADAS.values().stream().anyMatch(t -> t.quien.equals(id) && !t.dado);
+		return Caja.abierta(id) != null || enRueda != null && enRueda.quien.equals(id) && !enRueda.dado || TIRADAS.values().stream().anyMatch(t -> t.quien.equals(id) && !t.dado);
 	}
 
 	private static boolean gratis(UUID id) {
@@ -237,7 +239,7 @@ public final class Suerte {
 	}
 
 	/** Si puede apostar eso ahora. Si no, le dice por qué. */
-	private static boolean puede(ServerPlayer j, int precio) {
+	static boolean puede(ServerPlayer j, int precio) {
 		UUID id = j.getUUID();
 		if (!Sesion.iniciada(j) || j.isSpectator() || !j.isAlive()) {
 			return false;
@@ -247,11 +249,12 @@ public final class Suerte {
 			return false;
 		}
 		devolver(j);
-		if (Parcelas.cuenta(id).suerteCuantos > 0) {
-			ensenar(j, "&eHaz un hueco en el inventario para recibir tu premio");
-			return false;
-		}
-		Parcelas.Cuenta c = Parcelas.cuenta(id);
+		return alcanza(j, precio);
+	}
+
+	/** Si le llegan las monedas y no se pasa del límite de hoy. Si no, le dice por qué. */
+	static boolean alcanza(ServerPlayer j, int precio) {
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		if (precio > 0 && c.suerteDia == Economia.hoy() && c.suertePerdido + precio > TOPE) {
 			j.sendSystemMessage(Texto.aviso("&eYa has jugado bastante por hoy. &fMañana tendrás otra tirada gratis en la rueda."));
 			return false;
@@ -264,7 +267,7 @@ public final class Suerte {
 	}
 
 	/** Cobra la apuesta y apunta el premio, en un solo cambio. @param vale si se paga con una tirada gratis de las tragaperras */
-	private static void cobrar(UUID id, String motivo, int precio, int monedas, int fichas, Premio premio, boolean vale) {
+	static void cobrar(UUID id, String motivo, int precio, int monedas, int fichas, Premio premio, boolean vale) {
 		if (precio > 0) {
 			Parcelas.anotar(motivo, -precio);
 		}
@@ -285,6 +288,19 @@ public final class Suerte {
 		});
 	}
 
+	/** El objeto que ha ganado en otro juego del Casino: lo entrega {@link #darObjeto}. */
+	static void apuntar(UUID id, Item item, int cuantos) {
+		Parcelas.cambiar(id, c -> {
+			c.suerteObjeto = BuiltInRegistries.ITEM.getKey(item).toString();
+			c.suerteCuantos = cuantos;
+		});
+	}
+
+	/** Las monedas apuntadas en otro juego del Casino. */
+	static void entregar(UUID id, String motivo, int monedas) {
+		dar(id, motivo, monedas, 0);
+	}
+
 	private static void dar(UUID id, String motivo, int monedas, int fichas) {
 		if (monedas > 0) {
 			Parcelas.anotar(motivo, monedas);
@@ -298,11 +314,11 @@ public final class Suerte {
 		});
 	}
 
-	/** El objeto apuntado, si le cabe; mientras construye o juega una partida, va a su baúl. Se guarda al momento, como en el mercado. */
-	private static boolean darObjeto(ServerPlayer j) {
+	/** El objeto apuntado, si lo hay: lo que no le cabe va a su baúl (ver Baul.entregar). Se guarda al momento, como en el mercado. */
+	static void darObjeto(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (Mercado.lleno(j) && j.isAlive() && !Obra.activa(j) && !Juegos.juega(j)) {
-			return false;
+		if (c.suerteCuantos == 0) {
+			return;
 		}
 		Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(c.suerteObjeto));
 		Baul.entregar(j, new ItemStack(item, c.suerteCuantos));
@@ -311,7 +327,6 @@ public final class Suerte {
 			q.suerteCuantos = 0;
 		});
 		Mercado.asentar(j);
-		return true;
 	}
 
 	/** Si el servidor se cortó a media tirada: el premio ya estaba apuntado. */
@@ -324,16 +339,15 @@ public final class Suerte {
 		if (c.suerteCuantos > 0) {
 			String que = c.suerteCuantos + " × ";
 			Component objeto = BuiltInRegistries.ITEM.getValue(Identifier.parse(c.suerteObjeto)).getName(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(c.suerteObjeto))));
-			j.sendSystemMessage(darObjeto(j)
-				? Texto.aviso("&fAquí tienes tu premio de la Sala de la Suerte: &e" + que).append(Texto.de("&e").append(objeto))
-				: Texto.aviso("&eTienes un premio de la Sala de la Suerte. &fHaz un hueco en el inventario y haz clic en una tragaperras para recibirlo."));
+			j.sendSystemMessage(Texto.aviso("&fAquí tienes tu premio del Casino: &e" + que).append(Texto.de("&e").append(objeto)));
+			darObjeto(j);
 		}
 		if (monedas == 0 && fichas == 0) {
 			return;
 		}
-		dar(j.getUUID(), "Premios de la Sala de la Suerte", monedas, fichas);
+		dar(j.getUUID(), "Premios del Casino", monedas, fichas);
 		String que = monedas > 0 ? "&e¤" + Texto.numero(monedas) : "&d" + (fichas == 1 ? "una tirada gratis" : fichas + " tiradas gratis") + " &fde la Calvomática";
-		MutableComponent aviso = Texto.aviso("&fTu última tirada en la Sala de la Suerte se interrumpió. Aquí tienes tu premio: " + que + "&f." + (monedas > 0 ? "" : " "));
+		MutableComponent aviso = Texto.aviso("&fTu última tirada en el Casino se interrumpió. Aquí tienes tu premio: " + que + "&f." + (monedas > 0 ? "" : " "));
 		j.sendSystemMessage(monedas > 0 ? aviso : hastaCalvomatica(j, aviso));
 	}
 
@@ -379,10 +393,6 @@ public final class Suerte {
 		boolean gratis = Parcelas.cuenta(j.getUUID()).suerteTiradas > 0;
 		int precio = gratis ? 0 : m.apuesta;
 		if (otra != null || !puede(j, precio)) {
-			return;
-		}
-		if (OBJETOS.containsKey(m.tema) && Mercado.lleno(j)) {
-			ensenar(j, "&eHaz un hueco en el inventario para poder recibir el premio");
 			return;
 		}
 		int[] sale = {Azar.SORTEO.nextInt(SalaSuerte.CARAS), Azar.SORTEO.nextInt(SalaSuerte.CARAS), Azar.SORTEO.nextInt(SalaSuerte.CARAS)};
@@ -433,9 +443,11 @@ public final class Suerte {
 		}
 		if (n == ultimo + 3) {
 			ServerPlayer j = jugador(t.quien);
-			boolean cabe = t.premio == null || t.dado || j != null && darObjeto(j);
+			if (t.premio != null && !t.dado && j != null) {
+				darObjeto(j);
+			}
 			dar(t, "Premios de las tragaperras");
-			resultado(m, t, tema, cabe);
+			resultado(m, t, tema);
 		}
 	}
 
@@ -445,7 +457,7 @@ public final class Suerte {
 		return l >= 0 && l <= 3;
 	}
 
-	private static void resultado(SalaSuerte.Maquina m, Tirada t, Tema tema, boolean cabe) {
+	private static void resultado(SalaSuerte.Maquina m, Tirada t, Tema tema) {
 		ServerPlayer j = jugador(t.quien);
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		if (t.monedas == 0 && t.premio == null) {
@@ -467,9 +479,6 @@ public final class Suerte {
 		}
 		if (j != null) {
 			ensenar(j, t.premio != null ? "&aHas ganado &e" + que : t.monedas == t.apuesta && !t.gratis ? "&fRecuperas tus &e¤" + t.apuesta : "&aHas ganado &e" + que);
-			if (!cabe) {
-				j.sendSystemMessage(Texto.aviso("&eTu inventario está lleno. &fHaz un hueco y haz clic en una tragaperras para recibir tu premio."));
-			}
 		}
 		int cuantas = recupera ? 4 : grande ? 70 : 18;
 		m.soltar(nivel, t.quien, caen(t), t.premio == null ? null : new ItemStack(t.premio.item));
@@ -494,6 +503,12 @@ public final class Suerte {
 			Discord.ivy("🎰 **" + nombre + "** ha ganado el bote de las tragaperras: **" + Texto.numero(t.monedas) + " monedas**");
 		} else if (linea(t) == 1) {
 			anunciar(t.quien, "&b&l◆ &f" + nombre + " ha sacado &btres " + tema.simbolos.get(1) + " &fy gana &e" + (t.premio != null ? t.premio.texto() : "¤" + Texto.numero(t.monedas)) + " ");
+		}
+		if (grande) {
+			// A las pantallas de la entrada. Los objetos se comparan por lo que habría pagado la línea en monedas.
+			Item da = t.premio == null ? null : t.premio.item;
+			int valor = t.premio == null ? t.monedas : TRES[linea(t)] * t.apuesta;
+			Casino.celebrar(Ganadores.anotar(t.quien, t.bote ? "El bote" : "Tragaperras", da, da == null ? 0 : t.premio.cuantos, que, valor), da, m.frente(3.2, 0.9), false);
 		}
 	}
 
@@ -528,7 +543,7 @@ public final class Suerte {
 		};
 	}
 
-	private static SoundEvent de(String animal) {
+	static SoundEvent de(String animal) {
 		return SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity." + animal + ".ambient"));
 	}
 
@@ -536,7 +551,7 @@ public final class Suerte {
 		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(j)) {
 				MutableComponent aviso = Component.empty().append(Texto.de(texto));
-				j.sendSystemMessage(j.getUUID().equals(quien) ? aviso : aviso.append(Texto.boton("&8[&7Sala de la Suerte&8]", "/suerte", "&7Muestra el camino")));
+				j.sendSystemMessage(j.getUUID().equals(quien) ? aviso : aviso.append(Texto.boton("&8[&7Casino&8]", "/casino", "&7Muestra el camino")));
 			}
 		}
 	}
@@ -574,19 +589,19 @@ public final class Suerte {
 		enRueda = new Tirada(id, new int[] {gajo}, PRECIO_RUEDA, monedas, fichas, false, null, false);
 		// Se para en cualquier punto de su gajo.
 		SalaSuerte.rueda().girar(-(gajo + (Azar.SORTEO.nextDouble() - 0.5) * 0.84) * 360 / GAJOS.length);
-		sonar(SalaSuerte.rueda().frente(0, 3, 1), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5F, 1.3F);
+		ServerPlayer j = jugador(id);
+		if (j != null) {
+			SonidoSuerte.callar(j, "rueda_gana", "rueda_grande", "rueda_mayor", "nada");
+		}
+		enLaRueda("rueda_giro", 0.5F, 1, SoundEvents.TRIDENT_RIPTIDE_1.value());
 	}
 
 	private static void tickRueda() {
 		Tirada t = enRueda;
 		int n = t.t++;
-		Vec3 p = SalaSuerte.rueda().frente(0, 5, 1);
 		if (SalaSuerte.rueda().tick(GAJOS.length)) {
 			double u = Math.min(1, n / (double) SalaSuerte.GIRO);
-			sonar(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8F, (float) (0.9 + 0.9 * u));
-			if (u > 0.45) {
-				sonar(p, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 0.45F, nota((int) Math.round(12 * (u - 0.45) / 0.55)));
-			}
+			enLaRueda("rueda_tic", 0.8F, (float) (0.94 + 0.12 * u), SoundEvents.NOTE_BLOCK_HAT.value());
 		}
 		if (n == SalaSuerte.GIRO + 6) {
 			int que = GAJOS[t.sale[0]];
@@ -600,7 +615,7 @@ public final class Suerte {
 				Parcelas.cambiar(t.quien, c -> c.suertePremio = Math.max(0, c.suertePremio - PRECIO_RUEDA));
 				cartel(nivel, "&a&l¡OTRA VEZ!", 2, arriba);
 				ensenar(j, "&aLa rueda gira otra vez, gratis");
-				sonar(p, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.3F);
+				enLaRueda("rueda_otra", 0.9F, 1, SoundEvents.PLAYER_LEVELUP);
 				return;
 			}
 			dar(t, "Premios de la rueda");
@@ -609,7 +624,7 @@ public final class Suerte {
 				if (j != null) {
 					ensenar(j, "&7Suerte la próxima vez");
 				}
-				sonar(p, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
+				enLaRueda("nada", 0.8F, 1, SoundEvents.NOTE_BLOCK_BASS.value());
 				return;
 			}
 			if (que == FICHA) {
@@ -623,16 +638,12 @@ public final class Suerte {
 					: Texto.aviso("&fLa rueda te da &e¤" + t.monedas + "&f."));
 			}
 			monedas(nivel, SalaSuerte.rueda().frente(0, 3.8, 0.8), que == FICHA ? 40 : Math.min(140, 6 + t.monedas / 2));
+			boolean grande = que == FICHA || que >= 100;
+			enLaRueda(que == 250 ? "rueda_mayor" : grande ? "rueda_grande" : que >= PRECIO_RUEDA ? "rueda_gana" : "recupera", grande ? 1 : 0.85F, 1,
+				grande ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : que >= PRECIO_RUEDA ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.EXPERIENCE_ORB_PICKUP);
 			if (que == 250) {
-				sonar(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
 				nivel.sendParticles(ParticleTypes.FIREWORK, arriba.x, arriba.y, arriba.z, 90, 0.4, 0.3, 0.4, 0.2);
 			}
-		}
-		if (n > SalaSuerte.GIRO + 6 && (t.monedas >= PRECIO_RUEDA || t.fichas > 0)) {
-			melodia(p, n - SalaSuerte.GIRO - 7, t.monedas >= 100 || t.fichas > 0 ? 2 : 1);
-		}
-		if (n == SalaSuerte.GIRO + 7 && t.monedas > 0 && t.monedas < PRECIO_RUEDA) {
-			sonar(p, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 0.9F);
 		}
 		if (n >= SalaSuerte.GIRO + ENSENA_RUEDA) {
 			enRueda = null;
@@ -651,41 +662,33 @@ public final class Suerte {
 
 	// --- Sonido y luz ------------------------------------------------------------------------------------------------------
 
-	private static void sonar(Vec3 p, SoundEvent s, float volumen, float tono) {
+	static void sonar(Vec3 p, SoundEvent s, float volumen, float tono) {
 		CalvosCraft.servidor().overworld().playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volumen, tono);
 	}
 
-	private static float nota(int semitonos) {
-		return (float) Math.clamp(Math.pow(2, (semitonos - 6) / 12.0), 0.5, 2);
+	/** La rueda la oyen igual quien la gira y quienes la rodean. */
+	private static void enLaRueda(String cual, float volumen, float tono, SoundEvent siNo) {
+		SonidoSuerte.sonar(SalaSuerte.rueda().frente(0, 4, 1), null, cual, volumen, tono, siNo, OYEN_RUEDA, 1);
 	}
 
 	/** Las que suenan en tono menor, más oscuras. */
-	private static final Set<String> MENORES = Set.of("objetos", "creeper", "nether");
+	private static final Set<String> MENORES = Set.of("objetos", "creeper");
 
 	/** Lo que hay que acelerar un sonido para que suba esos semitonos. */
 	private static float grado(int semitonos) {
 		return (float) Math.pow(2, semitonos / 12.0);
 	}
 
-	private static final int[][] MELODIAS = {{}, {0, 4, 7, 12}, {0, 4, 7, 12, 7, 12, 16, 19}};
-
-	private static void melodia(Vec3 p, int n, int cual) {
-		int[] m = MELODIAS[cual];
-		if (n % 2 == 0 && n / 2 < m.length) {
-			sonar(p, SoundEvents.NOTE_BLOCK_BELL.value(), 0.7F, nota(Math.min(18, m[n / 2])));
-		}
-	}
-
 	private static void monedas(ServerLevel nivel, Vec3 p, int cuantas) {
 		nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_NUGGET), p.x, p.y, p.z, cuantas, 0.3, 0.25, 0.3, 0.16);
 	}
 
-	private static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
+	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
 		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + LETRERO, LETRERO, 0));
 	}
 
 	/** Lo que se acaba de pagar, en rojo, o de ganar, en verde y mayor: un globo con la cantidad y una moneda, que sube y desaparece. */
-	private static void cuenta(int monedas, float tamano, Vec3 p) {
+	static void cuenta(int monedas, float tamano, Vec3 p) {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		int dura = monedas < 0 ? PAGO : LETRERO;
 		CARTELES.add(new Cartel(Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&a&l+") + Texto.numero(Math.abs(monedas)) + "¤", tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, monedas < 0 ? 0.5 : 0.3));
@@ -699,6 +702,7 @@ public final class Suerte {
 			return e.getValue().t > SalaSuerte.PARA[2] + ENSENA;
 		});
 		SalaSuerte.tick();
+		Casino.tick(servidor);
 		if (enRueda != null) {
 			tickRueda();
 		}
@@ -720,6 +724,8 @@ public final class Suerte {
 	/** Al irse el jugador o apagarse el servidor: las monedas se entregan ya; los objetos, cuando vuelva. */
 	public static void cerrar(UUID quien) {
 		TOCADA.remove(quien);
+		Caja.cerrar(quien);
+		Casino.salir(quien);
 		for (Tirada t : TIRADAS.values()) {
 			if (quien == null || t.quien.equals(quien)) {
 				dar(t, "Premios de las tragaperras");
@@ -777,8 +783,8 @@ public final class Suerte {
 		);
 		String ayuda = "&7Para volver a jugar, haz clic en la máquina";
 		List<ActionButton> botones = List.of(Ventanas.principal(tiradas > 0
-			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/suerte jugar"))
-			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/suerte jugar"))));
+			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/casino jugar"))
+			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/casino jugar"))));
 		Ventanas.abrir(j, Marca.poner(Texto.de("&6&lTragaperras · " + NOMBRES.get(m.tema)), "v=1;maquina=" + m.tema), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la tabla de la máquina", 120, null), 1);
 	}
 
@@ -788,7 +794,7 @@ public final class Suerte {
 			texto("&fPuedes ganar hasta &e¤250&f, &d" + TIRADAS_FICHA + " tiradas gratis &fen la Calvomática u otro giro. También hay dos casillas sin premio."),
 			texto(gratis ? "&fTu primera tirada de hoy es &agratis&f. ¿Quieres girar la rueda?" : "&fGirar la rueda cuesta &e¤" + PRECIO_RUEDA + "&f. ¿Quieres hacerlo?"), Ventanas.saldo(j, "Tiradas gratis", 0, null)
 		);
-		List<ActionButton> botones = List.of(Ventanas.principal(boton("gold_nugget", gratis ? "&a&lGirar gratis" : "&e&lGirar por ¤" + PRECIO_RUEDA, gratis ? "&7Las demás de hoy costarán ¤" + PRECIO_RUEDA : "&7Mañana tendrás otra tirada gratis", 244, orden("/suerte girar"))));
+		List<ActionButton> botones = List.of(Ventanas.principal(boton("gold_nugget", gratis ? "&a&lGirar gratis" : "&e&lGirar por ¤" + PRECIO_RUEDA, gratis ? "&7Las demás de hoy costarán ¤" + PRECIO_RUEDA : "&7Mañana tendrás otra tirada gratis", 244, orden("/casino girar"))));
 		Ventanas.abrir(j, "&6&lRueda de la suerte", true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.abajo(boton("Cancelar", null, 120, null)), 1);
 	}
 

@@ -393,11 +393,7 @@ public final class Mercado {
 			t.append(LAMINA.pieza(LAMINA.datos.get("paginas").getAsString())).append(LAMINA.centrar("mercado_pagina", 6, 150.3, (pagina + 1) + "/" + paginas, 0xFFFFFF));
 		}
 		Toldo.estantes(t, "mercado", p != Pestana.JUGADORES);
-		if (p == Pestana.VENDER) {
-			List<List<Pedido>> filas = pedidosDeHoy();
-			FotosPuesto.estante(t, "campo", 0, filas.get(0).size());
-			FotosPuesto.estante(t, "aventura", 2, filas.get(2).size());
-		} else if (p == Pestana.JUGADORES && !Puestos.hay(j.getUUID())) {
+		if (p == Pestana.JUGADORES && !Puestos.hay(j.getUUID())) {
 			FotosPuesto.sinVentas(t, Economia.veterano(j) ? "Haz clic en un objeto tuyo y sé el primero en vender." : "Podrás vender aquí tras " + Economia.HORAS + " horas de juego.");
 		}
 		return t;
@@ -411,7 +407,7 @@ public final class Mercado {
 		};
 	}
 
-	private static String pie(ServerPlayer j, Pestana p, int pagina, int paginas) {
+	private static String paginado(ServerPlayer j, Pestana p, int pagina, int paginas) {
 		return switch (p) {
 			case COMPRAR -> "Página " + (pagina + 1) + " de " + paginas;
 			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Candela ya no compra más hoy" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de ¤" + TOPE;
@@ -563,7 +559,7 @@ public final class Mercado {
 				this.boton(this.tactil ? DESDE[this.pestana.ordinal()] : PRIMERO + 9, 1, 1, libro, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)), 6.2, 52.6, 18.6, 9.8);
 			}
 			if (!this.dibujado) {
-				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + pie(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
+				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + paginado(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
 			}
 			int paginas = paginas(this.jugador.getUUID(), this.pestana);
 			if (paginas > 1) {
@@ -668,7 +664,7 @@ public final class Mercado {
 			}
 			if (this.pagina == 0) {
 				int buscan = SeCompra.abiertos(yo).size();
-				ItemStack i = icono(Items.WRITABLE_BOOK, "&e&lSe compra", buscan == 0 ? "&7Pide lo que necesites y paga con monedas" : buscan == 1 ? "&fUn jugador busca algo" : "&fHay " + buscan + " pedidos de otros jugadores");
+				ItemStack i = icono(Items.WRITABLE_BOOK, "&e&lSe compra", buscan == 0 ? "&7Pide lo que necesites y paga con monedas" : buscan == 1 ? "&fUn jugador busca un objeto" : "&fHay " + buscan + " pedidos de otros jugadores");
 				i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, buscan > 0);
 				this.escaparate(this.tactil ? 5 : PRIMERO, i, List.of(), x -> this.irse(SeCompra::abrir));
 				n = this.tactil ? 0 : 1;
