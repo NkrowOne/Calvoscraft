@@ -226,6 +226,7 @@ public final class Armeria {
 		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
 			return;
 		}
+		Mostrador.visto(j, CLAVE);
 		String suya = Vecinos.fraseTienda(j, CLAVE), frase = suya.isEmpty() ? "¿Qué te preparo?" : suya;
 		Puesto m = new Puesto(0, j.getInventory(), j);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j), m.titulo(frase)), frase);

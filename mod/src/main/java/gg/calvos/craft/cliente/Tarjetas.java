@@ -43,6 +43,9 @@ final class Tarjetas {
 	private static final int CHICA = 38, CHICA_ANCHO = 240, CRECE = 170;
 	/** Las que salen pequeñas. La del concurso solo informa: su primera frase se lee sin ampliarla y no lleva cuenta atrás. */
 	private static final String JUEGOS = "juegos", CONCURSO = "concurso";
+	/** La de quien ya se ha apuntado a un juego: se queda hasta que empieza. */
+	private static final String APUNTADO = "apuntado";
+	private static final int VERDE = 0xFF7CEBA0;
 	private static final int ENTRA = 220, SALE = 260;
 	/** Lo que tarda en poder contestarse la que pasa a ser la primera: la tecla podía ser para la anterior. */
 	private static final int PAUSA = 400;
@@ -68,7 +71,7 @@ final class Tarjetas {
 		KeyMapping tecla;
 
 		boolean discreta() {
-			return this.que.id().equals(JUEGOS) || this.informa();
+			return this.que.id().equals(JUEGOS) || this.que.id().equals(APUNTADO) || this.informa();
 		}
 
 		boolean informa() {
@@ -429,7 +432,21 @@ final class Tarjetas {
 		}
 		float cabe = fin - x - 43;
 		p.texto("gruesa_13", p.recortar("gruesa_13", t.que.titulo(), cabe), x + 43, y + 17, BLANCO);
-		p.texto("fina_10", p.recortar("fina_10", t.informa() ? t.que.detalle().split("\\. ")[0].replaceFirst("\\.$", "") : "Empieza en " + segundos(t, ahora), cabe), x + 43, y + 29, SUAVE);
+		if (t.informa()) {
+			p.texto("fina_10", p.recortar("fina_10", t.que.detalle().split("\\. ")[0].replaceFirst("\\.$", ""), cabe), x + 43, y + 29, SUAVE);
+		} else {
+			// Tras el punto de la cabecera va cuántos se han apuntado.
+			int corte = t.que.apartado().indexOf(" · ");
+			String van = corte < 0 ? "" : t.que.apartado().substring(corte), antes = t.que.id().equals(APUNTADO) ? "Apuntado" : "";
+			float tx = x + 43;
+			if (!antes.isEmpty()) {
+				p.texto("gruesa_10", antes, tx, y + 29, VERDE);
+				tx += p.mide("gruesa_10", antes);
+			}
+			boolean solo = van.endsWith(" 1 apuntado");
+			String resto = antes.isEmpty() ? "Empieza en " + segundos(t, ahora) + van : solo ? " · Empieza en " + segundos(t, ahora) : " · " + segundos(t, ahora) + van;
+			p.texto("fina_10", p.recortar("fina_10", resto, cabe - (tx - x - 43)), tx, y + 29, SUAVE);
+		}
 		p.alfa = alfa;
 		return h;
 	}

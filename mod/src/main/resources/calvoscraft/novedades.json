@@ -18,10 +18,14 @@
      {"texto": "Haz clic derecho en la placa de tu parcela para ver quién puede construir contigo y añadir o quitar a alguien.", "solo": "java"},
      {"texto": "Toca la placa de tu parcela para ver quién puede construir contigo y añadir o quitar a alguien.", "solo": "bedrock"},
      "Si aún no puedes pagarla, verás cuántas monedas te faltan y cómo conseguirlas.",
+     "Si estás junto al puesto, &e/inmobiliaria&f, &e/mercado &fy &e/armeria &fabren la tienda en vez de señalarte el camino.",
      "¿Quieres empezar de cero? Haz clic en la placa de tu parcela y elige &eRestaurar parcela&f. Se borra todo lo que hay en ella, pero sigue siendo tuya."
     ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
      "El concurso tiene su propia fila en &e/perfil &fy un menú más claro, que te dice qué toca hacer en cada momento."
+    ]},
+    {"icono": "tnt", "titulo": "Juegos del Calvo", "solo": "java", "cambios": [
+     "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente."
     ]},
     {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
