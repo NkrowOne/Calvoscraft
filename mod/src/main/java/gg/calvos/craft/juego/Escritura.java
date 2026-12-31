@@ -196,7 +196,8 @@ public final class Escritura {
 		String[] p = orden.getReader().getString().strip().split("\\s+", 3);
 		String parte = p.length > 1 ? p[1] : "", resto = p.length > 2 ? p[2] : "";
 		CommandNode<CommandSourceStack> n = orden.getContext().getNodes().getFirst().getNode(), partes = n.getRedirect() != null ? n.getRedirect() : n;
-		boolean conocida = partes.getChild(parte) instanceof LiteralCommandNode;
+		// Una parte de administración no existe para los demás: si no, se les contestaba «» no es válido.
+		boolean conocida = partes.getChild(parte) instanceof LiteralCommandNode<CommandSourceStack> l && l.canUse(quien);
 		String cerca = conocida || parte.isEmpty() ? null : cercana(quien, partes, raiz, parte), muestra;
 		if (cerca != null) {
 			muestra = "/" + raiz + " " + cerca + (resto.isEmpty() ? "" : " " + resto);
