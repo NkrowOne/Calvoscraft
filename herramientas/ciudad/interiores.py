@@ -158,7 +158,7 @@ class Local:
             x, z = self.sitio(ala, u, 0)
             (a, y, b), (c, _, d) = self.M.abs(x, self.y + 2, z), self.M.abs(x, 0, z - 1)
             giro = {(-1, 0): 90, (1, 0): -90, (0, 1): 0, (0, -1): 180}[c - a, d - b]
-            PIEZAS.append({"modelo": modelo, "x": a + 0.5, "y": y + 0.85, "z": b + 0.5, "giro": giro, "e": escala})
+            PIEZAS.append({"modelo": modelo, "x": a + 0.5, "y": y + (0.55 if modelo.startswith("minecraft:") else 0.85), "z": b + 0.5, "giro": giro, "e": escala})
 
     def atiende(self, clave, ala, v):
         """Quien despacha, detrás de un mostrador puesto en u = 1, y el sitio de los clientes, en el pasillo."""
@@ -362,24 +362,54 @@ def bar(s):
     s.aviso("d", 3, "NO SE FÍA\nA MELENUDOS")
 
 
-def gimnasio(s):
-    s.suelo("gray_concrete", "light_gray_concrete")
-    s.alfombra("i", [0, 1, 2], range(1, 4), "orange")
-    s.alfombra("d", [0, 1, 2], range(5, 8), "light_blue")
-    for v in (5, 7):  # pesas
-        s.pon("i", 0, v, 1, "iron_block")
-        s.pon("i", 1, v, 1, "iron_chain[axis=x]")
-        s.pon("i", 2, v, 1, "iron_block")
-    for v in (1, 3):  # sacos de boxeo
-        s.pon("d", 1, v, 4, "iron_chain[axis=y]")
-        s.pon("d", 1, v, 3, "red_wool")
-        s.pon("d", 1, v, 2, "red_wool")
-        s.pon("d", 1, v, 1, "gray_carpet")
-    s.mueble("d", 0, 5, "bench", "d")
-    s.fila("i", [0], (0, 4), 1, "anvil[facing=$n]")
-    s.pon("d", 0, 0, 1, "water_cauldron[level=3]")
-    s.aviso("i", 3, "LEVANTA PESAS,\nNO FLEQUILLOS")
-    s.aviso("d", 3, "TOALLA PARA LA\nCALVA: GRATIS")
+def armeria(s):
+    """Armas, armaduras y kits. La forja, a la derecha; quien despacha, a la izquierda."""
+    s.suelo("polished_deepslate", "deepslate_tiles")
+    s.mostrador("d", range(2, 7), "polished_blackstone_bricks", None)
+    s.pon("d", 1, 2, 2, "anvil[facing=$n]")
+    s.pon("d", 1, 6, 2, "lantern[hanging=false]")
+    for v, cosas in ((2, ["diamond_sword", "crossbow", "iron_axe"]), (6, ["iron_helmet", "iron_chestplate", "iron_boots"])):
+        s.pon("d", 0, v, 1, "stripped_dark_oak_wood[axis=y]")
+        s.balda("d", 0, v, 2, cosas, madera="dark_oak")
+    s.pon("d", 0, 8, 1, "barrel[facing=up,open=false]")
+    s.pon("d", 0, 9, 1, "barrel[facing=$d,open=false]")
+    s.pon("d", 0, 9, 2, "barrel[facing=$d,open=false]")
+    s.vitrina("dark_oak", {
+        ("i", 1): (["iron_sword", "golden_sword", "diamond_sword"], "minecraft:diamond_sword", 0.95), ("i", 0): (["iron_helmet", "iron_leggings", "iron_boots"], "minecraft:iron_chestplate", 0.95),
+        ("d", 1): (["bow", "arrow", "crossbow"], "minecraft:bow", 0.95), ("d", 0): (["iron_axe", "shield", "trident"], "minecraft:diamond_axe", 0.95)})
+    # La forja, en fila contra la pared.
+    for v, b in ((2, "smithing_table"), (3, "blast_furnace[facing=$d,lit=true]"), (4, "lava_cauldron"), (5, "blast_furnace[facing=$d,lit=true]"), (6, "grindstone[face=floor,facing=$d]"), (8, "target[power=0]")):
+        s.pon("i", 0, v, 1, b)
+    s.pon("i", 0, 8, 2, "target[power=0]")
+    s.pon("i", 1, 4, 1, "anvil[facing=$n]")
+    s.atiende("armeria", "d", 4)
+    s.aviso("i", 3, "SE AFILA CASI\nDE TODO")
+    s.aviso("d", 4, "ARMAS, ESCUDOS\nY KITS")
+
+
+def comida(s):
+    """La pizzería, que también vende comida para llevar: el horno y quien despacha a un lado, y mesas al otro."""
+    for _ in range(4):
+        s.rng.choice(range(4))  # el azar de restaurante(), para que el resto de la ciudad no cambie
+    s.suelo("polished_diorite", "smooth_quartz")
+    s.mostrador("i", range(2, 8), "red_concrete", None)
+    s.pon("i", 1, 2, 2, "cake[bites=0]")
+    s.pon("i", 1, 6, 2, "polydecorations:basket[facing=$d]")
+    s.pon("i", 1, 7, 2, "potted_red_tulip")
+    for v, cosas in ((2, ["bread", "cookie", "pumpkin_pie"]), (6, ["cooked_beef", "cooked_chicken", "baked_potato"])):
+        s.pon("i", 0, v, 1, "smoker[facing=$d,lit=true]")
+        s.balda("i", 0, v, 2, cosas, madera="spruce")
+    s.pon("i", 0, 7, 1, "furnace[facing=$d,lit=true]")
+    s.pon("i", 0, 8, 1, "barrel[facing=up,open=false]")
+    for v in (2, 6):
+        s.mesa("d", v)
+    s.pon("d", 0, 5, 1, "polydecorations:long_flower_pot[axis=z]")
+    s.vitrina("spruce", {
+        ("i", 1): (["bread", "cookie", "bread"], "minecraft:bread", 0.95), ("i", 0): (["apple", "golden_apple", "carrot"], "minecraft:golden_apple", 0.95),
+        ("d", 1): (["pumpkin_pie", "cookie", "melon_slice"], "minecraft:pumpkin_pie", 0.95), ("d", 0): (["cooked_beef", "cooked_porkchop", "cooked_chicken"], "minecraft:cooked_beef", 0.95)})
+    s.atiende("comida", "i", 4)
+    s.aviso("i", 4, "COMIDA\nPARA LLEVAR")
+    s.aviso("d", 3, "BORDE RELLENO\nDE MÁS BORDE")
 
 
 def cine(s):
@@ -586,9 +616,9 @@ def torre(s):
 
 LOCALES = {
     "BANCO DE PELO": ("oak", banco), "LIBRERÍA": ("spruce", libreria), "JUGUETES": ("birch", juguetes), "EL BAZAR": ("darkoak", bazar), "CAFÉ BRILLO": ("spruce", cafeteria),
-    "PIZZA CALVA": ("spruce", lambda s: restaurante(s, "red", ("PIZZA SIN PELOS\nGARANTIZADO", "BORDE RELLENO\nDE MÁS BORDE"))),
+    "PIZZA CALVA": ("spruce", comida),
     "CALVOBURGER": ("birch", lambda s: restaurante(s, "yellow", ("DOBLE DE CARNE\nCERO DE PELO", "PATATAS PELADAS\nCOMO TÚ"), "polydecorations:basket[facing=north]")),
-    "SUSHI": ("bamboo", sushi), "SASTRERÍA": ("birch", sastreria), "BAR IVY": ("darkoak", bar), "GIMNASIO": ("spruce", gimnasio), "CINE CALVO": ("crimson", cine), "HOTEL IVY": ("oak", hotel),
+    "SUSHI": ("bamboo", sushi), "SASTRERÍA": ("birch", sastreria), "BAR IVY": ("darkoak", bar), "ARMERÍA": ("darkoak", armeria), "CINE CALVO": ("crimson", cine), "HOTEL IVY": ("oak", hotel),
     "MERCADO": ("spruce", mercado), "RADIO CALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", fiesta),
     "CALVOS INC.": ("paleoak", oficina), "SPA": ("birch", spa), "MUSEO DEL PEINE": ("darkoak", museo), "TORRE CALVA": ("paleoak", torre),
 }

@@ -2,8 +2,11 @@ package gg.calvos.craft.ciudad;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Brightness;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 
 /**
@@ -40,13 +43,18 @@ final class Esculpidas {
 	/** Lo que enseñan en grande los escaparates de las tiendas (interiores.py). El modelo es el mismo del objeto que se vende. */
 	private static void escaparate(ServerLevel nivel, JsonObject o) {
 		String modelo = o.get("modelo").getAsString();
-		if (Esculpidas.class.getResource("/assets/calvoscraft/items/" + modelo + ".json") == null) {
+		// «minecraft:» delante: un objeto del juego.
+		boolean delJuego = modelo.startsWith("minecraft:");
+		if (!delJuego && Esculpidas.class.getResource("/assets/calvoscraft/items/" + modelo + ".json") == null) {
 			return;
 		}
 		float escala = o.get("e").getAsFloat();
 		Quaternionf giro = new Quaternionf().rotateY((float) Math.toRadians(-o.get("giro").getAsFloat()));
 		Vida.poner(de(o, "x"), de(o, "y"), de(o, "z"), () -> {
-			Adorno.Figura f = new Adorno.Figura(nivel, modelo, Adorno::conGraficos);
+			Adorno.Figura f = new Adorno.Figura(nivel, delJuego ? "obra" : modelo, j -> delJuego ? !Adorno.esBedrock(j) : Adorno.conGraficos(j));
+			if (delJuego) {
+				f.setItemStack(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(modelo))));
+			}
 			f.setTransformation(Adorno.forma(0, 0, 0, giro, escala));
 			return f;
 		});
