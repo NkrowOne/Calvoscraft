@@ -5,6 +5,7 @@ import gg.calvos.craft.musica.Piano;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ShortBuffer;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -73,16 +74,16 @@ final class NotasGrabadas implements Piano.Notas {
 		}
 	}
 
-	/** Las abre todas, primero las del centro, que son las que más se tocan. */
-	void preparar() {
+	/** Las abre todas. @param fuertes y suaves, primero las que más se tocan */
+	void preparar(List<Integer> fuertes, List<Integer> suaves) {
 		this.usada = System.currentTimeMillis();
-		int medio = (Piano.GRAVE + Piano.AGUDA) / 2;
-		for (int d = Piano.AGUDA - medio; d >= 0; d--) {
-			for (int n : d == 0 ? new int[] {medio} : new int[] {medio - d, medio + d}) {
-				if ((n - Piano.GRAVE) % Piano.CADA == 0) {
-					this.pedir(n, true);
-					this.pedir(n, false);
-				}
+		// La última que se pide es la primera que se abre.
+		for (int i = Math.max(fuertes.size(), suaves.size()) - 1; i >= 0; i--) {
+			if (i < fuertes.size()) {
+				this.pedir(fuertes.get(i), true);
+			}
+			if (i < suaves.size()) {
+				this.pedir(suaves.get(i), false);
 			}
 		}
 	}

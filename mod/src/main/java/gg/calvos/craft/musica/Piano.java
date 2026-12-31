@@ -2,9 +2,11 @@ package gg.calvos.craft.musica;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.stream.IntStream;
 
 /** Un piano grabado nota a nota. Suenan todas las teclas que se quiera a la vez; cada una se apaga al soltarla, salvo que el pedal la deje sonar. */
 public final class Piano implements Instrumento {
@@ -94,6 +96,12 @@ public final class Piano implements Instrumento {
 
 	public Piano(Notas notas) {
 		this.notas = notas;
+	}
+
+	/** Las que están grabadas: primero, las del centro, que son las que más se tocan. */
+	public static List<Integer> tomas() {
+		int medio = (GRAVE + AGUDA) / 2;
+		return IntStream.rangeClosed(GRAVE, AGUDA).filter(n -> (n - GRAVE) % CADA == 0).boxed().sorted(Comparator.comparingInt(n -> Math.abs(n - medio))).toList();
 	}
 
 	@Override

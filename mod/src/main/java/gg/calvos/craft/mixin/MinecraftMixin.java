@@ -23,7 +23,13 @@ abstract class MinecraftMixin {
 		}
 	}
 
-	/** Con un instrumento de viento en la mano, el clic derecho es para soplar. */
+	/** Mientras se toca la guitarra, los números eligen acorde. */
+	@Inject(method = "handleKeybinds", at = @At("HEAD"))
+	private void calvoscraft$acordes(CallbackInfo ci) {
+		Solista.gastaNumeros();
+	}
+
+	/** Con un instrumento de viento, de arco o de cuerda en la mano, el clic derecho es para tocarlo. */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$toca(CallbackInfo ci) {
 		if (Solista.usa()) {

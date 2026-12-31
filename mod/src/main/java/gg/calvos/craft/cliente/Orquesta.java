@@ -1,6 +1,8 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Electrica;
+import gg.calvos.craft.musica.Guitarra;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Mezcla;
 import gg.calvos.craft.musica.Piano;
@@ -82,15 +84,27 @@ public final class Orquesta {
 
 		/** Lo que hace uno mismo, sin esperar a nadie. */
 		void gesto(byte que, int n, float fuerza, float dobla) {
+			this.gesto(que, n, fuerza, dobla, 0);
+		}
+
+		/** @param tarda lo que falta para que suene, en milésimas */
+		void gesto(byte que, int n, float fuerza, float dobla, float tarda) {
 			this.ultima = ahora();
-			this.voz().gesto(que, n, fuerza, dobla);
+			this.voz().gesto(que, n, fuerza, dobla, tarda);
 			if (Minecraft.getInstance().player != null) {
-				this.mano(Minecraft.getInstance().player.getId(), que == Instrumento.NOTA ? n : -1);
+				this.mano(Minecraft.getInstance().player.getId(), que, n);
 			}
 		}
 
 		/** Una nota nueva mueve las manos; al soplar, la misma que sigue no cuenta. */
-		private void mano(int de, int n) {
+		private void mano(int de, byte que, int nota) {
+			if (que >= Instrumento.CUERDA) {
+				if (que < Instrumento.TAPA) {
+					Manos.cuerda(de, que - Instrumento.CUERDA, nota);
+				}
+				return;
+			}
+			int n = que == Instrumento.NOTA ? nota : -1;
 			boolean teclas = this.timbre.manera() == Timbre.Manera.TECLAS;
 			if (n >= 0 && (teclas || n != this.nota)) {
 				Manos.nota(de, n, this.timbre.manera());
@@ -102,7 +116,7 @@ public final class Orquesta {
 
 		private void hacer(Gesto g) {
 			this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
-			this.mano(this.quien, g.que() == Instrumento.NOTA ? g.n() : -1);
+			this.mano(this.quien, g.que(), g.n());
 		}
 
 		/** Los gestos de los demás, cada uno a su hora: la de cuando se va a oír lo que se prepara. */
@@ -224,7 +238,11 @@ public final class Orquesta {
 	}
 
 	private static Instrumento nueva(Timbre t) {
-		return t.manera() == Timbre.Manera.TECLAS ? new Piano(NotasGrabadas.de(t.clave())) : Soplo.de(t.clave(), System.nanoTime());
+		return switch (t.manera()) {
+			case TECLAS -> new Piano(NotasGrabadas.de(t.clave()));
+			case CUERDAS -> t.clave().equals("electrica") ? new Electrica() : new Guitarra(NotasGrabadas.de(t.clave()));
+			case SOPLO -> Soplo.de(t.clave(), System.nanoTime());
+		};
 	}
 
 	// ---- El aparato de sonido (mixin/LibraryMixin) ----
@@ -318,13 +336,19 @@ public final class Orquesta {
 	/** Al coger un instrumento se prepara todo, para que la primera nota no llegue tarde. */
 	static void preparar(Timbre t) {
 		if (t.manera() == Timbre.Manera.TECLAS) {
-			NotasGrabadas.de(t.clave()).preparar();
+			NotasGrabadas.de(t.clave()).preparar(Piano.tomas(), Piano.tomas());
+		} else if (t.clave().equals("guitarra")) {
+			NotasGrabadas.de(t.clave()).preparar(Guitarra.tomas(true), Guitarra.tomas(false));
 		}
 		Thread.ofPlatform().daemon().name("CalvosCraft: afinar").start(() -> {
 			Mezcla m = new Mezcla(nueva(t));
 			float[] nada = new float[2 * TROZO];
-			for (int i = 0; i < 260; i++) {
-				m.voz.gesto(i % 40 < 34 ? Instrumento.NOTA : Instrumento.CALLA, t.grave() + i / 20 % 12, .6F, 0);
+			boolean cuerdas = t.manera() == Timbre.Manera.CUERDAS;
+			for (int i = 0; i < 400; i++) {
+				// En la eléctrica, también la cuerda de los solos.
+				boolean rasga = cuerdas && (i < 200 || t.escalas().isEmpty());
+				byte suena = (byte) (rasga ? Instrumento.CUERDA + i % 6 : Instrumento.NOTA);
+				m.voz.gesto(i % 40 < 34 ? suena : Instrumento.CALLA, (rasga ? Guitarra.AIRE[i % 6] : cuerdas ? 64 : t.grave()) + i / 20 % 12, .6F, 0);
 				m.genera(nada, TROZO, 2);
 			}
 		});

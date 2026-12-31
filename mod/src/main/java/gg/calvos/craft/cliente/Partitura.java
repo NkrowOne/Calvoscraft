@@ -38,6 +38,11 @@ final class Partitura {
 	private Partitura() {
 	}
 
+	/** Si está a la vista: mientras tanto, el punto de mira estorba. */
+	static boolean seVe() {
+		return alfa > .3F;
+	}
+
 	static void registrar() {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "partitura"), Partitura::dibujar);
 	}
@@ -198,7 +203,7 @@ final class Partitura {
 	}
 
 	/** Lo que se ve de algo que está ahí: por los lados, la partitura se deshace. */
-	private static float orilla(float x, float izq, float der) {
+	static float orilla(float x, float izq, float der) {
 		return Luces.suave(Math.min(x - izq, der - x) / ORILLA);
 	}
 

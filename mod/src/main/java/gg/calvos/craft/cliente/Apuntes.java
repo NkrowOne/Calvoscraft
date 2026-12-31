@@ -14,7 +14,13 @@ final class Apuntes {
 	private final List<Apunte> pendientes = new ArrayList<>();
 
 	void apuntar(byte que, int n, float fuerza, float dobla) {
-		this.pendientes.add(new Apunte(Solista.ahora(), que, n, fuerza, dobla));
+		this.apuntar(que, n, fuerza, dobla, 0);
+	}
+
+	/** @param tarda lo que falta para que suene, en milésimas */
+	void apuntar(byte que, int n, float fuerza, float dobla, float tarda) {
+		long cuando = Solista.ahora() + (long) tarda;
+		this.pendientes.add(new Apunte(this.pendientes.isEmpty() ? cuando : Math.max(cuando, this.pendientes.getLast().cuando), que, n, fuerza, dobla));
 	}
 
 	void borrar() {
@@ -23,13 +29,15 @@ final class Apuntes {
 
 	void enviar(String instrumento) {
 		long ahora = Solista.ahora();
-		for (int i = 0; i < this.pendientes.size(); i += GestosPayload.CABEN) {
-			List<Gesto> gestos = this.pendientes.subList(i, Math.min(i + GestosPayload.CABEN, this.pendientes.size())).stream()
+		// Lo que todavía no ha sonado se deja para la próxima vez.
+		List<Apunte> van = this.pendientes.stream().filter(a -> a.cuando <= ahora).toList();
+		for (int i = 0; i < van.size(); i += GestosPayload.CABEN) {
+			List<Gesto> gestos = van.subList(i, Math.min(i + GestosPayload.CABEN, van.size())).stream()
 				.map(a -> new Gesto((int) Math.min(GestosPayload.HACE, ahora - a.cuando), a.que, (byte) a.n, (byte) Math.round(a.fuerza * 127), (byte) Math.round(Math.clamp(a.dobla, -1, 1) * 100))).toList();
 			if (ClientPlayNetworking.canSend(GestosPayload.TYPE)) {
 				ClientPlayNetworking.send(new GestosPayload(0, instrumento, 1, (int) ahora, gestos));
 			}
 		}
-		this.pendientes.clear();
+		this.pendientes.removeAll(van);
 	}
 }

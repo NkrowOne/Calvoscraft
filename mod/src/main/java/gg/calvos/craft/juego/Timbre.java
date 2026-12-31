@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.musica.Guitarra;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import java.util.Arrays;
@@ -18,8 +19,8 @@ import java.util.stream.IntStream;
  * @param melodias las que se pueden seguir, y las que suenan solas al agacharse sin el modpack
  */
 public record Timbre(String clave, Manera manera, int grave, int aguda, List<Integer> zonas, List<Escala> escalas, List<Melodia> melodias) {
-	/** Cómo se toca: soplando y moviendo el ratón, o con teclas. */
-	public enum Manera { SOPLO, TECLAS }
+	/** Cómo se toca: soplando y moviendo el ratón, con teclas o rasgueando cuerdas ({@link Cuerdas}). */
+	public enum Manera { SOPLO, TECLAS, CUERDAS }
 
 	/** El do desde el que se cuentan las melodías, y lo que va en ellas en lugar de una nota cuando no suena ninguna. */
 	public static final int DO = 60, SILENCIO = -99;
@@ -29,6 +30,8 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 	public record Escala(String nombre, int... notas) {
 		public static final Escala MAYOR = new Escala("Escala de do", 0, 2, 4, 5, 7, 9, 11);
 		public static final Escala BLUES = new Escala("Escala de blues", 0, 3, 5, 6, 7, 10), ZINGARA = new Escala("Escala zíngara", 9, 11, 0, 3, 4, 5, 8);
+		/** La de los solos de guitarra: empieza en el mi. */
+		public static final Escala BLUES_MI = new Escala("Solo de blues", 4, 7, 9, 10, 11, 2);
 
 		/** Las que caben entre esas dos. */
 		public int[] entre(int grave, int aguda) {
@@ -58,6 +61,8 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 			new Melodia("Amazing Grace", 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 30, 14, 15, 12, 30, 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 8, 21, 7, 24, 75, 21, 15, 24, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 30, 14, 15, 12, 30, 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 60),
 			new Melodia("Scotland the Brave", 12, 12, 12, 9, 14, 3, 16, 6, 12, 6, 16, 6, 19, 6, 24, 12, 24, 9, 23, 3, 24, 6, 19, 6, 16, 6, 12, 6, 17, 12, 21, 9, 17, 3, 16, 6, 19, 6, 16, 6, 12, 6, 14, 12, 19, 9, 21, 3, 19, 6, 17, 6, 16, 6, 14, 6, 12, 12, 12, 9, 14, 3, 16, 6, 12, 6, 16, 6, 19, 6, 24, 12, 24, 9, 23, 3, 24, 6, 19, 6, 16, 6, 12, 6, 17, 12, 21, 9, 17, 3, 16, 6, 19, 6, 16, 6, 12, 6, 14, 12, 12, 9, 14, 3, 12, 24)
 		)),
+		"guitarra", new Timbre("guitarra", Manera.CUERDAS, 40, 81, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(), List.of()),
+		"electrica", new Timbre("electrica", Manera.CUERDAS, 40, 86, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(Escala.BLUES_MI), List.of()),
 		"piano", new Timbre("piano", Manera.TECLAS, 36, 96, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78), List.of(Escala.MAYOR), Piezas.PIANO)
 	);
 
@@ -112,7 +117,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 
 	/** @param letra a, b, l o c */
 	public String sonido(int n, char letra) {
-		return "instrumento." + this.clave + "_" + this.zona(n) + (this.manera == Manera.TECLAS ? 'a' : letra);
+		return "instrumento." + this.clave + "_" + this.zona(n) + (this.manera == Manera.SOPLO ? letra : 'a');
 	}
 
 	/** Cuánto se acelera la grabación para dar esa nota. */
@@ -122,6 +127,10 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 
 	/** Si lo que llega tiene sentido. */
 	public boolean vale(Gesto g) {
+		int cuerda = g.que() & 7;
+		if (this.manera == Manera.CUERDAS && g.que() >= Instrumento.CUERDA && g.que() < Instrumento.TAPA + 6 && cuerda < 6) {
+			return g.que() >= Instrumento.TAPA || g.n() >= Cuerdas.nota(cuerda, 0) && g.n() <= Cuerdas.nota(cuerda, Guitarra.TRASTES) && g.fuerza() >= 0;
+		}
 		return switch (g.que()) {
 			case Instrumento.CALLA, Instrumento.PEDAL -> true;
 			case Instrumento.NOTA, Instrumento.SUELTA -> g.n() >= this.grave && g.n() <= this.aguda && g.fuerza() >= 0;
