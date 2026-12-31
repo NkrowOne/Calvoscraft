@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(BufferBuilder.class)
 public interface BufferBuilderAccessor {
@@ -25,4 +26,7 @@ public interface BufferBuilderAccessor {
 
 	@Accessor("elementsToFill")
 	void calvoscraft$faltan(int cuales);
+
+	@Invoker("endLastVertex")
+	void calvoscraft$cerrar();
 }

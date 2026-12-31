@@ -3,6 +3,7 @@
   "package": "gg.calvos.craft.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AvatarRendererMixin",
     "AbstractContainerScreenMixin",
     "MultiPlayerGameModeMixin",
     "EditBoxAccessor",
@@ -31,6 +32,10 @@
     "XaeroPerfilMixin",
     "XaeroViajeMixin",
     "XaeroTeclaMixin",
+    "XaeroPantallaMixin",
+    "XaeroSitiosMixin",
+    "XaeroCompartidoMixin",
+    "XaeroTeletransporteMixin",
     "ClientLanguageMixin",
     "GuiGraphicsExtractorAccessor",
     "MouseHandlerMixin",

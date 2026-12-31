@@ -14,7 +14,7 @@ final class Fotos {
 	private static final Map<String, Boolean> HAY = new HashMap<>();
 
 	/** Las figuras que comparten foto. */
-	private static final Map<String, String> IGUALES = Map.of("regalo", "ivy", "registro", "juego_creeper", "monedas", "vecinos", "parcela_mediana", "parcela", "parcela_grande", "parcela");
+	private static final Map<String, String> IGUALES = Map.of("regalo", "ivy", "registro", "fortaleza", "parcela_mediana", "parcela", "parcela_grande", "parcela");
 
 	private Fotos() {
 	}
@@ -37,13 +37,18 @@ final class Fotos {
 	/**
 	 * Empieza a verse donde acaban los textos. Se dibuja después del fondo de la tarjeta y antes que lo demás.
 	 * @param desde dónde acaba el texto más largo, y hasta, dónde empieza lo que vaya a la derecha (un botón, una cifra): entre los dos queda lo que importa de la foto
+	 * @return si tenía foto
 	 */
-	static void lado(Pintor p, Map<String, String> marcas, float x, float y, float w, float h, float desde, float hasta, float opaco) {
+	static boolean lado(Pintor p, Map<String, String> marcas, float x, float y, float w, float h, float desde, float hasta, float opaco) {
 		String cual = de(marcas);
 		if (cual == null) {
-			return;
+			return false;
 		}
-		float fin = x + w, libre = Math.max(30, fin - desde), empieza = Math.max(x + w * .16F, desde - 26 - libre * .10F);
-		p.foto(cual, empieza, y, fin - empieza, h, 9, Math.min(fin, desde + Math.min(libre * .5F, 90)), Math.max((desde + hasta) / 2, fin - w * .34F), opaco);
+		float fin = x + w, libre = Math.max(30, fin - desde), mitad = h * Pintor.FOTO / 2;
+		// Lo que importa, a medio camino entre el texto y lo de la derecha. La foto se ve siempre entera de alto: si no llega al borde, también se funde por ese lado.
+		float centro = Math.min(Math.max((desde + hasta) / 2, fin - w * .34F), fin - 8);
+		float acaba = Math.min(fin, centro + mitad), empieza = Math.max(Math.max(x + w * .16F, desde - 26 - libre * .10F), acaba - 2 * mitad);
+		p.foto(cual, empieza, y, acaba - empieza, h, acaba < fin ? 0 : 9, Math.max(empieza + 40, Math.min(acaba, desde + Math.min(libre * .5F, 90))), centro, opaco);
+		return true;
 	}
 }

@@ -79,7 +79,8 @@
 	"proteger": "proteg*, protec*, grief*, rob*, me roben",
 	"creativo": "creativ*, gamemode*, game mode, gmc, modo de juego, modo creativo, gm1, creative",
 	"baul_morado": "baul morado, morado, cofre morado",
-	"baul": "baul*, cofre*, almacen*, enderchest, ender chest, ec, chest, mochila, backpack",
+	"baul": "baul*, cofre*, almacen*, enderchest, ender chest, ec, chest",
+	"mochila": "mochil*, backpack*, bakpack, macuto, zurron, bolsa para llevar cosas",
 	"inventario": "inventari*, mis objetos, mis items, items, item, objeto*, keepinventory, keep inventory",
 	"perder": "perd*, desaparec*, me falta",
 	"amigo": "amig*, colega*, compi, companero*, friend*, trust, anadir a alguien, invitar a construir, permiso*",
@@ -107,7 +108,8 @@
 	"noria": "noria, cabina*, rueda gigante, avioneta",
 	"subir": "subir, subo, montarme, subirme, montar en",
 	"gratis": "gratis, gratuit*",
-	"calvomatica": "calvomatic*, gacha, ruleta, tirada*, tirar, capsula*, cabeza gigante",
+	"suerte": "tragaperra*, tragamoneda*, slots, casino, azar, apost*, apuesta*, ruleta*, rueda de la suerte, sala de la suerte, bote, jackpot",
+	"calvomatica": "calvomatic*, gacha, tirada*, tirar, capsula*, cabeza gigante",
 	"gorro": "gorro*, sombrero*, corona*, halo, casco de obra",
 	"aura": "aura*, particula*",
 	"titulo": "titulo*, rango junto al nombre, etiqueta del nombre, prefijo",
@@ -289,19 +291,29 @@
  "bedrock": "En Bedrock solo aparece un mapa pequeño dentro de la ciudad y no se puede quitar."},
 
 {"id": "mapa", "tema": "abrir el mapa",
- "preguntas": ["cómo abro el mapa", "hay mapa", "dónde está el mapa", "ver el mapa", "tecla del mapa", "cómo veo el mapa del mundo"],
- "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas. Amplíalo con la rueda del ratón. En la ciudad hay además planos con la marca «Estás aquí».",
+ "preguntas": ["cómo abro el mapa", "hay mapa", "dónde está el mapa", "ver el mapa", "tecla del mapa", "cómo veo el mapa del mundo", "cómo funciona el mapa", "cómo uso el mapa"],
+ "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas y, a la izquierda, tus viajes, tus amigos y tus sitios guardados. Amplíalo con la rueda del ratón.",
  "bedrock": "Dentro de la ciudad tienes un mapa pequeño en la esquina superior izquierda. Hay además planos con la marca «Estás aquí» y flechas en los cruces."},
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
  "preguntas": ["cómo pongo un waypoint", "marcar un lugar en el mapa", "crear una marca en el mapa", "cómo marco un sitio", "poner un marcador", "poner un punto en el mapa"],
- "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar y ponle nombre: verás en pantalla dónde está y a qué distancia. Si además quieres viajar hasta él, usa \"/casa guardar\".",
+ "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar y ponle nombre, o haz clic derecho en el mapa. Lo tendrás en «Mis sitios», en la tecla M. Para poder viajar a un lugar, usa \"/casa guardar\".",
  "bedrock": "En Bedrock no hay marcas en el mapa, pero puedes guardar el lugar con \"/casa guardar\" y volver con \"/casa\"."},
 
 {"id": "marcas_quitar", "tema": "quitar una marca del mapa",
  "preguntas": ["cómo borro un waypoint", "quitar las marcas del mapa", "ocultar los waypoints", "editar un waypoint", "eliminar un marcador", "ver mis waypoints"],
- "respuesta": "Pulsa U para ver todos los lugares que has marcado. Ahí puedes editarlos, ocultarlos o eliminarlos.",
+ "respuesta": "Pulsa M para abrir el mapa. En «Mis sitios», haz clic en «Opciones»: ahí puedes editar el sitio, ocultarlo, compartirlo o eliminarlo.",
  "bedrock": "Las marcas son del mapa de Java. En Bedrock, los lugares guardados se ven con \"/casa lista\" y se borran con \"/casa borrar\" y su nombre."},
+
+{"id": "coordenadas_ir", "tema": "ir a unas coordenadas",
+ "preguntas": ["cómo voy a unas coordenadas", "ir a unas coordenadas", "llegar a unas coordenadas", "tp a unas coordenadas", "teletransportarme a unas coordenadas", "me han pasado unas coordenadas", "buscar unas coordenadas en el mapa", "poner coordenadas en el mapa", "seguir unas coordenadas"],
+ "respuesta": "Con CalvosCraft Launcher, pulsa M, escribe las coordenadas en el buscador, por ejemplo 250 -80, y haz clic en «Guíame». Una flecha te indica el camino y la distancia.",
+ "bedrock": "Fuera de la ciudad, tus coordenadas aparecen en la esquina superior izquierda. Camina hasta que coincidan: la X cambia hacia el este o el oeste, y la Z, hacia el norte o el sur."},
+
+{"id": "mapa_viajar", "tema": "teletransportarte desde el mapa",
+ "preguntas": ["cómo me teletransporto en el mapa", "teletransportarse desde el mapa", "no puedo teletransportarme en el mapa", "viajar desde el mapa", "tp desde el mapa", "tp a un waypoint", "teletransportarme a un punto del mapa", "tp a una marca del mapa"],
+ "respuesta": "Pulsa M y haz clic en «Viajar» para ir a la ciudad, a tu parcela o a tus casas. A los demás sitios se va a pie, con la flecha de «Guíame». Para poder viajar a un lugar, guárdalo con \"/casa guardar\".",
+ "bedrock": "En Bedrock se viaja con comandos: \"/ciudad\", \"/parcela\" y \"/casa\". Guarda un lugar con \"/casa guardar\" para poder volver a él."},
 
 {"id": "coordenadas", "tema": "ver las coordenadas",
  "preguntas": ["cómo veo las coordenadas", "dónde salen las coordenadas", "ver mis coords", "en qué coordenadas estoy", "ver la posición", "f3"],
@@ -538,12 +550,25 @@
  "preguntas": ["cómo guardo mis cosas", "dónde guardo mis objetos", "abrir mi baúl", "hay enderchest", "tengo un cofre personal", "dónde dejo mis items", "guardar el inventario", "para qué sirve el baúl"],
  "respuesta": ["Escribe \"/baul\" en cualquier punto de la ciudad: es tu baúl personal, y nadie más puede abrirlo. Con \"/baul guardar\" guardas en él tu inventario.", "Guarda tus objetos de supervivencia en \"/baul\". Si estás en modo creativo, sal antes con \"/creativo\"."]},
 
+{"id": "mochila", "tema": "conseguir y usar una mochila",
+ "preguntas": ["cómo consigo una mochila", "dónde se compran las mochilas", "cómo abro la mochila", "hay mochilas", "para qué sirve la mochila", "cuánto cuesta una mochila", "llevar más cosas encima", "tengo el inventario lleno en el mundo salvaje", "guardar cosas en la mochila"],
+ "respuesta": "Candela las vende en su puesto de la plaza: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho, también dentro del inventario, o escribe \"/mochila\".",
+ "bedrock": "Candela las vende en su puesto de la plaza: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Tenla en la mano y úsala para abrirla, o escribe \"/mochila\"."},
+
+{"id": "mochila_ampliar", "tema": "ampliar tu mochila",
+ "preguntas": ["cómo amplío la mochila", "mochila más grande", "cuántos huecos tiene la mochila", "cambiar el color de la mochila", "qué estilos de mochila hay"],
+ "respuesta": "Habla con Candela llevando tu mochila encima y elige «Ampliar la mía»: 18 huecos por 600 monedas y 27 por 1500 más. Conserva lo que guardas en ella, su estilo y su color, que se eligen al comprarla."},
+
+{"id": "mochila_muerte", "tema": "tu mochila si mueres o peleas",
+ "preguntas": ["pierdo la mochila si muero", "qué pasa con la mochila al morir", "no puedo abrir la mochila", "puedo meter una mochila dentro de otra", "por qué no puedo guardar una shulker en la mochila"],
+ "respuesta": "Si mueres en el mundo salvaje, la mochila te espera en tu tumba con lo que guardas en ella. No se abre en combate, en los juegos ni en modo creativo, y no admite otras mochilas ni cajas de shulker."},
+
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
  "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, elige para quién es, introduce los objetos en la caja y pulsa «Enviar paquete». Puedes tener hasta 6 objetos en el buzón de cada jugador, y le llegan aunque no esté en línea."},
 
 {"id": "paquetes_recoger", "tema": "recoger tus paquetes",
- "preguntas": ["cómo recojo un paquete", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
+ "preguntas": ["cómo recojo un paquete", "recoger el paquete que me han enviado", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
  "respuesta": "Escribe \"/paquetes recoger\" en la ciudad y haz clic en cada objeto, o pulsa «Recoger todo». En tu buzón caben 24 objetos: si se llena, vacíalo para poder recibir más."},
 
 {"id": "paquetes_envios", "tema": "seguir un paquete que has enviado",
@@ -626,8 +651,8 @@
 
 {"id": "postes", "tema": "viajar por la ciudad con los postes",
  "preguntas": ["cómo viajo por la ciudad", "qué son los postes de viaje", "para qué sirven los postes", "cómo me muevo rápido por la ciudad", "hay teletransporte dentro de la ciudad", "cómo voy de un barrio a otro", "qué es el poste con el bloque de cielo", "dónde hay un poste de viaje", "la ciudad es muy grande", "cómo uso el poste de estrellas", "ir más rápido por la ciudad"],
- "respuesta": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Haz clic derecho en él y elige a dónde quieres ir. Hay nueve repartidos por la ciudad.",
- "bedrock": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Tócalo y elige a dónde quieres ir. Hay nueve repartidos por la ciudad."},
+ "respuesta": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Haz clic derecho en él y elige a dónde quieres ir. Hay diez repartidos por la ciudad.",
+ "bedrock": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Tócalo y elige a dónde quieres ir. Hay diez repartidos por la ciudad."},
 {"id": "salidas", "tema": "salir de la ciudad andando",
  "preguntas": ["cómo salgo de la ciudad andando", "dónde está la salida de la ciudad", "por dónde se sale de la ciudad", "dónde están las puertas de la muralla", "cuántas puertas tiene la ciudad", "no encuentro la salida", "estoy encerrado en la ciudad", "cómo cruzo la muralla", "por dónde se sale de la muralla", "por dónde se sale", "salir por la puerta", "cómo salgo a pie"],
  "respuesta": "Sigue los carteles de «Salida» de las calles: te llevan a la puerta más cercana de las veinte que tiene la muralla. Si quieres explorar lejos, escribe \"/salvaje\"."},
@@ -659,8 +684,12 @@
  "respuesta": "Escribe \"/noria\" para ir hasta ella y haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
- "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "dónde está la ruleta", "cómo se tira en la calvomática", "conseguir la corona"],
+ "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
  "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+
+{"id": "suerte", "tema": "la Sala de la Suerte",
+ "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos"],
+ "respuesta": "Está en el Palacio de las Artes. La rueda es gratis una vez al día; después cuesta 50 monedas. Las tragaperras cuestan 10, 25 o 50: la de la mina da materiales, y la del dragón, objetos. Escribe \"/suerte\"."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],

@@ -13,6 +13,8 @@ import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Amigos;
 import gg.calvos.craft.juego.Bases;
+import gg.calvos.craft.juego.Espalda;
+import gg.calvos.craft.juego.Mochila;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
@@ -35,6 +37,7 @@ import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Lista;
+import gg.calvos.craft.juego.Lugares;
 import gg.calvos.craft.juego.Luz;
 import gg.calvos.craft.juego.MenuMusica;
 import gg.calvos.craft.juego.Mercado;
@@ -61,6 +64,7 @@ import gg.calvos.craft.juego.Reinicio;
 import gg.calvos.craft.juego.Rotulos;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
+import gg.calvos.craft.juego.Suerte;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
@@ -69,12 +73,14 @@ import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.AmigosPayload;
+import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
+import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
 import gg.calvos.craft.red.TumbasPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
@@ -121,6 +127,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
@@ -140,6 +148,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Estatua.registrar();
 		Miniaturas.registrar();
 		Bases.registrar();
+		Mochila.registrar();
+		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
 		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
@@ -190,6 +200,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Reinicio.recoger();
 			Noria.desmontarTodos(s.overworld());
 			Calvomatica.cerrar(null);
+			Suerte.cerrar(null);
 			Bases.guardar();
 			Vaciado.terminar(s.overworld());
 			Discord.ivy("🔧 El servidor se apaga");
@@ -215,6 +226,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Caza.tick(s);
 			Miniaturas.tick(s);
 			Bases.tick(s);
+			Mochila.tick(s);
+			Espalda.tick(s);
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);
@@ -225,6 +238,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vistas.tick(s);
 			Lista.tick(s);
 			Amigos.tick(s);
+			Lugares.tick(s);
 			TituloVisible.tick(s);
 			if (MUSICA) {
 				Musica.tick(s);
@@ -233,6 +247,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vida.tick(s.overworld());
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
+			Suerte.tick(s);
 			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
@@ -250,6 +265,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
 			Luz.salir(j.getUUID());
+			Espalda.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());
@@ -267,9 +283,11 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Misiones.salir(j);
 			Bienvenida.salir(j);
 			Calvomatica.cerrar(j.getUUID());
+			Suerte.cerrar(j.getUUID());
 			Acceso.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
 			Amigos.olvidar(j.getUUID());
+			Lugares.olvidar(j.getUUID());
 			TituloVisible.salir(j);
 			if (MUSICA) {
 				MenuMusica.salir(j.getUUID());

@@ -115,6 +115,16 @@ public final class Parcelas {
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
 		public Set<String> lugares = new TreeSet<>();
 		public Set<String> lugaresAvisados = new TreeSet<>();
+		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		public int suertePremio;
+		public int suerteFichas;
+		public String suerteObjeto;
+		public int suerteCuantos;
+		public long suerteDia;
+		public int suertePerdido;
+		public long suerteGratis;
+		public boolean suerteVista;
+		public boolean suerteRueda;
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
 		/** La última actualización de la que conoce las novedades (ver Novedades). */
@@ -185,6 +195,8 @@ public final class Parcelas {
 		Semana.Comun comun = new Semana.Comun();
 		Concurso.Estado concurso = new Concurso.Estado();
 		Caza.Estado caza = new Caza.Estado();
+		/** El bote de las tragaperras, con decimales. */
+		double bote = Suerte.BOTE;
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
 	}
@@ -489,6 +501,15 @@ public final class Parcelas {
 	/** Se guarda con el siguiente cambio, o al salir: no merece escribir el archivo cada minuto. */
 	static void sumarMinuto(UUID id) {
 		datos.cuentas.computeIfAbsent(id, k -> new Cuenta()).activo++;
+	}
+
+	static double bote() {
+		return datos.bote;
+	}
+
+	/** Se guarda con el siguiente cambio. */
+	static void bote(double monedas) {
+		datos.bote = monedas;
 	}
 
 	static Marcador.Estado juegos() {

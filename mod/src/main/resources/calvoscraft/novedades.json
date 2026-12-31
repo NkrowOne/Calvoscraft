@@ -2,7 +2,7 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
-   "resumen": "Mi perfil con pestañas, baúl por pasos y amigos en el mapa",
+   "resumen": "mapa más sencillo, mochilas, paquetería, Mi perfil y baúl por pasos",
    "apartados": [
     {"icono": "compass", "titulo": "Avisos", "cambios": [
      "Al descubrir un lugar verás un aviso dorado en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
@@ -30,6 +30,22 @@
      "Conservas todos tus objetos: los que superan tus huecos aparecen en filas apagadas, de las que solo puedes retirarlos.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
     ]},
+    {"icono": "brown_bundle", "titulo": "Mochilas", "cambios": [
+     "Lleva más objetos contigo: Candela vende mochilas en su puesto de la plaza, de 9, 18 y 27 huecos.",
+     "Elige entre tres estilos, Explorador, Montaña y Mercader, y doce colores. Todos cuestan lo mismo.",
+     {"texto": "Ábrela con clic derecho, en la mano o en el inventario, o escribe &e/mochila&f.", "solo": "java"},
+     {"texto": "Tenla en la mano y úsala para abrirla, o escribe &e/mochila&f.", "solo": "bedrock"},
+     "Los demás jugadores la ven en tu espalda.",
+     "Puedes ampliar la que ya llevas. Conserva su estilo, su color y lo que guardas en ella."
+    ]},
+    {"icono": "gold_ingot", "titulo": "Sala de la Suerte", "cambios": [
+     "El Palacio de las Artes, al sur de la ciudad, estrena una rueda gigante y doce tragaperras. Se juega solo con monedas del juego.",
+     "La primera tirada del día en la rueda es gratis. Puedes ganar hasta 250 monedas o una tirada de la Calvomática.",
+     "Hay siete estilos de tragaperras: clásica, animales, materiales, objetos, creeper, océano y Nether.",
+     "La de materiales da diamantes, esmeraldas, oro, redstone y carbón. La de objetos, élitros, caparazones de shulker, manzanas doradas, frascos con experiencia y perlas de ender.",
+     "El bote de las tragaperras sube con cada jugada hasta que alguien saca tres coronas.",
+     "Escribe &e/suerte&f y sigue la flecha para llegar."
+    ]},
     {"icono": "chest", "titulo": "Paquetería", "cambios": [
      "Deja objetos a otro jugador, aunque no esté en línea: escribe &e/paquetes&f en la ciudad, elige para quién son y pulsa «Enviar paquete».",
      "Puedes tener hasta 6 objetos en el buzón de cada jugador. En «Mis envíos» ves qué has enviado y si ya lo ha recogido.",
@@ -48,9 +64,13 @@
      "El Centinela y las torretas están ahora en tu inventario. Llévalos en la mano fuera de la ciudad y haz clic derecho en el suelo para colocarlos.",
      "Los conservas aunque mueras."
     ]},
-    {"icono": "filled_map", "titulo": "Amigos en el mapa", "cambios": [
+    {"icono": "filled_map", "titulo": "Mapa", "cambios": [
+     {"texto": "El mapa de la tecla &eM &fes más sencillo: a la izquierda tienes tus viajes, tus amigos y tus sitios guardados.", "solo": "java"},
+     {"texto": "Pulsa «Viajar» para ir a la ciudad, a tu parcela o a tus casas. Tu tumba también aparece en la lista.", "solo": "java"},
+     {"texto": "Escribe unas coordenadas en el buscador del mapa y pulsa «Guíame»: una flecha te lleva hasta allí.", "solo": "java"},
+     {"texto": "Haz clic derecho en el mapa para guardar un sitio o compartirlo en el chat. Conservas los que ya tenías.", "solo": "java"},
      {"texto": "Tus amigos aparecen en el minimapa y en el mapa grande con su cara. Tenéis que haberos añadido los dos con &e/amigos&f.", "solo": "java"},
-     {"texto": "En el mapa grande, haz clic derecho en un amigo para ir con él.", "solo": "java"},
+     {"texto": "En el mapa grande, haz clic en un amigo para ir con él.", "solo": "java"},
      "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
     ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
@@ -70,8 +90,8 @@
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
      "Cada menú tiene ahora su color y su paisaje: verde en tu casa, dorado en las monedas, granate en la armería, morado en el baúl.",
-     "Tus monedas se ven en oro, junto a un montón que crece cuantas más tienes.",
-     {"texto": "Los eventos, los juegos y otras opciones llevan de fondo una foto del lugar.", "solo": "java"},
+     "Tus monedas se ven en oro, junto a una moneda con la corona.",
+     {"texto": "Los eventos, los juegos y otras opciones llevan una imagen de fondo.", "solo": "java"},
      "Antes de borrar, quitar o retirar algo, el juego te pregunta si estás seguro.",
      "Las recetas de &e/recetas &ftienen el mismo diseño que el resto de los menús.",
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."
