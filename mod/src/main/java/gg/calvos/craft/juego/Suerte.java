@@ -333,7 +333,13 @@ public final class Suerte {
 		}
 		dar(j.getUUID(), "Premios de la Sala de la Suerte", monedas, fichas);
 		String que = monedas > 0 ? "&e¤" + Texto.numero(monedas) : "&d" + (fichas == 1 ? "una tirada gratis" : fichas + " tiradas gratis") + " &fde la Calvomática";
-		j.sendSystemMessage(Texto.aviso("&fTu última tirada en la Sala de la Suerte se interrumpió. Aquí tienes tu premio: " + que + "&f."));
+		MutableComponent aviso = Texto.aviso("&fTu última tirada en la Sala de la Suerte se interrumpió. Aquí tienes tu premio: " + que + "&f." + (monedas > 0 ? "" : " "));
+		j.sendSystemMessage(monedas > 0 ? aviso : hastaCalvomatica(j, aviso));
+	}
+
+	/** Sus tiradas se gastan allí, no desde cualquier sitio. */
+	private static MutableComponent hastaCalvomatica(ServerPlayer j, MutableComponent aviso) {
+		return aviso.append(Bedrock.es(j) ? Texto.de("&fPara llegar: &e/calvomatica") : Texto.boton("&a[Ver el camino]", "/calvomatica", "&7Una flecha te guía hasta la Calvomática"));
 	}
 
 	private static ServerPlayer jugador(UUID id) {
@@ -613,7 +619,7 @@ public final class Suerte {
 			}
 			if (j != null) {
 				j.sendSystemMessage(que == FICHA
-					? Texto.aviso("&fLa rueda te da &d" + TIRADAS_FICHA + " tiradas gratis &fen la Calvomática, en la plaza.")
+					? hastaCalvomatica(j, Texto.aviso("&fLa rueda te da &d" + TIRADAS_FICHA + " tiradas gratis&f. Úsalas en la Calvomática, en la plaza. "))
 					: Texto.aviso("&fLa rueda te da &e¤" + t.monedas + "&f."));
 			}
 			monedas(nivel, SalaSuerte.rueda().frente(0, 3.8, 0.8), que == FICHA ? 40 : Math.min(140, 6 + t.monedas / 2));
