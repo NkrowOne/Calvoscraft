@@ -29,6 +29,9 @@ abstract class EsperaTerrenoMixin {
 
 	@Inject(method = "handlePlayerPositionChange", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$aPie(double x, double y, double z, float giro, float inclinacion, boolean enSuelo, boolean choca, CallbackInfo ci) {
+		if (this.player.isSpectator()) {
+			return; // Los espectadores atraviesan el terreno, esté o no: el juego no lo mira.
+		}
 		ServerLevel nivel = this.player.level();
 		if (!Terreno.hay(nivel, this.player.getX(), this.player.getZ())) {
 			// Acaba de teletransportarse: se le empieza a mandar lo de alrededor, y se moverá cuando esté su sitio.
