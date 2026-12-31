@@ -217,7 +217,7 @@
       "Los menús tienen ahora las mismas medidas, con la lista arriba, los detalles de lo que eliges debajo y los botones siempre en el mismo sitio.",
       "La Calvomática es más grande y enseña los premios de cada cápsula.",
       "En la Armería ves cada artículo antes de comprarlo, y la defensa de tu base tiene un estante propio.",
-      {"texto": "En la Sastrería, pruébate las mochilas y los complementos con tu skin antes de comprarlos.", "solo": "java"},
+      {"texto": "En la Sastrería, con el modpack, te ves con tu skin y con la mochila o el complemento que elijas. Escribe &e/sastreria&f.", "solo": "java"},
       {"texto": "En varias tiendas ves el precio debajo de cada objeto, sin tener que elegirlo.", "solo": "java"}
      ]
     }
