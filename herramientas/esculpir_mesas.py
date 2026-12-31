@@ -277,7 +277,7 @@ def tablero():
         y = (i + 1) * FILA
         d.rectangle((0, y, w, y + FILA), fill=(30, 54, 46) if i % 2 else (24, 43, 38))
         im.paste(pano(i, 76, 52), (16, y + 4))
-        texto(d, (112, y + FILA / 2 + 1), cerdos()[i], 34, CREMA, ancla="lm")
+        texto(d, (108, y + FILA / 2 + 1), cerdos()[i], 43, (255, 246, 222), ancla="lm")
     d.rectangle((0, 0, w, FILA - 1), fill=(110, 22, 34))
     d.line((0, FILA - 2, w, FILA - 2), fill=LETRA, width=4)
     return im.resize((w, 416), Image.Resampling.LANCZOS)
@@ -297,7 +297,7 @@ def taquilla():
         e.pon(b(u - 0.6, 1.2, -6.9, u + 0.6, 10.8, -5.8, 0.2), "oro")
     # El marco del tablero, con una hilera de bombillas arriba.
     an, al, base = TABLERO
-    e.pon(b(-an / 2 - 1.4, base - 1.4, 5, an / 2 + 1.4, base + al + 1.4, 7.2, 0.5), "nogal2")
+    e.pon(b(-an / 2 - 1.4, base - 1.4, 6.2, an / 2 + 1.4, base + al + 1.4, 7.2, 0.2), "nogal2")
     e.pon(np.maximum(b(-an / 2 - 1.8, base - 1.8, 4, an / 2 + 1.8, base + al + 1.8, 6.6, 0.5), -b(-an / 2, base, 0, an / 2, base + al, 6, 0)), "oro")
     for s in (-1, 1):
         e.pon(b(s * 18 - 1, 0, 5.4, s * 18 + 1, base, 7, 0.2), "nogal2")

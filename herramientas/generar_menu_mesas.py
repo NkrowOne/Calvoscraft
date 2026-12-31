@@ -26,6 +26,8 @@ ROJO, NEGRO, VERDE = (190, 34, 46), (34, 32, 42), (26, 138, 78)
 VALORES = ["A", *map(str, range(2, 11)), "J", "Q", "K"]
 #: Lo que mide una carta en el menú y a qué altura van la del crupier y la del jugador; en la mesa, lo que mide como letra.
 CARTA, FILAS_CARTAS, EN_MESA = (26, 37), (38, 83), (28, 25)
+#: Lo que asoma, en la mesa, una carta que tiene otra encima. La que está boca abajo.
+ASOMA, TAPADA = 12, 52
 #: Las cuatro fichas: su color y el de sus muescas.
 FICHAS = {10: ((52, 104, 206), CREMA), 25: ((40, 150, 82), CREMA), 50: ((206, 48, 52), CREMA), 100: ((36, 34, 44), HILO)}
 PIE = ((5, 53), (61.5, 53), (118, 53), (61.5, 109.5))
@@ -93,6 +95,20 @@ def baraja():
     for n in range(53):
         hoja.paste(carta(n), (n % 13 * w, n // 13 * h))
     return hoja
+
+
+def tiras(ancho):
+    """Lo que asoma de cada carta cuando lleva otra encima: así, en la mesa, no hay dos dibujos en el mismo plano. @param ancho en puntos de la imagen"""
+    w, h = (v * E for v in CARTA)
+    esquina = np.asarray(carta(TAPADA).getchannel("A"))
+    # Junto a las esquinas redondeadas de la carta de encima también se ve la de debajo.
+    radio = int((esquina[:, : w // 3] < 128).sum(1).max())
+    hoja = Image.new("RGBA", (13 * (ancho + radio), 5 * h))
+    for n in range(53):
+        t = np.asarray(carta(n).crop((0, 0, ancho + radio, h))).copy()
+        t[:, ancho:][esquina[:, :radio] >= 128] = 0
+        hoja.paste(Image.fromarray(t), (n % 13 * (ancho + radio), n // 13 * h))
+    return hoja, ancho + radio
 
 
 # --- Las fichas -------------------------------------------------------------------------------------------------------------
@@ -335,6 +351,19 @@ def grande(i):
     return l.lista()
 
 
+def en_bedrock():
+    """Las fichas y los cerdos de los botones de Bedrock, que no llevan menú dibujado."""
+    carpeta = RAIZ / "servidor/bedrock/textures/ui/calvos"
+    for v in FICHAS:
+        l = Lienzo(0, 0, 16, 16)
+        ficha(l, 8, 7.6, 7.4, v, 5.8)
+        l.lista().resize((64, 64), Image.Resampling.LANCZOS).save(carpeta / f"ficha_{v}.png", optimize=True)
+    for i in range(6):
+        l = Lienzo(0, 0, 24, 24)
+        l.pegar(retrato(i, 24, True), 0, 0)
+        l.lista().resize((64, 64), Image.Resampling.LANCZOS).save(carpeta / f"cerdo_{i + 1}.png", optimize=True)
+
+
 # --- Las letras ------------------------------------------------------------------------------------------------------------------
 
 TEXTOS = [
@@ -383,16 +412,21 @@ def main():
     fuentes = RES / "font"
     (fuentes / "mesas.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     cs = [chr(0xE000 + k) for k in range(53)]
-    ancho = round(CARTA[0] * EN_MESA[0] / CARTA[1])
+    escala = EN_MESA[0] / (CARTA[1] * E)
+    tira, ancho = tiras(round(ASOMA / escala))
+    tira = tira.quantize(255, Image.Quantize.FASTOCTREE)
+    tira.save(hoja / "mesas_tiras.png", optimize=True)
     (fuentes / "cartas.json").write_text(json.dumps({"providers": [
-        {"type": "space", "advances": {"\ue0f0": 12 - ancho - 1}},
+        {"type": "space", "advances": {"\ue0f0": ASOMA - int(ancho * escala + 0.5) - 1}},
         {"type": "bitmap", "file": "calvoscraft:font/mesas_cartas.png", "height": EN_MESA[0], "ascent": EN_MESA[1], "chars": ["".join(cs[k:k + 13]).ljust(13, "\0") for k in range(0, 53, 13)]},
+        {"type": "bitmap", "file": "calvoscraft:font/mesas_tiras.png", "height": EN_MESA[0], "ascent": EN_MESA[1], "chars": ["".join(chr(ord(c) + 0x40) for c in cs[k:k + 13]).ljust(13, "\0") for k in range(0, 53, 13)]},
     ]}, indent=1) + "\n")
     fichas_sueltas().save(hoja / "mesas_fichas.png", optimize=True)
     (fuentes / "fichas.json").write_text(json.dumps({"providers": [
         {"type": "space", "advances": {"\ue0f0": 10}},
         {"type": "bitmap", "file": "calvoscraft:font/mesas_fichas.png", "height": 9, "ascent": 8, "chars": ["".join(chr(0xE000 + k) for k in range(4))]},
     ]}, indent=1) + "\n")
+    en_bedrock()
     medidas = dict(escritura(*t) for t in TEXTOS)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_mesas.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 

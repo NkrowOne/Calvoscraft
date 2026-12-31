@@ -185,9 +185,10 @@ final class MenuRuleta extends MenuMesa {
 		} else if (this.total() == 0 && MesaRuleta.ultima(this.jugador.getUUID()) != null) {
 			this.boton(1, 1, 1, icono(Items.CLOCK, "&fRepetir la última"), j -> this.repetir());
 		}
-		this.boton(3, 1, 1, icono(Items.GOLD_INGOT, "&fFicha de ¤" + this.apuesta(), "&7Cambiar"), j -> this.elegir((this.ficha() + 1) % FICHAS.length));
+		this.boton(3, 1, 1, con(icono(Items.GOLD_INGOT, "&fFicha de ¤" + this.apuesta(), "&7Cambiar"), "ficha_" + this.apuesta()), j -> this.elegir((this.ficha() + 1) % FICHAS.length));
+		int sitio = 4;
 		for (int c : new int[] {MesaRuleta.ROJO, MesaRuleta.NEGRO, MesaRuleta.PAR, MesaRuleta.IMPAR, MesaRuleta.DOCENA, MesaRuleta.DOCENA + 1, MesaRuleta.DOCENA + 2}) {
-			this.boton(4 + (c + 3) % 7, 1, 1, icono(objeto(c), "&f" + MesaRuleta.nombre(c)), j -> this.poner(c));
+			this.boton(sitio++, 1, 1, icono(objeto(c), "&f" + MesaRuleta.nombre(c)), j -> this.poner(c));
 		}
 		this.boton(12, 1, 1, icono(Items.CONCRETE.pick(DyeColor.GREEN), "&fUn número"), j -> {
 			this.numeros = true;

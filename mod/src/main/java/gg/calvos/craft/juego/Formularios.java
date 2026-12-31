@@ -130,6 +130,13 @@ public final class Formularios {
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_tragaperras", "ui/calvos/icono_tragaperras");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
+		// Las fichas y los cerdos del Casino: los dibuja herramientas/generar_menu_mesas.py.
+		for (int ficha : MenuMesa.FICHAS) {
+			IMAGENES.put("calvoscraft:ficha_" + ficha, "ui/calvos/ficha_" + ficha);
+		}
+		for (int c = 1; c <= CarreraCerdos.CERDOS.size(); c++) {
+			IMAGENES.put("calvoscraft:cerdo_" + c, "ui/calvos/cerdo_" + c);
+		}
 		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
