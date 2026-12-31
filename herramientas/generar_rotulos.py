@@ -1221,6 +1221,74 @@ def haz():
     return f
 
 
+# --- Los hitos de los barrios (ciudad/hitos.py) -------------------------------------------------------------------
+def aspas():
+    """Las del molino, a medio bloque por punto: un palo, la vela de lona a un lado y sus listones."""
+    f = Figura()
+    for cuarto in range(4):
+        def caja(x0, y0, x1, y1, z0, z1, color, sin=()):
+            for _ in range(cuarto):
+                x0, y0, x1, y1 = -y1, x0, -y0, x1
+            f.caja(x0, y0, x1, y1, z0, z1, color, None, sin)
+        caja(-0.35, 1, 0.35, 17, 0, 0.7, "nogal")
+        caja(0.35, 4, 3.3, 16.4, 0.25, 0.4, "crema", ("up", "down", "east", "west"))
+        caja(3.1, 3.8, 3.5, 16.7, 0.1, 0.6, "madera")
+        for y in (4, 7.1, 10.2, 13.3, 16.4):
+            caja(-1, y - 0.2, 3.5, y + 0.2, 0.45, 0.65, "madera", ("east", "west"))
+    return f.caja(-1.3, -1.3, 1.3, 1.3, -0.4, 1.2, "nogal").caja(-0.6, -0.6, 0.6, 0.6, 1.2, 1.8, "oro")
+
+
+def esfera():
+    """La de la Torre del Reloj: 11 bloques, a 16 puntos por bloque. Aro dorado, minutos, números romanos y una roseta en el centro."""
+    n, f = 176, 4
+    im = Image.new("RGBA", (n * f, n * f))
+    d, c = ImageDraw.Draw(im), n * f / 2
+    azul, crema, sombra, oro, claro, bronce = (30, 40, 82), (252, 244, 218), (236, 220, 178), (226, 172, 58), (255, 222, 120), (150, 98, 32)
+
+    def disco(r, color):
+        d.ellipse((c - r * f, c - r * f, c + r * f - 1, c + r * f - 1), color + (255,))
+
+    def punto(r, g):
+        g = math.radians(g)
+        return c + math.sin(g) * r * f, c - math.cos(g) * r * f
+
+    for r, color in ((88, bronce), (86, oro), (83, claro), (81, bronce), (80, azul), (72, oro), (70.5, crema)):
+        disco(r, color)
+    for k in range(60):
+        g = k * 6
+        if k % 5:
+            x, y = punto(76, g)
+            d.ellipse((x - 1.1 * f, y - 1.1 * f, x + 1.1 * f, y + 1.1 * f), claro + (255,))
+        else:
+            d.polygon([v for r, a in ((79.4, 0), (76, 2.4), (72.4, 0), (76, -2.4)) for v in punto(r, g + a)], claro + (255,))
+    letra = ImageFont.truetype(str(LETRAS / "Forum-Regular.ttf"), 19 * f)
+    for k, t in enumerate(("XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI")):
+        q = Image.new("RGBA", (60 * f, 60 * f))
+        ImageDraw.Draw(q).text((30 * f, 30 * f), t, font=letra, fill=azul + (255,), anchor="mm", stroke_width=round(0.5 * f), stroke_fill=azul + (255,))
+        q = q.rotate(-30 * k, Image.BICUBIC)
+        x, y = punto(58.5, 30 * k)
+        im.alpha_composite(q, (round(x - 30 * f), round(y - 30 * f)))
+    for r, color in ((47, bronce), (46, oro), (44.5, crema)):
+        disco(r, color)
+    for k in range(12):  # la tracería: doce arcos apuntados que salen del centro
+        g = 30 * k
+        d.polygon([v for r, a in ((14, 0), (30, 9), (43, 0), (30, -9)) for v in punto(r, g)[:0] + punto(r, g + a)], sombra + (255,), oro + (255,), round(1.3 * f))
+        d.line(punto(12, g + 15) + punto(44, g + 15), oro + (255,), round(1.2 * f))
+    for r, color in ((15, bronce), (14, oro), (12, azul), (6, claro)):
+        disco(r, color)
+    t = im.resize((n, n), Image.LANCZOS)
+    t.putalpha(t.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+    t.save(RES / "textures/item/rotulo/hito_esfera.png", optimize=True)
+    escribir("hito_esfera", {"e": "calvoscraft:item/rotulo/hito_esfera"}, [{"shade": False, "from": [-16, -16, 8], "to": [32, 32, 8], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#e"}}}])
+
+
+def aguja(largo, ancho):
+    """De la Torre del Reloj, a una décima de bloque por punto, señalando a las doce."""
+    f = Figura()
+    f.caja(-ancho, -7, ancho, largo - 5, 0, 1, "negro").caja(-ancho * 1.8, largo - 10, ancho * 1.8, largo - 5, 0, 1, "negro").caja(-ancho * 0.7, largo - 5, ancho * 0.7, largo, 0, 1, "negro")
+    return f.caja(-3, -3, 3, 3, 0, 1.6, "oro")
+
+
 CALLE = [cafe, armeria, cine, hotel, taller, pizza, musica, bazar, banco, bar, libreria, peluqueria, sushi, escuela, fiestas, inc, spa, burger, sastreria, juguetes, museo, torre, inmobiliaria, paqueteria]
 
 
@@ -1239,6 +1307,10 @@ def main():
     assert max(gira.values()) <= 250, gira
     suelta("tren", tren(), 18)
     suelta("haz", haz(), 34)
+    assert suelta("hito_aspas", aspas(), 34.8) <= 250
+    esfera()
+    suelta("hito_horas", aguja(25, 2.4), 78)
+    suelta("hito_minutos", aguja(38, 1.6), 78)
     print(len(fuera), "rótulos de calle y", len(dentro), "de dentro;", puntos, "puntos; caras:", {r.nombre: r.caras for r in fuera + dentro}, gira)
     assert puntos < 1_000_000
     if len(sys.argv) > 1:
