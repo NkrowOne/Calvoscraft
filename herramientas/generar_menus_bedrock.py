@@ -100,8 +100,8 @@ def dibujos():
         for x, y in ((1.5, 1.5), (1.5, 8.5)):
             d.ellipse([(x - .6) * k, (y - .6) * k, (x + .6) * k, (y + .6) * k], APAGADO)
     dibujo("flecha", 7, 10, flecha)
-    # Los dos objetos propios que llevan algunos botones.
-    for nombre in ("tirada", "monedas"):
+    # Los objetos propios que llevan algunos botones.
+    for nombre in ("tirada", "tragaperras", "monedas"):
         Image.open(OBJETOS / f"premio_{nombre}.png").convert("RGBA").save(BEDROCK / f"textures/ui/calvos/icono_{nombre}.png", optimize=True)
     # Los de la web y Discord, centrados en un cuadrado. La corona es blanca: en Java también se tiñe al dibujarla.
     lista = LETRAS.parent / "gui/lista"

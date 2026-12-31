@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.component.DataComponents;
@@ -111,14 +113,31 @@ final class Recetas {
 		return deMinecraft.get(clave);
 	}
 
+	/** Lo último que se ha calculado para un jugador: recorrerlas todas es lento y casi siempre sale lo mismo. */
+	private record Leido(List<Objeto> lista, int hasta) {
+		static List<Objeto> de(Map<ServerPlayer, Leido> donde, ServerPlayer j, int dura, Function<ServerPlayer, List<Objeto>> calcula) {
+			int ahora = CalvosCraft.servidor().getTickCount();
+			Leido l = donde.get(j);
+			if (l == null || ahora > l.hasta) {
+				l = new Leido(calcula.apply(j), ahora + dura);
+				donde.put(j, l);
+			}
+			return l.lista;
+		}
+	}
+
+	private static final Map<ServerPlayer, Leido> OBJETOS = new WeakHashMap<>(), POSIBLES = new WeakHashMap<>();
+
 	/** Todo lo que tiene receta y puede ver ese jugador, en el orden de Polydex. */
 	static List<Objeto> objetos(ServerPlayer j) {
+		return PolydexPageUtils.isReady() ? Leido.de(OBJETOS, j, 60 * 20, Recetas::leerObjetos) : List.of();
+	}
+
+	private static List<Objeto> leerObjetos(ServerPlayer j) {
 		List<Objeto> l = new ArrayList<>();
-		if (PolydexPageUtils.isReady()) {
-			for (PolydexEntry e : PolydexPageUtils.getAllEntries(true)) {
-				if (e.getVisiblePagesSize(j) > 0 && !BuiltInRegistries.ITEM.getKey(e.stack().toItemStack(j).getItem()).getNamespace().equals("universal_graves")) {
-					l.add(objeto(j, e));
-				}
+		for (PolydexEntry e : PolydexPageUtils.getAllEntries(true)) {
+			if (e.getVisiblePagesSize(j) > 0 && !BuiltInRegistries.ITEM.getKey(e.stack().toItemStack(j).getItem()).getNamespace().equals("universal_graves")) {
+				l.add(objeto(j, e));
 			}
 		}
 		return l;
@@ -430,7 +449,7 @@ final class Recetas {
 
 	static void tema(ServerPlayer j, String cual) {
 		if (cual.equals("ahora")) {
-			List<Objeto> l = puede(j);
+			List<Objeto> l = Leido.de(POSIBLES, j, 2 * 20, Recetas::puede);
 			if (l.isEmpty()) {
 				portada(j, "&fCon lo que llevas encima no puedes fabricar nada. Consigue madera y vuelve a consultarlo.");
 			} else {

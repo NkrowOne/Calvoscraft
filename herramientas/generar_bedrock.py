@@ -819,6 +819,10 @@ def ruleta():
     gorros = json.loads((DATOS / "iconos_gorros.json").read_text())
     claves = {nombre: clave for _, nombre, clave in generar_tarjetas.premios()}
     for n, nombre in enumerate(dibujos):
+        if nombre.startswith("Tragaperras"):
+            guardar(carpeta / "vale_tragaperras.png", Image.open(RES / "textures/item/premio_tragaperras.png").convert("RGBA"))
+            texturas[f"p{n}"] = "textures/entity/ruleta/vale_tragaperras"
+            continue
         if nombre == "Tirada gratis":
             # No es un objeto de Bedrock: lleva el mismo vale que el regalo de Ivy.
             guardar(carpeta / "vale.png", Image.open(RES / "textures/item/premio_tirada.png").convert("RGBA"))

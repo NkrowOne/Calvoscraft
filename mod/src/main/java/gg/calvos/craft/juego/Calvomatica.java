@@ -218,7 +218,7 @@ public final class Calvomatica {
 		List<Premios.Premio> premios = new ArrayList<>();
 		int antes = sinOro(Parcelas.cuenta(id), capsula), cuenta = antes;
 		for (int i = 0; i < cuantas; i++) {
-			Premios.Premio x = Premios.sacar(capsula, j.getRandom(), cuenta + 1 >= SEGURO);
+			Premios.Premio x = Premios.sacar(capsula, Azar.SORTEO, cuenta + 1 >= SEGURO);
 			cuenta = x.rareza() == Premios.Rareza.CALVA ? 0 : cuenta + 1;
 			premios.add(x);
 		}
@@ -241,7 +241,7 @@ public final class Calvomatica {
 			sinOro(c, capsula, sinOro);
 		});
 		ServerLevel nivel = (ServerLevel) j.level();
-		actual = new Tirada(j, pide, premios, p, new Ruleta(nivel, EJE, MIRADOR, p, j.getRandom()));
+		actual = new Tirada(j, pide, premios, p, new Ruleta(nivel, EJE, MIRADOR, p, Azar.SORTEO));
 		// Todos la ven desde el mismo sitio: con el marco justo enfrente y la máquina entera.
 		if (j.isPassenger()) {
 			j.stopRiding();
@@ -321,6 +321,9 @@ public final class Calvomatica {
 			Texto.aviso(varias ? "&fHas obtenido:\n&8· " + String.join("\n&8· ", lineas) + "\n" : "&fHas obtenido " + lineas.getFirst() + "  ")
 				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7" + t.pedido.precio() + " monedas") : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7" + t.pedido.precio() + (t.pedido.equals(UNA) ? " monedas o una tirada gratis" : " monedas")))
 		);
+		if (t.premios.stream().anyMatch(p -> p.tragaperras() > 0)) {
+			j.sendSystemMessage(Texto.aviso("&fÚsalas en cualquier tragaperras de la Sala de la Suerte. ").append(Texto.boton("&a[Ver el camino]", "/suerte", "&7Una flecha te guía hasta la sala")));
+		}
 		t.premios.forEach(p -> anunciar(j, p));
 	}
 
@@ -348,6 +351,8 @@ public final class Calvomatica {
 		} else if (p.monedas() > 0) {
 			Parcelas.anotar("Premios de la Calvomática", p.monedas());
 			Parcelas.cambiar(id, c -> c.monedas += p.monedas());
+		} else if (p.tragaperras() > 0) {
+			Parcelas.cambiar(id, c -> c.suerteTiradas += p.tragaperras());
 		} else if (p.fichas() > 0) {
 			Parcelas.cambiar(id, c -> c.fichas += p.fichas());
 		} else {

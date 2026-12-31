@@ -262,6 +262,22 @@ def vale(l):
     l.forma(puntas, ORO)
 
 
+def tragaperras(l):
+    """Tiradas gratis de las tragaperras: la máquina, con tres sietes y su palanca."""
+    l.caja(3.4, 0.6, 7.6, 3.6, 1.2, ORO)
+    l.caja(1.6, 3, 11.2, 12.2, 1.8, (150, 30, 48))
+    l.caja(1.6, 3, 11.2, 11.4, 1.8, (214, 56, 72))
+    l.caja(2.7, 4.4, 9, 5.4, 1, ORO)
+    for x in (3.4, 6.1, 8.8):
+        l.caja(x, 5.1, 2.2, 4, 0.5, BLANCO)
+        l.trazo([(x + 0.5, 6), (x + 1.7, 6), (x + 0.9, 8.3)], 0.6, (206, 48, 62))
+    l.caja(3.8, 11, 6.8, 2, 0.8, (92, 18, 36))
+    for x in (5.2, 7.2, 9.2):
+        l.disco(x, 12, 0.6, ORO)
+    l.trazo([(12.8, 9.4), (14.2, 9.4), (14.2, 5.4)], 0.9, (206, 216, 234))
+    l.disco(14.2, 4.6, 1.5, (240, 74, 92))
+
+
 def casillas():
     """Los siete días van como objetos: así cada uno enseña su premio al pasar por encima."""
     def una(nombre, pintar, fondo_):
@@ -281,6 +297,7 @@ def casillas():
     una("dia_gordo", lambda l: regalo(l, 8, 8.4, 12.5, LILA, ORO), (76, 58, 128))
     una("premio_monedas", lambda l: moneda(l, 8, 8, 6.6), (0, 0, 0, 0))
     una("premio_tirada", vale, (0, 0, 0, 0))
+    una("premio_tragaperras", tragaperras, (0, 0, 0, 0))
     # Botón sin dibujo: el dibujo está en el fondo.
     (RES / "items/nada.json").write_text(json.dumps({"model": {"type": "minecraft:empty"}}) + "\n")
 
