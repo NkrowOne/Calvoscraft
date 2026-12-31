@@ -87,7 +87,7 @@ public final class Nombres {
 
 		CommandNode<CommandSourceStack> casa = nodo(d, "home");
 		if (casa != null) {
-			var nueva = literal("casa").requires(casa.getRequirement()).executes(c -> casa(c, d));
+			var nueva = literal("casa").requires(casa.getRequirement()).executes(c -> casa(c, d, false));
 			nueva.then(atajo(literal("guardar").executes(c -> hacer(c, "sethome casa")), nodo(d, "sethome")));
 			nueva.then(atajo(literal("borrar").executes(c -> hacer(c, "delhome casa")), nodo(d, "delhome")));
 			nueva.then(
@@ -96,7 +96,7 @@ public final class Nombres {
 						.then(argument("nombre", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Casas.renombrar(j, StringArgumentType.getString(x, "casa"), StringArgumentType.getString(x, "nombre")))))
 				)
 			);
-			nueva.then(literal("lista").executes(c -> hacer(c, "homes")));
+			nueva.then(literal("lista").executes(c -> casa(c, d, true)));
 			casa.getChildren().forEach(nueva::then); // El nombre de la casa, con sus sugerencias.
 			d.register(nueva);
 		}
@@ -144,8 +144,8 @@ public final class Nombres {
 		d.register(literal("clasificacion").executes(c -> Comandos.con(c, (j, x) -> Ventanas.calvas(j))));
 	}
 
-	/** A la casa que tenga, sin que haga falta recordar cómo la llamó. */
-	private static int casa(CommandContext<CommandSourceStack> c, CommandDispatcher<CommandSourceStack> d) throws CommandSyntaxException {
+	/** A la casa que tenga, sin que haga falta recordar cómo la llamó, o a la lista de todas. */
+	private static int casa(CommandContext<CommandSourceStack> c, CommandDispatcher<CommandSourceStack> d, boolean lista) throws CommandSyntaxException {
 		return Comandos.con(c, (j, x) -> d.getCompletionSuggestions(d.parse("home ", x.getSource())).thenAccept(s -> {
 			List<String> tiene = s.getList().stream().map(Suggestion::getText).toList();
 			if (tiene.isEmpty()) {
@@ -153,7 +153,7 @@ public final class Nombres {
 					Texto.aviso("&fAún no has guardado ninguna casa. ").append(Texto.boton("&a[Guardar este lugar]", "/casa guardar", "&7En tu parcela o fuera de la ciudad"))
 				);
 			} else {
-				hacer(j, tiene.contains("casa") ? "home casa" : tiene.size() == 1 ? "home " + tiene.getFirst() : "homes");
+				hacer(j, lista ? "homes" : tiene.contains("casa") ? "home casa" : tiene.size() == 1 ? "home " + tiene.getFirst() : "homes");
 			}
 		}));
 	}
