@@ -349,23 +349,12 @@ def lobo():
     return e, dict(hierro=M((62, 74, 104), .45, metal=.4, dibujo=usado()), hierro2=M((30, 38, 66), .35, metal=.4), filo=FILO, pelo=M((88, 116, 168), .4, metal=.2, dibujo=pelo), lengua=M((168, 40, 60), .2), rayo=M((96, 224, 255), 0, luz=True), hueso=HUESO, negro=NEGRO, cuero=CUERO)
 
 def creeper():
-    """Solo el escudo: la cabeza es la de Minecraft y la añade ficha()."""
+    """Solo el escudo, con la forma del de Minecraft y verde liso: la cabeza es la del juego y la añade ficha()."""
     e = Escultura(BUSTO, FINO); x, y, z = xyz(e)
-    # Contorno escalonado, como hecho de bloques.
-    canto = np.min([np.maximum(np.abs(x) - a, np.abs(y) - b) for a, b in ((12, 8.4), (10, 11.2), (7, 14))], axis=0)
-    placa(e, canto, .9, 1.7, "musgo", "acero")
-    e.pon(np.maximum(np.maximum(np.abs(x), np.abs(y - .2)) - 7, np.abs(z + .4) - 1.4), "acero")
-    # Píxeles que sobresalen, más hacia el borde, como una explosión.
-    azar = np.random.default_rng(5)
-    for ix in range(-7, 8):
-        for iy in range(-8, 9):
-            c = (ix * 1.6, iy * 1.6); fuera = max(abs(c[0]), abs(c[1] - .2)) > 7.6 and any(abs(c[0]) < a - 2.4 and abs(c[1]) < b - 2.4 for a, b in ((12, 8.4), (10, 11.2), (7, 14)))
-            if fuera and azar.random() < .6: e.pon(e.bloque((*c, -1), (.8, .8, .35 + .8 * azar.random()), 0), ("claro", "lima", "brasa")[azar.choice(3, p=(.55, .33, .12))])
-    remaches(e, [(q * a, s * b) for q in (-1, 1) for s in (-1, 1) for a, b in ((11, 7.2), (6.1, 13))], -1.7, .75, "filo")
+    canto = np.maximum(np.abs(x) - 8.8, np.abs(y) - 15.6)
+    e.pon(np.maximum(canto, np.abs(z) - .8), "verde"); e.pon(np.maximum(np.maximum(canto, -1.4 - canto), np.abs(z) - 1.2), "borde")
     asa(e)
-    def manchas(x, y, z, g):
-        k = np.sin(np.floor(x / 1.6) * 12.9898 + np.floor(y / 1.6) * 78.233) * 43758.5; return np.array((.62, .8, 1, 1.22, 1.45))[np.floor((k - np.floor(k)) * 5).astype(int)]
-    return e, dict(claro=M((40, 104, 48), .1), lima=M((112, 206, 74), .1), brasa=M((255, 146, 40), 0, luz=True), musgo=M((22, 56, 34), .1, dibujo=manchas), acero=HIERRO2, filo=FILO, cuero=CUERO)
+    return e, dict(verde=M((112, 190, 30), 0), borde=M((122, 124, 130), .15), cuero=CUERO)
 
 def tiburon():
     """Tiburón que atraviesa el escudo con la boca abierta."""

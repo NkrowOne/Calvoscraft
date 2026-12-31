@@ -1,8 +1,8 @@
 {
  "actualizaciones": [
   {
-   "id": "tiradas-tragaperras",
-   "resumen": "comercios renovados, avisos nuevos en los juegos y más fluidez",
+   "id": "aspectos-armas",
+   "resumen": "aspectos para escudos y armas, y armas especiales listas para usar",
    "apartados": [
     {
      "icono": "calvoscraft:arma/medianoche",
@@ -22,7 +22,13 @@
       "Compra un diseño una vez y ponlo o quítalo gratis en las armas que quieras.",
       {"texto": "En Minecraft Bedrock los escudos, el tridente y la lanza se ven como los de siempre.", "solo": "bedrock"}
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "tiradas-tragaperras",
+   "resumen": "comercios renovados, avisos nuevos en los juegos y más fluidez",
+   "apartados": [
     {
      "icono": "oak_hanging_sign",
      "titulo": "Los comercios",

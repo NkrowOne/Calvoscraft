@@ -569,7 +569,7 @@ def armeria():
     l = r.nombre_("Armería", "NewRocker-Regular", 1.7, 5.4, 0, -0.06, (255, 236, 170), (206, 142, 44), fondo=t)
     for x in (-3.75, 3.75):
         r.ajena("arma/rey", 0.95, x, 0, 0.4, 45)
-        r.ajena("arma/medianoche", 0.95, x, 0, 0.58, -45)
+        r.ajena("arma/medianoche", 0.95, x, 0, 0.7, -45)
     return armar(r, t, l)
 
 
@@ -1029,10 +1029,11 @@ def jukebox():
 
 # --- Lo demás que se ve dentro ----------------------------------------------------------------------------------
 def panoplia():
-    """Las armas de la pared de la armería, en un solo modelo de cuatro bloques de ancho."""
-    r = Rotulo("panoplia", 4, 1.4)
-    for ruta, x, rol in (("arma/rey", -1.35, 45), ("arma/medianoche", 0, -45), ("arma/guadana", 1.35, 45)):
-        r.ajena(ruta, 1.0, x, 0, 0.1, rol)
+    """Las armas de la pared de la armería, en un solo modelo de cinco bloques de ancho."""
+    r = Rotulo("panoplia", 5, 1.2)
+    # Cada una en su sitio: miden dos bloques y medio por unidad de tamaño, y entre el cartel y el techo hay menos de uno.
+    for ruta, x, rol in (("arma/rey", -1.7, -62), ("arma/medianoche", 0, -90), ("arma/verbena", 1.7, 62)):
+        r.ajena(ruta, 0.62, x, 0, 0.1, rol)
     return r
 
 
