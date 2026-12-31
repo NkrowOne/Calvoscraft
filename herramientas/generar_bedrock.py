@@ -178,7 +178,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
+    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "casino/letrero", "casino/pantalla")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -1022,6 +1022,8 @@ def obras():
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     # Lo que está quieto en la Sala de la Suerte (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
+    # Los adornos del Casino (ver SalaCasino.java) y el trofeo de los premios grandes (ver GranPremio.java).
+    modelos += [*{f"casino/{q['modelo']}": q["escala"] for q in datos_ciudad()["casino"]["adornos"]}.items(), ("casino/gran_premio", 0.7)]
     # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
     ciudad = datos_ciudad()
     comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"]}
@@ -1039,7 +1041,7 @@ def obras():
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
             piezas = sum(cubos(m, atlas, escala).values(), [])
-            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/")) and m != "glorieta/suelo":
+            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo":
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
             if vivas.get(m):  # lo mueve una_talla() por ese hueso
@@ -1074,7 +1076,7 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
-        if n.startswith(("suerte_", "rotulo_")):
+        if n.startswith(("suerte_", "casino_", "rotulo_")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
     cual, tallas = P("cual"), ["", *map(talla, (m for m, _ in modelos))]
     for t in sorted(set(tallas)):

@@ -1,7 +1,11 @@
 package gg.calvos.craft.juego;
 
+import com.google.common.collect.ImmutableMultimap;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import com.mojang.authlib.properties.PropertyMap;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import java.io.IOException;
@@ -15,20 +19,32 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.objects.PlayerSprite;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.storage.LevelResource;
 
-/** Los premios grandes que ha repartido el Casino: los mejores, uno por jugador, y los últimos. Salen en las pantallas de la entrada (PantallaCasino). */
+/** Los premios grandes que ha repartido el Casino: los mejores, uno por jugador, y los últimos. Salen en las pantallas de la entrada: {@link gg.calvos.craft.ciudad.SalaCasino}. */
 public final class Ganadores {
 	/** Lo que tiene que valer un premio, en monedas, para salir en la pantalla. */
 	public static final int GRANDE = 300;
 	/** Los que caben en cada pantalla. */
-	public static final int CABEN = 6;
+	public static final int CABEN = 5;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-	/** @param valor en monedas, para ordenarlos @param objeto su clave, o null si el premio son monedas @param premio cómo se lee */
-	public record Ganado(UUID quien, String juego, int valor, String objeto, int cuantos, String premio, long cuando) {
+	/**
+	 * @param nombre el que tenía al ganar @param piel su aspecto de entonces, o null: así su cara sale aunque no esté conectado
+	 * @param valor en monedas, para ordenarlos @param objeto su clave, o null si el premio son monedas @param premio cómo se lee
+	 */
+	public record Ganado(UUID quien, String nombre, String piel, String juego, int valor, String objeto, int cuantos, String premio, long cuando) {
+		/** Su cara, como una letra más de un texto. */
+		public Component cara() {
+			PropertyMap piel = this.piel == null ? PropertyMap.EMPTY : new PropertyMap(ImmutableMultimap.of("textures", new Property("textures", this.piel)));
+			return Component.object(new PlayerSprite(ResolvableProfile.createResolved(new GameProfile(this.quien, this.nombre, piel)), true), Component.empty());
+		}
 	}
 
 	private static final class Datos {
@@ -60,20 +76,14 @@ public final class Ganadores {
 		}
 	}
 
-	/** Apunta un premio en monedas. Los pequeños no hacen nada, así que se puede llamar siempre. @param ganado lo que gana, sin contar su apuesta */
-	public static void anotar(UUID quien, String juego, int ganado) {
-		anotar(new Ganado(quien, juego, ganado, null, 0, "¤" + Texto.numero(ganado), System.currentTimeMillis()));
-	}
-
-	/** Apunta un premio que no son monedas. @param valor lo que valdría en monedas, para compararlo con los demás */
-	public static void anotar(UUID quien, String juego, Item objeto, int cuantos, String premio, int valor) {
-		anotar(new Ganado(quien, juego, valor, BuiltInRegistries.ITEM.getKey(objeto).toString(), cuantos, premio, System.currentTimeMillis()));
-	}
-
-	private static void anotar(Ganado g) {
-		if (g.valor < GRANDE) {
-			return;
+	/** Apunta un premio. @param objeto null si son monedas @param valor lo que vale en monedas @return lo apuntado, o null si no es de los grandes */
+	static Ganado anotar(UUID quien, String juego, Item objeto, int cuantos, String premio, int valor) {
+		if (valor < GRANDE) {
+			return null;
 		}
+		ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
+		String piel = j == null ? null : j.getGameProfile().properties().get("textures").stream().findFirst().map(Property::value).orElse(null);
+		Ganado g = new Ganado(quien, Parcelas.nombre(quien), piel, juego, valor, objeto == null ? null : BuiltInRegistries.ITEM.getKey(objeto).toString(), cuantos, premio, System.currentTimeMillis());
 		datos.ultimos.addFirst(g);
 		recortar(datos.ultimos);
 		// De cada jugador, solo su mejor premio: así caben más nombres.
@@ -88,6 +98,7 @@ public final class Ganadores {
 		} catch (IOException e) {
 			CalvosCraft.LOG.warn("No se han podido guardar los premios del Casino", e);
 		}
+		return g;
 	}
 
 	private static void recortar(List<Ganado> l) {

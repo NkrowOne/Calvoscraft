@@ -134,6 +134,7 @@ public final class Vida {
 		texto(nivel, mx - 4, my + 17.2, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
 		Esculpidas.preparar(nivel, maquina, Boceto.DATOS.getAsJsonObject("ivy"), Boceto.DATOS.getAsJsonObject("descartada"));
 		SalaSuerte.preparar(nivel);
+		SalaCasino.preparar(nivel);
 		Postes.preparar(nivel);
 		Estatua.prepararTodas(nivel);
 		Campeon.preparar(nivel);

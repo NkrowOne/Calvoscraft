@@ -91,7 +91,7 @@ def placa(ruta, t, w, h, alto, filo, fotos=None):
 
 
 #: Medidas de la pantalla, en puntos: el marco, la cabecera y las filas. Las usa también PantallaCasino.java.
-ANCHO, ALTO, FILAS, ARRIBA, FILA = 28, 48, 5, 37.4, 6.9
+ANCHO, ALTO, FILAS, ARRIBA, FILA = 28, 48, 5, 36.2, 6.6
 
 
 def pantalla(cual, titulo, fotos=None):
@@ -179,10 +179,65 @@ def cordon(fotos=None):
         e.foto(20, 8, 12).save(f"{fotos}/cordon.png")
 
 
+def gran_premio(fotos=None):
+    """Lo que sale encima del juego con un premio grande: el marco para la cara de quien gana, con corona y laurel, la cinta y la tabla donde se lee el premio (ver GranPremio.java)."""
+    e = Escultura(((-24, 0, -5), (24, 48, 4)), 0.5)
+    b = lambda x0, y0, z0, x1, y1, z1, k=0.4: e.bloque(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), k)
+    # El laurel: dos ramas que abrazan el marco.
+    for s in (-1, 1):
+        rama = [(s * r * math.cos(a), 28 + 1.02 * r * math.sin(a), 0.4) for a in np.radians(np.linspace(-62, 58, 9)) for r in (14.5,)]
+        e.pon(e.tubo(rama, [0.7] * len(rama)), "hoja")
+        for i, a in enumerate(np.radians(np.linspace(-50, 62, 9))):
+            for fuera in (1, -1):
+                r, g = 14.5 + 2.4 * fuera, math.degrees(a) + 90 - 34 * fuera
+                e.pon(e.bola((s * r * math.cos(a), 28 + 1.02 * r * math.sin(a), 0.2 - 0.5 * fuera), (3.1, 1.25, 0.8), giro(z=g if s > 0 else 180 - g)), "hoja")
+    # El marco de la cara, sobre una placa granate.
+    e.pon(b(-10.4, 18.6, -1, 10.4, 39.4, 2, 1.6), "oro")
+    e.pon(b(-9, 20, -1.8, 9, 38, 0, 1), "granate")
+    e.pon(np.maximum(b(-9.4, 19.6, -2.6, 9.4, 38.4, 0, 1), -b(-7.4, 21.6, -9, 7.4, 36.4, 9, 0.3)), "oro")
+    e.quita(b(-7.4, 21.6, -9, 7.4, 36.4, -1.4, 0.2))
+    # La corona.
+    e.pon(b(-7, 39.2, -1.6, 7, 41.6, 1.4, 0.6), "oro")
+    for x, h in ((-6, 45), (0, 46.4), (6, 45)):
+        e.pon(e.hueso((x * 0.92, 41, -0.1), (x, h - 1.6, -0.1), 1.7, 0.6), "oro")
+        e.pon(e.bola((x, h, -0.1), 1.15), "rubi" if x == 0 else "oro")
+    for x in (-4, 0, 4):
+        e.pon(e.bola((x, 40.4, -1.7), 0.9), "zafiro" if x else "rubi")
+    # La tabla y, por delante, la cinta con sus puntas.
+    e.pon(b(-20, 0.4, -0.6, 20, 11.4, 1.8, 0.8), "oro")
+    e.pon(b(-19, 1.4, -1.1, 19, 11, 1, 0.4), "nogal")
+    for s in (-1, 1):
+        e.pon(np.maximum(b(min(s * 16, s * 23.6), 9.6, 0, max(s * 16, s * 23.6), 17.6, 1.6, 0.3), -e.bloque((s * 24, 13.6, 0), (3, 3, 9), 0, giro(z=45))), "sombra")
+    e.pon(b(-20, 11, -2.8, 20, 19.8, -0.2, 0.6), "granate")
+    e.pon(b(-20, 11, -3, 20, 11.9, -0.4, 0.3), "oro")
+    e.pon(b(-20, 18.9, -3, 20, 19.8, -0.4, 0.3), "oro")
+    e.tallar(dict(oro=ORO, granate=GRANATE, nogal=dict(c=(38, 18, 22), brillo=0.1), sombra=dict(c=(92, 16, 26), brillo=0.25), hoja=dict(c=(222, 172, 74), brillo=0.6, metal=1), rubi=dict(c=(222, 36, 52), brillo=0.9), zafiro=dict(c=(48, 104, 214), brillo=0.9)))
+    vista(e)
+    l, im = e.elementos(EJE)
+    l.append(lamina(-3.15, -19, 12, 19, 18.8, "r", EJE))
+    guardar("casino/gran_premio", l, {"t": im, "r": dorado("GRAN PREMIO", 224, 40, 34, 2.4)})
+    if fotos:
+        e.foto(20, 8, 12).save(f"{fotos}/gran_premio.png")
+
+
+def destello():
+    """Los rayos que giran detrás: una lámina, con más luz en el centro."""
+    n = 128
+    y, x = np.mgrid[0:n, 0:n] - n / 2 + 0.5
+    r, a = np.hypot(x, y) / (n / 2), np.arctan2(y, x)
+    rayo = np.clip((np.sin(a * 12) + 0.15) * 3, 0, 1) * (0.72 + 0.28 * np.sin(a * 6 + 0.6))
+    alfa = np.clip(1.15 - r, 0, 1) ** 1.3 * rayo * 0.85
+    im = np.zeros((n, n, 4))
+    im[..., :3] = np.array((255, 214, 110)) * (1 - 0.25 * r[..., None]) + 0
+    im[..., 3] = 255 * alfa
+    im[r > 1] = 0
+    guardar("casino/destello", [lamina(0, -24, 0, 24, 48, "t", EJE)], {"t": Image.fromarray(np.clip(im, 0, 255).astype(np.uint8))})
+
+
 if __name__ == "__main__":
     fotos = sys.argv[1] if len(sys.argv) > 1 else None
     rotulo("casino/letrero", "CASINO", 384, 96, 92, 5, fotos=fotos)
     with ProcessPoolExecutor(4) as turno:
-        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos),
+        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos), turno.submit(gran_premio, fotos), turno.submit(destello),
                   turno.submit(placa, "casino/maquinas", "MÁQUINAS", 256, 64, 46, 3, fotos), turno.submit(placa, "casino/mesas", "MESAS", 256, 64, 46, 3), turno.submit(placa, "casino/terrazas", "TERRAZAS", 128, 32, 22, 2)]:
             q.result()

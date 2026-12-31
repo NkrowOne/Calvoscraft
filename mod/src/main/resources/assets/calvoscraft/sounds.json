@@ -366,5 +366,48 @@
 				"attenuation_distance": 10
 			}
 		]
+	},
+	"sala.ambiente_0": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_0",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
+	"sala.ambiente_1": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_1",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
+	"sala.ambiente_2": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_2",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
+	"sala.gran_premio": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/gran_premio",
+				"attenuation_distance": 20
+			}
+		]
+	},
+	"sala.premio_mayor": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/premio_mayor",
+				"attenuation_distance": 40
+			}
+		]
 	}
 }

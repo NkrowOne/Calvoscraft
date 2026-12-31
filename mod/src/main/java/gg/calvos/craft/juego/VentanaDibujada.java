@@ -41,7 +41,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
  * Cada dibujo sale del centro de su línea y vuelve a él, así que todas quedan alineadas midan lo que midan.
  * El dibujo sale de herramientas/generar_ventana_sin_mods.py.
  */
-final class VentanaDibujada {
+public final class VentanaDibujada {
 	private static final Lamina LAMINA = new Lamina("ventana.json", "ventana");
 	private static final double TITULO = 12, FINA = 8, GRUESA = 8.5, CIFRA = 10, BOTON = 9;
 	private static final int CENTRO = 8, MARGEN = 14, RENGLON = 9, LOSA = 64, ALTO_LOSA = 16;
@@ -578,7 +578,8 @@ final class VentanaDibujada {
 		return true;
 	}
 
-	private static MutableComponent espacio(int n) {
+	/** Un hueco de esos puntos, o hacia atrás si es negativo. Solo para quien tiene los gráficos. */
+	public static MutableComponent espacio(int n) {
 		return Component.literal(Lamina.mover(n)).withStyle(s -> s.withFont(Lamina.letra("ventana")));
 	}
 

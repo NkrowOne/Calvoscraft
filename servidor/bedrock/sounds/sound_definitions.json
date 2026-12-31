@@ -384,6 +384,59 @@
 			"sounds": [
 				"sounds/suerte/grande_nether"
 			]
+		},
+		"calvoscraft:sala.ambiente_0": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_1": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_2": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.gran_premio": {
+			"category": "block",
+			"min_distance": 6,
+			"max_distance": 20,
+			"sounds": [
+				{
+					"name": "sounds/sala/gran_premio"
+				}
+			]
+		},
+		"calvoscraft:sala.premio_mayor": {
+			"category": "block",
+			"min_distance": 6,
+			"max_distance": 40,
+			"sounds": [
+				{
+					"name": "sounds/sala/premio_mayor"
+				}
+			]
 		}
 	}
 }
