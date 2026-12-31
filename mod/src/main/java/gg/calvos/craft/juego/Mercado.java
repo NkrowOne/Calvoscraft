@@ -611,7 +611,7 @@ public final class Mercado {
 				// En la lista de Bedrock, arriba: en lugar de la pestaña que se está viendo.
 				this.boton(this.tactil ? DESDE[this.pestana.ordinal()] : PRIMERO + 9, 1, 1, libro, x -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)), 6.2, 52.6, 18.6, 9.8);
 			}
-			if (!this.dibujado) {
+			if (!this.dibujado && !(this.tactil && this.pestana == Pestana.JUGADORES && paginas(this.jugador.getUUID(), this.pestana) == 1 && Economia.veterano(this.jugador))) {
 				this.getContainer().setItem(22, icono(Items.PAPER, "&f" + paginado(this.jugador, this.pestana, this.pagina, paginas(this.jugador.getUUID(), this.pestana))));
 			}
 			int paginas = paginas(this.jugador.getUUID(), this.pestana);
@@ -765,7 +765,7 @@ public final class Mercado {
 			}
 			for (Puestos.Venta v : Puestos.pagina(yo, this.pagina)) {
 				boolean mio = v.dueno.equals(yo);
-				List<String> notas = mio && this.tactil ? List.of((Puestos.caducada(v) ? "&cPlazo terminado" : "&e¤" + v.precio + " &7· &aTuyo")) : mio
+				List<String> notas = mio && this.tactil ? List.of((Puestos.caducada(v) ? "&cPlazo terminado" : "&e¤" + v.precio + " &7- &aTuyo")) : mio
 					? List.of("&e¤" + v.precio, Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
 					: List.of("&e¤" + v.precio, "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
 				if (this.tactil) {

@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.red.AsedioPayload;
 import gg.calvos.craft.red.AsedioPayload.Que;
@@ -152,6 +153,10 @@ final class Asedio {
 			case PIRATEO -> "&cEstán pirateando " + cual;
 			case ABIERTA -> "&cEstán robando en " + cual;
 		});
+		if (Bedrock.es(j)) {
+			// Lo que en Java dice el aviso del modpack.
+			texto.append(Texto.de(datos(e, t)));
+		}
 		if (j.level().dimension() == Level.OVERWORLD) {
 			texto.append(Seguimiento.rumbo(j, Vec3.atCenterOf(e.base.sitio())));
 		} else {
@@ -167,6 +172,23 @@ final class Asedio {
 			a.barra.removeAllPlayers();
 			a.barra.addPlayer(j);
 		}
+	}
+
+	/** «: Pepe, 95 s, 2 pilas»: quién, lo que queda y lo que lleva robado. */
+	private static String datos(Estado e, int t) {
+		int quedan = Math.max(0, (e.hasta - t + 19) / 20);
+		return "&f: &e" + e.quien + (e.hasta == 0 ? "" : "&f, " + quedan + " s") + (e.que != Que.ABIERTA ? "" : "&f, " + (e.robadas == 1 ? "1 pila robada" : e.robadas + " pilas robadas"));
+	}
+
+	/** Si están atacando esa base, qué pasa, en una frase; o null. Para el menú de quien no tiene el aviso del modpack. */
+	static String ataque(Bases.Base b) {
+		Aviso a = AVISOS.get(b.dueno);
+		int t = CalvosCraft.servidor().getTickCount();
+		return a == null ? null : a.dicho.stream().filter(e -> e.base == b).findFirst().map(e -> switch (e.que) {
+			case INTRUSO -> "&cHay un intruso";
+			case PIRATEO -> "&cEstán pirateando tu Centinela";
+			case ABIERTA -> "&cEstán robando en tus cofres";
+		} + datos(e, t)).orElse(null);
 	}
 
 	static void olvidar(Bases.Base b) {

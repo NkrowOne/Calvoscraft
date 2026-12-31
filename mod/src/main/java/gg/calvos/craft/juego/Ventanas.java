@@ -494,7 +494,7 @@ public final class Ventanas {
 		conectados(j).stream().filter(p -> !tiene.contains(p)).limit(CERCANOS)
 			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir contigo", 220, orden("/amigos añadir " + p + " 0"))));
 		for (String a : tiene) {
-			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a + " 0")));
+			botones.add(Formularios.usa(j) ? deJugador(a, "&f" + a, "&7Dónde está y qué puedes hacer", 220, orden("/amigos ver " + a)) : deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a + " 0")));
 		}
 		if (!tiene.isEmpty()) {
 			boolean oculto = Amigos.oculto(j);

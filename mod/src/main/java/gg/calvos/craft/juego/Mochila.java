@@ -458,6 +458,10 @@ public final class Mochila extends Item implements PolymerItem {
 	}
 
 	/** El comando /mochila. */
+	static boolean lleva(ServerPlayer j) {
+		return !suya(j).isEmpty();
+	}
+
 	static void abrir(ServerPlayer j) {
 		ItemStack i = suya(j);
 		if (Obra.impide(j)) {

@@ -277,6 +277,10 @@ public final class Perfil {
 		for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
 			boolean si = Notificaciones.activado(j, t);
 			botones.add(Ventanas.boton(si ? "lime_dye" : "gray_dye", (si ? "&a" : "&7") + t.nombre + ": " + (si ? "sí" : "no"), "&7" + (si ? t.trae : t.calla), 180, orden("/perfil aviso " + t.clave())));
+			Boolean discord = t.discord == null || !Formularios.usa(j) ? null : Vinculos.elegido(j, t.discord);
+			if (discord != null) {
+				botones.add(Ventanas.boton("writable_book", (discord ? "&a" : "&7") + t.nombre + " en Discord: " + (discord ? "sí" : "no"), "&7" + (discord ? "También te avisa Ivy en Discord" : "Ivy no te avisa en Discord"), 180, orden("/perfil aviso " + t.clave() + " discord")));
+			}
 		}
 		boolean calla = Notificaciones.silencio(j);
 		botones.add(Ventanas.discreto(Ventanas.boton("clock", calla ? "Reactivar las notificaciones" : "Silenciar una hora", null, 180, orden("/perfil silencio"))));
@@ -440,6 +444,10 @@ public final class Perfil {
 		)) {
 			l.add(o.en("Mis objetos"));
 		}
+		if (Formularios.usa(j) && Mochila.lleva(j)) {
+			// En Java se abre con una tecla o con un clic en el inventario.
+			l.add(opcion(Forma.AZULEJO, "mochila", "brown_bundle", "Mi mochila", "Abre la que llevas", "/mochila").en("Mis objetos"));
+		}
 		if (hay("paquetes")) {
 			int porRecoger = Paqueteria.porRecoger(j.getUUID());
 			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", porRecoger == 0 ? "Envía y recoge objetos" : porRecoger + " por recoger", "/paquetes").enCiudad(j).en("Mis objetos"));
@@ -449,7 +457,12 @@ public final class Perfil {
 
 	private static List<Opcion> ciudad(ServerPlayer j) {
 		int tiradas = Parcelas.cuenta(j.getUUID()).fichas, venta = Inmobiliaria.enVenta(null).size(), busca = SeBusca.buscados().size();
-		return List.of(
+		List<Opcion> l = new ArrayList<>();
+		if (Formularios.usa(j)) {
+			// En Java están también en el mapa.
+			l.add(opcion(Forma.AZULEJO, "descubre", "filled_map", "Lugares de la ciudad", "Elige uno y una flecha te guía", "/descubrir ciudad").enCiudad(j));
+		}
+		l.addAll(List.of(
 			opcion(Forma.AZULEJO, "juegos", "tnt", "Juegos del Calvo", "Partidas en grupo", "/juegos"),
 			opcion(Forma.AZULEJO, "ruleta", "calvoscraft:premio_tragaperras", "Casino", "Rueda y máquinas", "/casino").enCiudad(j),
 			opcion(Forma.AZULEJO, "fiesta", "calvoscraft:fiesta/bola", "Sala de Fiestas", "Música y baile", "/fiesta").enCiudad(j),
@@ -466,7 +479,8 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),
 			opcion(Forma.AZULEJO, "busca", "target", "Se busca", busca == 0 ? "Nadie por ahora" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
 			opcion(Forma.AZULEJO, "poste", "compass", "Viajar", "A otro barrio", "/perfil viajar").enCiudad(j)
-		);
+		));
+		return l;
 	}
 
 	private static boolean hay(String comando) {
@@ -474,10 +488,17 @@ public final class Perfil {
 	}
 
 	/** Solo dice por dónde anda si los dos se han añadido y no se oculta, como en el mapa. */
-	private static String donde(ServerPlayer j, ServerPlayer amigo) {
+	static String donde(ServerPlayer j, ServerPlayer amigo) {
 		if (!Amigos.seVen(j, amigo) || !Amigos.localizable(amigo, j)) {
 			return "En línea";
 		}
+		var mundo = amigo.level().dimension();
+		// En Bedrock no hay minimapa: se dice a cuánto está.
+		String lejos = Formularios.usa(j) && mundo == j.level().dimension() ? ", a " + Texto.numero((int) Math.round(j.position().distanceTo(amigo.position()))) + " bloques" : "";
+		return lejos.isEmpty() ? enQueMundo(amigo) : enQueMundo(amigo) + lejos;
+	}
+
+	private static String enQueMundo(ServerPlayer amigo) {
 		var mundo = amigo.level().dimension();
 		return mundo == Level.NETHER ? "En el Nether" : mundo == Level.END ? "En el End" : Proteccion.ciudad(amigo) ? "En la ciudad" : "En el mundo salvaje";
 	}
@@ -496,7 +517,7 @@ public final class Perfil {
 		int caben = todos.size() > FILAS ? FILAS - 1 : FILAS;
 		for (String n : todos.stream().limit(caben).toList()) {
 			ServerPlayer q = estan.get(n);
-			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, q == null ? "Sin conexión" : donde(j, q), q == null ? "/amigos" : "/ir " + n);
+			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, q == null ? "Sin conexión" : donde(j, q), Formularios.usa(j) ? "/amigos ver " + n : q == null ? "/amigos" : "/ir " + n);
 			o.cara = n;
 			o.puesto = q != null;
 			l.add(o.pulsa(q == null ? "Ver" : "Ir"));
@@ -510,6 +531,9 @@ public final class Perfil {
 		List<Opcion> otros = new ArrayList<>();
 		if (!todos.isEmpty() || !Formularios.usa(j)) {
 			otros.add(opcion(Forma.AZULEJO, "amigos", "player_head", "Añadir amigo", "Construid juntos", "/amigos"));
+		}
+		if (Formularios.usa(j) && !estan.isEmpty()) {
+			otros.add(opcion(Forma.AZULEJO, "amigos", "filled_map", "Enviar mi ubicación", "A tus amigos en línea", "/amigos ubicacion"));
 		}
 		otros.add(opcion(Forma.AZULEJO, "viaje", "ender_pearl", "Ir con alguien", "O tráelo contigo", "/ir"));
 		if (hay("gestos")) {

@@ -251,13 +251,7 @@ public final class Amigos {
 			}
 			case ESCONDERME -> {
 				if (alguien && Parcelas.esAmigo(yo, id)) {
-					Parcelas.cambiar(yo, c -> {
-						if (!c.escondidos.remove(id)) {
-							c.escondidos.add(id);
-						}
-					});
-					boolean si = Parcelas.cuenta(yo).escondidos.contains(id);
-					decir(j, si ? Parcelas.nombre(id) + " ya no ve dónde estás. Tampoco verás dónde está." : Parcelas.nombre(id) + " vuelve a ver dónde estás");
+					decir(j, esconder(yo, id));
 				}
 			}
 		}
@@ -265,6 +259,16 @@ public final class Amigos {
 		if (!g.equals(GENTE.put(yo, g)) && ServerPlayNetworking.canSend(j, GentePayload.TYPE)) {
 			ServerPlayNetworking.send(j, g);
 		}
+	}
+
+	/** Se esconde de ese amigo o deja de hacerlo. @return lo que se le dice */
+	private static String esconder(UUID yo, UUID id) {
+		Parcelas.cambiar(yo, c -> {
+			if (!c.escondidos.remove(id)) {
+				c.escondidos.add(id);
+			}
+		});
+		return Parcelas.nombre(id) + (Parcelas.cuenta(yo).escondidos.contains(id) ? " ya no ve dónde estás. Tampoco verás dónde está." : " vuelve a ver dónde estás");
 	}
 
 	private static void decir(ServerPlayer j, String texto) {
@@ -315,23 +319,24 @@ public final class Amigos {
 	// ---- Enviar un sitio ----
 
 	private static void enviar(ServerPlayer j, SitioPayload p) {
-		if (!atendible(j)) {
-			return;
+		if (atendible(j)) {
+			decir(j, repartir(j, p));
 		}
+	}
+
+	/** @return lo que se le contesta */
+	private static String repartir(ServerPlayer j, SitioPayload p) {
 		ServerLevel mundo = CalvosCraft.servidor().getLevel(p.mundo());
 		if (mundo == null || p.mundo() == CalvosCraft.LIMBO || !mundo.getWorldBorder().isWithinBounds(p.x(), p.z())) {
-			decir(j, "Ese sitio no se puede enviar");
-			return;
+			return "Ese sitio no se puede enviar";
 		}
 		if (ENVIO.getOrDefault(j.getUUID(), 0) > ahora()) {
-			decir(j, "Espera unos segundos antes de enviar otro sitio");
-			return;
+			return "Espera unos segundos antes de enviar otro sitio";
 		}
 		List<ServerPlayer> para = Parcelas.idsDeAmigos(j.getUUID()).stream().filter(id -> (p.quien() == null || p.quien().equals(id)) && mutuos(j.getUUID(), id) && enLinea(j, id))
 			.map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).toList();
 		if (para.isEmpty()) {
-			decir(j, p.quien() == null ? "Ahora no hay ningún amigo en línea" : Parcelas.nombre(p.quien()) + " ya no está en línea");
-			return;
+			return p.quien() == null ? "Ahora no hay ningún amigo en línea" : Parcelas.nombre(p.quien()) + " ya no está en línea";
 		}
 		ENVIO.put(j.getUUID(), ahora() + ENTRE_SITIOS);
 		SitioPayload sitio = new SitioPayload(j.getUUID(), j.getGameProfile().name(), limpio(p.nombre()), p.mundo(), p.x(), p.y(), p.z(), false);
@@ -340,7 +345,62 @@ public final class Amigos {
 				entregar(a, sitio);
 			}
 		}
-		decir(j, para.size() == 1 ? "Sitio enviado a " + para.getFirst().getGameProfile().name() : "Sitio enviado a " + para.size() + " amigos");
+		return para.size() == 1 ? "Sitio enviado a " + para.getFirst().getGameProfile().name() : "Sitio enviado a " + para.size() + " amigos";
+	}
+
+	// ---- La ficha de un amigo en Bedrock: lo que en Java se hace desde el mapa ----
+
+	/** Envía el sitio en el que está. @param quien null para todos sus amigos en línea */
+	static String enviarDonde(ServerPlayer j, UUID quien) {
+		return atendible(j) ? repartir(j, new SitioPayload(quien, "", "", j.level().dimension(), j.getBlockX(), j.getBlockY(), j.getBlockZ(), false)) : "Espera unos segundos antes de enviar otro sitio";
+	}
+
+	/** @param frase lo que acaba de pasar, o vacío */
+	static void ficha(ServerPlayer j, UUID id, String frase) {
+		String nombre = Parcelas.nombre(id);
+		if (!Parcelas.esAmigo(j.getUUID(), id)) {
+			Ventanas.amigo(j);
+			return;
+		}
+		ServerPlayer q = enLinea(j, id) ? CalvosCraft.servidor().getPlayerList().getPlayer(id) : null;
+		boolean mutuo = mutuos(j.getUUID(), id), escondido = Parcelas.cuenta(j.getUUID()).escondidos.contains(id), seVe = q != null && seVen(j, q) && localizable(q, j);
+		List<String> l = new ArrayList<>();
+		if (!frase.isEmpty()) {
+			l.add("§e" + frase + (frase.endsWith(".") ? "" : ".") + "\n");
+		}
+		l.add("§f" + (q == null ? "Sin conexión" : Perfil.donde(j, q)) + ".");
+		if (!mutuo) {
+			l.add("§7Aún no te ha añadido. Cuando lo haga, podréis ver dónde está cada uno.");
+		} else if (oculto(j)) {
+			l.add("§7Has elegido que tus amigos no te vean, así que tampoco ves dónde están.");
+		} else if (escondido) {
+			l.add("§7No ve dónde estás. Tampoco ves dónde está.");
+		} else if (q != null && !seVe) {
+			l.add("§7Ahora no se puede saber dónde está.");
+		}
+		List<Formularios.Boton> botones = new ArrayList<>();
+		if (seVe && q.level() == j.level()) {
+			botones.add(new Formularios.Boton("§fGuíame\n§rUna flecha señala dónde está ahora", Formularios.imagen("compass"), () -> {
+				if (q.level() == j.level() && seVen(j, q) && localizable(q, j)) {
+					Seguimiento.sitio(j, nombre, q.level().dimension(), q.blockPosition());
+				} else {
+					ficha(j, id, "Ahora no se puede saber dónde está");
+				}
+			}));
+		}
+		if (q != null) {
+			botones.add(new Formularios.Boton("§fIr con " + nombre + "\n§rRecibirá tu petición", Formularios.imagen("ender_pearl"), () -> CalvosCraft.servidor().getCommands().performPrefixedCommand(j.createCommandSourceStack(), "ir " + nombre)));
+			if (mutuo) {
+				botones.add(new Formularios.Boton("§fEnviarle mi ubicación\n§rPodrá seguir una flecha hasta aquí", Formularios.imagen("filled_map"), () -> ficha(j, id, enviarDonde(j, id))));
+			}
+		}
+		if (mutuo) {
+			botones.add(new Formularios.Boton(escondido ? "§fDejar que vea dónde estoy" : "§fOcultarle dónde estoy", Formularios.imagen("ender_eye"), () -> ficha(j, id, esconder(j.getUUID(), id))));
+		}
+		botones.add(new Formularios.Boton("§cQuitar de mis amigos", "ui/cancel", () -> CalvosCraft.servidor().getCommands().performPrefixedCommand(j.createCommandSourceStack(), "amigos quitar " + nombre + " 0")));
+		botones.add(new Formularios.Boton("§fVolver", null, () -> Perfil.abrir(j, "amigos")));
+		Formularios.lista(j, Texto.de(nombre), String.join("\n", l) + "\n", botones, () -> true, () -> {
+		});
 	}
 
 	/** El nombre lo escribe un jugador: sin colores, dibujos ni saltos de línea. */
