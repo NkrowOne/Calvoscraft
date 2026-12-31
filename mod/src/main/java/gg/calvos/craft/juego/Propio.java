@@ -50,7 +50,7 @@ public final class Propio {
 		return !i.isEmpty() && (Armas.suya(j.getUUID(), i) || Feria.suyo(j.getUUID(), i));
 	}
 
-	static void registrar() {
+	public static void registrar() {
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> {
 			if (!vivo) {
 				devolver(antes, ahora);

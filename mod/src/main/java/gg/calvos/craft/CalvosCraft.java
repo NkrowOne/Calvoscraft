@@ -61,6 +61,8 @@ import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Perfil;
 import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Propio;
+import gg.calvos.craft.juego.Prueba;
 import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Rehechos;
 import gg.calvos.craft.juego.Reinicio;
@@ -187,6 +189,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Calvomatica.registrar();
 		Armas.registrar();
 		Feria.registrar();
+		Propio.registrar();
 		Taller.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
@@ -205,6 +208,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			ServerLifecycleEvents.SERVER_STARTED.register(s -> CuentasFloodgate.preparar());
 		}
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+			Prueba.terminarTodas(s);
 			Reinicio.recoger();
 			Noria.desmontarTodos(s.overworld());
 			Calvomatica.cerrar(null);
@@ -227,6 +231,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Economia.tick(s);
 			Misiones.tick(s);
 			Zonas.tick(s);
+			Prueba.tick(s); // Antes de los que guardan el inventario.
 			Obra.tick(s);
 			Juegos.tick(s);
 			Carga.tick(s);
@@ -263,6 +268,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
+		ServerPlayerEvents.JOIN.register(Prueba::limpiar);
 		ServerPlayerEvents.JOIN.register(Juegos::recuperar);
 		ServerPlayerEvents.JOIN.register(Obra::deshacer);
 		ServerPlayerEvents.JOIN.register(Administradores::entrar);
@@ -272,6 +278,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> ObjetoBase.renacer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
+			Prueba.limpiar(j);
 			Paqueteria.salir(j);
 			Juegos.desconectar(j);
 			Obra.deshacer(j);

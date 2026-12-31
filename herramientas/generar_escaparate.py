@@ -27,7 +27,7 @@ SUELO = 125.5
 CABE = (80, 80)
 #: Desde cuánto por encima se mira, en grados.
 CABECEO = 14
-TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "arsenal")}
+TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "instrumentos", "arsenal")}
 VACIOS = {"pompa"}
 #: Los platos sin escultura: el dibujo del juego, con cuerpo y vaivén, para que siempre se vea de cara. La clave es la de Armeria.java.
 PLATOS = {

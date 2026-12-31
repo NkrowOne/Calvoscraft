@@ -98,10 +98,10 @@ final class Arsenal {
 				return List.of(new Accion(Aspectos.queHace(this.jugador, a), !Aspectos.puede(this.jugador, a) ? Tono.GRIS : Aspectos.lleva(this.jugador, a) ? Tono.AZUL : Tono.ORO, j -> this.contestar(Aspectos.cambiar(j, a))));
 			}
 			int falta = a.precio() - this.tengo();
-			return List.of(new Accion("Comprar por " + Texto.numero(a.precio()) + " monedas", falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
+			return List.of(new Accion("Comprar por ¤" + Texto.numero(a.precio()), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
 				if (falta > 0) {
-					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
-				} else if (this.confirmado("aspecto " + a.clave(), Texto.numero(a.precio()) + " monedas")) {
+					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+				} else if (this.confirmado("aspecto " + a.clave(), "¤" + Texto.numero(a.precio()))) {
 					String dice = Aspectos.comprar(j, a);
 					// Con el arma en la mano, se le pone en el momento.
 					this.contestar(Aspectos.tiene(j, a) && Aspectos.puede(j, a) && !Aspectos.lleva(j, a) ? "Comprado. " + Aspectos.cambiar(j, a) : dice);

@@ -1,0 +1,82 @@
+{
+	"instrumento.electrica_0": {
+		"sounds": [
+			"calvoscraft:instrumento/electrica_0"
+		]
+	},
+	"instrumento.electrica_1": {
+		"sounds": [
+			"calvoscraft:instrumento/electrica_1"
+		]
+	},
+	"instrumento.saxofon_0": {
+		"sounds": [
+			"calvoscraft:instrumento/saxofon_0"
+		]
+	},
+	"instrumento.saxofon_1": {
+		"sounds": [
+			"calvoscraft:instrumento/saxofon_1"
+		]
+	},
+	"instrumento.violin_0": {
+		"sounds": [
+			"calvoscraft:instrumento/violin_0"
+		]
+	},
+	"instrumento.violin_1": {
+		"sounds": [
+			"calvoscraft:instrumento/violin_1"
+		]
+	},
+	"instrumento.acordeon_0": {
+		"sounds": [
+			"calvoscraft:instrumento/acordeon_0"
+		]
+	},
+	"instrumento.acordeon_1": {
+		"sounds": [
+			"calvoscraft:instrumento/acordeon_1"
+		]
+	},
+	"instrumento.keytar_0": {
+		"sounds": [
+			"calvoscraft:instrumento/keytar_0"
+		]
+	},
+	"instrumento.keytar_1": {
+		"sounds": [
+			"calvoscraft:instrumento/keytar_1"
+		]
+	},
+	"instrumento.maracas_0": {
+		"sounds": [
+			"calvoscraft:instrumento/maracas_0"
+		]
+	},
+	"instrumento.maracas_1": {
+		"sounds": [
+			"calvoscraft:instrumento/maracas_1"
+		]
+	},
+	"instrumento.pandereta_0": {
+		"sounds": [
+			"calvoscraft:instrumento/pandereta_0"
+		]
+	},
+	"instrumento.pandereta_1": {
+		"sounds": [
+			"calvoscraft:instrumento/pandereta_1"
+		]
+	},
+	"instrumento.triangulo_0": {
+		"sounds": [
+			"calvoscraft:instrumento/triangulo_0"
+		]
+	},
+	"instrumento.triangulo_1": {
+		"sounds": [
+			"calvoscraft:instrumento/triangulo_1"
+		]
+	}
+}
