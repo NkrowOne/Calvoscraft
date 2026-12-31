@@ -47,7 +47,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul", "mochila", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "suerte", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
+			"perfil", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "suerte", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "tesoro", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
 		}) {
@@ -112,6 +112,8 @@ public final class Ordenes {
 		costumbre("concurso", "concursos", "obras", "votar", "obra", "contest");
 		costumbre("caza", "cazar", "nochedecaza", "criaturas", "monstruos", "hunt");
 		costumbre("descubrir", "descubre", "lugares", "lugar", "ruta", "turismo", "estatuas", "monumentos");
+		costumbre("descubrir mundo", "exploracion", "construcciones", "estructuras", "mundolibre");
+		costumbre("tesoro", "tesoros", "mapatesoro", "mapadeltesoro", "cabecilla", "cabecillas");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");
