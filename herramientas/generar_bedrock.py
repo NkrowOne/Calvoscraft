@@ -335,11 +335,12 @@ def monedas_suerte():
     lista = lambda n: [int(q) for q in re.search(rf"\b{n} = \{{(.+?)\}};", java)[1].split(",")]
     tres, dos, apuestas = lista("TRES"), lista("DOS"), sorted({int(q) for q in re.findall(r'new Tema\("\w+", (\d+)', java)})
     assert apuestas == [10, 25, 50]
-    grandes = {(v * a, 1.1) for v in tres[1:4] for a in apuestas}
-    normales = {(v * a, 0.8) for v in {*tres[1:], *dos} - {0} for a in apuestas}
+    premios = {(v * a, 1.3) for v in tres[1:4] for a in apuestas} | {(v * a, 1.1) for v in {*tres[4:], *dos} - {0} for a in apuestas}
     rueda = {(v, 2) for v in lista("GAJOS") if v > 0}
     pagos = [(f"&c&l-{a}¤", 0.8, True) for a in apuestas] + [(f"&c&l-{re.search(r'PRECIO_RUEDA = (.+?);', java)[1]}¤", 1.6, True)]
-    return pagos + [(f"&e&l+{v}¤", e, True) for v, e in sorted(grandes | normales | rueda, key=lambda q: q[::-1])]
+    fichas = re.search(r"TIRADAS_FICHA = (\d+);", java)[1]
+    avisos = [(t, 2, True) for t in (f"&d&l{fichas} TIRADAS GRATIS\n&fpara la Calvomática", "&f&lSUERTE\n&fla próxima vez", "&a&l¡OTRA VEZ!")]
+    return pagos + [(f"&a&l+{v}¤", e, True) for v, e in sorted(premios | rueda, key=lambda q: q[::-1])] + avisos
 
 
 def senales():

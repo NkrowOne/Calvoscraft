@@ -32,6 +32,15 @@
      ]
     },
     {
+     "icono": "calvoscraft:premio_tragaperras",
+     "titulo": "Sala de la Suerte",
+     "cambios": [
+      "Cada tragaperras tiene sus propios sonidos, y su menú enseña los símbolos y los premios.",
+      "Las tragaperras dan premio más a menudo.",
+      "La rueda tiene dos casillas de &e¤100&f, y la de la Calvomática da tres tiradas en lugar de una."
+     ]
+    },
+    {
      "icono": "calvoscraft:arma/electrica",
      "titulo": "Radio Calvos",
      "cambios": [
