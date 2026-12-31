@@ -1400,7 +1400,7 @@ public final class Juegos {
 			barra.setProgress(Mth.clamp(partida.queda(), 0, 1));
 			barra.setName(Texto.de(partida.barra()));
 			for (Jugador p : partida.todos) {
-				String linea = DENTRO.containsKey(Partida.id(p)) ? partida.linea(p) : "";
+				String linea = sigue(p) ? partida.linea(p) : "";
 				if (!linea.isEmpty()) {
 					encima(p.j, linea);
 				}
@@ -1437,7 +1437,7 @@ public final class Juegos {
 		partida.rematar();
 		boolean enGrupo = partida instanceof Guardia g ? g.enGrupo() : partida.jugaban() >= GRUPO;
 		for (Jugador p : partida instanceof Guardia g ? g.cuentan() : partida.todos) {
-			if (p.juega && DENTRO.containsKey(Partida.id(p)) && p.participa()) {
+			if (p.juega && sigue(p) && p.participa()) {
 				Semana.sumar(p.j, "juegos", 1);
 				if (enGrupo) {
 					Semana.sumar(p.j, "grupo", 1);
@@ -1465,7 +1465,7 @@ public final class Juegos {
 		if (n == 1) {
 			int s = partida.marca();
 			Jugador p = partida.todos.stream().filter(x -> x.juega).findFirst().orElseThrow();
-			if (DENTRO.containsKey(Partida.id(p))) {
+			if (sigue(p)) {
 				var antes = Marcador.marca(partida.tipo.clave());
 				int mia = Marcador.propia(partida.tipo.clave(), Partida.id(p));
 				boolean mejor = s > 0 && Marcador.marcar(partida.tipo.clave(), Partida.id(p), s), supera = s > mia && mia > 0;
@@ -1482,7 +1482,7 @@ public final class Juegos {
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
 		for (Jugador p : partida.todos) {
 			// Quien se va a media partida o se queda quieto no cobra ni puntúa: así no compensa entrar y salir.
-			if (!p.juega || !DENTRO.containsKey(Partida.id(p)) || !p.participa()) {
+			if (!p.juega || !sigue(p) || !p.participa()) {
 				continue;
 			}
 			boolean gana = ganan.contains(p), segundo = !gana && p.puesto == 2 && n > 2;
@@ -1540,7 +1540,7 @@ public final class Juegos {
 
 	private static void quietos() {
 		for (Jugador p : partida.todos) {
-			if (p.juega && !p.participa() && DENTRO.containsKey(Partida.id(p))) {
+			if (p.juega && !p.participa() && sigue(p)) {
 				p.j.sendSystemMessage(Texto.aviso("&fEsta vez no recibes premio: apenas has participado en la partida."));
 			}
 		}
@@ -1549,7 +1549,7 @@ public final class Juegos {
 	/** Por equipos cobra lo mismo todo el que gana; con dos jugadores, la mitad. */
 	private static void repartirEquipos() {
 		List<Jugador> ganan = partida.ganan();
-		List<Jugador> l = partida.todos.stream().filter(p -> p.juega && DENTRO.containsKey(Partida.id(p))).toList();
+		List<Jugador> l = partida.todos.stream().filter(p -> p.juega && sigue(p)).toList();
 		boolean empate = ganan.size() == l.size() && l.size() > 1;
 		int parte = partida.jugaban() == 2 ? 2 : 1;
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
@@ -1588,7 +1588,7 @@ public final class Juegos {
 		boolean gana = partida.gana();
 		int n = (int) partida.jugaban();
 		int paga = !gana ? (PAGA_JUGAR + patio.porParte() * patio.superadas()) / (n == 1 ? 2 : 1) : n == 1 ? PAGA_JEFE_SOLO : Math.min(PAGA_JEFE_TOPE, PAGA_JEFE + PAGA_POR_CADA * n);
-		List<UUID> l = partida.todos.stream().filter(p -> p.juega && DENTRO.containsKey(Partida.id(p))).map(Partida::id).toList();
+		List<UUID> l = partida.todos.stream().filter(p -> p.juega && sigue(p)).map(Partida::id).toList();
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
 		// Los puntos de la semana son para quien juega con otros: si no, bastaría con repetir sin compañía.
 		List<UUID> participan = l.stream().filter(id -> DENTRO.get(id).participa()).toList();
