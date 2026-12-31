@@ -2,8 +2,11 @@ package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.Mallas.Malla;
@@ -16,18 +19,22 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
 
 /**
  * Las esculturas que no se mueven, guardadas en la memoria de la gráfica.
  * Mallas las copia enteras en cada fotograma. Aquí, las que llevan un rato en el mismo sitio se suben una vez, colocadas respecto a un ancla, y después solo se le dice a la gráfica cuáles dibujar.
- * Solo con sombreadores: sin ellos, la niebla del juego se calcula con el vértice sin mover y saldría mal. El cristal tampoco vale, porque hay que ordenarlo.
+ * Sin sombreadores, la niebla del juego se calcula con el vértice sin mover y saldría mal: por eso llevan su propio programa (core/escultura.vsh), que lo mueve antes. El cristal no vale, porque hay que ordenarlo.
  */
 public final class Fijas {
 	/** Cuántas veces seguidas hay que verla quieta, y cuántos bytes se suben como mucho en cada fotograma. */
@@ -36,7 +43,12 @@ public final class Fijas {
 	/** Vértices que se dibujan de una vez: hasta aquí bastan los índices cortos. */
 	private static final int JUNTOS = 60000;
 	/** Lo que puede bailar una pieza sin contar como movida, en bloques, y a cuánto del ancla se empieza de nuevo. */
+	/** Cuántas veces tiene que moverse una pieza para guardarla suelta, y desde cuántos vértices compensa: cada una es una orden aparte. */
+	private static final int INQUIETA = 20, GRANDE = 600;
 	private static final double POCO = 2e-3, LEJOS = 1024;
+
+	private static final RenderPipeline PROGRAMA = RenderPipeline.builder(RenderPipelines.ITEM_SNIPPET).withLocation(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "pipeline/escultura"))
+		.withVertexShader(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "core/escultura")).withShaderDefine("ALPHA_CUTOUT", 0.1F).withColorTargetState(ColorTargetState.DEFAULT).build();
 
 	private static final Map<VertexFormat, Almacen> ALMACENES = new HashMap<>();
 	/** Los que se han quedado pequeños: puede que la gráfica aún los esté usando. */
@@ -47,6 +59,11 @@ public final class Fijas {
 	private static boolean lleno;
 
 	private Fijas() {}
+
+	/** Al arrancar, para que el juego prepare el programa con los suyos. */
+	public static void registrar() {
+		RenderPipelines.registerOptional(PROGRAMA);
+	}
 
 	/** Una vez por fotograma. */
 	public static void fotograma() {
@@ -67,20 +84,21 @@ public final class Fijas {
 	public static Grupo acabar() {
 		Grupo g = actual;
 		actual = null;
-		return g == null || g.clases.isEmpty() ? null : g.cerrar();
+		return g == null || g.almacen == null ? null : g.cerrar();
 	}
 
 	/** @return si la dibujará la gráfica con lo que ya tiene */
 	static boolean poner(Malla malla, Matrix4f m, float escala, VertexFormat formato) {
 		Grupo g = actual;
-		if (g == null || malla.fija == Malla.NO) {
+		if (g == null || malla.fija == Malla.NO || !g.vale(formato)) {
 			return false;
 		}
 		if (malla.fija == Malla.SIN_MIRAR) {
 			// La tangente la añaden los sombreadores.
-			malla.fija = formato.contains("at_tangent") ? Malla.SI : Malla.NO;
+			boolean propio = !formato.contains("at_tangent");
+			malla.fija = Malla.SI;
 			for (Tramo t : malla.tramos) {
-				if (t.clase().hasBlending() || t.clase().sortOnUpload()) {
+				if (t.clase().hasBlending() || t.clase().sortOnUpload() || propio && t.clase().pipeline() != RenderPipelines.ITEM_CUTOUT) {
 					malla.fija = Malla.NO;
 				}
 			}
@@ -106,7 +124,7 @@ public final class Fijas {
 				malla.puestas.add(libre);
 			}
 			libre.estrenar(aqui, x, y, z);
-			return false;
+			return malla.movida++ > INQUIETA && g.propio && suelta(malla, m, escala, formato, g);
 		}
 		esta.vista = fotograma;
 		if (esta.almacen == null || esta.tanda != esta.almacen.tanda) {
@@ -124,6 +142,43 @@ public final class Fijas {
 		}
 		return true;
 	}
+
+	/** Una pieza grande que se mueve, como la noria: se guarda sin colocar, y cada fotograma solo se le dice a la gráfica dónde va. */
+	private static boolean suelta(Malla malla, Matrix4f m, float escala, VertexFormat formato, Grupo g) {
+		Puesta p = malla.suelta;
+		if (p == null) {
+			int vertices = 0;
+			for (Tramo t : malla.tramos) {
+				vertices += t.vertices();
+			}
+			if (vertices < GRANDE) {
+				return false;
+			}
+			malla.suelta = p = new Puesta();
+		}
+		Almacen a = ALMACENES.computeIfAbsent(formato, Almacen::new);
+		if (p.almacen == null || p.tanda != p.almacen.tanda) {
+			// En el propio ancla, solo con su tamaño: así las caras miran hacia donde dice el modelo.
+			p.estrenar(new Matrix4f().scaling(escala), a.x, a.y, a.z);
+			if (subido > SUBIDA || !a.guardar(malla, p, escala, g)) {
+				return false;
+			}
+		}
+		if (g.almacen != null && g.almacen != a) {
+			return false;
+		}
+		g.almacen = a;
+		Matrix4f giro = new Matrix4f(m).scale(1 / escala);
+		for (int i = 0; i < p.desde.length; i++) {
+			Tramo t = malla.tramos.get(i);
+			Trozos trozos = new Trozos();
+			trozos.poner(p.desde[i], t.vertices());
+			g.sueltas.add(new Suelta(t.clase(), trozos, giro));
+		}
+		return true;
+	}
+
+	private record Suelta(RenderType clase, Trozos trozos, Matrix4f giro) {}
 
 	/** Un sitio en el que está, o ha estado, una escultura. */
 	static final class Puesta {
@@ -292,13 +347,27 @@ public final class Fijas {
 	/** Lo que se dibuja de una vez, desde el jugador o desde el sol. */
 	public static final class Grupo {
 		private final Map<RenderType, Trozos> clases = new IdentityHashMap<>();
+		private final List<Suelta> sueltas = new ArrayList<>();
 		private final Vec3 ojo = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		private final Matrix4f sol = Sombreadores.sol(), inversa = this.sol == null ? null : new Matrix4f(this.sol).invertAffine(), cuenta = new Matrix4f();
 		private Almacen almacen;
 		private GpuBuffer memoria;
+		/** El programa propio solo sirve sin sombreadores, y si el juego ha podido prepararlo. */
+		private final boolean propio = !Sombreadores.puestos() && RenderSystem.getCompiledPipelineNullable(PROGRAMA) != null;
+
+		boolean vale(VertexFormat formato) {
+			return this.propio != formato.contains("at_tangent");
+		}
 
 		Grupo cerrar() {
 			this.memoria = this.almacen.memoria;
+			if (this.propio) {
+				Vector3f mueve = new Vector3f((float) (this.almacen.x - this.ojo.x), (float) (this.almacen.y - this.ojo.y), (float) (this.almacen.z - this.ojo.z));
+				GpuBufferSlice sitio = sitio(mueve, new Matrix4f());
+				this.clases.forEach((clase, trozos) -> preparar(clase, trozos, sitio));
+				this.sueltas.forEach(p -> preparar(p.clase, p.trozos, sitio(new Vector3f(), p.giro)));
+				return this;
+			}
 			Matrix4fStack pila = RenderSystem.getModelViewStack();
 			pila.pushMatrix();
 			if (this.sol != null) {
@@ -313,14 +382,27 @@ public final class Fijas {
 			return this;
 		}
 
+		/** Lo que el programa propio necesita saber: cuánto mover y, en el sitio de la textura, que aquí no se usa, cómo girar. */
+		private static GpuBufferSlice sitio(Vector3f mueve, Matrix4f giro) {
+			return RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1), mueve, giro);
+		}
+
+		private static void preparar(RenderType clase, Trozos trozos, GpuBufferSlice sitio) {
+			RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).getBuffer(trozos.juntar() / 4 * 6);
+			PreparedRenderType p = clase.prepare();
+			trozos.clase = new PreparedRenderType(p.name(), PROGRAMA, null, sitio, p.scissorState(), p.textures());
+		}
+
 		public void dibujar(RenderPass pasada) {
-			RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-			for (Trozos t : this.clases.values()) {
-				// La primera deja puesto todo lo demás: textura, programa y memoria.
-				t.clase.drawFromBuffer(new StagedVertexBuffer.ExecuteInfo(this.memoria, null, indices.type(), (int) (t.lista[0] >> 32), 0, (int) t.lista[0] / 4 * 6, PrimitiveTopology.QUADS), pasada);
-				for (int i = 1; i < t.cuantos; i++) {
-					pasada.drawIndexed((int) t.lista[i] / 4 * 6, 1, 0, (int) (t.lista[i] >> 32), 0);
-				}
+			this.clases.values().forEach(t -> this.dibujar(t, pasada));
+			this.sueltas.forEach(p -> this.dibujar(p.trozos, pasada));
+		}
+
+		private void dibujar(Trozos t, RenderPass pasada) {
+			// La primera deja puesto todo lo demás: textura, programa y memoria.
+			t.clase.drawFromBuffer(new StagedVertexBuffer.ExecuteInfo(this.memoria, null, RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).type(), (int) (t.lista[0] >> 32), 0, (int) t.lista[0] / 4 * 6, PrimitiveTopology.QUADS), pasada);
+			for (int i = 1; i < t.cuantos; i++) {
+				pasada.drawIndexed((int) t.lista[i] / 4 * 6, 1, 0, (int) (t.lista[i] >> 32), 0);
 			}
 		}
 	}

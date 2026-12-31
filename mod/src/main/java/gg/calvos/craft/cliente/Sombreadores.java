@@ -25,6 +25,18 @@ public final class Sombreadores {
 		return false;
 	}
 
+	/** Si el jugador tiene alguno puesto. */
+	static boolean puestos() {
+		if (hay) {
+			try {
+				return Iris.puestos();
+			} catch (LinkageError e) {
+				olvidar(e);
+			}
+		}
+		return false;
+	}
+
 	/** Cómo mira el sol al dibujar las sombras: va dentro de la postura de cada cosa. Nulo fuera de las sombras. */
 	static Matrix4f sol() {
 		if (hay) {
@@ -58,6 +70,10 @@ public final class Sombreadores {
 	private static final class Iris {
 		static boolean enSombras() {
 			return IrisApi.getInstance().isRenderingShadowPass();
+		}
+
+		static boolean puestos() {
+			return IrisApi.getInstance().isShaderPackInUse();
 		}
 
 		static Matrix4f sol() {
