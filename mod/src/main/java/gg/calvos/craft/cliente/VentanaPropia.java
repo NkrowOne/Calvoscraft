@@ -55,14 +55,118 @@ import net.minecraft.world.item.Items;
  * y lo que hace cada botón sigue siendo cosa del juego. Sin el modpack se ven las originales.
  */
 public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
-	static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575, CIELO = 0xFF8FBBE6;
-	static final int PANEL = 0xFF131D38, PANEL2 = 0xFF0F172D, CARTA = 0xFF1C2947, CARTA2 = 0xFF263963, HUNDIDA = 0xFF17223D, AZUL = 0xFF2B5C9E, AZUL2 = 0xFF1C3F75, BARRA = 0xFF7FB0E6, BARRA2 = 0xFF3F74BD, LINEA = 0xFF2B3C66;
-	private static final int NOCHE = 0x8C0A1022, PELIGRO = 0xFF4A2536, ROJO = 0xFFB23A3E, ROJO2 = 0xFF7E2430;
+	static final int BLANCO = 0xFFF4F7FF, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575, TINTA = 0xFF3E2608;
+	private static final int NOCHE = 0x8C0A1022, PELIGRO = 0xFF5A2430, PELIGRO2 = 0xFF7A3040, ROJO = 0xFFB23A3E, ROJO2 = 0xFF7E2430;
+	/** Los de la ventana que se está dibujando: cambian con su tema (Tinte). */
+	static int PANEL, PANEL2, CARTA, CARTA2, HUNDIDA, AZUL, AZUL2, BARRA, BARRA2, LINEA, OTRO, OTRO2, FILO, FILO_BOTON, SUAVE, APAGADO, CIELO, ACOMPANA;
+
+	static {
+		tintar(Tinte.AZUL);
+	}
+
+	static void tintar(Tinte t) {
+		Tinte botones = t == Tinte.ALERTA ? Tinte.AZUL : t;
+		PANEL = t.panel;
+		PANEL2 = t.panel2;
+		CARTA = t.carta;
+		CARTA2 = t.carta2;
+		HUNDIDA = t.hundida;
+		AZUL = t.cabecera;
+		AZUL2 = t.cabecera2;
+		BARRA = t.barra;
+		BARRA2 = t.barra2;
+		LINEA = t.linea;
+		OTRO = botones.boton;
+		OTRO2 = botones.boton2;
+		FILO = t.filo;
+		FILO_BOTON = botones.filo;
+		SUAVE = t.suave;
+		APAGADO = t.apagado;
+		CIELO = t.cielo;
+		ACOMPANA = t.acompana;
+	}
+
+	// ---- Las formas que comparten todas ----
+
+	/** El panel, con su sombra y su marco. */
+	static void marco(Pintor p, float x, float y, float w, float h) {
+		p.caja(x - 3, y + 4, w + 6, h + 4, 18, 0x66000000);
+		p.caja(x - 2, y - 2, w + 4, h + 4, 16, FILO, ARGB.srgbLerp(.55F, FILO, PANEL2), false);
+		p.caja(x, y, w, h, 14, PANEL, PANEL2, false);
+	}
+
+	/** La cabecera con el paisaje de su tema. @param cual el nombre de la escena, y su medida */
+	static void cabecera(Pintor p, float x, float y, float w, float h, String cual, int ancho, int alto) {
+		p.caja(x, y, w, h, 14, AZUL, AZUL2, true);
+		p.caja(x, y + h - 15, w, 15, 0, AZUL, AZUL2, true);
+		p.imagenDe("escena/brillo", x + w * .58F - 210, y - 40, 420, 200, ARGB.color(46, BARRA));
+		p.caja(x + 14, y + 1, w - 28, 1, 0, 0x40FFFFFF);
+		if (cual != null) {
+			p.imagenDe("escena/" + cual, x + w - ancho, y + h - alto, ancho, alto, 0xFFFFFFFF);
+		}
+	}
+
+	/** Debajo de la cabecera: su filo de luz y la sombra que echa en el panel. */
+	static void bajoCabecera(Pintor p, float x, float y, float w) {
+		p.caja(x, y, w, 14, 0, 0x50000000, 0x00000000, false);
+		p.caja(x, y - 1, w, 1.5F, 0, FILO);
+	}
+
+	/** Una tarjeta en relieve. @param sobre y hundido, de 0 a 1 */
+	static void tarjeta(Pintor p, float x, float y, float w, float h, int color, int claro, int filo, float sobre, float hundido) {
+		float baja = 2 * hundido;
+		p.caja(x, y + 1, w, h + 2, 10, 0x55000000);
+		p.caja(x, y + baja, w, h - baja, 10, ARGB.srgbLerp(.38F, color, 0xFF000000));
+		float alto = h - 3;
+		p.caja(x, y + baja, w, alto, 10, ARGB.srgbLerp(sobre, ARGB.srgbLerp(.45F, color, claro), ARGB.srgbLerp(.12F, claro, 0xFFFFFFFF)), ARGB.srgbLerp(sobre, color, claro), false);
+		p.caja(x + 9, y + baja + 1, w - 18, 1, 0, 0x2EFFFFFF);
+		p.borde(x, y + baja, w, alto, 10, sobre > .02F ? 1.5F : 1, ARGB.srgbLerp(sobre, ARGB.srgbLerp(.5F, color, filo), filo));
+	}
+
+	/** Un botón macizo, con su canto. */
+	static void macizo(Pintor p, float x, float y, float w, float h, int arriba, int abajo, int filo, float sobre, float hundido) {
+		float baja = 2 * hundido, luz = .16F * sobre;
+		p.caja(x, y + baja, w, h - baja, 8, ARGB.srgbLerp(.45F, abajo, 0xFF000000));
+		p.caja(x, y + baja, w, h - 3, 8, ARGB.srgbLerp(luz, arriba, 0xFFFFFFFF), ARGB.srgbLerp(luz, abajo, 0xFFFFFFFF), false);
+		p.borde(x, y + baja, w, h - 3, 8, 1, ARGB.srgbLerp(sobre, filo, 0xFFFFFFFF));
+	}
+
+	static void dorado(Pintor p, float x, float y, float w, float h, float sobre, float hundido) {
+		macizo(p, x, y, w, h, 0xFFFFDC7C, 0xFFF2AE38, 0xFFFFEDB4, sobre, hundido);
+	}
+
+	/** Donde se lee algo que no se pulsa: metido hacia dentro. */
+	static void hueco(Pintor p, float x, float y, float w, float h) {
+		p.caja(x, y, w, h, 9, ARGB.srgbLerp(.35F, HUNDIDA, 0xFF000000), HUNDIDA, false);
+		p.borde(x, y, w, h, 9, 1, ARGB.srgbLerp(.35F, HUNDIDA, LINEA));
+	}
+
+	/** Una figura con su resplandor detrás y su sombra en el suelo. */
+	static void posada(Pintor p, String figura, float cx, float cy, float lado, float sobre) {
+		int halo = Math.round(lado * 1.75F), real = Math.round(lado + 4 * sobre);
+		p.imagenDe("escena/brillo", cx - halo / 2F, cy - halo / 2F, halo, halo, ARGB.color(Math.round(62 + 60 * sobre), BARRA));
+		p.imagenDe("escena/brillo", cx - lado * .5F, cy + lado * .30F, Math.round(lado), Math.round(lado * .34F), 0xA0000000);
+		p.figura(figura, cx - real / 2F, cy - real / 2F - 2 * sobre, real);
+	}
+
+	/** El nombre de una sección, con una línea que se pierde hacia la derecha. */
+	static void seccion(Pintor p, String t, float x, float base, float w) {
+		p.caja(x, base - 10, 3, 12, 1.5F, ORO);
+		p.texto("gruesa_13", t, x + 10, base, CIELO);
+		float n = p.mide("gruesa_13", t) + 20;
+		if (w > n + 10) {
+			p.caja(x + n, base - 5, w - n, 1, 0, LINEA, ARGB.color(0, LINEA), true);
+		}
+	}
+
 	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
 	private static long ultima;
 
 	private final MultiActionDialog datos;
 	private final Map<String, String> marcas;
+	/** Si es «Mi perfil», quien reparte sus botones en pestañas; si no, null. */
+	private final PerfilPropio perfil;
+	private final Tinte tinte;
 	private List<Casilla> casillas;
 	private List<Boton> botones;
 	private Boton salida;
@@ -87,6 +191,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		super(anterior, datos, conexion);
 		this.datos = datos;
 		this.marcas = Marca.leer(datos.common().title());
+		this.tinte = this.marcas.containsKey("peligro") || plano(datos.common().title()).startsWith("¿Seguro") ? Tinte.ALERTA : Tinte.por(this.marcas.get("figura"));
+		this.perfil = this.marcas.containsKey("perfil") ? new PerfilPropio(this, this.marcas) : null;
+	}
+
+	List<Boton> botones() {
+		return this.botones;
 	}
 
 	// ---- Lo que da el juego ----
@@ -140,6 +250,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.onClose();
 			return true;
 		}
+		if (this.perfil != null && CalvosCraftCliente.esPerfil(e)) {
+			this.onClose();
+			return true;
+		}
 		if (this.getFocused() instanceof EditBox && (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER)) {
 			Boton b = this.sueltos().stream().filter(q -> q.principal).findFirst().orElse(null);
 			if (b != null) {
@@ -190,6 +304,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 		}
 		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
+		if (this.perfil != null && this.perfil.cerrarAvisos(x, y)) {
+			return true;
+		}
 		if (this.tope > .5F && Math.abs(x - this.barraX - 2) < 7 && y >= this.barraY && y <= this.barraY + this.barraH) {
 			float largo = this.barraH - this.recorrido, sitio = this.barraY + this.recorrido * this.baja / this.tope;
 			this.agarre = y >= sitio && y <= sitio + largo ? y - this.recorrido * this.baja / this.tope : this.barraY + largo / 2;
@@ -286,9 +403,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** El texto que acompaña al principal: algo menos claro, pero cómodo de leer. */
-	private static final int ACOMPANA = 0xFFC3D0EC;
 
-	private static String plano(Component c) {
+	static String plano(Component c) {
 		return c.getString().strip();
 	}
 
@@ -315,7 +431,21 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	/** El panel de la lista de jugadores, con la cabecera azul. */
 	private void panel(Pintor p) {
+		tintar(this.tinte);
+		this.pintarPanel(p);
+	}
+
+	private void pintarPanel(Pintor p) {
 		this.sitio = p.ancho;
+		if (this.perfil != null) {
+			p.caja(0, 0, p.ancho, p.alto, 0, NOCHE);
+			float[] q = this.perfil.pintar(p, this.salida);
+			this.panelX = q[0];
+			this.panelY = q[1];
+			this.panelW = q[2];
+			this.panelH = q[3];
+			return;
+		}
 		int ancho = this.ancho(p), cab = 52, m = 16;
 		List<Pieza> cuerpo = this.cuerpo(p, ancho - 2 * m);
 		float alto = alto(cuerpo, 10), pie = this.paginas() ? 44 : 0, total = Math.min(p.alto - 32, cab + m + alto + m + pie);
@@ -325,11 +455,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.panelW = ancho;
 		this.panelH = total;
 		p.caja(0, 0, p.ancho, p.alto, 0, NOCHE);
-		p.caja(x - 1, y + 3, ancho + 2, total + 2, 15, 0x55000000);
-		p.caja(x, y, ancho, total, 14, PANEL, PANEL2, false);
-		boolean peligro = this.marcas.containsKey("peligro");
-		p.caja(x, y, ancho, cab, 14, peligro ? ROJO : AZUL, peligro ? ROJO2 : AZUL2, true);
-		p.caja(x, y + cab - 15, ancho, 15, 0, peligro ? ROJO : AZUL, peligro ? ROJO2 : AZUL2, true);
+		String figura = this.marcas.get("figura");
+		boolean alerta = this.tinte == Tinte.ALERTA && !this.marcas.containsKey("peligro");
+		// El paisaje, solo si no se mete debajo del nombre.
+		boolean cabePaisaje = this.tinte.escena != null && p.mide("gruesa_18", plano(this.title)) + (figura != null ? 80 : 20) < ancho - 230;
+		marco(p, x, y, ancho, total);
+		cabecera(p, x, y, ancho, cab, cabePaisaje ? this.tinte.escena + "_c" : null, Math.min(420, ancho), 52);
+		bajoCabecera(p, x, y + cab, ancho);
 		float tx = x + 20, cabe = ancho - 40;
 		if (this.salida != null) {
 			boolean volver = this.salida.marcas.containsKey("volver");
@@ -337,9 +469,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			tx += volver ? 34 : 0;
 			cabe -= 34;
 		}
-		String figura = this.marcas.get("figura");
-		if (figura != null) {
-			p.figura(figura, tx - 8, y - 12, 60); // Asoma un poco por encima del panel.
+		if (alerta) {
+			p.imagenDe("ventana/alerta", tx - 6, y - 8, 56, 0xFFFFFFFF);
+			tx += 60;
+			cabe -= 60;
+		} else if (figura != null) {
+			posada(p, figura, tx + 22, y + 18, 60, 0); // Asoma un poco por encima del panel.
 			tx += 60;
 			cabe -= 60;
 		}
@@ -410,8 +545,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private void redondo(Pintor p, Boton b, String icono, float x, float y, int lado) {
 		this.colocar(b, x, y, lado, lado);
 		float h = b.hundido;
-		p.caja(x + h, y + h, lado - 2 * h, lado - 2 * h, 8, ARGB.srgbLerp(b.sobre * (1 - h), !b.marcas.containsKey("siguiente") && !b.marcas.containsKey("anterior") ? 0x260A1838 : CARTA, !b.marcas.containsKey("siguiente") && !b.marcas.containsKey("anterior") ? 0x590A1838 : CARTA2));
-		p.icono(icono, x + lado / 2F, y + lado / 2F, 14, 0xFFFFFFFF);
+		if (b.marcas.containsKey("siguiente") || b.marcas.containsKey("anterior")) {
+			macizo(p, x, y, lado, lado, OTRO, OTRO2, FILO_BOTON, b.sobre, h);
+		} else {
+			p.caja(x + h, y + h, lado - 2 * h, lado - 2 * h, 8, ARGB.srgbLerp(b.sobre, 0x70081024, 0xB0081024));
+			p.borde(x + h, y + h, lado - 2 * h, lado - 2 * h, 8, 1, ARGB.srgbLerp(b.sobre, 0x30FFFFFF, 0x90FFFFFF));
+		}
+		p.icono(icono, x + lado / 2F, y + lado / 2F + (b.marcas.containsKey("siguiente") || b.marcas.containsKey("anterior") ? 2 * h - 1.5F : 0), 14, 0xFFFFFFFF);
 	}
 
 	private static float alto(List<Pieza> l, float aire) {
@@ -571,7 +711,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
-			p.caja(x, y, w, 50, 9, HUNDIDA);
+			hueco(p, x, y, w, 50);
 			p.objeto(this.que, x + 27, y + 25, 32);
 			if (this.texto != null) {
 				this.texto.pintar(p, x + 54, y + 25 - this.texto.alto() / 2, w);
@@ -609,7 +749,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
-			p.caja(x, y, w, this.alto(), 9, HUNDIDA);
+			hueco(p, x, y, w, this.alto());
 			p.objeto(this.icono, x + LADO / 2F, y + 29, 32);
 			p.texto("gruesa_15", this.titulo, x + LADO, y + 24, BLANCO);
 			float cy = y + CABEZA;
@@ -848,7 +988,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				List<Component> s = c.getSiblings();
 				float cx = x + i * (cada + 8);
 				String cuanto = plano(s.get(1));
-				p.caja(cx, y, cada, 56, 9, HUNDIDA);
+				hueco(p, cx, y, cada, 56);
 				float tx = cx + 14, cabe = cada - 24;
 				if (Marca.leer(c).containsKey("cara")) {
 					p.cara(piel(cuanto), true, cx + 12, y + 12, 32, 6, HUNDIDA);
@@ -875,7 +1015,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
-			p.caja(x, y, w, ALTO, 9, HUNDIDA);
+			hueco(p, x, y, w, ALTO);
 			float cada = Math.min(CAJON, (w - 32) / 3), suelo = y + ALTO;
 			for (int i = 0; i < 3; i++) {
 				float cx = x + w / 2 + (i == 0 ? 0 : i == 1 ? -1 : 1) * (cada + 6), techo = suelo - SUBE[i];
@@ -927,7 +1067,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
-			p.caja(x, y, w, this.alto(), 9, HUNDIDA);
+			hueco(p, x, y, w, this.alto());
 			for (int i = 0; i < this.columnas.length; i++) {
 				p.texto("gruesa_10", this.columnas[i], x + this.sitios[i], y + 16, APAGADO);
 			}
@@ -958,7 +1098,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
-	private static Identifier piel(String nombre) {
+	static Identifier piel(String nombre) {
 		var c = Minecraft.getInstance().getConnection();
 		var i = c == null ? null : c.getPlayerInfo(nombre);
 		return (i != null ? i.getSkin() : DefaultPlayerSkin.get(UUIDUtil.createOfflinePlayerUUID(nombre))).body().texturePath();
@@ -984,7 +1124,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** Donde responde al ratón, en las medidas del juego y sin lo que tape el desplazamiento. */
-	private void colocar(AbstractWidget q, float x, float y, float w, float h) {
+	void colocar(AbstractWidget q, float x, float y, float w, float h) {
 		float u = this.unidad, arriba = Math.max(y, this.techo), abajo = Math.min(y + h, this.suelo);
 		q.setRectangle(Math.round(w * u), Math.max(0, Math.round((abajo - arriba) * u)), Math.round(x * u), Math.round(arriba * u));
 	}
@@ -1094,8 +1234,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			for (List<Map.Entry<String, List<Boton>>> fila : this.filas()) {
 				float gx = x;
 				for (Map.Entry<String, List<Boton>> g : fila) {
-					p.caja(gx, y, cada, alto(fila), 9, HUNDIDA);
-					p.texto("gruesa_13", g.getKey(), gx + 14, y + 22, BARRA);
+					hueco(p, gx, y, cada, alto(fila));
+					seccion(p, g.getKey(), gx + 14, y + 22, cada - 26);
 					float by = y + TITULO;
 					for (Boton b : g.getValue()) {
 						VentanaPropia.this.colocar(b, gx + BORDE, by, cada - 2 * BORDE, LINEA);
@@ -1137,16 +1277,16 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
-	private final class Boton extends AbstractButton {
+	final class Boton extends AbstractButton {
 		private final Supplier<Optional<ClickEvent>> accion;
-		private final Map<String, String> marcas;
-		private final String ayuda;
+		final Map<String, String> marcas;
+		final String ayuda;
 		private final List<Trozo> trozos;
 		private final int medida;
 		/** Borra o deshace algo: sale en rojo. Y «quitar»: el nombre acaba en un aspa. */
 		private final boolean peligro, quitar;
 		private final boolean soloCierra;
-		private boolean cortado;
+		boolean cortado;
 		boolean principal;
 		/** La explicación entera, si la ventana le hace sitio. */
 		List<String> lineas;
@@ -1184,24 +1324,24 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		void pintar(Pintor p, float x, float y, float w, float h) {
 			float s = this.sobre, k = this.hundido;
-			x += k;
-			y += k;
-			w -= 2 * k;
-			h -= 2 * k;
+			boolean lleno = this.principal || !this.conDibujo();
 			if (this.principal) {
-				p.caja(x, y, w, h, 9, ARGB.srgbLerp(k, ARGB.srgbLerp(s, AZUL, 0xFF3A72BE), AZUL2), ARGB.srgbLerp(k, ARGB.srgbLerp(s, 0xFF244E89, 0xFF2F62A8), AZUL2), false);
+				dorado(p, x, y, w, h, s, k);
+			} else if (!this.conDibujo()) {
+				this.lleno(p, x, y, w, h);
+			} else if (this.peligro) {
+				tarjeta(p, x, y, w, h, PELIGRO, PELIGRO2, CORAL, s, k);
 			} else {
-				p.caja(x, y, w, h, 9, ARGB.srgbLerp(k, ARGB.srgbLerp(s, CARTA, this.peligro ? PELIGRO : CARTA2), HUNDIDA));
+				tarjeta(p, x, y, w, h, CARTA, CARTA2, BARRA, s, k);
 			}
-			if (s > .02F) {
-				p.borde(x, y, w, h, 9, 1.5F, ARGB.color(Math.round(255 * s), this.peligro ? CORAL : BARRA));
-			}
+			y += 2 * k - 1.5F;
+			int nota = this.principal ? 0xFF6B4713 : lleno ? 0xFFEAF0FF : this.peligro ? 0xFFF0C4C4 : SUAVE, flecha = this.principal ? TINTA : ARGB.srgbLerp(s, BARRA, BLANCO);
 			boolean dibujo = this.conDibujo(), figura = this.marcas.containsKey("figura");
 			float tx = x + (figura ? 80 : dibujo ? 54 : 12), cabe = w - (figura ? 100 : dibujo ? 80 : 24) - (this.quitar ? 20 : 0);
 			if (figura) {
-				p.figura(this.marcas.get("figura"), x + 6 - 2 * s, y + h / 2 - 34 - 2 * s, Math.round(68 + 4 * s));
+				posada(p, this.marcas.get("figura"), x + 40, y + h / 2, 66, s);
 			} else if (this.marcas.containsKey("cara")) {
-				p.cara(piel(this.marcas.get("cara")), true, x + 13, y + h / 2 - 14, 28, 6, ARGB.srgbLerp(k, ARGB.srgbLerp(s, CARTA, this.peligro ? PELIGRO : CARTA2), HUNDIDA));
+				p.cara(piel(this.marcas.get("cara")), true, x + 13, y + h / 2 - 14, 28, 6, this.principal ? 0xFFF8C55A : this.peligro ? PELIGRO : ARGB.srgbLerp(.4F + .6F * s, CARTA, CARTA2));
 			} else if (this.marcas.containsKey("imagen")) {
 				boolean corona = this.marcas.get("imagen").equals("corona");
 				p.imagen(this.marcas.get("imagen"), x + (corona ? 14 : 13), y + h / 2 - (corona ? 13 : 10.5F), corona ? 26 : 28, corona ? 26 : 21, corona ? ORO : 0xFFFFFFFF);
@@ -1214,36 +1354,48 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				float ly = y + (h - 27 - (salto - 1) * this.lineas.size()) / 2 + 17;
 				this.nombre(p, tx, ly, cabe, false);
 				for (String l : this.lineas) {
-					p.texto(this.letra(), l, tx, ly += salto, this.principal ? 0xFFC9DBF5 : SUAVE);
+					p.texto(this.letra(), l, tx, ly += salto, nota);
 				}
-				p.icono("siguiente", x + w - 15 + 2 * s, y + h / 2, 10, ARGB.srgbLerp(s, APAGADO, BLANCO));
+				p.icono("siguiente", x + w - 15 + 2 * s, y + h / 2, 10, flecha);
 				return;
 			}
 			this.cortado = this.ayuda != null && (this.ayuda.contains("\n") || p.mide("fina_10", this.ayuda) > cabe);
 			String linea = this.ayuda == null ? null : p.recortar("fina_10", this.ayuda.replace("\n", ". ").replace("..", "."), cabe);
 			this.nombre(p, tx, y + h / 2 + (linea == null ? 4.5F : -1.5F), cabe, !dibujo);
 			if (linea != null) {
-				p.texto("fina_10", linea, dibujo ? tx : tx + (cabe - p.mide("fina_10", linea)) / 2, y + h / 2 + 12.5F, this.principal ? 0xFFC9DBF5 : SUAVE);
+				p.texto("fina_10", linea, dibujo ? tx : tx + (cabe - p.mide("fina_10", linea)) / 2, y + h / 2 + 12.5F, nota);
 			}
 			if (this.quitar) {
-				p.icono("cerrar", x + w - 18, y + h / 2, 12, ARGB.srgbLerp(s, APAGADO, CORAL));
+				p.icono("cerrar", x + w - 18, y + h / 2, 12, ARGB.srgbLerp(s, CORAL, 0xFFFFB0AE));
 			} else if (dibujo) {
-				p.icono("siguiente", x + w - 15 + 2 * s, y + h / 2, 10, ARGB.srgbLerp(s, APAGADO, BLANCO));
+				p.icono("siguiente", x + w - 15 + 2 * s, y + h / 2, 10, flecha);
+			}
+		}
+
+		/** El relleno de los que no llevan dibujo. */
+		private void lleno(Pintor p, float x, float y, float w, float h) {
+			if (this.peligro) {
+				macizo(p, x, y, w, h, 0xFFD4504F, 0xFFA33038, 0xFFFF9C98, this.sobre, this.hundido);
+			} else {
+				macizo(p, x, y, w, h, OTRO, OTRO2, FILO_BOTON, this.sobre, this.hundido);
 			}
 		}
 
 		/** Dentro de un tema: solo el dibujo y el nombre. El fondo sale al pasar el ratón, y la explicación, en la etiqueta. */
 		void fila(Pintor p, float x, float y, float w, float h) {
 			float s = this.sobre, k = this.hundido;
+			if (this.peligro) {
+				p.caja(x, y + 2, w, h - 4, 8, PELIGRO);
+			}
 			if (s > .02F) {
-				int fondo = ARGB.srgbLerp(k, this.peligro ? PELIGRO : CARTA2, CARTA);
+				int fondo = ARGB.srgbLerp(k, this.peligro ? PELIGRO2 : CARTA2, CARTA);
 				p.caja(x + k, y + 1 + k, w - 2 * k, h - 2 - 2 * k, 8, ARGB.color(Math.round(255 * s), fondo));
 				p.borde(x + k, y + 1 + k, w - 2 * k, h - 2 - 2 * k, 8, 1.5F, ARGB.color(Math.round(255 * s), this.peligro ? CORAL : BARRA));
 			}
 			this.dibujo(p, x + 21, y + h / 2, 26);
 			this.nombre(p, x + 42, y + h / 2 + 4.5F, w - (this.quitar ? 72 : 50), false);
 			if (this.quitar) {
-				p.icono("cerrar", x + w - 16, y + h / 2, 12, ARGB.srgbLerp(s, APAGADO, CORAL));
+				p.icono("cerrar", x + w - 16, y + h / 2, 12, ARGB.srgbLerp(s, CORAL, 0xFFFFB0AE));
 			}
 			this.cortado = this.ayuda != null;
 		}
@@ -1251,11 +1403,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		/** Lo que casi no se usa: en letra fina y sin relleno. */
 		void pequeno(Pintor p, float x, float y, float w, float h) {
 			float s = this.sobre, k = this.hundido;
-			p.borde(x + k, y + k, w - 2 * k, h - 2 * k, 8, 1, ARGB.srgbLerp(s, LINEA, BARRA));
+			this.lleno(p, x, y, w, h);
+			y += 2 * k - 1.5F;
 			String t = p.recortar("fina_12", plano(this.getMessage()), w - 40);
 			float todo = p.mide("fina_12", t) + 24, tx = x + (w - todo) / 2;
 			this.dibujo(p, tx + 8, y + h / 2, 18);
-			p.texto("fina_12", t, tx + 24, y + h / 2 + 4, ARGB.srgbLerp(s, ACOMPANA, BLANCO));
+			p.texto("fina_12", t, tx + 24, y + h / 2 + 4, BLANCO);
 			this.cortado = this.ayuda != null;
 		}
 
@@ -1306,7 +1459,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			float queda = cabe;
 			for (int i = 0; i < this.trozos.size() && queda > 12; i++) {
 				String t = p.recortar("gruesa_13", this.trozos.get(i).texto, queda);
-				p.texto("gruesa_13", t, x, base, i > 0 ? this.trozos.get(i).color : this.peligro ? CORAL : BLANCO);
+				p.texto("gruesa_13", t, x, base, i > 0 && !this.principal ? this.trozos.get(i).color : this.principal ? TINTA : this.peligro && this.conDibujo() ? 0xFFFFC2BF : BLANCO);
 				float w = p.mide("gruesa_13", t);
 				x += w;
 				queda -= w;
@@ -1315,7 +1468,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void onPress(InputWithModifiers e) {
-			VentanaPropia.this.runAction(this.accion.get());
+			if (VentanaPropia.this.perfil == null || !VentanaPropia.this.perfil.pulsar(this)) {
+				VentanaPropia.this.runAction(this.accion.get());
+			}
 		}
 
 		@Override

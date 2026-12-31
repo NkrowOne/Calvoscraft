@@ -7,6 +7,7 @@ Todo se dibuja a 4× (un píxel del menú son cuatro) y se reparte en piezas de 
 import json
 import math
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -95,6 +96,22 @@ def tono(a, b, y0, y1):
         t = min(1, max(0, (y - y0) / (y1 - y0)))
         return tuple(round(p + (q - p) * t) for p, q in zip(a, b)) + (255,)
     return en
+
+
+def velo(im):
+    """Las tarjetas azul marino, en blanco o negro transparente: así toman el color del panel que tengan detrás, que es distinto en cada menú."""
+    p = np.asarray(im.convert("RGBA")).astype(float)
+    r, g, b, a = (p[..., k] for k in range(4))
+    lejos = np.maximum(abs(r - 17 - (b - 48) * 0.545), abs(g - 26 - (b - 48) * 0.7))
+    # 1 si es uno de nuestros azules marinos; 0 si es otro color.
+    marino = np.clip((20 - lejos) / 10, 0, 1) * (b < 150)
+    # El juego no pinta lo que tiene menos de una décima de opacidad: la tarjeta más tenue pasa de ahí.
+    luz = np.where(g >= 26, np.clip((g - 27) / 12, 0, 1) * 0.055 + (g - 26) / 229, (26 - g) / 26 * 0.8)
+    alfa = a * (marino * luz + 1 - marino)
+    # El color de lo que queda, sin su parte de azul.
+    tono_ = np.where(g >= 26, 255, 0)
+    peso = np.where(alfa > 0, a * (1 - marino) / np.maximum(alfa, 1e-6), 0)
+    return Image.fromarray(np.stack([*(c * peso + tono_ * (1 - peso) for c in (r, g, b)), alfa], -1).round().clip(0, 255).astype("uint8"), "RGBA")
 
 
 def busto(alto):

@@ -644,9 +644,9 @@ for x, z, g in ((6, 24, 3), (-7, 24, 1)):
     f = {1: "west", 3: "east"}[g]
     for t in range(3):
         L.pon(x, P + 1, z + t, f"spruce_stairs[facing={f},half=bottom,shape=straight]")
-for x, z in ((-6, -25), (5, -25), (-9, 22), (8, 22), (-25, -5), (25, -5)):
+for x, z in ((-6, -25), (5, -25), (-9, 22), (9, 22), (-25, -5), (25, -5)):
     md.farola(L, x, P + 1, z)
-for x, z, c in ((-12, 23, "blue"), (-16, 20, "blue"), (-21, 18, "blue"), (12, 18, "red"), (20, 18, "red")):
+for x, z, c in ((-12, 23, "blue"), (-16, 20, "blue"), (-21, 18, "blue"), (14, 18, "red"), (20, 18, "red")):
     md.sombrilla(L, x, P + 1, z, c)
 md.furgoneta(L, -20, P + 1, 21, "blue", -1)
 md.furgoneta(L, 13, P + 1, 22, "red", -1)
@@ -830,7 +830,7 @@ def tapa_portal(x, z):
 
 def tapa_mercado(x, z):
     """Lo mismo con los puestos, y además deja libre el sitio de los clientes."""
-    for m in (meta["mercado"], meta["armeria"], meta["inmobiliaria"]):
+    for m in (meta["mercado"], meta["armeria"], meta["inmobiliaria"], meta["paqueteria"]):
         t = min(1, max(0, ((x - 0) * m["x"] + (z - 15) * (m["z"] - 15)) / (m["x"] ** 2 + (m["z"] - 15) ** 2)))
         if math.hypot(x - t * m["x"], z - 15 - t * (m["z"] - 15)) < 5:
             return True

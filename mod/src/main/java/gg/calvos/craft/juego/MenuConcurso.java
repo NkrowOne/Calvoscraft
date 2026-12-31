@@ -67,7 +67,7 @@ final class MenuConcurso {
 		}
 		for (Plano.Parcela p : mias) {
 			if (p != mia) {
-				String cual = mias.size() > 1 ? "la " + p.tamano().nombre : "mi obra";
+				String cual = mias.size() > 1 ? "la parcela " + p.id() : "mi obra";
 				ActionButton b = boton("grass_block", mia == null ? "&a&lPresentar " + cual : "Presentar " + cual, mia == null ? "&7Primer premio: " + Concurso.PREMIOS[0] + " monedas" : "&7En lugar de la parcela " + mia.id(), ANCHO, orden("/concurso presentar " + p.id()));
 				botones.add(mia == null && botones.isEmpty() ? principal(b) : b);
 			}

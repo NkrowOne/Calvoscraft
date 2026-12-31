@@ -7,7 +7,7 @@ Hay que repetirlo si cambia el plano de la ciudad o alguno de los postes (herram
 import json
 
 from generar_menu_inmobiliaria import SOMBRA, en, mapa
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, ESPACIOS, ORO, RES, Lienzo, piezas
+from generar_menu_ivy import BLANCO, CARTA, CARTA2, ESPACIOS, ORO, RES, Lienzo, piezas, velo
 from generar_menu_misiones import DATOS
 from plano_ciudad import BARRIOS, datos
 
@@ -94,7 +94,7 @@ def main():
         return piezas(im, x, y, letras, prov, f"postes_{nombre}")
 
     todos = datos()["postes"]
-    trozos = {"destinos": pieza(destinos(todos), 4, 34, "destinos"), "cerrar": pieza(cerrar(), 4, 107, "cerrar"), "aqui": {}, "marcos": {}, "celdas": {k: v for k, v in CELDAS.items() if v}}
+    trozos = {"destinos": pieza(velo(destinos(todos)), 4, 34, "destinos"), "cerrar": pieza(velo(cerrar()), 4, 107, "cerrar"), "aqui": {}, "marcos": {}, "celdas": {k: v for k, v in CELDAS.items() if v}}
     for m in todos:
         x, y = en(m["x"], m["z"])
         trozos["aqui"][m["id"]] = pieza(aqui(m), int(x) - 7, int(y) - 7, f"aqui_{m['id']}")

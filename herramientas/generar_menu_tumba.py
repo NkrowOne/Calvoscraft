@@ -17,10 +17,10 @@ LAPIDA = 34
 VACIOS, FIN = ("helmet", "chestplate", "leggings", "boots", "shield"), (13, 15, 13, 15, 15)
 #: Lo que se lee antes de confirmar.
 PREGUNTAS = {
-    "abrir": ("¿Dejar que otros la abran?", ("Cualquier jugador podrá abrir tu tumba", "y llevarse lo que hay dentro.", "No se puede deshacer."), "No, mantenerla protegida", "Sí, dejar que la abran"),
-    "eliminar": ("¿Eliminar la tumba?", ("Tus objetos quedan en el suelo, donde está.", "Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, conservarla", "Sí, eliminarla"),
+    "abrir": ("¿Seguro que quieres abrirla a todos?", ("Cualquier jugador podrá abrir tu tumba", "y llevarse lo que hay dentro.", "No se puede deshacer."), "No, mantenerla protegida", "Sí, dejar que la abran"),
+    "eliminar": ("¿Seguro que quieres eliminarla?", ("Tus objetos quedan en el suelo, donde está.", "Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, conservarla", "Sí, eliminarla"),
     "viajar": ("¿Viajar hasta tu tumba?", ("Apareces junto a ella", "y pagas 100 monedas."), "No, quedarme aquí", "Sí, viajar por 100 monedas"),
-    "soltar": ("¿Soltarlo todo al suelo?", ("La tumba se rompe y los objetos caen", "a su lado. Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, dejarlo dentro", "Sí, soltarlo todo"),
+    "soltar": ("¿Seguro que quieres soltarlo todo?", ("La tumba se rompe y los objetos caen", "a su lado. Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, dejarlo dentro", "Sí, soltarlo todo"),
 }
 
 
@@ -108,14 +108,20 @@ def huecos():
     return l.lista()
 
 
-def boton(l, x, y, w, h, texto, tam, principal=False):
-    if principal:
-        l.caja(x, y, w, h, 5, (126, 176, 232))
-        l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 4.4, tono((66, 128, 206), (44, 94, 164), y, y + h))
-    else:
-        l.caja(x, y, w, h, 5, LINEA)
-        l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 4.4, CARTA2)
-    l.texto(texto, x + w / 2, y + h / 2 + tam * 0.35, tam, BLANCO if principal else SUAVE, "ms")
+#: Borde y relleno de cada clase de botón. El gris queda para lo que no se puede pulsar.
+CLASES = {
+    "principal": ((126, 176, 232), (66, 128, 206), (44, 94, 164)),
+    "otro": ((98, 136, 200), (52, 84, 146), (40, 66, 120)),
+    "cuidado": ((255, 206, 120), (214, 138, 38), (176, 102, 22)),
+    "peligro": ((255, 150, 146), (208, 66, 68), (160, 42, 50)),
+}
+
+
+def boton(l, x, y, w, h, texto, tam, clase):
+    borde, arriba, abajo = CLASES[clase]
+    l.caja(x, y, w, h, 5, borde)
+    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 4.4, tono(arriba, abajo, y, y + h))
+    l.texto(texto, x + w / 2, y + h / 2 + tam * 0.35, tam, BLANCO, "ms")
 
 
 def pie(*botones, texto=None):
@@ -132,16 +138,16 @@ def pregunta(titulo, lineas, no, si, pago=False):
     """@param pago si es una compra: el «Sí» no destruye nada y va a la derecha, lejos del botón que se acaba de pulsar"""
     l = Lienzo(4, 34, 168, 92)
     l.caja(5, 36, 166, 69, 6, CARTA)
-    l.texto(titulo, 88, 53, 9.6, BLANCO, "ms")
+    l.texto(titulo, 88, 53, 9.6 if pago else 8.8, BLANCO, "ms")
     for i, t in enumerate(lineas):
         l.texto(t, 88, 68 + 10.6 * i, 7.2, SUAVE, "ms")
     # El «No» cae bajo el ratón de quien acaba de pulsar: un doble clic no confirma nada.
     if pago:
-        boton(l, 5, 109, 91, 14.6, no, 6.8)
-        boton(l, 98.6, 109, 72.4, 14.6, si, 5.7, True)
+        boton(l, 5, 109, 91, 14.6, no, 6.8, "otro")
+        boton(l, 98.6, 109, 72.4, 14.6, si, 5.7, "principal")
         return l.lista()
-    boton(l, 5, 109, 73.4, 14.6, si, 6.2)
-    boton(l, 81.4, 109, 89.6, 14.6, no, 6.8, True)
+    boton(l, 5, 109, 73.4, 14.6, si, 6.2, "peligro")
+    boton(l, 81.4, 109, 89.6, 14.6, no, 6.8, "principal")
     return l.lista()
 
 
@@ -155,12 +161,12 @@ def flechas():
 
 
 PIES = {
-    "recoger": lambda: pie((5, 166, "Recogerlo todo", 7.8, True)),
-    "recoger_abrir": lambda: pie((5, 91, "Recogerlo todo", 7.8, True), (98.6, 72.4, "Dejar que otros la abran", 5.7)),
-    "recoger_soltar": lambda: pie((5, 91, "Recogerlo todo", 7.8, True), (98.6, 72.4, "Soltarlo todo al suelo", 5.7)),
+    "recoger": lambda: pie((5, 166, "Recogerlo todo", 7.8, "principal")),
+    "recoger_abrir": lambda: pie((5, 91, "Recogerlo todo", 7.8, "principal"), (98.6, 72.4, "Dejar que otros la abran", 5.7, "cuidado")),
+    "recoger_soltar": lambda: pie((5, 91, "Recogerlo todo", 7.8, "principal"), (98.6, 72.4, "Soltarlo todo al suelo", 5.7, "peligro")),
     "lejos": lambda: pie(texto=(5, 166)),
-    "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por 100 monedas", 6.2, True), (81.4, 51.2, "Abrirla a todos", 5.7), (135.4, 35.6, "Eliminarla", 5.7)),
-    "lejos_viajar": lambda: pie((5, 91, "Viajar por 100 monedas", 7, True), (98.6, 72.4, "Eliminar la tumba", 6.6)),
+    "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por 100 monedas", 6.2, "principal"), (81.4, 51.2, "Abrirla a todos", 5.7, "cuidado"), (135.4, 35.6, "Eliminarla", 5.7, "peligro")),
+    "lejos_viajar": lambda: pie((5, 91, "Viajar por 100 monedas", 7, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro")),
 }
 
 

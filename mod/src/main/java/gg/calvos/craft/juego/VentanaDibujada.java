@@ -55,7 +55,9 @@ final class VentanaDibujada {
 	private static final int BORDES = 8 + 4;
 	/** Lo que mide «Descargar CalvosCraft Launcher» en la letra gruesa de Minecraft. */
 	private static final int LETRERO = 200;
-	private static final int BLANCO = 0xF4F7FF, SUAVE = 0xA5B4D4, APAGADO = 0x7283AB, ORO = 0xFFCC4D, VERDE = 0x58C47A, CORAL = 0xF77575, CIELO = 0x8FBBE6, PANEL = 0x131D38, HUNDIDA = 0x0B1226;
+	private static final int BLANCO = 0xF4F7FF, SUAVE = 0xA5B4D4, APAGADO = 0x7283AB, ORO = 0xFFCC4D, VERDE = 0x58C47A, CORAL = 0xF77575, CIELO = 0x8FBBE6, HUNDIDA = 0x0B1226;
+	/** Lo que ocupa el paisaje de la cabecera, a la derecha. */
+	private static final int PAISAJE = 200;
 
 	/** Un trozo de texto seguido, con su letra, su color y lo que hace al pulsarlo. */
 	private record Tramo(String texto, boolean gruesa, int color, Style estilo) {
@@ -111,7 +113,7 @@ final class VentanaDibujada {
 		if (!temas.isEmpty()) {
 			columnas = temas.size();
 			titulos = agrupar(todos, temas);
-			if (titulos < 0 || titulos > 1 || !campos.isEmpty()) {
+			if (titulos < 0 || titulos > 2 || !campos.isEmpty()) {
 				return null;
 			}
 		}
@@ -199,6 +201,8 @@ final class VentanaDibujada {
 		MutableComponent texto = Component.empty();
 		// Minecraft mide la altura con el ancho de la línea más larga: una tiene que medir de verdad lo que el panel o partiría las demás.
 		int medio = ancho / 2 + 2;
+		String figura = marcas.get("figura"), tema = nombre.startsWith("¿Seguro") || marcas.containsKey("peligro") ? "alerta" : figura == null || figura.startsWith("juego_") ? "ayuda" : figura, escena = Titulos.escena(tema);
+		int azul = Titulos.color(tema), panel = MenuMisiones.panel(azul);
 		for (int n = 0; n < total; n++) {
 			if (n == total - 1) {
 				texto.append(espacio(medio));
@@ -206,10 +210,12 @@ final class VentanaDibujada {
 			if (n == 0) {
 				// Primero todo el fondo: si fuera línea a línea, cada una taparía el pie de las letras de la anterior.
 				for (int k = 0; CABECERA + ALTO_LOSA * k < fin - BASE; k++) {
-					texto.append(aLoAncho(losas.substring(k, k + 1), izquierda, ancho, PANEL));
+					texto.append(aLoAncho(losas.substring(k, k + 1), izquierda, ancho, panel));
 				}
-				texto.append(enSitio(LAMINA.datos.getAsJsonObject("cabecera").get(Integer.toString(ancho)).getAsString(), izquierda));
-				String figura = marcas.get("figura");
+				texto.append(enSitio(LAMINA.datos.getAsJsonObject("cabecera").get(Integer.toString(ancho)).getAsString(), izquierda, azul));
+				if (escena != null && izquierda + (figura != null ? 37 : MARGEN) + LAMINA.ancho(nombre, TITULO) < izquierda + ancho - PAISAJE * .62) {
+					texto.append(enSitio(LAMINA.datos.getAsJsonObject("escenas").get(escena).getAsString(), izquierda + ancho - PAISAJE, 0xFFFFFF));
+				}
 				int tx = izquierda + MARGEN;
 				if (figura != null && Titulos.figura(figura) != null) {
 					texto.append(Component.literal(Lamina.mover(izquierda + 7 - CENTRO)).withStyle(s -> s.withFont(Lamina.letra("ventana")))).append(Titulos.figura(figura).withStyle(Style::withoutShadow))
@@ -221,9 +227,9 @@ final class VentanaDibujada {
 			if (n == total - 1) {
 				String b = bases.get(campos.size()).getAsJsonArray().get(filas - 1).getAsString();
 				for (int k = izquierda + LOSA; k < izquierda + ancho - LOSA; k += LOSA) {
-					texto.append(LAMINA.en(b.substring(1, 2), Math.min(k, izquierda + ancho - LOSA * 2), LOSA, 0xFFFFFF));
+					texto.append(LAMINA.en(b.substring(1, 2), Math.min(k, izquierda + ancho - LOSA * 2), LOSA, panel));
 				}
-				texto.append(LAMINA.en(b.substring(0, 1), izquierda, LOSA, 0xFFFFFF)).append(LAMINA.en(b.substring(2), izquierda + ancho - LOSA, LOSA, 0xFFFFFF));
+				texto.append(LAMINA.en(b.substring(0, 1), izquierda, LOSA, panel)).append(LAMINA.en(b.substring(2), izquierda + ancho - LOSA, LOSA, panel));
 			}
 			if (n == total - 1 && titulos >= 0) {
 				int cada = (fila + 2) / columnas;
@@ -281,8 +287,8 @@ final class VentanaDibujada {
 	}
 
 	/** Un dibujo de varios trozos que ya vuelve solo a donde empezó. */
-	private static MutableComponent enSitio(String dibujo, int x) {
-		return LAMINA.pieza(Lamina.mover(x - CENTRO) + dibujo + Lamina.mover(CENTRO - x));
+	private static MutableComponent enSitio(String dibujo, int x, int color) {
+		return LAMINA.pieza(Lamina.mover(x - CENTRO) + dibujo + Lamina.mover(CENTRO - x), color);
 	}
 
 	private static MutableComponent aLoAncho(String losa, int x, int ancho, int color) {
@@ -377,7 +383,7 @@ final class VentanaDibujada {
 		List<List<String>> filas = c.getSiblings().stream().map(VentanaDibujada::celdas).filter(f -> f.size() == 3).toList();
 		MutableComponent[] suyas = new MutableComponent[ALTO_PODIO];
 		Arrays.setAll(suyas, i -> Component.empty());
-		suyas[0].append(enSitio(LAMINA.datos.get("podio").getAsString(), CENTRO - PODIO / 2));
+		suyas[0].append(enSitio(LAMINA.datos.get("podio").getAsString(), CENTRO - PODIO / 2, 0xFFFFFF));
 		int[] centros = {CENTRO, CENTRO - 80, CENTRO + 80};
 		for (int i = 0; i < 3; i++) {
 			if (i >= filas.size()) {
@@ -657,7 +663,7 @@ final class VentanaDibujada {
 			if (s == null) {
 				return null;
 			}
-			int color = principal ? ORO : t.color == CORAL || t.color == SUAVE || t.color == APAGADO ? t.color : discreto ? SUAVE : BLANCO;
+			int color = principal ? ORO : t.color == CORAL || t.color == SUAVE || t.color == APAGADO ? t.color : discreto ? CIELO : BLANCO;
 			r.append(Component.literal(s).withStyle(e -> e.withFont(Lamina.letra("ventana_boton")).withColor(color)));
 		}
 		return r.withStyle(Style::withoutShadow);

@@ -193,6 +193,7 @@ public final class Inmobiliaria {
 		String aviso = "&a" + nombre + " ha comprado tu parcela " + p.id() + ", la " + p.tamano().nombre + ": &e+" + Texto.numero(cobra(precio)) + " monedas";
 		Parcelas.recordar(j.getUUID(), nombre);
 		Parcelas.vender(p, j.getUUID(), precio, cobra(precio), otro == null ? aviso : null);
+		Buzon.dejar(vende, "venta", nombre + " ha comprado tu parcela", "Parcela " + p.id() + " · " + Texto.numero(cobra(precio)) + " monedas", "/parcela lista");
 		desalojar(p);
 		Vaciado.encolar(p);
 		rotular(p);

@@ -119,6 +119,10 @@ final class Pintor {
 		this.textura(cual, x, y, lado, lado, color);
 	}
 
+	void imagenDe(String cual, float x, float y, int w, int h, int color) {
+		this.textura(cual, x, y, w, h, color);
+	}
+
 	private void textura(String cual, float x, float y, int w, int h, int color) {
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x), this.encajar(y));

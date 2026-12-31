@@ -74,7 +74,7 @@ public final class Amigos {
 	}
 
 	/** Ni en un combate, ni en una partida, ni a quien no se deja ver: administradores ocultos, espectadores y pociones de invisibilidad. */
-	private static boolean localizable(ServerPlayer amigo, ServerPlayer para) {
+	static boolean localizable(ServerPlayer amigo, ServerPlayer para) {
 		return amigo.isAlive() && !amigo.isSpectator() && !amigo.isInvisible() && amigo.broadcastToPlayer(para)
 			&& amigo.level().dimension() != CalvosCraft.LIMBO && !Juegos.juega(amigo) && !Combate.enCombate(amigo);
 	}

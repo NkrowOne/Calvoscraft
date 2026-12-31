@@ -48,9 +48,11 @@ import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Novedades;
 import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
+import gg.calvos.craft.juego.Paqueteria;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.PiezaBase;
 import gg.calvos.craft.juego.Portales;
+import gg.calvos.craft.juego.Perfil;
 import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Recompensas;
@@ -175,6 +177,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Administradores.cargar(s);
 			Existencias.cargar(s);
 			Bases.cargar(s);
+			Paqueteria.cargar(s);
 			Novedades.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
@@ -242,6 +245,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> ObjetoBase.renacer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
+			Paqueteria.salir(j);
 			Juegos.desconectar(j);
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
@@ -255,6 +259,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Recompensas.retratar(j);
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
+			Perfil.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
 			Construir.apagar(j);
 			Proteccion.olvidar(j.getUUID());

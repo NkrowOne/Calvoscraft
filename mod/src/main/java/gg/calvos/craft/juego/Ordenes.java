@@ -34,7 +34,7 @@ public final class Ordenes {
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.of(
 		"parcela", Set.of("ir", "ver", "quedarme", "amigo"), "monedas", Set.of("enviar"), "skin", Set.of("set", "clear", "reset", "refresh"),
-		"musica", Set.of("grabar", "subida"), "polymer", Set.of("creative"), "account", Set.of("changePassword")
+		"musica", Set.of("grabar", "subida"), "paquetes", Set.of("ver", "recuperar", "mision"), "polymer", Set.of("creative"), "account", Set.of("changePassword")
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
@@ -42,7 +42,7 @@ public final class Ordenes {
 	static {
 		for (String nombre : new String[] {
 			"ayuda", "ivy", "novedades", "discord",
-			"amigos", "creativo", "muebles", "baul",
+			"amigos", "creativo", "muebles", "baul", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
 			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
@@ -50,7 +50,7 @@ public final class Ordenes {
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
-		VISIBLES.put("parcela", Set.of("lista", "libres", "visitar", "reclamar", "info", "restaurar", "dejar"));
+		VISIBLES.put("parcela", Set.of("lista", "libres", "visitar", "reclamar", "info", "opciones", "restaurar", "dejar"));
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios", "ganar"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
@@ -69,6 +69,9 @@ public final class Ordenes {
 		costumbre("amigos", "amigo", "friend", "friends", "trust");
 		costumbre("creativo", "creative", "gmc", "construccion");
 		costumbre("baul", "cofre", "almacen", "ec", "enderchest");
+		costumbre("paquetes", "paquete", "paqueteria", "locker", "taquilla", "taquillas", "envio", "envios", "mispaquetes", "parcel", "parcels");
+		costumbre("paquetes enviar", "enviarpaquete", "regalar", "mandar", "gift");
+		costumbre("paquetes recoger", "recogerpaquete", "recogerpaquetes", "recoger", "mibuzon");
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
 		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "comida", "pociones");

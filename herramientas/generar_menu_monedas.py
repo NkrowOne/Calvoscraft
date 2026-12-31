@@ -9,7 +9,7 @@ import math
 import numpy as np
 from PIL import Image, ImageFont
 
-from generar_menu_ivy import BLANCO, BRONCE, CARTA, CARTA2, CLARO, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, moneda, panel, piezas, tono
+from generar_menu_ivy import BLANCO, BRONCE, CARTA, CARTA2, CLARO, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, moneda, panel, piezas, velo, tono
 from generar_menu_misiones import DATOS, FINO, LETRAS as COMUNES, Hoja
 from retrato_ivy import Foto
 
@@ -170,7 +170,7 @@ def main():
     def pieza(im, x, y, nombre):
         return piezas(im, x, y, letras, prov, f"monedas_{nombre}")
 
-    trozos = {"inicio": pieza(inicio(), 4, 34, "inicio"), "volver": pieza(volver(), 4, 107, "volver"), "obra": pieza(obra(), 4, 34, "obra")}
+    trozos = {"inicio": pieza(velo(inicio()), 4, 34, "inicio"), "volver": pieza(velo(volver()), 4, 107, "volver"), "obra": pieza(velo(obra()), 4, 34, "obra")}
     # Las tres primeras son iguales en todas.
     h = Hoja("fase", [fase(n, None) for n in range(3)], 37, letras, prov, "monedas")
     trozos["fases"] = {clave: [h.en(n, 8) for n in range(3)] for clave in OBRAS}

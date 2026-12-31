@@ -2,17 +2,39 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
-   "resumen": "baúl por pasos, torretas en tu inventario y amigos en el mapa",
+   "resumen": "todo a mano en Mi perfil, baúl por pasos y amigos en el mapa",
    "apartados": [
     {"icono": "compass", "titulo": "Avisos", "cambios": [
      "Al descubrir un lugar verás un aviso dorado en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
      "Si coinciden varias peticiones, se apilan y cada una muestra su tecla: F6, F9 o F10. Puedes cambiarlas en Opciones > Controles.",
      "Los logros de Minecraft aparecen en una tarjeta más pequeña, con las monedas que ganas."
     ]},
+    {
+     "icono": "player_head",
+     "titulo": "Mi perfil",
+     "cambios": [
+      {
+       "texto": "Pulsa la tecla &eC &fo escribe &e/perfil&f: ahora lo tienes todo ahí, en seis pestañas.",
+       "solo": "java"
+      },
+      {
+       "texto": "Escribe &e/perfil&f: ahora lo tienes todo ahí, en seis apartados.",
+       "solo": "bedrock"
+      },
+      "Hoy, Progreso, Mi casa, Ciudad, Amigos y Ajustes: tus misiones, tus parcelas, las tiendas, tu gente, tu skin y tu contraseña.",
+      "La campana te cuenta lo que pasó mientras no estabas: ventas, monedas que te envían, amigos nuevos y el resultado del concurso."
+     ]
+    },
     {"icono": "purple_shulker_box", "titulo": "Tu baúl", "cambios": [
      "El baúl empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500.",
      "Conservas todo lo que tenías guardado: lo que no cabe en tus huecos sale en filas apagadas, de las que solo puedes sacar.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
+    ]},
+    {"icono": "chest", "titulo": "Paquetería", "cambios": [
+     "Deja objetos a otro jugador, aunque no esté en línea: escribe &e/paquetes&f en la ciudad, elige para quién son y pulsa «Enviar paquete».",
+     "Puedes tener hasta 6 objetos en el buzón de cada jugador. En «Mis envíos» ves qué has enviado y si ya lo ha recogido.",
+     "Tu buzón tiene 24 huecos. Cuando te llega un paquete, el chat te avisa y te da un botón para recogerlo.",
+     "Si te equivocas, puedes recuperar un paquete mientras no lo hayan recogido."
     ]},
     {"icono": "grass_block", "titulo": "Parcelas", "cambios": [
      "Al hacer clic en la placa de una parcela verás su barrio, si la zona es transitada, cuántos vecinos tiene y a qué distancia está la plaza.",
@@ -32,7 +54,7 @@
      "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
     ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
-     "El concurso tiene su propia fila en &e/perfil &fy un menú más claro, que te dice qué toca hacer en cada momento."
+     "El menú de &e/concurso &fes más claro y te dice qué toca hacer en cada momento."
     ]},
     {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
      {"texto": "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente.", "solo": "java"},
@@ -45,7 +67,8 @@
     {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
-     "Cada menú tiene su color: verde en el mercado, granate en la armería, azul en la inmobiliaria y morado en el baúl.",
+     "Cada menú tiene ahora su color y su paisaje: verde en tu casa, dorado en las monedas, granate en la armería, morado en el baúl.",
+     "Antes de borrar, quitar o retirar algo, el juego te pregunta si estás seguro.",
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."
     ]},
     {"icono": "spyglass", "titulo": "Gráficos", "solo": "java", "cambios": [
