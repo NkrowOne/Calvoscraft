@@ -180,7 +180,7 @@ public final class Amigos {
 			return;
 		}
 		if (mutuo) {
-			otro.sendSystemMessage(Texto.aviso("&a" + yo + " también te ha añadido. &fYa podéis construir juntos" + (conMapa(otro) ? " y veros en el mapa." : ".")));
+			Notificaciones.decir(otro, Notificaciones.Tipo.AMIGOS, Texto.aviso("&a" + yo + " también te ha añadido. &fYa podéis construir juntos" + (conMapa(otro) ? " y veros en el mapa." : ".")));
 			decir(otro, yo + " también te ha añadido. Ya os veis en el mapa."); // Con el mapa abierto no se lee el chat.
 			return;
 		}

@@ -192,6 +192,15 @@ public final class Descubre {
 			Parcelas.anotar("Descubre la ciudad", PAGA);
 			c.fichas += quedan == 0 ? 1 : 0;
 		});
+		if (Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
+			contar(j, l, quedan, todos);
+		}
+		if (buscaba && !seguir(j)) {
+			Seguimiento.dejar(j);
+		}
+	}
+
+	private static void contar(ServerPlayer j, Lugar l, int quedan, int todos) {
 		Misiones.sonar(j, quedan == 0 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, quedan == 0 ? 0.7F : 0.35F, quedan == 0 ? 1 : 1.35F);
 		// Con el modpack, una tarjeta dorada, sin título en mitad de la pantalla ni líneas en el chat. Sin él, un logro de Minecraft y una línea en el chat.
 		String cuantos = "Lugar descubierto · " + (todos - quedan) + " de " + todos;
@@ -209,9 +218,6 @@ public final class Descubre {
 				t.append(Texto.boton("&a[Buscar otro lugar]", "/descubrir siguiente", quedan == 1 ? "&7Te queda uno" : "&7Te quedan " + quedan));
 			}
 			j.sendSystemMessage(t);
-		}
-		if (buscaba && !seguir(j)) {
-			Seguimiento.dejar(j);
 		}
 	}
 

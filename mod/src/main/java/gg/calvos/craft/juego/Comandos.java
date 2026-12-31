@@ -199,7 +199,9 @@ public final class Comandos {
 			.then(literal("vistos").executes(c -> con(c, (j, x) -> Buzon.vistos(j.getUUID()))))
 			.then(literal("ivy").executes(c -> con(c, (j, x) -> Perfil.ivy(j))))
 			.then(literal("mapa").executes(c -> con(c, (j, x) -> Perfil.mapa(j))))
-			.then(literal("recordatorio").executes(c -> con(c, (j, x) -> Perfil.recordatorio(j))))
+			.then(literal("silencio").executes(c -> con(c, (j, x) -> Perfil.silencio(j))))
+			.then(literal("aviso").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Perfil.aviso(j, StringArgumentType.getString(x, "cual"), false)))
+				.then(literal("discord").executes(c -> con(c, (j, x) -> Perfil.aviso(j, StringArgumentType.getString(x, "cual"), true))))))
 			.then(literal("viajar").executes(c -> con(c, (j, x) -> Perfil.viajar(j))))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
@@ -540,7 +542,7 @@ public final class Comandos {
 		Parcelas.cambiar(id, q -> q.monedas += n);
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e¤" + n));
+			Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&f" + quien + " te ha enviado &e¤" + n));
 		}
 		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", "¤" + Texto.numero(n), "/monedas");
 	}

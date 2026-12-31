@@ -96,7 +96,7 @@ public final class Zonas {
 				Torretas.aviso(j, b);
 			}
 		}
-		if (zona <= 0 || antes == null || antes == zona) {
+		if (zona <= 0 || antes == null || antes == zona || !Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
 			return;
 		}
 		Plano.Parcela p = Plano.PARCELAS.get(zona - 1);

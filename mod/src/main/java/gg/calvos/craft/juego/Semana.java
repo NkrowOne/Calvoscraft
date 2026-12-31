@@ -346,7 +346,7 @@ public final class Semana {
 			}
 			if (van >= e.cuanto()) {
 				cobrar(j.getUUID(), j, i);
-			} else if (visto != null && ahora[i] > visto[i]) {
+			} else if (visto != null && ahora[i] > visto[i] && Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
 				j.sendSystemMessage(Texto.de("&eMisión semanal &8· &f" + e.que() + " &e" + van + " de " + e.cuanto() + e.unidad()), true);
 			}
 		}
@@ -375,7 +375,7 @@ public final class Semana {
 
 	/** Se consigue la del servidor: cobra también quien ha aportado y no está. */
 	private static void lograda(MinecraftServer servidor) {
-		servidor.getPlayerList().broadcastSystemMessage(Texto.destacado("evento", "&f&lMisión del servidor completada: &f" + que(SERVIDOR) + ". &e¤" + PAGA_SERVIDOR + " &fpara cada participante."), false);
+		Notificaciones.aTodos(Notificaciones.Tipo.JUGADORES, Texto.destacado("evento", "&f&lMisión del servidor completada: &f" + que(SERVIDOR) + ". &e¤" + PAGA_SERVIDOR + " &fpara cada participante."), j -> true);
 		for (UUID id : Parcelas.cuentas()) {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
 			if (aporte(id) >= minimo() && !hecha(id, SERVIDOR) && (j == null || !Juegos.juega(j))) {
