@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 /** La figura que acompaña al nombre de cada menú. Las dibuja herramientas/generar_iconos_titulo.py. */
@@ -11,9 +12,9 @@ final class Titulos {
 	private Titulos() {
 	}
 
-	/** Para la cabecera de un cofre dibujado. */
+	/** Para la cabecera de un cofre dibujado. Si falta su dibujo, el menú se abre sin él. */
 	static MutableComponent figura(String cual) {
-		return LAMINA.pieza(LAMINA.datos.get(cual).getAsString());
+		return LAMINA.datos.has(cual) ? LAMINA.pieza(LAMINA.datos.get(cual).getAsString()) : Component.empty();
 	}
 
 	/** El de la cabecera del menú que lleva esa figura: los mismos temas que cliente/Tinte.java. Los que no salen aquí van en el azul de la casa. */
