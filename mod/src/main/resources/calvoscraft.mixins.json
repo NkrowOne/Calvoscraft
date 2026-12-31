@@ -173,6 +173,7 @@
     "AnvilMenuMixin",
     "DesgasteMixin",
     "GrindstoneMenuMixin",
+    "RepairItemRecipeMixin",
     "ServerPlayerMixin",
     "ServerRecipeBookMixin",
     "ServerVoiceEventsMixin",

@@ -79,8 +79,8 @@ public final class Deshacer {
 
 	/** Después de los comandos de Minecraft: se añade al suyo, con sus mismos permisos. */
 	static void registrar(CommandDispatcher<CommandSourceStack> d) {
-		d.register(Commands.literal("clear").then(
-			Commands.literal("deshacer")
+		d.register(Commands.literal("clear").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(
+			Commands.literal("deshacer").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.executes(c -> elUltimo(c.getSource()))
 				.then(
 					Commands.argument("jugadores", EntityArgument.players())

@@ -19,7 +19,6 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.HolderLookup;
@@ -341,8 +340,7 @@ public final class Taller {
 	}
 
 	static boolean loTiene(ServerPlayer j, Feria.Objeto o) {
-		Predicate<ItemStack> es = Feria.es(o);
-		return Obra.lleva(j).values().stream().anyMatch(es) || Baul.hay(j, es);
+		return Propio.encima(j, Feria.es(o));
 	}
 
 	private static void recuperar(ServerPlayer j, Feria.Objeto o) {
