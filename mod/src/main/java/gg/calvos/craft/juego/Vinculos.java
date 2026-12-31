@@ -190,9 +190,13 @@ public final class Vinculos {
 
 	public static void tick(MinecraftServer s) {
 		Central.tick(s);
-		if (s.getTickCount() % 1200 != 0) {
-			return;
+		if (s.getTickCount() % 1200 == 0) {
+			sinRiesgo(() -> pendientes(s));
 		}
+	}
+
+	/** Los que ya pueden cobrar: su cuenta de Discord era muy reciente, o no estaban conectados. */
+	private static void pendientes(MinecraftServer s) {
 		ESPERAN.values().removeIf(hasta -> hasta <= System.currentTimeMillis());
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			Enlace e = de(j.getUUID());
@@ -413,6 +417,15 @@ public final class Vinculos {
 		Central.avisar("base", "base:" + (asalto != null ? asalto : id) + ":" + fase, datos, System.currentTimeMillis() + dura);
 	}
 
+	/** Avisar es un extra: si falla, se anota y el juego sigue. */
+	static void sinRiesgo(Runnable que) {
+		try {
+			que.run();
+		} catch (RuntimeException e) {
+			CalvosCraft.LOG.error("No se ha podido avisar por Discord", e);
+		}
+	}
+
 	private static JsonObject pirata(UUID quien) {
 		JsonObject d = new JsonObject();
 		d.addProperty("pirata", Parcelas.nombre(quien));
@@ -421,47 +434,53 @@ public final class Vinculos {
 	}
 
 	static void pirateo(UUID dueno, UUID quien, String asalto, String fase) {
-		base(dueno, asalto, fase, null, fase.equals("empieza") ? 2 * MINUTO : UN_DIA, pirata(quien));
+		sinRiesgo(() -> base(dueno, asalto, fase, null, fase.equals("empieza") ? 2 * MINUTO : UN_DIA, pirata(quien)));
 	}
 
 	static void abierta(UUID dueno, UUID quien, String asalto, int segundos) {
-		JsonObject d = pirata(quien);
-		d.addProperty("hasta", System.currentTimeMillis() + segundos * 1000L);
-		base(dueno, asalto, "abierta", null, segundos * 1000L, d);
+		sinRiesgo(() -> {
+			JsonObject d = pirata(quien);
+			d.addProperty("hasta", System.currentTimeMillis() + segundos * 1000L);
+			base(dueno, asalto, "abierta", null, segundos * 1000L, d);
+		});
 	}
 
 	static void termina(UUID dueno, UUID quien, String asalto, List<net.minecraft.network.chat.Component> botin) {
-		JsonObject d = pirata(quien);
-		JsonArray l = new JsonArray();
-		botin.forEach(b -> l.add(Formularios.enEspanol(b)));
-		d.add("botin", l);
-		base(dueno, asalto, "termina", null, UN_DIA, d);
+		sinRiesgo(() -> {
+			JsonObject d = pirata(quien);
+			JsonArray l = new JsonArray();
+			botin.forEach(b -> l.add(Formularios.enEspanol(b)));
+			d.add("botin", l);
+			base(dueno, asalto, "termina", null, UN_DIA, d);
+		});
 	}
 
 	/** Sin flechas y sin el dueño delante. */
 	static void sinFlechas(UUID dueno) {
-		base(dueno, null, "flechas", dueno + ":" + System.currentTimeMillis() / HORA, UN_DIA, new JsonObject());
+		sinRiesgo(() -> base(dueno, null, "flechas", dueno + ":" + System.currentTimeMillis() / HORA, UN_DIA, new JsonObject()));
 	}
 
 	/** Va a perder la protección por no entrar. */
 	static void caducara(UUID dueno, long visto, long cuando) {
 		JsonObject d = new JsonObject();
 		d.addProperty("hasta", cuando);
-		base(dueno, null, "caducara", dueno + ":" + visto, UN_DIA, d);
+		sinRiesgo(() -> base(dueno, null, "caducara", dueno + ":" + visto, UN_DIA, d));
 	}
 
 	static void caducada(UUID dueno, long visto) {
-		base(dueno, null, "caducada", dueno + ":" + visto, 3 * UN_DIA, new JsonObject());
+		sinRiesgo(() -> base(dueno, null, "caducada", dueno + ":" + visto, 3 * UN_DIA, new JsonObject()));
 	}
 
 	/** Lo que se le deja en la campana mientras no está. */
 	static void buzon(UUID id, String titulo, String detalle) {
-		if (quiere(id, Aviso.BUZON)) {
-			JsonObject d = new JsonObject();
-			d.addProperty("dueno", id.toString());
-			d.addProperty("titulo", titulo);
-			d.addProperty("detalle", detalle);
-			Central.avisar("buzon", "buzon:" + UUID.randomUUID(), d, System.currentTimeMillis() + 12 * HORA);
-		}
+		sinRiesgo(() -> {
+			if (quiere(id, Aviso.BUZON)) {
+				JsonObject d = new JsonObject();
+				d.addProperty("dueno", id.toString());
+				d.addProperty("titulo", Formularios.enEspanol(Texto.de(titulo)));
+				d.addProperty("detalle", Formularios.enEspanol(Texto.de(detalle)));
+				Central.avisar("buzon", "buzon:" + UUID.randomUUID(), d, System.currentTimeMillis() + 12 * HORA);
+			}
+		});
 	}
 }

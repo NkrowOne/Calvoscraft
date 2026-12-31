@@ -304,7 +304,7 @@ public final class Central {
 			// El cursor avanza cuando ya están guardados: si el servidor se cae antes, se vuelven a pedir.
 			CalvosCraft.servidor().execute(() -> {
 				for (JsonElement x : cambios) {
-					Vinculos.aplicar(x.getAsJsonObject());
+					Vinculos.sinRiesgo(() -> Vinculos.aplicar(x.getAsJsonObject()));
 				}
 				synchronized (CERROJO) {
 					estado.cursor = cursor;
