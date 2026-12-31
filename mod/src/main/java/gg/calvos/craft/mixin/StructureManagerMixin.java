@@ -1,17 +1,25 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Lithostitched (cuatro veces por segundo) y los logros (una vez por segundo) miran en qué estructura está cada jugador.
@@ -23,6 +31,33 @@ abstract class StructureManagerMixin {
 	@Shadow
 	@Final
 	private LevelAccessor level;
+
+	/** Lo mismo con el trozo en el que está el jugador, si aún no se ha terminado de crear: todavía no hay nada que encontrar. */
+	@Inject(
+		method = {
+			"startsForStructure(IILjava/util/function/Predicate;)Ljava/util/List;",
+			"startsForStructure(IILnet/minecraft/world/level/levelgen/structure/Structure;)Ljava/util/List;"
+		},
+		at = @At("HEAD"),
+		cancellable = true
+	)
+	private void calvoscraft$sinTerreno(CallbackInfoReturnable<List<StructureStart>> cir, @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int z) {
+		if (this.calvoscraft$falta(x, z)) {
+			cir.setReturnValue(List.of());
+		}
+	}
+
+	@Inject(method = "getAllStructuresAt(III)Ljava/util/Map;", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$ningunaSinTerreno(int x, int y, int z, CallbackInfoReturnable<Map<Structure, LongSet>> cir) {
+		if (this.calvoscraft$falta(x >> 4, z >> 4)) {
+			cir.setReturnValue(Map.of());
+		}
+	}
+
+	@Unique
+	private boolean calvoscraft$falta(int x, int z) {
+		return this.level instanceof ServerLevel nivel && nivel.getServer().isSameThread() && nivel.getChunkSource().getChunkForLighting(x, z) == null;
+	}
 
 	@ModifyVariable(method = "fillStartsForStructure", at = @At("HEAD"), argsOnly = true)
 	private LongSet calvoscraft$sinEsperar(LongSet origenes) {
