@@ -67,7 +67,7 @@ public final class Discord {
 		cola = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("calvoscraft-discord").factory());
 		ServerMessageEvents.CHAT_MESSAGE.register((mensaje, autor, tipo) -> {
 			if (Sesion.iniciada(autor)) {
-				enviar(autor.getGameProfile().name(), ICONO, mensaje.signedContent());
+				enviar(autor.getGameProfile().name(), ICONO, SitioCompartido.escrito(mensaje.signedContent()));
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((victima, fuente) -> {
