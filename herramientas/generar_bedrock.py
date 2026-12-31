@@ -117,6 +117,7 @@ def abrir(f):
 def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
     """Los cubos de un modelo de Java, por capas: «fijo», «luz» (brilla) o el nombre de una textura animada. lugar: dónde cae el centro del modelo, en píxeles de Bedrock."""
     modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
+    tenidos = json.loads((RES / f"items/{ruta}.json").read_text())["model"].get("tints") if ruta.startswith("rotulo/") else None
     capas = {}
     for e in modelo["elements"]:
         a, b = ([(v - 8) * escala for v in e[q]] for q in ("from", "to"))
@@ -144,6 +145,12 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
                     im = im.crop((0, 0, im.width, json.loads(meta.read_text())["animation"].get("height", im.width)))
                 capa, y0 = "luz" if e.get("light_emission") else "fijo", atlas.poner(str(f), im)
             u0, v0, u1, v1 = c["uv"]
+            if tenidos and "tintindex" in c and (u1 - u0) * im.width < 16 > (v1 - v0) * im.height:
+                # El canto liso de un rótulo (generar_rotulos.py): Bedrock no tiñe las figuras, así que su color oscurecido va en el dibujo.
+                k = tenidos[c["tintindex"]]["value"] & 255
+                liso = tuple(v * k // 255 for v in im.getpixel((int((u0 + u1) / 32 * im.width), int((v0 + v1) / 32 * im.height)))[:3])
+                im = Image.new("RGBA", (4, 4), (*liso, 255))
+                y0, (u0, v0, u1, v1) = atlas.poner(str(liso), im), (4, 4, 12, 12)
             if cara in ("up", "down"):
                 u0, v0, u1, v1 = u1, v1, u0, v0
             kx, ky = im.width / 16, im.height / 16
