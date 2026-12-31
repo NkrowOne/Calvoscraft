@@ -30,8 +30,8 @@ public final class Llamadas {
 		/** El grupo en el que está, o null. */
 		UUID grupo(UUID quien);
 
-		/** @return el grupo nuevo, en el que aún no hay nadie */
-		UUID crear(String nombre);
+		/** @return el grupo nuevo, en el que ya está esa persona, o null si no se ha podido */
+		UUID crear(String nombre, UUID quien);
 
 		/** @param grupo null para sacarlo del suyo */
 		void poner(UUID quien, UUID grupo);
@@ -136,9 +136,11 @@ public final class Llamadas {
 		}
 		UUID grupo = telefono.grupo(de);
 		if (grupo == null) {
-			grupo = telefono.crear(nombre);
+			grupo = telefono.crear(nombre, de);
+			if (grupo == null) {
+				return "No se ha podido hacer la llamada. Prueba otra vez.";
+			}
 			GRUPOS.add(grupo);
-			telefono.poner(de, grupo);
 		}
 		telefono.poner(j.getUUID(), grupo);
 		HECHAS.remove(de + " " + j.getUUID());

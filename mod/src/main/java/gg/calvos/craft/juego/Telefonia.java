@@ -47,10 +47,15 @@ public final class Telefonia implements VoicechatPlugin, Llamadas.Telefono {
 		return g == null ? null : g.getId();
 	}
 
-	/** Oculto y con contraseña: solo entra quien contesta, o a quien inviten después los que ya están. */
+	/** Oculto y con contraseña: solo entra quien contesta, o a quien inviten después los que ya están. Simple Voice Chat no lo registra hasta que entra alguien. */
 	@Override
-	public UUID crear(String nombre) {
-		return this.voz.groupBuilder().setName(nombre.substring(0, Math.min(NOMBRE, nombre.length()))).setPassword(UUID.randomUUID().toString().substring(0, 8)).setHidden(true).setPersistent(false).setType(Group.Type.NORMAL).build().getId();
+	public UUID crear(String nombre, UUID quien) {
+		Group g = this.voz.groupBuilder().setName(nombre.substring(0, Math.min(NOMBRE, nombre.length()))).setPassword(UUID.randomUUID().toString().substring(0, 8)).setHidden(true).setPersistent(false).setType(Group.Type.NORMAL).build();
+		VoicechatConnection c = this.voz.getConnectionOf(quien);
+		if (c != null) {
+			c.setGroup(g);
+		}
+		return g.getId().equals(this.grupo(quien)) ? g.getId() : null;
 	}
 
 	@Override
