@@ -11,6 +11,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -212,6 +213,15 @@ public final class Ventanas {
 			t.append(Marca.poner(Component.empty().append(Texto.de("&f" + c.que + ": ")).append(Texto.de("&e" + c.cuanto)), "cifra" + c.marca));
 		}
 		return new PlainMessage(Marca.poner(t, "cifras"), 320);
+	}
+
+	/** Con el modpack, el bote en un cartel; las demás cifras se leen solo donde no lo hay. @param tema de qué máquina */
+	static DialogBody cartel(String tema, String que, int bote, Cifra... demas) {
+		MutableComponent t = Component.empty().append(Marca.poner(Component.empty().append(Texto.de("&6&l" + que.toUpperCase(Locale.ROOT) + ": ")).append(Texto.de("&e&l¤" + Texto.numero(bote))), "cifra"));
+		if (demas.length > 0) {
+			t.append("\n\n").append(((PlainMessage) cifras(demas)).contents());
+		}
+		return new PlainMessage(Marca.poner(t, "cifras;cartel=" + tema + ";cuanto=" + bote), 320);
 	}
 
 	static Action orden(String comando) {
@@ -456,13 +466,6 @@ public final class Ventanas {
 	}
 
 	static void amigo(ServerPlayer j) {
-		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
-			abrir(
-				j, "&lAmigos", true, DialogAction.CLOSE, List.of(texto("&fPara construir con tus amigos, primero necesitas una parcela. La primera es &agratuita&f.")), List.of(),
-				List.of(principal(boton("&a&lReclamar mi parcela", null, 220, orden("/parcela")))), boton("Cerrar", null, 100, null), 1
-			);
-			return;
-		}
 		List<ActionButton> botones = new ArrayList<>();
 		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre) 0")));
 		List<String> tiene = Parcelas.amigos(j.getUUID());
@@ -477,7 +480,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto("&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
+			List.of(texto((Amigos.conSitio(j.getUUID()) ? "&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." : "&fPodrán construir contigo cuando tengas una parcela. La primera es &agratuita&f: escribe &e/parcela&f.") + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
 			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}

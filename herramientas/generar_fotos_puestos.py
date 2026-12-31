@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Las fotos que ocupan los huecos vacíos de las tiendas: el final de un estante con pocas cosas, la segunda fila del escaparate y el mercado sin ventas. Las coloca FotosPuesto.java.
+"""Las dos fotos de las tiendas: la base con sus defensas, en su estante de la Armería, y las monedas del mercado sin ventas. Las coloca FotosPuesto.java.
 
     python3 generar_fotos_puestos.py CARPETA_DE_CAPTURAS
 
-Empiezan transparentes por la izquierda, como las de las tarjetas (generar_fondos.py). Solo donde quedan tres huecos o más: en menos, estorban.
+Empiezan transparentes por la izquierda, como las de las tarjetas (generar_fondos.py). Solo donde se ve entero lo que se vende: el dueño rechazó los trozos de suelo y de paisaje al final de los demás estantes.
 """
 import json
 import sys
@@ -19,17 +19,7 @@ from generar_menu_ivy import E, ESPACIOS, RAIZ, RES, Lienzo
 FOTOS = RES / "textures/gui/foto"
 #: Captura, dónde está lo que importa (de 0 a 1) y qué parte del ancho se coge. Con «foto:», una de las de generar_fondos.py.
 ESTANTES = {
-    "defensa": ("torretas/base-completa.jpg", 0.68, 0.535, 0.62),
-    "combate": ("foto:fortaleza", 0.5, 0.5, 0.92),
-    "explorar": ("foto:viaje", 0.5, 0.52, 0.92),
-    "campo": ("foto:mueble_jardin", 0.5, 0.62, 0.9),
-    "aventura": ("foto:busca", 0.62, 0.42, 0.72),
-}
-TIRAS = {
-    "bazar": ("mapa/tiendas/por-dentro.jpg", 0.5, 0.27, 1),
-    "sastreria": ("mapa/tiendas/por-dentro.jpg", 0.5, 0.80, 1),
-    "comida": ("mapa/rotulos/dentro-pizzeria.jpg", 0.62, 0.62, 0.76),
-    "armeria": ("mapa/rotulos/dentro-armeria.jpg", 0.5, 0.56, 1),
+    "defensa": ("torretas/base-completa.jpg", 0.68, 0.553, 0.62),
 }
 
 
@@ -66,13 +56,11 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE300, 0xE3FF))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    filas = {"defensa": (2,), "combate": (0,), "explorar": (1,), "campo": (0,), "aventura": (2,)}
-    trozos = {"estantes": {}, "tiras": {}}
+    filas = {"defensa": (2,)}
+    trozos = {"estantes": {}}
     for n, cual in ESTANTES.items():
-        im = fundida(recorte(capturas, cual, 92, 18), forma(92, 18, 3.4, abajo=False), 0.5)
+        im = fundida(recorte(capturas, cual, 92, 18), forma(92, 18, 3.4, abajo=False), 0.28)
         trozos["estantes"][n] = {str(f): puesto.suelta(im.copy(), round(puesto.ESTANTES[f] - 1.6), letras, prov, f"fotopuesto_{n}{f}") for f in filas[n]}
-    for n, cual in TIRAS.items():
-        trozos["tiras"][n] = [puesto.suelta(fundida(recorte(capturas, cual, w, 19), forma(w, 19, 5, arriba=False), 0.55), 157, letras, prov, f"fotopuesto_{n}{w}") for w in (112, 166)]
     trozos["sin_ventas"] = puesto.suelta(fundida(recorte(capturas, ("foto:monedas", 0.45, 0.5, 0.58), 120, 64), forma(120, 64, 4), 0.6), 71, letras, prov, "fotopuesto_sin_ventas")
     trozos["carta"] = puesto.suelta(carta(), 71, letras, prov, "fotopuesto_carta")
     (RES / "font/fotopuesto.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")

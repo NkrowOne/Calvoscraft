@@ -394,14 +394,8 @@ public final class Armeria {
 			if (this.pestana == Pestana.KITS) {
 				t.append(LAMINA.pieza(LAMINA.datos.get("kits").getAsString()));
 			}
-			switch (this.pestana) {
-				case BASICO -> FotosPuesto.estante(t, "defensa", 2, 3);
-				case POCIONES -> {
-					FotosPuesto.estante(t, "combate", 0, GENERO.get(this.pestana).get(0).articulos.size());
-					FotosPuesto.estante(t, "explorar", 1, GENERO.get(this.pestana).get(1).articulos.size());
-				}
-				default -> {
-				}
+			if (this.pestana == Pestana.BASICO) {
+				FotosPuesto.estante(t, "defensa", 2, 3);
 			}
 			List<Fila> filas = GENERO.get(this.pestana);
 			for (int n = 0; n < filas.size(); n++) {
