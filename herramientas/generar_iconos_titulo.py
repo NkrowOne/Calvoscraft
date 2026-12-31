@@ -700,6 +700,120 @@ def actualizar():
     return m
 
 
+@icono
+def mercado():
+    """Un puesto con su toldo de rayas y la fruta delante."""
+    m = Mini(24, 26, 16)
+    m.caja(-8, 0, -4, 8, 6, 4, MADERA, ["MMMMMMMMMMMMMMMM", "mmmmmmmmmmmmmmmm", "MmmmMmmmmMmmmmMm", "mmmmmmmmmmmmmmmm", "MMMMMMMMMMMMMMMM"])
+    m.caja(-8.4, 6, -4.6, 8.4, 7, 4.4, MADERA2)
+    for x, c in ((-6.4, ROJO), (-3, ORO), (0.4, VERDE), (3.8, (250, 150, 60))):
+        m.caja(x, 7, -3.6, x + 2.6, 9.2, -0.6, c)
+    for x in (-8, 7):
+        m.caja(x, 6, 2.6, x + 1, 15, 3.6, MADERA2)
+    for i in range(8):
+        c = VERDE if i % 2 == 0 else BLANCO
+        m.caja(-9 + i * 2.25, 15, -3.4, -6.75 + i * 2.25, 16.6, 4.4, c)
+        m.caja(-9 + i * 2.25, 13.4, -5.6, -6.75 + i * 2.25, 15.4, -3.4, c)
+        m.caja(-9 + i * 2.25, 11.8, -6.2, -6.75 + i * 2.25, 13.6, -5.4, c)
+    return m
+
+
+@icono
+def armeria():
+    """Una espada delante de un escudo redondo."""
+    m = Mini(22, 24, 10)
+    for w, y0, y1 in ((3.4, 1, 15), (5.6, 2.4, 13.6), (7, 4.6, 11.4)):
+        m.caja(-w, y0, 0, w, y1, 1.6, ROJO)
+    for w, y0, y1 in ((2.6, 2, 14), (4.6, 3.4, 12.6), (5.8, 5.4, 10.6)):
+        m.caja(-w, y0, -0.7, w, y1, 0, ROJO2)
+    m.caja(-1.8, 6.2, -1.6, 1.8, 9.8, -0.7, ORO)
+    g = dict(gira=(0, 0, -42), centro=(0, 8, -3))
+    m.caja(-1.3, 6, -3.6, 1.3, 19, -2.4, HIERRO, **g)
+    m.caja(-0.4, 6, -3.9, 0.4, 18, -3.6, BLANCO, **g)
+    m.caja(-0.7, 19, -3.5, 0.7, 20.4, -2.5, HIERRO, **g)
+    m.caja(-3.6, 4.4, -4, 3.6, 6, -2, ORO, **g)
+    m.caja(-0.9, -0.6, -3.7, 0.9, 4.4, -2.3, MADERA2, **g)
+    m.caja(-1.4, -2.2, -4, 1.4, -0.6, -2, ORO, **g)
+    return m
+
+
+@icono
+def cama():
+    """La casa guardada: la cama a la que se vuelve."""
+    m = Mini(23, 34, 24)
+    for x in (-6, 4.4):
+        for z in (-9, 7.4):
+            m.caja(x, 0, z, x + 1.6, 3, z + 1.6, MADERA2)
+    m.caja(-6, 2.4, -9, 6, 4.4, 9, MADERA)
+    m.caja(-6, 4.4, -9, 6, 7, 3.4, ROJO)
+    m.caja(-6.2, 4, -9.2, 6.2, 7.2, 1.4, ROJO)
+    m.caja(-6.2, 4.2, 1.4, 6.2, 7.3, 3.4, BLANCO)
+    m.caja(-6, 4.4, 3.4, 6, 6.4, 9, (226, 232, 242))
+    m.caja(-4.6, 6.2, 4, 4.6, 8.4, 8.2, BLANCO)
+    m.caja(-6.4, 2, 9, 6.4, 11.6, 10.4, MADERA2)
+    return m
+
+
+@icono
+def salvaje():
+    """Un trozo de bosque con su montaña y una tienda."""
+    m = Mini(25, 30, 20)
+    m.caja(-9, 0, -8, 9, 2, 8, VERDE)
+    for w, y0, y1, c in ((5.4, 2, 6, PIEDRA2), (4, 6, 10, PIEDRA), (2.6, 10, 13.4, PIEDRA), (1.6, 13.4, 16, BLANCO)):
+        m.caja(3 - w, y0, 3 - w * 0.7, 3 + w, y1, 3 + w * 0.7, c)
+    for x, z, k in ((-5.6, 1.6, 1.15), (-6.4, -4.8, 0.8)):
+        m.caja(x - 0.7 * k, 2, z - 0.7 * k, x + 0.7 * k, 5 * k + 1, z + 0.7 * k, MADERA2)
+        for w, y0, y1 in ((3, 4, 7), (2.3, 7, 9.6), (1.3, 9.6, 12)):
+            m.caja(x - w * k, 1 + y0 * k, z - w * k, x + w * k, 1 + y1 * k, z + w * k, VERDE2 if w != 2.3 else (84, 164, 72))
+    for i in range(5):
+        m.caja(1.2 + i * 0.75, 2 + i * 1.05, -6.6, 8.2 - i * 0.75, 3.05 + i * 1.05, -2.2, ORO if i % 2 else (246, 184, 70))
+    m.caja(3.9, 2, -6.9, 5.5, 4.8, -6.5, NEGRO)
+    return m
+
+
+@icono
+def campana():
+    """Los avisos que han llegado."""
+    m = Mini(20, 26, 12)
+    m.caja(-1.2, 0, -1.2, 1.2, 2.4, 1.2, ORO2)
+    for w, y0, y1 in ((7, 2, 4), (5.6, 4, 7), (4.8, 7, 12), (3.4, 12, 14.4)):
+        m.caja(-w, y0, -w * 0.9, w, y1, w * 0.9, ORO)
+    m.caja(-4.9, 7.4, -4.5, 4.9, 8.6, 4.5, ORO2)
+    m.caja(-1.4, 14.4, -1.2, 1.4, 17, 1.2, ORO2)
+    return m
+
+
+@icono
+def ajustes():
+    """Una rueda dentada."""
+    m = Mini(21, 24, 10)
+    for g in (0, 45, 90, 135):
+        m.caja(-1.8, -1, -1.6, 1.8, 17, 1.6, PIEDRA, gira=(0, 0, g), centro=(0, 8, 0))
+    for g in (0, 22.5, 45, 67.5):
+        m.caja(-6, 5.4, -2, 6, 10.6, 2, HIERRO, gira=(0, 0, g), centro=(0, 8, 0))
+        m.caja(-6, 5.4, -2, 6, 10.6, 2, HIERRO, gira=(0, 0, g + 90), centro=(0, 8, 0))
+    for g in (0, 45):
+        m.caja(-2.8, 5.2, -2.6, 2.8, 10.8, -2, AZUL, gira=(0, 0, g), centro=(0, 8, 0))
+    return m
+
+
+@icono
+def regalo():
+    """El de Ivy de cada día."""
+    m = Mini(20, 28, 20)
+    m.caja(-6, 0, -6, 6, 8.4, 6, MORADO)
+    m.caja(-6.7, 8.4, -6.7, 6.7, 11.4, 6.7, (176, 122, 240))
+    m.caja(-1.4, 0, -6.4, 1.4, 11.6, 6.4, ORO)
+    m.caja(-6.4, 0, -1.4, 6.4, 8.4, 1.4, ORO)
+    m.caja(-1.4, 8.4, -7, 1.4, 11.9, 7, ORO)
+    m.caja(-7, 8.4, -1.4, 7, 11.9, 1.4, ORO)
+    for q in (-1, 1):
+        a, b = sorted((0.6 * q, 5 * q))
+        m.caja(a, 11.9, -1.3, b, 15, 1.3, ORO, gira=(0, 0, 24 * q))
+    m.caja(-1.3, 11.8, -1.7, 1.3, 14, 1.7, ORO2)
+    return m
+
+
 # --- Uno por cada juego, con la clave de Partida.Tipo: solo se usan en las tarjetas (cliente/Tarjetas.java) ---
 
 
