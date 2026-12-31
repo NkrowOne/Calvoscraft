@@ -1122,7 +1122,7 @@ public final class MapaPropio {
 			this.guardar(j.getBlockX(), j.getBlockY(), j.getBlockZ());
 		}, null);
 		VentanaPropia.macizo(p, cx, by, cw, 34, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, this.suave("aqui", encima), 0);
-		String t = this.anade ? "Volver al mapa" : "Guardar el sitio en el que estoy";
+		String t = this.anade ? "Volver al mapa" : "Guardar ubicación actual";
 		p.texto("gruesa_13", t, cx + (cw - p.mide("gruesa_13", t)) / 2F, by + 20, 0xFFFFFFFF);
 	}
 
