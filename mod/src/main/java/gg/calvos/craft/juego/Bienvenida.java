@@ -154,7 +154,7 @@ public final class Bienvenida {
 		}
 		CALMA.put(j.getUUID(), CalvosCraft.servidor().getTickCount() + CALLADO);
 		// Una sola cosa, por este orden: la ventana del modpack, las novedades, el evento de hoy, Ivy y los lugares nuevos. Lo que no sale espera a la próxima entrada.
-		boolean dicho = !llegada.tarde && (avisarVersion(j) || ofrecerModpack(j)) || Novedades.avisar(j) || Consejos.evento(j);
+		boolean dicho = reabrir(j) || !llegada.tarde && (avisarVersion(j) || ofrecerModpack(j)) || Novedades.avisar(j) || Consejos.evento(j);
 		boolean presentada = !dicho && Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES;
 		if (presentada) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
@@ -176,6 +176,15 @@ public final class Bienvenida {
 		} else if (Economia.pendiente(j.getUUID())) {
 			j.sendSystemMessage(Chat.vecino("ivy", "Tu regalo de hoy " + (Monumento.fiesta(Economia.hoy()) ? "es doble y " : "") + "está disponible en la plaza."));
 		}
+	}
+
+	/** Con el launcher y un modpack viejo: el juego seguía abierto cuando salió la actualización. Se repite en cada entrada, hasta que lo reabra. */
+	private static boolean reabrir(ServerPlayer j) {
+		if (Modpack.de(j) != Modpack.Estado.VIEJO || !Acceso.conLauncher(j)) {
+			return false;
+		}
+		j.sendSystemMessage(Texto.aviso("&fHay una actualización. Cierra el juego y ábrelo otra vez con &bCalvosCraft Launcher&f: se instalará sola."));
+		return true;
 	}
 
 	/** Al entrar con un modpack viejo, una ventana la primera vez con cada versión. Con el launcher no hace falta: se actualiza solo al pulsar «Jugar». */
